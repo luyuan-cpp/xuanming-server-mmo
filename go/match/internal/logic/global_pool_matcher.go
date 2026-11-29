@@ -22,6 +22,7 @@ import (
 	teampb "proto/team"
 	"shared/authoritysql"
 	"shared/safego"
+	"shared/tracing/ctxdetach"
 
 	"github.com/google/uuid"
 	"github.com/zeromicro/go-zero/core/logx"
@@ -428,11 +429,13 @@ func claimGroup(ctx context.Context, s *svc.ServiceContext, claim poolClaim, nod
 }
 
 // claimImmediately 让单人档（PVE_SOLO、PVE_TEAM 1 人档）入队后马上成局，与 Java tryImmediate 同形态：
-// 独立事务、独立超时，不阻塞入队回包；失败只计数，票留在排队态由负责该池的写者下一轮兜底。
-func claimImmediately(s *svc.ServiceContext, ticket *pb.MatchAuthorityTicketRecord) {
+// 独立事务、独立超时，不阻塞入队回包；经 ctxdetach.Detach 保留入队 RPC 的 OTel Trace 关联同时剥离父取消信号；
+// 失败只计数，票留在排队态由负责该池的写者下一轮兜底。
+func claimImmediately(parentCtx context.Context, s *svc.ServiceContext, ticket *pb.MatchAuthorityTicketRecord) {
 	mode := pb.MatchMode(ticket.Mode).String()
+	baseCtx := ctxdetach.Detach(parentCtx)
 	s.LaunchRelayTask("match.global.immediate", func() {
-		ctx, cancel := context.WithTimeout(context.Background(), immediateClaimBudget)
+		ctx, cancel := context.WithTimeout(baseCtx, immediateClaimBudget)
 		defer cancel()
 		now, err := s.Authority.Now(ctx)
 		if err != nil {

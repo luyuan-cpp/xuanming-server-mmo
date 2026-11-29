@@ -1,0 +1,393 @@
+{
+  "schemaVersion": 2,
+  "mapId": "xuanyuan-tomb-f1",
+  "sceneId": 10,
+  "revision": "xuanyuan-tomb-f1-20261128-v001",
+  "navigationPlanPath": "Docs/VerificationEvidence/xuanyuan-tomb-f1-20261128-v001/navigation-plan.json",
+  "navigationPlanSha256": "56ffc4dc1a7c74d9ead31fff19202eb376fe5c285cdc7a3dc7fdad97dc17b57a",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 200.0,
+      "height": 120.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 8.9453125,
+      "width": 172.9296875,
+      "height": 111.0546875
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 4427.0,
+      "height": 2843.0
+    },
+    "referenceWidth": 4427,
+    "referenceHeight": 2843,
+    "walkmaskColumns": 400,
+    "walkmaskRows": 240,
+    "spawnWorld": {
+      "x": 90.0,
+      "y": 0.0,
+      "z": 55.0
+    }
+  },
+  "stats": {
+    "walkableCells": 15139,
+    "totalCells": 96000,
+    "componentCount": 1,
+    "componentSizes": [
+      15139
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          2304,
+          1664
+        ],
+        "world": {
+          "x": 90.0,
+          "y": 0.0,
+          "z": 55.0
+        },
+        "component": 0
+      },
+      "north-shrine-portal": {
+        "pixel": [
+          1835,
+          480
+        ],
+        "world": {
+          "x": 71.6796875,
+          "y": 0.0,
+          "z": 101.25
+        },
+        "component": 0
+      },
+      "nw-altar-east-clearing": {
+        "pixel": [
+          1680,
+          710
+        ],
+        "world": {
+          "x": 65.625,
+          "y": 0.0,
+          "z": 92.265625
+        },
+        "component": 0
+      },
+      "ne-upper-alcove-center": {
+        "pixel": [
+          2750,
+          710
+        ],
+        "world": {
+          "x": 107.421875,
+          "y": 0.0,
+          "z": 92.265625
+        },
+        "component": 0
+      },
+      "upper-central-corridor": {
+        "pixel": [
+          1960,
+          860
+        ],
+        "world": {
+          "x": 76.5625,
+          "y": 0.0,
+          "z": 86.40625
+        },
+        "component": 0
+      },
+      "upper-west-shelf": {
+        "pixel": [
+          1550,
+          1080
+        ],
+        "world": {
+          "x": 60.546875,
+          "y": 0.0,
+          "z": 77.8125
+        },
+        "component": 0
+      },
+      "left-stairs-mid": {
+        "pixel": [
+          1320,
+          1230
+        ],
+        "world": {
+          "x": 51.5625,
+          "y": 0.0,
+          "z": 71.953125
+        },
+        "component": 0
+      },
+      "middle-east-terrace": {
+        "pixel": [
+          2950,
+          1010
+        ],
+        "world": {
+          "x": 115.234375,
+          "y": 0.0,
+          "z": 80.546875
+        },
+        "component": 0
+      },
+      "right-stairs-mid": {
+        "pixel": [
+          3350,
+          1125
+        ],
+        "world": {
+          "x": 130.859375,
+          "y": 0.0,
+          "z": 76.0546875
+        },
+        "component": 0
+      },
+      "east-lower-platform": {
+        "pixel": [
+          3520,
+          1310
+        ],
+        "world": {
+          "x": 137.5,
+          "y": 0.0,
+          "z": 68.828125
+        },
+        "component": 0
+      },
+      "west-lower-floor": {
+        "pixel": [
+          1020,
+          1380
+        ],
+        "world": {
+          "x": 39.84375,
+          "y": 0.0,
+          "z": 66.09375
+        },
+        "component": 0
+      },
+      "west-pit-south-path": {
+        "pixel": [
+          560,
+          1620
+        ],
+        "world": {
+          "x": 21.875,
+          "y": 0.0,
+          "z": 56.71875
+        },
+        "component": 0
+      },
+      "sw-outer-corridor-mid": {
+        "pixel": [
+          1450,
+          2110
+        ],
+        "world": {
+          "x": 56.640625,
+          "y": 0.0,
+          "z": 37.578125
+        },
+        "component": 0
+      },
+      "south-junction": {
+        "pixel": [
+          2560,
+          2450
+        ],
+        "world": {
+          "x": 100.0,
+          "y": 0.0,
+          "z": 24.296875
+        },
+        "component": 0
+      },
+      "central-fossil-south": {
+        "pixel": [
+          2450,
+          1540
+        ],
+        "world": {
+          "x": 95.703125,
+          "y": 0.0,
+          "z": 59.84375
+        },
+        "component": 0
+      },
+      "se-corridor-mid": {
+        "pixel": [
+          3200,
+          2140
+        ],
+        "world": {
+          "x": 125.0,
+          "y": 0.0,
+          "z": 36.40625
+        },
+        "component": 0
+      },
+      "se-entrance-terrace": {
+        "pixel": [
+          3680,
+          2230
+        ],
+        "world": {
+          "x": 143.75,
+          "y": 0.0,
+          "z": 32.890625
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "upper-left-stand",
+      "upper-right-stand",
+      "nw-festival-altar-mat",
+      "north-rubble-pile",
+      "ne-retaining-wall",
+      "left-pit-center",
+      "central-wall-spur",
+      "central-giant-fossil",
+      "east-spur-wall",
+      "east-platform-rubble",
+      "front-trench-west",
+      "front-trench-east",
+      "right-trench-mid",
+      "se-spring-firecrackers",
+      "se-midautumn-mooncake-mat",
+      "lower-right-stand",
+      "cave-exterior-nw",
+      "cave-exterior-sw",
+      "right-padding-margin",
+      "bottom-padding-margin"
+    ],
+    "connectedRoutes": [
+      [
+        "spawn",
+        "north-shrine-portal"
+      ],
+      [
+        "spawn",
+        "nw-altar-east-clearing"
+      ],
+      [
+        "spawn",
+        "ne-upper-alcove-center"
+      ],
+      [
+        "spawn",
+        "left-stairs-mid"
+      ],
+      [
+        "spawn",
+        "right-stairs-mid"
+      ],
+      [
+        "spawn",
+        "east-lower-platform"
+      ],
+      [
+        "spawn",
+        "west-pit-south-path"
+      ],
+      [
+        "spawn",
+        "sw-outer-corridor-mid"
+      ],
+      [
+        "spawn",
+        "south-junction"
+      ],
+      [
+        "spawn",
+        "se-entrance-terrace"
+      ],
+      [
+        "north-shrine-portal",
+        "se-entrance-terrace"
+      ],
+      [
+        "west-pit-south-path",
+        "east-lower-platform"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "spawn",
+        "to": "north-shrine-portal",
+        "gridDistanceWorldUnits": 131.51219330881986
+      },
+      {
+        "from": "spawn",
+        "to": "nw-altar-east-clearing",
+        "gridDistanceWorldUnits": 129.3908729652602
+      },
+      {
+        "from": "spawn",
+        "to": "ne-upper-alcove-center",
+        "gridDistanceWorldUnits": 141.16295090390224
+      },
+      {
+        "from": "spawn",
+        "to": "left-stairs-mid",
+        "gridDistanceWorldUnits": 48.556349186104015
+      },
+      {
+        "from": "spawn",
+        "to": "right-stairs-mid",
+        "gridDistanceWorldUnits": 57.76345596729056
+      },
+      {
+        "from": "spawn",
+        "to": "east-lower-platform",
+        "gridDistanceWorldUnits": 53.091883092036745
+      },
+      {
+        "from": "spawn",
+        "to": "west-pit-south-path",
+        "gridDistanceWorldUnits": 72.43502884254437
+      },
+      {
+        "from": "spawn",
+        "to": "sw-outer-corridor-mid",
+        "gridDistanceWorldUnits": 82.1335136523794
+      },
+      {
+        "from": "spawn",
+        "to": "south-junction",
+        "gridDistanceWorldUnits": 38.213203435596405
+      },
+      {
+        "from": "spawn",
+        "to": "se-entrance-terrace",
+        "gridDistanceWorldUnits": 67.2132034355964
+      },
+      {
+        "from": "north-shrine-portal",
+        "to": "se-entrance-terrace",
+        "gridDistanceWorldUnits": 183.5538238691627
+      },
+      {
+        "from": "west-pit-south-path",
+        "to": "east-lower-platform",
+        "gridDistanceWorldUnits": 124.69848480983507
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 10.197434659397928,
+    "separatedRoutes": [],
+    "maskSha256": "126e57e04618c0b51d7c66d2696553f28836c99beaa4f5eb202fbb9802bfc53f",
+    "maskBytes": 12000,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  }
+}

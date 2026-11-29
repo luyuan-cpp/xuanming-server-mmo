@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "key": "guideng-market",
+  "sceneId": 9,
+  "revision": "guideng-market-20261128-v001",
+  "navPath": "data/scene_nav_bin/current_maps/guideng-market/guideng-market-20261128-v001/scene.bin",
+  "springSourceSha256": "f9333cad0151b8b50ce127f0218ebb424e07b6ef71a8056458ffbbdbc28b0b92",
+  "midAutumnSourceSha256": "53f001f0c24a69c09f26dbc537ad449500cf4e57686064e0321ca98548ba87b1",
+  "walkmaskPackedSha256": "6fe7d9bb9276c18226e0430c8f2dc0fdeed69d7fcc26f5b9cf25d06355a809b7",
+  "navSha256": "0403f9966b52cf7a92d90d389f66ad663a98d41402736d7a47dce639de08319e",
+  "maskSha256": "1a350448c54b6822fd3eea3dbde50964a50ffbf48b65404e3b0d5359bd72c17b",
+  "navBytes": 63408,
+  "maskBytes": 4860,
+  "bakeCellSize": 0.125,
+  "walkmaskColumns": 160,
+  "walkmaskRows": 120,
+  "walkableCells": 2104,
+  "componentCount": 1,
+  "probedLandmarks": 13,
+  "spawnUnity": {
+    "x": 85.15625,
+    "y": 0.0,
+    "z": 62.96875
+  },
+  "spawnServer": {
+    "x": 62.96875,
+    "y": 85.15625,
+    "z": 0.0
+  },
+  "bakerSummary": [
+    "ledge filter: off (mesh boundary flush with mask)",
+    "mask geometry: 175 quads, 700 verts, 350 tris (ground y=-0.20)",
+    "bake config: profile=legacy cs=0.125 ch=0.20000000000000001 agent_radius=0 agent_height=1.8 agent_climb=0.34999999999999998 agent_slope=50 tile_size=128 min_region_area=0 merge_region_area=6.25 ground_y=0 walkable_radius_voxels=0 walkable_height_voxels=9 walkable_climb_voxels=1",
+    "bounds: (1.01 -0.40 15.01)-(151.99 1.80 103.99), tiles 10x6",
+    "built 35 tiles",
+    "probe unity=(85.16,0.00,62.97) server=(62.97,85.16,0.00): ON MESH nearest=(85.16,0.00,62.97) poly=87031815",
+    "probe unity=(10.35,0.00,24.88) server=(24.88,10.35,0.00): ON MESH nearest=(10.35,0.00,24.88) poly=67108875",
+    "probe unity=(25.39,0.00,39.53) server=(39.53,25.39,0.00): ON MESH nearest=(25.39,0.00,39.53) poly=76546076",
+    "probe unity=(57.03,0.00,54.96) server=(54.96,57.03,0.00): ON MESH nearest=(57.03,0.00,54.96) poly=84934664",
+    "probe unity=(85.16,0.00,62.97) server=(62.97,85.16,0.00): ON MESH nearest=(85.16,0.00,62.97) poly=87031815",
+    "probe unity=(77.93,0.00,81.33) server=(81.33,77.93,0.00): ON MESH nearest=(77.93,0.00,81.33) poly=94371841",
+    "probe unity=(84.77,0.00,98.91) server=(98.91,84.77,0.00): ON MESH nearest=(84.77,0.00,98.91) poly=100663298",
+    "probe unity=(115.62,0.00,73.71) server=(73.71,115.62,0.00): ON MESH nearest=(115.62,0.00,73.71) poly=92274689",
+    "probe unity=(139.06,0.00,90.31) server=(90.31,139.06,0.00): ON MESH nearest=(139.06,0.00,90.31) poly=97517580",
+    "probe unity=(150.00,0.00,102.03) server=(102.03,150.00,0.00): ON MESH nearest=(150.00,0.00,102.03) poly=102760457",
+    "probe unity=(93.95,0.00,42.66) server=(42.66,93.95,0.00): ON MESH nearest=(93.95,0.00,42.66) poly=78643202",
+    "probe unity=(71.09,0.00,18.83) server=(18.83,71.09,0.00): ON MESH nearest=(71.09,0.00,18.83) poly=70254598",
+    "probe unity=(127.34,0.00,32.89) server=(32.89,127.34,0.00): ON MESH nearest=(127.34,0.00,32.89) poly=80740359",
+    "mask cells checked=19200 mismatches=0",
+    "mask connectivity components=1 reachable_cells=2104 cross_component_bridges=0",
+    "saved D:\\luyuan\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\guideng-market\\guideng-market-20261128-v001\\scene.bin: 35 tiles"
+  ]
+}

@@ -531,7 +531,7 @@
    "enabled": 1,
    "end_time_ms": 0,
    "grant_mode": 0,
-   "icon_key": "UI/Ugui/ShowcaseCosmeticsV1/icon_friend_cosmetic_gift",
+   "icon_key": "UI/Ugui/ShowcaseCosmeticsV1/icon_showcase_voucher",
    "id": 307,
    "item_bound_1": 1,
    "item_bound_2": 0,

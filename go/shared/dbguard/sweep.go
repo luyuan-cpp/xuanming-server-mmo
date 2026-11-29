@@ -84,6 +84,44 @@ var (
 	}, []string{"db", "table"})
 )
 
+// ReportPending 供多表/分片清理路径统一上报 report_only 待清理量（移植自 xuanming-server/pkg/dbguard）。
+// 每次调用都会刷新低基数 Gauge（含 0 值），有待清理行时输出英文结构化日志。
+func ReportPending(ctx context.Context, dbLabel, table, unit string, pending int64) {
+	registerMetrics()
+	retentionPending.WithLabelValues(dbLabel, table).Set(float64(pending))
+	if pending <= 0 {
+		return
+	}
+	if unit == "" {
+		unit = "rows"
+	}
+	logx.WithContext(ctx).Sloww("db_retention_pending_not_deleted",
+		logx.Field("db", dbLabel),
+		logx.Field("table", table),
+		logx.Field("pending_rows", pending),
+		logx.Field("unit", unit),
+		logx.Field("mode", ModeReportOnly.String()),
+	)
+}
+
+// ReportDeleted 供多表/分片清理路径统一上报 delete 实际删除量（移植自 xuanming-server/pkg/dbguard）。
+func ReportDeleted(ctx context.Context, dbLabel, table, unit string, deleted int64) {
+	registerMetrics()
+	if deleted <= 0 {
+		return
+	}
+	if unit == "" {
+		unit = "rows"
+	}
+	retentionDeleted.WithLabelValues(dbLabel, table).Add(float64(deleted))
+	logx.WithContext(ctx).Infow("db_retention_deleted",
+		logx.Field("db", dbLabel),
+		logx.Field("table", table),
+		logx.Field("deleted", deleted),
+		logx.Field("unit", unit),
+	)
+}
+
 type execer interface {
 	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
 	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row

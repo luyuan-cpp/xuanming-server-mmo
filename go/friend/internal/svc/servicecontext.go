@@ -23,6 +23,7 @@ import (
 	redv9 "github.com/redis/go-redis/v9"
 	"shared/authoritysql"
 	"shared/clusterredis"
+	"shared/dbguard"
 	"shared/dbplacement"
 	"shared/drainproof"
 	"shared/dsclient"
@@ -347,6 +348,10 @@ func openMySQL(c config.MySQLConf, backend authoritysql.Backend, permission auth
 			MySQLTarget(c), c.DBName, err)
 	}
 	if err := verifySessionLockWaits(ctx, db, backend); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("MySQL %s: %w", MySQLTarget(c), err)
+	}
+	if err := dbguard.AssertStrictModeStartup(db); err != nil {
 		_ = db.Close()
 		return nil, fmt.Errorf("MySQL %s: %w", MySQLTarget(c), err)
 	}

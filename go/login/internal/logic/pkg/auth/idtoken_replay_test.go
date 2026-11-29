@@ -9,6 +9,10 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/alicebob/miniredis/v2"
+	"github.com/redis/go-redis/v9"
+	"shared/clusterredis"
 )
 
 // 本文件钉住身份令牌的一次性消费(docs/design/account-deletion.md §3.4):
@@ -106,4 +110,34 @@ func TestIdTokenUsedForCoversExpiryPlusLeeway(t *testing.T) {
 	if got := v.usedFor(claimsExpiringIn(-idTokenLeeway)); got != time.Second {
 		t.Fatalf("边界 usedFor = %v, want 1s", got)
 	}
+}
+
+// 回归验证:登录域句柄挂着 clusterredis.PlayerDomainKeys 守卫,IdTokenUsedKey 必须带合法 hash tag 才能写入且能挡住重放。
+func TestRedisIdTokenReplayGuardPassesPlayerDomainGuard(t *testing.T) {
+	mr := miniredis.RunT(t)
+	rdb := redis.NewClient(&redis.Options{Addr: mr.Addr()})
+	t.Cleanup(func() { _ = rdb.Close() })
+	rdb.AddHook(clusterredis.GuardHook{Policy: clusterredis.PlayerDomainKeys})
+
+	stub := &jwksStub{paths: make(chan string, 16)}
+	stub.publish(publicJWK("cert-built-in", testRSAKey1()))
+	cli, srv := newTestClient(stub)
+	t.Cleanup(srv.Close)
+
+	p := NewPassportProvider(testPassportIssuer, testPassportClientID, "", cli).
+		WithReplayGuard(NewRedisIdTokenReplayGuard(rdb))
+	now := time.Now().Unix()
+	tok := signTestIdToken(t, testRSAKey1(), "cert-built-in", map[string]any{
+		"iss":       testPassportIssuer,
+		"aud":       []string{testPassportClientID},
+		"sub":       "550e8400-e29b-41d4-a716-446655440000",
+		"iat":       now,
+		"exp":       now + 600,
+		"tokenType": "id-token",
+	})
+	if _, err := p.Validate(context.Background(), tok); err != nil {
+		t.Fatalf("first validate through guarded LoginRedis failed: %v", err)
+	}
+	_, err := p.Validate(context.Background(), tok)
+	requireInvalidCredential(t, err, "replayed passport token through guarded LoginRedis")
 }

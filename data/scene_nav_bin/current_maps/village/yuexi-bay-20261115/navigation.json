@@ -3,21 +3,21 @@
   "sceneId": 3,
   "key": "village",
   "revision": "yuexi-bay-20261115",
-  "navigationPlanSha256": "5c01ae672ef3e930b231121c7b39901aa972ad75b058a722bacc33d9cb962bc0",
+  "navigationPlanSha256": "5605efe32e86482f345864984b8ce7ad98ec76d7cebffd0eca60c2fce42c47d9",
   "source": {
     "worldRect": {
       "x": 0,
       "y": 0,
-      "width": 86.4,
-      "height": 72
+      "width": 384,
+      "height": 320
     },
     "effectiveWorldRect": {
       "x": 0.0,
       "y": 0.0,
-      "width": 72.0,
-      "height": 72.0
+      "width": 320.0,
+      "height": 320.0
     },
-    "cellSize": 0.5,
+    "cellSize": 1.0,
     "imageRect": {
       "x": 0,
       "y": 0,
@@ -26,20 +26,20 @@
     },
     "referenceWidth": 5120,
     "referenceHeight": 5120,
-    "walkmaskColumns": 173,
-    "walkmaskRows": 144,
+    "walkmaskColumns": 384,
+    "walkmaskRows": 320,
     "spawnWorld": {
-      "x": 20.19375,
+      "x": 89.75,
       "y": 0.0,
-      "z": 36.73125
+      "z": 163.25
     }
   },
   "stats": {
-    "walkableCells": 952,
-    "totalCells": 24912,
+    "walkableCells": 5937,
+    "totalCells": 122880,
     "componentCount": 1,
     "componentSizes": [
-      952
+      5937
     ],
     "spawnComponent": 0,
     "landmarks": {
@@ -49,9 +49,9 @@
           2508
         ],
         "world": {
-          "x": 20.19375,
+          "x": 89.75,
           "y": 0.0,
-          "z": 36.73125
+          "z": 163.25
         },
         "component": 0
       },
@@ -61,9 +61,9 @@
           336
         ],
         "world": {
-          "x": 3.8250000000000006,
+          "x": 17.0,
           "y": 0.0,
-          "z": 67.275
+          "z": 299.0
         },
         "component": 0
       },
@@ -73,9 +73,9 @@
           2564
         ],
         "world": {
-          "x": 2.8687500000000004,
+          "x": 12.75,
           "y": 0.0,
-          "z": 35.94375
+          "z": 159.75
         },
         "component": 0
       },
@@ -85,9 +85,9 @@
           940
         ],
         "world": {
-          "x": 26.887500000000003,
+          "x": 119.5,
           "y": 0.0,
-          "z": 58.78125
+          "z": 261.25
         },
         "component": 0
       },
@@ -97,9 +97,9 @@
           2316
         ],
         "world": {
-          "x": 17.775000000000002,
+          "x": 79.0,
           "y": 0.0,
-          "z": 39.43125
+          "z": 175.25
         },
         "component": 0
       },
@@ -109,9 +109,9 @@
           2840
         ],
         "world": {
-          "x": 28.631250000000005,
+          "x": 127.25,
           "y": 0.0,
-          "z": 32.0625
+          "z": 142.5
         },
         "component": 0
       },
@@ -121,9 +121,9 @@
           2308
         ],
         "world": {
-          "x": 41.2875,
+          "x": 183.5,
           "y": 0.0,
-          "z": 39.54375
+          "z": 175.75
         },
         "component": 0
       },
@@ -133,9 +133,9 @@
           3044
         ],
         "world": {
-          "x": 46.63125,
+          "x": 207.25,
           "y": 0.0,
-          "z": 29.19375
+          "z": 129.75
         },
         "component": 0
       },
@@ -145,9 +145,9 @@
           1960
         ],
         "world": {
-          "x": 59.34375,
+          "x": 263.75,
           "y": 0.0,
-          "z": 44.4375
+          "z": 197.5
         },
         "component": 0
       },
@@ -157,9 +157,9 @@
           3564
         ],
         "world": {
-          "x": 48.150000000000006,
+          "x": 214.0,
           "y": 0.0,
-          "z": 21.88125
+          "z": 97.25
         },
         "component": 0
       },
@@ -169,9 +169,9 @@
           904
         ],
         "world": {
-          "x": 60.581250000000004,
+          "x": 269.25,
           "y": 0.0,
-          "z": 59.2875
+          "z": 263.5
         },
         "component": 0
       },
@@ -181,9 +181,9 @@
           3660
         ],
         "world": {
-          "x": 17.38125,
+          "x": 77.25,
           "y": 0.0,
-          "z": 20.53125
+          "z": 91.25
         },
         "component": 0
       }
@@ -254,63 +254,63 @@
       {
         "from": "spawn",
         "to": "northwest_path",
-        "gridDistanceWorldUnits": 46.33452377915604
+        "gridDistanceWorldUnits": 195.8650070512057
       },
       {
         "from": "spawn",
         "to": "west_path",
-        "gridDistanceWorldUnits": 17.914213562373092
+        "gridDistanceWorldUnits": 78.65685424949237
       },
       {
         "from": "spawn",
         "to": "north_house_approach",
-        "gridDistanceWorldUnits": 31.39949493661166
+        "gridDistanceWorldUnits": 128.71067811865467
       },
       {
         "from": "spawn",
         "to": "walled_house_approach",
-        "gridDistanceWorldUnits": 4.707106781186548
+        "gridDistanceWorldUnits": 17.313708498984763
       },
       {
         "from": "spawn",
         "to": "shrine_approach",
-        "gridDistanceWorldUnits": 10.949747468305834
+        "gridDistanceWorldUnits": 46.698484809834994
       },
       {
         "from": "spawn",
         "to": "fish_shop_approach",
-        "gridDistanceWorldUnits": 62.6274169979695
+        "gridDistanceWorldUnits": 271.4802307403556
       },
       {
         "from": "spawn",
         "to": "shore_house_approach",
-        "gridDistanceWorldUnits": 32.72792206135785
+        "gridDistanceWorldUnits": 139.39696961966996
       },
       {
         "from": "spawn",
         "to": "north_dock",
-        "gridDistanceWorldUnits": 62.834523779156044
+        "gridDistanceWorldUnits": 270.65180361560937
       },
       {
         "from": "spawn",
         "to": "south_dock",
-        "gridDistanceWorldUnits": 36.26345596729058
+        "gridDistanceWorldUnits": 155.85281374238562
       },
       {
         "from": "spawn",
         "to": "north_beach",
-        "gridDistanceWorldUnits": 77.52691193458122
+        "gridDistanceWorldUnits": 332.5929291125639
       },
       {
         "from": "spawn",
         "to": "salt_pool_approach",
-        "gridDistanceWorldUnits": 21.192388155425117
+        "gridDistanceWorldUnits": 87.74011537017755
       }
     ],
-    "maximumListedRouteSecondsAt18": 4.30705066303229,
+    "maximumListedRouteSecondsAt18": 18.477384950697996,
     "separatedRoutes": [],
-    "maskSha256": "e18dde078030d723473074502c1e5c0ad67ece1fef86d822cd20667c8099d582",
-    "maskBytes": 3114,
+    "maskSha256": "e5b9b258d8da525fc50fe925b30f19355b697caf2562f145ed8102e79bc07f19",
+    "maskBytes": 15360,
     "engineAccepted": false,
     "serverNavigationPublished": false
   }

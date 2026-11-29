@@ -132,7 +132,7 @@ func globalJoin(l *JoinQueueLogic, in *pb.JoinQueueRequest, required uint32) (*p
 		return &pb.JoinQueueResponse{QueueTicket: old.Ticket, ErrorCode: constants.ErrAlreadyQueued, ErrorMessage: tipErr(constants.ErrAlreadyQueued, "已在匹配队列中")}, nil
 	}
 	if created && old.State == 1 && old.TeamSize == 1 && old.Mode != uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM) {
-		claimImmediately(l.svcCtx, old)
+		claimImmediately(l.ctx, l.svcCtx, old)
 	}
 	return &pb.JoinQueueResponse{QueueTicket: old.Ticket}, nil
 }

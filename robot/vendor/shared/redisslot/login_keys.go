@@ -140,8 +140,8 @@ func PasswordQuotaKey(fingerprint string) string {
 	return "login:password:quota:v1:{" + fingerprint + "}"
 }
 
-// IdTokenUsedKey 记一枚已经用过的 Apple / Google 身份令牌(docs/design/account-deletion.md §3.4),TTL 到令牌过期。
-// digest 是令牌原文的 SHA-256 十六进制,不含令牌原文;单键命令,不需要和别的键同槽。
+// IdTokenUsedKey 记一枚已经用过的 Apple / Google / 官方通行证身份令牌(docs/design/account-deletion.md §3.4),TTL 到令牌过期。
+// digest 是令牌原文的 SHA-256 十六进制,不含令牌原文;用 {digest} 作 hash tag 以满足登录域 PlayerDomainKeys 守卫并均匀落槽。
 func IdTokenUsedKey(provider, digest string) string {
-	return "login:idtoken:used:v1:" + provider + ":" + digest
+	return "login:idtoken:used:v1:" + provider + ":{" + digest + "}"
 }

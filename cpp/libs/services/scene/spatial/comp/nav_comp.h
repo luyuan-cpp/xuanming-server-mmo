@@ -1,5 +1,8 @@
 #pragma once
 
+#include <unordered_map>
+#include <vector>
+
 #include "Detour/DetourNavMeshQuery.h"
 #include "authored_nav_bounds.h"
 #include "nav_mask.h"
@@ -27,4 +30,7 @@ struct NavComp
     bool versionedMask = false;
     AuthoredNavBounds authoredBounds;
     bool authoredFlat = false;
+    // 加载期预计算的只读连通域索引，供贴近寻路(FindApproachPath)无截断求同域最近点。
+    std::vector<int> maskDomainIds;
+    std::unordered_map<dtPolyRef, int> polyDomainIds;
 };

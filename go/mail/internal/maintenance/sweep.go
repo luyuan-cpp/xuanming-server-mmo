@@ -7,8 +7,10 @@ import (
 	"mail/internal/config"
 	"mail/internal/data"
 	"mail/internal/metrics"
+	"math"
 	"math/rand/v2"
 	"shared/authoritysql"
+	"shared/dbguard"
 	"shared/drainproof"
 	"shared/workshard"
 	"time"
@@ -138,9 +140,9 @@ func sweepRound(ctx context.Context, repo Sweeper, c Config, owns func(key strin
 
 // sweepOwned 清 owned 那些片里保留期外的邮件,刷新 sweep 指标。单轮预算 30 秒(周期更短时取周期),跑不完下一轮接着清。
 func sweepOwned(ctx context.Context, repo Sweeper, c Config, owned workshard.Filter) error {
-	cutoff := time.Now().Add(-time.Duration(c.RetentionDays) * 24 * time.Hour).UnixMilli()
-	if cutoff <= 0 {
-		return nil
+	cutoff, ok, cutErr := dbguard.SweepCutoffMs(c.RetentionDays, c.BatchLimit, time.Now().UnixMilli())
+	if cutErr != nil || !ok {
+		return cutErr
 	}
 	budget := 30 * time.Second
 	if c.Interval < budget {
@@ -148,7 +150,7 @@ func sweepOwned(ctx context.Context, repo Sweeper, c Config, owned workshard.Fil
 	}
 	call, cancel := context.WithTimeout(ctx, budget)
 	defer cancel()
-	report, err := repo.Sweep(call, uint64(cutoff), c.BatchLimit, c.Mode == config.SweepModeDelete, owned)
+	report, err := repo.Sweep(call, cutoff, c.BatchLimit, c.Mode == config.SweepModeDelete, owned)
 	for _, entry := range []struct {
 		name  string
 		stats data.SweepStats
@@ -156,9 +158,21 @@ func sweepOwned(ctx context.Context, repo Sweeper, c Config, owned workshard.Fil
 		metrics.SetSweepCandidateRows(entry.name, c.Mode, float64(entry.stats.Candidates))
 		metrics.AddSweepDeleted(entry.name, float64(entry.stats.Deleted))
 		metrics.AddSweepInvalidRows(entry.name, float64(entry.stats.Invalid))
+		if c.Mode == config.SweepModeDelete {
+			dbguard.ReportDeleted(call, "mmorpg_mail", entry.name, "rows", clampInt64(entry.stats.Deleted))
+		} else if err == nil {
+			dbguard.ReportPending(call, "mmorpg_mail", entry.name, "rows", clampInt64(entry.stats.Candidates))
+		}
 	}
 	if err != nil {
 		logx.Errorf("[mail] bounded sweep failed mode=%s reason=%T", c.Mode, err)
 	}
 	return err
+}
+
+func clampInt64(v uint64) int64 {
+	if v > math.MaxInt64 {
+		return math.MaxInt64
+	}
+	return int64(v)
 }

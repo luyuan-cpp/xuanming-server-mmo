@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 2,
+  "mapId": "map19002",
+  "sceneId": 19002,
+  "revision": "pc19002-hd8-20261128",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc19002-hd8-20261128/navigation-plan.json",
+  "navigationPlanSha256": "067de5297b699851ae02596e6e9768020a04b6113df3f59c010d3781734fd8c2",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 280.0,
+      "height": 200.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 12.5,
+      "width": 265.625,
+      "height": 187.5
+    },
+    "cellSize": 1.0,
+    "imageRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 6800.0,
+      "height": 4800.0
+    },
+    "referenceWidth": 6800,
+    "referenceHeight": 4800,
+    "walkmaskColumns": 280,
+    "walkmaskRows": 200,
+    "spawnWorld": {
+      "x": 177.5,
+      "y": 0.0,
+      "z": 117.5
+    }
+  },
+  "stats": {
+    "walkableCells": 6337,
+    "totalCells": 56000,
+    "componentCount": 1,
+    "componentSizes": [
+      6337
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          4544,
+          2112
+        ],
+        "world": {
+          "x": 177.5,
+          "y": 0.0,
+          "z": 117.5
+        },
+        "component": 0
+      },
+      "observatory-plaza": {
+        "pixel": [
+          4500,
+          1280
+        ],
+        "world": {
+          "x": 175.78125,
+          "y": 0.0,
+          "z": 150.0
+        },
+        "component": 0
+      },
+      "observatory-steps": {
+        "pixel": [
+          5160,
+          1260
+        ],
+        "world": {
+          "x": 201.5625,
+          "y": 0.0,
+          "z": 150.78125
+        },
+        "component": 0
+      },
+      "east-avenue": {
+        "pixel": [
+          6000,
+          2000
+        ],
+        "world": {
+          "x": 234.375,
+          "y": 0.0,
+          "z": 121.875
+        },
+        "component": 0
+      },
+      "east-promenade-end": {
+        "pixel": [
+          6640,
+          1960
+        ],
+        "world": {
+          "x": 259.375,
+          "y": 0.0,
+          "z": 123.4375
+        },
+        "component": 0
+      },
+      "central-arch-bridge": {
+        "pixel": [
+          3320,
+          2150
+        ],
+        "world": {
+          "x": 129.6875,
+          "y": 0.0,
+          "z": 116.015625
+        },
+        "component": 0
+      },
+      "west-riverside-road": {
+        "pixel": [
+          2280,
+          1620
+        ],
+        "world": {
+          "x": 89.0625,
+          "y": 0.0,
+          "z": 136.71875
+        },
+        "component": 0
+      },
+      "nw-stairs-mid": {
+        "pixel": [
+          1400,
+          1040
+        ],
+        "world": {
+          "x": 54.6875,
+          "y": 0.0,
+          "z": 159.375
+        },
+        "component": 0
+      },
+      "nw-upper-courtyard": {
+        "pixel": [
+          1940,
+          610
+        ],
+        "world": {
+          "x": 75.78125,
+          "y": 0.0,
+          "z": 176.171875
+        },
+        "component": 0
+      },
+      "west-market-courtyard": {
+        "pixel": [
+          1040,
+          2040
+        ],
+        "world": {
+          "x": 40.625,
+          "y": 0.0,
+          "z": 120.3125
+        },
+        "component": 0
+      },
+      "moon-gate-archway": {
+        "pixel": [
+          1180,
+          2680
+        ],
+        "world": {
+          "x": 46.09375,
+          "y": 0.0,
+          "z": 95.3125
+        },
+        "component": 0
+      },
+      "south-market-street": {
+        "pixel": [
+          1960,
+          2560
+        ],
+        "world": {
+          "x": 76.5625,
+          "y": 0.0,
+          "z": 100.0
+        },
+        "component": 0
+      },
+      "sw-wooden-bridge": {
+        "pixel": [
+          1540,
+          3540
+        ],
+        "world": {
+          "x": 60.15625,
+          "y": 0.0,
+          "z": 61.71875
+        },
+        "component": 0
+      },
+      "south-pond-path": {
+        "pixel": [
+          2640,
+          4030
+        ],
+        "world": {
+          "x": 103.125,
+          "y": 0.0,
+          "z": 42.578125
+        },
+        "component": 0
+      },
+      "south-main-entry": {
+        "pixel": [
+          3440,
+          4560
+        ],
+        "world": {
+          "x": 134.375,
+          "y": 0.0,
+          "z": 21.875
+        },
+        "component": 0
+      },
+      "east-pond-avenue": {
+        "pixel": [
+          4050,
+          3150
+        ],
+        "world": {
+          "x": 158.203125,
+          "y": 0.0,
+          "z": 76.953125
+        },
+        "component": 0
+      },
+      "workshop-courtyard": {
+        "pixel": [
+          5360,
+          3380
+        ],
+        "world": {
+          "x": 209.375,
+          "y": 0.0,
+          "z": 67.96875
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "observatory-building",
+      "observatory-left-planter",
+      "scholar-rock-island",
+      "oval-flowerbed-island",
+      "upper-waterfall-pool",
+      "middle-stream-water",
+      "central-lotus-pond",
+      "sw-waterfall-pool",
+      "east-market-shop",
+      "west-market-shop",
+      "west-market-jars",
+      "workshop-smithy-building",
+      "workshop-waterwheel-shop",
+      "workshop-east-shop",
+      "workshop-wishing-well",
+      "workshop-sw-hydrangeas",
+      "se-forest-corner",
+      "right-padding-margin",
+      "bottom-padding-margin"
+    ],
+    "connectedRoutes": [
+      [
+        "spawn",
+        "observatory-plaza"
+      ],
+      [
+        "spawn",
+        "observatory-steps"
+      ],
+      [
+        "spawn",
+        "east-promenade-end"
+      ],
+      [
+        "spawn",
+        "central-arch-bridge"
+      ],
+      [
+        "spawn",
+        "nw-upper-courtyard"
+      ],
+      [
+        "spawn",
+        "west-market-courtyard"
+      ],
+      [
+        "spawn",
+        "moon-gate-archway"
+      ],
+      [
+        "spawn",
+        "sw-wooden-bridge"
+      ],
+      [
+        "spawn",
+        "south-main-entry"
+      ],
+      [
+        "spawn",
+        "workshop-courtyard"
+      ],
+      [
+        "nw-upper-courtyard",
+        "workshop-courtyard"
+      ],
+      [
+        "observatory-steps",
+        "south-main-entry"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "spawn",
+        "to": "observatory-plaza",
+        "gridDistanceWorldUnits": 38.79898987322332
+      },
+      {
+        "from": "spawn",
+        "to": "observatory-steps",
+        "gridDistanceWorldUnits": 42.94112549695427
+      },
+      {
+        "from": "spawn",
+        "to": "east-promenade-end",
+        "gridDistanceWorldUnits": 84.48528137423855
+      },
+      {
+        "from": "spawn",
+        "to": "central-arch-bridge",
+        "gridDistanceWorldUnits": 49.242640687119284
+      },
+      {
+        "from": "spawn",
+        "to": "nw-upper-courtyard",
+        "gridDistanceWorldUnits": 183.9533188057742
+      },
+      {
+        "from": "spawn",
+        "to": "west-market-courtyard",
+        "gridDistanceWorldUnits": 175.49747468305833
+      },
+      {
+        "from": "spawn",
+        "to": "moon-gate-archway",
+        "gridDistanceWorldUnits": 148.0121933088197
+      },
+      {
+        "from": "spawn",
+        "to": "sw-wooden-bridge",
+        "gridDistanceWorldUnits": 177.56854249492386
+      },
+      {
+        "from": "spawn",
+        "to": "south-main-entry",
+        "gridDistanceWorldUnits": 113.81118318204301
+      },
+      {
+        "from": "spawn",
+        "to": "workshop-courtyard",
+        "gridDistanceWorldUnits": 114.52691193458118
+      },
+      {
+        "from": "nw-upper-courtyard",
+        "to": "workshop-courtyard",
+        "gridDistanceWorldUnits": 279.06601717798225
+      },
+      {
+        "from": "observatory-steps",
+        "to": "south-main-entry",
+        "gridDistanceWorldUnits": 156.75230867899734
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 15.503667620999014,
+    "separatedRoutes": [],
+    "maskSha256": "e289dab244ae9681f1a9dffbf5db51ff7ca30ef255b1544db67591eb96464f08",
+    "maskBytes": 7000,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  }
+}

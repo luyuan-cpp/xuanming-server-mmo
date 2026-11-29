@@ -104,7 +104,7 @@ def bake(folder, source, nav, plan, output, baker, query):
     command = [baker, "--mask-base64", destination / "walkmask.txt",
                "--mask-grid", csv([columns, rows, source["cellSize"], *world]),
                "--effective-rect", csv(rect(source["effectiveWorldRect"])),
-               "--cs", "0.0625", "--min-region-area", "0",
+               "--cs", "0.25", "--min-region-area", "0",
                "--probe", csv(spawn), "--out", scene_bin]
     text = run(command, output / "bake.log")
     require(f"mask cells checked={columns * rows} mismatches=0" in text

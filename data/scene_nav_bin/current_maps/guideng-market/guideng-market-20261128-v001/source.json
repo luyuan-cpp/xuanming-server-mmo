@@ -1,0 +1,61 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 160.0,
+    "height": 120.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 13.3203125,
+    "width": 160.0,
+    "height": 106.6796875
+  },
+  "cellSize": 1.0,
+  "imageRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 4096.0,
+    "height": 2731.0
+  },
+  "referenceWidth": 4096,
+  "referenceHeight": 2731,
+  "walkmaskColumns": 160,
+  "walkmaskRows": 120,
+  "spawnWorld": {
+    "x": 85.15625,
+    "y": 0.0,
+    "z": 62.96875
+  },
+  "schemaVersion": 2,
+  "key": "guideng-market",
+  "sceneId": 9,
+  "name": "桂灯集",
+  "revision": "guideng-market-20261128-v001",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/guideng-market/guideng-market-20261128-v001/spring/a128615f65a817442a068cfe59219f86a4429507c9233d86ef3f75a85d6ff782/",
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 4096,
+    "height": 3072
+  },
+  "layoutSha256": "a128615f65a817442a068cfe59219f86a4429507c9233d86ef3f75a85d6ff782",
+  "layoutDerivation": "padded-runtime-canvas-4096x3072",
+  "sourceImageCommit": "7a3c25f9898d1bc743af5964330d5eacd304a83f",
+  "sourceMasterPath": "designs/guideng-market-festivals-20261127-v001/art/spring.png",
+  "sourceMasterSha256": "201309a4e640a182dca24db00df24f9300c84a4f40916acfbff3779ac2a14fa9",
+  "sourceMasterBytes": 18996420,
+  "sourceMasterRgbSha256": "a6c7f2ed23ea7f6015459f35d06082d437cc5e926ac383d5cf9b4ab88bb9c606",
+  "runtimeAssemblyRgbSha256": "eb8b4d8210d9540694c596e07f715a0e15176224eef016a26101592d13fae4e4",
+  "navigationPlanPath": "Docs/VerificationEvidence/guideng-market-20261128-v001/navigation-plan.json",
+  "navigationPlanSha256": "f47bbe0c0854a9d9f920cbc2a5208da51de6c4cb5c3301c56bce3913411d4f40",
+  "navigationSha256": "8fdddac89f8ec471e524b5b15f308ddee412d2e05eb58f3d7a5864f3e80ed447",
+  "walkmaskSha256": "c0a9976081fb723e6322fde86124240a955c848cb06d285e901949329b7d7347",
+  "walkmaskPackedSha256": "6fe7d9bb9276c18226e0430c8f2dc0fdeed69d7fcc26f5b9cf25d06355a809b7",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 2104,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

@@ -1087,7 +1087,7 @@ func (l *EnterSceneLogic) EnterScene(in *scene_manager.EnterSceneRequest) (respo
 	// 兜底是第 6 步铸造的 owner_epoch:旧节点迟到的写在 player_store 的写权行上按 epoch 拒掉。
 	if currentLoc != nil && currentLoc.NodeId != "" && !samePhysicalNode {
 		relStart := time.Now()
-		releaseDispatcher(l.svcCtx, l.Logger, currentZoneID,
+		releaseDispatcher(l.ctx, l.svcCtx, l.Logger, currentZoneID,
 			currentLoc.NodeId, in.PlayerId, sceneId, nodeId, observedEpoch)
 		metrics.ObserveEnterSceneStage(targetZoneId, metrics.EnterSceneStageReleaseDispatch, time.Since(relStart))
 	}

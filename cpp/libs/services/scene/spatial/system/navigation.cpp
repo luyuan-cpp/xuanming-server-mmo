@@ -134,6 +134,7 @@ std::shared_ptr<NavComp> LoadNavFile(const std::string& navPath, const NavDataCo
 		nav->versionedMask = contract == NavDataContract::VersionedMask;
 	}
 
+	NavQuerySystem::PrecomputeDomains(*nav);
 	return nav;
 }
 

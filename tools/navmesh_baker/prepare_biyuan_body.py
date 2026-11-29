@@ -13,7 +13,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[2]
 MAP_KEY = "biyuan-water-palace"
 SCENE_ID = 5
-REVISION = "biyuan-body-20261123"
+REVISION = "biyuan-body-20261127-v2"
 NAV_REL = Path(f"data/scene_nav_bin/current_maps/{MAP_KEY}/{REVISION}/scene.bin")
 NAV_FIELDS = (
     "worldRect",

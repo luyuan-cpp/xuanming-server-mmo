@@ -387,8 +387,8 @@ func RemoveNodeConn(zoneId uint32, nodeId string) {
 //
 // New behaviour (Round 14):
 //  1. Caller returns immediately; the entire attempt + retry chain runs in a
-//     detached goroutine with context.Background() so request cancellation
-//     never aborts release.
+//     detached goroutine with tracing.Detach(parentCtx) so request cancellation
+//     never aborts release while preserving OTel trace correlation.
 //  2. First attempt has a 1s deadline (was 500ms, but now off the hot path);
 //     followed by up to 2 retries with 1s/3s backoff and 1s deadline each.
 //  3. Every terminal outcome (ok / retry_ok / timeout / error) is reported to
@@ -400,7 +400,7 @@ func RemoveNodeConn(zoneId uint32, nodeId string) {
 // 重试按代际幂等(scene-enter-chain-residuals.md §4.2):首发与每次重试都带同一个 expectedOwnerEpoch,
 // scene 侧按「本地缓存 == 期望值才退出」裁决,所以迟到的重试不会退掉已采纳回滚(E+2)或回流后重新载入的实体;
 // 被忽略的释放也回 Empty,重试不会改变结论。调用方(EnterScene 第 7b 步)只在本请求提交之后才派发。
-func dispatchReleasePlayer(svcCtx *svc.ServiceContext, log logx.Logger, oldZoneID uint32,
+func dispatchReleasePlayer(parentCtx context.Context, svcCtx *svc.ServiceContext, log logx.Logger, oldZoneID uint32,
 	oldNodeId string, playerId uint64, targetSceneId uint64, targetNodeId string, expectedOwnerEpoch uint64) {
 	// safego.Go 而不是裸 go func:这条链路挂在 EnterScene 热路径上,45k 并发时
 	// 每次跨节点交接都会派生一条。裸写法里任何一次 panic(比如 nil svcCtx.Kafka、
@@ -408,8 +408,9 @@ func dispatchReleasePlayer(svcCtx *svc.ServiceContext, log logx.Logger, oldZoneI
 	// 看不出是哪条后台链路炸的。
 	// 退避表在派发时取一次快照,单测替换 releasePlayerRetryBackoffs 不会与在途协程竞争。
 	backoffs := releasePlayerRetryBackoffs
+	baseCtx := tracing.Detach(parentCtx)
 	safego.Go(SafePointReleasePlayer, func() {
-		attemptCtx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
+		attemptCtx, cancel := context.WithTimeout(baseCtx, 1*time.Second)
 		err := RequestNodeReleasePlayer(attemptCtx, svcCtx, oldZoneID, oldNodeId, playerId, targetSceneId, targetNodeId, expectedOwnerEpoch)
 		cancel()
 
@@ -418,22 +419,22 @@ func dispatchReleasePlayer(svcCtx *svc.ServiceContext, log logx.Logger, oldZoneI
 			return
 		}
 
-		logx.Errorf("ReleasePlayer first attempt failed for player %d on old node %s expected_owner_epoch=%d (will retry in background): %v",
+		logx.WithContext(baseCtx).Errorf("ReleasePlayer first attempt failed for player %d on old node %s expected_owner_epoch=%d (will retry in background): %v",
 			playerId, oldNodeId, expectedOwnerEpoch, err)
 
 		var lastErr = err
 		for i, backoff := range backoffs {
 			time.Sleep(backoff)
-			retryCtx, retryCancel := context.WithTimeout(context.Background(), 1*time.Second)
+			retryCtx, retryCancel := context.WithTimeout(baseCtx, 1*time.Second)
 			lastErr = RequestNodeReleasePlayer(retryCtx, svcCtx, oldZoneID, oldNodeId, playerId, targetSceneId, targetNodeId, expectedOwnerEpoch)
 			retryCancel()
 			if lastErr == nil {
-				logx.Infof("[ReleasePlayer] Retry %d succeeded for player %d on old node %s expected_owner_epoch=%d",
+				logx.WithContext(baseCtx).Infof("[ReleasePlayer] Retry %d succeeded for player %d on old node %s expected_owner_epoch=%d",
 					i+1, playerId, oldNodeId, expectedOwnerEpoch)
 				metrics.ObserveReleasePlayer(oldZoneID, "retry_ok")
 				return
 			}
-			logx.Errorf("[ReleasePlayer] Retry %d failed for player %d on old node %s expected_owner_epoch=%d: %v",
+			logx.WithContext(baseCtx).Errorf("[ReleasePlayer] Retry %d failed for player %d on old node %s expected_owner_epoch=%d: %v",
 				i+1, playerId, oldNodeId, expectedOwnerEpoch, lastErr)
 		}
 		outcome := "error"
@@ -441,7 +442,7 @@ func dispatchReleasePlayer(svcCtx *svc.ServiceContext, log logx.Logger, oldZoneI
 			outcome = "timeout"
 		}
 		metrics.ObserveReleasePlayer(oldZoneID, outcome)
-		logx.Errorf("[ReleasePlayer] All retries exhausted for player %d on old node %s expected_owner_epoch=%d; relying on AFK cleanup. last_err=%v",
+		logx.WithContext(baseCtx).Errorf("[ReleasePlayer] All retries exhausted for player %d on old node %s expected_owner_epoch=%d; relying on AFK cleanup. last_err=%v",
 			playerId, oldNodeId, expectedOwnerEpoch, lastErr)
 	})
 	_ = log // logger no longer used on hot path — kept in signature for ABI stability
@@ -461,17 +462,18 @@ var releaseDispatcher = dispatchReleasePlayer
 // 节拍由那条 at-least-once 通道决定,这里不另起退避。结果只进日志:释放是否生效由下一次 LeaveScene 看标记判定,
 // 不看这次 RPC 的成败。covered = 被清理的会话身份(§13):这条后台请求可能晚于同一玩家的新登录到达持有节点,
 // 实体已绑上更新的登录时由持有节点忽略。
-func dispatchSessionEndedRelease(svcCtx *svc.ServiceContext, zoneID uint32, nodeID string, playerID uint64,
+func dispatchSessionEndedRelease(parentCtx context.Context, svcCtx *svc.ServiceContext, zoneID uint32, nodeID string, playerID uint64,
 	expectedOwnerEpoch uint64, covered placementIdentity) {
+	baseCtx := tracing.Detach(parentCtx)
 	safego.Go(SafePointReleasePlayer, func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
+		ctx, cancel := context.WithTimeout(baseCtx, 1*time.Second)
 		defer cancel()
 		if err := RequestNodeReleaseEndedSession(ctx, svcCtx, zoneID, nodeID, playerID, expectedOwnerEpoch, covered, false); err != nil {
-			logx.Errorf("[LeaveRelease] session-ended ReleasePlayer failed (next LeaveScene retry will resend): player=%d zone=%d node=%s expected_owner_epoch=%d covered_session=%d covered_generation=%d err=%v",
+			logx.WithContext(baseCtx).Errorf("[LeaveRelease] session-ended ReleasePlayer failed (next LeaveScene retry will resend): player=%d zone=%d node=%s expected_owner_epoch=%d covered_session=%d covered_generation=%d err=%v",
 				playerID, zoneID, nodeID, expectedOwnerEpoch, covered.sessionID, covered.loginGeneration, err)
 			return
 		}
-		logx.Infof("[LeaveRelease] session-ended ReleasePlayer delivered: player=%d zone=%d node=%s expected_owner_epoch=%d covered_session=%d covered_generation=%d",
+		logx.WithContext(baseCtx).Infof("[LeaveRelease] session-ended ReleasePlayer delivered: player=%d zone=%d node=%s expected_owner_epoch=%d covered_session=%d covered_generation=%d",
 			playerID, zoneID, nodeID, expectedOwnerEpoch, covered.sessionID, covered.loginGeneration)
 	})
 }

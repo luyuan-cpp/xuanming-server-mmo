@@ -1,0 +1,61 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 200.0,
+    "height": 120.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 15.234375,
+    "width": 183.3203125,
+    "height": 104.765625
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 4693.0,
+    "height": 2682.0
+  },
+  "referenceWidth": 1659,
+  "referenceHeight": 948,
+  "walkmaskColumns": 400,
+  "walkmaskRows": 240,
+  "spawnWorld": {
+    "x": 113.75,
+    "y": 0.0,
+    "z": 83.75
+  },
+  "schemaVersion": 2,
+  "key": "map10100",
+  "sceneId": 10100,
+  "name": "地图 10100",
+  "revision": "pc10100-hd8-20261128",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map10100/pc10100-hd8-20261128/spring/348a93ee5ee906473534670ce918ba278e728c61d861795a9ef32393f26db272/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2560,
+    "height": 1536
+  },
+  "layoutSha256": "348a93ee5ee906473534670ce918ba278e728c61d861795a9ef32393f26db272",
+  "layoutDerivation": "uniform-lanczos-half-scale-rgba-2560x1536",
+  "sourceImageCommit": "11ef055ff2695a19d7c2e0fb0de4220efdb850ee",
+  "sourceMasterPath": "designs/pc-10100-festivals-20261128-v001/artwork/spring.png",
+  "sourceMasterSha256": "c9f61c52d46c25dd3451194b1849a70b8a5784d3bd6fded28c42c158d71d8f75",
+  "sourceMasterBytes": 17473814,
+  "runtimeAssemblyRgbaSha256": "2b8f286658d83d7ad04250fff6e55d86c4f1c8086f9937e8989889658505c51c",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc10100-hd8-20261128/navigation-plan.json",
+  "navigationPlanSha256": "37ba8016ad4518ec81c64da335daa72fc67a3deb293413157e4caf3bf174479c",
+  "navigationSha256": "208179895120fed5924216d1f4e91c212a28695d019e92a1e49c44ed908e6430",
+  "walkmaskSha256": "33effe5122206d6d8d7306335f69d07e674291d2dc027ccdeebd98b7fd79459c",
+  "walkmaskPackedSha256": "e828d0821501c5c52f228c98ffcfb50ad25e2301d30ead7fd19bf3f3989d8ca7",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 7531,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

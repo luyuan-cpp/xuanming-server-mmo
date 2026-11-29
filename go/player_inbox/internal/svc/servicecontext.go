@@ -651,6 +651,10 @@ func openMySQL(c config.MySQLConf, permission authoritysql.Permission, options .
 	if err != nil {
 		return nil, err
 	}
+	if err := dbguard.AssertStrictModeStartup(db); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
 	db.SetMaxIdleConns(c.MaxIdleConn)
 	return db, nil
 }

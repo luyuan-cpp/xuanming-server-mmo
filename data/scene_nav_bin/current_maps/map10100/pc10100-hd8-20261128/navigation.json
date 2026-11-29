@@ -1,0 +1,501 @@
+{
+  "schemaVersion": 2,
+  "mapId": "map10100",
+  "sceneId": 10100,
+  "revision": "pc10100-hd8-20261128",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc10100-hd8-20261128/navigation-plan.json",
+  "navigationPlanSha256": "37ba8016ad4518ec81c64da335daa72fc67a3deb293413157e4caf3bf174479c",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 200.0,
+      "height": 120.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 15.234375,
+      "width": 183.3203125,
+      "height": 104.765625
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 4693.0,
+      "height": 2682.0
+    },
+    "referenceWidth": 1659,
+    "referenceHeight": 948,
+    "walkmaskColumns": 400,
+    "walkmaskRows": 240,
+    "spawnWorld": {
+      "x": 113.75,
+      "y": 0.0,
+      "z": 83.75
+    }
+  },
+  "stats": {
+    "walkableCells": 7531,
+    "totalCells": 96000,
+    "componentCount": 1,
+    "componentSizes": [
+      7531
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          2912,
+          928
+        ],
+        "world": {
+          "x": 113.75,
+          "y": 0.0,
+          "z": 83.75
+        },
+        "component": 0
+      },
+      "stairs-north-apron": {
+        "pixel": [
+          877,
+          2144
+        ],
+        "world": {
+          "x": 34.25,
+          "y": 0.0,
+          "z": 36.25
+        },
+        "component": 0
+      },
+      "stairs-south-apron": {
+        "pixel": [
+          851,
+          2298
+        ],
+        "world": {
+          "x": 33.25,
+          "y": 0.0,
+          "z": 30.25
+        },
+        "component": 0
+      },
+      "stairs-east-apron": {
+        "pixel": [
+          1069,
+          2234
+        ],
+        "world": {
+          "x": 41.75,
+          "y": 0.0,
+          "z": 32.75
+        },
+        "component": 0
+      },
+      "stairs-neck": {
+        "pixel": [
+          1094,
+          2080
+        ],
+        "world": {
+          "x": 42.75,
+          "y": 0.0,
+          "z": 38.75
+        },
+        "component": 0
+      },
+      "west-turn": {
+        "pixel": [
+          186,
+          1734
+        ],
+        "world": {
+          "x": 7.25,
+          "y": 0.0,
+          "z": 52.25
+        },
+        "component": 0
+      },
+      "west-south-pass": {
+        "pixel": [
+          1107,
+          1914
+        ],
+        "world": {
+          "x": 43.25,
+          "y": 0.0,
+          "z": 45.25
+        },
+        "component": 0
+      },
+      "west-main-branch": {
+        "pixel": [
+          1440,
+          1427
+        ],
+        "world": {
+          "x": 56.25,
+          "y": 0.0,
+          "z": 64.25
+        },
+        "component": 0
+      },
+      "west-shrine-road": {
+        "pixel": [
+          1158,
+          1389
+        ],
+        "world": {
+          "x": 45.25,
+          "y": 0.0,
+          "z": 65.75
+        },
+        "component": 0
+      },
+      "nw-ridge-bend": {
+        "pixel": [
+          1606,
+          851
+        ],
+        "world": {
+          "x": 62.75,
+          "y": 0.0,
+          "z": 86.75
+        },
+        "component": 0
+      },
+      "north-ridge-crest": {
+        "pixel": [
+          2502,
+          352
+        ],
+        "world": {
+          "x": 97.75,
+          "y": 0.0,
+          "z": 106.25
+        },
+        "component": 0
+      },
+      "ne-ridge-road": {
+        "pixel": [
+          3078,
+          646
+        ],
+        "world": {
+          "x": 120.25,
+          "y": 0.0,
+          "z": 94.75
+        },
+        "component": 0
+      },
+      "taiji-approach": {
+        "pixel": [
+          2515,
+          1107
+        ],
+        "world": {
+          "x": 98.25,
+          "y": 0.0,
+          "z": 76.75
+        },
+        "component": 0
+      },
+      "central-zigzag": {
+        "pixel": [
+          2259,
+          1491
+        ],
+        "world": {
+          "x": 88.25,
+          "y": 0.0,
+          "z": 61.75
+        },
+        "component": 0
+      },
+      "east-switchback-crest": {
+        "pixel": [
+          3757,
+          1299
+        ],
+        "world": {
+          "x": 146.75,
+          "y": 0.0,
+          "z": 69.25
+        },
+        "component": 0
+      },
+      "east-switchback-turn": {
+        "pixel": [
+          3808,
+          1568
+        ],
+        "world": {
+          "x": 148.75,
+          "y": 0.0,
+          "z": 58.75
+        },
+        "component": 0
+      },
+      "east-switchback-return": {
+        "pixel": [
+          3309,
+          1747
+        ],
+        "world": {
+          "x": 129.25,
+          "y": 0.0,
+          "z": 51.75
+        },
+        "component": 0
+      },
+      "south-turn": {
+        "pixel": [
+          2106,
+          2387
+        ],
+        "world": {
+          "x": 82.25,
+          "y": 0.0,
+          "z": 26.75
+        },
+        "component": 0
+      },
+      "east-gateway-approach": {
+        "pixel": [
+          4422,
+          1120
+        ],
+        "world": {
+          "x": 172.75,
+          "y": 0.0,
+          "z": 76.25
+        },
+        "component": 0
+      },
+      "east-gateway-threshold": {
+        "pixel": [
+          4486,
+          1018
+        ],
+        "world": {
+          "x": 175.25,
+          "y": 0.0,
+          "z": 80.25
+        },
+        "component": 0
+      }
+    },
+    "blockedProbes": {
+      "stairs-recess": {
+        "pixel": [
+          877,
+          2221
+        ],
+        "world": {
+          "x": 34.25,
+          "y": 0.0,
+          "z": 33.25
+        }
+      },
+      "west-chasm-spire": {
+        "pixel": [
+          1133,
+          1427
+        ],
+        "world": {
+          "x": 44.25,
+          "y": 0.0,
+          "z": 64.25
+        }
+      },
+      "west-chasm-void": {
+        "pixel": [
+          710,
+          1670
+        ],
+        "world": {
+          "x": 27.75,
+          "y": 0.0,
+          "z": 54.75
+        }
+      },
+      "central-chasm-void": {
+        "pixel": [
+          2054,
+          928
+        ],
+        "world": {
+          "x": 80.25,
+          "y": 0.0,
+          "z": 83.75
+        }
+      },
+      "south-chasm-void": {
+        "pixel": [
+          2003,
+          2080
+        ],
+        "world": {
+          "x": 78.25,
+          "y": 0.0,
+          "z": 38.75
+        }
+      },
+      "prop-stairs-right": {
+        "pixel": [
+          1184,
+          2234
+        ],
+        "world": {
+          "x": 46.25,
+          "y": 0.0,
+          "z": 32.75
+        }
+      },
+      "prop-west-south": {
+        "pixel": [
+          1094,
+          1862
+        ],
+        "world": {
+          "x": 42.75,
+          "y": 0.0,
+          "z": 47.25
+        }
+      },
+      "prop-west-shrine": {
+        "pixel": [
+          1133,
+          1312
+        ],
+        "world": {
+          "x": 44.25,
+          "y": 0.0,
+          "z": 68.75
+        }
+      },
+      "prop-nw-bend": {
+        "pixel": [
+          1453,
+          851
+        ],
+        "world": {
+          "x": 56.75,
+          "y": 0.0,
+          "z": 86.75
+        }
+      },
+      "prop-taiji-sw": {
+        "pixel": [
+          2464,
+          1018
+        ],
+        "world": {
+          "x": 96.25,
+          "y": 0.0,
+          "z": 80.25
+        }
+      },
+      "prop-mid-south": {
+        "pixel": [
+          1990,
+          1798
+        ],
+        "world": {
+          "x": 77.75,
+          "y": 0.0,
+          "z": 49.75
+        }
+      },
+      "prop-center-east": {
+        "pixel": [
+          2643,
+          1478
+        ],
+        "world": {
+          "x": 103.25,
+          "y": 0.0,
+          "z": 62.25
+        }
+      },
+      "prop-se-bend": {
+        "pixel": [
+          2989,
+          1773
+        ],
+        "world": {
+          "x": 116.75,
+          "y": 0.0,
+          "z": 50.75
+        }
+      },
+      "west-shrine": {
+        "pixel": [
+          902,
+          1107
+        ],
+        "world": {
+          "x": 35.25,
+          "y": 0.0,
+          "z": 76.75
+        }
+      },
+      "north-shrine": {
+        "pixel": [
+          2054,
+          262
+        ],
+        "world": {
+          "x": 80.25,
+          "y": 0.0,
+          "z": 109.75
+        }
+      },
+      "east-gateway-left": {
+        "pixel": [
+          4384,
+          954
+        ],
+        "world": {
+          "x": 171.25,
+          "y": 0.0,
+          "z": 82.75
+        }
+      },
+      "east-gateway-right": {
+        "pixel": [
+          4602,
+          1018
+        ],
+        "world": {
+          "x": 179.75,
+          "y": 0.0,
+          "z": 80.25
+        }
+      },
+      "right-alpha-padding": {
+        "pixel": [
+          4896,
+          1158
+        ],
+        "world": {
+          "x": 191.25,
+          "y": 0.0,
+          "z": 74.75
+        }
+      },
+      "bottom-alpha-padding": {
+        "pixel": [
+          2310,
+          2874
+        ],
+        "world": {
+          "x": 90.25,
+          "y": 0.0,
+          "z": 7.75
+        }
+      }
+    },
+    "maskSha256": "e828d0821501c5c52f228c98ffcfb50ad25e2301d30ead7fd19bf3f3989d8ca7"
+  }
+}

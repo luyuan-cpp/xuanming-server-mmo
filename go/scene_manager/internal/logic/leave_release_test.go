@@ -44,7 +44,7 @@ func installLeaveReleaseRecorder(t *testing.T) func() []leaveReleaseCall {
 	var mu sync.Mutex
 	var calls []leaveReleaseCall
 	prev := sessionEndedReleaseDispatcher
-	sessionEndedReleaseDispatcher = func(_ *svc.ServiceContext, zoneID uint32, nodeID string, playerID uint64, expected uint64,
+	sessionEndedReleaseDispatcher = func(_ context.Context, _ *svc.ServiceContext, zoneID uint32, nodeID string, playerID uint64, expected uint64,
 		covered placementIdentity) {
 		mu.Lock()
 		defer mu.Unlock()

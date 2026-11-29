@@ -42,4 +42,13 @@ public:
 	// false = 起点/终点不在网格上或不可达。
 	static bool FindPath(NavComp& nav, const Location& from, const Location& to,
 		std::vector<Location>& outPath);
+
+	// 贴近寻路:起点必须合法;终点允许落在阻挡、地图外或不连通孤岛。
+	// 在起点所属连通域内寻找离目标欧氏距离最近的可走点并输出合法路径(每段满足 ValidateMove)。
+	// 若起点已位于最近可达点,outPath 仅含 1 个点(即起点)并返回 true。
+	static bool FindApproachPath(NavComp& nav, const Location& from, const Location& to,
+		std::vector<Location>& outPath);
+
+	// 加载期一次性预计算连通域索引(无裸指针,运行期纯只读)。
+	static void PrecomputeDomains(NavComp& nav);
 };

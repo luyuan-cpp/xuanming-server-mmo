@@ -78,10 +78,24 @@ func TestLoginKeyGoldenVectors(t *testing.T) {
 		{RefreshRotatedKey("arun", "secret"), "refresh_rotated:{arun}:secret"},
 		{AccountRefreshKeyPrefix("arun"), "account_refresh:{arun}:"},
 		{PasswordQuotaKey("known:abcd"), "login:password:quota:v1:{known:abcd}"},
+		{IdTokenUsedKey("passport", "deadbeef"), "login:idtoken:used:v1:passport:{deadbeef}"},
 	}
 	for _, c := range cases {
 		if c.got != c.want {
 			t.Errorf("键形 = %q, want %q", c.got, c.want)
+		}
+	}
+}
+
+func TestIdTokenUsedKeyHasPlayerDomainHashTag(t *testing.T) {
+	for _, provider := range []string{"apple", "google", "passport"} {
+		key := IdTokenUsedKey(provider, "0123456789abcdef")
+		tag, ok := HashTag(key)
+		if !ok || tag != "0123456789abcdef" {
+			t.Fatalf("%s key %q hash tag = (%q, %v), want (0123456789abcdef, true)", provider, key, tag, ok)
+		}
+		if IsControlTag(tag) {
+			t.Fatalf("%s key %q tag %q collided with control cluster", provider, key, tag)
 		}
 	}
 }

@@ -212,7 +212,7 @@ class CurrentBiyuanNavigationTest : public FestivalNavigationTest {
 protected:
     uint32_t SceneId() const override { return 5; }
     std::string MapPath() const override {
-        return "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261123";
+        return "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261127-v2";
     }
     fs::path SourceFolder() const override {
         return fs::path(GetDataRootDir()) / MapPath();
@@ -435,6 +435,492 @@ TEST_F(CurrentCanglanHarborNavigationTest, MissingChecksumRejectsCanglanHarborBe
     fs::remove(folder / "scene.bin.sha256");
     LoadAndExpectRejected();
 }
+
+class CurrentSummitSnowNavigationTest : public FestivalNavigationTest {
+protected:
+    uint32_t SceneId() const override { return 18000; }
+    std::string MapPath() const override {
+        return "data/scene_nav_bin/current_maps/summit-snow/pc18000-summit-hd8-20261128";
+    }
+    fs::path SourceFolder() const override {
+        return fs::path(GetDataRootDir()) / MapPath();
+    }
+};
+
+TEST_F(CurrentSummitSnowNavigationTest, VersionedSummitSnowRegistersExactMaskAndBlocksPaddingWaterfallAndTable) {
+    NavigationSystem::LoadNavBins();
+    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(SceneId()));
+    auto* nav = SceneNavManager::Instance().Get(SceneId());
+    ASSERT_NE(nullptr, nav);
+    EXPECT_TRUE(nav->strictMask);
+    EXPECT_TRUE(nav->versionedMask);
+    EXPECT_EQ(320, nav->mask.columns);
+    EXPECT_EQ(360, nav->mask.rows);
+    EXPECT_DOUBLE_EQ(0.0, nav->mask.effectiveX);
+    EXPECT_DOUBLE_EQ(6.484375, nav->mask.effectiveZ);
+    EXPECT_DOUBLE_EQ(282.8125, nav->mask.effectiveWidth);
+    EXPECT_DOUBLE_EQ(353.515625, nav->mask.effectiveHeight);
+    int count = 0;
+    for (int row = 0; row < nav->mask.rows; ++row) {
+        for (int col = 0; col < nav->mask.columns; ++col) {
+            count += nav->mask.Cell(col, row) ? 1 : 0;
+        }
+    }
+    EXPECT_EQ(12464, count);
+    Location accepted;
+    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
+    Location rightPadding;
+    rightPadding.set_x(184.21875); rightPadding.set_y(300.78125); rightPadding.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, rightPadding, accepted));
+    Location bottomPadding;
+    bottomPadding.set_x(3.359375); bottomPadding.set_y(140.625); bottomPadding.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, bottomPadding, accepted));
+    Location midAutumnTable;
+    midAutumnTable.set_x(268.59375); midAutumnTable.set_y(182.8125); midAutumnTable.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, midAutumnTable, accepted));
+    Location guardianPool;
+    guardianPool.set_x(58.4375); guardianPool.set_y(203.125); guardianPool.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, guardianPool, accepted));
+    // 起点落在 Recast 45° 内部共边上的格心时，向西北两侧单格移动不得被 Detour 首步 t=0 误挡。
+    Location onSharedEdge, stepWest, stepNorth;
+    onSharedEdge.set_x(275.5); onSharedEdge.set_y(125.5); onSharedEdge.set_z(0.0);
+    stepWest.set_x(275.5); stepWest.set_y(124.5); stepWest.set_z(0.0);
+    stepNorth.set_x(276.5); stepNorth.set_y(125.5); stepNorth.set_z(0.0);
+    EXPECT_TRUE(NavQuerySystem::ValidateMove(*nav, onSharedEdge, stepWest, accepted));
+    EXPECT_TRUE(NavQuerySystem::ValidateMove(*nav, onSharedEdge, stepNorth, accepted));
+}
+
+TEST_F(CurrentSummitSnowNavigationTest, MissingChecksumRejectsSummitSnowBeforeEntry) {
+    fs::remove(folder / "scene.bin.sha256");
+    LoadAndExpectRejected();
+}
+
+class CurrentYunxiaoPalaceNavigationTest : public FestivalNavigationTest {
+protected:
+    uint32_t SceneId() const override { return 8; }
+    std::string MapPath() const override {
+        return "data/scene_nav_bin/current_maps/yunxiao-palace/yunxiao-palace-20261128-v001";
+    }
+    fs::path SourceFolder() const override {
+        return fs::path(GetDataRootDir()) / MapPath();
+    }
+};
+
+TEST_F(CurrentYunxiaoPalaceNavigationTest, VersionedYunxiaoPalaceRegistersExactMaskAndBlocksChasmWaterAndProps) {
+    NavigationSystem::LoadNavBins();
+    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(SceneId()));
+    auto* nav = SceneNavManager::Instance().Get(SceneId());
+    ASSERT_NE(nullptr, nav);
+    EXPECT_TRUE(nav->strictMask);
+    EXPECT_TRUE(nav->versionedMask);
+    EXPECT_EQ(384, nav->mask.columns);
+    EXPECT_EQ(384, nav->mask.rows);
+    EXPECT_DOUBLE_EQ(0.0, nav->mask.effectiveX);
+    EXPECT_DOUBLE_EQ(0.0, nav->mask.effectiveZ);
+    EXPECT_DOUBLE_EQ(192.0, nav->mask.effectiveWidth);
+    EXPECT_DOUBLE_EQ(192.0, nav->mask.effectiveHeight);
+    int count = 0;
+    for (int row = 0; row < nav->mask.rows; ++row) {
+        for (int col = 0; col < nav->mask.columns; ++col) {
+            count += nav->mask.Cell(col, row) ? 1 : 0;
+        }
+    }
+    EXPECT_EQ(13964, count);
+    Location accepted;
+    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
+    Location chasmMid;
+    chasmMid.set_x(104.5); chasmMid.set_y(100.0); chasmMid.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, chasmMid, accepted));
+    Location lotusWater;
+    lotusWater.set_x(150.0); lotusWater.set_y(62.0); lotusWater.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, lotusWater, accepted));
+    Location incenseBurner;
+    incenseBurner.set_x(153.0); incenseBurner.set_y(147.5); incenseBurner.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, incenseBurner, accepted));
+    Location festivalProps;
+    festivalProps.set_x(156.0); festivalProps.set_y(169.0); festivalProps.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, festivalProps, accepted));
+}
+
+TEST_F(CurrentYunxiaoPalaceNavigationTest, MissingChecksumRejectsYunxiaoPalaceBeforeEntry) {
+    fs::remove(folder / "scene.bin.sha256");
+    LoadAndExpectRejected();
+}
+
+class CurrentLingheFerryNavigationTest : public FestivalNavigationTest {
+protected:
+    uint32_t SceneId() const override { return 7; }
+    std::string MapPath() const override {
+        return "data/scene_nav_bin/current_maps/linghe-ferry/linghe-ferry-20261128-v001";
+    }
+    fs::path SourceFolder() const override {
+        return fs::path(GetDataRootDir()) / MapPath();
+    }
+};
+
+TEST_F(CurrentLingheFerryNavigationTest, VersionedLingheFerryRegistersExactMaskAndBlocksPaddingWaterAndBoat) {
+    NavigationSystem::LoadNavBins();
+    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(SceneId()));
+    auto* nav = SceneNavManager::Instance().Get(SceneId());
+    ASSERT_NE(nullptr, nav);
+    EXPECT_TRUE(nav->strictMask);
+    EXPECT_TRUE(nav->versionedMask);
+    EXPECT_EQ(233, nav->mask.columns);
+    EXPECT_EQ(310, nav->mask.rows);
+    EXPECT_DOUBLE_EQ(0.0, nav->mask.effectiveX);
+    EXPECT_DOUBLE_EQ(0.0, nav->mask.effectiveZ);
+    EXPECT_DOUBLE_EQ(340.00396728515625, nav->mask.effectiveWidth);
+    EXPECT_DOUBLE_EQ(408.0047607421875, nav->mask.effectiveHeight);
+    int count = 0;
+    for (int row = 0; row < nav->mask.rows; ++row) {
+        for (int col = 0; col < nav->mask.columns; ++col) {
+            count += nav->mask.Cell(col, row) ? 1 : 0;
+        }
+    }
+    EXPECT_EQ(4580, count);
+    Location accepted;
+    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
+    Location rightPadding;
+    rightPadding.set_x(204.00238037109375); rightPadding.set_y(344.0840148925781); rightPadding.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, rightPadding, accepted));
+    Location bottomPadding;
+    bottomPadding.set_x(-28.333663940429688); bottomPadding.set_y(170.00198364257812); bottomPadding.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, bottomPadding, accepted));
+    Location cornerPadding;
+    cornerPadding.set_x(-28.333663940429688); cornerPadding.set_y(344.0840148925781); cornerPadding.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, cornerPadding, accepted));
+    Location riverWater;
+    riverWater.set_x(323.00376892089844); riverWater.set_y(164.3352508544922); riverWater.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, riverWater, accepted));
+    Location mooredBoat;
+    mooredBoat.set_x(156.40182495117188); mooredBoat.set_y(173.4020233154297); mooredBoat.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, mooredBoat, accepted));
+}
+
+TEST_F(CurrentLingheFerryNavigationTest, MissingChecksumRejectsLingheFerryBeforeEntry) {
+    fs::remove(folder / "scene.bin.sha256");
+    LoadAndExpectRejected();
+}
+
+class CurrentGuidengMarketNavigationTest : public FestivalNavigationTest {
+protected:
+    uint32_t SceneId() const override { return 9; }
+    std::string MapPath() const override {
+        return "data/scene_nav_bin/current_maps/guideng-market/guideng-market-20261128-v001";
+    }
+    fs::path SourceFolder() const override {
+        return fs::path(GetDataRootDir()) / MapPath();
+    }
+};
+
+TEST_F(CurrentGuidengMarketNavigationTest, VersionedGuidengMarketRegistersExactMaskAndBlocksHandcartPaddingAndShops) {
+    NavigationSystem::LoadNavBins();
+    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(SceneId()));
+    auto* nav = SceneNavManager::Instance().Get(SceneId());
+    ASSERT_NE(nullptr, nav);
+    EXPECT_TRUE(nav->strictMask);
+    EXPECT_TRUE(nav->versionedMask);
+    EXPECT_EQ(160, nav->mask.columns);
+    EXPECT_EQ(120, nav->mask.rows);
+    EXPECT_DOUBLE_EQ(0.0, nav->mask.effectiveX);
+    EXPECT_DOUBLE_EQ(13.3203125, nav->mask.effectiveZ);
+    EXPECT_DOUBLE_EQ(160.0, nav->mask.effectiveWidth);
+    EXPECT_DOUBLE_EQ(106.6796875, nav->mask.effectiveHeight);
+    int count = 0;
+    for (int row = 0; row < nav->mask.rows; ++row) {
+        for (int col = 0; col < nav->mask.columns; ++col) {
+            count += nav->mask.Cell(col, row) ? 1 : 0;
+        }
+    }
+    EXPECT_EQ(2104, count);
+    Location accepted;
+    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
+    Location handcart;
+    handcart.set_x(41.484375); handcart.set_y(111.71875); handcart.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, handcart, accepted));
+    Location teaHouseEdit;
+    teaHouseEdit.set_x(86.40625); teaHouseEdit.set_y(111.71875); teaHouseEdit.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, teaHouseEdit, accepted));
+    Location bottomPadding;
+    bottomPadding.set_x(6.71875); bottomPadding.set_y(80.0); bottomPadding.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, bottomPadding, accepted));
+}
+
+TEST_F(CurrentGuidengMarketNavigationTest, MissingChecksumRejectsGuidengMarketBeforeEntry) {
+    fs::remove(folder / "scene.bin.sha256");
+    LoadAndExpectRejected();
+}
+
+class CurrentMap19003NavigationTest : public FestivalNavigationTest {
+protected:
+    uint32_t SceneId() const override { return 19003; }
+    std::string MapPath() const override {
+        return "data/scene_nav_bin/current_maps/map19003/pc19003-hd8-20261128";
+    }
+    fs::path SourceFolder() const override {
+        return fs::path(GetDataRootDir()) / MapPath();
+    }
+};
+
+TEST_F(CurrentMap19003NavigationTest, VersionedMap19003RegistersExactMaskAndBlocksPaddingCanalAndSeasonalProps) {
+    NavigationSystem::LoadNavBins();
+    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(SceneId()));
+    auto* nav = SceneNavManager::Instance().Get(SceneId());
+    ASSERT_NE(nullptr, nav);
+    EXPECT_TRUE(nav->strictMask);
+    EXPECT_TRUE(nav->versionedMask);
+    EXPECT_EQ(240, nav->mask.columns);
+    EXPECT_EQ(120, nav->mask.rows);
+    EXPECT_DOUBLE_EQ(0.0, nav->mask.effectiveX);
+    EXPECT_DOUBLE_EQ(0.46875, nav->mask.effectiveZ);
+    EXPECT_DOUBLE_EQ(212.5, nav->mask.effectiveWidth);
+    EXPECT_DOUBLE_EQ(119.53125, nav->mask.effectiveHeight);
+    int count = 0;
+    for (int row = 0; row < nav->mask.rows; ++row) {
+        for (int col = 0; col < nav->mask.columns; ++col) {
+            count += nav->mask.Cell(col, row) ? 1 : 0;
+        }
+    }
+    EXPECT_EQ(6136, count);
+    Location accepted;
+    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
+    Location rightPadding;
+    rightPadding.set_x(61.40625); rightPadding.set_y(226.5625); rightPadding.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, rightPadding, accepted));
+    Location bottomPadding;
+    bottomPadding.set_x(0.234375); bottomPadding.set_y(105.46875); bottomPadding.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, bottomPadding, accepted));
+    Location canalWater;
+    canalWater.set_x(91.09375); canalWater.set_y(100.0); canalWater.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, canalWater, accepted));
+    Location seasonalTable;
+    seasonalTable.set_x(65.3125); seasonalTable.set_y(157.03125); seasonalTable.set_z(0.0);
+    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, seasonalTable, accepted));
+}
+
+TEST_F(CurrentMap19003NavigationTest, MissingChecksumRejectsMap19003BeforeEntry) {
+    fs::remove(folder / "scene.bin.sha256");
+    LoadAndExpectRejected();
+}
+
+class CurrentXuanyuanTombF1NavigationTest : public FestivalNavigationTest {
+protected:
+    uint32_t SceneId() const override { return 10; }
+    std::string MapPath() const override {
+        return "data/scene_nav_bin/current_maps/xuanyuan-tomb-f1/xuanyuan-tomb-f1-20261128-v001";
+    }
+    fs::path SourceFolder() const override {
+        return fs::path(GetDataRootDir()) / MapPath();
+    }
+};
+
+TEST_F(CurrentXuanyuanTombF1NavigationTest, VersionedXuanyuanTombF1RegistersExactMaskAndBlocksPitsFossilPropsAndPadding) {
+    NavigationSystem::LoadNavBins();
+    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(SceneId()));
+    auto* nav = SceneNavManager::Instance().Get(SceneId());
+    ASSERT_NE(nullptr, nav);
+    EXPECT_TRUE(nav->strictMask);
+    EXPECT_TRUE(nav->versionedMask);
+    EXPECT_EQ(400, nav->mask.columns);
+    EXPECT_EQ(240, nav->mask.rows);
+    EXPECT_DOUBLE_EQ(0.0, nav->mask.effectiveX);
+    EXPECT_DOUBLE_EQ(8.9453125, nav->mask.effectiveZ);
+    EXPECT_DOUBLE_EQ(172.9296875, nav->mask.effectiveWidth);
+    EXPECT_DOUBLE_EQ(111.0546875, nav->mask.effectiveHeight);
+    int count = 0;
+    for (int row = 0; row < nav->mask.rows; ++row) {
+        for (int col = 0; col < nav->mask.columns; ++col) {
+            count += nav->mask.Cell(col, row) ? 1 : 0;
+        }
+    }
+    EXPECT_EQ(15139, count);
+    Location accepted;
+    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
+    for (const auto& [x, y] : {std::pair{91.484375, 51.5625},
+                               std::pair{66.875, 22.4609375},
+                               std::pair{67.65625, 96.875},
+                               std::pair{50.078125, 54.6875},
+                               std::pair{47.734375, 119.53125},
+                               std::pair{45.78125, 150.0},
+                               std::pair{39.53125, 146.875},
+                               std::pair{61.40625, 183.59375},
+                               std::pair{4.375, 78.125}}) {
+        Location blocked;
+        blocked.set_x(x); blocked.set_y(y); blocked.set_z(0.0);
+        EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, blocked, accepted)) << x << ',' << y;
+    }
+}
+
+TEST_F(CurrentXuanyuanTombF1NavigationTest, MissingChecksumRejectsXuanyuanTombF1BeforeEntry) {
+    fs::remove(folder / "scene.bin.sha256");
+    LoadAndExpectRejected();
+}
+
+class CurrentMap19002NavigationTest : public FestivalNavigationTest {
+protected:
+    uint32_t SceneId() const override { return 19002; }
+    std::string MapPath() const override {
+        return "data/scene_nav_bin/current_maps/map19002/pc19002-hd8-20261128";
+    }
+    fs::path SourceFolder() const override {
+        return fs::path(GetDataRootDir()) / MapPath();
+    }
+};
+
+TEST_F(CurrentMap19002NavigationTest, VersionedMap19002RegistersExactMaskAndBlocksWaterBuildingsWellAndPadding) {
+    NavigationSystem::LoadNavBins();
+    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(SceneId()));
+    auto* nav = SceneNavManager::Instance().Get(SceneId());
+    ASSERT_NE(nullptr, nav);
+    EXPECT_TRUE(nav->strictMask);
+    EXPECT_TRUE(nav->versionedMask);
+    EXPECT_EQ(280, nav->mask.columns);
+    EXPECT_EQ(200, nav->mask.rows);
+    EXPECT_DOUBLE_EQ(0.0, nav->mask.effectiveX);
+    EXPECT_DOUBLE_EQ(12.5, nav->mask.effectiveZ);
+    EXPECT_DOUBLE_EQ(265.625, nav->mask.effectiveWidth);
+    EXPECT_DOUBLE_EQ(187.5, nav->mask.effectiveHeight);
+    int count = 0;
+    for (int row = 0; row < nav->mask.rows; ++row) {
+        for (int col = 0; col < nav->mask.columns; ++col) {
+            count += nav->mask.Cell(col, row) ? 1 : 0;
+        }
+    }
+    EXPECT_EQ(6337, count);
+    Location accepted;
+    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
+    for (const auto& [x, y] : {std::pair{170.3125, 210.9375},
+                               std::pair{134.375, 219.53125},
+                               std::pair{78.90625, 117.1875},
+                               std::pair{37.890625, 37.5},
+                               std::pair{57.8125, 232.421875},
+                               std::pair{106.25, 273.4375},
+                               std::pair{5.46875, 132.8125}}) {
+        Location blocked;
+        blocked.set_x(x); blocked.set_y(y); blocked.set_z(0.0);
+        EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, blocked, accepted)) << x << ',' << y;
+    }
+}
+
+TEST_F(CurrentMap19002NavigationTest, MissingChecksumRejectsMap19002BeforeEntry) {
+    fs::remove(folder / "scene.bin.sha256");
+    LoadAndExpectRejected();
+}
+
+class CurrentMap08100NavigationTest : public FestivalNavigationTest {
+protected:
+    uint32_t SceneId() const override { return 8100; }
+    std::string MapPath() const override {
+        return "data/scene_nav_bin/current_maps/map08100/pc08100-hd8-20261128";
+    }
+    fs::path SourceFolder() const override {
+        return fs::path(GetDataRootDir()) / MapPath();
+    }
+};
+
+TEST_F(CurrentMap08100NavigationTest, VersionedMap08100RegistersExactMaskAndBlocksPlinthsAltarTrenchesAndPadding) {
+    NavigationSystem::LoadNavBins();
+    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(SceneId()));
+    auto* nav = SceneNavManager::Instance().Get(SceneId());
+    ASSERT_NE(nullptr, nav);
+    EXPECT_TRUE(nav->strictMask);
+    EXPECT_TRUE(nav->versionedMask);
+    EXPECT_EQ(400, nav->mask.columns);
+    EXPECT_EQ(240, nav->mask.rows);
+    EXPECT_DOUBLE_EQ(13.3984375, nav->mask.effectiveX);
+    EXPECT_DOUBLE_EQ(4.453125, nav->mask.effectiveZ);
+    EXPECT_DOUBLE_EQ(173.1640625, nav->mask.effectiveWidth);
+    EXPECT_DOUBLE_EQ(111.1328125, nav->mask.effectiveHeight);
+    int count = 0;
+    for (int row = 0; row < nav->mask.rows; ++row) {
+        for (int col = 0; col < nav->mask.columns; ++col) {
+            count += nav->mask.Cell(col, row) ? 1 : 0;
+        }
+    }
+    EXPECT_EQ(16892, count);
+    Location accepted;
+    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
+    for (const auto& [x, y] : {std::pair{93.125, 78.75},
+                               std::pair{97.5, 93.125},
+                               std::pair{95.0, 118.75},
+                               std::pair{96.25, 116.25},
+                               std::pair{92.5, 130.625},
+                               std::pair{63.125, 110.0},
+                               std::pair{61.875, 37.5},
+                               std::pair{42.5, 80.0},
+                               std::pair{45.0, 135.0},
+                               std::pair{30.625, 172.5},
+                               std::pair{60.0, 7.5},
+                               std::pair{60.0, 192.5},
+                               std::pair{118.125, 100.0},
+                               std::pair{1.875, 100.0}}) {
+        Location blocked;
+        blocked.set_x(x); blocked.set_y(y); blocked.set_z(0.0);
+        EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, blocked, accepted)) << x << ',' << y;
+    }
+}
+
+TEST_F(CurrentMap08100NavigationTest, MissingChecksumRejectsMap08100BeforeEntry) {
+    fs::remove(folder / "scene.bin.sha256");
+    LoadAndExpectRejected();
+}
+
+class CurrentMap10100NavigationTest : public FestivalNavigationTest {
+protected:
+    uint32_t SceneId() const override { return 10100; }
+    std::string MapPath() const override {
+        return "data/scene_nav_bin/current_maps/map10100/pc10100-hd8-20261128";
+    }
+    fs::path SourceFolder() const override {
+        return fs::path(GetDataRootDir()) / MapPath();
+    }
+};
+
+TEST_F(CurrentMap10100NavigationTest, VersionedMap10100RegistersExactMaskAndBlocksStairsChasmsPropsAndPadding) {
+    NavigationSystem::LoadNavBins();
+    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(SceneId()));
+    auto* nav = SceneNavManager::Instance().Get(SceneId());
+    ASSERT_NE(nullptr, nav);
+    EXPECT_TRUE(nav->strictMask);
+    EXPECT_TRUE(nav->versionedMask);
+    EXPECT_EQ(400, nav->mask.columns);
+    EXPECT_EQ(240, nav->mask.rows);
+    EXPECT_DOUBLE_EQ(0.0, nav->mask.effectiveX);
+    EXPECT_DOUBLE_EQ(15.234375, nav->mask.effectiveZ);
+    EXPECT_DOUBLE_EQ(183.3203125, nav->mask.effectiveWidth);
+    EXPECT_DOUBLE_EQ(104.765625, nav->mask.effectiveHeight);
+    int count = 0;
+    for (int row = 0; row < nav->mask.rows; ++row) {
+        for (int col = 0; col < nav->mask.columns; ++col) {
+            count += nav->mask.Cell(col, row) ? 1 : 0;
+        }
+    }
+    EXPECT_EQ(7531, count);
+    Location accepted;
+    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
+    for (const auto& [x, y] : {std::pair{33.25, 34.25},
+                               std::pair{64.25, 44.25},
+                               std::pair{83.75, 80.25},
+                               std::pair{38.75, 78.25},
+                               std::pair{32.75, 46.25},
+                               std::pair{47.25, 42.75},
+                               std::pair{68.75, 44.25},
+                               std::pair{80.25, 96.25},
+                               std::pair{50.75, 116.75},
+                               std::pair{82.75, 171.25},
+                               std::pair{80.25, 179.75},
+                               std::pair{74.75, 191.25},
+                               std::pair{7.75, 90.25}}) {
+        Location blocked;
+        blocked.set_x(x); blocked.set_y(y); blocked.set_z(0.0);
+        EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, blocked, accepted)) << x << ',' << y;
+    }
+}
+
+TEST_F(CurrentMap10100NavigationTest, MissingChecksumRejectsMap10100BeforeEntry) {
+    fs::remove(folder / "scene.bin.sha256");
+    LoadAndExpectRejected();
+}
 TEST_F(FestivalNavigationTest, MissingChecksumsRejectsRegistrationAndEntry) {
     fs::remove(folder / "scene.bin.sha256"); LoadAndExpectRejected();
 }
@@ -528,5 +1014,88 @@ TEST_F(AuthoredNavigationTest, HalfOpenBoundsRejectExactEastEdgeAndOutside) {
     std::ostringstream text;
     text << std::setprecision(17) << "ANAV 1\n0 0 " << spawn.y() << " 300 0\n";
     WriteContract(text.str()); LoadAndExpectRejected();
+}
+
+TEST_F(FestivalDisconnectedNavigationTest, ApproachPathToDisconnectedIslandStopsAtOwnNearestShore) {
+    NavigationSystem::LoadNavBins();
+    auto* nav = SceneNavManager::Instance().Get(SceneId());
+    ASSERT_NE(nullptr, nav);
+    ASSERT_FALSE(nav->maskDomainIds.empty());
+
+    const int startCol = static_cast<int>(std::floor((spawn.y() - nav->mask.minX) / nav->mask.cellSize));
+    const int startRow = nav->mask.rows - 1 - static_cast<int>(std::floor((spawn.x() - nav->mask.minZ) / nav->mask.cellSize));
+    const int startDomain = nav->maskDomainIds[static_cast<size_t>(startRow) * nav->mask.columns + startCol];
+    ASSERT_GT(startDomain, 0);
+
+    Location island;
+    bool foundIsland = false;
+    for (int row = 0; row < nav->mask.rows && !foundIsland; ++row)
+    {
+        for (int col = 0; col < nav->mask.columns && !foundIsland; ++col)
+        {
+            const int dom = nav->maskDomainIds[static_cast<size_t>(row) * nav->mask.columns + col];
+            if (dom == 0 || dom == startDomain) continue;
+            double x0, x1, z0, z1;
+            if (!nav->mask.CellBounds(col, row, x0, x1, z0, z1)) continue;
+            island.set_x((z0 + z1) * 0.5);
+            island.set_y((x0 + x1) * 0.5);
+            island.set_z(0);
+            foundIsland = true;
+        }
+    }
+    ASSERT_TRUE(foundIsland);
+
+    // 严格 FindPath 仍拒绝跨孤岛；FindApproachPath 在起点连通域内找到欧氏最近合法落点且每段通过 ValidateMove。
+    std::vector<Location> strictPath;
+    EXPECT_FALSE(NavQuerySystem::FindPath(*nav, spawn, island, strictPath));
+
+    std::vector<Location> approachPath;
+    ASSERT_TRUE(NavQuerySystem::FindApproachPath(*nav, spawn, island, approachPath));
+    ASSERT_FALSE(approachPath.empty());
+    Location accepted;
+    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, approachPath.back(), accepted));
+    for (size_t i = 1; i < approachPath.size(); ++i)
+    {
+        EXPECT_TRUE(NavQuerySystem::ValidateMove(*nav, approachPath[i - 1], approachPath[i], accepted))
+            << "approach segment " << i << " must pass strict ValidateMove";
+    }
+
+    // 越界目标同样能找到起点连通域内最近合法点；NaN 仍拒绝。
+    Location farOutside = spawn;
+    farOutside.set_x(nav->mask.effectiveZ + nav->mask.effectiveHeight + 500.0);
+    farOutside.set_y(nav->mask.effectiveX + nav->mask.effectiveWidth + 500.0);
+    ASSERT_TRUE(NavQuerySystem::FindApproachPath(*nav, spawn, farOutside, approachPath));
+    ASSERT_FALSE(approachPath.empty());
+    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, approachPath.back(), accepted));
+
+    Location invalid;
+    invalid.set_x(std::numeric_limits<double>::quiet_NaN());
+    EXPECT_FALSE(NavQuerySystem::FindApproachPath(*nav, spawn, invalid, approachPath));
+}
+
+TEST_F(AuthoredNavigationTest, ApproachPathToOutOfBoundsResolvesNearestReachablePointOnMesh) {
+    NavigationSystem::LoadNavBins();
+    auto* nav = SceneNavManager::Instance().Get(SceneId());
+    ASSERT_NE(nullptr, nav);
+    ASSERT_FALSE(nav->polyDomainIds.empty());
+
+    Location farOutside = spawn;
+    farOutside.set_y(nav->authoredBounds.minX + nav->authoredBounds.width + 120.0);
+    farOutside.set_x(nav->authoredBounds.minZ + nav->authoredBounds.height + 120.0);
+    farOutside.set_z(0);
+
+    std::vector<Location> strictPath;
+    EXPECT_FALSE(NavQuerySystem::FindPath(*nav, spawn, farOutside, strictPath));
+
+    std::vector<Location> approachPath;
+    ASSERT_TRUE(NavQuerySystem::FindApproachPath(*nav, spawn, farOutside, approachPath));
+    ASSERT_FALSE(approachPath.empty());
+    Location accepted;
+    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, approachPath.back(), accepted));
+    for (size_t i = 1; i < approachPath.size(); ++i)
+    {
+        EXPECT_TRUE(NavQuerySystem::ValidateMove(*nav, approachPath[i - 1], approachPath[i], accepted))
+            << "authored approach segment " << i << " must pass strict ValidateMove";
+    }
 }
 } // namespace

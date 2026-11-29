@@ -8603,3 +8603,80 @@ Gemini 4 Neon Extra 已收到[人物志与角色收藏设计](design/character-b
   - **C++/Go 权威服**：新增 `tools/navmesh_baker/prepare_waterwheel_courtyard.py`（`--cs 0.125`），烘焙 `data/scene_nav_bin/current_maps/waterwheel-courtyard/waterwheel-hd8-20261128/scene.bin`（106 tile、148,832 字节，`102,400` 格 `mismatches=0`，单连通分量 `15,357` 格，20 地标探针全通）；在 `data/BaseScene.xlsx`（`id=20000`, `spawn=(140.0, 160.0, 0)`）与 `data/World.xlsx`（`id=20000, scene_id=20000`）新增行并经官方导表器同步 `basescene.{json,pb}`、`world.{json,pb}`、`client_tables/{basescene,world}.pb` 与 `manifest.json`；在 `festival_navigation_test.cpp` 与 `scene_spawn_test.cpp` 新增场景 20000 严格导航、寻路、阻挡、越界回落与缺失校验和拒绝用例。
   - **Java 独立服（`xuanming-server-mmo`）**：扩展 `ContractSync --scope current-maps` 同步 `world.pb`，同步 `basescene.pb`、`world.pb`、`manifest.json`、`config-data/navmesh/current_maps/waterwheel-courtyard/waterwheel-hd8-20261128/{source.json,walkmask.txt}` 与 `SOURCE.properties`；补充 `CurrentMapNavigation.WATERWHEEL_FOLDER`、`ConfigSceneTablesTest`、`CurrentMapNavigationTest` 及 `PARITY.md`。
   - **Unity 客户端（`mmorpg-client`）**：将 `waterwheel-courtyard` 切为 `clientOnly: false, authoritativeServerRegistered: true`，同步 `Assets/StreamingAssets/Tables/{basescene,world}.pb`，更新 `CityTravelWindow.WorldMapV2` 与 `CurrentMapTests` / `CityTravelWindowTests` / `FestivalRegionMapTests`。
+
+
+## 2026-11-28 Antigravity：沧澜港（场景 6）C++/Go 与 Java 双版服务端严格导航、BaseScene 配表与客户端联机接入
+
+- **范围**：将图仓提交 `da646ecd39f9b94aa4b068cdd511b32f41d4d95e` 的沧澜港（`original:current-fishing-village`，`new-builtin-dual-festival-20261128-v001`）春节/中秋双节正式资源（32 张 `1024×1024` 运行切片、`3547×3547` 有效画面、共享 `247×247` 走图掩码、`2,429` 可走格、单连通分量）全链路接入 C++/Go 权威服、Java 独立服与 Unity 客户端，使用既有 `World` / `BaseScene` 槽位 `id = 6`（替代临时碧渊水宫占位）。
+- **核心改动**：
+  - **C++/Go 权威服**：新增 `tools/navmesh_baker/prepare_canglan_harbor.py`（`--cs 0.25`），烘焙 `data/scene_nav_bin/current_maps/canglan-harbor/canglan-harbor-20261128-v001/scene.bin`（`94,928` 字节，`61,009` 格 `mismatches=0`，单连通分量 `2,429` 格，14 地标探针全通）；更新 `data/BaseScene.xlsx` 行 `id=6`（`spawn=(129.4218017965555, 23.110906512290242, 0)`）并经官方导表器同步 `basescene.{json,pb}`、`client_tables/basescene.pb` 与 `manifest.json`；在 `festival_navigation_test.cpp` 与 `scene_spawn_test.cpp` 新增场景 6 严格导航、寻路、阻挡与缺失校验和拒绝用例。
+  - **Java 独立服（`xuanming-server-mmo`）**：通过 `ContractSync --scope current-maps` 同步 `basescene.pb`、`manifest.json`、`config-data/navmesh/current_maps/canglan-harbor/canglan-harbor-20261128-v001/{source.json,walkmask.txt}` 与 `SOURCE.properties`；补充 `CurrentMapNavigation.CANGLAN_FOLDER`、`ConfigSceneTablesTest`、`CurrentMapNavigationTest` 及 `PARITY.md`。
+  - **Unity 客户端（`mmorpg-client`）**：冻结 `Docs/VerificationEvidence/canglan-harbor-20261128-v001/` 批次配置、选择清单与 Float32 安全的 `navigation-plan.json`（与图仓离线验收掩码逐位一致），导入 32 张运行切片与 2 张 4096 总览至 `Assets/Resources/World/QdaoMaps20261102/canglan-harbor/canglan-harbor-20261128-v001/` 并以 `clientOnly: false` 登记至 `catalog.json`；新增 `Assets/Scenes/World/CanglanHarbor.unity`、`FestivalMapPreviewMenu` 菜单、`CityTravelUiRoot` / `CityTravelWindow.WorldMapV2` 文案、同步 `Assets/StreamingAssets/Tables/basescene.pb` 并补齐 `CurrentMapTests` / `CityTravelWindowTests` / `FestivalRegionMapTests`。
+
+
+## 2026-11-28 Antigravity：18000 山顶雪区（场景 18000）C++/Go、Java、Python 多版服务端严格导航与客户端联机接入
+
+- **范围**：将图仓提交 `69b44b971160d97a1b4f6fddb6e42a127fcbdefa` 的 `pc:18000` 山顶雪区（`summit-snow`，覆盖原 `6400×7200` 地图 `[3072, 0, 5632, 3200)` 区域）春节/中秋双节 `7240×9050` 高清母图与共享 `320×360` 走图掩码全链路接入 Unity 客户端与 C++/Go、Java、Python 服务端，注册为正式联机主世界场景 `sceneId = 18000`（西北云山秋保持独立暂停）。
+- **设计落盘**：[docs/design/summit-snow-scene18000-nav-20261128.md](design/summit-snow-scene18000-nav-20261128.md)。
+- **核心改动**：
+  - **C++/Go 权威服**：新增 `tools/navmesh_baker/prepare_summit_snow.py`（`--cs 0.125`），烘焙 `data/scene_nav_bin/current_maps/summit-snow/pc18000-summit-hd8-20261128/scene.bin`（`222,320` 字节，`115,200` 格 `mismatches=0`，单连通分量 `12,464` 格，24 地标探针全通）；在 `data/BaseScene.xlsx`（`id=18000`, `spawn=(249.84375, 148.4375, 0)`）与 `data/World.xlsx`（`id=18000, scene_id=18000`）追加行并经官方导表器同步 `basescene.{json,pb}`、`world.{json,pb}`、`client_tables/{basescene,world}.pb` 与 `manifest.json`；在 `festival_navigation_test.cpp` 与 `scene_spawn_test.cpp` 新增场景 18000 严格导航、寻路、阻挡、越界回落与缺失校验和拒绝用例。
+  - **Java 独立服（`xuanming-server-mmo`）**：通过 `ContractSync --scope current-maps` 同步 `basescene.pb`、`world.pb`、`manifest.json`、`config-data/navmesh/current_maps/summit-snow/pc18000-summit-hd8-20261128/{source.json,walkmask.txt}` 与 `SOURCE.properties`；补充 `CurrentMapNavigation.SUMMIT_SNOW_FOLDER`、`ConfigSceneTablesTest`、`CurrentMapNavigationTest` 及 `PARITY.md`。
+  - **Python 独立服（`xuanming-server-mmo-python`）**：同步 `basescene.{json,pb}`、`world.{json,pb}`、`manifest.json` 及 `src/xuanming/data/nav/current_maps/summit-snow/pc18000-summit-hd8-20261128/` 导航资产并补跑验证。
+  - **Unity 客户端（`mmorpg-client`）**：导出春节/中秋各 `8×9 = 72` 张（共 144 张）`1024×1024` 运行切片与 `4096×4608` 总览底图至 `Assets/Resources/World/QdaoMaps20261102/summit-snow/pc18000-summit-hd8-20261128/`（回拼有效区 RGB 逐像素一致），登记 `catalog.json`（`clientOnly: false`），新增 `Assets/Scenes/World/SummitSnow.unity`、菜单项、`CityTravelUiRoot` / `CityTravelWindow.WorldMapV2` 文案、近景缩放 `15f`、同步 `Assets/StreamingAssets/Tables/{basescene,world}.pb` 并补齐 `CurrentMapTests` / `CityTravelWindowTests` / `FestivalRegionMapTests`。
+
+
+## 2026-11-28 Antigravity：灵禾渡（场景 7）C++/Go、Java、Python 多版服务端严格导航、BaseScene 配表与客户端联机接入
+
+- **范围**：将图仓提交 `bff6f3b8f0dc0476a425cbbdb4b1f1a343f83b45` 的灵禾渡（`original:linghe-ferry`，`continuous-hd-20261127-v002`）春节/中秋双节正式资源（96 张 `1024×1024` 运行切片、`6000×7200` 有效画面、共享 `233×310` 走图掩码、`4,580` 可走格、单连通分量）全链路接入 C++/Go 权威服、Java 独立服、Python 平行服与 Unity 客户端，启用既有 `World` / `BaseScene` 槽位 `id = 7`（替代临时碧渊水宫占位）。
+- **设计落盘**：[docs/design/linghe-ferry-scene7-nav-20261128.md](design/linghe-ferry-scene7-nav-20261128.md)。
+- **核心改动**：
+  - **C++/Go 权威服**：新增 `tools/navmesh_baker/prepare_linghe_ferry.py`（`--cs 0.25`），烘焙 `data/scene_nav_bin/current_maps/linghe-ferry/linghe-ferry-20261128-v001/scene.bin`（`124,904` 字节，`72,230` 格 `mismatches=0`，单连通分量 `4,580` 格，23 地标探针全通）；更新 `data/BaseScene.xlsx` 行 `id=7`（`spawn=(134.8682403564453, 56.667327880859375, 0)`）并经官方导表器同步 `basescene.{json,pb}`、`client_tables/basescene.pb` 与 `manifest.json`；在 `festival_navigation_test.cpp` 与 `scene_spawn_test.cpp` 新增场景 7 严格导航、跨桥寻路、旧占位出生点回落、水域/船体/护栏/填充边阻挡与缺失校验和拒绝用例。
+  - **Java 独立服（`xuanming-server-mmo`）**：通过 `ContractSync --scope current-maps` 同步 `basescene.pb`、`manifest.json`、`config-data/navmesh/current_maps/linghe-ferry/linghe-ferry-20261128-v001/{source.json,walkmask.txt}` 与 `SOURCE.properties`；补充 `CurrentMapNavigation.LINGHE_FOLDER`、`ConfigSceneTablesTest`、`CurrentMapNavigationTest` 及 `PARITY.md`。
+  - **Python 平行服（`xuanming-server-mmo-python`）**：同步 `basescene.{json,pb}`、`manifest.json` 及 `src/xuanming/data/nav/current_maps/linghe-ferry/linghe-ferry-20261128-v001/` 导航契约资产。
+  - **Unity 客户端（`mmorpg-client`）**：放宽 `import_festival_maps.py` 矩形派生母图校验并补单测；在 `CurrentMapTileStreaming.cs` 新增有效边界裁剪与裁切边半纹素 UV 内缩保护（消除右缘 880px / 底缘 32px / 右下角 RGB24 双线性黑边）；冻结 `Docs/VerificationEvidence/linghe-ferry-20261128-v001/` 并导入 96 张运行切片与 2 张 `6144×8192` 总览至 `Assets/Resources/World/QdaoMaps20261102/linghe-ferry/linghe-ferry-20261128-v001/`，登记 `catalog.json`（`clientOnly: false`）；新增 `Assets/Scenes/World/LingheFerry.unity(.meta)`、菜单项、城际出行文案、设计文档与 `CurrentMapTests` / `FestivalRegionMapTests` / `CurrentMapTileStreamingTests` 回归用例。
+
+
+## 2026-11-28 Antigravity：云霄天宫（场景 8）C++/Go、Java、Python 多版服务端严格导航、BaseScene 配表与客户端联机接入
+
+- **范围**：将图仓提交 `0186eff1fdc20ffa4f9986865bb6e0b52b2bc8b3` 的云霄天宫（`original:yunxiao-palace`，`yunxiao-palace-festivals-20261127-v001`）春节/中秋双节正式资源（72 张 `1024×1024` 运行切片、`6144×6144` 全画幅有效画面、共享 `384×384` 走图掩码、`13,964` 可走格、单连通分量）全链路接入 C++/Go 权威服、Java 独立服、Python 平行服与 Unity 客户端，启用既有 `World` / `BaseScene` 槽位 `id = 8`（替代临时碧渊水宫占位）。
+- **设计落盘**：[docs/design/yunxiao-palace-scene8-nav-20261128.md](design/yunxiao-palace-scene8-nav-20261128.md)。
+- **核心改动**：
+  - **C++/Go 权威服**：新增 `tools/navmesh_baker/prepare_yunxiao_palace.py`（`--cs 0.125`），烘焙 `data/scene_nav_bin/current_maps/yunxiao-palace/yunxiao-palace-20261128-v001/scene.bin`（`199,168` 字节，`147,456` 格 `mismatches=0`，单连通分量 `13,964` 格，28 地标探针全通）；更新 `data/BaseScene.xlsx` 行 `id=8`（`spawn=(73.0, 80.0, 0.0)`）并经官方导表器同步 `basescene.{json,pb}`、`client_tables/basescene.pb` 与 `manifest.json`；在 `festival_navigation_test.cpp` 与 `scene_spawn_test.cpp` 新增场景 8 严格导航、全平台跨桥寻路、旧占位出生点回落、悬崖沟壑/莲池/道具阻挡与缺失校验和拒绝用例。
+  - **Java 独立服（`xuanming-server-mmo`）**：通过 `ContractSync --scope current-maps` 同步 `basescene.pb`、`manifest.json`、`config-data/navmesh/current_maps/yunxiao-palace/yunxiao-palace-20261128-v001/{source.json,walkmask.txt}` 与 `SOURCE.properties`；补充 `CurrentMapNavigation.YUNXIAO_PALACE_FOLDER`、`ConfigSceneTablesTest`、`CurrentMapNavigationTest` 及 `PARITY.md`。
+  - **Python 平行服（`xuanming-server-mmo-python`）**：同步 `basescene.{json,pb}`、`manifest.json` 及 `src/xuanming/data/nav/current_maps/yunxiao-palace/yunxiao-palace-20261128-v001/` 导航契约资产，并在 `tests/test_navigation.py` 新增场景 8 跨桥寻路与阻挡验证用例。
+  - **Unity 客户端（`mmorpg-client`）**：冻结 `Docs/VerificationEvidence/yunxiao-palace-20261128-v001/`（159/159 索引文件与 SHA-256 校验通过）并导入 72 张运行切片与 2 张 `4096×4096` 总览至 `Assets/Resources/World/QdaoMaps20261102/yunxiao-palace/yunxiao-palace-20261128-v001/`，登记 `catalog.json`（`clientOnly: false`）；新增 `Assets/Scenes/World/YunxiaoPalace.unity(.meta)`、菜单项、城际出行文案、同步 `Assets/StreamingAssets/Tables/basescene.pb` 并补齐 `CurrentMapTests` / `FestivalRegionMapTests` 回归用例。
+
+
+## 2026-11-28 Antigravity：轩辕坟一层（场景 10）与地图 19002（场景 19002）四仓全链路接入与严格导航网格
+
+- **范围**：同步接入图仓提交 `9a65bd284524ed732f20b99f4d1a65de7a2e05ee` 的轩辕坟一层（`named-map15`，65 文件、`4427×2843` 有效像素、15×2 块 `1024×1024` 运行片，启用既有 `World`/`BaseScene` 槽位 `id = 10`）与图仓提交 `84e66cdbf56047ac245a583b5320a34b0a605bdf` 的地图 19002（`pc:19002`，726 文件、`6800×4800` 母图按原像素 1:1 重切为 35×2 块 `1024×1024` 运行片，新增 `BaseScene`/`World` 行 `id = 19002`）。
+- **设计落盘**：[docs/design/xuanyuan-tomb-f1-and-map19002-nav-20261128.md](design/xuanyuan-tomb-f1-and-map19002-nav-20261128.md)。
+- **核心改动**：
+  - **C++/Go 权威服**：新增 `tools/navmesh_baker/{prepare_xuanyuan_tomb_f1,prepare_map19002}.py`（`--cs 0.125`），烘焙场景 10（`131,880 B`、`96,000` 格 `mismatches=0`、`15,139` 可走格、`spawn=(55.0, 90.0, 0)`）与场景 19002（`122,720 B`、`56,000` 格 `mismatches=0`、`6,337` 可走格、`spawn=(117.5, 177.5, 0)`）严格导航；更新 `data/BaseScene.xlsx` 与 `data/World.xlsx` 并经官方导表器同步至 `manifest.json`（`version=123`）；在 `festival_navigation_test.cpp` 与 `scene_spawn_test.cpp` 补齐两图严格导航、全地标寻路、阻挡与缺失校验和拒绝用例。
+  - **Unity 客户端（`mmorpg-client`）**：导入两图双节运行时切片、总览与共享掩码并登记 `catalog.json`（`clientOnly: false`）；新增 `XuanyuanTombF1.unity(.meta)` 与 `Map19002.unity(.meta)`、菜单项、城际出行文案、`19002` 近景缩放 `15f`、同步 `Assets/StreamingAssets/Tables/{basescene,world}.pb` 并补齐 `CurrentMapTests` / `CityTravelWindowTests` / `FestivalRegionMapTests`。
+  - **Java 独立服（`xuanming-server-mmo`）**：`ContractSync --scope current-maps` 同步表与双图导航契约，补齐 `CurrentMapNavigation`、`ConfigSceneTablesTest`、`CurrentMapNavigationTest` 与 `PARITY.md`。
+  - **Python 平行服（`xuanming-server-mmo-python`）**：同步 `basescene`/`world`/`manifest.json` 与两图导航包，并在 `tests/test_navigation.py` 补充场景 10 与 19002 寻路、阻挡与贴近寻路用例。
+
+
+## 2026-11-28 Antigravity：桂灯集（场景 9）、地图 19003（场景 19003）与碧渊水宫 v2 四仓导航接入与 Docker 调试服重建
+
+- **范围**：补齐当日剩余未入服地图的全链路导航与四仓配表收口——新增桂灯集正式双节交付与严格导航（`guideng-market-20261128-v001`，接管 `BaseScene`/`World` 槽位 `id = 9`，保留原 `OriginalMapPreview20261124/guideng-market/` 不动），将地图 19003（`pc19003-hd8-20261128`）从客户端独占升格为正式联机主世界场景（`BaseScene`/`World` 新增 `id = 19003`），并将 `BaseScene` 行 `1, 5, 10..16` 与 Java/Python 统一收口到碧渊水宫 `biyuan-body-20261127-v2`，同步重编重启本机 Docker 调试服。
+- **设计落盘**：[docs/design/guideng-market-scene9-and-map19003-nav-20261128.md](design/guideng-market-scene9-and-map19003-nav-20261128.md)。
+- **核心改动**：
+  - **C++/Go 权威服**：新增 `tools/navmesh_baker/prepare_guideng_market.py` 与 `tools/navmesh_baker/prepare_map19003.py`（均 `--cs 0.125`），分别烘焙 `guideng-market/guideng-market-20261128-v001/scene.bin`（`63,408` 字节，`160×120` 格 `mismatches=0`，单连通 `2,104` 格，13 地标探针全通）与 `map19003/pc19003-hd8-20261128/scene.bin`（`117,688` 字节，`240×120` 格 `mismatches=0`，单连通 `6,136` 格，19 地标探针全通）；更新 `data/BaseScene.xlsx`（`1, 5, 9, 10..16, 19003`）与 `data/World.xlsx`（新增 `19003`），以仓库 `protoc 35.1` 执行导表器零噪声输出 84 张表（`manifest.json` `version=122`）；在 `festival_navigation_test.cpp` 与 `scene_spawn_test.cpp` 补齐场景 9 与 19003 严格导航、寻路、阻挡与校验和用例。
+  - **Java 独立服（`xuanming-server-mmo`）**：经 `ContractSync --scope current-maps`（`--check` 通过）同步 `basescene.pb`、`world.pb`、`manifest.json`、三个导航包与 `SOURCE.properties`；更新 `CurrentMapNavigation.java`（`BIYUAN_FOLDER` 升至 `v2`、新增 `GUIDENG_MARKET_FOLDER` / `MAP19003_FOLDER`）及 `ConfigSceneTablesTest` / `CurrentMapNavigationTest` / `PARITY.md`。
+  - **Python 平行服（`xuanming-server-mmo-python`）**：同步 `basescene.{json,pb}`、`world.{json,pb}`、`manifest.json` 及 `biyuan-body-20261127-v2`、`yunxiao-palace`、`guideng-market`、`map19003` 四个导航目录，并在 `tests/test_navigation.py` 补齐场景 9 与 19003 严格寻路、阻挡与贴近寻路用例。
+  - **Unity 客户端（`mmorpg-client`）**：安装桂灯集双节运行切片与 `160×120` 共享掩码至 `Assets/Resources/World/QdaoMaps20261102/guideng-market/guideng-market-20261128-v001/`，新增 `Assets/Scenes/World/GuidengMarket.unity(.meta)`、验收证据与 `.gitattributes` 规则；升格 `map19003` 为 `clientOnly: false` 并重算 SHA-256；更新 `FestivalMapPreviewMenu.cs`、`CityTravelUiRoot.cs`、`CityTravelWindow.WorldMapV2.cs`、`Assets/StreamingAssets/Tables/{basescene,world}.pb` 与 `CurrentMapTests` / `CityTravelWindowTests` / `FestivalRegionMapTests`。
+
+## 2026-11-28 Antigravity：地图 08100（`sceneId = 8100`）双节客户端与四仓严格导航接入
+
+- **范围**：接入 Azure `image` 仓提交 `2c3a2ca6`（`designs/pc-08100-festivals-329-328-20261128-v001/`，53 份文件，4433×2845 RGBA 春节 #329 / 中秋 #328 / 共用中立底图，清单 33 份 SHA-256 与 15×2 切片重组 0 误差）。
+- **核心参数**：`sceneId = 8100`、`key = "map08100"`、`revision = "pc08100-hd8-20261128"`、`25.6 px/m`、`worldRect = (0, 0, 200, 120)`、`effectiveWorldRect = (13.3984375, 4.453125, 173.1640625, 111.1328125)`、`cellSize = 0.5`（`400×240 = 96,000` 格、可走 `16,892` 格、单连通分量、`walkmaskPackedSha256 = 10c891874ff56ff8dcedae80e3895c3456958d48fbf53ca4617a9ad9a3618fa9`）、出生点 Unity `(102.5, 0, 47.5)` ↔ 服务端 Z-up `(47.5, 102.5, 0)`。
+- **改动**：客户端落地 `Assets/Resources/World/QdaoMaps20261102/map08100/pc08100-hd8-20261128/`、`catalog.json`、`Assets/Scenes/World/Map08100.unity`、预览菜单、传送文案及 EditMode 测试；C++ 侧新增 `tools/navmesh_baker/prepare_map08100.py`、烘焙 `data/scene_nav_bin/current_maps/map08100/pc08100-hd8-20261128/scene.bin`（`navBytes = 156,464`、`mismatches=0`、18 探针 ON MESH）、登记 `BaseScene.xlsx`/`World.xlsx` 并重导表、补充 `CurrentMap08100NavigationTest` 与 `SceneSpawnTest` 及设计文档 `docs/design/map08100-nav-20261128.md`；Java 与 Python 独立仓同步表、导航产物并补充单测。
+
+## 2026-11-28 Antigravity：地图 10100（`sceneId = 10100`）双节 RGBA32 透明切片客户端与四仓严格导航接入
+
+- **范围**：接入 Azure `image` 仓提交 `11ef055ff2695a19d7c2e0fb0de4220efdb850ee`（`designs/pc-10100-festivals-20261128-v001/`，56 文件 / 40 LFS 图片，`4693×2682` RGBA 春节 #342 / 中秋 #341 / 共用中立底图，15×2 透明 `1024×1024` 切片逐像素重组 0 误差）。
+- **设计落盘**：[docs/design/map10100-nav-20261128.md](design/map10100-nav-20261128.md)。
+- **核心参数**：`sceneId = 10100`、`key = "map10100"`、`revision = "pc10100-hd8-20261128"`、`hasAlpha = true`、`25.6 px/m`、`worldRect = (0, 0, 200, 120)`、`effectiveWorldRect = (0, 15.234375, 183.3203125, 104.765625)`、`cellSize = 0.5`（`400×240 = 96,000` 格、可走 `7,531` 格、单连通分量、`walkmaskPackedSha256 = e828d0821501c5c52f228c98ffcfb50ad25e2301d30ead7fd19bf3f3989d8ca7`）、出生点（太极台中央）Unity `(113.75, 0, 83.75)` ↔ 服务端 Z-up `(83.75, 113.75, 0)`。
+- **改动**：客户端新增 `CurrentMapTilesManifest.hasAlpha` 驱动的 RGBA32 透明导入（`CurrentMapTileImporter`）与透明混色渲染（`CurrentMapBuilder` / `CurrentMapTileStreaming` 置于 `Geometry + 1`），原位导入 15×2 透明切片与 `2560×1536` RGBA 总览至 `Assets/Resources/World/QdaoMaps20261102/map10100/pc10100-hd8-20261128/`，落地 `Map10100.unity`、`catalog.json`、预览菜单、世界地图文案、`.gitattributes` 及 EditMode 测试；C++ 侧新增 `tools/navmesh_baker/prepare_map10100.py`、烘焙 `data/scene_nav_bin/current_maps/map10100/pc10100-hd8-20261128/scene.bin`（`navBytes = 281,704`、`mismatches=0`、20 地标探针 ON MESH）、登记 `BaseScene.xlsx` / `World.xlsx` 并以 `protoc 35.1` 导表（`manifest.json` `version=125`）、补充 `CurrentMap10100NavigationTest` 与 `SceneSpawnTest`；Java 与 Python 独立仓同步表与导航并补充严格寻路/贴近寻路单测及 `PARITY.md`。

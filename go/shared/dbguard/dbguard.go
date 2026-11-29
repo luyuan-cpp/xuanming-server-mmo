@@ -18,6 +18,7 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/zeromicro/go-zero/core/logx"
@@ -125,6 +126,16 @@ func AssertStrictMode(ctx context.Context, db *sql.DB) error {
 		}
 	}
 	return fmt.Errorf("dbguard: session sql_mode %q missing STRICT_TRANS_TABLES", mode)
+}
+
+const strictModeProbeTimeout = 5 * time.Second
+
+// AssertStrictModeStartup 是 AssertStrictMode 的启动期便捷版（自带 5s 有界超时，移植自 xuanming-server/pkg/dbguard）。
+// 不在包内直接 panic/os.Exit，由各服务装配层统一关闭资源并返回启动失败。
+func AssertStrictModeStartup(db *sql.DB) error {
+	ctx, cancel := context.WithTimeout(context.Background(), strictModeProbeTimeout)
+	defer cancel()
+	return AssertStrictMode(ctx, db)
 }
 
 // Result 是一轮巡检的汇总结果。

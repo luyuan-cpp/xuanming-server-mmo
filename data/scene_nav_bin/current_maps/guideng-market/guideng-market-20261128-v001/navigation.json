@@ -1,0 +1,358 @@
+{
+  "schemaVersion": 1,
+  "key": "guideng-market",
+  "sceneId": 9,
+  "revision": "guideng-market-20261128-v001",
+  "navigationPlanPath": "Docs/VerificationEvidence/guideng-market-20261128-v001/navigation-plan.json",
+  "navigationPlanSha256": "f47bbe0c0854a9d9f920cbc2a5208da51de6c4cb5c3301c56bce3913411d4f40",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 160.0,
+      "height": 120.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 13.3203125,
+      "width": 160.0,
+      "height": 106.6796875
+    },
+    "cellSize": 1.0,
+    "imageRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 4096.0,
+      "height": 2731.0
+    },
+    "referenceWidth": 4096,
+    "referenceHeight": 2731,
+    "walkmaskColumns": 160,
+    "walkmaskRows": 120,
+    "spawnWorld": {
+      "x": 85.15625,
+      "y": 0.0,
+      "z": 62.96875
+    }
+  },
+  "stats": {
+    "walkableCells": 2104,
+    "totalCells": 19200,
+    "componentCount": 1,
+    "componentSizes": [
+      2104
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          2180,
+          1460
+        ],
+        "world": {
+          "x": 85.15625,
+          "y": 0.0,
+          "z": 62.96875
+        },
+        "component": 0
+      },
+      "sw_stone_bridge": {
+        "pixel": [
+          265,
+          2435
+        ],
+        "world": {
+          "x": 10.3515625,
+          "y": 0.0,
+          "z": 24.8828125
+        },
+        "component": 0
+      },
+      "sw_lane_bend": {
+        "pixel": [
+          650,
+          2060
+        ],
+        "world": {
+          "x": 25.390625,
+          "y": 0.0,
+          "z": 39.53125
+        },
+        "component": 0
+      },
+      "silk_shop_front": {
+        "pixel": [
+          1460,
+          1665
+        ],
+        "world": {
+          "x": 57.03125,
+          "y": 0.0,
+          "z": 54.9609375
+        },
+        "component": 0
+      },
+      "central_plaza": {
+        "pixel": [
+          2180,
+          1460
+        ],
+        "world": {
+          "x": 85.15625,
+          "y": 0.0,
+          "z": 62.96875
+        },
+        "component": 0
+      },
+      "north_alley_mid": {
+        "pixel": [
+          1995,
+          990
+        ],
+        "world": {
+          "x": 77.9296875,
+          "y": 0.0,
+          "z": 81.328125
+        },
+        "component": 0
+      },
+      "north_courtyard": {
+        "pixel": [
+          2170,
+          540
+        ],
+        "world": {
+          "x": 84.765625,
+          "y": 0.0,
+          "z": 98.90625
+        },
+        "component": 0
+      },
+      "tea_house_front": {
+        "pixel": [
+          2960,
+          1185
+        ],
+        "world": {
+          "x": 115.625,
+          "y": 0.0,
+          "z": 73.7109375
+        },
+        "component": 0
+      },
+      "ne_market_road": {
+        "pixel": [
+          3560,
+          760
+        ],
+        "world": {
+          "x": 139.0625,
+          "y": 0.0,
+          "z": 90.3125
+        },
+        "component": 0
+      },
+      "ne_archway_gate": {
+        "pixel": [
+          3840,
+          460
+        ],
+        "world": {
+          "x": 150.0,
+          "y": 0.0,
+          "z": 102.03125
+        },
+        "component": 0
+      },
+      "pottery_east_lane": {
+        "pixel": [
+          2405,
+          1980
+        ],
+        "world": {
+          "x": 93.9453125,
+          "y": 0.0,
+          "z": 42.65625
+        },
+        "component": 0
+      },
+      "pottery_south_lane": {
+        "pixel": [
+          1820,
+          2590
+        ],
+        "world": {
+          "x": 71.09375,
+          "y": 0.0,
+          "z": 18.828125
+        },
+        "component": 0
+      },
+      "pastry_shop_south": {
+        "pixel": [
+          3260,
+          2230
+        ],
+        "world": {
+          "x": 127.34375,
+          "y": 0.0,
+          "z": 32.890625
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "nw_brook_water",
+      "nw_wood_bridge",
+      "sw_stream_water",
+      "sw_bridge_se_rail",
+      "silk_shop_roof",
+      "pottery_stall_awning",
+      "tea_house_interior_spring_edit",
+      "pastry_shop_counter_edit",
+      "wooden_handcart",
+      "central_tree_trunk",
+      "south_boulder",
+      "se_fenced_garden",
+      "bottom_padding"
+    ],
+    "connectedRoutes": [
+      [
+        "spawn",
+        "sw_stone_bridge"
+      ],
+      [
+        "spawn",
+        "sw_lane_bend"
+      ],
+      [
+        "spawn",
+        "silk_shop_front"
+      ],
+      [
+        "spawn",
+        "north_alley_mid"
+      ],
+      [
+        "spawn",
+        "north_courtyard"
+      ],
+      [
+        "spawn",
+        "tea_house_front"
+      ],
+      [
+        "spawn",
+        "ne_market_road"
+      ],
+      [
+        "spawn",
+        "ne_archway_gate"
+      ],
+      [
+        "spawn",
+        "pottery_east_lane"
+      ],
+      [
+        "spawn",
+        "pottery_south_lane"
+      ],
+      [
+        "spawn",
+        "pastry_shop_south"
+      ],
+      [
+        "sw_stone_bridge",
+        "pottery_south_lane"
+      ],
+      [
+        "pottery_south_lane",
+        "pastry_shop_south"
+      ],
+      [
+        "north_courtyard",
+        "ne_archway_gate"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "spawn",
+        "to": "sw_stone_bridge",
+        "gridDistanceWorldUnits": 90.74011537017752
+      },
+      {
+        "from": "spawn",
+        "to": "sw_lane_bend",
+        "gridDistanceWorldUnits": 69.52691193458114
+      },
+      {
+        "from": "spawn",
+        "to": "silk_shop_front",
+        "gridDistanceWorldUnits": 31.313708498984763
+      },
+      {
+        "from": "spawn",
+        "to": "north_alley_mid",
+        "gridDistanceWorldUnits": 22.313708498984763
+      },
+      {
+        "from": "spawn",
+        "to": "north_courtyard",
+        "gridDistanceWorldUnits": 41.38477631085022
+      },
+      {
+        "from": "spawn",
+        "to": "tea_house_front",
+        "gridDistanceWorldUnits": 34.55634918610404
+      },
+      {
+        "from": "spawn",
+        "to": "ne_market_road",
+        "gridDistanceWorldUnits": 66.18376618407352
+      },
+      {
+        "from": "spawn",
+        "to": "ne_archway_gate",
+        "gridDistanceWorldUnits": 82.74011537017753
+      },
+      {
+        "from": "spawn",
+        "to": "pottery_east_lane",
+        "gridDistanceWorldUnits": 23.313708498984763
+      },
+      {
+        "from": "spawn",
+        "to": "pottery_south_lane",
+        "gridDistanceWorldUnits": 63.45584412271569
+      },
+      {
+        "from": "spawn",
+        "to": "pastry_shop_south",
+        "gridDistanceWorldUnits": 59.698484809834994
+      },
+      {
+        "from": "sw_stone_bridge",
+        "to": "pottery_south_lane",
+        "gridDistanceWorldUnits": 151.36753236814715
+      },
+      {
+        "from": "pottery_south_lane",
+        "to": "pastry_shop_south",
+        "gridDistanceWorldUnits": 61.79898987322332
+      },
+      {
+        "from": "north_courtyard",
+        "to": "ne_archway_gate",
+        "gridDistanceWorldUnits": 111.15432893255063
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 8.409307353785954,
+    "separatedRoutes": [],
+    "maskSha256": "6fe7d9bb9276c18226e0430c8f2dc0fdeed69d7fcc26f5b9cf25d06355a809b7",
+    "maskBytes": 2400,
+    "engineAccepted": false,
+    "serverNavigationPublished": true
+  },
+  "runtimeEngineAcceptance": false,
+  "authoritativeServerRegistered": true
+}

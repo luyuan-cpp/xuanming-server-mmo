@@ -2,7 +2,7 @@
  "data": [
   {
    "id": 1,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261123/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261127-v2/scene.bin",
    "spawn_x": 58.5,
    "spawn_y": 222.5,
    "spawn_z": 0.0
@@ -17,8 +17,8 @@
   {
    "id": 3,
    "nav_bin_file": "data/scene_nav_bin/current_maps/village/yuexi-bay-20261115/scene.bin",
-   "spawn_x": 36.73125,
-   "spawn_y": 20.19375,
+   "spawn_x": 163.25,
+   "spawn_y": 89.75,
    "spawn_z": 0.0
   },
   {
@@ -30,7 +30,7 @@
   },
   {
    "id": 5,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261123/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261127-v2/scene.bin",
    "spawn_x": 58.5,
    "spawn_y": 222.5,
    "spawn_z": 0.0
@@ -44,70 +44,70 @@
   },
   {
    "id": 7,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261123/scene.bin",
-   "spawn_x": 58.5,
-   "spawn_y": 222.5,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/linghe-ferry/linghe-ferry-20261128-v001/scene.bin",
+   "spawn_x": 134.8682403564453,
+   "spawn_y": 56.66732788085938,
    "spawn_z": 0.0
   },
   {
    "id": 8,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261123/scene.bin",
-   "spawn_x": 58.5,
-   "spawn_y": 222.5,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/yunxiao-palace/yunxiao-palace-20261128-v001/scene.bin",
+   "spawn_x": 73.0,
+   "spawn_y": 80.0,
    "spawn_z": 0.0
   },
   {
    "id": 9,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261123/scene.bin",
-   "spawn_x": 58.5,
-   "spawn_y": 222.5,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/guideng-market/guideng-market-20261128-v001/scene.bin",
+   "spawn_x": 62.96875,
+   "spawn_y": 85.15625,
    "spawn_z": 0.0
   },
   {
    "id": 10,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261123/scene.bin",
-   "spawn_x": 58.5,
-   "spawn_y": 222.5,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/xuanyuan-tomb-f1/xuanyuan-tomb-f1-20261128-v001/scene.bin",
+   "spawn_x": 55.0,
+   "spawn_y": 90.0,
    "spawn_z": 0.0
   },
   {
    "id": 11,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261123/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261127-v2/scene.bin",
    "spawn_x": 58.5,
    "spawn_y": 222.5,
    "spawn_z": 0.0
   },
   {
    "id": 12,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261123/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261127-v2/scene.bin",
    "spawn_x": 58.5,
    "spawn_y": 222.5,
    "spawn_z": 0.0
   },
   {
    "id": 13,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261123/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261127-v2/scene.bin",
    "spawn_x": 58.5,
    "spawn_y": 222.5,
    "spawn_z": 0.0
   },
   {
    "id": 14,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261123/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261127-v2/scene.bin",
    "spawn_x": 58.5,
    "spawn_y": 222.5,
    "spawn_z": 0.0
   },
   {
    "id": 15,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261123/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261127-v2/scene.bin",
    "spawn_x": 58.5,
    "spawn_y": 222.5,
    "spawn_z": 0.0
   },
   {
    "id": 16,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261123/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261127-v2/scene.bin",
    "spawn_x": 58.5,
    "spawn_y": 222.5,
    "spawn_z": 0.0
@@ -152,6 +152,41 @@
    "nav_bin_file": "data/scene_nav_bin/current_maps/waterwheel-courtyard/waterwheel-hd8-20261128/scene.bin",
    "spawn_x": 140.0,
    "spawn_y": 160.0,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 18000,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/summit-snow/pc18000-summit-hd8-20261128/scene.bin",
+   "spawn_x": 249.84375,
+   "spawn_y": 148.4375,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 19003,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map19003/pc19003-hd8-20261128/scene.bin",
+   "spawn_x": 51.25,
+   "spawn_y": 125.0,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 19002,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map19002/pc19002-hd8-20261128/scene.bin",
+   "spawn_x": 117.5,
+   "spawn_y": 177.5,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 8100,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map08100/pc08100-hd8-20261128/scene.bin",
+   "spawn_x": 47.5,
+   "spawn_y": 102.5,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 10100,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map10100/pc10100-hd8-20261128/scene.bin",
+   "spawn_x": 83.75,
+   "spawn_y": 113.75,
    "spawn_z": 0.0
   }
  ]

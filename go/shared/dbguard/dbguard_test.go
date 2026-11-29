@@ -8,6 +8,8 @@ import (
 	"io"
 	"strings"
 	"testing"
+
+	"github.com/prometheus/client_golang/prometheus/testutil"
 )
 
 type fakeRows struct {
@@ -139,5 +141,20 @@ func TestGuardCheckAndStrictModeAndSweepTable(t *testing.T) {
 	}
 	if !strings.Contains(lastExec, "WHERE status = 2 LIMIT ?") {
 		t.Fatalf("expected shared WHERE + LIMIT in delete SQL, got %q", lastExec)
+	}
+
+	if err := AssertStrictModeStartup(db); err != nil {
+		t.Fatalf("AssertStrictModeStartup failed: %v", err)
+	}
+
+	ReportPending(ctx, "mmorpg_friend", "friend_request", "rows", 17)
+	if got := testutil.ToFloat64(retentionPending.WithLabelValues("mmorpg_friend", "friend_request")); got != 17 {
+		t.Fatalf("retentionPending = %v, want 17", got)
+	}
+	beforeDel := testutil.ToFloat64(retentionDeleted.WithLabelValues("mmorpg_friend", "friend_request"))
+	ReportDeleted(ctx, "mmorpg_friend", "friend_request", "rows", 5)
+	ReportDeleted(ctx, "mmorpg_friend", "friend_request", "rows", 0)
+	if got := testutil.ToFloat64(retentionDeleted.WithLabelValues("mmorpg_friend", "friend_request")) - beforeDel; got != 5 {
+		t.Fatalf("retentionDeleted delta = %v, want 5", got)
 	}
 }

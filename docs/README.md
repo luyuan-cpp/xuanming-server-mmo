@@ -468,18 +468,27 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 #### 未分类
 
 - [actor-isolation-review-20261127.md](design/actor-isolation-review-20261127.md) — Actor 隔离改造（2026-11-27 Gemini 批次）审阅结论
+- [approach-pathfinding-nearest-walkable.md](design/approach-pathfinding-nearest-walkable.md) — 阻挡点贴近寻路（Approach Pathfinding）技术设计方案
 - [cpp-node-fd-exhaustion-handling.md](design/cpp-node-fd-exhaustion-handling.md) — C++ 节点文件描述符耗尽的处置：启动门槛、用量告警、accept 降级与崩溃原因可见 (2026-11-26)
 - [craft-proxy-offline-and-support-enhance.md](design/craft-proxy-offline-and-support-enhance.md) — 跨节点/离线名匠代打与控辅强化公平受益设计
 - [craft-proxy-reputation-digest-and-hot-ranking.md](design/craft-proxy-reputation-digest-and-hot-ranking.md) — 离线名匠口碑雅号异步回账、营业战报与西市极品热榜设计方案
 - [cross-repo-port-batch4-20261127.md](design/cross-repo-port-batch4-20261127.md) — 双仓双向方案对比与移植设计 Batch 4（`xuanming-server` ↔ `xuanming-server-mmo-cpp`）
 - [cross-repo-port-batch5-20261127.md](design/cross-repo-port-batch5-20261127.md) — 双仓双向方案对比与移植设计 Batch 5（`xuanming-server` ↔ `xuanming-server-mmo-cpp`）
 - [cross-repo-port-batch6-20261127.md](design/cross-repo-port-batch6-20261127.md) — 双仓双向方案对比与移植设计 Batch 6（`xuanming-server` ↔ `xuanming-server-mmo-cpp`）
+- [cross-repo-port-batch7-20261128.md](design/cross-repo-port-batch7-20261128.md) — 跨仓库方案对比与第七批双向移植设计（Batch 7 — 2026-11-28）
 - [data-service-startup-isolation.md](design/data-service-startup-isolation.md) — data_service 启动期故障隔离:一个 SQL 集群连不上时照样启动
+- [guideng-market-scene9-and-map19003-nav-20261128.md](design/guideng-market-scene9-and-map19003-nav-20261128.md) — 桂灯集（`guideng-market` / 场景 9）、地图 19003（`map19003` / 场景 19003）与碧渊水宫 `v2` 四仓导航接入设计方案
+- [linghe-ferry-scene7-nav-20261128.md](design/linghe-ferry-scene7-nav-20261128.md) — 灵禾渡（`linghe-ferry` / 场景 7）双版服务端导航与联机配表接入设计方案
+- [map08100-nav-20261128.md](design/map08100-nav-20261128.md) — 地图 08100（`sceneId = 8100`）双节客户端与四仓服务端导航接入
+- [map10100-nav-20261128.md](design/map10100-nav-20261128.md) — 地图 10100（`sceneId = 10100`）双节透明切片客户端与四仓严格导航设计（2026-11-28）
 - [merged-zone-etcd-copy.md](design/merged-zone-etcd-copy.md) — 合服映射的 etcd 副本:目录第 0 片失联时 data_service 照样启动
 - [ranked-play-production-architecture.md](design/ranked-play-production-architecture.md) — 《论剑 / 人宠会武》生产级强一致性与水平扩展架构设计
 - [rewarded-ad-system.md](design/rewarded-ad-system.md) — 激励视频广告与绑定银两（`CURRENCY_TYPE_BIND_GOLD`）全端技术与零拒审工程设计
 - [skill-book-wanted-order-trade-escrow.md](design/skill-book-wanted-order-trade-escrow.md) — 悬赏求书迁 go/trade 托管合同与未学书架上限(数据覆写审计 r2 第 4 轮 craft#1、#2)
+- [summit-snow-scene18000-nav-20261128.md](design/summit-snow-scene18000-nav-20261128.md) — 18000 山顶雪区（`summit-snow` / 场景 18000）双版服务端导航与联机配表接入设计方案
 - [waterwheel-courtyard-scene20000-nav-20261128.md](design/waterwheel-courtyard-scene20000-nav-20261128.md) — 水车庭院（`waterwheel-courtyard` / 场景 20000）双版服务端导航与联机配表接入设计方案
+- [xuanyuan-tomb-f1-and-map19002-nav-20261128.md](design/xuanyuan-tomb-f1-and-map19002-nav-20261128.md) — 轩辕坟一层（场景 10）与地图 19002（场景 19002）双节接入与严格导航设计（2026-11-28）
+- [yunxiao-palace-scene8-nav-20261128.md](design/yunxiao-palace-scene8-nav-20261128.md) — 云霄天宫（`yunxiao-palace` / 场景 8）双版服务端导航与联机配表接入设计方案
 
 #### 成套技术设计
 

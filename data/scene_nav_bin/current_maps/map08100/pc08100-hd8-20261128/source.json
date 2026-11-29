@@ -1,0 +1,60 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 200.0,
+    "height": 120.0
+  },
+  "effectiveWorldRect": {
+    "x": 13.3984375,
+    "y": 4.453125,
+    "width": 173.1640625,
+    "height": 111.1328125
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 343.0,
+    "y": 113.0,
+    "width": 4433.0,
+    "height": 2845.0
+  },
+  "referenceWidth": 3743,
+  "referenceHeight": 2402,
+  "walkmaskColumns": 400,
+  "walkmaskRows": 240,
+  "spawnWorld": {
+    "x": 102.5,
+    "y": 0.0,
+    "z": 47.5
+  },
+  "schemaVersion": 2,
+  "key": "map08100",
+  "sceneId": 8100,
+  "name": "地图 08100",
+  "revision": "pc08100-hd8-20261128",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map08100/pc08100-hd8-20261128/spring/531d473a24fc96e29a505c6881618b261c9ec9e1dee6ee4455b05e78a147c984/",
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2560,
+    "height": 1536
+  },
+  "layoutSha256": "531d473a24fc96e29a505c6881618b261c9ec9e1dee6ee4455b05e78a147c984",
+  "layoutDerivation": "uniform-lanczos-half-scale-2560x1536",
+  "sourceImageCommit": "2c3a2ca6ab24c5d61bfa74cdd90ea9e2b01a2168",
+  "sourceMasterPath": "designs/pc-08100-festivals-329-328-20261128-v001/spring.png",
+  "sourceMasterSha256": "d93ef6bc8bb869aa6b6dc51eff5531d2a58eb93c06e566c16697655c6fd9a2d5",
+  "sourceMasterBytes": 13569237,
+  "runtimeAssemblyRgbSha256": "dc2a7097da0e872e56c7704d97b5e7f76af33bb7bb1dcd16ebfbad0d8a33909b",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc08100-hd8-20261128/navigation-plan.json",
+  "navigationPlanSha256": "aa61f25b149693241643418f00bd7ef52017f06bfbe39d88dbe7115b68913b4d",
+  "navigationSha256": "c762f46769b50e735d108aeec72978257034a89b531c4797b4b1d58683ef7e9d",
+  "walkmaskSha256": "f079852fe1ca0c50383c69e0bf86afa04cd6276ce859c2337d375c8daf2af1ea",
+  "walkmaskPackedSha256": "10c891874ff56ff8dcedae80e3895c3456958d48fbf53ca4617a9ad9a3618fa9",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 16892,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

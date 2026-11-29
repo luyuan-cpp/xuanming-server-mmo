@@ -1,0 +1,582 @@
+{
+  "schemaVersion": 1,
+  "key": "yunxiao-palace",
+  "sceneId": 8,
+  "revision": "yunxiao-palace-20261128-v001",
+  "navigationPlanPath": "Docs/VerificationEvidence/yunxiao-palace-20261128-v001/navigation-plan.json",
+  "navigationPlanSha256": "218a9984d18fd4c3b48a55e3582400a57a328b353c73a987f983254c44d52aa9",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 192.0,
+      "height": 192.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 192.0,
+      "height": 192.0
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 6144,
+      "height": 6144
+    },
+    "referenceWidth": 6144,
+    "referenceHeight": 6144,
+    "walkmaskColumns": 384,
+    "walkmaskRows": 384,
+    "spawnWorld": {
+      "x": 80.0,
+      "y": 0.0,
+      "z": 73.0
+    }
+  },
+  "stats": {
+    "walkableCells": 13964,
+    "totalCells": 147456,
+    "componentCount": 1,
+    "componentSizes": [
+      13964
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          2560,
+          3808
+        ],
+        "world": {
+          "x": 80.0,
+          "y": 0.0,
+          "z": 73.0
+        },
+        "component": 0
+      },
+      "sw-entry-road": {
+        "pixel": [
+          640,
+          5952
+        ],
+        "world": {
+          "x": 20.0,
+          "y": 0.0,
+          "z": 6.0
+        },
+        "component": 0
+      },
+      "sw-gate-doorway": {
+        "pixel": [
+          1064,
+          5376
+        ],
+        "world": {
+          "x": 33.25,
+          "y": 0.0,
+          "z": 24.0
+        },
+        "component": 0
+      },
+      "sw-lower-stairs": {
+        "pixel": [
+          1152,
+          4768
+        ],
+        "world": {
+          "x": 36.0,
+          "y": 0.0,
+          "z": 43.0
+        },
+        "component": 0
+      },
+      "sw-mid-landing": {
+        "pixel": [
+          1440,
+          4448
+        ],
+        "world": {
+          "x": 45.0,
+          "y": 0.0,
+          "z": 53.0
+        },
+        "component": 0
+      },
+      "sw-upper-stairs": {
+        "pixel": [
+          1728,
+          4192
+        ],
+        "world": {
+          "x": 54.0,
+          "y": 0.0,
+          "z": 61.0
+        },
+        "component": 0
+      },
+      "taiji-to-training-stairs": {
+        "pixel": [
+          2176,
+          3520
+        ],
+        "world": {
+          "x": 68.0,
+          "y": 0.0,
+          "z": 82.0
+        },
+        "component": 0
+      },
+      "training-courtyard-center": {
+        "pixel": [
+          1840,
+          3152
+        ],
+        "world": {
+          "x": 57.5,
+          "y": 0.0,
+          "z": 93.5
+        },
+        "component": 0
+      },
+      "training-courtyard-east": {
+        "pixel": [
+          2400,
+          3088
+        ],
+        "world": {
+          "x": 75.0,
+          "y": 0.0,
+          "z": 95.5
+        },
+        "component": 0
+      },
+      "training-east-curve": {
+        "pixel": [
+          2560,
+          2784
+        ],
+        "world": {
+          "x": 80.0,
+          "y": 0.0,
+          "z": 105.0
+        },
+        "component": 0
+      },
+      "training-rear-west": {
+        "pixel": [
+          1200,
+          2400
+        ],
+        "world": {
+          "x": 37.5,
+          "y": 0.0,
+          "z": 117.0
+        },
+        "component": 0
+      },
+      "lotus-stairs": {
+        "pixel": [
+          1712,
+          2032
+        ],
+        "world": {
+          "x": 53.5,
+          "y": 0.0,
+          "z": 128.5
+        },
+        "component": 0
+      },
+      "lotus-apron": {
+        "pixel": [
+          2048,
+          1664
+        ],
+        "world": {
+          "x": 64.0,
+          "y": 0.0,
+          "z": 140.0
+        },
+        "component": 0
+      },
+      "lotus-bridge-center": {
+        "pixel": [
+          1632,
+          1352
+        ],
+        "world": {
+          "x": 51.0,
+          "y": 0.0,
+          "z": 149.75
+        },
+        "component": 0
+      },
+      "lotus-pavilion-front": {
+        "pixel": [
+          1056,
+          1416
+        ],
+        "world": {
+          "x": 33.0,
+          "y": 0.0,
+          "z": 147.75
+        },
+        "component": 0
+      },
+      "upper-cliff-bridge-center": {
+        "pixel": [
+          3072,
+          1272
+        ],
+        "world": {
+          "x": 96.0,
+          "y": 0.0,
+          "z": 152.25
+        },
+        "component": 0
+      },
+      "main-hall-west-approach": {
+        "pixel": [
+          3840,
+          1184
+        ],
+        "world": {
+          "x": 120.0,
+          "y": 0.0,
+          "z": 155.0
+        },
+        "component": 0
+      },
+      "main-hall-plaza-west": {
+        "pixel": [
+          4416,
+          1344
+        ],
+        "world": {
+          "x": 138.0,
+          "y": 0.0,
+          "z": 150.0
+        },
+        "component": 0
+      },
+      "main-hall-plaza-east": {
+        "pixel": [
+          5088,
+          1312
+        ],
+        "world": {
+          "x": 159.0,
+          "y": 0.0,
+          "z": 151.0
+        },
+        "component": 0
+      },
+      "main-hall-stairs-mid": {
+        "pixel": [
+          4960,
+          1824
+        ],
+        "world": {
+          "x": 155.0,
+          "y": 0.0,
+          "z": 135.0
+        },
+        "component": 0
+      },
+      "bell-middle-stairs": {
+        "pixel": [
+          4928,
+          2368
+        ],
+        "world": {
+          "x": 154.0,
+          "y": 0.0,
+          "z": 118.0
+        },
+        "component": 0
+      },
+      "bell-pavilion-front": {
+        "pixel": [
+          5064,
+          2632
+        ],
+        "world": {
+          "x": 158.25,
+          "y": 0.0,
+          "z": 109.75
+        },
+        "component": 0
+      },
+      "bell-lower-stairs": {
+        "pixel": [
+          4352,
+          3104
+        ],
+        "world": {
+          "x": 136.0,
+          "y": 0.0,
+          "z": 95.0
+        },
+        "component": 0
+      },
+      "east-junction-landing": {
+        "pixel": [
+          3904,
+          3600
+        ],
+        "world": {
+          "x": 122.0,
+          "y": 0.0,
+          "z": 79.5
+        },
+        "component": 0
+      },
+      "lower-cliff-bridge-center": {
+        "pixel": [
+          3456,
+          3656
+        ],
+        "world": {
+          "x": 108.0,
+          "y": 0.0,
+          "z": 77.75
+        },
+        "component": 0
+      },
+      "workshop-turn-landing": {
+        "pixel": [
+          3744,
+          4096
+        ],
+        "world": {
+          "x": 117.0,
+          "y": 0.0,
+          "z": 64.0
+        },
+        "component": 0
+      },
+      "workshop-lower-stairs": {
+        "pixel": [
+          3840,
+          4288
+        ],
+        "world": {
+          "x": 120.0,
+          "y": 0.0,
+          "z": 58.0
+        },
+        "component": 0
+      },
+      "workshop-courtyard-center": {
+        "pixel": [
+          4640,
+          4416
+        ],
+        "world": {
+          "x": 145.0,
+          "y": 0.0,
+          "z": 54.0
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "gate-left-door",
+      "gate-right-door",
+      "gate-west-eave",
+      "gate-east-eave",
+      "gate-east-wall",
+      "sw-cliff-cloud",
+      "training-hall-roof",
+      "training-war-drum",
+      "training-dummy-1",
+      "training-dummy-2",
+      "training-dummy-3",
+      "training-sw-crates",
+      "training-east-crate",
+      "lotus-pond-west-water",
+      "lotus-pond-east-water",
+      "lotus-pavilion-interior",
+      "central-chasm-upper",
+      "central-chasm-mid",
+      "central-chasm-lower",
+      "main-hall-roof",
+      "main-hall-incense-burner",
+      "main-hall-festival-props",
+      "bell-pavilion-bell",
+      "bell-west-lantern",
+      "bell-south-balustrade",
+      "workshop-building-roof",
+      "workshop-bonsai-border",
+      "workshop-east-table",
+      "workshop-se-crates",
+      "se-cliff-clouds"
+    ],
+    "connectedRoutes": [
+      [
+        "spawn",
+        "sw-entry-road"
+      ],
+      [
+        "spawn",
+        "sw-gate-doorway"
+      ],
+      [
+        "spawn",
+        "training-courtyard-center"
+      ],
+      [
+        "spawn",
+        "training-east-curve"
+      ],
+      [
+        "spawn",
+        "training-rear-west"
+      ],
+      [
+        "spawn",
+        "lotus-apron"
+      ],
+      [
+        "spawn",
+        "lotus-bridge-center"
+      ],
+      [
+        "spawn",
+        "lotus-pavilion-front"
+      ],
+      [
+        "spawn",
+        "upper-cliff-bridge-center"
+      ],
+      [
+        "spawn",
+        "main-hall-plaza-west"
+      ],
+      [
+        "spawn",
+        "main-hall-plaza-east"
+      ],
+      [
+        "spawn",
+        "bell-pavilion-front"
+      ],
+      [
+        "spawn",
+        "east-junction-landing"
+      ],
+      [
+        "spawn",
+        "lower-cliff-bridge-center"
+      ],
+      [
+        "spawn",
+        "workshop-courtyard-center"
+      ],
+      [
+        "sw-entry-road",
+        "main-hall-plaza-east"
+      ],
+      [
+        "lotus-pavilion-front",
+        "workshop-courtyard-center"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "spawn",
+        "to": "sw-entry-road",
+        "gridDistanceWorldUnits": 99.46803743153549
+      },
+      {
+        "from": "spawn",
+        "to": "sw-gate-doorway",
+        "gridDistanceWorldUnits": 76.08326112068514
+      },
+      {
+        "from": "spawn",
+        "to": "training-courtyard-center",
+        "gridDistanceWorldUnits": 31.57716446627533
+      },
+      {
+        "from": "spawn",
+        "to": "training-east-curve",
+        "gridDistanceWorldUnits": 40.870057685088774
+      },
+      {
+        "from": "spawn",
+        "to": "training-rear-west",
+        "gridDistanceWorldUnits": 85.97665940288698
+      },
+      {
+        "from": "spawn",
+        "to": "lotus-apron",
+        "gridDistanceWorldUnits": 92.20458146424492
+      },
+      {
+        "from": "spawn",
+        "to": "lotus-bridge-center",
+        "gridDistanceWorldUnits": 102.70458146424492
+      },
+      {
+        "from": "spawn",
+        "to": "lotus-pavilion-front",
+        "gridDistanceWorldUnits": 121.11879502661803
+      },
+      {
+        "from": "spawn",
+        "to": "upper-cliff-bridge-center",
+        "gridDistanceWorldUnits": 128.29646455628185
+      },
+      {
+        "from": "spawn",
+        "to": "main-hall-plaza-west",
+        "gridDistanceWorldUnits": 136.4888527117071
+      },
+      {
+        "from": "spawn",
+        "to": "main-hall-plaza-east",
+        "gridDistanceWorldUnits": 130.63961030678948
+      },
+      {
+        "from": "spawn",
+        "to": "bell-pavilion-front",
+        "gridDistanceWorldUnits": 94.11879502661807
+      },
+      {
+        "from": "spawn",
+        "to": "east-junction-landing",
+        "gridDistanceWorldUnits": 44.6923881554251
+      },
+      {
+        "from": "spawn",
+        "to": "lower-cliff-bridge-center",
+        "gridDistanceWorldUnits": 29.863961030678915
+      },
+      {
+        "from": "spawn",
+        "to": "workshop-courtyard-center",
+        "gridDistanceWorldUnits": 82.79898987322329
+      },
+      {
+        "from": "sw-entry-road",
+        "to": "main-hall-plaza-east",
+        "gridDistanceWorldUnits": 230.10764773832537
+      },
+      {
+        "from": "lotus-pavilion-front",
+        "to": "workshop-courtyard-center",
+        "gridDistanceWorldUnits": 201.43250352560307
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 12.783758207684743,
+    "separatedRoutes": [],
+    "maskSha256": "95d028637cccbc730186f3bbee400a4d1d8b2e32a3356750c7ce0c117d0d0a47",
+    "maskBytes": 18432,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  },
+  "runtimeEngineAcceptance": false,
+  "authoritativeServerRegistered": true
+}

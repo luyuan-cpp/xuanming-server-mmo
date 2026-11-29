@@ -108,6 +108,79 @@ type Options struct {
 	OnStateChange func(isLeader bool)
 }
 
+// DefaultEscalateAfter 是连续竞选或续期失败触发告警/降级判定的默认阈值（移植自 xuanming-server/pkg/dsauthfence/writerlease）。
+const DefaultEscalateAfter uint64 = 15
+
+// HealthSnapshot 是选主与续期健康度快照（移植自 xuanming-server/pkg/dsauthfence/writerlease）。
+// 用于把“健康热备”与“长期无主/持续失联”区分开，避免无限重试 fail-silent。
+type HealthSnapshot struct {
+	IsLeader                bool
+	ConsecutiveCampaignErrs uint64
+	LastCampaignErr         string
+	ConsecutiveRenewErrs    uint64
+	LastRenewErr            string
+	EscalateAfter           uint64
+}
+
+// Degraded 报告“当前未持主且竞选或续期连续失败已达告警阈值”。
+func (h HealthSnapshot) Degraded() bool {
+	if h.IsLeader {
+		return false
+	}
+	return h.ConsecutiveCampaignErrs >= h.EscalateAfter || h.ConsecutiveRenewErrs >= h.EscalateAfter
+}
+
+// errTally 把连续失败次数与最近一次原因绑成单个不可变快照，避免并发读 Health() 时出现计数与原因撕裂。
+type errTally struct {
+	count  uint64
+	reason string
+}
+
+func (t *errTally) counts() uint64 {
+	if t == nil {
+		return 0
+	}
+	return t.count
+}
+
+func (t *errTally) last() string {
+	if t == nil {
+		return ""
+	}
+	return t.reason
+}
+
+type atomicTally struct{ p atomic.Pointer[errTally] }
+
+func (t *atomicTally) bump(reason string) uint64 {
+	for {
+		old := t.p.Load()
+		next := &errTally{count: old.counts() + 1, reason: reason}
+		if t.p.CompareAndSwap(old, next) {
+			return next.count
+		}
+	}
+}
+
+func (t *atomicTally) reset()          { t.p.Store(&errTally{}) }
+func (t *atomicTally) load() *errTally { return t.p.Load() }
+
+// termState 是一届已当选任期的原子快照，携带单调钟与 Round(0) 墙钟双本地安全截止：
+// 进程长暂停或 VM 挂起恢复后，首次 IsLeader()/Token() 即可就地永久自栅栏，无需等心跳 goroutine 唤醒。
+type termState struct {
+	token          string
+	validUntilMono atomic.Int64
+	validUntilWall atomic.Int64
+	selfFenced     atomic.Bool
+}
+
+var processStart = time.Now()
+
+func defaultMonoNow() int64 { return int64(time.Since(processStart)) }
+
+// defaultWallNow 经 Round(0) 剥离单调读数，确保 VM 挂起/容器 freeze 后墙钟差值反映真实流逝。
+func defaultWallNow() int64 { return time.Now().Round(0).UnixNano() }
+
 // Elector 是一个可反复竞选的领导者选举器。用法:
 //
 //	e := leader.New(store, "my_service:leader:lock", leader.Options{ID: host})
@@ -120,15 +193,22 @@ type Elector struct {
 	retryPeriod time.Duration
 	id          string
 	onState     func(bool)
-	isLeader    atomic.Bool
+
+	// active 保存当前任期的原子快照（token + 双时钟自栅栏截止 + 终态标记）。
+	active atomic.Pointer[termState]
+
+	campaign atomicTally
+	renew    atomicTally
+
+	// 可选双时钟注入（仅单测使用；nil 时回落系统单调钟与 Round(0) 墙钟）。
+	monoNow func() int64
+	wallNow func() int64
 
 	// stopped/leadCancel 支撑 Stop():优雅退出时主动让位,
 	// 而不是把锁留到 TTL 自然过期。
 	stopped    atomic.Bool
 	mu         sync.Mutex
 	leadCancel context.CancelFunc
-	// token 是本任期写进锁键的值,不在任时为空串(见 Token)。由 mu 保护。
-	token string
 }
 
 // New 构造一个选举器。key 是全体候选副本共用的锁 key。
@@ -174,28 +254,109 @@ func CampaignInterval(ttl, retryPeriod time.Duration) time.Duration {
 	return min(retryPeriod, heartbeatInterval(ttl))
 }
 
+func (e *Elector) monoNowNanos() int64 {
+	if e != nil && e.monoNow != nil {
+		return e.monoNow()
+	}
+	return defaultMonoNow()
+}
+
+func (e *Elector) wallNowNanos() int64 {
+	if e != nil && e.wallNow != nil {
+		return e.wallNow()
+	}
+	return defaultWallNow()
+}
+
+// localHoldWindow 计算单调钟与墙钟本地自栅栏窗口：严格小于 TTL，同时大于 2*TTL/3，
+// 保证既不打断心跳对单次瞬时抖动的容忍，又能在 VM 挂起/长停顿越过租期前就地自栅栏。
+func (e *Elector) localHoldWindow() time.Duration {
+	margin := min(2*time.Second, e.ttl/8)
+	if margin <= 0 {
+		margin = time.Millisecond
+	}
+	if e.ttl <= margin {
+		return e.ttl
+	}
+	return e.ttl - margin
+}
+
+func (e *Elector) termExpired(state *termState) bool {
+	if state == nil {
+		return true
+	}
+	if state.selfFenced.Load() {
+		return true
+	}
+	if mono := state.validUntilMono.Load(); mono != 0 && e.monoNowNanos() >= mono {
+		state.selfFenced.Store(true)
+		return true
+	}
+	if wall := state.validUntilWall.Load(); wall != 0 && e.wallNowNanos() >= wall {
+		state.selfFenced.Store(true)
+		return true
+	}
+	return false
+}
+
+func (e *Elector) advanceTermDeadline(state *termState, startedMono, startedWall int64, window time.Duration) bool {
+	if state == nil || state.selfFenced.Load() {
+		return false
+	}
+	monoDeadline := startedMono + int64(window)
+	wallDeadline := startedWall + int64(window)
+	if e.monoNowNanos() >= monoDeadline || e.wallNowNanos() >= wallDeadline {
+		state.selfFenced.Store(true)
+		return false
+	}
+	state.validUntilMono.Store(monoDeadline)
+	state.validUntilWall.Store(wallDeadline)
+	if state.selfFenced.Load() || e.termExpired(state) {
+		state.selfFenced.Store(true)
+		return false
+	}
+	return true
+}
+
+func (e *Elector) activeTerm() *termState {
+	state := e.active.Load()
+	if state == nil || state.token == "" {
+		return nil
+	}
+	if e.termExpired(state) {
+		return nil
+	}
+	return state
+}
+
 // IsLeader 报告本实例当前是否持有领导权。跨 goroutine 安全,
-// 适合作为业务侧"变更动作闸门"的判定函数。
+// 自带单调钟+墙钟双本地安全截止检查：长停顿或 VM 挂起越过窗口后立即返回 false，
+// 无需等心跳 goroutine 先唤醒。
 func (e *Elector) IsLeader() bool {
-	return e.isLeader.Load()
+	return e.activeTerm() != nil
 }
 
-// Token 返回本任期写进锁键的值,不在任时返回空串。跨 goroutine 安全。
-//
-// 它给领导者独占的写做围栏:写脚本在同一段里先核对锁键的值仍等于它,再写数据(锁键要和数据键同槽)。
-// IsLeader 是本进程对自己的判断,会过时 —— 进程卡顿到锁过期,或 Redis 主从切换丢了锁之后,在下一次心跳之前它仍为真。
-// 带着 Token 的写这时会被拒:锁键里已经是别人的值,或者空了。由存锁的那台 Redis 在写的那一刻判定谁是属主,
-// 不依赖任何一方的时钟。只凭 IsLeader 做的写没有这层保证,要么本身幂等,要么自带按对象的条件。
+// Token 返回本任期写进锁键的值,不在任或已本地自栅栏时返回空串。跨 goroutine 安全。
 func (e *Elector) Token() string {
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	return e.token
+	state := e.activeTerm()
+	if state == nil {
+		return ""
+	}
+	return state.token
 }
 
-func (e *Elector) setToken(token string) {
-	e.mu.Lock()
-	e.token = token
-	e.mu.Unlock()
+// Health 返回无撕裂的竞选/续期健康度快照，供运维探针区分健康热备与长期无主。
+func (e *Elector) Health() HealthSnapshot {
+	campaign := e.campaign.load()
+	renew := e.renew.load()
+	return HealthSnapshot{
+		IsLeader:                e.IsLeader(),
+		ConsecutiveCampaignErrs: campaign.counts(),
+		LastCampaignErr:         campaign.last(),
+		ConsecutiveRenewErrs:    renew.counts(),
+		LastRenewErr:            renew.last(),
+		EscalateAfter:           DefaultEscalateAfter,
+	}
 }
 
 // Run 阻塞运行候选者循环,直到 ctx 结束;通常 `go e.Run(...)`。
@@ -217,8 +378,10 @@ func (e *Elector) Run(ctx context.Context, whileLeader func(ctx context.Context)
 
 		val := e.id + ":" + randomToken()
 		// SETNX 发出时刻:服务端写入不早于它,key 最早在它 +TTL 过期,
-		// 本任期心跳的自我降级从这里起算。
+		// 本任期心跳的自我降级与本地双时钟截止从这里起算。
 		campaignAt := time.Now()
+		campaignMono := e.monoNowNanos()
+		campaignWall := e.wallNowNanos()
 		ok, err := e.store.SetNX(ctx, e.key, val, e.ttl)
 		if err == nil && !ok {
 			// 回「已存在」不一定是别人在任:go-redis / go-zero 的 MaxRetries 缺省 3,首发 SETNX 已经写入、回包丢了时,
@@ -233,7 +396,15 @@ func (e *Elector) Run(ctx context.Context, whileLeader func(ctx context.Context)
 		if err != nil {
 			// 竞选失败必须出声:Redis ACL/网络长期不通时,否则所有副本都
 			// 静默当跟随者,变更类循环无人执行且没有任何日志线索。
-			logx.Errorf("[leader] campaign setnx key=%s id=%s failed: %v", e.key, e.id, err)
+			fails := e.campaign.bump(err.Error())
+			if fails >= DefaultEscalateAfter {
+				logx.Errorf("[leader] campaign setnx failing persistently key=%s id=%s consecutive=%d err=%v (check redis connectivity/ACL)",
+					e.key, e.id, fails, err)
+			} else {
+				logx.Errorf("[leader] campaign setnx key=%s id=%s consecutive=%d failed: %v", e.key, e.id, fails, err)
+			}
+		} else {
+			e.campaign.reset()
 		}
 		if err != nil || !ok {
 			// 已有领导者,或 Redis 抖动 —— 等一个竞选间隔再竞选。
@@ -245,17 +416,27 @@ func (e *Elector) Run(ctx context.Context, whileLeader func(ctx context.Context)
 			}
 		}
 
+		term := &termState{token: val}
+		if !e.advanceTermDeadline(term, campaignMono, campaignWall, e.localHoldWindow()) {
+			// 极罕见：SETNX 往返本身已耗尽整个本地安全窗口，不得宣告持主，直接释放并重选。
+			e.renew.bump("initial campaign RTT exceeded local hold window")
+			logx.Errorf("[leader] elected key=%s id=%s but initial campaign RTT exceeded local hold window; releasing before serving", e.key, e.id)
+			relCtx, relCancel := context.WithTimeout(context.Background(), 2*time.Second)
+			_, _ = e.store.EvalInt(relCtx, releaseScript, []string{e.key}, val)
+			relCancel()
+			continue
+		}
+
 		logx.Infof("[leader] elected key=%s id=%s ttl=%s", e.key, e.id, e.ttl)
-		// 先有围栏值、后有领导权:IsLeader 为真时 Token 一定已是本任期的值。
-		e.setToken(val)
-		e.isLeader.Store(true)
+		// 一次原子发布 token + 双时钟安全截止，避免 IsLeader/Token 跨任期混读。
+		e.active.Store(term)
 		e.notify(true)
 
 		leadCtx, leadCancel := context.WithCancel(ctx)
 		e.mu.Lock()
 		e.leadCancel = leadCancel
 		e.mu.Unlock()
-		stopHB := e.startHeartbeat(val, interval, campaignAt, func(err error) {
+		stopHB := e.startHeartbeat(term, interval, campaignAt, campaignMono, campaignWall, func(err error) {
 			logx.Errorf("[leader] lost leadership key=%s id=%s: %v", e.key, e.id, err)
 			leadCancel()
 		})
@@ -263,8 +444,8 @@ func (e *Elector) Run(ctx context.Context, whileLeader func(ctx context.Context)
 		whileLeader(leadCtx)
 
 		stopHB()
-		e.isLeader.Store(false)
-		e.setToken("")
+		term.selfFenced.Store(true)
+		e.active.CompareAndSwap(term, nil)
 		e.notify(false)
 
 		// 尽力释放:丢锁场景下 key 已易主,属主校验会拒绝删除,无害。
@@ -306,7 +487,7 @@ func (e *Elector) Stop() {
 // stop 返回后 onLost 不会再被调用,在途的那次续期回来也不会。定时器到点后在发出续期前、
 // 续期返回后各查一次 stop:select 在 stopCh 与定时器同时就绪时随机选,必须让 stop 胜出 ——
 // 否则可有可无的最后一次续期会把 key 再延长一个 TTL,拖慢 Run 收尾时带属主校验的释放与交接。
-func (e *Elector) startHeartbeat(val string, interval time.Duration, acquiredAt time.Time, onLost func(error)) (stop func()) {
+func (e *Elector) startHeartbeat(term *termState, interval time.Duration, acquiredAt time.Time, acquiredMono, acquiredWall int64, onLost func(error)) (stop func()) {
 	stopCh := make(chan struct{})
 	doneCh := make(chan struct{})
 
@@ -333,13 +514,15 @@ func (e *Elector) startHeartbeat(val string, interval time.Duration, acquiredAt 
 			"cannot guarantee self-fencing before lock expiry; demoting on any renew error; set ttl > 3x%s with margin",
 			e.key, e.ttl, interval, maxCall, maxCall)
 	}
+	holdWindow := e.localHoldWindow()
 
 	go func() {
 		defer close(doneCh)
-		lastOK := acquiredAt
+		lastOKMono := acquiredMono
+		lastOKWall := acquiredWall
 		// 按 lastOK 排拍,不按本 goroutine 起动时刻起 ticker:SETNX 往返与同步的当选回调都在
 		// 心跳起动之前,错相位的节拍会让第 2 个出错拍拖过 key 过期(见 FenceAfter 前提)。
-		next := lastOK.Add(interval)
+		next := acquiredAt.Add(interval)
 		timer := time.NewTimer(time.Until(next))
 		defer timer.Stop()
 		for {
@@ -353,10 +536,18 @@ func (e *Elector) startHeartbeat(val string, interval time.Duration, acquiredAt 
 					return
 				default:
 				}
+				if e.termExpired(term) {
+					e.active.CompareAndSwap(term, nil)
+					e.renew.bump("local dual-clock safety deadline expired")
+					onLost(fmt.Errorf("local dual-clock safety deadline expired for key=%s, self-fencing", e.key))
+					return
+				}
 				sentAt := time.Now()
+				sentMono := e.monoNowNanos()
+				sentWall := e.wallNowNanos()
 				renewCtx, cancel := context.WithTimeout(context.Background(), renewTimeout)
 				res, err := e.store.EvalInt(renewCtx, renewScript, []string{e.key},
-					val, fmt.Sprintf("%d", e.ttl.Milliseconds()))
+					term.token, fmt.Sprintf("%d", e.ttl.Milliseconds()))
 				cancel()
 				// 续期在途时 stop 可能已被调用:Run 已在收尾,此后不得再 onLost。
 				select {
@@ -365,8 +556,17 @@ func (e *Elector) startHeartbeat(val string, interval time.Duration, acquiredAt 
 				default:
 				}
 				if err != nil {
+					e.renew.bump(err.Error())
 					logx.Errorf("[leader] heartbeat renew error key=%s: %v", e.key, err)
-					if since := time.Since(lastOK); since >= fenceAfter {
+					monoSince := time.Duration(e.monoNowNanos() - lastOKMono)
+					wallSince := time.Duration(e.wallNowNanos() - lastOKWall)
+					since := monoSince
+					if wallSince > since {
+						since = wallSince
+					}
+					if since >= fenceAfter || e.termExpired(term) {
+						term.selfFenced.Store(true)
+						e.active.CompareAndSwap(term, nil)
 						onLost(fmt.Errorf("no successful renew for %s (>= %s, ttl %s), self-fencing: last err: %w",
 							since, fenceAfter, e.ttl, err))
 						return
@@ -376,10 +576,20 @@ func (e *Elector) startHeartbeat(val string, interval time.Duration, acquiredAt 
 					continue
 				}
 				if res == 0 {
+					term.selfFenced.Store(true)
+					e.active.CompareAndSwap(term, nil)
 					onLost(fmt.Errorf("lock %s no longer owned by %s", e.key, e.id))
 					return
 				}
-				lastOK = sentAt
+				if !e.advanceTermDeadline(term, sentMono, sentWall, holdWindow) {
+					e.active.CompareAndSwap(term, nil)
+					e.renew.bump("term self-fenced before renew ack could be applied")
+					onLost(fmt.Errorf("lock %s self-fenced during renew", e.key))
+					return
+				}
+				e.renew.reset()
+				lastOKMono = sentMono
+				lastOKWall = sentWall
 				next = sentAt.Add(interval)
 				timer.Reset(time.Until(next))
 			}

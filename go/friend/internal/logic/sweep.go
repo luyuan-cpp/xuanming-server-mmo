@@ -76,6 +76,7 @@ import (
 	"friend/internal/data"
 	"friend/internal/metrics"
 	"shared/authoritysql"
+	"shared/dbguard"
 	"shared/safego"
 	"shared/workshard"
 )
@@ -295,6 +296,7 @@ func (d *Deps) sweepTerminalRequests(ctx context.Context, cfg config.SweepConf, 
 	case config.SweepModeDelete:
 		metrics.SetSweepPendingRows(cfg.Mode, float64(pending))
 		if deleted > 0 {
+			dbguard.ReportDeleted(ctx, d.sweepDBLabel(), "friend_request", "rows", deleted)
 			logx.WithContext(ctx).Infof("[friend] Sweep deleted %d terminal friend request rows (retention_days=%d,batch=%d)",
 				deleted, cfg.RetentionDays, cfg.BatchLimit)
 			return
@@ -309,6 +311,7 @@ func (d *Deps) sweepTerminalRequests(ctx context.Context, cfg config.SweepConf, 
 		}
 	case config.SweepModeReportOnly:
 		metrics.SetSweepPendingRows(cfg.Mode, float64(pending))
+		dbguard.ReportPending(ctx, d.sweepDBLabel(), "friend_request", "rows", pending)
 		// 默认模式:只观察,不动数据。go-zero 的 logx 没有 Warn 级,
 		// 按仓内先例用 Errorf 打 "WARN " 前缀。
 		if pending > 0 {
@@ -316,6 +319,13 @@ func (d *Deps) sweepTerminalRequests(ctx context.Context, cfg config.SweepConf, 
 				pending, cfg.RetentionDays, cfg.BatchLimit)
 		}
 	}
+}
+
+func (d *Deps) sweepDBLabel() string {
+	if d != nil && d.SvcCtx != nil && d.SvcCtx.Config.MySQL.DBName != "" {
+		return d.SvcCtx.Config.MySQL.DBName
+	}
+	return "mmorpg_friend"
 }
 
 // sweepIdleCapacityRows 是一轮里的第二段:friend_capacity 的零好友行(为什么要回收见文件头)。
@@ -344,11 +354,13 @@ func (d *Deps) sweepIdleCapacityRows(ctx context.Context, cfg config.SweepConf, 
 	case config.SweepModeDelete:
 		metrics.SetSweepIdleCapacityRows(cfg.Mode, float64(idle))
 		if deleted > 0 {
+			dbguard.ReportDeleted(ctx, d.sweepDBLabel(), "friend_capacity", "rows", deleted)
 			logx.WithContext(ctx).Infof("[friend] Sweep reclaimed %d zero-friend capacity rows (%d observed this round,retention_days=%d,batch=%d)",
 				deleted, idle, cfg.RetentionDays, cfg.BatchLimit)
 		}
 	case config.SweepModeReportOnly:
 		metrics.SetSweepIdleCapacityRows(cfg.Mode, float64(idle))
+		dbguard.ReportPending(ctx, d.sweepDBLabel(), "friend_capacity", "rows", idle)
 		if idle > 0 {
 			logx.WithContext(ctx).Errorf("[friend] WARN sweep(report_only) found %d zero-friend capacity rows beyond retention (retention_days=%d, count limit %d); persistent growth indicates requests to many targets / repeated blocking of different targets",
 				idle, cfg.RetentionDays, cfg.BatchLimit)

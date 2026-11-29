@@ -56,7 +56,7 @@ func installReleaseDispatchRecorder(t *testing.T, sc *svc.ServiceContext, writeE
 	t.Helper()
 	rec := &releaseDispatchRecorder{}
 	prev := releaseDispatcher
-	releaseDispatcher = func(svcCtx *svc.ServiceContext, _ logx.Logger, oldZoneID uint32, oldNodeID string,
+	releaseDispatcher = func(_ context.Context, svcCtx *svc.ServiceContext, _ logx.Logger, oldZoneID uint32, oldNodeID string,
 		playerID uint64, targetSceneID uint64, targetNodeID string, expectedOwnerEpoch uint64) {
 		nodeAtDispatch := ""
 		if loc, err := GetPlayerLocation(context.Background(), svcCtx, playerID); err == nil && loc != nil {
@@ -280,7 +280,10 @@ func TestDispatchReleasePlayer_RetriesCarrySameExpectedEpoch(t *testing.T) {
 	releasePlayerRetryBackoffs = []time.Duration{10 * time.Millisecond, 10 * time.Millisecond}
 	t.Cleanup(func() { releasePlayerRetryBackoffs = prevBackoffs })
 
-	dispatchReleasePlayer(sc, logx.WithContext(context.Background()), testZoneId, "10", playerID, targetScene, "20", expected)
+	// 验证已取消的父 ctx 经 tracing.Detach 剥离取消信号后，后台重试仍能跑满三次。
+	parentCtx, parentCancel := context.WithCancel(context.Background())
+	parentCancel()
+	dispatchReleasePlayer(parentCtx, sc, logx.WithContext(parentCtx), testZoneId, "10", playerID, targetScene, "20", expected)
 
 	require.Eventually(t, func() bool { return len(fake.releaseRequestsFor(playerID)) >= 3 },
 		5*time.Second, 10*time.Millisecond, "首发失败后应重试到第三次")

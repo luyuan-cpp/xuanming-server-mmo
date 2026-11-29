@@ -14,6 +14,7 @@ import (
 	"time"
 
 	dspb "proto/data_service"
+	"shared/dbguard"
 	"shared/dsclient"
 	"shared/etcdwatch"
 	"shared/gatepick"
@@ -258,6 +259,10 @@ func initOwnerAuthority(ctx context.Context, cfg config.OwnerAuthorityConfig, lo
 		return nil, nil, err
 	}
 	if err := ownerauthority.VerifySchema(openCtx, db); err != nil {
+		_ = db.Close()
+		return nil, nil, err
+	}
+	if err := dbguard.AssertStrictMode(openCtx, db); err != nil {
 		_ = db.Close()
 		return nil, nil, err
 	}
