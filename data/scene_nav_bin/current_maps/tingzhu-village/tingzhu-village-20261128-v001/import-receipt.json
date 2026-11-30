@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "key": "tingzhu-village",
+  "sceneId": 14,
+  "revision": "tingzhu-village-20261128-v001",
+  "navPath": "data/scene_nav_bin/current_maps/tingzhu-village/tingzhu-village-20261128-v001/scene.bin",
+  "springSourceSha256": "5ce92f5fbfe1c7c576f2f0f199f8e10ce9e42caa47fd480091bbc78f2c92bcdb",
+  "midAutumnSourceSha256": "c13252ef53fe62f8e3e92edb3a1e0cf290fae421e6d462572925051a9f7f32d9",
+  "walkmaskPackedSha256": "1f866cabadf4a448cd09bbed048349a2ba62242426b191c614a2ba3df7d6f41d",
+  "navSha256": "1d3617470190e3e9c9ffac126e7e9b31acbf25bf3015d8a5bed86ad96d30f268",
+  "maskSha256": "f23347be9128b5d73928c3531cc6c625ba0c4a67dd8a83d55d4f16ddeb9e7038",
+  "navBytes": 258216,
+  "maskBytes": 25527,
+  "bakeCellSize": 0.125,
+  "walkmaskColumns": 319,
+  "walkmaskRows": 319,
+  "walkableCells": 13600,
+  "componentCount": 1,
+  "probedLandmarks": 12,
+  "spawnUnity": {
+    "x": 78.75,
+    "y": 0.0,
+    "z": 49.147705078125
+  },
+  "spawnServer": {
+    "x": 49.147705078125,
+    "y": 78.75,
+    "z": 0.0
+  },
+  "bakerSummary": [
+    "ledge filter: off (mesh boundary flush with mask)",
+    "mask geometry: 729 quads, 2916 verts, 1458 tris (ground y=-0.20)",
+    "bake config: profile=legacy cs=0.125 ch=0.20000000000000001 agent_radius=0 agent_height=1.8 agent_climb=0.34999999999999998 agent_slope=50 tile_size=128 min_region_area=0 merge_region_area=6.25 ground_y=0 walkable_radius_voxels=0 walkable_height_voxels=9 walkable_climb_voxels=1",
+    "bounds: (33.51 -0.40 0.41)-(148.49 1.80 138.89), tiles 8x9",
+    "built 44 tiles",
+    "probe unity=(78.75,0.00,49.15) server=(49.15,78.75,0.00): ON MESH nearest=(78.75,0.00,49.15) poly=149946378",
+    "probe unity=(77.25,0.00,5.15) server=(5.15,77.25,0.00): ON MESH nearest=(77.25,0.00,5.15) poly=134217738",
+    "probe unity=(77.25,0.00,21.65) server=(21.65,77.25,0.00): ON MESH nearest=(77.25,0.00,21.65) poly=138412033",
+    "probe unity=(56.25,0.00,38.15) server=(38.15,56.25,0.00): ON MESH nearest=(56.25,0.00,38.15) poly=141557784",
+    "probe unity=(44.75,0.00,75.15) server=(75.15,44.75,0.00): ON MESH nearest=(44.75,0.00,75.15) poly=155189296",
+    "probe unity=(75.75,0.00,109.15) server=(109.15,75.75,0.00): ON MESH nearest=(75.75,0.00,109.15) poly=165675016",
+    "probe unity=(78.75,0.00,115.15) server=(115.15,78.75,0.00): ON MESH nearest=(78.75,0.00,115.15) poly=173015053",
+    "probe unity=(99.25,0.00,85.15) server=(85.15,99.25,0.00): ON MESH nearest=(99.25,0.00,85.15) poly=163577876",
+    "probe unity=(127.75,0.00,114.65) server=(114.65,127.75,0.00): ON MESH nearest=(127.75,0.00,114.65) poly=176160779",
+    "probe unity=(137.75,0.00,130.15) server=(130.15,137.75,0.00): ON MESH nearest=(137.75,0.00,130.15) poly=179306500",
+    "probe unity=(106.25,0.00,56.15) server=(56.15,106.25,0.00): ON MESH nearest=(106.25,0.00,56.15) poly=152043533",
+    "probe unity=(141.25,0.00,39.65) server=(39.65,141.25,0.00): ON MESH nearest=(141.25,0.00,39.65) poly=145752079",
+    "mask cells checked=101761 mismatches=0",
+    "mask connectivity components=1 reachable_cells=13600 cross_component_bridges=0",
+    "saved D:\\luyuan\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\tingzhu-village\\tingzhu-village-20261128-v001\\scene.bin: 44 tiles"
+  ]
+}

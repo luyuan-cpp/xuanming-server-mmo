@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "key": "yunyin-estate",
+  "sceneId": 15,
+  "revision": "yunyin-estate-20261128-v001",
+  "navPath": "data/scene_nav_bin/current_maps/yunyin-estate/yunyin-estate-20261128-v001/scene.bin",
+  "springSourceSha256": "7302e6a0d9c4cb2dd867b1e85619bf5c660f155bac653bcc824d1e94705eb835",
+  "midAutumnSourceSha256": "1fdf9a2c1c037ad0ec2ec922b865014b1edc4a9b78b318787bdfe3c144daee47",
+  "walkmaskPackedSha256": "0f6cd0570f4ffbe9ec271b681f179cb4d50f6b990a9e5c2b27ad22ea5b96970d",
+  "navSha256": "d3bfd30c31e3fc6eaabac8f387887e1b27fa39421abeccbf14f8ea4be5c99506",
+  "maskSha256": "cf4a40a7347a731dd15a49ed4c8c8df36c79c322b5033a3a450803e0c5455a21",
+  "navBytes": 164576,
+  "maskBytes": 32817,
+  "bakeCellSize": 0.125,
+  "walkmaskColumns": 512,
+  "walkmaskRows": 256,
+  "walkableCells": 20563,
+  "componentCount": 1,
+  "probedLandmarks": 11,
+  "spawnUnity": {
+    "x": 125.25,
+    "y": 0.0,
+    "z": 65.25
+  },
+  "spawnServer": {
+    "x": 65.25,
+    "y": 125.25,
+    "z": 0.0
+  },
+  "bakerSummary": [
+    "ledge filter: off (mesh boundary flush with mask)",
+    "mask geometry: 539 quads, 2156 verts, 1078 tris (ground y=-0.20)",
+    "bake config: profile=legacy cs=0.125 ch=0.20000000000000001 agent_radius=0 agent_height=1.8 agent_climb=0.34999999999999998 agent_slope=50 tile_size=128 min_region_area=0 merge_region_area=6.25 ground_y=0 walkable_radius_voxels=0 walkable_height_voxels=9 walkable_climb_voxels=1",
+    "bounds: (26.01 -0.40 11.51)-(200.99 1.80 103.49), tiles 11x6",
+    "built 49 tiles",
+    "probe unity=(125.25,0.00,65.25) server=(65.25,125.25,0.00): ON MESH nearest=(125.25,0.00,65.25) poly=163577856",
+    "probe unity=(64.25,0.00,18.25) server=(18.25,64.25,0.00): ON MESH nearest=(64.25,0.00,18.25) poly=135266307",
+    "probe unity=(64.75,0.00,32.25) server=(32.25,64.75,0.00): ON MESH nearest=(64.75,0.00,32.25) poly=140509185",
+    "probe unity=(53.25,0.00,76.75) server=(76.75,53.25,0.00): ON MESH nearest=(53.25,0.00,76.75) poly=169869323",
+    "probe unity=(69.75,0.00,89.25) server=(89.25,69.75,0.00): ON MESH nearest=(69.75,0.00,89.25) poly=170917893",
+    "probe unity=(110.25,0.00,86.25) server=(86.25,110.25,0.00): ON MESH nearest=(110.25,0.00,86.25) poly=174063621",
+    "probe unity=(118.25,0.00,98.25) server=(98.25,118.25,0.00): ON MESH nearest=(118.25,0.00,98.25) poly=181403680",
+    "probe unity=(156.25,0.00,91.25) server=(91.25,156.25,0.00): ON MESH nearest=(156.25,0.00,91.25) poly=177209347",
+    "probe unity=(150.25,0.00,28.25) server=(28.25,150.25,0.00): ON MESH nearest=(150.25,0.00,28.25) poly=143654919",
+    "probe unity=(180.25,0.00,50.25) server=(50.25,180.25,0.00): ON MESH nearest=(180.25,0.00,50.25) poly=155189296",
+    "probe unity=(196.25,0.00,82.25) server=(82.25,196.25,0.00): ON MESH nearest=(196.25,0.00,82.25) poly=178257925",
+    "mask cells checked=131072 mismatches=0",
+    "mask connectivity components=1 reachable_cells=20563 cross_component_bridges=0",
+    "saved D:\\luyuan\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\yunyin-estate\\yunyin-estate-20261128-v001\\scene.bin: 49 tiles"
+  ]
+}

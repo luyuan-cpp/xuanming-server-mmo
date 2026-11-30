@@ -1,0 +1,60 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 256.0,
+    "height": 128.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 6.5,
+    "width": 216.0,
+    "height": 121.5
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 3456.0,
+    "height": 1944.0
+  },
+  "referenceWidth": 3456,
+  "referenceHeight": 1944,
+  "walkmaskColumns": 512,
+  "walkmaskRows": 256,
+  "spawnWorld": {
+    "x": 125.25,
+    "y": 0.0,
+    "z": 65.25
+  },
+  "schemaVersion": 2,
+  "key": "yunyin-estate",
+  "sceneId": 15,
+  "name": "云隐仙府",
+  "revision": "yunyin-estate-20261128-v001",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/yunyin-estate/yunyin-estate-20261128-v001/spring/d18e9e1be0694d14a204be227180971d5f9b20c99c6a5ac56bab45967fb6c518/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 4096,
+    "height": 2048
+  },
+  "layoutSha256": "d18e9e1be0694d14a204be227180971d5f9b20c99c6a5ac56bab45967fb6c518",
+  "layoutDerivation": "verbatim-rgba-tile-canvas-4096x2048",
+  "sourceImageCommit": "5e793de6d2fa893e28f059ab18659f702935d18b",
+  "sourceMasterPath": "designs/yunhidden-immortal-estate-hd4x-20261128-v001/spring/map.png",
+  "sourceMasterSha256": "4262d0a45470603eb71c648b427987727c38057bf0f7a5165a59c911d87d7033",
+  "sourceMasterBytes": 9926204,
+  "navigationPlanPath": "Docs/VerificationEvidence/yunyin-estate-20261128-v001/navigation-plan.json",
+  "navigationPlanSha256": "47511e38d237a520ae7f88b47da6edd0c1377eb3698c243ffa009dbd0b552d82",
+  "navigationSha256": "2773032169ce1eecf53ac7b0082f8dfd712c3ee10f69d82123ffe7ea7ab53830",
+  "walkmaskSha256": "4da205c63f443075fe7971cfce8e0ae6ace73ad12614cd3da77b4dd2e3fa8f0a",
+  "walkmaskPackedSha256": "0f6cd0570f4ffbe9ec271b681f179cb4d50f6b990a9e5c2b27ad22ea5b96970d",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 20563,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

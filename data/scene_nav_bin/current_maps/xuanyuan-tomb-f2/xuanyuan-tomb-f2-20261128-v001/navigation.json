@@ -1,0 +1,380 @@
+{
+  "schemaVersion": 2,
+  "mapId": "xuanyuan-tomb-f2",
+  "sceneId": 11,
+  "revision": "xuanyuan-tomb-f2-20261128-v001",
+  "navigationPlanPath": "Docs/VerificationEvidence/xuanyuan-tomb-f2-20261128-v001/navigation-plan.json",
+  "navigationPlanSha256": "6463e785d72b710f74826923c6e17c538658ab53a0a93b82caf8f3dee22d04ac",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 200.0,
+      "height": 120.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 11.484375,
+      "width": 177.03125,
+      "height": 108.515625
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 4532.0,
+      "height": 2778.0
+    },
+    "referenceWidth": 1602,
+    "referenceHeight": 982,
+    "walkmaskColumns": 400,
+    "walkmaskRows": 240,
+    "spawnWorld": {
+      "x": 93.75,
+      "y": 0.0,
+      "z": 77.75
+    }
+  },
+  "stats": {
+    "walkableCells": 14389,
+    "totalCells": 96000,
+    "componentCount": 1,
+    "componentSizes": [
+      14389
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          2400,
+          1082
+        ],
+        "cell": [
+          187,
+          84
+        ],
+        "world": {
+          "x": 93.75,
+          "y": 0.0,
+          "z": 77.75
+        },
+        "server": {
+          "x": 77.75,
+          "y": 93.75,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "north-stele-plaza": {
+        "pixel": [
+          2464,
+          621
+        ],
+        "cell": [
+          192,
+          48
+        ],
+        "world": {
+          "x": 96.25,
+          "y": 0.0,
+          "z": 95.75
+        },
+        "server": {
+          "x": 95.75,
+          "y": 96.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "west-tunnel-door": {
+        "pixel": [
+          544,
+          1555
+        ],
+        "cell": [
+          42,
+          121
+        ],
+        "world": {
+          "x": 21.25,
+          "y": 0.0,
+          "z": 59.25
+        },
+        "server": {
+          "x": 59.25,
+          "y": 21.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "west-gallery": {
+        "pixel": [
+          1094,
+          1734
+        ],
+        "cell": [
+          85,
+          135
+        ],
+        "world": {
+          "x": 42.75,
+          "y": 0.0,
+          "z": 52.25
+        },
+        "server": {
+          "x": 52.25,
+          "y": 42.75,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "central-stairs": {
+        "pixel": [
+          1926,
+          1683
+        ],
+        "cell": [
+          150,
+          131
+        ],
+        "world": {
+          "x": 75.25,
+          "y": 0.0,
+          "z": 54.25
+        },
+        "server": {
+          "x": 54.25,
+          "y": 75.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "south-balcony": {
+        "pixel": [
+          1875,
+          2464
+        ],
+        "cell": [
+          146,
+          192
+        ],
+        "world": {
+          "x": 73.25,
+          "y": 0.0,
+          "z": 23.75
+        },
+        "server": {
+          "x": 23.75,
+          "y": 73.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "east-avenue": {
+        "pixel": [
+          3142,
+          1338
+        ],
+        "cell": [
+          245,
+          104
+        ],
+        "world": {
+          "x": 122.75,
+          "y": 0.0,
+          "z": 67.75
+        },
+        "server": {
+          "x": 67.75,
+          "y": 122.75,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "east-alcove": {
+        "pixel": [
+          3949,
+          1619
+        ],
+        "cell": [
+          308,
+          126
+        ],
+        "world": {
+          "x": 154.25,
+          "y": 0.0,
+          "z": 56.75
+        },
+        "server": {
+          "x": 56.75,
+          "y": 154.25,
+          "z": 0.0
+        },
+        "component": 0
+      }
+    },
+    "blockedProbes": {
+      "north-stele": {
+        "pixel": [
+          2470,
+          440
+        ],
+        "cell": [
+          192,
+          34
+        ],
+        "world": {
+          "x": 96.25,
+          "y": 0.0,
+          "z": 102.75
+        },
+        "server": {
+          "x": 102.75,
+          "y": 96.25,
+          "z": 0.0
+        }
+      },
+      "ne-festival-table": {
+        "pixel": [
+          2960,
+          520
+        ],
+        "cell": [
+          231,
+          40
+        ],
+        "world": {
+          "x": 115.75,
+          "y": 0.0,
+          "z": 99.75
+        },
+        "server": {
+          "x": 99.75,
+          "y": 115.75,
+          "z": 0.0
+        }
+      },
+      "upper-u-trench": {
+        "pixel": [
+          2500,
+          820
+        ],
+        "cell": [
+          195,
+          64
+        ],
+        "world": {
+          "x": 97.75,
+          "y": 0.0,
+          "z": 87.75
+        },
+        "server": {
+          "x": 87.75,
+          "y": 97.75,
+          "z": 0.0
+        }
+      },
+      "central-rock-island": {
+        "pixel": [
+          2460,
+          1320
+        ],
+        "cell": [
+          192,
+          103
+        ],
+        "world": {
+          "x": 96.25,
+          "y": 0.0,
+          "z": 68.25
+        },
+        "server": {
+          "x": 68.25,
+          "y": 96.25,
+          "z": 0.0
+        }
+      },
+      "lower-curved-pit": {
+        "pixel": [
+          2350,
+          1720
+        ],
+        "cell": [
+          183,
+          134
+        ],
+        "world": {
+          "x": 91.75,
+          "y": 0.0,
+          "z": 52.75
+        },
+        "server": {
+          "x": 52.75,
+          "y": 91.75,
+          "z": 0.0
+        }
+      },
+      "bottom-circular-pit": {
+        "pixel": [
+          1800,
+          2180
+        ],
+        "cell": [
+          140,
+          170
+        ],
+        "world": {
+          "x": 70.25,
+          "y": 0.0,
+          "z": 34.75
+        },
+        "server": {
+          "x": 34.75,
+          "y": 70.25,
+          "z": 0.0
+        }
+      },
+      "east-ridge": {
+        "pixel": [
+          3560,
+          1560
+        ],
+        "cell": [
+          278,
+          121
+        ],
+        "world": {
+          "x": 139.25,
+          "y": 0.0,
+          "z": 59.25
+        },
+        "server": {
+          "x": 59.25,
+          "y": 139.25,
+          "z": 0.0
+        }
+      },
+      "right-matte-padding": {
+        "pixel": [
+          4800,
+          1500
+        ],
+        "cell": [
+          375,
+          117
+        ],
+        "world": {
+          "x": 187.75,
+          "y": 0.0,
+          "z": 61.25
+        },
+        "server": {
+          "x": 61.25,
+          "y": 187.75,
+          "z": 0.0
+        }
+      }
+    },
+    "maskSha256": "f2bcd987fc4bff0250499956e328f0003f9d925447e2e06bd07f0bcbfdcb2555"
+  }
+}

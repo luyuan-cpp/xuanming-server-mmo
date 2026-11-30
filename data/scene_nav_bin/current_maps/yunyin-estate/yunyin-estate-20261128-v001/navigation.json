@@ -1,0 +1,463 @@
+{
+  "schemaVersion": 2,
+  "mapId": "yunyin-estate",
+  "sceneId": 15,
+  "revision": "yunyin-estate-20261128-v001",
+  "navigationPlanPath": "Docs/VerificationEvidence/yunyin-estate-20261128-v001/navigation-plan.json",
+  "navigationPlanSha256": "47511e38d237a520ae7f88b47da6edd0c1377eb3698c243ffa009dbd0b552d82",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 256.0,
+      "height": 128.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 6.5,
+      "width": 216.0,
+      "height": 121.5
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 3456.0,
+      "height": 1944.0
+    },
+    "referenceWidth": 3456,
+    "referenceHeight": 1944,
+    "walkmaskColumns": 512,
+    "walkmaskRows": 256,
+    "spawnWorld": {
+      "x": 125.25,
+      "y": 0.0,
+      "z": 65.25
+    }
+  },
+  "stats": {
+    "walkableCells": 20563,
+    "totalCells": 131072,
+    "componentCount": 1,
+    "componentSizes": [
+      20563
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          2004,
+          1004
+        ],
+        "cell": [
+          250,
+          125
+        ],
+        "world": {
+          "x": 125.25,
+          "y": 0.0,
+          "z": 65.25
+        },
+        "server": {
+          "x": 65.25,
+          "y": 125.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "south-gate-plaza": {
+        "pixel": [
+          1028,
+          1756
+        ],
+        "cell": [
+          128,
+          219
+        ],
+        "world": {
+          "x": 64.25,
+          "y": 0.0,
+          "z": 18.25
+        },
+        "server": {
+          "x": 18.25,
+          "y": 64.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "south-gate-portal": {
+        "pixel": [
+          1036,
+          1532
+        ],
+        "cell": [
+          129,
+          191
+        ],
+        "world": {
+          "x": 64.75,
+          "y": 0.0,
+          "z": 32.25
+        },
+        "server": {
+          "x": 32.25,
+          "y": 64.75,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "west-bridge-deck": {
+        "pixel": [
+          852,
+          820
+        ],
+        "cell": [
+          106,
+          102
+        ],
+        "world": {
+          "x": 53.25,
+          "y": 0.0,
+          "z": 76.75
+        },
+        "server": {
+          "x": 76.75,
+          "y": 53.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "creek-pavilion-steps": {
+        "pixel": [
+          1116,
+          620
+        ],
+        "cell": [
+          139,
+          77
+        ],
+        "world": {
+          "x": 69.75,
+          "y": 0.0,
+          "z": 89.25
+        },
+        "server": {
+          "x": 89.25,
+          "y": 69.75,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "nw-courtyard-stairs": {
+        "pixel": [
+          1764,
+          668
+        ],
+        "cell": [
+          220,
+          83
+        ],
+        "world": {
+          "x": 110.25,
+          "y": 0.0,
+          "z": 86.25
+        },
+        "server": {
+          "x": 86.25,
+          "y": 110.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "north-slope-walk": {
+        "pixel": [
+          1892,
+          476
+        ],
+        "cell": [
+          236,
+          59
+        ],
+        "world": {
+          "x": 118.25,
+          "y": 0.0,
+          "z": 98.25
+        },
+        "server": {
+          "x": 98.25,
+          "y": 118.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "main-hall-apron": {
+        "pixel": [
+          2500,
+          588
+        ],
+        "cell": [
+          312,
+          73
+        ],
+        "world": {
+          "x": 156.25,
+          "y": 0.0,
+          "z": 91.25
+        },
+        "server": {
+          "x": 91.25,
+          "y": 156.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "east-loop-south": {
+        "pixel": [
+          2404,
+          1596
+        ],
+        "cell": [
+          300,
+          199
+        ],
+        "world": {
+          "x": 150.25,
+          "y": 0.0,
+          "z": 28.25
+        },
+        "server": {
+          "x": 28.25,
+          "y": 150.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "east-loop-junction": {
+        "pixel": [
+          2884,
+          1244
+        ],
+        "cell": [
+          360,
+          155
+        ],
+        "world": {
+          "x": 180.25,
+          "y": 0.0,
+          "z": 50.25
+        },
+        "server": {
+          "x": 50.25,
+          "y": 180.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "east-loop-north": {
+        "pixel": [
+          3140,
+          732
+        ],
+        "cell": [
+          392,
+          91
+        ],
+        "world": {
+          "x": 196.25,
+          "y": 0.0,
+          "z": 82.25
+        },
+        "server": {
+          "x": 82.25,
+          "y": 196.25,
+          "z": 0.0
+        },
+        "component": 0
+      }
+    },
+    "blockedProbes": {
+      "creek-pond": {
+        "pixel": [
+          868,
+          1116
+        ],
+        "cell": [
+          108,
+          139
+        ],
+        "world": {
+          "x": 54.25,
+          "y": 0.0,
+          "z": 58.25
+        },
+        "server": {
+          "x": 58.25,
+          "y": 54.25,
+          "z": 0.0
+        }
+      },
+      "west-bridge-north-rail": {
+        "pixel": [
+          852,
+          732
+        ],
+        "cell": [
+          106,
+          91
+        ],
+        "world": {
+          "x": 53.25,
+          "y": 0.0,
+          "z": 82.25
+        },
+        "server": {
+          "x": 82.25,
+          "y": 53.25,
+          "z": 0.0
+        }
+      },
+      "creek-pavilion-midautumn-rabbit": {
+        "pixel": [
+          1092,
+          508
+        ],
+        "cell": [
+          136,
+          63
+        ],
+        "world": {
+          "x": 68.25,
+          "y": 0.0,
+          "z": 96.25
+        },
+        "server": {
+          "x": 96.25,
+          "y": 68.25,
+          "z": 0.0
+        }
+      },
+      "south-gate-east-pillar": {
+        "pixel": [
+          1188,
+          1532
+        ],
+        "cell": [
+          148,
+          191
+        ],
+        "world": {
+          "x": 74.25,
+          "y": 0.0,
+          "z": 32.25
+        },
+        "server": {
+          "x": 32.25,
+          "y": 74.25,
+          "z": 0.0
+        }
+      },
+      "main-hall-doors": {
+        "pixel": [
+          2500,
+          444
+        ],
+        "cell": [
+          312,
+          55
+        ],
+        "world": {
+          "x": 156.25,
+          "y": 0.0,
+          "z": 100.25
+        },
+        "server": {
+          "x": 100.25,
+          "y": 156.25,
+          "z": 0.0
+        }
+      },
+      "east-wing-midautumn-rabbit": {
+        "pixel": [
+          2948,
+          572
+        ],
+        "cell": [
+          368,
+          71
+        ],
+        "world": {
+          "x": 184.25,
+          "y": 0.0,
+          "z": 92.25
+        },
+        "server": {
+          "x": 92.25,
+          "y": 184.25,
+          "z": 0.0
+        }
+      },
+      "sw-courtyard-lantern": {
+        "pixel": [
+          1396,
+          1180
+        ],
+        "cell": [
+          174,
+          147
+        ],
+        "world": {
+          "x": 87.25,
+          "y": 0.0,
+          "z": 54.25
+        },
+        "server": {
+          "x": 54.25,
+          "y": 87.25,
+          "z": 0.0
+        }
+      },
+      "right-alpha-padding": {
+        "pixel": [
+          3716,
+          1020
+        ],
+        "cell": [
+          464,
+          127
+        ],
+        "world": {
+          "x": 232.25,
+          "y": 0.0,
+          "z": 64.25
+        },
+        "server": {
+          "x": 64.25,
+          "y": 232.25,
+          "z": 0.0
+        }
+      },
+      "bottom-alpha-padding": {
+        "pixel": [
+          1924,
+          2012
+        ],
+        "cell": [
+          240,
+          251
+        ],
+        "world": {
+          "x": 120.25,
+          "y": 0.0,
+          "z": 2.25
+        },
+        "server": {
+          "x": 2.25,
+          "y": 120.25,
+          "z": 0.0
+        }
+      }
+    },
+    "maskSha256": "0f6cd0570f4ffbe9ec271b681f179cb4d50f6b990a9e5c2b27ad22ea5b96970d"
+  }
+}

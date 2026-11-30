@@ -836,6 +836,86 @@ TEST_F(SceneSpawnTest, Map10100LoadedMapRoutesReachStairsTaijiSwitchbackGatewayA
     EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, approach.back(), snappedEnd));
 }
 
+TEST_F(SceneSpawnTest, Batch20261129LoadedMapsRouteAllLandmarksBlockObstaclesAndSupportApproach) {
+    struct MapCase {
+        uint32_t sceneId;
+        double spawnX;
+        double spawnY;
+        std::vector<std::pair<double, double>> walk;
+        std::vector<std::pair<double, double>> block;
+        std::pair<double, double> approachGoal;
+    };
+    const std::vector<MapCase> cases = {
+        {11, 77.75, 93.75,
+         {{95.75, 96.25}, {59.25, 21.25}, {54.25, 75.25}, {23.75, 73.25}, {56.75, 154.25}},
+         {{102.75, 96.25}, {99.75, 115.75}, {68.25, 96.25}, {34.75, 70.25}, {61.25, 187.75}},
+         {68.25, 96.25}},
+        {12, 70.25, 80.25,
+         {{197.75, 131.25}, {157.75, 66.25}, {123.75, 74.25}, {122.25, 109.25}, {61.25, 145.25}, {53.75, 133.75}, {10.75, 8.75}, {70.25, 227.25}},
+         {{175.75, 33.75}, {117.75, 36.75}, {174.25, 146.75}, {114.25, 179.75}, {78.75, 158.25}, {35.75, 132.75}, {102.25, 237.75}},
+         {114.25, 179.75}},
+        {13, 174.5, 199.5,
+         {{9.5, 20.5}, {127.5, 86.5}, {154.5, 172.5}, {184.5, 235.5}, {239.5, 86.5}, {261.5, 186.5}, {234.5, 209.5}},
+         {{264.5, 64.5}, {238.5, 162.5}, {146.5, 70.5}, {127.5, 108.5}, {201.5, 267.5}, {94.5, 227.5}},
+         {182.5, 102.5}},
+        {14, 49.147705078125, 78.75,
+         {{5.147705078125, 77.25}, {21.647705078125, 77.25}, {38.147705078125, 56.25}, {109.147705078125, 75.75}, {114.647705078125, 127.75}, {130.147705078125, 137.75}, {56.147705078125, 106.25}, {39.647705078125, 141.25}},
+         {{129.147705078125, 78.75}, {82.647705078125, 124.25}, {17.647705078125, 66.25}, {100.647705078125, 132.25}, {72.147705078125, 154.25}},
+         {100.647705078125, 132.25}},
+        {15, 65.25, 125.25,
+         {{18.25, 64.25}, {32.25, 64.75}, {76.75, 53.25}, {89.25, 69.75}, {86.25, 110.25}, {98.25, 118.25}, {91.25, 156.25}, {28.25, 150.25}, {50.25, 180.25}, {82.25, 196.25}},
+         {{58.25, 54.25}, {82.25, 53.25}, {96.25, 68.25}, {32.25, 74.25}, {100.25, 156.25}, {92.25, 184.25}, {64.25, 232.25}, {2.25, 120.25}},
+         {58.25, 54.25}},
+        {8000, 82.75, 134.25,
+         {{28.25, 96.25}, {96.25, 13.25}, {52.25, 52.25}, {72.25, 65.25}, {62.25, 166.25}, {115.25, 176.25}, {138.25, 166.25}, {96.25, 33.25}, {119.25, 63.25}, {133.25, 70.75}, {22.25, 132.25}},
+         {{55.25, 32.25}, {82.25, 98.25}, {95.25, 132.25}, {123.25, 167.25}, {28.25, 159.25}, {28.25, 176.25}, {64.25, 112.25}, {139.25, 70.25}},
+         {64.25, 112.25}},
+        {19000, 87.75, 75.25,
+         {{117.75, 46.25}, {84.75, 32.25}, {96.75, 126.75}, {45.25, 133.75}},
+         {{135.75, 39.25}, {122.25, 76.75}, {127.75, 99.25}, {115.25, 124.25}, {109.75, 134.75}, {34.75, 78.25}},
+         {34.75, 78.25}},
+    };
+    for (const auto& c : cases) {
+        SelectScene(c.sceneId);
+        auto* nav = SceneNavManager::Instance().Get(c.sceneId);
+        ASSERT_NE(nullptr, nav) << "scene " << c.sceneId;
+        ASSERT_TRUE(nav->versionedMask) << "scene " << c.sceneId;
+        ASSERT_TRUE(nav->strictMask) << "scene " << c.sceneId;
+        ASSERT_TRUE(NavQuerySystem::RequiresNavigation(c.sceneId));
+        const auto spawn = SceneSpawnSystem::DefaultSpawnFor(c.sceneId);
+        EXPECT_NEAR(c.spawnX, spawn.x(), 1e-6) << "scene " << c.sceneId;
+        EXPECT_NEAR(c.spawnY, spawn.y(), 1e-6) << "scene " << c.sceneId;
+        EXPECT_DOUBLE_EQ(0.0, spawn.z());
+        for (const auto& [x, y] : c.walk) {
+            Location goal;
+            goal.set_x(x); goal.set_y(y); goal.set_z(0.0);
+            std::vector<Location> route;
+            ASSERT_TRUE(NavQuerySystem::FindPath(*nav, spawn, goal, route)) << c.sceneId << ":" << x << ',' << y;
+            ASSERT_GE(route.size(), 2U);
+            for (size_t i = 1; i < route.size(); ++i) {
+                Location accepted;
+                ASSERT_TRUE(NavQuerySystem::ValidateMove(*nav, route[i - 1], route[i], accepted)) << c.sceneId << ":" << i;
+            }
+        }
+        SetPosition(c.block.front().first, c.block.front().second, 0.0);
+        EXPECT_TRUE(SceneSpawnSystem::EnsureValidEnterLocation(player, scene)) << "scene " << c.sceneId;
+        ExpectPosition(spawn);
+        for (const auto& [x, y] : c.block) {
+            Location blocked, accepted;
+            blocked.set_x(x); blocked.set_y(y); blocked.set_z(0.0);
+            EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, blocked, accepted)) << c.sceneId << ":" << x << ',' << y;
+            EXPECT_FALSE(NavQuerySystem::ValidateMove(*nav, spawn, blocked, accepted)) << c.sceneId << ":" << x << ',' << y;
+        }
+        Location approachTarget;
+        approachTarget.set_x(c.approachGoal.first); approachTarget.set_y(c.approachGoal.second); approachTarget.set_z(0.0);
+        std::vector<Location> approach;
+        ASSERT_TRUE(NavQuerySystem::FindApproachPath(*nav, spawn, approachTarget, approach)) << "scene " << c.sceneId;
+        ASSERT_GE(approach.size(), 2U);
+        Location snappedEnd;
+        EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, approach.back(), snappedEnd)) << "scene " << c.sceneId;
+    }
+}
+
 TEST_F(SceneSpawnTest, TemporaryMainCityReusesBiyuanNavigationAndSpawn) {
     SelectScene(1);
     auto* nav1 = SceneNavManager::Instance().Get(1);

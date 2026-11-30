@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "key": "hefeng-water-pavilion",
+  "sceneId": 12,
+  "revision": "hefeng-water-pavilion-20261128-v002",
+  "navPath": "data/scene_nav_bin/current_maps/hefeng-water-pavilion/hefeng-water-pavilion-20261128-v002/scene.bin",
+  "springSourceSha256": "779ae23050e2e6dd9fb2b8c2835f950e7185ba1502eaaafb19450dec64f00d0f",
+  "midAutumnSourceSha256": "7fa336577ef216594c6ac85c7ab952f8c7a3571d03db578f47595e97aab0af38",
+  "walkmaskPackedSha256": "4c931203a47acaf1db9441255fb7d5748fa34ebd2b78b0aad26b0b2c64d7992e",
+  "navSha256": "656b20429b060c009bf2eb5dab3636b4d68dd029033f64cd116af6ac89dc10d8",
+  "maskSha256": "7fb072a7e849fb87838ed5fbb9baa002dd098b8fe6aa1c23373af5bdb96bf1da",
+  "navBytes": 351280,
+  "maskBytes": 48057,
+  "bakeCellSize": 0.125,
+  "walkmaskColumns": 480,
+  "walkmaskRows": 400,
+  "walkableCells": 17135,
+  "componentCount": 1,
+  "probedLandmarks": 12,
+  "spawnUnity": {
+    "x": 80.25,
+    "y": 0.0,
+    "z": 70.25
+  },
+  "spawnServer": {
+    "x": 70.25,
+    "y": 80.25,
+    "z": 0.0
+  },
+  "bakerSummary": [
+    "ledge filter: off (mesh boundary flush with mask)",
+    "mask geometry: 852 quads, 3408 verts, 1704 tris (ground y=-0.20)",
+    "bake config: profile=legacy cs=0.125 ch=0.20000000000000001 agent_radius=0 agent_height=1.8 agent_climb=0.34999999999999998 agent_slope=50 tile_size=128 min_region_area=0 merge_region_area=6.25 ground_y=0 walkable_radius_voxels=0 walkable_height_voxels=9 walkable_climb_voxels=1",
+    "bounds: (0.51 -0.40 6.01)-(233.99 1.80 199.49), tiles 15x13",
+    "built 70 tiles",
+    "probe unity=(80.25,0.00,70.25) server=(70.25,80.25,0.00): ON MESH nearest=(80.25,0.00,70.25) poly=308281353",
+    "probe unity=(131.25,0.00,197.75) server=(197.75,131.25,0.00): ON MESH nearest=(131.25,0.00,197.75) poly=339738626",
+    "probe unity=(146.75,0.00,157.75) server=(157.75,146.75,0.00): ON MESH nearest=(146.75,0.00,157.75) poly=333447172",
+    "probe unity=(66.25,0.00,157.75) server=(157.75,66.25,0.00): ON MESH nearest=(66.25,0.00,157.75) poly=328204295",
+    "probe unity=(59.25,0.00,116.25) server=(116.25,59.25,0.00): ON MESH nearest=(59.25,0.00,116.25) poly=314572802",
+    "probe unity=(74.25,0.00,123.75) server=(123.75,74.25,0.00): ON MESH nearest=(74.25,0.00,123.75) poly=320864266",
+    "probe unity=(109.25,0.00,122.25) server=(122.25,109.25,0.00): ON MESH nearest=(109.25,0.00,122.25) poly=322961417",
+    "probe unity=(145.25,0.00,61.25) server=(61.25,145.25,0.00): ON MESH nearest=(145.25,0.00,61.25) poly=304087054",
+    "probe unity=(133.75,0.00,53.75) server=(53.75,133.75,0.00): ON MESH nearest=(133.75,0.00,53.75) poly=294649859",
+    "probe unity=(8.75,0.00,10.75) server=(10.75,8.75,0.00): ON MESH nearest=(8.75,0.00,10.75) poly=268435474",
+    "probe unity=(140.75,0.00,16.25) server=(16.25,140.75,0.00): ON MESH nearest=(140.75,0.00,16.25) poly=274726951",
+    "probe unity=(227.25,0.00,70.25) server=(70.25,227.25,0.00): ON MESH nearest=(227.25,0.00,70.25) poly=311427073",
+    "mask cells checked=192000 mismatches=0",
+    "mask connectivity components=1 reachable_cells=17135 cross_component_bridges=0",
+    "saved D:\\luyuan\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\hefeng-water-pavilion\\hefeng-water-pavilion-20261128-v002\\scene.bin: 70 tiles"
+  ]
+}

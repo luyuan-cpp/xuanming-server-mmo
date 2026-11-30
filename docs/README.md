@@ -469,6 +469,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 
 - [actor-isolation-review-20261127.md](design/actor-isolation-review-20261127.md) — Actor 隔离改造（2026-11-27 Gemini 批次）审阅结论
 - [approach-pathfinding-nearest-walkable.md](design/approach-pathfinding-nearest-walkable.md) — 阻挡点贴近寻路（Approach Pathfinding）技术设计方案
+- [batch-maps-11-14-19000-nav-20261129.md](design/batch-maps-11-14-19000-nav-20261129.md) — 2026-11-29 五张双节高清地图（11 轩辕坟二层 / 12 荷风水榭 / 13 玄潮泽 / 14 听竹里 / 19000）客户端 144 切片扩容、Alpha 保留与四仓严格导航设计
 - [cpp-node-fd-exhaustion-handling.md](design/cpp-node-fd-exhaustion-handling.md) — C++ 节点文件描述符耗尽的处置：启动门槛、用量告警、accept 降级与崩溃原因可见 (2026-11-26)
 - [craft-proxy-offline-and-support-enhance.md](design/craft-proxy-offline-and-support-enhance.md) — 跨节点/离线名匠代打与控辅强化公平受益设计
 - [craft-proxy-reputation-digest-and-hot-ranking.md](design/craft-proxy-reputation-digest-and-hot-ranking.md) — 离线名匠口碑雅号异步回账、营业战报与西市极品热榜设计方案
@@ -479,6 +480,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [data-service-startup-isolation.md](design/data-service-startup-isolation.md) — data_service 启动期故障隔离:一个 SQL 集群连不上时照样启动
 - [guideng-market-scene9-and-map19003-nav-20261128.md](design/guideng-market-scene9-and-map19003-nav-20261128.md) — 桂灯集（`guideng-market` / 场景 9）、地图 19003（`map19003` / 场景 19003）与碧渊水宫 `v2` 四仓导航接入设计方案
 - [linghe-ferry-scene7-nav-20261128.md](design/linghe-ferry-scene7-nav-20261128.md) — 灵禾渡（`linghe-ferry` / 场景 7）双版服务端导航与联机配表接入设计方案
+- [map08000-and-yunyin-estate-nav-20261129.md](design/map08000-and-yunyin-estate-nav-20261129.md) — 2026-11-29 地图 08000（太极平台）与云隐仙府（4x RGBA32）四仓全量接入与严格导航设计
 - [map08100-nav-20261128.md](design/map08100-nav-20261128.md) — 地图 08100（`sceneId = 8100`）双节客户端与四仓服务端导航接入
 - [map10100-nav-20261128.md](design/map10100-nav-20261128.md) — 地图 10100（`sceneId = 10100`）双节透明切片客户端与四仓严格导航设计（2026-11-28）
 - [merged-zone-etcd-copy.md](design/merged-zone-etcd-copy.md) — 合服映射的 etcd 副本:目录第 0 片失联时 data_service 照样启动

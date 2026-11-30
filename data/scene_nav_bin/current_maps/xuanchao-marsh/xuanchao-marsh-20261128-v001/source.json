@@ -1,0 +1,60 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 300.0,
+    "height": 300.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 300.0,
+    "height": 300.0
+  },
+  "cellSize": 1.0,
+  "imageRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 4096.0,
+    "height": 4096.0
+  },
+  "referenceWidth": 4096,
+  "referenceHeight": 4096,
+  "walkmaskColumns": 300,
+  "walkmaskRows": 300,
+  "spawnWorld": {
+    "x": 199.5,
+    "y": 0.0,
+    "z": 174.5
+  },
+  "schemaVersion": 2,
+  "key": "xuanchao-marsh",
+  "sceneId": 13,
+  "name": "玄潮泽",
+  "revision": "xuanchao-marsh-20261128-v001",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/xuanchao-marsh/xuanchao-marsh-20261128-v001/spring/a583a3fb66acb13c03a6c4efacfbd2e144134f93e4276dce4318a3758932fc50/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2048,
+    "height": 2048
+  },
+  "layoutSha256": "a583a3fb66acb13c03a6c4efacfbd2e144134f93e4276dce4318a3758932fc50",
+  "layoutDerivation": "uniform-lanczos-half-scale-rgb-2048x2048",
+  "sourceImageCommit": "58db7b31bc25b70175908dbb70132a0578998e34",
+  "sourceMasterPath": "designs/world-expansion-20261027/hd36-production-20261027/xuanchao-marsh/scene-v014-festivals-20261128-v001/spring/whole.png",
+  "sourceMasterSha256": "14b8668a7c8ac0bf7649969ce86c5e6f77f6eef771abfa388470df7998734e4e",
+  "sourceMasterBytes": 38012754,
+  "navigationPlanPath": "Docs/VerificationEvidence/xuanchao-marsh-20261128-v001/navigation-plan.json",
+  "navigationPlanSha256": "9ce0c6385ce9999749318c0fed3228c0340afecc41ab3bcb37edd8faacaf40a8",
+  "navigationSha256": "bb5053ddc2ebe2bba440892af778b44eb88ecd38714d8818ce873b1a9294e803",
+  "walkmaskSha256": "4990bea183f08c5c94d5db095e3a294dc5229881534ec9ae40f35c990ae91772",
+  "walkmaskPackedSha256": "bb816d6abb7beaefbf4449165a14e81a9663a3971a24943f46d2ba5b05a78919",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 9241,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

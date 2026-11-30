@@ -1,0 +1,401 @@
+{
+  "schemaVersion": 2,
+  "mapId": "xuanchao-marsh",
+  "sceneId": 13,
+  "revision": "xuanchao-marsh-20261128-v001",
+  "navigationPlanPath": "Docs/VerificationEvidence/xuanchao-marsh-20261128-v001/navigation-plan.json",
+  "navigationPlanSha256": "9ce0c6385ce9999749318c0fed3228c0340afecc41ab3bcb37edd8faacaf40a8",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 300.0,
+      "height": 300.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 300.0,
+      "height": 300.0
+    },
+    "cellSize": 1.0,
+    "imageRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 4096.0,
+      "height": 4096.0
+    },
+    "referenceWidth": 4096,
+    "referenceHeight": 4096,
+    "walkmaskColumns": 300,
+    "walkmaskRows": 300,
+    "spawnWorld": {
+      "x": 199.5,
+      "y": 0.0,
+      "z": 174.5
+    }
+  },
+  "stats": {
+    "walkableCells": 9241,
+    "totalCells": 90000,
+    "componentCount": 1,
+    "componentSizes": [
+      9241
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          2724,
+          1713
+        ],
+        "cell": [
+          199,
+          125
+        ],
+        "world": {
+          "x": 199.5,
+          "y": 0.0,
+          "z": 174.5
+        },
+        "server": {
+          "x": 174.5,
+          "y": 199.5,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "sw-entrance": {
+        "pixel": [
+          280,
+          3966
+        ],
+        "cell": [
+          20,
+          290
+        ],
+        "world": {
+          "x": 20.5,
+          "y": 0.0,
+          "z": 9.5
+        },
+        "server": {
+          "x": 9.5,
+          "y": 20.5,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "waterwheel-patio": {
+        "pixel": [
+          1181,
+          2355
+        ],
+        "cell": [
+          86,
+          172
+        ],
+        "world": {
+          "x": 86.5,
+          "y": 0.0,
+          "z": 127.5
+        },
+        "server": {
+          "x": 127.5,
+          "y": 86.5,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "central-wooden-bridge": {
+        "pixel": [
+          2355,
+          1987
+        ],
+        "cell": [
+          172,
+          145
+        ],
+        "world": {
+          "x": 172.5,
+          "y": 0.0,
+          "z": 154.5
+        },
+        "server": {
+          "x": 154.5,
+          "y": 172.5,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "east-pavilion-stairs": {
+        "pixel": [
+          3215,
+          1577
+        ],
+        "cell": [
+          235,
+          115
+        ],
+        "world": {
+          "x": 235.5,
+          "y": 0.0,
+          "z": 184.5
+        },
+        "server": {
+          "x": 184.5,
+          "y": 235.5,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "north-hall-front": {
+        "pixel": [
+          1181,
+          826
+        ],
+        "cell": [
+          86,
+          60
+        ],
+        "world": {
+          "x": 86.5,
+          "y": 0.0,
+          "z": 239.5
+        },
+        "server": {
+          "x": 239.5,
+          "y": 86.5,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "north-shrine-front": {
+        "pixel": [
+          1659,
+          826
+        ],
+        "cell": [
+          121,
+          60
+        ],
+        "world": {
+          "x": 121.5,
+          "y": 0.0,
+          "z": 239.5
+        },
+        "server": {
+          "x": 239.5,
+          "y": 121.5,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "north-loop-bridge": {
+        "pixel": [
+          2546,
+          526
+        ],
+        "cell": [
+          186,
+          38
+        ],
+        "world": {
+          "x": 186.5,
+          "y": 0.0,
+          "z": 261.5
+        },
+        "server": {
+          "x": 261.5,
+          "y": 186.5,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "ne-shore-road": {
+        "pixel": [
+          2860,
+          894
+        ],
+        "cell": [
+          209,
+          65
+        ],
+        "world": {
+          "x": 209.5,
+          "y": 0.0,
+          "z": 234.5
+        },
+        "server": {
+          "x": 234.5,
+          "y": 209.5,
+          "z": 0.0
+        },
+        "component": 0
+      }
+    },
+    "blockedProbes": {
+      "nw-hall-building": {
+        "pixel": [
+          880,
+          480
+        ],
+        "cell": [
+          64,
+          35
+        ],
+        "world": {
+          "x": 64.5,
+          "y": 0.0,
+          "z": 264.5
+        },
+        "server": {
+          "x": 264.5,
+          "y": 64.5,
+          "z": 0.0
+        }
+      },
+      "north-shrine-building": {
+        "pixel": [
+          1640,
+          520
+        ],
+        "cell": [
+          120,
+          38
+        ],
+        "world": {
+          "x": 120.5,
+          "y": 0.0,
+          "z": 261.5
+        },
+        "server": {
+          "x": 261.5,
+          "y": 120.5,
+          "z": 0.0
+        }
+      },
+      "north-pond-water": {
+        "pixel": [
+          2220,
+          840
+        ],
+        "cell": [
+          162,
+          61
+        ],
+        "world": {
+          "x": 162.5,
+          "y": 0.0,
+          "z": 238.5
+        },
+        "server": {
+          "x": 238.5,
+          "y": 162.5,
+          "z": 0.0
+        }
+      },
+      "waterwheel-house": {
+        "pixel": [
+          960,
+          2100
+        ],
+        "cell": [
+          70,
+          153
+        ],
+        "world": {
+          "x": 70.5,
+          "y": 0.0,
+          "z": 146.5
+        },
+        "server": {
+          "x": 146.5,
+          "y": 70.5,
+          "z": 0.0
+        }
+      },
+      "waterfall-creek": {
+        "pixel": [
+          1480,
+          2360
+        ],
+        "cell": [
+          108,
+          172
+        ],
+        "world": {
+          "x": 108.5,
+          "y": 0.0,
+          "z": 127.5
+        },
+        "server": {
+          "x": 127.5,
+          "y": 108.5,
+          "z": 0.0
+        }
+      },
+      "east-pavilion-structure": {
+        "pixel": [
+          3650,
+          1340
+        ],
+        "cell": [
+          267,
+          98
+        ],
+        "world": {
+          "x": 267.5,
+          "y": 0.0,
+          "z": 201.5
+        },
+        "server": {
+          "x": 201.5,
+          "y": 267.5,
+          "z": 0.0
+        }
+      },
+      "central-marsh-water": {
+        "pixel": [
+          1400,
+          1600
+        ],
+        "cell": [
+          102,
+          117
+        ],
+        "world": {
+          "x": 102.5,
+          "y": 0.0,
+          "z": 182.5
+        },
+        "server": {
+          "x": 182.5,
+          "y": 102.5,
+          "z": 0.0
+        }
+      },
+      "se-marsh-water": {
+        "pixel": [
+          3100,
+          2800
+        ],
+        "cell": [
+          227,
+          205
+        ],
+        "world": {
+          "x": 227.5,
+          "y": 0.0,
+          "z": 94.5
+        },
+        "server": {
+          "x": 94.5,
+          "y": 227.5,
+          "z": 0.0
+        }
+      }
+    },
+    "maskSha256": "bb816d6abb7beaefbf4449165a14e81a9663a3971a24943f46d2ba5b05a78919"
+  }
+}

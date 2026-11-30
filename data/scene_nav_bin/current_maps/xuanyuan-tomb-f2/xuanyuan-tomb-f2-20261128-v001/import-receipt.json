@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "key": "xuanyuan-tomb-f2",
+  "sceneId": 11,
+  "revision": "xuanyuan-tomb-f2-20261128-v001",
+  "navPath": "data/scene_nav_bin/current_maps/xuanyuan-tomb-f2/xuanyuan-tomb-f2-20261128-v001/scene.bin",
+  "springSourceSha256": "3a2c532ada905f31a637b733b071ec08c9e07df5517239a31a4e545500a1e7a0",
+  "midAutumnSourceSha256": "28062ce9a7a98503264508a2558b2d684c7c88e3d03976a9046e3d625de5fff9",
+  "walkmaskPackedSha256": "f2bcd987fc4bff0250499956e328f0003f9d925447e2e06bd07f0bcbfdcb2555",
+  "navSha256": "eccfb4e9e8fca509033ba400848314a29470c1440b47eb53644509ed99d372e4",
+  "maskSha256": "55f2f99201b1dcb89627cbf5ebd1401ac691106eaacf5cb5f398c7176ee011de",
+  "navBytes": 245376,
+  "maskBytes": 24066,
+  "bakeCellSize": 0.125,
+  "walkmaskColumns": 400,
+  "walkmaskRows": 240,
+  "walkableCells": 14389,
+  "componentCount": 1,
+  "probedLandmarks": 8,
+  "spawnUnity": {
+    "x": 93.75,
+    "y": 0.0,
+    "z": 77.75
+  },
+  "spawnServer": {
+    "x": 77.75,
+    "y": 93.75,
+    "z": 0.0
+  },
+  "bakerSummary": [
+    "ledge filter: off (mesh boundary flush with mask)",
+    "mask geometry: 553 quads, 2212 verts, 1106 tris (ground y=-0.20)",
+    "bake config: profile=legacy cs=0.125 ch=0.20000000000000001 agent_radius=0 agent_height=1.8 agent_climb=0.34999999999999998 agent_slope=50 tile_size=128 min_region_area=0 merge_region_area=6.25 ground_y=0 walkable_radius_voxels=0 walkable_height_voxels=9 walkable_climb_voxels=1",
+    "bounds: (8.01 -0.40 14.51)-(168.49 1.80 97.99), tiles 11x6",
+    "built 41 tiles",
+    "probe unity=(93.75,0.00,77.75) server=(77.75,93.75,0.00): ON MESH nearest=(93.75,0.00,77.75) poly=161480710",
+    "probe unity=(96.25,0.00,95.75) server=(95.75,96.25,0.00): ON MESH nearest=(96.25,0.00,95.75) poly=174063623",
+    "probe unity=(21.25,0.00,59.25) server=(59.25,21.25,0.00): ON MESH nearest=(21.25,0.00,59.25) poly=146800688",
+    "probe unity=(42.75,0.00,52.25) server=(52.25,42.75,0.00): ON MESH nearest=(42.75,0.00,52.25) poly=148897837",
+    "probe unity=(75.25,0.00,54.25) server=(54.25,75.25,0.00): ON MESH nearest=(75.25,0.00,54.25) poly=150994957",
+    "probe unity=(73.25,0.00,23.75) server=(23.75,73.25,0.00): ON MESH nearest=(73.25,0.00,23.75) poly=136314898",
+    "probe unity=(122.75,0.00,67.75) server=(67.75,122.75,0.00): ON MESH nearest=(122.75,0.00,67.75) poly=163577856",
+    "probe unity=(154.25,0.00,56.75) server=(56.75,154.25,0.00): ON MESH nearest=(154.25,0.00,56.75) poly=156237870",
+    "mask cells checked=96000 mismatches=0",
+    "mask connectivity components=1 reachable_cells=14389 cross_component_bridges=0",
+    "saved D:\\luyuan\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\xuanyuan-tomb-f2\\xuanyuan-tomb-f2-20261128-v001\\scene.bin: 41 tiles"
+  ]
+}

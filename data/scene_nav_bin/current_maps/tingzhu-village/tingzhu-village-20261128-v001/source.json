@@ -1,0 +1,60 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": -9.102294921875,
+    "width": 159.102294921875,
+    "height": 159.102294921875
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 150.0,
+    "height": 150.0
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 11585.0,
+    "height": 11585.0
+  },
+  "referenceWidth": 11585,
+  "referenceHeight": 11585,
+  "walkmaskColumns": 319,
+  "walkmaskRows": 319,
+  "spawnWorld": {
+    "x": 78.75,
+    "y": 0.0,
+    "z": 49.147705078125
+  },
+  "schemaVersion": 2,
+  "key": "tingzhu-village",
+  "sceneId": 14,
+  "name": "听竹里",
+  "revision": "tingzhu-village-20261128-v001",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/tingzhu-village/tingzhu-village-20261128-v001/spring/971362c1188017fab78d935f71fb4148ca17edb0be5f9d5c86a2fb4847153378/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 3072,
+    "height": 3072
+  },
+  "layoutSha256": "971362c1188017fab78d935f71fb4148ca17edb0be5f9d5c86a2fb4847153378",
+  "layoutDerivation": "uniform-lanczos-quarter-scale-rgba-3072x3072",
+  "sourceImageCommit": "f9bfe2aace366ce9cb13128e25b7532fe7acd120",
+  "sourceMasterPath": "designs/tingzhu-remake-v1/maps/spring.png",
+  "sourceMasterSha256": "971362c1188017fab78d935f71fb4148ca17edb0be5f9d5c86a2fb4847153378",
+  "sourceMasterBytes": 17707819,
+  "navigationPlanPath": "Docs/VerificationEvidence/tingzhu-village-20261128-v001/navigation-plan.json",
+  "navigationPlanSha256": "e5f533f7ff879a211c5c6c856f382af50885e8686d364162081add107cf9a394",
+  "navigationSha256": "59ed14c3a478222efc17fec65420ced33ee0663c4781f2b2acf1629b684c460b",
+  "walkmaskSha256": "85fdb7cf5c1291e8eb816a104a1e67f9cb72b5e51d8a5ecf2eb1adddfc7aebb2",
+  "walkmaskPackedSha256": "1f866cabadf4a448cd09bbed048349a2ba62242426b191c614a2ba3df7d6f41d",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 13600,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

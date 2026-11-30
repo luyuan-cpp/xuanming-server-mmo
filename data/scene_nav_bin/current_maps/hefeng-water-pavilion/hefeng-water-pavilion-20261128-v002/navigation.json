@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 2,
+  "mapId": "hefeng-water-pavilion",
+  "sceneId": 12,
+  "revision": "hefeng-water-pavilion-20261128-v002",
+  "navigationPlanPath": "Docs/VerificationEvidence/hefeng-water-pavilion-20261128-v002/navigation-plan.json",
+  "navigationPlanSha256": "558bf022fd1ca8b75dae519e409f2f7d30c6c533d93163c0e40f11f03448269d",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 240.0,
+      "height": 200.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 5.625,
+      "width": 234.375,
+      "height": 194.375
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 6000.0,
+      "height": 4976.0
+    },
+    "referenceWidth": 1377,
+    "referenceHeight": 1142,
+    "walkmaskColumns": 480,
+    "walkmaskRows": 400,
+    "spawnWorld": {
+      "x": 80.25,
+      "y": 0.0,
+      "z": 70.25
+    }
+  },
+  "stats": {
+    "walkableCells": 17135,
+    "totalCells": 192000,
+    "componentCount": 1,
+    "componentSizes": [
+      17135
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          2054,
+          3322
+        ],
+        "cell": [
+          160,
+          259
+        ],
+        "world": {
+          "x": 80.25,
+          "y": 0.0,
+          "z": 70.25
+        },
+        "server": {
+          "x": 70.25,
+          "y": 80.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "north-exit": {
+        "pixel": [
+          3360,
+          58
+        ],
+        "cell": [
+          262,
+          4
+        ],
+        "world": {
+          "x": 131.25,
+          "y": 0.0,
+          "z": 197.75
+        },
+        "server": {
+          "x": 197.75,
+          "y": 131.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "octagonal-pavilion-steps": {
+        "pixel": [
+          3757,
+          1082
+        ],
+        "cell": [
+          293,
+          84
+        ],
+        "world": {
+          "x": 146.75,
+          "y": 0.0,
+          "z": 157.75
+        },
+        "server": {
+          "x": 157.75,
+          "y": 146.75,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "north-wooden-bridge": {
+        "pixel": [
+          1696,
+          1082
+        ],
+        "cell": [
+          132,
+          84
+        ],
+        "world": {
+          "x": 66.25,
+          "y": 0.0,
+          "z": 157.75
+        },
+        "server": {
+          "x": 157.75,
+          "y": 66.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "west-road-tea-stall": {
+        "pixel": [
+          1517,
+          2144
+        ],
+        "cell": [
+          118,
+          167
+        ],
+        "world": {
+          "x": 59.25,
+          "y": 0.0,
+          "z": 116.25
+        },
+        "server": {
+          "x": 116.25,
+          "y": 59.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "stone-arch-bridge": {
+        "pixel": [
+          1901,
+          1952
+        ],
+        "cell": [
+          148,
+          152
+        ],
+        "world": {
+          "x": 74.25,
+          "y": 0.0,
+          "z": 123.75
+        },
+        "server": {
+          "x": 123.75,
+          "y": 74.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "lotus-peninsula": {
+        "pixel": [
+          2797,
+          1990
+        ],
+        "cell": [
+          218,
+          155
+        ],
+        "world": {
+          "x": 109.25,
+          "y": 0.0,
+          "z": 122.25
+        },
+        "server": {
+          "x": 122.25,
+          "y": 109.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "study-pavilion-steps": {
+        "pixel": [
+          3718,
+          3552
+        ],
+        "cell": [
+          290,
+          277
+        ],
+        "world": {
+          "x": 145.25,
+          "y": 0.0,
+          "z": 61.25
+        },
+        "server": {
+          "x": 61.25,
+          "y": 145.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "wooden-pier": {
+        "pixel": [
+          3424,
+          3744
+        ],
+        "cell": [
+          267,
+          292
+        ],
+        "world": {
+          "x": 133.75,
+          "y": 0.0,
+          "z": 53.75
+        },
+        "server": {
+          "x": 53.75,
+          "y": 133.75,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "sw-exit": {
+        "pixel": [
+          224,
+          4845
+        ],
+        "cell": [
+          17,
+          378
+        ],
+        "world": {
+          "x": 8.75,
+          "y": 0.0,
+          "z": 10.75
+        },
+        "server": {
+          "x": 10.75,
+          "y": 8.75,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "south-lakeside-road": {
+        "pixel": [
+          3603,
+          4704
+        ],
+        "cell": [
+          281,
+          367
+        ],
+        "world": {
+          "x": 140.75,
+          "y": 0.0,
+          "z": 16.25
+        },
+        "server": {
+          "x": 16.25,
+          "y": 140.75,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "east-peninsula-tip": {
+        "pixel": [
+          5818,
+          3322
+        ],
+        "cell": [
+          454,
+          259
+        ],
+        "world": {
+          "x": 227.25,
+          "y": 0.0,
+          "z": 70.25
+        },
+        "server": {
+          "x": 70.25,
+          "y": 227.25,
+          "z": 0.0
+        },
+        "component": 0
+      }
+    },
+    "blockedProbes": {
+      "nw-waterfall": {
+        "pixel": [
+          860,
+          620
+        ],
+        "cell": [
+          67,
+          48
+        ],
+        "world": {
+          "x": 33.75,
+          "y": 0.0,
+          "z": 175.75
+        },
+        "server": {
+          "x": 175.75,
+          "y": 33.75,
+          "z": 0.0
+        }
+      },
+      "tea-stall": {
+        "pixel": [
+          940,
+          2100
+        ],
+        "cell": [
+          73,
+          164
+        ],
+        "world": {
+          "x": 36.75,
+          "y": 0.0,
+          "z": 117.75
+        },
+        "server": {
+          "x": 117.75,
+          "y": 36.75,
+          "z": 0.0
+        }
+      },
+      "octagonal-pavilion": {
+        "pixel": [
+          3760,
+          660
+        ],
+        "cell": [
+          293,
+          51
+        ],
+        "world": {
+          "x": 146.75,
+          "y": 0.0,
+          "z": 174.25
+        },
+        "server": {
+          "x": 174.25,
+          "y": 146.75,
+          "z": 0.0
+        }
+      },
+      "east-lotus-pond": {
+        "pixel": [
+          4600,
+          2200
+        ],
+        "cell": [
+          359,
+          171
+        ],
+        "world": {
+          "x": 179.75,
+          "y": 0.0,
+          "z": 114.25
+        },
+        "server": {
+          "x": 114.25,
+          "y": 179.75,
+          "z": 0.0
+        }
+      },
+      "study-pavilion-roof": {
+        "pixel": [
+          4050,
+          3100
+        ],
+        "cell": [
+          316,
+          242
+        ],
+        "world": {
+          "x": 158.25,
+          "y": 0.0,
+          "z": 78.75
+        },
+        "server": {
+          "x": 78.75,
+          "y": 158.25,
+          "z": 0.0
+        }
+      },
+      "lower-pond": {
+        "pixel": [
+          3400,
+          4200
+        ],
+        "cell": [
+          265,
+          328
+        ],
+        "world": {
+          "x": 132.75,
+          "y": 0.0,
+          "z": 35.75
+        },
+        "server": {
+          "x": 35.75,
+          "y": 132.75,
+          "z": 0.0
+        }
+      },
+      "sw-bench": {
+        "pixel": [
+          740,
+          3850
+        ],
+        "cell": [
+          57,
+          300
+        ],
+        "world": {
+          "x": 28.75,
+          "y": 0.0,
+          "z": 49.75
+        },
+        "server": {
+          "x": 49.75,
+          "y": 28.75,
+          "z": 0.0
+        }
+      },
+      "east-padding": {
+        "pixel": [
+          6080,
+          2500
+        ],
+        "cell": [
+          475,
+          195
+        ],
+        "world": {
+          "x": 237.75,
+          "y": 0.0,
+          "z": 102.25
+        },
+        "server": {
+          "x": 102.25,
+          "y": 237.75,
+          "z": 0.0
+        }
+      }
+    },
+    "maskSha256": "4c931203a47acaf1db9441255fb7d5748fa34ebd2b78b0aad26b0b2c64d7992e"
+  }
+}

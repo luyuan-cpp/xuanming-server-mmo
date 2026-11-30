@@ -1,0 +1,60 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 160.0,
+    "height": 160.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 160.0,
+    "height": 160.0
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 4096.0,
+    "height": 4096.0
+  },
+  "referenceWidth": 2400,
+  "referenceHeight": 2400,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 320,
+  "spawnWorld": {
+    "x": 75.25,
+    "y": 0.0,
+    "z": 87.75
+  },
+  "schemaVersion": 2,
+  "key": "map19000",
+  "sceneId": 19000,
+  "name": "地图 19000",
+  "revision": "pc19000-hd8-20261128",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map19000/pc19000-hd8-20261128/spring/e77c4fedb154a16faab2f7f5a95b63573e4e3de8ff83522ad8e84fdc7b74674f/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2048,
+    "height": 2048
+  },
+  "layoutSha256": "e77c4fedb154a16faab2f7f5a95b63573e4e3de8ff83522ad8e84fdc7b74674f",
+  "layoutDerivation": "uniform-lanczos-half-scale-rgb-2048x2048",
+  "sourceImageCommit": "af3c7f929630416e811bd3b5643e6c1802e0b706",
+  "sourceMasterPath": "designs/pc-19000-festivals-20261128-v001/master/spring-442.png",
+  "sourceMasterSha256": "cddab918b823379abc0fc5a58ead0931d2fff10344d0d75b9c31a89455f0f4af",
+  "sourceMasterBytes": 17626684,
+  "navigationPlanPath": "Docs/VerificationEvidence/pc19000-hd8-20261128/navigation-plan.json",
+  "navigationPlanSha256": "541ec4aee5f350c1a04487db1c757bd5cf81a2d21a4d4eb236f1fdfaf0833d56",
+  "navigationSha256": "b977578f976883c8d11df87f0641d1de35bf4712ae82ac152a22ce8101431d96",
+  "walkmaskSha256": "b44f33e8eaa929c624fb2f1d7ccf59ff6979061a4c5a5b8a5652fb90e363e94e",
+  "walkmaskPackedSha256": "80dee07f0e0722a427d15edac2b05a4d11b3ca357b7cfb15f3e4e55e29ebc58e",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 22503,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

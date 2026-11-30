@@ -1,0 +1,60 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 240.0,
+    "height": 200.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 5.625,
+    "width": 234.375,
+    "height": 194.375
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 6000.0,
+    "height": 4976.0
+  },
+  "referenceWidth": 1377,
+  "referenceHeight": 1142,
+  "walkmaskColumns": 480,
+  "walkmaskRows": 400,
+  "spawnWorld": {
+    "x": 80.25,
+    "y": 0.0,
+    "z": 70.25
+  },
+  "schemaVersion": 2,
+  "key": "hefeng-water-pavilion",
+  "sceneId": 12,
+  "name": "荷风水榭",
+  "revision": "hefeng-water-pavilion-20261128-v002",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/hefeng-water-pavilion/hefeng-water-pavilion-20261128-v002/spring/79dc0ad3e52f86a55cbc6628c4e389697cdddd55a9d579dc393b57e905cdc035/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 3072,
+    "height": 2560
+  },
+  "layoutSha256": "79dc0ad3e52f86a55cbc6628c4e389697cdddd55a9d579dc393b57e905cdc035",
+  "layoutDerivation": "uniform-lanczos-half-scale-rgb-3072x2560",
+  "sourceImageCommit": "8d56f4444611f94dce5a356edcc817830692b1dd",
+  "sourceMasterPath": "designs/world-expansion-20261027/hd36-production-20261027/hefeng-water-pavilion/continuous-hd-20261128-v002/maps/spring.png",
+  "sourceMasterSha256": "996e00793ccd3c14d21fec0f2c3256a6245286ffe5ea115a4f193f3d8bef5756",
+  "sourceMasterBytes": 61424944,
+  "navigationPlanPath": "Docs/VerificationEvidence/hefeng-water-pavilion-20261128-v002/navigation-plan.json",
+  "navigationPlanSha256": "558bf022fd1ca8b75dae519e409f2f7d30c6c533d93163c0e40f11f03448269d",
+  "navigationSha256": "8391ea3422f58bc491df9291838a12afe7f512082bb762ac585604c93f217b85",
+  "walkmaskSha256": "2536d7bc5f07f653c95db17f65700d25e5fa8374a94e354dfe431bfb364232be",
+  "walkmaskPackedSha256": "4c931203a47acaf1db9441255fb7d5748fa34ebd2b78b0aad26b0b2c64d7992e",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 17135,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

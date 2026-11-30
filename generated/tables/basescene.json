@@ -72,37 +72,37 @@
   },
   {
    "id": 11,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261127-v2/scene.bin",
-   "spawn_x": 58.5,
-   "spawn_y": 222.5,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/xuanyuan-tomb-f2/xuanyuan-tomb-f2-20261128-v001/scene.bin",
+   "spawn_x": 77.75,
+   "spawn_y": 93.75,
    "spawn_z": 0.0
   },
   {
    "id": 12,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261127-v2/scene.bin",
-   "spawn_x": 58.5,
-   "spawn_y": 222.5,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/hefeng-water-pavilion/hefeng-water-pavilion-20261128-v002/scene.bin",
+   "spawn_x": 70.25,
+   "spawn_y": 80.25,
    "spawn_z": 0.0
   },
   {
    "id": 13,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261127-v2/scene.bin",
-   "spawn_x": 58.5,
-   "spawn_y": 222.5,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/xuanchao-marsh/xuanchao-marsh-20261128-v001/scene.bin",
+   "spawn_x": 174.5,
+   "spawn_y": 199.5,
    "spawn_z": 0.0
   },
   {
    "id": 14,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261127-v2/scene.bin",
-   "spawn_x": 58.5,
-   "spawn_y": 222.5,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/tingzhu-village/tingzhu-village-20261128-v001/scene.bin",
+   "spawn_x": 49.147705078125,
+   "spawn_y": 78.75,
    "spawn_z": 0.0
   },
   {
    "id": 15,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261127-v2/scene.bin",
-   "spawn_x": 58.5,
-   "spawn_y": 222.5,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/yunyin-estate/yunyin-estate-20261128-v001/scene.bin",
+   "spawn_x": 65.25,
+   "spawn_y": 125.25,
    "spawn_z": 0.0
   },
   {
@@ -187,6 +187,20 @@
    "nav_bin_file": "data/scene_nav_bin/current_maps/map10100/pc10100-hd8-20261128/scene.bin",
    "spawn_x": 83.75,
    "spawn_y": 113.75,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 19000,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map19000/pc19000-hd8-20261128/scene.bin",
+   "spawn_x": 87.75,
+   "spawn_y": 75.25,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 8000,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map08000/pc08000-taiji-20261129-v001/scene.bin",
+   "spawn_x": 82.75,
+   "spawn_y": 134.25,
    "spawn_z": 0.0
   }
  ]

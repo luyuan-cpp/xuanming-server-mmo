@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""校验并烘焙 2026-11-29 批次双节正式地图（11 轩辕坟二层 / 12 荷风水榭 / 13 玄潮泽 / 14 听竹里 / 15 云隐仙府 / 8000 / 19000）的服务端严格导航（MSET + FMASK + SHA256）。"""
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[2]
+NAV_FIELDS = (
+    "worldRect",
+    "effectiveWorldRect",
+    "imageRect",
+    "cellSize",
+    "walkmaskColumns",
+    "walkmaskRows",
+    "spawnWorld",
+)
+
+BATCH_SPECS = [
+    {"key": "xuanyuan-tomb-f2", "sceneId": 11, "revision": "xuanyuan-tomb-f2-20261128-v001", "hasAlpha": False, "cs": 0.125},
+    {"key": "hefeng-water-pavilion", "sceneId": 12, "revision": "hefeng-water-pavilion-20261128-v002", "hasAlpha": False, "cs": 0.125},
+    {"key": "xuanchao-marsh", "sceneId": 13, "revision": "xuanchao-marsh-20261128-v001", "hasAlpha": False, "cs": 0.25},
+    {"key": "tingzhu-village", "sceneId": 14, "revision": "tingzhu-village-20261128-v001", "hasAlpha": True, "cs": 0.125},
+    {"key": "yunyin-estate", "sceneId": 15, "revision": "yunyin-estate-20261128-v001", "hasAlpha": True, "cs": 0.125},
+    {"key": "map08000", "sceneId": 8000, "revision": "pc08000-taiji-20261129-v001", "hasAlpha": False, "cs": 0.125},
+    {"key": "map19000", "sceneId": 19000, "revision": "pc19000-hd8-20261128", "hasAlpha": False, "cs": 0.125},
+]
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def sha_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha_file(path: Path) -> str:
+    return sha_bytes(path.read_bytes())
+
+
+def read_json(path: Path) -> dict:
+    return json.loads(path.read_bytes().decode("utf-8-sig"))
+
+
+def csv(values) -> str:
+    return ",".join(str(v) for v in values)
+
+
+def vec(point: dict) -> list[float]:
+    return [point[axis] for axis in ("x", "y", "z")]
+
+
+def rect(value: dict) -> list[float]:
+    return [value[field] for field in ("x", "y", "width", "height")]
+
+
+def check_client_source(client: Path, spec: dict, appearance: str):
+    key, scene_id, revision, has_alpha = spec["key"], spec["sceneId"], spec["revision"], spec["hasAlpha"]
+    resources = client / "Assets/Resources"
+    catalog = read_json(resources / "World/QdaoMaps20261102/catalog.json")
+    entry = next((m for m in catalog["maps"] if m["sceneId"] == scene_id and m["key"] == key), None)
+    require(entry is not None and entry["revision"] == revision, f"Client {key} scene {scene_id} revision mismatch")
+    require(entry.get("clientOnly") is False, f"Client {key} catalog entry must have clientOnly=false")
+    ap = next((a for a in entry["appearances"] if a["id"] == appearance), None)
+    require(ap is not None, f"Missing client appearance {key}/{appearance}")
+    folder = (resources / ap["resourceRoot"]).resolve()
+    require(folder.is_relative_to(resources.resolve()), "Client asset path escapes Assets/Resources")
+    source = read_json(folder / "source.json")
+    require(
+        source["schemaVersion"] == 2
+        and source["key"] == key
+        and source["sceneId"] == scene_id
+        and source["revision"] == revision
+        and source["appearance"] == appearance
+        and source["resourceRoot"] == ap["resourceRoot"]
+        and source["layoutSha256"] == ap["layoutSha256"]
+        and bool(source.get("hasAlpha", False)) is has_alpha
+        and source.get("clientOnly") is False
+        and source.get("authoritativeServerRegistered") is True,
+        f"Client source identity mismatch: {key}/{appearance}",
+    )
+    for name, field in (("layout.png", "layoutSha256"), ("walkmask.txt", "walkmaskSha256"), ("navigation.json", "navigationSha256")):
+        require(sha_file(folder / name) == source[field], f"Client digest mismatch: {key}/{appearance}/{name}")
+    plan = (client / source["navigationPlanPath"]).resolve()
+    require(plan.is_relative_to(client.resolve()) and sha_file(plan) == source["navigationPlanSha256"], f"Navigation plan digest mismatch: {key}")
+    packed = base64.b64decode((folder / "walkmask.txt").read_bytes().strip(), validate=True)
+    total = source["walkmaskColumns"] * source["walkmaskRows"]
+    require(
+        sha_bytes(packed) == source["walkmaskPackedSha256"]
+        and len(packed) == (total + 7) // 8
+        and (total % 8 == 0 or not (packed[-1] & ((1 << (8 - total % 8)) - 1))),
+        f"Client packed walkmask mismatch: {key}",
+    )
+    nav = read_json(folder / "navigation.json")
+    nav_plan_sha = nav.get("navigationPlanSha256") or nav.get("planSha256")
+    require(
+        all(nav["source"][f] == source[f] for f in NAV_FIELDS)
+        and nav_plan_sha == source["navigationPlanSha256"]
+        and nav["stats"]["maskSha256"] == source["walkmaskPackedSha256"]
+        and sum(b.bit_count() for b in packed) == nav["stats"]["walkableCells"],
+        f"Client navigation review mismatch: {key}",
+    )
+    return folder, source, nav
+
+
+def install_one(client: Path, baker: Path, spec: dict, repo: Path = ROOT) -> dict:
+    key, scene_id, revision, cell_cs = spec["key"], spec["sceneId"], spec["revision"], spec["cs"]
+    nav_rel = Path(f"data/scene_nav_bin/current_maps/{key}/{revision}/scene.bin")
+    spring_folder, spring_src, spring_nav = check_client_source(client, spec, "spring")
+    autumn_folder, autumn_src, _ = check_client_source(client, spec, "mid-autumn")
+    for field in (*NAV_FIELDS, "walkmaskSha256", "walkmaskPackedSha256", "navigationSha256", "navigationPlanSha256"):
+        require(spring_src[field] == autumn_src[field], f"Festival navigation mismatch ({key}): {field}")
+
+    destination = repo / nav_rel.parent
+    destination.mkdir(parents=True, exist_ok=True)
+    for name in ("source.json", "walkmask.txt", "navigation.json"):
+        shutil.copy2(spring_folder / name, destination / name)
+
+    scene_bin = destination / nav_rel.name
+    columns, rows = spring_src["walkmaskColumns"], spring_src["walkmaskRows"]
+    world = rect(spring_src["worldRect"])
+    effective = rect(spring_src["effectiveWorldRect"])
+    spawn = vec(spring_src["spawnWorld"])
+    stats = spring_nav["stats"]
+    command = [
+        str(baker),
+        "--mask-base64", str(destination / "walkmask.txt"),
+        "--mask-grid", csv([columns, rows, spring_src["cellSize"], *world]),
+        "--effective-rect", csv(effective),
+        "--cs", str(cell_cs),
+        "--min-region-area", "0",
+        "--probe", csv(spawn),
+    ]
+    for name, record in stats["landmarks"].items():
+        if name != "spawn":
+            command.extend(["--probe", csv(vec(record["world"]))])
+    command.extend(["--out", str(scene_bin)])
+
+    result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=300)
+    output = result.stdout + result.stderr
+    require(result.returncode == 0, f"navmesh_baker failed for {key} ({result.returncode}):\n{output}")
+    expected_cells = f"mask cells checked={columns * rows} mismatches=0"
+    expected_conn = (
+        f"mask connectivity components={stats['componentCount']} "
+        f"reachable_cells={stats['walkableCells']} cross_component_bridges=0"
+    )
+    require(expected_cells in output and expected_conn in output, f"Baker contract check missing for {key}:\n{output}")
+
+    nav_sha = sha_file(scene_bin)
+    mask_sha = sha_file(destination / "scene.bin.mask")
+    (destination / "scene.bin.sha256").write_bytes(f"{nav_sha}\n{mask_sha}\n".encode("ascii"))
+
+    receipt = {
+        "schemaVersion": 1,
+        "key": key,
+        "sceneId": scene_id,
+        "revision": revision,
+        "navPath": nav_rel.as_posix(),
+        "springSourceSha256": sha_file(spring_folder / "source.json"),
+        "midAutumnSourceSha256": sha_file(autumn_folder / "source.json"),
+        "walkmaskPackedSha256": spring_src["walkmaskPackedSha256"],
+        "navSha256": nav_sha,
+        "maskSha256": mask_sha,
+        "navBytes": scene_bin.stat().st_size,
+        "maskBytes": (destination / "scene.bin.mask").stat().st_size,
+        "bakeCellSize": cell_cs,
+        "walkmaskColumns": columns,
+        "walkmaskRows": rows,
+        "walkableCells": stats["walkableCells"],
+        "componentCount": stats["componentCount"],
+        "probedLandmarks": len(stats["landmarks"]),
+        "spawnUnity": spring_src["spawnWorld"],
+        "spawnServer": {"x": spawn[2], "y": spawn[0], "z": spawn[1]},
+        "bakerSummary": [line for line in output.splitlines() if line.strip()],
+    }
+    (destination / "import-receipt.json").write_text(
+        json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    return receipt
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--client-root", type=Path, default=ROOT.parent / "mmorpg-client")
+    parser.add_argument("--baker", type=Path, default=ROOT / "tools/navmesh_baker/build/Release/navmesh_baker.exe")
+    parser.add_argument("--only", nargs="*", help="Optional map keys to bake")
+    args = parser.parse_args()
+    receipts = []
+    for spec in BATCH_SPECS:
+        if args.only and spec["key"] not in args.only:
+            continue
+        r = install_one(args.client_root.resolve(), args.baker.resolve(), spec, ROOT)
+        receipts.append({k: v for k, v in r.items() if k != "bakerSummary"})
+        print(
+            f"Baked {spec['key']} (scene {spec['sceneId']}): navBytes={r['navBytes']} maskBytes={r['maskBytes']} "
+            f"navSha={r['navSha256'][:12]} maskSha={r['maskSha256'][:12]} landmarks={r['probedLandmarks']}",
+            flush=True,
+        )
+    print(json.dumps(receipts, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

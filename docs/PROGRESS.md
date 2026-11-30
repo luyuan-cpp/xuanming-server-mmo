@@ -8680,3 +8680,32 @@ Gemini 4 Neon Extra 已收到[人物志与角色收藏设计](design/character-b
 - **设计落盘**：[docs/design/map10100-nav-20261128.md](design/map10100-nav-20261128.md)。
 - **核心参数**：`sceneId = 10100`、`key = "map10100"`、`revision = "pc10100-hd8-20261128"`、`hasAlpha = true`、`25.6 px/m`、`worldRect = (0, 0, 200, 120)`、`effectiveWorldRect = (0, 15.234375, 183.3203125, 104.765625)`、`cellSize = 0.5`（`400×240 = 96,000` 格、可走 `7,531` 格、单连通分量、`walkmaskPackedSha256 = e828d0821501c5c52f228c98ffcfb50ad25e2301d30ead7fd19bf3f3989d8ca7`）、出生点（太极台中央）Unity `(113.75, 0, 83.75)` ↔ 服务端 Z-up `(83.75, 113.75, 0)`。
 - **改动**：客户端新增 `CurrentMapTilesManifest.hasAlpha` 驱动的 RGBA32 透明导入（`CurrentMapTileImporter`）与透明混色渲染（`CurrentMapBuilder` / `CurrentMapTileStreaming` 置于 `Geometry + 1`），原位导入 15×2 透明切片与 `2560×1536` RGBA 总览至 `Assets/Resources/World/QdaoMaps20261102/map10100/pc10100-hd8-20261128/`，落地 `Map10100.unity`、`catalog.json`、预览菜单、世界地图文案、`.gitattributes` 及 EditMode 测试；C++ 侧新增 `tools/navmesh_baker/prepare_map10100.py`、烘焙 `data/scene_nav_bin/current_maps/map10100/pc10100-hd8-20261128/scene.bin`（`navBytes = 281,704`、`mismatches=0`、20 地标探针 ON MESH）、登记 `BaseScene.xlsx` / `World.xlsx` 并以 `protoc 35.1` 导表（`manifest.json` `version=125`）、补充 `CurrentMap10100NavigationTest` 与 `SceneSpawnTest`；Java 与 Python 独立仓同步表与导航并补充严格寻路/贴近寻路单测及 `PARITY.md`。
+
+## 2026-11-29 Antigravity：五张双节高清地图（11 轩辕坟二层 / 12 荷风水榭 / 13 玄潮泽 / 14 听竹里 / 19000）四仓全量接入与客户端 144 切片扩容
+
+- **交付来源（Azure 图仓 `main`，475 文件 / 457 LFS 全量 SHA-256 与 0 误差重组校验）**：
+  - `11` 轩辕坟二层（`xuanyuan-tomb-f2-20261128-v001`，`0167199a`，`5×3×2` RGB24，`200×120`，`14,389` 可走格，出生 `(77.75, 93.75, 0)`）；
+  - `12` 荷风水榭（`hefeng-water-pavilion-20261128-v002`，`8d56f444`，`6×5×2` RGB24，`240×200`，`17,135` 可走格，出生 `(70.25, 80.25, 0)`）；
+  - `13` 玄潮泽（`xuanchao-marsh-20261128-v001`，`58db7b31`，`4×4×2` RGB24，`300×300`，`9,241` 可走格，出生 `(174.5, 199.5, 0)`）；
+  - `14` 听竹里（`tingzhu-village-20261128-v001`，`f9bfe2aa`，`12×12×2 = 288` RGBA32 `hasAlpha=true`，有效 `150×150`，`13,600` 可走格，出生 `(49.147705078125, 78.75, 0)`）；
+  - `19000` 地图 19000（`pc19000-hd8-20261128`，`af3c7f92`，`4×4×2` RGB24，`160×160`，`22,503` 可走格，出生 `(87.75, 75.25, 0)`）。
+- **设计落盘**：[batch-maps-11-14-19000-nav-20261129.md](design/batch-maps-11-14-19000-nav-20261129.md)。
+- **四仓改动**：
+  - Unity 客户端：`MapDeliveryContract.MaximumTiles` `128 → 144` 并更新 `tools/tests/map_delivery_contract/Program.cs`；安装 442 块运行切片、总览、清单、`.meta`、5 份离线走图 `.unity` 场景、`catalog.json`、世界地图名称/简介、预览菜单、`.gitattributes` 与 EditMode 测试。
+  - C++ 权威服：新增 `tools/navmesh_baker/prepare_batch_20261129_maps.py` 烘焙五图严格导航（`mismatches=0`，48/48 探针全通）；更新 `BaseScene.xlsx`（`11..14` 替换临时占位 + 新增 `19000`）与 `World.xlsx`（新增 `19000`），重导表（`manifest.json` `version=126`）；补充 `festival_navigation_test.cpp` 与 `scene_spawn_test.cpp`。
+  - Java / Python 服：Java 执行 `ContractSync --scope current-maps` 同步并更新 `CurrentMapNavigation` / 单测 / `PARITY.md`；Python 同步 5 张表与五图导航并更新 `tests/test_navigation.py`。
+- **验证**：C++ `test_cpp_no_raw_pointer_member.py`（13/13 OK）、`test_cpp_async_callback_capture.py`（13/13 OK）、`gen_docs_index.py --check`（OK）、`bag_test.exe` `*Batch20261129*`（11/11 PASS）& `*Navigation*:SceneSpawnTest.*`（83/83 PASS）；Java `ContractSync --scope current-maps --check`（0）& `ConfigSceneTablesTest,CurrentMapNavigationTest`（12/12 PASS）；Python `pytest tests/test_navigation.py -k "batch_20261129 or original_maps"`（6/6 PASS）；Unity `client_compile_check.ps1`（844 文件 0 错误）、三程序集 Roslyn（844/91/67 文件全 0 错误）、`MapDeliveryContract`（55/55 PASS）、5 份新证据 `.gitattributes` `text: unset` 及 `basescene.pb`/`world.pb` 五份副本 SHA-256 完全一致。
+- **提交状态**：四仓均未执行 `git commit` / `git push`。
+
+## 2026-11-29 Antigravity：地图 08000（场景 8000）与云隐仙府（场景 15，4x RGBA32）四仓全量接入与严格导航
+
+- **交付来源（Azure 图仓 `main`，另同批次重发之荷风水榭 `8d56f444` 已于前一批次作为场景 12 落地）**：
+  - `15` 云隐仙府（`yunyin-estate-20261128-v001`，`5e793de6`，52 文件 / 23 LFS，`4×2×2` RGBA32 `hasAlpha=true`，`256×128` / 有效 `216×121.5`，`20,563` 可走格，出生 `(65.25, 125.25, 0)`）；
+  - `8000` 地图 08000（`pc08000-taiji-20261129-v001`，`f57abaa1`，245 抽出文件 / 225 LFS，`12×9×2 = 216` RGB24，`192×144`，`41,904` 可走格，出生 `(82.75, 134.25, 0)`；历史低清 5 选版 `36220841` 仅留存图仓归档）。
+- **设计落盘**：[map08000-and-yunyin-estate-nav-20261129.md](design/map08000-and-yunyin-estate-nav-20261129.md)。
+- **四仓改动**：
+  - Unity 客户端：安装两图共 232 块运行切片、总览、清单、`.meta`、`YunyinEstate.unity` / `Map08000.unity`、`catalog.json`、预览菜单、世界地图文案、`.gitattributes` 与 EditMode 单测。
+  - C++ 权威服：扩展 `prepare_batch_20261129_maps.py` 烘焙两图严格导航（`mismatches=0`，23/23 探针全通）；更新 `BaseScene.xlsx`（槽位 15 替换碧渊占位 + 新增 8000）与 `World.xlsx`（新增 8000），重导表（`manifest.json` `version=127`）；补充 `festival_navigation_test.cpp` 与 `scene_spawn_test.cpp`。
+  - Java / Python 服：Java 执行 `ContractSync --scope current-maps` 同步并更新 `CurrentMapNavigation` / 单测 / `PARITY.md`；Python 同步 5 张表与两图导航并更新 `tests/test_navigation.py`。
+- **验证**：C++ `test_cpp_no_raw_pointer_member.py`（13/13 OK）、`test_cpp_async_callback_capture.py`（13/13 OK）、`gen_docs_index.py --check`（OK）、`bag_test.exe` `*Batch20261129*`（15/15 PASS）& `*Navigation*:SceneSpawnTest.*`（87/87 PASS）；Java `ContractSync --scope current-maps --check`（0）& `ConfigSceneTablesTest,CurrentMapNavigationTest`（12/12 PASS）；Python `pytest tests/test_navigation.py -k "original_maps or yunyin-estate or map08000"`（3/3 PASS）；Unity `client_compile_check.ps1`（844 文件 0 错误）、三程序集 Roslyn（844/89/67 文件全 0 错误）、`MapDeliveryContract`（55/55 PASS）、2 份新证据 `.gitattributes` `text: unset` 及 `basescene.pb`/`world.pb` 五份副本 SHA-256 完全一致。
+- **提交状态**：四仓均未执行 `git commit` / `git push`。
