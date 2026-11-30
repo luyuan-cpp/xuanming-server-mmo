@@ -9,7 +9,7 @@
   },
   {
    "id": 2,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/island/bajingbody20261114/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/island/bajing-continuous-20261127-v001/scene.bin",
    "spawn_x": 70.00000000000001,
    "spawn_y": 205.0,
    "spawn_z": 0.0
@@ -107,9 +107,9 @@
   },
   {
    "id": 16,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261127-v2/scene.bin",
-   "spawn_x": 58.5,
-   "spawn_y": 222.5,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/palace-gallery/palace-gallery-20261129-v001/scene.bin",
+   "spawn_x": 58.25,
+   "spawn_y": 100.25,
    "spawn_z": 0.0
   },
   {
@@ -201,6 +201,27 @@
    "nav_bin_file": "data/scene_nav_bin/current_maps/map08000/pc08000-taiji-20261129-v001/scene.bin",
    "spawn_x": 82.75,
    "spawn_y": 134.25,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 22,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/xuanyuan-tomb-f3/xuanyuan-tomb-f3-20261128-v003/scene.bin",
+   "spawn_x": 58.25,
+   "spawn_y": 74.25,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 23,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/beihai-beach/beihai-beach-20261128-v001/scene.bin",
+   "spawn_x": 78.25,
+   "spawn_y": 58.25,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 8200,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map08200/pc08200-hd8-20261128/scene.bin",
+   "spawn_x": 62.25,
+   "spawn_y": 56.25,
    "spawn_z": 0.0
   }
  ]

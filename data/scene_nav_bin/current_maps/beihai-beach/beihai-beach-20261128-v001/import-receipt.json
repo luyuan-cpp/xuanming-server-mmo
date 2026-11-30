@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "key": "beihai-beach",
+  "sceneId": 23,
+  "revision": "beihai-beach-20261128-v001",
+  "navPath": "data/scene_nav_bin/current_maps/beihai-beach/beihai-beach-20261128-v001/scene.bin",
+  "springSourceSha256": "d625b30d096c87f99b301a3b4df01e5b143134ac2e700c395fe8a205425f6f49",
+  "midAutumnSourceSha256": "6401d95e437dd47453fc32ed030996874e2e117d1c7501e8458478169043ab1f",
+  "walkmaskPackedSha256": "0142a02ae51e68e27e6158497d6f6ec9e85130e5405c2da8bb28ca32888ca25a",
+  "navSha256": "6158a3d0bbecd1cdf3ead9791e57475d0393b5fb3719841e8548adebbe30bccb",
+  "maskSha256": "99a68aa76e76ff6d1bd4903ef49323aa4da7274a3e934f69fc2aa9d3aa368d8a",
+  "navBytes": 179264,
+  "maskBytes": 25657,
+  "bakeCellSize": 0.125,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 320,
+  "walkableCells": 24925,
+  "componentCount": 1,
+  "probedLandmarks": 11,
+  "spawnUnity": {
+    "x": 58.25,
+    "y": 0.0,
+    "z": 78.25
+  },
+  "spawnServer": {
+    "x": 78.25,
+    "y": 58.25,
+    "z": 0.0
+  },
+  "bakerSummary": [
+    "ledge filter: off (mesh boundary flush with mask)",
+    "mask geometry: 777 quads, 3108 verts, 1554 tris (ground y=-0.20)",
+    "bake config: profile=legacy cs=0.125 ch=0.20000000000000001 agent_radius=0 agent_height=1.8 agent_climb=0.34999999999999998 agent_slope=50 tile_size=128 min_region_area=0 merge_region_area=6.25 ground_y=0 walkable_radius_voxels=0 walkable_height_voxels=9 walkable_climb_voxels=1",
+    "bounds: (2.01 -0.40 23.51)-(155.99 1.80 144.99), tiles 10x8",
+    "built 62 tiles",
+    "probe unity=(58.25,0.00,78.25) server=(78.25,58.25,0.00): ON MESH nearest=(58.25,0.00,78.25) poly=164626432",
+    "probe unity=(78.25,0.00,122.25) server=(122.25,78.25,0.00): ON MESH nearest=(78.25,0.00,122.25) poly=188743694",
+    "probe unity=(88.25,0.00,36.25) server=(36.25,88.25,0.00): ON MESH nearest=(88.25,0.00,36.25) poly=139460611",
+    "probe unity=(14.25,0.00,48.25) server=(48.25,14.25,0.00): ON MESH nearest=(14.25,0.00,48.25) poly=143654918",
+    "probe unity=(108.25,0.00,132.25) server=(132.25,108.25,0.00): ON MESH nearest=(108.25,0.00,132.25) poly=190840870",
+    "probe unity=(144.25,0.00,136.25) server=(136.25,144.25,0.00): ON MESH nearest=(144.25,0.00,136.25) poly=197132295",
+    "probe unity=(118.25,0.00,106.25) server=(106.25,118.25,0.00): ON MESH nearest=(118.25,0.00,106.25) poly=184549392",
+    "probe unity=(128.25,0.00,76.25) server=(76.25,128.25,0.00): ON MESH nearest=(128.25,0.00,76.25) poly=167772179",
+    "probe unity=(102.25,0.00,53.25) server=(53.25,102.25,0.00): ON MESH nearest=(102.25,0.00,53.25) poly=149946378",
+    "probe unity=(139.25,0.00,67.25) server=(67.25,139.25,0.00): ON MESH nearest=(139.25,0.00,67.25) poly=160432157",
+    "probe unity=(148.25,0.00,94.25) server=(94.25,148.25,0.00): ON MESH nearest=(148.25,0.00,94.25) poly=178257922",
+    "mask cells checked=102400 mismatches=0",
+    "mask connectivity components=1 reachable_cells=24925 cross_component_bridges=0",
+    "saved D:\\luyuan\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\beihai-beach\\beihai-beach-20261128-v001\\scene.bin: 62 tiles"
+  ]
+}

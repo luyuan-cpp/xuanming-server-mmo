@@ -1,0 +1,483 @@
+{
+  "schemaVersion": 2,
+  "mapId": "beihai-beach",
+  "sceneId": 23,
+  "revision": "beihai-beach-20261128-v001",
+  "navigationPlanPath": "Docs/VerificationEvidence/beihai-beach-20261128-v001/navigation-plan.json",
+  "navigationPlanSha256": "7dc28c9dec62914ed656fdff898d45f7c33334762bfd2d060d6a81861d0596fe",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 160.0,
+      "height": 160.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 19.375,
+      "width": 156.25,
+      "height": 140.625
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 4000.0,
+      "height": 3600.0
+    },
+    "referenceWidth": 1322,
+    "referenceHeight": 1190,
+    "walkmaskColumns": 320,
+    "walkmaskRows": 320,
+    "spawnWorld": {
+      "x": 58.25,
+      "y": 0.0,
+      "z": 78.25
+    }
+  },
+  "stats": {
+    "walkableCells": 24925,
+    "totalCells": 102400,
+    "componentCount": 1,
+    "componentSizes": [
+      24925
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          1491,
+          2093
+        ],
+        "cell": [
+          116,
+          163
+        ],
+        "world": {
+          "x": 58.25,
+          "y": 0.0,
+          "z": 78.25
+        },
+        "server": {
+          "x": 78.25,
+          "y": 58.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "north-beach": {
+        "pixel": [
+          2003,
+          966
+        ],
+        "cell": [
+          156,
+          75
+        ],
+        "world": {
+          "x": 78.25,
+          "y": 0.0,
+          "z": 122.25
+        },
+        "server": {
+          "x": 122.25,
+          "y": 78.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "south-beach": {
+        "pixel": [
+          2259,
+          3168
+        ],
+        "cell": [
+          176,
+          247
+        ],
+        "world": {
+          "x": 88.25,
+          "y": 0.0,
+          "z": 36.25
+        },
+        "server": {
+          "x": 36.25,
+          "y": 88.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "sw-beach-near-skiff": {
+        "pixel": [
+          365,
+          2861
+        ],
+        "cell": [
+          28,
+          223
+        ],
+        "world": {
+          "x": 14.25,
+          "y": 0.0,
+          "z": 48.25
+        },
+        "server": {
+          "x": 48.25,
+          "y": 14.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "north-stairs-mid": {
+        "pixel": [
+          2771,
+          710
+        ],
+        "cell": [
+          216,
+          55
+        ],
+        "world": {
+          "x": 108.25,
+          "y": 0.0,
+          "z": 132.25
+        },
+        "server": {
+          "x": 132.25,
+          "y": 108.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "upper-hill-ne-trail": {
+        "pixel": [
+          3693,
+          608
+        ],
+        "cell": [
+          288,
+          47
+        ],
+        "world": {
+          "x": 144.25,
+          "y": 0.0,
+          "z": 136.25
+        },
+        "server": {
+          "x": 136.25,
+          "y": 144.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "middle-forest-trail-north": {
+        "pixel": [
+          3027,
+          1376
+        ],
+        "cell": [
+          236,
+          107
+        ],
+        "world": {
+          "x": 118.25,
+          "y": 0.0,
+          "z": 106.25
+        },
+        "server": {
+          "x": 106.25,
+          "y": 118.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "middle-forest-trail-south": {
+        "pixel": [
+          3283,
+          2144
+        ],
+        "cell": [
+          256,
+          167
+        ],
+        "world": {
+          "x": 128.25,
+          "y": 0.0,
+          "z": 76.25
+        },
+        "server": {
+          "x": 76.25,
+          "y": 128.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "sw-hill-stairs-mid": {
+        "pixel": [
+          2618,
+          2733
+        ],
+        "cell": [
+          204,
+          213
+        ],
+        "world": {
+          "x": 102.25,
+          "y": 0.0,
+          "z": 53.25
+        },
+        "server": {
+          "x": 53.25,
+          "y": 102.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "east-south-stairs-mid": {
+        "pixel": [
+          3565,
+          2374
+        ],
+        "cell": [
+          278,
+          185
+        ],
+        "world": {
+          "x": 139.25,
+          "y": 0.0,
+          "z": 67.25
+        },
+        "server": {
+          "x": 67.25,
+          "y": 139.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "upper-east-ridge-trail": {
+        "pixel": [
+          3795,
+          1683
+        ],
+        "cell": [
+          296,
+          131
+        ],
+        "world": {
+          "x": 148.25,
+          "y": 0.0,
+          "z": 94.25
+        },
+        "server": {
+          "x": 94.25,
+          "y": 148.25,
+          "z": 0.0
+        },
+        "component": 0
+      }
+    },
+    "blockedProbes": {
+      "open-sea-nw": {
+        "pixel": [
+          723,
+          915
+        ],
+        "cell": [
+          56,
+          71
+        ],
+        "world": {
+          "x": 28.25,
+          "y": 0.0,
+          "z": 124.25
+        },
+        "server": {
+          "x": 124.25,
+          "y": 28.25,
+          "z": 0.0
+        }
+      },
+      "coastal-boulders-leaning-palm": {
+        "pixel": [
+          621,
+          1990
+        ],
+        "cell": [
+          48,
+          155
+        ],
+        "world": {
+          "x": 24.25,
+          "y": 0.0,
+          "z": 82.25
+        },
+        "server": {
+          "x": 82.25,
+          "y": 24.25,
+          "z": 0.0
+        }
+      },
+      "wooden-skiff": {
+        "pixel": [
+          416,
+          2605
+        ],
+        "cell": [
+          32,
+          203
+        ],
+        "world": {
+          "x": 16.25,
+          "y": 0.0,
+          "z": 58.25
+        },
+        "server": {
+          "x": 58.25,
+          "y": 16.25,
+          "z": 0.0
+        }
+      },
+      "sw-festival-palm-props": {
+        "pixel": [
+          1133,
+          2707
+        ],
+        "cell": [
+          88,
+          211
+        ],
+        "world": {
+          "x": 44.25,
+          "y": 0.0,
+          "z": 54.25
+        },
+        "server": {
+          "x": 54.25,
+          "y": 44.25,
+          "z": 0.0
+        }
+      },
+      "center-palm": {
+        "pixel": [
+          1594,
+          1632
+        ],
+        "cell": [
+          124,
+          127
+        ],
+        "world": {
+          "x": 62.25,
+          "y": 0.0,
+          "z": 96.25
+        },
+        "server": {
+          "x": 96.25,
+          "y": 62.25,
+          "z": 0.0
+        }
+      },
+      "south-festival-gifts": {
+        "pixel": [
+          1747,
+          3373
+        ],
+        "cell": [
+          136,
+          263
+        ],
+        "world": {
+          "x": 68.25,
+          "y": 0.0,
+          "z": 28.25
+        },
+        "server": {
+          "x": 28.25,
+          "y": 68.25,
+          "z": 0.0
+        }
+      },
+      "inner-hill-ridge-wall": {
+        "pixel": [
+          3386,
+          1478
+        ],
+        "cell": [
+          264,
+          115
+        ],
+        "world": {
+          "x": 132.25,
+          "y": 0.0,
+          "z": 102.25
+        },
+        "server": {
+          "x": 102.25,
+          "y": 132.25,
+          "z": 0.0
+        }
+      },
+      "middle-clearing-tree": {
+        "pixel": [
+          3130,
+          2502
+        ],
+        "cell": [
+          244,
+          195
+        ],
+        "world": {
+          "x": 122.25,
+          "y": 0.0,
+          "z": 62.25
+        },
+        "server": {
+          "x": 62.25,
+          "y": 122.25,
+          "z": 0.0
+        }
+      },
+      "right-edge-padding": {
+        "pixel": [
+          4051,
+          2042
+        ],
+        "cell": [
+          316,
+          159
+        ],
+        "world": {
+          "x": 158.25,
+          "y": 0.0,
+          "z": 80.25
+        },
+        "server": {
+          "x": 80.25,
+          "y": 158.25,
+          "z": 0.0
+        }
+      },
+      "bottom-edge-padding": {
+        "pixel": [
+          2054,
+          3834
+        ],
+        "cell": [
+          160,
+          299
+        ],
+        "world": {
+          "x": 80.25,
+          "y": 0.0,
+          "z": 10.25
+        },
+        "server": {
+          "x": 10.25,
+          "y": 80.25,
+          "z": 0.0
+        }
+      }
+    },
+    "maskSha256": "0142a02ae51e68e27e6158497d6f6ec9e85130e5405c2da8bb28ca32888ca25a"
+  }
+}

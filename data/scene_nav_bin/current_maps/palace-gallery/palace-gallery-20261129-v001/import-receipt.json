@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "key": "palace-gallery",
+  "sceneId": 16,
+  "revision": "palace-gallery-20261129-v001",
+  "navPath": "data/scene_nav_bin/current_maps/palace-gallery/palace-gallery-20261129-v001/scene.bin",
+  "springSourceSha256": "718af3d2aeef7a660667c779f1197508092649e4a681396cb7621b31055ba395",
+  "midAutumnSourceSha256": "da0e6b2640608f0dca751cd9cc5a98c975a5623b3005fc1e90015c44f04ffa9a",
+  "walkmaskPackedSha256": "3123a1a3103443c96569c4a3250860dbce3cc0b800d35b6bf79cf1ec5aed9267",
+  "navSha256": "96c36ec98dd09d7f0da5fdafd44e7372090181f035031f3cc4f6c88c7837c469",
+  "maskSha256": "31e558daffee8cd1e260491df874f084cf07f0d36cd731beaa15714e9e3b86ff",
+  "navBytes": 237688,
+  "maskBytes": 24061,
+  "bakeCellSize": 0.125,
+  "walkmaskColumns": 400,
+  "walkmaskRows": 240,
+  "walkableCells": 42365,
+  "componentCount": 1,
+  "probedLandmarks": 13,
+  "spawnUnity": {
+    "x": 100.25,
+    "y": 0.0,
+    "z": 58.25
+  },
+  "spawnServer": {
+    "x": 58.25,
+    "y": 100.25,
+    "z": 0.0
+  },
+  "bakerSummary": [
+    "ledge filter: off (mesh boundary flush with mask)",
+    "mask geometry: 626 quads, 2504 verts, 1252 tris (ground y=-0.20)",
+    "bake config: profile=legacy cs=0.125 ch=0.20000000000000001 agent_radius=0 agent_height=1.8 agent_climb=0.34999999999999998 agent_slope=50 tile_size=128 min_region_area=0 merge_region_area=6.25 ground_y=0 walkable_radius_voxels=0 walkable_height_voxels=9 walkable_climb_voxels=1",
+    "bounds: (1.01 -0.40 9.01)-(170.99 1.80 118.49), tiles 11x7",
+    "built 68 tiles",
+    "probe unity=(100.25,0.00,58.25) server=(58.25,100.25,0.00): ON MESH nearest=(100.25,0.00,58.25) poly=173015040",
+    "probe unity=(20.25,0.00,36.25) server=(36.25,20.25,0.00): ON MESH nearest=(20.25,0.00,36.25) poly=144703501",
+    "probe unity=(58.25,0.00,31.25) server=(31.25,58.25,0.00): ON MESH nearest=(58.25,0.00,31.25) poly=146800663",
+    "probe unity=(73.25,0.00,25.25) server=(25.25,73.25,0.00): ON MESH nearest=(73.25,0.00,25.25) poly=147849248",
+    "probe unity=(62.25,0.00,76.25) server=(76.25,62.25,0.00): ON MESH nearest=(62.25,0.00,76.25) poly=181403666",
+    "probe unity=(37.25,0.00,90.25) server=(90.25,37.25,0.00): ON MESH nearest=(37.25,0.00,90.25) poly=190840845",
+    "probe unity=(74.25,0.00,111.25) server=(111.25,74.25,0.00): ON MESH nearest=(74.25,0.00,111.25) poly=200278053",
+    "probe unity=(93.25,0.00,102.25) server=(102.25,93.25,0.00): ON MESH nearest=(93.25,0.00,102.25) poly=193986578",
+    "probe unity=(112.25,0.00,100.25) server=(100.25,112.25,0.00): ON MESH nearest=(112.25,0.00,100.25) poly=195035183",
+    "probe unity=(126.25,0.00,104.25) server=(104.25,126.25,0.00): ON MESH nearest=(126.25,0.00,104.25) poly=196083740",
+    "probe unity=(138.25,0.00,76.25) server=(76.25,138.25,0.00): ON MESH nearest=(138.25,0.00,76.25) poly=186646558",
+    "probe unity=(142.25,0.00,48.25) server=(48.25,142.25,0.00): ON MESH nearest=(142.25,0.00,48.25) poly=163577856",
+    "probe unity=(134.25,0.00,28.25) server=(28.25,134.25,0.00): ON MESH nearest=(134.25,0.00,28.25) poly=152043522",
+    "mask cells checked=96000 mismatches=0",
+    "mask connectivity components=1 reachable_cells=42365 cross_component_bridges=0",
+    "saved D:\\luyuan\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\palace-gallery\\palace-gallery-20261129-v001\\scene.bin: 68 tiles"
+  ]
+}
