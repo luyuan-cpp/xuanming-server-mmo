@@ -989,6 +989,7 @@ INSTANTIATE_TEST_SUITE_P(
         Batch20261129NavSpec{16, "data/scene_nav_bin/current_maps/palace-gallery/palace-gallery-20261129-v001", 400, 240, 42365, 0.0, 8.28125, 171.875, 111.71875, 60.25, 186.25},
         Batch20261129NavSpec{22, "data/scene_nav_bin/current_maps/xuanyuan-tomb-f3/xuanyuan-tomb-f3-20261128-v003", 400, 240, 19269, 0.0, 8.3984375, 172.1484375, 111.6015625, 60.25, 186.25},
         Batch20261129NavSpec{23, "data/scene_nav_bin/current_maps/beihai-beach/beihai-beach-20261128-v001", 320, 320, 24925, 0.0, 19.375, 156.25, 140.625, 80.25, 158.25},
+        Batch20261129NavSpec{24, "data/scene_nav_bin/current_maps/wuming-town/wuming-town-20261128-hd8", 400, 480, 28140, 0.0, 0.05859375, 191.953125, 239.94140625, 120.25, 196.25},
         Batch20261129NavSpec{8000, "data/scene_nav_bin/current_maps/map08000/pc08000-taiji-20261129-v001", 384, 288, 41904, 0.0, 0.0, 192.0, 144.0, 95.25, 132.25},
         Batch20261129NavSpec{8200, "data/scene_nav_bin/current_maps/map08200/pc08200-hd8-20261128", 400, 240, 13520, 0.0, 11.484375, 176.9140625, 108.515625, 60.25, 188.25},
         Batch20261129NavSpec{19000, "data/scene_nav_bin/current_maps/map19000/pc19000-hd8-20261128", 320, 320, 22503, 0.0, 0.0, 160.0, 160.0, 122.25, 76.75}

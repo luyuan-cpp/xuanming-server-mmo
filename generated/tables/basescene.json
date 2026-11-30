@@ -223,6 +223,13 @@
    "spawn_x": 62.25,
    "spawn_y": 56.25,
    "spawn_z": 0.0
+  },
+  {
+   "id": 24,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/wuming-town/wuming-town-20261128-hd8/scene.bin",
+   "spawn_x": 86.25,
+   "spawn_y": 108.25,
+   "spawn_z": 0.0
   }
  ]
 }

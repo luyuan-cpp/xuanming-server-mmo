@@ -1,0 +1,60 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 200.0,
+    "height": 240.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.05859375,
+    "width": 191.953125,
+    "height": 239.94140625
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 9828.0,
+    "height": 12285.0
+  },
+  "referenceWidth": 11320,
+  "referenceHeight": 14150,
+  "walkmaskColumns": 400,
+  "walkmaskRows": 480,
+  "spawnWorld": {
+    "x": 108.25,
+    "y": 0.0,
+    "z": 86.25
+  },
+  "schemaVersion": 2,
+  "key": "wuming-town",
+  "sceneId": 24,
+  "name": "无名小镇",
+  "revision": "wuming-town-20261128-hd8",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/wuming-town/wuming-town-20261128-hd8/spring/09239de4ca7a65d74a812dae5d10af48a0a23c99f961aae1a1608b47fcbea922/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2560,
+    "height": 3072
+  },
+  "layoutSha256": "09239de4ca7a65d74a812dae5d10af48a0a23c99f961aae1a1608b47fcbea922",
+  "layoutDerivation": "delivery-runtime-layout-2560x3072-rgb",
+  "sourceImageCommit": "c6cb94c298fd555e83b0e3c93f680a7d67fb733b",
+  "sourceMasterPath": "designs/map41-wuming-town-festivals-20261128-hd8/spring/map.png",
+  "sourceMasterSha256": "d8c6a53b30bc42faaa8d0622c6ab3e7a208c024f06741927cc859a379502e4f7",
+  "sourceMasterBytes": 243328627,
+  "navigationPlanPath": "Docs/VerificationEvidence/wuming-town-20261128-hd8/navigation-plan.json",
+  "navigationPlanSha256": "b97e2f4dca50974c7a51e1fdafba47cedd2cf8814d9d6074ca3e0a97369a873e",
+  "navigationSha256": "be8cf15d7fd494d317f830f374e74097b65981102ee844e1a82944b92e14e407",
+  "walkmaskSha256": "c23444e6e473ca249a5b8871e2682b6125fd39031b08030ab14900a4f08f61ba",
+  "walkmaskPackedSha256": "9ed6efd50aef7cce9a9bde85b44bde959ad802ab95049a0002bcf8756d309fb2",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 28140,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

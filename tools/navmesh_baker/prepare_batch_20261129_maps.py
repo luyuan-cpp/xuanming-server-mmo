@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""校验并烘焙 2026-11-29 批次双节正式地图（2 八景岛 / 11 轩辕坟二层 / 12 荷风水榭 / 13 玄潮泽 / 14 听竹里 / 15 云隐仙府 / 16 宫观阶台 / 22 轩辕坟三层 / 23 北海沙滩 / 8000 / 8200 / 19000）的服务端严格导航（MSET + FMASK + SHA256）。"""
+"""校验并烘焙 2026-11-29 批次双节正式地图（2 八景岛 / 11 轩辕坟二层 / 12 荷风水榭 / 13 玄潮泽 / 14 听竹里 / 15 云隐仙府 / 16 宫观阶台 / 22 轩辕坟三层 / 23 北海沙滩 / 24 无名小镇 / 8000 / 8200 / 19000）的服务端严格导航（MSET + FMASK + SHA256）。"""
 from __future__ import annotations
 
 import argparse
@@ -31,6 +31,7 @@ BATCH_SPECS = [
     {"key": "palace-gallery", "sceneId": 16, "revision": "palace-gallery-20261129-v001", "hasAlpha": False, "cs": 0.125},
     {"key": "xuanyuan-tomb-f3", "sceneId": 22, "revision": "xuanyuan-tomb-f3-20261128-v003", "hasAlpha": True, "cs": 0.125},
     {"key": "beihai-beach", "sceneId": 23, "revision": "beihai-beach-20261128-v001", "hasAlpha": False, "cs": 0.125},
+    {"key": "wuming-town", "sceneId": 24, "revision": "wuming-town-20261128-hd8", "hasAlpha": False, "cs": 0.125},
     {"key": "map08000", "sceneId": 8000, "revision": "pc08000-taiji-20261129-v001", "hasAlpha": False, "cs": 0.125},
     {"key": "map08200", "sceneId": 8200, "revision": "pc08200-hd8-20261128", "hasAlpha": False, "cs": 0.0625},
     {"key": "map19000", "sceneId": 19000, "revision": "pc19000-hd8-20261128", "hasAlpha": False, "cs": 0.125},

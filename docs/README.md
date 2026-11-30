@@ -490,6 +490,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [skill-book-wanted-order-trade-escrow.md](design/skill-book-wanted-order-trade-escrow.md) — 悬赏求书迁 go/trade 托管合同与未学书架上限(数据覆写审计 r2 第 4 轮 craft#1、#2)
 - [summit-snow-scene18000-nav-20261128.md](design/summit-snow-scene18000-nav-20261128.md) — 18000 山顶雪区（`summit-snow` / 场景 18000）双版服务端导航与联机配表接入设计方案
 - [waterwheel-courtyard-scene20000-nav-20261128.md](design/waterwheel-courtyard-scene20000-nav-20261128.md) — 水车庭院（`waterwheel-courtyard` / 场景 20000）双版服务端导航与联机配表接入设计方案
+- [wuming-town-scene24-nav-20261130.md](design/wuming-town-scene24-nav-20261130.md) — 无名小镇（场景 24，`wuming-town`）双节高清地图四仓全量接入与严格导航设计
 - [xuanyuan-tomb-f1-and-map19002-nav-20261128.md](design/xuanyuan-tomb-f1-and-map19002-nav-20261128.md) — 轩辕坟一层（场景 10）与地图 19002（场景 19002）双节接入与严格导航设计（2026-11-28）
 - [yunxiao-palace-scene8-nav-20261128.md](design/yunxiao-palace-scene8-nav-20261128.md) — 云霄天宫（`yunxiao-palace` / 场景 8）双版服务端导航与联机配表接入设计方案
 

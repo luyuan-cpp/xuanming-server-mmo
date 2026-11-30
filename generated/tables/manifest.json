@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "schema_digest": "0fbe086829d8fe21",
-  "version": 128,
-  "content_digest": "a4ec573e719f804bb30c733632726294dea2a2fc5c626a3c6dddd4ea252e9065",
-  "generated_at": "2026-11-30T04:32:45Z",
+  "version": 129,
+  "content_digest": "54bc5751c42e2c2ad4faa4857bbf3fcb9f2ff7308ebbb3296c6210b6e552a267",
+  "generated_at": "2026-11-30T07:10:26Z",
   "source_rev": {
-    "commit": "ed066b9553d6fb110518ac439f0fe807e6be86e5",
+    "commit": "41a1510dae51935d0230b539fff9ab4d83a06e4f",
     "data_dirty": true
   },
   "table_count": 84,
@@ -339,24 +339,24 @@
       "name": "BaseScene",
       "hot_reload": false,
       "ids_permanent": false,
-      "rows": 32,
+      "rows": 33,
       "source": {
         "file": "BaseScene.xlsx",
-        "size": 6334,
-        "sha256": "73c71c08594e8fc0ea5cee86d35d1d384883a595fc178330bc1c367d12033df7"
+        "size": 6376,
+        "sha256": "f60a3f2b72033aaf407109725345e89dd2e33136b49b781b9c8c5aa34f3673e9"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "basescene.json",
-          "size": 5856,
-          "sha256": "7cc2c00e53fb6363020be3e4cd21340eaac26ef8526082e877273febb5b71073"
+          "size": 6040,
+          "sha256": "3ad356c2046c70d3012e1aa9097b519602a66a099f7ce75d6017ba68d33df28c"
         },
         {
           "kind": "binary",
           "file": "basescene.pb",
-          "size": 3148,
-          "sha256": "21815e4f38648c5090d8e68fca1d58af50a5cd998691b8188f4514ca4b214065"
+          "size": 3250,
+          "sha256": "119d4b36dd41cb599a2e2f8128043b9446b1baf231692fbe80e0cd3369d05dcb"
         }
       ]
     },
@@ -2064,24 +2064,24 @@
       "name": "World",
       "hot_reload": false,
       "ids_permanent": false,
-      "rows": 27,
+      "rows": 28,
       "source": {
         "file": "World.xlsx",
-        "size": 5210,
-        "sha256": "e88566fa9557346d53343bd0b03fef8baf1fa13cd80f985dcbab937068fe97cc"
+        "size": 5223,
+        "sha256": "955f197e6815f00add1e126722bb397ff1680b86a9334d0c0ae8576ec9c580db"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "world.json",
-          "size": 1126,
-          "sha256": "ce3160bffb63403815eed33b80044684ac99a463c465bb34ddb5c0704a1cdcd7"
+          "size": 1166,
+          "sha256": "93d9aeba00d21bd8f342447c2b02ce002581262e751b79dca39d536878292fcc"
         },
         {
           "kind": "binary",
           "file": "world.pb",
-          "size": 190,
-          "sha256": "d1dde064e4de7e4e95786122201574351b059750091b81c35c961672038199a9"
+          "size": 196,
+          "sha256": "6906d6ba1738d8c5e4fc21c0068faa6347bb71471144dbdf0233166f8fa7ba15"
         }
       ]
     },
