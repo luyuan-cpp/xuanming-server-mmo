@@ -175,6 +175,27 @@ spec:
               scene 日志 metric=jianghu_duel_fee_overdue 给出 player_id 与 battle_id,按 battle_id 核对 match_battle_completion。
             runbook_url: docs/planning/battle-jianghu-grudge-duel-phase1-implementation-plan.md
 
+        # 普通生死状待退银两按「COMPLETE 且结算已在本实体应用过」清掉、不退(缺陷兜底)。健康时恒 0,出现一次就要人核对。
+        - alert: SceneJianghuDuelFeeConsumedAfterAppliedSettlement
+          expr: |
+            sum by (namespace) (increase(scene_battle_freeze_events_total{event="duel_fee_consumed_after_applied"}[10m])) > 0
+            or
+            sum by (namespace) (
+              scene_battle_freeze_events_total{event="duel_fee_consumed_after_applied"}
+              unless scene_battle_freeze_events_total{event="duel_fee_consumed_after_applied"} offset 10m
+            ) > 0
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }} 的 scene 把普通生死状待退银两按已消耗清掉了"
+            description: >-
+              过去 10 分钟约 {{ $value | printf "%.0f" }} 次。结算按生死状路径应用时本该同帧消耗待退标记,标记还在只可能是缺陷;
+              复核按「COMPLETE 且结算已在本实体应用过」清掉、不退,免得玩家永远开不了普通战书。判反了玩家就少退 500 银两。
+              scene 日志 metric=jianghu_duel_fee_consumed_after_applied_settlement 给出 player_id、battle_id 与金额,
+              按 battle_id 核对 match_battle_completion 与这名玩家的收件箱账本:这一局确实打完并按生死状结算过就不用动,否则按金额补发并查缺陷。
+            runbook_url: docs/planning/battle-jianghu-grudge-duel-phase1-implementation-plan.md
+
         # scene 向 match 查 SQL 终局持续查不到(没发出去之外的:传输失败、回包验签不过、带内 retry),续冻会一直拖到上限。
         - alert: SceneBattleTerminalQueryUnknown
           expr: |

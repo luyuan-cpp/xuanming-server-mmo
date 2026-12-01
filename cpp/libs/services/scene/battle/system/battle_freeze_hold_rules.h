@@ -89,6 +89,9 @@ namespace battle_freeze_hold
 		kExpiredReleased, // FIGHTING 到期照常解冻:ABORT / 没有可裁决原件 / 本地已应用 / 组件缺身份(metric=battle_freeze_expired)
 		kItemHoldOverdue, // 冻结已不在,这一局的道具预留越过「复核时刻 + 续冻上限」仍没收尾,每局每 10 分钟一次(metric=battle_item_hold_overdue)
 		kDuelFeeOverdue,  // 同上,普通生死状预扣的银两还没退还、也没被结算消耗(metric=jianghu_duel_fee_overdue)
+		// 终局回答 COMPLETE、结算已在本实体应用过,待退标记却还在:按已消耗清掉、不退(缺陷兜底)。判反了玩家就少退 500,
+		// 计数让告警叫人按日志核对(metric=jianghu_duel_fee_consumed_after_applied_settlement,日志在 player_jianghu.cpp)。
+		kDuelFeeConsumedAfterApplied,
 
 		kCount
 	};
@@ -96,6 +99,7 @@ namespace battle_freeze_hold
 	inline constexpr const char* kFreezeHoldEventNames[] = {
 		"held_complete", "held_unknown", "cap_reached", "query_lost", "held_pending",
 		"prepare_expired", "expired_released", "item_hold_overdue", "duel_fee_overdue",
+		"duel_fee_consumed_after_applied",
 	};
 	static_assert(std::size(kFreezeHoldEventNames) == static_cast<std::size_t>(FreezeHoldEvent::kCount),
 				  "kFreezeHoldEventNames 与 FreezeHoldEvent 逐项对应");

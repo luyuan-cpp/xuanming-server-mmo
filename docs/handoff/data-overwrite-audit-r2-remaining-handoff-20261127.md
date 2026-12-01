@@ -111,12 +111,17 @@ diff 的终点一律用 HEAD：当时没提交的测试和设计稿，是后来�
    - 要改的是 `go/trade/internal/commerce/manual_plan.go`。当时它和双人复核会话的改动冲突，所以没做；11-27 核对，该文件已没有在途改动。
    - 双人复核的定案不改：规则只在后台流水里，批准号就是幂等键，OPS 只有一张目录。
    - **2026-11-27 已做（未编译）**：`manual_plan.go` 的 `planPartial` 放开人民币寄售交付腿的缺口补发（托管扣款腿的部分扣出仍拒绝）；`rmb.go` 的 `planRmb` 交付阶段沿 `currentLeg` 判结局，补发没到账转人工（`final_credit_failed`，可再 `reissue`），不走退款。用例 `TestPartialRmbDeliveryReissuesTheShortfallAndNeverRefunds`，五项在 `jubaozhai-market.md` §16.1「trade 侧的出口」。验证：`cd go/trade; go build ./...; go test ./internal/commerce/ -run 'TestPartial|TestFailedCredits|TestRedirect' -count=1 -v`，再跑 `go test ./internal/commerce/ -count=1`；真库 `COMMERCE_TEST_DSN` + `COMMERCE_REQUIRE_TIDB=1` 跑 `TestTiDBRmbCancelRefusesManualContractAfterPaidDeliveryWentPartial` 不回归。
-7. 第 4 轮单 §7.1～§7.4「剩余与取舍」里别的条目也逐条过一遍。例如：开战入口没有走完整请求路径的集成用例；`PrepareBattle` 把复核时刻传给 `CommitPrepareSilverFee` 这一处没有直接单测。
+7. 第 4 轮单 §7.1～§7.4「剩余与取舍」里别的条目也逐条过一遍。例如：开战入口没有走完整请求路径的集成用例；`PrepareBattle` 把复核时刻传给 `CommitPrepareSilverFee` 这一处没有直接单测。**2026-11-30 已做（新电脑，Opus 5.5，负责人放行；未编译、未运行）**：
+   - 两处补用例：`go/guild/internal/logic/war_start_integration_test.go`（`-tags integration`，真 MySQL + miniredis + 抓包的 match 替身，6 个用例钉 r2-gw#1 各分支），C++ `PlayerBattleSettlementTest.JianghuSilverWritPrepareStampsTheFeeWithTheFightingFreezeExpiry`（走完整 `PrepareBattle`，钉复核时刻 = FIGHTING 冻结到期时刻）。
+   - 逐条结论：多数已在所属设计稿写明（16 分钟退款、`GetRoleFenceState`、30 天常量、过户后照常入账、启动校验只看启动时刻、孤表、取消丢失要等复核、合并复核今天不会真合并）；帮战「灵脉主人帮成员主动点外帮不动旗」补写进 `guild-play-v2-implementation-plan.md` §1 代价与边界。
+   - 两条按缺陷修：①「过户仍清待退标记、不退」——`NormalizeOwnerRevision` 不再清待退字段，标记随角色走（与道具预留一致；Java 原本如此）；②「`ConsumePendingSilverFee` 判反只有 ERROR」——新事件 `duel_fee_consumed_after_applied` + 告警 `SceneJianghuDuelFeeConsumedAfterAppliedSettlement`（Java 已登记待做）。五项在生死状设计稿「问题 5」「问题 6」。
+   - 验证（交 Gemini）：`bag_test.exe --gtest_filter=PlayerJianghuTest.*:BattleSilverFeeReviewTest.*:BattleFreezeHoldMetrics.*:PlayerBattleSettlementTest.JianghuSilverWritPrepareStampsTheFeeWithTheFightingFreezeExpiry` 全绿（先编 `scene.vcxproj` 再编 `bag_test`）；`pwsh -NoProfile -File tools/scripts/tests/battle_settlement_alerts_contract.tests.ps1` 全 `[PASS]`；`promtool check rules deploy/k8s/battle-settlement-alerts.yaml`；`cd go/guild; gofmt -l internal/; go vet -tags integration ./internal/logic/`，设 `GUILD_TEST_MYSQL_DSN` 跑 `go test -tags integration ./internal/logic -run TestWarStartIntegration -count=1 -v` 全 PASS、不得 SKIP。
 
 ### 3.4 选角页回选上限的用例（客户端仓，只加用例，不改产品代码）
 
 - 全文在总入口 `new-computer-start-here-handoff-20261127.md` §3.1（11-27 从 review-suggestions 交接单 §8 移过去）：要钉的行为、用例步骤、可以抄的夹具都写了。做完在那边与本节都标状态。
 - 它不依赖上面各项，在第 5 轮查找之前做完即可。写完在那一节标状态。
+- 状态：见总入口 §3.1 的状态行（两边只做一次）。
 
 ## 4. 文档（每改一条同批写，不留到最后）
 

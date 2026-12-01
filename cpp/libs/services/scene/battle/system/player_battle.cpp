@@ -4032,7 +4032,11 @@ void PlayerBattleSystem::OnBattleHoldAndFeeTerminalAnswer(const uint64_t playerI
 	if (answer == battle_freeze_hold::TerminalAnswer::kComplete && IsBattleSettlementAppliedHere(player, battleId))
 	{
 		// COMPLETE 的结算已在本实体应用过、不会再来:还在的待退标记按已消耗处理(缺陷兜底,ConsumePendingSilverFee 的说明)。
-		(void)PlayerJianghuSystem::ConsumePendingSilverFee(player, battleId);
+		// 清掉不退:判反了玩家就少退 500,所以每清一次都计数,告警叫人按 metric=jianghu_duel_fee_consumed_after_applied_settlement 核对。
+		if (PlayerJianghuSystem::ConsumePendingSilverFee(player, battleId))
+		{
+			CountFreezeHoldEvent(battle_freeze_hold::FreezeHoldEvent::kDuelFeeConsumedAfterApplied);
+		}
 		return;
 	}
 	// COMPLETE(结算迟早到:从预留里扣、消耗待退标记)、PENDING、UNKNOWN:都留着,下一拍再问。

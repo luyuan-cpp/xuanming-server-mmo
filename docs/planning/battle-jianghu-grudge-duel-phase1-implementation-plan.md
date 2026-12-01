@@ -302,10 +302,10 @@ PrepareBattle（发起方队长，普通战书）
 退还（RefundPendingSilverFee，出口 1 / 2 / 4 共用）：
   标记不是这一局 → 什么都不做（幂等）；玩家此刻不可改（player_mutability）→ 什么都不做，标记留给复核；
   AddCurrency(TX_JIANGHU_DUEL_REFUND) 成功 → 同一帧清三个字段 + 关键进度存盘；失败 → 标记留着 + ERROR，复核下一拍重试
-另一个清标记的点：角色官方过户（NormalizeOwnerRevision，沿用原策略，不退）。
+角色官方过户（NormalizeOwnerRevision）只清旧号主的战败印记与洒脱徽记，不清待退标记：标记随角色走，照常经上面四个出口收尾（2026-11-30 起，问题 5）。
 ```
 
-「最终一定退」：标记在存档里，跨重登、换节点不丢；只要 SQL 终局落定为 ABORT 或确认没有可裁决原件，复核就会在玩家可改的某一拍退掉。「最多退一次」：退还与清标记是同一帧的内存改动、随同一次存档提交；所有出口都只认「标记是这一局」，先到的出口退掉之后，后到的出口（重复的回答、迟到的取消、作废结算）都看不到标记。match 不再有第二条通道（§2 问题 3）。
+「最终一定退」：标记在存档里，跨重登、换节点、角色过户都不丢；只要 SQL 终局落定为 ABORT 或确认没有可裁决原件，复核就会在玩家可改的某一拍退掉。「最多退一次」：退还与清标记是同一帧的内存改动、随同一次存档提交；所有出口都只认「标记是这一局」，先到的出口退掉之后，后到的出口（重复的回答、迟到的取消、作废结算）都看不到标记。match 不再有第二条通道（§2 问题 3）。
 
 ### 2. 问题与定案
 
@@ -323,7 +323,7 @@ PrepareBattle（发起方队长，普通战书）
   - 旧局的取消丢失时，这名玩家要等旧局复核退款（约在旧局 `deadline_ms` + 120 秒之后的第一拍，match 可用时）才能再开普通生死状，期间发起会在备战时被拒（金帖档、应战、其他玩法不受影响）。match 不可用时复核一直按「未知」留着，钱不丢，只是晚退；越过「复核时刻 + 15 分钟」每 10 分钟一行 ERROR `metric=jianghu_duel_fee_overdue`。
   - 资格预检 `CheckJianghuDuelEligibility` 2026-11-27 起同样判「旧局未结清」：发起方的待退标记还在时回 `payer_silver_fee_pending = true`，match 直接回 `kJianghuDuelSilverFeePending`，不再让对方应战之后才在备战时作废（本节「问题 4」）。
   - 玩家不在本节点、或此刻不可改（交接 / 退出中 / 没有归属围栏）时不复核，下次加载后接着；reaper 每拍多扫一遍 `PlayerJianghuComp`（每个在线玩家都有），只比一个字段，30 秒一次。
-  - 两样的复核时刻按构造相同，合并之后回答同时收尾两样；若以后有路径单独改其中一个时刻，要同步改合并逻辑。
+  - 两样的复核时刻按构造相同，合并之后回答同时收尾两样；若以后有路径单独改其中一个时刻，要同步改合并逻辑。`PrepareBattle` 把这个时刻交给 `CommitPrepareSilverFee` 这一处，2026-11-30 起由 `PlayerBattleSettlementTest.JianghuSilverWritPrepareStampsTheFeeWithTheFightingFreezeExpiry` 走完整备战钉住（复核时刻 = FIGHTING 口径的冻结到期时刻，不是备战期限、也不是裸的 `deadline_ms`）。
 
 #### 问题 2：先清标记再入账，入账失败就丢钱；不判玩家可改；作废结算走同一函数而收件箱照记 APPLIED（r2-jh#1 附带）
 
@@ -354,6 +354,31 @@ PrepareBattle（发起方队长，普通战书）
 - **被否决的做法**：复用 `payer_has_sufficient_fee = false`，玩家会看到「银两不足」，与事实不符；让 scene 回整体 `error_message`，match 会把它当成「资格校验暂不可用」并打 ERROR 日志，也是错的原因。
 - **代价与边界**：多一个协议字段与一条客户端可见的 tip（Tip 表改了要同步客户端）；预检到备战之间旧局恰好结清的，备战照常通过，只是这一次预检多拒了一次，玩家稍后重下即可；预检本来就不是提交点，备战与提交两处的拒绝照旧兜底。
 
+#### 问题 5：角色官方过户把待退银两清掉不退（2026-11-30 补，数据覆写审计 r2 剩余单 §3.3 第 7 条，未编译）
+
+- **问题（触发时序）**：① 发起方队长下普通战书，备战扣 500、写待退标记；② 取消没送到在线实体（问题 1 的场景），PREPARING 冻结在备战期限被 reaper 摘掉，标记留着等终局复核（复核时刻 = 截止 + 120 秒）；③ 冻结一摘，角色就能挂上官方角色交易（交易冻结只等 `InBattleComp` 摘掉，不看待退标记），交易冻结期间玩家不可改、复核不动；④ 成交之后新号主上线，第一次改江湖组件（免战开关、清印记）或那一局的作废结算到达时，`NormalizeOwnerRevision` 见 owner_revision 变了，连同三个待退字段一起清掉；⑤ 复核再也看不到标记，这 500 既没退也没被结算消耗，凭空没了。这与本节「最终一定退」、robot 冒烟「每局 500 恰好扣一次，并恰好退一次或被结算消耗一次」的口径矛盾；原先的流程图只写了「沿用原策略，不退」，没有理由。
+- **方案**：`NormalizeOwnerRevision` 只清旧号主的社交痕迹（战败印记、洒脱徽记），不清待退标记。标记随角色走：照常由取消、作废、终局复核退给这名角色，或被那一局的结算消耗；结算路径（`PrepareBattleSettlement`）里的同一次归一也不再动它。用例 `PlayerJianghuTest.OwnerTransferKeepsThePendingSilverFeeAndClearsOnlyTheSocialMarks`：过户后印记与徽记清掉、标记原样，作废结算照常算出 500，退还只退一次。
+- **为什么这样选**：流通银两是角色身上的资产，随角色过户；预扣的 500 只是角色余额被暂押的一部分，与同一局的战斗道具预留同性质 —— 预留加载时不看 owner_revision，过户之后照样在、由终局复核释放；帮战待入账也按「目标」口径照常补给过户后的角色（[guild-play-v2-implementation-plan.md](guild-play-v2-implementation-plan.md) §8）。原注释「防止新号主替旧号主背仇」说的是战败印记这类社交痕迹，钱不是仇。改动只删一行清理，标记的写、清、复核规则都不变。
+- **被否决的做法**：
+  - 交易冻结等待待退标记结清再冻（像等 `InBattleComp` 摘掉那样）：卖家能拿回自己的 500，最公平；但交易冻结要多一个等待条件和结清时的重放触发点，结清又依赖 match 的终局回答，match 不可用时角色一直挂不上交易。为最多 500 银两改交易状态机不值得。
+  - 过户时当场退给角色再清标记：那一局的终局还没定，COMPLETE 的结算晚到就找不到标记、白打一局（问题 1「到点不查终局直接退」被否决的同一理由）。
+  - 维持清掉不退：钱凭空消失，也让「最终一定退」多一个例外。
+- **代价与边界**：
+  - 这 500 最终落在过户之后的角色上：卖家在挂牌之前就已被扣，退给谁卖家都拿不回；要让卖家拿回只能走上面被否决的「交易等结清」。
+  - 标记在的这段时间新号主开不了普通战书（资格预检提示「上一场普通战书的银两还在退还或结算中」，金帖档不受影响）；复核时刻早在成交之前就过了，成交后新号主第一次在线、可改的那一拍复核就会去问。
+  - 只改 C++ 版。Java 版 2026-11-27 起也是 scene 单通道 + 待退标记（Java 仓 `PARITY.md`「数据覆写审计 r2 第 4 轮批 V、W、X」第 5 条），过户归一 `JianghuService.normalizeExpired` 本来就只清战败印记与洒脱徽记、不动待退标记，已有等价实现，不另登记。
+
+#### 问题 6：缺陷兜底「清掉不退」只有日志（2026-11-30 补，数据覆写审计 r2 剩余单 §3.3 第 7 条，未编译）
+
+- **问题**：终局回答 COMPLETE、结算已在本实体应用过而待退标记还在时，复核按已消耗清掉、不退（问题 2 的缺陷兜底，`ConsumePendingSilverFee`）。「结算已应用」的判断若判反了，玩家就少退 500；而这一支只打一行 ERROR `metric=jianghu_duel_fee_consumed_after_applied_settlement`，没有指标、没有告警，没人会去看。
+- **方案**：复核调用点按 `ConsumePendingSilverFee` 的返回值计数（真的清掉了才计），事件 `duel_fee_consumed_after_applied` 追加进 `battle_freeze_hold::FreezeHoldEvent` 与名表，随 `scene_battle_freeze_events_total{event}` 导出；`deploy/k8s/battle-settlement-alerts.yaml` 加 warning 规则 `SceneJianghuDuelFeeConsumedAfterAppliedSettlement`（10 分钟增量 > 0，带新序列一支），描述里写明按 battle_id 核对 `match_battle_completion` 与收件箱账本、确属误判就按金额补发并查缺陷。契约测试 `battle_settlement_alerts_contract.tests.ps1` 钉住名表、规则与「按返回值计数」；`BattleSilverFeeReviewTest.CompleteAppliedHereConsumesALeftoverFeeWithoutARefund` 断言计数恰好加 1。
+- **为什么这样选**：这一支健康时恒为 0，出现一次就说明有缺陷或误判，正是该叫人的信号；与 2026-11-27 起「告警信号一律导出成指标、由 Prometheus 评估」的口径一致，计数挂在已有的 reaper 事件族上，不新开指标族。
+- **被否决的做法**：
+  - 改成不清、一直留着等人工：玩家会永远开不了普通战书（问题 2 选兜底的原因）。
+  - 改成清掉并退款：标记还在的原因不明，结算若确实按生死状路径消耗过（只是标记没清），退款就是多给 500；不确定时宁可少退、告警叫人补，不自动多给。
+  - 只写 LogQL 值班查询：Loki ruler 没接线，值班查询不会自己响（11-27 已把同类查询全部改成 PromQL）。
+- **代价与边界**：多一个事件名与一条告警规则；告警只说明「发生过」，要不要补发由人按日志里的 player_id、battle_id 与金额核对决定。同节里另一条「清掉不退」的 ERROR `metric=jianghu_duel_fee_marker_invalid`（标记金额不合法）只可能来自坏数据（`CommitPrepareSilverFee` 只写合法金额），这次不另加告警。
+
 ### 3. 持久字段与兼容
 
 - `PlayerJianghuComp.pending_silver_fee_review_after_ms = 13`（`uint64`，Unix 毫秒），PROFILE 组随 `player_database.jianghu_component`（字段 37）落库；加载 `emplace` 整份拷贝、存盘 `CopyFrom`，不用改加载器。按 [mixed-version-persist-field-protection.md](../design/mixed-version-persist-field-protection.md) §3.1：台账 `proto/persist_schema_gen.txt` 由生成器维护，当前是 `state=bootstrap`、没有封存，生成时追加一行 `1=PlayerJianghuComp#13 optional uint64 pending_silver_fee_review_after_ms`（引导期并入世代 1），不手改台账；`PlayerJianghuComp` 是可携带类型，往返一致性测试（`PersistRoundTripTest`）按描述符自动覆盖新字段，不用改夹具。
@@ -369,7 +394,7 @@ PrepareBattle（发起方队长，普通战书）
 | `metric=jianghu_duel_fee_refund_failed` | ERROR | 入账失败，标记留着，复核下一拍重试 |
 | `metric=jianghu_duel_fee_pending_other_battle` | WARN | 别的局未结清，新的普通战书备战被拒（`where=commit` 是提交点复核） |
 | `metric=jianghu_duel_fee_overdue` | ERROR | 越过「复核时刻 + 15 分钟」仍没收尾，每 10 分钟一行 |
-| `metric=jianghu_duel_fee_consumed_after_applied_settlement` | ERROR | COMPLETE 已应用而标记还在（缺陷兜底），清掉不退 |
+| `metric=jianghu_duel_fee_consumed_after_applied_settlement` | ERROR | COMPLETE 已应用而标记还在（缺陷兜底），清掉不退；2026-11-30 起同一处计数 `scene_battle_freeze_events_total{event="duel_fee_consumed_after_applied"}`，告警 `SceneJianghuDuelFeeConsumedAfterAppliedSettlement`（问题 6） |
 | `metric=jianghu_duel_fee_marker_invalid` | ERROR | 标记金额不合法（坏数据），清掉不退 |
 
 告警：同一处计数导出为 `scene_battle_freeze_events_total{event="duel_fee_overdue"}`，PromQL 规则 `SceneJianghuDuelFeeOverdue`（`deploy/k8s/battle-settlement-alerts.yaml`，warning，含处置说明；2026-11-27 起，取代原来登记在 `asset-channel-alerts.yaml` 的 LogQL 值班查询，那条已删：Loki ruler 没接线，值班查询不会自己响，导出成指标之后由 Prometheus 直接评估）。按局排查仍看日志 `metric=jianghu_duel_fee_overdue` 里的 player_id 与 battle_id。

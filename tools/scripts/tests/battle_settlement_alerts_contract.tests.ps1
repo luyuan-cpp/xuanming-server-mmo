@@ -1,4 +1,4 @@
-#requires -Version 7
+﻿#requires -Version 7
 <#
 .SYNOPSIS
     战斗结算收尾告警的契约测试(2026-11-27,asset-channel-alerts.yaml 头注释里的 LogQL 值班查询改 PromQL)。
@@ -70,6 +70,7 @@ $script:Rules = Read-RepoText -RelativePath 'cpp/libs/services/scene/battle/syst
 $script:PlayerBattle = Read-RepoText -RelativePath 'cpp/libs/services/scene/battle/system/player_battle.cpp'
 $script:TerminalQuery = Read-RepoText -RelativePath 'cpp/libs/services/scene/battle/system/battle_terminal_query.cpp'
 $script:MailOutbox = Read-RepoText -RelativePath 'cpp/libs/services/scene/player/system/player_mail_outbox.cpp'
+$script:PlayerJianghu = Read-RepoText -RelativePath 'cpp/libs/services/scene/player/system/player_jianghu.cpp'
 $script:RoomManager = Read-RepoText -RelativePath 'cpp/nodes/battle/logic/battle_room_manager.cpp'
 $script:SceneMain = Read-RepoText -RelativePath 'cpp/nodes/scene/main.cpp'
 $script:BattleMain = Read-RepoText -RelativePath 'cpp/nodes/battle/main.cpp'
@@ -98,6 +99,7 @@ $script:ExpectedGroups = [ordered]@{
         'SceneBattleFreezeHoldCapReached'       = 'warning'
         'SceneBattleItemHoldOverdue'            = 'warning'
         'SceneJianghuDuelFeeOverdue'            = 'warning'
+        'SceneJianghuDuelFeeConsumedAfterAppliedSettlement' = 'warning'
         'SceneBattleTerminalQueryUnknown'       = 'warning'
         'SceneBattleSettlementItemGuidShortage' = 'warning'
         'SceneMailOutboxStuck'                  = 'warning'
@@ -108,6 +110,7 @@ $script:CounterRules = [ordered]@{
     'SceneBattleFreezeHoldCapReached'       = @{ Series = 'scene_battle_freeze_events_total{event="cap_reached"}'; Log = 'battle_freeze_hold_cap_reached'; Threshold = '' }
     'SceneBattleItemHoldOverdue'            = @{ Series = 'scene_battle_freeze_events_total{event="item_hold_overdue"}'; Log = 'battle_item_hold_overdue'; Threshold = '' }
     'SceneJianghuDuelFeeOverdue'            = @{ Series = 'scene_battle_freeze_events_total{event="duel_fee_overdue"}'; Log = 'jianghu_duel_fee_overdue'; Threshold = '' }
+    'SceneJianghuDuelFeeConsumedAfterAppliedSettlement' = @{ Series = 'scene_battle_freeze_events_total{event="duel_fee_consumed_after_applied"}'; Log = 'jianghu_duel_fee_consumed_after_applied_settlement'; Threshold = '' }
     'SceneBattleTerminalQueryUnknown'       = @{ Series = 'scene_battle_terminal_query_unknown_total'; Log = 'battle_terminal_query_unknown'; Threshold = '20' }
     'SceneBattleSettlementItemGuidShortage' = @{ Series = 'scene_battle_settlement_item_guid_shortage_total'; Log = 'battle_settlement_item_guid_shortage'; Threshold = '' }
     'SceneMailOutboxStuck'                  = @{ Series = 'scene_mail_outbox_stuck_total'; Log = 'mail_outbox_stuck'; Threshold = '' }
@@ -118,7 +121,7 @@ Write-Host ''
 Write-Host '=== battle_settlement_alerts_contract ==='
 
 Test-Case '夹具:C++ 导出的指标族与名表;采集回调由 scene / battle main 登记' {
-    Assert-Equal -Expected 'held_complete,held_unknown,cap_reached,query_lost,held_pending,prepare_expired,expired_released,item_hold_overdue,duel_fee_overdue' `
+    Assert-Equal -Expected 'held_complete,held_unknown,cap_reached,query_lost,held_pending,prepare_expired,expired_released,item_hold_overdue,duel_fee_overdue,duel_fee_consumed_after_applied' `
         -Actual ($script:FreezeEvents -join ',') -Because 'kFreezeHoldEventNames 的取值与顺序(告警按名字读,改名要同步本文件与告警)'
     Assert-Match -Text $script:Rules -Pattern 'static_assert\(std::size\(kFreezeHoldEventNames\) == static_cast<std::size_t>\(FreezeHoldEvent::kCount\)' -Because '名表与枚举同长'
     Assert-Equal -Expected 'no_secret,invalid_entry,sign_failed,signature_rejected,mail_rejected' -Actual ($script:StuckReasons -join ',') -Because 'kStuckReasonNames 的取值与顺序'
@@ -129,10 +132,10 @@ Test-Case '夹具:C++ 导出的指标族与名表;采集回调由 scene / battle
     }
     Assert-Match -Text $script:PlayerBattle -Pattern '(?s)WriteBattleFreezeMetrics\(prometheus_text::Writer& writer\).*?battle_freeze_hold::kFreezeHoldEventNames\[i\]' -Because 'event 标签取自名表'
     foreach ($top in @('requested', 'cannot_help')) {
-        Assert-Match -Text $script:PlayerBattle -Pattern ('\{\{"top_up", "{0}"\}\}' -f $top) -Because "top_up=$top 以样本导出"
+        Assert-Match -Text $script:PlayerBattle -Pattern ([regex]::Escape('{{"top_up", "' + $top + '"}}')) -Because "top_up=$top 以样本导出"
     }
     foreach ($kind in @('invalid', 'missing', 'member_mismatch')) {
-        Assert-Match -Text $script:RoomManager -Pattern ('\{\{"kind", "{0}"\}\}' -f $kind) -Because "kind=$kind 以样本导出"
+        Assert-Match -Text $script:RoomManager -Pattern ([regex]::Escape('{{"kind", "' + $kind + '"}}')) -Because "kind=$kind 以样本导出"
     }
     Assert-Match -Text $script:SceneMain -Pattern '(?m)^\s*PlayerBattleSystem::RegisterMetrics\(\);' -Because 'scene main 不登记采集回调,指标不存在、告警永远不响'
     Assert-Match -Text $script:SceneMain -Pattern '(?m)^\s*PlayerMailOutboxSystem::RegisterMetrics\(\);' -Because 'scene main 要登记待寄邮件的采集回调'
@@ -157,6 +160,12 @@ Test-Case '计数口径:每处同名日志都有一次计数(与原来按日志�
         Assert-Match -Text $script:PlayerBattle -Pattern ('(?s)metric={0} player_id=.{{0,700}}?CountFreezeHoldEvent\(battle_freeze_hold::FreezeHoldEvent::{1}\);' -f [regex]::Escape($pair.Log), $pair.Enum) `
             -Because "$($pair.Enum) 与 metric=$($pair.Log) 在同一分支里"
     }
+    # 待退银两按已消耗清掉(缺陷兜底):日志在 player_jianghu.cpp 的 ConsumePendingSilverFee 里,只在真的清掉时回 true;
+    # 计数在 player_battle.cpp 唯一的调用点按返回值计,一次清掉恰好一次计数。
+    $consumeBody = [regex]::Match($script:PlayerJianghu, '(?s)bool PlayerJianghuSystem::ConsumePendingSilverFee\(.*?\n\}').Value
+    Assert-Match -Text $consumeBody -Pattern '(?s)metric=jianghu_duel_fee_consumed_after_applied_settlement player_id=.*?ClearPendingSilverFee\(\*comp\);.*?return true;' -Because '清掉那一支先打日志,再回 true'
+    Assert-Equal -Expected 1 -Actual (Get-LiteralCount -Text $script:PlayerBattle -Literal 'PlayerJianghuSystem::ConsumePendingSilverFee(') -Because 'ConsumePendingSilverFee 只有一个调用点'
+    Assert-Match -Text $script:PlayerBattle -Pattern '(?s)if \(PlayerJianghuSystem::ConsumePendingSilverFee\(player, battleId\)\)\s*\{\s*CountFreezeHoldEvent\(battle_freeze_hold::FreezeHoldEvent::kDuelFeeConsumedAfterApplied\);\s*\}' -Because '按返回值计数:没清掉(标记不是这一局、玩家不可改)不计'
     # 近期战斗结果:计数紧挨在日志前一行。
     foreach ($pair in @(@{ Log = 'battle_result_record_missing'; Enum = 'kRecordMissing' }, @{ Log = 'battle_result_duplicate'; Enum = 'kDuplicate' },
             @{ Log = 'battle_result_lines_truncated'; Enum = 'kLinesTruncated' }, @{ Log = 'battle_result_recorded'; Enum = 'kRecorded' },

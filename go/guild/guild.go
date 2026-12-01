@@ -40,6 +40,7 @@ import (
 	base "proto/common/base"
 	kafkapb "proto/contracts/kafka"
 	pb "proto/guild"
+	matchpb "proto/match"
 	rfpb "proto/role_fence"
 	"schemamigrate"
 	"shared/buildinfo"

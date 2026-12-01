@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Unified Go micro-service launcher for local Windows development.
 
@@ -1336,6 +1336,26 @@ function Invoke-PlanInstances {
     [IO.File]::WriteAllText($InstancePlanOutput, (ConvertTo-Json -InputObject ([object[]]$instances) -Depth 4), [Text.UTF8Encoding]::new($false))
 }
 
+function Reserve-SqlBootCatalogPorts {
+    param([hashtable]$ReservedPorts)
+    $catalogPath = [Environment]::GetEnvironmentVariable('MMORPG_SQL_BOOT_CATALOG', 'Process')
+    if ([string]::IsNullOrWhiteSpace($catalogPath) -or -not (Test-Path -LiteralPath $catalogPath -PathType Leaf)) { return }
+    $catalog = Read-MaintenanceJson -Path $catalogPath
+    foreach ($key in $catalog.Keys) {
+        $entry = $catalog[$key]
+        if ($null -eq $entry -or -not $entry.Contains('runtimeConfigFile')) { continue }
+        $cfgFile = [string]$entry['runtimeConfigFile']
+        if ([string]::IsNullOrWhiteSpace($cfgFile) -or -not (Test-Path -LiteralPath $cfgFile -PathType Leaf)) { continue }
+        $listen = [string](Get-YamlScalar -Path $cfgFile -KeyPath 'ListenOn').Value
+        if ($listen -cmatch '^(?:\[[0-9A-Fa-f:]+\]|[A-Za-z0-9_.-]+):(?<port>[1-9][0-9]{0,4})$') {
+            $port = [int]$Matches.port
+            if (-not $ReservedPorts.ContainsKey($port)) {
+                $ReservedPorts[$port] = [string]$key
+            }
+        }
+    }
+}
+
 function Invoke-Start {
     param(
         [switch]$UseExe
@@ -1354,8 +1374,9 @@ function Invoke-Start {
         Write-Host "No services to launch." -ForegroundColor Yellow
         return
     }
-    # 包括未请求的已运行实例,分批启动同样不能抢走其初始化阶段的端口。
+    # 包括未请求的已运行实例与本轮 SQL boot catalog 已规划端口，分批启动不能抢走其他实例端口。
     Reserve-RunningInstancePorts -Pids $pids -ReservedPorts $reservedPorts
+    Reserve-SqlBootCatalogPorts -ReservedPorts $reservedPorts
 
     if ($NoTier) {
         # Legacy parallel path: launch every instance back-to-back, then wait

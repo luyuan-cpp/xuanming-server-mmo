@@ -555,7 +555,8 @@ FIGHTING 的 `battle:lock` 从开局起就活到续冻上限之后,结算一直�
 - **冻结已不在的预留**由 scene 的 reaper 每 30 秒复核:到了冻结到期时刻、玩家此刻可改,就向 match 查 SQL 终局,ABORT / NO_ORIGINAL 释放,
   COMPLETE / PENDING / UNKNOWN 留着,**没有上限**。越过「冻结到期 + 15 分钟」仍没收尾,每 10 分钟一行 ERROR `metric=battle_item_hold_overdue`,
   同一处计数 `scene_battle_freeze_events_total{event="item_hold_overdue"}`,告警 `SceneBattleItemHoldOverdue`(`deploy/k8s/battle-settlement-alerts.yaml`;
-  续冻到上限是同文件的 `SceneBattleFreezeHoldCapReached`,普通生死状待退银两超期是 `SceneJianghuDuelFeeOverdue`)。
+  续冻到上限是同文件的 `SceneBattleFreezeHoldCapReached`,普通生死状待退银两超期是 `SceneJianghuDuelFeeOverdue`,
+  待退银两按已消耗清掉不退(缺陷兜底,要人核对)是 `SceneJianghuDuelFeeConsumedAfterAppliedSettlement`)。
 - **处置**:按日志里的 `battle_id` 查结算为什么没到,走本节上面的步骤 —— 发件箱积压看下面「Match 个人结算首投积压」;
   条目已在收件箱而整笔延后看上面的原因表(两包都满而没能改投邮件时,让玩家腾位、取回临时格);match 查不到看 `battle_terminal_query_unknown` 的处置。
   结算一应用,预留随之释放,不需要人工放。

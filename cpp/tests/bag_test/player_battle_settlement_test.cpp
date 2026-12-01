@@ -3710,6 +3710,9 @@ TEST(BattleLockContract, WriteLandsLockAndCtxTogetherAndResendIsIdempotent) {
 // ============================================================================
 #include "proto/common/component/player_network_comp.pb.h"  // PlayerSessionSnapshotComp:组快照先解析 gate 路由
 #include "services/scene/player/system/player_level_rules.h"
+#include "proto/common/component/player_jianghu_comp.pb.h"  // 普通战书待退银两标记:备战扣款时写下的终局复核时刻
+#include "services/scene/player/comp/player_key_progress_save_comp.h"  // 预扣银两请求 1 秒内落盘的节流标记
+#include "table/code/jianghurule_table.h"  // 普通战书的银两价钱与玩法开关
 
 namespace {
 
@@ -3809,6 +3812,78 @@ TEST_F(PlayerBattleSettlementTest, SnapshotBuffRoundsFollowTheRemainingTime) {
     ASSERT_EQ(1, snapshot.buffs_size()) << "已到点的不带";
     EXPECT_EQ(1u, snapshot.buffs(0).buff_id());
     EXPECT_EQ(1u, snapshot.buffs(0).remain_rounds()) << "还剩不到 5 秒折 1 回合,不按表里的 12 秒折 2 回合";
+}
+
+// 普通生死状战书(r2-jh#1)预扣的 500 银两,与同一局的战斗道具预留共用一个终局复核时刻:FIGHTING 口径的冻结到期时刻
+// (FreezeExpiresAtMs(false, deadline_ms, ·) = deadline_ms + 终局提交宽限 + 收件箱投递余量)。PrepareBattle 只算一次,
+// 同时交给 PlaceHold 与 CommitPrepareSilverFee;冻结不在而标记还在时,reaper 过了这个时刻对这一局只发一次 SQL 终局查询,
+// 一个回答同时收尾两样(ReviewBattleHoldsAndFees)。错传成备战期限或裸的 deadline_ms,复核会在终局还没落定时就开查、
+// 拿到「还没有终局」只能空等,或者把正常进行的一局按没有原件退款。
+// 本条走完整的 PrepareBattle,钉住传给 CommitPrepareSilverFee 的就是这个时刻(第 4 轮单 §7.3「剩余与取舍」原先没有直接单测的那一处)。
+// 普通战书局的快照不带道具(满血蓝隔离局清空 items),所以这里只有银两一样;两样合并复核由 battle_freeze_hold_test.cpp 盯。
+TEST_F(PlayerBattleSettlementTest, JianghuSilverWritPrepareStampsTheFeeWithTheFightingFreezeExpiry) {
+    JianghuRuleTableManager::Instance().Load();
+    auto& registry = tlsEcs.actorRegistry;
+    // 能组出快照的最小玩家(同 SnapshotLevelIsTheCappedLevelAndTheStoredLevelIsCarried),加江湖组件与 1200 银两。
+    registry.emplace<LevelComp>(player).set_level(50);
+    registry.emplace<PlayerUint32Comp>(player);
+    registry.emplace<PlayerProfileComp>(player);
+    registry.emplace<PlayerSkillListComp>(player);
+    registry.emplace<PlayerPetComp>(player);
+    auto& bags = registry.emplace<PlayerBagsComp>(player);
+    for (auto& bag : bags.bags) bag.SetPlayerGuid(Guid{playerId});
+    registry.emplace<PlayerSessionSnapshotComp>(player).set_gate_session_id(kSnapshotLevelSessionId);
+    registry.emplace<PlayerJianghuComp>(player);
+    ASSERT_EQ(kSuccess, CurrencySystem::AddCurrency(player, kCurrencyGold, 1200));
+
+    // 备战期限与战斗期限错开:备战期限、裸 deadline_ms、冻结到期时刻三个候选两两不同,传错哪一个都能看出来。
+    constexpr uint64_t kBattleId = 85001;
+    const uint64_t nowMs = TimeSystem::NowMillisecondsUTC();
+    auto request = MakePrepareRequest(playerId, kBattleId);
+    request.set_prepare_deadline_ms(nowMs + 60000);
+    request.set_deadline_ms(nowMs + 300000);
+    request.set_match_mode(static_cast<uint32_t>(match::MATCH_MODE_JIANGHU_DUEL));
+    auto* fee = request.mutable_jianghu_duel_fee();
+    fee->set_duel_invite_id(85101);
+    fee->set_writ_tier(static_cast<uint32_t>(match::JIANGHU_WRIT_TIER_SILVER));
+    fee->set_silver_cost(500);
+
+    PrepareBattleResponse response;
+    {
+        // 备战成功会走到写锁:不连 Redis,观察点记下这一发,重试当场放弃。
+        ScopedLockScriptRecorder recorder;
+        PlayerBattleSystem::PrepareBattle(request, response);
+        EXPECT_EQ(1u, LockScriptCount("write_lock"));
+        // 预扣是存档资产数据,要求 1 秒内落盘(挂上关键进度存盘)。断言之后摘掉节流组件:夹具的 loop 拆除时会跑一轮,
+        // 定时器按 Guid 回查不到它就不存盘 —— 单测不连存储,不让它真去存。这一段不用 ASSERT:提前返回会把组件留给定时器。
+        if (const auto* keySave = registry.try_get<PlayerKeyProgressSaveComp>(player); keySave != nullptr) {
+            EXPECT_TRUE(keySave->armed);
+            registry.remove<PlayerKeyProgressSaveComp>(player);
+        } else {
+            ADD_FAILURE() << "预扣银两之后应挂上关键进度存盘";
+        }
+    }
+
+    ASSERT_EQ(0u, response.error_message().id());
+    ASSERT_TRUE(response.has_snapshot());
+    EXPECT_TRUE(response.jianghu_silver_fee_charged());
+    const auto* inBattle = registry.try_get<InBattleComp>(player);
+    ASSERT_NE(nullptr, inBattle);
+    EXPECT_EQ(kBattleId, inBattle->battle_id());
+    EXPECT_EQ(IN_BATTLE_STATE_PREPARING, inBattle->state());
+
+    const auto& jianghu = registry.get<PlayerJianghuComp>(player);
+    EXPECT_EQ(kBattleId, jianghu.pending_silver_fee_battle_id());
+    EXPECT_EQ(500u, jianghu.pending_silver_fee_amount());
+    EXPECT_EQ(700u, CurrencySystem::GetBalance(player, kCurrencyGold));
+
+    // reaper 判 FIGHTING 冻结到期用的就是这个式子:待退银两的复核时刻要与它相同。
+    const uint64_t fightingFreezeExpiryMs =
+        PlayerBattleSystem::FreezeExpiresAtMs(/*preparing=*/false, inBattle->deadline_ms(), inBattle->prepare_deadline_ms());
+    EXPECT_EQ(fightingFreezeExpiryMs, jianghu.pending_silver_fee_review_after_ms())
+        << "复核时刻是冻结到期时刻(FIGHTING 口径),与同一局的道具预留共用";
+    EXPECT_NE(request.prepare_deadline_ms(), jianghu.pending_silver_fee_review_after_ms()) << "不是备战期限";
+    EXPECT_GT(jianghu.pending_silver_fee_review_after_ms(), request.deadline_ms()) << "要留出终局提交宽限与收件箱投递余量";
 }
 
 }  // namespace

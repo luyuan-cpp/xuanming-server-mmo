@@ -455,6 +455,56 @@ TEST_F(PlayerJianghuTest, DefeatMarkOverwriteRevengeClearAndOwnerRevisionFence)
 	EXPECT_FALSE(view.has_active_defeat_mark());
 }
 
+// 角色官方过户(owner_revision 10 -> 11)只清旧号主的社交痕迹(战败印记、洒脱徽记),普通战书的待退银两随角色走:
+// 那 500 是从这名角色身上预扣的钱,过户时清掉不退就凭空没了(2026-11-30,数据覆写审计 r2 第 4 轮单 §7.3「剩余与取舍」;
+// 与同一局的战斗道具预留一致 —— 预留过户后照样在,由终局复核释放)。过户之后照常退给这名角色、只退一次。
+TEST_F(PlayerJianghuTest, OwnerTransferKeepsThePendingSilverFeeAndClearsOnlyTheSocialMarks)
+{
+	ASSERT_EQ(kSuccess, CurrencySystem::AddCurrency(player, kCurrencyGold, 1200));
+	auto &comp = tlsEcs.actorRegistry.get<PlayerJianghuComp>(player);
+	comp.set_owner_revision(10);
+	comp.set_defeat_mark_expires_at_ms(kNowMs + 1800000ULL);
+	comp.set_defeat_mark_winner_id(kOpponentCaptainId);
+	comp.set_defeat_mark_battle_id(57001);
+	comp.set_clear_badge_expires_at_ms(kNowMs + 1800000ULL);
+	comp.set_clear_badge_style_id(1);
+	ASSERT_EQ(kSuccess, PlayerJianghuSystem::CommitPrepareSilverFee(player, 57002, 500, kNowMs + 60000));
+	ASSERT_EQ(700u, CurrencySystem::GetBalance(player, kCurrencyGold));
+
+	// 过户之后第一次改江湖组件(这里借免战开关)时按新的 owner_revision 归一。
+	tlsEcs.actorRegistry.get<PlayerRoleAdmissionComp>(player).ownerRevision = 11;
+	JianghuProfileView view;
+	ASSERT_EQ(kSuccess, PlayerJianghuSystem::SetRefuseStrangers(player, true, kNowMs, view));
+	EXPECT_EQ(11u, comp.owner_revision());
+	EXPECT_EQ(0u, comp.defeat_mark_expires_at_ms()) << "旧号主的战败印记清掉";
+	EXPECT_EQ(0u, comp.clear_badge_expires_at_ms()) << "旧号主的洒脱徽记清掉";
+	EXPECT_EQ(57002u, comp.pending_silver_fee_battle_id()) << "待退银两随角色走";
+	EXPECT_EQ(500u, comp.pending_silver_fee_amount());
+	EXPECT_EQ(kNowMs + 60000, comp.pending_silver_fee_review_after_ms());
+
+	// 那一局的结算按同一次归一读标记:作废时照常退。PrepareBattleSettlement 里的归一也不再清它。
+	BattleSettlementData voided;
+	voided.set_battle_id(57002);
+	voided.set_player_id(kPlayerId);
+	voided.set_match_mode(match::MATCH_MODE_JIANGHU_DUEL);
+	voided.set_outcome(BATTLE_OUTCOME_VOID);
+	PlayerJianghuComp cand;
+	bool changed = false;
+	uint32_t goldWrit = 0;
+	uint64_t silverRefund = 0;
+	ASSERT_EQ(kSuccess, PlayerJianghuSystem::PrepareBattleSettlement(
+		player, comp, voided, kNowMs + 5000, cand, changed, goldWrit, &silverRefund));
+	EXPECT_EQ(500u, silverRefund) << "过户之后到达的作废结算照常算出这 500";
+	EXPECT_EQ(0u, cand.pending_silver_fee_battle_id());
+
+	// 取消 / 作废 / 终局复核走的退还:退给这名角色,只退一次。
+	EXPECT_TRUE(PlayerJianghuSystem::RefundPendingSilverFee(player, 57002, "void_settlement"));
+	EXPECT_EQ(1200u, CurrencySystem::GetBalance(player, kCurrencyGold));
+	EXPECT_EQ(0u, comp.pending_silver_fee_battle_id());
+	EXPECT_FALSE(PlayerJianghuSystem::RefundPendingSilverFee(player, 57002, "void_settlement"));
+	EXPECT_EQ(1200u, CurrencySystem::GetBalance(player, kCurrencyGold));
+}
+
 TEST_F(PlayerJianghuTest, ClearDefeatMarkSilverAndCharmIdempotent)
 {
 	ASSERT_EQ(kSuccess, CurrencySystem::AddCurrency(player, kCurrencyGold, 2500));

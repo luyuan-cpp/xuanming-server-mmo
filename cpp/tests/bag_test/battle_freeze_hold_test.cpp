@@ -1316,15 +1316,19 @@ TEST_F(BattleSilverFeeReviewTest, CompleteAppliedHereConsumesALeftoverFeeWithout
 {
     ASSERT_NO_FATAL_FAILURE(ChargeFee(kSyntheticDeadlineMs));
     ASSERT_NO_FATAL_FAILURE(RecordInboxDecision(1, player_inbox::PLAYER_INBOX_OUTCOME_APPLIED, kBattleId));
+    const uint64_t consumedBefore = CountOf(FreezeHoldEvent::kDuelFeeConsumedAfterApplied);
 
     PlayerBattleFreezeHoldTestAccess::ReapExpiredFreezes(kSyntheticDeadlineMs + 1);
     ASSERT_EQ(1u, gTerminalQueries.size());
     ASSERT_TRUE(AnswerOldestQuery(TerminalAnswer::kComplete));
     EXPECT_FALSE(FeePending());
     EXPECT_EQ(1000u - kSilverFee, Silver()) << "打过的这一局不退";
+    EXPECT_EQ(consumedBefore + 1, CountOf(FreezeHoldEvent::kDuelFeeConsumedAfterApplied))
+        << "清掉不退是缺陷兜底:计一次,告警叫人核对(2026-11-30)";
 
     PlayerBattleFreezeHoldTestAccess::ReapExpiredFreezes(kSyntheticDeadlineMs + 1 + kReaperTickMs);
     EXPECT_TRUE(gTerminalQueries.empty());
+    EXPECT_EQ(consumedBefore + 1, CountOf(FreezeHoldEvent::kDuelFeeConsumedAfterApplied)) << "收尾之后不再计";
 }
 
 // FIGHTING 冻结到期、终局 ABORT:冻结、道具预留与待退银两在同一个回答里一起收尾。
@@ -1355,6 +1359,7 @@ TEST(BattleFreezeHoldMetrics, EveryEventIsExportedUnderItsPinnedName)
     const std::vector<std::string_view> expected = {
         "held_complete", "held_unknown", "cap_reached", "query_lost", "held_pending",
         "prepare_expired", "expired_released", "item_hold_overdue", "duel_fee_overdue",
+        "duel_fee_consumed_after_applied",
     };
     const std::vector<std::string_view> names(std::begin(battle_freeze_hold::kFreezeHoldEventNames),
                                               std::end(battle_freeze_hold::kFreezeHoldEventNames));

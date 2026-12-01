@@ -620,7 +620,9 @@ scene 侧客户端在 `battle_terminal_query.{h,cpp}`:随机挑一个就绪的 m
 4. 查询只读,多副本并发安全:任一 match 副本读同一份 SQL;每个玩家的冻结只由持有它的 scene 节点处置(单写者)。
 
 **指标。** scene 进程内计数 `PlayerBattleSystem::FreezeHoldEventCount`(held_complete / held_pending / held_unknown / cap_reached / query_lost,
-2026-11-27 补 prepare_expired / expired_released / item_hold_overdue / duel_fee_overdue,reaper 的每种处置都有计数),
+2026-11-27 补 prepare_expired / expired_released / item_hold_overdue / duel_fee_overdue,reaper 的每种处置都有计数;
+2026-11-30 补 duel_fee_consumed_after_applied:普通生死状待退银两按「COMPLETE 且结算已在本实体应用过」清掉不退的缺陷兜底,
+告警 `SceneJianghuDuelFeeConsumedAfterAppliedSettlement`,五项见江湖生死状实施计划「问题 6」),
 经 scene 的 Prometheus 出口导出为 `scene_battle_freeze_events_total{event}`(`WriteBattleFreezeMetrics`,名表 `kFreezeHoldEventNames`)。
 每次计数伴随一条同名结构化日志,带 player_id / battle_id 供排查。
 

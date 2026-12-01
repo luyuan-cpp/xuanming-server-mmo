@@ -112,7 +112,7 @@ void ClearBadgeFields(PlayerJianghuComp &comp)
 	comp.set_clear_badge_style_id(0);
 }
 
-// 待退标记的三个字段总是一起写、一起清(预扣时写,退还 / 结算消耗 / 过户时清)。
+// 待退标记的三个字段总是一起写、一起清(预扣时写,退还 / 结算消耗时清;过户不清,见 NormalizeOwnerRevision)。
 void ClearPendingSilverFee(PlayerJianghuComp &comp)
 {
 	comp.set_pending_silver_fee_battle_id(0);
@@ -128,10 +128,12 @@ void NormalizeOwnerRevision(PlayerJianghuComp &comp, uint64_t currentOwnerRev)
 	}
 	if (comp.owner_revision() != 0 && comp.owner_revision() != currentOwnerRev)
 	{
-		// 官方角色过户换手后清空旧号主战败印记、洒脱徽记与未结银两痕迹，防止新号主替旧号主背仇。
+		// 官方角色过户换手后清空旧号主的战败印记与洒脱徽记，防止新号主替旧号主背仇。
+		// 普通战书的待退银两不清:那 500 是从这名角色身上预扣的钱,与角色的余额、同一局的战斗道具预留一样随角色走,
+		// 照常由取消 / 作废 / 终局复核退给这名角色,或被那一局的结算消耗(数据覆写审计 r2 第 4 轮单 §7.3,2026-11-30;
+		// 原先在这里清掉不退,那 500 就凭空没了)。
 		ClearDefeatMarkFields(comp);
 		ClearBadgeFields(comp);
-		ClearPendingSilverFee(comp);
 	}
 	comp.set_owner_revision(currentOwnerRev);
 }
