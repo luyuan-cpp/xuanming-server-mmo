@@ -136,3 +136,56 @@ func TestPurgeTiDBRemovedRoleDeletesPersonalRowsAndReleasesReports(t *testing.T)
 		require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_spectator_head WHERE player_id=?", removed), "意图全终结之后请求头一起删")
 	}
 }
+
+// 删角收尾清他的天墉生死状恩怨录(docs/design/account-deletion.md §6.2,2026-11-30):他自己的宿敌行与交手摘要整删;
+// 别人恩怨录里指向他的镜像行只清名字,胜负与交手摘要照留 —— 包括他自己那边已经裁掉、对方还留着的那一行
+// (按 peer_player_id 索引找,不靠他自己的宿敌行回查);按局记的入账闸门保留;别人之间的恩怨不动。再清一次没有可清的,照样成功。
+func TestPurgeTiDBRemovedRoleDeletesGrudgesAndClearsHisNameInOtherLists(t *testing.T) {
+	ctx, s := pendingStore(t)
+	const removed, rival, trimmedRival, bystander = uint64(21), uint64(22), uint64(23), uint64(24)
+	// 他自己的恩怨录只剩 rival 一位:trimmedRival 已被他按「最近 50 位」裁掉,对方那边还留着他。
+	insertPendingFixture(t, s, "match_grudge_relation", &pb.MatchGrudgeRelationRecord{PlayerId: removed, OwnerRevision: 7, PeerPlayerId: rival, PeerName: "在役名家", Wins: 1, LastBattleMs: 300})
+	insertPendingFixture(t, s, "match_grudge_log", &pb.MatchGrudgeLogRecord{PlayerId: removed, OwnerRevision: 7, PeerPlayerId: rival, BattleId: 931, OutcomeForSelf: 1, TotalRounds: 5, FinishedMs: 300})
+	insertPendingFixture(t, s, "match_grudge_relation", &pb.MatchGrudgeRelationRecord{PlayerId: rival, OwnerRevision: 3, PeerPlayerId: removed, PeerName: "注销角色", Losses: 1, LastBattleMs: 300})
+	insertPendingFixture(t, s, "match_grudge_log", &pb.MatchGrudgeLogRecord{PlayerId: rival, OwnerRevision: 3, PeerPlayerId: removed, BattleId: 931, OutcomeForSelf: 2, TotalRounds: 5, FinishedMs: 300})
+	insertPendingFixture(t, s, "match_grudge_relation", &pb.MatchGrudgeRelationRecord{PlayerId: trimmedRival, OwnerRevision: 1, PeerPlayerId: removed, PeerName: "注销角色", Wins: 2, LastBattleMs: 100})
+	insertPendingFixture(t, s, "match_grudge_relation", &pb.MatchGrudgeRelationRecord{PlayerId: rival, OwnerRevision: 3, PeerPlayerId: bystander, PeerName: "路人甲", Draws: 1, LastBattleMs: 200})
+	insertPendingFixture(t, s, "match_grudge_applied", &pb.MatchGrudgeAppliedRecord{BattleId: 931, AppliedMs: 300})
+	// 生死状冷却:他发起的(同目标冷却行与每日计数行)随他删;对方对他的冷却行是对方的数据,只有 id 与时刻,不动。
+	insertPendingFixture(t, s, "match_jianghu_duel_cooldown", &pb.MatchJianghuDuelCooldownRecord{ChallengerPlayerId: removed, TargetPlayerId: rival, CooldownUntilMs: 900})
+	insertPendingFixture(t, s, "match_jianghu_duel_cooldown", &pb.MatchJianghuDuelCooldownRecord{ChallengerPlayerId: removed, DayKey: 20261130, DailyUnmatchedCount: 2})
+	insertPendingFixture(t, s, "match_jianghu_duel_cooldown", &pb.MatchJianghuDuelCooldownRecord{ChallengerPlayerId: rival, TargetPlayerId: removed, CooldownUntilMs: 900})
+	fencetest.Seed(t, ctx, s.DB, removed, "seller", 7)
+	participant, err := rolefence.NewParticipantServer(s.DB, RoleFencePending, RoleFencePurge, matchPurgeSecret)
+	require.NoError(t, err)
+	tombstone := &rfpb.RoleFenceState{PlayerId: removed, OwnerRevision: 8, Version: 2, HomeZone: 1}
+
+	for round := 0; round < 2; round++ {
+		matchPurge(t, ctx, participant, tombstone)
+		require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_grudge_relation WHERE player_id=?", removed), "他自己的宿敌行整删")
+		require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_grudge_log WHERE player_id=?", removed), "他自己的交手摘要整删")
+		for _, mirror := range []struct {
+			owner, revision uint64
+			wins, losses    uint32
+		}{{owner: rival, revision: 3, losses: 1}, {owner: trimmedRival, revision: 1, wins: 2}} {
+			var name string
+			var wins, losses uint32
+			require.NoError(t, s.DB.QueryRowContext(ctx,
+				"SELECT peer_name,wins,losses FROM match_grudge_relation WHERE player_id=? AND owner_revision=? AND peer_player_id=?",
+				mirror.owner, mirror.revision, removed).Scan(&name, &wins, &losses), "镜像行留着: owner=%d", mirror.owner)
+			require.Empty(t, name, "对方恩怨录里他的名字清空: owner=%d", mirror.owner)
+			require.Equal(t, mirror.wins, wins, "对方的胜负照留: owner=%d", mirror.owner)
+			require.Equal(t, mirror.losses, losses, "对方的胜负照留: owner=%d", mirror.owner)
+		}
+		require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_grudge_log WHERE player_id=? AND peer_player_id=?", rival, removed),
+			"对方的交手摘要照留(只有他的 player_id,没有名字)")
+		var bystanderName string
+		require.NoError(t, s.DB.QueryRowContext(ctx,
+			"SELECT peer_name FROM match_grudge_relation WHERE player_id=? AND owner_revision=3 AND peer_player_id=?", rival, bystander).Scan(&bystanderName))
+		require.Equal(t, "路人甲", bystanderName, "别人之间的恩怨不动")
+		require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_grudge_applied WHERE battle_id=931"), "按局记的入账闸门保留")
+		require.Zero(t, countRows(t, s, "SELECT COUNT(*) FROM match_jianghu_duel_cooldown WHERE challenger_player_id=?", removed), "他发起的冷却与每日计数整删")
+		require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM match_jianghu_duel_cooldown WHERE challenger_player_id=? AND target_player_id=?", rival, removed),
+			"对方对他的冷却行不动")
+	}
+}

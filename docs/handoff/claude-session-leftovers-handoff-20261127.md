@@ -21,6 +21,11 @@
   3. 写代码，配单测。真库用例照 match、guild 现有 TiDB 用例的写法。
   4. §6.2 补三行，写明理由。PROGRESS 追加一条，写进 Gemini 要跑的命令。Java 只登记。
 - **完成标准**：代码和用例写完，§6.2 已补，PROGRESS 已追加，Gemini 跑绿。
+- **状态（2026-11-30，新电脑，Opus 5.5 负责人放行）：代码、用例、§6.2 已写，未生成、未编译、未运行，只剩 Gemini 验证。** 复核结论：疑点 1、3 属实，另查出 `match_jianghu_duel_cooldown`（他发起的冷却与每日计数）同样没清（Java 版清了）。定案：match 本人的恩怨录、交手摘要、冷却整删，别人恩怨录里指向他的镜像行只清名字（新加 `match_grudge_relation(peer_player_id)` 索引找全，启动核对登记）；guild 恩怨墙按两帮共有的对局历史保留（同 `guild_war_battle` 先例：墙上只有名字没有 player_id，按人找不到）。五项在 `docs/design/account-deletion.md` §6.2「天墉生死状恩怨数据补进清单」；Java 差「镜像行找全」一处，已登记 `PARITY.md`。验证命令（交 Gemini，仓库根，串行）：
+  1. `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run -ConfigPath tools/proto_generator/protogen/etc/proto_gen.no-unity.yaml`（`match_authority.proto` 只改了表索引选项，不进客户端）；通过标准：`go/proto/match/match_authority.pb.go` 有差异、`robot/vendor` 不涉及这张表。
+  2. `cd go/match; gofmt -l internal/authority/role_fence_purge.go internal/authority/schema.go internal/authority/role_fence_purge_native_test.go internal/authority/schema_test.go` 无输出（同目录另有 5 个 HEAD 里原有的格式问题，不是本批）；`go build ./...`；`go vet ./internal/authority/`。
+  3. 真 TiDB（match 现有 native 用例的环境变量）：`go test ./internal/authority -run 'TestPurgeTiDBRemovedRole|TestTiDBCandidateIndexesRequire' -count=1 -v` 全 PASS、不得 SKIP；再跑 `go test ./internal/authority -count=1` 不回归。
+  4. 本地已有的 `match_grudge_relation` 要按迁移计划补 `peer_player_id` 索引或重建（迁移不给已存在的表补索引，缺了 match 启动核对拒绝接流）。
 
 ### 1.2 guild 人工终结的条件写 SQL 带上 `attempts`
 

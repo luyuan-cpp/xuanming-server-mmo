@@ -44,9 +44,14 @@
 | 5 | `login-queue-verification-handoff-20261126.md` §4 | 开闸：Claude Code 改常量与契约用例。前提是第 2、5、7 步全绿并写进 PROGRESS，且负责人确认 |
 | 6 | `claude-session-leftovers-handoff-20261127.md` | 旧电脑一个会话的剩余：账号注销没清江湖恩怨数据（只有那份单记着，r2 剩余单没收）；其余只给指向。做完按它 §3 删 |
 
+> **状态（2026-11-30，新电脑第一个会话，Opus 5.5，负责人放行）**：§1 开工核对已过（例外见下）。第 1 行 r2 剩余单的代码与文档全部写完（§3.3 第 7 条、§4 文档收口），只剩它 §5 交 Gemini 的验证与 §6 第 5 轮查找（第 5 轮开跑前要向负责人说明用量、拿到同意）；第 2 行用例已写（§3.1 状态行）；第 6 行代码与 §6.2 已写，只剩 Gemini 验证；第 3、4 行本来就只剩 Gemini；第 5 行等它的前提。本批全部未生成、未编译、未运行，命令在 PROGRESS 2026-11-30「换电脑接续 handoff」一条。
+> **§1 核对的例外**：子模块 `third_party/librdkafka`、`redis`、`sol2` 在 HEAD 里记的提交（11-11 快照写入）本机没有，`git submodule update` 跑不通；本机检出的是上游提交加本地补丁，11-30 编译通过。负责人 11-30 定「先不管，照常做」，留给负责人处理。图仓在新电脑上是 `F:\work\image`（不是 `D:`），本机落后 origin/main 48 个提交，这次没碰。
+
 ### 3.1 选角页回选上限的用例（11-27 从 review-suggestions 交接单 §8 移过来）
 
 负责人 11-27 定：换电脑由 Claude Code 写这条用例，Gemini 只编译、跑测。只加用例，不改产品代码。写完在本节标状态，并在 PROGRESS 追加一条。
+
+> **状态（2026-11-30）：用例已写，未编译、未运行，交 Gemini。** 新文件 `Assets/Tests/EditMode/Net/EnterGameReselectCapTests.cs`（`.meta` GUID `ff5fc87a8c3c446f9a2b0692dc03ce4e`，全仓无重复）：主用例 `EnterFailureReturnsToRoleSelectionThreeTimesThenTearsTheConnectionDown`（一共选 4 次、后 3 次带 `EnterRejectedReselectHint`、onError 一次、连接拆掉、`InGame` 为假、假 gate 只收到 4 次 EnterGame 且没有 LeaveGame / 重新 Login），对照 `RedirectLegTearsTheConnectionDownOnTheFirstEnterFailure`、`ShortReconnectTearsTheConnectionDownOnTheFirstEnterFailure`。没改产品代码；`EnterGameRoleSwitchFlowTests` 只改了类注释的一句指向。跑法照下面「跑（交 Gemini）」，EditMode 过滤加上 `EnterGameReselectCapTests`。r2 剩余单 §3.4 同一件事，那边只指向本节。
 
 - **要钉住的行为**（客户端仓 `Assets/Scripts/Game/GameClient.cs`，行号是 11-27 的，以代码为准）：
   - 选角循环在 `ConnectAndEnter` 里，约 1255–1305 行。EnterGame 受理之后服务端推进场失败（3023），`EnterGameAndWaitScene`（约 1452 行起）调 `onReselect(EnterRejectedReselectHint)` 回选角页。

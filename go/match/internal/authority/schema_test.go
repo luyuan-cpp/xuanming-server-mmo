@@ -124,6 +124,25 @@ func TestTiDBCandidateIndexesRequireSpectatorIntentPurgeIndex(t *testing.T) {
 	require.Contains(t, err.Error(), "match_spectator_intent")
 }
 
+// 删角收尾按 peer_player_id 找别人恩怨录里指向被删角色的镜像行(purgeJianghuGrudgesTx,2026-11-30);旧库迁移不补这条索引,
+// 缺了就是在清理事务里全表扫描,启动核对拒绝接流。
+func TestTiDBCandidateIndexesRequireGrudgePeerIndex(t *testing.T) {
+	s := testStore(t)
+	install := testInstall(t, s)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	require.NoError(t, s.CheckCandidateIndexes(ctx))
+	var index string
+	require.NoError(t, s.DB.QueryRowContext(ctx, "SELECT index_name FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name='match_grudge_relation' AND seq_in_index=1 AND column_name='peer_player_id' LIMIT 1").Scan(&index))
+	_, err := install.ExecContext(ctx, fmt.Sprintf("DROP INDEX `%s` ON match_grudge_relation", index))
+	require.NoError(t, err)
+
+	err = s.CheckCandidateIndexes(ctx)
+
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "match_grudge_relation")
+}
+
 // 剧本审核流水的保留期清理同样按 (reviewed_ms, 主键) 翻页,索引缺了每轮全表扫描,启动核对拒绝接流。
 func TestTiDBCandidateIndexesRequireBattleScriptReviewPurgeIndex(t *testing.T) {
 	s := testStore(t)

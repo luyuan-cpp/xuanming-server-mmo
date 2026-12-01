@@ -879,10 +879,12 @@ message MatchJianghuDuelCooldownRecord {
   uint64 updated_ms = 6;
 }
 
+// 第二个索引 peer_player_id(2026-11-30):删角收尾按它找出别人恩怨录里指向被删角色的镜像行,只清名字
+// (docs/design/account-deletion.md §6.2)。不能按他自己的宿敌行回查:两边各自只留最近 50 位,他裁掉的对手可能还留着他。
 message MatchGrudgeRelationRecord {
   option (OptionTableName) = "match_grudge_relation";
   option (OptionPrimaryKey) = "player_id,owner_revision,peer_player_id";
-  option (OptionIndex) = "player_id,owner_revision,last_battle_ms";
+  option (OptionIndex) = "player_id,owner_revision,last_battle_ms;peer_player_id";
   option (OptionTiDBNonclusteredPK) = true;
   option (OptionTiDBShardRowIDBits) = 4;
   option (OptionTiDBPreSplitRegions) = 4;

@@ -33,7 +33,7 @@ func Tables() []proto.Message {
 		&pb.MatchBattleCompletionRecord{}, &pb.MatchBattleSettlementSourceRecord{}, &pb.MatchRoleOccupancyRecord{},
 		&pb.MatchManualResolutionRecord{},                                  // 人工处置审计(2026-11-05,manual_abort.go)
 		&pb.MatchBattleReportRecord{}, &pb.MatchPlayerBattleReportRecord{}, // 战报回放(battle_report.go)
-		&pb.MatchTrialChallengeCardRecord{},                                // 试炼志 V3 好友约战帖(trial_challenge_card.go)
+		&pb.MatchTrialChallengeCardRecord{},                                   // 试炼志 V3 好友约战帖(trial_challenge_card.go)
 		&pb.MatchTacticalPuzzleRecord{}, &pb.MatchTacticalPuzzleClearRecord{}, // 万象残局坊 V1(tactical_puzzle.go)
 		&pb.MatchBattleScriptRecord{}, &pb.MatchBattleScriptReviewRecord{}, &pb.MatchBattleScriptLoadoutRecord{}, // 战斗剧本(battle_script.go)
 		&pb.MatchRankedSeasonRecord{}, &pb.MatchRankedPlayerPrefsRecord{}, &pb.MatchRankedPlayerSeasonRecord{}, &pb.MatchRankedRewardRecord{}, &pb.MatchRankedBattleRecord{}, &pb.MatchRankedRivalryRecord{}, &pb.MatchRankedFeaturedBuildRecord{}, // 论剑排位(ranked.go)
@@ -56,7 +56,7 @@ func Tables() []proto.Message {
 // match_battle_script_review 的索引同理,给审核流水的保留期清理用(PurgeExpiredBattleScriptReviews 按 (reviewed_ms, 主键) 翻页)。
 func (s *Store) CheckCandidateIndexes(ctx context.Context) error {
 	rows, err := s.DB.QueryContext(ctx, `SELECT table_name,index_name,column_name FROM information_schema.statistics
-		WHERE table_schema=DATABASE() AND table_name IN ('match_authority_ticket','match_challenge_invitation','match_direct_intent','match_formation','match_join_intent','match_ranked_battle','match_ranked_featured_build','match_ranked_rivalry','team_authority','team_invite_index','team_application_index','team_launch','team_launch_role','match_spectator','match_spectator_intent','match_battle_script_review')
+		WHERE table_schema=DATABASE() AND table_name IN ('match_authority_ticket','match_challenge_invitation','match_direct_intent','match_formation','match_join_intent','match_ranked_battle','match_ranked_featured_build','match_ranked_rivalry','team_authority','team_invite_index','team_application_index','team_launch','team_launch_role','match_spectator','match_spectator_intent','match_battle_script_review','match_grudge_relation')
 		ORDER BY table_name,index_name,seq_in_index`)
 	if err != nil {
 		return err
@@ -93,6 +93,7 @@ func (s *Store) CheckCandidateIndexes(ctx context.Context) error {
 		"match_spectator":             {"state,player_id", "updated_ms,player_id"},
 		"match_spectator_intent":      {"state,created_ms,player_id,request_high,request_low"},
 		"match_battle_script_review":  {"reviewed_ms,script_id,revision"},
+		"match_grudge_relation":       {"peer_player_id"}, // 删角收尾找别人恩怨录里指向他的镜像行(purgeJianghuGrudgesTx);缺了就在清理事务里全表扫描
 		"team_authority":              {"state,idle_expires_ms,team_id"},
 		"team_invite_index":           {"invitee_id,expires_ms,team_id"},
 		"team_application_index":      {"applicant_id,expires_ms,team_id"},

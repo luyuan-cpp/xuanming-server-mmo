@@ -20,15 +20,15 @@
 
 **最终结论（2026-11-06；11-10 补换视角查找第 2、3 轮）：**
 
-- 本轮共登记 50 个编号（第一至三波、第一轮 low 复核与换视角查找第 1～3 轮），**没有 high**。medium 12 条：r2-battle#1、r2-mz#1、r2-ps#1、r2-lc#1、r2-lc#2、r2-login#1、r2-guild#1、r2-match#1、r2-rr#5、r2-kc#1、r2-v1#1、r2-ps#11；其余 38 条 low。
-- **换视角查找**（§3.9～§3.11）：第 1 轮新 medium 2 条、low 3 条；第 2 轮新 low 2 条（r2-trade#1、r2-doc#1）；第 3 轮新 medium 1 条、low 1 条（r2-ps#11、r2-doc#2）。三轮都有新发现，按交接 §4.2 的 3 轮上限停止，没有达到「连续两轮无新发现」。11-10 新增的 4 条 11-12 都已落码（未编译）。
+- 本轮共登记 72 个编号。第一至三波、第一轮 low 复核与换视角查找第 1～3 轮 50 个，**没有 high**：medium 12 条（r2-battle#1、r2-mz#1、r2-ps#1、r2-lc#1、r2-lc#2、r2-login#1、r2-guild#1、r2-match#1、r2-rr#5、r2-kc#1、r2-v1#1、r2-ps#11），其余 38 条 low。换视角查找第 4 轮（2026-11-26，§3.12）17 个：high 3 条（r2-gw#1、r2-gw#2、r2-tn#1）、medium 6 条、low 8 条；修复时又查出 5 个（r2-gw#5～#8、r2-tn#3）。几乎都在 11-20 以后新加的玩法代码里。
+- **换视角查找**（§3.9～§3.11）：第 1 轮新 medium 2 条、low 3 条；第 2 轮新 low 2 条（r2-trade#1、r2-doc#1）；第 3 轮新 medium 1 条、low 1 条（r2-ps#11、r2-doc#2）。三轮都有新发现，当时按交接 §4.2 的 3 轮上限停止，没有达到「连续两轮无新发现」。11-10 新增的 4 条 11-12 都已落码（未编译）。之后负责人定继续跑：第 4 轮 11-26 跑完（§3.12），仍有新发现，第 5 轮等第 4 轮修完再开（r2 剩余单 §6）。
 - **处置结果**（逐条见 §5.0）：
   - 已修、仍成立：r2-gate#1、r2-sm#1/#2/#3、r2-ds#1、r2-lc#1/#2、r2-ps#2/#5/#8/#9 是 10 月修的；11-05～06 本会话又修了 r2-kc#1、r2-ps#6/#7、r2-mail#1/#2、r2-mm#1、r2-dcc#1、r2-battle#3、r2-v1#1 的残余窗口、r2-equip#1、r2-inbox#1（文档），以及不在本表编号体系里的 cpp-economy#2、handover-single-writer-v#1 的 scene_manager 侧、第一轮 §4 第 2、5、7（下游）、9、18、19、20、21 条、一致性保证图 §6.2 第 10 条和多集群 PITR 建角残留。
   - 其他会话修：r2-battle#2、r2-guild#1（「数据覆盖审计交接文档」）、r2-v1#1 主路径与 r2-v1#2（「全球经济系统代码审核」）、r2-ps#10（混版本持久化）。
   - 随迁移失效（机制已删）：r2-db#1/#2/#3、r2-rr#1~#5、r2-ps#1（go/db 侧）、r2-ps#3/#4、r2-low#1/#2（代码部分）、r2-login#1、r2-battle#1/#4、r2-mz#1/#2、r2-ds#2。
   - 负责人拍板：r2-match#1（10-23，首发开全球匹配）。
 - **独立评审查出并修掉的必修**共 8 处（R1、R2a、R2b、R3～R7 八轮，见 §6 收口段），其中 6 处会直接丢数据或给丢数据背书：排空框架把被保留期删掉、谁都没处理过的记录记成已结清；`ReleasePlayerName` 被拒时也写不可逆墓碑；奖励尝试上限让还能领几十天的奖励被提前放弃；临时格取回在战斗中被拒，延后的结算一直补不上；号段续段误报 buffers_full 导致结算永久延后；状态缺失的 FIGHTING 冻结永远解不了冻。
-- **仍开着**（2026-11-27 更新）：剩下的活全部列在 [r2 剩余工作交接单](../handoff/data-overwrite-audit-r2-remaining-handoff-20261127.md)，换电脑后由 Claude Code 照它做，Gemini 只跑生成、编译、测试。第 4 轮查找报 3 条 high、6 条 medium、8 条 low，修复时又查出 5 条（§3.12）。批 V、W、X，新查出的 5 条，以及其余 9 条（第 4 轮交接单 §6.1，悬赏求书只落了批 A）都已落码、未编译；批 X 已复核，批 V、W、新查出的 5 条与悬赏求书批 A 还要复核。还要写的有：悬赏求书批 C、批 B；guild 人工终结的条件写补比 `attempts`（早期各批 4 条遗留只剩这一处）；各批记下的顺带发现。11-19 评审的建议只剩选角页回选上限的用例（客户端，换电脑总入口 `docs/handoff/new-computer-start-here-handoff-20261127.md` §3.1，原 review-suggestions 交接单 §8）。第 5 轮查找等这些修完再开。要到第 5 轮起连续两轮没有新发现、中间的新发现也修完，r2 才算代码全部修好。
+- **仍开着**（2026-11-30 更新）：~~第 4 轮各批复核~~（11-26、11-27 做完，都通过）；~~悬赏求书批 C、批 B~~（11-27 写完）；~~guild 人工终结的条件写补比 `attempts`~~（11-27 写完，早期各批 4 条遗留清零）；~~各批记下的顺带发现与「剩余与取舍」~~（11-27、11-30 逐条过完，按缺陷修的写了五项，见 §3.12 末）；~~选角页回选上限的用例~~（11-30 写完）。第 4 轮查找的 17 条与修复时查出的 5 条全部写完，**都未生成、未编译、未运行**。剩下两件，都在 [r2 剩余工作交接单](../handoff/data-overwrite-audit-r2-remaining-handoff-20261127.md)：① Gemini 按它 §5 跑全部验证（只跑，红了保留首错原文交回 Claude Code）；② 第 5 轮查找（它 §6，开跑前向负责人说明用量、拿到同意）。要到第 5 轮起连续两轮没有新发现、中间的新发现也修完，r2 才算代码全部修好。
 - **负责人 11-26 定**：悬赏求书（r2-craft#1）改走 go/trade 托管；第 4 轮修完后跑第 5 轮，旧核心机制的网络分区推演并进同一轮。详见第 4 轮交接单 §3「其余」与 §6。
 - **原记的两项转出已落码**（2026-11-26 核对）：match 不可用跨过截止 + 60s 把已打完的局 ABORT：全球终局收尾批 B5 给 ABORT 加了硬上限，最晚约在截止 + 14.2 分钟（PROGRESS 2026-11-11「go/match 全球局终局协议收尾批 B5」及同日后续条目）。第一轮第 12 条评级停写卡消费：全服匹配第四批改为评分照记、跳过投榜、不阻塞消费（PROGRESS 2026-11-06「全服匹配第四批」，纯单测已过）。11-10 新增 4 条已于 11-12 落码（批 S、T、U，§6「2026-11-12」），11-20 的评审修正与可选项也已落码；混版设计 §8.2 的世代预检定案不做。各批的已知残余写在对应 PROGRESS 条目的「残余」里，都已接受或另有负责方。11-19 交负责人定的两项都已定并落码（§6「2026-11-19」）：维护身份在业务表上的写权限定为新增修复身份；排空框架在组从没提交过的分区上，接纳第一条记录之前先把它提交成起点。
 - **验证现状**：所有修复都未编译、未测试，验证交 Gemini。顺序、通过标准和各批 PROGRESS 条目的索引见[验证交接单](../handoff/data-overwrite-audit-r2-handoff-20261126.md)；11-19 以前的条目只在 `git show ccf2840b2:docs/PROGRESS.md`。
@@ -84,6 +84,10 @@
 - **消费组:提交一直失败时退避、停止时先短重试提交、死信留出头的余量、打开分区时的丢失也按丢失报**(2026-11-26 评审建议项)。
   四条都是「不丢数据,但不处理会持续打库、让排空 HOLD、让分区停住、或只报 warning」。详见 `kafka-bound-consumer-group.md` §15。
 
+- **按局入账的去重闸门一局一行、永不裁剪**（第 4 轮 r2-jh#3，未编译）：恩怨录与恩怨墙的战报行会被裁到最近 N 条、主键还带处理时刻的 owner_revision，当不了去重键；入账事务第一步插 `match_grudge_applied` / `guild_jianghu_grudge_applied`，撞主键就整笔不做。详见 [battle-jianghu-grudge-duel-bounty-v1.md](../planning/battle-jianghu-grudge-duel-bounty-v1.md) §9。
+- **邮件判重收据清理不删**（第 4 轮 r2-craft#3，未编译）：判重按 (sender_kind, request_id) 存进 `mail_request_receipt`，邮件清理删信不删收据，删除模式下重投也不会补发第二封。详见 [mail-system.md](mail-system.md) §2.4.1。
+- **入账进不了队就记待入账，不让一人挡住整局**（第 4 轮 r2-gw#5 / #6，未编译）：帮战结算里某人的未决指令满了、或他冻结中，只把他那一笔记进 `guild_war_credit_owed`、由循环用预发的同一个 op_id 补插；已删除的人什么都不写。详见 [guild-play-v2-implementation-plan.md](../planning/guild-play-v2-implementation-plan.md) §7、§8。
+
 - **审计消费者的坏消息先写死信、再提交**(2026-11-26)。问题:解不出、主键为 0、超列宽的审计消息只记日志就提交越过,原件只在原 topic 保留期内取得到。
   做法:批处理自己写本组死信,写在一批的最前面,这样不管之后提交整批还是前缀,越过的坏消息都已在死信里;写不进就整批不提交、停下。
   不给 reader 模式的框架加死信:只有批处理知道哪条是坏的。详见 `kafka-bound-consumer-group.md` §15.6。
@@ -104,6 +108,7 @@
 - **终局先取证，并且有硬上限**：match 不可用时不在截止 + 60 秒就作废已打完的局，先向 battle 取证（`GetBattleTerminalDecision`）；证明不了也有硬上限，ABORT 最晚约在截止 + 14.2 分钟；scene 侧 FIGHTING 冻结续冻最多到期 + 15 分钟，锁的 TTL 覆盖这个上限。详见 [cross-zone-matchmaking.md](cross-zone-matchmaking.md)、[turn-battle-gap-closure.md](turn-battle-gap-closure.md)。
 - **备战预扣的银两只留一条退费通道**（第 4 轮，未编译）：退费只由 scene 做，match 不发退费邮件；待退银两与道具预留共用同一次 SQL 终局复核，ABORT 或没有可裁决原件才退；先入账再清标记；别的局没结清时拒绝新备战。详见 [battle-jianghu-grudge-duel-phase1-implementation-plan.md](../planning/battle-jianghu-grudge-duel-phase1-implementation-plan.md) 末节、[battle-item-reservation.md](battle-item-reservation.md)。
 - **帮战结算在行锁内复核快照**（第 4 轮，未编译）：开战只采信服务端推出的目标；结算按锁序点锁灵脉与追杀令，与事务外读到的快照不符就整笔重算（有界重试），不改 Kafka key；赏金与退款随结算进同一事务；追杀令到期原路退回。详见 [guild-play-v2-implementation-plan.md](../planning/guild-play-v2-implementation-plan.md) 末节。
+- **预扣的钱随角色走，缺陷兜底要计数告警**（第 4 轮剩余与取舍，2026-11-30，未编译）：角色官方过户只清社交痕迹，普通战书待退银两与道具预留一样留给终局复核；「COMPLETE 已应用而标记还在」按已消耗清掉不退时计数并告警 `SceneJianghuDuelFeeConsumedAfterAppliedSettlement`，叫人核对补发。详见 [battle-jianghu-grudge-duel-phase1-implementation-plan.md](../planning/battle-jianghu-grudge-duel-phase1-implementation-plan.md) 问题 5、问题 6。
 
 ### 1a.5 资产与交易
 
@@ -111,12 +116,20 @@
 - **交易交付先买家后卖家，退回腿不受获取封禁**：退回腿带 `TX_AUCTION_RETURN`，scene 不按获取封禁拦；每条发放腿记下付出的是谁托管的资产（`escrow_owner_id`），按托管者判。详见 [jubaozhai-market.md](jubaozhai-market.md)、[player-inbox-service.md](player-inbox-service.md)。
 - **资产通道入账前先做溢出预检**，溢出就拒，不写半截。详见 [guild-phase2/04-asset-channel.md](guild-phase2/04-asset-channel.md)。
 - **奖励邮件的请求只由奖励行构造**（第 4 轮，未编译）：同一幂等键每次重发逐字节相同（`ExpireMs=0`、标题正文在结算时冻结进奖励行），未装配发件时带附件的奖励不落已领取。详见 [season-team-tournament-v1.md](../planning/season-team-tournament-v1.md) 第七节、[mail-system.md](mail-system.md)。
+- **两名玩家之间的交换走 trade 托管合同，不在 scene 同一帧改两个人**（第 4 轮 r2-craft#1，未编译）：悬赏求书改成 trade 的 kind 7 求购单，揭榜与付款由合同按腿推进、各腿幂等，scene 旧揭榜整条退役。两边各自存盘只落一边时，银两或技能书就多一份。详见 [skill-book-wanted-order-trade-escrow.md](skill-book-wanted-order-trade-escrow.md)。
+- **玩家存档里的集合有上界**（第 4 轮 r2-craft#2，未编译）：技能书书架 100 本，制书、开卷、揭榜送书三处在副作用之前判满。详见同上 §10。
+- **寄售交付转人工时付款还在，就重试交付，不终结订单**（第 4 轮 r2-mall#1，未编译）：商城人工处置新增 RETRY_DELIVERY，RETURN_TO_SELLER 只认付款已撤销；trade 侧交付腿部分发放可以补发缺口、不走退款。详见 [jubaozhai-market.md](jubaozhai-market.md) §16.1。
+- **只影响展示的计数也要原子取走再入账**（第 4 轮 r2-craft#4，未编译）：名匠口碑离线回账用一段 Lua 取走（HMGET + HDEL）再入账，入不了原样还回。详见 [craft-proxy-reputation-digest-and-hot-ranking.md](craft-proxy-reputation-digest-and-hot-ranking.md) §2.5。
 
 ### 1a.6 管理接口与可观测
 
 - **网关区服写入用乐观并发**：表上加 `version` 列，写入必须带 `If-Match`（没带回 428，对不上回 412），错误体统一用 ProblemDetail。不选「后写覆盖前写」：两个运维同时改，前一个人的改动会被静默盖掉。详见 [zone-full-handling.md](zone-full-handling.md)。
 - **存盘最终被拒在 scene 侧计数**：`scene_player_store_save_refused_total{result}`，包括 scene 发送前按传输上限拒掉、go/db 根本收不到的那一笔；告警 `ScenePlayerStoreSaveRefused`。只看 go/db 的计数会漏掉这一笔。
 - **发号槽位回收比 ModRevision**：只删「还是我读到的那一版」的槽位，已被别人重新申领的不会被过期的回收删掉。
+- **运维工具的危险操作缺省要证据**（第 4 轮 r2-ops#1，未编译）：`table-bundle rollback` 不加 `-force` 时两个目录必填，并按 `GET /admin/tables` 的生效包与 `-target-digest` 核对，永久表丢行检查缺省就跑。详见 [config-table-hot-reload.md](config-table-hot-reload.md) §9。
+- **热关停的受保护名单含存盘**（第 4 轮 r2-ops#2，未编译）：go/db 把 `SavePlayer` 设为受保护方法，通配规则关不掉存盘。详见 [rpc-kill-switch.md](rpc-kill-switch.md) §8.1。
+- **没接线的强一致模式启动即拒**（第 4 轮 r2-oa#1，未编译）：线性一致归属权威 `Mode=enforce` 缺实例租约续约与实例身份，开了只是看起来生效，改为启动即拒（fail-closed），shadow 不变。详见 [linearizable-owner-authority.md](linearizable-owner-authority.md) §7。
+- **集群接线缺一段就整条功能不通，由部署契约钉住**（第 4 轮 r2-tn#3）：match 的 FriendRpc / ChatRpc / GuildRpc 直连 infra namespace 的 Service，三个服务的准入名单都加 match（MailRpc 同一写法，批 W）。详见 [battle-jianghu-grudge-duel-phase1-implementation-plan.md](../planning/battle-jianghu-grudge-duel-phase1-implementation-plan.md)「K8s 上的跨服务接线」。
 
 - **「还有多少条」的 gauge 要配「多久没数成」**(2026-11-26)。gauge 一注册就是 0、数不成时停在旧值,单看它分不清没有积压和没数成。
   详见 `horizontal-scale-logical-db.md`「标了保留的建角 ref」一段的设计记录。
@@ -411,7 +424,16 @@
 - **批 X（生死状普通战书银两，r2-jh#1 与 r2-jh#2 的 scene 侧）已落码**：不覆盖别局未结清标记；先入账再清标记；待退银两与道具预留共用一次 SQL 终局复核；退费不受获取封禁拦。
 - 三批由 Opus 5.5 Max 子代理写（当晚 Fable 额度已用完），大部分代码已被别的会话的快照提交带进 main（`3eb57a09a`、`d77a458ee`、`76e2b59bb`）。逐批复核由「交接单里的代码改动清零与方案入档」会话做，复核过后才交 Gemini 生成、编译、测试；结论、改动文件与验证命令见交接单 §7。
 - 其余 9 条（r2-jh#3、r2-craft#1～#4、r2-mall#1、r2-ops#1、r2-ops#2、r2-oa#1）与修复代理顺带发现的 5 条（r2-gw#5～#8、r2-tn#3，交接单 §7.4）由同一会话先复核再改；r2-craft#1 按负责人定的改走 go/trade 托管。
-- 各编号的最终状态，复核与修复做完后补进 §5.0。
+- 各编号的最终状态见 §5.0。
+
+**复核结论（2026-11-27 收齐；写的人与复核的人分开，都是只读代码、未编译）**：
+- 17 条查找结果复核后全部成立，没有「不成立」。几条的可达性有门控：r2-jh#2 要接上 match 的发件密钥才可达，r2-craft#3 只在 mail `Sweep.Mode=delete` 时可达，r2-mall#1、r2-oa#1 缺省不启用，r2-ops#2 要写通配规则才触发。
+- 批 X：11-26 晚复核通过，没有要改的（交接单 §7.3 末条）。
+- 批 V、批 W、修复时查出的 5 条：11-27 复核通过；批 W 顺手补了「锦标赛领奖遇邮箱满透传满箱提示」（交接单 §7.1、§7.2、§7.4 末条）。
+- 其余 9 条：写的会话逐条复核（交接单 §6.1）；悬赏求书批 A 另由独立会话复核通过（求书设计稿 §11.1 末条），批 C、批 B 11-27 写完。
+- 各批「剩余与取舍」「顺带发现」（r2 剩余单 §3.3）：11-27 修了 6 条（删角清帮战个人数据、EXPIRED 注释与客户端状态 6 文案、两处告警、生死状资格预检判旧局未结清、领奖邮箱满提示、寄售交付腿部分发放的 trade 出口）；11-30 逐条过完其余各条，多数已在所属设计稿写明取舍；补了两处回归用例（帮战开战入口的完整请求路径集成用例、`PrepareBattle` 把复核时刻传给 `CommitPrepareSilverFee` 的直接单测），按缺陷修了两处（角色过户不再清掉普通战书待退银两；待退银两按已消耗清掉不退时计数并告警），帮战补写一处取舍理由。
+- 第 4 轮子代理在禁区文件里看到的账号注销缺口：删角不清帮战个人数据（11-27 修）、不清天墉生死状恩怨数据（11-30 修，[account-deletion.md](account-deletion.md) §6.2）。
+- 交接单 §6.1 末条记的两处线索（官方订单 `CREATE_REFUND` 不等 trade kind-1 合同结局；`applyJianghuDuelResult` 查档案失败按 owner_revision=0 入账）按 r2 剩余单 §6 并进第 5 轮查找一起看。
 
 ## 4. 已排除（尝试推翻成功）
 
@@ -492,6 +514,27 @@
 | r2-ps#11 | medium（仅混版窗口） | 已修（2026-11-12，批 S，未编译；11-20 独立评审无必修） | 认领与未知行种都回可重试的 `SCHEMA_TOO_NEW`；zone-up 先发 go/db。§8.2「可选项（第 4 批）」没做（该节 11-12 定案不做），见 §6「2026-11-12」；评审可选 3 条 11-20 都已落码（退役行种回 INVALID、回滚清单、StatefulSet 滚动预算），见 §6「2026-11-20」；Java 不适用 |
 | r2-doc#1 / #2 | low | 已修（2026-11-12，批 U，未编译；11-20 独立评审无必修） | 注释、日志文案与文档；`ReconcilePlayer` 改为翻页读完；收件箱空转的清理循环与两个配置项删除（Java 两项都登记待做）。评审发现收件箱设计等处还有清理循环的旧描述，负责人 11-20 定为现在改，已改完（文档与注释，见 PROGRESS 2026-11-20「数据覆写审计 r2 批 U 文档残留」）；其余 3 条可选（对账翻页只读判定列、流水机制与结果主题的说法）同日也已落码 |
 | r2-craft#1 | medium | 已修（2026-11-27 三批代码写完，未编译、未运行，待 Gemini 验证） | 悬赏求书改走 go/trade 求购单（kind 7）：批 A trade 侧合同、批 C K8s 以 `-AssetOps on` 开通、批 B scene 旧揭榜整条退役 + 客户端切 trade；`skill-book-wanted-order-trade-escrow.md` §11 |
+| r2-gw#1 | high | 已修（第 4 轮批 V，11-26；11-27 复核通过；11-30 补完整请求路径集成用例；未编译） | 开战入口只采信服务端推出的目标（`clientWarTargetHints`），追杀令接单资格收在 `BountyHuntable`，结算第 7 步锁内按本局事实再判；`guild-play-v2-implementation-plan.md` §1，用例 `go/guild/internal/logic/war_start_integration_test.go` |
+| r2-gw#2 | high | 已修（批 V；同上） | 领赏、撕单退款与结单同一事务，到期原路退回，扣款失败置状态 6；同上 §2 |
+| r2-gw#3 | medium | 已修（批 V；同上） | 结算按 leyline_id 升序点锁本区灵脉、比对快照，不符整笔重算（进程内至多 3 次）；同上 §3 |
+| r2-gw#4 | low | 已修（批 V；同上） | 三处发号失败回 `ErrIDGenUnavailable`，不落墙钟；同上 §4 |
+| r2-gw#5 | medium | 已修（第 4 轮修复时查出，11-27 落码并复核通过；未编译） | 入账进不了队记 `guild_war_credit_owed`、由循环用预发的 op_id 补插；同上 §7 |
+| r2-gw#6 | medium | 已修（同上） | 结算与到期收尾按人过角色护栏：冻结的记待入账、已删除的不写；同上 §8 |
+| r2-gw#7 | low | 已修（同上） | `guild_war_bounty` 加 `escrow_op_id` 索引，终态行保留 30 天后清理；同上 §9 |
+| r2-gw#8 | low | 已修（同上） | 野外点选面板按 `BountyHuntable` 过滤，不露别帮「仅本帮可见」的单；同上 §10 |
+| r2-tn#1 | high | 已修（批 W，11-26；11-27 复核通过；未编译） | 带附件的奖励拿到 `mail_id` 才落已领取，非 dev/test 档开着锦标赛而发件没装配启动即拒，match 接上 `mail-producer-match`；`season-team-tournament-v1.md` 第七节 |
+| r2-tn#2 | medium | 已修（批 W；同上；复核时顺手补满箱提示透传，§7.7） | 邮件请求只由奖励行构造（`ExpireMs=0`、标题正文结算时冻结进行里），超长文案在配表构建时拒；同上 §7.3 |
+| r2-tn#3 | 未定级（修复时查出） | 已修（「改名与内容安全第三轮」会话，部署契约钉住） | match 的 FriendRpc / ChatRpc / GuildRpc 进 K8s ConfigMap，三份准入名单加 match；`battle-jianghu-grudge-duel-phase1-implementation-plan.md`「K8s 上的跨服务接线」 |
+| r2-jh#1 | medium | 已修（批 X，11-26 复核通过；11-27 资格预检判旧局未结清；11-30 过户不清待退标记、缺陷兜底计数告警；未编译） | 待退银两并入道具预留的 SQL 终局复核、别局未结清拒新备战、先入账再清标记；`battle-jianghu-grudge-duel-phase1-implementation-plan.md` 末节问题 1～6 |
+| r2-jh#2 | medium（发件接线后可达） | 已修（批 W 的 match 侧 + 批 X 的 scene 侧） | 退费只留 scene 一条通道，match 删退费邮件与退费标记表；同上问题 3 |
+| r2-jh#3 | low | 已修（11-26，§3.12 其余 9 条；未编译） | 一局一行、不裁剪的入账闸门 `match_grudge_applied` / `guild_jianghu_grudge_applied`；`battle-jianghu-grudge-duel-bounty-v1.md` §9 |
+| r2-craft#2 | low | 已修（同上；两条新 tip，导表未跑） | 技能书书架上限 100 本，三处副作用前判；`skill-book-wanted-order-trade-escrow.md` §10 |
+| r2-craft#3 | low（只在 `Sweep.Mode=delete` 时可达） | 已修（同上） | mail 判重收据 `mail_request_receipt`，清理不删；`mail-system.md` §2.4.1 |
+| r2-craft#4 | low（只影响口碑展示） | 已修（同上） | 口碑离线回账用 Lua 原子取走再入账；`craft-proxy-reputation-digest-and-hot-ranking.md` §2.5 |
+| r2-mall#1 | medium（门控，缺省不可达） | 已修（同上；11-27 补 trade 侧交付腿部分发放的出口） | 商城人工处置新增 RETRY_DELIVERY、RETURN_TO_SELLER 只认付款已撤销；trade `planPartial` 放开人民币寄售交付腿的缺口补发；`jubaozhai-market.md` §16.1 |
+| r2-ops#1 | low | 已修（同上） | `table-bundle rollback` 不加 `-force` 时两目录必填并核对生效包；`config-table-hot-reload.md` §9 |
+| r2-ops#2 | low | 已修（同上） | go/db 热关停把 `SavePlayer` 设为受保护方法；`rpc-kill-switch.md` §8.1 |
+| r2-oa#1 | low（缺省不启用） | 已修（同上） | `Mode=enforce` 启动即拒，shadow 不变；`linearizable-owner-authority.md` §7 |
 
 **本轮新增或转入、已修**（不在上表的编号体系里，详见 PROGRESS 同日条目）：cpp-economy#2 临时格满即拒并可取回；handover-single-writer-v#1 的 scene_manager 侧（判死释放比三列并复核注册表）；第一轮 §4 第 2（新路径：存盘最终被拒的计数、指标与告警）、5、7（下游：GM 回收计划、guild 与 GM 回收的人工终结改以已提交账本为证据）、9、18、19、20、21 条（各条修复说明写回第一轮文档 §4）；一致性保证图 §6.2 第 10 条（角色名「预留 → 绑定」）；多集群 PITR 后建角残留的核账与修复工具。
 

@@ -4,7 +4,11 @@
 > 本单把第 4 轮交接单 §0a 和各节里散落的待做合成了一张清单。细节仍在下面点名的章节：发现原文、修复设计、改动文件、Gemini 命令。本单与那些章节不一致时，以本单为准（截至 11-27）。
 > 文中「第 4 轮单」指 [data-overwrite-audit-r2-round4-handoff-20261126.md](data-overwrite-audit-r2-round4-handoff-20261126.md)，「r2 文档」指 [data-overwrite-rollback-audit-r2-20261019.md](../design/data-overwrite-rollback-audit-r2-20261019.md)，「求书设计稿」指 [skill-book-wanted-order-trade-escrow.md](../design/skill-book-wanted-order-trade-escrow.md)。
 
-## 0. 现在停在哪（11-27，旧电脑回收前）
+## 0. 现在停在哪
+
+> **2026-11-30（新电脑，Opus 5.5，负责人放行）**：§2 复核、§3 写代码、§4 文档全部做完（§3.3 第 7 条两处补用例、逐条过「剩余与取舍」并按缺陷修两处；r2 文档 §1、§1a、§3.12、§5.0 收口；§3.4 选角页用例在总入口 §3.1）。**只剩 §5 Gemini 验证与 §6 第 5 轮查找**；第 5 轮开跑前先向负责人说明用量、拿到同意。下面 11-27 的原文留作对照。
+
+### 11-27，旧电脑回收前
 
 - **已写完、都没编译**：
   - r2 前 3 轮各批，含批 S、T、U；
@@ -149,6 +153,19 @@ diff 的终点一律用 HEAD：当时没提交的测试和设计稿，是后来�
 - **结果**：Gemini 跑完在 PROGRESS 追加结果。
 
 ## 6. 第 5 轮查找（§2～§4 落完后开）
+
+> **2026-12-01 状态：负责人同意开跑，但没开。** 开跑前查用量：全部模型周额度 100%、Fable 周额度 100%，12-03 20:00 UTC（北京时间 12-04 04:00）重置，超额使用未开，按总入口 §2 停。重置后照下面准备好的做，不用再查一遍：
+> - **脚本**：以 `git show ccf2840b2:docs/handoff/data-overwrite-audit-r2-20261019/audit-workflow-wave34.js` 为底（`D_ROUNDS[4]` 就是三路自由视角：`fresh-eyes-save` 存盘链、`fresh-eyes-load` 加载链、`fresh-eyes-asset` 跨服务资产流转），再加一路「旧核心机制的网络分区推演」（player_store 写权、handoff_fence、发号器、写者名册、shardowner、muduo 半开连接），两处线索（官方订单 `CREATE_REFUND`、`applyJianghuDuelResult` 的 owner_revision=0）交给 `fresh-eyes-asset` 那一路。先只跑查找，新出的 high / medium 再按同一脚本的 verify 复核。代理用最高档（Fable 5.2 Max，AGENTS §10.3）。
+> - **`PRE` 要改的**：仓库在 `F:\work\xuanming-ai-workspace\xuanming-server-mmo-cpp`；HEAD 与在途文件写开跑当时的（`git status` 一看）；「本轮不复审修复本身」补上第 4 轮各批与 11-27、11-30 的修复（r2 文档 §5.0 第 4 轮各行）；把本单 §7 末条「已定案的行为」原样贴进去。
+> - **去重清单 133 条**：`dsweep-round4-args.json` 的 104 条（同一旧目录，`seenTitles`）＋第 4 轮单 §1 的 17 条＋第 4 轮单 §7.4 的 5 条（r2-gw#5～#8、r2-tn#3）＋下面 7 条 11-19 / 11-20 评审修正（r2 文档 §6「2026-11-19」「2026-11-20」两段）：
+>   1. 排空框架：组在分区上从没提交过时，收尾核对把保留期删掉的记录按组内位点结清，排空收据给丢数据背书；
+>   2. 账号目录：核账工具收孤儿名字时没有路由行就跳过 ACTIVE ref 证据，多集群恢复点错开时不可逆删掉已提交角色的名字；
+>   3. 网关：压测种子改已有区服时不加版本，按旧 ETag 的整行 PUT 写回旧值；
+>   4. 批 T：先买家后卖家的闸让交付阶段转人工的合同里卖家所得还压着，人工动作全被拒；部分到账过的合同还能整单退回；
+>   5. 撮合子单的托管者取错，应取母单的扣出腿；
+>   6. 文档注释的 gofmt 空行；
+>   7. 整单退回发给已换主的原角色，应改投合同上这一方现在的角色。
+> - **结果放哪**：原文存 `docs/handoff/data-overwrite-audit-r2-round5-<开跑日期>/`，发现写进 r2 文档新开的 §3.13 与 §5.0；有要修的照本单格式追加一节。
 
 - **为什么要跑**：规则是连续两轮没有新发现才停。第 4 轮有新发现，所以要跑第 5 轮。第 5 轮再有新发现，照第 4 轮的路子修完，再跑第 6 轮。
 - **查什么**：`D_ROUNDS[4]` 自由视角三路。第 4 轮没重做旧核心机制的网络分区推演，并进这一轮一起做：player_store 写权、handoff_fence、发号器、写者名册、shardowner，以及 muduo 半开连接。

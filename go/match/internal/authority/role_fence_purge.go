@@ -23,13 +23,16 @@ var rolePurgeDeletes = []struct{ table, query string }{
 	{"match_ranked_player_season", "DELETE FROM match_ranked_player_season WHERE player_id=?"},
 	{"match_ranked_reward", "DELETE FROM match_ranked_reward WHERE player_id=?"},
 	{"match_ranked_battle", "DELETE FROM match_ranked_battle WHERE player_id=?"},
+	// 他发起天墉生死状的同目标冷却与每日未成局计数(主键以他开头);别人对他的冷却行只有双方 id 与时刻,是对方的数据,不动。
+	{"match_jianghu_duel_cooldown", "DELETE FROM match_jianghu_duel_cooldown WHERE challenger_player_id=?"},
 }
 
 // RoleFencePurge 是 match(含组队)的删角收尾清理(docs/design/account-deletion.md §6.2),在 PurgeRemovedRole 的事务里跑:
 // 调用方已持这名玩家的护栏副本行锁、核过是墓碑。删他一个人的行:评分、网络画像、本人战报列表、已到期的历练占用、终态的观战占用与
-// 观战 / 入队意图、组队动作回执、本人的战斗剧本与选用(审核流水按审计保留);评级榜上的条目经待摘榜表异步摘掉(queueRankRemovalsTx)。
+// 观战 / 入队意图、组队动作回执、本人的战斗剧本与选用(审核流水按审计保留)、本人的天墉生死状恩怨录(别人恩怨录里只清他的名字,
+// purgeJianghuGrudgesTx);评级榜上的条目经待摘榜表异步摘掉(queueRankRemovalsTx)。
 // 对局、结算、匹配票原件、切磋邀请、整队与活动意图是多名玩家共有的,保留;
-// match_rating_applied 按对局 id 记「这一局的评分只入账一次」,不按玩家,删了重放的结果会给同局其他人再算一次分,也保留。
+// match_rating_applied、match_grudge_applied 按对局 id 记「这一局只入账一次」,不按玩家,删了重放的结果会给同局其他人再算一次,也保留。
 //
 // 墓碑之后写这些行的入口(入队、观战、组队、占用、终局)都先锁他的副本,在我们之后被拒;剩下的只有观战意图的保留期清理与占用释放,
 // 一次只碰他的行、不等别的锁。唯一与别人共有的是战报正文:本人列表行删掉后给正文减引用数,减到 0 删正文,与终局挤出同一段
@@ -55,6 +58,9 @@ func RoleFencePurge(ctx context.Context, tx *sql.Tx, player uint64) error {
 	// 先按已参与赛季主键前缀清理宿敌账本（并匿名化对端镜像行昵称）及问道名局展示昵称，再整删该玩家的论剑个人表行。
 	if err = purgeRankedSocialAndFeaturedTx(ctx, tx, player); err != nil {
 		return fmt.Errorf("purge ranked social rows of removed player %d: %w", player, err)
+	}
+	if err = purgeJianghuGrudgesTx(ctx, tx, player); err != nil {
+		return fmt.Errorf("purge jianghu grudges of removed player %d: %w", player, err)
 	}
 	for _, purge := range rolePurgeDeletes {
 		if _, err = tx.ExecContext(ctx, purge.query, player); err != nil {
@@ -256,4 +262,46 @@ func purgeRankedSocialAndFeaturedTx(ctx context.Context, tx *sql.Tx, player uint
 		}
 	}
 	return nil
+}
+
+// purgeJianghuGrudgesTx 清理他的天墉生死状个人恩怨录(docs/design/account-deletion.md §6.2,2026-11-30):
+//   - 他自己的宿敌行 match_grudge_relation 与交手摘要 match_grudge_log 整删:玩家个人数据,别人没有指向它们的引用;
+//   - 别人恩怨录里指向他的镜像行只清名字(peer_name 置空,客户端显示「道友 <id>」),对方的胜负、连胜与交手摘要照留,那是对方自己的历史;
+//     同论剑宿敌账本(purgeRankedSocialAndFeaturedTx)的口径。
+//
+// 镜像行按 peer_player_id 二级索引普通读出完整主键,再逐行主键点更新(本库锁定语句只做主键点操作),按 (player_id, owner_revision)
+// 升序,与入账事务「按 player_id 升序加锁」同向。不按他自己的宿敌行回查对端(Java 版 purgePlayerData 的做法):两边各自只留最近 50 位宿敌,
+// 他裁掉的对手可能还留着他。墓碑之后他不会再成局,写镜像行的只剩对方的「一笔勾销」与入账裁剪,都是单行操作,不会与这里成环。
+// 按局记的入账闸门 match_grudge_applied 保留(只有对局 id,删了重放会给对手再算一次胜负)。
+func purgeJianghuGrudgesTx(ctx context.Context, tx *sql.Tx, player uint64) error {
+	rows, err := tx.QueryContext(ctx,
+		"SELECT player_id,owner_revision FROM match_grudge_relation WHERE peer_player_id=? ORDER BY player_id,owner_revision", player)
+	if err != nil {
+		return err
+	}
+	type mirrorKey struct{ playerID, ownerRevision uint64 }
+	var mirrors []mirrorKey
+	for rows.Next() {
+		var key mirrorKey
+		if err = rows.Scan(&key.playerID, &key.ownerRevision); err != nil {
+			rows.Close()
+			return err
+		}
+		mirrors = append(mirrors, key)
+	}
+	if err = errors.Join(rows.Err(), rows.Close()); err != nil {
+		return err
+	}
+	for _, key := range mirrors {
+		if _, err = tx.ExecContext(ctx,
+			"UPDATE match_grudge_relation SET peer_name='' WHERE player_id=? AND owner_revision=? AND peer_player_id=?",
+			key.playerID, key.ownerRevision, player); err != nil {
+			return err
+		}
+	}
+	if _, err = tx.ExecContext(ctx, "DELETE FROM match_grudge_log WHERE player_id=?", player); err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, "DELETE FROM match_grudge_relation WHERE player_id=?", player)
+	return err
 }

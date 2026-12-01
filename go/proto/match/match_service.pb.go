@@ -1303,10 +1303,12 @@ type JoinQueueRequest struct {
 	// PVP_TEAM 的0按单人档处理；已有队伍由 StartTeamMatch 读取权威名单，不从本请求信任成员数组。
 	// 以下副本人数上限规则仅用于PVE_TEAM(docs/design/pve-team-size-matching.md)。
 	// 怪物只数跟着实际参战人数走(每人一整组怪:单人打一组,N 人打 N 组)。
-	//   0        = 该副本的人数上限(加这个字段之前的行为;老客户端不填就是它)
-	//   1        = 不排队,即时开战
-	//   2..上限  = 进这个人数档的队列,凑满即开
-	//   超过上限 = 拒绝(kMatchModeNotOpen)
+	//
+	//	0        = 该副本的人数上限(加这个字段之前的行为;老客户端不填就是它)
+	//	1        = 不排队,即时开战
+	//	2..上限  = 进这个人数档的队列,凑满即开
+	//	超过上限 = 拒绝(kMatchModeNotOpen)
+	//
 	// 上限 = match 配置 PveTeamSizeByConfigId[battle_config_id],且不超过引擎每队上限 5。
 	TeamSize uint32 `protobuf:"varint,7,opt,name=team_size,json=teamSize,proto3" json:"team_size,omitempty"`
 	// 同一玩家意图重放必须复用；为空只允许未启用全球权威的开发兼容模式。

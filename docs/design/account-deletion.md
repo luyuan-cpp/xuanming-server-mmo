@@ -164,11 +164,11 @@ ACTIVE(0) ──申请:重新认证 + 预检通过──▶ PENDING(1) ──冷
 | data_service 存档库 | 这名玩家的全部 `player_store` 行(含写权行) | — |
 | data_service 流水库 | — | `player_snapshot`(存档快照,审计保留期缺省 30 天)、`transaction_log`(缺省 180 天)由现有的 `RunAuditRetention` 按期删;`gm_recall_*`、`rollback_audit*`、`player_debt`:回收审计。都是防欺诈、回档举证用,只有 `player_id`,账号已无法还原;隐私政策写明保留期 |
 | friend | `friend`、`friend_request`、`friend_block` 里这名玩家在任一侧的行;`friend_capacity` | — |
-| guild | `guild_member`、`guild_player_state`、`guild_application`、`guild_daily_counter`、`guild_player_op_seq`、`guild_client_request` 里这名玩家的行;他还是帮主时自动让位,帮里只剩他就解散帮会(§6.3)。帮战个人数据同一事务删(2026-11-27 补):`guild_war_garrison` 他那一格守旗快照(含名字与战斗快照)、`guild_war_player_state`、`guild_war_credit_owed`(给他的帮战待入账,钱随角色作废,与转换循环见到墓碑时放弃同一结论);删角触发的解散与 `DisbandGuild` 一样,提交之后释放该帮占领的灵脉 | 终态的 `guild_asset_op` 与历练记录:资产审计,也是其他成员的活动历史;`guild_jianghu_grudge_applied`:按对局记「这一局恩怨墙只入账一次」,只有对局 id 与时刻,删了重放会给对手帮再算一次(2026-11-26);`guild_war_battle` 对局记录(双方多名玩家共有)与 `guild_war_bounty` 追杀令(只有 player_id,终态行到期 30 天后由保留期清理删掉,`PurgeTerminalBounties`) |
+| guild | `guild_member`、`guild_player_state`、`guild_application`、`guild_daily_counter`、`guild_player_op_seq`、`guild_client_request` 里这名玩家的行;他还是帮主时自动让位,帮里只剩他就解散帮会(§6.3)。帮战个人数据同一事务删(2026-11-27 补):`guild_war_garrison` 他那一格守旗快照(含名字与战斗快照)、`guild_war_player_state`、`guild_war_credit_owed`(给他的帮战待入账,钱随角色作废,与转换循环见到墓碑时放弃同一结论);删角触发的解散与 `DisbandGuild` 一样,提交之后释放该帮占领的灵脉 | 终态的 `guild_asset_op` 与历练记录:资产审计,也是其他成员的活动历史;`guild_jianghu_grudge_applied`:按对局记「这一局恩怨墙只入账一次」,只有对局 id 与时刻,删了重放会给对手帮再算一次(2026-11-26);`guild_war_battle` 对局记录(双方多名玩家共有)与 `guild_war_bounty` 追杀令(只有 player_id,终态行到期 30 天后由保留期清理删掉,`PurgeTerminalBounties`);帮派恩怨墙 `guild_jianghu_grudge_record`(每帮最近 20 场,含双方队长名):两个帮会共有的对局历史,同 `guild_war_battle` 保留,随新战绩滚出;`guild_jianghu_rival_summary` 只有帮会级统计与帮名,不含玩家(2026-11-30) |
 | mail | `mail_box`、收件人是他的 `mail_message`、`mail_state`、`mail_player_op_seq`、已封存活动(state=2)里的 `mail_campaign_recipient`;清理之后再寄给他的个人邮件在发件事务里锁他的副本复核,拒收(`kMailRecipientDeleted`,发件方按终态处理,理由见 §6.4) | 终态的 `mail_asset_op`:资产审计;**还在导入的活动名单里他那一行**:封存要核收件人行数等于导入人数,删了整份名单封不上,别人的奖励也发不出去 |
 | player_inbox | `player_inbox_item`、`player_inbox_stream` | `player_inbox_audit` |
 | trade | `trade_favorite` | 终态的 `trade_listing`、`trade_commerce`、`trade_asset_op`:与交易对手共有的成交记录,防欺诈与对账;合同里原身份的账号串一并保留,隐私政策写明;**`trade_player_op_seq`**:模块以「seq 行永不删除」做锁分析,`TestSeqTableRowsAreNeverDeleted` 守着,只是按玩家的计数 |
-| match(含组队) | `match_rating`、`match_network_profile`、`match_player_battle_report`(随之用 `releaseBattleReportsTx` 给共享战报减引用)、已到期的 `match_role_occupancy`、终态的观战与意图行(`match_spectator_head` 只在他已没有观战意图时删)、终态的 `match_join_intent`、`team_action_receipt`、他写的战斗剧本 `match_battle_script` 与选用 `match_battle_script_loadout`(选用只指向本人剧本或官方剧本,没有别人的引用)、论剑个人表 `match_ranked_player_prefs` / `match_ranked_player_season` / `match_ranked_reward` / `match_ranked_battle` / 本人侧 `match_ranked_rivalry`(利用宿敌对称性按精确主键清空对端镜像行 `opponent_name`、并清空 `match_ranked_featured_build.featured_player_name`,零全表扫描) | 对局报告、结算、匹配票原件:多名玩家共有;**`match_rating_applied`**:按对局记「这一局评分只入账一次」,不是按玩家,删了重放会给同局其他人再算一次分;`match_grudge_applied` 同理,按对局记「这一局恩怨录只入账一次」(2026-11-26);`match_ranked_featured_build` 全局流派统计行保留(已清空被删角色展示名);`team_membership` 离队墓碑(组队 epoch 不能回退);`match_battle_script_review` 剧本审核流水:审核留痕(谁审了哪一版正文),按审计保留 180 天后删(按审核时刻算,配置 `BattleScript.ReviewRetentionDays`,`docs/design/battle-script.md` §6.4);隐私政策写明保留期 |
+| match(含组队) | `match_rating`、`match_network_profile`、`match_player_battle_report`(随之用 `releaseBattleReportsTx` 给共享战报减引用)、已到期的 `match_role_occupancy`、终态的观战与意图行(`match_spectator_head` 只在他已没有观战意图时删)、终态的 `match_join_intent`、`team_action_receipt`、他写的战斗剧本 `match_battle_script` 与选用 `match_battle_script_loadout`(选用只指向本人剧本或官方剧本,没有别人的引用)、论剑个人表 `match_ranked_player_prefs` / `match_ranked_player_season` / `match_ranked_reward` / `match_ranked_battle` / 本人侧 `match_ranked_rivalry`(利用宿敌对称性按精确主键清空对端镜像行 `opponent_name`、并清空 `match_ranked_featured_build.featured_player_name`,零全表扫描);天墉生死状个人数据(2026-11-30 补):本人的恩怨录 `match_grudge_relation` 与交手摘要 `match_grudge_log`、他发起的同目标冷却与每日计数 `match_jianghu_duel_cooldown` | 对局报告、结算、匹配票原件:多名玩家共有;**`match_rating_applied`**:按对局记「这一局评分只入账一次」,不是按玩家,删了重放会给同局其他人再算一次分;`match_grudge_applied` 同理,按对局记「这一局恩怨录只入账一次」(2026-11-26);`match_ranked_featured_build` 全局流派统计行保留(已清空被删角色展示名);`team_membership` 离队墓碑(组队 epoch 不能回退);`match_battle_script_review` 剧本审核流水:审核留痕(谁审了哪一版正文),按审计保留 180 天后删(按审核时刻算,配置 `BattleScript.ReviewRetentionDays`,`docs/design/battle-script.md` §6.4);别人恩怨录里指向他的镜像行(`match_grudge_relation` 里 `peer_player_id` 是他的行)只清名字 `peer_name`,胜负、连胜与对方的交手摘要是对方自己的历史,照留(按 `peer_player_id` 索引找全,2026-11-30);别人对他的生死状冷却行只有双方 id 与时刻,是对方的数据;生死状战书 `match_jianghu_duel_invitation`:两边共有的成局原件(含双方账号串与成员快照),同匹配票原件保留;隐私政策写明保留期 |
 | payment | — | 订单与支付流水:法定保留(税务、退款争议);未成年人额度行 `payment_spend` 只有身份摘要,随订单的合规保留 |
 | chat | — | 世界频道与私聊原件按现有 TTL 30 天过期;滥用举证要用,隐私政策写明 |
 | rank | 评级榜(match 是唯一的玩家榜生产者)上他的条目:match 的清理在删评分行的同一事务里,按他有评分的计分模式各写一行 `match_rank_removal`(事务发件箱);投榜循环调 `RemoveRankEntry`(rank 同一事务删分并立墓碑,迟到的旧批次带不回他),确认后删行;榜已封、已隐藏或不存在按摘完处理。发给他的榜单奖励邮件被拒收(`kMailRecipientDeleted`)时直接转放弃,不重投、不报人工(步骤与理由见 §6.4) | 已封榜的快照:是当期结算的凭证 |
@@ -183,6 +183,26 @@ ACTIVE(0) ──申请:重新认证 + 预检通过──▶ PENDING(1) ──冷
 - 为什么这样选:三张表都只属于他,写它们的入口要么先锁他的护栏副本(墓碑之后被拒),要么先锁成员行(他已离帮),按锁序排在帮会表之后点删不会成环;待入账行本来就会被转换循环按墓碑放弃,收尾里直接删只是不留到下一轮。
 - 被否决的做法:离帮时那样在提交之后另调 `RemovePlayerGarrison`。那是尽力而为,失败了快照里的名字就留下,不满足注销「真删」。释放灵脉仍放在提交之后,是与正常解散一致、不在清理事务里按非索引列扫灵脉表。
 - 代价与边界:释放灵脉失败只丢日志,与 `DisbandGuild` 相同,灵脉要等下一次被打下才换主;有人恰在收尾同时给他发追杀令,`PostBounty` 会给他重建一行空的个人帮战状态(只有计数,没有名字),不影响注销。
+
+**天墉生死状恩怨数据补进清单(2026-11-30,换电脑交接单 `claude-session-leftovers` §1.1,数据覆写审计 r2 第 4 轮顺带发现,未编译)**:
+- 问题:match 的删角收尾不碰 `match_grudge_relation`(宿敌名单,存对端名字)、`match_grudge_log`(交手摘要)与 `match_jianghu_duel_cooldown`(他发起的冷却与每日计数);别人的恩怨录里还以他的名字列着他;guild 的恩怨墙 `guild_jianghu_grudge_record` 存了双方队长名;本节清单没给这几张表归类。
+- 方案(`go/match/internal/authority/role_fence_purge.go` 的 `purgeJianghuGrudgesTx`,在 `PurgeRemovedRole` 同一事务里):
+  - 本人的宿敌行、交手摘要整删;他发起的冷却与每日计数行(主键以他开头)进整删清单;
+  - 别人恩怨录里指向他的镜像行只把 `peer_name` 置空(客户端已对空名字显示「道友 <id>」),胜负、连胜与对方的交手摘要照留;
+  - 镜像行按新加的二级索引 `match_grudge_relation(peer_player_id)` 普通读出完整主键,再按 (player_id, owner_revision) 升序逐行主键点更新;启动核对 `CheckCandidateIndexes` 登记这条索引,旧库缺它拒绝接流;
+  - 按局记的 `match_grudge_applied` 保留(同 `match_rating_applied`);
+  - guild 恩怨墙保留:两个帮会共有的对局历史,同 `guild_war_battle`。
+  - 用例:`TestPurgeTiDBRemovedRoleDeletesGrudgesAndClearsHisNameInOtherLists`(含「他已裁掉、对方还留着」的那一行)、`TestTiDBCandidateIndexesRequireGrudgePeerIndex`。
+- 为什么这样选:恩怨录是玩家个人的数据,别人恩怨录里他的那一行是对方自己的交手历史,只去掉他的名字 —— 与论剑宿敌账本同一口径(本人侧删、对端镜像行清名字)。镜像行不按他自己的宿敌行回查:两边各自只留最近 50 位宿敌,他裁掉的对手可能还留着他,回查会漏;加一条单列索引,写入成本只是每局两行的一个索引项。读用普通读、改用主键点操作,守本库「锁定语句只做完整主键点操作」;墓碑之后他不会再成局,写这些镜像行的只剩对方的「一笔勾销」与入账裁剪,都是单行,按同向升序加锁不会成环。
+- 被否决的做法:
+  - 只按他自己的宿敌行回查对端(Java 版 `purgePlayerData` 的做法):裁剪之后不对称的那几行会漏掉,他的名字留在别人的名单里。
+  - 镜像行整删:那是对方的交手历史,删了对方的恩怨录少一位宿敌、连胜统计也断。
+  - 恩怨墙的队长名换成占位名:墙上只存名字、不存队长的 player_id,按人找不到这些行;要补两个玩家号列与两条索引,而同类的 `guild_war_battle` 对局记录(汇总里也有双方名字)已定为保留,两处口径一致;墙每帮只留最近 20 场,会随新战绩滚出。
+- 代价与边界:
+  - 旧库(本地、Docker 调试栈)的 `match_grudge_relation` 已存在时,迁移不补索引,match 启动核对会拒绝接流:要按迁移计划补这条索引或重建该表(项目未上线,可清表)。
+  - 他的名字在帮派恩怨墙上留到被新战绩挤出;生死状战书原件里的账号串与成员快照按共有原件保留,隐私政策写明。终态战书目前没有保留期清理(与注销无关的数据生命周期问题,另记)。
+  - 删角之后若有人手工重放很早以前的对局结果(死信重放),入账会给他重建恩怨行:入账不看护栏副本;按局闸门挡住的是同一局的重复入账,挡不住从没入过账的旧局。正常情况下 7 天冷静期远长于结果消息的重投窗口。
+  - Java 版 `purgePlayerData` 只按本人宿敌行回查对端,已在 Java 仓 `PARITY.md` 登记待做。
 
 提交之后才能做的副作用(缓存失效、摘榜、推送)由清理函数用 `rolefence.OnCommit` 登记,`PurgeRemovedRole` 在清理事务提交成功之后按登记顺序跑(回滚不跑,与调用方的取消脱钩,3 秒预算)。它们可丢:失败只记日志,缓存按 TTL 过期、帮会榜启动时重建、客户端打开界面时重新拉取。guild 用它在提交后失效帮会快照与成员映射、解散时摘帮会榜、给留下的成员推送变化。
 

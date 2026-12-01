@@ -5786,6 +5786,8 @@ func (x *MatchJianghuDuelCooldownRecord) GetUpdatedMs() uint64 {
 	return 0
 }
 
+// 第二个索引 peer_player_id(2026-11-30):删角收尾按它找出别人恩怨录里指向被删角色的镜像行,只清名字
+// (docs/design/account-deletion.md §6.2)。不能按他自己的宿敌行回查:两边各自只留最近 50 位,他裁掉的对手可能还留着他。
 type MatchGrudgeRelationRecord struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PlayerId      uint64                 `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
@@ -7118,7 +7120,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\aday_key\x18\x04 \x01(\rR\x06dayKey\x122\n" +
 	"\x15daily_unmatched_count\x18\x05 \x01(\rR\x13dailyUnmatchedCount\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x06 \x01(\x04R\tupdatedMs:z\x8a\x92\xf4\x01\x1bmatch_jianghu_duel_cooldown\x92\x92\xf4\x01%challenger_player_id,target_player_idڒ\xf4\x01\x1cchallenger_player_id,day_key\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xec\x03\n" +
+	"updated_ms\x18\x06 \x01(\x04R\tupdatedMs:z\x8a\x92\xf4\x01\x1bmatch_jianghu_duel_cooldown\x92\x92\xf4\x01%challenger_player_id,target_player_idڒ\xf4\x01\x1cchallenger_player_id,day_key\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xfb\x03\n" +
 	"\x19MatchGrudgeRelationRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12%\n" +
 	"\x0eowner_revision\x18\x02 \x01(\x04R\rownerRevision\x12$\n" +
@@ -7133,7 +7135,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"loseStreak\x12$\n" +
 	"\x0elast_battle_ms\x18\n" +
 	" \x01(\x04R\flastBattleMs\x12\x1c\n" +
-	"\tdismissed\x18\v \x01(\bR\tdismissed:\x81\x01\x8a\x92\xf4\x01\x15match_grudge_relation\x92\x92\xf4\x01'player_id,owner_revision,peer_player_idڒ\xf4\x01'player_id,owner_revision,last_battle_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xda\x03\n" +
+	"\tdismissed\x18\v \x01(\bR\tdismissed:\x90\x01\x8a\x92\xf4\x01\x15match_grudge_relation\x92\x92\xf4\x01'player_id,owner_revision,peer_player_idڒ\xf4\x016player_id,owner_revision,last_battle_ms;peer_player_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xda\x03\n" +
 	"\x14MatchGrudgeLogRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12%\n" +
 	"\x0eowner_revision\x18\x02 \x01(\x04R\rownerRevision\x12$\n" +

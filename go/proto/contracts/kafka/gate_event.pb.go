@@ -980,7 +980,7 @@ type SpectateFrameEvent struct {
 	RoundIndex       uint32                 `protobuf:"varint,3,opt,name=round_index,json=roundIndex,proto3" json:"round_index,omitempty"`                    // STATE 取快照回合;TURN 取刚结算的回合;END 取最后一回合
 	Kind             ESpectateFrameKind     `protobuf:"varint,4,opt,name=kind,proto3,enum=contracts.kafka.ESpectateFrameKind" json:"kind,omitempty"`
 	ClientFrame      []byte                 `protobuf:"bytes,5,opt,name=client_frame,json=clientFrame,proto3" json:"client_frame,omitempty"` // 已编码的客户端 MessageContent 序列化字节(message_id 为 161 / 158 / 166,
-	//   serialized_message 为对应 S2C 消息);gate 只加自己的帧头后原样转发
+	// serialized_message 为对应 S2C 消息);gate 只加自己的帧头后原样转发
 	DeadlineMs       uint64 `protobuf:"varint,6,opt,name=deadline_ms,json=deadlineMs,proto3" json:"deadline_ms,omitempty"`                    // 战斗最长期限(Unix 毫秒),gate 过期 + 宽限仍无 END 即本地收尾
 	TargetGateId     uint32 `protobuf:"varint,7,opt,name=target_gate_id,json=targetGateId,proto3" json:"target_gate_id,omitempty"`            // L1 必填(目标 gate 的 node_id);L2 为 0
 	TargetInstanceId string `protobuf:"bytes,8,opt,name=target_instance_id,json=targetInstanceId,proto3" json:"target_instance_id,omitempty"` // L1 必填(目标 gate 实例 UUID);L2 为空
