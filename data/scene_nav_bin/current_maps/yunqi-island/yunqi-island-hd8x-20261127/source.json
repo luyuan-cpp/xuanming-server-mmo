@@ -1,0 +1,59 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 288.0,
+    "height": 256.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 29.625,
+    "width": 282.96875,
+    "height": 226.375
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 9055.0,
+    "height": 7244.0
+  },
+  "referenceWidth": 9055,
+  "referenceHeight": 7244,
+  "walkmaskColumns": 576,
+  "walkmaskRows": 512,
+  "spawnWorld": {
+    "x": 137.5,
+    "y": 0.0,
+    "z": 191.0
+  },
+  "schemaVersion": 2,
+  "key": "yunqi-island",
+  "sceneId": 26,
+  "name": "云栖仙岛",
+  "revision": "yunqi-island-hd8x-20261127",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/yunqi-island/yunqi-island-hd8x-20261127/spring/946061945d79be676302601bda5189da216e044b1b70ce2599dd3bbb8eab3980/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 4608,
+    "height": 4096
+  },
+  "layoutSha256": "946061945d79be676302601bda5189da216e044b1b70ce2599dd3bbb8eab3980",
+  "layoutDerivation": "delivery-runtime-layout-4608x4096-rgb",
+  "sourceImageCommit": "772315fcbf08fbe172d429cb24a3c72ae93d2f45",
+  "sourceMasterPath": "designs/yunqi-island-hd8x-20261127/spring/map.png",
+  "sourceMasterSha256": "545c1218a24437dd598e7e99e351bd12c2c63f7801ef8d507ece84a0e4f2311c",
+  "navigationPlanPath": "Docs/VerificationEvidence/yunqi-island-hd8x-20261127/navigation-plan.json",
+  "navigationPlanSha256": "5d99accce7a4e0226baaa961b23112e23c3bfd0793d1ab8419fec72e7a9b7dca",
+  "navigationSha256": "2ad2e539de363feab90a0e38b5412fcd5d5246473d8e1c32ab5e4aa1139c5e96",
+  "walkmaskSha256": "2d62fcee292f28489ed95d543a4c32c277a5a2f2b0806b14ccc5767306914d5e",
+  "walkmaskPackedSha256": "3861ad70d506a2df7302c6ad95c59156036ee956732e620a2509286b2e89baf7",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 28787,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

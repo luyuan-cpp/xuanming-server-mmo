@@ -1,0 +1,491 @@
+{
+  "planSha256": "5d99accce7a4e0226baaa961b23112e23c3bfd0793d1ab8419fec72e7a9b7dca",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 288.0,
+      "height": 256.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 29.625,
+      "width": 282.96875,
+      "height": 226.375
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 9055.0,
+      "height": 7244.0
+    },
+    "referenceWidth": 9055,
+    "referenceHeight": 7244,
+    "walkmaskColumns": 576,
+    "walkmaskRows": 512,
+    "spawnWorld": {
+      "x": 137.5,
+      "y": 0.0,
+      "z": 191.0
+    }
+  },
+  "stats": {
+    "walkableCells": 28787,
+    "totalCells": 294912,
+    "componentCount": 1,
+    "componentSizes": [
+      28787
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          4400.0,
+          2080.0
+        ],
+        "world": {
+          "x": 137.5,
+          "y": 0.0,
+          "z": 191.0
+        },
+        "component": 0
+      },
+      "hall_front_stairs": {
+        "pixel": [
+          4740.0,
+          2520.0
+        ],
+        "world": {
+          "x": 148.125,
+          "y": 0.0,
+          "z": 177.25
+        },
+        "component": 0
+      },
+      "hall_south_overlook": {
+        "pixel": [
+          4980.0,
+          2940.0
+        ],
+        "world": {
+          "x": 155.625,
+          "y": 0.0,
+          "z": 164.125
+        },
+        "component": 0
+      },
+      "west_north_bridge": {
+        "pixel": [
+          2040.0,
+          1590.0
+        ],
+        "world": {
+          "x": 63.75,
+          "y": 0.0,
+          "z": 206.3125
+        },
+        "component": 0
+      },
+      "west_south_bridge": {
+        "pixel": [
+          2100.0,
+          2075.0
+        ],
+        "world": {
+          "x": 65.625,
+          "y": 0.0,
+          "z": 191.15625
+        },
+        "component": 0
+      },
+      "nw_ridge_trail": {
+        "pixel": [
+          1680.0,
+          860.0
+        ],
+        "world": {
+          "x": 52.5,
+          "y": 0.0,
+          "z": 229.125
+        },
+        "component": 0
+      },
+      "west_upper_cottage_road": {
+        "pixel": [
+          1540.0,
+          2460.0
+        ],
+        "world": {
+          "x": 48.125,
+          "y": 0.0,
+          "z": 179.125
+        },
+        "component": 0
+      },
+      "west_mid_stairs": {
+        "pixel": [
+          1340.0,
+          3250.0
+        ],
+        "world": {
+          "x": 41.875,
+          "y": 0.0,
+          "z": 154.4375
+        },
+        "component": 0
+      },
+      "west_lower_plaza": {
+        "pixel": [
+          1740.0,
+          4740.0
+        ],
+        "world": {
+          "x": 54.375,
+          "y": 0.0,
+          "z": 107.875
+        },
+        "component": 0
+      },
+      "sw_stairs": {
+        "pixel": [
+          2000.0,
+          5160.0
+        ],
+        "world": {
+          "x": 62.5,
+          "y": 0.0,
+          "z": 94.75
+        },
+        "component": 0
+      },
+      "sw_beach": {
+        "pixel": [
+          2240.0,
+          6380.0
+        ],
+        "world": {
+          "x": 70.0,
+          "y": 0.0,
+          "z": 56.625
+        },
+        "component": 0
+      },
+      "central_west_ring": {
+        "pixel": [
+          2815.0,
+          3500.0
+        ],
+        "world": {
+          "x": 87.96875,
+          "y": 0.0,
+          "z": 146.625
+        },
+        "component": 0
+      },
+      "central_south_junction": {
+        "pixel": [
+          4920.0,
+          4735.0
+        ],
+        "world": {
+          "x": 153.75,
+          "y": 0.0,
+          "z": 108.03125
+        },
+        "component": 0
+      },
+      "ne_bridge": {
+        "pixel": [
+          6485.0,
+          850.0
+        ],
+        "world": {
+          "x": 202.65625,
+          "y": 0.0,
+          "z": 229.4375
+        },
+        "component": 0
+      },
+      "ne_beach": {
+        "pixel": [
+          7810.0,
+          320.0
+        ],
+        "world": {
+          "x": 244.0625,
+          "y": 0.0,
+          "z": 246.0
+        },
+        "component": 0
+      },
+      "east_pavilion_plaza": {
+        "pixel": [
+          8150.0,
+          1650.0
+        ],
+        "world": {
+          "x": 254.6875,
+          "y": 0.0,
+          "z": 204.4375
+        },
+        "component": 0
+      },
+      "east_stairs": {
+        "pixel": [
+          7880.0,
+          2940.0
+        ],
+        "world": {
+          "x": 246.25,
+          "y": 0.0,
+          "z": 164.125
+        },
+        "component": 0
+      },
+      "east_mid_bridge": {
+        "pixel": [
+          7490.0,
+          3380.0
+        ],
+        "world": {
+          "x": 234.0625,
+          "y": 0.0,
+          "z": 150.375
+        },
+        "component": 0
+      },
+      "se_bridge": {
+        "pixel": [
+          6410.0,
+          5085.0
+        ],
+        "world": {
+          "x": 200.3125,
+          "y": 0.0,
+          "z": 97.09375
+        },
+        "component": 0
+      },
+      "se_dock_pier": {
+        "pixel": [
+          7740.0,
+          5930.0
+        ],
+        "world": {
+          "x": 241.875,
+          "y": 0.0,
+          "z": 70.6875
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "west_canal_water",
+      "east_canal_water",
+      "main_hall_building",
+      "festival_hall_lantern",
+      "festival_courtyard_prop",
+      "courtyard_sw_lantern",
+      "central_meadow_pine",
+      "east_lotus_pond",
+      "east_pavilion_center",
+      "west_upper_cottage",
+      "west_lower_cottage",
+      "se_moored_boat",
+      "south_sea_water",
+      "right_padding",
+      "bottom_padding"
+    ],
+    "connectedRoutes": [
+      [
+        "spawn",
+        "hall_front_stairs"
+      ],
+      [
+        "spawn",
+        "hall_south_overlook"
+      ],
+      [
+        "spawn",
+        "west_north_bridge"
+      ],
+      [
+        "spawn",
+        "west_south_bridge"
+      ],
+      [
+        "spawn",
+        "nw_ridge_trail"
+      ],
+      [
+        "spawn",
+        "west_mid_stairs"
+      ],
+      [
+        "spawn",
+        "west_lower_plaza"
+      ],
+      [
+        "spawn",
+        "sw_stairs"
+      ],
+      [
+        "spawn",
+        "sw_beach"
+      ],
+      [
+        "spawn",
+        "central_west_ring"
+      ],
+      [
+        "spawn",
+        "central_south_junction"
+      ],
+      [
+        "spawn",
+        "ne_bridge"
+      ],
+      [
+        "spawn",
+        "ne_beach"
+      ],
+      [
+        "spawn",
+        "east_pavilion_plaza"
+      ],
+      [
+        "spawn",
+        "east_stairs"
+      ],
+      [
+        "spawn",
+        "east_mid_bridge"
+      ],
+      [
+        "spawn",
+        "se_bridge"
+      ],
+      [
+        "spawn",
+        "se_dock_pier"
+      ],
+      [
+        "sw_beach",
+        "ne_beach"
+      ],
+      [
+        "nw_ridge_trail",
+        "se_dock_pier"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "spawn",
+        "to": "hall_front_stairs",
+        "gridDistanceWorldUnits": 18.349242404917497
+      },
+      {
+        "from": "spawn",
+        "to": "hall_south_overlook",
+        "gridDistanceWorldUnits": 34.455844122715675
+      },
+      {
+        "from": "spawn",
+        "to": "west_north_bridge",
+        "gridDistanceWorldUnits": 115.37615433949888
+      },
+      {
+        "from": "spawn",
+        "to": "west_south_bridge",
+        "gridDistanceWorldUnits": 104.23401871576782
+      },
+      {
+        "from": "spawn",
+        "to": "nw_ridge_trail",
+        "gridDistanceWorldUnits": 150.93250352560304
+      },
+      {
+        "from": "spawn",
+        "to": "west_mid_stairs",
+        "gridDistanceWorldUnits": 155.10407640085683
+      },
+      {
+        "from": "spawn",
+        "to": "west_lower_plaza",
+        "gridDistanceWorldUnits": 219.75230867899793
+      },
+      {
+        "from": "spawn",
+        "to": "sw_stairs",
+        "gridDistanceWorldUnits": 232.54520189781138
+      },
+      {
+        "from": "spawn",
+        "to": "sw_beach",
+        "gridDistanceWorldUnits": 285.9863273947659
+      },
+      {
+        "from": "spawn",
+        "to": "central_west_ring",
+        "gridDistanceWorldUnits": 88.73401871576785
+      },
+      {
+        "from": "spawn",
+        "to": "central_south_junction",
+        "gridDistanceWorldUnits": 173.53910524340137
+      },
+      {
+        "from": "spawn",
+        "to": "ne_bridge",
+        "gridDistanceWorldUnits": 110.6396103067894
+      },
+      {
+        "from": "spawn",
+        "to": "ne_beach",
+        "gridDistanceWorldUnits": 159.1812408671322
+      },
+      {
+        "from": "spawn",
+        "to": "east_pavilion_plaza",
+        "gridDistanceWorldUnits": 172.58073580374395
+      },
+      {
+        "from": "spawn",
+        "to": "east_stairs",
+        "gridDistanceWorldUnits": 139.5538238691626
+      },
+      {
+        "from": "spawn",
+        "to": "east_mid_bridge",
+        "gridDistanceWorldUnits": 116.77564927611054
+      },
+      {
+        "from": "spawn",
+        "to": "se_bridge",
+        "gridDistanceWorldUnits": 214.87972567696755
+      },
+      {
+        "from": "spawn",
+        "to": "se_dock_pier",
+        "gridDistanceWorldUnits": 238.80865786510202
+      },
+      {
+        "from": "sw_beach",
+        "to": "ne_beach",
+        "gridDistanceWorldUnits": 414.59040379562276
+      },
+      {
+        "from": "nw_ridge_trail",
+        "to": "se_dock_pier",
+        "gridDistanceWorldUnits": 359.1639969244297
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 23.032800210867933,
+    "separatedRoutes": [],
+    "maskSha256": "3861ad70d506a2df7302c6ad95c59156036ee956732e620a2509286b2e89baf7",
+    "maskBytes": 36864,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  }
+}

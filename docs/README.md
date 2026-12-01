@@ -493,6 +493,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [waterwheel-courtyard-scene20000-nav-20261128.md](design/waterwheel-courtyard-scene20000-nav-20261128.md) — 水车庭院（`waterwheel-courtyard` / 场景 20000）双版服务端导航与联机配表接入设计方案
 - [wuming-town-scene24-nav-20261130.md](design/wuming-town-scene24-nav-20261130.md) — 无名小镇（场景 24，`wuming-town`）双节高清地图四仓全量接入与严格导航设计
 - [xuanyuan-tomb-f1-and-map19002-nav-20261128.md](design/xuanyuan-tomb-f1-and-map19002-nav-20261128.md) — 轩辕坟一层（场景 10）与地图 19002（场景 19002）双节接入与严格导航设计（2026-11-28）
+- [yunqi-island-scene26-integration-20261130.md](design/yunqi-island-scene26-integration-20261130.md) — 云栖仙岛（场景 26）四仓全量接入与严格导航设计（2026-11-30，配表 v131）
 - [yunxiao-palace-scene8-nav-20261128.md](design/yunxiao-palace-scene8-nav-20261128.md) — 云霄天宫（`yunxiao-palace` / 场景 8）双版服务端导航与联机配表接入设计方案
 
 #### 成套技术设计

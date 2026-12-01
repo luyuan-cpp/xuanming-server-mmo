@@ -999,7 +999,8 @@ INSTANTIATE_TEST_SUITE_P(
         Batch20261129NavSpec{5000, "data/scene_nav_bin/current_maps/map5000/streetplazav002", 410, 287, 17882, 0.0, 15.76, 400.0, 270.96, 90.58906800000001, 58.530184},
         Batch20261129NavSpec{9000, "data/scene_nav_bin/current_maps/map09000/historical-shoreline-v006", 218, 181, 12601, 0.0, 0.0, 400.0, 360.0, 272.0, 83.00000000000001},
         Batch20261129NavSpec{15000, "data/scene_nav_bin/current_maps/map15000/pc15000-hd4x-20261128", 256, 320, 4878, 0.0, 16.375, 120.0, 143.625, 128.75, 75.0},
-        Batch20261129NavSpec{23007, "data/scene_nav_bin/current_maps/map23007/pc23007-hd8-20261128-v002", 512, 640, 44545, 0.0, 7.5, 250.0, 312.5, 44.375, 130.625}
+        Batch20261129NavSpec{23007, "data/scene_nav_bin/current_maps/map23007/pc23007-hd8-20261128-v002", 512, 640, 44545, 0.0, 7.5, 250.0, 312.5, 44.375, 130.625},
+        Batch20261129NavSpec{26, "data/scene_nav_bin/current_maps/yunqi-island/yunqi-island-hd8x-20261127", 576, 512, 28787, 0.0, 29.625, 282.96875, 226.375, 179.125, 127.5}
     ));
 TEST_F(FestivalNavigationTest, MissingChecksumsRejectsRegistrationAndEntry) {
     fs::remove(folder / "scene.bin.sha256"); LoadAndExpectRejected();

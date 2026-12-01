@@ -42,6 +42,7 @@ BATCH_SPECS = [
     {"key": "map09000", "sceneId": 9000, "revision": "historical-shoreline-v006", "hasAlpha": False, "cs": 0.5},
     {"key": "map15000", "sceneId": 15000, "revision": "pc15000-hd4x-20261128", "hasAlpha": True, "cs": 0.125, "appearances": ("spring",)},
     {"key": "map23007", "sceneId": 23007, "revision": "pc23007-hd8-20261128-v002", "hasAlpha": False, "cs": 0.0625},
+    {"key": "yunqi-island", "sceneId": 26, "revision": "yunqi-island-hd8x-20261127", "hasAlpha": False, "cs": 0.125},
 ]
 
 
