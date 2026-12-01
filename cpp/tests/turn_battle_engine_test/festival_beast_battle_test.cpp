@@ -100,8 +100,8 @@ protected:
         auto* pet = p->add_pets();
         pet->set_pet_id(kPetId);
         pet->set_owner_player_id(kHeroId);
-        pet->set_pet_name("输出灵狐");
-        pet->set_pet_table_id(1);
+        pet->set_pet_name("输出绛铃");
+        pet->set_pet_table_id(6);
         pet->set_level(30);
         pet->set_max_health(3500);
         pet->set_max_mana(2000);

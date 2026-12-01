@@ -128,7 +128,7 @@ func DefaultFallback() *Catalog {
 		{Id: 102, RoleKind: RoleKindCharacter, Code: "kongchang", Name: "控场", RoleTag: "全封映法", WeightCon: 1, WeightSpi: 2, WeightStr: 0, WeightAgi: 2, SkillIds: []uint32{10006, 10020, 10034, 10041}, Sort: 2},
 		{Id: 103, RoleKind: RoleKindCharacter, Code: "shouxin", Name: "守心", RoleTag: "奶盾复苏", WeightCon: 2, WeightSpi: 2, WeightStr: 0, WeightAgi: 1, SkillIds: []uint32{10010, 10033, 10040, 10026}, Sort: 3},
 		{Id: 201, RoleKind: RoleKindPet, Code: "pojia", Name: "破甲", RoleTag: "破甲提速", PetTableId: 3, WeightCon: 1, WeightSpi: 0, WeightStr: 3, WeightAgi: 1, SkillIds: []uint32{10002, 10018, 10016, 13005}, PetEntryIds: []uint32{501}, PetEntryPoints: []uint32{20}, Sort: 1},
-		{Id: 202, RoleKind: RoleKindPet, Code: "lingzhou", Name: "灵咒", RoleTag: "毒法回响", PetTableId: 1, WeightCon: 1, WeightSpi: 2, WeightStr: 0, WeightAgi: 2, SkillIds: []uint32{10006, 10019, 10034, 13006}, PetEntryIds: []uint32{502, 531}, PetEntryPoints: []uint32{10, 10}, Sort: 2},
+		{Id: 202, RoleKind: RoleKindPet, Code: "lingzhou", Name: "灵咒", RoleTag: "毒法回响", PetTableId: 6, WeightCon: 1, WeightSpi: 2, WeightStr: 0, WeightAgi: 2, SkillIds: []uint32{10006, 10019, 10034, 13006}, PetEntryIds: []uint32{502, 531}, PetEntryPoints: []uint32{10, 10}, Sort: 2},
 		{Id: 203, RoleKind: RoleKindPet, Code: "huzhu", Name: "护主", RoleTag: "双罩护主", PetTableId: 2, WeightCon: 2, WeightSpi: 2, WeightStr: 0, WeightAgi: 1, SkillIds: []uint32{10014, 10010, 11006, 11005}, PetEntryIds: []uint32{503, 504}, PetEntryPoints: []uint32{10, 10}, Sort: 3},
 	}
 	cat, err := NewFromRows(rule, presets)

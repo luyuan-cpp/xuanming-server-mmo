@@ -202,7 +202,7 @@ TEST_F(PlayerSkillBookTest, PetSkillBookEnforcesOwnershipRankAndKeepsHealthRatio
     pets.set_active_pet_id(88);
     auto* pet = pets.add_pets();
     pet->set_pet_id(88);
-    pet->set_pet_table_id(PetTableManager::Instance().FindAll().data(0).id());
+    pet->set_pet_table_id(PetSystem::kStarterPetTableId);
     pet->set_level(30);
     pet->set_health(1);
     pet->set_mana(1);

@@ -798,7 +798,7 @@ TEST(RankedBattleTest, TacticalPrepFormalRankedSwapSealAndPetPrivacyAndLockIn) {
     *p1->mutable_equipment_effects()->mutable_season_seal() = seal101;
     *p1->add_available_season_seals() = seal101;
     *p1->add_available_season_seals() = seal103;
-    *p1->add_pets() = makePet(5001, 101, 1, "灵狐", 3000, 260);
+    *p1->add_pets() = makePet(5001, 101, 6, "绛铃", 3000, 260);
     *p1->add_standby_pets() = makePet(5002, 101, 2, "石灵", 5500, 140);
 
     auto* p2 = req.add_players();
@@ -1136,9 +1136,9 @@ TEST(RankedBattleTest, MidBattleSummonPetPrepSwapRound2UnlockOnceAndPrivacy) {
     p1->mutable_base_attributes()->set_speed(220);
     p1->set_physical_attack(300);
     p1->set_defense(120);
-    *p1->add_pets() = makePet(5001, 101, 1, "灵狐", 3000, 150);
+    *p1->add_pets() = makePet(5001, 101, 6, "绛铃", 3000, 150);
     *p1->add_standby_pets() = makePet(5002, 101, 2, "石灵", 5500, 140);
-    *p1->add_standby_pets() = makePet(5003, 101, 3, "玄龟", 6200, 110);
+    *p1->add_standby_pets() = makePet(5003, 101, 8, "桂灯童", 6200, 110);
 
     auto* p2 = req.add_players();
     p2->set_player_id(201);
@@ -1149,7 +1149,7 @@ TEST(RankedBattleTest, MidBattleSummonPetPrepSwapRound2UnlockOnceAndPrivacy) {
     p2->mutable_base_attributes()->set_speed(190);
     p2->set_physical_attack(300);
     p2->set_defense(120);
-    *p2->add_pets() = makePet(6001, 201, 4, "金猊", 3200, 160);
+    *p2->add_pets() = makePet(6001, 201, 3, "金猊", 3200, 160);
 
     TurnBattleEngine engine(data);
     ASSERT_TRUE(engine.Initialize(req));
@@ -1211,7 +1211,7 @@ TEST(RankedBattleTest, MidBattleSummonPetPrepSwapRound2UnlockOnceAndPrivacy) {
     EXPECT_EQ(engine.ValidateAction(101, summonAction(5002)), kInvalidParameter);
     EXPECT_EQ(engine.ValidateAction(101, summonAction(0)), kInvalidParameter);
 
-    // 第 2 回合主角先手唤出 5001（灵狐），旧宠 5002 虽已排单普攻也不得在被替下后执行，新宠本轮不抢跑。
+    // 第 2 回合主角先手唤出 5001（绛铃），旧宠 5002 虽已排单普攻也不得在被替下后执行，新宠本轮不抢跑。
     ASSERT_EQ(engine.ValidateAction(101, summonAction(5001)), kSuccess);
     engine.SubmitAction(101, summonAction(5001));
     engine.SubmitActorAction(101, activePetActorId, Attack(201));
@@ -1225,7 +1225,7 @@ TEST(RankedBattleTest, MidBattleSummonPetPrepSwapRound2UnlockOnceAndPrivacy) {
             sawSummonEvent = true;
             EXPECT_EQ(ev.source_id(), 101u);
             EXPECT_NE(ev.target_id(), activePetActorId);
-            EXPECT_EQ(ev.skill_table_id(), 1u);
+            EXPECT_EQ(ev.skill_table_id(), 6u);
             EXPECT_TRUE(ev.success());
             newPetActorId = ev.target_id();
         }
@@ -1311,8 +1311,8 @@ TEST(RankedBattleTest, MidBattleSummonPetDisabledInFreePresetAndPreservedWhenStu
         auto* p = req.mutable_players(0)->add_pets();
         p->set_pet_id(7001);
         p->set_owner_player_id(101);
-        p->set_pet_table_id(1);
-        p->set_pet_name("青狐");
+        p->set_pet_table_id(6);
+        p->set_pet_name("绛铃");
         p->set_level(30);
         p->set_max_health(3000);
         p->mutable_base_attributes()->set_health(3000);
@@ -1764,7 +1764,7 @@ TEST(RankedBattleTest, RivalryPrepRedactionRevengeAndFeaturedBuildSnapshot) {
     *p1->mutable_equipment_effects()->mutable_season_seal() = seal101;
     *p1->add_available_season_seals() = seal101;
     *p1->add_available_season_seals() = seal103;
-    *p1->add_pets() = makePet(5001, 101, 1, "灵狐");
+    *p1->add_pets() = makePet(5001, 101, 6, "绛铃");
     *p1->add_standby_pets() = makePet(5002, 101, 2, "石灵");
 
     auto* p2 = req.add_players();
@@ -1869,7 +1869,7 @@ TEST(RankedBattleTest, PrepSkillBanV2ProtectCounterAndTeammateEquippedSkills) {
     auto makePet = [](uint64_t petId, uint64_t ownerId, uint32_t skillId) {
         BattlePetSnapshot p;
         p.set_pet_id(petId);
-        p.set_pet_table_id(1);
+        p.set_pet_table_id(6);
         p.set_owner_player_id(ownerId);
         p.set_pet_name("灵宠");
         p.set_level(30);

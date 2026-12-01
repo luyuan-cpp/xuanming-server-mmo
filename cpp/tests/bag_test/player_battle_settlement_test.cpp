@@ -4273,9 +4273,9 @@ protected:
         AttributeDimensionTableManager::Instance().Load();
         tlsEcs.actorRegistry.emplace<PlayerPetComp>(player);
         tlsEcs.actorRegistry.emplace<LevelComp>(player).set_level(20);
-        ASSERT_NE(nullptr, PetTableManager::Instance().FindByIdSilent(1).first);
+        ASSERT_NE(nullptr, PetTableManager::Instance().FindByIdSilent(PetSystem::kStarterPetTableId).first);
         ASSERT_GT(PetSystem::AvailableCaptureSlots(player), 0u);
-        settlement.add_captured_pet_table_ids(1);
+        settlement.add_captured_pet_table_ids(PetSystem::kStarterPetTableId);
     }
     PlayerPetComp& Pets() { return tlsEcs.actorRegistry.get<PlayerPetComp>(player); }
 };
@@ -4291,7 +4291,7 @@ TEST_F(PlayerBattleCaptureSettlementTest, FullPetCapacityDefersGoldHealthAndKill
     const uint32_t capacity = PetSystem::AvailableCaptureSlots(player);
     for (uint32_t i = 0; i < capacity; ++i) {
         auto* pet = Pets().add_pets();
-        pet->set_pet_id(1000 + i); pet->set_pet_table_id(1); pet->set_level(1);
+        pet->set_pet_id(1000 + i); pet->set_pet_table_id(PetSystem::kStarterPetTableId); pet->set_level(1);
     }
     const auto before = Pets().SerializeAsString();
     ASSERT_NO_FATAL_FAILURE(ExpectInboxExchangeRejectedWithoutEffects(PlayerInboxExecKind::kDefer));
@@ -4321,7 +4321,7 @@ TEST_F(PlayerBattleCaptureSettlementTest, PersistedInboxReplayDoesNotMintCapture
     ASSERT_EQ(1u, gCompositionInboxFetches.size());
     RespondWithBattleSettlement(gCompositionInboxFetches.back(), playerId, settlement, 10);
     ASSERT_EQ(1, Pets().pets_size());
-    EXPECT_EQ(1u, Pets().pets(0).pet_table_id());
+    EXPECT_EQ(PetSystem::kStarterPetTableId, Pets().pets(0).pet_table_id());
     EXPECT_NE(0u, Pets().pets(0).pet_id());
     EXPECT_EQ(12u, CurrencySystem::GetBalance(player, kCurrencyGold));
     const auto persistedPets = Pets();
@@ -4421,7 +4421,7 @@ TEST_F(PlayerBattleProgressionTest, FirstPveSoloBossWinJumpsLv1ToLv4UpdatesPanel
     auto& petComp = tlsEcs.actorRegistry.emplace<PlayerPetComp>(player);
     auto* pet = petComp.add_pets();
     pet->set_pet_id(5001);
-    pet->set_pet_table_id(1);
+    pet->set_pet_table_id(PetSystem::kStarterPetTableId);
     pet->set_level(1);
 
     settlement.set_match_mode(match::MATCH_MODE_PVE_SOLO);

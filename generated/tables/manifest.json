@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "schema_digest": "0fbe086829d8fe21",
-  "version": 131,
-  "content_digest": "2530fb031b963fbfec586124944cbe153f42a2554b4453267f98a9610f76170a",
-  "generated_at": "2026-12-01T04:30:23Z",
+  "version": 132,
+  "content_digest": "876a034e4d84a63e840e1450d6e447ff2e9f0782d3ce93f93adc45c78d687af5",
+  "generated_at": "2026-12-01T09:32:05Z",
   "source_rev": {
-    "commit": "ac31b12db7ed8a2bcaa015f165120d2a73982d26",
+    "commit": "cc71f9f1bcbdeac781abfcef224201fb6ab63ff5",
     "data_dirty": true
   },
   "table_count": 84,
@@ -1242,21 +1242,21 @@
       "rows": 63,
       "source": {
         "file": "Monster.xlsx",
-        "size": 8880,
-        "sha256": "a614ede32c6920dc6404f43120af9b9eac6b7ebe5843bcd8e2b0d9d2a7d692d2"
+        "size": 8810,
+        "sha256": "95000eaff3ebeffb1f83ba2619c3a16e4b68896b951605ce4c89f00ee3400aed"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "monster.json",
-          "size": 18042,
-          "sha256": "1ef06039647778dccbf2ce481aa132975400e2e9081894f0794a9f2b68a3b2d9"
+          "size": 18040,
+          "sha256": "6e640c5df00e694ef7dc4bdda3f7e1237c8e27d8f4baf725bd0fab79015d7b56"
         },
         {
           "kind": "binary",
           "file": "monster.pb",
           "size": 1729,
-          "sha256": "b32400c9811e0339c06e3a565153befccf55712e3d8aee35dadd4ca39fd2fe46"
+          "sha256": "098e1cc08ac3490a0fa56fcd0e233170fa0c2424caa9821b211abd5b9e305943"
         }
       ]
     },
@@ -1339,24 +1339,24 @@
       "name": "Pet",
       "hot_reload": false,
       "ids_permanent": true,
-      "rows": 23,
+      "rows": 11,
       "source": {
         "file": "Pet.xlsx",
-        "size": 8108,
-        "sha256": "543747297b6f2f13ce76578537f2b4fe60b03e64cc0a06b3ccaaa5722f0f30b3"
+        "size": 6845,
+        "sha256": "b7441c8c0460b3e3650cb65cfdabfb869e30b48e64233d5ea35411c2e15b877a"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "pet.json",
-          "size": 13408,
-          "sha256": "d5997579067d7c3e867b5215f4559689e3309a5b23044ea527f95eaba09f29a0"
+          "size": 6459,
+          "sha256": "6f9fb718912465c7214c8c75e80cd5695bc7211d68b7e67d7dd7b2966f5d0db8"
         },
         {
           "kind": "binary",
           "file": "pet.pb",
-          "size": 2328,
-          "sha256": "d5eba88f2123bfa9c68fa3a2310b88704f4cbf6e5096faced4e5f440d431bd6f"
+          "size": 1148,
+          "sha256": "e5308fda3e1c0bb74c0f1b927a1f02717c26616399f0e796edb902c8228d98f8"
         }
       ]
     },
@@ -1517,21 +1517,21 @@
       "rows": 6,
       "source": {
         "file": "RankedPreset.xlsx",
-        "size": 6217,
-        "sha256": "086c4a8df20eaa8fd922424e85f6dc7a2483a5aeef4e380f5e6bc3b430c28020"
+        "size": 6258,
+        "sha256": "3f0d83c0482d44bb2cda34edc241b78228f5c5411444b01a630dcc81853f45d7"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "rankedpreset.json",
           "size": 2661,
-          "sha256": "77b60a3d4f5ecab2c3662adf0236a0a7a8e01c318fc7a7ec7420ec4df346a736"
+          "sha256": "22c8711db8ef4720bfdfa85781ffc0b230e9037f6488a43036a0992e712d6697"
         },
         {
           "kind": "binary",
           "file": "rankedpreset.pb",
           "size": 894,
-          "sha256": "a0ab1316131dbcd6f5acc66f9dbc013f25e339e806ad03fc7d1e7f6304f610da"
+          "sha256": "49241b7d7dd1025e5c91fd2256cc11d30a39f658bdff63c8e206d73cd12f54d6"
         }
       ]
     },

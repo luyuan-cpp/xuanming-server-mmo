@@ -37,7 +37,7 @@ protected:
   PetRuleTableManager::Instance().Load();PetEntryTableManager::Instance().Load();PetTierTableManager::Instance().Load();
   PetTableManager::Instance().Load();AttributePoolTableManager::Instance().Load();AttributeDimensionTableManager::Instance().Load();
   player=tlsEcs.actorRegistry.create();tlsEcs.actorRegistry.emplace<PlayerOwnerEpochComp>(player).epoch=1;auto& c=tlsEcs.actorRegistry.emplace<PlayerPetComp>(player);auto* p=c.add_pets();
-  p->set_pet_id(id);p->set_pet_table_id(1);p->set_level(60);p->set_health(40);p->set_mana(80);
+  p->set_pet_id(id);p->set_pet_table_id(PetSystem::kStarterPetTableId);p->set_level(60);p->set_health(40);p->set_mana(80);
   tlsEcs.actorRegistry.emplace<LevelComp>(player).set_level(60);
  }
  void TearDown()override{tlsEcs.playerList.erase(9001u);if(tlsEcs.actorRegistry.valid(player))tlsEcs.actorRegistry.destroy(player);}
@@ -145,14 +145,14 @@ TEST_F(PetEntriesTest, StarterPetGrantedOnceForEmptyPlayerAndNeverDuplicated) {
  seg.OnResponse(0, 500001, 500099);
  ASSERT_TRUE(seg.IsReady());
 
- // 1. 老号已有宠物：仅置一次性标记，不重复发灵狐
+ // 1. 老号已有宠物：仅置一次性标记，不重复发绛铃
  auto& existingComp = tlsEcs.actorRegistry.get<PlayerPetComp>(player);
  ASSERT_EQ(existingComp.pets_size(), 1);
  EXPECT_FALSE(PetSystem::EnsureStarterPetGranted(player));
  EXPECT_TRUE(existingComp.starter_pet_granted());
  EXPECT_EQ(existingComp.pets_size(), 1);
 
- // 2. 无宠新号：发放 1 只灵狐(table_id=1)并自动出战
+ // 2. 无宠新号：发放 1 只绛铃(table_id=6)并自动出战
  entt::entity rookie = tlsEcs.actorRegistry.create();
  tlsEcs.actorRegistry.emplace<PlayerOwnerEpochComp>(rookie).epoch = 1;
  tlsEcs.actorRegistry.emplace<PlayerPetComp>(rookie);

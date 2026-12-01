@@ -200,7 +200,7 @@ protected:
 
     uint64_t GrantAndSummonStarterPet(uint64_t health = 100) {
         uint64_t petId = 0;
-        EXPECT_EQ(kSuccess, PetSystem::GrantPet(player, 1, petId));
+        EXPECT_EQ(kSuccess, PetSystem::GrantPet(player, PetSystem::kStarterPetTableId, petId));
         EXPECT_NE(0u, petId);
         EXPECT_EQ(kSuccess, PetSystem::Summon(player, petId));
         auto& pets = tlsEcs.actorRegistry.get<PlayerPetComp>(player);
@@ -437,11 +437,11 @@ TEST_F(PlayerFestivalBeastTest, ClaimUsesExclusiveSlotSurvivesIdFailureConverges
     ASSERT_GT(maxPets, 0u);
     for (uint32_t i = 0; i < maxPets; ++i) {
         uint64_t normalPetId = 0;
-        ASSERT_EQ(kSuccess, PetSystem::GrantPet(player, 1, normalPetId));
+        ASSERT_EQ(kSuccess, PetSystem::GrantPet(player, PetSystem::kStarterPetTableId, normalPetId));
     }
     EXPECT_EQ(0u, PetSystem::AvailableCaptureSlots(player));
     uint64_t overflowPetId = 0;
-    EXPECT_EQ(kPetSlotFull, PetSystem::GrantPet(player, 1, overflowPetId));
+    EXPECT_EQ(kPetSlotFull, PetSystem::GrantPet(player, PetSystem::kStarterPetTableId, overflowPetId));
     // 普通发放禁止铸造绑定活动神兽。
     EXPECT_EQ(kFeatureUnavailable, PetSystem::GrantPet(player, 101, overflowPetId));
 

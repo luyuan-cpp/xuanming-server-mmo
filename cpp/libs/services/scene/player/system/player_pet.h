@@ -128,12 +128,12 @@ public:
 	// 检查没过或没有就绪的内容安全节点时返回对应的错误码,什么都没发生。
 	static uint32_t RequestRename(entt::entity player, uint64_t petId, const std::string& name);
 
-	static constexpr uint32_t kStarterPetTableId = 1; // 灵狐：新角色一次性起步自用首宠
+	static constexpr uint32_t kStarterPetTableId = 6; // 绛铃：新角色一次性起步自用首宠
 
 	// 新角色进城一次性起步首宠发放（core-gameplay-loop.md §3）：
 	//   - 若已标记 starter_pet_granted，直接跳过（召回、失去、重登永不重发）；
 	//   - 老号已有宠物时只置位标记保留原宠；
-	//   - 无宠且未领过的新号/老号发放 1 只 1 级可带灵狐并自动设为出战宠，请求关键存盘并推送列表。
+	//   - 无宠且未领过的新号/老号发放 1 只 1 级可带绛铃并自动设为出战宠，请求关键存盘并推送列表。
 	static bool EnsureStarterPetGranted(entt::entity player);
 
 	// GM / 未来的捕捉与购买共用的发放入口:铸 pet_id、掷资质、落 PlayerPetComp。

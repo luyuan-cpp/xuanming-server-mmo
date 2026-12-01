@@ -1843,8 +1843,8 @@ BattlePetSnapshot* AddPet(BattlePlayerSnapshot* owner, uint64_t petId, uint64_t 
     auto* pet = owner->add_pets();
     pet->set_pet_id(petId);
     pet->set_owner_player_id(owner->player_id());
-    pet->set_pet_name("小灵狐");
-    pet->set_pet_table_id(1);
+    pet->set_pet_name("小绛铃");
+    pet->set_pet_table_id(6);
     pet->set_level(owner->level());
     pet->set_max_health(maxHealth);
     pet->set_physical_attack(physicalAttack);
@@ -4193,9 +4193,9 @@ std::shared_ptr<MemoryBattleDataProvider> CaptureProvider(uint32_t tier = 0) {
     auto& monster = data->AddMonster(91);
     monster.set_health(1000);
     monster.set_speed(1);
-    monster.set_capture_pet_table_id(1);
+    monster.set_capture_pet_table_id(6);
     monster.set_capture_rate(10000);
-    auto& pet = data->AddPet(1);
+    auto& pet = data->AddPet(6);
     pet.set_unlock_level(1);
     pet.set_acquisition_tier(tier);
     return data;
@@ -4223,7 +4223,7 @@ TEST(TurnBattleCapture, CaptureRemovesTargetWithoutKillAndConsumesOneSlot) {
     EXPECT_FALSE(engine.SubmitAction(kPlayerA, MakeAction(BATTLE_ACTION_CAPTURE, kMonsterId + 1)));
     const auto settlement = engine.BuildSettlement(kPlayerA);
     ASSERT_EQ(settlement.captured_pet_table_ids_size(), 1);
-    EXPECT_EQ(settlement.captured_pet_table_ids(0), 1u);
+    EXPECT_EQ(settlement.captured_pet_table_ids(0), 6u);
     EXPECT_EQ(settlement.defeated_monsters_size(), 0);
     EXPECT_EQ(settlement.SerializeAsString(), engine.BuildSettlement(kPlayerA).SerializeAsString());
 }
@@ -4249,7 +4249,7 @@ TEST(TurnBattleCapture, MutationDivineAndClosedDungeonRejectCapture) {
 TEST(TurnBattleCapture, NoSlotsAndInsufficientLevelReject) {
     for (const bool full : {false, true}) {
         auto data = CaptureProvider();
-        if (!full) data->AddPet(1).set_unlock_level(11);
+        if (!full) data->AddPet(6).set_unlock_level(11);
         auto request = MakeRequest(turnbattle::kMatchModePveSolo, 1);
         AddPlayer(request, kPlayerA, 0, 1000, 1000, 0, 100, 0, 1000)->set_pet_capture_slots(full ? 0 : 1);
         TurnBattleEngine engine(data);

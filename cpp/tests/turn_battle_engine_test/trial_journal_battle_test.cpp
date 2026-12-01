@@ -770,8 +770,8 @@ TEST_F(TrialJournalBattleTest, Vol4WildBossMechanicsAndTrialVows) {
         auto* pet = vowReq.mutable_players(0)->add_pets();
         pet->set_pet_id(77001);
         pet->set_owner_player_id(kHeroA);
-        pet->set_pet_table_id(4);
-        pet->set_pet_name("云鹤");
+        pet->set_pet_table_id(8);
+        pet->set_pet_name("桂灯童");
         pet->set_level(30);
         pet->set_max_health(5000);
         pet->mutable_base_attributes()->set_health(5000);

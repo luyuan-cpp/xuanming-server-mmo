@@ -1114,7 +1114,7 @@ TEST_F(SeasonBattleTest, WuxingFormationCounterAndHumanPetSynergy) {
     pet->set_pet_id(77001);
     pet->set_owner_player_id(kHero);
     pet->set_pet_table_id(3); // 水（金生水 → 触发每 3 回合相生合击）
-    pet->set_pet_name("碧水灵狐");
+    pet->set_pet_name("碧水金猊");
     pet->set_level(60);
     pet->set_max_health(5000);
     pet->set_max_mana(1000);

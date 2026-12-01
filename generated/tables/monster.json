@@ -2,7 +2,7 @@
  "data": [
   {
    "armor": 36,
-   "capture_pet_table_id": 1,
+   "capture_pet_table_id": 6,
    "capture_rate": 2500,
    "critchance": 0,
    "drop": [
@@ -385,7 +385,7 @@
   },
   {
    "armor": 44,
-   "capture_pet_table_id": 4,
+   "capture_pet_table_id": 8,
    "capture_rate": 3000,
    "critchance": 5,
    "drop": [
@@ -411,7 +411,7 @@
   },
   {
    "armor": 34,
-   "capture_pet_table_id": 13,
+   "capture_pet_table_id": 18,
    "capture_rate": 4000,
    "critchance": 0,
    "drop": [
@@ -432,7 +432,7 @@
   },
   {
    "armor": 38,
-   "capture_pet_table_id": 19,
+   "capture_pet_table_id": 20,
    "capture_rate": 4000,
    "critchance": 0,
    "drop": [
@@ -479,7 +479,7 @@
   },
   {
    "armor": 32,
-   "capture_pet_table_id": 1,
+   "capture_pet_table_id": 6,
    "capture_rate": 4000,
    "critchance": 0,
    "drop": [
@@ -500,7 +500,7 @@
   },
   {
    "armor": 38,
-   "capture_pet_table_id": 22,
+   "capture_pet_table_id": 2,
    "capture_rate": 4000,
    "critchance": 0,
    "drop": [
@@ -521,7 +521,7 @@
   },
   {
    "armor": 54,
-   "capture_pet_table_id": 15,
+   "capture_pet_table_id": 2,
    "capture_rate": 4000,
    "critchance": 0,
    "drop": [
@@ -542,7 +542,7 @@
   },
   {
    "armor": 46,
-   "capture_pet_table_id": 11,
+   "capture_pet_table_id": 8,
    "capture_rate": 4000,
    "critchance": 0,
    "drop": [
@@ -610,7 +610,7 @@
   },
   {
    "armor": 38,
-   "capture_pet_table_id": 9,
+   "capture_pet_table_id": 20,
    "capture_rate": 5500,
    "critchance": 5,
    "drop": [
@@ -678,7 +678,7 @@
   },
   {
    "armor": 42,
-   "capture_pet_table_id": 14,
+   "capture_pet_table_id": 6,
    "capture_rate": 5500,
    "critchance": 5,
    "drop": [
@@ -699,7 +699,7 @@
   },
   {
    "armor": 36,
-   "capture_pet_table_id": 5,
+   "capture_pet_table_id": 8,
    "capture_rate": 5500,
    "critchance": 5,
    "drop": [
@@ -746,7 +746,7 @@
   },
   {
    "armor": 44,
-   "capture_pet_table_id": 7,
+   "capture_pet_table_id": 17,
    "capture_rate": 5500,
    "critchance": 0,
    "drop": [

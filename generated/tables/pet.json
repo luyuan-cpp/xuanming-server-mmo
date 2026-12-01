@@ -3,39 +3,6 @@
   {
    "acquisition_tier": 0,
    "aptitude_max": [
-    11000,
-    13000,
-    10000,
-    14000
-   ],
-   "aptitude_min": [
-    8000,
-    10000,
-    7000,
-    11000
-   ],
-   "cultivation_tier": 1,
-   "desc": "灵狐:身法轻捷,出手快、法伤高。",
-   "exclusive_gift_slots": 0,
-   "fixed_initial_aptitude": false,
-   "id": 1,
-   "init_health": 400,
-   "init_mana": 800,
-   "init_speed": 144,
-   "level_cap": 120,
-   "model_id": 1001,
-   "name": "灵狐",
-   "quality": 1,
-   "shop_price_gold": 1000,
-   "skill": [
-    10006
-   ],
-   "transfer_policy": 0,
-   "unlock_level": 1
-  },
-  {
-   "acquisition_tier": 0,
-   "aptitude_max": [
     14000,
     10000,
     12000,
@@ -105,72 +72,6 @@
    "acquisition_tier": 0,
    "aptitude_max": [
     11000,
-    14000,
-    10000,
-    12000
-   ],
-   "aptitude_min": [
-    8000,
-    11000,
-    7000,
-    9000
-   ],
-   "cultivation_tier": 2,
-   "desc": "云鹤:法系战宠,法伤与法力出众。",
-   "exclusive_gift_slots": 0,
-   "fixed_initial_aptitude": false,
-   "id": 4,
-   "init_health": 450,
-   "init_mana": 1200,
-   "init_speed": 120,
-   "level_cap": 120,
-   "model_id": 1004,
-   "name": "云鹤",
-   "quality": 2,
-   "shop_price_gold": 20000,
-   "skill": [
-    10006
-   ],
-   "transfer_policy": 0,
-   "unlock_level": 10
-  },
-  {
-   "acquisition_tier": 0,
-   "aptitude_max": [
-    11000,
-    13000,
-    10000,
-    14000
-   ],
-   "aptitude_min": [
-    8000,
-    10000,
-    7000,
-    11000
-   ],
-   "cultivation_tier": 1,
-   "desc": "烛翎：随行战斗伙伴。",
-   "exclusive_gift_slots": 0,
-   "fixed_initial_aptitude": false,
-   "id": 5,
-   "init_health": 400,
-   "init_mana": 800,
-   "init_speed": 144,
-   "level_cap": 120,
-   "model_id": 1005,
-   "name": "烛翎",
-   "quality": 1,
-   "shop_price_gold": 1000,
-   "skill": [
-    10006
-   ],
-   "transfer_policy": 0,
-   "unlock_level": 1
-  },
-  {
-   "acquisition_tier": 0,
-   "aptitude_max": [
-    11000,
     13000,
     10000,
     14000
@@ -192,39 +93,6 @@
    "level_cap": 120,
    "model_id": 1006,
    "name": "绛铃",
-   "quality": 1,
-   "shop_price_gold": 1000,
-   "skill": [
-    10006
-   ],
-   "transfer_policy": 0,
-   "unlock_level": 1
-  },
-  {
-   "acquisition_tier": 0,
-   "aptitude_max": [
-    11000,
-    13000,
-    10000,
-    14000
-   ],
-   "aptitude_min": [
-    8000,
-    10000,
-    7000,
-    11000
-   ],
-   "cultivation_tier": 1,
-   "desc": "霜团貂：随行战斗伙伴。",
-   "exclusive_gift_slots": 0,
-   "fixed_initial_aptitude": false,
-   "id": 7,
-   "init_health": 400,
-   "init_mana": 800,
-   "init_speed": 144,
-   "level_cap": 120,
-   "model_id": 1007,
-   "name": "霜团貂",
    "quality": 1,
    "shop_price_gold": 1000,
    "skill": [
@@ -280,39 +148,6 @@
     7000,
     11000
    ],
-   "cultivation_tier": 1,
-   "desc": "砚羽灵：随行战斗伙伴。",
-   "exclusive_gift_slots": 0,
-   "fixed_initial_aptitude": false,
-   "id": 9,
-   "init_health": 400,
-   "init_mana": 800,
-   "init_speed": 144,
-   "level_cap": 120,
-   "model_id": 1009,
-   "name": "砚羽灵",
-   "quality": 1,
-   "shop_price_gold": 1000,
-   "skill": [
-    10006
-   ],
-   "transfer_policy": 0,
-   "unlock_level": 1
-  },
-  {
-   "acquisition_tier": 0,
-   "aptitude_max": [
-    11000,
-    13000,
-    10000,
-    14000
-   ],
-   "aptitude_min": [
-    8000,
-    10000,
-    7000,
-    11000
-   ],
    "cultivation_tier": 3,
    "desc": "岚铎仙：随行战斗伙伴。",
    "exclusive_gift_slots": 0,
@@ -346,39 +181,6 @@
     7000,
     11000
    ],
-   "cultivation_tier": 1,
-   "desc": "汐螺：随行战斗伙伴。",
-   "exclusive_gift_slots": 0,
-   "fixed_initial_aptitude": false,
-   "id": 11,
-   "init_health": 400,
-   "init_mana": 800,
-   "init_speed": 144,
-   "level_cap": 120,
-   "model_id": 1011,
-   "name": "汐螺",
-   "quality": 1,
-   "shop_price_gold": 1000,
-   "skill": [
-    10006
-   ],
-   "transfer_policy": 0,
-   "unlock_level": 1
-  },
-  {
-   "acquisition_tier": 0,
-   "aptitude_max": [
-    11000,
-    13000,
-    10000,
-    14000
-   ],
-   "aptitude_min": [
-    8000,
-    10000,
-    7000,
-    11000
-   ],
    "cultivation_tier": 3,
    "desc": "苍嶂麟：随行战斗伙伴。",
    "exclusive_gift_slots": 0,
@@ -390,105 +192,6 @@
    "level_cap": 120,
    "model_id": 1012,
    "name": "苍嶂麟",
-   "quality": 1,
-   "shop_price_gold": 1000,
-   "skill": [
-    10006
-   ],
-   "transfer_policy": 0,
-   "unlock_level": 1
-  },
-  {
-   "acquisition_tier": 0,
-   "aptitude_max": [
-    11000,
-    13000,
-    10000,
-    14000
-   ],
-   "aptitude_min": [
-    8000,
-    10000,
-    7000,
-    11000
-   ],
-   "cultivation_tier": 1,
-   "desc": "竹风狸：随行战斗伙伴。",
-   "exclusive_gift_slots": 0,
-   "fixed_initial_aptitude": false,
-   "id": 13,
-   "init_health": 400,
-   "init_mana": 800,
-   "init_speed": 144,
-   "level_cap": 120,
-   "model_id": 1013,
-   "name": "竹风狸",
-   "quality": 1,
-   "shop_price_gold": 1000,
-   "skill": [
-    10006
-   ],
-   "transfer_policy": 0,
-   "unlock_level": 1
-  },
-  {
-   "acquisition_tier": 0,
-   "aptitude_max": [
-    11000,
-    13000,
-    10000,
-    14000
-   ],
-   "aptitude_min": [
-    8000,
-    10000,
-    7000,
-    11000
-   ],
-   "cultivation_tier": 1,
-   "desc": "赤砂魁：随行战斗伙伴。",
-   "exclusive_gift_slots": 0,
-   "fixed_initial_aptitude": false,
-   "id": 14,
-   "init_health": 400,
-   "init_mana": 800,
-   "init_speed": 144,
-   "level_cap": 120,
-   "model_id": 1014,
-   "name": "赤砂魁",
-   "quality": 1,
-   "shop_price_gold": 1000,
-   "skill": [
-    10006
-   ],
-   "transfer_policy": 0,
-   "unlock_level": 1
-  },
-  {
-   "acquisition_tier": 0,
-   "aptitude_max": [
-    11000,
-    13000,
-    10000,
-    14000
-   ],
-   "aptitude_min": [
-    8000,
-    10000,
-    7000,
-    11000
-   ],
-   "cultivation_tier": 1,
-   "desc": "玄潮龟：随行战斗伙伴。",
-   "exclusive_gift_slots": 0,
-   "fixed_initial_aptitude": false,
-   "id": 15,
-   "init_health": 400,
-   "init_mana": 800,
-   "init_speed": 144,
-   "level_cap": 120,
-   "model_id": 1015,
-   "name": "玄潮龟",
    "quality": 1,
    "shop_price_gold": 1000,
    "skill": [
@@ -611,39 +314,6 @@
     11000
    ],
    "cultivation_tier": 1,
-   "desc": "霞角鹿：随行战斗伙伴。",
-   "exclusive_gift_slots": 0,
-   "fixed_initial_aptitude": false,
-   "id": 19,
-   "init_health": 400,
-   "init_mana": 800,
-   "init_speed": 144,
-   "level_cap": 120,
-   "model_id": 1019,
-   "name": "霞角鹿",
-   "quality": 1,
-   "shop_price_gold": 1000,
-   "skill": [
-    10006
-   ],
-   "transfer_policy": 0,
-   "unlock_level": 1
-  },
-  {
-   "acquisition_tier": 0,
-   "aptitude_max": [
-    11000,
-    13000,
-    10000,
-    14000
-   ],
-   "aptitude_min": [
-    8000,
-    10000,
-    7000,
-    11000
-   ],
-   "cultivation_tier": 1,
    "desc": "芽铃童：随行战斗伙伴。",
    "exclusive_gift_slots": 0,
    "fixed_initial_aptitude": false,
@@ -654,72 +324,6 @@
    "level_cap": 120,
    "model_id": 1020,
    "name": "芽铃童",
-   "quality": 1,
-   "shop_price_gold": 1000,
-   "skill": [
-    10006
-   ],
-   "transfer_policy": 0,
-   "unlock_level": 1
-  },
-  {
-   "acquisition_tier": 0,
-   "aptitude_max": [
-    11000,
-    13000,
-    10000,
-    14000
-   ],
-   "aptitude_min": [
-    8000,
-    10000,
-    7000,
-    11000
-   ],
-   "cultivation_tier": 1,
-   "desc": "葫团团：随行战斗伙伴。",
-   "exclusive_gift_slots": 0,
-   "fixed_initial_aptitude": false,
-   "id": 21,
-   "init_health": 400,
-   "init_mana": 800,
-   "init_speed": 144,
-   "level_cap": 120,
-   "model_id": 1021,
-   "name": "葫团团",
-   "quality": 1,
-   "shop_price_gold": 1000,
-   "skill": [
-    10006
-   ],
-   "transfer_policy": 0,
-   "unlock_level": 1
-  },
-  {
-   "acquisition_tier": 0,
-   "aptitude_max": [
-    11000,
-    13000,
-    10000,
-    14000
-   ],
-   "aptitude_min": [
-    8000,
-    10000,
-    7000,
-    11000
-   ],
-   "cultivation_tier": 1,
-   "desc": "符小虎：随行战斗伙伴。",
-   "exclusive_gift_slots": 0,
-   "fixed_initial_aptitude": false,
-   "id": 22,
-   "init_health": 400,
-   "init_mana": 800,
-   "init_speed": 144,
-   "level_cap": 120,
-   "model_id": 1022,
-   "name": "符小虎",
    "quality": 1,
    "shop_price_gold": 1000,
    "skill": [

@@ -1169,11 +1169,11 @@ TEST_F(PlayerSeasonSystemTest, BatchB3_WarehousePetSquadAndBookmarkExpansions) {
     auto& petComp = tlsEcs.actorRegistry.emplace<PlayerPetComp>(player);
     auto* p1 = petComp.add_pets();
     p1->set_pet_id(9001u);
-    p1->set_pet_table_id(1u);
+    p1->set_pet_table_id(6u);
     p1->set_level(10u);
     auto* p2 = petComp.add_pets();
     p2->set_pet_id(9002u);
-    p2->set_pet_table_id(1u);
+    p2->set_pet_table_id(6u);
     p2->set_level(10u);
 
     ASSERT_EQ(CurrencySystem::AddCurrency(player, kCurrencyBindDiamond, 999u, TX_GM_GRANT), kSuccess);

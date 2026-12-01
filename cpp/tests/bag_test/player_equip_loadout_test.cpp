@@ -842,7 +842,7 @@ TEST_F(PlayerEquipLoadoutTest, SwitchAppliesLinkedPetAndWuxingFormationWithGrace
 	auto *pet1 = petComp.add_pets();
 	pet1->set_pet_id(770001);
 	pet1->set_pet_table_id(PetSystem::kStarterPetTableId);
-	pet1->set_name("群攻灵狐");
+	pet1->set_name("群攻绛铃");
 	pet1->set_level(1);
 	auto *pet2 = petComp.add_pets();
 	pet2->set_pet_id(770002);
@@ -864,7 +864,7 @@ TEST_F(PlayerEquipLoadoutTest, SwitchAppliesLinkedPetAndWuxingFormationWithGrace
 		ASSERT_EQ(2, getResp.snapshot().pets_size());
 		EXPECT_EQ(770001u, getResp.snapshot().pets(0).pet_id());
 		EXPECT_TRUE(getResp.snapshot().pets(0).active());
-		EXPECT_EQ("群攻灵狐", getResp.snapshot().pets(0).name());
+		EXPECT_EQ("群攻绛铃", getResp.snapshot().pets(0).name());
 		EXPECT_EQ(770002u, getResp.snapshot().pets(1).pet_id());
 		EXPECT_FALSE(getResp.snapshot().pets(1).active());
 		ASSERT_EQ(5, getResp.snapshot().formations_size());
@@ -900,7 +900,7 @@ TEST_F(PlayerEquipLoadoutTest, SwitchAppliesLinkedPetAndWuxingFormationWithGrace
 		EXPECT_EQ(kInvalidParameter, resp.error_message().id());
 	}
 
-	// 3) 方案 1 绑定 群攻灵狐 + 天覆阵(1)，方案 2 绑定 高速控宠 + 虎翼阵(5)
+	// 3) 方案 1 绑定 群攻绛铃 + 天覆阵(1)，方案 2 绑定 高速控宠 + 虎翼阵(5)
 	{
 		SaveEquipLoadoutRequest req;
 		req.set_scheme_id(1);

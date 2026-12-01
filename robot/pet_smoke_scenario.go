@@ -58,8 +58,8 @@ const petSmokeRpcTimeout = 10 * time.Second
 // 预备阶段发的金币:覆盖 30 级洗点(300)+ 改名(200)再留余量。
 const petSmokeGoldGrant int64 = 100000
 
-// 与 data/Pet.xlsx 对齐:1 = 灵狐(1 级即可携带)。
-const petSmokeTableId uint32 = 1
+// 与 data/Pet.xlsx 对齐:6 = 绛铃(1 级即可携带)。
+const petSmokeTableId uint32 = 6
 
 // 宝宝属性点池 id,与 data/AttributePool.xlsx 的 owner_type=1 行对齐。
 const petPoolId uint32 = 4

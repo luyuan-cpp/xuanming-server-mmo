@@ -583,7 +583,7 @@ TEST(PlayerAppearanceRulesTest, PetAndSkillCosmeticBitmapsTintAndSpeciesRules)
 
 	EXPECT_TRUE(player_appearance::IsPetSpeciesCompatible(0, 6));
 	EXPECT_TRUE(player_appearance::IsPetSpeciesCompatible(6, 6));
-	EXPECT_FALSE(player_appearance::IsPetSpeciesCompatible(6, 7));
+	EXPECT_FALSE(player_appearance::IsPetSpeciesCompatible(6, 8));
 
 	EXPECT_TRUE(player_appearance::IsValidTintHex(""));
 	EXPECT_TRUE(player_appearance::IsValidTintHex("#FFE28A"));
@@ -601,7 +601,7 @@ TEST_F(PlayerAppearanceSystemTest, PetCosmeticGrantEquipClearAndPerInstanceIsola
 	pet1->set_pet_table_id(6); // 绛铃
 	auto *pet2 = petComp.add_pets();
 	pet2->set_pet_id(70002);
-	pet2->set_pet_table_id(5); // 烛翎
+	pet2->set_pet_table_id(8); // 桂灯童
 
 	// 未拥有且 expect_free_equip=true 时拒绝穿戴，不改灵宠实例；expect_free_equip=false 但无幻化符时返 kAppearanceNoCard。
 	EquipPetCosmeticRequest req;

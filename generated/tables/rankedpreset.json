@@ -88,7 +88,7 @@
   },
   {
    "code": "lingzhou",
-   "desc": "灵狐群法施毒宝宝，持续压血、驱散增益并以灵术回响法术追击",
+   "desc": "绛铃群法施毒宝宝，持续压血、驱散增益并以灵术回响法术追击",
    "id": 202,
    "name": "灵咒",
    "pet_entry_ids": [
@@ -99,7 +99,7 @@
     10,
     10
    ],
-   "pet_table_id": 1,
+   "pet_table_id": 6,
    "role_kind": 2,
    "role_tag": "毒法回响",
    "skill_ids": [

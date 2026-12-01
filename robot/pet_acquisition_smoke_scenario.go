@@ -94,8 +94,8 @@ func runPetAcquisitionSmoke(cfg *config.Config) error {
 	if err := petAcquisitionCall(caller, game.ScenePetClientPlayerGetPetShopMessageId, &scene.GetPetShopRequest{}, shop); err != nil {
 		return fmt.Errorf("get-shop: %w", err)
 	}
-	if len(shop.GetOffers()) != 22 || shop.GetNextPurchaseSequence() != 1 {
-		return fmt.Errorf("shop: offers=%d sequence=%d, expected 22 offers on a fresh account", len(shop.GetOffers()), shop.GetNextPurchaseSequence())
+	if len(shop.GetOffers()) != 10 || shop.GetNextPurchaseSequence() != 1 {
+		return fmt.Errorf("shop: offers=%d sequence=%d, expected 10 offers on a fresh account", len(shop.GetOffers()), shop.GetNextPurchaseSequence())
 	}
 	var offer *scene.PetShopOffer
 	seen := make(map[uint32]bool)
@@ -104,12 +104,12 @@ func runPetAcquisitionSmoke(cfg *config.Config) error {
 			return fmt.Errorf("shop: invalid or duplicated offer=%d", row.GetPetTableId())
 		}
 		seen[row.GetPetTableId()] = true
-		if row.GetPetTableId() == 1 {
+		if row.GetPetTableId() == 6 {
 			offer = row
 		}
 	}
 	if offer == nil || offer.GetPriceGold() > shop.GetGold() {
-		return fmt.Errorf("shop: ordinary pet 1 is missing or unaffordable")
+		return fmt.Errorf("shop: ordinary pet 6 is missing or unaffordable")
 	}
 	request := &scene.BuyPetRequest{PetTableId: offer.GetPetTableId(), PurchaseSequence: shop.GetNextPurchaseSequence(), PriceGold: offer.GetPriceGold()}
 	bought := &scene.BuyPetResponse{}
