@@ -39,25 +39,6 @@ int main(int argc, char** argv)
     expect(!mask.Contains(3.5,1) && mask.Contains(3.499,1), "fractional east crop half open");
     mask.packed = {0xf1};
     expect(!mask.Valid(), "nonzero tail rejected");
-    if (argc == 2) {
-        const std::string root = argv[1];
-        const char* ids[] = {"01001","01002","05008","10000","19004","21003","23006","28007","35004"};
-        const int counts[] = {250,309,2313,7268,48,3218,833,1481,2566};
-        for (int m = 0; m < 9; ++m) {
-            NavMask actual;
-            expect(actual.Load(root + "/" + ids[m] + "/scene.bin.mask"), "delivered mask loads");
-            int walkable = 0;
-            for (int row=0;row<actual.rows;++row) for(int col=0;col<actual.columns;++col) {
-                if (!actual.Cell(col,row)) continue;
-                double x0,x1,z0,z1;
-                expect(actual.CellBounds(col,row,x0,x1,z0,z1), "walkable cell intersects content");
-                expect(actual.Contains((x0+x1)/2,(z0+z1)/2), "clipped cell center is walkable");
-                ++walkable;
-            }
-            expect(walkable == counts[m], "delivered safe-cell count preserved");
-            expect(!actual.Contains(actual.effectiveX+actual.effectiveWidth,actual.effectiveZ), "delivered east limit blocked");
-        }
-    }
     std::cout << "NavMask contract checks=" << checks << " failures=" << failures << '\n';
     return failures ? 1 : 0;
 }

@@ -23,7 +23,7 @@ public:
 	// → SceneNavManager)。返回 nullptr 时，先检查 MissingRequiredNavigation，
 	// 新节庆地图必须拒绝移动；只有旧图保留无导航兼容。
 	static NavComp* GetNavForPlayer(entt::entity player);
-	// 源表路径声明 festival_maps 严格合同，加载失败不得放行移动或创建。
+	// 源表路径声明 current_maps / authored_maps 严格合同，加载失败不得放行移动或创建。
 	static bool RequiresNavigation(uint32_t sceneConfigId);
 	static bool MissingRequiredNavigation(entt::entity player);
 

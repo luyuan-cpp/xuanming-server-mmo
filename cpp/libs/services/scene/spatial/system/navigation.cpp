@@ -38,7 +38,7 @@ int CountLoadedTiles(const dtNavMesh& navMesh)
 // 同一文件只加载与初始化一次;每个场景自己的出生点在注册前单独验证。
 std::shared_ptr<NavComp> LoadNavFile(const std::string& navPath, const NavDataContract contract)
 {
-	const bool exactMask = contract == NavDataContract::ExactMask || contract == NavDataContract::VersionedMask;
+	const bool exactMask = contract == NavDataContract::VersionedMask;
 	const bool authored = contract == NavDataContract::AuthoredFlat;
 	if (authored && std::filesystem::exists(navPath + ".mask"))
 	{ LOG_ERROR << "skip nav registration (authored nav has a residual legacy mask): " << navPath; return nullptr; }

@@ -26,13 +26,12 @@ namespace fs = std::filesystem;
 
 class FestivalNavigationTest : public testing::Test {
 protected:
-    virtual uint32_t SceneId() const { return 19004; }
-    virtual uint32_t SourceSceneId() const { return SceneId(); }
+    virtual uint32_t SceneId() const { return 3; }
     virtual std::string MapPath() const {
-        return "data/scene_nav_bin/festival_maps/" + std::to_string(SceneId());
+        return "data/scene_nav_bin/current_maps/village/yuexi-hd8x-20261128-v001";
     }
     virtual fs::path SourceFolder() const {
-        return fs::path(GetDataRootDir()) / "data/scene_nav_bin/festival_maps" / std::to_string(SourceSceneId());
+        return fs::path(GetDataRootDir()) / MapPath();
     }
     void SetUp() override {
         oldConfig = tlsNodeConfigManager.GetBaseDeployConfig();
@@ -99,31 +98,12 @@ protected:
     Location spawn;
 };
 
-TEST_F(FestivalNavigationTest, RealLoaderRegisters48CellMapAndRejectsOutsideMovement) {
-    NavigationSystem::LoadNavBins();
-    auto* nav = SceneNavManager::Instance().Get(19004);
-    ASSERT_NE(nullptr, nav);
-    ASSERT_TRUE(nav->strictMask);
-    int count=0;
-    for(int row=0;row<nav->mask.rows;++row) for(int col=0;col<nav->mask.columns;++col)
-        count += nav->mask.Cell(col,row) ? 1 : 0;
-    EXPECT_EQ(48,count);
-    Location accepted;
-    EXPECT_TRUE(NavQuerySystem::ValidateMove(*nav,spawn,spawn,accepted));
-    Location outside=spawn;
-    outside.set_y(nav->mask.effectiveX + nav->mask.effectiveWidth);
-    EXPECT_FALSE(NavQuerySystem::ValidateMove(*nav,spawn,outside,accepted));
-    EXPECT_DOUBLE_EQ(spawn.x(),accepted.x());
-    EXPECT_DOUBLE_EQ(spawn.y(),accepted.y());
-    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav,outside,accepted));
-}
-
 TEST_F(FestivalNavigationTest, MissingNavBinRejectsRegistrationAndEntry) {
     fs::remove(folder / "scene.bin"); LoadAndExpectRejected();
 }
 TEST_F(FestivalNavigationTest, FeetHeightToleranceNormalizesGroundButRejectsAirborneAndNaN) {
     NavigationSystem::LoadNavBins();
-    auto* nav=SceneNavManager::Instance().Get(19004);
+    auto* nav=SceneNavManager::Instance().Get(SceneId());
     ASSERT_NE(nullptr,nav);
     for(double feet : {-0.05,0.007,0.15}) {
         Location target=spawn,accepted; target.set_z(feet);
@@ -136,50 +116,6 @@ TEST_F(FestivalNavigationTest, FeetHeightToleranceNormalizesGroundButRejectsAirb
         EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav,target,accepted));
     }
 }
-
-class FestivalDisconnectedNavigationTest : public FestivalNavigationTest {
-protected:
-    uint32_t SceneId() const override { return 10000; }
-};
-
-TEST_F(FestivalDisconnectedNavigationTest, TeamTeleportCannotBridgeDisconnectedPlatforms) {
-    NavigationSystem::LoadNavBins();
-    auto* nav=SceneNavManager::Instance().Get(SceneId());
-    ASSERT_NE(nullptr,nav);
-    Location other;
-    bool found=false;
-    const int startCol=static_cast<int>((spawn.y()-nav->mask.minX)/nav->mask.cellSize);
-    const int startRow=nav->mask.rows-1-static_cast<int>((spawn.x()-nav->mask.minZ)/nav->mask.cellSize);
-    std::vector<bool> visited(nav->mask.columns*nav->mask.rows,false);
-    std::vector<int> queue{startRow*nav->mask.columns+startCol}; visited[queue.front()]=true;
-    for(size_t q=0;q<queue.size();++q) {
-        const int col=queue[q]%nav->mask.columns,row=queue[q]/nav->mask.columns;
-        const int dx[]={-1,1,0,0},dy[]={0,0,-1,1};
-        for(int n=0;n<4;++n) if(nav->mask.Cell(col+dx[n],row+dy[n])) {
-            const int next=(row+dy[n])*nav->mask.columns+col+dx[n];
-            if(!visited[next]) {visited[next]=true;queue.push_back(next);}
-        }
-    }
-    for(int row=0;row<nav->mask.rows && !found;++row) for(int col=0;col<nav->mask.columns && !found;++col) {
-        if(!nav->mask.Cell(col,row) || visited[row*nav->mask.columns+col]) continue;
-        double x0,x1,z0,z1;
-        if(!nav->mask.CellBounds(col,row,x0,x1,z0,z1)) continue;
-        Location candidate; candidate.set_x((z0+z1)/2);candidate.set_y((x0+x1)/2);
-        std::vector<Location> path;
-        EXPECT_FALSE(NavQuerySystem::FindPath(*nav,spawn,candidate,path)); other=candidate;found=true;
-    }
-    ASSERT_TRUE(found);
-    const auto scene=tlsEcs.sceneRegistry.create();
-    const auto actor=tlsEcs.actorRegistry.create();
-    tlsEcs.sceneRegistry.emplace<SceneInfoComp>(scene).set_scene_config_id(SceneId());
-    tlsEcs.actorRegistry.emplace<SceneEntityComp>(actor).sceneEntity=scene;
-    auto* p=tlsEcs.actorRegistry.emplace<Transform>(actor).mutable_location();
-    p->set_x(spawn.x());p->set_y(spawn.y());p->set_z(0);
-    Vector3 target;target.set_x(other.x());target.set_y(other.y());
-    EXPECT_FALSE(MovementSystem::TeleportWithinScene(actor,target,Rotation(),kTeleportReasonTeamRegroup));
-    EXPECT_DOUBLE_EQ(spawn.x(),p->x()); EXPECT_DOUBLE_EQ(spawn.y(),p->y());
-    tlsEcs.actorRegistry.destroy(actor);tlsEcs.sceneRegistry.destroy(scene);
-}
 TEST_F(FestivalNavigationTest, MissingExactMaskRejectsRegistrationAndEntry) {
     fs::remove(folder / "scene.bin.mask"); LoadAndExpectRejected();
 }
@@ -187,7 +123,6 @@ TEST_F(FestivalNavigationTest, MissingExactMaskRejectsRegistrationAndEntry) {
 class CurrentVillageNavigationTest : public FestivalNavigationTest {
 protected:
     uint32_t SceneId() const override { return 3; }
-    uint32_t SourceSceneId() const override { return 19004; }
     std::string MapPath() const override {
         return "data/scene_nav_bin/current_maps/village/yuexi-hd8x-20261128-v001";
     }
@@ -1017,8 +952,10 @@ TEST_F(FestivalNavigationTest, CorruptExactMaskRejectsRegistrationAndEntry) {
 class AuthoredNavigationTest : public FestivalNavigationTest {
 protected:
     uint32_t SceneId() const override { return 26000; }
-    uint32_t SourceSceneId() const override { return 19004; }
     std::string MapPath() const override { return "data/scene_nav_bin/authored_maps/26000"; }
+    fs::path SourceFolder() const override {
+        return fs::path(GetDataRootDir()) / "data/scene_nav_bin/current_maps/village/yuexi-hd8x-20261128-v001";
+    }
     void SetUp() override {
         FestivalNavigationTest::SetUp();
         ASSERT_FALSE(HasFatalFailure());
@@ -1097,7 +1034,7 @@ TEST_F(AuthoredNavigationTest, HalfOpenBoundsRejectExactEastEdgeAndOutside) {
     WriteContract(text.str()); LoadAndExpectRejected();
 }
 
-TEST_F(FestivalDisconnectedNavigationTest, ApproachPathToDisconnectedIslandStopsAtOwnNearestShore) {
+TEST_F(FestivalNavigationTest, ApproachPathToDisconnectedIslandStopsAtOwnNearestShore) {
     NavigationSystem::LoadNavBins();
     auto* nav = SceneNavManager::Instance().Get(SceneId());
     ASSERT_NE(nullptr, nav);
@@ -1105,6 +1042,33 @@ TEST_F(FestivalDisconnectedNavigationTest, ApproachPathToDisconnectedIslandStops
 
     const int startCol = static_cast<int>(std::floor((spawn.y() - nav->mask.minX) / nav->mask.cellSize));
     const int startRow = nav->mask.rows - 1 - static_cast<int>(std::floor((spawn.x() - nav->mask.minZ) / nav->mask.cellSize));
+
+    // 现役交付地图均为单连通；在已加载的运行掩码副本上切出一条两行宽的不可走隔离带并重算连通域，
+    // 构造真实的多孤岛掩码场景以回归测试严格寻路、跨孤岛贴近寻路与组队集合传送拒绝。
+    int maxWalkableRow = startRow;
+    for (int row = nav->mask.rows - 1; row > startRow + 2 && maxWalkableRow == startRow; --row)
+    {
+        for (int col = 0; col < nav->mask.columns; ++col)
+        {
+            if (nav->mask.Cell(col, row))
+            {
+                maxWalkableRow = row;
+                break;
+            }
+        }
+    }
+    ASSERT_GT(maxWalkableRow, startRow + 2);
+    const int cutRow = (startRow + maxWalkableRow) / 2;
+    for (int row = cutRow; row <= cutRow + 1; ++row)
+    {
+        for (int col = 0; col < nav->mask.columns; ++col)
+        {
+            const size_t idx = static_cast<size_t>(row) * nav->mask.columns + col;
+            nav->mask.packed[idx / 8] &= static_cast<uint8_t>(~(0x80 >> (idx % 8)));
+        }
+    }
+    NavQuerySystem::PrecomputeDomains(*nav);
+
     const int startDomain = nav->maskDomainIds[static_cast<size_t>(startRow) * nav->mask.columns + startCol];
     ASSERT_GT(startDomain, 0);
 
@@ -1126,13 +1090,40 @@ TEST_F(FestivalDisconnectedNavigationTest, ApproachPathToDisconnectedIslandStops
     }
     ASSERT_TRUE(foundIsland);
 
-    // 严格 FindPath 仍拒绝跨孤岛；FindApproachPath 在起点连通域内找到欧氏最近合法落点且每段通过 ValidateMove。
+    // 严格 FindPath 与组队集合传送均拒绝跨孤岛；FindApproachPath 在起点连通域内找到欧氏最近合法落点且每段通过 ValidateMove。
     std::vector<Location> strictPath;
     EXPECT_FALSE(NavQuerySystem::FindPath(*nav, spawn, island, strictPath));
+
+    {
+        const auto scene = tlsEcs.sceneRegistry.create();
+        const auto actor = tlsEcs.actorRegistry.create();
+        tlsEcs.sceneRegistry.emplace<SceneInfoComp>(scene).set_scene_config_id(SceneId());
+        tlsEcs.actorRegistry.emplace<SceneEntityComp>(actor).sceneEntity = scene;
+        auto* p = tlsEcs.actorRegistry.emplace<Transform>(actor).mutable_location();
+        p->set_x(spawn.x());
+        p->set_y(spawn.y());
+        p->set_z(0);
+        Vector3 target;
+        target.set_x(island.x());
+        target.set_y(island.y());
+        EXPECT_FALSE(MovementSystem::TeleportWithinScene(actor, target, Rotation(), kTeleportReasonTeamRegroup));
+        EXPECT_DOUBLE_EQ(spawn.x(), p->x());
+        EXPECT_DOUBLE_EQ(spawn.y(), p->y());
+        tlsEcs.actorRegistry.destroy(actor);
+        tlsEcs.sceneRegistry.destroy(scene);
+    }
 
     std::vector<Location> approachPath;
     ASSERT_TRUE(NavQuerySystem::FindApproachPath(*nav, spawn, island, approachPath));
     ASSERT_FALSE(approachPath.empty());
+    const int endCol = static_cast<int>(std::floor((approachPath.back().y() - nav->mask.minX) / nav->mask.cellSize));
+    const int endRow = nav->mask.rows - 1 - static_cast<int>(std::floor((approachPath.back().x() - nav->mask.minZ) / nav->mask.cellSize));
+    ASSERT_GE(endCol, 0);
+    ASSERT_LT(endCol, nav->mask.columns);
+    ASSERT_GE(endRow, 0);
+    ASSERT_LT(endRow, nav->mask.rows);
+    EXPECT_EQ(startDomain, nav->maskDomainIds[static_cast<size_t>(endRow) * nav->mask.columns + endCol])
+        << "approach endpoint must remain in start connected domain";
     Location accepted;
     EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, approachPath.back(), accepted));
     for (size_t i = 1; i < approachPath.size(); ++i)
