@@ -1,0 +1,288 @@
+{
+  "planSha256": "67db8af57f1af6c0e12842abab96689b7cbe4d3fc61cdd05fb33c4bc1c83db5f",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 288.0,
+      "height": 256.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 29.671875,
+      "width": 271.59375,
+      "height": 226.328125
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 17382.0,
+      "height": 14485.0
+    },
+    "referenceWidth": 17382,
+    "referenceHeight": 14485,
+    "walkmaskColumns": 576,
+    "walkmaskRows": 512,
+    "spawnWorld": {
+      "x": 67.0,
+      "y": 0.0,
+      "z": 152.0
+    }
+  },
+  "stats": {
+    "walkableCells": 21368,
+    "totalCells": 294912,
+    "componentCount": 1,
+    "componentSizes": [
+      21368
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          4288.0,
+          6656.0
+        ],
+        "world": {
+          "x": 67.0,
+          "y": 0.0,
+          "z": 152.0
+        },
+        "component": 0
+      },
+      "nw_road": {
+        "pixel": [
+          1120.0,
+          1280.0
+        ],
+        "world": {
+          "x": 17.5,
+          "y": 0.0,
+          "z": 236.0
+        },
+        "component": 0
+      },
+      "north_hut_front": {
+        "pixel": [
+          5600.0,
+          2360.0
+        ],
+        "world": {
+          "x": 87.5,
+          "y": 0.0,
+          "z": 219.125
+        },
+        "component": 0
+      },
+      "north_beach": {
+        "pixel": [
+          11000.0,
+          2400.0
+        ],
+        "world": {
+          "x": 171.875,
+          "y": 0.0,
+          "z": 218.5
+        },
+        "component": 0
+      },
+      "north_dock": {
+        "pixel": [
+          11600.0,
+          5520.0
+        ],
+        "world": {
+          "x": 181.25,
+          "y": 0.0,
+          "z": 169.75
+        },
+        "component": 0
+      },
+      "mid_beach": {
+        "pixel": [
+          10320.0,
+          6400.0
+        ],
+        "world": {
+          "x": 161.25,
+          "y": 0.0,
+          "z": 156.0
+        },
+        "component": 0
+      },
+      "south_beach": {
+        "pixel": [
+          9600.0,
+          9120.0
+        ],
+        "world": {
+          "x": 150.0,
+          "y": 0.0,
+          "z": 113.5
+        },
+        "component": 0
+      },
+      "south_dock": {
+        "pixel": [
+          9500.0,
+          10040.0
+        ],
+        "world": {
+          "x": 148.4375,
+          "y": 0.0,
+          "z": 99.125
+        },
+        "component": 0
+      },
+      "sw_beach": {
+        "pixel": [
+          5600.0,
+          11100.0
+        ],
+        "world": {
+          "x": 87.5,
+          "y": 0.0,
+          "z": 82.5625
+        },
+        "component": 0
+      },
+      "west_trail": {
+        "pixel": [
+          1120.0,
+          7160.0
+        ],
+        "world": {
+          "x": 17.5,
+          "y": 0.0,
+          "z": 144.125
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "ocean_east",
+      "ocean_south",
+      "salt_pans",
+      "north_boat",
+      "south_boat",
+      "stage_platform",
+      "blue_shop_festival",
+      "thatch_shed_festival",
+      "fish_shrine",
+      "boat_hull",
+      "west_courtyard",
+      "right_padding",
+      "bottom_padding"
+    ],
+    "connectedRoutes": [
+      [
+        "spawn",
+        "nw_road"
+      ],
+      [
+        "spawn",
+        "north_hut_front"
+      ],
+      [
+        "spawn",
+        "north_beach"
+      ],
+      [
+        "spawn",
+        "north_dock"
+      ],
+      [
+        "spawn",
+        "mid_beach"
+      ],
+      [
+        "spawn",
+        "south_beach"
+      ],
+      [
+        "spawn",
+        "south_dock"
+      ],
+      [
+        "spawn",
+        "sw_beach"
+      ],
+      [
+        "spawn",
+        "west_trail"
+      ],
+      [
+        "north_dock",
+        "south_dock"
+      ],
+      [
+        "nw_road",
+        "sw_beach"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "spawn",
+        "to": "nw_road",
+        "gridDistanceWorldUnits": 114.50357133746849
+      },
+      {
+        "from": "spawn",
+        "to": "north_hut_front",
+        "gridDistanceWorldUnits": 82.31980515339471
+      },
+      {
+        "from": "spawn",
+        "to": "north_beach",
+        "gridDistanceWorldUnits": 158.9913780286486
+      },
+      {
+        "from": "spawn",
+        "to": "north_dock",
+        "gridDistanceWorldUnits": 121.54163056034272
+      },
+      {
+        "from": "spawn",
+        "to": "mid_beach",
+        "gridDistanceWorldUnits": 98.97056274847716
+      },
+      {
+        "from": "spawn",
+        "to": "south_beach",
+        "gridDistanceWorldUnits": 106.85533905932743
+      },
+      {
+        "from": "spawn",
+        "to": "south_dock",
+        "gridDistanceWorldUnits": 114.37615433949884
+      },
+      {
+        "from": "spawn",
+        "to": "sw_beach",
+        "gridDistanceWorldUnits": 87.35533905932746
+      },
+      {
+        "from": "spawn",
+        "to": "west_trail",
+        "gridDistanceWorldUnits": 52.81370849898474
+      },
+      {
+        "from": "north_dock",
+        "to": "south_dock",
+        "gridDistanceWorldUnits": 233.4325035256031
+      },
+      {
+        "from": "nw_road",
+        "to": "sw_beach",
+        "gridDistanceWorldUnits": 201.4446968344228
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 12.96847241808906,
+    "separatedRoutes": [],
+    "maskSha256": "35b4fb4ab10626d53be6d44ba1927e15e2c09f5b5b0e3b8c5e5e6c75f8819bb0",
+    "maskBytes": 36864,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  }
+}

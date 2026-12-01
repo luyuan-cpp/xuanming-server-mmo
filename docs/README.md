@@ -470,6 +470,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [actor-isolation-review-20261127.md](design/actor-isolation-review-20261127.md) — Actor 隔离改造（2026-11-27 Gemini 批次）审阅结论
 - [approach-pathfinding-nearest-walkable.md](design/approach-pathfinding-nearest-walkable.md) — 阻挡点贴近寻路（Approach Pathfinding）技术设计方案
 - [batch-5maps-bajing-palace-tombf3-beihai-08200-nav-20261129.md](design/batch-5maps-bajing-palace-tombf3-beihai-08200-nav-20261129.md) — 五张双节高清地图（2 八景岛 / 16 宫观阶台 / 22 轩辕坟三层 / 23 北海沙滩 / 8200 地图 08200）四仓全量接入与严格导航设计
+- [batch-7-maps-integration-20261130.md](design/batch-7-maps-integration-20261130.md) — 七张高清地图四仓全量接入与严格导航设计（2026-11-30，配表 v130）
 - [batch-maps-11-14-19000-nav-20261129.md](design/batch-maps-11-14-19000-nav-20261129.md) — 2026-11-29 五张双节高清地图（11 轩辕坟二层 / 12 荷风水榭 / 13 玄潮泽 / 14 听竹里 / 19000）客户端 144 切片扩容、Alpha 保留与四仓严格导航设计
 - [cpp-node-fd-exhaustion-handling.md](design/cpp-node-fd-exhaustion-handling.md) — C++ 节点文件描述符耗尽的处置：启动门槛、用量告警、accept 降级与崩溃原因可见 (2026-11-26)
 - [craft-proxy-offline-and-support-enhance.md](design/craft-proxy-offline-and-support-enhance.md) — 跨节点/离线名匠代打与控辅强化公平受益设计

@@ -1,0 +1,59 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 128.0,
+    "height": 160.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 16.375,
+    "width": 120.0,
+    "height": 143.625
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 3840.0,
+    "height": 4596.0
+  },
+  "referenceWidth": 3840,
+  "referenceHeight": 4596,
+  "walkmaskColumns": 256,
+  "walkmaskRows": 320,
+  "spawnWorld": {
+    "x": 32.0,
+    "y": 0.0,
+    "z": 42.5
+  },
+  "schemaVersion": 2,
+  "key": "map15000",
+  "sceneId": 15000,
+  "name": "地图 15000",
+  "revision": "pc15000-hd4x-20261128",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map15000/pc15000-hd4x-20261128/spring/ee507332cff86fb4873367d385e4124ffc8225f72aaccb9832e46add2c76ab46/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2048,
+    "height": 2560
+  },
+  "layoutSha256": "ee507332cff86fb4873367d385e4124ffc8225f72aaccb9832e46add2c76ab46",
+  "layoutDerivation": "delivery-runtime-layout-2048x2560-rgba",
+  "sourceImageCommit": "7ff71fe3c09c2645eb8f219f57b5f099ff6c4642",
+  "sourceMasterPath": "designs/client-15000-festivals-20261123-v001/spring-hd4x-393-20261128/15000-spring-393-3840x4596.png",
+  "sourceMasterSha256": "1f650a81e45397ed7393aaaba78987a59afbd72ea6232bd41e550dfa3d1d6e13",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc15000-hd4x-20261128/navigation-plan.json",
+  "navigationPlanSha256": "25778e7aa28db4a144d36bbf7933257d89c0f04a3021ebaf0d065f07c68a1f1b",
+  "navigationSha256": "cb43462feffc88006e9bbd18ad47ce439757b3f64578676561b993f0e514a840",
+  "walkmaskSha256": "68e6dfc5aaabfd678cb33de4125d3fce9a1e8e492f2c9a7e2d4e03d6a832a353",
+  "walkmaskPackedSha256": "b5ff2490da1a07b326f8b7777b293213cc5a7c9893c43a46dae2896e03d29463",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 4878,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

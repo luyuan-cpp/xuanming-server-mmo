@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "key": "taoliu-forest",
+  "sceneId": 25,
+  "revision": "taoliu-forest-20261128-hd8",
+  "navPath": "data/scene_nav_bin/current_maps/taoliu-forest/taoliu-forest-20261128-hd8/scene.bin",
+  "springSourceSha256": "baec48d1d2dfecabea43cc900a880841bf638bb54ef5b4b0cd4178d3ce785e11",
+  "midAutumnSourceSha256": "92640047468bc0cabcb2a291fe39046611225812075a6b14724b81f2c7d18065",
+  "walkmaskPackedSha256": "d3976884571fe94f8ed29d77732cfb7896cdcc4acab37c8faaad931c2a509080",
+  "navSha256": "35a2a0ded2effc9aff93b00d477fd7ffab1d37bcdfab9b5a06dcc7e43befd0f0",
+  "maskSha256": "ebe14c08b4ed26707da44ce862bc8cb44397a7eb22514dcc26d7ffc93db2622c",
+  "navBytes": 100288,
+  "maskBytes": 15417,
+  "bakeCellSize": 0.125,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 192,
+  "walkableCells": 5775,
+  "componentCount": 1,
+  "probedLandmarks": 12,
+  "spawnUnity": {
+    "x": 67.5,
+    "y": 0.0,
+    "z": 57.875
+  },
+  "spawnServer": {
+    "x": 57.875,
+    "y": 67.5,
+    "z": 0.0
+  },
+  "bakerSummary": [
+    "ledge filter: off (mesh boundary flush with mask)",
+    "mask geometry: 275 quads, 1100 verts, 550 tris (ground y=-0.20)",
+    "bake config: profile=legacy cs=0.125 ch=0.20000000000000001 agent_radius=0 agent_height=1.8 agent_climb=0.34999999999999998 agent_slope=50 tile_size=128 min_region_area=0 merge_region_area=6.25 ground_y=0 walkable_radius_voxels=0 walkable_height_voxels=9 walkable_climb_voxels=1",
+    "bounds: (0.51 -0.40 10.01)-(139.49 1.80 94.99), tiles 9x6",
+    "built 31 tiles",
+    "probe unity=(67.50,0.00,57.88) server=(57.88,67.50,0.00): ON MESH nearest=(67.50,0.00,57.88) poly=77594634",
+    "probe unity=(19.38,0.00,85.22) server=(85.22,19.38,0.00): ON MESH nearest=(19.38,0.00,85.22) poly=83886106",
+    "probe unity=(28.75,0.00,81.00) server=(81.00,28.75,0.00): ON MESH nearest=(28.75,0.00,81.00) poly=83886093",
+    "probe unity=(68.12,0.00,92.88) server=(92.88,68.12,0.00): ON MESH nearest=(68.12,0.00,92.88) poly=95420419",
+    "probe unity=(130.00,0.00,90.53) server=(90.53,130.00,0.00): ON MESH nearest=(130.00,0.00,90.53) poly=98566153",
+    "probe unity=(112.50,0.00,79.12) server=(79.12,112.50,0.00): ON MESH nearest=(112.50,0.00,79.12) poly=89128965",
+    "probe unity=(52.50,0.00,70.38) server=(70.38,52.50,0.00): ON MESH nearest=(52.50,0.00,70.38) poly=80740383",
+    "probe unity=(95.62,0.00,40.38) server=(40.38,95.62,0.00): ON MESH nearest=(95.62,0.00,40.38) poly=74448926",
+    "probe unity=(57.81,0.00,21.62) server=(21.62,57.81,0.00): ON MESH nearest=(57.81,0.00,21.62) poly=70254605",
+    "probe unity=(38.75,0.00,18.66) server=(18.66,38.75,0.00): ON MESH nearest=(38.75,0.00,18.66) poly=69206019",
+    "probe unity=(22.81,0.00,14.28) server=(14.28,22.81,0.00): ON MESH nearest=(22.81,0.00,14.28) poly=68157452",
+    "probe unity=(6.25,0.00,12.41) server=(12.41,6.25,0.00): ON MESH nearest=(6.25,0.00,12.41) poly=67108868",
+    "mask cells checked=61440 mismatches=0",
+    "mask connectivity components=1 reachable_cells=5775 cross_component_bridges=0",
+    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\taoliu-forest\\taoliu-forest-20261128-hd8\\scene.bin: 31 tiles"
+  ]
+}

@@ -95,10 +95,19 @@ TEST_F(SceneSpawnTest, ReentryPreservesLegalPositionWhileMapTravelUsesDestinatio
         SCOPED_TRACE(id);
         SelectScene(id);
         const auto spawn = SceneSpawnSystem::DefaultSpawnFor(id);
-        auto candidate = spawn;
-        candidate.set_x(candidate.x() + 2.0);
         Location nearby;
-        ASSERT_TRUE(NavQuerySystem::SnapToMesh(*SceneNavManager::Instance().Get(id), candidate, nearby));
+        bool snapped = false;
+        for (const auto& [dx, dy] : {std::pair{2.0, 0.0}, std::pair{-2.0, 0.0},
+                                     std::pair{0.0, 2.0}, std::pair{0.0, -2.0}}) {
+            auto candidate = spawn;
+            candidate.set_x(candidate.x() + dx);
+            candidate.set_y(candidate.y() + dy);
+            if (NavQuerySystem::SnapToMesh(*SceneNavManager::Instance().Get(id), candidate, nearby)) {
+                snapped = true;
+                break;
+            }
+        }
+        ASSERT_TRUE(snapped);
         ASSERT_GT(std::abs(nearby.x() - spawn.x()) + std::abs(nearby.y() - spawn.y()), 0.5);
         SetPosition(nearby.x(), nearby.y(), nearby.z());
         EXPECT_FALSE(SceneSpawnSystem::EnsureValidEnterLocation(player, scene));
@@ -115,11 +124,11 @@ TEST_F(SceneSpawnTest, YuexiBayLoadedMapRoutesReachBothDocksAndRelocateOldInvali
     ASSERT_TRUE(nav->versionedMask);
     ASSERT_TRUE(NavQuerySystem::RequiresNavigation(3));
     const auto spawn = SceneSpawnSystem::DefaultSpawnFor(3);
-    EXPECT_NEAR(163.25, spawn.x(), 1e-9);
-    EXPECT_NEAR(89.75, spawn.y(), 1e-9);
+    EXPECT_NEAR(152.0, spawn.x(), 1e-9);
+    EXPECT_NEAR(67.0, spawn.y(), 1e-9);
     EXPECT_DOUBLE_EQ(0, spawn.z());
-    // 真实双节导航计划的南北码头接近点，按服务端 Z-up 坐标写入。
-    for (const auto& [x,y] : {std::pair{197.5, 263.75}, std::pair{97.25, 214.0}}) {
+    // 月汐湾 8x 双节导航计划的南北码头接近点，按服务端 Z-up 坐标写入。
+    for (const auto& [x,y] : {std::pair{169.75, 181.25}, std::pair{99.125, 148.4375}}) {
         Location dock;
         dock.set_x(x); dock.set_y(y);
         std::vector<Location> route;
@@ -141,7 +150,7 @@ TEST_F(SceneSpawnTest, YuexiBayLoadedMapRoutesReachBothDocksAndRelocateOldInvali
     EXPECT_TRUE(SceneSpawnSystem::EnsureValidEnterLocation(player, scene));
     ExpectPosition(spawn);
     Location sea, accepted;
-    sea.set_x(spawn.x()); sea.set_y(337.5);
+    sea.set_x(138.8125); sea.set_y(226.5625);
     EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, sea, accepted));
     EXPECT_FALSE(NavQuerySystem::ValidateMove(*nav, spawn, sea, accepted));
 }
@@ -894,6 +903,30 @@ TEST_F(SceneSpawnTest, Batch20261129LoadedMapsRouteAllLandmarksBlockObstaclesAnd
          {{58.25, 19.25}, {98.25, 96.25}, {56.25, 86.25}, {60.25, 118.25}, {36.25, 48.25}, {22.25, 72.25}, {48.25, 140.25}, {55.25, 158.25}},
          {{60.25, 10.25}, {62.25, 27.25}, {86.25, 98.25}, {66.25, 90.25}, {70.25, 134.25}, {56.25, 134.25}, {62.25, 156.25}, {33.25, 70.25}, {60.25, 188.25}},
          {66.25, 90.25}},
+        {25, 57.875, 67.5,
+         {{85.21875, 19.375}, {81.0, 28.75}, {92.875, 68.125}, {90.53125, 130.0}, {79.125, 112.5}, {70.375, 52.5}},
+         {{83.5, 6.875}, {12.25, 121.25}, {70.375, 71.25}, {44.75, 71.25}, {92.5625, 97.5}},
+         {70.375, 71.25}},
+        {1007, 64.0, 112.1875,
+         {{79.625, 120.0}, {112.125, 118.125}, {107.28125, 83.75}, {120.25, 43.125}, {116.8125, 160.3125}, {74.625, 35.15625}},
+         {{115.875, 14.0625}, {75.25, 92.1875}, {50.25, 32.0}, {106.5, 193.75}, {54.9375, 140.625}},
+         {75.25, 92.1875}},
+        {5000, 24.949536000000013, 43.04462000000001,
+         {{135.74906800000002, 178.740156}, {159.64186, 53.805776}, {200.33837200000002, 86.351708}, {224.75628000000003, 98.16272800000002}, {216.09186000000003, 197.63779600000004}},
+         {{224.231164, 49.343832000000006}, {211.62837200000004, 212.33596000000003}, {201.65116400000002, 337.27034000000003}, {90.58906800000001, 58.530184}, {122.35860400000003, 85.30183600000001}},
+         {90.58906800000001, 58.530184}},
+        {9000, 85.0, 172.00000000000003,
+         {{100.0, 12.000000000000002}, {16.500000000000025, 168.50000000000003}, {7.999999999999988, 393.0}, {273.0, 253.5}, {288.0, 269.0}, {303.0, 275.0}},
+         {{272.0, 83.00000000000001}, {233.5, 108.0}, {143.0, 81.5}, {207.0, 219.0}, {190.0, 150.0}},
+         {190.0, 150.0}},
+        {15000, 42.5, 32.0,
+         {{24.375, 22.5}, {36.5625, 57.5}, {60.0, 13.75}, {57.1875, 41.875}, {79.375, 47.5}, {87.5, 55.0}},
+         {{153.75, 10.0}, {91.25, 3.125}, {128.75, 75.0}, {103.75, 88.75}, {48.75, 62.5}},
+         {48.75, 62.5}},
+        {23007, 75.625, 108.75,
+         {{88.125, 58.125}, {51.875, 90.0}, {38.125, 200.0}, {116.875, 72.5}, {198.125, 43.75}, {264.375, 81.25}},
+         {{20.0, 37.5}, {20.0, 218.75}, {44.375, 130.625}, {119.375, 106.25}, {210.0, 87.5}},
+         {44.375, 130.625}},
     };
     for (const auto& c : cases) {
         SelectScene(c.sceneId);

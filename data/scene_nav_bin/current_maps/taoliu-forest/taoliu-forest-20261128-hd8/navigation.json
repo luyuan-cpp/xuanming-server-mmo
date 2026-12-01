@@ -1,0 +1,318 @@
+{
+  "planSha256": "b4c0e21726bc47b041001b8cb820ee8152421bd0a4c4b3145591ece3c3c825ae",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 160.0,
+      "height": 96.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 8.3125,
+      "width": 140.125,
+      "height": 87.6875
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 4484.0,
+      "height": 2806.0
+    },
+    "referenceWidth": 4484,
+    "referenceHeight": 2806,
+    "walkmaskColumns": 320,
+    "walkmaskRows": 192,
+    "spawnWorld": {
+      "x": 67.5,
+      "y": 0.0,
+      "z": 57.875
+    }
+  },
+  "stats": {
+    "walkableCells": 5775,
+    "totalCells": 61440,
+    "componentCount": 1,
+    "componentSizes": [
+      5775
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          2160.0,
+          1220.0
+        ],
+        "world": {
+          "x": 67.5,
+          "y": 0.0,
+          "z": 57.875
+        },
+        "component": 0
+      },
+      "nw_outer_road": {
+        "pixel": [
+          620.0,
+          345.0
+        ],
+        "world": {
+          "x": 19.375,
+          "y": 0.0,
+          "z": 85.21875
+        },
+        "component": 0
+      },
+      "nw_stairs": {
+        "pixel": [
+          920.0,
+          480.0
+        ],
+        "world": {
+          "x": 28.75,
+          "y": 0.0,
+          "z": 81.0
+        },
+        "component": 0
+      },
+      "north_ridge_road": {
+        "pixel": [
+          2180.0,
+          100.0
+        ],
+        "world": {
+          "x": 68.125,
+          "y": 0.0,
+          "z": 92.875
+        },
+        "component": 0
+      },
+      "ne_outer_road": {
+        "pixel": [
+          4160.0,
+          175.0
+        ],
+        "world": {
+          "x": 130.0,
+          "y": 0.0,
+          "z": 90.53125
+        },
+        "component": 0
+      },
+      "ne_inner_path": {
+        "pixel": [
+          3600.0,
+          540.0
+        ],
+        "world": {
+          "x": 112.5,
+          "y": 0.0,
+          "z": 79.125
+        },
+        "component": 0
+      },
+      "upper_s_bend": {
+        "pixel": [
+          1680.0,
+          820.0
+        ],
+        "world": {
+          "x": 52.5,
+          "y": 0.0,
+          "z": 70.375
+        },
+        "component": 0
+      },
+      "east_s_bend": {
+        "pixel": [
+          3060.0,
+          1780.0
+        ],
+        "world": {
+          "x": 95.625,
+          "y": 0.0,
+          "z": 40.375
+        },
+        "component": 0
+      },
+      "sw_stairs": {
+        "pixel": [
+          1850.0,
+          2380.0
+        ],
+        "world": {
+          "x": 57.8125,
+          "y": 0.0,
+          "z": 21.625
+        },
+        "component": 0
+      },
+      "lower_west_road": {
+        "pixel": [
+          1240.0,
+          2475.0
+        ],
+        "world": {
+          "x": 38.75,
+          "y": 0.0,
+          "z": 18.65625
+        },
+        "component": 0
+      },
+      "bottom_stairs": {
+        "pixel": [
+          730.0,
+          2615.0
+        ],
+        "world": {
+          "x": 22.8125,
+          "y": 0.0,
+          "z": 14.28125
+        },
+        "component": 0
+      },
+      "sw_corner_road": {
+        "pixel": [
+          200.0,
+          2675.0
+        ],
+        "world": {
+          "x": 6.25,
+          "y": 0.0,
+          "z": 12.40625
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "nw_lotus_pond",
+      "se_lotus_pond",
+      "upper_taiji_platform",
+      "lower_taiji_platform",
+      "festival_top_prop",
+      "festival_mid_prop",
+      "festival_se_prop",
+      "festival_sw_prop",
+      "right_padding",
+      "bottom_padding"
+    ],
+    "connectedRoutes": [
+      [
+        "spawn",
+        "nw_outer_road"
+      ],
+      [
+        "spawn",
+        "nw_stairs"
+      ],
+      [
+        "spawn",
+        "north_ridge_road"
+      ],
+      [
+        "spawn",
+        "ne_outer_road"
+      ],
+      [
+        "spawn",
+        "ne_inner_path"
+      ],
+      [
+        "spawn",
+        "upper_s_bend"
+      ],
+      [
+        "spawn",
+        "east_s_bend"
+      ],
+      [
+        "spawn",
+        "sw_stairs"
+      ],
+      [
+        "spawn",
+        "lower_west_road"
+      ],
+      [
+        "spawn",
+        "bottom_stairs"
+      ],
+      [
+        "spawn",
+        "sw_corner_road"
+      ],
+      [
+        "ne_outer_road",
+        "sw_corner_road"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "spawn",
+        "to": "nw_outer_road",
+        "gridDistanceWorldUnits": 87.94112549695431
+      },
+      {
+        "from": "spawn",
+        "to": "nw_stairs",
+        "gridDistanceWorldUnits": 76.78427124746189
+      },
+      {
+        "from": "spawn",
+        "to": "north_ridge_road",
+        "gridDistanceWorldUnits": 122.92640687119295
+      },
+      {
+        "from": "spawn",
+        "to": "ne_outer_road",
+        "gridDistanceWorldUnits": 186.58326112068536
+      },
+      {
+        "from": "spawn",
+        "to": "ne_inner_path",
+        "gridDistanceWorldUnits": 90.31980515339464
+      },
+      {
+        "from": "spawn",
+        "to": "upper_s_bend",
+        "gridDistanceWorldUnits": 23.10660171779821
+      },
+      {
+        "from": "spawn",
+        "to": "east_s_bend",
+        "gridDistanceWorldUnits": 38.17766952966366
+      },
+      {
+        "from": "spawn",
+        "to": "sw_stairs",
+        "gridDistanceWorldUnits": 84.76955262170046
+      },
+      {
+        "from": "spawn",
+        "to": "lower_west_road",
+        "gridDistanceWorldUnits": 105.01219330881977
+      },
+      {
+        "from": "spawn",
+        "to": "bottom_stairs",
+        "gridDistanceWorldUnits": 122.87615433949875
+      },
+      {
+        "from": "spawn",
+        "to": "sw_corner_road",
+        "gridDistanceWorldUnits": 140.20458146424497
+      },
+      {
+        "from": "ne_outer_road",
+        "to": "sw_corner_road",
+        "gridDistanceWorldUnits": 326.7878425849308
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 18.154880143607265,
+    "separatedRoutes": [],
+    "maskSha256": "d3976884571fe94f8ed29d77732cfb7896cdcc4acab37c8faaad931c2a509080",
+    "maskBytes": 7680,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  }
+}

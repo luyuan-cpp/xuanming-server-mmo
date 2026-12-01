@@ -1,0 +1,59 @@
+{
+  "worldRect": {
+    "x": 0,
+    "y": 0,
+    "width": 434.20494699646645,
+    "height": 361.8374558303887
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 400.0,
+    "height": 360.0
+  },
+  "cellSize": 2,
+  "imageRect": {
+    "x": 0,
+    "y": 52,
+    "width": 11320,
+    "height": 10188
+  },
+  "referenceWidth": 4000,
+  "referenceHeight": 3600,
+  "walkmaskColumns": 218,
+  "walkmaskRows": 181,
+  "spawnWorld": {
+    "x": 172.00000000000003,
+    "y": 0.0,
+    "z": 85.0
+  },
+  "schemaVersion": 2,
+  "key": "map09000",
+  "sceneId": 9000,
+  "name": "地图 09000",
+  "revision": "historical-shoreline-v006",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map09000/historical-shoreline-v006/spring/db03d91ed56d85b22b381040677e66fded579cea8a32a436ca865ea0baa41018/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 3072,
+    "height": 2560
+  },
+  "layoutSha256": "db03d91ed56d85b22b381040677e66fded579cea8a32a436ca865ea0baa41018",
+  "layoutDerivation": "delivery-runtime-layout-3072x2560-rgb",
+  "sourceImageCommit": "58e300cf7acbcb438dbe3a06a65ecdbb8566b713",
+  "sourceMasterPath": "designs/client-09000-shoreline-festivals-20261129-v006/spring-335",
+  "sourceMasterSha256": "8e2a090a7803670f0054f8afd99d4d229054142fdda629e02563a3b5d6bff5d6",
+  "navigationPlanPath": "Docs/VerificationEvidence/historical-shoreline-v006/navigation-plan.json",
+  "navigationPlanSha256": "fca3f183849304002fecae9c3df66690748611b78177ec0a2d5321499ebdd97a",
+  "navigationSha256": "503d3718e598197b7803fa3ff6637ae3964cfb6cd89b4e87e28b2e73ae654ffa",
+  "walkmaskSha256": "00bc451d7bae292fffaa66e6627d5004039756bcb93ab62ef6b2be47c1f6d171",
+  "walkmaskPackedSha256": "9371e4f493629a12efd4411c509932f1236e3cfce409bb0cec9a666e54e57f84",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 12601,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

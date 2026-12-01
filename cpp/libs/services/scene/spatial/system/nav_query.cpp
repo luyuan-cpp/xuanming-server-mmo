@@ -84,7 +84,7 @@ bool FindVersionedMaskPath(NavComp& nav, const Location& start, const Location& 
 {
 	const auto& mask = nav.mask;
 	const int total = mask.columns * mask.rows;
-	constexpr int kMaxSearchCells = 262144;
+	constexpr int kMaxSearchCells = 1048576;
 	if (total > kMaxSearchCells) return false;
 
 	auto index = [&mask](const Location& point) {

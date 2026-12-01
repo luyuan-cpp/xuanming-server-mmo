@@ -35,6 +35,13 @@ BATCH_SPECS = [
     {"key": "map08000", "sceneId": 8000, "revision": "pc08000-taiji-20261129-v001", "hasAlpha": False, "cs": 0.125},
     {"key": "map08200", "sceneId": 8200, "revision": "pc08200-hd8-20261128", "hasAlpha": False, "cs": 0.0625},
     {"key": "map19000", "sceneId": 19000, "revision": "pc19000-hd8-20261128", "hasAlpha": False, "cs": 0.125},
+    {"key": "village", "sceneId": 3, "revision": "yuexi-hd8x-20261128-v001", "hasAlpha": False, "cs": 0.125},
+    {"key": "taoliu-forest", "sceneId": 25, "revision": "taoliu-forest-20261128-hd8", "hasAlpha": False, "cs": 0.125},
+    {"key": "map01007", "sceneId": 1007, "revision": "pc01007-hd8-20261128", "hasAlpha": False, "cs": 0.125},
+    {"key": "map5000", "sceneId": 5000, "revision": "streetplazav002", "hasAlpha": False, "cs": 0.25},
+    {"key": "map09000", "sceneId": 9000, "revision": "historical-shoreline-v006", "hasAlpha": False, "cs": 0.5},
+    {"key": "map15000", "sceneId": 15000, "revision": "pc15000-hd4x-20261128", "hasAlpha": True, "cs": 0.125, "appearances": ("spring",)},
+    {"key": "map23007", "sceneId": 23007, "revision": "pc23007-hd8-20261128-v002", "hasAlpha": False, "cs": 0.0625},
 ]
 
 
@@ -118,11 +125,14 @@ def check_client_source(client: Path, spec: dict, appearance: str):
 
 def install_one(client: Path, baker: Path, spec: dict, repo: Path = ROOT) -> dict:
     key, scene_id, revision, cell_cs = spec["key"], spec["sceneId"], spec["revision"], spec["cs"]
+    appearances = spec.get("appearances", ("spring", "mid-autumn"))
     nav_rel = Path(f"data/scene_nav_bin/current_maps/{key}/{revision}/scene.bin")
     spring_folder, spring_src, spring_nav = check_client_source(client, spec, "spring")
-    autumn_folder, autumn_src, _ = check_client_source(client, spec, "mid-autumn")
-    for field in (*NAV_FIELDS, "walkmaskSha256", "walkmaskPackedSha256", "navigationSha256", "navigationPlanSha256"):
-        require(spring_src[field] == autumn_src[field], f"Festival navigation mismatch ({key}): {field}")
+    autumn_folder = None
+    if "mid-autumn" in appearances:
+        autumn_folder, autumn_src, _ = check_client_source(client, spec, "mid-autumn")
+        for field in (*NAV_FIELDS, "walkmaskSha256", "walkmaskPackedSha256", "navigationSha256", "navigationPlanSha256"):
+            require(spring_src[field] == autumn_src[field], f"Festival navigation mismatch ({key}): {field}")
 
     destination = repo / nav_rel.parent
     destination.mkdir(parents=True, exist_ok=True)
@@ -170,7 +180,7 @@ def install_one(client: Path, baker: Path, spec: dict, repo: Path = ROOT) -> dic
         "revision": revision,
         "navPath": nav_rel.as_posix(),
         "springSourceSha256": sha_file(spring_folder / "source.json"),
-        "midAutumnSourceSha256": sha_file(autumn_folder / "source.json"),
+        "midAutumnSourceSha256": sha_file(autumn_folder / "source.json") if autumn_folder else None,
         "walkmaskPackedSha256": spring_src["walkmaskPackedSha256"],
         "navSha256": nav_sha,
         "maskSha256": mask_sha,

@@ -1,0 +1,546 @@
+{
+  "planSha256": "fca3f183849304002fecae9c3df66690748611b78177ec0a2d5321499ebdd97a",
+  "source": {
+    "worldRect": {
+      "x": 0,
+      "y": 0,
+      "width": 434.20494699646645,
+      "height": 361.8374558303887
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 400.0,
+      "height": 360.0
+    },
+    "cellSize": 2,
+    "imageRect": {
+      "x": 0,
+      "y": 52,
+      "width": 11320,
+      "height": 10188
+    },
+    "referenceWidth": 4000,
+    "referenceHeight": 3600,
+    "walkmaskColumns": 218,
+    "walkmaskRows": 181,
+    "spawnWorld": {
+      "x": 172.00000000000003,
+      "y": 0.0,
+      "z": 85.0
+    }
+  },
+  "stats": {
+    "walkableCells": 12601,
+    "totalCells": 39458,
+    "componentCount": 1,
+    "componentSizes": [
+      12601
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          4867.6,
+          7834.5
+        ],
+        "world": {
+          "x": 172.00000000000003,
+          "y": 0.0,
+          "z": 85.0
+        },
+        "component": 0
+      },
+      "beach_west": {
+        "pixel": [
+          339.6,
+          7410.0
+        ],
+        "world": {
+          "x": 12.000000000000002,
+          "y": 0.0,
+          "z": 100.0
+        },
+        "component": 0
+      },
+      "beach_south_gate": {
+        "pixel": [
+          4768.55,
+          9773.05
+        ],
+        "world": {
+          "x": 168.50000000000003,
+          "y": 0.0,
+          "z": 16.500000000000025
+        },
+        "component": 0
+      },
+      "beach_east_gate": {
+        "pixel": [
+          11121.9,
+          10013.6
+        ],
+        "world": {
+          "x": 393.0,
+          "y": 0.0,
+          "z": 7.999999999999988
+        },
+        "component": 0
+      },
+      "upper_west_stairs_foot": {
+        "pixel": [
+          7174.05,
+          2514.1
+        ],
+        "world": {
+          "x": 253.5,
+          "y": 0.0,
+          "z": 273.0
+        },
+        "component": 0
+      },
+      "upper_west_stairs_tread": {
+        "pixel": [
+          7612.7,
+          2089.6
+        ],
+        "world": {
+          "x": 269.0,
+          "y": 0.0,
+          "z": 288.0
+        },
+        "component": 0
+      },
+      "upper_west_stairs_head": {
+        "pixel": [
+          7782.5,
+          1665.1
+        ],
+        "world": {
+          "x": 275.0,
+          "y": 0.0,
+          "z": 303.0
+        },
+        "component": 0
+      },
+      "upper_east_stairs_foot": {
+        "pixel": [
+          8928.65,
+          2358.45
+        ],
+        "world": {
+          "x": 315.5,
+          "y": 0.0,
+          "z": 278.5
+        },
+        "component": 0
+      },
+      "upper_east_stairs_tread": {
+        "pixel": [
+          9494.65,
+          2132.05
+        ],
+        "world": {
+          "x": 335.5,
+          "y": 0.0,
+          "z": 286.5
+        },
+        "component": 0
+      },
+      "upper_east_stairs_head": {
+        "pixel": [
+          9919.15,
+          1976.4
+        ],
+        "world": {
+          "x": 350.5,
+          "y": 0.0,
+          "z": 292.00000000000006
+        },
+        "component": 0
+      },
+      "northeast_gate": {
+        "pixel": [
+          11121.9,
+          1410.4
+        ],
+        "world": {
+          "x": 393.0,
+          "y": 0.0,
+          "z": 312.00000000000006
+        },
+        "component": 0
+      },
+      "central_ridge": {
+        "pixel": [
+          8405.1,
+          4212.1
+        ],
+        "world": {
+          "x": 297.00000000000006,
+          "y": 0.0,
+          "z": 213.0
+        },
+        "component": 0
+      },
+      "lower_west_stairs_foot": {
+        "pixel": [
+          6834.45,
+          8202.4
+        ],
+        "world": {
+          "x": 241.5,
+          "y": 0.0,
+          "z": 72.00000000000001
+        },
+        "component": 0
+      },
+      "lower_west_stairs_tread": {
+        "pixel": [
+          7301.4,
+          7862.8
+        ],
+        "world": {
+          "x": 258.0,
+          "y": 0.0,
+          "z": 84.0
+        },
+        "component": 0
+      },
+      "lower_west_stairs_head": {
+        "pixel": [
+          7881.55,
+          7438.3
+        ],
+        "world": {
+          "x": 278.5,
+          "y": 0.0,
+          "z": 99.0
+        },
+        "component": 0
+      },
+      "lower_east_stairs_foot": {
+        "pixel": [
+          9494.65,
+          7169.45
+        ],
+        "world": {
+          "x": 335.5,
+          "y": 0.0,
+          "z": 108.5
+        },
+        "component": 0
+      },
+      "lower_east_stairs_tread": {
+        "pixel": [
+          10018.2,
+          6858.15
+        ],
+        "world": {
+          "x": 354.00000000000006,
+          "y": 0.0,
+          "z": 119.50000000000003
+        },
+        "component": 0
+      },
+      "lower_east_stairs_head": {
+        "pixel": [
+          10400.25,
+          6546.85
+        ],
+        "world": {
+          "x": 367.5,
+          "y": 0.0,
+          "z": 130.5
+        },
+        "component": 0
+      },
+      "east_ridge": {
+        "pixel": [
+          10782.3,
+          5598.8
+        ],
+        "world": {
+          "x": 381.0,
+          "y": 0.0,
+          "z": 164.0
+        },
+        "component": 0
+      },
+      "lower_ridge_east_gate": {
+        "pixel": [
+          11150.2,
+          8612.75
+        ],
+        "world": {
+          "x": 394.00000000000006,
+          "y": 0.0,
+          "z": 57.5
+        },
+        "component": 0
+      },
+      "upper_east_trail": {
+        "pixel": [
+          10527.6,
+          3405.55
+        ],
+        "world": {
+          "x": 372.0,
+          "y": 0.0,
+          "z": 241.5
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "sea",
+      "shore_wet_sand",
+      "west_festival_props",
+      "beach_northeast_boulder",
+      "beach_middle_boulder",
+      "beach_southwest_boulder",
+      "beach_south_middle_boulder",
+      "upper_west_plaque",
+      "upper_east_pillar",
+      "cliff_face",
+      "lower_festival_props",
+      "lower_cliff",
+      "west_festival_footprints_south"
+    ],
+    "connectedRoutes": [
+      [
+        "spawn",
+        "beach_west"
+      ],
+      [
+        "spawn",
+        "beach_south_gate"
+      ],
+      [
+        "spawn",
+        "beach_east_gate"
+      ],
+      [
+        "spawn",
+        "upper_west_stairs_foot"
+      ],
+      [
+        "upper_west_stairs_foot",
+        "upper_west_stairs_tread"
+      ],
+      [
+        "upper_west_stairs_tread",
+        "upper_west_stairs_head"
+      ],
+      [
+        "upper_west_stairs_head",
+        "upper_east_stairs_foot"
+      ],
+      [
+        "upper_east_stairs_foot",
+        "upper_east_stairs_tread"
+      ],
+      [
+        "upper_east_stairs_tread",
+        "upper_east_stairs_head"
+      ],
+      [
+        "upper_east_stairs_head",
+        "northeast_gate"
+      ],
+      [
+        "upper_east_stairs_foot",
+        "central_ridge"
+      ],
+      [
+        "spawn",
+        "lower_west_stairs_foot"
+      ],
+      [
+        "lower_west_stairs_foot",
+        "lower_west_stairs_tread"
+      ],
+      [
+        "lower_west_stairs_tread",
+        "lower_west_stairs_head"
+      ],
+      [
+        "lower_west_stairs_head",
+        "lower_east_stairs_foot"
+      ],
+      [
+        "central_ridge",
+        "lower_east_stairs_foot"
+      ],
+      [
+        "lower_east_stairs_foot",
+        "lower_east_stairs_tread"
+      ],
+      [
+        "lower_east_stairs_tread",
+        "lower_east_stairs_head"
+      ],
+      [
+        "lower_east_stairs_head",
+        "east_ridge"
+      ],
+      [
+        "lower_east_stairs_foot",
+        "lower_ridge_east_gate"
+      ],
+      [
+        "upper_east_stairs_head",
+        "upper_east_trail"
+      ],
+      [
+        "upper_east_trail",
+        "east_ridge"
+      ],
+      [
+        "beach_east_gate",
+        "northeast_gate"
+      ],
+      [
+        "beach_west",
+        "northeast_gate"
+      ],
+      [
+        "beach_west",
+        "lower_ridge_east_gate"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "spawn",
+        "to": "beach_west",
+        "gridDistanceWorldUnits": 166.62741699796948
+      },
+      {
+        "from": "spawn",
+        "to": "beach_south_gate",
+        "gridDistanceWorldUnits": 69.65685424949237
+      },
+      {
+        "from": "spawn",
+        "to": "beach_east_gate",
+        "gridDistanceWorldUnits": 252.30865786510128
+      },
+      {
+        "from": "spawn",
+        "to": "upper_west_stairs_foot",
+        "gridDistanceWorldUnits": 221.13708498984738
+      },
+      {
+        "from": "upper_west_stairs_foot",
+        "to": "upper_west_stairs_tread",
+        "gridDistanceWorldUnits": 22.627416997969526
+      },
+      {
+        "from": "upper_west_stairs_tread",
+        "to": "upper_west_stairs_head",
+        "gridDistanceWorldUnits": 16.485281374238568
+      },
+      {
+        "from": "upper_west_stairs_head",
+        "to": "upper_east_stairs_foot",
+        "gridDistanceWorldUnits": 49.94112549695429
+      },
+      {
+        "from": "upper_east_stairs_foot",
+        "to": "upper_east_stairs_tread",
+        "gridDistanceWorldUnits": 23.31370849898476
+      },
+      {
+        "from": "upper_east_stairs_tread",
+        "to": "upper_east_stairs_head",
+        "gridDistanceWorldUnits": 18.485281374238568
+      },
+      {
+        "from": "upper_east_stairs_head",
+        "to": "northeast_gate",
+        "gridDistanceWorldUnits": 50.28427124746191
+      },
+      {
+        "from": "upper_east_stairs_foot",
+        "to": "central_ridge",
+        "gridDistanceWorldUnits": 73.4558441227157
+      },
+      {
+        "from": "spawn",
+        "to": "lower_west_stairs_foot",
+        "gridDistanceWorldUnits": 72.97056274847714
+      },
+      {
+        "from": "lower_west_stairs_foot",
+        "to": "lower_west_stairs_tread",
+        "gridDistanceWorldUnits": 22.970562748477143
+      },
+      {
+        "from": "lower_west_stairs_tread",
+        "to": "lower_west_stairs_head",
+        "gridDistanceWorldUnits": 25.798989873223334
+      },
+      {
+        "from": "lower_west_stairs_head",
+        "to": "lower_east_stairs_foot",
+        "gridDistanceWorldUnits": 60.14213562373095
+      },
+      {
+        "from": "central_ridge",
+        "to": "lower_east_stairs_foot",
+        "gridDistanceWorldUnits": 124.42640687119284
+      },
+      {
+        "from": "lower_east_stairs_foot",
+        "to": "lower_east_stairs_tread",
+        "gridDistanceWorldUnits": 24.14213562373095
+      },
+      {
+        "from": "lower_east_stairs_tread",
+        "to": "lower_east_stairs_head",
+        "gridDistanceWorldUnits": 16.970562748477143
+      },
+      {
+        "from": "lower_east_stairs_head",
+        "to": "east_ridge",
+        "gridDistanceWorldUnits": 39.798989873223334
+      },
+      {
+        "from": "lower_east_stairs_foot",
+        "to": "lower_ridge_east_gate",
+        "gridDistanceWorldUnits": 94.42640687119285
+      },
+      {
+        "from": "upper_east_stairs_head",
+        "to": "upper_east_trail",
+        "gridDistanceWorldUnits": 61.1126983722081
+      },
+      {
+        "from": "upper_east_trail",
+        "to": "east_ridge",
+        "gridDistanceWorldUnits": 89.25483399593904
+      },
+      {
+        "from": "beach_east_gate",
+        "to": "northeast_gate",
+        "gridDistanceWorldUnits": 554.4163056034268
+      },
+      {
+        "from": "beach_west",
+        "to": "northeast_gate",
+        "gridDistanceWorldUnits": 479.4112549695437
+      },
+      {
+        "from": "beach_west",
+        "to": "lower_ridge_east_gate",
+        "gridDistanceWorldUnits": 425.76450198781777
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 30.800905866857047,
+    "separatedRoutes": [],
+    "maskSha256": "9371e4f493629a12efd4411c509932f1236e3cfce409bb0cec9a666e54e57f84",
+    "maskBytes": 4933,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  }
+}

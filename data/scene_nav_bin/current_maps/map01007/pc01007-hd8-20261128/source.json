@@ -1,0 +1,59 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 224.0,
+    "height": 144.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 5.953125,
+    "width": 224.0,
+    "height": 138.046875
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 14336.0,
+    "height": 8835.0
+  },
+  "referenceWidth": 14336,
+  "referenceHeight": 8835,
+  "walkmaskColumns": 448,
+  "walkmaskRows": 288,
+  "spawnWorld": {
+    "x": 112.1875,
+    "y": 0.0,
+    "z": 64.0
+  },
+  "schemaVersion": 2,
+  "key": "map01007",
+  "sceneId": 1007,
+  "name": "地图 01007",
+  "revision": "pc01007-hd8-20261128",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map01007/pc01007-hd8-20261128/spring/d15ff0dad925a31d8a35685ab1d28bc15a8c1376c35695fae6b70f5258f24712/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 3584,
+    "height": 2304
+  },
+  "layoutSha256": "d15ff0dad925a31d8a35685ab1d28bc15a8c1376c35695fae6b70f5258f24712",
+  "layoutDerivation": "delivery-runtime-layout-3584x2304-rgb",
+  "sourceImageCommit": "2abea724341de16306f28ee50de1b5fcd2c53019",
+  "sourceMasterPath": "designs/pc01007-hd8x/runtime/spring-183",
+  "sourceMasterSha256": "804d091d87d605469639b5c1f4ec5b4a68a793dbdd9557d19a746ea8c23564f2",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc01007-hd8-20261128/navigation-plan.json",
+  "navigationPlanSha256": "8cf0b0c682fb1bafc9f5eed40e2836f018341bd04213f31548f8281ee7349689",
+  "navigationSha256": "97af9e974a579a64cce5e8908b0cbbe7d30df0fa4d18938c2d9b92e488a9b41b",
+  "walkmaskSha256": "593b170ad5b06d4a10d5689978721e1411fe073201c13c2b77589fbea85ce91e",
+  "walkmaskPackedSha256": "5db42802357cb1fd81d6f7204bf46a18a80354adb004abba4112983b0ae4a0b1",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 12998,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

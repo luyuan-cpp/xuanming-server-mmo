@@ -1,0 +1,59 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 160.0,
+    "height": 96.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 8.3125,
+    "width": 140.125,
+    "height": 87.6875
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 4484.0,
+    "height": 2806.0
+  },
+  "referenceWidth": 4484,
+  "referenceHeight": 2806,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 192,
+  "spawnWorld": {
+    "x": 67.5,
+    "y": 0.0,
+    "z": 57.875
+  },
+  "schemaVersion": 2,
+  "key": "taoliu-forest",
+  "sceneId": 25,
+  "name": "桃柳林",
+  "revision": "taoliu-forest-20261128-hd8",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/taoliu-forest/taoliu-forest-20261128-hd8/spring/cd3ba3836cb4437ec2940fb0a27e38af844572d054a3eb4586ed1908d533bb1b/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2560,
+    "height": 1536
+  },
+  "layoutSha256": "cd3ba3836cb4437ec2940fb0a27e38af844572d054a3eb4586ed1908d533bb1b",
+  "layoutDerivation": "delivery-runtime-layout-2560x1536-rgb",
+  "sourceImageCommit": "c6a726df966918bbc0d04510a5c9fc5706bc62b8",
+  "sourceMasterPath": "designs/pc-gallery-hd8x-20261128/named-map13/spring/map13-spring-hd8x.png",
+  "sourceMasterSha256": "c72e4d6f4c95f1fcd3f66959e6ab0bc98f5e7f15bf5000f597a96e30ba7a756c",
+  "navigationPlanPath": "Docs/VerificationEvidence/taoliu-forest-20261128-hd8/navigation-plan.json",
+  "navigationPlanSha256": "b4c0e21726bc47b041001b8cb820ee8152421bd0a4c4b3145591ece3c3c825ae",
+  "navigationSha256": "ae68985ce0d8685bc610b87508d3b0d764a5e871f87d80e01a536fa027326738",
+  "walkmaskSha256": "53385f6450654d61c584eeec108fd23d94b84e24383d51eb74881db3b7a20962",
+  "walkmaskPackedSha256": "d3976884571fe94f8ed29d77732cfb7896cdcc4acab37c8faaad931c2a509080",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 5775,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

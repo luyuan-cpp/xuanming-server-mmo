@@ -1,0 +1,364 @@
+{
+  "planSha256": "27c6a1997e1618291c2e72ffb119b6645aa6de3d85ecd303bfcf48b2dd19c9c7",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 256.0,
+      "height": 320.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 7.5,
+      "width": 250.0,
+      "height": 312.5
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 8000.0,
+      "height": 10000.0
+    },
+    "referenceWidth": 8000,
+    "referenceHeight": 10000,
+    "walkmaskColumns": 512,
+    "walkmaskRows": 640,
+    "spawnWorld": {
+      "x": 108.75,
+      "y": 0.0,
+      "z": 75.625
+    }
+  },
+  "stats": {
+    "walkableCells": 44545,
+    "totalCells": 327680,
+    "componentCount": 1,
+    "componentSizes": [
+      44545
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          3480.0,
+          7820.0
+        ],
+        "world": {
+          "x": 108.75,
+          "y": 0.0,
+          "z": 75.625
+        },
+        "component": 0
+      },
+      "west_dock": {
+        "pixel": [
+          1860.0,
+          7420.0
+        ],
+        "world": {
+          "x": 58.125,
+          "y": 0.0,
+          "z": 88.125
+        },
+        "component": 0
+      },
+      "south_pier": {
+        "pixel": [
+          2880.0,
+          8580.0
+        ],
+        "world": {
+          "x": 90.0,
+          "y": 0.0,
+          "z": 51.875
+        },
+        "component": 0
+      },
+      "se_beach": {
+        "pixel": [
+          6400.0,
+          9020.0
+        ],
+        "world": {
+          "x": 200.0,
+          "y": 0.0,
+          "z": 38.125
+        },
+        "component": 0
+      },
+      "west_stairs": {
+        "pixel": [
+          2320.0,
+          6500.0
+        ],
+        "world": {
+          "x": 72.5,
+          "y": 0.0,
+          "z": 116.875
+        },
+        "component": 0
+      },
+      "west_coastal_road": {
+        "pixel": [
+          1400.0,
+          3900.0
+        ],
+        "world": {
+          "x": 43.75,
+          "y": 0.0,
+          "z": 198.125
+        },
+        "component": 0
+      },
+      "nw_house_yard": {
+        "pixel": [
+          2600.0,
+          1780.0
+        ],
+        "world": {
+          "x": 81.25,
+          "y": 0.0,
+          "z": 264.375
+        },
+        "component": 0
+      },
+      "upper_stairs": {
+        "pixel": [
+          4640.0,
+          1880.0
+        ],
+        "world": {
+          "x": 145.0,
+          "y": 0.0,
+          "z": 261.25
+        },
+        "component": 0
+      },
+      "ne_hut_yard": {
+        "pixel": [
+          5600.0,
+          1500.0
+        ],
+        "world": {
+          "x": 175.0,
+          "y": 0.0,
+          "z": 273.125
+        },
+        "component": 0
+      },
+      "mid_east_stairs": {
+        "pixel": [
+          4940.0,
+          3540.0
+        ],
+        "world": {
+          "x": 154.375,
+          "y": 0.0,
+          "z": 209.375
+        },
+        "component": 0
+      },
+      "mid_terrace": {
+        "pixel": [
+          4780.0,
+          4340.0
+        ],
+        "world": {
+          "x": 149.375,
+          "y": 0.0,
+          "z": 184.375
+        },
+        "component": 0
+      },
+      "mid_west_stairs": {
+        "pixel": [
+          3660.0,
+          4640.0
+        ],
+        "world": {
+          "x": 114.375,
+          "y": 0.0,
+          "z": 175.0
+        },
+        "component": 0
+      },
+      "central_lane": {
+        "pixel": [
+          3360.0,
+          5500.0
+        ],
+        "world": {
+          "x": 105.0,
+          "y": 0.0,
+          "z": 148.125
+        },
+        "component": 0
+      },
+      "east_village_lane": {
+        "pixel": [
+          5200.0,
+          6560.0
+        ],
+        "world": {
+          "x": 162.5,
+          "y": 0.0,
+          "z": 115.0
+        },
+        "component": 0
+      },
+      "se_village_end": {
+        "pixel": [
+          5600.0,
+          7880.0
+        ],
+        "world": {
+          "x": 175.0,
+          "y": 0.0,
+          "z": 73.75
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "ocean_sw",
+      "ocean_se",
+      "beach_umbrella",
+      "archway_magenta_drape",
+      "round_stone_pool",
+      "watchtower",
+      "nw_house_roof",
+      "ne_hut_roof",
+      "central_hut_roof",
+      "right_padding",
+      "bottom_padding"
+    ],
+    "connectedRoutes": [
+      [
+        "spawn",
+        "west_dock"
+      ],
+      [
+        "spawn",
+        "south_pier"
+      ],
+      [
+        "spawn",
+        "se_beach"
+      ],
+      [
+        "spawn",
+        "west_stairs"
+      ],
+      [
+        "spawn",
+        "west_coastal_road"
+      ],
+      [
+        "spawn",
+        "nw_house_yard"
+      ],
+      [
+        "spawn",
+        "ne_hut_yard"
+      ],
+      [
+        "spawn",
+        "mid_terrace"
+      ],
+      [
+        "spawn",
+        "central_lane"
+      ],
+      [
+        "spawn",
+        "east_village_lane"
+      ],
+      [
+        "spawn",
+        "se_village_end"
+      ],
+      [
+        "west_dock",
+        "ne_hut_yard"
+      ],
+      [
+        "se_beach",
+        "se_village_end"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "spawn",
+        "to": "west_dock",
+        "gridDistanceWorldUnits": 55.67766952966365
+      },
+      {
+        "from": "spawn",
+        "to": "south_pier",
+        "gridDistanceWorldUnits": 31.66295090390223
+      },
+      {
+        "from": "spawn",
+        "to": "se_beach",
+        "gridDistanceWorldUnits": 110.54772721475244
+      },
+      {
+        "from": "spawn",
+        "to": "west_stairs",
+        "gridDistanceWorldUnits": 78.50609665440984
+      },
+      {
+        "from": "spawn",
+        "to": "west_coastal_road",
+        "gridDistanceWorldUnits": 167.8761543394989
+      },
+      {
+        "from": "spawn",
+        "to": "nw_house_yard",
+        "gridDistanceWorldUnits": 273.27564927611064
+      },
+      {
+        "from": "spawn",
+        "to": "ne_hut_yard",
+        "gridDistanceWorldUnits": 380.53048327205005
+      },
+      {
+        "from": "spawn",
+        "to": "mid_terrace",
+        "gridDistanceWorldUnits": 403.2375900532366
+      },
+      {
+        "from": "spawn",
+        "to": "central_lane",
+        "gridDistanceWorldUnits": 464.19953083036256
+      },
+      {
+        "from": "spawn",
+        "to": "east_village_lane",
+        "gridDistanceWorldUnits": 501.72034611053397
+      },
+      {
+        "from": "spawn",
+        "to": "se_village_end",
+        "gridDistanceWorldUnits": 551.732539419354
+      },
+      {
+        "from": "west_dock",
+        "to": "ne_hut_yard",
+        "gridDistanceWorldUnits": 337.9949493661171
+      },
+      {
+        "from": "se_beach",
+        "to": "se_village_end",
+        "gridDistanceWorldUnits": 658.7655480083454
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 36.59808600046363,
+    "separatedRoutes": [],
+    "maskSha256": "119975ae4f9ef1c47b1ddbaabfa38b7a39d7da6b072d8f449d19267f7d272443",
+    "maskBytes": 40960,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  }
+}

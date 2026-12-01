@@ -1,0 +1,59 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 288.0,
+    "height": 256.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 29.671875,
+    "width": 271.59375,
+    "height": 226.328125
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 17382.0,
+    "height": 14485.0
+  },
+  "referenceWidth": 17382,
+  "referenceHeight": 14485,
+  "walkmaskColumns": 576,
+  "walkmaskRows": 512,
+  "spawnWorld": {
+    "x": 67.0,
+    "y": 0.0,
+    "z": 152.0
+  },
+  "schemaVersion": 2,
+  "key": "village",
+  "sceneId": 3,
+  "name": "月汐湾",
+  "revision": "yuexi-hd8x-20261128-v001",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/village/yuexi-hd8x-20261128-v001/spring/364190d3f66678b6923451a09b5e807b44abc0a1e62e8a1664fe2c6cb9c5b043/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 4608,
+    "height": 4096
+  },
+  "layoutSha256": "364190d3f66678b6923451a09b5e807b44abc0a1e62e8a1664fe2c6cb9c5b043",
+  "layoutDerivation": "delivery-runtime-layout-4608x4096-rgb-from-2048-tiles",
+  "sourceImageCommit": "2ebd734d1f555b757b915fcb0126bcaf705fb49e",
+  "sourceMasterPath": "designs/yuexi-hd8x-20261128-v001/spring/tiles",
+  "sourceMasterSha256": "27c8ab5316c679e7281a88be6b070e7dbf02d81643158a48af8874aed80440e9",
+  "navigationPlanPath": "Docs/VerificationEvidence/yuexi-hd8x-20261128-v001/navigation-plan.json",
+  "navigationPlanSha256": "67db8af57f1af6c0e12842abab96689b7cbe4d3fc61cdd05fb33c4bc1c83db5f",
+  "navigationSha256": "ff7d483f4995990aadc2170bd0a92e57a31db8076be542597b66233f83fe129e",
+  "walkmaskSha256": "d6b0a31b12418bf81ed17988f913e8f2e65c26faacd29ac22120cab440f9cdbc",
+  "walkmaskPackedSha256": "35b4fb4ab10626d53be6d44ba1927e15e2c09f5b5b0e3b8c5e5e6c75f8819bb0",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 21368,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

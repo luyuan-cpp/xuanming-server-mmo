@@ -1,0 +1,305 @@
+{
+  "planSha256": "25778e7aa28db4a144d36bbf7933257d89c0f04a3021ebaf0d065f07c68a1f1b",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 128.0,
+      "height": 160.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 16.375,
+      "width": 120.0,
+      "height": 143.625
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 3840.0,
+      "height": 4596.0
+    },
+    "referenceWidth": 3840,
+    "referenceHeight": 4596,
+    "walkmaskColumns": 256,
+    "walkmaskRows": 320,
+    "spawnWorld": {
+      "x": 32.0,
+      "y": 0.0,
+      "z": 42.5
+    }
+  },
+  "stats": {
+    "walkableCells": 4878,
+    "totalCells": 81920,
+    "componentCount": 1,
+    "componentSizes": [
+      4878
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          1024.0,
+          3760.0
+        ],
+        "world": {
+          "x": 32.0,
+          "y": 0.0,
+          "z": 42.5
+        },
+        "component": 0
+      },
+      "bottom_entry": {
+        "pixel": [
+          720.0,
+          4340.0
+        ],
+        "world": {
+          "x": 22.5,
+          "y": 0.0,
+          "z": 24.375
+        },
+        "component": 0
+      },
+      "se_lower_terrace": {
+        "pixel": [
+          1840.0,
+          3950.0
+        ],
+        "world": {
+          "x": 57.5,
+          "y": 0.0,
+          "z": 36.5625
+        },
+        "component": 0
+      },
+      "sw_ledge": {
+        "pixel": [
+          440.0,
+          3200.0
+        ],
+        "world": {
+          "x": 13.75,
+          "y": 0.0,
+          "z": 60.0
+        },
+        "component": 0
+      },
+      "lower_bridge": {
+        "pixel": [
+          1340.0,
+          3290.0
+        ],
+        "world": {
+          "x": 41.875,
+          "y": 0.0,
+          "z": 57.1875
+        },
+        "component": 0
+      },
+      "mid_stairs": {
+        "pixel": [
+          1520.0,
+          2580.0
+        ],
+        "world": {
+          "x": 47.5,
+          "y": 0.0,
+          "z": 79.375
+        },
+        "component": 0
+      },
+      "central_plateau": {
+        "pixel": [
+          1760.0,
+          2320.0
+        ],
+        "world": {
+          "x": 55.0,
+          "y": 0.0,
+          "z": 87.5
+        },
+        "component": 0
+      },
+      "upper_bridge": {
+        "pixel": [
+          2840.0,
+          2175.0
+        ],
+        "world": {
+          "x": 88.75,
+          "y": 0.0,
+          "z": 92.03125
+        },
+        "component": 0
+      },
+      "east_terrace": {
+        "pixel": [
+          3420.0,
+          3260.0
+        ],
+        "world": {
+          "x": 106.875,
+          "y": 0.0,
+          "z": 58.125
+        },
+        "component": 0
+      },
+      "upper_landing": {
+        "pixel": [
+          960.0,
+          1660.0
+        ],
+        "world": {
+          "x": 30.0,
+          "y": 0.0,
+          "z": 108.125
+        },
+        "component": 0
+      },
+      "top_overlook": {
+        "pixel": [
+          1120.0,
+          1120.0
+        ],
+        "world": {
+          "x": 35.0,
+          "y": 0.0,
+          "z": 125.0
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "alpha_top_left",
+      "alpha_mid_left",
+      "lotus_pond",
+      "upper_waterfall",
+      "lower_river",
+      "firecrackers_prop",
+      "incense_burner",
+      "right_padding",
+      "bottom_padding"
+    ],
+    "connectedRoutes": [
+      [
+        "spawn",
+        "bottom_entry"
+      ],
+      [
+        "spawn",
+        "se_lower_terrace"
+      ],
+      [
+        "spawn",
+        "sw_ledge"
+      ],
+      [
+        "spawn",
+        "lower_bridge"
+      ],
+      [
+        "spawn",
+        "mid_stairs"
+      ],
+      [
+        "spawn",
+        "central_plateau"
+      ],
+      [
+        "spawn",
+        "upper_bridge"
+      ],
+      [
+        "spawn",
+        "east_terrace"
+      ],
+      [
+        "spawn",
+        "upper_landing"
+      ],
+      [
+        "spawn",
+        "top_overlook"
+      ],
+      [
+        "bottom_entry",
+        "top_overlook"
+      ],
+      [
+        "sw_ledge",
+        "east_terrace"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "spawn",
+        "to": "bottom_entry",
+        "gridDistanceWorldUnits": 22.435028842544398
+      },
+      {
+        "from": "spawn",
+        "to": "se_lower_terrace",
+        "gridDistanceWorldUnits": 27.985281374238564
+      },
+      {
+        "from": "spawn",
+        "to": "sw_ledge",
+        "gridDistanceWorldUnits": 25.74873734152915
+      },
+      {
+        "from": "spawn",
+        "to": "lower_bridge",
+        "gridDistanceWorldUnits": 19.89949493661166
+      },
+      {
+        "from": "spawn",
+        "to": "mid_stairs",
+        "gridDistanceWorldUnits": 47.7989898732233
+      },
+      {
+        "from": "spawn",
+        "to": "central_plateau",
+        "gridDistanceWorldUnits": 59.40559159102149
+      },
+      {
+        "from": "spawn",
+        "to": "upper_bridge",
+        "gridDistanceWorldUnits": 96.81980515339461
+      },
+      {
+        "from": "spawn",
+        "to": "east_terrace",
+        "gridDistanceWorldUnits": 148.08326112068534
+      },
+      {
+        "from": "spawn",
+        "to": "upper_landing",
+        "gridDistanceWorldUnits": 84.46194077712569
+      },
+      {
+        "from": "spawn",
+        "to": "top_overlook",
+        "gridDistanceWorldUnits": 101.8761543394988
+      },
+      {
+        "from": "bottom_entry",
+        "to": "top_overlook",
+        "gridDistanceWorldUnits": 124.31118318204327
+      },
+      {
+        "from": "sw_ledge",
+        "to": "east_terrace",
+        "gridDistanceWorldUnits": 167.346717087976
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 9.29703983822089,
+    "separatedRoutes": [],
+    "maskSha256": "b5ff2490da1a07b326f8b7777b293213cc5a7c9893c43a46dae2896e03d29463",
+    "maskBytes": 10240,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  }
+}
