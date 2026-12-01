@@ -143,6 +143,7 @@ $GoBinDir   = Join-Path $RepoRoot "bin\go_services"
 # 全球匹配链路(探测 / 终局 / 投榜 / 入箱 / 活动取消)的本机开发密钥,按服务只给各自那几把;用法见 Start-ServiceInstance。
 . (Join-Path $ScriptDir "lib\match_dev_secret.ps1")
 . (Join-Path $ScriptDir "lib\release_common.ps1")
+. (Join-Path $ScriptDir "lib\tcp_listeners.ps1")
 # 邮件 MailAdmin admin 生产者签名密钥(docs/design/mail-system.md §2.3)的本机开发值来源:只注入给 mail,用法见 Start-ServiceInstance。
 # 令牌值不写进仓库,见该文件的说明(run/secrets/mail-admin-producer-dev.env;robot / mailadmin CLI 在自己的 shell 里按同一文件取值)。
 . (Join-Path $ScriptDir "lib\mail_admin_dev_token.ps1")
@@ -407,9 +408,10 @@ function Test-PortExcluded([int]$Port) {
     foreach ($r in (Get-ExcludedPortRanges)) { if ($Port -ge $r[0] -and $Port -le $r[1]) { return $true } }
     return $false
 }
-function Get-TcpListenerProcessIds([int]$Port) {
-    # 不按 LocalPort 过滤 CIM 查询:没有匹配项时 cmdlet 会报错,不能把查询失败误当作端口空闲。
-    return @(Get-NetTCPConnection -State Listen -ErrorAction Stop |
+function Get-TcpListenerProcessIds([int]$Port, [object[]]$Listeners = $null) {
+    # 通过统一监听快照查询（lib/tcp_listeners.ps1，fail-closed）：查询失败直接抛错，不能误判端口空闲。
+    $snapshot = if ($null -ne $Listeners) { $Listeners } else { @(Get-LocalTcpListeners) }
+    return @($snapshot |
         Where-Object LocalPort -eq $Port | Select-Object -ExpandProperty OwningProcess -Unique)
 }
 
@@ -448,10 +450,12 @@ function Resolve-BindablePort {
     param([int]$Port, [string]$Label, [hashtable]$ReservedPorts = @{})
     if ($Port -lt 1 -or $Port -gt 65535) { throw "[port] $Label : 无效端口 $Port" }
     $relocate = Test-PortExcluded $Port
+    $listeners = $null
     for ($p = $Port; $p -le [Math]::Min(65535, $Port + 2000); $p++) {
         if (Test-PortExcluded $p) { continue }
         $planned = $ReservedPorts.ContainsKey($p) -and $ReservedPorts[$p] -ne $Label
-        $owners = @(Get-TcpListenerProcessIds $p)
+        if ($null -eq $listeners) { $listeners = @(Get-LocalTcpListeners) }
+        $owners = @(Get-TcpListenerProcessIds $p $listeners)
         if ($planned -or $owners.Count -gt 0) {
             if ($relocate) { continue }
             throw "[port] $Label : 原始端口 $Port 已占用 (计划=$($ReservedPorts[$p]), PID=$($owners -join ',')); 请核对实例或配置,不会终止占用进程。"

@@ -1,4 +1,4 @@
-#requires -Version 7
+﻿#requires -Version 7
 <#
 .SYNOPSIS
     一键启动的 Kafka 命令契约复用回归,覆盖好友和帮会异步推送生产者。
@@ -12,7 +12,11 @@ $ErrorActionPreference = 'Stop'
 $parseErrors = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot '../start_game.ps1'), [ref]$null, [ref]$parseErrors)
 if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
-$functionNames = @('Test-UsesKafkaCommandContract','Assert-RunningCommandContract','Save-LocalCommandContract')
+$functionNames = @(
+    'Test-UsesKafkaCommandContract','Assert-RunningCommandContract','Save-LocalCommandContract',
+    'ConvertFrom-KafkaTopicsDescribe','ConvertFrom-KafkaTopicConfigsDescribe',
+    'Assert-LocalKafkaTopicSnapshot','Get-LocalKafkaTopicMetadataMap','Get-LocalKafkaTopicConfigMap','Initialize-LocalKafkaTopics'
+)
 foreach ($definition in $ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -in $functionNames }, $false)) {
     . ([scriptblock]::Create($definition.Extent.Text))
 }
@@ -106,6 +110,104 @@ try {
         Assert-Equal 0 $script:ProcessQueries '无命令生产链的服务不依赖进程契约记录'
         $saved = Get-Content -LiteralPath $recordPath -Raw | ConvertFrom-Json -AsHashtable
         Assert-Equal 0 $saved.Count '不为非命令生产者创建无意义的契约记录'
+    }
+    Test-Case 'Kafka 批量校验全量核对全部主题且只执行两次批量查询，不误读 synonyms 默认值' {
+        $topicsOut = @"
+Topic: gate-cmd_g2	TopicId: A	PartitionCount: 256	ReplicationFactor: 1	Configs: retention.ms=3600000
+	Topic: gate-cmd_g2	Partition: 0	Leader: 1	Replicas: 1	Isr: 1
+Topic: chat-world-bcast_g2	TopicId: B	PartitionCount: 4	ReplicationFactor: 1	Configs: retention.ms=600000
+Topic: transaction_log_topic_g1	TopicId: C	PartitionCount: 12	ReplicationFactor: 1	Configs: retention.ms=2592000000
+"@
+        $configsOut = @"
+All configs for topic gate-cmd_g2 are:
+  cleanup.policy=delete sensitive=false synonyms={DEFAULT_CONFIG:log.cleanup.policy=delete}
+  retention.ms=3600000 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:retention.ms=3600000, STATIC_BROKER_CONFIG:log.retention.ms=1800000}
+All configs for topic chat-world-bcast_g2 are:
+  cleanup.policy=delete sensitive=false synonyms={DEFAULT_CONFIG:log.cleanup.policy=delete}
+  retention.ms=600000 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:retention.ms=600000, STATIC_BROKER_CONFIG:log.retention.ms=1800000}
+All configs for topic transaction_log_topic_g1 are:
+  cleanup.policy=delete sensitive=false synonyms={DEFAULT_CONFIG:log.cleanup.policy=delete}
+  retention.ms=2592000000 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:retention.ms=2592000000, STATIC_BROKER_CONFIG:log.retention.ms=1800000}
+"@
+        $script:DockerCalls = [Collections.Generic.List[string]]::new()
+        function Invoke-Docker([string[]]$Arguments, [int]$Timeout = 30) {
+            $joined = $Arguments -join ' '
+            $script:DockerCalls.Add($joined)
+            if ($joined -like '*kafka-topics.sh*--describe*') { return [pscustomobject]@{ Code = 0; Out = $topicsOut; Err = '' } }
+            if ($joined -like '*kafka-configs.sh*--entity-type topics --describe --all*') { return [pscustomobject]@{ Code = 0; Out = $configsOut; Err = '' } }
+            throw "unexpected docker call: $joined"
+        }
+        $contract = [pscustomobject]@{
+            Generation = 2; Partitions = 256; AuditGeneration = 1
+            Topics = @(
+                @{ Name = 'gate-cmd_g2'; Partitions = 256; RetentionMs = 3600000 },
+                @{ Name = 'chat-world-bcast_g2'; Partitions = 4; RetentionMs = 600000 },
+                @{ Name = 'transaction_log_topic_g1'; Partitions = 6; RetentionMs = 2592000000; GrowOnly = $true }
+            )
+        }
+        Initialize-LocalKafkaTopics $contract @('compose') 6>$null
+        Assert-Equal 2 $script:DockerCalls.Count '所有主题已存在时只做 1 次 topics --describe + 1 次 configs --describe --all'
+
+        $meta = ConvertFrom-KafkaTopicsDescribe $topicsOut
+        $cfg = ConvertFrom-KafkaTopicConfigsDescribe $configsOut
+        Assert-Match (Get-ThrownMessage { Assert-LocalKafkaTopicSnapshot @{ Name = 'gate-cmd_g2'; Partitions = 128; RetentionMs = 3600000 } $meta $cfg }) '分区或副本契约不符' '命令主题分区数严格相等'
+        Assert-Match (Get-ThrownMessage { Assert-LocalKafkaTopicSnapshot @{ Name = 'transaction_log_topic_g1'; Partitions = 16; RetentionMs = 2592000000; GrowOnly = $true } $meta $cfg }) 'needs at least 16 partitions' '审计主题分区数不得小于下限'
+        $badRetentionCfg = ConvertFrom-KafkaTopicConfigsDescribe @"
+All configs for topic gate-cmd_g2 are:
+  cleanup.policy=delete sensitive=false synonyms={DEFAULT_CONFIG:log.cleanup.policy=delete}
+  retention.ms=1800000 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:retention.ms=3600000}
+"@
+        Assert-Match (Get-ThrownMessage { Assert-LocalKafkaTopicSnapshot @{ Name = 'gate-cmd_g2'; Partitions = 256; RetentionMs = 3600000 } $meta $badRetentionCfg }) '保留/清理配置不符' '只认行首有效 retention.ms，不被 synonyms 误导'
+        $badCleanupCfg = ConvertFrom-KafkaTopicConfigsDescribe @"
+All configs for topic gate-cmd_g2 are:
+  cleanup.policy=compact sensitive=false synonyms={DEFAULT_CONFIG:log.cleanup.policy=delete}
+  retention.ms=3600000 sensitive=false synonyms={}
+"@
+        Assert-Match (Get-ThrownMessage { Assert-LocalKafkaTopicSnapshot @{ Name = 'gate-cmd_g2'; Partitions = 256; RetentionMs = 3600000 } $meta $badCleanupCfg }) '保留/清理配置不符' '拒绝非 delete 清理策略'
+    }
+    Test-Case 'Kafka 缺失主题时先验既有主题、再预建缺失项并全量复验' {
+        $logDir = Join-Path $testRoot 'logs'
+        New-Item -ItemType Directory -Path $logDir -Force | Out-Null
+        $script:KafkaCreated = $false
+        $script:DockerSeq = [Collections.Generic.List[string]]::new()
+        function Invoke-Docker([string[]]$Arguments, [int]$Timeout = 30) {
+            $joined = $Arguments -join ' '
+            $script:DockerSeq.Add($joined)
+            if ($joined -like '*kafka-topic-init*') {
+                $script:KafkaCreated = $true
+                return [pscustomobject]@{ Code = 0; Out = 'created'; Err = '' }
+            }
+            if ($joined -like '*kafka-topics.sh*--describe*') {
+                $out = if ($script:KafkaCreated) {
+                    "Topic: gate-cmd_g2`tTopicId: A`tPartitionCount: 256`tReplicationFactor: 1`nTopic: chat-world-bcast_g2`tTopicId: B`tPartitionCount: 4`tReplicationFactor: 1"
+                } else {
+                    "Topic: gate-cmd_g2`tTopicId: A`tPartitionCount: 256`tReplicationFactor: 1"
+                }
+                return [pscustomobject]@{ Code = 0; Out = $out; Err = '' }
+            }
+            if ($joined -like '*kafka-configs.sh*--entity-type topics --describe --all*') {
+                $out = @"
+All configs for topic gate-cmd_g2 are:
+  cleanup.policy=delete sensitive=false synonyms={}
+  retention.ms=3600000 sensitive=false synonyms={}
+All configs for topic chat-world-bcast_g2 are:
+  cleanup.policy=delete sensitive=false synonyms={}
+  retention.ms=600000 sensitive=false synonyms={}
+"@
+                return [pscustomobject]@{ Code = 0; Out = $out; Err = '' }
+            }
+            throw "unexpected docker call: $joined"
+        }
+        $contract = [pscustomobject]@{
+            Generation = 2; Partitions = 256; AuditGeneration = 1
+            Topics = @(
+                @{ Name = 'gate-cmd_g2'; Partitions = 256; RetentionMs = 3600000 },
+                @{ Name = 'chat-world-bcast_g2'; Partitions = 4; RetentionMs = 600000 }
+            )
+        }
+        Initialize-LocalKafkaTopics $contract @('compose') 6>$null
+        Assert-Equal $true $script:KafkaCreated '缺失主题触发 kafka-topic-init'
+        Assert-Equal 5 $script:DockerSeq.Count '先批量验既有(2) + 预建(1) + 建后全量复验(2)'
     }
 }
 finally {

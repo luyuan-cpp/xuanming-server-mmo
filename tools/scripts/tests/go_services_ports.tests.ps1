@@ -1,4 +1,4 @@
-#requires -Version 7
+﻿#requires -Version 7
 <#
 .SYNOPSIS
     Go 本机启动器的端口分配、已有实例复用和监听归属回归。
@@ -26,6 +26,7 @@ foreach ($definition in $ast.FindAll({ param($node) $node -is [System.Management
 . (Join-Path $PSScriptRoot '../lib/role_fence_dev_secret.ps1')
 . (Join-Path $PSScriptRoot '../lib/gate_identity_environment.ps1')
 . (Join-Path $PSScriptRoot '../lib/release_common.ps1')
+. (Join-Path $PSScriptRoot '../lib/tcp_listeners.ps1')
 
 $testRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('mmorpg-go-ports-tests-' + [guid]::NewGuid().ToString('N'))
 $RepoRoot = $testRoot
@@ -45,10 +46,9 @@ $ServiceCatalogue = [ordered]@{
     trade = @{ Dir = 'trade'; Entry = 'trade.go'; Port = 50800; Desc = '交易'; ConfigFlag = '-f'; ConfigFile = 'etc/trade.yaml'; AllowMultiInstance = $true; Tier = 1 }
 }
 
-function Get-NetTCPConnection {
-    [CmdletBinding()] param([string]$State)
+function Get-LocalTcpListeners {
+    $script:NetworkQueryCount++
     if ($script:NetworkQueryFailed) { throw '网络查询失败桩' }
-    if ($State -ne 'Listen') { throw '网络桩只接受监听查询' }
     return $script:Listeners
 }
 function Get-CimInstance {
@@ -94,6 +94,7 @@ function Reset-TestState {
     $script:Processes = @{}
     $script:Starts = @()
     $script:NetworkQueryFailed = $false
+    $script:NetworkQueryCount = 0
     $script:ProcessQueryFailed = $false
     $script:ProcessPathUnavailable = $false
 }
@@ -443,6 +444,34 @@ try {
         Assert-Match (Get-ThrownMessage { ConvertTo-PlannedRoleFenceConfig -Content $source -PortsByService @{ guild = @(51300); trade = @(51800, 51801) } }) 'cannot address them uniquely' '多副本不猜'
         Assert-Match (Get-ThrownMessage { ConvertTo-PlannedRoleFenceConfig -Content $source.Replace('[127.0.0.1:51300]', '[127.0.0.1:51300, 127.0.0.1:51301]') -PortsByService @{ guild = @(51300); trade = @(51800) } }) 'exactly one direct endpoint' '多个直连地址不猜'
         Assert-Equal "ListenOn: 0.0.0.0:9000`n" (ConvertTo-PlannedRoleFenceConfig -Content "ListenOn: 0.0.0.0:9000`n" -PortsByService @{}) '没有这一段就没什么可填'
+    }
+    Test-Case 'netstat 监听表解析支持 IPv4/IPv6 并忽略非 LISTENING 行' {
+        $parsed = @(ConvertFrom-NetstatListeningLines -Lines @(
+            '活动连接',
+            '  协议  本地地址          外部地址        状态           PID',
+            '  TCP    0.0.0.0:135            0.0.0.0:0              LISTENING       2092',
+            '  TCP    127.0.0.1:8081         0.0.0.0:0              LISTENING       26992',
+            '  TCP    [::]:6000              [::]:0                 LISTENING       67024',
+            '  TCP    127.0.0.1:8081         127.0.0.1:51234        ESTABLISHED     26992',
+            '  UDP    0.0.0.0:5353           *:*                                    1234'
+        ))
+        Assert-Equal 3 $parsed.Count '仅提取 TCP LISTENING 行'
+        Assert-Equal 135 $parsed[0].LocalPort 'IPv4 端口'
+        Assert-Equal 2092 $parsed[0].OwningProcess 'IPv4 PID'
+        Assert-Equal 8081 $parsed[1].LocalPort 'IPv4 回环端口'
+        Assert-Equal 26992 $parsed[1].OwningProcess 'IPv4 回环 PID'
+        Assert-Equal 6000 $parsed[2].LocalPort 'IPv6 端口'
+        Assert-Equal 67024 $parsed[2].OwningProcess 'IPv6 PID'
+    }
+    Test-Case 'Resolve-BindablePort 连续避让多个已占用端口时只查询一次监听快照' {
+        Reset-TestState
+        $script:Listeners = @(
+            [pscustomobject]@{ LocalPort = 50849; OwningProcess = 77 },
+            [pscustomobject]@{ LocalPort = 50850; OwningProcess = 78 },
+            [pscustomobject]@{ LocalPort = 50851; OwningProcess = 79 }
+        )
+        Assert-Equal 50852 (Resolve-BindablePort 50800 'trade') '跳过保留区与连续已占用端口'
+        Assert-Equal 1 $script:NetworkQueryCount '单次端口解析只拉一次监听快照'
     }
     Test-Case 'plan-instances:RoleFence 随 trade 的实际避让端口,缺参与者就拒绝' {
         Reset-TestState

@@ -1,4 +1,4 @@
-#Requires -Version 7.0
+﻿#Requires -Version 7.0
 <#
 .SYNOPSIS
     本机一区一键启动；使用已有程序，保留所有游戏数据。
@@ -193,36 +193,81 @@ function Get-LocalKafkaContract {
         )
     }
 }
-function Assert-LocalKafkaTopic($Spec) {
+function ConvertFrom-KafkaTopicsDescribe([AllowEmptyString()][string]$Text) {
+    $result = [Collections.Hashtable]::new([StringComparer]::Ordinal)
+    if ([string]::IsNullOrWhiteSpace($Text)) { return $result }
+    foreach ($match in [regex]::Matches($Text, '(?m)^\s*Topic:\s+(\S+).*?\bPartitionCount:\s*(\d+)\s+ReplicationFactor:\s*(\d+)')) {
+        $topic = $match.Groups[1].Value
+        if ($result.ContainsKey($topic)) { throw "Kafka 主题元数据存在重复条目：$topic。" }
+        $result[$topic] = @{
+            PartitionCount    = [long]$match.Groups[2].Value
+            ReplicationFactor = [int]$match.Groups[3].Value
+        }
+    }
+    return $result
+}
+function ConvertFrom-KafkaTopicConfigsDescribe([AllowEmptyString()][string]$Text) {
+    $result = [Collections.Hashtable]::new([StringComparer]::Ordinal)
+    if ([string]::IsNullOrWhiteSpace($Text)) { return $result }
+    $current = $null
+    foreach ($line in ($Text -split '\r?\n')) {
+        if ($line -match '^\s*(?:All|Dynamic)\s+configs\s+for\s+topic\s+(\S+)\s+are:\s*$') {
+            $topic = $Matches[1]
+            $current = @{ HasRetention = $false; RetentionMs = 0L; CleanupPolicy = '' }
+            $result[$topic] = $current
+            continue
+        }
+        if ($null -eq $current) { continue }
+        # 锚定行首，只读取有效值，不能误取 synonyms 内的 broker 默认保留期。
+        if ($line -match '^\s*retention\.ms=(-?\d+)\b') {
+            $current.HasRetention = $true
+            $current.RetentionMs = [long]$Matches[1]
+        } elseif ($line -match '^\s*cleanup\.policy=(\S+)') {
+            $current.CleanupPolicy = $Matches[1]
+        }
+    }
+    return $result
+}
+function Assert-LocalKafkaTopicSnapshot($Spec, [Collections.IDictionary]$MetadataByTopic, [Collections.IDictionary]$ConfigsByTopic) {
     $topic = $Spec.Name
-    # Kafka 管理命令需要启动 JVM；本机同时编译时可能超过 60 秒，只延长等待、不放宽契约校验。
-    $metadata = Invoke-Docker @('exec','kafka','/opt/kafka/bin/kafka-topics.sh','--bootstrap-server','localhost:9092','--describe','--topic',$topic) 180
-    $header = [regex]::Match($metadata.Out,'(?m)^\s*Topic:\s+\S+.*?\bPartitionCount:\s*(\d+)\s+ReplicationFactor:\s*(\d+)')
-    if ($metadata.Code -ne 0 -or -not $header.Success) { throw "无法读取 Kafka 主题 $topic 的完整元数据。" }
-    $partitionCount = [long]$header.Groups[1].Value
+    if (-not $MetadataByTopic.Contains($topic)) { throw "无法读取 Kafka 主题 $topic 的完整元数据。" }
+    $meta = $MetadataByTopic[$topic]
+    $partitionCount = [long]$meta.PartitionCount
+    $replicationFactor = [int]$meta.ReplicationFactor
     if ($Spec.GrowOnly) {
-        if ($partitionCount -lt $Spec.Partitions -or [int]$header.Groups[2].Value -ne 1) {
+        if ($partitionCount -lt $Spec.Partitions -or $replicationFactor -ne 1) {
             throw "Kafka audit topic $topic does not meet its contract (needs at least $($Spec.Partitions) partitions and 1 replica, has $partitionCount partitions). Audit topics only grow: run kafka-topic-init to add partitions in place, then retry."
         }
-    } elseif ($partitionCount -ne $Spec.Partitions -or [int]$header.Groups[2].Value -ne 1) {
+    } elseif ($partitionCount -ne $Spec.Partitions -or $replicationFactor -ne 1) {
         throw "Kafka 主题 $topic 分区或副本契约不符（应为 $($Spec.Partitions) 分区、1 副本）。保留现有主题，必须协调换代，禁止原地扩分区。"
     }
-    $configs = Invoke-Docker @('exec','kafka','/opt/kafka/bin/kafka-configs.sh','--bootstrap-server','localhost:9092','--entity-type','topics','--entity-name',$topic,'--describe','--all') 180
-    # 锚定行首，只读取有效值，不能误取 synonyms 内的 broker 默认保留期。
-    $retention = [regex]::Match($configs.Out,'(?m)^\s*retention\.ms=(-?\d+)\b')
-    $cleanup = [regex]::Match($configs.Out,'(?m)^\s*cleanup\.policy=(\S+)')
-    if ($configs.Code -ne 0 -or -not $retention.Success -or [long]$retention.Groups[1].Value -ne $Spec.RetentionMs -or -not $cleanup.Success -or $cleanup.Groups[1].Value -cne 'delete') {
+    $config = if ($ConfigsByTopic.Contains($topic)) { $ConfigsByTopic[$topic] } else { $null }
+    if ($null -eq $config -or -not $config.HasRetention -or [long]$config.RetentionMs -ne $Spec.RetentionMs -or $config.CleanupPolicy -cne 'delete') {
         throw "Kafka 主题 $topic 保留/清理配置不符（应为 retention.ms=$($Spec.RetentionMs)、cleanup.policy=delete），已停止且未修改现有主题。"
     }
 }
+function Get-LocalKafkaTopicMetadataMap {
+    # Kafka 管理命令需要启动 JVM；本机同时编译时可能超过 60 秒，一次全量拉取代替逐主题冷启 JVM，只延长等待、不放宽契约校验。
+    $metadata = Invoke-Docker @('exec','kafka','/opt/kafka/bin/kafka-topics.sh','--bootstrap-server','localhost:9092','--describe') 180
+    if ($metadata.Code -ne 0) { throw '无法列出 Kafka 主题，已停止预建。' }
+    return (ConvertFrom-KafkaTopicsDescribe -Text $metadata.Out)
+}
+function Get-LocalKafkaTopicConfigMap {
+    $configs = Invoke-Docker @('exec','kafka','/opt/kafka/bin/kafka-configs.sh','--bootstrap-server','localhost:9092','--entity-type','topics','--describe','--all') 180
+    if ($configs.Code -ne 0) { throw '无法读取 Kafka 主题配置，已停止预建。' }
+    return (ConvertFrom-KafkaTopicConfigsDescribe -Text $configs.Out)
+}
 function Initialize-LocalKafkaTopics($Contract, [string[]]$ComposeArguments) {
-    $listing = Invoke-Docker @('exec','kafka','/opt/kafka/bin/kafka-topics.sh','--bootstrap-server','localhost:9092','--list') 180
-    if ($listing.Code -ne 0) { throw '无法列出 Kafka 主题，已停止预建。' }
-    $existing = @($listing.Out -split '\r?\n' | ForEach-Object { $_.Trim() })
+    $metadataByTopic = Get-LocalKafkaTopicMetadataMap
+    $existingSpecs = @()
     $missing = @()
-    # 所有既有主题先验完，再允许正式初始化器创建缺失项；不删主题、不改分区。
     foreach ($spec in $Contract.Topics) {
-        if ($spec.Name -cin $existing) { Assert-LocalKafkaTopic $spec } else { $missing += $spec.Name }
+        if ($metadataByTopic.Contains($spec.Name)) { $existingSpecs += $spec } else { $missing += $spec.Name }
+    }
+    # 所有既有主题先验完，再允许正式初始化器创建缺失项；不删主题、不改分区。
+    if ($existingSpecs.Count -gt 0) {
+        $configsByTopic = Get-LocalKafkaTopicConfigMap
+        foreach ($spec in $existingSpecs) { Assert-LocalKafkaTopicSnapshot $spec $metadataByTopic $configsByTopic }
     }
     if ($missing.Count -gt 0) {
         Write-Host "  Create missing Kafka topics: $($missing -join ', ')"
@@ -235,7 +280,9 @@ function Initialize-LocalKafkaTopics($Contract, [string[]]$ComposeArguments) {
         )) 240
         ($init.Out + $init.Err) | Set-Content -LiteralPath (Join-Path $logDir 'kafka-topic-init.log')
         if ($init.Code -ne 0) { throw "Kafka 正式主题预建失败，查看 $logDir/kafka-topic-init.log。" }
-        foreach ($spec in $Contract.Topics) { Assert-LocalKafkaTopic $spec }
+        $metadataByTopic = Get-LocalKafkaTopicMetadataMap
+        $configsByTopic = Get-LocalKafkaTopicConfigMap
+        foreach ($spec in $Contract.Topics) { Assert-LocalKafkaTopicSnapshot $spec $metadataByTopic $configsByTopic }
     }
     Write-Host "  Kafka contract verified: commands g$($Contract.Generation), $($Contract.Partitions) partitions; audit g$($Contract.AuditGeneration)." -ForegroundColor Green
 }
@@ -258,7 +305,7 @@ function Test-Tcp([int]$Port) {
 # 监听者不是本仓网关 jar 时不写 PID，并删掉旧记录，避免有人按过期 PID 停错进程。
 function Save-GatewayPid([string]$JarPath) {
     $pidPath = Join-Path $serverRoot 'run/pids/gateway_node.pid'
-    $listener = Get-NetTCPConnection -State Listen -LocalPort 8081 -ErrorAction SilentlyContinue | Select-Object -First 1
+    $listener = try { Get-LocalTcpListeners | Where-Object LocalPort -eq 8081 | Select-Object -First 1 } catch { $null }
     $owner = if ($listener) { Get-CimInstance Win32_Process -Filter "ProcessId=$($listener.OwningProcess)" -ErrorAction SilentlyContinue }
     if ($owner -and $owner.Name -eq 'java.exe' -and $owner.CommandLine -and $owner.CommandLine.Contains($JarPath)) {
         $owner.ProcessId | Set-Content -LiteralPath $pidPath
@@ -308,7 +355,7 @@ function Test-LocalNodeRegistration([string]$Name, [int]$ProcessId) {
     $records = $reply.Out | ConvertFrom-Json
     $process = Get-Process -Id $ProcessId -ErrorAction SilentlyContinue
     if (-not $process) { return $false }
-    $ports = @(Get-NetTCPConnection -State Listen -OwningProcess $ProcessId -ErrorAction SilentlyContinue | Select-Object -ExpandProperty LocalPort)
+    $ports = try { @(Get-LocalTcpListeners | Where-Object OwningProcess -eq $ProcessId | Select-Object -ExpandProperty LocalPort -Unique) } catch { @() }
     foreach ($record in $records.kvs) {
         if ([long]$record.lease -le 0) { continue }
         $nodeInfo = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($record.value)) | ConvertFrom-Json
@@ -376,10 +423,11 @@ function Wait-LocalNode([string]$Name) {
     } 90
     Save-LocalCommandContract $Name $processId
 }
-function Start-LocalGoServices([string[]]$Names) {
+function Start-LocalGoServices([string[]]$Names, [string]$LogLabel = '') {
     $env:RPC_PORT = $null
+        $label = if ($LogLabel) { $LogLabel } else { 'go-' + ($Names -join '-') }
         # 此入口固定使用本机 Docker MySQL；只有 db 与 match 派生运行副本，生产源的 TiDB 要求不变。
-        Invoke-Dev ('go-' + ($Names -join '-')) @('-Command','go-svc-start-exe','-GoServices',($Names -join ','),'-TierReadySeconds','30','-LocalMySQL')
+        Invoke-Dev $label @('-Command','go-svc-start-exe','-GoServices',($Names -join ','),'-TierReadySeconds','30','-LocalMySQL')
         $goRecords = Get-Content -LiteralPath (Join-Path $serverRoot 'run/pids/go_services.pid.json') -Raw | ConvertFrom-Json -AsHashtable
         foreach ($service in $Names) {
             $entry = $goRecords[$service]
@@ -401,6 +449,7 @@ try {
     $transcribing = $true
     Write-Step '1/6 Check the local game runtime environment'
     . (Join-Path $PSScriptRoot 'lib/release_common.ps1')
+    . (Join-Path $PSScriptRoot 'lib/tcp_listeners.ps1')
     # 网关的写者授权走和 Go 服务同一个闸门（Get-SqlWriterBootEnvironment）。
     . (Join-Path $PSScriptRoot 'maintenance_drain.ps1')
     $kafkaContract = Get-LocalKafkaContract
@@ -589,21 +638,12 @@ try {
         Assert-NodeStartup 'battle'
         Wait-LocalNode 'battle'
         Write-Step '5/6 Start login, match, chat, guild services and game gateway'
-        # chat / guild 与路由服同为 Tier 1（chat 依赖 etcd、SQL 原件库与 data_service，不连 Redis；guild 另依赖 MySQL 与 data_service）；
-        # 直连模式下它们也照样起，只是玩家不可达（见 -GateRouterMode）。
-        # 第 1 步因缺 exe 跳过的可选服务不在这里启动，否则 Start-LocalGoServices 会因“没有启动记录”抛错。
+        # 所有第 5 步 Go 服务合并入同一批次，由 go_services.ps1 按 Tier 分阶段并行拉起：
+        # Tier 1（client_rpc_router / scene_manager / chat / guild / trade / friend / player_inbox / mail / rank）彼此无阻塞依赖，同批并行；
+        # 随后 Tier 2（player_locator）与 Tier 3（login / match）。直连模式下业务服务同样拉起但不可达（见 -GateRouterMode）。
+        # 第 1 / 3 步被跳过的可选服务在此过滤，必需服务保证列表非空（不会向 -GoServices 传入空列表）。
         # match 与 guild 的表已在第 3 步生成写者启动目录时建好。
-        Start-LocalGoServices @(@('client_rpc_router','scene_manager','player_locator','login','match','chat','guild') | Where-Object { $_ -notin $skippedServices })
-        # 聚宝斋 trade 单独一批：被跳过（缺 exe，或第 2 步预检发现 mmorpg_trade 未就绪）时不调用，避免把空列表传给 -GoServices（空 = 全部服务）。
-        if ('trade' -notin $skippedServices) { Start-LocalGoServices @('trade') }
-        # 好友 friend 单独一批，理由与 trade 同：被跳过（缺 exe，或上面预检发现 mmorpg_friend 未就绪）时不调用，
-        # 避免把空列表传给 -GoServices（空 = 全部服务）。friend 不拨任何 Go 服务，起在这里即可。
-        if ('friend' -notin $skippedServices) { Start-LocalGoServices @('friend') }
-        # 玩家收件箱 player_inbox 单独一批，理由同 trade / friend（空列表 = 全部服务）。它依赖第 3 步已起的 data_service
-        #（玩家存在校验 / 对账读账本，NonBlock 拨号）；scene 已在第 4 步起来，不等它（弱依赖，IB-7）。
-        if ('player_inbox' -notin $skippedServices) { Start-LocalGoServices @('player_inbox') }
-        if ('mail' -notin $skippedServices) { Start-LocalGoServices @('mail') }
-        if ('rank' -notin $skippedServices) { Start-LocalGoServices @('rank') }
+        Start-LocalGoServices @(@('client_rpc_router','scene_manager','player_locator','login','match','chat','guild','trade','friend','player_inbox','mail','rank') | Where-Object { $_ -notin $skippedServices }) -LogLabel 'go-game-services'
         $gatewayProcess = Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'java.exe' -and $_.CommandLine -and $_.CommandLine.Contains($jar.FullName) } | Select-Object -First 1
         if (-not $gatewayProcess) {
             if (Test-Tcp 8081) { throw '8081 端口被其他程序占用，未启动重复网关。' }

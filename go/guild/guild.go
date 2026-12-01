@@ -789,6 +789,10 @@ func main() {
 		shutdownComplete = true
 	}()
 	ownerReady = true
+	// 「STARTED SUCCESSFULLY」是 tools/scripts/go_services.ps1 判定就绪的关键字，不要改。
+	fmt.Println("\n=============================================================")
+	fmt.Println("  GUILD SERVICE STARTED SUCCESSFULLY")
+	fmt.Println("=============================================================")
 	s.Start()
 }
 
