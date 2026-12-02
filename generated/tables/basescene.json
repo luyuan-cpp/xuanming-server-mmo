@@ -246,13 +246,6 @@
    "spawn_z": 0.0
   },
   {
-   "id": 5000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map5000/streetplazav002/scene.bin",
-   "spawn_x": 24.94953600000001,
-   "spawn_y": 43.04462000000001,
-   "spawn_z": 0.0
-  },
-  {
    "id": 9000,
    "nav_bin_file": "data/scene_nav_bin/current_maps/map09000/historical-shoreline-v006/scene.bin",
    "spawn_x": 85.0,

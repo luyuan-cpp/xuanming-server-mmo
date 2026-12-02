@@ -38,7 +38,6 @@ BATCH_SPECS = [
     {"key": "village", "sceneId": 3, "revision": "yuexi-hd8x-20261128-v001", "hasAlpha": False, "cs": 0.125},
     {"key": "taoliu-forest", "sceneId": 25, "revision": "taoliu-forest-20261128-hd8", "hasAlpha": False, "cs": 0.125},
     {"key": "map01007", "sceneId": 1007, "revision": "pc01007-hd8-20261128", "hasAlpha": False, "cs": 0.125},
-    {"key": "map5000", "sceneId": 5000, "revision": "streetplazav002", "hasAlpha": False, "cs": 0.25},
     {"key": "map09000", "sceneId": 9000, "revision": "historical-shoreline-v006", "hasAlpha": False, "cs": 0.5},
     {"key": "map15000", "sceneId": 15000, "revision": "pc15000-hd4x-20261128", "hasAlpha": True, "cs": 0.125, "appearances": ("spring",)},
     {"key": "map23007", "sceneId": 23007, "revision": "pc23007-hd8-20261128-v002", "hasAlpha": False, "cs": 0.0625},
