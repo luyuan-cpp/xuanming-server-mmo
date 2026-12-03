@@ -485,8 +485,11 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [data-service-startup-isolation.md](design/data-service-startup-isolation.md) — data_service 启动期故障隔离:一个 SQL 集群连不上时照样启动
 - [guideng-market-scene9-and-map19003-nav-20261128.md](design/guideng-market-scene9-and-map19003-nav-20261128.md) — 桂灯集（`guideng-market` / 场景 9）、地图 19003（`map19003` / 场景 19003）与碧渊水宫 `v2` 四仓导航接入设计方案
 - [linghe-ferry-scene7-nav-20261128.md](design/linghe-ferry-scene7-nav-20261128.md) — 灵禾渡（`linghe-ferry` / 场景 7）双版服务端导航与联机配表接入设计方案
+- [localization-ui-text-system.md](design/localization-ui-text-system.md) — 客户端多语言文案表与 UI 取词接口技术设计方案
+- [map06000-lindi-hd4x-20261202-integration.md](design/map06000-lindi-hd4x-20261202-integration.md) — 06000 林地双节 4× 高清版（`pc06000-lindi-hd4x-20261202`）四仓全量接入与严格导航设计
 - [map08000-and-yunyin-estate-nav-20261129.md](design/map08000-and-yunyin-estate-nav-20261129.md) — 2026-11-29 地图 08000（太极平台）与云隐仙府（4x RGBA32）四仓全量接入与严格导航设计
 - [map08100-nav-20261128.md](design/map08100-nav-20261128.md) — 地图 08100（`sceneId = 8100`）双节客户端与四仓服务端导航接入
+- [map08200-hd4x-20261202-integration.md](design/map08200-hd4x-20261202-integration.md) — 08200 岩洞双节高清新版（`pc08200-hd4x-20261202`）四仓全量接入与严格导航精修设计
 - [map10100-nav-20261128.md](design/map10100-nav-20261128.md) — 地图 10100（`sceneId = 10100`）双节透明切片客户端与四仓严格导航设计（2026-11-28）
 - [map23000-hd-2048-integration-20261202.md](design/map23000-hd-2048-integration-20261202.md) — 地图 23000（场景 23000，`map23000`）11320×14150 满像素 2048² 切片四仓全量接入与严格导航设计
 - [merged-zone-etcd-copy.md](design/merged-zone-etcd-copy.md) — 合服映射的 etcd 副本:目录第 0 片失联时 data_service 照样启动

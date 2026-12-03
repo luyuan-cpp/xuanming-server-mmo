@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "key": "map08200",
+  "sceneId": 8200,
+  "name": "地图 08200",
+  "revision": "pc08200-hd4x-20261202",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map08200/pc08200-hd4x-20261202/spring/5bf3bb163f70acf6e22f12f826bbba3cf64de236da93a0d6407e569285846841/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2560,
+    "height": 1536
+  },
+  "layoutSha256": "5bf3bb163f70acf6e22f12f826bbba3cf64de236da93a0d6407e569285846841",
+  "layoutDerivation": "delivered-overview-layout",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 200.0,
+    "height": 120.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 11.484375,
+    "width": 176.9140625,
+    "height": 108.515625
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 9058,
+    "height": 5556
+  },
+  "referenceWidth": 4800,
+  "referenceHeight": 2944,
+  "cellSize": 0.5,
+  "walkmaskColumns": 400,
+  "walkmaskRows": 240,
+  "spawnWorld": {
+    "x": 56.25,
+    "y": 0.0,
+    "z": 62.25
+  },
+  "sourceImageCommit": "8161289072dc521cfc3e536ad879bd8add8f9ca5",
+  "sourceMasterPath": "designs/pc-08200-hd4x-20261202/spring-HD.png",
+  "sourceMasterSha256": "9ddc40d326a4975f059bd687681c0878de4a3de0e7078b2369b187a749efe67b",
+  "sourceMasterBytes": 62283702,
+  "navigationPlanPath": "Docs/VerificationEvidence/pc08200-hd4x-20261202/navigation-plan.json",
+  "navigationPlanSha256": "1e0ddbb5b6dbb47855ae714da690007dd2058f789b84a9650d33e63c33bd67c0",
+  "navigationSha256": "1573b4d0110820403278d225e9c184cde119304fd4804d108fc7ffa6388855cf",
+  "walkmaskSha256": "bdf775f8ee109a216095bad5b9efe2afd50ccc7a292d0c27cdd9633cedec47fc",
+  "walkmaskPackedSha256": "ae3db56340ced23f3f249e44b388473a509803e09e607178f185008d12f1f1bd",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 12884,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "schema_digest": "0fbe086829d8fe21",
-  "version": 138,
-  "content_digest": "ae89f7f4c8a2e7a3329efc0620c4c9fe3e5d3e968c47f7a76bd0326783f92a5d",
-  "generated_at": "2026-12-03T01:06:01Z",
+  "version": 140,
+  "content_digest": "2633d375159af3dc7efff5e7aa8560d61b4f89699221b7e044d6eb3f65eb45a4",
+  "generated_at": "2026-12-03T10:15:57Z",
   "source_rev": {
-    "commit": "474ac5ef880cf01ac37b6108dbb1d8185b97fbcb",
+    "commit": "0543e899cde460c8cbbf61d1f00fbfad0c8a19e2",
     "data_dirty": true
   },
   "table_count": 84,
@@ -342,21 +342,21 @@
       "rows": 59,
       "source": {
         "file": "BaseScene.xlsx",
-        "size": 7439,
-        "sha256": "d80fc4d58e55e3d458865bc55940ba1e2fda9c5f14db397214021869459e9a6c"
+        "size": 7450,
+        "sha256": "baf1d1ecb22797d6ae89b087310dc455124281cc3b6b67ab5bf4614554c6ab66"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "basescene.json",
-          "size": 10846,
-          "sha256": "d60ffaeb2d83ecd3e9dbf59e1af048809862e72b0dc09a01ceaa4bc09ed1252e"
+          "size": 10848,
+          "sha256": "677036fab01bade4a1bea9868f3478d2051ac546354d33780d76155f218d9896"
         },
         {
           "kind": "binary",
           "file": "basescene.pb",
-          "size": 5930,
-          "sha256": "c0d5b6b73838830d6ea82db4d2abc7e2fd9f6360f3d6286aaa220f006ff8a3ed"
+          "size": 5932,
+          "sha256": "8d30e2dbecd6dcfae2612dbff4b4da3d4b73b72ce7b621a12a112a962dda76a7"
         }
       ]
     },

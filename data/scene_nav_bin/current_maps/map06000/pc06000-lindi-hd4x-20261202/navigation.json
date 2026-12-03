@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "fc3af9bc9f4ea1addac0de12752d0c31ad1842531f0596c5d77845d96aeaad81",
+  "navigationPlanSha256": "fc3af9bc9f4ea1addac0de12752d0c31ad1842531f0596c5d77845d96aeaad81",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 160.0,
+      "height": 96.0
+    },
+    "effectiveWorldRect": {
+      "x": 9.9375,
+      "y": 4.15625,
+      "width": 140.125,
+      "height": 87.6875
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 636,
+      "y": 266,
+      "width": 8968,
+      "height": 5612
+    },
+    "referenceWidth": 1585,
+    "referenceHeight": 992,
+    "walkmaskColumns": 320,
+    "walkmaskRows": 192,
+    "spawnWorld": {
+      "x": 60.0,
+      "y": 0.0,
+      "z": 56.0
+    }
+  },
+  "stats": {
+    "walkableCells": 15236,
+    "totalCells": 61440,
+    "componentCount": 1,
+    "componentSizes": [
+      15236
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          3840,
+          2560
+        ],
+        "world": {
+          "x": 60.0,
+          "y": 0.0,
+          "z": 56.0
+        },
+        "component": 0
+      },
+      "upper_north_road": {
+        "pixel": [
+          5120,
+          640
+        ],
+        "world": {
+          "x": 80.0,
+          "y": 0.0,
+          "z": 86.0
+        },
+        "component": 0
+      },
+      "nw_stairs": {
+        "pixel": [
+          2560,
+          1408
+        ],
+        "world": {
+          "x": 40.0,
+          "y": 0.0,
+          "z": 74.0
+        },
+        "component": 0
+      },
+      "ne_stairs": {
+        "pixel": [
+          8128,
+          1536
+        ],
+        "world": {
+          "x": 127.0,
+          "y": 0.0,
+          "z": 72.0
+        },
+        "component": 0
+      },
+      "mid_s_cross": {
+        "pixel": [
+          5120,
+          2944
+        ],
+        "world": {
+          "x": 80.0,
+          "y": 0.0,
+          "z": 50.0
+        },
+        "component": 0
+      },
+      "inner_east_bend": {
+        "pixel": [
+          7168,
+          3584
+        ],
+        "world": {
+          "x": 112.0,
+          "y": 0.0,
+          "z": 40.0
+        },
+        "component": 0
+      },
+      "inner_south_road": {
+        "pixel": [
+          5120,
+          4480
+        ],
+        "world": {
+          "x": 80.0,
+          "y": 0.0,
+          "z": 26.0
+        },
+        "component": 0
+      },
+      "south_stairs": {
+        "pixel": [
+          4096,
+          4928
+        ],
+        "world": {
+          "x": 64.0,
+          "y": 0.0,
+          "z": 19.0
+        },
+        "component": 0
+      },
+      "sw_lower_road": {
+        "pixel": [
+          2816,
+          5376
+        ],
+        "world": {
+          "x": 44.0,
+          "y": 0.0,
+          "z": 12.0
+        },
+        "component": 0
+      },
+      "sw_exit": {
+        "pixel": [
+          1152,
+          5632
+        ],
+        "world": {
+          "x": 18.0,
+          "y": 0.0,
+          "z": 8.0
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "nw_statue_pond",
+      "upper_taiji_altar",
+      "east_magenta_cluster",
+      "lower_taiji_altar",
+      "lower_east_magenta",
+      "se_lotus_pond",
+      "left_padding",
+      "right_padding"
+    ],
+    "connectedRoutes": [
+      [
+        "spawn",
+        "upper_north_road"
+      ],
+      [
+        "spawn",
+        "nw_stairs"
+      ],
+      [
+        "spawn",
+        "ne_stairs"
+      ],
+      [
+        "spawn",
+        "mid_s_cross"
+      ],
+      [
+        "spawn",
+        "inner_east_bend"
+      ],
+      [
+        "spawn",
+        "inner_south_road"
+      ],
+      [
+        "spawn",
+        "south_stairs"
+      ],
+      [
+        "spawn",
+        "sw_exit"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "spawn",
+        "to": "upper_north_road",
+        "gridDistanceWorldUnits": 67.8700576850888
+      },
+      {
+        "from": "spawn",
+        "to": "nw_stairs",
+        "gridDistanceWorldUnits": 27.455844122715693
+      },
+      {
+        "from": "spawn",
+        "to": "ne_stairs",
+        "gridDistanceWorldUnits": 80.02081528017133
+      },
+      {
+        "from": "spawn",
+        "to": "mid_s_cross",
+        "gridDistanceWorldUnits": 22.485281374238564
+      },
+      {
+        "from": "spawn",
+        "to": "inner_east_bend",
+        "gridDistanceWorldUnits": 60.09188309203675
+      },
+      {
+        "from": "spawn",
+        "to": "inner_south_road",
+        "gridDistanceWorldUnits": 46.77817459305201
+      },
+      {
+        "from": "spawn",
+        "to": "south_stairs",
+        "gridDistanceWorldUnits": 38.65685424949237
+      },
+      {
+        "from": "spawn",
+        "to": "sw_exit",
+        "gridDistanceWorldUnits": 84.43502884254437
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 4.690834935696909,
+    "separatedRoutes": [],
+    "maskSha256": "cec242b36a3f0454df691f4628986f4a9633bc1dd5871e281057ccd7bb3f265e",
+    "maskBytes": 7680,
+    "engineAccepted": false,
+    "serverNavigationPublished": true
+  }
+}

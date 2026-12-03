@@ -219,7 +219,7 @@
   },
   {
    "id": 8200,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map08200/pc08200-hd8-20261128/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map08200/pc08200-hd4x-20261202/scene.bin",
    "spawn_x": 62.25,
    "spawn_y": 56.25,
    "spawn_z": 0.0
@@ -296,7 +296,7 @@
   },
   {
    "id": 6000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map06000/pc06000-festivals-20261128/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map06000/pc06000-lindi-hd4x-20261202/scene.bin",
    "spawn_x": 56.0,
    "spawn_y": 60.0,
    "spawn_z": 0.0
