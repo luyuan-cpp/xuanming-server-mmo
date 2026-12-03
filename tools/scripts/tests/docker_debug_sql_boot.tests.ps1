@@ -508,7 +508,8 @@ try {
         $writers = [regex]::Match($rebuildText, 'SQL_WRITERS = \(([^)]*)\)').Groups[1].Value
         $listed = @([regex]::Matches($writers, '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value } | Sort-Object)
         Assert-Equal ((@($composeWriters.Keys) | Sort-Object) -join ',') ($listed -join ',') '和 compose 的写者同一份'
-        Assert-True ($rebuildText.Contains('(s + "-sql-boot", s)')) '连注册步骤'
+        Assert-True ($rebuildText.Contains('sql_boots = [s + "-sql-boot" for s in running if s in SQL_WRITERS]')) '连注册步骤'
+        Assert-True ($rebuildText.Contains('"--force-recreate", *sql_boots')) '先重建并执行写者注册步骤'
         Assert-True ($rebuildText.Contains('"sql-boot": "SQL_BOOT_IMAGE"')) '镜像写回 .env'
         Assert-True ($composeText.Contains('${SQL_BOOT_IMAGE:-')) 'compose 认这个键'
     }

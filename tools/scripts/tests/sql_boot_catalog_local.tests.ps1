@@ -931,7 +931,7 @@ try {
     Test-Case 'player_inbox 拿到 scene 的入场验签密钥,否则常驻进程拒启' {
         . "$PSScriptRoot/../lib/account_directory_dev_secret.ps1"
         Assert-Equal 'MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE' ((Get-AccountDirectoryDevSecretNames -Service 'player-inbox') -join ',') '只给这一把'
-        Assert-Match ([IO.File]::ReadAllText((Join-Path $PSScriptRoot '../go_services.ps1'))) "@\('data-service','login','trade','match','scene-manager','db','player-inbox','payment'\)" '启动器接线'
+        Assert-Match ([IO.File]::ReadAllText((Join-Path $PSScriptRoot '../go_services.ps1'))) "@\('data-service','login','trade','match','scene-manager','db','player-inbox','payment','content-guard'\)" '启动器接线'
     }
     Test-Case 'payment 拿到查实名的调用密钥、只拿这一把;data_service 验同一把' {
         . "$PSScriptRoot/../lib/account_directory_dev_secret.ps1"
