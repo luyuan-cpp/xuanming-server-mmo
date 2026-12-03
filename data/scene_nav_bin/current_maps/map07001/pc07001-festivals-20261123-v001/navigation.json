@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "5ec1699ae17613795b7c7a233245ddad959d857a191960d702d68757b57f761e",
+  "navigationPlanSha256": "5ec1699ae17613795b7c7a233245ddad959d857a191960d702d68757b57f761e",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 192.0,
+      "height": 160.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 4.6875,
+      "width": 187.5,
+      "height": 155.3125
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 6000,
+      "height": 4970
+    },
+    "referenceWidth": 6000,
+    "referenceHeight": 4970,
+    "walkmaskColumns": 384,
+    "walkmaskRows": 320,
+    "spawnWorld": {
+      "x": 72.0,
+      "y": 0.0,
+      "z": 100.0
+    }
+  },
+  "stats": {
+    "walkableCells": 49580,
+    "totalCells": 122880,
+    "componentCount": 1,
+    "componentSizes": [
+      49580
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "中心草甸岔道（出生点）": {
+        "pixel": [
+          2250.0,
+          1863.75
+        ],
+        "world": {
+          "x": 72.0,
+          "y": 0.0,
+          "z": 100.0
+        },
+        "component": 0
+      },
+      "西北石洞前坪": {
+        "pixel": [
+          562.5,
+          931.875
+        ],
+        "world": {
+          "x": 18.0,
+          "y": 0.0,
+          "z": 130.0
+        },
+        "component": 0
+      },
+      "南溪木桥": {
+        "pixel": [
+          2093.75,
+          3044.125
+        ],
+        "world": {
+          "x": 67.0,
+          "y": 0.0,
+          "z": 62.0
+        },
+        "component": 0
+      },
+      "南路三岔口": {
+        "pixel": [
+          3500.0,
+          4348.75
+        ],
+        "world": {
+          "x": 112.0,
+          "y": 0.0,
+          "z": 20.0
+        },
+        "component": 0
+      },
+      "东南木桥": {
+        "pixel": [
+          5000.0,
+          3820.688
+        ],
+        "world": {
+          "x": 160.0,
+          "y": 0.0,
+          "z": 37.0
+        },
+        "component": 0
+      },
+      "东岸草坪": {
+        "pixel": [
+          5437.5,
+          2982.0
+        ],
+        "world": {
+          "x": 174.0,
+          "y": 0.0,
+          "z": 64.0
+        },
+        "component": 0
+      },
+      "东北高坡": {
+        "pixel": [
+          4625.0,
+          869.75
+        ],
+        "world": {
+          "x": 148.0,
+          "y": 0.0,
+          "z": 132.0
+        },
+        "component": 0
+      },
+      "北瀑西岸坡": {
+        "pixel": [
+          2625.0,
+          621.25
+        ],
+        "world": {
+          "x": 84.0,
+          "y": 0.0,
+          "z": 140.0
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [],
+    "connectedRoutes": [],
+    "separatedRoutes": [],
+    "maskSha256": "7a5f2a8a2a6f5bbb42cb31c7e801721e43cd4741396a7c08d80951f7c47799e0",
+    "maskBytes": 15360,
+    "engineAccepted": false,
+    "serverNavigationPublished": true
+  }
+}

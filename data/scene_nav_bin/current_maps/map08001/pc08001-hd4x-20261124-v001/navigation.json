@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "b46106287892335fb11c3e8cd7f547438693eeae99e8d52c38ec1e956af65812",
+  "navigationPlanSha256": "b46106287892335fb11c3e8cd7f547438693eeae99e8d52c38ec1e956af65812",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 224.0,
+      "height": 160.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 10.0,
+      "width": 200.0,
+      "height": 150.0
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 6400,
+      "height": 4800
+    },
+    "referenceWidth": 6400,
+    "referenceHeight": 4800,
+    "walkmaskColumns": 448,
+    "walkmaskRows": 320,
+    "spawnWorld": {
+      "x": 134.0,
+      "y": 0.0,
+      "z": 50.0
+    }
+  },
+  "stats": {
+    "walkableCells": 17569,
+    "totalCells": 143360,
+    "componentCount": 1,
+    "componentSizes": [
+      17569
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "红毯正门大厅（出生点）": {
+        "pixel": [
+          3828.571,
+          3300.0
+        ],
+        "world": {
+          "x": 134.0,
+          "y": 0.0,
+          "z": 50.0
+        },
+        "component": 0
+      },
+      "东侧殿廊": {
+        "pixel": [
+          4628.571,
+          3060.0
+        ],
+        "world": {
+          "x": 162.0,
+          "y": 0.0,
+          "z": 58.0
+        },
+        "component": 0
+      },
+      "中池十字石桥北段": {
+        "pixel": [
+          2342.857,
+          2505.0
+        ],
+        "world": {
+          "x": 82.0,
+          "y": 0.0,
+          "z": 76.5
+        },
+        "component": 0
+      },
+      "中池十字石桥南段": {
+        "pixel": [
+          3142.857,
+          2910.0
+        ],
+        "world": {
+          "x": 110.0,
+          "y": 0.0,
+          "z": 63.0
+        },
+        "component": 0
+      },
+      "北廊采光石坪": {
+        "pixel": [
+          3371.429,
+          2040.0
+        ],
+        "world": {
+          "x": 118.0,
+          "y": 0.0,
+          "z": 92.0
+        },
+        "component": 0
+      },
+      "西南殿厅": {
+        "pixel": [
+          1942.857,
+          3360.0
+        ],
+        "world": {
+          "x": 68.0,
+          "y": 0.0,
+          "z": 48.0
+        },
+        "component": 0
+      },
+      "西侧大殿石坪": {
+        "pixel": [
+          1314.286,
+          2820.0
+        ],
+        "world": {
+          "x": 46.0,
+          "y": 0.0,
+          "z": 66.0
+        },
+        "component": 0
+      },
+      "神坛前阶下": {
+        "pixel": [
+          2114.286,
+          2220.0
+        ],
+        "world": {
+          "x": 74.0,
+          "y": 0.0,
+          "z": 86.0
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [],
+    "connectedRoutes": [],
+    "separatedRoutes": [],
+    "maskSha256": "30c820594b23670fdec3f8c04d06b18c81181554f85aa5440a10cb3c655f9132",
+    "maskBytes": 17920,
+    "engineAccepted": false,
+    "serverNavigationPublished": true
+  }
+}

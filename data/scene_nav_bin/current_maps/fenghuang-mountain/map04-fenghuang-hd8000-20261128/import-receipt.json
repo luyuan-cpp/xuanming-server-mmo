@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "key": "fenghuang-mountain",
+  "sceneId": 29,
+  "revision": "map04-fenghuang-hd8000-20261128",
+  "navPath": "data/scene_nav_bin/current_maps/fenghuang-mountain/map04-fenghuang-hd8000-20261128/scene.bin",
+  "springSourceSha256": "e0dc81de856d820b886050d946f531d3a9248769e060e71d66a437789e1cf1dd",
+  "midAutumnSourceSha256": "2b50f7ab955bc4add8eef27047608ddf8cfdee2242d553efb2a971b546fae763",
+  "walkmaskPackedSha256": "83b72a4510dbc800ec3bbfa2fb1cf17eeb2215f45dc7010324f4a2b8aa4ceacf",
+  "navSha256": "08fef8d568729a2063e814a91cd69ba16dcf90d01c24863a89bd4c9d23a0c1b2",
+  "maskSha256": "e34e0f2e173eb48aa904640132888cd2a9ad516ec2f90eda3171b80645f324a7",
+  "navBytes": 268160,
+  "maskBytes": 65581,
+  "bakeCellSize": 0.125,
+  "walkmaskColumns": 512,
+  "walkmaskRows": 512,
+  "walkableCells": 21311,
+  "componentCount": 1,
+  "probedLandmarks": 10,
+  "spawnUnity": {
+    "x": 120.0,
+    "y": 0.0,
+    "z": 88.0
+  },
+  "spawnServer": {
+    "x": 88.0,
+    "y": 120.0,
+    "z": 0.0
+  },
+  "bakerSummary": [
+    "ledge filter: off (mesh boundary flush with mask)",
+    "mask geometry: 848 quads, 3392 verts, 1696 tris (ground y=-0.20)",
+    "bake config: profile=legacy cs=0.125 ch=0.20000000000000001 agent_radius=0 agent_height=1.8 agent_climb=0.34999999999999998 agent_slope=50 tile_size=128 min_region_area=0 merge_region_area=6.25 ground_y=0 walkable_radius_voxels=0 walkable_height_voxels=9 walkable_climb_voxels=1",
+    "bounds: (23.01 -0.40 15.51)-(244.49 1.80 232.99), tiles 14x14",
+    "built 81 tiles",
+    "probe unity=(120.00,0.00,88.00) server=(88.00,120.00,0.00): ON MESH nearest=(120.00,0.00,88.00) poly=301989916",
+    "probe unity=(120.00,0.00,88.00) server=(88.00,120.00,0.00): ON MESH nearest=(120.00,0.00,88.00) poly=301989916",
+    "probe unity=(104.00,0.00,20.00) server=(20.00,104.00,0.00): ON MESH nearest=(104.00,0.00,20.00) poly=269484050",
+    "probe unity=(34.00,0.00,36.00) server=(36.00,34.00,0.00): ON MESH nearest=(34.00,0.00,36.00) poly=271581209",
+    "probe unity=(92.00,0.00,66.00) server=(66.00,92.00,0.00): ON MESH nearest=(92.00,0.00,66.00) poly=290455558",
+    "probe unity=(56.00,0.00,138.00) server=(138.00,56.00,0.00): ON MESH nearest=(56.00,0.00,138.00) poly=317718576",
+    "probe unity=(156.00,0.00,130.00) server=(130.00,156.00,0.00): ON MESH nearest=(156.00,0.00,130.00) poly=319815683",
+    "probe unity=(110.00,0.00,154.00) server=(154.00,110.00,0.00): ON MESH nearest=(110.00,0.00,154.00) poly=326107137",
+    "probe unity=(110.00,0.00,199.00) server=(199.00,110.00,0.00): ON MESH nearest=(110.00,0.00,199.00) poly=340787204",
+    "probe unity=(202.00,0.00,214.00) server=(214.00,202.00,0.00): ON MESH nearest=(202.00,0.00,214.00) poly=348127263",
+    "probe unity=(242.00,0.00,224.50) server=(224.50,242.00,0.00): ON MESH nearest=(242.00,0.00,224.50) poly=352321542",
+    "mask cells checked=262144 mismatches=0",
+    "mask connectivity components=1 reachable_cells=21311 cross_component_bridges=0",
+    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\fenghuang-mountain\\map04-fenghuang-hd8000-20261128\\scene.bin: 81 tiles"
+  ]
+}

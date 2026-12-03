@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "key": "map14-courtyard",
+  "sceneId": 30,
+  "name": "古庙庭院",
+  "revision": "pc08000-map14-courtyard-hd-v001",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map14-courtyard/pc08000-map14-courtyard-hd-v001/spring/b0921927f8a596d515818f3d3a78bb710dc78d55007b3409d0f04aed22e62928/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2048,
+    "height": 1536
+  },
+  "layoutSha256": "b0921927f8a596d515818f3d3a78bb710dc78d55007b3409d0f04aed22e62928",
+  "layoutDerivation": "delivered-overview-2048x1536",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 192.0,
+    "height": 144.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 192.0,
+    "height": 144.0
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 8192,
+    "height": 6144
+  },
+  "referenceWidth": 8192,
+  "referenceHeight": 6144,
+  "cellSize": 0.5,
+  "walkmaskColumns": 384,
+  "walkmaskRows": 288,
+  "spawnWorld": {
+    "x": 116.0,
+    "y": 0.0,
+    "z": 52.0
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/pc08000-map14-courtyard-hd-v001/navigation-plan.json",
+  "navigationPlanSha256": "8aba46ba590104e54bd9926d1fca47e8f654f493fe34fbf1ce4d37da4f2eb317",
+  "navigationSha256": "6780e50cee772dbfccf2b32df4214ffc6357a7e0918ef62c3d1921edf24aa4ee",
+  "walkmaskSha256": "53b0b6bdf3f354c8c8207f66f7ae4c408abd23b49ce04a8fbf2e5fb3bb534a7e",
+  "walkmaskPackedSha256": "10c77071be09f8418f0ccec661071f357e7098db3fc6b26fba196d8480e007c8",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 56814,
+  "navigationStatus": "conservative_visible_ground",
+  "sourceImageCommit": "working-tree-local-20261202",
+  "sourceMasterPath": "designs/pc08000-map14-courtyard-hd-v001/map14-courtyard/64-spring/map.png",
+  "sourceMasterSha256": "03f507a9992e91ced481a51d7d5c4968eded3da8f08a1f0f9537704b2af29a98",
+  "sourceMasterBytes": 70780123,
+  "runtimeEngineAcceptance": false
+}

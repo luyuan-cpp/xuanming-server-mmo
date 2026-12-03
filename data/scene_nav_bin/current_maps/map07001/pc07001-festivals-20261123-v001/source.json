@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "key": "map07001",
+  "sceneId": 7001,
+  "name": "地图 07001",
+  "revision": "pc07001-festivals-20261123-v001",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map07001/pc07001-festivals-20261123-v001/spring/5d64d74625f15dab671965ebecc30d4253296797ee4509fc2f01754452fa9c79/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 3072,
+    "height": 2560
+  },
+  "layoutSha256": "5d64d74625f15dab671965ebecc30d4253296797ee4509fc2f01754452fa9c79",
+  "layoutDerivation": "padded-raster-lanczos-once-3072x2560",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 192.0,
+    "height": 160.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 4.6875,
+    "width": 187.5,
+    "height": 155.3125
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 6000,
+    "height": 4970
+  },
+  "referenceWidth": 6000,
+  "referenceHeight": 4970,
+  "cellSize": 0.5,
+  "walkmaskColumns": 384,
+  "walkmaskRows": 320,
+  "spawnWorld": {
+    "x": 72.0,
+    "y": 0.0,
+    "z": 100.0
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/pc07001-festivals-20261123-v001/navigation-plan.json",
+  "navigationPlanSha256": "5ec1699ae17613795b7c7a233245ddad959d857a191960d702d68757b57f761e",
+  "navigationSha256": "fb303e43b48eb272748a9c02872a3cf0a79907e3dfa09e2d158807f2ac3a4ab9",
+  "walkmaskSha256": "bd4aa6d030895538cf1e724ff5b8380b5244d352480c1f495d8dc2888ec7947e",
+  "walkmaskPackedSha256": "7a5f2a8a2a6f5bbb42cb31c7e801721e43cd4741396a7c08d80951f7c47799e0",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 49580,
+  "navigationStatus": "conservative_visible_ground",
+  "sourceImageCommit": "15b3c1954b76ca7e2f8679d3a2499488009c3b63",
+  "sourceMasterPath": "designs/client07001-continuous-20261123-v001/07001-spring-festival-v002.png",
+  "sourceMasterSha256": "8fa43943875b83063470aa7efc627553826ded76feb2e65bdfee0d0b85089383",
+  "sourceMasterBytes": 80542062,
+  "runtimeEngineAcceptance": false
+}

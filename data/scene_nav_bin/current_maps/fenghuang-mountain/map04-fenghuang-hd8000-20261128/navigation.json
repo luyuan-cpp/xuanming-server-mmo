@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "becae814a44256566acd1215d60c039bff08f1891d42ed2cf306fd6fa1dd165d",
+  "navigationPlanSha256": "becae814a44256566acd1215d60c039bff08f1891d42ed2cf306fd6fa1dd165d",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 256.0,
+      "height": 256.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 6.0,
+      "width": 250.0,
+      "height": 250.0
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 8000,
+      "height": 8000
+    },
+    "referenceWidth": 8000,
+    "referenceHeight": 8000,
+    "walkmaskColumns": 512,
+    "walkmaskRows": 512,
+    "spawnWorld": {
+      "x": 120.0,
+      "y": 0.0,
+      "z": 88.0
+    }
+  },
+  "stats": {
+    "walkableCells": 21311,
+    "totalCells": 262144,
+    "componentCount": 1,
+    "componentSizes": [
+      21311
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "山腰主岔口（出生点）": {
+        "pixel": [
+          3840.0,
+          5376.0
+        ],
+        "world": {
+          "x": 120.0,
+          "y": 0.0,
+          "z": 88.0
+        },
+        "component": 0
+      },
+      "山脚南入口": {
+        "pixel": [
+          3328.0,
+          7552.0
+        ],
+        "world": {
+          "x": 104.0,
+          "y": 0.0,
+          "z": 20.0
+        },
+        "component": 0
+      },
+      "西南盘山转角": {
+        "pixel": [
+          1088.0,
+          7040.0
+        ],
+        "world": {
+          "x": 34.0,
+          "y": 0.0,
+          "z": 36.0
+        },
+        "component": 0
+      },
+      "下层水潭南道": {
+        "pixel": [
+          2944.0,
+          6080.0
+        ],
+        "world": {
+          "x": 92.0,
+          "y": 0.0,
+          "z": 66.0
+        },
+        "component": 0
+      },
+      "中层西侧瀑布道": {
+        "pixel": [
+          1792.0,
+          3776.0
+        ],
+        "world": {
+          "x": 56.0,
+          "y": 0.0,
+          "z": 138.0
+        },
+        "component": 0
+      },
+      "中层东侧观瀑台": {
+        "pixel": [
+          4992.0,
+          4032.0
+        ],
+        "world": {
+          "x": 156.0,
+          "y": 0.0,
+          "z": 130.0
+        },
+        "component": 0
+      },
+      "莲花池南畔": {
+        "pixel": [
+          3520.0,
+          3264.0
+        ],
+        "world": {
+          "x": 110.0,
+          "y": 0.0,
+          "z": 154.0
+        },
+        "component": 0
+      },
+      "莲花池北道": {
+        "pixel": [
+          3520.0,
+          1824.0
+        ],
+        "world": {
+          "x": 110.0,
+          "y": 0.0,
+          "z": 199.0
+        },
+        "component": 0
+      },
+      "浮空石桥中段": {
+        "pixel": [
+          6464.0,
+          1344.0
+        ],
+        "world": {
+          "x": 202.0,
+          "y": 0.0,
+          "z": 214.0
+        },
+        "component": 0
+      },
+      "悬空石台东环": {
+        "pixel": [
+          7744.0,
+          1008.0
+        ],
+        "world": {
+          "x": 242.0,
+          "y": 0.0,
+          "z": 224.5
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "大莲花池水面",
+      "中央主瀑布",
+      "下层水潭水面",
+      "浮空台中心石像池",
+      "东南招财金蟾双节台",
+      "西北年桔双节区",
+      "左上高空云海",
+      "右侧补边",
+      "底侧补边"
+    ],
+    "connectedRoutes": [
+      [
+        "山腰主岔口（出生点）",
+        "山脚南入口"
+      ],
+      [
+        "山腰主岔口（出生点）",
+        "西南盘山转角"
+      ],
+      [
+        "山腰主岔口（出生点）",
+        "下层水潭南道"
+      ],
+      [
+        "山腰主岔口（出生点）",
+        "中层西侧瀑布道"
+      ],
+      [
+        "山腰主岔口（出生点）",
+        "中层东侧观瀑台"
+      ],
+      [
+        "山腰主岔口（出生点）",
+        "莲花池南畔"
+      ],
+      [
+        "山腰主岔口（出生点）",
+        "莲花池北道"
+      ],
+      [
+        "山腰主岔口（出生点）",
+        "浮空石桥中段"
+      ],
+      [
+        "山腰主岔口（出生点）",
+        "悬空石台东环"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "山腰主岔口（出生点）",
+        "to": "山脚南入口",
+        "gridDistanceWorldUnits": 120.58935777509542
+      },
+      {
+        "from": "山腰主岔口（出生点）",
+        "to": "西南盘山转角",
+        "gridDistanceWorldUnits": 132.23401871576786
+      },
+      {
+        "from": "山腰主岔口（出生点）",
+        "to": "下层水潭南道",
+        "gridDistanceWorldUnits": 45.60660171779819
+      },
+      {
+        "from": "山腰主岔口（出生点）",
+        "to": "中层西侧瀑布道",
+        "gridDistanceWorldUnits": 97.59797974644674
+      },
+      {
+        "from": "山腰主岔口（出生点）",
+        "to": "中层东侧观瀑台",
+        "gridDistanceWorldUnits": 64.8198051533946
+      },
+      {
+        "from": "山腰主岔口（出生点）",
+        "to": "莲花池南畔",
+        "gridDistanceWorldUnits": 105.4766594028871
+      },
+      {
+        "from": "山腰主岔口（出生点）",
+        "to": "莲花池北道",
+        "gridDistanceWorldUnits": 171.22539674441646
+      },
+      {
+        "from": "山腰主岔口（出生点）",
+        "to": "浮空石桥中段",
+        "gridDistanceWorldUnits": 170.7523086789979
+      },
+      {
+        "from": "山腰主岔口（出生点）",
+        "to": "悬空石台东环",
+        "gridDistanceWorldUnits": 217.0512985522214
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 12.058405475123411,
+    "separatedRoutes": [],
+    "maskSha256": "83b72a4510dbc800ec3bbfa2fb1cf17eeb2215f45dc7010324f4a2b8aa4ceacf",
+    "maskBytes": 32768,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  }
+}

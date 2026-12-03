@@ -618,7 +618,7 @@ TEST_F(GrowingPassiveSkillTest, PetGrowthIsPetOnlyAndClearsStacksOnDeathOrRetrea
         req.set_seed(seed);
         auto* pet = req.mutable_players(0)->add_pets();
         pet->set_pet_id(9001);
-        pet->set_pet_table_id(1);
+        pet->set_pet_table_id(6);
         pet->set_level(30);
         pet->set_max_health(20000);
         pet->set_max_mana(5000);
@@ -688,7 +688,7 @@ TEST_F(GrowingPassiveSkillTest, PetGrowthIsPetOnlyAndClearsStacksOnDeathOrRetrea
     auto retreatReq = makePetRequest(20261127);
     auto* enemyPet = retreatReq.mutable_players(2)->add_pets();
     enemyPet->set_pet_id(9002);
-    enemyPet->set_pet_table_id(1);
+    enemyPet->set_pet_table_id(6);
     enemyPet->set_level(30);
     enemyPet->set_max_health(20000);
     enemyPet->set_max_mana(5000);

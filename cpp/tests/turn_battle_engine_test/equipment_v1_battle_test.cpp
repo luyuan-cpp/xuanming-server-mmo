@@ -446,10 +446,10 @@ TEST_F(EquipmentV1BattleTest, PurityWorksOnGroupSecondaryTargetAndOnlyFirstLegal
     EXPECT_EQ(Uses(result.state(), kOtherEnemy, 81), 1u); EXPECT_EQ(Uses(result.state(), kOtherEnemy, 82), 1u);
 }
 TEST_F(EquipmentV1BattleTest, PetSharedHealDoesNotInheritOwnersEquipmentOrArtifacts) {
-    const auto& skill = Skill(901, BattleEffectOp::Heal, 2); data->AddPet(1);
+    const auto& skill = Skill(901, BattleEffectOp::Heal, 2); data->AddPet(6);
     Player(kSelf).mutable_equipment_effects()->set_outgoing_heal_bps(3200); Artifact(kSelf, 4, 41); Artifact(kSelf, 4, 42);
     Player(kSelf).mutable_base_attributes()->set_health(100);
-    auto* pet = Player(kSelf).add_pets(); pet->set_pet_id(1001); pet->set_owner_player_id(kSelf); pet->set_pet_table_id(1);
+    auto* pet = Player(kSelf).add_pets(); pet->set_pet_id(1001); pet->set_owner_player_id(kSelf); pet->set_pet_table_id(6);
     pet->set_level(30); pet->set_max_health(10000); pet->set_max_mana(10000);
     pet->mutable_base_attributes()->set_health(10000); pet->mutable_base_attributes()->set_mana(10000); pet->mutable_base_attributes()->set_speed(500);
     pet->add_skill_table_ids(skill.id()); (*pet->mutable_skill_ranks())[skill.id()] = 1;

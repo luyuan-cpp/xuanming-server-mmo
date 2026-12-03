@@ -471,7 +471,10 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [approach-pathfinding-nearest-walkable.md](design/approach-pathfinding-nearest-walkable.md) — 阻挡点贴近寻路（Approach Pathfinding）技术设计方案
 - [batch-5maps-bajing-palace-tombf3-beihai-08200-nav-20261129.md](design/batch-5maps-bajing-palace-tombf3-beihai-08200-nav-20261129.md) — 五张双节高清地图（2 八景岛 / 16 宫观阶台 / 22 轩辕坟三层 / 23 北海沙滩 / 8200 地图 08200）四仓全量接入与严格导航设计
 - [batch-7-maps-integration-20261130.md](design/batch-7-maps-integration-20261130.md) — 七张高清地图四仓全量接入与严格导航设计（2026-11-30，配表 v130）
+- [batch-all-remaining-maps-20261202.md](design/batch-all-remaining-maps-20261202.md) — 全量剩余地图收口与 18 张高清升级全仓接入设计（`v138`，共 54 张在线大世界地图）
+- [batch-eight-maps-integration-20261201.md](design/batch-eight-maps-integration-20261201.md) — 2026-12-01 九图核验与八张双节地图全链路接入设计（归元城/02000/04000/06000/11005/24000/太玄道观/60000）
 - [batch-maps-11-14-19000-nav-20261129.md](design/batch-maps-11-14-19000-nav-20261129.md) — 2026-11-29 五张双节高清地图（11 轩辕坟二层 / 12 荷风水榭 / 13 玄潮泽 / 14 听竹里 / 19000）客户端 144 切片扩容、Alpha 保留与四仓严格导航设计
+- [batch-six-maps-integration-20261202.md](design/batch-six-maps-integration-20261202.md) — 六张新交付节庆地图全仓接入设计（11000 / 五龙窟 28 / 01000 / 50001 / 凤凰山 29 / 40140）
 - [cpp-node-fd-exhaustion-handling.md](design/cpp-node-fd-exhaustion-handling.md) — C++ 节点文件描述符耗尽的处置：启动门槛、用量告警、accept 降级与崩溃原因可见 (2026-11-26)
 - [craft-proxy-offline-and-support-enhance.md](design/craft-proxy-offline-and-support-enhance.md) — 跨节点/离线名匠代打与控辅强化公平受益设计
 - [craft-proxy-reputation-digest-and-hot-ranking.md](design/craft-proxy-reputation-digest-and-hot-ranking.md) — 离线名匠口碑雅号异步回账、营业战报与西市极品热榜设计方案
@@ -485,6 +488,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [map08000-and-yunyin-estate-nav-20261129.md](design/map08000-and-yunyin-estate-nav-20261129.md) — 2026-11-29 地图 08000（太极平台）与云隐仙府（4x RGBA32）四仓全量接入与严格导航设计
 - [map08100-nav-20261128.md](design/map08100-nav-20261128.md) — 地图 08100（`sceneId = 8100`）双节客户端与四仓服务端导航接入
 - [map10100-nav-20261128.md](design/map10100-nav-20261128.md) — 地图 10100（`sceneId = 10100`）双节透明切片客户端与四仓严格导航设计（2026-11-28）
+- [map23000-hd-2048-integration-20261202.md](design/map23000-hd-2048-integration-20261202.md) — 地图 23000（场景 23000，`map23000`）11320×14150 满像素 2048² 切片四仓全量接入与严格导航设计
 - [merged-zone-etcd-copy.md](design/merged-zone-etcd-copy.md) — 合服映射的 etcd 副本:目录第 0 片失联时 data_service 照样启动
 - [ranked-play-production-architecture.md](design/ranked-play-production-architecture.md) — 《论剑 / 人宠会武》生产级强一致性与水平扩展架构设计
 - [rewarded-ad-system.md](design/rewarded-ad-system.md) — 激励视频广告与绑定银两（`CURRENCY_TYPE_BIND_GOLD`）全端技术与零拒审工程设计

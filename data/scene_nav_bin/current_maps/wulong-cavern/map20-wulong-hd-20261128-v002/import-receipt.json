@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "key": "wulong-cavern",
+  "sceneId": 28,
+  "revision": "map20-wulong-hd-20261128-v002",
+  "navPath": "data/scene_nav_bin/current_maps/wulong-cavern/map20-wulong-hd-20261128-v002/scene.bin",
+  "springSourceSha256": "7661765f9f2cab9e2a9a3a2dd798ca0805cc2335dbc57c80d131f10a3c31c4ae",
+  "midAutumnSourceSha256": "913c9c2eca6305ef68c0289f11ce5145adfd781e1b9539b213331baa6f2a62df",
+  "walkmaskPackedSha256": "bbcf4071887f26bcb2947a3f802474c924347bd5d72c695ff72ab9667175a0eb",
+  "navSha256": "285090404b22660aab8f01ce14a52f310f09caebe720bd490c734960a3996d5f",
+  "maskSha256": "82bf0d1e4b266208c70f9a3749c2c2410f52decf1206804e25031809dc5ae811",
+  "navBytes": 166480,
+  "maskBytes": 15418,
+  "bakeCellSize": 0.0625,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 192,
+  "walkableCells": 7405,
+  "componentCount": 1,
+  "probedLandmarks": 7,
+  "spawnUnity": {
+    "x": 78.0,
+    "y": 0.0,
+    "z": 56.0
+  },
+  "spawnServer": {
+    "x": 56.0,
+    "y": 78.0,
+    "z": 0.0
+  },
+  "bakerSummary": [
+    "ledge filter: off (mesh boundary flush with mask)",
+    "mask geometry: 364 quads, 1456 verts, 728 tris (ground y=-0.20)",
+    "bake config: profile=legacy cs=0.0625 ch=0.20000000000000001 agent_radius=0 agent_height=1.8 agent_climb=0.34999999999999998 agent_slope=50 tile_size=128 min_region_area=0 merge_region_area=1.5625 ground_y=0 walkable_radius_voxels=0 walkable_height_voxels=9 walkable_climb_voxels=1",
+    "bounds: (6.01 -0.40 20.01)-(144.99 1.80 87.99), tiles 18x9",
+    "built 85 tiles",
+    "probe unity=(78.00,0.00,56.00) server=(56.00,78.00,0.00): ON MESH nearest=(78.00,0.00,56.00) poly=326107157",
+    "probe unity=(78.00,0.00,56.00) server=(56.00,78.00,0.00): ON MESH nearest=(78.00,0.00,56.00) poly=326107157",
+    "probe unity=(12.00,0.00,43.00) server=(43.00,12.00,0.00): ON MESH nearest=(12.00,0.00,43.00) poly=288358409",
+    "probe unity=(68.00,0.00,22.50) server=(22.50,68.00,0.00): ON MESH nearest=(68.00,0.00,22.50) poly=273678339",
+    "probe unity=(114.00,0.00,46.00) server=(46.00,114.00,0.00): ON MESH nearest=(114.00,0.00,46.00) poly=317718531",
+    "probe unity=(53.00,0.00,72.00) server=(72.00,53.00,0.00): ON MESH nearest=(53.00,0.00,72.00) poly=344981511",
+    "probe unity=(68.00,0.00,84.00) server=(84.00,68.00,0.00): ON MESH nearest=(68.00,0.00,84.00) poly=353370122",
+    "probe unity=(138.00,0.00,62.00) server=(62.00,138.00,0.00): ON MESH nearest=(138.00,0.00,62.00) poly=342884361",
+    "mask cells checked=61440 mismatches=0",
+    "mask connectivity components=1 reachable_cells=7405 cross_component_bridges=0",
+    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\wulong-cavern\\map20-wulong-hd-20261128-v002\\scene.bin: 85 tiles"
+  ]
+}

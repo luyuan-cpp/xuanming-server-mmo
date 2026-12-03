@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "key": "map07001",
+  "sceneId": 7001,
+  "revision": "pc07001-festivals-20261123-v001",
+  "navPath": "data/scene_nav_bin/current_maps/map07001/pc07001-festivals-20261123-v001/scene.bin",
+  "springSourceSha256": "4ae37d68b3af048816f22f79b7c14676bbd53f368fdfc36a2b3f1906d274654b",
+  "midAutumnSourceSha256": "d1a8eb8471273c1d74da255b41f1541a759a3d10292ff4b32dfcee1320849271",
+  "walkmaskPackedSha256": "7a5f2a8a2a6f5bbb42cb31c7e801721e43cd4741396a7c08d80951f7c47799e0",
+  "navSha256": "99a654730401264fa02fd18347d6dec12825b9085f94a32f59548ababceebe72",
+  "maskSha256": "adc95dd4d4a7e767a7c39265aa41b5895a4e8e3f8a109376e6715c24051741d6",
+  "navBytes": 175872,
+  "maskBytes": 30777,
+  "bakeCellSize": 0.125,
+  "walkmaskColumns": 384,
+  "walkmaskRows": 320,
+  "walkableCells": 49580,
+  "componentCount": 1,
+  "probedLandmarks": 8,
+  "spawnUnity": {
+    "x": 72.0,
+    "y": 0.0,
+    "z": 100.0
+  },
+  "spawnServer": {
+    "x": 100.0,
+    "y": 72.0,
+    "z": 0.0
+  },
+  "bakerSummary": [
+    "ledge filter: off (mesh boundary flush with mask)",
+    "mask geometry: 593 quads, 2372 verts, 1186 tris (ground y=-0.20)",
+    "bake config: profile=legacy cs=0.125 ch=0.20000000000000001 agent_radius=0 agent_height=1.8 agent_climb=0.34999999999999998 agent_slope=50 tile_size=128 min_region_area=0 merge_region_area=6.25 ground_y=0 walkable_radius_voxels=0 walkable_height_voxels=9 walkable_climb_voxels=1",
+    "bounds: (6.51 -0.40 12.01)-(183.99 1.80 151.49), tiles 12x9",
+    "built 88 tiles",
+    "probe unity=(72.00,0.00,100.00) server=(100.00,72.00,0.00): ON MESH nearest=(72.00,0.00,100.00) poly=196083712",
+    "probe unity=(72.00,0.00,100.00) server=(100.00,72.00,0.00): ON MESH nearest=(72.00,0.00,100.00) poly=196083712",
+    "probe unity=(18.00,0.00,130.00) server=(130.00,18.00,0.00): ON MESH nearest=(18.00,0.00,130.00) poly=211812371",
+    "probe unity=(67.00,0.00,62.00) server=(62.00,67.00,0.00): ON MESH nearest=(67.00,0.00,62.00) poly=171966498",
+    "probe unity=(112.00,0.00,20.00) server=(20.00,112.00,0.00): ON MESH nearest=(112.00,0.00,20.00) poly=140509184",
+    "probe unity=(160.00,0.00,37.00) server=(37.00,160.00,0.00): ON MESH nearest=(160.00,0.00,37.00) poly=154140713",
+    "probe unity=(174.00,0.00,64.00) server=(64.00,174.00,0.00): ON MESH nearest=(174.00,0.00,64.00) poly=178257920",
+    "probe unity=(148.00,0.00,132.00) server=(132.00,148.00,0.00): ON MESH nearest=(148.00,0.00,132.00) poly=218103809",
+    "probe unity=(84.00,0.00,140.00) server=(140.00,84.00,0.00): ON MESH nearest=(84.00,0.00,140.00) poly=213909526",
+    "mask cells checked=122880 mismatches=0",
+    "mask connectivity components=1 reachable_cells=49580 cross_component_bridges=0",
+    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\map07001\\pc07001-festivals-20261123-v001\\scene.bin: 88 tiles"
+  ]
+}

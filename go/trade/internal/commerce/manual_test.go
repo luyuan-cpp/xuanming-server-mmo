@@ -512,7 +512,7 @@ func partialTrade() (*tradepb.TradeCommerceRecord, *tradepb.TradeCommerceWorkflo
 	receive.Bundle = &assetpb.AssetBundle{
 		Items:         []*assetpb.ItemGrant{{ConfigId: 10, Count: 2}},
 		ItemInstances: []*assetpb.AssetItemInstance{{ItemUuid: 501, ConfigId: 20, StackSize: 1}, {ItemUuid: 502, ConfigId: 20, StackSize: 1}},
-		PetInstance:   &assetpb.AssetPetInstance{PetId: 601, PetTableId: 3},
+		PetInstance:   &assetpb.AssetPetInstance{PetId: 601, PetTableId: 18},
 		Currencies:    []*assetpb.CurrencyAmount{{CurrencyType: 1, Amount: 10}},
 	}
 	markManual(r, w, manualReasonAppliedPartial, "buyer_receive partial", 1)

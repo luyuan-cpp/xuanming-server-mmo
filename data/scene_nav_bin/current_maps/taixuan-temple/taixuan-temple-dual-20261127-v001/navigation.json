@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "f59cdbf5053c0c19d4a24239db81bf28da8c77fd9352f5986b0f8e6c827a95f9",
+  "navigationPlanSha256": "f59cdbf5053c0c19d4a24239db81bf28da8c77fd9352f5986b0f8e6c827a95f9",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 160.0,
+      "height": 160.0
+    },
+    "effectiveWorldRect": {
+      "x": 8.75,
+      "y": 8.75,
+      "width": 142.5,
+      "height": 142.5
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 224,
+      "y": 224,
+      "width": 3648,
+      "height": 3648
+    },
+    "referenceWidth": 3648,
+    "referenceHeight": 3648,
+    "walkmaskColumns": 320,
+    "walkmaskRows": 320,
+    "spawnWorld": {
+      "x": 82.5,
+      "y": 0.0,
+      "z": 76.25
+    }
+  },
+  "stats": {
+    "walkableCells": 17055,
+    "totalCells": 102400,
+    "componentCount": 1,
+    "componentSizes": [
+      17055
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          2112,
+          2144
+        ],
+        "world": {
+          "x": 82.5,
+          "y": 0.0,
+          "z": 76.25
+        },
+        "component": 0
+      },
+      "sw_entry": {
+        "pixel": [
+          576,
+          3712
+        ],
+        "world": {
+          "x": 22.5,
+          "y": 0.0,
+          "z": 15.0
+        },
+        "component": 0
+      },
+      "sw_bridge": {
+        "pixel": [
+          1152,
+          3392
+        ],
+        "world": {
+          "x": 45.0,
+          "y": 0.0,
+          "z": 27.5
+        },
+        "component": 0
+      },
+      "outer_forecourt": {
+        "pixel": [
+          2048,
+          3264
+        ],
+        "world": {
+          "x": 80.0,
+          "y": 0.0,
+          "z": 32.5
+        },
+        "component": 0
+      },
+      "gate_doorway": {
+        "pixel": [
+          1984,
+          2816
+        ],
+        "world": {
+          "x": 77.5,
+          "y": 0.0,
+          "z": 50.0
+        },
+        "component": 0
+      },
+      "gallery_steps": {
+        "pixel": [
+          1472,
+          1920
+        ],
+        "world": {
+          "x": 57.5,
+          "y": 0.0,
+          "z": 85.0
+        },
+        "component": 0
+      },
+      "nw_ramp": {
+        "pixel": [
+          1728,
+          1408
+        ],
+        "world": {
+          "x": 67.5,
+          "y": 0.0,
+          "z": 105.0
+        },
+        "component": 0
+      },
+      "nw_courtyard": {
+        "pixel": [
+          1216,
+          1088
+        ],
+        "world": {
+          "x": 47.5,
+          "y": 0.0,
+          "z": 117.5
+        },
+        "component": 0
+      },
+      "pavilion_approach": {
+        "pixel": [
+          3008,
+          2240
+        ],
+        "world": {
+          "x": 117.5,
+          "y": 0.0,
+          "z": 72.5
+        },
+        "component": 0
+      },
+      "lower_stairs": {
+        "pixel": [
+          2944,
+          1728
+        ],
+        "world": {
+          "x": 115.0,
+          "y": 0.0,
+          "z": 92.5
+        },
+        "component": 0
+      },
+      "mid_terrace": {
+        "pixel": [
+          2912,
+          1472
+        ],
+        "world": {
+          "x": 113.75,
+          "y": 0.0,
+          "z": 102.5
+        },
+        "component": 0
+      },
+      "upper_stairs": {
+        "pixel": [
+          2944,
+          1280
+        ],
+        "world": {
+          "x": 115.0,
+          "y": 0.0,
+          "z": 110.0
+        },
+        "component": 0
+      },
+      "main_hall_terrace": {
+        "pixel": [
+          2976,
+          1120
+        ],
+        "world": {
+          "x": 116.25,
+          "y": 0.0,
+          "z": 116.25
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "left_dwarf_wall",
+      "right_dwarf_wall",
+      "gate_left_lantern_magenta",
+      "gate_right_lantern_magenta",
+      "waterfall_stream",
+      "central_pine",
+      "right_pavilion_interior",
+      "main_hall_magenta",
+      "main_hall_east_magenta",
+      "outer_alpha_border"
+    ],
+    "connectedRoutes": [
+      [
+        "spawn",
+        "sw_entry"
+      ],
+      [
+        "spawn",
+        "sw_bridge"
+      ],
+      [
+        "spawn",
+        "outer_forecourt"
+      ],
+      [
+        "spawn",
+        "gate_doorway"
+      ],
+      [
+        "spawn",
+        "nw_courtyard"
+      ],
+      [
+        "spawn",
+        "pavilion_approach"
+      ],
+      [
+        "spawn",
+        "main_hall_terrace"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "spawn",
+        "to": "sw_entry",
+        "gridDistanceWorldUnits": 99.91168824543149
+      },
+      {
+        "from": "spawn",
+        "to": "sw_bridge",
+        "gridDistanceWorldUnits": 72.23401871576766
+      },
+      {
+        "from": "spawn",
+        "to": "outer_forecourt",
+        "gridDistanceWorldUnits": 44.53553390593273
+      },
+      {
+        "from": "spawn",
+        "to": "gate_doorway",
+        "gridDistanceWorldUnits": 29.53553390593273
+      },
+      {
+        "from": "spawn",
+        "to": "nw_courtyard",
+        "gridDistanceWorldUnits": 62.734018715767704
+      },
+      {
+        "from": "spawn",
+        "to": "pavilion_approach",
+        "gridDistanceWorldUnits": 36.44974746830582
+      },
+      {
+        "from": "spawn",
+        "to": "main_hall_terrace",
+        "gridDistanceWorldUnits": 62.0771644662753
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 5.550649346968417,
+    "separatedRoutes": [],
+    "maskSha256": "e3ea4e36d651caab83fc189dd3d37d06a7cddb1f8b493dc16928d082291d211b",
+    "maskBytes": 12800,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "key": "map08001",
+  "sceneId": 8001,
+  "name": "地图 08001",
+  "revision": "pc08001-hd4x-20261124-v001",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map08001/pc08001-hd4x-20261124-v001/spring/788a1071a02a38b0cb5d30b5babd705883f0b35227d93908ca93b826279707d5/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 3584,
+    "height": 2560
+  },
+  "layoutSha256": "788a1071a02a38b0cb5d30b5babd705883f0b35227d93908ca93b826279707d5",
+  "layoutDerivation": "padded-raster-lanczos-once-3584x2560",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 224.0,
+    "height": 160.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 10.0,
+    "width": 200.0,
+    "height": 150.0
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 6400,
+    "height": 4800
+  },
+  "referenceWidth": 6400,
+  "referenceHeight": 4800,
+  "cellSize": 0.5,
+  "walkmaskColumns": 448,
+  "walkmaskRows": 320,
+  "spawnWorld": {
+    "x": 134.0,
+    "y": 0.0,
+    "z": 50.0
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/pc08001-hd4x-20261124-v001/navigation-plan.json",
+  "navigationPlanSha256": "b46106287892335fb11c3e8cd7f547438693eeae99e8d52c38ec1e956af65812",
+  "navigationSha256": "16a96287a0068f0f40ca02b370e2c206110e8da3f85a0a7362670e261b2fc4e3",
+  "walkmaskSha256": "5f7123348934fe27d8a8d191c351c7a9e48d2052a570e48c7d2b3691e19291ed",
+  "walkmaskPackedSha256": "30c820594b23670fdec3f8c04d06b18c81181554f85aa5440a10cb3c655f9132",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 17569,
+  "navigationStatus": "conservative_visible_ground",
+  "sourceImageCommit": "15b3c1954b76ca7e2f8679d3a2499488009c3b63",
+  "sourceMasterPath": "designs/pc-map-08001-4x-20261124-v001/08001-spring-6400x4800.png",
+  "sourceMasterSha256": "a2991e42b90edaa6a9a3d1d25d63b8fc5d7e62ad8f2ba3d753bf18cbbf849b9b",
+  "sourceMasterBytes": 38500613,
+  "runtimeEngineAcceptance": false
+}

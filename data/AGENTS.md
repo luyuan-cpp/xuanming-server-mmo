@@ -209,7 +209,7 @@ cd tools/data_table_exporter && py -m pytest -q
 | **MysteryMerchantGoods** | `MysteryMerchantGoods.xlsx` | `mysterymerchantgoods_table.proto` | 8 | 8 | 12 | — | — | `item_id` | `item_id→Item.id` | — | — | — |
 | **MysteryMerchantRule** | `MysteryMerchantRule.xlsx` | `mysterymerchantrule_table.proto` | 9 | 9 | 1 | — | — | — | — | — | — | — |
 | **MysteryMerchantSpot** | `MysteryMerchantSpot.xlsx` | `mysterymerchantspot_table.proto` | 6 | 6 | 15 | — | — | `scene_config_id` | — | — | — | — |
-| **Pet** | `Pet.xlsx` | `pet_table.proto` | 28 | 19 | 11 | — | — | — | — | — | — | — |
+| **Pet** | `Pet.xlsx` | `pet_table.proto` | 28 | 19 | 9 | — | — | — | — | — | — | — |
 | **PetCosmetic** | `PetCosmetic.xlsx` | `petcosmetic_table.proto` | 14 | 14 | 3 | — | — | — | — | `id` | — | — |
 | **PetEntry** | `PetEntry.xlsx` | `petentry_table.proto` | 10 | 10 | 21 | — | — | — | — | — | — | — |
 | **PetRule** | `PetRule.xlsx` | `petrule_table.proto` | 9 | 9 | 1 | — | — | — | — | — | — | — |

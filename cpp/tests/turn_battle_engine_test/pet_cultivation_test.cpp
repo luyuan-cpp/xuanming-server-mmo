@@ -34,9 +34,9 @@ struct PetBattleFixture {
  std::shared_ptr<MemoryBattleDataProvider> data=std::make_shared<MemoryBattleDataProvider>();
  CreateBattleRequest request;
  PetBattleFixture() {
-  data->AddBattleReward(0);data->AddPet(1);request.set_battle_id(89001);request.set_match_mode(3);request.set_seed(20261118);
+  data->AddBattleReward(0);data->AddPet(6);request.set_battle_id(89001);request.set_match_mode(3);request.set_seed(20261118);
   for(uint32_t i=0;i<2;i++){auto* p=request.add_players();p->set_player_id(101+i*100);p->set_team_index(i);p->set_level(30);p->set_max_health(10000);p->set_max_mana(1000);p->mutable_base_attributes()->set_health(10000);p->mutable_base_attributes()->set_mana(1000);p->mutable_base_attributes()->set_speed(10);}
-  auto* p=request.mutable_players(0)->add_pets();p->set_pet_id(901);p->set_owner_player_id(101);p->set_pet_table_id(1);p->set_level(30);p->set_max_health(10000);p->set_max_mana(1000);p->set_physical_attack(100);p->set_magic_attack(100);p->mutable_base_attributes()->set_health(1000);p->mutable_base_attributes()->set_mana(1000);p->mutable_base_attributes()->set_speed(100);
+  auto* p=request.mutable_players(0)->add_pets();p->set_pet_id(901);p->set_owner_player_id(101);p->set_pet_table_id(6);p->set_level(30);p->set_max_health(10000);p->set_max_mana(1000);p->set_physical_attack(100);p->set_magic_attack(100);p->mutable_base_attributes()->set_health(1000);p->mutable_base_attributes()->set_mana(1000);p->mutable_base_attributes()->set_speed(100);
  }
  BattlePetSnapshot& Pet(){return *request.mutable_players(0)->mutable_pets(0);}
  SkillTable& Skill(uint32_t id,BattleEffectOp op,bool self=false) {

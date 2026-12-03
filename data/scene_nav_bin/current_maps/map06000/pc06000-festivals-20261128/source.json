@@ -1,0 +1,59 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 160.0,
+    "height": 96.0
+  },
+  "effectiveWorldRect": {
+    "x": 9.9375,
+    "y": 4.15625,
+    "width": 140.125,
+    "height": 87.6875
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 318,
+    "y": 133,
+    "width": 4484,
+    "height": 2806
+  },
+  "referenceWidth": 1585,
+  "referenceHeight": 992,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 192,
+  "spawnWorld": {
+    "x": 60.0,
+    "y": 0.0,
+    "z": 56.0
+  },
+  "schemaVersion": 2,
+  "key": "map06000",
+  "sceneId": 6000,
+  "name": "地图 06000",
+  "revision": "pc06000-festivals-20261128",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map06000/pc06000-festivals-20261128/spring/735f5281f85923a79a6b9f5b846eefbe4b0af66ca174f8cf43f8949543b37a0b/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2560,
+    "height": 1536
+  },
+  "layoutSha256": "735f5281f85923a79a6b9f5b846eefbe4b0af66ca174f8cf43f8949543b37a0b",
+  "layoutDerivation": "derived-lanczos-from-runtime-tiles-2560x1536-rgb",
+  "sourceImageCommit": "d02e44ea752e47a9e031b852825980e97a30bdb6",
+  "sourceMasterPath": "designs/pc06000-selected-festivals-20261128/master/spring.png",
+  "sourceMasterSha256": "1d08c269f186ca931d17cd22afb58d45ddd64a220390b9ce87fbfdd55f1cf0df",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc06000-festivals-20261128/navigation-plan.json",
+  "navigationPlanSha256": "284764ff1e84706860e4038a90913c83c63dcf08dc54b5fb3031189d9fb81b73",
+  "navigationSha256": "5a722f9f617544ce5d5a6dea854dd4d7c301dc55a3697ae86345a889b6463a75",
+  "walkmaskSha256": "d7927e26ab4249ea64f08b52fb13e7bc52438c80e0cf57de11aa4e5d5fdda612",
+  "walkmaskPackedSha256": "cec242b36a3f0454df691f4628986f4a9633bc1dd5871e281057ccd7bb3f265e",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 15236,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

@@ -68,14 +68,14 @@ func TestBuildRejectsBrokenPresets(t *testing.T) {
 	base := DefaultFallback().Rule()
 	badWeight := []*tablepb.RankedPresetTable{
 		{Id: 101, RoleKind: RoleKindCharacter, WeightCon: 2, WeightSpi: 2, WeightStr: 2, WeightAgi: 0, SkillIds: []uint32{10002}},
-		{Id: 203, RoleKind: RoleKindPet, PetTableId: 2, WeightCon: 2, WeightSpi: 2, WeightStr: 0, WeightAgi: 1, SkillIds: []uint32{10010}, PetEntryIds: []uint32{503}, PetEntryPoints: []uint32{20}},
+		{Id: 203, RoleKind: RoleKindPet, PetTableId: 12, WeightCon: 2, WeightSpi: 2, WeightStr: 0, WeightAgi: 1, SkillIds: []uint32{10010}, PetEntryIds: []uint32{503}, PetEntryPoints: []uint32{20}},
 	}
 	_, err := NewFromRows(base, badWeight)
 	require.Error(t, err)
 
 	badBudget := []*tablepb.RankedPresetTable{
 		{Id: 101, RoleKind: RoleKindCharacter, WeightCon: 1, WeightSpi: 0, WeightStr: 3, WeightAgi: 1, SkillIds: []uint32{10002}},
-		{Id: 203, RoleKind: RoleKindPet, PetTableId: 2, WeightCon: 2, WeightSpi: 2, WeightStr: 0, WeightAgi: 1, SkillIds: []uint32{10010}, PetEntryIds: []uint32{503}, PetEntryPoints: []uint32{15}},
+		{Id: 203, RoleKind: RoleKindPet, PetTableId: 12, WeightCon: 2, WeightSpi: 2, WeightStr: 0, WeightAgi: 1, SkillIds: []uint32{10010}, PetEntryIds: []uint32{503}, PetEntryPoints: []uint32{15}},
 	}
 	_, err = NewFromRows(base, badBudget)
 	require.Error(t, err)

@@ -1,0 +1,59 @@
+{
+  "worldRect": {
+    "x": -4.295302013422819,
+    "y": -0.2684563758389262,
+    "width": 343.6241610738255,
+    "height": 240.53691275167785
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 335.0,
+    "height": 240.0
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 128.0,
+    "y": 8.0,
+    "width": 9983.0,
+    "height": 7152.0
+  },
+  "referenceWidth": 6700,
+  "referenceHeight": 4800,
+  "walkmaskColumns": 688,
+  "walkmaskRows": 482,
+  "spawnWorld": {
+    "x": 23.5,
+    "y": 0.0,
+    "z": 80.0
+  },
+  "schemaVersion": 2,
+  "key": "map11005",
+  "sceneId": 11005,
+  "name": "回潮埠",
+  "revision": "original20261127",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map11005/original20261127/spring/b77f485bbe5c928b404cd24a8119c61876d5fa3a0e8ef2eb2d6bdc72ba042ebb/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 6140,
+    "height": 4298
+  },
+  "layoutSha256": "b77f485bbe5c928b404cd24a8119c61876d5fa3a0e8ef2eb2d6bdc72ba042ebb",
+  "layoutDerivation": "delivery-runtime-layout-6140x4298-rgb",
+  "sourceImageCommit": "77abac4f00e9e4285952bc549cbb070f4d315ed8",
+  "sourceMasterPath": "designs/pc11005-original-20261127/art/spring.png",
+  "sourceMasterSha256": "3332d90f139ee584333ac4064f89aa4bdb00c22725fa8d10233867dfa78d2e06",
+  "navigationPlanPath": "Docs/VerificationEvidence/original20261127/navigation-plan.json",
+  "navigationPlanSha256": "11f495f1f72bec78586a37b273755f9761de99e041a0ae6c7e1dc04f50288876",
+  "navigationSha256": "11af71388a608940b585a21d0ec318ff4f6e47c5663ca06d193cfd8e3350b842",
+  "walkmaskSha256": "869534fefa1f3e82a50ce4fd9911a634b8a39d39f8c9a3973c41f546e1e6d77d",
+  "walkmaskPackedSha256": "8ec4b82be29d3f8b68da37c425f45a8ec0123e203e4df4eda9854caae627668b",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 34024,
+  "navigationStatus": "pre_built_delivery_walkmask",
+  "runtimeEngineAcceptance": false
+}

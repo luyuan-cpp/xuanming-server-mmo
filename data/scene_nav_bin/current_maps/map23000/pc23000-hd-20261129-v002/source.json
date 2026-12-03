@@ -1,0 +1,59 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 192.0,
+    "height": 224.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 2.90625,
+    "width": 176.875,
+    "height": 221.09375
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 11320,
+    "height": 14150
+  },
+  "referenceWidth": 11320,
+  "referenceHeight": 14150,
+  "walkmaskColumns": 384,
+  "walkmaskRows": 448,
+  "spawnWorld": {
+    "x": 106.0,
+    "y": 0.0,
+    "z": 66.0
+  },
+  "schemaVersion": 2,
+  "key": "map23000",
+  "sceneId": 23000,
+  "name": "地图 23000",
+  "revision": "pc23000-hd-20261129-v002",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map23000/pc23000-hd-20261129-v002/spring/b77fa6a2fbcd575215078d52fa53186b60388a5c8567a6fcceb9a4e5433bd1a5/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 3072,
+    "height": 3584
+  },
+  "layoutSha256": "b77fa6a2fbcd575215078d52fa53186b60388a5c8567a6fcceb9a4e5433bd1a5",
+  "layoutDerivation": "delivery-runtime-layout-3072x3584-rgb-from-11320x14150-master",
+  "sourceImageCommit": "15b3c1954b76ca7e2f8679d3a2499488009c3b63",
+  "sourceMasterPath": "designs/pc-23000-festivals-hd-20261129-v002/art/23000-spring-11320x14150.png",
+  "sourceMasterSha256": "4bb9c88191caf6b9ce3aa48ed1198fa3571c13b59e769bdba2a8ee583b577790",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc23000-hd-20261129-v002/navigation-plan.json",
+  "navigationPlanSha256": "351909228036e73fca06d01f85232bbce9e833ddf8d694d94f9d71acbd13a240",
+  "navigationSha256": "ee3cfb4b553be5911e82cf2002b6f7c11325c454238727528be0dac21a92db65",
+  "walkmaskSha256": "5126ef6cfd3779668ab90f2c4c783a9aae5c792e9536cb9150a151f6ba11406b",
+  "walkmaskPackedSha256": "30fb627ad606ab099dba290255097ec0d2f5dc0096c8bbe003ee892224697109",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 22985,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

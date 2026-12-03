@@ -62,7 +62,7 @@
   },
   {
    "code": "pojia",
-   "desc": "金猊破防物理宝宝，碎甲击破防、青羽催行抢先手、裂甲追击稳补破甲",
+   "desc": "绯耳灵破防物理宝宝，碎甲击破防、青羽催行抢先手、裂甲追击稳补破甲",
    "id": 201,
    "name": "破甲",
    "pet_entry_ids": [
@@ -71,7 +71,7 @@
    "pet_entry_points": [
     20
    ],
-   "pet_table_id": 3,
+   "pet_table_id": 18,
    "role_kind": 2,
    "role_tag": "破甲提速",
    "skill_ids": [
@@ -116,7 +116,7 @@
   },
   {
    "code": "huzhu",
-   "desc": "石灵护主治疗宝宝，双防治疗配物理神龙护体与法术如意灵环无偏科",
+   "desc": "苍嶂麟护主治疗宝宝，双防治疗配物理神龙护体与法术如意灵环无偏科",
    "id": 203,
    "name": "护主",
    "pet_entry_ids": [
@@ -127,7 +127,7 @@
     10,
     10
    ],
-   "pet_table_id": 2,
+   "pet_table_id": 12,
    "role_kind": 2,
    "role_tag": "双罩护主",
    "skill_ids": [

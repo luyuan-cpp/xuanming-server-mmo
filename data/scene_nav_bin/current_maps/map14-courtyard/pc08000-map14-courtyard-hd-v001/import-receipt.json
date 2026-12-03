@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "key": "map14-courtyard",
+  "sceneId": 30,
+  "revision": "pc08000-map14-courtyard-hd-v001",
+  "navPath": "data/scene_nav_bin/current_maps/map14-courtyard/pc08000-map14-courtyard-hd-v001/scene.bin",
+  "springSourceSha256": "0b60f5650540db1cd6639ca3d243ce9fadbbc7aa4b5ccf8114e6fb3d00857369",
+  "midAutumnSourceSha256": "35ec71d56c7d19d647d7056dc2163223ddeb6eec44eb66f9cc1e141eee2b944c",
+  "walkmaskPackedSha256": "10c77071be09f8418f0ccec661071f357e7098db3fc6b26fba196d8480e007c8",
+  "navSha256": "8c0e6ea2fc840e9045f989bec7754a58507421d2734660dc4fb8697543b711ec",
+  "maskSha256": "191aee134766d9946f3ad1911df70a27be90a4c7c743ff7dbbd64d499702f942",
+  "navBytes": 207688,
+  "maskBytes": 27693,
+  "bakeCellSize": 0.125,
+  "walkmaskColumns": 384,
+  "walkmaskRows": 288,
+  "walkableCells": 56814,
+  "componentCount": 1,
+  "probedLandmarks": 8,
+  "spawnUnity": {
+    "x": 116.0,
+    "y": 0.0,
+    "z": 52.0
+  },
+  "spawnServer": {
+    "x": 52.0,
+    "y": 116.0,
+    "z": 0.0
+  },
+  "bakerSummary": [
+    "ledge filter: off (mesh boundary flush with mask)",
+    "mask geometry: 778 quads, 3112 verts, 1556 tris (ground y=-0.20)",
+    "bake config: profile=legacy cs=0.125 ch=0.20000000000000001 agent_radius=0 agent_height=1.8 agent_climb=0.34999999999999998 agent_slope=50 tile_size=128 min_region_area=0 merge_region_area=6.25 ground_y=0 walkable_radius_voxels=0 walkable_height_voxels=9 walkable_climb_voxels=1",
+    "bounds: (4.51 -0.40 4.51)-(187.49 1.80 137.99), tiles 12x9",
+    "built 93 tiles",
+    "probe unity=(116.00,0.00,52.00) server=(52.00,116.00,0.00): ON MESH nearest=(116.00,0.00,52.00) poly=165675032",
+    "probe unity=(116.00,0.00,52.00) server=(52.00,116.00,0.00): ON MESH nearest=(116.00,0.00,52.00) poly=165675032",
+    "probe unity=(124.00,0.00,41.00) server=(41.00,124.00,0.00): ON MESH nearest=(124.00,0.00,41.00) poly=166723591",
+    "probe unity=(85.00,0.00,73.00) server=(73.00,85.00,0.00): ON MESH nearest=(85.00,0.00,73.00) poly=187695104",
+    "probe unity=(24.00,0.00,74.00) server=(74.00,24.00,0.00): ON MESH nearest=(24.00,0.00,74.00) poly=184549376",
+    "probe unity=(90.00,0.00,133.00) server=(133.00,90.00,0.00): ON MESH nearest=(90.00,0.00,133.00) poly=226492416",
+    "probe unity=(152.00,0.00,116.00) server=(116.00,152.00,0.00): ON MESH nearest=(152.00,0.00,116.00) poly=206569477",
+    "probe unity=(166.00,0.00,46.00) server=(46.00,166.00,0.00): ON MESH nearest=(166.00,0.00,46.00) poly=169869312",
+    "probe unity=(20.00,0.00,22.00) server=(22.00,20.00,0.00): ON MESH nearest=(20.00,0.00,22.00) poly=146800640",
+    "mask cells checked=110592 mismatches=0",
+    "mask connectivity components=1 reachable_cells=56814 cross_component_bridges=0",
+    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\map14-courtyard\\pc08000-map14-courtyard-hd-v001\\scene.bin: 93 tiles"
+  ]
+}

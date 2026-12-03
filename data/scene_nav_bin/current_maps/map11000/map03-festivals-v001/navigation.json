@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "3a4d533dcb6a8ee6cb91abd48e390940d6e61767c55840dd4b8d728227412768",
+  "navigationPlanSha256": "3a4d533dcb6a8ee6cb91abd48e390940d6e61767c55840dd4b8d728227412768",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 224.0,
+      "height": 160.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 10.0,
+      "width": 209.375,
+      "height": 150.0
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 6700,
+      "height": 4800
+    },
+    "referenceWidth": 6700,
+    "referenceHeight": 4800,
+    "walkmaskColumns": 448,
+    "walkmaskRows": 320,
+    "spawnWorld": {
+      "x": 78.0,
+      "y": 0.0,
+      "z": 76.0
+    }
+  },
+  "stats": {
+    "walkableCells": 17218,
+    "totalCells": 143360,
+    "componentCount": 1,
+    "componentSizes": [
+      17218
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "村中岔口（出生点）": {
+        "pixel": [
+          2496.0,
+          2688.0
+        ],
+        "world": {
+          "x": 78.0,
+          "y": 0.0,
+          "z": 76.0
+        },
+        "component": 0
+      },
+      "西北入村古道": {
+        "pixel": [
+          512.0,
+          480.0
+        ],
+        "world": {
+          "x": 16.0,
+          "y": 0.0,
+          "z": 145.0
+        },
+        "component": 0
+      },
+      "北岭海景路": {
+        "pixel": [
+          4608.0,
+          800.0
+        ],
+        "world": {
+          "x": 144.0,
+          "y": 0.0,
+          "z": 135.0
+        },
+        "component": 0
+      },
+      "西侧林间路口": {
+        "pixel": [
+          1344.0,
+          2176.0
+        ],
+        "world": {
+          "x": 42.0,
+          "y": 0.0,
+          "z": 92.0
+        },
+        "component": 0
+      },
+      "东崖圆屋前道": {
+        "pixel": [
+          4544.0,
+          2144.0
+        ],
+        "world": {
+          "x": 142.0,
+          "y": 0.0,
+          "z": 93.0
+        },
+        "component": 0
+      },
+      "东侧海湾小径": {
+        "pixel": [
+          5568.0,
+          3520.0
+        ],
+        "world": {
+          "x": 174.0,
+          "y": 0.0,
+          "z": 50.0
+        },
+        "component": 0
+      },
+      "东南细沙滩": {
+        "pixel": [
+          5376.0,
+          4256.0
+        ],
+        "world": {
+          "x": 168.0,
+          "y": 0.0,
+          "z": 27.0
+        },
+        "component": 0
+      },
+      "西南村口土道": {
+        "pixel": [
+          768.0,
+          4352.0
+        ],
+        "world": {
+          "x": 24.0,
+          "y": 0.0,
+          "z": 24.0
+        },
+        "component": 0
+      },
+      "南码头前路口": {
+        "pixel": [
+          2944.0,
+          3904.0
+        ],
+        "world": {
+          "x": 92.0,
+          "y": 0.0,
+          "z": 38.0
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "北部海域",
+      "东部海域",
+      "北侧茅屋",
+      "中央茅屋双节门廊",
+      "东侧圆屋双节门廊",
+      "南码头屋",
+      "右侧补边",
+      "底侧补边"
+    ],
+    "connectedRoutes": [
+      [
+        "村中岔口（出生点）",
+        "西北入村古道"
+      ],
+      [
+        "村中岔口（出生点）",
+        "北岭海景路"
+      ],
+      [
+        "村中岔口（出生点）",
+        "西侧林间路口"
+      ],
+      [
+        "村中岔口（出生点）",
+        "东崖圆屋前道"
+      ],
+      [
+        "村中岔口（出生点）",
+        "东侧海湾小径"
+      ],
+      [
+        "村中岔口（出生点）",
+        "东南细沙滩"
+      ],
+      [
+        "村中岔口（出生点）",
+        "西南村口土道"
+      ],
+      [
+        "村中岔口（出生点）",
+        "南码头前路口"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "村中岔口（出生点）",
+        "to": "西北入村古道",
+        "gridDistanceWorldUnits": 105.88225099390871
+      },
+      {
+        "from": "村中岔口（出生点）",
+        "to": "北岭海景路",
+        "gridDistanceWorldUnits": 160.66904755831217
+      },
+      {
+        "from": "村中岔口（出生点）",
+        "to": "西侧林间路口",
+        "gridDistanceWorldUnits": 46.769552621700434
+      },
+      {
+        "from": "村中岔口（出生点）",
+        "to": "东崖圆屋前道",
+        "gridDistanceWorldUnits": 71.04163056034258
+      },
+      {
+        "from": "村中岔口（出生点）",
+        "to": "东侧海湾小径",
+        "gridDistanceWorldUnits": 114.25483399593925
+      },
+      {
+        "from": "村中岔口（出生点）",
+        "to": "东南细沙滩",
+        "gridDistanceWorldUnits": 140.05382386916273
+      },
+      {
+        "from": "村中岔口（出生点）",
+        "to": "西南村口土道",
+        "gridDistanceWorldUnits": 78.7609306503489
+      },
+      {
+        "from": "村中岔口（出生点）",
+        "to": "南码头前路口",
+        "gridDistanceWorldUnits": 75.94112549695424
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 8.926058197684009,
+    "separatedRoutes": [],
+    "maskSha256": "aa04dda4ace54cb0dcfbff8d1c3ed69b8e38cc4b667f2f8aaeeb1c40ae479b2f",
+    "maskBytes": 17920,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  }
+}

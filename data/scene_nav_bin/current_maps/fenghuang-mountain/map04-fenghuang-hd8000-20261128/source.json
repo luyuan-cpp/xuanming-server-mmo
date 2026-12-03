@@ -1,0 +1,59 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 256.0,
+    "height": 256.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 6.0,
+    "width": 250.0,
+    "height": 250.0
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 8000,
+    "height": 8000
+  },
+  "referenceWidth": 8000,
+  "referenceHeight": 8000,
+  "walkmaskColumns": 512,
+  "walkmaskRows": 512,
+  "spawnWorld": {
+    "x": 120.0,
+    "y": 0.0,
+    "z": 88.0
+  },
+  "schemaVersion": 2,
+  "key": "fenghuang-mountain",
+  "sceneId": 29,
+  "name": "凤凰山",
+  "revision": "map04-fenghuang-hd8000-20261128",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/fenghuang-mountain/map04-fenghuang-hd8000-20261128/spring/b35e913c9a7a49c0705fef5ddf36a7b5423dc2d55b9b1ef8cc8c68a95e82ccea/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2048,
+    "height": 2048
+  },
+  "layoutSha256": "b35e913c9a7a49c0705fef5ddf36a7b5423dc2d55b9b1ef8cc8c68a95e82ccea",
+  "layoutDerivation": "delivery-runtime-layout-2048x2048-rgb",
+  "sourceImageCommit": "15b3c1954b76ca7e2f8679d3a2499488009c3b63",
+  "sourceMasterPath": "designs/map04-fenghuang-hd8000/masters/spring.png",
+  "sourceMasterSha256": "33730525cdb69936efdbfc1b64b1a550c14da3472df2553129aa2c46403a0255",
+  "navigationPlanPath": "Docs/VerificationEvidence/map04-fenghuang-hd8000-20261128/navigation-plan.json",
+  "navigationPlanSha256": "becae814a44256566acd1215d60c039bff08f1891d42ed2cf306fd6fa1dd165d",
+  "navigationSha256": "08a6e084937f03743859d632d78ba49fd4ed10648b79f327df45d3a81b670cc1",
+  "walkmaskSha256": "6d7686f59b99672f386e8e1933a9bbee18788d2d2436b8b0fc49db851f7e657d",
+  "walkmaskPackedSha256": "83b72a4510dbc800ec3bbfa2fb1cf17eeb2215f45dc7010324f4a2b8aa4ceacf",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 21311,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

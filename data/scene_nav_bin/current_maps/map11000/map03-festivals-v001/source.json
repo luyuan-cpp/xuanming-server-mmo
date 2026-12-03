@@ -1,0 +1,59 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 224.0,
+    "height": 160.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 10.0,
+    "width": 209.375,
+    "height": 150.0
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 6700,
+    "height": 4800
+  },
+  "referenceWidth": 6700,
+  "referenceHeight": 4800,
+  "walkmaskColumns": 448,
+  "walkmaskRows": 320,
+  "spawnWorld": {
+    "x": 78.0,
+    "y": 0.0,
+    "z": 76.0
+  },
+  "schemaVersion": 2,
+  "key": "map11000",
+  "sceneId": 11000,
+  "name": "地图 11000",
+  "revision": "map03-festivals-v001",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map11000/map03-festivals-v001/spring/6d5bfc88680b8a91b6776368c6caaf2c93ef7734e6317d068efcd2e3a6d9c334/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 1792,
+    "height": 1280
+  },
+  "layoutSha256": "6d5bfc88680b8a91b6776368c6caaf2c93ef7734e6317d068efcd2e3a6d9c334",
+  "layoutDerivation": "delivery-runtime-layout-1792x1280-rgb",
+  "sourceImageCommit": "15b3c1954b76ca7e2f8679d3a2499488009c3b63",
+  "sourceMasterPath": "designs/pc11000-map03-festivals-20261128-v001/masters/spring.png",
+  "sourceMasterSha256": "2e762ac0d2e5bd40053a9beef961272b732ab262bf58eb02fcb478d7fcf4901b",
+  "navigationPlanPath": "Docs/VerificationEvidence/map03-festivals-v001/navigation-plan.json",
+  "navigationPlanSha256": "3a4d533dcb6a8ee6cb91abd48e390940d6e61767c55840dd4b8d728227412768",
+  "navigationSha256": "a059ab2b74c8e6d2106fe1ec0bf758052156f2c07f9e8cef9b9fb3529ec750df",
+  "walkmaskSha256": "bfadbc820efde71d6b35731be8cbdb31d01574f6875efc9dc61c19d314e348ed",
+  "walkmaskPackedSha256": "aa04dda4ace54cb0dcfbff8d1c3ed69b8e38cc4b667f2f8aaeeb1c40ae479b2f",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 17218,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

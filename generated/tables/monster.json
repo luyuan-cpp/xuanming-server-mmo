@@ -23,7 +23,7 @@
   },
   {
    "armor": 48,
-   "capture_pet_table_id": 2,
+   "capture_pet_table_id": 12,
    "capture_rate": 2500,
    "critchance": 0,
    "drop": [
@@ -453,7 +453,7 @@
   },
   {
    "armor": 46,
-   "capture_pet_table_id": 3,
+   "capture_pet_table_id": 18,
    "capture_rate": 3000,
    "critchance": 5,
    "drop": [
@@ -500,7 +500,7 @@
   },
   {
    "armor": 38,
-   "capture_pet_table_id": 2,
+   "capture_pet_table_id": 12,
    "capture_rate": 4000,
    "critchance": 0,
    "drop": [
@@ -521,7 +521,7 @@
   },
   {
    "armor": 54,
-   "capture_pet_table_id": 2,
+   "capture_pet_table_id": 12,
    "capture_rate": 4000,
    "critchance": 0,
    "drop": [

@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "84be3ef5b487c9e32442613c05febcbedf27920a17fd46bd1b90b6762dddb994",
+  "navigationPlanSha256": "84be3ef5b487c9e32442613c05febcbedf27920a17fd46bd1b90b6762dddb994",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 160.0,
+      "height": 96.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 4.78125,
+      "width": 134.71875,
+      "height": 91.21875
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 4311,
+      "height": 2919
+    },
+    "referenceWidth": 4311,
+    "referenceHeight": 2919,
+    "walkmaskColumns": 320,
+    "walkmaskRows": 192,
+    "spawnWorld": {
+      "x": 64.0,
+      "y": 0.0,
+      "z": 48.0
+    }
+  },
+  "stats": {
+    "walkableCells": 9913,
+    "totalCells": 61440,
+    "componentCount": 1,
+    "componentSizes": [
+      9913
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "太极广场中心（出生点）": {
+        "pixel": [
+          2048.0,
+          1536.0
+        ],
+        "world": {
+          "x": 64.0,
+          "y": 0.0,
+          "z": 48.0
+        },
+        "component": 0
+      },
+      "西石桥北岸": {
+        "pixel": [
+          448.0,
+          1040.0
+        ],
+        "world": {
+          "x": 14.0,
+          "y": 0.0,
+          "z": 63.5
+        },
+        "component": 0
+      },
+      "中北石桥桥面": {
+        "pixel": [
+          1200.0,
+          720.0
+        ],
+        "world": {
+          "x": 37.5,
+          "y": 0.0,
+          "z": 73.5
+        },
+        "component": 0
+      },
+      "北石桥桥面": {
+        "pixel": [
+          2192.0,
+          272.0
+        ],
+        "world": {
+          "x": 68.5,
+          "y": 0.0,
+          "z": 87.5
+        },
+        "component": 0
+      },
+      "东侧主街中段": {
+        "pixel": [
+          3776.0,
+          1664.0
+        ],
+        "world": {
+          "x": 118.0,
+          "y": 0.0,
+          "z": 44.0
+        },
+        "component": 0
+      },
+      "东北大道交口": {
+        "pixel": [
+          2656.0,
+          496.0
+        ],
+        "world": {
+          "x": 83.0,
+          "y": 0.0,
+          "z": 80.5
+        },
+        "component": 0
+      },
+      "南石桥桥面": {
+        "pixel": [
+          1856.0,
+          2512.0
+        ],
+        "world": {
+          "x": 58.0,
+          "y": 0.0,
+          "z": 17.5
+        },
+        "component": 0
+      },
+      "西南外街中段": {
+        "pixel": [
+          1472.0,
+          2736.0
+        ],
+        "world": {
+          "x": 46.0,
+          "y": 0.0,
+          "z": 10.5
+        },
+        "component": 0
+      },
+      "擂台西南大道": {
+        "pixel": [
+          2880.0,
+          2112.0
+        ],
+        "world": {
+          "x": 90.0,
+          "y": 0.0,
+          "z": 30.0
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "北侧清渠水面",
+      "南侧荷塘水面",
+      "西侧大殿双节区",
+      "东侧比武红毯擂台",
+      "东北大院双节广场",
+      "右侧补边",
+      "底侧补边"
+    ],
+    "connectedRoutes": [
+      [
+        "太极广场中心（出生点）",
+        "西石桥北岸"
+      ],
+      [
+        "太极广场中心（出生点）",
+        "中北石桥桥面"
+      ],
+      [
+        "太极广场中心（出生点）",
+        "北石桥桥面"
+      ],
+      [
+        "太极广场中心（出生点）",
+        "东侧主街中段"
+      ],
+      [
+        "太极广场中心（出生点）",
+        "东北大道交口"
+      ],
+      [
+        "太极广场中心（出生点）",
+        "南石桥桥面"
+      ],
+      [
+        "太极广场中心（出生点）",
+        "西南外街中段"
+      ],
+      [
+        "太极广场中心（出生点）",
+        "擂台西南大道"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "太极广场中心（出生点）",
+        "to": "西石桥北岸",
+        "gridDistanceWorldUnits": 116.79646455628188
+      },
+      {
+        "from": "太极广场中心（出生点）",
+        "to": "中北石桥桥面",
+        "gridDistanceWorldUnits": 92.3259018078046
+      },
+      {
+        "from": "太极广场中心（出生点）",
+        "to": "北石桥桥面",
+        "gridDistanceWorldUnits": 127.9533188057743
+      },
+      {
+        "from": "太极广场中心（出生点）",
+        "to": "东侧主街中段",
+        "gridDistanceWorldUnits": 68.13351365237935
+      },
+      {
+        "from": "太极广场中心（出生点）",
+        "to": "东北大道交口",
+        "gridDistanceWorldUnits": 141.81727983645328
+      },
+      {
+        "from": "太极广场中心（出生点）",
+        "to": "南石桥桥面",
+        "gridDistanceWorldUnits": 35.98528137423856
+      },
+      {
+        "from": "太极广场中心（出生点）",
+        "to": "西南外街中段",
+        "gridDistanceWorldUnits": 49.42031021678294
+      },
+      {
+        "from": "太极广场中心（出生点）",
+        "to": "擂台西南大道",
+        "gridDistanceWorldUnits": 34.33452377915606
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 7.878737768691849,
+    "separatedRoutes": [],
+    "maskSha256": "f83567b85482890ddcb1c9790af5bf96c837970eae2934b52ec79398c71025ad",
+    "maskBytes": 7680,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  }
+}

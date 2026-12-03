@@ -247,19 +247,19 @@ func TestCollectFeaturedBuildDeltaDeterministicAggregation(t *testing.T) {
 	stWinnerHigh := &battlepb.BattleSettlementData{
 		PlayerDisplayName: "高段甲",
 		FinalSeasonSealId: 101,
-		StarterPetTableId: 3,
+		StarterPetTableId: 18,
 		CoreSkillIds:      []uint32{1002, 1001},
 	}
 	stWinnerTieLowerID := &battlepb.BattleSettlementData{
 		PlayerDisplayName: "同分乙",
 		FinalSeasonSealId: 101,
-		StarterPetTableId: 3,
+		StarterPetTableId: 18,
 		CoreSkillIds:      []uint32{1001, 1002},
 	}
 	stLoser := &battlepb.BattleSettlementData{
 		PlayerDisplayName: "败者丙",
 		FinalSeasonSealId: 101,
-		StarterPetTableId: 3,
+		StarterPetTableId: 18,
 		CoreSkillIds:      []uint32{1001, 1002},
 	}
 	collectFeaturedBuildDelta(deltas, 152000, 200, stWinnerHigh, 175000, true)
@@ -267,7 +267,7 @@ func TestCollectFeaturedBuildDeltaDeterministicAggregation(t *testing.T) {
 	collectFeaturedBuildDelta(deltas, 152000, 300, stLoser, 180000, false)
 
 	require.Len(t, deltas, 1, "同局乱序同套配招必须合并为单个 build_key 避免重复加锁")
-	d := deltas["101:3:1001,1002"]
+	d := deltas["101:18:1001,1002"]
 	require.NotNil(t, d)
 	require.Equal(t, uint32(3), d.appearances)
 	require.Equal(t, uint32(2), d.wins)
@@ -317,7 +317,7 @@ func TestRankedTiDBFeaturedBuildUpsertAndReadback(t *testing.T) {
 	collectFeaturedBuildDelta(deltas, 152000, 101, &battlepb.BattleSettlementData{
 		PlayerDisplayName: "问道甲",
 		FinalSeasonSealId: 101,
-		StarterPetTableId: 3,
+		StarterPetTableId: 18,
 		CoreSkillIds:      []uint32{1002, 1001},
 	}, 160000, true)
 
@@ -332,7 +332,7 @@ func TestRankedTiDBFeaturedBuildUpsertAndReadback(t *testing.T) {
 	got, err := loadTopFeaturedBuildsQuery(ctx, s.DB, 7, 5)
 	require.NoError(t, err)
 	require.Len(t, got, 1)
-	require.Equal(t, "101:3:1001,1002", got[0].BuildKey)
+	require.Equal(t, "101:18:1001,1002", got[0].BuildKey)
 	require.Equal(t, uint32(2), got[0].Appearances)
 	require.Equal(t, uint32(2), got[0].Wins)
 	require.Equal(t, uint32(2), got[0].HighTierWins)

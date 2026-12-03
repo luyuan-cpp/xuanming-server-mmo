@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "93bc8b991cc2e30ece1dcab7ce697e1c8605c92a6db02e984375774e1965f6b4",
+  "navigationPlanSha256": "93bc8b991cc2e30ece1dcab7ce697e1c8605c92a6db02e984375774e1965f6b4",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 128.0,
+      "height": 96.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 14.75,
+      "width": 125.0,
+      "height": 81.25
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 4000,
+      "height": 2600
+    },
+    "referenceWidth": 4000,
+    "referenceHeight": 2600,
+    "walkmaskColumns": 256,
+    "walkmaskRows": 192,
+    "spawnWorld": {
+      "x": 66.0,
+      "y": 0.0,
+      "z": 52.0
+    }
+  },
+  "stats": {
+    "walkableCells": 17895,
+    "totalCells": 49152,
+    "componentCount": 1,
+    "componentSizes": [
+      17895
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "中庭石像大道（出生点）": {
+        "pixel": [
+          2062.5,
+          1191.667
+        ],
+        "world": {
+          "x": 66.0,
+          "y": 0.0,
+          "z": 52.0
+        },
+        "component": 0
+      },
+      "西北八卦大台": {
+        "pixel": [
+          875.0,
+          650.0
+        ],
+        "world": {
+          "x": 28.0,
+          "y": 0.0,
+          "z": 72.0
+        },
+        "component": 0
+      },
+      "西南演武方台": {
+        "pixel": [
+          1250.0,
+          1679.167
+        ],
+        "world": {
+          "x": 40.0,
+          "y": 0.0,
+          "z": 34.0
+        },
+        "component": 0
+      },
+      "东南正门前坪": {
+        "pixel": [
+          2687.5,
+          1787.5
+        ],
+        "world": {
+          "x": 86.0,
+          "y": 0.0,
+          "z": 30.0
+        },
+        "component": 0
+      },
+      "北台石阶上": {
+        "pixel": [
+          2625.0,
+          325.0
+        ],
+        "world": {
+          "x": 84.0,
+          "y": 0.0,
+          "z": 84.0
+        },
+        "component": 0
+      },
+      "东殿前坪": {
+        "pixel": [
+          3250.0,
+          866.667
+        ],
+        "world": {
+          "x": 104.0,
+          "y": 0.0,
+          "z": 64.0
+        },
+        "component": 0
+      },
+      "西侧大坪": {
+        "pixel": [
+          562.5,
+          1408.333
+        ],
+        "world": {
+          "x": 18.0,
+          "y": 0.0,
+          "z": 44.0
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [],
+    "connectedRoutes": [],
+    "separatedRoutes": [],
+    "maskSha256": "c8c1c297390d69326356fecec5a181a3b7cd15f5b18a5eff8aca80696ad6a486",
+    "maskBytes": 6144,
+    "engineAccepted": false,
+    "serverNavigationPublished": true
+  }
+}

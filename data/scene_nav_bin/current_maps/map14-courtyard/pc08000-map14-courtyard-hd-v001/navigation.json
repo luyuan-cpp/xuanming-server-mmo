@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "8aba46ba590104e54bd9926d1fca47e8f654f493fe34fbf1ce4d37da4f2eb317",
+  "navigationPlanSha256": "8aba46ba590104e54bd9926d1fca47e8f654f493fe34fbf1ce4d37da4f2eb317",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 192.0,
+      "height": 144.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 192.0,
+      "height": 144.0
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 8192,
+      "height": 6144
+    },
+    "referenceWidth": 8192,
+    "referenceHeight": 6144,
+    "walkmaskColumns": 384,
+    "walkmaskRows": 288,
+    "spawnWorld": {
+      "x": 116.0,
+      "y": 0.0,
+      "z": 52.0
+    }
+  },
+  "stats": {
+    "walkableCells": 56814,
+    "totalCells": 110592,
+    "componentCount": 1,
+    "componentSizes": [
+      56814
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "正庭中坪（出生点）": {
+        "pixel": [
+          4949.333,
+          3925.333
+        ],
+        "world": {
+          "x": 116.0,
+          "y": 0.0,
+          "z": 52.0
+        },
+        "component": 0
+      },
+      "东南牌坊入口": {
+        "pixel": [
+          5290.667,
+          4394.667
+        ],
+        "world": {
+          "x": 124.0,
+          "y": 0.0,
+          "z": 41.0
+        },
+        "component": 0
+      },
+      "大殿前露台": {
+        "pixel": [
+          3626.667,
+          3029.333
+        ],
+        "world": {
+          "x": 85.0,
+          "y": 0.0,
+          "z": 73.0
+        },
+        "component": 0
+      },
+      "西坡黄沙道": {
+        "pixel": [
+          1024.0,
+          2986.667
+        ],
+        "world": {
+          "x": 24.0,
+          "y": 0.0,
+          "z": 74.0
+        },
+        "component": 0
+      },
+      "北岭上层平台": {
+        "pixel": [
+          3840.0,
+          469.333
+        ],
+        "world": {
+          "x": 90.0,
+          "y": 0.0,
+          "z": 133.0
+        },
+        "component": 0
+      },
+      "东北高台道前": {
+        "pixel": [
+          6485.333,
+          1194.667
+        ],
+        "world": {
+          "x": 152.0,
+          "y": 0.0,
+          "z": 116.0
+        },
+        "component": 0
+      },
+      "东南沙原": {
+        "pixel": [
+          7082.667,
+          4181.333
+        ],
+        "world": {
+          "x": 166.0,
+          "y": 0.0,
+          "z": 46.0
+        },
+        "component": 0
+      },
+      "西南花草坪": {
+        "pixel": [
+          853.333,
+          5205.333
+        ],
+        "world": {
+          "x": 20.0,
+          "y": 0.0,
+          "z": 22.0
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [],
+    "connectedRoutes": [],
+    "separatedRoutes": [],
+    "maskSha256": "10c77071be09f8418f0ccec661071f357e7098db3fc6b26fba196d8480e007c8",
+    "maskBytes": 13824,
+    "engineAccepted": false,
+    "serverNavigationPublished": true
+  }
+}

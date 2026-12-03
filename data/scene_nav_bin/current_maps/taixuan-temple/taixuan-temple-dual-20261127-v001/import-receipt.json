@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "key": "taixuan-temple",
+  "sceneId": 27,
+  "revision": "taixuan-temple-dual-20261127-v001",
+  "navPath": "data/scene_nav_bin/current_maps/taixuan-temple/taixuan-temple-dual-20261127-v001/scene.bin",
+  "springSourceSha256": "e4ad7b689ffab978c1d236395726df39aa16ac05795769bf90c6487e6dd66d5c",
+  "midAutumnSourceSha256": "a340e4f2f873c74892c49db79adb1f9d6c387e3cd6b3d198277d4b8df62c8961",
+  "walkmaskPackedSha256": "e3ea4e36d651caab83fc189dd3d37d06a7cddb1f8b493dc16928d082291d211b",
+  "navSha256": "963d2a42e841a7d286495690a754d7a21457042a54f861b1e2a2ed8dfe8e72c5",
+  "maskSha256": "9474f7847529c28ee0c1b7edc540a6a584da281527f519ab0c7d2ab70dfa4588",
+  "navBytes": 77208,
+  "maskBytes": 25655,
+  "bakeCellSize": 0.125,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 320,
+  "walkableCells": 17055,
+  "componentCount": 1,
+  "probedLandmarks": 13,
+  "spawnUnity": {
+    "x": 82.5,
+    "y": 0.0,
+    "z": 76.25
+  },
+  "spawnServer": {
+    "x": 76.25,
+    "y": 82.5,
+    "z": 0.0
+  },
+  "bakerSummary": [
+    "ledge filter: off (mesh boundary flush with mask)",
+    "mask geometry: 306 quads, 1224 verts, 612 tris (ground y=-0.20)",
+    "bake config: profile=legacy cs=0.125 ch=0.20000000000000001 agent_radius=0 agent_height=1.8 agent_climb=0.34999999999999998 agent_slope=50 tile_size=128 min_region_area=0 merge_region_area=6.25 ground_y=0 walkable_radius_voxels=0 walkable_height_voxels=9 walkable_climb_voxels=1",
+    "bounds: (15.51 -0.40 10.01)-(130.99 1.80 125.49), tiles 8x8",
+    "built 36 tiles",
+    "probe unity=(82.50,0.00,76.25) server=(76.25,82.50,0.00): ON MESH nearest=(82.50,0.00,76.25) poly=89128960",
+    "probe unity=(22.50,0.00,15.00) server=(15.00,22.50,0.00): ON MESH nearest=(22.50,0.00,15.00) poly=67108921",
+    "probe unity=(45.00,0.00,27.50) server=(27.50,45.00,0.00): ON MESH nearest=(45.00,0.00,27.50) poly=73400339",
+    "probe unity=(80.00,0.00,32.50) server=(32.50,80.00,0.00): ON MESH nearest=(80.00,0.00,32.50) poly=76546049",
+    "probe unity=(77.50,0.00,50.00) server=(50.00,77.50,0.00): ON MESH nearest=(77.50,0.00,50.00) poly=79691777",
+    "probe unity=(57.50,0.00,85.00) server=(85.00,57.50,0.00): ON MESH nearest=(57.50,0.00,85.00) poly=87031830",
+    "probe unity=(67.50,0.00,105.00) server=(105.00,67.50,0.00): ON MESH nearest=(67.50,0.00,105.00) poly=92274688",
+    "probe unity=(47.50,0.00,117.50) server=(117.50,47.50,0.00): ON MESH nearest=(47.50,0.00,117.50) poly=95420430",
+    "probe unity=(117.50,0.00,72.50) server=(72.50,117.50,0.00): ON MESH nearest=(117.50,0.00,72.50) poly=84934673",
+    "probe unity=(115.00,0.00,92.50) server=(92.50,115.00,0.00): ON MESH nearest=(115.00,0.00,92.50) poly=94371844",
+    "probe unity=(113.75,0.00,102.50) server=(102.50,113.75,0.00): ON MESH nearest=(113.75,0.00,102.50) poly=94371845",
+    "probe unity=(115.00,0.00,110.00) server=(110.00,115.00,0.00): ON MESH nearest=(115.00,0.00,110.00) poly=99614725",
+    "probe unity=(116.25,0.00,116.25) server=(116.25,116.25,0.00): ON MESH nearest=(116.25,0.00,116.25) poly=99614725",
+    "mask cells checked=102400 mismatches=0",
+    "mask connectivity components=1 reachable_cells=17055 cross_component_bridges=0",
+    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\taixuan-temple\\taixuan-temple-dual-20261127-v001\\scene.bin: 36 tiles"
+  ]
+}

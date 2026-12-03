@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "94a7ce32ee8d6f5487ffab99638dc41a8d41977f378783aea70942e0ef179557",
+  "navigationPlanSha256": "94a7ce32ee8d6f5487ffab99638dc41a8d41977f378783aea70942e0ef179557",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 160.0,
+      "height": 128.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 15.5,
+      "width": 150.0,
+      "height": 112.5
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 4800,
+      "height": 3600
+    },
+    "referenceWidth": 4800,
+    "referenceHeight": 3600,
+    "walkmaskColumns": 320,
+    "walkmaskRows": 256,
+    "spawnWorld": {
+      "x": 78.0,
+      "y": 0.0,
+      "z": 81.0
+    }
+  },
+  "stats": {
+    "walkableCells": 15770,
+    "totalCells": 81920,
+    "componentCount": 1,
+    "componentSizes": [
+      15770
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "中央演武台（出生点）": {
+        "pixel": [
+          2340.0,
+          1321.875
+        ],
+        "world": {
+          "x": 78.0,
+          "y": 0.0,
+          "z": 81.0
+        },
+        "component": 0
+      },
+      "西北浮台": {
+        "pixel": [
+          960.0,
+          393.75
+        ],
+        "world": {
+          "x": 32.0,
+          "y": 0.0,
+          "z": 114.0
+        },
+        "component": 0
+      },
+      "正北浮台": {
+        "pixel": [
+          2460.0,
+          393.75
+        ],
+        "world": {
+          "x": 82.0,
+          "y": 0.0,
+          "z": 114.0
+        },
+        "component": 0
+      },
+      "东北浮台": {
+        "pixel": [
+          3780.0,
+          562.5
+        ],
+        "world": {
+          "x": 126.0,
+          "y": 0.0,
+          "z": 108.0
+        },
+        "component": 0
+      },
+      "正西浮台": {
+        "pixel": [
+          720.0,
+          1293.75
+        ],
+        "world": {
+          "x": 24.0,
+          "y": 0.0,
+          "z": 82.0
+        },
+        "component": 0
+      },
+      "正东浮台": {
+        "pixel": [
+          4020.0,
+          1490.625
+        ],
+        "world": {
+          "x": 134.0,
+          "y": 0.0,
+          "z": 75.0
+        },
+        "component": 0
+      },
+      "西南浮台": {
+        "pixel": [
+          1020.0,
+          2250.0
+        ],
+        "world": {
+          "x": 34.0,
+          "y": 0.0,
+          "z": 48.0
+        },
+        "component": 0
+      },
+      "正南浮台": {
+        "pixel": [
+          2460.0,
+          2418.75
+        ],
+        "world": {
+          "x": 82.0,
+          "y": 0.0,
+          "z": 42.0
+        },
+        "component": 0
+      },
+      "东南浮台": {
+        "pixel": [
+          3840.0,
+          2306.25
+        ],
+        "world": {
+          "x": 128.0,
+          "y": 0.0,
+          "z": 46.0
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [],
+    "connectedRoutes": [],
+    "separatedRoutes": [],
+    "maskSha256": "1885f454aa80848d19ee9bef782d0a2887faf3d06ba9d848c3ae40d18599579a",
+    "maskBytes": 10240,
+    "engineAccepted": false,
+    "serverNavigationPublished": true
+  }
+}

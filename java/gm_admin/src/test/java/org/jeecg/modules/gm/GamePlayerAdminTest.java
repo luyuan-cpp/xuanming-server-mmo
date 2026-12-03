@@ -155,7 +155,7 @@ class GamePlayerAdminTest {
         ObjectNode endpoint = frozen("currency.add", "{\"currencyType\":0,\"amount\":\"1\"}");
         endpoint.put("target", "attacker.example:443");
         assertThrows(GameServices.CallFailure.class, () -> services.sendPlayerCommand(endpoint));
-        ObjectNode numericId = frozen("pet.grant", "{\"petTableId\":1}").put("playerId", 9007199254740995L);
+        ObjectNode numericId = frozen("pet.grant", "{\"petTableId\":6}").put("playerId", 9007199254740995L);
         assertThrows(GameServices.CallFailure.class, () -> services.sendPlayerCommand(numericId));
         for (String invalid : new String[]{"{\"currencyType\":3,\"amount\":\"1\"}",
                 "{\"currencyType\":0,\"amount\":\"-1\"}", "{\"currencyType\":0,\"amount\":\"9223372036854775808\"}",
@@ -172,7 +172,7 @@ class GamePlayerAdminTest {
                 frozen("item.grant", "{\"configId\":2147483648,\"count\":1}")}) {
             assertThrows(GameServices.CallFailure.class, () -> services.sendPlayerCommand(tooLarge));
         }
-        ObjectNode actorInjection = frozen("pet.grant", "{\"petTableId\":1}").put("operator", "gm|injected");
+        ObjectNode actorInjection = frozen("pet.grant", "{\"petTableId\":6}").put("operator", "gm|injected");
         assertThrows(GameServices.CallFailure.class, () -> services.sendPlayerCommand(actorInjection));
         assertEquals(0, lookups.get());
         assertEquals(0, writes.get());

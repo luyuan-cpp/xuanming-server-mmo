@@ -64,7 +64,7 @@ BattlePetSnapshot* AddPet(BattlePlayerSnapshot& owner) {
     auto* pet = owner.add_pets();
     pet->set_pet_id(owner.player_id() + 1000);
     pet->set_owner_player_id(owner.player_id());
-    pet->set_pet_table_id(1);
+    pet->set_pet_table_id(6);
     pet->set_level(30);
     pet->set_max_health(10000);
     pet->set_max_mana(10000);

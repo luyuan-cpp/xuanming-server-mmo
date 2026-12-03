@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "ad7347abcd3026eace1d74e575b60100f6ef282992a902627df0ebe2b1194b21",
+  "navigationPlanSha256": "ad7347abcd3026eace1d74e575b60100f6ef282992a902627df0ebe2b1194b21",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 160.0,
+      "height": 160.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 22.5,
+      "width": 137.5,
+      "height": 137.5
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 4400,
+      "height": 4400
+    },
+    "referenceWidth": 4400,
+    "referenceHeight": 4400,
+    "walkmaskColumns": 320,
+    "walkmaskRows": 320,
+    "spawnWorld": {
+      "x": 74.0,
+      "y": 0.0,
+      "z": 134.0
+    }
+  },
+  "stats": {
+    "walkableCells": 25307,
+    "totalCells": 102400,
+    "componentCount": 1,
+    "componentSizes": [
+      25307
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "北坡黄土坪（出生点）": {
+        "pixel": [
+          2035.0,
+          715.0
+        ],
+        "world": {
+          "x": 74.0,
+          "y": 0.0,
+          "z": 134.0
+        },
+        "component": 0
+      },
+      "西谷草坪": {
+        "pixel": [
+          770.0,
+          1210.0
+        ],
+        "world": {
+          "x": 28.0,
+          "y": 0.0,
+          "z": 116.0
+        },
+        "component": 0
+      },
+      "中游踏石渡口": {
+        "pixel": [
+          1760.0,
+          1925.0
+        ],
+        "world": {
+          "x": 64.0,
+          "y": 0.0,
+          "z": 90.0
+        },
+        "component": 0
+      },
+      "南中踏石浅滩": {
+        "pixel": [
+          1512.5,
+          2612.5
+        ],
+        "world": {
+          "x": 55.0,
+          "y": 0.0,
+          "z": 65.0
+        },
+        "component": 0
+      },
+      "东坡草地": {
+        "pixel": [
+          2365.0,
+          2420.0
+        ],
+        "world": {
+          "x": 86.0,
+          "y": 0.0,
+          "z": 72.0
+        },
+        "component": 0
+      },
+      "西南草坡": {
+        "pixel": [
+          880.0,
+          3025.0
+        ],
+        "world": {
+          "x": 32.0,
+          "y": 0.0,
+          "z": 50.0
+        },
+        "component": 0
+      },
+      "南岸平地": {
+        "pixel": [
+          1540.0,
+          3465.0
+        ],
+        "world": {
+          "x": 56.0,
+          "y": 0.0,
+          "z": 34.0
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [],
+    "connectedRoutes": [],
+    "separatedRoutes": [],
+    "maskSha256": "ea1c71f4ed955c96b36ffcfb711fb0d91799440fabc0c2db571655563e2e4a70",
+    "maskBytes": 12800,
+    "engineAccepted": false,
+    "serverNavigationPublished": true
+  }
+}

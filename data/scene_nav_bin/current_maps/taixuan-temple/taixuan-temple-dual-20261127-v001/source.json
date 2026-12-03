@@ -1,0 +1,59 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 160.0,
+    "height": 160.0
+  },
+  "effectiveWorldRect": {
+    "x": 8.75,
+    "y": 8.75,
+    "width": 142.5,
+    "height": 142.5
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 224,
+    "y": 224,
+    "width": 3648,
+    "height": 3648
+  },
+  "referenceWidth": 3648,
+  "referenceHeight": 3648,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 320,
+  "spawnWorld": {
+    "x": 82.5,
+    "y": 0.0,
+    "z": 76.25
+  },
+  "schemaVersion": 2,
+  "key": "taixuan-temple",
+  "sceneId": 27,
+  "name": "太玄道观",
+  "revision": "taixuan-temple-dual-20261127-v001",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/taixuan-temple/taixuan-temple-dual-20261127-v001/spring/d54b6eda57bd76d8a9b979bdc2e854e2649a593fb0346d697284f1582a3cb85d/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 4096,
+    "height": 4096
+  },
+  "layoutSha256": "d54b6eda57bd76d8a9b979bdc2e854e2649a593fb0346d697284f1582a3cb85d",
+  "layoutDerivation": "delivery-runtime-layout-4096x4096-rgba",
+  "sourceImageCommit": "15b3c1954b76ca7e2f8679d3a2499488009c3b63",
+  "sourceMasterPath": "designs/taixuan-temple-dual-20261127-v001/spring/master.png",
+  "sourceMasterSha256": "6d1c83d87589f4a463094da5450fed9baffac407a306e34d01438d167494bbb2",
+  "navigationPlanPath": "Docs/VerificationEvidence/taixuan-temple-dual-20261127-v001/navigation-plan.json",
+  "navigationPlanSha256": "f59cdbf5053c0c19d4a24239db81bf28da8c77fd9352f5986b0f8e6c827a95f9",
+  "navigationSha256": "87fac779ee342defd610d32a53dde0d0ea965db3bb7e08e741c07c34260ecf17",
+  "walkmaskSha256": "cd240ef8d483bfa749d42c2f24e1c6bdfc9396a43cfe6709d7fcd9ddcbc7add0",
+  "walkmaskPackedSha256": "e3ea4e36d651caab83fc189dd3d37d06a7cddb1f8b493dc16928d082291d211b",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 17055,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

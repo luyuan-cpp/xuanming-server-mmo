@@ -2,9 +2,9 @@
  "data": [
   {
    "id": 1,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261127-v2/scene.bin",
-   "spawn_x": 58.5,
-   "spawn_y": 222.5,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/main/guiyuan-rebuild-20261127/scene.bin",
+   "spawn_x": 64.0,
+   "spawn_y": 150.0,
    "spawn_z": 0.0
   },
   {
@@ -271,6 +271,146 @@
    "nav_bin_file": "data/scene_nav_bin/current_maps/yunqi-island/yunqi-island-hd8x-20261127/scene.bin",
    "spawn_x": 191.0,
    "spawn_y": 137.5,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 27,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/taixuan-temple/taixuan-temple-dual-20261127-v001/scene.bin",
+   "spawn_x": 76.25,
+   "spawn_y": 82.5,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 2000,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map02000/map09-02000-hd8x-20261128-v001/scene.bin",
+   "spawn_x": 240.0,
+   "spawn_y": 248.0,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 4000,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map04000/pc04000-hd-20261128-v001/scene.bin",
+   "spawn_x": 160.0,
+   "spawn_y": 112.0,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 6000,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map06000/pc06000-festivals-20261128/scene.bin",
+   "spawn_x": 56.0,
+   "spawn_y": 60.0,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 11005,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map11005/original20261127/scene.bin",
+   "spawn_x": 80.0,
+   "spawn_y": 23.5,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 24000,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map24000/festival24000s499m496/scene.bin",
+   "spawn_x": -16.5,
+   "spawn_y": 5.5,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 60000,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map60000/pc60000-hd8x-20261124/scene.bin",
+   "spawn_x": 40.0,
+   "spawn_y": 70.0,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 23000,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map23000/pc23000-hd-20261129-v002/scene.bin",
+   "spawn_x": 66.0,
+   "spawn_y": 106.0,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 28,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/wulong-cavern/map20-wulong-hd-20261128-v002/scene.bin",
+   "spawn_x": 56.0,
+   "spawn_y": 78.0,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 29,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/fenghuang-mountain/map04-fenghuang-hd8000-20261128/scene.bin",
+   "spawn_x": 88.0,
+   "spawn_y": 120.0,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 1000,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map01000/pc01000-168-166-20261128/scene.bin",
+   "spawn_x": 13.00000195312501,
+   "spawn_y": -10.00000976562498,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 11000,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map11000/map03-festivals-v001/scene.bin",
+   "spawn_x": 76.0,
+   "spawn_y": 78.0,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 40140,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map40140/pc40140-hd-20261128/scene.bin",
+   "spawn_x": 48.0,
+   "spawn_y": 64.0,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 50001,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map50001/pc50001-spring-hd-20261128-v002/scene.bin",
+   "spawn_x": 44.0,
+   "spawn_y": 68.0,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 30,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map14-courtyard/pc08000-map14-courtyard-hd-v001/scene.bin",
+   "spawn_x": 52.0,
+   "spawn_y": 116.0,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 3000,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map03000/pc03000-festivals-20261123-v001/scene.bin",
+   "spawn_x": 134.0,
+   "spawn_y": 74.0,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 7001,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map07001/pc07001-festivals-20261123-v001/scene.bin",
+   "spawn_x": 100.0,
+   "spawn_y": 72.0,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 8001,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map08001/pc08001-hd4x-20261124-v001/scene.bin",
+   "spawn_x": 50.0,
+   "spawn_y": 134.0,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 33009,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map33009/pc33009-festivals-20261123-v001/scene.bin",
+   "spawn_x": 81.0,
+   "spawn_y": 78.0,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 41081,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map41081/pc41081-festivals-20261123-v001/scene.bin",
+   "spawn_x": 52.0,
+   "spawn_y": 66.0,
    "spawn_z": 0.0
   }
  ]

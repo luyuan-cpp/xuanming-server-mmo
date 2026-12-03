@@ -120,7 +120,7 @@ CreateBattleRequest Request(bool withPet = false, uint32_t enemyCount = 2) {
         auto* pet = request.mutable_players(0)->add_pets();
         pet->set_pet_id(1001);
         pet->set_owner_player_id(kOwner);
-        pet->set_pet_table_id(1);
+        pet->set_pet_table_id(6);
         pet->set_level(30);
         pet->set_max_health(10000);
         pet->set_max_mana(1000);

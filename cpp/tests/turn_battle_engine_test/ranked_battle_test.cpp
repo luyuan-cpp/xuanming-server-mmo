@@ -67,8 +67,8 @@ CreateBattleRequest MakeRanked1v1Request(uint64_t seed, uint32_t battleConfigId 
         pet->set_pet_id(0);
         pet->set_competitive_temporary(true);
         pet->set_owner_player_id(pid);
-        pet->set_pet_table_id(2);
-        pet->set_combat_pet_table_id(2);
+        pet->set_pet_table_id(12);
+        pet->set_combat_pet_table_id(12);
         pet->set_pet_name("DefaultPet");
         pet->set_level(30);
         pet->set_max_health(2000);
@@ -799,7 +799,7 @@ TEST(RankedBattleTest, TacticalPrepFormalRankedSwapSealAndPetPrivacyAndLockIn) {
     *p1->add_available_season_seals() = seal101;
     *p1->add_available_season_seals() = seal103;
     *p1->add_pets() = makePet(5001, 101, 6, "绛铃", 3000, 260);
-    *p1->add_standby_pets() = makePet(5002, 101, 2, "石灵", 5500, 140);
+    *p1->add_standby_pets() = makePet(5002, 101, 12, "苍嶂麟", 5500, 140);
 
     auto* p2 = req.add_players();
     p2->set_player_id(201);
@@ -814,7 +814,7 @@ TEST(RankedBattleTest, TacticalPrepFormalRankedSwapSealAndPetPrivacyAndLockIn) {
     *p2->mutable_equipment_effects()->mutable_season_seal() = seal101;
     *p2->add_available_season_seals() = seal101;
     *p2->add_available_season_seals() = seal103;
-    *p2->add_pets() = makePet(6001, 201, 3, "金猊", 3200, 280);
+    *p2->add_pets() = makePet(6001, 201, 18, "绯耳灵", 3200, 280);
 
     TurnBattleEngine engine(data);
     ASSERT_TRUE(engine.Initialize(req));
@@ -861,7 +861,7 @@ TEST(RankedBattleTest, TacticalPrepFormalRankedSwapSealAndPetPrivacyAndLockIn) {
     EXPECT_EQ(engine.UpdateBattlePrep(101, 999, 0, false), kInvalidParameter);
     EXPECT_EQ(engine.UpdateBattlePrep(101, 0, 6001, false), kInvalidParameter);
 
-    // 101 临场切换固阵守印 + 石灵并锁定；锁定后禁止再改，重复锁定幂等。
+    // 101 临场切换固阵守印 + 苍嶂麟并锁定；锁定后禁止再改，重复锁定幂等。
     BattlePrepState prepOut;
     ASSERT_EQ(engine.UpdateBattlePrep(101, 103, 5002, true, &prepOut), 0u);
     ASSERT_EQ(prepOut.team_states_size(), 1);
@@ -878,7 +878,7 @@ TEST(RankedBattleTest, TacticalPrepFormalRankedSwapSealAndPetPrivacyAndLockIn) {
     ASSERT_TRUE(engine.FinalizePrepPhase());
     EXPECT_FALSE(engine.IsInPrepPhase());
 
-    // 验证亮牌后的最终阵容：101 赛季印为 103，宝宝原地换为石灵(5002)并保留原局内号与阵位。
+    // 验证亮牌后的最终阵容：101 赛季印为 103，宝宝原地换为苍嶂麟(5002)并保留原局内号与阵位。
     const auto postSnap = engine.BuildStateSnapshot();
     EXPECT_FALSE(postSnap.has_prep_state());
     EXPECT_FALSE(postSnap.pending_actor_ids().empty());
@@ -894,7 +894,7 @@ TEST(RankedBattleTest, TacticalPrepFormalRankedSwapSealAndPetPrivacyAndLockIn) {
             EXPECT_EQ(a.actor_id(), initialPetActorId);
             EXPECT_EQ(a.formation_slot(), initialPetSlot);
             EXPECT_EQ(a.pet_id(), 5002u);
-            EXPECT_EQ(a.pet_table_id(), 2u);
+            EXPECT_EQ(a.pet_table_id(), 12u);
             EXPECT_EQ(a.max_health(), 5500u);
         }
     }
@@ -1137,7 +1137,7 @@ TEST(RankedBattleTest, MidBattleSummonPetPrepSwapRound2UnlockOnceAndPrivacy) {
     p1->set_physical_attack(300);
     p1->set_defense(120);
     *p1->add_pets() = makePet(5001, 101, 6, "绛铃", 3000, 150);
-    *p1->add_standby_pets() = makePet(5002, 101, 2, "石灵", 5500, 140);
+    *p1->add_standby_pets() = makePet(5002, 101, 12, "苍嶂麟", 5500, 140);
     *p1->add_standby_pets() = makePet(5003, 101, 8, "桂灯童", 6200, 110);
 
     auto* p2 = req.add_players();
@@ -1149,7 +1149,7 @@ TEST(RankedBattleTest, MidBattleSummonPetPrepSwapRound2UnlockOnceAndPrivacy) {
     p2->mutable_base_attributes()->set_speed(190);
     p2->set_physical_attack(300);
     p2->set_defense(120);
-    *p2->add_pets() = makePet(6001, 201, 3, "金猊", 3200, 160);
+    *p2->add_pets() = makePet(6001, 201, 18, "绯耳灵", 3200, 160);
 
     TurnBattleEngine engine(data);
     ASSERT_TRUE(engine.Initialize(req));
@@ -1320,8 +1320,8 @@ TEST(RankedBattleTest, MidBattleSummonPetDisabledInFreePresetAndPreservedWhenStu
         auto* sb = req.mutable_players(0)->add_standby_pets();
         sb->set_pet_id(7002);
         sb->set_owner_player_id(101);
-        sb->set_pet_table_id(2);
-        sb->set_pet_name("玄石");
+        sb->set_pet_table_id(12);
+        sb->set_pet_name("苍嶂麟");
         sb->set_level(30);
         sb->set_max_health(4000);
         sb->mutable_base_attributes()->set_health(4000);
@@ -1765,7 +1765,7 @@ TEST(RankedBattleTest, RivalryPrepRedactionRevengeAndFeaturedBuildSnapshot) {
     *p1->add_available_season_seals() = seal101;
     *p1->add_available_season_seals() = seal103;
     *p1->add_pets() = makePet(5001, 101, 6, "绛铃");
-    *p1->add_standby_pets() = makePet(5002, 101, 2, "石灵");
+    *p1->add_standby_pets() = makePet(5002, 101, 12, "苍嶂麟");
 
     auto* p2 = req.add_players();
     p2->set_player_id(201);
@@ -1804,7 +1804,7 @@ TEST(RankedBattleTest, RivalryPrepRedactionRevengeAndFeaturedBuildSnapshot) {
     engine.FillPrepStateForViewer(obs, 0, 999);
     EXPECT_EQ(obs.prep_state().self_rivalries_size(), 0);
 
-    // 101 变阵换 103 赛季印 + 5002 石灵(tableId=2)并锁定，首回合击杀 201 完成雪耻复仇。
+    // 101 变阵换 103 赛季印 + 5002 苍嶂麟(tableId=12)并锁定，首回合击杀 201 完成雪耻复仇。
     ASSERT_EQ(engine.UpdateBattlePrep(101, 103, 5002, true), 0u);
     ASSERT_EQ(engine.UpdateBattlePrep(201, 0, 0, true), 0u);
     ASSERT_TRUE(engine.FinalizePrepPhase());
@@ -1821,7 +1821,7 @@ TEST(RankedBattleTest, RivalryPrepRedactionRevengeAndFeaturedBuildSnapshot) {
     EXPECT_EQ(settleA.revenged_wins_after(), 2u);
     EXPECT_EQ(settleA.revenged_losses_after(), 2u);
     EXPECT_EQ(settleA.final_season_seal_id(), 103u);
-    EXPECT_EQ(settleA.starter_pet_table_id(), 2u);
+    EXPECT_EQ(settleA.starter_pet_table_id(), 12u);
     EXPECT_EQ(settleA.player_display_name(), "青云");
     ASSERT_GE(settleA.core_skill_ids_size(), 2);
     EXPECT_EQ(settleA.core_skill_ids(0), 10002u);
