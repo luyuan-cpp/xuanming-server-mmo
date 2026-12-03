@@ -8,6 +8,7 @@ import (
 	"chat/internal/authority"
 	"chat/internal/constants"
 	chatpb "proto/chat"
+	"shared/localization"
 
 	"github.com/stretchr/testify/require"
 )
@@ -32,8 +33,9 @@ func TestPublishSystemWorldNoticeWhitelistAndDedup(t *testing.T) {
 	require.False(t, resp.GetDeduplicated())
 	require.Equal(t, 1, spy.notices)
 	require.Len(t, pusher.pushed, 1)
-	require.Contains(t, pusher.pushed[0].GetContent(), "金帖生死状")
-	require.Contains(t, pusher.pushed[0].GetContent(), "3V3")
+	require.Equal(t,
+		localization.Encode(localization.ServerNoticeJianghuDuelStartGoldTeam, "青风剑客", "墨渊", "3", "3"),
+		pusher.pushed[0].GetContent())
 	require.NotContains(t, pusher.pushed[0].GetContent(), "\n")
 
 	// 2. 幂等重放：不重复广播世界频道。

@@ -25,18 +25,22 @@ namespace MmorpgClient.Localization.Generated {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "ChFsb2NhbGVfcGFjay5wcm90bxIWbW1vcnBnLmxvY2FsaXphdGlvbi52MSIr",
-            "Cg9Mb2NhbGVUZXh0RW50cnkSCgoCaWQYASABKA0SDAoEdGV4dBgCIAEoCSKy",
-            "AQoKTG9jYWxlUGFjaxIVCg1sYW5ndWFnZV9jb2RlGAEgASgJEhYKDmZvcm1h",
-            "dF92ZXJzaW9uGAIgASgNEjkKCHVpX3RleHRzGAMgAygLMicubW1vcnBnLmxv",
-            "Y2FsaXphdGlvbi52MS5Mb2NhbGVUZXh0RW50cnkSOgoJdGlwX3RleHRzGAQg",
-            "AygLMicubW1vcnBnLmxvY2FsaXphdGlvbi52MS5Mb2NhbGVUZXh0RW50cnlC",
-            "JqoCI01tb3JwZ0NsaWVudC5Mb2NhbGl6YXRpb24uR2VuZXJhdGVkYgZwcm90",
-            "bzM="));
+            "Cg9Mb2NhbGVUZXh0RW50cnkSCgoCaWQYASABKA0SDAoEdGV4dBgCIAEoCSJW",
+            "Cg5UYWJsZVRleHRFbnRyeRISCgp0YWJsZV9uYW1lGAEgASgJEg4KBnJvd19p",
+            "ZBgCIAEoDRISCgpmaWVsZF9uYW1lGAMgASgJEgwKBHRleHQYBCABKAki7wEK",
+            "CkxvY2FsZVBhY2sSFQoNbGFuZ3VhZ2VfY29kZRgBIAEoCRIWCg5mb3JtYXRf",
+            "dmVyc2lvbhgCIAEoDRI5Cgh1aV90ZXh0cxgDIAMoCzInLm1tb3JwZy5sb2Nh",
+            "bGl6YXRpb24udjEuTG9jYWxlVGV4dEVudHJ5EjoKCXRpcF90ZXh0cxgEIAMo",
+            "CzInLm1tb3JwZy5sb2NhbGl6YXRpb24udjEuTG9jYWxlVGV4dEVudHJ5EjsK",
+            "C3RhYmxlX3RleHRzGAUgAygLMiYubW1vcnBnLmxvY2FsaXphdGlvbi52MS5U",
+            "YWJsZVRleHRFbnRyeUImqgIjTW1vcnBnQ2xpZW50LkxvY2FsaXphdGlvbi5H",
+            "ZW5lcmF0ZWRiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::MmorpgClient.Localization.Generated.LocaleTextEntry), global::MmorpgClient.Localization.Generated.LocaleTextEntry.Parser, new[]{ "Id", "Text" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::MmorpgClient.Localization.Generated.LocalePack), global::MmorpgClient.Localization.Generated.LocalePack.Parser, new[]{ "LanguageCode", "FormatVersion", "UiTexts", "TipTexts" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::MmorpgClient.Localization.Generated.TableTextEntry), global::MmorpgClient.Localization.Generated.TableTextEntry.Parser, new[]{ "TableName", "RowId", "FieldName", "Text" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::MmorpgClient.Localization.Generated.LocalePack), global::MmorpgClient.Localization.Generated.LocalePack.Parser, new[]{ "LanguageCode", "FormatVersion", "UiTexts", "TipTexts", "TableTexts" }, null, null, null, null)
           }));
     }
     #endregion
@@ -279,6 +283,315 @@ namespace MmorpgClient.Localization.Generated {
   }
 
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class TableTextEntry : pb::IMessage<TableTextEntry>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<TableTextEntry> _parser = new pb::MessageParser<TableTextEntry>(() => new TableTextEntry());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<TableTextEntry> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::MmorpgClient.Localization.Generated.LocalePackReflection.Descriptor.MessageTypes[1]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TableTextEntry() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TableTextEntry(TableTextEntry other) : this() {
+      tableName_ = other.tableName_;
+      rowId_ = other.rowId_;
+      fieldName_ = other.fieldName_;
+      text_ = other.text_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public TableTextEntry Clone() {
+      return new TableTextEntry(this);
+    }
+
+    /// <summary>Field number for the "table_name" field.</summary>
+    public const int TableNameFieldNumber = 1;
+    private string tableName_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string TableName {
+      get { return tableName_; }
+      set {
+        tableName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "row_id" field.</summary>
+    public const int RowIdFieldNumber = 2;
+    private uint rowId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint RowId {
+      get { return rowId_; }
+      set {
+        rowId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "field_name" field.</summary>
+    public const int FieldNameFieldNumber = 3;
+    private string fieldName_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string FieldName {
+      get { return fieldName_; }
+      set {
+        fieldName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "text" field.</summary>
+    public const int TextFieldNumber = 4;
+    private string text_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Text {
+      get { return text_; }
+      set {
+        text_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as TableTextEntry);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(TableTextEntry other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (TableName != other.TableName) return false;
+      if (RowId != other.RowId) return false;
+      if (FieldName != other.FieldName) return false;
+      if (Text != other.Text) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (TableName.Length != 0) hash ^= TableName.GetHashCode();
+      if (RowId != 0) hash ^= RowId.GetHashCode();
+      if (FieldName.Length != 0) hash ^= FieldName.GetHashCode();
+      if (Text.Length != 0) hash ^= Text.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (TableName.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(TableName);
+      }
+      if (RowId != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(RowId);
+      }
+      if (FieldName.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(FieldName);
+      }
+      if (Text.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(Text);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (TableName.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(TableName);
+      }
+      if (RowId != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(RowId);
+      }
+      if (FieldName.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(FieldName);
+      }
+      if (Text.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(Text);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (TableName.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(TableName);
+      }
+      if (RowId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(RowId);
+      }
+      if (FieldName.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(FieldName);
+      }
+      if (Text.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Text);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(TableTextEntry other) {
+      if (other == null) {
+        return;
+      }
+      if (other.TableName.Length != 0) {
+        TableName = other.TableName;
+      }
+      if (other.RowId != 0) {
+        RowId = other.RowId;
+      }
+      if (other.FieldName.Length != 0) {
+        FieldName = other.FieldName;
+      }
+      if (other.Text.Length != 0) {
+        Text = other.Text;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            TableName = input.ReadString();
+            break;
+          }
+          case 16: {
+            RowId = input.ReadUInt32();
+            break;
+          }
+          case 26: {
+            FieldName = input.ReadString();
+            break;
+          }
+          case 34: {
+            Text = input.ReadString();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            TableName = input.ReadString();
+            break;
+          }
+          case 16: {
+            RowId = input.ReadUInt32();
+            break;
+          }
+          case 26: {
+            FieldName = input.ReadString();
+            break;
+          }
+          case 34: {
+            Text = input.ReadString();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class LocalePack : pb::IMessage<LocalePack>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
@@ -293,7 +606,7 @@ namespace MmorpgClient.Localization.Generated {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::MmorpgClient.Localization.Generated.LocalePackReflection.Descriptor.MessageTypes[1]; }
+      get { return global::MmorpgClient.Localization.Generated.LocalePackReflection.Descriptor.MessageTypes[2]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -317,6 +630,7 @@ namespace MmorpgClient.Localization.Generated {
       formatVersion_ = other.formatVersion_;
       uiTexts_ = other.uiTexts_.Clone();
       tipTexts_ = other.tipTexts_.Clone();
+      tableTexts_ = other.tableTexts_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -372,6 +686,17 @@ namespace MmorpgClient.Localization.Generated {
       get { return tipTexts_; }
     }
 
+    /// <summary>Field number for the "table_texts" field.</summary>
+    public const int TableTextsFieldNumber = 5;
+    private static readonly pb::FieldCodec<global::MmorpgClient.Localization.Generated.TableTextEntry> _repeated_tableTexts_codec
+        = pb::FieldCodec.ForMessage(42, global::MmorpgClient.Localization.Generated.TableTextEntry.Parser);
+    private readonly pbc::RepeatedField<global::MmorpgClient.Localization.Generated.TableTextEntry> tableTexts_ = new pbc::RepeatedField<global::MmorpgClient.Localization.Generated.TableTextEntry>();
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::MmorpgClient.Localization.Generated.TableTextEntry> TableTexts {
+      get { return tableTexts_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -391,6 +716,7 @@ namespace MmorpgClient.Localization.Generated {
       if (FormatVersion != other.FormatVersion) return false;
       if(!uiTexts_.Equals(other.uiTexts_)) return false;
       if(!tipTexts_.Equals(other.tipTexts_)) return false;
+      if(!tableTexts_.Equals(other.tableTexts_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -402,6 +728,7 @@ namespace MmorpgClient.Localization.Generated {
       if (FormatVersion != 0) hash ^= FormatVersion.GetHashCode();
       hash ^= uiTexts_.GetHashCode();
       hash ^= tipTexts_.GetHashCode();
+      hash ^= tableTexts_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -430,6 +757,7 @@ namespace MmorpgClient.Localization.Generated {
       }
       uiTexts_.WriteTo(output, _repeated_uiTexts_codec);
       tipTexts_.WriteTo(output, _repeated_tipTexts_codec);
+      tableTexts_.WriteTo(output, _repeated_tableTexts_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -450,6 +778,7 @@ namespace MmorpgClient.Localization.Generated {
       }
       uiTexts_.WriteTo(ref output, _repeated_uiTexts_codec);
       tipTexts_.WriteTo(ref output, _repeated_tipTexts_codec);
+      tableTexts_.WriteTo(ref output, _repeated_tableTexts_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -468,6 +797,7 @@ namespace MmorpgClient.Localization.Generated {
       }
       size += uiTexts_.CalculateSize(_repeated_uiTexts_codec);
       size += tipTexts_.CalculateSize(_repeated_tipTexts_codec);
+      size += tableTexts_.CalculateSize(_repeated_tableTexts_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -488,6 +818,7 @@ namespace MmorpgClient.Localization.Generated {
       }
       uiTexts_.Add(other.uiTexts_);
       tipTexts_.Add(other.tipTexts_);
+      tableTexts_.Add(other.tableTexts_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -523,6 +854,10 @@ namespace MmorpgClient.Localization.Generated {
             tipTexts_.AddEntriesFrom(input, _repeated_tipTexts_codec);
             break;
           }
+          case 42: {
+            tableTexts_.AddEntriesFrom(input, _repeated_tableTexts_codec);
+            break;
+          }
         }
       }
     #endif
@@ -556,6 +891,10 @@ namespace MmorpgClient.Localization.Generated {
           }
           case 34: {
             tipTexts_.AddEntriesFrom(ref input, _repeated_tipTexts_codec);
+            break;
+          }
+          case 42: {
+            tableTexts_.AddEntriesFrom(ref input, _repeated_tableTexts_codec);
             break;
           }
         }

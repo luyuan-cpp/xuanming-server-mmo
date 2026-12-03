@@ -111,10 +111,18 @@ def build_sandbox_config(out_dir: Path, protoc: Path | None = None) -> Path:
     loc_cur = raw.get("localization")
     loc_old = orig.get("localization")
     if isinstance(loc_cur, dict) and isinstance(loc_old, dict):
-        for key in ("source_dir", "tip_overlay_file"):
+        for key in ("source_dir", "tip_overlay_file", "table_overlay_file"):
             if loc_old.get(key):
                 loc_cur[key] = absolute(loc_old[key])
-        for key in ("proto_dir", "proto_python_output_dir", "csharp_code_dir", "client_binary_dir"):
+        for key in (
+            "proto_dir",
+            "proto_python_output_dir",
+            "csharp_code_dir",
+            "go_server_code_dir",
+            "cpp_server_code_dir",
+            "java_server_code_dir",
+            "client_binary_dir",
+        ):
             rel = loc_old.get(key)
             if rel:
                 loc_cur[key] = str(gen / Path(str(rel)).as_posix().split("generated/", 1)[-1])

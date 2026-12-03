@@ -312,6 +312,73 @@ class LocalizationGenTests(unittest.TestCase):
             with self.assertRaisesRegex(LocalizationError, "在 Tip.xlsx 中不存在"):
                 validate_localization(cfg)
 
+    def test_table_text_and_server_text_ids_generation(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            cfg = _make_cfg(root, with_tip=False)
+            cfg.localization.table_overlay_file = cfg.localization.source_dir / "TableText.xlsx"
+            cfg.localization.go_server_code_dir = cfg.generated_dir / "code" / "localization" / "go"
+            cfg.localization.cpp_server_code_dir = cfg.generated_dir / "code" / "localization" / "cpp"
+            cfg.localization.java_server_code_dir = cfg.generated_dir / "code" / "localization" / "java"
+
+            _write_ui_xlsx(
+                cfg.localization.source_dir / "ServerText.xlsx",
+                [
+                    [200001, "SERVER_NOTICE_TEST", "Server", "系统公告：{0}", "System Notice: {0}", "测试公告"],
+                ],
+            )
+            wb_tbl = openpyxl.Workbook()
+            ws_tbl = wb_tbl.active
+            ws_tbl.title = "TableText"
+            ws_tbl.append(["table_name", "row_id", "field_name", "zh_cn", "en", "comment"])
+            ws_tbl.append(["表名", "主键", "字段", "中文", "英文", "备注"])
+            ws_tbl.append(["Pet", 6, "name", "绛铃", "Crimson Bell", ""])
+            ws_tbl.append(["Item", 101, "description", "测试道具描述", "", ""])
+            wb_tbl.save(cfg.localization.table_overlay_file)
+
+            data = validate_localization(cfg)
+            self.assertIsNotNone(data)
+            generate_localization(cfg, data)
+
+            applier_cs = (cfg.localization.csharp_code_dir / "TableLocalizationApplier.cs").read_text(encoding="utf-8")
+            self.assertIn("PetTableManager.Instance.FindAll()", applier_cs)
+            self.assertIn("row.Name = v_name;", applier_cs)
+            self.assertIn("ItemTableManager.Instance.FindAll()", applier_cs)
+            self.assertIn("row.Description = v_description;", applier_cs)
+
+            go_code = (cfg.localization.go_server_code_dir / "server_text_ids.go").read_text(encoding="utf-8")
+            cpp_code = (cfg.localization.cpp_server_code_dir / "server_text_ids.h").read_text(encoding="utf-8")
+            java_code = (cfg.localization.java_server_code_dir / "ServerTextIds.java").read_text(encoding="utf-8")
+            self.assertIn("ServerNoticeTest uint32 = 200001", go_code)
+            self.assertIn("kServerNoticeTest = 200001u", cpp_code)
+            self.assertIn("SERVER_NOTICE_TEST = 200001", java_code)
+
+            manifest = json.loads((cfg.localization.client_binary_dir / "locale_manifest.json").read_text(encoding="utf-8"))
+            en_meta = next(x for x in manifest["languages"] if x["code"] == "en")
+            self.assertEqual(en_meta["table_total"], 2)
+            self.assertEqual(en_meta["table_translated"], 1)
+            self.assertEqual(en_meta["table_fallback_count"], 1)
+
+    def test_table_text_rejects_duplicate_cell_and_banned_phrase(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            cfg = _make_cfg(root, with_tip=False)
+            cfg.localization.table_overlay_file = cfg.localization.source_dir / "TableText.xlsx"
+            _write_ui_xlsx(
+                cfg.localization.source_dir / "UiText.xlsx",
+                [[100001, "COMMON_OK", "Common", "确定", "OK", ""]],
+            )
+            wb_tbl = openpyxl.Workbook()
+            ws_tbl = wb_tbl.active
+            ws_tbl.append(["table_name", "row_id", "field_name", "zh_cn", "en", "comment"])
+            ws_tbl.append(["表名", "主键", "字段", "中文", "英文", "备注"])
+            ws_tbl.append(["Pet", 6, "name", "绛铃", "Crimson Bell", ""])
+            ws_tbl.append(["Pet", 6, "name", "重复行", "Dup", ""])
+            wb_tbl.save(cfg.localization.table_overlay_file)
+
+            with self.assertRaisesRegex(LocalizationError, "重复表单元格"):
+                validate_localization(cfg)
+
 
 if __name__ == "__main__":
     unittest.main()

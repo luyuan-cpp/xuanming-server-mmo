@@ -11,6 +11,7 @@ import (
 	matchpb "proto/match"
 	tablepb "shared/generated/pb/table"
 	"shared/generated/table"
+	"shared/localization"
 )
 
 const (
@@ -273,14 +274,22 @@ const (
 	maxRewardMailBodyRune  = 4096
 )
 
-// RewardMailText 返回结算时冻结进奖励行的领奖邮件标题与正文:取配表,空则缺省文案。
-// 只在写奖励行时调用;领奖重发读行里冻结的值,不再读配表(群仙问道赛设计 V1 第七节,数据覆写审计 r2 第 4 轮)。
+// RewardMailText 返回结算时冻结进奖励行的领奖邮件标题与正文:
+// 配表已填且行 ID 有效时编码为跨语种表单元格令牌（@@i18n:tbl:TournamentReward:<id>:mail_title），
+// 空则回退缺省文案。只在写奖励行时调用;领奖重发读行里冻结的值(群仙问道赛设计 V1 第七节)。
 func RewardMailText(r *tablepb.TournamentRewardTable) (title, body string) {
-	title, body = r.GetMailTitle(), r.GetMailBody()
-	if title == "" {
+	if r.GetId() > 0 && r.GetMailTitle() != "" {
+		title = localization.EncodeTable("TournamentReward", r.GetId(), "mail_title")
+	} else if r.GetMailTitle() != "" {
+		title = r.GetMailTitle()
+	} else {
 		title = defaultRewardMailTitle
 	}
-	if body == "" {
+	if r.GetId() > 0 && r.GetMailBody() != "" {
+		body = localization.EncodeTable("TournamentReward", r.GetId(), "mail_body")
+	} else if r.GetMailBody() != "" {
+		body = r.GetMailBody()
+	} else {
 		body = defaultRewardMailBody
 	}
 	return title, body

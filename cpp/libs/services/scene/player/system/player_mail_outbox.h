@@ -29,6 +29,7 @@
 #include <vector>
 
 #include "entt/src/entt/entity/entity.hpp"
+#include "localization/server_text_ids.h"
 #include "mail_outbox_rules.h"
 
 namespace prometheus_text
@@ -48,11 +49,14 @@ public:
 	// 一封在途超过「调用期限(grpc_call_deadline::Get(MailNodeService))+ 2 秒」还没回,当作结果未知、按退避再寄
 	// (GrpcDone 契约本该在期限内以失败完成,这只兜底)。迟到的回答若是寄到了照样删条目。
 	static constexpr uint64_t kInFlightLostMarginMs = 2000;
-	// 战斗结算改投的标题与正文(玩家可见)。改它们只影响之后新建的条目:已有条目存着自己的原文。
-	static constexpr const char* kBattleOverflowTitle = "战斗奖励";
-	static constexpr const char* kBattleOverflowBody = "背包已满,本场战斗获得的物品改由邮件发放,请腾出背包空位后领取附件。";
-	// 跨节点/离线名匠代打净分成邮件的默认标题。
-	static constexpr const char* kCraftProxyFeeTitle = "名匠代打分成";
+	// 战斗结算改投的多语言标题与正文令牌(玩家可见，由客户端按当前语种实时渲染)。改它们只影响之后新建的条目。
+	static_assert(localization::kServerMailBattleOverflowTitle == 201003u, "ServerText.xlsx ID mismatch");
+	static_assert(localization::kServerMailBattleOverflowBody == 201004u, "ServerText.xlsx ID mismatch");
+	static_assert(localization::kServerMailCraftProxyFeeTitle == 201005u, "ServerText.xlsx ID mismatch");
+	static constexpr const char* kBattleOverflowTitle = "@@i18n:201003";
+	static constexpr const char* kBattleOverflowBody = "@@i18n:201004";
+	// 跨节点/离线名匠代打净分成邮件的多语言标题令牌。
+	static constexpr const char* kCraftProxyFeeTitle = "@@i18n:201005";
 
 	// 一封备好的待寄邮件(还没写进存档)。
 	struct PreparedMail

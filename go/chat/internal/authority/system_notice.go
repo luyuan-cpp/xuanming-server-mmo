@@ -5,13 +5,14 @@ import (
 	"crypto/sha256"
 	"database/sql"
 	"errors"
-	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
 
 	chatpb "proto/chat"
+	"shared/localization"
 
 	"github.com/go-sql-driver/mysql"
 	"google.golang.org/protobuf/proto"
@@ -67,39 +68,41 @@ func RenderSystemWorldNotice(in *chatpb.PublishSystemWorldNoticeRequest) (string
 	switch in.GetTemplateId() {
 	case chatpb.SystemWorldNoticeTemplate_SYSTEM_WORLD_NOTICE_JIANGHU_DUEL_START_SILVER:
 		if teamSize <= 1 {
-			return fmt.Sprintf("【天墉生死擂】%s 向 %s 下达江湖战书，点击观战！", actorA, actorB), true
+			return localization.Encode(localization.ServerNoticeJianghuDuelStartSilver1v1, actorA, actorB), true
 		}
-		return fmt.Sprintf("【天墉生死擂】%s 向 %s 下达江湖战书（%dV%d），点击观战！", actorA, actorB, teamSize, teamSize), true
+		ts := strconv.FormatUint(uint64(teamSize), 10)
+		return localization.Encode(localization.ServerNoticeJianghuDuelStartSilverTeam, actorA, actorB, ts, ts), true
 	case chatpb.SystemWorldNoticeTemplate_SYSTEM_WORLD_NOTICE_JIANGHU_DUEL_START_GOLD:
 		if teamSize <= 1 {
-			return fmt.Sprintf("【金帖生死状】%s 向 %s 掷出金帖生死状，名动天墉，点击观战！", actorA, actorB), true
+			return localization.Encode(localization.ServerNoticeJianghuDuelStartGold1v1, actorA, actorB), true
 		}
-		return fmt.Sprintf("【金帖生死状】%s 向 %s 掷出金帖生死状（%dV%d），名动天墉，点击观战！", actorA, actorB, teamSize, teamSize), true
+		ts := strconv.FormatUint(uint64(teamSize), 10)
+		return localization.Encode(localization.ServerNoticeJianghuDuelStartGoldTeam, actorA, actorB, ts, ts), true
 	case chatpb.SystemWorldNoticeTemplate_SYSTEM_WORLD_NOTICE_JIANGHU_DUEL_WIN_SILVER:
 		if rounds == 0 {
 			rounds = 1
 		}
-		return fmt.Sprintf("【天墉生死擂】%s 历经 %d 回合击败 %s，略胜一筹！", actorA, rounds, actorB), true
+		return localization.Encode(localization.ServerNoticeJianghuDuelWinSilver, actorA, strconv.FormatUint(uint64(rounds), 10), actorB), true
 	case chatpb.SystemWorldNoticeTemplate_SYSTEM_WORLD_NOTICE_JIANGHU_DUEL_WIN_GOLD:
 		if rounds == 0 {
 			rounds = 1
 		}
-		return fmt.Sprintf("【金帖生死状】%s 历经 %d 回合大破 %s，快意恩仇！", actorA, rounds, actorB), true
+		return localization.Encode(localization.ServerNoticeJianghuDuelWinGold, actorA, strconv.FormatUint(uint64(rounds), 10), actorB), true
 	case chatpb.SystemWorldNoticeTemplate_SYSTEM_WORLD_NOTICE_JIANGHU_DUEL_DRAW:
 		if rounds == 0 {
 			rounds = 1
 		}
-		return fmt.Sprintf("【天墉生死擂】%s 与 %s 大战 %d 回合难分胜负，各自收剑！", actorA, actorB, rounds), true
+		return localization.Encode(localization.ServerNoticeJianghuDuelDraw, actorA, actorB, strconv.FormatUint(uint64(rounds), 10)), true
 	case chatpb.SystemWorldNoticeTemplate_SYSTEM_WORLD_NOTICE_JIANGHU_DUEL_STREAK_MILESTONE:
 		if streak < 3 {
 			return "", false
 		}
-		return fmt.Sprintf("【宿敌连胜】%s 再度力克宿敌 %s，豪取 %d 连胜！", actorA, actorB, streak), true
+		return localization.Encode(localization.ServerNoticeJianghuDuelStreakMilestone, actorA, actorB, strconv.FormatUint(uint64(streak), 10)), true
 	case chatpb.SystemWorldNoticeTemplate_SYSTEM_WORLD_NOTICE_JIANGHU_DUEL_STREAK_BROKEN:
 		if streak < 3 {
 			return "", false
 		}
-		return fmt.Sprintf("【快意雪耻】%s 终结了宿敌 %s 的 %d 连胜，扬眉吐气！", actorA, actorB, streak), true
+		return localization.Encode(localization.ServerNoticeJianghuDuelStreakBroken, actorA, actorB, strconv.FormatUint(uint64(streak), 10)), true
 	default:
 		return "", false
 	}

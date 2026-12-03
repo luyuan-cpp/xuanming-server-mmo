@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x11locale_pack.proto\x12\x16mmorpg.localization.v1\"+\n\x0fLocaleTextEntry\x12\n\n\x02id\x18\x01 \x01(\r\x12\x0c\n\x04text\x18\x02 \x01(\t\"\xb2\x01\n\nLocalePack\x12\x15\n\rlanguage_code\x18\x01 \x01(\t\x12\x16\n\x0e\x66ormat_version\x18\x02 \x01(\r\x12\x39\n\x08ui_texts\x18\x03 \x03(\x0b\x32\'.mmorpg.localization.v1.LocaleTextEntry\x12:\n\ttip_texts\x18\x04 \x03(\x0b\x32\'.mmorpg.localization.v1.LocaleTextEntryB&\xaa\x02#MmorpgClient.Localization.Generatedb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x11locale_pack.proto\x12\x16mmorpg.localization.v1\"+\n\x0fLocaleTextEntry\x12\n\n\x02id\x18\x01 \x01(\r\x12\x0c\n\x04text\x18\x02 \x01(\t\"V\n\x0eTableTextEntry\x12\x12\n\ntable_name\x18\x01 \x01(\t\x12\x0e\n\x06row_id\x18\x02 \x01(\r\x12\x12\n\nfield_name\x18\x03 \x01(\t\x12\x0c\n\x04text\x18\x04 \x01(\t\"\xef\x01\n\nLocalePack\x12\x15\n\rlanguage_code\x18\x01 \x01(\t\x12\x16\n\x0e\x66ormat_version\x18\x02 \x01(\r\x12\x39\n\x08ui_texts\x18\x03 \x03(\x0b\x32\'.mmorpg.localization.v1.LocaleTextEntry\x12:\n\ttip_texts\x18\x04 \x03(\x0b\x32\'.mmorpg.localization.v1.LocaleTextEntry\x12;\n\x0btable_texts\x18\x05 \x03(\x0b\x32&.mmorpg.localization.v1.TableTextEntryB&\xaa\x02#MmorpgClient.Localization.Generatedb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -34,6 +34,8 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._serialized_options = b'\252\002#MmorpgClient.Localization.Generated'
   _globals['_LOCALETEXTENTRY']._serialized_start=45
   _globals['_LOCALETEXTENTRY']._serialized_end=88
-  _globals['_LOCALEPACK']._serialized_start=91
-  _globals['_LOCALEPACK']._serialized_end=269
+  _globals['_TABLETEXTENTRY']._serialized_start=90
+  _globals['_TABLETEXTENTRY']._serialized_end=176
+  _globals['_LOCALEPACK']._serialized_start=179
+  _globals['_LOCALEPACK']._serialized_end=418
 # @@protoc_insertion_point(module_scope)

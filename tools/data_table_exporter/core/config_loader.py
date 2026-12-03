@@ -41,10 +41,11 @@ class LocalizationLanguageConfig:
 
 @dataclass
 class LocalizationConfig:
-    """Localization export settings (UI texts + Tip translations -> per-language .pb)."""
+    """Localization export settings (UI + Server + Tip + Table translations -> per-language .pb)."""
     enabled: bool = False
     source_dir: Path = field(default_factory=Path)
     tip_overlay_file: Path = field(default_factory=Path)
+    table_overlay_file: Path = field(default_factory=Path)
     data_begin_row: int = 3
     default_language: str = "zh_cn"
     languages: list[LocalizationLanguageConfig] = field(default_factory=list)
@@ -52,6 +53,9 @@ class LocalizationConfig:
     proto_python_output_dir: Path = field(default_factory=Path)
     csharp_code_dir: Path = field(default_factory=Path)
     csharp_namespace: str = "MmorpgClient.Localization"
+    go_server_code_dir: Path = field(default_factory=Path)
+    cpp_server_code_dir: Path = field(default_factory=Path)
+    java_server_code_dir: Path = field(default_factory=Path)
     client_binary_dir: Path = field(default_factory=Path)
     deploy: list[dict[str, Path]] = field(default_factory=list)
 
@@ -164,6 +168,7 @@ def _build_localization(base: Path, raw: dict) -> LocalizationConfig:
         enabled=bool(raw.get("enabled", False)),
         source_dir=_resolve(base, raw.get("source_dir")),
         tip_overlay_file=_resolve(base, raw.get("tip_overlay_file")),
+        table_overlay_file=_resolve(base, raw.get("table_overlay_file")),
         data_begin_row=int(raw.get("data_begin_row", 3)),
         default_language=str(raw.get("default_language", "zh_cn")).strip().lower(),
         languages=langs,
@@ -171,6 +176,9 @@ def _build_localization(base: Path, raw: dict) -> LocalizationConfig:
         proto_python_output_dir=_resolve(base, raw.get("proto_python_output_dir")),
         csharp_code_dir=_resolve(base, raw.get("csharp_code_dir")),
         csharp_namespace=str(raw.get("csharp_namespace", "MmorpgClient.Localization")).strip(),
+        go_server_code_dir=_resolve(base, raw.get("go_server_code_dir")),
+        cpp_server_code_dir=_resolve(base, raw.get("cpp_server_code_dir")),
+        java_server_code_dir=_resolve(base, raw.get("java_server_code_dir")),
         client_binary_dir=_resolve(base, raw.get("client_binary_dir")),
         deploy=deploy_list,
     )

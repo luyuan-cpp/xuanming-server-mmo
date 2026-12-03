@@ -471,8 +471,8 @@ uint32_t PlayerMailOutboxSystem::PrepareProxyFeePayout(entt::entity buyer, const
 	out.sourceId = clientRequestId;
 	out.netGold = netGold;
 	out.title = kCraftProxyFeeTitle;
-	out.body = "玩家 " + (buyerName.empty() ? std::to_string(buyerId) : buyerName) +
-			   " 使用了您的名匠代打摊位，扣除5%税费后净分成银两已随附件发放，请查收。";
+	const std::string buyerDisplay = buyerName.empty() ? std::to_string(buyerId) : buyerName;
+	out.body = localization::Encode(localization::kServerMailCraftProxyFeeBodyFmt, {buyerDisplay});
 	return kSuccess;
 }
 

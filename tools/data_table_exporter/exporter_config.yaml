@@ -149,11 +149,12 @@ languages:
     # （放同一个目录也能编，只是不符合 UE 的模块惯例）。
     deploy: []
 
-# --- Client UI & Tip Localization (per-language .pb packs + C# const IDs) ---
+# --- Client UI, Tip, Table & Server Mail/Notice Localization ---
 localization:
   enabled: true
   source_dir: ../../data/localization
   tip_overlay_file: ../../data/localization/TipText.xlsx
+  table_overlay_file: ../../data/localization/TableText.xlsx
   data_begin_row: 3
   default_language: zh_cn
   languages:
@@ -165,12 +166,19 @@ localization:
   proto_python_output_dir: ../../generated/code/localization/python
   csharp_code_dir: ../../generated/code/localization/csharp
   csharp_namespace: "MmorpgClient.Localization"
+  go_server_code_dir: ../../generated/code/localization/go
+  cpp_server_code_dir: ../../generated/code/localization/cpp
+  java_server_code_dir: ../../generated/code/localization/java
   client_binary_dir: ../../generated/client_localization
   deploy:
     - src: ../../generated/code/localization/csharp
       dst: ../../../mmorpg-client/Assets/Scripts/Localization/Generated
     - src: ../../generated/client_localization
       dst: ../../../mmorpg-client/Assets/StreamingAssets/Localization
+    - src: ../../generated/code/localization/go
+      dst: ../../go/shared/localization
+    - src: ../../generated/code/localization/cpp
+      dst: ../../cpp/generated/localization
 
 # --- Tables with named ID constants ---
 constant_tables: [GlobalVariable]

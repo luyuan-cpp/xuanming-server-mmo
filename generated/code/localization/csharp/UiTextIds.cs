@@ -192,5 +192,26096 @@ namespace MmorpgClient.Localization
         public const uint BATTLE_CHALLENGE_DECLINED_TOAST = 103018u;
 
 
+        // ── Server ──
+
+        /// <summary>【天墉生死擂】{0} 向 {1} 下达江湖战书，点击观战！</summary>
+        public const uint SERVER_NOTICE_JIANGHU_DUEL_START_SILVER_1V1 = 200001u;
+
+        /// <summary>【天墉生死擂】{0} 向 {1} 下达江湖战书（{2}V{3}），点击观战！</summary>
+        public const uint SERVER_NOTICE_JIANGHU_DUEL_START_SILVER_TEAM = 200002u;
+
+        /// <summary>【金帖生死状】{0} 向 {1} 掷出金帖生死状，名动天墉，点击观战！</summary>
+        public const uint SERVER_NOTICE_JIANGHU_DUEL_START_GOLD_1V1 = 200003u;
+
+        /// <summary>【金帖生死状】{0} 向 {1} 掷出金帖生死状（{2}V{3}），名动天墉，点击观战！</summary>
+        public const uint SERVER_NOTICE_JIANGHU_DUEL_START_GOLD_TEAM = 200004u;
+
+        /// <summary>【天墉生死擂】{0} 历经 {1} 回合击败 {2}，略胜一筹！</summary>
+        public const uint SERVER_NOTICE_JIANGHU_DUEL_WIN_SILVER = 200005u;
+
+        /// <summary>【金帖生死状】{0} 历经 {1} 回合大破 {2}，快意恩仇！</summary>
+        public const uint SERVER_NOTICE_JIANGHU_DUEL_WIN_GOLD = 200006u;
+
+        /// <summary>【天墉生死擂】{0} 与 {1} 大战 {2} 回合难分胜负，各自收剑！</summary>
+        public const uint SERVER_NOTICE_JIANGHU_DUEL_DRAW = 200007u;
+
+        /// <summary>【宿敌连胜】{0} 再度力克宿敌 {1}，豪取 {2} 连胜！</summary>
+        public const uint SERVER_NOTICE_JIANGHU_DUEL_STREAK_MILESTONE = 200008u;
+
+        /// <summary>【快意雪耻】{0} 终结了宿敌 {1} 的 {2} 连胜，扬眉吐气！</summary>
+        public const uint SERVER_NOTICE_JIANGHU_DUEL_STREAK_BROKEN = 200009u;
+
+        /// <summary>排行榜结算奖励</summary>
+        public const uint SERVER_MAIL_RANK_REWARD_TITLE = 201001u;
+
+        /// <summary>本期排行榜奖励已结算，请领取附件。</summary>
+        public const uint SERVER_MAIL_RANK_REWARD_BODY = 201002u;
+
+        /// <summary>战斗奖励</summary>
+        public const uint SERVER_MAIL_BATTLE_OVERFLOW_TITLE = 201003u;
+
+        /// <summary>背包已满,本场战斗获得的物品改由邮件发放,请腾出背包空位后领取附件。</summary>
+        public const uint SERVER_MAIL_BATTLE_OVERFLOW_BODY = 201004u;
+
+        /// <summary>名匠代打分成</summary>
+        public const uint SERVER_MAIL_CRAFT_PROXY_FEE_TITLE = 201005u;
+
+        /// <summary>玩家 {0} 使用了您的名匠代打摊位，扣除5%税费后净分成银两已随附件发放，请查收。</summary>
+        public const uint SERVER_MAIL_CRAFT_PROXY_FEE_BODY_FMT = 201006u;
+
+        /// <summary>帮会来信</summary>
+        public const uint SERVER_MAIL_SENDER_GUILD = 201007u;
+
+        /// <summary>系统来信</summary>
+        public const uint SERVER_MAIL_SENDER_SYSTEM = 201008u;
+
+        /// <summary>奖励来信</summary>
+        public const uint SERVER_MAIL_SENDER_REWARD = 201009u;
+
+
+        // ── Game_AfkPass ──
+
+        /// <summary>未开通</summary>
+        public const uint GAME_AFKPASS_0001 = 300001u;
+
+        /// <summary>已到期</summary>
+        public const uint GAME_AFKPASS_0002 = 300002u;
+
+        /// <summary>挂机月卡暂不出售。</summary>
+        public const uint GAME_AFKPASS_0003 = 300003u;
+
+        /// <summary>挂机月卡已到期，断线后角色不再离线托管。</summary>
+        public const uint GAME_AFKPASS_0004 = 300004u;
+
+        /// <summary>开通后，断线时角色不会在 25 秒后下线：留在原地离线托管，组队时照常跟着队长走，直到重新登录或月卡到期。</summary>
+        public const uint GAME_AFKPASS_0005 = 300005u;
+
+        /// <summary>轻享卡生效：离线托管 · 共享流派席位 {0}/7 · 集市挂单 {1} 位 · 离线摆摊 {2}h · 本周衣柜随心试穿余 {3}/{4} 次 · 阶段二胜局可交易已激活（零战力）</summary>
+        public const uint GAME_AFKPASS_0006 = 300006u;
+
+        /// <summary>开通「仙途轻享卡」解锁：离线托管 · 共享流派席位 +2 · 集市挂单 10→20 位 · 摆摊 48h→96h · 每周 3 次衣柜随心试穿 · 阶段二胜局可交易（零每日打卡、零战力）</summary>
+        public const uint GAME_AFKPASS_0007 = 300007u;
+
+        /// <summary>{0}×{1}(绑定)</summary>
+        public const uint GAME_AFKPASS_0008 = 300008u;
+
+        /// <summary>季享流光头像框</summary>
+        public const uint GAME_AFKPASS_0009 = 300009u;
+
+        /// <summary>轻享流光头像框</summary>
+        public const uint GAME_AFKPASS_0010 = 300010u;
+
+        /// <summary>开卡一次性直赠：{0} + {1}</summary>
+        public const uint GAME_AFKPASS_0011 = 300011u;
+
+        /// <summary>开卡一次性直赠：{0}</summary>
+        public const uint GAME_AFKPASS_0012 = 300012u;
+
+        /// <summary>剩余</summary>
+        public const uint GAME_AFKPASS_0013 = 300013u;
+
+        /// <summary>剩余 </summary>
+        public const uint GAME_AFKPASS_0014 = 300014u;
+
+        /// <summary>{0} 天 {1} 小时</summary>
+        public const uint GAME_AFKPASS_0015 = 300015u;
+
+        /// <summary>{0} 小时 {1} 分</summary>
+        public const uint GAME_AFKPASS_0016 = 300016u;
+
+        /// <summary>{0} 分钟</summary>
+        public const uint GAME_AFKPASS_0017 = 300017u;
+
+        /// <summary>不到 1 分钟</summary>
+        public const uint GAME_AFKPASS_0018 = 300018u;
+
+        /// <summary>挂机月卡{0}，到期后断线将不再离线托管。</summary>
+        public const uint GAME_AFKPASS_0019 = 300019u;
+
+        /// <summary>挂机月卡价格已变化，请刷新后再试。</summary>
+        public const uint GAME_AFKPASS_0020 = 300020u;
+
+        /// <summary>灵石不足，无法开通挂机月卡。可在万象阁充值灵石。</summary>
+        public const uint GAME_AFKPASS_0021 = 300021u;
+
+        /// <summary>{0}不足，无法开通挂机月卡。</summary>
+        public const uint GAME_AFKPASS_0022 = 300022u;
+
+        /// <summary>挂机月卡剩余时长已达上限，暂不能续费。</summary>
+        public const uint GAME_AFKPASS_0023 = 300023u;
+
+        /// <summary>角色当前状态不能开通挂机月卡，请稍后再试。</summary>
+        public const uint GAME_AFKPASS_0024 = 300024u;
+
+        /// <summary>挂机月卡暂时无法开通。</summary>
+        public const uint GAME_AFKPASS_0025 = 300025u;
+
+        /// <summary>背包空间不足，请至少留出空位后再开通仙途轻享卡。</summary>
+        public const uint GAME_AFKPASS_0026 = 300026u;
+
+        /// <summary>所选轻享卡套餐已更新，请刷新后再试。</summary>
+        public const uint GAME_AFKPASS_0027 = 300027u;
+
+        /// <summary>操作太快了，请稍候再试。</summary>
+        public const uint GAME_AFKPASS_0028 = 300028u;
+
+        /// <summary>服务暂时不可用，请稍后再试。</summary>
+        public const uint GAME_AFKPASS_0029 = 300029u;
+
+        /// <summary>开通失败（{0}）。</summary>
+        public const uint GAME_AFKPASS_0030 = 300030u;
+
+        /// <summary>当前服务器未开放挂机月卡。</summary>
+        public const uint GAME_AFKPASS_0031 = 300031u;
+
+        /// <summary>尚未连接到游戏。</summary>
+        public const uint GAME_AFKPASS_0032 = 300032u;
+
+        /// <summary>挂机月卡状态暂时查不到。</summary>
+        public const uint GAME_AFKPASS_0033 = 300033u;
+
+        /// <summary>正在开通…</summary>
+        public const uint GAME_AFKPASS_0034 = 300034u;
+
+        /// <summary>挂机月卡已开通。</summary>
+        public const uint GAME_AFKPASS_0035 = 300035u;
+
+        /// <summary>网络异常，开通结果未知。请重新登录后查看。</summary>
+        public const uint GAME_AFKPASS_0036 = 300036u;
+
+        /// <summary>正在保存托管设置…</summary>
+        public const uint GAME_AFKPASS_0037 = 300037u;
+
+        /// <summary>已开启：托管离队后自动回主城安全区。</summary>
+        public const uint GAME_AFKPASS_0038 = 300038u;
+
+        /// <summary>已关闭：托管离队后留在原地。</summary>
+        public const uint GAME_AFKPASS_0039 = 300039u;
+
+        /// <summary>托管设置保存失败，请稍后重试。</summary>
+        public const uint GAME_AFKPASS_0040 = 300040u;
+
+
+        // ── Game_Appearance ──
+
+        /// <summary>陆照禾</summary>
+        public const uint GAME_APPEARANCE_0001 = 300041u;
+
+        /// <summary>阿禾</summary>
+        public const uint GAME_APPEARANCE_0002 = 300042u;
+
+        /// <summary>金发带Q道童</summary>
+        public const uint GAME_APPEARANCE_0003 = 300043u;
+
+        /// <summary>母亲在归元城开面铺，祖母膝盖疼，把留灯院的钥匙交给阿禾。金葫芦里装的是井水。他记得谁吃面不放葱，却老忘了自己也能开口求人。</summary>
+        public const uint GAME_APPEARANCE_0004 = 300044u;
+
+        /// <summary>第四只碗</summary>
+        public const uint GAME_APPEARANCE_0005 = 300045u;
+
+        /// <summary>屋顶又漏了。阿禾一手举着碗，一手还端着给巷口送的面。  </summary>
+        public const uint GAME_APPEARANCE_0006 = 300046u;
+
+        /// <summary>停云扶住门框：“你还要走？”  </summary>
+        public const uint GAME_APPEARANCE_0007 = 300047u;
+
+        /// <summary>他迟疑了一下：“能替我看一会儿院子吗？”  </summary>
+        public const uint GAME_APPEARANCE_0008 = 300048u;
+
+        /// <summary>她把第四只碗往左挪了半寸：“成。回来带葱。”</summary>
+        public const uint GAME_APPEARANCE_0009 = 300049u;
+
+        /// <summary>霜见雪</summary>
+        public const uint GAME_APPEARANCE_0010 = 300050u;
+
+        /// <summary>冰剑少女</summary>
+        public const uint GAME_APPEARANCE_0011 = 300051u;
+
+        /// <summary>出身北境玄霜剑阁，剑鞘上系着半截冻裂的旧流苏。性子清冷少言，练剑从不避风雪，却会悄悄把演武台边结冰的石阶扫净，免得旁人滑倒。</summary>
+        public const uint GAME_APPEARANCE_0012 = 300052u;
+
+        /// <summary>霜阶扫雪</summary>
+        public const uint GAME_APPEARANCE_0013 = 300053u;
+
+        /// <summary>卯时的演武台结着一层薄霜，霜见雪收剑归鞘，顺手抄起廊角那把秃头竹帚。  </summary>
+        public const uint GAME_APPEARANCE_0014 = 300054u;
+
+        /// <summary>许炽揉着眼走上石阶：“你每日练完剑，还要替杂役扫地？”  </summary>
+        public const uint GAME_APPEARANCE_0015 = 300055u;
+
+        /// <summary>她头也不抬，把最后一道暗冰扫进排水沟：“昨日你踩滑，险些撞翻沈澄的茶壶。”  </summary>
+        public const uint GAME_APPEARANCE_0016 = 300056u;
+
+        /// <summary>许炽噎了一下，抓起火符烘暖石面：“那明日我早来半刻，烤干了省得你扫。”她停了停帚：“别把青石烤裂。”</summary>
+        public const uint GAME_APPEARANCE_0017 = 300057u;
+
+        /// <summary>许炽</summary>
+        public const uint GAME_APPEARANCE_0018 = 300058u;
+
+        /// <summary>小炽</summary>
+        public const uint GAME_APPEARANCE_0019 = 300059u;
+
+        /// <summary>火符少年</summary>
+        public const uint GAME_APPEARANCE_0020 = 300060u;
+
+        /// <summary>归元城南朱砂坊的学徒，衣袖总沾着洗不净的红墨。画符讲究一气呵成，常因性子太急烧焦符角，偏偏烤栗子与暖炉火候拿捏得极准。</summary>
+        public const uint GAME_APPEARANCE_0021 = 300061u;
+
+        /// <summary>焦边朱砂</summary>
+        public const uint GAME_APPEARANCE_0022 = 300062u;
+
+        /// <summary>案头摞着半尺画废的赤符，边缘全卷着焦黑的边。许炽盯着最后一笔叹气：“又收不住火。”  </summary>
+        public const uint GAME_APPEARANCE_0023 = 300063u;
+
+        /// <summary>沈澄递过一碗放凉的井水：“你下笔只想着破邪，没留半寸回旋的余地。”  </summary>
+        public const uint GAME_APPEARANCE_0024 = 300064u;
+
+        /// <summary>许炽蘸了点墨，重新压稳腕力，这一回朱砂顺着黄纸一气贯通，符尾只腾起一缕温热的细烟。  </summary>
+        public const uint GAME_APPEARANCE_0025 = 300065u;
+
+        /// <summary>他咧嘴笑起来，转身把废符拢进小炉：“不白费，正好留着给你们烤一兜糖栗子。”</summary>
+        public const uint GAME_APPEARANCE_0026 = 300066u;
+
+        /// <summary>苏青莲</summary>
+        public const uint GAME_APPEARANCE_0027 = 300067u;
+
+        /// <summary>莲花医者</summary>
+        public const uint GAME_APPEARANCE_0028 = 300068u;
+
+        /// <summary>归元城西药庐的掌勺医者，案头常年养着一钵清露青莲。诊脉细心、记性极好，谁怕苦药、谁爱忘按时换敷，她都在药包绳结上打了暗记。</summary>
+        public const uint GAME_APPEARANCE_0029 = 300069u;
+
+        /// <summary>药包双结</summary>
+        public const uint GAME_APPEARANCE_0030 = 300070u;
+
+        /// <summary>暮色沉下来，药庐最后一位扭伤脚踝的脚夫刚被送出门。苏青莲解开围裙，顺手往桌上多放了一颗话梅。  </summary>
+        public const uint GAME_APPEARANCE_0031 = 300071u;
+
+        /// <summary>林知音抱着瑶琴凑过来：“这副安神散怎么系了两道活结？”  </summary>
+        public const uint GAME_APPEARANCE_0032 = 300072u;
+
+        /// <summary>“那位阿婆眼神不好，摸见双结便知是睡前那一包。”苏青莲吹熄药炉余火，“单结的才是晨起喝的。”  </summary>
+        public const uint GAME_APPEARANCE_0033 = 300073u;
+
+        /// <summary>林知音替她拢起晒干的莲心：“难怪街坊都说，你开的药还没入口，心就先安了一半。”</summary>
+        public const uint GAME_APPEARANCE_0034 = 300074u;
+
+        /// <summary>林知音</summary>
+        public const uint GAME_APPEARANCE_0035 = 300075u;
+
+        /// <summary>天音少女</summary>
+        public const uint GAME_APPEARANCE_0036 = 300076u;
+
+        /// <summary>游历九州的抚琴弟子，随身一床七弦松木瑶琴。不爱在酒楼高台炫技，更常坐到城西药庐的竹廊下试弦，说是檐风与药香最衬清越泛音。</summary>
+        public const uint GAME_APPEARANCE_0037 = 300077u;
+
+        /// <summary>廊下试弦</summary>
+        public const uint GAME_APPEARANCE_0038 = 300078u;
+
+        /// <summary>夏雨初歇，琴弦受潮略松。林知音坐在药庐长廊下，一寸一寸调着徽位，拨出三声散音。  </summary>
+        public const uint GAME_APPEARANCE_0039 = 300079u;
+
+        /// <summary>里屋正熬药的苏青莲探出头：“方才那段慢了一拍，是换了新弦？”  </summary>
+        public const uint GAME_APPEARANCE_0040 = 300080u;
+
+        /// <summary>“不是新弦。”林知音指尖轻按七徽，看向檐下避雨的一排灰雀，“雨声太急，我放慢些，免得把它们惊飞。”  </summary>
+        public const uint GAME_APPEARANCE_0041 = 300081u;
+
+        /// <summary>廊外水珠顺着瓦当落进青莲钵，正好接上她下一记清脆的泛音。</summary>
+        public const uint GAME_APPEARANCE_0042 = 300082u;
+
+        /// <summary>桑听雨</summary>
+        public const uint GAME_APPEARANCE_0043 = 300083u;
+
+        /// <summary>竹弓少女</summary>
+        public const uint GAME_APPEARANCE_0044 = 300084u;
+
+        /// <summary>月汐湾竹器人家的女儿，想去八景岛画潮汐鸟谱。家里早备好行李，她却把船票让给了别人。竹筒里还留着旧票角，和一张没落过笔的纸。</summary>
+        public const uint GAME_APPEARANCE_0045 = 300085u;
+
+        /// <summary>没有画的那一页</summary>
+        public const uint GAME_APPEARANCE_0046 = 300086u;
+
+        /// <summary>阿禾调好了青色：“岛上的鸟脚也是青的吗？”  </summary>
+        public const uint GAME_APPEARANCE_0047 = 300087u;
+
+        /// <summary>听雨看看他摊开的画纸：“岸边这只青。岛上的……替我空一页吧。”  </summary>
+        public const uint GAME_APPEARANCE_0048 = 300088u;
+
+        /// <summary>饭后她独自走到渡口，问船家，一个人带行李该坐哪一边。</summary>
+        public const uint GAME_APPEARANCE_0049 = 300089u;
+
+        /// <summary>祝停云</summary>
+        public const uint GAME_APPEARANCE_0050 = 300090u;
+
+        /// <summary>赤枪少女</summary>
+        public const uint GAME_APPEARANCE_0051 = 300091u;
+
+        /// <summary>月汐湾摆渡人家的女儿。父亲掌舵，母亲修船，她把旧船绳编进枪穗，想挣来修船的钱，也想堂堂正正赢一场。败局册里记给自己的问题，字总是特别小。</summary>
+        public const uint GAME_APPEARANCE_0052 = 300092u;
+
+        /// <summary>纸也赢过一回</summary>
+        public const uint GAME_APPEARANCE_0053 = 300093u;
+
+        /// <summary>她连输三场回院，枪穗往砚台里滴水。  </summary>
+        public const uint GAME_APPEARANCE_0054 = 300094u;
+
+        /// <summary>沈澄写“惜败”，她说：“去掉惜字。”  </summary>
+        public const uint GAME_APPEARANCE_0055 = 300095u;
+
+        /// <summary>自己把“对手拖”划成“我又急了”。  </summary>
+        public const uint GAME_APPEARANCE_0056 = 300096u;
+
+        /// <summary>吃到半碗面，她拿筷子比了两步：“什么时候该等？”  </summary>
+        public const uint GAME_APPEARANCE_0057 = 300097u;
+
+        /// <summary>他抬眼：“昨天谁说我纸上谈兵？”  </summary>
+        public const uint GAME_APPEARANCE_0058 = 300098u;
+
+        /// <summary>“今天纸赢了。你讲。”</summary>
+        public const uint GAME_APPEARANCE_0059 = 300099u;
+
+        /// <summary>沈澄</summary>
+        public const uint GAME_APPEARANCE_0060 = 300100u;
+
+        /// <summary>水龙书生</summary>
+        public const uint GAME_APPEARANCE_0061 = 300101u;
+
+        /// <summary>常驻八景岛与归元城之间的沧澜院书生，一柄素面折扇能引水势也能记战局。待人温和有礼，爱把各家招式的破绽抄进袖珍册页，却最怕别人在茶凉前催他下棋。</summary>
+        public const uint GAME_APPEARANCE_0062 = 300102u;
+
+        /// <summary>半盏未凉</summary>
+        public const uint GAME_APPEARANCE_0063 = 300103u;
+
+        /// <summary>八景岛石亭风大，沈澄拿镇纸压住刚画好的阵势图，顺手替对面续了半盏清茶。  </summary>
+        public const uint GAME_APPEARANCE_0064 = 300104u;
+
+        /// <summary>霜见雪瞄了一眼图上密密麻麻的批注：“你连许炽收势慢半息都记下来了？”  </summary>
+        public const uint GAME_APPEARANCE_0065 = 300105u;
+
+        /// <summary>“好记性不如烂笔头。”沈澄合扇轻敲掌心，“昨日在归元城留灯院，祝姑娘拿筷子比步法，倒让我又看清两处变招。”  </summary>
+        public const uint GAME_APPEARANCE_0066 = 300106u;
+
+        /// <summary>亭外水汽漫过栏杆，他端起茶盏浅啜一口：“趁热喝吧，茶凉了，棋局就不好看了。”</summary>
+        public const uint GAME_APPEARANCE_0067 = 300107u;
+
+        /// <summary>星璇</summary>
+        public const uint GAME_APPEARANCE_0068 = 300108u;
+
+        /// <summary>星阵宗师</summary>
+        public const uint GAME_APPEARANCE_0069 = 300109u;
+
+        /// <summary>观星台守阵人，袖中星盘刻满五行生克轨迹。不以重金易道，唯认破阵历练之实；凡在五行试炼志积满十八枚战法印者，方得她亲授观星同游之约。</summary>
+        public const uint GAME_APPEARANCE_0070 = 300110u;
+
+        /// <summary>十八星印</summary>
+        public const uint GAME_APPEARANCE_0071 = 300111u;
+
+        /// <summary>观星台夜露微凉，星璇俯身拨正铜盘上最后一枚星子，抬眸望向石阶尽头。  </summary>
+        public const uint GAME_APPEARANCE_0072 = 300112u;
+
+        /// <summary>“破阵、御障、回春、易势——十八枚战法印，倒真叫你一枚不落地集齐了。”  </summary>
+        public const uint GAME_APPEARANCE_0073 = 300113u;
+
+        /// <summary>她合上星图卷轴，并未赠出半件神兵，只将一枚素净的玉星挂回腰间：“阵法在心，不在器物。这一路你走过的每一局，自己已是最好的凭据。”  </summary>
+        public const uint GAME_APPEARANCE_0074 = 300114u;
+
+        /// <summary>星盘轻转半圈，檐外星河倒映在台面水镜中：“既已过关，今夜归元城的风，便由你换副模样去看看。”</summary>
+        public const uint GAME_APPEARANCE_0075 = 300115u;
+
+        /// <summary>形象试用已到期，已自动恢复为原永久形象。</summary>
+        public const uint GAME_APPEARANCE_0076 = 300116u;
+
+        /// <summary>{0}元</summary>
+        public const uint GAME_APPEARANCE_0077 = 300117u;
+
+        /// <summary>{0}.{1:D2}元</summary>
+        public const uint GAME_APPEARANCE_0078 = 300118u;
+
+        /// <summary>{0}小时{1:D2}分{2:D2}秒</summary>
+        public const uint GAME_APPEARANCE_0079 = 300119u;
+
+        /// <summary>{0}分{1:D2}秒</summary>
+        public const uint GAME_APPEARANCE_0080 = 300120u;
+
+        /// <summary>{0}秒</summary>
+        public const uint GAME_APPEARANCE_0081 = 300121u;
+
+        /// <summary>目标形象不存在或暂未开放。</summary>
+        public const uint GAME_APPEARANCE_0082 = 300122u;
+
+        /// <summary>该形象已是当前永久形象，无需切换。</summary>
+        public const uint GAME_APPEARANCE_0083 = 300123u;
+
+        /// <summary>角色形象卡不足，请先前往官方商城购买（10元/张）。</summary>
+        public const uint GAME_APPEARANCE_0084 = 300124u;
+
+        /// <summary>该形象已免费试用过，每个形象每角色限试用 1 次。</summary>
+        public const uint GAME_APPEARANCE_0085 = 300125u;
+
+        /// <summary>当前没有正在进行中的试用形象。</summary>
+        public const uint GAME_APPEARANCE_0086 = 300126u;
+
+        /// <summary>角色当前状态暂不可变更形象，请稍后再试。</summary>
+        public const uint GAME_APPEARANCE_0087 = 300127u;
+
+        /// <summary>角色形象服务暂时不可用，请稍后再试。</summary>
+        public const uint GAME_APPEARANCE_0088 = 300128u;
+
+        /// <summary>该角色形象需通过专属玩法或活动解锁，暂不可使用形象卡兑换。</summary>
+        public const uint GAME_APPEARANCE_0089 = 300129u;
+
+        /// <summary>已拥有该角色形象，可直接免费切换，无需试用。</summary>
+        public const uint GAME_APPEARANCE_0090 = 300130u;
+
+        /// <summary>尚未拥有该外观，请先获取后再穿戴。</summary>
+        public const uint GAME_APPEARANCE_0091 = 300131u;
+
+        /// <summary>该收藏系列暂未开放补齐优惠。</summary>
+        public const uint GAME_APPEARANCE_0092 = 300132u;
+
+        /// <summary>该收藏系列已集齐，无需再次补齐。</summary>
+        public const uint GAME_APPEARANCE_0093 = 300133u;
+
+        /// <summary>系列缺失成员或补齐价格已变动，已为您刷新报价。</summary>
+        public const uint GAME_APPEARANCE_0094 = 300134u;
+
+        /// <summary>真实充值灵石不足，无法补齐（绑定灵石不可抵扣系列补齐包）。</summary>
+        public const uint GAME_APPEARANCE_0095 = 300135u;
+
+        /// <summary>仅可在天墉城或归元城安全区内施放全城同乐庆典。</summary>
+        public const uint GAME_APPEARANCE_0096 = 300136u;
+
+        /// <summary>当前分线同时进行的庆典已达 5 场上限，请稍后再放。</summary>
+        public const uint GAME_APPEARANCE_0097 = 300137u;
+
+        /// <summary>背包缺少对应的全城同乐庆典道具，请先前往百宝阁选购。</summary>
+        public const uint GAME_APPEARANCE_0098 = 300138u;
+
+        /// <summary>该全城庆典已结束或不存在。</summary>
+        public const uint GAME_APPEARANCE_0099 = 300139u;
+
+        /// <summary>您已领取过该场庆典的绑银红包。</summary>
+        public const uint GAME_APPEARANCE_0100 = 300140u;
+
+        /// <summary>角色需达到 10 级方可领取全城同乐绑银红包。</summary>
+        public const uint GAME_APPEARANCE_0101 = 300141u;
+
+        /// <summary>本周领取全城同乐绑银已达 3000 上限。</summary>
+        public const uint GAME_APPEARANCE_0102 = 300142u;
+
+        /// <summary>需成为好友满 7 天且未互拉黑，方可互赠纯外观或游历手记。</summary>
+        public const uint GAME_APPEARANCE_0103 = 300143u;
+
+        /// <summary>对方已拥有该外观或该期游历手记，无需重复赠送。</summary>
+        public const uint GAME_APPEARANCE_0104 = 300144u;
+
+        /// <summary>本周外观赠礼次数已达 5 次上限。</summary>
+        public const uint GAME_APPEARANCE_0105 = 300145u;
+
+        /// <summary>受赠目标无效或该外观暂不支持赠礼。</summary>
+        public const uint GAME_APPEARANCE_0106 = 300146u;
+
+        /// <summary>真实充值灵石不足（绑定灵石不可用于好友赠礼）。</summary>
+        public const uint GAME_APPEARANCE_0107 = 300147u;
+
+        /// <summary>赠礼报价已更新，已为您刷新价格。</summary>
+        public const uint GAME_APPEARANCE_0108 = 300148u;
+
+        /// <summary>好友赠礼服务暂时不可用，请稍后再试。</summary>
+        public const uint GAME_APPEARANCE_0109 = 300149u;
+
+        /// <summary>目标灵宠不存在或已离队，请刷新后重试。</summary>
+        public const uint GAME_APPEARANCE_0110 = 300150u;
+
+        /// <summary>请求参数无效，请刷新页面后再试。</summary>
+        public const uint GAME_APPEARANCE_0111 = 300151u;
+
+        /// <summary>操作失败（{0}）。</summary>
+        public const uint GAME_APPEARANCE_0112 = 300152u;
+
+        /// <summary>当前服务器未开放角色形象切换。</summary>
+        public const uint GAME_APPEARANCE_0113 = 300153u;
+
+        /// <summary>暂时无法获取角色形象信息。</summary>
+        public const uint GAME_APPEARANCE_0114 = 300154u;
+
+        /// <summary>正在切换角色形象…</summary>
+        public const uint GAME_APPEARANCE_0115 = 300155u;
+
+        /// <summary>已永久解锁并切换角色形象。</summary>
+        public const uint GAME_APPEARANCE_0116 = 300156u;
+
+        /// <summary>已免费切换永久形象。</summary>
+        public const uint GAME_APPEARANCE_0117 = 300157u;
+
+        /// <summary>正在开启 1 小时免费试用…</summary>
+        public const uint GAME_APPEARANCE_0118 = 300158u;
+
+        /// <summary>已开启 1 小时免费试用，到期将自动恢复原形象。</summary>
+        public const uint GAME_APPEARANCE_0119 = 300159u;
+
+        /// <summary>正在恢复原形象…</summary>
+        public const uint GAME_APPEARANCE_0120 = 300160u;
+
+        /// <summary>已恢复原永久形象。</summary>
+        public const uint GAME_APPEARANCE_0121 = 300161u;
+
+        /// <summary>网络异常，操作结果未知。请重新登录后查看。</summary>
+        public const uint GAME_APPEARANCE_0122 = 300162u;
+
+        /// <summary>当前服务器暂未开放灵宠幻化。</summary>
+        public const uint GAME_APPEARANCE_0123 = 300163u;
+
+        /// <summary>请选择有效的灵宠。</summary>
+        public const uint GAME_APPEARANCE_0124 = 300164u;
+
+        /// <summary>正在恢复灵宠原形…</summary>
+        public const uint GAME_APPEARANCE_0125 = 300165u;
+
+        /// <summary>正在穿戴灵宠幻化…</summary>
+        public const uint GAME_APPEARANCE_0126 = 300166u;
+
+        /// <summary>正在解锁并穿戴灵宠幻化…</summary>
+        public const uint GAME_APPEARANCE_0127 = 300167u;
+
+        /// <summary>已恢复灵宠原形。</summary>
+        public const uint GAME_APPEARANCE_0128 = 300168u;
+
+        /// <summary>已穿戴灵宠幻化。</summary>
+        public const uint GAME_APPEARANCE_0129 = 300169u;
+
+        /// <summary>已永久解锁并穿戴灵宠幻化。</summary>
+        public const uint GAME_APPEARANCE_0130 = 300170u;
+
+        /// <summary>请求超时，正在重新确认当前穿戴状态…</summary>
+        public const uint GAME_APPEARANCE_0131 = 300171u;
+
+        /// <summary>当前服务器暂未开放技能特效。</summary>
+        public const uint GAME_APPEARANCE_0132 = 300172u;
+
+        /// <summary>请选择有效的适用技能。</summary>
+        public const uint GAME_APPEARANCE_0133 = 300173u;
+
+        /// <summary>正在恢复默认特效…</summary>
+        public const uint GAME_APPEARANCE_0134 = 300174u;
+
+        /// <summary>正在启用技能特效…</summary>
+        public const uint GAME_APPEARANCE_0135 = 300175u;
+
+        /// <summary>正在解锁并启用技能特效…</summary>
+        public const uint GAME_APPEARANCE_0136 = 300176u;
+
+        /// <summary>已恢复技能默认特效。</summary>
+        public const uint GAME_APPEARANCE_0137 = 300177u;
+
+        /// <summary>已启用技能特效。</summary>
+        public const uint GAME_APPEARANCE_0138 = 300178u;
+
+        /// <summary>已永久解锁并启用技能特效。</summary>
+        public const uint GAME_APPEARANCE_0139 = 300179u;
+
+        /// <summary>请求超时，正在重新确认当前生效状态…</summary>
+        public const uint GAME_APPEARANCE_0140 = 300180u;
+
+        /// <summary>当前服务器暂未开放收藏系列补齐优惠。</summary>
+        public const uint GAME_APPEARANCE_0141 = 300181u;
+
+        /// <summary>正在补齐系列【{0}】…</summary>
+        public const uint GAME_APPEARANCE_0142 = 300182u;
+
+        /// <summary>已补齐 {0} 位角色（消耗 {1} 灵石），系列印章与合篇已解锁。</summary>
+        public const uint GAME_APPEARANCE_0143 = 300183u;
+
+        /// <summary>已完成系列补齐。</summary>
+        public const uint GAME_APPEARANCE_0144 = 300184u;
+
+        /// <summary>当前服务器暂未开放排面装饰。</summary>
+        public const uint GAME_APPEARANCE_0145 = 300185u;
+
+        /// <summary>请选择有效的排面槽位。</summary>
+        public const uint GAME_APPEARANCE_0146 = 300186u;
+
+        /// <summary>正在恢复默认排面…</summary>
+        public const uint GAME_APPEARANCE_0147 = 300187u;
+
+        /// <summary>正在穿戴排面装饰…</summary>
+        public const uint GAME_APPEARANCE_0148 = 300188u;
+
+        /// <summary>正在解锁并穿戴排面装饰…</summary>
+        public const uint GAME_APPEARANCE_0149 = 300189u;
+
+        /// <summary>已恢复默认排面。</summary>
+        public const uint GAME_APPEARANCE_0150 = 300190u;
+
+        /// <summary>已启用排面装饰。</summary>
+        public const uint GAME_APPEARANCE_0151 = 300191u;
+
+        /// <summary>已永久解锁并启用排面装饰。</summary>
+        public const uint GAME_APPEARANCE_0152 = 300192u;
+
+        /// <summary>当前服务器暂未开放全城同乐庆典。</summary>
+        public const uint GAME_APPEARANCE_0153 = 300193u;
+
+        /// <summary>请选择有效的庆典道具。</summary>
+        public const uint GAME_APPEARANCE_0154 = 300194u;
+
+        /// <summary>正在施放全城同乐庆典…</summary>
+        public const uint GAME_APPEARANCE_0155 = 300195u;
+
+        /// <summary>全城同乐庆典已绽放！城中道友均可沾喜领绑银。</summary>
+        public const uint GAME_APPEARANCE_0156 = 300196u;
+
+        /// <summary>该庆典已结束。</summary>
+        public const uint GAME_APPEARANCE_0157 = 300197u;
+
+        /// <summary>正在领取全城同乐绑银…</summary>
+        public const uint GAME_APPEARANCE_0158 = 300198u;
+
+        /// <summary>已领取 {0} 绑定银两（本周 {1}/{2}）。</summary>
+        public const uint GAME_APPEARANCE_0159 = 300199u;
+
+        /// <summary>当前服务器暂未开放好友外观赠礼。</summary>
+        public const uint GAME_APPEARANCE_0160 = 300200u;
+
+        /// <summary>正在发送好友外观赠礼…</summary>
+        public const uint GAME_APPEARANCE_0161 = 300201u;
+
+        /// <summary>赠礼已发出（消耗 {0} 灵石，本周 {1}/{2}）。</summary>
+        public const uint GAME_APPEARANCE_0162 = 300202u;
+
+        /// <summary>道友 {0}</summary>
+        public const uint GAME_APPEARANCE_0163 = 300203u;
+
+        /// <summary>{0} 正在主城施放全城同乐庆典，可沾喜领绑银！</summary>
+        public const uint GAME_APPEARANCE_0164 = 300204u;
+
+        /// <summary>{0}折</summary>
+        public const uint GAME_APPEARANCE_0165 = 300205u;
+
+        /// <summary>{0:0.0}折</summary>
+        public const uint GAME_APPEARANCE_0166 = 300206u;
+
+        /// <summary>{0}补齐 · {1}灵石(省{2})</summary>
+        public const uint GAME_APPEARANCE_0167 = 300207u;
+
+        /// <summary>{0}补齐 · {1}灵石</summary>
+        public const uint GAME_APPEARANCE_0168 = 300208u;
+
+        /// <summary>玄铁战盾</summary>
+        public const uint GAME_APPEARANCE_0169 = 300209u;
+
+        /// <summary>青莲雅印</summary>
+        public const uint GAME_APPEARANCE_0170 = 300210u;
+
+        /// <summary>星宿罗盘</summary>
+        public const uint GAME_APPEARANCE_0171 = 300211u;
+
+        /// <summary>朱雀焚羽</summary>
+        public const uint GAME_APPEARANCE_0172 = 300212u;
+
+        /// <summary>金龙盘柱</summary>
+        public const uint GAME_APPEARANCE_0173 = 300213u;
+
+        /// <summary>太极阴阳</summary>
+        public const uint GAME_APPEARANCE_0174 = 300214u;
+
+        /// <summary>五行阵纹</summary>
+        public const uint GAME_APPEARANCE_0175 = 300215u;
+
+        /// <summary>入场胜利横幅</summary>
+        public const uint GAME_APPEARANCE_0176 = 300216u;
+
+        /// <summary>聊天气泡</summary>
+        public const uint GAME_APPEARANCE_0177 = 300217u;
+
+        /// <summary>战报分享底纹</summary>
+        public const uint GAME_APPEARANCE_0178 = 300218u;
+
+        /// <summary>全部排面</summary>
+        public const uint GAME_APPEARANCE_0179 = 300219u;
+
+        /// <summary>原形</summary>
+        public const uint GAME_APPEARANCE_0180 = 300220u;
+
+        /// <summary>当前生效</summary>
+        public const uint GAME_APPEARANCE_0181 = 300221u;
+
+        /// <summary>基础外观</summary>
+        public const uint GAME_APPEARANCE_0182 = 300222u;
+
+        /// <summary>展示当前灵宠的原本仪态。</summary>
+        public const uint GAME_APPEARANCE_0183 = 300223u;
+
+        /// <summary>已拥有</summary>
+        public const uint GAME_APPEARANCE_0184 = 300224u;
+
+        /// <summary>可解锁</summary>
+        public const uint GAME_APPEARANCE_0185 = 300225u;
+
+        /// <summary>未拥有</summary>
+        public const uint GAME_APPEARANCE_0186 = 300226u;
+
+        /// <summary>幻化仅改变外观。</summary>
+        public const uint GAME_APPEARANCE_0187 = 300227u;
+
+        /// <summary>默认表现</summary>
+        public const uint GAME_APPEARANCE_0188 = 300228u;
+
+        /// <summary>基础特效</summary>
+        public const uint GAME_APPEARANCE_0189 = 300229u;
+
+        /// <summary>展示该技能的默认战斗特效。</summary>
+        public const uint GAME_APPEARANCE_0190 = 300230u;
+
+        /// <summary>特效仅改变战斗画面。</summary>
+        public const uint GAME_APPEARANCE_0191 = 300231u;
+
+        /// <summary>暂无可用外观</summary>
+        public const uint GAME_APPEARANCE_0192 = 300232u;
+
+        /// <summary>提交中…</summary>
+        public const uint GAME_APPEARANCE_0193 = 300233u;
+
+        /// <summary>首测预览</summary>
+        public const uint GAME_APPEARANCE_0194 = 300234u;
+
+        /// <summary>当前为预览模式。</summary>
+        public const uint GAME_APPEARANCE_0195 = 300235u;
+
+        /// <summary>暂无灵宠</summary>
+        public const uint GAME_APPEARANCE_0196 = 300236u;
+
+        /// <summary>拥有灵宠后即可解锁并穿戴幻化。</summary>
+        public const uint GAME_APPEARANCE_0197 = 300237u;
+
+        /// <summary>解锁并穿戴（耗{0}张符）</summary>
+        public const uint GAME_APPEARANCE_0198 = 300238u;
+
+        /// <summary>背包持有 {0} 张灵宠幻化符，消耗 {1} 张永久解锁并穿戴。</summary>
+        public const uint GAME_APPEARANCE_0199 = 300239u;
+
+        /// <summary>前往灵石百宝阁购买「灵宠幻化符」后即可永久解锁。</summary>
+        public const uint GAME_APPEARANCE_0200 = 300240u;
+
+        /// <summary>前往百宝阁购买</summary>
+        public const uint GAME_APPEARANCE_0201 = 300241u;
+
+        /// <summary>前往永久衣柜</summary>
+        public const uint GAME_APPEARANCE_0202 = 300242u;
+
+        /// <summary>前往官方商城「永久衣柜」购买后即可穿戴。</summary>
+        public const uint GAME_APPEARANCE_0203 = 300243u;
+
+        /// <summary>暂未上架</summary>
+        public const uint GAME_APPEARANCE_0204 = 300244u;
+
+        /// <summary>拥有灵宠后即可穿戴幻化。</summary>
+        public const uint GAME_APPEARANCE_0205 = 300245u;
+
+        /// <summary>恢复原形</summary>
+        public const uint GAME_APPEARANCE_0206 = 300246u;
+
+        /// <summary>当前为原形</summary>
+        public const uint GAME_APPEARANCE_0207 = 300247u;
+
+        /// <summary>穿戴幻化</summary>
+        public const uint GAME_APPEARANCE_0208 = 300248u;
+
+        /// <summary>暂无可用特效</summary>
+        public const uint GAME_APPEARANCE_0209 = 300249u;
+
+        /// <summary>条件不足</summary>
+        public const uint GAME_APPEARANCE_0210 = 300250u;
+
+        /// <summary>需先习得对应可用技能后方可解锁启用。</summary>
+        public const uint GAME_APPEARANCE_0211 = 300251u;
+
+        /// <summary>解锁并启用（耗{0}张卷）</summary>
+        public const uint GAME_APPEARANCE_0212 = 300252u;
+
+        /// <summary>背包持有 {0} 张技能特效卷，消耗 {1} 张永久解锁并启用。</summary>
+        public const uint GAME_APPEARANCE_0213 = 300253u;
+
+        /// <summary>前往灵石百宝阁购买「技能特效卷」后即可永久解锁。</summary>
+        public const uint GAME_APPEARANCE_0214 = 300254u;
+
+        /// <summary>前往官方商城「永久衣柜」购买后即可启用。</summary>
+        public const uint GAME_APPEARANCE_0215 = 300255u;
+
+        /// <summary>恢复默认</summary>
+        public const uint GAME_APPEARANCE_0216 = 300256u;
+
+        /// <summary>当前为默认</summary>
+        public const uint GAME_APPEARANCE_0217 = 300257u;
+
+        /// <summary>需先习得对应可用技能后方可启用。</summary>
+        public const uint GAME_APPEARANCE_0218 = 300258u;
+
+        /// <summary>启用特效</summary>
+        public const uint GAME_APPEARANCE_0219 = 300259u;
+
+        /// <summary>默认排面</summary>
+        public const uint GAME_APPEARANCE_0220 = 300260u;
+
+        /// <summary>默认样式</summary>
+        public const uint GAME_APPEARANCE_0221 = 300261u;
+
+        /// <summary>使用当前槽位的系统默认展示样式。</summary>
+        public const uint GAME_APPEARANCE_0222 = 300262u;
+
+        /// <summary>纯视觉排面装饰，不提供任何战力属性。</summary>
+        public const uint GAME_APPEARANCE_0223 = 300263u;
+
+        /// <summary>暂无可用排面</summary>
+        public const uint GAME_APPEARANCE_0224 = 300264u;
+
+        /// <summary>解锁并启用（耗{0}张券）</summary>
+        public const uint GAME_APPEARANCE_0225 = 300265u;
+
+        /// <summary>背包持有 {0} 张排面装饰券，消耗 {1} 张永久解锁并启用。</summary>
+        public const uint GAME_APPEARANCE_0226 = 300266u;
+
+        /// <summary>前往灵石百宝阁购买「排面装饰券」后即可永久解锁。</summary>
+        public const uint GAME_APPEARANCE_0227 = 300267u;
+
+        /// <summary>限定外观暂未开放购买</summary>
+        public const uint GAME_APPEARANCE_0228 = 300268u;
+
+        /// <summary>限定外观</summary>
+        public const uint GAME_APPEARANCE_0229 = 300269u;
+
+        /// <summary>启用排面</summary>
+        public const uint GAME_APPEARANCE_0230 = 300270u;
+
+
+        // ── Game_Attribute ──
+
+        /// <summary>货币不足</summary>
+        public const uint GAME_ATTRIBUTE_0001 = 300271u;
+
+        /// <summary>背包已满,请腾出空间,之后会重试发放;超过时限可能取消</summary>
+        public const uint GAME_ATTRIBUTE_0002 = 300272u;
+
+        /// <summary>战斗中暂不结算,稍后自动重试;超过时限可能取消</summary>
+        public const uint GAME_ATTRIBUTE_0003 = 300273u;
+
+        /// <summary>角色迁移中,稍后自动重试;超过时限可能取消</summary>
+        public const uint GAME_ATTRIBUTE_0004 = 300274u;
+
+        /// <summary>资产指令无效</summary>
+        public const uint GAME_ATTRIBUTE_0005 = 300275u;
+
+        /// <summary>该资产当前被禁止获取</summary>
+        public const uint GAME_ATTRIBUTE_0006 = 300276u;
+
+        /// <summary>角色不在线,上线后重试;超过时限可能取消</summary>
+        public const uint GAME_ATTRIBUTE_0007 = 300277u;
+
+        /// <summary>资产只发放了一部分,已记录,将由客服补偿</summary>
+        public const uint GAME_ATTRIBUTE_0008 = 300278u;
+
+        /// <summary>资产指令校验失败</summary>
+        public const uint GAME_ATTRIBUTE_0009 = 300279u;
+
+        /// <summary>属性池不存在</summary>
+        public const uint GAME_ATTRIBUTE_0010 = 300280u;
+
+        /// <summary>该属性池尚未解锁</summary>
+        public const uint GAME_ATTRIBUTE_0011 = 300281u;
+
+        /// <summary>属性维度不存在</summary>
+        public const uint GAME_ATTRIBUTE_0012 = 300282u;
+
+        /// <summary>剩余点数不足</summary>
+        public const uint GAME_ATTRIBUTE_0013 = 300283u;
+
+        /// <summary>已分配的点数不能减少,请使用重置</summary>
+        public const uint GAME_ATTRIBUTE_0014 = 300284u;
+
+        /// <summary>超过单项可分配上限</summary>
+        public const uint GAME_ATTRIBUTE_0015 = 300285u;
+
+        /// <summary>加点方案不存在</summary>
+        public const uint GAME_ATTRIBUTE_0016 = 300286u;
+
+        /// <summary>加点方案数量已达上限</summary>
+        public const uint GAME_ATTRIBUTE_0017 = 300287u;
+
+        /// <summary>方案切换冷却中</summary>
+        public const uint GAME_ATTRIBUTE_0018 = 300288u;
+
+        /// <summary>方案名称不合法</summary>
+        public const uint GAME_ATTRIBUTE_0019 = 300289u;
+
+        /// <summary>已经是当前方案</summary>
+        public const uint GAME_ATTRIBUTE_0020 = 300290u;
+
+        /// <summary>战斗中不能修改属性</summary>
+        public const uint GAME_ATTRIBUTE_0021 = 300291u;
+
+        /// <summary>银两不足</summary>
+        public const uint GAME_ATTRIBUTE_0022 = 300292u;
+
+        /// <summary>没有可用的自动加点方案</summary>
+        public const uint GAME_ATTRIBUTE_0023 = 300293u;
+
+        /// <summary>属性没有变化</summary>
+        public const uint GAME_ATTRIBUTE_0024 = 300294u;
+
+        /// <summary>尚未进入游戏,无法查看属性</summary>
+        public const uint GAME_ATTRIBUTE_0025 = 300295u;
+
+        /// <summary>拉取属性面板失败</summary>
+        public const uint GAME_ATTRIBUTE_0026 = 300296u;
+
+        /// <summary>没有需要提交的加点</summary>
+        public const uint GAME_ATTRIBUTE_0027 = 300297u;
+
+        /// <summary>加点失败</summary>
+        public const uint GAME_ATTRIBUTE_0028 = 300298u;
+
+        /// <summary>重置失败</summary>
+        public const uint GAME_ATTRIBUTE_0029 = 300299u;
+
+        /// <summary>尚未进入游戏,无法自动加点</summary>
+        public const uint GAME_ATTRIBUTE_0030 = 300300u;
+
+        /// <summary>上一次操作还在处理中,请稍候</summary>
+        public const uint GAME_ATTRIBUTE_0031 = 300301u;
+
+        /// <summary>自动加点失败</summary>
+        public const uint GAME_ATTRIBUTE_0032 = 300302u;
+
+        /// <summary>开启新方案失败</summary>
+        public const uint GAME_ATTRIBUTE_0033 = 300303u;
+
+        /// <summary>切换方案失败</summary>
+        public const uint GAME_ATTRIBUTE_0034 = 300304u;
+
+        /// <summary>方案名不能为空</summary>
+        public const uint GAME_ATTRIBUTE_0035 = 300305u;
+
+        /// <summary>方案改名失败</summary>
+        public const uint GAME_ATTRIBUTE_0036 = 300306u;
+
+        /// <summary>GM 设等级失败</summary>
+        public const uint GAME_ATTRIBUTE_0037 = 300307u;
+
+        /// <summary>尚未进入游戏</summary>
+        public const uint GAME_ATTRIBUTE_0038 = 300308u;
+
+        /// <summary>战斗中仅可查看，不能修改人物属性</summary>
+        public const uint GAME_ATTRIBUTE_0039 = 300309u;
+
+        /// <summary>服务器未返回属性面板</summary>
+        public const uint GAME_ATTRIBUTE_0040 = 300310u;
+
+
+        // ── Game_BattleScripts ──
+
+        /// <summary>正在处理，请稍候…</summary>
+        public const uint GAME_BATTLESCRIPTS_0001 = 300311u;
+
+        /// <summary>请进入角色后再打开战斗剧本。</summary>
+        public const uint GAME_BATTLESCRIPTS_0002 = 300312u;
+
+        /// <summary>上一次操作的结果尚未确认，请先刷新列表。</summary>
+        public const uint GAME_BATTLESCRIPTS_0003 = 300313u;
+
+        /// <summary>请求未完成，请稍后重试。</summary>
+        public const uint GAME_BATTLESCRIPTS_0004 = 300314u;
+
+        /// <summary>已提交，等待审核。审核通过前，对局继续用上一份通过的版本。</summary>
+        public const uint GAME_BATTLESCRIPTS_0005 = 300315u;
+
+        /// <summary>剧本已删除，选用了它的玩法已一并清除。</summary>
+        public const uint GAME_BATTLESCRIPTS_0006 = 300316u;
+
+        /// <summary>选用已保存，下一局起生效。</summary>
+        public const uint GAME_BATTLESCRIPTS_0007 = 300317u;
+
+        /// <summary>请粘贴剧本内容。</summary>
+        public const uint GAME_BATTLESCRIPTS_0008 = 300318u;
+
+        /// <summary>剧本格式不对：</summary>
+        public const uint GAME_BATTLESCRIPTS_0009 = 300319u;
+
+        /// <summary>剧本不是合法的 JSON：</summary>
+        public const uint GAME_BATTLESCRIPTS_0010 = 300320u;
+
+        /// <summary>请先导入剧本。</summary>
+        public const uint GAME_BATTLESCRIPTS_0011 = 300321u;
+
+        /// <summary>未命名剧本</summary>
+        public const uint GAME_BATTLESCRIPTS_0012 = 300322u;
+
+        /// <summary>审核中</summary>
+        public const uint GAME_BATTLESCRIPTS_0013 = 300323u;
+
+        /// <summary>已通过</summary>
+        public const uint GAME_BATTLESCRIPTS_0014 = 300324u;
+
+        /// <summary>已驳回</summary>
+        public const uint GAME_BATTLESCRIPTS_0015 = 300325u;
+
+        /// <summary>已驳回：</summary>
+        public const uint GAME_BATTLESCRIPTS_0016 = 300326u;
+
+        /// <summary> · 生效第 </summary>
+        public const uint GAME_BATTLESCRIPTS_0017 = 300327u;
+
+        /// <summary> 版</summary>
+        public const uint GAME_BATTLESCRIPTS_0018 = 300328u;
+
+        /// <summary>剧本内容不合法，请按提示修改后再提交。</summary>
+        public const uint GAME_BATTLESCRIPTS_0019 = 300329u;
+
+        /// <summary>剧本不存在或已删除。</summary>
+        public const uint GAME_BATTLESCRIPTS_0020 = 300330u;
+
+        /// <summary>剧本数量已达上限，请先删除不用的剧本。</summary>
+        public const uint GAME_BATTLESCRIPTS_0021 = 300331u;
+
+        /// <summary>剧本已在别处修改，请刷新后再试。</summary>
+        public const uint GAME_BATTLESCRIPTS_0022 = 300332u;
+
+        /// <summary>剧本还没有通过审核，暂时不能选用。</summary>
+        public const uint GAME_BATTLESCRIPTS_0023 = 300333u;
+
+        /// <summary>剧本太长，请精简规则或文字说明。</summary>
+        public const uint GAME_BATTLESCRIPTS_0024 = 300334u;
+
+        /// <summary>这个玩法不能选用该剧本(评分对局只能用官方剧本)。</summary>
+        public const uint GAME_BATTLESCRIPTS_0025 = 300335u;
+
+        /// <summary>选用的玩法条目已达上限，请先清除不用的条目。</summary>
+        public const uint GAME_BATTLESCRIPTS_0026 = 300336u;
+
+        /// <summary>服务繁忙，请稍后重试。</summary>
+        public const uint GAME_BATTLESCRIPTS_0027 = 300337u;
+
+        /// <summary>操作太快，请稍后再试。</summary>
+        public const uint GAME_BATTLESCRIPTS_0028 = 300338u;
+
+        /// <summary>战斗剧本暂时不可用，请稍后再试。</summary>
+        public const uint GAME_BATTLESCRIPTS_0029 = 300339u;
+
+        /// <summary>操作失败(</summary>
+        public const uint GAME_BATTLESCRIPTS_0030 = 300340u;
+
+
+        // ── Game_Battle ──
+
+        /// <summary>无法连接战斗服务器,可点击重新连接。战斗若仍在进行将由系统代为出手,若服务器故障本局会作废</summary>
+        public const uint GAME_BATTLE_0001 = 300341u;
+
+        /// <summary>上一场战斗已作废:没有奖励,也没有消耗</summary>
+        public const uint GAME_BATTLE_0002 = 300342u;
+
+        /// <summary>正在连接战斗服务器,请稍候…</summary>
+        public const uint GAME_BATTLE_0003 = 300343u;
+
+        /// <summary>战斗准备超时,已退出匹配</summary>
+        public const uint GAME_BATTLE_0004 = 300344u;
+
+        /// <summary>当前状态不能排队(需先结束当前匹配/战斗)</summary>
+        public const uint GAME_BATTLE_0005 = 300345u;
+
+        /// <summary>无法保存匹配恢复记录，本次尚未提交。请检查本机存储后重试。</summary>
+        public const uint GAME_BATTLE_0006 = 300346u;
+
+        /// <summary>加入队列失败</summary>
+        public const uint GAME_BATTLE_0007 = 300347u;
+
+        /// <summary>加入队列失败:{0}</summary>
+        public const uint GAME_BATTLE_0008 = 300348u;
+
+        /// <summary>匹配恢复记录损坏或无法读取，保留保护状态；请修复本机存储并重新登录。</summary>
+        public const uint GAME_BATTLE_0009 = 300349u;
+
+        /// <summary>当前不在排队中</summary>
+        public const uint GAME_BATTLE_0010 = 300350u;
+
+        /// <summary>无法保存取消恢复记录，请检查本机存储后重试。</summary>
+        public const uint GAME_BATTLE_0011 = 300351u;
+
+        /// <summary>取消排队失败:{0}</summary>
+        public const uint GAME_BATTLE_0012 = 300352u;
+
+        /// <summary>取消未生效:队伍已凑满正在开局,或仍在匹配中</summary>
+        public const uint GAME_BATTLE_0013 = 300353u;
+
+        /// <summary>查询排队状态失败:{0}</summary>
+        public const uint GAME_BATTLE_0014 = 300354u;
+
+        /// <summary>取消结果尚未确认，正在查询。</summary>
+        public const uint GAME_BATTLE_0015 = 300355u;
+
+        /// <summary>匹配恢复记录无法读取，请检查本机存储。</summary>
+        public const uint GAME_BATTLE_0016 = 300356u;
+
+        /// <summary>匹配结果已确认，本机恢复记录尚未清理。</summary>
+        public const uint GAME_BATTLE_0017 = 300357u;
+
+        /// <summary>发起切磋失败</summary>
+        public const uint GAME_BATTLE_0018 = 300358u;
+
+        /// <summary>发起切磋失败:{0}</summary>
+        public const uint GAME_BATTLE_0019 = 300359u;
+
+        /// <summary>应战失败</summary>
+        public const uint GAME_BATTLE_0020 = 300360u;
+
+        /// <summary>应战失败:{0}</summary>
+        public const uint GAME_BATTLE_0021 = 300361u;
+
+        /// <summary>当前不能提交行动</summary>
+        public const uint GAME_BATTLE_0022 = 300362u;
+
+        /// <summary>当前处于战前明牌变阵期，锁定或倒计时结束后开始首回合</summary>
+        public const uint GAME_BATTLE_0023 = 300363u;
+
+        /// <summary>行动指令为空</summary>
+        public const uint GAME_BATTLE_0024 = 300364u;
+
+        /// <summary>提交行动失败</summary>
+        public const uint GAME_BATTLE_0025 = 300365u;
+
+        /// <summary>提交行动失败:{0}</summary>
+        public const uint GAME_BATTLE_0026 = 300366u;
+
+        /// <summary>只能为本人或本人存活出战灵宠下达一键化劲防御</summary>
+        public const uint GAME_BATTLE_0027 = 300367u;
+
+        /// <summary>当前不可临阵唤灵</summary>
+        public const uint GAME_BATTLE_0028 = 300368u;
+
+        /// <summary>所选备选灵宠不在本局可用列表中</summary>
+        public const uint GAME_BATTLE_0029 = 300369u;
+
+        /// <summary>当前不在可投降的对局阶段</summary>
+        public const uint GAME_BATTLE_0030 = 300370u;
+
+        /// <summary>投降请求失败</summary>
+        public const uint GAME_BATTLE_0031 = 300371u;
+
+        /// <summary>投降请求失败:{0}</summary>
+        public const uint GAME_BATTLE_0032 = 300372u;
+
+        /// <summary>当前不在战前变阵阶段</summary>
+        public const uint GAME_BATTLE_0033 = 300373u;
+
+        /// <summary>战前变阵失败</summary>
+        public const uint GAME_BATTLE_0034 = 300374u;
+
+        /// <summary>战前变阵失败:{0}</summary>
+        public const uint GAME_BATTLE_0035 = 300375u;
+
+        /// <summary>当前无法发送战术标点</summary>
+        public const uint GAME_BATTLE_0036 = 300376u;
+
+        /// <summary>本回合战术标点次数已用完（每回合至多 2 次）</summary>
+        public const uint GAME_BATTLE_0037 = 300377u;
+
+        /// <summary>战术标点失败</summary>
+        public const uint GAME_BATTLE_0038 = 300378u;
+
+        /// <summary>战术标点失败:{0}</summary>
+        public const uint GAME_BATTLE_0039 = 300379u;
+
+        /// <summary>没有进行中的战斗,无法补拉状态</summary>
+        public const uint GAME_BATTLE_0040 = 300380u;
+
+        /// <summary>战斗已结束</summary>
+        public const uint GAME_BATTLE_0041 = 300381u;
+
+        /// <summary>拉取战斗状态失败:{0}</summary>
+        public const uint GAME_BATTLE_0042 = 300382u;
+
+        /// <summary>设置自动战斗失败</summary>
+        public const uint GAME_BATTLE_0043 = 300383u;
+
+        /// <summary>设置自动战斗失败:{0}</summary>
+        public const uint GAME_BATTLE_0044 = 300384u;
+
+        /// <summary>{0}:战斗服务暂不可用,请稍后再试(tip={1})</summary>
+        public const uint GAME_BATTLE_0045 = 300385u;
+
+        /// <summary>上季结算中，暂时无法报名论剑排位。</summary>
+        public const uint GAME_BATTLE_0046 = 300386u;
+
+        /// <summary>论剑战法预设无效，请重新选择后再报名。</summary>
+        public const uint GAME_BATTLE_0047 = 300387u;
+
+        /// <summary>论剑规则版本已更新，请刷新论剑界面后重试。</summary>
+        public const uint GAME_BATTLE_0048 = 300388u;
+
+        /// <summary>当前战斗模式不支持投降。</summary>
+        public const uint GAME_BATTLE_0049 = 300389u;
+
+        /// <summary>需满第 5 回合后方可发起投降。</summary>
+        public const uint GAME_BATTLE_0050 = 300390u;
+
+        /// <summary>投降表决冷却中，请稍后再试。</summary>
+        public const uint GAME_BATTLE_0051 = 300391u;
+
+        /// <summary>你已参与本轮投降表决。</summary>
+        public const uint GAME_BATTLE_0052 = 300392u;
+
+        /// <summary>{0}:战斗不存在或已结束(tip={1})</summary>
+        public const uint GAME_BATTLE_0053 = 300393u;
+
+        /// <summary>该技能本局已被禁用</summary>
+        public const uint GAME_BATTLE_0054 = 300394u;
+
+        /// <summary>{0}:行动无效(tip={1})</summary>
+        public const uint GAME_BATTLE_0055 = 300395u;
+
+        /// <summary>队伍信息尚未就绪，请稍候重试。</summary>
+        public const uint GAME_BATTLE_0056 = 300396u;
+
+        /// <summary>请由队长发起全队战斗。</summary>
+        public const uint GAME_BATTLE_0057 = 300397u;
+
+        /// <summary>正在准备匹配，请稍候重试。</summary>
+        public const uint GAME_BATTLE_0058 = 300398u;
+
+        /// <summary>已有匹配或战斗正在进行。</summary>
+        public const uint GAME_BATTLE_0059 = 300399u;
+
+        /// <summary>正在同步队伍，请稍候重试。</summary>
+        public const uint GAME_BATTLE_0060 = 300400u;
+
+        /// <summary>操作冷却中，请稍候再试。</summary>
+        public const uint GAME_BATTLE_0061 = 300401u;
+
+        /// <summary>匹配服务暂时繁忙，请稍候再试。</summary>
+        public const uint GAME_BATTLE_0062 = 300402u;
+
+        /// <summary>正在发起单人 PVE…</summary>
+        public const uint GAME_BATTLE_0063 = 300403u;
+
+        /// <summary>每方人数不能小于当前队伍人数，且不超过 5 人。</summary>
+        public const uint GAME_BATTLE_0064 = 300404u;
+
+        /// <summary>正在发起 PVP 匹配…</summary>
+        public const uint GAME_BATTLE_0065 = 300405u;
+
+        /// <summary>{0}V{1} 为特殊玩法模式，当前未开放。</summary>
+        public const uint GAME_BATTLE_0066 = 300406u;
+
+        /// <summary>当前未开放 {0}V{1} 匹配。</summary>
+        public const uint GAME_BATTLE_0067 = 300407u;
+
+        /// <summary>再邀一位好友即可报名</summary>
+        public const uint GAME_BATTLE_0068 = 300408u;
+
+        /// <summary>还有队员未确认论剑战法预设。</summary>
+        public const uint GAME_BATTLE_0069 = 300409u;
+
+        /// <summary>报名中…</summary>
+        public const uint GAME_BATTLE_0070 = 300410u;
+
+        /// <summary>试炼副本配置无效。</summary>
+        public const uint GAME_BATTLE_0071 = 300411u;
+
+        /// <summary>试炼誓约配置无效。</summary>
+        public const uint GAME_BATTLE_0072 = 300412u;
+
+        /// <summary>正在发起护卫救援…</summary>
+        public const uint GAME_BATTLE_0073 = 300413u;
+
+        /// <summary>正在发起誓约试炼（{0}）…</summary>
+        public const uint GAME_BATTLE_0074 = 300414u;
+
+        /// <summary>正在发起首领试炼…</summary>
+        public const uint GAME_BATTLE_0075 = 300415u;
+
+        /// <summary>物法易势副本配置无效。</summary>
+        public const uint GAME_BATTLE_0076 = 300416u;
+
+        /// <summary>物法易势 5V5 请先离队后单人报名匹配。</summary>
+        public const uint GAME_BATTLE_0077 = 300417u;
+
+        /// <summary>正在报名物法易势 5V5…</summary>
+        public const uint GAME_BATTLE_0078 = 300418u;
+
+        /// <summary>野外栖息地副本配置无效。</summary>
+        public const uint GAME_BATTLE_0079 = 300419u;
+
+        /// <summary>野外寻宠遇敌仅支持单人携宠出发，请先离队。</summary>
+        public const uint GAME_BATTLE_0080 = 300420u;
+
+        /// <summary>正在野外寻宠遇敌…</summary>
+        public const uint GAME_BATTLE_0081 = 300421u;
+
+        /// <summary>当前演武或奇谈副本配置无效。</summary>
+        public const uint GAME_BATTLE_0082 = 300422u;
+
+        /// <summary>归元城演武、残局与人物奇谈为单人体验，请先离队或暂离后再试。</summary>
+        public const uint GAME_BATTLE_0083 = 300423u;
+
+        /// <summary>正在进入演武木桩试招…</summary>
+        public const uint GAME_BATTLE_0084 = 300424u;
+
+        /// <summary>正在开启演武回合残局…</summary>
+        public const uint GAME_BATTLE_0085 = 300425u;
+
+        /// <summary>正在进入归元奇谈见闻…</summary>
+        public const uint GAME_BATTLE_0086 = 300426u;
+
+        /// <summary>当前试炼入口暂不可跳转。</summary>
+        public const uint GAME_BATTLE_0087 = 300427u;
+
+        /// <summary>请前往论剑排位界面选择档位报名。</summary>
+        public const uint GAME_BATTLE_0088 = 300428u;
+
+        /// <summary>单位{0}</summary>
+        public const uint GAME_BATTLE_0089 = 300429u;
+
+        /// <summary>首杀</summary>
+        public const uint GAME_BATTLE_0090 = 300430u;
+
+        /// <summary>R{0} 首杀</summary>
+        public const uint GAME_BATTLE_0091 = 300431u;
+
+        /// <summary>连斩</summary>
+        public const uint GAME_BATTLE_0092 = 300432u;
+
+        /// <summary>R{0} {1}连倒</summary>
+        public const uint GAME_BATTLE_0093 = 300433u;
+
+        /// <summary>爆发</summary>
+        public const uint GAME_BATTLE_0094 = 300434u;
+
+        /// <summary>R{0} 爆发 {1}</summary>
+        public const uint GAME_BATTLE_0095 = 300435u;
+
+        /// <summary>R{0} 复活逆转</summary>
+        public const uint GAME_BATTLE_0096 = 300436u;
+
+        /// <summary>R{0} 回春 {1}</summary>
+        public const uint GAME_BATTLE_0097 = 300437u;
+
+        /// <summary>续航</summary>
+        public const uint GAME_BATTLE_0098 = 300438u;
+
+        /// <summary>决胜</summary>
+        public const uint GAME_BATTLE_0099 = 300439u;
+
+        /// <summary>R{0} 决胜回合</summary>
+        public const uint GAME_BATTLE_0100 = 300440u;
+
+        /// <summary>{0:0.#}万</summary>
+        public const uint GAME_BATTLE_0101 = 300441u;
+
+        /// <summary>请更新客户端后查看</summary>
+        public const uint GAME_BATTLE_0102 = 300442u;
+
+        /// <summary>当前客户端不支持该回放编码，无法播放</summary>
+        public const uint GAME_BATTLE_0103 = 300443u;
+
+        /// <summary>回放数据损坏</summary>
+        public const uint GAME_BATTLE_0104 = 300444u;
+
+        /// <summary>游戏已更新，技能显示可能与当时不同</summary>
+        public const uint GAME_BATTLE_0105 = 300445u;
+
+        /// <summary>超时平局</summary>
+        public const uint GAME_BATTLE_0106 = 300446u;
+
+        /// <summary>{0}（回放只录到第 {1} 回合）</summary>
+        public const uint GAME_BATTLE_0107 = 300447u;
+
+        /// <summary>（全战共 {0} 回合）</summary>
+        public const uint GAME_BATTLE_0108 = 300448u;
+
+        /// <summary>回放只录到第 {0} 回合{1} · {2}</summary>
+        public const uint GAME_BATTLE_0109 = 300449u;
+
+        /// <summary>平局</summary>
+        public const uint GAME_BATTLE_0110 = 300450u;
+
+        /// <summary>回放结束</summary>
+        public const uint GAME_BATTLE_0111 = 300451u;
+
+        /// <summary>回放结束：胜利</summary>
+        public const uint GAME_BATTLE_0112 = 300452u;
+
+        /// <summary>回放结束：失败</summary>
+        public const uint GAME_BATTLE_0113 = 300453u;
+
+        /// <summary>回放结束：下方队伍获胜</summary>
+        public const uint GAME_BATTLE_0114 = 300454u;
+
+        /// <summary>回放结束：上方队伍获胜</summary>
+        public const uint GAME_BATTLE_0115 = 300455u;
+
+        /// <summary>尚未进入游戏，暂时无法查看战报</summary>
+        public const uint GAME_BATTLE_0116 = 300456u;
+
+        /// <summary>这一局没有回放，或已不在你的战报列表中</summary>
+        public const uint GAME_BATTLE_0117 = 300457u;
+
+        /// <summary>请求失败，请稍后重试</summary>
+        public const uint GAME_BATTLE_0118 = 300458u;
+
+        /// <summary>未能生成有效约战帖，请稍后重试</summary>
+        public const uint GAME_BATTLE_0119 = 300459u;
+
+        /// <summary>该约战帖已过期或不存在</summary>
+        public const uint GAME_BATTLE_0120 = 300460u;
+
+        /// <summary>该约战帖的回放已过期或不可用</summary>
+        public const uint GAME_BATTLE_0121 = 300461u;
+
+        /// <summary>PVP 组队</summary>
+        public const uint GAME_BATTLE_0122 = 300462u;
+
+        /// <summary>物法易势 5v5</summary>
+        public const uint GAME_BATTLE_0123 = 300463u;
+
+        /// <summary>帮战直打</summary>
+        public const uint GAME_BATTLE_0124 = 300464u;
+
+        /// <summary>帮战踢馆</summary>
+        public const uint GAME_BATTLE_0125 = 300465u;
+
+        /// <summary>赛季锦标赛</summary>
+        public const uint GAME_BATTLE_0126 = 300466u;
+
+        /// <summary>切磋 PK</summary>
+        public const uint GAME_BATTLE_0127 = 300467u;
+
+        /// <summary>PVE 单人</summary>
+        public const uint GAME_BATTLE_0128 = 300468u;
+
+        /// <summary>PVE 组队</summary>
+        public const uint GAME_BATTLE_0129 = 300469u;
+
+        /// <summary>模式{0}</summary>
+        public const uint GAME_BATTLE_0130 = 300470u;
+
+        /// <summary>破军</summary>
+        public const uint GAME_BATTLE_0131 = 300471u;
+
+        /// <summary>玄霄</summary>
+        public const uint GAME_BATTLE_0132 = 300472u;
+
+        /// <summary>丹心</summary>
+        public const uint GAME_BATTLE_0133 = 300473u;
+
+        /// <summary>逐风</summary>
+        public const uint GAME_BATTLE_0134 = 300474u;
+
+        /// <summary>职业#{0}</summary>
+        public const uint GAME_BATTLE_0135 = 300475u;
+
+        /// <summary>操作失败({0})</summary>
+        public const uint GAME_BATTLE_0136 = 300476u;
+
+        /// <summary>本局作废</summary>
+        public const uint GAME_BATTLE_0137 = 300477u;
+
+        /// <summary>不计胜负</summary>
+        public const uint GAME_BATTLE_0138 = 300478u;
+
+        /// <summary>没有奖励，也没有消耗，可重新发起战斗</summary>
+        public const uint GAME_BATTLE_0139 = 300479u;
+
+        /// <summary>战斗结束</summary>
+        public const uint GAME_BATTLE_0140 = 300480u;
+
+        /// <summary>已返回场景</summary>
+        public const uint GAME_BATTLE_0141 = 300481u;
+
+        /// <summary>共 {0} 回合</summary>
+        public const uint GAME_BATTLE_0142 = 300482u;
+
+        /// <summary>平 局</summary>
+        public const uint GAME_BATTLE_0143 = 300483u;
+
+        /// <summary>胜 利</summary>
+        public const uint GAME_BATTLE_0144 = 300484u;
+
+        /// <summary>失 败</summary>
+        public const uint GAME_BATTLE_0145 = 300485u;
+
+        /// <summary>升级 Lv.{0}→Lv.{1}</summary>
+        public const uint GAME_BATTLE_0146 = 300486u;
+
+        /// <summary>经验 +{0}</summary>
+        public const uint GAME_BATTLE_0147 = 300487u;
+
+        /// <summary>道具 ×{0}</summary>
+        public const uint GAME_BATTLE_0148 = 300488u;
+
+        /// <summary>道具 {0} 项</summary>
+        public const uint GAME_BATTLE_0149 = 300489u;
+
+        /// <summary>(邮件)</summary>
+        public const uint GAME_BATTLE_0150 = 300490u;
+
+        /// <summary>材料 +{0}(含可交易{1})</summary>
+        public const uint GAME_BATTLE_0151 = 300491u;
+
+        /// <summary>材料 +{0}</summary>
+        public const uint GAME_BATTLE_0152 = 300492u;
+
+        /// <summary>赛季印 +{0}</summary>
+        public const uint GAME_BATTLE_0153 = 300493u;
+
+        /// <summary>中途逃离</summary>
+        public const uint GAME_BATTLE_0154 = 300494u;
+
+        /// <summary>战后阵亡</summary>
+        public const uint GAME_BATTLE_0155 = 300495u;
+
+        /// <summary>已返回场景，可点「详情」查看完整战果</summary>
+        public const uint GAME_BATTLE_0156 = 300496u;
+
+        /// <summary>货币{0}</summary>
+        public const uint GAME_BATTLE_0157 = 300497u;
+
+        /// <summary>银两衰减</summary>
+        public const uint GAME_BATTLE_0158 = 300498u;
+
+        /// <summary>银两 +{0}(衰减)</summary>
+        public const uint GAME_BATTLE_0159 = 300499u;
+
+        /// <summary>银两 +{0}</summary>
+        public const uint GAME_BATTLE_0160 = 300500u;
+
+        /// <summary>残局操作</summary>
+        public const uint GAME_BATTLE_0161 = 300501u;
+
+        /// <summary>活动领奖</summary>
+        public const uint GAME_BATTLE_0162 = 300502u;
+
+        /// <summary>看试炼志</summary>
+        public const uint GAME_BATTLE_0163 = 300503u;
+
+        /// <summary>前往加点</summary>
+        public const uint GAME_BATTLE_0164 = 300504u;
+
+        /// <summary>控场</summary>
+        public const uint GAME_BATTLE_0165 = 300505u;
+
+        /// <summary>输出</summary>
+        public const uint GAME_BATTLE_0166 = 300506u;
+
+        /// <summary>辅助</summary>
+        public const uint GAME_BATTLE_0167 = 300507u;
+
+        /// <summary>灵宠</summary>
+        public const uint GAME_BATTLE_0168 = 300508u;
+
+        /// <summary>技能{0}</summary>
+        public const uint GAME_BATTLE_0169 = 300509u;
+
+        /// <summary>A队禁：{0}  |  B队禁：{1}</summary>
+        public const uint GAME_BATTLE_0170 = 300510u;
+
+        /// <summary> / 护：{0}</summary>
+        public const uint GAME_BATTLE_0171 = 300511u;
+
+        /// <summary>A队禁：{0}{1}  |  B队禁：{2}{3}</summary>
+        public const uint GAME_BATTLE_0172 = 300512u;
+
+        /// <summary>  ·  破禁化解：{0}</summary>
+        public const uint GAME_BATTLE_0173 = 300513u;
+
+        /// <summary>  ·  双边同禁：{0}</summary>
+        public const uint GAME_BATTLE_0174 = 300514u;
+
+        /// <summary>无</summary>
+        public const uint GAME_BATTLE_0175 = 300515u;
+
+        /// <summary>参战道友</summary>
+        public const uint GAME_BATTLE_0176 = 300516u;
+
+        /// <summary>观战道友</summary>
+        public const uint GAME_BATTLE_0177 = 300517u;
+
+        /// <summary>参战</summary>
+        public const uint GAME_BATTLE_0178 = 300518u;
+
+        /// <summary>观战</summary>
+        public const uint GAME_BATTLE_0179 = 300519u;
+
+        /// <summary>当前未进入游戏，无法同步观战交流状态。</summary>
+        public const uint GAME_BATTLE_0180 = 300520u;
+
+        /// <summary>读取观战交流设置失败</summary>
+        public const uint GAME_BATTLE_0181 = 300521u;
+
+        /// <summary>设置保存中…</summary>
+        public const uint GAME_BATTLE_0182 = 300522u;
+
+        /// <summary>已开启：局外人可在观战时交流（下次进战斗生效）</summary>
+        public const uint GAME_BATTLE_0183 = 300523u;
+
+        /// <summary>已关闭：仍可正常观战，但禁止观战期间局外人交流（下次进战斗生效）</summary>
+        public const uint GAME_BATTLE_0184 = 300524u;
+
+        /// <summary>保存观战交流设置失败</summary>
+        public const uint GAME_BATTLE_0185 = 300525u;
+
+        /// <summary>当前不在实时战斗或观战中。</summary>
+        public const uint GAME_BATTLE_0186 = 300526u;
+
+        /// <summary>本场战斗已关闭观战交流（可正常观战）。</summary>
+        public const uint GAME_BATTLE_0187 = 300527u;
+
+        /// <summary>本场战斗已结束，观战交流已关闭。</summary>
+        public const uint GAME_BATTLE_0188 = 300528u;
+
+        /// <summary>请输入交流内容。</summary>
+        public const uint GAME_BATTLE_0189 = 300529u;
+
+        /// <summary>发言内容过长，请控制在 60 字以内。</summary>
+        public const uint GAME_BATTLE_0190 = 300530u;
+
+        /// <summary>发送观战交流失败</summary>
+        public const uint GAME_BATTLE_0191 = 300531u;
+
+        /// <summary>发言过于频繁，请稍后再试。</summary>
+        public const uint GAME_BATTLE_0192 = 300532u;
+
+        /// <summary>当前观战讨论过于火爆，请稍候再试。</summary>
+        public const uint GAME_BATTLE_0193 = 300533u;
+
+        /// <summary>发言内容包含不适宜信息，请修改后重试。</summary>
+        public const uint GAME_BATTLE_0194 = 300534u;
+
+        /// <summary>内容安全审核服务暂不可用，请稍后重试。</summary>
+        public const uint GAME_BATTLE_0195 = 300535u;
+
+        /// <summary>该场战斗已结束或不可观战。</summary>
+        public const uint GAME_BATTLE_0196 = 300536u;
+
+        /// <summary>操作未成功（错误码 {0}）。</summary>
+        public const uint GAME_BATTLE_0197 = 300537u;
+
+        /// <summary>技能 #{0}</summary>
+        public const uint GAME_BATTLE_0198 = 300538u;
+
+        /// <summary>状态 #{0}</summary>
+        public const uint GAME_BATTLE_0199 = 300539u;
+
+        /// <summary>直连未就绪,战斗请求本地失败 message_id={0} link_state={1} battle_id={2}</summary>
+        public const uint GAME_BATTLE_0200 = 300540u;
+
+        /// <summary>直连未就绪,丢弃战斗单向消息 message_id={0} link_state={1} battle_id={2}</summary>
+        public const uint GAME_BATTLE_0201 = 300541u;
+
+        /// <summary>观战首帧超时,已退出观战</summary>
+        public const uint GAME_BATTLE_0202 = 300542u;
+
+        /// <summary>当前状态不能发起观战(需先退出当前观战)</summary>
+        public const uint GAME_BATTLE_0203 = 300543u;
+
+        /// <summary>观战请求失败</summary>
+        public const uint GAME_BATTLE_0204 = 300544u;
+
+        /// <summary>观战请求失败:观战凭证无效</summary>
+        public const uint GAME_BATTLE_0205 = 300545u;
+
+        /// <summary>观战请求失败:{0}</summary>
+        public const uint GAME_BATTLE_0206 = 300546u;
+
+        /// <summary>当前不在观战中</summary>
+        public const uint GAME_BATTLE_0207 = 300547u;
+
+        /// <summary>拉取观战列表失败:{0}</summary>
+        public const uint GAME_BATTLE_0208 = 300548u;
+
+        /// <summary>该战斗已结束,已退出观战</summary>
+        public const uint GAME_BATTLE_0209 = 300549u;
+
+        /// <summary>无法连接战斗服务器,已退出观战</summary>
+        public const uint GAME_BATTLE_0210 = 300550u;
+
+        /// <summary>已切换到其他战斗,观战结束</summary>
+        public const uint GAME_BATTLE_0211 = 300551u;
+
+        /// <summary>观战订阅失败</summary>
+        public const uint GAME_BATTLE_0212 = 300552u;
+
+        /// <summary>观战订阅失败:{0}</summary>
+        public const uint GAME_BATTLE_0213 = 300553u;
+
+        /// <summary>退订观战失败</summary>
+        public const uint GAME_BATTLE_0214 = 300554u;
+
+        /// <summary>退订观战失败:{0}</summary>
+        public const uint GAME_BATTLE_0215 = 300555u;
+
+        /// <summary>退出观战失败</summary>
+        public const uint GAME_BATTLE_0216 = 300556u;
+
+        /// <summary>退出观战失败:{0}</summary>
+        public const uint GAME_BATTLE_0217 = 300557u;
+
+        /// <summary>{0}:观战人数已满(tip={1})</summary>
+        public const uint GAME_BATTLE_0218 = 300558u;
+
+        /// <summary>{0}:观战凭证无效(tip={1})</summary>
+        public const uint GAME_BATTLE_0219 = 300559u;
+
+        /// <summary>观战结束</summary>
+        public const uint GAME_BATTLE_0220 = 300560u;
+
+        /// <summary>观战结束:你已进入排队/战斗,被移出观战</summary>
+        public const uint GAME_BATTLE_0221 = 300561u;
+
+        /// <summary>观战结束:战斗服务器连接中断</summary>
+        public const uint GAME_BATTLE_0222 = 300562u;
+
+        /// <summary>观战结束:下方队伍获胜</summary>
+        public const uint GAME_BATTLE_0223 = 300563u;
+
+        /// <summary>观战结束:上方队伍获胜</summary>
+        public const uint GAME_BATTLE_0224 = 300564u;
+
+        /// <summary>观战结束:平局</summary>
+        public const uint GAME_BATTLE_0225 = 300565u;
+
+        /// <summary>观战结束:战斗已作废</summary>
+        public const uint GAME_BATTLE_0226 = 300566u;
+
+
+        // ── Game_CityNpc ──
+
+        /// <summary>已接取顺路捎物「{0}」，下次前往{1}自动送达。</summary>
+        public const uint GAME_CITYNPC_0001 = 300567u;
+
+        /// <summary>顺路捎物「{0}」已送达{1}！回归元城找周行舟即可归档见闻。</summary>
+        public const uint GAME_CITYNPC_0002 = 300568u;
+
+        /// <summary>见闻归档：{0}</summary>
+        public const uint GAME_CITYNPC_0003 = 300569u;
+
+        /// <summary>演武回执（{0}）：{1}</summary>
+        public const uint GAME_CITYNPC_0004 = 300570u;
+
+        /// <summary>残局破阵成功！点亮印记「{0}」。</summary>
+        public const uint GAME_CITYNPC_0005 = 300571u;
+
+        /// <summary>奇谈见闻达成！已解锁隐藏续篇「{0}」。</summary>
+        public const uint GAME_CITYNPC_0006 = 300572u;
+
+        /// <summary>求得「{0} · {1}」：{2}</summary>
+        public const uint GAME_CITYNPC_0007 = 300573u;
+
+        /// <summary>同行之约已更新：「{0}」</summary>
+        public const uint GAME_CITYNPC_0008 = 300574u;
+
+
+        // ── Game_CoreLoop ──
+
+        /// <summary>匹配已成局，正在进入原定对局…</summary>
+        public const uint GAME_CORELOOP_0001 = 300575u;
+
+        /// <summary>正在取消当前匹配，确认后将自动进入首领试炼…</summary>
+        public const uint GAME_CORELOOP_0002 = 300576u;
+
+        /// <summary>取消操作冷却中，请稍候再试。</summary>
+        public const uint GAME_CORELOOP_0003 = 300577u;
+
+        /// <summary>已取消排队，正在进入首领试炼…</summary>
+        public const uint GAME_CORELOOP_0004 = 300578u;
+
+        /// <summary>已取消排队。</summary>
+        public const uint GAME_CORELOOP_0005 = 300579u;
+
+        /// <summary>匹配已成局，正在返回原定对局…</summary>
+        public const uint GAME_CORELOOP_0006 = 300580u;
+
+        /// <summary>即将轮换</summary>
+        public const uint GAME_CORELOOP_0007 = 300581u;
+
+        /// <summary>{0}天{1}小时后轮换</summary>
+        public const uint GAME_CORELOOP_0008 = 300582u;
+
+        /// <summary>{0}小时{1}分后轮换</summary>
+        public const uint GAME_CORELOOP_0009 = 300583u;
+
+        /// <summary>{0}分钟后轮换</summary>
+        public const uint GAME_CORELOOP_0010 = 300584u;
+
+        /// <summary>金</summary>
+        public const uint GAME_CORELOOP_0011 = 300585u;
+
+        /// <summary>金 · 锋芒破阵周</summary>
+        public const uint GAME_CORELOOP_0012 = 300586u;
+
+        /// <summary>攻破绽暴击 +15% · 主目标聚火 +10%</summary>
+        public const uint GAME_CORELOOP_0013 = 300587u;
+
+        /// <summary>敌方开局获 8% 金甲护盾</summary>
+        public const uint GAME_CORELOOP_0014 = 300588u;
+
+        /// <summary>破绽爆发/破甲方案 + 单点破盾宠</summary>
+        public const uint GAME_CORELOOP_0015 = 300589u;
+
+        /// <summary>周常【金·锋芒破阵】破绽暴+15%/主点+10% · 敌开局8%盾</summary>
+        public const uint GAME_CORELOOP_0016 = 300590u;
+
+        /// <summary>木</summary>
+        public const uint GAME_CORELOOP_0017 = 300591u;
+
+        /// <summary>木 · 灵脉涤尘周</summary>
+        public const uint GAME_CORELOOP_0018 = 300592u;
+
+        /// <summary>驱散/净化回 12% 法力 · 全队两回合 +10% 伤害</summary>
+        public const uint GAME_CORELOOP_0019 = 300593u;
+
+        /// <summary>首领第 2/5/8 回合末未受控且未断疗时回 4% 血</summary>
+        public const uint GAME_CORELOOP_0020 = 300594u;
+
+        /// <summary>驱散 A34 / 断脉 A35 方案 + 净化灵宠</summary>
+        public const uint GAME_CORELOOP_0021 = 300595u;
+
+        /// <summary>周常【木·灵脉涤尘】驱散回蓝12%/全伤+10% · 首领周期回血</summary>
+        public const uint GAME_CORELOOP_0022 = 300596u;
+
+        /// <summary>水</summary>
+        public const uint GAME_CORELOOP_0023 = 300597u;
+
+        /// <summary>水 · 蓄势聚灵周</summary>
+        public const uint GAME_CORELOOP_0024 = 300598u;
+
+        /// <summary>明牌蓄力技与毒火伤害 +20% · 对应技能耗蓝 -20%</summary>
+        public const uint GAME_CORELOOP_0025 = 300599u;
+
+        /// <summary>首领偶数回合末未被控锁时额外 +1 层蓄势</summary>
+        public const uint GAME_CORELOOP_0026 = 300600u;
+
+        /// <summary>蓄力爆发(E01/E02)/毒火方案 + 驱散副手</summary>
+        public const uint GAME_CORELOOP_0027 = 300601u;
+
+        /// <summary>周常【水·蓄势聚灵】蓄力/毒火+20%省蓝20% · 首领偶回蓄势</summary>
+        public const uint GAME_CORELOOP_0028 = 300602u;
+
+        /// <summary>火</summary>
+        public const uint GAME_CORELOOP_0029 = 300603u;
+
+        /// <summary>火 · 烈焰连携周</summary>
+        public const uint GAME_CORELOOP_0030 = 300604u;
+
+        /// <summary>灵宠直攻/人物追击 +18% · 打破绽附 3% 灼伤(封顶1200)</summary>
+        public const uint GAME_CORELOOP_0031 = 300605u;
+
+        /// <summary>首领 &lt;=60% 气血提前进入二阶段破釜</summary>
+        public const uint GAME_CORELOOP_0032 = 300606u;
+
+        /// <summary>猛攻/连击灵宠方案 + 追击爆发方案</summary>
+        public const uint GAME_CORELOOP_0033 = 300607u;
+
+        /// <summary>周常【火·烈焰连携】宠/追击+18%破绽灼伤 · 首领60%破釜</summary>
+        public const uint GAME_CORELOOP_0034 = 300608u;
+
+        /// <summary>土</summary>
+        public const uint GAME_CORELOOP_0035 = 300609u;
+
+        /// <summary>土 · 守御反震周</summary>
+        public const uint GAME_CORELOOP_0036 = 300610u;
+
+        /// <summary>化劲破绽赐全队 8% 护盾 · 下回合全伤 +12%</summary>
+        public const uint GAME_CORELOOP_0037 = 300611u;
+
+        /// <summary>首领慢重劈与强法重击基础伤害 +12%</summary>
+        public const uint GAME_CORELOOP_0038 = 300612u;
+
+        /// <summary>守御/双罩/反震方案 + 护主铁壁宠</summary>
+        public const uint GAME_CORELOOP_0039 = 300613u;
+
+        /// <summary>周常【土·守御反震】化劲赐全队8%盾/+12%伤 · 重劈+12%</summary>
+        public const uint GAME_CORELOOP_0040 = 300614u;
+
+        /// <summary>通关任意一只普通首领试炼后开放困难难度</summary>
+        public const uint GAME_CORELOOP_0041 = 300615u;
+
+        /// <summary>重甲首领 · 回春阵</summary>
+        public const uint GAME_CORELOOP_0042 = 300616u;
+
+        /// <summary>回春护卫</summary>
+        public const uint GAME_CORELOOP_0043 = 300617u;
+
+        /// <summary>群攻主点 100% / 溅射 60%；化解重劈触发破绽 +35%，打断或击杀回春触发 6% 反噬破绽。</summary>
+        public const uint GAME_CORELOOP_0044 = 300618u;
+
+        /// <summary>点名重劈按防御/护盾化劲；优先集火或控断回春护卫，困难模式可用断脉咒压制净化。</summary>
+        public const uint GAME_CORELOOP_0045 = 300619u;
+
+        /// <summary>重甲首领 · 护势阵</summary>
+        public const uint GAME_CORELOOP_0046 = 300620u;
+
+        /// <summary>护势护卫</summary>
+        public const uint GAME_CORELOOP_0047 = 300621u;
+
+        /// <summary>护势联防阵庇护全体敌方（35%/40%），同系直伤触发轻反制叠蓄势；困难按前 2 回合顺势应变。</summary>
+        public const uint GAME_CORELOOP_0048 = 300622u;
+
+        /// <summary>避开当前护势系直伤，或用驱散技能破阵触发「崩势」令首领与护卫同时陷入破绽 +35%。</summary>
+        public const uint GAME_CORELOOP_0049 = 300623u;
+
+        /// <summary>玄盾首领</summary>
+        public const uint GAME_CORELOOP_0050 = 300624u;
+
+        /// <summary>灵障护卫</summary>
+        public const uint GAME_CORELOOP_0051 = 300625u;
+
+        /// <summary>灵障护卫周期蓄盾，击破护盾立即触发「碎障破绽 +35%」；首领预告慢速法术重击，化解同样触发破绽。</summary>
+        public const uint GAME_CORELOOP_0052 = 300626u;
+
+        /// <summary>主点首领聚火破盾打爆发；被法术重击点名时一键化劲防御或控断灵障护卫。</summary>
+        public const uint GAME_CORELOOP_0053 = 300627u;
+
+        /// <summary>幽毒首领</summary>
+        public const uint GAME_CORELOOP_0054 = 300628u;
+
+        /// <summary>玄毒护卫</summary>
+        public const uint GAME_CORELOOP_0055 = 300629u;
+
+        /// <summary>玄毒护卫封灵吸蓝，首领预告慢速群体玄毒；全员防御/护盾或控断触发破绽 +35%（半数化劲 +20%）。</summary>
+        public const uint GAME_CORELOOP_0056 = 300630u;
+
+        /// <summary>群体玄毒当回合用一键化劲防御或控场打断触发破绽窗口；及时净化破甲与控断缚灵护卫。</summary>
+        public const uint GAME_CORELOOP_0057 = 300631u;
+
+        /// <summary>重甲首领 · 双卫同阵</summary>
+        public const uint GAME_CORELOOP_0058 = 300632u;
+
+        /// <summary>回春 + 护势</summary>
+        public const uint GAME_CORELOOP_0059 = 300633u;
+
+        /// <summary>仅困难开放：回春与护势双核心护卫（75% 血）同场错峰运转（R1 护势 / R2 重劈 / R3 回春），3–5 人追加破军卫与裂地双劈。</summary>
+        public const uint GAME_CORELOOP_0060 = 300634u;
+
+        /// <summary>开局按需先断回春或先崩护势，双卫全灭或首领半血转二阶段决战姿态；胜局 15 份材料并解锁试炼志专属「破阵双绝」徽章。</summary>
+        public const uint GAME_CORELOOP_0061 = 300635u;
+
+        /// <summary>特殊玩法 · 开放中</summary>
+        public const uint GAME_CORELOOP_0062 = 300636u;
+
+        /// <summary>特殊玩法 · 暂未开放</summary>
+        public const uint GAME_CORELOOP_0063 = 300637u;
+
+        /// <summary>常驻 · 开放中</summary>
+        public const uint GAME_CORELOOP_0064 = 300638u;
+
+        /// <summary>即将开放</summary>
+        public const uint GAME_CORELOOP_0065 = 300639u;
+
+        /// <summary>{0}V{1} 为特殊玩法模式，当前未开放</summary>
+        public const uint GAME_CORELOOP_0066 = 300640u;
+
+        /// <summary>{0}V{1} 暂未开放</summary>
+        public const uint GAME_CORELOOP_0067 = 300641u;
+
+        /// <summary>当前队伍已有 {0} 人</summary>
+        public const uint GAME_CORELOOP_0068 = 300642u;
+
+        /// <summary>护卫救援</summary>
+        public const uint GAME_CORELOOP_0069 = 300643u;
+
+        /// <summary>首季前 4 周 · 娱乐轮换（PVE 1–5 人）</summary>
+        public const uint GAME_CORELOOP_0070 = 300644u;
+
+        /// <summary>借用免费 3×3 人宠出战；击败首领同时保全回春护卫（不计正式评分）。</summary>
+        public const uint GAME_CORELOOP_0071 = 300645u;
+
+        /// <summary>合格胜局：基础 10 份（含至多 1 份可交易）</summary>
+        public const uint GAME_CORELOOP_0072 = 300646u;
+
+        /// <summary>物法易势 5V5</summary>
+        public const uint GAME_CORELOOP_0073 = 300647u;
+
+        /// <summary>首季后 4 周 · 娱乐轮换（仅 5V5）</summary>
+        public const uint GAME_CORELOOP_0074 = 300648u;
+
+        /// <summary>免费 3×3 人宠公平 5V5 团战，每 2 回合切换物势/法势（不计正式评分，不与正式自养排位混用）。</summary>
+        public const uint GAME_CORELOOP_0075 = 300649u;
+
+        /// <summary>胜 15 份（含至多 1 份可交易）；有效负/平 10 份全绑定</summary>
+        public const uint GAME_CORELOOP_0076 = 300650u;
+
+        /// <summary>第 {0} 回合 · {1}（{2}）</summary>
+        public const uint GAME_CORELOOP_0077 = 300651u;
+
+        /// <summary>当前物势：物理直伤 +15%（第 {0} 回合切换法势）</summary>
+        public const uint GAME_CORELOOP_0078 = 300652u;
+
+        /// <summary>当前物势：物理直伤 +15%</summary>
+        public const uint GAME_CORELOOP_0079 = 300653u;
+
+        /// <summary>当前法势：法术直伤 +15%（第 {0} 回合切换物势）</summary>
+        public const uint GAME_CORELOOP_0080 = 300654u;
+
+        /// <summary>当前法势：法术直伤 +15%</summary>
+        public const uint GAME_CORELOOP_0081 = 300655u;
+
+        /// <summary>救援目标：8 回合内击败首领并保全友方护卫存活（阵亡即失败）</summary>
+        public const uint GAME_CORELOOP_0082 = 300656u;
+
+        /// <summary>八景岛 · 风眼引风（每 3 回合蓄风点名，防御或护盾化劲免倒地）</summary>
+        public const uint GAME_CORELOOP_0083 = 300657u;
+
+        /// <summary>风眼蓄风点名时使用一键化劲防御或套盾，可点亮「御风」战法印</summary>
+        public const uint GAME_CORELOOP_0084 = 300658u;
+
+        /// <summary>碧渊水宫 · 阳钟期（物理直伤 +20%，阴鼓期换法术点亮「和鸣」）</summary>
+        public const uint GAME_CORELOOP_0085 = 300659u;
+
+        /// <summary>碧渊水宫 · 阴鼓期（法术直伤 +20%，阳钟期换物理点亮「和鸣」）</summary>
+        public const uint GAME_CORELOOP_0086 = 300660u;
+
+        /// <summary>当前阳钟（物理直伤 +20% · 每 2 回合切换阴鼓）</summary>
+        public const uint GAME_CORELOOP_0087 = 300661u;
+
+        /// <summary>当前阴鼓（法术直伤 +20% · 每 2 回合切换阳钟）</summary>
+        public const uint GAME_CORELOOP_0088 = 300662u;
+
+        /// <summary>月汐湾 · 退潮窗口（首领承伤 +20%，本窗口终结点亮「赶潮」）</summary>
+        public const uint GAME_CORELOOP_0089 = 300663u;
+
+        /// <summary>月汐湾 · 涨潮期（首领承伤 -25%，蓄势待退潮抢杀）</summary>
+        public const uint GAME_CORELOOP_0090 = 300664u;
+
+        /// <summary>当前退潮窗口（首领承伤 +20% · 抢本窗口终结得「赶潮」）</summary>
+        public const uint GAME_CORELOOP_0091 = 300665u;
+
+        /// <summary>当前涨潮期（首领承伤 -25% · 每 2 回合切换退潮）</summary>
+        public const uint GAME_CORELOOP_0092 = 300666u;
+
+        /// <summary>二阶段 · 决战姿态（破釜）：首领易伤 +15%，重劈每 2 回合循环</summary>
+        public const uint GAME_CORELOOP_0093 = 300667u;
+
+        /// <summary>一阶段 · 破阵迎敌（群攻主点 100% / 溅射 60%）</summary>
+        public const uint GAME_CORELOOP_0094 = 300668u;
+
+        /// <summary>破绽 +{0}%（至第 {1} 回合末）</summary>
+        public const uint GAME_CORELOOP_0095 = 300669u;
+
+        /// <summary>破绽 +{0}%</summary>
+        public const uint GAME_CORELOOP_0096 = 300670u;
+
+        /// <summary>蓄势 {0}/3（重劈 +{1}%）</summary>
+        public const uint GAME_CORELOOP_0097 = 300671u;
+
+        /// <summary>物防联防阵（余 {0} 回合，可驱散崩势）</summary>
+        public const uint GAME_CORELOOP_0098 = 300672u;
+
+        /// <summary>法防联防阵（余 {0} 回合，可驱散崩势）</summary>
+        public const uint GAME_CORELOOP_0099 = 300673u;
+
+        /// <summary>慢动作重劈</summary>
+        public const uint GAME_CORELOOP_0100 = 300674u;
+
+        /// <summary>回春治疗</summary>
+        public const uint GAME_CORELOOP_0101 = 300675u;
+
+        /// <summary>物防护势</summary>
+        public const uint GAME_CORELOOP_0102 = 300676u;
+
+        /// <summary>法防护势</summary>
+        public const uint GAME_CORELOOP_0103 = 300677u;
+
+        /// <summary>灵障蓄盾</summary>
+        public const uint GAME_CORELOOP_0104 = 300678u;
+
+        /// <summary>玄毒封灵</summary>
+        public const uint GAME_CORELOOP_0105 = 300679u;
+
+        /// <summary>灵障法术重击</summary>
+        public const uint GAME_CORELOOP_0106 = 300680u;
+
+        /// <summary>玄毒群体冲击</summary>
+        public const uint GAME_CORELOOP_0107 = 300681u;
+
+        /// <summary>春禧重击</summary>
+        public const uint GAME_CORELOOP_0108 = 300682u;
+
+        /// <summary>风眼强袭</summary>
+        public const uint GAME_CORELOOP_0109 = 300683u;
+
+        /// <summary>首领蓄力</summary>
+        public const uint GAME_CORELOOP_0110 = 300684u;
+
+        /// <summary>化劲破绽 +{0}%</summary>
+        public const uint GAME_CORELOOP_0111 = 300685u;
+
+        /// <summary>成功化解首领慢速重劈，全队爆发窗口开启</summary>
+        public const uint GAME_CORELOOP_0112 = 300686u;
+
+        /// <summary>断疗反噬 · 破绽 +35%</summary>
+        public const uint GAME_CORELOOP_0113 = 300687u;
+
+        /// <summary>中断回春灵力反噬首领 {0} 点气血</summary>
+        public const uint GAME_CORELOOP_0114 = 300688u;
+
+        /// <summary>崩势破盾 · 破绽 +{0}%</summary>
+        public const uint GAME_CORELOOP_0115 = 300689u;
+
+        /// <summary>破除敌方护势或灵障，首领陷入完整破绽窗口</summary>
+        public const uint GAME_CORELOOP_0116 = 300690u;
+
+        /// <summary>控断敌方护卫蓄力，首领陷入破绽窗口</summary>
+        public const uint GAME_CORELOOP_0117 = 300691u;
+
+        /// <summary>阵脚震荡</summary>
+        public const uint GAME_CORELOOP_0118 = 300692u;
+
+        /// <summary>鼓噪卫阵亡震荡首领 {0} 点气血并清空蓄势</summary>
+        public const uint GAME_CORELOOP_0119 = 300693u;
+
+        /// <summary>破军卫阵亡削减首领 1 层蓄势</summary>
+        public const uint GAME_CORELOOP_0120 = 300694u;
+
+        /// <summary>决战姿态 · 破釜</summary>
+        public const uint GAME_CORELOOP_0121 = 300695u;
+
+        /// <summary>首领易伤 +15%，慢速重劈加快为每 2 回合循环</summary>
+        public const uint GAME_CORELOOP_0122 = 300696u;
+
+        /// <summary>首领蓄势 {0}/3</summary>
+        public const uint GAME_CORELOOP_0123 = 300697u;
+
+        /// <summary>下一次重劈伤害额外 +{0}%（可驱散）</summary>
+        public const uint GAME_CORELOOP_0124 = 300698u;
+
+        /// <summary>破军破甲 -20%</summary>
+        public const uint GAME_CORELOOP_0125 = 300699u;
+
+        /// <summary>目标防御降低 20%（持续 2 回合，可净化）</summary>
+        public const uint GAME_CORELOOP_0126 = 300700u;
+
+        /// <summary>回春净益</summary>
+        public const uint GAME_CORELOOP_0127 = 300701u;
+
+        /// <summary>困难回春顺手清除了首领 1 项减益状态</summary>
+        public const uint GAME_CORELOOP_0128 = 300702u;
+
+        /// <summary>断脉气馁 -15%</summary>
+        public const uint GAME_CORELOOP_0129 = 300703u;
+
+        /// <summary>回春被断脉咒压制，首领下回合物攻降低 15%</summary>
+        public const uint GAME_CORELOOP_0130 = 300704u;
+
+        /// <summary>周常五行词缀生效</summary>
+        public const uint GAME_CORELOOP_0131 = 300705u;
+
+        /// <summary>触发本周首领试炼五行机制（效果 +{0}）</summary>
+        public const uint GAME_CORELOOP_0132 = 300706u;
+
+        /// <summary>触发本周首领试炼五行机制</summary>
+        public const uint GAME_CORELOOP_0133 = 300707u;
+
+        /// <summary>首领机制触发</summary>
+        public const uint GAME_CORELOOP_0134 = 300708u;
+
+        /// <summary>化劲破招 ×{0}</summary>
+        public const uint GAME_CORELOOP_0135 = 300709u;
+
+        /// <summary>成功化解首领慢速重劈触发破绽窗口</summary>
+        public const uint GAME_CORELOOP_0136 = 300710u;
+
+        /// <summary>断疗反噬 ×{0}</summary>
+        public const uint GAME_CORELOOP_0137 = 300711u;
+
+        /// <summary>控断或击杀回春护卫反噬首领气血</summary>
+        public const uint GAME_CORELOOP_0138 = 300712u;
+
+        /// <summary>崩势破盾 ×{0}</summary>
+        public const uint GAME_CORELOOP_0139 = 300713u;
+
+        /// <summary>驱散或控断护势联防阵触发双破绽</summary>
+        public const uint GAME_CORELOOP_0140 = 300714u;
+
+        /// <summary>化劲宗师</summary>
+        public const uint GAME_CORELOOP_0141 = 300715u;
+
+        /// <summary>本场被重劈点名 100% 合法化解</summary>
+        public const uint GAME_CORELOOP_0142 = 300716u;
+
+        /// <summary>单骑破阵</summary>
+        public const uint GAME_CORELOOP_0143 = 300717u;
+
+        /// <summary>单人携宠独立攻克首领试炼</summary>
+        public const uint GAME_CORELOOP_0144 = 300718u;
+
+        /// <summary>对抗复盘</summary>
+        public const uint GAME_CORELOOP_0145 = 300719u;
+
+        /// <summary>本局未满足有效对抗门槛</summary>
+        public const uint GAME_CORELOOP_0146 = 300720u;
+
+        /// <summary>打满至少 3 回合、2 次手动操作并产生有效伤害/治疗/控制，负场也可领取绑定材料。</summary>
+        public const uint GAME_CORELOOP_0147 = 300721u;
+
+        /// <summary>对局作废</summary>
+        public const uint GAME_CORELOOP_0148 = 300722u;
+
+        /// <summary>本局已由服务端判定作废，不计胜负与奖励扣次</summary>
+        public const uint GAME_CORELOOP_0149 = 300723u;
+
+        /// <summary>可立即重新发起挑战或匹配，无任何进度损失。</summary>
+        public const uint GAME_CORELOOP_0150 = 300724u;
+
+        /// <summary>主动撤离</summary>
+        public const uint GAME_CORELOOP_0151 = 300725u;
+
+        /// <summary>主动撤离提前结束了本局战斗</summary>
+        public const uint GAME_CORELOOP_0152 = 300726u;
+
+        /// <summary>调整装备词条、灵宠技能或赛季印后可随时重开，无次数惩罚。</summary>
+        public const uint GAME_CORELOOP_0153 = 300727u;
+
+        /// <summary>卷四明雷 · 八景岛</summary>
+        public const uint GAME_CORELOOP_0154 = 300728u;
+
+        /// <summary>卷四明雷 · 碧渊水宫</summary>
+        public const uint GAME_CORELOOP_0155 = 300729u;
+
+        /// <summary>卷四明雷 · 月汐湾</summary>
+        public const uint GAME_CORELOOP_0156 = 300730u;
+
+        /// <summary>稳健化解风眼强袭，无人未防护倒地过关</summary>
+        public const uint GAME_CORELOOP_0157 = 300731u;
+
+        /// <summary>历时 {0} 回合攻克八景岛明雷</summary>
+        public const uint GAME_CORELOOP_0158 = 300732u;
+
+        /// <summary>阳钟物理与阴鼓法术双系应律破阵</summary>
+        public const uint GAME_CORELOOP_0159 = 300733u;
+
+        /// <summary>历时 {0} 回合攻克碧渊水宫明雷</summary>
+        public const uint GAME_CORELOOP_0160 = 300734u;
+
+        /// <summary>精准把握退潮窗口完成终结收官</summary>
+        public const uint GAME_CORELOOP_0161 = 300735u;
+
+        /// <summary>历时 {0} 回合攻克月汐湾明雷</summary>
+        public const uint GAME_CORELOOP_0162 = 300736u;
+
+        /// <summary>可在试炼志勾选自选试炼誓约发起进阶挑战，或一键生成约战帖分享录像给好友。</summary>
+        public const uint GAME_CORELOOP_0163 = 300737u;
+
+        /// <summary>首领每 3 回合蓄风点名，点名回合使用一键化劲防御或护盾化解风眼强袭。</summary>
+        public const uint GAME_CORELOOP_0164 = 300738u;
+
+        /// <summary>按阳钟（物伤 +20%）与阴鼓（法伤 +20%）节拍切换输出，兼顾双系伤害点亮「和鸣」。</summary>
+        public const uint GAME_CORELOOP_0165 = 300739u;
+
+        /// <summary>涨潮期首领承伤 -25%，可先稳血蓄势，留爆发在退潮期（承伤 +20%）收官。</summary>
+        public const uint GAME_CORELOOP_0166 = 300740u;
+
+        /// <summary>本场第 {0} 回合失利</summary>
+        public const uint GAME_CORELOOP_0167 = 300741u;
+
+        /// <summary>首领试炼 · 困难</summary>
+        public const uint GAME_CORELOOP_0168 = 300742u;
+
+        /// <summary>首领试炼 · 普通</summary>
+        public const uint GAME_CORELOOP_0169 = 300743u;
+
+        /// <summary>全程零漏防，化劲破招 {0} 次打满爆发窗口</summary>
+        public const uint GAME_CORELOOP_0170 = 300744u;
+
+        /// <summary>精准控断回春触发 {0} 次反噬破绽</summary>
+        public const uint GAME_CORELOOP_0171 = 300745u;
+
+        /// <summary>成功崩势破盾 {0} 次压制首领联防</summary>
+        public const uint GAME_CORELOOP_0172 = 300746u;
+
+        /// <summary>通过 {0} 次化劲破招稳步建立胜势</summary>
+        public const uint GAME_CORELOOP_0173 = 300747u;
+
+        /// <summary>人宠全员零阵亡，历时 {0} 回合稳健过关</summary>
+        public const uint GAME_CORELOOP_0174 = 300748u;
+
+        /// <summary>历时 {0} 回合攻克首领试炼</summary>
+        public const uint GAME_CORELOOP_0175 = 300749u;
+
+        /// <summary>已可挑战困难难度（+15 份材料，含可交易份额）或尝试「困难·双卫同阵」。</summary>
+        public const uint GAME_CORELOOP_0176 = 300750u;
+
+        /// <summary>可前往「困难·双卫同阵」或携本套自养阵容进入正式人宠会武检验战力。</summary>
+        public const uint GAME_CORELOOP_0177 = 300751u;
+
+        /// <summary>高难双卫已克！可在试炼志领奖，或携带本套装备征战正式人宠会武。</summary>
+        public const uint GAME_CORELOOP_0178 = 300752u;
+
+        /// <summary>回春护卫累计回血 {0}，拖慢了推进节奏</summary>
+        public const uint GAME_CORELOOP_0179 = 300753u;
+
+        /// <summary>优先主点聚火回春护卫，或在预告回合用封灵/眩晕打断，直接触发 6% 反噬与破绽 +35%。</summary>
+        public const uint GAME_CORELOOP_0180 = 300754u;
+
+        /// <summary>未能及时破除护势联防阵，伤害被高额减免</summary>
+        public const uint GAME_CORELOOP_0181 = 300755u;
+
+        /// <summary>携带驱散技（A34）或留控打断护卫蓄力，崩势瞬间触发全队破绽窗口。</summary>
+        public const uint GAME_CORELOOP_0182 = 300756u;
+
+        /// <summary>灵障护盾未能及时击破，压血节奏受阻</summary>
+        public const uint GAME_CORELOOP_0183 = 300757u;
+
+        /// <summary>选用破盾单点技能，或在点名回合用「一键化劲防御」借破绽集中爆盾。</summary>
+        public const uint GAME_CORELOOP_0184 = 300758u;
+
+        /// <summary>玄毒与封灵持续打乱了队伍出手节奏</summary>
+        public const uint GAME_CORELOOP_0185 = 300759u;
+
+        /// <summary>装备净化/解控技能或切换防控赛季印，群攻预告回合人宠同步化劲防御。</summary>
+        public const uint GAME_CORELOOP_0186 = 300760u;
+
+        /// <summary>未在慢速重劈点名回合化劲破招，错失 +35% 破绽窗口</summary>
+        public const uint GAME_CORELOOP_0187 = 300761u;
+
+        /// <summary>看到「本回合发动」红框点名时直接点「一键化劲防御」，减伤同时开启全队爆发。</summary>
+        public const uint GAME_CORELOOP_0188 = 300762u;
+
+        /// <summary>苦战 {0} 回合未能抢在回合上限前击杀首领</summary>
+        public const uint GAME_CORELOOP_0189 = 300763u;
+
+        /// <summary>群攻主点聚火（主目标 100%）压低护卫并抓住破绽爆发，或先用材料升级武器词条。</summary>
+        public const uint GAME_CORELOOP_0190 = 300764u;
+
+        /// <summary>战中出现人宠阵亡，中后期输出或续航断档</summary>
+        public const uint GAME_CORELOOP_0191 = 300765u;
+
+        /// <summary>及时净化破军破甲，首领进二阶段加快重劈时提前稳住主力人宠血线。</summary>
+        public const uint GAME_CORELOOP_0192 = 300766u;
+
+        /// <summary>历时 {0} 回合惜败首领试炼</summary>
+        public const uint GAME_CORELOOP_0193 = 300767u;
+
+        /// <summary>按顶部预告做好点名化劲防御与护卫反制，或先打普通难度攒材料强化装备。</summary>
+        public const uint GAME_CORELOOP_0194 = 300768u;
+
+        /// <summary>轮换 · 护卫救援</summary>
+        public const uint GAME_CORELOOP_0195 = 300769u;
+
+        /// <summary>成功护送友方护卫存活至终局（共 {0} 回合）</summary>
+        public const uint GAME_CORELOOP_0196 = 300770u;
+
+        /// <summary>可换用其他免费 3×3 人宠组合试玩，或挑战正式人宠会武检验自养阵容。</summary>
+        public const uint GAME_CORELOOP_0197 = 300771u;
+
+        /// <summary>友方护卫未能保全导致失利</summary>
+        public const uint GAME_CORELOOP_0198 = 300772u;
+
+        /// <summary>优先单点集火威胁护卫的首领，并换用带护盾/治疗的免费预设稳守护卫血线。</summary>
+        public const uint GAME_CORELOOP_0199 = 300773u;
+
+        /// <summary>护卫救援历时 {0} 回合惜败</summary>
+        public const uint GAME_CORELOOP_0200 = 300774u;
+
+        /// <summary>尝试铁御或灵疗免费预设，控住敌方爆发并配合队友保全护卫。</summary>
+        public const uint GAME_CORELOOP_0201 = 300775u;
+
+        /// <summary>轮换 · 物法易势 5V5</summary>
+        public const uint GAME_CORELOOP_0202 = 300776u;
+
+        /// <summary>未达有效对抗门槛（需 ≥3 回合、≥2 手动且有有效贡献）</summary>
+        public const uint GAME_CORELOOP_0203 = 300777u;
+
+        /// <summary>手动跟随顶部物势/法势横幅出手，打满门槛即可正常领取绑定材料。</summary>
+        public const uint GAME_CORELOOP_0204 = 300778u;
+
+        /// <summary>己方全队体面认输提前结束了本局团战</summary>
+        public const uint GAME_CORELOOP_0205 = 300779u;
+
+        /// <summary>免费 3×3 预设可随时更换，下局紧跟每 2 回合的物/法易势切换集火目标。</summary>
+        public const uint GAME_CORELOOP_0206 = 300780u;
+
+        /// <summary>顺势配合拿下 5V5 团战胜利（共 {0} 回合）</summary>
+        public const uint GAME_CORELOOP_0207 = 300781u;
+
+        /// <summary>状态正好！可以去正式人宠会武亮出你的真实养成阵容冲刺段位。</summary>
+        public const uint GAME_CORELOOP_0208 = 300782u;
+
+        /// <summary>队伍伤害类型较单一，逆势回合输出受压</summary>
+        public const uint GAME_CORELOOP_0209 = 300783u;
+
+        /// <summary>人宠分别覆盖物理与法术输出，每 2 回合顺着当前强势势头集中爆发。</summary>
+        public const uint GAME_CORELOOP_0210 = 300784u;
+
+        /// <summary>势均力敌战满 {0} 回合平局</summary>
+        public const uint GAME_CORELOOP_0211 = 300785u;
+
+        /// <summary>团战历时 {0} 回合惜败</summary>
+        public const uint GAME_CORELOOP_0212 = 300786u;
+
+        /// <summary>在换势回合留好爆发技能，与队友集火同一残血目标打破僵局。</summary>
+        public const uint GAME_CORELOOP_0213 = 300787u;
+
+        /// <summary>帮会切磋</summary>
+        public const uint GAME_CORELOOP_0214 = 300788u;
+
+        /// <summary>群仙问道赛</summary>
+        public const uint GAME_CORELOOP_0215 = 300789u;
+
+        /// <summary>正式人宠会武</summary>
+        public const uint GAME_CORELOOP_0216 = 300790u;
+
+        /// <summary>未达有效对抗门槛，本次未发放负场绑定材料（不扣 660 额度）</summary>
+        public const uint GAME_CORELOOP_0217 = 300791u;
+
+        /// <summary>至少打满 3 回合、2 次手动操作并产生有效伤害/治疗/控制即可正常计入。</summary>
+        public const uint GAME_CORELOOP_0218 = 300792u;
+
+        /// <summary>第 {0} 回合全队体面认输，已正常结算场次与绑定材料</summary>
+        public const uint GAME_CORELOOP_0219 = 300793u;
+
+        /// <summary>用已获材料精进词条或免费切换赛季印，下局针对对手核心人宠抢占先手。</summary>
+        public const uint GAME_CORELOOP_0220 = 300794u;
+
+        /// <summary>鏖战至「战意渐盛」阶段拿下胜利（{0} 回合）</summary>
+        public const uint GAME_CORELOOP_0221 = 300795u;
+
+        /// <summary>人宠协同配合拿下正式对局胜利（{0} 回合）</summary>
+        public const uint GAME_CORELOOP_0222 = 300796u;
+
+        /// <summary>趁手感火热继续上分，或前往打造页/万象阁进一步优化装备词条。</summary>
+        public const uint GAME_CORELOOP_0223 = 300797u;
+
+        /// <summary>双方拉锯至 {0} 回合达成平局</summary>
+        public const uint GAME_CORELOOP_0224 = 300798u;
+
+        /// <summary>在第 12 回合「战意渐盛」开启后集中爆发并压制对手治疗，抢先击倒核心宠。</summary>
+        public const uint GAME_CORELOOP_0225 = 300799u;
+
+        /// <summary>拉锯至第 {0} 回合「战意渐盛」阶段惜败</summary>
+        public const uint GAME_CORELOOP_0226 = 300800u;
+
+        /// <summary>历时 {0} 回合惜败对手</summary>
+        public const uint GAME_CORELOOP_0227 = 300801u;
+
+        /// <summary>尝试切换解控或爆发类赛季印，开局优先控住或集火对手关键灵宠。</summary>
+        public const uint GAME_CORELOOP_0228 = 300802u;
+
+        /// <summary>调整人宠集火顺序，或用本局绑定材料在打造页优化装备词条后再战。</summary>
+        public const uint GAME_CORELOOP_0229 = 300803u;
+
+        /// <summary>即将发动</summary>
+        public const uint GAME_CORELOOP_0230 = 300804u;
+
+        /// <summary>本回合发动</summary>
+        public const uint GAME_CORELOOP_0231 = 300805u;
+
+        /// <summary>已发动</summary>
+        public const uint GAME_CORELOOP_0232 = 300806u;
+
+        /// <summary>已受控打断</summary>
+        public const uint GAME_CORELOOP_0233 = 300807u;
+
+        /// <summary>目标失效</summary>
+        public const uint GAME_CORELOOP_0234 = 300808u;
+
+        /// <summary>预告中</summary>
+        public const uint GAME_CORELOOP_0235 = 300809u;
+
+        /// <summary>材料自选额度 +0（未达有效对抗门槛）</summary>
+        public const uint GAME_CORELOOP_0236 = 300810u;
+
+        /// <summary>需打满至少 3 回合、至少 2 回合手动操作且有有效战斗贡献才可领取负/平场绑定材料；本次不扣除永久 660 额度。</summary>
+        public const uint GAME_CORELOOP_0237 = 300811u;
+
+        /// <summary>本局无材料额度新增</summary>
+        public const uint GAME_CORELOOP_0238 = 300812u;
+
+        /// <summary>精进材料滚存池已达上限（{0}/{1}）</summary>
+        public const uint GAME_CORELOOP_0239 = 300813u;
+
+        /// <summary>首套永久材料额度已满（{0}/{1}）</summary>
+        public const uint GAME_CORELOOP_0240 = 300814u;
+
+        /// <summary>正式评分、试炼志与赛季印进度不受材料封顶影响。</summary>
+        public const uint GAME_CORELOOP_0241 = 300815u;
+
+        /// <summary>材料自选额度 +{0}（基础 {1} + 加量 {2}）</summary>
+        public const uint GAME_CORELOOP_0242 = 300816u;
+
+        /// <summary>材料自选额度 +{0}</summary>
+        public const uint GAME_CORELOOP_0243 = 300817u;
+
+        /// <summary>其中 {0} 份可交易、{1} 份仅自用（全额可用于打造/百炼石）。</summary>
+        public const uint GAME_CORELOOP_0244 = 300818u;
+
+        /// <summary>全部 {0} 份仅自用（可用于打造材料或百炼石自选领取）。</summary>
+        public const uint GAME_CORELOOP_0245 = 300819u;
+
+        /// <summary>精进滚存池</summary>
+        public const uint GAME_CORELOOP_0246 = 300820u;
+
+        /// <summary>{0}/{1}（待领 {2}）</summary>
+        public const uint GAME_CORELOOP_0247 = 300821u;
+
+        /// <summary>永久首套材料 · 账号可交易</summary>
+        public const uint GAME_CORELOOP_0248 = 300822u;
+
+        /// <summary>{0} · {1} 分</summary>
+        public const uint GAME_CORELOOP_0249 = 300823u;
+
+        /// <summary>未亮段 · 1500 分</summary>
+        public const uint GAME_CORELOOP_0250 = 300824u;
+
+        /// <summary>赛季印</summary>
+        public const uint GAME_CORELOOP_0251 = 300825u;
+
+        /// <summary>赛季印待同步</summary>
+        public const uint GAME_CORELOOP_0252 = 300826u;
+
+        /// <summary> · 试炼志可领 {0}</summary>
+        public const uint GAME_CORELOOP_0253 = 300827u;
+
+        /// <summary>可选 · 零数值</summary>
+        public const uint GAME_CORELOOP_0254 = 300828u;
+
+        /// <summary>首测预览 · 未开直充</summary>
+        public const uint GAME_CORELOOP_0255 = 300829u;
+
+        /// <summary>易容衣橱与灵宠外观</summary>
+        public const uint GAME_CORELOOP_0256 = 300830u;
+
+        /// <summary>角色外观（易容卡 3402）、灵宠皮肤与战斗施法特效（零战斗数值）</summary>
+        public const uint GAME_CORELOOP_0257 = 300831u;
+
+        /// <summary>赛季手记 · 外观里程碑</summary>
+        public const uint GAME_CORELOOP_0258 = 300832u;
+
+        /// <summary>记录本季人宠会武与试炼志外观收藏，不含任何装备属性或额外材料</summary>
+        public const uint GAME_CORELOOP_0259 = 300833u;
+
+        /// <summary>轻享省心卡与配装槽位</summary>
+        public const uint GAME_CORELOOP_0260 = 300834u;
+
+        /// <summary>省心托管生效中 · 装备/战法/加点共享流派席位 {0}/7 套（纯便利零数值）</summary>
+        public const uint GAME_CORELOOP_0261 = 300835u;
+
+        /// <summary>离线托管便利 + 装备/战法/加点共享流派席位 +2 套（当前 {0}/7 套）</summary>
+        public const uint GAME_CORELOOP_0262 = 300836u;
+
+        /// <summary>已生效</summary>
+        public const uint GAME_CORELOOP_0263 = 300837u;
+
+        /// <summary>万象阁 · 材料次要来源</summary>
+        public const uint GAME_CORELOOP_0264 = 300838u;
+
+        /// <summary>玩家间自由交易可交易打造材料与百炼石，不扣减永久 660 免费奖励</summary>
+        public const uint GAME_CORELOOP_0265 = 300839u;
+
+        /// <summary>玩家流通</summary>
+        public const uint GAME_CORELOOP_0266 = 300840u;
+
+        /// <summary>赛季印与试炼志</summary>
+        public const uint GAME_CORELOOP_0267 = 300841u;
+
+        /// <summary>已满级 · 累计经验 {0:N0}</summary>
+        public const uint GAME_CORELOOP_0268 = 300842u;
+
+        /// <summary>经验 {0:N0} / {1:N0}</summary>
+        public const uint GAME_CORELOOP_0269 = 300843u;
+
+        /// <summary>累计经验 {0:N0}</summary>
+        public const uint GAME_CORELOOP_0270 = 300844u;
+
+        /// <summary>已满级</summary>
+        public const uint GAME_CORELOOP_0271 = 300845u;
+
+        /// <summary>经验 {0:N0}/{1:N0}</summary>
+        public const uint GAME_CORELOOP_0272 = 300846u;
+
+        /// <summary>经验 {0:N0}</summary>
+        public const uint GAME_CORELOOP_0273 = 300847u;
+
+        /// <summary>经验 +{0:N0}</summary>
+        public const uint GAME_CORELOOP_0274 = 300848u;
+
+        /// <summary>银两 +{0:N0}</summary>
+        public const uint GAME_CORELOOP_0275 = 300849u;
+
+        /// <summary>银两 +0</summary>
+        public const uint GAME_CORELOOP_0276 = 300850u;
+
+        /// <summary>（本周银两已触发衰减）</summary>
+        public const uint GAME_CORELOOP_0277 = 300851u;
+
+        /// <summary>角色升级：Lv.{0} → Lv.{1}</summary>
+        public const uint GAME_CORELOOP_0278 = 300852u;
+
+        /// <summary>破盾返元</summary>
+        public const uint GAME_CORELOOP_0279 = 300853u;
+
+        /// <summary>击碎敌方护盾返还 50% 法力并追加 60% 斩击</summary>
+        public const uint GAME_CORELOOP_0280 = 300854u;
+
+        /// <summary>绝锋连斩</summary>
+        public const uint GAME_CORELOOP_0281 = 300855u;
+
+        /// <summary>暴击向另 1 名存活敌人溅射 40% 实际伤害</summary>
+        public const uint GAME_CORELOOP_0282 = 300856u;
+
+        /// <summary>庚金斩煞</summary>
+        public const uint GAME_CORELOOP_0283 = 300857u;
+
+        /// <summary>每回合己方首次直击无视 35% 防御穿透增伤</summary>
+        public const uint GAME_CORELOOP_0284 = 300858u;
+
+        /// <summary>玄毒蔓延</summary>
+        public const uint GAME_CORELOOP_0285 = 300859u;
+
+        /// <summary>敌方持续伤害跳字向其余存活敌方传染 50%</summary>
+        public const uint GAME_CORELOOP_0286 = 300860u;
+
+        /// <summary>生机反哺</summary>
+        public const uint GAME_CORELOOP_0287 = 300861u;
+
+        /// <summary>获得治疗或护盾后下 1 次直击伤害 +20%</summary>
+        public const uint GAME_CORELOOP_0288 = 300862u;
+
+        /// <summary>灵宠协战</summary>
+        public const uint GAME_CORELOOP_0289 = 300863u;
+
+        /// <summary>主角攻击后出战灵宠免费追击 70% 普攻（每回合1次）</summary>
+        public const uint GAME_CORELOOP_0290 = 300864u;
+
+        /// <summary>润脉免耗</summary>
+        public const uint GAME_CORELOOP_0291 = 300865u;
+
+        /// <summary>每回合己方首招主动技能法力消耗降至 0</summary>
+        public const uint GAME_CORELOOP_0292 = 300866u;
+
+        /// <summary>寒渊延控</summary>
+        public const uint GAME_CORELOOP_0293 = 300867u;
+
+        /// <summary>硬控/封印成功持续 +1 回合；免疫则附 2 回合 18% 易伤</summary>
+        public const uint GAME_CORELOOP_0294 = 300868u;
+
+        /// <summary>镜花水月</summary>
+        public const uint GAME_CORELOOP_0295 = 300869u;
+
+        /// <summary>主角每第 3 次主动进攻技能以 55% 威力连发 1 次</summary>
+        public const uint GAME_CORELOOP_0296 = 300870u;
+
+        /// <summary>焚盾爆炎</summary>
+        public const uint GAME_CORELOOP_0297 = 300871u;
+
+        /// <summary>场上任意护盾碎裂对敌全体造成护盾 30% 真伤（封顶1800）</summary>
+        public const uint GAME_CORELOOP_0298 = 300872u;
+
+        /// <summary>孤注焚天</summary>
+        public const uint GAME_CORELOOP_0299 = 300873u;
+
+        /// <summary>气血低于 60% 按已损气血获至高 +35% 伤害与 +20% 暴击</summary>
+        public const uint GAME_CORELOOP_0300 = 300874u;
+
+        /// <summary>离火燃魂</summary>
+        public const uint GAME_CORELOOP_0301 = 300875u;
+
+        /// <summary>回合末对最高血敌人叠灼伤（至多3层，每层4%封顶1500）</summary>
+        public const uint GAME_CORELOOP_0302 = 300876u;
+
+        /// <summary>镇岳倍反</summary>
+        public const uint GAME_CORELOOP_0303 = 300877u;
+
+        /// <summary>反震伤害翻倍（×200%）并附 2 回合破甲（降防15%）</summary>
+        public const uint GAME_CORELOOP_0304 = 300878u;
+
+        /// <summary>绝境磐石</summary>
+        public const uint GAME_CORELOOP_0305 = 300879u;
+
+        /// <summary>每战首次气血跌破 35% 自动获得 25% 最大气血护盾</summary>
+        public const uint GAME_CORELOOP_0306 = 300880u;
+
+        /// <summary>坤元借力</summary>
+        public const uint GAME_CORELOOP_0307 = 300881u;
+
+        /// <summary>开局获 18% 护盾，持盾攻击附当前护盾 25% 伤害（封顶1200）</summary>
+        public const uint GAME_CORELOOP_0308 = 300882u;
+
+        /// <summary>天覆阵</summary>
+        public const uint GAME_CORELOOP_0309 = 300883u;
+
+        /// <summary>直伤 +5% · 速度 +2%（克地载阵）</summary>
+        public const uint GAME_CORELOOP_0310 = 300884u;
+
+        /// <summary>地载阵</summary>
+        public const uint GAME_CORELOOP_0311 = 300885u;
+
+        /// <summary>受击减伤 +6% · 开局 4% 护盾（克风扬阵）</summary>
+        public const uint GAME_CORELOOP_0312 = 300886u;
+
+        /// <summary>风扬阵</summary>
+        public const uint GAME_CORELOOP_0313 = 300887u;
+
+        /// <summary>速度 +6% · 治疗与护盾 +4%（克云垂阵）</summary>
+        public const uint GAME_CORELOOP_0314 = 300888u;
+
+        /// <summary>云垂阵</summary>
+        public const uint GAME_CORELOOP_0315 = 300889u;
+
+        /// <summary>控制抗性 +8% · 回合初 +3% 法力（克虎翼阵）</summary>
+        public const uint GAME_CORELOOP_0316 = 300890u;
+
+        /// <summary>虎翼阵</summary>
+        public const uint GAME_CORELOOP_0317 = 300891u;
+
+        /// <summary>暴击率 +4% · 出战灵宠伤害 +8%（克天覆阵）</summary>
+        public const uint GAME_CORELOOP_0318 = 300892u;
+
+        /// <summary>金·破锋</summary>
+        public const uint GAME_CORELOOP_0319 = 300893u;
+
+        /// <summary>全队直接伤害 +8%</summary>
+        public const uint GAME_CORELOOP_0320 = 300894u;
+
+        /// <summary>金·锐芒</summary>
+        public const uint GAME_CORELOOP_0321 = 300895u;
+
+        /// <summary>暴击率 +12%，对带盾目标额外 +25% 伤害</summary>
+        public const uint GAME_CORELOOP_0322 = 300896u;
+
+        /// <summary>金·太白</summary>
+        public const uint GAME_CORELOOP_0323 = 300897u;
+
+        /// <summary>暴击伤害 +20%，直接伤害 +14%</summary>
+        public const uint GAME_CORELOOP_0324 = 300898u;
+
+        /// <summary>木·生机</summary>
+        public const uint GAME_CORELOOP_0325 = 300899u;
+
+        /// <summary>治疗与护盾效果 +12%</summary>
+        public const uint GAME_CORELOOP_0326 = 300900u;
+
+        /// <summary>木·灵犀</summary>
+        public const uint GAME_CORELOOP_0327 = 300901u;
+
+        /// <summary>出战灵宠伤害 +18%</summary>
+        public const uint GAME_CORELOOP_0328 = 300902u;
+
+        /// <summary>木·青帝</summary>
+        public const uint GAME_CORELOOP_0329 = 300903u;
+
+        /// <summary>每回合初回复 5% 最大气血，灵宠伤害 +22%</summary>
+        public const uint GAME_CORELOOP_0330 = 300904u;
+
+        /// <summary>水·润泽</summary>
+        public const uint GAME_CORELOOP_0331 = 300905u;
+
+        /// <summary>每回合初回复 8% 最大法力</summary>
+        public const uint GAME_CORELOOP_0332 = 300906u;
+
+        /// <summary>水·归元</summary>
+        public const uint GAME_CORELOOP_0333 = 300907u;
+
+        /// <summary>受击回蓝 4%，控制抗性 +15%</summary>
+        public const uint GAME_CORELOOP_0334 = 300908u;
+
+        /// <summary>水·玄冥</summary>
+        public const uint GAME_CORELOOP_0335 = 300909u;
+
+        /// <summary>每回合初 +10% 法力、控制抗性 +20%、减伤 8%</summary>
+        public const uint GAME_CORELOOP_0336 = 300910u;
+
+        /// <summary>火·烈焰</summary>
+        public const uint GAME_CORELOOP_0337 = 300911u;
+
+        /// <summary>前 3 回合全队伤害 +14%</summary>
+        public const uint GAME_CORELOOP_0338 = 300912u;
+
+        /// <summary>火·焚心</summary>
+        public const uint GAME_CORELOOP_0339 = 300913u;
+
+        /// <summary>单体直伤技能额外 +12%</summary>
+        public const uint GAME_CORELOOP_0340 = 300914u;
+
+        /// <summary>火·业火</summary>
+        public const uint GAME_CORELOOP_0341 = 300915u;
+
+        /// <summary>伤害 +16%，暴击附带目标 3% 气血灼烧（上限 1500）</summary>
+        public const uint GAME_CORELOOP_0342 = 300916u;
+
+        /// <summary>土·厚土</summary>
+        public const uint GAME_CORELOOP_0343 = 300917u;
+
+        /// <summary>开局获得 12% 最大气血护盾</summary>
+        public const uint GAME_CORELOOP_0344 = 300918u;
+
+        /// <summary>土·镇岳</summary>
+        public const uint GAME_CORELOOP_0345 = 300919u;
+
+        /// <summary>受击反弹 12% 实扣伤害</summary>
+        public const uint GAME_CORELOOP_0346 = 300920u;
+
+        /// <summary>土·昆仑</summary>
+        public const uint GAME_CORELOOP_0347 = 300921u;
+
+        /// <summary>开局 20% 护盾、受击减伤 12% 并反弹 15%</summary>
+        public const uint GAME_CORELOOP_0348 = 300922u;
+
+        /// <summary>凡品</summary>
+        public const uint GAME_CORELOOP_0349 = 300923u;
+
+        /// <summary>灵品</summary>
+        public const uint GAME_CORELOOP_0350 = 300924u;
+
+        /// <summary>仙品</summary>
+        public const uint GAME_CORELOOP_0351 = 300925u;
+
+        /// <summary>符印</summary>
+        public const uint GAME_CORELOOP_0352 = 300926u;
+
+        /// <summary>出战灵宠后，若人宠五行相生则每 3 回合自动触发合击（伤害/治疗/护盾 +10%）</summary>
+        public const uint GAME_CORELOOP_0353 = 300927u;
+
+        /// <summary>人宠相生已就绪：{0}生{1} · 第 3/6/9 回合伤害/治疗/护盾 +10%</summary>
+        public const uint GAME_CORELOOP_0354 = 300928u;
+
+        /// <summary>当前主角[{0}] × 灵宠[{1}]未相生（金→水→木→火→土→金）</summary>
+        public const uint GAME_CORELOOP_0355 = 300929u;
+
+        /// <summary>未布阵</summary>
+        public const uint GAME_CORELOOP_0356 = 300930u;
+
+        /// <summary>克制敌阵 · 直伤 +5%</summary>
+        public const uint GAME_CORELOOP_0357 = 300931u;
+
+        /// <summary>被敌阵克制</summary>
+        public const uint GAME_CORELOOP_0358 = 300932u;
+
+        /// <summary>破军锋芒</summary>
+        public const uint GAME_CORELOOP_0359 = 300933u;
+
+        /// <summary>生生不息</summary>
+        public const uint GAME_CORELOOP_0360 = 300934u;
+
+        /// <summary>流云千变</summary>
+        public const uint GAME_CORELOOP_0361 = 300935u;
+
+        /// <summary>焚城烈焰</summary>
+        public const uint GAME_CORELOOP_0362 = 300936u;
+
+        /// <summary>不动如山</summary>
+        public const uint GAME_CORELOOP_0363 = 300937u;
+
+        /// <summary>对气血 ≤ 20% 非首领（首领 ≤ 12%）直接斩杀</summary>
+        public const uint GAME_CORELOOP_0364 = 300938u;
+
+        /// <summary>回合初敌方持续伤害额外结算 50%，己方回复 6% 气血</summary>
+        public const uint GAME_CORELOOP_0365 = 300939u;
+
+        /// <summary>己方主动技能冷却 -1 回合（最低1），法力回复 +30%</summary>
+        public const uint GAME_CORELOOP_0366 = 300940u;
+
+        /// <summary>己方直击附带 15% 溅射灼伤扩散至相邻敌方</summary>
+        public const uint GAME_CORELOOP_0367 = 300941u;
+
+        /// <summary>护盾吸收伤害同样触发反震，开局护盾不自然衰减</summary>
+        public const uint GAME_CORELOOP_0368 = 300942u;
+
+        /// <summary>集齐 3 枚同五行奇策自动激活五行奇策共鸣</summary>
+        public const uint GAME_CORELOOP_0369 = 300943u;
+
+        /// <summary>已激活 {0}系共鸣「{1}」：{2}</summary>
+        public const uint GAME_CORELOOP_0370 = 300944u;
+
+        /// <summary>再选 {0} 枚{1}系奇策即可激活「{2}」共鸣</summary>
+        public const uint GAME_CORELOOP_0371 = 300945u;
+
+        /// <summary>待选分岔</summary>
+        public const uint GAME_CORELOOP_0372 = 300946u;
+
+        /// <summary>普通战</summary>
+        public const uint GAME_CORELOOP_0373 = 300947u;
+
+        /// <summary>精英强敌</summary>
+        public const uint GAME_CORELOOP_0374 = 300948u;
+
+        /// <summary>终局首领</summary>
+        public const uint GAME_CORELOOP_0375 = 300949u;
+
+        /// <summary>奇遇事件</summary>
+        public const uint GAME_CORELOOP_0376 = 300950u;
+
+        /// <summary>秘境休整</summary>
+        public const uint GAME_CORELOOP_0377 = 300951u;
+
+        /// <summary>试炼节点</summary>
+        public const uint GAME_CORELOOP_0378 = 300952u;
+
+        /// <summary>标准切磋 · 真实养成</summary>
+        public const uint GAME_CORELOOP_0379 = 300953u;
+
+        /// <summary>公平 3×3 模板</summary>
+        public const uint GAME_CORELOOP_0380 = 300954u;
+
+        /// <summary>真实养成</summary>
+        public const uint GAME_CORELOOP_0381 = 300955u;
+
+        /// <summary>物法易势</summary>
+        public const uint GAME_CORELOOP_0382 = 300956u;
+
+        /// <summary>限 {0} 回合</summary>
+        public const uint GAME_CORELOOP_0383 = 300957u;
+
+        /// <summary>禁控直伤</summary>
+        public const uint GAME_CORELOOP_0384 = 300958u;
+
+        /// <summary>每方 {0} 禁招·1 护招</summary>
+        public const uint GAME_CORELOOP_0385 = 300959u;
+
+        /// <summary>公开观战</summary>
+        public const uint GAME_CORELOOP_0386 = 300960u;
+
+        /// <summary>（{0}行 · {1}</summary>
+        public const uint GAME_CORELOOP_0387 = 300961u;
+
+        /// <summary> · 印#{0}</summary>
+        public const uint GAME_CORELOOP_0388 = 300962u;
+
+        /// <summary>灵宠#{0}</summary>
+        public const uint GAME_CORELOOP_0389 = 300963u;
+
+        /// <summary> · 宠:{0}[{1}]</summary>
+        public const uint GAME_CORELOOP_0390 = 300964u;
+
+        /// <summary>★相生</summary>
+        public const uint GAME_CORELOOP_0391 = 300965u;
+
+        /// <summary> · 公平3×3</summary>
+        public const uint GAME_CORELOOP_0392 = 300966u;
+
+
+        // ── Game_FestivalBeast ──
+
+        /// <summary>开局恢复记录损坏或无法读取，请刷新详情恢复原请求。</summary>
+        public const uint GAME_FESTIVALBEAST_0001 = 300967u;
+
+        /// <summary>操作太快，请稍候重试。</summary>
+        public const uint GAME_FESTIVALBEAST_0002 = 300968u;
+
+        /// <summary>当前暂不可发起挑战，请刷新活动详情。</summary>
+        public const uint GAME_FESTIVALBEAST_0003 = 300969u;
+
+        /// <summary>无法保存挑战恢复记录，本次挑战尚未发起，请刷新重试。</summary>
+        public const uint GAME_FESTIVALBEAST_0004 = 300970u;
+
+        /// <summary>领奖恢复记录损坏或无法读取，请刷新详情恢复原请求。</summary>
+        public const uint GAME_FESTIVALBEAST_0005 = 300971u;
+
+        /// <summary>当前暂无可领取的神兽奖励，请刷新活动详情。</summary>
+        public const uint GAME_FESTIVALBEAST_0006 = 300972u;
+
+        /// <summary>无法保存领奖恢复记录，本次领取尚未提交，请刷新重试。</summary>
+        public const uint GAME_FESTIVALBEAST_0007 = 300973u;
+
+        /// <summary>暂时无法获取瑞兽迎春详情，请稍后刷新。</summary>
+        public const uint GAME_FESTIVALBEAST_0008 = 300974u;
+
+        /// <summary>正在准备瑞兽迎春挑战…</summary>
+        public const uint GAME_FESTIVALBEAST_0009 = 300975u;
+
+        /// <summary>挑战开局结果尚未确认，正在保留原请求重试。</summary>
+        public const uint GAME_FESTIVALBEAST_0010 = 300976u;
+
+        /// <summary>网络异常，开局结果尚未确认；原请求已保留。</summary>
+        public const uint GAME_FESTIVALBEAST_0011 = 300977u;
+
+        /// <summary>正在领取瑞兽奖励…</summary>
+        public const uint GAME_FESTIVALBEAST_0012 = 300978u;
+
+        /// <summary>已成功领取瑞兽奖励！</summary>
+        public const uint GAME_FESTIVALBEAST_0013 = 300979u;
+
+        /// <summary>奖励已提交正在确认落盘，请稍候…</summary>
+        public const uint GAME_FESTIVALBEAST_0014 = 300980u;
+
+        /// <summary>领奖结果尚未确认，正在保留原请求恢复。</summary>
+        public const uint GAME_FESTIVALBEAST_0015 = 300981u;
+
+        /// <summary>网络异常，领奖结果尚未确认；原请求已保留。</summary>
+        public const uint GAME_FESTIVALBEAST_0016 = 300982u;
+
+        /// <summary>下回合重击预告</summary>
+        public const uint GAME_FESTIVALBEAST_0017 = 300983u;
+
+        /// <summary>本回合蓄力重击（后置）</summary>
+        public const uint GAME_FESTIVALBEAST_0018 = 300984u;
+
+        /// <summary>重击已兑现</summary>
+        public const uint GAME_FESTIVALBEAST_0019 = 300985u;
+
+        /// <summary>重击已因控制取消</summary>
+        public const uint GAME_FESTIVALBEAST_0020 = 300986u;
+
+        /// <summary>目标已离场，重击取消</summary>
+        public const uint GAME_FESTIVALBEAST_0021 = 300987u;
+
+        /// <summary>未排期</summary>
+        public const uint GAME_FESTIVALBEAST_0022 = 300988u;
+
+        /// <summary>瑞兽迎春当前未开放挑战。</summary>
+        public const uint GAME_FESTIVALBEAST_0023 = 300989u;
+
+        /// <summary>瑞兽迎春活动配置暂未就绪，请稍后再试。</summary>
+        public const uint GAME_FESTIVALBEAST_0024 = 300990u;
+
+        /// <summary>活动配置已更新，请刷新活动界面后重试。</summary>
+        public const uint GAME_FESTIVALBEAST_0025 = 300991u;
+
+        /// <summary>请先携一只存活的出战宝宝后再挑战。</summary>
+        public const uint GAME_FESTIVALBEAST_0026 = 300992u;
+
+        /// <summary>当前出战宝宝已倒地，请先恢复状态或更换出战宝宝。</summary>
+        public const uint GAME_FESTIVALBEAST_0027 = 300993u;
+
+        /// <summary>出战宝宝已变更，请重新发起挑战。</summary>
+        public const uint GAME_FESTIVALBEAST_0028 = 300994u;
+
+        /// <summary>上一笔挑战开局请求仍在处理中，正在为你恢复原请求。</summary>
+        public const uint GAME_FESTIVALBEAST_0029 = 300995u;
+
+        /// <summary>当前已在战斗中，请先完成当前战局。</summary>
+        public const uint GAME_FESTIVALBEAST_0030 = 300996u;
+
+        /// <summary>当前角色状态暂不可操作，请稍后再试。</summary>
+        public const uint GAME_FESTIVALBEAST_0031 = 300997u;
+
+        /// <summary>尚未达成累计 3 胜领奖资格。</summary>
+        public const uint GAME_FESTIVALBEAST_0032 = 300998u;
+
+        /// <summary>该神兽奖励已领取，不可重复领取。</summary>
+        public const uint GAME_FESTIVALBEAST_0033 = 300999u;
+
+        /// <summary>该神兽专属赠送位已占用，无法重复发放。</summary>
+        public const uint GAME_FESTIVALBEAST_0034 = 301000u;
+
+        /// <summary>请求身份冲突，请刷新活动状态后重试。</summary>
+        public const uint GAME_FESTIVALBEAST_0035 = 301001u;
+
+        /// <summary>瑞兽迎春服务暂不可用，请稍后重试。</summary>
+        public const uint GAME_FESTIVALBEAST_0036 = 301002u;
+
+        /// <summary>绑定神兽不可交易、赠送、寄售或用于分解合成。</summary>
+        public const uint GAME_FESTIVALBEAST_0037 = 301003u;
+
+        /// <summary>操作太快，请稍候再试。</summary>
+        public const uint GAME_FESTIVALBEAST_0038 = 301004u;
+
+        /// <summary>请求参数无效，请刷新页面后重试。</summary>
+        public const uint GAME_FESTIVALBEAST_0039 = 301005u;
+
+        /// <summary>瑞兽迎春</summary>
+        public const uint GAME_FESTIVALBEAST_0040 = 301006u;
+
+        /// <summary>累计通关3次，免费获得春禧兽</summary>
+        public const uint GAME_FESTIVALBEAST_0041 = 301007u;
+
+        /// <summary>重击前一回合会点名，人物和宝宝都可能被选中。</summary>
+        public const uint GAME_FESTIVALBEAST_0042 = 301008u;
+
+        /// <summary>目标可本轮防御，另一方可输出；控制可能被抵抗。</summary>
+        public const uint GAME_FESTIVALBEAST_0043 = 301009u;
+
+        /// <summary>1. 单人携 1 只存活出战宝宝免费挑战，无门票、体力与每日次数限制，失败不清空已有进度。</summary>
+        public const uint GAME_FESTIVALBEAST_0044 = 301010u;
+
+        /// <summary>2. 首领每 3 回合循环行动：第 2、5、8、11 回合提前点名目标，第 3、6、9、12 回合在人宠正常行动后发动 180% 单体重击；防御须本轮生效且不跨轮。</summary>
+        public const uint GAME_FESTIVALBEAST_0045 = 301011u;
+
+        /// <summary>3. 12 回合内击败首领获胜。仅局内补满血蓝，禁用背包道具与捕捉，局内变化不写回永久养成；关闭界面或断线不等于逃跑。</summary>
+        public const uint GAME_FESTIVALBEAST_0046 = 301012u;
+
+        /// <summary>4. 本期累计 3 胜获永久待领资格（单角色终身 1 只，享 1 格专属赠送位，普通宠物栏满仍可领）。胜局接全游戏共享材料账，每有效胜局至多新增 10 份可领取额度，待领余额可跨日。</summary>
+        public const uint GAME_FESTIVALBEAST_0047 = 301013u;
+
+        /// <summary>请前往宝宝页面出战 1 只存活宝宝</summary>
+        public const uint GAME_FESTIVALBEAST_0048 = 301014u;
+
+        /// <summary>当前出战宝宝已倒地，请先恢复或更换宝宝</summary>
+        public const uint GAME_FESTIVALBEAST_0049 = 301015u;
+
+        /// <summary>局内起始血蓝补满，不改局外血蓝与养成</summary>
+        public const uint GAME_FESTIVALBEAST_0050 = 301016u;
+
+        /// <summary>正在加载瑞兽迎春活动数据…</summary>
+        public const uint GAME_FESTIVALBEAST_0051 = 301017u;
+
+        /// <summary>活动数据加载失败或尚未同步，请点击刷新重试。</summary>
+        public const uint GAME_FESTIVALBEAST_0052 = 301018u;
+
+        /// <summary>加载中</summary>
+        public const uint GAME_FESTIVALBEAST_0053 = 301019u;
+
+        /// <summary>未同步</summary>
+        public const uint GAME_FESTIVALBEAST_0054 = 301020u;
+
+        /// <summary>活动时间：等待服务端同步（北京时间 UTC+8）</summary>
+        public const uint GAME_FESTIVALBEAST_0055 = 301021u;
+
+        /// <summary>今日可赚材料额度：等待同步</summary>
+        public const uint GAME_FESTIVALBEAST_0056 = 301022u;
+
+        /// <summary>已赚取未领取余额：等待同步</summary>
+        public const uint GAME_FESTIVALBEAST_0057 = 301023u;
+
+        /// <summary>请先刷新</summary>
+        public const uint GAME_FESTIVALBEAST_0058 = 301024u;
+
+        /// <summary>累计通关{0}次，免费获得{1}</summary>
+        public const uint GAME_FESTIVALBEAST_0059 = 301025u;
+
+        /// <summary>北京时间 UTC+8：{0} 至 {1}</summary>
+        public const uint GAME_FESTIVALBEAST_0060 = 301026u;
+
+        /// <summary>活动时间：尚未排期（以运营公告为准，北京时间 UTC+8）</summary>
+        public const uint GAME_FESTIVALBEAST_0061 = 301027u;
+
+        /// <summary>已领取 {0}（编号 {1}，已存入专属赠送位，不会自动顶替当前出战宝宝）</summary>
+        public const uint GAME_FESTIVALBEAST_0062 = 301028u;
+
+        /// <summary>检测到进行中的战局（编号 {0}），请重连恢复原局。</summary>
+        public const uint GAME_FESTIVALBEAST_0063 = 301029u;
+
+        /// <summary>检测到未确认的开局请求，正在沿用原请求恢复（不会重复开局）。</summary>
+        public const uint GAME_FESTIVALBEAST_0064 = 301030u;
+
+        /// <summary>第{0}/{1}回合</summary>
+        public const uint GAME_FESTIVALBEAST_0065 = 301031u;
+
+        /// <summary>下回合：{0}将重击【{1}】</summary>
+        public const uint GAME_FESTIVALBEAST_0066 = 301032u;
+
+        /// <summary>下轮重击</summary>
+        public const uint GAME_FESTIVALBEAST_0067 = 301033u;
+
+        /// <summary>本回合重击【{0}】，在人宠正常行动后发动。</summary>
+        public const uint GAME_FESTIVALBEAST_0068 = 301034u;
+
+        /// <summary>本轮重击</summary>
+        public const uint GAME_FESTIVALBEAST_0069 = 301035u;
+
+        /// <summary>{0}重击已因控制取消（不补普攻、不延后）</summary>
+        public const uint GAME_FESTIVALBEAST_0070 = 301036u;
+
+        /// <summary>被点名目标已离场，{0}本次重击取消</summary>
+        public const uint GAME_FESTIVALBEAST_0071 = 301037u;
+
+        /// <summary>{0}本回合重击已兑现</summary>
+        public const uint GAME_FESTIVALBEAST_0072 = 301038u;
+
+        /// <summary>结算处理中…</summary>
+        public const uint GAME_FESTIVALBEAST_0073 = 301039u;
+
+        /// <summary>正在等待服务端确认本局结果，请勿重复开局。</summary>
+        public const uint GAME_FESTIVALBEAST_0074 = 301040u;
+
+        /// <summary>材料额度以服务端确认结果为准</summary>
+        public const uint GAME_FESTIVALBEAST_0075 = 301041u;
+
+        /// <summary>关闭界面不会放弃进度或资格。</summary>
+        public const uint GAME_FESTIVALBEAST_0076 = 301042u;
+
+        /// <summary>本局新增可领取额度 +{0}</summary>
+        public const uint GAME_FESTIVALBEAST_0077 = 301043u;
+
+        /// <summary>本局新增可领取额度 +0</summary>
+        public const uint GAME_FESTIVALBEAST_0078 = 301044u;
+
+        /// <summary>跨日待领材料余额：{0} 份（今日/当期还可赚 {1} 份）</summary>
+        public const uint GAME_FESTIVALBEAST_0079 = 301045u;
+
+        /// <summary>本局已作废</summary>
+        public const uint GAME_FESTIVALBEAST_0080 = 301046u;
+
+        /// <summary>活动进度未变动：{0}/{1}</summary>
+        public const uint GAME_FESTIVALBEAST_0081 = 301047u;
+
+        /// <summary>作废不清空已有进度，可免费重试。</summary>
+        public const uint GAME_FESTIVALBEAST_0082 = 301048u;
+
+        /// <summary>本次未击败首领</summary>
+        public const uint GAME_FESTIVALBEAST_0083 = 301049u;
+
+        /// <summary>活动进度保持不变：{0}/{1}</summary>
+        public const uint GAME_FESTIVALBEAST_0084 = 301050u;
+
+        /// <summary>失败与逃跑不清空进度，可免费再次挑战。</summary>
+        public const uint GAME_FESTIVALBEAST_0085 = 301051u;
+
+        /// <summary>挑战胜利 · 正在确认领取</summary>
+        public const uint GAME_FESTIVALBEAST_0086 = 301052u;
+
+        /// <summary>活动进度：{0}/{1} → {2}/{3}</summary>
+        public const uint GAME_FESTIVALBEAST_0087 = 301053u;
+
+        /// <summary>正在等待服务端持久确认发放，请稍候。</summary>
+        public const uint GAME_FESTIVALBEAST_0088 = 301054u;
+
+        /// <summary>正在确认领取</summary>
+        public const uint GAME_FESTIVALBEAST_0089 = 301055u;
+
+        /// <summary>累计 {0} 胜达成！{1}已可免费领取</summary>
+        public const uint GAME_FESTIVALBEAST_0090 = 301056u;
+
+        /// <summary>资格永久保留，享 1 格专属赠送位（领取后不自动顶替出战宝宝）。</summary>
+        public const uint GAME_FESTIVALBEAST_0091 = 301057u;
+
+        /// <summary>领取神兽</summary>
+        public const uint GAME_FESTIVALBEAST_0092 = 301058u;
+
+        /// <summary>挑战胜利 · {0}待领取</summary>
+        public const uint GAME_FESTIVALBEAST_0093 = 301059u;
+
+        /// <summary>本期胜场：{0}/{1}（永久资格已保留）</summary>
+        public const uint GAME_FESTIVALBEAST_0094 = 301060u;
+
+        /// <summary>您已拥有未领取的神兽资格，本次不重复触发首次解锁。</summary>
+        public const uint GAME_FESTIVALBEAST_0095 = 301061u;
+
+        /// <summary>挑战胜利 · 已拥有{0}</summary>
+        public const uint GAME_FESTIVALBEAST_0096 = 301062u;
+
+        /// <summary>本期胜场：{0}/{1}（单角色终身限领 1 只）</summary>
+        public const uint GAME_FESTIVALBEAST_0097 = 301063u;
+
+        /// <summary>已领取过该神兽，本次仅结算实际可领取材料额度。</summary>
+        public const uint GAME_FESTIVALBEAST_0098 = 301064u;
+
+        /// <summary>挑战胜利</summary>
+        public const uint GAME_FESTIVALBEAST_0099 = 301065u;
+
+        /// <summary>再胜 {0} 场即可免费领取{1}。</summary>
+        public const uint GAME_FESTIVALBEAST_0100 = 301066u;
+
+        /// <summary>奖励已提交并等待落盘确认，关闭界面不会取消或丢失资格。</summary>
+        public const uint GAME_FESTIVALBEAST_0101 = 301067u;
+
+        /// <summary>已保留历史永久资格，可免费领取 {0}（普通宠物栏满也可领）。</summary>
+        public const uint GAME_FESTIVALBEAST_0102 = 301068u;
+
+        /// <summary>累计通关已达标，点击免费领取 {0}（专属赠送位，不占普通栏）。</summary>
+        public const uint GAME_FESTIVALBEAST_0103 = 301069u;
+
+        /// <summary>开局处理中</summary>
+        public const uint GAME_FESTIVALBEAST_0104 = 301070u;
+
+        /// <summary>正在确认原开局请求，结果未知时不可重复开局。</summary>
+        public const uint GAME_FESTIVALBEAST_0105 = 301071u;
+
+        /// <summary>战斗进行中</summary>
+        public const uint GAME_FESTIVALBEAST_0106 = 301072u;
+
+        /// <summary>当前已有进行中的战局。</summary>
+        public const uint GAME_FESTIVALBEAST_0107 = 301073u;
+
+        /// <summary>继续挑战</summary>
+        public const uint GAME_FESTIVALBEAST_0108 = 301074u;
+
+        /// <summary>已拥有 {0}，继续挑战可获取共享材料额度，不会重复发放第二只。</summary>
+        public const uint GAME_FESTIVALBEAST_0109 = 301075u;
+
+        /// <summary>暂不可挑战</summary>
+        public const uint GAME_FESTIVALBEAST_0110 = 301076u;
+
+        /// <summary>当前暂不满足出战条件。</summary>
+        public const uint GAME_FESTIVALBEAST_0111 = 301077u;
+
+        /// <summary>本期活动已结束，您已永久拥有 {0}。</summary>
+        public const uint GAME_FESTIVALBEAST_0112 = 301078u;
+
+        /// <summary>开始挑战</summary>
+        public const uint GAME_FESTIVALBEAST_0113 = 301079u;
+
+        /// <summary>单人携宠免费挑战，失败可无限重试，旧进度不清零。</summary>
+        public const uint GAME_FESTIVALBEAST_0114 = 301080u;
+
+        /// <summary>活动尚未排期开放，请留意官方公告。</summary>
+        public const uint GAME_FESTIVALBEAST_0115 = 301081u;
+
+        /// <summary>活动尚未到达开启时间，请稍候。</summary>
+        public const uint GAME_FESTIVALBEAST_0116 = 301082u;
+
+        /// <summary>本期挑战已结束，当前为 7 天集中领奖展示期。</summary>
+        public const uint GAME_FESTIVALBEAST_0117 = 301083u;
+
+        /// <summary>本期活动已结束；未满 3 胜进度不跨期累计。</summary>
+        public const uint GAME_FESTIVALBEAST_0118 = 301084u;
+
+        /// <summary>当前暂不可参与。</summary>
+        public const uint GAME_FESTIVALBEAST_0119 = 301085u;
+
+        /// <summary>即将开启</summary>
+        public const uint GAME_FESTIVALBEAST_0120 = 301086u;
+
+        /// <summary>进行中</summary>
+        public const uint GAME_FESTIVALBEAST_0121 = 301087u;
+
+        /// <summary>集中领奖期 · 待领</summary>
+        public const uint GAME_FESTIVALBEAST_0122 = 301088u;
+
+        /// <summary>集中领奖期</summary>
+        public const uint GAME_FESTIVALBEAST_0123 = 301089u;
+
+        /// <summary>历史待领奖</summary>
+        public const uint GAME_FESTIVALBEAST_0124 = 301090u;
+
+        /// <summary>已结束</summary>
+        public const uint GAME_FESTIVALBEAST_0125 = 301091u;
+
+        /// <summary>距开启还剩：</summary>
+        public const uint GAME_FESTIVALBEAST_0126 = 301092u;
+
+        /// <summary>距挑战截止：</summary>
+        public const uint GAME_FESTIVALBEAST_0127 = 301093u;
+
+        /// <summary>集中领奖展示剩余：</summary>
+        public const uint GAME_FESTIVALBEAST_0128 = 301094u;
+
+        /// <summary>{0}{1}天 {2:D2}时 {3:D2}分</summary>
+        public const uint GAME_FESTIVALBEAST_0129 = 301095u;
+
+        /// <summary>{0}{1:D2}时 {2:D2}分</summary>
+        public const uint GAME_FESTIVALBEAST_0130 = 301096u;
+
+        /// <summary>今日还能赚取材料额度：等待同步</summary>
+        public const uint GAME_FESTIVALBEAST_0131 = 301097u;
+
+        /// <summary>（已达上限，继续通关仍推进神兽进度）</summary>
+        public const uint GAME_FESTIVALBEAST_0132 = 301098u;
+
+        /// <summary>（每有效胜局至多 +{0} 份）</summary>
+        public const uint GAME_FESTIVALBEAST_0133 = 301099u;
+
+        /// <summary>今日还能赚取材料额度：{0}/{1} 份{2}</summary>
+        public const uint GAME_FESTIVALBEAST_0134 = 301100u;
+
+        /// <summary>本周还能赚取材料额度：{0}/{1} 份{2}</summary>
+        public const uint GAME_FESTIVALBEAST_0135 = 301101u;
+
+        /// <summary>当前还能赚取材料额度：{0} 份（首套 {1}/{2}）{3}</summary>
+        public const uint GAME_FESTIVALBEAST_0136 = 301102u;
+
+        /// <summary>今日还能赚取材料额度：{0} 份{1}</summary>
+        public const uint GAME_FESTIVALBEAST_0137 = 301103u;
+
+        /// <summary>已赚取、尚未领取的材料余额：等待同步</summary>
+        public const uint GAME_FESTIVALBEAST_0138 = 301104u;
+
+        /// <summary>已赚取、尚未领取的材料余额：{0} 份（可跨日领取）</summary>
+        public const uint GAME_FESTIVALBEAST_0139 = 301105u;
+
+        /// <summary>当前出战宝宝：未出战</summary>
+        public const uint GAME_FESTIVALBEAST_0140 = 301106u;
+
+        /// <summary>已出战宝宝</summary>
+        public const uint GAME_FESTIVALBEAST_0141 = 301107u;
+
+        /// <summary>当前出战宝宝：{0}</summary>
+        public const uint GAME_FESTIVALBEAST_0142 = 301108u;
+
+        /// <summary>当前出战宝宝：{0}（已倒地）</summary>
+        public const uint GAME_FESTIVALBEAST_0143 = 301109u;
+
+        /// <summary>目标</summary>
+        public const uint GAME_FESTIVALBEAST_0144 = 301110u;
+
+        /// <summary>单位#{0}</summary>
+        public const uint GAME_FESTIVALBEAST_0145 = 301111u;
+
+        /// <summary>活动尚未排期开放。</summary>
+        public const uint GAME_FESTIVALBEAST_0146 = 301112u;
+
+        /// <summary>活动将于北京时间 2026-11-25 08:00:00 正式开放。</summary>
+        public const uint GAME_FESTIVALBEAST_0147 = 301113u;
+
+        /// <summary>请先出战一只存活的宝宝后再挑战。</summary>
+        public const uint GAME_FESTIVALBEAST_0148 = 301114u;
+
+        /// <summary>当前出战宝宝已倒地，请先恢复状态或更换宝宝。</summary>
+        public const uint GAME_FESTIVALBEAST_0149 = 301115u;
+
+        /// <summary>当前已在其他战斗中，请先结束战局。</summary>
+        public const uint GAME_FESTIVALBEAST_0150 = 301116u;
+
+
+        // ── Game_GameClientAntiAddiction ──
+
+        /// <summary>根据国家规定，需要完成实名认证才能进入游戏</summary>
+        public const uint GAME_GAMECLIENTANTIADDICTION_0001 = 301117u;
+
+        /// <summary>根据国家规定，未成年人仅可在周五、周六、周日和法定节假日20:00-21:00进行游戏</summary>
+        public const uint GAME_GAMECLIENTANTIADDICTION_0002 = 301118u;
+
+        /// <summary>未成年人今日游戏时间已结束，请注意休息</summary>
+        public const uint GAME_GAMECLIENTANTIADDICTION_0003 = 301119u;
+
+        /// <summary>操作过于频繁，请稍后重试</summary>
+        public const uint GAME_GAMECLIENTANTIADDICTION_0004 = 301120u;
+
+        /// <summary>姓名或身份证号有误，请核对后重试</summary>
+        public const uint GAME_GAMECLIENTANTIADDICTION_0005 = 301121u;
+
+        /// <summary>实名认证中，请稍后重新登录</summary>
+        public const uint GAME_GAMECLIENTANTIADDICTION_0006 = 301122u;
+
+        /// <summary>今日实名认证次数已达上限，请明天再试</summary>
+        public const uint GAME_GAMECLIENTANTIADDICTION_0007 = 301123u;
+
+        /// <summary>该账号已完成实名认证</summary>
+        public const uint GAME_GAMECLIENTANTIADDICTION_0008 = 301124u;
+
+        /// <summary>实名认证未通过(tip={0})</summary>
+        public const uint GAME_GAMECLIENTANTIADDICTION_0009 = 301125u;
+
+        /// <summary>实名认证服务繁忙，请稍后重试</summary>
+        public const uint GAME_GAMECLIENTANTIADDICTION_0010 = 301126u;
+
+        /// <summary>未成年人今日游戏时间还剩约 {0} 分钟，到点将自动下线</summary>
+        public const uint GAME_GAMECLIENTANTIADDICTION_0011 = 301127u;
+
+
+        // ── Game_GameClient ──
+
+        /// <summary>传送超时,请稍后重试</summary>
+        public const uint GAME_GAMECLIENT_0001 = 301128u;
+
+        /// <summary>该区服已暂停创建新角色，请选择其他区服</summary>
+        public const uint GAME_GAMECLIENT_0002 = 301129u;
+
+        /// <summary>登录授权已失效，请重新登录</summary>
+        public const uint GAME_GAMECLIENT_0003 = 301130u;
+
+        /// <summary>账号正在注销中，冷静期内可在登录页撤销后再进入</summary>
+        public const uint GAME_GAMECLIENT_0004 = 301131u;
+
+        /// <summary>账号注销正在执行，已无法撤销</summary>
+        public const uint GAME_GAMECLIENT_0005 = 301132u;
+
+        /// <summary>账号在官方通行证修改了密码或已被停用，请重新登录</summary>
+        public const uint GAME_GAMECLIENT_0006 = 301133u;
+
+        /// <summary>正在恢复登录状态…</summary>
+        public const uint GAME_GAMECLIENT_0007 = 301134u;
+
+        /// <summary>连接登录服务失败，请稍后重试</summary>
+        public const uint GAME_GAMECLIENT_0008 = 301135u;
+
+        /// <summary>登录服务暂时繁忙，请稍后重试</summary>
+        public const uint GAME_GAMECLIENT_0009 = 301136u;
+
+        /// <summary>正在登录账号…</summary>
+        public const uint GAME_GAMECLIENT_0010 = 301137u;
+
+        /// <summary>登录排队中… 前方约 {0} 人</summary>
+        public const uint GAME_GAMECLIENT_0011 = 301138u;
+
+        /// <summary>操作过于频繁,{0} 秒后重试…</summary>
+        public const uint GAME_GAMECLIENT_0012 = 301139u;
+
+        /// <summary>登录失败:服务器没有签发登录凭证,请重新登录</summary>
+        public const uint GAME_GAMECLIENT_0013 = 301140u;
+
+        /// <summary>正在分配服务器…</summary>
+        public const uint GAME_GAMECLIENT_0014 = 301141u;
+
+        /// <summary>网络波动,排队位置保留中,稍候重试…</summary>
+        public const uint GAME_GAMECLIENT_0015 = 301142u;
+
+        /// <summary>排队中… {0}/{1}</summary>
+        public const uint GAME_GAMECLIENT_0016 = 301143u;
+
+        /// <summary>服务器繁忙,稍候重试…</summary>
+        public const uint GAME_GAMECLIENT_0017 = 301144u;
+
+        /// <summary>排队已过期,重新排队…</summary>
+        public const uint GAME_GAMECLIENT_0018 = 301145u;
+
+        /// <summary>正在连接服务器…</summary>
+        public const uint GAME_GAMECLIENT_0019 = 301146u;
+
+        /// <summary>登录凭证校验未通过,请重新登录</summary>
+        public const uint GAME_GAMECLIENT_0020 = 301147u;
+
+        /// <summary>验证登录凭证时连接已断开</summary>
+        public const uint GAME_GAMECLIENT_0021 = 301148u;
+
+        /// <summary>正在验证会话…</summary>
+        public const uint GAME_GAMECLIENT_0022 = 301149u;
+
+        /// <summary>登录失败(tip={0})</summary>
+        public const uint GAME_GAMECLIENT_0023 = 301150u;
+
+        /// <summary>已返回选服</summary>
+        public const uint GAME_GAMECLIENT_0024 = 301151u;
+
+        /// <summary>所选人物暂不可新建，请选择其他人物</summary>
+        public const uint GAME_GAMECLIENT_0025 = 301152u;
+
+        /// <summary>未选择角色</summary>
+        public const uint GAME_GAMECLIENT_0026 = 301153u;
+
+        /// <summary>正在创建角色…</summary>
+        public const uint GAME_GAMECLIENT_0027 = 301154u;
+
+        /// <summary>创建角色失败(tip={0})</summary>
+        public const uint GAME_GAMECLIENT_0028 = 301155u;
+
+        /// <summary>创角响应中没有唯一匹配的角色，请重新登录确认</summary>
+        public const uint GAME_GAMECLIENT_0029 = 301156u;
+
+        /// <summary>服务器未保存所选外观，请更新服务端后重新登录确认角色</summary>
+        public const uint GAME_GAMECLIENT_0030 = 301157u;
+
+        /// <summary>正在进入游戏…</summary>
+        public const uint GAME_GAMECLIENT_0031 = 301158u;
+
+        /// <summary>进入游戏失败(tip={0})</summary>
+        public const uint GAME_GAMECLIENT_0032 = 301159u;
+
+        /// <summary>等待进入场景时连接已断开</summary>
+        public const uint GAME_GAMECLIENT_0033 = 301160u;
+
+        /// <summary>等待进入场景超时</summary>
+        public const uint GAME_GAMECLIENT_0034 = 301161u;
+
+        /// <summary>进入游戏成功</summary>
+        public const uint GAME_GAMECLIENT_0035 = 301162u;
+
+        /// <summary>切换服务器失败,请重新登录</summary>
+        public const uint GAME_GAMECLIENT_0036 = 301163u;
+
+        /// <summary>正在切换服务器…</summary>
+        public const uint GAME_GAMECLIENT_0037 = 301164u;
+
+        /// <summary>切换服务器失败,请重新登录({0})</summary>
+        public const uint GAME_GAMECLIENT_0038 = 301165u;
+
+        /// <summary>目标区不存在或未开放。</summary>
+        public const uint GAME_GAMECLIENT_0039 = 301166u;
+
+        /// <summary>战斗中无法传送,请先结束战斗。</summary>
+        public const uint GAME_GAMECLIENT_0040 = 301167u;
+
+        /// <summary>队伍中无法跨区传送,请先退出队伍。</summary>
+        public const uint GAME_GAMECLIENT_0041 = 301168u;
+
+        /// <summary>目标区暂时繁忙,请稍后再试。</summary>
+        public const uint GAME_GAMECLIENT_0042 = 301169u;
+
+        /// <summary>进入场景失败,请稍后再试。</summary>
+        public const uint GAME_GAMECLIENT_0043 = 301170u;
+
+        /// <summary>目标地图不存在或未开放。</summary>
+        public const uint GAME_GAMECLIENT_0044 = 301171u;
+
+        /// <summary>正在切换场景,请稍候再试。</summary>
+        public const uint GAME_GAMECLIENT_0045 = 301172u;
+
+        /// <summary>上一次传送仍在处理中,请稍后再试。</summary>
+        public const uint GAME_GAMECLIENT_0046 = 301173u;
+
+        /// <summary>当前无法传送,请稍后再试。</summary>
+        public const uint GAME_GAMECLIENT_0047 = 301174u;
+
+        /// <summary>服务器繁忙,请稍后再试。</summary>
+        public const uint GAME_GAMECLIENT_0048 = 301175u;
+
+        /// <summary>传送失败(tip={0})</summary>
+        public const uint GAME_GAMECLIENT_0049 = 301176u;
+
+        /// <summary>请重新登录。</summary>
+        public const uint GAME_GAMECLIENT_0050 = 301177u;
+
+        /// <summary>正在传送中</summary>
+        public const uint GAME_GAMECLIENT_0051 = 301178u;
+
+        /// <summary>正在传送…</summary>
+        public const uint GAME_GAMECLIENT_0052 = 301179u;
+
+        /// <summary>排队超时,请重新登录</summary>
+        public const uint GAME_GAMECLIENT_0053 = 301180u;
+
+        /// <summary>登录已失效,请重新登录</summary>
+        public const uint GAME_GAMECLIENT_0054 = 301181u;
+
+        /// <summary>排队超时,请稍后重试</summary>
+        public const uint GAME_GAMECLIENT_0055 = 301182u;
+
+        /// <summary>账号或密码错误</summary>
+        public const uint GAME_GAMECLIENT_0056 = 301183u;
+
+        /// <summary>操作过于频繁,请稍后重试</summary>
+        public const uint GAME_GAMECLIENT_0057 = 301184u;
+
+        /// <summary>服务器异常,请稍后重试({0})</summary>
+        public const uint GAME_GAMECLIENT_0058 = 301185u;
+
+        /// <summary>登录失败({0})</summary>
+        public const uint GAME_GAMECLIENT_0059 = 301186u;
+
+        /// <summary>该区服不存在</summary>
+        public const uint GAME_GAMECLIENT_0060 = 301187u;
+
+        /// <summary>分配服务器失败({0})</summary>
+        public const uint GAME_GAMECLIENT_0061 = 301188u;
+
+        /// <summary>该区服正在维护中</summary>
+        public const uint GAME_GAMECLIENT_0062 = 301189u;
+
+        /// <summary>该区服已关闭</summary>
+        public const uint GAME_GAMECLIENT_0063 = 301190u;
+
+        /// <summary>该区服尚未开放</summary>
+        public const uint GAME_GAMECLIENT_0064 = 301191u;
+
+        /// <summary>该区服暂不可用</summary>
+        public const uint GAME_GAMECLIENT_0065 = 301192u;
+
+        /// <summary>请先转让帮主或解散帮会</summary>
+        public const uint GAME_GAMECLIENT_0066 = 301193u;
+
+        /// <summary>角色正在寄售</summary>
+        public const uint GAME_GAMECLIENT_0067 = 301194u;
+
+        /// <summary>交易行还有未完成的订单或挂单</summary>
+        public const uint GAME_GAMECLIENT_0068 = 301195u;
+
+        /// <summary>请先退出队伍或处理组队邀请/申请</summary>
+        public const uint GAME_GAMECLIENT_0069 = 301196u;
+
+        /// <summary>请先结束匹配、观战或切磋</summary>
+        public const uint GAME_GAMECLIENT_0070 = 301197u;
+
+        /// <summary>有物品或奖励还在处理，请稍后再试</summary>
+        public const uint GAME_GAMECLIENT_0071 = 301198u;
+
+        /// <summary>有未完成的游戏内事务</summary>
+        public const uint GAME_GAMECLIENT_0072 = 301199u;
+
+        /// <summary>近期</summary>
+        public const uint GAME_GAMECLIENT_0073 = 301200u;
+
+
+        // ── Game_GameClientReconnect ──
+
+        /// <summary>连接中断，正在重新连接…</summary>
+        public const uint GAME_GAMECLIENTRECONNECT_0001 = 301201u;
+
+        /// <summary>重新连接失败，请重新进入游戏</summary>
+        public const uint GAME_GAMECLIENTRECONNECT_0002 = 301202u;
+
+
+        // ── Game_GameClientRoleSwitch ──
+
+        /// <summary>进入场景失败，请重新进入或选择其他角色</summary>
+        public const uint GAME_GAMECLIENTROLESWITCH_0001 = 301203u;
+
+        /// <summary>正在退出当前角色…</summary>
+        public const uint GAME_GAMECLIENTROLESWITCH_0002 = 301204u;
+
+        /// <summary>无法退出当前角色，请重新登录</summary>
+        public const uint GAME_GAMECLIENTROLESWITCH_0003 = 301205u;
+
+
+        // ── Game_Guild ──
+
+        /// <summary>帮会请求状态尚未确认，请重新登录角色后再试。</summary>
+        public const uint GAME_GUILD_0001 = 301206u;
+
+        /// <summary>本次帮会请求未被受理，也未执行，请稍后重试。</summary>
+        public const uint GAME_GUILD_0002 = 301207u;
+
+        /// <summary>正在读取帮会，请稍候…</summary>
+        public const uint GAME_GUILD_0003 = 301208u;
+
+        /// <summary>请刷新帮会信息</summary>
+        public const uint GAME_GUILD_0004 = 301209u;
+
+        /// <summary>帮会已被帮主解散。</summary>
+        public const uint GAME_GUILD_0005 = 301210u;
+
+        /// <summary>你已被请离帮会。</summary>
+        public const uint GAME_GUILD_0006 = 301211u;
+
+        /// <summary>帮会名称已更新。</summary>
+        public const uint GAME_GUILD_0007 = 301212u;
+
+        /// <summary>帮会徽记已更新。</summary>
+        public const uint GAME_GUILD_0008 = 301213u;
+
+        /// <summary>入帮申请已通过，正在读取帮会信息…</summary>
+        public const uint GAME_GUILD_0009 = 301214u;
+
+        /// <summary>有一份入帮申请未获通过。</summary>
+        public const uint GAME_GUILD_0010 = 301215u;
+
+        /// <summary>收到同道历练邀请。</summary>
+        public const uint GAME_GUILD_0011 = 301216u;
+
+        /// <summary>尚未加入帮会，和同道相聚于此。</summary>
+        public const uint GAME_GUILD_0012 = 301217u;
+
+        /// <summary>本区暂无帮会排行。</summary>
+        public const uint GAME_GUILD_0013 = 301218u;
+
+        /// <summary>本区帮会排行已更新</summary>
+        public const uint GAME_GUILD_0014 = 301219u;
+
+        /// <summary>请先读取帮会状态，已入帮时没有待审申请。</summary>
+        public const uint GAME_GUILD_0015 = 301220u;
+
+        /// <summary>仅帮主或长老可查看入帮申请。</summary>
+        public const uint GAME_GUILD_0016 = 301221u;
+
+        /// <summary>暂无待审入帮申请。</summary>
+        public const uint GAME_GUILD_0017 = 301222u;
+
+        /// <summary>待审入帮申请 </summary>
+        public const uint GAME_GUILD_0018 = 301223u;
+
+        /// <summary> 份</summary>
+        public const uint GAME_GUILD_0019 = 301224u;
+
+        /// <summary>请先确认未入帮状态，并填写 1–24 字帮名。</summary>
+        public const uint GAME_GUILD_0020 = 301225u;
+
+        /// <summary>已入帮时不能申请其他帮会。</summary>
+        public const uint GAME_GUILD_0021 = 301226u;
+
+        /// <summary>申请已提交，等待帮主或长老审批。</summary>
+        public const uint GAME_GUILD_0022 = 301227u;
+
+        /// <summary>请先读取帮会状态，已入帮时不需要撤回申请。</summary>
+        public const uint GAME_GUILD_0023 = 301228u;
+
+        /// <summary>已撤回入帮申请。</summary>
+        public const uint GAME_GUILD_0024 = 301229u;
+
+        /// <summary>仅帮主可任免长老。</summary>
+        public const uint GAME_GUILD_0025 = 301230u;
+
+        /// <summary>当前身份无权请离该成员。</summary>
+        public const uint GAME_GUILD_0026 = 301231u;
+
+        /// <summary>仅帮主可转让帮会。</summary>
+        public const uint GAME_GUILD_0027 = 301232u;
+
+        /// <summary>仅帮主或长老可审批入帮申请。</summary>
+        public const uint GAME_GUILD_0028 = 301233u;
+
+        /// <summary>已同意入帮申请。</summary>
+        public const uint GAME_GUILD_0029 = 301234u;
+
+        /// <summary>已拒绝入帮申请。</summary>
+        public const uint GAME_GUILD_0030 = 301235u;
+
+        /// <summary>仅帮主或长老可修改公告。</summary>
+        public const uint GAME_GUILD_0031 = 301236u;
+
+        /// <summary>公告最多 </summary>
+        public const uint GAME_GUILD_0032 = 301237u;
+
+        /// <summary> 字，请精简后再保存。</summary>
+        public const uint GAME_GUILD_0033 = 301238u;
+
+        /// <summary>仅帮主可修改帮会名称。</summary>
+        public const uint GAME_GUILD_0034 = 301239u;
+
+        /// <summary>请填写 1–24 字的新帮名。</summary>
+        public const uint GAME_GUILD_0035 = 301240u;
+
+        /// <summary>帮会改名冷却中，最早可于 </summary>
+        public const uint GAME_GUILD_0036 = 301241u;
+
+        /// <summary> 再试。</summary>
+        public const uint GAME_GUILD_0037 = 301242u;
+
+        /// <summary>帮会已更名。</summary>
+        public const uint GAME_GUILD_0038 = 301243u;
+
+        /// <summary>帮主需先处理帮会，不能直接退出。</summary>
+        public const uint GAME_GUILD_0039 = 301244u;
+
+        /// <summary>仅帮主可解散帮会。</summary>
+        public const uint GAME_GUILD_0040 = 301245u;
+
+        /// <summary>请先加入帮会。</summary>
+        public const uint GAME_GUILD_0041 = 301246u;
+
+        /// <summary> 笔捐献结算中：</summary>
+        public const uint GAME_GUILD_0042 = 301247u;
+
+        /// <summary>捐献信息已更新</summary>
+        public const uint GAME_GUILD_0043 = 301248u;
+
+        /// <summary>捐献已提交，结果以捐献页为准。</summary>
+        public const uint GAME_GUILD_0044 = 301249u;
+
+        /// <summary>捐献成功：帮贡 +</summary>
+        public const uint GAME_GUILD_0045 = 301250u;
+
+        /// <summary>，帮会资金 +</summary>
+        public const uint GAME_GUILD_0046 = 301251u;
+
+        /// <summary>余额不足，正在确认结算结果</summary>
+        public const uint GAME_GUILD_0047 = 301252u;
+
+        /// <summary>捐献结算中：</summary>
+        public const uint GAME_GUILD_0048 = 301253u;
+
+        /// <summary>仅帮主或长老可升级；帮会已满级时不可升级。</summary>
+        public const uint GAME_GUILD_0049 = 301254u;
+
+        /// <summary>帮会等级已变化，请重新确认升级。</summary>
+        public const uint GAME_GUILD_0050 = 301255u;
+
+        /// <summary>帮会已升至 Lv.</summary>
+        public const uint GAME_GUILD_0051 = 301256u;
+
+        /// <summary>帮会等级已是最新</summary>
+        public const uint GAME_GUILD_0052 = 301257u;
+
+        /// <summary> 单待发放：</summary>
+        public const uint GAME_GUILD_0053 = 301258u;
+
+        /// <summary>最近一单：</summary>
+        public const uint GAME_GUILD_0054 = 301259u;
+
+        /// <summary>帮会商店已更新</summary>
+        public const uint GAME_GUILD_0055 = 301260u;
+
+        /// <summary>兑换已提交，结果以商店页为准。</summary>
+        public const uint GAME_GUILD_0056 = 301261u;
+
+        /// <summary>兑换成功，物品已放入背包</summary>
+        public const uint GAME_GUILD_0057 = 301262u;
+
+        /// <summary>兑换已受理：</summary>
+        public const uint GAME_GUILD_0058 = 301263u;
+
+        /// <summary>请进入角色后再操作。</summary>
+        public const uint GAME_GUILD_0059 = 301264u;
+
+        /// <summary>帮会资产请求尚未配置安全恢复存储。</summary>
+        public const uint GAME_GUILD_0060 = 301265u;
+
+        /// <summary>无法安全生成请求编号，本次操作未发送。</summary>
+        public const uint GAME_GUILD_0061 = 301266u;
+
+        /// <summary>已有待确认的捐献或兑换，请先恢复原请求。</summary>
+        public const uint GAME_GUILD_0062 = 301267u;
+
+        /// <summary>请求未能安全保存，请检查本机存储后重试。</summary>
+        public const uint GAME_GUILD_0063 = 301268u;
+
+        /// <summary>待确认记录已变化，请重新读取后恢复。</summary>
+        public const uint GAME_GUILD_0064 = 301269u;
+
+        /// <summary>待确认记录已变化，本次未作废也未重发；请重新读取后恢复。</summary>
+        public const uint GAME_GUILD_0065 = 301270u;
+
+        /// <summary>本机待确认记录未能作废，请检查本机存储后重新确认；原请求未重发。</summary>
+        public const uint GAME_GUILD_0066 = 301271u;
+
+        /// <summary>已作废损坏的待确认记录，原请求未重发；不能据此判断是否到账。之后的捐献或兑换按新请求处理。</summary>
+        public const uint GAME_GUILD_0067 = 301272u;
+
+        /// <summary>本机时间早于原请求的记录时间，无法确认是否仍在安全恢复期，原请求不会再重发；可先校准系统时间后再恢复。</summary>
+        public const uint GAME_GUILD_0068 = 301273u;
+
+        /// <summary>原请求已超出 </summary>
+        public const uint GAME_GUILD_0069 = 301274u;
+
+        /// <summary> 天安全恢复期，不会再重发。</summary>
+        public const uint GAME_GUILD_0070 = 301275u;
+
+        /// <summary>它可能已经到账，请先核对背包、捐献页与商店页；确认不再追查后，再点一次「恢复原请求」作废本机记录。</summary>
+        public const uint GAME_GUILD_0071 = 301276u;
+
+        /// <summary>本机待确认记录未能作废，请检查本机存储后重试。</summary>
+        public const uint GAME_GUILD_0072 = 301277u;
+
+        /// <summary>已作废超期的待确认记录，原请求未重发；之后的捐献或兑换按新请求处理。</summary>
+        public const uint GAME_GUILD_0073 = 301278u;
+
+        /// <summary>已不在原帮会，原请求未执行，待确认记录已作废。</summary>
+        public const uint GAME_GUILD_0074 = 301279u;
+
+        /// <summary>（原帮会）</summary>
+        public const uint GAME_GUILD_0075 = 301280u;
+
+        /// <summary>尚未取得捐献或兑换的订单视图。</summary>
+        public const uint GAME_GUILD_0076 = 301281u;
+
+        /// <summary> 请恢复原请求确认结果。</summary>
+        public const uint GAME_GUILD_0077 = 301282u;
+
+        /// <summary>服务端已回复，本机原记录尚未清理；请保留记录并恢复查账。</summary>
+        public const uint GAME_GUILD_0078 = 301283u;
+
+        /// <summary>本次请求编号已失效，请刷新页面后重新操作。</summary>
+        public const uint GAME_GUILD_0079 = 301284u;
+
+        /// <summary>本机待确认记录无法读取或被占用，请检查本机存储后再恢复；尚未作废，也未重发。</summary>
+        public const uint GAME_GUILD_0080 = 301285u;
+
+        /// <summary>没有待确认的捐献或兑换。</summary>
+        public const uint GAME_GUILD_0081 = 301286u;
+
+        /// <summary>加入帮会后可参与帮会活动。</summary>
+        public const uint GAME_GUILD_0082 = 301287u;
+
+        /// <summary>帮会活动已更新</summary>
+        public const uint GAME_GUILD_0083 = 301288u;
+
+        /// <summary>活动信息已过期，请刷新后重试。</summary>
+        public const uint GAME_GUILD_0084 = 301289u;
+
+        /// <summary>花灯已点亮，帮贡已到账。</summary>
+        public const uint GAME_GUILD_0085 = 301290u;
+
+        /// <summary>团圆礼已领取，物品稍后到账。</summary>
+        public const uint GAME_GUILD_0086 = 301291u;
+
+        /// <summary>请选择符合人数要求的在线同道。</summary>
+        public const uint GAME_GUILD_0087 = 301292u;
+
+        /// <summary>邀请已发出，等待同道确认。</summary>
+        public const uint GAME_GUILD_0088 = 301293u;
+
+        /// <summary>邀请已失效。</summary>
+        public const uint GAME_GUILD_0089 = 301294u;
+
+        /// <summary>已同意同道历练。</summary>
+        public const uint GAME_GUILD_0090 = 301295u;
+
+        /// <summary>已取消同道历练邀请。</summary>
+        public const uint GAME_GUILD_0091 = 301296u;
+
+        /// <summary>已婉拒同道历练邀请。</summary>
+        public const uint GAME_GUILD_0092 = 301297u;
+
+        /// <summary>已同意同道历练，等待其他同道确认（</summary>
+        public const uint GAME_GUILD_0093 = 301298u;
+
+        /// <summary>全员已同意，同道历练开战。</summary>
+        public const uint GAME_GUILD_0094 = 301299u;
+
+        /// <summary>正在结算，稍后自动完成</summary>
+        public const uint GAME_GUILD_0095 = 301300u;
+
+        /// <summary>银两或灵石不足</summary>
+        public const uint GAME_GUILD_0096 = 301301u;
+
+        /// <summary>背包已满，腾出空间后自动发放</summary>
+        public const uint GAME_GUILD_0097 = 301302u;
+
+        /// <summary>战斗中暂不结算，战斗结束后自动继续</summary>
+        public const uint GAME_GUILD_0098 = 301303u;
+
+        /// <summary>角色迁移中，稍后自动继续</summary>
+        public const uint GAME_GUILD_0099 = 301304u;
+
+        /// <summary>该物品或货币暂被限制</summary>
+        public const uint GAME_GUILD_0100 = 301305u;
+
+        /// <summary>正在确认角色位置，稍后自动继续</summary>
+        public const uint GAME_GUILD_0101 = 301306u;
+
+        /// <summary>已部分发放，客服将补偿</summary>
+        public const uint GAME_GUILD_0102 = 301307u;
+
+        /// <summary>稍后自动继续</summary>
+        public const uint GAME_GUILD_0103 = 301308u;
+
+        /// <summary>有捐献已结算，请查看背包与帮会资金。</summary>
+        public const uint GAME_GUILD_0104 = 301309u;
+
+        /// <summary>捐献已入账：帮贡 +</summary>
+        public const uint GAME_GUILD_0105 = 301310u;
+
+        /// <summary>捐献未成功：</summary>
+        public const uint GAME_GUILD_0106 = 301311u;
+
+        /// <summary>捐献超时未结算，已撤销，次数已退回。</summary>
+        public const uint GAME_GUILD_0107 = 301312u;
+
+        /// <summary>捐献只结算了一部分，已记录，客服将补偿。</summary>
+        public const uint GAME_GUILD_0108 = 301313u;
+
+        /// <summary>有兑换已结算，请查看背包。</summary>
+        public const uint GAME_GUILD_0109 = 301314u;
+
+        /// <summary>兑换的物品已发放，请查看背包。</summary>
+        public const uint GAME_GUILD_0110 = 301315u;
+
+        /// <summary>兑换失败，帮贡与限购已退回：</summary>
+        public const uint GAME_GUILD_0111 = 301316u;
+
+        /// <summary>兑换已撤销，帮贡与限购已退回。</summary>
+        public const uint GAME_GUILD_0112 = 301317u;
+
+        /// <summary>兑换的物品只发放了一部分，已记录，客服将补偿。</summary>
+        public const uint GAME_GUILD_0113 = 301318u;
+
+        /// <summary>待发放：</summary>
+        public const uint GAME_GUILD_0114 = 301319u;
+
+        /// <summary>服务器未返回有效帮会信息，请刷新重试。</summary>
+        public const uint GAME_GUILD_0115 = 301320u;
+
+        /// <summary>帮会成员身份尚未确认，请刷新重试。</summary>
+        public const uint GAME_GUILD_0116 = 301321u;
+
+        /// <summary>帮会信息已更新</summary>
+        public const uint GAME_GUILD_0117 = 301322u;
+
+        /// <summary>道友 · </summary>
+        public const uint GAME_GUILD_0118 = 301323u;
+
+        /// <summary>你</summary>
+        public const uint GAME_GUILD_0119 = 301324u;
+
+        /// <summary>有同道</summary>
+        public const uint GAME_GUILD_0120 = 301325u;
+
+        /// <summary>队伍名单有重复或无效成员。</summary>
+        public const uint GAME_GUILD_0121 = 301326u;
+
+        /// <summary>发起人必须在队伍中。</summary>
+        public const uint GAME_GUILD_0122 = 301327u;
+
+        /// <summary>队伍人数不符合要求。</summary>
+        public const uint GAME_GUILD_0123 = 301328u;
+
+        /// <summary>不是本帮成员。</summary>
+        public const uint GAME_GUILD_0124 = 301329u;
+
+        /// <summary>入帮时间不足。</summary>
+        public const uint GAME_GUILD_0125 = 301330u;
+
+        /// <summary>当前不在线。</summary>
+        public const uint GAME_GUILD_0126 = 301331u;
+
+        /// <summary>正在响应其他历练邀请。</summary>
+        public const uint GAME_GUILD_0127 = 301332u;
+
+        /// <summary>正在战斗中。</summary>
+        public const uint GAME_GUILD_0128 = 301333u;
+
+        /// <summary>暂时无法入场（不在场景中或正在排队）。</summary>
+        public const uint GAME_GUILD_0129 = 301334u;
+
+        /// <summary>队伍信息无效，请刷新后重试。</summary>
+        public const uint GAME_GUILD_0130 = 301335u;
+
+        /// <summary>同道历练邀请已被婉拒或取消。</summary>
+        public const uint GAME_GUILD_0131 = 301336u;
+
+        /// <summary>取消了同道历练。</summary>
+        public const uint GAME_GUILD_0132 = 301337u;
+
+        /// <summary>婉拒了同道历练邀请。</summary>
+        public const uint GAME_GUILD_0133 = 301338u;
+
+        /// <summary>同道历练邀请已结束。</summary>
+        public const uint GAME_GUILD_0134 = 301339u;
+
+        /// <summary>邀请已过期，有同道未及时响应。</summary>
+        public const uint GAME_GUILD_0135 = 301340u;
+
+        /// <summary>发起人今日次数已满，历练未能开战。</summary>
+        public const uint GAME_GUILD_0136 = 301341u;
+
+        /// <summary>活动已关闭，历练未能开战。</summary>
+        public const uint GAME_GUILD_0137 = 301342u;
+
+        /// <summary>历练服务繁忙，未能开战，请稍后再试。</summary>
+        public const uint GAME_GUILD_0138 = 301343u;
+
+        /// <summary>历练未能开战：</summary>
+        public const uint GAME_GUILD_0139 = 301344u;
+
+        /// <summary>同道历练进行中。</summary>
+        public const uint GAME_GUILD_0140 = 301345u;
+
+        /// <summary> 邀请你同往历练，请在活动页响应。</summary>
+        public const uint GAME_GUILD_0141 = 301346u;
+
+        /// <summary>同道历练邀请确认中（</summary>
+        public const uint GAME_GUILD_0142 = 301347u;
+
+        /// <summary>全员已同意，正在开战…</summary>
+        public const uint GAME_GUILD_0143 = 301348u;
+
+        /// <summary>同道历练已开启。</summary>
+        public const uint GAME_GUILD_0144 = 301349u;
+
+        /// <summary>申请过于频繁，请稍后再试</summary>
+        public const uint GAME_GUILD_0145 = 301350u;
+
+        /// <summary>你已加入帮会，请刷新查看。</summary>
+        public const uint GAME_GUILD_0146 = 301351u;
+
+        /// <summary>帮会已不存在，请刷新列表。</summary>
+        public const uint GAME_GUILD_0147 = 301352u;
+
+        /// <summary>你尚未加入帮会。</summary>
+        public const uint GAME_GUILD_0148 = 301353u;
+
+        /// <summary>帮会成员已满，请选择其他帮会。</summary>
+        public const uint GAME_GUILD_0149 = 301354u;
+
+        /// <summary>帮主不能直接退出帮会。</summary>
+        public const uint GAME_GUILD_0150 = 301355u;
+
+        /// <summary>此操作仅帮主可用。</summary>
+        public const uint GAME_GUILD_0151 = 301356u;
+
+        /// <summary>当前身份无权进行此操作。</summary>
+        public const uint GAME_GUILD_0152 = 301357u;
+
+        /// <summary>此帮会暂未上榜。</summary>
+        public const uint GAME_GUILD_0153 = 301358u;
+
+        /// <summary>帮会名称需为 1–24 个字，且不能包含换行等特殊字符。</summary>
+        public const uint GAME_GUILD_0154 = 301359u;
+
+        /// <summary>该帮会名称已被使用，请换一个。</summary>
+        public const uint GAME_GUILD_0155 = 301360u;
+
+        /// <summary>公告过长，请精简后再保存。</summary>
+        public const uint GAME_GUILD_0156 = 301361u;
+
+        /// <summary>帮会名称包含不允许使用的词语，请修改。</summary>
+        public const uint GAME_GUILD_0157 = 301362u;
+
+        /// <summary>帮会公告包含不允许使用的词语，请修改。</summary>
+        public const uint GAME_GUILD_0158 = 301363u;
+
+        /// <summary>帮会内容安全检测暂时不可用，请稍后重试。</summary>
+        public const uint GAME_GUILD_0159 = 301364u;
+
+        /// <summary>帮会改名冷却中，请稍后再试。</summary>
+        public const uint GAME_GUILD_0160 = 301365u;
+
+        /// <summary>新帮会名称与当前名称相同。</summary>
+        public const uint GAME_GUILD_0161 = 301366u;
+
+        /// <summary>角色所属区服尚未确认，暂时无法使用帮会，请联系管理员。</summary>
+        public const uint GAME_GUILD_0162 = 301367u;
+
+        /// <summary>区服合并维护中，帮会操作暂停，请稍后再试。</summary>
+        public const uint GAME_GUILD_0163 = 301368u;
+
+        /// <summary>对方已不在本帮会，列表即将刷新。</summary>
+        public const uint GAME_GUILD_0164 = 301369u;
+
+        /// <summary>不能对自己执行此操作。</summary>
+        public const uint GAME_GUILD_0165 = 301370u;
+
+        /// <summary>你的帮会职位不足以执行此操作。</summary>
+        public const uint GAME_GUILD_0166 = 301371u;
+
+        /// <summary>长老人数已达当前帮会等级上限。</summary>
+        public const uint GAME_GUILD_0167 = 301372u;
+
+        /// <summary>申请不存在或已失效，列表已刷新。</summary>
+        public const uint GAME_GUILD_0168 = 301373u;
+
+        /// <summary>同时进行中的入帮申请已达上限，请先撤回其他申请。</summary>
+        public const uint GAME_GUILD_0169 = 301374u;
+
+        /// <summary>该帮会待审申请已满，请稍后再试。</summary>
+        public const uint GAME_GUILD_0170 = 301375u;
+
+        /// <summary>帮会操作繁忙，请稍后重试。</summary>
+        public const uint GAME_GUILD_0171 = 301376u;
+
+        /// <summary>帮会资金不足，暂时无法升级。</summary>
+        public const uint GAME_GUILD_0172 = 301377u;
+
+        /// <summary>帮会已达最高等级。</summary>
+        public const uint GAME_GUILD_0173 = 301378u;
+
+        /// <summary>今日该项捐献次数已用完，明日 05:00 重置。</summary>
+        public const uint GAME_GUILD_0174 = 301379u;
+
+        /// <summary>银两或灵石不足，无法捐献。</summary>
+        public const uint GAME_GUILD_0175 = 301380u;
+
+        /// <summary>还有未结算的帮会操作，请稍后再试。</summary>
+        public const uint GAME_GUILD_0176 = 301381u;
+
+        /// <summary>资产结算失败，本次操作已撤销。</summary>
+        public const uint GAME_GUILD_0177 = 301382u;
+
+        /// <summary>该商品已下架，请刷新商店。</summary>
+        public const uint GAME_GUILD_0178 = 301383u;
+
+        /// <summary>帮会等级不足。</summary>
+        public const uint GAME_GUILD_0179 = 301384u;
+
+        /// <summary>已达限购数量。</summary>
+        public const uint GAME_GUILD_0180 = 301385u;
+
+        /// <summary>可用帮贡不足。</summary>
+        public const uint GAME_GUILD_0181 = 301386u;
+
+        /// <summary>帮会服务繁忙，请稍后再试。</summary>
+        public const uint GAME_GUILD_0182 = 301387u;
+
+        /// <summary>该活动暂未开放。</summary>
+        public const uint GAME_GUILD_0183 = 301388u;
+
+        /// <summary>今日已参与，明日 05:00 后再来。</summary>
+        public const uint GAME_GUILD_0184 = 301389u;
+
+        /// <summary>同时在线的同道不足（</summary>
+        public const uint GAME_GUILD_0185 = 301390u;
+
+        /// <summary>），再等等大家吧。</summary>
+        public const uint GAME_GUILD_0186 = 301391u;
+
+        /// <summary>同时在线的同道不足，再等等大家吧。</summary>
+        public const uint GAME_GUILD_0187 = 301392u;
+
+        /// <summary>帮会达到 </summary>
+        public const uint GAME_GUILD_0188 = 301393u;
+
+        /// <summary> 级后才能参与。</summary>
+        public const uint GAME_GUILD_0189 = 301394u;
+
+        /// <summary>帮会等级不足，暂时不能参与。</summary>
+        public const uint GAME_GUILD_0190 = 301395u;
+
+        /// <summary>入帮满 </summary>
+        public const uint GAME_GUILD_0191 = 301396u;
+
+        /// <summary> 小时后才能参与帮会活动。</summary>
+        public const uint GAME_GUILD_0192 = 301397u;
+
+        /// <summary>入帮时间不足，暂时不能参与帮会活动。</summary>
+        public const uint GAME_GUILD_0193 = 301398u;
+
+        /// <summary>发起太频繁，请 </summary>
+        public const uint GAME_GUILD_0194 = 301399u;
+
+        /// <summary> 秒后再试。</summary>
+        public const uint GAME_GUILD_0195 = 301400u;
+
+        /// <summary>发起太频繁，请稍后再试。</summary>
+        public const uint GAME_GUILD_0196 = 301401u;
+
+        /// <summary>历练服务繁忙，请稍后再试。</summary>
+        public const uint GAME_GUILD_0197 = 301402u;
+
+        /// <summary>帮会服务暂未完成请求（{0}），请稍后重试。</summary>
+        public const uint GAME_GUILD_0198 = 301403u;
+
+        /// <summary>请进入角色后再打开帮会。</summary>
+        public const uint GAME_GUILD_0199 = 301404u;
+
+        /// <summary>仅帮主可解锁帮会徽记。</summary>
+        public const uint GAME_GUILD_0200 = 301405u;
+
+        /// <summary>已为本帮解锁并佩戴新徽记。</summary>
+        public const uint GAME_GUILD_0201 = 301406u;
+
+        /// <summary>帮会徽记买断请求已提交，正在结算。</summary>
+        public const uint GAME_GUILD_0202 = 301407u;
+
+        /// <summary>仅帮主可更换帮会徽记。</summary>
+        public const uint GAME_GUILD_0203 = 301408u;
+
+        /// <summary>已切换回默认帮徽。</summary>
+        public const uint GAME_GUILD_0204 = 301409u;
+
+        /// <summary>已更换帮会定制徽记。</summary>
+        public const uint GAME_GUILD_0205 = 301410u;
+
+        /// <summary>点击刷新获取帮会争锋战况。</summary>
+        public const uint GAME_GUILD_0206 = 301411u;
+
+        /// <summary>请进入角色后再查看帮会争锋。</summary>
+        public const uint GAME_GUILD_0207 = 301412u;
+
+        /// <summary>正在同步帮会争锋战况…</summary>
+        public const uint GAME_GUILD_0208 = 301413u;
+
+        /// <summary>帮会争锋战况已同步。</summary>
+        public const uint GAME_GUILD_0209 = 301414u;
+
+        /// <summary>已切换为和平免战模式。</summary>
+        public const uint GAME_GUILD_0210 = 301415u;
+
+        /// <summary>已切换为战意模式，全天直打已就绪。</summary>
+        public const uint GAME_GUILD_0211 = 301416u;
+
+        /// <summary>已开启挂牌迎战。</summary>
+        public const uint GAME_GUILD_0212 = 301417u;
+
+        /// <summary>已关闭挂牌迎战。</summary>
+        public const uint GAME_GUILD_0213 = 301418u;
+
+        /// <summary>请进入角色后再切换战意状态。</summary>
+        public const uint GAME_GUILD_0214 = 301419u;
+
+        /// <summary>守旗阵快照已登记更新（独立托管，不占用本人战斗）。</summary>
+        public const uint GAME_GUILD_0215 = 301420u;
+
+        /// <summary>已撤下守旗阵槽位。</summary>
+        public const uint GAME_GUILD_0216 = 301421u;
+
+        /// <summary>已置顶该守旗阵槽位。</summary>
+        public const uint GAME_GUILD_0217 = 301422u;
+
+        /// <summary>请进入角色后再管理守旗阵。</summary>
+        public const uint GAME_GUILD_0218 = 301423u;
+
+        /// <summary>请进入角色后再发起帮战。</summary>
+        public const uint GAME_GUILD_0219 = 301424u;
+
+        /// <summary>正在直连帮战对局…</summary>
+        public const uint GAME_GUILD_0220 = 301425u;
+
+        /// <summary>已开启</summary>
+        public const uint GAME_GUILD_0221 = 301426u;
+
+        /// <summary>请进入角色后再领取战功宝箱。</summary>
+        public const uint GAME_GUILD_0222 = 301427u;
+
+        /// <summary>战功宝箱已登记发放，若背包已满请腾出空位后自动到账。</summary>
+        public const uint GAME_GUILD_0223 = 301428u;
+
+        /// <summary>已领取本周战功宝箱！</summary>
+        public const uint GAME_GUILD_0224 = 301429u;
+
+        /// <summary>请进入角色后再领取灵脉分红。</summary>
+        public const uint GAME_GUILD_0225 = 301430u;
+
+        /// <summary>已登记领取 {0} 份灵脉分红，正在确认入账。</summary>
+        public const uint GAME_GUILD_0226 = 301431u;
+
+        /// <summary>已领取 {0} 份灵脉分红！</summary>
+        public const uint GAME_GUILD_0227 = 301432u;
+
+        /// <summary>请进入角色后再发布追杀令。</summary>
+        public const uint GAME_GUILD_0228 = 301433u;
+
+        /// <summary>追杀令已提交，赏金托管扣款确认中…</summary>
+        public const uint GAME_GUILD_0229 = 301434u;
+
+        /// <summary>江湖追杀令已发布！</summary>
+        public const uint GAME_GUILD_0230 = 301435u;
+
+        /// <summary>请进入角色后再追踪追杀目标。</summary>
+        public const uint GAME_GUILD_0231 = 301436u;
+
+        /// <summary>目标当前暂未露面（离线）。</summary>
+        public const uint GAME_GUILD_0232 = 301437u;
+
+        /// <summary>目标正藏身归元城安全区。</summary>
+        public const uint GAME_GUILD_0233 = 301438u;
+
+        /// <summary>目标正在【{0} · {1}线】出没！</summary>
+        public const uint GAME_GUILD_0234 = 301439u;
+
+        /// <summary>请进入角色后再查询帮战结算。</summary>
+        public const uint GAME_GUILD_0235 = 301440u;
+
+        /// <summary>请进入角色后再下发宿敌约战战书。</summary>
+        public const uint GAME_GUILD_0236 = 301441u;
+
+        /// <summary>已向敌帮下发 2 小时宿敌约战战书，等待对方管理 15 分钟内应战！</summary>
+        public const uint GAME_GUILD_0237 = 301442u;
+
+        /// <summary>请进入角色后再应答宿敌约战战书。</summary>
+        public const uint GAME_GUILD_0238 = 301443u;
+
+        /// <summary>已接战！2 小时宿敌约战正式打响（收益 +25% · 前 3 场免递减）！</summary>
+        public const uint GAME_GUILD_0239 = 301444u;
+
+        /// <summary>已婉拒/撤回约战战书。</summary>
+        public const uint GAME_GUILD_0240 = 301445u;
+
+        /// <summary>帮战结算已确认入账。</summary>
+        public const uint GAME_GUILD_0241 = 301446u;
+
+        /// <summary>部分帮战奖励确认中，正在自动同步…</summary>
+        public const uint GAME_GUILD_0242 = 301447u;
+
+        /// <summary>结算同步超时，请稍后点刷新查看。</summary>
+        public const uint GAME_GUILD_0243 = 301448u;
+
+        /// <summary>网络通信异常，请稍后重试。</summary>
+        public const uint GAME_GUILD_0244 = 301449u;
+
+        /// <summary>网络通信异常：</summary>
+        public const uint GAME_GUILD_0245 = 301450u;
+
+        /// <summary>八景岛 · 灵脉</summary>
+        public const uint GAME_GUILD_0246 = 301451u;
+
+        /// <summary>碧渊水宫 · 灵脉</summary>
+        public const uint GAME_GUILD_0247 = 301452u;
+
+        /// <summary>月汐湾 · 灵脉</summary>
+        public const uint GAME_GUILD_0248 = 301453u;
+
+        /// <summary>未占灵脉</summary>
+        public const uint GAME_GUILD_0249 = 301454u;
+
+        /// <summary>归元城（安全区）</summary>
+        public const uint GAME_GUILD_0250 = 301455u;
+
+        /// <summary>八景岛</summary>
+        public const uint GAME_GUILD_0251 = 301456u;
+
+        /// <summary>月汐湾</summary>
+        public const uint GAME_GUILD_0252 = 301457u;
+
+        /// <summary>碧渊水宫</summary>
+        public const uint GAME_GUILD_0253 = 301458u;
+
+        /// <summary>行踪不明</summary>
+        public const uint GAME_GUILD_0254 = 301459u;
+
+        /// <summary>野外区域#</summary>
+        public const uint GAME_GUILD_0255 = 301460u;
+
+        /// <summary>真人直打</summary>
+        public const uint GAME_GUILD_0256 = 301461u;
+
+        /// <summary>守旗踢馆</summary>
+        public const uint GAME_GUILD_0257 = 301462u;
+
+        /// <summary>野外路遇</summary>
+        public const uint GAME_GUILD_0258 = 301463u;
+
+        /// <summary>灵脉攻防</summary>
+        public const uint GAME_GUILD_0259 = 301464u;
+
+        /// <summary>追杀结单</summary>
+        public const uint GAME_GUILD_0260 = 301465u;
+
+        /// <summary>帮会争锋</summary>
+        public const uint GAME_GUILD_0261 = 301466u;
+
+        /// <summary>普通追杀令（5,000 银两 · 10%税）</summary>
+        public const uint GAME_GUILD_0262 = 301467u;
+
+        /// <summary>重金追杀令（15,000 银两 · 10%税）</summary>
+        public const uint GAME_GUILD_0263 = 301468u;
+
+        /// <summary>帮会公费追杀令（2,000 帮会资金）</summary>
+        public const uint GAME_GUILD_0264 = 301469u;
+
+        /// <summary>追杀令</summary>
+        public const uint GAME_GUILD_0265 = 301470u;
+
+        /// <summary>扣款确认中</summary>
+        public const uint GAME_GUILD_0266 = 301471u;
+
+        /// <summary>追杀中</summary>
+        public const uint GAME_GUILD_0267 = 301472u;
+
+        /// <summary>已销单</summary>
+        public const uint GAME_GUILD_0268 = 301473u;
+
+        /// <summary>已被反杀撕单</summary>
+        public const uint GAME_GUILD_0269 = 301474u;
+
+        /// <summary>已过期退本</summary>
+        public const uint GAME_GUILD_0270 = 301475u;
+
+        /// <summary>扣款未成，已作废</summary>
+        public const uint GAME_GUILD_0271 = 301476u;
+
+        /// <summary>未知状态</summary>
+        public const uint GAME_GUILD_0272 = 301477u;
+
+        /// <summary>本帮【{0}】正被【{1}】踢馆（剩余旗势 {2}%）</summary>
+        public const uint GAME_GUILD_0273 = 301478u;
+
+        /// <summary>【{0}】攻占了【{1}】！</summary>
+        public const uint GAME_GUILD_0274 = 301479u;
+
+        /// <summary>【{0}】的追兵已踏入【{1} · {2}线】，请小心迎战或暂避！</summary>
+        public const uint GAME_GUILD_0275 = 301480u;
+
+        /// <summary>江湖追杀令已结案：{0} 与 {1} 交锋分出胜负。</summary>
+        public const uint GAME_GUILD_0276 = 301481u;
+
+        /// <summary>终结连胜！【{0}·{1}】斩落【{2}·{3}】{4}连胜，喜提悬赏 {5} 银两！</summary>
+        public const uint GAME_GUILD_0277 = 301482u;
+
+        /// <summary>连胜封神！【{0}·{1}】已达 {2} 连胜，击破享高额悬赏！</summary>
+        public const uint GAME_GUILD_0278 = 301483u;
+
+        /// <summary>宿敌战书！【{0}】向本帮下发 2 小时帮会约战战书，帮主/长老 15 分钟内可接战应战！</summary>
+        public const uint GAME_GUILD_0279 = 301484u;
+
+        /// <summary>宿敌约战打响！【{0}】VS【{1}】2 小时约战开启（收益 +25% · 前 3 场免递减）！</summary>
+        public const uint GAME_GUILD_0280 = 301485u;
+
+        /// <summary>宿敌约战收官：【{0}】{1}:{2}【{3}】！</summary>
+        public const uint GAME_GUILD_0281 = 301486u;
+
+        /// <summary>帮会争锋战况已更新。</summary>
+        public const uint GAME_GUILD_0282 = 301487u;
+
+        /// <summary>帮会全天帮战服务当前尚未开启，请稍后关注帮会公告。</summary>
+        public const uint GAME_GUILD_0283 = 301488u;
+
+        /// <summary>帮战服务暂不可用，请稍后重试。</summary>
+        public const uint GAME_GUILD_0284 = 301489u;
+
+        /// <summary>请先加入帮会后再参与帮会争锋。</summary>
+        public const uint GAME_GUILD_0285 = 301490u;
+
+        /// <summary>权限不足，仅帮主或长老可执行此操作。</summary>
+        public const uint GAME_GUILD_0286 = 301491u;
+
+        /// <summary>当前暂未开启帮会全天帮战。</summary>
+        public const uint GAME_GUILD_0287 = 301492u;
+
+        /// <summary>角色等级尚未达到帮战参与门槛。</summary>
+        public const uint GAME_GUILD_0288 = 301493u;
+
+        /// <summary>不能对本帮同道发起帮战或追杀令。</summary>
+        public const uint GAME_GUILD_0289 = 301494u;
+
+        /// <summary>对方当前处于和平免战模式，无法发起帮战。</summary>
+        public const uint GAME_GUILD_0290 = 301495u;
+
+        /// <summary>你当前处于和平免战模式，请先切换为战意模式。</summary>
+        public const uint GAME_GUILD_0291 = 301496u;
+
+        /// <summary>脱战满 60 秒后方可切换和平免战（或返回归元城立即生效）。</summary>
+        public const uint GAME_GUILD_0292 = 301497u;
+
+        /// <summary>对方处于战后 10 秒保护期，请稍后再试。</summary>
+        public const uint GAME_GUILD_0293 = 301498u;
+
+        /// <summary>目标刚刚进入激战，你可以选择实时观战或换个目标。</summary>
+        public const uint GAME_GUILD_0294 = 301499u;
+
+        /// <summary>目标当前离线，暂无法迎战。</summary>
+        public const uint GAME_GUILD_0295 = 301500u;
+
+        /// <summary>归元城主城为永久安全区，不可强制点战。</summary>
+        public const uint GAME_GUILD_0296 = 301501u;
+
+        /// <summary>队伍成员状态不符合帮战要求（需全员同帮、达级且未开免战）。</summary>
+        public const uint GAME_GUILD_0297 = 301502u;
+
+        /// <summary>野外普通路段人数差受限，请前往灵脉战区集结或调整队伍人数。</summary>
+        public const uint GAME_GUILD_0298 = 301503u;
+
+        /// <summary>指定灵脉不存在，请刷新战况。</summary>
+        public const uint GAME_GUILD_0299 = 301504u;
+
+        /// <summary>本帮 5 个守旗阵槽位已满，可由帮主或长老调整槽位。</summary>
+        public const uint GAME_GUILD_0300 = 301505u;
+
+        /// <summary>守旗阵快照刷新冷却 60 秒中，请稍后再试。</summary>
+        public const uint GAME_GUILD_0301 = 301506u;
+
+        /// <summary>未达本周战功档位或个人战功门槛，暂不可领取。</summary>
+        public const uint GAME_GUILD_0302 = 301507u;
+
+        /// <summary>本周已领取该档位战功宝箱。</summary>
+        public const uint GAME_GUILD_0303 = 301508u;
+
+        /// <summary>当前暂无可领取的灵脉分红（或已达本周个人领取上限）。</summary>
+        public const uint GAME_GUILD_0304 = 301509u;
+
+        /// <summary>该目标不符合追杀令发布条件。</summary>
+        public const uint GAME_GUILD_0305 = 301510u;
+
+        /// <summary>该目标当前已有生效中的追杀令（同目标同时限 1 单）。</summary>
+        public const uint GAME_GUILD_0306 = 301511u;
+
+        /// <summary>追杀令发布次数已达上限，请明日再试。</summary>
+        public const uint GAME_GUILD_0307 = 301512u;
+
+        /// <summary>未找到对应追杀令，可能已结单或过期。</summary>
+        public const uint GAME_GUILD_0308 = 301513u;
+
+        /// <summary>追踪行踪冷却 15 秒中，请稍后再试。</summary>
+        public const uint GAME_GUILD_0309 = 301514u;
+
+        /// <summary>帮战服务繁忙，本次未扣费，请稍后重试。</summary>
+        public const uint GAME_GUILD_0310 = 301515u;
+
+        /// <summary>本帮宿敌约战战书仍在 24 小时冷却中，请稍后再发。</summary>
+        public const uint GAME_GUILD_0311 = 301516u;
+
+        /// <summary>本帮或对方帮会已有进行中或待应答的约战战书。</summary>
+        public const uint GAME_GUILD_0312 = 301517u;
+
+        /// <summary>约战战书不存在、已过期或已处理。</summary>
+        public const uint GAME_GUILD_0313 = 301518u;
+
+        /// <summary>不能对本帮或不存在的帮会下发约战战书。</summary>
+        public const uint GAME_GUILD_0314 = 301519u;
+
+        /// <summary>帮战服务繁忙（错误码 {0}），请稍后重试。</summary>
+        public const uint GAME_GUILD_0315 = 301520u;
+
+        /// <summary>帮战操作未完成（错误码 {0}）。</summary>
+        public const uint GAME_GUILD_0316 = 301521u;
+
+
+        // ── Game_Jianghu ──
+
+        /// <summary>当前服务器尚未开放天墉生死擂。</summary>
+        public const uint GAME_JIANGHU_0001 = 301522u;
+
+        /// <summary>网络异常，洗尘操作结果未知。请重新连接或重登后核对余额与背包。</summary>
+        public const uint GAME_JIANGHU_0002 = 301523u;
+
+        /// <summary>加入帮派后可查看本帮与其他帮派的生死状恩怨墙。</summary>
+        public const uint GAME_JIANGHU_0003 = 301524u;
+
+        /// <summary>当前尚未加入帮派，暂无帮派恩怨墙记录。</summary>
+        public const uint GAME_JIANGHU_0004 = 301525u;
+
+        /// <summary>帮派恩怨墙同步失败，请稍后刷新。</summary>
+        public const uint GAME_JIANGHU_0005 = 301526u;
+
+        /// <summary>正在开启闭关免战…</summary>
+        public const uint GAME_JIANGHU_0006 = 301527u;
+
+        /// <summary>正在关闭闭关免战…</summary>
+        public const uint GAME_JIANGHU_0007 = 301528u;
+
+        /// <summary>已开启闭关免战，陌生人无法向你递送江湖战书。</summary>
+        public const uint GAME_JIANGHU_0008 = 301529u;
+
+        /// <summary>已关闭闭关免战，恢复正常江湖约战状态。</summary>
+        public const uint GAME_JIANGHU_0009 = 301530u;
+
+        /// <summary>切换闭关免战失败，请稍后重试。</summary>
+        public const uint GAME_JIANGHU_0010 = 301531u;
+
+        /// <summary>正在使用清风洗尘符洗去印记…</summary>
+        public const uint GAME_JIANGHU_0011 = 301532u;
+
+        /// <summary>正在消耗银两洗去印记…</summary>
+        public const uint GAME_JIANGHU_0012 = 301533u;
+
+        /// <summary>清风拂尘，已抹去败绩印记并获得 30 分钟洒脱徽记。</summary>
+        public const uint GAME_JIANGHU_0013 = 301534u;
+
+        /// <summary>已抹去当前败绩印记，重整旗鼓再战江湖。</summary>
+        public const uint GAME_JIANGHU_0014 = 301535u;
+
+        /// <summary>洗尘服务暂时繁忙，请稍后重试。</summary>
+        public const uint GAME_JIANGHU_0015 = 301536u;
+
+        /// <summary>请输入有效的对方玩家 ID，且不可向自己递送战书。</summary>
+        public const uint GAME_JIANGHU_0016 = 301537u;
+
+        /// <summary>正在递送江湖战书…</summary>
+        public const uint GAME_JIANGHU_0017 = 301538u;
+
+        /// <summary>小队战书已起草，正等待同队道友 30 秒内确认参战。</summary>
+        public const uint GAME_JIANGHU_0018 = 301539u;
+
+        /// <summary>江湖战书已送达对方，待其应战后方正式成局扣费。</summary>
+        public const uint GAME_JIANGHU_0019 = 301540u;
+
+        /// <summary>江湖战书已递出。</summary>
+        public const uint GAME_JIANGHU_0020 = 301541u;
+
+        /// <summary>递送江湖战书失败，请稍后重试。</summary>
+        public const uint GAME_JIANGHU_0021 = 301542u;
+
+        /// <summary>正在确认小队参战…</summary>
+        public const uint GAME_JIANGHU_0022 = 301543u;
+
+        /// <summary>正在退出本封战书…</summary>
+        public const uint GAME_JIANGHU_0023 = 301544u;
+
+        /// <summary>已确认参战，等待双方集结成局。</summary>
+        public const uint GAME_JIANGHU_0024 = 301545u;
+
+        /// <summary>已退出本封战书，整单作废且无扣费。</summary>
+        public const uint GAME_JIANGHU_0025 = 301546u;
+
+        /// <summary>提交确认失败，请稍后重试。</summary>
+        public const uint GAME_JIANGHU_0026 = 301547u;
+
+        /// <summary>正在应战生死状…</summary>
+        public const uint GAME_JIANGHU_0027 = 301548u;
+
+        /// <summary>正在婉拒战书…</summary>
+        public const uint GAME_JIANGHU_0028 = 301549u;
+
+        /// <summary>已应战，正在进入天墉生死擂！</summary>
+        public const uint GAME_JIANGHU_0029 = 301550u;
+
+        /// <summary>已婉拒本次战书，本单无任何消耗。</summary>
+        public const uint GAME_JIANGHU_0030 = 301551u;
+
+        /// <summary>回复战书失败，请稍后重试。</summary>
+        public const uint GAME_JIANGHU_0031 = 301552u;
+
+        /// <summary>正在一笔勾销恩怨记录…</summary>
+        public const uint GAME_JIANGHU_0032 = 301553u;
+
+        /// <summary>已单向抹去该条恩怨记录，过往恩怨一笔勾销。</summary>
+        public const uint GAME_JIANGHU_0033 = 301554u;
+
+        /// <summary>移除恩怨记录失败，请稍后重试。</summary>
+        public const uint GAME_JIANGHU_0034 = 301555u;
+
+        /// <summary>读取江湖档案失败，请稍后重试。</summary>
+        public const uint GAME_JIANGHU_0035 = 301556u;
+
+        /// <summary>读取江湖恩怨录失败，请稍后重试。</summary>
+        public const uint GAME_JIANGHU_0036 = 301557u;
+
+        /// <summary>战斗或观战期间无法进行江湖擂台操作。</summary>
+        public const uint GAME_JIANGHU_0037 = 301558u;
+
+        /// <summary>江湖擂台服务暂时繁忙，请稍后重试。</summary>
+        public const uint GAME_JIANGHU_0038 = 301559u;
+
+        /// <summary>无名道友</summary>
+        public const uint GAME_JIANGHU_0039 = 301560u;
+
+        /// <summary>惜败于【{0}】</summary>
+        public const uint GAME_JIANGHU_0040 = 301561u;
+
+        /// <summary>惜败于 {0}</summary>
+        public const uint GAME_JIANGHU_0041 = 301562u;
+
+        /// <summary>清风拂尘</summary>
+        public const uint GAME_JIANGHU_0042 = 301563u;
+
+        /// <summary>金帖生死状（道具 ×1）</summary>
+        public const uint GAME_JIANGHU_0043 = 301564u;
+
+        /// <summary>普通战书（{0} 银两）</summary>
+        public const uint GAME_JIANGHU_0044 = 301565u;
+
+        /// <summary>金帖</summary>
+        public const uint GAME_JIANGHU_0045 = 301566u;
+
+        /// <summary>普通</summary>
+        public const uint GAME_JIANGHU_0046 = 301567u;
+
+        /// <summary>等待发起小队全员确认</summary>
+        public const uint GAME_JIANGHU_0047 = 301568u;
+
+        /// <summary>已送达，等待对方应战</summary>
+        public const uint GAME_JIANGHU_0048 = 301569u;
+
+        /// <summary>对方已应战，等待全员确认</summary>
+        public const uint GAME_JIANGHU_0049 = 301570u;
+
+        /// <summary>生死状已立，正在步入擂台</summary>
+        public const uint GAME_JIANGHU_0050 = 301571u;
+
+        /// <summary>对方暂未应战</summary>
+        public const uint GAME_JIANGHU_0051 = 301572u;
+
+        /// <summary>本封战书已作废（无消耗）</summary>
+        public const uint GAME_JIANGHU_0052 = 301573u;
+
+        /// <summary>状态同步中</summary>
+        public const uint GAME_JIANGHU_0053 = 301574u;
+
+        /// <summary>双方已立状成局，即将进入天墉生死擂。</summary>
+        public const uint GAME_JIANGHU_0054 = 301575u;
+
+        /// <summary>对方未接受本次江湖战书，本单未扣除银两或道具。</summary>
+        public const uint GAME_JIANGHU_0055 = 301576u;
+
+        /// <summary>江湖战书已超时作废，未产生任何消耗。</summary>
+        public const uint GAME_JIANGHU_0056 = 301577u;
+
+        /// <summary>有同队道友未确认参战，本封战书已自动作废（零扣费）。</summary>
+        public const uint GAME_JIANGHU_0057 = 301578u;
+
+        /// <summary>队伍成员变动，本封战书已自动作废（零扣费）。</summary>
+        public const uint GAME_JIANGHU_0058 = 301579u;
+
+        /// <summary>江湖战书状态已更新。</summary>
+        public const uint GAME_JIANGHU_0059 = 301580u;
+
+        /// <summary>宿敌连胜 ×{0}</summary>
+        public const uint GAME_JIANGHU_0060 = 301581u;
+
+        /// <summary>待雪耻</summary>
+        public const uint GAME_JIANGHU_0061 = 301582u;
+
+        /// <summary>胜</summary>
+        public const uint GAME_JIANGHU_0062 = 301583u;
+
+        /// <summary>负</summary>
+        public const uint GAME_JIANGHU_0063 = 301584u;
+
+        /// <summary>平</summary>
+        public const uint GAME_JIANGHU_0064 = 301585u;
+
+        /// <summary>天墉生死擂暂未开启。</summary>
+        public const uint GAME_JIANGHU_0065 = 301586u;
+
+        /// <summary>对方暂不接收你的江湖战书。</summary>
+        public const uint GAME_JIANGHU_0066 = 301587u;
+
+        /// <summary>对方当前处于闭关免战状态，暂不接陌生人战书。</summary>
+        public const uint GAME_JIANGHU_0067 = 301588u;
+
+        /// <summary>你当前已开启闭关免战，需先关闭后方可向陌生人下达战书。</summary>
+        public const uint GAME_JIANGHU_0068 = 301589u;
+
+        /// <summary>刚向该道友递过战书，请稍候冷却结束后再试。</summary>
+        public const uint GAME_JIANGHU_0069 = 301590u;
+
+        /// <summary>今日向陌生人递送江湖战书的次数已达上限。</summary>
+        public const uint GAME_JIANGHU_0070 = 301591u;
+
+        /// <summary>双方小队人数需保持一致（支持 1V1 至 5V5 等人数对决）。</summary>
+        public const uint GAME_JIANGHU_0071 = 301592u;
+
+        /// <summary>队伍成员发生变动，本封战书已自动作废（零扣费）。</summary>
+        public const uint GAME_JIANGHU_0072 = 301593u;
+
+        /// <summary>银两或对应道具不足，可调整方式或前往百宝阁置办。</summary>
+        public const uint GAME_JIANGHU_0073 = 301594u;
+
+        /// <summary>该封战书已处理或已过期。</summary>
+        public const uint GAME_JIANGHU_0074 = 301595u;
+
+        /// <summary>你不在本封生死状的参战名单中。</summary>
+        public const uint GAME_JIANGHU_0075 = 301596u;
+
+        /// <summary>当前无生效中的败绩印记，无需洗尘。</summary>
+        public const uint GAME_JIANGHU_0076 = 301597u;
+
+        /// <summary>该条江湖恩怨记录已不在列表中。</summary>
+        public const uint GAME_JIANGHU_0077 = 301598u;
+
+        /// <summary>天墉擂台司当前繁忙，请稍后再试。</summary>
+        public const uint GAME_JIANGHU_0078 = 301599u;
+
+        /// <summary>操作过于频繁，请稍后再试。</summary>
+        public const uint GAME_JIANGHU_0079 = 301600u;
+
+        /// <summary>服务暂时不可用，请稍后重试。</summary>
+        public const uint GAME_JIANGHU_0080 = 301601u;
+
+        /// <summary>请求参数无效，请核对目标与人数后重试。</summary>
+        public const uint GAME_JIANGHU_0081 = 301602u;
+
+        /// <summary>操作未完成（提示码 {0}）。</summary>
+        public const uint GAME_JIANGHU_0082 = 301603u;
+
+
+        // ── Game_Jubaozhai ──
+
+        /// <summary>有待确认交易，请恢复原请求。</summary>
+        public const uint GAME_JUBAOZHAI_0001 = 301604u;
+
+        /// <summary>连接已断开；交易记录已保留，重连后可恢复。</summary>
+        public const uint GAME_JUBAOZHAI_0002 = 301605u;
+
+        /// <summary>请进入角色后操作。</summary>
+        public const uint GAME_JUBAOZHAI_0003 = 301606u;
+
+        /// <summary>正在处理，请稍候。</summary>
+        public const uint GAME_JUBAOZHAI_0004 = 301607u;
+
+        /// <summary>请求状态未确认，请重新连接后恢复。</summary>
+        public const uint GAME_JUBAOZHAI_0005 = 301608u;
+
+        /// <summary>请先恢复已有的待确认交易。</summary>
+        public const uint GAME_JUBAOZHAI_0006 = 301609u;
+
+        /// <summary>交易请求未能安全保存，请检查本机存储后重试。</summary>
+        public const uint GAME_JUBAOZHAI_0007 = 301610u;
+
+        /// <summary>交易已提交，正在确认…</summary>
+        public const uint GAME_JUBAOZHAI_0008 = 301611u;
+
+        /// <summary>正在读取…</summary>
+        public const uint GAME_JUBAOZHAI_0009 = 301612u;
+
+        /// <summary>服务端已回复；本机恢复记录尚未清理，可安全重查原请求。</summary>
+        public const uint GAME_JUBAOZHAI_0010 = 301613u;
+
+        /// <summary>服务端尚未确认最终结果，请恢复原请求。</summary>
+        public const uint GAME_JUBAOZHAI_0011 = 301614u;
+
+        /// <summary>已收到服务端确认。</summary>
+        public const uint GAME_JUBAOZHAI_0012 = 301615u;
+
+        /// <summary>结果暂未确认；请恢复原请求，勿重复下单。</summary>
+        public const uint GAME_JUBAOZHAI_0013 = 301616u;
+
+        /// <summary>读取失败，请稍后重试。</summary>
+        public const uint GAME_JUBAOZHAI_0014 = 301617u;
+
+        /// <summary>没有可恢复的交易请求。</summary>
+        public const uint GAME_JUBAOZHAI_0015 = 301618u;
+
+        /// <summary>交易恢复记录无法读取，请保留记录并联系支持。</summary>
+        public const uint GAME_JUBAOZHAI_0016 = 301619u;
+
+        /// <summary>交易恢复记录版本不支持，请保留记录并联系支持。</summary>
+        public const uint GAME_JUBAOZHAI_0017 = 301620u;
+
+        /// <summary> 银两</summary>
+        public const uint GAME_JUBAOZHAI_0018 = 301621u;
+
+        /// <summary>货币 </summary>
+        public const uint GAME_JUBAOZHAI_0019 = 301622u;
+
+        /// <summary> 元</summary>
+        public const uint GAME_JUBAOZHAI_0020 = 301623u;
+
+        /// <summary> 灵石</summary>
+        public const uint GAME_JUBAOZHAI_0021 = 301624u;
+
+        /// <summary> 绑定灵石</summary>
+        public const uint GAME_JUBAOZHAI_0022 = 301625u;
+
+        /// <summary> 绑定银两</summary>
+        public const uint GAME_JUBAOZHAI_0023 = 301626u;
+
+        /// <summary>实例#</summary>
+        public const uint GAME_JUBAOZHAI_0024 = 301627u;
+
+        /// <summary>未记录</summary>
+        public const uint GAME_JUBAOZHAI_0025 = 301628u;
+
+        /// <summary>对方{0}变更：</summary>
+        public const uint GAME_JUBAOZHAI_0026 = 301629u;
+
+        /// <summary>对方物品变更：{0} → {1}</summary>
+        public const uint GAME_JUBAOZHAI_0027 = 301630u;
+
+        /// <summary>订单版本已更新（v{0} → v{1}），请重新核对双方条款。</summary>
+        public const uint GAME_JUBAOZHAI_0028 = 301631u;
+
+        /// <summary>任一方修改条款：双方锁定已清空，请重新核对金额、强化等级与实例号后再确认。</summary>
+        public const uint GAME_JUBAOZHAI_0029 = 301632u;
+
+        /// <summary>道具</summary>
+        public const uint GAME_JUBAOZHAI_0030 = 301633u;
+
+        /// <summary>道具#{0}</summary>
+        public const uint GAME_JUBAOZHAI_0031 = 301634u;
+
+        /// <summary>材料#{0} × {1}</summary>
+        public const uint GAME_JUBAOZHAI_0032 = 301635u;
+
+        /// <summary>独立道具 ({0})</summary>
+        public const uint GAME_JUBAOZHAI_0033 = 301636u;
+
+        /// <summary>宠物#{0}</summary>
+        public const uint GAME_JUBAOZHAI_0034 = 301637u;
+
+        /// <summary>宠物 ({0})</summary>
+        public const uint GAME_JUBAOZHAI_0035 = 301638u;
+
+        /// <summary>正在读取当面交易防骗额度…</summary>
+        public const uint GAME_JUBAOZHAI_0036 = 301639u;
+
+        /// <summary>方案B：熟人好友锁 + 参考价偏离保护</summary>
+        public const uint GAME_JUBAOZHAI_0037 = 301640u;
+
+        /// <summary>方案A：低价耗材与单日小额银两互助</summary>
+        public const uint GAME_JUBAOZHAI_0038 = 301641u;
+
+        /// <summary>{0} · 当前无单日银两限额配置</summary>
+        public const uint GAME_JUBAOZHAI_0039 = 301642u;
+
+        /// <summary>{0} · 今日剩余额度：{1} / {2}</summary>
+        public const uint GAME_JUBAOZHAI_0040 = 301643u;
+
+        /// <summary>同号 / 同网 / 同设备及极小额交易不计信用分；7 日限 1 次。</summary>
+        public const uint GAME_JUBAOZHAI_0041 = 301644u;
+
+        /// <summary>60 分</summary>
+        public const uint GAME_JUBAOZHAI_0042 = 301645u;
+
+        /// <summary>标准档</summary>
+        public const uint GAME_JUBAOZHAI_0043 = 301646u;
+
+        /// <summary>暂无评价</summary>
+        public const uint GAME_JUBAOZHAI_0044 = 301647u;
+
+        /// <summary>3.0★ / 60 分 · 标准档</summary>
+        public const uint GAME_JUBAOZHAI_0045 = 301648u;
+
+        /// <summary> 分</summary>
+        public const uint GAME_JUBAOZHAI_0046 = 301649u;
+
+        /// <summary>检测到异地陌生新设备登录，历史正面信用已直接清 0</summary>
+        public const uint GAME_JUBAOZHAI_0047 = 301650u;
+
+        /// <summary>当前已落至 {0} / {1}（{2}）。原有差评（{3}）与核实违约（{4}）黑历史永久保留，不得洗白。 </summary>
+        public const uint GAME_JUBAOZHAI_0048 = 301651u;
+
+        /// <summary>说明：坐高铁或切换 5G 仅换 IP 不扣分；换新机建议先连接常用 Wi-Fi 后再登录。</summary>
+        public const uint GAME_JUBAOZHAI_0049 = 301652u;
+
+        /// <summary>持有者已变更，历史信用已清空重算</summary>
+        public const uint GAME_JUBAOZHAI_0050 = 301653u;
+
+        /// <summary>当前状态：{0} / {1}（{2}）。官方过户后自新持有者起算日（{3}）重新累计，过户前正面信用不沿用。</summary>
+        public const uint GAME_JUBAOZHAI_0051 = 301654u;
+
+        /// <summary>守信档</summary>
+        public const uint GAME_JUBAOZHAI_0052 = 301655u;
+
+        /// <summary>受限档</summary>
+        public const uint GAME_JUBAOZHAI_0053 = 301656u;
+
+        /// <summary>换人新店保护期</summary>
+        public const uint GAME_JUBAOZHAI_0054 = 301657u;
+
+        /// <summary>正在查询近 7 日真实成交 p50 中位参考价…</summary>
+        public const uint GAME_JUBAOZHAI_0055 = 301658u;
+
+        /// <summary>有效样本量：待同步</summary>
+        public const uint GAME_JUBAOZHAI_0056 = 301659u;
+
+        /// <summary>样本不足 10 笔时将自动隐藏参考行情。</summary>
+        public const uint GAME_JUBAOZHAI_0057 = 301660u;
+
+        /// <summary>样本不足 10 笔，隐藏参考行情</summary>
+        public const uint GAME_JUBAOZHAI_0058 = 301661u;
+
+        /// <summary>近 {0} 日有效样本量：{1} 笔</summary>
+        public const uint GAME_JUBAOZHAI_0059 = 301662u;
+
+        /// <summary>为防少量异常单误导定价，有效样本满 10 笔后才展示中位参考价。</summary>
+        public const uint GAME_JUBAOZHAI_0060 = 301663u;
+
+        /// <summary>近 {0} 日真实成交 p50 中位参考价：{1}</summary>
+        public const uint GAME_JUBAOZHAI_0061 = 301664u;
+
+        /// <summary>有效样本量：{0} 笔</summary>
+        public const uint GAME_JUBAOZHAI_0062 = 301665u;
+
+        /// <summary>价格源自服务端真实成交记录，仅作参考，最终以实时盘口为准。</summary>
+        public const uint GAME_JUBAOZHAI_0063 = 301666u;
+
+        /// <summary>小额标准品：0–2 小时快速公示</summary>
+        public const uint GAME_JUBAOZHAI_0064 = 301667u;
+
+        /// <summary>唯一贵重品：48 小时公示</summary>
+        public const uint GAME_JUBAOZHAI_0065 = 301668u;
+
+        /// <summary>仙途轻享卡</summary>
+        public const uint GAME_JUBAOZHAI_0066 = 301669u;
+
+        /// <summary>永久衣柜</summary>
+        public const uint GAME_JUBAOZHAI_0067 = 301670u;
+
+        /// <summary>匠心配套</summary>
+        public const uint GAME_JUBAOZHAI_0068 = 301671u;
+
+        /// <summary>限量追赶包</summary>
+        public const uint GAME_JUBAOZHAI_0069 = 301672u;
+
+        /// <summary>轻享卡</summary>
+        public const uint GAME_JUBAOZHAI_0070 = 301673u;
+
+        /// <summary>月卡</summary>
+        public const uint GAME_JUBAOZHAI_0071 = 301674u;
+
+        /// <summary>挂机卡</summary>
+        public const uint GAME_JUBAOZHAI_0072 = 301675u;
+
+        /// <summary>外观</summary>
+        public const uint GAME_JUBAOZHAI_0073 = 301676u;
+
+        /// <summary>衣柜</summary>
+        public const uint GAME_JUBAOZHAI_0074 = 301677u;
+
+        /// <summary>时装</summary>
+        public const uint GAME_JUBAOZHAI_0075 = 301678u;
+
+        /// <summary>形象</summary>
+        public const uint GAME_JUBAOZHAI_0076 = 301679u;
+
+        /// <summary>追赶</summary>
+        public const uint GAME_JUBAOZHAI_0077 = 301680u;
+
+        /// <summary>礼匣</summary>
+        public const uint GAME_JUBAOZHAI_0078 = 301681u;
+
+        /// <summary>首套</summary>
+        public const uint GAME_JUBAOZHAI_0079 = 301682u;
+
+        /// <summary>iOS 端仅支持 App Store 应用内购买（IAP），不展示任何外部扫码或第三方支付入口。</summary>
+        public const uint GAME_JUBAOZHAI_0080 = 301683u;
+
+        /// <summary>商城内不展示第三方扫码外链图标；创建订单后将按当前发行平台调起官方合规收银台。</summary>
+        public const uint GAME_JUBAOZHAI_0081 = 301684u;
+
+        /// <summary>全服寄售</summary>
+        public const uint GAME_JUBAOZHAI_0082 = 301685u;
+
+        /// <summary>公示中</summary>
+        public const uint GAME_JUBAOZHAI_0083 = 301686u;
+
+        /// <summary>指定买家专属</summary>
+        public const uint GAME_JUBAOZHAI_0084 = 301687u;
+
+        /// <summary>上架寄售</summary>
+        public const uint GAME_JUBAOZHAI_0085 = 301688u;
+
+        /// <summary>我的收益与提现</summary>
+        public const uint GAME_JUBAOZHAI_0086 = 301689u;
+
+        /// <summary>未知</summary>
+        public const uint GAME_JUBAOZHAI_0087 = 301690u;
+
+        /// <summary>争议冻结</summary>
+        public const uint GAME_JUBAOZHAI_0088 = 301691u;
+
+        /// <summary>结算期预留</summary>
+        public const uint GAME_JUBAOZHAI_0089 = 301692u;
+
+        /// <summary>可提现</summary>
+        public const uint GAME_JUBAOZHAI_0090 = 301693u;
+
+        /// <summary>已结清</summary>
+        public const uint GAME_JUBAOZHAI_0091 = 301694u;
+
+        /// <summary>支付时限已到，请刷新订单确认最新状态</summary>
+        public const uint GAME_JUBAOZHAI_0092 = 301695u;
+
+        /// <summary>剩余支付时间：{0}时{1:D2}分{2:D2}秒</summary>
+        public const uint GAME_JUBAOZHAI_0093 = 301696u;
+
+        /// <summary>剩余支付时间：{0:D2}分{1:D2}秒</summary>
+        public const uint GAME_JUBAOZHAI_0094 = 301697u;
+
+        /// <summary>解封</summary>
+        public const uint GAME_JUBAOZHAI_0095 = 301698u;
+
+        /// <summary>剥离</summary>
+        public const uint GAME_JUBAOZHAI_0096 = 301699u;
+
+        /// <summary>万象阁请求状态尚未确认，请重新登录角色后再试。</summary>
+        public const uint GAME_JUBAOZHAI_0097 = 301700u;
+
+        /// <summary>正在读取万象阁，请稍候…</summary>
+        public const uint GAME_JUBAOZHAI_0098 = 301701u;
+
+        /// <summary>请稍候再试</summary>
+        public const uint GAME_JUBAOZHAI_0099 = 301702u;
+
+        /// <summary>拍卖尚未开放</summary>
+        public const uint GAME_JUBAOZHAI_0100 = 301703u;
+
+        /// <summary>请进入角色后再打开万象阁。</summary>
+        public const uint GAME_JUBAOZHAI_0101 = 301704u;
+
+        /// <summary>万象阁请求未完成，请稍后重试。</summary>
+        public const uint GAME_JUBAOZHAI_0102 = 301705u;
+
+        /// <summary>商品已下架或不存在，请刷新列表。</summary>
+        public const uint GAME_JUBAOZHAI_0103 = 301706u;
+
+        /// <summary>角色所属区服尚未确认，暂时无法使用万象阁，请联系管理员。</summary>
+        public const uint GAME_JUBAOZHAI_0104 = 301707u;
+
+        /// <summary>收藏数量已达上限，请先取消部分收藏。</summary>
+        public const uint GAME_JUBAOZHAI_0105 = 301708u;
+
+        /// <summary>该功能尚未开放。</summary>
+        public const uint GAME_JUBAOZHAI_0106 = 301709u;
+
+        /// <summary>订单不存在或当前角色无权查看。</summary>
+        public const uint GAME_JUBAOZHAI_0107 = 301710u;
+
+        /// <summary>订单状态已变化，请刷新后重试。</summary>
+        public const uint GAME_JUBAOZHAI_0108 = 301711u;
+
+        /// <summary>请求编号已用于另一份交易，请先核查原订单。</summary>
+        public const uint GAME_JUBAOZHAI_0109 = 301712u;
+
+        /// <summary>未完成交易数量已达上限，请先处理已有订单。</summary>
+        public const uint GAME_JUBAOZHAI_0110 = 301713u;
+
+        /// <summary>不能与自己交易。</summary>
+        public const uint GAME_JUBAOZHAI_0111 = 301714u;
+
+        /// <summary>交易对象不存在或尚未就绪。</summary>
+        public const uint GAME_JUBAOZHAI_0112 = 301715u;
+
+        /// <summary>可用资产不足，请刷新背包和余额。</summary>
+        public const uint GAME_JUBAOZHAI_0113 = 301716u;
+
+        /// <summary>出价未达到当前最低价格，请刷新竞拍。</summary>
+        public const uint GAME_JUBAOZHAI_0114 = 301717u;
+
+        /// <summary>竞拍已结束，请查看成交或退款状态。</summary>
+        public const uint GAME_JUBAOZHAI_0115 = 301718u;
+
+        /// <summary>资产正在确认到账，请稍后刷新订单。</summary>
+        public const uint GAME_JUBAOZHAI_0116 = 301719u;
+
+        /// <summary>该交易正在核查，请保留订单记录。</summary>
+        public const uint GAME_JUBAOZHAI_0117 = 301720u;
+
+        /// <summary>所选资产当前不可交易。</summary>
+        public const uint GAME_JUBAOZHAI_0118 = 301721u;
+
+        /// <summary>请求参数有误，请调整筛选条件后重试。</summary>
+        public const uint GAME_JUBAOZHAI_0119 = 301722u;
+
+        /// <summary>万象阁服务暂时不可用，请稍后重试。</summary>
+        public const uint GAME_JUBAOZHAI_0120 = 301723u;
+
+        /// <summary>万象阁暂未完成请求（{0}），请稍后重试。</summary>
+        public const uint GAME_JUBAOZHAI_0121 = 301724u;
+
+        /// <summary>请输入名称或编号</summary>
+        public const uint GAME_JUBAOZHAI_0122 = 301725u;
+
+        /// <summary>当前类别暂无商品</summary>
+        public const uint GAME_JUBAOZHAI_0123 = 301726u;
+
+        /// <summary>再去别处逛逛吧</summary>
+        public const uint GAME_JUBAOZHAI_0124 = 301727u;
+
+        /// <summary>离线演示 · 商品与数值均为界面样例</summary>
+        public const uint GAME_JUBAOZHAI_0125 = 301728u;
+
+        /// <summary>万象阁服务尚未连接</summary>
+        public const uint GAME_JUBAOZHAI_0126 = 301729u;
+
+        /// <summary>联系卖家服务尚未接入</summary>
+        public const uint GAME_JUBAOZHAI_0127 = 301730u;
+
+        /// <summary>交易服务尚未接入，暂不可购买</summary>
+        public const uint GAME_JUBAOZHAI_0128 = 301731u;
+
+        /// <summary>角色</summary>
+        public const uint GAME_JUBAOZHAI_0129 = 301732u;
+
+        /// <summary>宠物</summary>
+        public const uint GAME_JUBAOZHAI_0130 = 301733u;
+
+        /// <summary>武器</summary>
+        public const uint GAME_JUBAOZHAI_0131 = 301734u;
+
+        /// <summary>防具</summary>
+        public const uint GAME_JUBAOZHAI_0132 = 301735u;
+
+        /// <summary>套装</summary>
+        public const uint GAME_JUBAOZHAI_0133 = 301736u;
+
+        /// <summary>法宝</summary>
+        public const uint GAME_JUBAOZHAI_0134 = 301737u;
+
+        /// <summary>首饰</summary>
+        public const uint GAME_JUBAOZHAI_0135 = 301738u;
+
+        /// <summary>召唤令</summary>
+        public const uint GAME_JUBAOZHAI_0136 = 301739u;
+
+        /// <summary>灵兽</summary>
+        public const uint GAME_JUBAOZHAI_0137 = 301740u;
+
+        /// <summary>变异</summary>
+        public const uint GAME_JUBAOZHAI_0138 = 301741u;
+
+        /// <summary>神兽</summary>
+        public const uint GAME_JUBAOZHAI_0139 = 301742u;
+
+        /// <summary>元灵</summary>
+        public const uint GAME_JUBAOZHAI_0140 = 301743u;
+
+        /// <summary>其他</summary>
+        public const uint GAME_JUBAOZHAI_0141 = 301744u;
+
+        /// <summary>枪</summary>
+        public const uint GAME_JUBAOZHAI_0142 = 301745u;
+
+        /// <summary>爪</summary>
+        public const uint GAME_JUBAOZHAI_0143 = 301746u;
+
+        /// <summary>剑</summary>
+        public const uint GAME_JUBAOZHAI_0144 = 301747u;
+
+        /// <summary>扇</summary>
+        public const uint GAME_JUBAOZHAI_0145 = 301748u;
+
+        /// <summary>锤</summary>
+        public const uint GAME_JUBAOZHAI_0146 = 301749u;
+
+        /// <summary>男帽</summary>
+        public const uint GAME_JUBAOZHAI_0147 = 301750u;
+
+        /// <summary>女帽</summary>
+        public const uint GAME_JUBAOZHAI_0148 = 301751u;
+
+        /// <summary>男衣</summary>
+        public const uint GAME_JUBAOZHAI_0149 = 301752u;
+
+        /// <summary>女衣</summary>
+        public const uint GAME_JUBAOZHAI_0150 = 301753u;
+
+        /// <summary>鞋子</summary>
+        public const uint GAME_JUBAOZHAI_0151 = 301754u;
+
+        /// <summary>神兽召唤令</summary>
+        public const uint GAME_JUBAOZHAI_0152 = 301755u;
+
+        /// <summary>元灵召唤令</summary>
+        public const uint GAME_JUBAOZHAI_0153 = 301756u;
+
+        /// <summary>{0}天{1}时</summary>
+        public const uint GAME_JUBAOZHAI_0154 = 301757u;
+
+        /// <summary>{0}时{1}分</summary>
+        public const uint GAME_JUBAOZHAI_0155 = 301758u;
+
+        /// <summary>{0}分</summary>
+        public const uint GAME_JUBAOZHAI_0156 = 301759u;
+
+        /// <summary>青云小道</summary>
+        public const uint GAME_JUBAOZHAI_0157 = 301760u;
+
+        /// <summary>松风剑客</summary>
+        public const uint GAME_JUBAOZHAI_0158 = 301761u;
+
+        /// <summary>清铃</summary>
+        public const uint GAME_JUBAOZHAI_0159 = 301762u;
+
+        /// <summary>玄墨道人</summary>
+        public const uint GAME_JUBAOZHAI_0160 = 301763u;
+
+        /// <summary>玄霆兽（点化）</summary>
+        public const uint GAME_JUBAOZHAI_0161 = 301764u;
+
+        /// <summary>碧潭灵蛙（羽化）</summary>
+        public const uint GAME_JUBAOZHAI_0162 = 301765u;
+
+        /// <summary>紫翎金鸢（点化）</summary>
+        public const uint GAME_JUBAOZHAI_0163 = 301766u;
+
+        /// <summary>紫霄雷枪</summary>
+        public const uint GAME_JUBAOZHAI_0164 = 301767u;
+
+        /// <summary>赤曜龙枪</summary>
+        public const uint GAME_JUBAOZHAI_0165 = 301768u;
+
+        /// <summary>流云破阵枪</summary>
+        public const uint GAME_JUBAOZHAI_0166 = 301769u;
+
+        /// <summary>赤曜龙冠</summary>
+        public const uint GAME_JUBAOZHAI_0167 = 301770u;
+
+        /// <summary>乾坤道冠</summary>
+        public const uint GAME_JUBAOZHAI_0168 = 301771u;
+
+        /// <summary>霜华月冠</summary>
+        public const uint GAME_JUBAOZHAI_0169 = 301772u;
+
+        /// <summary>玄羽灵冠</summary>
+        public const uint GAME_JUBAOZHAI_0170 = 301773u;
+
+        /// <summary>87级 赤曜套装</summary>
+        public const uint GAME_JUBAOZHAI_0171 = 301774u;
+
+        /// <summary>93级 游龙套装·枪</summary>
+        public const uint GAME_JUBAOZHAI_0172 = 301775u;
+
+        /// <summary>99级 紫微套装</summary>
+        public const uint GAME_JUBAOZHAI_0173 = 301776u;
+
+        /// <summary>82级 灵符套装</summary>
+        public const uint GAME_JUBAOZHAI_0174 = 301777u;
+
+        /// <summary>召唤令·上古神兽</summary>
+        public const uint GAME_JUBAOZHAI_0175 = 301778u;
+
+        /// <summary>{0} · {1}级</summary>
+        public const uint GAME_JUBAOZHAI_0176 = 301779u;
+
+        /// <summary>离线演示商品，仅用于检查万象阁界面、筛选和分页；编号、属性、价格与剩余时间均为样例。</summary>
+        public const uint GAME_JUBAOZHAI_0177 = 301780u;
+
+        /// <summary>微信支付</summary>
+        public const uint GAME_JUBAOZHAI_0178 = 301781u;
+
+        /// <summary>支付宝</summary>
+        public const uint GAME_JUBAOZHAI_0179 = 301782u;
+
+        /// <summary>抖音支付</summary>
+        public const uint GAME_JUBAOZHAI_0180 = 301783u;
+
+        /// <summary>联调支付</summary>
+        public const uint GAME_JUBAOZHAI_0181 = 301784u;
+
+        /// <summary>其他方式</summary>
+        public const uint GAME_JUBAOZHAI_0182 = 301785u;
+
+        /// <summary>该支付方式当前不可用。</summary>
+        public const uint GAME_JUBAOZHAI_0183 = 301786u;
+
+        /// <summary>订单不存在。</summary>
+        public const uint GAME_JUBAOZHAI_0184 = 301787u;
+
+        /// <summary>订单当前不能付款，请刷新订单。</summary>
+        public const uint GAME_JUBAOZHAI_0185 = 301788u;
+
+        /// <summary>订单已超过支付时限，请重新下单。</summary>
+        public const uint GAME_JUBAOZHAI_0186 = 301789u;
+
+        /// <summary>这笔订单已选择其他支付方式，如需更换请重新下单。</summary>
+        public const uint GAME_JUBAOZHAI_0187 = 301790u;
+
+        /// <summary>该支付方式不支持这笔订单的币种。</summary>
+        public const uint GAME_JUBAOZHAI_0188 = 301791u;
+
+        /// <summary>支付服务繁忙，请稍后再试。</summary>
+        public const uint GAME_JUBAOZHAI_0189 = 301792u;
+
+        /// <summary>请重新登录后再支付。</summary>
+        public const uint GAME_JUBAOZHAI_0190 = 301793u;
+
+        /// <summary>请先完成实名认证再充值。</summary>
+        public const uint GAME_JUBAOZHAI_0191 = 301794u;
+
+        /// <summary>根据国家规定，未满8周岁的用户不能充值。</summary>
+        public const uint GAME_JUBAOZHAI_0192 = 301795u;
+
+        /// <summary>超过未成年人单次充值上限：未满16周岁50元，未满18周岁100元。</summary>
+        public const uint GAME_JUBAOZHAI_0193 = 301796u;
+
+        /// <summary>今日充值已达未成年人单日上限，待付款的订单过期后才释放额度。</summary>
+        public const uint GAME_JUBAOZHAI_0194 = 301797u;
+
+        /// <summary>本月充值已达未成年人上限：未满16周岁200元，未满18周岁400元；待付款的订单过期后才释放额度。</summary>
+        public const uint GAME_JUBAOZHAI_0195 = 301798u;
+
+        /// <summary>正在读取支付方式…</summary>
+        public const uint GAME_JUBAOZHAI_0196 = 301799u;
+
+        /// <summary>当前平台没有开放的支付方式。</summary>
+        public const uint GAME_JUBAOZHAI_0197 = 301800u;
+
+        /// <summary>读取支付方式失败，请稍后重试。</summary>
+        public const uint GAME_JUBAOZHAI_0198 = 301801u;
+
+        /// <summary>上一笔支付还在确认，请稍候。</summary>
+        public const uint GAME_JUBAOZHAI_0199 = 301802u;
+
+        /// <summary>这个版本还没有接入该支付方式。</summary>
+        public const uint GAME_JUBAOZHAI_0200 = 301803u;
+
+        /// <summary>正在准备支付…</summary>
+        public const uint GAME_JUBAOZHAI_0201 = 301804u;
+
+        /// <summary>正在创建支付…</summary>
+        public const uint GAME_JUBAOZHAI_0202 = 301805u;
+
+        /// <summary>请在支付界面完成付款…</summary>
+        public const uint GAME_JUBAOZHAI_0203 = 301806u;
+
+        /// <summary>拉起支付组件失败，请稍后重试。</summary>
+        public const uint GAME_JUBAOZHAI_0204 = 301807u;
+
+        /// <summary>准备支付组件失败，请稍后重试。</summary>
+        public const uint GAME_JUBAOZHAI_0205 = 301808u;
+
+        /// <summary>连接尚未就绪，重连后将自动核验购买凭证。</summary>
+        public const uint GAME_JUBAOZHAI_0206 = 301809u;
+
+        /// <summary>正在核验购买凭证…</summary>
+        public const uint GAME_JUBAOZHAI_0207 = 301810u;
+
+        /// <summary>正在确认支付结果…</summary>
+        public const uint GAME_JUBAOZHAI_0208 = 301811u;
+
+        /// <summary>等待支付结果…</summary>
+        public const uint GAME_JUBAOZHAI_0209 = 301812u;
+
+        /// <summary>已停止等待；如已付款，稍后在订单里刷新即可，请勿重复支付。</summary>
+        public const uint GAME_JUBAOZHAI_0210 = 301813u;
+
+        /// <summary>还没有收到付款结果；如已付款，稍后在订单里刷新即可，请勿重复支付。</summary>
+        public const uint GAME_JUBAOZHAI_0211 = 301814u;
+
+        /// <summary>支付成功，正在发货。</summary>
+        public const uint GAME_JUBAOZHAI_0212 = 301815u;
+
+        /// <summary>这笔支付已关闭；如已扣款会原路退回。</summary>
+        public const uint GAME_JUBAOZHAI_0213 = 301816u;
+
+        /// <summary>支付服务暂时没有应答；如已付款，稍后在订单里刷新即可，请勿重复支付。</summary>
+        public const uint GAME_JUBAOZHAI_0214 = 301817u;
+
+        /// <summary>连接已断开；如已付款，重连后在订单里刷新即可，请勿重复支付。</summary>
+        public const uint GAME_JUBAOZHAI_0215 = 301818u;
+
+        /// <summary>已取消支付。</summary>
+        public const uint GAME_JUBAOZHAI_0216 = 301819u;
+
+        /// <summary>应用商店没有完成这笔购买。</summary>
+        public const uint GAME_JUBAOZHAI_0217 = 301820u;
+
+        /// <summary>这笔购买在等待批准，批准后会自动到账。</summary>
+        public const uint GAME_JUBAOZHAI_0218 = 301821u;
+
+        /// <summary>应用商店连接已断开，请稍后再试。</summary>
+        public const uint GAME_JUBAOZHAI_0219 = 301822u;
+
+        /// <summary>支付参数缺失，请重试。</summary>
+        public const uint GAME_JUBAOZHAI_0220 = 301823u;
+
+        /// <summary>支付参数或商店服务缺失，请重试。</summary>
+        public const uint GAME_JUBAOZHAI_0221 = 301824u;
+
+        /// <summary>连接应用商店失败，请稍后再试。</summary>
+        public const uint GAME_JUBAOZHAI_0222 = 301825u;
+
+        /// <summary>应用商店里没有这件商品。</summary>
+        public const uint GAME_JUBAOZHAI_0223 = 301826u;
+
+        /// <summary>读取应用商店商品失败，请稍后再试。</summary>
+        public const uint GAME_JUBAOZHAI_0224 = 301827u;
+
+
+        // ── Game_Mail ──
+
+        /// <summary>邮件连接尚未就绪，请重新进入角色。</summary>
+        public const uint GAME_MAIL_0001 = 301828u;
+
+        /// <summary>邮件标识无效，请刷新。</summary>
+        public const uint GAME_MAIL_0002 = 301829u;
+
+        /// <summary>每次最多操作100封邮件，请分批领取。</summary>
+        public const uint GAME_MAIL_0003 = 301830u;
+
+        /// <summary>尚未送达或未领取的附件已保留。</summary>
+        public const uint GAME_MAIL_0004 = 301831u;
+
+        /// <summary>需要保留的附件邮件未清理。</summary>
+        public const uint GAME_MAIL_0005 = 301832u;
+
+        /// <summary>附件状态已更新。</summary>
+        public const uint GAME_MAIL_0006 = 301833u;
+
+        /// <summary>邮件列表超出本次同步范围，请稍后重试。</summary>
+        public const uint GAME_MAIL_0007 = 301834u;
+
+        /// <summary>邮件操作结果尚未确认，请重连后刷新；附件会由服务器继续送达。</summary>
+        public const uint GAME_MAIL_0008 = 301835u;
+
+        /// <summary>物品 </summary>
+        public const uint GAME_MAIL_0009 = 301836u;
+
+        /// <summary>邮件不存在或已删除。</summary>
+        public const uint GAME_MAIL_0010 = 301837u;
+
+        /// <summary>邮件已过期。</summary>
+        public const uint GAME_MAIL_0011 = 301838u;
+
+        /// <summary>收件箱已满，请先整理邮件。</summary>
+        public const uint GAME_MAIL_0012 = 301839u;
+
+        /// <summary>附件暂时无法领取，请联系支持。</summary>
+        public const uint GAME_MAIL_0013 = 301840u;
+
+        /// <summary>邮件状态已变化，请刷新后再试。</summary>
+        public const uint GAME_MAIL_0014 = 301841u;
+
+        /// <summary>附件正在送达，请稍候刷新。</summary>
+        public const uint GAME_MAIL_0015 = 301842u;
+
+        /// <summary>附件需要协助处理，邮件已保留。</summary>
+        public const uint GAME_MAIL_0016 = 301843u;
+
+        /// <summary>附件尚未处理完成，邮件已保留。</summary>
+        public const uint GAME_MAIL_0017 = 301844u;
+
+        /// <summary>邮件服务暂时未完成请求，请稍后重试。</summary>
+        public const uint GAME_MAIL_0018 = 301845u;
+
+        /// <summary>月满仙山 · 玉兔送福</summary>
+        public const uint GAME_MAIL_0019 = 301846u;
+
+        /// <summary>仙盟司礼</summary>
+        public const uint GAME_MAIL_0020 = 301847u;
+
+        /// <summary>亲爱的道友：  桂香入云，月满仙山。中秋雅集已备好花灯与团圆好礼，邀你与道友共赏明月。  随信奉上玉兔团圆礼，愿道友修行顺遂，所行皆有良伴。前往雅集，还可体验月下祈福、花灯游园与玉兔寻宝。  请在邮件到期前领取附件，莫让这份心意久候。  仙盟司礼 敬上</summary>
+        public const uint GAME_MAIL_0021 = 301848u;
+
+        /// <summary>灵玉</summary>
+        public const uint GAME_MAIL_0022 = 301849u;
+
+        /// <summary>修行丹</summary>
+        public const uint GAME_MAIL_0023 = 301850u;
+
+        /// <summary>祈福符</summary>
+        public const uint GAME_MAIL_0024 = 301851u;
+
+        /// <summary>团圆礼匣</summary>
+        public const uint GAME_MAIL_0025 = 301852u;
+
+        /// <summary>维护补偿，请道友查收</summary>
+        public const uint GAME_MAIL_0026 = 301853u;
+
+        /// <summary>仙盟总管</summary>
+        public const uint GAME_MAIL_0027 = 301854u;
+
+        /// <summary>亲爱的道友：  仙境例行维护已经结束。感谢道友的耐心等候，随信奉上维护补偿，请在有效期内领取。  本次维护优化了部分界面的显示与操作体验。愿道友重返仙境，一路顺遂。  维护补偿：灵玉 × 100、修行丹 × 5。  仙盟总管 敬上</summary>
+        public const uint GAME_MAIL_0028 = 301855u;
+
+        /// <summary>仙境来信 · 游历小记</summary>
+        public const uint GAME_MAIL_0029 = 301856u;
+
+        /// <summary>云游道人</summary>
+        public const uint GAME_MAIL_0030 = 301857u;
+
+        /// <summary>道友，见信如晤：  秋风已过山门，桂花渐次开放。行经荷池、石桥与青玉道观时，不妨驻足片刻，看看仙山新景。  这封信仅为游历提醒，不附带奖励。愿道友行有所获，心有所安。  修行有时，闲游亦有所得。待下次云海相逢，再与你共饮一壶清茶。  云游道人 手书</summary>
+        public const uint GAME_MAIL_0031 = 301858u;
+
+        /// <summary>云游试炼 · 通关奖励</summary>
+        public const uint GAME_MAIL_0032 = 301859u;
+
+        /// <summary>试炼执事</summary>
+        public const uint GAME_MAIL_0033 = 301860u;
+
+        /// <summary>道友，恭喜通关！  你已完成本轮云游试炼。随信奉上历练奖励，感谢你守护仙山的安宁。  请查收附件，休整片刻，再赴下一程山海。  试炼执事 敬上</summary>
+        public const uint GAME_MAIL_0034 = 301861u;
+
+        /// <summary>云游卷</summary>
+        public const uint GAME_MAIL_0035 = 301862u;
+
+        /// <summary>初入仙山 · 修行见礼</summary>
+        public const uint GAME_MAIL_0036 = 301863u;
+
+        /// <summary>接引道童</summary>
+        public const uint GAME_MAIL_0037 = 301864u;
+
+        /// <summary>道友，欢迎来到五行仙境：  这份入门小礼愿能伴你踏上修行之路。随信奖励已经领取，愿道友心怀善念，自在云游。  接引道童 敬上</summary>
+        public const uint GAME_MAIL_0038 = 301865u;
+
+        /// <summary>花灯夜游 · 上期赠礼</summary>
+        public const uint GAME_MAIL_0039 = 301866u;
+
+        /// <summary>亲爱的道友：  上期花灯夜游已经落幕。愿暖灯长明，映照道友的修行归途。  本邮件已超过领取期限，随信附件已失效，无法继续领取。期待下一次雅集与你再会。  仙盟司礼 敬上</summary>
+        public const uint GAME_MAIL_0040 = 301867u;
+
+        /// <summary>花灯礼匣</summary>
+        public const uint GAME_MAIL_0041 = 301868u;
+
+        /// <summary>邮件暂未开放，敬请期待。</summary>
+        public const uint GAME_MAIL_0042 = 301869u;
+
+        /// <summary>正在读取邮件…</summary>
+        public const uint GAME_MAIL_0043 = 301870u;
+
+        /// <summary>查看邮件不会自动领取，记得在到期前领取附件。</summary>
+        public const uint GAME_MAIL_0044 = 301871u;
+
+        /// <summary>邮件已过期，附件无法领取。</summary>
+        public const uint GAME_MAIL_0045 = 301872u;
+
+        /// <summary>没有可领取的附件。</summary>
+        public const uint GAME_MAIL_0046 = 301873u;
+
+        /// <summary>附件正在送达，邮件已保留。</summary>
+        public const uint GAME_MAIL_0047 = 301874u;
+
+        /// <summary>这封邮件还有可领取的附件，请先领取再删除。</summary>
+        public const uint GAME_MAIL_0048 = 301875u;
+
+        /// <summary>正在同步邮件，请稍候…</summary>
+        public const uint GAME_MAIL_0049 = 301876u;
+
+        /// <summary>已领取 {0} 封邮件，共 {1} 项附件。</summary>
+        public const uint GAME_MAIL_0050 = 301877u;
+
+        /// <summary>已清理 {0} 封已读邮件，待领附件已保留。</summary>
+        public const uint GAME_MAIL_0051 = 301878u;
+
+        /// <summary>邮件已删除。</summary>
+        public const uint GAME_MAIL_0052 = 301879u;
+
+        /// <summary>当前为独立离线样例。</summary>
+        public const uint GAME_MAIL_0053 = 301880u;
+
+        /// <summary>请求失败，请重试。</summary>
+        public const uint GAME_MAIL_0054 = 301881u;
+
+        /// <summary>操作结果尚未确认，请刷新邮件后再试。</summary>
+        public const uint GAME_MAIL_0055 = 301882u;
+
+        /// <summary>邮件请求超时，请稍后刷新。</summary>
+        public const uint GAME_MAIL_0056 = 301883u;
+
+
+        // ── Game_MysteryMerchant ──
+
+        /// <summary>当前服务器未开放神秘商人</summary>
+        public const uint GAME_MYSTERYMERCHANT_0001 = 301884u;
+
+        /// <summary>神秘商人的行踪暂时打听不到。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0002 = 301885u;
+
+        /// <summary>正在购买…</summary>
+        public const uint GAME_MYSTERYMERCHANT_0003 = 301886u;
+
+        /// <summary>网络异常，购买结果未知。请重新登录后查看背包。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0004 = 301887u;
+
+        /// <summary>神秘商人服务暂时繁忙，请稍后重试。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0005 = 301888u;
+
+        /// <summary>神秘商人</summary>
+        public const uint GAME_MYSTERYMERCHANT_0006 = 301889u;
+
+        /// <summary>神秘商人已经离开。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0007 = 301890u;
+
+        /// <summary>神秘商人行踪不定，请留意公告。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0008 = 301891u;
+
+        /// <summary>请稍候再试。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0009 = 301892u;
+
+        /// <summary>神秘商人不在这条线上。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0010 = 301893u;
+
+        /// <summary>本轮已达限购数量。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0011 = 301894u;
+
+        /// <summary>战斗中不能购买。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0012 = 301895u;
+
+        /// <summary>货架已经更新，请重新查看。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0013 = 301896u;
+
+        /// <summary>即将出现</summary>
+        public const uint GAME_MYSTERYMERCHANT_0014 = 301897u;
+
+        /// <summary>原价</summary>
+        public const uint GAME_MYSTERYMERCHANT_0015 = 301898u;
+
+        /// <summary>折</summary>
+        public const uint GAME_MYSTERYMERCHANT_0016 = 301899u;
+
+        /// <summary>物品 · </summary>
+        public const uint GAME_MYSTERYMERCHANT_0017 = 301900u;
+
+        /// <summary>本线</summary>
+        public const uint GAME_MYSTERYMERCHANT_0018 = 301901u;
+
+        /// <summary>出现在</summary>
+        public const uint GAME_MYSTERYMERCHANT_0019 = 301902u;
+
+        /// <summary>，即将离开。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0020 = 301903u;
+
+        /// <summary>，停留 </summary>
+        public const uint GAME_MYSTERYMERCHANT_0021 = 301904u;
+
+        /// <summary> 分钟。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0022 = 301905u;
+
+        /// <summary> 本线 </summary>
+        public const uint GAME_MYSTERYMERCHANT_0023 = 301906u;
+
+        /// <summary> 后出现</summary>
+        public const uint GAME_MYSTERYMERCHANT_0024 = 301907u;
+
+        /// <summary>神秘商人已经离开，请留意下次出现的公告。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0025 = 301908u;
+
+        /// <summary>离神秘商人太远了，走近一些再买。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0026 = 301909u;
+
+        /// <summary>货币不足，无法购买。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0027 = 301910u;
+
+        /// <summary>背包已满，无法购买。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0028 = 301911u;
+
+        /// <summary>角色正在传送，暂时不能购买。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0029 = 301912u;
+
+        /// <summary>购买数量无效。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0030 = 301913u;
+
+        /// <summary>这件商品暂时无法购买。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0031 = 301914u;
+
+        /// <summary>神秘商人暂时无法交易，请稍后再试。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0032 = 301915u;
+
+        /// <summary>服务器繁忙，请稍后再试。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0033 = 301916u;
+
+        /// <summary>购买未完成（</summary>
+        public const uint GAME_MYSTERYMERCHANT_0034 = 301917u;
+
+        /// <summary>），请稍后再试。</summary>
+        public const uint GAME_MYSTERYMERCHANT_0035 = 301918u;
+
+        /// <summary>购买成功：</summary>
+        public const uint GAME_MYSTERYMERCHANT_0036 = 301919u;
+
+
+        // ── Game_Pet ──
+
+        /// <summary>战斗中只读查看，无法修改宝宝培养。</summary>
+        public const uint GAME_PET_0001 = 301920u;
+
+        /// <summary>宝宝不存在</summary>
+        public const uint GAME_PET_0002 = 301921u;
+
+        /// <summary>宝宝数据已失效,请联系客服</summary>
+        public const uint GAME_PET_0003 = 301922u;
+
+        /// <summary>可携带的宝宝数量已达上限</summary>
+        public const uint GAME_PET_0004 = 301923u;
+
+        /// <summary>主人等级不足,还不能携带这只宝宝</summary>
+        public const uint GAME_PET_0005 = 301924u;
+
+        /// <summary>这只宝宝已经在出战中</summary>
+        public const uint GAME_PET_0006 = 301925u;
+
+        /// <summary>当前没有出战的宝宝</summary>
+        public const uint GAME_PET_0007 = 301926u;
+
+        /// <summary>操作太频繁,请稍后再试</summary>
+        public const uint GAME_PET_0008 = 301927u;
+
+        /// <summary>宝宝名称不合法</summary>
+        public const uint GAME_PET_0009 = 301928u;
+
+        /// <summary>战斗中不能操作宝宝</summary>
+        public const uint GAME_PET_0010 = 301929u;
+
+        /// <summary>宝宝剩余点数不足</summary>
+        public const uint GAME_PET_0011 = 301930u;
+
+        /// <summary>已分配的点数不能减少,请使用洗点</summary>
+        public const uint GAME_PET_0012 = 301931u;
+
+        /// <summary>宝宝属性维度不存在</summary>
+        public const uint GAME_PET_0013 = 301932u;
+
+        /// <summary>宝宝属性没有变化</summary>
+        public const uint GAME_PET_0014 = 301933u;
+
+        /// <summary>宝宝创建失败,请稍后再试</summary>
+        public const uint GAME_PET_0015 = 301934u;
+
+        /// <summary>宝宝名称包含不允许使用的词语，请修改</summary>
+        public const uint GAME_PET_0016 = 301935u;
+
+        /// <summary>该宝宝绑定角色，不可交易、赠送、寄售或分解合成</summary>
+        public const uint GAME_PET_0017 = 301936u;
+
+        /// <summary>该宝宝已达最高灵阶（圣兽）</summary>
+        public const uint GAME_PET_0018 = 301937u;
+
+        /// <summary>宝宝灵阶状态已变化，请刷新后再试</summary>
+        public const uint GAME_PET_0019 = 301938u;
+
+        /// <summary>宝宝等级不足，暂不能进行灵阶突破</summary>
+        public const uint GAME_PET_0020 = 301939u;
+
+        /// <summary>灵阶突破所需材料不足</summary>
+        public const uint GAME_PET_0021 = 301940u;
+
+        /// <summary>无效的宝宝条目方案</summary>
+        public const uint GAME_PET_0022 = 301941u;
+
+        /// <summary>尚未进入游戏,无法查看宝宝</summary>
+        public const uint GAME_PET_0023 = 301942u;
+
+        /// <summary>拉取宝宝列表失败</summary>
+        public const uint GAME_PET_0024 = 301943u;
+
+        /// <summary>没有选中宝宝</summary>
+        public const uint GAME_PET_0025 = 301944u;
+
+        /// <summary>出战失败</summary>
+        public const uint GAME_PET_0026 = 301945u;
+
+        /// <summary>收回失败</summary>
+        public const uint GAME_PET_0027 = 301946u;
+
+        /// <summary>宝宝加点失败</summary>
+        public const uint GAME_PET_0028 = 301947u;
+
+        /// <summary>宝宝洗点失败</summary>
+        public const uint GAME_PET_0029 = 301948u;
+
+        /// <summary>宝宝名不能为空</summary>
+        public const uint GAME_PET_0030 = 301949u;
+
+        /// <summary>宝宝改名失败</summary>
+        public const uint GAME_PET_0031 = 301950u;
+
+        /// <summary>请先确认另一只宝宝的灵阶突破结果。</summary>
+        public const uint GAME_PET_0032 = 301951u;
+
+        /// <summary>该宝宝已达最高灵阶（圣兽）。</summary>
+        public const uint GAME_PET_0033 = 301952u;
+
+        /// <summary>未选中可突破的宝宝。</summary>
+        public const uint GAME_PET_0034 = 301953u;
+
+        /// <summary>当前无法进行灵阶突破。</summary>
+        public const uint GAME_PET_0035 = 301954u;
+
+        /// <summary>灵阶突破失败</summary>
+        public const uint GAME_PET_0036 = 301955u;
+
+        /// <summary>灵阶突破结果尚未确认，请重试确认。</summary>
+        public const uint GAME_PET_0037 = 301956u;
+
+        /// <summary>灵阶突破结果未知，可重试确认。</summary>
+        public const uint GAME_PET_0038 = 301957u;
+
+        /// <summary>请先等待宝宝列表加载完成</summary>
+        public const uint GAME_PET_0039 = 301958u;
+
+        /// <summary>没有选中宝宝种类</summary>
+        public const uint GAME_PET_0040 = 301959u;
+
+        /// <summary>GM 发宝宝失败</summary>
+        public const uint GAME_PET_0041 = 301960u;
+
+        /// <summary>服务器未返回宝宝列表</summary>
+        public const uint GAME_PET_0042 = 301961u;
+
+        /// <summary>无效的灵宠编队槽位</summary>
+        public const uint GAME_PET_0043 = 301962u;
+
+        /// <summary>保存灵宠编队</summary>
+        public const uint GAME_PET_0044 = 301963u;
+
+        /// <summary>保存灵宠编队失败</summary>
+        public const uint GAME_PET_0045 = 301964u;
+
+        /// <summary>解锁灵宠编队槽位</summary>
+        public const uint GAME_PET_0046 = 301965u;
+
+        /// <summary>解锁灵宠编队槽位失败</summary>
+        public const uint GAME_PET_0047 = 301966u;
+
+        /// <summary>默认</summary>
+        public const uint GAME_PET_0048 = 301967u;
+
+        /// <summary>刷新条目失败</summary>
+        public const uint GAME_PET_0049 = 301968u;
+
+        /// <summary>连接未就绪</summary>
+        public const uint GAME_PET_0050 = 301969u;
+
+        /// <summary>条目规则或状态已更新，请恢复当前分配后重试。 </summary>
+        public const uint GAME_PET_0051 = 301970u;
+
+        /// <summary>请先确认另一只宝宝的上次条目保存结果。</summary>
+        public const uint GAME_PET_0052 = 301971u;
+
+        /// <summary>条目规则尚未同步。</summary>
+        public const uint GAME_PET_0053 = 301972u;
+
+        /// <summary>当前无法保存条目。</summary>
+        public const uint GAME_PET_0054 = 301973u;
+
+        /// <summary>保存被拒绝：状态或规则已变化，请恢复当前分配后重试。 </summary>
+        public const uint GAME_PET_0055 = 301974u;
+
+        /// <summary>保存结果尚未确认，请重试同一请求。</summary>
+        public const uint GAME_PET_0056 = 301975u;
+
+        /// <summary>保存结果未知，可重试确认。 </summary>
+        public const uint GAME_PET_0057 = 301976u;
+
+        /// <summary>请先确认未完成的条目保存结果。</summary>
+        public const uint GAME_PET_0058 = 301977u;
+
+        /// <summary>请先确认另一只宝宝的方案切换结果。</summary>
+        public const uint GAME_PET_0059 = 301978u;
+
+        /// <summary>无效的宝宝条目方案或规则尚未同步。</summary>
+        public const uint GAME_PET_0060 = 301979u;
+
+        /// <summary>当前无法切换条目方案。</summary>
+        public const uint GAME_PET_0061 = 301980u;
+
+        /// <summary>切换条目方案失败</summary>
+        public const uint GAME_PET_0062 = 301981u;
+
+        /// <summary>切换方案结果尚未确认，请重试同一请求。</summary>
+        public const uint GAME_PET_0063 = 301982u;
+
+        /// <summary>切换方案结果未知，可重试确认。</summary>
+        public const uint GAME_PET_0064 = 301983u;
+
+        /// <summary>尚未进入游戏，无法查看宠物商店</summary>
+        public const uint GAME_PET_0065 = 301984u;
+
+        /// <summary>读取宠物商店失败</summary>
+        public const uint GAME_PET_0066 = 301985u;
+
+        /// <summary>正在等待服务器确认</summary>
+        public const uint GAME_PET_0067 = 301986u;
+
+        /// <summary>上次购买结果待确认，请先重试上次购买</summary>
+        public const uint GAME_PET_0068 = 301987u;
+
+        /// <summary>请先刷新商店</summary>
+        public const uint GAME_PET_0069 = 301988u;
+
+        /// <summary>请选择在售宝宝</summary>
+        public const uint GAME_PET_0070 = 301989u;
+
+        /// <summary>商店暂时无法购买，请刷新</summary>
+        public const uint GAME_PET_0071 = 301990u;
+
+        /// <summary>价格已变化，请重新确认购买</summary>
+        public const uint GAME_PET_0072 = 301991u;
+
+        /// <summary>购买宝宝失败</summary>
+        public const uint GAME_PET_0073 = 301992u;
+
+        /// <summary>购买结果尚未确认，请重试上次购买。</summary>
+        public const uint GAME_PET_0074 = 301993u;
+
+
+        // ── Game_PlayerFeatures ──
+
+        /// <summary>银两 {0}</summary>
+        public const uint GAME_PLAYERFEATURES_0001 = 301994u;
+
+        /// <summary>物品 · {0}</summary>
+        public const uint GAME_PLAYERFEATURES_0002 = 301995u;
+
+        /// <summary>孔位 {0}</summary>
+        public const uint GAME_PLAYERFEATURES_0003 = 301996u;
+
+        /// <summary>{0}：未镶嵌</summary>
+        public const uint GAME_PLAYERFEATURES_0004 = 301997u;
+
+        /// <summary>{0}：{1}（未生效）</summary>
+        public const uint GAME_PLAYERFEATURES_0005 = 301998u;
+
+        /// <summary>属性 · {0}</summary>
+        public const uint GAME_PLAYERFEATURES_0006 = 301999u;
+
+        /// <summary>装备 #</summary>
+        public const uint GAME_PLAYERFEATURES_0007 = 302000u;
+
+        /// <summary>级</summary>
+        public const uint GAME_PLAYERFEATURES_0008 = 302001u;
+
+        /// <summary> · 职业不限</summary>
+        public const uint GAME_PLAYERFEATURES_0009 = 302002u;
+
+        /// <summary>职业 #</summary>
+        public const uint GAME_PLAYERFEATURES_0010 = 302003u;
+
+        /// <summary>自动追踪规则尚未开放，可手动选择任务</summary>
+        public const uint GAME_PLAYERFEATURES_0011 = 302004u;
+
+        /// <summary>领取恢复记录无法读取，请保留记录并联系支持</summary>
+        public const uint GAME_PLAYERFEATURES_0012 = 302005u;
+
+        /// <summary>上次领取结果尚未确认，请刷新活动恢复原请求</summary>
+        public const uint GAME_PLAYERFEATURES_0013 = 302006u;
+
+        /// <summary>其他资产操作正在处理中，请稍候</summary>
+        public const uint GAME_PLAYERFEATURES_0014 = 302007u;
+
+        /// <summary>领取操作太快，请稍候重试</summary>
+        public const uint GAME_PLAYERFEATURES_0015 = 302008u;
+
+        /// <summary>当前奖励不可领取，请刷新活动</summary>
+        public const uint GAME_PLAYERFEATURES_0016 = 302009u;
+
+        /// <summary>领取恢复存储未就绪，暂不能领取</summary>
+        public const uint GAME_PLAYERFEATURES_0017 = 302010u;
+
+        /// <summary>无法保存领取恢复记录，本次领取尚未提交；请刷新确认原记录</summary>
+        public const uint GAME_PLAYERFEATURES_0018 = 302011u;
+
+        /// <summary>有待确认的活跃奖励，正在恢复原领取</summary>
+        public const uint GAME_PLAYERFEATURES_0019 = 302012u;
+
+        /// <summary>领取恢复记录损坏或无法读取，请保留记录并联系支持</summary>
+        public const uint GAME_PLAYERFEATURES_0020 = 302013u;
+
+        /// <summary>领取结果身份不符，请刷新恢复原请求</summary>
+        public const uint GAME_PLAYERFEATURES_0021 = 302014u;
+
+        /// <summary>领取被拒绝，本机恢复记录尚未清理，请刷新重试</summary>
+        public const uint GAME_PLAYERFEATURES_0022 = 302015u;
+
+        /// <summary>无法领取活跃奖励</summary>
+        public const uint GAME_PLAYERFEATURES_0023 = 302016u;
+
+        /// <summary>奖励已确认领取，本机恢复记录尚未清理，请刷新重试</summary>
+        public const uint GAME_PLAYERFEATURES_0024 = 302017u;
+
+        /// <summary>领取尚未确认</summary>
+        public const uint GAME_PLAYERFEATURES_0025 = 302018u;
+
+        /// <summary>领取正在持久化，请稍候确认</summary>
+        public const uint GAME_PLAYERFEATURES_0026 = 302019u;
+
+        /// <summary>领取结果尚未确认，请刷新恢复原请求</summary>
+        public const uint GAME_PLAYERFEATURES_0027 = 302020u;
+
+        /// <summary>网络异常，领取结果尚未确认；原请求已保留</summary>
+        public const uint GAME_PLAYERFEATURES_0028 = 302021u;
+
+        /// <summary>人物背包同步失败，请刷新背包</summary>
+        public const uint GAME_PLAYERFEATURES_0029 = 302022u;
+
+        /// <summary>人物背包暂未同步，请刷新背包</summary>
+        public const uint GAME_PLAYERFEATURES_0030 = 302023u;
+
+        /// <summary>本期活跃已结束，不能再领取；已领到的奖励以背包为准</summary>
+        public const uint GAME_PLAYERFEATURES_0031 = 302024u;
+
+        /// <summary>该奖励已经领取过了</summary>
+        public const uint GAME_PLAYERFEATURES_0032 = 302025u;
+
+        /// <summary>奖励暂不可领取，请刷新活动</summary>
+        public const uint GAME_PLAYERFEATURES_0033 = 302026u;
+
+        /// <summary>装备打造结果尚未确认，请先恢复原请求</summary>
+        public const uint GAME_PLAYERFEATURES_0034 = 302027u;
+
+        /// <summary>读取打造规则失败</summary>
+        public const uint GAME_PLAYERFEATURES_0035 = 302028u;
+
+        /// <summary>打造规则不完整，请刷新</summary>
+        public const uint GAME_PLAYERFEATURES_0036 = 302029u;
+
+        /// <summary>打造规则暂未同步，请刷新</summary>
+        public const uint GAME_PLAYERFEATURES_0037 = 302030u;
+
+        /// <summary>请选择有效的装备或词条位置</summary>
+        public const uint GAME_PLAYERFEATURES_0038 = 302031u;
+
+        /// <summary>打造预览失败</summary>
+        public const uint GAME_PLAYERFEATURES_0039 = 302032u;
+
+        /// <summary>打造预览身份不符，请重新选择</summary>
+        public const uint GAME_PLAYERFEATURES_0040 = 302033u;
+
+        /// <summary>打造预览暂未同步，请重试</summary>
+        public const uint GAME_PLAYERFEATURES_0041 = 302034u;
+
+        /// <summary>当前预览不可提交，请重新预览</summary>
+        public const uint GAME_PLAYERFEATURES_0042 = 302035u;
+
+        /// <summary>打造操作太快，请稍候重试</summary>
+        public const uint GAME_PLAYERFEATURES_0043 = 302036u;
+
+        /// <summary>打造恢复存储未就绪，暂不能提交</summary>
+        public const uint GAME_PLAYERFEATURES_0044 = 302037u;
+
+        /// <summary>无法保存打造恢复记录，本次尚未提交；请保留并恢复原记录</summary>
+        public const uint GAME_PLAYERFEATURES_0045 = 302038u;
+
+        /// <summary>打造恢复记录损坏或无法读取，请保留记录并联系支持</summary>
+        public const uint GAME_PLAYERFEATURES_0046 = 302039u;
+
+        /// <summary>打造回执身份不符，原请求已保留</summary>
+        public const uint GAME_PLAYERFEATURES_0047 = 302040u;
+
+        /// <summary>打造被拒绝</summary>
+        public const uint GAME_PLAYERFEATURES_0048 = 302041u;
+
+        /// <summary>打造被拒绝，请重新预览</summary>
+        public const uint GAME_PLAYERFEATURES_0049 = 302042u;
+
+        /// <summary>打造已受理，正在确认持久化；原请求已保留</summary>
+        public const uint GAME_PLAYERFEATURES_0050 = 302043u;
+
+        /// <summary>打造结果尚未确认；原请求已保留，请恢复原请求</summary>
+        public const uint GAME_PLAYERFEATURES_0051 = 302044u;
+
+        /// <summary>网络异常，打造结果尚未确认；原请求已保留</summary>
+        public const uint GAME_PLAYERFEATURES_0052 = 302045u;
+
+        /// <summary>打造回执已收到，本机恢复记录尚未清理，请恢复原请求</summary>
+        public const uint GAME_PLAYERFEATURES_0053 = 302046u;
+
+        /// <summary>网络异常,请稍后重试</summary>
+        public const uint GAME_PLAYERFEATURES_0054 = 302047u;
+
+        /// <summary>无法强化</summary>
+        public const uint GAME_PLAYERFEATURES_0055 = 302048u;
+
+        /// <summary>镶嵌失败</summary>
+        public const uint GAME_PLAYERFEATURES_0056 = 302049u;
+
+        /// <summary>取下失败</summary>
+        public const uint GAME_PLAYERFEATURES_0057 = 302050u;
+
+        /// <summary>背包类型不存在</summary>
+        public const uint GAME_PLAYERFEATURES_0058 = 302051u;
+
+        /// <summary>背包正在整理，请稍候</summary>
+        public const uint GAME_PLAYERFEATURES_0059 = 302052u;
+
+        /// <summary>装备正在更换，请稍候</summary>
+        public const uint GAME_PLAYERFEATURES_0060 = 302053u;
+
+        /// <summary>读取背包失败</summary>
+        public const uint GAME_PLAYERFEATURES_0061 = 302054u;
+
+        /// <summary>服务器未返回有效的背包数据</summary>
+        public const uint GAME_PLAYERFEATURES_0062 = 302055u;
+
+        /// <summary>读取装备栏失败</summary>
+        public const uint GAME_PLAYERFEATURES_0063 = 302056u;
+
+        /// <summary>服务器未返回有效的装备栏数据</summary>
+        public const uint GAME_PLAYERFEATURES_0064 = 302057u;
+
+        /// <summary>读取装备栏失败:{0}</summary>
+        public const uint GAME_PLAYERFEATURES_0065 = 302058u;
+
+        /// <summary>装备失败</summary>
+        public const uint GAME_PLAYERFEATURES_0066 = 302059u;
+
+        /// <summary>请先选择要装备的物品</summary>
+        public const uint GAME_PLAYERFEATURES_0067 = 302060u;
+
+        /// <summary>卸下失败</summary>
+        public const uint GAME_PLAYERFEATURES_0068 = 302061u;
+
+        /// <summary>请先选择要卸下的装备</summary>
+        public const uint GAME_PLAYERFEATURES_0069 = 302062u;
+
+        /// <summary>请先选择要强化的装备</summary>
+        public const uint GAME_PLAYERFEATURES_0070 = 302063u;
+
+        /// <summary>请先选择要镶嵌的装备</summary>
+        public const uint GAME_PLAYERFEATURES_0071 = 302064u;
+
+        /// <summary>请先选择要镶嵌的宝石</summary>
+        public const uint GAME_PLAYERFEATURES_0072 = 302065u;
+
+        /// <summary>请先选择要取下宝石的装备</summary>
+        public const uint GAME_PLAYERFEATURES_0073 = 302066u;
+
+        /// <summary>活跃奖励正在处理中，请稍候</summary>
+        public const uint GAME_PLAYERFEATURES_0074 = 302067u;
+
+        /// <summary>任务正在处理中，请稍候</summary>
+        public const uint GAME_PLAYERFEATURES_0075 = 302068u;
+
+        /// <summary>服务器未返回最新的背包与装备栏</summary>
+        public const uint GAME_PLAYERFEATURES_0076 = 302069u;
+
+        /// <summary>服务器未返回更换后的背包与装备栏</summary>
+        public const uint GAME_PLAYERFEATURES_0077 = 302070u;
+
+        /// <summary>背包正在处理中，请稍候</summary>
+        public const uint GAME_PLAYERFEATURES_0078 = 302071u;
+
+        /// <summary>请先读取背包</summary>
+        public const uint GAME_PLAYERFEATURES_0079 = 302072u;
+
+        /// <summary>此背包暂不支持整理</summary>
+        public const uint GAME_PLAYERFEATURES_0080 = 302073u;
+
+        /// <summary>整理背包失败</summary>
+        public const uint GAME_PLAYERFEATURES_0081 = 302074u;
+
+        /// <summary>服务器未返回整理后的背包</summary>
+        public const uint GAME_PLAYERFEATURES_0082 = 302075u;
+
+        /// <summary>读取任务失败</summary>
+        public const uint GAME_PLAYERFEATURES_0083 = 302076u;
+
+        /// <summary>读取活动失败</summary>
+        public const uint GAME_PLAYERFEATURES_0084 = 302077u;
+
+        /// <summary>当前任务暂不可领奖，请刷新查看</summary>
+        public const uint GAME_PLAYERFEATURES_0085 = 302078u;
+
+        /// <summary>当前任务暂不可接取，请刷新查看</summary>
+        public const uint GAME_PLAYERFEATURES_0086 = 302079u;
+
+        /// <summary>领取奖励失败</summary>
+        public const uint GAME_PLAYERFEATURES_0087 = 302080u;
+
+        /// <summary>接取任务失败</summary>
+        public const uint GAME_PLAYERFEATURES_0088 = 302081u;
+
+        /// <summary>尚未进入游戏，请进入角色后再试</summary>
+        public const uint GAME_PLAYERFEATURES_0089 = 302082u;
+
+        /// <summary>{0}（错误码 {1}）</summary>
+        public const uint GAME_PLAYERFEATURES_0090 = 302083u;
+
+        /// <summary>物品不存在</summary>
+        public const uint GAME_PLAYERFEATURES_0091 = 302084u;
+
+        /// <summary>该装备无法强化</summary>
+        public const uint GAME_PLAYERFEATURES_0092 = 302085u;
+
+        /// <summary>已强化到最高等级</summary>
+        public const uint GAME_PLAYERFEATURES_0093 = 302086u;
+
+        /// <summary>背包里没有这颗宝石</summary>
+        public const uint GAME_PLAYERFEATURES_0094 = 302087u;
+
+        /// <summary>该装备没有这个宝石孔</summary>
+        public const uint GAME_PLAYERFEATURES_0095 = 302088u;
+
+        /// <summary>该孔位已镶有宝石,请先取下</summary>
+        public const uint GAME_PLAYERFEATURES_0096 = 302089u;
+
+        /// <summary>该孔位没有宝石</summary>
+        public const uint GAME_PLAYERFEATURES_0097 = 302090u;
+
+        /// <summary>该物品不是装备</summary>
+        public const uint GAME_PLAYERFEATURES_0098 = 302091u;
+
+        /// <summary>等级不足,无法装备</summary>
+        public const uint GAME_PLAYERFEATURES_0099 = 302092u;
+
+        /// <summary>职业不符,无法装备</summary>
+        public const uint GAME_PLAYERFEATURES_0100 = 302093u;
+
+        /// <summary>没有可用的装备栏位</summary>
+        public const uint GAME_PLAYERFEATURES_0101 = 302094u;
+
+        /// <summary>该装备未穿戴</summary>
+        public const uint GAME_PLAYERFEATURES_0102 = 302095u;
+
+        /// <summary>背包已满,无法卸下</summary>
+        public const uint GAME_PLAYERFEATURES_0103 = 302096u;
+
+        /// <summary>战斗中无法更换装备</summary>
+        public const uint GAME_PLAYERFEATURES_0104 = 302097u;
+
+        /// <summary>当前状态无法更换装备</summary>
+        public const uint GAME_PLAYERFEATURES_0105 = 302098u;
+
+        /// <summary>发放参数无效</summary>
+        public const uint GAME_PLAYERFEATURES_0106 = 302099u;
+
+        /// <summary>装备操作失败,请稍后再试</summary>
+        public const uint GAME_PLAYERFEATURES_0107 = 302100u;
+
+        /// <summary>强化材料不足</summary>
+        public const uint GAME_PLAYERFEATURES_0108 = 302101u;
+
+        /// <summary>银两不足,无法强化</summary>
+        public const uint GAME_PLAYERFEATURES_0109 = 302102u;
+
+        /// <summary>该物品不是宝石</summary>
+        public const uint GAME_PLAYERFEATURES_0110 = 302103u;
+
+        /// <summary>宝石类型与孔位不符</summary>
+        public const uint GAME_PLAYERFEATURES_0111 = 302104u;
+
+        /// <summary>背包已满,无法取下宝石</summary>
+        public const uint GAME_PLAYERFEATURES_0112 = 302105u;
+
+        /// <summary>装备强化等级已变化,请刷新后再试</summary>
+        public const uint GAME_PLAYERFEATURES_0113 = 302106u;
+
+        /// <summary>该词条已达最高极品品相</summary>
+        public const uint GAME_PLAYERFEATURES_0114 = 302107u;
+
+        /// <summary>速度词条固定满值，无需打磨</summary>
+        public const uint GAME_PLAYERFEATURES_0115 = 302108u;
+
+        /// <summary>该词条槽尚未安装词条</summary>
+        public const uint GAME_PLAYERFEATURES_0116 = 302109u;
+
+        /// <summary>目标词条与当前词条相同</summary>
+        public const uint GAME_PLAYERFEATURES_0117 = 302110u;
+
+        /// <summary>可交易装备混用绑定材料将永久变为仅自用，请二次确认</summary>
+        public const uint GAME_PLAYERFEATURES_0118 = 302111u;
+
+        /// <summary>打磨保底进度已变化，请刷新后再试</summary>
+        public const uint GAME_PLAYERFEATURES_0119 = 302112u;
+
+        /// <summary>银两不足，无法完成打造或打磨</summary>
+        public const uint GAME_PLAYERFEATURES_0120 = 302113u;
+
+        /// <summary>该名匠代打摊位当前不可用，请刷新列表</summary>
+        public const uint GAME_PLAYERFEATURES_0121 = 302114u;
+
+        /// <summary>目标装备方案位无效或尚未解锁</summary>
+        public const uint GAME_PLAYERFEATURES_0122 = 302115u;
+
+        /// <summary>装备流派方案位已达最大 7 套上限</summary>
+        public const uint GAME_PLAYERFEATURES_0123 = 302116u;
+
+        /// <summary>装备方案状态已变化，请刷新后再试</summary>
+        public const uint GAME_PLAYERFEATURES_0124 = 302117u;
+
+        /// <summary>真实灵石不足，无法扩展流派席位</summary>
+        public const uint GAME_PLAYERFEATURES_0125 = 302118u;
+
+        /// <summary>方案名称长度须为 1～12 字且不含敏感词</summary>
+        public const uint GAME_PLAYERFEATURES_0126 = 302119u;
+
+        /// <summary>同一件装备不可重复配置到多个槽位</summary>
+        public const uint GAME_PLAYERFEATURES_0127 = 302120u;
+
+        /// <summary>槽位装备不匹配或背包空格不足，无法切换</summary>
+        public const uint GAME_PLAYERFEATURES_0128 = 302121u;
+
+        /// <summary>已解锁方案数量已变化，请刷新后重试</summary>
+        public const uint GAME_PLAYERFEATURES_0129 = 302122u;
+
+        /// <summary>背包请求失败，请重试</summary>
+        public const uint GAME_PLAYERFEATURES_0130 = 302123u;
+
+        /// <summary>装备请求失败，请重试</summary>
+        public const uint GAME_PLAYERFEATURES_0131 = 302124u;
+
+        /// <summary>任务请求失败，请重试</summary>
+        public const uint GAME_PLAYERFEATURES_0132 = 302125u;
+
+        /// <summary>活动请求失败，请重试</summary>
+        public const uint GAME_PLAYERFEATURES_0133 = 302126u;
+
+        /// <summary>仓库扩容</summary>
+        public const uint GAME_PLAYERFEATURES_0134 = 302127u;
+
+        /// <summary>仓库扩容请求失败，请重试</summary>
+        public const uint GAME_PLAYERFEATURES_0135 = 302128u;
+
+        /// <summary>装备方案解锁结果尚未确认，请先恢复原请求</summary>
+        public const uint GAME_PLAYERFEATURES_0136 = 302129u;
+
+        /// <summary>读取装备方案失败</summary>
+        public const uint GAME_PLAYERFEATURES_0137 = 302130u;
+
+        /// <summary>装备方案暂未同步，请刷新</summary>
+        public const uint GAME_PLAYERFEATURES_0138 = 302131u;
+
+        /// <summary>装备方案尚未同步，请先刷新</summary>
+        public const uint GAME_PLAYERFEATURES_0139 = 302132u;
+
+        /// <summary>目标方案位尚未解锁</summary>
+        public const uint GAME_PLAYERFEATURES_0140 = 302133u;
+
+        /// <summary>操作过于频繁，请稍候重试</summary>
+        public const uint GAME_PLAYERFEATURES_0141 = 302134u;
+
+        /// <summary>保存方案失败</summary>
+        public const uint GAME_PLAYERFEATURES_0142 = 302135u;
+
+        /// <summary>保存方案失败:{0}</summary>
+        public const uint GAME_PLAYERFEATURES_0143 = 302136u;
+
+        /// <summary>切换方案失败:{0}</summary>
+        public const uint GAME_PLAYERFEATURES_0144 = 302137u;
+
+        /// <summary>装备方案已并入 7 套三合一共享流派席位，请通过 85 级免费解锁、仙途轻享卡或「管理席位」按套扩展</summary>
+        public const uint GAME_PLAYERFEATURES_0145 = 302138u;
+
+        /// <summary>装备方案解锁记录损坏或无法读取，请保留记录并联系支持</summary>
+        public const uint GAME_PLAYERFEATURES_0146 = 302139u;
+
+        /// <summary>方案解锁回执身份不符，原请求已保留</summary>
+        public const uint GAME_PLAYERFEATURES_0147 = 302140u;
+
+        /// <summary>解锁方案位失败</summary>
+        public const uint GAME_PLAYERFEATURES_0148 = 302141u;
+
+        /// <summary>解锁方案位被拒绝</summary>
+        public const uint GAME_PLAYERFEATURES_0149 = 302142u;
+
+        /// <summary>方案解锁已确认，但清理本地记录失败，请检查存储后重试</summary>
+        public const uint GAME_PLAYERFEATURES_0150 = 302143u;
+
+        /// <summary>装备方案请求失败，请重试</summary>
+        public const uint GAME_PLAYERFEATURES_0151 = 302144u;
+
+        /// <summary>材料领取结果尚未确认，请先恢复原请求</summary>
+        public const uint GAME_PLAYERFEATURES_0152 = 302145u;
+
+        /// <summary>读取材料额度失败</summary>
+        public const uint GAME_PLAYERFEATURES_0153 = 302146u;
+
+        /// <summary>材料额度未同步，请刷新</summary>
+        public const uint GAME_PLAYERFEATURES_0154 = 302147u;
+
+        /// <summary>材料额度暂未同步，请刷新</summary>
+        public const uint GAME_PLAYERFEATURES_0155 = 302148u;
+
+        /// <summary>其他资产操作尚未确认，请先完成原操作</summary>
+        public const uint GAME_PLAYERFEATURES_0156 = 302149u;
+
+        /// <summary>请按当前可领取份数分配两种材料，并刷新确认额度</summary>
+        public const uint GAME_PLAYERFEATURES_0157 = 302150u;
+
+        /// <summary>材料领取操作太快，请稍候重试</summary>
+        public const uint GAME_PLAYERFEATURES_0158 = 302151u;
+
+        /// <summary>材料领取恢复存储未就绪，暂不能提交</summary>
+        public const uint GAME_PLAYERFEATURES_0159 = 302152u;
+
+        /// <summary>无法保存材料领取记录，本次尚未提交；请保留并恢复原记录</summary>
+        public const uint GAME_PLAYERFEATURES_0160 = 302153u;
+
+        /// <summary>材料领取记录损坏或无法读取，请保留记录并联系支持</summary>
+        public const uint GAME_PLAYERFEATURES_0161 = 302154u;
+
+        /// <summary>材料领取回执身份不符，原请求已保留</summary>
+        public const uint GAME_PLAYERFEATURES_0162 = 302155u;
+
+        /// <summary>材料领取被拒绝</summary>
+        public const uint GAME_PLAYERFEATURES_0163 = 302156u;
+
+        /// <summary>材料领取被拒绝，请刷新后重新分配</summary>
+        public const uint GAME_PLAYERFEATURES_0164 = 302157u;
+
+        /// <summary>正在核验账号可交易额度，请稍后刷新再领</summary>
+        public const uint GAME_PLAYERFEATURES_0165 = 302158u;
+
+        /// <summary>材料已受理，正在确认持久化；原请求已保留</summary>
+        public const uint GAME_PLAYERFEATURES_0166 = 302159u;
+
+        /// <summary>材料领取结果尚未确认；请恢复原请求</summary>
+        public const uint GAME_PLAYERFEATURES_0167 = 302160u;
+
+        /// <summary>网络异常，材料领取结果尚未确认；原请求已保留</summary>
+        public const uint GAME_PLAYERFEATURES_0168 = 302161u;
+
+        /// <summary>材料领取回执已收到，本机原记录尚未清理，请恢复原请求</summary>
+        public const uint GAME_PLAYERFEATURES_0169 = 302162u;
+
+        /// <summary>正在从临时格取回，请稍候</summary>
+        public const uint GAME_PLAYERFEATURES_0170 = 302163u;
+
+        /// <summary>临时格里没有这件物品,请刷新后再试</summary>
+        public const uint GAME_PLAYERFEATURES_0171 = 302164u;
+
+        /// <summary>背包空间不足,无法从临时格取回</summary>
+        public const uint GAME_PLAYERFEATURES_0172 = 302165u;
+
+        /// <summary>交接或传送途中,暂时不能从临时格取回</summary>
+        public const uint GAME_PLAYERFEATURES_0173 = 302166u;
+
+        /// <summary>取回失败</summary>
+        public const uint GAME_PLAYERFEATURES_0174 = 302167u;
+
+        /// <summary>读取临时格失败</summary>
+        public const uint GAME_PLAYERFEATURES_0175 = 302168u;
+
+        /// <summary>服务器未返回有效的临时格数据</summary>
+        public const uint GAME_PLAYERFEATURES_0176 = 302169u;
+
+        /// <summary>读取临时格失败:{0}</summary>
+        public const uint GAME_PLAYERFEATURES_0177 = 302170u;
+
+        /// <summary>请先选择要取回的物品</summary>
+        public const uint GAME_PLAYERFEATURES_0178 = 302171u;
+
+        /// <summary>操作太快，请稍候再试</summary>
+        public const uint GAME_PLAYERFEATURES_0179 = 302172u;
+
+        /// <summary>服务器未返回最新的背包与临时格</summary>
+        public const uint GAME_PLAYERFEATURES_0180 = 302173u;
+
+        /// <summary>;请先腾出人物背包空间,或改为逐件取回</summary>
+        public const uint GAME_PLAYERFEATURES_0181 = 302174u;
+
+        /// <summary>;请先腾出人物背包空间</summary>
+        public const uint GAME_PLAYERFEATURES_0182 = 302175u;
+
+        /// <summary>,请稍后再试</summary>
+        public const uint GAME_PLAYERFEATURES_0183 = 302176u;
+
+        /// <summary>临时格请求失败，请重试</summary>
+        public const uint GAME_PLAYERFEATURES_0184 = 302177u;
+
+        /// <summary>取回失败，请重试</summary>
+        public const uint GAME_PLAYERFEATURES_0185 = 302178u;
+
+
+        // ── Game_Ranked ──
+
+        /// <summary>请进入角色后再使用论剑排位。</summary>
+        public const uint GAME_RANKED_0001 = 302179u;
+
+        /// <summary>正在同步论剑档案…</summary>
+        public const uint GAME_RANKED_0002 = 302180u;
+
+        /// <summary>正在保存战法预设…</summary>
+        public const uint GAME_RANKED_0003 = 302181u;
+
+        /// <summary>正在更新外观展示…</summary>
+        public const uint GAME_RANKED_0004 = 302182u;
+
+        /// <summary>上季结算中，请稍后再试。</summary>
+        public const uint GAME_RANKED_0005 = 302183u;
+
+        /// <summary>积分待确认，正在查询权威落账…</summary>
+        public const uint GAME_RANKED_0006 = 302184u;
+
+        /// <summary>读取论剑档案失败</summary>
+        public const uint GAME_RANKED_0007 = 302185u;
+
+        /// <summary>战法预设已保存。</summary>
+        public const uint GAME_RANKED_0008 = 302186u;
+
+        /// <summary>保存战法预设失败</summary>
+        public const uint GAME_RANKED_0009 = 302187u;
+
+        /// <summary>展示外观已更新。</summary>
+        public const uint GAME_RANKED_0010 = 302188u;
+
+        /// <summary>更新展示外观失败</summary>
+        public const uint GAME_RANKED_0011 = 302189u;
+
+        /// <summary>所选战法预设无效，请重新选择。</summary>
+        public const uint GAME_RANKED_0012 = 302190u;
+
+        /// <summary>论剑规则版本已更新，请刷新档案后重试。</summary>
+        public const uint GAME_RANKED_0013 = 302191u;
+
+        /// <summary>论剑服务暂时繁忙，请稍后再试。</summary>
+        public const uint GAME_RANKED_0014 = 302192u;
+
+        /// <summary>请求参数无效，请刷新后重试。</summary>
+        public const uint GAME_RANKED_0015 = 302193u;
+
+        /// <summary>论剑请求未完成（tip={0}），请稍后重试。</summary>
+        public const uint GAME_RANKED_0016 = 302194u;
+
+        /// <summary>查询排位结算失败</summary>
+        public const uint GAME_RANKED_0017 = 302195u;
+
+
+        // ── Game_Rank ──
+
+        /// <summary>排行榜请求状态尚未确认，请重新登录角色后再试。</summary>
+        public const uint GAME_RANK_0001 = 302196u;
+
+        /// <summary>正在读取排行榜，请稍候…</summary>
+        public const uint GAME_RANK_0002 = 302197u;
+
+        /// <summary>请进入角色后再打开排行榜。</summary>
+        public const uint GAME_RANK_0003 = 302198u;
+
+        /// <summary>排行榜尚未配置。</summary>
+        public const uint GAME_RANK_0004 = 302199u;
+
+        /// <summary>排行榜请求未完成，请稍后重试。</summary>
+        public const uint GAME_RANK_0005 = 302200u;
+
+        /// <summary>榜上暂无记录，打一局本模式论剑即可上榜。</summary>
+        public const uint GAME_RANK_0006 = 302201u;
+
+        /// <summary>第 </summary>
+        public const uint GAME_RANK_0007 = 302202u;
+
+        /// <summary> 名</summary>
+        public const uint GAME_RANK_0008 = 302203u;
+
+        /// <summary>未计名次</summary>
+        public const uint GAME_RANK_0009 = 302204u;
+
+        /// <summary>本期排行榜尚未开放。</summary>
+        public const uint GAME_RANK_0010 = 302205u;
+
+        /// <summary>本期排行榜已结算，请刷新查看。</summary>
+        public const uint GAME_RANK_0011 = 302206u;
+
+        /// <summary>排行榜代次已变化，请刷新。</summary>
+        public const uint GAME_RANK_0012 = 302207u;
+
+        /// <summary>排行榜正在结算，请稍后再试。</summary>
+        public const uint GAME_RANK_0013 = 302208u;
+
+        /// <summary>排行榜请求无效，请重新登录角色后再试。</summary>
+        public const uint GAME_RANK_0014 = 302209u;
+
+        /// <summary>排行榜暂时不可用，请稍后再试。</summary>
+        public const uint GAME_RANK_0015 = 302210u;
+
+        /// <summary>操作过快，请稍后再试。</summary>
+        public const uint GAME_RANK_0016 = 302211u;
+
+        /// <summary>排行榜读取失败(</summary>
+        public const uint GAME_RANK_0017 = 302212u;
+
+
+        // ── Game_RewardedAd ──
+
+        /// <summary>[广告]</summary>
+        public const uint GAME_REWARDEDAD_0001 = 302213u;
+
+        /// <summary>观看广告领绑定银两</summary>
+        public const uint GAME_REWARDEDAD_0002 = 302214u;
+
+        /// <summary>观看广告重随本轮奇策</summary>
+        public const uint GAME_REWARDEDAD_0003 = 302215u;
+
+        /// <summary>观看广告续时试穿 1 小时</summary>
+        public const uint GAME_REWARDEDAD_0004 = 302216u;
+
+        /// <summary>观看广告刷新本轮个人货架</summary>
+        public const uint GAME_REWARDEDAD_0005 = 302217u;
+
+        /// <summary>广告奖励</summary>
+        public const uint GAME_REWARDEDAD_0006 = 302218u;
+
+        /// <summary>观看广告领取</summary>
+        public const uint GAME_REWARDEDAD_0007 = 302219u;
+
+        /// <summary>正在播放广告视频…</summary>
+        public const uint GAME_REWARDEDAD_0008 = 302220u;
+
+        /// <summary>正在核验并发放奖励…</summary>
+        public const uint GAME_REWARDEDAD_0009 = 302221u;
+
+        /// <summary>未完整观看广告视频，未发放奖励。</summary>
+        public const uint GAME_REWARDEDAD_0010 = 302222u;
+
+        /// <summary>暂无可播放的广告视频，请稍后再试。</summary>
+        public const uint GAME_REWARDEDAD_0011 = 302223u;
+
+        /// <summary>网络波动，恢复连接后将自动为您补发奖励。</summary>
+        public const uint GAME_REWARDEDAD_0012 = 302224u;
+
+        /// <summary>观看一段完整广告视频后，可领取 {0}（本周剩余 {1}/{2} 次）。绑定银两仅用于角色个人养成消耗，不可交易。</summary>
+        public const uint GAME_REWARDEDAD_0013 = 302225u;
+
+        /// <summary>本周剩余 {0}/{1} 次</summary>
+        public const uint GAME_REWARDEDAD_0014 = 302226u;
+
+        /// <summary>观看一段完整广告视频后，可重随当前五行幻境三选一奇策一次（每局限 1 次，{0}）。奇策仅本局生效，出图清零。</summary>
+        public const uint GAME_REWARDEDAD_0015 = 302227u;
+
+        /// <summary>观看一段完整广告视频后，可获得所选未拥有外观的 1 小时临时试穿体验（{0}）。试穿到期自动还原，不影响永久收藏。</summary>
+        public const uint GAME_REWARDEDAD_0016 = 302228u;
+
+        /// <summary>观看一段完整广告视频后，可刷新当前轮次神秘商人的个人货架一次（每轮限 1 次，{0}）。刷新后仍按标准币种与限购规则购买。</summary>
+        public const uint GAME_REWARDEDAD_0017 = 302229u;
+
+        /// <summary>绑定银两：{0}   流通银两：{1}</summary>
+        public const uint GAME_REWARDEDAD_0018 = 302230u;
+
+        /// <summary>已领取 {0}。</summary>
+        public const uint GAME_REWARDEDAD_0019 = 302231u;
+
+        /// <summary>已重随本轮奇策选项。</summary>
+        public const uint GAME_REWARDEDAD_0020 = 302232u;
+
+        /// <summary>已开启 1 小时临时试穿。</summary>
+        public const uint GAME_REWARDEDAD_0021 = 302233u;
+
+        /// <summary>已刷新本轮个人货架。</summary>
+        public const uint GAME_REWARDEDAD_0022 = 302234u;
+
+        /// <summary>冷却中（{0}秒）</summary>
+        public const uint GAME_REWARDEDAD_0023 = 302235u;
+
+        /// <summary>当前未开放广告奖励。</summary>
+        public const uint GAME_REWARDEDAD_0024 = 302236u;
+
+        /// <summary>当前渠道暂不支持广告奖励。</summary>
+        public const uint GAME_REWARDEDAD_0025 = 302237u;
+
+        /// <summary>角色等级不足，暂不可参与。</summary>
+        public const uint GAME_REWARDEDAD_0026 = 302238u;
+
+        /// <summary>本周广告奖励次数已领完，下周一 05:00 重置。</summary>
+        public const uint GAME_REWARDEDAD_0027 = 302239u;
+
+        /// <summary>领取过于频繁，请冷却结束后再试。</summary>
+        public const uint GAME_REWARDEDAD_0028 = 302240u;
+
+        /// <summary>本次观看凭据无效，请重新观看。</summary>
+        public const uint GAME_REWARDEDAD_0029 = 302241u;
+
+        /// <summary>本次观看凭据已过期，请重新观看。</summary>
+        public const uint GAME_REWARDEDAD_0030 = 302242u;
+
+        /// <summary>请完整观看广告视频后再领取。</summary>
+        public const uint GAME_REWARDEDAD_0031 = 302243u;
+
+        /// <summary>当前绑定银两发放受限，请稍后再试。</summary>
+        public const uint GAME_REWARDEDAD_0032 = 302244u;
+
+        /// <summary>战斗中不可观看广告，请脱战后再试。</summary>
+        public const uint GAME_REWARDEDAD_0033 = 302245u;
+
+        /// <summary>角色状态切换中，请稍后再试。</summary>
+        public const uint GAME_REWARDEDAD_0034 = 302246u;
+
+        /// <summary>缺少广告核验凭据，请稍后再试。</summary>
+        public const uint GAME_REWARDEDAD_0035 = 302247u;
+
+        /// <summary>广告奖励服务暂不可用，请稍后再试。</summary>
+        public const uint GAME_REWARDEDAD_0036 = 302248u;
+
+        /// <summary>请求参数异常，请刷新后重试。</summary>
+        public const uint GAME_REWARDEDAD_0037 = 302249u;
+
+        /// <summary>服务暂时繁忙，请稍后再试。</summary>
+        public const uint GAME_REWARDEDAD_0038 = 302250u;
+
+        /// <summary>领取未完成，请稍后再试。</summary>
+        public const uint GAME_REWARDEDAD_0039 = 302251u;
+
+
+        // ── Game_Season ──
+
+        /// <summary>当前服务器暂未开放赛季系统。</summary>
+        public const uint GAME_SEASON_0001 = 302252u;
+
+        /// <summary>暂时无法获取赛季数据。</summary>
+        public const uint GAME_SEASON_0002 = 302253u;
+
+        /// <summary>正在切换赛季印…</summary>
+        public const uint GAME_SEASON_0003 = 302254u;
+
+        /// <summary>已切换赛季印。</summary>
+        public const uint GAME_SEASON_0004 = 302255u;
+
+        /// <summary>正在追赶赛季印进度…</summary>
+        public const uint GAME_SEASON_0005 = 302256u;
+
+        /// <summary>赛季印进度已更新。</summary>
+        public const uint GAME_SEASON_0006 = 302257u;
+
+        /// <summary>赛季印进度已确认更新。</summary>
+        public const uint GAME_SEASON_0007 = 302258u;
+
+        /// <summary>无效的五行阵法编号。</summary>
+        public const uint GAME_SEASON_0008 = 302259u;
+
+        /// <summary>正在布设五行阵法…</summary>
+        public const uint GAME_SEASON_0009 = 302260u;
+
+        /// <summary>已卸下当前五行阵法。</summary>
+        public const uint GAME_SEASON_0010 = 302261u;
+
+        /// <summary>已免费切换五行阵法。</summary>
+        public const uint GAME_SEASON_0011 = 302262u;
+
+        /// <summary>暂时无法获取五行幻境状态。</summary>
+        public const uint GAME_SEASON_0012 = 302263u;
+
+        /// <summary>正在开启新一轮五行幻境…</summary>
+        public const uint GAME_SEASON_0013 = 302264u;
+
+        /// <summary>已开启公平 3×3 试炼秘境，可从第 1 关起探索！</summary>
+        public const uint GAME_SEASON_0014 = 302265u;
+
+        /// <summary>已开启五行幻境，可从第 1 关起探索！</summary>
+        public const uint GAME_SEASON_0015 = 302266u;
+
+        /// <summary>开启五行幻境失败，请稍后重试。</summary>
+        public const uint GAME_SEASON_0016 = 302267u;
+
+        /// <summary>无效的分岔路线选项。</summary>
+        public const uint GAME_SEASON_0017 = 302268u;
+
+        /// <summary>正在确认秘境行进路线…</summary>
+        public const uint GAME_SEASON_0018 = 302269u;
+
+        /// <summary>已选定左路：精英强敌。</summary>
+        public const uint GAME_SEASON_0019 = 302270u;
+
+        /// <summary>已选定右路：秘境机缘。</summary>
+        public const uint GAME_SEASON_0020 = 302271u;
+
+        /// <summary>选择秘境路线失败，请稍后重试。</summary>
+        public const uint GAME_SEASON_0021 = 302272u;
+
+        /// <summary>无效的奇遇/休整抉择选项。</summary>
+        public const uint GAME_SEASON_0022 = 302273u;
+
+        /// <summary>正在结算秘境机缘…</summary>
+        public const uint GAME_SEASON_0023 = 302274u;
+
+        /// <summary>已获得五行奇策「{0}」！</summary>
+        public const uint GAME_SEASON_0024 = 302275u;
+
+        /// <summary>秘境抉择已完成，请继续推进！</summary>
+        public const uint GAME_SEASON_0025 = 302276u;
+
+        /// <summary>处理秘境事件失败，请稍后重试。</summary>
+        public const uint GAME_SEASON_0026 = 302277u;
+
+        /// <summary>正在铭刻局内五行奇策…</summary>
+        public const uint GAME_SEASON_0027 = 302278u;
+
+        /// <summary>已铭刻五行奇策，准备推进下一关！</summary>
+        public const uint GAME_SEASON_0028 = 302279u;
+
+        /// <summary>五行奇策已生效</summary>
+        public const uint GAME_SEASON_0029 = 302280u;
+
+        /// <summary>选取五行奇策失败，请稍后重试。</summary>
+        public const uint GAME_SEASON_0030 = 302281u;
+
+        /// <summary>已结束本轮幻境（本周首通记录保留）。</summary>
+        public const uint GAME_SEASON_0031 = 302282u;
+
+        /// <summary>已放弃本轮幻境</summary>
+        public const uint GAME_SEASON_0032 = 302283u;
+
+        /// <summary>操作失败，请稍后重试。</summary>
+        public const uint GAME_SEASON_0033 = 302284u;
+
+        /// <summary>已收藏该道友公开配装。</summary>
+        public const uint GAME_SEASON_0034 = 302285u;
+
+        /// <summary>配装已收藏</summary>
+        public const uint GAME_SEASON_0035 = 302286u;
+
+        /// <summary>收藏配装失败，请稍后重试。</summary>
+        public const uint GAME_SEASON_0036 = 302287u;
+
+        /// <summary>已删除该配装收藏。</summary>
+        public const uint GAME_SEASON_0037 = 302288u;
+
+        /// <summary>删除配装收藏失败。</summary>
+        public const uint GAME_SEASON_0038 = 302289u;
+
+        /// <summary>正在更新往季徽章追忆目标…</summary>
+        public const uint GAME_SEASON_0039 = 302290u;
+
+        /// <summary>已切换为自动顺延追忆往季徽章。</summary>
+        public const uint GAME_SEASON_0040 = 302291u;
+
+        /// <summary>已设定往季徽章追忆目标。</summary>
+        public const uint GAME_SEASON_0041 = 302292u;
+
+        /// <summary>正在扩容配装与战报收藏位…</summary>
+        public const uint GAME_SEASON_0042 = 302293u;
+
+        /// <summary>收藏夹已扩容至 {0} 条。</summary>
+        public const uint GAME_SEASON_0043 = 302294u;
+
+        /// <summary>当前暂无进行中的赛季。</summary>
+        public const uint GAME_SEASON_0044 = 302295u;
+
+        /// <summary>赛季已切换，请刷新页面后重试。</summary>
+        public const uint GAME_SEASON_0045 = 302296u;
+
+        /// <summary>所选赛季印无效或不属于本季。</summary>
+        public const uint GAME_SEASON_0046 = 302297u;
+
+        /// <summary>已装备该赛季印。</summary>
+        public const uint GAME_SEASON_0047 = 302298u;
+
+        /// <summary>本季赛季印进度已满，无需继续追赶。</summary>
+        public const uint GAME_SEASON_0048 = 302299u;
+
+        /// <summary>当前未开放赛季印追赶。</summary>
+        public const uint GAME_SEASON_0049 = 302300u;
+
+        /// <summary>赛季印追赶定价已刷新，请确认最新报价后重试。</summary>
+        public const uint GAME_SEASON_0050 = 302301u;
+
+        /// <summary>所需货币不足，无法追赶赛季印进度。</summary>
+        public const uint GAME_SEASON_0051 = 302302u;
+
+        /// <summary>当前角色状态暂不可操作赛季印，请稍后再试。</summary>
+        public const uint GAME_SEASON_0052 = 302303u;
+
+        /// <summary>战斗中不可切换或追赶赛季印，请在结算后重试。</summary>
+        public const uint GAME_SEASON_0053 = 302304u;
+
+        /// <summary>赛季技能随赛季自动生效，无需单独升级。</summary>
+        public const uint GAME_SEASON_0054 = 302305u;
+
+        /// <summary>赛季服务暂不可用，请稍后再试。</summary>
+        public const uint GAME_SEASON_0055 = 302306u;
+
+        /// <summary>该赛季永久徽章已解锁，无需再设为追忆目标。</summary>
+        public const uint GAME_SEASON_0056 = 302307u;
+
+        /// <summary>所选往季徽章追忆目标无效，请重新选择。</summary>
+        public const uint GAME_SEASON_0057 = 302308u;
+
+        /// <summary>赛季操作失败（{0}）。</summary>
+        public const uint GAME_SEASON_0058 = 302309u;
+
+        /// <summary>首测常开</summary>
+        public const uint GAME_SEASON_0059 = 302310u;
+
+        /// <summary>本季已结束</summary>
+        public const uint GAME_SEASON_0060 = 302311u;
+
+        /// <summary>剩余 {0}天{1}时</summary>
+        public const uint GAME_SEASON_0061 = 302312u;
+
+        /// <summary>剩余 {0}天</summary>
+        public const uint GAME_SEASON_0062 = 302313u;
+
+        /// <summary>剩余 {0}小时</summary>
+        public const uint GAME_SEASON_0063 = 302314u;
+
+        /// <summary>剩余 {0}分</summary>
+        public const uint GAME_SEASON_0064 = 302315u;
+
+        /// <summary>战斗 {0} 点 + 追赶 {1} 点</summary>
+        public const uint GAME_SEASON_0065 = 302316u;
+
+        /// <summary>正规排位胜+{0}/完赛+{1} · 首领试炼胜+{2} · 无每日上限</summary>
+        public const uint GAME_SEASON_0066 = 302317u;
+
+        /// <summary>单槽赛季印</summary>
+        public const uint GAME_SEASON_0067 = 302318u;
+
+        /// <summary>第 {0} 轮 · 第 {1} 届 · {2}</summary>
+        public const uint GAME_SEASON_0068 = 302319u;
+
+        /// <summary>第 {0} 届 · {1}</summary>
+        public const uint GAME_SEASON_0069 = 302320u;
+
+        /// <summary>{0} · 单槽赛季印</summary>
+        public const uint GAME_SEASON_0070 = 302321u;
+
+        /// <summary>{0} · 破盾 -{1}</summary>
+        public const uint GAME_SEASON_0071 = 302322u;
+
+        /// <summary>{0} · 破盾触发</summary>
+        public const uint GAME_SEASON_0072 = 302323u;
+
+        /// <summary>{0} · 急救增疗 +{1}</summary>
+        public const uint GAME_SEASON_0073 = 302324u;
+
+        /// <summary>{0} · 急救增疗</summary>
+        public const uint GAME_SEASON_0074 = 302325u;
+
+        /// <summary>{0} · 首盾增容 +{1}</summary>
+        public const uint GAME_SEASON_0075 = 302326u;
+
+        /// <summary>{0} · 首盾增容</summary>
+        public const uint GAME_SEASON_0076 = 302327u;
+
+        /// <summary>{0} · 减伤 -{1}</summary>
+        public const uint GAME_SEASON_0077 = 302328u;
+
+        /// <summary>{0} · 护阵减伤</summary>
+        public const uint GAME_SEASON_0078 = 302329u;
+
+        /// <summary>{0} · 回蓝 +{1}</summary>
+        public const uint GAME_SEASON_0079 = 302330u;
+
+        /// <summary>{0} · 聚息回蓝</summary>
+        public const uint GAME_SEASON_0080 = 302331u;
+
+        /// <summary>技印共鸣 · {0}碎盾返蓝 +{1}</summary>
+        public const uint GAME_SEASON_0081 = 302332u;
+
+        /// <summary>技印共鸣 · {0}碎盾返蓝</summary>
+        public const uint GAME_SEASON_0082 = 302333u;
+
+        /// <summary>技印共鸣 · {0}破甲 +{1}回合</summary>
+        public const uint GAME_SEASON_0083 = 302334u;
+
+        /// <summary>技印共鸣 · {0}破甲延长</summary>
+        public const uint GAME_SEASON_0084 = 302335u;
+
+        /// <summary>技印共鸣 · {0}护盾 +{1}</summary>
+        public const uint GAME_SEASON_0085 = 302336u;
+
+        /// <summary>技印共鸣 · {0}灵障增盾</summary>
+        public const uint GAME_SEASON_0086 = 302337u;
+
+        /// <summary>技印共鸣 · {0}省蓝 -{1}</summary>
+        public const uint GAME_SEASON_0087 = 302338u;
+
+        /// <summary>技印共鸣 · {0}蓄势省蓝</summary>
+        public const uint GAME_SEASON_0088 = 302339u;
+
+        /// <summary>技印共鸣 · {0}急救返蓝 +{1}</summary>
+        public const uint GAME_SEASON_0089 = 302340u;
+
+        /// <summary>技印共鸣 · {0}急救返蓝</summary>
+        public const uint GAME_SEASON_0090 = 302341u;
+
+        /// <summary>技印共鸣 · {0}首盾回蓝 +{1}</summary>
+        public const uint GAME_SEASON_0091 = 302342u;
+
+        /// <summary>技印共鸣 · {0}首盾回蓝</summary>
+        public const uint GAME_SEASON_0092 = 302343u;
+
+        /// <summary>技印共鸣 · {0}增疗 +{1}</summary>
+        public const uint GAME_SEASON_0093 = 302344u;
+
+        /// <summary>技印共鸣 · {0}守印增疗</summary>
+        public const uint GAME_SEASON_0094 = 302345u;
+
+        /// <summary>技印共鸣 · {0}增盾 +{1}</summary>
+        public const uint GAME_SEASON_0095 = 302346u;
+
+        /// <summary>技印共鸣 · {0}防御增盾</summary>
+        public const uint GAME_SEASON_0096 = 302347u;
+
+        /// <summary>{0}触发 ({1})</summary>
+        public const uint GAME_SEASON_0097 = 302348u;
+
+        /// <summary>{0}触发</summary>
+        public const uint GAME_SEASON_0098 = 302349u;
+
+        /// <summary>技印共鸣 · 搭配「破阵裂锋」碎盾返还 30% 法力消耗</summary>
+        public const uint GAME_SEASON_0099 = 302350u;
+
+        /// <summary>技印共鸣 · 搭配「破阵灵雷」破盾使减防延长 +1 回合</summary>
+        public const uint GAME_SEASON_0100 = 302351u;
+
+        /// <summary>技印共鸣 · 触发减伤次轮施放「固阵灵障」护盾 +10%（每场1次）</summary>
+        public const uint GAME_SEASON_0101 = 302352u;
+
+        /// <summary>技印共鸣 · 防御回蓝次轮施放「破阵蓄势」耗蓝减半</summary>
+        public const uint GAME_SEASON_0102 = 302353u;
+
+        /// <summary>累计削盾 {0}</summary>
+        public const uint GAME_SEASON_0103 = 302354u;
+
+        /// <summary>触发破盾 ×{0}</summary>
+        public const uint GAME_SEASON_0104 = 302355u;
+
+        /// <summary>急救增疗 {0}</summary>
+        public const uint GAME_SEASON_0105 = 302356u;
+
+        /// <summary>触发急救增疗 ×{0}</summary>
+        public const uint GAME_SEASON_0106 = 302357u;
+
+        /// <summary>首盾增容 {0}</summary>
+        public const uint GAME_SEASON_0107 = 302358u;
+
+        /// <summary>触发首盾增容 ×{0}</summary>
+        public const uint GAME_SEASON_0108 = 302359u;
+
+        /// <summary>护阵减伤/增效 {0}</summary>
+        public const uint GAME_SEASON_0109 = 302360u;
+
+        /// <summary>触发护阵 ×{0}</summary>
+        public const uint GAME_SEASON_0110 = 302361u;
+
+        /// <summary>回蓝/省蓝 {0}</summary>
+        public const uint GAME_SEASON_0111 = 302362u;
+
+        /// <summary>触发聚息 ×{0}</summary>
+        public const uint GAME_SEASON_0112 = 302363u;
+
+        /// <summary>累计贡献 {0}</summary>
+        public const uint GAME_SEASON_0113 = 302364u;
+
+        /// <summary>触发 ×{0}</summary>
+        public const uint GAME_SEASON_0114 = 302365u;
+
+        /// <summary>本场{0}{1} · 技印共鸣 ×{2}</summary>
+        public const uint GAME_SEASON_0115 = 302366u;
+
+        /// <summary>本场{0}{1}</summary>
+        public const uint GAME_SEASON_0116 = 302367u;
+
+        /// <summary>法宝破盾 -{0}</summary>
+        public const uint GAME_SEASON_0117 = 302368u;
+
+        /// <summary>法宝破盾触发</summary>
+        public const uint GAME_SEASON_0118 = 302369u;
+
+        /// <summary>法宝减伤 -{0}</summary>
+        public const uint GAME_SEASON_0119 = 302370u;
+
+        /// <summary>法宝减伤触发</summary>
+        public const uint GAME_SEASON_0120 = 302371u;
+
+        /// <summary>法宝回蓝 +{0}</summary>
+        public const uint GAME_SEASON_0121 = 302372u;
+
+        /// <summary>法宝回蓝触发</summary>
+        public const uint GAME_SEASON_0122 = 302373u;
+
+        /// <summary>法宝触发 ({0})</summary>
+        public const uint GAME_SEASON_0123 = 302374u;
+
+        /// <summary>法宝触发</summary>
+        public const uint GAME_SEASON_0124 = 302375u;
+
+        /// <summary>护盾过载周</summary>
+        public const uint GAME_SEASON_0125 = 302376u;
+
+        /// <summary>灵息充盈周</summary>
+        public const uint GAME_SEASON_0126 = 302377u;
+
+        /// <summary>先机守势周</summary>
+        public const uint GAME_SEASON_0127 = 302378u;
+
+        /// <summary>锋芒竞速周</summary>
+        public const uint GAME_SEASON_0128 = 302379u;
+
+        /// <summary>全员对称：双方技能护盾 +15%</summary>
+        public const uint GAME_SEASON_0129 = 302380u;
+
+        /// <summary>全员对称：普通防御额外回蓝 +3%</summary>
+        public const uint GAME_SEASON_0130 = 302381u;
+
+        /// <summary>全员对称：前 2 回合受到直伤 -8%</summary>
+        public const uint GAME_SEASON_0131 = 302382u;
+
+        /// <summary>全员对称：攻击无盾目标直伤 +5%</summary>
+        public const uint GAME_SEASON_0132 = 302383u;
+
+        /// <summary>本季赛季印</summary>
+        public const uint GAME_SEASON_0133 = 302384u;
+
+        /// <summary>第 {0} 季</summary>
+        public const uint GAME_SEASON_0134 = 302385u;
+
+        /// <summary>本季输出技</summary>
+        public const uint GAME_SEASON_0135 = 302386u;
+
+        /// <summary>本季增益/护盾技</summary>
+        public const uint GAME_SEASON_0136 = 302387u;
+
+        /// <summary>破盾强攻流</summary>
+        public const uint GAME_SEASON_0137 = 302388u;
+
+        /// <summary>稳守反击流</summary>
+        public const uint GAME_SEASON_0138 = 302389u;
+
+        /// <summary>蓄息拉扯流</summary>
+        public const uint GAME_SEASON_0139 = 302390u;
+
+
+        // ── Game_Skills ──
+
+        /// <summary>尚未进入游戏,技能信息未同步</summary>
+        public const uint GAME_SKILLS_0001 = 302391u;
+
+        /// <summary>正在同步技能信息…</summary>
+        public const uint GAME_SKILLS_0002 = 302392u;
+
+        /// <summary>正在修习…</summary>
+        public const uint GAME_SKILLS_0003 = 302393u;
+
+        /// <summary>服务器没有下发可学习的技能目录</summary>
+        public const uint GAME_SKILLS_0004 = 302394u;
+
+        /// <summary>连接已断开,技能信息已过期,重连后请刷新</summary>
+        public const uint GAME_SKILLS_0005 = 302395u;
+
+        /// <summary>修习次数只能是 1 次或 10 次</summary>
+        public const uint GAME_SKILLS_0006 = 302396u;
+
+        /// <summary>刷新技能失败:</summary>
+        public const uint GAME_SKILLS_0007 = 302397u;
+
+        /// <summary>战斗中仅可查看，技能修习已锁定。</summary>
+        public const uint GAME_SKILLS_0008 = 302398u;
+
+        /// <summary>修习未发送:</summary>
+        public const uint GAME_SKILLS_0009 = 302399u;
+
+        /// <summary>修习结果未确认:</summary>
+        public const uint GAME_SKILLS_0010 = 302400u;
+
+        /// <summary>,请刷新查看最新状态</summary>
+        public const uint GAME_SKILLS_0011 = 302401u;
+
+        /// <summary>方案参数为空</summary>
+        public const uint GAME_SKILLS_0012 = 302402u;
+
+        /// <summary>技能服务已销毁</summary>
+        public const uint GAME_SKILLS_0013 = 302403u;
+
+        /// <summary>上一次操作还在处理中</summary>
+        public const uint GAME_SKILLS_0014 = 302404u;
+
+        /// <summary>请先刷新角色技能书</summary>
+        public const uint GAME_SKILLS_0015 = 302405u;
+
+        /// <summary>战斗中仅可查看，无法修改战法装配。</summary>
+        public const uint GAME_SKILLS_0016 = 302406u;
+
+        /// <summary>请先确认未完成的方案切换或槽位租用请求。</summary>
+        public const uint GAME_SKILLS_0017 = 302407u;
+
+        /// <summary>上一次战法装配保存尚未确认，请按原方案重试或刷新查看。</summary>
+        public const uint GAME_SKILLS_0018 = 302408u;
+
+        /// <summary>正在保存战法与加点方案…</summary>
+        public const uint GAME_SKILLS_0019 = 302409u;
+
+        /// <summary>战法装配结果未确认:</summary>
+        public const uint GAME_SKILLS_0020 = 302410u;
+
+        /// <summary>,可重试或刷新查看</summary>
+        public const uint GAME_SKILLS_0021 = 302411u;
+
+        /// <summary>保存流派方案失败</summary>
+        public const uint GAME_SKILLS_0022 = 302412u;
+
+        /// <summary>已保存并启用流派方案 {0}</summary>
+        public const uint GAME_SKILLS_0023 = 302413u;
+
+        /// <summary>服务器未返回最新战法装配状态,请刷新</summary>
+        public const uint GAME_SKILLS_0024 = 302414u;
+
+        /// <summary>战斗中仅可查看，无法切换战法流派。</summary>
+        public const uint GAME_SKILLS_0025 = 302415u;
+
+        /// <summary>请先确认未完成的战法装配保存或槽位租用请求。</summary>
+        public const uint GAME_SKILLS_0026 = 302416u;
+
+        /// <summary>上一次方案切换尚未确认，请按原方案重试或刷新查看。</summary>
+        public const uint GAME_SKILLS_0027 = 302417u;
+
+        /// <summary>正在切换流派方案…</summary>
+        public const uint GAME_SKILLS_0028 = 302418u;
+
+        /// <summary>切换战法流派结果未确认:</summary>
+        public const uint GAME_SKILLS_0029 = 302419u;
+
+        /// <summary>切换战法流派失败</summary>
+        public const uint GAME_SKILLS_0030 = 302420u;
+
+        /// <summary>已切换至流派方案 {0}</summary>
+        public const uint GAME_SKILLS_0031 = 302421u;
+
+        /// <summary>战斗中仅可查看，无法开通或续期方案槽位。</summary>
+        public const uint GAME_SKILLS_0032 = 302422u;
+
+        /// <summary>请先确认未完成的战法方案操作。</summary>
+        public const uint GAME_SKILLS_0033 = 302423u;
+
+        /// <summary>上一次槽位租用请求尚未确认，请按原档位重试或刷新查看。</summary>
+        public const uint GAME_SKILLS_0034 = 302424u;
+
+        /// <summary>正在开通或续期方案槽位…</summary>
+        public const uint GAME_SKILLS_0035 = 302425u;
+
+        /// <summary>方案槽位租用结果未确认:</summary>
+        public const uint GAME_SKILLS_0036 = 302426u;
+
+        /// <summary>,可按原档位安全重试或刷新查看</summary>
+        public const uint GAME_SKILLS_0037 = 302427u;
+
+        /// <summary>开通方案槽位失败</summary>
+        public const uint GAME_SKILLS_0038 = 302428u;
+
+        /// <summary>流派席位已生效（装备+战法+加点共享）：额外 +{0} 套（消耗 {1} 灵石）</summary>
+        public const uint GAME_SKILLS_0039 = 302429u;
+
+        /// <summary>服务器未返回最新方案槽位状态,请刷新</summary>
+        public const uint GAME_SKILLS_0040 = 302430u;
+
+        /// <summary>服务器未返回修习结果,请刷新</summary>
+        public const uint GAME_SKILLS_0041 = 302431u;
+
+        /// <summary>修习未成功</summary>
+        public const uint GAME_SKILLS_0042 = 302432u;
+
+        /// <summary>服务器未返回最新技能书,请刷新</summary>
+        public const uint GAME_SKILLS_0043 = 302433u;
+
+        /// <summary>服务器未返回技能信息</summary>
+        public const uint GAME_SKILLS_0044 = 302434u;
+
+        /// <summary>刷新技能失败</summary>
+        public const uint GAME_SKILLS_0045 = 302435u;
+
+        /// <summary>服务器返回的技能归属不匹配，请刷新</summary>
+        public const uint GAME_SKILLS_0046 = 302436u;
+
+        /// <summary>宝宝</summary>
+        public const uint GAME_SKILLS_0047 = 302437u;
+
+        /// <summary>的技能</summary>
+        public const uint GAME_SKILLS_0048 = 302438u;
+
+        /// <summary>连接尚未就绪</summary>
+        public const uint GAME_SKILLS_0049 = 302439u;
+
+        /// <summary>连接已断开</summary>
+        public const uint GAME_SKILLS_0050 = 302440u;
+
+        /// <summary>请求超时</summary>
+        public const uint GAME_SKILLS_0051 = 302441u;
+
+        /// <summary>服务器响应无法读取</summary>
+        public const uint GAME_SKILLS_0052 = 302442u;
+
+        /// <summary>请求失败</summary>
+        public const uint GAME_SKILLS_0053 = 302443u;
+
+        /// <summary>角色技能</summary>
+        public const uint GAME_SKILLS_0054 = 302444u;
+
+        /// <summary>追击</summary>
+        public const uint GAME_SKILLS_0055 = 302445u;
+
+        /// <summary>开场</summary>
+        public const uint GAME_SKILLS_0056 = 302446u;
+
+        /// <summary>该技能不属于当前职业</summary>
+        public const uint GAME_SKILLS_0057 = 302447u;
+
+        /// <summary>技能等级已变化,请刷新后再试</summary>
+        public const uint GAME_SKILLS_0058 = 302448u;
+
+        /// <summary>角色等级不足,暂不能继续修习</summary>
+        public const uint GAME_SKILLS_0059 = 302449u;
+
+        /// <summary>技能已修至最高重</summary>
+        public const uint GAME_SKILLS_0060 = 302450u;
+
+        /// <summary>战斗中或角色迁移中不能修习技能</summary>
+        public const uint GAME_SKILLS_0061 = 302451u;
+
+        /// <summary>所选卷宗或目标技能无效</summary>
+        public const uint GAME_SKILLS_0062 = 302452u;
+
+        /// <summary>未找到该未学技能书，请刷新书架</summary>
+        public const uint GAME_SKILLS_0063 = 302453u;
+
+        /// <summary>稀世绝学书不可拆页，仅常规技能书可拆解返页</summary>
+        public const uint GAME_SKILLS_0064 = 302454u;
+
+        /// <summary>制书所需残页、残卷或天工秘墨不足</summary>
+        public const uint GAME_SKILLS_0065 = 302455u;
+
+        /// <summary>书架状态已变化，请刷新后再试</summary>
+        public const uint GAME_SKILLS_0066 = 302456u;
+
+        /// <summary>请先在「典籍制书」中制成并研习该技能书</summary>
+        public const uint GAME_SKILLS_0067 = 302457u;
+
+        /// <summary>该技能已通过技能书永久解锁</summary>
+        public const uint GAME_SKILLS_0068 = 302458u;
+
+        /// <summary>铸器或制卷达到宗师后方可开设代打摊位</summary>
+        public const uint GAME_SKILLS_0069 = 302459u;
+
+        /// <summary>代打手工费须在 50 至 100 银两之间</summary>
+        public const uint GAME_SKILLS_0070 = 302460u;
+
+        /// <summary>该战法分类的装配槽位已满</summary>
+        public const uint GAME_SKILLS_0071 = 302461u;
+
+        /// <summary>所选战法存在互斥冲突，不可同时装配</summary>
+        public const uint GAME_SKILLS_0072 = 302462u;
+
+        /// <summary>请先修习该战法后再进行装配</summary>
+        public const uint GAME_SKILLS_0073 = 302463u;
+
+        /// <summary>无效的战法流派方案</summary>
+        public const uint GAME_SKILLS_0074 = 302464u;
+
+        /// <summary>战法装配状态已变化，请刷新后再试</summary>
+        public const uint GAME_SKILLS_0075 = 302465u;
+
+        /// <summary>流派方案名称不合法或包含敏感词</summary>
+        public const uint GAME_SKILLS_0076 = 302466u;
+
+        /// <summary>方案槽位租用价格已变化，请刷新后再试</summary>
+        public const uint GAME_SKILLS_0077 = 302467u;
+
+        /// <summary>灵石不足，无法开通或续期方案槽位</summary>
+        public const uint GAME_SKILLS_0078 = 302468u;
+
+        /// <summary>方案槽位剩余租期已达上限，暂不能继续续期</summary>
+        public const uint GAME_SKILLS_0079 = 302469u;
+
+        /// <summary>所选方案槽位数量超出可租上限或不可在租期内缩减</summary>
+        public const uint GAME_SKILLS_0080 = 302470u;
+
+        /// <summary>所选四维属性加点超出可用点数或配置不合法</summary>
+        public const uint GAME_SKILLS_0081 = 302471u;
+
+        /// <summary>本次加点低于已分配值，需确认洗点后方可保存</summary>
+        public const uint GAME_SKILLS_0082 = 302472u;
+
+        /// <summary>银两不足，无法完成洗点重配</summary>
+        public const uint GAME_SKILLS_0083 = 302473u;
+
+        /// <summary>本季全员免费生效，随角色等级自动成长，季末随赛季轮换</summary>
+        public const uint GAME_SKILLS_0084 = 302474u;
+
+        /// <summary>技能不存在</summary>
+        public const uint GAME_SKILLS_0085 = 302475u;
+
+        /// <summary>技能服务暂不可用,请稍后再试</summary>
+        public const uint GAME_SKILLS_0086 = 302476u;
+
+        /// <summary>角色尚未就绪</summary>
+        public const uint GAME_SKILLS_0087 = 302477u;
+
+        /// <summary>技能</summary>
+        public const uint GAME_SKILLS_0088 = 302478u;
+
+        /// <summary>{0}修习成功,提升 {1} 重</summary>
+        public const uint GAME_SKILLS_0089 = 302479u;
+
+        /// <summary>{0}(已停止:{1})</summary>
+        public const uint GAME_SKILLS_0090 = 302480u;
+
+        /// <summary>尚未进入游戏，典籍制书信息未同步</summary>
+        public const uint GAME_SKILLS_0091 = 302481u;
+
+        /// <summary>正在同步典籍制书信息…</summary>
+        public const uint GAME_SKILLS_0092 = 302482u;
+
+        /// <summary>连接已断开，典籍制书信息已过期，重连后请刷新</summary>
+        public const uint GAME_SKILLS_0093 = 302483u;
+
+        /// <summary>上次制书/书架操作结果尚未确认，请先重试原请求</summary>
+        public const uint GAME_SKILLS_0094 = 302484u;
+
+        /// <summary>战斗中或观战中不可进行制书、研习、拆页或修改摊位。</summary>
+        public const uint GAME_SKILLS_0095 = 302485u;
+
+        /// <summary>拓印制书</summary>
+        public const uint GAME_SKILLS_0096 = 302486u;
+
+        /// <summary>研习技能书</summary>
+        public const uint GAME_SKILLS_0097 = 302487u;
+
+        /// <summary>拆解技能书</summary>
+        public const uint GAME_SKILLS_0098 = 302488u;
+
+        /// <summary>技能书封卷入包</summary>
+        public const uint GAME_SKILLS_0099 = 302489u;
+
+        /// <summary>封卷道籍开卷</summary>
+        public const uint GAME_SKILLS_0100 = 302490u;
+
+        /// <summary>领取卷宗里程碑</summary>
+        public const uint GAME_SKILLS_0101 = 302491u;
+
+        /// <summary>批量拆解技能书</summary>
+        public const uint GAME_SKILLS_0102 = 302492u;
+
+        /// <summary>发布求书悬赏</summary>
+        public const uint GAME_SKILLS_0103 = 302493u;
+
+        /// <summary>撤销求书悬赏</summary>
+        public const uint GAME_SKILLS_0104 = 302494u;
+
+        /// <summary>揭榜交书</summary>
+        public const uint GAME_SKILLS_0105 = 302495u;
+
+        /// <summary>制书操作</summary>
+        public const uint GAME_SKILLS_0106 = 302496u;
+
+        /// <summary>同步典籍制书信息失败：</summary>
+        public const uint GAME_SKILLS_0107 = 302497u;
+
+        /// <summary>服务器未返回典籍制书状态，请刷新</summary>
+        public const uint GAME_SKILLS_0108 = 302498u;
+
+        /// <summary>同步典籍制书信息失败</summary>
+        public const uint GAME_SKILLS_0109 = 302499u;
+
+        /// <summary>服务器未返回有效的典籍制书快照，请刷新</summary>
+        public const uint GAME_SKILLS_0110 = 302500u;
+
+        /// <summary>读取名匠代打摊位失败：</summary>
+        public const uint GAME_SKILLS_0111 = 302501u;
+
+        /// <summary>服务器未返回名匠摊位列表，请刷新</summary>
+        public const uint GAME_SKILLS_0112 = 302502u;
+
+        /// <summary>读取名匠代打摊位失败</summary>
+        public const uint GAME_SKILLS_0113 = 302503u;
+
+        /// <summary>请选择有效的未学技能书</summary>
+        public const uint GAME_SKILLS_0114 = 302504u;
+
+        /// <summary>请选择有效的常规技能书</summary>
+        public const uint GAME_SKILLS_0115 = 302505u;
+
+        /// <summary>请选择有效的可交易常规技能书</summary>
+        public const uint GAME_SKILLS_0116 = 302506u;
+
+        /// <summary>请选择有效的封卷道籍</summary>
+        public const uint GAME_SKILLS_0117 = 302507u;
+
+        /// <summary>正在更新名匠代打摊位…</summary>
+        public const uint GAME_SKILLS_0118 = 302508u;
+
+        /// <summary>正在保存名匠设置…</summary>
+        public const uint GAME_SKILLS_0119 = 302509u;
+
+        /// <summary>更新名匠摊位失败：</summary>
+        public const uint GAME_SKILLS_0120 = 302510u;
+
+        /// <summary>服务器未返回摊位设置结果，请刷新</summary>
+        public const uint GAME_SKILLS_0121 = 302511u;
+
+        /// <summary>设置代打摊位失败</summary>
+        public const uint GAME_SKILLS_0122 = 302512u;
+
+        /// <summary>名匠代打摊位已开启（支持跨线/离线24小时接单，95% 净银两自动经邮件入账）</summary>
+        public const uint GAME_SKILLS_0123 = 302513u;
+
+        /// <summary>名匠代打摊位已关闭（雅号与情义设置已保存）</summary>
+        public const uint GAME_SKILLS_0124 = 302514u;
+
+        /// <summary>正在确认离线营业战报…</summary>
+        public const uint GAME_SKILLS_0125 = 302515u;
+
+        /// <summary>确认营业战报失败：</summary>
+        public const uint GAME_SKILLS_0126 = 302516u;
+
+        /// <summary>服务器未返回营业战报确认结果，请刷新</summary>
+        public const uint GAME_SKILLS_0127 = 302517u;
+
+        /// <summary>确认营业战报失败</summary>
+        public const uint GAME_SKILLS_0128 = 302518u;
+
+        /// <summary>已收下名匠营业战报，净银两收益可在邮箱领取</summary>
+        public const uint GAME_SKILLS_0129 = 302519u;
+
+        /// <summary>请选择有效的卷宗里程碑</summary>
+        public const uint GAME_SKILLS_0130 = 302520u;
+
+        /// <summary>请选择 1 至 20 本可拆常规技能书</summary>
+        public const uint GAME_SKILLS_0131 = 302521u;
+
+        /// <summary>读取悬赏求书榜失败</summary>
+        public const uint GAME_SKILLS_0132 = 302522u;
+
+        /// <summary>读取我的悬赏失败</summary>
+        public const uint GAME_SKILLS_0133 = 302523u;
+
+        /// <summary>请选择要求购的常规技能</summary>
+        public const uint GAME_SKILLS_0134 = 302524u;
+
+        /// <summary>悬赏银两须在 100 至 50000 之间</summary>
+        public const uint GAME_SKILLS_0135 = 302525u;
+
+        /// <summary>请选择要撤销的悬赏求书单</summary>
+        public const uint GAME_SKILLS_0136 = 302526u;
+
+        /// <summary>揭榜交书参数无效</summary>
+        public const uint GAME_SKILLS_0137 = 302527u;
+
+        /// <summary>操作太快，请稍候重试</summary>
+        public const uint GAME_SKILLS_0138 = 302528u;
+
+        /// <summary>请选择有效的典籍卷宗</summary>
+        public const uint GAME_SKILLS_0139 = 302529u;
+
+        /// <summary>随机拓印不需要指定目标技能</summary>
+        public const uint GAME_SKILLS_0140 = 302530u;
+
+        /// <summary>请先选择要定向拓印的目标技能</summary>
+        public const uint GAME_SKILLS_0141 = 302531u;
+
+        /// <summary>请先同步典籍制书状态后再操作</summary>
+        public const uint GAME_SKILLS_0142 = 302532u;
+
+        /// <summary>无法保存本机制书恢复记录，本次尚未提交</summary>
+        public const uint GAME_SKILLS_0143 = 302533u;
+
+        /// <summary>正在处理{0}…</summary>
+        public const uint GAME_SKILLS_0144 = 302534u;
+
+        /// <summary>{0}回执身份不符，原请求已保留</summary>
+        public const uint GAME_SKILLS_0145 = 302535u;
+
+        /// <summary>制书未成功</summary>
+        public const uint GAME_SKILLS_0146 = 302536u;
+
+        /// <summary>，巧匠/宗师额外返还 {0} 张悟道残页</summary>
+        public const uint GAME_SKILLS_0147 = 302537u;
+
+        /// <summary>已恢复上次制书结果{0}</summary>
+        public const uint GAME_SKILLS_0148 = 302538u;
+
+        /// <summary>技能书制成成功{0}</summary>
+        public const uint GAME_SKILLS_0149 = 302539u;
+
+        /// <summary>研习未成功</summary>
+        public const uint GAME_SKILLS_0150 = 302540u;
+
+        /// <summary>已恢复上次研习结果，技能已永久解锁</summary>
+        public const uint GAME_SKILLS_0151 = 302541u;
+
+        /// <summary>技能书研习成功，已永久习得</summary>
+        public const uint GAME_SKILLS_0152 = 302542u;
+
+        /// <summary>拆页未成功</summary>
+        public const uint GAME_SKILLS_0153 = 302543u;
+
+        /// <summary>拆页完成，返还 {0} 张通用悟道残页</summary>
+        public const uint GAME_SKILLS_0154 = 302544u;
+
+        /// <summary>封卷未成功，未揭榜</summary>
+        public const uint GAME_SKILLS_0155 = 302545u;
+
+        /// <summary>封卷未成功</summary>
+        public const uint GAME_SKILLS_0156 = 302546u;
+
+        /// <summary>已恢复上次封卷结果，封卷道籍已存入背包</summary>
+        public const uint GAME_SKILLS_0157 = 302547u;
+
+        /// <summary>封卷完成，已存入背包（可挂集市或面对面交易）</summary>
+        public const uint GAME_SKILLS_0158 = 302548u;
+
+        /// <summary>开卷未成功</summary>
+        public const uint GAME_SKILLS_0159 = 302549u;
+
+        /// <summary>已恢复上次开卷结果，技能书已回到书架</summary>
+        public const uint GAME_SKILLS_0160 = 302550u;
+
+        /// <summary>开卷完成，技能书已放入未学书架</summary>
+        public const uint GAME_SKILLS_0161 = 302551u;
+
+        /// <summary>领取里程碑未成功</summary>
+        public const uint GAME_SKILLS_0162 = 302552u;
+
+        /// <summary>已恢复里程碑领奖，获得 {0} 张绑定悟道残页</summary>
+        public const uint GAME_SKILLS_0163 = 302553u;
+
+        /// <summary>藏经阁里程碑已领取，获得 {0} 张绑定悟道残页</summary>
+        public const uint GAME_SKILLS_0164 = 302554u;
+
+        /// <summary>批量拆页未成功</summary>
+        public const uint GAME_SKILLS_0165 = 302555u;
+
+        /// <summary>批量拆解 {0} 本常规书完成，共返还 {1} 张绑定悟道残页</summary>
+        public const uint GAME_SKILLS_0166 = 302556u;
+
+        /// <summary>{0}结果尚未确认，原请求已保留</summary>
+        public const uint GAME_SKILLS_0167 = 302557u;
+
+        /// <summary>撤单未成功：</summary>
+        public const uint GAME_SKILLS_0168 = 302558u;
+
+        /// <summary>已撤销求书悬赏，托管的悬赏银两已全额退回</summary>
+        public const uint GAME_SKILLS_0169 = 302559u;
+
+        /// <summary>撤单已受理，托管的悬赏银两随后全额退回</summary>
+        public const uint GAME_SKILLS_0170 = 302560u;
+
+        /// <summary>发布悬赏未成功：</summary>
+        public const uint GAME_SKILLS_0171 = 302561u;
+
+        /// <summary>悬赏已提交，正在托管 {0} 银两…</summary>
+        public const uint GAME_SKILLS_0172 = 302562u;
+
+        /// <summary>悬赏银两仍在托管中，请稍后刷新我的悬赏查看</summary>
+        public const uint GAME_SKILLS_0173 = 302563u;
+
+        /// <summary>这张悬赏单已撤销：悬赏银两没能托管（流通银两不足），或已撤单退回</summary>
+        public const uint GAME_SKILLS_0174 = 302564u;
+
+        /// <summary>这张悬赏单转人工核对，请保留记录</summary>
+        public const uint GAME_SKILLS_0175 = 302565u;
+
+        /// <summary>悬赏已挂榜，全服可见（托管 {0} 银两；挂榜中随时可撤单，全额退回）</summary>
+        public const uint GAME_SKILLS_0176 = 302566u;
+
+        /// <summary>书正交给发榜人（对方背包满时等对方腾出一格），之后到账 {0} 银两</summary>
+        public const uint GAME_SKILLS_0177 = 302567u;
+
+        /// <summary>交书中：正在核对封卷道籍…</summary>
+        public const uint GAME_SKILLS_0178 = 302568u;
+
+        /// <summary>交书仍在进行（成交后到账 {0} 银两），请稍后刷新背包查看</summary>
+        public const uint GAME_SKILLS_0179 = 302569u;
+
+        /// <summary>揭榜未成交：</summary>
+        public const uint GAME_SKILLS_0180 = 302570u;
+
+        /// <summary>揭榜成交，扣 5% 集市税后实得 {0} 银两</summary>
+        public const uint GAME_SKILLS_0181 = 302571u;
+
+        /// <summary>揭榜未成交：这张悬赏单状态已变化，请刷新悬赏榜</summary>
+        public const uint GAME_SKILLS_0182 = 302572u;
+
+        /// <summary>暂时查不到结果，服务端会照常办完，请稍后刷新悬赏榜与背包查看</summary>
+        public const uint GAME_SKILLS_0183 = 302573u;
+
+        /// <summary>{0}：服务器未返回列表，请刷新</summary>
+        public const uint GAME_SKILLS_0184 = 302574u;
+
+        /// <summary>交上的书不符合这张悬赏单的要求，已原样退回背包</summary>
+        public const uint GAME_SKILLS_0185 = 302575u;
+
+        /// <summary>同时最多挂 3 张悬赏求书单，请先撤掉一张再发榜</summary>
+        public const uint GAME_SKILLS_0186 = 302576u;
+
+        /// <summary>封卷道籍没能扣下（已绑定、正被战斗占用或已不在背包），书仍在背包</summary>
+        public const uint GAME_SKILLS_0187 = 302577u;
+
+        /// <summary>有人正在交书，或你对这张单已试满 3 次，请稍后刷新再试</summary>
+        public const uint GAME_SKILLS_0188 = 302578u;
+
+        /// <summary>{0}未发送：</summary>
+        public const uint GAME_SKILLS_0189 = 302579u;
+
+        /// <summary>{0}被拒绝：</summary>
+        public const uint GAME_SKILLS_0190 = 302580u;
+
+        /// <summary>{0}结果尚未确认（{1}），原请求已保留，请重试原请求</summary>
+        public const uint GAME_SKILLS_0191 = 302581u;
+
+        /// <summary>操作回执已收到，本机恢复记录尚未清理，请重试原请求</summary>
+        public const uint GAME_SKILLS_0192 = 302582u;
+
+        /// <summary>制书恢复记录损坏或无法读取，请保留记录并联系支持</summary>
+        public const uint GAME_SKILLS_0193 = 302583u;
+
+        /// <summary>典籍制书请求失败，请重试</summary>
+        public const uint GAME_SKILLS_0194 = 302584u;
+
+        /// <summary>网络异常</summary>
+        public const uint GAME_SKILLS_0195 = 302585u;
+
+
+        // ── Game_Social ──
+
+        /// <summary>请刷新好友申请。</summary>
+        public const uint GAME_SOCIAL_0001 = 302586u;
+
+        /// <summary>会话已更新，请刷新好友申请。</summary>
+        public const uint GAME_SOCIAL_0002 = 302587u;
+
+        /// <summary>部分申请缺少编号，请刷新后再处理。</summary>
+        public const uint GAME_SOCIAL_0003 = 302588u;
+
+        /// <summary>暂无待处理的好友申请。</summary>
+        public const uint GAME_SOCIAL_0004 = 302589u;
+
+        /// <summary>好友申请已从服务器更新。</summary>
+        public const uint GAME_SOCIAL_0005 = 302590u;
+
+        /// <summary>请输入其他道友的玩家编号。</summary>
+        public const uint GAME_SOCIAL_0006 = 302591u;
+
+        /// <summary>服务器未返回申请编号，请刷新核对后重试。</summary>
+        public const uint GAME_SOCIAL_0007 = 302592u;
+
+        /// <summary>好友申请已提交，等待对方处理。</summary>
+        public const uint GAME_SOCIAL_0008 = 302593u;
+
+        /// <summary>这份申请已失效或缺少编号，正在刷新申请列表。</summary>
+        public const uint GAME_SOCIAL_0009 = 302594u;
+
+        /// <summary>服务器已确认处理，正在刷新申请列表。</summary>
+        public const uint GAME_SOCIAL_0010 = 302595u;
+
+        /// <summary>好友通知无法读取，请手动刷新申请。</summary>
+        public const uint GAME_SOCIAL_0011 = 302596u;
+
+        /// <summary>好友状态有更新，请刷新申请列表。</summary>
+        public const uint GAME_SOCIAL_0012 = 302597u;
+
+        /// <summary>请进入角色后处理好友申请。</summary>
+        public const uint GAME_SOCIAL_0013 = 302598u;
+
+        /// <summary>好友服务未完成请求（</summary>
+        public const uint GAME_SOCIAL_0014 = 302599u;
+
+        /// <summary>），请刷新列表核对。</summary>
+        public const uint GAME_SOCIAL_0015 = 302600u;
+
+        /// <summary>正在同步好友申请…</summary>
+        public const uint GAME_SOCIAL_0016 = 302601u;
+
+        /// <summary>请求结果尚未确认，请刷新好友申请核对；不会自动重复处理。</summary>
+        public const uint GAME_SOCIAL_0017 = 302602u;
+
+        /// <summary>聊天请求状态尚未确认，请重新登录角色后再试。</summary>
+        public const uint GAME_SOCIAL_0018 = 302603u;
+
+        /// <summary>请刷新聊天频道。</summary>
+        public const uint GAME_SOCIAL_0019 = 302604u;
+
+        /// <summary>一条世界消息已被系统撤回。</summary>
+        public const uint GAME_SOCIAL_0020 = 302605u;
+
+        /// <summary>频道已清理，请刷新。</summary>
+        public const uint GAME_SOCIAL_0021 = 302606u;
+
+        /// <summary>此频道服务尚未开放。</summary>
+        public const uint GAME_SOCIAL_0022 = 302607u;
+
+        /// <summary>此频道暂无消息。</summary>
+        public const uint GAME_SOCIAL_0023 = 302608u;
+
+        /// <summary>频道历史已更新。</summary>
+        public const uint GAME_SOCIAL_0024 = 302609u;
+
+        /// <summary>请在可发言频道输入1–120字。</summary>
+        public const uint GAME_SOCIAL_0025 = 302610u;
+
+        /// <summary>服务器已接受消息，正在更新频道。</summary>
+        public const uint GAME_SOCIAL_0026 = 302611u;
+
+        /// <summary>举报参数不完整。</summary>
+        public const uint GAME_SOCIAL_0027 = 302612u;
+
+        /// <summary>补充说明过长，请精简到 60 字以内。</summary>
+        public const uint GAME_SOCIAL_0028 = 302613u;
+
+        /// <summary>举报已提交，感谢你维护仙界环境。</summary>
+        public const uint GAME_SOCIAL_0029 = 302614u;
+
+        /// <summary>请进入角色后使用聊天。</summary>
+        public const uint GAME_SOCIAL_0030 = 302615u;
+
+        /// <summary>发言太频繁（</summary>
+        public const uint GAME_SOCIAL_0031 = 302616u;
+
+        /// <summary>），请稍等几秒再发。</summary>
+        public const uint GAME_SOCIAL_0032 = 302617u;
+
+        /// <summary>发言包含不允许发送的内容，请修改后重试。</summary>
+        public const uint GAME_SOCIAL_0033 = 302618u;
+
+        /// <summary>内容安全检测暂时不可用，请稍后重试。</summary>
+        public const uint GAME_SOCIAL_0034 = 302619u;
+
+        /// <summary>角色等级不足，暂不能在世界频道发言。</summary>
+        public const uint GAME_SOCIAL_0035 = 302620u;
+
+        /// <summary>请勿在短时间内重复刷屏发言。</summary>
+        public const uint GAME_SOCIAL_0036 = 302621u;
+
+        /// <summary>新角色短期内私聊人数已达上限，请稍后再试。</summary>
+        public const uint GAME_SOCIAL_0037 = 302622u;
+
+        /// <summary>请勿在聊天中发布外部联系方式或推广信息。</summary>
+        public const uint GAME_SOCIAL_0038 = 302623u;
+
+        /// <summary>该聊天消息不存在或已失效。</summary>
+        public const uint GAME_SOCIAL_0039 = 302624u;
+
+        /// <summary>聊天服务未完成请求（</summary>
+        public const uint GAME_SOCIAL_0040 = 302625u;
+
+        /// <summary>），请稍后重试。</summary>
+        public const uint GAME_SOCIAL_0041 = 302626u;
+
+        /// <summary>正在同步频道，请稍候…</summary>
+        public const uint GAME_SOCIAL_0042 = 302627u;
+
+        /// <summary>服务器暂未接受请求，请稍后刷新重试。</summary>
+        public const uint GAME_SOCIAL_0043 = 302628u;
+
+        /// <summary>时间未知</summary>
+        public const uint GAME_SOCIAL_0044 = 302629u;
+
+        /// <summary>✓ 已结束</summary>
+        public const uint GAME_SOCIAL_0045 = 302630u;
+
+        /// <summary>✓ 喜讯已记</summary>
+        public const uint GAME_SOCIAL_0046 = 302631u;
+
+        /// <summary>✓ 现身时刻已到 · 示例</summary>
+        public const uint GAME_SOCIAL_0047 = 302632u;
+
+        /// <summary>◷ 即将现身 · </summary>
+        public const uint GAME_SOCIAL_0048 = 302633u;
+
+        /// <summary>请进入角色后刷新频道。</summary>
+        public const uint GAME_SOCIAL_0049 = 302634u;
+
+        /// <summary>当前</summary>
+        public const uint GAME_SOCIAL_0050 = 302635u;
+
+        /// <summary>世界</summary>
+        public const uint GAME_SOCIAL_0051 = 302636u;
+
+        /// <summary>帮派</summary>
+        public const uint GAME_SOCIAL_0052 = 302637u;
+
+        /// <summary>队伍</summary>
+        public const uint GAME_SOCIAL_0053 = 302638u;
+
+        /// <summary>系统</summary>
+        public const uint GAME_SOCIAL_0054 = 302639u;
+
+        /// <summary>我</summary>
+        public const uint GAME_SOCIAL_0055 = 302640u;
+
+        /// <summary>道友 </summary>
+        public const uint GAME_SOCIAL_0056 = 302641u;
+
+        /// <summary>离线预览 · 所有操作仅在本地生效</summary>
+        public const uint GAME_SOCIAL_0057 = 302642u;
+
+        /// <summary>频道信息尚未同步，请刷新。</summary>
+        public const uint GAME_SOCIAL_0058 = 302643u;
+
+        /// <summary>系统传闻</summary>
+        public const uint GAME_SOCIAL_0059 = 302644u;
+
+        /// <summary>本地发送成功 · 尚未连接其他玩家</summary>
+        public const uint GAME_SOCIAL_0060 = 302645u;
+
+        /// <summary>纸鹤捎来问候：道友，青岚竹海见！</summary>
+        public const uint GAME_SOCIAL_0061 = 302646u;
+
+        /// <summary>收到一条本地示例消息</summary>
+        public const uint GAME_SOCIAL_0062 = 302647u;
+
+        /// <summary>群名需为1–24字，且不能与已有群组重名。</summary>
+        public const uint GAME_SOCIAL_0063 = 302648u;
+
+        /// <summary>同道相逢，一起云游。</summary>
+        public const uint GAME_SOCIAL_0064 = 302649u;
+
+        /// <summary>本地群组已创建</summary>
+        public const uint GAME_SOCIAL_0065 = 302650u;
+
+        /// <summary>群组最多容纳50位道友</summary>
+        public const uint GAME_SOCIAL_0066 = 302651u;
+
+        /// <summary>已邀请所选道友 · 本地演示</summary>
+        public const uint GAME_SOCIAL_0067 = 302652u;
+
+        /// <summary>群组资料已保存 · 本地演示</summary>
+        public const uint GAME_SOCIAL_0068 = 302653u;
+
+        /// <summary>群组已置顶</summary>
+        public const uint GAME_SOCIAL_0069 = 302654u;
+
+        /// <summary>已取消置顶</summary>
+        public const uint GAME_SOCIAL_0070 = 302655u;
+
+        /// <summary>消息提醒已开启</summary>
+        public const uint GAME_SOCIAL_0071 = 302656u;
+
+        /// <summary>消息提醒已关闭</summary>
+        public const uint GAME_SOCIAL_0072 = 302657u;
+
+        /// <summary>本地群组消息已发送</summary>
+        public const uint GAME_SOCIAL_0073 = 302658u;
+
+        /// <summary>已退出本地示例群组</summary>
+        public const uint GAME_SOCIAL_0074 = 302659u;
+
+        /// <summary>长风</summary>
+        public const uint GAME_SOCIAL_0075 = 302660u;
+
+        /// <summary>桂枝</summary>
+        public const uint GAME_SOCIAL_0076 = 302661u;
+
+        /// <summary>云游子</summary>
+        public const uint GAME_SOCIAL_0077 = 302662u;
+
+        /// <summary>竹间客</summary>
+        public const uint GAME_SOCIAL_0078 = 302663u;
+
+        /// <summary>问道初成</summary>
+        public const uint GAME_SOCIAL_0079 = 302664u;
+
+        /// <summary>清音入梦</summary>
+        public const uint GAME_SOCIAL_0080 = 302665u;
+
+        /// <summary>仗剑云游</summary>
+        public const uint GAME_SOCIAL_0081 = 302666u;
+
+        /// <summary>悬壶济世</summary>
+        public const uint GAME_SOCIAL_0082 = 302667u;
+
+        /// <summary>符御山河</summary>
+        public const uint GAME_SOCIAL_0083 = 302668u;
+
+        /// <summary>玉笛听风</summary>
+        public const uint GAME_SOCIAL_0084 = 302669u;
+
+        /// <summary>青云同游</summary>
+        public const uint GAME_SOCIAL_0085 = 302670u;
+
+        /// <summary>今夜戌时，青岚竹海集合。带上回春丹，一起赏月寻仙缘。</summary>
+        public const uint GAME_SOCIAL_0086 = 302671u;
+
+        /// <summary>道友们，今晚一起去竹海寻灵鹤吗？</summary>
+        public const uint GAME_SOCIAL_0087 = 302672u;
+
+        /// <summary>我来！纸鹤已经准备好了。</summary>
+        public const uint GAME_SOCIAL_0088 = 302673u;
+
+        /// <summary>收到，待我收好葫芦就出发。</summary>
+        public const uint GAME_SOCIAL_0089 = 302674u;
+
+        /// <summary>月下茶话</summary>
+        public const uint GAME_SOCIAL_0090 = 302675u;
+
+        /// <summary>桂花煮茶，月下闲谈。</summary>
+        public const uint GAME_SOCIAL_0091 = 302676u;
+
+        /// <summary>桥边花灯亮了，大家过来喝茶呀。</summary>
+        public const uint GAME_SOCIAL_0092 = 302677u;
+
+        /// <summary>青云试炼来两位道友，一起慢慢赏景。</summary>
+        public const uint GAME_SOCIAL_0093 = 302678u;
+
+        /// <summary>我来啦，今天的小纸鹤带路特别乖。</summary>
+        public const uint GAME_SOCIAL_0094 = 302679u;
+
+        /// <summary>刚炼成一张太清符，给大家沾沾仙气。</summary>
+        public const uint GAME_SOCIAL_0095 = 302680u;
+
+        /// <summary>竹海有灵鹤的消息，道友们记得带上回春丹。</summary>
+        public const uint GAME_SOCIAL_0096 = 302681u;
+
+        /// <summary>收到，收好葫芦就出发！</summary>
+        public const uint GAME_SOCIAL_0097 = 302682u;
+
+        /// <summary>月下听笛，竹间煮茶。愿与诸位同行。</summary>
+        public const uint GAME_SOCIAL_0098 = 302683u;
+
+        /// <summary>丹霞坊桂花酿刚出炉，来尝一盏吧。</summary>
+        public const uint GAME_SOCIAL_0099 = 302684u;
+
+        /// <summary>青云观的同门们，今晚先试炼，再去竹海采药。</summary>
+        public const uint GAME_SOCIAL_0100 = 302685u;
+
+        /// <summary>妖兽现世</summary>
+        public const uint GAME_SOCIAL_0101 = 302686u;
+
+        /// <summary>赤霄灵鹤（80级）现身预告，竹影深处灵气汇聚。</summary>
+        public const uint GAME_SOCIAL_0102 = 302687u;
+
+        /// <summary>青岚竹海</summary>
+        public const uint GAME_SOCIAL_0103 = 302688u;
+
+        /// <summary>珍宝奇遇</summary>
+        public const uint GAME_SOCIAL_0104 = 302689u;
+
+        /// <summary>星河道人云游丹霞洞府，寻得「九转金丹」！</summary>
+        public const uint GAME_SOCIAL_0105 = 302690u;
+
+        /// <summary>仙友捷报</summary>
+        public const uint GAME_SOCIAL_0106 = 302691u;
+
+        /// <summary>云游小队齐心协力，完成青云试炼，获赐一缕太清灵气。</summary>
+        public const uint GAME_SOCIAL_0107 = 302692u;
+
+        /// <summary>玄岩山魈（60级）曾现身松风古道。</summary>
+        public const uint GAME_SOCIAL_0108 = 302693u;
+
+        /// <summary>松风古道</summary>
+        public const uint GAME_SOCIAL_0109 = 302694u;
+
+        /// <summary>清铃解开月下灯谜，获赠「桂月宝匣」。</summary>
+        public const uint GAME_SOCIAL_0110 = 302695u;
+
+        /// <summary>离线预览 · 所有消息、群组与传闻均为本地示例</summary>
+        public const uint GAME_SOCIAL_0111 = 302696u;
+
+
+        // ── Game_SpiritShop ──
+
+        /// <summary>当前服务器尚未开放灵石百宝阁。</summary>
+        public const uint GAME_SPIRITSHOP_0001 = 302697u;
+
+        /// <summary>正在刷新百宝阁货架…</summary>
+        public const uint GAME_SPIRITSHOP_0002 = 302698u;
+
+        /// <summary>网络异常，购买结果未知。请重新连接或重登后查看背包与限购额度。</summary>
+        public const uint GAME_SPIRITSHOP_0003 = 302699u;
+
+        /// <summary>灵石百宝阁服务暂时繁忙，请稍后重试。</summary>
+        public const uint GAME_SPIRITSHOP_0004 = 302700u;
+
+        /// <summary>百宝阁货架读取失败，请稍后重试。</summary>
+        public const uint GAME_SPIRITSHOP_0005 = 302701u;
+
+        /// <summary>首套提速</summary>
+        public const uint GAME_SPIRITSHOP_0006 = 302702u;
+
+        /// <summary>精进配套</summary>
+        public const uint GAME_SPIRITSHOP_0007 = 302703u;
+
+        /// <summary>外观便利</summary>
+        public const uint GAME_SPIRITSHOP_0008 = 302704u;
+
+        /// <summary>节庆特惠</summary>
+        public const uint GAME_SPIRITSHOP_0009 = 302705u;
+
+        /// <summary>百宝阁</summary>
+        public const uint GAME_SPIRITSHOP_0010 = 302706u;
+
+        /// <summary>活动已结束</summary>
+        public const uint GAME_SPIRITSHOP_0011 = 302707u;
+
+        /// <summary>剩余 {0}天{1}小时</summary>
+        public const uint GAME_SPIRITSHOP_0012 = 302708u;
+
+        /// <summary>剩余 {0}小时{1}分</summary>
+        public const uint GAME_SPIRITSHOP_0013 = 302709u;
+
+        /// <summary>剩余 {0}分{1}秒</summary>
+        public const uint GAME_SPIRITSHOP_0014 = 302710u;
+
+        /// <summary>剩余 {0}秒</summary>
+        public const uint GAME_SPIRITSHOP_0015 = 302711u;
+
+        /// <summary>战斗或观战中无法购买，请结束后再试。</summary>
+        public const uint GAME_SPIRITSHOP_0016 = 302712u;
+
+        /// <summary>该商品已下架或暂不出售。</summary>
+        public const uint GAME_SPIRITSHOP_0017 = 302713u;
+
+        /// <summary>购买数量不合法。</summary>
+        public const uint GAME_SPIRITSHOP_0018 = 302714u;
+
+        /// <summary>该商品已达限购上限。</summary>
+        public const uint GAME_SPIRITSHOP_0019 = 302715u;
+
+        /// <summary>该类提速包已达终身限购总额。</summary>
+        public const uint GAME_SPIRITSHOP_0020 = 302716u;
+
+        /// <summary>该限时商品活动已结束，请刷新货架。</summary>
+        public const uint GAME_SPIRITSHOP_0021 = 302717u;
+
+        /// <summary>灵石百宝阁暂不可用，请稍后再试。</summary>
+        public const uint GAME_SPIRITSHOP_0022 = 302718u;
+
+        /// <summary>商品价格或内容已更新，已为您刷新货架。</summary>
+        public const uint GAME_SPIRITSHOP_0023 = 302719u;
+
+        /// <summary>灵石不足，请先充值灵石（活动赠送绑定灵石不可用于官方直售）。</summary>
+        public const uint GAME_SPIRITSHOP_0024 = 302720u;
+
+        /// <summary>背包空间不足，请清理后再试。</summary>
+        public const uint GAME_SPIRITSHOP_0025 = 302721u;
+
+        /// <summary>角色当前状态无法购买，请稍后再试。</summary>
+        public const uint GAME_SPIRITSHOP_0026 = 302722u;
+
+        /// <summary>战斗中无法购买，请待战斗结束后再试。</summary>
+        public const uint GAME_SPIRITSHOP_0027 = 302723u;
+
+        /// <summary>该物品当前被禁止获取。</summary>
+        public const uint GAME_SPIRITSHOP_0028 = 302724u;
+
+        /// <summary>该商品暂未开售或活动已结束。</summary>
+        public const uint GAME_SPIRITSHOP_0029 = 302725u;
+
+        /// <summary>角色等级未满足该商品购买条件。</summary>
+        public const uint GAME_SPIRITSHOP_0030 = 302726u;
+
+        /// <summary>所选礼盒物品无效，请重新选择。</summary>
+        public const uint GAME_SPIRITSHOP_0031 = 302727u;
+
+        /// <summary>百宝阁服务暂时不可用，请稍后再试。</summary>
+        public const uint GAME_SPIRITSHOP_0032 = 302728u;
+
+        /// <summary>请求参数无效，请刷新货架后重试。</summary>
+        public const uint GAME_SPIRITSHOP_0033 = 302729u;
+
+        /// <summary>购买失败（错误码 {0}）。</summary>
+        public const uint GAME_SPIRITSHOP_0034 = 302730u;
+
+        /// <summary>打造材料</summary>
+        public const uint GAME_SPIRITSHOP_0035 = 302731u;
+
+        /// <summary>百炼石</summary>
+        public const uint GAME_SPIRITSHOP_0036 = 302732u;
+
+        /// <summary>角色改名卡</summary>
+        public const uint GAME_SPIRITSHOP_0037 = 302733u;
+
+        /// <summary>角色形象卡</summary>
+        public const uint GAME_SPIRITSHOP_0038 = 302734u;
+
+        /// <summary>定星保底符</summary>
+        public const uint GAME_SPIRITSHOP_0039 = 302735u;
+
+        /// <summary>天工秘墨</summary>
+        public const uint GAME_SPIRITSHOP_0040 = 302736u;
+
+        /// <summary>解封剥离符</summary>
+        public const uint GAME_SPIRITSHOP_0041 = 302737u;
+
+        /// <summary>流派副套继承符</summary>
+        public const uint GAME_SPIRITSHOP_0042 = 302738u;
+
+        /// <summary>灵宠幻化符</summary>
+        public const uint GAME_SPIRITSHOP_0043 = 302739u;
+
+        /// <summary>技能特效卷</summary>
+        public const uint GAME_SPIRITSHOP_0044 = 302740u;
+
+        /// <summary>排面装饰券</summary>
+        public const uint GAME_SPIRITSHOP_0045 = 302741u;
+
+        /// <summary>天墉灵灯</summary>
+        public const uint GAME_SPIRITSHOP_0046 = 302742u;
+
+        /// <summary>庆功烟花</summary>
+        public const uint GAME_SPIRITSHOP_0047 = 302743u;
+
+        /// <summary>仙茶同乐席</summary>
+        public const uint GAME_SPIRITSHOP_0048 = 302744u;
+
+        /// <summary>(绑定)</summary>
+        public const uint GAME_SPIRITSHOP_0049 = 302745u;
+
+        /// <summary>任选 1 项：</summary>
+        public const uint GAME_SPIRITSHOP_0050 = 302746u;
+
+        /// <summary>本周</summary>
+        public const uint GAME_SPIRITSHOP_0051 = 302747u;
+
+        /// <summary>终身</summary>
+        public const uint GAME_SPIRITSHOP_0052 = 302748u;
+
+        /// <summary>{0}共享限购：已用 {1}/{2}（本次占 {3}/份）</summary>
+        public const uint GAME_SPIRITSHOP_0053 = 302749u;
+
+        /// <summary>{0}限购：{1}/{2} 份</summary>
+        public const uint GAME_SPIRITSHOP_0054 = 302750u;
+
+        /// <summary>不限购（单次最多 </summary>
+        public const uint GAME_SPIRITSHOP_0055 = 302751u;
+
+        /// <summary> 份）</summary>
+        public const uint GAME_SPIRITSHOP_0056 = 302752u;
+
+        /// <summary>商品</summary>
+        public const uint GAME_SPIRITSHOP_0057 = 302753u;
+
+        /// <summary>已购买「{0}」，物品已发放至背包。</summary>
+        public const uint GAME_SPIRITSHOP_0058 = 302754u;
+
+        /// <summary>已购买「{0}」×{1}，物品已发放至背包。</summary>
+        public const uint GAME_SPIRITSHOP_0059 = 302755u;
+
+
+        // ── Game_Sync ──
+
+        /// <summary>等待摘要推送超时</summary>
+        public const uint GAME_SYNC_0001 = 302756u;
+
+        /// <summary>请求被拒绝 tip={0}</summary>
+        public const uint GAME_SYNC_0002 = 302757u;
+
+
+        // ── Game_TacticalPuzzle ──
+
+        /// <summary>当前服务器暂未开放万象残局坊。</summary>
+        public const uint GAME_TACTICALPUZZLE_0001 = 302758u;
+
+        /// <summary>尚未进入游戏，暂时无法操作残局坊。</summary>
+        public const uint GAME_TACTICALPUZZLE_0002 = 302759u;
+
+        /// <summary>网络波动，请稍后重试。</summary>
+        public const uint GAME_TACTICALPUZZLE_0003 = 302760u;
+
+        /// <summary>正在保存残局草稿…</summary>
+        public const uint GAME_TACTICALPUZZLE_0004 = 302761u;
+
+        /// <summary>残局草稿已保存。须本人亲手通关 1 次后自动发布全服。</summary>
+        public const uint GAME_TACTICALPUZZLE_0005 = 302762u;
+
+        /// <summary>正在删除残局…</summary>
+        public const uint GAME_TACTICALPUZZLE_0006 = 302763u;
+
+        /// <summary>已删除该残局。</summary>
+        public const uint GAME_TACTICALPUZZLE_0007 = 302764u;
+
+        /// <summary>正在进入残局作者自证战…</summary>
+        public const uint GAME_TACTICALPUZZLE_0008 = 302765u;
+
+        /// <summary>正在进入残局破局战…</summary>
+        public const uint GAME_TACTICALPUZZLE_0009 = 302766u;
+
+        /// <summary>已为这道奇局点赞！</summary>
+        public const uint GAME_TACTICALPUZZLE_0010 = 302767u;
+
+        /// <summary>正在加载标准解法录像，请稍候。</summary>
+        public const uint GAME_TACTICALPUZZLE_0011 = 302768u;
+
+        /// <summary>标准解法录像解析失败。</summary>
+        public const uint GAME_TACTICALPUZZLE_0012 = 302769u;
+
+
+        // ── Game_Team ──
+
+        /// <summary>队伍信息暂未同步，请重试</summary>
+        public const uint GAME_TEAM_0001 = 302770u;
+
+        /// <summary>处理申请失败，请刷新后重试</summary>
+        public const uint GAME_TEAM_0002 = 302771u;
+
+        /// <summary>队伍状态已变化，请确认后重试</summary>
+        public const uint GAME_TEAM_0003 = 302772u;
+
+        /// <summary>全队匹配 PVP（{0}v{1}）：等待真人，任一队员取消将全队退出。</summary>
+        public const uint GAME_TEAM_0004 = 302773u;
+
+        /// <summary>队伍匹配中（目标 {0} 人）：凑满后全队一同进入战斗。任何一名队员取消，全队都会退出匹配。</summary>
+        public const uint GAME_TEAM_0005 = 302774u;
+
+        /// <summary>组队恢复记录损坏或无法读取，已保留原记录。</summary>
+        public const uint GAME_TEAM_0006 = 302775u;
+
+        /// <summary>组队恢复记录尚未修复，无法发起新操作。</summary>
+        public const uint GAME_TEAM_0007 = 302776u;
+
+        /// <summary>上一次组队操作结果尚未确认，正在恢复原请求。</summary>
+        public const uint GAME_TEAM_0008 = 302777u;
+
+        /// <summary>组队操作已确认，本机原请求尚未清理。</summary>
+        public const uint GAME_TEAM_0009 = 302778u;
+
+        /// <summary>组队请求已被拒绝，本机原请求无法清理，请修复存储后重试。</summary>
+        public const uint GAME_TEAM_0010 = 302779u;
+
+        /// <summary>原组队操作已确认。</summary>
+        public const uint GAME_TEAM_0011 = 302780u;
+
+        /// <summary>正在连接组队服务…</summary>
+        public const uint GAME_TEAM_0012 = 302781u;
+
+        /// <summary>组队请求状态尚未确认，请重新登录角色后再试。</summary>
+        public const uint GAME_TEAM_0013 = 302782u;
+
+        /// <summary>组队服务暂不可用，请稍后重新登录再试。</summary>
+        public const uint GAME_TEAM_0014 = 302783u;
+
+        /// <summary>5V5 匹配不支持 4 人队伍，请调整到 1～3 人或满 5 人。</summary>
+        public const uint GAME_TEAM_0015 = 302784u;
+
+        /// <summary>队员之间的匹配评分相差过大，不能一起匹配。</summary>
+        public const uint GAME_TEAM_0016 = 302785u;
+
+        /// <summary>上一笔队伍开局记录属于角色此前的归属，已清除，可以重新发起。</summary>
+        public const uint GAME_TEAM_0017 = 302786u;
+
+        /// <summary>请进入角色后再使用组队。</summary>
+        public const uint GAME_TEAM_0018 = 302787u;
+
+        /// <summary>上一个组队请求仍在处理中，请稍候。</summary>
+        public const uint GAME_TEAM_0019 = 302788u;
+
+        /// <summary>请输入有效的玩家编号。</summary>
+        public const uint GAME_TEAM_0020 = 302789u;
+
+        /// <summary>队伍正在进入战斗，请稍候。</summary>
+        public const uint GAME_TEAM_0021 = 302790u;
+
+        /// <summary>队伍正在匹配中，如需重新开始请先取消匹配。</summary>
+        public const uint GAME_TEAM_0022 = 302791u;
+
+        /// <summary>该玩家不在队伍中。</summary>
+        public const uint GAME_TEAM_0023 = 302792u;
+
+        /// <summary>队伍已创建，可邀请道友加入。</summary>
+        public const uint GAME_TEAM_0024 = 302793u;
+
+        /// <summary>入队申请已提交，等待队长处理。</summary>
+        public const uint GAME_TEAM_0025 = 302794u;
+
+        /// <summary>已同意入队申请。</summary>
+        public const uint GAME_TEAM_0026 = 302795u;
+
+        /// <summary>已拒绝入队申请。</summary>
+        public const uint GAME_TEAM_0027 = 302796u;
+
+        /// <summary>邀请已发出，等待对方回应。</summary>
+        public const uint GAME_TEAM_0028 = 302797u;
+
+        /// <summary>已加入队伍。</summary>
+        public const uint GAME_TEAM_0029 = 302798u;
+
+        /// <summary>已谢绝邀请。</summary>
+        public const uint GAME_TEAM_0030 = 302799u;
+
+        /// <summary>你已离开队伍。</summary>
+        public const uint GAME_TEAM_0031 = 302800u;
+
+        /// <summary>已请离该队员。</summary>
+        public const uint GAME_TEAM_0032 = 302801u;
+
+        /// <summary>队长已转让。</summary>
+        public const uint GAME_TEAM_0033 = 302802u;
+
+        /// <summary>队伍已解散。</summary>
+        public const uint GAME_TEAM_0034 = 302803u;
+
+        /// <summary>论剑战法预设已确认。</summary>
+        public const uint GAME_TEAM_0035 = 302804u;
+
+        /// <summary>已切换跑图队形：{0}。</summary>
+        public const uint GAME_TEAM_0036 = 302805u;
+
+        /// <summary>已向全体在线队员发送归队召集。</summary>
+        public const uint GAME_TEAM_0037 = 302806u;
+
+        /// <summary>正在准备匹配网络，请稍候…</summary>
+        public const uint GAME_TEAM_0038 = 302807u;
+
+        /// <summary>开局恢复记录无法读取，保留保护状态；请修复本机存储后重新登录。</summary>
+        public const uint GAME_TEAM_0039 = 302808u;
+
+        /// <summary>上一笔队伍开局结果尚未确认，请先恢复原请求。</summary>
+        public const uint GAME_TEAM_0040 = 302809u;
+
+        /// <summary>上一笔队伍补位结果尚未确认，正在核实原队列。</summary>
+        public const uint GAME_TEAM_0041 = 302810u;
+
+        /// <summary>队伍信息已变化，请重新发起战斗。</summary>
+        public const uint GAME_TEAM_0042 = 302811u;
+
+        /// <summary>已发起队伍战斗，正在集合队员…</summary>
+        public const uint GAME_TEAM_0043 = 302812u;
+
+        /// <summary>有待确认队伍开局，正在查询原请求。</summary>
+        public const uint GAME_TEAM_0044 = 302813u;
+
+        /// <summary>开局恢复记录损坏或无法读取，保留保护状态。</summary>
+        public const uint GAME_TEAM_0045 = 302814u;
+
+        /// <summary>原匹配结果已确认，本机恢复记录尚未清理。</summary>
+        public const uint GAME_TEAM_0046 = 302815u;
+
+        /// <summary>原队伍匹配已确认入队。</summary>
+        public const uint GAME_TEAM_0047 = 302816u;
+
+        /// <summary>原队伍开局已确认中止。</summary>
+        public const uint GAME_TEAM_0048 = 302817u;
+
+        /// <summary>开局已受理，本机恢复记录尚未清理。</summary>
+        public const uint GAME_TEAM_0049 = 302818u;
+
+        /// <summary>原队伍开局已受理，正在恢复战斗。</summary>
+        public const uint GAME_TEAM_0050 = 302819u;
+
+        /// <summary>队伍开局结果尚未确认；重试会使用原请求。</summary>
+        public const uint GAME_TEAM_0051 = 302820u;
+
+        /// <summary>目标玩家无效。</summary>
+        public const uint GAME_TEAM_0052 = 302821u;
+
+        /// <summary>队伍已满。</summary>
+        public const uint GAME_TEAM_0053 = 302822u;
+
+        /// <summary>已在队伍中。</summary>
+        public const uint GAME_TEAM_0054 = 302823u;
+
+        /// <summary>不能请离自己。</summary>
+        public const uint GAME_TEAM_0055 = 302824u;
+
+        /// <summary>只有队长可以请离队员。</summary>
+        public const uint GAME_TEAM_0056 = 302825u;
+
+        /// <summary>不能转让给自己。</summary>
+        public const uint GAME_TEAM_0057 = 302826u;
+
+        /// <summary>只有队长可以转让队长。</summary>
+        public const uint GAME_TEAM_0058 = 302827u;
+
+        /// <summary>该申请已失效。</summary>
+        public const uint GAME_TEAM_0059 = 302828u;
+
+        /// <summary>队伍不存在或已解散。</summary>
+        public const uint GAME_TEAM_0060 = 302829u;
+
+        /// <summary>只有队长可以解散队伍。</summary>
+        public const uint GAME_TEAM_0061 = 302830u;
+
+        /// <summary>对方不在线。</summary>
+        public const uint GAME_TEAM_0062 = 302831u;
+
+        /// <summary>只有队长可以执行此操作。</summary>
+        public const uint GAME_TEAM_0063 = 302832u;
+
+        /// <summary>角色区服信息异常，请重新登录。</summary>
+        public const uint GAME_TEAM_0064 = 302833u;
+
+        /// <summary>不能与其他区服的玩家组队。</summary>
+        public const uint GAME_TEAM_0065 = 302834u;
+
+        /// <summary>对方待处理的邀请过多，请稍后再试。</summary>
+        public const uint GAME_TEAM_0066 = 302835u;
+
+        /// <summary>有队员不在线。</summary>
+        public const uint GAME_TEAM_0067 = 302836u;
+
+        /// <summary>有队员正在战斗中。</summary>
+        public const uint GAME_TEAM_0068 = 302837u;
+
+        /// <summary>有队员暂时无法开战。</summary>
+        public const uint GAME_TEAM_0069 = 302838u;
+
+        /// <summary>该副本未开放组队。</summary>
+        public const uint GAME_TEAM_0070 = 302839u;
+
+        /// <summary>队伍人数超过该副本上限。</summary>
+        public const uint GAME_TEAM_0071 = 302840u;
+
+        /// <summary>队伍状态已变化，请重试。</summary>
+        public const uint GAME_TEAM_0072 = 302841u;
+
+        /// <summary>论剑战法预设无效或规则已更新，请重新确认。</summary>
+        public const uint GAME_TEAM_0073 = 302842u;
+
+        /// <summary>组队服务暂未完成请求（{0}），请稍后重试。</summary>
+        public const uint GAME_TEAM_0074 = 302843u;
+
+        /// <summary>队伍正在进入战斗，请稍候…</summary>
+        public const uint GAME_TEAM_0075 = 302844u;
+
+        /// <summary>队伍正在匹配中，请稍候…</summary>
+        public const uint GAME_TEAM_0076 = 302845u;
+
+        /// <summary>队伍已进入匹配队列，等待补位…</summary>
+        public const uint GAME_TEAM_0077 = 302846u;
+
+        /// <summary>该玩家当前没有队伍。请选择已有队伍的道友，或核对其玩家编号。</summary>
+        public const uint GAME_TEAM_0078 = 302847u;
+
+        /// <summary>已拒绝的开局记录无法清理，请修复本机存储后重新登录。</summary>
+        public const uint GAME_TEAM_0079 = 302848u;
+
+        /// <summary>组队服务暂时繁忙，请稍候再试。</summary>
+        public const uint GAME_TEAM_0080 = 302849u;
+
+        /// <summary>你已被请离队伍。</summary>
+        public const uint GAME_TEAM_0081 = 302850u;
+
+        /// <summary>你已成为队长。</summary>
+        public const uint GAME_TEAM_0082 = 302851u;
+
+        /// <summary>队长已发起战斗，正在集合…</summary>
+        public const uint GAME_TEAM_0083 = 302852u;
+
+        /// <summary>队伍开战失败，请稍后再试。</summary>
+        public const uint GAME_TEAM_0084 = 302853u;
+
+        /// <summary>队形已切换为「{0}」。</summary>
+        public const uint GAME_TEAM_0085 = 302854u;
+
+        /// <summary>队长已发起队伍匹配，等待补位…</summary>
+        public const uint GAME_TEAM_0086 = 302855u;
+
+        /// <summary>队伍匹配已取消：</summary>
+        public const uint GAME_TEAM_0087 = 302856u;
+
+        /// <summary>已取消队伍匹配。</summary>
+        public const uint GAME_TEAM_0088 = 302857u;
+
+        /// <summary> 取消了队伍匹配。</summary>
+        public const uint GAME_TEAM_0089 = 302858u;
+
+        /// <summary>队伍匹配已取消。</summary>
+        public const uint GAME_TEAM_0090 = 302859u;
+
+        /// <summary> 邀请你加入队伍。</summary>
+        public const uint GAME_TEAM_0091 = 302860u;
+
+        /// <summary>对方拒绝了你的入队申请。</summary>
+        public const uint GAME_TEAM_0092 = 302861u;
+
+        /// <summary>一条组队邀请已失效。</summary>
+        public const uint GAME_TEAM_0093 = 302862u;
+
+        /// <summary>队长发起了集合召集，可立即归队。</summary>
+        public const uint GAME_TEAM_0094 = 302863u;
+
+        /// <summary>队员</summary>
+        public const uint GAME_TEAM_0095 = 302864u;
+
+        /// <summary>你已在队伍中。</summary>
+        public const uint GAME_TEAM_0096 = 302865u;
+
+        /// <summary>你已在队伍中，无法申请加入其他队伍。</summary>
+        public const uint GAME_TEAM_0097 = 302866u;
+
+        /// <summary>只有队长可以处理申请。</summary>
+        public const uint GAME_TEAM_0098 = 302867u;
+
+        /// <summary>请先创建队伍。</summary>
+        public const uint GAME_TEAM_0099 = 302868u;
+
+        /// <summary>只有队长可以邀请道友。</summary>
+        public const uint GAME_TEAM_0100 = 302869u;
+
+        /// <summary>对方已在队伍中。</summary>
+        public const uint GAME_TEAM_0101 = 302870u;
+
+        /// <summary>你当前不在队伍中。</summary>
+        public const uint GAME_TEAM_0102 = 302871u;
+
+        /// <summary>只有队长可以切换跑图队形。</summary>
+        public const uint GAME_TEAM_0103 = 302872u;
+
+        /// <summary>只有队长可以发起召集。</summary>
+        public const uint GAME_TEAM_0104 = 302873u;
+
+        /// <summary>召集冷却中，请稍候再试。</summary>
+        public const uint GAME_TEAM_0105 = 302874u;
+
+        /// <summary>队伍信息已过期，请先刷新。</summary>
+        public const uint GAME_TEAM_0106 = 302875u;
+
+        /// <summary>只有队长可以开始战斗。</summary>
+        public const uint GAME_TEAM_0107 = 302876u;
+
+        /// <summary>匹配请求无效。</summary>
+        public const uint GAME_TEAM_0108 = 302877u;
+
+        /// <summary>该匹配模式未开放。</summary>
+        public const uint GAME_TEAM_0109 = 302878u;
+
+        /// <summary>当前服务器尚未开放整队 PVP 匹配。</summary>
+        public const uint GAME_TEAM_0110 = 302879u;
+
+        /// <summary>目标人数不能小于当前队伍人数，且不超过 5 人。</summary>
+        public const uint GAME_TEAM_0111 = 302880u;
+
+        /// <summary>当前服务器未开放队伍补位匹配。</summary>
+        public const uint GAME_TEAM_0112 = 302881u;
+
+        /// <summary>队伍正在匹配 PVP（{0}v{1}），等待真人…</summary>
+        public const uint GAME_TEAM_0113 = 302882u;
+
+        /// <summary>队伍已进入匹配队列（目标 {0} 人），等待补位…</summary>
+        public const uint GAME_TEAM_0114 = 302883u;
+
+        /// <summary>正在同步队伍…</summary>
+        public const uint GAME_TEAM_0115 = 302884u;
+
+        /// <summary>正在读取邀请…</summary>
+        public const uint GAME_TEAM_0116 = 302885u;
+
+        /// <summary>正在创建队伍…</summary>
+        public const uint GAME_TEAM_0117 = 302886u;
+
+        /// <summary>正在提交入队申请…</summary>
+        public const uint GAME_TEAM_0118 = 302887u;
+
+        /// <summary>正在同意申请…</summary>
+        public const uint GAME_TEAM_0119 = 302888u;
+
+        /// <summary>正在拒绝申请…</summary>
+        public const uint GAME_TEAM_0120 = 302889u;
+
+        /// <summary>正在发送邀请…</summary>
+        public const uint GAME_TEAM_0121 = 302890u;
+
+        /// <summary>正在加入队伍…</summary>
+        public const uint GAME_TEAM_0122 = 302891u;
+
+        /// <summary>正在谢绝邀请…</summary>
+        public const uint GAME_TEAM_0123 = 302892u;
+
+        /// <summary>正在离开队伍…</summary>
+        public const uint GAME_TEAM_0124 = 302893u;
+
+        /// <summary>正在请离队员…</summary>
+        public const uint GAME_TEAM_0125 = 302894u;
+
+        /// <summary>正在转让队长…</summary>
+        public const uint GAME_TEAM_0126 = 302895u;
+
+        /// <summary>正在解散队伍…</summary>
+        public const uint GAME_TEAM_0127 = 302896u;
+
+        /// <summary>正在确认论剑战法预设…</summary>
+        public const uint GAME_TEAM_0128 = 302897u;
+
+        /// <summary>正在切换跑图队形…</summary>
+        public const uint GAME_TEAM_0129 = 302898u;
+
+        /// <summary>正在向队员发送召集…</summary>
+        public const uint GAME_TEAM_0130 = 302899u;
+
+        /// <summary>正在发起队伍战斗…</summary>
+        public const uint GAME_TEAM_0131 = 302900u;
+
+        /// <summary>有待确认的组队操作，请先恢复原请求。</summary>
+        public const uint GAME_TEAM_0132 = 302901u;
+
+        /// <summary>无法保存组队原请求，尚未发送。</summary>
+        public const uint GAME_TEAM_0133 = 302902u;
+
+        /// <summary>名单请求状态尚未确认，请重新登录角色后再试。</summary>
+        public const uint GAME_TEAM_0134 = 302903u;
+
+        /// <summary>请选择邀请来源。</summary>
+        public const uint GAME_TEAM_0135 = 302904u;
+
+        /// <summary>名单已清理，请刷新。</summary>
+        public const uint GAME_TEAM_0136 = 302905u;
+
+        /// <summary>请进入角色后查看邀请名单。</summary>
+        public const uint GAME_TEAM_0137 = 302906u;
+
+        /// <summary>搜索内容最多 64 字。</summary>
+        public const uint GAME_TEAM_0138 = 302907u;
+
+        /// <summary>正在读取</summary>
+        public const uint GAME_TEAM_0139 = 302908u;
+
+        /// <summary>名单…</summary>
+        public const uint GAME_TEAM_0140 = 302909u;
+
+        /// <summary>正在读取更多在线道友…</summary>
+        public const uint GAME_TEAM_0141 = 302910u;
+
+        /// <summary>最近聊过天的道友；发出邀请后会确认对方是否在线。</summary>
+        public const uint GAME_TEAM_0142 = 302911u;
+
+        /// <summary>当前视野中的玩家，可刷新名单。</summary>
+        public const uint GAME_TEAM_0143 = 302912u;
+
+        /// <summary>暂未读取到</summary>
+        public const uint GAME_TEAM_0144 = 302913u;
+
+        /// <summary>名单，请刷新重试。</summary>
+        public const uint GAME_TEAM_0145 = 302914u;
+
+        /// <summary>好友名单暂未返回，请刷新重试。</summary>
+        public const uint GAME_TEAM_0146 = 302915u;
+
+        /// <summary>已同步好友在线状态；离线好友暂不可邀请。</summary>
+        public const uint GAME_TEAM_0147 = 302916u;
+
+        /// <summary>在线名单暂未返回，请刷新重试。</summary>
+        public const uint GAME_TEAM_0148 = 302917u;
+
+        /// <summary>当前服务尚未提供在线邀请名单，请更新服务后重试。</summary>
+        public const uint GAME_TEAM_0149 = 302918u;
+
+        /// <summary>在线名单分页未前进，请刷新重试。</summary>
+        public const uint GAME_TEAM_0150 = 302919u;
+
+        /// <summary>已读取同区在线道友，可继续加载。</summary>
+        public const uint GAME_TEAM_0151 = 302920u;
+
+        /// <summary>同区在线名单已读取完毕。</summary>
+        public const uint GAME_TEAM_0152 = 302921u;
+
+        /// <summary>本页暂无匹配道友，请继续加载。</summary>
+        public const uint GAME_TEAM_0153 = 302922u;
+
+        /// <summary>服务器暂未接受名单请求，请稍后刷新重试。</summary>
+        public const uint GAME_TEAM_0154 = 302923u;
+
+        /// <summary>名单服务未完成请求（</summary>
+        public const uint GAME_TEAM_0155 = 302924u;
+
+        /// <summary>），请稍后刷新重试。</summary>
+        public const uint GAME_TEAM_0156 = 302925u;
+
+        /// <summary>未找到匹配的道友。</summary>
+        public const uint GAME_TEAM_0157 = 302926u;
+
+        /// <summary>暂无聊天玩家；请先打开聊天频道读取消息。</summary>
+        public const uint GAME_TEAM_0158 = 302927u;
+
+        /// <summary>当前视野中没有其他玩家。</summary>
+        public const uint GAME_TEAM_0159 = 302928u;
+
+        /// <summary>好友名单为空。</summary>
+        public const uint GAME_TEAM_0160 = 302929u;
+
+        /// <summary>当前没有可邀请的在线道友。</summary>
+        public const uint GAME_TEAM_0161 = 302930u;
+
+        /// <summary>好友</summary>
+        public const uint GAME_TEAM_0162 = 302931u;
+
+        /// <summary>周围玩家</summary>
+        public const uint GAME_TEAM_0163 = 302932u;
+
+        /// <summary>聊天玩家</summary>
+        public const uint GAME_TEAM_0164 = 302933u;
+
+        /// <summary>在线玩家</summary>
+        public const uint GAME_TEAM_0165 = 302934u;
+
+        /// <summary>组队服务尚未连接</summary>
+        public const uint GAME_TEAM_0166 = 302935u;
+
+        /// <summary>组队服务暂不可用</summary>
+        public const uint GAME_TEAM_0167 = 302936u;
+
+        /// <summary>正在刷新组队信息…</summary>
+        public const uint GAME_TEAM_0168 = 302937u;
+
+        /// <summary>请求失败，请重试</summary>
+        public const uint GAME_TEAM_0169 = 302938u;
+
+        /// <summary>请求超时，请重试</summary>
+        public const uint GAME_TEAM_0170 = 302939u;
+
+        /// <summary>雁行两翼</summary>
+        public const uint GAME_TEAM_0171 = 302940u;
+
+        /// <summary>五行聚阵</summary>
+        public const uint GAME_TEAM_0172 = 302941u;
+
+        /// <summary>长蛇纵队</summary>
+        public const uint GAME_TEAM_0173 = 302942u;
+
+        /// <summary>雁行</summary>
+        public const uint GAME_TEAM_0174 = 302943u;
+
+        /// <summary>五行</summary>
+        public const uint GAME_TEAM_0175 = 302944u;
+
+        /// <summary>长蛇</summary>
+        public const uint GAME_TEAM_0176 = 302945u;
+
+
+        // ── Game_Tournament ──
+
+        /// <summary>请进入角色后再参与群仙问道赛。</summary>
+        public const uint GAME_TOURNAMENT_0001 = 302946u;
+
+        /// <summary>正在同步群仙问道赛信息…</summary>
+        public const uint GAME_TOURNAMENT_0002 = 302947u;
+
+        /// <summary>正在拉取全服积分榜与对阵树…</summary>
+        public const uint GAME_TOURNAMENT_0003 = 302948u;
+
+        /// <summary>读取赛事总览失败</summary>
+        public const uint GAME_TOURNAMENT_0004 = 302949u;
+
+        /// <summary>请输入 2 至 12 字战队名称。</summary>
+        public const uint GAME_TOURNAMENT_0005 = 302950u;
+
+        /// <summary>所选道家战旗编号无效，请重新择选。</summary>
+        public const uint GAME_TOURNAMENT_0006 = 302951u;
+
+        /// <summary>正在创建战队…</summary>
+        public const uint GAME_TOURNAMENT_0007 = 302952u;
+
+        /// <summary>战队创建成功，快去邀请同伴吧。</summary>
+        public const uint GAME_TOURNAMENT_0008 = 302953u;
+
+        /// <summary>创建战队失败</summary>
+        public const uint GAME_TOURNAMENT_0009 = 302954u;
+
+        /// <summary>请输入有效的受邀玩家编号。</summary>
+        public const uint GAME_TOURNAMENT_0010 = 302955u;
+
+        /// <summary>正在发送战队邀请…</summary>
+        public const uint GAME_TOURNAMENT_0011 = 302956u;
+
+        /// <summary>战队邀请已发出。</summary>
+        public const uint GAME_TOURNAMENT_0012 = 302957u;
+
+        /// <summary>发送邀请失败</summary>
+        public const uint GAME_TOURNAMENT_0013 = 302958u;
+
+        /// <summary>无效的战队邀请。</summary>
+        public const uint GAME_TOURNAMENT_0014 = 302959u;
+
+        /// <summary>正在加入战队…</summary>
+        public const uint GAME_TOURNAMENT_0015 = 302960u;
+
+        /// <summary>正在处理邀请…</summary>
+        public const uint GAME_TOURNAMENT_0016 = 302961u;
+
+        /// <summary>已加入战队。</summary>
+        public const uint GAME_TOURNAMENT_0017 = 302962u;
+
+        /// <summary>已拒绝邀请。</summary>
+        public const uint GAME_TOURNAMENT_0018 = 302963u;
+
+        /// <summary>处理邀请失败</summary>
+        public const uint GAME_TOURNAMENT_0019 = 302964u;
+
+        /// <summary>正在移出队员…</summary>
+        public const uint GAME_TOURNAMENT_0020 = 302965u;
+
+        /// <summary>正在离开战队…</summary>
+        public const uint GAME_TOURNAMENT_0021 = 302966u;
+
+        /// <summary>战队已解散。</summary>
+        public const uint GAME_TOURNAMENT_0022 = 302967u;
+
+        /// <summary>已移出该队员。</summary>
+        public const uint GAME_TOURNAMENT_0023 = 302968u;
+
+        /// <summary>已离开战队。</summary>
+        public const uint GAME_TOURNAMENT_0024 = 302969u;
+
+        /// <summary>移出队员失败</summary>
+        public const uint GAME_TOURNAMENT_0025 = 302970u;
+
+        /// <summary>退队失败</summary>
+        public const uint GAME_TOURNAMENT_0026 = 302971u;
+
+        /// <summary>请勾选完整首发阵容。</summary>
+        public const uint GAME_TOURNAMENT_0027 = 302972u;
+
+        /// <summary>正在保存首发阵容…</summary>
+        public const uint GAME_TOURNAMENT_0028 = 302973u;
+
+        /// <summary>首发阵容已更新。</summary>
+        public const uint GAME_TOURNAMENT_0029 = 302974u;
+
+        /// <summary>更新阵容失败</summary>
+        public const uint GAME_TOURNAMENT_0030 = 302975u;
+
+        /// <summary>正在锁定赛季报名…</summary>
+        public const uint GAME_TOURNAMENT_0031 = 302976u;
+
+        /// <summary>战队已锁定报名，预祝旗开得胜。</summary>
+        public const uint GAME_TOURNAMENT_0032 = 302977u;
+
+        /// <summary>锁定报名失败</summary>
+        public const uint GAME_TOURNAMENT_0033 = 302978u;
+
+        /// <summary>拉取全服榜失败</summary>
+        public const uint GAME_TOURNAMENT_0034 = 302979u;
+
+        /// <summary>正在提交赛前备战…</summary>
+        public const uint GAME_TOURNAMENT_0035 = 302980u;
+
+        /// <summary>对手已就绪，正在进入全服赛场…</summary>
+        public const uint GAME_TOURNAMENT_0036 = 302981u;
+
+        /// <summary>备战已就绪，正在等待对手入场…</summary>
+        public const uint GAME_TOURNAMENT_0037 = 302982u;
+
+        /// <summary>发起锦标赛对局失败</summary>
+        public const uint GAME_TOURNAMENT_0038 = 302983u;
+
+        /// <summary>请选择一支已报名战队。</summary>
+        public const uint GAME_TOURNAMENT_0039 = 302984u;
+
+        /// <summary>正在送出免费助威…</summary>
+        public const uint GAME_TOURNAMENT_0040 = 302985u;
+
+        /// <summary>免费助威成功。</summary>
+        public const uint GAME_TOURNAMENT_0041 = 302986u;
+
+        /// <summary>助威失败</summary>
+        public const uint GAME_TOURNAMENT_0042 = 302987u;
+
+        /// <summary>正在领取赛季奖励…</summary>
+        public const uint GAME_TOURNAMENT_0043 = 302988u;
+
+        /// <summary>赛季奖励已发至邮箱，请前往查收。</summary>
+        public const uint GAME_TOURNAMENT_0044 = 302989u;
+
+        /// <summary>领取赛季奖励失败</summary>
+        public const uint GAME_TOURNAMENT_0045 = 302990u;
+
+        /// <summary>无效的喝彩选项。</summary>
+        public const uint GAME_TOURNAMENT_0046 = 302991u;
+
+        /// <summary>发送观战喝彩失败</summary>
+        public const uint GAME_TOURNAMENT_0047 = 302992u;
+
+        /// <summary>正在更换战队战旗…</summary>
+        public const uint GAME_TOURNAMENT_0048 = 302993u;
+
+        /// <summary>战队战旗已更换。</summary>
+        public const uint GAME_TOURNAMENT_0049 = 302994u;
+
+        /// <summary>更换战队战旗失败</summary>
+        public const uint GAME_TOURNAMENT_0050 = 302995u;
+
+        /// <summary>正在发起零积分热身约战…</summary>
+        public const uint GAME_TOURNAMENT_0051 = 302996u;
+
+        /// <summary>热身对手已就绪，正在进入零积分演武场…</summary>
+        public const uint GAME_TOURNAMENT_0052 = 302997u;
+
+        /// <summary>已向战队 #{0} 发起零积分热身约战，等待对方应战…</summary>
+        public const uint GAME_TOURNAMENT_0053 = 302998u;
+
+        /// <summary>已进入零积分热身池，等待同道应战…</summary>
+        public const uint GAME_TOURNAMENT_0054 = 302999u;
+
+        /// <summary>发起热身约战失败</summary>
+        public const uint GAME_TOURNAMENT_0055 = 303000u;
+
+        /// <summary>请选择有效的淘汰赛对局与战队。</summary>
+        public const uint GAME_TOURNAMENT_0056 = 303001u;
+
+        /// <summary>正在提交免费预测…</summary>
+        public const uint GAME_TOURNAMENT_0057 = 303002u;
+
+        /// <summary>免费预测已记录，静待赛果揭晓。</summary>
+        public const uint GAME_TOURNAMENT_0058 = 303003u;
+
+        /// <summary>提交免费预测失败</summary>
+        public const uint GAME_TOURNAMENT_0059 = 303004u;
+
+        /// <summary>正在拉取神机问道榜…</summary>
+        public const uint GAME_TOURNAMENT_0060 = 303005u;
+
+        /// <summary>拉取神机问道榜失败</summary>
+        public const uint GAME_TOURNAMENT_0061 = 303006u;
+
+        /// <summary>请选择有效的淘汰赛对局与五行灵脉。</summary>
+        public const uint GAME_TOURNAMENT_0062 = 303007u;
+
+        /// <summary>正在提交灵脉禁选…</summary>
+        public const uint GAME_TOURNAMENT_0063 = 303008u;
+
+        /// <summary>已禁选{0}，BO3 灵脉序列已更新。</summary>
+        public const uint GAME_TOURNAMENT_0064 = 303009u;
+
+        /// <summary>提交灵脉禁选失败</summary>
+        public const uint GAME_TOURNAMENT_0065 = 303010u;
+
+        /// <summary>正在拉取本季名局录…</summary>
+        public const uint GAME_TOURNAMENT_0066 = 303011u;
+
+        /// <summary>拉取本季名局录失败</summary>
+        public const uint GAME_TOURNAMENT_0067 = 303012u;
+
+        /// <summary>群仙问道赛暂未开启，敬请期待。</summary>
+        public const uint GAME_TOURNAMENT_0068 = 303013u;
+
+        /// <summary>当前赛季阶段不支持此操作，请刷新赛事状态。</summary>
+        public const uint GAME_TOURNAMENT_0069 = 303014u;
+
+        /// <summary>战队名称不合规或本赛季已被占用，请更换 2–12 字名称。</summary>
+        public const uint GAME_TOURNAMENT_0070 = 303015u;
+
+        /// <summary>本赛季每人仅限加入一支战队。</summary>
+        public const uint GAME_TOURNAMENT_0071 = 303016u;
+
+        /// <summary>未找到目标战队或已解散。</summary>
+        public const uint GAME_TOURNAMENT_0072 = 303017u;
+
+        /// <summary>只有战队队长可执行此操作。</summary>
+        public const uint GAME_TOURNAMENT_0073 = 303018u;
+
+        /// <summary>战队名册人数已满。</summary>
+        public const uint GAME_TOURNAMENT_0074 = 303019u;
+
+        /// <summary>战队已锁定本赛季报名，不可变更名册成员。</summary>
+        public const uint GAME_TOURNAMENT_0075 = 303020u;
+
+        /// <summary>该战队邀请不存在或已过期。</summary>
+        public const uint GAME_TOURNAMENT_0076 = 303021u;
+
+        /// <summary>战队人数不足首发要求，请先邀请同伴加入。</summary>
+        public const uint GAME_TOURNAMENT_0077 = 303022u;
+
+        /// <summary>出战首发阵容人数或成员不合法，请重新选择。</summary>
+        public const uint GAME_TOURNAMENT_0078 = 303023u;
+
+        /// <summary>本季海选场次已打满，静待全服淘汰赛开启。</summary>
+        public const uint GAME_TOURNAMENT_0079 = 303024u;
+
+        /// <summary>当前暂无可开战的赛程或对手尚未就绪。</summary>
+        public const uint GAME_TOURNAMENT_0080 = 303025u;
+
+        /// <summary>本赛季免费助威机会已使用（每人每季 1 票）。</summary>
+        public const uint GAME_TOURNAMENT_0081 = 303026u;
+
+        /// <summary>暂无可领取的赛季奖励或奖励已发放。</summary>
+        public const uint GAME_TOURNAMENT_0082 = 303027u;
+
+        /// <summary>喝彩过于频繁，请稍候片刻再为道友加油。</summary>
+        public const uint GAME_TOURNAMENT_0083 = 303028u;
+
+        /// <summary>当前对局不支持该喝彩选项，请稍后重试。</summary>
+        public const uint GAME_TOURNAMENT_0084 = 303029u;
+
+        /// <summary>该场淘汰赛已开战或已封盘，暂不可更改预测。</summary>
+        public const uint GAME_TOURNAMENT_0085 = 303030u;
+
+        /// <summary>预测目标须为本场对阵双方之一。</summary>
+        public const uint GAME_TOURNAMENT_0086 = 303031u;
+
+        /// <summary>当前阶段暂不支持热身约战，请确认处于报名或海选期且人数达标。</summary>
+        public const uint GAME_TOURNAMENT_0087 = 303032u;
+
+        /// <summary>赛事服务暂时繁忙，请稍后再试。</summary>
+        public const uint GAME_TOURNAMENT_0088 = 303033u;
+
+        /// <summary>锦标赛请求未完成（tip={0}），请稍后重试。</summary>
+        public const uint GAME_TOURNAMENT_0089 = 303034u;
+
+        /// <summary>赛季报名</summary>
+        public const uint GAME_TOURNAMENT_0090 = 303035u;
+
+        /// <summary>宽窗海选</summary>
+        public const uint GAME_TOURNAMENT_0091 = 303036u;
+
+        /// <summary>全服淘汰赛</summary>
+        public const uint GAME_TOURNAMENT_0092 = 303037u;
+
+        /// <summary>封榜发奖</summary>
+        public const uint GAME_TOURNAMENT_0093 = 303038u;
+
+        /// <summary>未开启</summary>
+        public const uint GAME_TOURNAMENT_0094 = 303039u;
+
+        /// <summary>筹备中</summary>
+        public const uint GAME_TOURNAMENT_0095 = 303040u;
+
+        /// <summary>已锁定报名</summary>
+        public const uint GAME_TOURNAMENT_0096 = 303041u;
+
+        /// <summary>已止步</summary>
+        public const uint GAME_TOURNAMENT_0097 = 303042u;
+
+        /// <summary>全服总冠军</summary>
+        public const uint GAME_TOURNAMENT_0098 = 303043u;
+
+        /// <summary>已解散</summary>
+        public const uint GAME_TOURNAMENT_0099 = 303044u;
+
+        /// <summary>未入队</summary>
+        public const uint GAME_TOURNAMENT_0100 = 303045u;
+
+        /// <summary>队长</summary>
+        public const uint GAME_TOURNAMENT_0101 = 303046u;
+
+        /// <summary>首发</summary>
+        public const uint GAME_TOURNAMENT_0102 = 303047u;
+
+        /// <summary>替补</summary>
+        public const uint GAME_TOURNAMENT_0103 = 303048u;
+
+        /// <summary>成员</summary>
+        public const uint GAME_TOURNAMENT_0104 = 303049u;
+
+        /// <summary>等待就绪</summary>
+        public const uint GAME_TOURNAMENT_0105 = 303050u;
+
+        /// <summary>备战中</summary>
+        public const uint GAME_TOURNAMENT_0106 = 303051u;
+
+        /// <summary>激战中</summary>
+        public const uint GAME_TOURNAMENT_0107 = 303052u;
+
+        /// <summary>已决出</summary>
+        public const uint GAME_TOURNAMENT_0108 = 303053u;
+
+        /// <summary>轮空晋级</summary>
+        public const uint GAME_TOURNAMENT_0109 = 303054u;
+
+        /// <summary>超时裁决</summary>
+        public const uint GAME_TOURNAMENT_0110 = 303055u;
+
+        /// <summary>局间换阵</summary>
+        public const uint GAME_TOURNAMENT_0111 = 303056u;
+
+        /// <summary>待开赛</summary>
+        public const uint GAME_TOURNAMENT_0112 = 303057u;
+
+        /// <summary>金锐</summary>
+        public const uint GAME_TOURNAMENT_0113 = 303058u;
+
+        /// <summary>金锐灵脉</summary>
+        public const uint GAME_TOURNAMENT_0114 = 303059u;
+
+        /// <summary>全体暴击率 +5%，破防直伤 +4%</summary>
+        public const uint GAME_TOURNAMENT_0115 = 303060u;
+
+        /// <summary>木生</summary>
+        public const uint GAME_TOURNAMENT_0116 = 303061u;
+
+        /// <summary>木生灵脉</summary>
+        public const uint GAME_TOURNAMENT_0117 = 303062u;
+
+        /// <summary>全体治疗与护盾效果 +10%</summary>
+        public const uint GAME_TOURNAMENT_0118 = 303063u;
+
+        /// <summary>水润</summary>
+        public const uint GAME_TOURNAMENT_0119 = 303064u;
+
+        /// <summary>水润灵脉</summary>
+        public const uint GAME_TOURNAMENT_0120 = 303065u;
+
+        /// <summary>每回合初恢复 5% 法力，控制抗性 +8%</summary>
+        public const uint GAME_TOURNAMENT_0121 = 303066u;
+
+        /// <summary>火炽</summary>
+        public const uint GAME_TOURNAMENT_0122 = 303067u;
+
+        /// <summary>火炽灵脉</summary>
+        public const uint GAME_TOURNAMENT_0123 = 303068u;
+
+        /// <summary>全体技能与普攻伤害 +6%</summary>
+        public const uint GAME_TOURNAMENT_0124 = 303069u;
+
+        /// <summary>土厚</summary>
+        public const uint GAME_TOURNAMENT_0125 = 303070u;
+
+        /// <summary>土厚灵脉</summary>
+        public const uint GAME_TOURNAMENT_0126 = 303071u;
+
+        /// <summary>全体受击伤害 -5%，首回合开场护盾 +8%</summary>
+        public const uint GAME_TOURNAMENT_0127 = 303072u;
+
+        /// <summary>无脉</summary>
+        public const uint GAME_TOURNAMENT_0128 = 303073u;
+
+        /// <summary>常规赛场</summary>
+        public const uint GAME_TOURNAMENT_0129 = 303074u;
+
+        /// <summary>本场未启用五行灵脉加成</summary>
+        public const uint GAME_TOURNAMENT_0130 = 303075u;
+
+        /// <summary>道友加油</summary>
+        public const uint GAME_TOURNAMENT_0131 = 303076u;
+
+        /// <summary>稳住阵脚</summary>
+        public const uint GAME_TOURNAMENT_0132 = 303077u;
+
+        /// <summary>妙法天成</summary>
+        public const uint GAME_TOURNAMENT_0133 = 303078u;
+
+        /// <summary>配合无间</summary>
+        public const uint GAME_TOURNAMENT_0134 = 303079u;
+
+        /// <summary>逆转乾坤</summary>
+        public const uint GAME_TOURNAMENT_0135 = 303080u;
+
+        /// <summary>一战封神</summary>
+        public const uint GAME_TOURNAMENT_0136 = 303081u;
+
+        /// <summary>海选赛</summary>
+        public const uint GAME_TOURNAMENT_0137 = 303082u;
+
+        /// <summary>淘汰赛</summary>
+        public const uint GAME_TOURNAMENT_0138 = 303083u;
+
+        /// <summary>热身演练</summary>
+        public const uint GAME_TOURNAMENT_0139 = 303084u;
+
+        /// <summary>赛程</summary>
+        public const uint GAME_TOURNAMENT_0140 = 303085u;
+
+        /// <summary>青剑</summary>
+        public const uint GAME_TOURNAMENT_0141 = 303086u;
+
+        /// <summary>太极</summary>
+        public const uint GAME_TOURNAMENT_0142 = 303087u;
+
+        /// <summary>极</summary>
+        public const uint GAME_TOURNAMENT_0143 = 303088u;
+
+        /// <summary>丹炉</summary>
+        public const uint GAME_TOURNAMENT_0144 = 303089u;
+
+        /// <summary>炉</summary>
+        public const uint GAME_TOURNAMENT_0145 = 303090u;
+
+        /// <summary>青莲</summary>
+        public const uint GAME_TOURNAMENT_0146 = 303091u;
+
+        /// <summary>莲</summary>
+        public const uint GAME_TOURNAMENT_0147 = 303092u;
+
+        /// <summary>玄鹤</summary>
+        public const uint GAME_TOURNAMENT_0148 = 303093u;
+
+        /// <summary>鹤</summary>
+        public const uint GAME_TOURNAMENT_0149 = 303094u;
+
+        /// <summary>雷印</summary>
+        public const uint GAME_TOURNAMENT_0150 = 303095u;
+
+        /// <summary>雷</summary>
+        public const uint GAME_TOURNAMENT_0151 = 303096u;
+
+        /// <summary>八卦</summary>
+        public const uint GAME_TOURNAMENT_0152 = 303097u;
+
+        /// <summary>卦</summary>
+        public const uint GAME_TOURNAMENT_0153 = 303098u;
+
+        /// <summary>云鼎</summary>
+        public const uint GAME_TOURNAMENT_0154 = 303099u;
+
+        /// <summary>鼎</summary>
+        public const uint GAME_TOURNAMENT_0155 = 303100u;
+
+        /// <summary>猜中</summary>
+        public const uint GAME_TOURNAMENT_0156 = 303101u;
+
+        /// <summary>未中</summary>
+        public const uint GAME_TOURNAMENT_0157 = 303102u;
+
+        /// <summary>待结算</summary>
+        public const uint GAME_TOURNAMENT_0158 = 303103u;
+
+        /// <summary>初</summary>
+        public const uint GAME_TOURNAMENT_0159 = 303104u;
+
+        /// <summary>本季海选完赛达标</summary>
+        public const uint GAME_TOURNAMENT_0160 = 303105u;
+
+        /// <summary>连胜破竹</summary>
+        public const uint GAME_TOURNAMENT_0161 = 303106u;
+
+        /// <summary>本季海选累计 3 胜及以上</summary>
+        public const uint GAME_TOURNAMENT_0162 = 303107u;
+
+        /// <summary>不败金身</summary>
+        public const uint GAME_TOURNAMENT_0163 = 303108u;
+
+        /// <summary>稳</summary>
+        public const uint GAME_TOURNAMENT_0164 = 303109u;
+
+        /// <summary>本季海选完赛 ≥3 场且 0 负</summary>
+        public const uint GAME_TOURNAMENT_0165 = 303110u;
+
+        /// <summary>逆</summary>
+        public const uint GAME_TOURNAMENT_0166 = 303111u;
+
+        /// <summary>赢下打满 3 局的 BO3 淘汰赛</summary>
+        public const uint GAME_TOURNAMENT_0167 = 303112u;
+
+        /// <summary>零封强敌</summary>
+        public const uint GAME_TOURNAMENT_0168 = 303113u;
+
+        /// <summary>封</summary>
+        public const uint GAME_TOURNAMENT_0169 = 303114u;
+
+        /// <summary>淘汰赛 BO3 以 2:0 零封对手</summary>
+        public const uint GAME_TOURNAMENT_0170 = 303115u;
+
+        /// <summary>问鼎群仙</summary>
+        public const uint GAME_TOURNAMENT_0171 = 303116u;
+
+        /// <summary>夺得本赛季全服总冠军</summary>
+        public const uint GAME_TOURNAMENT_0172 = 303117u;
+
+        /// <summary>总决赛巅峰局</summary>
+        public const uint GAME_TOURNAMENT_0173 = 303118u;
+
+        /// <summary>决胜三局激战</summary>
+        public const uint GAME_TOURNAMENT_0174 = 303119u;
+
+        /// <summary>季军争夺战</summary>
+        public const uint GAME_TOURNAMENT_0175 = 303120u;
+
+        /// <summary>高光问鼎局</summary>
+        public const uint GAME_TOURNAMENT_0176 = 303121u;
+
+        /// <summary>本季名局</summary>
+        public const uint GAME_TOURNAMENT_0177 = 303122u;
+
+        /// <summary>战功 {0} · 输出 {1:N0} · 治疗 {2:N0} · 硬控 {3} 次</summary>
+        public const uint GAME_TOURNAMENT_0178 = 303123u;
+
+        /// <summary>全服亚军</summary>
+        public const uint GAME_TOURNAMENT_0179 = 303124u;
+
+        /// <summary>全服季军</summary>
+        public const uint GAME_TOURNAMENT_0180 = 303125u;
+
+        /// <summary>全服四强</summary>
+        public const uint GAME_TOURNAMENT_0181 = 303126u;
+
+        /// <summary>全服八强</summary>
+        public const uint GAME_TOURNAMENT_0182 = 303127u;
+
+        /// <summary>全服十六强</summary>
+        public const uint GAME_TOURNAMENT_0183 = 303128u;
+
+        /// <summary>参赛保底</summary>
+        public const uint GAME_TOURNAMENT_0184 = 303129u;
+
+        /// <summary>免费助威命中</summary>
+        public const uint GAME_TOURNAMENT_0185 = 303130u;
+
+        /// <summary>神机问道纪念</summary>
+        public const uint GAME_TOURNAMENT_0186 = 303131u;
+
+        /// <summary>赛季奖励</summary>
+        public const uint GAME_TOURNAMENT_0187 = 303132u;
+
+        /// <summary>可领取</summary>
+        public const uint GAME_TOURNAMENT_0188 = 303133u;
+
+        /// <summary>已发至邮箱</summary>
+        public const uint GAME_TOURNAMENT_0189 = 303134u;
+
+        /// <summary>待核查</summary>
+        public const uint GAME_TOURNAMENT_0190 = 303135u;
+
+        /// <summary>未结算</summary>
+        public const uint GAME_TOURNAMENT_0191 = 303136u;
+
+        /// <summary>全服总决赛</summary>
+        public const uint GAME_TOURNAMENT_0192 = 303137u;
+
+        /// <summary>半决赛</summary>
+        public const uint GAME_TOURNAMENT_0193 = 303138u;
+
+        /// <summary>八强赛</summary>
+        public const uint GAME_TOURNAMENT_0194 = 303139u;
+
+        /// <summary>十六强赛</summary>
+        public const uint GAME_TOURNAMENT_0195 = 303140u;
+
+        /// <summary>第 {0} 轮</summary>
+        public const uint GAME_TOURNAMENT_0196 = 303141u;
+
+        /// <summary>{0}天{1}小时</summary>
+        public const uint GAME_TOURNAMENT_0197 = 303142u;
+
+        /// <summary>{0}小时{1:00}分</summary>
+        public const uint GAME_TOURNAMENT_0198 = 303143u;
+
+        /// <summary>0胜 0平 0负 · 0分</summary>
+        public const uint GAME_TOURNAMENT_0199 = 303144u;
+
+        /// <summary>{0}胜 {1}平 {2}负 · {3}分</summary>
+        public const uint GAME_TOURNAMENT_0200 = 303145u;
+
+        /// <summary>最多选择 {0} 名首发成员，请先取消一位再替换。</summary>
+        public const uint GAME_TOURNAMENT_0201 = 303146u;
+
+        /// <summary>敬请期待</summary>
+        public const uint GAME_TOURNAMENT_0202 = 303147u;
+
+        /// <summary>赛事尚未开启</summary>
+        public const uint GAME_TOURNAMENT_0203 = 303148u;
+
+        /// <summary>创建战队</summary>
+        public const uint GAME_TOURNAMENT_0204 = 303149u;
+
+        /// <summary>每人每赛季仅限加入 1 支战队</summary>
+        public const uint GAME_TOURNAMENT_0205 = 303150u;
+
+        /// <summary>领取赛季奖励</summary>
+        public const uint GAME_TOURNAMENT_0206 = 303151u;
+
+        /// <summary>免费助威或赛季奖励待领取</summary>
+        public const uint GAME_TOURNAMENT_0207 = 303152u;
+
+        /// <summary>本季报名已截止</summary>
+        public const uint GAME_TOURNAMENT_0208 = 303153u;
+
+        /// <summary>可在全服榜与对阵树免费助威并围观赛事</summary>
+        public const uint GAME_TOURNAMENT_0209 = 303154u;
+
+        /// <summary>报名已锁定</summary>
+        public const uint GAME_TOURNAMENT_0210 = 303155u;
+
+        /// <summary>锁定后本赛季不可更换队员，静待海选开赛</summary>
+        public const uint GAME_TOURNAMENT_0211 = 303156u;
+
+        /// <summary>等待队长确认报名</summary>
+        public const uint GAME_TOURNAMENT_0212 = 303157u;
+
+        /// <summary>可进入「我的战队」查看名册与首发阵容</summary>
+        public const uint GAME_TOURNAMENT_0213 = 303158u;
+
+        /// <summary>还差 {0} 名队员</summary>
+        public const uint GAME_TOURNAMENT_0214 = 303159u;
+
+        /// <summary>需满 {0} 名队员方可锁定报名</summary>
+        public const uint GAME_TOURNAMENT_0215 = 303160u;
+
+        /// <summary>确认锁定报名</summary>
+        public const uint GAME_TOURNAMENT_0216 = 303161u;
+
+        /// <summary>名册达标，锁定后代表战队出战本季群仙问道赛</summary>
+        public const uint GAME_TOURNAMENT_0217 = 303162u;
+
+        /// <summary>未完成报名锁定</summary>
+        public const uint GAME_TOURNAMENT_0218 = 303163u;
+
+        /// <summary>本季未能进入海选，可继续观战与免费助威</summary>
+        public const uint GAME_TOURNAMENT_0219 = 303164u;
+
+        /// <summary>本季海选 {0}/{1} 已打满</summary>
+        public const uint GAME_TOURNAMENT_0220 = 303165u;
+
+        /// <summary>静待全服淘汰赛开启</summary>
+        public const uint GAME_TOURNAMENT_0221 = 303166u;
+
+        /// <summary>战队等待对手就绪</summary>
+        public const uint GAME_TOURNAMENT_0222 = 303167u;
+
+        /// <summary>已进入海选配对队列，对手就绪后自动拉入跨服房间</summary>
+        public const uint GAME_TOURNAMENT_0223 = 303168u;
+
+        /// <summary>当前阵容预览</summary>
+        public const uint GAME_TOURNAMENT_0224 = 303169u;
+
+        /// <summary>海选剩余 {0} 场，由队长发起海选匹配</summary>
+        public const uint GAME_TOURNAMENT_0225 = 303170u;
+
+        /// <summary>发起海选匹配（剩 {0} 场）</summary>
+        public const uint GAME_TOURNAMENT_0226 = 303171u;
+
+        /// <summary>7 天宽窗，随时约齐队友开战</summary>
+        public const uint GAME_TOURNAMENT_0227 = 303172u;
+
+        /// <summary>淘汰赛激战中</summary>
+        public const uint GAME_TOURNAMENT_0228 = 303173u;
+
+        /// <summary>本队对阵正在进行中</summary>
+        public const uint GAME_TOURNAMENT_0229 = 303174u;
+
+        /// <summary>查看局间灵脉</summary>
+        public const uint GAME_TOURNAMENT_0230 = 303175u;
+
+        /// <summary>局间换阵备战</summary>
+        public const uint GAME_TOURNAMENT_0231 = 303176u;
+
+        /// <summary>本队已确认第 {0} 局阵容（{1}），静候倒计时或对手确认</summary>
+        public const uint GAME_TOURNAMENT_0232 = 303177u;
+
+        /// <summary>第 {0} 局即将开战（{1}），可按新灵脉调整首发替补</summary>
+        public const uint GAME_TOURNAMENT_0233 = 303178u;
+
+        /// <summary>本队已完成备战，对手就绪后即刻开战</summary>
+        public const uint GAME_TOURNAMENT_0234 = 303179u;
+
+        /// <summary>等待队长备战</summary>
+        public const uint GAME_TOURNAMENT_0235 = 303180u;
+
+        /// <summary>淘汰赛由队长确认出战阵容并开战</summary>
+        public const uint GAME_TOURNAMENT_0236 = 303181u;
+
+        /// <summary>进入淘汰赛备战</summary>
+        public const uint GAME_TOURNAMENT_0237 = 303182u;
+
+        /// <summary>确认本场出战阵容，双方就绪立即拉入房间</summary>
+        public const uint GAME_TOURNAMENT_0238 = 303183u;
+
+        /// <summary>当前无待开场次</summary>
+        public const uint GAME_TOURNAMENT_0239 = 303184u;
+
+        /// <summary>可前往对阵树围观全服淘汰赛</summary>
+        public const uint GAME_TOURNAMENT_0240 = 303185u;
+
+        /// <summary>奖励将幂等发往邮箱并解锁荣誉称号/徽章</summary>
+        public const uint GAME_TOURNAMENT_0241 = 303186u;
+
+        /// <summary>奖励已发至邮箱</summary>
+        public const uint GAME_TOURNAMENT_0242 = 303187u;
+
+        /// <summary>本季已封榜结算</summary>
+        public const uint GAME_TOURNAMENT_0243 = 303188u;
+
+        /// <summary>请前往仙笺邮箱查收绑定道具与银两</summary>
+        public const uint GAME_TOURNAMENT_0244 = 303189u;
+
+        /// <summary>可在冠军殿堂查看本季荣耀</summary>
+        public const uint GAME_TOURNAMENT_0245 = 303190u;
+
+        /// <summary>全服战队赛</summary>
+        public const uint GAME_TOURNAMENT_0246 = 303191u;
+
+        /// <summary>收到 {0} 条邀请</summary>
+        public const uint GAME_TOURNAMENT_0247 = 303192u;
+
+        /// <summary>报名中 · 剩 {0}</summary>
+        public const uint GAME_TOURNAMENT_0248 = 303193u;
+
+        /// <summary>报名进行中</summary>
+        public const uint GAME_TOURNAMENT_0249 = 303194u;
+
+        /// <summary>海选 {0}/{1} 场</summary>
+        public const uint GAME_TOURNAMENT_0250 = 303195u;
+
+        /// <summary>海选积分赛 · 随时开战</summary>
+        public const uint GAME_TOURNAMENT_0251 = 303196u;
+
+        /// <summary>淘汰赛 · 局间换阵中</summary>
+        public const uint GAME_TOURNAMENT_0252 = 303197u;
+
+        /// <summary>淘汰赛 · 直播围观中</summary>
+        public const uint GAME_TOURNAMENT_0253 = 303198u;
+
+        /// <summary>本季封榜 · 可领奖</summary>
+        public const uint GAME_TOURNAMENT_0254 = 303199u;
+
+        /// <summary>本季总冠军诞生</summary>
+        public const uint GAME_TOURNAMENT_0255 = 303200u;
+
+        /// <summary>当前赛季</summary>
+        public const uint GAME_TOURNAMENT_0256 = 303201u;
+
+        /// <summary>第 {0} 赛季</summary>
+        public const uint GAME_TOURNAMENT_0257 = 303202u;
+
+
+        // ── Game_TravelPass ──
+
+        /// <summary>当前服务器尚未开放游历手记。</summary>
+        public const uint GAME_TRAVELPASS_0001 = 303203u;
+
+        /// <summary>正在同步游历手记进度…</summary>
+        public const uint GAME_TRAVELPASS_0002 = 303204u;
+
+        /// <summary>正在解锁典藏手记…</summary>
+        public const uint GAME_TRAVELPASS_0003 = 303205u;
+
+        /// <summary>正在领取游历奖励…</summary>
+        public const uint GAME_TRAVELPASS_0004 = 303206u;
+
+        /// <summary>正在切换游历纪念外显…</summary>
+        public const uint GAME_TRAVELPASS_0005 = 303207u;
+
+        /// <summary>网络异常，操作结果未知。请重新连接或重登后核对进度与背包。</summary>
+        public const uint GAME_TRAVELPASS_0006 = 303208u;
+
+        /// <summary>已解锁典藏手记（永不过期），可随时领取已达成档位奖励！</summary>
+        public const uint GAME_TRAVELPASS_0007 = 303209u;
+
+        /// <summary>已领取 {0} 档游历奖励（绑定道具已入背包）。</summary>
+        public const uint GAME_TRAVELPASS_0008 = 303210u;
+
+        /// <summary>已领取游历奖励（绑定道具已入背包）。</summary>
+        public const uint GAME_TRAVELPASS_0009 = 303211u;
+
+        /// <summary>已卸下纪念头像框。</summary>
+        public const uint GAME_TRAVELPASS_0010 = 303212u;
+
+        /// <summary>已卸下纪念称谓。</summary>
+        public const uint GAME_TRAVELPASS_0011 = 303213u;
+
+        /// <summary>已佩戴「{0}」。</summary>
+        public const uint GAME_TRAVELPASS_0012 = 303214u;
+
+        /// <summary>游历手记服务暂时繁忙，请稍后重试。</summary>
+        public const uint GAME_TRAVELPASS_0013 = 303215u;
+
+        /// <summary>外显切换失败，请稍后重试。</summary>
+        public const uint GAME_TRAVELPASS_0014 = 303216u;
+
+        /// <summary>正在切换在研手记…</summary>
+        public const uint GAME_TRAVELPASS_0015 = 303217u;
+
+        /// <summary>第 {0} 期</summary>
+        public const uint GAME_TRAVELPASS_0016 = 303218u;
+
+        /// <summary>已将「{0}」设为在研手记，后续战斗自动累计本期游历点。</summary>
+        public const uint GAME_TRAVELPASS_0017 = 303219u;
+
+        /// <summary>切换在研手记失败，请稍后重试。</summary>
+        public const uint GAME_TRAVELPASS_0018 = 303220u;
+
+        /// <summary>游历手记进度读取失败，请稍后重试。</summary>
+        public const uint GAME_TRAVELPASS_0019 = 303221u;
+
+        /// <summary>未佩戴</summary>
+        public const uint GAME_TRAVELPASS_0020 = 303222u;
+
+        /// <summary>青云游历头像框</summary>
+        public const uint GAME_TRAVELPASS_0021 = 303223u;
+
+        /// <summary>游历初成</summary>
+        public const uint GAME_TRAVELPASS_0022 = 303224u;
+
+        /// <summary>青云雅客</summary>
+        public const uint GAME_TRAVELPASS_0023 = 303225u;
+
+        /// <summary>玄霜问剑头像框</summary>
+        public const uint GAME_TRAVELPASS_0024 = 303226u;
+
+        /// <summary>问剑初成</summary>
+        public const uint GAME_TRAVELPASS_0025 = 303227u;
+
+        /// <summary>玄霜剑客</summary>
+        public const uint GAME_TRAVELPASS_0026 = 303228u;
+
+        /// <summary>炽焰丹心头像框</summary>
+        public const uint GAME_TRAVELPASS_0027 = 303229u;
+
+        /// <summary>丹心初成</summary>
+        public const uint GAME_TRAVELPASS_0028 = 303230u;
+
+        /// <summary>赤焰真君</summary>
+        public const uint GAME_TRAVELPASS_0029 = 303231u;
+
+        /// <summary>沧澜听雨头像框</summary>
+        public const uint GAME_TRAVELPASS_0030 = 303232u;
+
+        /// <summary>听雨初成</summary>
+        public const uint GAME_TRAVELPASS_0031 = 303233u;
+
+        /// <summary>沧澜雅士</summary>
+        public const uint GAME_TRAVELPASS_0032 = 303234u;
+
+        /// <summary>灵木问道头像框</summary>
+        public const uint GAME_TRAVELPASS_0033 = 303235u;
+
+        /// <summary>青木隐仙</summary>
+        public const uint GAME_TRAVELPASS_0034 = 303236u;
+
+        /// <summary>厚土镇岳头像框</summary>
+        public const uint GAME_TRAVELPASS_0035 = 303237u;
+
+        /// <summary>镇岳初成</summary>
+        public const uint GAME_TRAVELPASS_0036 = 303238u;
+
+        /// <summary>坤岳道宗</summary>
+        public const uint GAME_TRAVELPASS_0037 = 303239u;
+
+        /// <summary>银两×</summary>
+        public const uint GAME_TRAVELPASS_0038 = 303240u;
+
+        /// <summary>头像框·</summary>
+        public const uint GAME_TRAVELPASS_0039 = 303241u;
+
+        /// <summary>称谓·</summary>
+        public const uint GAME_TRAVELPASS_0040 = 303242u;
+
+        /// <summary>(零战力)</summary>
+        public const uint GAME_TRAVELPASS_0041 = 303243u;
+
+        /// <summary>游历手记暂不可用，请稍后再试。</summary>
+        public const uint GAME_TRAVELPASS_0042 = 303244u;
+
+        /// <summary>本期游历手记尚未开放或已结束解锁窗口。</summary>
+        public const uint GAME_TRAVELPASS_0043 = 303245u;
+
+        /// <summary>本期典藏手记已解锁，无需重复购买。</summary>
+        public const uint GAME_TRAVELPASS_0044 = 303246u;
+
+        /// <summary>手记配置或价格已更新，已为您刷新最新页面。</summary>
+        public const uint GAME_TRAVELPASS_0045 = 303247u;
+
+        /// <summary>灵石不足，请先充值灵石（活动赠送绑定灵石不可用于解锁典藏手记）。</summary>
+        public const uint GAME_TRAVELPASS_0046 = 303248u;
+
+        /// <summary>尚未达到该档位所需游历点，继续正常游玩即可自动累计。</summary>
+        public const uint GAME_TRAVELPASS_0047 = 303249u;
+
+        /// <summary>该奖励属于典藏轨，解锁典藏手记后即可随时补领。</summary>
+        public const uint GAME_TRAVELPASS_0048 = 303250u;
+
+        /// <summary>当前没有可领取的档位奖励。</summary>
+        public const uint GAME_TRAVELPASS_0049 = 303251u;
+
+        /// <summary>背包空间不足，请先清理背包后再领取。</summary>
+        public const uint GAME_TRAVELPASS_0050 = 303252u;
+
+        /// <summary>该档位物品当前被限制发放，请稍后再试。</summary>
+        public const uint GAME_TRAVELPASS_0051 = 303253u;
+
+        /// <summary>角色当前状态暂不可操作，请稍后再试。</summary>
+        public const uint GAME_TRAVELPASS_0052 = 303254u;
+
+        /// <summary>战斗或观战中暂不可操作，请结束后再试。</summary>
+        public const uint GAME_TRAVELPASS_0053 = 303255u;
+
+        /// <summary>尚未解锁该游历纪念外观。</summary>
+        public const uint GAME_TRAVELPASS_0054 = 303256u;
+
+        /// <summary>游历手记服务暂时繁忙，请稍后再试。</summary>
+        public const uint GAME_TRAVELPASS_0055 = 303257u;
+
+        /// <summary>请求参数无效，已为您重新同步进度。</summary>
+        public const uint GAME_TRAVELPASS_0056 = 303258u;
+
+        /// <summary>操作失败（错误码 {0}）。</summary>
+        public const uint GAME_TRAVELPASS_0057 = 303259u;
+
+
+        // ── Game_TrialJournal ──
+
+        /// <summary>当前服务器暂未开放五行试炼志。</summary>
+        public const uint GAME_TRIALJOURNAL_0001 = 303260u;
+
+        /// <summary>暂时无法获取五行试炼志数据。</summary>
+        public const uint GAME_TRIALJOURNAL_0002 = 303261u;
+
+        /// <summary>正在领取试炼志里程碑奖励…</summary>
+        public const uint GAME_TRIALJOURNAL_0003 = 303262u;
+
+        /// <summary>已领取试炼志里程碑奖励。</summary>
+        public const uint GAME_TRIALJOURNAL_0004 = 303263u;
+
+        /// <summary>正在兑换自用法宝…</summary>
+        public const uint GAME_TRIALJOURNAL_0005 = 303264u;
+
+        /// <summary>已成功兑换自用法宝（已放入人物背包）。</summary>
+        public const uint GAME_TRIALJOURNAL_0006 = 303265u;
+
+        /// <summary>禁控硬破</summary>
+        public const uint GAME_TRIALJOURNAL_0007 = 303266u;
+
+        /// <summary>单宝轻装</summary>
+        public const uint GAME_TRIALJOURNAL_0008 = 303267u;
+
+        /// <summary>无宠孤剑</summary>
+        public const uint GAME_TRIALJOURNAL_0009 = 303268u;
+
+        /// <summary>紧缩回合</summary>
+        public const uint GAME_TRIALJOURNAL_0010 = 303269u;
+
+        /// <summary>誓约</summary>
+        public const uint GAME_TRIALJOURNAL_0011 = 303270u;
+
+        /// <summary>本方禁用控制技，硬解首领机制</summary>
+        public const uint GAME_TRIALJOURNAL_0012 = 303271u;
+
+        /// <summary>本场仅首槽法宝生效</summary>
+        public const uint GAME_TRIALJOURNAL_0013 = 303272u;
+
+        /// <summary>本场不召唤灵宠出战</summary>
+        public const uint GAME_TRIALJOURNAL_0014 = 303273u;
+
+        /// <summary>回合上限压缩约三成（至少 6 回合）</summary>
+        public const uint GAME_TRIALJOURNAL_0015 = 303274u;
+
+        /// <summary>无誓约</summary>
+        public const uint GAME_TRIALJOURNAL_0016 = 303275u;
+
+        /// <summary>风眼妖尊</summary>
+        public const uint GAME_TRIALJOURNAL_0017 = 303276u;
+
+        /// <summary>水镜妖尊</summary>
+        public const uint GAME_TRIALJOURNAL_0018 = 303277u;
+
+        /// <summary>潮汐妖尊</summary>
+        public const uint GAME_TRIALJOURNAL_0019 = 303278u;
+
+        /// <summary>野外地图#{0}</summary>
+        public const uint GAME_TRIALJOURNAL_0020 = 303279u;
+
+        /// <summary>破阵之季</summary>
+        public const uint GAME_TRIALJOURNAL_0021 = 303280u;
+
+        /// <summary>玄脉之季</summary>
+        public const uint GAME_TRIALJOURNAL_0022 = 303281u;
+
+        /// <summary>离火之季</summary>
+        public const uint GAME_TRIALJOURNAL_0023 = 303282u;
+
+        /// <summary>青木之季</summary>
+        public const uint GAME_TRIALJOURNAL_0024 = 303283u;
+
+        /// <summary>玄水之季</summary>
+        public const uint GAME_TRIALJOURNAL_0025 = 303284u;
+
+        /// <summary>厚土之季</summary>
+        public const uint GAME_TRIALJOURNAL_0026 = 303285u;
+
+        /// <summary>庚金之季</summary>
+        public const uint GAME_TRIALJOURNAL_0027 = 303286u;
+
+        /// <summary>太阴之季</summary>
+        public const uint GAME_TRIALJOURNAL_0028 = 303287u;
+
+        /// <summary>天雷之季</summary>
+        public const uint GAME_TRIALJOURNAL_0029 = 303288u;
+
+        /// <summary>混元之季</summary>
+        public const uint GAME_TRIALJOURNAL_0030 = 303289u;
+
+        /// <summary>常驻试炼</summary>
+        public const uint GAME_TRIALJOURNAL_0031 = 303290u;
+
+        /// <summary>第{0}季</summary>
+        public const uint GAME_TRIALJOURNAL_0032 = 303291u;
+
+        /// <summary>试炼格#{0}</summary>
+        public const uint GAME_TRIALJOURNAL_0033 = 303292u;
+
+        /// <summary> · 誓约:{0}</summary>
+        public const uint GAME_TRIALJOURNAL_0034 = 303293u;
+
+        /// <summary>{0}人</summary>
+        public const uint GAME_TRIALJOURNAL_0035 = 303294u;
+
+        /// <summary>单人</summary>
+        public const uint GAME_TRIALJOURNAL_0036 = 303295u;
+
+        /// <summary>【试炼约战】{0} {1}{2}回合{3} 来破纪录 {4}{5}{6}</summary>
+        public const uint GAME_TRIALJOURNAL_0037 = 303296u;
+
+        /// <summary>【试炼约战】{0} {1}回合 {2}{3}{4}</summary>
+        public const uint GAME_TRIALJOURNAL_0038 = 303297u;
+
+        /// <summary>本版暂无纪录，战法印已保留</summary>
+        public const uint GAME_TRIALJOURNAL_0039 = 303298u;
+
+        /// <summary>试炼志服务暂不可用，请稍后再试。</summary>
+        public const uint GAME_TRIALJOURNAL_0040 = 303299u;
+
+        /// <summary>当前角色状态暂不可操作试炼志，请稍后再试。</summary>
+        public const uint GAME_TRIALJOURNAL_0041 = 303300u;
+
+        /// <summary>战斗中暂不能领取里程碑或兑换法宝，请在结算后重试。</summary>
+        public const uint GAME_TRIALJOURNAL_0042 = 303301u;
+
+        /// <summary>目标里程碑不存在或已下线。</summary>
+        public const uint GAME_TRIALJOURNAL_0043 = 303302u;
+
+        /// <summary>尚未达标，继续点亮更多战法印后再来领取。</summary>
+        public const uint GAME_TRIALJOURNAL_0044 = 303303u;
+
+        /// <summary>该里程碑奖励已领取。</summary>
+        public const uint GAME_TRIALJOURNAL_0045 = 303304u;
+
+        /// <summary>人物背包空间不足，请先腾出空位后再试。</summary>
+        public const uint GAME_TRIALJOURNAL_0046 = 303305u;
+
+        /// <summary>自用法宝拓印不足，请在试炼志里程碑中收集。</summary>
+        public const uint GAME_TRIALJOURNAL_0047 = 303306u;
+
+        /// <summary>目标法宝不可使用自用法宝拓印兑换。</summary>
+        public const uint GAME_TRIALJOURNAL_0048 = 303307u;
+
+        /// <summary>通</summary>
+        public const uint GAME_TRIALJOURNAL_0049 = 303308u;
+
+        /// <summary>守</summary>
+        public const uint GAME_TRIALJOURNAL_0050 = 303309u;
+
+        /// <summary>巧</summary>
+        public const uint GAME_TRIALJOURNAL_0051 = 303310u;
+
+        /// <summary>速</summary>
+        public const uint GAME_TRIALJOURNAL_0052 = 303311u;
+
+        /// <summary>印</summary>
+        public const uint GAME_TRIALJOURNAL_0053 = 303312u;
+
+        /// <summary>灵宠·</summary>
+        public const uint GAME_TRIALJOURNAL_0054 = 303313u;
+
+        /// <summary>法宝·</summary>
+        public const uint GAME_TRIALJOURNAL_0055 = 303314u;
+
+        /// <summary>法宝#{0}</summary>
+        public const uint GAME_TRIALJOURNAL_0056 = 303315u;
+
+        /// <summary>赛季印#{0}</summary>
+        public const uint GAME_TRIALJOURNAL_0057 = 303316u;
+
+        /// <summary>赛季印·</summary>
+        public const uint GAME_TRIALJOURNAL_0058 = 303317u;
+
+        /// <summary>回合</summary>
+        public const uint GAME_TRIALJOURNAL_0059 = 303318u;
+
+        /// <summary>人合战</summary>
+        public const uint GAME_TRIALJOURNAL_0060 = 303319u;
+
+        /// <summary>（同行：</summary>
+        public const uint GAME_TRIALJOURNAL_0061 = 303320u;
+
+        /// <summary>单人 / 组队均可挑战</summary>
+        public const uint GAME_TRIALJOURNAL_0062 = 303321u;
+
+        /// <summary>单人 / 组队均可挑战（需先通任意普通试炼）</summary>
+        public const uint GAME_TRIALJOURNAL_0063 = 303322u;
+
+        /// <summary>单人 / 组队均可挑战（仅困难 · 需先通任意普通试炼）</summary>
+        public const uint GAME_TRIALJOURNAL_0064 = 303323u;
+
+        /// <summary>需前往八景岛挑战明雷首领（1–5人）</summary>
+        public const uint GAME_TRIALJOURNAL_0065 = 303324u;
+
+        /// <summary>需前往碧渊水宫挑战明雷首领（1–5人）</summary>
+        public const uint GAME_TRIALJOURNAL_0066 = 303325u;
+
+        /// <summary>需前往月汐湾挑战明雷首领（1–5人）</summary>
+        public const uint GAME_TRIALJOURNAL_0067 = 303326u;
+
+        /// <summary>单人报名物法易势 5V5 匹配</summary>
+        public const uint GAME_TRIALJOURNAL_0068 = 303327u;
+
+        /// <summary>前往论剑排位界面选择档位</summary>
+        public const uint GAME_TRIALJOURNAL_0069 = 303328u;
+
+        /// <summary>新点亮战法印：</summary>
+        public const uint GAME_TRIALJOURNAL_0070 = 303329u;
+
+        /// <summary>战法印#{0}</summary>
+        public const uint GAME_TRIALJOURNAL_0071 = 303330u;
+
+        /// <summary>刷新单人破阵纪录</summary>
+        public const uint GAME_TRIALJOURNAL_0072 = 303331u;
+
+        /// <summary>回合）</summary>
+        public const uint GAME_TRIALJOURNAL_0073 = 303332u;
+
+        /// <summary>刷新好友合战纪录</summary>
+        public const uint GAME_TRIALJOURNAL_0074 = 303333u;
+
+        /// <summary>刷新誓约纪录（</summary>
+        public const uint GAME_TRIALJOURNAL_0075 = 303334u;
+
+        /// <summary>试炼誓约：</summary>
+        public const uint GAME_TRIALJOURNAL_0076 = 303335u;
+
+        /// <summary>兑换所选法宝</summary>
+        public const uint GAME_TRIALJOURNAL_0077 = 303336u;
+
+        /// <summary>五行试炼志</summary>
+        public const uint GAME_TRIALJOURNAL_0078 = 303337u;
+
+        /// <summary>规则同步中</summary>
+        public const uint GAME_TRIALJOURNAL_0079 = 303338u;
+
+        /// <summary>连接中断</summary>
+        public const uint GAME_TRIALJOURNAL_0080 = 303339u;
+
+        /// <summary>首次同步中</summary>
+        public const uint GAME_TRIALJOURNAL_0081 = 303340u;
+
+        /// <summary>连接中断，请恢复连接后重试。</summary>
+        public const uint GAME_TRIALJOURNAL_0082 = 303341u;
+
+        /// <summary>正在读取试炼记录，请稍候。</summary>
+        public const uint GAME_TRIALJOURNAL_0083 = 303342u;
+
+        /// <summary>等待快照同步</summary>
+        public const uint GAME_TRIALJOURNAL_0084 = 303343u;
+
+        /// <summary>九天星阵，待君点亮</summary>
+        public const uint GAME_TRIALJOURNAL_0085 = 303344u;
+
+        /// <summary>集齐十八枚永久道印，免费永久解锁「星阵宗师」专属形象。</summary>
+        public const uint GAME_TRIALJOURNAL_0086 = 303345u;
+
+        /// <summary>查看宗师里程碑</summary>
+        public const uint GAME_TRIALJOURNAL_0087 = 303346u;
+
+        /// <summary>背包</summary>
+        public const uint GAME_TRIALJOURNAL_0088 = 303347u;
+
+        /// <summary>本季试炼</summary>
+        public const uint GAME_TRIALJOURNAL_0089 = 303348u;
+
+        /// <summary>常驻试炼 · 道印篇</summary>
+        public const uint GAME_TRIALJOURNAL_0090 = 303349u;
+
+        /// <summary>首测规则 v1</summary>
+        public const uint GAME_TRIALJOURNAL_0091 = 303350u;
+
+        /// <summary>连接中断，已保留上次同步内容；连接恢复后可重新请求。</summary>
+        public const uint GAME_TRIALJOURNAL_0092 = 303351u;
+
+        /// <summary>离线期间不推定领取或兑换成功。</summary>
+        public const uint GAME_TRIALJOURNAL_0093 = 303352u;
+
+        /// <summary>待处理</summary>
+        public const uint GAME_TRIALJOURNAL_0094 = 303353u;
+
+        /// <summary>兑换以服务端成功回执为准，凭券仍保留。</summary>
+        public const uint GAME_TRIALJOURNAL_0095 = 303354u;
+
+        /// <summary>刷新中</summary>
+        public const uint GAME_TRIALJOURNAL_0096 = 303355u;
+
+        /// <summary>正在刷新记录；上次同步的内容仍可查看，刷新完成后再更新。</summary>
+        public const uint GAME_TRIALJOURNAL_0097 = 303356u;
+
+        /// <summary>刷新期间保留上一份有效快照。</summary>
+        public const uint GAME_TRIALJOURNAL_0098 = 303357u;
+
+        /// <summary>已同步</summary>
+        public const uint GAME_TRIALJOURNAL_0099 = 303358u;
+
+        /// <summary>规则已更新：旧版记录留档，新版试炼按新规则计数，已点亮战法印永久保留。</summary>
+        public const uint GAME_TRIALJOURNAL_0100 = 303359u;
+
+        /// <summary>卷三季游按赛季独立归档，错过整季不影响永久卷 {0} 印与「星阵宗师」解锁。</summary>
+        public const uint GAME_TRIALJOURNAL_0101 = 303360u;
+
+        /// <summary>每季独立展示赛季道印与纪念奖励。</summary>
+        public const uint GAME_TRIALJOURNAL_0102 = 303361u;
+
+        /// <summary>已永久解锁「星阵宗师」零战力专属形象，可在易容衣柜随时切换。</summary>
+        public const uint GAME_TRIALJOURNAL_0103 = 303362u;
+
+        /// <summary>十八印俱明；宗师里程碑 M901 已达到领取条件。</summary>
+        public const uint GAME_TRIALJOURNAL_0104 = 303363u;
+
+        /// <summary>尚无试炼记录。完成首次挑战后，战法印与复盘快照会出现在这里。</summary>
+        public const uint GAME_TRIALJOURNAL_0105 = 303364u;
+
+        /// <summary>处理中</summary>
+        public const uint GAME_TRIALJOURNAL_0106 = 303365u;
+
+        /// <summary>提示：挑战成功后，战法印、复盘配装与里程碑会在结算后自动更新。</summary>
+        public const uint GAME_TRIALJOURNAL_0107 = 303366u;
+
+        /// <summary>离线不可兑换 · 保留上次快照</summary>
+        public const uint GAME_TRIALJOURNAL_0108 = 303367u;
+
+        /// <summary>连接恢复后兑换</summary>
+        public const uint GAME_TRIALJOURNAL_0109 = 303368u;
+
+        /// <summary>兑换失败 · 仍持有 {0} 张凭券</summary>
+        public const uint GAME_TRIALJOURNAL_0110 = 303369u;
+
+        /// <summary>整理背包后重试</summary>
+        public const uint GAME_TRIALJOURNAL_0111 = 303370u;
+
+        /// <summary>尚未持有拓印 · 在卷一/卷二里程碑获取</summary>
+        public const uint GAME_TRIALJOURNAL_0112 = 303371u;
+
+        /// <summary>暂无可用凭券</summary>
+        public const uint GAME_TRIALJOURNAL_0113 = 303372u;
+
+        /// <summary>可兑换 {0} 次 · 八件任选其一（仅自用）</summary>
+        public const uint GAME_TRIALJOURNAL_0114 = 303373u;
+
+        /// <summary>已入藏 · 星阵宗师</summary>
+        public const uint GAME_TRIALJOURNAL_0115 = 303374u;
+
+        /// <summary>零战力专属形象已永久入藏易容衣柜，可随时免费切换或重读宗师跋文。</summary>
+        public const uint GAME_TRIALJOURNAL_0116 = 303375u;
+
+        /// <summary>阅读宗师跋文</summary>
+        public const uint GAME_TRIALJOURNAL_0117 = 303376u;
+
+        /// <summary>十八印俱明 · 星阵宗师</summary>
+        public const uint GAME_TRIALJOURNAL_0118 = 303377u;
+
+        /// <summary>十八枚永久道印已经集齐；点击免费领取「星阵宗师」专属形象。</summary>
+        public const uint GAME_TRIALJOURNAL_0119 = 303378u;
+
+        /// <summary>领取宗师里程碑</summary>
+        public const uint GAME_TRIALJOURNAL_0120 = 303379u;
+
+        /// <summary>已达 {0} 枚永久道印，请先完成前置同步后领取。</summary>
+        public const uint GAME_TRIALJOURNAL_0121 = 303380u;
+
+        /// <summary>再点亮 {0} 枚永久道印（总永久 {1}/{2}，留 {3} 印容错），免费解锁专属形象。</summary>
+        public const uint GAME_TRIALJOURNAL_0122 = 303381u;
+
+        /// <summary>再点亮 {0} 枚永久道印（总永久 {1}/{2}），免费解锁专属形象。</summary>
+        public const uint GAME_TRIALJOURNAL_0123 = 303382u;
+
+        /// <summary>查看全部里程碑</summary>
+        public const uint GAME_TRIALJOURNAL_0124 = 303383u;
+
+
+        // ── Game_WorldTravel ──
+
+        /// <summary>线路信息暂时获取不到。</summary>
+        public const uint GAME_WORLDTRAVEL_0001 = 303384u;
+
+        /// <summary>切线失败，请稍后再试。</summary>
+        public const uint GAME_WORLDTRAVEL_0002 = 303385u;
+
+        /// <summary>切线超时，请稍后再试。</summary>
+        public const uint GAME_WORLDTRAVEL_0003 = 303386u;
+
+        /// <summary>未能进入所选线路。</summary>
+        public const uint GAME_WORLDTRAVEL_0004 = 303387u;
+
+        /// <summary>正在切换到 </summary>
+        public const uint GAME_WORLDTRAVEL_0005 = 303388u;
+
+        /// <summary>已切换到 </summary>
+        public const uint GAME_WORLDTRAVEL_0006 = 303389u;
+
+        /// <summary>已满，请选择其他线路。</summary>
+        public const uint GAME_WORLDTRAVEL_0007 = 303390u;
+
+        /// <summary>正在回收，请选择其他线路。</summary>
+        public const uint GAME_WORLDTRAVEL_0008 = 303391u;
+
+        /// <summary>切线失败（tip=</summary>
+        public const uint GAME_WORLDTRAVEL_0009 = 303392u;
+
+        /// <summary>线路</summary>
+        public const uint GAME_WORLDTRAVEL_0010 = 303393u;
+
+        /// <summary>线</summary>
+        public const uint GAME_WORLDTRAVEL_0011 = 303394u;
+
+        /// <summary>流畅</summary>
+        public const uint GAME_WORLDTRAVEL_0012 = 303395u;
+
+        /// <summary>繁忙</summary>
+        public const uint GAME_WORLDTRAVEL_0013 = 303396u;
+
+        /// <summary>爆满</summary>
+        public const uint GAME_WORLDTRAVEL_0014 = 303397u;
+
+        /// <summary>回收中</summary>
+        public const uint GAME_WORLDTRAVEL_0015 = 303398u;
+
+        /// <summary>暂不可用</summary>
+        public const uint GAME_WORLDTRAVEL_0016 = 303399u;
+
+        /// <summary>线路信息尚未就绪，请稍候。</summary>
+        public const uint GAME_WORLDTRAVEL_0017 = 303400u;
+
+        /// <summary>战斗或匹配中无法切线。</summary>
+        public const uint GAME_WORLDTRAVEL_0018 = 303401u;
+
+        /// <summary>正在传送，请稍候。</summary>
+        public const uint GAME_WORLDTRAVEL_0019 = 303402u;
+
+        /// <summary>正在切线，请稍候。</summary>
+        public const uint GAME_WORLDTRAVEL_0020 = 303403u;
+
+        /// <summary>队伍中由队长切线，或先离队。</summary>
+        public const uint GAME_WORLDTRAVEL_0021 = 303404u;
+
+        /// <summary>服务器暂未开放切线。</summary>
+        public const uint GAME_WORLDTRAVEL_0022 = 303405u;
+
+        /// <summary>切线冷却中，</summary>
+        public const uint GAME_WORLDTRAVEL_0023 = 303406u;
+
+        /// <summary>秒后可再次切线。</summary>
+        public const uint GAME_WORLDTRAVEL_0024 = 303407u;
+
+        /// <summary>切线冷却中，请稍候。</summary>
+        public const uint GAME_WORLDTRAVEL_0025 = 303408u;
+
+        /// <summary>该线路已不存在，请重新选择。</summary>
+        public const uint GAME_WORLDTRAVEL_0026 = 303409u;
+
+        /// <summary>已在该线路。</summary>
+        public const uint GAME_WORLDTRAVEL_0027 = 303410u;
+
+        /// <summary>该线路已满，请选择其他线路。</summary>
+        public const uint GAME_WORLDTRAVEL_0028 = 303411u;
+
+        /// <summary>该线路正在回收，无法进入。</summary>
+        public const uint GAME_WORLDTRAVEL_0029 = 303412u;
+
+        /// <summary>该线路暂不可用。</summary>
+        public const uint GAME_WORLDTRAVEL_0030 = 303413u;
+
+        /// <summary>该线路状态未知，暂时无法进入。</summary>
+        public const uint GAME_WORLDTRAVEL_0031 = 303414u;
+
+        /// <summary>目标区服无效</summary>
+        public const uint GAME_WORLDTRAVEL_0032 = 303415u;
+
+        /// <summary>传送失败({0})</summary>
+        public const uint GAME_WORLDTRAVEL_0033 = 303416u;
+
+
+        // ── Ui_Attribute ──
+
+        /// <summary>待分配</summary>
+        public const uint UI_ATTRIBUTE_0001 = 400001u;
+
+        /// <summary>更多</summary>
+        public const uint UI_ATTRIBUTE_0002 = 400002u;
+
+        /// <summary>加点说明</summary>
+        public const uint UI_ATTRIBUTE_0003 = 400003u;
+
+        /// <summary>人物</summary>
+        public const uint UI_ATTRIBUTE_0004 = 400004u;
+
+        /// <summary>五行奇谈</summary>
+        public const uint UI_ATTRIBUTE_0005 = 400005u;
+
+        /// <summary>待确认 {0}</summary>
+        public const uint UI_ATTRIBUTE_0006 = 400006u;
+
+        /// <summary>方案一</summary>
+        public const uint UI_ATTRIBUTE_0007 = 400007u;
+
+        /// <summary>气 血</summary>
+        public const uint UI_ATTRIBUTE_0008 = 400008u;
+
+        /// <summary>法 力</summary>
+        public const uint UI_ATTRIBUTE_0009 = 400009u;
+
+        /// <summary>物 伤</summary>
+        public const uint UI_ATTRIBUTE_0010 = 400010u;
+
+        /// <summary>法 伤</summary>
+        public const uint UI_ATTRIBUTE_0011 = 400011u;
+
+        /// <summary>速 度</summary>
+        public const uint UI_ATTRIBUTE_0012 = 400012u;
+
+        /// <summary>防 御</summary>
+        public const uint UI_ATTRIBUTE_0013 = 400013u;
+
+        /// <summary>开启新方案</summary>
+        public const uint UI_ATTRIBUTE_0014 = 400014u;
+
+        /// <summary>属性点</summary>
+        public const uint UI_ATTRIBUTE_0015 = 400015u;
+
+        /// <summary>正在读取属性…</summary>
+        public const uint UI_ATTRIBUTE_0016 = 400016u;
+
+        /// <summary>自动加点</summary>
+        public const uint UI_ATTRIBUTE_0017 = 400017u;
+
+        /// <summary>重 置</summary>
+        public const uint UI_ATTRIBUTE_0018 = 400018u;
+
+        /// <summary>确认加点</summary>
+        public const uint UI_ATTRIBUTE_0019 = 400019u;
+
+        /// <summary>属 性 总 览</summary>
+        public const uint UI_ATTRIBUTE_0020 = 400020u;
+
+        /// <summary>战 斗 属 性</summary>
+        public const uint UI_ATTRIBUTE_0021 = 400021u;
+
+        /// <summary>装 备</summary>
+        public const uint UI_ATTRIBUTE_0022 = 400022u;
+
+        /// <summary>装备界面尚未就绪，请稍后重试</summary>
+        public const uint UI_ATTRIBUTE_0023 = 400023u;
+
+        /// <summary>属 性</summary>
+        public const uint UI_ATTRIBUTE_0024 = 400024u;
+
+        /// <summary>加 点</summary>
+        public const uint UI_ATTRIBUTE_0025 = 400025u;
+
+        /// <summary>技 能</summary>
+        public const uint UI_ATTRIBUTE_0026 = 400026u;
+
+        /// <summary>战 斗</summary>
+        public const uint UI_ATTRIBUTE_0027 = 400027u;
+
+        /// <summary>已按推荐方案预分配,点「确认」生效。</summary>
+        public const uint UI_ATTRIBUTE_0028 = 400028u;
+
+        /// <summary>开启新方案({0} 银两)</summary>
+        public const uint UI_ATTRIBUTE_0029 = 400029u;
+
+        /// <summary>战斗属性 · {0}</summary>
+        public const uint UI_ATTRIBUTE_0030 = 400030u;
+
+        /// <summary>属性</summary>
+        public const uint UI_ATTRIBUTE_0031 = 400031u;
+
+        /// <summary>相性</summary>
+        public const uint UI_ATTRIBUTE_0032 = 400032u;
+
+        /// <summary>仙魔</summary>
+        public const uint UI_ATTRIBUTE_0033 = 400033u;
+
+        /// <summary>{0}({1}级)</summary>
+        public const uint UI_ATTRIBUTE_0034 = 400034u;
+
+        /// <summary>暂无可分配属性点</summary>
+        public const uint UI_ATTRIBUTE_0035 = 400035u;
+
+        /// <summary>点数</summary>
+        public const uint UI_ATTRIBUTE_0036 = 400036u;
+
+        /// <summary>{0} 需 {1} 级解锁</summary>
+        public const uint UI_ATTRIBUTE_0037 = 400037u;
+
+        /// <summary>剩余{0} {1}(待分配 {2})</summary>
+        public const uint UI_ATTRIBUTE_0038 = 400038u;
+
+        /// <summary>剩余{0} {1}</summary>
+        public const uint UI_ATTRIBUTE_0039 = 400039u;
+
+        /// <summary>重置({0} 银两)</summary>
+        public const uint UI_ATTRIBUTE_0040 = 400040u;
+
+        /// <summary>有未确认的加点,请先「确认」或「重置」。</summary>
+        public const uint UI_ATTRIBUTE_0041 = 400041u;
+
+        /// <summary>属性模块未就绪</summary>
+        public const uint UI_ATTRIBUTE_0042 = 400042u;
+
+        /// <summary>没有需要提交的加点。</summary>
+        public const uint UI_ATTRIBUTE_0043 = 400043u;
+
+        /// <summary>已提交,等待服务器确认…</summary>
+        public const uint UI_ATTRIBUTE_0044 = 400044u;
+
+        /// <summary>已撤销未确认的加点。</summary>
+        public const uint UI_ATTRIBUTE_0045 = 400045u;
+
+        /// <summary>已请求重置,等待服务器确认…</summary>
+        public const uint UI_ATTRIBUTE_0046 = 400046u;
+
+        /// <summary>正在计算推荐方案…</summary>
+        public const uint UI_ATTRIBUTE_0047 = 400047u;
+
+        /// <summary>正在开启新方案…</summary>
+        public const uint UI_ATTRIBUTE_0048 = 400048u;
+
+        /// <summary>正在切换方案…</summary>
+        public const uint UI_ATTRIBUTE_0049 = 400049u;
+
+        /// <summary>道友</summary>
+        public const uint UI_ATTRIBUTE_0050 = 400050u;
+
+        /// <summary>{0}级</summary>
+        public const uint UI_ATTRIBUTE_0051 = 400051u;
+
+        /// <summary>等级 —</summary>
+        public const uint UI_ATTRIBUTE_0052 = 400052u;
+
+        /// <summary>人物属性</summary>
+        public const uint UI_ATTRIBUTE_0053 = 400053u;
+
+        /// <summary>属性总览</summary>
+        public const uint UI_ATTRIBUTE_0054 = 400054u;
+
+        /// <summary>五行属性</summary>
+        public const uint UI_ATTRIBUTE_0055 = 400055u;
+
+        /// <summary>修行方向</summary>
+        public const uint UI_ATTRIBUTE_0056 = 400056u;
+
+        /// <summary>加点方案</summary>
+        public const uint UI_ATTRIBUTE_0057 = 400057u;
+
+        /// <summary>剩余{0} &lt;size=46.4&gt;&lt;color=#267759&gt;{1}&lt;/color&gt;&lt;/size&gt;</summary>
+        public const uint UI_ATTRIBUTE_0058 = 400058u;
+
+        /// <summary>分配后点击确认，才会保存本次加点</summary>
+        public const uint UI_ATTRIBUTE_0059 = 400059u;
+
+        /// <summary>一念入道，五行随心</summary>
+        public const uint UI_ATTRIBUTE_0060 = 400060u;
+
+        /// <summary>拖动滑杆或使用加减号分配；确认后提交服务器。重置优先撤销本次未确认的加点。</summary>
+        public const uint UI_ATTRIBUTE_0061 = 400061u;
+
+        /// <summary>战斗中仅可查看人物信息</summary>
+        public const uint UI_ATTRIBUTE_0062 = 400062u;
+
+        /// <summary>尚未连接游戏服务器</summary>
+        public const uint UI_ATTRIBUTE_0063 = 400063u;
+
+        /// <summary>装备</summary>
+        public const uint UI_ATTRIBUTE_0064 = 400064u;
+
+        /// <summary>被动</summary>
+        public const uint UI_ATTRIBUTE_0065 = 400065u;
+
+        /// <summary>临时</summary>
+        public const uint UI_ATTRIBUTE_0066 = 400066u;
+
+        /// <summary>条件法宝</summary>
+        public const uint UI_ATTRIBUTE_0067 = 400067u;
+
+        /// <summary>原始 </summary>
+        public const uint UI_ATTRIBUTE_0068 = 400068u;
+
+        /// <summary> 回合</summary>
+        public const uint UI_ATTRIBUTE_0069 = 400069u;
+
+        /// <summary>装备同类来源上限</summary>
+        public const uint UI_ATTRIBUTE_0070 = 400070u;
+
+        /// <summary>仅限制装备层；条件法宝不计常驻总计。</summary>
+        public const uint UI_ATTRIBUTE_0071 = 400071u;
+
+        /// <summary>完整来源</summary>
+        public const uint UI_ATTRIBUTE_0072 = 400072u;
+
+        /// <summary>尚未同步</summary>
+        public const uint UI_ATTRIBUTE_0073 = 400073u;
+
+        /// <summary>当前无适用加成来源</summary>
+        public const uint UI_ATTRIBUTE_0074 = 400074u;
+
+        /// <summary>战斗实时来源</summary>
+        public const uint UI_ATTRIBUTE_0075 = 400075u;
+
+        /// <summary>装备生效值（含来源上限）</summary>
+        public const uint UI_ATTRIBUTE_0076 = 400076u;
+
+        /// <summary>临时状态</summary>
+        public const uint UI_ATTRIBUTE_0077 = 400077u;
+
+        /// <summary>最多 </summary>
+        public const uint UI_ATTRIBUTE_0078 = 400078u;
+
+        /// <summary> 个</summary>
+        public const uint UI_ATTRIBUTE_0079 = 400079u;
+
+        /// <summary>% 最大法力</summary>
+        public const uint UI_ATTRIBUTE_0080 = 400080u;
+
+        /// <summary> 法力</summary>
+        public const uint UI_ATTRIBUTE_0081 = 400081u;
+
+        /// <summary>（基础 </summary>
+        public const uint UI_ATTRIBUTE_0082 = 400082u;
+
+        /// <summary>未学习 · 第1重独立护盾参考</summary>
+        public const uint UI_ATTRIBUTE_0083 = 400083u;
+
+        /// <summary>为各目标提供独立容量的护盾</summary>
+        public const uint UI_ATTRIBUTE_0084 = 400084u;
+
+        /// <summary>容量未同步</summary>
+        public const uint UI_ATTRIBUTE_0085 = 400085u;
+
+        /// <summary> / 直接伤害</summary>
+        public const uint UI_ATTRIBUTE_0086 = 400086u;
+
+        /// <summary>单目标参考 </summary>
+        public const uint UI_ATTRIBUTE_0087 = 400087u;
+
+        /// <summary>恢复目标气血</summary>
+        public const uint UI_ATTRIBUTE_0088 = 400088u;
+
+        /// <summary> 重（当前生效）</summary>
+        public const uint UI_ATTRIBUTE_0089 = 400089u;
+
+        /// <summary>未学习 · 第1重参考</summary>
+        public const uint UI_ATTRIBUTE_0090 = 400090u;
+
+        /// <summary>未学习</summary>
+        public const uint UI_ATTRIBUTE_0091 = 400091u;
+
+        /// <summary> 重</summary>
+        public const uint UI_ATTRIBUTE_0092 = 400092u;
+
+        /// <summary>基础属性</summary>
+        public const uint UI_ATTRIBUTE_0093 = 400093u;
+
+        /// <summary>改 名</summary>
+        public const uint UI_ATTRIBUTE_0094 = 400094u;
+
+        /// <summary>经验 —</summary>
+        public const uint UI_ATTRIBUTE_0095 = 400095u;
+
+        /// <summary>气血</summary>
+        public const uint UI_ATTRIBUTE_0096 = 400096u;
+
+        /// <summary>法力</summary>
+        public const uint UI_ATTRIBUTE_0097 = 400097u;
+
+        /// <summary>物理攻击</summary>
+        public const uint UI_ATTRIBUTE_0098 = 400098u;
+
+        /// <summary>法术攻击</summary>
+        public const uint UI_ATTRIBUTE_0099 = 400099u;
+
+        /// <summary>防御</summary>
+        public const uint UI_ATTRIBUTE_0100 = 400100u;
+
+        /// <summary>速度</summary>
+        public const uint UI_ATTRIBUTE_0101 = 400101u;
+
+        /// <summary>四维加点</summary>
+        public const uint UI_ATTRIBUTE_0102 = 400102u;
+
+        /// <summary>易容形象</summary>
+        public const uint UI_ATTRIBUTE_0103 = 400103u;
+
+        /// <summary>辅助效果</summary>
+        public const uint UI_ATTRIBUTE_0104 = 400104u;
+
+        /// <summary>施放治疗加成影响你为目标恢复的气血。</summary>
+        public const uint UI_ATTRIBUTE_0105 = 400105u;
+
+        /// <summary>护盾容量加成影响你为目标施加的护盾容量。</summary>
+        public const uint UI_ATTRIBUTE_0106 = 400106u;
+
+        /// <summary>治疗与护盾分别结算；装备来源上限不限制被动与临时效果。未知来源显示—。</summary>
+        public const uint UI_ATTRIBUTE_0107 = 400107u;
+
+        /// <summary>人物技能</summary>
+        public const uint UI_ATTRIBUTE_0108 = 400108u;
+
+        /// <summary>技能详情</summary>
+        public const uint UI_ATTRIBUTE_0109 = 400109u;
+
+        /// <summary>加点</summary>
+        public const uint UI_ATTRIBUTE_0110 = 400110u;
+
+        /// <summary>效果来源</summary>
+        public const uint UI_ATTRIBUTE_0111 = 400111u;
+
+        /// <summary>技能规则</summary>
+        public const uint UI_ATTRIBUTE_0112 = 400112u;
+
+        /// <summary>贡献值</summary>
+        public const uint UI_ATTRIBUTE_0113 = 400113u;
+
+        /// <summary>合计</summary>
+        public const uint UI_ATTRIBUTE_0114 = 400114u;
+
+        /// <summary>单件贡献不等于封顶后的生效值；未同步项目不按零计入合计。</summary>
+        public const uint UI_ATTRIBUTE_0115 = 400115u;
+
+        /// <summary>修改角色名</summary>
+        public const uint UI_ATTRIBUTE_0116 = 400116u;
+
+        /// <summary>需消耗背包中的「改名卡」，每次改名冷却 7 天，旧名保留保护 7 天；角色名仅限汉字、字母与数字。</summary>
+        public const uint UI_ATTRIBUTE_0117 = 400117u;
+
+        /// <summary>请输入新的角色名</summary>
+        public const uint UI_ATTRIBUTE_0118 = 400118u;
+
+        /// <summary>确认改名</summary>
+        public const uint UI_ATTRIBUTE_0119 = 400119u;
+
+        /// <summary>取 消</summary>
+        public const uint UI_ATTRIBUTE_0120 = 400120u;
+
+        /// <summary>战斗中仅可查看，人物加点与技能修习已锁定。</summary>
+        public const uint UI_ATTRIBUTE_0121 = 400121u;
+
+        /// <summary>正在同步人物属性…</summary>
+        public const uint UI_ATTRIBUTE_0122 = 400122u;
+
+        /// <summary>技能信息尚未同步，可返回技能簿刷新。</summary>
+        public const uint UI_ATTRIBUTE_0123 = 400123u;
+
+        /// <summary>数值来自已同步技能资料，未下发的容量不作推算。</summary>
+        public const uint UI_ATTRIBUTE_0124 = 400124u;
+
+        /// <summary>太清灵盾</summary>
+        public const uint UI_ATTRIBUTE_0125 = 400125u;
+
+        /// <summary>青莲润生</summary>
+        public const uint UI_ATTRIBUTE_0126 = 400126u;
+
+        /// <summary>主动 · 护盾</summary>
+        public const uint UI_ATTRIBUTE_0127 = 400127u;
+
+        /// <summary>主动 · 治疗</summary>
+        public const uint UI_ATTRIBUTE_0128 = 400128u;
+
+        /// <summary>主要效果</summary>
+        public const uint UI_ATTRIBUTE_0129 = 400129u;
+
+        /// <summary>作用目标</summary>
+        public const uint UI_ATTRIBUTE_0130 = 400130u;
+
+        /// <summary>护盾容量 / 吸收类型</summary>
+        public const uint UI_ATTRIBUTE_0131 = 400131u;
+
+        /// <summary>持续回合 / 耗蓝 / 冷却</summary>
+        public const uint UI_ATTRIBUTE_0132 = 400132u;
+
+        /// <summary>技能等级</summary>
+        public const uint UI_ATTRIBUTE_0133 = 400133u;
+
+        /// <summary>耗蓝 / 冷却</summary>
+        public const uint UI_ATTRIBUTE_0134 = 400134u;
+
+        /// <summary>独立施放，占用本回合普通行动；不依赖治疗或溢出。</summary>
+        public const uint UI_ATTRIBUTE_0135 = 400135u;
+
+        /// <summary>过量治疗不转为护盾。</summary>
+        public const uint UI_ATTRIBUTE_0136 = 400136u;
+
+        /// <summary>参考容量不含条件法宝；各目标独立，不读取目标缺血或减疗。</summary>
+        public const uint UI_ATTRIBUTE_0137 = 400137u;
+
+        /// <summary>参考值不含目标增减疗、缺血封顶或条件法宝；副目标由服务器随机选取。</summary>
+        public const uint UI_ATTRIBUTE_0138 = 400138u;
+
+        /// <summary>护盾容量加成</summary>
+        public const uint UI_ATTRIBUTE_0139 = 400139u;
+
+        /// <summary>施放治疗加成</summary>
+        public const uint UI_ATTRIBUTE_0140 = 400140u;
+
+        /// <summary>查看来源</summary>
+        public const uint UI_ATTRIBUTE_0141 = 400141u;
+
+
+        // ── Ui_BattleScripts ──
+
+        /// <summary>战斗剧本 [Y]</summary>
+        public const uint UI_BATTLESCRIPTS_0001 = 400142u;
+
+
+        // ── Ui_Battle ──
+
+        /// <summary>攻击</summary>
+        public const uint UI_BATTLE_0001 = 400143u;
+
+        /// <summary>法术</summary>
+        public const uint UI_BATTLE_0002 = 400144u;
+
+        /// <summary>捕捉</summary>
+        public const uint UI_BATTLE_0003 = 400145u;
+
+        /// <summary>逃跑</summary>
+        public const uint UI_BATTLE_0004 = 400146u;
+
+        /// <summary>自动</summary>
+        public const uint UI_BATTLE_0005 = 400147u;
+
+        /// <summary>取消自动</summary>
+        public const uint UI_BATTLE_0006 = 400148u;
+
+        /// <summary>自动:开</summary>
+        public const uint UI_BATTLE_0007 = 400149u;
+
+        /// <summary>召回</summary>
+        public const uint UI_BATTLE_0008 = 400150u;
+
+        /// <summary>冷却</summary>
+        public const uint UI_BATTLE_0009 = 400151u;
+
+        /// <summary>第 {0}/{1} 回合{2}</summary>
+        public const uint UI_BATTLE_0010 = 400152u;
+
+        /// <summary>第 {0} 回合{1}</summary>
+        public const uint UI_BATTLE_0011 = 400153u;
+
+        /// <summary>战斗记录</summary>
+        public const uint UI_BATTLE_0012 = 400154u;
+
+        /// <summary>命令环[{0}]</summary>
+        public const uint UI_BATTLE_0013 = 400155u;
+
+        /// <summary>自动三键[{0}]</summary>
+        public const uint UI_BATTLE_0014 = 400156u;
+
+        /// <summary>角色卡[{0}]</summary>
+        public const uint UI_BATTLE_0015 = 400157u;
+
+        /// <summary>回合框</summary>
+        public const uint UI_BATTLE_0016 = 400158u;
+
+        /// <summary>战斗记录键</summary>
+        public const uint UI_BATTLE_0017 = 400159u;
+
+        /// <summary>人物资料</summary>
+        public const uint UI_BATTLE_0018 = 400160u;
+
+        /// <summary>宝宝资料</summary>
+        public const uint UI_BATTLE_0019 = 400161u;
+
+        /// <summary>计时环</summary>
+        public const uint UI_BATTLE_0020 = 400162u;
+
+        /// <summary>退出观战</summary>
+        public const uint UI_BATTLE_0021 = 400163u;
+
+        /// <summary>回放上一回合</summary>
+        public const uint UI_BATTLE_0022 = 400164u;
+
+        /// <summary>回放暂停</summary>
+        public const uint UI_BATTLE_0023 = 400165u;
+
+        /// <summary>回放下一回合</summary>
+        public const uint UI_BATTLE_0024 = 400166u;
+
+        /// <summary>回放倍速</summary>
+        public const uint UI_BATTLE_0025 = 400167u;
+
+        /// <summary>回放跳过</summary>
+        public const uint UI_BATTLE_0026 = 400168u;
+
+        /// <summary>回放回合输入</summary>
+        public const uint UI_BATTLE_0027 = 400169u;
+
+        /// <summary>回放跳转</summary>
+        public const uint UI_BATTLE_0028 = 400170u;
+
+        /// <summary>确认行动</summary>
+        public const uint UI_BATTLE_0029 = 400171u;
+
+        /// <summary>重新连接</summary>
+        public const uint UI_BATTLE_0030 = 400172u;
+
+        /// <summary>行动预告条</summary>
+        public const uint UI_BATTLE_0031 = 400173u;
+
+        /// <summary>复制施放【{0}】</summary>
+        public const uint UI_BATTLE_0032 = 400174u;
+
+        /// <summary>【复制】{0}</summary>
+        public const uint UI_BATTLE_0033 = 400175u;
+
+        /// <summary>施放 {0}</summary>
+        public const uint UI_BATTLE_0034 = 400176u;
+
+        /// <summary>使用 道具{0}</summary>
+        public const uint UI_BATTLE_0035 = 400177u;
+
+        /// <summary>(聚火)</summary>
+        public const uint UI_BATTLE_0036 = 400178u;
+
+        /// <summary>(溅射60%)</summary>
+        public const uint UI_BATTLE_0037 = 400179u;
+
+        /// <summary>不可复制/免疫</summary>
+        public const uint UI_BATTLE_0038 = 400180u;
+
+        /// <summary>护盾 {0}</summary>
+        public const uint UI_BATTLE_0039 = 400181u;
+
+        /// <summary>回合战斗</summary>
+        public const uint UI_BATTLE_0040 = 400182u;
+
+        /// <summary>匹配 PVP(1v1)</summary>
+        public const uint UI_BATTLE_0041 = 400183u;
+
+        /// <summary>PVE 按现有人数立即开战；PVP 等待真人，已组队由队长发起。</summary>
+        public const uint UI_BATTLE_0042 = 400184u;
+
+        /// <summary>取消排队</summary>
+        public const uint UI_BATTLE_0043 = 400185u;
+
+        /// <summary>连续战斗:关</summary>
+        public const uint UI_BATTLE_0044 = 400186u;
+
+        /// <summary>观战交流:开</summary>
+        public const uint UI_BATTLE_0045 = 400187u;
+
+        /// <summary>── 切磋 PK ──</summary>
+        public const uint UI_BATTLE_0046 = 400188u;
+
+        /// <summary>暂无场景点选目标,请输入对方玩家ID:</summary>
+        public const uint UI_BATTLE_0047 = 400189u;
+
+        /// <summary>对方玩家ID</summary>
+        public const uint UI_BATTLE_0048 = 400190u;
+
+        /// <summary>发起切磋</summary>
+        public const uint UI_BATTLE_0049 = 400191u;
+
+        /// <summary>{0} 秒</summary>
+        public const uint UI_BATTLE_0050 = 400192u;
+
+        /// <summary>排队中… 已等 {0} 秒 / 预计 {1}</summary>
+        public const uint UI_BATTLE_0051 = 400193u;
+
+        /// <summary>PVE（{0}人 · 立即开战）</summary>
+        public const uint UI_BATTLE_0052 = 400194u;
+
+        /// <summary>匹配 PVP（{0}v{1} · 真人）</summary>
+        public const uint UI_BATTLE_0053 = 400195u;
+
+        /// <summary>正在同步战斗与队伍模块，请稍候…</summary>
+        public const uint UI_BATTLE_0054 = 400196u;
+
+        /// <summary>4 人队可以打 4v4；5v5 需要 1～3 人或满 5 人。</summary>
+        public const uint UI_BATTLE_0055 = 400197u;
+
+        /// <summary>上方人数为 PVP 每方目标。PVE 按现有人数开战；PVP 等待真人，队伍一起入场。</summary>
+        public const uint UI_BATTLE_0056 = 400198u;
+
+        /// <summary>战斗模块未就绪</summary>
+        public const uint UI_BATTLE_0057 = 400199u;
+
+        /// <summary>连续战斗:开</summary>
+        public const uint UI_BATTLE_0058 = 400200u;
+
+        /// <summary>观战交流模块未就绪</summary>
+        public const uint UI_BATTLE_0059 = 400201u;
+
+        /// <summary>观战交流:关</summary>
+        public const uint UI_BATTLE_0060 = 400202u;
+
+        /// <summary>已请求取消排队…</summary>
+        public const uint UI_BATTLE_0061 = 400203u;
+
+        /// <summary>请输入有效的目标玩家ID</summary>
+        public const uint UI_BATTLE_0062 = 400204u;
+
+        /// <summary>不能挑战自己</summary>
+        public const uint UI_BATTLE_0063 = 400205u;
+
+        /// <summary>已向玩家 {0} 发起切磋,等待对方应答…</summary>
+        public const uint UI_BATTLE_0064 = 400206u;
+
+        /// <summary>高光时刻 · 点击跳转</summary>
+        public const uint UI_BATTLE_0065 = 400207u;
+
+        /// <summary>战报数据复盘</summary>
+        public const uint UI_BATTLE_0066 = 400208u;
+
+        /// <summary>{0} · 共 {1} 回合   |   A队 伤 {2} / 疗 {3}   VS   B队 伤 {4} / 疗 {5}</summary>
+        public const uint UI_BATTLE_0067 = 400209u;
+
+        /// <summary>本场 MVP · {0}</summary>
+        public const uint UI_BATTLE_0068 = 400210u;
+
+        /// <summary>暂无 MVP 数据</summary>
+        public const uint UI_BATTLE_0069 = 400211u;
+
+        /// <summary>[宠]</summary>
+        public const uint UI_BATTLE_0070 = 400212u;
+
+        /// <summary>击败 {0} · 暴击 {1} · 承伤 {2}</summary>
+        public const uint UI_BATTLE_0071 = 400213u;
+
+        /// <summary>输出 {0}</summary>
+        public const uint UI_BATTLE_0072 = 400214u;
+
+        /// <summary>治疗/盾 {0}</summary>
+        public const uint UI_BATTLE_0073 = 400215u;
+
+        /// <summary>单次峰值 {0}</summary>
+        public const uint UI_BATTLE_0074 = 400216u;
+
+        /// <summary>PVP 战报</summary>
+        public const uint UI_BATTLE_0075 = 400217u;
+
+        /// <summary>刷新战报</summary>
+        public const uint UI_BATTLE_0076 = 400218u;
+
+        /// <summary>保留最近 100 场 PVP 对局，点击「看回放」复盘</summary>
+        public const uint UI_BATTLE_0077 = 400219u;
+
+        /// <summary>√ 全部</summary>
+        public const uint UI_BATTLE_0078 = 400220u;
+
+        /// <summary>胜局</summary>
+        public const uint UI_BATTLE_0079 = 400221u;
+
+        /// <summary>败局</summary>
+        public const uint UI_BATTLE_0080 = 400222u;
+
+        /// <summary>模式：全部</summary>
+        public const uint UI_BATTLE_0081 = 400223u;
+
+        /// <summary>配装收藏夹</summary>
+        public const uint UI_BATTLE_0082 = 400224u;
+
+        /// <summary>暂无 PVP 战报</summary>
+        public const uint UI_BATTLE_0083 = 400225u;
+
+        /// <summary>战报模块未就绪</summary>
+        public const uint UI_BATTLE_0084 = 400226u;
+
+        /// <summary>正在刷新战报列表…</summary>
+        public const uint UI_BATTLE_0085 = 400227u;
+
+        /// <summary> · {0}连胜</summary>
+        public const uint UI_BATTLE_0086 = 400228u;
+
+        /// <summary> · {0}连败</summary>
+        public const uint UI_BATTLE_0087 = 400229u;
+
+        /// <summary> {0}平</summary>
+        public const uint UI_BATTLE_0088 = 400230u;
+
+        /// <summary>近 {0} 场 · 胜率 {1}% · {2}胜 {3}负{4}{5}</summary>
+        public const uint UI_BATTLE_0089 = 400231u;
+
+        /// <summary>√ 返回战报</summary>
+        public const uint UI_BATTLE_0090 = 400232u;
+
+        /// <summary>全部</summary>
+        public const uint UI_BATTLE_0091 = 400233u;
+
+        /// <summary>√ 胜局</summary>
+        public const uint UI_BATTLE_0092 = 400234u;
+
+        /// <summary>√ 败局</summary>
+        public const uint UI_BATTLE_0093 = 400235u;
+
+        /// <summary>模式：{0}</summary>
+        public const uint UI_BATTLE_0094 = 400236u;
+
+        /// <summary>该场旧战报未记录公开配装摘要</summary>
+        public const uint UI_BATTLE_0095 = 400237u;
+
+        /// <summary>暂无收藏配装，点击战报「看配装」即可一键收藏</summary>
+        public const uint UI_BATTLE_0096 = 400238u;
+
+        /// <summary>当前筛选条件下暂无战报</summary>
+        public const uint UI_BATTLE_0097 = 400239u;
+
+        /// <summary>已筛选 {0} / {1} 场战报</summary>
+        public const uint UI_BATTLE_0098 = 400240u;
+
+        /// <summary>共 {0} 场战报</summary>
+        public const uint UI_BATTLE_0099 = 400241u;
+
+        /// <summary>(无成员快照)</summary>
+        public const uint UI_BATTLE_0100 = 400242u;
+
+        /// <summary>A队</summary>
+        public const uint UI_BATTLE_0101 = 400243u;
+
+        /// <summary>B队</summary>
+        public const uint UI_BATTLE_0102 = 400244u;
+
+        /// <summary>{0} · {1} · 共 {2} 回合</summary>
+        public const uint UI_BATTLE_0103 = 400245u;
+
+        /// <summary>看配装</summary>
+        public const uint UI_BATTLE_0104 = 400246u;
+
+        /// <summary>看回放</summary>
+        public const uint UI_BATTLE_0105 = 400247u;
+
+        /// <summary>无回放</summary>
+        public const uint UI_BATTLE_0106 = 400248u;
+
+        /// <summary>正在加载战报回放…</summary>
+        public const uint UI_BATTLE_0107 = 400249u;
+
+        /// <summary>正在加载该局公开配装摘要…</summary>
+        public const uint UI_BATTLE_0108 = 400250u;
+
+        /// <summary>对局 #{0} 公开脱敏配装（共 {1} 人）</summary>
+        public const uint UI_BATTLE_0109 = 400251u;
+
+        /// <summary>仅展示公开阵法、五行、赛季印与出战灵宠，不含私密属性与背包</summary>
+        public const uint UI_BATTLE_0110 = 400252u;
+
+        /// <summary>返回列表</summary>
+        public const uint UI_BATTLE_0111 = 400253u;
+
+        /// <summary> · 破禁化解 {0} 招</summary>
+        public const uint UI_BATTLE_0112 = 400254u;
+
+        /// <summary>本局战前禁选（生效禁招 {0} 招{1} · 双方对称生效）</summary>
+        public const uint UI_BATTLE_0113 = 400255u;
+
+        /// <summary>[A队]</summary>
+        public const uint UI_BATTLE_0114 = 400256u;
+
+        /// <summary>[B队]</summary>
+        public const uint UI_BATTLE_0115 = 400257u;
+
+        /// <summary>技能数：{0} · 幻境符印：{1} 枚</summary>
+        public const uint UI_BATTLE_0116 = 400258u;
+
+        /// <summary>一键收藏</summary>
+        public const uint UI_BATTLE_0117 = 400259u;
+
+        /// <summary>收藏并置顶</summary>
+        public const uint UI_BATTLE_0118 = 400260u;
+
+        /// <summary>正在查看战报 #{0} 的公开配装</summary>
+        public const uint UI_BATTLE_0119 = 400261u;
+
+        /// <summary>赛季模块未就绪</summary>
+        public const uint UI_BATTLE_0120 = 400262u;
+
+        /// <summary>战报#{0}</summary>
+        public const uint UI_BATTLE_0121 = 400263u;
+
+        /// <summary>{0}的配装</summary>
+        public const uint UI_BATTLE_0122 = 400264u;
+
+        /// <summary>已提交永久置顶收藏：{0}</summary>
+        public const uint UI_BATTLE_0123 = 400265u;
+
+        /// <summary>已提交收藏：{0}</summary>
+        public const uint UI_BATTLE_0124 = 400266u;
+
+        /// <summary>收藏夹容量：{0}/{1}（最高可扩至 {2} 槽，永久生效，零战力）</summary>
+        public const uint UI_BATTLE_0125 = 400267u;
+
+        /// <summary>扩容+12槽 ({0}灵石)</summary>
+        public const uint UI_BATTLE_0126 = 400268u;
+
+        /// <summary>已提交收藏夹扩容请求（{0} → {1} 槽）</summary>
+        public const uint UI_BATTLE_0127 = 400269u;
+
+        /// <summary>★[置顶] </summary>
+        public const uint UI_BATTLE_0128 = 400270u;
+
+        /// <summary>来源：{0} · 印#{1} · 宠：{2}</summary>
+        public const uint UI_BATTLE_0129 = 400271u;
+
+        /// <summary>套用阵/印</summary>
+        public const uint UI_BATTLE_0130 = 400272u;
+
+        /// <summary>已切换阵法：{0}</summary>
+        public const uint UI_BATTLE_0131 = 400273u;
+
+        /// <summary>（再点一次可套用赛季印）</summary>
+        public const uint UI_BATTLE_0132 = 400274u;
+
+        /// <summary>已套用赛季印 #{0}</summary>
+        public const uint UI_BATTLE_0133 = 400275u;
+
+        /// <summary>当前阵法与赛季印已与该收藏一致</summary>
+        public const uint UI_BATTLE_0134 = 400276u;
+
+        /// <summary>删除</summary>
+        public const uint UI_BATTLE_0135 = 400277u;
+
+        /// <summary>已请求删除收藏配装，请稍候刷新</summary>
+        public const uint UI_BATTLE_0136 = 400278u;
+
+        /// <summary>配装收藏夹：{0} / {1}（上限 {2}，带★标记永久置顶防淘汰）</summary>
+        public const uint UI_BATTLE_0137 = 400279u;
+
+        /// <summary>详情</summary>
+        public const uint UI_BATTLE_0138 = 400280u;
+
+        /// <summary>收起</summary>
+        public const uint UI_BATTLE_0139 = 400281u;
+
+        /// <summary>背包已满，以上道具改由邮件发放，请留意邮箱</summary>
+        public const uint UI_BATTLE_0140 = 400282u;
+
+        /// <summary>战斗未能完成,不计胜负</summary>
+        public const uint UI_BATTLE_0141 = 400283u;
+
+        /// <summary>返回场景</summary>
+        public const uint UI_BATTLE_0142 = 400284u;
+
+        /// <summary>知道了</summary>
+        public const uint UI_BATTLE_0143 = 400285u;
+
+        /// <summary>上次未查看的战斗 · </summary>
+        public const uint UI_BATTLE_0144 = 400286u;
+
+        /// <summary>物品较多,只列出一部分</summary>
+        public const uint UI_BATTLE_0145 = 400287u;
+
+        /// <summary>没有奖励,也没有消耗</summary>
+        public const uint UI_BATTLE_0146 = 400288u;
+
+        /// <summary>带进战斗的道具已原样放回</summary>
+        public const uint UI_BATTLE_0147 = 400289u;
+
+        /// <summary>可以重新发起战斗</summary>
+        public const uint UI_BATTLE_0148 = 400290u;
+
+        /// <summary>经验</summary>
+        public const uint UI_BATTLE_0149 = 400291u;
+
+        /// <summary>经验  +{0}</summary>
+        public const uint UI_BATTLE_0150 = 400292u;
+
+        /// <summary>银两  +{0}（本周银两已触发衰减）</summary>
+        public const uint UI_BATTLE_0151 = 400293u;
+
+        /// <summary>银两  +{0}</summary>
+        public const uint UI_BATTLE_0152 = 400294u;
+
+        /// <summary>提示  本周战斗银两已触发衰减</summary>
+        public const uint UI_BATTLE_0153 = 400295u;
+
+        /// <summary>角色升级  Lv.{0} → Lv.{1}</summary>
+        public const uint UI_BATTLE_0154 = 400296u;
+
+        /// <summary>(未收到结算数据)</summary>
+        public const uint UI_BATTLE_0155 = 400297u;
+
+        /// <summary>获得  道具{0} ×{1}</summary>
+        public const uint UI_BATTLE_0156 = 400298u;
+
+        /// <summary>获得道具  无</summary>
+        public const uint UI_BATTLE_0157 = 400299u;
+
+        /// <summary>消耗  道具{0} ×{1}</summary>
+        public const uint UI_BATTLE_0158 = 400300u;
+
+        /// <summary>战后状态  HP {0} / MP {1}</summary>
+        public const uint UI_BATTLE_0159 = 400301u;
+
+        /// <summary>(阵亡)</summary>
+        public const uint UI_BATTLE_0160 = 400302u;
+
+        /// <summary>(中途逃离)</summary>
+        public const uint UI_BATTLE_0161 = 400303u;
+
+        /// <summary> 结束 · </summary>
+        public const uint UI_BATTLE_0162 = 400304u;
+
+        /// <summary>{0}{1}共 {2} 回合</summary>
+        public const uint UI_BATTLE_0163 = 400305u;
+
+        /// <summary>获得货币  无</summary>
+        public const uint UI_BATTLE_0164 = 400306u;
+
+        /// <summary>战后状态  阵亡、中途逃离</summary>
+        public const uint UI_BATTLE_0165 = 400307u;
+
+        /// <summary>战后状态  阵亡</summary>
+        public const uint UI_BATTLE_0166 = 400308u;
+
+        /// <summary>战后状态  中途逃离</summary>
+        public const uint UI_BATTLE_0167 = 400309u;
+
+        /// <summary>无法连接战斗服务器:网络受阻时本局由系统代为出手,服务器故障时本局会作废</summary>
+        public const uint UI_BATTLE_0168 = 400310u;
+
+        /// <summary>无法连接战斗服务器,战斗若仍在进行,本回合到时由系统代为出手</summary>
+        public const uint UI_BATTLE_0169 = 400311u;
+
+        /// <summary>正在连接战斗服务器…</summary>
+        public const uint UI_BATTLE_0170 = 400312u;
+
+        /// <summary>战斗结算中…</summary>
+        public const uint UI_BATTLE_0171 = 400313u;
+
+        /// <summary>无法连接战斗服务器</summary>
+        public const uint UI_BATTLE_0172 = 400314u;
+
+        /// <summary>秒</summary>
+        public const uint UI_BATTLE_0173 = 400315u;
+
+        /// <summary>选择技能</summary>
+        public const uint UI_BATTLE_0174 = 400316u;
+
+        /// <summary>暂无可施放技能</summary>
+        public const uint UI_BATTLE_0175 = 400317u;
+
+        /// <summary>障碍</summary>
+        public const uint UI_BATTLE_0176 = 400318u;
+
+        /// <summary>攻击／障碍／辅助三类合计施放 1 招</summary>
+        public const uint UI_BATTLE_0177 = 400319u;
+
+        /// <summary>使用道具</summary>
+        public const uint UI_BATTLE_0178 = 400320u;
+
+        /// <summary>战斗道具列表暂未接入,请输入道具表ID:</summary>
+        public const uint UI_BATTLE_0179 = 400321u;
+
+        /// <summary>道具表ID</summary>
+        public const uint UI_BATTLE_0180 = 400322u;
+
+        /// <summary>选定</summary>
+        public const uint UI_BATTLE_0181 = 400323u;
+
+        /// <summary>上一回合</summary>
+        public const uint UI_BATTLE_0182 = 400324u;
+
+        /// <summary>暂停</summary>
+        public const uint UI_BATTLE_0183 = 400325u;
+
+        /// <summary>下一回合</summary>
+        public const uint UI_BATTLE_0184 = 400326u;
+
+        /// <summary>跳过终态</summary>
+        public const uint UI_BATTLE_0185 = 400327u;
+
+        /// <summary>跳转</summary>
+        public const uint UI_BATTLE_0186 = 400328u;
+
+        /// <summary>数据复盘</summary>
+        public const uint UI_BATTLE_0187 = 400329u;
+
+        /// <summary>认输 / 投降</summary>
+        public const uint UI_BATTLE_0188 = 400330u;
+
+        /// <summary>确认认输</summary>
+        public const uint UI_BATTLE_0189 = 400331u;
+
+        /// <summary>同意投降</summary>
+        public const uint UI_BATTLE_0190 = 400332u;
+
+        /// <summary>继续战斗</summary>
+        public const uint UI_BATTLE_0191 = 400333u;
+
+        /// <summary>一键化劲防御</summary>
+        public const uint UI_BATTLE_0192 = 400334u;
+
+        /// <summary>战前明牌变阵</summary>
+        public const uint UI_BATTLE_0193 = 400335u;
+
+        /// <summary>观敌初阵，临场易印换宠</summary>
+        public const uint UI_BATTLE_0194 = 400336u;
+
+        /// <summary>（仅本场生效，不改城内默认配置）</summary>
+        public const uint UI_BATTLE_0195 = 400337u;
+
+        /// <summary>15 秒</summary>
+        public const uint UI_BATTLE_0196 = 400338u;
+
+        /// <summary>本队已锁定 0/1</summary>
+        public const uint UI_BATTLE_0197 = 400339u;
+
+        /// <summary>临场赛季印</summary>
+        public const uint UI_BATTLE_0198 = 400340u;
+
+        /// <summary>点选即提交</summary>
+        public const uint UI_BATTLE_0199 = 400341u;
+
+        /// <summary>当前无可调整的赛季印，可直接锁定出战</summary>
+        public const uint UI_BATTLE_0200 = 400342u;
+
+        /// <summary>已选</summary>
+        public const uint UI_BATTLE_0201 = 400343u;
+
+        /// <summary>临场首发宠</summary>
+        public const uint UI_BATTLE_0202 = 400344u;
+
+        /// <summary>速 / 血优先</summary>
+        public const uint UI_BATTLE_0203 = 400345u;
+
+        /// <summary>当前无可替换备选灵宠，可直接调整赛季印并锁定</summary>
+        public const uint UI_BATTLE_0204 = 400346u;
+
+        /// <summary>灵</summary>
+        public const uint UI_BATTLE_0205 = 400347u;
+
+        /// <summary>敌方初阵</summary>
+        public const uint UI_BATTLE_0206 = 400348u;
+
+        /// <summary>己方协同</summary>
+        public const uint UI_BATTLE_0207 = 400349u;
+
+        /// <summary>一点易印换宠，锁定后不可更改</summary>
+        public const uint UI_BATTLE_0208 = 400350u;
+
+        /// <summary>锁定出战</summary>
+        public const uint UI_BATTLE_0209 = 400351u;
+
+        /// <summary>战前技能禁选（每方 3 禁 + 1 保 · 破禁化解）</summary>
+        public const uint UI_BATTLE_0210 = 400352u;
+
+        /// <summary>本队禁招 0/3 · 护招 0/1 · 点选下方技能提名</summary>
+        public const uint UI_BATTLE_0211 = 400353u;
+
+        /// <summary>护招空</summary>
+        public const uint UI_BATTLE_0212 = 400354u;
+
+        /// <summary>切换：点选护招</summary>
+        public const uint UI_BATTLE_0213 = 400355u;
+
+        /// <summary>清空本方提名</summary>
+        public const uint UI_BATTLE_0214 = 400356u;
+
+        /// <summary>禁招</summary>
+        public const uint UI_BATTLE_0215 = 400357u;
+
+        /// <summary>双方禁招与护招亮牌</summary>
+        public const uint UI_BATTLE_0216 = 400358u;
+
+        /// <summary>A 队 vs B 队</summary>
+        public const uint UI_BATTLE_0217 = 400359u;
+
+        /// <summary>战前明牌变阵中…</summary>
+        public const uint UI_BATTLE_0218 = 400360u;
+
+        /// <summary>屏蔽</summary>
+        public const uint UI_BATTLE_0219 = 400361u;
+
+        /// <summary>持久护盾</summary>
+        public const uint UI_BATTLE_0220 = 400362u;
+
+        /// <summary>蓄力</summary>
+        public const uint UI_BATTLE_0221 = 400363u;
+
+        /// <summary>状态来源</summary>
+        public const uint UI_BATTLE_0222 = 400364u;
+
+        /// <summary>剩余回合</summary>
+        public const uint UI_BATTLE_0223 = 400365u;
+
+        /// <summary>护盾与余次</summary>
+        public const uint UI_BATTLE_0224 = 400366u;
+
+        /// <summary>战报回放</summary>
+        public const uint UI_BATTLE_0225 = 400367u;
+
+        /// <summary>回放开始</summary>
+        public const uint UI_BATTLE_0226 = 400368u;
+
+        /// <summary>战斗开始</summary>
+        public const uint UI_BATTLE_0227 = 400369u;
+
+        /// <summary>道友{0}</summary>
+        public const uint UI_BATTLE_0228 = 400370u;
+
+        /// <summary>{0} · 演武制胜</summary>
+        public const uint UI_BATTLE_0229 = 400371u;
+
+        /// <summary>{0} · 登台亮剑</summary>
+        public const uint UI_BATTLE_0230 = 400372u;
+
+        /// <summary>重击目标</summary>
+        public const uint UI_BATTLE_0231 = 400373u;
+
+        /// <summary>作者验题</summary>
+        public const uint UI_BATTLE_0232 = 400374u;
+
+        /// <summary>万象残局</summary>
+        public const uint UI_BATTLE_0233 = 400375u;
+
+        /// <summary>决胜煞气 ×{0} (+{1}%伤/-{2}%疗)</summary>
+        public const uint UI_BATTLE_0234 = 400376u;
+
+        /// <summary>回合播放中…</summary>
+        public const uint UI_BATTLE_0235 = 400377u;
+
+        /// <summary>等待开局…</summary>
+        public const uint UI_BATTLE_0236 = 400378u;
+
+        /// <summary>等待玩家行动</summary>
+        public const uint UI_BATTLE_0237 = 400379u;
+
+        /// <summary>等待回合结算…</summary>
+        public const uint UI_BATTLE_0238 = 400380u;
+
+        /// <summary>等待战斗连接…</summary>
+        public const uint UI_BATTLE_0239 = 400381u;
+
+        /// <summary>等待其他玩家…</summary>
+        public const uint UI_BATTLE_0240 = 400382u;
+
+        /// <summary>请选择行动</summary>
+        public const uint UI_BATTLE_0241 = 400383u;
+
+        /// <summary>回合结算中…</summary>
+        public const uint UI_BATTLE_0242 = 400384u;
+
+        /// <summary>请选择攻击目标(敌方)</summary>
+        public const uint UI_BATTLE_0243 = 400385u;
+
+        /// <summary>宝宝只能攻击、施放技能或防御</summary>
+        public const uint UI_BATTLE_0244 = 400386u;
+
+        /// <summary>召回 {0} 将消耗人物本回合行动</summary>
+        public const uint UI_BATTLE_0245 = 400387u;
+
+        /// <summary>请选择可捕捉野怪，气血越低越容易成功</summary>
+        public const uint UI_BATTLE_0246 = 400388u;
+
+        /// <summary>PVP 战斗不可逃跑</summary>
+        public const uint UI_BATTLE_0247 = 400389u;
+
+        /// <summary>确认退出试炼（100% 确定离场，不消耗任何场外资产）</summary>
+        public const uint UI_BATTLE_0248 = 400390u;
+
+        /// <summary>当前「禁控硬破」试炼誓约已禁用控制类技能</summary>
+        public const uint UI_BATTLE_0249 = 400391u;
+
+        /// <summary>技能信息正在同步，请稍后再选择</summary>
+        public const uint UI_BATTLE_0250 = 400392u;
+
+        /// <summary>请为【玄镜映法】选择敌方目标（首领不可复制）</summary>
+        public const uint UI_BATTLE_0251 = 400393u;
+
+        /// <summary>【{0}】作用于自身，请确认行动</summary>
+        public const uint UI_BATTLE_0252 = 400394u;
+
+        /// <summary>请为【{0}】选择目标</summary>
+        public const uint UI_BATTLE_0253 = 400395u;
+
+        /// <summary>请输入有效的道具表ID</summary>
+        public const uint UI_BATTLE_0254 = 400396u;
+
+        /// <summary>请为 道具{0} 选择目标</summary>
+        public const uint UI_BATTLE_0255 = 400397u;
+
+        /// <summary>已记下开启自动战斗,战斗连接建立后生效</summary>
+        public const uint UI_BATTLE_0256 = 400398u;
+
+        /// <summary>已记下关闭自动战斗,战斗连接建立后生效</summary>
+        public const uint UI_BATTLE_0257 = 400399u;
+
+        /// <summary>已请求开启自动战斗…</summary>
+        public const uint UI_BATTLE_0258 = 400400u;
+
+        /// <summary>已请求关闭自动战斗…</summary>
+        public const uint UI_BATTLE_0259 = 400401u;
+
+        /// <summary>{0} · 状态详情</summary>
+        public const uint UI_BATTLE_0260 = 400402u;
+
+        /// <summary>蓄力中 · {0}</summary>
+        public const uint UI_BATTLE_0261 = 400403u;
+
+        /// <summary>未蓄力</summary>
+        public const uint UI_BATTLE_0262 = 400404u;
+
+        /// <summary>当前无生效状态</summary>
+        public const uint UI_BATTLE_0263 = 400405u;
+
+        /// <summary>伤害</summary>
+        public const uint UI_BATTLE_0264 = 400406u;
+
+        /// <summary>施盾容量</summary>
+        public const uint UI_BATTLE_0265 = 400407u;
+
+        /// <summary>物理直伤</summary>
+        public const uint UI_BATTLE_0266 = 400408u;
+
+        /// <summary>法术直伤</summary>
+        public const uint UI_BATTLE_0267 = 400409u;
+
+        /// <summary>直接伤害</summary>
+        public const uint UI_BATTLE_0268 = 400410u;
+
+        /// <summary>无视防御</summary>
+        public const uint UI_BATTLE_0269 = 400411u;
+
+        /// <summary>持续伤害</summary>
+        public const uint UI_BATTLE_0270 = 400412u;
+
+        /// <summary>全控抵抗</summary>
+        public const uint UI_BATTLE_0271 = 400413u;
+
+        /// <summary>{0} 回合</summary>
+        public const uint UI_BATTLE_0272 = 400414u;
+
+        /// <summary>至战斗结束</summary>
+        public const uint UI_BATTLE_0273 = 400415u;
+
+        /// <summary>护盾余量 {0:N0}</summary>
+        public const uint UI_BATTLE_0274 = 400416u;
+
+        /// <summary>抵挡余{0}次</summary>
+        public const uint UI_BATTLE_0275 = 400417u;
+
+        /// <summary>回生印余{0}次</summary>
+        public const uint UI_BATTLE_0276 = 400418u;
+
+        /// <summary>持续效果余{0}次</summary>
+        public const uint UI_BATTLE_0277 = 400419u;
+
+        /// <summary>0/{0}层（待触发）</summary>
+        public const uint UI_BATTLE_0278 = 400420u;
+
+        /// <summary>0层（待触发）</summary>
+        public const uint UI_BATTLE_0279 = 400421u;
+
+        /// <summary>×{0}/{1}层</summary>
+        public const uint UI_BATTLE_0280 = 400422u;
+
+        /// <summary>×{0}层</summary>
+        public const uint UI_BATTLE_0281 = 400423u;
+
+        /// <summary>气血 {0}/{1}   法力 {2}/{3}</summary>
+        public const uint UI_BATTLE_0282 = 400424u;
+
+        /// <summary> 持久护盾：{0}</summary>
+        public const uint UI_BATTLE_0283 = 400425u;
+
+        /// <summary> 蓄力中：{0}</summary>
+        public const uint UI_BATTLE_0284 = 400426u;
+
+        /// <summary> 蓄力：未蓄力</summary>
+        public const uint UI_BATTLE_0285 = 400427u;
+
+        /// <summary>  当前无生效状态</summary>
+        public const uint UI_BATTLE_0286 = 400428u;
+
+        /// <summary>  剩{0}回合</summary>
+        public const uint UI_BATTLE_0287 = 400429u;
+
+        /// <summary>  至战斗结束</summary>
+        public const uint UI_BATTLE_0288 = 400430u;
+
+        /// <summary>首领不可复制</summary>
+        public const uint UI_BATTLE_0289 = 400431u;
+
+        /// <summary>聚火 100%</summary>
+        public const uint UI_BATTLE_0290 = 400432u;
+
+        /// <summary>溅射 60%</summary>
+        public const uint UI_BATTLE_0291 = 400433u;
+
+        /// <summary> · 回放</summary>
+        public const uint UI_BATTLE_0292 = 400434u;
+
+        /// <summary> · 结算</summary>
+        public const uint UI_BATTLE_0293 = 400435u;
+
+        /// <summary>—— 第 {0} 回合 ——</summary>
+        public const uint UI_BATTLE_0294 = 400436u;
+
+        /// <summary>备选灵宠</summary>
+        public const uint UI_BATTLE_0295 = 400437u;
+
+        /// <summary>{0} 临阵唤灵，唤出 {1}！</summary>
+        public const uint UI_BATTLE_0296 = 400438u;
+
+        /// <summary>(行动窗口剩 {0:0.0}s,演出 {1:0.0}s → {2:0.0}x)</summary>
+        public const uint UI_BATTLE_0297 = 400439u;
+
+        /// <summary>(行动窗口不足,跳过本回合演出,直接落终态)</summary>
+        public const uint UI_BATTLE_0298 = 400440u;
+
+        /// <summary>继续</summary>
+        public const uint UI_BATTLE_0299 = 400441u;
+
+        /// <summary>野怪</summary>
+        public const uint UI_BATTLE_0300 = 400442u;
+
+        /// <summary>怪物{0}</summary>
+        public const uint UI_BATTLE_0301 = 400443u;
+
+        /// <summary>暂无可施放的攻击技能</summary>
+        public const uint UI_BATTLE_0302 = 400444u;
+
+        /// <summary>暂无可施放的障碍技能</summary>
+        public const uint UI_BATTLE_0303 = 400445u;
+
+        /// <summary>暂无可施放的辅助技能</summary>
+        public const uint UI_BATTLE_0304 = 400446u;
+
+        /// <summary>本局禁用</summary>
+        public const uint UI_BATTLE_0305 = 400447u;
+
+        /// <summary>誓约禁控</summary>
+        public const uint UI_BATTLE_0306 = 400448u;
+
+        /// <summary>上回合</summary>
+        public const uint UI_BATTLE_0307 = 400449u;
+
+        /// <summary>选择目标后施放</summary>
+        public const uint UI_BATTLE_0308 = 400450u;
+
+        /// <summary>{0} · {1} · {2:0.#}%法力</summary>
+        public const uint UI_BATTLE_0309 = 400451u;
+
+        /// <summary>被动 · 条件触发</summary>
+        public const uint UI_BATTLE_0310 = 400452u;
+
+        /// <summary>冷却 {0} 回合</summary>
+        public const uint UI_BATTLE_0311 = 400453u;
+
+        /// <summary>法力不足</summary>
+        public const uint UI_BATTLE_0312 = 400454u;
+
+        /// <summary>受控不可施放</summary>
+        public const uint UI_BATTLE_0313 = 400455u;
+
+        /// <summary>被封灵不可施放</summary>
+        public const uint UI_BATTLE_0314 = 400456u;
+
+        /// <summary>被封法不可施放</summary>
+        public const uint UI_BATTLE_0315 = 400457u;
+
+        /// <summary>被封物不可施放</summary>
+        public const uint UI_BATTLE_0316 = 400458u;
+
+        /// <summary>未行动:{0}</summary>
+        public const uint UI_BATTLE_0317 = 400459u;
+
+        /// <summary>你已阵亡,等待战斗结束…</summary>
+        public const uint UI_BATTLE_0318 = 400460u;
+
+        /// <summary>你已逃离战斗…</summary>
+        public const uint UI_BATTLE_0319 = 400461u;
+
+        /// <summary>自动战斗中,点「取消自动」可关闭</summary>
+        public const uint UI_BATTLE_0320 = 400462u;
+
+        /// <summary>已提交行动,等待其他玩家…</summary>
+        public const uint UI_BATTLE_0321 = 400463u;
+
+        /// <summary>正在为 {0} 选择行动 · 点击自己的角色或宝宝切换</summary>
+        public const uint UI_BATTLE_0322 = 400464u;
+
+        /// <summary> · 宝宝可攻击、技能、防御</summary>
+        public const uint UI_BATTLE_0323 = 400465u;
+
+        /// <summary> · PVP 不可逃跑</summary>
+        public const uint UI_BATTLE_0324 = 400466u;
+
+        /// <summary>已静音</summary>
+        public const uint UI_BATTLE_0325 = 400467u;
+
+        /// <summary>点击目标发送「{0}」队内标点</summary>
+        public const uint UI_BATTLE_0326 = 400468u;
+
+        /// <summary>敌方{0}</summary>
+        public const uint UI_BATTLE_0327 = 400469u;
+
+        /// <summary>己方{0}</summary>
+        public const uint UI_BATTLE_0328 = 400470u;
+
+        /// <summary>战前禁招与变阵中…</summary>
+        public const uint UI_BATTLE_0329 = 400471u;
+
+        /// <summary>速 {0}  血 {1}</summary>
+        public const uint UI_BATTLE_0330 = 400472u;
+
+        /// <summary>[人]</summary>
+        public const uint UI_BATTLE_0331 = 400473u;
+
+        /// <summary>初阵信息待同步</summary>
+        public const uint UI_BATTLE_0332 = 400474u;
+
+        /// <summary>已锁定，本场选择不可再改</summary>
+        public const uint UI_BATTLE_0333 = 400475u;
+
+        /// <summary>变阵已截止，等待开局…</summary>
+        public const uint UI_BATTLE_0334 = 400476u;
+
+        /// <summary>选择同步中…</summary>
+        public const uint UI_BATTLE_0335 = 400477u;
+
+        /// <summary>已锁定 · 等待对手…</summary>
+        public const uint UI_BATTLE_0336 = 400478u;
+
+        /// <summary>正在锁定…</summary>
+        public const uint UI_BATTLE_0337 = 400479u;
+
+        /// <summary>战前禁招与变阵</summary>
+        public const uint UI_BATTLE_0338 = 400480u;
+
+        /// <summary>战前技能禁选</summary>
+        public const uint UI_BATTLE_0339 = 400481u;
+
+        /// <summary>空槽</summary>
+        public const uint UI_BATTLE_0340 = 400482u;
+
+        /// <summary>点选护招</summary>
+        public const uint UI_BATTLE_0341 = 400483u;
+
+        /// <summary> · 护招 {0}/1</summary>
+        public const uint UI_BATTLE_0342 = 400484u;
+
+        /// <summary>【护招模式：点击下方技能护招】</summary>
+        public const uint UI_BATTLE_0343 = 400485u;
+
+        /// <summary>点选下方技能提名禁招</summary>
+        public const uint UI_BATTLE_0344 = 400486u;
+
+        /// <summary>本队生效禁招 {0}/{1}{2} · 已锁定</summary>
+        public const uint UI_BATTLE_0345 = 400487u;
+
+        /// <summary>本队禁招 {0}/{1}{2}（本人 {3}/{4}）· {5}</summary>
+        public const uint UI_BATTLE_0346 = 400488u;
+
+        /// <summary>返回：点选禁招</summary>
+        public const uint UI_BATTLE_0347 = 400489u;
+
+        /// <summary>×{0}/保{1}</summary>
+        public const uint UI_BATTLE_0348 = 400490u;
+
+        /// <summary>保{0}</summary>
+        public const uint UI_BATTLE_0349 = 400491u;
+
+        /// <summary>最多提名 {0} 招，请先点击已选技能取消后再换选</summary>
+        public const uint UI_BATTLE_0350 = 400492u;
+
+        /// <summary>破禁化解！双方禁招与护招亮牌</summary>
+        public const uint UI_BATTLE_0351 = 400493u;
+
+        /// <summary>双边撞车！双方禁招与护招亮牌</summary>
+        public const uint UI_BATTLE_0352 = 400494u;
+
+        /// <summary>破禁化解 ×{0}</summary>
+        public const uint UI_BATTLE_0353 = 400495u;
+
+        /// <summary>双边同禁 ×{0}</summary>
+        public const uint UI_BATTLE_0354 = 400496u;
+
+        /// <summary>生效禁招 {0} 招</summary>
+        public const uint UI_BATTLE_0355 = 400497u;
+
+        /// <summary>A 队 vs B 队 {0}</summary>
+        public const uint UI_BATTLE_0356 = 400498u;
+
+        /// <summary>未禁</summary>
+        public const uint UI_BATTLE_0357 = 400499u;
+
+        /// <summary>{0} [化解]</summary>
+        public const uint UI_BATTLE_0358 = 400500u;
+
+        /// <summary>{0} [同禁]</summary>
+        public const uint UI_BATTLE_0359 = 400501u;
+
+        /// <summary>未护招</summary>
+        public const uint UI_BATTLE_0360 = 400502u;
+
+        /// <summary>{0} [破禁]</summary>
+        public const uint UI_BATTLE_0361 = 400503u;
+
+        /// <summary>{0} [护招]</summary>
+        public const uint UI_BATTLE_0362 = 400504u;
+
+        /// <summary>自己</summary>
+        public const uint UI_BATTLE_0363 = 400505u;
+
+        /// <summary>未出战灵宠</summary>
+        public const uint UI_BATTLE_0364 = 400506u;
+
+        /// <summary>已锁</summary>
+        public const uint UI_BATTLE_0365 = 400507u;
+
+        /// <summary>调整中</summary>
+        public const uint UI_BATTLE_0366 = 400508u;
+
+        /// <summary>本队已锁定 {0}/{1}</summary>
+        public const uint UI_BATTLE_0367 = 400509u;
+
+        /// <summary>队伍信息待同步</summary>
+        public const uint UI_BATTLE_0368 = 400510u;
+
+        /// <summary>无印</summary>
+        public const uint UI_BATTLE_0369 = 400511u;
+
+        /// <summary>破阵锐印</summary>
+        public const uint UI_BATTLE_0370 = 400512u;
+
+        /// <summary>破阵玄印</summary>
+        public const uint UI_BATTLE_0371 = 400513u;
+
+        /// <summary>固阵守印</summary>
+        public const uint UI_BATTLE_0372 = 400514u;
+
+        /// <summary>聚息援印</summary>
+        public const uint UI_BATTLE_0373 = 400515u;
+
+        /// <summary>印#{0}</summary>
+        public const uint UI_BATTLE_0374 = 400516u;
+
+        /// <summary>物攻破盾</summary>
+        public const uint UI_BATTLE_0375 = 400517u;
+
+        /// <summary>法攻破盾</summary>
+        public const uint UI_BATTLE_0376 = 400518u;
+
+        /// <summary>防开局秒</summary>
+        public const uint UI_BATTLE_0377 = 400519u;
+
+        /// <summary>防御回蓝</summary>
+        public const uint UI_BATTLE_0378 = 400520u;
+
+        /// <summary>⚠ 点名预警 · 一键化劲({0})</summary>
+        public const uint UI_BATTLE_0379 = 400521u;
+
+        /// <summary>⚠ 点名预警 · 一键化劲防御</summary>
+        public const uint UI_BATTLE_0380 = 400522u;
+
+        /// <summary>投降 · 表决中</summary>
+        public const uint UI_BATTLE_0381 = 400523u;
+
+        /// <summary>已同意投降（{0}/{1}），等待队友表决…</summary>
+        public const uint UI_BATTLE_0382 = 400524u;
+
+        /// <summary>队友发起投降表决 · 已同意 {0}/{1} 连续 2 回合未手动队友不计入票数 · 本轮仍可下指令</summary>
+        public const uint UI_BATTLE_0383 = 400525u;
+
+        /// <summary>R{0} 解锁投降</summary>
+        public const uint UI_BATTLE_0384 = 400526u;
+
+        /// <summary>冷却中(R{0})</summary>
+        public const uint UI_BATTLE_0385 = 400527u;
+
+        /// <summary>唤灵已用 0/1</summary>
+        public const uint UI_BATTLE_0386 = 400528u;
+
+        /// <summary>R{0} 解锁唤灵</summary>
+        public const uint UI_BATTLE_0387 = 400529u;
+
+        /// <summary>正在唤灵…</summary>
+        public const uint UI_BATTLE_0388 = 400530u;
+
+        /// <summary>临阵唤灵 1/1</summary>
+        public const uint UI_BATTLE_0389 = 400531u;
+
+        /// <summary>灵宠 #{0}</summary>
+        public const uint UI_BATTLE_0390 = 400532u;
+
+        /// <summary>Lv.{0} · 速{1}</summary>
+        public const uint UI_BATTLE_0391 = 400533u;
+
+        /// <summary>确认体面认输？本局按正常战败结算，不计逃跑惩罚</summary>
+        public const uint UI_BATTLE_0392 = 400534u;
+
+        /// <summary>发起投降表决？需全部活跃队友同意（连续 2 回合未手动不计入）</summary>
+        public const uint UI_BATTLE_0393 = 400535u;
+
+        /// <summary>观战中 · 观众 {0} 人</summary>
+        public const uint UI_BATTLE_0394 = 400536u;
+
+        /// <summary>观战中</summary>
+        public const uint UI_BATTLE_0395 = 400537u;
+
+        /// <summary>退出回放</summary>
+        public const uint UI_BATTLE_0396 = 400538u;
+
+        /// <summary>请输入有效回合号(从 1 开始)</summary>
+        public const uint UI_BATTLE_0397 = 400539u;
+
+        /// <summary> · 宝宝 {0} 回合后可召回</summary>
+        public const uint UI_BATTLE_0398 = 400540u;
+
+        /// <summary>好预判！</summary>
+        public const uint UI_BATTLE_0399 = 400541u;
+
+        /// <summary>保一手宝宝</summary>
+        public const uint UI_BATTLE_0400 = 400542u;
+
+        /// <summary>极限翻盘！</summary>
+        public const uint UI_BATTLE_0401 = 400543u;
+
+        /// <summary>稳住别浪</summary>
+        public const uint UI_BATTLE_0402 = 400544u;
+
+        /// <summary>观战交流</summary>
+        public const uint UI_BATTLE_0403 = 400545u;
+
+        /// <summary>观战交流（全房公开）</summary>
+        public const uint UI_BATTLE_0404 = 400546u;
+
+        /// <summary>静音本局</summary>
+        public const uint UI_BATTLE_0405 = 400547u;
+
+        /// <summary>发句话和大家聊聊（≤60字）…</summary>
+        public const uint UI_BATTLE_0406 = 400548u;
+
+        /// <summary>发送</summary>
+        public const uint UI_BATTLE_0407 = 400549u;
+
+        /// <summary>静默观战·禁交流</summary>
+        public const uint UI_BATTLE_0408 = 400550u;
+
+        /// <summary>本场战斗已关闭观战交流，仍可正常观战</summary>
+        public const uint UI_BATTLE_0409 = 400551u;
+
+        /// <summary>已在本局本地静音观战交流（不影响其他玩家，可随时重新打开）</summary>
+        public const uint UI_BATTLE_0410 = 400552u;
+
+        /// <summary>观战交流·静</summary>
+        public const uint UI_BATTLE_0411 = 400553u;
+
+        /// <summary>观战交流 ({0})</summary>
+        public const uint UI_BATTLE_0412 = 400554u;
+
+        /// <summary>取消静音</summary>
+        public const uint UI_BATTLE_0413 = 400555u;
+
+        /// <summary>观战交流（本局已结束）</summary>
+        public const uint UI_BATTLE_0414 = 400556u;
+
+        /// <summary>观战交流（全房公开 · 不含队内私密）</summary>
+        public const uint UI_BATTLE_0415 = 400557u;
+
+        /// <summary>本局已开放局外人观战交流（全房公开，队内战术频道完全隔离），点下方短语或输入内容聊聊吧。</summary>
+        public const uint UI_BATTLE_0416 = 400558u;
+
+        /// <summary>本场战斗已结束，观战交流已关闭</summary>
+        public const uint UI_BATTLE_0417 = 400559u;
+
+        /// <summary>发送中…</summary>
+        public const uint UI_BATTLE_0418 = 400560u;
+
+        /// <summary>发言冷却 {0} 秒</summary>
+        public const uint UI_BATTLE_0419 = 400561u;
+
+        /// <summary>本局已本地静音 · 点右上角「取消静音」恢复自动刷新</summary>
+        public const uint UI_BATTLE_0420 = 400562u;
+
+        /// <summary>全房公开交流 · 双方与观众同步可见</summary>
+        public const uint UI_BATTLE_0421 = 400563u;
+
+        /// <summary>战斗</summary>
+        public const uint UI_BATTLE_0422 = 400564u;
+
+        /// <summary>战报</summary>
+        public const uint UI_BATTLE_0423 = 400565u;
+
+        /// <summary>匹配成功,战斗准备中…</summary>
+        public const uint UI_BATTLE_0424 = 400566u;
+
+        /// <summary>队伍匹配已结束。</summary>
+        public const uint UI_BATTLE_0425 = 400567u;
+
+        /// <summary>战前明牌变阵（15秒）</summary>
+        public const uint UI_BATTLE_0426 = 400568u;
+
+        /// <summary>战斗开始!</summary>
+        public const uint UI_BATTLE_0427 = 400569u;
+
+        /// <summary>已重新连接战斗服务器</summary>
+        public const uint UI_BATTLE_0428 = 400570u;
+
+        /// <summary>对方已应战,战斗即将开始</summary>
+        public const uint UI_BATTLE_0429 = 400571u;
+
+        /// <summary>切磋被拒绝或已超时</summary>
+        public const uint UI_BATTLE_0430 = 400572u;
+
+        /// <summary>错误:{0}</summary>
+        public const uint UI_BATTLE_0431 = 400573u;
+
+        /// <summary>投降表决未通过（第 {0} 回合后可再次发起）</summary>
+        public const uint UI_BATTLE_0432 = 400574u;
+
+        /// <summary>正在进入观战…</summary>
+        public const uint UI_BATTLE_0433 = 400575u;
+
+        /// <summary>观战:{0}</summary>
+        public const uint UI_BATTLE_0434 = 400576u;
+
+        /// <summary>正在战斗中，暂时无法观看回放</summary>
+        public const uint UI_BATTLE_0435 = 400577u;
+
+        /// <summary>已暂停 · 第 {0} / {1} 回合</summary>
+        public const uint UI_BATTLE_0436 = 400578u;
+
+        /// <summary>回放播放中 · 第 {0} / {1} 回合</summary>
+        public const uint UI_BATTLE_0437 = 400579u;
+
+        /// <summary>可点「上一回合」或输入回合号重播，或点「退出回放」</summary>
+        public const uint UI_BATTLE_0438 = 400580u;
+
+        /// <summary>只读战报回放 · 支持切回合、暂停、倍速与跳过终态</summary>
+        public const uint UI_BATTLE_0439 = 400581u;
+
+        /// <summary>战报回放 · {0} · 共 {1} 回合</summary>
+        public const uint UI_BATTLE_0440 = 400582u;
+
+        /// <summary>正在重新连接战斗服务器…</summary>
+        public const uint UI_BATTLE_0441 = 400583u;
+
+        /// <summary>正在恢复战斗…</summary>
+        public const uint UI_BATTLE_0442 = 400584u;
+
+        /// <summary>重新连接战斗</summary>
+        public const uint UI_BATTLE_0443 = 400585u;
+
+        /// <summary>连接战斗中…</summary>
+        public const uint UI_BATTLE_0444 = 400586u;
+
+        /// <summary>返回战斗</summary>
+        public const uint UI_BATTLE_0445 = 400587u;
+
+        /// <summary>[怪]</summary>
+        public const uint UI_BATTLE_0446 = 400588u;
+
+        /// <summary>【防】</summary>
+        public const uint UI_BATTLE_0447 = 400589u;
+
+        /// <summary>【阵亡】</summary>
+        public const uint UI_BATTLE_0448 = 400590u;
+
+        /// <summary>【已逃离】</summary>
+        public const uint UI_BATTLE_0449 = 400591u;
+
+        /// <summary>({0}回)</summary>
+        public const uint UI_BATTLE_0450 = 400592u;
+
+        /// <summary>闪</summary>
+        public const uint UI_BATTLE_0451 = 400593u;
+
+        /// <summary>暴击-</summary>
+        public const uint UI_BATTLE_0452 = 400594u;
+
+        /// <summary>凝锋 +20% </summary>
+        public const uint UI_BATTLE_0453 = 400595u;
+
+        /// <summary>溅射 </summary>
+        public const uint UI_BATTLE_0454 = 400596u;
+
+        /// <summary>随机观战</summary>
+        public const uint UI_BATTLE_0455 = 400597u;
+
+        /// <summary>刷新</summary>
+        public const uint UI_BATTLE_0456 = 400598u;
+
+        /// <summary>局外人观战交流：开</summary>
+        public const uint UI_BATTLE_0457 = 400599u;
+
+        /// <summary>关闭后仍可正常观战，仅禁止观战期间局外人交流（下次进战斗生效）</summary>
+        public const uint UI_BATTLE_0458 = 400600u;
+
+        /// <summary>暂无可观战的战斗</summary>
+        public const uint UI_BATTLE_0459 = 400601u;
+
+        /// <summary>观战模块未就绪</summary>
+        public const uint UI_BATTLE_0460 = 400602u;
+
+        /// <summary>列表刷新中…</summary>
+        public const uint UI_BATTLE_0461 = 400603u;
+
+        /// <summary>共 {0} 场,点击条目进入观战</summary>
+        public const uint UI_BATTLE_0462 = 400604u;
+
+        /// <summary>[赛事] </summary>
+        public const uint UI_BATTLE_0463 = 400605u;
+
+        /// <summary>[可交流] </summary>
+        public const uint UI_BATTLE_0464 = 400606u;
+
+        /// <summary>[静默观战] </summary>
+        public const uint UI_BATTLE_0465 = 400607u;
+
+        /// <summary>局外人观战交流：开（点击关闭）</summary>
+        public const uint UI_BATTLE_0466 = 400608u;
+
+        /// <summary>局外人观战交流：关（仍可观战，点击开启）</summary>
+        public const uint UI_BATTLE_0467 = 400609u;
+
+        /// <summary>开启后你的公开战局支持局外人观战交流（PVP 需全员允许，下次进战斗生效）</summary>
+        public const uint UI_BATTLE_0468 = 400610u;
+
+        /// <summary>已禁交流：他人仍可正常观战，但观战期间无法发言（下次进战斗生效）</summary>
+        public const uint UI_BATTLE_0469 = 400611u;
+
+        /// <summary>天墉生死擂</summary>
+        public const uint UI_BATTLE_0470 = 400612u;
+
+        /// <summary>刚开局</summary>
+        public const uint UI_BATTLE_0471 = 400613u;
+
+        /// <summary>已打 {0} 分钟</summary>
+        public const uint UI_BATTLE_0472 = 400614u;
+
+        /// <summary>(无玩家)</summary>
+        public const uint UI_BATTLE_0473 = 400615u;
+
+
+        // ── Ui_CoreLoop ──
+
+        /// <summary>阵法：{0} vs {1}</summary>
+        public const uint UI_CORELOOP_0001 = 400616u;
+
+        /// <summary>五行奇策 · 第{0}/{1}关({2}) · [{3}脉] · {4}奇策</summary>
+        public const uint UI_CORELOOP_0002 = 400617u;
+
+        /// <summary>五行幻境 · 第{0}层 · [{1}脉] · {2}符印</summary>
+        public const uint UI_CORELOOP_0003 = 400618u;
+
+        /// <summary>残局阵眼 · </summary>
+        public const uint UI_CORELOOP_0004 = 400619u;
+
+        /// <summary>本局禁招 · </summary>
+        public const uint UI_CORELOOP_0005 = 400620u;
+
+        /// <summary>切磋坊 · </summary>
+        public const uint UI_CORELOOP_0006 = 400621u;
+
+        /// <summary>试炼誓约 · </summary>
+        public const uint UI_CORELOOP_0007 = 400622u;
+
+        /// <summary>★ 人宠五行相生合击触发 · 本回合伤害／治疗／护盾 +10% ★</summary>
+        public const uint UI_CORELOOP_0008 = 400623u;
+
+        /// <summary>二阶段 · 破釜决战</summary>
+        public const uint UI_CORELOOP_0009 = 400624u;
+
+        /// <summary>八景岛 · 明雷</summary>
+        public const uint UI_CORELOOP_0010 = 400625u;
+
+        /// <summary>碧渊水宫 · 明雷</summary>
+        public const uint UI_CORELOOP_0011 = 400626u;
+
+        /// <summary>月汐湾 · 明雷</summary>
+        public const uint UI_CORELOOP_0012 = 400627u;
+
+        /// <summary>二阶段 · 决战姿态</summary>
+        public const uint UI_CORELOOP_0013 = 400628u;
+
+        /// <summary>一阶段</summary>
+        public const uint UI_CORELOOP_0014 = 400629u;
+
+        /// <summary>破绽 +{0}%（至 R{1} 末）</summary>
+        public const uint UI_CORELOOP_0015 = 400630u;
+
+        /// <summary>蓄势 {0}/3（可驱散）</summary>
+        public const uint UI_CORELOOP_0016 = 400631u;
+
+        /// <summary>物防联防阵</summary>
+        public const uint UI_CORELOOP_0017 = 400632u;
+
+        /// <summary>法防联防阵</summary>
+        public const uint UI_CORELOOP_0018 = 400633u;
+
+        /// <summary>{0} · 余 {1} 回合（可驱散）</summary>
+        public const uint UI_CORELOOP_0019 = 400634u;
+
+        /// <summary>战意渐盛 · 第 {0} 层</summary>
+        public const uint UI_CORELOOP_0020 = 400635u;
+
+        /// <summary>下一回合（第 {0} 回合）开启「战意渐盛」</summary>
+        public const uint UI_CORELOOP_0021 = 400636u;
+
+        /// <summary>伤害 +{0}% · 治疗与新盾 -{1}%</summary>
+        public const uint UI_CORELOOP_0022 = 400637u;
+
+        /// <summary>伤害每回合 +10% · 治疗与新盾 -10%</summary>
+        public const uint UI_CORELOOP_0023 = 400638u;
+
+        /// <summary>本周环境 · {0}（{1}）</summary>
+        public const uint UI_CORELOOP_0024 = 400639u;
+
+        /// <summary>物势当令 · 物伤 +15%</summary>
+        public const uint UI_CORELOOP_0025 = 400640u;
+
+        /// <summary>法势当令 · 法伤 +15%</summary>
+        public const uint UI_CORELOOP_0026 = 400641u;
+
+        /// <summary>须保全 · {0} {1}/{2}</summary>
+        public const uint UI_CORELOOP_0027 = 400642u;
+
+        /// <summary>须保全 · </summary>
+        public const uint UI_CORELOOP_0028 = 400643u;
+
+        /// <summary>宝宝选招：攻击／障碍／辅助三类合计施放 1 招</summary>
+        public const uint UI_CORELOOP_0029 = 400644u;
+
+        /// <summary>首领试炼 · 备战</summary>
+        public const uint UI_CORELOOP_0030 = 400645u;
+
+        /// <summary>与既有 10/15 份奖励池共享</summary>
+        public const uint UI_CORELOOP_0031 = 400646u;
+
+        /// <summary>{0} · 与既有 10/15 份奖励池共享</summary>
+        public const uint UI_CORELOOP_0032 = 400647u;
+
+        /// <summary>本周首领试炼五行词缀 · 【{0}】  （{1}）</summary>
+        public const uint UI_CORELOOP_0033 = 400648u;
+
+        /// <summary>正向：{0}  |  考验：{1}  |  推荐：{2}</summary>
+        public const uint UI_CORELOOP_0034 = 400649u;
+
+        /// <summary>先读机制，再选反制。单人可携出战灵宠，组队不必凑满五人。</summary>
+        public const uint UI_CORELOOP_0035 = 400650u;
+
+        /// <summary>五行试炼志 · 可领 {0} 项</summary>
+        public const uint UI_CORELOOP_0036 = 400651u;
+
+        /// <summary>反制提示</summary>
+        public const uint UI_CORELOOP_0037 = 400652u;
+
+        /// <summary>困难 +{0} · 专属徽章</summary>
+        public const uint UI_CORELOOP_0038 = 400653u;
+
+        /// <summary>困难 +{0} · 锁</summary>
+        public const uint UI_CORELOOP_0039 = 400654u;
+
+        /// <summary>普通 +</summary>
+        public const uint UI_CORELOOP_0040 = 400655u;
+
+        /// <summary>困难 +</summary>
+        public const uint UI_CORELOOP_0041 = 400656u;
+
+        /// <summary> · 锁</summary>
+        public const uint UI_CORELOOP_0042 = 400657u;
+
+        /// <summary>尚未解锁困难难度</summary>
+        public const uint UI_CORELOOP_0043 = 400658u;
+
+        /// <summary>队伍状态同步中</summary>
+        public const uint UI_CORELOOP_0044 = 400659u;
+
+        /// <summary>请队长发起试炼</summary>
+        public const uint UI_CORELOOP_0045 = 400660u;
+
+        /// <summary>按当前队伍 {0} 人立即开战</summary>
+        public const uint UI_CORELOOP_0046 = 400661u;
+
+        /// <summary>单人带出战灵宠立即开战</summary>
+        public const uint UI_CORELOOP_0047 = 400662u;
+
+        /// <summary>当前队伍信息待同步</summary>
+        public const uint UI_CORELOOP_0048 = 400663u;
+
+        /// <summary>你是队长</summary>
+        public const uint UI_CORELOOP_0049 = 400664u;
+
+        /// <summary>请队长发起</summary>
+        public const uint UI_CORELOOP_0050 = 400665u;
+
+        /// <summary>当前队伍 {0}/{1} 人 · 无需凑满 5 人 · {2}</summary>
+        public const uint UI_CORELOOP_0051 = 400666u;
+
+        /// <summary>当前单人 · 可直接入场</summary>
+        public const uint UI_CORELOOP_0052 = 400667u;
+
+        /// <summary>双卫同阵（仅困难）：与困难单卫共享 15 份材料上限，额外解锁试炼志「破阵双绝」徽章。</summary>
+        public const uint UI_CORELOOP_0053 = 400668u;
+
+        /// <summary>困难胜局：基础 10 + 困难绑定加量 5（含至多 1 份可交易）；全队成员均须已解锁困难。</summary>
+        public const uint UI_CORELOOP_0054 = 400669u;
+
+        /// <summary>普通胜局：基础材料奖励，含至多 1 份可交易。</summary>
+        public const uint UI_CORELOOP_0055 = 400670u;
+
+        /// <summary>万象阁 · 可交易材料玩家间流通，不扣减永久 660 免费额度</summary>
+        public const uint UI_CORELOOP_0056 = 400671u;
+
+        /// <summary>五行玩法</summary>
+        public const uint UI_CORELOOP_0057 = 400672u;
+
+        /// <summary>Lv.1 · 经验 0/100</summary>
+        public const uint UI_CORELOOP_0058 = 400673u;
+
+        /// <summary>探索材料同步中 · 赛季锐印同步中</summary>
+        public const uint UI_CORELOOP_0059 = 400674u;
+
+        /// <summary>总览</summary>
+        public const uint UI_CORELOOP_0060 = 400675u;
+
+        /// <summary>加点 +{0}</summary>
+        public const uint UI_CORELOOP_0061 = 400676u;
+
+        /// <summary>材料 {0}</summary>
+        public const uint UI_CORELOOP_0062 = 400677u;
+
+        /// <summary>材料 同步中</summary>
+        public const uint UI_CORELOOP_0063 = 400678u;
+
+        /// <summary>锐印 同步中</summary>
+        public const uint UI_CORELOOP_0064 = 400679u;
+
+        /// <summary>衣橱外观</summary>
+        public const uint UI_CORELOOP_0065 = 400680u;
+
+        /// <summary>道家 Q 版外观与搭配预览。首测暂不开放直充购买。</summary>
+        public const uint UI_CORELOOP_0066 = 400681u;
+
+        /// <summary>省心便利</summary>
+        public const uint UI_CORELOOP_0067 = 400682u;
+
+        /// <summary>离线托管便利与装备/战法/加点 7 套三合一共享流派席位（2 套永久免费 + 85 级赠 1 套 + 轻享卡 +2 套 + 按套租用，到期只锁不删、零战力加成）。</summary>
+        public const uint UI_CORELOOP_0068 = 400683u;
+
+        /// <summary>材料市集</summary>
+        public const uint UI_CORELOOP_0069 = 400684u;
+
+        /// <summary>可交易打造材料与百炼石供玩家间流通；绑定材料仅供自用。流通不扣永久 660 免费额度；首测没有直充入口。</summary>
+        public const uint UI_CORELOOP_0070 = 400685u;
+
+        /// <summary>五行奇谈 · 玩法总览</summary>
+        public const uint UI_CORELOOP_0071 = 400686u;
+
+        /// <summary>材料奖励进度</summary>
+        public const uint UI_CORELOOP_0072 = 400687u;
+
+        /// <summary>同步中</summary>
+        public const uint UI_CORELOOP_0073 = 400688u;
+
+        /// <summary>去领取</summary>
+        public const uint UI_CORELOOP_0074 = 400689u;
+
+        /// <summary>暂无赛季进度</summary>
+        public const uint UI_CORELOOP_0075 = 400690u;
+
+        /// <summary>去会武</summary>
+        public const uint UI_CORELOOP_0076 = 400691u;
+
+        /// <summary>资料暂不可用</summary>
+        public const uint UI_CORELOOP_0077 = 400692u;
+
+        /// <summary>首领试炼</summary>
+        public const uint UI_CORELOOP_0078 = 400693u;
+
+        /// <summary>1–5 人 · 看懂机制再出手</summary>
+        public const uint UI_CORELOOP_0079 = 400694u;
+
+        /// <summary>进入</summary>
+        public const uint UI_CORELOOP_0080 = 400695u;
+
+        /// <summary>人宠会武</summary>
+        public const uint UI_CORELOOP_0081 = 400696u;
+
+        /// <summary>本人真实养成 · 正式排位</summary>
+        public const uint UI_CORELOOP_0082 = 400697u;
+
+        /// <summary>首季轮换</summary>
+        public const uint UI_CORELOOP_0083 = 400698u;
+
+        /// <summary>免费人宠 · 轻松换玩法</summary>
+        public const uint UI_CORELOOP_0084 = 400699u;
+
+        /// <summary>装备／灵宠</summary>
+        public const uint UI_CORELOOP_0085 = 400700u;
+
+        /// <summary>养成与配装 · 随时继续</summary>
+        public const uint UI_CORELOOP_0086 = 400701u;
+
+        /// <summary>五行幻境</summary>
+        public const uint UI_CORELOOP_0087 = 400702u;
+
+        /// <summary>六关奇策肉鸽 · 随时续打</summary>
+        public const uint UI_CORELOOP_0088 = 400703u;
+
+        /// <summary>阵法与切磋</summary>
+        public const uint UI_CORELOOP_0089 = 400704u;
+
+        /// <summary>五行阵法研习 · 道友随时约战</summary>
+        public const uint UI_CORELOOP_0090 = 400705u;
+
+        /// <summary>阵法</summary>
+        public const uint UI_CORELOOP_0091 = 400706u;
+
+        /// <summary>切磋坊</summary>
+        public const uint UI_CORELOOP_0092 = 400707u;
+
+        /// <summary>外观与省心便利（全部零战力售卖）</summary>
+        public const uint UI_CORELOOP_0093 = 400708u;
+
+        /// <summary>可交易</summary>
+        public const uint UI_CORELOOP_0094 = 400709u;
+
+        /// <summary>绑定</summary>
+        public const uint UI_CORELOOP_0095 = 400710u;
+
+        /// <summary>托管生效 · 共享流派 {0}/7 套 · 阶段二{1}</summary>
+        public const uint UI_CORELOOP_0096 = 400711u;
+
+        /// <summary>离线托管 + 流派 +2 套（{0}/7 套）+ 阶段二可交易</summary>
+        public const uint UI_CORELOOP_0097 = 400712u;
+
+        /// <summary>轻享卡状态同步中 · 共享 7 套流派</summary>
+        public const uint UI_CORELOOP_0098 = 400713u;
+
+        /// <summary>零战力售卖</summary>
+        public const uint UI_CORELOOP_0099 = 400714u;
+
+        /// <summary>查看</summary>
+        public const uint UI_CORELOOP_0100 = 400715u;
+
+        /// <summary>含 {0} 可交易</summary>
+        public const uint UI_CORELOOP_0101 = 400716u;
+
+        /// <summary>基础</summary>
+        public const uint UI_CORELOOP_0102 = 400717u;
+
+        /// <summary>加量</summary>
+        public const uint UI_CORELOOP_0103 = 400718u;
+
+        /// <summary>精进滚存池 {0}/{1}</summary>
+        public const uint UI_CORELOOP_0104 = 400719u;
+
+        /// <summary>永久首套 {0}/{1} · 账号可交易 {2}/{3}</summary>
+        public const uint UI_CORELOOP_0105 = 400720u;
+
+        /// <summary>自选领取 </summary>
+        public const uint UI_CORELOOP_0106 = 400721u;
+
+        /// <summary>{0} · 赛季印进度 +{1}（{2}/{3}）</summary>
+        public const uint UI_CORELOOP_0107 = 400722u;
+
+        /// <summary>{0} · 本季赛季印已满（{1}/{2}），可随时免费切印</summary>
+        public const uint UI_CORELOOP_0108 = 400723u;
+
+        /// <summary>已永久解锁本季零数值纪念徽章与称谓</summary>
+        public const uint UI_CORELOOP_0109 = 400724u;
+
+        /// <summary>已永久解锁零数值纪念称谓「{0}」</summary>
+        public const uint UI_CORELOOP_0110 = 400725u;
+
+        /// <summary>往季追忆 · 永久解锁「{0}」纪念徽章</summary>
+        public const uint UI_CORELOOP_0111 = 400726u;
+
+        /// <summary>往季追忆 · 永久解锁「{0}」（{1}）</summary>
+        public const uint UI_CORELOOP_0112 = 400727u;
+
+        /// <summary>往季追忆 · {0} +{1}（{2}/{3}）</summary>
+        public const uint UI_CORELOOP_0113 = 400728u;
+
+        /// <summary>查看赛季印</summary>
+        public const uint UI_CORELOOP_0114 = 400729u;
+
+        /// <summary>本场战法高光：</summary>
+        public const uint UI_CORELOOP_0115 = 400730u;
+
+        /// <summary>胜负复盘：{0}</summary>
+        public const uint UI_CORELOOP_0116 = 400731u;
+
+        /// <summary>[{0}] 复盘：{1}</summary>
+        public const uint UI_CORELOOP_0117 = 400732u;
+
+        /// <summary>下一手建议：</summary>
+        public const uint UI_CORELOOP_0118 = 400733u;
+
+        /// <summary>道友切磋坊 · 自定义规则约战</summary>
+        public const uint UI_CORELOOP_0119 = 400734u;
+
+        /// <summary>零排位分 · 零药耗 · 满血蓝开战，可自由定制公平模板、物法易势、禁控与公开观战</summary>
+        public const uint UI_CORELOOP_0120 = 400735u;
+
+        /// <summary>目标道友 ID：</summary>
+        public const uint UI_CORELOOP_0121 = 400736u;
+
+        /// <summary>输入在线道友数字角色 ID</summary>
+        public const uint UI_CORELOOP_0122 = 400737u;
+
+        /// <summary>公平 3×3 免费模板</summary>
+        public const uint UI_CORELOOP_0123 = 400738u;
+
+        /// <summary>物法易势（每 2 回合交替）</summary>
+        public const uint UI_CORELOOP_0124 = 400739u;
+
+        /// <summary>禁控对决（纯拼直伤续航）</summary>
+        public const uint UI_CORELOOP_0125 = 400740u;
+
+        /// <summary>允许全服公开观战</summary>
+        public const uint UI_CORELOOP_0126 = 400741u;
+
+        /// <summary>战前 3 禁 1 保（需关闭公平模板）</summary>
+        public const uint UI_CORELOOP_0127 = 400742u;
+
+        /// <summary>战前 3 禁 1 保（25 秒暗选）</summary>
+        public const uint UI_CORELOOP_0128 = 400743u;
+
+        /// <summary>请先关闭「公平 3×3 免费模板」后再开启战前 3 禁 1 保</summary>
+        public const uint UI_CORELOOP_0129 = 400744u;
+
+        /// <summary>回合上限：</summary>
+        public const uint UI_CORELOOP_0130 = 400745u;
+
+        /// <summary>8 回合速决</summary>
+        public const uint UI_CORELOOP_0131 = 400746u;
+
+        /// <summary>12 回合</summary>
+        public const uint UI_CORELOOP_0132 = 400747u;
+
+        /// <summary>20 回合</summary>
+        public const uint UI_CORELOOP_0133 = 400748u;
+
+        /// <summary>我方人物模板：</summary>
+        public const uint UI_CORELOOP_0134 = 400749u;
+
+        /// <summary>我方灵宠模板：</summary>
+        public const uint UI_CORELOOP_0135 = 400750u;
+
+        /// <summary>当前约战规则：</summary>
+        public const uint UI_CORELOOP_0136 = 400751u;
+
+        /// <summary>发起自定义切磋邀请</summary>
+        public const uint UI_CORELOOP_0137 = 400752u;
+
+        /// <summary>[已开启] </summary>
+        public const uint UI_CORELOOP_0138 = 400753u;
+
+        /// <summary>[未开启] </summary>
+        public const uint UI_CORELOOP_0139 = 400754u;
+
+        /// <summary>请输入有效的在线道友数字角色 ID</summary>
+        public const uint UI_CORELOOP_0140 = 400755u;
+
+        /// <summary>不能向自己发起切磋邀请</summary>
+        public const uint UI_CORELOOP_0141 = 400756u;
+
+        /// <summary>已向道友 {0} 发送自定义切磋邀请</summary>
+        public const uint UI_CORELOOP_0142 = 400757u;
+
+        /// <summary>排行榜</summary>
+        public const uint UI_CORELOOP_0143 = 400758u;
+
+        /// <summary>赛季记录</summary>
+        public const uint UI_CORELOOP_0144 = 400759u;
+
+        /// <summary>玉符与称号</summary>
+        public const uint UI_CORELOOP_0145 = 400760u;
+
+        /// <summary>问道名局</summary>
+        public const uint UI_CORELOOP_0146 = 400761u;
+
+        /// <summary>选择匹配规模 · 开放态以服务端为准</summary>
+        public const uint UI_CORELOOP_0147 = 400762u;
+
+        /// <summary>论剑段位同步中…</summary>
+        public const uint UI_CORELOOP_0148 = 400763u;
+
+        /// <summary>完成 1 场有效对局即可亮段定级</summary>
+        public const uint UI_CORELOOP_0149 = 400764u;
+
+        /// <summary>正式排位 · 本人真实养成 · 本季有效 {0}/12 场（{1}）</summary>
+        public const uint UI_CORELOOP_0150 = 400765u;
+
+        /// <summary>尚未出战灵宠</summary>
+        public const uint UI_CORELOOP_0151 = 400766u;
+
+        /// <summary> 建议先出战 1 只灵宠，再进入正式人宠会武。</summary>
+        public const uint UI_CORELOOP_0152 = 400767u;
+
+        /// <summary>前往出战灵宠</summary>
+        public const uint UI_CORELOOP_0153 = 400768u;
+
+        /// <summary>仍单人出战</summary>
+        public const uint UI_CORELOOP_0154 = 400769u;
+
+        /// <summary>暂不匹配</summary>
+        public const uint UI_CORELOOP_0155 = 400770u;
+
+        /// <summary>装备待同步</summary>
+        public const uint UI_CORELOOP_0156 = 400771u;
+
+        /// <summary>本人装备 · 暂未穿戴</summary>
+        public const uint UI_CORELOOP_0157 = 400772u;
+
+        /// <summary>已穿戴 {0} 件 · 平均强化 +{1:0.0}</summary>
+        public const uint UI_CORELOOP_0158 = 400773u;
+
+        /// <summary>出战宝宝待同步</summary>
+        public const uint UI_CORELOOP_0159 = 400774u;
+
+        /// <summary>未出战灵宠 · 将少 1 行动单位</summary>
+        public const uint UI_CORELOOP_0160 = 400775u;
+
+        /// <summary>出战宝宝 · </summary>
+        public const uint UI_CORELOOP_0161 = 400776u;
+
+        /// <summary>赛季印 · </summary>
+        public const uint UI_CORELOOP_0162 = 400777u;
+
+        /// <summary>赛季印 · {0} | {1}</summary>
+        public const uint UI_CORELOOP_0163 = 400778u;
+
+        /// <summary>去出战</summary>
+        public const uint UI_CORELOOP_0164 = 400779u;
+
+        /// <summary> · 当前分差 ±{0}</summary>
+        public const uint UI_CORELOOP_0165 = 400780u;
+
+        /// <summary>正在取消匹配，请稍候…</summary>
+        public const uint UI_CORELOOP_0166 = 400781u;
+
+        /// <summary>正在匹配 · 已等待 {0} / {1}{2}</summary>
+        public const uint UI_CORELOOP_0167 = 400782u;
+
+        /// <summary>选择已开放的规模后开始匹配；等待满 120 秒可随时改打单人首领试炼（不补机器人）。</summary>
+        public const uint UI_CORELOOP_0168 = 400783u;
+
+        /// <summary>真人不足，可继续等待或取消并直接转入单人首领试炼。</summary>
+        public const uint UI_CORELOOP_0169 = 400784u;
+
+        /// <summary>继续等待</summary>
+        public const uint UI_CORELOOP_0170 = 400785u;
+
+        /// <summary>正在取消匹配…</summary>
+        public const uint UI_CORELOOP_0171 = 400786u;
+
+        /// <summary>取消并去单人试炼</summary>
+        public const uint UI_CORELOOP_0172 = 400787u;
+
+        /// <summary>匹配中可随时取消排队，或点击右侧「取消并去单人试炼」。</summary>
+        public const uint UI_CORELOOP_0173 = 400788u;
+
+        /// <summary>正式会武五档规模由服务端动态开放：主力 1V1/3V3/5V5，2V2/4V4 为特殊玩法；组队无需确认免费预设。</summary>
+        public const uint UI_CORELOOP_0174 = 400789u;
+
+        /// <summary>调整队伍（支持单人或整队排位）</summary>
+        public const uint UI_CORELOOP_0175 = 400790u;
+
+        /// <summary>取消匹配</summary>
+        public const uint UI_CORELOOP_0176 = 400791u;
+
+        /// <summary>开始匹配</summary>
+        public const uint UI_CORELOOP_0177 = 400792u;
+
+        /// <summary>首季轮换 · 娱乐场</summary>
+        public const uint UI_CORELOOP_0178 = 400793u;
+
+        /// <summary>本季第 {0} 周 · 免费人宠仅用于本页娱乐场，不带入正式排位；两种玩法均不计正式评分。</summary>
+        public const uint UI_CORELOOP_0179 = 400794u;
+
+        /// <summary>免费人宠只用于本页娱乐场，不带入正式排位；两种玩法均不计正式评分。</summary>
+        public const uint UI_CORELOOP_0180 = 400795u;
+
+        /// <summary>仅 {0}V{1}</summary>
+        public const uint UI_CORELOOP_0181 = 400796u;
+
+        /// <summary>PVE · 1–5 人</summary>
+        public const uint UI_CORELOOP_0182 = 400797u;
+
+        /// <summary>当前周开放</summary>
+        public const uint UI_CORELOOP_0183 = 400798u;
+
+        /// <summary>非当前轮换周</summary>
+        public const uint UI_CORELOOP_0184 = 400799u;
+
+        /// <summary>首测开放以服务端准入为准</summary>
+        public const uint UI_CORELOOP_0185 = 400800u;
+
+        /// <summary>免费 3×3 人宠预设（V2 四技能满槽） · 仅本娱乐局生效</summary>
+        public const uint UI_CORELOOP_0186 = 400801u;
+
+        /// <summary>收起招式明细</summary>
+        public const uint UI_CORELOOP_0187 = 400802u;
+
+        /// <summary>查看 6 套招式详情</summary>
+        public const uint UI_CORELOOP_0188 = 400803u;
+
+        /// <summary>护卫救援 · 前往试炼</summary>
+        public const uint UI_CORELOOP_0189 = 400804u;
+
+        /// <summary>物法易势 5V5 · 前往匹配</summary>
+        public const uint UI_CORELOOP_0190 = 400805u;
+
+        /// <summary>人物 · 三选一</summary>
+        public const uint UI_CORELOOP_0191 = 400806u;
+
+        /// <summary>宝宝 · 三选一</summary>
+        public const uint UI_CORELOOP_0192 = 400807u;
+
+        /// <summary>可选</summary>
+        public const uint UI_CORELOOP_0193 = 400808u;
+
+        /// <summary>正在同步免费预设，完成后可查看 4 技能明细并入场。</summary>
+        public const uint UI_CORELOOP_0194 = 400809u;
+
+        /// <summary>人物【{0}】招式：{1}</summary>
+        public const uint UI_CORELOOP_0195 = 400810u;
+
+        /// <summary>人物招式待同步</summary>
+        public const uint UI_CORELOOP_0196 = 400811u;
+
+        /// <summary>灵宠【{0}】招式：{1}</summary>
+        public const uint UI_CORELOOP_0197 = 400812u;
+
+        /// <summary>灵宠招式待同步</summary>
+        public const uint UI_CORELOOP_0198 = 400813u;
+
+        /// <summary>正在取消物法易势 5V5 匹配，请稍候…</summary>
+        public const uint UI_CORELOOP_0199 = 400814u;
+
+        /// <summary>物法易势 5V5 匹配中 · 已等 {0} / {1}{2}</summary>
+        public const uint UI_CORELOOP_0200 = 400815u;
+
+        /// <summary>正在取消…</summary>
+        public const uint UI_CORELOOP_0201 = 400816u;
+
+        /// <summary>首季娱乐场 · 6 套免费人宠预设 4 技能全览</summary>
+        public const uint UI_CORELOOP_0202 = 400817u;
+
+        /// <summary>预设招式资料同步中…</summary>
+        public const uint UI_CORELOOP_0203 = 400818u;
+
+        /// <summary>{0}（{1}） · 固定 4 招配置（仅本娱乐局生效，正式会武使用本人养成）</summary>
+        public const uint UI_CORELOOP_0204 = 400819u;
+
+        /// <summary>灵宠预设</summary>
+        public const uint UI_CORELOOP_0205 = 400820u;
+
+        /// <summary>人物预设</summary>
+        public const uint UI_CORELOOP_0206 = 400821u;
+
+        /// <summary>{0} · 四技能明细（{1}）</summary>
+        public const uint UI_CORELOOP_0207 = 400822u;
+
+        /// <summary>{0} · 护卫救援与物法易势通用</summary>
+        public const uint UI_CORELOOP_0208 = 400823u;
+
+        /// <summary>目标：{0} · 冷却 {1} · 法力 {2:0.#}%</summary>
+        public const uint UI_CORELOOP_0209 = 400824u;
+
+        /// <summary>技能 ID：{0}</summary>
+        public const uint UI_CORELOOP_0210 = 400825u;
+
+        /// <summary>招式资料暂缺</summary>
+        public const uint UI_CORELOOP_0211 = 400826u;
+
+        /// <summary>招式</summary>
+        public const uint UI_CORELOOP_0212 = 400827u;
+
+        /// <summary>物理</summary>
+        public const uint UI_CORELOOP_0213 = 400828u;
+
+        /// <summary>暂无招式配置</summary>
+        public const uint UI_CORELOOP_0214 = 400829u;
+
+        /// <summary>五行阵法 · 人宠相生</summary>
+        public const uint UI_CORELOOP_0215 = 400830u;
+
+        /// <summary>十季荣誉墙 · 往季追忆</summary>
+        public const uint UI_CORELOOP_0216 = 400831u;
+
+        /// <summary>{0} · 赛季印</summary>
+        public const uint UI_CORELOOP_0217 = 400832u;
+
+        /// <summary>赛季印 · 试炼志</summary>
+        public const uint UI_CORELOOP_0218 = 400833u;
+
+        /// <summary>荣誉墙</summary>
+        public const uint UI_CORELOOP_0219 = 400834u;
+
+        /// <summary>五行阵法</summary>
+        public const uint UI_CORELOOP_0220 = 400835u;
+
+        /// <summary>试炼志</summary>
+        public const uint UI_CORELOOP_0221 = 400836u;
+
+        /// <summary>正在同步赛季印数据…</summary>
+        public const uint UI_CORELOOP_0222 = 400837u;
+
+        /// <summary>正在同步赛季印…</summary>
+        public const uint UI_CORELOOP_0223 = 400838u;
+
+        /// <summary>刷新赛季资料</summary>
+        public const uint UI_CORELOOP_0224 = 400839u;
+
+        /// <summary>当前暂无进行中的赛季</summary>
+        public const uint UI_CORELOOP_0225 = 400840u;
+
+        /// <summary>气血加成  +{0}（满级 +{1}）</summary>
+        public const uint UI_CORELOOP_0226 = 400841u;
+
+        /// <summary>防御加成  +{0}（满级 +{1}）</summary>
+        public const uint UI_CORELOOP_0227 = 400842u;
+
+        /// <summary>──  不含速度、暴击与控制属性  ──</summary>
+        public const uint UI_CORELOOP_0228 = 400843u;
+
+        /// <summary>永久称谓「{0}」已解锁（零数值 · 累计 {1} 枚）</summary>
+        public const uint UI_CORELOOP_0229 = 400844u;
+
+        /// <summary>满级赠永久零数值称谓「{0}」</summary>
+        public const uint UI_CORELOOP_0230 = 400845u;
+
+        /// <summary>第 {0} 周 · {1}</summary>
+        public const uint UI_CORELOOP_0231 = 400846u;
+
+        /// <summary>本周全员对称环境：常规平衡对局</summary>
+        public const uint UI_CORELOOP_0232 = 400847u;
+
+        /// <summary>{0} ★本周</summary>
+        public const uint UI_CORELOOP_0233 = 400848u;
+
+        /// <summary>已配</summary>
+        public const uint UI_CORELOOP_0234 = 400849u;
+
+        /// <summary>一键配</summary>
+        public const uint UI_CORELOOP_0235 = 400850u;
+
+        /// <summary>历季永久纪念印记与称谓（已解锁 {0}/{1} · 零战斗属性 · 永不收回）</summary>
+        public const uint UI_CORELOOP_0236 = 400851u;
+
+        /// <summary>「{0}」已解锁</summary>
+        public const uint UI_CORELOOP_0237 = 400852u;
+
+        /// <summary>进度 {0}/{1}</summary>
+        public const uint UI_CORELOOP_0238 = 400853u;
+
+        /// <summary>已永久解锁 {0}/{1} 枚纪念徽章与称谓（纯荣誉零战斗属性 · 跨轮次永不收回 · 全靠免费对局获取）</summary>
+        public const uint UI_CORELOOP_0239 = 400854u;
+
+        /// <summary>已手动指定</summary>
+        public const uint UI_CORELOOP_0240 = 400855u;
+
+        /// <summary>自动顺延</summary>
+        public const uint UI_CORELOOP_0241 = 400856u;
+
+        /// <summary>满级后免费追忆目标：S{0} {1}「{2}」（{3}/{4} · {5}）</summary>
+        public const uint UI_CORELOOP_0242 = 400857u;
+
+        /// <summary>全部十季永久纪念徽章均已集齐！</summary>
+        public const uint UI_CORELOOP_0243 = 400858u;
+
+        /// <summary>本季进度满 12/12 后，继续排位或首领试炼将自动免费累计未解锁往季徽章</summary>
+        public const uint UI_CORELOOP_0244 = 400859u;
+
+        /// <summary>恢复自动顺延</summary>
+        public const uint UI_CORELOOP_0245 = 400860u;
+
+        /// <summary>称谓「{0}」</summary>
+        public const uint UI_CORELOOP_0246 = 400861u;
+
+        /// <summary>永久已解锁</summary>
+        public const uint UI_CORELOOP_0247 = 400862u;
+
+        /// <summary>本季进行中</summary>
+        public const uint UI_CORELOOP_0248 = 400863u;
+
+        /// <summary>当前追忆目标</summary>
+        public const uint UI_CORELOOP_0249 = 400864u;
+
+        /// <summary>往季未解锁</summary>
+        public const uint UI_CORELOOP_0250 = 400865u;
+
+        /// <summary>累计进度 {0} / {1}</summary>
+        public const uint UI_CORELOOP_0251 = 400866u;
+
+        /// <summary>永久已解锁（永不收回）</summary>
+        public const uint UI_CORELOOP_0252 = 400867u;
+
+        /// <summary>本季免费累计</summary>
+        public const uint UI_CORELOOP_0253 = 400868u;
+
+        /// <summary>追忆中（已指定）</summary>
+        public const uint UI_CORELOOP_0254 = 400869u;
+
+        /// <summary>追忆中（自动顺延）</summary>
+        public const uint UI_CORELOOP_0255 = 400870u;
+
+        /// <summary>设为追忆目标</summary>
+        public const uint UI_CORELOOP_0256 = 400871u;
+
+        /// <summary>战外免费自由切换</summary>
+        public const uint UI_CORELOOP_0257 = 400872u;
+
+        /// <summary>当前暂不可切换或追赶赛季印</summary>
+        public const uint UI_CORELOOP_0258 = 400873u;
+
+        /// <summary>{0}余额：{1:N0}</summary>
+        public const uint UI_CORELOOP_0259 = 400874u;
+
+        /// <summary>补 1 点（{0} {1}）</summary>
+        public const uint UI_CORELOOP_0260 = 400875u;
+
+        /// <summary>一键补满剩余 {0} 点（{1} {2}）</summary>
+        public const uint UI_CORELOOP_0261 = 400876u;
+
+        /// <summary>本季仅通过正规排位与首领试炼免费累计进度</summary>
+        public const uint UI_CORELOOP_0262 = 400877u;
+
+        /// <summary>本季免费技能预览</summary>
+        public const uint UI_CORELOOP_0263 = 400878u;
+
+        /// <summary>本季已满 · 继续免费对局自动追忆「{0} · {1}」（{2}/{3}）</summary>
+        public const uint UI_CORELOOP_0264 = 400879u;
+
+        /// <summary>本季进度已满 · 已永久解锁零数值纪念称谓「{0}」，可随时免费切换赛季印</summary>
+        public const uint UI_CORELOOP_0265 = 400880u;
+
+        /// <summary>本季进度已满，可随时免费切换赛季印</summary>
+        public const uint UI_CORELOOP_0266 = 400881u;
+
+        /// <summary>十季荣誉墙</summary>
+        public const uint UI_CORELOOP_0267 = 400882u;
+
+        /// <summary>当前佩戴</summary>
+        public const uint UI_CORELOOP_0268 = 400883u;
+
+        /// <summary>切换</summary>
+        public const uint UI_CORELOOP_0269 = 400884u;
+
+        /// <summary>本季 {0} 个免费技能（已自动生效）</summary>
+        public const uint UI_CORELOOP_0270 = 400885u;
+
+        /// <summary>全员免费自动生效 · 随等级成长 · 不花银两修习 · 季末随赛季轮换</summary>
+        public const uint UI_CORELOOP_0271 = 400886u;
+
+        /// <summary>展开技能预览 ▾</summary>
+        public const uint UI_CORELOOP_0272 = 400887u;
+
+        /// <summary>本季 {0} 个免费技能</summary>
+        public const uint UI_CORELOOP_0273 = 400888u;
+
+        /// <summary>✓ 免费自动生效    ✓ 随等级成长    ✓ 无需银两修习    ✓ 季末轮换</summary>
+        public const uint UI_CORELOOP_0274 = 400889u;
+
+        /// <summary>打开技能书</summary>
+        public const uint UI_CORELOOP_0275 = 400890u;
+
+        /// <summary>本季免费限定技能（共 {0} 项 · 随角色等级自动成长）</summary>
+        public const uint UI_CORELOOP_0276 = 400891u;
+
+        /// <summary>返回赛季印 ▴</summary>
+        public const uint UI_CORELOOP_0277 = 400892u;
+
+        /// <summary>前往技能书查看</summary>
+        public const uint UI_CORELOOP_0278 = 400893u;
+
+        /// <summary>本季免费</summary>
+        public const uint UI_CORELOOP_0279 = 400894u;
+
+        /// <summary>{0}级解锁</summary>
+        public const uint UI_CORELOOP_0280 = 400895u;
+
+        /// <summary>已自动生效 · {0}/{1}重</summary>
+        public const uint UI_CORELOOP_0281 = 400896u;
+
+        /// <summary>未解锁（需 {0} 级）</summary>
+        public const uint UI_CORELOOP_0282 = 400897u;
+
+        /// <summary>灵石轻追赶</summary>
+        public const uint UI_CORELOOP_0283 = 400898u;
+
+        /// <summary>消耗  {0:N0} {1}</summary>
+        public const uint UI_CORELOOP_0284 = 400899u;
+
+        /// <summary>付费追赶与免费玩法同封顶上限，满级后不可再买</summary>
+        public const uint UI_CORELOOP_0285 = 400900u;
+
+        /// <summary>{0}余额不足（当前 {1:N0}，需要 {2:N0}）</summary>
+        public const uint UI_CORELOOP_0286 = 400901u;
+
+        /// <summary>确认</summary>
+        public const uint UI_CORELOOP_0287 = 400902u;
+
+        /// <summary>正在同步试炼志…</summary>
+        public const uint UI_CORELOOP_0288 = 400903u;
+
+        /// <summary>刷新试炼志</summary>
+        public const uint UI_CORELOOP_0289 = 400904u;
+
+        /// <summary>永久点亮 {0}/{1} · 可领里程碑 {2}</summary>
+        public const uint UI_CORELOOP_0290 = 400905u;
+
+        /// <summary>打开完整三卷试炼志与法宝兑换</summary>
+        public const uint UI_CORELOOP_0291 = 400906u;
+
+        /// <summary>已领取</summary>
+        public const uint UI_CORELOOP_0292 = 400907u;
+
+        /// <summary>未达成</summary>
+        public const uint UI_CORELOOP_0293 = 400908u;
+
+        /// <summary>战法印 {0}/{1} · 绑定砂 {2} · 拓印券 {3}</summary>
+        public const uint UI_CORELOOP_0294 = 400909u;
+
+        /// <summary>领取里程碑</summary>
+        public const uint UI_CORELOOP_0295 = 400910u;
+
+        /// <summary>上一页</summary>
+        public const uint UI_CORELOOP_0296 = 400911u;
+
+        /// <summary>下一页</summary>
+        public const uint UI_CORELOOP_0297 = 400912u;
+
+        /// <summary>五阵循环互克（+5% 直伤）：天覆(金) → 地载(土) → 风扬(木) → 云垂(水) → 虎翼(火) → 天覆(金) · 全员免费自由切换</summary>
+        public const uint UI_CORELOOP_0298 = 400913u;
+
+        /// <summary>当前未布阵</summary>
+        public const uint UI_CORELOOP_0299 = 400914u;
+
+        /// <summary>卸下当前阵法</summary>
+        public const uint UI_CORELOOP_0300 = 400915u;
+
+        /// <summary>当前已布设</summary>
+        public const uint UI_CORELOOP_0301 = 400916u;
+
+        /// <summary>点击外环布阵</summary>
+        public const uint UI_CORELOOP_0302 = 400917u;
+
+        /// <summary>{0}行阵法</summary>
+        public const uint UI_CORELOOP_0303 = 400918u;
+
+        /// <summary>免费布设</summary>
+        public const uint UI_CORELOOP_0304 = 400919u;
+
+        /// <summary>五行幻境 · 五行奇策轻肉鸽秘境</summary>
+        public const uint UI_CORELOOP_0305 = 400920u;
+
+        /// <summary>正在同步五行幻境秘境进度…</summary>
+        public const uint UI_CORELOOP_0306 = 400921u;
+
+        /// <summary>暂未读取到五行幻境状态</summary>
+        public const uint UI_CORELOOP_0307 = 400922u;
+
+        /// <summary>刷新幻境状态</summary>
+        public const uint UI_CORELOOP_0308 = 400923u;
+
+        /// <summary>公平 3×3 试炼中</summary>
+        public const uint UI_CORELOOP_0309 = 400924u;
+
+        /// <summary>本人流派探索中</summary>
+        public const uint UI_CORELOOP_0310 = 400925u;
+
+        /// <summary>随时免费启程</summary>
+        public const uint UI_CORELOOP_0311 = 400926u;
+
+        /// <summary>{0}回合</summary>
+        public const uint UI_CORELOOP_0312 = 400927u;
+
+        /// <summary>未全通</summary>
+        public const uint UI_CORELOOP_0313 = 400928u;
+
+        /// <summary>本周首通 {0}/{1} 关 · {2} · 当前灵脉：[{3}行] · 最速 本人:{4} / 公平:{5}</summary>
+        public const uint UI_CORELOOP_0314 = 400929u;
+
+        /// <summary>随时中断自动保留 · 跨周不清空在途局 · 奇策出图清零</summary>
+        public const uint UI_CORELOOP_0315 = 400930u;
+
+        /// <summary>六关分岔秘境 · 当前第 {0}/{1} 关（{2}）· 本轮累计 {3} 回合</summary>
+        public const uint UI_CORELOOP_0316 = 400931u;
+
+        /// <summary>六关分岔路线预览（第 2、4 关二选一：高风险精英拿灵/仙奇策 vs 奇遇/休整稳健成型）</summary>
+        public const uint UI_CORELOOP_0317 = 400932u;
+
+        /// <summary>第1关</summary>
+        public const uint UI_CORELOOP_0318 = 400933u;
+
+        /// <summary>初探普通</summary>
+        public const uint UI_CORELOOP_0319 = 400934u;
+
+        /// <summary>2上·精英</summary>
+        public const uint UI_CORELOOP_0320 = 400935u;
+
+        /// <summary>2下·奇遇</summary>
+        public const uint UI_CORELOOP_0321 = 400936u;
+
+        /// <summary>第3关</summary>
+        public const uint UI_CORELOOP_0322 = 400937u;
+
+        /// <summary>灵脉试炼</summary>
+        public const uint UI_CORELOOP_0323 = 400938u;
+
+        /// <summary>4上·精英</summary>
+        public const uint UI_CORELOOP_0324 = 400939u;
+
+        /// <summary>4下·休整</summary>
+        public const uint UI_CORELOOP_0325 = 400940u;
+
+        /// <summary>第5关</summary>
+        public const uint UI_CORELOOP_0326 = 400941u;
+
+        /// <summary>险境精英</summary>
+        public const uint UI_CORELOOP_0327 = 400942u;
+
+        /// <summary>第6关</summary>
+        public const uint UI_CORELOOP_0328 = 400943u;
+
+        /// <summary>选 {0}</summary>
+        public const uint UI_CORELOOP_0329 = 400944u;
+
+        /// <summary>★ {0}系奇策共鸣「{1}」已激活：{2}</summary>
+        public const uint UI_CORELOOP_0330 = 400945u;
+
+        /// <summary>本轮探索模式：</summary>
+        public const uint UI_CORELOOP_0331 = 400946u;
+
+        /// <summary>本人流派（真实养成）</summary>
+        public const uint UI_CORELOOP_0332 = 400947u;
+
+        /// <summary>公平 3×3 试炼（1 级平等）</summary>
+        public const uint UI_CORELOOP_0333 = 400948u;
+
+        /// <summary>人物公平模板：</summary>
+        public const uint UI_CORELOOP_0334 = 400949u;
+
+        /// <summary>灵宠公平模板：</summary>
+        public const uint UI_CORELOOP_0335 = 400950u;
+
+        /// <summary>当前阵法：{0} · 开战自动满血满蓝，不消耗背包道具，随时中断自动保存。</summary>
+        public const uint UI_CORELOOP_0336 = 400951u;
+
+        /// <summary>免费开启公平试炼（{0} × {1}）</summary>
+        public const uint UI_CORELOOP_0337 = 400952u;
+
+        /// <summary>免费开启新一轮五行奇策秘境（6 关短局）</summary>
+        public const uint UI_CORELOOP_0338 = 400953u;
+
+        /// <summary>本轮已铭刻奇策（{0} 枚）· 公平模板：{1} × {2}</summary>
+        public const uint UI_CORELOOP_0339 = 400954u;
+
+        /// <summary>本轮已铭刻奇策（{0} 枚）· 阵法：{1}</summary>
+        public const uint UI_CORELOOP_0340 = 400955u;
+
+        /// <summary>通过第 1 关后即可三选一铭刻首批机制改造型「五行奇策」，集齐 3 枚同五行立即点亮强力共鸣！</summary>
+        public const uint UI_CORELOOP_0341 = 400956u;
+
+        /// <summary>{0} · {1}行{2}</summary>
+        public const uint UI_CORELOOP_0342 = 400957u;
+
+        /// <summary>请在弹出的「五行奇策三选一」中择一入局，即可继续推进！</summary>
+        public const uint UI_CORELOOP_0343 = 400958u;
+
+        /// <summary>请在弹出的秘境事件窗口中做出抉择！</summary>
+        public const uint UI_CORELOOP_0344 = 400959u;
+
+        /// <summary>右路：进入奇遇事件（免战寻策）</summary>
+        public const uint UI_CORELOOP_0345 = 400960u;
+
+        /// <summary>右路：进入秘境休整（淬炼升品/同源寻策）</summary>
+        public const uint UI_CORELOOP_0346 = 400961u;
+
+        /// <summary>左路：挑战精英强敌（保底灵/仙奇策）</summary>
+        public const uint UI_CORELOOP_0347 = 400962u;
+
+        /// <summary>放弃本轮（留首通）</summary>
+        public const uint UI_CORELOOP_0348 = 400963u;
+
+        /// <summary>挑战第 {0} 关 · {1}（满血满蓝入场）</summary>
+        public const uint UI_CORELOOP_0349 = 400964u;
+
+        /// <summary>本周最速流派榜（双模式隔离）</summary>
+        public const uint UI_CORELOOP_0350 = 400965u;
+
+        /// <summary>本人流派 Top 20</summary>
+        public const uint UI_CORELOOP_0351 = 400966u;
+
+        /// <summary>公平试炼 Top 20</summary>
+        public const uint UI_CORELOOP_0352 = 400967u;
+
+        /// <summary>本周尚无公平试炼登榜道友，任选 3×3 模板通过第 1 关即刻入榜！</summary>
+        public const uint UI_CORELOOP_0353 = 400968u;
+
+        /// <summary>本周尚无本人流派登榜道友，通过第 1 关即刻入榜！</summary>
+        public const uint UI_CORELOOP_0354 = 400969u;
+
+        /// <summary>全通·{0}回合</summary>
+        public const uint UI_CORELOOP_0355 = 400970u;
+
+        /// <summary>第{0}/{1}关</summary>
+        public const uint UI_CORELOOP_0356 = 400971u;
+
+        /// <summary>第 2 关 · 秘境奇遇（二选一免战收获）</summary>
+        public const uint UI_CORELOOP_0357 = 400972u;
+
+        /// <summary>第 4 关 · 秘境休整（二选一强化构筑）</summary>
+        public const uint UI_CORELOOP_0358 = 400973u;
+
+        /// <summary>道缘寻策 · 直获灵品奇策</summary>
+        public const uint UI_CORELOOP_0359 = 400974u;
+
+        /// <summary>立即获得 1 枚尚未持有的灵品五行奇策，并直接推进至第 3 关。  适合稳健提速、快速拉高单卡强度。</summary>
+        public const uint UI_CORELOOP_0360 = 400975u;
+
+        /// <summary>选择「道缘寻策」</summary>
+        public const uint UI_CORELOOP_0361 = 400976u;
+
+        /// <summary>五行悟道 · 免费奇策三选一</summary>
+        public const uint UI_CORELOOP_0362 = 400977u;
+
+        /// <summary>展开 3 枚未持有的五行奇策自由挑选 1 枚入局，选定后推进至第 3 关。  适合定向寻找关键流派组件与同系共鸣。</summary>
+        public const uint UI_CORELOOP_0363 = 400978u;
+
+        /// <summary>选择「五行悟道」</summary>
+        public const uint UI_CORELOOP_0364 = 400979u;
+
+        /// <summary>奇策淬炼 · 同行高品重铸</summary>
+        public const uint UI_CORELOOP_0365 = 400980u;
+
+        /// <summary>将 1 枚已持有的凡品或灵品奇策淬炼升级为同五行更高一档未持有奇策，并直接推进至第 5 关。</summary>
+        public const uint UI_CORELOOP_0366 = 400981u;
+
+        /// <summary>当前暂无可升品的凡/灵品奇策，建议选择右侧「同源寻策」。</summary>
+        public const uint UI_CORELOOP_0367 = 400982u;
+
+        /// <summary>{0}（{1}行·{2}）</summary>
+        public const uint UI_CORELOOP_0368 = 400983u;
+
+        /// <summary>确认淬炼升品</summary>
+        public const uint UI_CORELOOP_0369 = 400984u;
+
+        /// <summary>同源寻策 · 补齐五行共鸣</summary>
+        public const uint UI_CORELOOP_0370 = 400985u;
+
+        /// <summary>按你当前持有最多的五行定向展开 3 选 1 奇策候选（保底塞入至多 2 枚同五行未持有奇策），助你临战凑齐 3 同系共鸣！  </summary>
+        public const uint UI_CORELOOP_0371 = 400986u;
+
+        /// <summary>展开「同源寻策」</summary>
+        public const uint UI_CORELOOP_0372 = 400987u;
+
+        /// <summary>第 {0} 关获胜 · 请择 1 枚五行奇策入局（出图清零）</summary>
+        public const uint UI_CORELOOP_0373 = 400988u;
+
+        /// <summary>{0}行 · {1}</summary>
+        public const uint UI_CORELOOP_0374 = 400989u;
+
+        /// <summary>选择此策</summary>
+        public const uint UI_CORELOOP_0375 = 400990u;
+
+        /// <summary>所有五行奇策仅在本轮秘境生效，随时离开游戏自动保留当前进度。</summary>
+        public const uint UI_CORELOOP_0376 = 400991u;
+
+
+        // ── Ui_FestivalBeast ──
+
+        /// <summary>下轮预告</summary>
+        public const uint UI_FESTIVALBEAST_0001 = 400992u;
+
+        /// <summary>重击取消</summary>
+        public const uint UI_FESTIVALBEAST_0002 = 400993u;
+
+        /// <summary>重击结算</summary>
+        public const uint UI_FESTIVALBEAST_0003 = 400994u;
+
+        /// <summary>（演示）</summary>
+        public const uint UI_FESTIVALBEAST_0004 = 400995u;
+
+        /// <summary>规则</summary>
+        public const uint UI_FESTIVALBEAST_0005 = 400996u;
+
+        /// <summary>春禧兽 · 专属活动神兽</summary>
+        public const uint UI_FESTIVALBEAST_0006 = 400997u;
+
+        /// <summary>累计 {0} 胜领宠 （非分档宝箱）</summary>
+        public const uint UI_FESTIVALBEAST_0007 = 400998u;
+
+        /// <summary>领取材料</summary>
+        public const uint UI_FESTIVALBEAST_0008 = 400999u;
+
+        /// <summary>查看宝宝</summary>
+        public const uint UI_FESTIVALBEAST_0009 = 401000u;
+
+        /// <summary>活动规则</summary>
+        public const uint UI_FESTIVALBEAST_0010 = 401001u;
+
+        /// <summary>人物外观</summary>
+        public const uint UI_FESTIVALBEAST_0011 = 401002u;
+
+        /// <summary>玩法说明</summary>
+        public const uint UI_FESTIVALBEAST_0012 = 401003u;
+
+        /// <summary>返回活动</summary>
+        public const uint UI_FESTIVALBEAST_0013 = 401004u;
+
+        /// <summary>查看活动</summary>
+        public const uint UI_FESTIVALBEAST_0014 = 401005u;
+
+        /// <summary>已进入瑞兽迎春挑战！</summary>
+        public const uint UI_FESTIVALBEAST_0015 = 401006u;
+
+        /// <summary>已获得春禧兽（编号 {0}），已放入专属赠送位！</summary>
+        public const uint UI_FESTIVALBEAST_0016 = 401007u;
+
+        /// <summary>出战宝宝</summary>
+        public const uint UI_FESTIVALBEAST_0017 = 401008u;
+
+        /// <summary>主角</summary>
+        public const uint UI_FESTIVALBEAST_0018 = 401009u;
+
+
+        // ── Ui_Gameplay ──
+
+        /// <summary>收藏偏好读取失败，可重新收藏</summary>
+        public const uint UI_GAMEPLAY_0001 = 401010u;
+
+        /// <summary>收藏已满，请先移除失效收藏</summary>
+        public const uint UI_GAMEPLAY_0002 = 401011u;
+
+        /// <summary>收藏偏好保存失败，本次更改仅在当前窗口有效</summary>
+        public const uint UI_GAMEPLAY_0003 = 401012u;
+
+        /// <summary>挂机月卡</summary>
+        public const uint UI_GAMEPLAY_0004 = 401013u;
+
+        /// <summary>离队/解散自动回主城：关闭</summary>
+        public const uint UI_GAMEPLAY_0005 = 401014u;
+
+        /// <summary>配置托管剧本</summary>
+        public const uint UI_GAMEPLAY_0006 = 401015u;
+
+        /// <summary>组队副本托管剧本：默认出招</summary>
+        public const uint UI_GAMEPLAY_0007 = 401016u;
+
+        /// <summary>月享卡 · 30天 (300灵石)</summary>
+        public const uint UI_GAMEPLAY_0008 = 401017u;
+
+        /// <summary>季享卡 · 90天 (780灵石 省120)</summary>
+        public const uint UI_GAMEPLAY_0009 = 401018u;
+
+        /// <summary>开通</summary>
+        public const uint UI_GAMEPLAY_0010 = 401019u;
+
+        /// <summary>离线托管收获简报</summary>
+        public const uint UI_GAMEPLAY_0011 = 401020u;
+
+        /// <summary>配置剧本</summary>
+        public const uint UI_GAMEPLAY_0012 = 401021u;
+
+        /// <summary>收下确认</summary>
+        public const uint UI_GAMEPLAY_0013 = 401022u;
+
+        /// <summary>离线托管时长：{0}（仅汇总实际结算收益，无额外产出）</summary>
+        public const uint UI_GAMEPLAY_0014 = 401023u;
+
+        /// <summary>完成战斗：{0} 场（胜利 {1} 场）</summary>
+        public const uint UI_GAMEPLAY_0015 = 401024u;
+
+        /// <summary>获得经验：+{0}</summary>
+        public const uint UI_GAMEPLAY_0016 = 401025u;
+
+        /// <summary>获得银两：+{0}</summary>
+        public const uint UI_GAMEPLAY_0017 = 401026u;
+
+        /// <summary>获得物品：{0} 件</summary>
+        public const uint UI_GAMEPLAY_0018 = 401027u;
+
+        /// <summary>组队副本托管剧本：未连接</summary>
+        public const uint UI_GAMEPLAY_0019 = 401028u;
+
+        /// <summary>组队副本托管剧本：读取中…</summary>
+        public const uint UI_GAMEPLAY_0020 = 401029u;
+
+        /// <summary>组队副本托管剧本：点击右侧查看与配置</summary>
+        public const uint UI_GAMEPLAY_0021 = 401030u;
+
+        /// <summary>组队副本托管剧本：默认出招（未选用自定义剧本）</summary>
+        public const uint UI_GAMEPLAY_0022 = 401031u;
+
+        /// <summary>组队副本托管剧本：官方 · {0}</summary>
+        public const uint UI_GAMEPLAY_0023 = 401032u;
+
+        /// <summary>组队副本托管剧本：官方剧本 #{0}</summary>
+        public const uint UI_GAMEPLAY_0024 = 401033u;
+
+        /// <summary>组队副本托管剧本：自订 · {0}</summary>
+        public const uint UI_GAMEPLAY_0025 = 401034u;
+
+        /// <summary>组队副本托管剧本：自订剧本 #{0}</summary>
+        public const uint UI_GAMEPLAY_0026 = 401035u;
+
+        /// <summary>{0} {1} / {2} 天（叠加上限 {3} 天） · {4}</summary>
+        public const uint UI_GAMEPLAY_0027 = 401036u;
+
+        /// <summary>{0} {1} / {2} 天，可叠加，剩余最多 {3} 天</summary>
+        public const uint UI_GAMEPLAY_0028 = 401037u;
+
+        /// <summary>持有{0}：{1}</summary>
+        public const uint UI_GAMEPLAY_0029 = 401038u;
+
+        /// <summary>月享卡</summary>
+        public const uint UI_GAMEPLAY_0030 = 401039u;
+
+        /// <summary>{0} · {1}天 ({2}灵石)</summary>
+        public const uint UI_GAMEPLAY_0031 = 401040u;
+
+        /// <summary>季享卡</summary>
+        public const uint UI_GAMEPLAY_0032 = 401041u;
+
+        /// <summary>续费</summary>
+        public const uint UI_GAMEPLAY_0033 = 401042u;
+
+        /// <summary>{0}中…</summary>
+        public const uint UI_GAMEPLAY_0034 = 401043u;
+
+        /// <summary>确认{0}（{1} {2}）</summary>
+        public const uint UI_GAMEPLAY_0035 = 401044u;
+
+        /// <summary>{0}（{1}天）</summary>
+        public const uint UI_GAMEPLAY_0036 = 401045u;
+
+        /// <summary>保存托管设置中…</summary>
+        public const uint UI_GAMEPLAY_0037 = 401046u;
+
+        /// <summary>离队/解散自动回主城：已开启</summary>
+        public const uint UI_GAMEPLAY_0038 = 401047u;
+
+        /// <summary>离队/解散自动回主城：已关闭</summary>
+        public const uint UI_GAMEPLAY_0039 = 401048u;
+
+        /// <summary>正在查询挂机月卡…</summary>
+        public const uint UI_GAMEPLAY_0040 = 401049u;
+
+        /// <summary>使用中</summary>
+        public const uint UI_GAMEPLAY_0041 = 401050u;
+
+        /// <summary>试用中</summary>
+        public const uint UI_GAMEPLAY_0042 = 401051u;
+
+        /// <summary>已获得</summary>
+        public const uint UI_GAMEPLAY_0043 = 401052u;
+
+        /// <summary>玩法解锁</summary>
+        public const uint UI_GAMEPLAY_0044 = 401053u;
+
+        /// <summary>可试用1小时</summary>
+        public const uint UI_GAMEPLAY_0045 = 401054u;
+
+        /// <summary>未获得</summary>
+        public const uint UI_GAMEPLAY_0046 = 401055u;
+
+        /// <summary>系列印章</summary>
+        public const uint UI_GAMEPLAY_0047 = 401056u;
+
+        /// <summary>全城同乐</summary>
+        public const uint UI_GAMEPLAY_0048 = 401057u;
+
+        /// <summary>点击领取绑定银两红包（本周上限 3000）</summary>
+        public const uint UI_GAMEPLAY_0049 = 401058u;
+
+        /// <summary>领同乐绑银</summary>
+        public const uint UI_GAMEPLAY_0050 = 401059u;
+
+        /// <summary>赠礼</summary>
+        public const uint UI_GAMEPLAY_0051 = 401060u;
+
+        /// <summary>主城全城同乐：</summary>
+        public const uint UI_GAMEPLAY_0052 = 401061u;
+
+        /// <summary>放天墉灵灯</summary>
+        public const uint UI_GAMEPLAY_0053 = 401062u;
+
+        /// <summary>燃庆功烟花</summary>
+        public const uint UI_GAMEPLAY_0054 = 401063u;
+
+        /// <summary>摆仙茶同乐席</summary>
+        public const uint UI_GAMEPLAY_0055 = 401064u;
+
+        /// <summary>赠好友</summary>
+        public const uint UI_GAMEPLAY_0056 = 401065u;
+
+        /// <summary>赠予好友</summary>
+        public const uint UI_GAMEPLAY_0057 = 401066u;
+
+        /// <summary>受赠好友编号：</summary>
+        public const uint UI_GAMEPLAY_0058 = 401067u;
+
+        /// <summary>请输入满 7 天好友的角色 ID（数字）</summary>
+        public const uint UI_GAMEPLAY_0059 = 401068u;
+
+        /// <summary>确认赠礼</summary>
+        public const uint UI_GAMEPLAY_0060 = 401069u;
+
+        /// <summary>{0} 在城中施放「{1}」</summary>
+        public const uint UI_GAMEPLAY_0061 = 401070u;
+
+        /// <summary>已领取本场绑定银两（本周 {0}/{1}）</summary>
+        public const uint UI_GAMEPLAY_0062 = 401071u;
+
+        /// <summary>单场可领 {0} 绑定银两（本周 {1}/{2}）</summary>
+        public const uint UI_GAMEPLAY_0063 = 401072u;
+
+        /// <summary>本场已领</summary>
+        public const uint UI_GAMEPLAY_0064 = 401073u;
+
+        /// <summary>赠予好友 · {0}</summary>
+        public const uint UI_GAMEPLAY_0065 = 401074u;
+
+        /// <summary>消耗真实充值灵石：{0} 灵石（绝不混扣绑定灵石） </summary>
+        public const uint UI_GAMEPLAY_0066 = 401075u;
+
+        /// <summary>规则：仅可赠予互加好友满 7 天且双向未拉黑的道友；每周送出上限 5 笔； </summary>
+        public const uint UI_GAMEPLAY_0067 = 401076u;
+
+        /// <summary>受赠方将获得绑定永久外观或手记典藏轨，若好友已拥有将自动原路退回灵石。</summary>
+        public const uint UI_GAMEPLAY_0068 = 401077u;
+
+        /// <summary>请输入有效的好友角色 ID（正整数）。</summary>
+        public const uint UI_GAMEPLAY_0069 = 401078u;
+
+        /// <summary>特效</summary>
+        public const uint UI_GAMEPLAY_0070 = 401079u;
+
+        /// <summary>排面</summary>
+        public const uint UI_GAMEPLAY_0071 = 401080u;
+
+        /// <summary>&lt; 返回列表</summary>
+        public const uint UI_GAMEPLAY_0072 = 401081u;
+
+        /// <summary>幻化外观</summary>
+        public const uint UI_GAMEPLAY_0073 = 401082u;
+
+        /// <summary>重新同步</summary>
+        public const uint UI_GAMEPLAY_0074 = 401083u;
+
+        /// <summary>暂无预览资源</summary>
+        public const uint UI_GAMEPLAY_0075 = 401084u;
+
+        /// <summary>当前灵宠</summary>
+        public const uint UI_GAMEPLAY_0076 = 401085u;
+
+        /// <summary>更换灵宠 &gt;</summary>
+        public const uint UI_GAMEPLAY_0077 = 401086u;
+
+        /// <summary>生效范围</summary>
+        public const uint UI_GAMEPLAY_0078 = 401087u;
+
+        /// <summary>仅应用于当前灵宠</summary>
+        public const uint UI_GAMEPLAY_0079 = 401088u;
+
+        /// <summary>对比原形</summary>
+        public const uint UI_GAMEPLAY_0080 = 401089u;
+
+        /// <summary>易 容</summary>
+        public const uint UI_GAMEPLAY_0081 = 401090u;
+
+        /// <summary>衣 柜</summary>
+        public const uint UI_GAMEPLAY_0082 = 401091u;
+
+        /// <summary>灵宠幻化</summary>
+        public const uint UI_GAMEPLAY_0083 = 401092u;
+
+        /// <summary>技能特效</summary>
+        public const uint UI_GAMEPLAY_0084 = 401093u;
+
+        /// <summary>排面装饰</summary>
+        public const uint UI_GAMEPLAY_0085 = 401094u;
+
+        /// <summary>形象与人物志</summary>
+        public const uint UI_GAMEPLAY_0086 = 401095u;
+
+        /// <summary>正在同步衣柜外观…</summary>
+        public const uint UI_GAMEPLAY_0087 = 401096u;
+
+        /// <summary>衣柜外观同步失败</summary>
+        public const uint UI_GAMEPLAY_0088 = 401097u;
+
+        /// <summary>等待同步外观数据</summary>
+        public const uint UI_GAMEPLAY_0089 = 401098u;
+
+        /// <summary>当前暂无可展示灵宠幻化</summary>
+        public const uint UI_GAMEPLAY_0090 = 401099u;
+
+        /// <summary>当前暂无可展示排面装饰</summary>
+        public const uint UI_GAMEPLAY_0091 = 401100u;
+
+        /// <summary>当前暂无可展示技能特效</summary>
+        public const uint UI_GAMEPLAY_0092 = 401101u;
+
+        /// <summary>暂无灵宠幻化</summary>
+        public const uint UI_GAMEPLAY_0093 = 401102u;
+
+        /// <summary>暂无排面装饰</summary>
+        public const uint UI_GAMEPLAY_0094 = 401103u;
+
+        /// <summary>暂无技能特效</summary>
+        public const uint UI_GAMEPLAY_0095 = 401104u;
+
+        /// <summary>暂无预览项</summary>
+        public const uint UI_GAMEPLAY_0096 = 401105u;
+
+        /// <summary>装饰槽位</summary>
+        public const uint UI_GAMEPLAY_0097 = 401106u;
+
+        /// <summary>筛选槽位 &gt;</summary>
+        public const uint UI_GAMEPLAY_0098 = 401107u;
+
+        /// <summary>切换槽位 &gt;</summary>
+        public const uint UI_GAMEPLAY_0099 = 401108u;
+
+        /// <summary>所有回合战斗与观战脚底阵纹</summary>
+        public const uint UI_GAMEPLAY_0100 = 401109u;
+
+        /// <summary>擂台/会武入场与胜利横幅</summary>
+        public const uint UI_GAMEPLAY_0101 = 401110u;
+
+        /// <summary>世界与频道发言气泡底板</summary>
+        public const uint UI_GAMEPLAY_0102 = 401111u;
+
+        /// <summary>战报与残局分享卡片底纹</summary>
+        public const uint UI_GAMEPLAY_0103 = 401112u;
+
+        /// <summary>纯视觉排面装饰（零战力）</summary>
+        public const uint UI_GAMEPLAY_0104 = 401113u;
+
+        /// <summary>{0} 系统默认排面样式</summary>
+        public const uint UI_GAMEPLAY_0105 = 401114u;
+
+        /// <summary>切换槽位</summary>
+        public const uint UI_GAMEPLAY_0106 = 401115u;
+
+        /// <summary>仅应用于指定种类当前灵宠</summary>
+        public const uint UI_GAMEPLAY_0107 = 401116u;
+
+        /// <summary>{0} 灵宠外观预览资源暂不可用</summary>
+        public const uint UI_GAMEPLAY_0108 = 401117u;
+
+        /// <summary>原形对比中</summary>
+        public const uint UI_GAMEPLAY_0109 = 401118u;
+
+        /// <summary>查看幻化</summary>
+        public const uint UI_GAMEPLAY_0110 = 401119u;
+
+        /// <summary>适用技能</summary>
+        public const uint UI_GAMEPLAY_0111 = 401120u;
+
+        /// <summary>筛选技能 &gt;</summary>
+        public const uint UI_GAMEPLAY_0112 = 401121u;
+
+        /// <summary>全部技能 &gt;</summary>
+        public const uint UI_GAMEPLAY_0113 = 401122u;
+
+        /// <summary>仅应用于对应技能</summary>
+        public const uint UI_GAMEPLAY_0114 = 401123u;
+
+        /// <summary>重播特效</summary>
+        public const uint UI_GAMEPLAY_0115 = 401124u;
+
+        /// <summary>技能特效预览帧暂不可用</summary>
+        public const uint UI_GAMEPLAY_0116 = 401125u;
+
+        /// <summary>缺图</summary>
+        public const uint UI_GAMEPLAY_0117 = 401126u;
+
+        /// <summary>已拥有的形象可随时免费切换；未拥有且支持兑换的形象消耗 1 张角色形象卡永久解锁（保留原形象）；未拥有可免费试用 1 小时</summary>
+        public const uint UI_GAMEPLAY_0118 = 401127u;
+
+        /// <summary>可选形象</summary>
+        public const uint UI_GAMEPLAY_0119 = 401128u;
+
+        /// <summary>暂无该角色立绘 背景与故事仍可正常浏览</summary>
+        public const uint UI_GAMEPLAY_0120 = 401129u;
+
+        /// <summary>恢复原形象</summary>
+        public const uint UI_GAMEPLAY_0121 = 401130u;
+
+        /// <summary>请选择角色形象</summary>
+        public const uint UI_GAMEPLAY_0122 = 401131u;
+
+        /// <summary>人物背景</summary>
+        public const uint UI_GAMEPLAY_0123 = 401132u;
+
+        /// <summary>读故事</summary>
+        public const uint UI_GAMEPLAY_0124 = 401133u;
+
+        /// <summary>角色形象卡  背包持有：—</summary>
+        public const uint UI_GAMEPLAY_0125 = 401134u;
+
+        /// <summary>消耗 1 张永久解锁新形象（保留原形象，已拥有免费切换）</summary>
+        public const uint UI_GAMEPLAY_0126 = 401135u;
+
+        /// <summary>商城购买 ¥10</summary>
+        public const uint UI_GAMEPLAY_0127 = 401136u;
+
+        /// <summary>首测预览 未开直充</summary>
+        public const uint UI_GAMEPLAY_0128 = 401137u;
+
+        /// <summary>免费试用 1 小时</summary>
+        public const uint UI_GAMEPLAY_0129 = 401138u;
+
+        /// <summary>切换永久形象（耗1张卡）</summary>
+        public const uint UI_GAMEPLAY_0130 = 401139u;
+
+        /// <summary>确认易容</summary>
+        public const uint UI_GAMEPLAY_0131 = 401140u;
+
+        /// <summary>暂无立绘</summary>
+        public const uint UI_GAMEPLAY_0132 = 401141u;
+
+        /// <summary>再想想</summary>
+        public const uint UI_GAMEPLAY_0133 = 401142u;
+
+        /// <summary>确认切换</summary>
+        public const uint UI_GAMEPLAY_0134 = 401143u;
+
+        /// <summary>形象卡不足</summary>
+        public const uint UI_GAMEPLAY_0135 = 401144u;
+
+        /// <summary>官方商城 · 10元 / 张</summary>
+        public const uint UI_GAMEPLAY_0136 = 401145u;
+
+        /// <summary>背包当前持有：0 张</summary>
+        public const uint UI_GAMEPLAY_0137 = 401146u;
+
+        /// <summary>背包中暂无角色形象卡，前往官方商城购买后即可永久解锁并切换角色形象。</summary>
+        public const uint UI_GAMEPLAY_0138 = 401147u;
+
+        /// <summary>前往官方商城</summary>
+        public const uint UI_GAMEPLAY_0139 = 401148u;
+
+        /// <summary>返回</summary>
+        public const uint UI_GAMEPLAY_0140 = 401149u;
+
+        /// <summary>跳过</summary>
+        public const uint UI_GAMEPLAY_0141 = 401150u;
+
+        /// <summary>读完返回</summary>
+        public const uint UI_GAMEPLAY_0142 = 401151u;
+
+        /// <summary>正在读取形象</summary>
+        public const uint UI_GAMEPLAY_0143 = 401152u;
+
+        /// <summary>读取形象失败</summary>
+        public const uint UI_GAMEPLAY_0144 = 401153u;
+
+        /// <summary>角色衣柜 · 已收集 {0}/{1}</summary>
+        public const uint UI_GAMEPLAY_0145 = 401154u;
+
+        /// <summary>当前正在免费试用该形象，到期将自动恢复为【{0}】</summary>
+        public const uint UI_GAMEPLAY_0146 = 401155u;
+
+        /// <summary>状态：使用中（永久已拥有）</summary>
+        public const uint UI_GAMEPLAY_0147 = 401156u;
+
+        /// <summary>状态：已永久拥有（可随时免费切换，0 消耗）</summary>
+        public const uint UI_GAMEPLAY_0148 = 401157u;
+
+        /// <summary>状态：未获得（专属玩法解锁；轻享卡本周剩余 {0}/{1} 次随心试穿）</summary>
+        public const uint UI_GAMEPLAY_0149 = 401158u;
+
+        /// <summary>状态：未获得（专属玩法/活动解锁，已试用过）</summary>
+        public const uint UI_GAMEPLAY_0150 = 401159u;
+
+        /// <summary>状态：未获得（专属玩法/活动解锁，可免费试用 1 小时）</summary>
+        public const uint UI_GAMEPLAY_0151 = 401160u;
+
+        /// <summary>状态：未获得（轻享卡本周剩余 {0}/{1} 次随心试穿，或耗形象卡永久解锁）</summary>
+        public const uint UI_GAMEPLAY_0152 = 401161u;
+
+        /// <summary>状态：未获得（已免费试用过，消耗形象卡可永久解锁）</summary>
+        public const uint UI_GAMEPLAY_0153 = 401162u;
+
+        /// <summary>状态：未获得（可免费试用 1 小时 / 消耗形象卡永久解锁）</summary>
+        public const uint UI_GAMEPLAY_0154 = 401163u;
+
+        /// <summary>暂无人物志</summary>
+        public const uint UI_GAMEPLAY_0155 = 401164u;
+
+        /// <summary>暂无可展示形象</summary>
+        public const uint UI_GAMEPLAY_0156 = 401165u;
+
+        /// <summary>价格待同步</summary>
+        public const uint UI_GAMEPLAY_0157 = 401166u;
+
+        /// <summary>角色形象卡  背包持有：{0} 张</summary>
+        public const uint UI_GAMEPLAY_0158 = 401167u;
+
+        /// <summary>消耗 {0} 张永久解锁新形象（保留原形象，已拥有免费切换）</summary>
+        public const uint UI_GAMEPLAY_0159 = 401168u;
+
+        /// <summary>商城购买 {0}</summary>
+        public const uint UI_GAMEPLAY_0160 = 401169u;
+
+        /// <summary>当前使用中</summary>
+        public const uint UI_GAMEPLAY_0161 = 401170u;
+
+        /// <summary>已拥有（免费切换）</summary>
+        public const uint UI_GAMEPLAY_0162 = 401171u;
+
+        /// <summary>正在免费试用中</summary>
+        public const uint UI_GAMEPLAY_0163 = 401172u;
+
+        /// <summary>轻享试穿 ({0}/{1})</summary>
+        public const uint UI_GAMEPLAY_0164 = 401173u;
+
+        /// <summary>该形象已试用过</summary>
+        public const uint UI_GAMEPLAY_0165 = 401174u;
+
+        /// <summary>处理中…</summary>
+        public const uint UI_GAMEPLAY_0166 = 401175u;
+
+        /// <summary>免费切换</summary>
+        public const uint UI_GAMEPLAY_0167 = 401176u;
+
+        /// <summary>专属玩法解锁</summary>
+        public const uint UI_GAMEPLAY_0168 = 401177u;
+
+        /// <summary>解锁并切换（耗{0}张卡）</summary>
+        public const uint UI_GAMEPLAY_0169 = 401178u;
+
+        /// <summary>原形象 · {0}</summary>
+        public const uint UI_GAMEPLAY_0170 = 401179u;
+
+        /// <summary>新形象 · {0}</summary>
+        public const uint UI_GAMEPLAY_0171 = 401180u;
+
+        /// <summary>将消耗 {0} 张【角色形象卡】，永久解锁并切换为【{1}】。 </summary>
+        public const uint UI_GAMEPLAY_0172 = 401181u;
+
+        /// <summary>原形象【{0}】将保留在你的角色衣柜中，之后可随时免费切换。</summary>
+        public const uint UI_GAMEPLAY_0173 = 401182u;
+
+        /// <summary>官方商城 · {0} / 张</summary>
+        public const uint UI_GAMEPLAY_0174 = 401183u;
+
+        /// <summary>背包当前持有：{0} 张</summary>
+        public const uint UI_GAMEPLAY_0175 = 401184u;
+
+        /// <summary>【人物背景】{0}</summary>
+        public const uint UI_GAMEPLAY_0176 = 401185u;
+
+        /// <summary>人物背景 · {0}</summary>
+        public const uint UI_GAMEPLAY_0177 = 401186u;
+
+        /// <summary>系列 · {0}</summary>
+        public const uint UI_GAMEPLAY_0178 = 401187u;
+
+        /// <summary> 形象资源暂不可用</summary>
+        public const uint UI_GAMEPLAY_0179 = 401188u;
+
+        /// <summary>试用 {0} · 剩 {1}</summary>
+        public const uint UI_GAMEPLAY_0180 = 401189u;
+
+        /// <summary>试用中 · 剩 {0}</summary>
+        public const uint UI_GAMEPLAY_0181 = 401190u;
+
+        /// <summary>试用中 · 剩余 {0}</summary>
+        public const uint UI_GAMEPLAY_0182 = 401191u;
+
+        /// <summary>试用中 · 剩余 </summary>
+        public const uint UI_GAMEPLAY_0183 = 401192u;
+
+        /// <summary>返回形象列表</summary>
+        public const uint UI_GAMEPLAY_0184 = 401193u;
+
+        /// <summary>重新读取形象</summary>
+        public const uint UI_GAMEPLAY_0185 = 401194u;
+
+        /// <summary>读取形象失败 </summary>
+        public const uint UI_GAMEPLAY_0186 = 401195u;
+
+        /// <summary>查看形象</summary>
+        public const uint UI_GAMEPLAY_0187 = 401196u;
+
+        /// <summary>读人物志</summary>
+        public const uint UI_GAMEPLAY_0188 = 401197u;
+
+        /// <summary>人物小传</summary>
+        public const uint UI_GAMEPLAY_0189 = 401198u;
+
+        /// <summary>一段往事</summary>
+        public const uint UI_GAMEPLAY_0190 = 401199u;
+
+        /// <summary>候选人物设定 · 小传与故事公开阅读</summary>
+        public const uint UI_GAMEPLAY_0191 = 401200u;
+
+        /// <summary>返回刚才的位置</summary>
+        public const uint UI_GAMEPLAY_0192 = 401201u;
+
+        /// <summary>先读人物志</summary>
+        public const uint UI_GAMEPLAY_0193 = 401202u;
+
+        /// <summary> · 阅读</summary>
+        public const uint UI_GAMEPLAY_0194 = 401203u;
+
+        /// <summary>集齐系列 0/0</summary>
+        public const uint UI_GAMEPLAY_0195 = 401204u;
+
+        /// <summary>未</summary>
+        public const uint UI_GAMEPLAY_0196 = 401205u;
+
+        /// <summary>集齐解锁合篇</summary>
+        public const uint UI_GAMEPLAY_0197 = 401206u;
+
+        /// <summary>8.5折补齐</summary>
+        public const uint UI_GAMEPLAY_0198 = 401207u;
+
+        /// <summary>集齐系列 {0}/{1}</summary>
+        public const uint UI_GAMEPLAY_0199 = 401208u;
+
+        /// <summary>{0} {1}/{2} 印</summary>
+        public const uint UI_GAMEPLAY_0200 = 401209u;
+
+        /// <summary>{0} · 已收集 {1}/{2}</summary>
+        public const uint UI_GAMEPLAY_0201 = 401210u;
+
+        /// <summary>已点亮本系列纯外观印章，可随时重读合篇故事</summary>
+        public const uint UI_GAMEPLAY_0202 = 401211u;
+
+        /// <summary>集齐本系列可点亮印章并解锁合篇故事（纯外观收藏）</summary>
+        public const uint UI_GAMEPLAY_0203 = 401212u;
+
+        /// <summary>补齐中…</summary>
+        public const uint UI_GAMEPLAY_0204 = 401213u;
+
+        /// <summary>再点确认 · {0}灵石</summary>
+        public const uint UI_GAMEPLAY_0205 = 401214u;
+
+        /// <summary>合篇</summary>
+        public const uint UI_GAMEPLAY_0206 = 401215u;
+
+        /// <summary>读合篇 · {0}</summary>
+        public const uint UI_GAMEPLAY_0207 = 401216u;
+
+        /// <summary>集齐解锁{0}</summary>
+        public const uint UI_GAMEPLAY_0208 = 401217u;
+
+        /// <summary> · 集齐印章「{0}」</summary>
+        public const uint UI_GAMEPLAY_0209 = 401218u;
+
+        /// <summary>{0}{1} · 纯外观叙事收藏</summary>
+        public const uint UI_GAMEPLAY_0210 = 401219u;
+
+        /// <summary>【{0}】已集齐本系列全部角色。</summary>
+        public const uint UI_GAMEPLAY_0211 = 401220u;
+
+        /// <summary>【系列简介】{0}</summary>
+        public const uint UI_GAMEPLAY_0212 = 401221u;
+
+        /// <summary>归元八友</summary>
+        public const uint UI_GAMEPLAY_0213 = 401222u;
+
+        /// <summary>当前处于组队跟随中，请暂离后再自行前往。</summary>
+        public const uint UI_GAMEPLAY_0214 = 401223u;
+
+        /// <summary>正在前往归元城 · {0}拜访「{1}」…</summary>
+        public const uint UI_GAMEPLAY_0215 = 401224u;
+
+        /// <summary>[{0} · 同游彩蛋] {1}</summary>
+        public const uint UI_GAMEPLAY_0216 = 401225u;
+
+        /// <summary>战斗匹配模块尚未就绪，请稍候重试。</summary>
+        public const uint UI_GAMEPLAY_0217 = 401226u;
+
+        /// <summary>已复制人物「江湖名帖」到剪贴板，可直接发给道友！</summary>
+        public const uint UI_GAMEPLAY_0218 = 401227u;
+
+        /// <summary>游历·</summary>
+        public const uint UI_GAMEPLAY_0219 = 401228u;
+
+        /// <summary>归元行者</summary>
+        public const uint UI_GAMEPLAY_0220 = 401229u;
+
+        /// <summary>归元城 · 街坊见闻</summary>
+        public const uint UI_GAMEPLAY_0221 = 401230u;
+
+        /// <summary>自动寻路前往</summary>
+        public const uint UI_GAMEPLAY_0222 = 401231u;
+
+        /// <summary>归元城 · {0}</summary>
+        public const uint UI_GAMEPLAY_0223 = 401232u;
+
+        /// <summary>常驻：归元城 · {0}</summary>
+        public const uint UI_GAMEPLAY_0224 = 401233u;
+
+        /// <summary>当前人物</summary>
+        public const uint UI_GAMEPLAY_0225 = 401234u;
+
+        /// <summary>★ 人物专属互动（当前身披：{0}）</summary>
+        public const uint UI_GAMEPLAY_0226 = 401235u;
+
+        /// <summary>归元城见闻（换上不同人物或免费试用可触发不同专属对白）</summary>
+        public const uint UI_GAMEPLAY_0227 = 401236u;
+
+        /// <summary>【齐问锋 · 演武场】零消耗无损试招木桩（2 档）+ 回合残局考题（3 关，支持免费 3×3 预设）。</summary>
+        public const uint UI_GAMEPLAY_0228 = 401237u;
+
+        /// <summary>【顾青崖 / 温半夏 / 周行舟】3 篇不限时「归元人物奇谈」与 3 条野外「顺路捎物」，零日常打卡。</summary>
+        public const uint UI_GAMEPLAY_0229 = 401238u;
+
+        /// <summary>【莫听风 · 桥畔茶亭】求取灵潮五行签文（纯视觉吉签）、生成人物「江湖名帖」与设定纯外观「同行之约」。</summary>
+        public const uint UI_GAMEPLAY_0230 = 401239u;
+
+        /// <summary>提示：点击下方任意归元城街坊可直达互动，或通过下方快捷按钮打开既有系统。</summary>
+        public const uint UI_GAMEPLAY_0231 = 401240u;
+
+        /// <summary>演武木桩 (2)</summary>
+        public const uint UI_GAMEPLAY_0232 = 401241u;
+
+        /// <summary>官方残局 (3)</summary>
+        public const uint UI_GAMEPLAY_0233 = 401242u;
+
+        /// <summary>万象残局坊</summary>
+        public const uint UI_GAMEPLAY_0234 = 401243u;
+
+        /// <summary>残局：借免费预设</summary>
+        public const uint UI_GAMEPLAY_0235 = 401244u;
+
+        /// <summary>残局：本人养成</summary>
+        public const uint UI_GAMEPLAY_0236 = 401245u;
+
+        /// <summary>木桩校验真实加点；残局坊支持玩家自创公平残局。</summary>
+        public const uint UI_GAMEPLAY_0237 = 401246u;
+
+        /// <summary>[无损验招]</summary>
+        public const uint UI_GAMEPLAY_0238 = 401247u;
+
+        /// <summary>[已破 · {0}]</summary>
+        public const uint UI_GAMEPLAY_0239 = 401248u;
+
+        /// <summary>[未破阵]</summary>
+        public const uint UI_GAMEPLAY_0240 = 401249u;
+
+        /// <summary>本人试招</summary>
+        public const uint UI_GAMEPLAY_0241 = 401250u;
+
+        /// <summary>预设破局</summary>
+        public const uint UI_GAMEPLAY_0242 = 401251u;
+
+        /// <summary>本人破局</summary>
+        public const uint UI_GAMEPLAY_0243 = 401252u;
+
+        /// <summary>【已达 · {0}】</summary>
+        public const uint UI_GAMEPLAY_0244 = 401253u;
+
+        /// <summary>【不限时奇谈】</summary>
+        public const uint UI_GAMEPLAY_0245 = 401254u;
+
+        /// <summary>本人阵容开战</summary>
+        public const uint UI_GAMEPLAY_0246 = 401255u;
+
+        /// <summary>免费预设试演（跳过对白）</summary>
+        public const uint UI_GAMEPLAY_0247 = 401256u;
+
+        /// <summary>看奇谈引子</summary>
+        public const uint UI_GAMEPLAY_0248 = 401257u;
+
+        /// <summary>读隐藏续篇</summary>
+        public const uint UI_GAMEPLAY_0249 = 401258u;
+
+        /// <summary>顺路捎物 (3)</summary>
+        public const uint UI_GAMEPLAY_0250 = 401259u;
+
+        /// <summary>渡口奇谈《月汐渡口》</summary>
+        public const uint UI_GAMEPLAY_0251 = 401260u;
+
+        /// <summary>【3 分钟渡口奇谈】</summary>
+        public const uint UI_GAMEPLAY_0252 = 401261u;
+
+        /// <summary>本人开战</summary>
+        public const uint UI_GAMEPLAY_0253 = 401262u;
+
+        /// <summary>免费预设试演</summary>
+        public const uint UI_GAMEPLAY_0254 = 401263u;
+
+        /// <summary>永不过期，去对应野外图寻宠或逛灵潮自动送达。</summary>
+        public const uint UI_GAMEPLAY_0255 = 401264u;
+
+        /// <summary>[前往{0}自动送达]</summary>
+        public const uint UI_GAMEPLAY_0256 = 401265u;
+
+        /// <summary>[已送达 · 可归档]</summary>
+        public const uint UI_GAMEPLAY_0257 = 401266u;
+
+        /// <summary>[已归档见闻]</summary>
+        public const uint UI_GAMEPLAY_0258 = 401267u;
+
+        /// <summary>[可接取]</summary>
+        public const uint UI_GAMEPLAY_0259 = 401268u;
+
+        /// <summary>顺路接单</summary>
+        public const uint UI_GAMEPLAY_0260 = 401269u;
+
+        /// <summary>归档见闻</summary>
+        public const uint UI_GAMEPLAY_0261 = 401270u;
+
+        /// <summary>打开灵潮图</summary>
+        public const uint UI_GAMEPLAY_0262 = 401271u;
+
+        /// <summary>今日五行签：{0} · {1}（纯视觉零战力）</summary>
+        public const uint UI_GAMEPLAY_0263 = 401272u;
+
+        /// <summary>当期灵潮正涌「{0}」，点击下方求取今日五行吉签。</summary>
+        public const uint UI_GAMEPLAY_0264 = 401273u;
+
+        /// <summary>求取今日五行吉签，附带 30 分钟纯视觉头顶吉签气泡（零数值、不打卡不亏）。</summary>
+        public const uint UI_GAMEPLAY_0265 = 401274u;
+
+        /// <summary>灵潮五行签文（纯趣味零战力）</summary>
+        public const uint UI_GAMEPLAY_0266 = 401275u;
+
+        /// <summary>人物江湖名帖与纯外观「同行之约」</summary>
+        public const uint UI_GAMEPLAY_0267 = 401276u;
+
+        /// <summary>{0}（Lv.{1}）｜流派：{2}｜</summary>
+        public const uint UI_GAMEPLAY_0268 = 401277u;
+
+        /// <summary>衣柜：{0}/{1}｜</summary>
+        public const uint UI_GAMEPLAY_0269 = 401278u;
+
+        /// <summary>战法印：{0} 枚 同行之约：「{1}」</summary>
+        public const uint UI_GAMEPLAY_0270 = 401279u;
+
+        /// <summary>求取五行签牌</summary>
+        public const uint UI_GAMEPLAY_0271 = 401280u;
+
+        /// <summary>展开江湖名帖</summary>
+        public const uint UI_GAMEPLAY_0272 = 401281u;
+
+        /// <summary>换一句同行之约</summary>
+        public const uint UI_GAMEPLAY_0273 = 401282u;
+
+        /// <summary>吉</summary>
+        public const uint UI_GAMEPLAY_0274 = 401283u;
+
+        /// <summary>头顶吉签（30 分钟纯视觉） {0}</summary>
+        public const uint UI_GAMEPLAY_0275 = 401284u;
+
+        /// <summary>重抽今日签</summary>
+        public const uint UI_GAMEPLAY_0276 = 401285u;
+
+        /// <summary>收起签牌</summary>
+        public const uint UI_GAMEPLAY_0277 = 401286u;
+
+        /// <summary>五行奇谈 · 人物江湖名帖</summary>
+        public const uint UI_GAMEPLAY_0278 = 401287u;
+
+        /// <summary>身披人物：{0} 流派气质：{1}   ｜   得意灵宠：{2}</summary>
+        public const uint UI_GAMEPLAY_0279 = 401288u;
+
+        /// <summary>尚未集齐收藏系列</summary>
+        public const uint UI_GAMEPLAY_0280 = 401289u;
+
+        /// <summary>衣柜收藏：{0}/{1}   ｜   试炼战法印：{2} 枚 系列印章：{3}</summary>
+        public const uint UI_GAMEPLAY_0281 = 401290u;
+
+        /// <summary>待解锁赛季永久铭牌</summary>
+        public const uint UI_GAMEPLAY_0282 = 401291u;
+
+        /// <summary>赛季铭牌：{0} 演武残局：{1}/3   ｜   归元奇谈：{2}/3   ｜   顺路见闻：{3}/3</summary>
+        public const uint UI_GAMEPLAY_0283 = 401292u;
+
+        /// <summary>同行之约：「{0}」</summary>
+        public const uint UI_GAMEPLAY_0284 = 401293u;
+
+        /// <summary>复制江湖名帖</summary>
+        public const uint UI_GAMEPLAY_0285 = 401294u;
+
+        /// <summary>关闭名帖</summary>
+        public const uint UI_GAMEPLAY_0286 = 401295u;
+
+        /// <summary>修行试炼尚未开放，可先选择游历目的地。</summary>
+        public const uint UI_GAMEPLAY_0287 = 401296u;
+
+        /// <summary>云外秘境尚未开放，可先选择游历目的地。</summary>
+        public const uint UI_GAMEPLAY_0288 = 401297u;
+
+        /// <summary>游历</summary>
+        public const uint UI_GAMEPLAY_0289 = 401298u;
+
+        /// <summary>日景</summary>
+        public const uint UI_GAMEPLAY_0290 = 401299u;
+
+        /// <summary>节庆</summary>
+        public const uint UI_GAMEPLAY_0291 = 401300u;
+
+        /// <summary>元宵</summary>
+        public const uint UI_GAMEPLAY_0292 = 401301u;
+
+        /// <summary>中秋</summary>
+        public const uint UI_GAMEPLAY_0293 = 401302u;
+
+        /// <summary>本区</summary>
+        public const uint UI_GAMEPLAY_0294 = 401303u;
+
+        /// <summary>前往</summary>
+        public const uint UI_GAMEPLAY_0295 = 401304u;
+
+        /// <summary>其他地图</summary>
+        public const uint UI_GAMEPLAY_0296 = 401305u;
+
+        /// <summary>暂无开放地图</summary>
+        public const uint UI_GAMEPLAY_0297 = 401306u;
+
+        /// <summary>暂未开放</summary>
+        public const uint UI_GAMEPLAY_0298 = 401307u;
+
+        /// <summary>春节</summary>
+        public const uint UI_GAMEPLAY_0299 = 401308u;
+
+        /// <summary>将前往其他区服，途中会重新连接，请稍候片刻。</summary>
+        public const uint UI_GAMEPLAY_0300 = 401309u;
+
+        /// <summary>更换此地景色，继续在原处游历。</summary>
+        public const uint UI_GAMEPLAY_0301 = 401310u;
+
+        /// <summary>选好景色，启程前往这片山海。</summary>
+        public const uint UI_GAMEPLAY_0302 = 401311u;
+
+        /// <summary>沿着石路自在游历。</summary>
+        public const uint UI_GAMEPLAY_0303 = 401312u;
+
+        /// <summary>应用景色</summary>
+        public const uint UI_GAMEPLAY_0304 = 401313u;
+
+        /// <summary>已在此地</summary>
+        public const uint UI_GAMEPLAY_0305 = 401314u;
+
+        /// <summary>装备详情</summary>
+        public const uint UI_GAMEPLAY_0306 = 401315u;
+
+        /// <summary>查看人物属性</summary>
+        public const uint UI_GAMEPLAY_0307 = 401316u;
+
+        /// <summary>强化 / 镶嵌</summary>
+        public const uint UI_GAMEPLAY_0308 = 401317u;
+
+        /// <summary>期望属性</summary>
+        public const uint UI_GAMEPLAY_0309 = 401318u;
+
+        /// <summary>洗练尚未开放 期望属性将在炼化功能开放后可选。</summary>
+        public const uint UI_GAMEPLAY_0310 = 401319u;
+
+        /// <summary>返回装备</summary>
+        public const uint UI_GAMEPLAY_0311 = 401320u;
+
+        /// <summary>栏位 {0}</summary>
+        public const uint UI_GAMEPLAY_0312 = 401321u;
+
+        /// <summary>角色要求：等级 {0}</summary>
+        public const uint UI_GAMEPLAY_0313 = 401322u;
+
+        /// <summary>职业 · {0}</summary>
+        public const uint UI_GAMEPLAY_0314 = 401323u;
+
+        /// <summary>职业要求：{0}</summary>
+        public const uint UI_GAMEPLAY_0315 = 401324u;
+
+        /// <summary>战斗结算中  {0}（结算后可交易）</summary>
+        public const uint UI_GAMEPLAY_0316 = 401325u;
+
+        /// <summary>分享</summary>
+        public const uint UI_GAMEPLAY_0317 = 401326u;
+
+        /// <summary>装备属性</summary>
+        public const uint UI_GAMEPLAY_0318 = 401327u;
+
+        /// <summary>共 {0} 条 · 滚动查看全部</summary>
+        public const uint UI_GAMEPLAY_0319 = 401328u;
+
+        /// <summary>装备强化</summary>
+        public const uint UI_GAMEPLAY_0320 = 401329u;
+
+        /// <summary>宝石镶嵌</summary>
+        public const uint UI_GAMEPLAY_0321 = 401330u;
+
+        /// <summary>属性预览</summary>
+        public const uint UI_GAMEPLAY_0322 = 401331u;
+
+        /// <summary>强化</summary>
+        public const uint UI_GAMEPLAY_0323 = 401332u;
+
+        /// <summary>选中后立即镶嵌。</summary>
+        public const uint UI_GAMEPLAY_0324 = 401333u;
+
+        /// <summary>确认强化</summary>
+        public const uint UI_GAMEPLAY_0325 = 401334u;
+
+        /// <summary>选择宝石</summary>
+        public const uint UI_GAMEPLAY_0326 = 401335u;
+
+        /// <summary>第 {0} / {1} 页 · 共 {2} 种宝石</summary>
+        public const uint UI_GAMEPLAY_0327 = 401336u;
+
+        /// <summary>镶嵌</summary>
+        public const uint UI_GAMEPLAY_0328 = 401337u;
+
+        /// <summary>取下</summary>
+        public const uint UI_GAMEPLAY_0329 = 401338u;
+
+        /// <summary>操作太快，请稍候</summary>
+        public const uint UI_GAMEPLAY_0330 = 401339u;
+
+        /// <summary>行囊里没有能嵌入这个孔的宝石</summary>
+        public const uint UI_GAMEPLAY_0331 = 401340u;
+
+        /// <summary>行囊同步失败，请点击刷新重试</summary>
+        public const uint UI_GAMEPLAY_0332 = 401341u;
+
+        /// <summary>正在同步…</summary>
+        public const uint UI_GAMEPLAY_0333 = 401342u;
+
+        /// <summary>行囊或装备栏暂未同步，请点击刷新重试</summary>
+        public const uint UI_GAMEPLAY_0334 = 401343u;
+
+        /// <summary>正在同步行囊与装备栏…</summary>
+        public const uint UI_GAMEPLAY_0335 = 401344u;
+
+        /// <summary>这件装备已不在行囊或装备栏中</summary>
+        public const uint UI_GAMEPLAY_0336 = 401345u;
+
+        /// <summary>已穿戴</summary>
+        public const uint UI_GAMEPLAY_0337 = 401346u;
+
+        /// <summary>行囊中</summary>
+        public const uint UI_GAMEPLAY_0338 = 401347u;
+
+        /// <summary>该装备不可强化</summary>
+        public const uint UI_GAMEPLAY_0339 = 401348u;
+
+        /// <summary>强化等级 +{0} / +{1}</summary>
+        public const uint UI_GAMEPLAY_0340 = 401349u;
+
+        /// <summary>成功率 </summary>
+        public const uint UI_GAMEPLAY_0341 = 401350u;
+
+        /// <summary>消耗 </summary>
+        public const uint UI_GAMEPLAY_0342 = 401351u;
+
+        /// <summary>失败不降级</summary>
+        public const uint UI_GAMEPLAY_0343 = 401352u;
+
+        /// <summary>失败降 {0} 级</summary>
+        public const uint UI_GAMEPLAY_0344 = 401353u;
+
+        /// <summary>失败会降 {0} 级（+{1} → +{2}），消耗不退还。</summary>
+        public const uint UI_GAMEPLAY_0345 = 401354u;
+
+        /// <summary>这件装备没有宝石孔</summary>
+        public const uint UI_GAMEPLAY_0346 = 401355u;
+
+        /// <summary>选择要镶入「{0}」的宝石</summary>
+        public const uint UI_GAMEPLAY_0347 = 401356u;
+
+        /// <summary>正在强化…</summary>
+        public const uint UI_GAMEPLAY_0348 = 401357u;
+
+        /// <summary>正在镶嵌…</summary>
+        public const uint UI_GAMEPLAY_0349 = 401358u;
+
+        /// <summary>正在取下宝石…</summary>
+        public const uint UI_GAMEPLAY_0350 = 401359u;
+
+        /// <summary>正在处理装备…</summary>
+        public const uint UI_GAMEPLAY_0351 = 401360u;
+
+        /// <summary>持有 银两 </summary>
+        public const uint UI_GAMEPLAY_0352 = 401361u;
+
+        /// <summary>强化成功：{0} {1}</summary>
+        public const uint UI_GAMEPLAY_0353 = 401362u;
+
+        /// <summary>（下一次必成）</summary>
+        public const uint UI_GAMEPLAY_0354 = 401363u;
+
+        /// <summary>强化未突破：{0} 仍为 {1}，保底进度 {2}/{3}{4}，消耗已扣除</summary>
+        public const uint UI_GAMEPLAY_0355 = 401364u;
+
+        /// <summary>强化未成功：{0} 降为 {1}，消耗已扣除</summary>
+        public const uint UI_GAMEPLAY_0356 = 401365u;
+
+        /// <summary>强化未成功：{0} 仍为 {1}，消耗已扣除</summary>
+        public const uint UI_GAMEPLAY_0357 = 401366u;
+
+        /// <summary>一</summary>
+        public const uint UI_GAMEPLAY_0358 = 401367u;
+
+        /// <summary>二</summary>
+        public const uint UI_GAMEPLAY_0359 = 401368u;
+
+        /// <summary>三</summary>
+        public const uint UI_GAMEPLAY_0360 = 401369u;
+
+        /// <summary>四</summary>
+        public const uint UI_GAMEPLAY_0361 = 401370u;
+
+        /// <summary>五</summary>
+        public const uint UI_GAMEPLAY_0362 = 401371u;
+
+        /// <summary>六</summary>
+        public const uint UI_GAMEPLAY_0363 = 401372u;
+
+        /// <summary>七</summary>
+        public const uint UI_GAMEPLAY_0364 = 401373u;
+
+        /// <summary>生存</summary>
+        public const uint UI_GAMEPLAY_0365 = 401374u;
+
+        /// <summary>方案</summary>
+        public const uint UI_GAMEPLAY_0366 = 401375u;
+
+        /// <summary>免</summary>
+        public const uint UI_GAMEPLAY_0367 = 401376u;
+
+        /// <summary>锁</summary>
+        public const uint UI_GAMEPLAY_0368 = 401377u;
+
+        /// <summary>卡</summary>
+        public const uint UI_GAMEPLAY_0369 = 401378u;
+
+        /// <summary>租</summary>
+        public const uint UI_GAMEPLAY_0370 = 401379u;
+
+        /// <summary>·锁</summary>
+        public const uint UI_GAMEPLAY_0371 = 401380u;
+
+        /// <summary>帽子</summary>
+        public const uint UI_GAMEPLAY_0372 = 401381u;
+
+        /// <summary>衣服</summary>
+        public const uint UI_GAMEPLAY_0373 = 401382u;
+
+        /// <summary>首饰一</summary>
+        public const uint UI_GAMEPLAY_0374 = 401383u;
+
+        /// <summary>首饰二</summary>
+        public const uint UI_GAMEPLAY_0375 = 401384u;
+
+        /// <summary>法宝一</summary>
+        public const uint UI_GAMEPLAY_0376 = 401385u;
+
+        /// <summary>法宝二</summary>
+        public const uint UI_GAMEPLAY_0377 = 401386u;
+
+        /// <summary>槽位</summary>
+        public const uint UI_GAMEPLAY_0378 = 401387u;
+
+        /// <summary>背包中</summary>
+        public const uint UI_GAMEPLAY_0379 = 401388u;
+
+        /// <summary>缺失 / 不在背包</summary>
+        public const uint UI_GAMEPLAY_0380 = 401389u;
+
+        /// <summary>空槽位</summary>
+        public const uint UI_GAMEPLAY_0381 = 401390u;
+
+        /// <summary>以下槽位装备不在背包，已保持原穿戴不动：{0}</summary>
+        public const uint UI_GAMEPLAY_0382 = 401391u;
+
+        /// <summary>(锁)</summary>
+        public const uint UI_GAMEPLAY_0383 = 401392u;
+
+        /// <summary>操作</summary>
+        public const uint UI_GAMEPLAY_0384 = 401393u;
+
+        /// <summary>该装备正被装备方案【{0}】引用，{1}后对应方案将出现缺件，是否继续？</summary>
+        public const uint UI_GAMEPLAY_0385 = 401394u;
+
+        /// <summary>方案名称不能全为空格</summary>
+        public const uint UI_GAMEPLAY_0386 = 401395u;
+
+        /// <summary>方案名称不能包含控制字符或尖括号</summary>
+        public const uint UI_GAMEPLAY_0387 = 401396u;
+
+        /// <summary>方案名称包含无效字符</summary>
+        public const uint UI_GAMEPLAY_0388 = 401397u;
+
+        /// <summary>方案名称最多 {0} 个字</summary>
+        public const uint UI_GAMEPLAY_0389 = 401398u;
+
+        /// <summary>装备方案已切换</summary>
+        public const uint UI_GAMEPLAY_0390 = 401399u;
+
+        /// <summary>已切换至【{0}】</summary>
+        public const uint UI_GAMEPLAY_0391 = 401400u;
+
+        /// <summary>达 85 级自动永久免费 +1 套、</summary>
+        public const uint UI_GAMEPLAY_0392 = 401401u;
+
+        /// <summary>【{0}】未解锁或已到期锁定（已存配置永久保留）：{1}开仙途轻享卡 +2 套，或前往「装备 → 流派方案」按套租用（{2} 灵石/套/{3}天，装备+战法+加点三合一共享）</summary>
+        public const uint UI_GAMEPLAY_0393 = 401402u;
+
+        /// <summary>{0}·缺{1}</summary>
+        public const uint UI_GAMEPLAY_0394 = 401403u;
+
+        /// <summary>战前流派 · 当前：{0}</summary>
+        public const uint UI_GAMEPLAY_0395 = 401404u;
+
+        /// <summary>战前流派 · 同步中…</summary>
+        public const uint UI_GAMEPLAY_0396 = 401405u;
+
+        /// <summary>战前流派 · 未同步</summary>
+        public const uint UI_GAMEPLAY_0397 = 401406u;
+
+        /// <summary>即将进入战局，已锁定换装</summary>
+        public const uint UI_GAMEPLAY_0398 = 401407u;
+
+        /// <summary>方案席位确认中，暂不可切换</summary>
+        public const uint UI_GAMEPLAY_0399 = 401408u;
+
+        /// <summary>正在切换整套流派（装备/战法/加点/灵宠/阵法）…</summary>
+        public const uint UI_GAMEPLAY_0400 = 401409u;
+
+        /// <summary>正在同步装备流派方案…</summary>
+        public const uint UI_GAMEPLAY_0401 = 401410u;
+
+        /// <summary>点击右侧刷新流派方案</summary>
+        public const uint UI_GAMEPLAY_0402 = 401411u;
+
+        /// <summary>当前方案已到期锁定（只锁不删），可切回已解锁方案或续期恢复</summary>
+        public const uint UI_GAMEPLAY_0403 = 401412u;
+
+        /// <summary>当前方案缺 {0} 槽装备，切换将跳过缺失槽</summary>
+        public const uint UI_GAMEPLAY_0404 = 401413u;
+
+        /// <summary>点选 1..{0} 一键切整套流派（装备/战法/加点/灵宠/阵法）</summary>
+        public const uint UI_GAMEPLAY_0405 = 401414u;
+
+        /// <summary>+方案</summary>
+        public const uint UI_GAMEPLAY_0406 = 401415u;
+
+        /// <summary>不联动灵宠</summary>
+        public const uint UI_GAMEPLAY_0407 = 401416u;
+
+        /// <summary>已不在栏(点重选)</summary>
+        public const uint UI_GAMEPLAY_0408 = 401417u;
+
+        /// <summary>不联动阵法</summary>
+        public const uint UI_GAMEPLAY_0409 = 401418u;
+
+        /// <summary>强化（混用绑定石）</summary>
+        public const uint UI_GAMEPLAY_0410 = 401419u;
+
+        /// <summary>（必成）</summary>
+        public const uint UI_GAMEPLAY_0411 = 401420u;
+
+        /// <summary>选择装备 · 全部</summary>
+        public const uint UI_GAMEPLAY_0412 = 401421u;
+
+        /// <summary>绑定 B</summary>
+        public const uint UI_GAMEPLAY_0413 = 401422u;
+
+        /// <summary>可交易 T</summary>
+        public const uint UI_GAMEPLAY_0414 = 401423u;
+
+        /// <summary>进入角色后查看可强化装备</summary>
+        public const uint UI_GAMEPLAY_0415 = 401424u;
+
+        /// <summary>行囊与装备栏尚未同步</summary>
+        public const uint UI_GAMEPLAY_0416 = 401425u;
+
+        /// <summary>暂无可强化装备</summary>
+        public const uint UI_GAMEPLAY_0417 = 401426u;
+
+        /// <summary>选择装备 · </summary>
+        public const uint UI_GAMEPLAY_0418 = 401427u;
+
+        /// <summary>从左侧选择一件装备 查看当前属性与强化预览</summary>
+        public const uint UI_GAMEPLAY_0419 = 401428u;
+
+        /// <summary>+{0} 满配</summary>
+        public const uint UI_GAMEPLAY_0420 = 401429u;
+
+        /// <summary>无损升档</summary>
+        public const uint UI_GAMEPLAY_0421 = 401430u;
+
+        /// <summary>绑定装备 B · 可用「解封剥离符」清空绑定养成恢复纯 T 原胚</summary>
+        public const uint UI_GAMEPLAY_0422 = 401431u;
+
+        /// <summary>可交易装备 T · 默认仅耗可交易强化石，防误绑</summary>
+        public const uint UI_GAMEPLAY_0423 = 401432u;
+
+        /// <summary>解封剥离 (纯T)</summary>
+        public const uint UI_GAMEPLAY_0424 = 401433u;
+
+        /// <summary>流派副套继承</summary>
+        public const uint UI_GAMEPLAY_0425 = 401434u;
+
+        /// <summary>强化详情</summary>
+        public const uint UI_GAMEPLAY_0426 = 401435u;
+
+        /// <summary>选择装备后显示强化效果与材料消耗</summary>
+        public const uint UI_GAMEPLAY_0427 = 401436u;
+
+        /// <summary> · 本手保底必成 ({0}/{1})</summary>
+        public const uint UI_GAMEPLAY_0428 = 401437u;
+
+        /// <summary> · 保底 {0}/{1} 必成</summary>
+        public const uint UI_GAMEPLAY_0429 = 401438u;
+
+        /// <summary> · 必成</summary>
+        public const uint UI_GAMEPLAY_0430 = 401439u;
+
+        /// <summary>已满保底（{0}/{1}）· 本次 100% 必成</summary>
+        public const uint UI_GAMEPLAY_0431 = 401440u;
+
+        /// <summary>保底进度：{0} / {1}（失败不掉级 · 永不清零）</summary>
+        public const uint UI_GAMEPLAY_0432 = 401441u;
+
+        /// <summary>属性预览 · 当前 → +</summary>
+        public const uint UI_GAMEPLAY_0433 = 401442u;
+
+        /// <summary>已达到 +{0} 满配顶格上限</summary>
+        public const uint UI_GAMEPLAY_0434 = 401443u;
+
+        /// <summary>当前基础属性</summary>
+        public const uint UI_GAMEPLAY_0435 = 401444u;
+
+        /// <summary>部位 </summary>
+        public const uint UI_GAMEPLAY_0436 = 401445u;
+
+        /// <summary>进入角色后才可强化装备</summary>
+        public const uint UI_GAMEPLAY_0437 = 401446u;
+
+        /// <summary>装备打造正在处理中，请稍候</summary>
+        public const uint UI_GAMEPLAY_0438 = 401447u;
+
+        /// <summary>活跃奖励正在确认，请稍候</summary>
+        public const uint UI_GAMEPLAY_0439 = 401448u;
+
+        /// <summary>临时物品正在取回，请稍候</summary>
+        public const uint UI_GAMEPLAY_0440 = 401449u;
+
+        /// <summary>其他资产操作正在处理中，仍可查看装备与预览</summary>
+        public const uint UI_GAMEPLAY_0441 = 401450u;
+
+        /// <summary>{0}：空位（未选择）</summary>
+        public const uint UI_GAMEPLAY_0442 = 401451u;
+
+        /// <summary>（装备同类上限 {0}）</summary>
+        public const uint UI_GAMEPLAY_0443 = 401452u;
+
+        /// <summary>法宝：{0}</summary>
+        public const uint UI_GAMEPLAY_0444 = 401453u;
+
+        /// <summary>技能 · {0}</summary>
+        public const uint UI_GAMEPLAY_0445 = 401454u;
+
+        /// <summary>常规卷宗</summary>
+        public const uint UI_GAMEPLAY_0446 = 401455u;
+
+        /// <summary>封存技能：{0}（{1}）</summary>
+        public const uint UI_GAMEPLAY_0447 = 401456u;
+
+        /// <summary>状态：仅自用（开卷回书架后保持仅自用）</summary>
+        public const uint UI_GAMEPLAY_0448 = 401457u;
+
+        /// <summary>状态：可交易（可上架集市或面对面交易，开卷回书架后可研习）</summary>
+        public const uint UI_GAMEPLAY_0449 = 401458u;
+
+        /// <summary>亲手撰</summary>
+        public const uint UI_GAMEPLAY_0450 = 401459u;
+
+        /// <summary>亲手铸造</summary>
+        public const uint UI_GAMEPLAY_0451 = 401460u;
+
+        /// <summary>宗师·{0} {1}</summary>
+        public const uint UI_GAMEPLAY_0452 = 401461u;
+
+        /// <summary>不变</summary>
+        public const uint UI_GAMEPLAY_0453 = 401462u;
+
+        /// <summary>{0}空位：{1} → {2}</summary>
+        public const uint UI_GAMEPLAY_0454 = 401463u;
+
+        /// <summary>当前法宝：无</summary>
+        public const uint UI_GAMEPLAY_0455 = 401464u;
+
+        /// <summary>当前法宝：{0}；{1}</summary>
+        public const uint UI_GAMEPLAY_0456 = 401465u;
+
+        /// <summary>候选法宝：无</summary>
+        public const uint UI_GAMEPLAY_0457 = 401466u;
+
+        /// <summary>候选法宝：{0}；{1}</summary>
+        public const uint UI_GAMEPLAY_0458 = 401467u;
+
+        /// <summary>强化等级：+{0} → +{1}</summary>
+        public const uint UI_GAMEPLAY_0459 = 401468u;
+
+        /// <summary>方向词条</summary>
+        public const uint UI_GAMEPLAY_0460 = 401469u;
+
+        /// <summary>效能词条</summary>
+        public const uint UI_GAMEPLAY_0461 = 401470u;
+
+        /// <summary>通用词条</summary>
+        public const uint UI_GAMEPLAY_0462 = 401471u;
+
+        /// <summary>词条池 · {0}</summary>
+        public const uint UI_GAMEPLAY_0463 = 401472u;
+
+        /// <summary>良品</summary>
+        public const uint UI_GAMEPLAY_0464 = 401473u;
+
+        /// <summary>上品</summary>
+        public const uint UI_GAMEPLAY_0465 = 401474u;
+
+        /// <summary>珍品</summary>
+        public const uint UI_GAMEPLAY_0466 = 401475u;
+
+        /// <summary>极品</summary>
+        public const uint UI_GAMEPLAY_0467 = 401476u;
+
+        /// <summary> [固定满值]</summary>
+        public const uint UI_GAMEPLAY_0468 = 401477u;
+
+        /// <summary> [{0} · 强化+{1}]</summary>
+        public const uint UI_GAMEPLAY_0469 = 401478u;
+
+        /// <summary> [{0} · 含强化 / 基础满值 {1}]</summary>
+        public const uint UI_GAMEPLAY_0470 = 401479u;
+
+        /// <summary> / 满值 {0}</summary>
+        public const uint UI_GAMEPLAY_0471 = 401480u;
+
+        /// <summary>词条强化受益：{0} 当前 {1}（享 {2}% 幅度 · +{3} 词条 +{4}）</summary>
+        public const uint UI_GAMEPLAY_0472 = 401481u;
+
+        /// <summary>词条强化受益：{0} {1}（已享 {2}% 幅度 · +{3}）</summary>
+        public const uint UI_GAMEPLAY_0473 = 401482u;
+
+        /// <summary>打磨保底：{0} / {1}（本次打磨 100% 必出极品）</summary>
+        public const uint UI_GAMEPLAY_0474 = 401483u;
+
+        /// <summary>打磨保底：{0} / {1}（只升不降）</summary>
+        public const uint UI_GAMEPLAY_0475 = 401484u;
+
+        /// <summary>品相概率表暂未同步，请刷新。</summary>
+        public const uint UI_GAMEPLAY_0476 = 401485u;
+
+        /// <summary>{0}（满值 {1}%）：当前 {2}（学徒 {3} / 巧匠 {4} / 宗师 {5}）</summary>
+        public const uint UI_GAMEPLAY_0477 = 401486u;
+
+        /// <summary>规则：只升不降，累计第 8 次必出极品（100%）；速度词条固定满值，无需打磨；换词条 100% 保留当前品相与保底进度。</summary>
+        public const uint UI_GAMEPLAY_0478 = 401487u;
+
+        /// <summary>铸器手艺：未同步</summary>
+        public const uint UI_GAMEPLAY_0479 = 401488u;
+
+        /// <summary>档位 {0}</summary>
+        public const uint UI_GAMEPLAY_0480 = 401489u;
+
+        /// <summary>已满宗师</summary>
+        public const uint UI_GAMEPLAY_0481 = 401490u;
+
+        /// <summary>铸器手艺 · {0}（极品率 {1} · {2}）</summary>
+        public const uint UI_GAMEPLAY_0482 = 401491u;
+
+        /// <summary>选择词条后读取当前消耗与资格</summary>
+        public const uint UI_GAMEPLAY_0483 = 401492u;
+
+        /// <summary>{0} 需要 {1} · 持有 {2} · 可用 {3}</summary>
+        public const uint UI_GAMEPLAY_0484 = 401493u;
+
+        /// <summary>（缺 {0}）</summary>
+        public const uint UI_GAMEPLAY_0485 = 401494u;
+
+        /// <summary>{0} 需要 {1} · 可用 {2}</summary>
+        public const uint UI_GAMEPLAY_0486 = 401495u;
+
+        /// <summary>单手银两 {0}</summary>
+        public const uint UI_GAMEPLAY_0487 = 401496u;
+
+        /// <summary>宗师</summary>
+        public const uint UI_GAMEPLAY_0488 = 401497u;
+
+        /// <summary> + {0}同队情义代打（0 银两免税 · 装备不离身）</summary>
+        public const uint UI_GAMEPLAY_0489 = 401498u;
+
+        /// <summary>名匠</summary>
+        public const uint UI_GAMEPLAY_0490 = 401499u;
+
+        /// <summary> + {0}手工费 {1} 银两（零风险代打，装备不离身）</summary>
+        public const uint UI_GAMEPLAY_0491 = 401500u;
+
+        /// <summary>智能定档连磨（目标 {0}）：至多 {1} 手，最坏消耗 {2} 砂 + {3} 银两（达标或保底立即停止，按实际手数扣费）</summary>
+        public const uint UI_GAMEPLAY_0492 = 401501u;
+
+        /// <summary>注意：本次将消耗绑定材料，完成后装备永久转为仅自用</summary>
+        public const uint UI_GAMEPLAY_0493 = 401502u;
+
+        /// <summary>（触发保底直出极品）</summary>
+        public const uint UI_GAMEPLAY_0494 = 401503u;
+
+        /// <summary> | 过程：</summary>
+        public const uint UI_GAMEPLAY_0495 = 401504u;
+
+        /// <summary>上次打磨：实耗 {0} 手 · {1} 银两 → {2}{3}{4}</summary>
+        public const uint UI_GAMEPLAY_0496 = 401505u;
+
+        /// <summary>单件：正常行动仅主目标首段{0}直接伤害，额外削减该段伤害 {1} 的合格剩余护盾</summary>
+        public const uint UI_GAMEPLAY_0497 = 401506u;
+
+        /// <summary>基数取分担后、护盾吸收前伤害；仅原有固定容量盾，最多扣剩余盾量，不溢出到气血</summary>
+        public const uint UI_GAMEPLAY_0498 = 401507u;
+
+        /// <summary>不复制到副目标，同动作后续伤害段不能补触发；实际额外扣盾为0不计次</summary>
+        public const uint UI_GAMEPLAY_0499 = 401508u;
+
+        /// <summary>单件：正常行动对主目标施加障碍被概率抵抗后，下一回合首次同类型主目标命中 +{0}</summary>
+        public const uint UI_GAMEPLAY_0500 = 401509u;
+
+        /// <summary>仅封灵、封法、封物、混乱、昏睡、冰冻、中毒，限该技能的主障碍类型</summary>
+        public const uint UI_GAMEPLAY_0501 = 401510u;
+
+        /// <summary>只在下一回合有效；每件最多保留一份补偿，不覆盖、不排队；补偿后的失败不再生成补偿</summary>
+        public const uint UI_GAMEPLAY_0502 = 401511u;
+
+        /// <summary>免疫、无效目标或未进入概率判定不生成；死亡清除待用补偿，已用生成次数不退还</summary>
+        public const uint UI_GAMEPLAY_0503 = 401512u;
+
+        /// <summary>单件：正常行动主目标治疗前气血不高于最大气血 {0}，首段即时治疗的施放加成层 +{1}</summary>
+        public const uint UI_GAMEPLAY_0504 = 401513u;
+
+        /// <summary>与装备治疗加成同层相加，按缺血封顶；不增加护盾，不作用持续恢复、复活、吸血或药品</summary>
+        public const uint UI_GAMEPLAY_0505 = 401514u;
+
+        /// <summary>没有增加实际治疗时不计次</summary>
+        public const uint UI_GAMEPLAY_0506 = 401515u;
+
+        /// <summary>单件：正常施放人物独立护盾技能，主目标新护盾容量加成层 +{0}</summary>
+        public const uint UI_GAMEPLAY_0507 = 401516u;
+
+        /// <summary>与装备护盾加成同层相加，以完整新容量判断覆盖；实际创建或替换且增加容量才计次</summary>
+        public const uint UI_GAMEPLAY_0508 = 401517u;
+
+        /// <summary>不修补旧盾、不延长时间、不增加目标，不由治疗、其他法宝或宝宝护罩触发</summary>
+        public const uint UI_GAMEPLAY_0509 = 401518u;
+
+        /// <summary>单件：敌方直接伤害经其他防御、护盾和分担后，减少实际将扣气血伤害的 {0}，每次最多减免入战最大气血的 {1}</summary>
+        public const uint UI_GAMEPLAY_0510 = 401519u;
+
+        /// <summary>减免发生在扣血前，不是新护盾；不作用持续伤害、反弹、援护转伤或资源消耗，实际减免为0不计次</summary>
+        public const uint UI_GAMEPLAY_0511 = 401520u;
+
+        /// <summary>单件：原指令为普通防御且实际执行后，回复入战最大法力的 {0}，不超过当前法力缺口</summary>
+        public const uint UI_GAMEPLAY_0512 = 401521u;
+
+        /// <summary>不受临时法力上限、治疗或护盾加成放大；被控跳过、技能附带防御或施法回蓝不触发，实际回复为0不计次</summary>
+        public const uint UI_GAMEPLAY_0513 = 401522u;
+
+        /// <summary>单件：敌方正常行动首次对本人进行合法硬控制概率判定时，对应抵抗 +{0}，进入判定即计次</summary>
+        public const uint UI_GAMEPLAY_0514 = 401523u;
+
+        /// <summary>仅封灵、封法、封物、混乱、昏睡、冰冻；副目标也可生效；免疫、无效目标或基础概率为0不计次</summary>
+        public const uint UI_GAMEPLAY_0515 = 401524u;
+
+        /// <summary>不包括中毒，不解除已有控制、不缩短控制时间、不增加第二次抵抗判定；最终仍被控制也不退次数</summary>
+        public const uint UI_GAMEPLAY_0516 = 401525u;
+
+        /// <summary>单件：效果类型 {0}；强度万分比 {1}；上限万分比 {2}；气血阈值万分比 {3}</summary>
+        public const uint UI_GAMEPLAY_0517 = 401526u;
+
+        /// <summary>每回合最多生成 {0} 次补偿</summary>
+        public const uint UI_GAMEPLAY_0518 = 401527u;
+
+        /// <summary>每回合最多 {0} 次</summary>
+        public const uint UI_GAMEPLAY_0519 = 401528u;
+
+        /// <summary>每场最多生成 {0} 次补偿</summary>
+        public const uint UI_GAMEPLAY_0520 = 401529u;
+
+        /// <summary>每场最多 {0} 次</summary>
+        public const uint UI_GAMEPLAY_0521 = 401530u;
+
+        /// <summary>仅开战前 {0} 回合有效，第 {1} 回合结束失效</summary>
+        public const uint UI_GAMEPLAY_0522 = 401531u;
+
+        /// <summary>正常行动不含反击、追击、开场、反弹、连击追加或混乱强制友伤</summary>
+        public const uint UI_GAMEPLAY_0523 = 401532u;
+
+        /// <summary>死亡、复活和重连不刷新已用次数；不增加额外行动</summary>
+        public const uint UI_GAMEPLAY_0524 = 401533u;
+
+        /// <summary>强化：不适用</summary>
+        public const uint UI_GAMEPLAY_0525 = 401534u;
+
+        /// <summary>强化：未开放</summary>
+        public const uint UI_GAMEPLAY_0526 = 401535u;
+
+        /// <summary>已有强化等级：+{0}</summary>
+        public const uint UI_GAMEPLAY_0527 = 401536u;
+
+        /// <summary>强化：+{0} / +{1}</summary>
+        public const uint UI_GAMEPLAY_0528 = 401537u;
+
+        /// <summary>（已满级）</summary>
+        public const uint UI_GAMEPLAY_0529 = 401538u;
+
+        /// <summary>可强化基础项加成：{0}</summary>
+        public const uint UI_GAMEPLAY_0530 = 401539u;
+
+        /// <summary>下一次强化暂不可用</summary>
+        public const uint UI_GAMEPLAY_0531 = 401540u;
+
+        /// <summary>下一级：+{0}，可强化基础项加成 {1}</summary>
+        public const uint UI_GAMEPLAY_0532 = 401541u;
+
+        /// <summary>成功率：{0}</summary>
+        public const uint UI_GAMEPLAY_0533 = 401542u;
+
+        /// <summary>强化消耗：{0}</summary>
+        public const uint UI_GAMEPLAY_0534 = 401543u;
+
+        /// <summary>强化失败不掉级</summary>
+        public const uint UI_GAMEPLAY_0535 = 401544u;
+
+        /// <summary>强化失败降低 {0} 级</summary>
+        public const uint UI_GAMEPLAY_0536 = 401545u;
+
+        /// <summary>强化成功或失败均消耗上述材料与银两</summary>
+        public const uint UI_GAMEPLAY_0537 = 401546u;
+
+        /// <summary>个百分点</summary>
+        public const uint UI_GAMEPLAY_0538 = 401547u;
+
+        /// <summary>{0}（万分比原值，单位 {1}）</summary>
+        public const uint UI_GAMEPLAY_0539 = 401548u;
+
+        /// <summary>词条 · {0}</summary>
+        public const uint UI_GAMEPLAY_0540 = 401549u;
+
+        /// <summary>法宝 · {0}</summary>
+        public const uint UI_GAMEPLAY_0541 = 401550u;
+
+        /// <summary>仅自用：开卷回书架后保持仅自用</summary>
+        public const uint UI_GAMEPLAY_0542 = 401551u;
+
+        /// <summary>可交易：可挂集市/面对面交易，开卷回书架后研习</summary>
+        public const uint UI_GAMEPLAY_0543 = 401552u;
+
+        /// <summary>宗师·{0} 亲手撰</summary>
+        public const uint UI_GAMEPLAY_0544 = 401553u;
+
+        /// <summary>宗师·{0} 亲手铸造</summary>
+        public const uint UI_GAMEPLAY_0545 = 401554u;
+
+        /// <summary>选择部位</summary>
+        public const uint UI_GAMEPLAY_0546 = 401555u;
+
+        /// <summary>选择已有装备</summary>
+        public const uint UI_GAMEPLAY_0547 = 401556u;
+
+        /// <summary>选择档位</summary>
+        public const uint UI_GAMEPLAY_0548 = 401557u;
+
+        /// <summary>级 · </summary>
+        public const uint UI_GAMEPLAY_0549 = 401558u;
+
+        /// <summary>暂无此类装备</summary>
+        public const uint UI_GAMEPLAY_0550 = 401559u;
+
+        /// <summary>暂无可用配方，请刷新</summary>
+        public const uint UI_GAMEPLAY_0551 = 401560u;
+
+        /// <summary>返回打造本体</summary>
+        public const uint UI_GAMEPLAY_0552 = 401561u;
+
+        /// <summary>为已有装备装词条</summary>
+        public const uint UI_GAMEPLAY_0553 = 401562u;
+
+        /// <summary>首次安装词条</summary>
+        public const uint UI_GAMEPLAY_0554 = 401563u;
+
+        /// <summary>本体预览</summary>
+        public const uint UI_GAMEPLAY_0555 = 401564u;
+
+        /// <summary>先选择部位，再选择装备档位。 数值、材料和资格以当前预览为准。</summary>
+        public const uint UI_GAMEPLAY_0556 = 401565u;
+
+        /// <summary>安装</summary>
+        public const uint UI_GAMEPLAY_0557 = 401566u;
+
+        /// <summary>已安装</summary>
+        public const uint UI_GAMEPLAY_0558 = 401567u;
+
+        /// <summary>此装备没有可安装的固定词条位置</summary>
+        public const uint UI_GAMEPLAY_0559 = 401568u;
+
+        /// <summary>先打造本体，再选择并确认每个词条。空词条位会保留，不随机补齐。</summary>
+        public const uint UI_GAMEPLAY_0560 = 401569u;
+
+        /// <summary>确认打造本体</summary>
+        public const uint UI_GAMEPLAY_0561 = 401570u;
+
+        /// <summary>选择后读取当前材料消耗与资格</summary>
+        public const uint UI_GAMEPLAY_0562 = 401571u;
+
+        /// <summary>{0}  需要 {1} · 持有 {2} · 可用 {3}</summary>
+        public const uint UI_GAMEPLAY_0563 = 401572u;
+
+        /// <summary> 缺少 {0}</summary>
+        public const uint UI_GAMEPLAY_0564 = 401573u;
+
+        /// <summary>百宝阁提速包</summary>
+        public const uint UI_GAMEPLAY_0565 = 401574u;
+
+        /// <summary>可用材料不足</summary>
+        public const uint UI_GAMEPLAY_0566 = 401575u;
+
+        /// <summary>当前暂不可操作，请检查装备等级、背包空间及战斗状态后刷新</summary>
+        public const uint UI_GAMEPLAY_0567 = 401576u;
+
+        /// <summary>选择</summary>
+        public const uint UI_GAMEPLAY_0568 = 401577u;
+
+        /// <summary> · 选择1项 · 同件两个通用词条不能相同</summary>
+        public const uint UI_GAMEPLAY_0569 = 401578u;
+
+        /// <summary>  本件已选</summary>
+        public const uint UI_GAMEPLAY_0570 = 401579u;
+
+        /// <summary>请选择词条</summary>
+        public const uint UI_GAMEPLAY_0571 = 401580u;
+
+        /// <summary>首次安装后固定生效，已有词条不可在此覆盖。</summary>
+        public const uint UI_GAMEPLAY_0572 = 401581u;
+
+        /// <summary>另一件首饰可以选择相同组合。</summary>
+        public const uint UI_GAMEPLAY_0573 = 401582u;
+
+        /// <summary>当前方式：亲自装条（点击切换全区名匠24小时代打）</summary>
+        public const uint UI_GAMEPLAY_0574 = 401583u;
+
+        /// <summary>正在读取词条…</summary>
+        public const uint UI_GAMEPLAY_0575 = 401584u;
+
+        /// <summary>词条未同步，请关闭后刷新</summary>
+        public const uint UI_GAMEPLAY_0576 = 401585u;
+
+        /// <summary>不可安装</summary>
+        public const uint UI_GAMEPLAY_0577 = 401586u;
+
+        /// <summary>安装中…</summary>
+        public const uint UI_GAMEPLAY_0578 = 401587u;
+
+        /// <summary>确认安装</summary>
+        public const uint UI_GAMEPLAY_0579 = 401588u;
+
+        /// <summary>拥有 {0} 件 · 已装备 {1} 件</summary>
+        public const uint UI_GAMEPLAY_0580 = 401589u;
+
+        /// <summary>每件需要 </summary>
+        public const uint UI_GAMEPLAY_0581 = 401590u;
+
+        /// <summary> 份材料</summary>
+        public const uint UI_GAMEPLAY_0582 = 401591u;
+
+        /// <summary>单件详情</summary>
+        public const uint UI_GAMEPLAY_0583 = 401592u;
+
+        /// <summary>正在读取法宝目录…</summary>
+        public const uint UI_GAMEPLAY_0584 = 401593u;
+
+        /// <summary>法宝目录暂未同步，请刷新</summary>
+        public const uint UI_GAMEPLAY_0585 = 401594u;
+
+        /// <summary>兑换中…</summary>
+        public const uint UI_GAMEPLAY_0586 = 401595u;
+
+        /// <summary>再次兑换</summary>
+        public const uint UI_GAMEPLAY_0587 = 401596u;
+
+        /// <summary>兑换</summary>
+        public const uint UI_GAMEPLAY_0588 = 401597u;
+
+        /// <summary>正在确认上次装备操作，请恢复结果</summary>
+        public const uint UI_GAMEPLAY_0589 = 401598u;
+
+        /// <summary>请先确认上次材料领取</summary>
+        public const uint UI_GAMEPLAY_0590 = 401599u;
+
+        /// <summary>请先确认上次方案位解锁</summary>
+        public const uint UI_GAMEPLAY_0591 = 401600u;
+
+        /// <summary>请先确认上次奖励领取</summary>
+        public const uint UI_GAMEPLAY_0592 = 401601u;
+
+        /// <summary>装备操作处理中，请稍候</summary>
+        public const uint UI_GAMEPLAY_0593 = 401602u;
+
+        /// <summary>正在同步装备，请稍候</summary>
+        public const uint UI_GAMEPLAY_0594 = 401603u;
+
+        /// <summary>尚未装备</summary>
+        public const uint UI_GAMEPLAY_0595 = 401604u;
+
+        /// <summary>装备已原地无损升档（强化、保底、词条与品相已保留）</summary>
+        public const uint UI_GAMEPLAY_0596 = 401605u;
+
+        /// <summary>装备操作已完成</summary>
+        public const uint UI_GAMEPLAY_0597 = 401606u;
+
+        /// <summary>装备已保存，可继续选择尚未安装的词条位置</summary>
+        public const uint UI_GAMEPLAY_0598 = 401607u;
+
+        /// <summary>打磨触发保底，成功达成【{0}】！</summary>
+        public const uint UI_GAMEPLAY_0599 = 401608u;
+
+        /// <summary>打磨完成，当前品相：【{0}】（保底 {1}/8）</summary>
+        public const uint UI_GAMEPLAY_0600 = 401609u;
+
+        /// <summary>词条处理已完成</summary>
+        public const uint UI_GAMEPLAY_0601 = 401610u;
+
+        /// <summary>打造</summary>
+        public const uint UI_GAMEPLAY_0602 = 401611u;
+
+        /// <summary>打磨</summary>
+        public const uint UI_GAMEPLAY_0603 = 401612u;
+
+        /// <summary>装备打造</summary>
+        public const uint UI_GAMEPLAY_0604 = 401613u;
+
+        /// <summary>装备打磨</summary>
+        public const uint UI_GAMEPLAY_0605 = 401614u;
+
+        /// <summary>正在确认结果。关闭页面不会取消操作，请恢复原操作。</summary>
+        public const uint UI_GAMEPLAY_0606 = 401615u;
+
+        /// <summary>正在确认材料领取。关闭页面不会取消领取，请确认上次结果。</summary>
+        public const uint UI_GAMEPLAY_0607 = 401616u;
+
+        /// <summary>正在确认装备方案位解锁。关闭页面不会取消解锁，请确认上次结果。</summary>
+        public const uint UI_GAMEPLAY_0608 = 401617u;
+
+        /// <summary>正在读取成品预览…</summary>
+        public const uint UI_GAMEPLAY_0609 = 401618u;
+
+        /// <summary>确认上次结果</summary>
+        public const uint UI_GAMEPLAY_0610 = 401619u;
+
+        /// <summary>确认领取结果</summary>
+        public const uint UI_GAMEPLAY_0611 = 401620u;
+
+        /// <summary>确认方案解锁</summary>
+        public const uint UI_GAMEPLAY_0612 = 401621u;
+
+        /// <summary>已同步共享流派席位（当前 {0} 套）。</summary>
+        public const uint UI_GAMEPLAY_0613 = 401622u;
+
+        /// <summary>共享流派席位已同步。</summary>
+        public const uint UI_GAMEPLAY_0614 = 401623u;
+
+        /// <summary>装备流派方案</summary>
+        public const uint UI_GAMEPLAY_0615 = 401624u;
+
+        /// <summary>装备流派方案暂未同步，请点击刷新。</summary>
+        public const uint UI_GAMEPLAY_0616 = 401625u;
+
+        /// <summary>刷新方案</summary>
+        public const uint UI_GAMEPLAY_0617 = 401626u;
+
+        /// <summary>八槽装备对照（只读预览 · 到期只锁不删）</summary>
+        public const uint UI_GAMEPLAY_0618 = 401627u;
+
+        /// <summary>八槽装备对照（缺失 {0} 槽）</summary>
+        public const uint UI_GAMEPLAY_0619 = 401628u;
+
+        /// <summary>八槽装备对照</summary>
+        public const uint UI_GAMEPLAY_0620 = 401629u;
+
+        /// <summary> · 背包</summary>
+        public const uint UI_GAMEPLAY_0621 = 401630u;
+
+        /// <summary>未指定装备</summary>
+        public const uint UI_GAMEPLAY_0622 = 401631u;
+
+        /// <summary>方案设置</summary>
+        public const uint UI_GAMEPLAY_0623 = 401632u;
+
+        /// <summary>席位 {0}/{1} · 三合一共享</summary>
+        public const uint UI_GAMEPLAY_0624 = 401633u;
+
+        /// <summary>管理席位</summary>
+        public const uint UI_GAMEPLAY_0625 = 401634u;
+
+        /// <summary>方案名称</summary>
+        public const uint UI_GAMEPLAY_0626 = 401635u;
+
+        /// <summary>留空默认「{0}」</summary>
+        public const uint UI_GAMEPLAY_0627 = 401636u;
+
+        /// <summary>流派标签</summary>
+        public const uint UI_GAMEPLAY_0628 = 401637u;
+
+        /// <summary>战法：</summary>
+        public const uint UI_GAMEPLAY_0629 = 401638u;
+
+        /// <summary>战法</summary>
+        public const uint UI_GAMEPLAY_0630 = 401639u;
+
+        /// <summary>加点：</summary>
+        public const uint UI_GAMEPLAY_0631 = 401640u;
+
+        /// <summary>灵宠：</summary>
+        public const uint UI_GAMEPLAY_0632 = 401641u;
+
+        /// <summary>阵法：</summary>
+        public const uint UI_GAMEPLAY_0633 = 401642u;
+
+        /// <summary>✓ 同步切战法/加点/宠/阵</summary>
+        public const uint UI_GAMEPLAY_0634 = 401643u;
+
+        /// <summary>□ 仅切换装备</summary>
+        public const uint UI_GAMEPLAY_0635 = 401644u;
+
+        /// <summary>副套强化继承</summary>
+        public const uint UI_GAMEPLAY_0636 = 401645u;
+
+        /// <summary>请先拥有一件可继承强化的副套装备</summary>
+        public const uint UI_GAMEPLAY_0637 = 401646u;
+
+        /// <summary>当前方案已锁定（到期只锁不删，配装与防误卖保护永久保留）；达85级免费+1套、开轻享卡+2套或按套续租即恢复。</summary>
+        public const uint UI_GAMEPLAY_0638 = 401647u;
+
+        /// <summary>已锁定 · 只读预览</summary>
+        public const uint UI_GAMEPLAY_0639 = 401648u;
+
+        /// <summary>保存中…</summary>
+        public const uint UI_GAMEPLAY_0640 = 401649u;
+
+        /// <summary>保存当前穿着到此方案</summary>
+        public const uint UI_GAMEPLAY_0641 = 401650u;
+
+        /// <summary>续期 / 管理席位</summary>
+        public const uint UI_GAMEPLAY_0642 = 401651u;
+
+        /// <summary>切换中…</summary>
+        public const uint UI_GAMEPLAY_0643 = 401652u;
+
+        /// <summary>一键切换本方案</summary>
+        public const uint UI_GAMEPLAY_0644 = 401653u;
+
+        /// <summary>确认上次记录</summary>
+        public const uint UI_GAMEPLAY_0645 = 401654u;
+
+        /// <summary>装备流派方案预设（7 套三合一共享）</summary>
+        public const uint UI_GAMEPLAY_0646 = 401655u;
+
+        /// <summary>管理/续期共享席位（{0}/{1}）</summary>
+        public const uint UI_GAMEPLAY_0647 = 401656u;
+
+        /// <summary>联动战法：</summary>
+        public const uint UI_GAMEPLAY_0648 = 401657u;
+
+        /// <summary>联动加点：</summary>
+        public const uint UI_GAMEPLAY_0649 = 401658u;
+
+        /// <summary>联动灵宠：</summary>
+        public const uint UI_GAMEPLAY_0650 = 401659u;
+
+        /// <summary>联动阵法：</summary>
+        public const uint UI_GAMEPLAY_0651 = 401660u;
+
+        /// <summary>已锁定 · 只读</summary>
+        public const uint UI_GAMEPLAY_0652 = 401661u;
+
+        /// <summary>流派席位租用管理（装备+战法+加点三合一 · 7套封顶）</summary>
+        public const uint UI_GAMEPLAY_0653 = 401662u;
+
+        /// <summary>永久免费 {0} 套（基础2+满级85赠1）</summary>
+        public const uint UI_GAMEPLAY_0654 = 401663u;
+
+        /// <summary>永久免费 {0} 套（达85级再免费+1套）</summary>
+        public const uint UI_GAMEPLAY_0655 = 401664u;
+
+        /// <summary>{0}  ·  轻享卡 +{1} 套  ·  已租 {2} 套  ·  共解锁 {3}/7 套</summary>
+        public const uint UI_GAMEPLAY_0656 = 401665u;
+
+        /// <summary>当前额外席位租期：{0}   |   当前真实灵石余额：{1}   |   三合一共享不重复收费</summary>
+        public const uint UI_GAMEPLAY_0657 = 401666u;
+
+        /// <summary>1. 选择额外租用席位数（单价 {0} 真实灵石/套/{1}天，租期内可补差价扩容）</summary>
+        public const uint UI_GAMEPLAY_0658 = 401667u;
+
+        /// <summary>已达7套上限</summary>
+        public const uint UI_GAMEPLAY_0659 = 401668u;
+
+        /// <summary>租期不可减</summary>
+        public const uint UI_GAMEPLAY_0660 = 401669u;
+
+        /// <summary>共 {0} 套</summary>
+        public const uint UI_GAMEPLAY_0661 = 401670u;
+
+        /// <summary>+{0} 套</summary>
+        public const uint UI_GAMEPLAY_0662 = 401671u;
+
+        /// <summary>2. 选择续期时长（统一到期日，剩余最长可叠至 {0} 天，手动作单无自动续费）</summary>
+        public const uint UI_GAMEPLAY_0663 = 401672u;
+
+        /// <summary>仅补差价扩容</summary>
+        public const uint UI_GAMEPLAY_0664 = 401673u;
+
+        /// <summary>+{0} 天</summary>
+        public const uint UI_GAMEPLAY_0665 = 401674u;
+
+        /// <summary>本次应付：{0} 真实灵石（补差价 {1} + 续期 {2}，仅扣非绑真实灵石）</summary>
+        public const uint UI_GAMEPLAY_0666 = 401675u;
+
+        /// <summary>生效后总计解锁 {0}/7 套（装备+战法+加点同步生效）   |   新租期：{1}</summary>
+        public const uint UI_GAMEPLAY_0667 = 401676u;
+
+        /// <summary>请选择有效的席位与时长组合。</summary>
+        public const uint UI_GAMEPLAY_0668 = 401677u;
+
+        /// <summary>零战力保障：仅提供更多流派席位，无任何属性/伤害加成；到期只锁不删，已保存配装与防误卖保护永久保留，续期后立即恢复。</summary>
+        public const uint UI_GAMEPLAY_0669 = 401678u;
+
+        /// <summary>真实灵石不足（需 {0}，当前 {1}）</summary>
+        public const uint UI_GAMEPLAY_0670 = 401679u;
+
+        /// <summary>仙途轻享卡已生效 (+2套)</summary>
+        public const uint UI_GAMEPLAY_0671 = 401680u;
+
+        /// <summary>开通仙途轻享卡 (+2套)</summary>
+        public const uint UI_GAMEPLAY_0672 = 401681u;
+
+        /// <summary>请在主城「仙途轻享卡」界面查看轻享卡附赠 2 套共享流派席位。</summary>
+        public const uint UI_GAMEPLAY_0673 = 401682u;
+
+        /// <summary>返回方案列表</summary>
+        public const uint UI_GAMEPLAY_0674 = 401683u;
+
+        /// <summary>前往官方聚宝斋商城</summary>
+        public const uint UI_GAMEPLAY_0675 = 401684u;
+
+        /// <summary>请在主城聚宝斋官方商城获取真实灵石。</summary>
+        public const uint UI_GAMEPLAY_0676 = 401685u;
+
+        /// <summary>开通/续期中…</summary>
+        public const uint UI_GAMEPLAY_0677 = 401686u;
+
+        /// <summary>确认开通/续期（{0} 真实灵石）</summary>
+        public const uint UI_GAMEPLAY_0678 = 401687u;
+
+        /// <summary>请调整席位或时长</summary>
+        public const uint UI_GAMEPLAY_0679 = 401688u;
+
+        /// <summary>流派席位服务尚未就绪，请稍后重试。</summary>
+        public const uint UI_GAMEPLAY_0680 = 401689u;
+
+        /// <summary>共享流派席位已生效（装备+战法+加点同步更新）。</summary>
+        public const uint UI_GAMEPLAY_0681 = 401690u;
+
+        /// <summary>流派席位开通未确认，请刷新查看后重试。</summary>
+        public const uint UI_GAMEPLAY_0682 = 401691u;
+
+        /// <summary>不联动{0}方案</summary>
+        public const uint UI_GAMEPLAY_0683 = 401692u;
+
+        /// <summary>{0}方案 {1}</summary>
+        public const uint UI_GAMEPLAY_0684 = 401693u;
+
+        /// <summary>材料已领取，背包已同步</summary>
+        public const uint UI_GAMEPLAY_0685 = 401694u;
+
+        /// <summary>材料自选</summary>
+        public const uint UI_GAMEPLAY_0686 = 401695u;
+
+        /// <summary>正在确认上次材料领取，请勿重复领取</summary>
+        public const uint UI_GAMEPLAY_0687 = 401696u;
+
+        /// <summary>正在读取可分配份额…</summary>
+        public const uint UI_GAMEPLAY_0688 = 401697u;
+
+        /// <summary>材料奖励尚未同步，请刷新</summary>
+        public const uint UI_GAMEPLAY_0689 = 401698u;
+
+        /// <summary>暂无待领取材料。完成合格的PVE或匹配PVP可获得份额。</summary>
+        public const uint UI_GAMEPLAY_0690 = 401699u;
+
+        /// <summary>本次可分配 {0} 份 · 待领取共 {1} 份</summary>
+        public const uint UI_GAMEPLAY_0691 = 401700u;
+
+        /// <summary>本批可交易 {0} 份、绑定 {1} 份（可交易优先给打造材料）</summary>
+        public const uint UI_GAMEPLAY_0692 = 401701u;
+
+        /// <summary>周一 05:00 +150 · 最多存4周</summary>
+        public const uint UI_GAMEPLAY_0693 = 401702u;
+
+        /// <summary>周一 +150(存4周) · </summary>
+        public const uint UI_GAMEPLAY_0694 = 401703u;
+
+        /// <summary>精进材料滚存池 {0}/{1} 份 · 仙途轻享卡可解锁胜局可交易产出 </summary>
+        public const uint UI_GAMEPLAY_0695 = 401704u;
+
+        /// <summary>无每日打卡 · 随时可续</summary>
+        public const uint UI_GAMEPLAY_0696 = 401705u;
+
+        /// <summary>首套永久总池 {0}/{1} · 账号共享可交易 {2}/{3} </summary>
+        public const uint UI_GAMEPLAY_0697 = 401706u;
+
+        /// <summary>已提交材料分配，正在确认结果</summary>
+        public const uint UI_GAMEPLAY_0698 = 401707u;
+
+        /// <summary>已分配 {0}/{1}</summary>
+        public const uint UI_GAMEPLAY_0699 = 401708u;
+
+        /// <summary>领取结果确认前，分配已锁定；重新打开仍会恢复原领取。</summary>
+        public const uint UI_GAMEPLAY_0700 = 401709u;
+
+        /// <summary>按需要分配打造材料与强化石（绑定与可交易分堆存放，消耗优先扣绑定）。</summary>
+        public const uint UI_GAMEPLAY_0701 = 401710u;
+
+        /// <summary>未领取份额保留，可分批自选。</summary>
+        public const uint UI_GAMEPLAY_0702 = 401711u;
+
+        /// <summary>确认结果中</summary>
+        public const uint UI_GAMEPLAY_0703 = 401712u;
+
+        /// <summary>确认领取</summary>
+        public const uint UI_GAMEPLAY_0704 = 401713u;
+
+        /// <summary> · 持有 </summary>
+        public const uint UI_GAMEPLAY_0705 = 401714u;
+
+        /// <summary>用于装备本体、首次词条和法宝兑换</summary>
+        public const uint UI_GAMEPLAY_0706 = 401715u;
+
+        /// <summary>用于四件基础装备的强化</summary>
+        public const uint UI_GAMEPLAY_0707 = 401716u;
+
+        /// <summary>正在读取装备栏…</summary>
+        public const uint UI_GAMEPLAY_0708 = 401717u;
+
+        /// <summary>装备栏尚未同步，请刷新</summary>
+        public const uint UI_GAMEPLAY_0709 = 401718u;
+
+        /// <summary>人物属性尚未同步</summary>
+        public const uint UI_GAMEPLAY_0710 = 401719u;
+
+        /// <summary>气血 {0} 物攻 {1} 法攻 {2} 治疗加成 {3:0.##}% 护盾加成 {4:0.##}%</summary>
+        public const uint UI_GAMEPLAY_0711 = 401720u;
+
+        /// <summary>查看详情</summary>
+        public const uint UI_GAMEPLAY_0712 = 401721u;
+
+        /// <summary>打磨换词</summary>
+        public const uint UI_GAMEPLAY_0713 = 401722u;
+
+        /// <summary>卸下</summary>
+        public const uint UI_GAMEPLAY_0714 = 401723u;
+
+        /// <summary>选择左侧位置，再从背包中挑选装备。</summary>
+        public const uint UI_GAMEPLAY_0715 = 401724u;
+
+        /// <summary>背包候选</summary>
+        public const uint UI_GAMEPLAY_0716 = 401725u;
+
+        /// <summary> 未佩戴 · </summary>
+        public const uint UI_GAMEPLAY_0717 = 401726u;
+
+        /// <summary>读取中…</summary>
+        public const uint UI_GAMEPLAY_0718 = 401727u;
+
+        /// <summary>暂无可替换装备</summary>
+        public const uint UI_GAMEPLAY_0719 = 401728u;
+
+        /// <summary>流派方案</summary>
+        public const uint UI_GAMEPLAY_0720 = 401729u;
+
+        /// <summary>其他旧装备可在背包「已穿戴」中查看和卸下</summary>
+        public const uint UI_GAMEPLAY_0721 = 401730u;
+
+        /// <summary>赛季印 · 进度 {0}/{1}</summary>
+        public const uint UI_GAMEPLAY_0722 = 401731u;
+
+        /// <summary>同步赛季印中…</summary>
+        public const uint UI_GAMEPLAY_0723 = 401732u;
+
+        /// <summary>当前暂无赛季</summary>
+        public const uint UI_GAMEPLAY_0724 = 401733u;
+
+        /// <summary>替换装备 · 目标位置：</summary>
+        public const uint UI_GAMEPLAY_0725 = 401734u;
+
+        /// <summary>当前装备  </summary>
+        public const uint UI_GAMEPLAY_0726 = 401735u;
+
+        /// <summary>待穿戴  </summary>
+        public const uint UI_GAMEPLAY_0727 = 401736u;
+
+        /// <summary>候选装备已变化，请重新选择</summary>
+        public const uint UI_GAMEPLAY_0728 = 401737u;
+
+        /// <summary>当前装备已变化，请重新比较</summary>
+        public const uint UI_GAMEPLAY_0729 = 401738u;
+
+        /// <summary>只替换此位置，同名物品按独立实例穿戴</summary>
+        public const uint UI_GAMEPLAY_0730 = 401739u;
+
+        /// <summary>穿戴到</summary>
+        public const uint UI_GAMEPLAY_0731 = 401740u;
+
+        /// <summary>装备已变化，请重新选择并比较</summary>
+        public const uint UI_GAMEPLAY_0732 = 401741u;
+
+        /// <summary>打磨 / 换词条</summary>
+        public const uint UI_GAMEPLAY_0733 = 401742u;
+
+        /// <summary>强化 / 宝石</summary>
+        public const uint UI_GAMEPLAY_0734 = 401743u;
+
+        /// <summary>工坊品相健检：暂无可打磨词条</summary>
+        public const uint UI_GAMEPLAY_0735 = 401744u;
+
+        /// <summary>工坊健检：极品 {0}/{1}</summary>
+        public const uint UI_GAMEPLAY_0736 = 401745u;
+
+        /// <summary> · 速度豁免 {0}</summary>
+        public const uint UI_GAMEPLAY_0737 = 401746u;
+
+        /// <summary> · 满极品至多需 {0} 砂/{1} 银</summary>
+        public const uint UI_GAMEPLAY_0738 = 401747u;
+
+        /// <summary> · 已全满极品</summary>
+        public const uint UI_GAMEPLAY_0739 = 401748u;
+
+        /// <summary>定位最低品相</summary>
+        public const uint UI_GAMEPLAY_0740 = 401749u;
+
+        /// <summary>品相概率</summary>
+        public const uint UI_GAMEPLAY_0741 = 401750u;
+
+        /// <summary>选择打磨装备</summary>
+        public const uint UI_GAMEPLAY_0742 = 401751u;
+
+        /// <summary>仅自用</summary>
+        public const uint UI_GAMEPLAY_0743 = 401752u;
+
+        /// <summary>{0} {1}级 · {2}</summary>
+        public const uint UI_GAMEPLAY_0744 = 401753u;
+
+        /// <summary>暂无可打磨的固定词条装备</summary>
+        public const uint UI_GAMEPLAY_0745 = 401754u;
+
+        /// <summary>词条品相与重铸</summary>
+        public const uint UI_GAMEPLAY_0746 = 401755u;
+
+        /// <summary>先在左侧选择一件已打造装备，再点选需要打磨或更换的词条槽。</summary>
+        public const uint UI_GAMEPLAY_0747 = 401756u;
+
+        /// <summary>{0} · {1}级 · {2}</summary>
+        public const uint UI_GAMEPLAY_0748 = 401757u;
+
+        /// <summary>{0} {1}：空位（请先在打造页安装词条）</summary>
+        public const uint UI_GAMEPLAY_0749 = 401758u;
+
+        /// <summary> 速度词条固定满值，无需打磨</summary>
+        public const uint UI_GAMEPLAY_0750 = 401759u;
+
+        /// <summary> 已达最高极品品相（100%）</summary>
+        public const uint UI_GAMEPLAY_0751 = 401760u;
+
+        /// <summary>更换词条</summary>
+        public const uint UI_GAMEPLAY_0752 = 401761u;
+
+        /// <summary>淬炼打磨台</summary>
+        public const uint UI_GAMEPLAY_0753 = 401762u;
+
+        /// <summary>品相阶梯：凡品 80% → 良品 85% → 上品 90% → 珍品 95% → 极品 100% 只升不降 · 累计第 8 次必出极品</summary>
+        public const uint UI_GAMEPLAY_0754 = 401763u;
+
+        /// <summary>所选槽位尚未安装词条，无法打磨。</summary>
+        public const uint UI_GAMEPLAY_0755 = 401764u;
+
+        /// <summary>速度词条固定满值，不参与品相随机与打磨消耗。</summary>
+        public const uint UI_GAMEPLAY_0756 = 401765u;
+
+        /// <summary>该词条已达极品（100% 满值），无需继续打磨；如需换流派可点左侧「更换词条」，品相 100% 保留。</summary>
+        public const uint UI_GAMEPLAY_0757 = 401766u;
+
+        /// <summary>✓ 已选：定星保底符（必出极品）</summary>
+        public const uint UI_GAMEPLAY_0758 = 401767u;
+
+        /// <summary>使用定星保底符（仅自用 · 必出极品）</summary>
+        public const uint UI_GAMEPLAY_0759 = 401768u;
+
+        /// <summary>百宝阁补符</summary>
+        public const uint UI_GAMEPLAY_0760 = 401769u;
+
+        /// <summary>单次打磨</summary>
+        public const uint UI_GAMEPLAY_0761 = 401770u;
+
+        /// <summary>连磨→上品</summary>
+        public const uint UI_GAMEPLAY_0762 = 401771u;
+
+        /// <summary>连磨→珍品</summary>
+        public const uint UI_GAMEPLAY_0763 = 401772u;
+
+        /// <summary>连磨→极品</summary>
+        public const uint UI_GAMEPLAY_0764 = 401773u;
+
+        /// <summary>同队免税</summary>
+        public const uint UI_GAMEPLAY_0765 = 401774u;
+
+        /// <summary>当前方式：亲自打磨（点击切换全区名匠24小时代打）</summary>
+        public const uint UI_GAMEPLAY_0766 = 401775u;
+
+        /// <summary>刷新名匠</summary>
+        public const uint UI_GAMEPLAY_0767 = 401776u;
+
+        /// <summary>名匠摊位</summary>
+        public const uint UI_GAMEPLAY_0768 = 401777u;
+
+        /// <summary>不可打磨</summary>
+        public const uint UI_GAMEPLAY_0769 = 401778u;
+
+        /// <summary>允许混用绑定材料（二次确认）</summary>
+        public const uint UI_GAMEPLAY_0770 = 401779u;
+
+        /// <summary>打磨中…</summary>
+        public const uint UI_GAMEPLAY_0771 = 401780u;
+
+        /// <summary>智能连磨→{0}</summary>
+        public const uint UI_GAMEPLAY_0772 = 401781u;
+
+        /// <summary>打磨一次</summary>
+        public const uint UI_GAMEPLAY_0773 = 401782u;
+
+        /// <summary>代打宗师 #{0}（点击切换 / 刷新）</summary>
+        public const uint UI_GAMEPLAY_0774 = 401783u;
+
+        /// <summary>同队0费情义</summary>
+        public const uint UI_GAMEPLAY_0775 = 401784u;
+
+        /// <summary>{0} 银两</summary>
+        public const uint UI_GAMEPLAY_0776 = 401785u;
+
+        /// <summary>名匠代打：{0}（极品率 {1} · {2}）</summary>
+        public const uint UI_GAMEPLAY_0777 = 401786u;
+
+        /// <summary>装备词条品相概率公示</summary>
+        public const uint UI_GAMEPLAY_0778 = 401787u;
+
+        /// <summary>我知道了</summary>
+        public const uint UI_GAMEPLAY_0779 = 401788u;
+
+        /// <summary>更换词条（无损保留品相）</summary>
+        public const uint UI_GAMEPLAY_0780 = 401789u;
+
+        /// <summary>当前槽位无词条</summary>
+        public const uint UI_GAMEPLAY_0781 = 401790u;
+
+        /// <summary>当前：{0} {1}{2}  |  更换词条 100% 保留当前品相与保底进度</summary>
+        public const uint UI_GAMEPLAY_0782 = 401791u;
+
+        /// <summary>（本件已有）</summary>
+        public const uint UI_GAMEPLAY_0783 = 401792u;
+
+        /// <summary>不可更换</summary>
+        public const uint UI_GAMEPLAY_0784 = 401793u;
+
+        /// <summary>更换中…</summary>
+        public const uint UI_GAMEPLAY_0785 = 401794u;
+
+        /// <summary>确认更换</summary>
+        public const uint UI_GAMEPLAY_0786 = 401795u;
+
+        /// <summary>转为仅自用二次确认</summary>
+        public const uint UI_GAMEPLAY_0787 = 401796u;
+
+        /// <summary>可交易 T  →  永久仅自用 B</summary>
+        public const uint UI_GAMEPLAY_0788 = 401797u;
+
+        /// <summary>当前装备为【可交易 T】状态；系统默认仅消耗可交易材料，当前可交易材料不足。  若主动混用绑定材料（B），该装备将立即转为【绑定仅自用 B】，不可再挂集市或当面交易。</summary>
+        public const uint UI_GAMEPLAY_0789 = 401798u;
+
+        /// <summary>解封剥离符规则</summary>
+        public const uint UI_GAMEPLAY_0790 = 401799u;
+
+        /// <summary>后续如需重新交易，仅可使用「解封剥离符」清空全部绑定养成，仅恢复纯 T 原胚；绝不会将 B 材料或绑定词条洗白为可交易。</summary>
+        public const uint UI_GAMEPLAY_0791 = 401800u;
+
+        /// <summary>✓ 我已知晓：混用绑定料后装备转为绑定，后续仅可剥离回纯 T 原胚</summary>
+        public const uint UI_GAMEPLAY_0792 = 401801u;
+
+        /// <summary>□ 我已知晓并允许混用绑定材料（装备将变为绑定仅自用）</summary>
+        public const uint UI_GAMEPLAY_0793 = 401802u;
+
+        /// <summary>返回检查</summary>
+        public const uint UI_GAMEPLAY_0794 = 401803u;
+
+        /// <summary>长按 2 秒确认绑定</summary>
+        public const uint UI_GAMEPLAY_0795 = 401804u;
+
+        /// <summary>请先勾选上方风险确认</summary>
+        public const uint UI_GAMEPLAY_0796 = 401805u;
+
+        /// <summary>按住不松手，进度满 2 秒后执行；松手或移出即刻取消。</summary>
+        public const uint UI_GAMEPLAY_0797 = 401806u;
+
+        /// <summary>装备强化 · 混用绑定石二次确认</summary>
+        public const uint UI_GAMEPLAY_0798 = 401807u;
+
+        /// <summary>可交易 T  →  绑定仅自用 B</summary>
+        public const uint UI_GAMEPLAY_0799 = 401808u;
+
+        /// <summary>当前装备「{0}」为【可交易 T】；背包中可交易强化石不足（当前可用 {1} / 需求 {2}）。  </summary>
+        public const uint UI_GAMEPLAY_0800 = 401809u;
+
+        /// <summary>系统默认只消耗可交易石。无论强化成功或失败，只要消耗绑定石，装备即立刻转为【绑定仅自用 B】。日后如需重新交易，只能使用「解封剥离符」清空全部绑定养成并恢复纯 T 原胚。</summary>
+        public const uint UI_GAMEPLAY_0801 = 401810u;
+
+        /// <summary>✓ 我已知晓：混用绑定强化石后装备将转为绑定仅自用</summary>
+        public const uint UI_GAMEPLAY_0802 = 401811u;
+
+        /// <summary>□ 我已知晓并允许混用绑定强化石（装备将转为绑定）</summary>
+        public const uint UI_GAMEPLAY_0803 = 401812u;
+
+        /// <summary>长按 2 秒确认绑定强化</summary>
+        public const uint UI_GAMEPLAY_0804 = 401813u;
+
+        /// <summary>解封剥离符 · 恢复纯可交易原胚</summary>
+        public const uint UI_GAMEPLAY_0805 = 401814u;
+
+        /// <summary>解封剥离</summary>
+        public const uint UI_GAMEPLAY_0806 = 401815u;
+
+        /// <summary>目标装备：{0}（当前强化 +{1} · 绑定 B）  </summary>
+        public const uint UI_GAMEPLAY_0807 = 401816u;
+
+        /// <summary>· 消耗 1 张「解封剥离符」 </summary>
+        public const uint UI_GAMEPLAY_0808 = 401817u;
+
+        /// <summary>· 清空全部绑定养成：强化等级归 +0、保底清零、清空已装词条与宗师署名 </summary>
+        public const uint UI_GAMEPLAY_0809 = 401818u;
+
+        /// <summary>· 仅恢复为纯可交易（T）原胚，绝不把绑定材料洗白为可交易 </summary>
+        public const uint UI_GAMEPLAY_0810 = 401819u;
+
+        /// <summary>· 若装备上镶嵌了宝石，需先取下宝石再执行剥离</summary>
+        public const uint UI_GAMEPLAY_0811 = 401820u;
+
+        /// <summary>不可剥离</summary>
+        public const uint UI_GAMEPLAY_0812 = 401821u;
+
+        /// <summary>我已知晓：该装备正被方案【{0}】引用，剥离后对应方案将出现缺件</summary>
+        public const uint UI_GAMEPLAY_0813 = 401822u;
+
+        /// <summary>百宝阁购买剥离符</summary>
+        public const uint UI_GAMEPLAY_0814 = 401823u;
+
+        /// <summary>剥离中…</summary>
+        public const uint UI_GAMEPLAY_0815 = 401824u;
+
+        /// <summary>确认剥离为纯 T 原胚</summary>
+        public const uint UI_GAMEPLAY_0816 = 401825u;
+
+        /// <summary>源装备</summary>
+        public const uint UI_GAMEPLAY_0817 = 401826u;
+
+        /// <summary>切换源装备 ({0}/{1})</summary>
+        public const uint UI_GAMEPLAY_0818 = 401827u;
+
+        /// <summary>保底 {0}/{1}</summary>
+        public const uint UI_GAMEPLAY_0819 = 401828u;
+
+        /// <summary>无更高强化 同部位源装备</summary>
+        public const uint UI_GAMEPLAY_0820 = 401829u;
+
+        /// <summary>消耗道具 流派副套继承符 ×1（持有 {0}）</summary>
+        public const uint UI_GAMEPLAY_0821 = 401830u;
+
+        /// <summary>不可继承</summary>
+        public const uint UI_GAMEPLAY_0822 = 401831u;
+
+        /// <summary>目标副套</summary>
+        public const uint UI_GAMEPLAY_0823 = 401832u;
+
+        /// <summary>永久绑定(B)</summary>
+        public const uint UI_GAMEPLAY_0824 = 401833u;
+
+        /// <summary>源装备保持不变； 目标副套装备将永久转为仅自用绑定（B），防止复制可交易高强装</summary>
+        public const uint UI_GAMEPLAY_0825 = 401834u;
+
+        /// <summary>去百宝阁购买</summary>
+        public const uint UI_GAMEPLAY_0826 = 401835u;
+
+        /// <summary>继承中…</summary>
+        public const uint UI_GAMEPLAY_0827 = 401836u;
+
+        /// <summary>确认继承</summary>
+        public const uint UI_GAMEPLAY_0828 = 401837u;
+
+        /// <summary>流派副套继承符 · 强化等级无损继承</summary>
+        public const uint UI_GAMEPLAY_0829 = 401838u;
+
+        /// <summary>目标副套：{0}（当前 +{1}）  |  继承后目标副套转为仅自用绑定，源装备保持原样不降级</summary>
+        public const uint UI_GAMEPLAY_0830 = 401839u;
+
+        /// <summary>当前没有同部位同等级且强化更高的源装备。</summary>
+        public const uint UI_GAMEPLAY_0831 = 401840u;
+
+        /// <summary>请先在左侧选择一件强化等级更高的同部位装备作为源装备。</summary>
+        public const uint UI_GAMEPLAY_0832 = 401841u;
+
+        /// <summary>确认消耗继承符</summary>
+        public const uint UI_GAMEPLAY_0833 = 401842u;
+
+        /// <summary>V1 装备原地无损升档（纯银两 · 0 材料）</summary>
+        public const uint UI_GAMEPLAY_0834 = 401843u;
+
+        /// <summary>未找到该装备，请关闭后刷新</summary>
+        public const uint UI_GAMEPLAY_0835 = 401844u;
+
+        /// <summary>仅自用 B</summary>
+        public const uint UI_GAMEPLAY_0836 = 401845u;
+
+        /// <summary>当前：{0}（{1}级 · 强化 +{2} · {3}）</summary>
+        public const uint UI_GAMEPLAY_0837 = 401846u;
+
+        /// <summary> 原地无损升级基础属性档位：100% 保留强化等级、保底次数、已装词条、品相、宗师署名与可交易状态，不消耗永久打造材料。</summary>
+        public const uint UI_GAMEPLAY_0838 = 401847u;
+
+        /// <summary>{0}  ·  {1}级</summary>
+        public const uint UI_GAMEPLAY_0839 = 401848u;
+
+        /// <summary>（高于当前等级）</summary>
+        public const uint UI_GAMEPLAY_0840 = 401849u;
+
+        /// <summary>（可立即穿戴）</summary>
+        public const uint UI_GAMEPLAY_0841 = 401850u;
+
+        /// <summary>正在同步可升档列表…</summary>
+        public const uint UI_GAMEPLAY_0842 = 401851u;
+
+        /// <summary>该装备已达当前最高档位或暂无更高档位模板。</summary>
+        public const uint UI_GAMEPLAY_0843 = 401852u;
+
+        /// <summary>正在读取服务端升档预览…</summary>
+        public const uint UI_GAMEPLAY_0844 = 401853u;
+
+        /// <summary>请在左侧选择目标等级档位查看纯银两消耗与属性变化。</summary>
+        public const uint UI_GAMEPLAY_0845 = 401854u;
+
+        /// <summary>不可升档</summary>
+        public const uint UI_GAMEPLAY_0846 = 401855u;
+
+        /// <summary>基础属性提升预览</summary>
+        public const uint UI_GAMEPLAY_0847 = 401856u;
+
+        /// <summary>升档中…</summary>
+        public const uint UI_GAMEPLAY_0848 = 401857u;
+
+        /// <summary>确认无损升档</summary>
+        public const uint UI_GAMEPLAY_0849 = 401858u;
+
+        /// <summary>已装备</summary>
+        public const uint UI_GAMEPLAY_0850 = 401859u;
+
+        /// <summary>未装备</summary>
+        public const uint UI_GAMEPLAY_0851 = 401860u;
+
+        /// <summary>选择期望属性</summary>
+        public const uint UI_GAMEPLAY_0852 = 401861u;
+
+        /// <summary>可选择多项属性</summary>
+        public const uint UI_GAMEPLAY_0853 = 401862u;
+
+        /// <summary>勾选后确认，可随时重新调整。</summary>
+        public const uint UI_GAMEPLAY_0854 = 401863u;
+
+        /// <summary>全部清除</summary>
+        public const uint UI_GAMEPLAY_0855 = 401864u;
+
+        /// <summary>确认选择</summary>
+        public const uint UI_GAMEPLAY_0856 = 401865u;
+
+        /// <summary>暂无可选属性</summary>
+        public const uint UI_GAMEPLAY_0857 = 401866u;
+
+        /// <summary>返回装备可继续查看属性、穿戴或卸下。</summary>
+        public const uint UI_GAMEPLAY_0858 = 401867u;
+
+        /// <summary>尚未提供可选属性 请等待该装备的属性范围同步后再选择</summary>
+        public const uint UI_GAMEPLAY_0859 = 401868u;
+
+        /// <summary>已选 {0} 项  /  可选 {1} 项</summary>
+        public const uint UI_GAMEPLAY_0860 = 401869u;
+
+        /// <summary>可选属性尚未提供</summary>
+        public const uint UI_GAMEPLAY_0861 = 401870u;
+
+        /// <summary>任务 · {0}</summary>
+        public const uint UI_GAMEPLAY_0862 = 401871u;
+
+        /// <summary>活动 · {0}</summary>
+        public const uint UI_GAMEPLAY_0863 = 401872u;
+
+        /// <summary>已完成</summary>
+        public const uint UI_GAMEPLAY_0864 = 401873u;
+
+        /// <summary>已失败</summary>
+        public const uint UI_GAMEPLAY_0865 = 401874u;
+
+        /// <summary>待开启</summary>
+        public const uint UI_GAMEPLAY_0866 = 401875u;
+
+        /// <summary>待开放</summary>
+        public const uint UI_GAMEPLAY_0867 = 401876u;
+
+        /// <summary>任务</summary>
+        public const uint UI_GAMEPLAY_0868 = 401877u;
+
+        /// <summary>活动</summary>
+        public const uint UI_GAMEPLAY_0869 = 401878u;
+
+        /// <summary>仙友会尚未就绪，请稍后重试。</summary>
+        public const uint UI_GAMEPLAY_0870 = 401879u;
+
+        /// <summary>正在同步活动安排…</summary>
+        public const uint UI_GAMEPLAY_0871 = 401880u;
+
+        /// <summary>请刷新活动后重试</summary>
+        public const uint UI_GAMEPLAY_0872 = 401881u;
+
+        /// <summary>已达成 3 胜资格，点击免费领取春禧兽</summary>
+        public const uint UI_GAMEPLAY_0873 = 401882u;
+
+        /// <summary>单人携宠免费挑战，累计 3 胜领春禧兽</summary>
+        public const uint UI_GAMEPLAY_0874 = 401883u;
+
+        /// <summary>查看活动排期与领取状态</summary>
+        public const uint UI_GAMEPLAY_0875 = 401884u;
+
+        /// <summary>已有游历档位奖励可领取，点击查看手记</summary>
+        public const uint UI_GAMEPLAY_0876 = 401885u;
+
+        /// <summary>零日常零签到，正常游玩自动累计游历点，先玩后买</summary>
+        public const uint UI_GAMEPLAY_0877 = 401886u;
+
+        /// <summary>免费试穿角色形象 1 小时与阅读人物故事，绝不强买</summary>
+        public const uint UI_GAMEPLAY_0878 = 401887u;
+
+        /// <summary>按需查看绑定仅自用便利道具与保底符，绝不强制</summary>
+        public const uint UI_GAMEPLAY_0879 = 401888u;
+
+        /// <summary>正在处理任务，请稍候…</summary>
+        public const uint UI_GAMEPLAY_0880 = 401889u;
+
+        /// <summary>任务奖励可领取</summary>
+        public const uint UI_GAMEPLAY_0881 = 401890u;
+
+        /// <summary>活动入口尚未提供</summary>
+        public const uint UI_GAMEPLAY_0882 = 401891u;
+
+        /// <summary>正在同步任务资格…</summary>
+        public const uint UI_GAMEPLAY_0883 = 401892u;
+
+        /// <summary>任务尚未同步，请刷新</summary>
+        public const uint UI_GAMEPLAY_0884 = 401893u;
+
+        /// <summary>本期次数已用完</summary>
+        public const uint UI_GAMEPLAY_0885 = 401894u;
+
+        /// <summary>可接取活动任务</summary>
+        public const uint UI_GAMEPLAY_0886 = 401895u;
+
+        /// <summary>活动暂不可参与</summary>
+        public const uint UI_GAMEPLAY_0887 = 401896u;
+
+        /// <summary>次数 未提供</summary>
+        public const uint UI_GAMEPLAY_0888 = 401897u;
+
+        /// <summary>次数 </summary>
+        public const uint UI_GAMEPLAY_0889 = 401898u;
+
+        /// <summary>奖励明细未提供</summary>
+        public const uint UI_GAMEPLAY_0890 = 401899u;
+
+        /// <summary>今日推荐</summary>
+        public const uint UI_GAMEPLAY_0891 = 401900u;
+
+        /// <summary>每日活动</summary>
+        public const uint UI_GAMEPLAY_0892 = 401901u;
+
+        /// <summary>限时活动</summary>
+        public const uint UI_GAMEPLAY_0893 = 401902u;
+
+        /// <summary>节庆活动</summary>
+        public const uint UI_GAMEPLAY_0894 = 401903u;
+
+        /// <summary>我的收藏</summary>
+        public const uint UI_GAMEPLAY_0895 = 401904u;
+
+        /// <summary>福利活动</summary>
+        public const uint UI_GAMEPLAY_0896 = 401905u;
+
+        /// <summary>其他活动</summary>
+        public const uint UI_GAMEPLAY_0897 = 401906u;
+
+        /// <summary>筛选</summary>
+        public const uint UI_GAMEPLAY_0898 = 401907u;
+
+        /// <summary>活动 </summary>
+        public const uint UI_GAMEPLAY_0899 = 401908u;
+
+        /// <summary>已下架或配置身份已更新</summary>
+        public const uint UI_GAMEPLAY_0900 = 401909u;
+
+        /// <summary>移除收藏</summary>
+        public const uint UI_GAMEPLAY_0901 = 401910u;
+
+        /// <summary>活动尚未同步，请刷新</summary>
+        public const uint UI_GAMEPLAY_0902 = 401911u;
+
+        /// <summary>暂无收藏，可在活动详情中收藏</summary>
+        public const uint UI_GAMEPLAY_0903 = 401912u;
+
+        /// <summary>没有符合筛选的活动，可清除筛选查看</summary>
+        public const uint UI_GAMEPLAY_0904 = 401913u;
+
+        /// <summary>可领神兽</summary>
+        public const uint UI_GAMEPLAY_0905 = 401914u;
+
+        /// <summary>有奖可领</summary>
+        public const uint UI_GAMEPLAY_0906 = 401915u;
+
+        /// <summary>前往挑战</summary>
+        public const uint UI_GAMEPLAY_0907 = 401916u;
+
+        /// <summary>领取奖励</summary>
+        public const uint UI_GAMEPLAY_0908 = 401917u;
+
+        /// <summary>查看手记</summary>
+        public const uint UI_GAMEPLAY_0909 = 401918u;
+
+        /// <summary>免费试穿</summary>
+        public const uint UI_GAMEPLAY_0910 = 401919u;
+
+        /// <summary>前往看看</summary>
+        public const uint UI_GAMEPLAY_0911 = 401920u;
+
+        /// <summary>查看任务</summary>
+        public const uint UI_GAMEPLAY_0912 = 401921u;
+
+        /// <summary>前往参与</summary>
+        public const uint UI_GAMEPLAY_0913 = 401922u;
+
+        /// <summary>活动筛选</summary>
+        public const uint UI_GAMEPLAY_0914 = 401923u;
+
+        /// <summary>活动分类</summary>
+        public const uint UI_GAMEPLAY_0915 = 401924u;
+
+        /// <summary>日常活动</summary>
+        public const uint UI_GAMEPLAY_0916 = 401925u;
+
+        /// <summary>奖励筛选</summary>
+        public const uint UI_GAMEPLAY_0917 = 401926u;
+
+        /// <summary>道行</summary>
+        public const uint UI_GAMEPLAY_0918 = 401927u;
+
+        /// <summary>活动状态</summary>
+        public const uint UI_GAMEPLAY_0919 = 401928u;
+
+        /// <summary>全部活动</summary>
+        public const uint UI_GAMEPLAY_0920 = 401929u;
+
+        /// <summary>本期 </summary>
+        public const uint UI_GAMEPLAY_0921 = 401930u;
+
+        /// <summary> 至 </summary>
+        public const uint UI_GAMEPLAY_0922 = 401931u;
+
+        /// <summary> · 下次刷新 </summary>
+        public const uint UI_GAMEPLAY_0923 = 401932u;
+
+        /// <summary>清除筛选</summary>
+        public const uint UI_GAMEPLAY_0924 = 401933u;
+
+        /// <summary>统计</summary>
+        public const uint UI_GAMEPLAY_0925 = 401934u;
+
+        /// <summary>提醒</summary>
+        public const uint UI_GAMEPLAY_0926 = 401935u;
+
+        /// <summary>推送</summary>
+        public const uint UI_GAMEPLAY_0927 = 401936u;
+
+        /// <summary>挑战</summary>
+        public const uint UI_GAMEPLAY_0928 = 401937u;
+
+        /// <summary>赛事</summary>
+        public const uint UI_GAMEPLAY_0929 = 401938u;
+
+        /// <summary>；挑战、赛事入口尚未开放</summary>
+        public const uint UI_GAMEPLAY_0930 = 401939u;
+
+        /// <summary>；挑战入口尚未开放</summary>
+        public const uint UI_GAMEPLAY_0931 = 401940u;
+
+        /// <summary>；赛事入口尚未开放</summary>
+        public const uint UI_GAMEPLAY_0932 = 401941u;
+
+        /// <summary>节庆分类、提醒与推送尚未开放</summary>
+        public const uint UI_GAMEPLAY_0933 = 401942u;
+
+        /// <summary>取消收藏</summary>
+        public const uint UI_GAMEPLAY_0934 = 401943u;
+
+        /// <summary>收藏</summary>
+        public const uint UI_GAMEPLAY_0935 = 401944u;
+
+        /// <summary>玩法说明未提供</summary>
+        public const uint UI_GAMEPLAY_0936 = 401945u;
+
+        /// <summary>次数周期未提供</summary>
+        public const uint UI_GAMEPLAY_0937 = 401946u;
+
+        /// <summary>活跃贡献 </summary>
+        public const uint UI_GAMEPLAY_0938 = 401947u;
+
+        /// <summary>活跃尚未开放</summary>
+        public const uint UI_GAMEPLAY_0939 = 401948u;
+
+        /// <summary> 奖励：</summary>
+        public const uint UI_GAMEPLAY_0940 = 401949u;
+
+        /// <summary>角色身份未同步，收藏不可用</summary>
+        public const uint UI_GAMEPLAY_0941 = 401950u;
+
+        /// <summary>活动稳定身份未配置，收藏不可用</summary>
+        public const uint UI_GAMEPLAY_0942 = 401951u;
+
+        /// <summary>正在确认活跃奖励…</summary>
+        public const uint UI_GAMEPLAY_0943 = 401952u;
+
+        /// <summary>本期活跃</summary>
+        public const uint UI_GAMEPLAY_0944 = 401953u;
+
+        /// <summary>活跃规则尚未开放</summary>
+        public const uint UI_GAMEPLAY_0945 = 401954u;
+
+        /// <summary>确认中</summary>
+        public const uint UI_GAMEPLAY_0946 = 401955u;
+
+        /// <summary>不可领取</summary>
+        public const uint UI_GAMEPLAY_0947 = 401956u;
+
+        /// <summary>活跃 </summary>
+        public const uint UI_GAMEPLAY_0948 = 401957u;
+
+        /// <summary>活动日历</summary>
+        public const uint UI_GAMEPLAY_0949 = 401958u;
+
+        /// <summary>活跃奖励</summary>
+        public const uint UI_GAMEPLAY_0950 = 401959u;
+
+        /// <summary>本期已领取</summary>
+        public const uint UI_GAMEPLAY_0951 = 401960u;
+
+        /// <summary>领取确认中，请刷新恢复原请求</summary>
+        public const uint UI_GAMEPLAY_0952 = 401961u;
+
+        /// <summary>活动次数统计</summary>
+        public const uint UI_GAMEPLAY_0953 = 401962u;
+
+        /// <summary>正式排期日历</summary>
+        public const uint UI_GAMEPLAY_0954 = 401963u;
+
+        /// <summary>周期未提供</summary>
+        public const uint UI_GAMEPLAY_0955 = 401964u;
+
+        /// <summary>尚无正式活动配置</summary>
+        public const uint UI_GAMEPLAY_0956 = 401965u;
+
+        /// <summary>背 包</summary>
+        public const uint UI_GAMEPLAY_0957 = 401966u;
+
+        /// <summary>搜索名称或编号</summary>
+        public const uint UI_GAMEPLAY_0958 = 401967u;
+
+        /// <summary>任 务</summary>
+        public const uint UI_GAMEPLAY_0959 = 401968u;
+
+        /// <summary>活 动</summary>
+        public const uint UI_GAMEPLAY_0960 = 401969u;
+
+        /// <summary>暂时未能同步，请点击刷新重试</summary>
+        public const uint UI_GAMEPLAY_0961 = 401970u;
+
+        /// <summary>期望属性 · 尚未开放</summary>
+        public const uint UI_GAMEPLAY_0962 = 401971u;
+
+        /// <summary>炼化功能尚未开放 可选属性开放后，可在这里勾选期望属性。</summary>
+        public const uint UI_GAMEPLAY_0963 = 401972u;
+
+        /// <summary>尚未排期</summary>
+        public const uint UI_GAMEPLAY_0964 = 401973u;
+
+        /// <summary>开始 </summary>
+        public const uint UI_GAMEPLAY_0965 = 401974u;
+
+        /// <summary> 结束 </summary>
+        public const uint UI_GAMEPLAY_0966 = 401975u;
+
+        /// <summary> 北京时间（UTC+8）</summary>
+        public const uint UI_GAMEPLAY_0967 = 401976u;
+
+        /// <summary>待公布</summary>
+        public const uint UI_GAMEPLAY_0968 = 401977u;
+
+        /// <summary>道</summary>
+        public const uint UI_GAMEPLAY_0969 = 401978u;
+
+        /// <summary>道 道</summary>
+        public const uint UI_GAMEPLAY_0970 = 401979u;
+
+        /// <summary>丹药</summary>
+        public const uint UI_GAMEPLAY_0971 = 401980u;
+
+        /// <summary>材料</summary>
+        public const uint UI_GAMEPLAY_0972 = 401981u;
+
+        /// <summary>整理中</summary>
+        public const uint UI_GAMEPLAY_0973 = 401982u;
+
+        /// <summary>整理</summary>
+        public const uint UI_GAMEPLAY_0974 = 401983u;
+
+        /// <summary>切背包</summary>
+        public const uint UI_GAMEPLAY_0975 = 401984u;
+
+        /// <summary>切仓库</summary>
+        public const uint UI_GAMEPLAY_0976 = 401985u;
+
+        /// <summary>扩容+20格 (60灵石)</summary>
+        public const uint UI_GAMEPLAY_0977 = 401986u;
+
+        /// <summary>已穿戴 </summary>
+        public const uint UI_GAMEPLAY_0978 = 401987u;
+
+        /// <summary>背包 {0}/{1}</summary>
+        public const uint UI_GAMEPLAY_0979 = 401988u;
+
+        /// <summary>正在打开行囊…</summary>
+        public const uint UI_GAMEPLAY_0980 = 401989u;
+
+        /// <summary>装备栏尚未同步</summary>
+        public const uint UI_GAMEPLAY_0981 = 401990u;
+
+        /// <summary>行囊尚未开启</summary>
+        public const uint UI_GAMEPLAY_0982 = 401991u;
+
+        /// <summary>没有找到符合条件的物品</summary>
+        public const uint UI_GAMEPLAY_0983 = 401992u;
+
+        /// <summary>行囊空空，沿途拾得的灵物会收在这里</summary>
+        public const uint UI_GAMEPLAY_0984 = 401993u;
+
+        /// <summary>工具</summary>
+        public const uint UI_GAMEPLAY_0985 = 401994u;
+
+        /// <summary>行囊工具</summary>
+        public const uint UI_GAMEPLAY_0986 = 401995u;
+
+        /// <summary>其他物品</summary>
+        public const uint UI_GAMEPLAY_0987 = 401996u;
+
+        /// <summary>丹药、材料分类及出售尚未开放</summary>
+        public const uint UI_GAMEPLAY_0988 = 401997u;
+
+        /// <summary>装备养成</summary>
+        public const uint UI_GAMEPLAY_0989 = 401998u;
+
+        /// <summary>选一件灵物，查看详情</summary>
+        public const uint UI_GAMEPLAY_0990 = 401999u;
+
+        /// <summary>出售</summary>
+        public const uint UI_GAMEPLAY_0991 = 402000u;
+
+        /// <summary>未穿戴</summary>
+        public const uint UI_GAMEPLAY_0992 = 402001u;
+
+        /// <summary>物品</summary>
+        public const uint UI_GAMEPLAY_0993 = 402002u;
+
+        /// <summary>持有数量  </summary>
+        public const uint UI_GAMEPLAY_0994 = 402003u;
+
+        /// <summary>叠放上限  </summary>
+        public const uint UI_GAMEPLAY_0995 = 402004u;
+
+        /// <summary>开卷</summary>
+        public const uint UI_GAMEPLAY_0996 = 402005u;
+
+        /// <summary>使用</summary>
+        public const uint UI_GAMEPLAY_0997 = 402006u;
+
+        /// <summary>已接任务</summary>
+        public const uint UI_GAMEPLAY_0998 = 402007u;
+
+        /// <summary>可接任务</summary>
+        public const uint UI_GAMEPLAY_0999 = 402008u;
+
+        /// <summary>刷新任务</summary>
+        public const uint UI_GAMEPLAY_1000 = 402009u;
+
+        /// <summary>追踪中</summary>
+        public const uint UI_GAMEPLAY_1001 = 402010u;
+
+        /// <summary>任务数量 </summary>
+        public const uint UI_GAMEPLAY_1002 = 402011u;
+
+        /// <summary>全部任务</summary>
+        public const uint UI_GAMEPLAY_1003 = 402012u;
+
+        /// <summary>已达成</summary>
+        public const uint UI_GAMEPLAY_1004 = 402013u;
+
+        /// <summary>筛选·</summary>
+        public const uint UI_GAMEPLAY_1005 = 402014u;
+
+        /// <summary>正在展开手札…</summary>
+        public const uint UI_GAMEPLAY_1006 = 402015u;
+
+        /// <summary>任务暂未同步，请刷新重试</summary>
+        public const uint UI_GAMEPLAY_1007 = 402016u;
+
+        /// <summary>这页手札还没有记录</summary>
+        public const uint UI_GAMEPLAY_1008 = 402017u;
+
+        /// <summary>暂无任务说明。</summary>
+        public const uint UI_GAMEPLAY_1009 = 402018u;
+
+        /// <summary>任务目标</summary>
+        public const uint UI_GAMEPLAY_1010 = 402019u;
+
+        /// <summary>目标 {0}</summary>
+        public const uint UI_GAMEPLAY_1011 = 402020u;
+
+        /// <summary>数量待确认</summary>
+        public const uint UI_GAMEPLAY_1012 = 402021u;
+
+        /// <summary>暂无目标记录</summary>
+        public const uint UI_GAMEPLAY_1013 = 402022u;
+
+        /// <summary>任务奖励</summary>
+        public const uint UI_GAMEPLAY_1014 = 402023u;
+
+        /// <summary>本任务未配置奖励</summary>
+        public const uint UI_GAMEPLAY_1015 = 402024u;
+
+        /// <summary>完成后由服务器发放奖励</summary>
+        public const uint UI_GAMEPLAY_1016 = 402025u;
+
+        /// <summary>目标已达成，可以领取奖励</summary>
+        public const uint UI_GAMEPLAY_1017 = 402026u;
+
+        /// <summary>准备妥当，便可开始此行</summary>
+        public const uint UI_GAMEPLAY_1018 = 402027u;
+
+        /// <summary>目标进度以当前手札为准</summary>
+        public const uint UI_GAMEPLAY_1019 = 402028u;
+
+        /// <summary>取消追踪</summary>
+        public const uint UI_GAMEPLAY_1020 = 402029u;
+
+        /// <summary>追踪任务</summary>
+        public const uint UI_GAMEPLAY_1021 = 402030u;
+
+        /// <summary>查看地图</summary>
+        public const uint UI_GAMEPLAY_1022 = 402031u;
+
+        /// <summary>接取任务</summary>
+        public const uint UI_GAMEPLAY_1023 = 402032u;
+
+        /// <summary>前往任务</summary>
+        public const uint UI_GAMEPLAY_1024 = 402033u;
+
+        /// <summary>已确认，正在重新预览…</summary>
+        public const uint UI_GAMEPLAY_1025 = 402034u;
+
+        /// <summary>按住不松手… {0}s / {1}s</summary>
+        public const uint UI_GAMEPLAY_1026 = 402035u;
+
+        /// <summary>走不到神秘商人身边。</summary>
+        public const uint UI_GAMEPLAY_1027 = 402036u;
+
+        /// <summary>暂时无法前往那条线。</summary>
+        public const uint UI_GAMEPLAY_1028 = 402037u;
+
+        /// <summary>神秘商人不在这张地图上，先回到他所在的地图。</summary>
+        public const uint UI_GAMEPLAY_1029 = 402038u;
+
+        /// <summary>神秘商人所在的线暂时进不去。</summary>
+        public const uint UI_GAMEPLAY_1030 = 402039u;
+
+        /// <summary>目标地图</summary>
+        public const uint UI_GAMEPLAY_1031 = 402040u;
+
+        /// <summary>正在前往 </summary>
+        public const uint UI_GAMEPLAY_1032 = 402041u;
+
+        /// <summary> 未开放</summary>
+        public const uint UI_GAMEPLAY_1033 = 402042u;
+
+        /// <summary>购买</summary>
+        public const uint UI_GAMEPLAY_1034 = 402043u;
+
+        /// <summary>确认购买</summary>
+        public const uint UI_GAMEPLAY_1035 = 402044u;
+
+        /// <summary>购买中…</summary>
+        public const uint UI_GAMEPLAY_1036 = 402045u;
+
+        /// <summary>已购满</summary>
+        public const uint UI_GAMEPLAY_1037 = 402046u;
+
+        /// <summary>正在向神秘商人打听货架…</summary>
+        public const uint UI_GAMEPLAY_1038 = 402047u;
+
+        /// <summary>神秘商人这一轮没有带货。</summary>
+        public const uint UI_GAMEPLAY_1039 = 402048u;
+
+        /// <summary>折扣商品每轮限购，商人离开后货架清空。</summary>
+        public const uint UI_GAMEPLAY_1040 = 402049u;
+
+        /// <summary>就在本线 · </summary>
+        public const uint UI_GAMEPLAY_1041 = 402050u;
+
+        /// <summary> 后离开</summary>
+        public const uint UI_GAMEPLAY_1042 = 402051u;
+
+        /// <summary>正在 </summary>
+        public const uint UI_GAMEPLAY_1043 = 402052u;
+
+        /// <summary>已经离开 · </summary>
+        public const uint UI_GAMEPLAY_1044 = 402053u;
+
+        /// <summary> 后再次出现</summary>
+        public const uint UI_GAMEPLAY_1045 = 402054u;
+
+        /// <summary>神秘商人正在 </summary>
+        public const uint UI_GAMEPLAY_1046 = 402055u;
+
+        /// <summary>，到那条线才能看到货架。</summary>
+        public const uint UI_GAMEPLAY_1047 = 402056u;
+
+        /// <summary>，前往该地图与线路才能看到货架。</summary>
+        public const uint UI_GAMEPLAY_1048 = 402057u;
+
+        /// <summary>神秘商人已经离开，下次出现时会有公告。</summary>
+        public const uint UI_GAMEPLAY_1049 = 402058u;
+
+        /// <summary>前往 </summary>
+        public const uint UI_GAMEPLAY_1050 = 402059u;
+
+        /// <summary>每份 ×</summary>
+        public const uint UI_GAMEPLAY_1051 = 402060u;
+
+        /// <summary>原价 </summary>
+        public const uint UI_GAMEPLAY_1052 = 402061u;
+
+        /// <summary>限购 </summary>
+        public const uint UI_GAMEPLAY_1053 = 402062u;
+
+        /// <summary>点选切换整套流派</summary>
+        public const uint UI_GAMEPLAY_1054 = 402063u;
+
+        /// <summary>战前流派</summary>
+        public const uint UI_GAMEPLAY_1055 = 402064u;
+
+        /// <summary>同步战法/加点</summary>
+        public const uint UI_GAMEPLAY_1056 = 402065u;
+
+        /// <summary>换流派</summary>
+        public const uint UI_GAMEPLAY_1057 = 402066u;
+
+        /// <summary>流派</summary>
+        public const uint UI_GAMEPLAY_1058 = 402067u;
+
+        /// <summary>刷新流派</summary>
+        public const uint UI_GAMEPLAY_1059 = 402068u;
+
+        /// <summary>仙途指引</summary>
+        public const uint UI_GAMEPLAY_1060 = 402069u;
+
+        /// <summary>上翻</summary>
+        public const uint UI_GAMEPLAY_1061 = 402070u;
+
+        /// <summary>下翻</summary>
+        public const uint UI_GAMEPLAY_1062 = 402071u;
+
+        /// <summary>任务列表</summary>
+        public const uint UI_GAMEPLAY_1063 = 402072u;
+
+        /// <summary>自动追踪 · 未开放</summary>
+        public const uint UI_GAMEPLAY_1064 = 402073u;
+
+        /// <summary>自动选择规则待确认</summary>
+        public const uint UI_GAMEPLAY_1065 = 402074u;
+
+        /// <summary>任务尚未同步</summary>
+        public const uint UI_GAMEPLAY_1066 = 402075u;
+
+        /// <summary>同步失败，请刷新重试</summary>
+        public const uint UI_GAMEPLAY_1067 = 402076u;
+
+        /// <summary>同步失败 · 显示上次记录，请刷新</summary>
+        public const uint UI_GAMEPLAY_1068 = 402077u;
+
+        /// <summary>正在同步任务…</summary>
+        public const uint UI_GAMEPLAY_1069 = 402078u;
+
+        /// <summary>正在更新任务…</summary>
+        public const uint UI_GAMEPLAY_1070 = 402079u;
+
+        /// <summary>点击任务查看详情 · 暂无定位信息</summary>
+        public const uint UI_GAMEPLAY_1071 = 402080u;
+
+        /// <summary>仙途指引 · </summary>
+        public const uint UI_GAMEPLAY_1072 = 402081u;
+
+        /// <summary>等待任务同步</summary>
+        public const uint UI_GAMEPLAY_1073 = 402082u;
+
+        /// <summary>暂无进行中的任务 可在任务列表查看可接任务</summary>
+        public const uint UI_GAMEPLAY_1074 = 402083u;
+
+        /// <summary>任务已失败</summary>
+        public const uint UI_GAMEPLAY_1075 = 402084u;
+
+        /// <summary>奖励可领取，请打开详情</summary>
+        public const uint UI_GAMEPLAY_1076 = 402085u;
+
+        /// <summary>目标 {0} 项 · 已达成 {1} 项</summary>
+        public const uint UI_GAMEPLAY_1077 = 402086u;
+
+        /// <summary>追踪</summary>
+        public const uint UI_GAMEPLAY_1078 = 402087u;
+
+        /// <summary>收起目标</summary>
+        public const uint UI_GAMEPLAY_1079 = 402088u;
+
+        /// <summary>全部目标</summary>
+        public const uint UI_GAMEPLAY_1080 = 402089u;
+
+        /// <summary>目标 </summary>
+        public const uint UI_GAMEPLAY_1081 = 402090u;
+
+        /// <summary>已达成 · </summary>
+        public const uint UI_GAMEPLAY_1082 = 402091u;
+
+        /// <summary>主线</summary>
+        public const uint UI_GAMEPLAY_1083 = 402092u;
+
+        /// <summary>类型 </summary>
+        public const uint UI_GAMEPLAY_1084 = 402093u;
+
+        /// <summary>选择线路</summary>
+        public const uint UI_GAMEPLAY_1085 = 402094u;
+
+        /// <summary>正在获取线路…</summary>
+        public const uint UI_GAMEPLAY_1086 = 402095u;
+
+        /// <summary>当前场景暂无线路信息。</summary>
+        public const uint UI_GAMEPLAY_1087 = 402096u;
+
+        /// <summary>当前地图只有一条线路。</summary>
+        public const uint UI_GAMEPLAY_1088 = 402097u;
+
+        /// <summary>选中流畅或繁忙的线路，确认后切换。</summary>
+        public const uint UI_GAMEPLAY_1089 = 402098u;
+
+        /// <summary>获取中…</summary>
+        public const uint UI_GAMEPLAY_1090 = 402099u;
+
+        /// <summary>当前场景：</summary>
+        public const uint UI_GAMEPLAY_1091 = 402100u;
+
+        /// <summary>临时格</summary>
+        public const uint UI_GAMEPLAY_1092 = 402101u;
+
+        /// <summary>全部取回</summary>
+        public const uint UI_GAMEPLAY_1093 = 402102u;
+
+        /// <summary>取回</summary>
+        public const uint UI_GAMEPLAY_1094 = 402103u;
+
+        /// <summary>正在读取临时格…</summary>
+        public const uint UI_GAMEPLAY_1095 = 402104u;
+
+        /// <summary>临时格尚未同步，请点击刷新</summary>
+        public const uint UI_GAMEPLAY_1096 = 402105u;
+
+        /// <summary>临时格是空的</summary>
+        public const uint UI_GAMEPLAY_1097 = 402106u;
+
+        /// <summary>正在取回…</summary>
+        public const uint UI_GAMEPLAY_1098 = 402107u;
+
+        /// <summary>人物背包放不下的战斗掉落会暂存在这里，取回后放入人物背包。</summary>
+        public const uint UI_GAMEPLAY_1099 = 402108u;
+
+        /// <summary>临时格快满了，请及时把物品取回人物背包。</summary>
+        public const uint UI_GAMEPLAY_1100 = 402109u;
+
+        /// <summary>临时格已满，请在背包「工具 → 临时格」中取回物品</summary>
+        public const uint UI_GAMEPLAY_1101 = 402110u;
+
+        /// <summary>临时格 —</summary>
+        public const uint UI_GAMEPLAY_1102 = 402111u;
+
+        /// <summary>临时格 </summary>
+        public const uint UI_GAMEPLAY_1103 = 402112u;
+
+        /// <summary>临时格已满（{0}），请在「工具」中取回</summary>
+        public const uint UI_GAMEPLAY_1104 = 402113u;
+
+        /// <summary>临时格快满了（{0}），请及时取回</summary>
+        public const uint UI_GAMEPLAY_1105 = 402114u;
+
+
+        // ── Ui_Guild ──
+
+        /// <summary>帮会 [G]</summary>
+        public const uint UI_GUILD_0001 = 402115u;
+
+        /// <summary> · 免战</summary>
+        public const uint UI_GUILD_0002 = 402116u;
+
+        /// <summary> · 帮战区</summary>
+        public const uint UI_GUILD_0003 = 402117u;
+
+        /// <summary> · 安全区</summary>
+        public const uint UI_GUILD_0004 = 402118u;
+
+        /// <summary>点异帮玩家/战旗直打</summary>
+        public const uint UI_GUILD_0005 = 402119u;
+
+        /// <summary>安全区内不可开战</summary>
+        public const uint UI_GUILD_0006 = 402120u;
+
+        /// <summary>切战意</summary>
+        public const uint UI_GUILD_0007 = 402121u;
+
+        /// <summary>切免战</summary>
+        public const uint UI_GUILD_0008 = 402122u;
+
+        /// <summary>帮战</summary>
+        public const uint UI_GUILD_0009 = 402123u;
+
+        /// <summary>约战 {0}:{1} · 剩 {2}</summary>
+        public const uint UI_GUILD_0010 = 402124u;
+
+        /// <summary>无主灵脉{0}</summary>
+        public const uint UI_GUILD_0011 = 402125u;
+
+        /// <summary>灵脉旗</summary>
+        public const uint UI_GUILD_0012 = 402126u;
+
+        /// <summary>[异帮]</summary>
+        public const uint UI_GUILD_0013 = 402127u;
+
+        /// <summary>·宿敌</summary>
+        public const uint UI_GUILD_0014 = 402128u;
+
+        /// <summary>追杀赏金 {0}</summary>
+        public const uint UI_GUILD_0015 = 402129u;
+
+        /// <summary>激战中（可观战）</summary>
+        public const uint UI_GUILD_0016 = 402130u;
+
+        /// <summary>和平免战</summary>
+        public const uint UI_GUILD_0017 = 402131u;
+
+        /// <summary>可点击直接开战</summary>
+        public const uint UI_GUILD_0018 = 402132u;
+
+        /// <summary>追杀</summary>
+        public const uint UI_GUILD_0019 = 402133u;
+
+        /// <summary>开战</summary>
+        public const uint UI_GUILD_0020 = 402134u;
+
+        /// <summary> · 本周宿敌 (+20%)</summary>
+        public const uint UI_GUILD_0021 = 402135u;
+
+        /// <summary>江湖追杀令目标 · 悬赏 {0} 银两</summary>
+        public const uint UI_GUILD_0022 = 402136u;
+
+        /// <summary>正在进行帮战对局，可实时观战</summary>
+        public const uint UI_GUILD_0023 = 402137u;
+
+        /// <summary>对方已开启和平免战</summary>
+        public const uint UI_GUILD_0024 = 402138u;
+
+        /// <summary>野外任意异帮直打 · 0 秒进战零战损</summary>
+        public const uint UI_GUILD_0025 = 402139u;
+
+        /// <summary>实时观战</summary>
+        public const uint UI_GUILD_0026 = 402140u;
+
+        /// <summary>执行追杀</summary>
+        public const uint UI_GUILD_0027 = 402141u;
+
+        /// <summary>直接开战</summary>
+        public const uint UI_GUILD_0028 = 402142u;
+
+        /// <summary> · 1.5x旺脉</summary>
+        public const uint UI_GUILD_0029 = 402143u;
+
+        /// <summary>点击立即切入该灵脉争夺战（0 秒直打）</summary>
+        public const uint UI_GUILD_0030 = 402144u;
+
+        /// <summary>无主灵脉 · 击败守卫即可插旗占领</summary>
+        public const uint UI_GUILD_0031 = 402145u;
+
+        /// <summary>占领帮：[{0}] · 护盾 {1}</summary>
+        public const uint UI_GUILD_0032 = 402146u;
+
+        /// <summary>占领帮：[{0}] · 旗势 {1}/{2} · 守旗 {3}/5</summary>
+        public const uint UI_GUILD_0033 = 402147u;
+
+        /// <summary>驰援守旗</summary>
+        public const uint UI_GUILD_0034 = 402148u;
+
+        /// <summary>攻打灵脉</summary>
+        public const uint UI_GUILD_0035 = 402149u;
+
+        /// <summary> · 点击旗台开战</summary>
+        public const uint UI_GUILD_0036 = 402150u;
+
+        /// <summary>无主灵脉</summary>
+        public const uint UI_GUILD_0037 = 402151u;
+
+        /// <summary>护盾 </summary>
+        public const uint UI_GUILD_0038 = 402152u;
+
+        /// <summary>旗势 {0}/{1}</summary>
+        public const uint UI_GUILD_0039 = 402153u;
+
+        /// <summary> · 正被踢馆!</summary>
+        public const uint UI_GUILD_0040 = 402154u;
+
+        /// <summary>帮 会 争 锋</summary>
+        public const uint UI_GUILD_0041 = 402155u;
+
+        /// <summary>灵脉争锋</summary>
+        public const uint UI_GUILD_0042 = 402156u;
+
+        /// <summary>守旗阵</summary>
+        public const uint UI_GUILD_0043 = 402157u;
+
+        /// <summary>仇敌追杀</summary>
+        public const uint UI_GUILD_0044 = 402158u;
+
+        /// <summary>帮战大事记</summary>
+        public const uint UI_GUILD_0045 = 402159u;
+
+        /// <summary>战况结算</summary>
+        public const uint UI_GUILD_0046 = 402160u;
+
+        /// <summary>野外现场</summary>
+        public const uint UI_GUILD_0047 = 402161u;
+
+        /// <summary>返回帮会</summary>
+        public const uint UI_GUILD_0048 = 402162u;
+
+        /// <summary>刷新战况</summary>
+        public const uint UI_GUILD_0049 = 402163u;
+
+        /// <summary>立即驰援</summary>
+        public const uint UI_GUILD_0050 = 402164u;
+
+        /// <summary>查看追杀</summary>
+        public const uint UI_GUILD_0051 = 402165u;
+
+        /// <summary>查看约战</summary>
+        public const uint UI_GUILD_0052 = 402166u;
+
+        /// <summary>前往围剿</summary>
+        public const uint UI_GUILD_0053 = 402167u;
+
+        /// <summary>查看战况</summary>
+        public const uint UI_GUILD_0054 = 402168u;
+
+        /// <summary>忽略</summary>
+        public const uint UI_GUILD_0055 = 402169u;
+
+        /// <summary>目标刚刚进入激战</summary>
+        public const uint UI_GUILD_0056 = 402170u;
+
+        /// <summary>抢点并发冲突：该对手刚刚开启帮战对局，你可以立即实时观战或切换其他目标。</summary>
+        public const uint UI_GUILD_0057 = 402171u;
+
+        /// <summary>对局编号：</summary>
+        public const uint UI_GUILD_0058 = 402172u;
+
+        /// <summary>换个目标</summary>
+        public const uint UI_GUILD_0059 = 402173u;
+
+        /// <summary>守 旗 阵 驻 防</summary>
+        public const uint UI_GUILD_0060 = 402174u;
+
+        /// <summary>仇 敌 与 追 杀 榜</summary>
+        public const uint UI_GUILD_0061 = 402175u;
+
+        /// <summary>帮 战 大 事 记</summary>
+        public const uint UI_GUILD_0062 = 402176u;
+
+        /// <summary>帮 战 结 算</summary>
+        public const uint UI_GUILD_0063 = 402177u;
+
+        /// <summary>野 外 帮 战 现 场</summary>
+        public const uint UI_GUILD_0064 = 402178u;
+
+        /// <summary>等待连接帮战服务…</summary>
+        public const uint UI_GUILD_0065 = 402179u;
+
+        /// <summary>请进入角色并加入帮会后查看帮会争锋。</summary>
+        public const uint UI_GUILD_0066 = 402180u;
+
+        /// <summary>全天帮战服务待开启</summary>
+        public const uint UI_GUILD_0067 = 402181u;
+
+        /// <summary>暂无帮战战况快照</summary>
+        public const uint UI_GUILD_0068 = 402182u;
+
+        /// <summary>无匹配池 0 秒直打 · 八景岛 / 碧渊水宫 / 月汐湾三灵脉争夺 · 四档周战功宝箱与江湖追杀令。</summary>
+        public const uint UI_GUILD_0069 = 402183u;
+
+        /// <summary>重新同步战况</summary>
+        public const uint UI_GUILD_0070 = 402184u;
+
+        /// <summary>前往帮会商店</summary>
+        public const uint UI_GUILD_0071 = 402185u;
+
+        /// <summary>本周全帮战功箱 · 个人战功 {0}（达 30 可领）</summary>
+        public const uint UI_GUILD_0072 = 402186u;
+
+        /// <summary>已领</summary>
+        public const uint UI_GUILD_0073 = 402187u;
+
+        /// <summary>可领!</summary>
+        public const uint UI_GUILD_0074 = 402188u;
+
+        /// <summary>灵脉分红 ({0}份 · 周{1}/{2})</summary>
+        public const uint UI_GUILD_0075 = 402189u;
+
+        /// <summary>可用帮贡：{0} · 本周帮会产出 {1}/{2}</summary>
+        public const uint UI_GUILD_0076 = 402190u;
+
+        /// <summary>切回战意（0秒）</summary>
+        public const uint UI_GUILD_0077 = 402191u;
+
+        /// <summary>和平冷却 </summary>
+        public const uint UI_GUILD_0078 = 402192u;
+
+        /// <summary>切和平免战</summary>
+        public const uint UI_GUILD_0079 = 402193u;
+
+        /// <summary>挂牌迎战：开</summary>
+        public const uint UI_GUILD_0080 = 402194u;
+
+        /// <summary>挂牌迎战：关</summary>
+        public const uint UI_GUILD_0081 = 402195u;
+
+        /// <summary>当前 {0} 连胜</summary>
+        public const uint UI_GUILD_0082 = 402196u;
+
+        /// <summary>整装待发</summary>
+        public const uint UI_GUILD_0083 = 402197u;
+
+        /// <summary>回到帮战对局</summary>
+        public const uint UI_GUILD_0084 = 402198u;
+
+        /// <summary>1.5x 金脉热点</summary>
+        public const uint UI_GUILD_0085 = 402199u;
+
+        /// <summary>正被踢馆!</summary>
+        public const uint UI_GUILD_0086 = 402200u;
+
+        /// <summary>激战 {0} 场</summary>
+        public const uint UI_GUILD_0087 = 402201u;
+
+        /// <summary>守旗驻守</summary>
+        public const uint UI_GUILD_0088 = 402202u;
+
+        /// <summary>无主 · 灵脉守卫</summary>
+        public const uint UI_GUILD_0089 = 402203u;
+
+        /// <summary>占领帮：</summary>
+        public const uint UI_GUILD_0090 = 402204u;
+
+        /// <summary>（守旗 {0}/5）</summary>
+        public const uint UI_GUILD_0091 = 402205u;
+
+        /// <summary> · 宿敌</summary>
+        public const uint UI_GUILD_0092 = 402206u;
+
+        /// <summary>无激战</summary>
+        public const uint UI_GUILD_0093 = 402207u;
+
+        /// <summary>前往现场</summary>
+        public const uint UI_GUILD_0094 = 402208u;
+
+        /// <summary>冷却中</summary>
+        public const uint UI_GUILD_0095 = 402209u;
+
+        /// <summary>下战书</summary>
+        public const uint UI_GUILD_0096 = 402210u;
+
+        /// <summary>【宿敌战书待应】[{0}] 下发 2h 约战（+25% 收益 · 前3场免递减）· 剩 {1}</summary>
+        public const uint UI_GUILD_0097 = 402211u;
+
+        /// <summary>【战书待对方应答】已向 [{0}] 下发 2h 约战战书 · 剩 {1}</summary>
+        public const uint UI_GUILD_0098 = 402212u;
+
+        /// <summary>接战应战</summary>
+        public const uint UI_GUILD_0099 = 402213u;
+
+        /// <summary>婉拒战书</summary>
+        public const uint UI_GUILD_0100 = 402214u;
+
+        /// <summary>撤回战书</summary>
+        public const uint UI_GUILD_0101 = 402215u;
+
+        /// <summary>【2h 宿敌约战激战中】{0} {1}:{2} {3}</summary>
+        public const uint UI_GUILD_0102 = 402216u;
+
+        /// <summary>（战功 {0}:{1} · +25% 收益）· 剩 {2}</summary>
+        public const uint UI_GUILD_0103 = 402217u;
+
+        /// <summary>约战直打</summary>
+        public const uint UI_GUILD_0104 = 402218u;
+
+        /// <summary>在线迎战活人 ({0})</summary>
+        public const uint UI_GUILD_0105 = 402219u;
+
+        /// <summary>本帮守旗阵 ({0}/5)</summary>
+        public const uint UI_GUILD_0106 = 402220u;
+
+        /// <summary>连胜悬赏：[{0}·{1}] {2}连胜（挑落额外 +{3}帮贡 / +{4}银两）</summary>
+        public const uint UI_GUILD_0107 = 402221u;
+
+        /// <summary>当前暂无在线挂牌异帮活人，点击右侧「一键快速开战」0 秒直打敌帮守旗阵！</summary>
+        public const uint UI_GUILD_0108 = 402222u;
+
+        /// <summary>[{0}] {1}  Lv.{2}  出战：{3}  {4}人</summary>
+        public const uint UI_GUILD_0109 = 402223u;
+
+        /// <summary>  · {0}连胜</summary>
+        public const uint UI_GUILD_0110 = 402224u;
+
+        /// <summary>  · 宿敌+20%</summary>
+        public const uint UI_GUILD_0111 = 402225u;
+
+        /// <summary>槽位 #{0} · {1} (Lv.{2}) · 出战宠：{3}</summary>
+        public const uint UI_GUILD_0112 = 402226u;
+
+        /// <summary>本帮暂未登记守旗阵，可切至「守旗阵」页登记本人战力快照。</summary>
+        public const uint UI_GUILD_0113 = 402227u;
+
+        /// <summary>无匹配池 · 0 秒直打 优先连在线活人，无活人直踢敌帮守旗阵</summary>
+        public const uint UI_GUILD_0114 = 402228u;
+
+        /// <summary>一键快速开战</summary>
+        public const uint UI_GUILD_0115 = 402229u;
+
+        /// <summary>逛帮会商店（换硬货）</summary>
+        public const uint UI_GUILD_0116 = 402230u;
+
+        /// <summary>本帮五槽守旗阵 · 独立快照托管，不占用本人在线与战斗（刷新冷却 60 秒）</summary>
+        public const uint UI_GUILD_0117 = 402231u;
+
+        /// <summary>登记 / 更新我的守旗阵</summary>
+        public const uint UI_GUILD_0118 = 402232u;
+
+        /// <summary>本人下阵</summary>
+        public const uint UI_GUILD_0119 = 402233u;
+
+        /// <summary>守旗槽 #{0} · 空闲（点击右上角即可登记本人真实养成快照）</summary>
+        public const uint UI_GUILD_0120 = 402234u;
+
+        /// <summary>守旗槽 #{0} · {1}   Lv.{2}   出战宠：{3}</summary>
+        public const uint UI_GUILD_0121 = 402235u;
+
+        /// <summary>置顶</summary>
+        public const uint UI_GUILD_0122 = 402236u;
+
+        /// <summary>移出槽位</summary>
+        public const uint UI_GUILD_0123 = 402237u;
+
+        /// <summary>本帮追杀令</summary>
+        public const uint UI_GUILD_0124 = 402238u;
+
+        /// <summary>全区江湖榜</summary>
+        public const uint UI_GUILD_0125 = 402239u;
+
+        /// <summary>帮会仇敌录 (24h)</summary>
+        public const uint UI_GUILD_0126 = 402240u;
+
+        /// <summary>今日追杀/反杀赏金：{0}/{1} · 帮会公费单：{2}/{3}</summary>
+        public const uint UI_GUILD_0127 = 402241u;
+
+        /// <summary>近 24 小时暂无异帮仇敌记录。</summary>
+        public const uint UI_GUILD_0128 = 402242u;
+
+        /// <summary>[{0}] {1}  击败本帮「{2}」（{3}）</summary>
+        public const uint UI_GUILD_0129 = 402243u;
+
+        /// <summary>战书冷却中</summary>
+        public const uint UI_GUILD_0130 = 402244u;
+
+        /// <summary>下2h战书</summary>
+        public const uint UI_GUILD_0131 = 402245u;
+
+        /// <summary>发布追杀令</summary>
+        public const uint UI_GUILD_0132 = 402246u;
+
+        /// <summary>暂不可挂单</summary>
+        public const uint UI_GUILD_0133 = 402247u;
+
+        /// <summary>当前榜单暂无生效中的江湖追杀令。</summary>
+        public const uint UI_GUILD_0134 = 402248u;
+
+        /// <summary>暂未露面</summary>
+        public const uint UI_GUILD_0135 = 402249u;
+
+        /// <summary>藏身归元城安全区</summary>
+        public const uint UI_GUILD_0136 = 402250u;
+
+        /// <summary>{0} · {1}线</summary>
+        public const uint UI_GUILD_0137 = 402251u;
+
+        /// <summary>点击右侧追踪行踪</summary>
+        public const uint UI_GUILD_0138 = 402252u;
+
+        /// <summary>[{0}] {1} · {2} · 赏金 {3} 银两（发布：{4}）</summary>
+        public const uint UI_GUILD_0139 = 402253u;
+
+        /// <summary>行踪：{0}  |  目标反杀进度：{1}/{2}（满即撕单没收50%）  |  剩余：{3}</summary>
+        public const uint UI_GUILD_0140 = 402254u;
+
+        /// <summary>冷却 </summary>
+        public const uint UI_GUILD_0141 = 402255u;
+
+        /// <summary>追踪行踪</summary>
+        public const uint UI_GUILD_0142 = 402256u;
+
+        /// <summary>前往追击</summary>
+        public const uint UI_GUILD_0143 = 402257u;
+
+        /// <summary>直打结单</summary>
+        public const uint UI_GUILD_0144 = 402258u;
+
+        /// <summary>本帮暂无近 30 场帮战大事记。</summary>
+        public const uint UI_GUILD_0145 = 402259u;
+
+        /// <summary>旗势 {0}{1}</summary>
+        public const uint UI_GUILD_0146 = 402260u;
+
+        /// <summary>旗势不变</summary>
+        public const uint UI_GUILD_0147 = 402261u;
+
+        /// <summary>【{0}】{1} ({2}) VS {3} ({4}) · {5}回合 · {6}</summary>
+        public const uint UI_GUILD_0148 = 402262u;
+
+        /// <summary>暂无帮战结算记录，完成一场帮战后将在此展示权威收益与连战入口。</summary>
+        public const uint UI_GUILD_0149 = 402263u;
+
+        /// <summary>惜 败</summary>
+        public const uint UI_GUILD_0150 = 402264u;
+
+        /// <summary>已 结 束</summary>
+        public const uint UI_GUILD_0151 = 402265u;
+
+        /// <summary>（部分奖励确认中…）</summary>
+        public const uint UI_GUILD_0152 = 402266u;
+
+        /// <summary>终结敌方高连胜！额外悬赏 +{0} 帮贡 / +{1} 银两</summary>
+        public const uint UI_GUILD_0153 = 402267u;
+
+        /// <summary>追杀成功，替帮雪耻！领走托管赏金 +{0} 银两</summary>
+        public const uint UI_GUILD_0154 = 402268u;
+
+        /// <summary>反杀追兵成功！获得反杀赏金 +{0} 银两</summary>
+        public const uint UI_GUILD_0155 = 402269u;
+
+        /// <summary>连退追兵，撕毁追杀令！没收赏金 +{0} 银两</summary>
+        public const uint UI_GUILD_0156 = 402270u;
+
+        /// <summary>破旗首功！击溃敌方灵脉战旗 +{0} 帮贡 / +{1} 银两</summary>
+        public const uint UI_GUILD_0157 = 402271u;
+
+        /// <summary>660 首套装备材料：+0（未达 3 回合 / 2 手动 / 有效贡献防挂机门槛，不扣 660 额度）</summary>
+        public const uint UI_GUILD_0158 = 402272u;
+
+        /// <summary>660 首套装备材料：+{0} 份（含可交易 {1} 份）</summary>
+        public const uint UI_GUILD_0159 = 402273u;
+
+        /// <summary>帮战即时收益：帮贡 +{0}   银两 +{1}   帮会资金 +{2}   周战功 +{3}   当前连胜：{4}</summary>
+        public const uint UI_GUILD_0160 = 402274u;
+
+        /// <summary>灵脉旗势：本局不涉及灵脉旗势变化</summary>
+        public const uint UI_GUILD_0161 = 402275u;
+
+        /// <summary>{0}：整备护盾保护中（旗势不变）</summary>
+        public const uint UI_GUILD_0162 = 402276u;
+
+        /// <summary>{0}：旗势 {1} → {2}</summary>
+        public const uint UI_GUILD_0163 = 402277u;
+
+        /// <summary>防互刷提示：与同对手 30 分钟内多次交锋，本场帮战收益按 {0}% 结算，换对手立即恢复 100%。</summary>
+        public const uint UI_GUILD_0164 = 402278u;
+
+        /// <summary>已享 1.5x 金脉热点加成。</summary>
+        public const uint UI_GUILD_0165 = 402279u;
+
+        /// <summary> 已享 2 小时宿敌约战 +25% 收益与前 3 场免递减！</summary>
+        public const uint UI_GUILD_0166 = 402280u;
+
+        /// <summary> 已享宿敌 +20% 加成。</summary>
+        public const uint UI_GUILD_0167 = 402281u;
+
+        /// <summary>继续开战（0秒连战）</summary>
+        public const uint UI_GUILD_0168 = 402282u;
+
+        /// <summary>悬赏追杀对手</summary>
+        public const uint UI_GUILD_0169 = 402283u;
+
+        /// <summary>逛帮会商店</summary>
+        public const uint UI_GUILD_0170 = 402284u;
+
+        /// <summary>返回帮战主页</summary>
+        public const uint UI_GUILD_0171 = 402285u;
+
+        /// <summary>帮战限定</summary>
+        public const uint UI_GUILD_0172 = 402286u;
+
+        /// <summary>野外三图（八景岛 / 碧渊水宫 / 月汐湾）路上任意异帮点选直打；归元城永久安全区；第 12 回合起触发「决胜煞气」防拖局。</summary>
+        public const uint UI_GUILD_0173 = 402287u;
+
+        /// <summary>当前视野内暂无扫描到的异帮玩家（进入八景岛 / 碧渊水宫 / 月汐湾后由场景自动巡检同步）。</summary>
+        public const uint UI_GUILD_0174 = 402288u;
+
+        /// <summary> · 和平免战</summary>
+        public const uint UI_GUILD_0175 = 402289u;
+
+        /// <summary> · 战意</summary>
+        public const uint UI_GUILD_0176 = 402290u;
+
+        /// <summary> · 宿敌+20%</summary>
+        public const uint UI_GUILD_0177 = 402291u;
+
+        /// <summary> · 追杀赏金 {0} 银两</summary>
+        public const uint UI_GUILD_0178 = 402292u;
+
+        /// <summary>发起帮战</summary>
+        public const uint UI_GUILD_0179 = 402293u;
+
+        /// <summary>发布江湖追杀令 · </summary>
+        public const uint UI_GUILD_0180 = 402294u;
+
+        /// <summary>仅开放三档固定悬赏（银两单收 10% 销毁税，同目标同时限 1 单，24 小时过期退本金不退税，目标连反杀 2 人撕单没收 50%）。</summary>
+        public const uint UI_GUILD_0181 = 402295u;
+
+        /// <summary>公开范围：全区江湖榜（已勾选）</summary>
+        public const uint UI_GUILD_0182 = 402296u;
+
+        /// <summary>公开范围：仅本帮追杀榜</summary>
+        public const uint UI_GUILD_0183 = 402297u;
+
+        /// <summary>确认发令</summary>
+        public const uint UI_GUILD_0184 = 402298u;
+
+        /// <summary>帮  会</summary>
+        public const uint UI_GUILD_0185 = 402299u;
+
+        /// <summary>帮会总览</summary>
+        public const uint UI_GUILD_0186 = 402300u;
+
+        /// <summary>帮会成员</summary>
+        public const uint UI_GUILD_0187 = 402301u;
+
+        /// <summary>帮会排行</summary>
+        public const uint UI_GUILD_0188 = 402302u;
+
+        /// <summary>帮会捐献</summary>
+        public const uint UI_GUILD_0189 = 402303u;
+
+        /// <summary>帮会活动</summary>
+        public const uint UI_GUILD_0190 = 402304u;
+
+        /// <summary>帮会商店</summary>
+        public const uint UI_GUILD_0191 = 402305u;
+
+        /// <summary>可用 / 累计帮贡</summary>
+        public const uint UI_GUILD_0192 = 402306u;
+
+        /// <summary>查看同道</summary>
+        public const uint UI_GUILD_0193 = 402307u;
+
+        /// <summary>刷新帮会</summary>
+        public const uint UI_GUILD_0194 = 402308u;
+
+        /// <summary>进入角色后，可在此与同道相聚。</summary>
+        public const uint UI_GUILD_0195 = 402309u;
+
+        /// <summary>结一方同道 · 守一盏人间灯</summary>
+        public const uint UI_GUILD_0196 = 402310u;
+
+        /// <summary>恢复原请求</summary>
+        public const uint UI_GUILD_0197 = 402311u;
+
+        /// <summary>镇守·</summary>
+        public const uint UI_GUILD_0198 = 402312u;
+
+        /// <summary>争锋功臣</summary>
+        public const uint UI_GUILD_0199 = 402313u;
+
+        /// <summary>静候同道</summary>
+        public const uint UI_GUILD_0200 = 402314u;
+
+        /// <summary>灯火可亲，同道可期。 找到一处归属，携手闯荡山海。</summary>
+        public const uint UI_GUILD_0201 = 402315u;
+
+        /// <summary>寻找帮会</summary>
+        public const uint UI_GUILD_0202 = 402316u;
+
+        /// <summary> 级帮会</summary>
+        public const uint UI_GUILD_0203 = 402317u;
+
+        /// <summary>改名</summary>
+        public const uint UI_GUILD_0204 = 402318u;
+
+        /// <summary>帮徽</summary>
+        public const uint UI_GUILD_0205 = 402319u;
+
+        /// <summary>升级</summary>
+        public const uint UI_GUILD_0206 = 402320u;
+
+        /// <summary>编辑公告</summary>
+        public const uint UI_GUILD_0207 = 402321u;
+
+        /// <summary>帮主</summary>
+        public const uint UI_GUILD_0208 = 402322u;
+
+        /// <summary>帮会编号</summary>
+        public const uint UI_GUILD_0209 = 402323u;
+
+        /// <summary>帮会资金</summary>
+        public const uint UI_GUILD_0210 = 402324u;
+
+        /// <summary>升级资金</summary>
+        public const uint UI_GUILD_0211 = 402325u;
+
+        /// <summary>帮会公告</summary>
+        public const uint UI_GUILD_0212 = 402326u;
+
+        /// <summary>同道相伴，诸事顺遂。</summary>
+        public const uint UI_GUILD_0213 = 402327u;
+
+        /// <summary>同道</summary>
+        public const uint UI_GUILD_0214 = 402328u;
+
+        /// <summary>查看公告</summary>
+        public const uint UI_GUILD_0215 = 402329u;
+
+        /// <summary>解散帮会</summary>
+        public const uint UI_GUILD_0216 = 402330u;
+
+        /// <summary>退出帮会</summary>
+        public const uint UI_GUILD_0217 = 402331u;
+
+        /// <summary>确认解散帮会</summary>
+        public const uint UI_GUILD_0218 = 402332u;
+
+        /// <summary>确认退出帮会</summary>
+        public const uint UI_GUILD_0219 = 402333u;
+
+        /// <summary>解散后所有成员都将离开帮会，此操作无法恢复。</summary>
+        public const uint UI_GUILD_0220 = 402334u;
+
+        /// <summary>退出后将失去当前帮会身份。确认要离开同道吗？</summary>
+        public const uint UI_GUILD_0221 = 402335u;
+
+        /// <summary>一盏灯火，一处归属</summary>
+        public const uint UI_GUILD_0222 = 402336u;
+
+        /// <summary>你尚未加入帮会。可以浏览帮会排行，或创建自己的帮会。</summary>
+        public const uint UI_GUILD_0223 = 402337u;
+
+        /// <summary>正在等候帮会信息。若服务暂未响应，可点击右下角刷新。</summary>
+        public const uint UI_GUILD_0224 = 402338u;
+
+        /// <summary>创建帮会</summary>
+        public const uint UI_GUILD_0225 = 402339u;
+
+        /// <summary>已提交 </summary>
+        public const uint UI_GUILD_0226 = 402340u;
+
+        /// <summary> 份入帮申请，等待审批中。</summary>
+        public const uint UI_GUILD_0227 = 402341u;
+
+        /// <summary>成员信息、公告和排行将随帮会更新。</summary>
+        public const uint UI_GUILD_0228 = 402342u;
+
+        /// <summary>在线</summary>
+        public const uint UI_GUILD_0229 = 402343u;
+
+        /// <summary> 位</summary>
+        public const uint UI_GUILD_0230 = 402344u;
+
+        /// <summary>等级</summary>
+        public const uint UI_GUILD_0231 = 402345u;
+
+        /// <summary>职位</summary>
+        public const uint UI_GUILD_0232 = 402346u;
+
+        /// <summary>累计帮贡</summary>
+        public const uint UI_GUILD_0233 = 402347u;
+
+        /// <summary>状态</summary>
+        public const uint UI_GUILD_0234 = 402348u;
+
+        /// <summary>离线</summary>
+        public const uint UI_GUILD_0235 = 402349u;
+
+        /// <summary>暂无同道信息</summary>
+        public const uint UI_GUILD_0236 = 402350u;
+
+        /// <summary>已选：仅在线</summary>
+        public const uint UI_GUILD_0237 = 402351u;
+
+        /// <summary>显示全部成员</summary>
+        public const uint UI_GUILD_0238 = 402352u;
+
+        /// <summary>按名字或编号查找</summary>
+        public const uint UI_GUILD_0239 = 402353u;
+
+        /// <summary>输入名字或编号</summary>
+        public const uint UI_GUILD_0240 = 402354u;
+
+        /// <summary>查找</summary>
+        public const uint UI_GUILD_0241 = 402355u;
+
+        /// <summary>返回成员</summary>
+        public const uint UI_GUILD_0242 = 402356u;
+
+        /// <summary>入帮申请 </summary>
+        public const uint UI_GUILD_0243 = 402357u;
+
+        /// <summary>没有符合条件的同道。</summary>
+        public const uint UI_GUILD_0244 = 402358u;
+
+        /// <summary>（我）</summary>
+        public const uint UI_GUILD_0245 = 402359u;
+
+        /// <summary>贡献  </summary>
+        public const uint UI_GUILD_0246 = 402360u;
+
+        /// <summary>任长老</summary>
+        public const uint UI_GUILD_0247 = 402361u;
+
+        /// <summary>确认任命长老</summary>
+        public const uint UI_GUILD_0248 = 402362u;
+
+        /// <summary>任命 </summary>
+        public const uint UI_GUILD_0249 = 402363u;
+
+        /// <summary> 为长老。当前长老 </summary>
+        public const uint UI_GUILD_0250 = 402364u;
+
+        /// <summary>免长老</summary>
+        public const uint UI_GUILD_0251 = 402365u;
+
+        /// <summary>确认免去长老</summary>
+        public const uint UI_GUILD_0252 = 402366u;
+
+        /// <summary> 将恢复为帮众。</summary>
+        public const uint UI_GUILD_0253 = 402367u;
+
+        /// <summary>转让</summary>
+        public const uint UI_GUILD_0254 = 402368u;
+
+        /// <summary>确认转让帮主</summary>
+        public const uint UI_GUILD_0255 = 402369u;
+
+        /// <summary>转让后 </summary>
+        public const uint UI_GUILD_0256 = 402370u;
+
+        /// <summary> 成为帮主，你将成为长老（长老已满则为帮众）。此操作无法撤回。</summary>
+        public const uint UI_GUILD_0257 = 402371u;
+
+        /// <summary>请离</summary>
+        public const uint UI_GUILD_0258 = 402372u;
+
+        /// <summary>确认请离成员</summary>
+        public const uint UI_GUILD_0259 = 402373u;
+
+        /// <summary> 将被请离帮会。</summary>
+        public const uint UI_GUILD_0260 = 402374u;
+
+        /// <summary>长老已满（</summary>
+        public const uint UI_GUILD_0261 = 402375u;
+
+        /// <summary>），需先免去现有长老才能任命。</summary>
+        public const uint UI_GUILD_0262 = 402376u;
+
+        /// <summary>长老可请离帮众；任免长老与转让帮主仅帮主可用。</summary>
+        public const uint UI_GUILD_0263 = 402377u;
+
+        /// <summary>帮众可查看同道名册；管理操作仅帮主或长老可用。</summary>
+        public const uint UI_GUILD_0264 = 402378u;
+
+        /// <summary>正在读取入帮申请…</summary>
+        public const uint UI_GUILD_0265 = 402379u;
+
+        /// <summary>暂无待审申请。</summary>
+        public const uint UI_GUILD_0266 = 402380u;
+
+        /// <summary> 小时</summary>
+        public const uint UI_GUILD_0267 = 402381u;
+
+        /// <summary>同意</summary>
+        public const uint UI_GUILD_0268 = 402382u;
+
+        /// <summary>同道云集 · 本区帮会排行</summary>
+        public const uint UI_GUILD_0269 = 402383u;
+
+        /// <summary>正在等待帮会排行…</summary>
+        public const uint UI_GUILD_0270 = 402384u;
+
+        /// <summary>当前暂无排行，点击刷新或稍后再来。</summary>
+        public const uint UI_GUILD_0271 = 402385u;
+
+        /// <summary> 人</summary>
+        public const uint UI_GUILD_0272 = 402386u;
+
+        /// <summary>积分 </summary>
+        public const uint UI_GUILD_0273 = 402387u;
+
+        /// <summary>确认撤回申请</summary>
+        public const uint UI_GUILD_0274 = 402388u;
+
+        /// <summary>帮会名称：</summary>
+        public const uint UI_GUILD_0275 = 402389u;
+
+        /// <summary> 撤回后可重新申请。</summary>
+        public const uint UI_GUILD_0276 = 402390u;
+
+        /// <summary>确认申请加入</summary>
+        public const uint UI_GUILD_0277 = 402391u;
+
+        /// <summary> 申请需帮主或长老审批，逾期未处理将自动失效。</summary>
+        public const uint UI_GUILD_0278 = 402392u;
+
+        /// <summary>我的帮会</summary>
+        public const uint UI_GUILD_0279 = 402393u;
+
+        /// <summary>撤回申请</summary>
+        public const uint UI_GUILD_0280 = 402394u;
+
+        /// <summary>申请</summary>
+        public const uint UI_GUILD_0281 = 402395u;
+
+        /// <summary>聚沙成塔，随缘添香。每周一 05:00 重置次数，帮战亦可获取大量资金与帮贡。</summary>
+        public const uint UI_GUILD_0282 = 402396u;
+
+        /// <summary>银两捐献</summary>
+        public const uint UI_GUILD_0283 = 402397u;
+
+        /// <summary>灵石捐献</summary>
+        public const uint UI_GUILD_0284 = 402398u;
+
+        /// <summary>建设物资</summary>
+        public const uint UI_GUILD_0285 = 402399u;
+
+        /// <summary>物资捐献将在后续版本开放。</summary>
+        public const uint UI_GUILD_0286 = 402400u;
+
+        /// <summary>正在读取捐献信息…</summary>
+        public const uint UI_GUILD_0287 = 402401u;
+
+        /// <summary>点击右下角刷新读取捐献信息。</summary>
+        public const uint UI_GUILD_0288 = 402402u;
+
+        /// <summary>最近一笔：</summary>
+        public const uint UI_GUILD_0289 = 402403u;
+
+        /// <summary>可用帮贡 </summary>
+        public const uint UI_GUILD_0290 = 402404u;
+
+        /// <summary>（累计 </summary>
+        public const uint UI_GUILD_0291 = 402405u;
+
+        /// <summary>） · 帮会资金 </summary>
+        public const uint UI_GUILD_0292 = 402406u;
+
+        /// <summary>已取消灵石捐献，帮会建设靠全员游玩共建。</summary>
+        public const uint UI_GUILD_0293 = 402407u;
+
+        /// <summary>本周 </summary>
+        public const uint UI_GUILD_0294 = 402408u;
+
+        /// <summary> 解锁</summary>
+        public const uint UI_GUILD_0295 = 402409u;
+
+        /// <summary>帮贡 +</summary>
+        public const uint UI_GUILD_0296 = 402410u;
+
+        /// <summary> · 资金 +</summary>
+        public const uint UI_GUILD_0297 = 402411u;
+
+        /// <summary>：消耗 </summary>
+        public const uint UI_GUILD_0298 = 402412u;
+
+        /// <summary>，获得帮贡 +</summary>
+        public const uint UI_GUILD_0299 = 402413u;
+
+        /// <summary>捐献</summary>
+        public const uint UI_GUILD_0300 = 402414u;
+
+        /// <summary>确认捐献</summary>
+        public const uint UI_GUILD_0301 = 402415u;
+
+        /// <summary>修行补给</summary>
+        public const uint UI_GUILD_0302 = 402416u;
+
+        /// <summary>帮会珍藏</summary>
+        public const uint UI_GUILD_0303 = 402417u;
+
+        /// <summary>节庆好礼</summary>
+        public const uint UI_GUILD_0304 = 402418u;
+
+        /// <summary>正在读取帮会商店…</summary>
+        public const uint UI_GUILD_0305 = 402419u;
+
+        /// <summary>点击右下角刷新读取帮会商店。</summary>
+        public const uint UI_GUILD_0306 = 402420u;
+
+        /// <summary>本类暂无可兑换的物品。</summary>
+        public const uint UI_GUILD_0307 = 402421u;
+
+        /// <summary>帮贡 </summary>
+        public const uint UI_GUILD_0308 = 402422u;
+
+        /// <summary>确认兑换</summary>
+        public const uint UI_GUILD_0309 = 402423u;
+
+        /// <summary>消耗帮贡 </summary>
+        public const uint UI_GUILD_0310 = 402424u;
+
+        /// <summary> 兑换 </summary>
+        public const uint UI_GUILD_0311 = 402425u;
+
+        /// <summary>待发放 </summary>
+        public const uint UI_GUILD_0312 = 402426u;
+
+        /// <summary> 单：</summary>
+        public const uint UI_GUILD_0313 = 402427u;
+
+        /// <summary>兑换失败，帮贡与限购已退回</summary>
+        public const uint UI_GUILD_0314 = 402428u;
+
+        /// <summary>只发放了一部分，客服将补偿</summary>
+        public const uint UI_GUILD_0315 = 402429u;
+
+        /// <summary>帮会 Lv.</summary>
+        public const uint UI_GUILD_0316 = 402430u;
+
+        /// <summary>不限购</summary>
+        public const uint UI_GUILD_0317 = 402431u;
+
+        /// <summary>今日 </summary>
+        public const uint UI_GUILD_0318 = 402432u;
+
+        /// <summary>终身 </summary>
+        public const uint UI_GUILD_0319 = 402433u;
+
+        /// <summary>元宵灯会</summary>
+        public const uint UI_GUILD_0320 = 402434u;
+
+        /// <summary>中秋团圆</summary>
+        public const uint UI_GUILD_0321 = 402435u;
+
+        /// <summary>同道历练</summary>
+        public const uint UI_GUILD_0322 = 402436u;
+
+        /// <summary>正在读取帮会活动…</summary>
+        public const uint UI_GUILD_0323 = 402437u;
+
+        /// <summary>点击右下角刷新读取帮会活动。</summary>
+        public const uint UI_GUILD_0324 = 402438u;
+
+        /// <summary>活动奖励中的物品经背包发放，离线或背包满时稍后自动到账。</summary>
+        public const uint UI_GUILD_0325 = 402439u;
+
+        /// <summary>暂无活动</summary>
+        public const uint UI_GUILD_0326 = 402440u;
+
+        /// <summary>点亮花灯</summary>
+        public const uint UI_GUILD_0327 = 402441u;
+
+        /// <summary>今日已点灯</summary>
+        public const uint UI_GUILD_0328 = 402442u;
+
+        /// <summary>领取团圆礼</summary>
+        public const uint UI_GUILD_0329 = 402443u;
+
+        /// <summary>今日已领取</summary>
+        public const uint UI_GUILD_0330 = 402444u;
+
+        /// <summary>历练进行中</summary>
+        public const uint UI_GUILD_0331 = 402445u;
+
+        /// <summary>取消邀请</summary>
+        public const uint UI_GUILD_0332 = 402446u;
+
+        /// <summary>响应邀请</summary>
+        public const uint UI_GUILD_0333 = 402447u;
+
+        /// <summary>等待同道</summary>
+        public const uint UI_GUILD_0334 = 402448u;
+
+        /// <summary>正在开战</summary>
+        public const uint UI_GUILD_0335 = 402449u;
+
+        /// <summary>今日次数已满</summary>
+        public const uint UI_GUILD_0336 = 402450u;
+
+        /// <summary>组队历练</summary>
+        public const uint UI_GUILD_0337 = 402451u;
+
+        /// <summary>收到邀请，待你响应</summary>
+        public const uint UI_GUILD_0338 = 402452u;
+
+        /// <summary>等待同道确认 </summary>
+        public const uint UI_GUILD_0339 = 402453u;
+
+        /// <summary>正在开战…</summary>
+        public const uint UI_GUILD_0340 = 402454u;
+
+        /// <summary>历练已开启</summary>
+        public const uint UI_GUILD_0341 = 402455u;
+
+        /// <summary>邀请已取消</summary>
+        public const uint UI_GUILD_0342 = 402456u;
+
+        /// <summary>邀请被婉拒</summary>
+        public const uint UI_GUILD_0343 = 402457u;
+
+        /// <summary>邀请已过期</summary>
+        public const uint UI_GUILD_0344 = 402458u;
+
+        /// <summary>队伍有变，未能开战</summary>
+        public const uint UI_GUILD_0345 = 402459u;
+
+        /// <summary>服务繁忙，未能开战</summary>
+        public const uint UI_GUILD_0346 = 402460u;
+
+        /// <summary>发起人次数已满</summary>
+        public const uint UI_GUILD_0347 = 402461u;
+
+        /// <summary>活动已关闭</summary>
+        public const uint UI_GUILD_0348 = 402462u;
+
+        /// <summary>邀请已结束</summary>
+        public const uint UI_GUILD_0349 = 402463u;
+
+        /// <summary> 邀请你同往历练（队伍共 </summary>
+        public const uint UI_GUILD_0350 = 402464u;
+
+        /// <summary> 人）。</summary>
+        public const uint UI_GUILD_0351 = 402465u;
+
+        /// <summary>你今日次数已满，胜利不再得奖。</summary>
+        public const uint UI_GUILD_0352 = 402466u;
+
+        /// <summary>同道历练邀请</summary>
+        public const uint UI_GUILD_0353 = 402467u;
+
+        /// <summary>婉拒</summary>
+        public const uint UI_GUILD_0354 = 402468u;
+
+        /// <summary>请尽快响应，邀请超时后自动失效。</summary>
+        public const uint UI_GUILD_0355 = 402469u;
+
+        /// <summary>邀请已到期，正在确认…</summary>
+        public const uint UI_GUILD_0356 = 402470u;
+
+        /// <summary>请在 </summary>
+        public const uint UI_GUILD_0357 = 402471u;
+
+        /// <summary> 秒内响应，超时邀请自动失效。</summary>
+        public const uint UI_GUILD_0358 = 402472u;
+
+        /// <summary>选择 </summary>
+        public const uint UI_GUILD_0359 = 402473u;
+
+        /// <summary> 位在线同道，对方同意后开战。已选 </summary>
+        public const uint UI_GUILD_0360 = 402474u;
+
+        /// <summary> 位。</summary>
+        public const uint UI_GUILD_0361 = 402475u;
+
+        /// <summary>（第 </summary>
+        public const uint UI_GUILD_0362 = 402476u;
+
+        /// <summary> 页）</summary>
+        public const uint UI_GUILD_0363 = 402477u;
+
+        /// <summary>暂无在线同道，邀请帮会成员上线后再来。</summary>
+        public const uint UI_GUILD_0364 = 402478u;
+
+        /// <summary>上页</summary>
+        public const uint UI_GUILD_0365 = 402479u;
+
+        /// <summary>下页</summary>
+        public const uint UI_GUILD_0366 = 402480u;
+
+        /// <summary>发出邀请</summary>
+        public const uint UI_GUILD_0367 = 402481u;
+
+        /// <summary>每日 05:00 重置参与次数。</summary>
+        public const uint UI_GUILD_0368 = 402482u;
+
+        /// <summary>每日 05:00 重置 · 已到重置时间，请刷新</summary>
+        public const uint UI_GUILD_0369 = 402483u;
+
+        /// <summary>每日 05:00 重置 · 距下次重置 </summary>
+        public const uint UI_GUILD_0370 = 402484u;
+
+        /// <summary> 小时 </summary>
+        public const uint UI_GUILD_0371 = 402485u;
+
+        /// <summary>常开</summary>
+        public const uint UI_GUILD_0372 = 402486u;
+
+        /// <summary> · 需帮会 </summary>
+        public const uint UI_GUILD_0373 = 402487u;
+
+        /// <summary> 级</summary>
+        public const uint UI_GUILD_0374 = 402488u;
+
+        /// <summary>至 </summary>
+        public const uint UI_GUILD_0375 = 402489u;
+
+        /// <summary> 结束</summary>
+        public const uint UI_GUILD_0376 = 402490u;
+
+        /// <summary> 开启</summary>
+        public const uint UI_GUILD_0377 = 402491u;
+
+        /// <summary>未开放</summary>
+        public const uint UI_GUILD_0378 = 402492u;
+
+        /// <summary>本期点灯 </summary>
+        public const uint UI_GUILD_0379 = 402493u;
+
+        /// <summary>本期已团圆</summary>
+        public const uint UI_GUILD_0380 = 402494u;
+
+        /// <summary>同时在线 </summary>
+        public const uint UI_GUILD_0381 = 402495u;
+
+        /// <summary>今日资金胜场 </summary>
+        public const uint UI_GUILD_0382 = 402496u;
+
+        /// <summary> · 胜利帮会资金 +</summary>
+        public const uint UI_GUILD_0383 = 402497u;
+
+        /// <summary> · 帮会资金 +</summary>
+        public const uint UI_GUILD_0384 = 402498u;
+
+        /// <summary> 已入库</summary>
+        public const uint UI_GUILD_0385 = 402499u;
+
+        /// <summary> · 达成后帮会资金 +</summary>
+        public const uint UI_GUILD_0386 = 402500u;
+
+        /// <summary> · 物品 </summary>
+        public const uint UI_GUILD_0387 = 402501u;
+
+        /// <summary> 等 </summary>
+        public const uint UI_GUILD_0388 = 402502u;
+
+        /// <summary> 种</summary>
+        public const uint UI_GUILD_0389 = 402503u;
+
+        /// <summary> · 上次物品发放失败</summary>
+        public const uint UI_GUILD_0390 = 402504u;
+
+        /// <summary>尚未开启</summary>
+        public const uint UI_GUILD_0391 = 402505u;
+
+        /// <summary>帮会等级不足</summary>
+        public const uint UI_GUILD_0392 = 402506u;
+
+        /// <summary>入帮时间不足</summary>
+        public const uint UI_GUILD_0393 = 402507u;
+
+        /// <summary>人数未齐</summary>
+        public const uint UI_GUILD_0394 = 402508u;
+
+        /// <summary>暂不可参与</summary>
+        public const uint UI_GUILD_0395 = 402509u;
+
+        /// <summary>升级帮会</summary>
+        public const uint UI_GUILD_0396 = 402510u;
+
+        /// <summary>需要帮会资金 </summary>
+        public const uint UI_GUILD_0397 = 402511u;
+
+        /// <summary>（当前 </summary>
+        public const uint UI_GUILD_0398 = 402512u;
+
+        /// <summary>）。 升级后帮会升至 Lv.</summary>
+        public const uint UI_GUILD_0399 = 402513u;
+
+        /// <summary>，成员上限提升。</summary>
+        public const uint UI_GUILD_0400 = 402514u;
+
+        /// <summary>开放后可在此查看规则与参与条件。</summary>
+        public const uint UI_GUILD_0401 = 402515u;
+
+        /// <summary>为同道起一个名字，点亮属于你们的灯火。</summary>
+        public const uint UI_GUILD_0402 = 402516u;
+
+        /// <summary>帮会名称</summary>
+        public const uint UI_GUILD_0403 = 402517u;
+
+        /// <summary>1–24 字帮会名称</summary>
+        public const uint UI_GUILD_0404 = 402518u;
+
+        /// <summary>确认创建</summary>
+        public const uint UI_GUILD_0405 = 402519u;
+
+        /// <summary>帮会定制帮徽</summary>
+        public const uint UI_GUILD_0406 = 402520u;
+
+        /// <summary>仅帮主个人真实灵石买断（绝不动帮会资金，零战力加成）；已解锁帮徽免费切换。</summary>
+        public const uint UI_GUILD_0407 = 402521u;
+
+        /// <summary>已佩戴</summary>
+        public const uint UI_GUILD_0408 = 402522u;
+
+        /// <summary>佩戴</summary>
+        public const uint UI_GUILD_0409 = 402523u;
+
+        /// <summary>买断 {0}灵石</summary>
+        public const uint UI_GUILD_0410 = 402524u;
+
+        /// <summary>恢复默认帮徽</summary>
+        public const uint UI_GUILD_0411 = 402525u;
+
+        /// <summary>帮会改名</summary>
+        public const uint UI_GUILD_0412 = 402526u;
+
+        /// <summary>每次改名需消耗帮会资金，冷却 7 天，旧名保留保护 7 天。</summary>
+        public const uint UI_GUILD_0413 = 402527u;
+
+        /// <summary>新帮会名称</summary>
+        public const uint UI_GUILD_0414 = 402528u;
+
+        /// <summary>1–24 字新帮会名称</summary>
+        public const uint UI_GUILD_0415 = 402529u;
+
+        /// <summary>上下滚动可查看完整内容。</summary>
+        public const uint UI_GUILD_0416 = 402530u;
+
+        /// <summary>帮会尚未发布公告。</summary>
+        public const uint UI_GUILD_0417 = 402531u;
+
+        /// <summary>编辑帮会公告</summary>
+        public const uint UI_GUILD_0418 = 402532u;
+
+        /// <summary>帮主与长老可编辑公告，最多 </summary>
+        public const uint UI_GUILD_0419 = 402533u;
+
+        /// <summary> 字。</summary>
+        public const uint UI_GUILD_0420 = 402534u;
+
+        /// <summary>公告内容</summary>
+        public const uint UI_GUILD_0421 = 402535u;
+
+        /// <summary>写下给同道的话</summary>
+        public const uint UI_GUILD_0422 = 402536u;
+
+        /// <summary>保存公告</summary>
+        public const uint UI_GUILD_0423 = 402537u;
+
+        /// <summary>请确认后再继续。</summary>
+        public const uint UI_GUILD_0424 = 402538u;
+
+        /// <summary>长老</summary>
+        public const uint UI_GUILD_0425 = 402539u;
+
+        /// <summary>帮众</summary>
+        public const uint UI_GUILD_0426 = 402540u;
+
+
+        // ── Ui_Jianghu ──
+
+        /// <summary>银两 0</summary>
+        public const uint UI_JIANGHU_0001 = 402541u;
+
+        /// <summary>金帖生死状 0</summary>
+        public const uint UI_JIANGHU_0002 = 402542u;
+
+        /// <summary>清风洗尘符 0</summary>
+        public const uint UI_JIANGHU_0003 = 402543u;
+
+        /// <summary>闭关免战：</summary>
+        public const uint UI_JIANGHU_0004 = 402544u;
+
+        /// <summary>已关闭</summary>
+        public const uint UI_JIANGHU_0005 = 402545u;
+
+        /// <summary>下达战书</summary>
+        public const uint UI_JIANGHU_0006 = 402546u;
+
+        /// <summary>江湖恩怨录</summary>
+        public const uint UI_JIANGHU_0007 = 402547u;
+
+        /// <summary>帮派恩怨墙</summary>
+        public const uint UI_JIANGHU_0008 = 402548u;
+
+        /// <summary>平静无印记 · 双方自愿立状开战</summary>
+        public const uint UI_JIANGHU_0009 = 402549u;
+
+        /// <summary>清风洗尘</summary>
+        public const uint UI_JIANGHU_0010 = 402550u;
+
+        /// <summary>清风洗尘确认</summary>
+        public const uint UI_JIANGHU_0011 = 402551u;
+
+        /// <summary>普通洗尘</summary>
+        public const uint UI_JIANGHU_0012 = 402552u;
+
+        /// <summary>1000 银两 仅清除败绩印记</summary>
+        public const uint UI_JIANGHU_0013 = 402553u;
+
+        /// <summary>清风洗尘符 ×1</summary>
+        public const uint UI_JIANGHU_0014 = 402554u;
+
+        /// <summary>清除败绩印记 赠 30 分钟洒脱徽记</summary>
+        public const uint UI_JIANGHU_0015 = 402555u;
+
+        /// <summary>消耗 1000 银两洗尘</summary>
+        public const uint UI_JIANGHU_0016 = 402556u;
+
+        /// <summary>百宝阁购符</summary>
+        public const uint UI_JIANGHU_0017 = 402557u;
+
+        /// <summary>先留着</summary>
+        public const uint UI_JIANGHU_0018 = 402558u;
+
+        /// <summary>金帖生死状 {0}</summary>
+        public const uint UI_JIANGHU_0019 = 402559u;
+
+        /// <summary>清风洗尘符 {0}</summary>
+        public const uint UI_JIANGHU_0020 = 402560u;
+
+        /// <summary>{0}  ·  剩余 {1}</summary>
+        public const uint UI_JIANGHU_0021 = 402561u;
+
+        /// <summary>平静无印记  ·  双方自愿立状开战，零战力影响</summary>
+        public const uint UI_JIANGHU_0022 = 402562u;
+
+        /// <summary>目标玩家 ID</summary>
+        public const uint UI_JIANGHU_0023 = 402563u;
+
+        /// <summary>请输入玩家 ID</summary>
+        public const uint UI_JIANGHU_0024 = 402564u;
+
+        /// <summary>当前已组 {0} 人小队，请填对方队长与队员 ID</summary>
+        public const uint UI_JIANGHU_0025 = 402565u;
+
+        /// <summary>小队约战可填写队员 ID</summary>
+        public const uint UI_JIANGHU_0026 = 402566u;
+
+        /// <summary>对方队员 ID（可选）</summary>
+        public const uint UI_JIANGHU_0027 = 402567u;
+
+        /// <summary>请输入玩家 ID，多人以逗号分隔</summary>
+        public const uint UI_JIANGHU_0028 = 402568u;
+
+        /// <summary>普通战书</summary>
+        public const uint UI_JIANGHU_0029 = 402569u;
+
+        /// <summary>金帖生死状</summary>
+        public const uint UI_JIANGHU_0030 = 402570u;
+
+        /// <summary>道具 ×1（持{0}）</summary>
+        public const uint UI_JIANGHU_0031 = 402571u;
+
+        /// <summary>百宝阁购金帖</summary>
+        public const uint UI_JIANGHU_0032 = 402572u;
+
+        /// <summary>在途生死状（{0}）</summary>
+        public const uint UI_JIANGHU_0033 = 402573u;
+
+        /// <summary>在途生死状</summary>
+        public const uint UI_JIANGHU_0034 = 402574u;
+
+        /// <summary>当前暂无在途生死状 收到他人战书或小队参战确认时，将即时弹窗提醒并列于此处</summary>
+        public const uint UI_JIANGHU_0035 = 402575u;
+
+        /// <summary>剩余 {0} 秒</summary>
+        public const uint UI_JIANGHU_0036 = 402576u;
+
+        /// <summary>即将超时</summary>
+        public const uint UI_JIANGHU_0037 = 402577u;
+
+        /// <summary>对</summary>
+        public const uint UI_JIANGHU_0038 = 402578u;
+
+        /// <summary>待队长应战</summary>
+        public const uint UI_JIANGHU_0039 = 402579u;
+
+        /// <summary>待队员确认</summary>
+        public const uint UI_JIANGHU_0040 = 402580u;
+
+        /// <summary>1V1 单挑 · 仅成局扣费</summary>
+        public const uint UI_JIANGHU_0041 = 402581u;
+
+        /// <summary>应战开打</summary>
+        public const uint UI_JIANGHU_0042 = 402582u;
+
+        /// <summary>同意参战</summary>
+        public const uint UI_JIANGHU_0043 = 402583u;
+
+        /// <summary>退出作废</summary>
+        public const uint UI_JIANGHU_0044 = 402584u;
+
+        /// <summary>等待对方或队友响应中（未成局零扣费）</summary>
+        public const uint UI_JIANGHU_0045 = 402585u;
+
+        /// <summary>正在同步江湖恩怨录…</summary>
+        public const uint UI_JIANGHU_0046 = 402586u;
+
+        /// <summary>江湖尚且风平浪静，暂无宿敌交手记录。 完成天墉生死擂对决后，将自动载入双方恩怨录并支持一键再递战书。</summary>
+        public const uint UI_JIANGHU_0047 = 402587u;
+
+        /// <summary>● 在线</summary>
+        public const uint UI_JIANGHU_0048 = 402588u;
+
+        /// <summary>● 离线</summary>
+        public const uint UI_JIANGHU_0049 = 402589u;
+
+        /// <summary>{0} 胜  {1} 负  {2} 平</summary>
+        public const uint UI_JIANGHU_0050 = 402590u;
+
+        /// <summary>最近一场：{0} · {1}V{2} · {3}（{4}回合）</summary>
+        public const uint UI_JIANGHU_0051 = 402591u;
+
+        /// <summary>仅展示在线状态，绝不泄露和平道友位置</summary>
+        public const uint UI_JIANGHU_0052 = 402592u;
+
+        /// <summary>回放</summary>
+        public const uint UI_JIANGHU_0053 = 402593u;
+
+        /// <summary>再递战书</summary>
+        public const uint UI_JIANGHU_0054 = 402594u;
+
+        /// <summary>一笔勾销</summary>
+        public const uint UI_JIANGHU_0055 = 402595u;
+
+        /// <summary>正在同步帮派恩怨墙…</summary>
+        public const uint UI_JIANGHU_0056 = 402596u;
+
+        /// <summary>加入帮派后可查看本帮纯帮派生死状战绩与恩怨墙。</summary>
+        public const uint UI_JIANGHU_0057 = 402597u;
+
+        /// <summary>宿敌帮派榜（{0}）</summary>
+        public const uint UI_JIANGHU_0058 = 402598u;
+
+        /// <summary>本帮暂无与其他帮派的纯帮派生死状交锋。</summary>
+        public const uint UI_JIANGHU_0059 = 402599u;
+
+        /// <summary>近 20 场帮派战绩（{0}）</summary>
+        public const uint UI_JIANGHU_0060 = 402600u;
+
+        /// <summary>战果</summary>
+        public const uint UI_JIANGHU_0061 = 402601u;
+
+        /// <summary>敌对帮派</summary>
+        public const uint UI_JIANGHU_0062 = 402602u;
+
+        /// <summary>档位</summary>
+        public const uint UI_JIANGHU_0063 = 402603u;
+
+        /// <summary>领衔队长</summary>
+        public const uint UI_JIANGHU_0064 = 402604u;
+
+        /// <summary>暂无纯帮派生死状记录。双方成员全部隶属各自帮派的生死状对决将自动上墙留名。</summary>
+        public const uint UI_JIANGHU_0065 = 402605u;
+
+        /// <summary>{0}  对  {1}</summary>
+        public const uint UI_JIANGHU_0066 = 402606u;
+
+        /// <summary>请输入有效的对方玩家 ID（纯数字）。</summary>
+        public const uint UI_JIANGHU_0067 = 402607u;
+
+        /// <summary>{0} 银两（持有 {1}） 仅清除败绩印记</summary>
+        public const uint UI_JIANGHU_0068 = 402608u;
+
+        /// <summary>持有 {0} 张 · 清除败绩印记 赠 30 分钟洒脱徽记</summary>
+        public const uint UI_JIANGHU_0069 = 402609u;
+
+        /// <summary>消耗 {0} 银两洗尘</summary>
+        public const uint UI_JIANGHU_0070 = 402610u;
+
+        /// <summary>战斗或观战期间仅可浏览江湖恩怨录，结束后即可发起或应战。</summary>
+        public const uint UI_JIANGHU_0071 = 402611u;
+
+        /// <summary>战书已备妥，请核对后下达</summary>
+        public const uint UI_JIANGHU_0072 = 402612u;
+
+        /// <summary>小队全员确认 {0} / {1}</summary>
+        public const uint UI_JIANGHU_0073 = 402613u;
+
+        /// <summary>生死擂</summary>
+        public const uint UI_JIANGHU_0074 = 402614u;
+
+        /// <summary>收到江湖战书</summary>
+        public const uint UI_JIANGHU_0075 = 402615u;
+
+        /// <summary>稍后查看</summary>
+        public const uint UI_JIANGHU_0076 = 402616u;
+
+        /// <summary>生死擂 · 战书</summary>
+        public const uint UI_JIANGHU_0077 = 402617u;
+
+        /// <summary>金帖生死状送达</summary>
+        public const uint UI_JIANGHU_0078 = 402618u;
+
+        /// <summary>【{0}】向你递交了一封 [{1} · {2}V{3}] 天墉生死状。 </summary>
+        public const uint UI_JIANGHU_0079 = 402619u;
+
+        /// <summary>双方自愿方可成局开战；若暂不方便，可点击「婉拒战书」，对双方均不产生任何消耗或惩罚。</summary>
+        public const uint UI_JIANGHU_0080 = 402620u;
+
+        /// <summary>小队全员确认</summary>
+        public const uint UI_JIANGHU_0081 = 402621u;
+
+        /// <summary>本队参与 [{0} · {1}V{2}] 天墉生死擂（{3} 对阵 {4}）。 </summary>
+        public const uint UI_JIANGHU_0082 = 402622u;
+
+        /// <summary>须全队成员在 30 秒内确认同意方可成局开战；任意队员退出则整单自动作废且无任何扣费。</summary>
+        public const uint UI_JIANGHU_0083 = 402623u;
+
+        /// <summary>剩余响应时间：{0} 秒</summary>
+        public const uint UI_JIANGHU_0084 = 402624u;
+
+        /// <summary>即将超时自动作废</summary>
+        public const uint UI_JIANGHU_0085 = 402625u;
+
+
+        // ── Ui_Jubaozhai ──
+
+        /// <summary>尚未选择资产</summary>
+        public const uint UI_JUBAOZHAI_0001 = 402626u;
+
+        /// <summary>万象阁 · 全球交易</summary>
+        public const uint UI_JUBAOZHAI_0002 = 402627u;
+
+        /// <summary>官方商城</summary>
+        public const uint UI_JUBAOZHAI_0003 = 402628u;
+
+        /// <summary>寄售</summary>
+        public const uint UI_JUBAOZHAI_0004 = 402629u;
+
+        /// <summary>竞拍</summary>
+        public const uint UI_JUBAOZHAI_0005 = 402630u;
+
+        /// <summary>材料市场</summary>
+        public const uint UI_JUBAOZHAI_0006 = 402631u;
+
+        /// <summary>我的订单</summary>
+        public const uint UI_JUBAOZHAI_0007 = 402632u;
+
+        /// <summary>上架与交易</summary>
+        public const uint UI_JUBAOZHAI_0008 = 402633u;
+
+        /// <summary>珍宝阁(RMB)</summary>
+        public const uint UI_JUBAOZHAI_0009 = 402634u;
+
+        /// <summary>恢复待确认请求</summary>
+        public const uint UI_JUBAOZHAI_0010 = 402635u;
+
+        /// <summary>请先进入角色。</summary>
+        public const uint UI_JUBAOZHAI_0011 = 402636u;
+
+        /// <summary>等待正式支付渠道确认。付款结果会由服务端同步，请稍后刷新订单。</summary>
+        public const uint UI_JUBAOZHAI_0012 = 402637u;
+
+        /// <summary>正在等待支付渠道确认，请稍候；如未完成付款可停止等待后重试。</summary>
+        public const uint UI_JUBAOZHAI_0013 = 402638u;
+
+        /// <summary>停止等待</summary>
+        public const uint UI_JUBAOZHAI_0014 = 402639u;
+
+        /// <summary>选择支付方式</summary>
+        public const uint UI_JUBAOZHAI_0015 = 402640u;
+
+        /// <summary>请输入有效的正整数。</summary>
+        public const uint UI_JUBAOZHAI_0016 = 402641u;
+
+        /// <summary>确认提交</summary>
+        public const uint UI_JUBAOZHAI_0017 = 402642u;
+
+        /// <summary>首页</summary>
+        public const uint UI_JUBAOZHAI_0018 = 402643u;
+
+        /// <summary>卖家信用</summary>
+        public const uint UI_JUBAOZHAI_0019 = 402644u;
+
+        /// <summary>查看并购买</summary>
+        public const uint UI_JUBAOZHAI_0020 = 402645u;
+
+        /// <summary> 确认后按该合同原价购买。物品与扣款由服务端托管处理。</summary>
+        public const uint UI_JUBAOZHAI_0021 = 402646u;
+
+        /// <summary>查看竞价</summary>
+        public const uint UI_JUBAOZHAI_0022 = 402647u;
+
+        /// <summary>当前没有已托管的在售合同。</summary>
+        public const uint UI_JUBAOZHAI_0023 = 402648u;
+
+        /// <summary> · 定向 #{0}</summary>
+        public const uint UI_JUBAOZHAI_0024 = 402649u;
+
+        /// <summary>查看订单</summary>
+        public const uint UI_JUBAOZHAI_0025 = 402650u;
+
+        /// <summary>暂无订单。</summary>
+        public const uint UI_JUBAOZHAI_0026 = 402651u;
+
+        /// <summary>该订单已评价，已同步最新卖家信用。</summary>
+        public const uint UI_JUBAOZHAI_0027 = 402652u;
+
+        /// <summary>评价已提交，已计入卖家信用档案。</summary>
+        public const uint UI_JUBAOZHAI_0028 = 402653u;
+
+        /// <summary>评价已记录（命中防刷分规则，不计信用分）。</summary>
+        public const uint UI_JUBAOZHAI_0029 = 402654u;
+
+        /// <summary>确认申请官方提现 {0}？争议冻结中的金额不可提现，到账以服务端打款状态为准。</summary>
+        public const uint UI_JUBAOZHAI_0030 = 402655u;
+
+        /// <summary>珍宝阁单 #{0} 状态已更新：{1} / {2}</summary>
+        public const uint UI_JUBAOZHAI_0031 = 402656u;
+
+        /// <summary>提现申请已提交 提现单号：{0} 申请金额：{1} 状态：{2}</summary>
+        public const uint UI_JUBAOZHAI_0032 = 402657u;
+
+        /// <summary>返回我的收益与提现</summary>
+        public const uint UI_JUBAOZHAI_0033 = 402658u;
+
+        /// <summary>返回珍宝阁列表</summary>
+        public const uint UI_JUBAOZHAI_0034 = 402659u;
+
+        /// <summary>确认官方担保购买「{0}」（#{1}），价格 {2}？ 资金由官方托管并按公示/核查规则结算，请按当前发行平台完成合规支付。</summary>
+        public const uint UI_JUBAOZHAI_0035 = 402660u;
+
+        /// <summary>确认撤回 RMB 托管寄售「{0}」（#{1}）？撤回后资产按服务端规则退回。</summary>
+        public const uint UI_JUBAOZHAI_0036 = 402661u;
+
+        /// <summary>购买「</summary>
+        public const uint UI_JUBAOZHAI_0037 = 402662u;
+
+        /// <summary>」一份，价格 </summary>
+        public const uint UI_JUBAOZHAI_0038 = 402663u;
+
+        /// <summary>。创建订单后，请按当前发行平台完成官方合规支付；到账以服务端确认和订单状态为准。</summary>
+        public const uint UI_JUBAOZHAI_0039 = 402664u;
+
+        /// <summary>请进入主城后查看「仙途轻享卡」。</summary>
+        public const uint UI_JUBAOZHAI_0040 = 402665u;
+
+        /// <summary>卖方交付：</summary>
+        public const uint UI_JUBAOZHAI_0041 = 402666u;
+
+        /// <summary> 买方交付：</summary>
+        public const uint UI_JUBAOZHAI_0042 = 402667u;
+
+        /// <summary> 最终确认以上不可变条款？买方确认将托管买方资产；卖方最终确认后执行交换。</summary>
+        public const uint UI_JUBAOZHAI_0043 = 402668u;
+
+        /// <summary>确认取消该当面交易？</summary>
+        public const uint UI_JUBAOZHAI_0044 = 402669u;
+
+        /// <summary>确认取消该订单？已支付订单由服务端确定退款状态。</summary>
+        public const uint UI_JUBAOZHAI_0045 = 402670u;
+
+        /// <summary> 指定买家角色编号：#</summary>
+        public const uint UI_JUBAOZHAI_0046 = 402671u;
+
+        /// <summary> 订单 </summary>
+        public const uint UI_JUBAOZHAI_0047 = 402672u;
+
+        /// <summary> 金额 </summary>
+        public const uint UI_JUBAOZHAI_0048 = 402673u;
+
+        /// <summary> 卖方确认：</summary>
+        public const uint UI_JUBAOZHAI_0049 = 402674u;
+
+        /// <summary>是</summary>
+        public const uint UI_JUBAOZHAI_0050 = 402675u;
+
+        /// <summary>否</summary>
+        public const uint UI_JUBAOZHAI_0051 = 402676u;
+
+        /// <summary>  买方确认：</summary>
+        public const uint UI_JUBAOZHAI_0052 = 402677u;
+
+        /// <summary>刷新订单</summary>
+        public const uint UI_JUBAOZHAI_0053 = 402678u;
+
+        /// <summary>取消订单</summary>
+        public const uint UI_JUBAOZHAI_0054 = 402679u;
+
+        /// <summary>撤回寄售</summary>
+        public const uint UI_JUBAOZHAI_0055 = 402680u;
+
+        /// <summary>确认撤回该寄售？资产返回以到账状态为准。</summary>
+        public const uint UI_JUBAOZHAI_0056 = 402681u;
+
+        /// <summary>评价卖家（7日内）</summary>
+        public const uint UI_JUBAOZHAI_0057 = 402682u;
+
+        /// <summary>当前价格已到达上限。</summary>
+        public const uint UI_JUBAOZHAI_0058 = 402683u;
+
+        /// <summary>竞拍 </summary>
+        public const uint UI_JUBAOZHAI_0059 = 402684u;
+
+        /// <summary> 当前出价 </summary>
+        public const uint UI_JUBAOZHAI_0060 = 402685u;
+
+        /// <summary>  最低加价 </summary>
+        public const uint UI_JUBAOZHAI_0061 = 402686u;
+
+        /// <summary> 剩余 </summary>
+        public const uint UI_JUBAOZHAI_0062 = 402687u;
+
+        /// <summary> 秒 · </summary>
+        public const uint UI_JUBAOZHAI_0063 = 402688u;
+
+        /// <summary>出价</summary>
+        public const uint UI_JUBAOZHAI_0064 = 402689u;
+
+        /// <summary>提交出价</summary>
+        public const uint UI_JUBAOZHAI_0065 = 402690u;
+
+        /// <summary>确认出价 </summary>
+        public const uint UI_JUBAOZHAI_0066 = 402691u;
+
+        /// <summary>？有效出价将托管对应货币，退回或成交请查看订单。</summary>
+        public const uint UI_JUBAOZHAI_0067 = 402692u;
+
+        /// <summary>刷新竞拍</summary>
+        public const uint UI_JUBAOZHAI_0068 = 402693u;
+
+        /// <summary>撤回竞拍</summary>
+        public const uint UI_JUBAOZHAI_0069 = 402694u;
+
+        /// <summary>确认撤回此拍品？有有效出价时以服务端规则为准。</summary>
+        public const uint UI_JUBAOZHAI_0070 = 402695u;
+
+        /// <summary>已选择：</summary>
+        public const uint UI_JUBAOZHAI_0071 = 402696u;
+
+        /// <summary>我的店铺信用</summary>
+        public const uint UI_JUBAOZHAI_0072 = 402697u;
+
+        /// <summary>刷新额度</summary>
+        public const uint UI_JUBAOZHAI_0073 = 402698u;
+
+        /// <summary>（好友不代表官方担保）</summary>
+        public const uint UI_JUBAOZHAI_0074 = 402699u;
+
+        /// <summary>从背包选择</summary>
+        public const uint UI_JUBAOZHAI_0075 = 402700u;
+
+        /// <summary>从宠物选择</summary>
+        public const uint UI_JUBAOZHAI_0076 = 402701u;
+
+        /// <summary>价格 / 起拍价（银两）</summary>
+        public const uint UI_JUBAOZHAI_0077 = 402702u;
+
+        /// <summary>上架小时数</summary>
+        public const uint UI_JUBAOZHAI_0078 = 402703u;
+
+        /// <summary>竞拍最低加价</summary>
+        public const uint UI_JUBAOZHAI_0079 = 402704u;
+
+        /// <summary>指定买家角色编号（选填）</summary>
+        public const uint UI_JUBAOZHAI_0080 = 402705u;
+
+        /// <summary>请先选择要交易的资产。</summary>
+        public const uint UI_JUBAOZHAI_0081 = 402706u;
+
+        /// <summary>请填写有效价格及1至720小时的时长。</summary>
+        public const uint UI_JUBAOZHAI_0082 = 402707u;
+
+        /// <summary>指定买家角色编号必须为正整数，或留空公开寄售。</summary>
+        public const uint UI_JUBAOZHAI_0083 = 402708u;
+
+        /// <summary>，仅限指定买家角色编号 #{0} 购买</summary>
+        public const uint UI_JUBAOZHAI_0084 = 402709u;
+
+        /// <summary>创建竞拍</summary>
+        public const uint UI_JUBAOZHAI_0085 = 402710u;
+
+        /// <summary>上架「</summary>
+        public const uint UI_JUBAOZHAI_0086 = 402711u;
+
+        /// <summary>起拍价 </summary>
+        public const uint UI_JUBAOZHAI_0087 = 402712u;
+
+        /// <summary>价格 </summary>
+        public const uint UI_JUBAOZHAI_0088 = 402713u;
+
+        /// <summary>，时长 </summary>
+        public const uint UI_JUBAOZHAI_0089 = 402714u;
+
+        /// <summary>。 公示规则：</summary>
+        public const uint UI_JUBAOZHAI_0090 = 402715u;
+
+        /// <summary>。资产将移入官方托管。</summary>
+        public const uint UI_JUBAOZHAI_0091 = 402716u;
+
+        /// <summary>创建寄售 / 定向托管单</summary>
+        public const uint UI_JUBAOZHAI_0092 = 402717u;
+
+        /// <summary>游戏内当面交易（仅限低价耗材与当日小额银两互助；贵重装备请走上方官方指定买家托管单）：</summary>
+        public const uint UI_JUBAOZHAI_0093 = 402718u;
+
+        /// <summary>对方服务端角色编号</summary>
+        public const uint UI_JUBAOZHAI_0094 = 402719u;
+
+        /// <summary>向对方收取银两（千分位核对）</summary>
+        public const uint UI_JUBAOZHAI_0095 = 402720u;
+
+        /// <summary>发起当面交易</summary>
+        public const uint UI_JUBAOZHAI_0096 = 402721u;
+
+        /// <summary>当面交易</summary>
+        public const uint UI_JUBAOZHAI_0097 = 402722u;
+
+        /// <summary>向服务端角色编号 #</summary>
+        public const uint UI_JUBAOZHAI_0098 = 402723u;
+
+        /// <summary> 发起当面交易：交付「</summary>
+        public const uint UI_JUBAOZHAI_0099 = 402724u;
+
+        /// <summary>」，收取 </summary>
+        public const uint UI_JUBAOZHAI_0100 = 402725u;
+
+        /// <summary>。 好友不代表官方担保；任一方修改条款均会清空双方锁定。</summary>
+        public const uint UI_JUBAOZHAI_0101 = 402726u;
+
+        /// <summary>已选托管资产：</summary>
+        public const uint UI_JUBAOZHAI_0102 = 402727u;
+
+        /// <summary>寄售展示标题</summary>
+        public const uint UI_JUBAOZHAI_0103 = 402728u;
+
+        /// <summary>价格（单位：分，100分=1元）</summary>
+        public const uint UI_JUBAOZHAI_0104 = 402729u;
+
+        /// <summary>指定买家角色编号（选填，留空公开）</summary>
+        public const uint UI_JUBAOZHAI_0105 = 402730u;
+
+        /// <summary>分层公示说明：</summary>
+        public const uint UI_JUBAOZHAI_0106 = 402731u;
+
+        /// <summary> 所有资金与货品均由官方托管，若交易触发争议核查将自动冻结对应待提现金额直至结案。</summary>
+        public const uint UI_JUBAOZHAI_0107 = 402732u;
+
+        /// <summary>提交官方托管 RMB 寄售</summary>
+        public const uint UI_JUBAOZHAI_0108 = 402733u;
+
+        /// <summary>请先从背包或宠物选择要上架的资产。</summary>
+        public const uint UI_JUBAOZHAI_0109 = 402734u;
+
+        /// <summary>请填写展示标题。</summary>
+        public const uint UI_JUBAOZHAI_0110 = 402735u;
+
+        /// <summary> 仅限指定买家角色编号 #{0} 购买。</summary>
+        public const uint UI_JUBAOZHAI_0111 = 402736u;
+
+        /// <summary>珍宝阁寄售</summary>
+        public const uint UI_JUBAOZHAI_0112 = 402737u;
+
+        /// <summary>确认上架珍宝阁 RMB 托管单「{0}」，价格 {1}？ 公示规则：{2}{3}{4}</summary>
+        public const uint UI_JUBAOZHAI_0113 = 402738u;
+
+        /// <summary> 提示：</summary>
+        public const uint UI_JUBAOZHAI_0114 = 402739u;
+
+        /// <summary>正在读取宠物，请稍后刷新。</summary>
+        public const uint UI_JUBAOZHAI_0115 = 402740u;
+
+        /// <summary> · 等级 </summary>
+        public const uint UI_JUBAOZHAI_0116 = 402741u;
+
+        /// <summary> · 出战中</summary>
+        public const uint UI_JUBAOZHAI_0117 = 402742u;
+
+        /// <summary>正在读取背包，请稍后刷新。</summary>
+        public const uint UI_JUBAOZHAI_0118 = 402743u;
+
+        /// <summary> · 【方案:</summary>
+        public const uint UI_JUBAOZHAI_0119 = 402744u;
+
+        /// <summary> · 独立实例</summary>
+        public const uint UI_JUBAOZHAI_0120 = 402745u;
+
+        /// <summary> · 战斗结算中 </summary>
+        public const uint UI_JUBAOZHAI_0121 = 402746u;
+
+        /// <summary>，可交易 </summary>
+        public const uint UI_JUBAOZHAI_0122 = 402747u;
+
+        /// <summary>防误卖提醒：</summary>
+        public const uint UI_JUBAOZHAI_0123 = 402748u;
+
+        /// <summary>上架/交易</summary>
+        public const uint UI_JUBAOZHAI_0124 = 402749u;
+
+        /// <summary>继续选择</summary>
+        public const uint UI_JUBAOZHAI_0125 = 402750u;
+
+        /// <summary>返回背包</summary>
+        public const uint UI_JUBAOZHAI_0126 = 402751u;
+
+        /// <summary>  ·  【已跌破心愿价 {0}】</summary>
+        public const uint UI_JUBAOZHAI_0127 = 402752u;
+
+        /// <summary>  ·  心愿价 {0}</summary>
+        public const uint UI_JUBAOZHAI_0128 = 402753u;
+
+        /// <summary>查看买卖盘</summary>
+        public const uint UI_JUBAOZHAI_0129 = 402754u;
+
+        /// <summary>当前没有开放的材料市场。</summary>
+        public const uint UI_JUBAOZHAI_0130 = 402755u;
+
+        /// <summary>我的材料挂单</summary>
+        public const uint UI_JUBAOZHAI_0131 = 402756u;
+
+        /// <summary>刷新目录</summary>
+        public const uint UI_JUBAOZHAI_0132 = 402757u;
+
+        /// <summary>买入</summary>
+        public const uint UI_JUBAOZHAI_0133 = 402758u;
+
+        /// <summary>卖出</summary>
+        public const uint UI_JUBAOZHAI_0134 = 402759u;
+
+        /// <summary> · 数量 </summary>
+        public const uint UI_JUBAOZHAI_0135 = 402760u;
+
+        /// <summary> · 已成交 </summary>
+        public const uint UI_JUBAOZHAI_0136 = 402761u;
+
+        /// <summary> · 单价 </summary>
+        public const uint UI_JUBAOZHAI_0137 = 402762u;
+
+        /// <summary>撤单</summary>
+        public const uint UI_JUBAOZHAI_0138 = 402763u;
+
+        /// <summary>确认撤回尚未成交的部分？</summary>
+        public const uint UI_JUBAOZHAI_0139 = 402764u;
+
+        /// <summary> · 卖盘</summary>
+        public const uint UI_JUBAOZHAI_0140 = 402765u;
+
+        /// <summary>买盘</summary>
+        public const uint UI_JUBAOZHAI_0141 = 402766u;
+
+        /// <summary>已设置「{0}」心愿目标价：{1}。</summary>
+        public const uint UI_JUBAOZHAI_0142 = 402767u;
+
+        /// <summary>已清除「{0}」心愿目标价。</summary>
+        public const uint UI_JUBAOZHAI_0143 = 402768u;
+
+        /// <summary>数量</summary>
+        public const uint UI_JUBAOZHAI_0144 = 402769u;
+
+        /// <summary>每件限价（银两）</summary>
+        public const uint UI_JUBAOZHAI_0145 = 402770u;
+
+        /// <summary>订单总价超过支持范围。</summary>
+        public const uint UI_JUBAOZHAI_0146 = 402771u;
+
+        /// <summary>，每件限价 </summary>
+        public const uint UI_JUBAOZHAI_0147 = 402772u;
+
+        /// <summary>，总额上限 </summary>
+        public const uint UI_JUBAOZHAI_0148 = 402773u;
+
+        /// <summary>。价格相同时按服务端提交顺序撮合；未成交部分可撤单。</summary>
+        public const uint UI_JUBAOZHAI_0149 = 402774u;
+
+        /// <summary>限价买入</summary>
+        public const uint UI_JUBAOZHAI_0150 = 402775u;
+
+        /// <summary>限价卖出</summary>
+        public const uint UI_JUBAOZHAI_0151 = 402776u;
+
+        /// <summary>刷新买卖盘</summary>
+        public const uint UI_JUBAOZHAI_0152 = 402777u;
+
+        /// <summary>返回市场</summary>
+        public const uint UI_JUBAOZHAI_0153 = 402778u;
+
+        /// <summary>材料 </summary>
+        public const uint UI_JUBAOZHAI_0154 = 402779u;
+
+        /// <summary> · 【专属定向单】</summary>
+        public const uint UI_JUBAOZHAI_0155 = 402780u;
+
+        /// <summary> · 【定向单 #{0}】</summary>
+        public const uint UI_JUBAOZHAI_0156 = 402781u;
+
+        /// <summary>官方商品</summary>
+        public const uint UI_JUBAOZHAI_0157 = 402782u;
+
+        /// <summary>玩家交易</summary>
+        public const uint UI_JUBAOZHAI_0158 = 402783u;
+
+        /// <summary>人民币寄售</summary>
+        public const uint UI_JUBAOZHAI_0159 = 402784u;
+
+        /// <summary>材料成交</summary>
+        public const uint UI_JUBAOZHAI_0160 = 402785u;
+
+        /// <summary>悬赏求书</summary>
+        public const uint UI_JUBAOZHAI_0161 = 402786u;
+
+        /// <summary>交易单</summary>
+        public const uint UI_JUBAOZHAI_0162 = 402787u;
+
+        /// <summary>等待双方确认</summary>
+        public const uint UI_JUBAOZHAI_0163 = 402788u;
+
+        /// <summary>等待付款确认</summary>
+        public const uint UI_JUBAOZHAI_0164 = 402789u;
+
+        /// <summary>资产托管中</summary>
+        public const uint UI_JUBAOZHAI_0165 = 402790u;
+
+        /// <summary>资产到账中</summary>
+        public const uint UI_JUBAOZHAI_0166 = 402791u;
+
+        /// <summary>已到账</summary>
+        public const uint UI_JUBAOZHAI_0167 = 402792u;
+
+        /// <summary>取消处理中</summary>
+        public const uint UI_JUBAOZHAI_0168 = 402793u;
+
+        /// <summary>已取消</summary>
+        public const uint UI_JUBAOZHAI_0169 = 402794u;
+
+        /// <summary>退款处理中</summary>
+        public const uint UI_JUBAOZHAI_0170 = 402795u;
+
+        /// <summary>已退款</summary>
+        public const uint UI_JUBAOZHAI_0171 = 402796u;
+
+        /// <summary>等待人工核查</summary>
+        public const uint UI_JUBAOZHAI_0172 = 402797u;
+
+        /// <summary>已结算</summary>
+        public const uint UI_JUBAOZHAI_0173 = 402798u;
+
+        /// <summary>付款已被渠道撤销，正在核对发放</summary>
+        public const uint UI_JUBAOZHAI_0174 = 402799u;
+
+        /// <summary>付款已被渠道撤销，发放已收回</summary>
+        public const uint UI_JUBAOZHAI_0175 = 402800u;
+
+        /// <summary>正在确认</summary>
+        public const uint UI_JUBAOZHAI_0176 = 402801u;
+
+        /// <summary>官方 7:3 小额直售 · </summary>
+        public const uint UI_JUBAOZHAI_0177 = 402802u;
+
+        /// <summary>仙途轻享卡  ·  ¥18 / 30 天</summary>
+        public const uint UI_JUBAOZHAI_0178 = 402803u;
+
+        /// <summary>状态：进入主城后可实时查询月卡剩余时长</summary>
+        public const uint UI_JUBAOZHAI_0179 = 402804u;
+
+        /// <summary>当前已开通：</summary>
+        public const uint UI_JUBAOZHAI_0180 = 402805u;
+
+        /// <summary>当前未开通（点击下方按钮可查看或开通）</summary>
+        public const uint UI_JUBAOZHAI_0181 = 402806u;
+
+        /// <summary>· 零氪同样 100% 免费 +10 毕业，不售数值毕业资格 </summary>
+        public const uint UI_JUBAOZHAI_0182 = 402807u;
+
+        /// <summary>· 月卡解锁市场可交易产出与轻度离线便利 </summary>
+        public const uint UI_JUBAOZHAI_0183 = 402808u;
+
+        /// <summary>· 官方小额直售仅提供外观、匠心配套与限量绑定追赶 </summary>
+        public const uint UI_JUBAOZHAI_0184 = 402809u;
+
+        /// <summary>· 严守平台合规：商城不展示扫码或第三方支付图标</summary>
+        public const uint UI_JUBAOZHAI_0185 = 402810u;
+
+        /// <summary>匠心配套亮点：解封剥离符 / 流派副套继承符 解封仅恢复纯 T 原胚不洗白 B 料；继承无损转移高强至副套并转绑定。</summary>
+        public const uint UI_JUBAOZHAI_0186 = 402811u;
+
+        /// <summary>管理 / 购买仙途轻享卡</summary>
+        public const uint UI_JUBAOZHAI_0187 = 402812u;
+
+        /// <summary>当前分栏「{0}」暂无独立上架项，为您展示全部官方直售商品：</summary>
+        public const uint UI_JUBAOZHAI_0188 = 402813u;
+
+        /// <summary>官方直售 · {0}</summary>
+        public const uint UI_JUBAOZHAI_0189 = 402814u;
+
+        /// <summary>当前没有可售官方商品。请稍后点击下方「刷新」向服务端重新同步。</summary>
+        public const uint UI_JUBAOZHAI_0190 = 402815u;
+
+        /// <summary>继承</summary>
+        public const uint UI_JUBAOZHAI_0191 = 402816u;
+
+        /// <summary>[{0}] {1} · {2} · 可售 {3}</summary>
+        public const uint UI_JUBAOZHAI_0192 = 402817u;
+
+        /// <summary>在游戏内购买</summary>
+        public const uint UI_JUBAOZHAI_0193 = 402818u;
+
+        /// <summary> 指定买家角色编号：#{0}</summary>
+        public const uint UI_JUBAOZHAI_0194 = 402819u;
+
+        /// <summary>订单号：{0} 应付金额：{1}{2} 卖方确认：{3}    买方确认：{4}</summary>
+        public const uint UI_JUBAOZHAI_0195 = 402820u;
+
+        /// <summary>卖家信用档案 · 服务端角色编号 #{0}</summary>
+        public const uint UI_JUBAOZHAI_0196 = 402821u;
+
+        /// <summary>官方托管成交数：{0} 笔    好评率：{1} </summary>
+        public const uint UI_JUBAOZHAI_0197 = 402822u;
+
+        /// <summary>好评 / 中评 / 差评：{0}    核实违约次数：{1} 次 </summary>
+        public const uint UI_JUBAOZHAI_0198 = 402823u;
+
+        /// <summary>当前持有者起算日：{0}（过户修订号 #{1}）</summary>
+        public const uint UI_JUBAOZHAI_0199 = 402824u;
+
+        /// <summary>当前店铺无高危换人或异地换机清零记录。 </summary>
+        public const uint UI_JUBAOZHAI_0200 = 402825u;
+
+        /// <summary>说明：官方过户换人会清空历史信用重算；私下卖号/外地借号/盗号异地陌生新设备登录会直接清 0 正面信用并永久保留差评/违约黑历史。 </summary>
+        public const uint UI_JUBAOZHAI_0201 = 402826u;
+
+        /// <summary>坐高铁或切换 5G 仅换 IP 不扣分；换新机建议先连接常用 Wi-Fi 后再登录。</summary>
+        public const uint UI_JUBAOZHAI_0202 = 402827u;
+
+        /// <summary>刷新信用</summary>
+        public const uint UI_JUBAOZHAI_0203 = 402828u;
+
+        /// <summary>托管成交评价 · 订单 {0}</summary>
+        public const uint UI_JUBAOZHAI_0204 = 402829u;
+
+        /// <summary>卖家角色编号 #{0} · 成交金额 {1} · 官方托管成交后 7 日内可评价</summary>
+        public const uint UI_JUBAOZHAI_0205 = 402830u;
+
+        /// <summary>✓ 好评（推荐）</summary>
+        public const uint UI_JUBAOZHAI_0206 = 402831u;
+
+        /// <summary>好评</summary>
+        public const uint UI_JUBAOZHAI_0207 = 402832u;
+
+        /// <summary>✓ 中评</summary>
+        public const uint UI_JUBAOZHAI_0208 = 402833u;
+
+        /// <summary>中评</summary>
+        public const uint UI_JUBAOZHAI_0209 = 402834u;
+
+        /// <summary>✓ 差评</summary>
+        public const uint UI_JUBAOZHAI_0210 = 402835u;
+
+        /// <summary>差评</summary>
+        public const uint UI_JUBAOZHAI_0211 = 402836u;
+
+        /// <summary>短评（选填，最多 200 字，描述本次真实交易体验）：</summary>
+        public const uint UI_JUBAOZHAI_0212 = 402837u;
+
+        /// <summary>填写短评…</summary>
+        public const uint UI_JUBAOZHAI_0213 = 402838u;
+
+        /// <summary>防刷分规则：同账号 / 同网络 / 同设备及极小额交易不计入卖家信用分；同买家对同卖家 7 日内仅计 1 次正面评分。</summary>
+        public const uint UI_JUBAOZHAI_0214 = 402839u;
+
+        /// <summary>提交评价</summary>
+        public const uint UI_JUBAOZHAI_0215 = 402840u;
+
+        /// <summary>返回订单</summary>
+        public const uint UI_JUBAOZHAI_0216 = 402841u;
+
+        /// <summary>刷新 p50</summary>
+        public const uint UI_JUBAOZHAI_0217 = 402842u;
+
+        /// <summary>【已跌破心愿价】{0} · 心愿目标价 {1} · 当前 p50 {2}</summary>
+        public const uint UI_JUBAOZHAI_0218 = 402843u;
+
+        /// <summary>集市心愿单：{0} 目标价 {1}</summary>
+        public const uint UI_JUBAOZHAI_0219 = 402844u;
+
+        /// <summary>（当前 p50 {0}）</summary>
+        public const uint UI_JUBAOZHAI_0220 = 402845u;
+
+        /// <summary>（样本满 10 笔后自动比对到价）</summary>
+        public const uint UI_JUBAOZHAI_0221 = 402846u;
+
+        /// <summary>集市心愿单与到价飞鸽提醒：设置心愿目标价，当服务端近 7 日 p50 跌破或等于目标价时立即提醒。</summary>
+        public const uint UI_JUBAOZHAI_0222 = 402847u;
+
+        /// <summary>心愿目标价(银两)</summary>
+        public const uint UI_JUBAOZHAI_0223 = 402848u;
+
+        /// <summary>设心愿价</summary>
+        public const uint UI_JUBAOZHAI_0224 = 402849u;
+
+        /// <summary>清除</summary>
+        public const uint UI_JUBAOZHAI_0225 = 402850u;
+
+        /// <summary>当面交易 · 订单 {0}（v{1}）  |  对方服务端角色编号 #{2}（好友不代表官方担保）</summary>
+        public const uint UI_JUBAOZHAI_0226 = 402851u;
+
+        /// <summary>查对方信用</summary>
+        public const uint UI_JUBAOZHAI_0227 = 402852u;
+
+        /// <summary>防骗提示：任一方修改条款会清空双方锁定；请核对千分位银两、强化等级与唯一实例号后再锁定并确认。</summary>
+        public const uint UI_JUBAOZHAI_0228 = 402853u;
+
+        /// <summary>我付出</summary>
+        public const uint UI_JUBAOZHAI_0229 = 402854u;
+
+        /// <summary>我得到</summary>
+        public const uint UI_JUBAOZHAI_0230 = 402855u;
+
+        /// <summary>✓ 条款已核对锁定（点击重核）</summary>
+        public const uint UI_JUBAOZHAI_0231 = 402856u;
+
+        /// <summary>① 锁定条款（核对无误）</summary>
+        public const uint UI_JUBAOZHAI_0232 = 402857u;
+
+        /// <summary>② 最终确认交易</summary>
+        public const uint UI_JUBAOZHAI_0233 = 402858u;
+
+        /// <summary>② 请先锁定条款</summary>
+        public const uint UI_JUBAOZHAI_0234 = 402859u;
+
+        /// <summary>刷新核对</summary>
+        public const uint UI_JUBAOZHAI_0235 = 402860u;
+
+        /// <summary>取消交易</summary>
+        public const uint UI_JUBAOZHAI_0236 = 402861u;
+
+        /// <summary>服务端已确认</summary>
+        public const uint UI_JUBAOZHAI_0237 = 402862u;
+
+        /// <summary>已锁定条款</summary>
+        public const uint UI_JUBAOZHAI_0238 = 402863u;
+
+        /// <summary>未锁定</summary>
+        public const uint UI_JUBAOZHAI_0239 = 402864u;
+
+        /// <summary>货币金额：</summary>
+        public const uint UI_JUBAOZHAI_0240 = 402865u;
+
+        /// <summary>物品与唯一实例： </summary>
+        public const uint UI_JUBAOZHAI_0241 = 402866u;
+
+        /// <summary>寄售物品</summary>
+        public const uint UI_JUBAOZHAI_0242 = 402867u;
+
+        /// <summary>寄售价格</summary>
+        public const uint UI_JUBAOZHAI_0243 = 402868u;
+
+        /// <summary>公示规则</summary>
+        public const uint UI_JUBAOZHAI_0244 = 402869u;
+
+        /// <summary>当前暂无指定买家专属的人民币托管寄售单。</summary>
+        public const uint UI_JUBAOZHAI_0245 = 402870u;
+
+        /// <summary>当前暂无处于公示期的人民币托管寄售单。</summary>
+        public const uint UI_JUBAOZHAI_0246 = 402871u;
+
+        /// <summary>当前暂无人民币官方托管寄售单；点击上方「上架寄售」可按当前所选资产上架。</summary>
+        public const uint UI_JUBAOZHAI_0247 = 402872u;
+
+        /// <summary>装备/道具</summary>
+        public const uint UI_JUBAOZHAI_0248 = 402873u;
+
+        /// <summary>48小时全服公示</summary>
+        public const uint UI_JUBAOZHAI_0249 = 402874u;
+
+        /// <summary>0–2小时快速公示</summary>
+        public const uint UI_JUBAOZHAI_0250 = 402875u;
+
+        /// <summary>【指定买家专属】</summary>
+        public const uint UI_JUBAOZHAI_0251 = 402876u;
+
+        /// <summary>卖家 #{0}</summary>
+        public const uint UI_JUBAOZHAI_0252 = 402877u;
+
+        /// <summary>查信用</summary>
+        public const uint UI_JUBAOZHAI_0253 = 402878u;
+
+        /// <summary>已选：{0}（#{1}）    {2}    · 资金与公示期由官方托管担保</summary>
+        public const uint UI_JUBAOZHAI_0254 = 402879u;
+
+        /// <summary>撤回上架</summary>
+        public const uint UI_JUBAOZHAI_0255 = 402880u;
+
+        /// <summary>官方担保购买</summary>
+        public const uint UI_JUBAOZHAI_0256 = 402881u;
+
+        /// <summary>可提现余额</summary>
+        public const uint UI_JUBAOZHAI_0257 = 402882u;
+
+        /// <summary>（工单 #{0}）</summary>
+        public const uint UI_JUBAOZHAI_0258 = 402883u;
+
+        /// <summary>存在核查争议冻结金额：{0}{1}，争议结案前该部分资金自动锁止提现</summary>
+        public const uint UI_JUBAOZHAI_0259 = 402884u;
+
+        /// <summary>订单编号</summary>
+        public const uint UI_JUBAOZHAI_0260 = 402885u;
+
+        /// <summary>净收益</summary>
+        public const uint UI_JUBAOZHAI_0261 = 402886u;
+
+        /// <summary>已提现 / 预留 / 冻结</summary>
+        public const uint UI_JUBAOZHAI_0262 = 402887u;
+
+        /// <summary>结算状态</summary>
+        public const uint UI_JUBAOZHAI_0263 = 402888u;
+
+        /// <summary>暂无 RMB 托管收益记录。</summary>
+        public const uint UI_JUBAOZHAI_0264 = 402889u;
+
+        /// <summary>已提 {0} · 预留 {1}</summary>
+        public const uint UI_JUBAOZHAI_0265 = 402890u;
+
+        /// <summary> · 冻结 {0}({1})</summary>
+        public const uint UI_JUBAOZHAI_0266 = 402891u;
+
+        /// <summary>提现申请 · 提现金额（分，100分=1元）：</summary>
+        public const uint UI_JUBAOZHAI_0267 = 402892u;
+
+        /// <summary>请输入提现金额（分）</summary>
+        public const uint UI_JUBAOZHAI_0268 = 402893u;
+
+        /// <summary>申请官方提现</summary>
+        public const uint UI_JUBAOZHAI_0269 = 402894u;
+
+        /// <summary>离线演示 · 万象阁 [U]</summary>
+        public const uint UI_JUBAOZHAI_0270 = 402895u;
+
+        /// <summary>万象阁 [U]</summary>
+        public const uint UI_JUBAOZHAI_0271 = 402896u;
+
+        /// <summary>寄售列表</summary>
+        public const uint UI_JUBAOZHAI_0272 = 402897u;
+
+        /// <summary>公示列表</summary>
+        public const uint UI_JUBAOZHAI_0273 = 402898u;
+
+        /// <summary>交易中心</summary>
+        public const uint UI_JUBAOZHAI_0274 = 402899u;
+
+        /// <summary>估价</summary>
+        public const uint UI_JUBAOZHAI_0275 = 402900u;
+
+        /// <summary>估价功能尚未开放，开放后可在此查看商品估价。</summary>
+        public const uint UI_JUBAOZHAI_0276 = 402901u;
+
+        /// <summary>万象阁规则</summary>
+        public const uint UI_JUBAOZHAI_0277 = 402902u;
+
+        /// <summary>寄售、公示、拍卖和货架规则尚未开放。交易规则以正式开放后的说明为准。</summary>
+        public const uint UI_JUBAOZHAI_0278 = 402903u;
+
+        /// <summary>清空搜索</summary>
+        public const uint UI_JUBAOZHAI_0279 = 402904u;
+
+        /// <summary>默认排序 · 切换</summary>
+        public const uint UI_JUBAOZHAI_0280 = 402905u;
+
+        /// <summary>信息</summary>
+        public const uint UI_JUBAOZHAI_0281 = 402906u;
+
+        /// <summary>剩余时间</summary>
+        public const uint UI_JUBAOZHAI_0282 = 402907u;
+
+        /// <summary>寄 售</summary>
+        public const uint UI_JUBAOZHAI_0283 = 402908u;
+
+        /// <summary>拍 卖</summary>
+        public const uint UI_JUBAOZHAI_0284 = 402909u;
+
+        /// <summary>货 架</summary>
+        public const uint UI_JUBAOZHAI_0285 = 402910u;
+
+        /// <summary>选择商品后可查看详情</summary>
+        public const uint UI_JUBAOZHAI_0286 = 402911u;
+
+        /// <summary>万象阁尚未开放</summary>
+        public const uint UI_JUBAOZHAI_0287 = 402912u;
+
+        /// <summary>剩余时间  </summary>
+        public const uint UI_JUBAOZHAI_0288 = 402913u;
+
+        /// <summary>离线演示 商品与价格均为样例</summary>
+        public const uint UI_JUBAOZHAI_0289 = 402914u;
+
+        /// <summary>收藏仅在本次登录保留</summary>
+        public const uint UI_JUBAOZHAI_0290 = 402915u;
+
+        /// <summary>已选择</summary>
+        public const uint UI_JUBAOZHAI_0291 = 402916u;
+
+        /// <summary>已收藏</summary>
+        public const uint UI_JUBAOZHAI_0292 = 402917u;
+
+        /// <summary>当前筛选下暂无收藏</summary>
+        public const uint UI_JUBAOZHAI_0293 = 402918u;
+
+        /// <summary>未找到符合条件的商品</summary>
+        public const uint UI_JUBAOZHAI_0294 = 402919u;
+
+        /// <summary>已选择 · </summary>
+        public const uint UI_JUBAOZHAI_0295 = 402920u;
+
+        /// <summary>商品详情</summary>
+        public const uint UI_JUBAOZHAI_0296 = 402921u;
+
+        /// <summary>编号 </summary>
+        public const uint UI_JUBAOZHAI_0297 = 402922u;
+
+        /// <summary>价格  </summary>
+        public const uint UI_JUBAOZHAI_0298 = 402923u;
+
+        /// <summary>暂无更多商品说明。</summary>
+        public const uint UI_JUBAOZHAI_0299 = 402924u;
+
+        /// <summary>联系卖家</summary>
+        public const uint UI_JUBAOZHAI_0300 = 402925u;
+
+        /// <summary>联系卖家功能尚未开放，暂时无法发起联系。</summary>
+        public const uint UI_JUBAOZHAI_0301 = 402926u;
+
+        /// <summary>查看可交易商品</summary>
+        public const uint UI_JUBAOZHAI_0302 = 402927u;
+
+        /// <summary>收藏已同步至账号</summary>
+        public const uint UI_JUBAOZHAI_0303 = 402928u;
+
+        /// <summary>离线演示商品，仅用于界面预览</summary>
+        public const uint UI_JUBAOZHAI_0304 = 402929u;
+
+        /// <summary>价格从低到高</summary>
+        public const uint UI_JUBAOZHAI_0305 = 402930u;
+
+        /// <summary>价格从高到低</summary>
+        public const uint UI_JUBAOZHAI_0306 = 402931u;
+
+        /// <summary>等级从高到低</summary>
+        public const uint UI_JUBAOZHAI_0307 = 402932u;
+
+        /// <summary>剩余时间从短到长</summary>
+        public const uint UI_JUBAOZHAI_0308 = 402933u;
+
+        /// <summary>默认排序</summary>
+        public const uint UI_JUBAOZHAI_0309 = 402934u;
+
+        /// <summary>宠</summary>
+        public const uint UI_JUBAOZHAI_0310 = 402935u;
+
+        /// <summary>武</summary>
+        public const uint UI_JUBAOZHAI_0311 = 402936u;
+
+        /// <summary>防</summary>
+        public const uint UI_JUBAOZHAI_0312 = 402937u;
+
+        /// <summary>套</summary>
+        public const uint UI_JUBAOZHAI_0313 = 402938u;
+
+        /// <summary>商品 ↑</summary>
+        public const uint UI_JUBAOZHAI_0314 = 402939u;
+
+        /// <summary>商品 ↓</summary>
+        public const uint UI_JUBAOZHAI_0315 = 402940u;
+
+        /// <summary>等级 ↓</summary>
+        public const uint UI_JUBAOZHAI_0316 = 402941u;
+
+        /// <summary>时间 ↑</summary>
+        public const uint UI_JUBAOZHAI_0317 = 402942u;
+
+        /// <summary>商品 ↕</summary>
+        public const uint UI_JUBAOZHAI_0318 = 402943u;
+
+
+        // ── Ui_Mail ──
+
+        /// <summary>打开离线仙笺</summary>
+        public const uint UI_MAIL_0001 = 402944u;
+
+        /// <summary>离线邮件样例 · 不连接真实账号或背包</summary>
+        public const uint UI_MAIL_0002 = 402945u;
+
+        /// <summary>仙笺 [N]</summary>
+        public const uint UI_MAIL_0003 = 402946u;
+
+        /// <summary>仙笺 [N] · 新</summary>
+        public const uint UI_MAIL_0004 = 402947u;
+
+        /// <summary>仙笺 [N] · {0}</summary>
+        public const uint UI_MAIL_0005 = 402948u;
+
+        /// <summary>仙  笺</summary>
+        public const uint UI_MAIL_0006 = 402949u;
+
+        /// <summary>邮件</summary>
+        public const uint UI_MAIL_0007 = 402950u;
+
+        /// <summary>奖励</summary>
+        public const uint UI_MAIL_0008 = 402951u;
+
+        /// <summary>未读</summary>
+        public const uint UI_MAIL_0009 = 402952u;
+
+        /// <summary>一键领取</summary>
+        public const uint UI_MAIL_0010 = 402953u;
+
+        /// <summary>清理已读</summary>
+        public const uint UI_MAIL_0011 = 402954u;
+
+        /// <summary>随信附赠</summary>
+        public const uint UI_MAIL_0012 = 402955u;
+
+        /// <summary>前往活动</summary>
+        public const uint UI_MAIL_0013 = 402956u;
+
+        /// <summary>领取附件</summary>
+        public const uint UI_MAIL_0014 = 402957u;
+
+        /// <summary>邮件 </summary>
+        public const uint UI_MAIL_0015 = 402958u;
+
+        /// <summary>暂无邮件</summary>
+        public const uint UI_MAIL_0016 = 402959u;
+
+        /// <summary>云中无新笺</summary>
+        public const uint UI_MAIL_0017 = 402960u;
+
+        /// <summary>寄件人：{0}    {1}</summary>
+        public const uint UI_MAIL_0018 = 402961u;
+
+        /// <summary>等待协助</summary>
+        public const uint UI_MAIL_0019 = 402962u;
+
+        /// <summary>正在送达</summary>
+        public const uint UI_MAIL_0020 = 402963u;
+
+        /// <summary>已过期</summary>
+        public const uint UI_MAIL_0021 = 402964u;
+
+        /// <summary>随信附赠 · 左右滑动</summary>
+        public const uint UI_MAIL_0022 = 402965u;
+
+        /// <summary>仙笺寄语</summary>
+        public const uint UI_MAIL_0023 = 402966u;
+
+        /// <summary>仙笺已整理妥当</summary>
+        public const uint UI_MAIL_0024 = 402967u;
+
+        /// <summary>邮件暂未开放</summary>
+        public const uint UI_MAIL_0025 = 402968u;
+
+        /// <summary>道友，暂时没有需要查收的邮件。</summary>
+        public const uint UI_MAIL_0026 = 402969u;
+
+        /// <summary>请稍后再来查收仙笺。</summary>
+        public const uint UI_MAIL_0027 = 402970u;
+
+        /// <summary>阅读不会领取附件，记得在有效期内查收。</summary>
+        public const uint UI_MAIL_0028 = 402971u;
+
+        /// <summary>敬上</summary>
+        public const uint UI_MAIL_0029 = 402972u;
+
+        /// <summary>手书</summary>
+        public const uint UI_MAIL_0030 = 402973u;
+
+        /// <summary>谨启</summary>
+        public const uint UI_MAIL_0031 = 402974u;
+
+        /// <summary>天机阁</summary>
+        public const uint UI_MAIL_0032 = 402975u;
+
+        /// <summary>这是一封通知邮件，没有附件。</summary>
+        public const uint UI_MAIL_0033 = 402976u;
+
+        /// <summary>附件需要协助，已保留</summary>
+        public const uint UI_MAIL_0034 = 402977u;
+
+        /// <summary>附件正在送达</summary>
+        public const uint UI_MAIL_0035 = 402978u;
+
+        /// <summary>待领取</summary>
+        public const uint UI_MAIL_0036 = 402979u;
+
+        /// <summary>无附件</summary>
+        public const uint UI_MAIL_0037 = 402980u;
+
+        /// <summary>日期待同步</summary>
+        public const uint UI_MAIL_0038 = 402981u;
+
+        /// <summary>长期保留</summary>
+        public const uint UI_MAIL_0039 = 402982u;
+
+        /// <summary>已过期 · 附件失效</summary>
+        public const uint UI_MAIL_0040 = 402983u;
+
+        /// <summary> 天后到期</summary>
+        public const uint UI_MAIL_0041 = 402984u;
+
+        /// <summary>删除邮件</summary>
+        public const uint UI_MAIL_0042 = 402985u;
+
+        /// <summary>确定删除「</summary>
+        public const uint UI_MAIL_0043 = 402986u;
+
+        /// <summary>」吗？  删除后，这封邮件将不再显示。</summary>
+        public const uint UI_MAIL_0044 = 402987u;
+
+        /// <summary>邮件状态已变化，请重新确认。</summary>
+        public const uint UI_MAIL_0045 = 402988u;
+
+        /// <summary>将清理 {0} 封已读邮件。  含有效待领附件的邮件会保留。</summary>
+        public const uint UI_MAIL_0046 = 402989u;
+
+        /// <summary>与道友共赏一轮明月，提一盏花灯，在桂香与云海间赴团圆之约。  月下祈福 · 花灯游园 · 玉兔寻宝</summary>
+        public const uint UI_MAIL_0047 = 402990u;
+
+        /// <summary>离线设计样例 · 非真实开放活动</summary>
+        public const uint UI_MAIL_0048 = 402991u;
+
+        /// <summary>返回仙笺</summary>
+        public const uint UI_MAIL_0049 = 402992u;
+
+
+        // ── Ui_PetFlip ──
+
+        /// <summary>本机最佳</summary>
+        public const uint UI_PETFLIP_0001 = 402993u;
+
+        /// <summary>玩法</summary>
+        public const uint UI_PETFLIP_0002 = 402994u;
+
+        /// <summary>翻开两张相同灵宠 就能配成一对</summary>
+        public const uint UI_PETFLIP_0003 = 402995u;
+
+        /// <summary>资源载入</summary>
+        public const uint UI_PETFLIP_0004 = 402996u;
+
+        /// <summary>请稍候</summary>
+        public const uint UI_PETFLIP_0005 = 402997u;
+
+        /// <summary>请勿重复开始</summary>
+        public const uint UI_PETFLIP_0006 = 402998u;
+
+        /// <summary>载入中…</summary>
+        public const uint UI_PETFLIP_0007 = 402999u;
+
+        /// <summary>尚未开始</summary>
+        public const uint UI_PETFLIP_0008 = 403000u;
+
+        /// <summary>免费灵目 · 不限时</summary>
+        public const uint UI_PETFLIP_0009 = 403001u;
+
+        /// <summary>取消灵目·点暗牌</summary>
+        public const uint UI_PETFLIP_0010 = 403002u;
+
+        /// <summary>灵目窥牌 ({0})</summary>
+        public const uint UI_PETFLIP_0011 = 403003u;
+
+        /// <summary>灵目窥看中</summary>
+        public const uint UI_PETFLIP_0012 = 403004u;
+
+        /// <summary>灵目已用 · 不限时</summary>
+        public const uint UI_PETFLIP_0013 = 403005u;
+
+        /// <summary>PetFlipCard_{0}_背面</summary>
+        public const uint UI_PETFLIP_0014 = 403006u;
+
+        /// <summary>灵宠翻牌</summary>
+        public const uint UI_PETFLIP_0015 = 403007u;
+
+        /// <summary>休闲翻牌</summary>
+        public const uint UI_PETFLIP_0016 = 403008u;
+
+        /// <summary>轻松翻一翻</summary>
+        public const uint UI_PETFLIP_0017 = 403009u;
+
+        /// <summary>每次翻两张，找出六对相同灵宠。翻错也可以继续。</summary>
+        public const uint UI_PETFLIP_0018 = 403010u;
+
+        /// <summary>本机最佳仅保存在此设备，清除本地数据后会重置。</summary>
+        public const uint UI_PETFLIP_0019 = 403011u;
+
+        /// <summary>翻完两张算一次</summary>
+        public const uint UI_PETFLIP_0020 = 403012u;
+
+        /// <summary>暂无纪录</summary>
+        public const uint UI_PETFLIP_0021 = 403013u;
+
+        /// <summary>开始翻牌</summary>
+        public const uint UI_PETFLIP_0022 = 403014u;
+
+        /// <summary>返回历练</summary>
+        public const uint UI_PETFLIP_0023 = 403015u;
+
+        /// <summary>再玩一局</summary>
+        public const uint UI_PETFLIP_0024 = 403016u;
+
+        /// <summary>重试</summary>
+        public const uint UI_PETFLIP_0025 = 403017u;
+
+        /// <summary>本局不限时</summary>
+        public const uint UI_PETFLIP_0026 = 403018u;
+
+        /// <summary>点任一未配对的牌，继续翻。</summary>
+        public const uint UI_PETFLIP_0027 = 403019u;
+
+        /// <summary>记住翻开的牌面</summary>
+        public const uint UI_PETFLIP_0028 = 403020u;
+
+        /// <summary>翻开两张相同灵宠即可配对</summary>
+        public const uint UI_PETFLIP_0029 = 403021u;
+
+        /// <summary>连接中断，等待会话恢复…</summary>
+        public const uint UI_PETFLIP_0030 = 403022u;
+
+        /// <summary>正在载入灵宠牌面…</summary>
+        public const uint UI_PETFLIP_0031 = 403023u;
+
+        /// <summary>灵宠牌面未能载入</summary>
+        public const uint UI_PETFLIP_0032 = 403024u;
+
+        /// <summary>请重试，或先返回历练</summary>
+        public const uint UI_PETFLIP_0033 = 403025u;
+
+        /// <summary>本机纪录未保存</summary>
+        public const uint UI_PETFLIP_0034 = 403026u;
+
+        /// <summary>一气呵成</summary>
+        public const uint UI_PETFLIP_0035 = 403027u;
+
+        /// <summary>切换难度 / 玩法</summary>
+        public const uint UI_PETFLIP_0036 = 403028u;
+
+        /// <summary>灵目就绪：点一张背面暗牌免费窥看。</summary>
+        public const uint UI_PETFLIP_0037 = 403029u;
+
+        /// <summary>灵目已窥：点任一未配对牌盖回并开一手。</summary>
+        public const uint UI_PETFLIP_0038 = 403030u;
+
+        /// <summary>绛铃清响：金铃一振，双影同心！</summary>
+        public const uint UI_PETFLIP_0039 = 403031u;
+
+        /// <summary>桂灯童提灯：桂香引路，再接再厉！</summary>
+        public const uint UI_PETFLIP_0040 = 403032u;
+
+        /// <summary>岚铎仙拂袖：山岚散尽，灵眸如炬！</summary>
+        public const uint UI_PETFLIP_0041 = 403033u;
+
+        /// <summary>苍嶂麟踏石：稳如磐石，气定神闲！</summary>
+        public const uint UI_PETFLIP_0042 = 403034u;
+
+        /// <summary>月弦师拨弦：清音合拍，灵犀相通！</summary>
+        public const uint UI_PETFLIP_0043 = 403035u;
+
+        /// <summary>露华灵轻舞：晨露映双影，好记性！</summary>
+        public const uint UI_PETFLIP_0044 = 403036u;
+
+        /// <summary>绯耳灵轻跃：灵耳听风，眼明手快！</summary>
+        public const uint UI_PETFLIP_0045 = 403037u;
+
+        /// <summary>芽铃童点头：新芽初绽，水到渠成！</summary>
+        public const uint UI_PETFLIP_0046 = 403038u;
+
+        /// <summary>二连妙手！</summary>
+        public const uint UI_PETFLIP_0047 = 403039u;
+
+        /// <summary>三连贯珠！</summary>
+        public const uint UI_PETFLIP_0048 = 403040u;
+
+        /// <summary>四连灵犀！</summary>
+        public const uint UI_PETFLIP_0049 = 403041u;
+
+        /// <summary>五连天成！</summary>
+        public const uint UI_PETFLIP_0050 = 403042u;
+
+        /// <summary>六连一气呵成！</summary>
+        public const uint UI_PETFLIP_0051 = 403043u;
+
+        /// <summary>七连登峰！</summary>
+        public const uint UI_PETFLIP_0052 = 403044u;
+
+        /// <summary>八连一气呵成！</summary>
+        public const uint UI_PETFLIP_0053 = 403045u;
+
+        /// <summary>进阶 · 16张</summary>
+        public const uint UI_PETFLIP_0054 = 403046u;
+
+        /// <summary>轻松 · 12张</summary>
+        public const uint UI_PETFLIP_0055 = 403047u;
+
+        /// <summary>八对灵宠</summary>
+        public const uint UI_PETFLIP_0056 = 403048u;
+
+        /// <summary>六对灵宠</summary>
+        public const uint UI_PETFLIP_0057 = 403049u;
+
+        /// <summary>今日灵签</summary>
+        public const uint UI_PETFLIP_0058 = 403050u;
+
+        /// <summary>灵目趣味</summary>
+        public const uint UI_PETFLIP_0059 = 403051u;
+
+        /// <summary>经典自由</summary>
+        public const uint UI_PETFLIP_0060 = 403052u;
+
+        /// <summary>{0}月{1}日灵签</summary>
+        public const uint UI_PETFLIP_0061 = 403053u;
+
+        /// <summary>今日最佳</summary>
+        public const uint UI_PETFLIP_0062 = 403054u;
+
+        /// <summary>八对</summary>
+        public const uint UI_PETFLIP_0063 = 403055u;
+
+        /// <summary>六对</summary>
+        public const uint UI_PETFLIP_0064 = 403056u;
+
+        /// <summary>今日全员同盘，找出{0}相同灵宠，可反复刷新今日最佳。</summary>
+        public const uint UI_PETFLIP_0065 = 403057u;
+
+        /// <summary>每局赠送 1 次灵目窥牌（看暗牌不计次），找出{0}相同灵宠。</summary>
+        public const uint UI_PETFLIP_0066 = 403058u;
+
+        /// <summary>每次翻两张，找出八对相同灵宠。翻错也可以继续。</summary>
+        public const uint UI_PETFLIP_0067 = 403059u;
+
+        /// <summary> 次</summary>
+        public const uint UI_PETFLIP_0068 = 403060u;
+
+        /// <summary>已配 {0}/{1} 对</summary>
+        public const uint UI_PETFLIP_0069 = 403061u;
+
+        /// <summary>翻牌次数 </summary>
+        public const uint UI_PETFLIP_0070 = 403062u;
+
+        /// <summary>点任一未配对的牌 继续翻</summary>
+        public const uint UI_PETFLIP_0071 = 403063u;
+
+        /// <summary>灵目已窥 点任一未配对牌继续</summary>
+        public const uint UI_PETFLIP_0072 = 403064u;
+
+        /// <summary>灵目就绪 点一张暗牌免费窥看</summary>
+        public const uint UI_PETFLIP_0073 = 403065u;
+
+        /// <summary>六对灵宠，全部配齐！</summary>
+        public const uint UI_PETFLIP_0074 = 403066u;
+
+        /// <summary>{0}齐了！首次纪录{1}次。</summary>
+        public const uint UI_PETFLIP_0075 = 403067u;
+
+        /// <summary>刷新{0}！比上次少{1}次。</summary>
+        public const uint UI_PETFLIP_0076 = 403068u;
+
+        /// <summary>追平{0}，{1}次。</summary>
+        public const uint UI_PETFLIP_0077 = 403069u;
+
+        /// <summary>{0}齐了！本局{1}次，{2}{3}次。</summary>
+        public const uint UI_PETFLIP_0078 = 403070u;
+
+        /// <summary>本局 {0} 次  ·  {1} {2} 次</summary>
+        public const uint UI_PETFLIP_0079 = 403071u;
+
+        /// <summary>  ·  最高 {0} 连配</summary>
+        public const uint UI_PETFLIP_0080 = 403072u;
+
+        /// <summary>PetFlipCard_{0}_{1}_已配</summary>
+        public const uint UI_PETFLIP_0081 = 403073u;
+
+        /// <summary>PetFlipCard_{0}_{1}_灵目</summary>
+        public const uint UI_PETFLIP_0082 = 403074u;
+
+        /// <summary>PetFlipCard_{0}_{1}_翻开</summary>
+        public const uint UI_PETFLIP_0083 = 403075u;
+
+
+        // ── Ui_Pet ──
+
+        /// <summary>宝宝图鉴 · 本地外观预览</summary>
+        public const uint UI_PET_0001 = 403076u;
+
+        /// <summary>开发测试领取</summary>
+        public const uint UI_PET_0002 = 403077u;
+
+        /// <summary>朝右 E</summary>
+        public const uint UI_PET_0003 = 403078u;
+
+        /// <summary>朝左 W</summary>
+        public const uint UI_PET_0004 = 403079u;
+
+        /// <summary>待机</summary>
+        public const uint UI_PET_0005 = 403080u;
+
+        /// <summary>普攻</summary>
+        public const uint UI_PET_0006 = 403081u;
+
+        /// <summary>受击</summary>
+        public const uint UI_PET_0007 = 403082u;
+
+        /// <summary>施法</summary>
+        public const uint UI_PET_0008 = 403083u;
+
+        /// <summary>查看已拥有</summary>
+        public const uint UI_PET_0009 = 403084u;
+
+        /// <summary>选择形象仅预览；领取后可回到宝宝列表点击「出战」。</summary>
+        public const uint UI_PET_0010 = 403085u;
+
+        /// <summary>本地外观预览，选择形象不改变服务器宝宝或出战状态。</summary>
+        public const uint UI_PET_0011 = 403086u;
+
+        /// <summary>本地预览，不改变服务器宝宝。  已交付：</summary>
+        public const uint UI_PET_0012 = 403087u;
+
+        /// <summary>   待交付：</summary>
+        public const uint UI_PET_0013 = 403088u;
+
+        /// <summary>已达巅峰 · 圣兽（条目预算 +8）</summary>
+        public const uint UI_PET_0014 = 403089u;
+
+        /// <summary>五阶徽章与头像框</summary>
+        public const uint UI_PET_0015 = 403090u;
+
+        /// <summary>圣兽</summary>
+        public const uint UI_PET_0016 = 403091u;
+
+        /// <summary>徽章</summary>
+        public const uint UI_PET_0017 = 403092u;
+
+        /// <summary>头像框</summary>
+        public const uint UI_PET_0018 = 403093u;
+
+        /// <summary>当前阶：</summary>
+        public const uint UI_PET_0019 = 403094u;
+
+        /// <summary>  ·  品质：</summary>
+        public const uint UI_PET_0020 = 403095u;
+
+        /// <summary>  ·  当前预览：</summary>
+        public const uint UI_PET_0021 = 403096u;
+
+        /// <summary>当前阶由服务器独立身份确定；样式预览不改变宝宝身份、点数或成长。</summary>
+        public const uint UI_PET_0022 = 403097u;
+
+        /// <summary>灵阶突破</summary>
+        public const uint UI_PET_0023 = 403098u;
+
+        /// <summary>{0} · 灵阶突破</summary>
+        public const uint UI_PET_0024 = 403099u;
+
+        /// <summary>当前：{0}</summary>
+        public const uint UI_PET_0025 = 403100u;
+
+        /// <summary>突破至：{0}</summary>
+        public const uint UI_PET_0026 = 403101u;
+
+        /// <summary>突破条件</summary>
+        public const uint UI_PET_0027 = 403102u;
+
+        /// <summary>宝宝等级要求：{0} / {1} 级</summary>
+        public const uint UI_PET_0028 = 403103u;
+
+        /// <summary>悟道残页：{0} / {1}</summary>
+        public const uint UI_PET_0029 = 403104u;
+
+        /// <summary>消耗银两：{0:N0} · 条目总预算：{1} → {2} 点</summary>
+        public const uint UI_PET_0030 = 403105u;
+
+        /// <summary>重试突破</summary>
+        public const uint UI_PET_0031 = 403106u;
+
+        /// <summary>确认突破</summary>
+        public const uint UI_PET_0032 = 403107u;
+
+        /// <summary>战斗中不可进行灵阶突破。</summary>
+        public const uint UI_PET_0033 = 403108u;
+
+        /// <summary>请先保存或放弃培养草稿，再进行灵阶突破。</summary>
+        public const uint UI_PET_0034 = 403109u;
+
+        /// <summary>正在提交灵阶突破，等待服务器确认…</summary>
+        public const uint UI_PET_0035 = 403110u;
+
+        /// <summary>上次突破结果尚未确认，可重试原请求。</summary>
+        public const uint UI_PET_0036 = 403111u;
+
+        /// <summary>尚未满足突破条件。</summary>
+        public const uint UI_PET_0037 = 403112u;
+
+        /// <summary>确认后将消耗上述材料和银两。</summary>
+        public const uint UI_PET_0038 = 403113u;
+
+        /// <summary>第{0}阶</summary>
+        public const uint UI_PET_0039 = 403114u;
+
+        /// <summary>灵阶突破成功！已升至 {0}。</summary>
+        public const uint UI_PET_0040 = 403115u;
+
+        /// <summary>灵阶突破未成功，请重试。</summary>
+        public const uint UI_PET_0041 = 403116u;
+
+        /// <summary>宝宝属性已更新，本次草稿已撤回，请按最新属性重新分配。</summary>
+        public const uint UI_PET_0042 = 403117u;
+
+        /// <summary>连接已断开，宝宝信息未同步。</summary>
+        public const uint UI_PET_0043 = 403118u;
+
+        /// <summary>已保留当前宝宝的加点草稿；战斗结束后再切换宝宝。</summary>
+        public const uint UI_PET_0044 = 403119u;
+
+        /// <summary>正在等待服务器确认，请稍候。</summary>
+        public const uint UI_PET_0045 = 403120u;
+
+        /// <summary>尚有未保存的加点 返回继续分配，或放弃本次草稿。</summary>
+        public const uint UI_PET_0046 = 403121u;
+
+        /// <summary>继续分配</summary>
+        public const uint UI_PET_0047 = 403122u;
+
+        /// <summary>放弃并离开</summary>
+        public const uint UI_PET_0048 = 403123u;
+
+        /// <summary>宝宝培养</summary>
+        public const uint UI_PET_0049 = 403124u;
+
+        /// <summary>条目点</summary>
+        public const uint UI_PET_0050 = 403125u;
+
+        /// <summary>我的宝宝</summary>
+        public const uint UI_PET_0051 = 403126u;
+
+        /// <summary>更多培养</summary>
+        public const uint UI_PET_0052 = 403127u;
+
+        /// <summary>五阶徽章</summary>
+        public const uint UI_PET_0053 = 403128u;
+
+        /// <summary>已达巅峰</summary>
+        public const uint UI_PET_0054 = 403129u;
+
+        /// <summary>徽章说明</summary>
+        public const uint UI_PET_0055 = 403130u;
+
+        /// <summary>正在同步宝宝信息…</summary>
+        public const uint UI_PET_0056 = 403131u;
+
+        /// <summary>暂无宝宝 获得宝宝后可在此培养</summary>
+        public const uint UI_PET_0057 = 403132u;
+
+        /// <summary>{0}级 · {1}</summary>
+        public const uint UI_PET_0058 = 403133u;
+
+        /// <summary>出战</summary>
+        public const uint UI_PET_0059 = 403134u;
+
+        /// <summary>休息</summary>
+        public const uint UI_PET_0060 = 403135u;
+
+        /// <summary>普</summary>
+        public const uint UI_PET_0061 = 403136u;
+
+        /// <summary>{0}点（剩余 {1}）</summary>
+        public const uint UI_PET_0062 = 403137u;
+
+        /// <summary>已达巅峰圣兽，享满额条目预算加成</summary>
+        public const uint UI_PET_0063 = 403138u;
+
+        /// <summary>已可突破</summary>
+        public const uint UI_PET_0064 = 403139u;
+
+        /// <summary>暂未达标</summary>
+        public const uint UI_PET_0065 = 403140u;
+
+        /// <summary>下阶：{0}（需 {1} 级 · {2}）</summary>
+        public const uint UI_PET_0066 = 403141u;
+
+        /// <summary>提升等级并收集悟道残页可进行灵阶突破</summary>
+        public const uint UI_PET_0067 = 403142u;
+
+        /// <summary>灵阶</summary>
+        public const uint UI_PET_0068 = 403143u;
+
+        /// <summary>当前出战</summary>
+        public const uint UI_PET_0069 = 403144u;
+
+        /// <summary>休息待命</summary>
+        public const uint UI_PET_0070 = 403145u;
+
+        /// <summary>等级 {0}级 · {1}</summary>
+        public const uint UI_PET_0071 = 403146u;
+
+        /// <summary>成长率</summary>
+        public const uint UI_PET_0072 = 403147u;
+
+        /// <summary>条目预算</summary>
+        public const uint UI_PET_0073 = 403148u;
+
+        /// <summary>灵阶品级</summary>
+        public const uint UI_PET_0074 = 403149u;
+
+        /// <summary>{0} · 品质 {1}</summary>
+        public const uint UI_PET_0075 = 403150u;
+
+        /// <summary>{0} · {1}灵阶</summary>
+        public const uint UI_PET_0076 = 403151u;
+
+        /// <summary>等级 {0}级 · 成长 {1}</summary>
+        public const uint UI_PET_0077 = 403152u;
+
+        /// <summary>条目预算 {0}</summary>
+        public const uint UI_PET_0078 = 403153u;
+
+        /// <summary>当前灵阶 · —</summary>
+        public const uint UI_PET_0079 = 403154u;
+
+        /// <summary>请先选择宝宝查看灵阶培养信息</summary>
+        public const uint UI_PET_0080 = 403155u;
+
+        /// <summary>点</summary>
+        public const uint UI_PET_0081 = 403156u;
+
+        /// <summary>等级 {0}级 · 成长 {1} · 条目预算 {2}</summary>
+        public const uint UI_PET_0082 = 403157u;
+
+        /// <summary>剩余属性点 —</summary>
+        public const uint UI_PET_0083 = 403158u;
+
+        /// <summary>当前投入</summary>
+        public const uint UI_PET_0084 = 403159u;
+
+        /// <summary>本次新增</summary>
+        public const uint UI_PET_0085 = 403160u;
+
+        /// <summary>调整后</summary>
+        public const uint UI_PET_0086 = 403161u;
+
+        /// <summary>请先选择宝宝</summary>
+        public const uint UI_PET_0087 = 403162u;
+
+        /// <summary>暂无可分配维度</summary>
+        public const uint UI_PET_0088 = 403163u;
+
+        /// <summary>减号仅撤回本次尚未保存的新增属性点。</summary>
+        public const uint UI_PET_0089 = 403164u;
+
+        /// <summary>保存加点</summary>
+        public const uint UI_PET_0090 = 403165u;
+
+        /// <summary>恢复当前分配</summary>
+        public const uint UI_PET_0091 = 403166u;
+
+        /// <summary>已恢复当前分配，未发送保存请求。</summary>
+        public const uint UI_PET_0092 = 403167u;
+
+        /// <summary>正在保存，等待服务器确认…</summary>
+        public const uint UI_PET_0093 = 403168u;
+
+        /// <summary>加点已保存，以服务器返回的属性为准。</summary>
+        public const uint UI_PET_0094 = 403169u;
+
+        /// <summary>服务器尚未确认目标分配，草稿已保留，可重试。</summary>
+        public const uint UI_PET_0095 = 403170u;
+
+        /// <summary>剩余属性点 </summary>
+        public const uint UI_PET_0096 = 403171u;
+
+        /// <summary>原有可分配 — · 本次已分配 —</summary>
+        public const uint UI_PET_0097 = 403172u;
+
+        /// <summary>原有可分配 {0} · 本次已分配 {1}</summary>
+        public const uint UI_PET_0098 = 403173u;
+
+        /// <summary>战斗中只读；当前宝宝的加点草稿已保留，关闭可返回战斗。</summary>
+        public const uint UI_PET_0099 = 403174u;
+
+        /// <summary>战斗中只读查看；不能修改培养，关闭可返回战斗。</summary>
+        public const uint UI_PET_0100 = 403175u;
+
+        /// <summary>连接未就绪，无法保存。</summary>
+        public const uint UI_PET_0101 = 403176u;
+
+        /// <summary>条目点尚未同步，请刷新宝宝列表。</summary>
+        public const uint UI_PET_0102 = 403177u;
+
+        /// <summary>总点数 —       已用 —       剩余 —</summary>
+        public const uint UI_PET_0103 = 403178u;
+
+        /// <summary>分配方向</summary>
+        public const uint UI_PET_0104 = 403179u;
+
+        /// <summary>物理伤害</summary>
+        public const uint UI_PET_0105 = 403180u;
+
+        /// <summary>法术伤害</summary>
+        public const uint UI_PET_0106 = 403181u;
+
+        /// <summary>封物命中</summary>
+        public const uint UI_PET_0107 = 403182u;
+
+        /// <summary>混乱命中</summary>
+        public const uint UI_PET_0108 = 403183u;
+
+        /// <summary>治疗效果</summary>
+        public const uint UI_PET_0109 = 403184u;
+
+        /// <summary>护盾容量</summary>
+        public const uint UI_PET_0110 = 403185u;
+
+        /// <summary>条目点尚未同步；请刷新宝宝列表获取服务器总点数、收益和上限。</summary>
+        public const uint UI_PET_0111 = 403186u;
+
+        /// <summary>各方向共用条目点；未投入也可使用已学技能。</summary>
+        public const uint UI_PET_0112 = 403187u;
+
+        /// <summary>保存分配</summary>
+        public const uint UI_PET_0113 = 403188u;
+
+        /// <summary>宝宝属性</summary>
+        public const uint UI_PET_0114 = 403189u;
+
+        /// <summary>等级 — · 成长率 —</summary>
+        public const uint UI_PET_0115 = 403190u;
+
+        /// <summary>等级 {0} · 成长率 {1:0.##}% · 灵阶：{2}</summary>
+        public const uint UI_PET_0116 = 403191u;
+
+        /// <summary>下阶：{0}（需 {1} 级）</summary>
+        public const uint UI_PET_0117 = 403192u;
+
+        /// <summary>已达最高灵阶，享受全部条目点加成。</summary>
+        public const uint UI_PET_0118 = 403193u;
+
+        /// <summary>灵阶突破条件尚未同步。</summary>
+        public const uint UI_PET_0119 = 403194u;
+
+        /// <summary>方案二</summary>
+        public const uint UI_PET_0120 = 403195u;
+
+        /// <summary>方案三</summary>
+        public const uint UI_PET_0121 = 403196u;
+
+        /// <summary>{0} · {1} · {2}点</summary>
+        public const uint UI_PET_0122 = 403197u;
+
+        /// <summary>重试确认方案</summary>
+        public const uint UI_PET_0123 = 403198u;
+
+        /// <summary>用途 {0} ▼</summary>
+        public const uint UI_PET_0124 = 403199u;
+
+        /// <summary>已保存投入</summary>
+        public const uint UI_PET_0125 = 403200u;
+
+        /// <summary>效果 / 详情</summary>
+        public const uint UI_PET_0126 = 403201u;
+
+        /// <summary> · 未开放</summary>
+        public const uint UI_PET_0127 = 403202u;
+
+        /// <summary>各方向共用条目点。</summary>
+        public const uint UI_PET_0128 = 403203u;
+
+        /// <summary>一键清零</summary>
+        public const uint UI_PET_0129 = 403204u;
+
+        /// <summary>重试保存</summary>
+        public const uint UI_PET_0130 = 403205u;
+
+        /// <summary>已恢复服务器当前条目分配。</summary>
+        public const uint UI_PET_0131 = 403206u;
+
+        /// <summary>{0}用途</summary>
+        public const uint UI_PET_0132 = 403207u;
+
+        /// <summary>正在确认上次方案操作…</summary>
+        public const uint UI_PET_0133 = 403208u;
+
+        /// <summary>正在切换至{0}…</summary>
+        public const uint UI_PET_0134 = 403209u;
+
+        /// <summary>正在更新方案用途标签…</summary>
+        public const uint UI_PET_0135 = 403210u;
+
+        /// <summary>上次方案操作已确认。</summary>
+        public const uint UI_PET_0136 = 403211u;
+
+        /// <summary>已切换至{0}。</summary>
+        public const uint UI_PET_0137 = 403212u;
+
+        /// <summary>{0}用途已更新为「{1}」。</summary>
+        public const uint UI_PET_0138 = 403213u;
+
+        /// <summary>切换方案未成功，请重试。</summary>
+        public const uint UI_PET_0139 = 403214u;
+
+        /// <summary>正在清零当前方案条目点…</summary>
+        public const uint UI_PET_0140 = 403215u;
+
+        /// <summary>可调整的条目点已清零，旧规则的条目点由服务器保留。</summary>
+        public const uint UI_PET_0141 = 403216u;
+
+        /// <summary>已免费清零当前方案条目点。</summary>
+        public const uint UI_PET_0142 = 403217u;
+
+        /// <summary>清零未成功，请重试。</summary>
+        public const uint UI_PET_0143 = 403218u;
+
+        /// <summary>单项上限 {0} 点    每点 +{1:0.##}{2}    已保存 {3} 点</summary>
+        public const uint UI_PET_0144 = 403219u;
+
+        /// <summary>已恢复当前分配。</summary>
+        public const uint UI_PET_0145 = 403220u;
+
+        /// <summary>正在获取服务器收益预览…</summary>
+        public const uint UI_PET_0146 = 403221u;
+
+        /// <summary>预览已同步；确认保存后生效。</summary>
+        public const uint UI_PET_0147 = 403222u;
+
+        /// <summary>正在保存条目分配…</summary>
+        public const uint UI_PET_0148 = 403223u;
+
+        /// <summary>条目分配已保存。</summary>
+        public const uint UI_PET_0149 = 403224u;
+
+        /// <summary>保存未成功，草稿已保留。</summary>
+        public const uint UI_PET_0150 = 403225u;
+
+        /// <summary>总点数 {0}     已用 {1}     剩余 {2}</summary>
+        public const uint UI_PET_0151 = 403226u;
+
+        /// <summary>预览 —</summary>
+        public const uint UI_PET_0152 = 403227u;
+
+        /// <summary>百分点</summary>
+        public const uint UI_PET_0153 = 403228u;
+
+        /// <summary>上次条目方案操作尚未确认，可点击「重试确认方案」。</summary>
+        public const uint UI_PET_0154 = 403229u;
+
+        /// <summary>条目状态或规则已变化，草稿未覆盖服务器；请恢复当前分配后重新调整。</summary>
+        public const uint UI_PET_0155 = 403230u;
+
+        /// <summary>宝宝技能</summary>
+        public const uint UI_PET_0156 = 403231u;
+
+        /// <summary>主动攻击</summary>
+        public const uint UI_PET_0157 = 403232u;
+
+        /// <summary>正在同步技能…</summary>
+        public const uint UI_PET_0158 = 403233u;
+
+        /// <summary>技能尚未同步，请刷新</summary>
+        public const uint UI_PET_0159 = 403234u;
+
+        /// <summary>此分类暂无技能</summary>
+        public const uint UI_PET_0160 = 403235u;
+
+        /// <summary>选择技能查看详情</summary>
+        public const uint UI_PET_0161 = 403236u;
+
+        /// <summary>技能信息尚未同步 —</summary>
+        public const uint UI_PET_0162 = 403237u;
+
+        /// <summary>每回合合计选择一招</summary>
+        public const uint UI_PET_0163 = 403238u;
+
+        /// <summary>类别：</summary>
+        public const uint UI_PET_0164 = 403239u;
+
+        /// <summary>主要效果：</summary>
+        public const uint UI_PET_0165 = 403240u;
+
+        /// <summary>目标：</summary>
+        public const uint UI_PET_0166 = 403241u;
+
+        /// <summary>无消耗</summary>
+        public const uint UI_PET_0167 = 403242u;
+
+        /// <summary>{0:0.##}% 法力</summary>
+        public const uint UI_PET_0168 = 403243u;
+
+        /// <summary>等级：{0}/{1}    耗蓝：{2} 冷却：{3} 回合    持续：{4}</summary>
+        public const uint UI_PET_0169 = 403244u;
+
+        /// <summary>已达当前可修习上限</summary>
+        public const uint UI_PET_0170 = 403245u;
+
+        /// <summary>下一级：{0} 银两 · 持有 {1}</summary>
+        public const uint UI_PET_0171 = 403246u;
+
+        /// <summary>修习一次</summary>
+        public const uint UI_PET_0172 = 403247u;
+
+        /// <summary>修习十次</summary>
+        public const uint UI_PET_0173 = 403248u;
+
+        /// <summary>携带数量：—</summary>
+        public const uint UI_PET_0174 = 403249u;
+
+        /// <summary>暂无宝宝 获得宝宝后可在此查看与培养</summary>
+        public const uint UI_PET_0175 = 403250u;
+
+        /// <summary>培养说明</summary>
+        public const uint UI_PET_0176 = 403251u;
+
+        /// <summary>编 队</summary>
+        public const uint UI_PET_0177 = 403252u;
+
+        /// <summary>出 战</summary>
+        public const uint UI_PET_0178 = 403253u;
+
+        /// <summary>成长率 —</summary>
+        public const uint UI_PET_0179 = 403254u;
+
+        /// <summary>属 性 点</summary>
+        public const uint UI_PET_0180 = 403255u;
+
+        /// <summary>未分配　—</summary>
+        public const uint UI_PET_0181 = 403256u;
+
+        /// <summary>一键洗点</summary>
+        public const uint UI_PET_0182 = 403257u;
+
+        /// <summary>抗 性</summary>
+        public const uint UI_PET_0183 = 403258u;
+
+        /// <summary>抗性培养暂未开放。</summary>
+        public const uint UI_PET_0184 = 403259u;
+
+        /// <summary>商店</summary>
+        public const uint UI_PET_0185 = 403260u;
+
+        /// <summary>图鉴</summary>
+        public const uint UI_PET_0186 = 403261u;
+
+        /// <summary>暂未开放。</summary>
+        public const uint UI_PET_0187 = 403262u;
+
+        /// <summary>请先选择一只宝宝。</summary>
+        public const uint UI_PET_0188 = 403263u;
+
+        /// <summary>有未确认的加点，请先确认或重置。</summary>
+        public const uint UI_PET_0189 = 403264u;
+
+        /// <summary>请先等待宝宝列表加载完成。</summary>
+        public const uint UI_PET_0190 = 403265u;
+
+        /// <summary>请先完成正在处理的宝宝操作。</summary>
+        public const uint UI_PET_0191 = 403266u;
+
+        /// <summary>宝宝携带数量已满。</summary>
+        public const uint UI_PET_0192 = 403267u;
+
+        /// <summary>当前无法进入野外捕捉，请先结束匹配或战斗。</summary>
+        public const uint UI_PET_0193 = 403268u;
+
+        /// <summary>购买成功，已选中宝宝，点击「出战」即可参战。</summary>
+        public const uint UI_PET_0194 = 403269u;
+
+        /// <summary>灵宠编队快捷预设（免费 2 套 + 轻享卡赠 1 套 + 可永久扩至 5 套）</summary>
+        public const uint UI_PET_0195 = 403270u;
+
+        /// <summary>关 闭</summary>
+        public const uint UI_PET_0196 = 403271u;
+
+        /// <summary>未解锁槽位（永久扩容 60 真实灵石，零战力）</summary>
+        public const uint UI_PET_0197 = 403272u;
+
+        /// <summary>已编入 {0} 只灵宠（首发 #{1}）</summary>
+        public const uint UI_PET_0198 = 403273u;
+
+        /// <summary>轻享卡期赠槽 · 暂无预设</summary>
+        public const uint UI_PET_0199 = 403274u;
+
+        /// <summary>空闲预设槽 · 可一键保存当前选中灵宠</summary>
+        public const uint UI_PET_0200 = 403275u;
+
+        /// <summary>编队 {0} · {1}</summary>
+        public const uint UI_PET_0201 = 403276u;
+
+        /// <summary>保存当前宠</summary>
+        public const uint UI_PET_0202 = 403277u;
+
+        /// <summary>请先在左侧选择一只宝宝。</summary>
+        public const uint UI_PET_0203 = 403278u;
+
+        /// <summary>切首发参战</summary>
+        public const uint UI_PET_0204 = 403279u;
+
+        /// <summary>该编队尚未保存灵宠。</summary>
+        public const uint UI_PET_0205 = 403280u;
+
+        /// <summary>永久解锁 (60灵石)</summary>
+        public const uint UI_PET_0206 = 403281u;
+
+        /// <summary>幻 化</summary>
+        public const uint UI_PET_0207 = 403282u;
+
+        /// <summary>输入宝宝新名字</summary>
+        public const uint UI_PET_0208 = 403283u;
+
+        /// <summary>{0}　等级 {1}　成长率 {2:0.##}% </summary>
+        public const uint UI_PET_0209 = 403284u;
+
+        /// <summary> 加点先预分配，确认后生效；重置撤回本次预分配，一键洗点重置已分配点数。</summary>
+        public const uint UI_PET_0210 = 403285u;
+
+        /// <summary>改名 · {0} 银两</summary>
+        public const uint UI_PET_0211 = 403286u;
+
+        /// <summary>宝宝名字不能为空。</summary>
+        public const uint UI_PET_0212 = 403287u;
+
+        /// <summary>正在修改宝宝名字…</summary>
+        public const uint UI_PET_0213 = 403288u;
+
+        /// <summary>已撤销本次预分配。</summary>
+        public const uint UI_PET_0214 = 403289u;
+
+        /// <summary>已领取并选中宝宝，点击「出战」即可随行参战。</summary>
+        public const uint UI_PET_0215 = 403290u;
+
+        /// <summary>携带数量：{0}/{1}</summary>
+        public const uint UI_PET_0216 = 403291u;
+
+        /// <summary>成长 {0:0.##}%</summary>
+        public const uint UI_PET_0217 = 403292u;
+
+        /// <summary>等级　{0}</summary>
+        public const uint UI_PET_0218 = 403293u;
+
+        /// <summary>成长率　{0:0.##}%</summary>
+        public const uint UI_PET_0219 = 403294u;
+
+        /// <summary>未分配　{0}　&lt;color=#2685B2&gt;预分配 +{1}&lt;/color&gt;</summary>
+        public const uint UI_PET_0220 = 403295u;
+
+        /// <summary>未分配　{0}</summary>
+        public const uint UI_PET_0221 = 403296u;
+
+        /// <summary>洗点 · {0} 银两</summary>
+        public const uint UI_PET_0222 = 403297u;
+
+        /// <summary>收 回</summary>
+        public const uint UI_PET_0223 = 403298u;
+
+        /// <summary>尚未进入游戏，无法领取宝宝。</summary>
+        public const uint UI_PET_0224 = 403299u;
+
+        /// <summary>有未确认的加点，请先「确认加点」或「重置」。</summary>
+        public const uint UI_PET_0225 = 403300u;
+
+        /// <summary>该形象暂未配置可领取的宝宝。</summary>
+        public const uint UI_PET_0226 = 403301u;
+
+        /// <summary>可携带的宝宝数量已达上限。</summary>
+        public const uint UI_PET_0227 = 403302u;
+
+        /// <summary>已选中已有宝宝，点击「出战」即可随行参战。</summary>
+        public const uint UI_PET_0228 = 403303u;
+
+        /// <summary>正在领取宝宝，等待服务器确认…</summary>
+        public const uint UI_PET_0229 = 403304u;
+
+        /// <summary>{0}(资质 {1:0.##}%)</summary>
+        public const uint UI_PET_0230 = 403305u;
+
+        /// <summary>有未确认的加点,请先「确认加点」或「重置」。</summary>
+        public const uint UI_PET_0231 = 403306u;
+
+        /// <summary>宝宝模块未就绪</summary>
+        public const uint UI_PET_0232 = 403307u;
+
+        /// <summary>请先选中一只宝宝。</summary>
+        public const uint UI_PET_0233 = 403308u;
+
+        /// <summary>正在收回…</summary>
+        public const uint UI_PET_0234 = 403309u;
+
+        /// <summary>正在出战…</summary>
+        public const uint UI_PET_0235 = 403310u;
+
+        /// <summary>已请求洗点,等待服务器确认…</summary>
+        public const uint UI_PET_0236 = 403311u;
+
+        /// <summary>携带 — / —</summary>
+        public const uint UI_PET_0237 = 403312u;
+
+        /// <summary>携带 {0} / {1}</summary>
+        public const uint UI_PET_0238 = 403313u;
+
+        /// <summary>未选择宝宝</summary>
+        public const uint UI_PET_0239 = 403314u;
+
+        /// <summary>剩余属性点 &lt;size=46.4&gt;&lt;color=#267759&gt;{0}&lt;/color&gt;&lt;/size&gt;</summary>
+        public const uint UI_PET_0240 = 403315u;
+
+        /// <summary>培养方向</summary>
+        public const uint UI_PET_0241 = 403316u;
+
+        /// <summary>与灵同行，山海不远</summary>
+        public const uint UI_PET_0242 = 403317u;
+
+        /// <summary>— 只灵宠</summary>
+        public const uint UI_PET_0243 = 403318u;
+
+        /// <summary>{0} 只灵宠</summary>
+        public const uint UI_PET_0244 = 403319u;
+
+        /// <summary>山海相伴，灵契同心</summary>
+        public const uint UI_PET_0245 = 403320u;
+
+        /// <summary>拖动滑杆或使用加减号分配；确认后提交服务器。重置撤销未确认加点，洗点规则以服务器为准。</summary>
+        public const uint UI_PET_0246 = 403321u;
+
+        /// <summary>宠物商店</summary>
+        public const uint UI_PET_0247 = 403322u;
+
+        /// <summary>请选择宝宝</summary>
+        public const uint UI_PET_0248 = 403323u;
+
+        /// <summary>银两　—</summary>
+        public const uint UI_PET_0249 = 403324u;
+
+        /// <summary>银两　{0:N0}</summary>
+        public const uint UI_PET_0250 = 403325u;
+
+        /// <summary>{0}　{1:N0} 银两　{2}级</summary>
+        public const uint UI_PET_0251 = 403326u;
+
+        /// <summary>当前没有在售宝宝</summary>
+        public const uint UI_PET_0252 = 403327u;
+
+        /// <summary>{0} {1} 携带等级　{2}级 价格　{3:N0} 银两</summary>
+        public const uint UI_PET_0253 = 403328u;
+
+        /// <summary>正在确认购买…</summary>
+        public const uint UI_PET_0254 = 403329u;
+
+        /// <summary>重试上次购买</summary>
+        public const uint UI_PET_0255 = 403330u;
+
+        /// <summary>确认购买　{0:N0} 银两</summary>
+        public const uint UI_PET_0256 = 403331u;
+
+        /// <summary>宠物模块尚未就绪</summary>
+        public const uint UI_PET_0257 = 403332u;
+
+        /// <summary>正在读取商店…</summary>
+        public const uint UI_PET_0258 = 403333u;
+
+        /// <summary>请确认宝宝和价格，再次点击购买。</summary>
+        public const uint UI_PET_0259 = 403334u;
+
+        /// <summary>购买后可回到宝宝列表选择出战。</summary>
+        public const uint UI_PET_0260 = 403335u;
+
+
+        // ── Ui_QdaoCoreFidelityArt ──
+
+        /// <summary>国</summary>
+        public const uint UI_QDAOCOREFIDELITYART_0001 = 403336u;
+
+
+        // ── Ui_QdaoServerSelectViewAccountSession ──
+
+        /// <summary>保持登录（公用电脑请勿勾选）</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWACCOUNTSESSION_0001 = 403337u;
+
+        /// <summary>退出登录</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWACCOUNTSESSION_0002 = 403338u;
+
+        /// <summary>最近登录账号</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWACCOUNTSESSION_0003 = 403339u;
+
+        /// <summary>已保持登录</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWACCOUNTSESSION_0004 = 403340u;
+
+        /// <summary>仅存脱敏展示记录，绝不保存密码</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWACCOUNTSESSION_0005 = 403341u;
+
+        /// <summary>已保持登录：{0} · {1}（点击进入游戏直接登录）</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWACCOUNTSESSION_0006 = 403342u;
+
+        /// <summary>已关闭保持登录，本机免登凭据已清除</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWACCOUNTSESSION_0007 = 403343u;
+
+        /// <summary>已退出登录，本机免登凭据已清除</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWACCOUNTSESSION_0008 = 403344u;
+
+        /// <summary>已填入账号，请输入密码登录</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWACCOUNTSESSION_0009 = 403345u;
+
+        /// <summary>已删除该账号记录</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWACCOUNTSESSION_0010 = 403346u;
+
+
+        // ── Ui_QdaoServerSelectView ──
+
+        /// <summary>最近登录</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0001 = 403347u;
+
+        /// <summary>推荐服务器</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0002 = 403348u;
+
+        /// <summary>全部区服</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0003 = 403349u;
+
+        /// <summary>推荐</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0004 = 403350u;
+
+        /// <summary>新服</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0005 = 403351u;
+
+        /// <summary>维护</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0006 = 403352u;
+
+        /// <summary>正在获取区服列表…</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0007 = 403353u;
+
+        /// <summary>请输入账号和密码</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0008 = 403354u;
+
+        /// <summary>青云一服</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0009 = 403355u;
+
+        /// <summary>蓬莱二服</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0010 = 403356u;
+
+        /// <summary>昆仑三服</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0011 = 403357u;
+
+        /// <summary>太和四服</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0012 = 403358u;
+
+        /// <summary>玉虚五服</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0013 = 403359u;
+
+        /// <summary>灵溪六服</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0014 = 403360u;
+
+        /// <summary>云梦七服</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0015 = 403361u;
+
+        /// <summary>天清八服</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0016 = 403362u;
+
+        /// <summary>暂无可用区服</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0017 = 403363u;
+
+        /// <summary>获取区服列表失败,请点刷新重试</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0018 = 403364u;
+
+        /// <summary>排队中… 第 {0} 位 / 共 {1} 人</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0019 = 403365u;
+
+        /// <summary>与服务器的连接已断开</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0020 = 403366u;
+
+        /// <summary>已选择：{0}</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0021 = 403367u;
+
+        /// <summary>正在刷新区服列表…</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0022 = 403368u;
+
+        /// <summary>正在进入中,请稍候…</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0023 = 403369u;
+
+        /// <summary>正在获取区服列表，请稍候…</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0024 = 403370u;
+
+        /// <summary>请先选择区服</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0025 = 403371u;
+
+        /// <summary>该区服尚未开放{0}</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0026 = 403372u;
+
+        /// <summary>请输入账号</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0027 = 403373u;
+
+        /// <summary>请输入密码</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0028 = 403374u;
+
+        /// <summary>账号注销中</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0029 = 403375u;
+
+        /// <summary>账号将于{0}完成注销，冷静期内可撤销。</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0030 = 403376u;
+
+        /// <summary>撤销注销</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0031 = 403377u;
+
+        /// <summary>退出</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0032 = 403378u;
+
+        /// <summary>账号注销正在执行，已无法撤销。</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0033 = 403379u;
+
+        /// <summary>正在撤销注销…</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0034 = 403380u;
+
+        /// <summary>已撤销注销</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0035 = 403381u;
+
+        /// <summary>账号已恢复正常，请再次点击进入游戏。</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0036 = 403382u;
+
+        /// <summary>无法撤销</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0037 = 403383u;
+
+        /// <summary>账号注销已在执行，无法撤销。</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0038 = 403384u;
+
+        /// <summary>登录已失效，请重新登录后再撤销。</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0039 = 403385u;
+
+        /// <summary>操作过于频繁，请稍后重试。</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0040 = 403386u;
+
+        /// <summary>提示</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0041 = 403387u;
+
+        /// <summary>你之前的账号已于{0}注销完成，现在登录的是新账号。</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0042 = 403388u;
+
+        /// <summary>正在等待授权…</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0043 = 403389u;
+
+        /// <summary>暂时无法获取服务器 点击刷新重试</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0044 = 403390u;
+
+        /// <summary>没有匹配的服务器 请修改搜索或切换分类</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0045 = 403391u;
+
+        /// <summary> · 已选择</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0046 = 403392u;
+
+        /// <summary>当前选择：请选择区服</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0047 = 403393u;
+
+        /// <summary>当前选择：{0}</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0048 = 403394u;
+
+        /// <summary>最近登录：{0}</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0049 = 403395u;
+
+        /// <summary>进入中…</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0050 = 403396u;
+
+        /// <summary>进入选角</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0051 = 403397u;
+
+        /// <summary>{0}区</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0052 = 403398u;
+
+        /// <summary>{0}区·{1}</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0053 = 403399u;
+
+        /// <summary>,{0:MM-dd HH:mm} 开服</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0054 = 403400u;
+
+        /// <summary>维护中</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0055 = 403401u;
+
+        /// <summary>未开放{0}</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0056 = 403402u;
+
+        /// <summary>暂停创角</summary>
+        public const uint UI_QDAOSERVERSELECTVIEW_0057 = 403403u;
+
+
+        // ── Ui_QdaoServerSelectViewLoginUtilities ──
+
+        /// <summary> 如需同时解除 Apple 授权，可在 设置 &gt; Apple ID &gt; 使用 Apple 登录 中移除本游戏。</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0001 = 403404u;
+
+        /// <summary>游戏公告</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0002 = 403405u;
+
+        /// <summary>游戏设置</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0003 = 403406u;
+
+        /// <summary>声音音量</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0004 = 403407u;
+
+        /// <summary>全屏显示</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0005 = 403408u;
+
+        /// <summary>账号管理</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0006 = 403409u;
+
+        /// <summary>注销账号</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0007 = 403410u;
+
+        /// <summary>完成</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0008 = 403411u;
+
+        /// <summary>我已阅读并了解以上说明</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0009 = 403412u;
+
+        /// <summary>确认注销</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0010 = 403413u;
+
+        /// <summary>暂无公告</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0011 = 403414u;
+
+        /// <summary>请重新输入账号和密码以确认注销</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0012 = 403415u;
+
+        /// <summary>验证账号以注销</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0013 = 403416u;
+
+        /// <summary>正在提交注销申请…</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0014 = 403417u;
+
+        /// <summary>注销申请已提交</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0015 = 403418u;
+
+        /// <summary>已申请注销，将于{0}完成。冷静期内重新登录可以撤销。</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0016 = 403419u;
+
+        /// <summary>暂时无法注销</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0017 = 403420u;
+
+        /// <summary>请先处理以下事项再申请： </summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0018 = 403421u;
+
+        /// <summary>授权已失效，请重新授权。</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0019 = 403422u;
+
+        /// <summary>登录凭证已失效，请重新验证。</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0020 = 403423u;
+
+        /// <summary>重新授权</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0021 = 403424u;
+
+        /// <summary>账号注销已在执行中。</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0022 = 403425u;
+
+
+        // ── Ui_QdaoServerSelectViewPassport ──
+
+        /// <summary>支持邮箱注册、登录与找回密码</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWPASSPORT_0001 = 403426u;
+
+        /// <summary>官方账号登录 / 注册</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWPASSPORT_0002 = 403427u;
+
+        /// <summary>通行证授权中</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWPASSPORT_0003 = 403428u;
+
+        /// <summary>已在浏览器打开官方通行证，请在浏览器完成注册或登录后返回游戏。</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWPASSPORT_0004 = 403429u;
+
+        /// <summary>重新打开页面</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWPASSPORT_0005 = 403430u;
+
+        /// <summary>取消授权</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWPASSPORT_0006 = 403431u;
+
+        /// <summary>授权未完成</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWPASSPORT_0007 = 403432u;
+
+
+        // ── Ui_QdaoServerSelectViewPrivacy ──
+
+        /// <summary>需要同意《用户协议》和《隐私政策》才能注册、登录和进行游戏。你可以先阅读完整内容再决定；仍不同意请点击「退出游戏」。</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWPRIVACY_0001 = 403433u;
+
+        /// <summary>用户协议与隐私政策</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWPRIVACY_0002 = 403434u;
+
+        /// <summary>阅读《用户协议》</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWPRIVACY_0003 = 403435u;
+
+        /// <summary>阅读《隐私政策》</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWPRIVACY_0004 = 403436u;
+
+        /// <summary>不同意</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWPRIVACY_0005 = 403437u;
+
+        /// <summary>同意并继续</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWPRIVACY_0006 = 403438u;
+
+        /// <summary>用户协议</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWPRIVACY_0007 = 403439u;
+
+        /// <summary>隐私政策</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWPRIVACY_0008 = 403440u;
+
+        /// <summary>这个包没有配置《{0}》的地址</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWPRIVACY_0009 = 403441u;
+
+        /// <summary>退出游戏</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWPRIVACY_0010 = 403442u;
+
+
+        // ── Ui_QdaoServerSelectViewRealName ──
+
+        /// <summary>真实姓名</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWREALNAME_0001 = 403443u;
+
+        /// <summary>身份证号</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWREALNAME_0002 = 403444u;
+
+        /// <summary>（信息仅用于国家网络游戏防沉迷实名认证）</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWREALNAME_0003 = 403445u;
+
+        /// <summary>请输入真实姓名</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWREALNAME_0004 = 403446u;
+
+        /// <summary>请输入18位身份证号</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWREALNAME_0005 = 403447u;
+
+        /// <summary>正在实名认证…</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWREALNAME_0006 = 403448u;
+
+
+        // ── Ui_QdaoServerSelectViewVisuals ──
+
+        /// <summary>账号登录</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWVISUALS_0001 = 403449u;
+
+        /// <summary>登录</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWVISUALS_0002 = 403450u;
+
+        /// <summary>选择服务器</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWVISUALS_0003 = 403451u;
+
+        /// <summary>进入游戏</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWVISUALS_0004 = 403452u;
+
+        /// <summary>切换账号</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWVISUALS_0005 = 403453u;
+
+        /// <summary>搜索服务器</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWVISUALS_0006 = 403454u;
+
+        /// <summary>新服推荐</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWVISUALS_0007 = 403455u;
+
+        /// <summary>账号</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWVISUALS_0008 = 403456u;
+
+        /// <summary>密码</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWVISUALS_0009 = 403457u;
+
+        /// <summary>通过 Apple 登录</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWVISUALS_0010 = 403458u;
+
+        /// <summary>使用 Google 账号登录</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWVISUALS_0011 = 403459u;
+
+        /// <summary>请选择登录方式或输入账号密码</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWVISUALS_0012 = 403460u;
+
+
+        // ── Ui_Ranked ──
+
+        /// <summary>论剑结算</summary>
+        public const uint UI_RANKED_0001 = 403461u;
+
+        /// <summary>积分待确认</summary>
+        public const uint UI_RANKED_0002 = 403462u;
+
+        /// <summary>体面认输（不计逃跑）</summary>
+        public const uint UI_RANKED_0003 = 403463u;
+
+        /// <summary>等待权威落账…</summary>
+        public const uint UI_RANKED_0004 = 403464u;
+
+        /// <summary>积分待确认，正在等待服务端权威结算结果</summary>
+        public const uint UI_RANKED_0005 = 403465u;
+
+        /// <summary>刷新确认</summary>
+        public const uint UI_RANKED_0006 = 403466u;
+
+        /// <summary>本局复盘</summary>
+        public const uint UI_RANKED_0007 = 403467u;
+
+        /// <summary>本季有效场次</summary>
+        public const uint UI_RANKED_0008 = 403468u;
+
+        /// <summary>赛季展示权益（仅展示）</summary>
+        public const uint UI_RANKED_0009 = 403469u;
+
+        /// <summary>材料自选额度</summary>
+        public const uint UI_RANKED_0010 = 403470u;
+
+        /// <summary>前往领取材料</summary>
+        public const uint UI_RANKED_0011 = 403471u;
+
+        /// <summary>同规模再排</summary>
+        public const uint UI_RANKED_0012 = 403472u;
+
+        /// <summary>不服再战</summary>
+        public const uint UI_RANKED_0013 = 403473u;
+
+        /// <summary>已发再战</summary>
+        public const uint UI_RANKED_0014 = 403474u;
+
+        /// <summary>{0}V{1} 同规模再排</summary>
+        public const uint UI_RANKED_0015 = 403475u;
+
+        /// <summary> · 重登补弹</summary>
+        public const uint UI_RANKED_0016 = 403476u;
+
+        /// <summary> · 体面认输（不计逃跑）</summary>
+        public const uint UI_RANKED_0017 = 403477u;
+
+        /// <summary>论剑 {0}V{1} · 共 {2} 回合 · 对局 #{3}{4}{5}</summary>
+        public const uint UI_RANKED_0018 = 403478u;
+
+        /// <summary>徽记 · {0}</summary>
+        public const uint UI_RANKED_0019 = 403479u;
+
+        /// <summary>总伤害：{0:N0} </summary>
+        public const uint UI_RANKED_0020 = 403480u;
+
+        /// <summary>凝锋主目标：{0:N0} </summary>
+        public const uint UI_RANKED_0021 = 403481u;
+
+        /// <summary>疗盾支援：{0:N0} </summary>
+        public const uint UI_RANKED_0022 = 403482u;
+
+        /// <summary>控驱：{0} 次  ·  承伤：{1:N0}</summary>
+        public const uint UI_RANKED_0023 = 403483u;
+
+        /// <summary>本局作废（无扣分、无消耗、不计场次）</summary>
+        public const uint UI_RANKED_0024 = 403484u;
+
+        /// <summary>节点故障或对局异常中止，本局已作废。 所有角色积分、有效场次、永久宠物与背包资产均无任何变动。</summary>
+        public const uint UI_RANKED_0025 = 403485u;
+
+        /// <summary>零回合结束（不计分、不计场次）</summary>
+        public const uint UI_RANKED_0026 = 403486u;
+
+        /// <summary>0 回合不计分</summary>
+        public const uint UI_RANKED_0027 = 403487u;
+
+        /// <summary>本局未发生有效回合，不产生积分变化与赛季场次进度。</summary>
+        public const uint UI_RANKED_0028 = 403488u;
+
+        /// <summary>权威积分已确认 · 体面认输（不计逃跑）</summary>
+        public const uint UI_RANKED_0029 = 403489u;
+
+        /// <summary>权威积分已确认</summary>
+        public const uint UI_RANKED_0030 = 403490u;
+
+        /// <summary> · 本季首次亮段上榜！</summary>
+        public const uint UI_RANKED_0031 = 403491u;
+
+        /// <summary> （逃离对局：照常计分，不计有效参与场次）</summary>
+        public const uint UI_RANKED_0032 = 403492u;
+
+        /// <summary> （体面认输：按正常战败结算，不计逃跑惩罚）</summary>
+        public const uint UI_RANKED_0033 = 403493u;
+
+        /// <summary> （未满足有效参与条件：不计赛季有效场次）</summary>
+        public const uint UI_RANKED_0034 = 403494u;
+
+        /// <summary>积分：{0}  →  {1}（{2}）{3}{4}</summary>
+        public const uint UI_RANKED_0035 = 403495u;
+
+        /// <summary>积分待确认（查询权威落账中…）</summary>
+        public const uint UI_RANKED_0036 = 403496u;
+
+        /// <summary>战斗已结束，正在等待权威排位服确认本次积分、段位与赛季场次。</summary>
+        public const uint UI_RANKED_0037 = 403497u;
+
+        /// <summary>权威积分尚未确认（{0}）。可点击刷新重试，或返回大厅稍后查看。</summary>
+        public const uint UI_RANKED_0038 = 403498u;
+
+        /// <summary>作废不计</summary>
+        public const uint UI_RANKED_0039 = 403499u;
+
+        /// <summary>作废对局不计入 4 / 8 / 12 场赛季进度与 6 胜锋芒称号。</summary>
+        public const uint UI_RANKED_0040 = 403500u;
+
+        /// <summary>本局解锁「锋芒」永久称号！</summary>
+        public const uint UI_RANKED_0041 = 403501u;
+
+        /// <summary>{0} / 12 场</summary>
+        public const uint UI_RANKED_0042 = 403502u;
+
+        /// <summary>本局已计入 · {0}</summary>
+        public const uint UI_RANKED_0043 = 403503u;
+
+        /// <summary>本局未计入有效场次（未达有效参与标准或逃离）。</summary>
+        public const uint UI_RANKED_0044 = 403504u;
+
+        /// <summary>场次待确认</summary>
+        public const uint UI_RANKED_0045 = 403505u;
+
+        /// <summary>等待排位服确认本局有效参与、累计场次与 6 胜进度。</summary>
+        public const uint UI_RANKED_0046 = 403506u;
+
+        /// <summary>无权益变动</summary>
+        public const uint UI_RANKED_0047 = 403507u;
+
+        /// <summary>永久展示外观由 4 / 8 / 12 场与 6 胜锋芒里程碑解锁。</summary>
+        public const uint UI_RANKED_0048 = 403508u;
+
+        /// <summary>新取得：</summary>
+        public const uint UI_RANKED_0049 = 403509u;
+
+        /// <summary>已永久发放至「已获外观」，可随时佩戴或隐藏（非打造材料）。</summary>
+        public const uint UI_RANKED_0050 = 403510u;
+
+        /// <summary>暂无新解锁</summary>
+        public const uint UI_RANKED_0051 = 403511u;
+
+        /// <summary>（含 6 胜「锋芒」永久称号）。</summary>
+        public const uint UI_RANKED_0052 = 403512u;
+
+        /// <summary>权益待确认</summary>
+        public const uint UI_RANKED_0053 = 403513u;
+
+        /// <summary>确认场次后自动发放对应永久展示外观与称号。</summary>
+        public const uint UI_RANKED_0054 = 403514u;
+
+        /// <summary>+0 份（作废）</summary>
+        public const uint UI_RANKED_0055 = 403515u;
+
+        /// <summary>本局作废，不增减每日材料自选额度。</summary>
+        public const uint UI_RANKED_0056 = 403516u;
+
+        /// <summary>额度待确认</summary>
+        public const uint UI_RANKED_0057 = 403517u;
+
+        /// <summary>请返回主城打开「材料自选」查看最新可领取份额。</summary>
+        public const uint UI_RANKED_0058 = 403518u;
+
+        /// <summary>+{0} 份（含 {1} 可交易）</summary>
+        public const uint UI_RANKED_0059 = 403519u;
+
+        /// <summary>+{0} 份自选额度</summary>
+        public const uint UI_RANKED_0060 = 403520u;
+
+        /// <summary>已计入材料总账（未自动入包），请走既有「材料自选」领取入包。</summary>
+        public const uint UI_RANKED_0061 = 403521u;
+
+        /// <summary>+0 份（未达有效对抗）</summary>
+        public const uint UI_RANKED_0062 = 403522u;
+
+        /// <summary>本局未达有效对抗门槛，不扣永久 660 额度；论剑积分照常结算，赛季有效场次以排位服确认为准。</summary>
+        public const uint UI_RANKED_0063 = 403523u;
+
+        /// <summary>+0 份（阶段额度已满）</summary>
+        public const uint UI_RANKED_0064 = 403524u;
+
+        /// <summary>当前阶段材料总账已满（首套 660 / 周精进池），本局积分与赛季场次照常记录。</summary>
+        public const uint UI_RANKED_0065 = 403525u;
+
+        /// <summary>本季高段位实时围观与热门配招：可围观正在激战的高段排位，或观摩回放并一键套用赛季印与首发宠。</summary>
+        public const uint UI_RANKED_0066 = 403526u;
+
+        /// <summary>论剑档案</summary>
+        public const uint UI_RANKED_0067 = 403527u;
+
+        /// <summary>排行榜服务未连接，请稍后重试。</summary>
+        public const uint UI_RANKED_0068 = 403528u;
+
+        /// <summary>上季结算中 · {0}</summary>
+        public const uint UI_RANKED_0069 = 403529u;
+
+        /// <summary>上季结算中，当前展示既有快照，封榜后切换新季榜。</summary>
+        public const uint UI_RANKED_0070 = 403530u;
+
+        /// <summary>完成 1 场有效论剑即可亮段上榜（{0}）。</summary>
+        public const uint UI_RANKED_0071 = 403531u;
+
+        /// <summary>当前展示：我的附近名次</summary>
+        public const uint UI_RANKED_0072 = 403532u;
+
+        /// <summary>当前展示：本季前 100 名（精确排名）</summary>
+        public const uint UI_RANKED_0073 = 403533u;
+
+        /// <summary>附近名次</summary>
+        public const uint UI_RANKED_0074 = 403534u;
+
+        /// <summary>第 {0} / {1} 页</summary>
+        public const uint UI_RANKED_0075 = 403535u;
+
+        /// <summary>榜外</summary>
+        public const uint UI_RANKED_0076 = 403536u;
+
+        /// <summary>未亮段</summary>
+        public const uint UI_RANKED_0077 = 403537u;
+
+        /// <summary>{0} 分 · {1}</summary>
+        public const uint UI_RANKED_0078 = 403538u;
+
+        /// <summary>暂未上榜</summary>
+        public const uint UI_RANKED_0079 = 403539u;
+
+        /// <summary>前 100</summary>
+        public const uint UI_RANKED_0080 = 403540u;
+
+        /// <summary>我的附近</summary>
+        public const uint UI_RANKED_0081 = 403541u;
+
+        /// <summary>正在读取排行榜…</summary>
+        public const uint UI_RANKED_0082 = 403542u;
+
+        /// <summary>1500 分</summary>
+        public const uint UI_RANKED_0083 = 403543u;
+
+        /// <summary>第 1 / 1 页</summary>
+        public const uint UI_RANKED_0084 = 403544u;
+
+        /// <summary>当前赛季加载中…</summary>
+        public const uint UI_RANKED_0085 = 403545u;
+
+        /// <summary>赛季荣誉与展示奖励（永久展示外观，不加任何数值）</summary>
+        public const uint UI_RANKED_0086 = 403546u;
+
+        /// <summary>宿敌账本与历届记录</summary>
+        public const uint UI_RANKED_0087 = 403547u;
+
+        /// <summary>暂无宿敌交手与已封榜赛季记录。</summary>
+        public const uint UI_RANKED_0088 = 403548u;
+
+        /// <summary>论剑档案同步中…</summary>
+        public const uint UI_RANKED_0089 = 403549u;
+
+        /// <summary>连接就绪后将显示本季段位、积分与历届记录。</summary>
+        public const uint UI_RANKED_0090 = 403550u;
+
+        /// <summary>4 场：头像纹样 · 8 场：名片底纹 · 12 场：青云玉符</summary>
+        public const uint UI_RANKED_0091 = 403551u;
+
+        /// <summary>暂无宿敌交手与历届赛季记录。</summary>
+        public const uint UI_RANKED_0092 = 403552u;
+
+        /// <summary>上季结算中</summary>
+        public const uint UI_RANKED_0093 = 403553u;
+
+        /// <summary>已封榜</summary>
+        public const uint UI_RANKED_0094 = 403554u;
+
+        /// <summary>当前：{0} {1} 分 · 最高：{2} {3} 分 </summary>
+        public const uint UI_RANKED_0095 = 403555u;
+
+        /// <summary>有效场次：{0} 场（{1} 胜 / {2} 负 / {3} 平）· 当前开放 {4} 共用积分</summary>
+        public const uint UI_RANKED_0096 = 403556u;
+
+        /// <summary>已获</summary>
+        public const uint UI_RANKED_0097 = 403557u;
+
+        /// <summary>· 4/8/12 场永久外观：头像纹样({0}) · </summary>
+        public const uint UI_RANKED_0098 = 403558u;
+
+        /// <summary>名片底纹({0}) · </summary>
+        public const uint UI_RANKED_0099 = 403559u;
+
+        /// <summary>青云玉符({0}) </summary>
+        public const uint UI_RANKED_0100 = 403560u;
+
+        /// <summary>已取得（可于已获外观佩戴）</summary>
+        public const uint UI_RANKED_0101 = 403561u;
+
+        /// <summary>· {0} 胜永久「锋芒」称号：{1} </summary>
+        public const uint UI_RANKED_0102 = 403562u;
+
+        /// <summary>已取得永久段位徽章与称号</summary>
+        public const uint UI_RANKED_0103 = 403563u;
+
+        /// <summary>赛季封榜达云章及以上永久解锁</summary>
+        public const uint UI_RANKED_0104 = 403564u;
+
+        /// <summary>· 封榜荣誉（云章 / 天枢 / 无双）：{0}</summary>
+        public const uint UI_RANKED_0105 = 403565u;
+
+        /// <summary>{0} {1}胜{2}负(可雪耻)</summary>
+        public const uint UI_RANKED_0106 = 403566u;
+
+        /// <summary>{0} {1}胜{2}负</summary>
+        public const uint UI_RANKED_0107 = 403567u;
+
+        /// <summary>本季宿敌：</summary>
+        public const uint UI_RANKED_0108 = 403568u;
+
+        /// <summary>上季结算中：正在排空终局、封榜并落发赛季荣誉。</summary>
+        public const uint UI_RANKED_0109 = 403569u;
+
+        /// <summary>本季为首测赛季，封榜后可在此查看历届榜首与个人最终名次。</summary>
+        public const uint UI_RANKED_0110 = 403570u;
+
+        /// <summary>{0}：上季结算中（封榜与奖励落账进行中）</summary>
+        public const uint UI_RANKED_0111 = 403571u;
+
+        /// <summary>{0}：榜首 {1}（{2} 分）</summary>
+        public const uint UI_RANKED_0112 = 403572u;
+
+        /// <summary>{0}：已封榜 · 本季无双榜首从缺</summary>
+        public const uint UI_RANKED_0113 = 403573u;
+
+        /// <summary>第 {0} 名</summary>
+        public const uint UI_RANKED_0114 = 403574u;
+
+        /// <summary>未上榜</summary>
+        public const uint UI_RANKED_0115 = 403575u;
+
+        /// <summary>本人上季：{0} · {1} · {2}</summary>
+        public const uint UI_RANKED_0116 = 403576u;
+
+        /// <summary>所有赛季外观仅用于展示，不提供任何战斗数值</summary>
+        public const uint UI_RANKED_0117 = 403577u;
+
+        /// <summary>主题头像纹样</summary>
+        public const uint UI_RANKED_0118 = 403578u;
+
+        /// <summary>主题名片底纹</summary>
+        public const uint UI_RANKED_0119 = 403579u;
+
+        /// <summary>永久青云玉符</summary>
+        public const uint UI_RANKED_0120 = 403580u;
+
+        /// <summary>永久「锋芒」称号</summary>
+        public const uint UI_RANKED_0121 = 403581u;
+
+        /// <summary>累计 4 场有效论剑解锁</summary>
+        public const uint UI_RANKED_0122 = 403582u;
+
+        /// <summary>累计 8 场有效论剑解锁</summary>
+        public const uint UI_RANKED_0123 = 403583u;
+
+        /// <summary>累计 12 场有效论剑解锁（支持一键隐藏）</summary>
+        public const uint UI_RANKED_0124 = 403584u;
+
+        /// <summary>累计 6 胜或封榜云章以上解锁（可佩戴）</summary>
+        public const uint UI_RANKED_0125 = 403585u;
+
+        /// <summary>未解锁</summary>
+        public const uint UI_RANKED_0126 = 403586u;
+
+        /// <summary>季末封榜荣誉（云章 / 天枢 / 无双 · 赛季结算永久颁发）</summary>
+        public const uint UI_RANKED_0127 = 403587u;
+
+        /// <summary>云章</summary>
+        public const uint UI_RANKED_0128 = 403588u;
+
+        /// <summary>天枢</summary>
+        public const uint UI_RANKED_0129 = 403589u;
+
+        /// <summary>无双</summary>
+        public const uint UI_RANKED_0130 = 403590u;
+
+        /// <summary> 荣誉</summary>
+        public const uint UI_RANKED_0131 = 403591u;
+
+        /// <summary>赛季封榜达标解锁</summary>
+        public const uint UI_RANKED_0132 = 403592u;
+
+        /// <summary>当前佩戴称号：{0}（仅展示，不加战斗数值）</summary>
+        public const uint UI_RANKED_0133 = 403593u;
+
+        /// <summary>所有赛季外观与称号仅用于展示，不提供任何战斗数值</summary>
+        public const uint UI_RANKED_0134 = 403594u;
+
+        /// <summary>取消佩戴</summary>
+        public const uint UI_RANKED_0135 = 403595u;
+
+        /// <summary>4 场解锁</summary>
+        public const uint UI_RANKED_0136 = 403596u;
+
+        /// <summary>8 场解锁</summary>
+        public const uint UI_RANKED_0137 = 403597u;
+
+        /// <summary>隐藏玉符</summary>
+        public const uint UI_RANKED_0138 = 403598u;
+
+        /// <summary>显示玉符</summary>
+        public const uint UI_RANKED_0139 = 403599u;
+
+        /// <summary>12 场解锁</summary>
+        public const uint UI_RANKED_0140 = 403600u;
+
+        /// <summary>卸下称号</summary>
+        public const uint UI_RANKED_0141 = 403601u;
+
+        /// <summary>佩戴称号</summary>
+        public const uint UI_RANKED_0142 = 403602u;
+
+        /// <summary>{0} 胜解锁</summary>
+        public const uint UI_RANKED_0143 = 403603u;
+
+        /// <summary>已获段位荣誉</summary>
+        public const uint UI_RANKED_0144 = 403604u;
+
+        /// <summary>当前段位已达标</summary>
+        public const uint UI_RANKED_0145 = 403605u;
+
+        /// <summary>封榜达标解锁</summary>
+        public const uint UI_RANKED_0146 = 403606u;
+
+        /// <summary>擂台直播 · 高段排位</summary>
+        public const uint UI_RANKED_0147 = 403607u;
+
+        /// <summary>正在查询当前高段排位激战…</summary>
+        public const uint UI_RANKED_0148 = 403608u;
+
+        /// <summary>换一场</summary>
+        public const uint UI_RANKED_0149 = 403609u;
+
+        /// <summary>实时围观</summary>
+        public const uint UI_RANKED_0150 = 403610u;
+
+        /// <summary>本赛季暂未产生高段位公开名局样本，完成正式人宠会武对局后将自动汇总热门配招。</summary>
+        public const uint UI_RANKED_0151 = 403611u;
+
+        /// <summary>观摩名局</summary>
+        public const uint UI_RANKED_0152 = 403612u;
+
+        /// <summary>一键套用</summary>
+        public const uint UI_RANKED_0153 = 403613u;
+
+        /// <summary>正在刷新当前高段排位激战…</summary>
+        public const uint UI_RANKED_0154 = 403614u;
+
+        /// <summary>当前暂无高段排位激战，可稍后刷新或先观摩下方回放</summary>
+        public const uint UI_RANKED_0155 = 403615u;
+
+        /// <summary>擂台直播 · 正在激战（{0}/{1}）</summary>
+        public const uint UI_RANKED_0156 = 403616u;
+
+        /// <summary>擂台直播 · 正在激战</summary>
+        public const uint UI_RANKED_0157 = 403617u;
+
+        /// <summary>第 {0} / {1} 页（共 {2} 套热门流派）</summary>
+        public const uint UI_RANKED_0158 = 403618u;
+
+        /// <summary>高段名家</summary>
+        public const uint UI_RANKED_0159 = 403619u;
+
+        /// <summary>论剑</summary>
+        public const uint UI_RANKED_0160 = 403620u;
+
+        /// <summary>#{0} 胜率 {1}（{2}胜/{3}场）· {4}分 {5} · {6}</summary>
+        public const uint UI_RANKED_0161 = 403621u;
+
+        /// <summary>未配印</summary>
+        public const uint UI_RANKED_0162 = 403622u;
+
+        /// <summary>未出战宠</summary>
+        public const uint UI_RANKED_0163 = 403623u;
+
+        /// <summary>赛季印：{0}   ·   首发灵宠：{1}</summary>
+        public const uint UI_RANKED_0164 = 403624u;
+
+        /// <summary>核心招式：</summary>
+        public const uint UI_RANKED_0165 = 403625u;
+
+        /// <summary>核心招式：默认流派</summary>
+        public const uint UI_RANKED_0166 = 403626u;
+
+        /// <summary>实时围观列表刷新失败，请稍后重试。</summary>
+        public const uint UI_RANKED_0167 = 403627u;
+
+        /// <summary>实时观战通道尚未就绪，请稍后再试。</summary>
+        public const uint UI_RANKED_0168 = 403628u;
+
+        /// <summary>当前已在观战中，请先退出当前观战。</summary>
+        public const uint UI_RANKED_0169 = 403629u;
+
+        /// <summary>排队或战斗中无法发起实时围观。</summary>
+        public const uint UI_RANKED_0170 = 403630u;
+
+        /// <summary>战斗通道尚未就绪，暂无法发起切磋再战</summary>
+        public const uint UI_RANKED_0171 = 403631u;
+
+        /// <summary>已向 {0} 发出不服再战切磋邀请（不计排位分），15 秒内等待应战…</summary>
+        public const uint UI_RANKED_0172 = 403632u;
+
+        /// <summary>战报回放通道尚未就绪，请稍后再试。</summary>
+        public const uint UI_RANKED_0173 = 403633u;
+
+        /// <summary>正在加载战报回放，请稍候重试。</summary>
+        public const uint UI_RANKED_0174 = 403634u;
+
+        /// <summary>已提交套用：</summary>
+        public const uint UI_RANKED_0175 = 403635u;
+
+        /// <summary>当前状态忙碌或冷却中，请稍后再试 · </summary>
+        public const uint UI_RANKED_0176 = 403636u;
+
+        /// <summary>试炼印 +{0}</summary>
+        public const uint UI_RANKED_0177 = 403637u;
+
+
+        // ── Ui_Rank ──
+
+        /// <summary>论剑榜 [K]</summary>
+        public const uint UI_RANK_0001 = 403638u;
+
+        /// <summary>PVP 匹配</summary>
+        public const uint UI_RANK_0002 = 403639u;
+
+        /// <summary>论剑榜</summary>
+        public const uint UI_RANK_0003 = 403640u;
+
+        /// <summary>全服排行 · 同分先达到者在前</summary>
+        public const uint UI_RANK_0004 = 403641u;
+
+        /// <summary>名次</summary>
+        public const uint UI_RANK_0005 = 403642u;
+
+        /// <summary>道号</summary>
+        public const uint UI_RANK_0006 = 403643u;
+
+        /// <summary>论剑评分</summary>
+        public const uint UI_RANK_0007 = 403644u;
+
+        /// <summary>最新榜</summary>
+        public const uint UI_RANK_0008 = 403645u;
+
+        /// <summary>论剑榜 · 已结算</summary>
+        public const uint UI_RANK_0009 = 403646u;
+
+        /// <summary>我的名次</summary>
+        public const uint UI_RANK_0010 = 403647u;
+
+
+        // ── Ui_Role ──
+
+        /// <summary>近战物攻</summary>
+        public const uint UI_ROLE_0001 = 403648u;
+
+        /// <summary>法术输出</summary>
+        public const uint UI_ROLE_0002 = 403649u;
+
+        /// <summary>治疗辅助</summary>
+        public const uint UI_ROLE_0003 = 403650u;
+
+        /// <summary>高速先手</summary>
+        public const uint UI_ROLE_0004 = 403651u;
+
+        /// <summary>创建后将直接进入所选区服</summary>
+        public const uint UI_ROLE_0005 = 403652u;
+
+        /// <summary>角色名包含无法显示的字</summary>
+        public const uint UI_ROLE_0006 = 403653u;
+
+        /// <summary>所选人物图片正在准备，请稍候</summary>
+        public const uint UI_ROLE_0007 = 403654u;
+
+        /// <summary>选择角色</summary>
+        public const uint UI_ROLE_0008 = 403655u;
+
+        /// <summary>角色位已满，可选择已有角色</summary>
+        public const uint UI_ROLE_0009 = 403656u;
+
+        /// <summary>创建角色</summary>
+        public const uint UI_ROLE_0010 = 403657u;
+
+        /// <summary>选择职业、性别与人物外观</summary>
+        public const uint UI_ROLE_0011 = 403658u;
+
+        /// <summary>返回选角</summary>
+        public const uint UI_ROLE_0012 = 403659u;
+
+        /// <summary>返回选服</summary>
+        public const uint UI_ROLE_0013 = 403660u;
+
+        /// <summary>人物：图片准备中（0/{0}）</summary>
+        public const uint UI_ROLE_0014 = 403661u;
+
+        /// <summary>人物：职业默认</summary>
+        public const uint UI_ROLE_0015 = 403662u;
+
+        /// <summary>人物：</summary>
+        public const uint UI_ROLE_0016 = 403663u;
+
+        /// <summary>（图片准备中）</summary>
+        public const uint UI_ROLE_0017 = 403664u;
+
+        /// <summary>人物图片正在准备，请稍候</summary>
+        public const uint UI_ROLE_0018 = 403665u;
+
+        /// <summary>所选人物图片正在准备，请稍候或选择其他人物</summary>
+        public const uint UI_ROLE_0019 = 403666u;
+
+        /// <summary>选择喜欢的人物外观</summary>
+        public const uint UI_ROLE_0020 = 403667u;
+
+        /// <summary>未命名</summary>
+        public const uint UI_ROLE_0021 = 403668u;
+
+        /// <summary>第 {0} 区</summary>
+        public const uint UI_ROLE_0022 = 403669u;
+
+        /// <summary>角色状态</summary>
+        public const uint UI_ROLE_0023 = 403670u;
+
+        /// <summary>角色编号</summary>
+        public const uint UI_ROLE_0024 = 403671u;
+
+        /// <summary>即将踏入仙境</summary>
+        public const uint UI_ROLE_0025 = 403672u;
+
+        /// <summary>性别</summary>
+        public const uint UI_ROLE_0026 = 403673u;
+
+        /// <summary>所属区服</summary>
+        public const uint UI_ROLE_0027 = 403674u;
+
+        /// <summary>＋  创建角色</summary>
+        public const uint UI_ROLE_0028 = 403675u;
+
+        /// <summary>进入仙境</summary>
+        public const uint UI_ROLE_0029 = 403676u;
+
+        /// <summary>角色名</summary>
+        public const uint UI_ROLE_0030 = 403677u;
+
+        /// <summary>角色详情</summary>
+        public const uint UI_ROLE_0031 = 403678u;
+
+        /// <summary>选择性别</summary>
+        public const uint UI_ROLE_0032 = 403679u;
+
+        /// <summary>男</summary>
+        public const uint UI_ROLE_0033 = 403680u;
+
+        /// <summary>女</summary>
+        public const uint UI_ROLE_0034 = 403681u;
+
+        /// <summary>‹ 上一人物</summary>
+        public const uint UI_ROLE_0035 = 403682u;
+
+        /// <summary>下一人物 ›</summary>
+        public const uint UI_ROLE_0036 = 403683u;
+
+        /// <summary>创建并进入</summary>
+        public const uint UI_ROLE_0037 = 403684u;
+
+        /// <summary>随机</summary>
+        public const uint UI_ROLE_0038 = 403685u;
+
+        /// <summary>无名散修</summary>
+        public const uint UI_ROLE_0039 = 403686u;
+
+        /// <summary>未设定</summary>
+        public const uint UI_ROLE_0040 = 403687u;
+
+        /// <summary>待创建</summary>
+        public const uint UI_ROLE_0041 = 403688u;
+
+
+        // ── Ui_SeasonEconomyUiArt ──
+
+        /// <summary>轮换娱乐</summary>
+        public const uint UI_SEASONECONOMYUIART_0001 = 403689u;
+
+
+        // ── Ui_SeasonV1UiArt ──
+
+        /// <summary>季</summary>
+        public const uint UI_SEASONV1UIART_0001 = 403690u;
+
+
+        // ── Ui_Skills ──
+
+        /// <summary>方案四</summary>
+        public const uint UI_SKILLS_0001 = 403691u;
+
+        /// <summary>方案五</summary>
+        public const uint UI_SKILLS_0002 = 403692u;
+
+        /// <summary>方案六</summary>
+        public const uint UI_SKILLS_0003 = 403693u;
+
+        /// <summary>方案七</summary>
+        public const uint UI_SKILLS_0004 = 403694u;
+
+        /// <summary>4力1体</summary>
+        public const uint UI_SKILLS_0005 = 403695u;
+
+        /// <summary>物理输出兼顾生存</summary>
+        public const uint UI_SKILLS_0006 = 403696u;
+
+        /// <summary>4灵1体</summary>
+        public const uint UI_SKILLS_0007 = 403697u;
+
+        /// <summary>法系清场兼顾血线</summary>
+        public const uint UI_SKILLS_0008 = 403698u;
+
+        /// <summary>3敏1体1力</summary>
+        public const uint UI_SKILLS_0009 = 403699u;
+
+        /// <summary>高速先手控场补刀</summary>
+        public const uint UI_SKILLS_0010 = 403700u;
+
+        /// <summary>2灵2体1敏</summary>
+        public const uint UI_SKILLS_0011 = 403701u;
+
+        /// <summary>辅助治疗稳定出手</summary>
+        public const uint UI_SKILLS_0012 = 403702u;
+
+        /// <summary>全敏先手</summary>
+        public const uint UI_SKILLS_0013 = 403703u;
+
+        /// <summary>极限抢速竞技压制</summary>
+        public const uint UI_SKILLS_0014 = 403704u;
+
+        /// <summary>全体抗伤</summary>
+        public const uint UI_SKILLS_0015 = 403705u;
+
+        /// <summary>高难首领极致抗压</summary>
+        public const uint UI_SKILLS_0016 = 403706u;
+
+        /// <summary>体质</summary>
+        public const uint UI_SKILLS_0017 = 403707u;
+
+        /// <summary>灵力</summary>
+        public const uint UI_SKILLS_0018 = 403708u;
+
+        /// <summary>力量</summary>
+        public const uint UI_SKILLS_0019 = 403709u;
+
+        /// <summary>敏捷</summary>
+        public const uint UI_SKILLS_0020 = 403710u;
+
+        /// <summary>属性#</summary>
+        public const uint UI_SKILLS_0021 = 403711u;
+
+        /// <summary>官方</summary>
+        public const uint UI_SKILLS_0022 = 403712u;
+
+        /// <summary>客服</summary>
+        public const uint UI_SKILLS_0023 = 403713u;
+
+        /// <summary>管理员</summary>
+        public const uint UI_SKILLS_0024 = 403714u;
+
+        /// <summary>系统消息</summary>
+        public const uint UI_SKILLS_0025 = 403715u;
+
+        /// <summary>外挂</summary>
+        public const uint UI_SKILLS_0026 = 403716u;
+
+        /// <summary>代充</summary>
+        public const uint UI_SKILLS_0027 = 403717u;
+
+        /// <summary>私服</summary>
+        public const uint UI_SKILLS_0028 = 403718u;
+
+        /// <summary>当前已有 {0} 套免租方案位，最多可额外租用 {1} 套（总计 7 套封顶）。</summary>
+        public const uint UI_SKILLS_0029 = 403719u;
+
+        /// <summary>租期内不可缩减已租套数，可扩容或到期后再按更少套数续租。</summary>
+        public const uint UI_SKILLS_0030 = 403720u;
+
+        /// <summary>单次最多叠加 {0} 天租期。</summary>
+        public const uint UI_SKILLS_0031 = 403721u;
+
+        /// <summary>请至少选择 30 天租期。</summary>
+        public const uint UI_SKILLS_0032 = 403722u;
+
+        /// <summary>请选择增加槽位套数，或选择续期天数。</summary>
+        public const uint UI_SKILLS_0033 = 403723u;
+
+        /// <summary>续期后剩余时长将超过 {0} 天上限，请选择更短续期。</summary>
+        public const uint UI_SKILLS_0034 = 403724u;
+
+        /// <summary>未开通 / 已到期</summary>
+        public const uint UI_SKILLS_0035 = 403725u;
+
+        /// <summary>剩余 {0} 天 {1} 小时</summary>
+        public const uint UI_SKILLS_0036 = 403726u;
+
+        /// <summary>剩余 {0} 小时 {1} 分</summary>
+        public const uint UI_SKILLS_0037 = 403727u;
+
+        /// <summary>剩余 {0} 分钟</summary>
+        public const uint UI_SKILLS_0038 = 403728u;
+
+        /// <summary>方案名称不可包含控制字符或尖括号。</summary>
+        public const uint UI_SKILLS_0039 = 403729u;
+
+        /// <summary>方案名称最多 {0} 个字符。</summary>
+        public const uint UI_SKILLS_0040 = 403730u;
+
+        /// <summary>方案名称不能全为空白。</summary>
+        public const uint UI_SKILLS_0041 = 403731u;
+
+        /// <summary>方案名称包含受限词语，请换一个名称。</summary>
+        public const uint UI_SKILLS_0042 = 403732u;
+
+        /// <summary>副目标：物攻最高</summary>
+        public const uint UI_SKILLS_0043 = 403733u;
+
+        /// <summary>副目标：法攻最高</summary>
+        public const uint UI_SKILLS_0044 = 403734u;
+
+        /// <summary>副目标：气血最低</summary>
+        public const uint UI_SKILLS_0045 = 403735u;
+
+        /// <summary>副目标：血线比例最低</summary>
+        public const uint UI_SKILLS_0046 = 403736u;
+
+        /// <summary>副目标：物防最低</summary>
+        public const uint UI_SKILLS_0047 = 403737u;
+
+        /// <summary>副目标：法防最低</summary>
+        public const uint UI_SKILLS_0048 = 403738u;
+
+        /// <summary>副目标：排速最低</summary>
+        public const uint UI_SKILLS_0049 = 403739u;
+
+        /// <summary>主动</summary>
+        public const uint UI_SKILLS_0050 = 403740u;
+
+        /// <summary>治疗</summary>
+        public const uint UI_SKILLS_0051 = 403741u;
+
+        /// <summary>自身</summary>
+        public const uint UI_SKILLS_0052 = 403742u;
+
+        /// <summary>友方</summary>
+        public const uint UI_SKILLS_0053 = 403743u;
+
+        /// <summary>敌方</summary>
+        public const uint UI_SKILLS_0054 = 403744u;
+
+        /// <summary>制卷手艺</summary>
+        public const uint UI_SKILLS_0055 = 403745u;
+
+        /// <summary>铸器手艺</summary>
+        public const uint UI_SKILLS_0056 = 403746u;
+
+        /// <summary>{0}：未同步</summary>
+        public const uint UI_SKILLS_0057 = 403747u;
+
+        /// <summary>额外返页率</summary>
+        public const uint UI_SKILLS_0058 = 403748u;
+
+        /// <summary>极品率</summary>
+        public const uint UI_SKILLS_0059 = 403749u;
+
+        /// <summary>卷宗信息未同步</summary>
+        public const uint UI_SKILLS_0060 = 403750u;
+
+        /// <summary>稀世绝学卷仅支持定向制书</summary>
+        public const uint UI_SKILLS_0061 = 403751u;
+
+        /// <summary>悟道残页不足（需 {0}，持有 {1}）</summary>
+        public const uint UI_SKILLS_0062 = 403752u;
+
+        /// <summary>银两不足（需 {0}，持有 {1}）</summary>
+        public const uint UI_SKILLS_0063 = 403753u;
+
+        /// <summary>稀世绝学卷请使用稀世定向制书</summary>
+        public const uint UI_SKILLS_0064 = 403754u;
+
+        /// <summary>请先在本卷宗内选择目标技能</summary>
+        public const uint UI_SKILLS_0065 = 403755u;
+
+        /// <summary>该卷宗不是稀世绝学卷</summary>
+        public const uint UI_SKILLS_0066 = 403756u;
+
+        /// <summary>请先选择要定向合成的稀世绝学</summary>
+        public const uint UI_SKILLS_0067 = 403757u;
+
+        /// <summary>绝学残卷不足（需 {0}，持有 {1}）</summary>
+        public const uint UI_SKILLS_0068 = 403758u;
+
+        /// <summary>天工秘墨不足（需 {0}，持有 {1}；可玩法长线积累或官方商城直购）</summary>
+        public const uint UI_SKILLS_0069 = 403759u;
+
+        /// <summary>卷宗 · {0}</summary>
+        public const uint UI_SKILLS_0070 = 403760u;
+
+        /// <summary> · {0} 亲手撰</summary>
+        public const uint UI_SKILLS_0071 = 403761u;
+
+        /// <summary>【背包封卷】{0}（{1} · {2}{3}）</summary>
+        public const uint UI_SKILLS_0072 = 403762u;
+
+        /// <summary>宗师·{0}</summary>
+        public const uint UI_SKILLS_0073 = 403763u;
+
+        /// <summary>专攻极品铸器</summary>
+        public const uint UI_SKILLS_0074 = 403764u;
+
+        /// <summary>专攻典籍制卷</summary>
+        public const uint UI_SKILLS_0075 = 403765u;
+
+        /// <summary>平价快单接单</summary>
+        public const uint UI_SKILLS_0076 = 403766u;
+
+        /// <summary>双绝天工名匠</summary>
+        public const uint UI_SKILLS_0077 = 403767u;
+
+        /// <summary>综合宗师</summary>
+        public const uint UI_SKILLS_0078 = 403768u;
+
+        /// <summary>铸器宗师</summary>
+        public const uint UI_SKILLS_0079 = 403769u;
+
+        /// <summary>百炼宗师</summary>
+        public const uint UI_SKILLS_0080 = 403770u;
+
+        /// <summary>天工神匠</summary>
+        public const uint UI_SKILLS_0081 = 403771u;
+
+        /// <summary>制卷宗师</summary>
+        public const uint UI_SKILLS_0082 = 403772u;
+
+        /// <summary>万卷书圣</summary>
+        public const uint UI_SKILLS_0083 = 403773u;
+
+        /// <summary>双绝天工</summary>
+        public const uint UI_SKILLS_0084 = 403774u;
+
+        /// <summary>默认宗师</summary>
+        public const uint UI_SKILLS_0085 = 403775u;
+
+        /// <summary>稀世绝学</summary>
+        public const uint UI_SKILLS_0086 = 403776u;
+
+        /// <summary>常规</summary>
+        public const uint UI_SKILLS_0087 = 403777u;
+
+        /// <summary>榜首</summary>
+        public const uint UI_SKILLS_0088 = 403778u;
+
+        /// <summary>榜眼</summary>
+        public const uint UI_SKILLS_0089 = 403779u;
+
+        /// <summary>探花</summary>
+        public const uint UI_SKILLS_0090 = 403780u;
+
+        /// <summary>暂无未读名匠代打营业战报。</summary>
+        public const uint UI_SKILLS_0091 = 403781u;
+
+        /// <summary>离线/跨线期间共接单：{0} 单</summary>
+        public const uint UI_SKILLS_0092 = 403782u;
+
+        /// <summary>产出金标极品：{0} 件  |  撰出稀世绝学：{1} 本</summary>
+        public const uint UI_SKILLS_0093 = 403783u;
+
+        /// <summary>累计税后净收益（95%）：{0} 银两（已自动寄往邮箱，随时可领）</summary>
+        public const uint UI_SKILLS_0094 = 403784u;
+
+        /// <summary>最近下单侠士：{0}</summary>
+        public const uint UI_SKILLS_0095 = 403785u;
+
+        /// <summary>新解锁零属性名匠雅号：{0}（可在摊位设置中免费佩戴）</summary>
+        public const uint UI_SKILLS_0096 = 403786u;
+
+        /// <summary>宗师#{0}</summary>
+        public const uint UI_SKILLS_0097 = 403787u;
+
+        /// <summary>【热榜{0}】</summary>
+        public const uint UI_SKILLS_0098 = 403788u;
+
+        /// <summary>★同队0费情义代打</summary>
+        public const uint UI_SKILLS_0099 = 403789u;
+
+        /// <summary>支持同队免税</summary>
+        public const uint UI_SKILLS_0100 = 403790u;
+
+        /// <summary>口碑 {0} 单 · 极品 {1} · 稀世 {2}</summary>
+        public const uint UI_SKILLS_0101 = 403791u;
+
+        /// <summary> · 近24h {0}单/{1}极品</summary>
+        public const uint UI_SKILLS_0102 = 403792u;
+
+        /// <summary>同队免费</summary>
+        public const uint UI_SKILLS_0103 = 403793u;
+
+        /// <summary>铸器({0}·{1})</summary>
+        public const uint UI_SKILLS_0104 = 403794u;
+
+        /// <summary>制卷({0}·{1})</summary>
+        public const uint UI_SKILLS_0105 = 403795u;
+
+        /// <summary>物理破阵流</summary>
+        public const uint UI_SKILLS_0106 = 403796u;
+
+        /// <summary>前期横戈速推 + 中后期愈战破甲收割</summary>
+        public const uint UI_SKILLS_0107 = 403797u;
+
+        /// <summary>法术爆发流</summary>
+        public const uint UI_SKILLS_0108 = 403798u;
+
+        /// <summary>群法压血 + 深谋叠伤 + 玄镜/法反博弈</summary>
+        public const uint UI_SKILLS_0109 = 403799u;
+
+        /// <summary>反击铁壁流</summary>
+        public const uint UI_SKILLS_0110 = 403800u;
+
+        /// <summary>灵鼎护元援护抗压 + 反戈承锋越打越痛</summary>
+        public const uint UI_SKILLS_0111 = 403801u;
+
+        /// <summary>毒火持续流</summary>
+        public const uint UI_SKILLS_0112 = 403802u;
+
+        /// <summary>蔓毒焚心铺场 + 蚀骨愈深叠伤 + 毒火引爆</summary>
+        public const uint UI_SKILLS_0113 = 403803u;
+
+        /// <summary>护盾治疗流</summary>
+        public const uint UI_SKILLS_0114 = 403804u;
+
+        /// <summary>太清灵盾厚泽叠盾 + 青莲/生生不息保核</summary>
+        public const uint UI_SKILLS_0115 = 403805u;
+
+        /// <summary>控场解控流</summary>
+        public const uint UI_SKILLS_0116 = 403806u;
+
+        /// <summary>双封锁招 + 清心驱散 + 磐石道心抗控</summary>
+        public const uint UI_SKILLS_0117 = 403807u;
+
+        /// <summary> · 须宗师署名</summary>
+        public const uint UI_SKILLS_0118 = 403808u;
+
+        /// <summary>道友#{0}</summary>
+        public const uint UI_SKILLS_0119 = 403809u;
+
+        /// <summary>求购【{0}】{1} | 悬赏 {2} 银两（揭榜净得 {3} 银两） | 发榜：{4}</summary>
+        public const uint UI_SKILLS_0120 = 403810u;
+
+        /// <summary>托管中</summary>
+        public const uint UI_SKILLS_0121 = 403811u;
+
+        /// <summary>挂榜中</summary>
+        public const uint UI_SKILLS_0122 = 403812u;
+
+        /// <summary>交易中</summary>
+        public const uint UI_SKILLS_0123 = 403813u;
+
+        /// <summary>交付中</summary>
+        public const uint UI_SKILLS_0124 = 403814u;
+
+        /// <summary>已成交</summary>
+        public const uint UI_SKILLS_0125 = 403815u;
+
+        /// <summary>撤单中</summary>
+        public const uint UI_SKILLS_0126 = 403816u;
+
+        /// <summary>已撤单</summary>
+        public const uint UI_SKILLS_0127 = 403817u;
+
+        /// <summary>转人工核对</summary>
+        public const uint UI_SKILLS_0128 = 403818u;
+
+        /// <summary>状态未知</summary>
+        public const uint UI_SKILLS_0129 = 403819u;
+
+        /// <summary>典籍制书</summary>
+        public const uint UI_SKILLS_0130 = 403820u;
+
+        /// <summary>名匠代打</summary>
+        public const uint UI_SKILLS_0131 = 403821u;
+
+        /// <summary>西市悬赏求书</summary>
+        public const uint UI_SKILLS_0132 = 403822u;
+
+        /// <summary>重试原请求</summary>
+        public const uint UI_SKILLS_0133 = 403823u;
+
+        /// <summary>材料余额未同步</summary>
+        public const uint UI_SKILLS_0134 = 403824u;
+
+        /// <summary>悟道残页 {0}</summary>
+        public const uint UI_SKILLS_0135 = 403825u;
+
+        /// <summary>绝学残卷 {0}</summary>
+        public const uint UI_SKILLS_0136 = 403826u;
+
+        /// <summary>天工秘墨 {0}</summary>
+        public const uint UI_SKILLS_0137 = 403827u;
+
+        /// <summary>典籍卷宗</summary>
+        public const uint UI_SKILLS_0138 = 403828u;
+
+        /// <summary>流派体检</summary>
+        public const uint UI_SKILLS_0139 = 403829u;
+
+        /// <summary>稀世卷</summary>
+        public const uint UI_SKILLS_0140 = 403830u;
+
+        /// <summary>常规卷</summary>
+        public const uint UI_SKILLS_0141 = 403831u;
+
+        /// <summary>{0} {1} · {2} 技</summary>
+        public const uint UI_SKILLS_0142 = 403832u;
+
+        /// <summary>拓印案台</summary>
+        public const uint UI_SKILLS_0143 = 403833u;
+
+        /// <summary> [已解锁]</summary>
+        public const uint UI_SKILLS_0144 = 403834u;
+
+        /// <summary>藏经阁进度：{0}/{1} 已解锁</summary>
+        public const uint UI_SKILLS_0145 = 403835u;
+
+        /// <summary>小成已领</summary>
+        public const uint UI_SKILLS_0146 = 403836u;
+
+        /// <summary>领小成(20页·{0}技)</summary>
+        public const uint UI_SKILLS_0147 = 403837u;
+
+        /// <summary>圆满已领</summary>
+        public const uint UI_SKILLS_0148 = 403838u;
+
+        /// <summary>领圆满(40页·全解锁)</summary>
+        public const uint UI_SKILLS_0149 = 403839u;
+
+        /// <summary>同队情义 0 银两免税</summary>
+        public const uint UI_SKILLS_0150 = 403840u;
+
+        /// <summary>手工费 {0} 银两</summary>
+        public const uint UI_SKILLS_0151 = 403841u;
+
+        /// <summary>当前名匠代制（{0}）· 点此改回亲自制书</summary>
+        public const uint UI_SKILLS_0152 = 403842u;
+
+        /// <summary>亲自制书 · 点此查看全区名匠24小时代制（跨线/离线可接单）</summary>
+        public const uint UI_SKILLS_0153 = 403843u;
+
+        /// <summary>随机拓印：{0} 残页 + {1} 银两（产物可交易） </summary>
+        public const uint UI_SKILLS_0154 = 403844u;
+
+        /// <summary>定向拓印（{0}）：{1} 残页 + {2} 银两</summary>
+        public const uint UI_SKILLS_0155 = 403845u;
+
+        /// <summary>随机拓印</summary>
+        public const uint UI_SKILLS_0156 = 403846u;
+
+        /// <summary>定向拓印</summary>
+        public const uint UI_SKILLS_0157 = 403847u;
+
+        /// <summary>定向制书（{0}）：{1} 绝学残卷 + {2} 绑定天工秘墨 + {3} 银两 </summary>
+        public const uint UI_SKILLS_0158 = 403848u;
+
+        /// <summary>100% 必出指定稀世绝学（不抽卡不歪书）；消耗绑定秘墨合出的稀世绝学书永久仅自用。</summary>
+        public const uint UI_SKILLS_0159 = 403849u;
+
+        /// <summary>定向制书（100%必出）</summary>
+        public const uint UI_SKILLS_0160 = 403850u;
+
+        /// <summary>百宝阁补秘墨</summary>
+        public const uint UI_SKILLS_0161 = 403851u;
+
+        /// <summary>我的未学书架</summary>
+        public const uint UI_SKILLS_0162 = 403852u;
+
+        /// <summary>一键拆多余({0}本)</summary>
+        public const uint UI_SKILLS_0163 = 403853u;
+
+        /// <summary>无多余常规书</summary>
+        public const uint UI_SKILLS_0164 = 403854u;
+
+        /// <summary>研习对象：人物（点切换灵宠）</summary>
+        public const uint UI_SKILLS_0165 = 403855u;
+
+        /// <summary>研习对象：灵宠 #{0}</summary>
+        public const uint UI_SKILLS_0166 = 403856u;
+
+        /// <summary>研习</summary>
+        public const uint UI_SKILLS_0167 = 403857u;
+
+        /// <summary>封卷入包</summary>
+        public const uint UI_SKILLS_0168 = 403858u;
+
+        /// <summary>拆页(返{0})</summary>
+        public const uint UI_SKILLS_0169 = 403859u;
+
+        /// <summary>拆页（返{0}残页）</summary>
+        public const uint UI_SKILLS_0170 = 403860u;
+
+        /// <summary>开卷入书架</summary>
+        public const uint UI_SKILLS_0171 = 403861u;
+
+        /// <summary>书架暂无未学技能书，可在左侧拓印制书。</summary>
+        public const uint UI_SKILLS_0172 = 403862u;
+
+        /// <summary>官府托管 · 全区24小时离线代工：装备与材料全程不离身，宗师跨线/离线照常接单，95% 净银两经邮件自动入账（扣 5% 税）。</summary>
+        public const uint UI_SKILLS_0173 = 403863u;
+
+        /// <summary>我的代打摊位：铸器或制卷达到【宗师】后自动解锁 24 小时跨线/离线开摊、名匠雅号与同队情义免税。</summary>
+        public const uint UI_SKILLS_0174 = 403864u;
+
+        /// <summary>24小时营业中（离线照常接单 · 收益走邮件）</summary>
+        public const uint UI_SKILLS_0175 = 403865u;
+
+        /// <summary>未营业</summary>
+        public const uint UI_SKILLS_0176 = 403866u;
+
+        /// <summary>我的名匠摊位：{0} | 口碑 {1} 单 · 极品 {2} · 稀世 {3} </summary>
+        public const uint UI_SKILLS_0177 = 403867u;
+
+        /// <summary>装备代打费 {0} 银两 · 技能代制费 {1} 银两 | 招牌：{2} | 雅号：{3}</summary>
+        public const uint UI_SKILLS_0178 = 403868u;
+
+        /// <summary>营业战报</summary>
+        public const uint UI_SKILLS_0179 = 403869u;
+
+        /// <summary>装备费-10</summary>
+        public const uint UI_SKILLS_0180 = 403870u;
+
+        /// <summary>装备费+10</summary>
+        public const uint UI_SKILLS_0181 = 403871u;
+
+        /// <summary>制书费-10</summary>
+        public const uint UI_SKILLS_0182 = 403872u;
+
+        /// <summary>制书费+10</summary>
+        public const uint UI_SKILLS_0183 = 403873u;
+
+        /// <summary>招牌:{0}</summary>
+        public const uint UI_SKILLS_0184 = 403874u;
+
+        /// <summary>雅号:{0}</summary>
+        public const uint UI_SKILLS_0185 = 403875u;
+
+        /// <summary>✓ 同队情义免税</summary>
+        public const uint UI_SKILLS_0186 = 403876u;
+
+        /// <summary>同队免税:关</summary>
+        public const uint UI_SKILLS_0187 = 403877u;
+
+        /// <summary>保存并保持营业</summary>
+        public const uint UI_SKILLS_0188 = 403878u;
+
+        /// <summary>开启代打摊位</summary>
+        public const uint UI_SKILLS_0189 = 403879u;
+
+        /// <summary>收摊</summary>
+        public const uint UI_SKILLS_0190 = 403880u;
+
+        /// <summary>仅存雅号</summary>
+        public const uint UI_SKILLS_0191 = 403881u;
+
+        /// <summary>全区24小时营业名匠</summary>
+        public const uint UI_SKILLS_0192 = 403882u;
+
+        /// <summary>热榜优先</summary>
+        public const uint UI_SKILLS_0193 = 403883u;
+
+        /// <summary>口碑优先</summary>
+        public const uint UI_SKILLS_0194 = 403884u;
+
+        /// <summary>极品最多</summary>
+        public const uint UI_SKILLS_0195 = 403885u;
+
+        /// <summary>手工费低</summary>
+        public const uint UI_SKILLS_0196 = 403886u;
+
+        /// <summary>找他代打装备</summary>
+        public const uint UI_SKILLS_0197 = 403887u;
+
+        /// <summary>找他代制技能</summary>
+        public const uint UI_SKILLS_0198 = 403888u;
+
+        /// <summary>正在读取在营业名匠…</summary>
+        public const uint UI_SKILLS_0199 = 403889u;
+
+        /// <summary>当前暂无宗师开设代打摊位</summary>
+        public const uint UI_SKILLS_0200 = 403890u;
+
+        /// <summary>西市极品热榜 Top 3 · 近24小时全区热度排行</summary>
+        public const uint UI_SKILLS_0201 = 403891u;
+
+        /// <summary>装备 {0} 银</summary>
+        public const uint UI_SKILLS_0202 = 403892u;
+
+        /// <summary>制书 {0} 银</summary>
+        public const uint UI_SKILLS_0203 = 403893u;
+
+        /// <summary>近24h {0}单 · 极品 {1}件 累计极品 {2}件 · 口碑 {3}单</summary>
+        public const uint UI_SKILLS_0204 = 403894u;
+
+        /// <summary>近24h {0}单 · 极品 {1}件 累计极品 {2}件 · {3}</summary>
+        public const uint UI_SKILLS_0205 = 403895u;
+
+        /// <summary>快捷代打</summary>
+        public const uint UI_SKILLS_0206 = 403896u;
+
+        /// <summary>快捷代制</summary>
+        public const uint UI_SKILLS_0207 = 403897u;
+
+        /// <summary>名匠离线营业战报</summary>
+        public const uint UI_SKILLS_0208 = 403898u;
+
+        /// <summary>离线期间，匠心未歇</summary>
+        public const uint UI_SKILLS_0209 = 403899u;
+
+        /// <summary>累计成交</summary>
+        public const uint UI_SKILLS_0210 = 403900u;
+
+        /// <summary>{0} 单</summary>
+        public const uint UI_SKILLS_0211 = 403901u;
+
+        /// <summary>极品产出</summary>
+        public const uint UI_SKILLS_0212 = 403902u;
+
+        /// <summary>{0} 件</summary>
+        public const uint UI_SKILLS_0213 = 403903u;
+
+        /// <summary>稀世撰出</summary>
+        public const uint UI_SKILLS_0214 = 403904u;
+
+        /// <summary>税后净银两</summary>
+        public const uint UI_SKILLS_0215 = 403905u;
+
+        /// <summary>已寄往邮箱</summary>
+        public const uint UI_SKILLS_0216 = 403906u;
+
+        /// <summary>全部代打净收益（已扣 5% 税）均已安全寄往邮箱，请随时查收。</summary>
+        public const uint UI_SKILLS_0217 = 403907u;
+
+        /// <summary>新解锁零属性雅号：{0}</summary>
+        public const uint UI_SKILLS_0218 = 403908u;
+
+        /// <summary>保持 24 小时跨线营业，累计口碑与极品数将解锁专属零属性名匠雅号。</summary>
+        public const uint UI_SKILLS_0219 = 403909u;
+
+        /// <summary>收下战报</summary>
+        public const uint UI_SKILLS_0220 = 403910u;
+
+        /// <summary>直达邮箱领银两</summary>
+        public const uint UI_SKILLS_0221 = 403911u;
+
+        /// <summary>确认拆解技能书</summary>
+        public const uint UI_SKILLS_0222 = 403912u;
+
+        /// <summary>该技能书已不在书架中。</summary>
+        public const uint UI_SKILLS_0223 = 403913u;
+
+        /// <summary>确定拆解【{0}】？ 将固定返还 {1} 张通用悟道残页（新老常规卷宗通用）。</summary>
+        public const uint UI_SKILLS_0224 = 403914u;
+
+        /// <summary>确认拆页</summary>
+        public const uint UI_SKILLS_0225 = 403915u;
+
+        /// <summary> 等</summary>
+        public const uint UI_SKILLS_0226 = 403916u;
+
+        /// <summary>批量拆解多余常规技能书</summary>
+        public const uint UI_SKILLS_0227 = 403917u;
+
+        /// <summary>已安全筛选 {0} 本多余常规书（仅含已习得或书架重复书，绝不误拆孤本未学书与稀世绝学）： {1}  </summary>
+        public const uint UI_SKILLS_0228 = 403918u;
+
+        /// <summary>确认拆解后将一次性返还 {0} 张绑定通用悟道残页。</summary>
+        public const uint UI_SKILLS_0229 = 403919u;
+
+        /// <summary>确认一键拆页</summary>
+        public const uint UI_SKILLS_0230 = 403920u;
+
+        /// <summary>典籍藏经阁 · 六大流派缺书体检（点击缺书直跳定向拓印）</summary>
+        public const uint UI_SKILLS_0231 = 403921u;
+
+        /// <summary>{0}（{1}/{2} 已解锁） — {3}</summary>
+        public const uint UI_SKILLS_0232 = 403922u;
+
+        /// <summary>✓ 该流派核心技能已全部解锁！</summary>
+        public const uint UI_SKILLS_0233 = 403923u;
+
+        /// <summary>缺:{0}({1})</summary>
+        public const uint UI_SKILLS_0234 = 403924u;
+
+        /// <summary>西市封卷悬赏求书板（全服可见）：发榜托管流通银两，托管中与挂榜中可撤单全额退回；揭榜交背包【3414 封卷道籍】或书架未绑常规书（自动先封卷），先书后款，成交扣 5% 银两税，发榜人收到背包里的封卷道籍。</summary>
+        public const uint UI_SKILLS_0235 = 403925u;
+
+        /// <summary>西市封卷悬赏求书板（全服可见）：发榜托管流通银两，挂榜中可撤单全额退回；揭榜交背包封卷或书架未绑常规书，先书后款（扣 5% 税）。</summary>
+        public const uint UI_SKILLS_0236 = 403926u;
+
+        /// <summary>发布常规技能求书单（持有流通银两：{0} · 范围 100–50000）</summary>
+        public const uint UI_SKILLS_0237 = 403927u;
+
+        /// <summary>←换技</summary>
+        public const uint UI_SKILLS_0238 = 403928u;
+
+        /// <summary>求购：{0}</summary>
+        public const uint UI_SKILLS_0239 = 403929u;
+
+        /// <summary>暂无常规技能可选</summary>
+        public const uint UI_SKILLS_0240 = 403930u;
+
+        /// <summary>换技→</summary>
+        public const uint UI_SKILLS_0241 = 403931u;
+
+        /// <summary>✓ 仅收宗师署名</summary>
+        public const uint UI_SKILLS_0242 = 403932u;
+
+        /// <summary>不限宗师署名</summary>
+        public const uint UI_SKILLS_0243 = 403933u;
+
+        /// <summary>悬赏-100</summary>
+        public const uint UI_SKILLS_0244 = 403934u;
+
+        /// <summary>悬赏 {0} 银两</summary>
+        public const uint UI_SKILLS_0245 = 403935u;
+
+        /// <summary>悬赏+100</summary>
+        public const uint UI_SKILLS_0246 = 403936u;
+
+        /// <summary>发榜托管求书</summary>
+        public const uint UI_SKILLS_0247 = 403937u;
+
+        /// <summary>我的悬赏（{0}/{1}）</summary>
+        public const uint UI_SKILLS_0248 = 403938u;
+
+        /// <summary>[须署名]</summary>
+        public const uint UI_SKILLS_0249 = 403939u;
+
+        /// <summary>[{0}] 求【{1}】{2} · {3} 银</summary>
+        public const uint UI_SKILLS_0250 = 403940u;
+
+        /// <summary>撤单全退</summary>
+        public const uint UI_SKILLS_0251 = 403941u;
+
+        /// <summary>暂无挂单，可在左侧发榜求购心仪常规书。</summary>
+        public const uint UI_SKILLS_0252 = 403942u;
+
+        /// <summary>全城悬赏求书榜（有匹配的未绑封卷或书架常规书即可一键揭榜领银两）</summary>
+        public const uint UI_SKILLS_0253 = 403943u;
+
+        /// <summary>刷新求书榜</summary>
+        public const uint UI_SKILLS_0254 = 403944u;
+
+        /// <summary>本人悬赏单</summary>
+        public const uint UI_SKILLS_0255 = 403945u;
+
+        /// <summary>交背包封卷揭榜</summary>
+        public const uint UI_SKILLS_0256 = 403946u;
+
+        /// <summary>交书架书揭榜</summary>
+        public const uint UI_SKILLS_0257 = 403947u;
+
+        /// <summary>无匹配未绑书</summary>
+        public const uint UI_SKILLS_0258 = 403948u;
+
+        /// <summary>加载更多悬赏</summary>
+        public const uint UI_SKILLS_0259 = 403949u;
+
+        /// <summary>正在读取西市悬赏求书榜…</summary>
+        public const uint UI_SKILLS_0260 = 403950u;
+
+        /// <summary>当前暂无悬赏求书单，可率先发榜求购心仪技能书。</summary>
+        public const uint UI_SKILLS_0261 = 403951u;
+
+        /// <summary>【人物专属】</summary>
+        public const uint UI_SKILLS_0262 = 403952u;
+
+        /// <summary>【灵宠专属】</summary>
+        public const uint UI_SKILLS_0263 = 403953u;
+
+        /// <summary>【人宠共用】</summary>
+        public const uint UI_SKILLS_0264 = 403954u;
+
+        /// <summary>服务器方案已更新，已重新载入当前装配。</summary>
+        public const uint UI_SKILLS_0265 = 403955u;
+
+        /// <summary>当前草稿有未保存改动，请先保存或重置后再切换方案。</summary>
+        public const uint UI_SKILLS_0266 = 403956u;
+
+        /// <summary>方案{0}当前未解锁：已存装备/战法/加点配置均永久保留（只读预览），达85级免费+1套、续租或开轻享卡即恢复，也可复制到已解锁方案。</summary>
+        public const uint UI_SKILLS_0267 = 403957u;
+
+        /// <summary>方案{0}未解锁（装备+战法+加点三合一共享）：达 85 级满级自动永久免费 +1 套（共 3 套），也可开轻享卡 +2 套或点右侧「管理槽位」按套租用（30灵钻/套/30天，到期只锁不删）。</summary>
+        public const uint UI_SKILLS_0268 = 403958u;
+
+        /// <summary>已开{0}/{1} · {2}</summary>
+        public const uint UI_SKILLS_0269 = 403959u;
+
+        /// <summary>已开{0}/{1} · 轻享卡+2</summary>
+        public const uint UI_SKILLS_0270 = 403960u;
+
+        /// <summary>已开{0}/{1} · 可按套扩展</summary>
+        public const uint UI_SKILLS_0271 = 403961u;
+
+        /// <summary>管理槽位</summary>
+        public const uint UI_SKILLS_0272 = 403962u;
+
+        /// <summary>轻享卡已开</summary>
+        public const uint UI_SKILLS_0273 = 403963u;
+
+        /// <summary>轻享卡+2</summary>
+        public const uint UI_SKILLS_0274 = 403964u;
+
+        /// <summary>请在主城「仙途轻享卡」界面查看轻享卡附赠 2 套方案权益。</summary>
+        public const uint UI_SKILLS_0275 = 403965u;
+
+        /// <summary>名称</summary>
+        public const uint UI_SKILLS_0276 = 403966u;
+
+        /// <summary>方案名称(1-12字)</summary>
+        public const uint UI_SKILLS_0277 = 403967u;
+
+        /// <summary>用途</summary>
+        public const uint UI_SKILLS_0278 = 403968u;
+
+        /// <summary>用途已调整，保存后生效。</summary>
+        public const uint UI_SKILLS_0279 = 403969u;
+
+        /// <summary>复制其他方案</summary>
+        public const uint UI_SKILLS_0280 = 403970u;
+
+        /// <summary>四维加点 · 剩 {0}/{1}</summary>
+        public const uint UI_SKILLS_0281 = 403971u;
+
+        /// <summary>四维加点 · 暂无可分配点</summary>
+        public const uint UI_SKILLS_0282 = 403972u;
+
+        /// <summary>流派模板</summary>
+        public const uint UI_SKILLS_0283 = 403973u;
+
+        /// <summary>已套用「{0}」（{1}），保存后生效。</summary>
+        public const uint UI_SKILLS_0284 = 403974u;
+
+        /// <summary>耗{0}银两</summary>
+        public const uint UI_SKILLS_0285 = 403975u;
+
+        /// <summary>免费</summary>
+        public const uint UI_SKILLS_0286 = 403976u;
+
+        /// <summary>[已确认洗点] </summary>
+        public const uint UI_SKILLS_0287 = 403977u;
+
+        /// <summary>[点此确认洗点] </summary>
+        public const uint UI_SKILLS_0288 = 403978u;
+
+        /// <summary>下调加点({0})</summary>
+        public const uint UI_SKILLS_0289 = 403979u;
+
+        /// <summary>已确认本次保存时洗点重配（{0}）。</summary>
+        public const uint UI_SKILLS_0290 = 403980u;
+
+        /// <summary>已取消洗点确认。</summary>
+        public const uint UI_SKILLS_0291 = 403981u;
+
+        /// <summary>属性切换冷却中（剩余 {0} 秒，战法可立即切）</summary>
+        public const uint UI_SKILLS_0292 = 403982u;
+
+        /// <summary>战法与本方案四维加点 1:1 绑定，切换时同步生效</summary>
+        public const uint UI_SKILLS_0293 = 403983u;
+
+        /// <summary>{0}已调整，保存后生效。</summary>
+        public const uint UI_SKILLS_0294 = 403984u;
+
+        /// <summary>开场槽</summary>
+        public const uint UI_SKILLS_0295 = 403985u;
+
+        /// <summary>被动槽 {0}</summary>
+        public const uint UI_SKILLS_0296 = 403986u;
+
+        /// <summary>追击槽</summary>
+        public const uint UI_SKILLS_0297 = 403987u;
+
+        /// <summary>已学战法</summary>
+        public const uint UI_SKILLS_0298 = 403988u;
+
+        /// <summary>类型与策略</summary>
+        public const uint UI_SKILLS_0299 = 403989u;
+
+        /// <summary>装配状态</summary>
+        public const uint UI_SKILLS_0300 = 403990u;
+
+        /// <summary>暂无已学战法</summary>
+        public const uint UI_SKILLS_0301 = 403991u;
+
+        /// <summary> · 专精互斥</summary>
+        public const uint UI_SKILLS_0302 = 403992u;
+
+        /// <summary>{0}   {1}级</summary>
+        public const uint UI_SKILLS_0303 = 403993u;
+
+        /// <summary>已在方案内</summary>
+        public const uint UI_SKILLS_0304 = 403994u;
+
+        /// <summary>点击替换</summary>
+        public const uint UI_SKILLS_0305 = 403995u;
+
+        /// <summary>点击装入</summary>
+        public const uint UI_SKILLS_0306 = 403996u;
+
+        /// <summary>已装配</summary>
+        public const uint UI_SKILLS_0307 = 403997u;
+
+        /// <summary>战斗中仅可查看战法与加点装配。</summary>
+        public const uint UI_SKILLS_0308 = 403998u;
+
+        /// <summary>正在提交流派方案，等待服务器确认…</summary>
+        public const uint UI_SKILLS_0309 = 403999u;
+
+        /// <summary>保存或重置草稿后可切换方案。</summary>
+        public const uint UI_SKILLS_0310 = 404000u;
+
+        /// <summary>重置草稿</summary>
+        public const uint UI_SKILLS_0311 = 404001u;
+
+        /// <summary>已恢复所选方案的已保存战法与加点。</summary>
+        public const uint UI_SKILLS_0312 = 404002u;
+
+        /// <summary>保存并启用</summary>
+        public const uint UI_SKILLS_0313 = 404003u;
+
+        /// <summary>选择要复制到当前草稿的源方案（支持从已到期只读方案复制）：</summary>
+        public const uint UI_SKILLS_0314 = 404004u;
+
+        /// <summary>已将「{0}」的战法与加点复制到当前草稿，保存后生效。</summary>
+        public const uint UI_SKILLS_0315 = 404005u;
+
+        /// <summary>方案槽位租用管理（装备+战法+加点三合一 · 7套封顶）</summary>
+        public const uint UI_SKILLS_0316 = 404006u;
+
+        /// <summary>当前额外槽位租期：{0}   |   当前真实灵钻余额：{1}</summary>
+        public const uint UI_SKILLS_0317 = 404007u;
+
+        /// <summary>1. 选择额外租用槽位数（单价 {0} 真实灵钻/套/{1}天，租期内可补差价扩容）</summary>
+        public const uint UI_SKILLS_0318 = 404008u;
+
+        /// <summary>(已达7套上限)</summary>
+        public const uint UI_SKILLS_0319 = 404009u;
+
+        /// <summary>(租期不可减)</summary>
+        public const uint UI_SKILLS_0320 = 404010u;
+
+        /// <summary>(共{0}套)</summary>
+        public const uint UI_SKILLS_0321 = 404011u;
+
+        /// <summary>+{0} 套 {1}</summary>
+        public const uint UI_SKILLS_0322 = 404012u;
+
+        /// <summary>2. 选择续期时长（统一到期日，剩余最长可叠至 {0} 天，无自动续费）</summary>
+        public const uint UI_SKILLS_0323 = 404013u;
+
+        /// <summary>本次应付：{0} 真实灵钻（补差价 {1} + 续期 {2}，仅扣真实灵钻）</summary>
+        public const uint UI_SKILLS_0324 = 404014u;
+
+        /// <summary>生效后总计解锁 {0}/7 套方案   |   新租期：{1}</summary>
+        public const uint UI_SKILLS_0325 = 404015u;
+
+        /// <summary>请选择有效的租用方案。</summary>
+        public const uint UI_SKILLS_0326 = 404016u;
+
+        /// <summary>零战力保障：装备+战法+加点三合一共享席位、一次开通绝不重复收费，无任何属性加成；到期只锁不删，续租立即可恢复。</summary>
+        public const uint UI_SKILLS_0327 = 404017u;
+
+        /// <summary>真实灵钻不足（需 {0}，当前 {1}）</summary>
+        public const uint UI_SKILLS_0328 = 404018u;
+
+        /// <summary>前往官方灵钻商城</summary>
+        public const uint UI_SKILLS_0329 = 404019u;
+
+        /// <summary>请在主城聚宝斋官方商城获取真实灵钻。</summary>
+        public const uint UI_SKILLS_0330 = 404020u;
+
+        /// <summary>确认租用（{0} 真实灵钻）</summary>
+        public const uint UI_SKILLS_0331 = 404021u;
+
+        /// <summary>请调整选项</summary>
+        public const uint UI_SKILLS_0332 = 404022u;
+
+        /// <summary>战法 #{0}</summary>
+        public const uint UI_SKILLS_0333 = 404023u;
+
+        /// <summary>已从{0}卸下「{1}」，保存后生效。</summary>
+        public const uint UI_SKILLS_0334 = 404024u;
+
+        /// <summary>专精互斥</summary>
+        public const uint UI_SKILLS_0335 = 404025u;
+
+        /// <summary>点击卸下</summary>
+        public const uint UI_SKILLS_0336 = 404026u;
+
+        /// <summary> · 卸下</summary>
+        public const uint UI_SKILLS_0337 = 404027u;
+
+        /// <summary>当前启用·{0}</summary>
+        public const uint UI_SKILLS_0338 = 404028u;
+
+        /// <summary>当前生效·全部已学战法</summary>
+        public const uint UI_SKILLS_0339 = 404029u;
+
+        /// <summary>  [未保存]</summary>
+        public const uint UI_SKILLS_0340 = 404030u;
+
+        /// <summary>已卸下「{0}」。</summary>
+        public const uint UI_SKILLS_0341 = 404031u;
+
+        /// <summary>已将「{0}」替换为「{1}」，保存后生效。</summary>
+        public const uint UI_SKILLS_0342 = 404032u;
+
+        /// <summary>已装入「{0}」，保存后生效。</summary>
+        public const uint UI_SKILLS_0343 = 404033u;
+
+        /// <summary>{0}槽已满，请先卸下一项战法。</summary>
+        public const uint UI_SKILLS_0344 = 404034u;
+
+        /// <summary>本次下调了已分配加点，请先点击上方「确认洗点」后再保存。</summary>
+        public const uint UI_SKILLS_0345 = 404035u;
+
+        /// <summary>战法与加点方案已保存并启用。</summary>
+        public const uint UI_SKILLS_0346 = 404036u;
+
+        /// <summary>已启用{0}。</summary>
+        public const uint UI_SKILLS_0347 = 404037u;
+
+        /// <summary>方案槽位租用已生效。</summary>
+        public const uint UI_SKILLS_0348 = 404038u;
+
+        /// <summary>流派方案操作未确认，请刷新技能信息。</summary>
+        public const uint UI_SKILLS_0349 = 404039u;
+
+        /// <summary>主动术法</summary>
+        public const uint UI_SKILLS_0350 = 404040u;
+
+        /// <summary>被动心法</summary>
+        public const uint UI_SKILLS_0351 = 404041u;
+
+        /// <summary>赛季限定</summary>
+        public const uint UI_SKILLS_0352 = 404042u;
+
+        /// <summary>技能信息未同步</summary>
+        public const uint UI_SKILLS_0353 = 404043u;
+
+        /// <summary>技能名称</summary>
+        public const uint UI_SKILLS_0354 = 404044u;
+
+        /// <summary>类型</summary>
+        public const uint UI_SKILLS_0355 = 404045u;
+
+        /// <summary>法力 / 冷却</summary>
+        public const uint UI_SKILLS_0356 = 404046u;
+
+        /// <summary>选择一个技能</summary>
+        public const uint UI_SKILLS_0357 = 404047u;
+
+        /// <summary>金币：—</summary>
+        public const uint UI_SKILLS_0358 = 404048u;
+
+        /// <summary>下一级消耗：—</summary>
+        public const uint UI_SKILLS_0359 = 404049u;
+
+        /// <summary>学习</summary>
+        public const uint UI_SKILLS_0360 = 404050u;
+
+        /// <summary>升级10次</summary>
+        public const uint UI_SKILLS_0361 = 404051u;
+
+        /// <summary>战法装配</summary>
+        public const uint UI_SKILLS_0362 = 404052u;
+
+        /// <summary>技能修习</summary>
+        public const uint UI_SKILLS_0363 = 404053u;
+
+        /// <summary>{0:0.#}%法力</summary>
+        public const uint UI_SKILLS_0364 = 404054u;
+
+        /// <summary>宠物技能信息未同步 同步后可查看已拥有的技能。</summary>
+        public const uint UI_SKILLS_0365 = 404055u;
+
+        /// <summary>技能信息未同步 请刷新后重试。</summary>
+        public const uint UI_SKILLS_0366 = 404056u;
+
+        /// <summary>暂无可显示的技能</summary>
+        public const uint UI_SKILLS_0367 = 404057u;
+
+        /// <summary>宠物技能 · 按实际技能分类展示</summary>
+        public const uint UI_SKILLS_0368 = 404058u;
+
+        /// <summary>等待技能信息</summary>
+        public const uint UI_SKILLS_0369 = 404059u;
+
+        /// <summary>等级：{0} · 技能：{1}项</summary>
+        public const uint UI_SKILLS_0370 = 404060u;
+
+        /// <summary>宠物技能</summary>
+        public const uint UI_SKILLS_0371 = 404061u;
+
+        /// <summary>职业技能</summary>
+        public const uint UI_SKILLS_0372 = 404062u;
+
+        /// <summary>{0} · 技能信息未同步</summary>
+        public const uint UI_SKILLS_0373 = 404063u;
+
+        /// <summary>战斗查看</summary>
+        public const uint UI_SKILLS_0374 = 404064u;
+
+        /// <summary>同步宠物技能后可查看说明。</summary>
+        public const uint UI_SKILLS_0375 = 404065u;
+
+        /// <summary>选择列表中的技能查看说明。</summary>
+        public const uint UI_SKILLS_0376 = 404066u;
+
+        /// <summary>金币：{0:N0}</summary>
+        public const uint UI_SKILLS_0377 = 404067u;
+
+        /// <summary>消耗：本季免费 · 随角色等级自动成长</summary>
+        public const uint UI_SKILLS_0378 = 404068u;
+
+        /// <summary>下一级消耗：{0:N0}</summary>
+        public const uint UI_SKILLS_0379 = 404069u;
+
+        /// <summary>正在提交修习，请稍候…</summary>
+        public const uint UI_SKILLS_0380 = 404070u;
+
+        /// <summary>技能信息未同步 · 仅浏览职业图鉴</summary>
+        public const uint UI_SKILLS_0381 = 404071u;
+
+        /// <summary>连接已断开 · 技能修习暂不可用</summary>
+        public const uint UI_SKILLS_0382 = 404072u;
+
+        /// <summary>本季免费 · </summary>
+        public const uint UI_SKILLS_0383 = 404073u;
+
+        /// <summary>学习状态未同步 等级与金币以实际数据为准</summary>
+        public const uint UI_SKILLS_0384 = 404074u;
+
+        /// <summary>已修至圆满</summary>
+        public const uint UI_SKILLS_0385 = 404075u;
+
+        /// <summary>金币不足，暂不可修习</summary>
+        public const uint UI_SKILLS_0386 = 404076u;
+
+        /// <summary>{0}级可学 当前可修至{1}级</summary>
+        public const uint UI_SKILLS_0387 = 404077u;
+
+        /// <summary>四脉真诀</summary>
+        public const uint UI_SKILLS_0388 = 404078u;
+
+        /// <summary>灵宠技能</summary>
+        public const uint UI_SKILLS_0389 = 404079u;
+
+        /// <summary>四门传承</summary>
+        public const uint UI_SKILLS_0390 = 404080u;
+
+        /// <summary>学习状态未同步</summary>
+        public const uint UI_SKILLS_0391 = 404081u;
+
+        /// <summary> 已修习</summary>
+        public const uint UI_SKILLS_0392 = 404082u;
+
+        /// <summary>宠物技能以同步数据为准</summary>
+        public const uint UI_SKILLS_0393 = 404083u;
+
+        /// <summary>仅浏览职业图鉴 同步后显示学习状态</summary>
+        public const uint UI_SKILLS_0394 = 404084u;
+
+        /// <summary>当前角色等级：</summary>
+        public const uint UI_SKILLS_0395 = 404085u;
+
+        /// <summary> 技能以服务器数据为准</summary>
+        public const uint UI_SKILLS_0396 = 404086u;
+
+        /// <summary>消耗 / 目标</summary>
+        public const uint UI_SKILLS_0397 = 404087u;
+
+        /// <summary> · 灵宠术法</summary>
+        public const uint UI_SKILLS_0398 = 404088u;
+
+        /// <summary> · 术法真传</summary>
+        public const uint UI_SKILLS_0399 = 404089u;
+
+        /// <summary> · 状态未同步</summary>
+        public const uint UI_SKILLS_0400 = 404090u;
+
+        /// <summary> · 已修习 </summary>
+        public const uint UI_SKILLS_0401 = 404091u;
+
+        /// <summary> · 未学习</summary>
+        public const uint UI_SKILLS_0402 = 404092u;
+
+        /// <summary>法力消耗</summary>
+        public const uint UI_SKILLS_0403 = 404093u;
+
+        /// <summary>%法力</summary>
+        public const uint UI_SKILLS_0404 = 404094u;
+
+        /// <summary>冷却回合</summary>
+        public const uint UI_SKILLS_0405 = 404095u;
+
+        /// <summary>技能类型</summary>
+        public const uint UI_SKILLS_0406 = 404096u;
+
+        /// <summary>初始解锁</summary>
+        public const uint UI_SKILLS_0407 = 404097u;
+
+        /// <summary>宠物技能信息未同步</summary>
+        public const uint UI_SKILLS_0408 = 404098u;
+
+        /// <summary>当前技能信息尚未同步，请点击刷新重试。</summary>
+        public const uint UI_SKILLS_0409 = 404099u;
+
+
+        // ── Ui_Social ──
+
+        /// <summary>好 友 申 请</summary>
+        public const uint UI_SOCIAL_0001 = 404100u;
+
+        /// <summary>添加道友</summary>
+        public const uint UI_SOCIAL_0002 = 404101u;
+
+        /// <summary>输入玩家编号</summary>
+        public const uint UI_SOCIAL_0003 = 404102u;
+
+        /// <summary>发送申请</summary>
+        public const uint UI_SOCIAL_0004 = 404103u;
+
+        /// <summary>刷新申请</summary>
+        public const uint UI_SOCIAL_0005 = 404104u;
+
+        /// <summary>第 {0} / {1} 页 · 共 {2} 份申请</summary>
+        public const uint UI_SOCIAL_0006 = 404105u;
+
+        /// <summary>正在读取服务器申请…</summary>
+        public const uint UI_SOCIAL_0007 = 404106u;
+
+        /// <summary>暂无待处理申请，请刷新查看。</summary>
+        public const uint UI_SOCIAL_0008 = 404107u;
+
+        /// <summary>申请编号缺失，请刷新</summary>
+        public const uint UI_SOCIAL_0009 = 404108u;
+
+        /// <summary>待处理好友申请</summary>
+        public const uint UI_SOCIAL_0010 = 404109u;
+
+        /// <summary>离线预览 · 仙友会 [C]</summary>
+        public const uint UI_SOCIAL_0011 = 404110u;
+
+        /// <summary>仙友会 [C]</summary>
+        public const uint UI_SOCIAL_0012 = 404111u;
+
+        /// <summary>请进入可用角色会话后分享装备。</summary>
+        public const uint UI_SOCIAL_0013 = 404112u;
+
+        /// <summary>聊天正在同步，请稍后再试。</summary>
+        public const uint UI_SOCIAL_0014 = 404113u;
+
+        /// <summary>这件物品暂无可分享的装备信息。</summary>
+        public const uint UI_SOCIAL_0015 = 404114u;
+
+        /// <summary>世界频道已有草稿，请先处理原草稿后再分享装备。</summary>
+        public const uint UI_SOCIAL_0016 = 404115u;
+
+        /// <summary>装备文字已填入世界频道草稿，尚未发送；可编辑后点击发送。</summary>
+        public const uint UI_SOCIAL_0017 = 404116u;
+
+        /// <summary>请进入可用角色会话后发送约战帖。</summary>
+        public const uint UI_SOCIAL_0018 = 404117u;
+
+        /// <summary>试炼约战帖已填入世界频道草稿，确认后点击发送。</summary>
+        public const uint UI_SOCIAL_0019 = 404118u;
+
+        /// <summary>请进入可用角色会话后分享残局卡片。</summary>
+        public const uint UI_SOCIAL_0020 = 404119u;
+
+        /// <summary>万象残局约战卡已填入世界频道草稿，确认后点击发送。</summary>
+        public const uint UI_SOCIAL_0021 = 404120u;
+
+        /// <summary>仙友会</summary>
+        public const uint UI_SOCIAL_0022 = 404121u;
+
+        /// <summary>五 行 奇 谈</summary>
+        public const uint UI_SOCIAL_0023 = 404122u;
+
+        /// <summary>山海相逢 · 同道相知</summary>
+        public const uint UI_SOCIAL_0024 = 404123u;
+
+        /// <summary>好友申请</summary>
+        public const uint UI_SOCIAL_0025 = 404124u;
+
+        /// <summary>离线界面预览</summary>
+        public const uint UI_SOCIAL_0026 = 404125u;
+
+        /// <summary>仙友传音</summary>
+        public const uint UI_SOCIAL_0027 = 404126u;
+
+        /// <summary>群组</summary>
+        public const uint UI_SOCIAL_0028 = 404127u;
+
+        /// <summary>谣言</summary>
+        public const uint UI_SOCIAL_0029 = 404128u;
+
+        /// <summary>频道时刻  </summary>
+        public const uint UI_SOCIAL_0030 = 404129u;
+
+        /// <summary>仙 友 会</summary>
+        public const uint UI_SOCIAL_0031 = 404130u;
+
+        /// <summary>四 海 传 音</summary>
+        public const uint UI_SOCIAL_0032 = 404131u;
+
+        /// <summary>仙 闻 谣 言</summary>
+        public const uint UI_SOCIAL_0033 = 404132u;
+
+        /// <summary>传音频道</summary>
+        public const uint UI_SOCIAL_0034 = 404133u;
+
+        /// <summary>纸鹤传情 四海同游</summary>
+        public const uint UI_SOCIAL_0035 = 404134u;
+
+        /// <summary>此处可用世界传音 其余所列频道待开放</summary>
+        public const uint UI_SOCIAL_0036 = 404135u;
+
+        /// <summary>传音</summary>
+        public const uint UI_SOCIAL_0037 = 404136u;
+
+        /// <summary>此频道尚未开放</summary>
+        public const uint UI_SOCIAL_0038 = 404137u;
+
+        /// <summary>当前所选频道尚未开放，道友可前往世界频道传音。</summary>
+        public const uint UI_SOCIAL_0039 = 404138u;
+
+        /// <summary>回到最新</summary>
+        public const uint UI_SOCIAL_0040 = 404139u;
+
+        /// <summary>条新消息</summary>
+        public const uint UI_SOCIAL_0041 = 404140u;
+
+        /// <summary>最新消息</summary>
+        public const uint UI_SOCIAL_0042 = 404141u;
+
+        /// <summary>条新消息 ↓</summary>
+        public const uint UI_SOCIAL_0043 = 404142u;
+
+        /// <summary>回到最新 ↓</summary>
+        public const uint UI_SOCIAL_0044 = 404143u;
+
+        /// <summary>静候道友，结伴同行</summary>
+        public const uint UI_SOCIAL_0045 = 404144u;
+
+        /// <summary>此频道暂无消息，写下第一句问候吧。</summary>
+        public const uint UI_SOCIAL_0046 = 404145u;
+
+        /// <summary>暂无已同步消息，点击刷新查看最新传音。</summary>
+        public const uint UI_SOCIAL_0047 = 404146u;
+
+        /// <summary>发出了一封五行试炼约战帖</summary>
+        public const uint UI_SOCIAL_0048 = 404147u;
+
+        /// <summary>  我</summary>
+        public const uint UI_SOCIAL_0049 = 404148u;
+
+        /// <summary>看录像</summary>
+        public const uint UI_SOCIAL_0050 = 404149u;
+
+        /// <summary>同誓约应战</summary>
+        public const uint UI_SOCIAL_0051 = 404150u;
+
+        /// <summary>太清护身符 · 查看物品</summary>
+        public const uint UI_SOCIAL_0052 = 404151u;
+
+        /// <summary>青岚竹海（126，84）</summary>
+        public const uint UI_SOCIAL_0053 = 404152u;
+
+        /// <summary>青云试炼 · 同游邀约</summary>
+        public const uint UI_SOCIAL_0054 = 404153u;
+
+        /// <summary>群内传音</summary>
+        public const uint UI_SOCIAL_0055 = 404154u;
+
+        /// <summary>传音至</summary>
+        public const uint UI_SOCIAL_0056 = 404155u;
+
+        /// <summary>表情</summary>
+        public const uint UI_SOCIAL_0057 = 404156u;
+
+        /// <summary>与道友说句话吧……</summary>
+        public const uint UI_SOCIAL_0058 = 404157u;
+
+        /// <summary>Enter发送 · Shift+Enter换行</summary>
+        public const uint UI_SOCIAL_0059 = 404158u;
+
+        /// <summary>群组服务尚未开放</summary>
+        public const uint UI_SOCIAL_0060 = 404159u;
+
+        /// <summary>仙友会界面已准备好。群组创建、邀请与管理开放后，将显示你的真实群组。</summary>
+        public const uint UI_SOCIAL_0061 = 404160u;
+
+        /// <summary>创建群组</summary>
+        public const uint UI_SOCIAL_0062 = 404161u;
+
+        /// <summary>我的群组</summary>
+        public const uint UI_SOCIAL_0063 = 404162u;
+
+        /// <summary>＋ 创建</summary>
+        public const uint UI_SOCIAL_0064 = 404163u;
+
+        /// <summary>搜索群组</summary>
+        public const uint UI_SOCIAL_0065 = 404164u;
+
+        /// <summary>未找到群组，试试其他名称。</summary>
+        public const uint UI_SOCIAL_0066 = 404165u;
+
+        /// <summary>共 </summary>
+        public const uint UI_SOCIAL_0067 = 404166u;
+
+        /// <summary> 个群组 · 结交同道</summary>
+        public const uint UI_SOCIAL_0068 = 404167u;
+
+        /// <summary>道友相聚，一言成缘</summary>
+        public const uint UI_SOCIAL_0069 = 404168u;
+
+        /// <summary>点击创建群组，与熟悉的道友一起云游。</summary>
+        public const uint UI_SOCIAL_0070 = 404169u;
+
+        /// <summary> / 50 位道友 · 本地群聊</summary>
+        public const uint UI_SOCIAL_0071 = 404170u;
+
+        /// <summary>群组资料</summary>
+        public const uint UI_SOCIAL_0072 = 404171u;
+
+        /// <summary>编辑</summary>
+        public const uint UI_SOCIAL_0073 = 404172u;
+
+        /// <summary>群组公告</summary>
+        public const uint UI_SOCIAL_0074 = 404173u;
+
+        /// <summary>群组成员  </summary>
+        public const uint UI_SOCIAL_0075 = 404174u;
+
+        /// <summary> · 群主</summary>
+        public const uint UI_SOCIAL_0076 = 404175u;
+
+        /// <summary>○ 离线</summary>
+        public const uint UI_SOCIAL_0077 = 404176u;
+
+        /// <summary>✓ 群组置顶</summary>
+        public const uint UI_SOCIAL_0078 = 404177u;
+
+        /// <summary>群组置顶</summary>
+        public const uint UI_SOCIAL_0079 = 404178u;
+
+        /// <summary>✓ 消息提醒</summary>
+        public const uint UI_SOCIAL_0080 = 404179u;
+
+        /// <summary>消息已静音</summary>
+        public const uint UI_SOCIAL_0081 = 404180u;
+
+        /// <summary>邀请道友</summary>
+        public const uint UI_SOCIAL_0082 = 404181u;
+
+        /// <summary>退出群组</summary>
+        public const uint UI_SOCIAL_0083 = 404182u;
+
+        /// <summary>仙境风闻</summary>
+        public const uint UI_SOCIAL_0084 = 404183u;
+
+        /// <summary>本频道为系统传闻，无法发言</summary>
+        public const uint UI_SOCIAL_0085 = 404184u;
+
+        /// <summary>系统传闻尚未开放</summary>
+        public const uint UI_SOCIAL_0086 = 404185u;
+
+        /// <summary>当前服务器未提供系统频道历史。正式界面不会装入示例传闻。</summary>
+        public const uint UI_SOCIAL_0087 = 404186u;
+
+        /// <summary>搜索传闻</summary>
+        public const uint UI_SOCIAL_0088 = 404187u;
+
+        /// <summary>此间暂无传闻</summary>
+        public const uint UI_SOCIAL_0089 = 404188u;
+
+        /// <summary>换个分类或关键词，再听听仙境风声。</summary>
+        public const uint UI_SOCIAL_0090 = 404189u;
+
+        /// <summary>查看全部传闻</summary>
+        public const uint UI_SOCIAL_0091 = 404190u;
+
+        /// <summary> 条传闻</summary>
+        public const uint UI_SOCIAL_0092 = 404191u;
+
+        /// <summary>回到最新 ↑</summary>
+        public const uint UI_SOCIAL_0093 = 404192u;
+
+        /// <summary>仙友小传</summary>
+        public const uint UI_SOCIAL_0094 = 404193u;
+
+        /// <summary>角色资料尚未同步</summary>
+        public const uint UI_SOCIAL_0095 = 404194u;
+
+        /// <summary>结缘青云观，游历山川间。愿与四海仙友，共赴一程好风光。</summary>
+        public const uint UI_SOCIAL_0096 = 404195u;
+
+        /// <summary>玩家编号 </summary>
+        public const uint UI_SOCIAL_0097 = 404196u;
+
+        /// <summary> · 这是你的角色。</summary>
+        public const uint UI_SOCIAL_0098 = 404197u;
+
+        /// <summary>。邀请这位道友，一起结伴游历。</summary>
+        public const uint UI_SOCIAL_0099 = 404198u;
+
+        /// <summary>邀请组队</summary>
+        public const uint UI_SOCIAL_0100 = 404199u;
+
+        /// <summary>太清护身符</summary>
+        public const uint UI_SOCIAL_0101 = 404200u;
+
+        /// <summary>青云试炼</summary>
+        public const uint UI_SOCIAL_0102 = 404201u;
+
+        /// <summary>玉墨凝灵，太清护身。随身携带的符箓样例。</summary>
+        public const uint UI_SOCIAL_0103 = 404202u;
+
+        /// <summary>青岚竹海（126，84） 竹影深处，灵气汇聚。</summary>
+        public const uint UI_SOCIAL_0104 = 404203u;
+
+        /// <summary>青云山 · 山门前 长风的同游邀约，结伴完成山门试炼。</summary>
+        public const uint UI_SOCIAL_0105 = 404204u;
+
+        /// <summary>本地详情预览，尚未连接游戏寻路或物品服务。</summary>
+        public const uint UI_SOCIAL_0106 = 404205u;
+
+        /// <summary>本地传闻详情，尚未连接游戏寻路。</summary>
+        public const uint UI_SOCIAL_0107 = 404206u;
+
+        /// <summary>群组名称</summary>
+        public const uint UI_SOCIAL_0108 = 404207u;
+
+        /// <summary>1–24字，与同道相聚</summary>
+        public const uint UI_SOCIAL_0109 = 404208u;
+
+        /// <summary>示例群组只保存在当前预览。</summary>
+        public const uint UI_SOCIAL_0110 = 404209u;
+
+        /// <summary>编辑群组资料</summary>
+        public const uint UI_SOCIAL_0111 = 404210u;
+
+        /// <summary>1–24字</summary>
+        public const uint UI_SOCIAL_0112 = 404211u;
+
+        /// <summary>最多100字</summary>
+        public const uint UI_SOCIAL_0113 = 404212u;
+
+        /// <summary>仅群主可编辑资料 · 本地预览</summary>
+        public const uint UI_SOCIAL_0114 = 404213u;
+
+        /// <summary>保存资料</summary>
+        public const uint UI_SOCIAL_0115 = 404214u;
+
+        /// <summary>群名需1–24字且不重名，公告最多100字。</summary>
+        public const uint UI_SOCIAL_0116 = 404215u;
+
+        /// <summary>选择想要邀请的道友</summary>
+        public const uint UI_SOCIAL_0117 = 404216u;
+
+        /// <summary>✓ 已选择</summary>
+        public const uint UI_SOCIAL_0118 = 404217u;
+
+        /// <summary>所有示例道友都已在群内。</summary>
+        public const uint UI_SOCIAL_0119 = 404218u;
+
+        /// <summary>邀请将在本地示例中立即显示。</summary>
+        public const uint UI_SOCIAL_0120 = 404219u;
+
+        /// <summary>请至少选择一位道友。</summary>
+        public const uint UI_SOCIAL_0121 = 404220u;
+
+        /// <summary>确定退出「</summary>
+        public const uint UI_SOCIAL_0122 = 404221u;
+
+        /// <summary>」吗？</summary>
+        public const uint UI_SOCIAL_0123 = 404222u;
+
+        /// <summary>退出后，该本地群组将从列表移除。</summary>
+        public const uint UI_SOCIAL_0124 = 404223u;
+
+        /// <summary>确认退出</summary>
+        public const uint UI_SOCIAL_0125 = 404224u;
+
+        /// <summary>留下来</summary>
+        public const uint UI_SOCIAL_0126 = 404225u;
+
+        /// <summary>仙友表情</summary>
+        public const uint UI_SOCIAL_0127 = 404226u;
+
+        /// <summary>[作揖]</summary>
+        public const uint UI_SOCIAL_0128 = 404227u;
+
+        /// <summary>[比心]</summary>
+        public const uint UI_SOCIAL_0129 = 404228u;
+
+        /// <summary>[喝茶]</summary>
+        public const uint UI_SOCIAL_0130 = 404229u;
+
+        /// <summary>[欢喜]</summary>
+        public const uint UI_SOCIAL_0131 = 404230u;
+
+        /// <summary>[抱拳]</summary>
+        public const uint UI_SOCIAL_0132 = 404231u;
+
+        /// <summary>[月圆]</summary>
+        public const uint UI_SOCIAL_0133 = 404232u;
+
+        /// <summary>分享给道友</summary>
+        public const uint UI_SOCIAL_0134 = 404233u;
+
+        /// <summary>选择一张本地分享卡片</summary>
+        public const uint UI_SOCIAL_0135 = 404234u;
+
+        /// <summary>青岚竹海坐标</summary>
+        public const uint UI_SOCIAL_0136 = 404235u;
+
+        /// <summary>举报发言</summary>
+        public const uint UI_SOCIAL_0137 = 404236u;
+
+        /// <summary>将此条发言提交审核（</summary>
+        public const uint UI_SOCIAL_0138 = 404237u;
+
+        /// <summary>广告引流</summary>
+        public const uint UI_SOCIAL_0139 = 404238u;
+
+        /// <summary>辱骂骚扰</summary>
+        public const uint UI_SOCIAL_0140 = 404239u;
+
+        /// <summary>涉政涉黄</summary>
+        public const uint UI_SOCIAL_0141 = 404240u;
+
+        /// <summary>其他违规</summary>
+        public const uint UI_SOCIAL_0142 = 404241u;
+
+        /// <summary>补充说明（选填，最多60字）</summary>
+        public const uint UI_SOCIAL_0143 = 404242u;
+
+        /// <summary>简要描述违规情况…</summary>
+        public const uint UI_SOCIAL_0144 = 404243u;
+
+        /// <summary>提交举报</summary>
+        public const uint UI_SOCIAL_0145 = 404244u;
+
+        /// <summary>战报回放模块尚未就绪，请稍候重试。</summary>
+        public const uint UI_SOCIAL_0146 = 404245u;
+
+        /// <summary>正在拉取约战试炼录像…</summary>
+        public const uint UI_SOCIAL_0147 = 404246u;
+
+        /// <summary>已有录像正在加载中，请稍候。</summary>
+        public const uint UI_SOCIAL_0148 = 404247u;
+
+        /// <summary>约战模块尚未就绪，请稍候重试。</summary>
+        public const uint UI_SOCIAL_0149 = 404248u;
+
+        /// <summary>正在拉取约战帖详情…</summary>
+        public const uint UI_SOCIAL_0150 = 404249u;
+
+        /// <summary>该约战帖已过期或不可用。</summary>
+        public const uint UI_SOCIAL_0151 = 404250u;
+
+        /// <summary>仙  友</summary>
+        public const uint UI_SOCIAL_0152 = 404251u;
+
+        /// <summary>分享了一道万象残局，点击可立即挑战或观摩标准解</summary>
+        public const uint UI_SOCIAL_0153 = 404252u;
+
+        /// <summary>举报</summary>
+        public const uint UI_SOCIAL_0154 = 404253u;
+
+        /// <summary>看标准解</summary>
+        public const uint UI_SOCIAL_0155 = 404254u;
+
+        /// <summary>挑战残局</summary>
+        public const uint UI_SOCIAL_0156 = 404255u;
+
+        /// <summary>聊天频道</summary>
+        public const uint UI_SOCIAL_0157 = 404256u;
+
+        /// <summary>频道</summary>
+        public const uint UI_SOCIAL_0158 = 404257u;
+
+        /// <summary>与四海仙友共话仙途</summary>
+        public const uint UI_SOCIAL_0159 = 404258u;
+
+        /// <summary>文明言谈 · 仙友同行</summary>
+        public const uint UI_SOCIAL_0160 = 404259u;
+
+        /// <summary>此频道尚未开放 道友可前往世界频道传音。</summary>
+        public const uint UI_SOCIAL_0161 = 404260u;
+
+        /// <summary>在</summary>
+        public const uint UI_SOCIAL_0162 = 404261u;
+
+        /// <summary>频道说点什么…</summary>
+        public const uint UI_SOCIAL_0163 = 404262u;
+
+        /// <summary>群信息</summary>
+        public const uint UI_SOCIAL_0164 = 404263u;
+
+        /// <summary>群组开放后，将显示你的真实群组。</summary>
+        public const uint UI_SOCIAL_0165 = 404264u;
+
+        /// <summary>人 · </summary>
+        public const uint UI_SOCIAL_0166 = 404265u;
+
+        /// <summary>人在线</summary>
+        public const uint UI_SOCIAL_0167 = 404266u;
+
+        /// <summary>群公告：</summary>
+        public const uint UI_SOCIAL_0168 = 404267u;
+
+        /// <summary>群名称</summary>
+        public const uint UI_SOCIAL_0169 = 404268u;
+
+        /// <summary>群公告</summary>
+        public const uint UI_SOCIAL_0170 = 404269u;
+
+        /// <summary>群成员</summary>
+        public const uint UI_SOCIAL_0171 = 404270u;
+
+        /// <summary>置顶群组</summary>
+        public const uint UI_SOCIAL_0172 = 404271u;
+
+        /// <summary>消息提醒</summary>
+        public const uint UI_SOCIAL_0173 = 404272u;
+
+        /// <summary>邀请好友</summary>
+        public const uint UI_SOCIAL_0174 = 404273u;
+
+        /// <summary>与同道聊聊吧…</summary>
+        public const uint UI_SOCIAL_0175 = 404274u;
+
+        /// <summary>传闻分类</summary>
+        public const uint UI_SOCIAL_0176 = 404275u;
+
+        /// <summary>谣 言</summary>
+        public const uint UI_SOCIAL_0177 = 404276u;
+
+        /// <summary>云间传闻 · 四海皆知</summary>
+        public const uint UI_SOCIAL_0178 = 404277u;
+
+        /// <summary>本频道为系统传闻，无法发言。</summary>
+        public const uint UI_SOCIAL_0179 = 404278u;
+
+        /// <summary>全部传闻</summary>
+        public const uint UI_SOCIAL_0180 = 404279u;
+
+        /// <summary>当前服务器未提供系统频道历史。</summary>
+        public const uint UI_SOCIAL_0181 = 404280u;
+
+        /// <summary>谣 言</summary>
+        public const uint UI_SOCIAL_0182 = 404281u;
+
+        /// <summary>仙境传闻</summary>
+        public const uint UI_SOCIAL_0183 = 404282u;
+
+        /// <summary>查看位置</summary>
+        public const uint UI_SOCIAL_0184 = 404283u;
+
+        /// <summary>查看珍宝</summary>
+        public const uint UI_SOCIAL_0185 = 404284u;
+
+        /// <summary>查看捷报</summary>
+        public const uint UI_SOCIAL_0186 = 404285u;
+
+        /// <summary>系统传闻 · 离线预览</summary>
+        public const uint UI_SOCIAL_0187 = 404286u;
+
+
+        // ── Ui_SpiritShop ──
+
+        /// <summary>灵石百宝阁</summary>
+        public const uint UI_SPIRITSHOP_0001 = 404287u;
+
+        /// <summary>灵石：0</summary>
+        public const uint UI_SPIRITSHOP_0002 = 404288u;
+
+        /// <summary>绑定灵石：0（活动赠送，不可用于官方直售）</summary>
+        public const uint UI_SPIRITSHOP_0003 = 404289u;
+
+        /// <summary>充值灵石</summary>
+        public const uint UI_SPIRITSHOP_0004 = 404290u;
+
+        /// <summary>前往充值</summary>
+        public const uint UI_SPIRITSHOP_0005 = 404291u;
+
+        /// <summary>灵石：{0}</summary>
+        public const uint UI_SPIRITSHOP_0006 = 404292u;
+
+        /// <summary>绑定灵石：{0}（仅活动赠送，不抵扣直售商品）</summary>
+        public const uint UI_SPIRITSHOP_0007 = 404293u;
+
+        /// <summary>战斗或观战期间仅可浏览货架，无法购买商品。</summary>
+        public const uint UI_SPIRITSHOP_0008 = 404294u;
+
+        /// <summary>正在等待百宝阁货架同步…</summary>
+        public const uint UI_SPIRITSHOP_0009 = 404295u;
+
+        /// <summary>本分页当前暂无在售商品。</summary>
+        public const uint UI_SPIRITSHOP_0010 = 404296u;
+
+        /// <summary>{0}（{1}共享封顶）：已购 {2} / {3} 份 · 还可购 {4} 份（可自由拼单）</summary>
+        public const uint UI_SPIRITSHOP_0011 = 404297u;
+
+        /// <summary>仙途轻享卡（挂机月卡） · 300 灵石</summary>
+        public const uint UI_SPIRITSHOP_0012 = 404298u;
+
+        /// <summary>断线原地离线托管不掉线 + 阶段二每场胜局额外解锁 1 份可交易精进材料（沿用 180 天上限）</summary>
+        public const uint UI_SPIRITSHOP_0013 = 404299u;
+
+        /// <summary>前往月卡详情</summary>
+        public const uint UI_SPIRITSHOP_0014 = 404300u;
+
+        /// <summary>留灯院创始典藏包 · Steam DLC</summary>
+        public const uint UI_SPIRITSHOP_0015 = 404301u;
+
+        /// <summary>含永久限定「星河初启阵纹」等纯视觉纪念收藏（零战力加成，Steam 商店激活自动到账）</summary>
+        public const uint UI_SPIRITSHOP_0016 = 404302u;
+
+        /// <summary>衣柜预览阵纹</summary>
+        public const uint UI_SPIRITSHOP_0017 = 404303u;
+
+        /// <summary>商品#{0}</summary>
+        public const uint UI_SPIRITSHOP_0018 = 404304u;
+
+        /// <summary>  [当前急需]</summary>
+        public const uint UI_SPIRITSHOP_0019 = 404305u;
+
+        /// <summary>购买后全部物品均为绑定仅自用。</summary>
+        public const uint UI_SPIRITSHOP_0020 = 404306u;
+
+        /// <summary>已达上限</summary>
+        public const uint UI_SPIRITSHOP_0021 = 404307u;
+
+        /// <summary>战斗中</summary>
+        public const uint UI_SPIRITSHOP_0022 = 404308u;
+
+        /// <summary>自选购买</summary>
+        public const uint UI_SPIRITSHOP_0023 = 404309u;
+
+        /// <summary>{0} {1}（原价 &lt;s&gt;{2}&lt;/s&gt; · 当前持有：{3}）</summary>
+        public const uint UI_SPIRITSHOP_0024 = 404310u;
+
+        /// <summary>{0} {1}（当前持有：{2}）</summary>
+        public const uint UI_SPIRITSHOP_0025 = 404311u;
+
+        /// <summary>自选购买「{0}」</summary>
+        public const uint UI_SPIRITSHOP_0026 = 404312u;
+
+        /// <summary>确认购买「{0}」</summary>
+        public const uint UI_SPIRITSHOP_0027 = 404313u;
+
+        /// <summary>购买份数：{0} 份 </summary>
+        public const uint UI_SPIRITSHOP_0028 = 404314u;
+
+        /// <summary>当前已选：{0} </summary>
+        public const uint UI_SPIRITSHOP_0029 = 404315u;
+
+        /// <summary>发放内容：{0} </summary>
+        public const uint UI_SPIRITSHOP_0030 = 404316u;
+
+        /// <summary>合计消耗：{0}</summary>
+        public const uint UI_SPIRITSHOP_0031 = 404317u;
+
+        /// <summary>请任选 1 项奖励（买后直接发放绑定成品）：</summary>
+        public const uint UI_SPIRITSHOP_0032 = 404318u;
+
+        /// <summary>提示：当前灵石余额不足，请先点击「前往充值」补足灵石； 全部百宝阁道具均为永久绑定仅自用（不可挂集市或交易）。</summary>
+        public const uint UI_SPIRITSHOP_0033 = 404319u;
+
+        /// <summary>安全提示：所购物品全部为绑定仅自用，确认价格与内容无误后点击「确认购买」。</summary>
+        public const uint UI_SPIRITSHOP_0034 = 404320u;
+
+
+        // ── Ui_TacticalPuzzle ──
+
+        /// <summary>再试一次</summary>
+        public const uint UI_TACTICALPUZZLE_0001 = 404321u;
+
+        /// <summary>点赞好题</summary>
+        public const uint UI_TACTICALPUZZLE_0002 = 404322u;
+
+        /// <summary>分享残局</summary>
+        public const uint UI_TACTICALPUZZLE_0003 = 404323u;
+
+        /// <summary>返回残局坊</summary>
+        public const uint UI_TACTICALPUZZLE_0004 = 404324u;
+
+        /// <summary>残局#{0}</summary>
+        public const uint UI_TACTICALPUZZLE_0005 = 404325u;
+
+        /// <summary>「{0}」自证通关，已自动发布全服！</summary>
+        public const uint UI_TACTICALPUZZLE_0006 = 404326u;
+
+        /// <summary>「{0}」自证未通过</summary>
+        public const uint UI_TACTICALPUZZLE_0007 = 404327u;
+
+        /// <summary>作者标准解法已留档（{0}回合），全服道友现在可以挑战并观摩你的解法。</summary>
+        public const uint UI_TACTICALPUZZLE_0008 = 404328u;
+
+        /// <summary>可在回合上限内再试一次，或回残局坊调整盘面参数。</summary>
+        public const uint UI_TACTICALPUZZLE_0009 = 404329u;
+
+        /// <summary>「{0}」破局成功（{1}回合）！</summary>
+        public const uint UI_TACTICALPUZZLE_0010 = 404330u;
+
+        /// <summary>「{0}」暂未破局</summary>
+        public const uint UI_TACTICALPUZZLE_0011 = 404331u;
+
+        /// <summary>公平模板残局 · 零消耗零战力通胀 · 喜欢这道奇局记得点赞或分享给仙友！</summary>
+        public const uint UI_TACTICALPUZZLE_0012 = 404332u;
+
+        /// <summary>解不开时可点击「看标准解」观摩作者自证录像学习套路。</summary>
+        public const uint UI_TACTICALPUZZLE_0013 = 404333u;
+
+        /// <summary>正在拉取作者标准解法录像…</summary>
+        public const uint UI_TACTICALPUZZLE_0014 = 404334u;
+
+        /// <summary>残局约战卡已生成，请打开仙友会世界频道发送。</summary>
+        public const uint UI_TACTICALPUZZLE_0015 = 404335u;
+
+        /// <summary>公平模板 · 作者自证可解 · 零日常零战力通胀</summary>
+        public const uint UI_TACTICALPUZZLE_0016 = 404336u;
+
+        /// <summary>残局初窥 · 破局 0 · 发布 0 · 获赞 0</summary>
+        public const uint UI_TACTICALPUZZLE_0017 = 404337u;
+
+        /// <summary>创作残局</summary>
+        public const uint UI_TACTICALPUZZLE_0018 = 404338u;
+
+        /// <summary>提示：每道残局皆为公平固定模板，免费随玩随停，破局后可点赞并分享给仙友。</summary>
+        public const uint UI_TACTICALPUZZLE_0019 = 404339u;
+
+        /// <summary>万象残局坊 · 摆盘出题</summary>
+        public const uint UI_TACTICALPUZZLE_0020 = 404340u;
+
+        /// <summary>残局题名：</summary>
+        public const uint UI_TACTICALPUZZLE_0021 = 404341u;
+
+        /// <summary>4～20字，例如：三回合破盾反杀</summary>
+        public const uint UI_TACTICALPUZZLE_0022 = 404342u;
+
+        /// <summary>破局提示：</summary>
+        public const uint UI_TACTICALPUZZLE_0023 = 404343u;
+
+        /// <summary>选填，最多40字（如：先驱散固守再集火）</summary>
+        public const uint UI_TACTICALPUZZLE_0024 = 404344u;
+
+        /// <summary>确认删除残局</summary>
+        public const uint UI_TACTICALPUZZLE_0025 = 404345u;
+
+        /// <summary>删除后将无法恢复，且相关挑战与点赞记录将一并移除。</summary>
+        public const uint UI_TACTICALPUZZLE_0026 = 404346u;
+
+        /// <summary>确认删除</summary>
+        public const uint UI_TACTICALPUZZLE_0027 = 404347u;
+
+        /// <summary>编辑残局 #{0}（修改盘面后须重新自证发布）</summary>
+        public const uint UI_TACTICALPUZZLE_0028 = 404348u;
+
+        /// <summary>创作新残局（公平模板 · 自证通关即发布）</summary>
+        public const uint UI_TACTICALPUZZLE_0029 = 404349u;
+
+        /// <summary>确定删除残局「{0}」吗？ 删除后无法恢复，历史挑战与点赞统计也将清除。</summary>
+        public const uint UI_TACTICALPUZZLE_0030 = 404350u;
+
+        /// <summary>{0}  ·  已破局 {1}  ·  已发布 {2}/{3}  ·  获赞 {4}</summary>
+        public const uint UI_TACTICALPUZZLE_0031 = 404351u;
+
+        /// <summary>残局初窥  ·  通关任意残局即可积累破局荣誉称谓</summary>
+        public const uint UI_TACTICALPUZZLE_0032 = 404352u;
+
+        /// <summary>当前「{0}」共 {1} 道残局 · 全员同面板公平破局，不消耗道具，不产出可交易货源。</summary>
+        public const uint UI_TACTICALPUZZLE_0033 = 404353u;
+
+        /// <summary>全部标签</summary>
+        public const uint UI_TACTICALPUZZLE_0034 = 404354u;
+
+        /// <summary>尚未进入游戏，连接就绪后自动拉取万象残局坊。</summary>
+        public const uint UI_TACTICALPUZZLE_0035 = 404355u;
+
+        /// <summary>正在拉取全服残局谱…</summary>
+        public const uint UI_TACTICALPUZZLE_0036 = 404356u;
+
+        /// <summary>你尚未创作残局，点击右上角「创作残局」即可摆盘出题！</summary>
+        public const uint UI_TACTICALPUZZLE_0037 = 404357u;
+
+        /// <summary>当前筛选下暂无残局，换个标签或亲手创作一局吧。</summary>
+        public const uint UI_TACTICALPUZZLE_0038 = 404358u;
+
+        /// <summary>无题残局 #{0}</summary>
+        public const uint UI_TACTICALPUZZLE_0039 = 404359u;
+
+        /// <summary>出题：{0}  ｜  {1}</summary>
+        public const uint UI_TACTICALPUZZLE_0040 = 404360u;
+
+        /// <summary>待验题</summary>
+        public const uint UI_TACTICALPUZZLE_0041 = 404361u;
+
+        /// <summary>标签：{0}</summary>
+        public const uint UI_TACTICALPUZZLE_0042 = 404362u;
+
+        /// <summary>[{0}] 提示：{1}</summary>
+        public const uint UI_TACTICALPUZZLE_0043 = 404363u;
+
+        /// <summary>状态：草稿待作者亲手通关 1 次后自动发布全服</summary>
+        public const uint UI_TACTICALPUZZLE_0044 = 404364u;
+
+        /// <summary>{0}  ·  最快 {1}  ·  作者 {2}回合  ·  获赞 {3}</summary>
+        public const uint UI_TACTICALPUZZLE_0045 = 404365u;
+
+        /// <summary>  ·  我最快 {0}回合</summary>
+        public const uint UI_TACTICALPUZZLE_0046 = 404366u;
+
+        /// <summary>亲自验题</summary>
+        public const uint UI_TACTICALPUZZLE_0047 = 404367u;
+
+        /// <summary>看解法</summary>
+        public const uint UI_TACTICALPUZZLE_0048 = 404368u;
+
+        /// <summary>已赞({0})</summary>
+        public const uint UI_TACTICALPUZZLE_0049 = 404369u;
+
+        /// <summary>点赞({0})</summary>
+        public const uint UI_TACTICALPUZZLE_0050 = 404370u;
+
+        /// <summary>改题</summary>
+        public const uint UI_TACTICALPUZZLE_0051 = 404371u;
+
+        /// <summary>标签（{0}/2）：</summary>
+        public const uint UI_TACTICALPUZZLE_0052 = 404372u;
+
+        /// <summary>破局回合上限：</summary>
+        public const uint UI_TACTICALPUZZLE_0053 = 404373u;
+
+        /// <summary>我方公平模板（所有挑战者使用同一面板）</summary>
+        public const uint UI_TACTICALPUZZLE_0054 = 404374u;
+
+        /// <summary>人物流派：</summary>
+        public const uint UI_TACTICALPUZZLE_0055 = 404375u;
+
+        /// <summary>出战灵宠：</summary>
+        public const uint UI_TACTICALPUZZLE_0056 = 404376u;
+
+        /// <summary>五行阵法：</summary>
+        public const uint UI_TACTICALPUZZLE_0057 = 404377u;
+
+        /// <summary>初始气血比例</summary>
+        public const uint UI_TACTICALPUZZLE_0058 = 404378u;
+
+        /// <summary>初始法力比例</summary>
+        public const uint UI_TACTICALPUZZLE_0059 = 404379u;
+
+        /// <summary>开场护盾比例</summary>
+        public const uint UI_TACTICALPUZZLE_0060 = 404380u;
+
+        /// <summary>我方开场不利状态：</summary>
+        public const uint UI_TACTICALPUZZLE_0061 = 404381u;
+
+        /// <summary>敌方阵容（当前 {0}/3 名）</summary>
+        public const uint UI_TACTICALPUZZLE_0062 = 404382u;
+
+        /// <summary>敌方 {0}</summary>
+        public const uint UI_TACTICALPUZZLE_0063 = 404383u;
+
+        /// <summary>+ 添加敌方</summary>
+        public const uint UI_TACTICALPUZZLE_0064 = 404384u;
+
+        /// <summary>- 移除当前敌方</summary>
+        public const uint UI_TACTICALPUZZLE_0065 = 404385u;
+
+        /// <summary>敌方 {0} 模板：</summary>
+        public const uint UI_TACTICALPUZZLE_0066 = 404386u;
+
+        /// <summary>初始血量比例</summary>
+        public const uint UI_TACTICALPUZZLE_0067 = 404387u;
+
+        /// <summary>先手速度修正</summary>
+        public const uint UI_TACTICALPUZZLE_0068 = 404388u;
+
+        /// <summary>开场增益状态：</summary>
+        public const uint UI_TACTICALPUZZLE_0069 = 404389u;
+
+        /// <summary>灵脉阵眼：</summary>
+        public const uint UI_TACTICALPUZZLE_0070 = 404390u;
+
+        /// <summary>本局禁招：</summary>
+        public const uint UI_TACTICALPUZZLE_0071 = 404391u;
+
+        /// <summary>不禁招</summary>
+        public const uint UI_TACTICALPUZZLE_0072 = 404392u;
+
+        /// <summary>自证铁律：新建或改题后，须由作者本人亲手打赢 1 局并存下标准解法录像，残局才会自动向全服公开，从根源杜绝无解死局。</summary>
+        public const uint UI_TACTICALPUZZLE_0073 = 404393u;
+
+        /// <summary>仅保存草稿</summary>
+        public const uint UI_TACTICALPUZZLE_0074 = 404394u;
+
+        /// <summary>保存并亲自验题</summary>
+        public const uint UI_TACTICALPUZZLE_0075 = 404395u;
+
+
+        // ── Ui_Team ──
+
+        /// <summary>暂离</summary>
+        public const uint UI_TEAM_0001 = 404396u;
+
+        /// <summary>归队</summary>
+        public const uint UI_TEAM_0002 = 404397u;
+
+        /// <summary>正在跟随队长，点「暂离」后可以自己走。</summary>
+        public const uint UI_TEAM_0003 = 404398u;
+
+        /// <summary>队长发起了集合召集，是否立即归队？</summary>
+        public const uint UI_TEAM_0004 = 404399u;
+
+        /// <summary>立即归队</summary>
+        public const uint UI_TEAM_0005 = 404400u;
+
+        /// <summary>稍后</summary>
+        public const uint UI_TEAM_0006 = 404401u;
+
+        /// <summary>队长发起了集合召集</summary>
+        public const uint UI_TEAM_0007 = 404402u;
+
+        /// <summary>已请求归队跟随队长</summary>
+        public const uint UI_TEAM_0008 = 404403u;
+
+        /// <summary>已进入受控/沉默状态，行动与技能受限</summary>
+        public const uint UI_TEAM_0009 = 404404u;
+
+        /// <summary>受控/沉默状态已解除</summary>
+        public const uint UI_TEAM_0010 = 404405u;
+
+        /// <summary>状态：沉默受控</summary>
+        public const uint UI_TEAM_0011 = 404406u;
+
+        /// <summary>状态：骑乘中</summary>
+        public const uint UI_TEAM_0012 = 404407u;
+
+        /// <summary>状态：组队跟随</summary>
+        public const uint UI_TEAM_0013 = 404408u;
+
+        /// <summary>仅队长可一键召集队员或切换跑图阵型。</summary>
+        public const uint UI_TEAM_0014 = 404409u;
+
+        /// <summary>结伴同行</summary>
+        public const uint UI_TEAM_0015 = 404410u;
+
+        /// <summary>列表</summary>
+        public const uint UI_TEAM_0016 = 404411u;
+
+        /// <summary>离队</summary>
+        public const uint UI_TEAM_0017 = 404412u;
+
+        /// <summary>召集</summary>
+        public const uint UI_TEAM_0018 = 404413u;
+
+        /// <summary>阵·长蛇</summary>
+        public const uint UI_TEAM_0019 = 404414u;
+
+        /// <summary>召集 {0}s</summary>
+        public const uint UI_TEAM_0020 = 404415u;
+
+        /// <summary>阵·</summary>
+        public const uint UI_TEAM_0021 = 404416u;
+
+        /// <summary>阵型</summary>
+        public const uint UI_TEAM_0022 = 404417u;
+
+        /// <summary>当前阵型：{0} · 点击可切换或一键召集</summary>
+        public const uint UI_TEAM_0023 = 404418u;
+
+        /// <summary>当前阵型：{0}（队长控制）</summary>
+        public const uint UI_TEAM_0024 = 404419u;
+
+        /// <summary>尚未加入队伍</summary>
+        public const uint UI_TEAM_0025 = 404420u;
+
+        /// <summary>队伍 {0} / {1}</summary>
+        public const uint UI_TEAM_0026 = 404421u;
+
+        /// <summary> · 你是队长</summary>
+        public const uint UI_TEAM_0027 = 404422u;
+
+        /// <summary> · 队员</summary>
+        public const uint UI_TEAM_0028 = 404423u;
+
+        /// <summary>等待服务端同步队伍资料</summary>
+        public const uint UI_TEAM_0029 = 404424u;
+
+        /// <summary>打开列表，寻找结伴同行的道友。</summary>
+        public const uint UI_TEAM_0030 = 404425u;
+
+        /// <summary>组队服务尚未连接。</summary>
+        public const uint UI_TEAM_0031 = 404426u;
+
+        /// <summary>正在等待首份队伍视图…</summary>
+        public const uint UI_TEAM_0032 = 404427u;
+
+        /// <summary>队伍信息待确认，正在重新同步；操作已暂停。</summary>
+        public const uint UI_TEAM_0033 = 404428u;
+
+        /// <summary>（信息待确认，操作已暂停）</summary>
+        public const uint UI_TEAM_0034 = 404429u;
+
+        /// <summary>正在刷新队伍资料…</summary>
+        public const uint UI_TEAM_0035 = 404430u;
+
+        /// <summary>队伍操作处理中…</summary>
+        public const uint UI_TEAM_0036 = 404431u;
+
+        /// <summary>正在集合开战，队伍名单已锁定。</summary>
+        public const uint UI_TEAM_0037 = 404432u;
+
+        /// <summary>正在等待补位 · 目标 {0} 人</summary>
+        public const uint UI_TEAM_0038 = 404433u;
+
+        /// <summary>队伍资料已同步</summary>
+        public const uint UI_TEAM_0039 = 404434u;
+
+        /// <summary>可在列表中创建队伍、申请或处理邀请。</summary>
+        public const uint UI_TEAM_0040 = 404435u;
+
+        /// <summary>等级未知</summary>
+        public const uint UI_TEAM_0041 = 404436u;
+
+        /// <summary>门派未知</summary>
+        public const uint UI_TEAM_0042 = 404437u;
+
+        /// <summary>队长·自己</summary>
+        public const uint UI_TEAM_0043 = 404438u;
+
+        /// <summary>待同步</summary>
+        public const uint UI_TEAM_0044 = 404439u;
+
+        /// <summary>空余席位</summary>
+        public const uint UI_TEAM_0045 = 404440u;
+
+        /// <summary>打开列表邀请道友</summary>
+        public const uint UI_TEAM_0046 = 404441u;
+
+        /// <summary>跟随中</summary>
+        public const uint UI_TEAM_0047 = 404442u;
+
+        /// <summary>已暂离</summary>
+        public const uint UI_TEAM_0048 = 404443u;
+
+        /// <summary>寻队长中</summary>
+        public const uint UI_TEAM_0049 = 404444u;
+
+        /// <summary>队长带队</summary>
+        public const uint UI_TEAM_0050 = 404445u;
+
+        /// <summary>未跟随</summary>
+        public const uint UI_TEAM_0051 = 404446u;
+
+        /// <summary>邀友同游</summary>
+        public const uint UI_TEAM_0052 = 404447u;
+
+        /// <summary>同道相逢 · 结伴山海</summary>
+        public const uint UI_TEAM_0053 = 404448u;
+
+        /// <summary>查找道友</summary>
+        public const uint UI_TEAM_0054 = 404449u;
+
+        /// <summary>输入道友姓名或玩家编号</summary>
+        public const uint UI_TEAM_0055 = 404450u;
+
+        /// <summary>搜索</summary>
+        public const uint UI_TEAM_0056 = 404451u;
+
+        /// <summary>编号邀请</summary>
+        public const uint UI_TEAM_0057 = 404452u;
+
+        /// <summary>创建队伍</summary>
+        public const uint UI_TEAM_0058 = 404453u;
+
+        /// <summary>好友邀请</summary>
+        public const uint UI_TEAM_0059 = 404454u;
+
+        /// <summary>聊天邀请</summary>
+        public const uint UI_TEAM_0060 = 404455u;
+
+        /// <summary>等待同步</summary>
+        public const uint UI_TEAM_0061 = 404456u;
+
+        /// <summary>编号无效</summary>
+        public const uint UI_TEAM_0062 = 404457u;
+
+        /// <summary>已在队伍</summary>
+        public const uint UI_TEAM_0063 = 404458u;
+
+        /// <summary>已邀请</summary>
+        public const uint UI_TEAM_0064 = 404459u;
+
+        /// <summary>已离线</summary>
+        public const uint UI_TEAM_0065 = 404460u;
+
+        /// <summary>先创建队伍</summary>
+        public const uint UI_TEAM_0066 = 404461u;
+
+        /// <summary>仅队长可邀</summary>
+        public const uint UI_TEAM_0067 = 404462u;
+
+        /// <summary>队伍已满</summary>
+        public const uint UI_TEAM_0068 = 404463u;
+
+        /// <summary>集合中</summary>
+        public const uint UI_TEAM_0069 = 404464u;
+
+        /// <summary>加载更多</summary>
+        public const uint UI_TEAM_0070 = 404465u;
+
+        /// <summary>{0} / {1} 页 · {2} 位</summary>
+        public const uint UI_TEAM_0071 = 404466u;
+
+        /// <summary>正在查找道友…</summary>
+        public const uint UI_TEAM_0072 = 404467u;
+
+        /// <summary>从世界聊天中选择道友；也可点击聊天头像，选择邀请组队。</summary>
+        public const uint UI_TEAM_0073 = 404468u;
+
+        /// <summary>选择道友发出邀请，对方同意后入队；邀请 60 秒内有效。</summary>
+        public const uint UI_TEAM_0074 = 404469u;
+
+        /// <summary>正在同步队伍信息…</summary>
+        public const uint UI_TEAM_0075 = 404470u;
+
+        /// <summary>队伍信息待确认，正在等待重新同步。</summary>
+        public const uint UI_TEAM_0076 = 404471u;
+
+        /// <summary>先创建队伍，再邀请道友同行。</summary>
+        public const uint UI_TEAM_0077 = 404472u;
+
+        /// <summary>只有队长可以邀请道友入队。</summary>
+        public const uint UI_TEAM_0078 = 404473u;
+
+        /// <summary>队伍已满，暂时无法邀请。</summary>
+        public const uint UI_TEAM_0079 = 404474u;
+
+        /// <summary>邀请成功后显示“已邀请”，请等候道友答复。</summary>
+        public const uint UI_TEAM_0080 = 404475u;
+
+        /// <summary>正在寻访道友</summary>
+        public const uint UI_TEAM_0081 = 404476u;
+
+        /// <summary>暂无符合条件的道友</summary>
+        public const uint UI_TEAM_0082 = 404477u;
+
+        /// <summary>试试其他姓名或编号，也可以清空搜索后刷新。</summary>
+        public const uint UI_TEAM_0083 = 404478u;
+
+        /// <summary>好友上线后，可在这里发出组队邀请。</summary>
+        public const uint UI_TEAM_0084 = 404479u;
+
+        /// <summary>来到有其他道友的地方，再刷新周围玩家。</summary>
+        public const uint UI_TEAM_0085 = 404480u;
+
+        /// <summary>先在世界频道查看聊天，或点击聊天头像发起邀请。</summary>
+        public const uint UI_TEAM_0086 = 404481u;
+
+        /// <summary>本页暂无匹配道友，可以继续加载更多。</summary>
+        public const uint UI_TEAM_0087 = 404482u;
+
+        /// <summary>稍后刷新查看在线道友。</summary>
+        public const uint UI_TEAM_0088 = 404483u;
+
+        /// <summary>  近期发言 · 状态待确认</summary>
+        public const uint UI_TEAM_0089 = 404484u;
+
+        /// <summary>  在线</summary>
+        public const uint UI_TEAM_0090 = 404485u;
+
+        /// <summary>  离线</summary>
+        public const uint UI_TEAM_0091 = 404486u;
+
+        /// <summary>邀请</summary>
+        public const uint UI_TEAM_0092 = 404487u;
+
+        /// <summary>请输入正确的玩家编号（纯数字）。</summary>
+        public const uint UI_TEAM_0093 = 404488u;
+
+        /// <summary>组队 [T]</summary>
+        public const uint UI_TEAM_0094 = 404489u;
+
+        /// <summary>组队 · {0}条申请</summary>
+        public const uint UI_TEAM_0095 = 404490u;
+
+        /// <summary>组队 · {0}条邀请</summary>
+        public const uint UI_TEAM_0096 = 404491u;
+
+        /// <summary>队伍信息尚未同步</summary>
+        public const uint UI_TEAM_0097 = 404492u;
+
+        /// <summary>申请列表</summary>
+        public const uint UI_TEAM_0098 = 404493u;
+
+        /// <summary>开始 PVE</summary>
+        public const uint UI_TEAM_0099 = 404494u;
+
+        /// <summary>解散队伍</summary>
+        public const uint UI_TEAM_0100 = 404495u;
+
+        /// <summary>离开队伍</summary>
+        public const uint UI_TEAM_0101 = 404496u;
+
+        /// <summary>申请入队</summary>
+        public const uint UI_TEAM_0102 = 404497u;
+
+        /// <summary>队伍人数 {0}/{1}   队伍编号 {2}</summary>
+        public const uint UI_TEAM_0103 = 404498u;
+
+        /// <summary>尚未入队 · 玩家编号 {0}</summary>
+        public const uint UI_TEAM_0104 = 404499u;
+
+        /// <summary>你是队员</summary>
+        public const uint UI_TEAM_0105 = 404500u;
+
+        /// <summary>尚未入队</summary>
+        public const uint UI_TEAM_0106 = 404501u;
+
+        /// <summary>队伍信息已同步</summary>
+        public const uint UI_TEAM_0107 = 404502u;
+
+        /// <summary>空余 {0} 席</summary>
+        public const uint UI_TEAM_0108 = 404503u;
+
+        /// <summary>收到的邀请</summary>
+        public const uint UI_TEAM_0109 = 404504u;
+
+        /// <summary>同意申请后，道友将加入你的队伍。</summary>
+        public const uint UI_TEAM_0110 = 404505u;
+
+        /// <summary>同步中…</summary>
+        public const uint UI_TEAM_0111 = 404506u;
+
+        /// <summary>组队服务暂不可用，请稍后再试。</summary>
+        public const uint UI_TEAM_0112 = 404507u;
+
+        /// <summary>正在同步队伍，请稍候…</summary>
+        public const uint UI_TEAM_0113 = 404508u;
+
+        /// <summary>尚未加入队伍：可创建队伍、申请入队或接受邀请。</summary>
+        public const uint UI_TEAM_0114 = 404509u;
+
+        /// <summary>队伍正在集合进入战斗，名单暂时锁定。</summary>
+        public const uint UI_TEAM_0115 = 404510u;
+
+        /// <summary>匹配 PVP（{0}v{1}），等待真人；任一队员可取消。</summary>
+        public const uint UI_TEAM_0116 = 404511u;
+
+        /// <summary>队伍匹配中（目标 {0} 人）：名单变动或任一队员取消即退出匹配。</summary>
+        public const uint UI_TEAM_0117 = 404512u;
+
+        /// <summary>你是队员，入队申请由队长处理。</summary>
+        public const uint UI_TEAM_0118 = 404513u;
+
+        /// <summary>队伍已满，可拒绝剩余申请。</summary>
+        public const uint UI_TEAM_0119 = 404514u;
+
+        /// <summary>集合中…</summary>
+        public const uint UI_TEAM_0120 = 404515u;
+
+        /// <summary>匹配中…</summary>
+        public const uint UI_TEAM_0121 = 404516u;
+
+        /// <summary>你尚未加入队伍</summary>
+        public const uint UI_TEAM_0122 = 404517u;
+
+        /// <summary>可以创建自己的队伍，或输入道友编号申请加入；收到的邀请会显示在右侧。</summary>
+        public const uint UI_TEAM_0123 = 404518u;
+
+        /// <summary>等待道友加入</summary>
+        public const uint UI_TEAM_0124 = 404519u;
+
+        /// <summary>入队申请由队长处理</summary>
+        public const uint UI_TEAM_0125 = 404520u;
+
+        /// <summary>正在同步申请…</summary>
+        public const uint UI_TEAM_0126 = 404521u;
+
+        /// <summary>暂无入队申请</summary>
+        public const uint UI_TEAM_0127 = 404522u;
+
+        /// <summary>队伍当前有 {0} 条待处理申请。</summary>
+        public const uint UI_TEAM_0128 = 404523u;
+
+        /// <summary>收到申请后，可在这里查看道友资料。</summary>
+        public const uint UI_TEAM_0129 = 404524u;
+
+        /// <summary>组队开放后，可在这里查看并处理申请。</summary>
+        public const uint UI_TEAM_0130 = 404525u;
+
+        /// <summary>暂无组队邀请</summary>
+        public const uint UI_TEAM_0131 = 404526u;
+
+        /// <summary>道友向你发出邀请后，会显示在这里；邀请 60 秒内有效。</summary>
+        public const uint UI_TEAM_0132 = 404527u;
+
+        /// <summary>{0} 邀请你入队</summary>
+        public const uint UI_TEAM_0133 = 404528u;
+
+        /// <summary>队伍编号 {0}  ·  {1} / 5 人</summary>
+        public const uint UI_TEAM_0134 = 404529u;
+
+        /// <summary>谢绝</summary>
+        public const uint UI_TEAM_0135 = 404530u;
+
+        /// <summary>加入</summary>
+        public const uint UI_TEAM_0136 = 404531u;
+
+        /// <summary>点选周围玩家，或输入队员的玩家编号。队友可点队伍编号复制。</summary>
+        public const uint UI_TEAM_0137 = 404532u;
+
+        /// <summary>提交申请</summary>
+        public const uint UI_TEAM_0138 = 404533u;
+
+        /// <summary>队伍编号</summary>
+        public const uint UI_TEAM_0139 = 404534u;
+
+        /// <summary>队伍编号　{0} 入队申请可填写队长的玩家编号　{1}</summary>
+        public const uint UI_TEAM_0140 = 404535u;
+
+        /// <summary>复制玩家编号</summary>
+        public const uint UI_TEAM_0141 = 404536u;
+
+        /// <summary>输入道友的玩家编号，对方同意后即可入队；邀请 60 秒内有效。</summary>
+        public const uint UI_TEAM_0142 = 404537u;
+
+        /// <summary>你是队长，离队后队长将自动转给在线队员。确定离开吗？</summary>
+        public const uint UI_TEAM_0143 = 404538u;
+
+        /// <summary>确定离开当前队伍吗？</summary>
+        public const uint UI_TEAM_0144 = 404539u;
+
+        /// <summary>解散后所有队员都将离开队伍，确定解散吗？</summary>
+        public const uint UI_TEAM_0145 = 404540u;
+
+        /// <summary>按当前队伍人数立即进入 PVE 副本，无需凑满 5 人。全队一起入场，集合期间名单锁定。确定开始吗？</summary>
+        public const uint UI_TEAM_0146 = 404541u;
+
+        /// <summary>全队进入匹配队列，凑满 {0} 人后一同进入副本（怪物数量随人数增加）。匹配期间名单变动或任一队员取消，全队都会退出匹配。</summary>
+        public const uint UI_TEAM_0147 = 404542u;
+
+        /// <summary>现有{0}人</summary>
+        public const uint UI_TEAM_0148 = 404543u;
+
+        /// <summary>凑满{0}人</summary>
+        public const uint UI_TEAM_0149 = 404544u;
+
+        /// <summary>开始 PVE 战斗</summary>
+        public const uint UI_TEAM_0150 = 404545u;
+
+        /// <summary>转让队长</summary>
+        public const uint UI_TEAM_0151 = 404546u;
+
+        /// <summary>确定将队长转让给 {0} 吗？</summary>
+        public const uint UI_TEAM_0152 = 404547u;
+
+        /// <summary>请离队员</summary>
+        public const uint UI_TEAM_0153 = 404548u;
+
+        /// <summary>确定将 {0} 请离队伍吗？</summary>
+        public const uint UI_TEAM_0154 = 404549u;
+
+        /// <summary>输入对方的玩家编号</summary>
+        public const uint UI_TEAM_0155 = 404550u;
+
+        /// <summary>不能填写自己的编号。</summary>
+        public const uint UI_TEAM_0156 = 404551u;
+
+        /// <summary>{0} 级</summary>
+        public const uint UI_TEAM_0157 = 404552u;
+
+        /// <summary>等级待同步</summary>
+        public const uint UI_TEAM_0158 = 404553u;
+
+        /// <summary>门派待同步</summary>
+        public const uint UI_TEAM_0159 = 404554u;
+
+
+        // ── Ui_Tournament ──
+
+        /// <summary>重铸砂</summary>
+        public const uint UI_TOURNAMENT_0001 = 404555u;
+
+        /// <summary>悟道残页</summary>
+        public const uint UI_TOURNAMENT_0002 = 404556u;
+
+        /// <summary>绝学残卷</summary>
+        public const uint UI_TOURNAMENT_0003 = 404557u;
+
+        /// <summary>灵兽口粮</summary>
+        public const uint UI_TOURNAMENT_0004 = 404558u;
+
+        /// <summary>道具 #{0}</summary>
+        public const uint UI_TOURNAMENT_0005 = 404559u;
+
+        /// <summary>战队 #{0}</summary>
+        public const uint UI_TOURNAMENT_0006 = 404560u;
+
+        /// <summary> 问鼎之星 · {0}</summary>
+        public const uint UI_TOURNAMENT_0007 = 404561u;
+
+        /// <summary>S{0}总冠军·[{1}]{2}{3}</summary>
+        public const uint UI_TOURNAMENT_0008 = 404562u;
+
+        /// <summary>零积分演练</summary>
+        public const uint UI_TOURNAMENT_0009 = 404563u;
+
+        /// <summary>灵脉</summary>
+        public const uint UI_TOURNAMENT_0010 = 404564u;
+
+        /// <summary>观战喝彩</summary>
+        public const uint UI_TOURNAMENT_0011 = 404565u;
+
+        /// <summary>支持 A队</summary>
+        public const uint UI_TOURNAMENT_0012 = 404566u;
+
+        /// <summary>人气 0 : 0</summary>
+        public const uint UI_TOURNAMENT_0013 = 404567u;
+
+        /// <summary>预设喝彩 · 5 秒冷却</summary>
+        public const uint UI_TOURNAMENT_0014 = 404568u;
+
+        /// <summary>飘字 开</summary>
+        public const uint UI_TOURNAMENT_0015 = 404569u;
+
+        /// <summary>飘字 关</summary>
+        public const uint UI_TOURNAMENT_0016 = 404570u;
+
+        /// <summary>甲队</summary>
+        public const uint UI_TOURNAMENT_0017 = 404571u;
+
+        /// <summary>乙队</summary>
+        public const uint UI_TOURNAMENT_0018 = 404572u;
+
+        /// <summary>季军战 BO{0} {1}:{2}</summary>
+        public const uint UI_TOURNAMENT_0019 = 404573u;
+
+        /// <summary>BO{0} {1}:{2} · 第 {3} 局</summary>
+        public const uint UI_TOURNAMENT_0020 = 404574u;
+
+        /// <summary>挺 {0}</summary>
+        public const uint UI_TOURNAMENT_0021 = 404575u;
+
+        /// <summary>人气  {0} : {1}</summary>
+        public const uint UI_TOURNAMENT_0022 = 404576u;
+
+        /// <summary>喝彩送出中…</summary>
+        public const uint UI_TOURNAMENT_0023 = 404577u;
+
+        /// <summary>喝彩冷却 {0}s</summary>
+        public const uint UI_TOURNAMENT_0024 = 404578u;
+
+        /// <summary>点击预设短语为本场加油</summary>
+        public const uint UI_TOURNAMENT_0025 = 404579u;
+
+        /// <summary>观战通道尚未就绪，请稍后再试。</summary>
+        public const uint UI_TOURNAMENT_0026 = 404580u;
+
+        /// <summary>帮会服务未就绪，可直接输入角色 ID 邀请。</summary>
+        public const uint UI_TOURNAMENT_0027 = 404581u;
+
+        /// <summary>正在同步同帮成员名单…</summary>
+        public const uint UI_TOURNAMENT_0028 = 404582u;
+
+        /// <summary>点击「刷新」读取同帮成员。</summary>
+        public const uint UI_TOURNAMENT_0029 = 404583u;
+
+        /// <summary>同帮</summary>
+        public const uint UI_TOURNAMENT_0030 = 404584u;
+
+        /// <summary>帮会「{0}」成员名单，点击即可发起跨区邀请。</summary>
+        public const uint UI_TOURNAMENT_0031 = 404585u;
+
+        /// <summary>当前帮会暂无其他可邀请成员。</summary>
+        public const uint UI_TOURNAMENT_0032 = 404586u;
+
+        /// <summary>附近</summary>
+        public const uint UI_TOURNAMENT_0033 = 404587u;
+
+        /// <summary>名单服务尚未就绪，可直接在上方输入角色 ID 邀请。</summary>
+        public const uint UI_TOURNAMENT_0034 = 404588u;
+
+        /// <summary>群仙问道赛 · 领奖</summary>
+        public const uint UI_TOURNAMENT_0035 = 404589u;
+
+        /// <summary>群仙问道赛 · 邀</summary>
+        public const uint UI_TOURNAMENT_0036 = 404590u;
+
+        /// <summary>群仙问道赛 · 直播</summary>
+        public const uint UI_TOURNAMENT_0037 = 404591u;
+
+        /// <summary>五行奇谈 · 全服赛季战队锦标赛</summary>
+        public const uint UI_TOURNAMENT_0038 = 404592u;
+
+        /// <summary>正在同步赛季信息…</summary>
+        public const uint UI_TOURNAMENT_0039 = 404593u;
+
+        /// <summary>全服跨区自由组队 · 免费报名 · 绑定自用奖励</summary>
+        public const uint UI_TOURNAMENT_0040 = 404594u;
+
+        /// <summary>每季 1 票免费助威 · 零付费报名</summary>
+        public const uint UI_TOURNAMENT_0041 = 404595u;
+
+        /// <summary>剩余 {0}</summary>
+        public const uint UI_TOURNAMENT_0042 = 404596u;
+
+        /// <summary>阶段即将切换</summary>
+        public const uint UI_TOURNAMENT_0043 = 404597u;
+
+        /// <summary>报名中 · {0}</summary>
+        public const uint UI_TOURNAMENT_0044 = 404598u;
+
+        /// <summary>局间换阵倒计时  {0}</summary>
+        public const uint UI_TOURNAMENT_0045 = 404599u;
+
+        /// <summary>倒计时已归零 · 等待服务端自动开战…</summary>
+        public const uint UI_TOURNAMENT_0046 = 404600u;
+
+        /// <summary>本局准备状态已更新</summary>
+        public const uint UI_TOURNAMENT_0047 = 404601u;
+
+        /// <summary>赛事暂未开启</summary>
+        public const uint UI_TOURNAMENT_0048 = 404602u;
+
+        /// <summary>正在同步赛季快照…</summary>
+        public const uint UI_TOURNAMENT_0049 = 404603u;
+
+        /// <summary>赛事总览</summary>
+        public const uint UI_TOURNAMENT_0050 = 404604u;
+
+        /// <summary>我的战队</summary>
+        public const uint UI_TOURNAMENT_0051 = 404605u;
+
+        /// <summary>全服榜与对阵</summary>
+        public const uint UI_TOURNAMENT_0052 = 404606u;
+
+        /// <summary>冠军殿堂</summary>
+        public const uint UI_TOURNAMENT_0053 = 404607u;
+
+        /// <summary>群仙问道赛 · 敬请期待</summary>
+        public const uint UI_TOURNAMENT_0054 = 404608u;
+
+        /// <summary>本赛季暂未开启，开放时间以全服赛季公告为准。</summary>
+        public const uint UI_TOURNAMENT_0055 = 404609u;
+
+        /// <summary>正在同步群仙问道赛…</summary>
+        public const uint UI_TOURNAMENT_0056 = 404610u;
+
+        /// <summary>请稍候，正在拉取最新赛季赛程、战队名册与全服荣誉。</summary>
+        public const uint UI_TOURNAMENT_0057 = 404611u;
+
+        /// <summary>第 {0} 赛季 · 群仙问道赛</summary>
+        public const uint UI_TOURNAMENT_0058 = 404612u;
+
+        /// <summary>七日海选，随心应战</summary>
+        public const uint UI_TOURNAMENT_0059 = 404613u;
+
+        /// <summary>宽时间窗内任意组队完成最多 {0} 场积分赛，使用本人真实装备、技能与出战灵兽上阵。</summary>
+        public const uint UI_TOURNAMENT_0060 = 404614u;
+
+        /// <summary>海选积分赛 · 已打 {0}/{1} 场</summary>
+        public const uint UI_TOURNAMENT_0061 = 404615u;
+
+        /// <summary>宽窗海选 · {0}</summary>
+        public const uint UI_TOURNAMENT_0062 = 404616u;
+
+        /// <summary>问道开战</summary>
+        public const uint UI_TOURNAMENT_0063 = 404617u;
+
+        /// <summary>全服争锋，冠军将见</summary>
+        public const uint UI_TOURNAMENT_0064 = 404618u;
+
+        /// <summary>晋级战队周末单败角逐，焦点赛事全服 L2 公开观战，精彩战报完整留存。</summary>
+        public const uint UI_TOURNAMENT_0065 = 404619u;
+
+        /// <summary>{0} 强淘汰赛 · {1}</summary>
+        public const uint UI_TOURNAMENT_0066 = 404620u;
+
+        /// <summary>全服淘汰赛 · {0}</summary>
+        public const uint UI_TOURNAMENT_0067 = 404621u;
+
+        /// <summary>全服围观</summary>
+        public const uint UI_TOURNAMENT_0068 = 404622u;
+
+        /// <summary>本季总冠军，荣耀留名</summary>
+        public const uint UI_TOURNAMENT_0069 = 404623u;
+
+        /// <summary>冠军战队永久铭刻冠军殿堂；所有完赛与免费助威命中道友均可领取绑定赛季奖励。</summary>
+        public const uint UI_TOURNAMENT_0070 = 404624u;
+
+        /// <summary>封榜发奖 · {0}</summary>
+        public const uint UI_TOURNAMENT_0071 = 404625u;
+
+        /// <summary>荣耀封榜</summary>
+        public const uint UI_TOURNAMENT_0072 = 404626u;
+
+        /// <summary>召集同道，共赴问道之约</summary>
+        public const uint UI_TOURNAMENT_0073 = 404627u;
+
+        /// <summary>{0} 人首发 + {1} 名替补，全服跨区自由组队。海选 7 天宽窗，打满 {2} 场即得参赛保底。</summary>
+        public const uint UI_TOURNAMENT_0074 = 404628u;
+
+        /// <summary>同道集结</summary>
+        public const uint UI_TOURNAMENT_0075 = 404629u;
+
+        /// <summary>免费报名</summary>
+        public const uint UI_TOURNAMENT_0076 = 404630u;
+
+        /// <summary>轻松参赛</summary>
+        public const uint UI_TOURNAMENT_0077 = 404631u;
+
+        /// <summary>{0}V{1} 真实养成 · {2} 名替补随时顶上 </summary>
+        public const uint UI_TOURNAMENT_0078 = 404632u;
+
+        /// <summary>7 天宽窗海选，自由完赛至多 {0} 场 </summary>
+        public const uint UI_TOURNAMENT_0079 = 404633u;
+
+        /// <summary>完赛 {0} 场可得绑定重铸砂与悟道残页 </summary>
+        public const uint UI_TOURNAMENT_0080 = 404634u;
+
+        /// <summary>当前全服已锁定报名：{0} 支战队</summary>
+        public const uint UI_TOURNAMENT_0081 = 404635u;
+
+        /// <summary>上届冠军</summary>
+        public const uint UI_TOURNAMENT_0082 = 404636u;
+
+        /// <summary>以同道之名，永久留名冠军殿堂。</summary>
+        public const uint UI_TOURNAMENT_0083 = 404637u;
+
+        /// <summary>首届全服总冠军虚位以待，快召集同伴留名青史！</summary>
+        public const uint UI_TOURNAMENT_0084 = 404638u;
+
+        /// <summary>查看冠军殿堂</summary>
+        public const uint UI_TOURNAMENT_0085 = 404639u;
+
+        /// <summary>当前海选前 5 强</summary>
+        public const uint UI_TOURNAMENT_0086 = 404640u;
+
+        /// <summary>点击刷新拉取当前海选积分前五强</summary>
+        public const uint UI_TOURNAMENT_0087 = 404641u;
+
+        /// <summary>拉取海选榜</summary>
+        public const uint UI_TOURNAMENT_0088 = 404642u;
+
+        /// <summary>暂未产生海选战绩，快去打响首战！</summary>
+        public const uint UI_TOURNAMENT_0089 = 404643u;
+
+        /// <summary>{0} 分</summary>
+        public const uint UI_TOURNAMENT_0090 = 404644u;
+
+        /// <summary>精选对局</summary>
+        public const uint UI_TOURNAMENT_0091 = 404645u;
+
+        /// <summary>焦点激战中</summary>
+        public const uint UI_TOURNAMENT_0092 = 404646u;
+
+        /// <summary>淘汰赛动态对阵</summary>
+        public const uint UI_TOURNAMENT_0093 = 404647u;
+
+        /// <summary>本季共 {0} 强晋级单败淘汰，所有焦点局均开放全服 L2 观战。</summary>
+        public const uint UI_TOURNAMENT_0094 = 404648u;
+
+        /// <summary>本季有效报名战队不足 2 支，未开启淘汰赛；完赛战队将按保底档发奖。</summary>
+        public const uint UI_TOURNAMENT_0095 = 404649u;
+
+        /// <summary>查看淘汰对阵树</summary>
+        public const uint UI_TOURNAMENT_0096 = 404650u;
+
+        /// <summary>本季全服总冠军</summary>
+        public const uint UI_TOURNAMENT_0097 = 404651u;
+
+        /// <summary>本季无冠军产生</summary>
+        public const uint UI_TOURNAMENT_0098 = 404652u;
+
+        /// <summary>已收录至历届冠军殿堂。</summary>
+        public const uint UI_TOURNAMENT_0099 = 404653u;
+
+        /// <summary>我的本季荣誉</summary>
+        public const uint UI_TOURNAMENT_0100 = 404654u;
+
+        /// <summary>最终名次：第 {0} 名</summary>
+        public const uint UI_TOURNAMENT_0101 = 404655u;
+
+        /// <summary>已获得本季赛季/助威奖励</summary>
+        public const uint UI_TOURNAMENT_0102 = 404656u;
+
+        /// <summary>本季未上榜，期待下季再战</summary>
+        public const uint UI_TOURNAMENT_0103 = 404657u;
+
+        /// <summary>查看赛季奖励</summary>
+        public const uint UI_TOURNAMENT_0104 = 404658u;
+
+        /// <summary>当前暂无进行中的全服精选对局，开战后将在此实时显示并支持一键观战。</summary>
+        public const uint UI_TOURNAMENT_0105 = 404659u;
+
+        /// <summary>{0} · 全服 L2 公开观战</summary>
+        public const uint UI_TOURNAMENT_0106 = 404660u;
+
+        /// <summary>海选赛 · 全服公开观战</summary>
+        public const uint UI_TOURNAMENT_0107 = 404661u;
+
+        /// <summary>{0}  对阵  {1}</summary>
+        public const uint UI_TOURNAMENT_0108 = 404662u;
+
+        /// <summary>立即围观</summary>
+        public const uint UI_TOURNAMENT_0109 = 404663u;
+
+        /// <summary>我的赛事状态</summary>
+        public const uint UI_TOURNAMENT_0110 = 404664u;
+
+        /// <summary>创建属于你的固定战队，或同意来自道友的跨区邀请。</summary>
+        public const uint UI_TOURNAMENT_0111 = 404665u;
+
+        /// <summary>收到的战队邀请（{0} 条）</summary>
+        public const uint UI_TOURNAMENT_0112 = 404666u;
+
+        /// <summary>队长 #{0}</summary>
+        public const uint UI_TOURNAMENT_0113 = 404667u;
+
+        /// <summary>{0} · 当前 {1}/{2} 人</summary>
+        public const uint UI_TOURNAMENT_0114 = 404668u;
+
+        /// <summary>暂未收到战队邀请。</summary>
+        public const uint UI_TOURNAMENT_0115 = 404669u;
+
+        /// <summary>战队编号 {0} · {1}旗</summary>
+        public const uint UI_TOURNAMENT_0116 = 404670u;
+
+        /// <summary>空位</summary>
+        public const uint UI_TOURNAMENT_0117 = 404671u;
+
+        /// <summary>本季最终名次：第 {0} 名 · 助威人气 {1}</summary>
+        public const uint UI_TOURNAMENT_0118 = 404672u;
+
+        /// <summary>海选定档：#{0} · 助威人气 {1}</summary>
+        public const uint UI_TOURNAMENT_0119 = 404673u;
+
+        /// <summary>本季进度与战绩按服务端快照刷新 · 助威人气 {0}</summary>
+        public const uint UI_TOURNAMENT_0120 = 404674u;
+
+        /// <summary>还没有加入战队</summary>
+        public const uint UI_TOURNAMENT_0121 = 404675u;
+
+        /// <summary>全服跨区自由组队。创建自己的固定战队，或在「赛事总览」接受道友发来的邀请。</summary>
+        public const uint UI_TOURNAMENT_0122 = 404676u;
+
+        /// <summary>战队编号 {0} · {1}旗 · {2}</summary>
+        public const uint UI_TOURNAMENT_0123 = 404677u;
+
+        /// <summary>复制</summary>
+        public const uint UI_TOURNAMENT_0124 = 404678u;
+
+        /// <summary>已复制战队编号 {0}</summary>
+        public const uint UI_TOURNAMENT_0125 = 404679u;
+
+        /// <summary>更换战旗</summary>
+        public const uint UI_TOURNAMENT_0126 = 404680u;
+
+        /// <summary>海选战绩 {0}胜 {1}平 {2}负   积分 {3}</summary>
+        public const uint UI_TOURNAMENT_0127 = 404681u;
+
+        /// <summary>   最终第 {0} 名</summary>
+        public const uint UI_TOURNAMENT_0128 = 404682u;
+
+        /// <summary>   海选第 {0} 名</summary>
+        public const uint UI_TOURNAMENT_0129 = 404683u;
+
+        /// <summary>区服 S{0}</summary>
+        public const uint UI_TOURNAMENT_0130 = 404684u;
+
+        /// <summary>全服跨区</summary>
+        public const uint UI_TOURNAMENT_0131 = 404685u;
+
+        /// <summary>队长 · 首发</summary>
+        public const uint UI_TOURNAMENT_0132 = 404686u;
+
+        /// <summary>队长 · 替补</summary>
+        public const uint UI_TOURNAMENT_0133 = 404687u;
+
+        /// <summary>移出战队</summary>
+        public const uint UI_TOURNAMENT_0134 = 404688u;
+
+        /// <summary>首发空位</summary>
+        public const uint UI_TOURNAMENT_0135 = 404689u;
+
+        /// <summary>替补空位</summary>
+        public const uint UI_TOURNAMENT_0136 = 404690u;
+
+        /// <summary>邀请队员</summary>
+        public const uint UI_TOURNAMENT_0137 = 404691u;
+
+        /// <summary>战队规则</summary>
+        public const uint UI_TOURNAMENT_0138 = 404692u;
+
+        /// <summary>全服跨区组队；每赛季每人限入 1 队，锁定报名后不可换人，替补可任意场次顶替。 </summary>
+        public const uint UI_TOURNAMENT_0139 = 404693u;
+
+        /// <summary>当前 {0}/{1} 人 · 单场出战 {2} 人 · 真实装备、技能与宝宝入场。</summary>
+        public const uint UI_TOURNAMENT_0140 = 404694u;
+
+        /// <summary>赛季荣耀铭牌 · 已点亮 {0}/6（纯荣誉 · 零战力 · 点击查看达成条件）</summary>
+        public const uint UI_TOURNAMENT_0141 = 404695u;
+
+        /// <summary>已点亮</summary>
+        public const uint UI_TOURNAMENT_0142 = 404696u;
+
+        /// <summary>调整首发</summary>
+        public const uint UI_TOURNAMENT_0143 = 404697u;
+
+        /// <summary>调整默认首发</summary>
+        public const uint UI_TOURNAMENT_0144 = 404698u;
+
+        /// <summary>热身约战</summary>
+        public const uint UI_TOURNAMENT_0145 = 404699u;
+
+        /// <summary>解散战队</summary>
+        public const uint UI_TOURNAMENT_0146 = 404700u;
+
+        /// <summary>离开战队</summary>
+        public const uint UI_TOURNAMENT_0147 = 404701u;
+
+        /// <summary>海选积分榜</summary>
+        public const uint UI_TOURNAMENT_0148 = 404702u;
+
+        /// <summary>淘汰赛对阵树</summary>
+        public const uint UI_TOURNAMENT_0149 = 404703u;
+
+        /// <summary>神机问道榜</summary>
+        public const uint UI_TOURNAMENT_0150 = 404704u;
+
+        /// <summary>本季名局录</summary>
+        public const uint UI_TOURNAMENT_0151 = 404705u;
+
+        /// <summary>赛季：</summary>
+        public const uint UI_TOURNAMENT_0152 = 404706u;
+
+        /// <summary>正在拉取全服榜与淘汰赛对阵…</summary>
+        public const uint UI_TOURNAMENT_0153 = 404707u;
+
+        /// <summary>如未自动加载，请点击下方按钮重试。</summary>
+        public const uint UI_TOURNAMENT_0154 = 404708u;
+
+        /// <summary>加载全服榜</summary>
+        public const uint UI_TOURNAMENT_0155 = 404709u;
+
+        /// <summary>全服海选积分榜</summary>
+        public const uint UI_TOURNAMENT_0156 = 404710u;
+
+        /// <summary>共 {0} 支参赛战队 · 每队最多 {1} 场 · 胜 3 分 / 平 1 分</summary>
+        public const uint UI_TOURNAMENT_0157 = 404711u;
+
+        /// <summary>战队名称</summary>
+        public const uint UI_TOURNAMENT_0158 = 404712u;
+
+        /// <summary>人数</summary>
+        public const uint UI_TOURNAMENT_0159 = 404713u;
+
+        /// <summary>胜/平/负</summary>
+        public const uint UI_TOURNAMENT_0160 = 404714u;
+
+        /// <summary>积分</summary>
+        public const uint UI_TOURNAMENT_0161 = 404715u;
+
+        /// <summary>助威人气</summary>
+        public const uint UI_TOURNAMENT_0162 = 404716u;
+
+        /// <summary>当前暂无已锁定报名的战队。</summary>
+        public const uint UI_TOURNAMENT_0163 = 404717u;
+
+        /// <summary>{0}（我的战队）</summary>
+        public const uint UI_TOURNAMENT_0164 = 404718u;
+
+        /// <summary>{0} 人</summary>
+        public const uint UI_TOURNAMENT_0165 = 404719u;
+
+        /// <summary>已助威</summary>
+        public const uint UI_TOURNAMENT_0166 = 404720u;
+
+        /// <summary>免费助威</summary>
+        public const uint UI_TOURNAMENT_0167 = 404721u;
+
+        /// <summary>已用本季票</summary>
+        public const uint UI_TOURNAMENT_0168 = 404722u;
+
+        /// <summary>历史只读</summary>
+        public const uint UI_TOURNAMENT_0169 = 404723u;
+
+        /// <summary>────────── 以上前 {0} 名晋级全服淘汰赛 ──────────</summary>
+        public const uint UI_TOURNAMENT_0170 = 404724u;
+
+        /// <summary>{0}  ·  {1}  ·  {2}胜 {3}平 {4}负  ·  {5} 分  ·  人气 {6}</summary>
+        public const uint UI_TOURNAMENT_0171 = 404725u;
+
+        /// <summary>淘汰赛对阵树 · {0} 强</summary>
+        public const uint UI_TOURNAMENT_0172 = 404726u;
+
+        /// <summary>免费猜胜（零消耗）· 激战中一键围观 · 已决出可查 MVP 与战报</summary>
+        public const uint UI_TOURNAMENT_0173 = 404727u;
+
+        /// <summary>淘汰赛尚未开启</summary>
+        public const uint UI_TOURNAMENT_0174 = 404728u;
+
+        /// <summary>本季未开启淘汰赛</summary>
+        public const uint UI_TOURNAMENT_0175 = 404729u;
+
+        /// <summary>海选积分赛结束后将按实际有效报名队数自动生成 2 / 4 / 8 / 16 强单败淘汰签表。</summary>
+        public const uint UI_TOURNAMENT_0176 = 404730u;
+
+        /// <summary>本赛季有效报名战队不足 2 支，未开启淘汰赛；已完赛战队将直接按保底档发放赛季奖励。</summary>
+        public const uint UI_TOURNAMENT_0177 = 404731u;
+
+        /// <summary>{0} / 季军战</summary>
+        public const uint UI_TOURNAMENT_0178 = 404732u;
+
+        /// <summary>{0} · 第 {1} 场</summary>
+        public const uint UI_TOURNAMENT_0179 = 404733u;
+
+        /// <summary>● 激战中</summary>
+        public const uint UI_TOURNAMENT_0180 = 404734u;
+
+        /// <summary>中</summary>
+        public const uint UI_TOURNAMENT_0181 = 404735u;
+
+        /// <summary>惜</summary>
+        public const uint UI_TOURNAMENT_0182 = 404736u;
+
+        /// <summary>问鼎</summary>
+        public const uint UI_TOURNAMENT_0183 = 404737u;
+
+        /// <summary>围观</summary>
+        public const uint UI_TOURNAMENT_0184 = 404738u;
+
+        /// <summary>灵脉禁选</summary>
+        public const uint UI_TOURNAMENT_0185 = 404739u;
+
+        /// <summary>禁:{0}/{1}</summary>
+        public const uint UI_TOURNAMENT_0186 = 404740u;
+
+        /// <summary>已预测 · 票数 {0}:{1}</summary>
+        public const uint UI_TOURNAMENT_0187 = 404741u;
+
+        /// <summary>免费猜胜 · 零消耗</summary>
+        public const uint UI_TOURNAMENT_0188 = 404742u;
+
+        /// <summary>双方就绪后开战</summary>
+        public const uint UI_TOURNAMENT_0189 = 404743u;
+
+        /// <summary>（轮空）</summary>
+        public const uint UI_TOURNAMENT_0190 = 404744u;
+
+        /// <summary>待定</summary>
+        public const uint UI_TOURNAMENT_0191 = 404745u;
+
+        /// <summary>已猜({0})</summary>
+        public const uint UI_TOURNAMENT_0192 = 404746u;
+
+        /// <summary>✓已猜({0})</summary>
+        public const uint UI_TOURNAMENT_0193 = 404747u;
+
+        /// <summary>猜胜({0})</summary>
+        public const uint UI_TOURNAMENT_0194 = 404748u;
+
+        /// <summary>猜胜</summary>
+        public const uint UI_TOURNAMENT_0195 = 404749u;
+
+        /// <summary>就绪</summary>
+        public const uint UI_TOURNAMENT_0196 = 404750u;
+
+        /// <summary>❖ 我的本季奖励</summary>
+        public const uint UI_TOURNAMENT_0197 = 404751u;
+
+        /// <summary>本季暂无可领取奖励（完赛至少 2 场或免费助威命中四强/冠军即可领奖）。</summary>
+        public const uint UI_TOURNAMENT_0198 = 404752u;
+
+        /// <summary>赛季封榜结算后，将按战队最终名次、参赛保底及免费助威结果生成绑定奖励账单。</summary>
+        public const uint UI_TOURNAMENT_0199 = 404753u;
+
+        /// <summary>【绑定】</summary>
+        public const uint UI_TOURNAMENT_0200 = 404754u;
+
+        /// <summary>可领取 · 全部为绑定自用道具与银两</summary>
+        public const uint UI_TOURNAMENT_0201 = 404755u;
+
+        /// <summary>已领奖励自动发往仙笺邮箱</summary>
+        public const uint UI_TOURNAMENT_0202 = 404756u;
+
+        /// <summary>前往邮箱</summary>
+        public const uint UI_TOURNAMENT_0203 = 404757u;
+
+        /// <summary>全档位奖励总览 · 全部绑定自用 + 荣耀排面</summary>
+        public const uint UI_TOURNAMENT_0204 = 404758u;
+
+        /// <summary>助</summary>
+        public const uint UI_TOURNAMENT_0205 = 404759u;
+
+        /// <summary>免费助威 · 每季 1 票 · 零消耗</summary>
+        public const uint UI_TOURNAMENT_0206 = 404760u;
+
+        /// <summary>本季已免费助威战队：{0}（每季 1 票，投后不可更改）。</summary>
+        public const uint UI_TOURNAMENT_0207 = 404761u;
+
+        /// <summary>免费为看好的晋级战队打 Call，零消耗；所选战队进入四强或夺冠即可领取观赛纪念礼。</summary>
+        public const uint UI_TOURNAMENT_0208 = 404762u;
+
+        /// <summary>查看榜单</summary>
+        public const uint UI_TOURNAMENT_0209 = 404763u;
+
+        /// <summary>去选队助威</summary>
+        public const uint UI_TOURNAMENT_0210 = 404764u;
+
+        /// <summary>绑定自用</summary>
+        public const uint UI_TOURNAMENT_0211 = 404765u;
+
+        /// <summary>冠军殿堂 · 虚位以待</summary>
+        public const uint UI_TOURNAMENT_0212 = 404766u;
+
+        /// <summary>首届全服总冠军席位虚位以待，快召集同伴报名留名青史！</summary>
+        public const uint UI_TOURNAMENT_0213 = 404767u;
+
+        /// <summary>冠军战队成员名册已永久封存。</summary>
+        public const uint UI_TOURNAMENT_0214 = 404768u;
+
+        /// <summary>道友 #{0}</summary>
+        public const uint UI_TOURNAMENT_0215 = 404769u;
+
+        /// <summary>总决赛问鼎之星：{0}（战功 {1}）</summary>
+        public const uint UI_TOURNAMENT_0216 = 404770u;
+
+        /// <summary>全服季军：[{0}]{1}</summary>
+        public const uint UI_TOURNAMENT_0217 = 404771u;
+
+        /// <summary>荣耀铭牌 {0}/6</summary>
+        public const uint UI_TOURNAMENT_0218 = 404772u;
+
+        /// <summary>封榜日期：{0}</summary>
+        public const uint UI_TOURNAMENT_0219 = 404773u;
+
+        /// <summary>第 {0} 赛季总冠军</summary>
+        public const uint UI_TOURNAMENT_0220 = 404774u;
+
+        /// <summary>{0}  ·  历届问鼎名录永久铭刻</summary>
+        public const uint UI_TOURNAMENT_0221 = 404775u;
+
+        /// <summary>赛季总冠军将留名冠军殿堂并在天墉城广场立座示荣。</summary>
+        public const uint UI_TOURNAMENT_0222 = 404776u;
+
+        /// <summary>往届荣誉 · 每一季都值得铭记</summary>
+        public const uint UI_TOURNAMENT_0223 = 404777u;
+
+        /// <summary>第 {0} 赛季 · {1}</summary>
+        public const uint UI_TOURNAMENT_0224 = 404778u;
+
+        /// <summary>  ·  季军：{0}</summary>
+        public const uint UI_TOURNAMENT_0225 = 404779u;
+
+        /// <summary>  ·  铭牌 {0}/6</summary>
+        public const uint UI_TOURNAMENT_0226 = 404780u;
+
+        /// <summary>回看榜单</summary>
+        public const uint UI_TOURNAMENT_0227 = 404781u;
+
+        /// <summary>战队名称（2–12 字）</summary>
+        public const uint UI_TOURNAMENT_0228 = 404782u;
+
+        /// <summary>输入 2–12 字战队名称</summary>
+        public const uint UI_TOURNAMENT_0229 = 404783u;
+
+        /// <summary>{0}/12 字</summary>
+        public const uint UI_TOURNAMENT_0230 = 404784u;
+
+        /// <summary>队名由服务端内容安全审核；同一赛季不可重名。</summary>
+        public const uint UI_TOURNAMENT_0231 = 404785u;
+
+        /// <summary>选择道家战旗：{0}（建队后队长可随时更换）</summary>
+        public const uint UI_TOURNAMENT_0232 = 404786u;
+
+        /// <summary>请输入 2 至 12 字有效战队名称。</summary>
+        public const uint UI_TOURNAMENT_0233 = 404787u;
+
+        /// <summary>支持从好友 / 同帮 / 附近道友一键邀请，或输入精确角色 ID 跨区邀请。</summary>
+        public const uint UI_TOURNAMENT_0234 = 404788u;
+
+        /// <summary>输入目标道友角色 ID（支持跨区）</summary>
+        public const uint UI_TOURNAMENT_0235 = 404789u;
+
+        /// <summary>发起邀请</summary>
+        public const uint UI_TOURNAMENT_0236 = 404790u;
+
+        /// <summary>请输入有效的正整数角色 ID。</summary>
+        public const uint UI_TOURNAMENT_0237 = 404791u;
+
+        /// <summary>邀请发出后将在对方「赛事总览」与「我的战队」页签提示。</summary>
+        public const uint UI_TOURNAMENT_0238 = 404792u;
+
+        /// <summary>当前名单暂无可邀请道友，可切换页签或直接在上方输入角色 ID。</summary>
+        public const uint UI_TOURNAMENT_0239 = 404793u;
+
+        /// <summary>确认出战阵容</summary>
+        public const uint UI_TOURNAMENT_0240 = 404794u;
+
+        /// <summary>请选择恰好 {0} 名出战成员。确认后将全员拉入跨服战斗房间，请确保已整备好本人真实装备、技能与出战宝宝。</summary>
+        public const uint UI_TOURNAMENT_0241 = 404795u;
+
+        /// <summary>请选择恰好 {0} 名默认首发成员，其余自动列为替补。</summary>
+        public const uint UI_TOURNAMENT_0242 = 404796u;
+
+        /// <summary>已选择 {0} / {1} 名首发</summary>
+        public const uint UI_TOURNAMENT_0243 = 404797u;
+
+        /// <summary>确认阵容并开战</summary>
+        public const uint UI_TOURNAMENT_0244 = 404798u;
+
+        /// <summary>保存首发阵容</summary>
+        public const uint UI_TOURNAMENT_0245 = 404799u;
+
+        /// <summary>请勾选恰好 {0} 名本队成员。</summary>
+        public const uint UI_TOURNAMENT_0246 = 404800u;
+
+        /// <summary>锁定后本赛季不可更换队员，确认代表本战队报名《群仙问道赛》？ 当前名册 {0} 人（单场首发 {1} 人），替补可在赛前任意切换上场。</summary>
+        public const uint UI_TOURNAMENT_0247 = 404801u;
+
+        /// <summary>返回调整</summary>
+        public const uint UI_TOURNAMENT_0248 = 404802u;
+
+        /// <summary>局间灵脉换阵</summary>
+        public const uint UI_TOURNAMENT_0249 = 404803u;
+
+        /// <summary>{0} vs {1} · {2} · 第 {3} 局</summary>
+        public const uint UI_TOURNAMENT_0250 = 404804u;
+
+        /// <summary>【本局生效】</summary>
+        public const uint UI_TOURNAMENT_0251 = 404805u;
+
+        /// <summary>【灵脉预览】</summary>
+        public const uint UI_TOURNAMENT_0252 = 404806u;
+
+        /// <summary>本局首发</summary>
+        public const uint UI_TOURNAMENT_0253 = 404807u;
+
+        /// <summary>本局替补</summary>
+        public const uint UI_TOURNAMENT_0254 = 404808u;
+
+        /// <summary>本队已锁定本局阵容，关闭弹窗不影响服务端倒计时。</summary>
+        public const uint UI_TOURNAMENT_0255 = 404809u;
+
+        /// <summary>已选 {0}/{1} 名出战；超时将沿用上局合法阵容自动开战。</summary>
+        public const uint UI_TOURNAMENT_0256 = 404810u;
+
+        /// <summary>仅队长可提交本局换阵；队员可直接用上方快捷条切个人流派。</summary>
+        public const uint UI_TOURNAMENT_0257 = 404811u;
+
+        /// <summary>稍后再看</summary>
+        public const uint UI_TOURNAMENT_0258 = 404812u;
+
+        /// <summary>已确认备战</summary>
+        public const uint UI_TOURNAMENT_0259 = 404813u;
+
+        /// <summary>择选战旗</summary>
+        public const uint UI_TOURNAMENT_0260 = 404814u;
+
+        /// <summary>全服统一官方道家预设纹章，免费更换，实时同步榜单、对阵树与冠军殿堂。</summary>
+        public const uint UI_TOURNAMENT_0261 = 404815u;
+
+        /// <summary>确认更换战旗</summary>
+        public const uint UI_TOURNAMENT_0262 = 404816u;
+
+        /// <summary>仅磨合阵容与灵脉，绝不计入海选积分、场次上限与淘汰赛晋级。</summary>
+        public const uint UI_TOURNAMENT_0263 = 404817u;
+
+        /// <summary>约战对象（留空随机匹配）</summary>
+        public const uint UI_TOURNAMENT_0264 = 404818u;
+
+        /// <summary>输入目标战队编号（留空则进入全服随机热身池）</summary>
+        public const uint UI_TOURNAMENT_0265 = 404819u;
+
+        /// <summary>演练五行灵脉（与对手一致生效）</summary>
+        public const uint UI_TOURNAMENT_0266 = 404820u;
+
+        /// <summary>本场热身出战阵容（已选 {0}/{1}）</summary>
+        public const uint UI_TOURNAMENT_0267 = 404821u;
+
+        /// <summary>热身首发</summary>
+        public const uint UI_TOURNAMENT_0268 = 404822u;
+
+        /// <summary>替补观战</summary>
+        public const uint UI_TOURNAMENT_0269 = 404823u;
+
+        /// <summary>发起零积分热身</summary>
+        public const uint UI_TOURNAMENT_0270 = 404824u;
+
+        /// <summary>目标战队编号须为正整数，留空则随机热身。</summary>
+        public const uint UI_TOURNAMENT_0271 = 404825u;
+
+        /// <summary>不能向自己战队发起热身约战。</summary>
+        public const uint UI_TOURNAMENT_0272 = 404826u;
+
+        /// <summary>请勾选恰好 {0} 名出战成员。</summary>
+        public const uint UI_TOURNAMENT_0273 = 404827u;
+
+        /// <summary>正在同步《神机问道榜》…（零消耗免费预测，全程免费参与）</summary>
+        public const uint UI_TOURNAMENT_0274 = 404828u;
+
+        /// <summary>我的命中 {0} 场 · 神机分 {1} · 全服排名 {2} · 满 {3} 场必得绑定纪念礼</summary>
+        public const uint UI_TOURNAMENT_0275 = 404829u;
+
+        /// <summary>我的本季预测记录</summary>
+        public const uint UI_TOURNAMENT_0276 = 404830u;
+
+        /// <summary>暂未提交预测。前往「淘汰赛对阵树」点击任意未开赛场次的「猜胜」即可免费参与！</summary>
+        public const uint UI_TOURNAMENT_0277 = 404831u;
+
+        /// <summary>我猜：{0}</summary>
+        public const uint UI_TOURNAMENT_0278 = 404832u;
+
+        /// <summary> (+{0}分)</summary>
+        public const uint UI_TOURNAMENT_0279 = 404833u;
+
+        /// <summary>全服神机问道榜（十六强1/八强2/半决赛3/季军3/决赛5分）</summary>
+        public const uint UI_TOURNAMENT_0280 = 404834u;
+
+        /// <summary>淘汰赛首场结算后将自动生成神机问道榜排名。</summary>
+        public const uint UI_TOURNAMENT_0281 = 404835u;
+
+        /// <summary>{0}分 ({1}/{2})</summary>
+        public const uint UI_TOURNAMENT_0282 = 404836u;
+
+        /// <summary>刷新神机榜</summary>
+        public const uint UI_TOURNAMENT_0283 = 404837u;
+
+        /// <summary>问鼎之星</summary>
+        public const uint UI_TOURNAMENT_0284 = 404838u;
+
+        /// <summary>{0} · 本场问鼎之星（服务端权威评定）</summary>
+        public const uint UI_TOURNAMENT_0285 = 404839u;
+
+        /// <summary>综合战功分：{0} 分</summary>
+        public const uint UI_TOURNAMENT_0286 = 404840u;
+
+        /// <summary>累计有效输出：{0}</summary>
+        public const uint UI_TOURNAMENT_0287 = 404841u;
+
+        /// <summary>累计治疗与护盾：{0}</summary>
+        public const uint UI_TOURNAMENT_0288 = 404842u;
+
+        /// <summary>累计成功硬控：{0} 次</summary>
+        public const uint UI_TOURNAMENT_0289 = 404843u;
+
+        /// <summary>观看高光战报</summary>
+        public const uint UI_TOURNAMENT_0290 = 404844u;
+
+        /// <summary>暂无公开战报</summary>
+        public const uint UI_TOURNAMENT_0291 = 404845u;
+
+        /// <summary>BO3 灵脉禁选</summary>
+        public const uint UI_TOURNAMENT_0292 = 404846u;
+
+        /// <summary>首局开战前，参战两队队长可各禁 1 条五行灵脉（开战前可改禁）；禁选后由服务端按确定性规则重算剩余 3 局灵脉顺序。</summary>
+        public const uint UI_TOURNAMENT_0293 = 404847u;
+
+        /// <summary>{0} 已禁：{1}    |    {2} 已禁：{3}</summary>
+        public const uint UI_TOURNAMENT_0294 = 404848u;
+
+        /// <summary>禁</summary>
+        public const uint UI_TOURNAMENT_0295 = 404849u;
+
+        /// <summary>双方均禁</summary>
+        public const uint UI_TOURNAMENT_0296 = 404850u;
+
+        /// <summary>本队已禁</summary>
+        public const uint UI_TOURNAMENT_0297 = 404851u;
+
+        /// <summary>对手已禁</summary>
+        public const uint UI_TOURNAMENT_0298 = 404852u;
+
+        /// <summary>点击禁选</summary>
+        public const uint UI_TOURNAMENT_0299 = 404853u;
+
+        /// <summary>第{0}局 {1}</summary>
+        public const uint UI_TOURNAMENT_0300 = 404854u;
+
+        /// <summary>当前 BO3 灵脉序列：{0}</summary>
+        public const uint UI_TOURNAMENT_0301 = 404855u;
+
+        /// <summary>待生成 BO3 灵脉序列</summary>
+        public const uint UI_TOURNAMENT_0302 = 404856u;
+
+        /// <summary>正在同步《本季名局录》精选公开淘汰赛…</summary>
+        public const uint UI_TOURNAMENT_0303 = 404857u;
+
+        /// <summary>第 {0} 赛季精选 {1} 场公开淘汰赛 · 点击 G1/G2/G3 即刻观看完整战报回放</summary>
+        public const uint UI_TOURNAMENT_0304 = 404858u;
+
+        /// <summary>本赛季淘汰赛尚未决出公开名局，待淘汰赛完赛后将自动收录总决赛、BO3 决胜局、季军战与高光 MVP 战局。</summary>
+        public const uint UI_TOURNAMENT_0305 = 404859u;
+
+        /// <summary>胜:负</summary>
+        public const uint UI_TOURNAMENT_0306 = 404860u;
+
+        /// <summary>负:胜</summary>
+        public const uint UI_TOURNAMENT_0307 = 404861u;
+
+        /// <summary>胜方：{0}  ·  问鼎之星：{1}（战功 {2}）</summary>
+        public const uint UI_TOURNAMENT_0308 = 404862u;
+
+        /// <summary>胜方：{0}  ·  公开淘汰赛完整战报</summary>
+        public const uint UI_TOURNAMENT_0309 = 404863u;
+
+        /// <summary>MVP卡</summary>
+        public const uint UI_TOURNAMENT_0310 = 404864u;
+
+        /// <summary>刷新名局录</summary>
+        public const uint UI_TOURNAMENT_0311 = 404865u;
+
+        /// <summary>绑定银两 ×{0}</summary>
+        public const uint UI_TOURNAMENT_0312 = 404866u;
+
+        /// <summary>荣耀纪念礼</summary>
+        public const uint UI_TOURNAMENT_0313 = 404867u;
+
+        /// <summary>称号 [{0}] · 徽章 [{1}]</summary>
+        public const uint UI_TOURNAMENT_0314 = 404868u;
+
+        /// <summary>称号 [{0}]</summary>
+        public const uint UI_TOURNAMENT_0315 = 404869u;
+
+        /// <summary>徽章 [{0}]</summary>
+        public const uint UI_TOURNAMENT_0316 = 404870u;
+
+
+        // ── Ui_TravelPass ──
+
+        /// <summary>青云游历手记</summary>
+        public const uint UI_TRAVELPASS_0001 = 404871u;
+
+        /// <summary>绑定灵石：0（仅活动赠送，不抵扣典藏解锁）</summary>
+        public const uint UI_TRAVELPASS_0002 = 404872u;
+
+        /// <summary>设为在研</summary>
+        public const uint UI_TRAVELPASS_0003 = 404873u;
+
+        /// <summary>零日常 · 零签到 · 正常游玩自动累计游历点 · 先玩后买随时补领 · 解锁典藏永不过期 · 绑定仅自用零战力突破</summary>
+        public const uint UI_TRAVELPASS_0004 = 404874u;
+
+        /// <summary>游历点：0 / 300（常规胜 +20 · 高难/竞技胜 +30 · 有效竞技 +15）</summary>
+        public const uint UI_TRAVELPASS_0005 = 404875u;
+
+        /// <summary>解锁典藏 (180灵石)</summary>
+        public const uint UI_TRAVELPASS_0006 = 404876u;
+
+        /// <summary>解锁典藏游历手记</summary>
+        public const uint UI_TRAVELPASS_0007 = 404877u;
+
+        /// <summary>先玩着看看</summary>
+        public const uint UI_TRAVELPASS_0008 = 404878u;
+
+        /// <summary>确认解锁典藏</summary>
+        public const uint UI_TRAVELPASS_0009 = 404879u;
+
+        /// <summary>★ 当前在研</summary>
+        public const uint UI_TRAVELPASS_0010 = 404880u;
+
+        /// <summary>绑定灵石：{0}（仅活动赠送，不抵扣典藏解锁）</summary>
+        public const uint UI_TRAVELPASS_0011 = 404881u;
+
+        /// <summary>游历点：{0} / {1}（常规胜 +{2} · 高难/竞技胜 +{3} · 有效竞技 +{4}）</summary>
+        public const uint UI_TRAVELPASS_0012 = 404882u;
+
+        /// <summary>一键领取 ({0})</summary>
+        public const uint UI_TRAVELPASS_0013 = 404883u;
+
+        /// <summary>暂无可领奖励</summary>
+        public const uint UI_TRAVELPASS_0014 = 404884u;
+
+        /// <summary>已解锁典藏 · 永不过期</summary>
+        public const uint UI_TRAVELPASS_0015 = 404885u;
+
+        /// <summary>解锁典藏 ({0}灵石)</summary>
+        public const uint UI_TRAVELPASS_0016 = 404886u;
+
+        /// <summary>战斗或观战期间仅可浏览游历手记，结束后即可领取或解锁。</summary>
+        public const uint UI_TRAVELPASS_0017 = 404887u;
+
+        /// <summary>正在等待游历手记进度同步…</summary>
+        public const uint UI_TRAVELPASS_0018 = 404888u;
+
+        /// <summary>当前暂未开启游历手记。</summary>
+        public const uint UI_TRAVELPASS_0019 = 404889u;
+
+        /// <summary>档位 / 游历点</summary>
+        public const uint UI_TRAVELPASS_0020 = 404890u;
+
+        /// <summary>免费游历轨（零门槛全员可领）</summary>
+        public const uint UI_TRAVELPASS_0021 = 404891u;
+
+        /// <summary>典藏进阶轨（180灵石 · 先玩后买 · 永不过期 · 零战力突破）</summary>
+        public const uint UI_TRAVELPASS_0022 = 404892u;
+
+        /// <summary>第{0}期</summary>
+        public const uint UI_TRAVELPASS_0023 = 404893u;
+
+        /// <summary>第 {0} 档 {1} 游历点</summary>
+        public const uint UI_TRAVELPASS_0024 = 404894u;
+
+        /// <summary>领取</summary>
+        public const uint UI_TRAVELPASS_0025 = 404895u;
+
+        /// <summary>解锁可领</summary>
+        public const uint UI_TRAVELPASS_0026 = 404896u;
+
+        /// <summary>典藏专属</summary>
+        public const uint UI_TRAVELPASS_0027 = 404897u;
+
+        /// <summary>游历纪念外显（零战力 · 免费切换）：</summary>
+        public const uint UI_TRAVELPASS_0028 = 404898u;
+
+        /// <summary>已佩戴：{0}（点此卸下）</summary>
+        public const uint UI_TRAVELPASS_0029 = 404899u;
+
+        /// <summary>佩戴：{0}</summary>
+        public const uint UI_TRAVELPASS_0030 = 404900u;
+
+        /// <summary>解锁「{0}」典藏轨</summary>
+        public const uint UI_TRAVELPASS_0031 = 404901u;
+
+        /// <summary>解锁费用：{0} 灵石（约 ¥{1}，仅扣除充值灵石，当前持有 {2}） </summary>
+        public const uint UI_TRAVELPASS_0032 = 404902u;
+
+        /// <summary>先玩后买：当前已达成 {0}/{1} 游历点，解锁后可立即补领 {2} 档典藏奖励。 </summary>
+        public const uint UI_TRAVELPASS_0033 = 404903u;
+
+        /// <summary>永不过期：解锁后即使活动窗口结束，已解锁手记的进度与领奖永久保留，无过期压力。</summary>
+        public const uint UI_TRAVELPASS_0034 = 404904u;
+
+        /// <summary>提示：当前充值灵石余额不足，请先点击「前往充值」补足灵石； 全部典藏奖励均为绑定仅自用，0 战力上限突破，不破坏交易行与竞技公平。</summary>
+        public const uint UI_TRAVELPASS_0035 = 404905u;
+
+        /// <summary>公平承诺：全部典藏奖励均为绑定仅自用（不可挂集市或交易），0 战力上限突破。确认价格无误后点击「确认解锁典藏」。</summary>
+        public const uint UI_TRAVELPASS_0036 = 404906u;
+
+        /// <summary>游历手记第{0}期</summary>
+        public const uint UI_TRAVELPASS_0037 = 404907u;
+
+        /// <summary>{0}·典藏券</summary>
+        public const uint UI_TRAVELPASS_0038 = 404908u;
+
+
+        // ── Ui_TrialJournal ──
+
+        /// <summary>发帖约战</summary>
+        public const uint UI_TRIALJOURNAL_0001 = 404909u;
+
+        /// <summary>{0} · 战法印 +{1}</summary>
+        public const uint UI_TRIALJOURNAL_0002 = 404910u;
+
+        /// <summary>{0} · 试炼结算</summary>
+        public const uint UI_TRIALJOURNAL_0003 = 404911u;
+
+        /// <summary>永久道印 {0}/{1} · 点击查看复盘与里程碑</summary>
+        public const uint UI_TRIALJOURNAL_0004 = 404912u;
+
+        /// <summary>点击查看试炼志复盘与里程碑进度</summary>
+        public const uint UI_TRIALJOURNAL_0005 = 404913u;
+
+        /// <summary>{0} · {1}誓约记档</summary>
+        public const uint UI_TRIALJOURNAL_0006 = 404914u;
+
+        /// <summary>{0} · 试炼志已记档</summary>
+        public const uint UI_TRIALJOURNAL_0007 = 404915u;
+
+        /// <summary>生效誓约：{0}</summary>
+        public const uint UI_TRIALJOURNAL_0008 = 404916u;
+
+        /// <summary>永久道印 {0}/{1} · 战法印与纪录将在返回后同步</summary>
+        public const uint UI_TRIALJOURNAL_0009 = 404917u;
+
+        /// <summary>战法印、配装复盘与里程碑已在结算同步</summary>
+        public const uint UI_TRIALJOURNAL_0010 = 404918u;
+
+        /// <summary>约战分享模块尚未就绪，请稍候重试。</summary>
+        public const uint UI_TRIALJOURNAL_0011 = 404919u;
+
+        /// <summary>约战帖已生成，请打开仙友会世界频道发送。</summary>
+        public const uint UI_TRIALJOURNAL_0012 = 404920u;
+
+        /// <summary>已免费永久解锁「星阵宗师」零战力专属形象！</summary>
+        public const uint UI_TRIALJOURNAL_0013 = 404921u;
+
+        /// <summary>灵宠幻化#{0}</summary>
+        public const uint UI_TRIALJOURNAL_0014 = 404922u;
+
+        /// <summary>已免费永久解锁「{0}」零战力专属灵宠幻化，可在衣柜「灵宠」页随时穿戴！</summary>
+        public const uint UI_TRIALJOURNAL_0015 = 404923u;
+
+        /// <summary>技能特效#{0}</summary>
+        public const uint UI_TRIALJOURNAL_0016 = 404924u;
+
+        /// <summary>已免费永久解锁「{0}」零战力专属技能特效，可在衣柜「特效」页随时启用！</summary>
+        public const uint UI_TRIALJOURNAL_0017 = 404925u;
+
+        /// <summary>自用法宝兑换成功，已放入人物背包。</summary>
+        public const uint UI_TRIALJOURNAL_0018 = 404926u;
+
+        /// <summary>世界传送模块尚未就绪，请稍候重试。</summary>
+        public const uint UI_TRIALJOURNAL_0019 = 404927u;
+
+        /// <summary>正在前往{0}，抵达后即可挑战明雷首领！</summary>
+        public const uint UI_TRIALJOURNAL_0020 = 404928u;
+
+        /// <summary>正在拉取试炼录像…</summary>
+        public const uint UI_TRIALJOURNAL_0021 = 404929u;
+
+        /// <summary>试 炼 志</summary>
+        public const uint UI_TRIALJOURNAL_0022 = 404930u;
+
+        /// <summary>五行试炼 · 道印行旅</summary>
+        public const uint UI_TRIALJOURNAL_0023 = 404931u;
+
+        /// <summary>重连后刷新</summary>
+        public const uint UI_TRIALJOURNAL_0024 = 404932u;
+
+        /// <summary>同步 · 刷新</summary>
+        public const uint UI_TRIALJOURNAL_0025 = 404933u;
+
+        /// <summary>总进度</summary>
+        public const uint UI_TRIALJOURNAL_0026 = 404934u;
+
+        /// <summary>卷一 · 破阵试炼</summary>
+        public const uint UI_TRIALJOURNAL_0027 = 404935u;
+
+        /// <summary>{0} 格 · {1} 印</summary>
+        public const uint UI_TRIALJOURNAL_0028 = 404936u;
+
+        /// <summary>卷二 · 灵障玄毒</summary>
+        public const uint UI_TRIALJOURNAL_0029 = 404937u;
+
+        /// <summary>卷三 · 季游奇谈</summary>
+        public const uint UI_TRIALJOURNAL_0030 = 404938u;
+
+        /// <summary>S1 独立归档</summary>
+        public const uint UI_TRIALJOURNAL_0031 = 404939u;
+
+        /// <summary>卷四 · 三境明雷</summary>
+        public const uint UI_TRIALJOURNAL_0032 = 404940u;
+
+        /// <summary>里程碑录</summary>
+        public const uint UI_TRIALJOURNAL_0033 = 404941u;
+
+        /// <summary>{0} 档奖励</summary>
+        public const uint UI_TRIALJOURNAL_0034 = 404942u;
+
+        /// <summary>试炼札记</summary>
+        public const uint UI_TRIALJOURNAL_0035 = 404943u;
+
+        /// <summary>永久卷共 {0} 印</summary>
+        public const uint UI_TRIALJOURNAL_0036 = 404944u;
+
+        /// <summary>宗师门槛 {0} 印</summary>
+        public const uint UI_TRIALJOURNAL_0037 = 404945u;
+
+        /// <summary>卷三独立归档</summary>
+        public const uint UI_TRIALJOURNAL_0038 = 404946u;
+
+        /// <summary>永久道印</summary>
+        public const uint UI_TRIALJOURNAL_0039 = 404947u;
+
+        /// <summary>宗师门槛已达成</summary>
+        public const uint UI_TRIALJOURNAL_0040 = 404948u;
+
+        /// <summary>距宗师还差 {0} 印</summary>
+        public const uint UI_TRIALJOURNAL_0041 = 404949u;
+
+        /// <summary>本季进度</summary>
+        public const uint UI_TRIALJOURNAL_0042 = 404950u;
+
+        /// <summary>当前卷进度</summary>
+        public const uint UI_TRIALJOURNAL_0043 = 404951u;
+
+        /// <summary>本季独立归档</summary>
+        public const uint UI_TRIALJOURNAL_0044 = 404952u;
+
+        /// <summary>卷三当季另存</summary>
+        public const uint UI_TRIALJOURNAL_0045 = 404953u;
+
+        /// <summary>待领里程碑</summary>
+        public const uint UI_TRIALJOURNAL_0046 = 404954u;
+
+        /// <summary>可领取 {0} 档</summary>
+        public const uint UI_TRIALJOURNAL_0047 = 404955u;
+
+        /// <summary>暂无</summary>
+        public const uint UI_TRIALJOURNAL_0048 = 404956u;
+
+        /// <summary>拓印 {0}  ·  自用砂 {1}</summary>
+        public const uint UI_TRIALJOURNAL_0049 = 404957u;
+
+        /// <summary>正在载入试炼</summary>
+        public const uint UI_TRIALJOURNAL_0050 = 404958u;
+
+        /// <summary>尚未开启的旅程</summary>
+        public const uint UI_TRIALJOURNAL_0051 = 404959u;
+
+        /// <summary>五行试炼总览</summary>
+        public const uint UI_TRIALJOURNAL_0052 = 404960u;
+
+        /// <summary>应战中：{0} {1}回合 · {2}</summary>
+        public const uint UI_TRIALJOURNAL_0053 = 404961u;
+
+        /// <summary>3 格 · 6 印 · 当季独立</summary>
+        public const uint UI_TRIALJOURNAL_0054 = 404962u;
+
+        /// <summary>3 格 · 9 印 · 野外三境明雷</summary>
+        public const uint UI_TRIALJOURNAL_0055 = 404963u;
+
+        /// <summary>{0} 档奖励 · 5 篇评语</summary>
+        public const uint UI_TRIALJOURNAL_0056 = 404964u;
+
+        /// <summary>{0}/{1} 印 · 可滚动查看</summary>
+        public const uint UI_TRIALJOURNAL_0057 = 404965u;
+
+        /// <summary>当前目录暂无已开放试炼</summary>
+        public const uint UI_TRIALJOURNAL_0058 = 404966u;
+
+        /// <summary>待对应章节或赛季开启后，新的战法印将在此呈现。</summary>
+        public const uint UI_TRIALJOURNAL_0059 = 404967u;
+
+        /// <summary>易</summary>
+        public const uint UI_TRIALJOURNAL_0060 = 404968u;
+
+        /// <summary>困难</summary>
+        public const uint UI_TRIALJOURNAL_0061 = 404969u;
+
+        /// <summary>季游</summary>
+        public const uint UI_TRIALJOURNAL_0062 = 404970u;
+
+        /// <summary>困难未解锁 · 需先通任意普通试炼</summary>
+        public const uint UI_TRIALJOURNAL_0063 = 404971u;
+
+        /// <summary>季游独立纪录 · 不计入永久印</summary>
+        public const uint UI_TRIALJOURNAL_0064 = 404972u;
+
+        /// <summary>双卫首领格</summary>
+        public const uint UI_TRIALJOURNAL_0065 = 404973u;
+
+        /// <summary>永久首领格</summary>
+        public const uint UI_TRIALJOURNAL_0066 = 404974u;
+
+        /// <summary>最佳 {0} 回合</summary>
+        public const uint UI_TRIALJOURNAL_0067 = 404975u;
+
+        /// <summary>合战 {0} 回合</summary>
+        public const uint UI_TRIALJOURNAL_0068 = 404976u;
+
+        /// <summary>旧版留档</summary>
+        public const uint UI_TRIALJOURNAL_0069 = 404977u;
+
+        /// <summary>尚无纪录</summary>
+        public const uint UI_TRIALJOURNAL_0070 = 404978u;
+
+        /// <summary>{0} / {1} 印 · {2}</summary>
+        public const uint UI_TRIALJOURNAL_0071 = 404979u;
+
+        /// <summary>前往论剑</summary>
+        public const uint UI_TRIALJOURNAL_0072 = 404980u;
+
+        /// <summary>报名 5V5</summary>
+        public const uint UI_TRIALJOURNAL_0073 = 404981u;
+
+        /// <summary>前往三境</summary>
+        public const uint UI_TRIALJOURNAL_0074 = 404982u;
+
+        /// <summary>再次挑战</summary>
+        public const uint UI_TRIALJOURNAL_0075 = 404983u;
+
+        /// <summary>（已亮）</summary>
+        public const uint UI_TRIALJOURNAL_0076 = 404984u;
+
+        /// <summary>（待解）</summary>
+        public const uint UI_TRIALJOURNAL_0077 = 404985u;
+
+        /// <summary>准入提示：{0}</summary>
+        public const uint UI_TRIALJOURNAL_0078 = 404986u;
+
+        /// <summary>赛季 PVP 题：仅点亮战法印，不计回合速通</summary>
+        public const uint UI_TRIALJOURNAL_0079 = 404987u;
+
+        /// <summary>单人最佳 {0} 回合    配装：{1}</summary>
+        public const uint UI_TRIALJOURNAL_0080 = 404988u;
+
+        /// <summary>单人破阵：通关后自动记录灵宠与法宝搭配</summary>
+        public const uint UI_TRIALJOURNAL_0081 = 404989u;
+
+        /// <summary>好友合战：{0}</summary>
+        public const uint UI_TRIALJOURNAL_0082 = 404990u;
+
+        /// <summary>好友合战：2–5 人组队通关留念（不设全服竞速榜）</summary>
+        public const uint UI_TRIALJOURNAL_0083 = 404991u;
+
+        /// <summary>个人最高：{0} 誓 {1} 回合（{2}）</summary>
+        public const uint UI_TRIALJOURNAL_0084 = 404992u;
+
+        /// <summary>勾选自选试炼誓约后发起挑战（零战力加成，仅作自限荣誉）</summary>
+        public const uint UI_TRIALJOURNAL_0085 = 404993u;
+
+        /// <summary>试炼誓约  ·  </summary>
+        public const uint UI_TRIALJOURNAL_0086 = 404994u;
+
+        /// <summary>观看录像</summary>
+        public const uint UI_TRIALJOURNAL_0087 = 404995u;
+
+        /// <summary>发帖约战分享</summary>
+        public const uint UI_TRIALJOURNAL_0088 = 404996u;
+
+        /// <summary>取消应战</summary>
+        public const uint UI_TRIALJOURNAL_0089 = 404997u;
+
+        /// <summary>待亮条件[{0}·{1}]：{2}</summary>
+        public const uint UI_TRIALJOURNAL_0090 = 404998u;
+
+        /// <summary>暂无可用里程碑记录。</summary>
+        public const uint UI_TRIALJOURNAL_0091 = 404999u;
+
+        /// <summary>全永久宗师</summary>
+        public const uint UI_TRIALJOURNAL_0092 = 405000u;
+
+        /// <summary>卷一</summary>
+        public const uint UI_TRIALJOURNAL_0093 = 405001u;
+
+        /// <summary>卷二</summary>
+        public const uint UI_TRIALJOURNAL_0094 = 405002u;
+
+        /// <summary>季游 S{0}</summary>
+        public const uint UI_TRIALJOURNAL_0095 = 405003u;
+
+        /// <summary>卷四</summary>
+        public const uint UI_TRIALJOURNAL_0096 = 405004u;
+
+        /// <summary>试炼</summary>
+        public const uint UI_TRIALJOURNAL_0097 = 405005u;
+
+        /// <summary>[{0}] {1}  （{2}/{3} 印）</summary>
+        public const uint UI_TRIALJOURNAL_0098 = 405006u;
+
+        /// <summary>自用重铸砂 ×{0}</summary>
+        public const uint UI_TRIALJOURNAL_0099 = 405007u;
+
+        /// <summary>法宝拓印 ×{0}</summary>
+        public const uint UI_TRIALJOURNAL_0100 = 405008u;
+
+        /// <summary>印戳「{0}」</summary>
+        public const uint UI_TRIALJOURNAL_0101 = 405009u;
+
+        /// <summary>专属形象「{0}」</summary>
+        public const uint UI_TRIALJOURNAL_0102 = 405010u;
+
+        /// <summary>灵宠幻化「{0}」</summary>
+        public const uint UI_TRIALJOURNAL_0103 = 405011u;
+
+        /// <summary>技能特效「{0}」</summary>
+        public const uint UI_TRIALJOURNAL_0104 = 405012u;
+
+        /// <summary>奖励：</summary>
+        public const uint UI_TRIALJOURNAL_0105 = 405013u;
+
+        /// <summary>读评语</summary>
+        public const uint UI_TRIALJOURNAL_0106 = 405014u;
+
+        /// <summary>收取</summary>
+        public const uint UI_TRIALJOURNAL_0107 = 405015u;
+
+        /// <summary>未达标</summary>
+        public const uint UI_TRIALJOURNAL_0108 = 405016u;
+
+        /// <summary>法宝凭券 · 八选一</summary>
+        public const uint UI_TRIALJOURNAL_0109 = 405017u;
+
+        /// <summary>法宝{0}</summary>
+        public const uint UI_TRIALJOURNAL_0110 = 405018u;
+
+        /// <summary>首次快照载入中…</summary>
+        public const uint UI_TRIALJOURNAL_0111 = 405019u;
+
+        /// <summary>永久 {0} 印解锁 · 余 {1} 印容错</summary>
+        public const uint UI_TRIALJOURNAL_0112 = 405020u;
+
+        /// <summary>永久 {0} 印解锁</summary>
+        public const uint UI_TRIALJOURNAL_0113 = 405021u;
+
+        /// <summary>宗师道印</summary>
+        public const uint UI_TRIALJOURNAL_0114 = 405022u;
+
+        /// <summary>已领宗师里程碑</summary>
+        public const uint UI_TRIALJOURNAL_0115 = 405023u;
+
+        /// <summary>前往衣柜</summary>
+        public const uint UI_TRIALJOURNAL_0116 = 405024u;
+
+        /// <summary>正在等待服务端权威快照</summary>
+        public const uint UI_TRIALJOURNAL_0117 = 405025u;
+
+        /// <summary>已入藏易容衣柜，可随时免费切换</summary>
+        public const uint UI_TRIALJOURNAL_0118 = 405026u;
+
+        /// <summary>已达成：领取后前往衣柜查看衣饰</summary>
+        public const uint UI_TRIALJOURNAL_0119 = 405027u;
+
+        /// <summary>星阵衣饰与跋文将在达成后开启</summary>
+        public const uint UI_TRIALJOURNAL_0120 = 405028u;
+
+        /// <summary>试炼志 · UI 演示数据</summary>
+        public const uint UI_TRIALJOURNAL_0121 = 405029u;
+
+        /// <summary>快照修订 R{0}</summary>
+        public const uint UI_TRIALJOURNAL_0122 = 405030u;
+
+        /// <summary>兑换自用法宝</summary>
+        public const uint UI_TRIALJOURNAL_0123 = 405031u;
+
+        /// <summary>所选法宝：{0}</summary>
+        public const uint UI_TRIALJOURNAL_0124 = 405032u;
+
+        /// <summary>消耗 1 张自用法宝拓印；允许兑换同名第二件。</summary>
+        public const uint UI_TRIALJOURNAL_0125 = 405033u;
+
+        /// <summary>仅供自用，不可交易、不可上架、不可拆解。</summary>
+        public const uint UI_TRIALJOURNAL_0126 = 405034u;
+
+        /// <summary>留灯院评语</summary>
+        public const uint UI_TRIALJOURNAL_0127 = 405035u;
+
+        /// <summary>出处：留灯院 · 试炼评语</summary>
+        public const uint UI_TRIALJOURNAL_0128 = 405036u;
+
+        /// <summary>收起卷册</summary>
+        public const uint UI_TRIALJOURNAL_0129 = 405037u;
+
+
+        // ── Ui_WorldHudNavigation ──
+
+        /// <summary>修行</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0001 = 405038u;
+
+        /// <summary>历练</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0002 = 405039u;
+
+        /// <summary>仙友</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0003 = 405040u;
+
+        /// <summary>交易</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0004 = 405041u;
+
+        /// <summary>灵宠相伴，参悟道法</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0005 = 405042u;
+
+        /// <summary>云游四方，历练仙途</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0006 = 405043u;
+
+        /// <summary>结伴同游，仙笺传情</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0007 = 405044u;
+
+        /// <summary>寄售寻宝，互通有无</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0008 = 405045u;
+
+        /// <summary>CloseCategory_收起</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0009 = 405046u;
+
+        /// <summary>灵宠养成</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0010 = 405047u;
+
+        /// <summary>道法研习</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0011 = 405048u;
+
+        /// <summary>寻踪记事</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0012 = 405049u;
+
+        /// <summary>四时雅集</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0013 = 405050u;
+
+        /// <summary>论剑题名</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0014 = 405051u;
+
+        /// <summary>同门相聚</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0015 = 405052u;
+
+        /// <summary>道友往来</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0016 = 405053u;
+
+        /// <summary>尺素传情</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0017 = 405054u;
+
+        /// <summary>寄售寻宝</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0018 = 405055u;
+
+        /// <summary>运筹帷幄</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0019 = 405056u;
+
+        /// <summary>离线托管</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0020 = 405057u;
+
+        /// <summary>战报复盘</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0021 = 405058u;
+
+        /// <summary>形象切换</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0022 = 405059u;
+
+        /// <summary>论剑排位</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0023 = 405060u;
+
+        /// <summary>道籍拓印</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0024 = 405061u;
+
+        /// <summary>官府托管</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0025 = 405062u;
+
+        /// <summary>官方直售</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0026 = 405063u;
+
+        /// <summary>生死擂台</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0027 = 405064u;
+
+        /// <summary>主城玩法总览</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0028 = 405065u;
+
+        /// <summary>归元城街坊</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0029 = 405066u;
+
+
+        // ── Ui_WorldSideHudRoot ──
+
+        /// <summary>组队</summary>
+        public const uint UI_WORLDSIDEHUDROOT_0001 = 405067u;
+
+        /// <summary>展开</summary>
+        public const uint UI_WORLDSIDEHUDROOT_0002 = 405068u;
+
+
+        // ── Core_AccountHistoryStore ──
+
+        /// <summary>Apple 账号</summary>
+        public const uint CORE_ACCOUNTHISTORYSTORE_0001 = 500001u;
+
+        /// <summary>Google 账号</summary>
+        public const uint CORE_ACCOUNTHISTORYSTORE_0002 = 500002u;
+
+        /// <summary>微信账号</summary>
+        public const uint CORE_ACCOUNTHISTORYSTORE_0003 = 500003u;
+
+        /// <summary>抖音账号</summary>
+        public const uint CORE_ACCOUNTHISTORYSTORE_0004 = 500004u;
+
+        /// <summary>官方通行证</summary>
+        public const uint CORE_ACCOUNTHISTORYSTORE_0005 = 500005u;
+
+        /// <summary>本地账号</summary>
+        public const uint CORE_ACCOUNTHISTORYSTORE_0006 = 500006u;
+
+        /// <summary>通行证</summary>
+        public const uint CORE_ACCOUNTHISTORYSTORE_0007 = 500007u;
+
+        /// <summary>微信</summary>
+        public const uint CORE_ACCOUNTHISTORYSTORE_0008 = 500008u;
+
+        /// <summary>抖音</summary>
+        public const uint CORE_ACCOUNTHISTORYSTORE_0009 = 500009u;
+
+        /// <summary>游戏账号</summary>
+        public const uint CORE_ACCOUNTHISTORYSTORE_0010 = 500010u;
+
+
+        // ── Net_BattleDirectLink ──
+
+        /// <summary>回调异常: {0}</summary>
+        public const uint NET_BATTLEDIRECTLINK_0001 = 500011u;
+
+        /// <summary>落点分配包不完整,忽略</summary>
+        public const uint NET_BATTLEDIRECTLINK_0002 = 500012u;
+
+        /// <summary>手动重连 battle_id={0}</summary>
+        public const uint NET_BATTLEDIRECTLINK_0003 = 500013u;
+
+        /// <summary>开局时直连不服务该局(分配包丢失或链路已终结)battle_id={0} 当前={1} state={2},补签</summary>
+        public const uint NET_BATTLEDIRECTLINK_0004 = 500014u;
+
+        /// <summary>连接失败: {0}</summary>
+        public const uint NET_BATTLEDIRECTLINK_0005 = 500015u;
+
+        /// <summary>建连超时({0:0.#}s) battle_id={1}</summary>
+        public const uint NET_BATTLEDIRECTLINK_0006 = 500016u;
+
+        /// <summary>创建连接失败: {0}</summary>
+        public const uint NET_BATTLEDIRECTLINK_0007 = 500017u;
+
+        /// <summary>连接错误: {0}</summary>
+        public const uint NET_BATTLEDIRECTLINK_0008 = 500018u;
+
+        /// <summary>连接 battle 节点 {0}:{1} battle_id={2} role={3}</summary>
+        public const uint NET_BATTLEDIRECTLINK_0009 = 500019u;
+
+        /// <summary>握手回填 battle_id={0} 与本地 {1} 不一致,以服务端为准</summary>
+        public const uint NET_BATTLEDIRECTLINK_0010 = 500020u;
+
+        /// <summary>握手成功 battle_id={0} role={1}</summary>
+        public const uint NET_BATTLEDIRECTLINK_0011 = 500021u;
+
+        /// <summary>应答无对应请求(已超时?) id={0} message_id={1} late_total={2}</summary>
+        public const uint NET_BATTLEDIRECTLINK_0012 = 500022u;
+
+        /// <summary>未处理的推送 message_id={0} bytes={1}</summary>
+        public const uint NET_BATTLEDIRECTLINK_0013 = 500023u;
+
+        /// <summary>直连断开 reason={0} battle_id={1}</summary>
+        public const uint NET_BATTLEDIRECTLINK_0014 = 500024u;
+
+        /// <summary>握手失败 reason={0} battle_id={1}</summary>
+        public const uint NET_BATTLEDIRECTLINK_0015 = 500025u;
+
+        /// <summary>{0:0.#}s 后用同票重连({1}/{2}) reason={3}</summary>
+        public const uint NET_BATTLEDIRECTLINK_0016 = 500026u;
+
+        /// <summary>链路改服务 battle_id={0},旧局 battle_id={1} 不再由本链路服务</summary>
+        public const uint NET_BATTLEDIRECTLINK_0017 = 500027u;
+
+        /// <summary>{0:0.##}s 后补签({1}/{2}) battle_id={3} reason={4}</summary>
+        public const uint NET_BATTLEDIRECTLINK_0018 = 500028u;
+
+        /// <summary>经大厅补签票据({0}/{1}) battle_id={2} reason={3}</summary>
+        public const uint NET_BATTLEDIRECTLINK_0019 = 500029u;
+
+        /// <summary>补签失败 tip={0} detail={1} battle_id={2}</summary>
+        public const uint NET_BATTLEDIRECTLINK_0020 = 500030u;
+
+        /// <summary>链路终结 kind={0} reason={1} battle_id={2}</summary>
+        public const uint NET_BATTLEDIRECTLINK_0021 = 500031u;
+
+        /// <summary>发送失败: {0}</summary>
+        public const uint NET_BATTLEDIRECTLINK_0022 = 500032u;
+
+
+        // ── Net_ClientRequestKeys ──
+
+        /// <summary>无法安全生成请求编号，本次操作未发送</summary>
+        public const uint NET_CLIENTREQUESTKEYS_0001 = 500033u;
+
+
+        // ── Net_DurableRequestFileStore ──
+
+        /// <summary>!损坏</summary>
+        public const uint NET_DURABLEREQUESTFILESTORE_0001 = 500034u;
+
+        /// <summary>!无法读取</summary>
+        public const uint NET_DURABLEREQUESTFILESTORE_0002 = 500035u;
+
+
+        // ── Net_PassportOAuthProtocol ──
+
+        /// <summary>已取消官方通行证登录</summary>
+        public const uint NET_PASSPORTOAUTHPROTOCOL_0001 = 500036u;
+
+        /// <summary>授权已超时，请重新点击登录</summary>
+        public const uint NET_PASSPORTOAUTHPROTOCOL_0002 = 500037u;
+
+        /// <summary>本地授权回调端口被占用，请关闭冲突程序后重试</summary>
+        public const uint NET_PASSPORTOAUTHPROTOCOL_0003 = 500038u;
+
+        /// <summary>授权校验失败，请重试</summary>
+        public const uint NET_PASSPORTOAUTHPROTOCOL_0004 = 500039u;
+
+        /// <summary>当前安装包未开启官方通行证登录</summary>
+        public const uint NET_PASSPORTOAUTHPROTOCOL_0005 = 500040u;
+
+        /// <summary>通行证服务暂时不可用，请稍后重试</summary>
+        public const uint NET_PASSPORTOAUTHPROTOCOL_0006 = 500041u;
+
+
+        // ── Net_PlatformSignIn ──
+
+        /// <summary>已取消授权</summary>
+        public const uint NET_PLATFORMSIGNIN_0001 = 500042u;
+
+        /// <summary>这台设备上没有可用的 Google 账号，请先在系统设置里登录 Google 账号</summary>
+        public const uint NET_PLATFORMSIGNIN_0002 = 500043u;
+
+        /// <summary>当前设备不支持这种登录方式</summary>
+        public const uint NET_PLATFORMSIGNIN_0003 = 500044u;
+
+        /// <summary>授权失败，请稍后重试</summary>
+        public const uint NET_PLATFORMSIGNIN_0004 = 500045u;
+
+
+        // ── Net_RegionProbeClient ──
+
+        /// <summary>地域探测暂不可用，请重试。</summary>
+        public const uint NET_REGIONPROBECLIENT_0001 = 500046u;
+
+        /// <summary>地域探测计划无效。</summary>
+        public const uint NET_REGIONPROBECLIENT_0002 = 500047u;
+
+        /// <summary>获取地域探测计划失败。</summary>
+        public const uint NET_REGIONPROBECLIENT_0003 = 500048u;
+
+        /// <summary>地域探测超时，请重试。</summary>
+        public const uint NET_REGIONPROBECLIENT_0004 = 500049u;
+
+        /// <summary>无法连接任何战斗机房，请检查网络后重试。</summary>
+        public const uint NET_REGIONPROBECLIENT_0005 = 500050u;
+
+        /// <summary>地域探测结果已经失效，请重试。</summary>
+        public const uint NET_REGIONPROBECLIENT_0006 = 500051u;
+
+        /// <summary>提交地域探测失败，请重试。</summary>
+        public const uint NET_REGIONPROBECLIENT_0007 = 500052u;
+
+
+        // ── World_ActorWorld ──
+
+        /// <summary>玩家</summary>
+        public const uint WORLD_ACTORWORLD_0001 = 500053u;
+
+
+        // ── World_NavigationAuthoring ──
+
+        /// <summary>新地图</summary>
+        public const uint WORLD_NAVIGATIONAUTHORING_0001 = 500054u;
+
+        /// <summary>等待导航草稿</summary>
+        public const uint WORLD_NAVIGATIONAUTHORING_0002 = 500055u;
+
+        /// <summary>离线 NavMesh 预览：WASD 移动，左键寻路，方向键平移，滚轮缩放</summary>
+        public const uint WORLD_NAVIGATIONAUTHORING_0003 = 500056u;
+
+        /// <summary>无法预览：</summary>
+        public const uint WORLD_NAVIGATIONAUTHORING_0004 = 500057u;
+
+        /// <summary>目标不在 NavMesh 上</summary>
+        public const uint WORLD_NAVIGATIONAUTHORING_0005 = 500058u;
+
+        /// <summary>目标没有完整可达路径</summary>
+        public const uint WORLD_NAVIGATIONAUTHORING_0006 = 500059u;
+
+        /// <summary>路径由 Unity NavMesh 计算</summary>
+        public const uint WORLD_NAVIGATIONAUTHORING_0007 = 500060u;
+
+        /// <summary>NavMesh 边界或障碍阻挡了移动</summary>
+        public const uint WORLD_NAVIGATIONAUTHORING_0008 = 500061u;
+
+        /// <summary>离线 NavMesh 手动移动</summary>
+        public const uint WORLD_NAVIGATIONAUTHORING_0009 = 500062u;
+
+        /// <summary>导航草稿：本地 NavMesh 预览，不影响服务器或正式地图</summary>
+        public const uint WORLD_NAVIGATIONAUTHORING_0010 = 500063u;
+
+        /// <summary>脚点 ({0:F2}, {1:F2})</summary>
+        public const uint WORLD_NAVIGATIONAUTHORING_0011 = 500064u;
+
+
+        // ── World_Occlusion ──
+
+        /// <summary>遮挡物 {0}</summary>
+        public const uint WORLD_OCCLUSION_0001 = 500065u;
+
+        /// <summary>遮挡物 {0} 接地线端点</summary>
+        public const uint WORLD_OCCLUSION_0002 = 500066u;
+
+        /// <summary>半透明区域 {0}</summary>
+        public const uint WORLD_OCCLUSION_0003 = 500067u;
+
+
+        // ── World_QdaoCharacterCatalog ──
+
+        /// <summary>灯穗小使</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0001 = 500068u;
+
+        /// <summary>吕洞宾</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0002 = 500069u;
+
+        /// <summary>狮鼓护卫</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0003 = 500070u;
+
+        /// <summary>桂香药婆</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0004 = 500071u;
+
+        /// <summary>墨鸢游侠</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0005 = 500072u;
+
+        /// <summary>月兔机关师</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0006 = 500073u;
+
+        /// <summary>何仙姑</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0007 = 500074u;
+
+        /// <summary>韩湘子</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0008 = 500075u;
+
+        /// <summary>月影少女</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0009 = 500076u;
+
+        /// <summary>玉拳少年</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0010 = 500077u;
+
+        /// <summary>铁刀少年</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0011 = 500078u;
+
+        /// <summary>风刃少女</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0012 = 500079u;
+
+        /// <summary>唤雪少女</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0013 = 500080u;
+
+        /// <summary>金铃舞者</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0014 = 500081u;
+
+        /// <summary>沙海日轮少女</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0015 = 500082u;
+
+        /// <summary>御兽少年</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0016 = 500083u;
+
+        /// <summary>星阵少女</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0017 = 500084u;
+
+        /// <summary>厨道童子</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0018 = 500085u;
+
+        /// <summary>执刀小侍</summary>
+        public const uint WORLD_QDAOCHARACTERCATALOG_0019 = 500086u;
+
+
+        // ── World_Tianyong ──
+
+        /// <summary>蓬莱岛</summary>
+        public const uint WORLD_TIANYONG_0001 = 500087u;
+
+        /// <summary>中秋月夜</summary>
+        public const uint WORLD_TIANYONG_0002 = 500088u;
+
+        /// <summary>青石渡</summary>
+        public const uint WORLD_TIANYONG_0003 = 500089u;
+
+        /// <summary>春节迎新</summary>
+        public const uint WORLD_TIANYONG_0004 = 500090u;
+
+        /// <summary>缺少中文字体，无法可靠显示姓名。</summary>
+        public const uint WORLD_TIANYONG_0005 = 500091u;
+
+        /// <summary>这位 NPC 的姓名或图片路径不完整。</summary>
+        public const uint WORLD_TIANYONG_0006 = 500092u;
+
+        /// <summary>未找到「</summary>
+        public const uint WORLD_TIANYONG_0007 = 500093u;
+
+        /// <summary>」的图片。</summary>
+        public const uint WORLD_TIANYONG_0008 = 500094u;
+
+        /// <summary>主城 NPC 展示</summary>
+        public const uint WORLD_TIANYONG_0009 = 500095u;
+
+        /// <summary>静态 NPC 素材展示 · 无对话与动画 · 等待新主城接入</summary>
+        public const uint WORLD_TIANYONG_0010 = 500096u;
+
+        /// <summary>人物名录  </summary>
+        public const uint WORLD_TIANYONG_0011 = 500097u;
+
+        /// <summary>名单缺失</summary>
+        public const uint WORLD_TIANYONG_0012 = 500098u;
+
+        /// <summary>暂无人物</summary>
+        public const uint WORLD_TIANYONG_0013 = 500099u;
+
+        /// <summary>上一位</summary>
+        public const uint WORLD_TIANYONG_0014 = 500100u;
+
+        /// <summary>下一位</summary>
+        public const uint WORLD_TIANYONG_0015 = 500101u;
+
+        /// <summary>浅底</summary>
+        public const uint WORLD_TIANYONG_0016 = 500102u;
+
+        /// <summary>深底</summary>
+        public const uint WORLD_TIANYONG_0017 = 500103u;
+
+        /// <summary>棋盘</summary>
+        public const uint WORLD_TIANYONG_0018 = 500104u;
+
+        /// <summary>原图 </summary>
+        public const uint WORLD_TIANYONG_0019 = 500105u;
+
+        /// <summary>缩放</summary>
+        public const uint WORLD_TIANYONG_0020 = 500106u;
+
+        /// <summary>原图 1:1</summary>
+        public const uint WORLD_TIANYONG_0021 = 500107u;
+
+        /// <summary>重置视图</summary>
+        public const uint WORLD_TIANYONG_0022 = 500108u;
+
+        /// <summary>  ·  显示 </summary>
+        public const uint WORLD_TIANYONG_0023 = 500109u;
+
+        /// <summary>左右键切换 · 滚轮缩放 · 拖动查看细节</summary>
+        public const uint WORLD_TIANYONG_0024 = 500110u;
+
+        /// <summary>当前处于沉默/受控状态，无法自由移动</summary>
+        public const uint WORLD_TIANYONG_0025 = 500111u;
+
+        /// <summary>目标不可到达</summary>
+        public const uint WORLD_TIANYONG_0026 = 500112u;
+
+        /// <summary>云行客</summary>
+        public const uint WORLD_TIANYONG_0027 = 500113u;
+
+        /// <summary>天墉城的远行旅人</summary>
+        public const uint WORLD_TIANYONG_0028 = 500114u;
+
+
     }
 }

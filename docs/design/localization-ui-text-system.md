@@ -1,7 +1,7 @@
 # 客户端多语言文案表与 UI 取词接口技术设计方案
 
-> **状态**：已确认方案并落地一期底座（2026-12-02）  
-> **适用仓库**：权威源表与导表器 `xuanming-server-mmo-cpp`；客户端运行期与迁移 `mmorpg-client`  
+> **状态**：一期底座 + 二期配置表/服务端系统文案 + 客户端批量硬编码清理已全部完成落地（2026-12-03）  
+> **适用仓库**：权威源表与导表器/Go/C++ `xuanming-server-mmo-cpp`；Java 对账服务端 `xuanming-server-mmo`；客户端运行期与迁移 `mmorpg-client`  
 > **关联文档**：[data/AGENTS.md](../../data/AGENTS.md)、[docs/design/tip-code-axis.md](tip-code-axis.md)、`mmorpg-client/Docs/design/localization-ui-text-system.md`、`mmorpg-client/Docs/rules/minigame-and-app-platforms.md`
 
 ---
@@ -262,3 +262,21 @@ message LocalePack {
 | 4 | 客户端底座实现 | `Assets/Scripts/Localization/{UiLocalizationStore,UiText,ClientLocalizationBootstrap,LocalizedTmpText}.cs`<br>`ClientSettings.cs`、`ClientLaunchArguments.cs`、`AppBootstrap.cs` | 核心类无 `UnityEngine` 依赖；支持 WebGL2/Android 协程与防竞态切语种 |
 | 5 | 样板模块迁移 | `CurrencyLabels.cs`、`RoleNameRules.cs`、`BattleChallengePopup.cs`、`BattleUiRoot.cs` | 业务代码移除硬编码中文，全面改为 `UiText.Get/Format(UiTextIds.*)`；切语种即时刷新 |
 | 6 | 编译与自动化测试验收 | `pwsh -File tools/sync_tables.ps1`<br>`pwsh -File tools/client_compile_check.ps1`<br>`pwsh -File tools/run_localization_tests.ps1` | 0 编译错误；导表器单测全绿；客户端新旧 EditMode 单测（含中/英切换与既有 `CurrencyLabels`/`RoleNameRules` 回归）全绿 |
+
+---
+
+## 七、二期与客户端全量清理落地总览（2026-12-03）
+
+在保持一期架构、零破坏既有 84 张业务表与零数据库 DDL 迁移的前提下，已完成二期与客户端批量清理闭环：
+
+1. **客户端硬编码中文批量清理（Roslyn 语法树自动抽取工具）**：
+   - 新增可复用工具 `mmorpg-client/tools/LocalizationExtractor.cs` 与 `mmorpg-client/tools/run_localization_extractor.ps1`，基于 Roslyn 语法树精准提取非日志/非诊断的用户可见 CJK 字面量与插值字符串（安全跳过并发会话未提交 WIP 文件与 `App/` 调试脚手架）。
+   - 已自动迁移 **270 个客户端 C# 文件、10,625 处中文字符串字面量**（去重 2,027 处，新增 **8,598 条**独立条目），分模块落盘至 `data/localization/UiText_Game.xlsx`（3,416 条）、`UiText_Ui.xlsx`（5,068 条）、`UiText_WorldAndCore.xlsx`（114 条），并同步预置核心高频 UI 英文译文。
+   - 后续待并发会话合入后，可直接重跑 `pwsh -File tools/run_localization_extractor.ps1 --apply` 一键迁完剩余未提交 WIP 文件。
+2. **策划业务配置表多语言（`TableText.xlsx` + `LocalePack` v2 + `TableLocalizationApplier`）**：
+   - `locale_pack.proto` 升级至 `format_version = 2`，启用预留字段 `repeated TableTextEntry table_texts = 5`。
+   - 新增权威源表 `data/localization/TableText.xlsx`（覆盖全部 **46 张**非空客户端可见配置表、**1,797 个**可本地化单元格，含 197 个核心玩法字段英文译文），导表器自动生成零反射的 `TableLocalizationApplier.cs`；客户端启动及热切语种时自动就地叠加覆盖配置表字段并在切换回中文时精确还原。
+3. **服务端系统邮件与全服公告跨端多语言（`ServerText.xlsx` + 零 DDL 令牌协议）**：
+   - 新增 `data/localization/ServerText.xlsx`（`200001–200009` 全服公告、`201001–201009` 系统邮件与发件人标签），导表器自动生成 Go（`go/shared/localization/server_text_ids.go`）、C++（`cpp/generated/localization/server_text_ids.h`）与 Java（`game-common/src/main/java/com/game/localization/ServerTextIds.java`）三端一致的常量与 `Encode` / `EncodeTable` 编码器。
+   - 采用向后兼容的 `@@i18n:<id>|<escaped_args>` 与 `@@i18n:tbl:<Table>:<rowId>:<field>` 协议编码：Go（`chat` / `rank` / `match`）、C++（`scene/player_mail_outbox`）与 Java（`game-chat` / `game-rank` / `game-scene`）三端已对齐并登记于 `xuanming-server-mmo/PARITY.md`。
+   - 客户端 `UiText.ResolveServerText(raw, allowLocalizedToken)` 负责安全解析并在 `MailUiRoot` / `SocialUiRoot` 监听 `UiText.LanguageChanged` 即时刷新；普通玩家聊天严格传 `allowLocalizedToken: false` 防止玩家伪造 `@@i18n:` 令牌。

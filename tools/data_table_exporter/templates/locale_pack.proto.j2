@@ -12,9 +12,17 @@ message LocaleTextEntry {
   string text = 2;
 }
 
+message TableTextEntry {
+  string table_name = 1;
+  uint32 row_id = 2;
+  string field_name = 3;
+  string text = 4;
+}
+
 message LocalePack {
   string language_code = 1;
   uint32 format_version = 2;
   repeated LocaleTextEntry ui_texts = 3;
   repeated LocaleTextEntry tip_texts = 4;
+  repeated TableTextEntry table_texts = 5;
 }

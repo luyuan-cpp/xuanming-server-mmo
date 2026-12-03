@@ -16,6 +16,7 @@ import (
 	rankpb "proto/rank"
 	"rank/internal/data"
 	"rank/internal/metrics"
+	"shared/localization"
 	"shared/serviceauth"
 )
 
@@ -41,9 +42,10 @@ type Worker struct {
 }
 
 // 标题与正文进载荷摘要:改了它们,已提交但回包丢失的首投在重投时会被邮件判成同请求号不同载荷。
-const (
-	rewardMailTitle = "排行榜结算奖励"
-	rewardMailBody  = "本期排行榜奖励已结算，请领取附件。"
+// 统一使用多语言令牌，客户端按当前活跃语种实时渲染。
+var (
+	rewardMailTitle = localization.Encode(localization.ServerMailRankRewardTitle)
+	rewardMailBody  = localization.Encode(localization.ServerMailRankRewardBody)
 )
 
 func (w *Worker) now() time.Time {

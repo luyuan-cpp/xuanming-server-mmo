@@ -38,11 +38,13 @@ from core.generators.enum_gen import _assign_tip_ids, _load_tip_state, _read_tip
 
 logger = logging.getLogger(__name__)
 
-LOCALE_PACK_FORMAT_VERSION = 1
+LOCALE_PACK_FORMAT_VERSION = 2
 LEDGER_SCHEMA_VERSION = 1
 
 _RE_CONST_NAME = re.compile(r"^[A-Z][A-Z0-9_]*$")
 _RE_LANG_CODE = re.compile(r"^[a-z]{2,8}(?:_[a-z0-9]{2,8})*$")
+_RE_TABLE_NAME = re.compile(r"^[A-Z][A-Za-z0-9_]*$")
+_RE_FIELD_NAME = re.compile(r"^[a-z][a-z0-9_]*$")
 
 # C# 关键字及保留成员名，不能作为 UiTextIds 常量名。
 _CSHARP_RESERVED = frozenset({
@@ -91,11 +93,21 @@ class UiTextEntry:
     source_row: int
 
 
+@dataclass(frozen=True)
+class TableTextRowEntry:
+    table_name: str
+    row_id: int
+    field_name: str
+    translations: dict[str, str]
+    source_row: int
+
+
 @dataclass
 class LocalizationData:
     entries: list[UiTextEntry] = field(default_factory=list)
     tip_overlay: dict[str, dict[str, str]] = field(default_factory=dict)
     tip_extra_cols: dict[str, dict[str, str]] = field(default_factory=dict)
+    table_entries: list[TableTextRowEntry] = field(default_factory=list)
     ledger_ids: dict[str, str] = field(default_factory=dict)
     ledger_path: Path = field(default_factory=Path)
 
@@ -121,10 +133,16 @@ def validate_localization(cfg: ExporterConfig) -> LocalizationData | None:
     lang_codes = [item.code for item in loc.languages]
     default_lang = loc.default_language
     overlay_path = loc.tip_overlay_file.resolve() if loc.tip_overlay_file and str(loc.tip_overlay_file) not in ("", ".") else None
+    table_overlay_path = (
+        loc.table_overlay_file.resolve()
+        if loc.table_overlay_file and str(loc.table_overlay_file) not in ("", ".")
+        else None
+    )
+    excluded_paths = {p for p in (overlay_path, table_overlay_path) if p is not None}
 
     ui_workbooks = [
         p for p in list_xlsx(loc.source_dir)
-        if overlay_path is None or p.resolve() != overlay_path
+        if p.resolve() not in excluded_paths
     ]
     if not ui_workbooks:
         raise LocalizationError(f"多语言源表目录不包含任何 UiText 工作簿: {loc.source_dir}")
@@ -247,20 +265,33 @@ def validate_localization(cfg: ExporterConfig) -> LocalizationData | None:
             errors=errors,
         )
 
+    table_entries: list[TableTextRowEntry] = []
+    if table_overlay_path is not None and table_overlay_path.is_file():
+        table_entries = _read_table_overlay_workbook(
+            table_overlay_path,
+            lang_codes=lang_codes,
+            default_lang=default_lang,
+            begin_row=loc.data_begin_row,
+            errors=errors,
+        )
+
     if errors:
         raise LocalizationError("多语言源表校验失败，产出一个字节都不落盘:\n  " + "\n  ".join(errors))
 
     entries.sort(key=lambda e: e.id)
+    table_entries.sort(key=lambda e: (e.table_name, e.row_id, e.field_name))
     logger.info(
-        "Validated localization: %d UiText entries, %d Tip overlay entries, languages=%s",
+        "Validated localization: %d UiText entries, %d Tip overlay entries, %d TableText entries, languages=%s",
         len(entries),
         len(tip_overlay),
+        len(table_entries),
         lang_codes,
     )
     return LocalizationData(
         entries=entries,
         tip_overlay=tip_overlay,
         tip_extra_cols=tip_extra_cols,
+        table_entries=table_entries,
         ledger_ids=ledger_ids,
         ledger_path=ledger_path,
     )
@@ -291,9 +322,12 @@ def generate_localization(cfg: ExporterConfig, data: LocalizationData | None) ->
     _compile_locale_proto(cfg, proto_path, loc.proto_python_output_dir, "python_out")
     _compile_locale_proto(cfg, proto_path, loc.csharp_code_dir, "csharp_out")
 
-    # 2. 生成 C# UiTextIds.cs 与 UiLanguageCatalog.cs
+    # 2. 生成 C# UiTextIds.cs、UiLanguageCatalog.cs 与 TableLocalizationApplier.cs
     _generate_csharp_ui_text_ids(env, loc, data.entries)
     _generate_csharp_language_catalog(env, loc)
+    _generate_csharp_table_applier(env, loc, data.table_entries)
+    # 2b. 生成服务端（Go / C++ / Java）ServerTextIds 常量与多语言令牌编码器
+    _generate_server_text_ids(env, loc, data.entries)
 
     # 3. 汇总 Tip.xlsx 活动码表（依赖 generate_tip_enums 已更新 tip_enum_ids.json）
     tip_entries = _collect_tip_entries(cfg, loc, data)
@@ -336,6 +370,20 @@ def generate_localization(cfg: ExporterConfig, data: LocalizationData | None) ->
             item.id = tip_id
             item.text = text
 
+        table_translated = 0
+        for tbl_entry in data.table_entries:
+            raw_tbl = tbl_entry.translations.get(code, "")
+            if raw_tbl:
+                text = raw_tbl
+                table_translated += 1
+            else:
+                text = tbl_entry.translations.get(default_lang, "")
+            item = pack.table_texts.add()
+            item.table_name = tbl_entry.table_name
+            item.row_id = tbl_entry.row_id
+            item.field_name = tbl_entry.field_name
+            item.text = text
+
         binary_name = f"locale_{code}.pb"
         binary_path = loc.client_binary_dir / binary_name
         payload = pack.SerializeToString(deterministic=True)
@@ -353,16 +401,21 @@ def generate_localization(cfg: ExporterConfig, data: LocalizationData | None) ->
             "tip_total": len(tip_entries),
             "tip_translated": tip_translated,
             "tip_fallback_count": len(tip_entries) - tip_translated,
+            "table_total": len(data.table_entries),
+            "table_translated": table_translated,
+            "table_fallback_count": len(data.table_entries) - table_translated,
             "ui_untranslated_sample": ui_untranslated_sample,
         })
         logger.info(
-            "Generated localization pack %s (%d bytes; ui=%d/%d, tip=%d/%d translated)",
+            "Generated localization pack %s (%d bytes; ui=%d/%d, tip=%d/%d, table=%d/%d translated)",
             binary_name,
             len(payload),
             ui_translated,
             len(data.entries),
             tip_translated,
             len(tip_entries),
+            table_translated,
+            len(data.table_entries),
         )
 
     manifest = {
@@ -674,6 +727,119 @@ def _read_tip_overlay_workbook(
         wb.close()
 
 
+def _read_table_overlay_workbook(
+    file_path: Path,
+    *,
+    lang_codes: list[str],
+    default_lang: str,
+    begin_row: int,
+    errors: list[str],
+) -> list[TableTextRowEntry]:
+    """读取业务配置表多语言覆盖表 TableText.xlsx（列：table_name | row_id | field_name | zh_cn | en | comment）。"""
+    wb = openpyxl.load_workbook(file_path, read_only=True, data_only=True)
+    try:
+        ws = wb.active
+        header = next(ws.iter_rows(min_row=1, max_row=1, values_only=True), None)
+        if not header:
+            errors.append(f"{file_path.name}: 缺少第 1 行表头")
+            return []
+
+        col_map: dict[str, int] = {}
+        for idx, raw in enumerate(header):
+            key = _cell_str(raw).strip().lower()
+            if key and key not in col_map:
+                col_map[key] = idx
+
+        required = ("table_name", "row_id", "field_name", default_lang)
+        missing = [c for c in required if c not in col_map]
+        if missing:
+            errors.append(f"{file_path.name}: 缺少必需列 {missing}（现有列: {sorted(col_map)}）")
+            return []
+
+        tbl_col = col_map["table_name"]
+        id_col = col_map["row_id"]
+        fld_col = col_map["field_name"]
+
+        result: list[TableTextRowEntry] = []
+        seen_keys: dict[tuple[str, int, str], int] = {}
+
+        for row_num, row in enumerate(ws.iter_rows(min_row=begin_row, values_only=True), start=begin_row):
+            if not row or all(v is None or str(v).strip() == "" for v in row):
+                continue
+
+            table_name = _cell_str(row[tbl_col] if tbl_col < len(row) else None).strip()
+            raw_id = row[id_col] if id_col < len(row) else None
+            field_name = _cell_str(row[fld_col] if fld_col < len(row) else None).strip()
+
+            if not table_name or not _RE_TABLE_NAME.match(table_name):
+                errors.append(f"{file_path.name} 第 {row_num} 行: 非法 table_name={table_name!r}（要求 PascalCase 表名，如 Item）")
+                continue
+            try:
+                if raw_id is None or isinstance(raw_id, bool):
+                    raise ValueError("空值")
+                if isinstance(raw_id, float) and not raw_id.is_integer():
+                    raise ValueError(f"非整数 {raw_id}")
+                row_id = int(raw_id)
+                if row_id < 0 or row_id > 0xFFFFFFFF:
+                    raise ValueError(f"超出 uint32 范围 {row_id}")
+            except (TypeError, ValueError) as exc:
+                errors.append(f"{file_path.name} 第 {row_num} 行: 非法 row_id={raw_id!r} ({exc})")
+                continue
+            if not field_name or not _RE_FIELD_NAME.match(field_name):
+                errors.append(f"{file_path.name} 第 {row_num} 行: 非法 field_name={field_name!r}（要求 snake_case 列名）")
+                continue
+
+            key = (table_name, row_id, field_name)
+            if key in seen_keys:
+                errors.append(
+                    f"{file_path.name} 第 {row_num} 行: 重复表单元格 {table_name}[{row_id}].{field_name}（与第 {seen_keys[key]} 行冲突）"
+                )
+                continue
+            seen_keys[key] = row_num
+
+            translations: dict[str, str] = {}
+            for code in lang_codes:
+                ci = col_map.get(code)
+                translations[code] = _cell_str(row[ci] if ci is not None and ci < len(row) else None)
+
+            base_text = translations.get(default_lang, "")
+            if not base_text.strip():
+                errors.append(
+                    f"{file_path.name} 第 {row_num} 行 ({table_name}[{row_id}].{field_name}): 基准语种 '{default_lang}' 文案不能为空"
+                )
+                continue
+
+            _check_compliance_text(
+                base_text,
+                location=f"{file_path.name}:{row_num} {table_name}[{row_id}].{field_name}[{default_lang}]",
+                errors=errors,
+            )
+            for code in lang_codes:
+                if code == default_lang:
+                    continue
+                trans = translations.get(code, "")
+                if not trans:
+                    continue
+                _check_compliance_text(
+                    trans,
+                    location=f"{file_path.name}:{row_num} {table_name}[{row_id}].{field_name}[{code}]",
+                    errors=errors,
+                )
+
+            result.append(
+                TableTextRowEntry(
+                    table_name=table_name,
+                    row_id=row_id,
+                    field_name=field_name,
+                    translations=translations,
+                    source_row=row_num,
+                )
+            )
+        return result
+    finally:
+        wb.close()
+
+
 # ---------------------------------------------------------------------------
 # Code & binary emission helpers
 # ---------------------------------------------------------------------------
@@ -746,6 +912,72 @@ def _generate_csharp_language_catalog(env: Environment, loc: LocalizationConfig)
         languages=langs,
     )
     write_file(loc.csharp_code_dir / "UiLanguageCatalog.cs", content)
+
+
+def _snake_to_pascal(name: str) -> str:
+    return "".join(part.capitalize() for part in name.split("_") if part)
+
+
+def _generate_csharp_table_applier(
+    env: Environment,
+    loc: LocalizationConfig,
+    table_entries: list[TableTextRowEntry],
+) -> None:
+    fields_by_table: dict[str, set[str]] = {}
+    for entry in table_entries:
+        fields_by_table.setdefault(entry.table_name, set()).add(entry.field_name)
+
+    tables_ctx = [
+        {
+            "table_name": table_name,
+            "manager_class": f"{table_name}TableManager",
+            "fields": [
+                {"field_name": f, "csharp_prop": _snake_to_pascal(f)}
+                for f in sorted(fields)
+            ],
+        }
+        for table_name, fields in sorted(fields_by_table.items())
+    ]
+    tpl = env.get_template("csharp_table_localization_applier.cs.j2")
+    content = tpl.render(namespace=loc.csharp_namespace, tables=tables_ctx)
+    write_file(loc.csharp_code_dir / "TableLocalizationApplier.cs", content)
+
+
+def _generate_server_text_ids(
+    env: Environment,
+    loc: LocalizationConfig,
+    entries: list[UiTextEntry],
+) -> None:
+    server_entries = [
+        e for e in entries
+        if e.module.lower() == "server" or e.const_name.startswith("SERVER_")
+    ]
+    ctx_entries = []
+    for entry in server_entries:
+        pascal = _snake_to_pascal(entry.const_name.lower())
+        zh = entry.translations.get(loc.default_language, "").replace("\r", "").replace("\n", " ").replace("*/", "* /")
+        ctx_entries.append({
+            "id": entry.id,
+            "go_const": pascal,
+            "cpp_const": f"k{pascal}",
+            "java_const": entry.const_name,
+            "comment_line": zh,
+        })
+
+    if loc.go_server_code_dir and str(loc.go_server_code_dir) not in ("", "."):
+        ensure_dirs(loc.go_server_code_dir)
+        tpl = env.get_template("go_server_text_ids.go.j2")
+        write_file(loc.go_server_code_dir / "server_text_ids.go", tpl.render(entries=ctx_entries))
+
+    if loc.cpp_server_code_dir and str(loc.cpp_server_code_dir) not in ("", "."):
+        ensure_dirs(loc.cpp_server_code_dir)
+        tpl = env.get_template("cpp_server_text_ids.h.j2")
+        write_file(loc.cpp_server_code_dir / "server_text_ids.h", tpl.render(entries=ctx_entries))
+
+    if loc.java_server_code_dir and str(loc.java_server_code_dir) not in ("", "."):
+        ensure_dirs(loc.java_server_code_dir)
+        tpl = env.get_template("java_server_text_ids.java.j2")
+        write_file(loc.java_server_code_dir / "ServerTextIds.java", tpl.render(entries=ctx_entries))
 
 
 def _collect_tip_entries(

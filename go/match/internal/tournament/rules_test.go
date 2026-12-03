@@ -295,8 +295,8 @@ func TestV4LeylineBansHonorBitsAndHighlightClassification(t *testing.T) {
 func TestRewardMailTextFreezesConfigOrDefaultAndBuildRejectsOverlongText(t *testing.T) {
 	champ := DefaultFallback().RewardForPlacement(1, 6)
 	title, body := RewardMailText(champ)
-	require.Equal(t, champ.GetMailTitle(), title)
-	require.Equal(t, champ.GetMailBody(), body)
+	require.Equal(t, "@@i18n:tbl:TournamentReward:1:mail_title", title)
+	require.Equal(t, "@@i18n:tbl:TournamentReward:1:mail_body", body)
 
 	blank := &tablepb.TournamentRewardTable{Id: 99}
 	title, body = RewardMailText(blank)
