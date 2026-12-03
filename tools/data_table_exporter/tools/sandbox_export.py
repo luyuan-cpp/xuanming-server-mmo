@@ -78,6 +78,7 @@ def build_sandbox_config(out_dir: Path, protoc: Path | None = None) -> Path:
         "generated_dir": str(gen),
         "json_dir": str(gen / "tables"),
         "binary_dir": str(gen / "tables"),
+        "client_binary_dir": str(gen / "client_tables"),
         "proto_dir": str(gen / "code" / "proto"),
         "proto_python_output_dir": str(gen / "code" / "proto" / "python"),
         "state_dir": str(state_copy),
@@ -104,6 +105,22 @@ def build_sandbox_config(out_dir: Path, protoc: Path | None = None) -> Path:
         for i, item in enumerate(cur.get("deploy") or []):
             osrc = Path(str(old["deploy"][i]["src"])).as_posix()
             odst = Path(str(old["deploy"][i]["dst"])).as_posix().replace("../", "")
+            item["src"] = str(gen / osrc.split("generated/", 1)[-1])
+            item["dst"] = str(deploy_root / odst)
+
+    loc_cur = raw.get("localization")
+    loc_old = orig.get("localization")
+    if isinstance(loc_cur, dict) and isinstance(loc_old, dict):
+        for key in ("source_dir", "tip_overlay_file"):
+            if loc_old.get(key):
+                loc_cur[key] = absolute(loc_old[key])
+        for key in ("proto_dir", "proto_python_output_dir", "csharp_code_dir", "client_binary_dir"):
+            rel = loc_old.get(key)
+            if rel:
+                loc_cur[key] = str(gen / Path(str(rel)).as_posix().split("generated/", 1)[-1])
+        for i, item in enumerate(loc_cur.get("deploy") or []):
+            osrc = Path(str(loc_old["deploy"][i]["src"])).as_posix()
+            odst = Path(str(loc_old["deploy"][i]["dst"])).as_posix().replace("../", "")
             item["src"] = str(gen / osrc.split("generated/", 1)[-1])
             item["dst"] = str(deploy_root / odst)
 

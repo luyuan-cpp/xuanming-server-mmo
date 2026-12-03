@@ -1,0 +1,34 @@
+{
+  "format_version": 1,
+  "default_language": "zh_cn",
+  "languages": [
+    {
+      "code": "zh_cn",
+      "display_name": "简体中文",
+      "binary_file": "locale_zh_cn.pb",
+      "bytes": 30975,
+      "sha256": "d96bb1acfc5ec9f593c313c59e5d49abf1baadc1e00a7c095f2f64ab5ca999ce",
+      "ui_total": 56,
+      "ui_translated": 56,
+      "ui_fallback_count": 0,
+      "tip_total": 624,
+      "tip_translated": 624,
+      "tip_fallback_count": 0,
+      "ui_untranslated_sample": []
+    },
+    {
+      "code": "en",
+      "display_name": "English",
+      "binary_file": "locale_en.pb",
+      "bytes": 31987,
+      "sha256": "cb6f32492dccff25e40ac82f462847fea4c976760d464aa9759ef21967879b28",
+      "ui_total": 56,
+      "ui_translated": 56,
+      "ui_fallback_count": 0,
+      "tip_total": 624,
+      "tip_translated": 51,
+      "tip_fallback_count": 573,
+      "ui_untranslated_sample": []
+    }
+  ]
+}

@@ -25,6 +25,11 @@ from core.generators.enum_gen import (
     validate_tip_references,
 )
 from core.generators.json_gen import generate_json
+from core.generators.localization_gen import (
+    LocalizationError,
+    generate_localization,
+    validate_localization,
+)
 from core.generators.binary_gen import generate_binary, generate_client_binary
 from core.generators.proto_gen import (
     ProtoCompileError,
@@ -97,6 +102,9 @@ def run(cfg: ExporterConfig) -> None:
                      len(permanent.errors))
         sys.exit(1)
 
+    # 多语言源表校验同样必须在任何产物落盘前执行（永久 ID 台账、占位符一致性、合规禁词）。
+    localization_data = validate_localization(cfg)
+
     # Generate
     generate_json(cfg, tables)
     generate_proto_files(cfg, tables)
@@ -115,6 +123,7 @@ def run(cfg: ExporterConfig) -> None:
     generate_table_ids(cfg, tables)
     generate_constants(cfg, tables)
     generate_bit_indexes(cfg, tables)
+    generate_localization(cfg, localization_data)
     record_permanent_ids(tables, cfg)
 
     # 批次清单必须在所有表数据产物写完之后生成——它记的是产物 sha256,早一步就对不上。
@@ -123,6 +132,25 @@ def run(cfg: ExporterConfig) -> None:
     # Deploy
     _deploy(cfg)
     logger.info("===== Data Table Exporter: DONE =====")
+
+
+def run_localization_only(cfg: ExporterConfig) -> None:
+    """只校验、生成并部署多语言文本产物（跳过普通 84 张业务表与服务代码生成）。"""
+    logger.info("===== Data Table Exporter (Localization Only): START =====")
+    localization_data = validate_localization(cfg)
+    if localization_data is None:
+        logger.warning("Localization export is disabled or source_dir missing; nothing to do.")
+        return
+    generate_localization(cfg, localization_data)
+    if cfg.localization.deploy:
+        logger.info("--- Deploying localization outputs ---")
+        tasks = [
+            (d["src"], d["dst"])
+            for d in cfg.localization.deploy
+            if Path(d["src"]).exists()
+        ]
+        _execute_deploy_tasks(tasks)
+    logger.info("===== Data Table Exporter (Localization Only): DONE =====")
 
 
 # ---------------------------------------------------------------------------
@@ -206,6 +234,17 @@ def _deploy(cfg: ExporterConfig) -> None:
     if cfg.ue.enabled:
         tasks.extend((d["src"], d["dst"]) for d in cfg.ue.deploy)
 
+    if cfg.localization.enabled and cfg.localization.deploy:
+        tasks.extend(
+            (d["src"], d["dst"])
+            for d in cfg.localization.deploy
+            if Path(d["src"]).exists()
+        )
+
+    _execute_deploy_tasks(tasks)
+
+
+def _execute_deploy_tasks(tasks: list[tuple[Path, Path]]) -> None:
     ok, fail = 0, 0
     # 同一个 dst 可能有多个 src(Java 的代码树与 proto 产物树就部署到同一个包目录),
     # 陈旧判定必须按 dst 归并全部 src 后再做,否则会把另一对的产物全报成陈旧。
@@ -264,6 +303,10 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="允许 tip 码轴 state 缺失时从空初始化。"
              "只有确认该码轴从未发布过才可以用；误用会重新分配客户端可见 ID。",
     )
+    parser.add_argument(
+        "--localization-only", action="store_true",
+        help="只校验、生成并部署多语言 UI 文案与 Tip 语种包，跳过业务配置表导出。",
+    )
     return parser.parse_args(argv)
 
 
@@ -277,7 +320,10 @@ def main() -> None:
     cfg.bit_index_bootstrap = args.bitindex_bootstrap
     cfg.tip_axis_bootstrap = args.tip_axis_bootstrap
     try:
-        run(cfg)
+        if args.localization_only:
+            run_localization_only(cfg)
+        else:
+            run(cfg)
     except TableSourceError as exc:
         logger.error("Table-source validation failed; export aborted: %s", exc)
         sys.exit(1)
@@ -293,6 +339,9 @@ def main() -> None:
         sys.exit(1)
     except GeneratedOutputError as exc:
         logger.error("Generated-output validation failed; export aborted: %s", exc)
+        sys.exit(1)
+    except LocalizationError as exc:
+        logger.error("Localization validation/export failed; export aborted: %s", exc)
         sys.exit(1)
 
 

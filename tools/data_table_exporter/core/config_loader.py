@@ -33,6 +33,30 @@ class LangConfig:
 
 
 @dataclass
+class LocalizationLanguageConfig:
+    """Single UI localization language entry."""
+    code: str = ""
+    display_name: str = ""
+
+
+@dataclass
+class LocalizationConfig:
+    """Localization export settings (UI texts + Tip translations -> per-language .pb)."""
+    enabled: bool = False
+    source_dir: Path = field(default_factory=Path)
+    tip_overlay_file: Path = field(default_factory=Path)
+    data_begin_row: int = 3
+    default_language: str = "zh_cn"
+    languages: list[LocalizationLanguageConfig] = field(default_factory=list)
+    proto_dir: Path = field(default_factory=Path)
+    proto_python_output_dir: Path = field(default_factory=Path)
+    csharp_code_dir: Path = field(default_factory=Path)
+    csharp_namespace: str = "MmorpgClient.Localization"
+    client_binary_dir: Path = field(default_factory=Path)
+    deploy: list[dict[str, Path]] = field(default_factory=list)
+
+
+@dataclass
 class ExporterConfig:
     """Typed representation of *exporter_config.yaml*."""
 
@@ -74,6 +98,7 @@ class ExporterConfig:
     ue: LangConfig = field(default_factory=LangConfig)
 
     # Misc
+    localization: LocalizationConfig = field(default_factory=LocalizationConfig)
     constant_tables: list[str] = field(default_factory=list)
     template_dir: Path = field(default_factory=Path)
     config_root: Path = field(default_factory=Path)
@@ -113,6 +138,41 @@ def _build_lang(base: Path, raw: dict) -> LangConfig:
         deploy=deploy_list,
         grpc_service_scan_dir=_resolve(base, raw.get("grpc_service_scan_dir")),
         grpc_deploy_base=_resolve(base, raw.get("grpc_deploy_base")),
+    )
+
+
+def _build_localization(base: Path, raw: dict) -> LocalizationConfig:
+    if not raw:
+        return LocalizationConfig()
+    langs = [
+        LocalizationLanguageConfig(
+            code=str(item.get("code", "")).strip().lower(),
+            display_name=str(item.get("display_name", "")).strip(),
+        )
+        for item in raw.get("languages", [])
+        if isinstance(item, dict)
+    ]
+    deploy_list = [
+        {
+            "src": _resolve(base, item.get("src")),
+            "dst": _resolve(base, item.get("dst")),
+        }
+        for item in raw.get("deploy", [])
+        if isinstance(item, dict)
+    ]
+    return LocalizationConfig(
+        enabled=bool(raw.get("enabled", False)),
+        source_dir=_resolve(base, raw.get("source_dir")),
+        tip_overlay_file=_resolve(base, raw.get("tip_overlay_file")),
+        data_begin_row=int(raw.get("data_begin_row", 3)),
+        default_language=str(raw.get("default_language", "zh_cn")).strip().lower(),
+        languages=langs,
+        proto_dir=_resolve(base, raw.get("proto_dir")),
+        proto_python_output_dir=_resolve(base, raw.get("proto_python_output_dir")),
+        csharp_code_dir=_resolve(base, raw.get("csharp_code_dir")),
+        csharp_namespace=str(raw.get("csharp_namespace", "MmorpgClient.Localization")).strip(),
+        client_binary_dir=_resolve(base, raw.get("client_binary_dir")),
+        deploy=deploy_list,
     )
 
 
@@ -161,6 +221,7 @@ def load_config(config_path: str | Path | None = None) -> ExporterConfig:
         python=_build_lang(base, langs.get("python", {})),
         ue=_build_lang(base, langs.get("ue", {})),
 
+        localization=_build_localization(base, raw.get("localization", {})),
         constant_tables=raw.get("constant_tables", []),
         template_dir=(base / "templates").resolve(),
         config_root=base,
