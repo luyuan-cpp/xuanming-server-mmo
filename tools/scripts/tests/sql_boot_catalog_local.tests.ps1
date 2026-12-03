@@ -63,7 +63,22 @@ function Get-FixtureSqlReply {
     $script:SqlScripts.Add($Sql)
     $out = ''
     if ($Sql -match 'SELECT VERSION') { $out = "$($script:ServerVersion)`tfixture server`n" }
+    elseif ($Sql -match "WHERE table_schema IN \((?<schemas>[^)]+)\)") {
+        $rows = [Collections.Generic.List[string]]::new()
+        foreach ($m in [regex]::Matches($Matches.schemas, "'([^']+)'")) {
+            $schema = $m.Groups[1].Value
+            foreach ($table in $script:GlobalTables) { $rows.Add("$schema`t$table") }
+        }
+        $out = ($rows -join "`n")
+    }
     elseif ($Sql -match "table_schema='mmorpg_global(_ledger)?'") { $out = (@($script:GlobalTables) -join "`n") }
+    elseif ($Sql -match 'route_meta` WHERE id=1' -and $Sql -match 'UNION ALL') {
+        $rows = [Collections.Generic.List[string]]::new()
+        foreach ($m in [regex]::Matches($Sql, "SELECT '([^']+)',generation")) {
+            $rows.Add("$($m.Groups[1].Value)`t$($script:Generation)`t1`t7`t0")
+        }
+        $out = ($rows -join "`n") + "`n"
+    }
     elseif ($Sql -match 'route_meta` WHERE id=1') { $out = "$($script:Generation)`t1`t7`t0`n" }
     elseif ($Sql -match 'SELECT table_schema,table_name') { $out = Get-FixtureTableRows }
     return [pscustomobject]@{ Code = 0; Out = $out; Err = '' }
@@ -540,8 +555,10 @@ try {
         $script:GlobalTables = @()
         Assert-Equal 'fresh' (Get-LocalSqlBootGlobalSchemaState -Settings $settings).State '全空'
         $script:GlobalTables = @($authorityTables)
+        $beforeSqlCount = $script:SqlScripts.Count
         Assert-Equal 'ready' (Get-LocalSqlBootGlobalSchemaState -Settings $settings).State '全齐'
-        $queried = @($script:SqlScripts | Where-Object { $_ -match "table_schema='mmorpg_global_ledger'" })
+        Assert-Equal 1 ($script:SqlScripts.Count - $beforeSqlCount) '全部全局库与流水库合并为单次 SQL 查询'
+        $queried = @($script:SqlScripts | Where-Object { $_ -match "mmorpg_global_ledger" })
         Assert-True ($queried.Count -gt 0) '流水库也要核'
         $script:GlobalTables = @('route_meta')
         $partial = Get-LocalSqlBootGlobalSchemaState -Settings $settings
@@ -921,6 +938,63 @@ try {
         Assert-Equal 'MMORPG_ACCOUNT_DIRECTORY_SECRET_PAYMENT' ((Get-AccountDirectoryDevSecretNames -Service 'payment') -join ',') '只给这一把:payment 不该拿到 login / trade / scene 的目录能力'
         Assert-True (@(Get-AccountDirectoryDevSecretNames -Service 'data-service') -contains 'MMORPG_ACCOUNT_DIRECTORY_SECRET_PAYMENT') 'data_service 验 GetAccountRealName 用同一把'
         Assert-True (@(Get-AccountDirectoryDevSecretAllNames) -contains 'MMORPG_ACCOUNT_DIRECTORY_SECRET_PAYMENT') '登记进本机证明文件,payment 与 data_service 两个进程读到同一个值'
+    }
+    Test-Case '批量 route_meta 查询与注册按库互斥拆波：同库实例不并发、跨库合并单次查询与并行波次' {
+        Reset-Fixture
+        $repo = New-FixtureRepo
+        $settings = Resolve-LocalSqlBootSettings -RepoRoot $repo -Endpoint '127.0.0.1:3306'
+        $settings.Executor = [pscustomobject]@{ Kind = 'client'; Path = 'mysql.exe'; Container = ''; DefaultsFile = 'fixture.cnf' }
+        $before = $script:SqlScripts.Count
+        $meta = Get-LocalSqlBootMetaByDatabase -Settings $settings -Databases @('mmorpg', 'mmorpg_friend', 'mmorpg_guild', 'player_store_1000000_db', 'mmorpg')
+        Assert-Equal 1 ($script:SqlScripts.Count - $before) '多库 route_meta 合并为 1 次 UNION ALL 查询'
+        Assert-Equal 4 $meta.Count '去重后返回全部 4 个库的元行'
+        foreach ($db in @('mmorpg', 'mmorpg_friend', 'mmorpg_guild', 'player_store_1000000_db')) {
+            Assert-Equal $script:Generation $meta[$db].Generation "$db 世代一致"
+            Assert-Equal ([uint64]7) $meta[$db].WriterEpoch "$db writer_epoch 一致"
+        }
+
+        $items = @(
+            [pscustomobject]@{ InstanceKey = 'db'; Registrations = @([pscustomobject]@{ Database = 'player_store_1000000_db' }) }
+            [pscustomobject]@{ InstanceKey = 'data_service'; Registrations = @([pscustomobject]@{ Database = 'mmorpg_global' }, [pscustomobject]@{ Database = 'player_store_1000000_db' }) }
+            [pscustomobject]@{ InstanceKey = 'friend'; Registrations = @([pscustomobject]@{ Database = 'mmorpg_friend' }) }
+            [pscustomobject]@{ InstanceKey = 'guild'; Registrations = @([pscustomobject]@{ Database = 'mmorpg_guild' }) }
+            [pscustomobject]@{ InstanceKey = 'gateway'; Registrations = @([pscustomobject]@{ Database = 'mmorpg' }) }
+            [pscustomobject]@{ InstanceKey = 'login'; Registrations = @([pscustomobject]@{ Database = 'mmorpg' }) }
+        )
+        $waves = @(Split-LocalSqlBootRegistrationWaves -Prepared $items)
+        Assert-Equal 2 $waves.Count '6 个实例存在 2 组同库共享（player_store 与 mmorpg），只需 2 波'
+        foreach ($wave in $waves) {
+            $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+            foreach ($item in $wave) {
+                foreach ($reg in $item.Registrations) {
+                    Assert-True ($seen.Add($reg.Database)) "同波次内不得出现共享逻辑库 $($reg.Database)"
+                }
+            }
+        }
+        $wave1Keys = @($waves[0] | ForEach-Object InstanceKey)
+        $wave2Keys = @($waves[1] | ForEach-Object InstanceKey)
+        Assert-Equal 'db,friend,guild,gateway' ($wave1Keys -join ',') '第 1 波并行互不冲突的 4 个实例'
+        Assert-Equal 'data_service,login' ($wave2Keys -join ',') '第 2 波并行剩余 2 个共享库实例'
+    }
+    Test-Case '真实并行批处理执行多个子进程并隔离各自环境变量' {
+        $savedStub = ${function:Invoke-LocalSqlBootProcess}
+        try {
+            ${function:Invoke-LocalSqlBootProcess} = $script:RealProcess
+            $cmdPath = (Get-Command 'cmd.exe' -CommandType Application).Source
+            $batch = Invoke-LocalSqlBootProcessBatch -Specs @(
+                [pscustomobject]@{ Key = 'a'; FilePath = $cmdPath; Arguments = @('/c', 'echo %TEST_BATCH_TAG%'); Environment = @{ TEST_BATCH_TAG = 'alpha' }; WorkingDirectory = ''; TimeoutSeconds = 15 }
+                [pscustomobject]@{ Key = 'b'; FilePath = $cmdPath; Arguments = @('/c', 'echo %TEST_BATCH_TAG%'); Environment = @{ TEST_BATCH_TAG = 'beta' }; WorkingDirectory = ''; TimeoutSeconds = 15 }
+            )
+            Assert-Equal $null $batch['a'].Error '子进程 a 无异常'
+            Assert-Equal $null $batch['b'].Error '子进程 b 无异常'
+            Assert-Equal 0 $batch['a'].Result.Code '子进程 a 退出码 0'
+            Assert-Equal 0 $batch['b'].Result.Code '子进程 b 退出码 0'
+            Assert-Equal 'alpha' $batch['a'].Result.Out.Trim() '子进程 a 拿到专属环境'
+            Assert-Equal 'beta' $batch['b'].Result.Out.Trim() '子进程 b 拿到专属环境'
+            Assert-Equal $null ([Environment]::GetEnvironmentVariable('TEST_BATCH_TAG', 'Process')) '子进程环境不泄漏到父进程'
+        } finally {
+            ${function:Invoke-LocalSqlBootProcess} = $savedStub
+        }
     }
 }
 finally {

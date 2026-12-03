@@ -1,4 +1,4 @@
-#requires -Version 7
+﻿#requires -Version 7
 <#
 .SYNOPSIS
     本机 SQL 写者启动目录(MMORPG_SQL_BOOT_CATALOG)生成器,只接受回环数据库。
@@ -195,6 +195,106 @@ function Invoke-LocalSqlBootProcess {
             } catch { } # Inability to query process state leaves exit unconfirmed.
         }
         $process.Dispose()
+    }
+}
+
+$script:LocalSqlBootRealProcessBlock = ${function:Invoke-LocalSqlBootProcess}
+
+# 并行子进程批处理：真实运行时并发拉起 [Diagnostics.Process]（凭据仅注入各自子进程环境）；
+# 当测试桩替换了 Invoke-LocalSqlBootProcess 时自动回落逐条调用，保证全部既有回归桩透明生效。
+function Invoke-LocalSqlBootProcessBatch {
+    param([Parameter(Mandatory)][object[]]$Specs)
+    $results = [ordered]@{}
+    if ($Specs.Count -eq 0) { return $results }
+    if ($Specs.Count -eq 1 -or ${function:Invoke-LocalSqlBootProcess} -ne $script:LocalSqlBootRealProcessBlock) {
+        foreach ($spec in $Specs) {
+            try {
+                $callParams = @{
+                    FilePath = $spec.FilePath
+                    Arguments = @($spec.Arguments)
+                    Environment = $(if ($spec.Environment) { $spec.Environment } else { @{} })
+                    TimeoutSeconds = $(if ($spec.TimeoutSeconds) { [int]$spec.TimeoutSeconds } else { 120 })
+                }
+                if ($spec.WorkingDirectory) { $callParams['WorkingDirectory'] = $spec.WorkingDirectory }
+                $results[$spec.Key] = [pscustomobject]@{ Result = (Invoke-LocalSqlBootProcess @callParams); Error = $null }
+            } catch {
+                $results[$spec.Key] = [pscustomobject]@{ Result = $null; Error = $_ }
+            }
+        }
+        return $results
+    }
+    $entries = [Collections.Generic.List[object]]::new()
+    try {
+        foreach ($spec in $Specs) {
+            $timeoutSeconds = if ($spec.TimeoutSeconds) { [int]$spec.TimeoutSeconds } else { 120 }
+            $start = [Diagnostics.ProcessStartInfo]::new()
+            $start.FileName = $spec.FilePath
+            foreach ($argument in @($spec.Arguments)) { $start.ArgumentList.Add($argument) }
+            $start.UseShellExecute = $false
+            $start.CreateNoWindow = $true
+            $start.RedirectStandardOutput = $true
+            $start.RedirectStandardError = $true
+            $start.StandardOutputEncoding = [Text.UTF8Encoding]::new($false)
+            $start.StandardErrorEncoding = [Text.UTF8Encoding]::new($false)
+            if ($spec.WorkingDirectory) { $start.WorkingDirectory = $spec.WorkingDirectory }
+            if ($spec.Environment) {
+                foreach ($name in @($spec.Environment.Keys)) { $start.Environment[[string]$name] = [string]$spec.Environment[$name] }
+            }
+            $process = [Diagnostics.Process]::new()
+            $process.StartInfo = $start
+            try {
+                if (-not $process.Start()) { throw "Failed to start $([IO.Path]::GetFileName($spec.FilePath))." }
+                $entries.Add([pscustomobject]@{
+                    Spec = $spec; Process = $process
+                    Stdout = $process.StandardOutput.ReadToEndAsync()
+                    Stderr = $process.StandardError.ReadToEndAsync()
+                    Clock = [Diagnostics.Stopwatch]::StartNew()
+                    TimeoutMs = [long]$timeoutSeconds * 1000L
+                    Done = $false; Result = $null; Error = $null
+                })
+            } catch {
+                $process.Dispose()
+                $entries.Add([pscustomobject]@{
+                    Spec = $spec; Process = $null; Stdout = $null; Stderr = $null
+                    Clock = $null; TimeoutMs = 0L; Done = $true; Result = $null; Error = $_
+                })
+            }
+        }
+        while ($true) {
+            $pending = 0
+            foreach ($entry in $entries) {
+                if ($entry.Done) { continue }
+                if ($entry.Process.HasExited) {
+                    $entry.Process.WaitForExit()
+                    $out = if ($entry.Stdout.Wait(5000)) { $entry.Stdout.Result } else { '' }
+                    $err = if ($entry.Stderr.Wait(5000)) { $entry.Stderr.Result } else { '' }
+                    $entry.Result = [pscustomobject]@{ Code = $entry.Process.ExitCode; Out = $out; Err = $err }
+                    $entry.Done = $true
+                } elseif ($entry.Clock.ElapsedMilliseconds -ge $entry.TimeoutMs) {
+                    try { $entry.Process.Kill($true) } catch { $null = $_ }
+                    $timeoutSec = [int]($entry.TimeoutMs / 1000L)
+                    $entry.Error = [Management.Automation.ErrorRecord]::new(
+                        [TimeoutException]::new("$([IO.Path]::GetFileName($entry.Spec.FilePath)) did not finish within $timeoutSec seconds."),
+                        'LocalSqlBootBatchTimeout', [Management.Automation.ErrorCategory]::OperationTimeout, $entry.Spec.FilePath)
+                    $entry.Done = $true
+                } else {
+                    $pending++
+                }
+            }
+            if ($pending -eq 0) { break }
+            [Threading.Thread]::Sleep(25)
+        }
+        foreach ($entry in $entries) {
+            $results[$entry.Spec.Key] = [pscustomobject]@{ Result = $entry.Result; Error = $entry.Error }
+        }
+        return $results
+    } finally {
+        foreach ($entry in $entries) {
+            if ($null -ne $entry.Process) {
+                try { if (-not $entry.Process.HasExited) { $entry.Process.Kill($true) } } catch { $null = $_ }
+                $entry.Process.Dispose()
+            }
+        }
     }
 }
 
@@ -779,23 +879,25 @@ function Resolve-LocalSqlBootTool {
 # 建库与 deploy/mysql-init 同口径:已有卷不会重跑 initdb,这里幂等补齐。gateway 的表同样补,脚本本身可重复执行。
 function Initialize-LocalSqlBootDatabases {
     param([Parameter(Mandatory)]$Settings, [Parameter(Mandatory)][string]$RepoRoot, [string[]]$Requested = @())
+    $chunks = [Collections.Generic.List[string]]::new()
     $statements = foreach ($schema in $Settings.LogicalDatabases) {
         $identifier = ConvertTo-AuthoritySqlIdentifier $schema
         if ($schema -ceq 'mmorpg' -or $schema -cin $Settings.PlayerDatabases) { "CREATE DATABASE IF NOT EXISTS $identifier;" }
         else { "CREATE DATABASE IF NOT EXISTS $identifier DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;" }
     }
-    $null = Invoke-LocalSqlBootSql -Settings $Settings -Sql (($statements -join "`n") + "`n") -Label 'create local databases'
+    $chunks.Add(($statements -join "`n"))
     # mmorpg 的闸门表也在这份脚本里:网关和 login 的写资格都登记在这个库,它们没有自己的 -migrate。
     if ('gateway' -cin $Requested -or 'login' -cin $Requested) {
         $gatewayTables = [IO.File]::ReadAllText((Join-Path $RepoRoot 'deploy/mysql-init/gateway_tables.sql'))
-        $null = Invoke-LocalSqlBootSql -Settings $Settings -Sql $gatewayTables -Label 'create gateway tables'
+        $chunks.Add($gatewayTables)
         if ('gateway' -cin $Requested -and $Settings.PSObject.Properties['JavaDatabases'] -and $Settings.JavaDatabases.gateway -cne 'mmorpg') {
             if ([regex]::Matches($gatewayTables, '(?m)^USE mmorpg;\r?$').Count -ne 1) { throw 'gateway正式DDL的数据库选择形状改变。' }
             $identifier = ConvertTo-AuthoritySqlIdentifier $Settings.JavaDatabases.gateway
             $selected = [regex]::Replace($gatewayTables, '(?m)^USE mmorpg;\r?$', "USE $identifier;")
-            $null = Invoke-LocalSqlBootSql -Settings $Settings -Sql $selected -Label 'create planned gateway tables'
+            $chunks.Add($selected)
         }
     }
+    $null = Invoke-LocalSqlBootSql -Settings $Settings -Sql (($chunks -join "`n") + "`n") -Label 'create local databases and gateway tables'
 }
 
 # data_service -migrate 一次建目录各片和流水库。fresh:这些库全是空的,跑 -migrate。ready:每个库的权威表都齐,跳过(-migrate 拒绝已有表)。
@@ -803,22 +905,30 @@ function Initialize-LocalSqlBootDatabases {
 function Get-LocalSqlBootGlobalSchemaState {
     param([Parameter(Mandatory)]$Settings)
     $databases = @($Settings.DirectoryShards) + @($Settings.LedgerSchema)
+    $inClause = ($databases | ForEach-Object { "'$_'" }) -join ','
+    $rows = @(Invoke-LocalSqlBootSql -Settings $Settings -Sql "SELECT table_schema,table_name FROM information_schema.tables WHERE table_schema IN ($inClause);" -Label 'inspect global schemas')
+    $tablesBySchema = @{}
+    foreach ($database in $databases) { $tablesBySchema[$database] = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal) }
+    foreach ($row in $rows) {
+        $fields = $row.Split("`t")
+        if ($fields.Count -eq 2 -and $tablesBySchema.ContainsKey($fields[0])) { $null = $tablesBySchema[$fields[0]].Add($fields[1]) }
+    }
     $empty = 0
     $missing = [Collections.Generic.List[string]]::new()
     foreach ($database in $databases) {
-        $rows = @(Invoke-LocalSqlBootSql -Settings $Settings -Sql "SELECT table_name FROM information_schema.tables WHERE table_schema='$database';" -Label "inspect $database")
-        if ($rows.Count -eq 0) {
+        $present = $tablesBySchema[$database]
+        if ($present.Count -eq 0) {
             $empty++
             $missing.Add("$database (empty)")
             continue
         }
-        foreach ($table in @(Get-LocalSqlBootAuthorityTables | Where-Object { $_ -cnotin $rows })) { $missing.Add("$database.$table") }
+        foreach ($table in @(Get-LocalSqlBootAuthorityTables | Where-Object { -not $present.Contains($_) })) { $missing.Add("$database.$table") }
     }
     if ($empty -eq $databases.Count) { return [pscustomobject]@{ State = 'fresh'; Missing = @() } }
     return [pscustomobject]@{ State = $(if ($missing.Count -eq 0) { 'ready' } else { 'partial' }); Missing = $missing.ToArray() }
 }
 
-function Invoke-LocalSqlBootServiceMigration {
+function New-LocalSqlBootServiceMigrationSpec {
     param([Parameter(Mandatory)]$Settings, [Parameter(Mandatory)][string]$RepoRoot, [Parameter(Mandatory)][string]$Service, [Parameter(Mandatory)][string]$WorkDirectory)
     $executable = Resolve-LocalSqlBootServiceExecutable -RepoRoot $RepoRoot -Service $Service
     $config = Join-Path $WorkDirectory "$Service.yaml"
@@ -834,7 +944,20 @@ function Invoke-LocalSqlBootServiceMigration {
         foreach ($name in @($runtime.Keys)) { $environment[$name] = $runtime[$name] }
     }
     $workingDirectory = [IO.Path]::GetFullPath((Join-Path $RepoRoot "go/$Service"))
-    $result = Invoke-LocalSqlBootProcess -FilePath $executable -Arguments @('-f', $config, '-migrate') -Environment $environment -WorkingDirectory $workingDirectory -TimeoutSeconds 300
+    return [pscustomobject]@{
+        Key = $Service
+        FilePath = $executable
+        Arguments = @('-f', $config, '-migrate')
+        Environment = $environment
+        WorkingDirectory = $workingDirectory
+        TimeoutSeconds = 300
+    }
+}
+
+function Invoke-LocalSqlBootServiceMigration {
+    param([Parameter(Mandatory)]$Settings, [Parameter(Mandatory)][string]$RepoRoot, [Parameter(Mandatory)][string]$Service, [Parameter(Mandatory)][string]$WorkDirectory)
+    $spec = New-LocalSqlBootServiceMigrationSpec -Settings $Settings -RepoRoot $RepoRoot -Service $Service -WorkDirectory $WorkDirectory
+    $result = Invoke-LocalSqlBootProcess -FilePath $spec.FilePath -Arguments $spec.Arguments -Environment $spec.Environment -WorkingDirectory $spec.WorkingDirectory -TimeoutSeconds $spec.TimeoutSeconds
     if ($result.Code -ne 0) { throw "$Service -migrate failed (exit code $($result.Code)): $(ConvertTo-LocalSqlBootSafeText -Text ([string]$result.Err + [string]$result.Out))" }
 }
 
@@ -878,18 +1001,21 @@ function Invoke-LocalSqlBootGlobalSchema {
     }
 }
 
-# 建表逐服务做。请求启动的可选服务失败:告警并跳过;必需服务失败:中止;没请求启动的服务(mail / rank 常因缺签名密钥不起)
+# 建表按依赖分两段：先顺序跑 db 与 data_service，其余各自独立逻辑库的业务服务并行迁移，按原服务顺序汇总结果。
+# 请求启动的可选服务失败:告警并跳过;必需服务失败:中止;没请求启动的服务(mail / rank 常因缺签名密钥不起)
 # 失败只告警,它们的表能建就建,data_service 的跨域探针才看得到。返回被跳过的服务名。
 function Invoke-LocalSqlBootMigrations {
     param([Parameter(Mandatory)]$Settings, [Parameter(Mandatory)][string]$RepoRoot, [string[]]$Requested = @(), [Parameter(Mandatory)][string]$WorkDirectory)
     $optional = @(Get-LocalSqlBootOptionalServices)
     $skipped = [Collections.Generic.List[string]]::new()
-    foreach ($service in @(Get-LocalSqlBootWriterServices)) {
-        if ($service -cin @('login', 'gateway')) { continue }
+    $ordered = @(Get-LocalSqlBootWriterServices | Where-Object { $_ -cnotin @('login', 'gateway') })
+    $primary = @($ordered | Where-Object { $_ -cin @('db', 'data_service') })
+    $parallel = @($ordered | Where-Object { $_ -cnotin @('db', 'data_service') })
+
+    foreach ($service in $primary) {
         try {
             if ($service -ceq 'db') { Invoke-LocalSqlBootDbMigration -Settings $Settings -RepoRoot $RepoRoot -WorkDirectory $WorkDirectory }
-            elseif ($service -ceq 'data_service') { Invoke-LocalSqlBootGlobalSchema -Settings $Settings -RepoRoot $RepoRoot -WorkDirectory $WorkDirectory }
-            else { Invoke-LocalSqlBootServiceMigration -Settings $Settings -RepoRoot $RepoRoot -Service $service -WorkDirectory $WorkDirectory }
+            else { Invoke-LocalSqlBootGlobalSchema -Settings $Settings -RepoRoot $RepoRoot -WorkDirectory $WorkDirectory }
             Write-LocalSqlBootLog "schema ready: $service"
         } catch {
             $wanted = $service -cin $Requested
@@ -897,6 +1023,39 @@ function Invoke-LocalSqlBootMigrations {
             if ($wanted) { $skipped.Add($service) }
             Write-Warning "Schema step for $service failed; it will not be started by this catalog: $($_.Exception.Message)"
         }
+    }
+
+    $prepErrors = @{}
+    $specs = [Collections.Generic.List[object]]::new()
+    foreach ($service in $parallel) {
+        try {
+            $specs.Add((New-LocalSqlBootServiceMigrationSpec -Settings $Settings -RepoRoot $RepoRoot -Service $service -WorkDirectory $WorkDirectory))
+        } catch {
+            $prepErrors[$service] = $_
+        }
+    }
+    $batchResults = Invoke-LocalSqlBootProcessBatch -Specs $specs.ToArray()
+    foreach ($service in $parallel) {
+        $failure = $null
+        if ($prepErrors.ContainsKey($service)) {
+            $failure = $prepErrors[$service]
+        } else {
+            $entry = $batchResults[$service]
+            if ($null -ne $entry.Error) {
+                $failure = $entry.Error
+            } elseif ($entry.Result.Code -ne 0) {
+                $message = "$service -migrate failed (exit code $($entry.Result.Code)): $(ConvertTo-LocalSqlBootSafeText -Text ([string]$entry.Result.Err + [string]$entry.Result.Out))"
+                $failure = [Management.Automation.ErrorRecord]::new([InvalidOperationException]::new($message), 'LocalSqlBootMigrationFailed', [Management.Automation.ErrorCategory]::InvalidOperation, $service)
+            }
+        }
+        if ($null -eq $failure) {
+            Write-LocalSqlBootLog "schema ready: $service"
+            continue
+        }
+        $wanted = $service -cin $Requested
+        if ($wanted -and $service -cnotin $optional) { throw $failure }
+        if ($wanted) { $skipped.Add($service) }
+        Write-Warning "Schema step for $service failed; it will not be started by this catalog: $($failure.Exception.Message)"
     }
     return $skipped.ToArray()
 }
@@ -927,25 +1086,49 @@ function Get-LocalSqlBootWriterDatabases {
     return @("mmorpg_$Service")
 }
 
+function ConvertFrom-LocalSqlBootRouteMetaFields {
+    param([Parameter(Mandatory)][string]$Database, [Parameter(Mandatory)][string[]]$Fields)
+    $epoch = [uint64]0
+    if ($Fields.Count -ne 4 -or $Fields[0] -cnotmatch '^[0-9a-fA-F]{1,32}$' -or -not [uint64]::TryParse($Fields[2], [ref]$epoch) -or $epoch -eq 0) { throw 'route_meta seed row has an unexpected shape.' }
+    # 冻结或未释放的维护 run 里不能发普通授权,Register 也会拒绝;这里先报清楚。
+    if ($Fields[1] -cne '1' -or $Fields[3] -cne '0') { throw "route_meta of $Database is frozen by a maintenance run; refusing to register writers." }
+    return [pscustomobject]@{ Generation = $Fields[0]; WriterEpoch = $epoch }
+}
+
 # 读一个逻辑库的闸门元行。schema 账号的 -migrate 种的行,没有就是迁移没跑完。
 function Get-LocalSqlBootRouteMeta {
     param([Parameter(Mandatory)]$Settings, [Parameter(Mandatory)][string]$Database)
     $schema = ConvertTo-AuthoritySqlIdentifier $Database
     $rows = @(Invoke-LocalSqlBootSql -Settings $Settings -Sql "SELECT generation,writable,writer_epoch,LENGTH(freeze_run_id) FROM $schema.``route_meta`` WHERE id=1;" -Label "read route_meta of $Database")
     if ($rows.Count -ne 1) { throw "route_meta of $Database has no seed row; its schema migration has not completed." }
-    $fields = $rows[0].Split("`t")
-    $epoch = [uint64]0
-    if ($fields.Count -ne 4 -or $fields[0] -cnotmatch '^[0-9a-fA-F]{1,32}$' -or -not [uint64]::TryParse($fields[2], [ref]$epoch) -or $epoch -eq 0) { throw 'route_meta seed row has an unexpected shape.' }
-    # 冻结或未释放的维护 run 里不能发普通授权,Register 也会拒绝;这里先报清楚。
-    if ($fields[1] -cne '1' -or $fields[3] -cne '0') { throw "route_meta of $Database is frozen by a maintenance run; refusing to register writers." }
-    return [pscustomobject]@{ Generation = $fields[0]; WriterEpoch = $epoch }
+    return ConvertFrom-LocalSqlBootRouteMetaFields -Database $Database -Fields ($rows[0].Split("`t"))
 }
 
-# 一批实例要写的全部逻辑库的闸门元行。
+# 一批实例要写的全部逻辑库的闸门元行（多库合并单次 UNION ALL 查询，避免逐库 docker exec）。
 function Get-LocalSqlBootMetaByDatabase {
     param([Parameter(Mandatory)]$Settings, [string[]]$Databases = @())
+    $unique = @($Databases | Select-Object -Unique)
     $meta = @{}
-    foreach ($database in @($Databases | Select-Object -Unique)) { $meta[$database] = Get-LocalSqlBootRouteMeta -Settings $Settings -Database $database }
+    if ($unique.Count -eq 0) { return $meta }
+    if ($unique.Count -eq 1) {
+        $meta[$unique[0]] = Get-LocalSqlBootRouteMeta -Settings $Settings -Database $unique[0]
+        return $meta
+    }
+    $selects = foreach ($database in $unique) {
+        $schema = ConvertTo-AuthoritySqlIdentifier $database
+        "SELECT '$database',generation,writable,writer_epoch,LENGTH(freeze_run_id) FROM $schema.``route_meta`` WHERE id=1"
+    }
+    $rows = @(Invoke-LocalSqlBootSql -Settings $Settings -Sql (($selects -join "`nUNION ALL`n") + ";`n") -Label "read route_meta ($($unique.Count) databases)")
+    foreach ($row in $rows) {
+        $fields = $row.Split("`t")
+        if ($fields.Count -ne 5) { throw 'route_meta seed row has an unexpected shape.' }
+        $db = $fields[0]
+        if ($meta.ContainsKey($db)) { throw "route_meta of $db has duplicate seed rows." }
+        $meta[$db] = ConvertFrom-LocalSqlBootRouteMetaFields -Database $db -Fields @($fields[1], $fields[2], $fields[3], $fields[4])
+    }
+    foreach ($database in $unique) {
+        if (-not $meta.ContainsKey($database)) { throw "route_meta of $database has no seed row; its schema migration has not completed." }
+    }
     return $meta
 }
 
@@ -1232,11 +1415,8 @@ function New-LocalSqlBootControlEnvironment {
     }
 }
 
-# 正式注册:每实例一次,单槽位名册,本实例就是槽位 0(Pod 名按 StatefulSet 的写法 <实例>-0)。
-# 控制凭据只在这一个子进程的环境里;常驻进程拿不到(Enter-SqlWriterBootEnvironment 也会清)。
-function Register-LocalSqlBootInstance {
-    param([Parameter(Mandatory)]$Item, [Parameter(Mandatory)][string]$Tool, [Parameter(Mandatory)][hashtable]$ControlEnvironment, [Parameter(Mandatory)][string]$PhysicalSha256, [switch]$PreserveInputs, $FixtureIo = $null)
-    $operationSeconds=if ($null -ne $FixtureIo) { Get-LocalJavaFixtureOperationSeconds $FixtureIo 30 } else { 30 }
+function New-LocalSqlBootRegisterArguments {
+    param([Parameter(Mandatory)]$Item, [int]$OperationSeconds = 30)
     $arguments = @(
         '-command', 'register'
         '-roster', $Item.RosterFile
@@ -1247,16 +1427,15 @@ function Register-LocalSqlBootInstance {
         '-boot-output', $Item.GrantFile
         '-deployment-id', $Item.DeploymentId
         '-pod-name', "$($Item.InstanceKey)-0"
-        '-timeout', "${operationSeconds}s"
+        '-timeout', "${OperationSeconds}s"
     )
     if ($Item.EnvironmentNames.Count -gt 0) { $arguments += @('-runtime-env-output', $Item.EnvironmentDirectory) }
-    $processArguments=@{FilePath=$Tool;Arguments=$arguments;Environment=$ControlEnvironment;TimeoutSeconds=60}
-    if ($null -ne $FixtureIo) {
-        $processArguments.RequireCompleteExit=$true; $processArguments.TimeoutSeconds=$operationSeconds+2
-        $processArguments.FixtureDiagnostic=$FixtureIo.Diagnostic; $processArguments.FixtureOperation='register'
-    }
-    $result = Invoke-LocalSqlBootProcess @processArguments
-    if ($result.Code -ne 0) { throw "writer_authority register failed for $($Item.InstanceKey) (exit code $($result.Code)): $(ConvertTo-LocalSqlBootSafeText -Text ([string]$result.Err))" }
+    return $arguments
+}
+
+function Complete-LocalSqlBootRegistration {
+    param([Parameter(Mandatory)]$Item, [Parameter(Mandatory)]$Result, [Parameter(Mandatory)][string]$PhysicalSha256, [switch]$PreserveInputs, $FixtureIo = $null)
+    if ($Result.Code -ne 0) { throw "writer_authority register failed for $($Item.InstanceKey) (exit code $($Result.Code)): $(ConvertTo-LocalSqlBootSafeText -Text ([string]$Result.Err))" }
     $grantSha256 = if ($null -ne $FixtureIo) { (Read-LocalJavaFixtureFile $FixtureIo $Item.GrantFile).Sha256 } else { Get-MaintenanceSha256 -Path $Item.GrantFile }
     $sidecar = if ($null -ne $FixtureIo) { (Read-LocalJavaFixtureFile $FixtureIo "$($Item.GrantFile).sha256").Text } else { [IO.File]::ReadAllText("$($Item.GrantFile).sha256") }
     if ($sidecar.Trim() -cne $grantSha256) { throw "Grant digest mismatch for $($Item.InstanceKey)." }
@@ -1276,6 +1455,78 @@ function Register-LocalSqlBootInstance {
         runtimeConfigSha256 = $(if ($null -ne $FixtureIo) { (Read-LocalJavaFixtureFile $FixtureIo $Item.RuntimeFile).Sha256 } else { Get-MaintenanceSha256 -Path $Item.RuntimeFile })
         runtimeEnvironment = [object[]]$environmentEntries
     }
+}
+
+# 按目标逻辑库互斥拆波：同波次内任意两个实例不写同一个 authoritySchema（零锁/版本冲突），跨库实例并发注册。
+function Split-LocalSqlBootRegistrationWaves {
+    param([object[]]$Prepared = @())
+    $waves = [Collections.Generic.List[object]]::new()
+    foreach ($item in $Prepared) {
+        $schemas = @($item.Registrations | ForEach-Object { [string]$_.Database } | Select-Object -Unique)
+        $placed = $false
+        foreach ($wave in $waves) {
+            $conflict = $false
+            foreach ($schema in $schemas) {
+                if ($wave.Schemas.Contains($schema)) { $conflict = $true; break }
+            }
+            if (-not $conflict) {
+                $wave.Items.Add($item)
+                foreach ($schema in $schemas) { $null = $wave.Schemas.Add($schema) }
+                $placed = $true
+                break
+            }
+        }
+        if (-not $placed) {
+            $set = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+            foreach ($schema in $schemas) { $null = $set.Add($schema) }
+            $list = [Collections.Generic.List[object]]::new()
+            $list.Add($item)
+            $waves.Add([pscustomobject]@{ Items = $list; Schemas = $set })
+        }
+    }
+    return @($waves | ForEach-Object { ,([object[]]$_.Items.ToArray()) })
+}
+
+# 正式注册:每实例一次,单槽位名册,本实例就是槽位 0(Pod 名按 StatefulSet 的写法 <实例>-0)。
+# 控制凭据只在这一个子进程的环境里;常驻进程拿不到(Enter-SqlWriterBootEnvironment 也会清)。
+function Register-LocalSqlBootInstance {
+    param([Parameter(Mandatory)]$Item, [Parameter(Mandatory)][string]$Tool, [Parameter(Mandatory)][hashtable]$ControlEnvironment, [Parameter(Mandatory)][string]$PhysicalSha256, [switch]$PreserveInputs, $FixtureIo = $null)
+    $operationSeconds = if ($null -ne $FixtureIo) { Get-LocalJavaFixtureOperationSeconds $FixtureIo 30 } else { 30 }
+    $arguments = New-LocalSqlBootRegisterArguments -Item $Item -OperationSeconds $operationSeconds
+    $processArguments = @{ FilePath = $Tool; Arguments = $arguments; Environment = $ControlEnvironment; TimeoutSeconds = 60 }
+    if ($null -ne $FixtureIo) {
+        $processArguments.RequireCompleteExit = $true; $processArguments.TimeoutSeconds = $operationSeconds + 2
+        $processArguments.FixtureDiagnostic = $FixtureIo.Diagnostic; $processArguments.FixtureOperation = 'register'
+    }
+    $result = Invoke-LocalSqlBootProcess @processArguments
+    return Complete-LocalSqlBootRegistration -Item $Item -Result $result -PhysicalSha256 $PhysicalSha256 -PreserveInputs:$PreserveInputs -FixtureIo $FixtureIo
+}
+
+function Register-LocalSqlBootInstances {
+    param([Parameter(Mandatory)][object[]]$Prepared, [Parameter(Mandatory)][string]$Tool, [Parameter(Mandatory)][hashtable]$ControlEnvironment, [Parameter(Mandatory)][string]$PhysicalSha256)
+    $entriesByKey = @{}
+    foreach ($wave in @(Split-LocalSqlBootRegistrationWaves -Prepared $Prepared)) {
+        $specs = @(foreach ($item in $wave) {
+            [pscustomobject]@{
+                Key = $item.InstanceKey
+                FilePath = $Tool
+                Arguments = (New-LocalSqlBootRegisterArguments -Item $item -OperationSeconds 30)
+                Environment = $ControlEnvironment
+                WorkingDirectory = ''
+                TimeoutSeconds = 60
+            }
+        })
+        $batchResults = Invoke-LocalSqlBootProcessBatch -Specs $specs
+        foreach ($item in $wave) {
+            $entry = $batchResults[$item.InstanceKey]
+            if ($null -ne $entry.Error) { throw $entry.Error }
+            $entriesByKey[$item.InstanceKey] = Complete-LocalSqlBootRegistration -Item $item -Result $entry.Result -PhysicalSha256 $PhysicalSha256
+            Write-LocalSqlBootLog "registered $($item.InstanceKey) as $($item.Principal)"
+        }
+    }
+    $ordered = [ordered]@{}
+    foreach ($item in $Prepared) { $ordered[$item.InstanceKey] = $entriesByKey[$item.InstanceKey] }
+    return $ordered
 }
 
 # 产物必须过得了正式闸门:用启动时那个函数把每个条目走一遍,不等到起服才发现。
@@ -1586,10 +1837,7 @@ function New-LocalSqlBootCatalog {
 
             $tool = Resolve-LocalSqlBootTool -RepoRoot $repo -Name 'writer_authority'
             $control = New-LocalSqlBootControlEnvironment -Settings $settings -Operators $operators -PhysicalSha256 $physical
-            foreach ($item in $prepared) {
-                $catalog[$item.InstanceKey] = Register-LocalSqlBootInstance -Item $item -Tool $tool -ControlEnvironment $control -PhysicalSha256 $physical
-                Write-LocalSqlBootLog "registered $($item.InstanceKey) as $($item.Principal)"
-            }
+            $catalog = Register-LocalSqlBootInstances -Prepared $prepared -Tool $tool -ControlEnvironment $control -PhysicalSha256 $physical
             # 自检通过才发布,校验失败不能留下一份看起来可用的目录。
             $candidatePath = Join-Path $root 'catalog.candidate.json'
             try {

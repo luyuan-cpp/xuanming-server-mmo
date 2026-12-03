@@ -15,7 +15,8 @@ if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
 $functionNames = @(
     'Test-UsesKafkaCommandContract','Assert-RunningCommandContract','Save-LocalCommandContract',
     'ConvertFrom-KafkaTopicsDescribe','ConvertFrom-KafkaTopicConfigsDescribe',
-    'Assert-LocalKafkaTopicSnapshot','Get-LocalKafkaTopicMetadataMap','Get-LocalKafkaTopicConfigMap','Initialize-LocalKafkaTopics'
+    'Assert-LocalKafkaTopicSnapshot','Get-LocalKafkaTopicMetadataMap','Get-LocalKafkaTopicConfigMap',
+    'Get-LocalComposeRequiredImages','Ensure-LocalComposeImages','Initialize-LocalKafkaTopics'
 )
 foreach ($definition in $ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -in $functionNames }, $false)) {
     . ([scriptblock]::Create($definition.Extent.Text))
@@ -173,6 +174,8 @@ All configs for topic gate-cmd_g2 are:
         function Invoke-Docker([string[]]$Arguments, [int]$Timeout = 30) {
             $joined = $Arguments -join ' '
             $script:DockerSeq.Add($joined)
+            if ($Arguments -contains 'config') { return [pscustomobject]@{ Code = 0; Out = '{"services":{"kafka-topic-init":{"image":"apache/kafka:4.3.1@sha256:77e3df90"}}}'; Err = '' } }
+            if ($Arguments.Count -ge 3 -and $Arguments[0] -ceq 'image' -and $Arguments[1] -ceq 'inspect') { return [pscustomobject]@{ Code = 0; Out = 'cached'; Err = '' } }
             if ($joined -like '*kafka-topic-init*') {
                 $script:KafkaCreated = $true
                 return [pscustomobject]@{ Code = 0; Out = 'created'; Err = '' }
@@ -207,7 +210,68 @@ All configs for topic chat-world-bcast_g2 are:
         }
         Initialize-LocalKafkaTopics $contract @('compose') 6>$null
         Assert-Equal $true $script:KafkaCreated '缺失主题触发 kafka-topic-init'
-        Assert-Equal 5 $script:DockerSeq.Count '先批量验既有(2) + 预建(1) + 建后全量复验(2)'
+        Assert-Equal 7 $script:DockerSeq.Count '先批量验既有(2) + 镜像本地预检(2) + 预建(1) + 建后全量复验(2)'
+    }
+    Test-Case 'Docker 镜像按需检查：已存在容器跳过不拉、本地已有镜像 0 次 pull、仅缺失镜像拉取一次' {
+        $composeJson = @{
+            services = @{
+                etcd = @{ container_name = 'etcd'; image = 'quay.io/coreos/etcd:v3.6.16@sha256:a9c7cc' }
+                mysql = @{ container_name = 'mysql'; image = 'mysql:latest' }
+                redis = @{ container_name = 'redis'; image = 'redis:latest' }
+                'redis-cluster-0' = @{ container_name = 'redis-cluster-0'; image = 'redis:7.2' }
+                'redis-cluster-1' = @{ container_name = 'redis-cluster-1'; image = 'redis:7.2' }
+                kafka = @{ container_name = 'kafka'; image = 'apache/kafka:4.3.1@sha256:77e3df90' }
+                'kafka-topic-init' = @{ container_name = 'kafka-topic-init'; image = 'apache/kafka:4.3.1@sha256:77e3df90' }
+                nacos = @{ container_name = 'nacos'; image = 'nacos/nacos-server:latest' }
+            }
+        } | ConvertTo-Json -Depth 5
+        $script:ExistingContainers = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        $null = $script:ExistingContainers.Add('etcd')
+        $script:LocalImages = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        foreach ($img in @('mysql:latest','redis:latest','redis:7.2','apache/kafka:4.3.1@sha256:77e3df90')) { $null = $script:LocalImages.Add($img) }
+        $script:FailPullImage = ''
+        $script:PulledImages = [Collections.Generic.List[string]]::new()
+        $script:InspectedImages = [Collections.Generic.List[string]]::new()
+        function Invoke-Docker([string[]]$Arguments, [int]$Timeout = 30) {
+            if ($Arguments -contains 'config') { return [pscustomobject]@{ Code = 0; Out = $composeJson; Err = '' } }
+            if ($Arguments.Count -ge 3 -and $Arguments[0] -ceq 'container' -and $Arguments[1] -ceq 'inspect') {
+                $code = if ($script:ExistingContainers.Contains($Arguments[2])) { 0 } else { 1 }
+                return [pscustomobject]@{ Code = $code; Out = ''; Err = '' }
+            }
+            if ($Arguments.Count -ge 3 -and $Arguments[0] -ceq 'image' -and $Arguments[1] -ceq 'inspect') {
+                $script:InspectedImages.Add($Arguments[2])
+                $code = if ($script:LocalImages.Contains($Arguments[2])) { 0 } else { 1 }
+                return [pscustomobject]@{ Code = $code; Out = ''; Err = '' }
+            }
+            if ($Arguments.Count -ge 2 -and $Arguments[0] -ceq 'pull') {
+                $script:PulledImages.Add($Arguments[1])
+                if ($Arguments[1] -ceq $script:FailPullImage) { return [pscustomobject]@{ Code = 1; Out = ''; Err = 'network refused' } }
+                $null = $script:LocalImages.Add($Arguments[1])
+                return [pscustomobject]@{ Code = 0; Out = 'pulled'; Err = '' }
+            }
+            throw "unexpected docker call: $($Arguments -join ' ')"
+        }
+        $targetServices = @('etcd','mysql','redis','redis-cluster-0','redis-cluster-1','kafka')
+        Ensure-LocalComposeImages -ComposeArguments @('compose') -Services $targetServices -SkipExistingContainers 6>$null
+        Assert-Equal 4 $script:InspectedImages.Count '已存在的 etcd 容器跳过镜像检查，去重后只查 4 个目标镜像'
+        Assert-Equal 0 $script:PulledImages.Count '全部已在本地缓存时 0 次 docker pull'
+
+        $null = $script:LocalImages.Remove('apache/kafka:4.3.1@sha256:77e3df90')
+        $script:InspectedImages.Clear()
+        $script:PulledImages.Clear()
+        Ensure-LocalComposeImages -ComposeArguments @('compose') -Services $targetServices -SkipExistingContainers 6>$null
+        Assert-Equal 1 $script:PulledImages.Count '仅缺失的那 1 个目标镜像触发 pull'
+        Assert-Equal 'apache/kafka:4.3.1@sha256:77e3df90' $script:PulledImages[0] '只拉取缺失的钉版镜像'
+
+        $null = $script:LocalImages.Remove('apache/kafka:4.3.1@sha256:77e3df90')
+        $script:FailPullImage = 'apache/kafka:4.3.1@sha256:77e3df90'
+        Assert-Match (Get-ThrownMessage { Ensure-LocalComposeImages -ComposeArguments @('compose') -Services $targetServices -SkipExistingContainers 6>$null }) 'Failed to pull missing Docker image' '缺失镜像拉取失败时 fail-closed 拒启'
+
+        $ensureCall = @($ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] -and $node.GetCommandName() -eq 'Ensure-LocalComposeImages' -and $node.Extent.Text -match 'SkipExistingContainers' }, $true))
+        $upCall = @($ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] -and $node.GetCommandName() -eq 'Invoke-Docker' -and $node.Extent.Text -match "'up','-d'" }, $true))
+        Assert-Equal 1 $ensureCall.Count 'start_game 启动链必须调用 Ensure-LocalComposeImages -SkipExistingContainers'
+        Assert-Equal 1 $upCall.Count 'start_game 启动链必须调用 compose up'
+        Assert-Equal $true ($ensureCall[0].Extent.EndOffset -lt $upCall[0].Extent.StartOffset) '镜像本地预检必须在 compose up 之前执行'
     }
 }
 finally {

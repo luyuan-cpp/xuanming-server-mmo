@@ -1,4 +1,4 @@
-#requires -Version 7
+﻿#requires -Version 7
 <#
 .SYNOPSIS
     docker 调试栈写者注册步骤(lib/sql_boot_catalog_docker.ps1)与 compose 接线的合同回归。
@@ -47,7 +47,22 @@ function Get-FixtureSqlReply {
     $script:SqlScripts.Add($Sql)
     $out = ''
     if ($Sql -match 'SELECT VERSION') { $out = "8.4.0`tfixture server`n" }
+    elseif ($Sql -match "WHERE table_schema IN \((?<schemas>[^)]+)\)") {
+        $rows = [Collections.Generic.List[string]]::new()
+        foreach ($m in [regex]::Matches($Matches.schemas, "'([^']+)'")) {
+            $schema = $m.Groups[1].Value
+            foreach ($table in $script:GlobalTables) { $rows.Add("$schema`t$table") }
+        }
+        $out = ($rows -join "`n")
+    }
     elseif ($Sql -match "table_schema='testdb(_ledger)?'") { $out = (@($script:GlobalTables) -join "`n") }
+    elseif ($Sql -match 'route_meta` WHERE id=1' -and $Sql -match 'UNION ALL') {
+        $rows = [Collections.Generic.List[string]]::new()
+        foreach ($m in [regex]::Matches($Sql, "SELECT '([^']+)',generation")) {
+            $rows.Add("$($m.Groups[1].Value)`tabcdef0123456789abcdef0123456789`t1`t7`t0")
+        }
+        $out = ($rows -join "`n") + "`n"
+    }
     elseif ($Sql -match 'route_meta` WHERE id=1') { $out = "abcdef0123456789abcdef0123456789`t1`t7`t0`n" }
     elseif ($Sql -match 'SELECT table_schema,table_name') { $out = Get-FixtureTableRows }
     elseif ($Sql -match 'performance_schema\.threads') { $out = "$($script:LiveSessions)`n" }

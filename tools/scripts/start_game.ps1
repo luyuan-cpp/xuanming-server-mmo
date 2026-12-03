@@ -257,6 +257,53 @@ function Get-LocalKafkaTopicConfigMap {
     if ($configs.Code -ne 0) { throw '无法读取 Kafka 主题配置，已停止预建。' }
     return (ConvertFrom-KafkaTopicConfigsDescribe -Text $configs.Out)
 }
+function Get-LocalComposeRequiredImages([string[]]$ComposeArguments, [string[]]$Services, [switch]$SkipExistingContainers) {
+    $reply = Invoke-Docker ($ComposeArguments + @('config','--format','json')) 30
+    if ($reply.Code -ne 0) { throw "Failed to resolve Docker Compose image list: $($reply.Err)" }
+    $parsed = $reply.Out | ConvertFrom-Json -AsHashtable
+    $serviceMap = if ($parsed -and $parsed.ContainsKey('services')) { $parsed['services'] } else { @{} }
+    $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    $images = [Collections.Generic.List[string]]::new()
+    foreach ($service in $Services) {
+        if (-not $serviceMap.ContainsKey($service)) { continue }
+        $svc = $serviceMap[$service]
+        if ($SkipExistingContainers) {
+            $containerName = if ($svc.ContainsKey('container_name') -and -not [string]::IsNullOrWhiteSpace([string]$svc['container_name'])) { [string]$svc['container_name'] } else { '' }
+            if ($containerName -and (Invoke-Docker @('container','inspect',$containerName) 15).Code -eq 0) { continue }
+        }
+        $image = [string]$svc['image']
+        if (-not [string]::IsNullOrWhiteSpace($image) -and $seen.Add($image)) { $images.Add($image) }
+    }
+    return $images.ToArray()
+}
+# 只检查本次实际需要创建容器的目标镜像是否已在本地缓存：
+# - 已存在且 --no-recreate 会直接复用的容器不强制拉新镜像（保证离线/保留旧容器也能秒启）；
+# - 需要新建或一次性运行的容器先查本地镜像缓存，已有直接跳过（0 联网），仅本地缺失时按需拉取一次。
+function Ensure-LocalComposeImages([string[]]$ComposeArguments, [string[]]$Services, [switch]$SkipExistingContainers) {
+    $images = @(Get-LocalComposeRequiredImages -ComposeArguments $ComposeArguments -Services $Services -SkipExistingContainers:$SkipExistingContainers)
+    if ($images.Count -eq 0) {
+        Write-Host '  Docker containers already exist locally (0 pulled).' -ForegroundColor Green
+        return
+    }
+    $cached = 0
+    $pulled = 0
+    foreach ($image in $images) {
+        $inspect = Invoke-Docker @('image','inspect',$image) 15
+        if ($inspect.Code -eq 0) {
+            $cached++
+            continue
+        }
+        Write-Host "  Pulling missing Docker image: $image"
+        $pull = Invoke-Docker @('pull',$image) 600
+        if ($pull.Code -ne 0) { throw "Failed to pull missing Docker image ${image}: $($pull.Err)" }
+        $pulled++
+    }
+    if ($pulled -eq 0) {
+        Write-Host "  Docker images cached locally (0 pulled): $cached image(s)." -ForegroundColor Green
+    } else {
+        Write-Host "  Docker images ready ($pulled pulled, $cached cached locally)." -ForegroundColor Green
+    }
+}
 function Initialize-LocalKafkaTopics($Contract, [string[]]$ComposeArguments) {
     $metadataByTopic = Get-LocalKafkaTopicMetadataMap
     $existingSpecs = @()
@@ -271,6 +318,7 @@ function Initialize-LocalKafkaTopics($Contract, [string[]]$ComposeArguments) {
     }
     if ($missing.Count -gt 0) {
         Write-Host "  Create missing Kafka topics: $($missing -join ', ')"
+        Ensure-LocalComposeImages -ComposeArguments $ComposeArguments -Services @('kafka-topic-init')
         $init = Invoke-Docker ($ComposeArguments + @(
             'run','--rm','--no-deps','--pull','never',
             '-e',"KAFKA_INIT_COMMAND_PARTITIONS=$($Contract.Partitions)",
@@ -539,7 +587,9 @@ try {
             Wait-Ready 'Docker Linux engine' { try { (Invoke-Docker @('info','--format','{{.OSType}}') 15).Code -eq 0 } catch { $false } } 300
         }
         $compose = @('compose','-f',(Join-Path $serverRoot 'deploy/docker-compose.yml'),'--profile','redis-cluster')
-        $infra = Invoke-Docker ($compose + @('up','-d','--no-recreate','--pull','never','etcd','redis','mysql','kafka','redis-cluster-0','redis-cluster-1','redis-cluster-2','redis-cluster-3','redis-cluster-4','redis-cluster-5','redis-cluster-init')) 180
+        $infraServices = @('etcd','redis','mysql','kafka','redis-cluster-0','redis-cluster-1','redis-cluster-2','redis-cluster-3','redis-cluster-4','redis-cluster-5','redis-cluster-init')
+        Ensure-LocalComposeImages -ComposeArguments $compose -Services $infraServices -SkipExistingContainers
+        $infra = Invoke-Docker ($compose + @('up','-d','--no-recreate','--pull','never') + $infraServices) 180
         ($infra.Out + $infra.Err) | Set-Content -LiteralPath (Join-Path $logDir 'docker.log')
         if ($infra.Code -ne 0) { throw "Docker 依赖启动失败，查看 $logDir/docker.log。" }
         Wait-Ready 'MySQL' { (Invoke-Docker @('inspect','--format','{{.State.Health.Status}}','mysql')).Out.Trim() -eq 'healthy' }
