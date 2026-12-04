@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "key": "map01000",
+  "sceneId": 1000,
+  "name": "地图 01000",
+  "revision": "pc01000-lowland-hd16x-20261202",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map01000/pc01000-lowland-hd16x-20261202/spring/d0f2b4c89d2512b7239b41113559c9b74881084ac70cbbdf7473730e8a9326e7/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 5120,
+    "height": 3328
+  },
+  "layoutSha256": "d0f2b4c89d2512b7239b41113559c9b74881084ac70cbbdf7473730e8a9326e7",
+  "layoutDerivation": "assembled-260-runtime-tiles-lanczos-5120x3328",
+  "worldRect": {
+    "x": -154.0,
+    "y": -110.0,
+    "width": 315.392,
+    "height": 205.0048
+  },
+  "effectiveWorldRect": {
+    "x": -154.0,
+    "y": -94.896484375,
+    "width": 308.0,
+    "height": 189.814453125
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 11,
+    "width": 40000,
+    "height": 24652
+  },
+  "referenceWidth": 10000,
+  "referenceHeight": 6163,
+  "cellSize": 0.5,
+  "walkmaskColumns": 631,
+  "walkmaskRows": 411,
+  "spawnWorld": {
+    "x": -10.00000976562498,
+    "y": 0.0,
+    "z": 13.000001953125008
+  },
+  "walkmaskSha256": "5691dd46add069472c444d97ba539cad71c23625a253b4769e44a2e2c118678e",
+  "walkmaskPackedSha256": "33be407f0effdf8315874a3e11d61ac1e6ccbbd008719f5da2d2212f53265d99",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 21848,
+  "serverNavigationRevision": "pc01000-168-166-20261128",
+  "sourceMasterPath": "designs/pc01000-lowland-hd16x-20261202/artwork/168-parts/manifest.json",
+  "sourceMasterSha256": "395dd278d653768d84416952b5037827ea315273ca0ef787f7032550d78bdf0b",
+  "sourceMasterBytes": 649539905,
+  "sourceImageWorkingTreeDelivery": true,
+  "runtimeEngineAcceptance": false,
+  "navigationPlanPath": "Docs/VerificationEvidence/pc01000-lowland-hd16x-20261202/navigation-plan.json",
+  "navigationPlanSha256": "548a9f9bbc639774c0c8057e58d14671fbc42389263aa5b443a1cdba67f69936",
+  "navigationSha256": "5a7954666c059a5d65c64ca400d9a516ea8d98eb5dc82f7db865757d678c353f"
+}

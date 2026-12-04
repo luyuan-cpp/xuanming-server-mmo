@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "key": "map50001",
+  "sceneId": 50001,
+  "name": "地图 50001",
+  "revision": "pc50001-spring-hd4x-20261202-v003",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map50001/pc50001-spring-hd4x-20261202-v003/spring/9040ccbfcf10ad6c88dca4c1489672efeb829e7d93c1c5b8cd7b88100c6616d3/",
+  "layoutSha256": "9040ccbfcf10ad6c88dca4c1489672efeb829e7d93c1c5b8cd7b88100c6616d3",
+  "artStatus": "formal_tiles_overview",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "layoutPixels": {
+    "width": 1536,
+    "height": 1024
+  },
+  "layoutDerivation": "hd4x-padded-overview-12x8",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 192.0,
+    "height": 128.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 6.5,
+    "width": 162.5,
+    "height": 121.5
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 10400,
+    "height": 7776
+  },
+  "referenceWidth": 5200,
+  "referenceHeight": 3888,
+  "cellSize": 0.5,
+  "walkmaskColumns": 384,
+  "walkmaskRows": 256,
+  "walkableCellCount": 24622,
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "spawnWorld": {
+    "x": 68.0,
+    "y": 0.0,
+    "z": 44.0
+  },
+  "walkmaskSha256": "f22524f1460f6530f2f5e2b0a78a8c7f7c55cb0f98598cb29a864b2320169928",
+  "walkmaskPackedSha256": "e3515e33c32abbd85cf60bbb734fc6b7887442c63664d1bb7359eb81f0a9f7ae",
+  "navigationSha256": "fca18785133657a9809d92586741c04a2496d05c015aaa99f79205bc8310110c",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc50001-spring-hd4x-20261202-v003/navigation-plan.json",
+  "navigationPlanSha256": "381911dc127ead9a3a6a5a1ce66528f3a66092cf24d4ea783d7754cf01611459",
+  "navigationStatus": "formal_shared_single_component",
+  "runtimeEngineAcceptance": true,
+  "sourceImageCommit": "working-tree-20261204",
+  "sourceMasterPath": "designs/pc50001-spring-668-20261202-10400x7776-v003/spring.png",
+  "sourceMasterSha256": "c05e58e94591a549e8323dff74e409bac00d151f624732328d1da281d5232ff4"
+}

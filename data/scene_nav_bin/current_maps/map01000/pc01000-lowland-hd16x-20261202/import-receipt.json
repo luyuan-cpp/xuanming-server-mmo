@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "key": "map01000",
+  "sceneId": 1000,
+  "revision": "pc01000-lowland-hd16x-20261202",
+  "navPath": "data/scene_nav_bin/current_maps/map01000/pc01000-lowland-hd16x-20261202/scene.bin",
+  "springSourceSha256": "1aaf0d4f1433787e35356261fd55766079d9fa1709b36c7c007bd4605963ca9a",
+  "midAutumnSourceSha256": "c441be4f98955dcb56f2728a34e009104cedb5153ca64dcbcf8b8f41f1d0ef68",
+  "walkmaskPackedSha256": "33be407f0effdf8315874a3e11d61ac1e6ccbbd008719f5da2d2212f53265d99",
+  "navSha256": "7387b7ff0e97d27fe44c2149e3ab602849116a10a3b452b7ef8647e553a18bab",
+  "maskSha256": "8f270368f8a1fbc5ec2a3ddb2ceee281b1838ab89704a6d0b8421d14a6e29ecf",
+  "navBytes": 280008,
+  "maskBytes": 64931,
+  "bakeCellSize": 0.0625,
+  "walkmaskColumns": 631,
+  "walkmaskRows": 411,
+  "walkableCells": 21848,
+  "componentCount": 1,
+  "probedLandmarks": 10,
+  "spawnUnity": {
+    "x": -10.00000976562498,
+    "y": 0.0,
+    "z": 13.000001953125008
+  },
+  "spawnServer": {
+    "x": 13.000001953125008,
+    "y": -10.00000976562498,
+    "z": 0.0
+  },
+  "bakerSummary": [
+    "ledge filter: off (mesh boundary flush with mask)",
+    "mask geometry: 639 quads, 2556 verts, 1278 tris (ground y=-0.20)",
+    "bake config: profile=legacy cs=0.0625 ch=0.20000000000000001 agent_radius=0 agent_height=1.8 agent_climb=0.34999999999999998 agent_slope=50 tile_size=128 min_region_area=0 merge_region_area=1.5625 ground_y=0 walkable_radius_voxels=0 walkable_height_voxels=9 walkable_climb_voxels=1",
+    "bounds: (-147.49 -0.40 -94.89)-(151.49 1.80 89.99), tiles 38x24",
+    "built 204 tiles",
+    "probe unity=(-10.00,0.00,13.00) server=(13.00,-10.00,0.00): ON MESH nearest=(-10.00,0.00,13.00) poly=1217396736",
+    "probe unity=(-10.00,0.00,13.00) server=(13.00,-10.00,0.00): ON MESH nearest=(-10.00,0.00,13.00) poly=1217396736",
+    "probe unity=(-2.00,0.00,-33.00) server=(-33.00,-2.00,0.00): ON MESH nearest=(-2.00,0.00,-33.00) poly=1146093573",
+    "probe unity=(118.00,0.00,4.00) server=(4.00,118.00,0.00): ON MESH nearest=(118.00,0.00,4.00) poly=1209008139",
+    "probe unity=(146.00,0.00,2.00) server=(2.00,146.00,0.00): ON MESH nearest=(146.00,0.00,2.00) poly=1212153863",
+    "probe unity=(102.00,0.00,23.00) server=(23.00,102.00,0.00): ON MESH nearest=(102.00,0.00,23.00) poly=1235222538",
+    "probe unity=(-22.00,0.00,82.00) server=(82.00,-22.00,0.00): ON MESH nearest=(-22.00,0.00,82.00) poly=1283457027",
+    "probe unity=(-126.00,0.00,-58.00) server=(-58.00,-126.00,0.00): ON MESH nearest=(-126.00,0.00,-58.00) poly=1103101967",
+    "probe unity=(-114.00,0.00,-86.00) server=(-86.00,-114.00,0.00): ON MESH nearest=(-114.00,0.00,-86.00) poly=1088421892",
+    "probe unity=(-144.00,0.00,-18.00) server=(-18.00,-144.00,0.00): ON MESH nearest=(-144.00,0.00,-18.00) poly=1175453701",
+    "probe unity=(82.00,0.00,-30.00) server=(-30.00,82.00,0.00): ON MESH nearest=(82.00,0.00,-30.00) poly=1171259399",
+    "mask cells checked=259341 mismatches=0",
+    "mask connectivity components=1 reachable_cells=21848 cross_component_bridges=0",
+    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\map01000\\pc01000-lowland-hd16x-20261202\\scene.bin: 204 tiles"
+  ]
+}

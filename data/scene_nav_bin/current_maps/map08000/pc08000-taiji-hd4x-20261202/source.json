@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "key": "map08000",
+  "sceneId": 8000,
+  "name": "地图 08000",
+  "revision": "pc08000-taiji-hd4x-20261202",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map08000/pc08000-taiji-hd4x-20261202/spring/d0aa70dd1c54ab063eae6e8da62191972d425b22aea1092697595b7b4a2a8698/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2048,
+    "height": 1536
+  },
+  "layoutSha256": "d0aa70dd1c54ab063eae6e8da62191972d425b22aea1092697595b7b4a2a8698",
+  "layoutDerivation": "master-lanczos-once-2048x1536",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 192.0,
+    "height": 144.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 192.0,
+    "height": 144.0
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 8192,
+    "height": 6144
+  },
+  "referenceWidth": 8192,
+  "referenceHeight": 6144,
+  "cellSize": 0.5,
+  "walkmaskColumns": 384,
+  "walkmaskRows": 288,
+  "spawnWorld": {
+    "x": 134.25,
+    "y": 0.0,
+    "z": 82.75
+  },
+  "walkmaskSha256": "3f56f020d3d301978ba95845a727054ae461fb04a84db9e690108780df1e5106",
+  "walkmaskPackedSha256": "8708003b5f6dd978dd83319245a1b7a98e0177567a0b5efb45981f17ecf9e3fc",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 41904,
+  "serverNavigationRevision": "pc08000-taiji-20261129-v001",
+  "sourceMasterPath": "designs/pc08000-taiji-hd4x-20261202/311-spring/map.png",
+  "sourceMasterSha256": "53a8e7f369fdf91348ca646051130c87e8e28734cceb6f357095d332ae25c34d",
+  "sourceMasterBytes": 67468451,
+  "sourceImageWorkingTreeDelivery": true,
+  "runtimeEngineAcceptance": false,
+  "navigationPlanPath": "Docs/VerificationEvidence/pc08000-taiji-hd4x-20261202/navigation-plan.json",
+  "navigationPlanSha256": "df6a92de4877ffa2feba7943352297dcf9b86d88175455a0fbd82496c188eaa1",
+  "navigationSha256": "5de0982d7d3ef19da3f5298b3c6d020979647ce33a7288e34cded4057cc6f330"
+}

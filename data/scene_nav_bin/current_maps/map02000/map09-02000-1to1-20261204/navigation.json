@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 2,
+  "planSha256": "ce3df53b29d1ab86532278a09dd192b894c868332129c75e7b7cd184235f437c",
+  "navigationPlanSha256": "ce3df53b29d1ab86532278a09dd192b894c868332129c75e7b7cd184235f437c",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 1.5690242241462897,
+      "width": 350.56172779453254,
+      "height": 382.4309757758537
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 31.875,
+      "width": 319.90625,
+      "height": 352.125
+    },
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 10279,
+      "height": 11314
+    },
+    "cellSize": 0.5,
+    "walkmaskColumns": 702,
+    "walkmaskRows": 765,
+    "spawnWorld": {
+      "x": 248.0,
+      "y": 0.0,
+      "z": 240.0
+    }
+  },
+  "stats": {
+    "walkableCells": 102084,
+    "totalCells": 537030,
+    "componentCount": 1,
+    "componentSizes": [
+      102084
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          7936,
+          4608
+        ],
+        "world": {
+          "x": 248.0,
+          "y": 0.0,
+          "z": 240.0
+        },
+        "component": 0
+      },
+      "ne_entry": {
+        "pixel": [
+          7200,
+          896
+        ],
+        "world": {
+          "x": 225.0,
+          "y": 0.0,
+          "z": 356.0
+        },
+        "component": 0
+      },
+      "north_meadow": {
+        "pixel": [
+          6144,
+          1024
+        ],
+        "world": {
+          "x": 192.0,
+          "y": 0.0,
+          "z": 352.0
+        },
+        "component": 0
+      },
+      "upper_ford": {
+        "pixel": [
+          2560,
+          4096
+        ],
+        "world": {
+          "x": 80.0,
+          "y": 0.0,
+          "z": 256.0
+        },
+        "component": 0
+      },
+      "west_clearing": {
+        "pixel": [
+          2560,
+          5120
+        ],
+        "world": {
+          "x": 80.0,
+          "y": 0.0,
+          "z": 224.0
+        },
+        "component": 0
+      },
+      "stump_south_lane": {
+        "pixel": [
+          5248,
+          6912
+        ],
+        "world": {
+          "x": 164.0,
+          "y": 0.0,
+          "z": 168.0
+        },
+        "component": 0
+      },
+      "lower_ford": {
+        "pixel": [
+          2688,
+          8256
+        ],
+        "world": {
+          "x": 84.0,
+          "y": 0.0,
+          "z": 126.0
+        },
+        "component": 0
+      },
+      "sw_bank": {
+        "pixel": [
+          1600,
+          8000
+        ],
+        "world": {
+          "x": 50.0,
+          "y": 0.0,
+          "z": 134.0
+        },
+        "component": 0
+      },
+      "east_road_mid": {
+        "pixel": [
+          8064,
+          6656
+        ],
+        "world": {
+          "x": 252.0,
+          "y": 0.0,
+          "z": 176.0
+        },
+        "component": 0
+      },
+      "south_road_west": {
+        "pixel": [
+          3328,
+          9600
+        ],
+        "world": {
+          "x": 104.0,
+          "y": 0.0,
+          "z": 84.0
+        },
+        "component": 0
+      },
+      "south_road_east": {
+        "pixel": [
+          8192,
+          9728
+        ],
+        "world": {
+          "x": 256.0,
+          "y": 0.0,
+          "z": 80.0
+        },
+        "component": 0
+      },
+      "se_corner_road": {
+        "pixel": [
+          8192,
+          10496
+        ],
+        "world": {
+          "x": 256.0,
+          "y": 0.0,
+          "z": 56.0
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "river_north",
+      "river_bay",
+      "giant_stump",
+      "south_pond",
+      "west_pavilion_magenta",
+      "stump_se_magenta",
+      "sw_magenta",
+      "se_magenta",
+      "ne_cliff",
+      "bottom_padding"
+    ],
+    "connectedRoutes": [
+      [
+        "spawn",
+        "ne_entry"
+      ],
+      [
+        "spawn",
+        "upper_ford"
+      ],
+      [
+        "spawn",
+        "west_clearing"
+      ],
+      [
+        "spawn",
+        "lower_ford"
+      ],
+      [
+        "spawn",
+        "sw_bank"
+      ],
+      [
+        "spawn",
+        "south_road_west"
+      ],
+      [
+        "spawn",
+        "se_corner_road"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "spawn",
+        "to": "ne_entry",
+        "gridDistanceWorldUnits": 125.52691193458114
+      },
+      {
+        "from": "spawn",
+        "to": "upper_ford",
+        "gridDistanceWorldUnits": 299.3208511739219
+      },
+      {
+        "from": "spawn",
+        "to": "west_clearing",
+        "gridDistanceWorldUnits": 331.3208511739219
+      },
+      {
+        "from": "spawn",
+        "to": "lower_ford",
+        "gridDistanceWorldUnits": 245.7817459305206
+      },
+      {
+        "from": "spawn",
+        "to": "sw_bank",
+        "gridDistanceWorldUnits": 282.6812408671323
+      },
+      {
+        "from": "spawn",
+        "to": "south_road_west",
+        "gridDistanceWorldUnits": 258.99494936611717
+      },
+      {
+        "from": "spawn",
+        "to": "se_corner_road",
+        "gridDistanceWorldUnits": 187.31370849898474
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 18.40671395410677,
+    "separatedRoutes": [],
+    "maskSha256": "e103ca2ea9744c93f39eaf9412ed1a72844d5cd907c9a61a36eeffae6a679daa",
+    "maskBytes": 67129,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  },
+  "mapId": "map02000",
+  "sceneId": 2000,
+  "revision": "map09-02000-1to1-20261204",
+  "navigationPlanPath": "Docs/VerificationEvidence/map09-02000-1to1-20261204/navigation-plan.json"
+}

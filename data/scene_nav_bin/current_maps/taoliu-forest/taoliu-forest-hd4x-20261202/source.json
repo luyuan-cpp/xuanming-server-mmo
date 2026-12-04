@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "key": "taoliu-forest",
+  "sceneId": 25,
+  "name": "桃柳林",
+  "revision": "taoliu-forest-hd4x-20261202",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/taoliu-forest/taoliu-forest-hd4x-20261202/spring/5cb281fbac3553af7f360a0bce6afd1b8b147f56308535cb2a6e2195c9b6d24d/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 4608,
+    "height": 3072
+  },
+  "layoutSha256": "5cb281fbac3553af7f360a0bce6afd1b8b147f56308535cb2a6e2195c9b6d24d",
+  "layoutDerivation": "delivered-overview-layout",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 144.0,
+    "height": 96.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 8.3125,
+    "width": 140.125,
+    "height": 87.6875
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 8968,
+    "height": 5612
+  },
+  "referenceWidth": 8968,
+  "referenceHeight": 5612,
+  "cellSize": 0.5,
+  "walkmaskColumns": 288,
+  "walkmaskRows": 192,
+  "spawnWorld": {
+    "x": 67.5,
+    "y": 0.0,
+    "z": 57.875
+  },
+  "walkmaskSha256": "1b88af801a58570aace957c2c07f878bfb4eb759d2ee96f20ce87b933fcd824c",
+  "walkmaskPackedSha256": "91dca5e38554291ec5c940f1779fa907e420d19ba0702389af7e7bc091d5e8a1",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 5775,
+  "serverNavigationRevision": "taoliu-forest-20261128-hd8",
+  "sourceMasterPath": "designs/pc-gallery-hd8x-20261128/named-map13-hd4x-20261202/spring/map13-spring-hd4x.png",
+  "sourceMasterSha256": "d6268dd18146a9e3ba128cfbb1cdf7fe8bd110cad8f96c62463ec61827f21904",
+  "sourceMasterBytes": 81095770,
+  "sourceImageWorkingTreeDelivery": true,
+  "runtimeEngineAcceptance": false,
+  "navigationPlanPath": "Docs/VerificationEvidence/taoliu-forest-hd4x-20261202/navigation-plan.json",
+  "navigationPlanSha256": "b4c0e21726bc47b041001b8cb820ee8152421bd0a4c4b3145591ece3c3c825ae",
+  "navigationSha256": "93c7d6d672081414fb64a237ec745f4ed0b698f2cbe63291ee1d615c114375e4"
+}

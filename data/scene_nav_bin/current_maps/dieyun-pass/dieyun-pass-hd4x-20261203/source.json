@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "key": "dieyun-pass",
+  "sceneId": 31,
+  "name": "叠云关",
+  "revision": "dieyun-pass-hd4x-20261203",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/dieyun-pass/dieyun-pass-hd4x-20261203/spring/d0b10d55662a097b008824fc2218ef6bb36672ca6a90e198a55ca99c2baaf373/",
+  "layoutSha256": "d0b10d55662a097b008824fc2218ef6bb36672ca6a90e198a55ca99c2baaf373",
+  "artStatus": "formal_tiles_overview",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "layoutPixels": {
+    "width": 2304,
+    "height": 2048
+  },
+  "layoutDerivation": "padded-runtime-overview-9x8-rgba-from-final-tiles",
+  "worldRect": {
+    "x": 0.0,
+    "y": -12.375,
+    "width": 144.0,
+    "height": 128.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 143.625,
+    "height": 115.625
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 9192,
+    "height": 7400
+  },
+  "referenceWidth": 2298,
+  "referenceHeight": 1850,
+  "cellSize": 0.5,
+  "walkmaskColumns": 288,
+  "walkmaskRows": 256,
+  "walkableCellCount": 24302,
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "spawnWorld": {
+    "x": 65.489711,
+    "y": 0.0,
+    "z": 13.578734
+  },
+  "walkmaskSha256": "06d18ba958c31dcf6d594825ab463fa273daa244c4b10b66310a6cf198cfcba7",
+  "walkmaskPackedSha256": "1d3fc8af998485f7cc9f3406a2bf252ef843322ef1e61fc001421c0506dac934",
+  "navigationSha256": "e4080ed89d2bda1610265e7a032968f2bd39cb5daccf6cd3cf9a355c99d1c27f",
+  "navigationPlanPath": "Docs/VerificationEvidence/dieyun-pass-hd4x-20261203/navigation-plan.json",
+  "navigationPlanSha256": "8f7c2f4dbd6eaa016bedb1f36be4c6686ba7f10c9a1f1d74ca8af7fe9820f22b",
+  "navigationStatus": "formal_shared_single_component",
+  "runtimeEngineAcceptance": true,
+  "sourceImageCommit": "working-tree-queued-for-azure",
+  "sourceMasterPath": "designs/original-dieyun-pass-20261203/masters/spring-final.png",
+  "sourceMasterSha256": "1932a02808e0b9fe011976a6939106d529fee8c4f21894b3b1229efb5c41b935",
+  "remoteLfsReadbackVerified": false,
+  "sourceImageWorkingTreeDelivery": true
+}

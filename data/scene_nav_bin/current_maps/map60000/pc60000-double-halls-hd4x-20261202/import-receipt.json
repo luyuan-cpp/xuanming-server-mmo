@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "key": "map60000",
+  "sceneId": 60000,
+  "revision": "pc60000-double-halls-hd4x-20261202",
+  "navPath": "data/scene_nav_bin/current_maps/map60000/pc60000-double-halls-hd4x-20261202/scene.bin",
+  "springSourceSha256": "9e7a0168fc1d7d1995b05aefaf905debbd5e7df960968f9c82249950530f308c",
+  "midAutumnSourceSha256": "b7731d3e03caca2ddabb1b97a722197f46a1383932db1e344217487a8e5003c8",
+  "walkmaskPackedSha256": "93b6b4160d14a44b9054674b0175ef65ea7369eece54b203d2bf0cb83f4b0542",
+  "navSha256": "e699c7232c4f1e5a879e3e17742e6a3157f830c3965b03b351b9009948485e20",
+  "maskSha256": "8f3d6ba0fe0881414e0c1e9083134e3e34ea46dcce805c3ce79e568cc585dfa2",
+  "navBytes": 79912,
+  "maskBytes": 19245,
+  "bakeCellSize": 0.0625,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 240,
+  "walkableCells": 14542,
+  "componentCount": 1,
+  "probedLandmarks": 11,
+  "spawnUnity": {
+    "x": 70.0,
+    "y": 0.0,
+    "z": 40.0
+  },
+  "spawnServer": {
+    "x": 40.0,
+    "y": 70.0,
+    "z": 0.0
+  },
+  "bakerSummary": [
+    "ledge filter: off (mesh boundary flush with mask)",
+    "mask geometry: 321 quads, 1284 verts, 642 tris (ground y=-0.20)",
+    "bake config: profile=legacy cs=0.0625 ch=0.20000000000000001 agent_radius=0 agent_height=1.8 agent_climb=0.34999999999999998 agent_slope=50 tile_size=128 min_region_area=0 merge_region_area=1.5625 ground_y=0 walkable_radius_voxels=0 walkable_height_voxels=9 walkable_climb_voxels=1",
+    "bounds: (18.51 -0.40 29.01)-(139.99 1.80 108.99), tiles 16x10",
+    "built 96 tiles",
+    "probe unity=(70.00,0.00,40.00) server=(40.00,70.00,0.00): ON MESH nearest=(70.00,0.00,40.00) poly=284164097",
+    "probe unity=(112.50,0.00,42.50) server=(42.50,112.50,0.00): ON MESH nearest=(112.50,0.00,42.50) poly=289406979",
+    "probe unity=(130.00,0.00,50.00) server=(50.00,130.00,0.00): ON MESH nearest=(130.00,0.00,50.00) poly=301989890",
+    "probe unity=(30.00,0.00,35.00) server=(35.00,30.00,0.00): ON MESH nearest=(30.00,0.00,35.00) poly=269484032",
+    "probe unity=(68.75,0.00,52.50) server=(52.50,68.75,0.00): ON MESH nearest=(68.75,0.00,52.50) poly=297795584",
+    "probe unity=(75.00,0.00,62.50) server=(62.50,75.00,0.00): ON MESH nearest=(75.00,0.00,62.50) poly=324009984",
+    "probe unity=(100.00,0.00,61.25) server=(61.25,100.00,0.00): ON MESH nearest=(100.00,0.00,61.25) poly=327155712",
+    "probe unity=(50.00,0.00,60.00) server=(60.00,50.00,0.00): ON MESH nearest=(50.00,0.00,60.00) poly=306184192",
+    "probe unity=(47.50,0.00,77.50) server=(77.50,47.50,0.00): ON MESH nearest=(47.50,0.00,77.50) poly=338690052",
+    "probe unity=(106.25,0.00,76.25) server=(76.25,106.25,0.00): ON MESH nearest=(106.25,0.00,76.25) poly=335544320",
+    "probe unity=(80.00,0.00,97.50) server=(97.50,80.00,0.00): ON MESH nearest=(80.00,0.00,97.50) poly=357564416",
+    "mask cells checked=76800 mismatches=0",
+    "mask connectivity components=1 reachable_cells=14542 cross_component_bridges=0",
+    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\map60000\\pc60000-double-halls-hd4x-20261202\\scene.bin: 96 tiles"
+  ]
+}

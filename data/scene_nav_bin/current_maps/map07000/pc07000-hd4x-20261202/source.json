@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "key": "map07000",
+  "sceneId": 7000,
+  "name": "地图 07000",
+  "revision": "pc07000-hd4x-20261202",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map07000/pc07000-hd4x-20261202/spring/4a2cf422671442bd66b7a582b138899ce3b41dac0379b62e1da590f570c6a6f0/",
+  "layoutSha256": "4a2cf422671442bd66b7a582b138899ce3b41dac0379b62e1da590f570c6a6f0",
+  "artStatus": "formal_tiles_overview",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "layoutPixels": {
+    "width": 2304,
+    "height": 1792
+  },
+  "layoutDerivation": "padded-runtime-overview-9x7-2304x1792-from-2048-tiles",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 288.0,
+    "height": 224.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 4.234375,
+    "width": 265.3125,
+    "height": 219.765625
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16980,
+    "height": 14065
+  },
+  "referenceWidth": 6000,
+  "referenceHeight": 4970,
+  "cellSize": 0.5,
+  "walkmaskColumns": 576,
+  "walkmaskRows": 448,
+  "walkableCellCount": 84403,
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "spawnWorld": {
+    "x": 110.25,
+    "y": 0.0,
+    "z": 123.75
+  },
+  "walkmaskSha256": "ea59d3be0b78adccb45626d1ec87dfa8a823b0e64ef9e8d0c350474036724627",
+  "walkmaskPackedSha256": "4aee882a854e8ef01d298e50debd0b413e6df5f4fad252423f7e1d18d266bd20",
+  "navigationSha256": "4ef5366d3edb25d9fa2445d58f17c3ca49899fbce9a7ad51704ddf01205995df",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc07000-hd4x-20261202/navigation-plan.json",
+  "navigationPlanSha256": "bdd680ae68c8c402bb60c534210cf350799864ac717437ba34860b43159119ff",
+  "navigationStatus": "formal_shared_single_component",
+  "runtimeEngineAcceptance": true,
+  "sourceImageCommit": "working-tree-20261204",
+  "sourceMasterPath": "designs/pc-07000-windmoon-hd-20261202/spring-245/master.png",
+  "sourceMasterSha256": "44c9fa1fc41d1b1d4290215064d6eb0014dcbb9b8f03f6c90f66a8e14c507019"
+}

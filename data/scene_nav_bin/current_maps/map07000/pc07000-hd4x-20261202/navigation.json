@@ -1,0 +1,315 @@
+{
+  "schemaVersion": 2,
+  "mapId": "map07000",
+  "sceneId": 7000,
+  "revision": "pc07000-hd4x-20261202",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc07000-hd4x-20261202/navigation-plan.json",
+  "navigationPlanSha256": "bdd680ae68c8c402bb60c534210cf350799864ac717437ba34860b43159119ff",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 288.0,
+      "height": 224.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 4.234375,
+      "width": 265.3125,
+      "height": 219.765625
+    },
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 16980,
+      "height": 14065
+    },
+    "cellSize": 0.5,
+    "walkmaskColumns": 576,
+    "walkmaskRows": 448,
+    "spawnWorld": {
+      "x": 110.25,
+      "y": 0.0,
+      "z": 123.75
+    }
+  },
+  "stats": {
+    "walkableCells": 84403,
+    "totalCells": 258048,
+    "componentCount": 1,
+    "componentSizes": [
+      84403
+    ],
+    "spawnComponent": 1,
+    "landmarks": {
+      "spawn": {
+        "cell": [
+          220,
+          200
+        ],
+        "world": {
+          "x": 110.25,
+          "y": 0.0,
+          "z": 123.75
+        }
+      },
+      "sw-cobble-plaza": {
+        "cell": [
+          124,
+          356
+        ],
+        "world": {
+          "x": 62.25,
+          "y": 0.0,
+          "z": 45.75
+        }
+      },
+      "sw-main-bridge": {
+        "cell": [
+          170,
+          276
+        ],
+        "world": {
+          "x": 85.25,
+          "y": 0.0,
+          "z": 85.75
+        }
+      },
+      "west-upper-bridge": {
+        "cell": [
+          76,
+          150
+        ],
+        "world": {
+          "x": 38.25,
+          "y": 0.0,
+          "z": 148.75
+        }
+      },
+      "nw-pavilion-front": {
+        "cell": [
+          144,
+          158
+        ],
+        "world": {
+          "x": 72.25,
+          "y": 0.0,
+          "z": 144.75
+        }
+      },
+      "north-valley-trail": {
+        "cell": [
+          236,
+          48
+        ],
+        "world": {
+          "x": 118.25,
+          "y": 0.0,
+          "z": 199.75
+        }
+      },
+      "ne-pavilion-island": {
+        "cell": [
+          346,
+          66
+        ],
+        "world": {
+          "x": 173.25,
+          "y": 0.0,
+          "z": 190.75
+        }
+      },
+      "ne-mid-bridge": {
+        "cell": [
+          374,
+          114
+        ],
+        "world": {
+          "x": 187.25,
+          "y": 0.0,
+          "z": 166.75
+        }
+      },
+      "east-peach-island": {
+        "cell": [
+          416,
+          196
+        ],
+        "world": {
+          "x": 208.25,
+          "y": 0.0,
+          "z": 125.75
+        }
+      },
+      "east-outer-trail": {
+        "cell": [
+          502,
+          236
+        ],
+        "world": {
+          "x": 251.25,
+          "y": 0.0,
+          "z": 105.75
+        }
+      },
+      "se-hall-front": {
+        "cell": [
+          370,
+          344
+        ],
+        "world": {
+          "x": 185.25,
+          "y": 0.0,
+          "z": 51.75
+        }
+      },
+      "se-corner-bridge": {
+        "cell": [
+          466,
+          352
+        ],
+        "world": {
+          "x": 233.25,
+          "y": 0.0,
+          "z": 47.75
+        }
+      },
+      "south-junction": {
+        "cell": [
+          272,
+          384
+        ],
+        "world": {
+          "x": 136.25,
+          "y": 0.0,
+          "z": 31.75
+        }
+      }
+    },
+    "blockedProbes": {
+      "nw-waterfall": {
+        "cell": [
+          90,
+          44
+        ],
+        "world": {
+          "x": 45.25,
+          "y": 0.0,
+          "z": 201.75
+        }
+      },
+      "nc-waterfall": {
+        "cell": [
+          280,
+          24
+        ],
+        "world": {
+          "x": 140.25,
+          "y": 0.0,
+          "z": 211.75
+        }
+      },
+      "west-river": {
+        "cell": [
+          72,
+          200
+        ],
+        "world": {
+          "x": 36.25,
+          "y": 0.0,
+          "z": 123.75
+        }
+      },
+      "south-river": {
+        "cell": [
+          240,
+          286
+        ],
+        "world": {
+          "x": 120.25,
+          "y": 0.0,
+          "z": 80.75
+        }
+      },
+      "east-river": {
+        "cell": [
+          384,
+          210
+        ],
+        "world": {
+          "x": 192.25,
+          "y": 0.0,
+          "z": 118.75
+        }
+      },
+      "nw-pavilion": {
+        "cell": [
+          132,
+          116
+        ],
+        "world": {
+          "x": 66.25,
+          "y": 0.0,
+          "z": 165.75
+        }
+      },
+      "ne-pavilion": {
+        "cell": [
+          350,
+          36
+        ],
+        "world": {
+          "x": 175.25,
+          "y": 0.0,
+          "z": 205.75
+        }
+      },
+      "se-hall": {
+        "cell": [
+          390,
+          290
+        ],
+        "world": {
+          "x": 195.25,
+          "y": 0.0,
+          "z": 78.75
+        }
+      },
+      "center-boulder": {
+        "cell": [
+          290,
+          210
+        ],
+        "world": {
+          "x": 145.25,
+          "y": 0.0,
+          "z": 118.75
+        }
+      },
+      "right-padding": {
+        "cell": [
+          552,
+          200
+        ],
+        "world": {
+          "x": 276.25,
+          "y": 0.0,
+          "z": 123.75
+        }
+      },
+      "bottom-padding": {
+        "cell": [
+          260,
+          444
+        ],
+        "world": {
+          "x": 130.25,
+          "y": 0.0,
+          "z": 1.75
+        }
+      }
+    },
+    "maskSha256": "4aee882a854e8ef01d298e50debd0b413e6df5f4fad252423f7e1d18d266bd20",
+    "maskBytes": 32256
+  }
+}

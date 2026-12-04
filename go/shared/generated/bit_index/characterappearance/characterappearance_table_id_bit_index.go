@@ -22,6 +22,30 @@ const (
 	ID_17 = 16
 	ID_18 = 17
 	ID_19 = 18
+	ID_20 = 19
+	ID_21 = 20
+	ID_22 = 21
+	ID_23 = 22
+	ID_24 = 23
+	ID_25 = 24
+	ID_26 = 25
+	ID_27 = 26
+	ID_28 = 27
+	ID_29 = 28
+	ID_30 = 29
+	ID_31 = 30
+	ID_32 = 31
+	ID_33 = 32
+	ID_34 = 33
+	ID_35 = 34
+	ID_36 = 35
+	ID_37 = 36
+	ID_38 = 37
+	ID_39 = 38
+	ID_40 = 39
+	ID_41 = 40
+	ID_42 = 41
+	ID_43 = 42
 )
 
-const BitmapCapacity = 19
+const BitmapCapacity = 43

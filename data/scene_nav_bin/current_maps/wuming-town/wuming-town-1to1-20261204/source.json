@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "key": "wuming-town",
+  "sceneId": 24,
+  "name": "无名小镇",
+  "revision": "wuming-town-1to1-20261204",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/wuming-town/wuming-town-1to1-20261204/spring/063175fc56f41b03b78b2149b3391619dc5b1c432b899b7db15bb2d49452feb0/",
+  "layoutSha256": "063175fc56f41b03b78b2149b3391619dc5b1c432b899b7db15bb2d49452feb0",
+  "artStatus": "formal_tiles_overview",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "layoutPixels": {
+    "width": 3072,
+    "height": 3584
+  },
+  "layoutDerivation": "padded-runtime-overview-12x14-from-1to1-tiles",
+  "worldRect": {
+    "x": 0.0,
+    "y": -3.095406360424022,
+    "width": 208.36749116607774,
+    "height": 243.09540636042402
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.05859375,
+    "width": 191.953125,
+    "height": 239.94140625
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 11320,
+    "height": 14150
+  },
+  "referenceWidth": 11320,
+  "referenceHeight": 14150,
+  "cellSize": 0.5,
+  "walkmaskColumns": 417,
+  "walkmaskRows": 487,
+  "walkableCellCount": 28140,
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "spawnWorld": {
+    "x": 108.25,
+    "y": 0.0,
+    "z": 86.25
+  },
+  "walkmaskSha256": "19056645a3ef1f18dc5eb4952a3201548c022f589b45563b06c15bad5bc7d36a",
+  "walkmaskPackedSha256": "d7267bc4a3c4b19477f861f81b57fc6d62f707b9947ca30a13261294a7620f28",
+  "navigationSha256": "103bb1b964f903b2c1dd4ef1c5ab9be4dea80aa0245ea5d4b93cf425d9b1d912",
+  "navigationPlanPath": "Docs/VerificationEvidence/wuming-town-1to1-20261204/navigation-plan.json",
+  "navigationPlanSha256": "b97e2f4dca50974c7a51e1fdafba47cedd2cf8814d9d6074ca3e0a97369a873e",
+  "navigationStatus": "formal_shared_single_component",
+  "runtimeEngineAcceptance": true,
+  "sourceImageCommit": "c6cb94c298fd555e83b0e3c93f680a7d67fb733b",
+  "sourceMasterPath": "designs/map41-wuming-town-festivals-20261128-hd8/spring/map.png",
+  "sourceMasterSha256": "d8c6a53b30bc42faaa8d0622c6ab3e7a208c024f06741927cc859a379502e4f7"
+}

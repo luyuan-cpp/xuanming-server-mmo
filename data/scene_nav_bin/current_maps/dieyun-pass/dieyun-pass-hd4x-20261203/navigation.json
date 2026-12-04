@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 2,
+  "mapId": "dieyun-pass",
+  "sceneId": 31,
+  "revision": "dieyun-pass-hd4x-20261203",
+  "navigationPlanPath": "Docs/VerificationEvidence/dieyun-pass-hd4x-20261203/navigation-plan.json",
+  "navigationPlanSha256": "8f7c2f4dbd6eaa016bedb1f36be4c6686ba7f10c9a1f1d74ca8af7fe9820f22b",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": -12.375,
+      "width": 144.0,
+      "height": 128.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 143.625,
+      "height": 115.625
+    },
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 9192,
+      "height": 7400
+    },
+    "cellSize": 0.5,
+    "walkmaskColumns": 288,
+    "walkmaskRows": 256,
+    "spawnWorld": {
+      "x": 65.489711,
+      "y": 0.0,
+      "z": 13.578734
+    }
+  },
+  "stats": {
+    "walkableCells": 24302,
+    "totalCells": 73728,
+    "componentCount": 1,
+    "componentSizes": [
+      24302
+    ],
+    "spawnComponent": 1,
+    "landmarks": {
+      "south-trail": {
+        "world": {
+          "x": 65.489711,
+          "y": 0.0,
+          "z": 13.578734
+        },
+        "cell": [
+          130,
+          204
+        ]
+      },
+      "outer-gate": {
+        "world": {
+          "x": 91.192109,
+          "y": 0.0,
+          "z": 37.13579
+        },
+        "cell": [
+          182,
+          156
+        ]
+      },
+      "east-turn": {
+        "world": {
+          "x": 114.838313,
+          "y": 0.0,
+          "z": 48.760011
+        },
+        "cell": [
+          229,
+          133
+        ]
+      },
+      "middle-terrace": {
+        "world": {
+          "x": 85.743206,
+          "y": 0.0,
+          "z": 53.080512
+        },
+        "cell": [
+          171,
+          125
+        ]
+      },
+      "stairs": {
+        "world": {
+          "x": 56.236843,
+          "y": 0.0,
+          "z": 58.944064
+        },
+        "cell": [
+          112,
+          113
+        ]
+      },
+      "narrow-cut": {
+        "world": {
+          "x": 44.824989,
+          "y": 0.0,
+          "z": 71.802709
+        },
+        "cell": [
+          89,
+          87
+        ]
+      },
+      "upper-gate": {
+        "world": {
+          "x": 73.406048,
+          "y": 0.0,
+          "z": 85.690057
+        },
+        "cell": [
+          146,
+          59
+        ]
+      },
+      "summit-courtyard": {
+        "world": {
+          "x": 74.022903,
+          "y": 0.0,
+          "z": 94.228201
+        },
+        "cell": [
+          148,
+          42
+        ]
+      },
+      "spawn": {
+        "world": {
+          "x": 65.489711,
+          "y": 0.0,
+          "z": 13.578734
+        },
+        "cell": [
+          130,
+          204
+        ]
+      }
+    },
+    "blockedProbes": {
+      "nw-void": {
+        "world": {
+          "x": 4.0,
+          "y": 0.0,
+          "z": 110.0
+        }
+      },
+      "ne-void": {
+        "world": {
+          "x": 140.0,
+          "y": 0.0,
+          "z": 110.0
+        }
+      },
+      "summit-hall": {
+        "world": {
+          "x": 72.0,
+          "y": 0.0,
+          "z": 106.0
+        }
+      },
+      "mid-west-pavilion": {
+        "world": {
+          "x": 34.0,
+          "y": 0.0,
+          "z": 58.0
+        }
+      },
+      "lower-west-pavilion": {
+        "world": {
+          "x": 24.0,
+          "y": 0.0,
+          "z": 30.0
+        }
+      },
+      "lower-east-pavilion": {
+        "world": {
+          "x": 118.0,
+          "y": 0.0,
+          "z": 26.0
+        }
+      },
+      "mid-east-rockery": {
+        "world": {
+          "x": 118.0,
+          "y": 0.0,
+          "z": 58.0
+        }
+      },
+      "south-padding": {
+        "world": {
+          "x": 72.0,
+          "y": 0.0,
+          "z": -6.0
+        }
+      }
+    },
+    "maskSha256": "1d3fc8af998485f7cc9f3406a2bf252ef843322ef1e61fc001421c0506dac934",
+    "maskBytes": 9216
+  }
+}

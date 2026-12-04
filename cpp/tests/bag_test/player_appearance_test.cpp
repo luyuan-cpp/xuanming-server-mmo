@@ -377,10 +377,10 @@ TEST_F(PlayerAppearanceSystemTest, PermanentWardrobeFreeSwitchFailClosedAndUnkno
 	EXPECT_EQ(profile.appearance_owned_bits(), seedBits); // 只读不脏写
 	EXPECT_TRUE(player_appearance::IsBitMarked(initialInfo.owned_bits(), 2));
 	EXPECT_EQ(static_cast<unsigned char>(initialInfo.owned_bits()[7]), 0x02u);
-	ASSERT_EQ(initialInfo.appearances_size(), 17);
+	ASSERT_EQ(initialInfo.appearances_size(), 41);
 	for (const auto &entry : initialInfo.appearances())
 	{
-		// 20_star_formation_master_girl(id=11) 为五行试炼志 M901 专属形象(card_unlockable=0)，其余 16 项支持形象卡解锁。
+		// 20_star_formation_master_girl(id=11) 为五行试炼志 M901 专属形象(card_unlockable=0)，其余 40 项支持形象卡解锁。
 		EXPECT_EQ(entry.card_unlockable(), entry.appearance_id() != "20_star_formation_master_girl");
 		EXPECT_EQ(entry.owned(), entry.appearance_id() == "00_reference_topright_boy");
 	}
@@ -487,10 +487,10 @@ TEST_F(PlayerAppearanceSystemTest, GrantAppearanceIsIdempotentAndPreservesActive
 
 TEST_F(PlayerAppearanceSystemTest, SeriesProgressTracksOwnershipIgnoresTrialsAndCompletesSeries)
 {
-	// 初始仅拥有 00_reference_topright_boy(留灯院旧友 1/3), 其余三册 0/3、0/2 与名著纯 Q 集 0/8。
+	// 初始仅拥有 00_reference_topright_boy(留灯院旧友 1/3), 其余四册 0/3、0/2、名著纯 Q 集 0/16、名著新春招财集 0/16。
 	PlayerAppearanceInfo info;
 	PlayerAppearanceSystem::FillInfo(player, kNowSec, info);
-	ASSERT_EQ(info.series_progress_size(), 4);
+	ASSERT_EQ(info.series_progress_size(), 5);
 	EXPECT_EQ(info.series_progress(0).series_id(), 1u);
 	EXPECT_EQ(info.series_progress(0).series_key(), "lantern_courtyard");
 	EXPECT_EQ(info.series_progress(0).owned_count(), 1u);
@@ -506,7 +506,11 @@ TEST_F(PlayerAppearanceSystemTest, SeriesProgressTracksOwnershipIgnoresTrialsAnd
 	EXPECT_EQ(info.series_progress(3).series_id(), 4u);
 	EXPECT_EQ(info.series_progress(3).series_key(), "classics_pure_q_heroes");
 	EXPECT_EQ(info.series_progress(3).owned_count(), 0u);
-	EXPECT_EQ(info.series_progress(3).total_count(), 8u);
+	EXPECT_EQ(info.series_progress(3).total_count(), 16u);
+	EXPECT_EQ(info.series_progress(4).series_id(), 5u);
+	EXPECT_EQ(info.series_progress(4).series_key(), "classics_pure_q_spring_fortune");
+	EXPECT_EQ(info.series_progress(4).owned_count(), 0u);
+	EXPECT_EQ(info.series_progress(4).total_count(), 16u);
 
 	// 试用同系列成员 09_bamboo_archer_girl 绝不计入系列拥有进度。
 	StartAppearanceTrialRequest trialReq;
@@ -543,7 +547,7 @@ TEST_F(PlayerAppearanceSystemTest, AllNineActiveAppearancesHaveCompleteBiographi
 {
 	EXPECT_TRUE(PlayerAppearanceSystem::ValidateTables());
 	const auto &rows = CharacterAppearanceTableManager::Instance().FindAll().data();
-	ASSERT_EQ(rows.size(), 17);
+	ASSERT_EQ(rows.size(), 41);
 	uint32_t withBiography = 0;
 	for (const auto &row : rows)
 	{
@@ -566,7 +570,7 @@ TEST_F(PlayerAppearanceSystemTest, AllNineActiveAppearancesHaveCompleteBiographi
 		EXPECT_EQ(row.story_body().find("闻砚生"), std::string::npos) << "id=" << row.id();
 		++withBiography;
 	}
-	EXPECT_EQ(withBiography, 17u);
+	EXPECT_EQ(withBiography, 41u);
 	EXPECT_EQ(PetCosmeticTableManager::Instance().FindAll().data().size(), 23u);
 }
 

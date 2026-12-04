@@ -486,6 +486,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [data-service-startup-isolation.md](design/data-service-startup-isolation.md) — data_service 启动期故障隔离:一个 SQL 集群连不上时照样启动
 - [guideng-market-scene9-and-map19003-nav-20261128.md](design/guideng-market-scene9-and-map19003-nav-20261128.md) — 桂灯集（`guideng-market` / 场景 9）、地图 19003（`map19003` / 场景 19003）与碧渊水宫 `v2` 四仓导航接入设计方案
 - [hd4x-batch-and-legacy-cleanup-20261203.md](design/hd4x-batch-and-legacy-cleanup-20261203.md) — 高清双节地图批次收口（28/16/8100/30/1007/15000/23/23007/4000）与四仓旧小尺寸像素地图清理设计
+- [hd4x-remaining8-and-new-scenes-20261204.md](design/hd4x-remaining8-and-new-scenes-20261204.md) — 剩余 8 张高清地图收口、新场景 `31`/`7000` 登记与全仓旧版清理设计（`v146`，共 55 张在线大世界地图）
 - [linghe-ferry-scene7-nav-20261128.md](design/linghe-ferry-scene7-nav-20261128.md) — 灵禾渡（`linghe-ferry` / 场景 7）双版服务端导航与联机配表接入设计方案
 - [localization-ui-text-system.md](design/localization-ui-text-system.md) — 客户端多语言文案表与 UI 取词接口技术设计方案
 - [map06000-lindi-hd4x-20261202-integration.md](design/map06000-lindi-hd4x-20261202-integration.md) — 06000 林地双节 4× 高清版（`pc06000-lindi-hd4x-20261202`）四仓全量接入与严格导航设计

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "key": "dieyun-pass",
+  "sceneId": 31,
+  "revision": "dieyun-pass-hd4x-20261203",
+  "navPath": "data/scene_nav_bin/current_maps/dieyun-pass/dieyun-pass-hd4x-20261203/scene.bin",
+  "springSourceSha256": "63612407f8e2fa4a33d75917fdad4b270cf2a1cda68b86604431ad172f8dc992",
+  "midAutumnSourceSha256": "9f8c34014fabb51d233e4ae3cba78e449ce9711adad37504d4935e9b0d32d77a",
+  "walkmaskPackedSha256": "1d3fc8af998485f7cc9f3406a2bf252ef843322ef1e61fc001421c0506dac934",
+  "navSha256": "c231e64a17d52ae3eb67138a8d8d70983605d96fc4f2fb42ad915fb7cdff4325",
+  "maskSha256": "c40b4b589fe54efb8b7301d2c2c30b5fa2a033b90f5a9db6e66a0213b5187d75",
+  "navBytes": 148752,
+  "maskBytes": 18491,
+  "bakeCellSize": 0.125,
+  "walkmaskColumns": 288,
+  "walkmaskRows": 256,
+  "walkableCells": 24302,
+  "componentCount": 1,
+  "probedLandmarks": 9,
+  "spawnUnity": {
+    "x": 65.489711,
+    "y": 0.0,
+    "z": 13.578734
+  },
+  "spawnServer": {
+    "x": 13.578734,
+    "y": 65.489711,
+    "z": 0.0
+  },
+  "bakerSummary": [
+    "ledge filter: off (mesh boundary flush with mask)",
+    "mask geometry: 392 quads, 1568 verts, 784 tris (ground y=-0.20)",
+    "bake config: profile=legacy cs=0.125 ch=0.20000000000000001 agent_radius=0 agent_height=1.8 agent_climb=0.34999999999999998 agent_slope=50 tile_size=128 min_region_area=0 merge_region_area=6.25 ground_y=0 walkable_radius_voxels=0 walkable_height_voxels=9 walkable_climb_voxels=1",
+    "bounds: (9.01 -0.40 4.63)-(132.99 1.80 105.11), tiles 8x7",
+    "built 48 tiles",
+    "probe unity=(65.49,0.00,13.58) server=(13.58,65.49,0.00): ON MESH nearest=(65.49,0.00,13.58) poly=70254592",
+    "probe unity=(65.49,0.00,13.58) server=(13.58,65.49,0.00): ON MESH nearest=(65.49,0.00,13.58) poly=70254592",
+    "probe unity=(91.19,0.00,37.14) server=(37.14,91.19,0.00): ON MESH nearest=(91.19,0.00,37.14) poly=89128963",
+    "probe unity=(114.84,0.00,48.76) server=(48.76,114.84,0.00): ON MESH nearest=(114.84,0.00,48.76) poly=90177548",
+    "probe unity=(85.74,0.00,53.08) server=(53.08,85.74,0.00): ON MESH nearest=(85.74,0.00,53.08) poly=96468996",
+    "probe unity=(56.24,0.00,58.94) server=(58.94,56.24,0.00): ON MESH nearest=(56.24,0.00,58.94) poly=94371899",
+    "probe unity=(44.82,0.00,71.80) server=(71.80,44.82,0.00): ON MESH nearest=(44.82,0.00,71.80) poly=101711885",
+    "probe unity=(73.41,0.00,85.69) server=(85.69,73.41,0.00): ON MESH nearest=(73.41,0.00,85.69) poly=109051917",
+    "probe unity=(74.02,0.00,94.23) server=(94.23,74.02,0.00): ON MESH nearest=(74.02,0.00,94.23) poly=109051917",
+    "mask cells checked=73728 mismatches=0",
+    "mask connectivity components=1 reachable_cells=24302 cross_component_bridges=0",
+    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\dieyun-pass\\dieyun-pass-hd4x-20261203\\scene.bin: 48 tiles"
+  ]
+}

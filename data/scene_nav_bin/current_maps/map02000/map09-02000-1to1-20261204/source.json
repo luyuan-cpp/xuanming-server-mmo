@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "key": "map02000",
+  "sceneId": 2000,
+  "name": "地图 02000",
+  "revision": "map09-02000-1to1-20261204",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map02000/map09-02000-1to1-20261204/spring/08ee8b26930662cbf8e4cec4f545023d22915a1b1baf8427201eca401891568d/",
+  "layoutSha256": "08ee8b26930662cbf8e4cec4f545023d22915a1b1baf8427201eca401891568d",
+  "artStatus": "formal_tiles_overview",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "layoutPixels": {
+    "width": 2816,
+    "height": 3072
+  },
+  "layoutDerivation": "padded-runtime-overview-11x12-from-1to1-tiles",
+  "worldRect": {
+    "x": 0.0,
+    "y": 1.5690242241462897,
+    "width": 350.56172779453254,
+    "height": 382.4309757758537
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 31.875,
+    "width": 319.90625,
+    "height": 352.125
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 10279,
+    "height": 11314
+  },
+  "referenceWidth": 3634,
+  "referenceHeight": 4000,
+  "cellSize": 0.5,
+  "walkmaskColumns": 702,
+  "walkmaskRows": 765,
+  "walkableCellCount": 102084,
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "spawnWorld": {
+    "x": 248.0,
+    "y": 0.0,
+    "z": 240.0
+  },
+  "walkmaskSha256": "a754e596102a30e11a097265da2103a81798cc890edc2d9148dee7c919d7c9da",
+  "walkmaskPackedSha256": "e103ca2ea9744c93f39eaf9412ed1a72844d5cd907c9a61a36eeffae6a679daa",
+  "navigationSha256": "f9d807a2da7a2d86a7fdbef5820715bd9361ba0e682b7463de1706231b1425a2",
+  "navigationPlanPath": "Docs/VerificationEvidence/map09-02000-1to1-20261204/navigation-plan.json",
+  "navigationPlanSha256": "ce3df53b29d1ab86532278a09dd192b894c868332129c75e7b7cd184235f437c",
+  "navigationStatus": "formal_shared_single_component",
+  "runtimeEngineAcceptance": true,
+  "sourceImageCommit": "3c3760448cda649dad4fc53cc4b20c5c836168fc",
+  "sourceMasterPath": "designs/map09-02000-festivals-hd8x-20261128-v001/spring/map-10279x11314.png",
+  "sourceMasterSha256": "8e05e0dde8bcc4cf81de0c79a4a03f47faa2bb1d845c1d46a4b011ca3ff0032f"
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "key": "map24000",
+  "sceneId": 24000,
+  "name": "地图 24000",
+  "revision": "festival24000hd4xs499m496",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map24000/festival24000hd4xs499m496/spring/fc9a3c9c52c0eae183c57325f10ed48093f6e3fa43c1e7722b54ad70a8a7fb9f/",
+  "layoutSha256": "fc9a3c9c52c0eae183c57325f10ed48093f6e3fa43c1e7722b54ad70a8a7fb9f",
+  "artStatus": "formal_tiles_overview",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "layoutPixels": {
+    "width": 2048,
+    "height": 2048
+  },
+  "layoutDerivation": "hd4x-runtime-overview-7x7-2048",
+  "worldRect": {
+    "x": -77.0,
+    "y": -77.0,
+    "width": 154.0,
+    "height": 154.0
+  },
+  "effectiveWorldRect": {
+    "x": -77.0,
+    "y": -68.3203125,
+    "width": 154.0,
+    "height": 136.640625
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 808,
+    "width": 14336,
+    "height": 12720
+  },
+  "referenceWidth": 4950,
+  "referenceHeight": 4392,
+  "cellSize": 0.5,
+  "walkmaskColumns": 308,
+  "walkmaskRows": 308,
+  "walkableCellCount": 9520,
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "spawnWorld": {
+    "x": 5.5,
+    "y": 0.0,
+    "z": -16.5
+  },
+  "walkmaskSha256": "9a8b1a69afd9c7daade6855b1f09d5a8d101ef8d6336b52a40da131665206ed3",
+  "walkmaskPackedSha256": "1fdceb6c8bb01ef489160f8f7efe565763f1ab1dc5ce912fc3e01f3b40acb3a8",
+  "navigationSha256": "fa8085422d3d44f54e020d1fa7a4cc9226b779f391aad81d2359714daf9cd2ed",
+  "navigationPlanPath": "Docs/VerificationEvidence/festival24000hd4xs499m496/navigation-plan.json",
+  "navigationPlanSha256": "9787b488cdb94f057450f5b33787c235ec640bf7a9ab6281f6984777b2b65bba",
+  "navigationStatus": "formal_shared_single_component",
+  "runtimeEngineAcceptance": true,
+  "sourceImageCommit": "working-tree-20261204",
+  "sourceMasterPath": "designs/pc24000-rice-trail-hd4x-20261202/masters/spring-499.png",
+  "sourceMasterSha256": "9ee2bf0243f77d6a5af82337424705e108233b597bfdd0edcca5570c2f8a0c81"
+}

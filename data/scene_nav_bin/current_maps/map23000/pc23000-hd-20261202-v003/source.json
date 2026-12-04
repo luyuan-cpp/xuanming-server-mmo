@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "key": "map23000",
+  "sceneId": 23000,
+  "revision": "pc23000-hd-20261202-v003",
+  "appearance": "spring",
+  "layoutSha256": "ab9a97ed3964cf0e8771616c10653c3c275abb67e3bc1693febb63cb4ed1c2a2",
+  "resourceRoot": "World/QdaoMaps20261102/map23000/pc23000-hd-20261202-v003/spring/ab9a97ed3964cf0e8771616c10653c3c275abb67e3bc1693febb63cb4ed1c2a2/",
+  "hasAlpha": false,
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 192.0,
+    "height": 224.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 2.90625,
+    "width": 176.875,
+    "height": 221.09375
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 22640,
+    "height": 28300
+  },
+  "referenceWidth": 22640,
+  "referenceHeight": 28300,
+  "sourceMasterPath": "designs/pc-23000-hd-v003/art/23000-spring-22640x28300.png",
+  "sourceMasterSha256": "89ac0b36742bd5ada730651197a1fbb815993e86055c6281492320b2b0e60f0b",
+  "navigationPlanSha256": "351909228036e73fca06d01f85232bbce9e833ddf8d694d94f9d71acbd13a240",
+  "name": "地图 23000",
+  "cellSize": 0.5,
+  "walkmaskColumns": 384,
+  "walkmaskRows": 448,
+  "spawnWorld": {
+    "x": 106.0,
+    "y": 0.0,
+    "z": 66.0
+  },
+  "walkmaskSha256": "5126ef6cfd3779668ab90f2c4c783a9aae5c792e9536cb9150a151f6ba11406b",
+  "walkmaskPackedSha256": "30fb627ad606ab099dba290255097ec0d2f5dc0096c8bbe003ee892224697109",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 22985,
+  "navigationPlanPath": "Docs/VerificationEvidence/pc23000-hd-20261202-v003/navigation-plan.json",
+  "navigationSha256": "d2928a5d619707cfd2638f5d87e4f9528e4f3a3ebf671d1614882e55ff09363b",
+  "navigationStatus": "conservative_visible_ground",
+  "artStatus": "formal_tiles_overview",
+  "clientOnly": false,
+  "layoutPixels": {
+    "width": 3072,
+    "height": 3584
+  },
+  "layoutDerivation": "area-average each 8x8 verified padded block",
+  "runtimeEngineAcceptance": false,
+  "authoritativeServerRegistered": true
+}

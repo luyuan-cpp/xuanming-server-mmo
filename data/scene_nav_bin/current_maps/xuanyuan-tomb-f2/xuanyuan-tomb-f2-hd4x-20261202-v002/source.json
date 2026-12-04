@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "key": "xuanyuan-tomb-f2",
+  "sceneId": 11,
+  "name": "轩辕坟二层",
+  "revision": "xuanyuan-tomb-f2-hd4x-20261202-v002",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/xuanyuan-tomb-f2/xuanyuan-tomb-f2-hd4x-20261202-v002/spring/b81943088f9ecb8c7a92462330565bbfa23ae11fe784f0ea181552ccf5cc6218/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 3072,
+    "height": 2048
+  },
+  "layoutSha256": "b81943088f9ecb8c7a92462330565bbfa23ae11fe784f0ea181552ccf5cc6218",
+  "layoutDerivation": "delivered-overview-layout",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 180.0,
+    "height": 120.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 11.484375,
+    "width": 177.03125,
+    "height": 108.515625
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 9064,
+    "height": 5556
+  },
+  "referenceWidth": 4532,
+  "referenceHeight": 2778,
+  "cellSize": 0.5,
+  "walkmaskColumns": 360,
+  "walkmaskRows": 240,
+  "spawnWorld": {
+    "x": 93.75,
+    "y": 0.0,
+    "z": 77.75
+  },
+  "walkmaskSha256": "7a1563dd74960f23ab8492e761a834585b1678f7c4f352284c30161f53a6925a",
+  "walkmaskPackedSha256": "6cbc966dce1963af4010af125e317521e39926eaa5ac2fc53ae7a236cd2e90c2",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 14389,
+  "serverNavigationRevision": "xuanyuan-tomb-f2-20261128-v001",
+  "sourceMasterPath": "designs/pc-selected-map16-xuanyuan-tomb2-hd4x-20261202-v002/artwork/spring.png",
+  "sourceMasterSha256": "c79b5151fddea41ed3487aaf5504886bad5ddc1e441a580601f092834482b558",
+  "sourceMasterBytes": 53762714,
+  "sourceImageWorkingTreeDelivery": true,
+  "runtimeEngineAcceptance": false,
+  "navigationPlanPath": "Docs/VerificationEvidence/xuanyuan-tomb-f2-hd4x-20261202-v002/navigation-plan.json",
+  "navigationPlanSha256": "6463e785d72b710f74826923c6e17c538658ab53a0a93b82caf8f3dee22d04ac",
+  "navigationSha256": "08cb19a1dc22f2aae22e583495314f80eb226afe47af1ddd2ed26b1413e538c6"
+}
