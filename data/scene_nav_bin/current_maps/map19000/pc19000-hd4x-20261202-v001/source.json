@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "key": "map19000",
+  "sceneId": 19000,
+  "revision": "pc19000-hd4x-20261202-v001",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map19000/pc19000-hd4x-20261202-v001/spring/ae57682a355301b0edf5a293e450c224802d4d596d44785fee7668f6d393c4ce/",
+  "layoutSha256": "ae57682a355301b0edf5a293e450c224802d4d596d44785fee7668f6d393c4ce",
+  "worldRect": {
+    "x": 0,
+    "y": 0,
+    "width": 161.66901606991823,
+    "height": 161.66901606991823
+  },
+  "effectiveWorldRect": {
+    "x": 0,
+    "y": 0,
+    "width": 160,
+    "height": 160
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 74,
+    "width": 7094,
+    "height": 7094
+  },
+  "referenceWidth": 2400,
+  "referenceHeight": 2400,
+  "name": "地图 19000",
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2048,
+    "height": 2048
+  },
+  "sourceMasterSha256": "92fc62da7427a6045e078e0b5f51829a7f4abc77d425d07d618f80c342c0f27a",
+  "sharedNeutralMasterSha256": "62118139fcdca9aab2887ff6d5bede45b7b4bbfc8261703c487e5e294c764d5c",
+  "runtimeEngineAcceptance": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "cellSize": 0.5,
+  "walkmaskColumns": 324,
+  "walkmaskRows": 324,
+  "spawnWorld": {
+    "x": 75.25,
+    "y": 0,
+    "z": 87.75
+  },
+  "walkmaskSha256": "a39ca9423e20743cee7213abd6b33e49030fe7f2911f37f153bea954c86f0dd9",
+  "walkmaskPackedSha256": "82a23aba29f16ff7d348d0ea9c100f357c919a2eaffd5266352b5dd8dd1ee599",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "navigationVerification": "navigation-verification.json",
+  "hasAlpha": false,
+  "sourceImageCommit": "9df0595e2cfe519d544f5dd6a61846db0b30b0a8",
+  "sourceMasterPath": "designs/pc-19000-festivals-hd4x-20261202-v001/master/spring-442.png",
+  "walkableCellCount": 22503,
+  "navigationPlanPath": "Docs/VerificationEvidence/pc19000-hd4x-20261202-v001/navigation-plan.json",
+  "navigationPlanSha256": "0d7c2d1e34a2fa76c96aada70dc4136b5eb5453818f92577bfebe2c242274736",
+  "navigationSha256": "83270b655c5717d399e41c5ebcec20e49fcbe101a7d697c7e1efbe2eb7f29e7e",
+  "navigationStatus": "conservative_visible_ground"
+}

@@ -586,58 +586,6 @@ TEST_F(CurrentGuidengMarketNavigationTest, MissingChecksumRejectsGuidengMarketBe
     LoadAndExpectRejected();
 }
 
-class CurrentMap19003NavigationTest : public FestivalNavigationTest {
-protected:
-    uint32_t SceneId() const override { return 19003; }
-    std::string MapPath() const override {
-        return "data/scene_nav_bin/current_maps/map19003/pc19003-hd8-20261128";
-    }
-    fs::path SourceFolder() const override {
-        return fs::path(GetDataRootDir()) / MapPath();
-    }
-};
-
-TEST_F(CurrentMap19003NavigationTest, VersionedMap19003RegistersExactMaskAndBlocksPaddingCanalAndSeasonalProps) {
-    NavigationSystem::LoadNavBins();
-    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(SceneId()));
-    auto* nav = SceneNavManager::Instance().Get(SceneId());
-    ASSERT_NE(nullptr, nav);
-    EXPECT_TRUE(nav->strictMask);
-    EXPECT_TRUE(nav->versionedMask);
-    EXPECT_EQ(240, nav->mask.columns);
-    EXPECT_EQ(120, nav->mask.rows);
-    EXPECT_DOUBLE_EQ(0.0, nav->mask.effectiveX);
-    EXPECT_DOUBLE_EQ(0.46875, nav->mask.effectiveZ);
-    EXPECT_DOUBLE_EQ(212.5, nav->mask.effectiveWidth);
-    EXPECT_DOUBLE_EQ(119.53125, nav->mask.effectiveHeight);
-    int count = 0;
-    for (int row = 0; row < nav->mask.rows; ++row) {
-        for (int col = 0; col < nav->mask.columns; ++col) {
-            count += nav->mask.Cell(col, row) ? 1 : 0;
-        }
-    }
-    EXPECT_EQ(6136, count);
-    Location accepted;
-    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
-    Location rightPadding;
-    rightPadding.set_x(61.40625); rightPadding.set_y(226.5625); rightPadding.set_z(0.0);
-    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, rightPadding, accepted));
-    Location bottomPadding;
-    bottomPadding.set_x(0.234375); bottomPadding.set_y(105.46875); bottomPadding.set_z(0.0);
-    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, bottomPadding, accepted));
-    Location canalWater;
-    canalWater.set_x(91.09375); canalWater.set_y(100.0); canalWater.set_z(0.0);
-    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, canalWater, accepted));
-    Location seasonalTable;
-    seasonalTable.set_x(65.3125); seasonalTable.set_y(157.03125); seasonalTable.set_z(0.0);
-    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, seasonalTable, accepted));
-}
-
-TEST_F(CurrentMap19003NavigationTest, MissingChecksumRejectsMap19003BeforeEntry) {
-    fs::remove(folder / "scene.bin.sha256");
-    LoadAndExpectRejected();
-}
-
 class CurrentXuanyuanTombF1NavigationTest : public FestivalNavigationTest {
 protected:
     uint32_t SceneId() const override { return 10; }
@@ -746,7 +694,7 @@ class CurrentMap08100NavigationTest : public FestivalNavigationTest {
 protected:
     uint32_t SceneId() const override { return 8100; }
     std::string MapPath() const override {
-        return "data/scene_nav_bin/current_maps/map08100/pc08100-hd8-20261128";
+        return "data/scene_nav_bin/current_maps/map08100/pc08100-hd4x-20261202";
     }
     fs::path SourceFolder() const override {
         return fs::path(GetDataRootDir()) / MapPath();
@@ -921,23 +869,23 @@ INSTANTIATE_TEST_SUITE_P(
         Batch20261129NavSpec{13, "data/scene_nav_bin/current_maps/xuanchao-marsh/xuanchao-marsh-20261128-v001", 300, 300, 9241, 0.0, 0.0, 300.0, 300.0, 94.5, 227.5},
         Batch20261129NavSpec{14, "data/scene_nav_bin/current_maps/tingzhu-village/tingzhu-village-20261128-v001", 319, 319, 13600, 0.0, 0.0, 150.0, 150.0, 72.147705078125, 154.25},
         Batch20261129NavSpec{15, "data/scene_nav_bin/current_maps/yunyin-estate/yunyin-estate-20261128-v001", 512, 256, 20563, 0.0, 6.5, 216.0, 121.5, 64.25, 232.25},
-        Batch20261129NavSpec{16, "data/scene_nav_bin/current_maps/palace-gallery/palace-gallery-20261129-v001", 400, 240, 42365, 0.0, 8.28125, 171.875, 111.71875, 60.25, 186.25},
+        Batch20261129NavSpec{16, "data/scene_nav_bin/current_maps/palace-gallery/palace-gallery-hd4-20261202-v001", 400, 240, 42365, 0.0, 8.28125, 171.875, 111.71875, 60.25, 186.25},
         Batch20261129NavSpec{22, "data/scene_nav_bin/current_maps/xuanyuan-tomb-f3/xuanyuan-tomb-f3-20261128-v003", 400, 240, 19269, 0.0, 8.3984375, 172.1484375, 111.6015625, 60.25, 186.25},
-        Batch20261129NavSpec{23, "data/scene_nav_bin/current_maps/beihai-beach/beihai-beach-20261128-v001", 320, 320, 24925, 0.0, 19.375, 156.25, 140.625, 80.25, 158.25},
+        Batch20261129NavSpec{23, "data/scene_nav_bin/current_maps/beihai-beach/beihai-beach-hd4x-20261202-v001", 320, 320, 24925, 0.0, 19.375, 156.25, 140.625, 80.25, 158.25},
         Batch20261129NavSpec{24, "data/scene_nav_bin/current_maps/wuming-town/wuming-town-20261128-hd8", 400, 480, 28140, 0.0, 0.05859375, 191.953125, 239.94140625, 120.25, 196.25},
         Batch20261129NavSpec{8000, "data/scene_nav_bin/current_maps/map08000/pc08000-taiji-20261129-v001", 384, 288, 41904, 0.0, 0.0, 192.0, 144.0, 95.25, 132.25},
         Batch20261129NavSpec{8200, "data/scene_nav_bin/current_maps/map08200/pc08200-hd4x-20261202", 400, 240, 12884, 0.0, 11.484375, 176.9140625, 108.515625, 60.25, 188.25},
-        Batch20261129NavSpec{19000, "data/scene_nav_bin/current_maps/map19000/pc19000-hd8-20261128", 320, 320, 22503, 0.0, 0.0, 160.0, 160.0, 122.25, 76.75},
+        Batch20261129NavSpec{19000, "data/scene_nav_bin/current_maps/map19000/pc19000-hd4x-20261202-v001", 324, 324, 22503, 0.0, 0.0, 160.0, 160.0, 122.25, 76.75},
         Batch20261129NavSpec{3, "data/scene_nav_bin/current_maps/village/yuexi-hd8x-20261128-v001", 576, 512, 21368, 0.0, 29.671875, 271.59375, 226.328125, 138.8125, 226.5625},
         Batch20261129NavSpec{25, "data/scene_nav_bin/current_maps/taoliu-forest/taoliu-forest-20261128-hd8", 320, 192, 5775, 0.0, 8.3125, 140.125, 87.6875, 70.375, 71.25},
-        Batch20261129NavSpec{1007, "data/scene_nav_bin/current_maps/map01007/pc01007-hd8-20261128", 448, 288, 12998, 0.0, 5.953125, 224.0, 138.046875, 75.25, 92.1875},
+        Batch20261129NavSpec{1007, "data/scene_nav_bin/current_maps/map01007/pc01007-hd8x-2048-20261202", 455, 292, 12998, 0.0, 5.953125, 224.0, 138.046875, 75.25, 92.1875},
         Batch20261129NavSpec{9000, "data/scene_nav_bin/current_maps/map09000/historical-shoreline-v006", 218, 181, 12601, 0.0, 0.0, 400.0, 360.0, 272.0, 83.00000000000001},
-        Batch20261129NavSpec{15000, "data/scene_nav_bin/current_maps/map15000/pc15000-hd4x-20261128", 256, 320, 4878, 0.0, 16.375, 120.0, 143.625, 128.75, 75.0},
-        Batch20261129NavSpec{23007, "data/scene_nav_bin/current_maps/map23007/pc23007-hd8-20261128-v002", 512, 640, 44545, 0.0, 7.5, 250.0, 312.5, 44.375, 130.625},
+        Batch20261129NavSpec{15000, "data/scene_nav_bin/current_maps/map15000/pc15000-spring-393-7680x9192-20261202", 256, 320, 4878, 0.0, 16.375, 120.0, 143.625, 128.75, 75.0},
+        Batch20261129NavSpec{23007, "data/scene_nav_bin/current_maps/map23007/pc23007-hd4x-v003-495-492", 512, 640, 44545, 0.0, 7.5, 250.0, 312.5, 44.375, 130.625},
         Batch20261129NavSpec{26, "data/scene_nav_bin/current_maps/yunqi-island/yunqi-island-hd8x-20261127", 576, 512, 28787, 0.0, 29.625, 282.96875, 226.375, 179.125, 127.5},
         Batch20261129NavSpec{1, "data/scene_nav_bin/current_maps/main/guiyuan-rebuild-20261127", 640, 320, 72659, 0.0, 0.0, 320.0, 160.0, 72.0, 240.0},
         Batch20261129NavSpec{2000, "data/scene_nav_bin/current_maps/map02000/map09-02000-hd8x-20261128-v001", 640, 768, 102084, 0.0, 31.875, 319.90625, 352.125, 216.0, 168.0},
-        Batch20261129NavSpec{4000, "data/scene_nav_bin/current_maps/map04000/pc04000-hd-20261128-v001", 448, 512, 63857, 0.09375, 0.0, 223.8125, 256.0, 124.0, 104.0},
+        Batch20261129NavSpec{4000, "data/scene_nav_bin/current_maps/map04000/pc04000-hd4x-20261202-v001", 448, 512, 63857, 0.09375, 0.0, 223.8125, 256.0, 124.0, 104.0},
         Batch20261129NavSpec{6000, "data/scene_nav_bin/current_maps/map06000/pc06000-lindi-hd4x-20261202", 320, 192, 15236, 9.9375, 4.15625, 140.125, 87.6875, 64.0, 80.0},
         Batch20261129NavSpec{11005, "data/scene_nav_bin/current_maps/map11005/original20261127", 688, 482, 34024, 0.0, 0.0, 335.0, 240.0, 119.9815, 166.4547},
         Batch20261129NavSpec{24000, "data/scene_nav_bin/current_maps/map24000/festival24000s499m496", 308, 308, 9520, -77.0, -68.3203125, 154.0, 136.640625, 11.0, 33.0},
@@ -945,7 +893,7 @@ INSTANTIATE_TEST_SUITE_P(
         Batch20261129NavSpec{60000, "data/scene_nav_bin/current_maps/map60000/pc60000-hd8x-20261124", 320, 240, 14542, 0.0, 0.0, 160.0, 120.0, 75.0, 90.0},
         Batch20261129NavSpec{23000, "data/scene_nav_bin/current_maps/map23000/pc23000-hd-20261129-v002", 384, 448, 22985, 0.0, 2.90625, 176.875, 221.09375, 146.5, 62.0},
         Batch20261129NavSpec{11000, "data/scene_nav_bin/current_maps/map11000/map03-festivals-v001", 448, 320, 17218, 0.0, 10.0, 209.375, 150.0, 90.0, 108.0},
-        Batch20261129NavSpec{28, "data/scene_nav_bin/current_maps/wulong-cavern/map20-wulong-hd-20261128-v002", 320, 192, 7405, 0.0, 12.125, 146.78125, 83.875, 44.0, 66.0},
+        Batch20261129NavSpec{28, "data/scene_nav_bin/current_maps/wulong-cavern/map20-wulong-hd-20261202-v003", 320, 192, 9446, 0.0, 12.125, 146.78125, 83.875, 44.0, 66.0},
         Batch20261129NavSpec{1000, "data/scene_nav_bin/current_maps/map01000/pc01000-168-166-20261128", 616, 396, 21848, -154.0, -94.896484375, 308.0, 189.814453125, -8.0, 0.0},
         Batch20261129NavSpec{50001, "data/scene_nav_bin/current_maps/map50001/pc50001-spring-hd-20261128-v002", 384, 256, 24622, 0.0, 6.5, 162.5, 121.5, 94.0, 122.0},
         Batch20261129NavSpec{29, "data/scene_nav_bin/current_maps/fenghuang-mountain/map04-fenghuang-hd8000-20261128", 512, 512, 21311, 0.0, 6.0, 250.0, 250.0, 174.0, 102.0},

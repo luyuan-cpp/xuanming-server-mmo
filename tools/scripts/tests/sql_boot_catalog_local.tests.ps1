@@ -124,12 +124,29 @@ function Invoke-FixturePlan {
     $output = $Arguments[[array]::IndexOf($Arguments, '-InstancePlanOutput') + 1]
     if ($Arguments -ccontains '-Zone') { return Invoke-FixtureZonePlan -Arguments $Arguments -Services $services -Output $output }
     $repo = $script:CurrentRepo
-    $instances = @(foreach ($service in $services) {
+    $isGlobalHybrid = [IO.Path]::GetFileName($output) -ceq 'instance-plan.global.json'
+    $derived = Join-Path $repo 'run/etc/go_services'
+    if ($isGlobalHybrid) { $null = New-Item -ItemType Directory -Path $derived -Force }
+    $instances = [Collections.Generic.List[object]]::new()
+    for ($idx = 0; $idx -lt $services.Count; $idx++) {
+        $service = $services[$idx]
+        $running = $service -cin $script:RunningKeys
+        if ($isGlobalHybrid) {
+            $port = 30000 + $idx * 10 + 1
+            $metrics = 18000 + $idx * 10 + 1
+            $source = Get-LocalSqlBootSourceConfigPath -RepoRoot $repo -Service $service
+            $text = if (Test-Path -LiteralPath $source) { [IO.File]::ReadAllText($source) } else { "ListenOn: 127.0.0.1:1`nZoneId: 1`n" }
+            $text = [regex]::Replace($text, '(?m)^ListenOn:[^\r\n]*', "ListenOn: 127.0.0.1:$port")
+            $text = [regex]::Replace($text, '(?m)^MetricsListenAddr:[^\r\n]*', "MetricsListenAddr: `":$metrics`"")
+            $config = Join-Path $derived "$service.yaml"
+            [IO.File]::WriteAllText($config, $text)
+            $instances.Add([pscustomobject]@{ InstanceKey = $service; Service = $service; Running = $running; Port = $port; ConfigPath = $(if ($running) { '' } else { $config }) })
+        } else {
             $config = Get-LocalSqlBootSourceConfigPath -RepoRoot $repo -Service $service
-            $running = $service -cin $script:RunningKeys
-            [pscustomobject]@{ InstanceKey = $service; Service = $service; Running = $running; Port = 1; ConfigPath = $(if ($running) { '' } else { $config }) }
-        })
-    [IO.File]::WriteAllText($output, (ConvertTo-Json -InputObject ([object[]]$instances) -Depth 4))
+            $instances.Add([pscustomobject]@{ InstanceKey = $service; Service = $service; Running = $running; Port = 1; ConfigPath = $(if ($running) { '' } else { $config }) })
+        }
+    }
+    [IO.File]::WriteAllText($output, (ConvertTo-Json -InputObject ([object[]]$instances.ToArray()) -Depth 4))
     return [pscustomobject]@{ Code = 0; Out = ''; Err = '' }
 }
 
@@ -995,6 +1012,35 @@ try {
         } finally {
             ${function:Invoke-LocalSqlBootProcess} = $savedStub
         }
+    }
+    Test-Case '混合三区模式：全局服务规划1份、按区服务每区1份带 SharedDataService、签发本机 gateway 并补齐三区 zone_config' {
+        [Environment]::SetEnvironmentVariable('DB_ALLOWED_DATABASES', 'player_store_1000000_db', 'Process')
+        try {
+            Reset-Fixture
+            $repo = New-FixtureRepo
+            $allServices = @('db','data_service','client_rpc_router','scene_manager','player_locator','login','match','guild','trade','friend','player_inbox','mail','rank','gateway')
+            $zoneScoped = @('db','scene_manager','player_locator','login')
+            $summary = New-LocalSqlBootCatalog -RepoRoot $repo -Services $allServices -Zones 1,2,3 -ZoneScopedServices $zoneScoped -IncludeLocalGateway
+            $catalog = Read-MaintenanceJson -Path $summary.catalog
+            foreach ($expectedKey in @('data_service','match','guild','trade','friend','player_inbox','mail','rank','z1_db','z2_db','z3_db','z1_login','z2_login','z3_login','gateway')) {
+                Assert-True ($catalog.Contains($expectedKey)) "混合三区目录包含 $expectedKey"
+            }
+            foreach ($notExpected in @('z1_data_service','z2_data_service','z1_guild','z2_match','z1_scene_manager','client_rpc_router')) {
+                Assert-Equal $false ($catalog.Contains($notExpected)) "目录不包含多余或非写者条目 $notExpected"
+            }
+            $planCalls = @($script:Calls | Where-Object { $_.Leaf -ceq 'pwsh.exe' })
+            Assert-Equal 4 $planCalls.Count '1 次全局规划 + 3 次按区规划'
+            $zonePlanCalls = @($planCalls | Where-Object { $_.Arguments -ccontains '-Zone' })
+            Assert-Equal 3 $zonePlanCalls.Count '恰好 3 个按区规划'
+            foreach ($call in $zonePlanCalls) {
+                Assert-True ($call.Arguments -ccontains '-SharedDataService') '按区规划必须透传 -SharedDataService'
+            }
+            $sqlAll = Get-SqlText
+            foreach ($z in @(1,2,3)) {
+                Assert-Match $sqlAll "INSERT IGNORE INTO mmorpg\.zone_config .*VALUES \($z, 'zone-$z', 0," "幂等补齐 zone-$z 默认配置行"
+            }
+            Assert-Equal '1,2,3' ($summary.zones -join ',') '摘要记录全部目标区'
+        } finally { [Environment]::SetEnvironmentVariable('DB_ALLOWED_DATABASES', $null, 'Process') }
     }
 }
 finally {

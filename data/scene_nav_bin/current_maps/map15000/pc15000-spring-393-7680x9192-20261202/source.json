@@ -1,0 +1,59 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 128.0,
+    "height": 160.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 16.375,
+    "width": 120.0,
+    "height": 143.625
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 7680,
+    "height": 9192
+  },
+  "referenceWidth": 7680,
+  "referenceHeight": 9192,
+  "walkmaskColumns": 256,
+  "walkmaskRows": 320,
+  "spawnWorld": {
+    "x": 32.0,
+    "y": 0.0,
+    "z": 42.5
+  },
+  "schemaVersion": 2,
+  "key": "map15000",
+  "sceneId": 15000,
+  "name": "地图 15000",
+  "revision": "pc15000-spring-393-7680x9192-20261202",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map15000/pc15000-spring-393-7680x9192-20261202/spring/5ac31015439a3a9c437e3b66ad17735c8e18ac7af0d4bcd55149ff7b11964d58/",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 1024,
+    "height": 1280
+  },
+  "layoutSha256": "5ac31015439a3a9c437e3b66ad17735c8e18ac7af0d4bcd55149ff7b11964d58",
+  "layoutDerivation": "delivery-runtime-layout-1024x1280-rgba",
+  "sourceMasterPath": "designs/client-15000-festivals-20261123-v001/spring-393-7680x9192-20261202/15000-spring-393-7680x9192.png",
+  "sourceMasterSha256": "0789144c3f43bbf65f1a5ebf19fd73b5df8ef51237eb29e1e85e98dfee5dff34",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc15000-spring-393-7680x9192-20261202/navigation-plan.json",
+  "navigationPlanSha256": "e593fd80d8d414cf722a87f60e3b42458723cf3684f77222215021cd44561f37",
+  "navigationSha256": "979e7e916e2c0edd8283ee7ef34a6cee7da225d3eaad8751ede5b17aa3976b2f",
+  "walkmaskSha256": "68e6dfc5aaabfd678cb33de4125d3fce9a1e8e492f2c9a7e2d4e03d6a832a353",
+  "walkmaskPackedSha256": "b5ff2490da1a07b326f8b7777b293213cc5a7c9893c43a46dae2896e03d29463",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 4878,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false,
+  "sourceImageCommit": "7aa0aec99d1a0314bb78b045c80eeb540094e9a2"
+}

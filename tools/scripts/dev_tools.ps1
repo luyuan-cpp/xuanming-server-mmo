@@ -249,11 +249,10 @@
     [string]$LlvmRoot = "",
     [switch]$DownloadOnly,
 
-    # Local multi-zone stress launch (dev-start-zones).
-    # Accepts comma-separated ints, e.g. -Zones "1,2" or -Zones 1,2.
-    # For dev-start-zones, defaults to 1,2 when empty. Forwarded to
-    # go_services.ps1 / cpp_nodes.ps1 as -Zone <N> for each zone.
-    [int[]]$Zones = @(),
+    # Local multi-zone stress launch (dev-start-zones / sql-boot-catalog-local).
+    # Accepts comma-separated ints or int array, e.g. -Zones "1,2" or -Zones 1,2.
+    # Typed as [string[]] so `pwsh -File ... -Zones "1,2,3"` splits commas instead of parsing "1,2,3" as 123.
+    [string[]]$Zones = @(),
     # Single-zone override forwarded to underlying scripts when callers want
     # to launch one specific zone (e.g. dev_tools.ps1 ... -Command go-svc-start -Zone 2).
     [int]$Zone = 0,
@@ -420,10 +419,26 @@
     # K8s 先 port-forward infra namespace 的 etcd)。真合服、真撤销必须给:提交之后把映射发布进 etcd 副本
     # (docs/design/merged-zone-etcd-copy.md);审计给了就比对副本;-DryRun 不转发。没有缺省值:指错 etcd 时发布会落到别处,
     # 读不到第 0 片的 data_service 副本就看不到这次合服。追加在参数块末尾,理由同上。
-    [string]$MergeZoneEtcdHosts = ""
+    [string]$MergeZoneEtcdHosts = "",
+    # ── 本机多区混合拓扑（start_game.ps1 默认 3 区）──
+    # -SharedDataService 转给 go_services.ps1（多区 zone-scoped 服务共享全局 data_service）；
+    # -ZoneScopedServices / -IncludeLocalGateway 转给 sql-boot-catalog-local（区分全局/按区规划并签发单副本本机 gateway 授权）。
+    # 追加在参数块末尾，不改变既有位置参数顺序。
+    [switch]$SharedDataService,
+    [string[]]$ZoneScopedServices = @(),
+    [switch]$IncludeLocalGateway
 )
 
 $ErrorActionPreference = "Stop"
+if ($Zones.Count -gt 0) {
+    $Zones = @($Zones | ForEach-Object { ([string]$_) -split '[,;]' } | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' } | ForEach-Object {
+        $parsedZone = 0
+        if (-not [int]::TryParse($_, [Globalization.NumberStyles]::Integer, [Globalization.CultureInfo]::InvariantCulture, [ref]$parsedZone)) {
+            throw "Invalid -Zones entry '$_'."
+        }
+        [string]$parsedZone
+    })
+}
 if ($LocalMySQL -and $Command -notin @('go-svc-start', 'go-svc-start-exe', 'go-svc-migrate', 'dev-start', 'dev-start-exe', 'dev-start-zones')) {
     throw '-LocalMySQL 只用于本地 Go 启动命令，不用于 K8s 或发布。'
 }
@@ -1707,14 +1722,14 @@ switch ($Command) {
     "k8s-release-zone" { Invoke-K8sImage -ImageCommand "release-zone" }
     "k8s-release-all" { Invoke-K8sImage -ImageCommand "release-all" }
     "k8s-route-tool" { Invoke-K8sRouteTool }
-    "go-svc-start"  { & (Join-Path $ScriptDir "go_services.ps1") -Command start  -Services $GoServices -Counts $GoCounts -PortStride $GoPortStride -NoTier:$NoTier -TierReadySeconds $TierReadySeconds -Zone $Zone -ZonePortShift $ZonePortShift -ZonePortOffset $ZonePortOffset -LocalMySQL:$LocalMySQL }
-    "go-svc-start-exe"  { & (Join-Path $ScriptDir "go_services.ps1") -Command start-exe  -Services $GoServices -Counts $GoCounts -PortStride $GoPortStride -NoTier:$NoTier -TierReadySeconds $TierReadySeconds -Zone $Zone -ZonePortShift $ZonePortShift -ZonePortOffset $ZonePortOffset -LocalMySQL:$LocalMySQL }
+    "go-svc-start"  { & (Join-Path $ScriptDir "go_services.ps1") -Command start  -Services $GoServices -Counts $GoCounts -PortStride $GoPortStride -NoTier:$NoTier -TierReadySeconds $TierReadySeconds -Zone $Zone -ZonePortShift $ZonePortShift -ZonePortOffset $ZonePortOffset -LocalMySQL:$LocalMySQL -SharedDataService:$SharedDataService }
+    "go-svc-start-exe"  { & (Join-Path $ScriptDir "go_services.ps1") -Command start-exe  -Services $GoServices -Counts $GoCounts -PortStride $GoPortStride -NoTier:$NoTier -TierReadySeconds $TierReadySeconds -Zone $Zone -ZonePortShift $ZonePortShift -ZonePortOffset $ZonePortOffset -LocalMySQL:$LocalMySQL -SharedDataService:$SharedDataService }
     "go-svc-stop"   { & (Join-Path $ScriptDir "go_services.ps1") -Command stop   -Services $GoServices }
     "go-svc-status" { & (Join-Path $ScriptDir "go_services.ps1") -Command status }
     "go-svc-list"   { & (Join-Path $ScriptDir "go_services.ps1") -Command list   }
     "go-svc-build"        { & (Join-Path $ScriptDir "go_services.ps1") -Command build  -Services $GoServices }
     "go-svc-migrate"      { & (Join-Path $ScriptDir "go_services.ps1") -Command migrate -Services $GoServices -LocalMySQL:$LocalMySQL }
-    "sql-boot-catalog-local" { & (Join-Path $ScriptDir "lib\sql_boot_catalog_local.ps1") -Services $GoServices -Zones $Zones -Counts $GoCounts -PortStride $GoPortStride -ZonePortShift $ZonePortShift -ZonePortOffsets $ZonePortOffsets -JavaInstancePlanPath $JavaInstancePlanPath -JavaInstancePlanSha256 $JavaInstancePlanSha256 -PhysicalAuthorityFile $PhysicalAuthorityFile -PhysicalAuthoritySha256 $PhysicalAuthoritySha256 -LockQualificationFile $LockQualificationFile -LockQualificationSha256 $LockQualificationSha256 }
+    "sql-boot-catalog-local" { & (Join-Path $ScriptDir "lib\sql_boot_catalog_local.ps1") -Services $GoServices -Zones $Zones -Counts $GoCounts -PortStride $GoPortStride -ZonePortShift $ZonePortShift -ZonePortOffsets $ZonePortOffsets -JavaInstancePlanPath $JavaInstancePlanPath -JavaInstancePlanSha256 $JavaInstancePlanSha256 -PhysicalAuthorityFile $PhysicalAuthorityFile -PhysicalAuthoritySha256 $PhysicalAuthoritySha256 -LockQualificationFile $LockQualificationFile -LockQualificationSha256 $LockQualificationSha256 -ZoneScopedServices $ZoneScopedServices -IncludeLocalGateway:$IncludeLocalGateway }
     "go-svc-build-images" { & (Join-Path $ScriptDir "go_svc_image.ps1") -Command build-all -Registry $GoSvcRegistry -Tag $GoSvcTag -DryRun:$DryRun }
     "go-svc-push-images"  { & (Join-Path $ScriptDir "go_svc_image.ps1") -Command push-all  -Registry $GoSvcRegistry -Tag $GoSvcTag -DryRun:$DryRun }
     "java-svc-build-image" { & (Join-Path $ScriptDir "java_svc_image.ps1") -Command build -Registry $JavaSvcRegistry -Tag $JavaSvcTag -DryRun:$DryRun }

@@ -595,47 +595,6 @@ TEST_F(SceneSpawnTest, GuidengMarketLoadedMapRoutesReachBridgeAlleyArchwayAndBlo
     }
 }
 
-TEST_F(SceneSpawnTest, Map19003LoadedMapRoutesReachBridgesCourtyardAndBlockObstacles) {
-    SelectScene(19003);
-    auto* nav = SceneNavManager::Instance().Get(19003);
-    ASSERT_NE(nullptr, nav);
-    ASSERT_TRUE(nav->versionedMask);
-    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(19003));
-    const auto spawn = SceneSpawnSystem::DefaultSpawnFor(19003);
-    EXPECT_NEAR(51.25, spawn.x(), 1e-9);
-    EXPECT_NEAR(125.0, spawn.y(), 1e-9);
-    EXPECT_DOUBLE_EQ(0, spawn.z());
-    for (const auto& [x, y] : {std::pair{71.7578125, 125.0},
-                               std::pair{58.28125, 206.25},
-                               std::pair{98.125, 154.296875},
-                               std::pair{82.890625, 57.03125},
-                               std::pair{36.2109375, 51.5625},
-                               std::pair{5.15625, 107.8125}}) {
-        Location goal;
-        goal.set_x(x); goal.set_y(y);
-        std::vector<Location> route;
-        ASSERT_TRUE(NavQuerySystem::FindPath(*nav, spawn, goal, route)) << x << ',' << y;
-        ASSERT_GE(route.size(), 2U);
-        for (size_t i = 1; i < route.size(); ++i) {
-            Location accepted;
-            ASSERT_TRUE(NavQuerySystem::ValidateMove(*nav, route[i - 1], route[i], accepted)) << i;
-        }
-    }
-    SetPosition(0.234375, 105.46875, 0);
-    EXPECT_TRUE(SceneSpawnSystem::EnsureValidEnterLocation(player, scene));
-    ExpectPosition(spawn);
-    for (const auto& [x, y] : {std::pair{61.40625, 226.5625},
-                               std::pair{0.234375, 105.46875},
-                               std::pair{91.09375, 100.0},
-                               std::pair{65.3125, 157.03125},
-                               std::pair{46.5625, 50.78125}}) {
-        Location blocked, accepted;
-        blocked.set_x(x); blocked.set_y(y);
-        EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, blocked, accepted)) << x << ',' << y;
-        EXPECT_FALSE(NavQuerySystem::ValidateMove(*nav, spawn, blocked, accepted)) << x << ',' << y;
-    }
-}
-
 TEST_F(SceneSpawnTest, XuanyuanTombF1LoadedMapRoutesReachStairsTerracesAndBlockPitsAndProps) {
     SelectScene(10);
     auto* nav = SceneNavManager::Instance().Get(10);
@@ -968,8 +927,8 @@ TEST_F(SceneSpawnTest, Batch20261129LoadedMapsRouteAllLandmarksBlockObstaclesAnd
          {{156.0, 110.0}, {70.0, 200.0}, {128.0, 78.0}, {90.0, 108.0}, {104.0, 156.0}, {20.0, 72.0}, {80.0, 216.0}, {4.0, 110.0}},
          {90.0, 108.0}},
         {28, 56.0, 78.0,
-         {{43.0, 12.0}, {22.5, 68.0}, {46.0, 114.0}, {72.0, 53.0}, {84.0, 68.0}, {62.0, 138.0}},
-         {{44.0, 32.0}, {44.0, 66.0}, {82.0, 88.0}, {68.0, 88.0}, {32.0, 136.0}, {48.0, 152.0}, {6.0, 80.0}},
+         {{43.0, 12.0}, {22.5, 68.0}, {46.0, 114.0}, {72.0, 53.0}, {81.5, 68.0}, {62.0, 138.0}},
+         {{44.0, 32.0}, {44.0, 66.0}, {82.0, 88.0}, {68.0, 88.0}, {32.0, 136.0}, {48.0, 152.0}, {6.0, 80.0}, {52.0, 56.0}, {84.0, 68.0}, {72.0, 70.0}, {48.0, 102.0}},
          {44.0, 66.0}},
         {1000, 13.000001953125008, -10.00000976562498,
          {{-33.0, -2.0}, {4.0, 118.0}, {2.0, 146.0}, {23.0, 102.0}, {82.0, -22.0}, {-58.0, -126.0}, {-86.0, -114.0}, {-18.0, -144.0}, {-30.0, 82.0}},

@@ -1,0 +1,410 @@
+{
+  "schemaVersion": 2,
+  "mapId": "map08100",
+  "sceneId": 8100,
+  "revision": "pc08100-hd4x-20261202",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc08100-hd4x-20261202/navigation-plan.json",
+  "navigationPlanSha256": "6344a5490385325325b78574925b07feeed7a3be04b904dfb59cb9f361c51b44",
+  "source": {
+    "worldRect": {
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 120
+    },
+    "effectiveWorldRect": {
+      "x": 13.3984375,
+      "y": 4.453125,
+      "width": 173.1640625,
+      "height": 111.1328125
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 686,
+      "y": 226,
+      "width": 8866,
+      "height": 5690
+    },
+    "referenceWidth": 3743,
+    "referenceHeight": 2402,
+    "walkmaskColumns": 400,
+    "walkmaskRows": 240,
+    "spawnWorld": {
+      "x": 102.5,
+      "y": 0,
+      "z": 47.5
+    }
+  },
+  "stats": {
+    "walkableCells": 16892,
+    "totalCells": 96000,
+    "componentCount": 1,
+    "componentSizes": [
+      16892
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          5248,
+          3712
+        ],
+        "world": {
+          "x": 102.5,
+          "y": 0.0,
+          "z": 47.5
+        },
+        "component": 0
+      },
+      "upper-portal-mouth": {
+        "pixel": [
+          4352,
+          1120
+        ],
+        "world": {
+          "x": 85.0,
+          "y": 0.0,
+          "z": 98.125
+        },
+        "component": 0
+      },
+      "upper-west-wing": {
+        "pixel": [
+          3328,
+          1760
+        ],
+        "world": {
+          "x": 65.0,
+          "y": 0.0,
+          "z": 85.625
+        },
+        "component": 0
+      },
+      "upper-center-throat": {
+        "pixel": [
+          4608,
+          1920
+        ],
+        "world": {
+          "x": 90.0,
+          "y": 0.0,
+          "z": 82.5
+        },
+        "component": 0
+      },
+      "upper-east-alcove": {
+        "pixel": [
+          6144,
+          1664
+        ],
+        "world": {
+          "x": 120.0,
+          "y": 0.0,
+          "z": 87.5
+        },
+        "component": 0
+      },
+      "upper-middle-center": {
+        "pixel": [
+          5376,
+          2304
+        ],
+        "world": {
+          "x": 105.0,
+          "y": 0.0,
+          "z": 75.0
+        },
+        "component": 0
+      },
+      "left-stair-top": {
+        "pixel": [
+          3456,
+          2560
+        ],
+        "world": {
+          "x": 67.5,
+          "y": 0.0,
+          "z": 70.0
+        },
+        "component": 0
+      },
+      "left-stair-mid": {
+        "pixel": [
+          3328,
+          2688
+        ],
+        "world": {
+          "x": 65.0,
+          "y": 0.0,
+          "z": 67.5
+        },
+        "component": 0
+      },
+      "left-stair-bottom": {
+        "pixel": [
+          3136,
+          2880
+        ],
+        "world": {
+          "x": 61.25,
+          "y": 0.0,
+          "z": 63.75
+        },
+        "component": 0
+      },
+      "west-courtyard": {
+        "pixel": [
+          2624,
+          3008
+        ],
+        "world": {
+          "x": 51.25,
+          "y": 0.0,
+          "z": 61.25
+        },
+        "component": 0
+      },
+      "west-bend-south-of-pit": {
+        "pixel": [
+          1792,
+          3456
+        ],
+        "world": {
+          "x": 35.0,
+          "y": 0.0,
+          "z": 52.5
+        },
+        "component": 0
+      },
+      "sw-outer-corridor-mid": {
+        "pixel": [
+          3712,
+          4448
+        ],
+        "world": {
+          "x": 72.5,
+          "y": 0.0,
+          "z": 33.125
+        },
+        "component": 0
+      },
+      "south-crossroads": {
+        "pixel": [
+          5632,
+          5120
+        ],
+        "world": {
+          "x": 110.0,
+          "y": 0.0,
+          "z": 20.0
+        },
+        "component": 0
+      },
+      "se-chamber-center": {
+        "pixel": [
+          7424,
+          4480
+        ],
+        "world": {
+          "x": 145.0,
+          "y": 0.0,
+          "z": 32.5
+        },
+        "component": 0
+      },
+      "se-portal-approach": {
+        "pixel": [
+          8704,
+          4416
+        ],
+        "world": {
+          "x": 170.0,
+          "y": 0.0,
+          "z": 33.75
+        },
+        "component": 0
+      },
+      "right-stair-mid": {
+        "pixel": [
+          7424,
+          2432
+        ],
+        "world": {
+          "x": 145.0,
+          "y": 0.0,
+          "z": 72.5
+        },
+        "component": 0
+      },
+      "right-stair-landing": {
+        "pixel": [
+          7488,
+          2752
+        ],
+        "world": {
+          "x": 146.25,
+          "y": 0.0,
+          "z": 66.25
+        },
+        "component": 0
+      },
+      "east-passage-mid": {
+        "pixel": [
+          7680,
+          3072
+        ],
+        "world": {
+          "x": 150.0,
+          "y": 0.0,
+          "z": 60.0
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "left-portal-plinth-top",
+      "left-portal-plinth",
+      "right-portal-plinth",
+      "upper-center-boulders",
+      "upper-floor-loose-stone",
+      "spring-altar-treasure",
+      "midautumn-altar-rabbit",
+      "midautumn-tiny-rabbit",
+      "left-upper-ridge",
+      "right-upper-ridge",
+      "central-rock-wall",
+      "central-boulders-ring",
+      "central-east-spur",
+      "west-small-pit",
+      "long-left-trench",
+      "long-left-trench-se-rim",
+      "right-lower-trench",
+      "east-wall-boulders",
+      "right-stair-lantern",
+      "lower-right-portal-lantern",
+      "lower-right-portal-void",
+      "left-padding-margin",
+      "right-padding-margin",
+      "top-padding-margin",
+      "bottom-padding-margin"
+    ],
+    "connectedRoutes": [
+      [
+        "spawn",
+        "upper-portal-mouth"
+      ],
+      [
+        "spawn",
+        "upper-west-wing"
+      ],
+      [
+        "spawn",
+        "upper-east-alcove"
+      ],
+      [
+        "spawn",
+        "left-stair-mid"
+      ],
+      [
+        "spawn",
+        "right-stair-mid"
+      ],
+      [
+        "spawn",
+        "west-bend-south-of-pit"
+      ],
+      [
+        "spawn",
+        "sw-outer-corridor-mid"
+      ],
+      [
+        "spawn",
+        "south-crossroads"
+      ],
+      [
+        "spawn",
+        "se-chamber-center"
+      ],
+      [
+        "spawn",
+        "se-portal-approach"
+      ],
+      [
+        "upper-portal-mouth",
+        "se-portal-approach"
+      ],
+      [
+        "west-bend-south-of-pit",
+        "east-passage-mid"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "spawn",
+        "to": "upper-portal-mouth",
+        "gridDistanceWorldUnits": 89.39087296526009
+      },
+      {
+        "from": "spawn",
+        "to": "upper-west-wing",
+        "gridDistanceWorldUnits": 95.47665940288698
+      },
+      {
+        "from": "spawn",
+        "to": "upper-east-alcove",
+        "gridDistanceWorldUnits": 108.70458146424494
+      },
+      {
+        "from": "spawn",
+        "to": "left-stair-mid",
+        "gridDistanceWorldUnits": 49.8847763108502
+      },
+      {
+        "from": "spawn",
+        "to": "right-stair-mid",
+        "gridDistanceWorldUnits": 60.8847763108502
+      },
+      {
+        "from": "spawn",
+        "to": "west-bend-south-of-pit",
+        "gridDistanceWorldUnits": 74.95584412271567
+      },
+      {
+        "from": "spawn",
+        "to": "sw-outer-corridor-mid",
+        "gridDistanceWorldUnits": 77.01219330881975
+      },
+      {
+        "from": "spawn",
+        "to": "south-crossroads",
+        "gridDistanceWorldUnits": 36.99137802864842
+      },
+      {
+        "from": "spawn",
+        "to": "se-chamber-center",
+        "gridDistanceWorldUnits": 49.88477631085023
+      },
+      {
+        "from": "spawn",
+        "to": "se-portal-approach",
+        "gridDistanceWorldUnits": 74.2634559672906
+      },
+      {
+        "from": "upper-portal-mouth",
+        "to": "se-portal-approach",
+        "gridDistanceWorldUnits": 162.48275605729702
+      },
+      {
+        "from": "west-bend-south-of-pit",
+        "to": "east-passage-mid",
+        "gridDistanceWorldUnits": 122.24873734152916
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 9.026819780960945,
+    "separatedRoutes": [],
+    "maskSha256": "10c891874ff56ff8dcedae80e3895c3456958d48fbf53ca4617a9ad9a3618fa9",
+    "maskBytes": 12000,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  }
+}

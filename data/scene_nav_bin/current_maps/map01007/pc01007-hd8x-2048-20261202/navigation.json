@@ -1,0 +1,324 @@
+{
+  "planSha256": "708b40714c9e079b07a2b5f64e572cacdd5f8efaee8c363e7c29e53ea034af98",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": -1.9547511312217125,
+      "width": 227.04072398190044,
+      "height": 145.9547511312217
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 5.953125,
+      "width": 224.0,
+      "height": 138.046875
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 28288,
+      "height": 17434
+    },
+    "referenceWidth": 10000,
+    "referenceHeight": 6163,
+    "walkmaskColumns": 455,
+    "walkmaskRows": 292,
+    "spawnWorld": {
+      "x": 112.1875,
+      "y": 0.0,
+      "z": 64.0
+    }
+  },
+  "stats": {
+    "walkableCells": 12998,
+    "totalCells": 132860,
+    "componentCount": 1,
+    "componentSizes": [
+      12998
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          14360.0,
+          10240.0
+        ],
+        "world": {
+          "x": 112.1875,
+          "y": 0.0,
+          "z": 64.0
+        },
+        "component": 0
+      },
+      "north_stone_bridge": {
+        "pixel": [
+          15360.0,
+          8240.0
+        ],
+        "world": {
+          "x": 120.0,
+          "y": 0.0,
+          "z": 79.625
+        },
+        "component": 0
+      },
+      "north_plaza": {
+        "pixel": [
+          15120.0,
+          4080.0
+        ],
+        "world": {
+          "x": 118.125,
+          "y": 0.0,
+          "z": 112.125
+        },
+        "component": 0
+      },
+      "nw_temple_court": {
+        "pixel": [
+          10720.0,
+          4700.0
+        ],
+        "world": {
+          "x": 83.75,
+          "y": 0.0,
+          "z": 107.28125
+        },
+        "component": 0
+      },
+      "nw_cliff_path": {
+        "pixel": [
+          5520.0,
+          3040.0
+        ],
+        "world": {
+          "x": 43.125,
+          "y": 0.0,
+          "z": 120.25
+        },
+        "component": 0
+      },
+      "ne_fishing_road": {
+        "pixel": [
+          20520.0,
+          3480.0
+        ],
+        "world": {
+          "x": 160.3125,
+          "y": 0.0,
+          "z": 116.8125
+        },
+        "component": 0
+      },
+      "west_crossroads": {
+        "pixel": [
+          4500.0,
+          8880.0
+        ],
+        "world": {
+          "x": 35.15625,
+          "y": 0.0,
+          "z": 74.625
+        },
+        "component": 0
+      },
+      "sw_wooden_bridge": {
+        "pixel": [
+          4840.0,
+          15600.0
+        ],
+        "world": {
+          "x": 37.8125,
+          "y": 0.0,
+          "z": 22.125
+        },
+        "component": 0
+      },
+      "east_stone_bridge": {
+        "pixel": [
+          23840.0,
+          10440.0
+        ],
+        "world": {
+          "x": 186.25,
+          "y": 0.0,
+          "z": 62.4375
+        },
+        "component": 0
+      },
+      "east_terraced_fields": {
+        "pixel": [
+          25200.0,
+          14920.0
+        ],
+        "world": {
+          "x": 196.875,
+          "y": 0.0,
+          "z": 27.4375
+        },
+        "component": 0
+      },
+      "south_stone_bridge": {
+        "pixel": [
+          20360.0,
+          15480.0
+        ],
+        "world": {
+          "x": 159.0625,
+          "y": 0.0,
+          "z": 23.0625
+        },
+        "component": 0
+      },
+      "south_bank_trail": {
+        "pixel": [
+          17280.0,
+          16960.0
+        ],
+        "world": {
+          "x": 135.0,
+          "y": 0.0,
+          "z": 11.5
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "west_waterfall",
+      "forge_market_magenta",
+      "sw_banquet_magenta",
+      "ne_courtyard_magenta",
+      "se_hall_roof",
+      "east_canal_water",
+      "bottom_padding"
+    ],
+    "connectedRoutes": [
+      [
+        "spawn",
+        "north_stone_bridge"
+      ],
+      [
+        "spawn",
+        "north_plaza"
+      ],
+      [
+        "spawn",
+        "nw_temple_court"
+      ],
+      [
+        "spawn",
+        "nw_cliff_path"
+      ],
+      [
+        "spawn",
+        "ne_fishing_road"
+      ],
+      [
+        "spawn",
+        "west_crossroads"
+      ],
+      [
+        "spawn",
+        "sw_wooden_bridge"
+      ],
+      [
+        "spawn",
+        "east_stone_bridge"
+      ],
+      [
+        "spawn",
+        "east_terraced_fields"
+      ],
+      [
+        "spawn",
+        "south_stone_bridge"
+      ],
+      [
+        "spawn",
+        "south_bank_trail"
+      ],
+      [
+        "nw_cliff_path",
+        "east_terraced_fields"
+      ],
+      [
+        "sw_wooden_bridge",
+        "ne_fishing_road"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "spawn",
+        "to": "north_stone_bridge",
+        "gridDistanceWorldUnits": 18.81370849898476
+      },
+      {
+        "from": "spawn",
+        "to": "north_plaza",
+        "gridDistanceWorldUnits": 57.94112549695422
+      },
+      {
+        "from": "spawn",
+        "to": "nw_temple_court",
+        "gridDistanceWorldUnits": 72.37005768508877
+      },
+      {
+        "from": "spawn",
+        "to": "nw_cliff_path",
+        "gridDistanceWorldUnits": 135.9619407771257
+      },
+      {
+        "from": "spawn",
+        "to": "ne_fishing_road",
+        "gridDistanceWorldUnits": 100.63351365237936
+      },
+      {
+        "from": "spawn",
+        "to": "west_crossroads",
+        "gridDistanceWorldUnits": 117.46194077712588
+      },
+      {
+        "from": "spawn",
+        "to": "sw_wooden_bridge",
+        "gridDistanceWorldUnits": 103.9055915910217
+      },
+      {
+        "from": "spawn",
+        "to": "east_stone_bridge",
+        "gridDistanceWorldUnits": 126.54772721475258
+      },
+      {
+        "from": "spawn",
+        "to": "east_terraced_fields",
+        "gridDistanceWorldUnits": 162.48275605729708
+      },
+      {
+        "from": "spawn",
+        "to": "south_stone_bridge",
+        "gridDistanceWorldUnits": 71.89087296526004
+      },
+      {
+        "from": "spawn",
+        "to": "south_bank_trail",
+        "gridDistanceWorldUnits": 107.53300858899111
+      },
+      {
+        "from": "nw_cliff_path",
+        "to": "east_terraced_fields",
+        "gridDistanceWorldUnits": 258.3822509939089
+      },
+      {
+        "from": "sw_wooden_bridge",
+        "to": "ne_fishing_road",
+        "gridDistanceWorldUnits": 204.53910524340128
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 14.354569499661604,
+    "separatedRoutes": [],
+    "maskSha256": "01bfe53d842cc9fe88b9007fffce537555fdd35c0cbebb565f912fb116fa9efe",
+    "maskBytes": 16608,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  }
+}

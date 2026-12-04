@@ -1,9 +1,10 @@
 ﻿#Requires -Version 7.0
 <#
 .SYNOPSIS
-    本机一区一键启动；使用已有程序，保留所有游戏数据。
+    本机多区一键启动（默认 1、2、3 三个区）；使用已有程序，保留所有游戏数据。
 .DESCRIPTION
-    双击根目录启动入口。-OpenClient 同时打开游戏；-CheckOnly 仅检查运行文件。
+    双击根目录启动入口。默认以混合多区拓扑启动 1、2、3 区（全局服务各 1 份 + 按区服务每区 1 份 + 网关 1 份）；
+    可用 -Zones 1 回退单区。-OpenClient 同时打开游戏；-CheckOnly 仅检查运行文件。
     运行日志：run/logs/game-launcher。服务在后台运行，关闭启动窗口不影响服务。
 .PARAMETER GateRouterMode
     gate 的客户端 RPC 路由模式（环境变量 GATE_CLIENT_RPC_ROUTER，cpp/nodes/gate/gate_router_mode.h），
@@ -20,7 +21,8 @@
 #>
 [CmdletBinding()]
 param([switch]$OpenClient, [string]$ClientPath = '', [switch]$CheckOnly, [ValidateSet('1','0')][string]$GateRouterMode = '1',
-    [switch]$JavaOnly, [string]$JavaInstancePlanPath = '', [string]$JavaInstancePlanSha256 = '', [int[]]$JavaZones = @(), [string]$SqlBootSummaryPath = '')
+    [switch]$JavaOnly, [string]$JavaInstancePlanPath = '', [string]$JavaInstancePlanSha256 = '', [int[]]$JavaZones = @(), [string]$SqlBootSummaryPath = '',
+    [string[]]$Zones = @('1', '2', '3'))
 $ErrorActionPreference = 'Stop'
 $serverRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 if ($JavaOnly) {
@@ -31,7 +33,21 @@ if ($JavaOnly) {
     Start-LocalSqlBootJavaInstances @javaStartRequest
     return
 }
-if ($JavaInstancePlanPath -or $JavaInstancePlanSha256 -or $SqlBootSummaryPath -or $JavaZones.Count -gt 0) { throw '四Java实例参数必须与JavaOnly一起使用，不改默认一区启动。' }
+if ($JavaInstancePlanPath -or $JavaInstancePlanSha256 -or $SqlBootSummaryPath -or $JavaZones.Count -gt 0) { throw '四Java实例参数必须与JavaOnly一起使用，不改默认启动。' }
+# pwsh -File 传入 "-Zones 1,2,3" 时会把逗号按千分位粘成 123；按字符串拆分再逐项转正整数，同时兼容数组和逗号串。
+[int[]]$Zones = @($Zones | ForEach-Object { ([string]$_) -split '[,;]' } | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' } | ForEach-Object {
+    $parsedZone = 0
+    if (-not [int]::TryParse($_, [Globalization.NumberStyles]::Integer, [Globalization.CultureInfo]::InvariantCulture, [ref]$parsedZone)) {
+        throw "-Zones 包含无效区号 '$_'；必须是不重复的正整数区号（默认 1,2,3）。"
+    }
+    $parsedZone
+})
+if ($Zones.Count -eq 0 -or @($Zones | Where-Object { $_ -lt 1 }).Count -gt 0 -or @($Zones | Select-Object -Unique).Count -ne $Zones.Count) {
+    throw '-Zones 必须包含不重复的正整数区号（默认 1,2,3）。'
+}
+$isMultiZone = ($Zones.Count -gt 1) -or ($Zones[0] -ne 1)
+# 与 C++ NodeUtils::IsZoneScopedNodeType / K8s 全局与按区分层一致：仅这 4 个 Go 服务按区启动，其余 Go 服务全局 1 份。
+$zoneScopedGoServices = @('db','scene_manager','player_locator','login')
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
 $logDir = Join-Path $serverRoot "run/logs/game-launcher/$stamp"
 # chat / guild 只承诺路由服模式可达（见 -GateRouterMode），与 client_rpc_router 一起列入；缺 exe 时的处理见下方 $optionalServices。
@@ -387,18 +403,18 @@ function Repair-PidRecords([string]$FileName, [switch]$Cpp) {
     }
     return $records
 }
-function Assert-NodeStartup([string]$Name) {
-    $nodeLog = Join-Path $serverRoot "run/logs/cpp_nodes/z1_$Name.stderr.log"
+function Assert-NodeStartup([string]$Name, [int]$Zone = 1) {
+    $nodeLog = Join-Path $serverRoot "run/logs/cpp_nodes/z${Zone}_$Name.stderr.log"
     if (Test-Path -LiteralPath $nodeLog) {
         $failure = Get-Content -LiteralPath $nodeLog -Tail 80 | Where-Object { $_ -match '^Assertion failed:|^Unhandled exception:|^terminate called' } | Select-Object -First 1
-        if ($failure) { throw "$Name 服务程序启动崩溃：$failure。需要修复或重新构建该服务；日志：$nodeLog" }
+        if ($failure) { throw "z${Zone}_$Name 服务程序启动崩溃：$failure。需要修复或重新构建该服务；日志：$nodeLog" }
     }
 }
 # StartRpcServer 先装 Kafka handler 再打印 banner，业务 DependencyGate 随后才等 Go 服务。
 # 不能在这里等 scene 的 world ready，否则会与尚未启动的 scene_manager 相互等待。
-function Test-LocalNodeRegistration([string]$Name, [int]$ProcessId) {
+function Test-LocalNodeRegistration([string]$Name, [int]$ProcessId, [int]$Zone = 1) {
     $serviceName = @{gate='GateNodeService';scene='SceneNodeService';battle='BattleNodeService'}[$Name]
-    $reply = Invoke-Docker @('exec','etcd','etcdctl','get',"$serviceName.rpc/zone/1/",'--prefix','--write-out=json') 15
+    $reply = Invoke-Docker @('exec','etcd','etcdctl','get',"$serviceName.rpc/zone/$Zone/",'--prefix','--write-out=json') 15
     if ($reply.Code -ne 0) { return $false }
     $records = $reply.Out | ConvertFrom-Json
     $process = Get-Process -Id $ProcessId -ErrorAction SilentlyContinue
@@ -436,44 +452,66 @@ function Test-UsesKafkaCommandContract([string]$Name) {
     return $Name -in @('gate','scene','battle','login','scene_manager','player_locator','match','guild','friend','mail','player_inbox','chat')
 }
 # 已运行进程不会重新读取进程环境；记录本启动器实际拉起的 PID 与启动时间，防止换代后复用旧进程。
+# 多区运行时同一服务名对应多个实例键（如 z1_gate / z2_gate / z3_gate），按服务名 + PID + 启动时间 + 契约逐条核对。
 function Assert-RunningCommandContract($Process) {
     $name = [IO.Path]::GetFileNameWithoutExtension($Process.Name)
     if (-not (Test-UsesKafkaCommandContract $name)) { return }
     $path = Join-Path $serverRoot 'run/pids/kafka_command_contract.json'
     $records = if (Test-Path -LiteralPath $path) { Get-Content -LiteralPath $path -Raw | ConvertFrom-Json -AsHashtable } else { @{} }
-    $record = $records[$name]
     $current = Get-Process -Id $Process.ProcessId -ErrorAction Stop
-    if (-not $record -or $record.ProcessId -ne $current.Id -or $record.StartTimeUtcTicks -cne [string]$current.StartTime.ToUniversalTime().Ticks -or
-        $record.Generation -ne $kafkaContract.Generation -or $record.Partitions -ne $kafkaContract.Partitions) {
+    $currentTicks = [string]$current.StartTime.ToUniversalTime().Ticks
+    $matched = $false
+    foreach ($entryKey in @($records.Keys)) {
+        $record = $records[$entryKey]
+        if ($null -eq $record) { continue }
+        $recordService = if ($record.ContainsKey('Service') -and -not [string]::IsNullOrWhiteSpace([string]$record['Service'])) {
+            [string]$record['Service']
+        } else {
+            $entryKey -replace '^z\d+_', '' -replace '_\d+$', ''
+        }
+        if ($recordService -cne $name) { continue }
+        if ($record.ProcessId -eq $current.Id -and
+            $record.StartTimeUtcTicks -ceq $currentTicks -and
+            $record.Generation -eq $kafkaContract.Generation -and
+            $record.Partitions -eq $kafkaContract.Partitions) {
+            $matched = $true
+            break
+        }
+    }
+    if (-not $matched) {
         throw "$name 已在运行，但不能确认它使用本次 Kafka 契约。请有序停止旧控制面进程后重新启动；启动器不会擅自重启或让两代混跑。"
     }
 }
-function Save-LocalCommandContract([string]$Name, [int]$ProcessId) {
+function Save-LocalCommandContract([string]$Name, [int]$ProcessId, [string]$InstanceKey = '') {
     if (-not (Test-UsesKafkaCommandContract $Name)) { return }
     $path = Join-Path $serverRoot 'run/pids/kafka_command_contract.json'
     $records = if (Test-Path -LiteralPath $path) { Get-Content -LiteralPath $path -Raw | ConvertFrom-Json -AsHashtable } else { @{} }
     $process = Get-Process -Id $ProcessId -ErrorAction Stop
-    $records[$Name] = @{
-        ProcessId=$process.Id; StartTimeUtcTicks=[string]$process.StartTime.ToUniversalTime().Ticks
+    $recordKey = if (-not [string]::IsNullOrWhiteSpace($InstanceKey)) { $InstanceKey } else { $Name }
+    $records[$recordKey] = @{
+        Service=$Name; ProcessId=$process.Id; StartTimeUtcTicks=[string]$process.StartTime.ToUniversalTime().Ticks
         Generation=$kafkaContract.Generation; Partitions=$kafkaContract.Partitions
     }
     $records | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $path -Encoding utf8
 }
-function Wait-LocalNode([string]$Name) {
+function Wait-LocalNode([string]$Name, [int]$Zone = 1) {
     $records = Get-Content -LiteralPath (Join-Path $serverRoot 'run/pids/cpp_nodes.pid.json') -Raw | ConvertFrom-Json -AsHashtable
-    $processId = [int]$records["z1_$Name"]
-    Wait-Ready $Name {
+    $instanceKey = "z${Zone}_$Name"
+    $processId = [int]$records[$instanceKey]
+    Wait-Ready $instanceKey {
         if (-not (Get-MatchingProcess $processId @((Join-Path $serverRoot "bin/$Name.exe")))) {
-            throw "$Name 已退出，查看 run/logs/cpp_nodes/z1_$Name.stderr.log。"
+            throw "$instanceKey 已退出，查看 run/logs/cpp_nodes/$instanceKey.stderr.log。"
         }
-        Assert-NodeStartup $Name
-        Test-LocalNodeRegistration $Name $processId
+        Assert-NodeStartup $Name $Zone
+        Test-LocalNodeRegistration $Name $processId $Zone
     } 90
-    Save-LocalCommandContract $Name $processId
+    Save-LocalCommandContract $Name $processId $instanceKey
 }
 function Start-LocalGoServices([string[]]$Names, [string]$LogLabel = '') {
     $env:RPC_PORT = $null
-        $label = if ($LogLabel) { $LogLabel } else { 'go-' + ($Names -join '-') }
+    $label = if ($LogLabel) { $LogLabel } else { 'go-' + ($Names -join '-') }
+    $useHybridMultiZone = ($null -ne $isMultiZone) -and [bool]$isMultiZone -and ($null -ne $Zones) -and ($Zones.Count -gt 0) -and ($null -ne $zoneScopedGoServices)
+    if (-not $useHybridMultiZone) {
         # 此入口固定使用本机 Docker MySQL；只有 db 与 match 派生运行副本，生产源的 TiDB 要求不变。
         Invoke-Dev $label @('-Command','go-svc-start-exe','-GoServices',($Names -join ','),'-TierReadySeconds','30','-LocalMySQL')
         $goRecords = Get-Content -LiteralPath (Join-Path $serverRoot 'run/pids/go_services.pid.json') -Raw | ConvertFrom-Json -AsHashtable
@@ -486,6 +524,38 @@ function Start-LocalGoServices([string[]]$Names, [string]$LogLabel = '') {
             } 60
             Save-LocalCommandContract $service $entry.Pid
         }
+        return
+    }
+    $globalNames = @($Names | Where-Object { $_ -notin $zoneScopedGoServices })
+    $zoneNames   = @($Names | Where-Object { $_ -in $zoneScopedGoServices })
+    $expected = [Collections.Generic.List[object]]::new()
+    if ($globalNames.Count -gt 0) {
+        # 此入口固定使用本机 Docker MySQL；只有 db 与 match 派生运行副本，生产源的 TiDB 要求不变。
+        Invoke-Dev "$label-global" @('-Command','go-svc-start-exe','-GoServices',($globalNames -join ','),'-TierReadySeconds','30','-LocalMySQL')
+        foreach ($service in $globalNames) {
+            $expected.Add([pscustomobject]@{ Service = $service; InstanceKey = $service })
+        }
+    }
+    if ($zoneNames.Count -gt 0) {
+        foreach ($z in $Zones) {
+            Invoke-Dev "$label-z$z" @('-Command','go-svc-start-exe','-GoServices',($zoneNames -join ','),'-Zone',([string]$z),'-SharedDataService','-TierReadySeconds','30','-LocalMySQL')
+            foreach ($service in $zoneNames) {
+                $expected.Add([pscustomobject]@{ Service = $service; InstanceKey = "z${z}_$service" })
+            }
+        }
+    }
+    $goRecords = Get-Content -LiteralPath (Join-Path $serverRoot 'run/pids/go_services.pid.json') -Raw | ConvertFrom-Json -AsHashtable
+    foreach ($item in $expected) {
+        $key = $item.InstanceKey
+        $service = $item.Service
+        $entry = $goRecords[$key]
+        if (-not $entry) { throw "$key 没有启动记录。" }
+        Wait-Ready $key {
+            if (-not (Get-MatchingProcess $entry.Pid @((Join-Path $serverRoot "bin/go_services/$service.exe"),(Join-Path $serverRoot "go/$service/$service.exe")))) { throw "$key 已退出，查看 run/logs/go_services/$key.stderr.log。" }
+            Test-Tcp $entry.Port
+        } 60
+        Save-LocalCommandContract $service $entry.Pid $key
+    }
 }
 try {
     $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($serverRoot.ToLowerInvariant())))
@@ -605,10 +675,11 @@ try {
         $goRecords = Repair-PidRecords 'go_services.pid.json'
         $cppRecords = Repair-PidRecords 'cpp_nodes.pid.json' -Cpp
         $running = @(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($serverRoot + '\',[StringComparison]::OrdinalIgnoreCase) })
+        $goTrackedPids = @($goRecords.Values | ForEach-Object { if ($_ -is [System.Collections.IDictionary]) { [int]$_.Pid } else { [int]$_ } })
         foreach ($item in $running) {
             Assert-RunningCommandContract $item
             $name = [IO.Path]::GetFileNameWithoutExtension($item.Name)
-            if ($name -in $services -and -not $goRecords.ContainsKey($name)) { throw "$name 正在运行但缺少默认实例记录，请检查 run/pids。" }
+            if ($name -in $services -and -not ($goTrackedPids -contains [int]$item.ProcessId)) { throw "$name 正在运行但缺少有效实例记录，请检查 run/pids。" }
             if ($name -in @('gate','scene','battle') -and -not ($cppRecords.Values -contains $item.ProcessId)) { throw "$name 正在运行但缺少有效记录，请检查 run/pids。" }
         }
         Initialize-LocalKafkaTopics $kafkaContract $compose
@@ -618,7 +689,8 @@ try {
         # 新号都落这里(go/login/etc/login.yaml 的 Placement Region 0 / StorageShards 1)；zone 库已退役
         # (docs/design/player-data-tidb-scaling-plan.md §7.2 A17c)。下一步的写者启动目录会核对它与 login 的 Placement 恰好一致。
         if ([string]::IsNullOrWhiteSpace($env:DB_ALLOWED_DATABASES) -and [string]::IsNullOrWhiteSpace($env:MMORPG_DB_ALLOWED_DATABASES)) { $env:MMORPG_DB_ALLOWED_DATABASES = 'player_store_1000000_db' }
-        Invoke-Dev 'sql-boot-catalog' @('-Command','sql-boot-catalog-local','-GoServices',((@($services | Where-Object { $_ -notin $skippedServices }) + 'gateway') -join ','))
+        $sqlBootExtraArgs = if ($isMultiZone) { @('-Zones',($Zones -join ','),'-ZoneScopedServices',($zoneScopedGoServices -join ','),'-IncludeLocalGateway') } else { @() }
+        Invoke-Dev 'sql-boot-catalog' (@('-Command','sql-boot-catalog-local','-GoServices',((@($services | Where-Object { $_ -notin $skippedServices }) + 'gateway') -join ',')) + $sqlBootExtraArgs)
         $sqlBootRoot = [IO.Path]::GetFullPath((Join-Path $serverRoot 'run/secrets/sql-boot-local'))
         $sqlBootSummary = Get-Content -LiteralPath (Join-Path $sqlBootRoot 'last-run.json') -Raw | ConvertFrom-Json
         $env:MMORPG_SQL_BOOT_CATALOG = $sqlBootSummary.catalog
@@ -629,7 +701,7 @@ try {
             }
         }
         Start-LocalGoServices @('db','data_service')
-        Write-Step '4/6 Start zone 1 Kafka consumers and battle server'
+        Write-Step "4/6 Start zone [$($Zones -join ',')] Kafka consumers and battle server"
         $env:PATH = (Join-Path $serverRoot 'third_party/protobuf/install_vs2026_dbg/bin') + ';' + $oldPath
         $env:RPC_PORT = $null
         # 路由模式翻转落在部署层（C++ 默认值不改）：gate 启动时读一次 GATE_CLIENT_RPC_ROUTER 并缓存，
@@ -661,13 +733,25 @@ try {
         } else {
             Write-Host '  gate routing mode: GATE_CLIENT_RPC_ROUTER=0 (direct mode: chat / guild / friend / trade / mail / rank are unreachable; battle still uses direct battle connections)' -ForegroundColor Yellow
         }
-        Invoke-Dev 'gate' @('-Command','cpp-node-start','-CppNodes','gate','-GateCount','1','-SceneCount','0','-BattleCount','0','-Zone','1','-NodeIp','loopback')
-        Assert-NodeStartup 'gate'
-        Invoke-Dev 'scene' @('-Command','cpp-node-start','-CppNodes','scene','-GateCount','0','-SceneCount','1','-BattleCount','0','-Zone','1','-NodeIp','loopback')
-        Assert-NodeStartup 'scene'
-        Wait-LocalNode 'gate'
-        Wait-LocalNode 'scene'
-        # battle 和 scene 的自动端口基址相同，本机必须为 battle 指定独立端口。
+        $zoneIndex = 0
+        foreach ($z in $Zones) {
+            # 多区同机启动时各区 C++ 节点只 watch 本区 etcd 前缀，显式分配互不冲突的 RPC_PORT（gate: 10000+i，scene: 20000+i），
+            # 避免跨区默认都抢 10000/20000 导致 etcd 端口 CAS 死循环；同时避开全局 battle 的 20010。
+            $env:RPC_PORT = if ($isMultiZone) { [string](10000 + $zoneIndex) } else { $null }
+            Invoke-Dev "gate-z$z" @('-Command','cpp-node-start','-CppNodes','gate','-GateCount','1','-SceneCount','0','-BattleCount','0','-Zone',([string]$z),'-NodeIp','loopback')
+            Assert-NodeStartup 'gate' $z
+            $env:RPC_PORT = if ($isMultiZone) { [string](20000 + $zoneIndex) } else { $null }
+            Invoke-Dev "scene-z$z" @('-Command','cpp-node-start','-CppNodes','scene','-GateCount','0','-SceneCount','1','-BattleCount','0','-Zone',([string]$z),'-NodeIp','loopback')
+            Assert-NodeStartup 'scene' $z
+            $zoneIndex++
+        }
+        $env:RPC_PORT = $null
+        foreach ($z in $Zones) {
+            Wait-LocalNode 'gate' $z
+            Wait-LocalNode 'scene' $z
+        }
+        # battle 为全局战斗池（仅启动 1 份，供全部区共享）；和 scene 的自动端口基址相同，本机必须为 battle 指定独立端口。
+        $battleZone = $Zones[0]
         $env:RPC_PORT = '20010'
         # 匹配服的地域探测只使用显式 client_endpoint，本机也须发布可达的战斗直连地址。
         $battleClientEnvironment = @{}
@@ -681,12 +765,12 @@ try {
                 $env:CLIENT_ENDPOINT_PORT = '20010'
                 $env:CLIENT_ENDPOINT_REQUIRED = '1'
             }
-            Invoke-Dev 'battle' @('-Command','cpp-node-start','-CppNodes','battle','-GateCount','0','-SceneCount','0','-BattleCount','1','-Zone','1','-NodeIp','loopback')
+            Invoke-Dev 'battle' @('-Command','cpp-node-start','-CppNodes','battle','-GateCount','0','-SceneCount','0','-BattleCount','1','-Zone',([string]$battleZone),'-NodeIp','loopback')
         } finally {
             foreach ($key in $battleClientEnvironment.Keys) { [Environment]::SetEnvironmentVariable($key, $battleClientEnvironment[$key], 'Process') }
         }
-        Assert-NodeStartup 'battle'
-        Wait-LocalNode 'battle'
+        Assert-NodeStartup 'battle' $battleZone
+        Wait-LocalNode 'battle' $battleZone
         Write-Step '5/6 Start login, match, chat, guild services and game gateway'
         # 所有第 5 步 Go 服务合并入同一批次，由 go_services.ps1 按 Tier 分阶段并行拉起：
         # Tier 1（client_rpc_router / scene_manager / chat / guild / trade / friend / player_inbox / mail / rank）彼此无阻塞依赖，同批并行；
@@ -715,8 +799,15 @@ try {
         Wait-Ready 'Gateway health check' { try { (Invoke-RestMethod "$gatewayUrl/actuator/health" -TimeoutSec 5).status -eq 'UP' } catch { $false } }
         Save-GatewayPid $jar.FullName
         Write-Step '6/6 Check zone entry'
-        Wait-Ready 'Zone 1 open' { try { @((Invoke-RestMethod "$gatewayUrl/api/server-list" -TimeoutSec 5).zones | Where-Object { $_.zone_id -eq 1 -and $_.status -eq 'OPEN' }).Count -gt 0 } catch { $false } }
-        Write-Host "`nServer started. Gateway: $gatewayUrl; select zone 1." -ForegroundColor Green
+        $zonesLabel = ($Zones -join ',')
+        Wait-Ready "Zones [$zonesLabel] open" {
+            try {
+                $serverList = Invoke-RestMethod "$gatewayUrl/api/server-list" -TimeoutSec 5
+                $openIds = @($serverList.zones | Where-Object { $_.status -eq 'OPEN' } | ForEach-Object { [int]$_.zone_id })
+                return (@($Zones | Where-Object { $_ -notin $openIds }).Count -eq 0)
+            } catch { $false }
+        }
+        Write-Host "`nServer started. Gateway: $gatewayUrl; open zones: $zonesLabel." -ForegroundColor Green
         if ($OpenClient) {
             $existingClient = Get-Process -Name 'mmorpg' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $ClientPath }
             if (-not $existingClient) {

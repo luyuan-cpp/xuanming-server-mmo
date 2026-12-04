@@ -107,7 +107,7 @@
   },
   {
    "id": 16,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/palace-gallery/palace-gallery-20261129-v001/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/palace-gallery/palace-gallery-hd4-20261202-v001/scene.bin",
    "spawn_x": 58.25,
    "spawn_y": 100.25,
    "spawn_z": 0.0
@@ -162,13 +162,6 @@
    "spawn_z": 0.0
   },
   {
-   "id": 19003,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map19003/pc19003-hd8-20261128/scene.bin",
-   "spawn_x": 51.25,
-   "spawn_y": 125.0,
-   "spawn_z": 0.0
-  },
-  {
    "id": 19002,
    "nav_bin_file": "data/scene_nav_bin/current_maps/map19002/pc19002-hd8-20261128/scene.bin",
    "spawn_x": 117.5,
@@ -177,7 +170,7 @@
   },
   {
    "id": 8100,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map08100/pc08100-hd8-20261128/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map08100/pc08100-hd4x-20261202/scene.bin",
    "spawn_x": 47.5,
    "spawn_y": 102.5,
    "spawn_z": 0.0
@@ -191,7 +184,7 @@
   },
   {
    "id": 19000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map19000/pc19000-hd8-20261128/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map19000/pc19000-hd4x-20261202-v001/scene.bin",
    "spawn_x": 87.75,
    "spawn_y": 75.25,
    "spawn_z": 0.0
@@ -212,7 +205,7 @@
   },
   {
    "id": 23,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/beihai-beach/beihai-beach-20261128-v001/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/beihai-beach/beihai-beach-hd4x-20261202-v001/scene.bin",
    "spawn_x": 78.25,
    "spawn_y": 58.25,
    "spawn_z": 0.0
@@ -240,7 +233,7 @@
   },
   {
    "id": 1007,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map01007/pc01007-hd8-20261128/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map01007/pc01007-hd8x-2048-20261202/scene.bin",
    "spawn_x": 64.0,
    "spawn_y": 112.1875,
    "spawn_z": 0.0
@@ -254,14 +247,14 @@
   },
   {
    "id": 15000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map15000/pc15000-hd4x-20261128/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map15000/pc15000-spring-393-7680x9192-20261202/scene.bin",
    "spawn_x": 42.5,
    "spawn_y": 32.0,
    "spawn_z": 0.0
   },
   {
    "id": 23007,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map23007/pc23007-hd8-20261128-v002/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map23007/pc23007-hd4x-v003-495-492/scene.bin",
    "spawn_x": 75.625,
    "spawn_y": 108.75,
    "spawn_z": 0.0
@@ -289,7 +282,7 @@
   },
   {
    "id": 4000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map04000/pc04000-hd-20261128-v001/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map04000/pc04000-hd4x-20261202-v001/scene.bin",
    "spawn_x": 160.0,
    "spawn_y": 112.0,
    "spawn_z": 0.0
@@ -331,7 +324,7 @@
   },
   {
    "id": 28,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/wulong-cavern/map20-wulong-hd-20261128-v002/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/wulong-cavern/map20-wulong-hd-20261202-v003/scene.bin",
    "spawn_x": 56.0,
    "spawn_y": 78.0,
    "spawn_z": 0.0

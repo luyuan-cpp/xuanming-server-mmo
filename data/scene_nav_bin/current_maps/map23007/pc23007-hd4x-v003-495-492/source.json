@@ -1,0 +1,60 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 256.0,
+    "height": 320.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 7.5,
+    "width": 250.0,
+    "height": 312.5
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 16000,
+    "height": 20000
+  },
+  "referenceWidth": 8000,
+  "referenceHeight": 10000,
+  "walkmaskColumns": 512,
+  "walkmaskRows": 640,
+  "spawnWorld": {
+    "x": 108.75,
+    "y": 0.0,
+    "z": 75.625
+  },
+  "schemaVersion": 2,
+  "key": "map23007",
+  "sceneId": 23007,
+  "name": "地图 23007",
+  "revision": "pc23007-hd4x-v003-495-492",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map23007/pc23007-hd4x-v003-495-492/spring/454668a506250b74a0f40d84a286f1c920ffbcfacf5f028fabcb72609f2c032d/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 1024,
+    "height": 1280
+  },
+  "layoutSha256": "454668a506250b74a0f40d84a286f1c920ffbcfacf5f028fabcb72609f2c032d",
+  "layoutDerivation": "delivery-runtime-layout-1024x1280-rgb",
+  "sourceMasterPath": "designs/pc-23007-hd4x-20261202-v003/art/master-495.png",
+  "sourceMasterSha256": "92b5703696315ba0d39a9b4f80319d367f82032d3a3c4030083174ea968f90b8",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc23007-hd4x-v003-495-492/navigation-plan.json",
+  "navigationPlanSha256": "de4211db6ebf943aec01d834fcae75123917d506c2dafd36c21fced3fd033650",
+  "navigationSha256": "e5f31bfdc84b6c7086fd9d1ecd5c7178586f7682d127cb4cb38c6ed1fd099ca3",
+  "walkmaskSha256": "6a2bcf9c88edf045bcd5c0c84c57b6a36bd354ebe1745557e64e3ddd71c25f89",
+  "walkmaskPackedSha256": "119975ae4f9ef1c47b1ddbaabfa38b7a39d7da6b072d8f449d19267f7d272443",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 44545,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false,
+  "sourceImageWorkingTreeDelivery": true,
+  "remoteLfsReadbackVerified": false
+}

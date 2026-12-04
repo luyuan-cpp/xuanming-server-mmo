@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "planSha256": "8aba46ba590104e54bd9926d1fca47e8f654f493fe34fbf1ce4d37da4f2eb317",
-  "navigationPlanSha256": "8aba46ba590104e54bd9926d1fca47e8f654f493fe34fbf1ce4d37da4f2eb317",
+  "planSha256": "a3b46a448d9dad37475edadfc5bceed80d0f0e972786620a0ab6bfc550ff9128",
+  "navigationPlanSha256": "a3b46a448d9dad37475edadfc5bceed80d0f0e972786620a0ab6bfc550ff9128",
   "source": {
     "worldRect": {
       "x": 0.0,
@@ -145,5 +145,6 @@
     "maskBytes": 13824,
     "engineAccepted": false,
     "serverNavigationPublished": true
-  }
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/pc08000-map14-courtyard-hd-v001/navigation-plan.json"
 }

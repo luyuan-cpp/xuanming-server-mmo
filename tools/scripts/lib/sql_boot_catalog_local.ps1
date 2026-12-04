@@ -30,8 +30,8 @@ param(
     [string]$Endpoint = '',
     # auto = 问服务器自己是什么。mysql 用 LOCK_TOUCH,tidb 用 SELECT_ONLY(player-data-tidb-scaling-plan.md §9.3)。
     [ValidateSet('auto', 'mysql', 'tidb')][string]$Backend = 'auto',
-    # 多区一次生成。空 = 单区。存档库按地域分、和区无关(A17c),多区与单区用同一份存档库清单(go/login 的 Placement)。
-    [int[]]$Zones = @(),
+    # 多区一次生成。空 = 单区。支持数组或逗号串（兼容 pwsh -File -Zones "1,2,3"）。存档库按地域分、和区无关(A17c),多区与单区用同一份存档库清单(go/login 的 Placement)。
+    [string[]]$Zones = @(),
     # 'name=N,name=N' 或 hashtable,同 go_services.ps1 -Counts。
     [object]$Counts = @{},
     [int]$PortStride = 1,
@@ -47,7 +47,11 @@ param(
     [string]$LockQualificationSha256 = '',
     [ValidateSet('', 'create', 'open-boot', 'migrate', 'close')][string]$JavaFixtureAction = '',
     [string]$JavaFixtureRequestFile = '',
-    [string]$JavaFixtureRequestSha256 = ''
+    [string]$JavaFixtureRequestSha256 = '',
+    # 本机多区混合拓扑（仅与 -Zones 配合）：列出按区启动的 Go 服务（其余 Go 服务按全局单实例规划），
+    # -IncludeLocalGateway 允许在混合多区下签发本机单副本 gateway 授权并补齐 zone_config 行。
+    [string[]]$ZoneScopedServices = @(),
+    [switch]$IncludeLocalGateway
 )
 
 . (Join-Path $PSScriptRoot 'release_common.ps1')
@@ -878,7 +882,7 @@ function Resolve-LocalSqlBootTool {
 
 # 建库与 deploy/mysql-init 同口径:已有卷不会重跑 initdb,这里幂等补齐。gateway 的表同样补,脚本本身可重复执行。
 function Initialize-LocalSqlBootDatabases {
-    param([Parameter(Mandatory)]$Settings, [Parameter(Mandatory)][string]$RepoRoot, [string[]]$Requested = @())
+    param([Parameter(Mandatory)]$Settings, [Parameter(Mandatory)][string]$RepoRoot, [string[]]$Requested = @(), [int[]]$Zones = @())
     $chunks = [Collections.Generic.List[string]]::new()
     $statements = foreach ($schema in $Settings.LogicalDatabases) {
         $identifier = ConvertTo-AuthoritySqlIdentifier $schema
@@ -890,6 +894,14 @@ function Initialize-LocalSqlBootDatabases {
     if ('gateway' -cin $Requested -or 'login' -cin $Requested) {
         $gatewayTables = [IO.File]::ReadAllText((Join-Path $RepoRoot 'deploy/mysql-init/gateway_tables.sql'))
         $chunks.Add($gatewayTables)
+        if ('gateway' -cin $Requested -and $Zones.Count -gt 0) {
+            # 全新本机库只由 gateway_tables.sql 预置了 zone-1；混合多区启动幂等补齐缺失区的默认行，不覆盖既有配置。
+            $zoneSeedLines = foreach ($z in $Zones) {
+                $recommended = if ($z -eq $Zones[0]) { 1 } else { 0 }
+                "INSERT IGNORE INTO mmorpg.zone_config (zone_id, name, manual_status, capacity, recommended, sort_order) VALUES ($z, 'zone-$z', 0, 45000, $recommended, $z);"
+            }
+            $chunks.Add(($zoneSeedLines -join "`n"))
+        }
         if ('gateway' -cin $Requested -and $Settings.PSObject.Properties['JavaDatabases'] -and $Settings.JavaDatabases.gateway -cne 'mmorpg') {
             if ([regex]::Matches($gatewayTables, '(?m)^USE mmorpg;\r?$').Count -ne 1) { throw 'gateway正式DDL的数据库选择形状改变。' }
             $identifier = ConvertTo-AuthoritySqlIdentifier $Settings.JavaDatabases.gateway
@@ -1628,6 +1640,7 @@ function ConvertTo-LocalSqlBootZoneOffsets {
 }
 
 # 多区实例清单:每区问一次 go_services plan-instances,各写各的文件。这里只合并,任何一区失败都整批失败。
+# 传入 -ZoneScopedServices 时走本机混合多区模式:非按区服务只规划一次全局实例(Zone=0),按区服务每区规划一次并带 -SharedDataService。
 function Get-LocalSqlBootMultiZonePlan {
     param(
         [Parameter(Mandatory)]$Settings,
@@ -1638,21 +1651,39 @@ function Get-LocalSqlBootMultiZonePlan {
         [int]$PortStride = 1,
         [int]$ZonePortShift = 1000,
         [hashtable]$ZonePortOffsets = @{},
-        [Parameter(Mandatory)][string]$WorkDirectory
+        [Parameter(Mandatory)][string]$WorkDirectory,
+        [string[]]$ZoneScopedServices = @()
     )
     $instances = [Collections.Generic.List[object]]::new()
     $launcher = [IO.Path]::GetFullPath((Join-Path $RepoRoot 'tools/scripts/go_services.ps1'))
-    foreach ($zone in $Zones) {
-        $planFile = Join-Path $WorkDirectory "instance-plan.z$zone.json"
-        $arguments = @('-NoProfile', '-NonInteractive', '-File', $launcher, '-Command', 'plan-instances', '-Services', ($Services -join ','), '-InstancePlanOutput', $planFile, '-Zone', [string]$zone, '-ZonePortShift', [string]$ZonePortShift, '-PortStride', [string]$PortStride)
-        if ($Counts) { $arguments += @('-Counts', $Counts) }
-        if ($ZonePortOffsets.ContainsKey($zone)) { $arguments += @('-ZonePortOffset', [string]$ZonePortOffsets[$zone]) }
-        if ($Settings.Backend -ceq 'mysql') { $arguments += '-LocalMySQL' }
-        $result = Invoke-LocalSqlBootProcess -FilePath (Join-Path $PSHOME 'pwsh.exe') -Arguments $arguments -TimeoutSeconds 120
-        if ($result.Code -ne 0) { throw "go_services plan-instances failed for zone $zone (exit code $($result.Code)): $(ConvertTo-LocalSqlBootSafeText -Text ([string]$result.Err + [string]$result.Out))" }
-        foreach ($item in @(Get-Content -LiteralPath $planFile -Raw | ConvertFrom-Json)) {
-            $item | Add-Member -NotePropertyName Zone -NotePropertyValue $zone
+    $hybrid = $ZoneScopedServices.Count -gt 0
+    $globalServices = if ($hybrid) { @($Services | Where-Object { $_ -cnotin $ZoneScopedServices }) } else { @() }
+    $zoneServices = if ($hybrid) { @($Services | Where-Object { $_ -cin $ZoneScopedServices }) } else { @($Services) }
+    if ($globalServices.Count -gt 0) {
+        $globalPlanFile = Join-Path $WorkDirectory 'instance-plan.global.json'
+        $globalArgs = @('-NoProfile', '-NonInteractive', '-File', $launcher, '-Command', 'plan-instances', '-Services', ($globalServices -join ','), '-InstancePlanOutput', $globalPlanFile)
+        if ($Settings.Backend -ceq 'mysql') { $globalArgs += '-LocalMySQL' }
+        $result = Invoke-LocalSqlBootProcess -FilePath (Join-Path $PSHOME 'pwsh.exe') -Arguments $globalArgs -TimeoutSeconds 120
+        if ($result.Code -ne 0) { throw "go_services plan-instances failed for global services (exit code $($result.Code)): $(ConvertTo-LocalSqlBootSafeText -Text ([string]$result.Err + [string]$result.Out))" }
+        foreach ($item in @(Get-Content -LiteralPath $globalPlanFile -Raw | ConvertFrom-Json)) {
+            $item | Add-Member -NotePropertyName Zone -NotePropertyValue 0
             $instances.Add($item)
+        }
+    }
+    if ($zoneServices.Count -gt 0) {
+        foreach ($zone in $Zones) {
+            $planFile = Join-Path $WorkDirectory "instance-plan.z$zone.json"
+            $arguments = @('-NoProfile', '-NonInteractive', '-File', $launcher, '-Command', 'plan-instances', '-Services', ($zoneServices -join ','), '-InstancePlanOutput', $planFile, '-Zone', [string]$zone, '-ZonePortShift', [string]$ZonePortShift, '-PortStride', [string]$PortStride)
+            if ($hybrid) { $arguments += '-SharedDataService' }
+            if ($Counts) { $arguments += @('-Counts', $Counts) }
+            if ($ZonePortOffsets.ContainsKey($zone)) { $arguments += @('-ZonePortOffset', [string]$ZonePortOffsets[$zone]) }
+            if ($Settings.Backend -ceq 'mysql') { $arguments += '-LocalMySQL' }
+            $result = Invoke-LocalSqlBootProcess -FilePath (Join-Path $PSHOME 'pwsh.exe') -Arguments $arguments -TimeoutSeconds 120
+            if ($result.Code -ne 0) { throw "go_services plan-instances failed for zone $zone (exit code $($result.Code)): $(ConvertTo-LocalSqlBootSafeText -Text ([string]$result.Err + [string]$result.Out))" }
+            foreach ($item in @(Get-Content -LiteralPath $planFile -Raw | ConvertFrom-Json)) {
+                $item | Add-Member -NotePropertyName Zone -NotePropertyValue $zone
+                $instances.Add($item)
+            }
         }
     }
     return $instances.ToArray()
@@ -1665,6 +1696,7 @@ function Assert-LocalSqlBootMergedPlan {
     $writers = @(Get-LocalSqlBootWriterServices | Where-Object { $_ -cne 'gateway' })
     $known = $writers + @(Get-LocalSqlBootNonWriterServices) + @('gateway','mall')
     $derivedRoot = [IO.Path]::GetFullPath((Join-Path $RepoRoot 'run/etc/go_services')) + [IO.Path]::DirectorySeparatorChar
+    $goSourceRoot = [IO.Path]::GetFullPath((Join-Path $RepoRoot 'go')) + [IO.Path]::DirectorySeparatorChar
     $keys = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     $ports = @{}
     $accounts = @{}
@@ -1673,6 +1705,16 @@ function Assert-LocalSqlBootMergedPlan {
         if (-not $keys.Add($key)) { throw "Instance $key appears twice in the merged plan." }
         if ([string]$instance.Service -cnotin $known) { throw "Instance $key has an unknown service." }
         $claimed = [Collections.Generic.List[int]]::new()
+        $isLocalGateway = $instance.PSObject.Properties['LocalGateway'] -and $instance.LocalGateway
+        if ($isLocalGateway) {
+            if ($instance.Service -cne 'gateway') { throw 'LocalGateway 标记只允许用于单副本本机 gateway。' }
+            if (-not $instance.Running) {
+                $account = New-LocalSqlBootAccountName -BootId $BootId -InstanceKey $key
+                if ($accounts.ContainsKey($account)) { throw "Instances $($accounts[$account]) and $key map to the same SQL account name." }
+                $accounts[$account] = $key
+            }
+            continue
+        }
         $claimed.Add([int]$instance.Port)
         if ($instance.PSObject.Properties['Java'] -and $instance.Java) {
             # Java源配置尚未含本boot端口；私有派生由New-LocalSqlBootJavaConfig一次生成。
@@ -1683,10 +1725,16 @@ function Assert-LocalSqlBootMergedPlan {
             $accounts[$account] = $key
         } elseif (-not $instance.Running) {
             $config = [string]$instance.ConfigPath
-            if (-not [IO.Path]::IsPathRooted($config) -or -not ([IO.Path]::GetFullPath($config)).StartsWith($derivedRoot, [StringComparison]::OrdinalIgnoreCase)) { throw "Instance $key has a config outside run/etc/go_services." }
+            $isGlobalInstance = $instance.PSObject.Properties['Zone'] -and [long]$instance.Zone -le 0
+            $fullConfig = if ([IO.Path]::IsPathRooted($config)) { [IO.Path]::GetFullPath($config) } else { '' }
+            if ($isGlobalInstance) {
+                if (-not $fullConfig -or (-not $fullConfig.StartsWith($derivedRoot, [StringComparison]::OrdinalIgnoreCase) -and -not $fullConfig.StartsWith($goSourceRoot, [StringComparison]::OrdinalIgnoreCase))) { throw "Instance $key has a config outside run/etc/go_services or go/." }
+            } else {
+                if (-not $fullConfig -or -not $fullConfig.StartsWith($derivedRoot, [StringComparison]::OrdinalIgnoreCase)) { throw "Instance $key has a config outside run/etc/go_services." }
+            }
             $listen = [string](Get-YamlScalar -Path $config -KeyPath 'ListenOn').Value
             if ($listen -notmatch ':(?<port>[0-9]+)\z' -or [int]$Matches.port -ne [int]$instance.Port) { throw "Instance ${key}: ListenOn in its config does not match the planned port $($instance.Port)." }
-            if ((Get-InstanceConfigZoneId -ConfigPath $config) -ne [long]$instance.Zone) { throw "Instance ${key}: its config does not carry zone $($instance.Zone)." }
+            if (-not $isGlobalInstance -and (Get-InstanceConfigZoneId -ConfigPath $config) -ne [long]$instance.Zone) { throw "Instance ${key}: its config does not carry zone $($instance.Zone)." }
             $metrics = [string](Get-YamlScalar -Path $config -KeyPath 'MetricsListenAddr').Value
             if ($metrics -match ':(?<port>[0-9]+)\z') { $claimed.Add([int]$Matches.port) }
             if ([string]$instance.Service -cin $writers) {
@@ -1721,7 +1769,7 @@ function New-LocalSqlBootCatalog {
         [string]$Endpoint = '',
         [ValidateSet('auto', 'mysql', 'tidb')][string]$Backend = 'auto',
         # 多区一次生成:一次给全部目标区,内部按区规划、合并校验,只发布一份目录。不能循环调用本函数,每次调用都会替换目录。
-        [int[]]$Zones = @(),
+        [string[]]$Zones = @(),
         $Counts = @{},
         [int]$PortStride = 1,
         [int]$ZonePortShift = 1000,
@@ -1731,10 +1779,19 @@ function New-LocalSqlBootCatalog {
         [string]$PhysicalAuthorityFile = '',
         [string]$PhysicalAuthoritySha256 = '',
         [string]$LockQualificationFile = '',
-        [string]$LockQualificationSha256 = ''
+        [string]$LockQualificationSha256 = '',
+        [string[]]$ZoneScopedServices = @(),
+        [switch]$IncludeLocalGateway
     )
     if (-not $IsWindows) { throw 'sql-boot-catalog-local only supports Windows hosts.' }
     $repo = [IO.Path]::GetFullPath($RepoRoot)
+    [int[]]$Zones = @($Zones | ForEach-Object { ([string]$_) -split '[,;]' } | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' } | ForEach-Object {
+        $parsedZone = 0
+        if (-not [int]::TryParse($_, [Globalization.NumberStyles]::Integer, [Globalization.CultureInfo]::InvariantCulture, [ref]$parsedZone)) {
+            throw '-Zones must be distinct positive zone ids.'
+        }
+        $parsedZone
+    })
     $javaInstances = @()
     if ($JavaInstancePlanPath -or $JavaInstancePlanSha256) {
         if (-not $JavaInstancePlanPath -or -not $JavaInstancePlanSha256 -or $Zones.Count -ne 2) { throw '四Java计划必须同时给路径/SHA及两个明确zone。' }
@@ -1744,17 +1801,29 @@ function New-LocalSqlBootCatalog {
     if ($javaInstances.Count -gt 0) { $requested = @($requested | Where-Object { $_ -cne 'gateway' }) + @('gateway','mall') }
     $countsArgument = ConvertTo-LocalSqlBootCountsArgument -Counts $Counts
     $multiZone = $Zones.Count -gt 0
+    $zoneScopedExpanded = @($ZoneScopedServices | ForEach-Object { ([string]$_) -split '[,;]' } | Where-Object { $_ -ne '' } | Select-Object -Unique)
+    $hybridMultiZone = $multiZone -and ($zoneScopedExpanded.Count -gt 0 -or $IncludeLocalGateway)
+    if (($zoneScopedExpanded.Count -gt 0 -or $IncludeLocalGateway) -and -not $multiZone) { throw '-ZoneScopedServices and -IncludeLocalGateway require -Zones.' }
+    if ($javaInstances.Count -gt 0 -and ($zoneScopedExpanded.Count -gt 0 -or $IncludeLocalGateway)) { throw '-ZoneScopedServices and -IncludeLocalGateway cannot be combined with -JavaInstancePlanPath.' }
+    if ($zoneScopedExpanded.Count -gt 0) {
+        $knownGo = @(Get-LocalSqlBootWriterServices | Where-Object { $_ -cne 'gateway' }) + @(Get-LocalSqlBootNonWriterServices)
+        foreach ($zsvc in $zoneScopedExpanded) {
+            if ($zsvc -cnotin $knownGo) { throw "Unknown zone-scoped Go service '$zsvc'." }
+        }
+    }
     $planServices = @()
     $zoneOffsets = @{}
     if ($multiZone) {
         if (@($Zones | Where-Object { $_ -lt 1 }).Count -gt 0 -or @($Zones | Select-Object -Unique).Count -ne $Zones.Count) { throw '-Zones must be distinct positive zone ids.' }
-        # 没有显式R Java计划时保持原Go目录形状；有计划时同一批追加四个全局副本。
-        if ($javaInstances.Count -eq 0 -and @($Services | ForEach-Object { ([string]$_) -split '[,;]' }) -ccontains 'gateway') { throw 'Multi-zone gateway requires an explicit R Java instance plan.' }
-        if ($javaInstances.Count -eq 0) { $requested = @($requested | Where-Object { $_ -cne 'gateway' }) }
+        # 没有显式R Java计划且未开启本机单网关混合多区时保持原Go目录形状；有计划时同一批追加四个全局副本。
+        if ($javaInstances.Count -eq 0 -and -not $IncludeLocalGateway -and @($Services | ForEach-Object { ([string]$_) -split '[,;]' }) -ccontains 'gateway') { throw 'Multi-zone gateway requires an explicit R Java instance plan.' }
+        if ($javaInstances.Count -eq 0 -and -not $IncludeLocalGateway) { $requested = @($requested | Where-Object { $_ -cne 'gateway' }) }
         $zoneOffsets = ConvertTo-LocalSqlBootZoneOffsets -Raw $ZonePortOffsets -Zones $Zones
-        # 没点名时把不碰 SQL 的 Go 服务也算进计划:它们和写者抢同一批端口。目录只发写者。
+        # 没点名时把不碰 SQL 的 Go 服务也算进计划:它们和写者抢同一批端口。混合多区模式保留显式传入的非写者一并核端口。目录只发写者。
         $goRequested = @($requested | Where-Object { $_ -cnotin @('gateway','mall') })
-        $planServices = if (@($Services).Count -eq 0) { $goRequested + @(Get-LocalSqlBootNonWriterServices) } else { $goRequested }
+        $expandedInput = @($Services | ForEach-Object { ([string]$_) -split '[,;]' } | Where-Object { $_ -ne '' })
+        $nonWritersInInput = @(Get-LocalSqlBootNonWriterServices | Where-Object { $_ -cin $expandedInput })
+        $planServices = if (@($Services).Count -eq 0) { $goRequested + @(Get-LocalSqlBootNonWriterServices) } elseif ($hybridMultiZone) { $goRequested + $nonWritersInInput } else { $goRequested }
     } elseif ($countsArgument -or $PortStride -ne 1 -or @($ZonePortOffsets).Count -gt 0) {
         throw '-Counts, -PortStride and -ZonePortOffsets only apply with -Zones.'
     }
@@ -1796,18 +1865,21 @@ function New-LocalSqlBootCatalog {
         # 多区:计划和校验先于任何 DDL。
         $mergedPlan = @()
         if ($multiZone) {
-            $mergedPlan = @(Get-LocalSqlBootMultiZonePlan -Settings $settings -RepoRoot $repo -Services $planServices -Zones $Zones -Counts $countsArgument -PortStride $PortStride -ZonePortShift $ZonePortShift -ZonePortOffsets $zoneOffsets -WorkDirectory $bootRoot) + $javaInstances
+            $mergedPlan = @(Get-LocalSqlBootMultiZonePlan -Settings $settings -RepoRoot $repo -Services $planServices -Zones $Zones -Counts $countsArgument -PortStride $PortStride -ZonePortShift $ZonePortShift -ZonePortOffsets $zoneOffsets -WorkDirectory $bootRoot -ZoneScopedServices $zoneScopedExpanded) + $javaInstances
+            if ($IncludeLocalGateway -and 'gateway' -cin $requested) {
+                $mergedPlan += [pscustomobject]@{ InstanceKey = 'gateway'; Service = 'gateway'; Running = (Test-LocalSqlBootGatewayRunning -RepoRoot $repo); Port = 0; ConfigPath = ''; Zone = 0; LocalGateway = $true }
+            }
             Assert-LocalSqlBootMergedPlan -RepoRoot $repo -Instances $mergedPlan -BootId $bootId
         }
 
-        Initialize-LocalSqlBootDatabases -Settings $settings -RepoRoot $repo -Requested $requested
+        Initialize-LocalSqlBootDatabases -Settings $settings -RepoRoot $repo -Requested $requested -Zones $(if ($IncludeLocalGateway) { $Zones } else { @() })
         if ($javaInstances.Count -gt 0) { Initialize-LocalSqlBootMall -Settings $settings -RepoRoot $repo -Database $settings.JavaDatabases.mall }
         $skipped = @(Invoke-LocalSqlBootMigrations -Settings $settings -RepoRoot $repo -Requested $requested -WorkDirectory $schemaWork)
-        # 多区不发半份:哪个服务建表失败都整批失败,不像单区那样跳过可选服务。
-        if ($multiZone -and $skipped.Count -gt 0) { throw "Schema step failed for $($skipped -join ', '); multi-zone mode publishes nothing." }
+        # 纯多区压测模式不发半份:哪个服务建表失败都整批失败;混合本机一键启动模式允许跳过可选服务（与单区 start_game.ps1 同口径）。
+        if ($multiZone -and -not $hybridMultiZone -and $skipped.Count -gt 0) { throw "Schema step failed for $($skipped -join ', '); multi-zone mode publishes nothing." }
         $tablesBySchema = Get-LocalSqlBootTablesBySchema -Settings $settings
 
-        $instances = @(if ($multiZone) { $mergedPlan | Where-Object { $_.Service -cin $requested } } else { Get-LocalSqlBootInstancePlan -Settings $settings -RepoRoot $repo -Requested @($requested | Where-Object { $_ -cnotin $skipped }) -WorkDirectory $bootRoot })
+        $instances = @(if ($multiZone) { $mergedPlan | Where-Object { $_.Service -cin $requested -and $_.Service -cnotin $skipped } } else { Get-LocalSqlBootInstancePlan -Settings $settings -RepoRoot $repo -Requested @($requested | Where-Object { $_ -cnotin $skipped }) -WorkDirectory $bootRoot })
         $pending = @($instances | Where-Object { -not $_.Running })
 
         $accountsPath = Join-Path $root 'runtime-accounts.json'
@@ -2224,5 +2296,5 @@ if ($MyInvocation.InvocationName -ne '.') {
         return
     }
     # 本文件在 tools/scripts/lib,仓库根往上三级,和 sql_boot_catalog_docker.ps1 同一写法。原来只退两级,直接调用时把 tools 当成了仓库根。
-    $null = New-LocalSqlBootCatalog -RepoRoot ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))) -Services $Services -Endpoint $Endpoint -Backend $Backend -Zones $Zones -Counts $Counts -PortStride $PortStride -ZonePortShift $ZonePortShift -ZonePortOffsets $ZonePortOffsets -JavaInstancePlanPath $JavaInstancePlanPath -JavaInstancePlanSha256 $JavaInstancePlanSha256 -PhysicalAuthorityFile $PhysicalAuthorityFile -PhysicalAuthoritySha256 $PhysicalAuthoritySha256 -LockQualificationFile $LockQualificationFile -LockQualificationSha256 $LockQualificationSha256
+    $null = New-LocalSqlBootCatalog -RepoRoot ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))) -Services $Services -Endpoint $Endpoint -Backend $Backend -Zones $Zones -Counts $Counts -PortStride $PortStride -ZonePortShift $ZonePortShift -ZonePortOffsets $ZonePortOffsets -JavaInstancePlanPath $JavaInstancePlanPath -JavaInstancePlanSha256 $JavaInstancePlanSha256 -PhysicalAuthorityFile $PhysicalAuthorityFile -PhysicalAuthoritySha256 $PhysicalAuthoritySha256 -LockQualificationFile $LockQualificationFile -LockQualificationSha256 $LockQualificationSha256 -ZoneScopedServices $ZoneScopedServices -IncludeLocalGateway:$IncludeLocalGateway
 }

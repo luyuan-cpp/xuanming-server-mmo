@@ -38,6 +38,19 @@
    "series_key": "lotus_melody",
    "sort_order": 3,
    "unit_price_diamond": 100
+  },
+  {
+   "bundle_discount_bps": 8500,
+   "completion_badge_name": "名著群英",
+   "desc": "四大名著与东方神话纯 Q 版豪杰齐聚归元城，纯外观收藏系列，零属性加成。",
+   "enabled": 1,
+   "epilogue_body": "暮春的归元城演武场挂起红灯，孙悟空拎着金箍棒跃上石狮，朝台下正拭龙胆枪的赵云笑道：“常山将军，借你一招长虹贯日如何？”\n\n赵云拱手微笑，身旁的武松、哪吒早已跃跃欲试；廊下貂蝉轻摇团扇，铁扇公主、扈三娘与苏妲己正分着新沏的桂花茶，笑看场上枪影棍风。\n\n一壶清茶未凉，诸路名著豪杰已相约次日同游天墉——不问前尘胜负，只求自在同欢。",
+   "epilogue_title": "归元论英雄",
+   "id": 4,
+   "name": "名著豪杰·纯Q集",
+   "series_key": "classics_pure_q_heroes",
+   "sort_order": 4,
+   "unit_price_diamond": 100
   }
  ]
 }

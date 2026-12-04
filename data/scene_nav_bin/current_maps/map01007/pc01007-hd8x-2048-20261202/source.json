@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "key": "map01007",
+  "sceneId": 1007,
+  "name": "地图 01007",
+  "revision": "pc01007-hd8x-2048-20261202",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map01007/pc01007-hd8x-2048-20261202/spring/0d0be393cd570c565a10cc69257de86e00fa7be2afcfdd9b32fd9fe851ab3488/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 3584,
+    "height": 2304
+  },
+  "layoutSha256": "0d0be393cd570c565a10cc69257de86e00fa7be2afcfdd9b32fd9fe851ab3488",
+  "layoutDerivation": "delivered-overview-layout",
+  "worldRect": {
+    "x": 0.0,
+    "y": -1.9547511312217125,
+    "width": 227.04072398190044,
+    "height": 145.9547511312217
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 5.953125,
+    "width": 224.0,
+    "height": 138.046875
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 28288,
+    "height": 17434
+  },
+  "referenceWidth": 10000,
+  "referenceHeight": 6163,
+  "cellSize": 0.5,
+  "walkmaskColumns": 455,
+  "walkmaskRows": 292,
+  "spawnWorld": {
+    "x": 112.1875,
+    "y": 0.0,
+    "z": 64.0
+  },
+  "walkmaskSha256": "b257d7f78dc89335d7c6528c34500c895dd38c4e1b4e70437721754f0fb60830",
+  "walkmaskPackedSha256": "01bfe53d842cc9fe88b9007fffce537555fdd35c0cbebb565f912fb116fa9efe",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 12998,
+  "sourceMasterPath": "designs/pc01007-hd8x/art/spring-183.png",
+  "sourceMasterSha256": "804d091d87d605469639b5c1f4ec5b4a68a793dbdd9557d19a746ea8c23564f2",
+  "sourceMasterBytes": 462729411,
+  "runtimeEngineAcceptance": false,
+  "navigationPlanPath": "Docs/VerificationEvidence/pc01007-hd8x-2048-20261202/navigation-plan.json",
+  "navigationPlanSha256": "708b40714c9e079b07a2b5f64e572cacdd5f8efaee8c363e7c29e53ea034af98",
+  "sourceImageCommit": "b6ef27f1bc1464ec3c1845f32deb02d1a0084874",
+  "navigationSha256": "9a68ee644317b31833bdbcfeb8db8cdcfa44c80b0135954eb40dfea748795759",
+  "navigationStatus": "conservative_visible_ground"
+}

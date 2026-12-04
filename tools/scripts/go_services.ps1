@@ -111,7 +111,11 @@ param(
     [string]$MaintenanceDrainDir = "",
     [string]$MaintenanceDrainSha256 = "",
     # plan-instances 的输出文件(绝对路径),见 Invoke-PlanInstances。
-    [string]$InstancePlanOutput = ""
+    [string]$InstancePlanOutput = "",
+
+    # 多区混合拓扑下(如 start_game.ps1 默认 3 区):保留 DataServiceRpc.Etcd.Key=dataservice.rpc 不加 .z<Zone> 后缀,
+    # 让各区独立部署的 db / scene_manager / login 共享唯一的全局 data_service 实例,其余 zone-scoped 键仍按 .z<Zone> 隔离。
+    [switch]$SharedDataService
 )
 
 $ErrorActionPreference = "Stop"
@@ -408,6 +412,11 @@ function Test-PortExcluded([int]$Port) {
     foreach ($r in (Get-ExcludedPortRanges)) { if ($Port -ge $r[0] -and $Port -le $r[1]) { return $true } }
     return $false
 }
+function Test-PortLocalInfraReserved([int]$Port) {
+    # deploy/docker-compose.yml 的 redis-cluster-0..5 固定监听本机 7000..7005。
+    # 多区位移落入该区间且当前被监听(如 z2_db: 6000+1000=7000)时顺延至首个空闲端口(7006),对等方经 etcd 发现实际端口。
+    return ($Port -ge 7000 -and $Port -le 7005)
+}
 function Get-TcpListenerProcessIds([int]$Port, [object[]]$Listeners = $null) {
     # 通过统一监听快照查询（lib/tcp_listeners.ps1，fail-closed）：查询失败直接抛错，不能误判端口空闲。
     $snapshot = if ($null -ne $Listeners) { $Listeners } else { @(Get-LocalTcpListeners) }
@@ -457,12 +466,15 @@ function Resolve-BindablePort {
         if ($null -eq $listeners) { $listeners = @(Get-LocalTcpListeners) }
         $owners = @(Get-TcpListenerProcessIds $p $listeners)
         if ($planned -or $owners.Count -gt 0) {
-            if ($relocate) { continue }
+            if ($relocate -or (-not $planned -and (Test-PortLocalInfraReserved $p))) {
+                $relocate = $true
+                continue
+            }
             throw "[port] $Label : 原始端口 $Port 已占用 (计划=$($ReservedPorts[$p]), PID=$($owners -join ',')); 请核对实例或配置,不会终止占用进程。"
         }
         $ReservedPorts[$p] = $Label
         if ($p -ne $Port) {
-            Write-Warning "[port] $Label : $Port is in a Windows reserved port range; using $p (derived yaml; peers discover via etcd and are unaffected)"
+            Write-Warning "[port] $Label : $Port is reserved (Windows excluded range or local Redis Cluster 7000-7005); using $p (derived yaml; peers discover via etcd and are unaffected)"
         }
         return $p
     }
@@ -836,7 +848,13 @@ function Resolve-InstanceConfig {
         $keyRegex = [regex]::new('(?m)^(?<lead>\s*Key:\s*)(?<id>[\w.-]+\.rpc)\s*$')
         $content = $keyRegex.Replace(
             $content,
-            { param($m) "$($m.Groups['lead'].Value)$($m.Groups['id'].Value).z$Zone" }
+            { param($m)
+                $id = $m.Groups['id'].Value
+                if ($SharedDataService -and $id -ceq 'dataservice.rpc') {
+                    return "$($m.Groups['lead'].Value)$id"
+                }
+                "$($m.Groups['lead'].Value)$id.z$Zone"
+            }
         )
 
         # Suffix Kafka consumer group IDs so two zones do not race for the

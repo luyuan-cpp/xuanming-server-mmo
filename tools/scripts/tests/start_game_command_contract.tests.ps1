@@ -273,6 +273,29 @@ All configs for topic chat-world-bcast_g2 are:
         Assert-Equal 1 $upCall.Count 'start_game 启动链必须调用 compose up'
         Assert-Equal $true ($ensureCall[0].Extent.EndOffset -lt $upCall[0].Extent.StartOffset) '镜像本地预检必须在 compose up 之前执行'
     }
+    Test-Case '多区 Kafka 命令契约按实例键隔离保存并按服务名与 PID 精确核对' {
+        Write-TestRecords @{}
+        Save-LocalCommandContract 'gate' 101 'z1_gate'
+        Save-LocalCommandContract 'gate' 102 'z2_gate'
+        Save-LocalCommandContract 'gate' 103 'z3_gate'
+        Save-LocalCommandContract 'login' 201 'z1_login'
+        Save-LocalCommandContract 'login' 202 'z2_login'
+        Save-LocalCommandContract 'login' 203 'z3_login'
+        $saved = Get-Content -LiteralPath $recordPath -Raw | ConvertFrom-Json -AsHashtable
+        Assert-Equal 6 $saved.Count '三区 gate 与 login 各自保留独立契约记录不互相覆盖'
+        foreach ($pidValue in @(101, 102, 103)) {
+            Assert-Equal '' (Get-ThrownMessage { Assert-RunningCommandContract ([pscustomobject]@{ Name = 'gate.exe'; ProcessId = $pidValue }) }) "gate PID $pidValue 契约核验通过"
+        }
+        foreach ($pidValue in @(201, 202, 203)) {
+            Assert-Equal '' (Get-ThrownMessage { Assert-RunningCommandContract ([pscustomobject]@{ Name = 'login.exe'; ProcessId = $pidValue }) }) "login PID $pidValue 契约核验通过"
+        }
+        Assert-Match (Get-ThrownMessage { Assert-RunningCommandContract ([pscustomobject]@{ Name = 'scene.exe'; ProcessId = 101 }) }) '不能确认它使用本次 Kafka 契约' '跨服务不得冒用同 PID 契约记录'
+        Assert-Match (Get-ThrownMessage { Assert-RunningCommandContract ([pscustomobject]@{ Name = 'gate.exe'; ProcessId = 999 }) }) '不能确认它使用本次 Kafka 契约' '未登记 PID 的多区实例拒绝复用'
+        $saved['z2_login'].Generation = 1
+        Write-TestRecords $saved
+        Assert-Match (Get-ThrownMessage { Assert-RunningCommandContract ([pscustomobject]@{ Name = 'login.exe'; ProcessId = 202 }) }) '不能确认它使用本次 Kafka 契约' '单区契约代次不匹配立即拒绝'
+        Assert-Equal '' (Get-ThrownMessage { Assert-RunningCommandContract ([pscustomobject]@{ Name = 'login.exe'; ProcessId = 201 }) }) '其他正常区的契约记录不受影响'
+    }
 }
 finally {
     $resolvedRoot = [IO.Path]::GetFullPath($testRoot)

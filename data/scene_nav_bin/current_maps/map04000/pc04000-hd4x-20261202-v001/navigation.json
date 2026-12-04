@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "5b1f28fe90808b6fca7556fa28a871fe5ab24724e228067223f46ffa6d311901",
+  "navigationPlanSha256": "5b1f28fe90808b6fca7556fa28a871fe5ab24724e228067223f46ffa6d311901",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 224.0,
+      "height": 256.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.09375,
+      "y": 0.0,
+      "width": 223.8125,
+      "height": 256.0
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 14336,
+      "height": 16384
+    },
+    "referenceWidth": 7168,
+    "referenceHeight": 8192,
+    "walkmaskColumns": 448,
+    "walkmaskRows": 512,
+    "spawnWorld": {
+      "x": 112.0,
+      "y": 0.0,
+      "z": 160.0
+    }
+  },
+  "stats": {
+    "walkableCells": 63857,
+    "totalCells": 229376,
+    "componentCount": 1,
+    "componentSizes": [
+      63857
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          7168,
+          6144
+        ],
+        "world": {
+          "x": 112.0,
+          "y": 0.0,
+          "z": 160.0
+        },
+        "component": 0
+      },
+      "ne_entry": {
+        "pixel": [
+          10880,
+          640
+        ],
+        "world": {
+          "x": 170.0,
+          "y": 0.0,
+          "z": 246.0
+        },
+        "component": 0
+      },
+      "nw_bend": {
+        "pixel": [
+          4608,
+          4096
+        ],
+        "world": {
+          "x": 72.0,
+          "y": 0.0,
+          "z": 192.0
+        },
+        "component": 0
+      },
+      "upper_meadow": {
+        "pixel": [
+          6656,
+          4096
+        ],
+        "world": {
+          "x": 104.0,
+          "y": 0.0,
+          "z": 192.0
+        },
+        "component": 0
+      },
+      "stone_bridge": {
+        "pixel": [
+          10752,
+          8832
+        ],
+        "world": {
+          "x": 168.0,
+          "y": 0.0,
+          "z": 118.0
+        },
+        "component": 0
+      },
+      "se_bend": {
+        "pixel": [
+          12288,
+          11264
+        ],
+        "world": {
+          "x": 192.0,
+          "y": 0.0,
+          "z": 80.0
+        },
+        "component": 0
+      },
+      "mid_south_meadow": {
+        "pixel": [
+          6656,
+          10752
+        ],
+        "world": {
+          "x": 104.0,
+          "y": 0.0,
+          "z": 88.0
+        },
+        "component": 0
+      },
+      "west_meadow": {
+        "pixel": [
+          3072,
+          11264
+        ],
+        "world": {
+          "x": 48.0,
+          "y": 0.0,
+          "z": 80.0
+        },
+        "component": 0
+      },
+      "south_exit": {
+        "pixel": [
+          7296,
+          15872
+        ],
+        "world": {
+          "x": 114.0,
+          "y": 0.0,
+          "z": 8.0
+        },
+        "component": 0
+      },
+      "se_meadow": {
+        "pixel": [
+          10752,
+          14848
+        ],
+        "world": {
+          "x": 168.0,
+          "y": 0.0,
+          "z": 24.0
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "nw_pond",
+      "upper_right_pond",
+      "mid_right_pond",
+      "creek_west",
+      "central_arch_magenta",
+      "upper_bunny_magenta",
+      "lower_pond",
+      "sw_pond",
+      "se_rack_magenta"
+    ],
+    "connectedRoutes": [
+      [
+        "spawn",
+        "ne_entry"
+      ],
+      [
+        "spawn",
+        "nw_bend"
+      ],
+      [
+        "spawn",
+        "upper_meadow"
+      ],
+      [
+        "spawn",
+        "stone_bridge"
+      ],
+      [
+        "spawn",
+        "mid_south_meadow"
+      ],
+      [
+        "spawn",
+        "west_meadow"
+      ],
+      [
+        "spawn",
+        "se_bend"
+      ],
+      [
+        "spawn",
+        "south_exit"
+      ],
+      [
+        "spawn",
+        "se_meadow"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "spawn",
+        "to": "ne_entry",
+        "gridDistanceWorldUnits": 120.86143571373745
+      },
+      {
+        "from": "spawn",
+        "to": "nw_bend",
+        "gridDistanceWorldUnits": 53.254833995938974
+      },
+      {
+        "from": "spawn",
+        "to": "upper_meadow",
+        "gridDistanceWorldUnits": 35.31370849898474
+      },
+      {
+        "from": "spawn",
+        "to": "stone_bridge",
+        "gridDistanceWorldUnits": 73.3969696196699
+      },
+      {
+        "from": "spawn",
+        "to": "mid_south_meadow",
+        "gridDistanceWorldUnits": 157.7020561473034
+      },
+      {
+        "from": "spawn",
+        "to": "west_meadow",
+        "gridDistanceWorldUnits": 217.01576464628826
+      },
+      {
+        "from": "spawn",
+        "to": "se_bend",
+        "gridDistanceWorldUnits": 113.13708498984792
+      },
+      {
+        "from": "spawn",
+        "to": "south_exit",
+        "gridDistanceWorldUnits": 205.89801564019737
+      },
+      {
+        "from": "spawn",
+        "to": "se_meadow",
+        "gridDistanceWorldUnits": 171.62236636408656
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 12.056431369238236,
+    "separatedRoutes": [],
+    "maskSha256": "1cbcc7e31f08c1c2d772d9441cbd29d556c6c0928f30ca122866d8d2ebfa9a65",
+    "maskBytes": 28672,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/pc04000-hd4x-20261202-v001/navigation-plan.json"
+}

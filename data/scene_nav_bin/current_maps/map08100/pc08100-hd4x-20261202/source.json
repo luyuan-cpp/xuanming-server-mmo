@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 2,
+  "key": "map08100",
+  "sceneId": 8100,
+  "revision": "pc08100-hd4x-20261202",
+  "worldRect": {
+    "x": 0,
+    "y": 0,
+    "width": 200,
+    "height": 120
+  },
+  "effectiveWorldRect": {
+    "x": 13.3984375,
+    "y": 4.453125,
+    "width": 173.1640625,
+    "height": 111.1328125
+  },
+  "imageRect": {
+    "x": 686,
+    "y": 226,
+    "width": 8866,
+    "height": 5690
+  },
+  "referenceWidth": 3743,
+  "referenceHeight": 2402,
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map08100/pc08100-hd4x-20261202/spring/78df4bdf415777c39a15f08cb1f853ec9d30088dcbe73ee876982646aee73ef2/",
+  "layoutSha256": "78df4bdf415777c39a15f08cb1f853ec9d30088dcbe73ee876982646aee73ef2",
+  "sourceMasterPath": "designs/pc-08100-festivals-hd4x-20261202-v001/spring.png",
+  "sourceMasterSha256": "ede1b47fbea7fa40cfa06275109f0669a20e3df58c1b53da3910771fa3cb7566",
+  "sourceMasterBytes": 54098334,
+  "navigationPlanSha256": "6344a5490385325325b78574925b07feeed7a3be04b904dfb59cb9f361c51b44",
+  "name": "地图 08100",
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2560,
+    "height": 1536
+  },
+  "layoutDerivation": "Independent Lanczos layout overview uniformly scaled with complete raster padding.",
+  "cellSize": 0.5,
+  "walkmaskColumns": 400,
+  "walkmaskRows": 240,
+  "spawnWorld": {
+    "x": 102.5,
+    "y": 0,
+    "z": 47.5
+  },
+  "walkmaskSha256": "f079852fe1ca0c50383c69e0bf86afa04cd6276ce859c2337d375c8daf2af1ea",
+  "walkmaskPackedSha256": "10c891874ff56ff8dcedae80e3895c3456958d48fbf53ca4617a9ad9a3618fa9",
+  "navigationSha256": "e3995c276d7ba857db31da340fb3d477c2c8d9c0d3833696f9826aebcea87b15",
+  "navigationRuntimeRevision": "pc08100-hd8-20261128",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc08100-hd4x-20261202/navigation-plan.json",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 16892,
+  "runtimeEngineAcceptance": false,
+  "hasAlpha": true,
+  "sourceImageCommit": "f247d1205c3c8b331b420940a4db129e20d01562",
+  "navigationStatus": "conservative_visible_ground",
+  "cameraBackgroundColorSrgb": [
+    14,
+    12,
+    16
+  ]
+}

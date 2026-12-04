@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "schema_digest": "0fbe086829d8fe21",
-  "version": 140,
-  "content_digest": "2633d375159af3dc7efff5e7aa8560d61b4f89699221b7e044d6eb3f65eb45a4",
-  "generated_at": "2026-12-03T10:15:57Z",
+  "version": 144,
+  "content_digest": "3543baf2b6007e36e978bf74577812b3ebe9bff7633aa9e17df8754c24242bec",
+  "generated_at": "2026-12-04T02:04:30Z",
   "source_rev": {
-    "commit": "0543e899cde460c8cbbf61d1f00fbfad0c8a19e2",
+    "commit": "c75dbeb563ce7d93c4bc233a3b279fbfa4663a23",
     "data_dirty": true
   },
   "table_count": 84,
@@ -189,24 +189,24 @@
       "name": "AppearanceSeries",
       "hot_reload": false,
       "ids_permanent": true,
-      "rows": 3,
+      "rows": 4,
       "source": {
         "file": "AppearanceSeries.xlsx",
-        "size": 7019,
-        "sha256": "ac348fe3eeab9728ee7f316ad5125b5df7cb2c6d6412ce942ffe20d665a4b6c4"
+        "size": 7601,
+        "sha256": "3e4f974feafd19eaebb908fc7f4c14cef06199f2988a84d377d84b100ef1228c"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "appearanceseries.json",
-          "size": 2644,
-          "sha256": "4fe51e73c901df6393152ebd0453e01b70498e7a6c5ec08c6132aed633e5c697"
+          "size": 3552,
+          "sha256": "ae40cd64079a7d7168a560ce24b8722ee834d1a3e968fbdd6de69ec0ea31986d"
         },
         {
           "kind": "binary",
           "file": "appearanceseries.pb",
-          "size": 1944,
-          "sha256": "85b3a9eb632b17672bc691a8cb8347affe88fe2a087f5fbe0e7cef6dd4973066"
+          "size": 2624,
+          "sha256": "73daf0ed7940744984ea616bfe1a41634f557290face11072e5d9238b84b8cb1"
         }
       ]
     },
@@ -339,24 +339,24 @@
       "name": "BaseScene",
       "hot_reload": false,
       "ids_permanent": false,
-      "rows": 59,
+      "rows": 58,
       "source": {
         "file": "BaseScene.xlsx",
-        "size": 7450,
-        "sha256": "baf1d1ecb22797d6ae89b087310dc455124281cc3b6b67ab5bf4614554c6ab66"
+        "size": 7457,
+        "sha256": "6635278f7454d40702a0dde29a8e017b71777c3b24e171b88bf936f7be5b91f8"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "basescene.json",
-          "size": 10848,
-          "sha256": "677036fab01bade4a1bea9868f3478d2051ac546354d33780d76155f218d9896"
+          "size": 10709,
+          "sha256": "e4f1c678a657181382b5e9a3d1748310621ea2a4c850c56c038e36dd950f783b"
         },
         {
           "kind": "binary",
           "file": "basescene.pb",
-          "size": 5932,
-          "sha256": "8d30e2dbecd6dcfae2612dbff4b4da3d4b73b72ce7b621a12a112a962dda76a7"
+          "size": 5875,
+          "sha256": "3fd6434cf530d39b1e22909a721d126ad3c688ed399a962e59124d9109a28923"
         }
       ]
     },
@@ -439,24 +439,24 @@
       "name": "CharacterAppearance",
       "hot_reload": false,
       "ids_permanent": true,
-      "rows": 9,
+      "rows": 17,
       "source": {
         "file": "CharacterAppearance.xlsx",
-        "size": 10127,
-        "sha256": "d2614119f015fc1383fe4d912927dde0850b8b3f14ade4577507bd8e8d5a5d63"
+        "size": 13586,
+        "sha256": "cb0e6937aed1942dc2465ff0addc8b696e8ed48831df00c4e0d0a715f7ee34ab"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "characterappearance.json",
-          "size": 8839,
-          "sha256": "b4b2320a48201f216689c1dedf15aea43149e5523530b9c4e1ad4bd76c6d4bae"
+          "size": 15984,
+          "sha256": "0e864b4be77d0856e9876dd245495176e6cb1becaf43d9a616378499abf6eb5c"
         },
         {
           "kind": "binary",
           "file": "characterappearance.pb",
-          "size": 6508,
-          "sha256": "ffb8073d1079118bc5acc11cf0611a3be49e12a98bfa9002cdcb84c93f0a3c44"
+          "size": 11497,
+          "sha256": "53fd56b5b84a35eb290db75c0d6a26e5de697eab48163152b3b14e4080629a87"
         }
       ]
     },
@@ -1339,24 +1339,24 @@
       "name": "Pet",
       "hot_reload": false,
       "ids_permanent": true,
-      "rows": 9,
+      "rows": 19,
       "source": {
         "file": "Pet.xlsx",
-        "size": 6521,
-        "sha256": "4e610e1f867ee64c3982003f31da6215fbb55446ead9eba1ab1888fe66c68bcb"
+        "size": 8006,
+        "sha256": "fe58b73b2774b223981c90ffbbb3047e83fe5cbac7d9d3b82e5c3c35005a6c9a"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "pet.json",
-          "size": 5274,
-          "sha256": "af74ae04de8111e37ed55d124bd19360897bdd3447af978ec176a7e12098643f"
+          "size": 11628,
+          "sha256": "f1349fbdf5396def34b2575b8be5db88c1c8cf5808645cc35c0947869f3e488b"
         },
         {
           "kind": "binary",
           "file": "pet.pb",
-          "size": 940,
-          "sha256": "e1bdfd89da771644b1ab1dcdccb6140d290933cfa41a38566bc7e0edfd4ee122"
+          "size": 2494,
+          "sha256": "d04d7d4d44db323a8b0d96345eba15116c0f7c7455cf2cb15869ae86f0c76840"
         }
       ]
     },
@@ -1364,24 +1364,24 @@
       "name": "PetCosmetic",
       "hot_reload": false,
       "ids_permanent": true,
-      "rows": 3,
+      "rows": 23,
       "source": {
         "file": "PetCosmetic.xlsx",
-        "size": 6191,
-        "sha256": "dc09df0015ecad3fd6767aea11e7d79f39f67337806ba980326e64595a456790"
+        "size": 8284,
+        "sha256": "6733b9f9b8fb5d5715e722e3ab0b60f4b50939948b23eca40213e7810ddeb909"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "petcosmetic.json",
-          "size": 1588,
-          "sha256": "8c511e62dca89141b13bb469da87c5effdec06ba029f368fdc19bd6f2418c03c"
+          "size": 12440,
+          "sha256": "692d3c02f387ea6db6c27a75891354885c65235f801a495394f4bf095d346882"
         },
         {
           "kind": "binary",
           "file": "petcosmetic.pb",
-          "size": 693,
-          "sha256": "a3e295796dcb0ded9b611b5d1c3c93eb2b619f444ef50b116b0782eea149aaaf"
+          "size": 5679,
+          "sha256": "8880e51a9777e253dd1f2bf58217eae2f10fb313bee155e34698f45a23a38a75"
         }
       ]
     },
@@ -2064,24 +2064,24 @@
       "name": "World",
       "hot_reload": false,
       "ids_permanent": false,
-      "rows": 54,
+      "rows": 53,
       "source": {
         "file": "World.xlsx",
-        "size": 5530,
-        "sha256": "972a3585ba16966a0a250c3713dbef2a7bb977c422ef7c3508d507a4d2f1fb58"
+        "size": 5516,
+        "sha256": "4ef72f84e390418dafe548dd2db7fd5f9379fb9e2d0bcda274c899ce30a3ce01"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "world.json",
-          "size": 2308,
-          "sha256": "c220583dcf048e5e93f4b69f72e9cd4f43b51379972caf9901b72054ab307bae"
+          "size": 2262,
+          "sha256": "a1417155cda32d98fee29c1cece1d7ec7dbeac3f706fb66cbaefbff2ad721c0b"
         },
         {
           "kind": "binary",
           "file": "world.pb",
-          "size": 408,
-          "sha256": "0cd50bf7f674766fe9c6babee12457035f235020cb6f3701d531c074de5d9b01"
+          "size": 398,
+          "sha256": "229778fcfa96746b17d5922c90dcdb403a4c3d2e761656c26546e9838a614c2d"
         }
       ]
     },

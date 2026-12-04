@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "6a99df6407c6ced283a06986bd14f5dde4f6f7101013813d672e10d56b42f98b",
+  "navigationPlanSha256": "6a99df6407c6ced283a06986bd14f5dde4f6f7101013813d672e10d56b42f98b",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 160.0,
+      "height": 96.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 12.125,
+      "width": 146.78125,
+      "height": 83.875
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 9394,
+      "height": 5368
+    },
+    "referenceWidth": 4697,
+    "referenceHeight": 2684,
+    "walkmaskColumns": 320,
+    "walkmaskRows": 192,
+    "spawnWorld": {
+      "x": 78.0,
+      "y": 0.0,
+      "z": 56.0
+    }
+  },
+  "stats": {
+    "walkableCells": 9446,
+    "totalCells": 61440,
+    "componentCount": 1,
+    "componentSizes": [
+      9446
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "中央主岔道（出生点）": {
+        "pixel": [
+          4992.0,
+          2560.0
+        ],
+        "world": {
+          "x": 78.0,
+          "y": 0.0,
+          "z": 56.0
+        },
+        "component": 0
+      },
+      "西南入口土道": {
+        "pixel": [
+          768.0,
+          3392.0
+        ],
+        "world": {
+          "x": 12.0,
+          "y": 0.0,
+          "z": 43.0
+        },
+        "component": 0
+      },
+      "南端最外环道": {
+        "pixel": [
+          4352.0,
+          4704.0
+        ],
+        "world": {
+          "x": 68.0,
+          "y": 0.0,
+          "z": 22.5
+        },
+        "component": 0
+      },
+      "东南水池外环": {
+        "pixel": [
+          7296.0,
+          3200.0
+        ],
+        "world": {
+          "x": 114.0,
+          "y": 0.0,
+          "z": 46.0
+        },
+        "component": 0
+      },
+      "西北上坡道": {
+        "pixel": [
+          3392.0,
+          1536.0
+        ],
+        "world": {
+          "x": 53.0,
+          "y": 0.0,
+          "z": 72.0
+        },
+        "component": 0
+      },
+      "北端洞台西口": {
+        "pixel": [
+          4352.0,
+          928.0
+        ],
+        "world": {
+          "x": 68.0,
+          "y": 0.0,
+          "z": 81.5
+        },
+        "component": 0
+      },
+      "东侧洞口高台": {
+        "pixel": [
+          8832.0,
+          2176.0
+        ],
+        "world": {
+          "x": 138.0,
+          "y": 0.0,
+          "z": 62.0
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "西南水池",
+      "中央主水潭",
+      "北侧双节供品台",
+      "中央孤岛双节区",
+      "东北悬崖黑底",
+      "右侧补边",
+      "底侧补边",
+      "中左水沟悬崖（原v002越界修复）",
+      "北侧岩壁（原v002越界修复）",
+      "北池东北水体（原v002越界修复）",
+      "东南水池北岸（原v002越界修复）"
+    ],
+    "connectedRoutes": [
+      [
+        "中央主岔道（出生点）",
+        "西南入口土道"
+      ],
+      [
+        "中央主岔道（出生点）",
+        "南端最外环道"
+      ],
+      [
+        "中央主岔道（出生点）",
+        "东南水池外环"
+      ],
+      [
+        "中央主岔道（出生点）",
+        "西北上坡道"
+      ],
+      [
+        "中央主岔道（出生点）",
+        "北端洞台西口"
+      ],
+      [
+        "中央主岔道（出生点）",
+        "东侧洞口高台"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "中央主岔道（出生点）",
+        "to": "西南入口土道",
+        "gridDistanceWorldUnits": 99.40559159102158
+      },
+      {
+        "from": "中央主岔道（出生点）",
+        "to": "南端最外环道",
+        "gridDistanceWorldUnits": 48.07716446627533
+      },
+      {
+        "from": "中央主岔道（出生点）",
+        "to": "东南水池外环",
+        "gridDistanceWorldUnits": 49.16295090390223
+      },
+      {
+        "from": "中央主岔道（出生点）",
+        "to": "西北上坡道",
+        "gridDistanceWorldUnits": 91.13351365237943
+      },
+      {
+        "from": "中央主岔道（出生点）",
+        "to": "北端洞台西口",
+        "gridDistanceWorldUnits": 111.24011537017773
+      },
+      {
+        "from": "中央主岔道（出生点）",
+        "to": "东侧洞口高台",
+        "gridDistanceWorldUnits": 62.899494936611646
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 6.180006409454318,
+    "separatedRoutes": [],
+    "maskSha256": "bdbd86c293bfc00c9defe83977b3a15f0ecbb4868458b1c4ac9137bfcf81d949",
+    "maskBytes": 7680,
+    "engineAccepted": false,
+    "serverNavigationPublished": true
+  }
+}

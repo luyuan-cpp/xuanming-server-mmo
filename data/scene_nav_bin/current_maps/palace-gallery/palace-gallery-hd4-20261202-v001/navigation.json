@@ -1,0 +1,526 @@
+{
+  "schemaVersion": 2,
+  "mapId": "palace-gallery",
+  "sceneId": 16,
+  "revision": "palace-gallery-hd4-20261202-v001",
+  "navigationPlanPath": "Docs/VerificationEvidence/palace-gallery-hd4-20261202-v001/navigation-plan.json",
+  "navigationPlanSha256": "7e6dde35ed73a4b4fb13ecbd61b8dd67a0830ea22fe0baea7a6717bacf4e32c1",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 200.0,
+      "height": 120.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 8.28125,
+      "width": 171.875,
+      "height": 111.71875
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 8800,
+      "height": 5720
+    },
+    "referenceWidth": 4400,
+    "referenceHeight": 2860,
+    "walkmaskColumns": 400,
+    "walkmaskRows": 240,
+    "spawnWorld": {
+      "x": 100.25,
+      "y": 0.0,
+      "z": 58.25
+    }
+  },
+  "stats": {
+    "walkableCells": 42365,
+    "totalCells": 96000,
+    "componentCount": 1,
+    "componentSizes": [
+      42365
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          5132,
+          3162
+        ],
+        "cell": [
+          200,
+          123
+        ],
+        "world": {
+          "x": 100.25,
+          "y": 0.0,
+          "z": 58.25
+        },
+        "server": {
+          "x": 58.25,
+          "y": 100.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "sw-plaza": {
+        "pixel": [
+          1036,
+          4288
+        ],
+        "cell": [
+          40,
+          167
+        ],
+        "world": {
+          "x": 20.25,
+          "y": 0.0,
+          "z": 36.25
+        },
+        "server": {
+          "x": 36.25,
+          "y": 20.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "foreground-platform-center": {
+        "pixel": [
+          2982,
+          4544
+        ],
+        "cell": [
+          116,
+          177
+        ],
+        "world": {
+          "x": 58.25,
+          "y": 0.0,
+          "z": 31.25
+        },
+        "server": {
+          "x": 31.25,
+          "y": 58.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "foreground-stairs-mid": {
+        "pixel": [
+          3750,
+          4852
+        ],
+        "cell": [
+          146,
+          189
+        ],
+        "world": {
+          "x": 73.25,
+          "y": 0.0,
+          "z": 25.25
+        },
+        "server": {
+          "x": 25.25,
+          "y": 73.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "main-stairs-mid": {
+        "pixel": [
+          3188,
+          2240
+        ],
+        "cell": [
+          124,
+          87
+        ],
+        "world": {
+          "x": 62.25,
+          "y": 0.0,
+          "z": 76.25
+        },
+        "server": {
+          "x": 76.25,
+          "y": 62.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "upper-left-taiji": {
+        "pixel": [
+          1908,
+          1524
+        ],
+        "cell": [
+          74,
+          59
+        ],
+        "world": {
+          "x": 37.25,
+          "y": 0.0,
+          "z": 90.25
+        },
+        "server": {
+          "x": 90.25,
+          "y": 37.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "upper-center-west-wing": {
+        "pixel": [
+          3802,
+          448
+        ],
+        "cell": [
+          148,
+          17
+        ],
+        "world": {
+          "x": 74.25,
+          "y": 0.0,
+          "z": 111.25
+        },
+        "server": {
+          "x": 111.25,
+          "y": 74.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "upper-center-front": {
+        "pixel": [
+          4774,
+          908
+        ],
+        "cell": [
+          186,
+          35
+        ],
+        "world": {
+          "x": 93.25,
+          "y": 0.0,
+          "z": 102.25
+        },
+        "server": {
+          "x": 102.25,
+          "y": 93.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "ne-stairs-mid": {
+        "pixel": [
+          5748,
+          1012
+        ],
+        "cell": [
+          224,
+          39
+        ],
+        "world": {
+          "x": 112.25,
+          "y": 0.0,
+          "z": 100.25
+        },
+        "server": {
+          "x": 100.25,
+          "y": 112.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "ne-back-lane": {
+        "pixel": [
+          6464,
+          806
+        ],
+        "cell": [
+          252,
+          31
+        ],
+        "world": {
+          "x": 126.25,
+          "y": 0.0,
+          "z": 104.25
+        },
+        "server": {
+          "x": 104.25,
+          "y": 126.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "east-hall-apron": {
+        "pixel": [
+          7078,
+          2240
+        ],
+        "cell": [
+          276,
+          87
+        ],
+        "world": {
+          "x": 138.25,
+          "y": 0.0,
+          "z": 76.25
+        },
+        "server": {
+          "x": 76.25,
+          "y": 138.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "se-courtyard": {
+        "pixel": [
+          7284,
+          3674
+        ],
+        "cell": [
+          284,
+          143
+        ],
+        "world": {
+          "x": 142.25,
+          "y": 0.0,
+          "z": 48.25
+        },
+        "server": {
+          "x": 48.25,
+          "y": 142.25,
+          "z": 0.0
+        },
+        "component": 0
+      },
+      "archway-approach": {
+        "pixel": [
+          6874,
+          4698
+        ],
+        "cell": [
+          268,
+          183
+        ],
+        "world": {
+          "x": 134.25,
+          "y": 0.0,
+          "z": 28.25
+        },
+        "server": {
+          "x": 28.25,
+          "y": 134.25,
+          "z": 0.0
+        },
+        "component": 0
+      }
+    },
+    "blockedProbes": {
+      "sw-midautumn-tea-table": {
+        "pixel": [
+          1856,
+          5312
+        ],
+        "cell": [
+          72,
+          207
+        ],
+        "world": {
+          "x": 36.25,
+          "y": 0.0,
+          "z": 16.25
+        },
+        "server": {
+          "x": 16.25,
+          "y": 36.25,
+          "z": 0.0
+        }
+      },
+      "se-spring-firecrackers": {
+        "pixel": [
+          6362,
+          5158
+        ],
+        "cell": [
+          248,
+          201
+        ],
+        "world": {
+          "x": 124.25,
+          "y": 0.0,
+          "z": 19.25
+        },
+        "server": {
+          "x": 19.25,
+          "y": 124.25,
+          "z": 0.0
+        }
+      },
+      "foreground-nw-rabbit": {
+        "pixel": [
+          1958,
+          4340
+        ],
+        "cell": [
+          76,
+          169
+        ],
+        "world": {
+          "x": 38.25,
+          "y": 0.0,
+          "z": 35.25
+        },
+        "server": {
+          "x": 35.25,
+          "y": 38.25,
+          "z": 0.0
+        }
+      },
+      "foreground-ne-rabbit": {
+        "pixel": [
+          3956,
+          4340
+        ],
+        "cell": [
+          154,
+          169
+        ],
+        "world": {
+          "x": 77.25,
+          "y": 0.0,
+          "z": 35.25
+        },
+        "server": {
+          "x": 35.25,
+          "y": 77.25,
+          "z": 0.0
+        }
+      },
+      "upper-left-gate-roof": {
+        "pixel": [
+          1446,
+          602
+        ],
+        "cell": [
+          56,
+          23
+        ],
+        "world": {
+          "x": 28.25,
+          "y": 0.0,
+          "z": 108.25
+        },
+        "server": {
+          "x": 108.25,
+          "y": 28.25,
+          "z": 0.0
+        }
+      },
+      "upper-center-pavilion": {
+        "pixel": [
+          4774,
+          396
+        ],
+        "cell": [
+          186,
+          15
+        ],
+        "world": {
+          "x": 93.25,
+          "y": 0.0,
+          "z": 112.25
+        },
+        "server": {
+          "x": 112.25,
+          "y": 93.25,
+          "z": 0.0
+        }
+      },
+      "east-hall-ingot-moon": {
+        "pixel": [
+          8000,
+          2240
+        ],
+        "cell": [
+          312,
+          87
+        ],
+        "world": {
+          "x": 156.25,
+          "y": 0.0,
+          "z": 76.25
+        },
+        "server": {
+          "x": 76.25,
+          "y": 156.25,
+          "z": 0.0
+        }
+      },
+      "lower-right-arch-tunnel": {
+        "pixel": [
+          7692,
+          4698
+        ],
+        "cell": [
+          300,
+          183
+        ],
+        "world": {
+          "x": 150.25,
+          "y": 0.0,
+          "z": 28.25
+        },
+        "server": {
+          "x": 28.25,
+          "y": 150.25,
+          "z": 0.0
+        }
+      },
+      "right-edge-padding": {
+        "pixel": [
+          9536,
+          3060
+        ],
+        "cell": [
+          372,
+          119
+        ],
+        "world": {
+          "x": 186.25,
+          "y": 0.0,
+          "z": 60.25
+        },
+        "server": {
+          "x": 60.25,
+          "y": 186.25,
+          "z": 0.0
+        }
+      },
+      "bottom-edge-padding": {
+        "pixel": [
+          5132,
+          5926
+        ],
+        "cell": [
+          200,
+          231
+        ],
+        "world": {
+          "x": 100.25,
+          "y": 0.0,
+          "z": 4.25
+        },
+        "server": {
+          "x": 4.25,
+          "y": 100.25,
+          "z": 0.0
+        }
+      }
+    },
+    "maskSha256": "3123a1a3103443c96569c4a3250860dbce3cc0b800d35b6bf79cf1ec5aed9267",
+    "maskBytes": 12000
+  }
+}

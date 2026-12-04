@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "key": "palace-gallery",
+  "sceneId": 16,
+  "name": "宫观阶台",
+  "revision": "palace-gallery-hd4-20261202-v001",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/palace-gallery/palace-gallery-hd4-20261202-v001/spring/0e0141dfe307b1626d5b2e373d768c05e1169a56f585d2687452d6c3b99f634b/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2560,
+    "height": 1536
+  },
+  "layoutSha256": "0e0141dfe307b1626d5b2e373d768c05e1169a56f585d2687452d6c3b99f634b",
+  "layoutDerivation": "delivered-overview-layout",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 200.0,
+    "height": 120.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 8.28125,
+    "width": 171.875,
+    "height": 111.71875
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 8800,
+    "height": 5720
+  },
+  "referenceWidth": 4400,
+  "referenceHeight": 2860,
+  "cellSize": 0.5,
+  "walkmaskColumns": 400,
+  "walkmaskRows": 240,
+  "spawnWorld": {
+    "x": 100.25,
+    "y": 0.0,
+    "z": 58.25
+  },
+  "walkmaskSha256": "539a3a584306543c7545304a863806053164fab6160516f3c9ffad356319ae0e",
+  "walkmaskPackedSha256": "3123a1a3103443c96569c4a3250860dbce3cc0b800d35b6bf79cf1ec5aed9267",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 42365,
+  "sourceMasterPath": "designs/pc-20000-palace-gallery-458-457-hd4-v001/full/spring.png",
+  "sourceMasterSha256": "0393f4735b8250f8b68aad2af107d60338b77841a33bef2a0acee19a76edc46a",
+  "sourceMasterBytes": 72017950,
+  "runtimeEngineAcceptance": false,
+  "navigationPlanPath": "Docs/VerificationEvidence/palace-gallery-hd4-20261202-v001/navigation-plan.json",
+  "navigationPlanSha256": "7e6dde35ed73a4b4fb13ecbd61b8dd67a0830ea22fe0baea7a6717bacf4e32c1",
+  "sourceImageCommit": "25f75604623cbdb5903354c6a21752477961d8a8",
+  "navigationSha256": "6230792f12aa7662b16bbe49096fcd4dd3928456ec36dcff198a65806a2a67dc",
+  "navigationStatus": "conservative_visible_ground"
+}

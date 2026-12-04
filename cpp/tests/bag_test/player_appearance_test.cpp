@@ -368,19 +368,19 @@ TEST_F(PlayerAppearanceSystemTest, PermanentWardrobeFreeSwitchFailClosedAndUnkno
 {
 	// 预置未知高位 bit,确认只读 FillInfo 隐式把当前永久形象并入响应但不回写持久化字段。
 	auto &profile = tlsEcs.actorRegistry.get<PlayerProfileComp>(player);
-	std::string seedBits(3, '\0');
-	seedBits[2] = static_cast<char>(1u << 1);
+	std::string seedBits(8, '\0');
+	seedBits[7] = static_cast<char>(1u << 1);
 	profile.set_appearance_owned_bits(seedBits);
 
 	PlayerAppearanceInfo initialInfo;
 	PlayerAppearanceSystem::FillInfo(player, kNowSec, initialInfo);
 	EXPECT_EQ(profile.appearance_owned_bits(), seedBits); // 只读不脏写
 	EXPECT_TRUE(player_appearance::IsBitMarked(initialInfo.owned_bits(), 2));
-	EXPECT_EQ(static_cast<unsigned char>(initialInfo.owned_bits()[2]), 0x02u);
-	ASSERT_EQ(initialInfo.appearances_size(), 9);
+	EXPECT_EQ(static_cast<unsigned char>(initialInfo.owned_bits()[7]), 0x02u);
+	ASSERT_EQ(initialInfo.appearances_size(), 17);
 	for (const auto &entry : initialInfo.appearances())
 	{
-		// 20_star_formation_master_girl(id=11) 为五行试炼志 M901 专属形象(card_unlockable=0)，其余 8 项支持形象卡解锁。
+		// 20_star_formation_master_girl(id=11) 为五行试炼志 M901 专属形象(card_unlockable=0)，其余 16 项支持形象卡解锁。
 		EXPECT_EQ(entry.card_unlockable(), entry.appearance_id() != "20_star_formation_master_girl");
 		EXPECT_EQ(entry.owned(), entry.appearance_id() == "00_reference_topright_boy");
 	}
@@ -404,7 +404,7 @@ TEST_F(PlayerAppearanceSystemTest, PermanentWardrobeFreeSwitchFailClosedAndUnkno
 	EXPECT_EQ(CardCountInBag(), 1u);
 	EXPECT_TRUE(player_appearance::IsBitMarked(profile.appearance_owned_bits(), 2));
 	EXPECT_TRUE(player_appearance::IsBitMarked(profile.appearance_owned_bits(), 4));
-	EXPECT_EQ(static_cast<unsigned char>(profile.appearance_owned_bits()[2]), 0x02u);
+	EXPECT_EQ(static_cast<unsigned char>(profile.appearance_owned_bits()[7]), 0x02u);
 
 	// 同键改 expect_free_switch 必须判定参数不匹配。
 	SwitchAppearanceRequest flippedReq = unlockReq;
@@ -487,10 +487,10 @@ TEST_F(PlayerAppearanceSystemTest, GrantAppearanceIsIdempotentAndPreservesActive
 
 TEST_F(PlayerAppearanceSystemTest, SeriesProgressTracksOwnershipIgnoresTrialsAndCompletesSeries)
 {
-	// 初始仅拥有 00_reference_topright_boy(留灯院旧友 1/3), 其余两册 0/3 与 0/2。
+	// 初始仅拥有 00_reference_topright_boy(留灯院旧友 1/3), 其余三册 0/3、0/2 与名著纯 Q 集 0/8。
 	PlayerAppearanceInfo info;
 	PlayerAppearanceSystem::FillInfo(player, kNowSec, info);
-	ASSERT_EQ(info.series_progress_size(), 3);
+	ASSERT_EQ(info.series_progress_size(), 4);
 	EXPECT_EQ(info.series_progress(0).series_id(), 1u);
 	EXPECT_EQ(info.series_progress(0).series_key(), "lantern_courtyard");
 	EXPECT_EQ(info.series_progress(0).owned_count(), 1u);
@@ -503,6 +503,10 @@ TEST_F(PlayerAppearanceSystemTest, SeriesProgressTracksOwnershipIgnoresTrialsAnd
 	EXPECT_EQ(info.series_progress(2).series_id(), 3u);
 	EXPECT_EQ(info.series_progress(2).owned_count(), 0u);
 	EXPECT_EQ(info.series_progress(2).total_count(), 2u);
+	EXPECT_EQ(info.series_progress(3).series_id(), 4u);
+	EXPECT_EQ(info.series_progress(3).series_key(), "classics_pure_q_heroes");
+	EXPECT_EQ(info.series_progress(3).owned_count(), 0u);
+	EXPECT_EQ(info.series_progress(3).total_count(), 8u);
 
 	// 试用同系列成员 09_bamboo_archer_girl 绝不计入系列拥有进度。
 	StartAppearanceTrialRequest trialReq;
@@ -539,7 +543,7 @@ TEST_F(PlayerAppearanceSystemTest, AllNineActiveAppearancesHaveCompleteBiographi
 {
 	EXPECT_TRUE(PlayerAppearanceSystem::ValidateTables());
 	const auto &rows = CharacterAppearanceTableManager::Instance().FindAll().data();
-	ASSERT_EQ(rows.size(), 9);
+	ASSERT_EQ(rows.size(), 17);
 	uint32_t withBiography = 0;
 	for (const auto &row : rows)
 	{
@@ -562,17 +566,18 @@ TEST_F(PlayerAppearanceSystemTest, AllNineActiveAppearancesHaveCompleteBiographi
 		EXPECT_EQ(row.story_body().find("闻砚生"), std::string::npos) << "id=" << row.id();
 		++withBiography;
 	}
-	EXPECT_EQ(withBiography, 9u);
+	EXPECT_EQ(withBiography, 17u);
+	EXPECT_EQ(PetCosmeticTableManager::Instance().FindAll().data().size(), 23u);
 }
 
 TEST(PlayerAppearanceRulesTest, PetAndSkillCosmeticBitmapsTintAndSpeciesRules)
 {
-	std::string petBits(2, '\0');
-	petBits[1] = static_cast<char>(1u << 4); // 未知高位保留
+	std::string petBits(8, '\0');
+	petBits[7] = static_cast<char>(1u << 4); // 未知高位保留
 	EXPECT_FALSE(player_appearance::IsPetCosmeticOwned(petBits, 1));
 	EXPECT_TRUE(player_appearance::MarkPetCosmeticOwned(petBits, 1));
 	EXPECT_TRUE(player_appearance::IsPetCosmeticOwned(petBits, 1));
-	EXPECT_EQ(static_cast<unsigned char>(petBits[1]), 0x10u);
+	EXPECT_EQ(static_cast<unsigned char>(petBits[7]), 0x10u);
 
 	std::string vfxBits(2, '\0');
 	vfxBits[1] = static_cast<char>(1u << 2);

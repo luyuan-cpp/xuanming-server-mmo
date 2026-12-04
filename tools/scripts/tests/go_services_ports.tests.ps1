@@ -499,6 +499,46 @@ try {
             Set-Content -LiteralPath $dataServiceConfig -Value $originalConfig -NoNewline
         }
     }
+    Test-Case '-Zone 2 -SharedDataService 保留 dataservice.rpc 不加区后缀,其余按区服务键照常隔离' {
+        Reset-TestState
+        $savedZone = $Zone
+        $savedOffset = $ZonePortOffset
+        $savedShared = $SharedDataService
+        $sourcePath = Join-Path $GoRoot 'trade/etc/trade.yaml'
+        $original = [IO.File]::ReadAllText($sourcePath)
+        try {
+            $source = "ListenOn: 127.0.0.1:50800`nZoneId: 1`nEtcd:`n  Key: login.rpc`nSceneManagerRpc:`n  Etcd:`n    Key: scenemanagerservice.rpc`nDataServiceRpc:`n  Etcd:`n    Key: dataservice.rpc`n"
+            [IO.File]::WriteAllText($sourcePath, $source)
+            $Zone = 2; $ZonePortOffset = -1; $SharedDataService = $true
+            $cfg = Resolve-InstanceConfig -Name trade -Info $ServiceCatalogue.trade -Index 1 -Total 1
+            $text = [IO.File]::ReadAllText($cfg.FullPath)
+            Assert-Match $text '(?m)Key:\s*dataservice\.rpc\r?$' 'SharedDataService 保留全局 dataservice.rpc'
+            Assert-NotMatch $text 'dataservice\.rpc\.z2' 'dataservice.rpc 不得被加上 .z2'
+            Assert-Match $text '(?m)Key:\s*login\.rpc\.z2\r?$' '区级 login.rpc 照常加 .z2 隔离'
+            Assert-Match $text '(?m)Key:\s*scenemanagerservice\.rpc\.z2\r?$' '区级 scenemanagerservice.rpc 照常加 .z2 隔离'
+            $SharedDataService = $false
+            $cfgIsolated = Resolve-InstanceConfig -Name trade -Info $ServiceCatalogue.trade -Index 1 -Total 1
+            Assert-Match ([IO.File]::ReadAllText($cfgIsolated.FullPath)) '(?m)Key:\s*dataservice\.rpc\.z2\r?$' '不传 SharedDataService 时仍保持原全量加后缀行为'
+        } finally {
+            $Zone = $savedZone; $ZonePortOffset = $savedOffset; $SharedDataService = $savedShared
+            [IO.File]::WriteAllText($sourcePath, $original)
+        }
+    }
+    Test-Case '本机 Redis Cluster 7000-7005 被监听时 z2_db 自动顺延到 7006,普通端口占用仍拒绝' {
+        Reset-TestState
+        $script:ExcludedPortRanges = @()
+        $script:Listeners = @(
+            [pscustomobject]@{ LocalPort = 7000; OwningProcess = 200 },
+            [pscustomobject]@{ LocalPort = 7001; OwningProcess = 200 },
+            [pscustomobject]@{ LocalPort = 7002; OwningProcess = 200 },
+            [pscustomobject]@{ LocalPort = 7003; OwningProcess = 200 },
+            [pscustomobject]@{ LocalPort = 7004; OwningProcess = 200 },
+            [pscustomobject]@{ LocalPort = 7005; OwningProcess = 200 },
+            [pscustomobject]@{ LocalPort = 50600; OwningProcess = 987 }
+        )
+        Assert-Equal 7006 (Resolve-BindablePort 7000 'z2_db') '避开本地 Redis Cluster 7000-7005 落到 7006'
+        Assert-Match (Get-ThrownMessage { Resolve-BindablePort 50600 'client_rpc_router' }) '原始端口 50600 已占用' '非 7000-7005 的普通端口冲突仍严格拒绝'
+    }
 }
 finally {
     [Environment]::SetEnvironmentVariable('MMORPG_INTERNAL_AUTH_PUBLIC_KEYS', $outerGateIdentity, 'Process')

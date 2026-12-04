@@ -1,0 +1,58 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 224.0,
+    "height": 256.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.09375,
+    "y": 0.0,
+    "width": 223.8125,
+    "height": 256.0
+  },
+  "cellSize": 0.5,
+  "walkmaskColumns": 448,
+  "walkmaskRows": 512,
+  "spawnWorld": {
+    "x": 112.0,
+    "y": 0.0,
+    "z": 160.0
+  },
+  "navigationPlanPath": "Docs/VerificationEvidence/pc04000-hd4x-20261202-v001/navigation-plan.json",
+  "navigationPlanSha256": "5b1f28fe90808b6fca7556fa28a871fe5ab24724e228067223f46ffa6d311901",
+  "navigationSha256": "95506e0c5cdcfe0285f3e41bb88052366335ac988799eb607568b503f4b72228",
+  "walkmaskSha256": "6fda84e0d5342301479ee8cab1554f26630e22fbf59bc5fef77d889d9ecd3dcb",
+  "walkmaskPackedSha256": "1cbcc7e31f08c1c2d772d9441cbd29d556c6c0928f30ca122866d8d2ebfa9a65",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 63857,
+  "navigationStatus": "conservative_visible_ground",
+  "authoritativeServerRegistered": true,
+  "schemaVersion": 2,
+  "key": "map04000",
+  "sceneId": 4000,
+  "revision": "pc04000-hd4x-20261202-v001",
+  "appearance": "spring",
+  "layoutSha256": "96e762126a1d37d5b75f63e4de69ad1d831d8981af2c64cecc090846eba5eed3",
+  "resourceRoot": "World/QdaoMaps20261102/map04000/pc04000-hd4x-20261202-v001/spring/96e762126a1d37d5b75f63e4de69ad1d831d8981af2c64cecc090846eba5eed3/",
+  "hasAlpha": false,
+  "name": "地图 04000",
+  "clientOnly": false,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 3584,
+    "height": 4096
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 14336,
+    "height": 16384
+  },
+  "referenceWidth": 7168,
+  "referenceHeight": 8192,
+  "sourceMasterPath": "designs/pc-04000-festivals-hd4x-20261202/spring/master-14336x16384.png",
+  "sourceMasterSha256": "0f594a5665737dec4d0a3c86ea83bc563a2a664dcada2be29f82d621124f5363",
+  "runtimeEngineAcceptance": false,
+  "sourceImageCommit": "79d60b2a2eb294026e46ae2b2fa4d4d70e590629"
+}
