@@ -280,3 +280,8 @@ message LocalePack {
    - 新增 `data/localization/ServerText.xlsx`（`200001–200009` 全服公告、`201001–201009` 系统邮件与发件人标签），导表器自动生成 Go（`go/shared/localization/server_text_ids.go`）、C++（`cpp/generated/localization/server_text_ids.h`）与 Java（`game-common/src/main/java/com/game/localization/ServerTextIds.java`）三端一致的常量与 `Encode` / `EncodeTable` 编码器。
    - 采用向后兼容的 `@@i18n:<id>|<escaped_args>` 与 `@@i18n:tbl:<Table>:<rowId>:<field>` 协议编码：Go（`chat` / `rank` / `match`）、C++（`scene/player_mail_outbox`）与 Java（`game-chat` / `game-rank` / `game-scene`）三端已对齐并登记于 `xuanming-server-mmo/PARITY.md`。
    - 客户端 `UiText.ResolveServerText(raw, allowLocalizedToken)` 负责安全解析并在 `MailUiRoot` / `SocialUiRoot` 监听 `UiText.LanguageChanged` 即时刷新；普通玩家聊天严格传 `allowLocalizedToken: false` 防止玩家伪造 `@@i18n:` 令牌。
+4. **收尾全覆盖补齐（2026-12-04）**：
+   - 清理剩余 25 个已归并客户端脚本中的 949 处硬编码中文（含 `BattlePresenter` 战斗战报、`CitySettingsUiRoot`、`QdaoServerSelectView.Orientation`、协议/注销条款及可选默认参数），`Assets/Scripts/UI/` 玩家可见硬编码中文实现清零；
+   - 新增 `QdaoServerSelectView.Localization.cs` 在运行时覆写烘焙预制体 `QdaoServerSelect.prefab` 全部静态文本，并在登录设置面板与主城设置面板（`CitySettingsUiRoot`）接入「简体中文 / English」即时切换入口与世界 HUD 同步刷新；
+   - 新增零 GC 的 `UiLocalizationCache<T>`，将全客户端 39 处 `static readonly` 静态文案缓存全部改造为随 `SnapshotVersion` 自动失效的动态缓存；
+   - 完成全量 10,850 条长尾唯一中文条目的英文补齐并校验落盘：`locale_en.pb` 实现 **100% 英文覆盖**（UI 9,475/9,475、Tip 624/624、46 张配置表 1,797/1,797，0 回退、0 残余中文）。

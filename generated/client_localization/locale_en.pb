@@ -1,501 +1,543 @@
 
 en��Confirm��Cancel��Close��
 Loading...��
-Player {0}.��(Service is busy. Please try again later.��Language��Silver��Spirit Stone��Bound Spirit Stone��Bound Silver��Currency��{0} {1}1�+Character name contains invalid characters.$�Please enter a character name.P�JCharacter names may only contain Chinese characters, letters, and numbers.!��Character name is too long.`��ZCharacter name must be {0}-{1} characters (Chinese characters, letters, and numbers only).f��`Character name length or characters are invalid (Chinese characters, letters, and numbers only).B��<This character name is already taken. Please choose another.A��;Character name contains disallowed words. Please modify it.K��EName safety check is temporarily unavailable. Please try again later.7��1Rename is on cooldown. Earliest available at {0}.4��.Rename is on cooldown. Please try again later..��(No usable Rename Card found in your bag.F��@A rename request is already in progress. Please try again later.T��NThis character cannot be renamed in its current state. Please try again later.4��.The new name is the same as your current name.8��2The rename request timed out. Please submit again.0��*Too many requests. Please try again later.5��/Invalid character name format. Please re-enter.(��"Character rename failed (tip={0}).F��@Service is busy. Please try creating your character again later./��)Not in game yet. Cannot rename right now. ��Rename request failed: {0}<��6Rename request submitted. Reviewing and registering...%��Character renamed successfully.��Character renamed to {0}.٤Friendly Duel ChallengeڤRanked Rematch Challenge'ۤ!{0} has challenged you to a duel!@ܤ:{0} demands an immediate rematch (unranked friendly duel)!ݤDuel Rules: {0}?ޤ9Fair 3x3 Duel: Choose your fighter and spirit pet presetsߤSword · Might�Mage · Spirit�Healer · Vitality�
+Player {0}.��(Service is busy. Please try again later.��Language��Language-��'Applies instantly without disconnecting��Current: {0}��Silver��Spirit Stone��Bound Spirit Stone��Bound Silver��Currency��{0} {1}1�+Character name contains invalid characters.$�Please enter a character name.P�JCharacter names may only contain Chinese characters, letters, and numbers.!��Character name is too long.`��ZCharacter name must be {0}-{1} characters (Chinese characters, letters, and numbers only).f��`Character name length or characters are invalid (Chinese characters, letters, and numbers only).B��<This character name is already taken. Please choose another.A��;Character name contains disallowed words. Please modify it.K��EName safety check is temporarily unavailable. Please try again later.7��1Rename is on cooldown. Earliest available at {0}.4��.Rename is on cooldown. Please try again later..��(No usable Rename Card found in your bag.F��@A rename request is already in progress. Please try again later.T��NThis character cannot be renamed in its current state. Please try again later.4��.The new name is the same as your current name.8��2The rename request timed out. Please submit again.0��*Too many requests. Please try again later.5��/Invalid character name format. Please re-enter.(��"Character rename failed (tip={0}).F��@Service is busy. Please try creating your character again later./��)Not in game yet. Cannot rename right now. ��Rename request failed: {0}<��6Rename request submitted. Reviewing and registering...%��Character renamed successfully.��Character renamed to {0}.٤Friendly Duel ChallengeڤRanked Rematch Challenge'ۤ!{0} has challenged you to a duel!@ܤ:{0} demands an immediate rematch (unranked friendly duel)!ݤDuel Rules: {0}?ޤ9Fair 3x3 Duel: Choose your fighter and spirit pet presetsߤSword · Might�Mage · Spirit�Healer · Vitality�
 Strike Pet�
 Arcane Pet�Guardian Pet�Accept�Decline �Duel invitation timed out. �Time left to respond: {0}s4�.Challenge accepted. Waiting for match start...�Duel invitation declined.D��>[Tianyong Duel] {0} challenged {1} to a duel! Tap to spectate!D>[Tianyong Duel] {0} challenged {1} ({2}v{3})! Tap to spectate!JÚD[Golden Duel] {0} issued a Golden Challenge to {1}! Tap to spectate!TĚN[Golden Duel] {0} issued a Golden Challenge to {1} ({2}v{3})! Tap to spectate!8Ś2[Tianyong Duel] {0} defeated {2} after {1} rounds!@ƚ:[Golden Duel] {0} triumphantly defeated {2} in {1} rounds!Dǚ>[Tianyong Duel] {0} and {1} fought to a draw after {2} rounds!GȚA[Rival Streak] {0} defeated rival {1} again for a {2}-win streak!;ɚ5[Streak Broken] {0} ended rival {1}'s {2}-win streak!��Ranking Settlement RewardU��OThis period's ranking rewards have been settled. Please claim your attachments.��Battle Rewardsh��bYour bag is full. Items earned in battle have been mailed to you. Free up bag space to claim them.��Master Craft Commissionk��ePlayer {0} used your Master Craft stall. Your net Silver commission (after 5% tax) has been attached.��
-Guild Mail��System Mail��Reward Mail�	未开通�	已到期!�挂机月卡暂不出售。B�<挂机月卡已到期，断线后角色不再离线托管。���开通后，断线时角色不会在 25 秒后下线：留在原地离线托管，组队时照常跟着队长走，直到重新登录或月卡到期。���轻享卡生效：离线托管 · 共享流派席位 {0}/7 · 集市挂单 {1} 位 · 离线摆摊 {2}h · 本周衣柜随心试穿余 {3}/{4} 次 · 阶段二胜局可交易已激活（零战力）���开通「仙途轻享卡」解锁：离线托管 · 共享流派席位 +2 · 集市挂单 10→20 位 · 摆摊 48h→96h · 每周 3 次衣柜随心试穿 · 阶段二胜局可交易（零每日打卡、零战力）�{0}×{1}(绑定)�季享流光头像框�轻享流光头像框'�!开卡一次性直赠：{0} + {1}!�开卡一次性直赠：{0}��剩余�剩余 �{0} 天 {1} 小时�{0} 小时 {1} 分�
-{0} 分钟�不到 1 分钟?�9挂机月卡{0}，到期后断线将不再离线托管。9��3挂机月卡价格已变化，请刷新后再试。N��H灵石不足，无法开通挂机月卡。可在万象阁充值灵石。-��'{0}不足，无法开通挂机月卡。?��9挂机月卡剩余时长已达上限，暂不能续费。E��?角色当前状态不能开通挂机月卡，请稍后再试。'��!挂机月卡暂时无法开通。N��H背包空间不足，请至少留出空位后再开通仙途轻享卡。<��6所选轻享卡套餐已更新，请刷新后再试。*��$操作太快了，请稍候再试。0��*服务暂时不可用，请稍后再试。��开通失败（{0}）。-��'当前服务器未开放挂机月卡。��尚未连接到游戏。*��$挂机月卡状态暂时查不到。��正在开通…��挂机月卡已开通。E��?网络异常，开通结果未知。请重新登录后查看。!��正在保存托管设置…<��6已开启：托管离队后自动回主城安全区。0��*已关闭：托管离队后留在原地。3��-托管设置保存失败，请稍后重试。��	陆照禾��阿禾��金发带Q道童����母亲在归元城开面铺，祖母膝盖疼，把留灯院的钥匙交给阿禾。金葫芦里装的是井水。他记得谁吃面不放葱，却老忘了自己也能开口求人。��第四只碗V��P屋顶又漏了。阿禾一手举着碗，一手还端着给巷口送的面。
+Guild Mail��System Mail��Reward Mail�
+Not Active�Expired2�,Idle Monthly Pass is not currently for sale.{�uIdle Monthly Pass has expired. Your character will no longer stay online via offline auto-assist after disconnecting.���Once active, your character won't log out 25s after disconnecting: they stay in place with offline auto-assist and follow the party leader as usual until you relog or the pass expires.���Light Pass Active: Offline Auto-Assist · Shared Build Slots {0}/7 · Market Listings {1} · Offline Stall {2}h · Weekly Wardrobe Free Try-On {3}/{4} left · Phase 2 Win Trading Active (Zero Power)���Activate Immortal Light Pass to unlock: Offline Auto-Assist · Shared Build Slots +2 · Market Listings 10→20 · Stall 48h→96h · 3 Weekly Wardrobe Free Try-Ons · Phase 2 Win Trading (No Daily Chore, Zero Power)�{0}×{1} (Bound)#�Seasonal Radiant Avatar Frame%�Light Pass Radiant Avatar Frame*�$One-time activation bonus: {0} + {1}$�One-time activation bonus: {0}��	Remaining�	Remaining�	{0}d {1}h�	{0}h {1}m�{0} min�< 1 min_�YIdle Monthly Pass {0}. Offline auto-assist after disconnecting will stop once it expires.H��BIdle Monthly Pass price has changed. Please refresh and try again.j��dInsufficient Spirit Stones to activate Idle Monthly Pass. Top up Spirit Stones at Treasure Pavilion.5��/Insufficient {0} to activate Idle Monthly Pass.Y��SIdle Monthly Pass remaining duration has reached the cap and cannot be renewed yet.d��^Your character cannot activate Idle Monthly Pass in the current state. Please try again later.3��-Idle Monthly Pass is temporarily unavailable.e��_Insufficient bag space. Please free up at least one slot before activating Immortal Light Pass.R��LThe selected Light Pass plan has been updated. Please refresh and try again.8��2You're acting too fast. Please wait and try again.A��;Service is temporarily unavailable. Please try again later.��Activation failed ({0}).3��-Idle Monthly Pass is not open on this server.$��Not connected to the game yet.<��6Unable to retrieve Idle Monthly Pass status right now.��Activating..."��Idle Monthly Pass activated.F��@Network error; activation result unknown. Please relog to check.$��Saving auto-assist settings...[��UEnabled: Auto-return to main city safe zone after leaving party while auto-assisting.G��ADisabled: Stay in place after leaving party while auto-assisting.B��<Failed to save auto-assist settings. Please try again later.��	Lu Zhaohe
+��A-He"��Gold-Ribbon Chibi Daoist Boy����His mother runs a noodle shop in Guiyuan City, and his grandmother, troubled by aching knees, entrusted him with the key to Lantern Courtyard. His golden gourd holds nothing but well water. He remembers who prefers noodles without scallions, yet always forgets he can ask others for help too.��The Fourth Bowl~��xThe roof was leaking again. A-He held up a bowl in one hand while balancing noodles for the alley entrance in the other.M��GTingyun steadied herself against the doorframe: "You're still leaving?"W��QHe hesitated for a moment: "Could you watch the courtyard for me a little while?"X��RShe nudged the fourth bowl half an inch to the left: "Sure. Bring back scallions."��Shuang Jianxue��Frostblade Maiden����Hailing from the Northern Mystic Frost Sword Pavilion, she wears half a frost-cracked old tassel tied to her scabbard. Cool and sparing of words, she never shuns wind or snow during sword practice—yet quietly sweeps the icy stone steps beside the sparring platform so others won't slip.��Sweeping Frost Steps����At dawn, a thin coat of frost glazed the sparring platform. Shuang Jianxue sheathed her sword and casually picked up the worn bamboo broom in the corridor corner.|��vXu Chi climbed the stone steps rubbing his eyes: "After sword practice every day, you sweep for the chores hands too?"����Without looking up, she swept the last patch of black ice into the drain: "Yesterday you slipped and nearly knocked over Shen Cheng's teapot."����Xu Chi choked back a reply, grabbing a fire talisman to warm the stone: "Then tomorrow I'll come a quarter-hour early and dry it so you don't have to sweep." She paused her broom: "Don't crack the bluestone."��Xu Chi��
+Little Chi��Fire-Talisman Youth����An apprentice from South Guiyuan's Cinnabar Workshop whose sleeves are forever stained with red ink that won't wash out. Drawing talismans demands one unbroken breath, so his impatience often scorches the paper's corners—yet he controls the heat for roasting chestnuts and warming braziers with uncanny precision.��Scorched Cinnabar����Half a foot of ruined crimson talismans sat stacked on the desk, all curled with charred edges. Xu Chi stared at the final stroke and sighed: "Lost control of the flame again."����Shen Cheng handed over a bowl of cooled well water: "When you put brush to paper, you only think of banishing evil, leaving no half-inch of room to turn."����Xu Chi dipped a touch of ink and steadied his wrist anew. This time the cinnabar flowed seamlessly across the yellow paper in one breath, leaving only a wisp of warm smoke rising from the talisman's tail.����He broke into a grin and turned to gather the ruined talismans into the small brazier: "Nothing wasted—just right for roasting a pouch of candied chestnuts for you all."��Su Qinglian��Lotus Healer����Chief apothecary of the West Guiyuan Herb Cottage, keeping a bowl of dewy blue lotus on her desk year-round. Attentive at pulse-taking and sharp of memory, she ties secret knots on every medicine packet to mark who dreads bitter brews and who forgets to change poultices on time.��Twin-Knotted Remedy����Dusk settled as the last porter with a sprained ankle was seen out the door. Su Qinglian untied her apron and casually set one extra preserved plum on the table.u��oLin Zhiyin leaned over, cradling her jade zither: "Why does this calming powder have two slipknots tied on it?"����"That granny's eyesight is poor; feeling two knots tells her it's the bedtime packet." Su Qinglian blew out the embers in the herb stove: "The single-knot one is for morning."����Lin Zhiyin gathered the sun-dried lotus hearts for her: "No wonder the neighbors say your medicine calms half the heart before it even touches the lips."��
+Lin Zhiyin��Celestial Zither Maiden����A wandering zither disciple traveling the Nine Provinces with a seven-stringed pinewood zither. Caring little for showing off on lofty tavern stages, she prefers testing her strings beneath the bamboo corridor of the West Herb Cottage, saying eaves wind and herbal fragrance best suit clear overtones.'��!Testing Strings Beneath the Eaves����Summer rain had just cleared, leaving the strings slightly slack with dampness. Sitting in the Herb Cottage gallery, Lin Zhiyin tuned position by position and plucked three open notes.����From the inner room where herbs were simmering, Su Qinglian poked her head out: "That passage was a beat slower just now—did you change to new strings?"����"Not new strings." Lin Zhiyin pressed lightly on the seventh stud, glancing at a row of gray sparrows sheltering under the eaves: "The rain was so brisk I slowed down so I wouldn't startle them away."����Outside the corridor, rainwater dripped from the eaves tiles into the blue lotus bowl, landing right on cue with her next crisp harmonic.��Sang Tingyu��Bamboo-Bow Maiden����Daughter of a bamboo-craft family in Moon-Tide Bay who longed to visit Eight-View Island to sketch a tidal bird atlas. Her family packed her bags early, yet she gave her boat ticket away to someone else. Inside her bamboo tube remain the torn ticket stub and a blank sheet untouched by ink.��The Unpainted Page_��YA-He finished mixing the azure pigment: "Do the birds on the island have azure feet too?"����Tingyu looked at the sheet spread before him: "The one by the shore is azure. For the ones on the island... leave a blank page for me."����After supper, she walked alone to the ferry landing and asked the boatman which side a lone traveler with luggage should sit on.��Zhu Tingyun��Crimson-Spear Maiden����Daughter of ferryfolk from Moon-Tide Bay. Her father steers and her mother mends boats; she wove old mooring rope into her spear tassel, hoping to earn money for repairs and win a match fair and square. The questions she jots down for herself in her defeat ledger are always written in tiny script.��Paper Won Once Toos��mShe returned to the courtyard after three straight losses, her spear tassel dripping water into the inkstone.K��EShen Cheng wrote "narrow defeat," and she said: "Cross out 'narrow.'"Z��TShe herself struck out "opponent stalled" and rewrote it as "I got impatient again."l��fHalfway through her bowl of noodles, she gestured two steps with her chopsticks: "When should I wait?"E¨?He looked up: "Who called me an armchair strategist yesterday?""è"Today paper won. You talk."Ĩ
+Shen ChengŨWater-Dragon Scholar�ƨ�A scholar of Canglan Courtyard commuting between Eight-View Island and Guiyuan City, whose plain folding fan can both channel water currents and record battle formations. Gentle and courteous, he loves jotting down openings in every school's techniques into pocket notebooks—yet dreads nothing more than someone rushing his chess move before the tea cools.ǨHalf a Cup Still Warm�Ȩ�A brisk wind blew across Eight-View Island's stone pavilion. Shen Cheng anchored his freshly drawn formation chart with a paperweight and refilled the cup opposite him halfway with clear tea.�ɨ�Shuang Jianxue glanced at the dense annotations on the chart: "You even noted down that Xu Chi finishes his stance half a breath slow?"�ʨ�"A dull brush beats a sharp memory." Shen Cheng snapped his fan shut and tapped his palm: "Yesterday at Lantern Courtyard in Guiyuan City, Miss Zhu demonstrated footwork with chopsticks and helped me spot two more variations."�˨�Mist drifted past the pavilion railing as he lifted his teacup for a sip: "Drink while it's hot. Once the tea cools, the board loses its charm."̨XingxuanͨAstral Array Grandmaster�Ψ�Guardian of the Stargazing Terrace, whose sleeved astrolabe is etched with the cycles of Five Elements generation and restraint. Never trading the Dao for gold, she honors only proven mastery through breaking arrays; only those who gather all eighteen Battle Formation Seals in the Five Elements Trial Journal earn her invitation to walk beneath the stars together.ϨEighteen Star Seals�Ш�Night dew lay cool upon the Stargazing Terrace. Xingxuan leaned down to align the final star piece on the bronze astrolabe, then raised her gaze toward the end of the stone steps.�Ѩ�"Breaking arrays, raising wards, restoring life, shifting tides—eighteen Battle Formation Seals, and you truly gathered every last one."�Ҩ�She rolled shut the star-chart scroll without gifting a single divine weapon, merely hanging a plain jade star back at her waist: "Arrays reside in the heart, not in artifacts. Every match you walked to get here is your finest proof."�Ө�The astrolabe turned a gentle half-circle, reflecting the Milky Way outside in the terrace's water mirror: "Since you have passed the test, go take in tonight's breeze over Guiyuan City in a new guise."TԨNAppearance trial expired. Automatically restored to your permanent appearance.ը¥{0}֨¥{0}.{1:D2}ר{0}h {1:D2}m {2:D2}sب{0}m {1:D2}s
+٨{0}s?ڨ9Target appearance does not exist or is not yet available.Cۨ=This appearance is already your current permanent appearance.eܨ_Insufficient Character Appearance Cards. Please purchase them in the Official Shop (¥10 each).^ݨXThis appearance has already been trialed. Each character may trial each appearance once..ި(No appearance trial is currently active.[ߨUYour character cannot change appearance in the current state. Please try again later.V�PCharacter appearance service is temporarily unavailable. Please try again later.�yThis character appearance must be unlocked via exclusive gameplay or events and cannot be redeemed with Appearance Cards.T�NYou already own this appearance and can switch to it for free without a trial.A�;You do not own this cosmetic yet. Obtain it first to equip.G�ASet completion discount is not yet available for this collection..�(This collection set is already complete.G�AMissing set members or completion price changed. Quote refreshed.��{Insufficient paid Spirit Stones to complete the set (Bound Spirit Stones cannot be used for collection completion bundles).c�]Citywide Celebration can only be cast within the safe zones of Tianyong City or Guiyuan City.g�aThe current channel has reached the limit of 5 simultaneous celebrations. Please try again later.r�lMissing the required Citywide Celebration item in your bag. Please acquire one at Myriad Treasures Pavilion.<�6This Citywide Celebration has ended or does not exist.M�GYou have already claimed the Bound Silver packet from this celebration.E��?Reach Lv.10 to claim Citywide Celebration Bound Silver packets.K�EWeekly Citywide Celebration Bound Silver claim limit (3,000) reached.q�kYou must be friends for at least 7 days without blocking each other to gift pure cosmetics or Travel Notes.E�?The recipient already owns this cosmetic or Travel Notes issue.0�*Weekly cosmetic gifting limit (5) reached.B�<Invalid recipient or this cosmetic does not support gifting.\�VInsufficient paid Spirit Stones (Bound Spirit Stones cannot be used for friend gifts).3��-Gift quote updated. Price has been refreshed.P��JFriend gifting service is temporarily unavailable. Please try again later.T��NTarget Pet does not exist or has left the party. Please refresh and try again.?��9Invalid request parameters. Please refresh and try again.��Action failed ({0}).@��:Character appearance switching is not open on this server.=��7Unable to retrieve character appearance info right now.'��!Switching character appearance...=��7Permanently unlocked and switched character appearance.-��'Switched permanent appearance for free.#��Starting 1-hour free trial...[��U1-hour free trial started. Your original appearance will be restored when it expires.&�� Restoring original appearance...-��'Original permanent appearance restored.B��<Network error; action result unknown. Please relog to check.3��-Pet Glamours are not yet open on this server. ��Please select a valid Pet.&�� Restoring Pet's original form...��Equipping Pet Glamour...,��&Unlocking and equipping Pet Glamour...#��Pet's original form restored.��Pet Glamour equipped.4��.Permanently unlocked and equipped Pet Glamour.8��2Request timed out. Reconfirming equipped status...0��*Skill VFX are not yet open on this server.-��'Please select a valid applicable skill.��Restoring default VFX...��Enabling Skill VFX...)��#Unlocking and enabling Skill VFX...!��Default Skill VFX restored.��Skill VFX enabled.1��+Permanently unlocked and enabled Skill VFX.6��0Request timed out. Reconfirming active status...J��DCollection set completion discounts are not yet open on this server.��Completing set [{0}]...Z��TCompleted {0} character(s) ({1} Spirit Stones spent). Set Seal & Chronicle unlocked.��Collection set completed.9��3Showcase Cosmetics are not yet open on this server.*��$Please select a valid Showcase slot.#��Restoring default Showcase...$��Equipping Showcase Cosmetic...2��,Unlocking and equipping Showcase Cosmetic... ��Default Showcase restored. ��Showcase Cosmetic enabled.9��3Permanently unlocked and enabled Showcase Cosmetic.<��6Citywide Celebrations are not yet open on this server.-��'Please select a valid Celebration item.%��Casting Citywide Celebration...l��fCitywide Celebration has bloomed! Fellow Daoists in the city can share the joy and claim Bound Silver.!��This celebration has ended.3��-Claiming Citywide Celebration Bound Silver...4��.Claimed {0} Bound Silver (This week: {1}/{2}).=��7Friend cosmetic gifting is not yet open on this server.(��"Sending cosmetic gift to friend...;��5Gift sent (Cost: {0} Spirit Stones, Weekly: {1}/{2}).��
+Daoist {0}Z��T{0} is hosting a citywide celebration in the capital! Join in to claim Bound Silver!��{0}/10 Price��{0:0.0}/10 Price2��,Complete {0} · {1} Spirit Stones (Save {2})'��!Complete {0} · {1} Spirit Stones��Blackiron Shield��Azure Lotus Seal��Constellation Compass��Vermilion Bird Plume��Coiled Gold Dragon��Taiji Yin-Yang��Five-Element Array��Entry & Victory Banner��Chat Bubble��Battle Report Frame��	All Flair��Original��Active��	Base Look-��'Displays the pet's original appearance.��Owned��
+Unlockable©	Not Owned'é!Transmog changes appearance only.ĩDefault StyleũBase VFX/Ʃ)Displays this skill's default combat VFX.%ǩVFX only alters combat visuals.ȩNo Appearances AvailableɩSubmitting...ʩBeta Preview ˩Currently in preview mode.̩No Pets.ͩ(Own a pet to unlock and equip transmogs.&Ω Unlock & Equip ({0} Talisman(s))TϩNBag has {0} Pet Transmog Talisman(s). Spend {1} to permanently unlock & equip._ЩYPurchase "Pet Transmog Talisman" at the Spirit Stone Treasure Hall to unlock permanently.ѩGo to Treasure HallҩGo to WardrobeBө<Purchase in the Official Shop "Permanent Wardrobe" to equip.ԩNot Yet Listed#թOwn a pet to equip transmogs.֩Restore OriginalשOriginal ActiveةEquip Transmog٩No VFX AvailableکRequirements Not Met?۩9Learn the corresponding skill first to unlock and enable.%ܩUnlock & Enable ({0} Scroll(s))PݩJBag has {0} Skill VFX Scroll(s). Spend {1} to permanently unlock & enable.ZީTPurchase "Skill VFX Scroll" at the Spirit Stone Treasure Hall to unlock permanently.Cߩ=Purchase in the Official Shop "Permanent Wardrobe" to enable.�Restore Default�Default Active4�.Learn the corresponding skill first to enable.�
+Enable VFX�Default Flair�Default Style:�4Uses the system default display style for this slot.;�5Purely visual flair. Grants no combat power or stats.�No Flair Available&� Unlock & Enable ({0} Voucher(s))M�GBag has {0} Flair Voucher(s). Spend {1} to permanently unlock & enable.W�QPurchase "Flair Voucher" at the Spirit Stone Treasure Hall to unlock permanently.;�5Limited appearance is not yet available for purchase.��Limited Look�Enable Flair�Insufficient currencyB�<Bag full. Free up space for retry; may cancel after timeout.M�GCannot settle in combat. Auto-retrying later; may cancel after timeout.I�CCharacter migrating. Auto-retrying later; may cancel after timeout.�Invalid asset command(��"This asset is currently restrictedE��?Character offline. Retrying on login; may cancel after timeout.M��GAsset partially delivered and logged. Support will compensate the rest.'��!Asset command verification failed#��Attribute pool does not exist-��'This attribute pool is not unlocked yet#��Attribute stat does not exist!��Not enough remaining points<��6Allocated points cannot be reduced. Use Reset instead.*��$Exceeds single-stat allocation limit%��Attribute preset does not exist-��'Max number of attribute presets reached��Preset switch on cooldown��Invalid preset name��Already using this preset,��&Cannot modify attributes during combat��Insufficient Silver'��!No auto-allocate preset available��No attribute changes-��'Not in game yet; cannot view attributes$��Failed to load attribute panel$��No point allocations to submit��Failed to allocate points��Reset failed+��%Not in game yet; cannot auto-allocate3��-Previous action still processing, please wait��Auto-allocation failed!��Failed to unlock new preset��Failed to switch preset!��Preset name cannot be empty��Failed to rename preset��GM set level failed��Not in game yetA��;View-only during combat; cannot modify character attributes+��%Server did not return attribute panel ��Processing, please wait...K��EPlease enter the game with a character before opening Battle Scripts.H��BPrevious action result unconfirmed. Please refresh the list first.1��+Request incomplete. Please try again later.V��PSubmitted for review. Matches will use the last approved version until approved.B��<Script deleted. Mode assignments using it have been cleared.8��2Selection saved. Takes effect from the next match.&�� Please paste the script content.��Invalid script format:��Script is not valid JSON:#��Please import a script first.��Untitled Script��Under Review��Approved��Rejected��	Rejected:
+��· v��ActiveB��<Invalid script content. Please fix as prompted and resubmit.0��*Script does not exist or has been deleted.8��2Script limit reached. Delete unused scripts first.B��<Script was modified elsewhere. Please refresh and try again.>��8Script has not been approved yet and cannot be selected.B��<Script is too long. Please shorten the rules or description.S��MThis mode cannot use this script (rated matches allow official scripts only).@��:Mode assignment limit reached. Clear unused entries first.+��%Service busy. Please try again later.3��-Actions too frequent. Please try again later.I��CBattle Scripts are temporarily unavailable. Please try again later.��Action failed (s��mUnable to reach battle server. Tap Reconnect. System will auto-act if ongoing; match voids on server failure.6��0Previous battle voided: no rewards and no costs.1��+Connecting to battle server, please wait...0��*Battle prep timed out. Exited matchmaking.G��ACannot queue in current state (finish current match/battle first)^��XFailed to save match recovery log; request not submitted. Check local storage and retry.��Failed to join queue��Failed to join queue: {0}_��YMatch recovery log corrupted or unreadable; protection kept. Fix local storage and relog.��Not currently in queueH��BFailed to save cancel recovery log. Check local storage and retry. ��Failed to leave queue: {0}?��9Cancel failed: party full and starting, or still matching'ª!Failed to check queue status: {0}0ê*Cancellation unconfirmed; checking status.@Ī:Match recovery log unreadable. Please check local storage.AŪ;Match result confirmed; local recovery log not yet cleared.!ƪFailed to send duel request&Ǫ Failed to send duel request: {0}ȪFailed to accept duel ɪFailed to accept duel: {0}$ʪCannot submit action right nowV˪PIn open-hand pre-battle formation phase. Turn 1 begins on lock or countdown end.̪Action command is emptyͪFailed to submit action"ΪFailed to submit action: {0}LϪFQuick Defend can only be issued for yourself or your active living Pet#ЪCannot summon a Pet right now9Ѫ3Selected reserve Pet is not available in this match1Ҫ+Cannot surrender in the current match phaseӪSurrender request failed#ԪSurrender request failed: {0}'ժ!Not in pre-battle formation phase(֪"Pre-battle formation change failed-ת'Pre-battle formation change failed: {0}*ت$Cannot send tactical pings right now<٪6Tactical ping limit reached this turn (max 2 per turn)ڪTactical ping failed۪Tactical ping failed: {0}*ܪ$No ongoing battle; cannot sync stateݪBattle has ended'ު!Failed to fetch battle state: {0}ߪFailed to set Auto-Battle$�Failed to set Auto-Battle: {0}G�A{0}: Battle service unavailable, please try again later (tip={1})W�QPrevious season is settling; Ranked Duel registration is temporarily unavailable.E�?Invalid Ranked Duel tactic preset. Reselect before registering.J�DRanked Duel rules updated. Refresh the Ranked Duel screen and retry.5�/Surrender is not supported in this battle mode.2�,Surrender is available starting from Turn 5.9�3Surrender vote on cooldown. Please try again later.4�.You have already voted in this surrender vote.7�1{0}: Battle does not exist or has ended (tip={1})+�%This skill is disabled for this match#�{0}: Invalid action (tip={1})9�3Party info not ready yet. Please try again shortly.5��/Only the party leader can start a party battle.6�0Preparing matchmaking, please try again shortly./�)A match or battle is already in progress..�(Syncing party, please try again shortly.1�+Action on cooldown. Please try again later.4�.Matchmaking is busy. Please try again shortly.�Starting Solo PVE...?��9Each side must be at least your party size and at most 5.!��Starting PVP matchmaking...=��7{0}V{1} is a special mode and is currently unavailable.3��-{0}V{1} matchmaking is currently unavailable.&�� Invite 1 more friend to register@��:Some teammates haven't confirmed their Ranked Duel preset.��Registering...$��Invalid Trial instance config.��Invalid Trial Vow config.��Starting Escort Rescue...!��Starting Vow Trial ({0})...��Starting Boss Trial...-��'Invalid Phys/Mag Shift instance config.B��<Leave your party first to queue solo for Phys/Mag Shift 5V5.+��%Registering for Phys/Mag Shift 5V5...+��%Invalid Wild Habitat instance config.C��=Wild Pet Hunt is solo with Pets only. Leave your party first.��Starting Wild Pet Hunt...3��-Invalid Sparring or Anecdote instance config.��yGuiyuan City Sparring, Tactical Puzzles, and Character Anecdotes are solo only. Leave or step away from your party first.%��Entering Training Dummy Spar...,��&Starting Turn-Based Tactical Puzzle..."��Entering Guiyuan Anecdote...3��-This Trial entrance is currently unavailable.?��9Go to the Ranked Duel screen to pick a tier and register.��Unit {0}��First Blood��R{0} First Blood��Streak��R{0} {1}-KO Streak��Burst��R{0} Burst {1}��R{0} Revive Comeback��R{0} Heal {1}��Sustain��Decisive��R{0} Decisive Turn��{0:0.#}×10K��Update client to view-��'Unsupported replay codec in this client��Replay data corrupted8��2Game updated; skill display may differ from replay��Timeout Draw*��${0} (Replay recorded up to Turn {1})��({0} Turns Total).��(Replay recorded up to Turn {0}{1} · {2}
+��Draw��Replay Ended��Replay Ended: Victory��Replay Ended: Defeat$��Replay Ended: Bottom Team Wins!��Replay Ended: Top Team Wins1��+Enter the game first to view battle reports?��9No replay for this match, or it is no longer in your list-��'Request failed. Please try again later.;��5Failed to create duel invite. Please try again later.+��%Duel invite expired or does not exist;��5Replay for this duel invite is expired or unavailable��	PVP Party��Phys/Mag Shift 5v5��Guild War Direct��Guild War Raid��Season Tournament��Spar PK��PVE Solo��	PVE Party��Mode {0}��Pojun��Xuanxiao��Danxin��Zhufeng��
+Class #{0}��Action failed ({0})��Match Voided��
+No Contest5��/No rewards or costs; you may start a new battle��Battle Ended��Returned to Scene«{0} Turns Total
+ëDRAWīVICTORYūDEFEATƫLevel Up Lv.{0}→Lv.{1}ǫEXP +{0}ȫItems ×{0}ɫ	{0} Itemsʫ(Mail)#˫Materials +{0} ({1} Tradable)̫Materials +{0}ͫSeason Seal +{0}ΫFled Mid-BattleϫFallen6Ы0Returned to scene. Tap Details for full results.ѫCurrency {0}ҫSilver DecayӫSilver +{0} (Decayed)ԫSilver +{0}իTactical Puzzle֫Claim Event׫Trial JournalثAllocate Stats٫Control	ګDPS۫Supportܫ
+Spirit Petݫ	Skill {0})ޫ#Team A Ban: {0}  |  Team B Ban: {1}߫/ Protect: {0}/�)Team A Ban: {0}{1}  |  Team B Ban: {2}{3}�·  Ban Negated: {0}�·  Mutual Ban: {0}
+�None�
+Combatants�
+Spectators�	In Battle�Spectate8�2Not in game; unable to sync spectator chat status.,�&Failed to load spectator chat settings�Saving settings...=�7Enabled: Spectators can chat (takes effect next battle)D�>Disabled: Spectating allowed, spectator chat off (next battle),��&Failed to save spectator chat settings3�-Not currently in a live battle or spectating.F�@Spectator chat is disabled for this battle (spectating allowed).-�'Battle ended; spectator chat is closed.�Please enter a message.5�/Message too long; keep it within 60 characters.&� Failed to send spectator message-��'Sending too fast. Please wait a moment.;��5Spectator chat is too busy. Please try again shortly.<��6Message contains inappropriate content. Please revise.E��?Content moderation service unavailable. Please try again later.3��-This battle has ended or cannot be spectated. ��Action failed (Error {0}).��
+Skill #{0}��Status #{0}d��^Direct link not ready; local battle request failed message_id={0} link_state={1} battle_id={2}g��aDirect link not ready; dropped one-way battle message message_id={0} link_state={1} battle_id={2}7��1Spectate first-frame timed out; exited spectatingD��>Cannot spectate in current state (exit current spectate first)��Spectate request failed5��/Spectate request failed: Invalid spectate token"��Spectate request failed: {0}��Not currently spectating(��"Failed to fetch spectate list: {0}%��Battle ended; exited spectating8��2Cannot connect to battle server; exited spectating2��,Switched to another battle; spectating ended��Spectate subscribe failed$��Spectate subscribe failed: {0}!��Spectate unsubscribe failed&�� Spectate unsubscribe failed: {0}��Failed to exit spectating$��Failed to exit spectating: {0}'��!{0}: Spectate room full (tip={1})+��%{0}: Invalid spectate token (tip={1})��Spectating Ended0��*Spectating ended: You entered queue/battle5��/Spectating ended: Lost battle server connection(��"Spectating ended: Bottom Team Wins%��Spectating ended: Top Team Wins��Spectating ended: Draw%��Spectating ended: Battle VoidedG��AAccepted Errand Parcel "{0}"; auto-delivers on next visit to {1}._��YErrand Parcel "{0}" delivered to {1}! Return to Zhou Xingzhou in Guiyuan City to archive.��Lore Archived: {0}!��Sparring Receipt ({0}): {1}/��)Tactical Puzzle cleared! Lit Sigil "{0}".6��0Anecdote complete! Unlocked hidden sequel "{0}".��Drawn "{0} · {1}": {2}#��Companion Pact updated: "{0}"3��-Match ready! Entering your scheduled match...G��ACanceling matchmaking; will enter Boss Trial upon confirmation...3��-Cancel on cooldown. Please try again shortly.,��&Queue canceled. Entering Boss Trial...��Queue canceled.7��1Match ready! Returning to your scheduled match...��Rotating Soon��Rotates in {0}d {1}h��Rotates in {0}h {1}m��Rotates in {0}m��Metal!��Metal · Piercing Edge Week/��)Weakpoint CRIT +15% · Focus Primary +10%.��(Enemies start with 8% Metal Armor ShieldB��<Weakpoint Burst/Armor-Break + Single-Target Shield-Break Peta��[Weekly [Metal · Piercing Edge] Weakpoint CRIT +15% / Primary +10% · Enemy 8% Start Shield
+��Wood��Wood · Vein Purify WeekA��;Dispel/Cleanse restores 12% MP · Team DMG +10% for 2 turnsG��ABoss heals 4% HP at end of Turn 2/5/8 if not CC'd or Heal-Blocked/��)Dispel A34 / Vein-Block A35 + Cleanse PetW��QWeekly [Wood · Vein Purify] Dispel +12% MP / Team DMG +10% · Boss Periodic Heal��Water!��Water · Spirit Charge WeekE��?Telegraphed Charge & Poison/Burn DMG +20% · Skill MP Cost -20%A��;Boss gains +1 Charge stack at end of even turns if not CC'd;��5Charge Burst (E01/E02) / Poison-Burn + Dispel OffhandX��RWeekly [Water · Spirit Charge] Charge/DoT +20% / -20% MP · Boss Even-Turn Charge
+��Fire ��Fire · Blazing Chain WeekM��GPet Direct/Hero Follow-up +18% · Weakpoint inflicts 3% Burn (max 1200)7��1Boss enters Phase 2 Desperation early at <=60% HP(��"Fierce/Combo Pet + Follow-up BurstZ��TWeekly [Fire · Blazing Chain] Pet/Follow-up +18% Weakpoint Burn · Boss 60% Phase 2��Earth!¬Earth · Guard Counter WeekGìADeflect Weakpoint grants 8% Team Shield · Next Turn All DMG +12%2Ĭ,Boss Slow Cleave & Heavy Spell base DMG +12%>Ŭ8Guard/Dual-Shield/Reflect build + Ironwall Bodyguard Pet\ƬVWeekly [Earth: Guard & Reflect] Deflect grants party 8% Shield/+12% DMG · Cleave +12%;Ǭ5Clear any Normal Boss Trial to unlock Hard difficulty(Ȭ"Armored Boss · Rejuvenation ArrayɬRejuvenation Guard�ʬ�AoE deals 100% main / 60% splash DMG. Deflecting Cleave triggers Exposed +35%; interrupting or slaying Rejuvenation Guard triggers 6% Backlash & Exposed.�ˬ�Use Guard/Shield to Deflect targeted Cleave. Focus or interrupt the Rejuvenation Guard; on Hard, use Meridian-Sever Curse to suppress cleanses. ̬Armored Boss · Ward Arrayͬ
+Ward Guard�ά�Ward Formation protects all foes (35%/40%); same-type direct hits trigger light counters & stack Charge. Adapt to the first 2 turns on Hard.ϬyAvoid direct hits of the active Ward type, or dispel the array for [Wardbreak], leaving both Boss and Guard Exposed +35%.ЬMystic Shield BossѬSpirit Barrier Guard�Ҭ�Spirit Barrier Guard periodically charges a shield; breaking it triggers [Barrier Break: Exposed +35%]. Deflecting the Boss's telegraphed Slow Spell Strike also triggers Exposed.�Ӭ�Focus the Boss to burst down shields; use One-Tap Deflect when targeted by Heavy Spell Strike, or control the Spirit Barrier Guard.ԬDark Venom BossլMystic Venom Guard�֬�Mystic Venom Guard seals skills and drains MP; Boss telegraphs Slow AoE Venom. Full-party Guard/Shield or interrupt triggers Exposed +35% (half-party Deflect +20%).�׬�On the AoE Venom turn, use One-Tap Deflect or CC interrupt to open an Exposed window. Cleanse Armor Break promptly and control the Spirit-Bind Guard.!جArmored Boss · Twin Guards٬Rejuvenation + Ward�ڬ�Hard Only: Rejuvenation & Ward Guards (75% HP) rotate staggered (T1 Ward / T2 Cleave / T3 Regen). 3–5 player teams add Pojun Guard & Twin Earth-Split.�۬�Start by interrupting Rejuvenation or breaking Ward. Slaying both guards or hitting 50% Boss HP starts Phase 2 Final Stand. Win for 15 materials & the Trial Journal [Dual Array Breaker] badge.ܬSpecial Mode · OpenݬSpecial Mode · ClosedެPermanent · Open߬Coming Soon7�1{0}v{1} is a Special Mode and is currently closed&� {0}v{1} is currently unavailable�Current party size: {0}�Guard Rescue=�7S1 First 4 Weeks · Casual Rotation (PvE 1–5 Players)o�iBorrow free 3×3 Hero-Pet presets; defeat the Boss while keeping the Rejuvenation Guard alive (unranked).4�.Qualified Win: Base 10 mats (up to 1 tradable)�Dual-Shift 5v53�-S1 Last 4 Weeks · Casual Rotation (5v5 Only)��}Fair 5v5 battle with free 3×3 Hero-Pet presets; shifts Physical/Arcane Surge every 2 turns (unranked, separate from Ranked).I�CWin: 15 mats (up to 1 tradable); Qualified Loss/Draw: 10 Bound mats�Turn {0} · {1} ({2});�5Physical Surge: P.DMG +15% (Arcane Surge on Turn {0}) ��Physical Surge: P.DMG +15%;�5Arcane Surge: M.DMG +15% (Physical Surge on Turn {0})�Arcane Surge: M.DMG +15%b�\Rescue Goal: Defeat the Boss within 8 turns and keep the allied Guard alive (death = defeat)e�_Bajing Island · Gale Eye (Targets every 3 turns; Guard or Shield to Deflect & avoid knockdown)b�\Use One-Tap Deflect or Shield when targeted by Gale Eye to light the [Windrider] Battle Seald�^Jade Abyss Palace · Yang Bell (P.DMG +20%; switch to Spells in Yin Drum to light [Resonance])f��`Jade Abyss Palace · Yin Drum (M.DMG +20%; switch to Physical in Yang Bell to light [Resonance])G��AYang Bell Active (P.DMG +20% · Shifts to Yin Drum every 2 turns)G��AYin Drum Active (M.DMG +20% · Shifts to Yang Bell every 2 turns)^��XMoon-Tide Bay · Ebb Tide (Boss DMG Taken +20%; finish during Ebb to light [Tidechaser])X��RMoon-Tide Bay · Flood Tide (Boss DMG Taken -25%; build Charge for Ebb Tide burst)J��DEbb Tide Window (Boss DMG Taken +20% · Finish now for [Tidechaser])Q��KFlood Tide Active (Boss DMG Taken -25% · Shifts to Ebb Tide every 2 turns)U��OPhase 2 · Final Stand (Desperation): Boss DMG Taken +15%, Cleave every 2 turns?��9Phase 1 · Array Assault (AoE 100% main / 60% splash DMG)+��%Exposed +{0}% (until end of Turn {1})��Exposed +{0}%!��Charge {0}/3 (Cleave +{1}%)7��1P.DEF Ward Array ({0}t left, dispel to Wardbreak)7��1M.DEF Ward Array ({0}t left, dispel to Wardbreak)��Slow Cleave��Rejuvenation Heal��
+P.DEF Ward��
+M.DEF Ward��Barrier Charge��Venom Spirit-Seal��Barrier Heavy Spell��Venom AoE Surge��Spring Jubilee Strike��Gale Eye Strike��Boss Charging��Deflect Exposed +{0}%C��=Deflected the Boss's Slow Cleave—party burst window opened!)��#Heal-Break Backlash · Exposed +35%G��AInterrupted Rejuvenation, dealing {0} Backlash HP DMG to the Boss(��"Wardbreak Shatter · Exposed +{0}%:��4Broke enemy Ward or Barrier—Boss is fully Exposed!9��3Interrupted enemy Guard's charge—Boss is Exposed!��Formation ShockN��HWar-Drum Guard slain, dealing {0} HP shock DMG to Boss & clearing Charge8��2Pojun Guard slain, reducing Boss Charge by 1 stack ��Final Stand · Desperation?��9Boss DMG Taken +15%; Slow Cleave now cycles every 2 turns��Boss Charge {0}/3)��#Next Cleave DMG +{0}% (dispellable)��Pojun Armor Break -20%+��%Target DEF -20% (2 turns, cleansable)��Rejuvenation Cleanse7��1Hard Rejuvenation cleansed 1 debuff from the Boss ��Meridian-Sever Weaken -15%P��JRejuvenation suppressed by Meridian-Sever Curse; Boss P.ATK -15% next turn'��!Weekly Five Elements Affix ActiveF��@Triggered weekly Boss Trial Five Elements mechanic (Effect +{0})8��2Triggered weekly Boss Trial Five Elements mechanic��Boss Mechanic Triggered��Deflect Counter ×{0}C��=Deflected the Boss's Slow Cleave and opened an Exposed window��Heal-Break Backlash ×{0}P��JInterrupted or slain Rejuvenation Guard to inflict Backlash HP DMG on Boss��Wardbreak Shatter ×{0}@��:Dispelled or interrupted Ward Formation for Double Exposed��Deflect Grandmaster3��-Deflected 100% of targeted Cleaves this match��Solo Array Breaker+��%Cleared the Boss Trial solo with Pets��Match Recap3��-Match did not meet the valid combat thresholdl��fComplete at least 3 turns, 2 manual actions, and valid DMG/Heal/CC to claim Bound mats even on defeat.��Match VoidedE��?Match voided by server; no win/loss or reward attempts deductedH��BYou may re-challenge or requeue immediately with no progress lost.��Voluntary Retreat2��,Ended the battle early via voluntary retreat[��UAdjust gear affixes, Pet skills, or Season Seals and restart anytime with no penalty.'��!Vol. 4 Encounter · Bajing Island+��%Vol. 4 Encounter · Jade Abyss Palace'��!Vol. 4 Encounter · Moon-Tide BayU��OSteadily deflected Gale Eye Strikes and cleared with zero unshielded knockdowns6��0Cleared the Bajing Island Encounter in {0} turnsM��GSynced Yang Bell Physical and Yin Drum Spell attacks to break the array:��4Cleared the Jade Abyss Palace Encounter in {0} turns@��:Timed the Ebb Tide window precisely for the finishing blow6��0Cleared the Moon-Tide Bay Encounter in {0} turnsv��pSelect optional Trial Oaths in the Trial Journal for advanced challenges, or share a replay invite with friends.r­lBoss charges Gale every 3 turns; use One-Tap Deflect or Shield on targeted turns to counter Gale Eye Strike.dí^Switch damage by Yang Bell (P.DMG +20%) and Yin Drum (M.DMG +20%) rhythm to light [Resonance].hĭbBoss takes -25% DMG during Flood Tide; stabilize HP and save bursts for Ebb Tide (+20% DMG taken).ŭDefeated on Turn {0}ƭBoss Trial · HardǭBoss Trial · NormalOȭIZero missed blocks; landed {0} Deflect Counters to maximize burst windowsFɭ@Interrupted Rejuvenation {0} times to trigger Backlash & ExposedFʭ@Triggered Wardbreak Shatter {0} times to suppress Boss formation3˭-Built a steady lead with {0} Deflect Counters7̭1Cleared with zero Hero or Pet deaths in {0} turns)ͭ#Cleared the Boss Trial in {0} turnsfέ`Hard difficulty (+15 mats, including tradable share) and [Hard · Twin Guards] are now unlocked!aϭ[Challenge [Hard · Twin Guards] or test your trained lineup in the Official Hero-Pet Arena.rЭlHard Twin Guards cleared! Claim rewards in Trial Journal or take this gear into the Official Hero-Pet Arena.?ѭ9Rejuvenation Guard healed {0} total HP, slowing your pacezҭtFocus the Rejuvenation Guard or interrupt with Spirit-Seal/Stun on telegraphed turns for 6% Backlash & Exposed +35%.LӭFFailed to break the Ward Formation in time; damage was heavily reducedqԭkBring a Dispel skill (A34) or save CC to interrupt the Guard's charge and open a party-wide Exposed window.Cխ=Failed to break the Spirit Barrier in time, stalling your DPSu֭oUse single-target shield-breaker skills or [One-Tap Deflect] on targeted turns to burst the shield via Exposed.H׭BVenom and Spirit-Seal repeatedly disrupted your party's turn orderqحkEquip Cleanse/Anti-CC skills or an Anti-CC Season Seal, and sync Hero & Pet Deflect on AoE telegraph turns.Z٭TMissed Deflect Counter on targeted Slow Cleave turns, losing the +35% Exposed windowwڭqTap [One-Tap Deflect] when you see the red [Acts This Turn] target frame to mitigate DMG and open a burst window.JۭDFought {0} turns but could not defeat the Boss before the turn limitxܭrFocus AoE primary target (100% DMG) to wear down Guards and burst during Exposed, or upgrade weapon affixes first.GݭAHero or Pet deaths mid-battle broke your late-game DPS or sustainjޭdCleanse Pojun Armor Break promptly and stabilize key Hero/Pet HP before Phase 2 accelerates Cleaves./߭)Narrowly lost the Boss Trial in {0} turnsv�pFollow top telegraphs to Deflect targeted attacks and counter Guards, or farm Normal difficulty to upgrade gear.�Rotation · Guard Rescue8�2Kept the allied Guard alive to the end ({0} turns)g�aTry other free 3×3 Hero-Pet presets, or test your trained lineup in the Official Hero-Pet Arena.:�4Defeat caused by failing to protect the allied Guardu�oFocus single-target fire on the Boss threatening the Guard, and use a Shield/Heal preset to stabilize Guard HP.-�'Narrowly lost Guard Rescue in {0} turnsr�lTry the Iron Guard or Spirit Healer free preset to control enemy burst and protect the Guard with teammates. �Rotation · Dual-Shift 5v5i�cDid not meet valid combat threshold (requires ≥3 turns, ≥2 manual actions & valid contribution)f�`Follow the top Physical/Arcane Surge banner manually and meet the threshold to claim Bound mats.?�9Your team conceded honorably to end the team battle earlyv�pFree 3×3 presets can be swapped anytime; next match, switch focus every 2 turns with the Physical/Arcane Surge.6��0Rode the Surge to a 5v5 team victory ({0} turns)\�VGreat form! Bring your trained lineup into the Official Hero-Pet Arena to climb ranks.L�FTeam damage type was too narrow, hurting output during off-Surge turns`�ZCover both Physical and Spell damage across Heroes & Pets to burst with each 2-turn Surge.6�0Evenly matched—ended in a draw after {0} turns0�*Narrowly lost the team battle in {0} turnsk�eSave burst skills for Surge shift turns and focus a low-HP target with allies to break the stalemate.��
+Guild Spar��Immortal Tournament��Official Hero-Pet Arena[��UValid combat threshold not met; no defeat Bound mats granted (660 quota not deducted)T��NComplete at least 3 turns, 2 manual actions, and valid DMG/Heal/CC to qualify.V��PTeam conceded honorably on Turn {0}; match count and Bound mats settled normallyu��oUse earned mats to refine affixes or swap Season Seals for free, then target enemy core units early next match.K��EWon a grueling battle in the [Rising Battle Spirit] phase ({0} turns)A��;Won the official match through Hero-Pet synergy ({0} turns)[��UKeep climbing while hot, or visit Forge / Treasure Pavilion to optimize gear affixes.��Fought to a {0}-turn draws��mFocus burst and suppress enemy healing once [Rising Battle Spirit] starts on Turn 12 to down core Pets first.C��=Narrowly lost in the [Rising Battle Spirit] phase on Turn {0}1��+Narrowly lost to your opponent in {0} turnsb��\Try switching to an Anti-CC or Burst Season Seal, and control or focus key enemy Pets early.n��hAdjust Hero-Pet target priority, or refine gear affixes in Forge with your Bound mats before rematching.��Imminent��Acts This Turn��	Triggered��Interrupted��Target Lost��Telegraphing-��'Mat Choice Quota +0 (threshold not met)����Requires ≥3 turns, ≥2 turns with manual actions, and valid combat contribution to claim defeat/draw Bound mats; permanent 660 quota not deducted.)��#No material quota gained this match-��'Mastery Material Pool is full ({0}/{1})5��/First-Set Perm Material quota is full ({0}/{1})`��ZRanked Rating, Trial Journal, and Season Seal progress are unaffected by the material cap.7��1Material Choice Quota +{0} (Base {1} + Bonus {2}) ��Material Choice Quota +{0}K��E{0} tradable, {1} bound (all usable for Crafting / Tempering Stones).N��HAll {0} are bound (claimable as Crafting Materials or Tempering Stones).��Mastery Pool��{0}/{1} ({2} Pending)2��,Perm First-Set Materials · Account Tradable��{0} · {1} Pts��Unranked · 1500 Pts��Season Seal��Season Seal Pending Sync%��· Trial Journal Claimable: {0}��Optional · Zero Stats ��Beta Preview · Top-Up Off%��Appearance Wardrobe & Pet SkinsV��PCharacter Looks (Appearance Card 3402), Pet Skins & Cast VFX (Zero Combat Stats))��#Season Notes · Cosmetic Milestonesw��qTracks this season's Martial Arena & Trial Journal cosmetic collections; grants no gear stats or extra materials.&�� Convenience Pass & Loadout Slots_��YAuto-Play Active · Shared Gear/Tactic/Stat Loadouts {0}/7 (Convenience Only, Zero Stats)P��JOffline Auto-Play +2 Shared Gear/Tactic/Stat Loadout Slots (Current {0}/7)��Active4��.Treasure Pavilion · Secondary Material Source|��vTrade Crafting Materials & Tempering Stones freely with players without deducting from the permanent 660 free rewards.��Player Trade!��Season Seal & Trial Journal#��Max Level · Total EXP {0:N0}��EXP {0:N0} / {1:N0}��Total EXP {0:N0}��Max Lv��EXP {0:N0}/{1:N0}��
+EXP {0:N0}��EXP +{0:N0}��Silver +{0:N0}��	Silver +0"��(Weekly Silver decay active)!��Level Up: Lv.{0} → Lv.{1}��Shieldbreak ReturnN��HBreaking an enemy shield restores 50% MP and deals a 60% follow-up slash��Edge Cleave9��3CRITs splash 40% actual DMG to 1 other living enemy��Metal Bane Slash:��4Your side's 1st direct hit each turn ignores 35% DEF��Venom Spread<��6Enemy DoT ticks spread 50% DMG to other living enemies��Vital FeedbackC��=After receiving healing or a shield, next direct hit DMG +20%��
+Pet AssistM��GAfter Hero attacks, active Pet performs a free 70% basic chase (1/turn)��Flowing Meridian7®1Your side's 1st active skill each turn costs 0 MPîFrostbind ExtendUĮOHard CC/Seal duration +1 turn; if immune, applies 18% Vulnerability for 2 turnsŮMirror MirageDƮ>Every 3rd active attack skill by Hero casts again at 55% powerǮShieldburst FlameWȮQWhen any shield breaks, deals 30% of shield as True DMG to all enemies (max 1800)ɮDesperate InfernoIʮCBelow 60% HP, gain up to +35% DMG and +20% CRIT based on missing HPˮSoulburn FlameX̮REnd of turn, inflicts Burn on highest-HP enemy (up to 3 stacks, 4% each, max 1500)ͮMount ReboundQήKReflect DMG doubled (×200%) and applies Armor Break (-15% DEF) for 2 turnsϮLast-Stand RockFЮ@1st time HP drops below 35% per battle, gain a 25% Max HP shieldѮEarth Shield StrikeXҮRStart with 18% shield; shielded attacks deal +25% of current shield DMG (max 1200)ӮHeaven Canopy Formation0Ԯ*Direct DMG +5% · SPD +2% (Counters Earth)ծEarth Bearer Formation6֮0DMG Taken -6% · Start Shield 4% (Counters Wind)׮Wind Gale Formation6خ0SPD +6% · Healing & Shield +4% (Counters Cloud)ٮCloud Veil Formation6ڮ0CC RES +8% · Turn-Start MP +3% (Counters Tiger)ۮTiger Wing Formation6ܮ0CRIT +4% · Active Pet DMG +8% (Counters Heaven)ݮMetal · EdgebreakޮParty Direct DMG +8%߮Metal · Keen Edge4�.CRIT +12%; +25% bonus DMG vs. shielded targets�Metal · Taibai$�CRIT DMG +20%, Direct DMG +14%�Wood · Vitality"�Healing & Shield Effect +12%�Wood · Spirit Link�Active Pet DMG +18%�Wood · Azure Sovereign3�-Restore 5% Max HP at turn start; Pet DMG +22%�Water · Nourish%�Restore 8% Max MP at turn start�Water · Origin Return)�#Restore 4% MP when hit; CC RES +15%��Water · Xuanming4�.Turn-start +10% MP, CC RES +20%, DMG Taken -8%�Fire · Blaze*�$Party DMG +14% for the first 3 turns�Fire · Heartburn*�$Single-target direct DMG skills +12%�Fire · Karma Fire:��4DMG +16%; CRITs inflict 3% target HP Burn (max 1500)��Earth · Deep Soil+��%Start battle with a 12% Max HP shield��Earth · Mount Guard(��"Reflect 12% of actual HP DMG taken��Earth · Kunlun@��:Start with 20% shield, DMG Taken -12%, and reflect 15% DMG��Mortal��Spirit��Immortal��Sigiln��hWhen an active Pet's Element generates yours, auto-triggers Synergy every 3 turns (DMG/Heal/Shield +10%)N��HElemental Synergy Ready: {0} → {1} · Turns 3/6/9 DMG/Heal/Shield +10%Z��THero [{0}] × Pet [{1}] not generating (Metal→Water→Wood→Fire→Earth→Metal)��No Formation&�� Counters Enemy · Direct DMG +5%��Countered by Enemy��Pojun's Edge��Endless Vitality��Flowing Clouds��City-Razing Blaze��Unmoved as Mountain8��2Executes non-bosses at ≤ 20% HP (bosses ≤ 12%)L��FAt turn start, enemy DoTs trigger +50% extra DMG; allies restore 6% HP9��3Ally active skill CD -1 turn (min 1); MP Regen +30%>��8Ally direct hits splash 15% Burn DMG to adjacent enemiesH��BShielded hits also trigger Reflect; starting shield does not decayR��LCollect 3 Tactics of the same Element to activate Elemental Tactic Resonance%��Active {0} Resonance [{1}]: {2}=��7Pick {0} more {1} Tactic(s) to activate [{2}] Resonance��Choose Path��Normal Battle��	Elite Foe��
+Final Boss��	Encounter��
+Realm Rest��
+Trial Node!��Standard Spar · Real Stats��Fair 3×3 Template��Real Progression��P./M. Shift��Max {0} Turns��No-CC Direct DMG��{0} Ban · 1 Protect Each��Public Spectate��({0} Elem · {1}��· Seal#{0}��Pet#{0}��· Pet:{0}[{1}]��
+★Synergy��· Fair 3×3h��bStart recovery record is corrupted or unreadable. Refresh details to restore the original request.<��6Too many requests. Please wait a moment and try again.D��>Challenge unavailable right now. Please refresh event details.`��ZFailed to save challenge recovery record; challenge not started. Please refresh and retry.h��bClaim recovery record is corrupted or unreadable. Refresh details to restore the original request.N��HNo Divine Beast reward available to claim. Please refresh event details.Z��TFailed to save claim recovery record; claim not submitted. Please refresh and retry.K��EUnable to load Spring Auspicious Beast details. Please refresh later.4��.Preparing Spring Auspicious Beast challenge...D��>Challenge start unconfirmed. Retrying with original request...M��GNetwork error; challenge start unconfirmed. Original request preserved.)��#Claiming Auspicious Beast reward...&�� Auspicious Beast reward claimed!5��/Reward submitted and confirming. Please wait...=��7Claim result unconfirmed. Restoring original request...J��DNetwork error; claim result unconfirmed. Original request preserved.��Next-Turn Heavy Strike"��Charging Heavy Strike (Late)��Heavy Strike Unleashed$��Heavy Strike Interrupted by CC/��)Target left battle; Heavy Strike canceled��Unscheduled<��6Spring Auspicious Beast challenge is currently closed.K��ESpring Auspicious Beast config not ready yet. Please try again later.D��>Event config updated. Please refresh the event page and retry.:��4Please bring 1 living active Pet before challenging.F��@Active Pet has fallen. Please recover or switch to a living Pet.;¯5Active Pet changed. Please start the challenge again.SïMPrevious challenge start request is still processing. Restoring your request.?į9Already in battle. Please finish the current fight first.Dů>Character cannot act in current state. Please try again later.1Ư+3 total wins required to claim this reward.8ǯ2This Divine Beast reward has already been claimed.Bȯ<This Divine Beast's dedicated gift slot is already occupied.Aɯ;Request ID conflict. Please refresh event status and retry.VʯPSpring Auspicious Beast service temporarily unavailable. Please try again later.Z˯TBound Divine Beasts cannot be traded, gifted, consigned, dismantled, or synthesized.3̯-Too fast. Please wait a moment and try again.Dͯ>Invalid request parameters. Please refresh the page and retry.ίSpring Auspicious Beast@ϯ:Clear 3 times total to get the Spring Bliss Beast for freeTЯNTarget is marked 1 turn before Heavy Strike; either Hero or Pet may be chosen.YѯSThe marked target can Defend this turn while the other attacks; CC may be resisted.~үx1. Solo challenge with 1 living active Pet for free—no tickets, stamina, or daily limits; losses never reset progress.�ӯ�2. Boss acts on a 3-turn cycle: marks a target on Turns 2/5/8/11, then unleashes a 180% single-target Heavy Strike after Hero & Pet act on Turns 3/6/9/12; Defend lasts only 1 turn.�ԯ�3. Defeat the Boss within 12 turns to win. HP/MP are restored for the fight only; bag items and capture are disabled, battle changes don't persist, and closing/disconnecting does not count as fleeing.�կ�4. Reach 3 total wins this event to permanently unlock claiming (1 per character lifetime, with 1 dedicated gift slot claimable even when Pet slots are full). Wins share the game-wide material ledger, adding up to 10 claimable quota per valid win; unclaimed balance carries over across days.4֯.Go to the Pet page and deploy 1 surviving Pet.>ׯ8Your deployed Pet is down. Recover or switch Pets first.TدNStarting HP & MP are full in battle without affecting outside stats or growth.*ٯ$Loading Festival Beast event data...KگEEvent data failed to load or hasn't synced yet. Tap Refresh to retry.ۯLoadingܯ
+Not Synced1ݯ+Event Time: Waiting for server sync (UTC+8).ޯ(Today's Material Quota: Waiting for sync0߯*Unclaimed Earned Balance: Waiting for sync�Refresh First.�(Clear {0} times in total to get {1} free�UTC+8: {0} to {1}A�;Event Time: Not scheduled yet (see official notices, UTC+8)[�UClaimed {0} (ID {1}, stored in your bonus gift slot; won't replace your deployed Pet);�5Active battle detected (ID {0}). Reconnect to resume.`�ZUnconfirmed battle start request detected. Resuming original request (no duplicate match).�Turn {0}/{1},�&Next Turn: {0} will Heavy Strike [{1}]�Next Heavy StrikeA�;Heavy Strike [{0}] this turn after character & Pet actions.�Current Heavy StrikeK�E{0}'s Heavy Strike was canceled by control (no basic attack or delay)?��9Marked target left the field; {0}'s Heavy Strike canceled+�%{0}'s Heavy Strike executed this turn�Settling results...M�GWaiting for server to confirm battle result. Do not start a new battle.6�0Material quota is subject to server confirmationC�=Closing this window will not forfeit progress or eligibility.0�*New claimable quota from this battle: +{0}.��(New claimable quota from this battle: +0N��HCross-day claimable materials: {0} ({1} more earnable today/this period)��Battle Voided'��!Event Progress Unchanged: {0}/{1}8��2Voided battles keep your progress. Retry for free.��Boss Not Defeated'��!Event Progress Unchanged: {0}/{1}<��6Defeat or retreat keeps your progress. Retry for free.!��Victory · Confirming Claim(��"Event Progress: {0}/{1} -> {2}/{3}:��4Waiting for server to finalize rewards. Please wait.��Confirming Claim<��6{0} total wins reached! {1} is ready to claim for freeX��REligibility is permanent with 1 bonus gift slot (won't replace your deployed Pet).��Claim Mythic Beast#��Victory · {0} Ready to Claim7��1Season Wins: {0}/{1} (Permanent eligibility kept)d��^You already have an unclaimed Mythic Beast eligibility; first-time unlock won't trigger again.��Victory · {0} Owned;��5Season Wins: {0}/{1} (Limit 1 per character lifetime)M��GMythic Beast already claimed; only claimable material quota is settled.��Victory1��+Win {0} more time(s) to claim {1} for free.\��VRewards submitted and awaiting confirmation. Closing won't cancel or lose eligibility.`��ZPermanent eligibility retained. Claim {0} for free (claimable even if Pet slots are full).X��RClear goal reached! Tap to claim {0} free (bonus gift slot, uses no regular slot).��Starting BattleL��FConfirming previous start request. Cannot start another while pending.��Battle in Progress&�� A battle is already in progress.��ContinueY��S{0} already owned. Keep challenging for shared material quota (no duplicate beast).��Unavailable&�� Deployment requirements not met.4��.This event has ended. You permanently own {0}.��Start ChallengeR��LFree solo challenge with your Pet. Unlimited retries; progress never resets.=��7Event not scheduled yet. Please watch official notices.-��'Event has not started yet. Please wait.=��7Challenges ended. Now in the 7-day reward claim period.=��7Event ended. Progress under 3 wins does not carry over.��Currently unavailable.��Coming Soon��In Progress��Claim Period · Pending��Claim Period��Past Unclaimed��Ended��
+Starts in:��Challenge ends in:��Claim period ends in:��{0}{1}d {2:D2}h {3:D2}m��{0}{1:D2}h {2:D2}m8��2Today's Remaining Material Quota: Waiting for sync>��8(Maxed; clears still count toward Mythic Beast progress) ��(Up to +{0} per valid win)2��,Today's Remaining Material Quota: {0}/{1}{2}1��+Weekly Remaining Material Quota: {0}/{1}{2}:��4Remaining Material Quota: {0} (First Set {1}/{2}){3}.��(Today's Remaining Material Quota: {0}{1}2��,Unclaimed Earned Materials: Waiting for sync=��7Unclaimed Earned Materials: {0} (claimable across days)��Deployed Pet: None��Deployed Pet��Deployed Pet: {0}��Deployed Pet: {0} (Down)��Target��	Unit #{0}!��Event is not scheduled yet.1��+Event opens on 2026-11-25 08:00:00 (UTC+8).;��5Deploy a surviving Pet before starting the challenge.>��8Your deployed Pet is down. Recover or switch Pets first.1��+Already in another battle. Finish it first.L��FPer regulations, real-name verification is required to enter the game.f��`Per regulations, minors may only play on Fri, Sat, Sun, and public holidays from 20:00 to 21:00.@��:Today's playtime for minors has ended. Please take a rest.0��*Too many requests. Please try again later.=��7Invalid name or ID number. Please verify and try again.G°AReal-name verification is in progress. Please log in again later.LðFDaily real-name verification limit reached. Please try again tomorrow.@İ:This account has already completed real-name verification.-Ű'Real-name verification failed (tip={0})Eư?Real-name verification service is busy. Please try again later.ZǰTAbout {0} min of playtime remaining today for minors. Auto-logout when time expires.1Ȱ+Teleport timed out. Please try again later.PɰJCharacter creation is closed on this server. Please choose another server.7ʰ1Login authorization expired. Please log in again.i˰cAccount deletion in progress. Cancel it on the login screen during the cooling-off period to enter.A̰;Account deletion is underway and can no longer be canceled.[ͰUYour passport password was changed or the account was suspended. Please log in again. ΰRestoring login session...Aϰ;Failed to connect to login service. Please try again later.4а.Login service is busy. Please try again later.ѰLogging in..."ҰIn login queue... ~{0} ahead,Ӱ&Too many requests. Retrying in {0}s...L԰FLogin failed: server did not issue a login token. Please log in again.հAssigning server...<ְ6Network unstable. Queue spot held; retrying shortly...װIn queue... {0}/{1}&ذ Server busy. Retrying shortly..."ٰQueue expired. Re-queuing...ڰConnecting to server...;۰5Login token verification failed. Please log in again./ܰ)Disconnected while verifying login token.ݰVerifying session...ްLogin failed (tip={0})߰Returned to server select?�9Selected character cannot be created yet. Choose another.�No character selected�Creating character...*�$Failed to create character (tip={0})P�JNo unique matching character in creation response. Log in again to verify.U�OServer did not save selected appearance. Update server and re-login to confirm.�Entering game...$�Failed to enter game (tip={0})0�*Disconnected while waiting to enter scene.'�!Timed out waiting to enter scene.�Entered game3�-Failed to switch server. Please log in again.�Switching server...8��2Failed to switch server. Please log in again ({0})1�+Target realm does not exist or is not open.=�7Cannot teleport during combat. Finish the battle first.D�>Cannot cross-realm teleport in a party. Leave the party first.3�-Target realm is busy. Please try again later.4�.Failed to enter scene. Please try again later./�)Target map does not exist or is not open.0��*Switching scene. Please try again shortly.C��=Previous teleport still processing. Please try again shortly.8��2Cannot teleport right now. Please try again later.*��$Server busy. Please try again later.��Teleport failed (tip={0})��Please log in again.��Teleporting��Teleporting...+��%Queue timed out. Please log in again.)��#Login expired. Please log in again..��(Queue timed out. Please try again later.#��Incorrect account or password0��*Too many requests. Please try again later.0��*Server error. Please try again later ({0})��Login failed ({0})��Server does not exist#��Failed to assign server ({0})!��Server is under maintenance��Server is closed��Server is not open yet%��Server is currently unavailable7��1Transfer Guild Leader or disband the Guild first.4��.Character is currently listed for consignment.?��9You have pending orders or listings in the Trading House.G��ALeave your party or resolve pending party invites/requests first.8��2Finish matchmaking, spectating, or sparring first.D��>Items or rewards are still processing. Please try again later./��)You have unfinished in-game transactions.��Recent&�� Connection lost. Reconnecting...4��.Reconnection failed. Please re-enter the game.B��<Failed to enter scene. Re-enter or choose another character.)��#Logging out of current character...B��<Unable to log out of current character. Please log in again.S��MGuild request status unconfirmed. Re-login with your character and try again.I��CGuild request was not accepted or executed. Please try again later.#��Loading Guild, please wait...��Please refresh Guild info2��,The Guild was disbanded by the Guild Leader.+��%You have been removed from the Guild.��Guild name updated.��Guild emblem updated.7��1Guild application approved. Loading Guild info...'��!A Guild application was declined.0��*Received a Fellow Daoist adventure invite.:��4Not in a Guild yet. Gather here with Fellow Daoists.+��%No Guild rankings in this server yet.#��Server Guild rankings updatedQ��KLoad Guild status first; there are no pending applications once in a Guild.<��6Only the Guild Leader or Elders can view applications.$��No pending Guild applications.��Pending applications:��totalG��AEnsure you are not in a guild and enter a 1–24 char guild name.4��.Cannot apply to other guilds while in a guild.?��9Application submitted. Awaiting Leader or Elder approval.E��?Check guild status first; no need to withdraw while in a guild."��Guild application withdrawn.:��4Only the Guild Leader can appoint or dismiss Elders.0��*You lack permission to remove this member.4��.Only the Guild Leader can transfer leadership.>��8Only the Guild Leader or Elders can review applications.!��Guild application approved.!��Guild application declined.:��4Only the Guild Leader or Elders can edit the notice.��
+Notice max*��$chars. Please shorten before saving.1��+Only the Guild Leader can rename the guild.,��&Enter a new guild name (1–24 chars).,��&Guild rename on cooldown. Available at��.��Guild renamed.?��9Leader must transfer or disband the guild before leaving.2��,Only the Guild Leader can disband the guild. ��Please join a guild first.��contribution(s) settling:��Contribution info updatedD��>Contribution submitted. See the Contribution page for results.#±Contributed! Guild Contrib. +ñ, Guild Funds +8ı2Insufficient balance. Confirming settlement resultűContribution settling:BƱ<Only Leader or Elders can upgrade; unavailable at max level.8Ǳ2Guild level changed. Please confirm upgrade again.ȱGuild upgraded to Lv.ɱGuild level is up to date ʱorder(s) pending delivery:˱Latest order:̱Guild Shop updated8ͱ2Exchange submitted. See the Shop page for results.!αExchanged! Item sent to BagϱExchange accepted:2б,Enter with your character before proceeding.GѱASafe recovery storage is not configured for guild asset requests.<ұ6Failed to generate request ID safely; action not sent.PӱJA contribution or exchange is pending. Recover the original request first.CԱ=Failed to save request safely. Check local storage and retry.7ձ1Pending record changed. Reload and recover again.MֱGPending record changed; not voided or resent. Reload and recover again.jױdFailed to void local pending record. Check local storage and reconfirm; original request not resent.zرtCorrupted pending record voided without resending; arrival cannot be inferred. Future actions count as new requests.�ٱ�Device clock is earlier than the record timestamp; recovery window cannot be verified and request will not resend. Sync system time and retry.#ڱOriginal request exceeded the4۱.-day safe recovery window and will not resend.�ܱzIt may have arrived—check Bag, Contribution, and Shop pages first. Tap "Recover Request" again to void the local record.IݱCFailed to void local pending record. Check local storage and retry.\ޱVExpired pending record voided without resending. Future actions count as new requests.R߱LNo longer in original guild; request not executed and pending record voided.�(Former Guild)9�3Contribution/exchange order view not yet retrieved.1�+Recover original request to confirm result.V�PServer replied, but local record remains. Keep the record and recover to verify.9�3Request ID expired. Refresh the page and try again.j�dLocal pending record is unreadable or locked. Check storage before recovering; not voided or resent.,�&No pending contributions or exchanges.2�,Join a guild to participate in guild events.�Guild events updated0�*Event info expired. Refresh and try again.+�%Lantern lit! Guild Contrib. credited.6�0Reunion Gift claimed! Items will arrive shortly.B�<Select online guildmates matching the headcount requirement.5��/Invite sent. Waiting for guildmates to confirm.�Invite expired.�Accepted Co-op Trial."�Co-op Trial invite canceled."�Declined Co-op Trial invite.0�*Accepted Co-op Trial. Waiting for others ()�#All accepted! Co-op Trial starting.*��$Settling, will auto-complete shortly*��$Insufficient Silver or Spirit Stones=��7Bag full. Rewards will auto-deliver once space is freedB��<Paused during combat; will resume automatically after battle?��9Character transferring; will resume automatically shortly5��/This item or currency is temporarily restrictedE��?Verifying character location; will resume automatically shortly2��,Partially delivered; Support will compensate'��!Will resume automatically shortly=��7A contribution settled. Check your Bag and Guild Funds.-��'Contribution credited: Guild Contrib. +��Contribution failed:A��;Contribution timed out and was canceled; attempts refunded.I��CContribution partially settled and logged; Support will compensate.*��$An exchange settled. Check your Bag.0��*Exchanged items delivered. Check your Bag.7��1Exchange failed; Guild Contrib. & limit refunded:B��<Exchange canceled; Guild Contrib. & purchase limit refunded.N��HExchanged items partially delivered and logged; Support will compensate.��Pending delivery:8��2Invalid guild data from server. Refresh and retry.;��5Guild membership not yet verified. Refresh and retry.��Guild info updated��Fellow Daoist ·	��You��A guildmate9��3Party roster contains duplicate or invalid members.)��#The initiator must be in the party.,��&Party size does not meet requirements.!��Not a member of this guild.-��'Insufficient guild membership duration.��Currently offline.)��#Responding to another Trial invite.��Currently in combat.2��,Cannot enter now (not in scene or in queue).0��*Invalid party info. Refresh and try again.2��,Co-op Trial invite was declined or canceled.��canceled the Co-op Trial.&�� declined the Co-op Trial invite.��Co-op Trial invite ended.:��4Invite expired; a guildmate did not respond in time.=��7Initiator reached today's limit; Trial failed to start.*��$Event closed; Trial failed to start.;��5Trial service busy; failed to start. Try again later.��Trial failed to start:��Co-op Trial in progress.=��7invites you to Co-op Trial. Respond on the Events page.%��Confirming Co-op Trial invite (&�� All accepted. Starting battle…��Co-op Trial started.)��#Too many requests. Try again later./��)You have joined a guild. Refresh to view./��)Guild no longer exists. Refresh the list."��You have not joined a guild.1��+Guild is full. Please choose another guild.3��-Guild Leader cannot leave the guild directly.4��.Only the Guild Leader can perform this action.*��$You lack permission for this action./��)This guild is not on the leaderboard yet.K��EGuild name must be 1–24 chars with no line breaks or special chars./��)Guild name already taken. Choose another.-��'Notice too long. Shorten before saving.:��4Guild name contains restricted words. Please revise.<��6Guild notice contains restricted words. Please revise.7��1Guild content check unavailable. Try again later.0��*Guild rename on cooldown. Try again later..��(New guild name matches the current name.G��ACharacter server unconfirmed; guild unavailable. Contact Support.F��@Server merge maintenance; guild actions paused. Try again later.8��2Target is no longer in the guild. Refreshing list.-��'Cannot perform this action on yourself.1��+Your guild rank is too low for this action.2��,Elder limit reached for current guild level.5��/Application missing or expired. List refreshed.;��5Active guild applications at max. Withdraw one first.=��7Guild's pending applications are full. Try again later.*��$Guild actions busy. Try again later.*��$Insufficient Guild Funds to upgrade."²Guild has reached max level.Cò=Today's contribution limit reached. Resets at 05:00 tomorrow.9Ĳ3Insufficient Silver or Spirit Stones to contribute.6Ų0Unsettled guild action pending. Try again later./Ʋ)Asset settlement failed; action canceled.0ǲ*Item removed from shelf. Refresh the Shop.ȲGuild level too low.ɲPurchase limit reached.!ʲInsufficient Guild Contrib.*˲$Guild service busy. Try again later.!̲This event is not open yet.AͲ;Already participated today. Come back after 05:00 tomorrow.$βNot enough online guildmates ( ϲ). Please wait for others.;в5Not enough online guildmates. Please wait for others.ѲRequires Guild Lv.Ҳto participate.)Ӳ#Guild level too low to participate.ԲMust be in guild for!ղhr(s) to join guild events.;ֲ5Guild membership duration too short for guild events. ײToo frequent. Try again inزs.$ٲToo frequent. Try again later.*ڲ$Trial service busy. Try again later.F۲@Guild service could not complete request ({0}). Try again later.5ܲ/Enter with your character before opening Guild.5ݲ/Only the Guild Leader can unlock guild emblems.-޲'New guild emblem unlocked and equipped.6߲0Guild emblem unlock request submitted; settling.8�2Only the Guild Leader can change the guild emblem.,�&Switched back to default guild emblem.#�Custom guild emblem equipped.-�'Tap Refresh to load Guild Clash status.;�5Enter with your character before viewing Guild Clash.#�Syncing Guild Clash status… �Guild Clash status synced.%�Switched to Peace (Truce) mode.8�2Switched to Battle Mode; 24/7 direct combat ready.�Open Challenge enabled.�Open Challenge disabled.<�6Enter with your character before toggling Battle Mode.M�GBanner Guard snapshot updated (auto-hosted; won't occupy your battles). ��Banner Guard slot cleared.&� Banner Guard slot pinned to top.9�3Enter a character before managing the Banner Guard.4�.Enter a character before starting a Guild War.&� Connecting to Guild War match...�Enabled9�3Enter a character before claiming War Merit Chests.U��OWar Merit Chest queued for delivery. Clear bag space if full for auto-delivery.%��Weekly War Merit Chest claimed!>��8Enter a character before claiming Spirit Vein Dividends.H��BQueued claim for {0} Spirit Vein Dividend(s). Confirming credit...*��$Claimed {0} Spirit Vein Dividend(s)!6��0Enter a character before posting a Bounty Order.<��6Bounty Order submitted. Confirming escrow deduction..."��Jianghu Bounty Order posted!:��4Enter a character before tracking the bounty target.+��%Target is currently hidden (Offline).1��+Target is hiding in Guiyuan City Safe Zone.(��"Target spotted at [{0} · Ch.{1}]!=��7Enter a character before checking Guild War settlement.=��7Enter a character before issuing a Rival War Challenge.W��QSent a 2-hr Rival War Challenge. Awaiting rival officers' response within 15 min!E��?Enter a character before responding to the Rival War Challenge.T��NAccepted! 2-hr Rival War begins (Rewards +25% · No decay for first 3 fights)!-��'Rival War Challenge declined/withdrawn.$��Guild War settlement credited.8��2Confirming some Guild War rewards, auto-syncing...3��-Settlement sync timed out. Tap Refresh later.,��&Network error. Please try again later.��Network error: ��Bajing Isle · Spirit Vein&�� Jade Abyss Palace · Spirit Vein"��Moon Tide Bay · Spirit Vein��Unclaimed Vein��Guiyuan City (Safe Zone)��Bajing Isle��Moon Tide Bay��Jade Abyss Palace��Whereabouts Unknown��Wilds Zone #��Live PvP��Banner Raid��Wild Encounter��
+Vein Siege��Bounty Settled��Guild Clash/��)Standard Bounty (5,000 Silver · 10% Tax),��&High Bounty (15,000 Silver · 10% Tax)-��'Guild-Funded Bounty (2,000 Guild Funds)��Bounty Order��Confirming Payment��Active��Cleared��Voided by Target��Expired & Refunded��Payment Failed · Void��Unknown Status5��/Guild [{0}] is raided by [{1}] (Banner HP {2}%)��[{0}] captured [{1}]!L��FHunters from [{0}] entered [{1} · Ch.{2}]. Prepare to fight or evade!;��5Bounty Order closed: {0} and {1} settled their clash.P��JStreak Ended! [{0}·{1}] broke [{2}·{3}]'s {4}-win streak for {5} Silver!V��PUnstoppable! [{0}·{1}] reached a {2}-win streak. Defeat them for a huge bounty!g��aRival Challenge! [{0}] issued a 2-hr Guild War challenge. Leader/Elders may accept within 15 min!e��_Rival War Begins! [{0}] vs [{1}] 2-hr war starts (Rewards +25% · No decay for first 3 fights)!+��%Rival War Ended: [{0}] {1}:{2} [{3}]!!��Guild Clash status updated.H��B24/7 Guild War service is not open yet. Check Guild notices later.A��;Guild War service temporarily unavailable. Try again later./��)Join a Guild before entering Guild Clash.G��AInsufficient permission. Only Guild Leader or Elders can do this.)��#24/7 Guild War is currently closed.@��:Character level has not reached the Guild War requirement.G��ACannot initiate Guild War or Bounty against fellow Guild members.9��3Target is in Peace Mode. Cannot initiate Guild War.9��3You are in Peace Mode. Switch to Combat Mode first._��YLeave combat for 60s to enable Peace Mode (or return to Guiyuan City for instant switch).A��;Target is in 10s post-battle protection. Try again shortly.O��ITarget just entered combat. You can spectate live or pick another target.1��+Target is offline and cannot be challenged.G��AGuiyuan City is a permanent Safe Zone. Forced duels are disabled.[��UParty members don't meet Guild War requirements (same Guild, min level, Combat Mode).a��[Wilds team size difference limit reached. Rally at a Spirit Vein zone or adjust party size.;��5Specified Spirit Vein does not exist. Refresh status.K��EAll 5 Banner Guard slots are full. Leader or Elders may adjust slots.G³ABanner Guard snapshot refresh on 60s cooldown. Try again shortly.Bó<Weekly War Merit tier or personal merit requirement not met.Cĳ=This week's War Merit Chest for this tier is already claimed.LųFNo claimable Spirit Vein Dividends (or weekly personal limit reached).5Ƴ/Target does not meet Bounty Order requirements.Cǳ=Target already has an active Bounty Order (max 1 per target).;ȳ5Daily Bounty Order limit reached. Try again tomorrow.;ɳ5Bounty Order not found; it may be settled or expired.2ʳ,Tracking on 15s cooldown. Try again shortly.>˳8Guild War service busy. No fee charged; try again later.B̳<Guild Rival Challenge is on 24-hr cooldown. Try again later.PͳJYour Guild or the target Guild already has an active or pending challenge.Dγ>Challenge does not exist, has expired, or was already handled.=ϳ7Cannot challenge your own Guild or a nonexistent Guild.9г3Guild War service busy (Code {0}). Try again later.-ѳ'Guild War action incomplete (Code {0}).>ҳ8Tianyong Life-or-Death Arena is not open on this server.ZӳTNetwork error; cleanse result unknown. Reconnect or relog to verify balance and bag.1Գ+Join a Guild to view the Guild Grudge Wall.3ճ-Not in a Guild. No Guild Grudge Wall records.6ֳ0Failed to sync Guild Grudge Wall. Refresh later.&׳ Enabling Seclusion Peace Mode...'س!Disabling Seclusion Peace Mode...IٳCSeclusion Peace Mode enabled. Strangers cannot send you duel writs.Cڳ=Seclusion Peace Mode disabled. Normal Jianghu duels restored.=۳7Failed to toggle Seclusion Peace Mode. Try again later.1ܳ+Using Pure Breeze Talisman to clear mark...&ݳ Spending Silver to clear mark...I޳CBreeze cleared your Defeat Mark and granted a 30-min Unbound Crest.;߳5Defeat Mark cleared. Rally and return to the Jianghu!3�-Cleanse service busy. Please try again later.A�;Enter a valid target Player ID (cannot challenge yourself)."�Sending Jianghu Duel Writ...F�@Party writ drafted. Awaiting teammates' confirmation within 30s.:�4Duel writ delivered. Fee applies only once accepted.�Jianghu Duel Writ sent.0�*Failed to send Duel Writ. Try again later.'�!Confirming party participation...#�Withdrawing from this writ...4�.Confirmed! Waiting for both sides to ready up.0�*Withdrew from writ. Cancelled with no fee.2�,Confirmation failed. Please try again later.%�Accepting Life-or-Death Writ...��Declining Duel Writ...6�0Accepted! Entering Tianyong Life-or-Death Arena!+�%Duel Writ declined. No cost incurred./�)Failed to reply to writ. Try again later.�Erasing grudge record...=�7Grudge record erased on your side. Past scores settled.6�0Failed to remove grudge record. Try again later.6��0Failed to load Jianghu Dossier. Try again later.<��6Failed to load Jianghu Grudge Ledger. Try again later.E��?Cannot use Jianghu Arena actions while in combat or spectating.2��,Jianghu Arena service busy. Try again later.��Nameless Daoist��Defeated by [{0}]��Defeated by {0}��Pure Breeze Cleanse��Golden Writ (Item ×1) ��Standard Writ ({0} Silver)��Golden Writ��Common+��%Awaiting initiator party confirmation(��"Delivered, awaiting opponent reply*��$Accepted, awaiting all confirmations%��Writ sealed, entering the Arena"��Opponent has not replied yet��Writ voided (No cost)��Syncing status?��9Both sides sealed the writ. Entering Tianyong Arena soon.@��:Opponent declined the Duel Writ. No Silver or items spent.5��/Duel Writ expired and voided. No cost incurred.>��8A teammate failed to confirm. Writ auto-voided (No fee).6��0Party roster changed. Writ auto-voided (No fee).'��!Jianghu Duel Writ status updated.��Rival Streak ×{0}��	Unavenged��W��L��D7��1Tianyong Life-or-Death Arena is currently closed..��(Target is not accepting your Duel Writs.D��>Target is in Seclusion Peace Mode and declines stranger writs.O��IYou are in Seclusion Peace Mode. Disable it before challenging strangers.D��>Recently sent a writ to this Fellow Daoist. Wait for cooldown.2��,Daily limit for stranger Duel Writs reached.<��6Both parties must match in size (supports 1v1 to 5v5).6��0Party roster changed. Writ auto-voided (No fee).Q��KInsufficient Silver or required item. Switch method or visit Treasure Shop.4��.This writ has already been handled or expired.(��"You are not on this writ's roster.'��!No active Defeat Mark to cleanse.:��4This Jianghu grudge record is no longer in the list.7��1Tianyong Arena Registry is busy. Try again later.+��%Too many requests. Try again shortly.7��1Service temporarily unavailable. Try again later.@��:Invalid parameters. Check target and party size and retry.#��Action incomplete (Code {0}).=��7Pending transaction found. Resume the original request.L��FDisconnected; transaction record saved and can resume after reconnect.6��0Enter a character before performing this action.��Processing, please wait.6��0Request status unconfirmed. Reconnect to resume.4��.Resume the existing pending transaction first.O��IFailed to save transaction request safely. Check local storage and retry.*��$Transaction submitted, confirming...��
+Loading...O��IServer replied; local recovery record retained so you may safely recheck.E��?Server has not confirmed final result. Resume original request.#��Server confirmation received.E��?Result unconfirmed; resume original request without reordering.-��'Failed to load. Please try again later.'��!No pending transaction to resume.H��BCannot read transaction recovery log. Keep it and contact support.D��>Unsupported recovery log version. Keep it and contact support.��Silver��Currency	��CNY��Spirit Stone��Bound Spirit Stone��Bound Silver��
+Instance #��
+Unrecorded ��Other party's {0} changed:-��'Other party's item changed: {0} → {1}R��LOrder version updated (v{0} → v{1}). Please re-verify both parties' terms.s��mTerms modified: Both locks cleared. Please re-verify amount, refine level, and instance ID before confirming.
+��Item´	Item #{0}ôMaterial #{0} × {1}ĴUnique Item ({0})ŴPet #{0}ƴ	Pet ({0})4Ǵ.Loading face-to-face trade protection limit...;ȴ5Plan B: Friend Lock + Reference Price Deviation Guard;ɴ5Plan A: Low-Cost Consumables & Daily Small Silver Aid-ʴ'{0} · No daily Silver limit configured'˴!{0} · Remaining today: {1} / {2}_̴YSame account/network/device & micro-trades don't count toward credit; limit 1 per 7 days.ʹ60 ptsδStandard TierϴNo reviews yet&д 3.0★ / 60 pts · Standard Tier	ѴptseҴ_Unrecognized new device login from another region detected; positive credit history reset to 0.�Ӵ|Current standing: {0} / {1} ({2}). Existing negative reviews ({3}) and verified defaults ({4}) remain permanently on record.|ԴvNote: Changing IP via travel or 5G will not deduct points; connect a new device to your usual Wi-Fi before logging in.6մ0Owner changed; credit history cleared and reset.�ִ�Status: {0} / {1} ({2}). After official transfer, credit accrues from the new owner's start date ({3}); prior positive credit does not carry over.״Trusted TierشRestricted Tier!ٴNew Owner Protection Period?ڴ9Querying 7-day actual trade p50 median reference price...۴Valid samples: SyncingDܴ>Reference prices hide automatically when samples are under 10./ݴ)Under 10 samples; reference prices hidden ޴{0}-day valid samples: {1}cߴ]To prevent outlier bias, median reference price displays only with at least 10 valid samples.5�/{0}-day actual trade p50 median ref. price: {1}�Valid samples: {0}W�QPrices reflect actual server trades for reference only; live order book prevails./�)Small Standard Items: 0–2h Fast Listing)�#Unique Valuables: 48h Notice Period�Immortal Lite Pass�Permanent Wardrobe�Artisan Bundle�Limited Catch-Up Pack�	Lite Pass�Monthly Pass�	Idle Pass�	Cosmetics��Wardrobe�Outfit�
+Appearance�Catch-Up�Gift Box�Starter Setp�jiOS supports App Store In-App Purchases (IAP) only; no external QR or third-party payment links are shown.t��nNo third-party QR or external payment links are shown in the shop; orders open the official platform checkout.��Server Consignment��	In Notice��Designated Buyer Only��List for Consignment��Earnings & Withdrawal��Unknown��Dispute Hold��Settlement Hold��Withdrawable��Settled:��4Payment window expired. Please refresh order status.-��'Payment time left: {0}h {1:D2}m {2:D2}s(��"Payment time left: {0:D2}m {1:D2}s��Unseal��Extractd��^Treasure Pavilion request status unconfirmed. Please re-log into your character and try again./��)Loading Treasure Pavilion, please wait...��Please try again later��Auction is not open yetN��HPlease enter the game with a character before opening Treasure Pavilion.C��=Treasure Pavilion request incomplete. Please try again later.?��9Item delisted or does not exist. Please refresh the list.d��^Character server region unconfirmed. Treasure Pavilion is unavailable; please contact support.B��<Favorites limit reached. Please remove some favorites first.(��"This feature is not yet available.I��COrder does not exist or this character lacks permission to view it.9��3Order status changed. Please refresh and try again.Q��KRequest ID already used for another trade. Please check the original order.I��CPending trades limit reached. Please resolve existing orders first.!��Cannot trade with yourself.3��-Trade partner does not exist or is not ready.I��CInsufficient available assets. Please refresh your bag and balance.I��CBid is below the current minimum price. Please refresh the auction.>��8Auction ended. Please check settlement or refund status.C��=Assets are being confirmed. Please refresh the order shortly.@��:This trade is under review. Please keep your order record..��(Selected asset is currently untradeable.?��9Invalid request parameters. Adjust filters and try again.S��MTreasure Pavilion service is temporarily unavailable. Please try again later.Q��KTreasure Pavilion could not complete request ({0}). Please try again later.��Enter name or ID��No items in this category��Browse other categories2��,Offline Demo · Items & stats are UI samples-��'Treasure Pavilion service not connected(��"Seller messaging not yet connected7��1Trade service not connected; purchase unavailable��	Character	��Pet��Weapon��Armor	��Set��Relic��Jewelry��Summon Token��Spirit Beast��Mutant��Mythic Beast��Primordial Spirit��Other��Spear
+��Claw��Sword	��Fan��Hammer��	Male Helm��Female Helm��	Male Robe��Female Robe��Boots��Mythic Beast Token��Primordial Spirit Token��	{0}d {1}h��	{0}h {1}m
+��{0}m��Qingyun Disciple��Pinewind SwordsmanµQinglingõXuanmo Daoist"ĵXuanting Beast (Enlightened)&ŵ Jade-Pool Spirit Frog (Ascended),Ƶ&Violet-Plume Golden Kite (Enlightened)ǵZixiao Thunder SpearȵChiyao Dragon SpearɵCloudbreaker SpearʵChiyao Dragon Crown˵Qiankun Daoist Crown̵Frostmoon Crown͵Xuanyu Spirit CrownεLv.87 Chiyao Set)ϵ#Lv.93 Wandering Dragon Set · SpearеLv.99 Ziwei SetѵLv.82 Spirit Talisman Set*ҵ$Summon Token · Ancient Mythic Beastӵ{0} · Lv.{1}�Ե}Offline demo listing for checking Treasure Pavilion UI, filters, and pagination; ID, stats, price, and time left are samples.յ
+WeChat PayֵAlipay׵
+Douyin PayصTest PayٵOther Method3ڵ-This payment method is currently unavailable.۵Order does not exist.?ܵ9Order cannot be paid right now. Please refresh the order.=ݵ7Order payment window expired. Please place a new order.T޵NAnother payment method was chosen for this order. Place a new order to switch.@ߵ:This payment method does not support the order's currency.6�0Payment service is busy. Please try again later.(�"Please log in again before paying.?�9Please complete real-name verification before purchasing.?�9Per regulations, users under age 8 cannot make purchases.N�HExceeds minor per-purchase limit: 50 CNY (under 16), 100 CNY (under 18).S�MMinor daily purchase limit reached. Quota releases once unpaid orders expire.t�nMinor monthly limit reached: 200 CNY (under 16), 400 CNY (under 18). Quota releases once unpaid orders expire. �Loading payment methods...4�.No payment methods available on this platform.=�7Failed to load payment methods. Please try again later.8�2Previous payment is still confirming. Please wait.?�9This payment method is not yet supported in this version.�Preparing payment...��Creating payment...7�1Please complete payment in the checkout window...A�;Failed to launch payment component. Please try again later.B�<Failed to prepare payment component. Please try again later._�YConnection not ready. Purchase receipt will be verified automatically after reconnection.#�Verifying purchase receipt..."�Confirming payment result...#��Waiting for payment result...V��PStopped waiting. If already paid, refresh your order shortly—do not pay twice.^��XPayment result not received yet. If paid, refresh your order shortly—do not pay twice.+��%Payment successful. Delivering items.R��LPayment closed. Any deducted amount will be refunded to the original method.]��WPayment service not responding. If paid, refresh your order shortly—do not pay twice.Y��SConnection lost. If paid, refresh your order after reconnecting—do not pay twice.��Payment canceled.3��-The app store did not complete this purchase.V��PPurchase is awaiting approval and will be delivered automatically once approved.8��2App store connection lost. Please try again later.3��-Missing payment parameters. Please try again.D��>Missing payment parameters or store service. Please try again.=��7Failed to connect to app store. Please try again later.2��,This item is not available in the app store.=��7Failed to load app store items. Please try again later.=��7Mail connection is not ready. Please re-enter the game.&�� Invalid mail ID. Please refresh.:��4Up to 100 mails per action. Please claim in batches.:��4Undelivered or unclaimed attachment mails were kept.+��%Protected attachment mails were kept. ��Attachment status updated.<��6Mail list exceeded sync limit. Please try again later.t��nMail action result unconfirmed. Please reconnect and refresh; the server will continue delivering attachments.
+��Item(��"Mail not found or already deleted.��Mail has expired.2��,Inbox is full. Please clear some mail first..��(Attachments cannot be claimed right now.8��2Mail status changed. Please refresh and try again.>��8Attachments are being delivered. Please refresh shortly.<��6Attachments require manual review. Mail has been kept.;��5Attachments are still processing. Mail has been kept.J��DMail service could not complete the request. Please try again later.@��:Full Moon over Immortal Mountain · Jade Rabbit's Blessing��Immortal Alliance Envoy����Dear Fellow Daoist:
 
-2��,停云扶住门框：“你还要走？”
+Osmanthus fragrance drifts into the clouds as the full moon graces Immortal Mountain. The Mid-Autumn Gathering has prepared lanterns and reunion gifts, inviting you to admire the bright moon with fellow Daoists.
 
-D��>他迟疑了一下：“能替我看一会儿院子吗？”
+Enclosed is the Jade Rabbit Reunion Gift. May your cultivation flourish and good companions walk beside you. Visit the gathering to enjoy Moonlit Prayer, Lantern Stroll, and Jade Rabbit Treasure Hunt.
 
-H��B她把第四只碗往左挪了半寸：“成。回来带葱。”��	霜见雪��冰剑少女����出身北境玄霜剑阁，剑鞘上系着半截冻裂的旧流苏。性子清冷少言，练剑从不避风雪，却会悄悄把演武台边结冰的石阶扫净，免得旁人滑倒。��霜阶扫雪n��h卯时的演武台结着一层薄霜，霜见雪收剑归鞘，顺手抄起廊角那把秃头竹帚。
+Please claim the attachments before this mail expires.
 
-Y��S许炽揉着眼走上石阶：“你每日练完剑，还要替杂役扫地？”
+Sincerely,
+Immortal Alliance Envoy��Spirit Jade��Cultivation Elixir��Blessing Talisman��Reunion Gift Box��Maintenance Compensation��Immortal Alliance Steward����Dear Fellow Daoist:
 
-w��q她头也不抬，把最后一道暗冰扫进排水沟：“昨日你踩滑，险些撞翻沈澄的茶壶。”
+Routine maintenance of the Immortal Realm is complete. Thank you for your patience. Please claim the enclosed compensation before it expires.
 
-����许炽噎了一下，抓起火符烘暖石面：“那明日我早来半刻，烤干了省得你扫。”她停了停帚：“别把青石烤裂。”��许炽��小炽��火符少年����归元城南朱砂坊的学徒，衣袖总沾着洗不净的红墨。画符讲究一气呵成，常因性子太急烧焦符角，偏偏烤栗子与暖炉火候拿捏得极准。��焦边朱砂���}案头摞着半尺画废的赤符，边缘全卷着焦黑的边。许炽盯着最后一笔叹气：“又收不住火。”
+This maintenance improved display and usability across several interfaces. Welcome back to the realm, and may your journey go smoothly.
 
-k��e沈澄递过一碗放凉的井水：“你下笔只想着破邪，没留半寸回旋的余地。”
+Compensation: Spirit Jade × 100, Cultivation Elixir × 5.
 
-���}许炽蘸了点墨，重新压稳腕力，这一回朱砂顺着黄纸一气贯通，符尾只腾起一缕温热的细烟。
+Sincerely,
+Immortal Alliance Steward+��%Letter from the Realm · Travel Notes��Wandering Daoist����Greetings, Fellow Daoist:
 
-u��o他咧嘴笑起来，转身把废符拢进小炉：“不白费，正好留着给你们烤一兜糖栗子。”��	苏青莲��莲花医者����归元城西药庐的掌勺医者，案头常年养着一钵清露青莲。诊脉细心、记性极好，谁怕苦药、谁爱忘按时换敷，她都在药包绳结上打了暗记。��药包双结����暮色沉下来，药庐最后一位扭伤脚踝的脚夫刚被送出门。苏青莲解开围裙，顺手往桌上多放了一颗话梅。
+Autumn breezes have swept past the mountain gate, and osmanthus blossoms are opening one by one. When passing the lotus pond, stone bridge, and Jade Daoist Temple, pause a moment to take in the new sights of Immortal Mountain.
 
-Y��S林知音抱着瑶琴凑过来：“这副安神散怎么系了两道活结？”
+This letter is merely a travel note and carries no rewards. May your journeys bring insight and peace of mind.
 
-����“那位阿婆眼神不好，摸见双结便知是睡前那一包。”苏青莲吹熄药炉余火，“单结的才是晨起喝的。”
+Cultivation has its seasons, and leisurely wandering brings its own gains. Until we meet again among the sea of clouds over a pot of clear tea.
 
-{��u林知音替她拢起晒干的莲心：“难怪街坊都说，你开的药还没入口，心就先安了一半。”��	林知音��天音少女����游历九州的抚琴弟子，随身一床七弦松木瑶琴。不爱在酒楼高台炫技，更常坐到城西药庐的竹廊下试弦，说是檐风与药香最衬清越泛音。��廊下试弦}��w夏雨初歇，琴弦受潮略松。林知音坐在药庐长廊下，一寸一寸调着徽位，拨出三声散音。
+Written by Wandering Daoist&�� Wandering Trial · Clear Rewards��Trial Steward����Congratulations on clearing the trial, Fellow Daoist!
 
-b��\里屋正熬药的苏青莲探出头：“方才那段慢了一拍，是换了新弦？”
+You have completed this round of the Wandering Trial. Enclosed are your training rewards—thank you for guarding the peace of Immortal Mountain.
 
-����“不是新弦。”林知音指尖轻按七徽，看向檐下避雨的一排灰雀，“雨声太急，我放慢些，免得把它们惊飞。”
+Please claim your attachments, take a brief rest, and set forth on your next journey.
 
-Z��T廊外水珠顺着瓦当落进青莲钵，正好接上她下一记清脆的泛音。��	桑听雨��竹弓少女����月汐湾竹器人家的女儿，想去八景岛画潮汐鸟谱。家里早备好行李，她却把船票让给了别人。竹筒里还留着旧票角，和一张没落过笔的纸。��没有画的那一页G��A阿禾调好了青色：“岛上的鸟脚也是青的吗？”
+Sincerely,
+Trial Steward��Wandering Scroll6��0First Steps on Immortal Mountain · Welcome Gift��Guiding Acolyte����Fellow Daoist, welcome to the Five Elements Immortal Realm:
 
-e��_听雨看看他摊开的画纸：“岸边这只青。岛上的……替我空一页吧。”
+May this starter gift accompany you as you embark on your path of cultivation. The enclosed rewards have already been claimed—keep a kind heart and wander freely.
 
-T��N饭后她独自走到渡口，问船家，一个人带行李该坐哪一边。��	祝停云��赤枪少女����月汐湾摆渡人家的女儿。父亲掌舵，母亲修船，她把旧船绳编进枪穗，想挣来修船的钱，也想堂堂正正赢一场。败局册里记给自己的问题，字总是特别小。��纸也赢过一回;��5她连输三场回院，枪穗往砚台里滴水。
+Sincerely,
+Guiding Acolyte%��Lantern Night Tour · Past Gift����Dear Fellow Daoist:
 
->��8沈澄写“惜败”，她说：“去掉惜字。”
+The previous Lantern Night Tour has concluded. May the warm lanterns shine on, illuminating your path of cultivation.
 
-;��5自己把“对手拖”划成“我又急了”。
+This mail has passed its claim deadline, and its attachments have expired and can no longer be claimed. We look forward to seeing you at the next gathering.
 
-P��J吃到半碗面，她拿筷子比了两步：“什么时候该等？”
-
-8¨2他抬眼：“昨天谁说我纸上谈兵？”
-
-'è!“今天纸赢了。你讲。”Ĩ沈澄Ũ水龙书生�ƨ�常驻八景岛与归元城之间的沧澜院书生，一柄素面折扇能引水势也能记战局。待人温和有礼，爱把各家招式的破绽抄进袖珍册页，却最怕别人在茶凉前催他下棋。Ǩ半盏未凉qȨk八景岛石亭风大，沈澄拿镇纸压住刚画好的阵势图，顺手替对面续了半盏清茶。
-
-nɨh霜见雪瞄了一眼图上密密麻麻的批注：“你连许炽收势慢半息都记下来了？”
-
-�ʨ�“好记性不如烂笔头。”沈澄合扇轻敲掌心，“昨日在归元城留灯院，祝姑娘拿筷子比步法，倒让我又看清两处变招。”
-
-x˨r亭外水汽漫过栏杆，他端起茶盏浅啜一口：“趁热喝吧，茶凉了，棋局就不好看了。”̨星璇ͨ星阵宗师�Ψ�观星台守阵人，袖中星盘刻满五行生克轨迹。不以重金易道，唯认破阵历练之实；凡在五行试炼志积满十八枚战法印者，方得她亲授观星同游之约。Ϩ十八星印kШe观星台夜露微凉，星璇俯身拨正铜盘上最后一枚星子，抬眸望向石阶尽头。
-
-qѨk“破阵、御障、回春、易势——十八枚战法印，倒真叫你一枚不落地集齐了。”
-
-�Ҩ�她合上星图卷轴，并未赠出半件神兵，只将一枚素净的玉星挂回腰间：“阵法在心，不在器物。这一路你走过的每一局，自己已是最好的凭据。”
-
-�Ө�星盘轻转半圈，檐外星河倒映在台面水镜中：“既已过关，今夜归元城的风，便由你换副模样去看看。”BԨ<形象试用已到期，已自动恢复为原永久形象。ը{0}元֨{0}.{1:D2}元!ר{0}小时{1:D2}分{2:D2}秒ب{0}分{1:D2}秒٨{0}秒-ڨ'目标形象不存在或暂未开放。9ۨ3该形象已是当前永久形象，无需切换。NܨH角色形象卡不足，请先前往官方商城购买（10元/张）。KݨE该形象已免费试用过，每个形象每角色限试用 1 次。3ި-当前没有正在进行中的试用形象。Bߨ<角色当前状态暂不可变更形象，请稍后再试。<�6角色形象服务暂时不可用，请稍后再试。]�W该角色形象需通过专属玩法或活动解锁，暂不可使用形象卡兑换。H�B已拥有该角色形象，可直接免费切换，无需试用。9�3尚未拥有该外观，请先获取后再穿戴。0�*该收藏系列暂未开放补齐优惠。6�0该收藏系列已集齐，无需再次补齐。K�E系列缺失成员或补齐价格已变动，已为您刷新报价。]�W真实充值灵石不足，无法补齐（绑定灵石不可抵扣系列补齐包）。K�E仅可在天墉城或归元城安全区内施放全城同乐庆典。N�H当前分线同时进行的庆典已达 5 场上限，请稍后再放。T�N背包缺少对应的全城同乐庆典道具，请先前往百宝阁选购。-�'该全城庆典已结束或不存在。3�-您已领取过该场庆典的绑银红包。C��=角色需达到 10 级方可领取全城同乐绑银红包。9�3本周领取全城同乐绑银已达 3000 上限。W�Q需成为好友满 7 天且未互拉黑，方可互赠纯外观或游历手记。K�E对方已拥有该外观或该期游历手记，无需重复赠送。3�-本周外观赠礼次数已达 5 次上限。9�3受赠目标无效或该外观暂不支持赠礼。K�E真实充值灵石不足（绑定灵石不可用于好友赠礼）。6��0赠礼报价已更新，已为您刷新价格。<��6好友赠礼服务暂时不可用，请稍后再试。?��9目标灵宠不存在或已离队，请刷新后重试。6��0请求参数无效，请刷新页面后再试。��操作失败（{0}）。3��-当前服务器未开放角色形象切换。-��'暂时无法获取角色形象信息。!��正在切换角色形象…-��'已永久解锁并切换角色形象。$��已免费切换永久形象。*��$正在开启 1 小时免费试用…H��B已开启 1 小时免费试用，到期将自动恢复原形象。��正在恢复原形象…!��已恢复原永久形象。E��?网络异常，操作结果未知。请重新登录后查看。0��*当前服务器暂未开放灵宠幻化。!��请选择有效的灵宠。!��正在恢复灵宠原形…!��正在穿戴灵宠幻化…*��$正在解锁并穿戴灵宠幻化…��已恢复灵宠原形。��已穿戴灵宠幻化。-��'已永久解锁并穿戴灵宠幻化。<��6请求超时，正在重新确认当前穿戴状态…0��*当前服务器暂未开放技能特效。'��!请选择有效的适用技能。!��正在恢复默认特效…!��正在启用技能特效…*��$正在解锁并启用技能特效…$��已恢复技能默认特效。��已启用技能特效。-��'已永久解锁并启用技能特效。<��6请求超时，正在重新确认当前生效状态…<��6当前服务器暂未开放收藏系列补齐优惠。$��正在补齐系列【{0}】…X��R已补齐 {0} 位角色（消耗 {1} 灵石），系列印章与合篇已解锁。��已完成系列补齐。0��*当前服务器暂未开放排面装饰。'��!请选择有效的排面槽位。!��正在恢复默认排面…!��正在穿戴排面装饰…*��$正在解锁并穿戴排面装饰…��已恢复默认排面。��已启用排面装饰。-��'已永久解锁并启用排面装饰。6��0当前服务器暂未开放全城同乐庆典。'��!请选择有效的庆典道具。'��!正在施放全城同乐庆典…H��B全城同乐庆典已绽放！城中道友均可沾喜领绑银。��该庆典已结束。'��!正在领取全城同乐绑银…7��1已领取 {0} 绑定银两（本周 {1}/{2}）。6��0当前服务器暂未开放好友外观赠礼。'��!正在发送好友外观赠礼…@��:赠礼已发出（消耗 {0} 灵石，本周 {1}/{2}）。��
-Daoist {0}F��@{0} 正在主城施放全城同乐庆典，可沾喜领绑银！��{0}折��
-{0:0.0}折$��{0}补齐 · {1}灵石(省{2})��{0}补齐 · {1}灵石��玄铁战盾��青莲雅印��星宿罗盘��朱雀焚羽��金龙盘柱��太极阴阳��五行阵纹��入场胜利横幅��聊天气泡��战报分享底纹��全部排面��原形��当前生效��基础外观*��$展示当前灵宠的原本仪态。��	已拥有��	可解锁©	未拥有é幻化仅改变外观。ĩ默认表现ũ基础特效-Ʃ'展示该技能的默认战斗特效。$ǩ特效仅改变战斗画面。ȩ暂无可用外观ɩ提交中…ʩ首测预览˩当前为预览模式。̩暂无灵宠3ͩ-拥有灵宠后即可解锁并穿戴幻化。'Ω!解锁并穿戴（耗{0}张符）RϩL背包持有 {0} 张灵宠幻化符，消耗 {1} 张永久解锁并穿戴。NЩH前往灵石百宝阁购买「灵宠幻化符」后即可永久解锁。ѩ前往百宝阁购买ҩ前往永久衣柜Bө<前往官方商城「永久衣柜」购买后即可穿戴。ԩ暂未上架*թ$拥有灵宠后即可穿戴幻化。֩恢复原形ש当前为原形ة穿戴幻化٩暂无可用特效ک条件不足<۩6需先习得对应可用技能后方可解锁启用。'ܩ!解锁并启用（耗{0}张卷）RݩL背包持有 {0} 张技能特效卷，消耗 {1} 张永久解锁并启用。NީH前往灵石百宝阁购买「技能特效卷」后即可永久解锁。Bߩ<前往官方商城「永久衣柜」购买后即可启用。�恢复默认�当前为默认6�0需先习得对应可用技能后方可启用。�启用特效�默认排面�默认样式6�0使用当前槽位的系统默认展示样式。<�6纯视觉排面装饰，不提供任何战力属性。�暂无可用排面'�!解锁并启用（耗{0}张券）R�L背包持有 {0} 张排面装饰券，消耗 {1} 张永久解锁并启用。N�H前往灵石百宝阁购买「排面装饰券」后即可永久解锁。$�限定外观暂未开放购买��限定外观�启用排面�货币不足Q�K背包已满,请腾出空间,之后会重试发放;超过时限可能取消G�A战斗中暂不结算,稍后自动重试;超过时限可能取消A�;角色迁移中,稍后自动重试;超过时限可能取消�资产指令无效$��该资产当前被禁止获取>��8角色不在线,上线后重试;超过时限可能取消>��8资产只发放了一部分,已记录,将由客服补偿��资产指令校验失败��属性池不存在��该属性池尚未解锁��属性维度不存在��剩余点数不足4��.已分配的点数不能减少,请使用重置!��超过单项可分配上限��加点方案不存在$��加点方案数量已达上限��方案切换冷却中��方案名称不合法��已经是当前方案!��战斗中不能修改属性��银两不足'��!没有可用的自动加点方案��属性没有变化+��%尚未进入游戏,无法查看属性��拉取属性面板失败!��没有需要提交的加点��加点失败��重置失败+��%尚未进入游戏,无法自动加点.��(上一次操作还在处理中,请稍候��自动加点失败��开启新方案失败��切换方案失败��方案名不能为空��方案改名失败��GM 设等级失败��尚未进入游戏6��0战斗中仅可查看，不能修改人物属性$��服务器未返回属性面板!��正在处理，请稍候…0��*请进入角色后再打开战斗剧本。B��<上一次操作的结果尚未确认，请先刷新列表。*��$请求未完成，请稍后重试。]��W已提交，等待审核。审核通过前，对局继续用上一份通过的版本。?��9剧本已删除，选用了它的玩法已一并清除。-��'选用已保存，下一局起生效。��请粘贴剧本内容。��剧本格式不对：#��剧本不是合法的 JSON：��请先导入剧本。��未命名剧本��	审核中��	已通过��	已驳回��已驳回：�� · 生效第 
-�� 版?��9剧本内容不合法，请按提示修改后再提交。$��剧本不存在或已删除。?��9剧本数量已达上限，请先删除不用的剧本。6��0剧本已在别处修改，请刷新后再试。9��3剧本还没有通过审核，暂时不能选用。6��0剧本太长，请精简规则或文字说明。M��G这个玩法不能选用该剧本(评分对局只能用官方剧本)。H��B选用的玩法条目已达上限，请先清除不用的条目。'��!服务繁忙，请稍后重试。'��!操作太快，请稍后再试。6��0战斗剧本暂时不可用，请稍后再试。��操作失败(����无法连接战斗服务器,可点击重新连接。战斗若仍在进行将由系统代为出手,若服务器故障本局会作废;��5上一场战斗已作废:没有奖励,也没有消耗.��(正在连接战斗服务器,请稍候…(��"战斗准备超时,已退出匹配?��9当前状态不能排队(需先结束当前匹配/战斗)]��W无法保存匹配恢复记录，本次尚未提交。请检查本机存储后重试。��加入队列失败��加入队列失败:{0}l��f匹配恢复记录损坏或无法读取，保留保护状态；请修复本机存储并重新登录。��当前不在排队中H��B无法保存取消恢复记录，请检查本机存储后重试。��取消排队失败:{0}D��>取消未生效:队伍已凑满正在开局,或仍在匹配中"ª查询排队状态失败:{0}0ê*取消结果尚未确认，正在查询。?Ī9匹配恢复记录无法读取，请检查本机存储。?Ū9匹配结果已确认，本机恢复记录尚未清理。ƪ发起切磋失败Ǫ发起切磋失败:{0}Ȫ应战失败ɪ应战失败:{0}ʪ当前不能提交行动T˪N当前处于战前明牌变阵期，锁定或倒计时结束后开始首回合̪行动指令为空ͪ提交行动失败Ϊ提交行动失败:{0}HϪB只能为本人或本人存活出战灵宠下达一键化劲防御Ъ当前不可临阵唤灵3Ѫ-所选备选灵宠不在本局可用列表中*Ҫ$当前不在可投降的对局阶段Ӫ投降请求失败Ԫ投降请求失败:{0}$ժ当前不在战前变阵阶段֪战前变阵失败ת战前变阵失败:{0}$ت当前无法发送战术标点E٪?本回合战术标点次数已用完（每回合至多 2 次）ڪ战术标点失败۪战术标点失败:{0}1ܪ+没有进行中的战斗,无法补拉状态ݪ战斗已结束"ު拉取战斗状态失败:{0}ߪ设置自动战斗失败"�设置自动战斗失败:{0};�5{0}:战斗服务暂不可用,请稍后再试(tip={1})9�3上季结算中，暂时无法报名论剑排位。?�9论剑战法预设无效，请重新选择后再报名。E�?论剑规则版本已更新，请刷新论剑界面后重试。*�$当前战斗模式不支持投降。0�*需满第 5 回合后方可发起投降。0�*投降表决冷却中，请稍后再试。'�!你已参与本轮投降表决。.�({0}:战斗不存在或已结束(tip={1})!�该技能本局已被禁用�{0}:行动无效(tip={1})3�-队伍信息尚未就绪，请稍候重试。'��!请由队长发起全队战斗。-�'正在准备匹配，请稍候重试。*�$已有匹配或战斗正在进行。-�'正在同步队伍，请稍候重试。*�$操作冷却中，请稍候再试。3�-匹配服务暂时繁忙，请稍候再试。�正在发起单人 PVE…H��B每方人数不能小于当前队伍人数，且不超过 5 人。 ��正在发起 PVP 匹配…8��2{0}V{1} 为特殊玩法模式，当前未开放。'��!当前未开放 {0}V{1} 匹配。$��再邀一位好友即可报名0��*还有队员未确认论剑战法预设。��报名中…!��试炼副本配置无效。!��试炼誓约配置无效。!��正在发起护卫救援…*��$正在发起誓约试炼（{0}）…!��正在发起首领试炼…'��!物法易势副本配置无效。;��5物法易势 5V5 请先离队后单人报名匹配。%��正在报名物法易势 5V5…*��$野外栖息地副本配置无效。E��?野外寻宠遇敌仅支持单人携宠出发，请先离队。!��正在野外寻宠遇敌…0��*当前演武或奇谈副本配置无效。`��Z归元城演武、残局与人物奇谈为单人体验，请先离队或暂离后再试。'��!正在进入演武木桩试招…'��!正在开启演武回合残局…'��!正在进入归元奇谈见闻…*��$当前试炼入口暂不可跳转。6��0请前往论剑排位界面选择档位报名。��	单位{0}��首杀��R{0} 首杀��连斩��R{0} {1}连倒��爆发��R{0} 爆发 {1}��R{0} 复活逆转��R{0} 回春 {1}��续航��决胜��R{0} 决胜回合��
-{0:0.#}万!��请更新客户端后查看<��6当前客户端不支持该回放编码，无法播放��回放数据损坏9��3游戏已更新，技能显示可能与当时不同��超时平局,��&{0}（回放只录到第 {1} 回合） ��（全战共 {0} 回合）-��'回放只录到第 {0} 回合{1} · {2}
-��Draw��回放结束��回放结束：胜利��回放结束：失败'��!回放结束：下方队伍获胜'��!回放结束：上方队伍获胜3��-尚未进入游戏，暂时无法查看战报?��9这一局没有回放，或已不在你的战报列表中$��请求失败，请稍后重试3��-未能生成有效约战帖，请稍后重试'��!该约战帖已过期或不存在0��*该约战帖的回放已过期或不可用��
-PVP 组队��物法易势 5v5��帮战直打��帮战踢馆��赛季锦标赛��	切磋 PK��
-PVE 单人��
-PVE 组队��	模式{0}��破军��玄霄��丹心��逐风��
-职业#{0}��操作失败({0})��本局作废��不计胜负<��6没有奖励，也没有消耗，可重新发起战斗��战斗结束��已返回场景«共 {0} 回合ë平 局ī胜 利ū失 败ƫ升级 Lv.{0}→Lv.{1}ǫ经验 +{0}ȫ道具 ×{0}ɫ道具 {0} 项ʫ(邮件)"˫材料 +{0}(含可交易{1})̫材料 +{0}ͫ赛季印 +{0}Ϋ中途逃离ϫ战后阵亡<Ы6已返回场景，可点「详情」查看完整战果ѫ	货币{0}ҫ银两衰减ӫ银两 +{0}(衰减)ԫ银两 +{0}ի残局操作֫活动领奖׫看试炼志ث前往加点٫控场ګ输出۫辅助ܫ
-Spirit Petݫ	技能{0}%ޫA队禁：{0}  |  B队禁：{1}߫ / 护：{0}+�%A队禁：{0}{1}  |  B队禁：{2}{3}�  ·  破禁化解：{0}�  ·  双边同禁：{0}
-�None�参战道友�观战道友�参战�Spectate?�9当前未进入游戏，无法同步观战交流状态。$�读取观战交流设置失败�设置保存中…K�E已开启：局外人可在观战时交流（下次进战斗生效）f�`已关闭：仍可正常观战，但禁止观战期间局外人交流（下次进战斗生效）$��保存观战交流设置失败-�'当前不在实时战斗或观战中。?�9本场战斗已关闭观战交流（可正常观战）。6�0本场战斗已结束，观战交流已关闭。�请输入交流内容。7�1发言内容过长，请控制在 60 字以内。�发送观战交流失败-��'发言过于频繁，请稍后再试。9��3当前观战讨论过于火爆，请稍候再试。?��9发言内容包含不适宜信息，请修改后重试。?��9内容安全审核服务暂不可用，请稍后重试。-��'该场战斗已结束或不可观战。+��%操作未成功（错误码 {0}）。��技能 #{0}��状态 #{0}Z��T直连未就绪,战斗请求本地失败 message_id={0} link_state={1} battle_id={2}Z��T直连未就绪,丢弃战斗单向消息 message_id={0} link_state={1} battle_id={2}(��"观战首帧超时,已退出观战>��8当前状态不能发起观战(需先退出当前观战)��观战请求失败+��%观战请求失败:观战凭证无效��观战请求失败:{0}��当前不在观战中"��拉取观战列表失败:{0}(��"该战斗已结束,已退出观战1��+无法连接战斗服务器,已退出观战+��%已切换到其他战斗,观战结束��观战订阅失败��观战订阅失败:{0}��退订观战失败��退订观战失败:{0}��退出观战失败��退出观战失败:{0}%��{0}:观战人数已满(tip={1})%��{0}:观战凭证无效(tip={1})��观战结束<��6观战结束:你已进入排队/战斗,被移出观战.��(观战结束:战斗服务器连接中断%��观战结束:下方队伍获胜%��观战结束:上方队伍获胜��观战结束:平局"��观战结束:战斗已作废E��?已接取顺路捎物「{0}」，下次前往{1}自动送达。W��Q顺路捎物「{0}」已送达{1}！回归元城找周行舟即可归档见闻。��见闻归档：{0}!��演武回执（{0}）：{1}3��-残局破阵成功！点亮印记「{0}」。<��6奇谈见闻达成！已解锁隐藏续篇「{0}」。"��求得「{0} · {1}」：{2}'��!同行之约已更新：「{0}」3��-匹配已成局，正在进入原定对局…H��B正在取消当前匹配，确认后将自动进入首领试炼…0��*取消操作冷却中，请稍候再试。3��-已取消排队，正在进入首领试炼…��已取消排队。3��-匹配已成局，正在返回原定对局…��即将轮换��{0}天{1}小时后轮换��{0}小时{1}分后轮换��{0}分钟后轮换��Metal��金 · 锋芒破阵周2��,攻破绽暴击 +15% · 主目标聚火 +10%%��敌方开局获 8% 金甲护盾1��+破绽爆发/破甲方案 + 单点破盾宠M��G周常【金·锋芒破阵】破绽暴+15%/主点+10% · 敌开局8%盾
-��Wood��木 · 灵脉涤尘周@��:驱散/净化回 12% 法力 · 全队两回合 +10% 伤害A��;首领第 2/5/8 回合末未受控且未断疗时回 4% 血3��-驱散 A34 / 断脉 A35 方案 + 净化灵宠S��M周常【木·灵脉涤尘】驱散回蓝12%/全伤+10% · 首领周期回血��Water��水 · 蓄势聚灵周D��>明牌蓄力技与毒火伤害 +20% · 对应技能耗蓝 -20%=��7首领偶数回合末未被控锁时额外 +1 层蓄势7��1蓄力爆发(E01/E02)/毒火方案 + 驱散副手S��M周常【水·蓄势聚灵】蓄力/毒火+20%省蓝20% · 首领偶回蓄势
-��Fire��火 · 烈焰连携周J��D灵宠直攻/人物追击 +18% · 打破绽附 3% 灼伤(封顶1200)4��.首领 <=60% 气血提前进入二阶段破釜4��.猛攻/连击灵宠方案 + 追击爆发方案P��J周常【火·烈焰连携】宠/追击+18%破绽灼伤 · 首领60%破釜��Earth¬土 · 守御反震周=ì7化劲破绽赐全队 8% 护盾 · 下回合全伤 +12%5Ĭ/首领慢重劈与强法重击基础伤害 +12%2Ŭ,守御/双罩/反震方案 + 护主铁壁宠MƬG周常【土·守御反震】化劲赐全队8%盾/+12%伤 · 重劈+12%?Ǭ9通关任意一只普通首领试炼后开放困难难度Ȭ重甲首领 · 回春阵ɬ回春护卫uʬo群攻主点 100% / 溅射 60%；化解重劈触发破绽 +35%，打断或击杀回春触发 6% 反噬破绽。yˬs点名重劈按防御/护盾化劲；优先集火或控断回春护卫，困难模式可用断脉咒压制净化。̬重甲首领 · 护势阵ͬ护势护卫�ά|护势联防阵庇护全体敌方（35%/40%），同系直伤触发轻反制叠蓄势；困难按前 2 回合顺势应变。zϬt避开当前护势系直伤，或用驱散技能破阵触发「崩势」令首领与护卫同时陷入破绽 +35%。Ь玄盾首领Ѭ灵障护卫�Ҭ�灵障护卫周期蓄盾，击破护盾立即触发「碎障破绽 +35%」；首领预告慢速法术重击，化解同样触发破绽。lӬf主点首领聚火破盾打爆发；被法术重击点名时一键化劲防御或控断灵障护卫。Ԭ幽毒首领լ玄毒护卫�֬�玄毒护卫封灵吸蓝，首领预告慢速群体玄毒；全员防御/护盾或控断触发破绽 +35%（半数化劲 +20%）。~׬x群体玄毒当回合用一键化劲防御或控场打断触发破绽窗口；及时净化破甲与控断缚灵护卫。"ج重甲首领 · 双卫同阵٬回春 + 护势�ڬ�仅困难开放：回春与护势双核心护卫（75% 血）同场错峰运转（R1 护势 / R2 重劈 / R3 回春），3–5 人追加破军卫与裂地双劈。�۬�开局按需先断回春或先崩护势，双卫全灭或首领半血转二阶段决战姿态；胜局 15 份材料并解锁试炼志专属「破阵双绝」徽章。ܬ特殊玩法 · 开放中"ݬ特殊玩法 · 暂未开放ެ常驻 · 开放中߬即将开放5�/{0}V{1} 为特殊玩法模式，当前未开放�{0}V{1} 暂未开放 �当前队伍已有 {0} 人�护卫救援8�2首季前 4 周 · 娱乐轮换（PVE 1–5 人）f�`借用免费 3×3 人宠出战；击败首领同时保全回春护卫（不计正式评分）。@�:合格胜局：基础 10 份（含至多 1 份可交易）�物法易势 5V52�,首季后 4 周 · 娱乐轮换（仅 5V5）���免费 3×3 人宠公平 5V5 团战，每 2 回合切换物势/法势（不计正式评分，不与正式自养排位混用）。N�H胜 15 份（含至多 1 份可交易）；有效负/平 10 份全绑定$�第 {0} 回合 · {1}（{2}）F�@当前物势：物理直伤 +15%（第 {0} 回合切换法势）&�� 当前物势：物理直伤 +15%F�@当前法势：法术直伤 +15%（第 {0} 回合切换物势）&� 当前法势：法术直伤 +15%\�V救援目标：8 回合内击败首领并保全友方护卫存活（阵亡即失败）^�X八景岛 · 风眼引风（每 3 回合蓄风点名，防御或护盾化劲免倒地）]�W风眼蓄风点名时使用一键化劲防御或套盾，可点亮「御风」战法印]�W碧渊水宫 · 阳钟期（物理直伤 +20%，阴鼓期换法术点亮「和鸣」）]��W碧渊水宫 · 阴鼓期（法术直伤 +20%，阳钟期换物理点亮「和鸣」）E��?当前阳钟（物理直伤 +20% · 每 2 回合切换阴鼓）E��?当前阴鼓（法术直伤 +20% · 每 2 回合切换阳钟）Z��T月汐湾 · 退潮窗口（首领承伤 +20%，本窗口终结点亮「赶潮」）K��E月汐湾 · 涨潮期（首领承伤 -25%，蓄势待退潮抢杀）T��N当前退潮窗口（首领承伤 +20% · 抢本窗口终结得「赶潮」）H��B当前涨潮期（首领承伤 -25% · 每 2 回合切换退潮）Z��T二阶段 · 决战姿态（破釜）：首领易伤 +15%，重劈每 2 回合循环C��=一阶段 · 破阵迎敌（群攻主点 100% / 溅射 60%）,��&破绽 +{0}%（至第 {1} 回合末）��破绽 +{0}%$��蓄势 {0}/3（重劈 +{1}%）;��5物防联防阵（余 {0} 回合，可驱散崩势）;��5法防联防阵（余 {0} 回合，可驱散崩势）��慢动作重劈��回春治疗��物防护势��法防护势��灵障蓄盾��玄毒封灵��灵障法术重击��玄毒群体冲击��春禧重击��风眼强袭��首领蓄力��化劲破绽 +{0}%?��9成功化解首领慢速重劈，全队爆发窗口开启!��断疗反噬 · 破绽 +35%2��,中断回春灵力反噬首领 {0} 点气血"��崩势破盾 · 破绽 +{0}%B��<破除敌方护势或灵障，首领陷入完整破绽窗口9��3控断敌方护卫蓄力，首领陷入破绽窗口��阵脚震荡>��8鼓噪卫阵亡震荡首领 {0} 点气血并清空蓄势-��'破军卫阵亡削减首领 1 层蓄势��决战姿态 · 破釜A��;首领易伤 +15%，慢速重劈加快为每 2 回合循环��首领蓄势 {0}/36��0下一次重劈伤害额外 +{0}%（可驱散）��破军破甲 -20%=��7目标防御降低 20%（持续 2 回合，可净化）��回春净益9��3困难回春顺手清除了首领 1 项减益状态��断脉气馁 -15%@��:回春被断脉咒压制，首领下回合物攻降低 15%��周常五行词缀生效;��5触发本周首领试炼五行机制（效果 +{0}）*��$触发本周首领试炼五行机制��首领机制触发��化劲破招 ×{0}6��0成功化解首领慢速重劈触发破绽窗口��断疗反噬 ×{0}3��-控断或击杀回春护卫反噬首领气血��崩势破盾 ×{0}3��-驱散或控断护势联防阵触发双破绽��化劲宗师-��'本场被重劈点名 100% 合法化解��单骑破阵*��$单人携宠独立攻克首领试炼��对抗复盘'��!本局未满足有效对抗门槛v��p打满至少 3 回合、2 次手动操作并产生有效伤害/治疗/控制，负场也可领取绑定材料。��对局作废E��?本局已由服务端判定作废，不计胜负与奖励扣次E��?可立即重新发起挑战或匹配，无任何进度损失。��主动撤离-��'主动撤离提前结束了本局战斗Z��T调整装备词条、灵宠技能或赛季印后可随时重开，无次数惩罚。��卷四明雷 · 八景岛"��卷四明雷 · 碧渊水宫��卷四明雷 · 月汐湾<��6稳健化解风眼强袭，无人未防护倒地过关,��&历时 {0} 回合攻克八景岛明雷3��-阳钟物理与阴鼓法术双系应律破阵/��)历时 {0} 回合攻克碧渊水宫明雷0��*精准把握退潮窗口完成终结收官,��&历时 {0} 回合攻克月汐湾明雷r��l可在试炼志勾选自选试炼誓约发起进阶挑战，或一键生成约战帖分享录像给好友。i­c首领每 3 回合蓄风点名，点名回合使用一键化劲防御或护盾化解风眼强袭。víp按阳钟（物伤 +20%）与阴鼓（法伤 +20%）节拍切换输出，兼顾双系伤害点亮「和鸣」。gĭa涨潮期首领承伤 -25%，可先稳血蓄势，留爆发在退潮期（承伤 +20%）收官。 ŭ本场第 {0} 回合失利ƭ首领试炼 · 困难ǭ首领试炼 · 普通>ȭ8全程零漏防，化劲破招 {0} 次打满爆发窗口2ɭ,精准控断回春触发 {0} 次反噬破绽2ʭ,成功崩势破盾 {0} 次压制首领联防2˭,通过 {0} 次化劲破招稳步建立胜势;̭5人宠全员零阵亡，历时 {0} 回合稳健过关)ͭ#历时 {0} 回合攻克首领试炼lέf已可挑战困难难度（+15 份材料，含可交易份额）或尝试「困难·双卫同阵」。hϭb可前往「困难·双卫同阵」或携本套自养阵容进入正式人宠会武检验战力。cЭ]高难双卫已克！可在试炼志领奖，或携带本套装备征战正式人宠会武。:ѭ4回春护卫累计回血 {0}，拖慢了推进节奏yҭs优先主点聚火回春护卫，或在预告回合用封灵/眩晕打断，直接触发 6% 反噬与破绽 +35%。?ӭ9未能及时破除护势联防阵，伤害被高额减免cԭ]携带驱散技（A34）或留控打断护卫蓄力，崩势瞬间触发全队破绽窗口。9խ3灵障护盾未能及时击破，压血节奏受阻f֭`选用破盾单点技能，或在点名回合用「一键化劲防御」借破绽集中爆盾。6׭0玄毒与封灵持续打乱了队伍出手节奏gحa装备净化/解控技能或切换防控赛季印，群攻预告回合人宠同步化劲防御。K٭E未在慢速重劈点名回合化劲破招，错失 +35% 破绽窗口uڭo看到「本回合发动」红框点名时直接点「一键化劲防御」，减伤同时开启全队爆发。>ۭ8苦战 {0} 回合未能抢在回合上限前击杀首领tܭn群攻主点聚火（主目标 100%）压低护卫并抓住破绽爆发，或先用材料升级武器词条。?ݭ9战中出现人宠阵亡，中后期输出或续航断档cޭ]及时净化破军破甲，首领进二阶段加快重劈时提前稳住主力人宠血线。)߭#历时 {0} 回合惜败首领试炼l�f按顶部预告做好点名化劲防御与护卫反制，或先打普通难度攒材料强化装备。�轮换 · 护卫救援A�;成功护送友方护卫存活至终局（共 {0} 回合）f�`可换用其他免费 3×3 人宠组合试玩，或挑战正式人宠会武检验自养阵容。*�$友方护卫未能保全导致失利m�g优先单点集火威胁护卫的首领，并换用带护盾/治疗的免费预设稳守护卫血线。)�#护卫救援历时 {0} 回合惜败Z�T尝试铁御或灵疗免费预设，控住敌方爆发并配合队友保全护卫。 �轮换 · 物法易势 5V5S�M未达有效对抗门槛（需 ≥3 回合、≥2 手动且有有效贡献）a�[手动跟随顶部物势/法势横幅出手，打满门槛即可正常领取绑定材料。9�3己方全队体面认输提前结束了本局团战g�a免费 3×3 预设可随时更换，下局紧跟每 2 回合的物/法易势切换集火目标。=��7顺势配合拿下 5V5 团战胜利（共 {0} 回合）]�W状态正好！可以去正式人宠会武亮出你的真实养成阵容冲刺段位。<�6队伍伤害类型较单一，逆势回合输出受压c�]人宠分别覆盖物理与法术输出，每 2 回合顺着当前强势势头集中爆发。)�#势均力敌战满 {0} 回合平局#�团战历时 {0} 回合惜败Z�T在换势回合留好爆发技能，与队友集火同一残血目标打破僵局。��帮会切磋��Immortal Tournament��正式人宠会武Y��S未达有效对抗门槛，本次未发放负场绑定材料（不扣 660 额度）g��a至少打满 3 回合、2 次手动操作并产生有效伤害/治疗/控制即可正常计入。M��G第 {0} 回合全队体面认输，已正常结算场次与绑定材料i��c用已获材料精进词条或免费切换赛季印，下局针对对手核心人宠抢占先手。C��=鏖战至「战意渐盛」阶段拿下胜利（{0} 回合）@��:人宠协同配合拿下正式对局胜利（{0} 回合）^��X趁手感火热继续上分，或前往打造页/万象阁进一步优化装备词条。,��&双方拉锯至 {0} 回合达成平局m��g在第 12 回合「战意渐盛」开启后集中爆发并压制对手治疗，抢先击倒核心宠。;��5拉锯至第 {0} 回合「战意渐盛」阶段惜败#��历时 {0} 回合惜败对手`��Z尝试切换解控或爆发类赛季印，开局优先控住或集火对手关键灵宠。c��]调整人宠集火顺序，或用本局绑定材料在打造页优化装备词条后再战。��即将发动��本回合发动��	已发动��已受控打断��目标失效��	预告中9��3材料自选额度 +0（未达有效对抗门槛）����需打满至少 3 回合、至少 2 回合手动操作且有有效战斗贡献才可领取负/平场绑定材料；本次不扣除永久 660 额度。!��本局无材料额度新增4��.精进材料滚存池已达上限（{0}/{1}）1��+首套永久材料额度已满（{0}/{1}）K��E正式评分、试炼志与赛季印进度不受材料封顶影响。:��4材料自选额度 +{0}（基础 {1} + 加量 {2}）��材料自选额度 +{0}X��R其中 {0} 份可交易、{1} 份仅自用（全额可用于打造/百炼石）。S��M全部 {0} 份仅自用（可用于打造材料或百炼石自选领取）。��精进滚存池��{0}/{1}（待领 {2}）+��%永久首套材料 · 账号可交易��{0} · {1} 分��未亮段 · 1500 分��	赛季印��赛季印待同步�� · 试炼志可领 {0}��可选 · 零数值"��首测预览 · 未开直充!��易容衣橱与灵宠外观_��Y角色外观（易容卡 3402）、灵宠皮肤与战斗施法特效（零战斗数值）%��赛季手记 · 外观里程碑`��Z记录本季人宠会武与试炼志外观收藏，不含任何装备属性或额外材料$��轻享省心卡与配装槽位g��a省心托管生效中 · 装备/战法/加点共享流派席位 {0}/7 套（纯便利零数值）^��X离线托管便利 + 装备/战法/加点共享流派席位 +2 套（当前 {0}/7 套）��	已生效%��万象阁 · 材料次要来源_��Y玩家间自由交易可交易打造材料与百炼石，不扣减永久 660 免费奖励��玩家流通��赛季印与试炼志&�� 已满级 · 累计经验 {0:N0}��经验 {0:N0} / {1:N0}��累计经验 {0:N0}��	已满级��经验 {0:N0}/{1:N0}��经验 {0:N0}��经验 +{0:N0}��银两 +{0:N0}��	银两 +0'��!（本周银两已触发衰减）&�� 角色升级：Lv.{0} → Lv.{1}��破盾返元=��7击碎敌方护盾返还 50% 法力并追加 60% 斩击��绝锋连斩;��5暴击向另 1 名存活敌人溅射 40% 实际伤害��庚金斩煞>��8每回合己方首次直击无视 35% 防御穿透增伤��玄毒蔓延=��7敌方持续伤害跳字向其余存活敌方传染 50%��生机反哺8��2获得治疗或护盾后下 1 次直击伤害 +20%��灵宠协战K��E主角攻击后出战灵宠免费追击 70% 普攻（每回合1次）��润脉免耗;®5每回合己方首招主动技能法力消耗降至 0î寒渊延控LĮF硬控/封印成功持续 +1 回合；免疫则附 2 回合 18% 易伤Ů镜花水月DƮ>主角每第 3 次主动进攻技能以 55% 威力连发 1 次Ǯ焚盾爆炎QȮK场上任意护盾碎裂对敌全体造成护盾 30% 真伤（封顶1800）ɮ孤注焚天JʮD气血低于 60% 按已损气血获至高 +35% 伤害与 +20% 暴击ˮ离火燃魂O̮I回合末对最高血敌人叠灼伤（至多3层，每层4%封顶1500）ͮ镇岳倍反HήB反震伤害翻倍（×200%）并附 2 回合破甲（降防15%）Ϯ绝境磐石FЮ@每战首次气血跌破 35% 自动获得 25% 最大气血护盾Ѯ坤元借力SҮM开局获 18% 护盾，持盾攻击附当前护盾 25% 伤害（封顶1200）Ӯ	天覆阵0Ԯ*直伤 +5% · 速度 +2%（克地载阵）ծ	地载阵<֮6受击减伤 +6% · 开局 4% 护盾（克风扬阵）׮	风扬阵9خ3速度 +6% · 治疗与护盾 +4%（克云垂阵）ٮ	云垂阵@ڮ:控制抗性 +8% · 回合初 +3% 法力（克虎翼阵）ۮ	虎翼阵?ܮ9暴击率 +4% · 出战灵宠伤害 +8%（克天覆阵）ݮ金·破锋ޮ全队直接伤害 +8%߮金·锐芒8�2暴击率 +12%，对带盾目标额外 +25% 伤害�金·太白+�%暴击伤害 +20%，直接伤害 +14%�木·生机 �治疗与护盾效果 +12%�木·灵犀�出战灵宠伤害 +18%�木·青帝<�6每回合初回复 5% 最大气血，灵宠伤害 +22%�水·润泽(�"每回合初回复 8% 最大法力�水·归元)�#受击回蓝 4%，控制抗性 +15%��水·玄冥>�8每回合初 +10% 法力、控制抗性 +20%、减伤 8%�火·烈焰#�前 3 回合全队伤害 +14%�火·焚心#�单体直伤技能额外 +12%�火·业火G��A伤害 +16%，暴击附带目标 3% 气血灼烧（上限 1500）��土·厚土)��#开局获得 12% 最大气血护盾��土·镇岳#��受击反弹 12% 实扣伤害��土·昆仑8��2开局 20% 护盾、受击减伤 12% 并反弹 15%��凡品��灵品��仙品��符印m��g出战灵宠后，若人宠五行相生则每 3 回合自动触发合击（伤害/治疗/护盾 +10%）T��N人宠相生已就绪：{0}生{1} · 第 3/6/9 回合伤害/治疗/护盾 +10%V��P当前主角[{0}] × 灵宠[{1}]未相生（金→水→木→火→土→金）��	未布阵 ��克制敌阵 · 直伤 +5%��被敌阵克制��破军锋芒��生生不息��流云千变��焚城烈焰��不动如山A��;对气血 ≤ 20% 非首领（首领 ≤ 12%）直接斩杀J��D回合初敌方持续伤害额外结算 50%，己方回复 6% 气血I��C己方主动技能冷却 -1 回合（最低1），法力回复 +30%>��8己方直击附带 15% 溅射灼伤扩散至相邻敌方H��B护盾吸收伤害同样触发反震，开局护盾不自然衰减?��9集齐 3 枚同五行奇策自动激活五行奇策共鸣+��%已激活 {0}系共鸣「{1}」：{2};��5再选 {0} 枚{1}系奇策即可激活「{2}」共鸣��待选分岔��	普通战��精英强敌��终局首领��奇遇事件��秘境休整��试炼节点"��标准切磋 · 真实养成��公平 3×3 模板��真实养成��物法易势��限 {0} 回合��禁控直伤!��每方 {0} 禁招·1 护招��公开观战��（{0}行 · {1}�� · 印#{0}��
-灵宠#{0}�� · 宠:{0}[{1}]��	★相生�� · 公平3×3Q��K开局恢复记录损坏或无法读取，请刷新详情恢复原请求。'��!操作太快，请稍候重试。<��6当前暂不可发起挑战，请刷新活动详情。T��N无法保存挑战恢复记录，本次挑战尚未发起，请刷新重试。Q��K领奖恢复记录损坏或无法读取，请刷新详情恢复原请求。E��?当前暂无可领取的神兽奖励，请刷新活动详情。T��N无法保存领奖恢复记录，本次领取尚未提交，请刷新重试。?��9暂时无法获取瑞兽迎春详情，请稍后刷新。'��!正在准备瑞兽迎春挑战…E��?挑战开局结果尚未确认，正在保留原请求重试。E��?网络异常，开局结果尚未确认；原请求已保留。!��正在领取瑞兽奖励…$��已成功领取瑞兽奖励！6��0奖励已提交正在确认落盘，请稍候…?��9领奖结果尚未确认，正在保留原请求恢复。E��?网络异常，领奖结果尚未确认；原请求已保留。��下回合重击预告'��!本回合蓄力重击（后置）��重击已兑现��重击已因控制取消$��目标已离场，重击取消��	未排期*��$瑞兽迎春当前未开放挑战。?��9瑞兽迎春活动配置暂未就绪，请稍后再试。?��9活动配置已更新，请刷新活动界面后重试。9��3请先携一只存活的出战宝宝后再挑战。N��H当前出战宝宝已倒地，请先恢复状态或更换出战宝宝。6¯0出战宝宝已变更，请重新发起挑战。QïK上一笔挑战开局请求仍在处理中，正在为你恢复原请求。9į3当前已在战斗中，请先完成当前战局。<ů6当前角色状态暂不可操作，请稍后再试。-Ư'尚未达成累计 3 胜领奖资格。6ǯ0该神兽奖励已领取，不可重复领取。?ȯ9该神兽专属赠送位已占用，无法重复发放。<ɯ6请求身份冲突，请刷新活动状态后重试。9ʯ3瑞兽迎春服务暂不可用，请稍后重试。H˯B绑定神兽不可交易、赠送、寄售或用于分解合成。'̯!操作太快，请稍候再试。6ͯ0请求参数无效，请刷新页面后重试。ί瑞兽迎春.ϯ(累计通关3次，免费获得春禧兽HЯB重击前一回合会点名，人物和宝宝都可能被选中。KѯE目标可本轮防御，另一方可输出；控制可能被抵抗。�ү{1. 单人携 1 只存活出战宝宝免费挑战，无门票、体力与每日次数限制，失败不清空已有进度。�ӯ�2. 首领每 3 回合循环行动：第 2、5、8、11 回合提前点名目标，第 3、6、9、12 回合在人宠正常行动后发动 180% 单体重击；防御须本轮生效且不跨轮。�ԯ�3. 12 回合内击败首领获胜。仅局内补满血蓝，禁用背包道具与捕捉，局内变化不写回永久养成；关闭界面或断线不等于逃跑。�կ�4. 本期累计 3 胜获永久待领资格（单角色终身 1 只，享 1 格专属赠送位，普通宠物栏满仍可领）。胜局接全游戏共享材料账，每有效胜局至多新增 10 份可领取额度，待领余额可跨日。3֯-请前往宝宝页面出战 1 只存活宝宝?ׯ9当前出战宝宝已倒地，请先恢复或更换宝宝<د6局内起始血蓝补满，不改局外血蓝与养成-ٯ'正在加载瑞兽迎春活动数据…HگB活动数据加载失败或尚未同步，请点击刷新重试。ۯ	加载中ܯ	未同步Bݯ<活动时间：等待服务端同步（北京时间 UTC+8）-ޯ'今日可赚材料额度：等待同步-߯'已赚取未领取余额：等待同步�请先刷新*�$累计通关{0}次，免费获得{1}&� 北京时间 UTC+8：{0} 至 {1}Q�K活动时间：尚未排期（以运营公告为准，北京时间 UTC+8）e�_已领取 {0}（编号 {1}，已存入专属赠送位，不会自动顶替当前出战宝宝）L�F检测到进行中的战局（编号 {0}），请重连恢复原局。`�Z检测到未确认的开局请求，正在沿用原请求恢复（不会重复开局）。�第{0}/{1}回合'�!下回合：{0}将重击【{1}】�下轮重击B�<本回合重击【{0}】，在人宠正常行动后发动。�本轮重击?�9{0}重击已因控制取消（不补普攻、不延后）6��0被点名目标已离场，{0}本次重击取消!�{0}本回合重击已兑现�结算处理中…E�?正在等待服务端确认本局结果，请勿重复开局。0�*材料额度以服务端确认结果为准0�*关闭界面不会放弃进度或资格。&� 本局新增可领取额度 +{0}$��本局新增可领取额度 +0L��F跨日待领材料余额：{0} 份（今日/当期还可赚 {1} 份）��本局已作废%��活动进度未变动：{0}/{1}6��0作废不清空已有进度，可免费重试。��本次未击败首领(��"活动进度保持不变：{0}/{1}?��9失败与逃跑不清空进度，可免费再次挑战。(��"挑战胜利 · 正在确认领取(��"活动进度：{0}/{1} → {2}/{3}<��6正在等待服务端持久确认发放，请稍候。��正在确认领取2��,累计 {0} 胜达成！{1}已可免费领取`��Z资格永久保留，享 1 格专属赠送位（领取后不自动顶替出战宝宝）。��领取神兽"��挑战胜利 · {0}待领取7��1本期胜场：{0}/{1}（永久资格已保留）Q��K您已拥有未领取的神兽资格，本次不重复触发首次解锁。"��挑战胜利 · 已拥有{0}=��7本期胜场：{0}/{1}（单角色终身限领 1 只）K��E已领取过该神兽，本次仅结算实际可领取材料额度。��挑战胜利,��&再胜 {0} 场即可免费领取{1}。W��Q奖励已提交并等待落盘确认，关闭界面不会取消或丢失资格。[��U已保留历史永久资格，可免费领取 {0}（普通宠物栏满也可领）。^��X累计通关已达标，点击免费领取 {0}（专属赠送位，不占普通栏）。��开局处理中H��B正在确认原开局请求，结果未知时不可重复开局。��战斗进行中'��!当前已有进行中的战局。��继续挑战^��X已拥有 {0}，继续挑战可获取共享材料额度，不会重复发放第二只。��暂不可挑战'��!当前暂不满足出战条件。7��1本期活动已结束，您已永久拥有 {0}。��开始挑战N��H单人携宠免费挑战，失败可无限重试，旧进度不清零。9��3活动尚未排期开放，请留意官方公告。3��-活动尚未到达开启时间，请稍候。E��?本期挑战已结束，当前为 7 天集中领奖展示期。B��<本期活动已结束；未满 3 胜进度不跨期累计。��当前暂不可参与。��即将开启��In Progress��集中领奖期 · 待领��集中领奖期��历史待领奖��Ended��距开启还剩：��距挑战截止：!��集中领奖展示剩余：#��{0}{1}天 {2:D2}时 {3:D2}分��{0}{1:D2}时 {2:D2}分3��-今日还能赚取材料额度：等待同步<��6（已达上限，继续通关仍推进神兽进度）*��$（每有效胜局至多 +{0} 份）5��/今日还能赚取材料额度：{0}/{1} 份{2}5��/本周还能赚取材料额度：{0}/{1} 份{2}E��?当前还能赚取材料额度：{0} 份（首套 {1}/{2}）{3}1��+今日还能赚取材料额度：{0} 份{1}<��6已赚取、尚未领取的材料余额：等待同步L��F已赚取、尚未领取的材料余额：{0} 份（可跨日领取）$��当前出战宝宝：未出战��已出战宝宝��当前出战宝宝：{0}-��'当前出战宝宝：{0}（已倒地）��目标��
-单位#{0}!��活动尚未排期开放。B��<活动将于北京时间 2026-11-25 08:00:00 正式开放。6��0请先出战一只存活的宝宝后再挑战。H��B当前出战宝宝已倒地，请先恢复状态或更换宝宝。9��3当前已在其他战斗中，请先结束战局。E��?根据国家规定，需要完成实名认证才能进入游戏q��k根据国家规定，未成年人仅可在周五、周六、周日和法定节假日20:00-21:00进行游戏?��9未成年人今日游戏时间已结束，请注意休息*��$操作过于频繁，请稍后重试6��0姓名或身份证号有误，请核对后重试-°'实名认证中，请稍后重新登录<ð6今日实名认证次数已达上限，请明天再试$İ该账号已完成实名认证$Ű实名认证未通过(tip={0})0ư*实名认证服务繁忙，请稍后重试PǰJ未成年人今日游戏时间还剩约 {0} 分钟，到点将自动下线"Ȱ传送超时,请稍后重试?ɰ9该区服已暂停创建新角色，请选择其他区服-ʰ'登录授权已失效，请重新登录K˰E账号正在注销中，冷静期内可在登录页撤销后再进入0̰*账号注销正在执行，已无法撤销NͰH账号在官方通行证修改了密码或已被停用，请重新登录!ΰ正在恢复登录状态…0ϰ*连接登录服务失败，请稍后重试0а*登录服务暂时繁忙，请稍后重试Ѱ正在登录账号…*Ұ$登录排队中… 前方约 {0} 人,Ӱ&操作过于频繁,{0} 秒后重试…D԰>登录失败:服务器没有签发登录凭证,请重新登录հ正在分配服务器…8ְ2网络波动,排队位置保留中,稍候重试…װ排队中… {0}/{1}%ذ服务器繁忙,稍候重试…%ٰ排队已过期,重新排队…ڰ正在连接服务器…1۰+登录凭证校验未通过,请重新登录*ܰ$验证登录凭证时连接已断开ݰ正在验证会话…ް登录失败(tip={0})߰已返回选服9�3所选人物暂不可新建，请选择其他人物�未选择角色�正在创建角色…!�创建角色失败(tip={0})H�B创角响应中没有唯一匹配的角色，请重新登录确认T�N服务器未保存所选外观，请更新服务端后重新登录确认角色�正在进入游戏…!�进入游戏失败(tip={0})*�$等待进入场景时连接已断开�等待进入场景超时�进入游戏成功+�%切换服务器失败,请重新登录�正在切换服务器…0��*切换服务器失败,请重新登录({0})'�!目标区不存在或未开放。1�+战斗中无法传送,请先结束战斗。7�1队伍中无法跨区传送,请先退出队伍。.�(目标区暂时繁忙,请稍后再试。+�%进入场景失败,请稍后再试。*�$目标地图不存在或未开放。+��%正在切换场景,请稍候再试。7��1上一次传送仍在处理中,请稍后再试。+��%当前无法传送,请稍后再试。(��"服务器繁忙,请稍后再试。��传送失败(tip={0})��请重新登录。��正在传送中��正在传送…"��排队超时,请重新登录%��登录已失效,请重新登录"��排队超时,请稍后重试��账号或密码错误(��"操作过于频繁,请稍后重试*��$服务器异常,请稍后重试({0})��登录失败({0})��该区服不存在 ��分配服务器失败({0})��该区服正在维护中��该区服已关闭��该区服尚未开放��该区服暂不可用'��!请先转让帮主或解散帮会��角色正在寄售0��*交易行还有未完成的订单或挂单4��.请先退出队伍或处理组队邀请/申请*��$请先结束匹配、观战或切磋6��0有物品或奖励还在处理，请稍后再试$��有未完成的游戏内事务��近期*��$连接中断，正在重新连接…0��*重新连接失败，请重新进入游戏?��9进入场景失败，请重新进入或选择其他角色!��正在退出当前角色…0��*无法退出当前角色，请重新登录H��B帮会请求状态尚未确认，请重新登录角色后再试。H��B本次帮会请求未被受理，也未执行，请稍后重试。'��!正在读取帮会，请稍候…��请刷新帮会信息!��帮会已被帮主解散。��你已被请离帮会。��帮会名称已更新。��帮会徽记已更新。9��3入帮申请已通过，正在读取帮会信息…*��$有一份入帮申请未获通过。!��收到同道历练邀请。3��-尚未加入帮会，和同道相聚于此。!��本区暂无帮会排行。!��本区帮会排行已更新B��<请先读取帮会状态，已入帮时没有待审申请。0��*仅帮主或长老可查看入帮申请。!��暂无待审入帮申请。��待审入帮申请 
-�� 份A��;请先确认未入帮状态，并填写 1–24 字帮名。-��'已入帮时不能申请其他帮会。6��0申请已提交，等待帮主或长老审批。E��?请先读取帮会状态，已入帮时不需要撤回申请。��已撤回入帮申请。!��仅帮主可任免长老。*��$当前身份无权请离该成员。!��仅帮主可转让帮会。0��*仅帮主或长老可审批入帮申请。��已同意入帮申请。��已拒绝入帮申请。*��$仅帮主或长老可修改公告。��公告最多 %�� 字，请精简后再保存。'��!仅帮主可修改帮会名称。)��#请填写 1–24 字的新帮名。+��%帮会改名冷却中，最早可于 ��
- 再试。��帮会已更名。6��0帮主需先处理帮会，不能直接退出。!��仅帮主可解散帮会。��请先加入帮会。�� 笔捐献结算中：��捐献信息已更新3��-捐献已提交，结果以捐献页为准。±捐献成功：帮贡 +ñ，帮会资金 +-ı'余额不足，正在确认结算结果ű捐献结算中：EƱ?仅帮主或长老可升级；帮会已满级时不可升级。6Ǳ0帮会等级已变化，请重新确认升级。ȱ帮会已升至 Lv.ɱ帮会等级已是最新ʱ 单待发放：˱最近一单：̱帮会商店已更新3ͱ-兑换已提交，结果以商店页为准。*α$兑换成功，物品已放入背包ϱ兑换已受理：$б请进入角色后再操作。9ѱ3帮会资产请求尚未配置安全恢复存储。?ұ9无法安全生成请求编号，本次操作未发送。Bӱ<已有待确认的捐献或兑换，请先恢复原请求。BԱ<请求未能安全保存，请检查本机存储后重试。<ձ6待确认记录已变化，请重新读取后恢复。ZֱT待确认记录已变化，本次未作废也未重发；请重新读取后恢复。fױ`本机待确认记录未能作废，请检查本机存储后重新确认；原请求未重发。�ر�已作废损坏的待确认记录，原请求未重发；不能据此判断是否到账。之后的捐献或兑换按新请求处理。�ٱ�本机时间早于原请求的记录时间，无法确认是否仍在安全恢复期，原请求不会再重发；可先校准系统时间后再恢复。ڱ原请求已超出 .۱( 天安全恢复期，不会再重发。�ܱ�它可能已经到账，请先核对背包、捐献页与商店页；确认不再追查后，再点一次「恢复原请求」作废本机记录。KݱE本机待确认记录未能作废，请检查本机存储后重试。lޱf已作废超期的待确认记录，原请求未重发；之后的捐献或兑换按新请求处理。K߱E已不在原帮会，原请求未执行，待确认记录已作废。�（原帮会）3�-尚未取得捐献或兑换的订单视图。(�" 请恢复原请求确认结果。Z�T服务端已回复，本机原记录尚未清理；请保留记录并恢复查账。E�?本次请求编号已失效，请刷新页面后重新操作。x�r本机待确认记录无法读取或被占用，请检查本机存储后再恢复；尚未作废，也未重发。*�$没有待确认的捐献或兑换。-�'加入帮会后可参与帮会活动。�帮会活动已更新3�-活动信息已过期，请刷新后重试。*�$花灯已点亮，帮贡已到账。0�*团圆礼已领取，物品稍后到账。3�-请选择符合人数要求的在线同道。-��'邀请已发出，等待同道确认。�邀请已失效。�已同意同道历练。$�已取消同道历练邀请。$�已婉拒同道历练邀请。9�3已同意同道历练，等待其他同道确认（-�'全员已同意，同道历练开战。'��!正在结算，稍后自动完成��银两或灵石不足0��*背包已满，腾出空间后自动发放9��3战斗中暂不结算，战斗结束后自动继续*��$角色迁移中，稍后自动继续$��该物品或货币暂被限制3��-正在确认角色位置，稍后自动继续'��!已部分发放，客服将补偿��稍后自动继续<��6有捐献已结算，请查看背包与帮会资金。 ��捐献已入账：帮贡 +��捐献未成功：<��6捐献超时未结算，已撤销，次数已退回。B��<捐献只结算了一部分，已记录，客服将补偿。-��'有兑换已结算，请查看背包。3��-兑换的物品已发放，请查看背包。0��*兑换失败，帮贡与限购已退回：3��-兑换已撤销，帮贡与限购已退回。K��E兑换的物品只发放了一部分，已记录，客服将补偿。��待发放：?��9服务器未返回有效帮会信息，请刷新重试。9��3帮会成员身份尚未确认，请刷新重试。��帮会信息已更新��
-道友 · 	��你��	有同道-��'队伍名单有重复或无效成员。$��发起人必须在队伍中。$��队伍人数不符合要求。��不是本帮成员。��入帮时间不足。��当前不在线。'��!正在响应其他历练邀请。��正在战斗中。?��9暂时无法入场（不在场景中或正在排队）。0��*队伍信息无效，请刷新后重试。0��*同道历练邀请已被婉拒或取消。��取消了同道历练。$��婉拒了同道历练邀请。$��同道历练邀请已结束。3��-邀请已过期，有同道未及时响应。9��3发起人今日次数已满，历练未能开战。-��'活动已关闭，历练未能开战。<��6历练服务繁忙，未能开战，请稍后再试。��历练未能开战：��同道历练进行中。7��1 邀请你同往历练，请在活动页响应。$��同道历练邀请确认中（'��!全员已同意，正在开战…��同道历练已开启。*��$申请过于频繁，请稍后再试-��'你已加入帮会，请刷新查看。-��'帮会已不存在，请刷新列表。��你尚未加入帮会。3��-帮会成员已满，请选择其他帮会。'��!帮主不能直接退出帮会。!��此操作仅帮主可用。*��$当前身份无权进行此操作。��此帮会暂未上榜。P��J帮会名称需为 1–24 个字，且不能包含换行等特殊字符。3��-该帮会名称已被使用，请换一个。-��'公告过长，请精简后再保存。?��9帮会名称包含不允许使用的词语，请修改。?��9帮会公告包含不允许使用的词语，请修改。B��<帮会内容安全检测暂时不可用，请稍后重试。0��*帮会改名冷却中，请稍后再试。-��'新帮会名称与当前名称相同。W��Q角色所属区服尚未确认，暂时无法使用帮会，请联系管理员。E��?区服合并维护中，帮会操作暂停，请稍后再试。6��0对方已不在本帮会，列表即将刷新。'��!不能对自己执行此操作。3��-你的帮会职位不足以执行此操作。3��-长老人数已达当前帮会等级上限。6��0申请不存在或已失效，列表已刷新。N��H同时进行中的入帮申请已达上限，请先撤回其他申请。6��0该帮会待审申请已满，请稍后再试。-��'帮会操作繁忙，请稍后重试。0��*帮会资金不足，暂时无法升级。!²帮会已达最高等级。@ò:今日该项捐献次数已用完，明日 05:00 重置。-Ĳ'银两或灵石不足，无法捐献。9Ų3还有未结算的帮会操作，请稍后再试。3Ʋ-资产结算失败，本次操作已撤销。-ǲ'该商品已下架，请刷新商店。Ȳ帮会等级不足。ɲ已达限购数量。ʲ可用帮贡不足。-˲'帮会服务繁忙，请稍后再试。̲该活动暂未开放。1Ͳ+今日已参与，明日 05:00 后再来。$β同时在线的同道不足（!ϲ），再等等大家吧。9в3同时在线的同道不足，再等等大家吧。Ѳ帮会达到 Ҳ 级后才能参与。0Ӳ*帮会等级不足，暂时不能参与。Բ
-入帮满 +ղ% 小时后才能参与帮会活动。<ֲ6入帮时间不足，暂时不能参与帮会活动。ײ发起太频繁，请 ز 秒后再试。*ٲ$发起太频繁，请稍后再试。-ڲ'历练服务繁忙，请稍后再试。B۲<帮会服务暂未完成请求（{0}），请稍后重试。*ܲ$请进入角色后再打开帮会。'ݲ!仅帮主可解锁帮会徽记。-޲'已为本帮解锁并佩戴新徽记。9߲3帮会徽记买断请求已提交，正在结算。'�!仅帮主可更换帮会徽记。!�已切换回默认帮徽。$�已更换帮会定制徽记。-�'点击刷新获取帮会争锋战况。0�*请进入角色后再查看帮会争锋。'�!正在同步帮会争锋战况…$�帮会争锋战况已同步。'�!已切换为和平免战模式。9�3已切换为战意模式，全天直打已就绪。�已开启挂牌迎战。�已关闭挂牌迎战。0�*请进入角色后再切换战意状态。Q�K守旗阵快照已登记更新（独立托管，不占用本人战斗）。!��已撤下守旗阵槽位。$�已置顶该守旗阵槽位。-�'请进入角色后再管理守旗阵。*�$请进入角色后再发起帮战。!�正在直连帮战对局…�	已开启0�*请进入角色后再领取战功宝箱。T��N战功宝箱已登记发放，若背包已满请腾出空位后自动到账。$��已领取本周战功宝箱！0��*请进入角色后再领取灵脉分红。A��;已登记领取 {0} 份灵脉分红，正在确认入账。&�� 已领取 {0} 份灵脉分红！-��'请进入角色后再发布追杀令。9��3追杀令已提交，赏金托管扣款确认中…!��江湖追杀令已发布！0��*请进入角色后再追踪追杀目标。-��'目标当前暂未露面（离线）。*��$目标正藏身归元城安全区。.��(目标正在【{0} · {1}线】出没！0��*请进入角色后再查询帮战结算。6��0请进入角色后再下发宿敌约战战书。^��X已向敌帮下发 2 小时宿敌约战战书，等待对方管理 15 分钟内应战！6��0请进入角色后再应答宿敌约战战书。\��V已接战！2 小时宿敌约战正式打响（收益 +25% · 前 3 场免递减）！%��已婉拒/撤回约战战书。$��帮战结算已确认入账。9��3部分帮战奖励确认中，正在自动同步…6��0结算同步超时，请稍后点刷新查看。-��'网络通信异常，请稍后重试。��网络通信异常：��八景岛 · 灵脉��碧渊水宫 · 灵脉��月汐湾 · 灵脉��未占灵脉��归元城（安全区）��	八景岛��	月汐湾��碧渊水宫��行踪不明��野外区域#��真人直打��守旗踢馆��野外路遇��灵脉攻防��追杀结单��帮会争锋1��+普通追杀令（5,000 银两 · 10%税）2��,重金追杀令（15,000 银两 · 10%税）3��-帮会公费追杀令（2,000 帮会资金）��	追杀令��扣款确认中��	追杀中��	已销单��已被反杀撕单��已过期退本��扣款未成，已作废��未知状态A��;本帮【{0}】正被【{1}】踢馆（剩余旗势 {2}%）$��【{0}】攻占了【{1}】！R��L【{0}】的追兵已踏入【{1} · {2}线】，请小心迎战或暂避！B��<江湖追杀令已结案：{0} 与 {1} 交锋分出胜负。]��W终结连胜！【{0}·{1}】斩落【{2}·{3}】{4}连胜，喜提悬赏 {5} 银两！O��I连胜封神！【{0}·{1}】已达 {2} 连胜，击破享高额悬赏！w��q宿敌战书！【{0}】向本帮下发 2 小时帮会约战战书，帮主/长老 15 分钟内可接战应战！m��g宿敌约战打响！【{0}】VS【{1}】2 小时约战开启（收益 +25% · 前 3 场免递减）！7��1宿敌约战收官：【{0}】{1}:{2}【{3}】！$��帮会争锋战况已更新。Q��K帮会全天帮战服务当前尚未开启，请稍后关注帮会公告。3��-帮战服务暂不可用，请稍后重试。3��-请先加入帮会后再参与帮会争锋。<��6权限不足，仅帮主或长老可执行此操作。-��'当前暂未开启帮会全天帮战。3��-角色等级尚未达到帮战参与门槛。6��0不能对本帮同道发起帮战或追杀令。B��<对方当前处于和平免战模式，无法发起帮战。H��B你当前处于和平免战模式，请先切换为战意模式。X��R脱战满 60 秒后方可切换和平免战（或返回归元城立即生效）。=��7对方处于战后 10 秒保护期，请稍后再试。N��H目标刚刚进入激战，你可以选择实时观战或换个目标。-��'目标当前离线，暂无法迎战。?��9归元城主城为永久安全区，不可强制点战。]��W队伍成员状态不符合帮战要求（需全员同帮、达级且未开免战）。]��W野外普通路段人数差受限，请前往灵脉战区集结或调整队伍人数。0��*指定灵脉不存在，请刷新战况。N��H本帮 5 个守旗阵槽位已满，可由帮主或长老调整槽位。@³:守旗阵快照刷新冷却 60 秒中，请稍后再试。HóB未达本周战功档位或个人战功门槛，暂不可领取。-ĳ'本周已领取该档位战功宝箱。TųN当前暂无可领取的灵脉分红（或已达本周个人领取上限）。0Ƴ*该目标不符合追杀令发布条件。QǳK该目标当前已有生效中的追杀令（同目标同时限 1 单）。<ȳ6追杀令发布次数已达上限，请明日再试。<ɳ6未找到对应追杀令，可能已结单或过期。7ʳ1追踪行踪冷却 15 秒中，请稍后再试。?˳9帮战服务繁忙，本次未扣费，请稍后重试。L̳F本帮宿敌约战战书仍在 24 小时冷却中，请稍后再发。HͳB本帮或对方帮会已有进行中或待应答的约战战书。6γ0约战战书不存在、已过期或已处理。?ϳ9不能对本帮或不存在的帮会下发约战战书。@г:帮战服务繁忙（错误码 {0}），请稍后重试。1ѳ+帮战操作未完成（错误码 {0}）。3ҳ-当前服务器尚未开放天墉生死擂。cӳ]网络异常，洗尘操作结果未知。请重新连接或重登后核对余额与背包。KԳE加入帮派后可查看本帮与其他帮派的生死状恩怨墙。?ճ9当前尚未加入帮派，暂无帮派恩怨墙记录。6ֳ0帮派恩怨墙同步失败，请稍后刷新。!׳正在开启闭关免战…!س正在关闭闭关免战…HٳB已开启闭关免战，陌生人无法向你递送江湖战书。?ڳ9已关闭闭关免战，恢复正常江湖约战状态。3۳-切换闭关免战失败，请稍后重试。0ܳ*正在使用清风洗尘符洗去印记…'ݳ!正在消耗银两洗去印记…L޳F清风拂尘，已抹去败绩印记并获得 30 分钟洒脱徽记。?߳9已抹去当前败绩印记，重整旗鼓再战江湖。3�-洗尘服务暂时繁忙，请稍后重试。K�E请输入有效的对方玩家 ID，且不可向自己递送战书。!�正在递送江湖战书…L�F小队战书已起草，正等待同队道友 30 秒内确认参战。K�E江湖战书已送达对方，待其应战后方正式成局扣费。�江湖战书已递出。3�-递送江湖战书失败，请稍后重试。!�正在确认小队参战…!�正在退出本封战书…3�-已确认参战，等待双方集结成局。9�3已退出本封战书，整单作废且无扣费。-�'提交确认失败，请稍后重试。�正在应战生死状…��正在婉拒战书…0�*已应战，正在进入天墉生死擂！6�0已婉拒本次战书，本单无任何消耗。-�'回复战书失败，请稍后重试。'�!正在一笔勾销恩怨记录…E�?已单向抹去该条恩怨记录，过往恩怨一笔勾销。3�-移除恩怨记录失败，请稍后重试。3��-读取江湖档案失败，请稍后重试。6��0读取江湖恩怨录失败，请稍后重试。<��6战斗或观战期间无法进行江湖擂台操作。9��3江湖擂台服务暂时繁忙，请稍后重试。��无名道友��惜败于【{0}】��惜败于 {0}��清风拂尘%��金帖生死状（道具 ×1）"��普通战书（{0} 银两）��金帖��普通$��等待发起小队全员确认$��已送达，等待对方应战*��$对方已应战，等待全员确认*��$生死状已立，正在步入擂台��对方暂未应战*��$本封战书已作废（无消耗）��状态同步中<��6双方已立状成局，即将进入天墉生死擂。K��E对方未接受本次江湖战书，本单未扣除银两或道具。<��6江湖战书已超时作废，未产生任何消耗。T��N有同队道友未确认参战，本封战书已自动作废（零扣费）。H��B队伍成员变动，本封战书已自动作废（零扣费）。$��江湖战书状态已更新。��宿敌连胜 ×{0}��	待雪耻	��胜	��负	��平$��天墉生死擂暂未开启。-��'对方暂不接收你的江湖战书。H��B对方当前处于闭关免战状态，暂不接陌生人战书。W��Q你当前已开启闭关免战，需先关闭后方可向陌生人下达战书。E��?刚向该道友递过战书，请稍候冷却结束后再试。B��<今日向陌生人递送江湖战书的次数已达上限。R��L双方小队人数需保持一致（支持 1V1 至 5V5 等人数对决）。N��H队伍成员发生变动，本封战书已自动作废（零扣费）。N��H银两或对应道具不足，可调整方式或前往百宝阁置办。*��$该封战书已处理或已过期。3��-你不在本封生死状的参战名单中。9��3当前无生效中的败绩印记，无需洗尘。3��-该条江湖恩怨记录已不在列表中。6��0天墉擂台司当前繁忙，请稍后再试。-��'操作过于频繁，请稍后再试。0��*服务暂时不可用，请稍后重试。?��9请求参数无效，请核对目标与人数后重试。+��%操作未完成（提示码 {0}）。0��*有待确认交易，请恢复原请求。E��?连接已断开；交易记录已保留，重连后可恢复。!��请进入角色后操作。!��正在处理，请稍候。9��3请求状态未确认，请重新连接后恢复。-��'请先恢复已有的待确认交易。H��B交易请求未能安全保存，请检查本机存储后重试。'��!交易已提交，正在确认…��正在读取…W��Q服务端已回复；本机恢复记录尚未清理，可安全重查原请求。?��9服务端尚未确认最终结果，请恢复原请求。!��已收到服务端确认。B��<结果暂未确认；请恢复原请求，勿重复下单。'��!读取失败，请稍后重试。'��!没有可恢复的交易请求。H��B交易恢复记录无法读取，请保留记录并联系支持。K��E交易恢复记录版本不支持，请保留记录并联系支持。�� 银两��货币 
-�� 元�� 灵石�� 绑定灵石�� 绑定银两��实例#��	未记录��对方{0}变更：&�� 对方物品变更：{0} → {1}O��I订单版本已更新（v{0} → v{1}），请重新核对双方条款。u��o任一方修改条款：双方锁定已清空，请重新核对金额、强化等级与实例号后再确认。��道具´
-道具#{0}ô材料#{0} × {1}Ĵ独立道具 ({0})Ŵ
-宠物#{0}ƴ宠物 ({0})-Ǵ'正在读取当面交易防骗额度…7ȴ1方案B：熟人好友锁 + 参考价偏离保护7ɴ1方案A：低价耗材与单日小额银两互助.ʴ({0} · 当前无单日银两限额配置+˴%{0} · 今日剩余额度：{1} / {2}V̴P同号 / 同网 / 同设备及极小额交易不计信用分；7 日限 1 次。ʹ60 分δ	标准档ϴ暂无评价"д3.0★ / 60 分 · 标准档
-Ѵ 分MҴG检测到异地陌生新设备登录，历史正面信用已直接清 0�Ӵz当前已落至 {0} / {1}（{2}）。原有差评（{3}）与核实违约（{4}）黑历史永久保留，不得洗白。
-oԴi说明：坐高铁或切换 5G 仅换 IP 不扣分；换新机建议先连接常用 Wi-Fi 后再登录。6մ0持有者已变更，历史信用已清空重算�ִ�当前状态：{0} / {1}（{2}）。官方过户后自新持有者起算日（{3}）重新累计，过户前正面信用不沿用。״	守信档ش	受限档ٴ换人新店保护期>ڴ8正在查询近 7 日真实成交 p50 中位参考价…!۴有效样本量：待同步:ܴ4样本不足 10 笔时将自动隐藏参考行情。.ݴ(样本不足 10 笔，隐藏参考行情*޴$近 {0} 日有效样本量：{1} 笔^ߴX为防少量异常单误导定价，有效样本满 10 笔后才展示中位参考价。7�1近 {0} 日真实成交 p50 中位参考价：{1}�有效样本量：{0} 笔]�W价格源自服务端真实成交记录，仅作参考，最终以实时盘口为准。0�*小额标准品：0–2 小时快速公示'�!唯一贵重品：48 小时公示�仙途轻享卡�永久衣柜�匠心配套�限量追赶包�	轻享卡�月卡�	挂机卡�	Cosmetics��Wardrobe�时装�形象�追赶�礼匣�首套r�liOS 端仅支持 App Store 应用内购买（IAP），不展示任何外部扫码或第三方支付入口。{��u商城内不展示第三方扫码外链图标；创建订单后将按当前发行平台调起官方合规收银台。��全服寄售��	公示中��指定买家专属��上架寄售��我的收益与提现��未知��争议冻结��结算期预留��	可提现��	已结清<��6支付时限已到，请刷新订单确认最新状态3��-剩余支付时间：{0}时{1:D2}分{2:D2}秒-��'剩余支付时间：{0:D2}分{1:D2}秒��解封��剥离K��E万象阁请求状态尚未确认，请重新登录角色后再试。*��$正在读取万象阁，请稍候…��请稍候再试��拍卖尚未开放-��'请进入角色后再打开万象阁。3��-万象阁请求未完成，请稍后重试。6��0商品已下架或不存在，请刷新列表。Z��T角色所属区服尚未确认，暂时无法使用万象阁，请联系管理员。<��6收藏数量已达上限，请先取消部分收藏。��该功能尚未开放。3��-订单不存在或当前角色无权查看。3��-订单状态已变化，请刷新后重试。E��?请求编号已用于另一份交易，请先核查原订单。E��?未完成交易数量已达上限，请先处理已有订单。��不能与自己交易。-��'交易对象不存在或尚未就绪。6��0可用资产不足，请刷新背包和余额。<��6出价未达到当前最低价格，请刷新竞拍。9��3竞拍已结束，请查看成交或退款状态。9��3资产正在确认到账，请稍后刷新订单。6��0该交易正在核查，请保留订单记录。'��!所选资产当前不可交易。<��6请求参数有误，请调整筛选条件后重试。9��3万象阁服务暂时不可用，请稍后重试。?��9万象阁暂未完成请求（{0}），请稍后重试。��请输入名称或编号��当前类别暂无商品��再去别处逛逛吧7��1离线演示 · 商品与数值均为界面样例!��万象阁服务尚未连接$��联系卖家服务尚未接入0��*交易服务尚未接入，暂不可购买��角色��宠物��武器��防具��套装��法宝��首饰��	召唤令��灵兽��变异��神兽��元灵��其他	��枪	��爪	��剑	��扇	��锤��男帽��女帽��男衣��女衣��鞋子��神兽召唤令��元灵召唤令��{0}天{1}时��{0}时{1}分��{0}分��青云小道��松风剑客µ清铃õ玄墨道人ĵ玄霆兽（点化）ŵ碧潭灵蛙（羽化）Ƶ紫翎金鸢（点化）ǵ紫霄雷枪ȵ赤曜龙枪ɵ流云破阵枪ʵ赤曜龙冠˵乾坤道冠̵霜华月冠͵玄羽灵冠ε87级 赤曜套装ϵ93级 游龙套装·枪е99级 紫微套装ѵ82级 灵符套装ҵ召唤令·上古神兽ӵ{0} · {1}级�Ե~离线演示商品，仅用于检查万象阁界面、筛选和分页；编号、属性、价格与剩余时间均为样例。յ微信支付ֵ	支付宝׵抖音支付ص联调支付ٵ其他方式'ڵ!该支付方式当前不可用。۵订单不存在。3ܵ-订单当前不能付款，请刷新订单。6ݵ0订单已超过支付时限，请重新下单。N޵H这笔订单已选择其他支付方式，如需更换请重新下单。6ߵ0该支付方式不支持这笔订单的币种。-�'支付服务繁忙，请稍后再试。$�请重新登录后再支付。*�$请先完成实名认证再充值。@�:根据国家规定，未满8周岁的用户不能充值。Z�T超过未成年人单次充值上限：未满16周岁50元，未满18周岁100元。`�Z今日充值已达未成年人单日上限，待付款的订单过期后才释放额度。���本月充值已达未成年人上限：未满16周岁200元，未满18周岁400元；待付款的订单过期后才释放额度。!�正在读取支付方式…0�*当前平台没有开放的支付方式。3�-读取支付方式失败，请稍后重试。0�*上一笔支付还在确认，请稍候。3�-这个版本还没有接入该支付方式。�正在准备支付…��正在创建支付…'�!请在支付界面完成付款…3�-拉起支付组件失败，请稍后重试。3�-准备支付组件失败，请稍后重试。B�<连接尚未就绪，重连后将自动核验购买凭证。!�正在核验购买凭证…!�正在确认支付结果…��等待支付结果…]��W已停止等待；如已付款，稍后在订单里刷新即可，请勿重复支付。i��c还没有收到付款结果；如已付款，稍后在订单里刷新即可，请勿重复支付。$��支付成功，正在发货。<��6这笔支付已关闭；如已扣款会原路退回。l��f支付服务暂时没有应答；如已付款，稍后在订单里刷新即可，请勿重复支付。`��Z连接已断开；如已付款，重连后在订单里刷新即可，请勿重复支付。��已取消支付。-��'应用商店没有完成这笔购买。?��9这笔购买在等待批准，批准后会自动到账。6��0应用商店连接已断开，请稍后再试。'��!支付参数缺失，请重试。6��0支付参数或商店服务缺失，请重试。3��-连接应用商店失败，请稍后再试。*��$应用商店里没有这件商品。9��3读取应用商店商品失败，请稍后再试。=��7Mail connection is not ready. Please re-enter the game.'��!邮件标识无效，请刷新。9��3每次最多操作100封邮件，请分批领取。:��4Undelivered or unclaimed attachment mails were kept.+��%Protected attachment mails were kept. ��Attachment status updated.?��9邮件列表超出本次同步范围，请稍后重试。`��Z邮件操作结果尚未确认，请重连后刷新；附件会由服务器继续送达。��物品 (��"Mail not found or already deleted.��Mail has expired.2��,Inbox is full. Please clear some mail first..��(Attachments cannot be claimed right now.8��2Mail status changed. Please refresh and try again.>��8Attachments are being delivered. Please refresh shortly.<��6Attachments require manual review. Mail has been kept.;��5Attachments are still processing. Mail has been kept.J��DMail service could not complete the request. Please try again later."��月满仙山 · 玉兔送福��仙盟司礼����亲爱的道友：
-
-桂香入云，月满仙山。中秋雅集已备好花灯与团圆好礼，邀你与道友共赏明月。
-
-随信奉上玉兔团圆礼，愿道友修行顺遂，所行皆有良伴。前往雅集，还可体验月下祈福、花灯游园与玉兔寻宝。
-
-请在邮件到期前领取附件，莫让这份心意久候。
-
-仙盟司礼 敬上��灵玉��	修行丹��	祈福符��团圆礼匣$��维护补偿，请道友查收��仙盟总管����亲爱的道友：
-
-仙境例行维护已经结束。感谢道友的耐心等候，随信奉上维护补偿，请在有效期内领取。
-
-本次维护优化了部分界面的显示与操作体验。愿道友重返仙境，一路顺遂。
-
-维护补偿：灵玉 × 100、修行丹 × 5。
-
-仙盟总管 敬上"��仙境来信 · 游历小记��云游道人����道友，见信如晤：
-
-秋风已过山门，桂花渐次开放。行经荷池、石桥与青玉道观时，不妨驻足片刻，看看仙山新景。
-
-这封信仅为游历提醒，不附带奖励。愿道友行有所获，心有所安。
-
-修行有时，闲游亦有所得。待下次云海相逢，再与你共饮一壶清茶。
-
-云游道人 手书"��云游试炼 · 通关奖励��试炼执事����道友，恭喜通关！
-
-你已完成本轮云游试炼。随信奉上历练奖励，感谢你守护仙山的安宁。
-
-请查收附件，休整片刻，再赴下一程山海。
-
-试炼执事 敬上��	云游卷"��初入仙山 · 修行见礼��接引道童����道友，欢迎来到五行仙境：
-
-这份入门小礼愿能伴你踏上修行之路。随信奖励已经领取，愿道友心怀善念，自在云游。
-
-接引道童 敬上"��花灯夜游 · 上期赠礼����亲爱的道友：
-
-上期花灯夜游已经落幕。愿暖灯长明，映照道友的修行归途。
-
-本邮件已超过领取期限，随信附件已失效，无法继续领取。期待下一次雅集与你再会。
-
-仙盟司礼 敬上��花灯礼匣,��&Mail is not available yet. Stay tuned.��Loading mail...H��B查看邮件不会自动领取，记得在到期前领取附件。-��'邮件已过期，附件无法领取。!��没有可领取的附件。-��'附件正在送达，邮件已保留。E��?这封邮件还有可领取的附件，请先领取再删除。'��!正在同步邮件，请稍候…4��.已领取 {0} 封邮件，共 {1} 项附件。>��8已清理 {0} 封已读邮件，待领附件已保留。��邮件已删除。$��当前为独立离线样例。!��请求失败，请重试。<��6操作结果尚未确认，请刷新邮件后再试。-��'邮件请求超时，请稍后刷新。*��$当前服务器未开放神秘商人0��*神秘商人的行踪暂时打听不到。��正在购买…K��E网络异常，购买结果未知。请重新登录后查看背包。9��3神秘商人服务暂时繁忙，请稍后重试。��神秘商人!¶神秘商人已经离开。3ö-神秘商人行踪不定，请留意公告。Ķ请稍候再试。'Ŷ!神秘商人不在这条线上。!ƶ本轮已达限购数量。Ƕ战斗中不能购买。-ȶ'货架已经更新，请重新查看。ɶ即将出现ʶ原价	˶折̶
-物品 · Ͷ本线ζ	出现在϶，即将离开。ж
-，停留 Ѷ
- 分钟。Ҷ 本线 Ӷ
- 后出现BԶ<神秘商人已经离开，请留意下次出现的公告。6ն0离神秘商人太远了，走近一些再买。$ֶ货币不足，无法购买。$׶背包已满，无法购买。0ض*角色正在传送，暂时不能购买。ٶ购买数量无效。'ڶ!这件商品暂时无法购买。9۶3神秘商人暂时无法交易，请稍后再试。*ܶ$服务器繁忙，请稍后再试。ݶ购买未完成（޶），请稍后再试。߶购买成功：9�3战斗中只读查看，无法修改宝宝培养。�宝宝不存在+�%宝宝数据已失效,请联系客服*�$可携带的宝宝数量已达上限4�.主人等级不足,还不能携带这只宝宝$�这只宝宝已经在出战中!�当前没有出战的宝宝%�操作太频繁,请稍后再试�宝宝名称不合法!�战斗中不能操作宝宝�宝宝剩余点数不足4�.已分配的点数不能减少,请使用洗点!�宝宝属性维度不存在��宝宝属性没有变化(�"宝宝创建失败,请稍后再试<�6宝宝名称包含不允许使用的词语，请修改K�E该宝宝绑定角色，不可交易、赠送、寄售或分解合成-�'该宝宝已达最高灵阶（圣兽）6�0宝宝灵阶状态已变化，请刷新后再试6�0宝宝等级不足，暂不能进行灵阶突破$��灵阶突破所需材料不足!��无效的宝宝条目方案+��%尚未进入游戏,无法查看宝宝��拉取宝宝列表失败��没有选中宝宝��出战失败��收回失败��宝宝加点失败��宝宝洗点失败��宝宝名不能为空��宝宝改名失败9��3请先确认另一只宝宝的灵阶突破结果。0��*该宝宝已达最高灵阶（圣兽）。$��未选中可突破的宝宝。'��!当前无法进行灵阶突破。��灵阶突破失败9��3灵阶突破结果尚未确认，请重试确认。3��-灵阶突破结果未知，可重试确认。*��$请先等待宝宝列表加载完成��没有选中宝宝种类��GM 发宝宝失败$��服务器未返回宝宝列表!��无效的灵宠编队槽位��保存灵宠编队��保存灵宠编队失败��解锁灵宠编队槽位$��解锁灵宠编队槽位失败��默认��刷新条目失败��连接未就绪I��C条目规则或状态已更新，请恢复当前分配后重试。 ?��9请先确认另一只宝宝的上次条目保存结果。!��条目规则尚未同步。!��当前无法保存条目。U��O保存被拒绝：状态或规则已变化，请恢复当前分配后重试。 9��3保存结果尚未确认，请重试同一请求。.��(保存结果未知，可重试确认。 3��-请先确认未完成的条目保存结果。9��3请先确认另一只宝宝的方案切换结果。9��3无效的宝宝条目方案或规则尚未同步。'��!当前无法切换条目方案。��切换条目方案失败?��9切换方案结果尚未确认，请重试同一请求。3��-切换方案结果未知，可重试确认。3��-尚未进入游戏，无法查看宠物商店��读取宠物商店失败!��正在等待服务器确认<��6上次购买结果待确认，请先重试上次购买��请先刷新商店��请选择在售宝宝*��$商店暂时无法购买，请刷新-��'价格已变化，请重新确认购买��购买宝宝失败9��3购买结果尚未确认，请重试上次购买。��
-银两 {0}��物品 · {0}��
-孔位 {0}��{0}：未镶嵌��{0}：{1}（未生效）��属性 · {0}��装备 #	��级�� · 职业不限��职业 #<��6自动追踪规则尚未开放，可手动选择任务E��?领取恢复记录无法读取，请保留记录并联系支持E��?上次领取结果尚未确认，请刷新活动恢复原请求3��-其他资产操作正在处理中，请稍候*��$领取操作太快，请稍候重试0��*当前奖励不可领取，请刷新活动3��-领取恢复存储未就绪，暂不能领取Z��T无法保存领取恢复记录，本次领取尚未提交；请刷新确认原记录9��3有待确认的活跃奖励，正在恢复原领取N��H领取恢复记录损坏或无法读取，请保留记录并联系支持9��3领取结果身份不符，请刷新恢复原请求H��B领取被拒绝，本机恢复记录尚未清理，请刷新重试��无法领取活跃奖励N��H奖励已确认领取，本机恢复记录尚未清理，请刷新重试·领取尚未确认-÷'领取正在持久化，请稍候确认9ķ3领取结果尚未确认，请刷新恢复原请求Bŷ<网络异常，领取结果尚未确认；原请求已保留0Ʒ*人物背包同步失败，请刷新背包0Ƿ*人物背包暂未同步，请刷新背包QȷK本期活跃已结束，不能再领取；已领到的奖励以背包为准!ɷ该奖励已经领取过了-ʷ'奖励暂不可领取，请刷新活动<˷6装备打造结果尚未确认，请先恢复原请求̷读取打造规则失败'ͷ!打造规则不完整，请刷新*η$打造规则暂未同步，请刷新-Ϸ'请选择有效的装备或词条位置з打造预览失败0ѷ*打造预览身份不符，请重新选择*ҷ$打造预览暂未同步，请重试0ӷ*当前预览不可提交，请重新预览*Է$打造操作太快，请稍候重试3շ-打造恢复存储未就绪，暂不能提交WַQ无法保存打造恢复记录，本次尚未提交；请保留并恢复原记录N׷H打造恢复记录损坏或无法读取，请保留记录并联系支持3ط-打造回执身份不符，原请求已保留ٷ打造被拒绝'ڷ!打造被拒绝，请重新预览B۷<打造已受理，正在确认持久化；原请求已保留HܷB打造结果尚未确认；原请求已保留，请恢复原请求Bݷ<网络异常，打造结果尚未确认；原请求已保留Q޷K打造回执已收到，本机恢复记录尚未清理，请恢复原请求"߷网络异常,请稍后重试�无法强化�镶嵌失败�取下失败�背包类型不存在$�背包正在整理，请稍候$�装备正在更换，请稍候�读取背包失败-�'服务器未返回有效的背包数据�读取装备栏失败0�*服务器未返回有效的装备栏数据�读取装备栏失败:{0}�装备失败$�请先选择要装备的物品��卸下失败$�请先选择要卸下的装备$�请先选择要强化的装备$�请先选择要镶嵌的装备$�请先选择要镶嵌的宝石*�$请先选择要取下宝石的装备-�'活跃奖励正在处理中，请稍候'��!任务正在处理中，请稍候3��-服务器未返回最新的背包与装备栏6��0服务器未返回更换后的背包与装备栏'��!背包正在处理中，请稍候��请先读取背包!��此背包暂不支持整理��整理背包失败*��$服务器未返回整理后的背包��读取任务失败��读取活动失败3��-当前任务暂不可领奖，请刷新查看3��-当前任务暂不可接取，请刷新查看��领取奖励失败��接取任务失败3��-尚未进入游戏，请进入角色后再试��{0}（错误码 {1}）��物品不存在��该装备无法强化��已强化到最高等级!��背包里没有这颗宝石$��该装备没有这个宝石孔+��%该孔位已镶有宝石,请先取下��该孔位没有宝石��该物品不是装备��等级不足,无法装备��职业不符,无法装备!��没有可用的装备栏位��该装备未穿戴��背包已满,无法卸下!��战斗中无法更换装备$��当前状态无法更换装备��发放参数无效(��"装备操作失败,请稍后再试��强化材料不足��银两不足,无法强化��该物品不是宝石!��宝石类型与孔位不符%��背包已满,无法取下宝石4��.装备强化等级已变化,请刷新后再试'��!该词条已达最高极品品相-��'速度词条固定满值，无需打磨$��该词条槽尚未安装词条'��!目标词条与当前词条相同Q��K可交易装备混用绑定材料将永久变为仅自用，请二次确认6��0打磨保底进度已变化，请刷新后再试0��*银两不足，无法完成打造或打磨<��6该名匠代打摊位当前不可用，请刷新列表0��*目标装备方案位无效或尚未解锁3��-装备流派方案位已达最大 7 套上限6��0装备方案状态已变化，请刷新后再试3��-真实灵石不足，无法扩展流派席位;��5方案名称长度须为 1～12 字且不含敏感词6��0同一件装备不可重复配置到多个槽位?��9槽位装备不匹配或背包空格不足，无法切换9��3已解锁方案数量已变化，请刷新后重试$��背包请求失败，请重试$��装备请求失败，请重试$��任务请求失败，请重试$��活动请求失败，请重试��仓库扩容*��$仓库扩容请求失败，请重试B��<装备方案解锁结果尚未确认，请先恢复原请求��读取装备方案失败*��$装备方案暂未同步，请刷新-��'装备方案尚未同步，请先刷新!��目标方案位尚未解锁*��$操作过于频繁，请稍候重试��保存方案失败��保存方案失败:{0}��切换方案失败:{0}����装备方案已并入 7 套三合一共享流派席位，请通过 85 级免费解锁、仙途轻享卡或「管理席位」按套扩展T��N装备方案解锁记录损坏或无法读取，请保留记录并联系支持9��3方案解锁回执身份不符，原请求已保留��解锁方案位失败��解锁方案位被拒绝T��N方案解锁已确认，但清理本地记录失败，请检查存储后重试*��$装备方案请求失败，请重试<��6材料领取结果尚未确认，请先恢复原请求¸读取材料额度失败'ø!材料额度未同步，请刷新*ĸ$材料额度暂未同步，请刷新<Ÿ6其他资产操作尚未确认，请先完成原操作KƸE请按当前可领取份数分配两种材料，并刷新确认额度0Ǹ*材料领取操作太快，请稍候重试9ȸ3材料领取恢复存储未就绪，暂不能提交WɸQ无法保存材料领取记录，本次尚未提交；请保留并恢复原记录NʸH材料领取记录损坏或无法读取，请保留记录并联系支持9˸3材料领取回执身份不符，原请求已保留̸材料领取被拒绝6͸0材料领取被拒绝，请刷新后重新分配?θ9正在核验账号可交易额度，请稍后刷新再领Bϸ<材料已受理，正在确认持久化；原请求已保留9и3材料领取结果尚未确认；请恢复原请求HѸB网络异常，材料领取结果尚未确认；原请求已保留TҸN材料领取回执已收到，本机原记录尚未清理，请恢复原请求*Ӹ$正在从临时格取回，请稍候7Ը1临时格里没有这件物品,请刷新后再试1ո+背包空间不足,无法从临时格取回:ָ4交接或传送途中,暂时不能从临时格取回׸取回失败ظ读取临时格失败0ٸ*服务器未返回有效的临时格数据ڸ读取临时格失败:{0}$۸请先选择要取回的物品$ܸ操作太快，请稍候再试3ݸ-服务器未返回最新的背包与临时格;޸5;请先腾出人物背包空间,或改为逐件取回%߸;请先腾出人物背包空间�,请稍后再试'�!临时格请求失败，请重试�取回失败，请重试0�*请进入角色后再使用论剑排位。!�正在同步论剑档案…!�正在保存战法预设…!�正在更新外观展示…*�$上季结算中，请稍后再试。3�-积分待确认，正在查询权威落账…�读取论剑档案失败�战法预设已保存。�保存战法预设失败�展示外观已更新。��更新展示外观失败3�-所选战法预设无效，请重新选择。?�9论剑规则版本已更新，请刷新档案后重试。3�-论剑服务暂时繁忙，请稍后再试。0�*请求参数无效，请刷新后重试。=�7论剑请求未完成（tip={0}），请稍后重试。�查询排位结算失败K��E排行榜请求状态尚未确认，请重新登录角色后再试。*��$正在读取排行榜，请稍候…-��'请进入角色后再打开排行榜。��排行榜尚未配置。3��-排行榜请求未完成，请稍后重试。B��<榜上暂无记录，打一局本模式论剑即可上榜。
-��第 
-�� 名��未计名次$��本期排行榜尚未开放。3��-本期排行榜已结算，请刷新查看。-��'排行榜代次已变化，请刷新。0��*排行榜正在结算，请稍后再试。?��9排行榜请求无效，请重新登录角色后再试。3��-排行榜暂时不可用，请稍后再试。'��!操作过快，请稍后再试。��排行榜读取失败(��[广告]!��观看广告领绑定银两$��观看广告重随本轮奇策'��!观看广告续时试穿 1 小时*��$观看广告刷新本轮个人货架��广告奖励��观看广告领取!��正在播放广告视频…$��正在核验并发放奖励…6��0未完整观看广告视频，未发放奖励。9��3暂无可播放的广告视频，请稍后再试。B��<网络波动，恢复连接后将自动为您补发奖励。����观看一段完整广告视频后，可领取 {0}（本周剩余 {1}/{2} 次）。绑定银两仅用于角色个人养成消耗，不可交易。��本周剩余 {0}/{1} 次����观看一段完整广告视频后，可重随当前五行幻境三选一奇策一次（每局限 1 次，{0}）。奇策仅本局生效，出图清零。����观看一段完整广告视频后，可获得所选未拥有外观的 1 小时临时试穿体验（{0}）。试穿到期自动还原，不影响永久收藏。����观看一段完整广告视频后，可刷新当前轮次神秘商人的个人货架一次（每轮限 1 次，{0}）。刷新后仍按标准币种与限购规则购买。-��'绑定银两：{0}   流通银两：{1}��已领取 {0}。$��已重随本轮奇策选项。(��"1-hour temporary try-on activated.$��已刷新本轮个人货架。��冷却中（{0}秒）$��当前未开放广告奖励。-��'当前渠道暂不支持广告奖励。-��'角色等级不足，暂不可参与。C��=本周广告奖励次数已领完，下周一 05:00 重置。6��0领取过于频繁，请冷却结束后再试。3��-本次观看凭据无效，请重新观看。6��0本次观看凭据已过期，请重新观看。0��*请完整观看广告视频后再领取。9��3当前绑定银两发放受限，请稍后再试。9��3战斗中不可观看广告，请脱战后再试。0��*角色状态切换中，请稍后再试。3��-缺少广告核验凭据，请稍后再试。9��3广告奖励服务暂不可用，请稍后再试。0��*请求参数异常，请刷新后重试。-��'服务暂时繁忙，请稍后再试。*��$领取未完成，请稍后再试。0��*当前服务器暂未开放赛季系统。'��!暂时无法获取赛季数据。��正在切换赛季印…��已切换赛季印。$��正在追赶赛季印进度…!��赛季印进度已更新。'��!赛季印进度已确认更新。$��无效的五行阵法编号。!��正在布设五行阵法…$��已卸下当前五行阵法。$��已免费切换五行阵法。-��'暂时无法获取五行幻境状态。*��$正在开启新一轮五行幻境…E��?已开启公平 3×3 试炼秘境，可从第 1 关起探索！9��3已开启五行幻境，可从第 1 关起探索！3��-开启五行幻境失败，请稍后重试。$��无效的分岔路线选项。'��!正在确认秘境行进路线…'��!已选定左路：精英强敌。'��!已选定右路：秘境机缘。3��-选择秘境路线失败，请稍后重试。+��%无效的奇遇/休整抉择选项。!¹正在结算秘境机缘…'ù!已获得五行奇策「{0}」！0Ĺ*秘境抉择已完成，请继续推进！3Ź-处理秘境事件失败，请稍后重试。'ƹ!正在铭刻局内五行奇策…6ǹ0已铭刻五行奇策，准备推进下一关！ȹ五行奇策已生效3ɹ-选取五行奇策失败，请稍后重试。<ʹ6已结束本轮幻境（本周首通记录保留）。˹已放弃本轮幻境'̹!操作失败，请稍后重试。'͹!已收藏该道友公开配装。ι配装已收藏-Ϲ'收藏配装失败，请稍后重试。!й已删除该配装收藏。!ѹ删除配装收藏失败。-ҹ'正在更新往季徽章追忆目标…3ӹ-已切换为自动顺延追忆往季徽章。*Թ$已设定往季徽章追忆目标。-չ'正在扩容配装与战报收藏位…&ֹ 收藏夹已扩容至 {0} 条。'׹!当前暂无进行中的赛季。3ع-赛季已切换，请刷新页面后重试。0ٹ*所选赛季印无效或不属于本季。ڹ已装备该赛季印。9۹3本季赛季印进度已满，无需继续追赶。'ܹ!当前未开放赛季印追赶。HݹB赛季印追赶定价已刷新，请确认最新报价后重试。9޹3所需货币不足，无法追赶赛季印进度。E߹?当前角色状态暂不可操作赛季印，请稍后再试。H�B战斗中不可切换或追赶赛季印，请在结算后重试。?�9赛季技能随赛季自动生效，无需单独升级。3�-赛季服务暂不可用，请稍后再试。E�?该赛季永久徽章已解锁，无需再设为追忆目标。?�9所选往季徽章追忆目标无效，请重新选择。$�赛季操作失败（{0}）。�首测常开�本季已结束�剩余 {0}天{1}时�剩余 {0}天�剩余 {0}小时�剩余 {0}分%�战斗 {0} 点 + 追赶 {1} 点N��H正规排位胜+{0}/完赛+{1} · 首领试炼胜+{2} · 无每日上限�单槽赛季印'�!第 {0} 轮 · 第 {1} 届 · {2}�第 {0} 届 · {1}�{0} · 单槽赛季印�{0} · 破盾 -{1}�{0} · 破盾触发��{0} · 急救增疗 +{1}��{0} · 急救增疗��{0} · 首盾增容 +{1}��{0} · 首盾增容��{0} · 减伤 -{1}��{0} · 护阵减伤��{0} · 回蓝 +{1}��{0} · 聚息回蓝*��$技印共鸣 · {0}碎盾返蓝 +{1}%��技印共鸣 · {0}碎盾返蓝*��$技印共鸣 · {0}破甲 +{1}回合%��技印共鸣 · {0}破甲延长$��技印共鸣 · {0}护盾 +{1}%��技印共鸣 · {0}灵障增盾$��技印共鸣 · {0}省蓝 -{1}%��技印共鸣 · {0}蓄势省蓝*��$技印共鸣 · {0}急救返蓝 +{1}%��技印共鸣 · {0}急救返蓝*��$技印共鸣 · {0}首盾回蓝 +{1}%��技印共鸣 · {0}首盾回蓝$��技印共鸣 · {0}增疗 +{1}%��技印共鸣 · {0}守印增疗$��技印共鸣 · {0}增盾 +{1}%��技印共鸣 · {0}防御增盾��{0}触发 ({1})��	{0}触发K��E技印共鸣 · 搭配「破阵裂锋」碎盾返还 30% 法力消耗M��G技印共鸣 · 搭配「破阵灵雷」破盾使减防延长 +1 回合[��U技印共鸣 · 触发减伤次轮施放「固阵灵障」护盾 +10%（每场1次）L��F技印共鸣 · 防御回蓝次轮施放「破阵蓄势」耗蓝减半��累计削盾 {0}��触发破盾 ×{0}��急救增疗 {0}��触发急救增疗 ×{0}��首盾增容 {0}��触发首盾增容 ×{0}��护阵减伤/增效 {0}��触发护阵 ×{0}��回蓝/省蓝 {0}��触发聚息 ×{0}��累计贡献 {0}��触发 ×{0}(��"本场{0}{1} · 技印共鸣 ×{2}��本场{0}{1}��法宝破盾 -{0}��法宝破盾触发��法宝减伤 -{0}��法宝减伤触发��法宝回蓝 +{0}��法宝回蓝触发��法宝触发 ({0})��法宝触发��护盾过载周��灵息充盈周��先机守势周��锋芒竞速周,��&全员对称：双方技能护盾 +15%1��+全员对称：普通防御额外回蓝 +3%1��+全员对称：前 2 回合受到直伤 -8%1��+全员对称：攻击无盾目标直伤 +5%��本季赛季印��第 {0} 季��本季输出技��本季增益/护盾技��破盾强攻流��稳守反击流��蓄息拉扯流.��(尚未进入游戏,技能信息未同步!��正在同步技能信息…��正在修习…3��-服务器没有下发可学习的技能目录>��8连接已断开,技能信息已过期,重连后请刷新+��%修习次数只能是 1 次或 10 次��刷新技能失败:6��0战斗中仅可查看，技能修习已锁定。��修习未发送:��修习结果未确认:"��,请刷新查看最新状态º方案参数为空ú技能服务已销毁$ĺ上一次操作还在处理中!ź请先刷新角色技能书9ƺ3战斗中仅可查看，无法修改战法装配。BǺ<请先确认未完成的方案切换或槽位租用请求。WȺQ上一次战法装配保存尚未确认，请按原方案重试或刷新查看。*ɺ$正在保存战法与加点方案…"ʺ战法装配结果未确认:˺,可重试或刷新查看̺保存流派方案失败(ͺ"已保存并启用流派方案 {0}:κ4服务器未返回最新战法装配状态,请刷新9Ϻ3战斗中仅可查看，无法切换战法流派。HкB请先确认未完成的战法装配保存或槽位租用请求。QѺK上一次方案切换尚未确认，请按原方案重试或刷新查看。!Һ正在切换流派方案…(Ӻ"切换战法流派结果未确认:Ժ切换战法流派失败"պ已切换至流派方案 {0}Bֺ<战斗中仅可查看，无法开通或续期方案槽位。3׺-请先确认未完成的战法方案操作。WغQ上一次槽位租用请求尚未确认，请按原档位重试或刷新查看。*ٺ$正在开通或续期方案槽位…(ں"方案槽位租用结果未确认:1ۺ+,可按原档位安全重试或刷新查看ܺ开通方案槽位失败dݺ^流派席位已生效（装备+战法+加点共享）：额外 +{0} 套（消耗 {1} 灵石）:޺4服务器未返回最新方案槽位状态,请刷新.ߺ(服务器未返回修习结果,请刷新�修习未成功1�+服务器未返回最新技能书,请刷新$�服务器未返回技能信息�刷新技能失败9�3服务器返回的技能归属不匹配，请刷新
-�Pets�	的技能�连接尚未就绪�连接已断开�请求超时!�服务器响应无法读取�请求失败�角色技能��追击�开场$�该技能不属于当前职业.�(技能等级已变化,请刷新后再试.�(角色等级不足,暂不能继续修习�技能已修至最高重3�-战斗中或角色迁移中不能修习技能'��!所选卷宗或目标技能无效3��-未找到该未学技能书，请刷新书架E��?稀世绝学书不可拆页，仅常规技能书可拆解返页6��0制书所需残页、残卷或天工秘墨不足0��*书架状态已变化，请刷新后再试?��9请先在「典籍制书」中制成并研习该技能书-��'该技能已通过技能书永久解锁<��6铸器或制卷达到宗师后方可开设代打摊位3��-代打手工费须在 50 至 100 银两之间*��$该战法分类的装配槽位已满9��3所选战法存在互斥冲突，不可同时装配-��'请先修习该战法后再进行装配!��无效的战法流派方案6��0战法装配状态已变化，请刷新后再试3��-流派方案名称不合法或包含敏感词<��6方案槽位租用价格已变化，请刷新后再试6��0灵石不足，无法开通或续期方案槽位B��<方案槽位剩余租期已达上限，暂不能继续续期K��E所选方案槽位数量超出可租上限或不可在租期内缩减B��<所选四维属性加点超出可用点数或配置不合法E��?本次加点低于已分配值，需确认洗点后方可保存-��'银两不足，无法完成洗点重配T��N本季全员免费生效，随角色等级自动成长，季末随赛季轮换��技能不存在.��(技能服务暂不可用,请稍后再试��角色尚未就绪��Skills$��{0}修习成功,提升 {1} 重��{0}(已停止:{1})6��0尚未进入游戏，典籍制书信息未同步'��!正在同步典籍制书信息…H��B连接已断开，典籍制书信息已过期，重连后请刷新I��C上次制书/书架操作结果尚未确认，请先重试原请求Q��K战斗中或观战中不可进行制书、研习、拆页或修改摊位。��拓印制书��研习技能书��拆解技能书��技能书封卷入包��封卷道籍开卷��领取卷宗里程碑��批量拆解技能书��发布求书悬赏��撤销求书悬赏��揭榜交书��制书操作'��!同步典籍制书信息失败：6��0服务器未返回典籍制书状态，请刷新$��同步典籍制书信息失败?��9服务器未返回有效的典籍制书快照，请刷新'��!读取名匠代打摊位失败：6��0服务器未返回名匠摊位列表，请刷新$��读取名匠代打摊位失败'��!请选择有效的未学技能书'��!请选择有效的常规技能书0��*请选择有效的可交易常规技能书$��请选择有效的封卷道籍'��!正在更新名匠代打摊位…!��正在保存名匠设置…!��更新名匠摊位失败：6��0服务器未返回摊位设置结果，请刷新��设置代打摊位失败m��g名匠代打摊位已开启（支持跨线/离线24小时接单，95% 净银两自动经邮件入账）E��?名匠代打摊位已关闭（雅号与情义设置已保存）'��!正在确认离线营业战报…!��确认营业战报失败：<��6服务器未返回营业战报确认结果，请刷新��确认营业战报失败E��?已收下名匠营业战报，净银两收益可在邮箱领取'��!请选择有效的卷宗里程碑1��+请选择 1 至 20 本可拆常规技能书!��读取悬赏求书榜失败��读取我的悬赏失败'��!请选择要求购的常规技能-��'悬赏银两须在 100 至 50000 之间*��$请选择要撤销的悬赏求书单��揭榜交书参数无效$��操作太快，请稍候重试$��请选择有效的典籍卷宗-»'随机拓印不需要指定目标技能0û*请先选择要定向拓印的目标技能0Ļ*请先同步典籍制书状态后再操作?Ż9无法保存本机制书恢复记录，本次尚未提交ƻ正在处理{0}…0ǻ*{0}回执身份不符，原请求已保留Ȼ制书未成功6ɻ0，巧匠/宗师额外返还 {0} 张悟道残页$ʻ已恢复上次制书结果{0}˻技能书制成成功{0}̻研习未成功9ͻ3已恢复上次研习结果，技能已永久解锁-λ'技能书研习成功，已永久习得ϻ拆页未成功5л/拆页完成，返还 {0} 张通用悟道残页!ѻ封卷未成功，未揭榜һ封卷未成功?ӻ9已恢复上次封卷结果，封卷道籍已存入背包HԻB封卷完成，已存入背包（可挂集市或面对面交易）ջ开卷未成功<ֻ6已恢复上次开卷结果，技能书已回到书架3׻-开卷完成，技能书已放入未学书架ػ领取里程碑未成功Aٻ;已恢复里程碑领奖，获得 {0} 张绑定悟道残页Dڻ>藏经阁里程碑已领取，获得 {0} 张绑定悟道残页ۻ批量拆页未成功OܻI批量拆解 {0} 本常规书完成，共返还 {1} 张绑定悟道残页0ݻ*{0}结果尚未确认，原请求已保留޻撤单未成功：B߻<已撤销求书悬赏，托管的悬赏银两已全额退回?�9撤单已受理，托管的悬赏银两随后全额退回�发布悬赏未成功：2�,悬赏已提交，正在托管 {0} 银两…E�?悬赏银两仍在托管中，请稍后刷新我的悬赏查看f�`这张悬赏单已撤销：悬赏银两没能托管（流通银两不足），或已撤单退回6�0这张悬赏单转人工核对，请保留记录e�_悬赏已挂榜，全服可见（托管 {0} 银两；挂榜中随时可撤单，全额退回）b�\书正交给发榜人（对方背包满时等对方腾出一格），之后到账 {0} 银两-�'交书中：正在核对封卷道籍…V�P交书仍在进行（成交后到账 {0} 银两），请稍后刷新背包查看�揭榜未成交：9�3揭榜成交，扣 5% 集市税后实得 {0} 银两K�E揭榜未成交：这张悬赏单状态已变化，请刷新悬赏榜`��Z暂时查不到结果，服务端会照常办完，请稍后刷新悬赏榜与背包查看0�*{0}：服务器未返回列表，请刷新K�E交上的书不符合这张悬赏单的要求，已原样退回背包H�B同时最多挂 3 张悬赏求书单，请先撤掉一张再发榜f�`封卷道籍没能扣下（已绑定、正被战斗占用或已不在背包），书仍在背包T�N有人正在交书，或你对这张单已试满 3 次，请稍后刷新再试�{0}未发送：��{0}被拒绝：N��H{0}结果尚未确认（{1}），原请求已保留，请重试原请求Q��K操作回执已收到，本机恢复记录尚未清理，请重试原请求N��H制书恢复记录损坏或无法读取，请保留记录并联系支持*��$典籍制书请求失败，请重试��网络异常��请刷新好友申请。0��*会话已更新，请刷新好友申请。9��3部分申请缺少编号，请刷新后再处理。'��!暂无待处理的好友申请。*��$好友申请已从服务器更新。-��'请输入其他道友的玩家编号。B��<服务器未返回申请编号，请刷新核对后重试。3��-好友申请已提交，等待对方处理。H��B这份申请已失效或缺少编号，正在刷新申请列表。<��6服务器已确认处理，正在刷新申请列表。9��3好友通知无法读取，请手动刷新申请。6��0好友状态有更新，请刷新申请列表。-��'请进入角色后处理好友申请。$��好友服务未完成请求（$��），请刷新列表核对。!��正在同步好友申请…Z��T请求结果尚未确认，请刷新好友申请核对；不会自动重复处理。H��B聊天请求状态尚未确认，请重新登录角色后再试。��请刷新聊天频道。-��'一条世界消息已被系统撤回。$��频道已清理，请刷新。$��此频道服务尚未开放。��此频道暂无消息。��频道历史已更新。.��(请在可发言频道输入1–120字。6��0服务器已接受消息，正在更新频道。��举报参数不完整。7��1补充说明过长，请精简到 60 字以内。6��0举报已提交，感谢你维护仙界环境。'��!请进入角色后使用聊天。��发言太频繁（$��），请稍等几秒再发。B��<发言包含不允许发送的内容，请修改后重试。<��6内容安全检测暂时不可用，请稍后重试。<��6角色等级不足，暂不能在世界频道发言。0��*请勿在短时间内重复刷屏发言。E��?新角色短期内私聊人数已达上限，请稍后再试。B��<请勿在聊天中发布外部联系方式或推广信息。-��'该聊天消息不存在或已失效。$��聊天服务未完成请求（��），请稍后重试。'��!正在同步频道，请稍候…<��6服务器暂未接受请求，请稍后刷新重试。��Unknown time��✓ 已结束��✓ 喜讯已记&�� ✓ 现身时刻已到 · 示例��◷ 即将现身 · '��!请进入角色后刷新频道。��Nearby��World��帮派
-��Team��System��Me��道友 4��.离线预览 · 所有操作仅在本地生效-��'频道信息尚未同步，请刷新。��系统传闻4��.本地发送成功 · 尚未连接其他玩家6��0纸鹤捎来问候：道友，青岚竹海见！$��收到一条本地示例消息?��9群名需为1–24字，且不能与已有群组重名。$��同道相逢，一起云游。��本地群组已创建#��群组最多容纳50位道友+��%已邀请所选道友 · 本地演示+��%群组资料已保存 · 本地演示��群组已置顶��已取消置顶��消息提醒已开启��消息提醒已关闭!¼本地群组消息已发送!ü已退出本地示例群组ļ长风ż桂枝Ƽ	云游子Ǽ	竹间客ȼ问道初成ɼ清音入梦ʼ仗剑云游˼悬壶济世̼符御山河ͼ玉笛听风μ青云同游TϼN今夜戌时，青岚竹海集合。带上回春丹，一起赏月寻仙缘。6м0道友们，今晚一起去竹海寻灵鹤吗？*Ѽ$我来！纸鹤已经准备好了。-Ҽ'收到，待我收好葫芦就出发。Ӽ月下茶话$Լ桂花煮茶，月下闲谈。3ռ-桥边花灯亮了，大家过来喝茶呀。9ּ3青云试炼来两位道友，一起慢慢赏景。6׼0我来啦，今天的小纸鹤带路特别乖。9ؼ3刚炼成一张太清符，给大家沾沾仙气。Bټ<竹海有灵鹤的消息，道友们记得带上回春丹。'ڼ!收到，收好葫芦就出发！9ۼ3月下听笛，竹间煮茶。愿与诸位同行。6ܼ0丹霞坊桂花酿刚出炉，来尝一盏吧。Eݼ?青云观的同门们，今晚先试炼，再去竹海采药。޼妖兽现世G߼A赤霄灵鹤（80级）现身预告，竹影深处灵气汇聚。�青岚竹海�珍宝奇遇B�<星河道人云游丹霞洞府，寻得「九转金丹」！�仙友捷报Q�K云游小队齐心协力，完成青云试炼，获赐一缕太清灵气。5�/玄岩山魈（60级）曾现身松风古道。�松风古道<�6清铃解开月下灯谜，获赠「桂月宝匣」。F�@离线预览 · 所有消息、群组与传闻均为本地示例3�-当前服务器尚未开放灵石百宝阁。$�正在刷新百宝阁货架…c�]网络异常，购买结果未知。请重新连接或重登后查看背包与限购额度。<�6灵石百宝阁服务暂时繁忙，请稍后重试。6��0百宝阁货架读取失败，请稍后重试。�首套提速�精进配套�外观便利�节庆特惠�	百宝阁�活动已结束��剩余 {0}天{1}小时��剩余 {0}小时{1}分��剩余 {0}分{1}秒��剩余 {0}秒<��6战斗或观战中无法购买，请结束后再试。*��$该商品已下架或暂不出售。��购买数量不合法。$��该商品已达限购上限。0��*该类提速包已达终身限购总额。9��3该限时商品活动已结束，请刷新货架。6��0灵石百宝阁暂不可用，请稍后再试。?��9商品价格或内容已更新，已为您刷新货架。`��Z灵石不足，请先充值灵石（活动赠送绑定灵石不可用于官方直售）。0��*背包空间不足，请清理后再试。9��3角色当前状态无法购买，请稍后再试。<��6战斗中无法购买，请待战斗结束后再试。'��!该物品当前被禁止获取。0��*该商品暂未开售或活动已结束。3��-角色等级未满足该商品购买条件。3��-所选礼盒物品无效，请重新选择。9��3百宝阁服务暂时不可用，请稍后再试。6��0请求参数无效，请刷新货架后重试。(��"购买失败（错误码 {0}）。��打造材料��	百炼石��角色改名卡��角色形象卡��定星保底符��天工秘墨��解封剥离符��流派副套继承符��灵宠幻化符��技能特效卷��排面装饰券��天墉灵灯��庆功烟花��仙茶同乐席��(绑定)��任选 1 项：��本周��终身=��7{0}共享限购：已用 {1}/{2}（本次占 {3}/份）��{0}限购：{1}/{2} 份��不限购（单次最多 �� 份）��商品6��0已购买「{0}」，物品已发放至背包。;��5已购买「{0}」×{1}，物品已发放至背包。��等待摘要推送超时��请求被拒绝 tip={0}3��-当前服务器暂未开放万象残局坊。9��3尚未进入游戏，暂时无法操作残局坊。'��!网络波动，请稍后重试。!��正在保存残局草稿…Q��K残局草稿已保存。须本人亲手通关 1 次后自动发布全服。��正在删除残局…��已删除该残局。*��$正在进入残局作者自证战…$��正在进入残局破局战…!��已为这道奇局点赞！3��-正在加载标准解法录像，请稍候。'��!标准解法录像解析失败。*��$队伍信息暂未同步，请重试-��'处理申请失败，请刷新后重试0��*队伍状态已变化，请确认后重试Y��S全队匹配 PVP（{0}v{1}）：等待真人，任一队员取消将全队退出。����队伍匹配中（目标 {0} 人）：凑满后全队一同进入战斗。任何一名队员取消，全队都会退出匹配。E��?组队恢复记录损坏或无法读取，已保留原记录。?��9组队恢复记录尚未修复，无法发起新操作。H��B上一次组队操作结果尚未确认，正在恢复原请求。<��6组队操作已确认，本机原请求尚未清理。Z��T组队请求已被拒绝，本机原请求无法清理，请修复存储后重试。!��原组队操作已确认。!��正在连接组队服务…H��B组队请求状态尚未确认，请重新登录角色后再试。?��9组队服务暂不可用，请稍后重新登录再试。M��G5V5 匹配不支持 4 人队伍，请调整到 1～3 人或满 5 人。E��?队员之间的匹配评分相差过大，不能一起匹配。`½Z上一笔队伍开局记录属于角色此前的归属，已清除，可以重新发起。*ý$请进入角色后再使用组队。9Ľ3上一个组队请求仍在处理中，请稍候。'Ž!请输入有效的玩家编号。-ƽ'队伍正在进入战斗，请稍候。Eǽ?队伍正在匹配中，如需重新开始请先取消匹配。!Ƚ该玩家不在队伍中。0ɽ*队伍已创建，可邀请道友加入。3ʽ-入队申请已提交，等待队长处理。˽已同意入队申请。̽已拒绝入队申请。-ͽ'邀请已发出，等待对方回应。ν已加入队伍。Ͻ已谢绝邀请。н你已离开队伍。ѽ已请离该队员。ҽ队长已转让。ӽ队伍已解散。$Խ论剑战法预设已确认。$ս已切换跑图队形：{0}。3ֽ-已向全体在线队员发送归队召集。-׽'正在准备匹配网络，请稍候…cؽ]开局恢复记录无法读取，保留保护状态；请修复本机存储后重新登录。HٽB上一笔队伍开局结果尚未确认，请先恢复原请求。HڽB上一笔队伍补位结果尚未确认，正在核实原队列。6۽0队伍信息已变化，请重新发起战斗。3ܽ-已发起队伍战斗，正在集合队员…9ݽ3有待确认队伍开局，正在查询原请求。E޽?开局恢复记录损坏或无法读取，保留保护状态。B߽<原匹配结果已确认，本机恢复记录尚未清理。'�!原队伍匹配已确认入队。'�!原队伍开局已确认中止。9�3开局已受理，本机恢复记录尚未清理。6�0原队伍开局已受理，正在恢复战斗。B�<队伍开局结果尚未确认；重试会使用原请求。�目标玩家无效。�队伍已满。�已在队伍中。�不能请离自己。'�!只有队长可以请离队员。�不能转让给自己。'�!只有队长可以转让队长。�该申请已失效。$��队伍不存在或已解散。'�!只有队长可以解散队伍。�对方不在线。*�$只有队长可以执行此操作。3�-角色区服信息异常，请重新登录。-�'不能与其他区服的玩家组队。9�3对方待处理的邀请过多，请稍后再试。��有队员不在线。!��有队员正在战斗中。$��有队员暂时无法开战。!��该副本未开放组队。*��$队伍人数超过该副本上限。*��$队伍状态已变化，请重试。E��?论剑战法预设无效或规则已更新，请重新确认。B��<组队服务暂未完成请求（{0}），请稍后重试。-��'队伍正在进入战斗，请稍候…*��$队伍正在匹配中，请稍候…3��-队伍已进入匹配队列，等待补位…`��Z该玩家当前没有队伍。请选择已有队伍的道友，或核对其玩家编号。T��N已拒绝的开局记录无法清理，请修复本机存储后重新登录。3��-组队服务暂时繁忙，请稍候再试。��你已被请离队伍。��你已成为队长。-��'队长已发起战斗，正在集合…-��'队伍开战失败，请稍后再试。$��队形已切换为「{0}」。3��-队长已发起队伍匹配，等待补位…��队伍匹配已取消：��已取消队伍匹配。�� 取消了队伍匹配。��队伍匹配已取消。�� 邀请你加入队伍。*��$对方拒绝了你的入队申请。$��一条组队邀请已失效。6��0队长发起了集合召集，可立即归队。��队员��你已在队伍中。<��6你已在队伍中，无法申请加入其他队伍。'��!只有队长可以处理申请。��请先创建队伍。'��!只有队长可以邀请道友。��对方已在队伍中。!��你当前不在队伍中。-��'只有队长可以切换跑图队形。'��!只有队长可以发起召集。*��$召集冷却中，请稍候再试。-��'队伍信息已过期，请先刷新。'��!只有队长可以开始战斗。��匹配请求无效。!��该匹配模式未开放。5��/当前服务器尚未开放整队 PVP 匹配。H��B目标人数不能小于当前队伍人数，且不超过 5 人。3��-当前服务器未开放队伍补位匹配。;��5队伍正在匹配 PVP（{0}v{1}），等待真人…G��A队伍已进入匹配队列（目标 {0} 人），等待补位…��正在同步队伍…��正在读取邀请…��正在创建队伍…!��正在提交入队申请…��正在同意申请…��正在拒绝申请…��正在发送邀请…��正在加入队伍…��正在谢绝邀请…��正在离开队伍…��正在请离队员…��正在转让队长…��正在解散队伍…'��!正在确认论剑战法预设…!��正在切换跑图队形…$��正在向队员发送召集…!��正在发起队伍战斗…<��6有待确认的组队操作，请先恢复原请求。3��-无法保存组队原请求，尚未发送。H��B名单请求状态尚未确认，请重新登录角色后再试。��请选择邀请来源。$��名单已清理，请刷新。-��'请进入角色后查看邀请名单。"��搜索内容最多 64 字。��正在读取��	名单…'��!正在读取更多在线道友…N��H最近聊过天的道友；发出邀请后会确认对方是否在线。3��-当前视野中的玩家，可刷新名单。��暂未读取到!¾名单，请刷新重试。3þ-好友名单暂未返回，请刷新重试。Bľ<已同步好友在线状态；离线好友暂不可邀请。3ž-在线名单暂未返回，请刷新重试。NƾH当前服务尚未提供在线邀请名单，请更新服务后重试。6Ǿ0在线名单分页未前进，请刷新重试。6Ⱦ0已读取同区在线道友，可继续加载。*ɾ$同区在线名单已读取完毕。3ʾ-本页暂无匹配道友，请继续加载。B˾<服务器暂未接受名单请求，请稍后刷新重试。$̾名单服务未完成请求（$;），请稍后刷新重试。!ξ未找到匹配的道友。BϾ<暂无聊天玩家；请先打开聊天频道读取消息。*о$当前视野中没有其他玩家。Ѿ好友名单为空。-Ҿ'当前没有可邀请的在线道友。ӾFriendsԾ周围玩家վ聊天玩家־在线玩家׾组队服务尚未连接ؾ组队服务暂不可用!پ正在刷新组队信息…ھ请求失败，请重试۾请求超时，请重试ܾ雁行两翼ݾ五行聚阵޾长蛇纵队߾雁行�五行�长蛇3�-请进入角色后再参与群仙问道赛。*�$正在同步群仙问道赛信息…0�*正在拉取全服积分榜与对阵树…�读取赛事总览失败+�%请输入 2 至 12 字战队名称。9�3所选道家战旗编号无效，请重新择选。�正在创建战队…3�-战队创建成功，快去邀请同伴吧。�创建战队失败-�'请输入有效的受邀玩家编号。!�正在发送战队邀请…��战队邀请已发出。�发送邀请失败�无效的战队邀请。�正在加入战队…�正在处理邀请…�已加入战队。�已拒绝邀请。��处理邀请失败��正在移出队员…��正在离开战队…��战队已解散。��已移出该队员。��已离开战队。��移出队员失败��退队失败$��请勾选完整首发阵容。!��正在保存首发阵容…��首发阵容已更新。��更新阵容失败!��正在锁定赛季报名…3��-战队已锁定报名，预祝旗开得胜。��锁定报名失败��拉取全服榜失败!��正在提交赛前备战…3��-对手已就绪，正在进入全服赛场…3��-备战已就绪，正在等待对手入场…!��发起锦标赛对局失败'��!请选择一支已报名战队。!��正在送出免费助威…��免费助威成功。��助威失败!��正在领取赛季奖励…6��0赛季奖励已发至邮箱，请前往查收。��领取赛季奖励失败��无效的喝彩选项。��发送观战喝彩失败!��正在更换战队战旗…��战队战旗已更换。��更换战队战旗失败*��$正在发起零积分热身约战…?��9热身对手已就绪，正在进入零积分演武场…K��E已向战队 #{0} 发起零积分热身约战，等待对方应战…9��3已进入零积分热身池，等待同道应战…��发起热身约战失败3��-请选择有效的淘汰赛对局与战队。!��正在提交免费预测…3��-免费预测已记录，静待赛果揭晓。��提交免费预测失败$��正在拉取神机问道榜…!��拉取神机问道榜失败9��3请选择有效的淘汰赛对局与五行灵脉。!��正在提交灵脉禁选…1��+已禁选{0}，BO3 灵脉序列已更新。��提交灵脉禁选失败$��正在拉取本季名局录…!��拉取本季名局录失败3��-群仙问道赛暂未开启，敬请期待。E��?当前赛季阶段不支持此操作，请刷新赛事状态。S��M战队名称不合规或本赛季已被占用，请更换 2–12 字名称。0��*本赛季每人仅限加入一支战队。*��$未找到目标战队或已解散。-��'只有战队队长可执行此操作。!��战队名册人数已满。B��<战队已锁定本赛季报名，不可变更名册成员。-��'该战队邀请不存在或已过期。B��<战队人数不足首发要求，请先邀请同伴加入。E��?出战首发阵容人数或成员不合法，请重新选择。B��<本季海选场次已打满，静待全服淘汰赛开启。<��6当前暂无可开战的赛程或对手尚未就绪。E��?本赛季免费助威机会已使用（每人每季 1 票）。9��3暂无可领取的赛季奖励或奖励已发放。?��9喝彩过于频繁，请稍候片刻再为道友加油。?��9当前对局不支持该喝彩选项，请稍后重试。E��?该场淘汰赛已开战或已封盘，暂不可更改预测。3��-预测目标须为本场对阵双方之一。`��Z当前阶段暂不支持热身约战，请确认处于报名或海选期且人数达标。3��-赛事服务暂时繁忙，请稍后再试。@��:锦标赛请求未完成（tip={0}），请稍后重试。��赛季报名��宽窗海选��全服淘汰赛��封榜发奖��	未开启��	筹备中��已锁定报名¿	已止步ÿ全服总冠军Ŀ	已解散ſ	未入队ƿ队长ǿ首发ȿ替补ɿ成员ʿ等待就绪˿	备战中̿	激战中Ϳ	已决出ο轮空晋级Ͽ超时裁决п局间换阵ѿ	待开赛ҿ金锐ӿ金锐灵脉,Կ&全体暴击率 +5%，破防直伤 +4%տ木生ֿ木生灵脉&׿ 全体治疗与护盾效果 +10%ؿ水润ٿ水润灵脉5ڿ/每回合初恢复 5% 法力，控制抗性 +8%ۿ火炽ܿ火炽灵脉%ݿ全体技能与普攻伤害 +6%޿土厚߿土厚灵脉8�2全体受击伤害 -5%，首回合开场护盾 +8%�无脉�常规赛场'�!本场未启用五行灵脉加成�道友加油�稳住阵脚�妙法天成�配合无间�逆转乾坤�一战封神�	海选赛�	淘汰赛�热身演练��赛程�青剑�太极	�极�丹炉	�炉�青莲	��莲��玄鹤	��鹤��雷印	��雷��八卦	��卦��云鼎	��鼎��猜中��未中��	待结算	��初��本季海选完赛达标��连胜破竹'��!本季海选累计 3 胜及以上��不败金身	��稳*��$本季海选完赛 ≥3 场且 0 负	��逆)��#赢下打满 3 局的 BO3 淘汰赛��零封强敌	��封(��"淘汰赛 BO3 以 2:0 零封对手��问鼎群仙$��夺得本赛季全服总冠军��总决赛巅峰局��决胜三局激战��季军争夺战��高光问鼎局��本季名局D��>战功 {0} · 输出 {1:N0} · 治疗 {2:N0} · 硬控 {3} 次��全服亚军��全服季军��全服四强��全服八强��全服十六强��参赛保底��免费助威命中��神机问道纪念��赛季奖励��	可领取��已发至邮箱��	待核查��	未结算��全服总决赛��	半决赛��	八强赛��十六强赛��第 {0} 轮��{0}天{1}小时��{0}小时{1:00}分��0胜 0平 0负 · 0分$��{0}胜 {1}平 {2}负 · {3}分G��A最多选择 {0} 名首发成员，请先取消一位再替换。��敬请期待��赛事尚未开启��创建战队-��'每人每赛季仅限加入 1 支战队��领取赛季奖励*��$免费助威或赛季奖励待领取��本季报名已截止<��6可在全服榜与对阵树免费助威并围观赛事��报名已锁定?��9锁定后本赛季不可更换队员，静待海选开赛��等待队长确认报名<��6可进入「我的战队」查看名册与首发阵容��还差 {0} 名队员,��&需满 {0} 名队员方可锁定报名��确认锁定报名E��?名册达标，锁定后代表战队出战本季群仙问道赛��未完成报名锁定?��9本季未能进入海选，可继续观战与免费助威$��本季海选 {0}/{1} 已打满!��静待全服淘汰赛开启��战队等待对手就绪K��E已进入海选配对队列，对手就绪后自动拉入跨服房间��当前阵容预览8��2海选剩余 {0} 场，由队长发起海选匹配)��#发起海选匹配（剩 {0} 场）,��&7 天宽窗，随时约齐队友开战��淘汰赛激战中!��本队对阵正在进行中��查看局间灵脉��局间换阵备战P��J本队已确认第 {0} 局阵容（{1}），静候倒计时或对手确认J��D第 {0} 局即将开战（{1}），可按新灵脉调整首发替补9��3本队已完成备战，对手就绪后即刻开战��等待队长备战3��-淘汰赛由队长确认出战阵容并开战��进入淘汰赛备战?��9确认本场出战阵容，双方就绪立即拉入房间��当前无待开场次-��'可前往对阵树围观全服淘汰赛=��7奖励将幂等发往邮箱并解锁荣誉称号/徽章��奖励已发至邮箱��本季已封榜结算6��0请前往仙笺邮箱查收绑定道具与银两*��$可在冠军殿堂查看本季荣耀��全服战队赛��收到 {0} 条邀请��报名中 · 剩 {0}��报名进行中��海选 {0}/{1} 场%��海选积分赛 · 随时开战"��淘汰赛 · 局间换阵中"��淘汰赛 · 直播围观中��本季封榜 · 可领奖��本季总冠军诞生��当前赛季��第 {0} 赛季0��*当前服务器尚未开放游历手记。'��!正在同步游历手记进度…!��正在解锁典藏手记…!��正在领取游历奖励…'��!正在切换游历纪念外显…]��W网络异常，操作结果未知。请重新连接或重登后核对进度与背包。W��Q已解锁典藏手记（永不过期），可随时领取已达成档位奖励！D��>已领取 {0} 档游历奖励（绑定道具已入背包）。<��6已领取游历奖励（绑定道具已入背包）。!��已卸下纪念头像框。��已卸下纪念称谓。��已佩戴「{0}」。9��3游历手记服务暂时繁忙，请稍后重试。-��'外显切换失败，请稍后重试。!��正在切换在研手记…��第 {0} 期T��N已将「{0}」设为在研手记，后续战斗自动累计本期游历点。3��-切换在研手记失败，请稍后重试。9��3游历手记进度读取失败，请稍后重试。��	未佩戴��青云游历头像框��游历初成��青云雅客��玄霜问剑头像框��问剑初成��玄霜剑客��炽焰丹心头像框��丹心初成��赤焰真君��沧澜听雨头像框��听雨初成��沧澜雅士��灵木问道头像框��青木隐仙��厚土镇岳头像框��镇岳初成��坤岳道宗��银两×��头像框·��称谓·��(零战力)3��-游历手记暂不可用，请稍后再试。?��9本期游历手记尚未开放或已结束解锁窗口。9��3本期典藏手记已解锁，无需重复购买。E��?手记配置或价格已更新，已为您刷新最新页面。f��`灵石不足，请先充值灵石（活动赠送绑定灵石不可用于解锁典藏手记）。T��N尚未达到该档位所需游历点，继续正常游玩即可自动累计。K��E该奖励属于典藏轨，解锁典藏手记后即可随时补领。-��'当前没有可领取的档位奖励。<��6背包空间不足，请先清理背包后再领取。?��9该档位物品当前被限制发放，请稍后再试。<��6角色当前状态暂不可操作，请稍后再试。?��9战斗或观战中暂不可操作，请结束后再试。*��$尚未解锁该游历纪念外观。9��3游历手记服务暂时繁忙，请稍后再试。9��3请求参数无效，已为您重新同步进度。(��"操作失败（错误码 {0}）。3��-当前服务器暂未开放五行试炼志。0��*暂时无法获取五行试炼志数据。-��'正在领取试炼志里程碑奖励…*��$已领取试炼志里程碑奖励。!��正在兑换自用法宝…?��9已成功兑换自用法宝（已放入人物背包）。��禁控硬破��单宝轻装��无宠孤剑��紧缩回合��誓约0��*本方禁用控制技，硬解首领机制!��本场仅首槽法宝生效!��本场不召唤灵宠出战6��0回合上限压缩约三成（至少 6 回合）��	无誓约��风眼妖尊��水镜妖尊��潮汐妖尊��野外地图#{0}��破阵之季��玄脉之季��离火之季��青木之季��玄水之季��厚土之季��庚金之季��太阴之季��天雷之季��混元之季��常驻试炼��	第{0}季��试炼格#{0}�� · 誓约:{0}��{0}人��单人B��<【试炼约战】{0} {1}{2}回合{3} 来破纪录 {4}{5}{6}/��)【试炼约战】{0} {1}回合 {2}{3}{4}-��'本版暂无纪录，战法印已保留6��0试炼志服务暂不可用，请稍后再试。E��?当前角色状态暂不可操作试炼志，请稍后再试。Q��K战斗中暂不能领取里程碑或兑换法宝，请在结算后重试。-��'目标里程碑不存在或已下线。B��<尚未达标，继续点亮更多战法印后再来领取。$��该里程碑奖励已领取。?��9人物背包空间不足，请先腾出空位后再试。E��?自用法宝拓印不足，请在试炼志里程碑中收集。9��3目标法宝不可使用自用法宝拓印兑换。	��通	��守	��巧	��速	��印��灵宠·��法宝·��
-法宝#{0}��赛季印#{0}��赛季印·��Round��	人合战��（同行：!��单人 / 组队均可挑战B��<单人 / 组队均可挑战（需先通任意普通试炼）O��I单人 / 组队均可挑战（仅困难 · 需先通任意普通试炼）8��2需前往八景岛挑战明雷首领（1–5人）;��5需前往碧渊水宫挑战明雷首领（1–5人）8��2需前往月汐湾挑战明雷首领（1–5人）)��#单人报名物法易势 5V5 匹配*��$前往论剑排位界面选择档位��新点亮战法印：��战法印#{0}��刷新单人破阵纪录��	回合）��刷新好友合战纪录��刷新誓约纪录（��试炼誓约：��兑换所选法宝��五行试炼志��规则同步中��连接中断��首次同步中0��*连接中断，请恢复连接后重试。-��'正在读取试炼记录，请稍候。��等待快照同步!��九天星阵，待君点亮W��Q集齐十八枚永久道印，免费永久解锁「星阵宗师」专属形象。��查看宗师里程碑	��Bag��本季试炼��常驻试炼 · 道印篇��首测规则 v1T��N连接中断，已保留上次同步内容；连接恢复后可重新请求。3��-离线期间不推定领取或兑换成功。��	待处理?��9兑换以服务端成功回执为准，凭券仍保留。��	刷新中Z��T正在刷新记录；上次同步的内容仍可查看，刷新完成后再更新。0��*刷新期间保留上一份有效快照。��	已同步o��i规则已更新：旧版记录留档，新版试炼按新规则计数，已点亮战法印永久保留。n��h卷三季游按赛季独立归档，错过整季不影响永久卷 {0} 印与「星阵宗师」解锁。6��0每季独立展示赛季道印与纪念奖励。`��Z已永久解锁「星阵宗师」零战力专属形象，可在易容衣柜随时切换。E��?十八印俱明；宗师里程碑 M901 已达到领取条件。`��Z尚无试炼记录。完成首次挑战后，战法印与复盘快照会出现在这里。��	处理中c��]提示：挑战成功后，战法印、复盘配装与里程碑会在结算后自动更新。.��(离线不可兑换 · 保留上次快照��连接恢复后兑换-��'兑换失败 · 仍持有 {0} 张凭券��整理背包后重试;��5尚未持有拓印 · 在卷一/卷二里程碑获取��暂无可用凭券<��6可兑换 {0} 次 · 八件任选其一（仅自用）��已入藏 · 星阵宗师f��`零战力专属形象已永久入藏易容衣柜，可随时免费切换或重读宗师跋文。��阅读宗师跋文%��十八印俱明 · 星阵宗师]��W十八枚永久道印已经集齐；点击免费领取「星阵宗师」专属形象。��领取宗师里程碑G��A已达 {0} 枚永久道印，请先完成前置同步后领取。l��f再点亮 {0} 枚永久道印（总永久 {1}/{2}，留 {3} 印容错），免费解锁专属形象。X��R再点亮 {0} 枚永久道印（总永久 {1}/{2}），免费解锁专属形象。��查看全部里程碑'��!线路信息暂时获取不到。'��!切线失败，请稍后再试。'��!切线超时，请稍后再试。!��未能进入所选线路。��正在切换到 ��已切换到 '��!已满，请选择其他线路。-��'正在回收，请选择其他线路。��切线失败（tip=��线路	��线��流畅��繁忙��爆满��	回收中��暂不可用-��'线路信息尚未就绪，请稍候。'��!战斗或匹配中无法切线。!��正在传送，请稍候。!��正在切线，请稍候。0��*队伍中由队长切线，或先离队。$��服务器暂未开放切线。��切线冷却中，��秒后可再次切线。$��切线冷却中，请稍候。0��*该线路已不存在，请重新选择。��已在该线路。0��*该线路已满，请选择其他线路。-��'该线路正在回收，无法进入。��该线路暂不可用。3��-该线路状态未知，暂时无法进入。��目标区服无效��传送失败({0})��Unallocated
-��More��Allocation Guide��	Character��五行奇谈��Pending {0}��Preset 1��HP��MP��Phys ATK��	Spell ATK��Speed��Defense��Unlock New Preset��Attribute Points��正在读取属性…��Auto Allocate��Reset��Confirm Allocation��Attribute Overview��Combat Stats��	Equipment0��*装备界面尚未就绪，请稍后重试��属
-性��加
-点��技
-能��战
-斗:��4已按推荐方案预分配,点「确认」生效。!��开启新方案({0} 银两)��战斗属性 · {0}��
-Attributes��Affinity��Immortal / Demon��{0}({1}级)��暂无可分配属性点��Points��{0} 需 {1} 级解锁"��剩余{0} {1}(待分配 {2})��剩余{0} {1}��重置({0} 银两)@��:有未确认的加点,请先「确认」或「重置」。��属性模块未就绪$��没有需要提交的加点。(��"已提交,等待服务器确认…$��已撤销未确认的加点。.��(已请求重置,等待服务器确认…!��正在计算推荐方案…��正在开启新方案…��正在切换方案…��Daoist��Lv.{0}��
-等级 —��Character Attributes��Attribute Overview��Five Elements��修行方向��Allocation Presets<��6剩余{0} <size=46.4><color=#267759>{1}</color></size>6��0分配后点击确认，才会保存本次加点!��一念入道，五行随心u��o拖动滑杆或使用加减号分配；确认后提交服务器。重置优先撤销本次未确认的加点。'��!战斗中仅可查看人物信息!��尚未连接游戏服务器��	Equipment��Passiveµ	Temporaryõ条件法宝ĵ原始 ŵ 回合Ƶ装备同类来源上限<ǵ6仅限制装备层；条件法宝不计常驻总计。ȵ完整来源ɵ尚未同步!ʵ当前无适用加成来源˵战斗实时来源*̵$装备生效值（含来源上限）͵临时状态ε最多 
-ϵ 个е% 最大法力ѵ 法力ҵ
-（基础 ,ӵ&未学习 · 第1重独立护盾参考-Ե'为各目标提供独立容量的护盾յ容量未同步ֵ / 直接伤害׵单目标参考 ص恢复目标气血ٵ 重（当前生效） ڵ未学习 · 第1重参考۵Not Learned
-ܵ 重ݵ
-Base Stats޵Renameߵ
-经验 —�HP�MP�Physical Attack�Spell Attack�Defense�Speed�四维加点�易容形象�辅助效果<�6施放治疗加成影响你为目标恢复的气血。B�<护盾容量加成影响你为目标施加的护盾容量。o�i治疗与护盾分别结算；装备来源上限不限制被动与临时效果。未知来源显示—。�Character Skills��Skill Details�Allocate�效果来源�Skill Rules�	贡献值�TotalZ�T单件贡献不等于封顶后的生效值；未同步项目不按零计入合计。��Rename Character����需消耗背包中的「改名卡」，每次改名冷却 7 天，旧名保留保护 7 天；角色名仅限汉字、字母与数字。 ��Enter a new character name��Confirm Rename��CancelE��?战斗中仅可查看，人物加点与技能修习已锁定。!��正在同步人物属性…<��6技能信息尚未同步，可返回技能簿刷新。K��E数值来自已同步技能资料，未下发的容量不作推算。��太清灵盾��青莲润生��主动 · 护盾��主动 · 治疗��主要效果��作用目标!��护盾容量 / 吸收类型$��持续回合 / 耗蓝 / 冷却��Skill Level��耗蓝 / 冷却N��H独立施放，占用本回合普通行动；不依赖治疗或溢出。$��过量治疗不转为护盾。Z��T参考容量不含条件法宝；各目标独立，不读取目标缺血或减疗。i��c参考值不含目标增减疗、缺血封顶或条件法宝；副目标由服务器随机选取。��护盾容量加成��施放治疗加成��查看来源��战斗剧本 [Y]��Attack��Spell��Capture
+Sincerely,
+Immortal Alliance Envoy��Lantern Gift Box,��&Mail is not available yet. Stay tuned.��Loading mail...\��VViewing mail does not auto-claim attachments. Be sure to claim them before expiration.2��,Mail expired; attachments cannot be claimed.��No claimable attachments.1��+Attachments are being delivered; mail kept.M��GThis mail has unclaimed attachments. Please claim them before deleting."��Syncing mail, please wait...1��+Claimed {0} mail(s) with {1} attachment(s).;��5Cleared {0} read mail(s); unclaimed attachments kept.��Mail deleted.:��4Currently running in standalone offline sample mode.'��!Request failed. Please try again.C��=Action result unconfirmed. Please refresh mail and try again.3��-Mail request timed out. Please refresh later.2��,Mystery Merchant is not open on this server.3��-Cannot locate the Mystery Merchant right now.��Purchasing...N��HNetwork error; purchase result unknown. Please relog and check your bag.?��9Mystery Merchant service is busy. Please try again later.��Mystery Merchant(¶"The Mystery Merchant has departed.TöNThe Mystery Merchant's whereabouts are unpredictable. Watch for announcements.ĶPlease try again later.2Ŷ,The Mystery Merchant is not on this channel.,ƶ&Purchase limit reached for this round.$ǶCannot purchase during combat..ȶ(Stock has refreshed. Please check again.ɶAppearing SoonʶOriginal	˶Off̶Item ·ͶThis Ch.ζ
+appears at϶, leaving soon.ж	, staying
+Ѷmin.ҶThis Ch. ·Ӷuntil arrivalNԶHThe Mystery Merchant has departed. Watch for the next appearance notice.Aն;Too far from the Mystery Merchant. Move closer to purchase.(ֶ"Insufficient currency to purchase.#׶Bag is full. Cannot purchase.(ض"Cannot purchase while teleporting. ٶInvalid purchase quantity.+ڶ%This item is temporarily unavailable.F۶@Mystery Merchant cannot trade right now. Please try again later.-ܶ'Server is busy. Please try again later.ݶPurchase incomplete ( ޶). Please try again later.߶
+Purchased::�4View-only during combat. Cannot modify Pet training.�Pet does not exist.2�,Pet data is invalid. Please contact Support.!�Max carryable Pets reached.,�&Owner level too low to carry this Pet.#�This Pet is already deployed. �No Pet currently deployed.3�-Actions too frequent. Please try again later.�Invalid Pet name.'�!Cannot manage Pets during combat.(�"Insufficient Pet attribute points.;�5Allocated points cannot be reduced. Please use Reset.#�Pet attribute does not exist.#��No changes to Pet attributes.3�-Failed to create Pet. Please try again later.;�5Pet name contains restricted words. Please change it.`�ZThis Pet is character-bound and cannot be traded, gifted, consigned, dismantled, or fused.B�<This Pet has reached the highest Spirit Tier (Sacred Beast).C�=Pet Spirit Tier status changed. Please refresh and try again.5�/Pet level too low for Spirit Tier Breakthrough.:��4Insufficient materials for Spirit Tier Breakthrough.��Invalid Pet entry preset.(��"Not in game yet. Cannot view Pets.��Failed to load Pet list.��No Pet selected.��Failed to deploy.��Failed to recall.$��Failed to allocate Pet points.!��Failed to reset Pet points.��Pet name cannot be empty.��Failed to rename Pet.O��IPlease confirm the Spirit Tier Breakthrough result for another Pet first.B��<This Pet has reached the highest Spirit Tier (Sacred Beast).0��*No Pet eligible for breakthrough selected.8��2Cannot perform Spirit Tier Breakthrough right now.&�� Spirit Tier Breakthrough failed.M��GSpirit Tier Breakthrough result unconfirmed. Please retry confirmation.J��DSpirit Tier Breakthrough result unknown. You may retry confirmation.5��/Please wait for the Pet list to finish loading.��No Pet species selected.��GM failed to grant Pet."��Server returned no Pet list.!��Invalid Pet formation slot.��Save Pet Formation#��Failed to save Pet Formation.��Unlock Pet Formation Slot*��$Failed to unlock Pet Formation slot.��Default ��Failed to refresh entries.��Connection not ready.U��OEntry rules or status updated. Please restore current allocation and try again.F��@Please confirm the last entry save result for another Pet first.!��Entry rules not synced yet.$��Cannot save entries right now.^��XSave rejected: status or rules changed. Please restore current allocation and try again.=��7Save result unconfirmed. Please retry the same request.6��0Save result unknown. You may retry confirmation.9��3Please confirm the pending entry save result first.D��>Please confirm the preset switch result for another Pet first.7��1Invalid Pet entry preset or rules not synced yet.+��%Cannot switch entry preset right now.$��Failed to switch entry preset.F��@Preset switch result unconfirmed. Please retry the same request.?��9Preset switch result unknown. You may retry confirmation.,��&Not in game yet. Cannot view Pet Shop.��Failed to load Pet Shop.(��"Waiting for server confirmation...^��XPrevious purchase result pending confirmation. Please retry the previous purchase first.$��Please refresh the shop first.%��Please select an available Pet.<��6Shop purchase temporarily unavailable. Please refresh.8��2Price has changed. Please reconfirm your purchase.��Failed to purchase Pet.F��@Purchase result unconfirmed. Please retry the previous purchase.��
+Silver {0}��Item · {0}��
+Socket {0}��
+{0}: Empty��{0}: {1} (Inactive)��Stat · {0}��Gear #��Lv��· Any Class��Class #F��@Auto-track is not yet available. You can select quests manually.S��MClaim recovery record unreadable. Please keep the record and contact Support.a��[Previous claim result unconfirmed. Please refresh the event to resume the original request.7��1Another asset action is in progress. Please wait.0��*Claiming too fast. Please try again later.=��7Reward currently unavailable. Please refresh the event.?��9Claim recovery storage not ready. Cannot claim right now.m��gFailed to save claim recovery record; claim not submitted. Please refresh to check the original record.=��7Pending activity reward found. Resuming original claim.`��ZClaim recovery record corrupted or unreadable. Please keep the record and contact Support.T��NClaim result identity mismatch. Please refresh to resume the original request.V��PClaim rejected; local recovery record not cleared. Please refresh and try again.#��Cannot claim activity reward.b��\Reward claim confirmed, but local recovery record not cleared. Please refresh and try again.·Claim unconfirmed.1÷+Saving claim. Please wait for confirmation.NķHClaim result unconfirmed. Please refresh to resume the original request.Eŷ?Network error; claim result unconfirmed. Original request kept.9Ʒ3Character bag sync failed. Please refresh your bag.<Ƿ6Character bag not synced yet. Please refresh your bag.gȷaThis activity period has ended and can no longer be claimed. Check your bag for received rewards.+ɷ%This reward has already been claimed.?ʷ9Reward temporarily unavailable. Please refresh the event.Q˷KGear crafting result unconfirmed. Please resume the original request first.$̷Failed to load crafting rules.0ͷ*Crafting rules incomplete. Please refresh.4η.Crafting rules not synced yet. Please refresh./Ϸ)Please select a valid Gear or Affix slot.зCrafting preview failed.:ѷ4Crafting preview identity mismatch. Please reselect.8ҷ2Crafting preview not synced yet. Please try again.@ӷ:Current preview cannot be submitted. Please preview again.0Է*Crafting too fast. Please try again later.Cշ=Crafting recovery storage not ready. Cannot submit right now.qַkFailed to save crafting recovery record; action not submitted. Please keep and restore the original record.c׷]Crafting recovery record corrupted or unreadable. Please keep the record and contact Support.@ط:Crafting receipt identity mismatch. Original request kept.ٷCrafting rejected..ڷ(Crafting rejected. Please preview again.:۷4Crafting accepted and saving; original request kept.]ܷWCrafting result unconfirmed; original request kept. Please resume the original request.HݷBNetwork error; crafting result unconfirmed. Original request kept.o޷iCrafting receipt received, but local recovery record is not cleared. Please restore the original request.,߷&Network error. Please try again later.�Cannot enhance�Socketing failed�Removal failed�Bag type does not exist�Sorting bag, please wait �Swapping gear, please wait�Failed to load bag*�$Server did not return valid bag data�Failed to load gear slots0�*Server did not return valid gear slot data$�Failed to load gear slots: {0}�Failed to equip#�Select an item to equip first��Failed to unequip"�Select gear to unequip first"�Select gear to enhance first!�Select gear to socket first"�Select a gem to socket first*�$Select gear to remove gem from first.�(Processing activity rewards, please wait#��Processing quest, please wait6��0Server did not return updated bag and gear slotsA��;Server did not return updated bag and gear slots after swap!��Processing bag, please wait��Load bag first��This bag cannot be sorted��Failed to sort bag&�� Server did not return sorted bag��Failed to load quests��Failed to load events7��1Quest reward not available yet. Refresh to check.5��/Quest cannot be accepted yet. Refresh to check.��Failed to claim reward��Failed to accept quest<��6Not in game yet. Enter with a character and try again.��{0} (Error {1})��Item does not exist"��This gear cannot be enhanced#��Max enhancement level reached��Gem not found in bag&�� This gear has no such gem socket0��*Socket already occupied. Remove gem first.��No gem in this socket��This item is not gear��Level too low to equip"��Class mismatch, cannot equip��No available gear slot��This gear is not equipped!��Bag is full, cannot unequip ��Cannot swap gear in combat'��!Cannot swap gear in current state��Invalid grant parameters1��+Gear action failed. Please try again later.(��"Insufficient enhancement materials$��Insufficient Silver to enhance��This item is not a gem$��Gem type does not match socket$��Bag is full, cannot remove gem<��6Gear enhancement level changed. Refresh and try again.+��%Affix has reached max Supreme quality4��.SPD affix is fixed at max; no polishing needed%��No affix installed in this slot/��)Target affix is the same as current affixU��OMixing bound materials with tradable gear permanently binds it. Please confirm.=��7Polishing pity progress changed. Refresh and try again.3��-Insufficient Silver for crafting or polishing9��3Master Crafter stall unavailable. Refresh the list.2��,Target gear preset slot is invalid or locked+��%Max 7 gear build preset slots reached8��2Gear preset status changed. Refresh and try again.7��1Insufficient Spirit Stones to expand preset slots=��7Preset name must be 1-12 chars with no restricted words4��.Same gear cannot be assigned to multiple slots7��1Gear mismatch or insufficient bag space to switch7��1Unlocked preset count changed. Refresh and retry.'��!Bag request failed. Please retry.(��"Gear request failed. Please retry.)��#Quest request failed. Please retry.)��#Event request failed. Please retry.��Expand Storage5��/Storage expansion request failed. Please retry.I��CGear preset unlock unconfirmed. Restore the original request first.!��Failed to load gear presets.��(Gear presets not synced. Please refresh.-��'Gear presets not synced. Refresh first.(��"Target preset slot is not unlocked3��-Actions too frequent. Please try again later.��Failed to save preset ��Failed to save preset: {0}"��Failed to switch preset: {0}���{Gear presets are merged into 7 shared 3-in-1 build slots. Unlock free at Lv.85, via Daoist Ease Card, or in "Manage Slots".X��RGear preset unlock record is corrupted or unreadable. Keep it and contact support.E��?Preset unlock receipt identity mismatch. Original request kept."��Failed to unlock preset slot!��Preset slot unlock rejectedY��SPreset unlock confirmed, but failed to clear local record. Check storage and retry./��)Gear preset request failed. Please retry.E��?Material claim unconfirmed. Restore the original request first.#¸Failed to load material quota0ø*Material quota not synced. Please refresh.4ĸ.Material quota not synced yet. Please refresh.IŸCOther asset action unconfirmed. Complete the original action first.OƸIAllocate both materials by claimable shares and refresh to confirm quota.:Ǹ4Claiming materials too fast. Please try again later.Cȸ=Material claim recovery storage not ready. Cannot submit yet.YɸSCannot save material claim record; not submitted. Keep and restore original record.QʸKMaterial claim record corrupted or unreadable. Keep it and contact support.F˸@Material claim receipt identity mismatch. Original request kept.̸Material claim rejected6͸0Material claim rejected. Refresh and reallocate.@θ:Verifying account tradable quota. Refresh and claim later.HϸBMaterials accepted, confirming persistence. Original request kept.Fи@Material claim unconfirmed; please restore the original request.GѸANetwork error; material claim unconfirmed. Original request kept.^ҸXMaterial claim receipt received, but local record not cleared. Restore original request.,Ӹ&Retrieving from temp slot, please wait9Ը3Item not found in temp slot. Refresh and try again.7ո1Insufficient bag space to retrieve from temp slot@ָ:Cannot retrieve from temp slot during transfer or teleport׸Retrieval failedظFailed to load temp slot0ٸ*Server did not return valid temp slot data#ڸFailed to load temp slot: {0}&۸ Select an item to retrieve first/ܸ)Actions too fast. Please try again later.5ݸ/Server did not return updated bag and temp slot6޸0; free up bag space first or retrieve one by one߸; free up bag space first�, please try again later-�'Temp slot request failed. Please retry.%�Retrieval failed. Please retry.6�0Enter with a character before using Ranked Duel.$�Syncing Ranked Duel profile...�Saving tactic preset...%�Updating showcase appearance...7�1Previous season settling. Please try again later.C�=Points pending confirmation. Checking authoritative ledger...(�"Failed to load Ranked Duel profile�Tactic preset saved."�Failed to save tactic preset"�Showcase appearance updated.*��$Failed to update showcase appearance9�3Selected tactic preset is invalid. Please reselect.;�5Ranked Duel rules updated. Refresh profile and retry.:�4Ranked Duel service is busy. Please try again later.4�.Invalid request parameters. Refresh and retry.G�ARanked Duel request incomplete (tip={0}). Please try again later.,�&Failed to query Ranked Duel settlementQ��KLeaderboard request status unconfirmed. Relog your character and try again.)��#Loading leaderboard, please wait...<��6Enter with a character before opening the leaderboard.(��"Leaderboard is not configured yet.=��7Leaderboard request incomplete. Please try again later.A��;No rankings yet. Play one Ranked Duel in this mode to rank.��Rank #��Place��Unranked*��$Current leaderboard is not open yet.7��1Current leaderboard has settled. Refresh to view.1��+Leaderboard season changed. Please refresh.6��0Leaderboard is settling. Please try again later.F��@Invalid leaderboard request. Relog your character and try again.B��<Leaderboard temporarily unavailable. Please try again later./��)Actions too fast. Please try again later."��Failed to load leaderboard (
+��[Ad]��Watch Ad for Bound Silver#��Watch Ad to Reroll Stratagems��Watch Ad: +1h Try-On��Watch Ad to Refresh Shop��	Ad Reward��Watch Ad to Claim��Playing ad video...%��Verifying and sending reward...3��-Ad not watched completely. No reward granted.>��8No ad video available right now. Please try again later.B��<Network unstable. Reward will be auto-sent once reconnected.���zWatch a full ad to claim {0} ({1}/{2} left this week). Bound Silver is for personal progression only and cannot be traded.��{0}/{1} left this week����Watch a full ad to reroll the Five-Element Illusion 3-pick-1 Stratagem once (1 per run, {0}). Stratagems apply to this run only.����Watch a full ad for a 1-hour trial of the selected unowned appearance ({0}). Reverts automatically upon expiry without affecting permanent collection.����Watch a full ad to refresh the Mystery Merchant's personal stock once this round (1 per round, {0}). Standard currency and purchase limits still apply.%��Bound Silver: {0}   Silver: {1}��Claimed {0}.!��Stratagem options rerolled.(��"1-hour temporary try-on activated.��Personal stock refreshed.��Cooldown ({0}s)+��%Ad rewards are currently unavailable.4��.Ad rewards are not supported on this platform.-��'Character level too low to participate.9��3Weekly ad rewards claimed out. Resets Mon at 05:00.3��-Claiming too often. Wait for cooldown to end.1��+Invalid ad watch token. Please watch again.1��+Ad watch token expired. Please watch again..��(Watch the full ad video before claiming.L��FBound Silver delivery is currently restricted. Please try again later.=��7Cannot watch ads in combat. Leave combat and try again.7��1Character state changing. Please try again later.B��<Missing ad verification credentials. Please try again later.<��6Ad reward service unavailable. Please try again later.8��2Invalid request parameters. Refresh and try again.+��%Service busy. Please try again later./��)Claim incomplete. Please try again later.3��-Season system is not yet open on this server.+��%Unable to load Season data right now.��Switching Season Seal…��Season Seal switched.)��#Catching up Season Seal progress…#��Season Seal progress updated.%��Season Seal progress confirmed.)��#Invalid Five Elements Formation ID.*��$Deploying Five Elements Formation….��(Current Five Elements Formation removed.0��*Five Elements Formation switched for free.=��7Unable to load Five Elements Illusion status right now.2��,Starting a new Five Elements Illusion run…A��;Fair 3×3 Trial Secret Realm started! Explore from Stage 1!;��5Five Elements Illusion started! Explore from Stage 1!E��?Failed to start Five Elements Illusion. Please try again later. ��Invalid fork route option.&�� Confirming Secret Realm route…%��Left path selected: Elite Foes.)��#Right path selected: Realm Fortune.B��<Failed to select Secret Realm route. Please try again later.$��Invalid Encounter/Rest option.&¹ Claiming Secret Realm Fortune…-ù'Obtained Five Elements Stratagem "{0}"!3Ĺ-Secret Realm choice complete. Keep advancing!CŹ=Failed to process Secret Realm event. Please try again later.+ƹ%Inscribing Five Elements Stratagem…Bǹ<Five Elements Stratagem inscribed. Ready for the next stage!$ȹFive Elements Stratagem activeGɹAFailed to select Five Elements Stratagem. Please try again later.:ʹ4Illusion run ended (weekly first-clear record kept).˹Illusion run abandoned,̹&Action failed. Please try again later.)͹#Saved Fellow Daoist's public build.ιBuild saved3Ϲ-Failed to save build. Please try again later.йSaved build removed.#ѹFailed to remove saved build.1ҹ+Updating Past Season Badge Recall target…6ӹ0Switched to auto-queue Past Season Badge Recall.*Թ$Past Season Badge Recall target set..չ(Expanding build & battle report slots…&ֹ Favorites expanded to {0} slots.!׹No active Season right now.5ع/Season changed. Refresh the page and try again.>ٹ8Selected Season Seal is invalid or not from this Season.ڹSeason Seal equipped.@۹:Season Seal progress is already maxed. No catch-up needed.1ܹ+Season Seal catch-up is not open right now.LݹFSeason Seal catch-up price updated. Check the new quote and try again.=޹7Insufficient currency to catch up Season Seal progress.B߹<Cannot modify Season Seal in current state. Try again later.H�BCannot switch or catch up Season Seal in combat. Try after battle.P�JSeason Skills activate automatically with the Season and need no upgrades.9�3Season service unavailable. Please try again later.8�2This Season's Permanent Badge is already unlocked.C�=Invalid Past Season Badge Recall target. Please choose again.!�Season action failed ({0}).�Always Open (CBT)�Season Ended�{0}d {1}h left�	{0}d left�	{0}h left�	{0}m left'�!Combat {0} pts + Catch-up {1} ptsL��FRanked Duel Win +{0}/Clear +{1} · Boss Trial Win +{2} · No Daily Cap�Single-Slot Season Seal"�Cycle {0} · Term {1} · {2}�Term {0} · {1}$�{0} · Single-Slot Season Seal�{0} · Shield Break -{1}�{0} · Shield Break��{0} · Triage Heal +{1}��{0} · Triage Heal��{0} · First Shield +{1}��{0} · First Shield��{0} · DMG Taken -{1}��{0} · Ward DMG Red.��{0} · MP Regain +{1}��{0} · Focus MP Regain6��0Skill-Seal Resonance · {0} Shield-Break MP +{1}1��+Skill-Seal Resonance · {0} Shield-Break MP3��-Skill-Seal Resonance · {0} Armor Break +{1}T2��,Skill-Seal Resonance · {0} Armor Break Ext.-��'Skill-Seal Resonance · {0} Shield +{1}0��*Skill-Seal Resonance · {0} Barrier Shield.��(Skill-Seal Resonance · {0} MP Cost -{1}/��)Skill-Seal Resonance · {0} Surge MP Save0��*Skill-Seal Resonance · {0} Triage MP +{1}+��%Skill-Seal Resonance · {0} Triage MP6��0Skill-Seal Resonance · {0} First Shield MP +{1}1��+Skill-Seal Resonance · {0} First Shield MP+��%Skill-Seal Resonance · {0} Heal +{1}1��+Skill-Seal Resonance · {0} Guard Seal Heal-��'Skill-Seal Resonance · {0} Shield +{1}/��)Skill-Seal Resonance · {0} Defend Shield��{0} Triggered ({1})��{0} TriggeredY��SSkill-Seal Resonance · With "Breaker Edge", shattering shields refunds 30% MP cost^��XSkill-Seal Resonance · With "Breaker Thunder", Shield Break extends DEF Down by +1 turno��iSkill-Seal Resonance · After DMG Red., casting "Bastion Barrier" next turn grants +10% Shield (1/battle)a��[Skill-Seal Resonance · After Defend MP Regain, "Breaker Surge" next turn costs 50% less MP��Total Shield Broken {0}��Shield Break ×{0}��Triage Bonus Heal {0}��Triage Heal ×{0}��First Shield Bonus {0}��First Shield ×{0}��Ward Mitigation/Boost {0}��Ward Triggered ×{0}��MP Regained/Saved {0}��Focus Triggered ×{0}��Total Contribution {0}��Triggered ×{0}'��!Battle: {0}{1} · Resonance ×{2}��Battle: {0}{1}��Relic Shield Break -{0}��Relic Shield Break��Relic DMG Red. -{0}��Relic DMG Red.��Relic MP Regain +{0}��Relic MP Regain��Relic Triggered ({0})��Relic Triggered��Shield Overload Week��Spirit Surge Week��First-Turn Guard Week��Edge Rush Week4��.Symmetric Rule: Both sides' Skill Shields +15%8��2Symmetric Rule: Basic Defend restores +3% extra MP<��6Symmetric Rule: Direct DMG taken -8% for first 2 turns;��5Symmetric Rule: Direct DMG +5% vs. unshielded targets��Current Season Seal��
+Season {0}��Season Offense Skill��Season Buff/Shield Skill��Shield-Break Rush��Guard & Counter��Mana Sustain Kite,��&Not in game yet; skill info not synced��Syncing skill info…��Cultivating skill….��(Server did not send learnable skill listB��<Disconnected; skill info expired. Refresh after reconnecting$��Training count must be 1 or 10��Failed to refresh skills:4��.View only in combat; skill training is locked.��Training not sent:"��Training result unconfirmed:,��&, please refresh to view latest status!ºPreset parameters are emptyúSkill service destroyed)ĺ#Previous action is still processing*ź$Please refresh your skill book first5ƺ/View only in combat; cannot edit skill loadout.HǺBPlease confirm pending preset switch or slot rental request first.RȺLPrevious loadout save is unconfirmed. Retry with the same preset or refresh.#ɺSaving skill & stat preset…ʺLoadout save unconfirmed: ˺, retry or refresh to view!̺Failed to save build preset*ͺ$Saved and activated Build Preset {0}@κ:Server did not return latest loadout state. Please refresh6Ϻ0View only in combat; cannot switch build preset.GкAPlease confirm pending loadout save or slot rental request first.SѺMPrevious preset switch is unconfirmed. Retry with the same preset or refresh.ҺSwitching build preset…&Ӻ Build preset switch unconfirmed:#ԺFailed to switch build preset"պSwitched to Build Preset {0}?ֺ9View only in combat; cannot unlock or renew preset slots.7׺1Please confirm pending build preset action first.JغDPrevious slot rental is unconfirmed. Retry the same tier or refresh.*ٺ$Unlocking or renewing preset slot…%ںPreset slot rental unconfirmed:5ۺ/, safely retry the same tier or refresh to view"ܺFailed to unlock preset slot\ݺVBuild Slot active (shared Gear+Skills+Stats): +{0} extra set (Cost: {1} Spirit Stones)D޺>Server did not return latest preset slot state. Please refresh;ߺ5Server did not return training result. Please refresh�Training failed=�7Server did not return latest skill book. Please refresh&� Server did not return skill info�Failed to refresh skills3�-Returned skill owner mismatch. Please refresh
+�Pets�	's Skills�Connection not ready�Disconnected�Request timed out$�Unable to read server response�Request failed�Character Skills��Pursuit�Opening6�0This skill does not belong to your current class<�6Skill level has changed. Please refresh and try again.3�-Character level too low to cultivate further.!�Skill has reached max tier.B�<Cannot cultivate skills during combat or character transfer./��)Selected tome or target skill is invalid.?��9Unlearned Skill Book not found. Please refresh the shelf.V��PRare Supreme Tomes cannot be dismantled; only Standard Skill Books return pages.C��=Insufficient pages, scrolls, or Mystic Ink to craft the book.A��;Bookshelf status has changed. Please refresh and try again.D��>Please craft and study this Skill Book in Tome Crafting first.8��2This skill is permanently unlocked via Skill Book.M��GReach Grandmaster in Forging or Scrollcraft to open a Commission Stall.7��1Commission fee must be between 50 and 100 Silver.8��2Equip slots for this Combat Art category are full.D��>Selected Combat Arts conflict and cannot be equipped together.;��5Please cultivate this Combat Art before equipping it.&�� Invalid Combat Art build preset.H��BCombat Art equip status has changed. Please refresh and try again.:��4Preset name is invalid or contains restricted words.I��CPreset slot rental price has changed. Please refresh and try again.@��:Insufficient Spirit Stones to unlock or renew preset slot.<��6Preset slot rental duration has reached the max limit.U��OSelected slot count exceeds the rental limit or cannot be reduced during lease.P��JAllocated stat points exceed available points or configuration is invalid.J��DNew allocation is below current points. Confirm reset before saving.8��2Insufficient Silver to reset and reallocate stats.V��PFree for all this season; scales with character level and rotates at season end.��Skill does not exist.G��ASkill service is temporarily unavailable. Please try again later.!��Character is not ready yet.��Skills/��){0} cultivated! Increased by {1} tier(s).��{0} (Stopped: {1})8��2Not in game yet; Tome Crafting data is not synced.#��Syncing Tome Crafting data...R��LDisconnected. Tome Crafting data expired; please refresh after reconnecting.T��NPrevious crafting/shelf action unconfirmed. Please retry the original request.R��LCannot craft, study, dismantle, or edit stall while in combat or spectating.��
+Craft Book��
+Study Book��Dismantle Book��Seal to Bag��Unseal Tome��Claim Milestone��Batch Dismantle��Post Bounty��Cancel Bounty��Fulfill Bounty��Crafting Action(��"Failed to sync Tome Crafting data:>��8Server returned no Tome Crafting status. Please refresh.(��"Failed to sync Tome Crafting data.H��BServer returned an invalid Tome Crafting snapshot. Please refresh..��(Failed to load Artisan Commission Stall:<��6Server returned no Artisan Stall list. Please refresh..��(Failed to load Artisan Commission Stall.1��+Please select a valid unlearned Skill Book.0��*Please select a valid Standard Skill Book.9��3Please select a valid tradable Standard Skill Book.(��"Please select a valid Sealed Tome.*��$Updating Artisan Commission Stall... ��Saving Artisan settings...%��Failed to update Artisan Stall:>��8Server returned no stall setting result. Please refresh.+��%Failed to configure Commission Stall.\��VArtisan Stall opened (24h cross-channel/offline orders; 95% net Silver sent via mail).?��9Artisan Stall closed (title and affinity settings saved).+��%Confirming offline business report...(��"Failed to confirm business report:F��@Server returned no business report confirmation. Please refresh.(��"Failed to confirm business report.D��>Artisan report claimed. Collect net Silver earnings from Mail.+��%Please select a valid Tome Milestone.>��8Please select 1 to 20 dismantlable Standard Skill Books.'��!Failed to load Book Bounty Board.!��Failed to load My Bounties.0��*Please select a Standard Skill to request.3��-Bounty Silver must be between 100 and 50,000.,��&Please select a Book Bounty to cancel./��)Invalid parameters for fulfilling bounty.3��-Too many requests. Please wait and try again.(��"Please select a valid Tome Scroll.6»0Random crafting does not require a target skill.8û2Please select a target skill for focused crafting.9Ļ3Please sync Tome Crafting status before proceeding.HŻBUnable to save local crafting recovery log; request not submitted.ƻProcessing {0}...6ǻ0{0} receipt mismatch; original request retained.ȻCrafting failed.Dɻ>, Artisan/Grandmaster bonus returned {0} Enlightenment Page(s)+ʻ%Recovered previous crafting result{0}(˻"Skill Book crafted successfully{0}̻Study failed.Bͻ<Recovered previous study result; skill permanently unlocked.4λ.Skill Book studied; skill permanently learned.ϻDismantle failed.?л9Dismantled! Returned {0} Universal Enlightenment Page(s).+ѻ%Sealing failed; bounty not fulfilled.һSealing failed.Cӻ=Recovered previous sealing result; Sealed Tome stored in Bag.?Ի9Sealed into Bag (listable on Market or for direct trade).ջUnsealing failed.HֻBRecovered previous unsealing result; Skill Book returned to shelf.9׻3Unsealed! Skill Book placed on the unlearned shelf. ػFailed to claim milestone.Bٻ<Recovered milestone reward: {0} Bound Enlightenment Page(s).IڻCScripture Vault milestone claimed: {0} Bound Enlightenment Page(s).ۻBatch dismantle failed.WܻQBatch dismantled {0} Standard Book(s), returning {1} Bound Enlightenment Page(s).8ݻ2{0} result unconfirmed; original request retained.޻Cancellation failed:;߻5Book Bounty canceled; escrowed Silver fully refunded.F�@Cancellation accepted; escrowed Silver will be refunded shortly.�Failed to post bounty:/�)Bounty submitted, escrowing {0} Silver...H�BBounty Silver still in escrow. Refresh My Bounties later to check.O�IBounty canceled: escrow failed (insufficient Silver) or already refunded.E�?This bounty is pending manual review. Please keep your records.V�PBounty posted server-wide ({0} Silver escrowed; cancel anytime for full refund).^�XDelivering book to requester (waits if bag is full); {0} Silver arrives upon completion.*�$Delivering: verifying Sealed Tome...T�NDelivery in progress ({0} Silver upon completion). Refresh Bag later to check.�Bounty delivery failed:@�:Bounty completed! Received {0} Silver after 5% market fee.I�CBounty failed: status has changed. Please refresh the Bounty Board.Q��KResult pending; server will process it. Refresh Bounty Board and Bag later.3�-{0}: Server returned no list. Please refresh.P�JSubmitted book does not match bounty requirements and was returned to Bag.L�FMax 3 active Book Bounties at once. Cancel one before posting another.[�UCould not deduct Sealed Tome (bound, in combat use, or missing); book remains in Bag.W�QAnother delivery is in progress or max 3 attempts reached. Refresh and try later.�{0} not sent:��{0} rejected:L��F{0} result unconfirmed ({1}); original request retained. Please retry.Z��TReceipt received, local recovery log not cleared yet. Please retry original request.V��PCrafting recovery log corrupted or unreadable. Keep records and contact support.5��/Tome Crafting request failed. Please try again.��Network error.%��Please refresh friend requests.6��0Session updated. Please refresh friend requests.D��>Some requests are missing IDs. Please refresh before handling.!��No pending friend requests.*��$Friend requests updated from server.5��/Please enter another Fellow Daoist's Player ID.E��?Server returned no request ID. Refresh to verify and try again.-��'Friend request sent, awaiting response.C��=This request expired or lacks an ID. Refreshing request list.0��*Server confirmed. Refreshing request list.E��?Unable to read friend notice. Please refresh requests manually.9��3Friend status updated. Please refresh request list.G��APlease enter the game with a character to manage friend requests./��)Friend service did not complete request (+��%). Please refresh the list to verify. ��Syncing friend requests...R��LRequest unconfirmed. Refresh friend requests to verify; will not auto-retry.K��EChat request unconfirmed. Please re-log your character and try again.#��Please refresh chat channels.1��+A World message was recalled by the system.&�� Channel cleared. Please refresh.+��%This channel service is not open yet."��No messages in this channel.��Channel history updated.9��3Please enter 1-120 characters in an active channel.)��#Message accepted. Updating channel.#��Incomplete report parameters.9��3Details too long. Please keep within 60 characters.=��7Report submitted. Thank you for keeping the realm fair.9��3Please enter the game with a character to use chat.��Sending too fast (#��). Please wait a few seconds.E��?Message contains restricted content. Please edit and try again.I��CContent moderation temporarily unavailable. Please try again later.5��/Character level too low to speak in World chat.+��%Please do not spam repeated messages.H��BNew character daily whisper limit reached. Please try again later.>��8Do not post external contact info or promotions in chat.6��0This chat message does not exist or has expired.-��'Chat service did not complete request ( ��). Please try again later.%��Syncing channel, please wait...E��?Server did not accept the request. Refresh and try again later.��Unknown time��	✓ Ended��✓ Recorded!��✓ Appearance Time · Demo��◷ Appearing Soon ·A��;Please enter the game with a character to refresh channels.��Nearby��World��Guild
+��Team��System��Me��Fellow Daoist+��%Offline Preview · Local actions only2��,Channel info not synced yet. Please refresh.��System Rumor4��.Sent locally · Not connected to other playersP��JPaper Crane sends greetings: Fellow Daoist, see you at Qinglan Bamboo Sea!#��Received a local demo messageM��GGroup name must be 1-24 characters and not duplicate an existing group.7��1Kindred spirits meet to roam the clouds together.��Local group created,��&Group can hold up to 50 Fellow Daoists3��-Selected Fellow Daoists invited · Local Demo$��Group info saved · Local Demo��Group pinned��Unpinned��Message alerts enabled��Message alerts disabled¼Local group message sentüLeft local sample groupļ	ChangfengżGuizhiƼCloud WandererǼBamboo HermitȼDao InitiateɼDreaming MelodyʼSword Wanderer˼Benevolent Healer̼Talisman SovereignͼJade Flute WhisperμQingyun Companions�ϼ~Meet at Emerald Mist Bamboo Sea tonight at 7 PM. Bring Rejuvenation Elixirs—let's admire the moon and seek immortal fortune.RмLFellow Daoists, shall we search for Spirit Cranes in the Bamboo Sea tonight?+Ѽ%Count me in! My paper crane is ready..Ҽ(Got it! I'll pack my gourd and head out.ӼMoonlit Tea Talk/Լ)Brewing osmanthus tea for a moonlit chat.=ռ7The lanterns by the bridge are lit—come over for tea![ּUNeed two Fellow Daoists for the Qingyun Trial. Let's take it slow and enjoy the view.?׼9I'm here! Today's little paper crane led the way so well.UؼOJust crafted a Taiqing Talisman—sharing a bit of immortal aura with everyone.pټjWord is there are Spirit Cranes in the Bamboo Sea. Remember to bring Rejuvenation Elixirs, Fellow Daoists.2ڼ,Copy that! Packing my gourd and setting off!VۼPFlute music under the moon, tea brewed among bamboo. May I journey with you all.Fܼ@Danxia Workshop's osmanthus wine is fresh out—come have a cup!mݼgFellow Qingyun Temple disciples, let's do the Trial first tonight, then gather herbs in the Bamboo Sea.޼Demon Beast Appearsa߼[Chixiao Spirit Crane (Lv. 80) sighting alert: Spirit Qi gathers deep in the bamboo shadows.�Emerald Mist Bamboo Sea�Treasure EncounterQ�KDaoist Xinghe wandered Danxia Grotto and found a "Nine-Turn Golden Elixir"!�Immortal Tidingsn�hThe Wandering Squad worked together to clear the Qingyun Trial and received a wisp of Taiqing Spirit Qi.E�?Xuanyan Mandrill (Lv. 60) was spotted on Pinewind Ancient Path.�Pinewind Ancient PathW�QQingling solved the moonlit lantern riddle and received a "Moonlit Laurel Chest".K�EOffline Preview · All messages, groups, and rumors are local samples?�9The Spirit Stone Emporium is not yet open on this server.$�Refreshing Emporium shelves...n�hNetwork error; purchase result unknown. Please reconnect or relog to check your bag and purchase limits.D�>Spirit Stone Emporium service is busy. Please try again later.>��8Failed to load Emporium shelves. Please try again later.�Starter Boost�Growth Pack�Cosmetics & Utility�Festival Specials�Emporium�Event Ended��{0}d {1}h left��{0}h {1}m left��{0}m {1}s left��	{0}s leftP��JCannot purchase while in combat or spectating. Please try again afterward.+��%This item is delisted or unavailable. ��Invalid purchase quantity.+��%Purchase limit reached for this item.?��9Lifetime purchase limit reached for this boost pack type.D��>This limited-time offer has ended. Please refresh the shelves.O��ISpirit Stone Emporium is temporarily unavailable. Please try again later.B��<Item price or contents updated. Shelves have been refreshed.|��vInsufficient Spirit Stones. Please top up first (event Bound Spirit Stones cannot be used for direct store purchases).C��=Insufficient bag space. Please clear some room and try again.N��HCannot purchase in your current character state. Please try again later.C��=Cannot purchase during combat. Please try again after battle.9��3This item is currently restricted from acquisition.:��4This item is not yet on sale or the event has ended.B��<Character level does not meet the requirement for this item.:��4Invalid gift box item selected. Please choose again.J��DEmporium service is temporarily unavailable. Please try again later.K��EInvalid request parameters. Please refresh the shelves and try again."��Purchase failed (Error {0}).��Crafting Materials��Refining Stone��Rename Card��Appearance Card��Starlock Safeguard Charm��Heavenly Ink"��Unsealing Stripping Talisman#��Path Sub-Set Inherit Talisman��Pet Transmog Talisman��Skill VFX Scroll��Cosmetic Flair Voucher��Tianyong Spirit Lantern��Victory Fireworks��Immortal Tea Banquet��(Bound)��	Choose 1:��Weekly��Lifetime-��'{0} Shared Limit: {1}/{2} used ({3}/ea)��{0} Limit: {1}/{2}��Unlimited (Max��per purchase)
+��Item(��"Purchased "{0}". Sent to your bag..��(Purchased "{0}" ×{1}. Sent to your bag.(��"Timed out waiting for summary push ��Request rejected (tip={0})B��<The Tactical Puzzle Workshop is not yet open on this server.E��?Enter the game first before using the Tactical Puzzle Workshop./��)Network unstable. Please try again later.��Saving puzzle draft...M��GPuzzle draft saved. Clear it yourself once to auto-publish server-wide.��Deleting puzzle...��Puzzle deleted.4��.Entering puzzle creator verification battle...(��"Entering tactical puzzle battle...!��Liked this tactical puzzle!4��.Loading official solution replay, please wait./��)Failed to parse official solution replay.1��+Team info not synced yet. Please try again.B��<Failed to process application. Please refresh and try again.8��2Team status changed. Please confirm and try again.h��bTeam PvP Matchmaking ({0}v{1}): Waiting for players. If any member cancels, the entire team exits.w��qTeam Matchmaking (Target: {0}): All members enter battle once full. If any member cancels, the entire team exits.Q��KTeam recovery record is corrupted or unreadable; original record preserved.G��ATeam recovery record not yet repaired; cannot start a new action.C��=Previous team action unconfirmed. Restoring original request.;��5Team action confirmed; local request not yet cleared.^��XTeam request rejected, and local request could not be cleared. Repair storage and retry.%��Original team action confirmed.#��Connecting to team service...Q��KTeam request status unconfirmed. Please relog your character and try again.P��JTeam service is temporarily unavailable. Please relog and try again later.R��L5v5 matchmaking does not support 4-player teams. Adjust to 1-3 or 5 players.Q��KMatchmaking rating gap between team members is too large to queue together.d½^Previous team start record belonged to an earlier session and has been cleared. You may retry.HýBPlease enter the game with a character before using Team features.=Ľ7Previous team request is still processing. Please wait.%ŽPlease enter a valid Player ID.+ƽ%Team is entering battle, please wait.?ǽ9Team is matchmaking. Cancel matchmaking first to restart.%ȽThis player is not in the team.6ɽ0Team created. You can now invite Fellow Daoists.5ʽ/Application submitted. Waiting for Team Leader.˽Application approved.̽Application declined.,ͽ&Invitation sent. Waiting for response.νJoined the team.ϽInvitation declined.нYou have left the team.#ѽMember removed from the team."ҽTeam Leadership transferred.ӽTeam disbanded.*Խ$Ranked Duel tactic preset confirmed.%սSwitched travel formation: {0}.3ֽ-Regroup call sent to all online team members.3׽-Preparing matchmaking network, please wait...\ؽVStart recovery record unreadable; protection retained. Repair local storage and relog.XٽRPrevious team start result unconfirmed. Please restore the original request first.Fڽ@Previous team fill result unconfirmed. Verifying original queue.6۽0Team info changed. Please initiate battle again.1ܽ+Team battle initiated. Gathering members...Aݽ;Pending team start confirmation. Querying original request.I޽CStart recovery record corrupted or unreadable; protection retained.M߽GOriginal match result confirmed; local recovery record not yet cleared.0�*Original team matchmaking entry confirmed.,�&Original team start confirmed aborted.<�6Start accepted; local recovery record not yet cleared.5�/Original team start accepted. Restoring battle.N�HTeam start result unconfirmed; retrying will reuse the original request.�Invalid target player.�Team is full.�Already in a team.�Cannot remove yourself..�(Only the Team Leader can remove members.-�'Cannot transfer leadership to yourself.3�-Only the Team Leader can transfer leadership.#�This application has expired.0��*Team does not exist or has been disbanded.0�*Only the Team Leader can disband the team.�Player is offline.3�-Only the Team Leader can perform this action.2�,Character server region error. Please relog.6�0Cannot team up with players from another region.F�@Target has too many pending invitations. Please try again later.��A team member is offline.!��A team member is in battle.:��4A team member is temporarily unable to enter battle.-��'Team mode is not open for this dungeon.-��'Team size exceeds this dungeon's limit.,��&Team status changed. Please try again.K��ERanked Duel tactic preset invalid or rules updated. Please reconfirm.N��HTeam service did not complete the request ({0}). Please try again later.-��'Team is entering battle, please wait...)��#Team is matchmaking, please wait...5��/Team has entered the queue, waiting for fill...a��[This player is not in a team. Select a Fellow Daoist with a team or verify their Player ID.Q��KRejected start record could not be cleared. Repair local storage and relog.3��-Team service is busy. Please try again later.*��$You have been removed from the team."��You are now the Team Leader.0��*Team Leader initiated battle. Gathering...:��4Failed to start team battle. Please try again later."��Formation switched to "{0}".:��4Team Leader started matchmaking, waiting for fill... ��Team matchmaking canceled: ��Team matchmaking canceled. ��canceled team matchmaking.)��#Team matchmaking has been canceled.!��invited you to join a team.1��+Your request to join the team was declined.$��A team invitation has expired.3��-Leader sent a rally call. Return to team now.��Member ��You are already in a team.<��6You are already in a team and cannot apply to another..��(Only the Leader can handle applications.!��Please create a team first.0��*Only the Leader can invite Fellow Daoists."��Player is already in a team.&�� You are not currently in a team.2��,Only the Leader can switch travel formation.,��&Only the Leader can send a rally call.5��/Rally call on cooldown. Please try again later..��(Team info expired. Please refresh first.'��!Only the Leader can start battle."��Invalid matchmaking request.,��&This matchmaking mode is not open yet.?��9Full-team PvP matchmaking is not yet open on this server.D��>Target size cannot be less than current team size or exceed 5.;��5Team backfill matchmaking is not open on this server.<��6Team matchmaking PvP ({0}v{1}), waiting for players...7��1Team queued (target {0}), waiting for backfill...��Syncing team...��Loading invitations...��Creating team...��Sending join request...��Accepting request...��Declining request...��Sending invitation...��Joining team...��Declining invitation...��Leaving team...��Removing member... ��Transferring leadership...��Disbanding team...-��'Confirming Ranked Duel tactic preset...#��Switching travel formation...&�� Sending rally call to members...��Starting team battle...G��AA pending team action exists. Restore the original request first.5��/Unable to save original team request. Not sent.M��GList request status unconfirmed. Re-enter your character and try again.%��Please select an invite source.#��List cleared. Please refresh.A��;Enter the game with your character to view the invite list./��)Search query cannot exceed 64 characters.��Loading��list...+��%Loading more online Fellow Daoists...Q��KRecently chatted Fellow Daoists; online status will be checked upon invite.3��-Players currently in view. Refresh to update.��Unable to load)¾#list. Please refresh and try again.:þ4Friends list did not respond. Refresh and try again.>ľ8Friend status synced; offline friends cannot be invited.9ž3Online list did not respond. Refresh and try again.GƾAOnline invite list unavailable on this service. Update and retry.<Ǿ6Online list pagination stalled. Refresh and try again.AȾ;Loaded online Fellow Daoists in realm. Load more if needed.0ɾ*All online Fellow Daoists in realm loaded.@ʾ:No matching Fellow Daoists on this page. Continue loading.8˾2Server did not accept list request. Refresh later.#̾List service failed request (%;). Refresh and try again later.'ξ!No matching Fellow Daoists found.<Ͼ6No chat players yet. Open chat to load messages first.оNo other players in view.ѾFriends list is empty.3Ҿ-No online Fellow Daoists available to invite.ӾFriendsԾNearby
+վChat־Online ׾Team service not connectedؾTeam service unavailableپRefreshing team info..."ھRequest failed. Please retry%۾Request timed out. Please retryܾWild Goose WingsݾFive Elements Array޾Serpent Column߾Goose�Elements�SerpentM�GEnter the game with your character to join the Immortal Dao Tournament.-�'Syncing Immortal Dao Tournament info...2�,Fetching cross-server standings & bracket...(�"Failed to load tournament overview-�'Enter a squad name (2–12 characters).=�7Invalid Daoist banner ID selected. Please choose again.�Creating squad...0�*Squad created! Invite your companions now.�Failed to create squad(�"Enter a valid player ID to invite.!�Sending squad invitation...��Squad invitation sent.�Failed to send invitation�Invalid squad invitation.�Joining squad...�Processing invitation...�Joined squad.�Invitation declined.!��Failed to handle invitation��Removing member...��Leaving squad...��Squad disbanded.��Member removed.��Left squad.��Failed to remove member��Failed to leave squad/��)Please select a complete starting lineup.��Saving starting lineup...��Starting lineup updated.��Failed to update lineup$��Locking season registration....��(Squad registration locked. Best of luck!!��Failed to lock registration+��%Failed to fetch cross-server rankings#��Submitting match readiness...4��.Opponent ready. Entering cross-server arena...-��'Ready. Waiting for opponent to enter...&�� Failed to start tournament match'��!Please select a registered squad.��Sending free cheer...��Free cheer sent!��Failed to cheer ��Claiming season rewards...'��!Season rewards sent to your mail.$��Failed to claim season rewards��Invalid cheer option.$��Failed to send spectator cheer��Changing squad banner...��Squad banner changed.#��Failed to change squad banner(��"Starting unranked warm-up match...8��2Warm-up opponent ready. Entering unranked arena...L��FSent unranked warm-up challenge to Squad #{0}. Waiting for response...>��8Entered unranked warm-up pool. Waiting for challenger...#��Failed to start warm-up match5��/Please select a valid knockout match and squad.#��Submitting free prediction...4��.Free prediction recorded. Await match results.&�� Failed to submit free prediction,��&Fetching Oracle Prediction Rankings...0��*Failed to fetch Oracle Prediction Rankings<��6Please select a valid knockout match and Element Vein.��Submitting Vein ban...,��&Banned {0}. BO3 Vein sequence updated.��Failed to submit Vein ban(��"Fetching Season Hall of Matches...,��&Failed to fetch Season Hall of Matches:��4Immortal Dao Tournament is not open yet. Stay tuned.A��;Action unavailable in current season phase. Refresh status.H��BSquad name invalid or taken this season. Choose 2–12 characters.5��/Each player can join only one squad per season.*��$Target squad not found or disbanded.5��/Only the squad captain can perform this action.��Squad roster is full.D��>Registration locked for this season; roster cannot be changed.5��/Squad invitation does not exist or has expired.H��BNot enough members for a starting lineup. Invite companions first.?��9Invalid starting lineup size or members. Please reselect.C��=Qualifier matches completed for this season. Await knockouts.:��4No active match scheduled or opponent not ready yet.9��3Free cheer already used this season (1 per player).8��2No season rewards to claim or already distributed.A��;Cheering too frequently. Please wait before cheering again.?��9Cheer option unavailable for this match. Try again later.B��<Knockout match started or predictions locked; cannot change.<��6Prediction target must be one of the competing squads.`��ZWarm-up unavailable in this phase. Requires Registration or Qualifier with enough members.9��3Tournament service is busy. Please try again later.F��@Tournament request incomplete (tip={0}). Please try again later.��Registration��
+Qualifiers��	Knockouts��Rewards��Closed��	Preparing��	Locked In¿
+EliminatedÿChampionĿ	DisbandedſNo SquadƿCaptainǿStarterȿReserveɿMemberʿWaiting˿	Preparing̿	In BattleͿDecided	οByeϿTimeout WinпLineup SwapѿPendingҿ
+Keen MetalӿKeen Metal Vein1Կ+All allies CRIT +5%, Armor-Piercing DMG +4%տFlourishing WoodֿFlourishing Wood Vein&׿ All allies Healing & Shield +10%ؿFlowing WaterٿFlowing Water Vein3ڿ-Restore 5% MP at round start; Control RES +8%ۿBlazing FireܿBlazing Fire Vein*ݿ$All allies Skill & Basic ATK DMG +6%޿Steadfast Earth߿Steadfast Earth Vein2�,All allies DMG Taken -5%; Round 1 Shield +8%�No Vein�Standard Arena3�-No Five Elements Vein bonus active this match�Go, Fellow Daoist!�Hold the line!�Masterful technique!�Flawless teamwork!�Turn the tide!�Legendary victory!�
+Qualifiers�Knockout�Warm-up��Schedule�Azure Sword�Taiji�Ji�Pill Furnace
+�Kiln�Azure Lotus��Lotus��Mystic Crane��Crane��Thunder Seal
+��Bolt��Bagua	��Gua��Cloud Cauldron	��Urn	��Hit��Missed��Pending��Debut&�� Qualifiers completed this season��
+Win Streak#��3+ Qualifier wins this season��
+Undefeated��Solid*��$≥3 Qualifiers played with 0 losses��Clutch$��Win a full 3-game BO3 Knockout��Clean Sweep��Sweep��Sweep a Knockout BO3 2-0��Supreme Immortal-��'Win the Cross-Server Grand Championship��Grand Finals Clash��Decisive 3-Game Battle��3rd Place Match��Title-Clinching Match��Match of the Season6��0Valor {0} · DMG {1:N0} · Heal {2:N0} · CC {3}��Server Runner-Up��Server 3rd Place��Top 4��Top 8��Top 16��Participation��Free Cheer Hit��Divine Dao Memorial��Season Rewards��	Claimable��Sent to Mail��Under Review��	Unsettled��Grand Finals��
+Semifinals��Quarterfinals��Round of 16��	Round {0}��	{0}d {1}h��{0}h {1:00}m��0W 0D 0L · 0 Pts��{0}W {1}D {2}L · {3} Pts>��8Select up to {0} starters. Deselect one before swapping.��Coming Soon��Tournament not yet open��Create Team1��+Each player may join only 1 team per season��Claim Season Rewards1��+Free Cheer or Season Rewards ready to claim)��#Registration closed for this season8��2Cheer for free and spectate via Rankings & Bracket��Registration Locked8��2Roster locked for the season. Awaiting Qualifiers.%��Awaiting Captain's confirmation)��#View roster & starters in "My Team"��Need {0} more member(s)/��)Requires {0} members to lock registration��Lock RegistrationG��ARoster ready. Lock in to enter this season's Immortal Tournament.��Registration Not LockedM��GMissed Qualifiers this season. You can still spectate & cheer for free.)��#Season Qualifiers {0}/{1} completed%��Awaiting Cross-Server Knockouts��Waiting for opponentJ��DIn Qualifier queue. You'll enter the cross-server room once matched.��Current Lineup8��2{0} Qualifier(s) left. Captain starts matchmaking. ��Start Qualifier ({0} left)3��-7-day open window—team up and fight anytime��Knockouts Live#��Your team's match is underway��View Match Veins��Intermission Prep?��9Game {0} lineup locked ({1}). Awaiting timer or opponent.C��=Game {0} starting soon ({1}). Adjust lineup for the new Vein.6��0Team ready! Match starts once opponent is ready.��Awaiting Captain's Prep7��1Captain confirms lineup & starts Knockout matches��Enter Knockout Prep@��:Confirm lineup to enter the room once both teams are ready��No Upcoming Matches8��2Spectate the Cross-Server Knockouts in the Bracket=��7Rewards will be mailed and honor titles/badges unlocked��Rewards Sent to Mail��Season Finalized4��.Check Immortal Mail for bound items and Silver7��1View this season's glory in the Hall of Champions��Cross-Server Team Tourney��{0} Invite(s) Received��Open · {0} left��Registration Open��Qualifiers {0}/{1}&�� Qualifier Points · Play Anytime��Knockouts · Lineup Swap ��Knockouts · Live Spectate ��Finalized · Claim Rewards��Season Champion Crowned��Current Season��
+Season {0}4��.Travel Journal is not yet open on this server.(��"Syncing Travel Journal progress...&�� Unlocking Collector's Journal... ��Claiming Travel Rewards..."��Switching Travel cosmetic...S��MNetwork error; result unknown. Reconnect or relog to verify progress and bag.W��QCollector's Journal unlocked (never expires)! Claim reached tier rewards anytime.@��:Claimed Tier {0} Travel Reward (bound items added to bag).8��2Claimed Travel Rewards (bound items added to bag).%��Unequipped commemorative frame.%��Unequipped commemorative title.��Equipped "{0}".=��7Travel Journal service is busy. Please try again later.8��2Failed to switch cosmetic. Please try again later.!��Switching active Journal...��Vol. {0}F��@Set "{0}" as active Journal. Battles will accrue its Travel Pts.>��8Failed to switch active Journal. Please try again later.E��?Failed to load Travel Journal progress. Please try again later.��
+Unequipped��Qingyun Wanderer Frame��Novice Traveler��Qingyun Scholar��Frostblade Frame��Blade Seeker��Frostblade Swordsman��Blazing Danxin Frame��
+Pure Heart��Crimson Perfected��Azure Rain Frame��Rain Listener��
+Azure Sage��Spiritwood Dao Frame��Verdant Hermit��Earthpeak Frame��Peak Warden��Earthpeak Grandmaster��Silver x��Frame ·��Title ·��	(0 Power)H��BTravel Journal is temporarily unavailable. Please try again later.E��?This Travel Journal is not open or its unlock window has ended.3��-This Collector's Journal is already unlocked.9��3Journal details or pricing updated. Page refreshed.m��gInsufficient Spirit Stones. Top up first (event Bound Spirit Stones cannot unlock Collector's Journal).U��OInsufficient Travel Pts for this tier. Keep playing to earn more automatically.V��PThis is a Collector's track reward. Unlock Collector's Journal to claim anytime.)��#No tier rewards available to claim.8��2Not enough bag space. Clear space before claiming.E��?This tier item is currently restricted. Please try again later.L��FAction unavailable in current character state. Please try again later.C��=Unavailable during combat or spectating. Try again afterward.=��7This commemorative Travel cosmetic is not yet unlocked.G��ATravel Notes service is temporarily busy. Please try again later.E��?Invalid request parameters. Progress has been resynced for you.#��Operation failed (Error {0}).A��;Five Elements Trial Journal is not yet open on this server.A��;Unable to fetch Five Elements Trial Journal data right now.1��+Claiming Trial Journal milestone rewards....��(Trial Journal milestone rewards claimed.$��Redeeming Personal Treasure...:��4Personal Treasure redeemed (added to character bag).��
+No Control��Single Treasure��Lone Blade (No Pet)��Tight Turns
+��OathK��EDisable all ally control skills and overcome boss mechanics directly.<��6Only the first Treasure slot is active in this battle.-��'No Pets may be summoned in this battle.3��-Turn limit reduced by ~30% (minimum 6 turns).��No Oath��Wind-Eye Demon Lord��Water-Mirror Demon Lord��Tidal Demon Lord��Wilds Map #{0}��Season of Breakers��Season of Mystic Veins��Season of Crimson Flame��Season of Verdant Wood��Season of Deep Water��Season of Great Earth��Season of Pure Metal��Season of Lunar Yin!��Season of Celestial Thunder ��Season of Primordial Unity��Permanent Trial��
+Season {0}��Trial Slot #{0}��· Oath: {0}
+��{0}P
+��SoloE��?[Trial Challenge] {0} {1} {2}T{3} — Beat the record {4}{5}{6}*��$[Trial Challenge] {0} {1}T {2}{3}{4};��5No record in this version yet; Battle Seals retained.O��ITrial Journal service is temporarily unavailable. Please try again later.M��GCannot use Trial Journal in your current state. Please try again later.X��RCannot claim milestones or redeem Treasures during combat. Try again after battle.5��/Target milestone does not exist or has expired.I��CRequirements not met. Light more Battle Seals to claim this reward.5��/This milestone reward has already been claimed.?��9Not enough bag space. Please free up slots and try again.X��RNot enough Personal Treasure Imprints. Collect them from Trial Journal milestones.G��AThis Treasure cannot be redeemed with Personal Treasure Imprints.��Clear��Guard��Skill��Speed
+��Seal��Pet ·��Treasure ·��Treasure #{0}��Season Seal #{0}��Season Seal ·��Round��-Player Co-op��(Allies:��Solo or Party challenge<��6Solo or Party challenge (clear any Normal Trial first)G��ASolo or Party challenge (Hard only; clear any Normal Trial first)C��=Go to Bajing Isle to challenge the roaming boss (1-5 players)I��CGo to Jade Abyss Palace to challenge the roaming boss (1-5 players)E��?Go to Moon-Tide Bay to challenge the roaming boss (1-5 players)/��)Solo queue for 5v5 Flux Clash matchmaking/��)Go to Ranked Duel screen to select a tier��New Battle Seals Lit:��Battle Seal #{0}��New Solo Clear Record��turns)��New Friend Co-op Record��New Oath Record (��Trial Oath:��Redeem Selected!��Five Elements Trial Journal��Syncing Rules��Disconnected��Initial Syncing6��0Connection lost. Please reconnect and try again.)��#Loading trial records, please wait.��Awaiting Snapshot Sync.��(Nine-Heaven Star Array awaits your lightd��^Collect 18 permanent Dao Seals to unlock the exclusive "Star Array Grandmaster" look for free.��Grandmaster Milestones	��Bag��Season Trial"��Permanent Trial · Dao Seals��Beta Rules v1J��DDisconnected. Last synced data kept; request again once reconnected.E��?Claims or redemptions are not assumed successful while offline.��PendingG��ARedemption relies on server confirmation; vouchers remain intact.��
+RefreshingH��BRefreshing records; last synced data stays visible until complete.2��,Last valid snapshot retained during refresh.��Syncedl��fRules updated: old records archived, new trials follow new rules, and lit Battle Seals stay permanent.���{Vol. III Seasonal Trials archive per season; missing a season never affects permanent Vol. {0} Seals or Grandmaster unlock.N��HEach season showcases unique Season Dao Seals and commemorative rewards.Y��SUnlocked the zero-power "Star Array Grandmaster" look permanently in your Wardrobe.E��?All 18 Seals lit; Grandmaster Milestone M901 is ready to claim.h��bNo trial records yet. Complete your first challenge to log Battle Seals and replay snapshots here.��
+Processing_��YTip: After a victory, Battle Seals, replay loadouts, and milestones update automatically.5��/Cannot redeem offline · Last snapshot retained��Redeem After Reconnect*��$Redeem failed · {0} voucher(s) kept��Clear Bag & Retry>��8No Imprints yet · Earn from Vol. I / Vol. II milestones��No Vouchers AvailableB��<{0} redemption(s) available · Choose 1 of 8 (Self-use only))��#Collected · Star Array Grandmasters��mZero-power exclusive look added to Wardrobe permanently. Switch anytime or reread the Grandmaster Postscript.��Read Postscript,��&18 Seals Lit · Star Array Grandmasterd��^All 18 permanent Dao Seals collected! Tap to claim the "Star Array Grandmaster" look for free.!��Claim Grandmaster MilestoneK��EReached {0} permanent Dao Seals. Complete prior sync before claiming.i��cLight {0} more permanent Dao Seal(s) ({1}/{2} total, {3} leeway) to unlock the exclusive look free.]��WLight {0} more permanent Dao Seal(s) ({1}/{2} total) to unlock the exclusive look free.��View All Milestones.��(Channel info is temporarily unavailable.4��.Channel switch failed. Please try again later.7��1Channel switch timed out. Please try again later.+��%Failed to enter the selected channel.��Switching to��Switched to-��'is full. Please select another channel.0��*is closing. Please select another channel.!��Channel switch failed (tip=��Channel	��Ch.��Smooth
+��Busy
+��Full��Closing��Unavailable1��+Channel info is not ready yet. Please wait.:��4Cannot switch channels during combat or matchmaking.��Teleporting, please wait.&�� Switching channels, please wait.J��DOnly the party leader can switch channels, or leave the party first.:��4Channel switching is not enabled on this server yet.!��Channel switch on cooldown,#��s until you can switch again..��(Channel switch on cooldown. Please wait.;��5This channel no longer exists. Please choose another.&�� You are already on this channel.2��,This channel is full. Please select another.4��.This channel is closing and cannot be entered..��(This channel is temporarily unavailable.8��2Channel status unknown. Unable to enter right now.��Invalid target realm��Teleport failed ({0})��(+{0}% vs last)��({0}% vs last)n��hLast {0} turns: Total DMG {1:N0} | Avg {2:N0}/turn{3} | Heal/Shield {4:N0} | CC/Dispel {5} | Best {6:N0}��Guiyuan Wanderer��Balanced Elements��No Pet Equipped0��*[Five Elements Chronicles · Calling Card]��	| Attire:��| Build:��
+| Top Pet:��| Wardrobe:��| Set Seals:��| Season Plate:��| Tactical Puzzles:��| Guiyuan Tales:��| Pact Motto: "J��DGentle winds and a trusty blade—wander Guiyuan City whenever free.<��6No rush—a quick ten-minute match suits me just fine.K��ETactical Puzzles spar—win or lose, it goes in the Ledger of Defeat.?��9Spirit tides rising—let's head to Bajing Isle for Pets.O��IDon't rush while the tea cools—watch this Elemental Synergy play first.E��?A lantern stays lit for Fellow Daoists returning late at night.M��GHerbs and zither melodies—leave the backline heals and shields to me.I��CTides rise at Moon-Tide Bay—send word and we'll set out together.��Zhong Bailian��Forge Master��Armory Front Street����Forging takes proper heat, and swapping builds should feel light. Tier-ups, polishing, and skill extraction here keep your original Gear safe.U��OThe forge burns bright—upgrade old Gear in place without losing enhancements!��Gear Forge & Bag��Sort Bag|��vA-He, back again? That bronze clasp on your golden gourd shines nicely—did you buy enough tiles for that leaky roof?t��nMiss Shuang's frost blade holds a steady edge. Don't sweep the training ground's black ice alone in this cold.����Little Chi, stop scorching the table corner when drawing crimson Talismans! Though you roast chestnuts more evenly than my furnace.~��xDoctor Su, that burn salve you mixed for the forge apprentices worked wonders. I've set aside fresh herb shears for you.u��oMiss Lin, the hammers here must seem loud as you pass by—I'll tune a set of bronze zither pegs for you later.s��mMiss Tingyu's green bamboo bow has fine spring. Keep the arrowheads light so sea winds won't drift your shot.z��tMiss Tingyun! I've re-wrapped that old ship rope on your spear tassel—thrust away with confidence in Ranked Duels.d��^Scholar Shen, back to jot down weapon flaws? Don't blame the forge heat if your tea goes cold.v��pGrandmaster Star Array honors my humble forge! Next to your eighteen Star Seals, mortal iron looks plain indeed.��Song Mancang��Brokerage Keeper��Bank Front Street����In Guiyuan City, trade runs on clear prices and two-way escrow. Treasure Pavilion handles tradable goods, Curio Pavilion sells permanent collectibles and light conveniences—no tricks.[��UClear escrow at Treasure Pavilion, and zero-grind Travel Notes you can claim anytime!#��Open Treasure Pavilion Market{��uA-He, I've balanced your noodle shop's scallion-and-ginger ledger. No sneaking by with a quick bowl doodle this time!u��oMiss Shuang shops cleanly and never haggles. Care to browse the new sword-tassel effects in the Wardrobe today?���|Little Chi, fresh ink just arrived from the Cinnabar Workshop—stop roasting chestnuts over scrap Talismans by the counter.z��tDoctor Su, the fine cotton cord your Apothecary ordered has arrived—plenty for single and double knots all season.��yWelcome, Miss Lin. I just took in two spools of pine zither strings—stop by and test their tone when you have a moment.x��rMiss Tingyu, I posted the Bajing Isle ferry schedule outside my door. Don't give your ticket away again this time!���Lady Tingyun, saving Silver to repair the ferry? List your spare tradable gear at the Treasure Pavilion—safe and hassle-free.x��rYoung Master Shen, the Huzhou brushes and blank ledgers you reserved are packed—plenty to log a hundred battles.w��qGrandmaster Xingxuan values proven mastery over coin. Here at the market to pick a handy artifact for a newcomer?��
+Qi Wenfeng��Arena Steward��West Arena Steps����After swapping stats, tactics, or Pets, don't rush into Ranked Duel—test your turn order and damage on my Ironclad Dummy, or warm up with three Tactical Puzzles.L��FTest skills risk-free on Dummies, or clear 3 Tactical Puzzles anytime!!��Master & Pet · Ranked Duel!��Fellow Daoist Sparring Hall��Stat Allocation Presets���~Ahe, stop shielding everyone else for a moment—try today's Pet-protection Tactical Puzzle and remember when to call for aid.����Lady Shuang, your sword intent is bone-chilling—perfect for testing DEF-pierce affixes and first-strike Frost control on the heavy dummy.���{Little Chi, the Triad Dummies are set—let's see how many burst hits your AoE Fire Talisman and follow-up combo can chain!}��wRight on time, Healer Su. The Triad Dummies let you check your healing and Taiqing Spirit Shield stacking in real time.}��wLady Lin, your Clear-Tone support and control rely heavily on turn order—check your SPD gaps on the dummy to be sure.u��oTingyu, single-target sniping takes patience for an opening—nobody times that decisive arrow better than you.u��oTingyun! Another page in your loss ledger? Don't rush the offense—practice the heal-cut footwork in Puzzle 3.x��rScholar Shen, stop pacing below the stage—step up and test your Master-Pet Five Elements synergy for two rounds!y��sGrandmaster Xingxuan honors our steps! Care to test whether these three Tactical Puzzles are worthy of our juniors?��
+Xuanhengzi��Stargazer Elder��West Taiji Altar����The Five Elements cycle endlessly; builds thrive on counters and synergy. Boss Trials, Elemental Illusions, and the Trial Journal await here—no daily chores, seek the Dao whenever you're free.L��FDivine Five Elements synergy; enter Boss Trials and Illusions anytime.#��Elemental Illusion · Tactics}��wYoung Lu, you've got a steady heart—against bosses, protect your Pet first, then punish openings with a heavy cleave.����Xuanshuang's sword aura resonates best with Metal and Water elements. Pick up some Immortal Seals on Illusion Floor 10 to test your edge.w��qYoung Xu Chi, your Fire burns fierce—never brute-force a Water counter. Switching formations is the wiser play.l��fQinglian, your steady dispels and rejuvenation are exactly what teams need in Phase 2 of a Boss Trial.v��pZhiyin, a single melody calms the mind and clears miasma—you're the ideal answer to the Venom Boss's lockdown.f��`Tingyu, calm as a shorebird—sniping the healing guards first suits your unerring marksmanship.���Young Lady Zhu, your spirit is admirable. The 18 Seals in the Trial Journal balance offense, defense, and craft—neglect none.���}Back with formation charts, Shen Cheng? Today's weekly Five Elements affixes have rotated—check them against the astrolabe.w��qXingxuan returns! The bronze astrolabe still holds its warmth—tonight, Guiyuan City's breeze is yours to savor.��	Gu Qingya��City Patrol Warden��North Gate Avenue����Guiyuan City is forever a safe zone, while the three outer regions settle Guild Wars by skill. New strange tales have cropped up in the alleys—got ten minutes to investigate?H��BGuiyuan City is always safe; investigate short City Tales anytime!��Guild & 24/7 Guild War��View Tactics & Skills����Right on time, Ahe! Paper dolls were spotted hauling books in Lantern Courtyard alley last night—you know that lane best. Come take a look.���~Lady Shuang, spot any shadows flitting past Bell-Drum Pavilion on night watch? The north quarter rests easier with you around.p��jLittle Chi, no explosive Crimson Talismans on city patrol! Save the fireworks for the Strange Tales cases.z��tHealer Su, the two guards scraped up chasing bandits last night just left your clinic—thanks for patching them up.���~Lady Lin, your hearing is unmatched—only you could tell whether those eerie wind chimes down the alley are real or illusion._��YLady Tingyu, your knack for reading sounds and tracks beats half the scouts in my bureau.����Lady Tingyun, if rival guilds provoke you in the wilds, remember the peace cooldown and counter-bounty rules—don't get blindsided.w��qScholar Shen, the alley paper-doll case from your Strange Tales Folio—today you can finally solve it firsthand.}��wWith Grandmaster Xingxuan presiding over the central court, even the boldest fugitives dare not step near Guiyuan City.��
+Wen Banxia��Herbal Hall Master��East Market Shade����Pets grow alongside their masters and shine under manual control. My clinic has care guides and skill indexes—plus a Frost-Trial tale if you have a spare moment.>��8Pets cap equally at Tier 5; try the Clinic Tale anytime.��Pet Training & Glamour��Tactical Skill Tomes^��XAhe, I packed two extra warming plasters for your grandmother's knees—take them along.p��jLady Shuang, chill seeps into your meridians—drink half a cup of ginger-jujube tea after sword practice.y��sLittle Chi, still got enough soothing eye drops from that cinnabar smoke? Don't strain your eyes drawing talismans.����Qinglian, you're back! Grandma raved about your double-knotted calming sachets. The frost-test puppet out back awaits your prescription.����Lady Zhiyin, come sit on the bamboo porch—the rain just cleared, and the herbal scent pairs nicely with your zither harmonics.p��jTingyu, here's hand balm against the sea wind—keep it in your bamboo tube when sketching birds offshore.j��dTingyun, spear drills jar the thumb-web—take this liniment so win or lose, your wrists stay sound.x��rScholar Shen, proofreading battle logs all night strains the eyes—take a handful of white chrysanthemum for tea.k��eXingxuan, stargazing brings chill dew and wind—please accept this pouch of calming lotus-heart tea.��Zhou Xingzhou��Ferrymaster��South Gate Thoroughfare����Guiyuan City connects to Bajing Island, Moon-Tide Bay, and Biyuan Water Palace. Spirit Tides rotate every two hours with no rush—deliver a neighbor's parcel while hunting Pets or running dungeons!L��FDirect warp across 3 Spirit Tide zones—take untimed errands anytime!��World Spirit Tide Map��Pet Habitat Bestiary~��xAhe, really packing up to travel like a guest once the roof tiles are mended? A front cabin is always yours at the pier.o��iHeading to Biyuan Water Palace, Lady Shuang? The stone steps are slick, yet they suit your footwork well.k��eStow your Fire Talismans before boarding, Little Chi—fresh tung oil on the deck hates stray sparks!���I've boxed Healer Su's calming lotus-heart pouch for the Biyuan Water Palace teahouse—any passing Fellow Daoist can carry it.l��fLady Lin, listening to the tide aboard is pure bliss—Bajing Island's crisp breeze begs for a zither.���~Tingyu! The Bajing Island ferry just docked—the leeward rail is calmest for sketching shorebirds. Sure you won't hop aboard?����Tingyun, the tide at Moon-Tide Bay is ebbing. The new hemp rope your father ordered for the old ferry is at the pier—grab it on your way!����Scholar Shen sails between Bajing Island and Guiyuan City more often than the boatmen! Fair wind today—we'll dock in half a cup of tea's time.f��`Grandmaster Xingxuan need never wait on tides—every vessel at the pier stands at your command.��Mo Tingfeng��Teahouse Storyteller��Arena Tea Terrace����Old friends of Lantern Courtyard, Frost & Flame, Clear-Tone Healers—Guiyuan's true magic isn't weapon stats, it's its people and tales. Draw a Five Elements fortune slip or hang your calling card!>��8Draw a Five Elements Tide Slip & post your Calling Card!%��Permanent Wardrobe & Chronicles����Ahe's here! Have a seat—today's tale is 'The Fourth Bowl,' and everyone's asking if Lantern Courtyard noodles skip the scallions.u��oLady Shuang, 'Sweeping Snow on Frost Steps' warmed every heart here—have a hot cup of tea and rest your feet.~��xLittle Chi, roast chestnuts on my stove in exchange for the ending to 'Scorched-Edge Cinnabar'—did that talisman work?���}When Healer Su steps in, half the neighborhood breathes easier—'The Double-Knotted Pouch' is now a beloved Guiyuan classic.n��hIf Lady Lin plucks a few open notes in this teahouse, my storyteller's gavel might just be out of a job!z��tLady Tingyu, ready to paint the first azure feather from Bajing Island onto 'The Unpainted Page' in your sketchbook?m��gLady Tingyun! Every martial artist in town quotes your line now: 'Paper won today—your turn to talk.'{��uBack to cross-check notes, Brother Shen? While this tea's still warm, proofread my new Guiyuan Calling Card Registry.���When the eighteen Star Seals gather, a new chapter opens in Guiyuan City—please take the seat of honor, Grandmaster Xingxuan!!��Single Dummy · Armor BreakK��EUse your real build · 8-turn risk-free test · Zero cost, zero grind����A single high-armor training dummy (low ATK, safe to test) built to benchmark single-target burst, DEF-pierce affixes, combos, and Master-Pet Five Elements synergy.��Iron Dummy Test'��!Triad Dummies · AoE, CC & Shield����Three coordinated training dummies designed to benchmark AoE damage, turn SPD order, control accuracy, and multi-target healing or Taiqing Spirit Shield coverage.��Triad Dummy Test!��Puzzle 1 · Break the Guard8��25-Turn Blitz · Use your build or free 3×3 preset����An armored vanguard puppet shields fragile support guards. Snipe the supports or brute-force the armor? Clear within 5 turns to light the Puzzle Seal.!��Arena Review · Armor Break����Against a high-armor boss and fragile adds, eliminate the adds first to cut incoming damage, then finish with a Master-Pet elemental combo.��Insight · Break#��Puzzle 2 · Shield & Preserve;��55-Turn Survival · Use your build or free 3×3 preset����The enemy bursts hard; trading blows risks losing your Pet. Use Guard, shields, and CC to protect both Master and Pet DPS and win within 5 turns."��Arena Review · Core Defense����Burst foes peak in Turns 1–2. Absorbing their opening strike with Taiqing Spirit Shield or Guard before countering beats reckless rushing every time.��Insight · Preserve��Puzzle 3 · Cut the Heals:��45-Turn Counter · Use your build or free 3×3 preset����The enemy brings a healer puppet and guardians. Seize first-strike CC or burst windows to cut off healing before Turn 5 expires.��Arena Review · Heal Cut|��vAgainst sustain comps, lock down or focus-fire the healer puppet early—never split damage and let them out-heal you.��Insight · Heal Cut1��+Tale 1 · Lantern Vigil (Alley Paper Dolls)K��E3-min original short case · Skippable dialogue · Free preset option����Tiny paper dolls haul books down Lantern Courtyard alley at midnight. Following ink scent and damp trails with Gu Qingya, Lu Zhaohe, and Shen Cheng reveals nameless spirit-paper from an old bookshop—calm the startled doll so it can write its name.*��$Hidden Epilogue · 'New Ledger Page'����Once calmed, the paper doll stands on tiptoe to press a crooked cinnabar thumbprint onto Shen Cheng's blank sheet. Ahe arrives with two bowls of scallion-free noodles and flips the wooden sign: 'Night guests borrow books, return by dawn, bowls beneath the lamp.' Ever since, a small eternal lantern burns on the bookshop's bottom shelf.��Lore · Lantern Vigil-��'Tale 2 · Double Knot (Frost-Test Case)����A frost-brewing wooden puppet behind the east clinic went haywire, mistaking calming lotus-heart for lethal frost toxin. Wen Banxia calls Su Qinglian and Lin Zhiyin to soothe it with clear melody while you subdue the puppet and cleanse the chill.5��/Hidden Epilogue · 'Warmth on the Bamboo Porch'����As the frost puppet quiets, the lotus-heart tea boils just right. Su Qinglian ties a third knot onto a sachet: 'This one's for Lady Shuang when her hands chill after sword practice.' Below the eaves, a seven-string zither hums softly, and even a gray sparrow hops back to sip by the celadon bowl.��Lore · Double Knot0��*Tale 3 · Moon-Tide Pier (Returning Ferry)����At low tide, a Reef Spirit obsessed with an old ship's bell traps the Moon-Tide Bay ferry on the shoals. Zhou Xingzhou, Zhu Tingyun, and Sang Tingyu need a quick tactical fight to drive it off and bring the ferry safely to dock.1��+Hidden Epilogue · 'The First Mooring Rope'����The ferry glides home. Tying the soaked mooring rope to the bollard, Tingyun turns to see Tingyu by the rail sketching her first teal-legged shorebird. 'Tomorrow's ticket to Bajing Island—this time I bought it myself,' Tingyu says, capping her bamboo tube and waving toward Guiyuan City.��Lore · Returning Ferry��Bajing Island · Pine Ink����Deliver a box of pine-soot ink for Sang Tingyu to Bajing Island. No time limit—drop it off while catching Pets or running dungeons.����The pine-soot ink now rests on Bajing Island's stone pavilion table—Tingyu's bird folio finally gains its first distant azure plume.!��Moon-Tide Bay · Ferry Rope����Deliver a coil of fresh hemp rope for Zhu Tingyun's family to Moon-Tide Bay pier. No time limit—drop it off while foraging or catching Pets.����The new hemp rope secures the old ferry. The boatman and his wife thank you warmly and slip a sea-breeze shell into your sleeve.&�� Biyuan Water Palace · Lotus Tea����Deliver a double-knotted pouch of calming lotus-heart tea for Su Qinglian to Biyuan Water Palace teahouse. No time limit—deliver whenever passing by.����The crisp scent of lotus-heart tea drifts through the Water Palace teahouse as distant bells chime, refreshing Fellow Daoists far and wide.��Lantern Courtyard Friends[��ULady Zhu, leave the backline to me today—scallion-free noodles are on us afterward!R��LKeep that golden gourd steady, Ahe—we're winning this one fair and square!K��EAhe, I finally started sketching on that blank page in my bird folio!;��5Keep your rhythm, Tingyu—I'll clear the path ahead!��Frost, Flame & TideJ��DXu Chi, rein in those sparks before you crack the stone steps again.c��]Relax, Lady Shuang! My cinnabar heat is spot-on this time—watch this frost-and-flame combo!\��VThe tea's still warm. Freeze them first, Lady Shuang, and I'll sweep in with the tide.R��LStay calm and leave yourself room to pivot, Little Chi—this match is ours!��Clear-Tone HealersW��QJust play your zither and control the field, Zhiyin—leave HP and dispels to me!V��PHerbs and zither in harmony—rest easy, Qinglian, no one gets near you tonight!��Guiyuan City��Guiyuan Realm��Metal Sign · Keen Edge��Wood Sign · Evergreen!��Water Sign · Flowing Grace ��Fire Sign · Radiant Light$��Earth Sign · Steadfast Ground��Supreme Fortune��Great Fortune��Fair Fortune��Harmonious Fortune��Serene Fortuney��sSheathe your edge until the moment strikes; test armor-break on the dummy, and shatter ranks without overextending.b��\Like spring lotus in bloom, Master and Pet guard in harmony—every puzzle holds a comeback.u��oFollow fair tides to distant bays; clear waters favor Pet hunting, and a friendly duel sparks lifelong stories.y��sCrimson talismans glow beside night lanterns; AoE chains surge like a rainbow—seize momentum and sweep the field.x��rDeep earth steadies the Daoist heart; raise a shield before the heavy blow, and outlast the storm to see the moon.(��"[Metal Slip · Sharp Breakthrough]"��[Wood Slip · Lotus Harmony]$��[Water Slip · Fair-Wind Hunt]!��[Fire Slip · Lantern Luck]&�� [Earth Slip · Rock-Solid Peace]`��ZA Spirit Tide is surging at [{0}]—visit Zhou Xingzhou to warp over whenever you're free.k��eThe outer Spirit Tides are calm for now—a fine time to test builds at the Arena or read City Tales.	��VIT	��STR	��AGI��Heal & Guard��Guiyuan Novice��Power Break��Arcane Spirit��Swift First-Strike��Bastion GuardL��F[battle-direct] rebuilt direct connection after redirect battle_id={0}����Guild asset recovery record is corrupted and cannot be safely resent; the original request may have already arrived. Please check your Bag, Contribution page, and Shop page first. Once confirmed, click 'Recover Original Request' again to discard the local record.��Initiate��Azure Blade��Avatar Pattern��Card Backdrop��Qingyun Jade Talisman��
+Rank Badge��Season Title��Rank #1 Title��Vanguard Title��Season Cosmetics��Duel Victory��Duel Defeat��
+Focus Fire��Seal & Control��Protect Core��Dispel��Core Breaker��Master Controller��Benevolent Healer��Iron Guardian��Clutch Comeback��Win Streak ×{0},��&Streak Ended · Stopped {0}-Win Streak��	Old Rival��	{0}W {1}L%��Nemesis · {0} {1} (Can Avenge)��Nemesis · {0} {1}��Avenge Defeat'��!Avenge Defeat · {0}W ({1}W {2}L)��Avenge Defeat · {0}W%��No valid build preset selected.��Season Seal #{0},��&Season Seal "{0}" awaiting season sync ��Season Seal "{0}" equipped!��Switch to Season Seal "{0}"��Missing Season Seal "{0}"+��%Lead Pet "{0}" awaiting Pet Slot sync��Lead Pet "{0}" not owned��Lead Pet "{0}" deployed��Deploy "{0}"V��PThis build is a skill-combo guide only. Configure core skills in the Skill Book.��
+· {0} pts��Fellow Daoist A��Fellow Daoist B,��&· {0} and {1} others in fierce battle��· Match #{0}&�� {0} matches left · Avatar Frame)��#{0} matches left · Card Background/��){0} matches left · Qingyun Jade Talisman=��7All 3 tiers of this season's display cosmetics unlocked3��-{0} Wins Reached · "Vanguard" Title Unlocked7��1Win {0} more to unlock "Vanguard" Title ({1}/{2})��Peerless Realm Reached"��Reached {0} rating threshold��{1} pts away from {0}m��gNo Pet currently deployed. You will enter Ranked Duel without a Pet—deploy one in the Pet menu first.+��%Open-tier shared rating & leaderboard!��Shared rating & leaderboard��Breaker��Guardian��Hero Preset {0}��Sunder	��Hex��	Protector��Pet Preset {0}��Scarlet-Ear Sprite��Crimson Bell��Azure Qilin��	Arena PetH��BLanded: Prior digest request may arrive late; performing full pull'��!Landed: Preparing to fetch digest3��-Digest fetch failed ({0}), retrying in {1:0}sA��;Discarded digest push not belonging to this landing requestF��@Failed to parse digest push; treating digest as unavailable: {0}0��*Digest unavailable; re-pulling all domains-��'Digest received; re-pulling all domains/��)Digest received; {0} domains require pull8��2Domain {0} consumer error handling dirty mark: {1}<��6Failed to read digest cache; treating as uncached: {0}'��!Failed to write digest cache: {0}'��!Failed to clear digest cache: {0}��
+Metal Vein��	Wood Vein��
+Water Vein��	Fire Vein��
+Earth Vein��No Vein��Mountain-Cleaving Halberd��Zixiao Thunder Array��Spirit Cauldron Ward��Azure Plume Haste��Armor Shatter��Bone-Corroding Venom��Spirit-Sealing Curse��Surging Battle Spirit��Purifying Clarity��Spirit Dispel��Vein-Severing Curse��Skyfall Peak-Split��Mystic Mirror Reflection��Ruyi Spirit Ring��Divine Dragon Guard��Sunder Pursuit��Spirit Echo��
+Skill #{0}��Shield Break��Counter-Kill��Clutch Turn��Low-HP Comeback'��!Title must be {0}-{1} characters.=��7Title cannot contain line breaks or control characters.)��#Hint can be at most {0} characters.<��6Hint cannot contain line breaks or control characters.��Invalid tag selection.'��!Select up to {0} tags per puzzle.#��Puzzle board cannot be empty.3��-Turn limit must be between {0} and {1} turns.H��BSelect a valid ally hero preset (Breaker / Controller / Guardian).%��Select a valid ally Pet preset.��Select a valid formation.5��/Ally starting HP must be between {0}% and {1}%.5��/Ally starting MP must be between {0}% and {1}%..��(Ally starting Shield cannot exceed {0}%.#��Invalid ally starting debuff.4��.Invalid Five Elements Vein core configuration.C��=Banned skills must belong to the selected hero or Pet preset..��(Enemy count must be between {0} and {1}.%��Enemy #{0} template is invalid.2��,Enemy #{0} HP must be between {1}% and {2}%.+��%Enemy #{0} Shield cannot exceed {1}%.=��7Enemy #{0} SPD modifier must be between {1}% and +{2}%.*��$Enemy #{0} starting buff is invalid.��Featured��Newest��Brain-Burners��
+My Puzzles��Solved��Metal Breaker��Wood Controller��Water Guardian��	Hero #{0}��Solo (No Pet)"��Sunder · Crimson-Ear Spirit��Hex · Crimson Bell��Guard · Azure Peak Qilin��No Formation��Formation #{0}��
+No Debuffs��Weakened (P.ATK Down)��Sundered (DEF Down)!��Mystic Venom (HP Loss/Turn)��Status #{0}��Puzzle Drill Guard��Vanguard Trooper��Mystic-Shield Sentinel��Blazing Spell Puppet ��Mystic-Water Spirit Puppet��Gale Sword Puppet��Drill Enemy #{0}��No Buffs��Fortify (All DEF Up) ��Gale (First-Strike SPD Up)��Fury (ATK & DMG Up)��Recoil (P.DMG Reflect)��	Buff #{0}��First Clear Open��Clear Rate {0}% ({1}/{2})��Myriad Grandmaster��Puzzle Master��Tactical Virtuoso��Puzzle Novice��Standard Fair Preset��No Pet��· Ban:+��%{0}T · {1}/{2} · {3} · {4} Foes{5}��Clear in {0} turns��Fair Puzzle��· Best {0}TH��B[Myriad Puzzle] "{0}" ({1}{2})—think you can crack it? {3}{4}{5}��Cleared in {0} turnsX��R[Myriad Puzzle] "{0}" {1}—dare to break this formation, Fellow Daoist? {2}{3}{4}?��9This puzzle does not exist or was deleted by its creator.6��0Only the creator can edit or delete this puzzle.M��GEach Fellow Daoist can save up to {0} puzzles. Delete an old one first.F��@Puzzle board setup is out of bounds. Please check and try again.I��CTitle or hint failed content moderation. Please edit and try again.H��BThis puzzle has not been cleared and published by its creator yet.&�� You cannot like your own puzzle.2��,Clear this puzzle yourself before liking it.C��=The solution replay for this puzzle is currently unavailable.<��6Too many requests. Please wait a moment and try again. ��Action failed (Error {0}).��Bustling��Active��Serene��Spirit Tide��Today's Hotspot��Recommended Spot��Tide Ends ~"��Mystery Merchant is here now��Spirit Tide Surging��Spirit Tide Surging ·��Ending Soon��Go Now��Next Wave In��Spirit Tide Dormant ��Bajing Isle · Pet Habitat��Immortal Spirit Avian7��1Cassia Sprite, Crimson-Ear Spirit, Budbell Sprite@��:Landuo Immortal (Rare), Crimson-Ear Spirit, Budbell Sprite#��Moon-Tide Cove · Pet Habitat��Tidal Beast9��3Scarlet-Ear Spirit, Crimson Bell, Azure Ridge QilinF��@Azure Ridge Qilin (Rare), Crimson Bell, Osmanthus Lantern Sprite&�� Jade Abyss Palace · Pet Habitat��Mystic Water SpiritA��;Azure Ridge Qilin, Osmanthus Lantern Sprite, Dewdrop Spirit:��4Moonstring Sage (Rare), Dewdrop Spirit, Crimson Bell0��*Spirit Tide Rare Beasts (High Catch Rate):��Catchable Pets:.��(Spirit Tide Rare Beasts (Available Now):��· Spirit Tide Exclusive:(��"· Spirit Tide Rare Beast Appeared��Tide Beast Hunt��Wild Pet Encounter��Unallocated
+��More��Allocation Guide��	Character��Five Elements Lore��Pending {0}��Preset 1��HP��MP��Phys ATK��	Spell ATK��Speed��Defense��Unlock New Preset��Attribute Points��Loading stats...��Auto Allocate��Reset��Confirm Allocation��Attribute Overview��Combat Stats��	Equipment3��-Gear panel not ready. Please try again later.��Core\nStats��Stat\nAlloc��Dao\nSkills��Battle\nStats@��:Pre-allocated per recommended build. Tap Confirm to apply.$��Unlock New Preset ({0} Silver)��Combat Stats · {0}��
+Attributes��Affinity��Immortal / Demon��{0} (Lv.{1})��No stat points available��Points��{0} unlocks at Lv.{1}'��!Remaining {0}: {1} (Pending: {2})��Remaining {0}: {1}��Reset ({0} Silver)8��2Unconfirmed points remain. Confirm or Reset first.��Stat module not ready ��No stat changes to submit.3��-Submitted. Waiting for server confirmation...,��&Unconfirmed stat allocations reverted.9��3Reset requested. Waiting for server confirmation...&�� Calculating recommended build...��Unlocking new preset...��Switching preset...��Daoist��Lv.{0}��Lv. —��Character Attributes��Attribute Overview��Five Elements��Cultivation Path��Allocation Presets@��:Remaining {0} <size=46.4><color=#267759>{1}</color></size>2��,Tap Confirm after allocating to save changes7��1One thought enters the Dao; Five Elements follow.g��aDrag sliders or tap +/- to allocate; tap Confirm to save. Reset reverts unconfirmed points first.��View-only during combat"��Not connected to game server��	Equipment��Passiveµ	TemporaryõConditional Relic	ĵRawŵTurnsƵGear Same-Source CapOǵICaps Gear tier only; Conditional Relics are excluded from passive totals.ȵFull Sourcesɵ
+Not syncedʵNo active bonus sources˵Live Combat Sources#̵Effective Gear Value (Capped)͵Temporary StatusεUp toϵtotalе% Max MPѵMPҵ(Base*ӵ$Unlearned · Rank 1 Shield Reference.Ե(Grants each target an independent shieldյCapacity not syncedֵ/ Direct DMG׵Single-Target Ref:صRestores target HPٵRank (Active)#ڵUnlearned · Rank 1 Reference۵Not Learned
+ܵRankݵ
+Base Stats޵RenameߵEXP —�HP�MP�Physical Attack�Spell Attack�Defense�Speed�Core Stat Alloc�Disguise�Support Effects5�/Healing Bonus increases HP restored to targets.A�;Shield Capacity Bonus increases shields applied to targets.x�rHealing and shields resolve separately; Gear caps do not limit passives or temp effects. Unknown sources show —.�Character Skills��Skill Details�Allocate�Effect Source�Skill Rules�Contribution�Total\�VSingle-piece contribution may exceed the cap; unsynced items are excluded from totals.��Rename Characterx��rRequires a Rename Card in Bag. 7-day cooldown; old name reserved for 7 days. Letters, numbers, and Han chars only. ��Enter a new character name��Confirm Rename��CancelI��CView-only in combat; stat allocation and skill training are locked. ��Syncing character stats...=��7Skill info not synced. Return to Skill Book to refresh.Q��KValues reflect synced skill data; undelivered capacities are not estimated.��Taiqing Spirit Shield��Azure Lotus Renewal��Active · Shield��Active · Heal��Main Effect��Target#��Shield Capacity / Absorb Type#��Duration / MP Cost / Cooldown��Skill Level��MP Cost / CooldownZ��TCast independently using a normal turn action; does not rely on healing or overheal./��)Overhealing does not convert to a shield.p��jRef capacity excludes Conditional Relics; targets are independent and ignore missing HP or heal reduction.}��wRef value excludes target heal mods, missing-HP caps, or Conditional Relics; sub-targets are chosen randomly by server.��Shield Capacity Bonus��Healing Bonus��View Sources��Battle Script [Y]��Attack��Spell��Capture
 ��Flee
-��Auto��Cancel Auto��Auto: ON��Recall��Cooldown��第 {0}/{1} 回合{2}��第 {0} 回合{1}��
-Battle Log��命令环[{0}]��自动三键[{0}]��角色卡[{0}]��	回合框��战斗记录键��Character Info��Pet Info��	计时环��Exit Spectate��Previous Round��Pause Replay��
-Next Round��回放倍速��回放跳过��回放回合输入��回放跳转��确认行动��	Reconnect��行动预告条��复制施放【{0}】��【复制】{0}��
-施放 {0}��使用 道具{0}��(聚火)��(溅射60%)��不可复制/免疫��
-护盾 {0}��回合战斗��匹配 PVP(1v1)V��PPVE 按现有人数立即开战；PVP 等待真人，已组队由队长发起。��取消排队��连续战斗:关��观战交流:开��── 切磋 PK ──7��1暂无场景点选目标,请输入对方玩家ID:��对方玩家ID��发起切磋��{0} 秒.��(排队中… 已等 {0} 秒 / 预计 {1}%¶PVE（{0}人 · 立即开战）'ö!匹配 PVP（{0}v{1} · 真人）6Ķ0正在同步战斗与队伍模块，请稍候…AŶ;4 人队可以打 4v4；5v5 需要 1～3 人或满 5 人。mƶg上方人数为 PVP 每方目标。PVE 按现有人数开战；PVP 等待真人，队伍一起入场。Ƕ战斗模块未就绪ȶ连续战斗:开!ɶ观战交流模块未就绪ʶ观战交流:关˶已请求取消排队…&̶ 请输入有效的目标玩家IDͶ不能挑战自己9ζ3已向玩家 {0} 发起切磋,等待对方应答…"϶高光时刻 · 点击跳转ж战报数据复盘VѶP{0} · 共 {1} 回合   |   A队 伤 {2} / 疗 {3}   VS   B队 伤 {4} / 疗 {5}Ҷ本场 MVP · {0}Ӷ暂无 MVP 数据Զ[宠],ն&击败 {0} · 暴击 {1} · 承伤 {2}ֶ
-输出 {0}׶治疗/盾 {0}ض单次峰值 {0}ٶ
-PVP 战报ڶ刷新战报C۶=保留最近 100 场 PVP 对局，点击「看回放」复盘ܶ
-√ 全部ݶ胜局޶败局߶模式：全部�配装收藏夹�暂无 PVP 战报�战报模块未就绪!�正在刷新战报列表…� · {0}连胜� · {0}连败� {0}平7�1近 {0} 场 · 胜率 {1}% · {2}胜 {3}负{4}{5}�√ 返回战报	�All�
-√ 胜局�
-√ 败局�模式：{0}0��*该场旧战报未记录公开配装摘要H�B暂无收藏配装，点击战报「看配装」即可一键收藏'�!当前筛选条件下暂无战报#�已筛选 {0} / {1} 场战报�共 {0} 场战报�(无成员快照)
-�A队
-��B队"��{0} · {1} · 共 {2} 回合��	看配装��	看回放��	无回放!��正在加载战报回放…-��'正在加载该局公开配装摘要…5��/对局 #{0} 公开脱敏配装（共 {1} 人）]��W仅展示公开阵法、五行、赛季印与出战灵宠，不含私密属性与背包��返回列表�� · 破禁化解 {0} 招K��E本局战前禁选（生效禁招 {0} 招{1} · 双方对称生效）��[A队]��[B队]/��)技能数：{0} · 幻境符印：{1} 枚��一键收藏��收藏并置顶-��'正在查看战报 #{0} 的公开配装��赛季模块未就绪��
-战报#{0}��{0}的配装'��!已提交永久置顶收藏：{0}��已提交收藏：{0}W��Q收藏夹容量：{0}/{1}（最高可扩至 {2} 槽，永久生效，零战力）��扩容+12槽 ({0}灵石)9��3已提交收藏夹扩容请求（{0} → {1} 槽）��★[置顶] *��$来源：{0} · 印#{1} · 宠：{2}��套用阵/印��已切换阵法：{0}*��$（再点一次可套用赛季印）��已套用赛季印 #{0}3��-当前阵法与赛季印已与该收藏一致��Delete3��-已请求删除收藏配装，请稍候刷新U��O配装收藏夹：{0} / {1}（上限 {2}，带★标记永久置顶防淘汰）��Details��CollapseE��?背包已满，以上道具改由邮件发放，请留意邮箱%��战斗未能完成,不计胜负��返回场景��	知道了"��上次未查看的战斗 · %��物品较多,只列出一部分"��没有奖励,也没有消耗*��$带进战斗的道具已原样放回��可以重新发起战斗	��EXP��经验  +{0}3��-银两  +{0}（本周银两已触发衰减）��银两  +{0}/��)提示  本周战斗银两已触发衰减%��角色升级  Lv.{0} → Lv.{1}��(未收到结算数据)��获得  道具{0} ×{1}��获得道具  无��消耗  道具{0} ×{1}#��战后状态  HP {0} / MP {1}��(阵亡)��(中途逃离)�� 结束 · ��{0}{1}共 {2} 回合��获得货币  无)��#战后状态  阵亡、中途逃离��战后状态  阵亡 ��战后状态  中途逃离n��h无法连接战斗服务器:网络受阻时本局由系统代为出手,服务器故障时本局会作废\��V无法连接战斗服务器,战斗若仍在进行,本回合到时由系统代为出手$��正在连接战斗服务器…��战斗结算中…!��无法连接战斗服务器	��秒��选择技能��暂无可施放技能��障碍6��0攻击／障碍／辅助三类合计施放 1 招��使用道具:��4战斗道具列表暂未接入,请输入道具表ID:·道具表ID÷选定ķ上一回合ŷPauseƷ下一回合Ƿ跳过终态ȷ跳转ɷ数据复盘ʷ认输 / 投降˷确认认输̷同意投降ͷ继续战斗η一键化劲防御Ϸ战前明牌变阵'з!观敌初阵，临场易印换宠6ѷ0（仅本场生效，不改城内默认配置）ҷ15 秒ӷ本队已锁定 0/1Է临场赛季印շ点选即提交<ַ6当前无可调整的赛季印，可直接锁定出战׷已选ط临场首发宠ٷ速 / 血优先HڷB当前无可替换备选灵宠，可直接调整赛季印并锁定	۷灵ܷ敌方初阵ݷ己方协同0޷*一点易印换宠，锁定后不可更改߷锁定出战B�<战前技能禁选（每方 3 禁 + 1 保 · 破禁化解）@�:本队禁招 0/3 · 护招 0/1 · 点选下方技能提名�	护招空�切换：点选护招�清空本方提名�禁招!�双方禁招与护招亮牌�A 队 vs B 队�战前明牌变阵中…�屏蔽�持久护盾�蓄力�状态来源��剩余回合�护盾与余次�战报回放�回放开始�战斗开始�	道友{0}�{0} · 演武制胜��{0} · 登台亮剑��重击目标��作者验题��万象残局,��&决胜煞气 ×{0} (+{1}%伤/-{2}%疗)��回合播放中…��等待开局…��等待玩家行动��等待回合结算…��等待战斗连接…��等待其他玩家…��请选择行动��回合结算中…#��请选择攻击目标(敌方)0��*宝宝只能攻击、施放技能或防御/��)召回 {0} 将消耗人物本回合行动<��6请选择可捕捉野怪，气血越低越容易成功��PVP 战斗不可逃跑M��G确认退出试炼（100% 确定离场，不消耗任何场外资产）B��<当前「禁控硬破」试炼誓约已禁用控制类技能3��-技能信息正在同步，请稍后再选择H��B请为【玄镜映法】选择敌方目标（首领不可复制）0��*【{0}】作用于自身，请确认行动!��请为【{0}】选择目标#��请输入有效的道具表ID#��请为 道具{0} 选择目标=��7已记下开启自动战斗,战斗连接建立后生效=��7已记下关闭自动战斗,战斗连接建立后生效$��已请求开启自动战斗…$��已请求关闭自动战斗…��{0} · 状态详情��蓄力中 · {0}��	未蓄力��当前无生效状态��伤害��施盾容量��物理直伤��法术直伤��直接伤害��无视防御��持续伤害��全控抵抗��
-{0} 回合��至战斗结束��护盾余量 {0:N0}��抵挡余{0}次��回生印余{0}次��持续效果余{0}次��0/{0}层（待触发）��0层（待触发）��×{0}/{1}层��×{0}层%��气血 {0}/{1}   法力 {2}/{3}��
-持久护盾：{0}��
-蓄力中：{0}��
-蓄力：未蓄力��
+��Auto��Cancel Auto��Auto: ON��Recall��Cooldown��Turn {0}/{1}{2}��Turn {0}{1}��
+Battle Log��Command Ring [{0}]��Auto Trio [{0}]��Character Card [{0}]��
+Turn Frame��Battle Log Key��Character Info��Pet Info��
+Timer Ring��Exit Spectate��Previous Round��Pause Replay��
+Next Round��Replay Speed��Skip Replay��Replay Turn Input��Jump to Turn��Confirm Action��	Reconnect��Action Preview Bar��Mirror Cast [{0}]��[Mirror] {0}��Cast {0}��Use Item {0}��(Focus Fire)��(60% Splash)��Uncopyable / Immune��
+Shield {0}��Turn-Based Combat��Match PVP (1v1)c��]PVE starts immediately with current members; PVP waits for players (leader starts for teams).��Cancel Queue��Auto-Continue: OFF��Spectator Chat: ON��── Sparring PK ──9��3No scene target selected. Enter opponent Player ID:��Opponent Player ID��Send Spar Request
+��{0}s(��"Queuing... Elapsed {0}s / Est. {1}"¶PVE ({0} Players · Instant)!öMatch PVP ({0}v{1} · Live)6Ķ0Syncing combat and party modules, please wait...RŶL4-player parties can queue 4v4; 5v5 requires 1–3 or a full 5-player party.eƶ_Numbers above show PVP team size. PVE starts as-is; PVP waits for players and enters as a team.ǶCombat module not readyȶAuto-Continue: ON%ɶSpectator Chat module not readyʶSpectator Chat: OFF˶Cancel queue requested...$̶Enter a valid target Player IDͶCannot challenge yourself;ζ5Spar request sent to Player {0}. Waiting for reply...϶Highlights · Tap to JumpжBattle Report ReviewWѶQ{0} · {1} Turns   |   Team A DMG {2} / Heal {3}   VS   Team B DMG {4} / Heal {5}ҶMatch MVP · {0}ӶNo MVP dataԶ[Pet])ն#Kills {0} · CRITs {1} · Taken {2}ֶDMG {0}׶Heal/Shield {0}ضPeak Hit {0}ٶPVP ReportsڶRefresh7۶1Keeps last 100 PVP matches. Tap Replay to review.ܶ✓ All
+ݶWins޶Losses߶	Mode: All�Saved Builds�No PVP reports�Report module not ready"�Refreshing battle reports...�· {0} Win Streak�· {0} Loss Streak
+�{0}D,�&Last {0} · WR {1}% · {2}W {3}L{4}{5}�✓ Back to Reports	�All�✓ Wins�
+✓ Losses�	Mode: {0}/��)Legacy report has no public build summaryB�<No saved builds yet. Tap View Build on a report to save one.&� No reports match current filters �Filtered {0} / {1} reports�Total {0} reports�(No member snapshot)�Team A��Team B��{0} · {1} · {2} Turns��
+View Build��Replay��	No Replay��Loading battle replay...%��Loading public build summary...+��%Match #{0} Public Build ({1} Players)h��bShows only public Formation, Five Elements, Season Seal, and active Pet (no private stats or Bag).��Back to List��· Bypassed {0}7��1Pre-Battle Bans ({0} Active Bans{1} · Symmetric)��[Team A]��[Team B](��"Skills: {0} · Illusion Seals: {1}��
+Quick Save��
+Save & Pin-��'Viewing public loadout from Report #{0}��Season module not ready��Report #{0}��{0}'s Loadout*��$Submitted permanent pinned save: {0}��Submitted save: {0}8��2Saved Slots: {0}/{1} (Max {2}, permanent, 0 Power)#��+12 Slots ({0} Spirit Stones)2��,Slot expansion requested ({0} → {1} slots)��★[Pinned]*��$Source: {0} · Seal #{1} · Pet: {2}��Apply Form/Seal��Formation switched: {0}&�� (Tap again to apply Season Seal)��Applied Season Seal #{0}A��;Current Formation and Season Seal already match this preset��Delete0��*Removal requested. Please refresh shortly.G��ALoadout Vault: {0} / {1} (Max {2}; ★ pinned items never expire)��Details��CollapseD��>Bag full. Above items sent via Mail—please check your inbox.1��+Battle incomplete; no win or loss recorded.��Return to Scene��Got It��Unviewed Battle ·5��/Too many items; only part of the list is shown..��(No rewards earned and no items consumed.:��4Items brought into battle have been returned intact.!��You may start a new battle.	��EXP��	EXP  +{0}/��)Silver  +{0} (Weekly Silver decay active)��Silver  +{0}0��*Tip: Weekly battle Silver decay is active.!��Level Up  Lv.{0} → Lv.{1}#��(No settlement data received)��Obtained  Item {0} ×{1}��Items Obtained  None��Consumed  Item {0} ×{1}"��Post-Battle  HP {0} / MP {1}��
+(Defeated)��(Fled)��Ended ·��{0}{1}{2} Turns Total��Currency Earned  None!��Post-Battle  Defeated, Fled��Post-Battle  Defeated��Post-Battle  Fledh��bCannot reach battle server: System acts for you on network lag; match is voided on server failure.h��bCannot reach battle server. If the battle continues, the system will act when the turn timer ends.$��Connecting to battle server...��Settling battle...%��Cannot connect to battle server��s��Select Skill��No skills available��Control:��4Cast 1 skill total across Attack / Control / Support��Use Item8��2Battle item list unavailable. Enter Item Table ID:·Item Table ID÷Confirmķ	Prev TurnŷPauseƷ	Next TurnǷSkip to End
+ȷJumpɷBattle Statsʷ	Surrender˷Confirm Surrender̷Agree to SurrenderͷKeep FightingηQuick GuardϷPre-Battle Swap/з)Scout enemy lineup and swap Seals or Pets1ѷ+(This battle only; city defaults unchanged)	ҷ15sӷTeam Locked 0/1ԷTactical Season SealշTap to apply5ַ/No adjustable Season Seals; lock in when ready.׷SelectedطStarter PetٷSPD / HP Priority?ڷ9No backup Pets available; adjust Season Seal and lock in.	۷PetܷEnemy LineupݷAlly Synergy4޷.Tap to swap Seal or Pet; locked once confirmed߷Lock In:�4Pre-Battle Ban/Protect (3 Bans + 1 Protect per side)=�7Bans 0/3 · Protect 0/1 · Tap skills below to nominate�
+No Protect�Mode: Pick Protect�Clear Picks	�Ban�Ban & Protect Reveal�Team A vs Team B$�Adjusting pre-battle lineup...�Block�Persistent Shield�Charge�Source��
+Turns Left�Shield & Charges�Battle Replay�Replay Start�Battle Start�Fellow Daoist {0}�{0} · Tactical Victory��{0} · Enters the Arena��Focus Target��Author Verify��Myriad Puzzles0��*Overtime Fury ×{0} (+{1}% DMG/-{2}% Heal)��Playing turn...��Waiting to start...��Awaiting player action!��Awaiting turn resolution... ��Waiting for battle link..."��Waiting for other players...��Choose an action��Resolving turn...��Select an enemy target1��+Pets can only Attack, Cast Skill, or Defend2��,Recalling {0} consumes your character's turn=��7Select a capturable beast; lower HP boosts success rate"��Cannot flee from PVP battlesC��=Confirm Trial exit (guaranteed exit, costs no outside assets)=��7Current "No-Control" Trial Oath disables Control skills%��Syncing skill data, please waitD��>Select an enemy target for [Mirror Reflection] (Bosses exempt))��#[{0}] targets self. Confirm action?��Select a target for [{0}]!��Enter a valid Item Table ID"��Select a target for Item {0}5��/Auto-Battle ON queued; activates once connected6��0Auto-Battle OFF queued; activates once connected��Enabling Auto-Battle...��Disabling Auto-Battle...��{0} · Status Details��Charging · {0}��Not Charging��No active effects��Attack��
+Shield Cap��Direct Phys DMG��Direct Magic DMG��
+Direct DMG��
+Ignore DEF	��DoT��All-Control RES��	{0} Turns��Until Battle Ends��Shield Left {0:N0}��{0} Blocks Left��Revive Seal: {0} Left��{0} Ticks Left��0/{0} Stacks (Pending)��0 Stacks (Pending)��×{0}/{1} Stacks��×{0} Stacks��HP {0}/{1}   MP {2}/{3}��\nPersistent Shield: {0}��\nCharging: {0}��\nCharge: Idle��\n\nNo active effects��{0} Turns Left��Until Battle Ends��Bosses Cannot Be Copied��
+Focus 100%��
+Splash 60%��	· Replay��	· Result��— Turn {0} —��
+Backup Pet%��{0} summons {1} onto the field!?��9(Action window {0:0.0}s left, anim {1:0.0}s → {2:0.0}x)B��<(Action window too short; skipping animation to final state)��Continue��
+Wild Beast��Monster {0} ��No Attack skills available!��No Control skills available!��No Support skills available��Banned��Oath-Locked��	Last Turn¸Select target to castø{0} · {1} · {2:0.#}% MPĸPassive · ConditionalŸCD {0} TurnsƸLow MPǸDisabled by ControlȸSealed (Spirit)ɸSealed (Magic)ʸSealed (Physical)˸Pending: {0}3̸-You have fallen. Waiting for battle to end...!͸You have fled the battle...3θ-Auto-Battle active. Tap "Cancel Auto" to stop-ϸ'Action submitted. Waiting for others...?и9Choosing action for {0} · Tap your Hero or Pet to switch.Ѹ(· Pet can Attack, cast Skill, or DefendҸ· Cannot Flee in PVPӸMuted(Ը"Tap target to send "{0}" team pingո	Enemy {0}ָAlly {0}#׸Pre-battle Ban & Formation…ظSPD {0}  HP {1}ٸ[Player]ڸInitial lineup syncing...2۸,Locked. Choices cannot be changed this match+ܸ%Formation locked. Waiting to start…ݸSyncing selection…'޸!Locked · Waiting for opponent…߸
+Locking… �Pre-battle Ban & Formation�Pre-battle Skill Ban�Empty�Select Protect�· Protect {0}/12�,[Protect Mode: Tap a skill below to protect])�#Tap a skill below to nominate a ban+�%Team Bans Active {0}/{1}{2} · Locked/�)Team Bans {0}/{1}{2} (You {3}/{4}) · {5}�Back: Select Bans�×{0}/Prot {1}�Prot {0}:�4Max {0} nominations. Deselect a chosen skill to swap6��0Ban Broken! Both sides' Bans & Protects revealed6�0Mutual Ban! Both sides' Bans & Protects revealed�Ban Broken ×{0}�Mutual Ban ×{0}�{0} Active Bans�Team A vs Team B
+{0}�
+Not Banned��{0}
+[Broken]��{0}
+[Mutual]��Unprotected��{0}
+[Broke Ban]��{0}
+[Protected]
+��Self��No Pet Deployed��Locked��	Adjusting��Team Locked {0}/{1}��Team info syncing...��No Seal��Vanguard Seal��Arcane Breaker Seal��Bulwark Seal��Vitality Support Seal��	Seal #{0}��P.ATK Shield Break��M.ATK Shield Break��
+Anti-Burst��Defend MP Regen&�� ⚠ Targeted · Quick Ward ({0})'��!⚠ Targeted · Quick Ward Defend��Surrender · Voting=��7Agreed to surrender ({0}/{1}). Waiting for teammates…��yTeammate called Surrender Vote · Agreed {0}/{1}
+Teammates idle for 2 rounds are excluded · You can still act this round��Surrender unlocks R{0}��Cooldown (R{0})��Summon Used 0/1��Summon unlocks R{0}��Summoning…��Battle Summon 1/1��Pet #{0}��Lv.{0} · SPD {1}P��JConfirm graceful concede? Settled as a normal defeat with no flee penalty.W��QStart surrender vote? Requires all active teammates (idle for 2 rounds excluded).��Spectating · {0} Viewers��
+Spectating��Exit Replay)��#Enter a valid round number (from 1)%��· Pet recallable in {0} rounds��
+Nice read!��Save the Pet!��Clutch comeback!��Play it safe!��Spectator Chat��Spectator Chat (Public)��
+Mute Match0��*Say something to everyone (≤60 chars)…
+��Send!��Silent Spectate · Chat OffH��BSpectator chat is disabled for this match. You can still spectate.W��QSpectator chat muted locally for this match (affects only you; re-enable anytime)��Spectator Chat · Muted��Spectator Chat ({0})��Unmute"��Spectator Chat (Match Ended)0��*Spectator Chat (Public · No Team Private)l��fPublic spectator chat is open (team tactic channels stay private). Tap a quick phrase or type to chat.)��#Match ended. Spectator chat closed.��
+Sending…��Chat cooldown: {0}sG��AMuted locally · Tap "Unmute" at top right to resume auto-refresh>��8Public Room Chat · Visible to both teams and spectators��Battle��Reports&�� Match found. Preparing battle...��Team matching ended.%��Pre-battle Open Formation (15s)��Battle Start!"��Reconnected to battle server.��(Opponent accepted. Battle starting soon.%��Duel was declined or timed out.��
+Error: {0}7��1Surrender vote failed (can retry after Round {0})��Entering spectate…��Spectate: {0})��#Cannot watch replay while in battle¹Paused · Round {0} / {1}"ùReplaying · Round {0} / {1}GĹATap "Prev Round" or enter a round to replay, or tap "Exit Replay"LŹFRead-only Replay · Supports round jump, pause, speed, and skip to end(ƹ"Battle Replay · {0} · {1} Rounds&ǹ Reconnecting to battle server…ȹRestoring battle…ɹReconnect BattleʹConnecting to battle…˹Return to Battle̹[Mob]͹[DEF]ι[Down]Ϲ[Fled]й({0}R)	ѹEVAҹCRIT-ӹHoned Edge +20%ԹSplashչRandom SpectateֹRefresh׹Spectator Chat: ON]عWSpectating still allowed when off; only disables spectator chat (effective next battle)&ٹ No battles available to spectateڹSpectate module not ready۹Refreshing list…1ܹ+{0} matches total. Tap an entry to spectateݹ	[Tourney]޹	[Chat ON]߹[Silent]*�$Spectator Chat: ON (Tap to turn off)7�1Spectator Chat: OFF (Spectate OK, tap to turn on)d�^Allows spectator chat in your public matches (PVP requires all players; effective next battle)W�QChat Disabled: Others can still spectate without chatting (effective next battle)�Tianyong Duel Arena�Just Started�{0} min elapsed�(No Players)�Formation: {0} vs {1}R�LFive-Element Stratagem · Stage {0}/{1} ({2}) · [{3} Vein] · {4} StratagemB�<Five-Element Illusion · Floor {0} · [{1} Vein] · {2} Seal�Puzzle Core ·�Match Ban ·��Sparring Hall ·�Trial Oath ·[�U★ Player-Pet Elemental Synergy Triggered · DMG / Heal / Shield +10% this round ★�Phase 2 · Final Stand�Bajing Island · Roaming"�Jade Abyss Palace · Roaming�Moon-Tide Bay · Roaming ��Phase 2 · Showdown Stance��Phase 1-��'Vulnerability +{0}% (until end of R{1}) ��Charge {0}/3 (Dispellable)��P.DEF Link Array��M.DEF Link Array*��${0} · {1} rounds left (Dispellable)%��Rising Battle Fury · Stack {0};��5"Rising Battle Fury" activates next round (Round {0}).��(DMG +{0}% · Healing & New Shields -{1}%2��,DMG +10%/round · Healing & New Shields -10%%��Weekly Environment · {0} ({1})"��Physical Surge · P.DMG +15% ��Arcane Surge · M.DMG +15%!��Must Protect · {0} {1}/{2}��Must Protect ·D��>Pet Action: Cast 1 skill total from Attack / Control / Support��Boss Trial · Prep,��&Shared with existing 10/15 reward pool3��-{0} · Shared with existing 10/15 reward pool5��/Weekly Boss Trial Element Affix · [{0}]  ({1})+��%Bonus: {0}  |  Test: {1}  |  Rec: {2}`��ZRead mechanics first, then pick counters. Solo brings deployed Pet; parties need not be 5.1��+Five-Element Trial Journal · {0} Claimable��Counter Tip"��Hard +{0} · Exclusive Badge��Hard +{0} · Locked��Normal +��Hard +��	· Locked&�� Hard difficulty not yet unlocked��Syncing party status��Leader must start Trial-��'Start battle now with {0} party members)��#Start solo battle with deployed Pet��Party info syncing��You are Leader��Ask Leader to start.��(Party {0}/{1} · No full 5 needed · {2}��Solo · Ready to enterp��jTwin Guardians (Hard only): Shares 15-mat cap with Hard Solo; unlocks Trial Journal "Twin Breakers" badge.j��dHard Win: Base 10 + Hard Bound Bonus 5 (incl. up to 1 tradable); all party members must unlock Hard.@��:Normal Win: Base material rewards, incl. up to 1 tradable.k��eTreasure Pavilion · Tradable mats circulate among players without using the permanent 660 free quota��Five-Element Modes��Lv.1 · EXP 0/1006��0Syncing exploration mats · Syncing season seals��Overview��Points +{0}��Materials {0}��Materials Syncing��Keen Seal Syncing��WardrobeW��QChibi Daoist outfits & style preview. Direct top-up purchase unavailable in Beta.��Convenience����Offline auto-play & 7 shared 3-in-1 Loadouts (Gear/Tactics/Stats): 2 free forever + 1 at Lv.85 + 2 via Lite Pass + per-slot rental. Locked, never deleted on expiry; 0 power bonus.��Material Market����Tradable crafting materials & Refining Stones for player trade; bound items are personal only. Trading won't use your 660 permanent free quota; no top-up in Beta."��Five Elements Tales · Modes��Material Reward Progress��Syncing��Claim��No Season Progress
+��Duel��Data Unavailable��
+Boss Trial,��&1–5 Players · Learn Mechanics First��Enter��Hero & Pet Arena%��Real Progression · Ranked Duel��S1 Rotation(��"Free Heroes & Pets · Casual Modes��Gear / Pets'��!Growth & Loadouts · Play Anytime��Five Elements Mirage)��#6-Stage Roguelite · Resume Anytime��Formations & Spar.��(Five Elements Formations · Spar Anytimeº
+Formationsú	Spar Hall+ĺ%Cosmetics & Convenience (All 0 Power)źTradableƺBound?Ǻ9Auto-Play Active · Shared Loadouts {0}/7 · Phase II {1}?Ⱥ9Offline Auto-Play +2 Loadouts ({0}/7) + Phase II Tradable,ɺ&Syncing Lite Pass · 7 Shared Loadoutsʺ0 Power Sale
+˺View̺Incl. {0} TradableͺBasic
+κPlus#ϺMastery Rollover Pool {0}/{1}1к+Perm. First Set {0}/{1} · Tradable {2}/{3}ѺSelect & Claim'Һ!{0} · Season Seal +{1} ({2}/{3})=Ӻ7{0} · Season Seal Maxed ({1}/{2}), Switch Free Anytime=Ժ7Permanently unlocked this season's 0-stat Badge & Title-պ'Permanently unlocked 0-stat Title "{0}"5ֺ/Past Recall · Permanently unlocked "{0}" Badge5׺/Past Recall · Permanently unlocked "{0}" ({1})'غ!Past Recall · {0} +{1} ({2}/{3})ٺView Season SealںMatch Highlights:ۺMatch Review: {0}ܺ[{0}] Review: {1}ݺNext Move Tip:%޺Spar Hall · Custom Match Rulesiߺc0 Rank Points · 0 Potion Cost · Full HP/MP. Customize Fair Templates, P/M Shift, No-CC & Spectate�Target Daoist ID:+�%Enter online Fellow Daoist numeric ID�Fair 3×3 Free Template*�$P/M Shift (Alternates every 2 turns)(�"No-CC Duel (Pure Damage & Sustain)�Allow Public Spectating7�1Pre-Match 3-Ban 1-Protect (Disable Fair Template)0�*Pre-Match 3-Ban 1-Protect (25s Blind Pick)G�ADisable "Fair 3×3 Free Template" first to enable 3-Ban 1-Protect�Turn Limit:�8-Turn Blitz�12 Turns�20 Turns��My Hero Preset:�My Pet Preset:�Current Match Rules:�Send Custom Spar Invite
+�[ON]�[OFF]3�-Enter a valid online Fellow Daoist numeric ID+��%Cannot send a spar invite to yourself2��,Custom spar invite sent to Fellow Daoist {0}��Rankings��
+Season Log��Jade Talismans & Titles��Featured Matches2��,Select Match Size · Availability per Server!��Syncing Ranked Duel Tier...0��*Complete 1 valid match to reveal your rank=��7Ranked Duel · Real Stats · {0}/12 Valid Matches ({1})��No Pet Deployed=��7\nDeploy 1 Pet before entering Ranked Hero & Pet Arena.��
+Deploy Pet��Enter Solo Anyway��Cancel��Gear Syncing ��Hero Gear · None Equipped*��${0} Equipped · Avg Enhance +{1:0.0}��Deployed Pet Syncing,��&No Pet Deployed · 1 Fewer Action Unit��Deployed Pet ·��Season Seal ·��Season Seal · {0} | {1}��Deploy��· Rating Range ±{0}+��%Canceling matchmaking, please wait...(��"Matchmaking · Waited {0} / {1}{2}j��dSelect an open size to queue; after 120s, you may switch to Solo Boss Trial anytime (no bots added).J��DNot enough players. Keep waiting or cancel to enter Solo Boss Trial.��Keep Waiting��Canceling queue...��Cancel & Solo TrialF��@Cancel queue anytime, or tap "Cancel & Solo Trial" on the right.x��r5 Arena sizes open dynamically per server: Core 1v1/3v3/5v5, Special 2v2/4v4; teams skip free preset confirmation.'��!Adjust Party (Solo or Full Party)��Cancel Match��
+Find Match��S1 Rotation · Arcaden��hWeek {0} · Free Heroes & Pets are Arcade-only and excluded from Ranked Duel; neither mode affects Rank.b��\Free Heroes & Pets are Arcade-only and excluded from Ranked Duel; neither mode affects Rank.��{0}v{1} Only��PVE · 1–5 Players��Open This Week��Off-Rotation,��&Beta access subject to server scheduleA��;Free 3×3 Hero & Pet Presets (4 Full Skills) · Arcade Only��Hide Skill Details��View 6 Preset Skills"��Escort Rescue · Start Trial��P/M Shift 5v5 · Queue��Hero · Pick 1 of 3��Pet · Pick 1 of 3��	AvailableF��@Syncing free presets. View 4-skill details and enter once ready.��Hero [{0}] Skills: {1}��Hero Skills Syncing��Pet [{0}] Skills: {1}��Pet Skills Syncing3��-Canceling P/M Shift 5v5 queue, please wait...0��*P/M Shift 5v5 Queue · Waited {0} / {1}{2}��Canceling...5��/S1 Arcade · 6 Free Hero/Pet Presets (4 Skills)"��Syncing preset skill data...P��J{0} ({1}) · Fixed 4-Skill Build (Arcade only; Ranked uses your own stats)��
+Pet Preset��Hero Preset"��{0} · 4-Skill Details ({1})*��${0} · For Escort Rescue & P/M Shift*��$Target: {0} · CD {1} · MP {2:0.#}%��Skill ID: {0}��Skill Data Missing��Skill��Physical��No Skills Configured1��+Five Elements Formation · Hero-Pet Synergy)��#10-Season Honor Wall · Past Recall��{0} · Season Seal"��Season Seal · Trial Journal»
+Honor Wallû
+FormationsĻTrial Journal!ŻSyncing Season Seal data...ƻSyncing Season Seal...ǻRefresh SeasonȻNo Active SeasonɻHP Bonus  +{0} (Max +{1}) ʻDEF Bonus  +{0} (Max +{1})8˻2──  Excludes SPD, CRIT & Control Stats  ──7̻1Perm. Title "{0}" Unlocked (0 Stats · {1} Total)/ͻ)Max Level grants Perm. 0-Stat Title "{0}"λWeek {0} · {1}6ϻ0Weekly Symmetrical Rule: Standard Balanced Matchл{0} ★This WeekѻEquippedһQuick EquipXӻRPerm. Season Badges & Titles ({0}/{1} Unlocked · 0 Combat Stats · Never Expires)Ի"{0}" UnlockedջProgress {0}/{1}qֻkUnlocked {0}/{1} Perm. Badges & Titles (Honor-only, 0 Combat Stats, Never Expires, Earned via Free Matches)׻Manual Targetػ
+Auto-QueueBٻ<Post-Max Free Recall Target: S{0} {1} "{2}" ({3}/{4} · {5})3ڻ-All 10 Season Commemorative Badges collected!`ۻZAfter reaching 12/12, Ranked Duels & Boss Trials auto-progress locked past badges for freeܻReset to AutoݻTitle "{0}"޻Perm. Unlocked߻Current Season�Recall Target�Past Locked�Progress {0} / {1} �Perm. Unlocked (Permanent)�Earned Free This Season�Recalling (Manual)�Recalling (Auto)�Set Recall Target�Free Out-of-Combat Switch/�)Cannot switch or catch up Season Seal now�{0} Balance: {1:N0}�Catch Up +1 ({0} {1})&� Fill Remaining {0} Pts ({1} {2})E��?This season progresses free only via Ranked Duels & Boss Trials�Season Free Skill PreviewE�?Season Maxed · Free matches auto-recall "{0} · {1}" ({2}/{3})b�\Season complete · Permanently unlocked 0-stat title "{0}"; switch Season Seals free anytime7�1Season complete; switch Season Seals free anytime�10-Season Honor Wall�Equipped��Switch,��&{0} Free Seasonal Skills (Auto-Active)`��ZFree & auto-active for all · Scales with level · No Silver cost · Rotates at season end��Skill Preview ▾��{0} Free Seasonal Skills`��Z✓ Free & Auto-Active    ✓ Scales w/ Level    ✓ No Silver Cost    ✓ Season Rotation��Open Skill Book@��:Free Seasonal Skills ({0} Total · Scales Auto with Level)��Season Seals ▴��View in Skill Book��Season Free��Unlocks Lv.{0}!��Auto-Active · Tier {0}/{1}��Locked (Req. Lv.{0})��Spirit Stone Catch-Up��Cost: {0:N0} {1}N��HPaid catch-up shares the same cap as free play; unavailable at max level1��+Insufficient {0} (Have {1:N0}, Need {2:N0})��Confirm��Syncing Trial Journal...��Refresh Journal.��(Lit {0}/{1} · Claimable Milestones: {2}4��.Open Full 3-Vol. Trial Journal & Artifact Shop��Claimed��
+Incomplete@��:War Seals {0}/{1} · Bound Sand {2} · Rubbing Tickets {3}��Claim Milestone
+��Prev
+��Next����5-Formation Cycle (+5% Direct DMG): Sky Cover (Metal) -> Earth Bear (Earth) -> Wind Rise (Wood) -> Cloud Hang (Water) -> Tiger Wing (Fire) -> Sky Cover (Metal) · Free switch for all��No Formation��Remove Formation��Active��Tap Outer Ring to Set��{0} Formation��Set Free3��-Five-Element Mirage · Roguelite Secret Realm-��'Syncing Five-Element Mirage progress...��Mirage status unavailable��Refresh Status��In Fair 3×3 Trial��In Personal Build Run��Start Free Anytime��	{0} Turns��Not ClearedP��JWeekly 1st Clear {0}/{1} · {2} · Vein: [{3}] · Best Self:{4} / Fair:{5}X��RAuto-saved anytime · Active runs persist across weeks · Stratagems reset on exitF��@6-Stage Branching Realm · Stage {0}/{1} ({2}) · {3} Turns Useds��m6-Stage Route Preview (Stage 2 & 4 Choice: Risky Elite for Spirit/Immortal Stratagem vs. Safe Encounter/Rest)��Stage 1��Normal Intro��2-Top: Elite��2-Bot: Event��Stage 3��
+Vein Trial��4-Top: Elite��4-Bot: Rest��Stage 5��Peril Elite��Stage 6��Pick {0})��#★ {0} Resonance "{1}" Active: {2}��	Run Mode:��My Build (Real Stats)"��Fair 3×3 Trial (Lv.1 Equal)��Hero Fair Preset:��Pet Fair Preset:X��RFormation: {0} · Auto full HP/MP on entry, no bag items used, auto-saved anytime.(��"Start Fair Trial Free ({0} × {1})*��$Start New Mirage Run Free (6 Stages);��5Inscribed Stratagems ({0}) · Fair Preset: {1} × {2}2��,Inscribed Stratagems ({0}) · Formation: {1}|��vClear Stage 1 to pick 1 of 3 mechanic-altering Five-Element Stratagems; collect 3 of one element to trigger Resonance!��{0} · {1} {2}D��>Pick 1 of 3 Five-Element Stratagems in the pop-up to continue!8��2Make your choice in the Secret Realm event pop-up!4��.Right: Enter Encounter (Battle-Free Stratagem)7��1Right: Enter Rest (Upgrade / Same-Element Search)8¼2Left: Challenge Elite (Guaranteed Spirit/Immortal)"üAbandon Run (Keep 1st Clear)-ļ'Challenge Stage {0} · {1} (Full HP/MP),ż&Weekly Speedrun Board (Separate Modes)ƼMy Build Top 20ǼFair Trial Top 20VȼPNo Fair Trial entries this week. Pick any 3×3 preset and clear Stage 1 to rank!;ɼ5No My Build entries this week. Clear Stage 1 to rank!ʼClear · {0}T˼Stage {0}/{1}9̼3Stage 2 · Realm Encounter (Pick 1 of 2, No Battle)2ͼ,Stage 4 · Realm Rest (Pick 1 of 2 Upgrades)-μ'Dao Affinity · Direct Spirit Stratagem�ϼ�Gain 1 unowned Spirit-grade Five-Element Stratagem now and advance to Stage 3.\n\nGreat for steady speedups and single-card power.мChoose Dao Affinity+Ѽ%Elemental Insight · Free 1-of-3 Pick�Ҽ�Reveal 3 unowned Five-Element Stratagems, pick 1 to equip, and advance to Stage 3.\n\nIdeal for targeting key build pieces and Resonance.ӼChoose Elemental Insight.Լ(Stratagem Temper · Same-Element UpgradeuռoUpgrade 1 owned Mortal or Spirit Stratagem to a higher unowned tier of the same element and advance to Stage 5.VּPNo upgradeable Mortal/Spirit Stratagems; choose Same-Source Search on the right.׼{0} ({1} · {2})ؼConfirm Upgrade.ټ(Same-Source Search · Complete Resonance�ڼ�Reveal 3 Stratagems tailored to your most-held element (up to 2 guaranteed unowned matches) to complete a 3-piece Resonance!\n\nۼOpen Same-Source Search<ܼ6Stage {0} Victory · Pick 1 Stratagem (Resets on Exit)ݼ
+{0} · {1}޼SelectU߼OAll Stratagems apply only to this run. Progress auto-saves if you exit anytime.�	Next Wave�Heavy Strike Canceled�Heavy Strike Resolved�(Demo)�Rules*�$Spring Joy Beast · Event Mythic Pet0�*{0} Total Wins for Pet\n(No Tiered Chests)�
+Claim Mats�View Pet�Event Rules�Hero Outfit�How to Play�Back to Event��
+View Event+�%Entered the Festival Beast Challenge!C�=Obtained Spring Joy Beast (ID {0}), placed in the bonus slot!�
+Active Pet
+�Hero3�-Failed to load favorites; please re-favorite.3�-Favorites full; remove invalid entries first.B��<Failed to save favorites; changes apply to this window only.��Idle Monthly Card%��Auto-City on Leave/Disband: Off��Set Auto Script*��$Party Dungeon Script: Default Skills-��'Monthly Card · 30d (300 Spirit Stones)/��)Season Card · 90d (780 Stones, Save 120)��Activate��Offline Auto-Play Summary��
+Set Script��Claim & CloseH��BOffline Auto Duration: {0} (Actual settled rewards only, no bonus)&�� Battles Completed: {0} (Won {1})��EXP Gained: +{0}��Silver Gained: +{0}��Items Obtained: {0}(��"Party Dungeon Script: Disconnected&�� Party Dungeon Script: Loading...5��/Party Dungeon Script: Click right to view & set6��0Party Dungeon Script: Default (No custom script)+��%Party Dungeon Script: Official · {0})��#Party Dungeon Script: Official #{0})��#Party Dungeon Script: Custom · {0}'��!Party Dungeon Script: Custom #{0}(��"{0} {1}/{2} Days (Max {3}d) · {4}1��+{0} {1}/{2} Days, stackable up to {3}d left��Owned {0}: {1}��Monthly Card%��{0} · {1}d ({2} Spirit Stones)��Season Card��Renew��{0}...��Confirm {0} ({1} {2})��
+{0} ({1}d)��Saving auto settings...$��Auto-City on Leave/Disband: On%��Auto-City on Leave/Disband: Off#��Checking Idle Monthly Card...��In Use��In Trial��Owned��Unlocked via Play��1-Hr Free Trial��Unowned��Series Seal��City Jubilee:��4Tap to claim Bound Silver packet (Weekly cap: 3,000)��Claim Silver
+��Gift��City Jubilee:��Tianyong Spirit Lantern��Victory Fireworks��Immortal Tea Feast��Gift Friend��Gift to Friend��Recipient ID:/��)Enter Role ID (digits) of a 7+ day friend��Confirm Gift%��{0} launched "{1}" in the city!+��%Claimed Bound Silver (Weekly {0}/{1})3��-Claim {0} Bound Silver/event (Weekly {1}/{2})��Claimed��Gift to Friend · {0}F��@Costs Paid Spirit Stones: {0} (Never uses Bound Spirit Stones)\nP��JRules: Only friends for 7+ days with no mutual blocks; max 5 gifts/week;\nu��oRecipient gets a bound permanent outfit or Collector Pass; Spirit Stones refund automatically if already owned.=��7Please enter a valid friend Role ID (positive integer).	��VFX��Flair��< Back to List��Transmog��Resync��No preview available��Current Pet��Switch Pet >��Scope!��Applies to current Pet only��Compare Original½DisguiseýWardrobeĽPet IllusionŽ	Skill VFXƽFlair DecorǽLooks & LoreȽSyncing Wardrobe looks...ɽWardrobe sync failedʽWaiting to sync look data!˽No Pet Illusions to display̽No Flair Decor to displayͽNo Skill VFX to displayνNo Pet IllusionsϽNo Flair DecorнNo Skill VFXѽNo preview itemsҽ
+Decor SlotӽFilter Slot >ԽSwitch Slot ><ս6Underfoot array sigil in all turn battles & spectating1ֽ+Arena & Tournament entry and victory banner'׽!World & channel chat bubble frame9ؽ3Battle report & Tactical Puzzle share card backdrop)ٽ#Cosmetic Flair Decor only (0 Power)%ڽ{0}\nSystem Default Flair Style۽Switch Slot1ܽ+Applies only to current Pet of this species'ݽ!{0}\nPet look preview unavailable޽Comparing Original߽View Illusion�Applicable Skill�Filter Skill >�All Skills >$�Applies to matching skill only�
+Replay VFX#�Skill VFX preview unavailable�No Art���Owned looks can be switched freely anytime. Unowned eligible looks unlock permanently with 1 Appearance Card (keeps original look), or enjoy a free 1h trial.�Available Looks?�9No portrait available\nBackground & story remain readable�Restore Original�Select Character Look�
+Background��
+Read Story"�Appearance Cards  Owned: —P�JUse 1 Card to unlock permanently (keeps original; switch owned looks free)�	Shop ¥10!�Beta Preview\nTop-up Closed�Free 1h Trial$�Unlock Permanent Look (1 Card)��Confirm Disguise��No Portrait��Maybe Later��Confirm Switch��Not Enough Cards"��Official Shop · ¥10 / Card��Owned in Bag: 0g��aNo Appearance Cards in Bag. Visit the Official Shop to purchase and permanently unlock new looks.��
+Go to Shop
+��Back
+��Skip��Finish & Return��Loading look...��Failed to load look#��Wardrobe · Collected {0}/{1};��5Free trial active. Will revert to [{0}] when expired."��Status: Equipped (Permanent)+��%Status: Owned (Switch freely anytime)M��GStatus: Locked (Mode unlock; Light Pass trials left this week: {0}/{1})4��.Status: Locked (Mode/Event unlock; trial used)A��;Status: Locked (Mode/Event unlock; 1h free trial available)K��EStatus: Locked (Light Pass trials left: {0}/{1}, or unlock with Card)?��9Status: Locked (Trial used; unlock permanently with Card)C��=Status: Locked (1h free trial / Unlock permanently with Card)��No Biography��No looks to display��Price syncing..."��Appearance Cards  Owned: {0}O��IUse {0} Card(s) to unlock permanently (keeps original; switch owned free)��Buy {0}��In Use��Owned (Free Switch)��Free Trial Active��Pass Trial ({0}/{1})��
+Trial Used��Processing...��Switch Free��Mode Unlock��Unlock & Equip ({0} Card)��Original · {0}��New Look · {0}J��DSpend {0} [Appearance Card] to permanently unlock and equip [{1}].\nb��\Your original look [{0}] remains in your Wardrobe and can be switched back anytime for free.!��Official Shop · {0} / Card��Owned in Bag: {0}��[Background] {0}��Background · {0}��Series · {0}��\nLook asset unavailable��Trial {0} · {1} left��Trial · {0} left��Trial · {0} left��Trial · Left��Back to Looks��Reload Look��Failed to load look\n��	View Look��Read Bio��	Short Bio��	Past Tale4��.Character Profiles · Open Bio & Story Reading��Return to Previous��Read Bio First��· Read��
+Series 0/0��Locked��Collect All to Unlock��15% Off Complete��Series {0}/{1}��{0} {1}/{2} Seals��{0} · Collected {1}/{2}C��=Series cosmetic seal lit! Reread the Anthology story anytime.`��ZComplete this series to light its seal & unlock the Anthology story (cosmetic collection).��Completing..."��Confirm · {0} Spirit Stones��	Anthology��Anthology · {0}��Complete to Unlock {0}¾· Series Seal "{0}"(þ"{0}{1} · Cosmetic Lore Collection/ľ)[{0}] Complete! All characters collected.ž[Series Info] {0}ƾEight Friends of GuiyuanCǾ=Following a team right now. Leave follow mode to travel solo.6Ⱦ0Heading to Guiyuan City · {0} to visit "{1}"...!ɾ[{0} · Duo Easter Egg] {1}=ʾ7Matchmaking module not ready. Please try again shortly.M˾GCopied Jianghu Calling Card to clipboard! Share it with Fellow Daoists!̾
+Journey ·;Guiyuan Wanderer!ξGuiyuan City · Local TalesϾ	Auto-PathоGuiyuan City · {0}#ѾLocation: Guiyuan City · {0}ҾCurrent Look-Ӿ'* Character Interaction (Equipped: {0})IԾCGuiyuan Tales (Equip or trial different looks for unique dialogues)}վw[Qi Wenfeng · Sparring Ground] 0-cost training dummies (2 tiers) + Turn Tactical Puzzles (3 stages, free 3x3 presets).m־g[Gu Qingya / Wen Banxia / Zhou Xingzhou] 3 timeless Guiyuan Tales & 3 field Errands. Zero daily chores.�׾[Mo Tingfeng · Bridge Teahouse] Draw Spirit Tide Five-Element Fortunes (cosmetic), create Calling Cards & set Companion Pacts._ؾYTip: Tap any Guiyuan City resident below to visit, or use quick buttons to open features.پDummies (2)ھOfficial Puzzles (3)۾Puzzle WorkshopܾPuzzle: Free PresetݾPuzzle: Own RosterV޾PDummies test your real build; Puzzle Workshop supports fair player-made puzzles.߾[Free Test]�[Cleared · {0}]�[Uncleared]�
+Test Build�Preset Solve�	Own Solve�[Reached · {0}]�[Timeless Tale]�Battle (Own)!�Free Preset (Skip Dialogue)�
+Read Intro�Hidden Sequel�Errands (3)!�Ferry Tale: Moon-Tide Ferry��[3-Min Ferry Tale]�
+Own Battle�Free PresetU�ONever expires. Delivered automatically when visiting wild maps or Spirit Tides.!�[Visit {0} to Auto-Deliver]�[Delivered · Archive]�
+[Archived]��[Available]��Take Errand��Archive Tale��Spirit Tide Map6��0Five-Element Lot: {0} · {1} (Cosmetic, 0 Power)Q��KCurrent Spirit Tide: "{0}". Tap below to draw today's Five-Element Fortune.\��VDraw a Five-Element Fortune for a 30-min cosmetic overhead charm (0 stats, zero FOMO).1��+Spirit Tide Fortune (Fun Cosmetic, 0 Power),��&Calling Card & Cosmetic Companion Pact ��{0} (Lv.{1}) | Path: {2} |��Wardrobe: {0}/{1} |,��&War Sigils: {0}\nCompanion Pact: "{1}"��Draw Fortune��View Calling Card��Change Pact Line��
+Auspicious1��+Overhead Fortune Lot (30m Visual Only)\n{0}��
+Redraw Lot��Hide Lot)��#Five Elements Tales · Calling Card=��7Persona: {0}\nBuild Style: {1}   |   Signature Pet: {2}%��No collection set completed yet?��9Wardrobe: {0}/{1}   |   Trial Seals: {2}\nSet Stamps: {3}$��Permanent Season Plaque Lockedh��bSeason Plaque: {0}\nTactical Puzzles: {1}/3   |   Guiyuan Tales: {2}/3   |   Wayfarer Notes: {3}/3��Companion Pact: "{0}"��	Copy Card��CloseM��GCultivation Trials are not open yet. Choose a travel destination first.N��HCloud Secret Realms are not open yet. Choose a travel destination first.��Travel Pass��Daylight��Festival��Lantern��
+Mid-Autumn��Local��Go��
+Other Maps��No Maps Available��Locked��Spring FestD��>Traveling to another realm; reconnecting shortly, please wait.4��.Switch scenery here and keep roaming in place.0��*Pick a scenery and set out for this realm.'��!Roam freely along the stone path.��Apply Scenery��Here Now��Gear Details��
+View Stats��Enhance / Socket��Target StatsL��FReforging Locked\nTarget stats will be selectable once Refining opens.��Back to Gear��Slot {0}��Required: Lv.{0}��Class · {0}��Required Class: {0}+��%Settling Combat  {0} (Tradable After)��Share��
+Gear Stats%��{0} total · Scroll to view all��Enhance Gear��Socket Gems��Stat Preview��Enhance)��#Select a gem to socket immediately.��Enhance��
+Select Gem%��Page {0} / {1} · {2} Gem Types��Socket��Remove��Too fast, please wait.��(No compatible gem in bag for this socket,��&Bag sync failed. Tap Refresh to retry.��
+Syncing...3��-Bag or gear not synced. Tap Refresh to retry.��Syncing bag and gear...4��.This gear is no longer in your bag or equipped¿EquippedÿIn BagĿCannot be enhancedſEnhance Lv. +{0} / +{1}ƿSuccess Rate
+ǿCostȿNo downgrade on failɿ-{0} Lv on failCʿ=Failure drops {0} Lv (+{1} → +{2}); costs are not refunded."˿This gear has no gem sockets'̿!Select a gem to socket into "{0}"ͿEnhancing...οSocketing...ϿRemoving gem...пProcessing gear...ѿOwned Silver ҿEnhance Succeeded: {0} {1}ӿ(Next Guaranteed)FԿ@Enhance Failed: {0} remains {1}. Pity {2}/{3}{4}. Cost consumed.8տ2Enhance Failed: {0} dropped to {1}. Cost consumed.5ֿ/Enhance Failed: {0} remains {1}. Cost consumed.׿IؿII	ٿIIIڿIVۿVܿVI	ݿVII޿Survival߿Preset
+�Free
+�Lock
+�Pass
+�Rent�·Lock
+�Helm
+�Robe�Accessory I�Accessory II�
+Talisman I�Talisman II
+�Slot�In Bag��Missing / Not in Bag�
+Empty Slot@�:Gear for these slots is not in bag; kept current gear: {0}�(Locked)�ActionY�SThis gear is used in Preset [{0}]. {1} will leave that preset incomplete. Continue?!�Preset name cannot be blank5��/Preset name cannot contain control chars or < >-��'Preset name contains invalid characters��Preset name max {0} chars��Gear preset switched��Switched to [{0}]-��'Reach Lv.85 for +1 permanent free slot,����[{0}] is locked or expired (saved setup is kept): {1}activate Immortal Pass for +2 slots, or go to Gear → Presets to rent per slot ({2} Spirit Stones/slot/{3}d; shared across Gear, Tactics & Stats)��	{0}·-{1}��Pre-Battle Build · {0}$��Pre-Battle Build · Syncing..."��Pre-Battle Build · Unsynced(��"Entering battle; gear swaps locked.��(Verifying preset slot; cannot switch yet@��:Switching full build (Gear/Tactics/Stats/Pet/Formation)...��Syncing build presets...)��#Tap right button to refresh presetsN��HPreset expired & locked (data kept). Switch to an unlocked one or renew.G��APreset is missing {0} gear slot(s); missing slots will be skippedF��@Tap 1..{0} to swap full build (Gear/Tactics/Stats/Pet/Formation)��+Preset��
+Unlink Pet��Missing (Tap to Pick)��Unlink Formation��Enhance (Use Bound)��(Guaranteed)��Select Gear · All��Bound B��
+Tradable T6��0Log in with a character to view enhanceable gear!��Bag and gear not synced yet��No enhanceable gear��Select Gear ·>��8Select gear on the left\nto view current stats & preview��+{0} Max��Lossless Tier-Up]��WBound Gear B · Use Unseal Strip Talisman to clear bound progress & restore pure T baseP��JTradable Gear T · Uses only tradable stones by default to prevent binding��Unseal Strip (Pure T)��Inherit Alt Build��Enhance Details>��8Select gear to view enhancement effects & material costs&�� · Guaranteed This Try ({0}/{1})��· Pity {0}/{1}��· Guaranteed,��&Pity Full ({0}/{1}) · 100% Guaranteed4��.Pity: {0} / {1} (No Downgrade · Never Resets)#��Stat Preview · Current → +��Maxed at +{0} cap��Current Base Stats
+��Slot-��'Log in with a character to enhance gear,��&Gear crafting in progress, please wait,��&Claiming activity rewards, please wait-��'Retrieving temporary items, please waitI��CAnother asset action is running; you can still view gear & previews��{0}: Empty (Unselected)��(Max {0} of same type)��Treasure: {0}��Skill · {0}��Standard Scroll��Sealed Skill: {0} ({1})8��2Status: Personal Only (Remains bound when shelved)O��IStatus: Tradable (List on Market or trade directly; study after shelving)��Self-Written��Self-Forged��Grandmaster · {0} {1}��	Unchanged��{0} Empty: {1} → {2}��Current Treasure: None ��Current Treasure: {0}; {1}��Candidate Treasure: None"��Candidate Treasure: {0}; {1} ��Enhance Lv.: +{0} → +{1}��Focus Affix��Potency Affix��General Affix��Affix Pool · {0}
+��Fine��Superior
+��Rare��	Exquisite��[Fixed Max]��[{0} · Enh +{1}]$��[{0} · w/ Enh / Base Max {1}]��	/ Max {0}D��>Affix Enhance Bonus: {0} at {1} ({2}% boost · +{3} adds +{4})7��1Affix Enhance Bonus: {0} {1} ({2}% boost · +{3})6��0Polish Pity: {0} / {1} (Next Polish 100% Mythic)+��%Polish Pity: {0} / {1} (Upgrade Only)4��.Quality rate table not synced. Please refresh.N��H{0} (Max {1}%): Now {2} (Apprentice {3} / Artisan {4} / Grandmaster {5})����Rules: Upgrade-only; 8th polish guarantees Mythic (100%). SPD affixes roll at fixed max (no polish needed). Swapping affixes keeps 100% of quality & pity.��Forging Craft: Unsynced��Tier {0}��Max Grandmaster.��(Forging Craft · {0} (Mythic {1} · {2})0��*Select an affix to view cost & eligibility.��({0} Needs {1} · Owned {2} · Usable {3}��
+(Need {0})!��{0} Needs {1} · Usable {2}��Silver/Try {0}��GrandmasterB��<+ {0} Party Bond Forge (0 Silver Fee · Gear Stays With You)��Master SmithJ��D+ {0} Craft Fee: {1} Silver (Zero-Risk Forge · Gear Stays With You)y��sAuto-Polish (Target: {0}): Up to {1} tries, max {2} Sand + {3} Silver (stops on target/pity; billed per actual try)R��LNote: Uses bound materials. Gear becomes permanently bound after completion.!��(Pity triggered: Top Grade)��| Log:7��1Last Polish: {0} tries · {1} Silver -> {2}{3}{4}h��bSingle: Normal action's 1st {0} direct hit on main target shreds eligible shield by {1} of hit DMGs��mBased on post-split, pre-shield DMG; fixed-capacity shields only, capped at remaining shield (no HP overflow)k��eDoes not copy to sub-targets or extra hits in same action; 0 extra shield shredded consumes no charge���zSingle: If normal action's CC on main target is resisted, next turn's 1st same-type hit on main target gains +{0} Accuracyr��lApplies only to Spirit Seal, Spell Seal, Physical Seal, Confusion, Sleep, Freeze, Poison (main CC type only)n��hValid next turn only; max 1 stack per piece (no overwrite/queue); failure with bonus does not re-triggerq��kNo trigger on immune/invalid targets or non-rolled checks; death clears pending bonus, charges not refundedm��gSingle: On normal action, if main target HP <= {0} Max HP before heal, 1st instant heal cast bonus +{1}u��oStacks additively with gear heal bonus, capped by missing HP; excludes shields, HoT, revive, lifesteal, potions;��5Consumes no charge if actual healing is not increasedk��eSingle: Casting a standalone character shield skill grants main target new shield capacity bonus +{0}n��hStacks additively with gear shield bonus; overwrite checks full capacity; charges only when shield growst��nDoes not repair/extend old shields, add targets, or trigger from heals, other Dharma Treasures, or Pet shields~��xSingle: After DEF, shields, and DMG share, reduces enemy direct HP DMG by {0}, capped at {1} battle-start Max HP per hitz��tApplies pre-HP loss (not a shield); excludes DoT, reflect, guard transfer, resource cost; 0 reduction uses no charge[��USingle: Executing basic Defend restores {0} battle-start Max MP, capped at missing MPt��nUnscaled by temp Max MP, heal, or shield bonuses; skips if CC'd/skill-defend/cast MP; 0 restore uses no chargex��rSingle: On 1st valid enemy hard-CC roll against you in normal action, matching RES +{0}; entering roll uses chargew��qSpirit/Spell/Phys Seal, Confusion, Sleep, Freeze only; works as sub-target; immune/invalid/0% base uses no chargel��fExcludes Poison; won't cleanse, shorten CC, or add a 2nd roll; charge is not refunded even if CC landsN��HSingle: Type {0}; Power (bps) {1}; Cap (bps) {2}; HP Threshold (bps) {3}%��Max {0} bonus triggers per turn��Max {0} per turn'��!Max {0} bonus triggers per battle��Max {0} per battle=��7Active first {0} turns only; expires at end of Turn {1}k��eNormal action excludes counters, follow-ups, openers, reflect, combo hits, or confusion friendly fireU��ODeath, revival, and reconnect do not reset used charges; grants no extra action��Enhance: N/A��Enhance: Locked��Current Enhance: +{0}��Enhance: +{0} / +{1}��(Max)!��Enhanceable Base Bonus: {0}��Next Enhance Unavailable,��&Next: +{0}, Enhanceable Base Bonus {1}��Success Rate: {0}��Enhance Cost: {0}��No level loss on failure��Drops {0} Lv on failure=��7Materials and Silver are consumed on success or failure��percentage pts��{0} (raw bps, unit: {1})��Affix · {0}��Treasure · {0};��5Personal Only: Stays bound in bookshelf after openingD��>Tradable: List on Market or trade directly; study in bookshelf!��Authored by Grandmaster {0}��Forged by Grandmaster {0}��Select Slot��Select Owned Gear��Select Tier��Lv ·��No gear of this type$��No recipes available. Refresh.��Back to Base Forge��Socket Affixes��Initial Affix Socket��Base Preview\��VSelect a slot, then a gear tier.\nStats, materials, and eligibility match the preview.��Socket��Socketed1��+No fixed affix slots available on this gearf��`Forge the base first, then choose and confirm each affix. Empty slots stay blank (no auto-fill).��Confirm Base Forge1��+Select to load material costs & eligibility.��({0}  Need {1} · Owned {2} · Usable {3}��\nMissing {0}��Treasure Hall Boost Pack#��Insufficient usable materialsO��IUnavailable. Check gear level, bag space, and combat state, then refresh.��Select3��-· Pick 1 · Two general affixes cannot match��Selected��Select AffixH��BLocked once socketed; existing affixes cannot be overwritten here.2��,Your other accessory may use the same combo.?��9Mode: Self-Socket (Tap for 24h Cross-Server Master Forge)��Loading affixes...-��'Affixes out of sync. Close and refresh.��Cannot Socket��Socketing...��Confirm Socket!��Owned: {0} · Equipped: {1}��Needs��materials each��Item Details!��Loading Treasure catalog...,��&Treasure catalog out of sync. Refresh.��Redeeming...��Redeem Again��Redeem8��2Confirming last gear action. Please resume result.'��!Confirm last material claim first+��%Confirm last preset slot unlock first%��Confirm last reward claim first)��#Processing gear action, please wait��Syncing gear, please wait��Not EquippedM��GGear upgraded losslessly in place (Enhance, pity, affixes & grade kept)��Gear action completed?��9Gear saved. You may continue socketing empty affix slots.(��"Pity triggered! Polished to [{0}]!)��#Polished! Grade: [{0}] (Pity {1}/8)��Affix action completed��Forge��Polish��
+Gear Forge��Gear PolishH��BConfirming result. Closing won't cancel; please resume the action.M��GConfirming material claim. Closing won't cancel; please confirm result.Q��KConfirming preset slot unlock. Closing won't cancel; please confirm result.��Loading item preview...��Confirm Result��Confirm Claim��Confirm Unlock+��%Shared build slots synced ({0} sets). ��Shared build slots synced.��Gear Build Presets,��&Build presets not synced. Tap Refresh.��Refresh<��68-Slot Gear Check (Read-Only · Locked, Never Deleted)%��8-Slot Gear Check ({0} Missing)��8-Slot Gear Check��· Bag��
+Unassigned��Preset Settings$��Slots {0}/{1} · 3-in-1 Shared��Manage Slots��Preset Name��Blank = "{0}"��	Build Tag��Tactics:��Tactics��Stats:
+��Pet:��
+Formation:&�� ✓ Sync Tactics/Stats/Pet/Form.��□ Gear Only��Alt-Set Enhance InheritA��;Own an alt-set piece eligible for Enhance inheritance first���Preset locked (never deleted on expiry; gear & sell-lock stay forever). Lv.85 grants +1 free, Lite Card +2, or renew to unlock.��Locked · Read-Only��	Saving..."��Save Equipped Gear to Preset��Renew / Manage Slots��Switching...��Equip Preset��Confirm Last Log*��$Build Presets (7 Shared 3-in-1 Sets))��#Manage/Renew Shared Slots ({0}/{1})��Linked Tactics:��Linked Stats:��Linked Pet:��Linked Formation:��Locked · Read-Only<��6Build Slot Rental (Gear+Tactics+Stats 3-in-1 · Max 7)2��,Free Forever: {0} Sets (2 Base + 1 at Lv.85)/��)Free Forever: {0} Sets (+1 Free at Lv.85)A��;{0}  ·  Lite Card +{1}  ·  Rented {2}  ·  Unlocked {3}/7c��]Extra Slot Expiry: {0}   |   Unbound Spirit Stones: {1}   |   3-in-1 Shared, No Double ChargeZ��T1. Extra Rental Slots ({0} Unbound Spirit Stones/set/{1}d; prorated upgrade anytime)��Max 7 Sets Reached��Cannot reduce term��{0} Sets Total��	+{0} SetsX��R2. Renewal Term (Unified expiry, stackable up to {0}d; manual only, no auto-renew)��Prorated Expand Only��+{0}dO��IDue Now: {0} Unbound Spirit Stones (Expand {1} + Renew {2}; Unbound only)R��LAfter Activation: {0}/7 Sets (Gear+Tactics+Stats synced)   |   New Term: {1}-��'Select a valid slot & term combination.����Zero-Power Guarantee: Adds build slots only—no stat or DMG boost. Expired slots lock without deleting gear or sell-protection; renew anytime to restore.=��7Insufficient Unbound Spirit Stones (Need {0}, Have {1}))��#Immortal Lite Card Active (+2 Sets)&�� Get Immortal Lite Card (+2 Sets)Q��KView the +2 bonus shared build slots in the city's Immortal Lite Card menu.��Back to Presets��Go to Treasure PavilionD��>Acquire Unbound Spirit Stones in the city's Treasure Pavilion.��Processing...)��#Confirm ({0} Unbound Spirit Stones)��Adjust slots or term4��.Build slot service not ready. Try again later.<��6Shared build slots active (Gear+Tactics+Stats synced).5��/Slot activation unconfirmed. Refresh and retry.��Unlink {0} Preset��{0} Preset {1}$��Materials claimed. Bag synced.��Material Choice8��2Confirming last material claim; do not claim again!��Loading claimable shares...6��0Material rewards not synced yet. Please refresh.Q��KNo materials to claim. Complete eligible PVE or matched PVP to earn shares.6��0Allocable this time: {0} · Total unclaimed: {1}W��QThis batch: {0} Tradable, {1} Bound (Tradable prioritized for crafting materials),��&Mon 05:00 +150 · Stacks up to 4 weeks��Mon +150 (4-wk cap) ·c��]Refinement Material Rollover Pool: {0}/{1} · Immortal Ease Card unlocks tradable win drops\n*��$No daily check-ins · Resume anytimeK��EFirst-Set Permanent Pool {0}/{1} · Account-Shared Tradable {2}/{3}\n9��3Material allocation submitted. Confirming result...��Allocated {0}/{1}L��FAllocation locked until claim is confirmed; reopening will restore it.z��tAllocate crafting materials and enhance stones as needed (Bound and Tradable stack separately; Bound is used first).?��9Unclaimed shares are saved and can be claimed in batches.��Confirming...��Confirm Claim��	· Owned:F��@Used for base gear, initial affixes, and magic treasure exchange,��&Used to enhance the 4 base gear pieces��Loading gear slots...0��*Gear slots not synced yet. Please refresh.$��Character stats not synced yetS��MHP {0}\nP.ATK {1}\nM.ATK {2}\nHealing Bonus {3:0.##}%\nShield Bonus {4:0.##}%��View Details��Polish & Swap��Unequip>��8Select a slot on the left, then pick gear from your Bag.��Bag Candidates��\nUnequipped ·��
+Loading...��No replaceable gear��Build PresetsD��>Other old gear can be viewed and unequipped in Bag "Equipped".%��Season Seal · Progress {0}/{1}��Syncing Season Seal...��No active season"��Replace Gear · Target Slot:��Current Gear��To Equip.��(Candidate gear changed. Please reselect.1��+Current gear changed. Please compare again.K��EReplaces only this slot; same-name items equip as separate instances.��Equip to0��*Gear changed. Please reselect and compare.��Polish / Swap Affix��Enhance / Gems.��(Forge Grade Check: No polishable affixes"��Forge Check: Perfect {0}/{1}��· SPD Exempt {0}6��0· Max Perfect needs at most {0} Dust/{1} Silver��· All Perfect��Locate Lowest Grade��
+Grade Odds��Select Gear to Polish��
+Bound Only��{0}\nLv.{1} · {2}+��%No gear with polishable fixed affixes��Affix Grade & ReforgeP��JSelect crafted gear on the left, then tap an affix slot to polish or swap.��{0} · Lv.{1} · {2}>��8{0} {1}: Empty (install an affix on the Craft tab first)6��0\nSPD affix is fixed at max; no polishing needed(��"\nMax Perfect grade reached (100%)��
+Swap Affix!��Tempering & Polishing Bench����Grade Tiers: Common 80% → Fine 85% → Superior 90% → Exquisite 95% → Perfect 100%\nNever downgrades · Guaranteed Perfect on 8th try8��2Selected slot has no affix and cannot be polished.P��JSPD affixes are fixed at max and do not roll grade or consume polish mats.t��nThis affix is already Perfect (100% max). To change builds, tap "Swap Affix" on the left—grade is 100% kept.@��:✓ Selected: Star-Lock Pity Talisman (Guaranteed Perfect)?��9Use Star-Lock Pity Talisman (Bound · Guaranteed Perfect)��Buy Talismans��	Polish x1��Auto→Superior��Auto→Exquisite��Auto→Perfect��Party Tax-FreeD��>Mode: Self-Polish (tap to switch to 24h Server Master Crafter)��Refresh Masters��Master Stalls��Cannot Polish$��Allow Bound Mats (2nd Confirm)��Polishing...��Smart Auto→{0}��Polish Once1��+Master Crafter #{0} (Tap to Switch/Refresh)��0-Fee Party Bond��
+{0} Silver1��+Master Craft: {0} (Perfect Rate {1} · {2})&�� Gear Affix Grade Odds Disclosure��Got It"��Swap Affix (100% Grade Kept)��No affix in this slotI��CCurrent: {0} {1}{2}  |  Swapping keeps 100% of current grade & pity��(Already on this item)��Cannot Swap��Swapping...��Confirm Swap��Confirm Convert to Bound$��Tradable T  →  Perm. Bound B����This gear is [Tradable T]. The system uses Tradable mats by default, which are insufficient.\n\nIf you mix in Bound mats (B), this gear immediately becomes [Bound B] and can no longer be listed or traded.!��Unseal Strip Talisman Rules����To make it tradable again later, you can only use an "Unseal Strip Talisman" to wipe all bound upgrades and restore a pure T blank; Bound mats or affixes can never be laundered into Tradable.m��g✓ Understood: Mixing Bound mats binds the gear; it can only be stripped back to a pure T blank later.K��E□ I understand and allow mixing Bound mats (gear will become Bound)��Back to Review��Hold 2s to Confirm Bind-��'Check the risk confirmation above firstK��EHold for 2s to execute; releasing or moving away cancels immediately.1��+Gear Enhance · Confirm Mixing Bound Stones��Tradable T  →  Bound Bh��b"{0}" is [Tradable T]; insufficient Tradable Enhance Stones in Bag (Available {1} / Need {2}).\n\n����Only Tradable stones are used by default. Whether enhancing succeeds or fails, using any Bound stones immediately converts the gear to [Bound B]. To trade it again later, you must use an "Unseal Strip Talisman" to clear all bound upgrades and restore a pure T blank.D��>✓ Understood: Using Bound Enhance Stones will bind this gearN��H□ I understand and allow Bound Enhance Stones (gear will become Bound)&�� Hold 2s to Confirm Bound Enhance:��4Unseal Strip Talisman · Restore Pure Tradable Blank��Unseal & Strip4��.Target Gear: {0} (Enhance +{1} · Bound B)\n\n-��'· Consumes 1 "Unseal Strip Talisman"\nk��e· Clears all bound upgrades: Enhance resets to +0, pity resets, affixes & master signature removed\n[��U· Restores only a pure Tradable (T) blank; never converts Bound mats into Tradable\n2��,· Remove any socketed gems before stripping��Cannot StripX��RUnderstood: This gear is used in Preset [{0}]; stripping will leave a missing slot��Buy Strip Talisman��Stripping...#��Confirm Strip to Pure T Blank��Source Gear��Switch Source ({0}/{1})��Pity {0}/{1}*��$No higher-enhanced\nsame-slot source5��/Cost\nAlt-Set Transfer Talisman x1 (Owned: {0})��Cannot Transfer��Target Alt Set��Perm. Bound (B)���|Source gear stays unchanged;\nTarget alt-set gear becomes permanently Bound (B) to prevent duping tradable high-enhance gear��Buy in Pavilion��Transferring...��Confirm Transfer<��6Alt-Set Transfer Talisman · Lossless Enhance Transferf��`Target Alt Gear: {0} (Current +{1})  |  Target becomes Bound after transfer; source stays intact?��9No same-slot, same-level source gear with higher enhance.D��>Select a higher-enhanced same-slot gear on the left as source.��Confirm Use Talisman1��+V1 Lossless Tier-Up (Silver Only · 0 Mats)(��"Gear not found. Close and refresh.��Bound B2��,Current: {0} (Lv.{1} · Enhance +{2} · {3})����\nLosslessly upgrades base stat tier in place: keeps 100% of Enhance level, pity, affixes, grade, master signature, and tradable status with 0 crafting mats.��{0}  ·  Lv.{1}��(Above current Lv.)��(Ready to equip)"��Syncing upgradeable tiers...G��AThis gear is at max tier or no higher tier template is available.'��!Loading server tier-up preview...O��ISelect a target tier on the left to preview Silver cost and stat changes.��Cannot Tier Up ��Base Stat Increase Preview��Upgrading...��Confirm Lossless Tier-Up��Equipped��
+Unequipped��Select Desired Stats��Multiple stats selectable,��&Check and confirm; adjustable anytime.��	Clear All��Confirm Selection��No selectable stats6��0Return to Gear to view stats, equip, or unequip.K��ESelectable stats unavailable\nWait for this gear's stat range to sync$��Selected {0}  /  Available {1}"��Selectable stats unavailable��Quest · {0}��Event · {0}��	Completed��Failed��Upcoming��Coming Soon��Quests��Events;��5Immortal Gathering not ready. Please try again later.��Syncing event schedule...%��Please refresh events and retry8��23 wins reached! Tap to claim Spring Beast for freeF��@Free solo Pet challenge—get 3 total wins to claim Spring Beast(��"View event schedule & claim status=��7Travel tier rewards ready to claim! Tap to view journalM��GZero dailies, zero check-ins—earn Travel Points naturally, play firstE��?Free 1-hour character look trial & lore—zero forced purchasesH��BOptional bound convenience items & pity talismans—never required&�� Processing quest, please wait...��Quest rewards ready��Event entry unavailable"��Syncing quest eligibility...,��&Quests not synced yet. Please refresh."��Attempts used up this period��Event quest available!��Event currently unavailable��Attempts: N/A��	Attempts: ��Reward details unavailable��Today's Picks��Daily Events��Limited Events��Festival Events��	Favorites��Bonus Events��Other Events��Filter��Event"��Removed or config ID updated��
+Unfavorite,��&Events not synced yet. Please refresh.3��-No favorites yet. Favorite events in details.9��3No events match filters. Clear filters to view all.��
+Mythic Pet��	Claimable��	Challenge��Claim��View Journal��Free Try-On��Check It Out��View Quests
+��Join��Event Filter��Category��Daily��Reward Filter	��Dao��Event Status��
+All Events��Current��to��· Next Refresh��Clear Filters��Stats��Remind��Notify��	Challenge��
+Tournament3��-; Challenge & Tournament entries not open yet$��; Challenge entry not open yet%��; Tournament entry not open yet?��9Festival category, reminders & notifications not open yet��
+Unfavorite��Favorite��Gameplay info unavailable��Attempt cycle unavailable��Activity Pts��Activity not open yet��
+\nRewards:4��.Character ID not synced; Favorites unavailable4��.Event ID not configured; Favorites unavailable#��Confirming Activity reward...��Current Activity!��Activity rules not open yet��
+Confirming��Unavailable��
+Activity\n��Event Calendar��Activity Rewards��Claimed/��)Claiming in progress. Refresh to restore.��Event Attempt Stats��Official Schedule��Cycle unavailable#��No official events configured	��Bag��Search name or ID��Quests��Events(��"Sync failed. Tap Refresh to retry."��Desired Stats · Coming SoonF��@Refining not open yet\nSelect desired stats here once available.��Not Scheduled��Start��\nEnd��Beijing Time (UTC+8)	��TBA	��Dao��Dao\nDao��Elixirs��	Materials��Sorting
+��Sort��To Bag��To Vault#��Expand +20 (60 Spirit Stones)��Equipped��Bag {0}/{1}��Opening Bag...��Gear slots not synced��Bag not unlocked yet��No matching items foundA��;Your bag is empty. Treasures found on your journey go here.��Tools��	Bag Tools��Other Items5��/Elixir & Material tabs and selling not open yet��Gear Upgrade$��Select an item to view details
+��Sell��
+Unequipped
+��Item��Owned��	Max Stack
+��Open	��Use��Accepted��	Available��Refresh��Tracking��Quests��
+All Quests��	Completed��	Filter ·��Opening journal...*��$Quests not synced. Refresh to retry.!��No entries on this page yet��No quest description.��
+Objectives��Objective {0}��Qty TBD��No objectives recorded��Quest Rewards*��$No rewards configured for this quest%��Rewards granted upon completion.��(Objectives complete. Claim your rewards!#��Ready to embark on this quest+��%Progress follows your current journal��Untrack��Track��View Map��Accept��Go to Quest!��Confirmed. Re-previewing...��Hold... {0}s / {1}s(��"Cannot reach the Mystery Merchant..��(Cannot switch to that channel right now.>��8Mystery Merchant isn't on this map. Go to his map first.:��4Mystery Merchant's channel is currently unavailable.��
+Target Map��
+Heading to��not open yet	��Buy��Confirm Buy��Purchasing...��Limit Reached*��$Checking Mystery Merchant's stock...3��-Mystery Merchant brought no goods this round.F��@Discounted items have per-round limits and clear when he leaves.��Current Channel ·��until departure��At��Departed ·��until return��Mystery Merchant is at-��'. Switch to that channel to view stock.1��+. Go to that map and channel to view stock.H��BMystery Merchant has left. An announcement will notify his return.��Go to��Each ×��Orig.��Limit��Tap to switch full build��Pre-Battle Build��Sync Arts/Stats��Switch Build��Build��Refresh Builds��Immortal Path��Page Up��	Page Down��
+Quest List��Auto-Track · Locked��Auto-select rules TBD��Quests not synced$��Sync failed. Refresh to retry.2��,Sync failed · Showing last record. Refresh.��Syncing quests...��Updating quests.../��)Tap quest for details · No location info��Immortal Path ·��Awaiting quest sync=��7No active quests\nCheck Quest List for available quests��Quest Failed+��%Rewards ready! Open details to claim."��Objectives: {0} · Done: {1}��Track��Collapse��All Objectives��	Objective��Done ·
+��Main
+��Type��Select Channel��Fetching channels...%��No channel info for this scene.#��Only one channel on this map.<��6Select a smooth or busy channel and confirm to switch.��Fetching...��Current Scene:��
+Temp Slots��Retrieve All��Retrieve��Loading Temp Slots...)��#Temp Slots not synced. Tap Refresh.��Temp Slot is empty��Retrieving...N��HBattle drops that won't fit in your bag are stored here until retrieved.@��:Temp Slot is almost full. Retrieve items to your bag soon.D��>Temp Slot is full. Retrieve items via Bag > Tools > Temp Slot.��Temp Slot —��	Temp Slot-��'Temp Slot full ({0}). Retrieve in Tools0��*Temp Slot almost full ({0}). Retrieve soon��	Guild [G]��· Truce��· War Zone��· Safe Zone&�� Tap rival player/banner to fight��Cannot fight in Safe Zone��War Mode��Truce��	Guild War��Duel {0}:{1} · {2} left��Unclaimed Vein{0}��Vein Banner��[Rival]��·Rival��
+Bounty {0}��In Battle (Watch)��Peace Truce��Tap to fight now
+��Hunt��Fight��· Weekly Rival (+20%)(��"Bounty Target · Reward {0} Silver5��/In a Guild War match. Live spectating available$��Target has Peace Truce enabled8��2Instant open-world rival PvP · 0s wait, zero loss��Spectate��Hunt Target��	Fight Now��· 1.5x Hotspot7��1Tap to join this Spirit Vein battle now (0s wait):��4Unclaimed Vein · Defeat guards to plant your banner!��Holder: [{0}] · Shield {1}5��/Holder: [{0}] · Banner {1}/{2} · Guards {3}/5��Defend��Attack Vein��· Tap banner to fight��Unclaimed Vein��Shield��Banner {0}/{1}��· Under Attack!��	GUILD WAR��
+Vein Clash��Banner Guard��Bounty Hunt��War Log��Results��
+Field View��Back to Guild��Refresh��	Reinforce��View Bounties��	View Duel��	Join Hunt��View Status��Ignore ��Target Just Entered Battlej��dMatch conflict: This opponent just entered a Guild War battle. Spectate live or pick another target.��	Match ID:��Switch Target��BANNER GUARD��RIVALS & BOUNTIES��GUILD WAR LOG��WAR RESULTS��OPEN-WORLD WAR(��"Connecting to Guild War service...0��*Log in and join a Guild to view Guild War.$��24/7 Guild War service pending%��No Guild War snapshot available���~No queue, 0s instant PvP · 3 Spirit Veins (Bajing Isle / Biyuan Palace / Yuexi Bay) · 4 Weekly Merit Chests & Bounty Orders.��Resync Status��
+Guild Shop?��9Weekly Guild Merit Chest · Your Merit: {0} (Claim at 30)��Claimed��Claim!,��&Vein Dividend ({0}x · Weekly {1}/{2})4��.Guild Contrib: {0} · Weekly Guild Cap {1}/{2}��War Mode (0s)��Truce CD��Peace Truce��Open Duel: ON��Open Duel: OFF��{0}-Win Streak��Ready��Rejoin Match��1.5x Vein Hotspot��Under Attack!��
+{0} Active��
+Garrisoned��Unclaimed · Vein Guards��Holder:��(Guards {0}/5)��· Rival
+��Idle��Go There��Cooldown��	ChallengeY��S[Incoming Challenge] [{0}] sent a 2h Duel (+25% rewards · 3x no-decay) · {1} leftA��;[Pending Reply] Sent 2h Duel challenge to [{0}] · {1} left��Accept��Decline��Cancel,��&[2h Rival Duel Active] {0} {1}:{2} {3}1��+(Merit {0}:{1} · +25% rewards) · {2} left��	Join Duel��Online Challengers ({0})��Our Banner Guard ({0}/5)Q��KStreak Bounty: [{0}·{1}] {2}-Win Streak (Bonus +{3} Contrib / +{4} Silver)h��bNo online rival challengers right now. Tap Quick Fight on the right to raid an enemy Banner Guard!'��![{0}] {1}  Lv.{2}  Pet: {3}  {4}p��· {0}-Streak��· Rival +20%+��%Slot #{0} · {1} (Lv.{2}) · Pet: {3}[��UNo Banner Guard registered yet. Go to the Banner Guard tab to register your snapshot.X��RNo Queue · 0s Instant Fight\nPrioritizes online players, then enemy Banner Guards��Quick Fight��Guild Shop (Top Gear)g��a5-Slot Banner Guard · Uses an offline snapshot without affecting your live play (60s refresh CD)��Register / Update Guard��WithdrawS��MGuard Slot #{0} · Empty (Tap top-right to register your live build snapshot)0��*Guard Slot #{0} · {1}   Lv.{2}   Pet: {3}��Pin Top��Remove��Guild Bounties��Realm Bounties��Guild Rivals (24h)H��BDaily Hunt/Counter Bounty: {0}/{1} · Guild-Funded Orders: {2}/{3}.��(No rival kills recorded in the past 24h.$��[{0}] {1} defeated "{2}" ({3})��Challenge CD��2h Challenge��Post Bounty��Unavailable,��&No active Bounty Orders on this board.��Not Spotted!��Hiding in Guiyuan Safe Zone��{0} · Ch.{1}��Tap right to track6��0[{0}] {1} · {2} · Bounty: {3} Silver (By: {4})`��ZLocation: {0}  |  Target Counter: {1}/{2} (Cancels order & takes 50% at max)  |  Left: {3}��CD��Track��Pursue��	Fight Now/��)No Guild War logs in the last 30 matches.��Banner {0}{1}��Banner Unchanged6��0[{0}] {1} ({2}) VS {3} ({4}) · {5} Turns · {6}\��VNo Guild War results yet. Complete a match to view verified rewards and quick rematch.��DEFEAT��ENDED"��(Some rewards confirming...)4��.Streak Ended! Bonus +{0} Contrib / +{1} Silver1��+Bounty Claimed! Escrowed reward +{0} Silver1��+Hunter Defeated! Counter bounty +{0} Silver:��4Hunters Repelled! Bounty torn up, seized +{0} SilverC��=Banner Breaker! First strike bonus +{0} Contrib / +{1} Silvera��[660 Starter Mats: +0 (Below 3 turns / 2 manual actions / active threshold; quota preserved)+��%660 Starter Mats: +{0} ({1} tradable)b��\War Rewards: Contrib +{0}   Silver +{1}   Guild Funds +{2}   Weekly Merit +{3}   Streak: {4}4��.Vein Banner: No Banner Power change this match6��0{0}: Protected by Prep Shield (Banner unchanged)��{0}: Banner {1} → {2}f��`Anti-Farming: Repeated matches vs. same foe within 30m yield {0}% rewards. Switch foes for 100%.&�� 1.5x Vein Hotspot bonus applied.<��62h Rival Duel +25% rewards & 3-match no-decay applied!��Rival +20% bonus applied.��Fight Again (0s)��Post Bounty��
+Guild Shop��War Home��War Exclusive����Tap any rival in the 3 war zones (Bajing Isle / Biyuan Palace / Yuexi Bay) to fight. Guiyuan City is safe. Sudden Death starts Turn 12.V��PNo rival players nearby (auto-scans in Bajing Isle / Biyuan Palace / Yuexi Bay).��· Peace Truce��· War Mode��· Rival +20%��· Bounty {0} Silver��	Start War��Post Bounty Order ·����3 fixed bounty tiers (10% Silver burn tax, 1 active order per target, 24h expiry refunds principal only; 2 counter-kills by target cancels & claims 50%).'��!Visibility: Realm Board (Checked)"��Visibility: Guild Board Only��
+Post Order��GUILD��Overview��Members��Rankings��Contribution��Events��
+Guild Shop��Avail / Total Contrib��View Members��Refresh Guild<��6Once in-game, you can gather with fellow Daoists here.-��'Unite Fellow Daoists · Guard a Lantern��Restore Request��Guardian ·��War Hero��Awaiting Membersf��`Warm lanterns glow, kindred spirits await.\nFind a place to belong and roam the realms together.��
+Find Guild��	Lv. Guild��Rename��Guild Crest��Upgrade��Edit Notice��Guild Leader��Guild ID��Guild Funds��Upgrade Cost��Guild Notice:��4With fellow Daoists at your side, all paths prosper.��Members��View Notice��Disband Guild��Leave Guild��Confirm Disband��Confirm LeaveR��LDisbanding removes all members from the guild. This action cannot be undone.Q��KLeaving will forfeit your guild membership. Are you sure you want to leave?��One Lantern, One HomeT��NYou have not joined a guild yet. Browse the guild rankings or create your own.W��QWaiting for guild info. If there is no response, tap Refresh at the bottom right.��Create Guild��	Submitted.��(guild application(s), awaiting approval.?��9Member info, notices, and rankings update with the guild.��Online��	member(s)��Level
+��Role��Total Contrib.��Status��Offline��No member info��Filter: Online Only��Show All Members��Search by name or ID��Enter name or ID��Search��Back to Members��Applications ��No matching members found.
+��(Me)��Contrib.��
+Make Elder��Confirm Elder Promotion��Promote��to Elder. Current Elders:��Demote��Confirm Elder Demotion#��will become a regular Member.��Transfer!��Confirm Leadership Transfer��After transfer,x��rwill become Guild Leader, and you will become an Elder (or Member if Elder slots are full). This cannot be undone.
+��Kick��Confirm Kick Member%��will be removed from the guild.��Elder slots full (3��-). Demote an existing Elder before promoting.e��_Elders may kick Members; promoting/demoting Elders and transferring leadership are Leader-only.Y��SMembers can view the roster; management actions are for the Leader and Elders only.#��Loading guild applications...��No pending applications.��hr(s)��Accept��Server Guild Rankings��Loading guild rankings...A��;No rankings available yet. Tap Refresh or check back later.��members��Points��Confirm Withdraw��Guild Name:*��$\nYou may reapply after withdrawing.��Confirm ApplicationS��M\nApplications require Leader or Elder approval and expire if left unhandled.��My Guild��Withdraw��Apply����Every grain builds a pagoda; offer incense at leisure. Resets Mondays at 05:00. Guild War also grants abundant Funds and Contribution.��Silver Contribution��Spirit Stone Contribution��Building Supplies8��2Supply contributions will open in a future update."��Loading contribution info...@��:Tap Refresh at the bottom right to load contribution info.��Latest:��Available Contrib.��(Total��) · Guild Fundsh��bSpirit Stone contributions have been removed; guild growth relies on all members playing together.��
+This Week:��Unlocks��
+Contrib. +��
+· Funds +��: Cost��, gain Contrib. +��
+Contribute��Confirm Contribution��Cultivation Supplies��Guild Treasury��Festival Gifts��Loading Guild Shop...=��7Tap Refresh at the bottom right to load the Guild Shop.+��%No redeemable items in this category.��Contrib.��Confirm Exchange��Spend Contrib.	��for��Pending��	order(s):@��:Exchange failed. Contribution and purchase limit refunded.<��6Partially delivered. Support will compensate the rest.��	Guild Lv.��	Unlimited��Today��Lifetime��Lantern Festival��Mid-Autumn Gathering��Fellowship Trial��Loading guild events...;��5Tap Refresh at the bottom right to load guild events.c��]Event item rewards are sent to your Bag. If offline or full, they arrive automatically later.��No active events��Light Lantern��Lantern Lit Today��Claim Reunion Gift��Claimed Today��Trial in Progress��Cancel Invite��Respond��Awaiting Members��Starting Battle��Daily Limit Reached��
+Team Trial-��'Invite received, awaiting your response��Awaiting confirmation��Starting battle...��Trial Started��Invite Canceled��Invite Declined��Invite Expired*��$Team changed; failed to start battle)��#Server busy; failed to start battle ��Host's daily limit reached��Event Closed��Invite Ended+��%invited you to a Team Trial (Party of��).C��=Your daily limit is reached; victories grant no more rewards.��Guild Trial Invite��DeclineC��=Please respond soon; invites expire automatically on timeout.#��Invite expired, confirming...��Respond within-��'s, or the invite expires automatically.��Select9��3online member(s) to battle once accepted. Selected:��.��(Page��)@��:No online members. Invite guildmates online and try again.
+��Prev
+��Next��Send Invite$��Attempts reset daily at 05:00.A��;Resets daily at 05:00 · Reset time reached, please refresh,��&Resets daily at 05:00 · Next reset in��h��Always Open��· Req. Guild Lv.��+��Until
+��Ends��Opens��Locked��Lanterns Lit:��Reunion Claimed��Online Together:��Today's Fund Wins:��· Win Guild Funds +��· Guild Funds +��Credited!��· Completion Guild Funds +��	· Items:��(��types)"��· Last item delivery failed��Not Yet Open��Guild level too low��Joined too recently��Not enough members��Unavailable��Upgrade Guild��Requires Guild Funds:��	(Current:��).\nUpgrades Guild to Lv.��, increasing max members.;��5Once open, rules and requirements can be viewed here.2��,Name your fellowship and light your lantern.��
+Guild Name��Guild Name (1–24 chars)��Confirm Create��Custom Guild Emblemk��eLeader's personal Spirit Stones only (no Guild Funds used, 0 CP bonus); switch unlocked emblems free.��Equipped��Equip��Buyout {0} Spirit Stones��Reset Default Emblem��Rename GuildQ��KCosts Guild Funds per rename. 7-day cooldown; old name reserved for 7 days.��New Guild Name#��New Guild Name (1–24 chars)*��$Scroll up/down to view full content.!��No guild notice posted yet.��Edit Guild Notice*��$Leader & Elders can edit notice, max��chars.��Notice Content ��Write a message to fellows��Save Notice!��Please confirm to continue.��Elder��Member��Silver 0��Golden Duel Writ 0!��Breeze Cleansing Talisman 0��Seclusion Truce:	��Off��Send Challenge��Rivalry Ledger��Guild Rivalry Wall$��No Mark · Mutual Consent Duel��Breeze Cleanse��Confirm Cleanse��Normal Cleanse+��%1,000 Silver\nClears Defeat Mark only#��Breeze Cleansing Talisman ×13��-Clears Defeat Mark\nGrants 30m Carefree Crest��Cleanse for 1,000 Silver��Buy in Emporium��Keep for Now��Golden Duel Writ {0}#��Breeze Cleansing Talisman {0}��{0}  ·  {1} left3��-No Mark  ·  Mutual Consent Duel, 0 CP Impact��Target Player ID��Enter Player ID:��4Party of {0} formed. Enter enemy leader & member IDs%��Enter member IDs for party duel��Enemy Member IDs (Opt.)'��!Enter Player IDs, comma-separated��Normal Writ��Golden Duel Writ��Item ×1 (Owned: {0})��Buy Golden Writ��Pending Writs ({0})��Pending Writs^��XNo pending duel writs\nIncoming writs or party confirmations will pop up and appear here��{0}s remaining��Expiring Soon��vs��Awaiting Leader��Awaiting Members"��1v1 Duel · Charged on match��Accept Duel��	Join Duel��Decline & Void:��4Awaiting opponent or teammates (no charge if voided)��Syncing Rivalry Ledger...q��kAll is calm—no rival duel records yet.\nCompleted Tianyong Arena duels are logged here for 1-tap rematch.��
+● Online��● Offline��{0}W  {1}L  {2}D/��)Latest: {0} · {1}v{2} · {3} ({4} turns)H��BShows online status only; peaceful Daoists' locations stay private��Replay��Rematch��Clear Slate#��Syncing Guild Rivalry Wall...H��BJoin a Guild to view pure Guild Duel records and the Rivalry Wall.��Rival Guilds ({0})7��1No pure Guild Duel clashes with other guilds yet.��Last 20 Guild Duels ({0})��Result��Rival Guild
+��Tier��Team Leadern��hNo pure Guild Duel records yet. Duels where all members belong to their guilds are posted automatically.��{0}  vs  {1}:��4Please enter a valid target Player ID (digits only).6��0{0} Silver (Owned: {1})\nClears Defeat Mark onlyA��;Owned: {0} · Clears Defeat Mark\nGrants 30m Carefree Crest��Cleanse for {0} Silverc��]Only Rivalry Ledger browsing is allowed during combat or spectating; challenge after it ends.!��Writ ready. Review and send��Party Ready {0} / {1}��Life-Death Arena��Duel Writ Received��
+View Later��Arena · Duel Writ ��Golden Duel Writ Delivered=��7[{0}] sent you a [{1} · {2}v{3}] Tianyong Duel Writ.\ne��_Mutual consent is required to start. Tap 'Decline' if busy—no cost or penalty to either side.��Party ConfirmationL��FYour party is entering [{0} · {1}v{2}] Tianyong Arena ({3} vs {4}).\n`��ZAll members must confirm within 30s to start; if anyone declines, it voids with no charge.��Time left: {0}s��Expiring & voiding soon��No asset selected'��!Treasure Pavilion · Global Trade��Official Shop��Consign��Auction��	Materials��	My Orders��List & Trade��Treasure Vault (RMB)��Resume Pending*��$Please enter with a character first.^��XAwaiting payment channel confirmation. Results sync from server; refresh orders shortly.U��OAwaiting payment confirmation. Please wait, or stop waiting to retry if unpaid.��Stop Waiting��Payment Method,��&Please enter a valid positive integer.��Confirm Submit
+��Home��Seller Credit��
+View & BuyW��Q\nConfirm to buy at contract price. Item & payment are handled via server escrow.��	View Bids%��No escrowed listings available.��· Direct #{0}��
+View Order��No orders yet.7��1Order already rated. Latest seller credit synced.2��,Review submitted and added to seller credit.J��DReview logged (anti-boosting triggered; excluded from credit score).q��kRequest official withdrawal of {0}? Frozen dispute funds cannot be withdrawn; payout follows server status.)��#Vault Order #{0} updated: {1} / {2}=��7Withdrawal Submitted\nID: {0}\nAmount: {1}\nStatus: {2}��Back to Earnings��Back to Vault���~Buy [{0}] (#{1}) via official escrow for {2}?\nFunds are escrowed and settled per review rules. Complete payment via platform.M��GCancel RMB escrow listing [{0}] (#{1})? Assets return per server rules.��Buy [��] x1 fort��n. After creating the order, complete official payment via your platform; delivery follows server confirmation.>��8Enter the main city to view the Immortals' Leisure Card.��Seller Offers:��\nBuyer Offers:r��l\nConfirm immutable terms? Buyer confirmation escrows buyer assets; Seller final confirmation executes swap.%��Cancel this face-to-face trade?P��JCancel this order? Paid orders' refund status is determined by the server.��\nDesignated Buyer ID: #��\nOrder��\nAmount��	\nSeller:	��Yes��No��Buyer:��Refresh Order��Cancel Order��Cancel ListingB��<Cancel this listing? Asset return follows settlement status.��Rate Seller (7d)(��"Current price has reached the cap.��Auction��\nCurrent Bid��Min Increment��\nLeft
+��s ·	��Bid��	Place Bid��Confirm bid ofE��?? Valid bids escrow currency; check Orders for refunds or wins.��Refresh Auction��Cancel AuctionD��>Cancel this auction? Active bids are handled per server rules.��	Selected:��My Shop Credit��Refresh Limit-��'(Friends are not officially guaranteed)��From Bag��	From Pets#��Price / Starting Bid (Silver)��Duration (Hours)��Min Bid Increment ��Designated Buyer ID (Opt.),��&Please select an asset to trade first.2��,Enter a valid price and duration (1–720h).P��JDesignated Buyer ID must be a positive integer, or leave blank for public.#��, restricted to Buyer ID #{0}��Create Auction��List [��	Start Bid��Price��
+, Duration��.\nPublic Notice:)��#. Asset will enter official escrow.$��Create Listing / Direct Escrowq��kIn-Game Trade (Low-value consumables & small daily Silver only; use Direct Escrow above for valuable gear): ��Target Server Character ID$��Collect Silver (verify digits)��Start Face-to-Face Trade��Face-to-Face Trade��Trade with Character #��— Offer "��
+", ReceiveQ��K.\nFriends are not officially guaranteed; any term edit unlocks both sides.��Selected Escrow Asset:��Listing Title&�� Price (cents, 100 cents = 1 CNY)4��.Designated Buyer ID (optional; blank = public) ��Tiered Public Notice Info:s��m\nAll funds and items are held in official escrow. Disputed trades freeze pending withdrawals until resolved.(��"Submit Official Escrow RMB Listing3��-Select an asset from Inventory or Pets first.#��Please enter a listing title./��)\nRestricted to designated Buyer ID #{0}.#��Treasure Pavilion ConsignmentQ��KList "{0}" in Treasure Pavilion RMB Escrow for {1}?\nNotice Rule: {2}{3}{4}��\nTip:+��%Loading pets, please refresh shortly.��· Lv.��· Deployed0��*Loading inventory, please refresh shortly.��· [Preset:��· Unique Instance��· In Combat Settlement��, Tradeable��Mis-sale Warning:��List / Trade��Continue Selecting��Back to Bag��·  [Below Target {0}]��·  Target {0}��
+Order Book+��%No material market is currently open.��My Material Orders��Refresh Catalog	��Buy
+��Sell��· Qty��	· Filled��· Unit��Cancel0��*Cancel the unfilled portion of this order?��· Asks
+��Bids&�� Set target price for "{0}": {1}.%��Cleared target price for "{0}".	��Qty!��Limit Price / Unit (Silver)&�� Total order value exceeds limit.��, Limit Price��, Max TotalZ��T. Matched by server submission order at equal price; unfilled parts can be canceled.��	Limit Buy��
+Limit Sell��Refresh Book��Back to Market��Material��· [Private Order]��· [Private #{0}]��Official Store��Player Trade��RMB Consignment��Material Trades��Book Bounties��Trade Order��Awaiting Confirmation��Awaiting Payment��	In Escrow��
+Delivering��	Delivered��	Canceling��Canceled��	Refunding��Refunded��Under Review��Settled2��,Payment reversed by channel; verifying grant2��,Payment reversed by channel; grant reclaimed��
+Confirming'��!Official 7:3 Micro Direct Sale ·,��&Immortal Lite Pass  ·  ¥18 / 30 Days4��.Status: Check remaining Pass time in Main City��Active:.��(Inactive (tap below to view or activate)J��D· Free players can reach +10 endgame 100% free; no stat caps sold\nL��F· Monthly Pass unlocks tradeable market drops & light offline perks\n\��V· Official micro-sales offer only cosmetics, crafting tools & capped bound catch-up\nI��C· Platform compliant: No QR codes or 3rd-party payment icons shown����Craft Highlights: Unseal Talisman / Sub-Set Inherit Talisman\nUnseal restores pure T-blanks without laundering B-mats; Inherit transfers enhancement to a sub-set and binds it.%��Manage / Buy Immortal Lite PassD��>No items in "{0}" yet. Showing all official direct-sale items:��Official Sale · {0}M��GNo official items available. Tap Refresh below to sync with the server.��Inherit#��[{0}] {1} · {2} · Stock {3}��Buy In-Game!��\nDesignated Buyer ID: #{0}V��POrder ID: {0}\nAmount Due: {1}{2}\nSeller Confirmed: {3}    Buyer Confirmed: {4}'��!Seller Credit · Server Char #{0}/��)Escrow Deals: {0}    Positive Rate: {1}\n6��0Pos / Neu / Neg: {0}    Verified Breaches: {1}\n3��-Current Holder Since: {0} (Transfer Rev #{1})B��<No high-risk owner change or cross-region reset on record.\n����Note: Official transfers reset credit history; private account sales, sharing, or unfamiliar remote logins clear positive credit to 0 while keeping negative/breach records.\nd��^IP shifts from travel or 5G incur no penalty; connect to familiar Wi-Fi first on a new device.��Refresh Credit ��Escrow Review · Order {0}J��DSeller #{0} · Amount {1} · Rate within 7 days of escrow completion��✓ Positive (Rec.)��Positive��✓ Neutral��Neutral��✓ Negative��NegativeM��GComment (optional, max 200 chars, describe your real trade experience):��Write a short review...����Anti-boost rule: Same account/network/device and micro-trades do not count; max 1 positive rating per buyer-seller pair every 7 days.��Submit Review��Back to Order��Refresh p509��3[Below Target] {0} · Target {1} · Current p50 {2}%��Market Wishlist: {0} Target {1}��(Current p50 {0})+��%(Auto-compares once 10 samples exist)w��qMarket Wishlist & Price Alert: Set a target price to get notified when the 7-day server p50 drops to or below it.��Target Price (Silver)��
+Set Target��Clear]��WFace-to-Face · Order {0} (v{1})  |  Partner Char #{2} (Friends ≠ official guarantee)��Check Credit|��vScam Warning: Any term edit unlocks both sides. Verify Silver digits, enhancement level, and unique ID before locking.��My Offer��	I Receive(��"✓ Terms Locked (Tap to Re-check)��① Lock Terms (Verified)��② Final Confirm��② Lock Terms First��Refresh Check��Cancel Trade��Server Confirmed��Terms Locked��Unlocked��	Currency:��Items & Unique IDs:\n��Consigned Item��Listing Price��Notice Rule;��5No private RMB escrow listings for designated buyers.8��2No RMB escrow listings currently in public notice.b��\No official RMB escrow listings yet; tap List Consignment above to list your selected asset.��Gear / Items��48h Server Notice��0–2h Fast Notice��[Designated Buyer]��Seller #{0}��CreditP��JSelected: {0} (#{1})    {2}    · Funds & notice backed by official escrow��Delist��Buy with Escrow��Withdrawable��(Ticket #{0})K��EDispute-frozen amount: {0}{1}. Locked from withdrawal until resolved.��Order ID��Net Earnings��Withdrawn / Held / Frozen��
+Settlement!��No RMB escrow earnings yet.��Withdrawn {0} · Held {1}��· Frozen {0}({1}).��(Withdraw · Amount (cents, 100 = 1 CNY):��Enter amount (cents)!��Request Official Withdrawal+��%Offline Demo · Treasure Pavilion [U]��Treasure Pavilion [U]��Listings��Notice List��	Trade Hub��AppraiseK��EAppraisal is not open yet. Check item valuations here once available.��Treasure Pavilion Rulese��_Consignment, notice, auction, and shelf rules are not open yet. Refer to official launch terms.��Clear Search��Default Sort · Switch
+��Info��	Time Left��
+Con-\nsign��
+Auc-\ntion��	My\nShelf$��Select an item to view details'��!Treasure Pavilion is not open yet��	Time Left0��*Offline Demo\nItems and prices are samples*��$Favorites kept for this session only��Selected��	Favorited'��!No favorites under current filter��No matching items found��Selected ·��Item Details��ID��Price!��No additional item details.��Contact Seller,��&Seller messaging is not yet available.��View Tradeable Items!��Favorites synced to account(��"Offline demo item, UI preview only��Price: Low to High��Price: High to Low��Level: High to Low��Time Left: Shortest��Default Sort	��Pet	��Wpn	��Arm	��Set��Item ↑��Item ↓��	Level ↓��Time ↑��Item ↕��Open Offline Mail?��9Offline mail sample · Not linked to account or inventory��Mail [N]��Mail [N] · New��Mail [N] · {0}
+��Mail
+��Mail��Rewards��Unread��	Claim All��
+Clear Read��Attachments��Go to Event��Claim Attachments
+��Mail��No Mail#��No new missives in the clouds��From: {0}    {1}��Awaiting Assistance��
+Delivering��Expired"��Attachments · Swipe to view��Missive Note��All mail tidy and sorted��Mail is not yet available9��3Fellow Daoist, you have no mail to check right now.)��#Please check your mail again later.H��BReading does not claim attachments. Claim them before they expire.��	Sincerely��
+Written by��Respectfully��Tianji Pavilion0��*This is a notice mail with no attachments.7��1Attachments require assistance and have been kept%��Attachments are being delivered��	Unclaimed��No Attachments��Date pending sync��Kept Permanently!��Expired · Attachments void��	days left��Delete Mail��Delete ":��4"?
 
-当前无生效状态��  剩{0}回合��  至战斗结束��首领不可复制��聚火 100%��
-溅射 60%��
- · 回放��
- · 结算"��—— 第 {0} 回合 ——��备选灵宠&�� {0} 临阵唤灵，唤出 {1}！=��7(行动窗口剩 {0:0.0}s,演出 {1:0.0}s → {2:0.0}x)@��:(行动窗口不足,跳过本回合演出,直接落终态)��Continue��野怪��	怪物{0}$��暂无可施放的攻击技能$��暂无可施放的障碍技能$��暂无可施放的辅助技能��本局禁用��誓约禁控��	上回合¸选择目标后施放"ø{0} · {1} · {2:0.#}%法力ĸ被动 · 条件触发Ÿ冷却 {0} 回合Ƹ法力不足Ǹ受控不可施放ȸ被封灵不可施放ɸ被封法不可施放ʸ被封物不可施放˸未行动:{0}(̸"你已阵亡,等待战斗结束…͸你已逃离战斗…4θ.自动战斗中,点「取消自动」可关闭+ϸ%已提交行动,等待其他玩家…HиB正在为 {0} 选择行动 · 点击自己的角色或宝宝切换+Ѹ% · 宝宝可攻击、技能、防御Ҹ · PVP 不可逃跑Ӹ	已静音-Ը'点击目标发送「{0}」队内标点ո	敌方{0}ָ	己方{0}!׸战前禁招与变阵中…ظ速 {0}  血 {1}ٸ[人]ڸ初阵信息待同步*۸$已锁定，本场选择不可再改'ܸ!变阵已截止，等待开局…ݸ选择同步中…"޸已锁定 · 等待对手…߸正在锁定…�战前禁招与变阵�战前技能禁选�空槽�点选护招� · 护招 {0}/13�-【护招模式：点击下方技能护招】$�点选下方技能提名禁招0�*本队生效禁招 {0}/{1}{2} · 已锁定7�1本队禁招 {0}/{1}{2}（本人 {3}/{4}）· {5}�返回：点选禁招�×{0}/保{1}�保{0}G�A最多提名 {0} 招，请先点击已选技能取消后再换选0��*破禁化解！双方禁招与护招亮牌0�*双边撞车！双方禁招与护招亮牌�破禁化解 ×{0}�双边同禁 ×{0}�生效禁招 {0} 招�A 队 vs B 队
-{0}�未禁��{0}
-[化解]��{0}
-[同禁]��	未护招��{0}
-[破禁]��{0}
-[护招]��自己��未出战灵宠��已锁��	调整中��本队已锁定 {0}/{1}��队伍信息待同步��无印��破阵锐印��破阵玄印��固阵守印��聚息援印��印#{0}��物攻破盾��法攻破盾��防开局秒��防御回蓝+��%⚠ 点名预警 · 一键化劲({0}),��&⚠ 点名预警 · 一键化劲防御��投降 · 表决中:��4已同意投降（{0}/{1}），等待队友表决…z��t队友发起投降表决 · 已同意 {0}/{1}
-连续 2 回合未手动队友不计入票数 · 本轮仍可下指令��R{0} 解锁投降��冷却中(R{0})��唤灵已用 0/1��R{0} 解锁唤灵��正在唤灵…��临阵唤灵 1/1��灵宠 #{0}��Lv.{0} · 速{1}K��E确认体面认输？本局按正常战败结算，不计逃跑惩罚]��W发起投降表决？需全部活跃队友同意（连续 2 回合未手动不计入）!��观战中 · 观众 {0} 人��
-Spectating��退出回放,��&请输入有效回合号(从 1 开始)'��! · 宝宝 {0} 回合后可召回��好预判！��保一手宝宝��极限翻盘！��稳住别浪��观战交流$��观战交流（全房公开）��静音本局/��)发句话和大家聊聊（≤60字）…
-��Send��静默观战·禁交流<��6本场战斗已关闭观战交流，仍可正常观战]��W已在本局本地静音观战交流（不影响其他玩家，可随时重新打开）��观战交流·静��观战交流 ({0})��取消静音'��!观战交流（本局已结束）:��4观战交流（全房公开 · 不含队内私密）����本局已开放局外人观战交流（全房公开，队内战术频道完全隔离），点下方短语或输入内容聊聊吧。3��-本场战斗已结束，观战交流已关闭��发送中…��发言冷却 {0} 秒O��I本局已本地静音 · 点右上角「取消静音」恢复自动刷新7��1全房公开交流 · 双方与观众同步可见��Battle��Reports&�� Match found. Preparing battle...��队伍匹配已结束。#��战前明牌变阵（15秒）��Battle Start!"��Reconnected to battle server.��(Opponent accepted. Battle starting soon.%��Duel was declined or timed out.��
-Error: {0}A��;投降表决未通过（第 {0} 回合后可再次发起）��正在进入观战…��
-观战:{0}0��*正在战斗中，暂时无法观看回放'¹!已暂停 · 第 {0} / {1} 回合-ù'回放播放中 · 第 {0} / {1} 回合QĹK可点「上一回合」或输入回合号重播，或点「退出回放」LŹF只读战报回放 · 支持切回合、暂停、倍速与跳过终态+ƹ%战报回放 · {0} · 共 {1} 回合*ǹ$正在重新连接战斗服务器…ȹ正在恢复战斗…ɹ重新连接战斗ʹ连接战斗中…˹返回战斗̹[怪]͹	【防】ι【阵亡】Ϲ【已逃离】й({0}回)	ѹ闪ҹ暴击-ӹ凝锋 +20% Թ溅射 չ随机观战ֹRefresh!׹局外人观战交流：开cع]关闭后仍可正常观战，仅禁止观战期间局外人交流（下次进战斗生效）ٹ暂无可观战的战斗ڹ观战模块未就绪۹列表刷新中…*ܹ$共 {0} 场,点击条目进入观战ݹ	[赛事] ޹[可交流] ߹[静默观战] 3�-局外人观战交流：开（点击关闭）B�<局外人观战交流：关（仍可观战，点击开启）m�g开启后你的公开战局支持局外人观战交流（PVP 需全员允许，下次进战斗生效）f�`已禁交流：他人仍可正常观战，但观战期间无法发言（下次进战斗生效）�天墉生死擂�	刚开局�已打 {0} 分钟�(无玩家)�阵法：{0} vs {1}A�;五行奇策 · 第{0}/{1}关({2}) · [{3}脉] · {4}奇策8�2五行幻境 · 第{0}层 · [{1}脉] · {2}符印�残局阵眼 · �本局禁招 · ��切磋坊 · �试炼誓约 · V�P★ 人宠五行相生合击触发 · 本回合伤害／治疗／护盾 +10% ★�二阶段 · 破釜决战�八景岛 · 明雷�碧渊水宫 · 明雷�月汐湾 · 明雷��二阶段 · 决战姿态��	一阶段$��破绽 +{0}%（至 R{1} 末）!��蓄势 {0}/3（可驱散）��物防联防阵��法防联防阵*��${0} · 余 {1} 回合（可驱散）!��战意渐盛 · 第 {0} 层>��8下一回合（第 {0} 回合）开启「战意渐盛」+��%伤害 +{0}% · 治疗与新盾 -{1}%2��,伤害每回合 +10% · 治疗与新盾 -10%"��本周环境 · {0}（{1}）!��物势当令 · 物伤 +15%!��法势当令 · 法伤 +15%��须保全 · {0} {1}/{2}��须保全 · E��?宝宝选招：攻击／障碍／辅助三类合计施放 1 招��首领试炼 · 备战(��"与既有 10/15 份奖励池共享/��){0} · 与既有 10/15 份奖励池共享<��6本周首领试炼五行词缀 · 【{0}】  （{1}）4��.正向：{0}  |  考验：{1}  |  推荐：{2}Z��T先读机制，再选反制。单人可携出战灵宠，组队不必凑满五人。'��!五行试炼志 · 可领 {0} 项��反制提示!��困难 +{0} · 专属徽章��困难 +{0} · 锁��普通 +��困难 +�� · 锁��尚未解锁困难难度��队伍状态同步中��请队长发起试炼)��#按当前队伍 {0} 人立即开战'��!单人带出战灵宠立即开战!��当前队伍信息待同步��你是队长��请队长发起;��5当前队伍 {0}/{1} 人 · 无需凑满 5 人 · {2}%��当前单人 · 可直接入场��y双卫同阵（仅困难）：与困难单卫共享 15 份材料上限，额外解锁试炼志「破阵双绝」徽章。z��t困难胜局：基础 10 + 困难绑定加量 5（含至多 1 份可交易）；全队成员均须已解锁困难。E��?普通胜局：基础材料奖励，含至多 1 份可交易。T��N万象阁 · 可交易材料玩家间流通，不扣减永久 660 免费额度��五行玩法��Lv.1 · 经验 0/1004��.探索材料同步中 · 赛季锐印同步中��总览��加点 +{0}��
-材料 {0}��材料 同步中��锐印 同步中��衣橱外观K��E道家 Q 版外观与搭配预览。首测暂不开放直充购买。��省心便利����离线托管便利与装备/战法/加点 7 套三合一共享流派席位（2 套永久免费 + 85 级赠 1 套 + 轻享卡 +2 套 + 按套租用，到期只锁不删、零战力加成）。��材料市集����可交易打造材料与百炼石供玩家间流通；绑定材料仅供自用。流通不扣永久 660 免费额度；首测没有直充入口。"��五行奇谈 · 玩法总览��材料奖励进度��	同步中��	去领取��暂无赛季进度��	去会武��资料暂不可用��首领试炼(��"1–5 人 · 看懂机制再出手��进入��人宠会武(��"本人真实养成 · 正式排位��首季轮换%��免费人宠 · 轻松换玩法��装备／灵宠%��养成与配装 · 随时继续��五行幻境(��"六关奇策肉鸽 · 随时续打��阵法与切磋.��(五行阵法研习 · 道友随时约战º阵法ú	切磋坊6ĺ0外观与省心便利（全部零战力售卖）ź	可交易ƺ绑定<Ǻ6托管生效 · 共享流派 {0}/7 套 · 阶段二{1}EȺ?离线托管 + 流派 +2 套（{0}/7 套）+ 阶段二可交易4ɺ.轻享卡状态同步中 · 共享 7 套流派ʺ零战力售卖
-˺View̺含 {0} 可交易ͺ基础κ加量Ϻ精进滚存池 {0}/{1}5к/永久首套 {0}/{1} · 账号可交易 {2}/{3}Ѻ自选领取 .Һ({0} · 赛季印进度 +{1}（{2}/{3}）GӺA{0} · 本季赛季印已满（{1}/{2}），可随时免费切印9Ժ3已永久解锁本季零数值纪念徽章与称谓3պ-已永久解锁零数值纪念称谓「{0}」7ֺ1往季追忆 · 永久解锁「{0}」纪念徽章4׺.往季追忆 · 永久解锁「{0}」（{1}）+غ%往季追忆 · {0} +{1}（{2}/{3}）ٺ查看赛季印ں本场战法高光：ۺ胜负复盘：{0}ܺ[{0}] 复盘：{1}ݺ下一手建议：.޺(道友切磋坊 · 自定义规则约战wߺq零排位分 · 零药耗 · 满血蓝开战，可自由定制公平模板、物法易势、禁控与公开观战�目标道友 ID：'�!输入在线道友数字角色 ID�公平 3×3 免费模板*�$物法易势（每 2 回合交替）*�$禁控对决（纯拼直伤续航）�允许全服公开观战3�-战前 3 禁 1 保（需关闭公平模板）*�$战前 3 禁 1 保（25 秒暗选）N�H请先关闭「公平 3×3 免费模板」后再开启战前 3 禁 1 保�回合上限：�8 回合速决�	12 回合�	20 回合��我方人物模板：�我方灵宠模板：�当前约战规则：!�发起自定义切磋邀请�[已开启] �[未开启] 3�-请输入有效的在线道友数字角色 ID'��!不能向自己发起切磋邀请2��,已向道友 {0} 发送自定义切磋邀请��Rankings��赛季记录��玉符与称号��问道名局7��1选择匹配规模 · 开放态以服务端为准��论剑段位同步中…0��*完成 1 场有效对局即可亮段定级L��F正式排位 · 本人真实养成 · 本季有效 {0}/12 场（{1}）��尚未出战灵宠C��=
-建议先出战 1 只灵宠，再进入正式人宠会武。��前往出战灵宠��仍单人出战��暂不匹配��装备待同步"��本人装备 · 暂未穿戴0��*已穿戴 {0} 件 · 平均强化 +{1:0.0}��出战宝宝待同步.��(未出战灵宠 · 将少 1 行动单位��出战宝宝 · ��赛季印 · ��赛季印 · {0} | {1}��	去出战�� · 当前分差 ±{0}'��!正在取消匹配，请稍候…,��&正在匹配 · 已等待 {0} / {1}{2}z��t选择已开放的规模后开始匹配；等待满 120 秒可随时改打单人首领试炼（不补机器人）。Q��K真人不足，可继续等待或取消并直接转入单人首领试炼。��继续等待��正在取消匹配…��取消并去单人试炼W��Q匹配中可随时取消排队，或点击右侧「取消并去单人试炼」。����正式会武五档规模由服务端动态开放：主力 1V1/3V3/5V5，2V2/4V4 为特殊玩法；组队无需确认免费预设。3��-调整队伍（支持单人或整队排位）��Cancel Match��
-Find Match��首季轮换 · 娱乐场~��x本季第 {0} 周 · 免费人宠仅用于本页娱乐场，不带入正式排位；两种玩法均不计正式评分。i��c免费人宠只用于本页娱乐场，不带入正式排位；两种玩法均不计正式评分。��仅 {0}V{1}��PVE · 1–5 人��当前周开放��非当前轮换周*��$首测开放以服务端准入为准O��I免费 3×3 人宠预设（V2 四技能满槽） · 仅本娱乐局生效��收起招式明细��查看 6 套招式详情"��护卫救援 · 前往试炼&�� 物法易势 5V5 · 前往匹配��人物 · 三选一��宝宝 · 三选一��可选N��H正在同步免费预设，完成后可查看 4 技能明细并入场。!��人物【{0}】招式：{1}��人物招式待同步!��灵宠【{0}】招式：{1}��灵宠招式待同步8��2正在取消物法易势 5V5 匹配，请稍候…7��1物法易势 5V5 匹配中 · 已等 {0} / {1}{2}��正在取消…?��9首季娱乐场 · 6 套免费人宠预设 4 技能全览$��预设招式资料同步中…d��^{0}（{1}） · 固定 4 招配置（仅本娱乐局生效，正式会武使用本人养成）��灵宠预设��人物预设%��{0} · 四技能明细（{1}）.��({0} · 护卫救援与物法易势通用3��-目标：{0} · 冷却 {1} · 法力 {2:0.#}%��技能 ID：{0}��招式资料暂缺��招式��物理��暂无招式配置"��五行阵法 · 人宠相生%��十季荣誉墙 · 往季追忆��{0} · 赛季印��赛季印 · 试炼志»	荣誉墙û五行阵法Ļ	试炼志$Ż正在同步赛季印数据…ƻ正在同步赛季印…ǻ刷新赛季资料$Ȼ当前暂无进行中的赛季)ɻ#气血加成  +{0}（满级 +{1}）)ʻ#防御加成  +{0}（满级 +{1}）:˻4──  不含速度、暴击与控制属性  ──E̻?永久称谓「{0}」已解锁（零数值 · 累计 {1} 枚）-ͻ'满级赠永久零数值称谓「{0}」λ第 {0} 周 · {1}3ϻ-本周全员对称环境：常规平衡对局л{0} ★本周ѻ已配һ	一键配aӻ[历季永久纪念印记与称谓（已解锁 {0}/{1} · 零战斗属性 · 永不收回）Ի「{0}」已解锁ջ进度 {0}/{1}�ֻ�已永久解锁 {0}/{1} 枚纪念徽章与称谓（纯荣誉零战斗属性 · 跨轮次永不收回 · 全靠免费对局获取）׻已手动指定ػ自动顺延IٻC满级后免费追忆目标：S{0} {1}「{2}」（{3}/{4} · {5}）3ڻ-全部十季永久纪念徽章均已集齐！gۻa本季进度满 12/12 后，继续排位或首领试炼将自动免费累计未解锁往季徽章ܻ恢复自动顺延ݻ称谓「{0}」޻永久已解锁߻本季进行中�当前追忆目标�往季未解锁�累计进度 {0} / {1}'�!永久已解锁（永不收回）�本季免费累计�追忆中（已指定）!�追忆中（自动顺延）�设为追忆目标�战外免费自由切换-�'当前暂不可切换或追赶赛季印�{0}余额：{1:N0}�补 1 点（{0} {1}）-�'一键补满剩余 {0} 点（{1} {2}）B��<本季仅通过正规排位与首领试炼免费累计进度�本季免费技能预览Q�K本季已满 · 继续免费对局自动追忆「{0} · {1}」（{2}/{3}）j�d本季进度已满 · 已永久解锁零数值纪念称谓「{0}」，可随时免费切换赛季印9�3本季进度已满，可随时免费切换赛季印�十季荣誉墙�当前佩戴��Switch5��/本季 {0} 个免费技能（已自动生效）`��Z全员免费自动生效 · 随等级成长 · 不花银两修习 · 季末随赛季轮换��展开技能预览 ▾ ��本季 {0} 个免费技能a��[✓ 免费自动生效    ✓ 随等级成长    ✓ 无需银两修习    ✓ 季末轮换��打开技能书N��H本季免费限定技能（共 {0} 项 · 随角色等级自动成长）��返回赛季印 ▴��前往技能书查看��本季免费��{0}级解锁#��已自动生效 · {0}/{1}重 ��未解锁（需 {0} 级）��灵石轻追赶��消耗  {0:N0} {1}H��B付费追赶与免费玩法同封顶上限，满级后不可再买8��2{0}余额不足（当前 {1:N0}，需要 {2:N0}）��Confirm��正在同步试炼志…��刷新试炼志1��+永久点亮 {0}/{1} · 可领里程碑 {2}0��*打开完整三卷试炼志与法宝兑换��Claimed��	未达成9��3战法印 {0}/{1} · 绑定砂 {2} · 拓印券 {3}��领取里程碑��	上一页��	下一页����五阵循环互克（+5% 直伤）：天覆(金) → 地载(土) → 风扬(木) → 云垂(水) → 虎翼(火) → 天覆(金) · 全员免费自由切换��当前未布阵��卸下当前阵法��当前已布设��点击外环布阵��{0}行阵法��免费布设1��+五行幻境 · 五行奇策轻肉鸽秘境-��'正在同步五行幻境秘境进度…'��!暂未读取到五行幻境状态��刷新幻境状态��公平 3×3 试炼中��本人流派探索中��随时免费启程��	{0}回合��	未全通b��\本周首通 {0}/{1} 关 · {2} · 当前灵脉：[{3}行] · 最速 本人:{4} / 公平:{5}P��J随时中断自动保留 · 跨周不清空在途局 · 奇策出图清零T��N六关分岔秘境 · 当前第 {0}/{1} 关（{2}）· 本轮累计 {3} 回合y��s六关分岔路线预览（第 2、4 关二选一：高风险精英拿灵/仙奇策 vs 奇遇/休整稳健成型）��第1关��初探普通��2上·精英��2下·奇遇��第3关��灵脉试炼��4上·精英��4下·休整��第5关��险境精英��第6关��选 {0}4��.★ {0}系奇策共鸣「{1}」已激活：{2}��本轮探索模式：$��本人流派（真实养成）)��#公平 3×3 试炼（1 级平等）��人物公平模板：��灵宠公平模板：j��d当前阵法：{0} · 开战自动满血满蓝，不消耗背包道具，随时中断自动保存。.��(免费开启公平试炼（{0} × {1}）>��8免费开启新一轮五行奇策秘境（6 关短局）D��>本轮已铭刻奇策（{0} 枚）· 公平模板：{1} × {2}7��1本轮已铭刻奇策（{0} 枚）· 阵法：{1}����通过第 1 关后即可三选一铭刻首批机制改造型「五行奇策」，集齐 3 枚同五行立即点亮强力共鸣！��{0} · {1}行{2}W��Q请在弹出的「五行奇策三选一」中择一入局，即可继续推进！9��3请在弹出的秘境事件窗口中做出抉择！3��-右路：进入奇遇事件（免战寻策）@��:右路：进入秘境休整（淬炼升品/同源寻策）:¼4左路：挑战精英强敌（保底灵/仙奇策）!ü放弃本轮（留首通）6ļ0挑战第 {0} 关 · {1}（满血满蓝入场）0ż*本周最速流派榜（双模式隔离）Ƽ本人流派 Top 20Ǽ公平试炼 Top 20]ȼW本周尚无公平试炼登榜道友，任选 3×3 模板通过第 1 关即刻入榜！KɼE本周尚无本人流派登榜道友，通过第 1 关即刻入榜！ʼ全通·{0}回合˼第{0}/{1}关:̼4第 2 关 · 秘境奇遇（二选一免战收获）:ͼ4第 4 关 · 秘境休整（二选一强化构筑）(μ"道缘寻策 · 直获灵品奇策�ϼ�立即获得 1 枚尚未持有的灵品五行奇策，并直接推进至第 3 关。
+Once deleted, this mail will no longer be shown.4��.Mail status has changed. Please confirm again.R��LClear {0} read mail(s).
 
-适合稳健提速、快速拉高单卡强度。м选择「道缘寻策」+Ѽ%五行悟道 · 免费奇策三选一�Ҽ�展开 3 枚未持有的五行奇策自由挑选 1 枚入局，选定后推进至第 3 关。
+Mail with valid unclaimed attachments will be kept.����Admire the full moon with Fellow Daoists, carry a glowing lantern, and gather amidst osmanthus fragrance and cloud seas.
 
-适合定向寻找关键流派组件与同系共鸣。Ӽ选择「五行悟道」(Լ"奇策淬炼 · 同行高品重铸�ռ~将 1 枚已持有的凡品或灵品奇策淬炼升级为同五行更高一档未持有奇策，并直接推进至第 5 关。XּR当前暂无可升品的凡/灵品奇策，建议选择右侧「同源寻策」。׼{0}（{1}行·{2}）ؼ确认淬炼升品(ټ"同源寻策 · 补齐五行共鸣�ڼ�按你当前持有最多的五行定向展开 3 选 1 奇策候选（保底塞入至多 2 枚同五行未持有奇策），助你临战凑齐 3 同系共鸣！
-
-ۼ展开「同源寻策」KܼE第 {0} 关获胜 · 请择 1 枚五行奇策入局（出图清零）ݼ{0}行 · {1}޼选择此策`߼Z所有五行奇策仅在本轮秘境生效，随时离开游戏自动保留当前进度。�下轮预告�重击取消�重击结算�（演示）�规则%�春禧兽 · 专属活动神兽0�*累计 {0} 胜领宠
-（非分档宝箱）�领取材料�查看宝宝�活动规则�人物外观�玩法说明�返回活动��查看活动$�已进入瑞兽迎春挑战！F�@已获得春禧兽（编号 {0}），已放入专属赠送位！�出战宝宝�主角0�*收藏偏好读取失败，可重新收藏-�'收藏已满，请先移除失效收藏E��?收藏偏好保存失败，本次更改仅在当前窗口有效��挂机月卡+��%离队/解散自动回主城：关闭��配置托管剧本-��'组队副本托管剧本：默认出招$��月享卡 · 30天 (300灵石)+��%季享卡 · 90天 (780灵石 省120)��开通��离线托管收获简报��配置剧本��收下确认Q��K离线托管时长：{0}（仅汇总实际结算收益，无额外产出）0��*完成战斗：{0} 场（胜利 {1} 场）��获得经验：+{0}��获得银两：+{0}��获得物品：{0} 件*��$组队副本托管剧本：未连接-��'组队副本托管剧本：读取中…<��6组队副本托管剧本：点击右侧查看与配置K��E组队副本托管剧本：默认出招（未选用自定义剧本）.��(组队副本托管剧本：官方 · {0}2��,组队副本托管剧本：官方剧本 #{0}.��(组队副本托管剧本：自订 · {0}2��,组队副本托管剧本：自订剧本 #{0}8��2{0} {1} / {2} 天（叠加上限 {3} 天） · {4}:��4{0} {1} / {2} 天，可叠加，剩余最多 {3} 天��持有{0}：{1}��	月享卡��{0} · {1}天 ({2}灵石)��	季享卡��续费��	{0}中…��确认{0}（{1} {2}）��{0}（{1}天）��保存托管设置中….��(离队/解散自动回主城：已开启.��(离队/解散自动回主城：已关闭!��正在查询挂机月卡…��	使用中��	试用中��	已获得��玩法解锁��可试用1小时��	未获得��系列印章��全城同乐;��5点击领取绑定银两红包（本周上限 3000）��领同乐绑银��赠礼��主城全城同乐：��放天墉灵灯��燃庆功烟花��摆仙茶同乐席��	赠好友��赠予好友��受赠好友编号：6��0请输入满 7 天好友的角色 ID（数字）��确认赠礼"��{0} 在城中施放「{1}」5��/已领取本场绑定银两（本周 {0}/{1}）7��1单场可领 {0} 绑定银两（本周 {1}/{2}）��本场已领��赠予好友 · {0}J��D消耗真实充值灵石：{0} 灵石（绝不混扣绑定灵石）
-j��d规则：仅可赠予互加好友满 7 天且双向未拉黑的道友；每周送出上限 5 笔；
-o��i受赠方将获得绑定永久外观或手记典藏轨，若好友已拥有将自动原路退回灵石。9��3请输入有效的好友角色 ID（正整数）。��特效��排面��< 返回列表��幻化外观��重新同步��暂无预览资源��当前灵宠��更换灵宠 >��生效范围��仅应用于当前灵宠��对比原形½易 容ý衣 柜Ľ灵宠幻化Ž技能特效ƽ排面装饰ǽ形象与人物志!Ƚ正在同步衣柜外观…ɽ衣柜外观同步失败ʽ等待同步外观数据'˽!当前暂无可展示灵宠幻化'̽!当前暂无可展示排面装饰'ͽ!当前暂无可展示技能特效ν暂无灵宠幻化Ͻ暂无排面装饰н暂无技能特效ѽ暂无预览项ҽ装饰槽位ӽ筛选槽位 >Խ切换槽位 >-ս'所有回合战斗与观战脚底阵纹(ֽ"擂台/会武入场与胜利横幅'׽!世界与频道发言气泡底板'ؽ!战报与残局分享卡片底纹*ٽ$纯视觉排面装饰（零战力）"ڽ{0}
-系统默认排面样式۽切换槽位*ܽ$仅应用于指定种类当前灵宠.ݽ({0}
-灵宠外观预览资源暂不可用޽原形对比中߽查看幻化�适用技能�筛选技能 >�全部技能 >�仅应用于对应技能�重播特效'�!技能特效预览帧暂不可用�缺图���已拥有的形象可随时免费切换；未拥有且支持兑换的形象消耗 1 张角色形象卡永久解锁（保留原形象）；未拥有可免费试用 1 小时�可选形象=�7暂无该角色立绘
-背景与故事仍可正常浏览�恢复原形象�请选择角色形象�人物背景��	读故事)�#角色形象卡  背包持有：—T�N消耗 1 张永久解锁新形象（保留原形象，已拥有免费切换）�商城购买 ¥10�首测预览
-未开直充�免费试用 1 小时(�"切换永久形象（耗1张卡）��确认易容��暂无立绘��	再想想��确认切换��形象卡不足!��官方商城 · 10元 / 张 ��背包当前持有：0 张l��f背包中暂无角色形象卡，前往官方商城购买后即可永久解锁并切换角色形象。��前往官方商城
-��Back��跳过��读完返回��正在读取形象��读取形象失败'��!角色衣柜 · 已收集 {0}/{1}K��E当前正在免费试用该形象，到期将自动恢复为【{0}】-��'状态：使用中（永久已拥有）D��>状态：已永久拥有（可随时免费切换，0 消耗）`��Z状态：未获得（专属玩法解锁；轻享卡本周剩余 {0}/{1} 次随心试穿）F��@状态：未获得（专属玩法/活动解锁，已试用过）R��L状态：未获得（专属玩法/活动解锁，可免费试用 1 小时）i��c状态：未获得（轻享卡本周剩余 {0}/{1} 次随心试穿，或耗形象卡永久解锁）Q��K状态：未获得（已免费试用过，消耗形象卡可永久解锁）T��N状态：未获得（可免费试用 1 小时 / 消耗形象卡永久解锁）��暂无人物志��暂无可展示形象��价格待同步-��'角色形象卡  背包持有：{0} 张V��P消耗 {0} 张永久解锁新形象（保留原形象，已拥有免费切换）��商城购买 {0}��当前使用中!��已拥有（免费切换）��正在免费试用中��轻享试穿 ({0}/{1})��该形象已试用过��处理中…��免费切换��专属玩法解锁'��!解锁并切换（耗{0}张卡）��原形象 · {0}��新形象 · {0}T��N将消耗 {0} 张【角色形象卡】，永久解锁并切换为【{1}】。
-Z��T原形象【{0}】将保留在你的角色衣柜中，之后可随时免费切换。��官方商城 · {0} / 张"��背包当前持有：{0} 张��【人物背景】{0}��人物背景 · {0}��系列 · {0}��
-形象资源暂不可用��试用 {0} · 剩 {1}��试用中 · 剩 {0}��试用中 · 剩余 {0}��试用中 · 剩余 ��返回形象列表��重新读取形象��读取形象失败
-��查看形象��读人物志��人物小传��一段往事7��1候选人物设定 · 小传与故事公开阅读��返回刚才的位置��先读人物志��
- · 阅读��集齐系列 0/0	��未��集齐解锁合篇��8.5折补齐��集齐系列 {0}/{1}��{0} {1}/{2} 印��{0} · 已收集 {1}/{2}E��?已点亮本系列纯外观印章，可随时重读合篇故事N��H集齐本系列可点亮印章并解锁合篇故事（纯外观收藏）��补齐中…��再点确认 · {0}灵石��合篇��读合篇 · {0}��集齐解锁{0}¾ · 集齐印章「{0}」%þ{0}{1} · 纯外观叙事收藏0ľ*【{0}】已集齐本系列全部角色。ž【系列简介】{0}ƾ归元八友BǾ<当前处于组队跟随中，请暂离后再自行前往。4Ⱦ.正在前往归元城 · {0}拜访「{1}」…ɾ[{0} · 同游彩蛋] {1}9ʾ3战斗匹配模块尚未就绪，请稍候重试。N˾H已复制人物「江湖名帖」到剪贴板，可直接发给道友！̾游历·;归元行者ξ归元城 · 街坊见闻Ͼ自动寻路前往о归元城 · {0}Ѿ常驻：归元城 · {0}Ҿ当前人物4Ӿ.★ 人物专属互动（当前身披：{0}）WԾQ归元城见闻（换上不同人物或免费试用可触发不同专属对白）�վ【齐问锋 · 演武场】零消耗无损试招木桩（2 档）+ 回合残局考题（3 关，支持免费 3×3 预设）。�־�【顾青崖 / 温半夏 / 周行舟】3 篇不限时「归元人物奇谈」与 3 条野外「顺路捎物」，零日常打卡。�׾�【莫听风 · 桥畔茶亭】求取灵潮五行签文（纯视觉吉签）、生成人物「江湖名帖」与设定纯外观「同行之约」。rؾl提示：点击下方任意归元城街坊可直达互动，或通过下方快捷按钮打开既有系统。پ演武木桩 (2)ھ官方残局 (3)۾万象残局坊ܾ残局：借免费预设ݾ残局：本人养成K޾E木桩校验真实加点；残局坊支持玩家自创公平残局。߾[无损验招]�[已破 · {0}]�[未破阵]�本人试招�预设破局�本人破局�【已达 · {0}】�【不限时奇谈】�本人阵容开战*�$免费预设试演（跳过对白）�看奇谈引子�读隐藏续篇�顺路捎物 (3)$�渡口奇谈《月汐渡口》 ��【3 分钟渡口奇谈】�本人开战�免费预设试演H�B永不过期，去对应野外图寻宠或逛灵潮自动送达。�[前往{0}自动送达]�[已送达 · 可归档]�[已归档见闻]��[可接取]��顺路接单��归档见闻��打开灵潮图:��4今日五行签：{0} · {1}（纯视觉零战力）K��E当期灵潮正涌「{0}」，点击下方求取今日五行吉签。p��j求取今日五行吉签，附带 30 分钟纯视觉头顶吉签气泡（零数值、不打卡不亏）。0��*灵潮五行签文（纯趣味零战力）6��0人物江湖名帖与纯外观「同行之约」'��!{0}（Lv.{1}）｜流派：{2}｜��衣柜：{0}/{1}｜2��,战法印：{0} 枚
-同行之约：「{1}」��求取五行签牌��展开江湖名帖��换一句同行之约	��吉.��(头顶吉签（30 分钟纯视觉）
-{0}��重抽今日签��收起签牌(��"五行奇谈 · 人物江湖名帖F��@身披人物：{0}
-流派气质：{1}   ｜   得意灵宠：{2}��尚未集齐收藏系列Q��K衣柜收藏：{0}/{1}   ｜   试炼战法印：{2} 枚
-系列印章：{3}!��待解锁赛季永久铭牌g��a赛季铭牌：{0}
-演武残局：{1}/3   ｜   归元奇谈：{2}/3   ｜   顺路见闻：{3}/3��同行之约：「{0}」��复制江湖名帖��关闭名帖?��9修行试炼尚未开放，可先选择游历目的地。?��9云外秘境尚未开放，可先选择游历目的地。��Travel Pass��日景��节庆��元宵��中秋��本区��前往��其他地图��暂无开放地图��暂未开放��春节H��B将前往其他区服，途中会重新连接，请稍候片刻。3��-更换此地景色，继续在原处游历。0��*选好景色，启程前往这片山海。!��沿着石路自在游历。��应用景色��已在此地��装备详情��查看人物属性��强化 / 镶嵌��期望属性I��C洗练尚未开放
-期望属性将在炼化功能开放后可选。��返回装备��
-栏位 {0}��角色要求：等级 {0}��职业 · {0}��职业要求：{0}2��,战斗结算中  {0}（结算后可交易）��分享��装备属性'��!共 {0} 条 · 滚动查看全部��装备强化��宝石镶嵌��属性预览��Enhance��选中后立即镶嵌。��确认强化��选择宝石,��&第 {0} / {1} 页 · 共 {2} 种宝石��Socket��取下��操作太快，请稍候0��*行囊里没有能嵌入这个孔的宝石0��*行囊同步失败，请点击刷新重试��正在同步…<��6行囊或装备栏暂未同步，请点击刷新重试'��!正在同步行囊与装备栏…0��*这件装备已不在行囊或装备栏中¿	已穿戴ÿ	行囊中Ŀ该装备不可强化ſ强化等级 +{0} / +{1}ƿ
-成功率 ǿ消耗 ȿ失败不降级ɿ失败降 {0} 级Bʿ<失败会降 {0} 级（+{1} → +{2}），消耗不退还。!˿这件装备没有宝石孔'̿!选择要镶入「{0}」的宝石Ϳ正在强化…ο正在镶嵌…Ͽ正在取下宝石…п正在处理装备…ѿ持有 银两 ҿ强化成功：{0} {1}ӿ（下一次必成）RԿL强化未突破：{0} 仍为 {1}，保底进度 {2}/{3}{4}，消耗已扣除8տ2强化未成功：{0} 降为 {1}，消耗已扣除8ֿ2强化未成功：{0} 仍为 {1}，消耗已扣除	׿一	ؿ二	ٿ三	ڿ四	ۿ五	ܿ六	ݿ七޿生存߿方案	�免	�锁	�卡	�租�·锁�帽子�衣服�	首饰一�	首饰二�	法宝一�	法宝二�槽位�	背包中��缺失 / 不在背包�	空槽位E�?以下槽位装备不在背包，已保持原穿戴不动：{0}�(锁)�操作f�`该装备正被装备方案【{0}】引用，{1}后对应方案将出现缺件，是否继续？$�方案名称不能全为空格6��0方案名称不能包含控制字符或尖括号$��方案名称包含无效字符#��方案名称最多 {0} 个字��装备方案已切换��已切换至【{0}】,��&达 85 级自动永久免费 +1 套、����【{0}】未解锁或已到期锁定（已存配置永久保留）：{1}开仙途轻享卡 +2 套，或前往「装备 → 流派方案」按套租用（{2} 灵石/套/{3}天，装备+战法+加点三合一共享）��{0}·缺{1}"��战前流派 · 当前：{0}"��战前流派 · 同步中…��战前流派 · 未同步*��$即将进入战局，已锁定换装-��'方案席位确认中，暂不可切换I��C正在切换整套流派（装备/战法/加点/灵宠/阵法）…'��!正在同步装备流派方案…$��点击右侧刷新流派方案]��W当前方案已到期锁定（只锁不删），可切回已解锁方案或续期恢复>��8当前方案缺 {0} 槽装备，切换将跳过缺失槽Q��K点选 1..{0} 一键切整套流派（装备/战法/加点/灵宠/阵法）��+方案��不联动灵宠��已不在栏(点重选)��不联动阵法!��强化（混用绑定石）��（必成）��选择装备 · 全部��绑定 B��可交易 T*��$进入角色后查看可强化装备$��行囊与装备栏尚未同步��暂无可强化装备��选择装备 · C��=从左侧选择一件装备
-查看当前属性与强化预览��+{0} 满配��无损升档W��Q绑定装备 B · 可用「解封剥离符」清空绑定养成恢复纯 T 原胚E��?可交易装备 T · 默认仅耗可交易强化石，防误绑��解封剥离 (纯T)��流派副套继承��强化详情6��0选择装备后显示强化效果与材料消耗&��  · 本手保底必成 ({0}/{1})�� · 保底 {0}/{1} 必成��
- · 必成4��.已满保底（{0}/{1}）· 本次 100% 必成C��=保底进度：{0} / {1}（失败不掉级 · 永不清零）"��属性预览 · 当前 → +'��!已达到 +{0} 满配顶格上限��当前基础属性��部位 '��!进入角色后才可强化装备-��'装备打造正在处理中，请稍候*��$活跃奖励正在确认，请稍候*��$临时物品正在取回，请稍候E��?其他资产操作正在处理中，仍可查看装备与预览!��{0}：空位（未选择）"��（装备同类上限 {0}）��法宝：{0}��技能 · {0}��常规卷宗!��封存技能：{0}（{1}）?��9状态：仅自用（开卷回书架后保持仅自用）]��W状态：可交易（可上架集市或面对面交易，开卷回书架后可研习）��	亲手撰��亲手铸造��宗师·{0} {1}��不变��{0}空位：{1} → {2}��当前法宝：无��当前法宝：{0}；{1}��候选法宝：无��候选法宝：{0}；{1}"��强化等级：+{0} → +{1}��方向词条��效能词条��通用词条��词条池 · {0}��良品��上品��珍品��极品�� [固定满值]�� [{0} · 强化+{1}],��& [{0} · 含强化 / 基础满值 {1}]�� / 满值 {0}R��L词条强化受益：{0} 当前 {1}（享 {2}% 幅度 · +{3} 词条 +{4}）B��<词条强化受益：{0} {1}（已享 {2}% 幅度 · +{3}）B��<打磨保底：{0} / {1}（本次打磨 100% 必出极品）0��*打磨保底：{0} / {1}（只升不降）0��*品相概率表暂未同步，请刷新。Q��K{0}（满值 {1}%）：当前 {2}（学徒 {3} / 巧匠 {4} / 宗师 {5}）����规则：只升不降，累计第 8 次必出极品（100%）；速度词条固定满值，无需打磨；换词条 100% 保留当前品相与保底进度。��铸器手艺：未同步��
-档位 {0}��已满宗师3��-铸器手艺 · {0}（极品率 {1} · {2}）0��*选择词条后读取当前消耗与资格0��*{0} 需要 {1} · 持有 {2} · 可用 {3}��（缺 {0}）"��{0} 需要 {1} · 可用 {2}��单手银两 {0}��宗师E��? + {0}同队情义代打（0 银两免税 · 装备不离身）��名匠G��A + {0}手工费 {1} 银两（零风险代打，装备不离身）����智能定档连磨（目标 {0}）：至多 {1} 手，最坏消耗 {2} 砂 + {3} 银两（达标或保底立即停止，按实际手数扣费）Q��K注意：本次将消耗绑定材料，完成后装备永久转为仅自用$��（触发保底直出极品）�� | 过程：?��9上次打磨：实耗 {0} 手 · {1} 银两 → {2}{3}{4}q��k单件：正常行动仅主目标首段{0}直接伤害，额外削减该段伤害 {1} 的合格剩余护盾x��r基数取分担后、护盾吸收前伤害；仅原有固定容量盾，最多扣剩余盾量，不溢出到气血g��a不复制到副目标，同动作后续伤害段不能补触发；实际额外扣盾为0不计次w��q单件：正常行动对主目标施加障碍被概率抵抗后，下一回合首次同类型主目标命中 +{0}f��`仅封灵、封法、封物、混乱、昏睡、冰冻、中毒，限该技能的主障碍类型~��x只在下一回合有效；每件最多保留一份补偿，不覆盖、不排队；补偿后的失败不再生成补偿u��o免疫、无效目标或未进入概率判定不生成；死亡清除待用补偿，已用生成次数不退还x��r单件：正常行动主目标治疗前气血不高于最大气血 {0}，首段即时治疗的施放加成层 +{1}~��x与装备治疗加成同层相加，按缺血封顶；不增加护盾，不作用持续恢复、复活、吸血或药品*��$没有增加实际治疗时不计次\��V单件：正常施放人物独立护盾技能，主目标新护盾容量加成层 +{0}x��r与装备护盾加成同层相加，以完整新容量判断覆盖；实际创建或替换且增加容量才计次l��f不修补旧盾、不延长时间、不增加目标，不由治疗、其他法宝或宝宝护罩触发����单件：敌方直接伤害经其他防御、护盾和分担后，减少实际将扣气血伤害的 {0}，每次最多减免入战最大气血的 {1}����减免发生在扣血前，不是新护盾；不作用持续伤害、反弹、援护转伤或资源消耗，实际减免为0不计次y��s单件：原指令为普通防御且实际执行后，回复入战最大法力的 {0}，不超过当前法力缺口����不受临时法力上限、治疗或护盾加成放大；被控跳过、技能附带防御或施法回蓝不触发，实际回复为0不计次���z单件：敌方正常行动首次对本人进行合法硬控制概率判定时，对应抵抗 +{0}，进入判定即计次����仅封灵、封法、封物、混乱、昏睡、冰冻；副目标也可生效；免疫、无效目标或基础概率为0不计次����不包括中毒，不解除已有控制、不缩短控制时间、不增加第二次抵抗判定；最终仍被控制也不退次数g��a单件：效果类型 {0}；强度万分比 {1}；上限万分比 {2}；气血阈值万分比 {3})��#每回合最多生成 {0} 次补偿��每回合最多 {0} 次&�� 每场最多生成 {0} 次补偿��每场最多 {0} 次@��:仅开战前 {0} 回合有效，第 {1} 回合结束失效]��W正常行动不含反击、追击、开场、反弹、连击追加或混乱强制友伤K��E死亡、复活和重连不刷新已用次数；不增加额外行动��强化：不适用��强化：未开放��已有强化等级：+{0}��强化：+{0} / +{1}��（已满级）$��可强化基础项加成：{0}!��下一次强化暂不可用5��/下一级：+{0}，可强化基础项加成 {1}��成功率：{0}��强化消耗：{0}��强化失败不掉级 ��强化失败降低 {0} 级9��3强化成功或失败均消耗上述材料与银两��个百分点+��%{0}（万分比原值，单位 {1}）��词条 · {0}��法宝 · {0}3��-仅自用：开卷回书架后保持仅自用I��C可交易：可挂集市/面对面交易，开卷回书架后研习��宗师·{0} 亲手撰��宗师·{0} 亲手铸造��选择部位��选择已有装备��选择档位��级 · ��暂无此类装备$��暂无可用配方，请刷新��返回打造本体��为已有装备装词条��首次安装词条��本体预览a��[先选择部位，再选择装备档位。
-数值、材料和资格以当前预览为准。��安装��	已安装3��-此装备没有可安装的固定词条位置c��]先打造本体，再选择并确认每个词条。空词条位会保留，不随机补齐。��确认打造本体0��*选择后读取当前材料消耗与资格1��+{0}  需要 {1} · 持有 {2} · 可用 {3}��
-缺少 {0}��百宝阁提速包��可用材料不足Z��T当前暂不可操作，请检查装备等级、背包空间及战斗状态后刷新��选择<��6 · 选择1项 · 同件两个通用词条不能相同��  本件已选��请选择词条E��?首次安装后固定生效，已有词条不可在此覆盖。0��*另一件首饰可以选择相同组合。M��G当前方式：亲自装条（点击切换全区名匠24小时代打）��正在读取词条…*��$词条未同步，请关闭后刷新��不可安装��安装中…��确认安装)��#拥有 {0} 件 · 已装备 {1} 件��每件需要 ��
- 份材料��单件详情!��正在读取法宝目录…*��$法宝目录暂未同步，请刷新��兑换中…��再次兑换��兑换6��0正在确认上次装备操作，请恢复结果$��请先确认上次材料领取'��!请先确认上次方案位解锁$��请先确认上次奖励领取'��!装备操作处理中，请稍候$��正在同步装备，请稍候��尚未装备Q��K装备已原地无损升档（强化、保底、词条与品相已保留）��装备操作已完成B��<装备已保存，可继续选择尚未安装的词条位置3��-打磨触发保底，成功达成【{0}】！?��9打磨完成，当前品相：【{0}】（保底 {1}/8）��词条处理已完成��Forge��打磨��装备打造��装备打磨Q��K正在确认结果。关闭页面不会取消操作，请恢复原操作。Z��T正在确认材料领取。关闭页面不会取消领取，请确认上次结果。c��]正在确认装备方案位解锁。关闭页面不会取消解锁，请确认上次结果。!��正在读取成品预览…��确认上次结果��确认领取结果��确认方案解锁8��2已同步共享流派席位（当前 {0} 套）。$��共享流派席位已同步。��装备流派方案9��3装备流派方案暂未同步，请点击刷新。��刷新方案@��:八槽装备对照（只读预览 · 到期只锁不删）,��&八槽装备对照（缺失 {0} 槽）��八槽装备对照��
- · 背包��未指定装备��方案设置'��!席位 {0}/{1} · 三合一共享��管理席位��方案名称��留空默认「{0}」��流派标签��	战法：��战法��	加点：��	灵宠：��	阵法：(��"✓ 同步切战法/加点/宠/阵��□ 仅切换装备��副套强化继承6��0请先拥有一件可继承强化的副套装备����当前方案已锁定（到期只锁不删，配装与防误卖保护永久保留）；达85级免费+1套、开轻享卡+2套或按套续租即恢复。��已锁定 · 只读预览��保存中…$��保存当前穿着到此方案��续期 / 管理席位��切换中…��一键切换本方案��确认上次记录8��2装备流派方案预设（7 套三合一共享）,��&管理/续期共享席位（{0}/{1}）��联动战法：��联动加点：��联动灵宠：��联动阵法：��已锁定 · 只读O��I流派席位租用管理（装备+战法+加点三合一 · 7套封顶）4��.永久免费 {0} 套（基础2+满级85赠1）6��0永久免费 {0} 套（达85级再免费+1套）N��H{0}  ·  轻享卡 +{1} 套  ·  已租 {2} 套  ·  共解锁 {3}/7 套n��h当前额外席位租期：{0}   |   当前真实灵石余额：{1}   |   三合一共享不重复收费j��d1. 选择额外租用席位数（单价 {0} 真实灵石/套/{1}天，租期内可补差价扩容）��已达7套上限��租期不可减��共 {0} 套��+{0} 套n��h2. 选择续期时长（统一到期日，剩余最长可叠至 {0} 天，手动作单无自动续费）��仅补差价扩容��+{0} 天`��Z本次应付：{0} 真实灵石（补差价 {1} + 续期 {2}，仅扣非绑真实灵石）a��[生效后总计解锁 {0}/7 套（装备+战法+加点同步生效）   |   新租期：{1}0��*请选择有效的席位与时长组合。����零战力保障：仅提供更多流派席位，无任何属性/伤害加成；到期只锁不删，已保存配装与防误卖保护永久保留，续期后立即恢复。2��,真实灵石不足（需 {0}，当前 {1}）&�� 仙途轻享卡已生效 (+2套)#��开通仙途轻享卡 (+2套)]��W请在主城「仙途轻享卡」界面查看轻享卡附赠 2 套共享流派席位。��返回方案列表!��前往官方聚宝斋商城<��6请在主城聚宝斋官方商城获取真实灵石。��开通/续期中…/��)确认开通/续期（{0} 真实灵石）��请调整席位或时长9��3流派席位服务尚未就绪，请稍后重试。J��D共享流派席位已生效（装备+战法+加点同步更新）。?��9流派席位开通未确认，请刷新查看后重试。��不联动{0}方案��{0}方案 {1}'��!材料已领取，背包已同步��材料自选9��3正在确认上次材料领取，请勿重复领取$��正在读取可分配份额…*��$材料奖励尚未同步，请刷新N��H暂无待领取材料。完成合格的PVE或匹配PVP可获得份额。5��/本次可分配 {0} 份 · 待领取共 {1} 份R��L本批可交易 {0} 份、绑定 {1} 份（可交易优先给打造材料）(��"周一 05:00 +150 · 最多存4周��周一 +150(存4周) · Y��S精进材料滚存池 {0}/{1} 份 · 仙途轻享卡可解锁胜局可交易产出
-%��无每日打卡 · 随时可续B��<首套永久总池 {0}/{1} · 账号共享可交易 {2}/{3}
-0��*已提交材料分配，正在确认结果��已分配 {0}/{1}T��N领取结果确认前，分配已锁定；重新打开仍会恢复原领取。l��f按需要分配打造材料与强化石（绑定与可交易分堆存放，消耗优先扣绑定）。0��*未领取份额保留，可分批自选。��确认结果中��确认领取�� · 持有 6��0用于装备本体、首次词条和法宝兑换'��!用于四件基础装备的强化��正在读取装备栏…'��!装备栏尚未同步，请刷新��人物属性尚未同步T��N气血 {0}
-物攻 {1}
-法攻 {2}
-治疗加成 {3:0.##}%
-护盾加成 {4:0.##}%��查看详情��打磨换词��Unequip9��3选择左侧位置，再从背包中挑选装备。��背包候选��
-未佩戴 · ��读取中…��暂无可替换装备��流派方案B��<其他旧装备可在背包「已穿戴」中查看和卸下!��赛季印 · 进度 {0}/{1}��同步赛季印中…��当前暂无赛季%��替换装备 · 目标位置：��当前装备  ��待穿戴  -��'候选装备已变化，请重新选择-��'当前装备已变化，请重新比较<��6只替换此位置，同名物品按独立实例穿戴��	穿戴到0��*装备已变化，请重新选择并比较��打磨 / 换词条��强化 / 宝石0��*工坊品相健检：暂无可打磨词条#��工坊健检：极品 {0}/{1}�� · 速度豁免 {0},��& · 满极品至多需 {0} 砂/{1} 银�� · 已全满极品��定位最低品相��品相概率��选择打磨装备��	仅自用��{0}
-{1}级 · {2}*��$暂无可打磨的固定词条装备��词条品相与重铸]��W先在左侧选择一件已打造装备，再点选需要打磨或更换的词条槽。��{0} · {1}级 · {2}:��4{0} {1}：空位（请先在打造页安装词条）.��(
-速度词条固定满值，无需打磨)��#
-已达最高极品品相（100%）��更换词条��淬炼打磨台����品相阶梯：凡品 80% → 良品 85% → 上品 90% → 珍品 95% → 极品 100%
-只升不降 · 累计第 8 次必出极品6��0所选槽位尚未安装词条，无法打磨。H��B速度词条固定满值，不参与品相随机与打磨消耗。����该词条已达极品（100% 满值），无需继续打磨；如需换流派可点左侧「更换词条」，品相 100% 保留。4��.✓ 已选：定星保底符（必出极品）:��4使用定星保底符（仅自用 · 必出极品）��百宝阁补符��单次打磨��连磨→上品��连磨→珍品��连磨→极品��同队免税M��G当前方式：亲自打磨（点击切换全区名匠24小时代打）��刷新名匠��名匠摊位��不可打磨0��*允许混用绑定材料（二次确认）��打磨中…��智能连磨→{0}��打磨一次2��,代打宗师 #{0}（点击切换 / 刷新）��同队0费情义��
-{0} 银两2��,名匠代打：{0}（极品率 {1} · {2}）$��装备词条品相概率公示��我知道了*��$更换词条（无损保留品相）��当前槽位无词条Q��K当前：{0} {1}{2}  |  更换词条 100% 保留当前品相与保底进度��（本件已有）��不可更换��更换中…��确认更换!��转为仅自用二次确认)��#可交易 T  →  永久仅自用 B����当前装备为【可交易 T】状态；系统默认仅消耗可交易材料，当前可交易材料不足。
-
-若主动混用绑定材料（B），该装备将立即转为【绑定仅自用 B】，不可再挂集市或当面交易。��解封剥离符规则����后续如需重新交易，仅可使用「解封剥离符」清空全部绑定养成，仅恢复纯 T 原胚；绝不会将 B 材料或绑定词条洗白为可交易。a��[✓ 我已知晓：混用绑定料后装备转为绑定，后续仅可剥离回纯 T 原胚U��O□ 我已知晓并允许混用绑定材料（装备将变为绑定仅自用）��返回检查��长按 2 秒确认绑定$��请先勾选上方风险确认Q��K按住不松手，进度满 2 秒后执行；松手或移出即刻取消。1��+装备强化 · 混用绑定石二次确认)��#可交易 T  →  绑定仅自用 B{��u当前装备「{0}」为【可交易 T】；背包中可交易强化石不足（当前可用 {1} / 需求 {2}）。
-
-����系统默认只消耗可交易石。无论强化成功或失败，只要消耗绑定石，装备即立刻转为【绑定仅自用 B】。日后如需重新交易，只能使用「解封剥离符」清空全部绑定养成并恢复纯 T 原胚。O��I✓ 我已知晓：混用绑定强化石后装备将转为绑定仅自用O��I□ 我已知晓并允许混用绑定强化石（装备将转为绑定）$��长按 2 秒确认绑定强化1��+解封剥离符 · 恢复纯可交易原胚��解封剥离=��7目标装备：{0}（当前强化 +{1} · 绑定 B）
-
-+��%· 消耗 1 张「解封剥离符」
-j��d· 清空全部绑定养成：强化等级归 +0、保底清零、清空已装词条与宗师署名
-Y��S· 仅恢复为纯可交易（T）原胚，绝不把绑定材料洗白为可交易
-H��B· 若装备上镶嵌了宝石，需先取下宝石再执行剥离��不可剥离`��Z我已知晓：该装备正被方案【{0}】引用，剥离后对应方案将出现缺件��百宝阁购买剥离符��剥离中…!��确认剥离为纯 T 原胚��	源装备��切换源装备 ({0}/{1})��保底 {0}/{1}(��"无更高强化
-同部位源装备<��6消耗道具
-流派副套继承符 ×1（持有 {0}）��不可继承��目标副套��永久绑定(B)w��q源装备保持不变；
-目标副套装备将永久转为仅自用绑定（B），防止复制可交易高强装��去百宝阁购买��继承中…��确认继承7��1流派副套继承符 · 强化等级无损继承y��s目标副套：{0}（当前 +{1}）  |  继承后目标副套转为仅自用绑定，源装备保持原样不降级B��<当前没有同部位同等级且强化更高的源装备。W��Q请先在左侧选择一件强化等级更高的同部位装备作为源装备。��确认消耗继承符<��6V1 装备原地无损升档（纯银两 · 0 材料）-��'未找到该装备，请关闭后刷新��仅自用 B4��.当前：{0}（{1}级 · 强化 +{2} · {3}）����
-原地无损升级基础属性档位：100% 保留强化等级、保底次数、已装词条、品相、宗师署名与可交易状态，不消耗永久打造材料。��{0}  ·  {1}级��（高于当前等级）��（可立即穿戴）$��正在同步可升档列表…E��?该装备已达当前最高档位或暂无更高档位模板。*��$正在读取服务端升档预览…Q��K请在左侧选择目标等级档位查看纯银两消耗与属性变化。��不可升档��基础属性提升预览��升档中…��确认无损升档��	已装备��	未装备��选择期望属性��可选择多项属性0��*勾选后确认，可随时重新调整。��全部清除��确认选择��暂无可选属性<��6返回装备可继续查看属性、穿戴或卸下。R��L尚未提供可选属性
-请等待该装备的属性范围同步后再选择'��!已选 {0} 项  /  可选 {1} 项��可选属性尚未提供��任务 · {0}��活动 · {0}��	Completed��	已失败��	待开启��	待开放��Quests��活动0��*仙友会尚未就绪，请稍后重试。!��正在同步活动安排…��请刷新活动后重试9��3已达成 3 胜资格，点击免费领取春禧兽9��3单人携宠免费挑战，累计 3 胜领春禧兽'��!查看活动排期与领取状态<��6已有游历档位奖励可领取，点击查看手记K��E零日常零签到，正常游玩自动累计游历点，先玩后买K��E免费试穿角色形象 1 小时与阅读人物故事，绝不强买H��B按需查看绑定仅自用便利道具与保底符，绝不强制'��!正在处理任务，请稍候…��任务奖励可领取��活动入口尚未提供!��正在同步任务资格…$��任务尚未同步，请刷新��本期次数已用完��可接取活动任务��活动暂不可参与��次数 未提供��次数 ��奖励明细未提供��今日推荐��每日活动��限时活动��节庆活动��我的收藏��福利活动��其他活动��Filter��活动 '��!已下架或配置身份已更新��移除收藏$��活动尚未同步，请刷新0��*暂无收藏，可在活动详情中收藏9��3没有符合筛选的活动，可清除筛选查看��可领神兽��有奖可领��前往挑战��领取奖励��查看手记��免费试穿��前往看看��查看任务��前往参与��活动筛选��活动分类��日常活动��奖励筛选	��Dao��活动状态��全部活动��本期 �� 至 �� · 下次刷新 ��清除筛选��统计��提醒��推送��挑战��赛事*��$；挑战、赛事入口尚未开放!��；挑战入口尚未开放!��；赛事入口尚未开放0��*节庆分类、提醒与推送尚未开放��取消收藏��收藏��玩法说明未提供��次数周期未提供��活跃贡献 ��活跃尚未开放��
-
-奖励：-��'角色身份未同步，收藏不可用3��-活动稳定身份未配置，收藏不可用!��正在确认活跃奖励…��本期活跃��活跃规则尚未开放��	确认中��不可领取��活跃
-��活动日历��活跃奖励��本期已领取0��*领取确认中，请刷新恢复原请求��活动次数统计��正式排期日历��周期未提供��尚无正式活动配置��背 包��搜索名称或编号��任 务��活 动0��*暂时未能同步，请点击刷新重试"��期望属性 · 尚未开放X��R炼化功能尚未开放
-可选属性开放后，可在这里勾选期望属性。��尚未排期��开始 ��
-结束 �� 北京时间（UTC+8）��	待公布	��道��道
-道��丹药��材料��	整理中��整理��	切背包��	切仓库��扩容+20格 (60灵石)��
-已穿戴 ��背包 {0}/{1}��正在打开行囊…��装备栏尚未同步��行囊尚未开启'��!没有找到符合条件的物品9��3行囊空空，沿途拾得的灵物会收在这里��工具��行囊工具��其他物品0��*丹药、材料分类及出售尚未开放��装备养成$��选一件灵物，查看详情
-��Sell��	未穿戴��物品��持有数量  ��叠放上限  ��开卷	��Use��已接任务��可接任务��刷新任务��	追踪中��任务数量 ��全部任务��	已达成��筛选·��正在展开手札…*��$任务暂未同步，请刷新重试!��这页手札还没有记录��暂无任务说明。��任务目标��
-目标 {0}��数量待确认��暂无目标记录��任务奖励��本任务未配置奖励'��!完成后由服务器发放奖励*��$目标已达成，可以领取奖励'��!准备妥当，便可开始此行'��!目标进度以当前手札为准��取消追踪��追踪任务��查看地图��接取任务��前往任务'��!已确认，正在重新预览…$��按住不松手… {0}s / {1}s$��走不到神秘商人身边。$��暂时无法前往那条线。H��B神秘商人不在这张地图上，先回到他所在的地图。0��*神秘商人所在的线暂时进不去。��目标地图��正在前往 ��
- 未开放	��Buy��确认购买��购买中…��	已购满*��$正在向神秘商人打听货架…*��$神秘商人这一轮没有带货。?��9折扣商品每轮限购，商人离开后货架清空。��就在本线 · ��
- 后离开��正在 ��已经离开 · �� 后再次出现��神秘商人正在 *��$，到那条线才能看到货架。6��0，前往该地图与线路才能看到货架。?��9神秘商人已经离开，下次出现时会有公告。��前往 ��	每份 ×��原价 ��限购 ��点选切换整套流派��战前流派��同步战法/加点��	换流派��流派��刷新流派��仙途指引��上翻��下翻��任务列表��自动追踪 · 未开放!��自动选择规则待确认��任务尚未同步$��同步失败，请刷新重试4��.同步失败 · 显示上次记录，请刷新��正在同步任务…��正在更新任务…4��.点击任务查看详情 · 暂无定位信息��仙途指引 · ��等待任务同步C��=暂无进行中的任务
-可在任务列表查看可接任务��任务已失败'��!奖励可领取，请打开详情)��#目标 {0} 项 · 已达成 {1} 项��追踪��收起目标��全部目标��目标 ��已达成 · ��主线��类型 ��选择线路��正在获取线路…'��!当前场景暂无线路信息。'��!当前地图只有一条线路。9��3选中流畅或繁忙的线路，确认后切换。��获取中…��当前场景：��	临时格��全部取回��取回��正在读取临时格…-��'临时格尚未同步，请点击刷新��临时格是空的��正在取回…]��W人物背包放不下的战斗掉落会暂存在这里，取回后放入人物背包。B��<临时格快满了，请及时把物品取回人物背包。M��G临时格已满，请在背包「工具 → 临时格」中取回物品��临时格 —��
-临时格 <��6临时格已满（{0}），请在「工具」中取回3��-临时格快满了（{0}），请及时取回��
-帮会 [G]��
- · 免战�� · 帮战区�� · 安全区"��点异帮玩家/战旗直打��安全区内不可开战��	切战意��	切免战��帮战��约战 {0}:{1} · 剩 {2}��无主灵脉{0}��	灵脉旗��[异帮]��·宿敌��追杀赏金 {0}��激战中（可观战）��和平免战��可点击直接开战��追杀��开战�� · 本周宿敌 (+20%)0��*江湖追杀令目标 · 悬赏 {0} 银两0��*正在进行帮战对局，可实时观战!��对方已开启和平免战6��0野外任意异帮直打 · 0 秒进战零战损��实时观战��执行追杀��直接开战�� · 1.5x旺脉;��5点击立即切入该灵脉争夺战（0 秒直打）4��.无主灵脉 · 击败守卫即可插旗占领%��占领帮：[{0}] · 护盾 {1}9��3占领帮：[{0}] · 旗势 {1}/{2} · 守旗 {3}/5��驰援守旗��攻打灵脉�� · 点击旗台开战��无主灵脉��护盾 ��旗势 {0}/{1}�� · 正被踢馆!��帮 会 争 锋��灵脉争锋��	守旗阵��仇敌追杀��帮战大事记��战况结算��野外现场��返回帮会��刷新战况��立即驰援��查看追杀��查看约战��前往围剿��查看战况��Ignore��目标刚刚进入激战r��l抢点并发冲突：该对手刚刚开启帮战对局，你可以立即实时观战或切换其他目标。��对局编号：��换个目标��守 旗 阵 驻 防��仇 敌 与 追 杀 榜��帮 战 大 事 记��帮 战 结 算��野 外 帮 战 现 场!��等待连接帮战服务…<��6请进入角色并加入帮会后查看帮会争锋。!��全天帮战服务待开启��暂无帮战战况快照���}无匹配池 0 秒直打 · 八景岛 / 碧渊水宫 / 月汐湾三灵脉争夺 · 四档周战功宝箱与江湖追杀令。��重新同步战况��前往帮会商店B��<本周全帮战功箱 · 个人战功 {0}（达 30 可领）��已领��可领!)��#灵脉分红 ({0}份 · 周{1}/{2})6��0可用帮贡：{0} · 本周帮会产出 {1}/{2}��切回战意（0秒）��和平冷却 ��切和平免战��挂牌迎战：开��挂牌迎战：关��当前 {0} 连胜��整装待发��回到帮战对局��1.5x 金脉热点��正被踢馆!��激战 {0} 场��守旗驻守��无主 · 灵脉守卫��占领帮：��（守旗 {0}/5）��
- · 宿敌��	无激战��前往现场��	冷却中��	下战书c��]【宿敌战书待应】[{0}] 下发 2h 约战（+25% 收益 · 前3场免递减）· 剩 {1}O��I【战书待对方应答】已向 [{0}] 下发 2h 约战战书 · 剩 {1}��接战应战��婉拒战书��撤回战书3��-【2h 宿敌约战激战中】{0} {1}:{2} {3}3��-（战功 {0}:{1} · +25% 收益）· 剩 {2}��约战直打��在线迎战活人 ({0})��本帮守旗阵 ({0}/5)S��M连胜悬赏：[{0}·{1}] {2}连胜（挑落额外 +{3}帮贡 / +{4}银两）n��h当前暂无在线挂牌异帮活人，点击右侧「一键快速开战」0 秒直打敌帮守旗阵！-��'[{0}] {1}  Lv.{2}  出战：{3}  {4}人��  · {0}连胜��  · 宿敌+20%4��.槽位 #{0} · {1} (Lv.{2}) · 出战宠：{3}Z��T本帮暂未登记守旗阵，可切至「守旗阵」页登记本人战力快照。X��R无匹配池 · 0 秒直打
-优先连在线活人，无活人直踢敌帮守旗阵��一键快速开战$��逛帮会商店（换硬货）k��e本帮五槽守旗阵 · 独立快照托管，不占用本人在线与战斗（刷新冷却 60 秒）$��登记 / 更新我的守旗阵��本人下阵W��Q守旗槽 #{0} · 空闲（点击右上角即可登记本人真实养成快照）6��0守旗槽 #{0} · {1}   Lv.{2}   出战宠：{3}��置顶��移出槽位��本帮追杀令��全区江湖榜��帮会仇敌录 (24h)F��@今日追杀/反杀赏金：{0}/{1} · 帮会公费单：{2}/{3}.��(近 24 小时暂无异帮仇敌记录。/��)[{0}] {1}  击败本帮「{2}」（{3}）��战书冷却中��下2h战书��发布追杀令��暂不可挂单6��0当前榜单暂无生效中的江湖追杀令。��暂未露面��藏身归元城安全区��{0} · {1}线��点击右侧追踪行踪=��7[{0}] {1} · {2} · 赏金 {3} 银两（发布：{4}）_��Y行踪：{0}  |  目标反杀进度：{1}/{2}（满即撕单没收50%）  |  剩余：{3}��冷却 ��追踪行踪��前往追击��直打结单.��(本帮暂无近 30 场帮战大事记。��旗势 {0}{1}��旗势不变9��3【{0}】{1} ({2}) VS {3} ({4}) · {5}回合 · {6}c��]暂无帮战结算记录，完成一场帮战后将在此展示权威收益与连战入口。��惜 败��已 结 束$��（部分奖励确认中…）D��>终结敌方高连胜！额外悬赏 +{0} 帮贡 / +{1} 银两B��<追杀成功，替帮雪耻！领走托管赏金 +{0} 银两9��3反杀追兵成功！获得反杀赏金 +{0} 银两?��9连退追兵，撕毁追杀令！没收赏金 +{0} 银两G��A破旗首功！击溃敌方灵脉战旗 +{0} 帮贡 / +{1} 银两s��m660 首套装备材料：+0（未达 3 回合 / 2 手动 / 有效贡献防挂机门槛，不扣 660 额度）A��;660 首套装备材料：+{0} 份（含可交易 {1} 份）n��h帮战即时收益：帮贡 +{0}   银两 +{1}   帮会资金 +{2}   周战功 +{3}   当前连胜：{4}6��0灵脉旗势：本局不涉及灵脉旗势变化3��-{0}：整备护盾保护中（旗势不变）��{0}：旗势 {1} → {2}���{防互刷提示：与同对手 30 分钟内多次交锋，本场帮战收益按 {0}% 结算，换对手立即恢复 100%。'��!已享 1.5x 金脉热点加成。F��@ 已享 2 小时宿敌约战 +25% 收益与前 3 场免递减！"�� 已享宿敌 +20% 加成。"��继续开战（0秒连战）��悬赏追杀对手��逛帮会商店��返回帮战主页��帮战限定����野外三图（八景岛 / 碧渊水宫 / 月汐湾）路上任意异帮点选直打；归元城永久安全区；第 12 回合起触发「决胜煞气」防拖局。���~当前视野内暂无扫描到的异帮玩家（进入八景岛 / 碧渊水宫 / 月汐湾后由场景自动巡检同步）。�� · 和平免战��
- · 战意�� · 宿敌+20%!�� · 追杀赏金 {0} 银两��发起帮战��发布江湖追杀令 · ����仅开放三档固定悬赏（银两单收 10% 销毁税，同目标同时限 1 单，24 小时过期退本金不退税，目标连反杀 2 人撕单没收 50%）。3��-公开范围：全区江湖榜（已勾选）'��!公开范围：仅本帮追杀榜��确认发令��帮  会��帮会总览��帮会成员��帮会排行��帮会捐献��帮会活动��帮会商店��可用 / 累计帮贡��查看同道��刷新帮会3��-进入角色后，可在此与同道相聚。+��%结一方同道 · 守一盏人间灯��恢复原请求��镇守·��争锋功臣��静候同道O��I灯火可亲，同道可期。
-找到一处归属，携手闯荡山海。��寻找帮会��
- 级帮会��Rename��帮徽��Upgrade��编辑公告��帮主��帮会编号��帮会资金��升级资金��帮会公告$��同道相伴，诸事顺遂。��同道��查看公告��解散帮会��退出帮会��确认解散帮会��确认退出帮会H��B解散后所有成员都将离开帮会，此操作无法恢复。H��B退出后将失去当前帮会身份。确认要离开同道吗？!��一盏灯火，一处归属T��N你尚未加入帮会。可以浏览帮会排行，或创建自己的帮会。T��N正在等候帮会信息。若服务暂未响应，可点击右下角刷新。��创建帮会��
-已提交 +��% 份入帮申请，等待审批中。9��3成员信息、公告和排行将随帮会更新。��Online
-�� 位��Level��职位��累计帮贡��状态��Offline��暂无同道信息��已选：仅在线��显示全部成员��按名字或编号查找��输入名字或编号��查找��返回成员��入帮申请 $��没有符合条件的同道。��	（我）��贡献  ��	任长老��确认任命长老��任命  �� 为长老。当前长老 ��	免长老��确认免去长老�� 将恢复为帮众。��转让��确认转让帮主��
-转让后 a��[ 成为帮主，你将成为长老（长老已满则为帮众）。此操作无法撤回。��请离��确认请离成员�� 将被请离帮会。��长老已满（3��-），需先免去现有长老才能任命。K��E长老可请离帮众；任免长老与转让帮主仅帮主可用。K��E帮众可查看同道名册；管理操作仅帮主或长老可用。!��正在读取入帮申请…��暂无待审申请。�� 小时��Accept(��"同道云集 · 本区帮会排行!��正在等待帮会排行…9��3当前暂无排行，点击刷新或稍后再来。
-�� 人��积分 ��确认撤回申请��帮会名称："��
-撤回后可重新申请。��确认申请加入I��C
-申请需帮主或长老审批，逾期未处理将自动失效。��我的帮会��撤回申请��申请m��g聚沙成塔，随缘添香。每周一 05:00 重置次数，帮战亦可获取大量资金与帮贡。��银两捐献��灵石捐献��建设物资-��'物资捐献将在后续版本开放。!��正在读取捐献信息…0��*点击右下角刷新读取捐献信息。��最近一笔：��可用帮贡 ��
-（累计 ��） · 帮会资金 B��<已取消灵石捐献，帮会建设靠全员游玩共建。��本周 �� 解锁��帮贡 +�� · 资金 +��
-：消耗 ��，获得帮贡 +��捐献��确认捐献��修行补给��帮会珍藏��节庆好礼!��正在读取帮会商店…0��*点击右下角刷新读取帮会商店。'��!本类暂无可兑换的物品。��帮贡 ��确认兑换��消耗帮贡 �� 兑换 ��
-待发放 �� 单：-��'兑换失败，帮贡与限购已退回-��'只发放了一部分，客服将补偿��
-帮会 Lv.��	不限购��今日 ��终身 ��元宵灯会��中秋团圆��同道历练!��正在读取帮会活动…0��*点击右下角刷新读取帮会活动。Z��T活动奖励中的物品经背包发放，离线或背包满时稍后自动到账。��暂无活动��点亮花灯��今日已点灯��领取团圆礼��今日已领取��历练进行中��取消邀请��响应邀请��等待同道��正在开战��今日次数已满��组队历练!��收到邀请，待你响应��等待同道确认 ��正在开战…��历练已开启��邀请已取消��邀请被婉拒��邀请已过期!��队伍有变，未能开战!��服务繁忙，未能开战��发起人次数已满��活动已关闭��邀请已结束)��# 邀请你同往历练（队伍共 ��
- 人）。3��-你今日次数已满，胜利不再得奖。��同道历练邀请��婉拒6��0请尽快响应，邀请超时后自动失效。'��!邀请已到期，正在确认…��请在 1��+ 秒内响应，超时邀请自动失效。��选择 8��2 位在线同道，对方同意后开战。已选 �� 位。��（第 �� 页）?��9暂无在线同道，邀请帮会成员上线后再来。��上页��下页��发出邀请(��"每日 05:00 重置参与次数。;��5每日 05:00 重置 · 已到重置时间，请刷新-��'每日 05:00 重置 · 距下次重置 �� 小时 ��常开�� · 需帮会 
-�� 级
-��至 �� 结束�� 开启��	未开放��本期点灯 ��本期已团圆��同时在线 ��今日资金胜场 �� · 胜利帮会资金 +�� · 帮会资金 +��
- 已入库!�� · 达成后帮会资金 +�� · 物品 �� 等 
-�� 种"�� · 上次物品发放失败��尚未开启��帮会等级不足��入帮时间不足��人数未齐��暂不可参与��升级帮会��需要帮会资金 ��
-（当前 &�� ）。
-升级后帮会升至 Lv.��，成员上限提升。6��0开放后可在此查看规则与参与条件。?��9为同道起一个名字，点亮属于你们的灯火。��帮会名称��1–24 字帮会名称��确认创建��帮会定制帮徽u��o仅帮主个人真实灵石买断（绝不动帮会资金，零战力加成）；已解锁帮徽免费切换。��	已佩戴��佩戴��买断 {0}灵石��恢复默认帮徽��帮会改名T��N每次改名需消耗帮会资金，冷却 7 天，旧名保留保护 7 天。��新帮会名称��1–24 字新帮会名称*��$上下滚动可查看完整内容。!��帮会尚未发布公告。��编辑帮会公告.��(帮主与长老可编辑公告，最多 �� 字。��公告内容��写下给同道的话��保存公告��请确认后再继续。��长老��帮众��银两 0��金帖生死状 0��清风洗尘符 0��闭关免战：��	已关闭��下达战书��江湖恩怨录��帮派恩怨墙1��+平静无印记 · 双方自愿立状开战��清风洗尘��清风洗尘确认��普通洗尘'��!1000 银两
-仅清除败绩印记��清风洗尘符 ×12��,清除败绩印记
-赠 30 分钟洒脱徽记��消耗 1000 银两洗尘��百宝阁购符��	先留着��金帖生死状 {0}��清风洗尘符 {0}��{0}  ·  剩余 {1}E��?平静无印记  ·  双方自愿立状开战，零战力影响��目标玩家 ID��请输入玩家 IDA��;当前已组 {0} 人小队，请填对方队长与队员 ID$��小队约战可填写队员 ID!��对方队员 ID（可选）0��*请输入玩家 ID，多人以逗号分隔��普通战书��金帖生死状��道具 ×1（持{0}）��百宝阁购金帖��在途生死状（{0}）��在途生死状s��m当前暂无在途生死状
-收到他人战书或小队参战确认时，将即时弹窗提醒并列于此处��{0}s remaining��即将超时	��对��待队长应战��待队员确认#��1V1 单挑 · 仅成局扣费��应战开打��同意参战��退出作废<��6等待对方或队友响应中（未成局零扣费）$��正在同步江湖恩怨录…����江湖尚且风平浪静，暂无宿敌交手记录。
-完成天墉生死擂对决后，将自动载入双方恩怨录并支持一键再递战书。��
-● 在线��
-● 离线��{0} 胜  {1} 负  {2} 平9��3最近一场：{0} · {1}V{2} · {3}（{4}回合）<��6仅展示在线状态，绝不泄露和平道友位置��Replay��再递战书��一笔勾销$��正在同步帮派恩怨墙…K��E加入帮派后可查看本帮纯帮派生死状战绩与恩怨墙。��宿敌帮派榜（{0}）?��9本帮暂无与其他帮派的纯帮派生死状交锋。%��近 20 场帮派战绩（{0}）��战果��敌对帮派��档位��领衔队长u��o暂无纯帮派生死状记录。双方成员全部隶属各自帮派的生死状对决将自动上墙留名。��{0}  对  {1}9��3请输入有效的对方玩家 ID（纯数字）。6��0{0} 银两（持有 {1}）
-仅清除败绩印记D��>持有 {0} 张 · 清除败绩印记
-赠 30 分钟洒脱徽记��消耗 {0} 银两洗尘Z��T战斗或观战期间仅可浏览江湖恩怨录，结束后即可发起或应战。*��$战书已备妥，请核对后下达"��小队全员确认 {0} / {1}��	生死擂��收到江湖战书��稍后查看��生死擂 · 战书��金帖生死状送达I��C【{0}】向你递交了一封 [{1} · {2}V{3}] 天墉生死状。
-���~双方自愿方可成局开战；若暂不方便，可点击「婉拒战书」，对双方均不产生任何消耗或惩罚。��小队全员确认K��E本队参与 [{0} · {1}V{2}] 天墉生死擂（{3} 对阵 {4}）。
-��y须全队成员在 30 秒内确认同意方可成局开战；任意队员退出则整单自动作废且无任何扣费。"��剩余响应时间：{0} 秒��即将超时自动作废��尚未选择资产��万象阁 · 全球交易��官方商城��寄售��竞拍��材料市场��我的订单��上架与交易��珍宝阁(RMB)��恢复待确认请求��请先进入角色。c��]等待正式支付渠道确认。付款结果会由服务端同步，请稍后刷新订单。`��Z正在等待支付渠道确认，请稍候；如未完成付款可停止等待后重试。��停止等待��选择支付方式$��请输入有效的正整数。��确认提交��首页��卖家信用��查看并购买U��O
-确认后按该合同原价购买。物品与扣款由服务端托管处理。��查看竞价-��'当前没有已托管的在售合同。�� · 定向 #{0}��查看订单��暂无订单。9��3该订单已评价，已同步最新卖家信用。6��0评价已提交，已计入卖家信用档案。E��?评价已记录（命中防刷分规则，不计信用分）。s��m确认申请官方提现 {0}？争议冻结中的金额不可提现，到账以服务端打款状态为准。3��-珍宝阁单 #{0} 状态已更新：{1} / {2}N��H提现申请已提交
-提现单号：{0}
-申请金额：{1}
-状态：{2}!��返回我的收益与提现��返回珍宝阁列表����确认官方担保购买「{0}」（#{1}），价格 {2}？
-资金由官方托管并按公示/核查规则结算，请按当前发行平台完成合规支付。c��]确认撤回 RMB 托管寄售「{0}」（#{1}）？撤回后资产按服务端规则退回。��	购买「��」一份，价格 ~��x。创建订单后，请按当前发行平台完成官方合规支付；到账以服务端确认和订单状态为准。6��0请进入主城后查看「仙途轻享卡」。��卖方交付：��
-买方交付：s��m
-最终确认以上不可变条款？买方确认将托管买方资产；卖方最终确认后执行交换。$��确认取消该当面交易？N��H确认取消该订单？已支付订单由服务端确定退款状态。#��
-指定买家角色编号：#��
-订单 ��
-金额 ��
-卖方确认：	��Yes��No��  买方确认：��刷新订单��取消订单��撤回寄售B��<确认撤回该寄售？资产返回以到账状态为准。��评价卖家（7日内）$��当前价格已到达上限。��竞拍 ��
-当前出价 ��  最低加价 ��
-剩余 �� 秒 · ��出价��提交出价��确认出价 N��H？有效出价将托管对应货币，退回或成交请查看订单。��刷新竞拍��撤回竞拍K��E确认撤回此拍品？有有效出价时以服务端规则为准。��已选择：��我的店铺信用��刷新额度'��!（好友不代表官方担保）��从背包选择��从宠物选择$��价格 / 起拍价（银两）��上架小时数��竞拍最低加价*��$指定买家角色编号（选填）'��!请先选择要交易的资产。7��1请填写有效价格及1至720小时的时长。K��E指定买家角色编号必须为正整数，或留空公开寄售。3��-，仅限指定买家角色编号 #{0} 购买��创建竞拍��	上架「��
-起拍价 ��价格 ��
-，时长 ��。
-公示规则：'��!。资产将移入官方托管。$��创建寄售 / 定向托管单����游戏内当面交易（仅限低价耗材与当日小额银两互助；贵重装备请走上方官方指定买家托管单）：!��对方服务端角色编号0��*向对方收取银两（千分位核对）��发起当面交易��当面交易 ��向服务端角色编号 #%�� 发起当面交易：交付「��」，收取 X��R。
-好友不代表官方担保；任一方修改条款均会清空双方锁定。��已选托管资产：��寄售展示标题,��&价格（单位：分，100分=1元）9��3指定买家角色编号（选填，留空公开）��分层公示说明：��y
-所有资金与货品均由官方托管，若交易触发争议核查将自动冻结对应待提现金额直至结案。#��提交官方托管 RMB 寄售9��3请先从背包或宠物选择要上架的资产。��请填写展示标题。4��.
-仅限指定买家角色编号 #{0} 购买。��珍宝阁寄售[��U确认上架珍宝阁 RMB 托管单「{0}」，价格 {1}？
-公示规则：{2}{3}{4}��
-
-提示：-��'正在读取宠物，请稍后刷新。�� · 等级 �� · 出战中-��'正在读取背包，请稍后刷新。�� · 【方案:�� · 独立实例�� · 战斗结算中 ��，可交易 ��防误卖提醒：��上架/交易��继续选择��返回背包(��"  ·  【已跌破心愿价 {0}】��  ·  心愿价 {0}��查看买卖盘*��$当前没有开放的材料市场。��我的材料挂单��刷新目录��买入��卖出�� · 数量 �� · 已成交 �� · 单价 ��撤单*��$确认撤回尚未成交的部分？��
- · 卖盘��买盘0��*已设置「{0}」心愿目标价：{1}。*��$已清除「{0}」心愿目标价。��数量��每件限价（银两）'��!订单总价超过支持范围。��，每件限价 ��，总额上限 T��N。价格相同时按服务端提交顺序撮合；未成交部分可撤单。��限价买入��限价卖出��刷新买卖盘��返回市场��材料 �� · 【专属定向单】�� · 【定向单 #{0}】��官方商品��玩家交易��人民币寄售��材料成交��悬赏求书��	交易单��等待双方确认��等待付款确认��资产托管中��资产到账中��	已到账��取消处理中��	已取消��退款处理中��	已退款��等待人工核查��	已结算3��-付款已被渠道撤销，正在核对发放0��*付款已被渠道撤销，发放已收回��正在确认!��官方 7:3 小额直售 · (��"仙途轻享卡  ·  ¥18 / 30 天?��9状态：进入主城后可实时查询月卡剩余时长��当前已开通：?��9当前未开通（点击下方按钮可查看或开通）H��B· 零氪同样 100% 免费 +10 毕业，不售数值毕业资格
-@��:· 月卡解锁市场可交易产出与轻度离线便利
-O��I· 官方小额直售仅提供外观、匠心配套与限量绑定追赶
-K��E· 严守平台合规：商城不展示扫码或第三方支付图标����匠心配套亮点：解封剥离符 / 流派副套继承符
-解封仅恢复纯 T 原胚不洗白 B 料；继承无损转移高强至副套并转绑定。$��管理 / 购买仙途轻享卡Z��T当前分栏「{0}」暂无独立上架项，为您展示全部官方直售商品：��官方直售 · {0}c��]当前没有可售官方商品。请稍后点击下方「刷新」向服务端重新同步。��继承$��[{0}] {1} · {2} · 可售 {3}��在游戏内购买&�� 
-指定买家角色编号：#{0}T��N订单号：{0}
-应付金额：{1}{2}
-卖方确认：{3}    买方确认：{4}6��0卖家信用档案 · 服务端角色编号 #{0}9��3官方托管成交数：{0} 笔    好评率：{1}
-E��?好评 / 中评 / 差评：{0}    核实违约次数：{1} 次
->��8当前持有者起算日：{0}（过户修订号 #{1}）@��:当前店铺无高危换人或异地换机清零记录。
-����说明：官方过户换人会清空历史信用重算；私下卖号/外地借号/盗号异地陌生新设备登录会直接清 0 正面信用并永久保留差评/违约黑历史。
-f��`坐高铁或切换 5G 仅换 IP 不扣分；换新机建议先连接常用 Wi-Fi 后再登录。��刷新信用&�� 托管成交评价 · 订单 {0}\��V卖家角色编号 #{0} · 成交金额 {1} · 官方托管成交后 7 日内可评价��✓ 好评（推荐）��好评��
-✓ 中评��中评��
-✓ 差评��差评M��G短评（选填，最多 200 字，描述本次真实交易体验）：��填写短评…����防刷分规则：同账号 / 同网络 / 同设备及极小额交易不计入卖家信用分；同买家对同卖家 7 日内仅计 1 次正面评分。��提交评价��返回订单��
-刷新 p50J��D【已跌破心愿价】{0} · 心愿目标价 {1} · 当前 p50 {2})��#集市心愿单：{0} 目标价 {1}��（当前 p50 {0}）1��+（样本满 10 笔后自动比对到价）����集市心愿单与到价飞鸽提醒：设置心愿目标价，当服务端近 7 日 p50 跌破或等于目标价时立即提醒。��心愿目标价(银两)��设心愿价��清除p��j当面交易 · 订单 {0}（v{1}）  |  对方服务端角色编号 #{2}（好友不代表官方担保）��查对方信用����防骗提示：任一方修改条款会清空双方锁定；请核对千分位银两、强化等级与唯一实例号后再锁定并确认。��	我付出��	我得到1��+✓ 条款已核对锁定（点击重核）(��"① 锁定条款（核对无误）��② 最终确认交易��② 请先锁定条款��刷新核对��取消交易��服务端已确认��已锁定条款��	未锁定��货币金额：��物品与唯一实例：
-��寄售物品��寄售价格��公示规则B��<当前暂无指定买家专属的人民币托管寄售单。?��9当前暂无处于公示期的人民币托管寄售单。r��l当前暂无人民币官方托管寄售单；点击上方「上架寄售」可按当前所选资产上架。��装备/道具��48小时全服公示��0–2小时快速公示��【指定买家专属】��卖家 #{0}��	查信用Q��K已选：{0}（#{1}）    {2}    · 资金与公示期由官方托管担保��撤回上架��官方担保购买��可提现余额��（工单 #{0}）`��Z存在核查争议冻结金额：{0}{1}，争议结案前该部分资金自动锁止提现��订单编号��	净收益!��已提现 / 预留 / 冻结��结算状态&�� 暂无 RMB 托管收益记录。��已提 {0} · 预留 {1}�� · 冻结 {0}({1})<��6提现申请 · 提现金额（分，100分=1元）：$��请输入提现金额（分）��申请官方提现#��离线演示 · 万象阁 [U]��万象阁 [U]��寄售列表��公示列表��交易中心��估价H��B估价功能尚未开放，开放后可在此查看商品估价。��万象阁规则l��f寄售、公示、拍卖和货架规则尚未开放。交易规则以正式开放后的说明为准。��清空搜索��默认排序 · 切换��信息��剩余时间��寄
-售��拍
-卖��货
-架$��选择商品后可查看详情��万象阁尚未开放��剩余时间  .��(离线演示
-商品与价格均为样例$��收藏仅在本次登录保留��	已选择��	已收藏!��当前筛选下暂无收藏$��未找到符合条件的商品��已选择 · ��商品详情��编号 ��价格  !��暂无更多商品说明。��联系卖家B��<联系卖家功能尚未开放，暂时无法发起联系。��查看可交易商品��收藏已同步至账号0��*离线演示商品，仅用于界面预览��价格从低到高��价格从高到低��等级从高到低��剩余时间从短到长��默认排序	��宠	��武	��防	��套��
-商品 ↑��
-商品 ↓��
-等级 ↓��
-时间 ↑��
-商品 ↕��打开离线仙笺:��4离线邮件样例 · 不连接真实账号或背包��
-仙笺 [N]��仙笺 [N] · 新��仙笺 [N] · {0}��仙  笺
-��Mail��奖励��未读��	Claim All��清理已读��随信附赠��前往活动��领取附件��邮件 ��暂无邮件��云中无新笺��寄件人：{0}    {1}��等待协助��正在送达��Expired"��随信附赠 · 左右滑动��仙笺寄语��仙笺已整理妥当��邮件暂未开放3��-道友，暂时没有需要查收的邮件。$��请稍后再来查收仙笺。?��9阅读不会领取附件，记得在有效期内查收。��敬上��手书��谨启��	天机阁0��*这是一封通知邮件，没有附件。$��附件需要协助，已保留��附件正在送达��	待领取��	无附件��日期待同步��长期保留��已过期 · 附件失效�� 天后到期��删除邮件��确定删除「;��5」吗？
-
-删除后，这封邮件将不再显示。0��*邮件状态已变化，请重新确认。R��L将清理 {0} 封已读邮件。
-
-含有效待领附件的邮件会保留。����与道友共赏一轮明月，提一盏花灯，在桂香与云海间赴团圆之约。
-
-月下祈福 · 花灯游园 · 玉兔寻宝1��+离线设计样例 · 非真实开放活动��返回仙笺��本机最佳��玩法1��+翻开两张相同灵宠
-就能配成一对��资源载入��	请稍候��请勿重复开始��载入中…��尚未开始��免费灵目 · 不限时��取消灵目·点暗牌��灵目窥牌 ({0})��灵目窥看中��灵目已用 · 不限时��PetFlipCard_{0}_背面��灵宠翻牌��休闲翻牌��轻松翻一翻K��E每次翻两张，找出六对相同灵宠。翻错也可以继续。K��E本机最佳仅保存在此设备，清除本地数据后会重置。��翻完两张算一次��暂无纪录��开始翻牌��返回历练��再玩一局��Retry��本局不限时-��'点任一未配对的牌，继续翻。��记住翻开的牌面*��$翻开两张相同灵宠即可配对*��$连接中断，等待会话恢复…!��正在载入灵宠牌面…��灵宠牌面未能载入$��请重试，或先返回历练��本机纪录未保存��一气呵成��切换难度 / 玩法9��3灵目就绪：点一张背面暗牌免费窥看。?��9灵目已窥：点任一未配对牌盖回并开一手。3��-绛铃清响：金铃一振，双影同心！6��0桂灯童提灯：桂香引路，再接再厉！6��0岚铎仙拂袖：山岚散尽，灵眸如炬！6��0苍嶂麟踏石：稳如磐石，气定神闲！6��0月弦师拨弦：清音合拍，灵犀相通！6��0露华灵轻舞：晨露映双影，好记性！6��0绯耳灵轻跃：灵耳听风，眼明手快！6��0芽铃童点头：新芽初绽，水到渠成！��二连妙手！��三连贯珠！��四连灵犀！��五连天成！��六连一气呵成！��七连登峰！��八连一气呵成！��进阶 · 16张��轻松 · 12张��八对灵宠��六对灵宠��今日灵签��灵目趣味��经典自由��{0}月{1}日灵签��今日最佳��八对��六对Q��K今日全员同盘，找出{0}相同灵宠，可反复刷新今日最佳。W��Q每局赠送 1 次灵目窥牌（看暗牌不计次），找出{0}相同灵宠。K��E每次翻两张，找出八对相同灵宠。翻错也可以继续。
-�� 次��已配 {0}/{1} 对��翻牌次数 (��"点任一未配对的牌
-继续翻.��(灵目已窥
-点任一未配对牌继续.��(灵目就绪
-点一张暗牌免费窥看$��六对灵宠，全部配齐！'��!{0}齐了！首次纪录{1}次。'��!刷新{0}！比上次少{1}次。��追平{0}，{1}次。-��'{0}齐了！本局{1}次，{2}{3}次。%��本局 {0} 次  ·  {1} {2} 次��  ·  最高 {0} 连配 ��PetFlipCard_{0}_{1}_已配 ��PetFlipCard_{0}_{1}_灵目 ��PetFlipCard_{0}_{1}_翻开(��"宝宝图鉴 · 本地外观预览��开发测试领取��朝右 E��朝左 W��待机��普攻��受击��施法��查看已拥有Q��K选择形象仅预览；领取后可回到宝宝列表点击「出战」。Q��K本地外观预览，选择形象不改变服务器宝宝或出战状态。>��8本地预览，不改变服务器宝宝。  已交付：��   待交付：1��+已达巅峰 · 圣兽（条目预算 +8）��五阶徽章与头像框��圣兽��徽章��	头像框��当前阶：��  ·  品质：��  ·  当前预览：f��`当前阶由服务器独立身份确定；样式预览不改变宝宝身份、点数或成长。��灵阶突破��{0} · 灵阶突破��当前：{0}��突破至：{0}��突破条件(��"宝宝等级要求：{0} / {1} 级��悟道残页：{0} / {1}@��:消耗银两：{0:N0} · 条目总预算：{1} → {2} 点��重试突破��确认突破*��$战斗中不可进行灵阶突破。B��<请先保存或放弃培养草稿，再进行灵阶突破。9��3正在提交灵阶突破，等待服务器确认…<��6上次突破结果尚未确认，可重试原请求。!��尚未满足突破条件。0��*确认后将消耗上述材料和银两。��	第{0}阶+��%灵阶突破成功！已升至 {0}。*��$灵阶突破未成功，请重试。W��Q宝宝属性已更新，本次草稿已撤回，请按最新属性重新分配。0��*连接已断开，宝宝信息未同步。N��H已保留当前宝宝的加点草稿；战斗结束后再切换宝宝。0��*正在等待服务器确认，请稍候。L��F尚有未保存的加点
-返回继续分配，或放弃本次草稿。��继续分配��放弃并离开��宝宝培养��	条目点��我的宝宝��更多培养��五阶徽章��已达巅峰��徽章说明!��正在同步宝宝信息…1��+暂无宝宝
-获得宝宝后可在此培养��{0}级 · {1}��出战��休息	��普��{0}点（剩余 {1}）6��0已达巅峰圣兽，享满额条目预算加成��已可突破��暂未达标*��$下阶：{0}（需 {1} 级 · {2}）<��6提升等级并收集悟道残页可进行灵阶突破��灵阶��当前出战��休息待命��等级 {0}级 · {1}��	成长率��条目预算��灵阶品级��{0} · 品质 {1}��{0} · {1}灵阶!��等级 {0}级 · 成长 {1}��条目预算 {0}��当前灵阶 · —0��*请先选择宝宝查看灵阶培养信息	��点5��/等级 {0}级 · 成长 {1} · 条目预算 {2}��剩余属性点 —��当前投入��本次新增��	调整后��请先选择宝宝��暂无可分配维度<��6减号仅撤回本次尚未保存的新增属性点。��保存加点��恢复当前分配6��0已恢复当前分配，未发送保存请求。-��'正在保存，等待服务器确认…<��6加点已保存，以服务器返回的属性为准。H��B服务器尚未确认目标分配，草稿已保留，可重试。��剩余属性点 0��*原有可分配 — · 本次已分配 —0��*原有可分配 {0} · 本次已分配 {1}W��Q战斗中只读；当前宝宝的加点草稿已保留，关闭可返回战斗。K��E战斗中只读查看；不能修改培养，关闭可返回战斗。'��!连接未就绪，无法保存。6��0条目点尚未同步，请刷新宝宝列表。5��/总点数 —       已用 —       剩余 —��分配方向��物理伤害��法术伤害��封物命中��混乱命中��治疗效果��护盾容量`��Z条目点尚未同步；请刷新宝宝列表获取服务器总点数、收益和上限。E��?各方向共用条目点；未投入也可使用已学技能。��保存分配��宝宝属性!��等级 — · 成长率 —7��1等级 {0} · 成长率 {1:0.##}% · 灵阶：{2}#��下阶：{0}（需 {1} 级）9��3已达最高灵阶，享受全部条目点加成。'��!灵阶突破条件尚未同步。��Preset 2��Preset 3��{0} · {1} · {2}点��重试确认方案��用途 {0} ▼��已保存投入��效果 / 详情�� · 未开放!��各方向共用条目点。��一键清零��重试保存-��'已恢复服务器当前条目分配。��	{0}用途'��!正在确认上次方案操作…��正在切换至{0}…'��!正在更新方案用途标签…$��上次方案操作已确认。��已切换至{0}。'��!{0}用途已更新为「{1}」。*��$切换方案未成功，请重试。*��$正在清零当前方案条目点…Q��K可调整的条目点已清零，旧规则的条目点由服务器保留。-��'已免费清零当前方案条目点。$��清零未成功，请重试。F��@单项上限 {0} 点    每点 +{1:0.##}{2}    已保存 {3} 点��已恢复当前分配。*��$正在获取服务器收益预览…0��*预览已同步；确认保存后生效。!��正在保存条目分配…��条目分配已保存。*��$保存未成功，草稿已保留。1��+总点数 {0}     已用 {1}     剩余 {2}��
-预览 —��	百分点Q��K上次条目方案操作尚未确认，可点击「重试确认方案」。i��c条目状态或规则已变化，草稿未覆盖服务器；请恢复当前分配后重新调整。��宝宝技能��主动攻击��正在同步技能…$��技能尚未同步，请刷新��此分类暂无技能��选择技能查看详情"��技能信息尚未同步
-—!��每回合合计选择一招��	类别：��主要效果：��	目标：��	无消耗��{0:0.##}% 法力J��D等级：{0}/{1}    耗蓝：{2}
-冷却：{3} 回合    持续：{4}!��已达当前可修习上限*��$下一级：{0} 银两 · 持有 {1}��修习一次��修习十次��携带数量：—:��4暂无宝宝
-获得宝宝后可在此查看与培养��培养说明��编 队��出 战��成长率 —��属 性 点��未分配　—��一键洗点��抗 性!��抗性培养暂未开放。
-��Shop��图鉴��暂未开放。!��请先选择一只宝宝。6��0有未确认的加点，请先确认或重置。-��'请先等待宝宝列表加载完成。0��*请先完成正在处理的宝宝操作。!��宝宝携带数量已满。E��?当前无法进入野外捕捉，请先结束匹配或战斗。H��B购买成功，已选中宝宝，点击「出战」即可参战。]��W灵宠编队快捷预设（免费 2 套 + 轻享卡赠 1 套 + 可永久扩至 5 套）��关 闭C��=未解锁槽位（永久扩容 60 真实灵石，零战力）.��(已编入 {0} 只灵宠（首发 #{1}）(��"轻享卡期赠槽 · 暂无预设:��4空闲预设槽 · 可一键保存当前选中灵宠��编队 {0} · {1}��保存当前宠*��$请先在左侧选择一只宝宝。��切首发参战$��该编队尚未保存灵宠。��永久解锁 (60灵石)��幻 化��输入宝宝新名字-��'{0}　等级 {1}　成长率 {2:0.##}%
-p��j
-加点先预分配，确认后生效；重置撤回本次预分配，一键洗点重置已分配点数。��改名 · {0} 银两!��宝宝名字不能为空。!��正在修改宝宝名字…!��已撤销本次预分配。H��B已领取并选中宝宝，点击「出战」即可随行参战。��携带数量：{0}/{1}��成长 {0:0.##}%��等级　{0}��成长率　{0:0.##}%=��7未分配　{0}　<color=#2685B2>预分配 +{1}</color>��未分配　{0}��洗点 · {0} 银两��收 回0��*尚未进入游戏，无法领取宝宝。H��B有未确认的加点，请先「确认加点」或「重置」。0��*该形象暂未配置可领取的宝宝。-��'可携带的宝宝数量已达上限。E��?已选中已有宝宝，点击「出战」即可随行参战。3��-正在领取宝宝，等待服务器确认…��{0}(资质 {1:0.##}%)F��@有未确认的加点,请先「确认加点」或「重置」。��宝宝模块未就绪!��请先选中一只宝宝。��正在收回…��正在出战….��(已请求洗点,等待服务器确认…��携带 — / —��携带 {0} / {1}��未选择宝宝B��<剩余属性点 <size=46.4><color=#267759>{0}</color></size>��培养方向!��与灵同行，山海不远��— 只灵宠��{0} 只灵宠!��山海相伴，灵契同心����拖动滑杆或使用加减号分配；确认后提交服务器。重置撤销未确认加点，洗点规则以服务器为准。��宠物商店��请选择宝宝��银两　—��银两　{0:N0}"��{0}　{1:N0} 银两　{2}级��当前没有在售宝宝:��4{0}
-{1}
-携带等级　{2}级
-价格　{3:N0} 银两��正在确认购买…��重试上次购买"��确认购买　{0:N0} 银两��宠物模块尚未就绪��正在读取商店…6��0请确认宝宝和价格，再次点击购买。3��-购买后可回到宝宝列表选择出战。	��国0��*保持登录（公用电脑请勿勾选）��退出登录��最近登录账号��已保持登录3��-仅存脱敏展示记录，绝不保存密码F��@已保持登录：{0} · {1}（点击进入游戏直接登录）9��3已关闭保持登录，本机免登凭据已清除3��-已退出登录，本机免登凭据已清除-��'已填入账号，请输入密码登录��已删除该账号记录��最近登录��推荐服务器��全部区服��推荐��新服��维护!��正在获取区服列表…��请输入账号和密码��青云一服��蓬莱二服��昆仑三服��太和四服��玉虚五服��灵溪六服��云梦七服��天清八服��暂无可用区服1��+获取区服列表失败,请点刷新重试,��&排队中… 第 {0} 位 / 共 {1} 人$��与服务器的连接已断开��已选择：{0}!��正在刷新区服列表…"��正在进入中,请稍候…-��'正在获取区服列表，请稍候…��请先选择区服��该区服尚未开放{0}��请输入账号��请输入密码��账号注销中<��6账号将于{0}完成注销，冷静期内可撤销。��撤销注销
-��Exit3��-账号注销正在执行，已无法撤销。��正在撤销注销…��已撤销注销<��6账号已恢复正常，请再次点击进入游戏。��无法撤销0��*账号注销已在执行，无法撤销。6��0登录已失效，请重新登录后再撤销。-��'操作过于频繁，请稍后重试。��NoticeN��H你之前的账号已于{0}注销完成，现在登录的是新账号。��正在等待授权…4��.暂时无法获取服务器
-点击刷新重试=��7没有匹配的服务器
-请修改搜索或切换分类�� · 已选择$��当前选择：请选择区服��当前选择：{0}��最近登录：{0}��进入中…��进入选角��{0}区��{0}区·{1}��,{0:MM-dd HH:mm} 开服��	维护中��未开放{0}��暂停创角m��g
-如需同时解除 Apple 授权，可在 设置 > Apple ID > 使用 Apple 登录 中移除本游戏。��游戏公告��游戏设置��声音音量��全屏显示��账号管理��注销账号��完成'��!我已阅读并了解以上说明��确认注销��暂无公告3��-请重新输入账号和密码以确认注销��验证账号以注销!��正在提交注销申请…��注销申请已提交Q��K已申请注销，将于{0}完成。冷静期内重新登录可以撤销。��暂时无法注销+��%请先处理以下事项再申请：
-*��$授权已失效，请重新授权。0��*登录凭证已失效，请重新验证。��重新授权$��账号注销已在执行中。0��*支持邮箱注册、登录与找回密码!��官方账号登录 / 注册��通行证授权中c��]已在浏览器打开官方通行证，请在浏览器完成注册或登录后返回游戏。��重新打开页面��取消授权��授权未完成����需要同意《用户协议》和《隐私政策》才能注册、登录和进行游戏。你可以先阅读完整内容再决定；仍不同意请点击「退出游戏」。!��用户协议与隐私政策��阅读《用户协议》��阅读《隐私政策》��	不同意��同意并继续��用户协议��隐私政策-��'这个包没有配置《{0}》的地址��退出游戏��真实姓名��身份证号B��<（信息仅用于国家网络游戏防沉迷实名认证）��请输入真实姓名 ��请输入18位身份证号��正在实名认证…��账号登录��Login��选择服务器��
-Enter Game��切换账号��搜索服务器��新服推荐��账号��密码��通过 Apple 登录 ��使用 Google 账号登录0��*请选择登录方式或输入账号密码��论剑结算��积分待确认$��体面认输（不计逃跑）��等待权威落账…?��9积分待确认，正在等待服务端权威结算结果��刷新确认��本局复盘��本季有效场次'��!赛季展示权益（仅展示）��材料自选额度��前往领取材料��同规模再排��不服再战��已发再战��{0}V{1} 同规模再排�� · 重登补弹(��" · 体面认输（不计逃跑）;��5论剑 {0}V{1} · 共 {2} 回合 · 对局 #{3}{4}{5}��徽记 · {0}��总伤害：{0:N0}
-��凝锋主目标：{0:N0}
-��疗盾支援：{0:N0}
-+��%控驱：{0} 次  ·  承伤：{1:N0}<��6本局作废（无扣分、无消耗、不计场次）����节点故障或对局异常中止，本局已作废。
-所有角色积分、有效场次、永久宠物与背包资产均无任何变动。3��-零回合结束（不计分、不计场次）��0 回合不计分Q��K本局未发生有效回合，不产生积分变化与赛季场次进度。=��7权威积分已确认 · 体面认输（不计逃跑）��权威积分已确认%�� · 本季首次亮段上榜！C��=
-（逃离对局：照常计分，不计有效参与场次）F��@
-（体面认输：按正常战败结算，不计逃跑惩罚）C��=
-（未满足有效参与条件：不计赛季有效场次）+��%积分：{0}  →  {1}（{2}）{3}{4}3��-积分待确认（查询权威落账中…）`��Z战斗已结束，正在等待权威排位服确认本次积分、段位与赛季场次。`��Z权威积分尚未确认（{0}）。可点击刷新重试，或返回大厅稍后查看。��作废不计N��H作废对局不计入 4 / 8 / 12 场赛季进度与 6 胜锋芒称号。-��'本局解锁「锋芒」永久称号！��{0} / 12 场��本局已计入 · {0}K��E本局未计入有效场次（未达有效参与标准或逃离）。��场次待确认N��H等待排位服确认本局有效参与、累计场次与 6 胜进度。��无权益变动K��E永久展示外观由 4 / 8 / 12 场与 6 胜锋芒里程碑解锁。��新取得：]��W已永久发放至「已获外观」，可随时佩戴或隐藏（非打造材料）。��暂无新解锁0��*（含 6 胜「锋芒」永久称号）。��权益待确认E��?确认场次后自动发放对应永久展示外观与称号。��+0 份（作废）9��3本局作废，不增减每日材料自选额度。��额度待确认K��E请返回主城打开「材料自选」查看最新可领取份额。%��+{0} 份（含 {1} 可交易）��+{0} 份自选额度`��Z已计入材料总账（未自动入包），请走既有「材料自选」领取入包。$��+0 份（未达有效对抗）����本局未达有效对抗门槛，不扣永久 660 额度；论剑积分照常结算，赛季有效场次以排位服确认为准。$��+0 份（阶段额度已满）p��j当前阶段材料总账已满（首套 660 / 周精进池），本局积分与赛季场次照常记录。����本季高段位实时围观与热门配招：可围观正在激战的高段排位，或观摩回放并一键套用赛季印与首发宠。��论剑档案3��-排行榜服务未连接，请稍后重试。��上季结算中 · {0}N��H上季结算中，当前展示既有快照，封榜后切换新季榜。<��6完成 1 场有效论剑即可亮段上榜（{0}）。'��!当前展示：我的附近名次8��2当前展示：本季前 100 名（精确排名）��附近名次��第 {0} / {1} 页��榜外��	未亮段��{0} 分 · {1}��暂未上榜��前 100��我的附近��正在读取排行榜…��1500 分��第 1 / 1 页��当前赛季加载中…N��H赛季荣誉与展示奖励（永久展示外观，不加任何数值）!��宿敌账本与历届记录3��-暂无宿敌交手与已封榜赛季记录。��论剑档案同步中…E��?连接就绪后将显示本季段位、积分与历届记录。K��E4 场：头像纹样 · 8 场：名片底纹 · 12 场：青云玉符0��*暂无宿敌交手与历届赛季记录。��上季结算中��	已封榜3��-当前：{0} {1} 分 · 最高：{2} {3} 分
-]��W有效场次：{0} 场（{1} 胜 / {2} 负 / {3} 平）· 当前开放 {4} 共用积分��已获7��1· 4/8/12 场永久外观：头像纹样({0}) · ��名片底纹({0}) · ��青云玉符({0})
--��'已取得（可于已获外观佩戴）/��)· {0} 胜永久「锋芒」称号：{1}
-*��$已取得永久段位徽章与称号0��*赛季封榜达云章及以上永久解锁9��3· 封榜荣誉（云章 / 天枢 / 无双）：{0}!��{0} {1}胜{2}负(可雪耻)��{0} {1}胜{2}负��本季宿敌：K��E上季结算中：正在排空终局、封榜并落发赛季荣誉。Z��T本季为首测赛季，封榜后可在此查看历届榜首与个人最终名次。?��9{0}：上季结算中（封榜与奖励落账进行中）#��{0}：榜首 {1}（{2} 分）1��+{0}：已封榜 · 本季无双榜首从缺��第 {0} 名��	未上榜&�� 本人上季：{0} · {1} · {2}E��?所有赛季外观仅用于展示，不提供任何战斗数值��主题头像纹样��主题名片底纹��永久青云玉符��永久「锋芒」称号$��累计 4 场有效论剑解锁$��累计 8 场有效论剑解锁=��7累计 12 场有效论剑解锁（支持一键隐藏）<��6累计 6 胜或封榜云章以上解锁（可佩戴）��	未解锁R��L季末封榜荣誉（云章 / 天枢 / 无双 · 赛季结算永久颁发）��云章��天枢��无双�� 荣誉��赛季封榜达标解锁B��<当前佩戴称号：{0}（仅展示，不加战斗数值）N��H所有赛季外观与称号仅用于展示，不提供任何战斗数值��取消佩戴��4 场解锁��8 场解锁��隐藏玉符��显示玉符��12 场解锁��卸下称号��佩戴称号��{0} 胜解锁��已获段位荣誉��当前段位已达标��封榜达标解锁"��擂台直播 · 高段排位-��'正在查询当前高段排位激战…��	换一场��实时围观x��r本赛季暂未产生高段位公开名局样本，完成正式人宠会武对局后将自动汇总热门配招。��观摩名局��一键套用-��'正在刷新当前高段排位激战…N��H当前暂无高段排位激战，可稍后刷新或先观摩下方回放/��)擂台直播 · 正在激战（{0}/{1}）"��擂台直播 · 正在激战4��.第 {0} / {1} 页（共 {2} 套热门流派）��高段名家��Arena<��6#{0} 胜率 {1}（{2}胜/{3}场）· {4}分 {5} · {6}��	未配印��未出战宠/��)赛季印：{0}   ·   首发灵宠：{1}��核心招式：!��核心招式：默认流派9��3实时围观列表刷新失败，请稍后重试。9��3实时观战通道尚未就绪，请稍后再试。9��3当前已在观战中，请先退出当前观战。3��-排队或战斗中无法发起实时围观。<��6战斗通道尚未就绪，暂无法发起切磋再战_��Y已向 {0} 发出不服再战切磋邀请（不计排位分），15 秒内等待应战…9��3战报回放通道尚未就绪，请稍后再试。3��-正在加载战报回放，请稍候重试。��已提交套用：:��4当前状态忙碌或冷却中，请稍后再试 · ��试炼印 +{0}��论剑榜 [K]��
-PVP 匹配��	论剑榜.��(全服排行 · 同分先达到者在前��名次��道号��论剑评分��	最新榜��论剑榜 · 已结算��我的名次��近战物攻��法术输出��治疗辅助��高速先手*��$创建后将直接进入所选区服'��!角色名包含无法显示的字0��*所选人物图片正在准备，请稍候��Select Character-��'角色位已满，可选择已有角色��Create Character*��$选择职业、性别与人物外观��返回选角��返回选服)��#人物：图片准备中（0/{0}）��人物：职业默认��	人物：��（图片准备中）*��$人物图片正在准备，请稍候E��?所选人物图片正在准备，请稍候或选择其他人物!��选择喜欢的人物外观��	未命名��第 {0} 区��角色状态��角色编号��即将踏入仙境��性别��所属区服��＋  创建角色��进入仙境��	角色名��角色详情��选择性别	��男	��女��‹ 上一人物��下一人物 ›��创建并进入��Random��无名散修��	未设定��	待创建��轮换娱乐	��季��	方案四��	方案五��	方案六��	方案七��4力1体��物理输出兼顾生存��4灵1体��法系清场兼顾血线��3敏1体1力��高速先手控场补刀��2灵2体1敏��辅助治疗稳定出手��全敏先手��极限抢速竞技压制��全体抗伤��高难首领极致抗压��Vitality��Spirit��Strength��Agility��属性#��官方��客服��	管理员��系统消息��外挂��代充��私服d��^当前已有 {0} 套免租方案位，最多可额外租用 {1} 套（总计 7 套封顶）。Z��T租期内不可缩减已租套数，可扩容或到期后再按更少套数续租。)��#单次最多叠加 {0} 天租期。%��请至少选择 30 天租期。<��6请选择增加槽位套数，或选择续期天数。M��G续期后剩余时长将超过 {0} 天上限，请选择更短续期。��未开通 / 已到期��剩余 {0} 天 {1} 小时��剩余 {0} 小时 {1} 分��剩余 {0} 分钟9��3方案名称不可包含控制字符或尖括号。)��#方案名称最多 {0} 个字符。'��!方案名称不能全为空白。<��6方案名称包含受限词语，请换一个名称。��副目标：物攻最高��副目标：法攻最高��副目标：气血最低$��副目标：血线比例最低��副目标：物防最低��副目标：法防最低��副目标：排速最低��Active��治疗��自身��友方��敌方��制卷手艺��铸器手艺��{0}：未同步��额外返页率��	极品率��卷宗信息未同步*��$稀世绝学卷仅支持定向制书2��,悟道残页不足（需 {0}，持有 {1}）,��&银两不足（需 {0}，持有 {1}）0��*稀世绝学卷请使用稀世定向制书-��'请先在本卷宗内选择目标技能$��该卷宗不是稀世绝学卷0��*请先选择要定向合成的稀世绝学2��,绝学残卷不足（需 {0}，持有 {1}）_��Y天工秘墨不足（需 {0}，持有 {1}；可玩法长线积累或官方商城直购）��卷宗 · {0}�� · {0} 亲手撰.��(【背包封卷】{0}（{1} · {2}{3}）��宗师·{0}��专攻极品铸器��专攻典籍制卷��平价快单接单��双绝天工名匠��综合宗师��铸器宗师��百炼宗师��天工神匠��制卷宗师��万卷书圣��双绝天工��默认宗师��稀世绝学��常规��榜首��榜眼��探花-��'暂无未读名匠代打营业战报。,��&离线/跨线期间共接单：{0} 单C��=产出金标极品：{0} 件  |  撰出稀世绝学：{1} 本[��U累计税后净收益（95%）：{0} 银两（已自动寄往邮箱，随时可领）��最近下单侠士：{0}Q��K新解锁零属性名匠雅号：{0}（可在摊位设置中免费佩戴）��
-宗师#{0}��【热榜{0}】��★同队0费情义代打��支持同队免税0��*口碑 {0} 单 · 极品 {1} · 稀世 {2}!�� · 近24h {0}单/{1}极品��同队免费��铸器({0}·{1})��制卷({0}·{1})��物理破阵流6��0前期横戈速推 + 中后期愈战破甲收割��法术爆发流7��1群法压血 + 深谋叠伤 + 玄镜/法反博弈��反击铁壁流9��3灵鼎护元援护抗压 + 反戈承锋越打越痛��毒火持续流<��6蔓毒焚心铺场 + 蚀骨愈深叠伤 + 毒火引爆��护盾治疗流:��4太清灵盾厚泽叠盾 + 青莲/生生不息保核��控场解控流6��0双封锁招 + 清心驱散 + 磐石道心抗控�� · 须宗师署名��
-道友#{0}X��R求购【{0}】{1} | 悬赏 {2} 银两（揭榜净得 {3} 银两） | 发榜：{4}��	托管中��	挂榜中��	交易中��	交付中��	已成交��	撤单中��	已撤单��转人工核对��状态未知��典籍制书��名匠代打��西市悬赏求书��重试原请求��材料余额未同步��悟道残页 {0}��绝学残卷 {0}��天工秘墨 {0}��典籍卷宗��流派体检��	稀世卷��	常规卷��{0}
-{1} · {2} 技��拓印案台�� [已解锁])��#藏经阁进度：{0}/{1} 已解锁��小成已领��领小成(20页·{0}技)��圆满已领!��领圆满(40页·全解锁)!��同队情义 0 银两免税��手工费 {0} 银两<��6当前名匠代制（{0}）· 点此改回亲自制书X��R亲自制书 · 点此查看全区名匠24小时代制（跨线/离线可接单）B��<随机拓印：{0} 残页 + {1} 银两（产物可交易）
-5��/定向拓印（{0}）：{1} 残页 + {2} 银两��随机拓印��定向拓印U��O定向制书（{0}）：{1} 绝学残卷 + {2} 绑定天工秘墨 + {3} 银两
-z��t100% 必出指定稀世绝学（不抽卡不歪书）；消耗绑定秘墨合出的稀世绝学书永久仅自用。"��定向制书（100%必出）��百宝阁补秘墨��我的未学书架��一键拆多余({0}本)��无多余常规书0��*研习对象：人物（点切换灵宠） ��研习对象：灵宠 #{0}��研习��封卷入包��拆页(返{0})��拆页（返{0}残页）��开卷入书架?��9书架暂无未学技能书，可在左侧拓印制书。����官府托管 · 全区24小时离线代工：装备与材料全程不离身，宗师跨线/离线照常接单，95% 净银两经邮件自动入账（扣 5% 税）。����我的代打摊位：铸器或制卷达到【宗师】后自动解锁 24 小时跨线/离线开摊、名匠雅号与同队情义免税。B��<24小时营业中（离线照常接单 · 收益走邮件）��	未营业L��F我的名匠摊位：{0} | 口碑 {1} 单 · 极品 {2} · 稀世 {3}
-\��V装备代打费 {0} 银两 · 技能代制费 {1} 银两 | 招牌：{2} | 雅号：{3}��营业战报��装备费-10��装备费+10��制书费-10��制书费+10��
-招牌:{0}��
-雅号:{0}��✓ 同队情义免税��同队免税:关��保存并保持营业��开启代打摊位��收摊��仅存雅号 ��全区24小时营业名匠��热榜优先��口碑优先��极品最多��手工费低��找他代打装备��找他代制技能$��正在读取在营业名匠…*��$当前暂无宗师开设代打摊位?��9西市极品热榜 Top 3 · 近24小时全区热度排行��装备 {0} 银��制书 {0} 银I��C近24h {0}单 · 极品 {1}件
-累计极品 {2}件 · 口碑 {3}单?��9近24h {0}单 · 极品 {1}件
-累计极品 {2}件 · {3}��快捷代打��快捷代制��名匠离线营业战报!��离线期间，匠心未歇��累计成交��{0} 单��极品产出��{0} 件��稀世撰出��税后净银两��已寄往邮箱[��U全部代打净收益（已扣 5% 税）均已安全寄往邮箱，请随时查收。$��新解锁零属性雅号：{0}d��^保持 24 小时跨线营业，累计口碑与极品数将解锁专属零属性名匠雅号。��收下战报��直达邮箱领银两��确认拆解技能书'��!该技能书已不在书架中。i��c确定拆解【{0}】？
-将固定返还 {1} 张通用悟道残页（新老常规卷宗通用）。��确认拆页
-�� 等'��!批量拆解多余常规技能书����已安全筛选 {0} 本多余常规书（仅含已习得或书架重复书，绝不误拆孤本未学书与稀世绝学）：
-{1}
-
-J��D确认拆解后将一次性返还 {0} 张绑定通用悟道残页。��确认一键拆页U��O典籍藏经阁 · 六大流派缺书体检（点击缺书直跳定向拓印）(��"{0}（{1}/{2} 已解锁） — {3}1��+✓ 该流派核心技能已全部解锁！��缺:{0}({1})����西市封卷悬赏求书板（全服可见）：发榜托管流通银两，托管中与挂榜中可撤单全额退回；揭榜交背包【3414 封卷道籍】或书架未绑常规书（自动先封卷），先书后款，成交扣 5% 银两税，发榜人收到背包里的封卷道籍。����西市封卷悬赏求书板（全服可见）：发榜托管流通银两，挂榜中可撤单全额退回；揭榜交背包封卷或书架未绑常规书，先书后款（扣 5% 税）。U��O发布常规技能求书单（持有流通银两：{0} · 范围 100–50000）��	←换技��求购：{0}��暂无常规技能可选��	换技→��✓ 仅收宗师署名��不限宗师署名��
-悬赏-100��悬赏 {0} 银两��
-悬赏+100��发榜托管求书��我的悬赏（{0}/{1}）��[须署名]&�� [{0}] 求【{1}】{2} · {3} 银��撤单全退?��9暂无挂单，可在左侧发榜求购心仪常规书。f��`全城悬赏求书榜（有匹配的未绑封卷或书架常规书即可一键揭榜领银两）��刷新求书榜��本人悬赏单��交背包封卷揭榜��交书架书揭榜��无匹配未绑书��加载更多悬赏*��$正在读取西市悬赏求书榜…K��E当前暂无悬赏求书单，可率先发榜求购心仪技能书。��【人物专属】��【灵宠专属】��【人宠共用】?��9服务器方案已更新，已重新载入当前装配。Q��K当前草稿有未保存改动，请先保存或重置后再切换方案。����方案{0}当前未解锁：已存装备/战法/加点配置均永久保留（只读预览），达85级免费+1套、续租或开轻享卡即恢复，也可复制到已解锁方案。����方案{0}未解锁（装备+战法+加点三合一共享）：达 85 级满级自动永久免费 +1 套（共 3 套），也可开轻享卡 +2 套或点右侧「管理槽位」按套租用（30灵钻/套/30天，到期只锁不删）。��已开{0}/{1} · {2}"��已开{0}/{1} · 轻享卡+2&�� 已开{0}/{1} · 可按套扩展��管理槽位��轻享卡已开��轻享卡+2W��Q请在主城「仙途轻享卡」界面查看轻享卡附赠 2 套方案权益。��名称��方案名称(1-12字)��用途*��$用途已调整，保存后生效。��复制其他方案!��四维加点 · 剩 {0}/{1}(��"四维加点 · 暂无可分配点��流派模板6��0已套用「{0}」（{1}），保存后生效。��耗{0}银两��免费��[已确认洗点] ��[点此确认洗点] ��下调加点({0})6��0已确认本次保存时洗点重配（{0}）。��已取消洗点确认。D��>属性切换冷却中（剩余 {0} 秒，战法可立即切）G��A战法与本方案四维加点 1:1 绑定，切换时同步生效'��!{0}已调整，保存后生效。��	开场槽��被动槽 {0}��	追击槽��已学战法��类型与策略��装配状态��暂无已学战法�� · 专精互斥��{0}   {1}级��已在方案内��点击替换��点击装入��	已装配3��-战斗中仅可查看战法与加点装配。9��3正在提交流派方案，等待服务器确认…0��*保存或重置草稿后可切换方案。��重置草稿9��3已恢复所选方案的已保存战法与加点。��保存并启用]��W选择要复制到当前草稿的源方案（支持从已到期只读方案复制）：Q��K已将「{0}」的战法与加点复制到当前草稿，保存后生效。O��I方案槽位租用管理（装备+战法+加点三合一 · 7套封顶）I��C当前额外槽位租期：{0}   |   当前真实灵钻余额：{1}j��d1. 选择额外租用槽位数（单价 {0} 真实灵钻/套/{1}天，租期内可补差价扩容）��(已达7套上限)��(租期不可减)��(共{0}套)��+{0} 套
-{1}b��\2. 选择续期时长（统一到期日，剩余最长可叠至 {0} 天，无自动续费）Z��T本次应付：{0} 真实灵钻（补差价 {1} + 续期 {2}，仅扣真实灵钻）A��;生效后总计解锁 {0}/7 套方案   |   新租期：{1}'��!请选择有效的租用方案。����零战力保障：装备+战法+加点三合一共享席位、一次开通绝不重复收费，无任何属性加成；到期只锁不删，续租立即可恢复。2��,真实灵钻不足（需 {0}，当前 {1}）��前往官方灵钻商城<��6请在主城聚宝斋官方商城获取真实灵钻。(��"确认租用（{0} 真实灵钻）��请调整选项��战法 #{0}3��-已从{0}卸下「{1}」，保存后生效。��专精互斥��点击卸下��
- · 卸下��当前启用·{0}&�� 当前生效·全部已学战法��  [未保存]��已卸下「{0}」。<��6已将「{0}」替换为「{1}」，保存后生效。-��'已装入「{0}」，保存后生效。0��*{0}槽已满，请先卸下一项战法。Z��T本次下调了已分配加点，请先点击上方「确认洗点」后再保存。0��*战法与加点方案已保存并启用。��已启用{0}。$��方案槽位租用已生效。<��6流派方案操作未确认，请刷新技能信息。��主动术法��被动心法��赛季限定��技能信息未同步��技能名称��类型��法力 / 冷却��选择一个技能��金币：—��下一级消耗：—��Learn��升级10次��战法装配��技能修习��{0:0.#}%法力I��C宠物技能信息未同步
-同步后可查看已拥有的技能。1��+技能信息未同步
-请刷新后重试。��暂无可显示的技能1��+宠物技能 · 按实际技能分类展示��等待技能信息%��等级：{0} · 技能：{1}项��宠物技能��职业技能"��{0} · 技能信息未同步��战斗查看-��'同步宠物技能后可查看说明。-��'选择列表中的技能查看说明。��金币：{0:N0}:��4消耗：本季免费 · 随角色等级自动成长��下一级消耗：{0:N0}'��!正在提交修习，请稍候…4��.技能信息未同步 · 仅浏览职业图鉴1��+连接已断开 · 技能修习暂不可用��本季免费 · @��:学习状态未同步
-等级与金币以实际数据为准��已修至圆满$��金币不足，暂不可修习(��"{0}级可学
-当前可修至{1}级��四脉真诀��灵宠技能��四门传承��学习状态未同步��
- 已修习'��!宠物技能以同步数据为准7��1仅浏览职业图鉴
-同步后显示学习状态��当前角色等级：%��
-技能以服务器数据为准��消耗 / 目标�� · 灵宠术法�� · 术法真传�� · 状态未同步�� · 已修习 �� · 未学习��法力消耗��%法力��冷却回合��技能类型��初始解锁!��宠物技能信息未同步?��9当前技能信息尚未同步，请点击刷新重试。��好 友 申 请��添加道友��输入玩家编号��发送申请��刷新申请,��&第 {0} / {1} 页 · 共 {2} 份申请$��正在读取服务器申请…0��*暂无待处理申请，请刷新查看。$��申请编号缺失，请刷新��待处理好友申请#��离线预览 · 仙友会 [C]��仙友会 [C]3��-请进入可用角色会话后分享装备。-��'聊天正在同步，请稍后再试。3��-这件物品暂无可分享的装备信息。K��E世界频道已有草稿，请先处理原草稿后再分享装备。Z��T装备文字已填入世界频道草稿，尚未发送；可编辑后点击发送。6��0请进入可用角色会话后发送约战帖。K��E试炼约战帖已填入世界频道草稿，确认后点击发送。9��3请进入可用角色会话后分享残局卡片。Q��K万象残局约战卡已填入世界频道草稿，确认后点击发送。��	仙友会��五 行 奇 谈"��山海相逢 · 同道相知��Friend Requests��离线界面预览��仙友传音��Groups��谣言��频道时刻  ��仙 友 会��四 海 传 音��仙 闻 谣 言��传音频道��纸鹤传情
-四海同游:��4此处可用世界传音
-其余所列频道待开放��传音��此频道尚未开放K��E当前所选频道尚未开放，道友可前往世界频道传音。��回到最新��条新消息��最新消息��条新消息 ↓��回到最新 ↓!��静候道友，结伴同行9��3此频道暂无消息，写下第一句问候吧。?��9暂无已同步消息，点击刷新查看最新传音。*��$发出了一封五行试炼约战帖��  我��	看录像��同誓约应战%��太清护身符 · 查看物品 ��青岚竹海（126，84）"��青云试炼 · 同游邀约��群内传音��	传音至��表情!��与道友说句话吧……&�� Enter发送 · Shift+Enter换行��群组服务尚未开放l��f仙友会界面已准备好。群组创建、邀请与管理开放后，将显示你的真实群组。��创建群组��我的群组��
-＋ 创建��搜索群组-��'未找到群组，试试其他名称。
-��共  �� 个群组 · 结交同道!��道友相聚，一言成缘<��6点击创建群组，与熟悉的道友一起云游。%�� / 50 位道友 · 本地群聊��群组资料��编辑��群组公告��群组成员  ��
- · 群主��
-○ 离线��✓ 群组置顶��群组置顶��✓ 消息提醒��消息已静音��邀请道友��退出群组��仙境风闻-��'本频道为系统传闻，无法发言��系统传闻尚未开放Z��T当前服务器未提供系统频道历史。正式界面不会装入示例传闻。��搜索传闻��此间暂无传闻9��3换个分类或关键词，再听听仙境风声。��查看全部传闻��
- 条传闻��回到最新 ↑��仙友小传��角色资料尚未同步W��Q结缘青云观，游历山川间。愿与四海仙友，共赴一程好风光。��玩家编号 �� · 这是你的角色。3��-。邀请这位道友，一起结伴游历。��邀请组队��太清护身符��青云试炼B��<玉墨凝灵，太清护身。随身携带的符箓样例。?��9青岚竹海（126，84）
-竹影深处，灵气汇聚。P��J青云山 · 山门前
-长风的同游邀约，结伴完成山门试炼。E��?本地详情预览，尚未连接游戏寻路或物品服务。6��0本地传闻详情，尚未连接游戏寻路。��群组名称!��1–24字，与同道相聚-��'示例群组只保存在当前预览。��编辑群组资料��	1–24字��最多100字.��(仅群主可编辑资料 · 本地预览��保存资料<��6群名需1–24字且不重名，公告最多100字。!��选择想要邀请的道友��✓ 已选择*��$所有示例道友都已在群内。0��*邀请将在本地示例中立即显示。$��请至少选择一位道友。��确定退出「��	」吗？6��0退出后，该本地群组将从列表移除。��确认退出��	留下来��仙友表情��[作揖]��[比心]��[喝茶]��[欢喜]��[抱拳]��[月圆]��分享给道友$��选择一张本地分享卡片��青岚竹海坐标��举报发言$��将此条发言提交审核（��广告引流��辱骂骚扰��涉政涉黄��其他违规,��&补充说明（选填，最多60字）!��简要描述违规情况…��提交举报9��3战报回放模块尚未就绪，请稍候重试。'��!正在拉取约战试炼录像…0��*已有录像正在加载中，请稍候。3��-约战模块尚未就绪，请稍候重试。$��正在拉取约战帖详情…*��$该约战帖已过期或不可用。��仙  友K��E分享了一道万象残局，点击可立即挑战或观摩标准解��Report��看标准解��挑战残局��聊天频道��频道!��与四海仙友共话仙途"��文明言谈 · 仙友同行@��:此频道尚未开放
-道友可前往世界频道传音。	��在��频道说点什么…��	群信息6��0群组开放后，将显示你的真实群组。��人 · ��	人在线��群公告：��	群名称��	群公告��	群成员��置顶群组��消息提醒��邀请好友��与同道聊聊吧…��传闻分类��谣 言"��云间传闻 · 四海皆知0��*本频道为系统传闻，无法发言。��全部传闻3��-当前服务器未提供系统频道历史。��谣
-言��仙境传闻��查看位置��查看珍宝��查看捷报"��系统传闻 · 离线预览��灵石百宝阁��
-灵石：0C��=绑定灵石：0（活动赠送，不可用于官方直售）��充值灵石��前往充值��灵石：{0}E��?绑定灵石：{0}（仅活动赠送，不抵扣直售商品）E��?战斗或观战期间仅可浏览货架，无法购买商品。*��$正在等待百宝阁货架同步…*��$本分页当前暂无在售商品。_��Y{0}（{1}共享封顶）：已购 {2} / {3} 份 · 还可购 {4} 份（可自由拼单）5��/仙途轻享卡（挂机月卡） · 300 灵石���z断线原地离线托管不掉线 + 阶段二每场胜局额外解锁 1 份可交易精进材料（沿用 180 天上限）��前往月卡详情+��%留灯院创始典藏包 · Steam DLC{��u含永久限定「星河初启阵纹」等纯视觉纪念收藏（零战力加成，Steam 商店激活自动到账）��衣柜预览阵纹��
-商品#{0}��  [当前急需]3��-购买后全部物品均为绑定仅自用。��已达上限��	战斗中��自选购买:��4{0} {1}（原价 <s>{2}</s> · 当前持有：{3}）%��{0} {1}（当前持有：{2}）��自选购买「{0}」��确认购买「{0}」��购买份数：{0} 份
-��当前已选：{0}
-��发放内容：{0}
-��合计消耗：{0}B��<请任选 1 项奖励（买后直接发放绑定成品）：����提示：当前灵石余额不足，请先点击「前往充值」补足灵石；
-全部百宝阁道具均为永久绑定仅自用（不可挂集市或交易）。u��o安全提示：所购物品全部为绑定仅自用，确认价格与内容无误后点击「确认购买」。��再试一次��点赞好题��分享残局��返回残局坊��
-残局#{0}6��0「{0}」自证通关，已自动发布全服！��「{0}」自证未通过i��c作者标准解法已留档（{0}回合），全服道友现在可以挑战并观摩你的解法。N��H可在回合上限内再试一次，或回残局坊调整盘面参数。-��'「{0}」破局成功（{1}回合）！��「{0}」暂未破局k��e公平模板残局 · 零消耗零战力通胀 · 喜欢这道奇局记得点赞或分享给仙友！T��N解不开时可点击「看标准解」观摩作者自证录像学习套路。-��'正在拉取作者标准解法录像…H��B残局约战卡已生成，请打开仙友会世界频道发送。D��>公平模板 · 作者自证可解 · 零日常零战力通胀6��0残局初窥 · 破局 0 · 发布 0 · 获赞 0��创作残局r��l提示：每道残局皆为公平固定模板，免费随玩随停，破局后可点赞并分享给仙友。%��万象残局坊 · 摆盘出题��残局题名：0��*4～20字，例如：三回合破盾反杀��破局提示：>��8选填，最多40字（如：先驱散固守再集火）��确认删除残局Q��K删除后将无法恢复，且相关挑战与点赞记录将一并移除。��确认删除A��;编辑残局 #{0}（修改盘面后须重新自证发布）@��:创作新残局（公平模板 · 自证通关即发布）j��d确定删除残局「{0}」吗？
-删除后无法恢复，历史挑战与点赞统计也将清除。C��={0}  ·  已破局 {1}  ·  已发布 {2}/{3}  ·  获赞 {4}H��B残局初窥  ·  通关任意残局即可积累破局荣誉称谓u��o当前「{0}」共 {1} 道残局 · 全员同面板公平破局，不消耗道具，不产出可交易货源。��全部标签H��B尚未进入游戏，连接就绪后自动拉取万象残局坊。$��正在拉取全服残局谱…T��N你尚未创作残局，点击右上角「创作残局」即可摆盘出题！K��E当前筛选下暂无残局，换个标签或亲手创作一局吧。��无题残局 #{0}��出题：{0}  ｜  {1}��	待验题��标签：{0}��[{0}] 提示：{1}E��?状态：草稿待作者亲手通关 1 次后自动发布全服?��9{0}  ·  最快 {1}  ·  作者 {2}回合  ·  获赞 {3}��  ·  我最快 {0}回合��亲自验题��	看解法��已赞({0})��点赞({0})��改题��标签（{0}/2）：��破局回合上限：?��9我方公平模板（所有挑战者使用同一面板）��人物流派：��出战灵宠：��五行阵法：��初始气血比例��初始法力比例��开场护盾比例!��我方开场不利状态：(��"敌方阵容（当前 {0}/3 名）��
-敌方 {0}��+ 添加敌方��- 移除当前敌方��敌方 {0} 模板：��初始血量比例��先手速度修正��开场增益状态：��灵脉阵眼：��本局禁招：��	不禁招����自证铁律：新建或改题后，须由作者本人亲手打赢 1 局并存下标准解法录像，残局才会自动向全服公开，从根源杜绝无解死局。��仅保存草稿��保存并亲自验题��暂离��归队?��9正在跟随队长，点「暂离」后可以自己走。9��3队长发起了集合召集，是否立即归队？��立即归队��稍后!��队长发起了集合召集!��已请求归队跟随队长:��4已进入受控/沉默状态，行动与技能受限"��受控/沉默状态已解除��状态：沉默受控��状态：骑乘中��状态：组队跟随<��6仅队长可一键召集队员或切换跑图阵型。��结伴同行��列表��离队��召集��阵·长蛇��召集 {0}s��阵·��阵型:��4当前阵型：{0} · 点击可切换或一键召集*��$当前阵型：{0}（队长控制）��尚未加入队伍��队伍 {0} / {1}�� · 你是队长��
- · 队员'��!等待服务端同步队伍资料3��-打开列表，寻找结伴同行的道友。!��组队服务尚未连接。'��!正在等待首份队伍视图…E��?队伍信息待确认，正在重新同步；操作已暂停。-��'（信息待确认，操作已暂停）!��正在刷新队伍资料…��队伍操作处理中…3��-正在集合开战，队伍名单已锁定。*��$正在等待补位 · 目标 {0} 人��队伍资料已同步<��6可在列表中创建队伍、申请或处理邀请。��等级未知��门派未知��队长·自己��	待同步��空余席位��打开列表邀请道友��	跟随中��	已暂离��寻队长中��队长带队��	未跟随��邀友同游"��同道相逢 · 结伴山海��查找道友'��!输入道友姓名或玩家编号��Search��编号邀请��创建队伍��好友邀请��聊天邀请��等待同步��编号无效��已在队伍��	已邀请��	已离线��先创建队伍��仅队长可邀��队伍已满��	集合中��加载更多��{0} / {1} 页 · {2} 位��正在查找道友…W��Q从世界聊天中选择道友；也可点击聊天头像，选择邀请组队。R��L选择道友发出邀请，对方同意后入队；邀请 60 秒内有效。!��正在同步队伍信息…9��3队伍信息待确认，正在等待重新同步。0��*先创建队伍，再邀请道友同行。-��'只有队长可以邀请道友入队。*��$队伍已满，暂时无法邀请。E��?邀请成功后显示“已邀请”，请等候道友答复。��正在寻访道友!��暂无符合条件的道友E��?试试其他姓名或编号，也可以清空搜索后刷新。9��3好友上线后，可在这里发出组队邀请。?��9来到有其他道友的地方，再刷新周围玩家。K��E先在世界频道查看聊天，或点击聊天头像发起邀请。<��6本页暂无匹配道友，可以继续加载更多。'��!稍后刷新查看在线道友。'��!  近期发言 · 状态待确认��  在线��  离线��邀请6��0请输入正确的玩家编号（纯数字）。��
-组队 [T]��组队 · {0}条申请��组队 · {0}条邀请��队伍信息尚未同步��申请列表��
-开始 PVE��解散队伍��离开队伍��申请入队-��'队伍人数 {0}/{1}   队伍编号 {2}&�� 尚未入队 · 玩家编号 {0}��你是队员��尚未入队��队伍信息已同步��空余 {0} 席��收到的邀请6��0同意申请后，道友将加入你的队伍。��同步中…3��-组队服务暂不可用，请稍后再试。'��!正在同步队伍，请稍候…K��E尚未加入队伍：可创建队伍、申请入队或接受邀请。<��6队伍正在集合进入战斗，名单暂时锁定。G��A匹配 PVP（{0}v{1}），等待真人；任一队员可取消。_��Y队伍匹配中（目标 {0} 人）：名单变动或任一队员取消即退出匹配。3��-你是队员，入队申请由队长处理。-��'队伍已满，可拒绝剩余申请。��集合中…��匹配中…��你尚未加入队伍l��f可以创建自己的队伍，或输入道友编号申请加入；收到的邀请会显示在右侧。��等待道友加入!��入队申请由队长处理��正在同步申请…��暂无入队申请/��)队伍当前有 {0} 条待处理申请。9��3收到申请后，可在这里查看道友资料。<��6组队开放后，可在这里查看并处理申请。��暂无组队邀请R��L道友向你发出邀请后，会显示在这里；邀请 60 秒内有效。��{0} 邀请你入队'��!队伍编号 {0}  ·  {1} / 5 人��谢绝��加入]��W点选周围玩家，或输入队员的玩家编号。队友可点队伍编号复制。��提交申请��队伍编号I��C队伍编号　{0}
-入队申请可填写队长的玩家编号　{1}��复制玩家编号[��U输入道友的玩家编号，对方同意后即可入队；邀请 60 秒内有效。T��N你是队长，离队后队长将自动转给在线队员。确定离开吗？$��确定离开当前队伍吗？B��<解散后所有队员都将离开队伍，确定解散吗？����按当前队伍人数立即进入 PVE 副本，无需凑满 5 人。全队一起入场，集合期间名单锁定。确定开始吗？����全队进入匹配队列，凑满 {0} 人后一同进入副本（怪物数量随人数增加）。匹配期间名单变动或任一队员取消，全队都会退出匹配。��现有{0}人��凑满{0}人��开始 PVE 战斗��转让队长)��#确定将队长转让给 {0} 吗？��请离队员&�� 确定将 {0} 请离队伍吗？!��输入对方的玩家编号$��不能填写自己的编号。��{0} 级��等级待同步��门派待同步��	重铸砂��悟道残页��绝学残卷��灵兽口粮��道具 #{0}��战队 #{0}��
-问鼎之星 · {0} ��S{0}总冠军·[{1}]{2}{3}��零积分演练��灵脉��观战喝彩��支持 A队��人气 0 : 0!��预设喝彩 · 5 秒冷却��
-飘字 开��
-飘字 关��甲队��乙队��季军战 BO{0} {1}:{2}"��BO{0} {1}:{2} · 第 {3} 局��挺 {0}��人气  {0} : {1}��喝彩送出中…��喝彩冷却 {0}s'��!点击预设短语为本场加油3��-观战通道尚未就绪，请稍后再试。@��:帮会服务未就绪，可直接输入角色 ID 邀请。'��!正在同步同帮成员名单…-��'点击「刷新」读取同帮成员。��同帮E��?帮会「{0}」成员名单，点击即可发起跨区邀请。0��*当前帮会暂无其他可邀请成员。��附近L��F名单服务尚未就绪，可直接在上方输入角色 ID 邀请。��群仙问道赛 · 领奖��群仙问道赛 · 邀��群仙问道赛 · 直播1��+五行奇谈 · 全服赛季战队锦标赛!��正在同步赛季信息…D��>全服跨区自由组队 · 免费报名 · 绑定自用奖励1��+每季 1 票免费助威 · 零付费报名��
-剩余 {0}��阶段即将切换��报名中 · {0} ��局间换阵倒计时  {0}:��4倒计时已归零 · 等待服务端自动开战…!��本局准备状态已更新��赛事暂未开启!��正在同步赛季快照…��赛事总览��我的战队��全服榜与对阵��冠军殿堂%��群仙问道赛 · 敬请期待H��B本赛季暂未开启，开放时间以全服赛季公告为准。$��正在同步群仙问道赛…Q��K请稍候，正在拉取最新赛季赛程、战队名册与全服荣誉。'��!第 {0} 赛季 · 群仙问道赛!��七日海选，随心应战z��t宽时间窗内任意组队完成最多 {0} 场积分赛，使用本人真实装备、技能与出战灵兽上阵。+��%海选积分赛 · 已打 {0}/{1} 场��宽窗海选 · {0}��问道开战!��全服争锋，冠军将见g��a晋级战队周末单败角逐，焦点赛事全服 L2 公开观战，精彩战报完整留存。��{0} 强淘汰赛 · {1}��全服淘汰赛 · {0}��全服围观$��本季总冠军，荣耀留名u��o冠军战队永久铭刻冠军殿堂；所有完赛与免费助威命中道友均可领取绑定赛季奖励。��封榜发奖 · {0}��荣耀封榜'��!召集同道，共赴问道之约y��s{0} 人首发 + {1} 名替补，全服跨区自由组队。海选 7 天宽窗，打满 {2} 场即得参赛保底。��同道集结��免费报名��轻松参赛8��2{0}V{1} 真实养成 · {2} 名替补随时顶上
-5��/7 天宽窗海选，自由完赛至多 {0} 场
-9��3完赛 {0} 场可得绑定重铸砂与悟道残页
-1��+当前全服已锁定报名：{0} 支战队��上届冠军3��-以同道之名，永久留名冠军殿堂。H��B首届全服总冠军虚位以待，快召集同伴留名青史！��查看冠军殿堂��当前海选前 5 强3��-点击刷新拉取当前海选积分前五强��拉取海选榜6��0暂未产生海选战绩，快去打响首战！��{0} 分��精选对局��焦点激战中��淘汰赛动态对阵W��Q本季共 {0} 强晋级单败淘汰，所有焦点局均开放全服 L2 观战。f��`本季有效报名战队不足 2 支，未开启淘汰赛；完赛战队将按保底档发奖。��查看淘汰对阵树��本季全服总冠军��本季无冠军产生'��!已收录至历届冠军殿堂。��我的本季荣誉 ��最终名次：第 {0} 名(��"已获得本季赛季/助威奖励*��$本季未上榜，期待下季再战��查看赛季奖励i��c当前暂无进行中的全服精选对局，开战后将在此实时显示并支持一键观战。#��{0} · 全服 L2 公开观战%��海选赛 · 全服公开观战��{0}  对阵  {1}��立即围观��我的赛事状态N��H创建属于你的固定战队，或同意来自道友的跨区邀请。(��"收到的战队邀请（{0} 条）��队长 #{0}��{0} · 当前 {1}/{2} 人!��暂未收到战队邀请。 ��战队编号 {0} · {1}旗��空位:��4本季最终名次：第 {0} 名 · 助威人气 {1}-��'海选定档：#{0} · 助威人气 {1}G��A本季进度与战绩按服务端快照刷新 · 助威人气 {0}��还没有加入战队u��o全服跨区自由组队。创建自己的固定战队，或在「赛事总览」接受道友发来的邀请。'��!战队编号 {0} · {1}旗 · {2}��复制��已复制战队编号 {0}��更换战旗4��.海选战绩 {0}胜 {1}平 {2}负   积分 {3}��   最终第 {0} 名��   海选第 {0} 名��区服 S{0}��全服跨区��队长 · 首发��队长 · 替补��移出战队��首发空位��替补空位��邀请队员��战队规则v��p全服跨区组队；每赛季每人限入 1 队，锁定报名后不可换人，替补可任意场次顶替。
-[��U当前 {0}/{1} 人 · 单场出战 {2} 人 · 真实装备、技能与宝宝入场。c��]赛季荣耀铭牌 · 已点亮 {0}/6（纯荣誉 · 零战力 · 点击查看达成条件）��	已点亮��调整首发��调整默认首发��热身约战��解散战队��离开战队��海选积分榜��淘汰赛对阵树��神机问道榜��本季名局录��	赛季：0��*正在拉取全服榜与淘汰赛对阵…9��3如未自动加载，请点击下方按钮重试。��加载全服榜��全服海选积分榜N��H共 {0} 支参赛战队 · 每队最多 {1} 场 · 胜 3 分 / 平 1 分��战队名称��人数��胜/平/负��积分��助威人气-��'当前暂无已锁定报名的战队。��{0}（我的战队）��{0} 人��	已助威��免费助威��已用本季票��历史只读j��d────────── 以上前 {0} 名晋级全服淘汰赛 ──────────I��C{0}  ·  {1}  ·  {2}胜 {3}平 {4}负  ·  {5} 分  ·  人气 {6}#��淘汰赛对阵树 · {0} 强Z��T免费猜胜（零消耗）· 激战中一键围观 · 已决出可查 MVP 与战报��淘汰赛尚未开启��本季未开启淘汰赛p��j海选积分赛结束后将按实际有效报名队数自动生成 2 / 4 / 8 / 16 强单败淘汰签表。~��x本赛季有效报名战队不足 2 支，未开启淘汰赛；已完赛战队将直接按保底档发放赛季奖励。��{0} / 季军战��{0} · 第 {1} 场��● 激战中	��中	��惜��问鼎��围观��灵脉禁选��禁:{0}/{1}!��已预测 · 票数 {0}:{1}��免费猜胜 · 零消耗��双方就绪后开战��（轮空）��待定��已猜({0})��✓已猜({0})��猜胜({0})��猜胜��就绪��❖ 我的本季奖励j��d本季暂无可领取奖励（完赛至少 2 场或免费助威命中四强/冠军即可领奖）。u��o赛季封榜结算后，将按战队最终名次、参赛保底及免费助威结果生成绑定奖励账单。��【绑定】7��1可领取 · 全部为绑定自用道具与银两*��$已领奖励自动发往仙笺邮箱��前往邮箱@��:全档位奖励总览 · 全部绑定自用 + 荣耀排面	��助/��)免费助威 · 每季 1 票 · 零消耗Q��K本季已免费助威战队：{0}（每季 1 票，投后不可更改）。z��t免费为看好的晋级战队打 Call，零消耗；所选战队进入四强或夺冠即可领取观赛纪念礼。��查看榜单��去选队助威��绑定自用"��冠军殿堂 · 虚位以待T��N首届全服总冠军席位虚位以待，快召集同伴报名留名青史！0��*冠军战队成员名册已永久封存。��道友 #{0}1��+总决赛问鼎之星：{0}（战功 {1}）��全服季军：[{0}]{1}��荣耀铭牌 {0}/6��封榜日期：{0}��第 {0} 赛季总冠军-��'{0}  ·  历届问鼎名录永久铭刻N��H赛季总冠军将留名冠军殿堂并在天墉城广场立座示荣。.��(往届荣誉 · 每一季都值得铭记��第 {0} 赛季 · {1}��  ·  季军：{0}��  ·  铭牌 {0}/6��回看榜单"��战队名称（2–12 字）#��输入 2–12 字战队名称��
-{0}/12 字H��B队名由服务端内容安全审核；同一赛季不可重名。B��<选择道家战旗：{0}（建队后队长可随时更换）1��+请输入 2 至 12 字有效战队名称。d��^支持从好友 / 同帮 / 附近道友一键邀请，或输入精确角色 ID 跨区邀请。3��-输入目标道友角色 ID（支持跨区）��发起邀请-��'请输入有效的正整数角色 ID。W��Q邀请发出后将在对方「赛事总览」与「我的战队」页签提示。]��W当前名单暂无可邀请道友，可切换页签或直接在上方输入角色 ID。��确认出战阵容����请选择恰好 {0} 名出战成员。确认后将全员拉入跨服战斗房间，请确保已整备好本人真实装备、技能与出战宝宝。M��G请选择恰好 {0} 名默认首发成员，其余自动列为替补。#��已选择 {0} / {1} 名首发��确认阵容并开战��保存首发阵容,��&请勾选恰好 {0} 名本队成员。����锁定后本赛季不可更换队员，确认代表本战队报名《群仙问道赛》？
-当前名册 {0} 人（单场首发 {1} 人），替补可在赛前任意切换上场。��返回调整��局间灵脉换阵&�� {0} vs {1} · {2} · 第 {3} 局��【本局生效】��【灵脉预览】��本局首发��本局替补N��H本队已锁定本局阵容，关闭弹窗不影响服务端倒计时。Q��K已选 {0}/{1} 名出战；超时将沿用上局合法阵容自动开战。Z��T仅队长可提交本局换阵；队员可直接用上方快捷条切个人流派。��稍后再看��已确认备战��择选战旗l��f全服统一官方道家预设纹章，免费更换，实时同步榜单、对阵树与冠军殿堂。��确认更换战旗]��W仅磨合阵容与灵脉，绝不计入海选积分、场次上限与淘汰赛晋级。*��$约战对象（留空随机匹配）H��B输入目标战队编号（留空则进入全服随机热身池）3��-演练五行灵脉（与对手一致生效）2��,本场热身出战阵容（已选 {0}/{1}）��热身首发��替补观战��发起零积分热身B��<目标战队编号须为正整数，留空则随机热身。0��*不能向自己战队发起热身约战。,��&请勾选恰好 {0} 名出战成员。Z��T正在同步《神机问道榜》…（零消耗免费预测，全程免费参与）c��]我的命中 {0} 场 · 神机分 {1} · 全服排名 {2} · 满 {3} 场必得绑定纪念礼��我的本季预测记录x��r暂未提交预测。前往「淘汰赛对阵树」点击任意未开赛场次的「猜胜」即可免费参与！��我猜：{0}��
- (+{0}分)Q��K全服神机问道榜（十六强1/八强2/半决赛3/季军3/决赛5分）E��?淘汰赛首场结算后将自动生成神机问道榜排名。��{0}分 ({1}/{2})��刷新神机榜��问鼎之星:��4{0} · 本场问鼎之星（服务端权威评定）��综合战功分：{0} 分��累计有效输出：{0}!��累计治疗与护盾：{0}"��累计成功硬控：{0} 次��观看高光战报��暂无公开战报��BO3 灵脉禁选����首局开战前，参战两队队长可各禁 1 条五行灵脉（开战前可改禁）；禁选后由服务端按确定性规则重算剩余 3 局灵脉顺序。/��){0} 已禁：{1}    |    {2} 已禁：{3}	��禁��双方均禁��本队已禁��对手已禁��点击禁选��第{0}局 {1}#��当前 BO3 灵脉序列：{0} ��待生成 BO3 灵脉序列?��9正在同步《本季名局录》精选公开淘汰赛…c��]第 {0} 赛季精选 {1} 场公开淘汰赛 · 点击 G1/G2/G3 即刻观看完整战报回放����本赛季淘汰赛尚未决出公开名局，待淘汰赛完赛后将自动收录总决赛、BO3 决胜局、季军战与高光 MVP 战局。��胜:负��负:胜:��4胜方：{0}  ·  问鼎之星：{1}（战功 {2}）3��-胜方：{0}  ·  公开淘汰赛完整战报��MVP卡��刷新名局录��绑定银两 ×{0}��荣耀纪念礼"��称号 [{0}] · 徽章 [{1}]��称号 [{0}]��徽章 [{0}]��青云游历手记C��=绑定灵石：0（仅活动赠送，不抵扣典藏解锁）��设为在研����零日常 · 零签到 · 正常游玩自动累计游历点 · 先玩后买随时补领 · 解锁典藏永不过期 · 绑定仅自用零战力突破X��R游历点：0 / 300（常规胜 +20 · 高难/竞技胜 +30 · 有效竞技 +15）��解锁典藏 (180灵石)��解锁典藏游历手记��先玩着看看��确认解锁典藏��★ 当前在研E��?绑定灵石：{0}（仅活动赠送，不抵扣典藏解锁）]��W游历点：{0} / {1}（常规胜 +{2} · 高难/竞技胜 +{3} · 有效竞技 +{4}）��一键领取 ({0})��暂无可领奖励%��已解锁典藏 · 永不过期��解锁典藏 ({0}灵石)W��Q战斗或观战期间仅可浏览游历手记，结束后即可领取或解锁。-��'正在等待游历手记进度同步…'��!当前暂未开启游历手记。��档位 / 游历点0��*免费游历轨（零门槛全员可领）W��Q典藏进阶轨（180灵石 · 先玩后买 · 永不过期 · 零战力突破）��	第{0}期��第 {0} 档
-{1} 游历点��Claim��解锁可领��典藏专属:��4游历纪念外显（零战力 · 免费切换）：'��!已佩戴：{0}（点此卸下）��佩戴：{0}��解锁「{0}」典藏轨Z��T解锁费用：{0} 灵石（约 ¥{1}，仅扣除充值灵石，当前持有 {2}）
-i��c先玩后买：当前已达成 {0}/{1} 游历点，解锁后可立即补领 {2} 档典藏奖励。
-{��u永不过期：解锁后即使活动窗口结束，已解锁手记的进度与领奖永久保留，无过期压力。����提示：当前充值灵石余额不足，请先点击「前往充值」补足灵石；
-全部典藏奖励均为绑定仅自用，0 战力上限突破，不破坏交易行与竞技公平。����公平承诺：全部典藏奖励均为绑定仅自用（不可挂集市或交易），0 战力上限突破。确认价格无误后点击「确认解锁典藏」。��游历手记第{0}期��{0}·典藏券��发帖约战��{0} · 战法印 +{1}��{0} · 试炼结算<��6永久道印 {0}/{1} · 点击查看复盘与里程碑3��-点击查看试炼志复盘与里程碑进度��{0} · {1}誓约记档��{0} · 试炼志已记档��生效誓约：{0}E��?永久道印 {0}/{1} · 战法印与纪录将在返回后同步<��6战法印、配装复盘与里程碑已在结算同步9��3约战分享模块尚未就绪，请稍候重试。B��<约战帖已生成，请打开仙友会世界频道发送。E��?已免费永久解锁「星阵宗师」零战力专属形象！��灵宠幻化#{0}l��f已免费永久解锁「{0}」零战力专属灵宠幻化，可在衣柜「灵宠」页随时穿戴！��技能特效#{0}l��f已免费永久解锁「{0}」零战力专属技能特效，可在衣柜「特效」页随时启用！9��3自用法宝兑换成功，已放入人物背包。9��3世界传送模块尚未就绪，请稍候重试。<��6正在前往{0}，抵达后即可挑战明雷首领！!��正在拉取试炼录像…��试 炼 志"��五行试炼 · 道印行旅��重连后刷新��同步 · 刷新��	总进度��卷一 · 破阵试炼��{0} 格 · {1} 印��卷二 · 灵障玄毒��卷三 · 季游奇谈��S1 独立归档��卷四 · 三境明雷��里程碑录��{0} 档奖励��试炼札记��永久卷共 {0} 印��宗师门槛 {0} 印��卷三独立归档��永久道印��宗师门槛已达成��距宗师还差 {0} 印��本季进度��当前卷进度��本季独立归档��卷三当季另存��待领里程碑��可领取 {0} 档
-��None#��拓印 {0}  ·  自用砂 {1}��正在载入试炼��尚未开启的旅程��五行试炼总览&�� 应战中：{0} {1}回合 · {2}$��3 格 · 6 印 · 当季独立*��$3 格 · 9 印 · 野外三境明雷"��{0} 档奖励 · 5 篇评语$��{0}/{1} 印 · 可滚动查看'��!当前目录暂无已开放试炼K��E待对应章节或赛季开启后，新的战法印将在此呈现。	��易��困难��季游4��.困难未解锁 · 需先通任意普通试炼.��(季游独立纪录 · 不计入永久印��双卫首领格��永久首领格��最佳 {0} 回合��合战 {0} 回合��旧版留档��尚无纪录��{0} / {1} 印 · {2}��前往论剑��
-报名 5V5��前往三境��再次挑战��（已亮）��（待解）��准入提示：{0}>��8赛季 PVP 题：仅点亮战法印，不计回合速通-��'单人最佳 {0} 回合    配装：{1}?��9单人破阵：通关后自动记录灵宠与法宝搭配��好友合战：{0}K��E好友合战：2–5 人组队通关留念（不设全服竞速榜）0��*个人最高：{0} 誓 {1} 回合（{2}）W��Q勾选自选试炼誓约后发起挑战（零战力加成，仅作自限荣誉）��试炼誓约  ·  ��观看录像��发帖约战分享��取消应战"��待亮条件[{0}·{1}]：{2}$��暂无可用里程碑记录。��全永久宗师��卷一��卷二��季游 S{0}��卷四��Trials"��[{0}] {1}  （{2}/{3} 印）��自用重铸砂 ×{0}��法宝拓印 ×{0}��印戳「{0}」��专属形象「{0}」��灵宠幻化「{0}」��技能特效「{0}」��	奖励：��	读评语��收取��	未达标��法宝凭券 · 八选一��	法宝{0}��首次快照载入中…/��)永久 {0} 印解锁 · 余 {1} 印容错��永久 {0} 印解锁��宗师道印��已领宗师里程碑��前往衣柜'��!正在等待服务端权威快照3��-已入藏易容衣柜，可随时免费切换3��-已达成：领取后前往衣柜查看衣饰0��*星阵衣饰与跋文将在达成后开启"��试炼志 · UI 演示数据��快照修订 R{0}��兑换自用法宝��所选法宝：{0}E��?消耗 1 张自用法宝拓印；允许兑换同名第二件。B��<仅供自用，不可交易、不可上架、不可拆解。��留灯院评语(��"出处：留灯院 · 试炼评语��收起卷册��修行��历练��仙友��交易!��灵宠相伴，参悟道法!��云游四方，历练仙途!��结伴同游，仙笺传情!��寄售寻宝，互通有无��CloseCategory_收起��灵宠养成��道法研习��寻踪记事��四时雅集��论剑题名��同门相聚��道友往来��尺素传情��寄售寻宝��运筹帷幄��离线托管��战报复盘��形象切换��论剑排位��道籍拓印��官府托管��官方直售��生死擂台��主城玩法总览��归元城街坊
-��Team��Expand��Apple 账号��Google 账号��微信账号��抖音账号��官方通行证��本地账号��	通行证��微信��抖音��游戏账号��回调异常: {0}%��落点分配包不完整,忽略 ��手动重连 battle_id={0}p��j开局时直连不服务该局(分配包丢失或链路已终结)battle_id={0} 当前={1} state={2},补签��连接失败: {0}*��$建连超时({0:0.#}s) battle_id={1}��创建连接失败: {0}��连接错误: {0}9��3连接 battle 节点 {0}:{1} battle_id={2} role={3}K��E握手回填 battle_id={0} 与本地 {1} 不一致,以服务端为准)��#握手成功 battle_id={0} role={1}L��F应答无对应请求(已超时?) id={0} message_id={1} late_total={2}1��+未处理的推送 message_id={0} bytes={1}+��%直连断开 reason={0} battle_id={1}+��%握手失败 reason={0} battle_id={1}5��/{0:0.#}s 后用同票重连({1}/{2}) reason={3}Q��K链路改服务 battle_id={0},旧局 battle_id={1} 不再由本链路服务;��5{0:0.##}s 后补签({1}/{2}) battle_id={3} reason={4}=��7经大厅补签票据({0}/{1}) battle_id={2} reason={3}3��-补签失败 tip={0} detail={1} battle_id={2}4��.链路终结 kind={0} reason={1} battle_id={2}��发送失败: {0}<��6无法安全生成请求编号，本次操作未发送��!损坏��!无法读取$��已取消官方通行证登录-��'授权已超时，请重新点击登录H��B本地授权回调端口被占用，请关闭冲突程序后重试$��授权校验失败，请重试3��-当前安装包未开启官方通行证登录6��0通行证服务暂时不可用，请稍后重试��已取消授权a��[这台设备上没有可用的 Google 账号，请先在系统设置里登录 Google 账号-��'当前设备不支持这种登录方式$��授权失败，请稍后重试-��'地域探测暂不可用，请重试。!��地域探测计划无效。'��!获取地域探测计划失败。'��!地域探测超时，请重试。B��<无法连接任何战斗机房，请检查网络后重试。3��-地域探测结果已经失效，请重试。-��'提交地域探测失败，请重试。��玩家��	新地图��等待导航草稿Y��S离线 NavMesh 预览：WASD 移动，左键寻路，方向键平移，滚轮缩放��无法预览：��目标不在 NavMesh 上$��目标没有完整可达路径$��路径由 Unity NavMesh 计算,��&NavMesh 边界或障碍阻挡了移动!��离线 NavMesh 手动移动N��H导航草稿：本地 NavMesh 预览，不影响服务器或正式地图��脚点 ({0:F2}, {1:F2})��遮挡物 {0}#��遮挡物 {0} 接地线端点��半透明区域 {0}��灯穗小使��	吕洞宾��狮鼓护卫��桂香药婆��墨鸢游侠��月兔机关师��	何仙姑��	韩湘子��月影少女��玉拳少年��铁刀少年��风刃少女��唤雪少女��金铃舞者��沙海日轮少女��御兽少年��星阵少女��厨道童子��执刀小侍��	蓬莱岛��中秋月夜��	青石渡��春节迎新6��0缺少中文字体，无法可靠显示姓名。5��/这位 NPC 的姓名或图片路径不完整。��未找到「��」的图片。��主城 NPC 展示L��F静态 NPC 素材展示 · 无对话与动画 · 等待新主城接入��人物名录  ��名单缺失��暂无人物��	上一位��	下一位��浅底��深底��棋盘��原图 ��缩放��
-原图 1:1��重置视图��  ·  显示 ;��5左右键切换 · 滚轮缩放 · 拖动查看细节:��4当前处于沉默/受控状态，无法自由移动��目标不可到达��	云行客��天墉城的远行旅人"�Success"$�Invalid configuration table ID."&�!Invalid configuration table data."&�!Service is currently unavailable."�Target entity not found."�Invalid parameter."+�&This feature is currently unavailable."�Index out of range.")�$Too many requests. Please slow down.""�This entity no longer exists."!�Message packet is too large."�Session not found."!�Player not found in session."�Message ID not found.")�$请求消息解析错误，请检查" �消息中数组变量过大")�$返回消息解析错误，请检查" �请求消息检测到负数"�节点未注册成功"�Account not found.";�6Maximum number of characters reached for this account.",�'创建角色时候玩家账号未加载",�'创建角色时候玩家账号未加载"�Not logged in."�Login already in progress."�登录时候玩家id错误"�Entering the game..."�Already in the game."�Creating character..."�Waiting to enter the game.""�进入游戏角色id不正确"�账号是空"�Unknown login error."e�`Character name length or characters are invalid (Chinese characters, letters, and numbers only)."A�<This character name is already taken. Please choose another."@�;Character name contains disallowed words. Please modify it."O�JAuthentication service is temporarily unavailable. Please try again later."9�4Failed to issue login token. Please try again later."O�JCharacter creation is closed on this server. Please choose another server."[�VThis account is in the deletion cooling-off period. Cancel deletion to enter the game."H�CCannot delete account while in-game transactions are still pending."D�?Account deletion is in progress and can no longer be cancelled."V�QAuthorization expired. Please re-authenticate before requesting account deletion."2�-Please complete real-name verification first."<�7Invalid name or ID number. Please verify and try again."F�AReal-name verification is in progress. Please log in again later."K�FDaily real-name verification limit reached. Please try again tomorrow."?�:This account has already completed real-name verification."D�?Real-name verification service is busy. Please try again later."e�`Minors may only play from 20:00 to 21:00 on Fridays, Saturdays, Sundays, and statutory holidays."A�<Today's playtime limit has been reached. Please take a rest."J�EName safety check is temporarily unavailable. Please try again later."3�.Rename is on cooldown. Please try again later."-�(No usable Rename Card found in your bag."E�@A rename request is already in progress. Please try again later."S�NThis character cannot be renamed in its current state. Please try again later."3�.The new name is the same as your current name."7�2The rename request timed out. Please submit again."F�AThis character is currently in a trade and cannot enter the game.">�9Server is busy. Please try entering the game again later."Z�UYour passport password was changed or the account was suspended. Please log in again." �想进入的场景未找到"�主场景已经满了")�$进入的游戏节点已不可用了"�服务器未找到"�目标区服不存在"�战斗中不能传送"�组队中不能传送"'�"目标区服繁忙,请稍后再试"$�服务器繁忙,请稍后再试"�(保留)"�玩家 ID 无效"�队伍人数已满"�对方已经在队伍中" �对方不在你的队伍中" �不能把自己踢出队伍"�只有队长可以踢人"�你已经是队长了"#�只有队长可以转让队长"�(保留)"�(保留)"�该申请已失效"�(保留)"�你还没有队伍"#�只有队长可以解散队伍"�(保留)"�(保留)"�找不到该玩家"&�!只有队长可以执行此操作"/�*角色区服信息异常，请重新登录")�$不能与其他区服的玩家组队"�邀请已失效"5�0对方待处理的邀请过多，请稍后再试")�$队伍正在进入战斗，请稍候"�有队员不在线"�有队员正在战斗中" �有队员暂时无法开战"�该副本未开放组队"&�!队伍人数超过该副本上限"&�!队伍状态已变化，请重试"&�!服务器繁忙，请稍后再试"I�D5V5 匹配不支持 4 人队伍，请调整到 1～3 人或满 5 人"A�<队员之间的匹配评分相差过大，不能一起匹配"D�?有队员尚未确认论剑预设，请全员确认后再匹配"D�?所选论剑预设无效或规则已更新，请刷新后重试"6�.1临时格里没有这件物品,请刷新后再试"0�/+背包空间不足,无法从临时格取回"9�/4交接或传送途中,暂时不能从临时格取回"#�/仓库格子已达扩展上限"D�/?仓库扩容报价或当前容量已变化，请刷新后重试"�6技能不能被打断"�6目标id错误"�6未找到释放目标"2�6-技能冷却尚未完成，无法使用技能"&�6!当前状态不能释放该技能",�6'当前沉默状态不能释放该技能",�6'当前眩晕状态不能释放该技能"#�6该技能不属于当前职业"-�6(技能等级已变化,请刷新后再试"*�6%修习次数只能是 1 次或 10 次"-�6(角色等级不足,暂不能继续修习"�6技能已修至最高重"�6银两不足"2�6-战斗中或角色迁移中不能修习技能" �6无效的技能制书卷宗" �6未找到指定的技能书" �6稀世绝学书不可拆页"&�6!制书所需残页或秘墨不足"-�6(制书状态已变化,请刷新后再试"2�6-该技能需先通过典籍制书研习解锁"0�6+已习得该永久技能,无需重复研习";�66需达到宗师熟练度方可开启名匠代打摊位"2�6-代打手工费须在 50 至 100 银两之间")�6$该战法分类的装配槽位已满"8�63所选战法存在互斥冲突，不可同时装配",�6'请先修习该战法后再进行装配" �6无效的战法流派方案"5�60战法装配状态已变化，请刷新后再试" �6该技能本局已被禁用"2�6-流派方案名称不合法或包含敏感词";�66方案槽位租用价格已变化，请刷新后再试"5�60灵石不足，无法开通或续期方案槽位"A�6<方案槽位剩余租期已达上限，暂不能继续续期"J�6E所选方案槽位数量超出可租上限或不可在租期内缩减"A�6<所选四维属性加点超出可用点数或配置不合法"D�6?本次加点低于已分配值，需确认洗点后方可保存"O�6J书架已满（最多 100 本），请先研习、拆页或封卷后再试"A�6<发榜人的书架已满，暂时无法交付这张悬赏单"�>buff层数已经最大"�>目标免疫buff"%�F 未找到实体的Transfor组件"�N正在组队跟随中"�U当前不在坐骑上" �]该奖励已经领取过了"P�]K本期活跃已结束，不能再领取；已领到的奖励以背包为准"�m已加入公会"�m公会不存在"�m尚未加入公会"�m公会人数已满"�m会长不能退出公会"&�m!只有会长可以执行该操作"�m权限不足"�m暂未上榜"#�m服务繁忙，请稍后重试"C�m>公会名称无效（1-24 个字，不能包含控制字符）"�m公会名称已被使用"�m公会公告过长";�m6角色归属区服未确认，暂时无法使用公会"A�m<区服合并维护中，帮会操作暂停，请稍后再试"�m对方已不在本帮会"#�m不能对自己执行此操作"/�m*帮会职位不足，无法执行此操作"/�m*长老人数已达当前帮会等级上限"&�m!入帮申请不存在或已失效"/�m*同时进行中的入帮申请已达上限"2�m-该帮会待审申请已满，请稍后再试")�m$帮会操作繁忙，请稍后重试"�m帮会资金不足"�m帮会已达最高等级"&�m!本周该项捐献次数已用完" �m货币不足，无法捐献"8�m3有未结算的帮会资产操作，请稍后再试"/�m*资产结算失败，本次操作已撤销"�m兑换商品不存在"�m帮会等级不足"�m已达限购数量"�m可用帮贡不足"�m该活动暂未开放",�m'今日已参与，明日 5:00 后再来"8�m3同时在线的帮会成员不足，请稍后再试"2�m-历练队伍名单无效，请刷新后重试"5�m0帮会等级不足，暂时无法参与该活动"8�m3入帮时间不足，暂时无法参与帮会活动"�m历练邀请已失效">�m9有成员婉拒或发起人取消，本次历练已取消",�m'发起历练太频繁，请稍后再试")�m$历练服务繁忙，请稍后再试"/�m*本次历练战斗已作废，结果不计";�m6帮会名称包含不允许使用的词语，请修改";�m6帮会公告包含不允许使用的词语，请修改">�m9帮会内容安全检测暂时不可用，请稍后重试",�m'帮会改名冷却中，请稍后再试")�m$新帮会名称与当前名称相同"�m帮会争锋暂未开放"/�m*角色等级不足，暂不可参与帮战"/�m*不能对本帮成员发起帮战或追杀"5�m0目标已开启和平免战，无法强制开战";�m6当前处于和平免战，请先切换为战意模式"8�m3脱战冷却未满，稍后方可切回和平免战"5�m0目标正处于战后保护期，请稍后再试"5�m0目标刚刚进入战斗，可直接点击观战",�m'目标已离线或不在可挑战状态"5�m0天墉城为安全区，不可强制发起帮战"P�mK队伍含非同帮、免战、低级或非同线成员，无法发起帮战"V�mQ野外普通路上己方人数不可超过目标方加一，请前往灵脉战区"�m目标灵脉不存在" �m本帮守旗阵槽位已满"2�m-刷新守旗阵过于频繁，请稍后再试"8�m3本帮本周战功或个人战功未达领取条件",�m'本周已领取过该档位帮战宝箱">�m9当前没有可领取的灵脉分红或本周已达上限"J�mE不能对无帮、同帮、好友或未达等级目标发布追杀令"G�mB该目标已有生效中的追杀令或正处于免追杀保护期"/�m*帮会今日公费追杀令次数已用完"#�m追杀令不存在或已结束")�m$追踪过于频繁，请稍后再查")�m$帮战服务繁忙，请稍后重试"B�m=本帮约战战书仍在 24 小时冷却中，请稍后再发"D�m?本帮或目标帮会已有进行中或待应答的约战战书"2�m-约战战书不存在、已过期或已处理";�m6不能对本帮或不存在的帮会下发约战战书" �m无效的帮会徽记款式";�m6本帮已解锁该款帮会徽记，无需重复购买")�m$本帮尚未解锁该款帮会徽记"5�m0帮会徽记报价已变化，请刷新后重试" �u不能添加自己为好友"�u你们已经是好友了"�u好友列表已满"�u已发送过好友申请"�u对方好友列表已满"#�u没有待处理的好友申请"�u待处理的申请过多"#�u无法添加该玩家为好友"�u黑名单已满" �u对方的好友申请已满"�}你正在战斗中"�}已在匹配队列中" �}该匹配模式暂未开放"�}队伍人数未配置"#�}服务繁忙，请稍后重试"�}匹配凭据不匹配"#�}匹配已开始，无法取消"�}不能挑战自己"�}对方不在线"�}对方正在战斗中"�}你正在战斗中"�}已有待应答的挑战"�}挑战已过期" �}你不是该挑战的对象"�}匹配中无法观战"�}战斗中无法观战"�}已在观战中"#�}当前没有可观战的战斗"�}该战斗无法观战"�}观战会话已断开"�}请先进入场景"�}观战人数已满"#�}请先完成网络延迟测试";�}6附近没有延迟合适的服务器，请稍后重试"#�}观战凭证无效或已过期">�}9这一局没有回放，或已不在你的战报列表中";�}6剧本内容不合法，请按提示修改后再提交" �}剧本不存在或已删除";�}6剧本数量已达上限，请先删除不用的剧本"2�}-剧本已在别处修改，请刷新后再试"5�}0剧本还没有通过审核，暂时不能选用"2�}-剧本太长，请精简规则或文字说明"&�}!这个玩法不能选用该剧本"D�}?选用的玩法条目已达上限，请先清除不用的条目"2�}-上季正在结算封榜中，请稍后再试"D�}?所选论剑预设无效或规则已更新，请刷新后重试"/�}*排位规则已更新，请刷新后重试"&�}!当前赛季锦标赛暂未开放"D�}?当前赛程阶段无法执行该操作，请刷新赛事状态"X�}S战队名称需为 2～12 个合法字符，且不能与本赛季已有战队重名";�}6你已加入本赛季其他战队，无法重复加入" �}战队不存在或已解散" �}仅队长可执行此操作"#�}战队名册人数已达上限"8�}3战队已锁定本赛季报名，无法修改名册"&�}!战队邀请不存在或已过期"5�}0战队人数不足，无法完成报名或开战";�}6出战阵容不合法，请勾选足额的本队成员",�}'本战队本赛季海选场次已打满"5�}0当前对局未处于可备战状态或已结束"8�}3本赛季你已助威过战队，无法重复助威")�}$赛季奖励尚未结算或已领取"#�}当前模式暂不支持投降"/�}*需达到第 5 回合后方可发起投降"2�}-本队投降投票冷却中，请稍后再试"#�}本轮你已完成投降表态")�}$喝彩过于频繁，请稍后再试"&�}!喝彩参数或目标对局无效"#�}所选道家队徽编号无效"A�}<该场对决已开战或封盘，无法再修改神机预测"A�}<请选择本场淘汰赛双方战队之一进行免费预测"D�}?当前阶段暂未开放热身约战或目标战队不可约战" �}残局不存在或已下架",�}'仅残局作者本人可执行此操作"9�}4每人最多保存 10 题残局，请先删除旧题"8�}3残局配置超出允许范围，请检查后重试">�}9标题或提示包含不适宜内容，请修改后重试",�}'该残局尚未通过作者验题发布")�}$不能给自己创作的残局点赞"#�}通关该残局后方可点赞",�}'该残局的标准解录像暂不可用";�}6本场战斗已关闭观战交流（可正常观战）"2�}-本场战斗已结束，观战交流已关闭")�}$发言过于频繁，请稍后再试"5�}0当前观战讨论过于火爆，请稍候再试";�}6发言内容包含不适宜信息，请修改后重试";�}6内容安全审核服务暂不可用，请稍后重试"!�邮件不存在或已删除"�邮件已过期"�收件人邮箱已满"�邮件附件不合法"-�'发件请求编号重复但内容不同"*�$有效系统邮件数量已达上限"*�$附件正在到账，请稍后刷新"!�附件到账需人工核对"6��0该邮件仍有待处理附件，暂不能删除"�附件领取暂未开放"3�-当前环境不允许发送带附件的邮件"�收件人角色已注销"?Ќ9发言包含不允许发送的内容，请修改后重试"?ь9聊天内容安全检测暂时不可用，请稍后重试"9Ҍ3角色等级不足，暂不能在世界频道发言"-ӌ'请勿在短时间内重复刷屏发言"BԌ<新角色短期内私聊人数已达上限，请稍后再试"?Ռ9请勿在聊天中发布外部联系方式或推广信息"*֌$该聊天消息不存在或已失效"!��商品不存在或已下架"?��9角色归属区服未确认，暂时无法使用聚宝斋"9��3收藏数量已达上限，请先取消部分收藏"��该功能尚未开放"��交易订单不存在"'��!订单状态已变化，请刷新"-��'交易请求编号重复但内容不同"'��!未完成交易数量已达上限"��不能与自己交易"��交易对方不存在"��可交易资产不足"!��出价低于当前最低价"��拍卖已经结束"*��$资产正在到账，请稍后刷新"��交易需要人工核对"��该资产不可交易"<��6寄售标题包含不允许使用的词语，请修改"?��9寄售内容安全检测暂时不可用，请稍后重试"H��B同时最多挂 3 张悬赏求书单，请先撤掉一张再发榜"E��?交上的书不符合这张悬赏单的要求，已原样退回"��排行榜不存在"��排行榜本期已封榜"0��*排行榜请求编号重复但内容不同"��排行榜结算处理中"��属性池不存在"��该属性池尚未解锁"��属性维度不存在"��剩余点数不足"4��.已分配的点数不能减少,请使用重置"!��超过单项可分配上限"��加点方案不存在"$��加点方案数量已达上限"��方案切换冷却中"��方案名称不合法"��已经是当前方案"!��战斗中不能修改属性"��金币不足"'��!没有可用的自动加点方案"��属性没有变化"��宝宝不存在"+��%宝宝数据已失效,请联系客服"*��$可携带的宝宝数量已达上限"4��.主人等级不足,还不能携带这只宝宝"$��这只宝宝已经在出战中"!��当前没有出战的宝宝"%��操作太频繁,请稍后再试"��宝宝名称不合法"!��战斗中不能操作宝宝"��宝宝剩余点数不足"4��.已分配的点数不能减少,请使用洗点"!��超过单项可分配上限"!��宝宝属性维度不存在"��金币不足"'��!没有可用的自动加点方案"��宝宝属性没有变化"(��"宝宝创建失败,请稍后再试"<��6宝宝名称包含不允许使用的词语，请修改"K��E该宝宝绑定角色，不可交易、赠送、寄售或分解合成"-��'该宝宝已达最高灵阶（圣兽）"6��0宝宝灵阶状态已变化，请刷新后再试"6��0宝宝等级不足，暂不能进行灵阶突破"$��灵阶突破所需材料不足"!��无效的宝宝条目方案"'��!该灵宠编队槽位尚未解锁"*��$灵宠编队预设槽位已达上限"E��?灵宠编队槽位数量或报价已变化，请刷新后重试"��货币不足"W��Q背包已满，请腾出空间，之后会重试发放；超过时限可能取消"K��E战斗中暂不结算，稍后自动重试；超过时限可能取消"E��?角色迁移中，稍后自动重试；超过时限可能取消"��资产指令无效"$��该资产当前被禁止获取"B��<角色不在线，上线后重试；超过时限可能取消"B��<资产只发放了一部分，已记录，将由客服补偿"��资产指令校验失败"��物品不存在"��该物品不是装备"��等级不足,无法装备"��职业不符,无法装备"!��没有可用的装备栏位"��该装备未穿戴"��背包已满,无法卸下"!��战斗中无法更换装备"$��当前状态无法更换装备"��发放参数无效"(��"装备操作失败,请稍后再试"��该装备无法强化"��已强化到最高等级"��强化材料不足"��金币不足,无法强化"��该物品不是宝石"!��背包里没有这颗宝石"$��该装备没有这个宝石孔"+��%该孔位已镶有宝石,请先取下"��该孔位没有宝石"!��宝石类型与孔位不符"%��背包已满,无法取下宝石"4��.装备强化等级已变化,请刷新后再试"4��.该词条已达极品品相,无需继续打磨"+��%该词条为固定满值,无需打磨"'��!该词条槽位尚未安装词条"'��!目标词条与当前词条相同"[��U可交易装备默认仅耗可交易材料,如需混用绑定材料请先确认绑定"4��.打磨保底进度已变化,请刷新后再试"4��.银两不足,无法完成装备打造或打磨"<��6该宗师当前未开启代打摊位或不在本场景"-��'装备方案编号无效或尚未解锁"-��'装备流派方案位已达最大上限"4��.装备方案状态已变化,请刷新后再试"6��0灵石不足且背包内无装备方案扩容符"A��;方案名称不合法(须为1至12字符且不含敏感词)"6��0同一件装备不可重复配置到多个槽位"N��H槽位或装备部位不匹配、穿戴条件不足或背包空间不足":��4已解锁方案位数量已变化,请刷新后再试"'��!该类收件箱消息暂未开放"$��未知的收件箱消息类型"��玩家不存在"!��收件箱消息内容无效"!��收件箱消息内容过大"'��!操作人、理由或备注过长"$��签发时间超出允许范围"!��该玩家的收件箱已满"'��!请求号已被不同内容使用"��场景归属已过期"��缺少场景归属代际"��场景归属代际超前"��收件箱条目不存在"3��-收件箱条目当前状态不允许该操作"1��+收件箱服务暂不可用,请稍后再试"=��7神秘商人现在不在,请留意下次出现的公告"$��神秘商人不在这条线上"1��+离神秘商人太远了,走近一些再买"(��"货架已经更新,请重新查看"*��$这件商品本轮已达限购数量"��货币不足,无法购买"��背包已满,无法购买"��战斗中不能购买"1��+角色正在跨区传送,暂时不能购买"��购买数量无效"$��这件商品暂时无法购买"4��.神秘商人暂时无法交易,请稍后再试"$��该支付方式当前不可用"��订单不存在".��(订单当前不能付款,请刷新订单"1��+订单已超过支付时限,请重新下单"I��C这笔订单已选择其他支付方式,如需更换请重新下单"3��-该支付方式不支持这笔订单的币种"(��"支付服务繁忙,请稍后再试"!��请重新登录后再支付"'��!请先完成实名认证再充值";��5根据国家规定,未满8周岁的用户不能充值"S��M超过未成年人单次充值上限:未满16周岁50元,未满18周岁100元"[��U今日充值已达未成年人单日上限,待付款的订单过期后才释放额度"��y本月充值已达未成年人上限:未满16周岁200元,未满18周岁400元;待付款的订单过期后才释放额度"4��.挂机月卡价格已变化,请刷新后再试"+��%灵石不足,无法开通挂机月卡":��4挂机月卡剩余时长已达上限,暂不能续费"@��:角色当前状态不能开通挂机月卡,请稍后再试"$��挂机月卡暂时无法开通"K��E背包空间不足，请至少留出空位后再开通仙途轻享卡"<��6所选轻享卡套餐暂不可用，请刷新后再试"!�所选角色形象不可用"6�0当前已是该角色形象，无需重复切换"E�?背包中没有可用的角色形象卡，请前往商城购买"3�-该角色形象已使用过免费试用机会"*�$当前没有进行中的形象试用"B�<当前角色状态暂时不能切换形象，请稍后再试"'�!角色形象服务暂时不可用"Z�T该角色形象需通过专属玩法或活动解锁，暂不可使用形象卡兑换"E��?已拥有该角色形象，可直接免费切换，无需试用"<�6尚未拥有该角色形象，请先解锁后再切换"*�$该收藏系列暂未开放补齐包"3�-该收藏系列已全部集齐，无需补齐"?�9系列补齐缺口或价格已更新，请刷新后再试"0��*灵石不足，无法购买系列补齐包"Q��K只能在归元城或天墉城和平分线施放全城同乐气氛道具。"H��B当前分线同乐演出已满 5 场，请稍候片刻再施放。"Q��K背包中缺少对应同乐气氛道具，可前往灵石百宝阁获取。"K��E该场全城同乐演出已结束，可期待下一次同乐欢庆。"Q��K你已经沾过本场同乐的喜气了，每场演出每人限领一次。"I��C角色达到 10 级后即可领取全城同乐绑定银两小礼。"[��U本周全城同乐绑定银两已达上限（3000），可继续观赏同乐特效。"]��W需与对方互为好友满 7 天且未拉黑才可赠送永久外观或手记典藏。"Z��T对方已拥有该永久外观或已解锁该期游历手记，无需重复赠送。"Q��K本周赠礼次数已达上限（5 笔），请下周一 05:00 后再试。"r��l仅允许使用真实充值灵石赠送可买断永久外观或游历手记典藏，不支持当前目标。"Q��K真实充值灵石不足，好友赠礼不支持使用绑定灵石抵扣。"3��-赠礼标价已更新，请刷新后重试。"B��<赠礼校验或投递服务暂不可用，请稍后重试。"$Љ当前暂无进行中的赛季"0щ*赛季已切换，请刷新页面后重试"-҉'所选赛季印在当前赛季不可用"6Ӊ0当前已佩戴该赛季印，无需重复切换"6ԉ0本季赛季印进度已满，无需继续追赶"$Չ本季暂未开放快捷追赶"<։6快捷追赶所需货币已变化，请刷新后再试"6׉0灵石不足，无法快捷追赶赛季印进度"E؉?当前角色状态暂时不能操作赛季印，请稍后再试"HىB战斗中暂不能更换或追赶赛季印，请在结算后重试"Eډ?赛季限定技能本季免费生效，无需消耗银两修习"!ۉ赛季服务暂时不可用"<܉6该赛季永久徽章已经解锁，无需重复追忆"E݉?所选往季徽章追忆目标无效，请刷新页面后重试"-މ'战报配装收藏夹容量已达上限"<߉6收藏夹容量或报价已变化，请刷新后重试"$��试炼志服务暂时不可用"E��?当前角色状态暂时不能操作试炼志，请稍后再试"N��H战斗中暂不能领取里程碑或兑换法宝，请在结算后重试"*��$未找到对应的试炼志里程碑"?��9已点亮的战法印数量尚未达到该里程碑条件"*��$该试炼志里程碑已经领取过"?��9背包空间不足，请整理背包后再领取或兑换"3��-自用法宝拓印不足，无法兑换法宝"3��-所选法宝模板无效或暂未开放兑换"-��'瑞兽迎春活动当前未开放挑战"6��0瑞兽迎春活动配置不完整，暂未开放"<��6活动配置已更新，请刷新活动界面后重试"9��3请先出战一只存活宝宝后再挑战春禧兽"K��E当前出战宝宝已倒地，请先恢复气血或更换出战宝宝"Z��T出战宝宝状态已变化，本次开局已取消，请确认出战宝宝后重试"K��E已有瑞兽迎春挑战正在进入或进行中，请勿重复发起"K��E战斗中暂不能执行该活动操作，请在结算完成后重试"B��<当前角色状态暂时不能操作活动，请稍后再试"*��$尚未满足领取春禧兽的条件"?��9该角色已领取过该神兽奖励，不可重复领取"3��-已拥有该专属神兽，无需重复领取"-��'请求编号与原操作内容不匹配"9��3瑞兽迎春服务暂时不可用，请稍后重试"3��-灵石百宝阁暂不可用，请稍后再试"'��!该商品已下架或暂不出售"9��3商品价格或内容已更新，请刷新后再试"��购买数量不合法"!��该商品已达限购上限"-��'该类提速包已达终身限购总额"'��!灵石不足，请先充值灵石"-��'背包空间不足，请清理后再试"6��0角色当前状态无法购买，请稍后再试"9��3战斗中无法购买，请待战斗结束后再试"$��该物品当前被禁止获取"-��'该商品暂未开售或活动已结束"0��*角色等级未满足该商品购买条件"0��*所选礼盒物品无效，请重新选择"0�*游历手记暂未开放，请稍后再试"-�'当前游历手记未开放或已结束"'�!已解锁本期典藏游历手记"E�?游历手记解锁价格或配置已更新，请刷新后再试"3��-灵石不足，无法解锁典藏游历手记"9��3游历印点数不足，暂不可领取该档奖励"B��<需先解锁典藏游历手记才可领取该档典藏奖励"0��*当前没有可领取的游历手记奖励"B��<背包空间不足，请清理后再领取游历手记奖励"'��!当前账号暂不可获取物品"B��<角色当前状态无法操作游历手记，请稍后再试"E��?战斗中无法操作游历手记，请待战斗结束后再试"-��'尚未解锁该纪念头像框或称谓"0ذ*观影小礼暂未开放，请稍后再试"$ٰ当前暂未开启观影小礼"*ڰ$当前平台暂未开启观影小礼"6۰0角色等级不足，暂不可领取观影小礼":ܰ4本周观影小礼已领完，下周一 05:00 重置"*ݰ$领取过于频繁，请稍后再试"6ް0观影凭证无效，请重新观看后再领奖"-߰'观影凭证已过期，请重新观看"0�*未完整观看短视频，未领取奖励"*�$当前账号暂不可获取该奖励"E�?战斗中暂不可领取观影小礼，请战斗结束后再试"E�?角色当前状态暂不可领取观影小礼，请稍后再试"0�*观影校验暂未完成，请稍后重试"'��!天墉生死擂玩法暂未开放"?��9双方队伍成员存在拉黑关系，无法递交战书"K¸E对方队伍成员已开启闭关免战，暂不接受非好友战书"HøB你当前已开启闭关免战，关闭后方可主动递交战书"3ĸ-对该目标下帖冷却中，请稍后再试"3Ÿ-今日未成局战书递交次数已达上限";Ƹ5天墉生死状要求双方人数一致（1至5人）"ZǸT队伍成员发生变动或有人退出，本次战书已安全作废（未扣费）"?ȸ9银两或金帖生死状不足，无法发起该档战书"KɸE该生死状邀请已过期、已处理或目标已有待应答战书"6ʸ0你不是本次生死状的参战或应答成员"0˸*当前没有可消除的战败社交印记"*̸$未找到对应的江湖恩怨记录"0͸*江湖恩怨服务繁忙，请稍后重试"TθN上一场普通战书的银两还在退还或结算中，请稍候再下战书*7
-AfkPassRuledesc" 挂机月卡全局规则(单行)*.
-AfkPassRule	plan_name"仙途轻享月卡*�
-AfkPassRuledesc"�90 天仙途季享卡（较 3 次月卡省 120 灵石，与月卡共用 180 天叠加上限；一次性直赠定星保底符×3 + 季享限定头像框）*+
-AfkPassRule	plan_name"仙途季享卡*X
-AppearanceRuledesc">角色形象切换与一小时免费试用全局规则(单行)*9
-AppearanceSeriescompletion_badge_name"留灯同袍*d
-AppearanceSeriesdesc"H归元城面铺与月汐湾渡口间，总有一盏留到深夜的灯。*�
-AppearanceSeriesepilogue_body"�雨停后的留灯院，檐水顺着竹槽滴在青石板上。阿禾把三只热腾腾的粗瓷碗端上木桌，特意给停云多加了半勺辣油，又把葱花碟子挪到听雨够不着的那一侧。
-
-停云把擦干净的红缨枪靠在柱旁，笑道：“今儿摆渡收工早，再不用拿面汤抵工钱了。”听雨从竹筒里抽出一张折得方正的新船票，轻轻压在碗边：“这回没让给别人，等风小了，一起去八景岛看鸟。”
-
-阿禾替两人把院灯拨亮了些，难得没急着收拾碗筷，也坐下来端起自己的那一只：“好。出门前记得叫我锁院门。”*5
-AppearanceSeriesepilogue_title"灯下三碗面*+
-AppearanceSeriesname"留灯院旧友*9
-AppearanceSeriescompletion_badge_name"三灵同契*d
-AppearanceSeriesdesc"H霜刃、赤符、沧澜三系灵法同出玄冥，各守一脉气象。*�
-AppearanceSeriesepilogue_body"�八仙岛演武台清晨起雾，冰剑先落三尺寒霜，赤符紧随其后化作一圈暖焰，将台面冻气逼成细碎水汽。
-
-水龙书生收起折扇，抬手引散半空残雾，温声评点：“霜势太直，火势太急；若是同行对阵，倒恰好替彼此补了破绽。”
-
-火符少年嘿嘿一笑，收起朱砂笔；冰剑少女还剑入鞘，只留下一句：“明日卯时，再来一局。”*5
-AppearanceSeriesepilogue_title"霜火沧澜试*(
-AppearanceSeriesname"水火冰锋*9
-AppearanceSeriescompletion_badge_name"清音杏林*X
-AppearanceSeriesdesc"<青莲抚伤，瑶琴涤尘，乱世中守住一方安宁。*�
-AppearanceSeriesepilogue_body"�归元城药庐后院刚晒好新采的莲心，天音少女便抱着瑶琴坐在廊下试弦。清越的泛音散开，连檐下打盹的雀儿都歪头听了一会儿。
-
-莲花医者分装完最后一包安神散，递过一杯温茶：“方才送来的几位伤员心神不宁，你这一曲比我半副汤药还管用。”
-
-天音少女浅笑颔首：“那以后你煎药时，我便在廊下多弹两段，权当抵你的茶钱。”*2
-AppearanceSeriesepilogue_title"青莲闻琴*(
-AppearanceSeriesname"清音济世*>
-AttributeAllocRatiodesc"力量满投：物伤提高100%*D
-AttributeAllocRatiodesc"%破军力量满投：物伤提高125%*P
-AttributeAllocRatiodesc"1灵力满投：法伤提高100%，法力提高50%*V
-AttributeAllocRatiodesc"7玄霄灵力满投：法伤提高125%，法力提高50%*>
-AttributeAllocRatiodesc"敏捷满投：速度提高100%*D
-AttributeAllocRatiodesc"%逐风敏捷满投：速度提高125%*P
-AttributeAllocRatiodesc"1体质满投：气血提高200%，防御提高80%*W
-AttributeAllocRatiodesc"8丹心体质满投：气血提高250%，防御提高100%*F
-AttributeAutoPlandesc")通用：4力1体，兼顾伤害与生存*x
-AttributeAutoPlandesc"[宝宝通用:力量为主、体质次之、敏捷补(核心线宝宝只普攻,不投灵力)*I
-AttributeAutoPlandesc",破军：4力1体，物理输出兼顾生存*I
-AttributeAutoPlandesc",玄霄：4灵1体，法术输出兼顾生存*S
-AttributeAutoPlandesc"6丹心：2灵2体1敏，兼顾治疗、生存与出手*S
-AttributeAutoPlan)desc"6逐风：3敏1体1力，抢速并保留生存与输出*E
+Moonlit Blessing · Lantern Fair · Jade Rabbit Hunt7��1Offline design sample · Not an active live event��Back to Mail��
+Local Best��How to Play+��%Flip two matching Pets
+to make a pair��Loading Assets��Please wait��Already starting��
+Loading...��Not Started&�� Free Spirit Eye · No Time Limit��Cancel · Tap Hidden Card��Spirit Eye ({0})��Spirit Eye Active!��Spirit Eye Used · No Limit��PetFlipCard_{0}_Back��Pet Flip��Casual Flip��Relax & FlipS��MFlip two cards at a time to find 6 matching Pet pairs. No penalty for misses.R��LLocal Best is saved on this device only and resets if local data is cleared.��2 flips = 1 move��	No Record��Start��Back to Trials��
+Play Again��Retry��No Time Limit.��(Tap any unmatched card to keep flipping. ��Remember the flipped cards)��#Flip two matching Pets to pair them+��%Connection lost. Waiting to resume...��Loading Pet cards...��Failed to load Pet cards&�� Please retry or return to Trials��Local record not saved��Flawless Run��Switch Difficulty / Mode>��8Spirit Eye Ready: Tap a face-down card to peek for free.2��,Peeked: Tap any unmatched card to flip next.=��7Crimson Bell chimes: A ring of gold, two hearts as one!E��?Osmanthus Lantern Boy: Sweet fragrance guides you—keep it up!G��AMist Bell Immortal: Mountain mist clears before keen spirit eyes!<��6Azure Ridge Qilin: Steady as stone, calm and composed!=��7Moonstring Bard: Clear notes in harmony, minds in sync!B��<Dewdrop Spirit: Morning dew mirrors the pair—sharp memory!M��GScarlet-Ear Spirit: Keen ears catch the wind—quick eyes, swift hands!=��7Sprout Bell Boy: Fresh buds bloom—effortless mastery!��2-Pair Streak!��3-Pair Streak!��4-Pair Streak!��5-Pair Streak!��6-Pair Streak!��7-Pair Streak!��8-Pair Streak!��Advanced · 16 Cards��Casual · 12 Cards��8 Pet Pairs��6 Pet Pairs��Daily Fortune��Spirit Eye Mode��Classic Free��{0}/{1} Fortune��Today's Best��8 Pairs��6 PairsR��LSame board for everyone today! Find {0} matching Pets and beat Today's Best.Y��S1 free Spirit Eye peek per round (doesn't count as a move). Find {0} matching Pets.S��MFlip two cards at a time to find 8 matching Pet pairs. No penalty for misses.��moves��Matched {0}/{1}��Moves-��'Tap any unmatched card
+to keep flipping"��Peeked
+Tap an unmatched card0��*Spirit Eye Ready
+Tap a hidden card to peek��All 6 Pet pairs matched!,��&{0} complete! First record: {1} moves..��(New {0}! {1} fewer moves than last time.��Tied {0} at {1} moves.)��#{0} complete! {1} moves ({2}: {3}).��{0} moves  ·  {1} {2}��·  Best Streak: {0}!��PetFlipCard_{0}_{1}_Matched ��PetFlipCard_{0}_{1}_Peeked!��PetFlipCard_{0}_{1}_Flipped*��$Pet Compendium · Local Look Preview��Dev Test Claim��
+Face R (E)��
+Face L (W)
+��Idle��Attack	��Hit
+��Cast��
+View OwnedU��OSelecting a look is preview-only; after claiming, tap "Deploy" in the Pet list.Q��KLocal look preview. Selecting a look won't alter server Pets or deployment.<��6Local preview; does not alter server Pets.  Delivered:��Pending:4��.Peak Reached · Sacred Beast (Affix Budget +8)#��5-Tier Badges & Avatar Frames��Celestial Beast��Badge��Avatar Frame��Current Tier:��·  Quality:��·  Previewing:l��fCurrent tier is determined by the server; style previews do not alter Pet identity, points, or growth.��Tier Breakthrough��{0} · Tier Breakthrough��Current: {0}��Breakthrough to: {0}��Requirements!��Pet Level Req: Lv.{0} / {1}$��Enlightenment Pages: {0} / {1}@��:Silver Cost: {0:N0} · Total Affix Budget: {1} → {2} pts��Retry��Confirm5��/Cannot perform Tier Breakthrough during battle.C��=Save or discard your training draft before Tier Breakthrough.6��0Submitting Tier Breakthrough, awaiting server...?��9Last breakthrough unconfirmed. You may retry the request.(��"Breakthrough requirements not met.=��7Confirming will consume the materials and Silver above.��Tier {0}3��-Tier Breakthrough succeeded! Promoted to {0}.1��+Tier Breakthrough failed. Please try again.V��PPet stats updated. Draft reverted—please reallocate based on the latest stats.(��"Disconnected. Pet data not synced.E��?Attribute draft kept for current Pet; switch Pets after battle.0��*Awaiting server confirmation, please wait.D��>Unsaved attribute points
+Go back to continue or discard draft.��Keep Editing��Discard & Leave��Pet Training��	Trait Pts��My Pets��More Training��5-Tier Badge��Peak Reached��
+Badge Info��Syncing pet info...,��&No Pets\nTrain pets here once obtained��Lv.{0} · {1}��Deploy
+��Rest	��Std��{0} Pts ({1} Left)?��9Peak Sacred Beast reached; full Trait Budget bonus active��Ready to Ascend��Not Met Yet$��Next: {0} (Req. Lv.{1} · {2})K��ELevel up and collect Enlightenment Pages for Spirit Tier Breakthrough��Spirit Tier��Deployed��Resting��Lv.{0} · {1}��Growth Rate��Trait Budget��Spirit Grade��{0} · Quality {1}��{0} · Tier {1}��Lv.{0} · Growth {1}��Trait Budget {0}��Spirit Tier · —1��+Select a pet first to view Spirit Tier info	��Pts.��(Lv.{0} · Growth {1} · Trait Budget {2}��Attr Pts Left —��Current��Added��Adjusted��Select a pet first��No allocatable stats;��5Minus only reverts unsaved points added this session.��Save Points��Revert4��.Reverted to current allocation; nothing saved.-��'Saving, awaiting server confirmation...0��*Points saved; server-returned stats apply.D��>Server has not confirmed allocation yet; draft kept for retry.��Attr Pts Left#��Base Avail — · Pending —#��Base Avail {0} · Pending {1}A��;Read-only in combat; pet point draft kept. Close to return.C��=Read-only in combat; cannot modify training. Close to return.(��"Connection not ready; cannot save.8��2Trait Pts not synced; please refresh the pet list.-��'Total —       Used —       Left —��Branch��Physical Power��Spell Power��Phys. Seal Hit��	Chaos Hit��Healing Effect��
+Shield CapP��JTrait Pts not synced; refresh pet list for server totals, gains, and caps.K��ETrait Pts are shared across branches; learned skills work with 0 pts.
+��Save��	Pet Stats��Lv.— · Growth —-��'Lv.{0} · Growth {1:0.##}% · Tier: {2}��Next: {0} (Req. Lv.{1})<��6Max Spirit Tier reached; full Trait Pt bonuses active.7��1Spirit Tier breakthrough requirements not synced.��Preset 2��Preset 3��{0} · {1} · {2} Pts��Retry Confirm��Use: {0} ▼��Saved��Effect / Details��	· Locked+��%Trait Pts are shared across branches.��	Clear All��
+Retry Save/��)Restored current server trait allocation.��{0} Use&�� Confirming last preset action...��Switching to {0}...��Updating preset tag...#��Last preset action confirmed.��Switched to {0}.��{0} tag updated to "{1}".,��&Failed to switch preset. Please retry.*��$Clearing current preset Trait Pts...K��EAdjustable Trait Pts cleared; legacy-rule Trait Pts remain on server.0��*Cleared current preset Trait Pts for free.!��Clear failed. Please retry.5��/Cap {0} pts    +{1:0.##}{2}/pt    Saved {3} pts"��Restored current allocation.&�� Fetching server bonus preview...$��Preview synced; save to apply. ��Saving trait allocation...��Trait allocation saved.��Save failed; draft kept.)��#Total {0}     Used {1}     Left {2}��Preview —��pct pts@��:Last trait preset action unconfirmed; tap "Retry Confirm".Z��TTrait state/rules changed; draft did not overwrite server. Restore and adjust again.��
+Pet Skills��Active Attack��Syncing skills...(��"Skills not synced. Please refresh. ��No skills in this category ��Select a skill for details ��Skill info not synced\n—#��Choose 1 skill total per turn��Type:��Effect:��Target:��No Cost��{0:0.##}% MP6��0Lv.{0}/{1}    MP: {2}\nCD: {3} Turns    Dur: {4}"��Current learning cap reached&�� Next Lv: {0} Silver · Owned {1}��Learn x1��	Learn x10��Carried: —5��/No Pets\nView and train pets here once obtained��Training Info��Squad��Deploy��
+Growth —��Attr Pts��Unspent —��	Reset Pts��Resist/��)Resistance training is not available yet.
+��Shop��Codex��Not available yet. ��Please select a pet first.7��1Unconfirmed points exist. Confirm or reset first.5��/Please wait for the pet list to finish loading.1��+Please finish the current pet action first.��Pet carry limit reached.H��BCannot enter wild capture now; finish matchmaking or combat first.:��4Purchased and selected! Tap "Deploy" to join combat.@��:Pet Squad Presets (2 Free + 1 Lite Pass + Expandable to 5)��Close?��9Locked Slot (Permanent Unlock: 60 Spirit Stones, 0 Power)#��{0} Pets Assigned (Lead #{1})#��Lite Pass Bonus Slot · Empty6��0Empty Preset Slot · Save current pet with 1 tap��Squad {0} · {1}��Save Pet,��&Please select a pet on the left first.��Set as Lead%��No pet saved in this squad yet.��Unlock (60 Spirit Stones)��Morph��Enter new pet name%��{0}  Lv.{1}  Growth {2:0.##}%\no��i\nPre-allocate points and confirm to apply; Reset reverts pending changes, Reset Pts clears saved points.��Rename · {0} Silver��Pet name cannot be empty.��Renaming pet..."��Reverted pending allocation.?��9Pet claimed and selected! Tap "Deploy" to fight together.��Carried: {0}/{1}��Growth {0:0.##}%��Lv. {0}��Growth {0:0.##}%6��0Unspent {0}  <color=#2685B2>Pending +{1}</color>��Unspent {0}��Reset · {0} Silver��Recall(��"Not in game yet; cannot claim pet.?��9Unconfirmed points exist. Tap "Confirm" or "Reset" first.9��3No claimable pet is configured for this appearance.��Pet carry limit reached.<��6Existing pet selected! Tap "Deploy" to fight together.3��-Claiming pet, awaiting server confirmation...��{0} (Aptitude {1:0.##}%)?��9Unconfirmed points exist. Tap "Confirm" or "Reset" first.��Pet module not ready ��Please select a pet first.��Recalling...��Deploying...6��0Reset requested, awaiting server confirmation...��Carried — / —��Carried {0} / {1}��No Pet Selected@��:Attr Pts Left <size=46.4><color=#267759>{0}</color></size>��Build*��$Walk with spirits; realms draw near.��— Pets��{0} Pets,��&Bound by spirit, united across realms.|��vDrag sliders or use +/- to allocate; confirm to submit. Reset reverts pending points; full reset follows server rules.��Pet Shop��Select a Pet��Silver  —��Silver  {0:N0} ��{0}  {1:N0} Silver  Lv.{2} ��No pets currently for sale8��2{0}\n{1}\nReq. Level  Lv.{2}\nPrice  {3:N0} Silver��Confirming purchase...��Retry Last Purchase%��Confirm Purchase: {0:N0} Silver��Pet module not ready yet��Loading shop...3��-Verify the Pet and price, then tap Buy again.@��:After purchase, select the Pet in your Pet list to deploy.��Nation,��&Stay signed in (uncheck on shared PCs)��Log Out��Recent Accounts��	Signed In?��9Only masked display records stored; passwords never saved7��1Signed in: {0} · {1} (Tap Enter Game to sign in)@��:Auto-login disabled; local quick-login credentials cleared7��1Logged out; local quick-login credentials cleared6��0Account filled in. Enter your password to log in��Account record removed��Recent��Recommended Servers��All Servers��Recommended	��New��Maint.��Fetching server list...'��!Please enter account and password��
+Qingyun S1��
+Penglai S2��	Kunlun S3��Taihe S4��Yuxu S5��	Lingxi S6��
+Yunmeng S7��Tianqing S8��No servers available7��1Failed to fetch server list. Tap Refresh to retry��In queue... #{0} of {1}��Disconnected from server��Selected: {0}��Refreshing server list...��Entering, please wait...*��$Fetching server list, please wait..."��Please select a server first(��"{0} is not open on this server yet��Please enter your account ��Please enter your password��Account Deletion PendingV��PAccount deletion completes on {0}. You may cancel during the cooling-off period.��Cancel Deletion
+��ExitD��>Account deletion is in progress and can no longer be canceled.��Canceling deletion...��Deletion Canceled-��'Account restored. Tap Enter Game again.��Cannot CancelB��<Account deletion is already underway and cannot be canceled.5��/Session expired. Please log in again to cancel.0��*Too many attempts. Please try again later.��NoticeV��PYour previous account was deleted on {0}. You are now signed into a new account."��Waiting for authorization...2��,Unable to reach servers
+Tap Refresh to retry8��2No matching servers
+Adjust your search or category��· Selected��Current: Select a server��Current: {0}��Last Login: {0}��Entering...��Character Select��
+Server {0}��Server {0} · {1}��, opens {0:MM-dd HH:mm}��Maintenance��{0} Unavailable��Creation Pausedg��aTo also revoke Apple authorization, remove this game in Settings > Apple ID > Sign in with Apple.��Notices��Settings��Volume��
+Fullscreen��Account��Delete Account
+��Done*��$I have read and understood the above��Confirm Deletion��
+No notices<��6Re-enter your account and password to confirm deletion��Verify Account to Delete$��Submitting deletion request... ��Deletion Request Submittedb��\Deletion requested, completing on {0}. Log in again during the cooling-off period to cancel.��Cannot Delete Now3��-Please resolve the following before applying:4��.Authorization expired. Please authorize again.5��/Login credentials expired. Please verify again.��Re-authorize.��(Account deletion is already in progress.<��6Supports email registration, login & password recovery&�� Official Account Login / Sign Up��Authorizing Passport^��XOfficial Passport opened in browser. Complete sign-up or login, then return to the game.��Reopen Page��Cancel Auth��Authorization Incomplete����You must agree to the User Agreement and Privacy Policy to register, log in, and play. You may read them in full first, or tap Quit Game if you decline.%��User Agreement & Privacy Policy��Read User Agreement��Read Privacy Policy��Decline��Agree & Continue��User Agreement��Privacy Policy-��'No URL configured for {0} in this build��	Quit Game��	Real Name��	ID NumberG��A(Used solely for mandatory anti-addiction real-name verification)��Enter real name��Enter 18-digit ID number��Verifying identity...��Account Login��Login��Select Server��
+Enter Game��Switch Account��Search Servers��New Servers��Account��Password��Sign in with Apple��Sign in with Google7��1Choose a login method or enter account & password��Ranked Duel Results��Rating Pending,��&Honorable Surrender (No Leave Penalty)%��Awaiting server confirmation...>��8Rating pending; awaiting authoritative server settlement��Refresh��Match Summary��Season Valid Matches%��Season Cosmetics (Display Only)��Material Choice Quota��Claim Materials��Queue Same Format��Rematch��Rematch Sent��Queue {0}v{1} Again��· Reconnect Notice/��)· Honorable Surrender (No Leave Penalty):��4Ranked Duel {0}v{1} · {2} Turns · Match #{3}{4}{5}��Crest · {0}��Total DMG: {0:N0}��Focus Target DMG: {0:N0}��Heal & Shield: {0:N0}+��%CC/Dispel: {0}  ·  DMG Taken: {1:N0}9��3Match Voided (No rating loss, cost, or match count)����Match voided due to node fault or abnormal termination.
+All ratings, valid matches, permanent Pets, and bag items remain unchanged.0��*Ended at Turn 0 (No rating or match count)��0 Turns - UnscoredI��CNo valid turns occurred; no rating change or season match progress.@��:Rating Confirmed · Honorable Surrender (No Leave Penalty)��Rating Confirmed,��&· First Ranked Placement This Season!G��A(Left match: Rating applied normally; not counted as valid match)H��B(Honorable Surrender: Settled as normal defeat; no leaver penalty)P��J(Participation threshold not met: Not counted toward valid season matches)%��Rating: {0} → {1} ({2}){3}{4})��#Rating pending (querying server...)]��WBattle ended. Awaiting ranked server confirmation for rating, tier, and season matches.W��QRating not yet confirmed ({0}). Tap Refresh to retry or check later in the lobby.��VoidedY��SVoided matches do not count toward 4/8/12-match milestones or the 6-Win Edge title.%��Unlocked permanent title: Edge!��{0} / 12 Matches��Match Counted · {0}N��HNot counted as a valid match (insufficient participation or left early).��Matches Pending_��YAwaiting ranked server confirmation for participation, total matches, and 6-win progress.��No Cosmetic ChangesL��FPermanent cosmetics unlock via 4/8/12-match milestones and 6-Win Edge.��Newly Unlocked:Q��KPermanently added to Owned Cosmetics; equip or hide anytime (non-crafting).��No New Unlocks2��,(includes permanent title 'Edge' at 6 wins).��Rewards PendingT��NPermanent cosmetics and titles are granted automatically once matches confirm.��+0 (Voided):��4Match voided; daily material choice quota unchanged.��Quota PendingQ��KReturn to the main city and open Material Choice to check claimable shares.��+{0} ({1} Tradeable)��+{0} Choice QuotaL��FAdded to material ledger (not auto-bagged). Claim via Material Choice.��+0 (Threshold Not Met)���~Combat threshold not met; permanent 660 quota not deducted. Rating settles normally; valid matches follow server confirmation.��+0 (Stage Quota Full)r��lCurrent stage material ledger is full (Initial 660 / Weekly Pool). Rating and season matches still recorded.����High-tier live spectate & top builds: Watch live high-rank duels or study replays and copy Season Seals and Lead Pets in one tap.��Duel Records>��8Leaderboard service unavailable. Please try again later."��Prev. Season Settling · {0}N��HPrevious season settling; showing snapshot until new season board opens.>��8Complete 1 valid Ranked Duel to rank on the board ({0}).��Showing: Nearby Ranks*��$Showing: Season Top 100 (Exact Rank)��Nearby Ranks��Page {0} / {1}��Unranked��Unplaced��{0} pts · {1}��Not Ranked Yet��Top 100��	Around Me��Loading leaderboard...��1500 pts��
+Page 1 / 1��Loading current season...N��HSeason Honors & Display Rewards (Permanent cosmetics, zero stat bonuses)!��Rival Ledger & Past Seasons:��4No rival encounters or finalized season records yet.$��Syncing Ranked Duel archive...G��ASeason tier, rating, and past records will appear once connected.]��W4 Matches: Avatar Motif · 8 Matches: Card Pattern · 12 Matches: Qingyun Jade Talisman:��4No rival encounters or finalized season records yet.��Settling Last Season��	Finalized3��-Current: {0} ({1} pts) · Peak: {2} ({3} pts)F��@Valid Matches: {0} ({1}W / {2}L / {3}D) · Shared rating for {4}��Owned6��0· 4/8/12-Match Cosmetics: Avatar Motif ({0}) ·��Card Pattern ({0}) ·!��Qingyun Jade Talisman ({0}).��(Obtained (Equippable in Owned Cosmetics),��&· {0}-Win Permanent 'Edge' Title: {1}-��'Permanent tier badge and title obtainedK��EPermanently unlocked by reaching Cloud Seal or higher at season close@��:· Finalized Honors (Cloud Seal / Tianshu / Peerless): {0}#��{0} {1}W-{2}L (Rematch Ready)��{0} {1}W-{2}L��Season Rivals:]��WSettling last season: draining final matches, locking ranks, and issuing season honors.i��cThis is the inaugural season. Past #1 players and your final ranks will appear here once finalized.A��;{0}: Settling last season (locking ranks & issuing rewards)��{0}: #1 {1} ({2} pts)2��,{0}: Finalized · No Peerless #1 this season��	Rank #{0}��Unranked'��!My Last Season: {0} · {1} · {2}F��@All season cosmetics are display-only and grant no combat stats.��Themed Avatar Motif��Themed Card Pattern%��Permanent Qingyun Jade Talisman��Permanent 'Edge' Title&�� Unlock with 4 valid Ranked Duels&�� Unlock with 8 valid Ranked Duels8��2Unlock with 12 valid Ranked Duels (can be toggled)D��>Unlock with 6 wins or Cloud Seal+ at season close (equippable)��Locked^��XSeason-End Honors (Cloud Seal / Tianshu / Peerless · Permanently awarded at settlement)��
+Cloud Seal��Tianshu��Peerless��Honor!��Unlocked by season-end rank9��3Equipped Title: {0} (Display-only, no combat stats)Q��KAll season cosmetics and titles are display-only and grant no combat stats.��Unequip��	4 Matches��	8 Matches��Hide Talisman��Show Talisman��
+12 Matches��Unequip Title��Equip Title��{0} Wins��Earned Tier Honor��Current Tier Met��Season-End Unlock$��Arena Live · High-Tier Ranked-��'Checking live high-tier ranked duels...��
+Next Match��Spectate Livez��tNo high-tier featured matches recorded this season yet. Popular builds will be compiled after official Duel matches.��Watch Replay��Apply Build/��)Refreshing live high-tier ranked duels...N��HNo live high-tier duels right now. Refresh later or watch replays below.)��#Arena Live · In Progress ({0}/{1})��Arena Live · In Progress)��#Page {0} / {1} ({2} Popular Builds)��Top Duelist��Arena9��3#{0} Win Rate {1} ({2}W/{3}M) · {4} pts {5} · {6}��No Seal��No Pet+��%Season Seal: {0}   ·   Lead Pet: {1}��Core Skills: ��Core Skills: Default BuildC��=Failed to refresh live spectate list. Please try again later.E��?Live spectate channel is not ready yet. Please try again later.>��8Already spectating. Please exit the current match first.6��0Cannot spectate live while queuing or in combat.?��9Combat channel not ready. Cannot send rematch invite yet.D��>Unranked rematch spar sent to {0}. Waiting 15s for response...>��8Replay channel is not ready yet. Please try again later.6��0Loading battle replay. Please try again shortly.��Applied build:4��.Busy or on cooldown. Please try again later ·��Trial Seal +{0}��Ranked Board [K]��	PVP Match��Ranked Board8��2Server Ranking · Ties broken by earlier timestamp
+��Rank��Daoist Name��Duel Rating��Latest��Ranked Board · Finalized��My Rank��Melee P.ATK��	Spell DPS��Healer / Support��High-SPD Opener.��(Enters the selected server upon creation5��/Character name contains unsupported characters.6��0Selected portrait is still loading, please wait.��Select Character9��3Character slots full. Select an existing character.��Create Character'��!Select Class, Gender & Appearance��Back to Select��Server List��Portrait: Loading (0/{0})��Portrait: Class Default��	Portrait:��	(Loading)'��!Portrait is loading, please wait.@��:Selected portrait is loading. Please wait or pick another.&�� Choose your character appearance��Unnamed��
+Server {0}��Status��Char ID!��Entering the Immortal Realm��Gender��Server��+ Create Character��Enter Realm
+��Name��Character Details��Select Gender
+��Male��Female��‹ Prev��Next ›��Create & Enter��Random��Nameless Rogue��Unset��	Available��Rotating Arcade��S��Preset 4��Preset 5��Preset 6��Preset 7��4 STR 1 VIT%��Physical DPS with survivability��4 SPI 1 VIT��Spell AoE with steady HP��3 AGI 1 VIT 1 STR"��Fast opener for CC & cleanup��2 SPI 2 VIT 1 AGI&�� Reliable healing & support speed��Full AGI Opener ��Max SPD for arena priority��Full VIT Tank)��#Peak survivability for tough bosses��Vitality��Spirit��Strength��Agility��Stat#��Official��Support��Admin��System��Cheat��Top-up��PServerN��HYou have {0} free preset slot(s). Up to {1} extra can be rented (7 max).d��^Cannot reduce rented slots during an active term. Expand now or renew with fewer after expiry.-��'Up to {0} days can be added per rental.%��Please select at least 30 days..��(Select additional slots or renewal days.P��JRemaining duration would exceed the {0}-day cap. Choose a shorter renewal.��Inactive / Expired��{0}d {1}h left��{0}h {1}m left��	{0}m leftF��@Preset name cannot contain control characters or angle brackets./��)Preset name cannot exceed {0} characters."��Preset name cannot be blank.C��=Preset name contains restricted words. Please choose another.��Sub-target: Highest P.ATK��Sub-target: Highest M.ATK��Sub-target: Lowest HP��Sub-target: Lowest HP%��Sub-target: Lowest P.DEF��Sub-target: Lowest M.DEF��Sub-target: Lowest SPD��Active
+��Heal
+��Self
+��Ally��Enemy��Scribing Craft��Forging Craft��{0}: Unsynced��Bonus Page Rate��Top-Grade Rate��Tome info unsynced3��-Rare Art Tomes only support Targeted Scribing3��-Not enough Insight Pages (Need {0}, Have {1}),��&Not enough Silver (Need {0}, Have {1}):��4Please use Rare Targeted Scribing for Rare Art Tomes.��(Select a target skill in this Tome first&�� This Tome is not a Rare Art Tome&�� Select a Rare Art to craft first2��,Not enough Art Remnants (Need {0}, Have {1})_��YNot enough Mystic Ink (Need {0}, Have {1}; earn via gameplay or buy in the official Shop)��Tome · {0}��· Scribed by {0}-��'[Bag Sealed Scroll] {0} ({1} · {2}{3})��Grandmaster · {0}"��Top-Grade Forging Specialist��Codex Scribing Specialist��Fair-Price Fast Orders��Dual-Craft Master Artisan��All-Round Grandmaster��Forging Grandmaster��Refining Grandmaster��Divine Artisan��Scribing Grandmaster��Scroll Sage��Dual-Craft Virtuoso��Default Grandmaster��Rare Art��Standard	��1st	��2nd	��3rd3��-No unread Master Artisan proxy-craft reports.3��-Orders taken while offline/cross-channel: {0};��5Gold Top-Grade forged: {0}  |  Rare Arts scribed: {1}O��ITotal net income after tax (95%): {0} Silver (auto-mailed, claim anytime)��Recent client: {0}G��AUnlocked 0-stat Artisan Title: {0} (equip free in Stall Settings)��Grandmaster #{0}��
+[Hot #{0}]��★0-Fee Party Craft��Party Fee Waived$��Rep {0} · Top {1} · Rare {2}"��· 24h: {0} orders / {1} Top��Free in Party��Forge ({0}·{1})��Scribe ({0}·{1})��Physical Breaker Build=��7Early swift push + mid/late scaling armor-pierce cleave��Spell Burst BuildF��@AoE pressure + stacked damage + Mystic Mirror/spell-counter play��Counter Bulwark Build@��:Spirit Cauldron guard & cover + escalating counter-strikes��Venomfire DoT BuildD��>Spreading poison & burn + bone-eroding stacks + DoT detonation��Shield & Heal BuildB��<Taiqing stacked shields + Qinglian/Endless Life core sustain��Control & Cleanse Build=��7Dual seals + Clear Mind cleanse + Bedrock CC resistance��· Signed Req.��Fellow Daoist #{0}A��;WTB [{0}]{1} | Bounty {2} Silver (Net {3} Silver) | By: {4}��Escrowed��Listed��Trading��
+Delivering��	Completed��	Canceling��Canceled��Manual Review��Unknown��Skill Scribing��Master Craft��West Market Bounties��Retry Request��Material balance unsynced��Insight Pages {0}��Art Remnants {0}��Mystic Ink {0}��Skill Tomes��Build Check��	Rare Tome��Std Tome��{0}
+{1} · {2} Skills��Scribing Desk��
+[Unlocked](��"Library Progress: {0}/{1} Unlocked��Minor Claimed��Claim Minor (20p·{0}s)��Full Claimed��Claim Full (40p·All)��Party Bond: 0 Silver Fee��Craft Fee {0} Silver8��2Master Proxy ({0}) · Tap to switch to Self-ScribeG��ASelf-Scribe · Tap for 24h Server Masters (Cross-Channel/Offline)8��2Random Rubbing: {0} Pages + {1} Silver (Tradeable)4��.Targeted Rubbing ({0}): {1} Pages + {2} Silver��Random Rubbing��Targeted RubbingQ��KTargeted Scribe ({0}): {1} Art Remnants + {2} Bound Mystic Ink + {3} Silverl��f100% guaranteed target Rare Art (no RNG); Rare Art books crafted with Bound Ink are permanently bound.��Targeted Scribe (100%)��Get Ink in Shop��Unlearned Bookshelf��Dismantle Extra ({0})��No Extra Std Books&�� Study Target: Hero (Tap for Pet)��Study Target: Pet #{0}��Study��Seal to Bag��Shred (+{0})��Shred (+{0} Pages)��Unseal to ShelfA��;No unlearned skill books on shelf. Scribe them on the left.����Official Escrow · 24h Cross-Server Proxy Craft: Gear & mats never leave you. Masters take orders offline; 95% net Silver auto-mailed (5% tax).���My Craft Stall: Reach [Grandmaster] in Forging or Scribing to unlock 24h offline stall, Master Titles, and free party crafting.8��2Open 24h (Takes orders offline · Income via Mail)��Closed;��5My Master Stall: {0} | Rep {1} · Top {2} · Rare {3}N��HGear Fee {0} Silver · Book Fee {1} Silver | Specialty: {2} | Title: {3}��Sales Report��Gear Fee -10��Gear Fee +10��Book Fee -10��Book Fee +10��Specialty: {0}��
+Title: {0}��✓ Free Party Craft��Party Free: Off��Save & Stay Open��Open Craft Stall��Close Stall��Save Title Only ��24h Server Master Artisans��Hot Rank��Top Rep��Most Top-Grade��
+Lowest Fee��Commission Gear��Commission Skill'��!Loading active Master Artisans...4��.No Grandmaster craft stalls are open right now1��+West Market Hot Top 3 · 24h Server Ranking��Gear {0} Silver��Book {0} Silver:��424h: {0} orders · {1} Top
+Total: {2} Top · {3} Rep6��024h: {0} orders · {1} Top
+Total: {2} Top · {3}��Quick Forge��Quick Scribe��Offline Artisan Report3��-Craftsmanship never sleeps while you are away��Total Orders��
+{0} Orders��	Top-Grade	��{0}��	Rare Arts��
+Net Silver��Sent to MailV��PAll net proxy-craft income (after 5% tax) has been safely mailed. Claim anytime. ��Unlocked 0-Stat Title: {0}f��`Stay open 24h across channels to earn Rep & Top-Grade counts for exclusive 0-stat Master Titles.��Confirm Report��
+Go to Mail��Confirm Dismantle Book0��*That skill book is no longer on the shelf.[��UDismantle [{0}]?
+Refunds {1} Universal Insight Pages (usable for all Standard Tomes).��Confirm Shred
+��etc.*��$Batch Dismantle Extra Standard Books���|Safely selected {0} extra Standard Books (learned or duplicates only; never touches unique unlearned or Rare Art books):
+{1};��5Confirm to receive {0} Bound Universal Insight Pages.��Confirm Batch ShredS��MScripture Library · 6-Build Gap Check (Tap missing book to Targeted Rubbing)$��{0} ({1}/{2} Unlocked) — {3}2��,✓ All core skills for this build unlocked!��Need: {0} ({1})����West Market Sealed Scroll Bounty Board (Server-wide): Escrows tradeable Silver; cancel anytime while Escrowed or Listed for a full refund. Fulfill with bag [3414 Sealed Dao Tome] or unbound shelf Standard Books (auto-sealed). Book-first escrow with 5% Silver tax; poster receives the Sealed Dao Tome in bag.����West Market Bounty Board (Server-wide): Escrows tradeable Silver; full refund on cancel while Listed. Fulfill with bag Sealed Scroll or unbound shelf Standard Book (5% tax).N��HPost Standard Skill Bounty (Tradeable Silver: {0} · Range 100–50,000)��←Prev��WTB: {0}"��No Standard Skills available��Next→!��✓ Grandmaster Signed Only��Any Signature��Bounty -100��Bounty {0} Silver��Bounty +100��Post & Escrow��My Bounties ({0}/{1})��[Signed]&�� [{0}] WTB [{1}]{2} · {3} Silver��Cancel & RefundB��<No active listings. Post a Standard Book bounty on the left.w��qCity Book Bounty Board (Fulfill with a matching unbound sealed scroll or standard bookshelf tome to claim Silver)��Refresh Bounties��My Bounties��Fulfill via Bag Scroll��Fulfill via Bookshelf��No Matching Unbound Book��Load More Bounties.��(Loading West Market Book Bounty Board…Q��KNo book bounties available. Post the first bounty for a desired skill book!��[Character Only]��
+[Pet Only]��[Char & Pet]4��.Server loadout updated. Active setup reloaded.N��HYou have unsaved draft changes. Save or reset before switching loadouts.����Loadout {0} is locked: saved Gear/Tactics/Stats are preserved (read-only preview). Reach Lv.85 for +1 free slot, renew rental, or activate Light Pass to restore, or copy to an unlocked loadout.����Loadout {0} locked (Gear + Tactics + Stats 3-in-1): Reach max Lv.85 for +1 permanent free slot (3 total), activate Light Pass (+2 slots), or click "Manage Slots" on the right to rent (30 Spirit Diamonds/slot/30 days; locked on expiry, never deleted).��Unlocked {0}/{1} · {2}'��!Unlocked {0}/{1} · Light Pass +2$��Unlocked {0}/{1} · Expandable��Manage Slots��Light Pass Active��Light Pass +2T��NCheck the main city "Immortal Light Pass" menu for the +2 bonus loadout slots.
+��Name��Loadout Name (1-12 chars)
+��Role"��Role updated. Save to apply.��Copy Other Loadout#��4-Stat Points · Left {0}/{1} ��4-Stat Points · None left��Build Preset/��)Applied "{0}" ({1}). Save to take effect.��Costs {0} Silver
+��Free��[Respec Confirmed]��[Confirm Respec]��Reduce Stats ({0})0��*Stat respec confirmed for this save ({0}).#��Respec confirmation canceled.E��?Stat switch on cooldown ({0}s left; Tactics switchable anytime)N��HTactics are bound 1:1 to this loadout's 4-Stat build and switch together"��{0} adjusted. Save to apply.��Opener Slot��Passive Slot {0}��Follow-up Slot��Learned Tactics��Type & Strategy��Equip Status��No learned tactics yet��· Exclusive��{0}   Lv.{1}��
+In Loadout��Click to Replace��Click to Equip��Equipped4��.Tactics and Stats are view-only during combat.?��9Submitting build loadout, awaiting server confirmation…-��'Save or reset draft to switch loadouts.��Reset Draft@��:Restored saved Tactics and Stats for the selected loadout.��Save & Activate^��XSelect a source loadout to copy to current draft (expired read-only loadouts supported):B��<Copied Tactics and Stats from "{0}" to draft. Save to apply.B��<Loadout Slot Rental (Gear + Tactics + Stats 3-in-1 · Max 7)<��6Extra Slot Expiry: {0}   |   Paid Spirit Diamonds: {1}r��l1. Select extra rented slots ({0} Paid Spirit Diamonds/slot/{1} days; upgrade mid-term by paying difference)��(Max 7 reached)��(Cannot shorten term)��({0} total)��+{0} Slots\n{1}Z��T2. Select renewal duration (unified expiry, stackable up to {0} days, no auto-renew)]��WTotal Due: {0} Paid Spirit Diamonds (Diff {1} + Renewal {2}, Paid Spirit Diamonds only):��4Total Unlocked: {0}/7 Loadouts   |   New Expiry: {1}(��"Please select a valid rental plan.����Zero Power Guarantee: Gear + Tactics + Stats share 3-in-1 slots with no duplicate fees and no stat bonuses. Locked on expiry without deletion; renew anytime to restore.<��6Insufficient Paid Spirit Diamonds (Need {0}, Have {1})!��Go to Official Diamond ShopS��MObtain Paid Spirit Diamonds in the main city Treasure Pavilion official shop./��)Confirm Rental ({0} Paid Spirit Diamonds)��Adjust Options��Tactic #{0}/��)Unequipped "{1}" from {0}. Save to apply.��	Exclusive��Click to Unequip��
+· Unequip��Active · {0}#��Active · All Learned Tactics��	[Unsaved]��Unequipped "{0}"./��)Replaced "{0}" with "{1}". Save to apply.$��Equipped "{0}". Save to apply./��){0} slot is full. Unequip a tactic first.O��IAllocated stats were reduced. Click "Confirm Respec" above before saving.3��-Tactics and Stat loadout saved and activated.��Activated {0}.$��Loadout slot rental activated.B��<Build loadout action unconfirmed. Please refresh skill info.��Active Arts��Passive Arts��Season Limited��Skill info not synced��
+Skill Name
+��Type��MP / CD��Select a skill��	Gold: —��Next Lv. Cost: —��Learn��Upgrade x10��Tactic Loadout��Skill Training��{0:0.#}% MP7��1Pet skills not synced\nSync to view owned skills.:��4Skill info not synced\nPlease refresh and try again.��No skills to display/��)Pet Skills · Sorted by actual skill type��Awaiting skill info��Lv.{0} · Skills: {1}��
+Pet Skills��Class Skills"��{0} · Skill info not synced��Combat View&�� Sync pet skills to view details.3��-Select a skill from the list to view details.��Gold: {0:N0}@��:Cost: Free this season · Auto-scales with character level��Next Lv. Cost: {0:N0})��#Submitting training, please wait…8��2Skill info not synced · Browsing Class Codex only0��*Disconnected · Skill training unavailable��Free this season ·J��DLearning status not synced\nLevel and Gold follow actual server data��	Maxed Out ��Insufficient Gold to train/��)Unlocks at Lv.{0}\nTrainable up to Lv.{1}��Four-Vein Tome��
+Pet Skills��Four-Sect Heritage��Status not synced��Learned*��$Pet skills follow synced server data=��7Browsing Class Codex only\nSync to view learning status��Current Level:!��\nSkills follow server data��Cost / Target��
+· Pet Art��· Sect Art��· Unsynced��
+· Learned��· Unlearned��MP Cost
+��% MP��Cooldown��
+Skill Type��Initial Unlock��Pet skills not synced?��9Skill info is not synced yet. Click Refresh to try again.��FRIEND REQUESTS��
+Add Daoist��Enter Player ID��Send Request��Refresh Requests$��Page {0} / {1} · {2} Requests ��Loading server requests…2��,No pending requests. Click Refresh to check.)��#Request ID missing. Please refresh.��Pending Friend Requests(��"Offline Preview · Daoist Hall [C]��Daoist Hall [C]6��0Enter an active character session to share gear.0��*Chat is syncing. Please try again shortly.+��%This item has no shareable gear info.K��EWorld chat already has a draft. Clear or send it before sharing gear.N��HGear text added to World chat draft (not sent yet). Edit and click Send.>��8Enter an active character session to send a duel invite.J��DTrial duel invite added to World chat draft. Confirm and click Send.?��9Enter an active character session to share a puzzle card.T��NTactical Puzzle invite card added to World chat draft. Confirm and click Send.��Daoist Hall��FIVE ELEMENTS TALES0��*Across Mountains & Seas · Kindred Spirits��Friend Requests��Offline UI Preview��Daoist Chat��Groups��Rumors��Channel Time��DAOIST HALL��WORLD VOICE��MYSTIC RUMORS��Voice Channels!��Paper Crane\nBoundless Seas6��0World channel active\nOther channels coming soon
+��Chat��Channel not yet openU��OSelected channel is not open yet. Fellow Daoists may chat in the World channel.��Jump to Latest��new messages��Latest Messages��new messages ↓��Jump to Latest ↓1��+Awaiting Fellow Daoists to journey together7��1No messages in this channel yet. Say hello first!L��FNo synced messages yet. Tap Refresh to check the latest transmissions.*��$sent a Five Elements Trial challenge��Me��Replay��
+Match Oath!��Taiqing Talisman · Inspect%��Azure Mist Bamboo Sea (126, 84)#��Qingyun Trial · Co-op Invite��
+Group Chat��Send to��Emotes(��"Say something to Fellow Daoists.../��)Enter to Send · Shift+Enter for New Line��Group Service Unavailable}��wThe Immortal Fellowship panel is ready. Your groups will appear here once group creation, invites, and management open.��Create Group��	My Groups��+ Create��Search Groups(��"No groups found. Try another name.��Total��Groups · Make Allies*��$Fellow Daoists Gather, Bound by WordG��ATap Create Group to roam the realms with familiar Fellow Daoists.(��"/ 50 Fellow Daoists · Local Group��
+Group Info
+��Edit��Group Notice��Group Members��	· Leader��○ Offline��✓ Pin Group��	Pin Group��✓ Alerts On��Muted��Invite Daoists��Leave Group��Realm Rumors3��-System rumor channel — posting is disabled.��System Rumors Unavailablep��jThe current server does not provide system channel history. Sample rumors will not be loaded in live mode.��Search Rumors��No Rumors HereK��ETry another category or keyword to hear what's stirring in the realm.��View All Rumors��Rumors��
+Latest ↑��
+Daoist Bio#��Character info not synced yet����Bound by fate to Qingyun Abbey, roaming mountains and rivers. Hoping to share a fine journey with Fellow Daoists across the realms.��	Player ID ��· This is your character.5��/. Invite this Fellow Daoist to travel together.��Invite to Party��Taiqing Talisman��Qingyun TrialY��SJade ink condensed with spirit; Taiqing protects the body. Sample carried talisman.X��RAzure Mist Bamboo Sea (126, 84)\nDeep within bamboo shadows, spiritual Qi gathers.j��dMt. Qingyun · Mountain Gate\nChangfeng's co-op invite to complete the Mountain Gate Trial together.N��HLocal preview only; pathfinding and item services are not connected yet.<��6Local rumor details; pathfinding is not connected yet.��
+Group Name&�� 1–24 chars; gather with allies3��-Sample groups are saved only in this preview.��Edit Group Info��1–24 chars��Max 100 chars"��Leader only · Local preview��	Save Info=��7Name must be 1–24 unique chars; notice max 100 chars.%��Select Fellow Daoists to invite��✓ Selected9��3All sample Fellow Daoists are already in the group.;��5Invites will appear immediately in the local preview./��)Please select at least one Fellow Daoist.��Leave "��"?E��?After leaving, this local group will be removed from your list.��Confirm Leave
+��Stay��Daoist Emotes��[Bow]��[Heart]��[Tea]��[Joy]��[Salute]��[Full Moon]��Share w/ Daoists��Select a local share card��Bamboo Sea Coords��Report Message&�� Submit this message for review (��
+Spam / Ads��Abuse / Harassment��NSFW / Politics��Other Violation&�� Details (Optional, max 60 chars)'��!Briefly describe the violation...��Submit Report=��7Battle replay module not ready. Please try again later.#��Fetching trial duel replay.../��)A replay is already loading. Please wait.4��.Duel module not ready. Please try again later.#��Fetching challenge details...3��-This challenge has expired or is unavailable.��DaoistsV��Pshared a Myriad Tactical Puzzle. Tap to challenge or view the official solution.��Report��Solution��	Challenge��Chat Channels��Channel4��.Discuss the Dao with Fellow Daoists everywhere+��%Speak Kindly · Walk the Dao TogetherB��<This channel is not open yet.\nPlease chat in World Channel.��Chat in��
+channel...��
+Group Info4��.Your groups will appear here once Groups open.��
+members ·��online��Notice:��
+Group Name��Group Notice��Members��	Pin Group��Notifications��Invite Friends��Chat with allies...��
+Categories��Rumor-��'Cloud Rumors · Known Across the Realms3��-System rumor channel — posting is disabled.��
+All Rumors=��7Current server does not provide system channel history.��Ru-\nmor��Realm Rumors��Location��Treasure��Report&�� System Rumors · Offline Preview��Spirit Stone Emporium��Spirit Stones: 0J��DBound Spirit Stones: 0 (Event gift; not valid for direct shop items)��Top Up��Top Up��Spirit Stones: {0}Q��KBound Spirit Stones: {0} (Event gift only; cannot offset direct-sale items)F��@Browse only during battle or spectating; purchases are disabled.!��Syncing Emporium shelves...-��'No items currently on sale in this tab.F��@{0} ({1} shared cap): Bought {2} / {3} · {4} left (mix & match)?��9Dao Leisure Pass (Idle Monthly Card) · 300 Spirit Stonesy��sStay active offline on disconnect + Stage 2 unlocks 1 extra tradable mastery material per win (180-day cap applies)��Pass Details.��(Lantern Keep Founder's Pack · Steam DLC����Includes permanent limited "Starlight Genesis Array" & pure cosmetic keepsakes (0 combat stats; auto-delivered on Steam activation)��Preview in Wardrobe��	Item #{0}��[Needed]:��4All purchased items are bound for personal use only.��Maxed��	In Battle��
+Pick & Buy,��&{0} {1} (Was <s>{2}</s> · Owned: {3})��{0} {1} (Owned: {2})��Pick & Buy "{0}"��Confirm Purchase "{0}"��Quantity: {0}\n��Selected: {0}\n��Contents: {0}\n��Total Cost: {0}<��6Choose 1 reward (delivered immediately as bound item):r��lTip: Insufficient Spirit Stones. Tap "Top Up" first;\nAll Emporium items are permanently bound (untradable).p��jNotice: All items are bound for personal use. Verify price and contents before tapping "Confirm Purchase".��Retry��Like Puzzle��Share Puzzle��Back to Workshop��Puzzle #{0}4��."{0}" verified and auto-published server-wide!��"{0}" verification failedo��iCreator solution saved ({0} turns). Fellow Daoists server-wide can now challenge it and study your moves.V��PRetry within the turn limit, or return to the Workshop to adjust board settings. ��"{0}" solved in {1} turns!��"{0}" not solved yett��nFair template puzzle · Zero cost, zero stat inflation · Like or share with Fellow Daoists if you enjoyed it!Z��TStuck? Tap "Solution" to watch the creator's verified replay and learn the strategy.4��.Fetching creator's official solution replay...[��UPuzzle challenge card created. Open the Immortal Fellowship World Channel to send it.I��CFair Template · Creator-Verified · Zero Dailies, Zero Power Creep<��6Novice Tactician · Solved 0 · Published 0 · Likes 0��Create Puzzler��lTip: Every puzzle uses a fair fixed template—free to play and pause anytime. Like and share after solving!&�� Myriad Puzzle Workshop · Design��Puzzle Title:5��/4–20 chars, e.g., 3-Turn Shield Break Counter��Hint:H��BOptional, max 40 chars (e.g., Dispel Guard first, then focus fire)��Confirm Delete Puzzle_��YOnce deleted, it cannot be recovered, and all challenge and like records will be removed.��Confirm Delete;��5Edit Puzzle #{0} (Must re-verify clear after editing)9��3Create New Puzzle (Fair Preset · Clear to Publish)a��[Delete puzzle "{0}"?
+This cannot be undone, and all attempt and like stats will be cleared.@��:{0}  ·  Cleared {1}  ·  Published {2}/{3}  ·  Likes {4}>��8Puzzle Novice  ·  Clear any puzzle to earn Honor Titles\��V"{0}" has {1} puzzle(s) · Fair preset stats for all, no item cost, no tradable drops.��All TagsI��CNot in game yet. The Tactical Puzzle Hall will load once connected.��Loading server puzzles...Y��SYou haven't created any puzzles yet. Tap "Create Puzzle" in the top right to start!K��ENo puzzles match this filter. Try another tag or create one yourself.��Untitled Puzzle #{0}��By: {0}  |  {1}��
+Unverified��	Tags: {0}��[{0}] Hint: {1}I��CStatus: Draft — clear once as creator to auto-publish server-wide8��2{0}  ·  Best {1}  ·  Creator {2}T  ·  Likes {3}��·  My Best {0}T��Verify Clear��Solution��
+Liked({0})��	Like({0})
+��Edit��Tags ({0}/2):��Turn Limit:9��3Ally Fair Preset (Shared stats for all challengers)��Character Build:��Active Pet:��Five Elements Formation:��Starting HP %��Starting MP %��Starting Shield %��Ally Starting Debuff:��Enemy Lineup ({0}/3)��	Enemy {0}��+ Add Enemy��- Remove Enemy��Enemy {0} Preset:��Starting HP %��First-Strike SPD Mod��Starting Buff:��Spirit Vein Node:��Banned Skill:
+��None����Verification Rule: After creating or editing, you must clear the puzzle once to record a valid solution before it auto-publishes server-wide, preventing impossible puzzles.��
+Save Draft��Save & Verify
+��Away��Rejoin2��,Following leader. Tap "Away" to move freely.9��3The leader called for a rally. Rejoin the team now?��
+Rejoin Now��Later ��Leader issued a rally call+��%Requested to rejoin and follow leader8��2Controlled/Silenced: actions and skills restricted��Control/Silence lifted��Status: Silenced/CC��Status: Mounted��Status: FollowingD��>Only the leader can rally members or switch travel formations.��Team Up
+��List��Leave��Rally��Form: Serpent��
+Rally {0}s��Form:��	Formation2��,Formation: {0} · Tap to switch or rally all%��Formation: {0} (Leader control)��Not in a team��Team {0} / {1}��· You are Leader��	· Member*��$Waiting for server to sync team data;��5Open the list to find Fellow Daoists to team up with.!��Team service not connected.&�� Waiting for initial team view...@��:Team info pending confirmation, resyncing; actions paused.1��+(Info pending confirmation; actions paused)��Refreshing team info...��Processing team action...,��&Rallying for battle; roster is locked.$��Waiting for fill · Target {0}��Team info synced:��4Create a team, apply, or handle invites in the list.��Lv. Unknown��Sect Unknown��Leader (You)��Syncing��	Open Slot(��"Open list to invite Fellow Daoists��	Following
+��Away��Finding Leader��Leading��Not Following��Invite Fellow Daoists&�� Kindred Spirits · Roam Together��Find Players��Enter player name or ID��Search��Invite by ID��Create Team��Invite Friends��Chat Invites��Syncing��
+Invalid ID��	In a Team��Invited��Offline��Create Team First��Leader Only��	Team Full��Rallying��	Load More!��Page {0} / {1} · {2} found%��Searching for Fellow Daoists...J��DPick Fellow Daoists from World Chat, or tap a chat avatar to invite.>��8Select a Fellow Daoist to invite. Invites expire in 60s.��Syncing team info...8��2Team info pending confirmation, waiting to resync.3��-Create a team before inviting Fellow Daoists.)��#Only the leader can invite players.,��&Team is full. Cannot invite right now.>��8Sent invites show as "Invited". Please wait for a reply."��Searching for Fellow Daoists ��No matching Fellow Daoists:��4Try another name or ID, or clear search and refresh.0��*Invite friends here once they come online.@��:Move near other Fellow Daoists and refresh nearby players.E��?Check World Chat first, or tap a chat avatar to send an invite.0��*No matches on this page. Try loading more.1��+Refresh later to see online Fellow Daoists.'��!Recent chat · Status unconfirmed��Online��Offline��Invite4��.Please enter a valid Player ID (numbers only).��Team [T]��Team · {0} Requests��Team · {0} Invites��Team info not synced��Requests��	Start PVE��Disband��
+Leave Team��Apply#��Members {0}/{1}   Team ID {2}��No Team · Player ID {0}��You are a Member��No Team��Team info synced��{0} Open��Received Invites>��8Accepting a request adds the Fellow Daoist to your team.��
+Syncing...7��1Team service unavailable. Please try again later."��Syncing team, please wait...D��>Not in a team: create one, apply to join, or accept an invite.=��7Team is rallying for battle; roster temporarily locked.E��?Matching PVP ({0}v{1}) for real players; any member may cancel.P��JMatching ({0} target): roster changes or any member canceling exits queue.9��3You are a member; the leader handles join requests.7��1Team is full. You can decline remaining requests.��Rallying...��Matching...��You are not in a teamX��RCreate a team or enter a player ID to apply; received invites appear on the right. ��Waiting for Fellow Daoists"��Leader handles join requests��Syncing requests...��No join requests+��%Team has {0} pending join request(s).1��+Once received, view applicant details here.>��8Once teaming is unlocked, view and manage requests here.��No team invites@��:Invites from Fellow Daoists appear here and expire in 60s.��{0} invited you to join��Team ID {0}  ·  {1} / 5��Decline
+��JoinT��NSelect nearby players or enter a Player ID. Teammates can tap Team ID to copy.��Submit Request��Team ID7��1Team ID {0}
+Enter Leader's Player ID {1} to apply��Copy Player IDA��;Enter a Fellow Daoist's Player ID to invite. Valid for 60s.V��PYou are the leader. Leaving will transfer leadership to an online member. Leave?��Leave the current team?;��5Disbanding will remove all members. Disband the team?���{Enter the PVE dungeon immediately with your current team (no 5-player requirement). Roster locks while rallying. Start now?����Enter matchmaking to fill {0} players for the dungeon (monster count scales with party size). Any roster change or cancel exits queue for all.��Current ({0})��Fill {0}��Start PVE Battle��Transfer Leader!��Transfer leadership to {0}?��Remove Member��Remove {0} from the team?��Enter player ID��Cannot enter your own ID.��Lv.{0}��Level Syncing��Sect Syncing��Reforge Sand��Enlightenment Page��Secret Art Page��Spirit Pet Ration��	Item #{0}��	Team #{0}��\nApex Star · {0}"��S{0} Champion · [{1}]{2}{3}��0-Pt Practice��Spirit Vein��Spectator Cheer��Cheer Team A��Cheers 0 : 0��Quick Cheer · 5s CD��	Ticker On��
+Ticker Off��Team A��Team B��3rd Place BO{0} {1}:{2}��BO{0} {1}:{2} · Game {3}��	Cheer {0}��Cheers  {0} : {1}��Sending cheer...��Cheer CD {0}s"��Tap a preset phrase to cheer3��-Spectator channel not ready. Try again later.@��:Guild service not ready. Invite directly via Character ID."��Syncing Guild member list...*��$Tap "Refresh" to load Guild members.��Guild:��4Guild "{0}" roster. Tap to send cross-server invite.1��+No other Guild members available to invite.��NearbyE��?Roster service not ready. Enter a Character ID above to invite.!��Immortal Dao Cup · Rewards ��Immortal Dao Cup · Invite��Immortal Dao Cup · Live;��5Five Elements Tales · Cross-Server Team Championship��Syncing season info...>��8Cross-Server Free Teaming · Free Entry · Bound Rewards'��!1 Free Cheer/Season · Free Entry��{0} left��Phase changing soon��Registration · {0} ��Lineup Swap Countdown  {0}3��-Countdown ended · Waiting for match start... ��Match ready status updated��Tournament Closed ��Syncing season snapshot...��Overview��My Team��Ranks & Bracket��Hall of Champions%��Immortal Dao Cup · Coming SoonA��;Season not open yet. See global announcements for schedule.!��Syncing Immortal Dao Cup...>��8Please wait, loading schedule, team rosters, and honors.$��Season {0} · Immortal Dao Cup$��7-Day Qualifiers, Play Anytimeq��kForm any team within the window for up to {0} ranked matches using your own gear, skills, and deployed Pet."��Qualifiers · Played {0}/{1}��Open Qualifiers · {0}��Enter Battle&�� Cross-Server Clash, Crown Awaits���zAdvancing teams clash in weekend single-elimination. Featured matches open for global L2 spectating with full battle logs.��Top {0} Playoffs · {1}��Global Playoffs · {0}��Spectate%��Season Champions, Eternal Glory���zChampions are etched into the Hall forever. All finishers and winning free-cheer Fellow Daoists earn bound season rewards.��Results & Rewards · {0}��Final Standings$��Rally Allies for the Dao Clasht��n{0} Starters + {1} Subs, cross-server teaming. 7-day open qualifiers; play {2} matches for guaranteed rewards.��
+Rally Team��
+Free Entry��Casual Entry4��.{0}v{1} True Build · {2} Subs Ready Anytime\n4��.7-day flexible qualifiers, up to {0} matches\nI��CComplete {0} matches for Bound Reforge Sand & Enlightenment Pages\n#��Locked Teams Server-Wide: {0}��Prev. Champion2��,Enshrined in the Hall of Champions together.M��GThe inaugural Championship awaits—rally your allies and make history!��Hall of Champions��Top 5 Qualifiers/��)Tap Refresh to load Top 5 qualifier teams��Load Standings7��1No qualifier results yet. Fight your first match!��{0} pts��Featured Matches��Featured Live��Live Playoff Bracket]��WTop {0} advance to single-elimination. All featured matches allow global L2 spectating.X��RUnder 2 valid teams; playoffs cancelled. Participating teams get baseline rewards.��View Bracket��Season Champion��No Champion This Season(��"Recorded in the Hall of Champions.��My Season Honors��Final Rank: #{0}$��Season & Cheer rewards claimed.��(Unranked this season. See you next time!��Season RewardsT��NNo live featured matches now. Active matches appear here for 1-tap spectating.��{0} · Global L2 Spectate#��Qualifiers · Global Spectate��{0}  vs  {1}��	Watch Now��	My StatusN��HCreate a fixed team or accept a cross-server invite from Fellow Daoists.��Team Invites ({0})��Captain #{0}��{0} · {1}/{2} Members��No team invites yet.��Team ID {0} · {1} Banner��Empty$��Final Rank: #{0} · Cheers {1}(��"Qualifier Seed: #{0} · Cheers {1}6��0Progress syncs via server snapshot · Cheers {0}��Not in a TeamO��ICross-server teaming. Create your own team or accept invites in Overview.&�� Team ID {0} · {1} Banner · {2}
+��Copy��Copied Team ID {0}��Change Banner)��#Qualifiers {0}W {1}D {2}L   {3} Pts��
+Final #{0}��Qualifier #{0}��Server S{0}��Cross-Server��Captain · Starter��Captain · Sub��Remove��Open Starter��Open Sub��Invite Member��
+Team Rulesk��eCross-server teams; max 1 team/season. Roster locks after registration; subs can swap in any match.\nK��E{0}/{1} Members · {2} Active/Match · Real gear, skills & Pets used.N��HHonor Plaques · {0}/6 Lit (Cosmetic Only · 0 Power · Tap for details)	��Lit��Set Starters��Default Starters��	Scrimmage��Disband Team��
+Leave Team��Qualifier Standings��Playoff Bracket��Sage Rankings��Season Highlights��Season:4��.Loading global rankings and playoff bracket....��(If it fails to load, tap below to retry.��Load Rankings ��Global Qualifier Standings<��6{0} Teams · Max {1} Matches/Team · Win 3 / Draw 1 Pt��	Team Name
+��Size��W/D/L	��Pts��Cheers��No locked teams yet.��{0} (My Team)��{0} Members��Cheered��
+Free Cheer��	Vote Used��Archive_��Y────────── Top {0} Advance to Playoffs ──────────C��={0}  ·  {1}  ·  {2}W {3}D {4}L  ·  {5} Pts  ·  Cheers {6} ��Playoff Bracket · Top {0}C��=Free Pick'Em (No Cost) · 1-Tap Watch Live · View MVP & Logs��Playoffs Not Started��No Playoffs This Season`��ZA 2/4/8/16 single-elimination bracket will generate after qualifiers based on valid teams.\��VUnder 2 valid teams; playoffs cancelled. Active teams receive baseline season rewards.��{0} / 3rd Place��{0} · Match {1}��● Live	��Hit
+��Miss��Champ��Watch��
+Vein Draft��Ban:{0}/{1}��Picked · Votes {0}:{1}��Free Pick · 0 Cost��Starts when both ready��(Bye)	��TBD��Picked({0})��✓Picked({0})��	Pick({0})
+��Pick��Ready��❖ My Season Rewards���}No claimable rewards this season (complete at least 2 matches or cheer for a Semifinalist/Champion for free to earn rewards).���|After season settlement, bound rewards will be issued based on final team rank, participation floor, and free cheer results.��[Bound]>��8Claimable · All items & Silver are Bound (Personal Use)9��3Claimed rewards are sent to your Mail automatically��
+Go to Mail?��9All Reward Tiers · Bound Personal Items + Honor Prestige��Cheer.��(Free Cheer · 1 Vote/Season · Zero CostP��JCheered Team this season: {0} (1 free vote per season; cannot be changed).���Cheer for your favorite advancing team at zero cost. Earn a commemorative gift if they reach the Top 4 or win the championship.��View Rankings��Pick Team to Cheer��Bound (Personal)&�� Hall of Champions · Seat Awaitsu��oThe inaugural server-wide Champion title awaits—gather your allies, register, and etch your names in history!>��8The Champion team roster has been permanently enshrined.��Fellow Daoist #{0}!��Finals MVP: {0} (Merit {1}) ��Server 3rd Place: [{0}]{1}��Honor Plaque {0}/6��Finalized: {0}��Season {0} Champion3��-{0}  ·  Past Champions Permanently Inscribedn��hSeason Champions are enshrined in the Hall of Champions with a monument erected in Tianyong City Square.,��&Past Honors · Every Season Remembered��Season {0} · {1}��·  3rd Place: {0}��·  Plaque {0}/6��Past Rankings��Team Name (2–12 chars)$��Enter team name (2–12 chars)��{0}/12 chars\��VTeam names undergo server moderation; duplicate names are not allowed within a season.J��DSelect Daoist Banner: {0} (Leader may change anytime after creation)9��3Please enter a valid team name (2–12 characters).��yInvite Friends, Guildmates, or Nearby Fellow Daoists in one tap, or enter an exact Character ID for cross-server invites.2��,Enter target Fellow Daoist ID (cross-server)��Send Invite9��3Please enter a valid positive integer Character ID.P��JSent invites will appear in the recipient's "Overview" and "My Team" tabs.Y��SNo eligible Fellow Daoists in this list. Switch tabs or enter a Character ID above.��Confirm Lineup����Select exactly {0} active members. Once confirmed, all members enter the cross-server battle room—ensure your Gear, skills, and active Pet are ready.T��NSelect exactly {0} default starters; the rest will be assigned as substitutes.!��Selected {0} / {1} Starters��Confirm & Battle��Save Starters-��'Please select exactly {0} team members.����Roster locks for the season upon registration. Register for the Celestial Dao Tournament?\nCurrent roster: {0} ({1} starters per match); substitutes can swap in before any match.��Go Back��Between-Round Vein Swap$��{0} vs {1} · {2} · Round {3}��[Active Now]��[Vein Preview]��Round Starters��
+Round Subs^��XTeam lineup locked for this round. Closing this window won't pause the server countdown.\��VSelected {0}/{1} fighters; if time expires, the previous valid lineup will auto-start.b��\Only the Leader can submit lineup swaps; members can switch personal builds via the top bar.��Later��Ready Confirmed��Choose Banner���~Official Daoist preset crests unified across servers. Free to swap; syncs live with Rankings, Brackets, and Hall of Champions.��Confirm Bannery��sFor lineup & Spirit Vein practice only—never counts toward Qualifier points, match caps, or Knockout advancement.$��Spar Opponent (Blank = Random)?��9Enter target Team ID (blank for random cross-server pool)8��2Practice Five Elements Vein (shared with opponent)%��Scrim Lineup (Selected {0}/{1})��Scrim Starters��Sub / Spectate��Start Unranked ScrimT��NTarget Team ID must be a positive integer, or leave blank for random matching.4��.Cannot challenge your own team to a scrimmage./��)Please select exactly {0} active members.C��=Syncing Foresight Leaderboard... (Zero-cost free predictions)^��XHits: {0} · Foresight Pts: {1} · Server Rank: {2} · Hit {3} for guaranteed Bound Gift��My Season Predictionse��_No predictions yet. Open the Knockout Bracket and tap "Predict" on any upcoming match for free!��	Pick: {0}��
+(+{0} pts)M��GServer Foresight Board (R16: 1 / QF: 2 / SF: 3 / 3rd: 3 / Final: 5 pts)`��ZForesight rankings will be generated automatically after the first Knockout match settles.��{0} pts ({1}/{2})��Refresh Board��	Match MVP(��"{0} · Match MVP (Server-Verified)��Overall Merit Score: {0}��Effective Damage: {0}��Healing & Shields: {0}��Hard CC Landed: {0}��Watch Highlight��No Public Replay��BO3 Vein Ban����Before Round 1, each Team Leader may ban 1 Five Elements Vein (changeable until start). The server then deterministically orders the remaining 3 veins.-��'{0} Banned: {1}    |    {2} Banned: {3}	��BAN��Both Banned��Team Banned��Enemy Banned��
+Tap to Ban��G{0} {1}��BO3 Vein Order: {0}��BO3 Vein Order Pending*��$Syncing Featured Knockout Replays...P��JSeason {0} Featured Knockout Matches ({1}) · Tap G1/G2/G3 for full replay���{No featured Knockout matches yet. Finals, BO3 deciders, 3rd-place matches, and MVP highlights will appear after completion.	��W:L	��L:W+��%Winner: {0}  ·  MVP: {1} (Merit {2})2��,Winner: {0}  ·  Full Public Knockout Replay��MVP Card��Refresh Replays��Bound Silver ×{0}��
+Honor Gift ��Title [{0}] · Badge [{1}]��Title [{0}]��Badge [{0}]��Qingyun Travel PassE��?Bound Spirit Stones: 0 (Event gifts only; cannot unlock Deluxe)��
+Set Active����No Dailies · No Check-ins · Earn Travel Pts by Playing · Unlock Anytime to Retro-Claim · Never Expires · Bound Items Only, Zero Power Cap BreakS��MTravel Pts: 0 / 300 (Normal Win +20 · Hard/Arena Win +30 · Valid Arena +15)'��!Unlock Deluxe (180 Spirit Stones)��Unlock Deluxe Travel Pass��
+Play First��Confirm Unlock��★ Active PassG��ABound Spirit Stones: {0} (Event gifts only; cannot unlock Deluxe)X��RTravel Pts: {0} / {1} (Normal Win +{2} · Hard/Arena Win +{3} · Valid Arena +{4})��Claim All ({0})��Nothing to Claim&�� Deluxe Unlocked · Never Expires'��!Unlock Deluxe ({0} Spirit Stones)Z��TTravel Pass is view-only during combat or spectating. Claim or unlock once finished.%��Syncing Travel Pass progress...)��#No Travel Pass is currently active.��Tier / Travel Pts��Free Track (Open to All)^��XDeluxe Track (180 Spirit Stones · Retro-Claim · Never Expires · Zero Power Cap Break)��Vol. {0}��Tier {0}\n{1} Pts��Claim��Unlock to Claim��Deluxe Exclusive8��2Commemorative Cosmetics (Zero Power · Free Swap):$��Equipped: {0} (Tap to Unequip)��
+Equip: {0}��Unlock "{0}" Deluxe TrackV��PUnlock Cost: {0} Spirit Stones (~¥{1}, Top-up Spirit Stones only; Owned: {2})\nn��hPlay First, Pay Later: You have {0}/{1} Travel Pts. Unlock to instantly claim {2} Deluxe tier rewards.\n���}Never Expires: Once unlocked, your pass progress and unclaimed rewards remain permanently even after the event window closes.����Note: Insufficient Top-up Spirit Stones. Tap "Top Up" first.\nAll Deluxe rewards are Bound (Personal Use) with 0 power cap break, keeping the market and PvP fair.����Fair Play Pledge: All Deluxe rewards are Bound for personal use (non-tradable) with 0 power cap break. Tap "Confirm Unlock" to proceed.��Travel Pass Vol. {0}��{0} · Deluxe Pass��Post Challenge��{0} · Tactical Seal +{1}��{0} · Trial Summary;��5Permanent Seals {0}/{1} · Tap for Recap & Milestones2��,Tap to view Trial Journal Recap & Milestones��{0} · {1} Oath Logged��{0} · Trial Logged��Active Oath: {0}F��@Permanent Seals {0}/{1} · Seals & records will sync upon return8��2Tactical Seals, build recap, and milestones syncedA��;Challenge share module not ready. Please try again shortly.;��5Challenge post ready! Open the World Channel to send.W��QPermanently unlocked the zero-power "Star-Array Grandmaster" appearance for free!��Pet Illusion #{0}f��`Permanently unlocked zero-power Pet Illusion "{0}" for free! Equip anytime in Wardrobe → Pets.��Skill VFX #{0}c��]Permanently unlocked zero-power Skill VFX "{0}" for free! Enable anytime in Wardrobe → VFX.<��6Bound Dharma Treasure redeemed and placed in your Bag.@��:World Teleport module not ready. Please try again shortly.>��8Traveling to {0}. Challenge the Field Boss upon arrival!��Loading Trial replay...��Trial Journal)��#Five Elements Trial · Seal Journey��Refresh on Reconnect��Sync · Refresh��Total Progress��Vol. I · Array Breaker��{0} Nodes · {1} Seals��Vol. II · Miasma & Ward ��Vol. III · Seasonal Tales��S1 Standalone Archive#��Vol. IV · Three-Realm Bosses��
+Milestones��Tier {0} Reward��Trial Notes��Permanent Vols: {0} Seals&�� Grandmaster Threshold: {0} Seals��Vol. III Archived��Permanent Seals��Grandmaster Reached��{0} Seals to Grandmaster��Season Progress��Current Vol. Progress��Season Archive��Vol. III Season Save��Claimable Milestones��{0} Claimable
+��None&�� Rubbings {0}  ·  Bound Sand {1}��Loading Trial...��Journey Not Yet Begun"��Five Elements Trial Overview(��"In Challenge: {0} {1} Turns · {2}$��3 Slots · 6 Seals · Seasonal/��)3 Slots · 9 Seals · Three Realms Bosses%��{0} Reward Tiers · 5 Critiques%��{0}/{1} Seals · Scroll to View)��#No open trials in this section yet.I��CNew Battle Seals will appear here once the chapter or season opens.
+��Easy
+��Hard��Season1��+Hard Locked · Clear any Normal Trial first>��8Seasonal record · Does not count toward Permanent Seals��Twin Guard Boss Slot��Permanent Boss Slot��Best: {0} Turns��Co-op: {0} Turns��Legacy Record��	No Record��{0} / {1} Seals · {2}��Go to Ranked Duel��Join 5v5��Go to Three Realms��Retry��(Lit)��(Locked)��Access Notice: {0}D��>Season PvP Trial: Lights up Battle Seal only; turns not timed.*��$Solo Best: {0} Turns    Loadout: {1}A��;Solo Clear: Auto-records Pet & Treasure loadout upon clear.��Friend Co-op: {0}Q��KFriend Co-op: 2–5 player party clear keepsake (no server speedrun board)..��(Personal Best: {0} Vows, {1} Turns ({2})T��NSelect optional Trial Vows to challenge (0 power bonus; honor challenge only).��Trial Vows  ·��Watch Replay��Share & Recruit��Cancel��Unlock [{0}·{1}]: {2}%��No milestone records available.��Grandmaster��Vol. I��Vol. II��Season S{0}��Vol. IV��Trials ��[{0}] {1}  ({2}/{3} Seals)��Bound Reforge Sand ×{0}��Treasure Rubbing ×{0}��Stamp "{0}"��Exclusive Look "{0}"��Pet Glamour "{0}"��Skill VFX "{0}"��Rewards:��Read Critique��Claim��Not Met%��Treasure Voucher · Pick 1 of 8��Treasure {0}!��Loading initial snapshot...2��,Unlock at {0} Perm. Seals · {1} Seal Buffer��Unlock at {0} Perm. Seals��Grandmaster Seal��Grandmaster Claimed��Go to Wardrobe!��Awaiting server snapshot.../��)Added to Wardrobe; swap anytime for free.3��-Completed: Claim and view outfit in Wardrobe.<��6Star Array outfit and epilogue unlock upon completion.#��Trial Journal · UI Demo Data��Snapshot Rev. R{0}��Redeem Bound Treasure��Selected Treasure: {0}9��3Costs 1 Bound Treasure Rubbing; duplicates allowed.:��4Bound only: untradeable, unlistable, undismantlable.��Lantern Hall Critique,��&Source: Lantern Hall · Trial Critique��Close Scroll��Cultivation��
+Adventures��
+Companions��Trade'��!Train pets and master Daoist arts)��#Roam the realms and temper your Dao,��&Journey together and exchange missives*��$Consign, browse, and trade treasures��Collapse��Pet Training��	Dao Study��Quests & Lore��Seasonal Events��Rankings��
+Guild Hall��Fellow Daoists
+��Mail��Consignment��Battle Scripts��Idle Rewards��Battle Replays��Wardrobe��Ranked Duel��Trial Journal��Escrow Trade��Treasure Pavilion��Arena��City Features��Guiyuan Ward
+��Team��Expand��	All Modes��Solo Dungeon��Party Dungeon��
+Ranked 1v1��
+Party Duel
+��Spar��Battle ScriptsE��?Runs during auto, idle, or timeout · Manual actions unaffected��
+My Scripts��Clear Selection��Official Scripts ��Import Script (Paste JSON)��Paste script JSON here...��Submit New Script��My Scripts (	��Use1��+Active: None (Official Default / No Script)��Active:��Official ·��Official · ID��Mine ·��
+Mine · ID��Array Breaker Boss��Spirit Ward Boss��Mystic Venom Boss��Soulbind Guard��Pojun Guard��Clamor Guard��
+Gale Guard��Bell & Drum Guard��Tidecaller Guard��0123456789-+EVACRIT��{0} defeated��{0} defends��Escaped successfully��Escape failed)��#Success! Pet acquired after battle.��Failed��{0} captures {1}: {2}��{0}'s buff {1} triggers��{0} attacks {1}��{0} attacks��(CRIT)��{0} takes {1} DMG{2}{3}$��{0} restores {1} HP (buff {2})"��{0} takes {1} DMG (buff {2}) ��{0} blocks, taking {1} DMG��
+{0} evades��{0} restores {1} HP��{0} gains buff {1}��{0} loses buff {1}��{0} MP {1}{2}��{0} revives��{0}'s Max HP becomes {1}��{0}'s dismissal failed��Return to Battle��Leave��{0} Shield left: {1}��{0} Shield absorbs {1}��Pet {0}	��Cap
+��Flee��KO��Master Volume��Screen Orientation��	Landscape��Portrait+��%Landscape by default; seamless switch��Resume Game!��Switched to Portrait layout"��Switched to Landscape layout2��,Saved; will switch after current battle/flow*��$Orientation locked in mini-game mode��Current: Portrait��Current: Landscape/��)Switch queued; applies after current flow	��Map:��4Arrival confirmation not received. Please try again.+��%Teleport timed out. Please try again.��Challenge Boss��Fight · {0}6��0Matchmaking service not ready. Please try again.&�� No Spirit Tide active right now.-��'You are already in the Spirit Tide map.4��.Cannot teleport while in battle or spectating.��Teleporting, please wait.*��$Scenery updated. Enjoy your journey!9��3The vista is not ready yet. Please try again later.!��Setting off, please wait....��(Route scheduled. Entering destination...9��3Unable to travel right now. Please try again later.2��,Route scheduled. Heading to target server...;��5Unable to travel right now. Please try again later. (��Server7��1Arrived. Roam freely along the streets and lanes.3��-Arrived. The selected vista is not ready yet.����Guiyuan Capital features four grand gates and four canal bridges framing Taiji Square, linking Tongtian Tower, the Bank, Armory, Arena Ring, and Daoist Temple—roam Spring Festival and Mid-Autumn vistas freely.h��bEight-Vista Immortal Isle links its central Taiji Square and varied pavilions across four bridges.m��gBoats moor at Moon-Tide Bay's pier beside seaside fishing huts, where stone steps descend to the shore.����Qinglan Valley's three bridges link the West Market, North Garden, and East Furnace House—roam Spring Festival and Mid-Autumn vistas freely.����Jade waters surround a multi-eaved Water Palace, with stone bridges and corridors leading to the Taiji Courtyard, Main Hall, and Bell & Drum Pavilions.����Canglan Fishing Port connects twin piers to the North Fish Market and Shipyard stone steps—roam Spring Festival and Mid-Autumn vistas freely.����Linghe Ferry's twin-bank wooden bridges link the granary, farmhouses, waterwheel mill, and east-west ferries—roam Spring Festival and Mid-Autumn vistas freely.����Yunxiao Celestial Palace spans cliffs with twin bridges linking the Mountain Gate, Taiji Terrace, Training Grounds, Lotus Pavilion, Main Hall, Bell Pavilion, and Southeast Workshop—roam Spring Festival and Mid-Autumn vistas freely.����Guideng Market's southwest stone bridge leads to the Silk Shop, Teahouse, Pastry Shop, North Lane homes, and Northeast Wooden Archway—roam Spring Festival and Mid-Autumn vistas freely.����Xuanyuan Tomb 1F links the northern altar, central bone cavern, southwest trench passage, and southeast exit via twin stairs—roam Spring Festival and Mid-Autumn vistas freely.����Xuanyuan Tomb 2F stone stairs connect the northern stele chamber, west gallery, central ring wall, southern round platform, and east corridor—roam Spring Festival and Mid-Autumn vistas freely.����Lotus Breeze Pavilion's wood and stone bridges connect the north-south exits, octagonal lotus pavilion, lakeside academy boardwalk, and southeast lotus path—roam Spring Festival and Mid-Autumn vistas freely.����Xuanchao Marsh's twin wooden bridges link the southwest marsh trail, waterwheel courtyard, east water pavilion, and northern pond loop—roam Spring Festival and Mid-Autumn vistas freely.����Bamboo Whisper Lane's south archway connects the bamboo workshop, drying-yard outer path, north house steps, waterside loft loop, and upper-lower bridges—roam Spring Festival and Mid-Autumn vistas freely.����Yunyin Immortal Manor's gate links the central Taiji Courtyard, Main Hall steps, west arched bridge stream pavilion, north slope trail, and east loop—roam Spring Festival and Mid-Autumn vistas freely.����Temple Terraces' four-tiered stone stairs connect the foreground Taiji terrace, upper-left gate high terrace, north pavilion twin wings, east hall steps, and central avenue—roam Spring Festival and Mid-Autumn vistas freely.����Xuanyuan Tomb 3F stone steps and winding dirt trails link the south entry terrace, southwest narrow pass, central high platform, mid-slope corridor, north main hall, east bone chamber, and southeast clearing—roam Spring Festival and Mid-Autumn vistas freely.����North Sea Beach's fine sands and three stone stairways connect the coastal flats, north slope boardwalk, forest middle path, and east ridge ocean loop—roam Spring Festival and Mid-Autumn vistas freely.����Nameless Town's seaside bluestone market meets a wooden pier and beach, with twin stairways linking the central twin-eave loop, northeast farmhouse yard, north hill trail, and northwest manor terrace—roam Spring Festival and Mid-Autumn vistas freely.����Peach & Willow Woods' winding dirt trails and four stone stairways connect the north ridge outer path, twin Taiji platforms, and southwest shaded path—roam Spring Festival and Mid-Autumn vistas freely.����Yunqi Immortal Isle's five wooden bridges link the Main Hall courtyard, west shore twin-hut beach, east cloud pavilion lotus pond, and southeast wooden pier—roam Spring Festival and Mid-Autumn vistas freely.����Taixuan Daoist Temple's southwest stone bridge leads to the Mountain Gate, central Taiji Courtyard, northwest side court, and triple-stepped Main Hall—roam Spring Festival and Mid-Autumn vistas freely.����Five Dragons Cavern weaves secluded valleys and jade pools together via natural earthen embankments linking the southwest entrance, central fork, south pool loop, northwest slope, and east cavern terrace—roam Spring Festival and Mid-Autumn vistas freely.����Phoenix Mountain's tiered waterfalls encircle a jade lotus pool, with winding mountain paths linking the southern foot, twin waterfall terraces, lotus pool loop, and floating cloud-peak stone bridge—roam Spring Festival and Mid-Autumn vistas freely.����Ancient Temple Courtyard stretches across vast sands, with twin stone stairs connecting the front archway, Main Hall terrace, west winding trail, north high terrace, and northeast old shrine—roam Spring Festival and Mid-Autumn vistas freely.����Qingxi Old Town's east and west stone bridges connect the central plaza, commercial streets, north bank road, northeast manor lane, and south riverside flower path—roam Spring Festival and Mid-Autumn vistas freely.����Taiji Courtyard's three arched stone bridges and southwest wooden bridge link the north ancient hall, northwest waterfall cliff path, northeast fishing huts, east terraces, and south stream trail—roam Spring Festival and Mid-Autumn vistas freely.����Clear Stream's twin stone shoals connect the ancient woodland, east bank long trail, and south pool grassy slope—roam Spring Festival and Mid-Autumn vistas freely.����Jade Creek's stepping-stone ford connects the north slope loess flat, west valley meadow, and southeast green ridge—roam Spring Festival and Mid-Autumn vistas freely.����Emerald Field Pond's stone bridge strings together winding dirt paths and north-south lawns—roam Spring Festival and Mid-Autumn vistas freely.����Three stone stairways connect the north ridge loop, central twin Taiji altars, and southwest slope path—roam Spring Festival and Mid-Autumn vistas freely.����Clear Stream's twin wooden bridges and stepping stones link the central meadow, northwest stone cave, north waterfall west bank, and northeast high slope—roam Spring Festival and Mid-Autumn vistas freely.����Taiji Terrace's curved ramp and east switchback stairs link the cloud-pattern terrace, mid-mountain trail, upper cavern platform, and northeast cloud terrace—roam Spring Festival and Mid-Autumn vistas freely.����Red carpets welcome guests inside the hall, where cross-shaped stone bridges over a jade pool surround a square tripod censer, linking the altar steps and east-west galleries—roam Spring Festival and Mid-Autumn vistas freely.����The dim cavern's twin stairs connect the north cave gate, northeast two-tier altar, central stone hall, southwest trench passage, and southeast exit—roam Spring Festival and Mid-Autumn vistas freely.����The grotto's four stairways link the west cave gate, north tier loop, central overlook, southwest pit-bottom loop, and narrow southeast cliff exit—roam Spring Festival and Mid-Autumn vistas freely.����Curving coastal sands and a stepped causeway link the ocean-view main road, old pavilion plaza, and fishing bay shallows—roam Spring Festival and Mid-Autumn vistas freely.����Winding stone mountain paths circle verdant cliffs and deep valleys, linking the lower-left steps, central Taiji terrace, east switchback bend, and eastern stone gate—roam Spring Festival and Mid-Autumn vistas freely.����The coastal green-wood village's crisscrossing dirt trails link the northwest entry road, north ridge sea-view path, central fork, east cliff bay, and southeast beach—roam Spring Festival and Mid-Autumn vistas freely.����Returning Tide Pier's long boardwalk dike and twin bridges connect the west ferry, market lanes, central arched bridge, and east harbor plaza—roam Spring Festival and Mid-Autumn vistas freely.����Cascade Immortal Pool's upper and lower wooden bridges and five stone stairways link the foothill lawn, central festival terrace, east cliff winding path, and summit pool overlook.����Snowcliff Jade Palace's twin stairs connect the palace gate steps, central bluestone plaza, and southeast snow-stair entrance—roam Spring Festival and Mid-Autumn vistas freely.����Cascading falls and a waterwheel mirror multi-tiered eaves, while the Taiji Courtyard links stone bridges, waterside pavilions, and north-south stairs.����Frozen falls and snowy cliffs wind around cloud-veiled peaks; twin stone statues and a snow pool link a round terrace, floating stone path, and summit Daoist shrine along mountain steps.����Clear Stream's twin bridges connect the Stargazing Pavilion round terrace, west market moon gate, northwest mountain gate, and southeast workshop yard—roam Spring Festival and Mid-Autumn vistas freely.����A bay wooden pier and white sand beach connect archway steps, a west cliff ancient road, and tiered coconut-grove stone courtyards—roam Spring Festival and Mid-Autumn vistas freely.����A bay wooden boardwalk pier and beach meet three-tiered hillside stone steps, linking the west winding path, north-south fishing yards, and east slope village lanes—roam Spring Festival and Mid-Autumn vistas freely.����Winding dirt paths among flooded rice terraces link the northwest entrance and south exit—roam Spring Festival and Mid-Autumn vistas freely.����Nine cloud-cliff floating platforms connect in all directions via four bridges and four stairs, with the central Martial Stage ringed by eight high cliffs—roam Spring Festival and Mid-Autumn vistas freely.����Four canal bridges encircle Taiji Square, while grand avenues connect northwest lanes, the northeast boulevard, east commercial street, and south bridge outer street—roam Spring Festival and Mid-Autumn vistas freely.����Stone Statue Avenue links the central plaza, southwest Martial Square, and triple-stepped high terraces before the northwest, north, and east halls—roam Spring Festival and Mid-Autumn vistas freely.����Cloud-Sea Immortal Altar's jade steps soar into the sky, linking the central lotus main altar to the southwest red-carpet steps, east-west side terraces, and northeast Heaven Gate stairs—roam Spring Festival vistas freely.����Immortal Sea Pearl Terrace links twin hall stone stairs and a seaside plaza—roam Spring Festival and Mid-Autumn vistas freely.;��5Select a vista and roam freely along the stone roads.��Bluestone Ferry · Locked$��This map is not yet available.��Current Location��Qinglan Town��Canglan Port��Linghe Ferry��Yunxiao Celestial Palace��Guideng Market��Xuanyuan Tomb 1F��Xuanyuan Tomb 2F��Lotus Breeze Pavilion��Xuanchao Marsh��Bamboo Whisper Lane��Yunyin Immortal Manor��Temple Terraces��Xuanyuan Tomb 3F��North Sea Beach��Nameless Town��Peach & Willow Woods��Yunqi Immortal Isle��Taixuan Daoist Temple��Five Dragons Cavern��Phoenix Mountain��Ancient Temple Courtyard��	Map 01000��	Map 01007��	Map 02000��	Map 03000��	Map 04000��	Map 06000��	Map 07001��	Map 08000��	Map 08001��	Map 08100��	Map 08200��	Map 09000��	Map 10100��	Map 11000��Returning Tide Pier��	Map 15000��Summit Snowfield��	Map 19000��	Map 19002��Waterwheel Courtyard��	Map 23000��	Map 23007��	Map 24000��	Map 33009��	Map 40140��	Map 41081��	Map 50001��	Map 60000����Temporary slots are full. New battle drops that do not fit in your Bag will be sent via Mail. If Mail is temporarily unavailable, match settlement will be deferred and reissued automatically once space is cleared.����Deleted upon account deletion: your account, all characters and their save data, friend lists, Guild memberships, Mail, and other game data.\nRetained: payment orders and transaction records required for fraud prevention (kept per legal and security requirements); chat messages are automatically purged within 30 days.\nA 7-day cooling-off period applies after submission, after which deletion is permanent and irreversible. Log in during the cooling-off period to cancel deletion.��	Landscape��Portrait*��$Landscape by default; switch anytimeC��=Saved. Will switch automatically after the current flow ends.����Welcome! We provide services in accordance with our User Agreement and Privacy Policy, which explain how we collect, use, store, and protect your personal information, as well as your rights to access, correct, delete your data, and delete your account. Please read the full terms first.\nBy tapping "Agree & Continue", you confirm you have read and agreed to these terms; otherwise, you will not be able to use game services."��First Test Season · 8 Weeks��Current Rank��This Season��0 / 12 Matches��Tap to View Outfit��{0} MatchesF��@Reach 4 / 8 / 12 matches to permanently unlock display cosmetics��Select Match Size,��&Number indicates real players per side��Windlistener Daoist��Ready��Confirm Preset/��)Solo Queue · System fills real teammates��Character Tactics;��5Pick 1 of 3 · Fair play regardless of Gear or growth��P.ATK Burst��Control & Dispel��Heal & Protect��Pet Tactics_��YChosen separately from Character Tactics · Accounts without Pets use a default arena Pet��DEF Break First��M.ATK & Poison��Heal & Shield9��3All 5 modes share rating, rank, and season progressB��<Entry, all 6 presets, and season rewards are completely freeX��RJoin solo  ·  Keep full party together  ·  All season cosmetics are display-only!��{0} · Settling Last Season��{0} · 8 Weeks��12 Matches Reached��{0} More Needed��4 Matches · Claimed��	4 Matches��8 Matches · Claimed��	8 Matches��12 Matches · Claimed��
+12 Matches+��%Syncing Ranked Duel season profile...#��Party: {0} · Presets {1}/{2}��	All Ready��Pending Preset��Confirming...8��2Reconnecting, restoring queue and settlement state��Restoring...��Match Found · {0}v{1}��Enter Match&�� Canceling, awaiting confirmation��Canceling...��In Queue3��-Waited {0}. Continue searching for opponents?��· Diff ≤{0}��Matching · {0}{1}A��;Last season is settling; queuing is temporarily unavailable3��-Ready · Waiting for Leader to start matching'��!Please tap "Confirm Preset" firstC��=Some party members haven't confirmed their Ranked Duel preset:��4Party Queue · System fills real teammates ({0}v{1})9��3Solo Queue · System fills real teammates ({0}v{1})��{0} (Default Pet) ��Audio & Screen Orientation��Apple Account��Google Account��WeChat Account��Douyin Account��Official Pass��Local Account��Account Pass��WeChat��Douyin��Game Account��Callback error: {0}3��-Incomplete landing assignment packet, ignored$��Manual reconnect battle_id={0}���zDirect link unavailable at match start (assignment lost or link closed): battle_id={0}, current={1}, state={2}; re-signing��Connection failed: {0}3��-Connection timed out ({0:0.#}s) battle_id={1}&�� Failed to create connection: {0}��Connection error: {0}>��8Connecting to battle node {0}:{1} battle_id={2} role={3}Q��KHandshake backfill battle_id={0} differs from local {1}; using server value0��*Handshake succeeded battle_id={0} role={1}Y��SResponse without matching request (timed out?) id={0} message_id={1} late_total={2}-��'Unhandled push message_id={0} bytes={1}7��1Direct link disconnected reason={0} battle_id={1}/��)Handshake failed reason={0} battle_id={1}D��>Reconnecting with same ticket in {0:0.#}s ({1}/{2}) reason={3}Q��KLink switched to battle_id={0}; old match battle_id={1} is no longer servedE��?Renewing ticket in {0:0.##}s ({1}/{2}) battle_id={3} reason={4}B��<Renewing ticket via lobby ({0}/{1}) battle_id={2} reason={3}<��6Ticket renewal failed tip={0} detail={1} battle_id={2}7��1Link terminated kind={0} reason={1} battle_id={2}��Send failed: {0}<��6Unable to safely generate request ID; action not sent.��
+!Corrupted��!Unreadable)��#Official Passport sign-in cancelled8��2Authorization timed out. Please tap Sign In again.T��NLocal authorization callback port is in use. Close conflicting apps and retry.6��0Authorization verification failed. Please retry.=��7Official Passport sign-in is not enabled in this build.J��DPassport service is temporarily unavailable. Please try again later.��Authorization cancelledd��^No available Google account on this device. Please sign in to Google in system settings first.:��4This sign-in method is not supported on this device.3��-Authorization failed. Please try again later.<��6Region probe is temporarily unavailable. Please retry. ��Invalid region probe plan.+��%Failed to retrieve region probe plan.+��%Region probe timed out. Please retry.K��EUnable to connect to any battle server. Check your network and retry.6��0Region probe results have expired. Please retry.2��,Failed to submit region probe. Please retry.��Player��New Map��Awaiting navigation draft[��UOffline NavMesh Preview: WASD to move, LMB to pathfind, Arrows to pan, Scroll to zoom��Cannot preview:��Target is not on NavMesh*��$No complete reachable path to target$��Path computed by Unity NavMesh6��0Movement blocked by NavMesh boundary or obstacle%��Offline NavMesh manual movementK��ENav Draft: Local NavMesh preview; does not affect server or live maps��Foot ({0:F2}, {1:F2})��Occluder {0}'��!Occluder {0} ground-line endpoint��Translucent Zone {0}��Lantern Envoy��
+Lu Dongbin��Lion-Drum Guard��Osmanthus Herbalist��Ink-Kite Ranger��Moon Rabbit Artificer��	He Xiangu��Han Xiangzi��Moonshadow Maiden��Jade-Fist Youth��Iron-Blade Youth��Windblade Maiden��Snowcaller Maiden��Golden-Bell Dancer��Sundisc Desert Maiden��Beast-Tamer Youth��Star-Array Maiden��Culinary Acolyte��Blade Attendant��Penglai Isle��Mid-Autumn Moon��Bluestone Ferry��Spring Festival;��5Missing CJK font; names cannot be displayed reliably.2��,This NPC's name or image path is incomplete.��Image not found for "��".��City NPC ShowcaseT��NStatic NPC Asset Showcase · No Dialogue/Anim · Awaiting New City Integration��Character Roster��Roster missing��No characters
+��Prev
+��Next��Light
+��Dark��Checker��Source
+��Zoom	��1:1��
+Reset View��·  View?��9Left/Right to switch · Scroll to zoom · Drag to inspect7��1Silenced or crowd-controlled; cannot move freely.��Destination unreachable��Cloudwanderer/��)A far-traveling wanderer of Tianyong City����<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Official Passport</title></head><body style="font-family:sans-serif;text-align:center;padding-top:20vh"><h1>Authorization Page Expired</h1><p>Please return to the game and follow the in-game prompt to reopen the authorization page.</p></body></html>8��2Requires schemaVersion 2 and formal_runtime_tiles./��)Tile identity does not match current map.>��8Tiles must bind to the current source.json layoutSha256.8��2Invalid new map version, skin, or asset directory.E��?New live maps require complete tiles without preview fallbacks.#��Unsupported tile source type.3��-Tile coordinates out of bounds or duplicated.3��-Invalid tile path, source SHA, or byte count.S��MMulti-source derived tiles must not spoof a single native hash or pixel size.U��O1024 runtime derivatives must retain the highest actual native source identity.0��*Waiting for OnAttackImpact / OnCastRelease��Idle (Breathing)��
+Run (Loop)��Attack (Slash)3��-[{0:F2}s] OnAttackImpact hit event triggered!��Cast (Release)3��-[{0:F2}s] OnCastRelease cast event triggered!��Hit (Face Swap)4��.[{0:F2}s] SetExpressionHit expression switched2��,Unity 2D Skeletal Anim (30fps) Live QA Panel��1. Idle��2. Run��	3. Attack��4. Cast��5. Hit��F. Flip Horizontal��■ Stop Auto-Cycle��▶ Auto-Cycle 5��0.5x Slow-Mo��1.0x Normal��2.0x Combat��[●] Lock 30fps��
+Lock 30fps��[●] Lock 60fps��
+Lock 60fps��[●] VSync Uncapped��VSync UncappedI��CAction: {0}   |   Speed: {1:F1}x   |   FPS: {2:F1}   |   Units: {3}��Anim Event Receipt: {0}��
+Sun Wukong��Zhao Yun��Wu Song��Nezha��Princess Iron Fan��Diaochan��Hu Sanniang��Su Daji��Not switched:��(2D Rig)����Guiyuan City Offline QA (Current: {0})\nWASD / LMB to move, Scroll to zoom\nF1 City  F2 Fair  F3 Snow  F4 Lanterns\nF5 Legacy Sprite Sheet  |  F6 Cycle 8 Classic 2D Rig Heroes\nJ Attack  |  K Cast  |  L Hit��F6 Next 2D Rig Hero!��Switch: Sun Wukong (2D Rig)��J Attack��K Cast��L Hit��Festival Map��· Offline Roam;��5WASD / LMB to move, Scroll to zoom, F5 to switch hero"�Success"$�Invalid configuration table ID."&�!Invalid configuration table data."&�!Service is currently unavailable."�Target entity not found."�Invalid parameter."+�&This feature is currently unavailable."�Index out of range.")�$Too many requests. Please slow down.""�This entity no longer exists."!�Message packet is too large."�Session not found."!�Player not found in session."�Message ID not found."3�.Failed to parse request message. Please check."(�#Array size in message is too large."4�/Failed to parse response message. Please check."0�+Negative value detected in request message."�Node registration failed."�Account not found.";�6Maximum number of characters reached for this account."9�4Player account not loaded during character creation."9�4Player account not loaded during character creation."�Not logged in."�Login already in progress."$�Invalid player ID during login."�Entering the game..."�Already in the game."�Creating character..."�Waiting to enter the game."3�.Incorrect character ID when entering the game."�Account name is empty."�Unknown login error."e�`Character name length or characters are invalid (Chinese characters, letters, and numbers only)."A�<This character name is already taken. Please choose another."@�;Character name contains disallowed words. Please modify it."O�JAuthentication service is temporarily unavailable. Please try again later."9�4Failed to issue login token. Please try again later."O�JCharacter creation is closed on this server. Please choose another server."[�VThis account is in the deletion cooling-off period. Cancel deletion to enter the game."H�CCannot delete account while in-game transactions are still pending."D�?Account deletion is in progress and can no longer be cancelled."V�QAuthorization expired. Please re-authenticate before requesting account deletion."2�-Please complete real-name verification first."<�7Invalid name or ID number. Please verify and try again."F�AReal-name verification is in progress. Please log in again later."K�FDaily real-name verification limit reached. Please try again tomorrow."?�:This account has already completed real-name verification."D�?Real-name verification service is busy. Please try again later."e�`Minors may only play from 20:00 to 21:00 on Fridays, Saturdays, Sundays, and statutory holidays."A�<Today's playtime limit has been reached. Please take a rest."J�EName safety check is temporarily unavailable. Please try again later."3�.Rename is on cooldown. Please try again later."-�(No usable Rename Card found in your bag."E�@A rename request is already in progress. Please try again later."S�NThis character cannot be renamed in its current state. Please try again later."3�.The new name is the same as your current name."7�2The rename request timed out. Please submit again."F�AThis character is currently in a trade and cannot enter the game.">�9Server is busy. Please try entering the game again later."Z�UYour passport password was changed or the account was suspended. Please log in again."�Target scene not found."�Main scene is full."-�(Target game node is no longer available."�Server not found."!�Target realm does not exist."#�Cannot teleport during battle."&�!Cannot teleport while in a party."2�-Target realm is busy. Please try again later.",�'Server is busy. Please try again later."�
+(Reserved)"�Invalid player ID."�Party is full.""�Player is already in a party."!�Player is not in your party.")�$Cannot kick yourself from the party.",�'Only the party leader can kick members."&�!You are already the party leader."3�.Only the party leader can transfer leadership."�
+(Reserved)"�
+(Reserved)""�This application has expired."�
+(Reserved)"�You are not in a party."1�,Only the party leader can disband the party."�
+(Reserved)"�
+(Reserved)"�Player not found."3�.Only the party leader can perform this action."5�0Character realm info error. Please log in again."1�,Cannot party with players from other realms."�Invitation has expired.">�9Player has too many pending invitations. Try again later."+�&Party is entering battle. Please wait."�A party member is offline."+�&A party member is currently in battle.",�'A party member is not ready for battle."1�,Party matching is not open for this dungeon."-�(Party size exceeds this dungeon's limit."0�+Party status has changed. Please try again.",�'Server is busy. Please try again later."S�N5v5 matchmaking does not support 4-player parties. Adjust to 1-3 or 5 players."E�@Rating gap between party members is too large to match together."g�bSome team members have not confirmed their Ranked Duel preset. Please confirm all before matching."`�[Selected Ranked Duel preset is invalid or rules have updated. Please refresh and try again."8�.3Item not found in temp slot. Refresh and try again."6�/1Insufficient bag space to retrieve from temp slot"?�/:Cannot retrieve from temp slot during transfer or teleport"4�//Storage slots have reached the expansion limit."Z�/UStorage expansion cost or current capacity has changed. Please refresh and try again."!�6Skill cannot be interrupted."�6Invalid target ID."�6Target not found."�6Skill is on cooldown."2�6-Cannot cast this skill in your current state."+�6&Cannot cast this skill while silenced."*�6%Cannot cast this skill while stunned."5�60This skill does not belong to your current class";�66Skill level has changed. Please refresh and try again."#�6Training count must be 1 or 10"2�6-Character level too low to cultivate further." �6Skill has reached max tier."�6Insufficient Silver"A�6<Cannot cultivate skills during combat or character transfer."(�6#Invalid skill transcription scroll."$�6Specified skill book not found."4�6/Rare Ultimate Skill books cannot be dismantled."=�68Insufficient Tome Pages or Mystic Ink for transcription."D�6?Transcription status has changed. Please refresh and try again."C�6>This skill must first be unlocked via Scripture Transcription."3�6.You have already learned this permanent skill."H�6CGrandmaster proficiency is required to open a Master Crafter stall."6�61Commission fee must be between 50 and 100 Silver."7�62Equip slots for this Combat Art category are full."C�6>Selected Combat Arts conflict and cannot be equipped together.":�65Please cultivate this Combat Art before equipping it."%�6 Invalid Combat Art build preset."G�6BCombat Art equip status has changed. Please refresh and try again."*�6%This skill is disabled for this match"9�64Preset name is invalid or contains restricted words."H�6CPreset slot rental price has changed. Please refresh and try again."?�6:Insufficient Spirit Stones to unlock or renew preset slot.";�66Preset slot rental duration has reached the max limit."T�6OSelected slot count exceeds the rental limit or cannot be reduced during lease."O�6JAllocated stat points exceed available points or configuration is invalid."I�6DNew allocation is below current points. Confirm reset before saving."P�6KBookshelf is full (max 100). Please study, dismantle, or seal a book first."M�6HThe poster's bookshelf is full. Unable to turn in this bounty right now."(�>#Buff stacks are already at maximum."#�>Target is immune to this buff."*�F%Entity Transform component not found."#�NCurrently in Team Follow mode."#�UYou are not currently mounted."*�]%This reward has already been claimed."f�]aThis activity period has ended and can no longer be claimed. Check your bag for received rewards."�mAlready in a Guild."�mGuild does not exist."�mNot in a Guild yet."�mGuild is full.")�m$Guild Leader cannot leave the Guild."3�m.Only the Guild Leader can perform this action."�mInsufficient permissions."�mNot Ranked Yet"-�m(Service is busy. Please try again later."C�m>Invalid Guild name (1–24 characters, no control characters)."!�mGuild name is already taken."$�mGuild announcement is too long."I�mDHome server unconfirmed; Guild features are temporarily unavailable."\�mWServer merge maintenance in progress. Guild actions are paused; please try again later."'�m"Target is no longer in this Guild.",�m'Cannot perform this action on yourself."2�m-Guild rank is too low to perform this action."C�m>Elder count has reached the limit for the current Guild level."5�m0Guild application does not exist or has expired."/�m*Maximum active Guild applications reached."D�m?This Guild's application queue is full. Please try again later."2�m-Guild system is busy. Please try again later."�mInsufficient Guild funds."!�mGuild has reached max level.">�m9Weekly contribution limit for this item has been reached.")�m$Insufficient currency to contribute."I�mDPending Guild asset transaction in progress. Please try again later."<�m7Asset settlement failed. This action has been canceled.""�mExchange item does not exist."�mGuild level too low"�mPurchase limit reached."%�m Insufficient Guild Contribution." �mThis event is not open yet."?�m:Already participated today. Come back after 5:00 tomorrow."L�mGNot enough Guild members online simultaneously. Please try again later."@�m;Trial team roster is invalid. Please refresh and try again."/�m*Guild level is too low to join this event."A�m<Guild membership duration is too short to join Guild events.""�mTrial invitation has expired."Q�mLThis Trial was canceled because a member declined or the leader canceled it.">�m9Initiating Trials too frequently. Please try again later."3�m.Trial service is busy. Please try again later."?�m:This Trial battle has been voided and will not be counted."9�m4Guild name contains restricted words. Please revise."A�m<Guild announcement contains restricted words. Please revise."S�mNGuild content safety check is temporarily unavailable. Please try again later."9�m4Guild rename is on cooldown. Please try again later."4�m/New Guild name is the same as the current name."�mGuild War is not open yet."2�m-Character level is too low to join Guild War."H�mCCannot declare Guild War or place a Bounty on fellow Guild members."8�m3Target has Peace Mode enabled; cannot force combat."A�m<Currently in Peace Mode. Please switch to Combat Mode first."O�mJOut-of-combat cooldown not finished. Cannot switch back to Peace Mode yet."A�m<Target is in post-battle protection. Please try again later.";�m6Target just entered battle. You can click to spectate."4�m/Target is offline or unavailable for challenge."F�mATianyong City is a safe zone. Guild War cannot be initiated here."g�mbTeam contains members from another Guild, in Peace Mode, under-leveled, or on a different channel."x�msOn normal wild roads, your party size cannot exceed the target's by more than 1. Please go to the Leyline War Zone."#�mTarget Leyline does not exist."(�m#Guild Flag Garrison slots are full."E�m@Refreshing Flag Garrison too frequently. Please try again later."J�mEGuild or personal weekly War Merit has not met the claim requirement."<�m7Already claimed this tier of Guild War Chest this week."F�mANo Leyline Dividends available to claim, or weekly limit reached."_�mZCannot issue a Bounty on guildless players, Guildmates, friends, or under-leveled targets."G�mBTarget already has an active Bounty or is under Bounty protection."8�m3Guild's daily funded Bounty limit has been reached."*�m%Bounty does not exist or has expired."7�m2Tracking too frequently. Please check again later."7�m2Guild War service is busy. Please try again later."N�mIGuild Challenge Letter is still on a 24-hour cooldown. Please send later."V�mQYour Guild or the target Guild already has an active or pending Challenge Letter."J�mEChallenge Letter does not exist, has expired, or was already handled."M�mHCannot send a Challenge Letter to your own Guild or a nonexistent Guild." �mInvalid Guild Emblem style."1�m,Your Guild has already unlocked this Emblem."1�m,Your Guild has not unlocked this Emblem yet."B�m=Guild Emblem price has changed. Please refresh and try again."%�u Cannot add yourself as a friend."�uYou are already friends."�uFriends list is full."!�uFriend request already sent."#�uTarget's friends list is full." �uNo pending friend requests."�uToo many pending requests."+�u&Unable to add this player as a friend."�uBlocklist is full."+�u&Target's friend request inbox is full."!�}You are currently in battle.""�}Already in matchmaking queue."%�} This match mode is not open yet."!�}Team size is not configured."-�}(Service is busy. Please try again later."�}Match ticket mismatch."6�}1Match has already started and cannot be canceled."�}Cannot challenge yourself"�}Target player is offline."*�}%Target player is currently in battle."!�}You are currently in battle."$�}A challenge is already pending."�}Challenge has expired.".�})You are not the target of this challenge."'�}"Cannot spectate while matchmaking."%�} Cannot spectate while in battle."�}Already spectating."&�}!No battles available to spectate."%�} This battle cannot be spectated."#�}Spectate session disconnected." �}Please enter a scene first."�}Spectator limit reached."4�}/Please complete the network latency test first."I�}DNo nearby servers within acceptable latency. Please try again later."-�}(Spectate pass is invalid or has expired.">�}9No replay for this match, or it is no longer in your list"D�}?Invalid script content. Please revise per prompts and resubmit."/�}*Script does not exist or has been deleted.">�}9Script limit reached. Please delete unused scripts first."A�}<Script was modified elsewhere. Please refresh and try again."=�}8Script has not passed review yet and cannot be selected."6�}1Script is too long. Please shorten rules or text."2�}-This script cannot be used in this game mode."M�}HSelected mode entries limit reached. Please remove unused entries first."B�}=Previous season is settling rankings. Please try again later."`�}[Selected Ranked Duel preset is invalid or rules have updated. Please refresh and try again."G�}BRanked Duel rules have been updated. Please refresh and try again."/�}*Current season tournament is not open yet."H�}CAction unavailable in the current tournament stage. Please refresh."J�}ESquad name must be 2–12 valid characters and unique in this season."7�}2You have already joined another squad this season."0�}+Squad does not exist or has been disbanded."4�}/Only the Squad Captain can perform this action."�}Squad roster is full."L�}GSquad registration is locked for this season; roster cannot be changed."4�}/Squad invitation does not exist or has expired."=�}8Insufficient squad members to register or start a match."H�}CInvalid lineup. Please select the required number of squad members."B�}=Your squad has reached the qualifier match limit this season."<�}7Match is not in preparation phase or has already ended."6�}1You have already cheered for a squad this season."E�}@Season rewards are not yet settled or have already been claimed."4�}/Surrender is not supported in the current mode."2�}-Surrender is available starting from Round 5."@�};Team surrender vote is on cooldown. Please try again later."4�}/You have already voted on surrender this round."5�}0Cheering too frequently. Please try again later.".�})Invalid cheer parameters or target match."$�}Invalid Daoist squad emblem ID."L�}GThis match has started or locked; predictions can no longer be changed."K�}FPlease select one of the two knockout squads for your free prediction."V�}QWarmup scrims are unavailable in this stage or target squad cannot be challenged."8�}3Tactical Puzzle does not exist or has been removed.">�}9Only the Tactical Puzzle creator can perform this action."L�}GYou can save up to 10 Tactical Puzzles. Please delete an old one first."P�}KTactical Puzzle settings exceed allowed limits. Please check and try again."O�}JTitle or hint contains inappropriate content. Please revise and try again."B�}=This Tactical Puzzle has not passed creator verification yet."*�}%Cannot like your own Tactical Puzzle."+�}&Clear this Tactical Puzzle to like it."R�}MStandard solution replay for this Tactical Puzzle is temporarily unavailable."I�}DSpectator chat is disabled for this battle (you can still spectate)."(�}#Match ended. Spectator chat closed."=�}8Sending messages too frequently. Please try again later."C�}>Spectator chat is very busy right now. Please try again later."I�}DMessage contains inappropriate content. Please revise and try again."O�}JContent safety service is temporarily unavailable. Please try again later.".�(Mail does not exist or has been deleted."�Mail has expired.""�Recipient's mailbox is full."�Invalid mail attachment."7�1Duplicate mail request ID with different content."5�/Active system mail count has reached the limit.">�8Attachments are being delivered. Please refresh shortly."7�1Attachment delivery requires manual verification."D��>This mail still has pending attachments and cannot be deleted."*�$Attachment claiming is not open yet."N�HSending mail with attachments is not allowed in the current environment."+�%Recipient character has been deleted."EЌ?Message contains prohibited content. Please edit and try again."LьFChat content check is temporarily unavailable. Please try again later."?Ҍ9Character level is too low to speak in the World channel.";ӌ5Please do not spam repeated messages in a short time."NԌHNew character private chat target limit reached. Please try again later."EՌ?Do not post external contact info or promotional links in chat."6֌0This chat message does not exist or has expired."1��+Listing does not exist or has been removed."L��FHome server unconfirmed; Treasure Pavilion is temporarily unavailable.">��8Favorites limit reached. Please remove some items first."#��This feature is not open yet."!��Trade order does not exist."/��)Order status has changed. Please refresh."9��3Duplicate trade request ID with mismatched content."(��"Pending trade order limit reached."!��Cannot trade with yourself."%��Trading partner does not exist."#��Insufficient tradable assets."-��'Bid is below the current minimum price." ��Auction has already ended."9��3Assets are being delivered. Please refresh shortly."#��Trade requires manual review."!��This asset is not tradable."B��<Consignment title contains prohibited words. Please edit it."S��MConsignment content check is temporarily unavailable. Please try again later."L��FMax 3 active Book Bounties at once. Cancel one before posting another."R��LThe submitted book does not match this bounty request and has been returned."!��Leaderboard does not exist."+��%Current leaderboard season is closed.">��8Duplicate leaderboard request ID with different content.",��&Leaderboard settlement is in progress."#��Attribute pool does not exist"-��'This attribute pool is not unlocked yet"#��Attribute stat does not exist"!��Not enough remaining points"<��6Allocated points cannot be reduced. Use Reset instead."*��$Exceeds single-stat allocation limit"%��Attribute preset does not exist"-��'Max number of attribute presets reached"��Preset switch on cooldown"��Invalid preset name"��Already using this preset",��&Cannot modify attributes during combat"��Not enough Gold."'��!No auto-allocate preset available"��No attribute changes"��Pet does not exist."2��,Pet data is invalid. Please contact Support."!��Max carryable Pets reached.",��&Owner level too low to carry this Pet."#��This Pet is already deployed." ��No Pet currently deployed."3��-Actions too frequent. Please try again later."��Invalid Pet name."'��!Cannot manage Pets during combat."(��"Insufficient Pet attribute points.";��5Allocated points cannot be reduced. Please use Reset."*��$Exceeds single-stat allocation limit"#��Pet attribute does not exist."��Not enough Gold."'��!No auto-allocate preset available"#��No changes to Pet attributes."3��-Failed to create Pet. Please try again later.";��5Pet name contains restricted words. Please change it."`��ZThis Pet is character-bound and cannot be traded, gifted, consigned, dismantled, or fused."B��<This Pet has reached the highest Spirit Tier (Sacred Beast)."C��=Pet Spirit Tier status changed. Please refresh and try again."5��/Pet level too low for Spirit Tier Breakthrough.":��4Insufficient materials for Spirit Tier Breakthrough."��Invalid Pet entry preset."2��,This Pet formation slot is not unlocked yet."@��:Pet formation preset slots have reached the maximum limit."R��LPet formation slot count or price has changed. Please refresh and try again."��Insufficient currency"Z��TBag is full. Please make room to retry delivery; it may expire after the time limit."X��RCannot settle during battle. Auto-retry later; it may expire after the time limit."\��VCharacter migration in progress. Auto-retry later; it may expire after the time limit."��Invalid asset command"(��"This asset is currently restricted"Q��KCharacter is offline. Retry upon login; it may expire after the time limit."W��QAssets were only partially delivered. Recorded for customer support compensation."'��!Asset command verification failed"��Item does not exist"��This item is not gear"��Level too low to equip""��Class mismatch, cannot equip"��No available gear slot"��This gear is not equipped"!��Bag is full, cannot unequip" ��Cannot swap gear in combat"'��!Cannot swap gear in current state"��Invalid grant parameters"1��+Gear action failed. Please try again later.""��This gear cannot be enhanced"#��Max enhancement level reached"(��"Insufficient enhancement materials"!��Not enough Gold to enhance."��This item is not a gem"��Gem not found in bag"&�� This gear has no such gem socket"0��*Socket already occupied. Remove gem first."��No gem in this socket"$��Gem type does not match socket"$��Bag is full, cannot remove gem"<��6Gear enhancement level changed. Refresh and try again."H��BThis affix has reached top quality and needs no further polishing.">��8This affix has a fixed max value and needs no polishing."-��'No affix is installed in this slot yet."/��)Target affix is the same as current affix"h��bTradeable gear defaults to tradeable materials only. Confirm binding first to mix bound materials."H��BPolishing pity progress has changed. Please refresh and try again."0��*Not enough Silver to craft or polish gear."U��OThis Master currently has no proxy crafting stall open or is not in this scene.":��4Gear loadout slot ID is invalid or not unlocked yet."?��9Gear loadout preset slots have reached the maximum limit."D��>Gear loadout status has changed. Please refresh and try again."M��GNot enough Spirit Stones and no Gear Loadout Expansion Talisman in bag."N��HInvalid loadout name (must be 1-12 characters with no prohibited words)."4��.Same gear cannot be assigned to multiple slots"X��RSlot or gear part mismatch, equip requirements not met, or insufficient bag space."L��FUnlocked loadout slot count has changed. Please refresh and try again."6��0This type of inbox message is not available yet."!��Unknown inbox message type."��Player does not exist."$��Invalid inbox message content.")��#Inbox message content is too large.",��&Operator, reason, or note is too long."/��)Issue time is outside the allowed window.""��This player's inbox is full.">��8Request ID has already been used with different content.""��Scene ownership has expired."$��Missing scene ownership epoch."%��Scene ownership epoch is ahead." ��Inbox item does not exist.":��4Current inbox item state does not allow this action."G��AInbox service is temporarily unavailable. Please try again later."J��DMystery Merchant is currently away. Watch for the next announcement.".��(Mystery Merchant is not on this channel."A��;Too far from the Mystery Merchant. Move closer to purchase."1��+Stock has been updated. Please check again."@��:Purchase limit reached for this item in the current round."(��"Insufficient currency to purchase."#��Bag is full. Cannot purchase."$��Cannot purchase during battle."C��=Cross-server transfer in progress. Cannot purchase right now." ��Invalid purchase quantity.".��(This item cannot be purchased right now."J��DMystery Merchant is temporarily unavailable. Please try again later."3��-This payment method is currently unavailable."��Order does not exist."?��9Order cannot be paid right now. Please refresh the order."8��2Order payment timed out. Please place a new order."U��OAnother payment method is selected for this order. Place a new order to switch."@��:This payment method does not support the order's currency."6��0Payment service is busy. Please try again later."(��"Please log in again before paying."?��9Please complete real-name verification before topping up.";��5Per regulations, users under 8 cannot make purchases."U��OExceeds minor single-purchase limit: 50 CNY under age 16, 100 CNY under age 18."[��UDaily minor top-up limit reached. Unpaid orders must expire before quota is released."���|Monthly minor limit reached: 200 CNY under age 16, 400 CNY under age 18. Unpaid orders must expire before quota is released."H��BIdle Monthly Pass price has changed. Please refresh and try again."A��;Not enough Spirit Stones to activate the Idle Monthly Pass."_��YIdle Monthly Pass remaining duration has reached the max limit and cannot be renewed yet."V��PCannot activate Idle Monthly Pass in your current state. Please try again later."3��-Idle Monthly Pass is temporarily unavailable."]��WBag is full. Leave at least one empty slot before activating the Immortal Leisure Pass."N��HSelected Leisure Pass plan is unavailable. Please refresh and try again."3�-Selected character appearance is unavailable.".�(Already using this character appearance."C�=No usable Appearance Card in bag. Please buy one in the Shop."E�?Free trial has already been used for this character appearance."!�No active appearance trial."M�GCannot switch appearance in your current state. Please try again later."4�.Appearance service is temporarily unavailable."k�eThis appearance must be unlocked via exclusive gameplay or events and cannot be redeemed with a card."T��NYou already own this appearance and can switch to it for free without a trial."E�?You do not own this appearance yet. Unlock it before switching."H�BCompletion bundle is not available for this collection series yet."1�+This collection series is already complete."R�LSeries completion items or price have updated. Please refresh and try again."C��=Not enough Spirit Stones to buy the series completion bundle."d��^City Celebration items can only be used in peaceful channels of Guiyuan City or Tianyong City."W��QCurrent channel has reached the max of 5 celebration shows. Please wait a moment."]��WMissing the required celebration item in bag. Obtain it from the Spirit Stone Pavilion."Q��KThis City Celebration show has ended. Look forward to the next celebration."Q��KYou have already claimed luck from this show (limit 1 per person per show)."C��=Reach Lv. 10 to claim the City Celebration Bound Silver gift."e��_Weekly City Celebration Bound Silver cap (3,000) reached. You may still enjoy the show effects."l��fMust be mutual friends for 7 days (and not blocked) to gift permanent cosmetics or Deluxe Travel Pass."V��PRecipient already owns this permanent cosmetic or has unlocked this Travel Pass."K��EWeekly gifting limit (5 gifts) reached. Try again after Monday 05:00."��yOnly recharged Spirit Stones can be used to gift permanent cosmetics or Deluxe Travel Pass; current target not supported."^��XNot enough recharged Spirit Stones. Bound Spirit Stones cannot be used for friend gifts.";��5Gift price has updated. Please refresh and try again."_��YGift verification or delivery service is temporarily unavailable. Please try again later."ЉNo Active Season"@щ:Season has changed. Please refresh the page and try again."@҉:Selected Season Seal is unavailable in the current season."+Ӊ%This Season Seal is already equipped."HԉBCurrent Season Seal progress is already maxed. No catch-up needed."-Չ'Quick catch-up is not open this season."U։ORequired currency for quick catch-up has changed. Please refresh and try again."F׉@Not enough Spirit Stones to quick catch-up Season Seal progress."N؉HCannot modify Season Seal in your current state. Please try again later."WىQCannot switch or catch up Season Seals during battle. Try again after settlement."ZډTSeason-exclusive skills are active for free this season and cost no Silver to learn."0ۉ*Season service is temporarily unavailable."6܉0This permanent Season Badge is already unlocked."Q݉KSelected past Season Badge target is invalid. Please refresh and try again."Fމ@Battle report build bookmark capacity has reached the max limit."K߉EBookmark capacity or price has changed. Please refresh and try again."7��1Trial Journal service is temporarily unavailable."P��JCannot access Trial Journal in your current state. Please try again later."\��VCannot claim milestones or redeem Artifacts during battle. Try again after settlement."6��0Corresponding Trial Journal milestone not found."G��ALit Tactic Seals have not reached this milestone requirement yet."<��6This Trial Journal milestone has already been claimed."<��6Bag is full. Clear space before claiming or redeeming."B��<Not enough personal Artifact Rubbings to redeem an Artifact."K��ESelected Artifact template is invalid or not yet open for redemption."5��/Festival Beast challenge is not open right now."A��;Festival Beast event config is incomplete and not open yet."G��AEvent config has updated. Refresh the event screen and try again.">��8Deploy a living Pet before challenging the Spring Beast."@��:Deployed Pet is defeated. Restore HP or switch Pets first."V��PDeployed Pet status changed; challenge canceled. Confirm your Pet and try again."D��>A Festival Beast challenge is already starting or in progress."Q��KCannot perform this event action during battle. Try again after settlement."M��GCannot access this event in your current state. Please try again later."C��=Requirements to claim the Spring Beast have not been met yet."B��<This character has already claimed this Divine Beast reward."2��,You already own this exclusive Divine Beast."4��.Request ID does not match the original action."P��JFestival Beast service is temporarily unavailable. Please try again later."O��ISpirit Stone Pavilion is temporarily unavailable. Please try again later."A��;This item has been removed from shelves or is not for sale."H��BItem price or contents have updated. Please refresh and try again." ��Invalid purchase quantity."+��%Purchase limit reached for this item."A��;Lifetime purchase cap reached for this boost pack category."4��.Not enough Spirit Stones. Please top up first."-��'Bag is full. Clear space and try again."D��>Cannot purchase in your current state. Please try again later."A��;Cannot purchase during battle. Try again after battle ends."<��6This item is currently restricted from being obtained.":��4This item is not on sale yet or the event has ended."B��<Character level does not meet the requirement for this item."=��7Selected gift box item is invalid. Please choose again.":�4Travel Pass is not open yet. Please try again later."3�-Current Travel Pass is not open or has ended."=�7Deluxe Travel Pass for this period is already unlocked."S�MTravel Pass unlock price or config has updated. Please refresh and try again."@��:Not enough Spirit Stones to unlock the Deluxe Travel Pass."8��2Not enough Travel Seals to claim this tier reward."I��CUnlock Deluxe Travel Pass first to claim this tier's deluxe reward.":��4No Travel Pass rewards available to claim right now."C��=Bag is full. Clear space before claiming Travel Pass rewards."9��3Current account is restricted from obtaining items."N��HCannot access Travel Pass in your current state. Please try again later."K��ECannot access Travel Pass during battle. Try again after battle ends."C��=This commemorative avatar frame or title is not unlocked yet.";ذ5Viewing Gift is not open yet. Please try again later.")ٰ#Viewing Gift is currently disabled."5ڰ/Viewing Gift is not available on this platform.";۰5Character level is too low to claim the Viewing Gift."@ܰ:Weekly Viewing Gifts claimed. Resets next Monday at 05:00."6ݰ0Claiming too frequently. Please try again later."@ް:Invalid viewing token. Please watch again before claiming."4߰.Viewing token has expired. Please watch again."=�7Short video not watched completely. Reward not claimed."?�9Current account is restricted from obtaining this reward."F�@Cannot claim Viewing Gift during battle. Try again after battle."G�ACannot claim Viewing Gift in your current state. Try again later."G�AViewing verification is not complete yet. Please try again later."*��$Tianyong Duel Arena is not open yet."L��FBlocked players exist between the teams. Cannot send a challenge writ."i¸cA member of the target team has enabled Secluded Truce and is not accepting writs from non-friends."QøKYou have enabled Secluded Truce. Disable it before sending challenge writs."Dĸ>Challenge writ to this target is on cooldown. Try again later.":Ÿ4Daily limit for unfulfilled challenge writs reached."MƸGTianyong Duel requires equal team sizes on both sides (1 to 5 players)."dǸ^Team roster changed or a member left. This challenge writ was safely voided (no fee deducted)."LȸFInsufficient Silver or Gold Duel Writ to issue this tier of challenge."_ɸYThis duel invitation has expired, been handled, or the target already has a pending writ."@ʸ:You are not a participant or responder for this Duel Writ."%˸No active Defeat Mark to clear."4̸.Corresponding Jianghu Grudge record not found."=͸7Jianghu Grudge service is busy. Please try again later."uθoSilver from your previous standard writ is still being refunded or settled. Please wait before sending another.*C
+AfkPassRuledesc",Idle Monthly Pass global rules (single line)*<
+AfkPassRule	plan_name" Immortal Path Light Monthly Pass*�
+AfkPassRuledesc"�90-Day Immortal Path Quarterly Pass (saves 120 Spirit Stones vs. 3 Monthly Passes; shares the 180-day stack cap; grants Star-Lock Guarantee Talisman x3 + Exclusive Quarterly Avatar Frame once)*8
+AfkPassRule	plan_name"Immortal Path Quarterly Pass*f
+AppearanceRuledesc"LCharacter appearance switch and 1-hour free trial global rules (single line)*<
+AppearanceSeriescompletion_badge_name"Lantern Keepers*�
+AppearanceSeriesdesc"pBetween the noodle shop in Guiyuan City and Moon-Tide Bay ferry, a lantern always stays lit late into the night.*�
+AppearanceSeriesepilogue_body"�In the Lantern Courtyard after the rain stops, water from the eaves drips down the bamboo trough onto the bluestone slabs. A-He sets three steaming coarse-porcelain bowls on the wooden table, adds an extra half-spoon of chili oil for Tingyun, and moves the saucer of chopped scallions out of Tingyu's reach.\n\nTingyun leans his freshly wiped red-tassel spear against the pillar and laughs, "Ferry work ended early today—no need to pay the fare in noodle broth anymore." Tingyu pulls a neatly folded new ferry ticket from a bamboo tube and gently presses it beside her bowl. "I didn't give this one away. Once the wind dies down, let's go to Bajing Island to watch the birds together."\n\nA-He turns up the courtyard lantern a little brighter and, for once, doesn't rush to clear the dishes, sitting down to lift his own bowl. "Deal. Remember to call me to lock the gate before we head out."*A
+AppearanceSeriesepilogue_title"Three Bowls by Lanternlight*5
+AppearanceSeriesname"Lantern Courtyard Friends*D
+AppearanceSeriescompletion_badge_name"Three Spirits in Accord*�
+AppearanceSeriesdesc"rFrostblade, Crimson Talisman, and Azure Wave—three spiritual arts born of Xuanming, each guarding its own realm.*�
+AppearanceSeriesepilogue_body"�Morning mist rises over the training stage on Baxian Island. The ice sword lays down three feet of frost first, and a crimson talisman follows right behind, blooming into a ring of warm flame that turns the chill on the stone into fine vapor.\n\nThe Azure-Wave Scholar folds his fan and waves away the lingering mist in midair, offering a gentle critique: "The frost strikes too straight, and the fire rushes too fast. Yet sparring side by side, you cover each other's flaws nicely."\n\nThe Fire-Talisman Youth grins and puts away his cinnabar brush, while the Ice-Sword Maiden sheathes her blade, leaving only one line: "Tomorrow at dawn, another bout."*D
+AppearanceSeriesepilogue_title"Trial of Frost, Fire, and Wave*/
+AppearanceSeriesname"Frost, Flame & Tide*F
+AppearanceSeriescompletion_badge_name"Pure Tone & Healing Grove*}
+AppearanceSeriesdesc"aLotus mends the wounded, zither cleanses the dust—guarding a corner of peace in troubled times.*�
+AppearanceSeriesepilogue_body"�Freshly picked lotus hearts have just finished drying in the backyard of the Guiyuan City apothecary, and the Heavenly-Tone Maiden sits under the eaves with her jade zither to tune the strings. Clear overtones drift out, making even the sparrows dozing under the roof tilt their heads to listen.\n\nFinishing the last packet of calming powder, the Lotus Healer hands over a cup of warm tea. "Those injured travelers brought in earlier were restless at heart. That tune of yours worked better than half a dose of my herbal brew."\n\nThe Heavenly-Tone Maiden smiles and nods lightly. "Then whenever you decoct medicine, I'll play two extra pieces under the porch—call it payment for your tea."*D
+AppearanceSeriesepilogue_title"Zither by the Lotus Apothecary*.
+AppearanceSeriesname"Clear-Tone Healers*;
+AttributeAllocRatiodesc"Full STR: +100% Physical DMG*A
+AttributeAllocRatiodesc""Pojun Full STR: +125% Physical DMG*A
+AttributeAllocRatiodesc""Full SPI: +100% Magic DMG, +50% MP*J
+AttributeAllocRatiodesc"+Xuanxiao Full SPI: +125% Magic DMG, +50% MP*2
+AttributeAllocRatiodesc"Full AGI: +100% SPD*:
+AttributeAllocRatiodesc"Zhufeng Full AGI: +125% SPD*;
+AttributeAllocRatiodesc"Full CON: +200% HP, +80% DEF*C
+AttributeAllocRatiodesc"$Danxin Full CON: +250% HP, +100% DEF*Y
+AttributeAutoPlandesc"<General: 4 STR / 1 CON for balanced damage and survivability*~
+AttributeAutoPlandesc"aPet General: Prioritize STR, then CON, then AGI (Core Pets use basic attacks only; no SPI needed)*U
+AttributeAutoPlandesc"8Pojun: 4 STR / 1 CON for physical DPS with survivability*U
+AttributeAutoPlandesc"8Xuanxiao: 4 SPI / 1 CON for magic DPS with survivability*`
+AttributeAutoPlandesc"CDanxin: 2 SPI / 2 CON / 1 AGI for healing, survival, and turn order*s
+AttributeAutoPlan)desc"VZhufeng: 3 AGI / 1 CON / 1 STR to seize first strike with balanced survival and damage*E
 AttributeDimensionedesc"'Vitality: Increases max HP and Defense.*&
 AttributeDimensionename"Vitality*G
 AttributeDimensionfdesc")Spirit: Increases max MP and Spell Power.*$
@@ -516,195 +558,142 @@ PVP 匹配��	论剑榜.��(全服排行 · 同分先达到者在前��
 AttributePoolname"Attribute Points*a
 AttributePooldesc"HPets gain 5 points per level for Vitality, Spirit, Strength, or Agility.*-
 AttributePoolname"Pet Attribute Points*0
-CharacterAppearancearchive_name"	陆照禾*�
-CharacterAppearancebiography_summary"�母亲在归元城开面铺，祖母膝盖疼，把留灯院的钥匙交给阿禾。金葫芦里装的是井水。他记得谁吃面不放葱，却老忘了自己也能开口求人。*L
-CharacterAppearancedesc"-金冠束发，葫芦傍身的青玉小道童*/
-CharacterAppearancename"金发带Q道童*)
-CharacterAppearancenickname"阿禾*�
+CharacterAppearancearchive_name"	Lu Zhaohe*�
+CharacterAppearancebiography_summary"�His mother runs a noodle shop in Guiyuan City, and his grandmother, troubled by aching knees, entrusted him with the key to Lantern Courtyard. His golden gourd holds nothing but well water. He remembers who prefers noodles without scallions, yet always forgets he can ask others for help too.*n
+CharacterAppearancedesc"OA green-jade young Daoist with a gold-crowned topknot and a gourd at his waist.*;
+CharacterAppearancename"Gold-Ribbon Chibi Daoist Boy*'
+CharacterAppearancenickname"A-He*�
 CharacterAppearance
-story_body"�屋顶又漏了。阿禾一手举着碗，一手还端着给巷口送的面。
-
-停云扶住门框：“你还要走？”
-
-他迟疑了一下：“能替我看一会儿院子吗？”
-
-她把第四只碗往左挪了半寸：“成。回来带葱。”*2
-CharacterAppearancestory_title"第四只碗*0
-CharacterAppearancearchive_name"	霜见雪*�
-CharacterAppearancebiography_summary"�出身北境玄霜剑阁，剑鞘上系着半截冻裂的旧流苏。性子清冷少言，练剑从不避风雪，却会悄悄把演武台边结冰的石阶扫净，免得旁人滑倒。*:
-CharacterAppearancedesc"寒霜凝刃，清冷出尘*+
-CharacterAppearancename"冰剑少女*�
+story_body"�The roof is leaking again. A-He holds a bowl in one hand while carrying noodles meant for the alley entrance in the other.\n\nTingyun steadies the doorframe. "Still heading out?"\n\nHe hesitates for a moment. "Could you watch the courtyard for a bit?"\n\nShe slides the fourth bowl half an inch to the left. "Sure. Bring back scallions."*5
+CharacterAppearancestory_title"The Fourth Bowl*5
+CharacterAppearancearchive_name"Shuang Jianxue*�
+CharacterAppearancebiography_summary"�Hailing from the Northern Mystic Frost Sword Pavilion, she wears half a frost-cracked old tassel tied to her scabbard. Cool and sparing of words, she never shuns wind or snow during sword practice—yet quietly sweeps the icy stone steps beside the sparring platform so others won't slip.*V
+CharacterAppearancedesc"7Frost-forged blade, aloof and untainted by mortal dust.*0
+CharacterAppearancename"Frostblade Maiden*�
 CharacterAppearance
-story_body"�卯时的演武台结着一层薄霜，霜见雪收剑归鞘，顺手抄起廊角那把秃头竹帚。
-
-许炽揉着眼走上石阶：“你每日练完剑，还要替杂役扫地？”
-
-她头也不抬，把最后一道暗冰扫进排水沟：“昨日你踩滑，险些撞翻沈澄的茶壶。”
-
-许炽噎了一下，抓起火符烘暖石面：“那明日我早来半刻，烤干了省得你扫。”她停了停帚：“别把青石烤裂。”*2
-CharacterAppearancestory_title"霜阶扫雪*-
-CharacterAppearancearchive_name"许炽*�
-CharacterAppearancebiography_summary"�归元城南朱砂坊的学徒，衣袖总沾着洗不净的红墨。画符讲究一气呵成，常因性子太急烧焦符角，偏偏烤栗子与暖炉火候拿捏得极准。*:
-CharacterAppearancedesc"朱砂赤符，烈焰破邪*+
-CharacterAppearancename"火符少年*)
-CharacterAppearancenickname"小炽*�
+story_body"�A thin layer of frost coats the training stage at dawn. Shuang Jianxue sheathes her sword and picks up the worn bamboo broom in the corner of the veranda.\n\nXu Chi rubs his eyes as he climbs the stone steps. "You sweep for the choresmen every day after sword practice?"\n\nWithout looking up, she sweeps the last patch of black ice into the drain. "Yesterday you slipped and nearly knocked over Shen Cheng's teapot."\n\nXu Chi chokes slightly, grabs a fire talisman, and warms the flagstones. "Then tomorrow I'll come half a quarter-hour early and dry it so you don't have to sweep." She pauses her broom. "Don't crack the bluestone."*:
+CharacterAppearancestory_title"Sweeping Frost Steps*-
+CharacterAppearancearchive_name"Xu Chi*�
+CharacterAppearancebiography_summary"�An apprentice from South Guiyuan's Cinnabar Workshop whose sleeves are forever stained with red ink that won't wash out. Drawing talismans demands one unbroken breath, so his impatience often scorches the paper's corners—yet he controls the heat for roasting chestnuts and warming braziers with uncanny precision.*Z
+CharacterAppearancedesc";Cinnabar crimson talismans, blazing flames to shatter evil.*2
+CharacterAppearancename"Fire-Talisman Youth*-
+CharacterAppearancenickname"
+Little Chi*�
 CharacterAppearance
-story_body"�案头摞着半尺画废的赤符，边缘全卷着焦黑的边。许炽盯着最后一笔叹气：“又收不住火。”
-
-沈澄递过一碗放凉的井水：“你下笔只想着破邪，没留半寸回旋的余地。”
-
-许炽蘸了点墨，重新压稳腕力，这一回朱砂顺着黄纸一气贯通，符尾只腾起一缕温热的细烟。
-
-他咧嘴笑起来，转身把废符拢进小炉：“不白费，正好留着给你们烤一兜糖栗子。”*2
-CharacterAppearancestory_title"焦边朱砂*0
-CharacterAppearancearchive_name"	苏青莲*�
-CharacterAppearancebiography_summary"�归元城西药庐的掌勺医者，案头常年养着一钵清露青莲。诊脉细心、记性极好，谁怕苦药、谁爱忘按时换敷，她都在药包绳结上打了暗记。*:
-CharacterAppearancedesc"青莲济世，妙手回春*+
-CharacterAppearancename"莲花医者*�
+story_body"�Half a foot of ruined crimson talismans lies stacked on the desk, all curled with charred edges. Xu Chi stares at his final stroke and sighs. "Couldn't rein in the fire again."\n\nShen Cheng passes him a bowl of cooled well water. "You write only thinking of shattering evil, leaving not half an inch of room to turn."\n\nXu Chi dips a bit of ink and steadies his wrist. This time the cinnabar flows smoothly across the yellow paper in one breath, leaving only a wisp of warm smoke at the tail.\n\nHe breaks into a grin and sweeps the scrap talismans into a small brazier. "Not a waste—just right for roasting a pouch of sweet chestnuts for you all."*7
+CharacterAppearancestory_title"Scorched Cinnabar*2
+CharacterAppearancearchive_name"Su Qinglian*�
+CharacterAppearancebiography_summary"�Chief apothecary of the West Guiyuan Herb Cottage, keeping a bowl of dewy blue lotus on her desk year-round. Attentive at pulse-taking and sharp of memory, she ties secret knots on every medicine packet to mark who dreads bitter brews and who forgets to change poultices on time.*\
+CharacterAppearancedesc"=Azure lotus healing the world, gentle hands restoring spring.*+
+CharacterAppearancename"Lotus Healer*�
 CharacterAppearance
-story_body"�暮色沉下来，药庐最后一位扭伤脚踝的脚夫刚被送出门。苏青莲解开围裙，顺手往桌上多放了一颗话梅。
-
-林知音抱着瑶琴凑过来：“这副安神散怎么系了两道活结？”
-
-“那位阿婆眼神不好，摸见双结便知是睡前那一包。”苏青莲吹熄药炉余火，“单结的才是晨起喝的。”
-
-林知音替她拢起晒干的莲心：“难怪街坊都说，你开的药还没入口，心就先安了一半。”*2
-CharacterAppearancestory_title"药包双结*0
-CharacterAppearancearchive_name"	林知音*�
-CharacterAppearancebiography_summary"�游历九州的抚琴弟子，随身一床七弦松木瑶琴。不爱在酒楼高台炫技，更常坐到城西药庐的竹廊下试弦，说是檐风与药香最衬清越泛音。*:
-CharacterAppearancedesc"瑶琴仙乐，清音涤尘*+
-CharacterAppearancename"天音少女*�
+story_body"�Dusk settles as the last porter with a sprained ankle leaves the apothecary. Su Qinglian unties her apron and slips an extra preserved plum onto the table.\n\nLin Zhiyin leans over with her zither. "Why does this calming powder packet have two slipknots?"\n\n"That granny's eyesight is poor—feeling two knots tells her it's the bedtime dose," Su Qinglian says, blowing out the embers in the stove. "The single-knot ones are for morning."\n\nLin Zhiyin helps gather the dried lotus hearts. "No wonder the neighbors say your medicine calms the heart before a single sip."*9
+CharacterAppearancestory_title"Twin-Knotted Remedy*1
+CharacterAppearancearchive_name"
+Lin Zhiyin*�
+CharacterAppearancebiography_summary"�A wandering zither disciple traveling the Nine Provinces with a seven-stringed pinewood zither. Caring little for showing off on lofty tavern stages, she prefers testing her strings beneath the bamboo corridor of the West Herb Cottage, saying eaves wind and herbal fragrance best suit clear overtones.*Z
+CharacterAppearancedesc";Immortal zither melodies, pure notes cleansing mortal dust.*6
+CharacterAppearancename"Celestial Zither Maiden*�
 CharacterAppearance
-story_body"�夏雨初歇，琴弦受潮略松。林知音坐在药庐长廊下，一寸一寸调着徽位，拨出三声散音。
-
-里屋正熬药的苏青莲探出头：“方才那段慢了一拍，是换了新弦？”
-
-“不是新弦。”林知音指尖轻按七徽，看向檐下避雨的一排灰雀，“雨声太急，我放慢些，免得把它们惊飞。”
-
-廊外水珠顺着瓦当落进青莲钵，正好接上她下一记清脆的泛音。*2
-CharacterAppearancestory_title"廊下试弦*0
-CharacterAppearancearchive_name"	桑听雨*�
-CharacterAppearancebiography_summary"�月汐湾竹器人家的女儿，想去八景岛画潮汐鸟谱。家里早备好行李，她却把船票让给了别人。竹筒里还留着旧票角，和一张没落过笔的纸。*:
-CharacterAppearancedesc"青竹穿云，百步穿杨*+
-CharacterAppearancename"竹弓少女*�
+story_body"�Summer rain has just ceased, leaving the zither strings slightly slack from the damp. Sitting along the apothecary veranda, Lin Zhiyin adjusts each stud inch by inch and plucks three open notes.\n\nSimmering herbs inside, Su Qinglian pokes her head out. "That passage ran a beat slow—did you restring it?"\n\n"Not new strings." Lin Zhiyin presses lightly on the seventh stud, glancing toward a row of sparrows sheltering under the eaves. "The rain was heavy, so I slowed down to keep from startling them away."\n\nDrops fall from the roof tiles into a celadon lotus basin outside, catching her next crisp harmonic right on beat.*G
+CharacterAppearancestory_title"!Testing Strings Beneath the Eaves*2
+CharacterAppearancearchive_name"Sang Tingyu*�
+CharacterAppearancebiography_summary"�Daughter of a bamboo-craft family in Moon-Tide Bay who longed to visit Eight-View Island to sketch a tidal bird atlas. Her family packed her bags early, yet she gave her boat ticket away to someone else. Inside her bamboo tube remain the torn ticket stub and a blank sheet untouched by ink.*c
+CharacterAppearancedesc"DGreen bamboo piercing clouds, hitting the mark from a hundred paces.*0
+CharacterAppearancename"Bamboo-Bow Maiden*�
 CharacterAppearance
-story_body"�阿禾调好了青色：“岛上的鸟脚也是青的吗？”
-
-听雨看看他摊开的画纸：“岸边这只青。岛上的……替我空一页吧。”
-
-饭后她独自走到渡口，问船家，一个人带行李该坐哪一边。*;
-CharacterAppearancestory_title"没有画的那一页*0
-CharacterAppearance	archive_name"	祝停云*�
-CharacterAppearance	biography_summary"�月汐湾摆渡人家的女儿。父亲掌舵，母亲修船，她把旧船绳编进枪穗，想挣来修船的钱，也想堂堂正正赢一场。败局册里记给自己的问题，字总是特别小。*:
-CharacterAppearance	desc"红缨长枪，飒爽凌云*+
-CharacterAppearance	name"赤枪少女*�
+story_body"�A-He finishes mixing his green pigment. "Are the birds' feet on the island green too?"\n\nTingyu glances at his spread-out sketch paper. "This one by the shore is green. As for the island... leave a blank page for me."\n\nAfter dinner, she walks to the ferry dock alone and asks the boatman which side a single traveler with luggage should sit on.*8
+CharacterAppearancestory_title"The Unpainted Page*2
+CharacterAppearance	archive_name"Zhu Tingyun*�
+CharacterAppearance	biography_summary"�Daughter of ferryfolk from Moon-Tide Bay. Her father steers and her mother mends boats; she wove old mooring rope into her spear tassel, hoping to earn money for repairs and win a match fair and square. The questions she jots down for herself in her defeat ledger are always written in tiny script.*Y
+CharacterAppearance	desc":Red-tasseled spear, fearless and soaring above the clouds.*3
+CharacterAppearance	name"Crimson-Spear Maiden*�
 CharacterAppearance	
-story_body"�她连输三场回院，枪穗往砚台里滴水。
-
-沈澄写“惜败”，她说：“去掉惜字。”
-
-自己把“对手拖”划成“我又急了”。
-
-吃到半碗面，她拿筷子比了两步：“什么时候该等？”
-
-他抬眼：“昨天谁说我纸上谈兵？”
-
-“今天纸赢了。你讲。”*8
-CharacterAppearance	story_title"纸也赢过一回*-
+story_body"�She returns to the courtyard after three straight losses, water dripping from her spear tassel into the inkstone.\n\nShen Cheng writes "Narrow defeat." She says, "Cross out 'narrow.'"\n\nShe alters "opponent stalled" to "I rushed again."\n\nHalfway through her noodles, she taps two footwork steps with her chopsticks. "When should I wait?"\n\nHe looks up. "Who called me an armchair strategist yesterday?"\n\n"Today the paper won. Explain."*8
+CharacterAppearance	story_title"Paper Won Once Too*1
 CharacterAppearance
-archive_name"沈澄*�
+archive_name"
+Shen Cheng*�
 CharacterAppearance
-biography_summary"�常驻八景岛与归元城之间的沧澜院书生，一柄素面折扇能引水势也能记战局。待人温和有礼，爱把各家招式的破绽抄进袖珍册页，却最怕别人在茶凉前催他下棋。*:
+biography_summary"�A scholar of Canglan Courtyard commuting between Eight-View Island and Guiyuan City, whose plain folding fan can both channel water currents and record battle formations. Gentle and courteous, he loves jotting down openings in every school's techniques into pocket notebooks—yet dreads nothing more than someone rushing his chess move before the tea cools.*a
 CharacterAppearance
-desc"沧澜化龙，文武兼修*+
+desc"BAzure waves turning into dragons, mastering both letters and arms.*3
 CharacterAppearance
-name"水龙书生*�
+name"Water-Dragon Scholar*�
 CharacterAppearance
 
-story_body"�八景岛石亭风大，沈澄拿镇纸压住刚画好的阵势图，顺手替对面续了半盏清茶。
-
-霜见雪瞄了一眼图上密密麻麻的批注：“你连许炽收势慢半息都记下来了？”
-
-“好记性不如烂笔头。”沈澄合扇轻敲掌心，“昨日在归元城留灯院，祝姑娘拿筷子比步法，倒让我又看清两处变招。”
-
-亭外水汽漫过栏杆，他端起茶盏浅啜一口：“趁热喝吧，茶凉了，棋局就不好看了。”*2
+story_body"�Wind blows briskly across the stone pavilion on Bajing Island. Shen Cheng anchors his freshly drawn formation chart with a paperweight and refills half a cup of clear tea for his companion.\n\nShuang Jianxue eyes the dense annotations on the map. "You even noted that Xu Chi's follow-through lags by half a breath?"\n\n"A sharp memory fades beside a dull brush." Shen Cheng closes his fan and taps his palm lightly. "Yesterday in Guiyuan City's Lantern Courtyard, watching Miss Zhu trace steps with chopsticks showed me two more counter-shifts."\n\nMist drifts over the pavilion railing as he lifts his cup for a sip. "Drink while it's hot—once the tea cools, the board loses its charm."*;
 CharacterAppearance
-story_title"半盏未凉*-
-CharacterAppearancearchive_name"星璇*�
-CharacterAppearancebiography_summary"�观星台守阵人，袖中星盘刻满五行生克轨迹。不以重金易道，唯认破阵历练之实；凡在五行试炼志积满十八枚战法印者，方得她亲授观星同游之约。*�
-CharacterAppearancedesc"m星图流转，破阵问道；五行试炼志永久战法印达 18 枚解锁的零属性玩法专属形象。*+
-CharacterAppearancename"星阵宗师*�
+story_title"Half a Cup Still Warm*/
+CharacterAppearancearchive_name"Xingxuan*�
+CharacterAppearancebiography_summary"�Guardian of the Stargazing Terrace, whose sleeved astrolabe is etched with the cycles of Five Elements generation and restraint. Never trading the Dao for gold, she honors only proven mastery through breaking arrays; only those who gather all eighteen Battle Formation Seals in the Five Elements Trial Journal earn her invitation to walk beneath the stars together.*�
+CharacterAppearancedesc"�Star charts revolving, breaking formations to seek the Dao; an exclusive zero-stat gameplay appearance unlocked with 18 permanent Tactical Seals in the Five Elements Trial Journal.*7
+CharacterAppearancename"Astral Array Grandmaster*�
 CharacterAppearance
-story_body"�观星台夜露微凉，星璇俯身拨正铜盘上最后一枚星子，抬眸望向石阶尽头。
-
-“破阵、御障、回春、易势——十八枚战法印，倒真叫你一枚不落地集齐了。”
-
-她合上星图卷轴，并未赠出半件神兵，只将一枚素净的玉星挂回腰间：“阵法在心，不在器物。这一路你走过的每一局，自己已是最好的凭据。”
-
-星盘轻转半圈，檐外星河倒映在台面水镜中：“既已过关，今夜归元城的风，便由你换副模样去看看。”*2
-CharacterAppearancestory_title"十八星印*Y
-CosmeticShowcaseacquire_hint"5百宝阁购「排面装饰券」解锁（80灵石）*�
-CosmeticShowcasedesc"r纯视觉脚底阵纹：进战后全场展示金行八卦辉光，敌我与全服观战可见，零数值加成。*.
-CosmeticShowcasename"金芒八卦阵纹*Y
-CosmeticShowcaseacquire_hint"5百宝阁购「排面装饰券」解锁（80灵石）*�
-CosmeticShowcasedesc"r纯视觉脚底阵纹：进战后全场展示木行青莲流纹，敌我与全服观战可见，零数值加成。*.
-CosmeticShowcasename"青灵生息阵纹*Y
-CosmeticShowcaseacquire_hint"5百宝阁购「排面装饰券」解锁（80灵石）*�
-CosmeticShowcasedesc"r纯视觉脚底阵纹：进战后全场展示水行沧澜波纹，敌我与全服观战可见，零数值加成。*.
-CosmeticShowcasename"玄澜潮涌阵纹*Y
-CosmeticShowcaseacquire_hint"5百宝阁购「排面装饰券」解锁（80灵石）*�
-CosmeticShowcasedesc"r纯视觉脚底阵纹：进战后全场展示火行赤焰印纹，敌我与全服观战可见，零数值加成。*.
-CosmeticShowcasename"赤霄焚天阵纹*Y
-CosmeticShowcaseacquire_hint"5百宝阁购「排面装饰券」解锁（80灵石）*�
-CosmeticShowcasedesc"r纯视觉脚底阵纹：进战后全场展示土行山岳玄纹，敌我与全服观战可见，零数值加成。*.
-CosmeticShowcasename"厚土镇岳阵纹*Y
-CosmeticShowcaseacquire_hint"5百宝阁购「排面装饰券」解锁（80灵石）*�
-CosmeticShowcasedesc"{纯视觉入场与胜利演出横幅：在生死擂、论剑会武与问道赛登场及制胜时展示，零数值加成。*+
-CosmeticShowcasename"青锋破阵旗*Y
-CosmeticShowcaseacquire_hint"5百宝阁购「排面装饰券」解锁（80灵石）*�
-CosmeticShowcasedesc"o纯视觉入场与胜利演出横幅：丹砂朱红将旗演出，兼容全服观战视角，零数值加成。*+
-CosmeticShowcasename"丹砂点将旌*Y
-CosmeticShowcaseacquire_hint"5百宝阁购「排面装饰券」解锁（80灵石）*�
-CosmeticShowcasedesc"o纯视觉入场与胜利演出横幅：星纹紫微礼幡演出，兼容全服观战视角，零数值加成。*+
-CosmeticShowcasename"紫微问鼎幡*Y
-CosmeticShowcase	acquire_hint"5百宝阁购「排面装饰券」解锁（80灵石）*�
-CosmeticShowcase	desc"r纯视觉聊天气泡：世界、帮会与私聊发言呈现青竹宣纸底纹，由服务端权威校验透传。*.
-CosmeticShowcase	name"竹影清笺气泡*Y
+story_body"�Night dew cools the Stargazing Terrace. Xingxuan leans over to set the final star piece onto the bronze astrolabe, then lifts her gaze toward the top of the stone steps.\n\n"Breaking arrays, guarding barriers, mending wounds, shifting tides—eighteen Tactical Seals, and you truly gathered every single one."\n\nShe rolls up the star chart without bestowing a divine weapon, hanging only a plain jade star back at her waist. "Formations live in the mind, not in artifacts. Every board you walked along the way is already your finest proof."\n\nThe astrolabe turns half a circle as the night river reflects across the water mirror on the terrace. "Since you have passed the trial, tonight's breeze in Guiyuan City is yours to see in a new guise."*9
+CharacterAppearancestory_title"Eighteen Star Seals*o
+CosmeticShowcaseacquire_hint"KUnlock with a Prestige Decor Voucher from Curio Pavilion (80 Spirit Stones)*�
+CosmeticShowcasedesc"�Purely visual footstep sigil: displays Metal-element Bagua radiance in battle, visible to allies, foes, and cross-server spectators. Zero stat bonuses.*.
+CosmeticShowcasename"Golden Bagua Sigil*o
+CosmeticShowcaseacquire_hint"KUnlock with a Prestige Decor Voucher from Curio Pavilion (80 Spirit Stones)*�
+CosmeticShowcasedesc"�Purely visual footstep sigil: displays Wood-element azure lotus patterns in battle, visible to allies, foes, and cross-server spectators. Zero stat bonuses.*0
+CosmeticShowcasename"Verdant Spirit Sigil*o
+CosmeticShowcaseacquire_hint"KUnlock with a Prestige Decor Voucher from Curio Pavilion (80 Spirit Stones)*�
+CosmeticShowcasedesc"�Purely visual footstep sigil: displays Water-element surging wave patterns in battle, visible to allies, foes, and cross-server spectators. Zero stat bonuses.*,
+CosmeticShowcasename"Azure Tide Sigil*o
+CosmeticShowcaseacquire_hint"KUnlock with a Prestige Decor Voucher from Curio Pavilion (80 Spirit Stones)*�
+CosmeticShowcasedesc"�Purely visual footstep sigil: displays Fire-element crimson flame patterns in battle, visible to allies, foes, and cross-server spectators. Zero stat bonuses.*/
+CosmeticShowcasename"Crimson Flame Sigil*o
+CosmeticShowcaseacquire_hint"KUnlock with a Prestige Decor Voucher from Curio Pavilion (80 Spirit Stones)*�
+CosmeticShowcasedesc"�Purely visual footstep sigil: displays Earth-element mountain patterns in battle, visible to allies, foes, and cross-server spectators. Zero stat bonuses.*,
+CosmeticShowcasename"Terra Peak Sigil*o
+CosmeticShowcaseacquire_hint"KUnlock with a Prestige Decor Voucher from Curio Pavilion (80 Spirit Stones)*�
+CosmeticShowcasedesc"�Purely visual entry and victory banner: showcased on arrival and victory in Duel Arena, Ranked Duel, and Dao Tournament. Zero stat bonuses.*.
+CosmeticShowcasename"Azure Blade Banner*o
+CosmeticShowcaseacquire_hint"KUnlock with a Prestige Decor Voucher from Curio Pavilion (80 Spirit Stones)*�
+CosmeticShowcasedesc"�Purely visual entry and victory banner: cinnabar-vermilion commander standard, compatible with cross-server spectator views. Zero stat bonuses.*-
+CosmeticShowcasename"Cinnabar War Flag*o
+CosmeticShowcaseacquire_hint"KUnlock with a Prestige Decor Voucher from Curio Pavilion (80 Spirit Stones)*�
+CosmeticShowcasedesc"�Purely visual entry and victory banner: Ziwei star-patterned ceremonial standard, compatible with cross-server spectator views. Zero stat bonuses.*/
+CosmeticShowcasename"Ziwei Apex Standard*o
+CosmeticShowcase	acquire_hint"KUnlock with a Prestige Decor Voucher from Curio Pavilion (80 Spirit Stones)*�
+CosmeticShowcase	desc"xPurely visual chat bubble: displays green bamboo rice-paper texture in World, Guild, and Whisper chats, server-verified.*/
+CosmeticShowcase	name"Bamboo Paper Bubble*o
 CosmeticShowcase
-acquire_hint"5百宝阁购「排面装饰券」解锁（80灵石）*�
+acquire_hint"KUnlock with a Prestige Decor Voucher from Curio Pavilion (80 Spirit Stones)*�
 CosmeticShowcase
-desc"r纯视觉聊天气泡：世界、帮会与私聊发言呈现鎏金卷云边饰，由服务端权威校验透传。*.
+desc"qPurely visual chat bubble: displays gilded cloud-scroll trim in World, Guild, and Whisper chats, server-verified.*/
 CosmeticShowcase
-name"鎏金云纹气泡*Y
-CosmeticShowcaseacquire_hint"5百宝阁购「排面装饰券」解锁（80灵石）*�
-CosmeticShowcasedesc"l纯视觉分享卡片底纹：在聊天发送 #TJC 约战帖与 #PUZ 残局卡时呈现墨韵宣纸帖面。*1
-CosmeticShowcasename"墨韵宣纸战报帖*Y
-CosmeticShowcaseacquire_hint"5百宝阁购「排面装饰券」解锁（80灵石）*�
-CosmeticShowcasedesc"l纯视觉分享卡片底纹：在聊天发送 #TJC 约战帖与 #PUZ 残局卡时呈现赤金卷轴帖面。*1
-CosmeticShowcasename"赤金卷轴战报帖*K
-CosmeticShowcaseacquire_hint"'留灯院创始支持者典藏包限定*
-CosmeticShowcasedesc"c创始支持者纪念脚底阵纹：星河初启纯视觉特效，零数值加成，永久收藏。*.
-CosmeticShowcasename"星河初启阵纹*#
+name"Gilded Cloud Bubble*o
+CosmeticShowcaseacquire_hint"KUnlock with a Prestige Decor Voucher from Curio Pavilion (80 Spirit Stones)*�
+CosmeticShowcasedesc"�Purely visual share card style: displays ink-wash rice-paper styling when sending #TJC Duel Writs and #PUZ Tactical Puzzles in chat.*.
+CosmeticShowcasename"Ink-Wash Duel Card*o
+CosmeticShowcaseacquire_hint"KUnlock with a Prestige Decor Voucher from Curio Pavilion (80 Spirit Stones)*�
+CosmeticShowcasedesc"�Purely visual share card style: displays crimson-gold scroll styling when sending #TJC Duel Writs and #PUZ Tactical Puzzles in chat.*4
+CosmeticShowcasename"Crimson-Gold Scroll Card*]
+CosmeticShowcaseacquire_hint"9Exclusive to Lantern Courtyard Founder's Collector's Pack*�
+CosmeticShowcasedesc"pFounder's commemorative footstep sigil: pure visual Starry Dawn effect. Zero stat bonuses, permanent collection.*-
+CosmeticShowcasename"Starry Dawn Sigil*#
 EquipAffixQualityname"Mortal*!
 EquipAffixQualityname"Fine*%
 EquipAffixQualityname"Superior*!
 EquipAffixQualityname"Rare*&
-EquipAffixQualityname"	Exquisite*�
-EquipArtifactdescription"�正常动作主目标的首段物理伤害结算后，额外削减伤害20%的剩余合格护盾，不伤气血。每回合1次。*0
-EquipArtifactname"Formation Breaker Blade*�
-EquipArtifactdescription"�正常动作主目标的首段法术伤害结算后，额外削减伤害20%的剩余合格护盾，不伤气血。每回合1次。*1
-EquipArtifactname"Shadow Reflection Mirror*�
-EquipArtifactdescription"�正常动作主目标的主障碍被概率抵抗后，下一回合同类主目标命中增加6个百分点。每回合至多生成1份，每场2份。*'
-EquipArtifactname"Resonance Bell*�
-EquipArtifactdescription"x正常动作主目标气血不高于30%时，第一段即时治疗的施放修正增加12个百分点。每回合1次。**
-EquipArtifactname"Life-Mending Jade*�
-EquipArtifactdescription"o正常施放独立主动护盾时，仅主目标的新护盾容量修正增加12个百分点。每回合1次。**
-EquipArtifactname"Aegis Origin Seal*�
-EquipArtifactdescription"r前两回合首次将扣气血的敌方直接伤害减少20%，最多减免入战最大气血的6%。每场1次。*)
-EquipArtifactname"Heartguard Pearl*�
-EquipArtifactdescription"y实际执行普通防御后，回复入战最大法力的5%，按缺口封顶。每回合1次，每场实际回复3次。*,
-EquipArtifactname"Spirit-Return Gourd*�
-EquipArtifactdescription"�首次受到敌方正常动作的合法硬控制判定时，该次抵抗增加8个百分点，进入判定即消费。每回合1次，每场2次。*,
+EquipAffixQualityname"	Exquisite*�
+EquipArtifactdescription"�After a normal action's first Physical DMG hit on the primary target resolves, additionally reduces eligible remaining Shield by 20% of that damage without hurting HP. Once per turn.*0
+EquipArtifactname"Formation Breaker Blade*�
+EquipArtifactdescription"�After a normal action's first Magic DMG hit on the primary target resolves, additionally reduces eligible remaining Shield by 20% of that damage without hurting HP. Once per turn.*1
+EquipArtifactname"Shadow Reflection Mirror*�
+EquipArtifactdescription"�When a normal action's primary control effect on the primary target is resisted by chance, gain +6 percentage points Hit Rate for the same primary-target category next turn. Generates at most 1 stack per turn, up to 2 per battle.*'
+EquipArtifactname"Resonance Bell*�
+EquipArtifactdescription"�When a normal action's primary target has 30% HP or less, the cast modifier of the first instant heal increases by 12 percentage points. Once per turn.**
+EquipArtifactname"Life-Mending Jade*�
+EquipArtifactdescription"�When casting a standalone active Shield normally, the new Shield capacity modifier for the primary target only increases by 12 percentage points. Once per turn.**
+EquipArtifactname"Aegis Origin Seal*�
+EquipArtifactdescription"�In the first 2 turns, reduces the first enemy direct damage that would deduct HP by 20%, up to 6% of Max HP upon entering battle. Once per battle.*)
+EquipArtifactname"Heartguard Pearl*�
+EquipArtifactdescription"�After executing a basic Defend, restores 5% of Max MP upon entering battle, capped by missing MP. Once per turn, up to 3 actual restores per battle.*,
+EquipArtifactname"Spirit-Return Gourd*�
+EquipArtifactdescription"�The first time you face a valid hard-control check from an enemy's normal action, gain +8 percentage points Resistance for that check (consumed upon check). Once per turn, up to 2 times per battle.*,
 EquipArtifactname"Clear-Mind Talisman* 
 EquipAttributename"Attack*"
 EquipAttributename"Accuracy*"
@@ -721,18 +710,18 @@ story_body"�观星台夜露微凉，星璇俯身拨正铜盘上最后一枚星�
 EquipAttributename"Physical Crit Rate*)
 EquipAttributename"Spell Crit Rate*-
 EquipAttributename"Physical Combo Rate*&
-EquipAttributename"Counter Rate*#
-EquipAttributename"	反震率*,
-EquipAttributename"所有技能上升*/
-EquipAttributename"忽视所有抗异常*'
+EquipAttributename"Counter Rate*&
+EquipAttributename"Reflect Rate**
+EquipAttributename"All Skills Boost*/
+EquipAttributename"Ignore All Status RES*'
 EquipAttributename"Poison Resist*'
 EquipAttributename"Freeze Resist*&
 EquipAttributename"Sleep Resist*'
 EquipAttributename"Forget Resist*&
 EquipAttributename"Chaos Resist*+
 EquipAttributename"All Status Resist*#
-EquipAttributename"	抗法术*#
-EquipAttributename"	抗物理*(
+EquipAttributename"	Magic RES*&
+EquipAttributename"Physical RES*(
 EquipGemSocket�name"Attack Socket*+
 EquipGemSocket�name"Universal Socket*$
 EquipGemSocket�	name"	HP Socket*)
@@ -751,80 +740,83 @@ story_body"�观星台夜露微凉，星璇俯身拨正铜盘上最后一枚星�
 	EquipSlot	name"
 Talisman I* 
 	EquipSlot
-name"Talisman II*Z
-EquipV1Affixedescription";物理攻击增加8%，首发装备来源全身上限32%。*$
-EquipV1Affixename"物理攻击*Z
-EquipV1Affixfdescription";法术攻击增加8%，首发装备来源全身上限32%。*$
-EquipV1Affixfname"法术攻击*Z
-EquipV1Affixgdescription";施放治疗增加8%，首发装备来源全身上限32%。*$
-EquipV1Affixgname"施放治疗*Z
-EquipV1Affixhdescription";护盾容量增加8%，首发装备来源全身上限32%。*$
-EquipV1Affixhname"护盾容量*p
-EquipV1Affixidescription"Q封灵命中增加4个百分点，首发装备来源全身上限16个百分点。*$
-EquipV1Affixiname"封灵命中*p
-EquipV1Affixjdescription"Q封法命中增加4个百分点，首发装备来源全身上限16个百分点。*$
-EquipV1Affixjname"封法命中*p
-EquipV1Affixkdescription"Q封物命中增加4个百分点，首发装备来源全身上限16个百分点。*$
-EquipV1Affixkname"封物命中*p
-EquipV1Affixldescription"Q混乱命中增加4个百分点，首发装备来源全身上限16个百分点。*$
-EquipV1Affixlname"混乱命中*p
-EquipV1Affixmdescription"Q昏睡命中增加4个百分点，首发装备来源全身上限16个百分点。*$
-EquipV1Affixmname"昏睡命中*p
-EquipV1Affixndescription"Q冰冻命中增加4个百分点，首发装备来源全身上限16个百分点。*$
-EquipV1Affixnname"冰冻命中*p
-EquipV1Affixodescription"Q中毒命中增加4个百分点，首发装备来源全身上限16个百分点。*$
-EquipV1Affixoname"中毒命中*�
-EquipV1Affix�description"b物理直接伤害暴击概率增加2个百分点，首发装备来源全身上限8个百分点。*(
-EquipV1Affix�name"物理暴击率*�
-EquipV1Affix�description"b法术直接伤害暴击概率增加2个百分点，首发装备来源全身上限8个百分点。*(
-EquipV1Affix�name"法术暴击率*�
-EquipV1Affix�description"b物理攻击类别施法耗蓝减少3%，首发装备来源全身上限12%，零耗蓝仍为零。*+
-EquipV1Affix�name"物理攻击节用*�
-EquipV1Affix�description"b法术攻击类别施法耗蓝减少3%，首发装备来源全身上限12%，零耗蓝仍为零。*+
-EquipV1Affix�name"法术攻击节用*|
-EquipV1Affix�description"\治疗类别施法耗蓝减少3%，首发装备来源全身上限12%，零耗蓝仍为零。*%
-EquipV1Affix�name"治疗节用*|
-EquipV1Affix�description"\护盾类别施法耗蓝减少3%，首发装备来源全身上限12%，零耗蓝仍为零。*%
-EquipV1Affix�name"护盾节用*|
-EquipV1Affix�description"\封灵类别施法耗蓝减少3%，首发装备来源全身上限12%，零耗蓝仍为零。*%
-EquipV1Affix�name"封灵节用*|
-EquipV1Affix�description"\封法类别施法耗蓝减少3%，首发装备来源全身上限12%，零耗蓝仍为零。*%
-EquipV1Affix�name"封法节用*|
-EquipV1Affix�description"\封物类别施法耗蓝减少3%，首发装备来源全身上限12%，零耗蓝仍为零。*%
-EquipV1Affix�name"封物节用*|
-EquipV1Affix�description"\混乱类别施法耗蓝减少3%，首发装备来源全身上限12%，零耗蓝仍为零。*%
-EquipV1Affix�name"混乱节用*|
-EquipV1Affix�description"\昏睡类别施法耗蓝减少3%，首发装备来源全身上限12%，零耗蓝仍为零。*%
-EquipV1Affix�name"昏睡节用*|
-EquipV1Affix�description"\冰冻类别施法耗蓝减少3%，首发装备来源全身上限12%，零耗蓝仍为零。*%
-EquipV1Affix�name"冰冻节用*|
-EquipV1Affix�description"\毒系类别施法耗蓝减少3%，首发装备来源全身上限12%，零耗蓝仍为零。*%
-EquipV1Affix�name"毒系节用*�
-EquipV1Affix�description"b功能辅助类别施法耗蓝减少3%，首发装备来源全身上限12%，零耗蓝仍为零。*+
-EquipV1Affix�name"功能辅助节用*Z
-EquipV1Affix�description":最大气血增加4%，首发装备来源全身上限8%。*%
-EquipV1Affix�name"气血上限*T
-EquipV1Affix�description"4速度增加1%，首发装备来源全身上限2%。*
-EquipV1Affix�name"Speed*�
-EquipV1Affix�description"}物理伤害类型抗性增加3个百分点，首发装备来源全身上限6个百分点，仍受常驻减伤上限限制。*"
-EquipV1Affix�name"	抗物理*�
-EquipV1Affix�description"}法术伤害类型抗性增加3个百分点，首发装备来源全身上限6个百分点，仍受常驻减伤上限限制。*"
-EquipV1Affix�name"	抗法术*q
-EquipV1Affix�description"Q封灵抵抗增加8个百分点，首发装备来源全身上限16个百分点。*"
-EquipV1Affix�name"	抗封灵*q
-EquipV1Affix�description"Q封法抵抗增加8个百分点，首发装备来源全身上限16个百分点。*"
-EquipV1Affix�name"	抗封法*q
-EquipV1Affix�description"Q封物抵抗增加8个百分点，首发装备来源全身上限16个百分点。*"
-EquipV1Affix�name"	抗封物*q
-EquipV1Affix�description"Q混乱抵抗增加8个百分点，首发装备来源全身上限16个百分点。*%
-EquipV1Affix�name"Chaos Resist*q
-EquipV1Affix�description"Q昏睡抵抗增加8个百分点，首发装备来源全身上限16个百分点。*%
-EquipV1Affix�name"Sleep Resist*q
-EquipV1Affix�description"Q冰冻抵抗增加8个百分点，首发装备来源全身上限16个百分点。*&
-EquipV1Affix�name"Freeze Resist*q
-EquipV1Affix�description"Q中毒抵抗增加8个百分点，首发装备来源全身上限16个百分点。*&
-EquipV1Affix�name"Poison Resist*8
-FestivalBeastActivity�activity_name"瑞兽迎春*<
+name"Talisman II*_
+EquipV1Affixedescription"@Increases P.ATK by 8% (total cap from launch gear sources: 32%).*'
+EquipV1Affixename"Physical Attack*_
+EquipV1Affixfdescription"@Increases M.ATK by 8% (total cap from launch gear sources: 32%).*$
+EquipV1Affixfname"Spell Attack*f
+EquipV1Affixgdescription"GIncreases Healing Done by 8% (total cap from launch gear sources: 32%).*$
+EquipV1Affixgname"Healing Done*i
+EquipV1Affixhdescription"JIncreases Shield Capacity by 8% (total cap from launch gear sources: 32%).*"
+EquipV1Affixhname"
+Shield Cap*�
+EquipV1Affixidescription"lIncreases Spirit Seal Hit by 4 percentage points (total cap from launch gear sources: 16 percentage points).*'
+EquipV1Affixiname"Spirit Seal Hit*�
+EquipV1Affixjdescription"kIncreases Spell Seal Hit by 4 percentage points (total cap from launch gear sources: 16 percentage points).*&
+EquipV1Affixjname"Spell Seal Hit*�
+EquipV1Affixkdescription"nIncreases Physical Seal Hit by 4 percentage points (total cap from launch gear sources: 16 percentage points).*&
+EquipV1Affixkname"Phys. Seal Hit*�
+EquipV1Affixldescription"jIncreases Confusion Hit by 4 percentage points (total cap from launch gear sources: 16 percentage points).*!
+EquipV1Affixlname"	Chaos Hit*�
+EquipV1Affixmdescription"fIncreases Sleep Hit by 4 percentage points (total cap from launch gear sources: 16 percentage points).*!
+EquipV1Affixmname"	Sleep Hit*�
+EquipV1Affixndescription"gIncreases Freeze Hit by 4 percentage points (total cap from launch gear sources: 16 percentage points).*"
+EquipV1Affixnname"
+Freeze Hit*�
+EquipV1Affixodescription"gIncreases Poison Hit by 4 percentage points (total cap from launch gear sources: 16 percentage points).*"
+EquipV1Affixoname"
+Poison Hit*�
+EquipV1Affix�description"|Increases Physical direct-damage CRIT Rate by 2 percentage points (total cap from launch gear sources: 8 percentage points).*$
+EquipV1Affix�name"P.CRIT Rate*�
+EquipV1Affix�description"yIncreases Magic direct-damage CRIT Rate by 2 percentage points (total cap from launch gear sources: 8 percentage points).*$
+EquipV1Affix�name"M.CRIT Rate*�
+EquipV1Affix�description"hReduces MP cost of P.ATK skills by 3% (total cap from launch gear sources: 12%; 0-cost skills remain 0).*'
+EquipV1Affix�name"P.ATK MP Saver*�
+EquipV1Affix�description"hReduces MP cost of M.ATK skills by 3% (total cap from launch gear sources: 12%; 0-cost skills remain 0).*'
+EquipV1Affix�name"M.ATK MP Saver*�
+EquipV1Affix�description"jReduces MP cost of Healing skills by 3% (total cap from launch gear sources: 12%; 0-cost skills remain 0).*)
+EquipV1Affix�name"Healing MP Saver*�
+EquipV1Affix�description"iReduces MP cost of Shield skills by 3% (total cap from launch gear sources: 12%; 0-cost skills remain 0).*(
+EquipV1Affix�name"Shield MP Saver*�
+EquipV1Affix�description"nReduces MP cost of Spirit Seal skills by 3% (total cap from launch gear sources: 12%; 0-cost skills remain 0).*-
+EquipV1Affix�name"Spirit Seal MP Saver*�
+EquipV1Affix�description"mReduces MP cost of Spell Seal skills by 3% (total cap from launch gear sources: 12%; 0-cost skills remain 0).*,
+EquipV1Affix�name"Spell Seal MP Saver*�
+EquipV1Affix�description"pReduces MP cost of Physical Seal skills by 3% (total cap from launch gear sources: 12%; 0-cost skills remain 0).*/
+EquipV1Affix�name"Physical Seal MP Saver*�
+EquipV1Affix�description"lReduces MP cost of Confusion skills by 3% (total cap from launch gear sources: 12%; 0-cost skills remain 0).*+
+EquipV1Affix�name"Confusion MP Saver*�
+EquipV1Affix�description"hReduces MP cost of Sleep skills by 3% (total cap from launch gear sources: 12%; 0-cost skills remain 0).*'
+EquipV1Affix�name"Sleep MP Saver*�
+EquipV1Affix�description"iReduces MP cost of Freeze skills by 3% (total cap from launch gear sources: 12%; 0-cost skills remain 0).*(
+EquipV1Affix�name"Freeze MP Saver*�
+EquipV1Affix�description"iReduces MP cost of Poison skills by 3% (total cap from launch gear sources: 12%; 0-cost skills remain 0).*(
+EquipV1Affix�name"Poison MP Saver*�
+EquipV1Affix�description"jReduces MP cost of Support skills by 3% (total cap from launch gear sources: 12%; 0-cost skills remain 0).*)
+EquipV1Affix�name"Support MP Saver*`
+EquipV1Affix�description"@Increases Max HP by 4% (total cap from launch gear sources: 8%).*
+EquipV1Affix�name"Max HP*]
+EquipV1Affix�description"=Increases SPD by 1% (total cap from launch gear sources: 2%).*
+EquipV1Affix�name"Speed*�
+EquipV1Affix�description"�Increases Physical DMG Type RES by 3 percentage points (total cap from launch gear sources: 6 percentage points; still subject to permanent DMG reduction cap).*%
+EquipV1Affix�name"Physical RES*�
+EquipV1Affix�description"�Increases Magic DMG Type RES by 3 percentage points (total cap from launch gear sources: 6 percentage points; still subject to permanent DMG reduction cap).*"
+EquipV1Affix�name"	Magic RES*�
+EquipV1Affix�description"lIncreases Spirit Seal RES by 8 percentage points (total cap from launch gear sources: 16 percentage points).*(
+EquipV1Affix�name"Spirit Seal RES*�
+EquipV1Affix�description"kIncreases Spell Seal RES by 8 percentage points (total cap from launch gear sources: 16 percentage points).*'
+EquipV1Affix�name"Spell Seal RES*�
+EquipV1Affix�description"nIncreases Physical Seal RES by 8 percentage points (total cap from launch gear sources: 16 percentage points).**
+EquipV1Affix�name"Physical Seal RES*�
+EquipV1Affix�description"jIncreases Confusion RES by 8 percentage points (total cap from launch gear sources: 16 percentage points).*%
+EquipV1Affix�name"Chaos Resist*�
+EquipV1Affix�description"fIncreases Sleep RES by 8 percentage points (total cap from launch gear sources: 16 percentage points).*%
+EquipV1Affix�name"Sleep Resist*�
+EquipV1Affix�description"gIncreases Freeze RES by 8 percentage points (total cap from launch gear sources: 16 percentage points).*&
+EquipV1Affix�name"Freeze Resist*�
+EquipV1Affix�description"gIncreases Poison RES by 8 percentage points (total cap from launch gear sources: 16 percentage points).*&
+EquipV1Affix�name"Poison Resist*C
+FestivalBeastActivity�activity_name"Spring Auspicious Beast*<
 FestivalBeastActivity�	boss_name"Spring Fortune Beast*)
 GuildActivityname"Lantern Festival*-
 GuildActivityname"Mid-Autumn Gathering*)
@@ -846,314 +838,314 @@ Talisman I*
 	GuildShop�name"
 Unity Knot*,
 	GuildShop�name"Bound Artifact Rubbing*%
-	GuildShop�name"角色形象卡*"
-	GuildShop�name"天工秘墨*O
-GuildWarMilestonereward_preview"(重铸砂×2 + 银两×5000 + 帮贡×80*T
-GuildWarMilestonereward_preview"-悟道残页×4 + 重铸砂×3 + 银两×8000*Y
-GuildWarMilestonereward_preview"2悟道残页×6 + 灵兽口粮×20 + 银两×12000*V
-GuildWarMilestonereward_preview"/绝学残卷×1 + 悟道残页×8 + 帮贡×300*2
-Item�description"1级武器,提供伤害。*
-Item�name"新手木剑*3
-Item�description"20级武器,提供伤害。*
-Item�name"	青锋剑*3
-Item�description"40级武器,提供伤害。*
-Item�name"	寒铁剑*3
-Item�description"60级武器,提供伤害。*
-Item�name"	流云剑*3
-Item�description"80级武器,提供伤害。*
-Item�name"	惊雷剑*D
-Item�description",10级装备，提供本部位基础属性。*
-Item�name"	青铜剑*D
-Item�description",30级装备，提供本部位基础属性。*
-Item�name"	玄铁剑*D
-Item�description",50级装备，提供本部位基础属性。*
-Item�name"	龙纹剑*D
-Item�	description",70级装备，提供本部位基础属性。*
-Item�	name"	星陨剑*2
-Item�	description"1级帽子,提供防御。*
-Item�	name"	布头巾*3
-Item�	description"20级帽子,提供防御。*
-Item�	name"	青纱冠*3
-Item�	description"40级帽子,提供防御。*
-Item�	name"	寒铁盔*3
-Item�	description"60级帽子,提供防御。*
-Item�	name"	流云冠*3
-Item�	description"80级帽子,提供防御。*
-Item�	name"	惊雷冠*D
-Item�	description",10级装备，提供本部位基础属性。*
-Item�	name"	青纹冠*D
-Item�	description",30级装备，提供本部位基础属性。*
-Item�	name"	玄铁盔*D
-Item�	description",50级装备，提供本部位基础属性。*
-Item�	name"	龙纹盔*D
-Item�	description",70级装备，提供本部位基础属性。*
-Item�	name"	星陨冠*2
+	GuildShop�name"Appearance Card*"
+	GuildShop�name"Heavenly Ink*Y
+GuildWarMilestonereward_preview"2Reforge Sand x2 + Silver x5000 + Guild Contrib x80*]
+GuildWarMilestonereward_preview"6Enlightenment Page x4 + Reforge Sand x3 + Silver x8000*]
+GuildWarMilestonereward_preview"6Enlightenment Page x6 + Pet Ration x20 + Silver x12000*m
+GuildWarMilestonereward_preview"FSecret Manual Fragment x1 + Enlightenment Page x8 + Guild Contrib x300*7
+Item�description"Lv.1 Weapon. Grants Attack DMG.*$
+Item�name"Novice Wooden Sword*8
+Item�description" Lv.20 Weapon. Grants Attack DMG.*
+Item�name"Qingfeng Sword*8
+Item�description" Lv.40 Weapon. Grants Attack DMG.* 
+Item�name"Cold-Iron Sword*8
+Item�description" Lv.60 Weapon. Grants Attack DMG.*$
+Item�name"Flowing Cloud Sword*8
+Item�description" Lv.80 Weapon. Grants Attack DMG.*"
+Item�name"Thunderclap Sword*D
+Item�description",Lv.10 Gear. Grants base stats for this slot.*
+Item�name"Bronze Sword*D
+Item�description",Lv.30 Gear. Grants base stats for this slot.* 
+Item�name"Dark-Iron Sword*D
+Item�description",Lv.50 Gear. Grants base stats for this slot.*#
+Item�name"Dragon-Crest Sword*D
+Item�	description",Lv.70 Gear. Grants base stats for this slot.*
+Item�	name"Starfall Sword*-
+Item�	description"Lv.1 Hat. Grants DEF.* 
+Item�	name"Cloth Headscarf*.
+Item�	description"Lv.20 Hat. Grants DEF.*"
+Item�	name"Azure Gauze Crown*.
+Item�	description"Lv.40 Hat. Grants DEF.*
+Item�	name"Cold-Iron Helm*.
+Item�	description"Lv.60 Hat. Grants DEF.*$
+Item�	name"Flowing Cloud Crown*.
+Item�	description"Lv.80 Hat. Grants DEF.*"
+Item�	name"Thunderclap Crown*D
+Item�	description",Lv.10 Gear. Grants base stats for this slot.*"
+Item�	name"Azure Crest Crown*D
+Item�	description",Lv.30 Gear. Grants base stats for this slot.*
+Item�	name"Blackiron Helm*D
+Item�	description",Lv.50 Gear. Grants base stats for this slot.*!
+Item�	name"Dragoncrest Helm*D
+Item�	description",Lv.70 Gear. Grants base stats for this slot.*
+Item�	name"Starfall Crown*3
 Item�
-description"1级衣服,提供防御。*
+description"Lv.1 armor that grants DEF.*#
 Item�
-name"	粗布衣*3
+name"Coarse Cloth Tunic*4
 Item�
-description"20级衣服,提供防御。*
+description"Lv.20 armor that grants DEF.*!
 Item�
-name"	青纱袍*3
+name"Azure Gauze Robe*4
 Item�
-description"40级衣服,提供防御。*
+description"Lv.40 armor that grants DEF.* 
 Item�
-name"	寒铁甲*3
+name"Frostiron Armor*4
 Item�
-description"60级衣服,提供防御。*
+description"Lv.60 armor that grants DEF.*#
 Item�
-name"	流云袍*3
+name"Flowing Cloud Robe*4
 Item�
-description"80级衣服,提供防御。*
+description"Lv.80 armor that grants DEF.*"
 Item�
-name"	惊雷甲*D
+name"Thunderclap Armor*D
 Item�
-description",10级装备，提供本部位基础属性。*
+description",Lv.10 Gear. Grants base stats for this slot.*!
 Item�
-name"	青纹袍*D
+name"Azure Crest Robe*D
 Item�
-description",30级装备，提供本部位基础属性。*
+description",Lv.30 Gear. Grants base stats for this slot.* 
 Item�
-name"	玄铁甲*D
+name"Blackiron Armor*D
 Item�
-description",50级装备，提供本部位基础属性。*
+description",Lv.50 Gear. Grants base stats for this slot.*"
 Item�
-name"	龙纹甲*D
+name"Dragoncrest Armor*D
 Item�
-description",70级装备，提供本部位基础属性。*
+description",Lv.70 Gear. Grants base stats for this slot.*
 Item�
-name"	星陨袍*;
+name"Starfall Robe*:
 Item�
-description"#1级鞋子,提供防御与速度。*
+description""Lv.1 boots that grant DEF and SPD.*
 Item�
-name"草鞋*<
+name"Straw Sandals*;
 Item�
-description"$20级鞋子,提供防御与速度。*
+description"#Lv.20 boots that grant DEF and SPD.*"
 Item�
-name"	青纱履*<
+name"Azure Gauze Shoes*;
 Item�
-description"$40级鞋子,提供防御与速度。*
+description"#Lv.40 boots that grant DEF and SPD.* 
 Item�
-name"	寒铁靴*<
+name"Frostiron Boots*;
 Item�
-description"$60级鞋子,提供防御与速度。*
+description"#Lv.60 boots that grant DEF and SPD.*$
 Item�
-name"	流云履*<
+name"Flowing Cloud Shoes*;
 Item�
-description"$80级鞋子,提供防御与速度。*
+description"#Lv.80 boots that grant DEF and SPD.*"
 Item�
-name"	惊雷靴*D
-Item�description",10级装备，提供本部位基础属性。*
-Item�name"	青纹靴*D
-Item�description",30级装备，提供本部位基础属性。*
-Item�name"	玄铁靴*D
-Item�description",50级装备，提供本部位基础属性。*
-Item�name"	龙纹靴*D
-Item�description",70级装备，提供本部位基础属性。*
-Item�name"	星陨靴*9
-Item�description"!强化装备时消耗的材料。*
-Item�name"	强化石*R
-Item�description":可镶嵌在装备的攻击孔或通用孔,提升伤害。*%
-Item�name"攻击宝石·一级*R
-Item�description":可镶嵌在装备的攻击孔或通用孔,提升伤害。*%
-Item�name"攻击宝石·二级*R
-Item�description":可镶嵌在装备的攻击孔或通用孔,提升伤害。*%
-Item�name"攻击宝石·三级*R
-Item�description":可镶嵌在装备的防御孔或通用孔,提升防御。*%
-Item�name"防御宝石·一级*R
-Item�description":可镶嵌在装备的防御孔或通用孔,提升防御。*%
-Item�name"防御宝石·二级*R
-Item�description":可镶嵌在装备的防御孔或通用孔,提升防御。*%
-Item�name"防御宝石·三级*R
-Item�description":可镶嵌在装备的气血孔或通用孔,提升气血。*%
-Item�name"气血宝石·一级*R
-Item�description":可镶嵌在装备的气血孔或通用孔,提升气血。*%
-Item�name"气血宝石·二级*R
-Item�description":可镶嵌在装备的气血孔或通用孔,提升气血。*%
-Item�name"气血宝石·三级*R
-Item�description":可镶嵌在装备的迅捷孔或通用孔,提升速度。*%
-Item�name"迅捷宝石·一级*R
-Item�description":可镶嵌在装备的迅捷孔或通用孔,提升速度。*%
-Item�name"迅捷宝石·二级*R
-Item�description":可镶嵌在装备的迅捷孔或通用孔,提升速度。*%
-Item�name"迅捷宝石·三级*T
-Item�description"<用于定向打造装备本体及首次安装固定词条。*
-Item�name"打造材料*B
-Item�description"*用于首发基础装备的必成强化。*
-Item�name"	百炼石*O
-Item�description"71级定制武器，基础属性固定，强化必成。*!
-Item�name"1级定制武器*O
-Item�description"71级定制帽子，基础属性固定，强化必成。*!
-Item�name"1级定制帽子*O
-Item�description"71级定制衣服，基础属性固定，强化必成。*!
-Item�name"1级定制衣服*O
-Item�description"71级定制鞋子，基础属性固定，强化必成。*!
-Item�name"1级定制鞋子*P
-Item�description"810级定制武器，基础属性固定，强化必成。*"
-Item�name"10级定制武器*P
-Item�description"810级定制帽子，基础属性固定，强化必成。*"
-Item�name"10级定制帽子*P
-Item�description"810级定制衣服，基础属性固定，强化必成。*"
-Item�name"10级定制衣服*P
-Item�description"810级定制鞋子，基础属性固定，强化必成。*"
-Item�name"10级定制鞋子*P
-Item�description"820级定制武器，基础属性固定，强化必成。*"
-Item�name"20级定制武器*P
-Item�description"820级定制帽子，基础属性固定，强化必成。*"
-Item�name"20级定制帽子*P
-Item�description"820级定制衣服，基础属性固定，强化必成。*"
-Item�name"20级定制衣服*P
-Item�description"820级定制鞋子，基础属性固定，强化必成。*"
-Item�name"20级定制鞋子*P
-Item�description"830级定制武器，基础属性固定，强化必成。*"
-Item�name"30级定制武器*P
-Item�description"830级定制帽子，基础属性固定，强化必成。*"
-Item�name"30级定制帽子*P
-Item�description"830级定制衣服，基础属性固定，强化必成。*"
-Item�name"30级定制衣服*P
-Item�description"830级定制鞋子，基础属性固定，强化必成。*"
-Item�name"30级定制鞋子*P
-Item�description"840级定制武器，基础属性固定，强化必成。*"
-Item�name"40级定制武器*P
-Item�description"840级定制帽子，基础属性固定，强化必成。*"
-Item�name"40级定制帽子*P
-Item�description"840级定制衣服，基础属性固定，强化必成。*"
-Item�name"40级定制衣服*P
-Item�description"840级定制鞋子，基础属性固定，强化必成。*"
-Item�name"40级定制鞋子*P
-Item�description"850级定制武器，基础属性固定，强化必成。*"
-Item�name"50级定制武器*P
-Item�description"850级定制帽子，基础属性固定，强化必成。*"
-Item�name"50级定制帽子*P
-Item�description"850级定制衣服，基础属性固定，强化必成。*"
-Item�name"50级定制衣服*P
-Item�description"850级定制鞋子，基础属性固定，强化必成。*"
-Item�name"50级定制鞋子*P
-Item�description"860级定制武器，基础属性固定，强化必成。*"
-Item�name"60级定制武器*P
-Item�description"860级定制帽子，基础属性固定，强化必成。*"
-Item�name"60级定制帽子*P
-Item�description"860级定制衣服，基础属性固定，强化必成。*"
-Item�name"60级定制衣服*P
-Item�description"860级定制鞋子，基础属性固定，强化必成。*"
-Item�name"60级定制鞋子*P
-Item�description"870级定制武器，基础属性固定，强化必成。*"
-Item�name"70级定制武器*P
-Item�description"870级定制帽子，基础属性固定，强化必成。*"
-Item�name"70级定制帽子*P
-Item�description"870级定制衣服，基础属性固定，强化必成。*"
-Item�name"70级定制衣服*P
-Item�description"870级定制鞋子，基础属性固定，强化必成。*"
-Item�name"70级定制鞋子*P
-Item�description"880级定制武器，基础属性固定，强化必成。*"
-Item�name"80级定制武器*P
-Item�description"880级定制帽子，基础属性固定，强化必成。*"
-Item�name"80级定制帽子*P
-Item�description"880级定制衣服，基础属性固定，强化必成。*"
-Item�name"80级定制衣服*P
-Item�description"880级定制鞋子，基础属性固定，强化必成。*"
-Item�name"80级定制鞋子*Z
-Item�description"B承载两个不同的通用词条，空词条位不提供属性。*!
-Item�name"1级定制首饰*Z
-Item�description"B承载两个不同的通用词条，空词条位不提供属性。*"
-Item�name"10级定制首饰*Z
-Item�description"B承载两个不同的通用词条，空词条位不提供属性。*"
-Item�name"20级定制首饰*Z
-Item�description"B承载两个不同的通用词条，空词条位不提供属性。*"
-Item�name"30级定制首饰*Z
-Item�description"B承载两个不同的通用词条，空词条位不提供属性。*"
-Item�name"40级定制首饰*Z
-Item�description"B承载两个不同的通用词条，空词条位不提供属性。*"
-Item�name"50级定制首饰*Z
-Item�description"B承载两个不同的通用词条，空词条位不提供属性。*"
-Item�name"60级定制首饰*Z
-Item�description"B承载两个不同的通用词条，空词条位不提供属性。*"
-Item�name"70级定制首饰*Z
-Item�description"B承载两个不同的通用词条，空词条位不提供属性。*"
-Item�name"80级定制首饰*�
-Item�description"�正常动作主目标的首段物理伤害结算后，额外削减伤害20%的剩余合格护盾，不伤气血。每回合1次。*(
-Item�name"Formation Breaker Blade*�
-Item�description"�正常动作主目标的首段法术伤害结算后，额外削减伤害20%的剩余合格护盾，不伤气血。每回合1次。*)
-Item�name"Shadow Reflection Mirror*�
-Item�description"�正常动作主目标的主障碍被概率抵抗后，下一回合同类主目标命中增加6个百分点。每回合至多生成1份，每场2份。*
-Item�name"Resonance Bell*�
-Item�description"x正常动作主目标气血不高于30%时，第一段即时治疗的施放修正增加12个百分点。每回合1次。*"
-Item�name"Life-Mending Jade*�
-Item�description"o正常施放独立主动护盾时，仅主目标的新护盾容量修正增加12个百分点。每回合1次。*"
-Item�name"Aegis Origin Seal*�
-Item�description"r前两回合首次将扣气血的敌方直接伤害减少20%，最多减免入战最大气血的6%。每场1次。*!
-Item�name"Heartguard Pearl*�
-Item�description"y实际执行普通防御后，回复入战最大法力的5%，按缺口封顶。每回合1次，每场实际回复3次。*$
-Item�name"Spirit-Return Gourd*�
-Item�description"�首次受到敌方正常动作的合法硬控制判定时，该次抵抗增加8个百分点，进入判定即消费。每回合1次，每场2次。*$
+name"Thunderclap Boots*D
+Item�description",Lv.10 Gear. Grants base stats for this slot.*"
+Item�name"Azure Crest Boots*D
+Item�description",Lv.30 Gear. Grants base stats for this slot.* 
+Item�name"Blackiron Boots*D
+Item�description",Lv.50 Gear. Grants base stats for this slot.*"
+Item�name"Dragoncrest Boots*D
+Item�description",Lv.70 Gear. Grants base stats for this slot.*
+Item�name"Starfall Boots*>
+Item�description"&Material consumed when enhancing gear.*"
+Item�name"Enhancement Stone*P
+Item�description"8Socket into ATK or Universal gear slots to boost damage.*
+Item�name"ATK Gem Lv.1*P
+Item�description"8Socket into ATK or Universal gear slots to boost damage.*
+Item�name"ATK Gem Lv.2*P
+Item�description"8Socket into ATK or Universal gear slots to boost damage.*
+Item�name"ATK Gem Lv.3*M
+Item�description"5Socket into DEF or Universal gear slots to boost DEF.*
+Item�name"DEF Gem Lv.1*M
+Item�description"5Socket into DEF or Universal gear slots to boost DEF.*
+Item�name"DEF Gem Lv.2*M
+Item�description"5Socket into DEF or Universal gear slots to boost DEF.*
+Item�name"DEF Gem Lv.3*K
+Item�description"3Socket into HP or Universal gear slots to boost HP.*
+Item�name"HP Gem Lv.1*K
+Item�description"3Socket into HP or Universal gear slots to boost HP.*
+Item�name"HP Gem Lv.2*K
+Item�description"3Socket into HP or Universal gear slots to boost HP.*
+Item�name"HP Gem Lv.3*M
+Item�description"5Socket into SPD or Universal gear slots to boost SPD.*
+Item�name"SPD Gem Lv.1*M
+Item�description"5Socket into SPD or Universal gear slots to boost SPD.*
+Item�name"SPD Gem Lv.2*M
+Item�description"5Socket into SPD or Universal gear slots to boost SPD.*
+Item�name"SPD Gem Lv.3*X
+Item�description"@Used to forge targeted gear and install its initial fixed affix.*#
+Item�name"Crafting Materials*M
+Item�description"5Guarantees enhancement success on starter basic gear.*
+Item�name"Refining Stone*\
+Item�description"DLv.1 Custom Weapon with fixed base stats and guaranteed enhancement.*#
+Item�name"Lv.1 Custom Weapon*Z
+Item�description"BLv.1 Custom Helm with fixed base stats and guaranteed enhancement.*!
+Item�name"Lv.1 Custom Helm*[
+Item�description"CLv.1 Custom Armor with fixed base stats and guaranteed enhancement.*"
+Item�name"Lv.1 Custom Armor*[
+Item�description"CLv.1 Custom Boots with fixed base stats and guaranteed enhancement.*"
+Item�name"Lv.1 Custom Boots*]
+Item�description"ELv.10 Custom Weapon with fixed base stats and guaranteed enhancement.*$
+Item�name"Lv.10 Custom Weapon*[
+Item�description"CLv.10 Custom Helm with fixed base stats and guaranteed enhancement.*"
+Item�name"Lv.10 Custom Helm*\
+Item�description"DLv.10 Custom Armor with fixed base stats and guaranteed enhancement.*#
+Item�name"Lv.10 Custom Armor*\
+Item�description"DLv.10 Custom Boots with fixed base stats and guaranteed enhancement.*#
+Item�name"Lv.10 Custom Boots*]
+Item�description"ELv.20 Custom Weapon with fixed base stats and guaranteed enhancement.*$
+Item�name"Lv.20 Custom Weapon*[
+Item�description"CLv.20 Custom Helm with fixed base stats and guaranteed enhancement.*"
+Item�name"Lv.20 Custom Helm*\
+Item�description"DLv.20 Custom Armor with fixed base stats and guaranteed enhancement.*#
+Item�name"Lv.20 Custom Armor*\
+Item�description"DLv.20 Custom Boots with fixed base stats and guaranteed enhancement.*#
+Item�name"Lv.20 Custom Boots*]
+Item�description"ELv.30 Custom Weapon with fixed base stats and guaranteed enhancement.*$
+Item�name"Lv.30 Custom Weapon*[
+Item�description"CLv.30 Custom Helm with fixed base stats and guaranteed enhancement.*"
+Item�name"Lv.30 Custom Helm*\
+Item�description"DLv.30 Custom Armor with fixed base stats and guaranteed enhancement.*#
+Item�name"Lv.30 Custom Armor*\
+Item�description"DLv.30 Custom Boots with fixed base stats and guaranteed enhancement.*#
+Item�name"Lv.30 Custom Boots*]
+Item�description"ELv.40 Custom Weapon with fixed base stats and guaranteed enhancement.*$
+Item�name"Lv.40 Custom Weapon*[
+Item�description"CLv.40 Custom Helm with fixed base stats and guaranteed enhancement.*"
+Item�name"Lv.40 Custom Helm*\
+Item�description"DLv.40 Custom Armor with fixed base stats and guaranteed enhancement.*#
+Item�name"Lv.40 Custom Armor*\
+Item�description"DLv.40 Custom Boots with fixed base stats and guaranteed enhancement.*#
+Item�name"Lv.40 Custom Boots*]
+Item�description"ELv.50 Custom Weapon with fixed base stats and guaranteed enhancement.*$
+Item�name"Lv.50 Custom Weapon*[
+Item�description"CLv.50 Custom Helm with fixed base stats and guaranteed enhancement.*"
+Item�name"Lv.50 Custom Helm*\
+Item�description"DLv.50 Custom Armor with fixed base stats and guaranteed enhancement.*#
+Item�name"Lv.50 Custom Armor*\
+Item�description"DLv.50 Custom Boots with fixed base stats and guaranteed enhancement.*#
+Item�name"Lv.50 Custom Boots*]
+Item�description"ELv.60 Custom Weapon with fixed base stats and guaranteed enhancement.*$
+Item�name"Lv.60 Custom Weapon*[
+Item�description"CLv.60 Custom Helm with fixed base stats and guaranteed enhancement.*"
+Item�name"Lv.60 Custom Helm*\
+Item�description"DLv.60 Custom Armor with fixed base stats and guaranteed enhancement.*#
+Item�name"Lv.60 Custom Armor*\
+Item�description"DLv.60 Custom Boots with fixed base stats and guaranteed enhancement.*#
+Item�name"Lv.60 Custom Boots*]
+Item�description"ELv.70 Custom Weapon with fixed base stats and guaranteed enhancement.*$
+Item�name"Lv.70 Custom Weapon*[
+Item�description"CLv.70 Custom Helm with fixed base stats and guaranteed enhancement.*"
+Item�name"Lv.70 Custom Helm*\
+Item�description"DLv.70 Custom Armor with fixed base stats and guaranteed enhancement.*#
+Item�name"Lv.70 Custom Armor*\
+Item�description"DLv.70 Custom Boots with fixed base stats and guaranteed enhancement.*#
+Item�name"Lv.70 Custom Boots*]
+Item�description"ELv.80 Custom Weapon with fixed base stats and guaranteed enhancement.*$
+Item�name"Lv.80 Custom Weapon*[
+Item�description"CLv.80 Custom Helm with fixed base stats and guaranteed enhancement.*"
+Item�name"Lv.80 Custom Helm*\
+Item�description"DLv.80 Custom Armor with fixed base stats and guaranteed enhancement.*#
+Item�name"Lv.80 Custom Armor*\
+Item�description"DLv.80 Custom Boots with fixed base stats and guaranteed enhancement.*#
+Item�name"Lv.80 Custom Boots*_
+Item�description"GHolds two distinct universal affixes; empty affix slots grant no stats.*&
+Item�name"Lv.1 Custom Accessory*_
+Item�description"GHolds two distinct universal affixes; empty affix slots grant no stats.*'
+Item�name"Lv.10 Custom Accessory*_
+Item�description"GHolds two distinct universal affixes; empty affix slots grant no stats.*'
+Item�name"Lv.20 Custom Accessory*_
+Item�description"GHolds two distinct universal affixes; empty affix slots grant no stats.*'
+Item�name"Lv.30 Custom Accessory*_
+Item�description"GHolds two distinct universal affixes; empty affix slots grant no stats.*'
+Item�name"Lv.40 Custom Accessory*_
+Item�description"GHolds two distinct universal affixes; empty affix slots grant no stats.*'
+Item�name"Lv.50 Custom Accessory*_
+Item�description"GHolds two distinct universal affixes; empty affix slots grant no stats.*'
+Item�name"Lv.60 Custom Accessory*_
+Item�description"GHolds two distinct universal affixes; empty affix slots grant no stats.*'
+Item�name"Lv.70 Custom Accessory*_
+Item�description"GHolds two distinct universal affixes; empty affix slots grant no stats.*'
+Item�name"Lv.80 Custom Accessory*�
+Item�description"�After a normal action's first Physical DMG hit on the primary target resolves, additionally reduces eligible remaining Shield by 20% of that damage without hurting HP. Once per turn.*(
+Item�name"Formation Breaker Blade*�
+Item�description"�After a normal action's first Magic DMG hit on the primary target resolves, additionally reduces eligible remaining Shield by 20% of that damage without hurting HP. Once per turn.*)
+Item�name"Shadow Reflection Mirror*�
+Item�description"�When a normal action's primary control effect on the primary target is resisted by chance, gain +6 percentage points Hit Rate for the same primary-target category next turn. Generates at most 1 stack per turn, up to 2 per battle.*
+Item�name"Resonance Bell*�
+Item�description"�When a normal action's primary target has 30% HP or less, the cast modifier of the first instant heal increases by 12 percentage points. Once per turn.*"
+Item�name"Life-Mending Jade*�
+Item�description"�When casting a standalone active Shield normally, the new Shield capacity modifier for the primary target only increases by 12 percentage points. Once per turn.*"
+Item�name"Aegis Origin Seal*�
+Item�description"�In the first 2 turns, reduces the first enemy direct damage that would deduct HP by 20%, up to 6% of Max HP upon entering battle. Once per battle.*!
+Item�name"Heartguard Pearl*�
+Item�description"�After executing a basic Defend, restores 5% of Max MP upon entering battle, capped by missing MP. Once per turn, up to 3 actual restores per battle.*$
+Item�name"Spirit-Return Gourd*�
+Item�description"�The first time you face a valid hard-control check from an enemy's normal action, gain +8 percentage points Resistance for that check (consumed upon check). Once per turn, up to 2 times per battle.*$
 Item�name"Clear-Mind Talisman*i
-Item�description"Q使用后可修改一次角色名（冷却 7 天，旧名保留保护 7 天）。*
-Item�name"	改名卡*�
-Item�description"�使用后可永久解锁并切换一款支持兑换的角色形象，已拥有的形象可随时免费切换（商城售价 10 元）。* 
-Item�name"角色形象卡*�
-Item�description"v仅自用重铸砂：用于定向替换基础装或首饰的一条已安装词条（1砂+20银两），不可交易。*
-Item�name"Reforge Sand*�
-Item�description"�仅自用法宝拓印：可在五行试炼志中消耗1张，定向兑换任意一件仅自用法宝（允许同名第二件），不可交易或拆解。*'
-Item�name"Bound Artifact Rubbing*�
-Item�description"�仅自用绑定配套符箓。打磨 V1 装备词条时额外消耗 1 张，本次 100% 必出满值极品品相，不突破原上限。*)
-Item�name"Starlock Safeguard Charm*�
-Item�description"�通用技能拓印残页，全卷宗永久通用不贬值。用于拓印常规永久技能书，多余常规书拆解可返还 16 页。*#
-Item�name"Enlightenment Page*�
-Item�description"~困难首领与正式会武产出的稀世残卷，可自由交易流通，配合天工秘墨可定向合成稀世绝学书。*
-Item�name"绝学残卷*�
-Item�description"�仅自用绑定秘墨，可通过玩法长线保底积攒或官方商城直购，配合绝学残卷 100% 定向合成稀世绝学书。*
-Item�name"天工秘墨*�
-Item�description"�官方小额配套符箓。消耗 1 张将绑定装备清空全部绑定养成（强化等级、保底与绑定词条/署名），仅恢复为纯可交易原胚，绝不把绑定材料洗白为可交易。* 
-Item�name"解封剥离符*�
-Item�description"�官方小额配套符箓。消耗 1 张将同部位同等级段主装备的强化等级与保底进度无损继承至目标副套装备，目标装备转为仅自用绑定，避免换流派重复肝强化且不洗白可交易成品。*&
-Item�name"流派副套继承符*�
-Item�description"�仅自用绑定幻化符：可在衣柜「灵宠」页永久解锁一款支持兑换的灵宠幻化，已拥有幻化随时免费穿脱（纯外观零数值）。* 
-Item�name"灵宠幻化符*�
-Item�description"�仅自用绑定特效卷：可在衣柜「特效」页永久解锁一款支持兑换的技能特效，已拥有特效随时免费切换（纯画面零数值）。* 
-Item�name"技能特效卷*�
-Item�description"{官方便利配套符箓。解锁额外装备流派方案位时优先消耗 1 张，不提供任何属性或战力加成。*&
-Item�name"装备方案扩容符*�
-Item�description"已封缄的可交易常规技能书，可上架聚宝斋/集市或面对面交易，开卷回书架后即可研习或拆页。*
-Item�name"封卷道籍*�
-Item�description"�仅自用绑定江湖战书：在天墉生死擂下帖成局后触发金色横幅全服播报、公开围观与战报金框留痕（0 战力加成，拒战或作废不扣消耗）。* 
-Item�name"金帖生死状*�
-Item�description"�仅自用绑定江湖符箓：立即消除天墉生死状战败社交印记，并附赠 30 分钟「清风拂尘」洒脱徽记（纯社交外观，0 战力加成）。* 
-Item�name"清风洗尘符*�
-Item�description"�仅自用绑定外观券：可在衣柜「排面装饰」页永久解锁一款阵纹、入场横幅、聊天气泡或分享卡底纹（纯视觉零数值）。* 
-Item�name"排面装饰券*�
-Item�description"�仅自用绑定主城同乐气氛道具：在归元城/天墉城和平分线施放，全图赏灯并邀≥10级道友沾喜气领150绑定银两（周封顶3000绑银）。*
-Item�name"天墉灵灯*�
-Item�description"�仅自用绑定主城同乐气氛道具：在归元城/天墉城和平分线燃放烟花，全图欢庆并邀≥10级道友领300绑定银两（周封顶3000绑银）。*
-Item�name"庆功烟花*�
-Item�description"�仅自用绑定主城同乐气氛道具：在归元城/天墉城和平分线摆开仙茶席，全图共饮并邀≥10级道友领400绑定银两（周封顶3000绑银）。* 
-Item�name"仙茶同乐席*)
-MysteryMerchantGoodsname"	回血丹*)
-MysteryMerchantGoodsname"	回蓝丹*+
+Item�description"QUse to rename your character once (7-day cooldown; old name reserved for 7 days).*
+Item�name"Rename Card*�
+Item�description"�Use to permanently unlock and switch to a redeemable character appearance. Owned appearances can be swapped anytime for free (Shop price: 10 CNY).* 
+Item�name"Appearance Card*�
+Item�description"sSelf-use Reforge Sand: replaces one installed affix on basic gear or accessories (1 Sand + 20 Silver). Untradeable.*
+Item�name"Reforge Sand*�
+Item�description"�Self-use Magic Treasure Rubbing: spend 1 in the Five Elements Trial Journal to claim any self-use Magic Treasure (duplicates allowed). Untradeable and cannot be dismantled.*'
+Item�name"Bound Artifact Rubbing*�
+Item�description"�Bound self-use Talisman. Spend 1 extra when polishing V1 gear affixes to guarantee a max-roll top grade without exceeding the original cap.*)
+Item�name"Starlock Safeguard Charm*�
+Item�description"�Universal skill rubbing page valid across all manuals with lasting value. Used to transcribe permanent standard skill books; dismantling spare standard books refunds 16 pages.*#
+Item�name"Enlightenment Page*�
+Item�description"�Rare scroll fragment dropped by Hard Bosses and formal Martial Meets. Tradeable; combine with Heavenwork Secret Ink to craft a targeted Rare Mastery Book.* 
+Item�name"Secret Art Page*�
+Item�description"�Bound self-use Secret Ink earned via long-term pity accumulation or direct Shop purchase. Combines with Mastery Fragments for a 100% targeted Rare Mastery Book.*
+Item�name"Heavenly Ink*�
+Item�description"�Official utility Talisman. Spend 1 to wipe all bound progression (enhancement, pity, bound affixes/signature) from bound gear, restoring a pure tradeable base without converting bound materials into tradeable ones.*-
+Item�name"Unsealing Stripping Talisman*�
+Item�description"�Official utility Talisman. Spend 1 to transfer enhancement level and pity progress losslessly from main gear to a same-slot, same-tier secondary piece. The target becomes bound self-use, saving re-enhancing when switching builds.*.
+Item�name"Path Sub-Set Inherit Talisman*�
+Item�description"�Bound self-use Transmog Talisman: permanently unlocks a redeemable Pet skin in the Wardrobe's "Pet" tab. Owned skins swap freely anytime (cosmetic only, 0 stats).*&
+Item�name"Pet Transmog Talisman*�
+Item�description"�Bound self-use VFX Scroll: permanently unlocks a redeemable skill VFX in the Wardrobe's "VFX" tab. Owned effects swap freely anytime (visual only, 0 stats).*!
+Item�name"Skill VFX Scroll*�
+Item�description"yOfficial convenience Talisman. Consumed first when unlocking an extra gear loadout slot. Grants no stats or Combat Power.*+
+Item�name"Loadout Expansion Talisman*�
+Item�description"�Sealed tradeable standard skill book. Can be listed in the Treasure Pavilion / Market or traded directly; unseal to your bookshelf to study or salvage into pages.*#
+Item�name"Sealed Daoist Tome*�
+Item�description"�Bound self-use Challenge Writ: issued at Tianyong Life-or-Death Arena to trigger a server-wide gold banner, public spectating, and a gold-framed battle record (0 Combat Power; not consumed if declined or voided).*!
+Item�name"Golden Duel Writ*�
+Item�description"�Bound self-use Talisman: instantly clears the Tianyong Life-or-Death defeat social mark and grants a 30-min "Breeze Swept" emblem (social cosmetic only, 0 Combat Power).**
+Item�name"Breeze Cleansing Talisman*�
+Item�description"�Bound self-use Cosmetic Ticket: permanently unlocks an array sigil, entrance banner, chat bubble, or share card background in Wardrobe's "Prestige" tab (visual only, 0 stats).*'
+Item�name"Cosmetic Flair Voucher*�
+Item�description"�Bound self-use city celebration item: use in Guiyuan or Tianyong City safe channels to light lanterns map-wide and invite Lv.10+ Fellow Daoists to claim 150 Bound Silver (3,000/wk cap).*(
+Item�name"Tianyong Spirit Lantern*�
+Item�description"�Bound self-use city celebration item: launch fireworks in Guiyuan or Tianyong City safe channels to celebrate map-wide and invite Lv.10+ Fellow Daoists to claim 300 Bound Silver (3,000/wk cap).*"
+Item�name"Victory Fireworks*�
+Item�description"�Bound self-use city celebration item: host an Immortal Tea Feast in Guiyuan or Tianyong City safe channels and invite Lv.10+ Fellow Daoists to claim 400 Bound Silver (3,000/wk cap).*%
+Item�name"Immortal Tea Banquet*)
+MysteryMerchantGoodsname"	HP Elixir*)
+MysteryMerchantGoodsname"	MP Elixir*+
 MysteryMerchantGoodsname"Origin Pill*-
 MysteryMerchantGoodsname"Spirit Powder*.
 MysteryMerchantGoodsname"Refining Stone*;
 MysteryMerchantGoodsname"Cultivation Scroll Fragment*1
 MysteryMerchantGoodsname"Spirit Pet Ration*/
 MysteryMerchantGoodsname"Dark Iron Charm*8
-MysteryMerchantGoods	name"Scripture Pavilion Notes*?
-MysteryMerchantRuledesc" 神秘商人全局规则(单行)*D
-MysteryMerchantSpotdesc"%归元城·太极东坛(Unity 176,64)*E
-MysteryMerchantSpotdesc"&归元城·城隍北阶(Unity 208,122)*F
-MysteryMerchantSpotdesc"'归元城·帮派桥畔(Unity 77.5,120)*D
-MysteryMerchantSpotdesc"%归元城·武场南街(Unity 240,28)*D
-MysteryMerchantSpotdesc"%归元城·通天塔前(Unity 40,104)*C
-MysteryMerchantSpotdesc"$归元城·道观东坪(Unity 90,18)*J
-MysteryMerchantSpotdesc"+八景岛·南码头出生点(Unity 205,70)*Q
-MysteryMerchantSpotdesc"2八景岛·中央太极广场(Unity 166.67,200.42)*K
-MysteryMerchantSpot	desc",八景岛·中央主殿前(Unity 209.58,240)*B
+MysteryMerchantGoods	name"Scripture Pavilion Notes*I
+MysteryMerchantRuledesc"*Mystery Merchant Global Rules (Single Row)*M
+MysteryMerchantSpotdesc".Guiyuan City - East Taiji Altar (Unity 176,64)*T
+MysteryMerchantSpotdesc"5Guiyuan City - North Chenghuang Steps (Unity 208,122)*P
+MysteryMerchantSpotdesc"1Guiyuan City - Guild Bridge Side (Unity 77.5,120)*O
+MysteryMerchantSpotdesc"0Guiyuan City - South Arena Street (Unity 240,28)*R
+MysteryMerchantSpotdesc"3Guiyuan City - Before Tongtian Tower (Unity 40,104)*Q
+MysteryMerchantSpotdesc"2Guiyuan City - East Temple Courtyard (Unity 90,18)*Q
+MysteryMerchantSpotdesc"2Eight-Vista Isle - South Pier Spawn (Unity 205,70)*[
+MysteryMerchantSpotdesc"<Eight-Vista Isle - Central Taiji Plaza (Unity 166.67,200.42)*]
+MysteryMerchantSpot	desc">Eight-Vista Isle - Before Central Main Hall (Unity 209.58,240)*O
 MysteryMerchantSpot
-desc"#碧渊水宫·茶亭(Unity 80,53.5)*H
-MysteryMerchantSpotdesc")碧渊水宫·太极中庭(Unity 125,136)*L
-MysteryMerchantSpotdesc"-碧渊水宫·钟鼓亭(Unity 261.25,185.375)*J
-MysteryMerchantSpotdesc"+月汐湾·渔市栈道(Unity 183.5,175.75)*G
-MysteryMerchantSpotdesc"(月汐湾·北码头(Unity 263.75,197.5)*J
-MysteryMerchantSpotdesc"+月汐湾·海湾神龛(Unity 127.25,142.5)*;
+desc"0Jade Abyss Palace - Tea Pavilion (Unity 80,53.5)*R
+MysteryMerchantSpotdesc"3Jade Abyss Palace - Taiji Courtyard (Unity 125,136)*^
+MysteryMerchantSpotdesc"?Jade Abyss Palace - Bell & Drum Pavilion (Unity 261.25,185.375)*Y
+MysteryMerchantSpotdesc":Moon-Tide Bay - Fish Market Boardwalk (Unity 183.5,175.75)*N
+MysteryMerchantSpotdesc"/Moon-Tide Bay - North Pier (Unity 263.75,197.5)*N
+MysteryMerchantSpotdesc"/Moon-Tide Bay - Bay Shrine (Unity 127.25,142.5)*;
 Petdesc",Crimson Bell: Loyal combat spirit companion.*
 Petname"Crimson Bell*@
 Petdesc"1Osmanthus Lantern: Loyal combat spirit companion.* 
@@ -1173,59 +1165,65 @@ Unity Knot*,
 Petdesc"+Sprout Bell: Loyal combat spirit companion.*
 Petname"Sprout Bell*�
 Petedesc"rSpring Fortune Beast: Exclusive Auspicious Beast festival mythic pet with fixed starter stats, bound to character.*#
-Petename"Spring Fortune Beast*U
-PetCosmeticacquire_hint"6百宝阁购「灵宠幻化符」解锁（120灵石）*�
-PetCosmeticdesc"o幻化仅改变外观，将当前灵宠化作苍嶂麟仪态，不影响资质、技能与任何战斗数值。*"
-PetCosmeticname"Azure Qilin*U
-PetCosmeticacquire_hint"6百宝阁购「灵宠幻化符」解锁（120灵石）*�
-PetCosmeticdesc"o幻化仅改变外观，将当前灵宠化作绯耳灵仪态，不影响资质、技能与任何战斗数值。*)
-PetCosmeticname"Scarlet-Ear Sprite*L
-PetCosmeticacquire_hint"-试炼志·破阵之季卷三点亮4印解锁*�
-PetCosmeticdesc"o幻化仅改变外观，将当前灵宠化作月弦师仪态，不影响资质、技能与任何战斗数值。*&
-PetCosmeticname"Moonstring Sage*�
-PetEntry�desc"�普通攻击与手动直接物理技能伤害；不提高攻击面板，不作用于反击、追击、反震、分担及混乱强制攻击。*#
-PetEntry�name"Physical Power*l
-PetEntry�desc"W手动直接法术技能伤害；不作用于中毒、治疗、护盾和派生伤害。* 
-PetEntry�name"Spell Power*u
-PetEntry�desc"`自身施放的即时治疗与持续治疗；排除复活初始血量、吸血和蓝血转化。*!
-PetEntry�name"治疗效果*l
-PetEntry�desc"W自身施放的有限数值护盾容量；不增加次数、时长及法力盾换算。*!
-PetEntry�name"护盾容量*`
-PetEntry�desc"K仅提高封主动施加概率；不增加目标、持续时间或伤害。*$
-PetEntry�name"封主动命中*]
-PetEntry�desc"H仅提高封法施加概率；不增加目标、持续时间或伤害。*!
-PetEntry�name"封法命中*]
-PetEntry�desc"H仅提高封物施加概率；不增加目标、持续时间或伤害。*!
-PetEntry�name"封物命中*]
-PetEntry�desc"H仅提高混乱施加概率；不增加目标、持续时间或伤害。*!
-PetEntry�name"混乱命中*]
-PetEntry�desc"H仅提高睡眠施加概率；不增加目标、持续时间或伤害。*!
-PetEntry�name"睡眠命中*]
-PetEntry�desc"H仅提高冰冻施加概率；不增加目标、持续时间或伤害。*!
-PetEntry�name"冰冻命中*]
-PetEntry�desc"H仅提高中毒施加概率；不增加目标、持续时间或伤害。*!
-PetEntry�name"中毒命中*H
-PetEntry�desc"3仅降低受到封主动的概率；不是免疫。*!
-PetEntry�name"抗封主动*E
-PetEntry�desc"0仅降低受到封法的概率；不是免疫。*
-PetEntry�name"	抗封法*E
-PetEntry�desc"0仅降低受到封物的概率；不是免疫。*
-PetEntry�name"	抗封物*E
-PetEntry�desc"0仅降低受到混乱的概率；不是免疫。*!
-PetEntry�name"Chaos Resist*E
-PetEntry�desc"0仅降低受到睡眠的概率；不是免疫。*
-PetEntry�name"	抗睡眠*E
-PetEntry�desc"0仅降低受到冰冻的概率；不是免疫。*"
-PetEntry�name"Freeze Resist*E
-PetEntry�desc"0仅降低受到中毒的概率；不是免疫。*"
-PetEntry�name"Poison Resist*f
-PetEntry�desc"Q自己施加的中毒每跳伤害；不改变命中、目标数和持续时间。*!
-PetEntry�name"中毒伤害*]
-PetEntry�desc"H仅提高对合法敌方宝宝的劝退概率，不扩大目标范围。*!
-PetEntry�name"劝退命中*K
-PetEntry�desc"6降低被劝退概率；不改变回场等待时间。*
-PetEntry�name"	抗劝退*3
-PetRuledesc" 宝宝系统全局规则(单行)*f
+Petename"Spring Fortune Beast*l
+PetCosmeticacquire_hint"MBuy "Pet Transmog Talisman" in Hundred Treasures Pavilion (120 Spirit Stones)*�
+PetCosmeticdesc"�Transmog alters appearance only, transforming your Pet into Verdant Ridge Qilin without affecting aptitude, skills, or combat stats.*"
+PetCosmeticname"Azure Qilin*l
+PetCosmeticacquire_hint"MBuy "Pet Transmog Talisman" in Hundred Treasures Pavilion (120 Spirit Stones)*�
+PetCosmeticdesc"�Transmog alters appearance only, transforming your Pet into Crimson-Ear Spirit without affecting aptitude, skills, or combat stats.*)
+PetCosmeticname"Scarlet-Ear Sprite*[
+PetCosmeticacquire_hint"<Light 4 Seals in Trial Journal - Array-Breaker Season Vol. 3*�
+PetCosmeticdesc"�Transmog alters appearance only, transforming your Pet into Moonstring Bard without affecting aptitude, skills, or combat stats.*&
+PetCosmeticname"Moonstring Sage*�
+PetEntry�desc"�Boosts Basic Attack and manual direct physical skill DMG. Does not raise ATK stats or apply to Counter, Pursuit, Reflect, Share, or Confused forced attacks.*#
+PetEntry�name"Physical Power*u
+PetEntry�desc"`Boosts manual direct spell skill DMG. Does not apply to Poison, Healing, Shield, or derived DMG.* 
+PetEntry�name"Spell Power*�
+PetEntry�desc"kBoosts instant and over-time healing you cast. Excludes revive base HP, lifesteal, and MP-to-HP conversion.*#
+PetEntry�name"Healing Effect*|
+PetEntry�desc"gBoosts finite shield capacity you cast. Does not increase charges, duration, or Mana Shield conversion.*
+PetEntry�name"
+Shield Cap*o
+PetEntry�desc"ZIncreases Active Seal infliction chance only. Does not increase targets, duration, or DMG.*$
+PetEntry�name"Active Seal Hit*n
+PetEntry�desc"YIncreases Spell Seal infliction chance only. Does not increase targets, duration, or DMG.*#
+PetEntry�name"Spell Seal Hit*q
+PetEntry�desc"\Increases Physical Seal infliction chance only. Does not increase targets, duration, or DMG.*#
+PetEntry�name"Phys. Seal Hit*m
+PetEntry�desc"XIncreases Confusion infliction chance only. Does not increase targets, duration, or DMG.*
+PetEntry�name"	Chaos Hit*i
+PetEntry�desc"TIncreases Sleep infliction chance only. Does not increase targets, duration, or DMG.*
+PetEntry�name"	Sleep Hit*j
+PetEntry�desc"UIncreases Freeze infliction chance only. Does not increase targets, duration, or DMG.*
+PetEntry�name"
+Freeze Hit*j
+PetEntry�desc"UIncreases Poison infliction chance only. Does not increase targets, duration, or DMG.*
+PetEntry�name"
+Poison Hit*W
+PetEntry�desc"BReduces the chance of being hit by Active Seal only; not immunity.*$
+PetEntry�name"Active Seal RES*V
+PetEntry�desc"AReduces the chance of being hit by Spell Seal only; not immunity.*#
+PetEntry�name"Spell Seal RES*Y
+PetEntry�desc"DReduces the chance of being hit by Physical Seal only; not immunity.*&
+PetEntry�name"Physical Seal RES*U
+PetEntry�desc"@Reduces the chance of being hit by Confusion only; not immunity.*!
+PetEntry�name"Chaos Resist*Q
+PetEntry�desc"<Reduces the chance of being hit by Sleep only; not immunity.*
+PetEntry�name"	Sleep RES*D
+PetEntry�desc"/Only reduces chance to be Frozen; not immunity.*"
+PetEntry�name"Freeze Resist*F
+PetEntry�desc"1Only reduces chance to be Poisoned; not immunity.*"
+PetEntry�name"Poison Resist*r
+PetEntry�desc"]Increases damage per tick of Poison you apply; does not alter Hit, target count, or duration.*
+PetEntry�name"
+Poison DMG*i
+PetEntry�desc"TOnly increases Recall chance against valid enemy Pets; does not expand target scope.*
+PetEntry�name"
+Recall Hit*V
+PetEntry�desc"AReduces chance of being Recalled; does not alter return cooldown.*
+PetEntry�name"
+Recall RES*8
+PetRuledesc"%Global Pet system rules (single line)*f
 PetTierdesc"SBase tier (20 entry points); can ascend through breakthrough up to Celestial Beast.*
 PetTiername"Common*G
 PetTierdesc"4Tier 2 Mutant pet (+2 bonus entry points, 22 total).*
@@ -1235,1369 +1233,1372 @@ Unity Knot*,
 PetTierdesc"6Tier 4 Mythic Beast (+6 bonus entry points, 26 total).*
 PetTiername"Mythic Beast*V
 PetTierdesc"CTier 5 Celestial Beast (+8 bonus entry points, 28 total, max tier).*"
-PetTiername"Celestial Beast*`
-RankedPresetedesc"H偏物理群体与爆发输出，附带断脉咒压制治疗反制龟阵*
-RankedPresetename"Breaker*(
-RankedPreseterole_tag"爆发破疗*o
-RankedPresetfdesc"W偏速度与法术控场，封灵咒通封物法奶并以玄镜映法反制对手招式*
-RankedPresetfname"Control*(
-RankedPresetfrole_tag"全封映法*o
-RankedPresetgdesc"W偏生存、治疗、净化、独立护盾与生生不息复活印，攻防拉扯扎实* 
-RankedPresetgname"Guardian*(
-RankedPresetgrole_tag"奶盾复苏*y
-RankedPreset�desc"`绯耳灵破防物理宝宝，碎甲击破防、青羽催行抢先手、裂甲追击稳补破甲*
-RankedPreset�name"Sunder*)
-RankedPreset�role_tag"破甲提速*m
-RankedPreset�desc"T绛铃群法施毒宝宝，持续压血、驱散增益并以灵术回响法术追击*
-RankedPreset�name"Hex*)
-RankedPreset�role_tag"毒法回响*v
-RankedPreset�desc"]苍嶂麟护主治疗宝宝，双防治疗配物理神龙护体与法术如意灵环无偏科*"
-RankedPreset�name"	Protector*)
-RankedPreset�role_tag"双罩护主*{
+PetTiername"Celestial Beast*|
+RankedPresetedesc"dFocused on P.ATK AoE and burst DMG, with Pulsebreak Hex to suppress healing and counter stall comps.*
+RankedPresetename"Breaker*-
+RankedPreseterole_tag"Burst / Anti-Heal*�
+RankedPresetfdesc"oFocused on SPD and magic control; Spirit Seal locks P.ATK/M.ATK/Heal while Mystic Mirror reflects enemy skills.*
+RankedPresetfname"Control*/
+RankedPresetfrole_tag"Omni-Seal / Reflect*�
+RankedPresetgdesc"mFocused on survival, healing, cleanse, standalone shields, and Endless Cycle revive seals for steady sustain.* 
+RankedPresetgname"Guardian*2
+RankedPresetgrole_tag"Heal / Shield / Revive*�
+RankedPreset�desc"�Scarlet-Ear P.ATK DEF-shred Pet: Armor Shatter shreds DEF, Azure Plume boosts SPD for initiative, and Armor Rend follows up reliably.*
+RankedPreset�name"Sunder*,
+RankedPreset�role_tag"DEF Shred / SPD*�
+RankedPreset�desc"nCrimson Bell AoE magic Poison Pet: applies steady HP pressure, dispels buffs, and follows up with Spirit Echo.*
+RankedPreset�name"Hex**
+RankedPreset�role_tag"Poison / Echo*�
+RankedPreset�desc"qAzure Peak Guardian Healer Pet: balanced dual-DEF healing paired with physical Dragon Ward and magical Ruyi Ring.*"
+RankedPreset�name"	Protector*.
+RankedPreset�role_tag"Dual Ward / Guard*�
 
-RankedRuledesc"e论剑排位V2全局规则(单行:初试<1520/青锋1520/云章1600/天枢1720/无双1850,6胜锋芒)*'
-RoleNameRuledesc"角色名规则*�
+RankedRuledesc"Ranked Duel V2 global rules (1-line: Initiate <1520 / Qingfeng 1520 / Yunzhang 1600 / Tianshu 1720 / Peerless 1850, 6-Win Edge)*,
+RoleNameRuledesc"Character name rules*�
 
-SeasonRuledesc"�首季破阵之季：破盾压制与短回合破甲，4招免费限定技能，单槽赛季印轻属性上限气血+3%/防御+3%。*.
+SeasonRuledesc"�Season 1 - Breaker: Shield shred and short-turn DEF Break, 4 free limited skills, 1-slot Season Seal capped at HP +3% / DEF +3%.*5
 
-SeasonRulehonor_title_name"破阵宗师*(
+SeasonRulehonor_title_name"Grandmaster Breaker*(
 
-SeasonRulename"Season of Breakers*�
+SeasonRulename"Season of Breakers*�
 
-SeasonRuledesc"�第二季玄脉之季：易伤聚火、急救稳血与厚盾续流，4招免费限定技能，单槽赛季印零速度零控制。*.
+SeasonRuledesc"�Season 2 - Mystic Pulse: Focus-fire Vulnerability, emergency heals, and thick sustained shields; 4 free limited skills, 1-slot Season Seal with zero SPD or CC.*5
 
-SeasonRulehonor_title_name"玄脉行者*,
+SeasonRulehonor_title_name"Mystic Pulse Walker*,
 
-SeasonRulename"Season of Mystic Veins*�
+SeasonRulename"Season of Mystic Veins*�
 
-SeasonRuledesc"�第三季离火之季：灼烧叠势、炎刃引爆与炽幕净秽，4招免费限定技能，单槽赛季印零速度零控制。*.
+SeasonRuledesc"�Season 3 - Blazing Fire: Burn stacking, Flameblade detonation, and Blazing Veil cleanse; 4 free limited skills, 1-slot Season Seal with zero SPD or CC.*8
 
-SeasonRulehonor_title_name"离火尊者*-
+SeasonRulehonor_title_name"Blazing Fire Sovereign*-
 
-SeasonRulename"Season of Crimson Flame*�
+SeasonRulename"Season of Crimson Flame*�
 
-SeasonRuledesc"�第四季青木之季：毒蔓缠甲、枯荣续航与苍木筑垒，4招免费限定技能，单槽赛季印零速度零控制。*.
+SeasonRuledesc"�Season 4 - Verdant Wood: Venomous armor-bind, Wither-Bloom sustain, and Ancient Wood bastion; 4 free limited skills, 1-slot Season Seal with zero SPD or CC.*5
 
-SeasonRulehonor_title_name"青木济世*,
+SeasonRulehonor_title_name"Verdant Wood Healer*,
 
-SeasonRulename"Season of Verdant Wood*�
+SeasonRulename"Season of Verdant Wood*�
 
-SeasonRuledesc"�第五季玄水之季：精准斩残、卸势净尘与潮汐控蓝，4招免费限定技能，单槽赛季印零速度零控制。*.
+SeasonRuledesc"�Season 5 - Profound Water: Precision low-HP execution, Force-Redirect cleanse, and Tidal MP control; 4 free limited skills, 1-slot Season Seal with zero SPD or CC.*5
 
-SeasonRulehonor_title_name"玄水清流**
+SeasonRulehonor_title_name"Profound Water Pure**
 
-SeasonRulename"Season of Deep Water*�
+SeasonRulename"Season of Deep Water*�
 
-SeasonRuledesc"�第六季厚土之季：穿防重锤、崩势驱敌与铁壁固本，4招免费限定技能，单槽赛季印零速度零控制。*.
+SeasonRuledesc"�Season 6 - Deep Earth: DEF-piercing heavy strikes, Stance-Crush dispel, and Ironwall defense; 4 free limited skills, 1-slot Season Seal with zero SPD or CC.*8
 
-SeasonRulehonor_title_name"厚土宗师*+
+SeasonRulehonor_title_name"Deep Earth Grandmaster*+
 
-SeasonRulename"Season of Great Earth*�
+SeasonRulename"Season of Great Earth*�
 
-SeasonRuledesc"�第七季庚金之季：点杀破核、专挑脆皮与一击蓄锋，4招免费限定技能，单槽赛季印零速度零控制。*.
+SeasonRuledesc"�Season 7 - Geng Metal: Core sniping, squishy targeting, and single-strike edge charge; 4 free limited skills, 1-slot Season Seal with zero SPD or CC.*6
 
-SeasonRulehonor_title_name"庚金剑首**
+SeasonRulehonor_title_name"Geng Metal Bladehead**
 
-SeasonRulename"Season of Pure Metal*�
+SeasonRulename"Season of Pure Metal*�
 
-SeasonRuledesc"�第八季太阴之季：幽影点弱、延毒绵耗与素月保命，4招免费限定技能，单槽赛季印零速度零控制。*.
+SeasonRuledesc"�Season 8 - Taiyin Lunar: Shadow weak-spot strikes, extended Poison attrition, and Pale Moon survival; 4 free limited skills, 1-slot Season Seal with zero SPD or CC.*4
 
-SeasonRulehonor_title_name"太阴巡夜*)
+SeasonRulehonor_title_name"Taiyin Nightwarden*)
 
-SeasonRulename"Season of Lunar Yin*�
+SeasonRulename"Season of Lunar Yin*�
 
-SeasonRule	desc"�第九季天雷之季：雷枪破盾、群雷压核与雷罡反制，4招免费限定技能，单槽赛季印零速度零控制。*.
+SeasonRule	desc"�Season 9 - Sky Thunder: Thunder Lance shield-break, AoE lightning pressure, and Thunder Ward counter; 4 free limited skills, 1-slot Season Seal with zero SPD or CC.*3
 
-SeasonRule	honor_title_name"天雷御使*1
+SeasonRule	honor_title_name"Sky Thunder Envoy*1
 
-SeasonRule	name"Season of Celestial Thunder*�
-
-SeasonRule
-desc"�第十季混元之季：五行合流、吸血反打与两仪均衡，4招免费限定技能，单槽赛季印零速度零控制。*.
+SeasonRule	name"Season of Celestial Thunder*�
 
 SeasonRule
-honor_title_name"混元大宗*0
+desc"�Season 10 - Hunyuan: Five Elements convergence, lifesteal counterplay, and Yin-Yang balance; 4 free limited skills, 1-slot Season Seal with zero SPD or CC.*3
 
 SeasonRule
-name"Season of Primordial Unity*�
+honor_title_name"Hunyuan Patriarch*0
 
-SeasonSealedescription"m主目标首段物理直伤结算后，额外削减伤害10%的剩余护盾，不伤气血。每回合1次。*"
+SeasonRule
+name"Season of Primordial Unity*�
 
-SeasonSealename"破阵锐印*v
+SeasonSealedescription"�After the 1st hit of direct physical DMG on the main target, reduces remaining Shield by 10% of DMG dealt (does not hurt HP). 1/turn.*#
 
-SeasonSealeresonance_desc"V共鸣·破阵裂锋：削盾将主目标护盾击碎归零时，返还本次30%耗蓝*�
+SeasonSealename"Vanguard Seal*�
 
-SeasonSealfdescription"m主目标首段法术直伤结算后，额外削减伤害10%的剩余护盾，不伤气血。每回合1次。*"
+SeasonSealeresonance_desc"uResonance - Breaker Edge: Refunds 30% of this skill's MP cost when Shield Shred breaks the main target's Shield to 0.*�
 
-SeasonSealfname"破阵玄印*l
+SeasonSealfdescription"�After the 1st hit of direct magic DMG on the main target, reduces remaining Shield by 10% of DMG dealt (does not hurt HP). 1/turn.*)
 
-SeasonSealfresonance_desc"L共鸣·破阵灵雷：触发削盾后，本招附加的破甲持续回合+1*�
+SeasonSealfname"Arcane Breaker Seal*�
 
-SeasonSealgdescription"i前两回合首次受到敌方扣血直伤减少10%，最多减免入战最大气血的3%。每场1次。*"
+SeasonSealfresonance_desc"jResonance - Breaker Thunder: After triggering Shield Shred, DEF Break applied by this skill lasts +1 turn.*�
 
-SeasonSealgname"固阵守印*t
+SeasonSealgdescription"zReduces the 1st enemy direct HP-loss DMG taken in the first 2 turns by 10%, capped at 3% of battle-start Max HP. 1/battle.*"
 
-SeasonSealgresonance_desc"T共鸣·固阵灵障：触发开局减伤后次轮施放固阵灵障，护盾量+10%*�
+SeasonSealgname"Bulwark Seal*�
 
-SeasonSealhdescription"m实际执行普通防御后，回复入战最大法力的4%，按缺口封顶。每回合1次，每场3次。*"
+SeasonSealgresonance_desc"zResonance - Bastion Barrier: After triggering opening DMG reduction, casting Bastion Barrier next turn grants +10% Shield.*�
 
-SeasonSealhname"聚息援印*s
+SeasonSealhdescription"lAfter executing a basic Defend, restores 4% of battle-start Max MP (capped at missing MP). 1/turn, 3/battle.*+
 
-SeasonSealhresonance_desc"S共鸣·破阵蓄势：防御回蓝后次轮施放破阵蓄势，法力消耗减半*�
+SeasonSealhname"Vitality Support Seal*�
 
-SeasonSeal�description"m主目标首段物理直伤结算后，额外削减伤害10%的剩余护盾，不伤气血。每回合1次。*#
+SeasonSealhresonance_desc"nResonance - Breaker Charge: After restoring MP via Defend, casting Breaker Charge next turn costs 50% less MP.*�
 
-SeasonSeal�name"玄脉锋印*m
+SeasonSeal�description"�After the 1st hit of direct physical DMG on the main target, reduces remaining Shield by 10% of DMG dealt (does not hurt HP). 1/turn.*-
 
-SeasonSeal�resonance_desc"L共鸣·玄脉破军：触发削盾后，本招附加的易伤持续回合+1*�
+SeasonSeal�name"Mystic Pulse Edge Seal*�
 
-SeasonSeal�description"m主目标首段法术直伤结算后，额外削减伤害10%的剩余护盾，不伤气血。每回合1次。*#
+SeasonSeal�resonance_desc"kResonance - Mystic Pojun: After triggering Shield Shred, Vulnerability applied by this skill lasts +1 turn.*�
 
-SeasonSeal�name"玄脉雷印*w
+SeasonSeal�description"�After the 1st hit of direct magic DMG on the main target, reduces remaining Shield by 10% of DMG dealt (does not hurt HP). 1/turn.*0
 
-SeasonSeal�resonance_desc"V共鸣·玄脉天罚：削盾将主目标护盾击碎归零时，返还本次30%耗蓝*
+SeasonSeal�name"Mystic Pulse Thunder Seal*�
 
-SeasonSeal�description"a主动施放护盾命中主目标首段护盾时，额外提升12%护盾容量。每回合1次。*#
+SeasonSeal�resonance_desc"xResonance - Mystic Judgment: Refunds 30% of this skill's MP cost when Shield Shred breaks the main target's Shield to 0.*�
 
-SeasonSeal�name"玄脉护印*l
+SeasonSeal�description"nWhen actively casting a Shield on the main target's 1st Shield hit, increases Shield capacity by +12%. 1/turn.*.
 
-SeasonSeal�resonance_desc"K共鸣·玄脉灵幕：触发首盾增容后，自身回复2.5%最大法力*�
+SeasonSeal�name"Mystic Pulse Guard Seal*�
 
-SeasonSeal�description"d主动治疗主目标且其气血不高于50%时，首段治疗量额外提升12%。每回合1次。*#
+SeasonSeal�resonance_desc"aResonance - Mystic Veil: Restores 2.5% Max MP to self after triggering 1st-Shield capacity boost.*z
 
-SeasonSeal�name"玄脉息印*e
+SeasonSeal�description"\When actively healing a main target at <=50% HP, increases the 1st heal hit by +12%. 1/turn.*/
 
-SeasonSeal�resonance_desc"D共鸣·玄脉归元：触发急救增疗后，返还本次30%耗蓝*�
+SeasonSeal�name"Mystic Pulse Breath Seal*�
 
-SeasonSeal�description"m主目标首段物理直伤结算后，额外削减伤害10%的剩余护盾，不伤气血。每回合1次。*#
+SeasonSeal�resonance_desc"jResonance - Mystic Restoration: Refunds 30% of this skill's MP cost after triggering emergency heal boost.*�
 
-SeasonSeal�name"离火刃印*w
+SeasonSeal�description"�After the 1st hit of direct physical DMG on the main target, reduces remaining Shield by 10% of DMG dealt (does not hurt HP). 1/turn.*)
 
-SeasonSeal�resonance_desc"V共鸣·炎刃引爆：削盾将主目标护盾击碎归零时，返还本次30%耗蓝*�
+SeasonSeal�name"Blazing Blade Seal*�
 
-SeasonSeal�description"m主目标首段法术直伤结算后，额外削减伤害10%的剩余护盾，不伤气血。每回合1次。*#
+SeasonSeal�resonance_desc"yResonance - Flameblade Burst: Refunds 30% of this skill's MP cost when Shield Shred breaks the main target's Shield to 0.*�
 
-SeasonSeal�name"离火炎印*w
+SeasonSeal�description"�After the 1st hit of direct magic DMG on the main target, reduces remaining Shield by 10% of DMG dealt (does not hurt HP). 1/turn.*)
 
-SeasonSeal�resonance_desc"V共鸣·离火焚阵：削盾将主目标护盾击碎归零时，返还本次30%耗蓝*�
+SeasonSeal�name"Blazing Flame Seal*�
 
-SeasonSeal�description"i前两回合首次受到敌方扣血直伤减少10%，最多减免入战最大气血的3%。每场1次。*#
+SeasonSeal�resonance_desc"xResonance - Blazing Inferno: Refunds 30% of this skill's MP cost when Shield Shred breaks the main target's Shield to 0.*�
 
-SeasonSeal�name"炽幕守印*u
+SeasonSeal�description"zReduces the 1st enemy direct HP-loss DMG taken in the first 2 turns by 10%, capped at 3% of battle-start Max HP. 1/battle.*.
 
-SeasonSeal�resonance_desc"T共鸣·炽幕护心：触发开局减伤后次轮施放炽幕护心，护盾量+10%*�
+SeasonSeal�name"Blazing Veil Guard Seal*�
 
-SeasonSeal�description"d主动治疗主目标且其气血不高于50%时，首段治疗量额外提升12%。每回合1次。*#
+SeasonSeal�resonance_desc"�Resonance - Blazing Heartguard: After triggering opening DMG reduction, casting Blazing Heartguard next turn grants +10% Shield.*z
 
-SeasonSeal�name"薪火疗印*e
+SeasonSeal�description"\When actively healing a main target at <=50% HP, increases the 1st heal hit by +12%. 1/turn.*&
 
-SeasonSeal�resonance_desc"D共鸣·薪火回生：触发急救增疗后，返还本次30%耗蓝*�
+SeasonSeal�name"Ember Mend Seal*�
 
-SeasonSeal�description"m主目标首段物理直伤结算后，额外削减伤害10%的剩余护盾，不伤气血。每回合1次。*#
+SeasonSeal�resonance_desc"eResonance - Ember Rebirth: Refunds 30% of this skill's MP cost after triggering emergency heal boost.*�
 
-SeasonSeal�name"青藤锐印*m
+SeasonSeal�description"�After the 1st hit of direct physical DMG on the main target, reduces remaining Shield by 10% of DMG dealt (does not hurt HP). 1/turn.*+
 
-SeasonSeal�resonance_desc"L共鸣·青藤缠甲：触发削盾后，本招附加的破甲持续回合+1*
+SeasonSeal�name"Azure Vine Edge Seal*�
 
-SeasonSeal�description"a主动施放护盾命中主目标首段护盾时，额外提升12%护盾容量。每回合1次。*#
+SeasonSeal�resonance_desc"iResonance - Vinebind Armor: After triggering Shield Shred, DEF Break applied by this skill lasts +1 turn.*�
 
-SeasonSeal�name"苍木盾印*l
+SeasonSeal�description"nWhen actively casting a Shield on the main target's 1st Shield hit, increases Shield capacity by +12%. 1/turn.*/
 
-SeasonSeal�resonance_desc"K共鸣·苍木灵盖：触发首盾增容后，自身回复2.5%最大法力*�
+SeasonSeal�name"Ancient Wood Shield Seal*�
 
-SeasonSeal�description"d主动治疗主目标且其气血不高于50%时，首段治疗量额外提升12%。每回合1次。*#
+SeasonSeal�resonance_desc"iResonance - Ancient Wood Canopy: Restores 2.5% Max MP to self after triggering 1st-Shield capacity boost.*z
 
-SeasonSeal�name"枯荣济印*e
+SeasonSeal�description"\When actively healing a main target at <=50% HP, increases the 1st heal hit by +12%. 1/turn.*-
 
-SeasonSeal�resonance_desc"D共鸣·枯荣回春：触发急救增疗后，返还本次30%耗蓝*�
+SeasonSeal�name"Wither-Bloom Mend Seal*�
 
-SeasonSeal�description"m实际执行普通防御后，回复入战最大法力的4%，按缺口封顶。每回合1次，每场3次。*#
+SeasonSeal�resonance_desc"lResonance - Wither-Bloom Renewal: Refunds 30% of this skill's MP cost after triggering emergency heal boost.*�
 
-SeasonSeal�name"灵木息印*o
+SeasonSeal�description"lAfter executing a basic Defend, restores 4% of battle-start Max MP (capped at missing MP). 1/turn, 3/battle.*.
 
-SeasonSeal�resonance_desc"N共鸣·苍木灵盖：防御回蓝后次轮施放苍木灵盖，护盾量+10%*�
+SeasonSeal�name"Spirit Wood Breath Seal*�
 
-SeasonSeal�description"m主目标首段物理直伤结算后，额外削减伤害10%的剩余护盾，不伤气血。每回合1次。*#
+SeasonSeal�resonance_desc"yResonance - Ancient Wood Canopy: After restoring MP via Defend, casting Ancient Wood Canopy next turn grants +10% Shield.*�
 
-SeasonSeal�name"寒潮锋印*w
+SeasonSeal�description"�After the 1st hit of direct physical DMG on the main target, reduces remaining Shield by 10% of DMG dealt (does not hurt HP). 1/turn.**
 
-SeasonSeal�resonance_desc"V共鸣·寒潮斩浪：削盾将主目标护盾击碎归零时，返还本次30%耗蓝*�
+SeasonSeal�name"Cold Tide Edge Seal*�
 
-SeasonSeal�description"m主目标首段法术直伤结算后，额外削减伤害10%的剩余护盾，不伤气血。每回合1次。*#
+SeasonSeal�resonance_desc"yResonance - Cold Tide Cleave: Refunds 30% of this skill's MP cost when Shield Shred breaks the main target's Shield to 0.*�
 
-SeasonSeal�name"冥水玄印*p
+SeasonSeal�description"�After the 1st hit of direct magic DMG on the main target, reduces remaining Shield by 10% of DMG dealt (does not hurt HP). 1/turn.*)
 
-SeasonSeal�resonance_desc"O共鸣·冥水覆涛：触发削盾后，本招附加的降物攻持续回合+1*�
+SeasonSeal�name"Abyssal Water Seal*�
 
-SeasonSeal�description"i前两回合首次受到敌方扣血直伤减少10%，最多减免入战最大气血的3%。每场1次。*#
+SeasonSeal�resonance_desc"iResonance - Abyssal Surge: After triggering Shield Shred, P.ATK Down applied by this skill lasts +1 turn.*�
 
-SeasonSeal�name"静水守印*u
+SeasonSeal�description"zReduces the 1st enemy direct HP-loss DMG taken in the first 2 turns by 10%, capped at 3% of battle-start Max HP. 1/battle.*,
 
-SeasonSeal�resonance_desc"T共鸣·碧波净尘：触发开局减伤后次轮施放碧波净尘，治疗量+12%*�
+SeasonSeal�name"Stillwater Guard Seal*�
 
-SeasonSeal�description"m实际执行普通防御后，回复入战最大法力的4%，按缺口封顶。每回合1次，每场3次。*#
+SeasonSeal�resonance_desc"Resonance - Jade Wave Cleanse: After triggering opening DMG reduction, casting Jade Wave Cleanse next turn grants +12% Healing.*�
 
-SeasonSeal�name"潮汐援印*t
+SeasonSeal�description"lAfter executing a basic Defend, restores 4% of battle-start Max MP (capped at missing MP). 1/turn, 3/battle.*%
 
-SeasonSeal�resonance_desc"S共鸣·潮汐聚灵：防御回蓝后次轮施放潮汐聚灵，法力消耗减半*�
+SeasonSeal�name"Tidal Aid Seal*�
 
-SeasonSeal�description"m主目标首段物理直伤结算后，额外削减伤害10%的剩余护盾，不伤气血。每回合1次。*#
+SeasonSeal�resonance_desc"pResonance - Tidal Gathering: After restoring MP via Defend, casting Tidal Gathering next turn costs 50% less MP.*�
 
-SeasonSeal�name"裂地破印*w
+SeasonSeal�description"�After the 1st hit of direct physical DMG on the main target, reduces remaining Shield by 10% of DMG dealt (does not hurt HP). 1/turn.*,
 
-SeasonSeal�resonance_desc"V共鸣·裂地重击：削盾将主目标护盾击碎归零时，返还本次30%耗蓝*
+SeasonSeal�name"Earthsplit Break Seal*�
 
-SeasonSeal�description"a主动施放护盾命中主目标首段护盾时，额外提升12%护盾容量。每回合1次。*#
+SeasonSeal�resonance_desc"yResonance - Earthsplit Smash: Refunds 30% of this skill's MP cost when Shield Shred breaks the main target's Shield to 0.*�
 
-SeasonSeal�name"山岳盾印*l
+SeasonSeal�description"nWhen actively casting a Shield on the main target's 1st Shield hit, increases Shield capacity by +12%. 1/turn.*+
 
-SeasonSeal�resonance_desc"K共鸣·山岳承伤：触发首盾增容后，自身回复2.5%最大法力*�
+SeasonSeal�name"Mountain Shield Seal*�
 
-SeasonSeal�description"i前两回合首次受到敌方扣血直伤减少10%，最多减免入战最大气血的3%。每场1次。*#
+SeasonSeal�resonance_desc"fResonance - Mountain Bulwark: Restores 2.5% Max MP to self after triggering 1st-Shield capacity boost.*�
 
-SeasonSeal�name"磐石守印*u
+SeasonSeal�description"zReduces the 1st enemy direct HP-loss DMG taken in the first 2 turns by 10%, capped at 3% of battle-start Max HP. 1/battle.*)
 
-SeasonSeal�resonance_desc"T共鸣·山岳承伤：触发开局减伤后次轮施放山岳承伤，护盾量+10%*�
+SeasonSeal�name"Bedrock Guard Seal*�
 
-SeasonSeal�description"m实际执行普通防御后，回复入战最大法力的4%，按缺口封顶。每回合1次，每场3次。*#
+SeasonSeal�resonance_desc"|Resonance - Mountain Bulwark: After triggering opening DMG reduction, casting Mountain Bulwark next turn grants +10% Shield.*�
 
-SeasonSeal�name"厚土息印*o
+SeasonSeal�description"lAfter executing a basic Defend, restores 4% of battle-start Max MP (capped at missing MP). 1/turn, 3/battle.*-
 
-SeasonSeal�resonance_desc"N共鸣·山岳承伤：防御回蓝后次轮施放山岳承伤，护盾量+10%*�
+SeasonSeal�name"Deep Earth Breath Seal*�
 
-SeasonSeal�description"m主目标首段物理直伤结算后，额外削减伤害10%的剩余护盾，不伤气血。每回合1次。*#
+SeasonSeal�resonance_desc"sResonance - Mountain Bulwark: After restoring MP via Defend, casting Mountain Bulwark next turn grants +10% Shield.*�
 
-SeasonSeal�name"庚金锐印*m
+SeasonSeal�description"�After the 1st hit of direct physical DMG on the main target, reduces remaining Shield by 10% of DMG dealt (does not hurt HP). 1/turn.*+
 
-SeasonSeal�resonance_desc"L共鸣·庚金断锋：触发削盾后，本招附加的破甲持续回合+1*�
+SeasonSeal�name"Geng Metal Edge Seal*�
 
-SeasonSeal�description"m主目标首段法术直伤结算后，额外削减伤害10%的剩余护盾，不伤气血。每回合1次。*#
+SeasonSeal�resonance_desc"kResonance - Geng Metal Sever: After triggering Shield Shred, DEF Break applied by this skill lasts +1 turn.*�
 
-SeasonSeal�name"剑气玄印*m
+SeasonSeal�description"�After the 1st hit of direct magic DMG on the main target, reduces remaining Shield by 10% of DMG dealt (does not hurt HP). 1/turn.*+
 
-SeasonSeal�resonance_desc"L共鸣·剑雨贯阵：触发削盾后，本招附加的易伤持续回合+1*
+SeasonSeal�name"Sword Qi Mystic Seal*�
 
-SeasonSeal�description"a主动施放护盾命中主目标首段护盾时，额外提升12%护盾容量。每回合1次。*#
+SeasonSeal�resonance_desc"pResonance - Blade Rain Volley: After triggering Shield Shred, Vulnerability applied by this skill lasts +1 turn.*�
 
-SeasonSeal�name"金钟护印*l
+SeasonSeal�description"nWhen actively casting a Shield on the main target's 1st Shield hit, increases Shield capacity by +12%. 1/turn.*-
 
-SeasonSeal�resonance_desc"K共鸣·金钟镇岳：触发首盾增容后，自身回复2.5%最大法力*�
+SeasonSeal�name"Golden Bell Guard Seal*�
 
-SeasonSeal�description"m实际执行普通防御后，回复入战最大法力的4%，按缺口封顶。每回合1次，每场3次。*#
+SeasonSeal�resonance_desc"fResonance - Golden Bell Ward: Restores 2.5% Max MP to self after triggering 1st-Shield capacity boost.*�
 
-SeasonSeal�name"砺锋援印*t
+SeasonSeal�description"lAfter executing a basic Defend, restores 4% of battle-start Max MP (capped at missing MP). 1/turn, 3/battle.**
 
-SeasonSeal�resonance_desc"S共鸣·锐金砺刃：防御回蓝后次轮施放锐金砺刃，法力消耗减半*�
+SeasonSeal�name"Honed Edge Aid Seal*�
 
-SeasonSeal�description"m主目标首段物理直伤结算后，额外削减伤害10%的剩余护盾，不伤气血。每回合1次。*#
+SeasonSeal�resonance_desc"pResonance - Keen Metal Hone: After restoring MP via Defend, casting Keen Metal Hone next turn costs 50% less MP.*�
 
-SeasonSeal�name"幽影锋印*m
+SeasonSeal�description"�After the 1st hit of direct physical DMG on the main target, reduces remaining Shield by 10% of DMG dealt (does not hurt HP). 1/turn.*'
 
-SeasonSeal�resonance_desc"L共鸣·幽影袭脉：触发削盾后，本招附加的易伤持续回合+1*�
+SeasonSeal�name"Shadow Edge Seal*�
 
-SeasonSeal�description"m主目标首段法术直伤结算后，额外削减伤害10%的剩余护盾，不伤气血。每回合1次。*#
+SeasonSeal�resonance_desc"rResonance - Shadow Pulse Strike: After triggering Shield Shred, Vulnerability applied by this skill lasts +1 turn.*�
 
-SeasonSeal�name"太阴玄印*w
+SeasonSeal�description"�After the 1st hit of direct magic DMG on the main target, reduces remaining Shield by 10% of DMG dealt (does not hurt HP). 1/turn.*)
 
-SeasonSeal�resonance_desc"V共鸣·太阴蚀魂：削盾将主目标护盾击碎归零时，返还本次30%耗蓝*�
+SeasonSeal�name"Taiyin Mystic Seal*�
 
-SeasonSeal�description"d主动治疗主目标且其气血不高于50%时，首段治疗量额外提升12%。每回合1次。*#
+SeasonSeal�resonance_desc"zResonance - Taiyin Soul-Erode: Refunds 30% of this skill's MP cost when Shield Shred breaks the main target's Shield to 0.*z
 
-SeasonSeal�name"月华疗印*e
+SeasonSeal�description"\When actively healing a main target at <=50% HP, increases the 1st heal hit by +12%. 1/turn.**
 
-SeasonSeal�resonance_desc"D共鸣·月华抚伤：触发急救增疗后，返还本次30%耗蓝*�
+SeasonSeal�name"Moonlight Mend Seal*�
 
-SeasonSeal�description"i前两回合首次受到敌方扣血直伤减少10%，最多减免入战最大气血的3%。每场1次。*#
+SeasonSeal�resonance_desc"jResonance - Moonlight Soothing: Refunds 30% of this skill's MP cost after triggering emergency heal boost.*�
 
-SeasonSeal�name"素月守印*u
+SeasonSeal�description"zReduces the 1st enemy direct HP-loss DMG taken in the first 2 turns by 10%, capped at 3% of battle-start Max HP. 1/battle.*+
 
-SeasonSeal�resonance_desc"T共鸣·月华抚伤：触发开局减伤后次轮施放月华抚伤，治疗量+12%*�
+SeasonSeal�name"Pale Moon Guard Seal*�
 
-SeasonSeal�description"m主目标首段物理直伤结算后，额外削减伤害10%的剩余护盾，不伤气血。每回合1次。*#
+SeasonSeal�resonance_desc"�Resonance - Moonlight Soothing: After triggering opening DMG reduction, casting Moonlight Soothing next turn grants +12% Healing.*�
 
-SeasonSeal�name"雷枪锐印*w
+SeasonSeal�description"�After the 1st hit of direct physical DMG on the main target, reduces remaining Shield by 10% of DMG dealt (does not hurt HP). 1/turn.*.
 
-SeasonSeal�resonance_desc"V共鸣·雷枪破盾：削盾将主目标护盾击碎归零时，返还本次30%耗蓝*�
+SeasonSeal�name"Thunder Lance Edge Seal*�
 
-SeasonSeal�description"m主目标首段法术直伤结算后，额外削减伤害10%的剩余护盾，不伤气血。每回合1次。*#
+SeasonSeal�resonance_desc"|Resonance - Thunder Lance Break: Refunds 30% of this skill's MP cost when Shield Shred breaks the main target's Shield to 0.*�
 
-SeasonSeal�name"九霄雷印*p
+SeasonSeal�description"�After the 1st hit of direct magic DMG on the main target, reduces remaining Shield by 10% of DMG dealt (does not hurt HP). 1/turn.*0
 
-SeasonSeal�resonance_desc"O共鸣·九霄神雷：触发削盾后，本招附加的降法攻持续回合+1*
+SeasonSeal�name"Nine-Heavens Thunder Seal*�
 
-SeasonSeal�description"a主动施放护盾命中主目标首段护盾时，额外提升12%护盾容量。每回合1次。*#
+SeasonSeal�resonance_desc"mResonance - Nine-Heavens Bolt: After triggering Shield Shred, M.ATK Down applied by this skill lasts +1 turn.*�
 
-SeasonSeal�name"雷罡盾印*l
+SeasonSeal�description"nWhen actively casting a Shield on the main target's 1st Shield hit, increases Shield capacity by +12%. 1/turn.*/
 
-SeasonSeal�resonance_desc"K共鸣·雷罡护体：触发首盾增容后，自身回复2.5%最大法力*�
+SeasonSeal�name"Thunder Ward Shield Seal*�
 
-SeasonSeal�description"m实际执行普通防御后，回复入战最大法力的4%，按缺口封顶。每回合1次，每场3次。*#
+SeasonSeal�resonance_desc"hResonance - Thunder Ward Aegis: Restores 2.5% Max MP to self after triggering 1st-Shield capacity boost.*�
 
-SeasonSeal�name"引雷援印*t
+SeasonSeal�description"lAfter executing a basic Defend, restores 4% of battle-start Max MP (capped at missing MP). 1/turn, 3/battle.*.
 
-SeasonSeal�resonance_desc"S共鸣·引雷蓄能：防御回蓝后次轮施放引雷蓄能，法力消耗减半*�
+SeasonSeal�name"Lightning Draw Aid Seal*�
 
-SeasonSeal�description"m主目标首段物理直伤结算后，额外削减伤害10%的剩余护盾，不伤气血。每回合1次。*#
+SeasonSeal�resonance_desc"rResonance - Lightning Charge: After restoring MP via Defend, casting Lightning Charge next turn costs 50% less MP.*�
 
-SeasonSeal�name"混元锐印*w
+SeasonSeal�description"�After the 1st hit of direct physical DMG on the main target, reduces remaining Shield by 10% of DMG dealt (does not hurt HP). 1/turn.*(
 
-SeasonSeal�resonance_desc"V共鸣·混元一击：削盾将主目标护盾击碎归零时，返还本次30%耗蓝*�
+SeasonSeal�name"Hunyuan Edge Seal*�
 
-SeasonSeal�description"m主目标首段法术直伤结算后，额外削减伤害10%的剩余护盾，不伤气血。每回合1次。*#
+SeasonSeal�resonance_desc"wResonance - Hunyuan Strike: Refunds 30% of this skill's MP cost when Shield Shred breaks the main target's Shield to 0.*�
 
-SeasonSeal�name"太极玄印*m
+SeasonSeal�description"�After the 1st hit of direct magic DMG on the main target, reduces remaining Shield by 10% of DMG dealt (does not hurt HP). 1/turn.*(
 
-SeasonSeal�resonance_desc"L共鸣·太极归虚：触发削盾后，本招附加的破甲持续回合+1*�
+SeasonSeal�name"Taiji Mystic Seal*�
 
-SeasonSeal�description"i前两回合首次受到敌方扣血直伤减少10%，最多减免入战最大气血的3%。每场1次。*#
+SeasonSeal�resonance_desc"lResonance - Taiji Void-Return: After triggering Shield Shred, DEF Break applied by this skill lasts +1 turn.*�
 
-SeasonSeal�name"两仪守印*u
+SeasonSeal�description"zReduces the 1st enemy direct HP-loss DMG taken in the first 2 turns by 10%, capped at 3% of battle-start Max HP. 1/battle.**
 
-SeasonSeal�resonance_desc"T共鸣·两仪灵罩：触发开局减伤后次轮施放两仪灵罩，护盾量+10%*�
+SeasonSeal�name"Yin-Yang Guard Seal*�
 
-SeasonSeal�description"d主动治疗主目标且其气血不高于50%时，首段治疗量额外提升12%。每回合1次。*#
+SeasonSeal�resonance_desc"�Resonance - Yin-Yang Spirit Veil: After triggering opening DMG reduction, casting Yin-Yang Spirit Veil next turn grants +10% Shield.*z
 
-SeasonSeal�name"混元疗印*e
+SeasonSeal�description"\When actively healing a main target at <=50% HP, increases the 1st heal hit by +12%. 1/turn.*(
 
-SeasonSeal�resonance_desc"D共鸣·混元回生：触发急救增疗后，返还本次30%耗蓝*_
-Skill�description"F对1名敌人造成物理伤害。技能等级越高，伤害越高。*
-Skill�name"破阵惊锋*�
-Skill�description"y横戈扫阵，对选中敌人及其他敌方造成物理伤害，最多3个目标。技能等级越高，伤害越高。*
-Skill�name"横戈裂岳*t
-Skill�description"[提高自身防御，初阶提升25%，持续2回合；技能等级越高，增益越强。*
-Skill�name"赤甲镇关*�
-Skill�description"�对1名敌人造成物理伤害，并降低其物伤，初阶降低15%，持续2回合；技能等级越高，伤害与减益越强。*
-Skill�name"戈鸣断势*t
-Skill�description"[聚拢战意，对1名敌人造成高额物理伤害。技能等级越高，伤害越高。*
-Skill�name"破军决胜*f
-Skill�description"M常驻提高自身防御；初阶提升8%，技能等级越高提升越多。*
-Skill�name"铁骨铸魂*f
-Skill�description"M常驻提高自身物伤；初阶提升6%，技能等级越高提升越多。*
-Skill�name"砺刃藏锋*l
-Skill�description"S常驻提高自身气血上限；初阶提升8%，技能等级越高提升越多。*
-Skill�name"百战归元*_
-Skill�	description"F对1名敌人造成法术伤害。技能等级越高，伤害越高。*
-Skill�	name"玄符落曜*�
-Skill�	description"y布下雷阵，对选中敌人及其他敌方造成法术伤害，最多3个目标。技能等级越高，伤害越高。*
-Skill�	name"紫霄雷阵*�
-Skill�	description"�对1名敌人造成法术伤害，并降低其速度，初阶降低20%，持续2回合；减速从下一回合排序生效，技能等级越高效果越强。*
-Skill�	name"寒星凝魄*�
-Skill�	description"{凝神调息，恢复自身法力，初阶恢复20%最大法力；技能等级越高恢复越多，施放不消耗法力。*
-Skill�	name"太虚澄心*�
-Skill�	description"y引动霄光，对选中敌人及其他敌方造成法术伤害，最多5个目标。技能等级越高，伤害越高。*
-Skill�	name"九霄归墟*f
-Skill�	description"M常驻提高自身法伤；初阶提升6%，技能等级越高提升越多。*
-Skill�	name"灵台凝元*m
-Skill�	description"T常驻提高自身法力上限；初阶提升10%，技能等级越高提升越多。*
-Skill�	name"玄脉通真*f
-Skill�	description"M常驻提高自身防御；初阶提升6%，技能等级越高提升越多。*
-Skill�	name"云篆护心*b
+SeasonSeal�name"Hunyuan Mend Seal*�
+
+SeasonSeal�resonance_desc"gResonance - Hunyuan Rebirth: Refunds 30% of this skill's MP cost after triggering emergency heal boost.*Y
+Skill�description"@Deals physical DMG to 1 enemy. Higher skill level increases DMG.* 
+Skill�name"Breaker's Edge*�
+Skill�description"�Sweeps the halberd across enemy ranks, dealing physical DMG to the selected enemy and up to 2 others (3 targets max). Higher skill level increases DMG.*+
+Skill�name"Mountain-Cleaving Halberd*r
+Skill�description"YIncreases self DEF by 25% initially for 2 turns. Higher skill level strengthens the buff.*'
+Skill�name"Crimson Armor Bastion*�
+Skill�description"�Deals physical DMG to 1 enemy and reduces their physical DMG by 15% initially for 2 turns. Higher skill level strengthens both DMG and debuff.* 
+Skill�name"Halberd's Rend*w
+Skill�description"^Gathers battle intent to deal heavy physical DMG to 1 enemy. Higher skill level increases DMG.*'
+Skill�name"Pojun Decisive Strike*n
+Skill�description"UPassively increases self DEF by 8% initially. Higher skill level increases the bonus.*"
+Skill�name"Ironbone Forging*w
+Skill�description"^Passively increases self physical DMG by 6% initially. Higher skill level increases the bonus.*
+Skill�name"Honed Blade*q
+Skill�description"XPassively increases self Max HP by 8% initially. Higher skill level increases the bonus.*$
+Skill�name"Veteran's Vitality*V
+Skill�	description"=Deals magic DMG to 1 enemy. Higher skill level increases DMG.*&
+Skill�	name"Mystic Talisman Fall*�
+Skill�	description"�Deploys a thunder array, dealing magic DMG to the selected enemy and up to 2 others (3 targets max). Higher skill level increases DMG.*&
+Skill�	name"Zixiao Thunder Array*�
+Skill�	description"�Deals magic DMG to 1 enemy and reduces their SPD by 20% initially for 2 turns (affects turn order starting next turn). Higher skill level strengthens the effect.*&
+Skill�	name"Froststar Soulfreeze*�
+Skill�	description"iFocuses breath to restore 20% of self Max MP initially (costs 0 MP). Higher skill level restores more MP.*%
+Skill�	name"Grand Void Serenity*�
+Skill�	description"�Summons celestial radiance, dealing magic DMG to the selected enemy and up to 4 others (5 targets max). Higher skill level increases DMG.*'
+Skill�	name"Nine-Heavens Voidfall*t
+Skill�	description"[Passively increases self magic DMG by 6% initially. Higher skill level increases the bonus.*(
+Skill�	name"Spirit Terrace Essence*r
+Skill�	description"YPassively increases self Max MP by 10% initially. Higher skill level increases the bonus.*&
+Skill�	name"Mystic Pulse Mastery*n
+Skill�	description"UPassively increases self DEF by 6% initially. Higher skill level increases the bonus.*'
+Skill�	name"Cloudscript Heartward*\
 Skill�
-description"I为1名存活友方恢复气血。技能等级越高，恢复量越高。*
+description"CRestores HP to 1 living ally. Higher skill level increases healing.*$
 Skill�
-name"丹华续脉*�
+name"Crimson Pulse Mend*�
 Skill�
-description"|为选中友方及气血比例较低的队友恢复气血，最多3个存活目标。技能等级越高，恢复量越高。*
+description"|Restores HP to the selected ally and teammates with lower HP%, up to 3 living targets. Higher skill level increases healing.*%
 Skill�
-name"青莲润生*�
+name"Azure Lotus Renewal*}
 Skill�
-description"h为1名存活友方恢复气血，并移除1个可驱散减益。技能等级越高，恢复量越高。*
+description"dRestores HP to 1 living ally and removes 1 dispellable debuff. Higher skill level increases healing.*"
 Skill�
-name"玉露涤尘*�
+name"Jade Dew Cleanse*�
 Skill�
-description"�提高选中友方及其他友方的防御，最多3个存活目标；初阶提升20%，持续2回合，技能等级越高增益越强。*
+description"�Increases DEF of the selected ally and up to 2 others (3 living targets max) by 20% initially for 2 turns. Higher skill level strengthens the buff.*&
 Skill�
-name"灵鼎护元*�
+name"Spirit Cauldron Ward*�
 Skill�
-description"�为1名存活友方大量恢复气血；施放前目标气血低于30%时，治疗额外提高30%。技能等级越高，恢复量越高；不能复活。*
+description"�Restores massive HP to 1 living ally; if target HP is below 30% before cast, healing increases by +30%. Higher skill level increases healing; cannot revive.*%
 Skill�
-name"丹心返照*r
+name"Danxin Revival Glow*v
 Skill�
-description"Y常驻提高自身造成的治疗量；初阶提升8%，技能等级越高提升越多。*
+description"]Passively increases outgoing healing by 8% initially. Higher skill level increases the bonus.*#
 Skill�
-name"悬壶济世*l
+name"Benevolent Healer*q
 Skill�
-description"S常驻提高自身气血上限；初阶提升8%，技能等级越高提升越多。*
+description"XPassively increases self Max HP by 8% initially. Higher skill level increases the bonus.*#
 Skill�
-name"碧落养元*m
+name"Azure Sky Nourish*r
 Skill�
-description"T常驻提高自身法力上限；初阶提升10%，技能等级越高提升越多。*
+description"YPassively increases self Max MP by 10% initially. Higher skill level increases the bonus.*&
 Skill�
-name"清心抱朴*n
+name"Pureheart Simplicity*{
 Skill�
-description"U追风穿云，对1名敌人造成物理伤害。技能等级越高，伤害越高。*
+description"bChases the wind through clouds, dealing physical DMG to 1 enemy. Higher skill level increases DMG.*&
 Skill�
-name"逐影穿云*�
+name"Cloudpiercing Shadow*�
 Skill�
-description"y回岚掠阵，对选中敌人及其他敌方造成物理伤害，最多3个目标。技能等级越高，伤害越高。*
+description"�Sweeps with swirling gale, dealing physical DMG to the selected enemy and up to 2 others (3 targets max). Higher skill level increases DMG.*%
 Skill�
-name"回岚掠阵*�
+name"Swirling Gale Sweep*�
 Skill�
-description"�提高1名存活友方的速度，初阶提升25%，持续2回合；加速从下一回合排序生效，技能等级越高增益越强。*
+description"�Increases 1 living ally's SPD by 25% initially for 2 turns (affects turn order starting next turn). Higher skill level strengthens the buff.*#
 Skill�
-name"青羽催行*�
+name"Azure Plume Haste*�
 Skill�
-description"�对1名敌人造成物理伤害，并降低其速度，初阶降低25%，持续2回合；减速从下一回合排序生效，技能等级越高效果越强。*
+description"�Deals physical DMG to 1 enemy and reduces their SPD by 25% initially for 2 turns (affects turn order starting next turn). Higher skill level strengthens the effect.*
 Skill�
-name"缚岚止步*�
+name"Galebind Halt*�
 Skill�
-description"|以先手优先级对1名敌人造成物理伤害；同优先级内仍按速度排序。技能等级越高，伤害越高。*
+description"�Strikes 1 enemy with priority initiative for physical DMG (ties in priority still sort by SPD). Higher skill level increases DMG.*#
 Skill�
-name"长风先至*t
+name"First Gale Strike*�
 Skill�
-description"[常驻提高自身暴击率；初阶增加5个百分点，技能等级越高提升越多。*
+description"lPassively increases self CRIT Rate by 5 percentage points initially. Higher skill level increases the bonus.*"
 Skill�
-name"听风识隙*f
+name"Wind-Reading Gap*n
 Skill�
-description"M常驻提高自身速度；初阶提升8%，技能等级越高提升越多。*
+description"UPassively increases self SPD by 8% initially. Higher skill level increases the bonus.*%
 Skill�
-name"流云轻身*f
-Skill�description"M常驻提高自身物伤；初阶提升5%，技能等级越高提升越多。*
-Skill�name"乘风蓄势*y
-Skill�Ndescription"`常规物理群攻；承接普通物理输出及宝宝猛击原型；首测参数，待平衡。*
-Skill�Nname"横戈裂岳*�
-Skill�Ndescription"o物理群攻并降低目标物理攻击，用于压制物理输出和物理宝宝；首测参数，待平衡。*
-Skill�Nname"戈鸣断势*y
-Skill�Ndescription"`常规法术群攻；承接普通法术输出及宝宝灵弹原型；首测参数，待平衡。*
-Skill�Nname"紫霄雷阵*a
-Skill�Ndescription"H高耗蓝、长冷却的法术群体爆发；首测参数，待平衡。*
-Skill�Nname"九霄归墟*\
-Skill�Ndescription"C普通即时治疗；承接 A09、B04；首测参数，待平衡。*
-Skill�Nname"青莲润生*m
-Skill�Ndescription"T即时治疗，对残血目标额外提高治疗效果；首测参数，待平衡。*
-Skill�Nname"丹心返照*_
-Skill�Ndescription"F提高物防、法防；承接 A13、B03；首测参数，待平衡。*
-Skill�Nname"灵鼎护元*U
-Skill�Ndescription"<消耗行动恢复自身法力；首测参数，待平衡。*
-Skill�Nname"太虚澄心*C
-Skill�Ndescription"*提高速度；首测参数，待平衡。*
-Skill�Nname"青羽催行*[
-Skill�Ndescription"B少量物理伤害并降低防御。；首测参数，待平衡。*
-Skill�Nname"	碎甲击*d
-Skill�Ndescription"K逐目标判定中毒，按回合持续伤害；首测参数，待平衡。*
-Skill�Nname"	蚀骨毒*�
-Skill�Ndescription"r逐目标判定，限制所有主动技能；仍可普攻、防御、道具为草案；首测参数，待平衡。*
-Skill�Nname"	封灵咒*a
-Skill�Ndescription"H逐目标条目判定，封锁法术攻击；首测参数，待平衡。*
-Skill�Nname"闭灵锁魄*a
-Skill�Ndescription"H逐目标条目判定，封锁物理攻击；首测参数，待平衡。*
-Skill�Nname"禁武缚刃*�
-Skill�Ndescription"�中混乱者行动时，仅以物理或法术攻击自己随机一名存活队友，按所用攻击正常耗蓝；首测参数，待平衡。*
-Skill�Nname"乱心惑神*g
-Skill�Ndescription"N昏睡，无法正常行动；受到伤害会醒；首测参数，待平衡。*
-Skill�Nname"七魄入梦*t
-Skill�Ndescription"[按每个目标的物理/法术输出倾向提高对应伤害；首测参数，待平衡。*
-Skill�Nname"战意昂扬*p
-Skill�Ndescription"W五次回合末持续恢复；持印目标倒地可复活；首测参数，待平衡。*
-Skill�Nname"生生不息*O
-Skill�Ndescription"6提高直接攻击闪避；首测参数，待平衡。*
-Skill�Nname"幻影迷踪*p
-Skill�Ndescription"W延长已有毒的剩余结算次数，不凭空新上毒；首测参数，待平衡。*
-Skill�Nname"	蔓毒术*X
-Skill�Ndescription"?少量法术伤害并附加灼烧；首测参数，待平衡。*
-Skill�Nname"	焚心炎*�
-Skill�Ndescription"s法术群攻；同时有毒/灼烧时消费各部分剩余伤害，转为额外爆发；首测参数，待平衡。*
-Skill�Nname"毒火交攻*_
-Skill�Ndescription"F清除可净化有害状态；承接 A11；首测参数，待平衡。*
-Skill�Nname"清心荡秽*_
-Skill�Ndescription"F清除可驱散有益状态；承接 B10；首测参数，待平衡。*
-Skill�Nname"驱灵散势*y
-Skill�Ndescription"`降低受到的治疗，压制持续恢复，本身不禁止复活；首测参数，待平衡。*
-Skill�Nname"	断脉咒*p
-Skill�Ndescription"W施法者为受保护友方分担部分单体直接伤害；首测参数，待平衡。*
-Skill�Nname"同袍共济*
-Skill�Ndescription"f冰冻期间不能行动、不能受到伤害、不能新增其他障碍；首测参数，待平衡。*
-Skill�Nname"冰封玄狱*�
-Skill�Ndescription"h高耗蓝、长冷却的物理群体爆发；承接 A04 普通物理爆发；首测参数，待平衡。*
-Skill�Nname"天崩裂岳*�
-Skill�Ndescription"�独立主动施放，为各目标创建独立的伤害吸收容量；不恢复气血、不由过量治疗触发；首测参数，待平衡。*
-Skill�Nname"太清灵盾*�
-Skill�Ndescription"�本回合复制指定敌方单位的可复制主动技能，以施法者自身属性与本技重数零耗蓝释放（伤害与数值按85%折算）；若目标本回合未施放可复制技能，则从其已学可复制主动技能中随机释放一招；首测参数，待平衡。*
-Skill�Nname"玄镜映法*�
-Skill�Ndescription"�手选主目标，其余按敌方物攻最高补选（至多3名），削弱目标下一次物理攻击伤害25%，持续2回合、触发消耗。*
-Skill�Nname"	截锋令*�
-Skill�Ndescription"�手选主目标，其余按敌方法攻最高补选（至多3名），削弱目标下一次法术攻击伤害25%，持续2回合、触发消耗。*
-Skill�Nname"	遏灵令*�
-Skill�Ndescription"k手选主目标，副目标按敌方物攻最高补选（至多2名），尝试封锁物理攻击2回合。*
-Skill�Nname"断刃锁心*�
-Skill�Ndescription"k手选主目标，副目标按敌方法攻最高补选（至多2名），尝试封锁法术攻击2回合。*
-Skill�Nname"缚咒锁灵*�
-Skill�Ndescription"g手选主目标，其余按敌方当前气血数值最低补选（至多3名），造成物理伤害。*
-Skill�Nname"	逐命斩*�
-Skill�Ndescription"g手选主目标，其余按敌方当前气血数值最低补选（至多3名），造成法术伤害。*
-Skill�Nname"	追魄雷*�
-Skill�Ndescription"p手选主目标，其余按友方气血比例最低补选（至多4名），立即恢复气血（不复活）。*
-Skill�Nname"扶危甘霖*�
-Skill�Ndescription"}手选主目标，其余按友方气血比例最低补选（至多3名），赋予独立伤害吸收护盾，持续2回合。*
-Skill�Nname"护命灵障*�
-Skill�Ndescription"�手选主目标，其余按友方物攻最高补选（至多3名），强化目标下一次物理攻击伤害30%，持续2回合、触发消耗。*
-Skill�Nname"授锋战印*�
-Skill�Ndescription"�手选主目标，其余按友方法攻最高补选（至多3名），强化目标下一次法术攻击伤害30%，持续2回合、触发消耗。*
-Skill�Nname"聚灵法印*w
-Skill�Ndescription"^手选主目标，副目标按敌方物防最低补选（至多2名），造成物理伤害。*
-Skill�Nname"寻隙破阵*w
-Skill�Odescription"^手选主目标，副目标按敌方法防最低补选（至多2名），造成法术伤害。*
-Skill�Oname"穿隙灵雷*}
-Skill�Odescription"d手选主目标，其余按本回合敌方排速最低补选（至多3名），造成物理伤害。*
-Skill�Oname"掠影追锋*}
-Skill�Odescription"d手选主目标，其余按本回合敌方排速最低补选（至多3名），造成法术伤害。*
-Skill�Oname"流光落星*�
-Skill�Odescription"�本回合进入蓄力准备（公开可见、可被驱散或控制打断），下回合正常行动自动释放高额物理群攻（至多5名敌人）；不可复制。*
-Skill�Oname"蓄锋破阵*�
-Skill�Odescription"�本回合进入蓄力准备（公开可见、可被驱散或控制打断），下回合正常行动自动释放高额法术群攻（至多5名敌人）；不可复制。*
-Skill�Oname"蓄雷天刑*j
-Skill�Udescription"Q给目标施加抵挡直接法术伤害的护罩。；首测参数，待平衡。*
-Skill�Uname"如意灵环*j
-Skill�Udescription"Q给目标施加抵挡直接物理伤害的护罩。；首测参数，待平衡。*
-Skill�Uname"神龙护体*p
-Skill�Udescription"W使其受物理攻击时对攻击者造成物理反伤。；首测参数，待平衡。*
-Skill�Uname"乾坤反震*p
-Skill�Vdescription"W使其受法术攻击时对攻击者造成法术反伤。；首测参数，待平衡。*
-Skill�Vname"五色返照*�
-Skill�Vdescription"o按劝退命中与目标抗劝退条目直接判定，成功则使目标离阵。；首测参数，待平衡。*
-Skill�Vname"游说退敌*�
-Skill�Vdescription"r挂上印记，强化受益者下一次普攻，使其附带一次弱追加攻击。；首测参数，待平衡。*
-Skill�Vname"连战之印*�
-Skill�Vdescription"o攻击目标，并根据实际造成的伤害给施法宝宝自身恢复气血。；首测参数，待平衡。*
-Skill�Vname"摄魂汲血*�
-Skill�Vdescription"�将宝宝自身气血降至 1，大量削减目标法力。自身气血已是 1 时无法施放。；首测参数，待平衡。*
-Skill�Vname"舍命破灵*�
-Skill�Vdescription"l给目标施加法力盾。受护目标用自己的法力承受部分伤害。；首测参数，待平衡。*
-Skill�Vname"法力护盾*�
-Skill�Vdescription"�消耗自身法力，暂时提高自身气血上限，并补回相应气血。到期恢复原气血上限，当前气血按恢复后的上限封顶。；首测参数，待平衡。*
-Skill�Vname"移灵养元*�
-Skill�Vdescription"{宝宝牺牲自身，使自身倒地，为目标大量治疗并清除可净化有害状态。；首测参数，待平衡。*
-Skill�Vname"舍身救主*�
-Skill�Vdescription"y宝宝专属：手选主目标，副目标按敌方当前气血数值最低补选（至多2名），造成物理伤害。*
-Skill�Vname"猎血撕咬*�
-Skill�Vdescription"y宝宝专属：手选主目标，副目标按敌方当前气血数值最低补选（至多2名），造成法术伤害。*
-Skill�Vname"追魂灵弹*X
-Skill�]description"?常驻提升物理攻击属性。；首测参数，待平衡。*
-Skill�]name"砺刃藏锋*X
-Skill�]description"?常驻提升法术攻击属性。；首测参数，待平衡。*
-Skill�]name"灵台凝元*L
-Skill�]description"3常驻提升防御。；首测参数，待平衡。*
-Skill�]name"铁骨铸魂*R
-Skill�]description"9提高自身气血上限。；首测参数，待平衡。*
-Skill�]name"百战归元*[
-Skill�]description"B提高自己施放的治疗效果。；首测参数，待平衡。*
-Skill�]name"悬壶济世*L
-Skill�]description"3提高自身速度。；首测参数，待平衡。*
-Skill�]name"流云轻身*R
-Skill�]description"9降低技能法力消耗。；首测参数，待平衡。*
-Skill�]name"凝神节用*O
-Skill�]description"6恢复自己的气血。；首测参数，待平衡。*
-Skill�]name"借毒养元*
-Skill�]description"f使用自己的物理属性，零耗蓝释放来袭的同一个技能。；首测参数，待平衡。*
-Skill�]name"反戈一击*[
-Skill�]description"B降低自己承受的法术伤害。；首测参数，待平衡。*
-Skill�]name"灵障*x
-Skill�]description"_提升自身抗劝退，参与 B09 游说退敌的条目判定。；首测参数，待平衡。*
-Skill�]name"忠心护主*[
-Skill�]description"B提升抗混乱、抗昏睡条目。；首测参数，待平衡。*
-Skill�]name"凝心守神*g
-Skill�]description"N降低该次攻击中这些后续段的伤害。；首测参数，待平衡。*
-Skill�]name"卸力护身*O
-Skill�]description"6给自身恢复法力。；首测参数，待平衡。*
-Skill�]name"灵息回转*
-Skill�]description"f使用自己的法术属性，零耗蓝释放来袭的同一个技能。；首测参数，待平衡。*
-Skill�]name"法术反击*�
-Skill�]description"�每回合开始使自身物理直接伤害提高 5%，持续至战斗结束，最多叠加 5 层（+25%）；阵亡暂停增长，复活保留已有层，不可被普通驱散。*
-Skill�]name"愈战愈勇*�
-Skill�]description"�每回合开始使自身法术直接伤害提高 5%，持续至战斗结束，最多叠加 5 层（+25%）；阵亡暂停增长，复活保留已有层，不可被普通驱散。*
-Skill�]name"深谋远虑*�
-Skill�]description"�每回合开始使自身防御提高 5%，持续至战斗结束，最多叠加 5 层（+25%），受常驻 60% 减伤封顶约束；阵亡暂停增长，复活保留已有层，不可被普通驱散。*
-Skill�]name"步步为营*�
-Skill�]description"�每回合首次承受敌方直接伤害或援护分担扣血时叠 1 层，每层使自身直接伤害提高 1%，持续至战斗结束，最多叠加 300 层；阵亡暂停，复活保留已有层，不可被普通驱散。*
-Skill�]name"承锋蓄势*�
-Skill�]description"�每回合主动攻击（普攻或主动攻击技）首次命中敌方造成扣血时叠 1 层，每层使自身攻击无视目标护甲与防御 1%，持续至战斗结束，最多叠加 50 层（50%）；阵亡暂停，复活保留已有层，不可被普通驱散。*
-Skill�]name"循隙破甲*�
-Skill�]description"�每回合自己施加的中毒或灼烧首次造成实际扣血时叠 1 层，每层使自身持续伤害提高 1%，持续至战斗结束，最多叠加 300 层；阵亡暂停，复活保留已有层，不可被普通驱散。*
-Skill�]name"蚀骨愈深*�
-Skill�]description"�每回合首次成为敌方行动控制目标时（命中、抵抗或护阵抵挡皆计）叠 1 层，每层使自身全部行动控制抵抗提高 1%，持续至战斗结束，最多叠加 40 层（+40%）；阵亡暂停，复活保留已有层，不可被普通驱散。*
-Skill�]name"磐石道心*�
-Skill�]description"�每回合主动施放治疗、护盾或回生印技能时叠 1 层（每轮限 1 层），每层使自身施放护盾的容量提高 1%，持续至战斗结束，最多叠加 50 层（+50%）；阵亡暂停，复活保留已有层，不可被普通驱散。*
-Skill�]name"厚泽蓄灵*�
-Skill�]description"�灵宠专属被动：每回合主动攻击（普攻或主动攻击技）首次命中敌方造成扣血时叠 1 层，每层使自身直接伤害提高 1%，持续至战斗结束，最多叠加 300 层；阵亡或被劝退即清零层数，复活或重召后可重新叠加，不可被普通驱散。*
-Skill�]name"兽威渐盛*�
-Skill�^description"�被动专精（与兵锋专修互斥）：放弃普通攻击、物理主动及物理反击能力，换取自身法术伤害提高22%（不影响治疗与辅助）。*
-Skill�^name"灵法专修*�
-Skill�^description"�被动专精（与灵法专修互斥）：放弃法术主动及法术反击能力，换取自身物理伤害提高22%（不影响治疗与辅助）。*
-Skill�^name"兵锋专修*b
-Skill�edescription"I宝宝物理追击最多作用2个敌方。；首测参数，待平衡。*
-Skill�ename"乘胜追击*t
-Skill�edescription"[给原命中的1名敌方施加破防，不含额外伤害。；首测参数，待平衡。*
-Skill�ename"裂甲追击*t
-Skill�edescription"[追加法术伤害，宝宝攻击上限为最多2个敌方。；首测参数，待平衡。*
-Skill�ename"灵术回响*�
-Skill�fdescription"�追击战法：普通攻击命中后45%概率触发（每回合至多1次），按条目判定尝试封锁目标法术攻击1回合。*
-Skill�fname"截灵追击*�
-Skill�fdescription"�追击战法：法术主动命中后45%概率触发（每回合至多1次），按条目判定尝试封锁主目标物理攻击1回合。*
-Skill�fname"封锋追击*�
-Skill�mdescription"�第 3 轮起逐轮提高受益者的直接伤害，最多叠 3 层。来源阵亡暂停，复活恢复已有层。；首测参数，待平衡。*
-Skill�mname"后发制人*�
-Skill�mdescription"x开场前两轮减免直接伤害。来源阵亡时暂停，复活后恢复剩余时长。；首测参数，待平衡。*
-Skill�mname"固阵待敌*j
-Skill�mdescription"Q前两轮给选定友方提供有容量的护盾。；首测参数，待平衡。*
-Skill�mname"守主灵契*�
-Skill�ndescription"�开场绝学：开场为敌方至多5名目标附加可驱散弱点（持续4回合）；此后每次直接攻击或追击命中叠1层（同行动每目标至多1层，上限5层），每层使目标承受伤害提高6%。*
-Skill�nname"连击破绽*�
-Skill�ndescription"�开场绝学：开场为友方至多7名目标附加2回合护阵（可被驱散），自动抵挡首次行动控制（封主动/封法/封物/混乱/昏睡/冰冻）后消耗。*
-Skill�nname"净心护阵*�
-Skill�udescription"~【破阵之季免费】物理攻击敌方最多3个目标并附加2回合破甲（防御-15%）；首测参数，待平衡。*
-Skill�uname"破阵裂锋*�
-Skill�udescription"�【破阵之季免费】法术攻击敌方最多3个目标并附加2回合破阵减防（防御-15%）；首测参数，待平衡。*
-Skill�uname"破阵灵雷*�
-Skill�udescription"�【破阵之季免费】为友方最多3个目标施加2回合护盾，短冷却保人应对重劈与集火；首测参数，待平衡。*
-Skill�uname"固阵灵障*�
-Skill�udescription"�【破阵之季免费】为友方最多3个目标提升2回合双攻势能（+15%），短节奏爆发辅助；首测参数，待平衡。*
-Skill�uname"破阵蓄势*�
-Skill�udescription"i【玄脉之季免费】物理攻击敌方最多3个目标并附加2回合易伤（受击伤害+10%）。*
-Skill�uname"玄脉破军*x
-Skill�udescription"_【玄脉之季免费】法术攻击敌方最多3个目标并降低其2回合法术攻击12%。*
-Skill�uname"玄脉天罚*u
-Skill�udescription"\【玄脉之季免费】为友方最多2个目标施加2回合高额护盾，稳守双核。*
-Skill�uname"玄脉灵幕*~
-Skill�vdescription"e【玄脉之季免费】治疗友方最多3个目标，目标气血低于45%时治疗量额外+25%。*
-Skill�vname"玄脉归元*u
-Skill�vdescription"\【离火之季免费】法术攻击敌方最多3个目标并有概率附加2回合灼烧。*
-Skill�vname"离火焚阵*�
-Skill�vdescription"v【离火之季免费】强力物理斩击单个敌方目标，若目标带有灼烧则立即催动1跳灼烧伤害。*
-Skill�vname"炎刃引爆*r
-Skill�vdescription"Y【离火之季免费】为友方最多2个目标施加2回合护盾与15%直伤反弹。*
-Skill�vname"炽幕护心*o
-Skill�vdescription"V【离火之季免费】治疗友方最多2个目标并各自驱散1个减益状态。*
-Skill�vname"薪火回生*|
-Skill�wdescription"c【青木之季免费】物理攻击敌方最多3个目标并附加2回合破甲（防御-15%）。*
-Skill�wname"青藤缠甲*u
-Skill�wdescription"\【青木之季免费】法术攻击敌方最多3个目标并有概率附加2回合中毒。*
-Skill�wname"碧毒蚀脉*r
-Skill�wdescription"Y【青木之季免费】治疗友方最多3个目标并提升其2回合受疗效果15%。*
-Skill�wname"枯荣回春*r
-Skill�wdescription"Y【青木之季免费】为友方最多3个目标施加2回合护盾并提升防御12%。*
-Skill�wname"苍木灵盖*�
-Skill�xdescription"p【玄水之季免费】物理攻击敌方最多2个目标，副目标优先锁定气血比例最低的敌人。*
-Skill�xname"寒潮斩浪*u
-Skill�xdescription"\【玄水之季免费】法术攻击敌方最多3个目标并降低其2回合攻击力12%。*
-Skill�xname"冥水覆涛*o
-Skill�xdescription"V【玄水之季免费】为友方最多2个目标先驱散1个减益再回复气血。*
-Skill�xname"碧波净尘*{
-Skill�xdescription"b【玄水之季免费】为友方最多3个目标回复18%法力并降低2回合技能耗蓝15%。*
-Skill�xname"潮汐聚灵*�
-Skill�ydescription"q【厚土之季免费】自身获得1回合15%无视防御并对敌方最多2个目标造成强力物理伤害。*
-Skill�yname"裂地重击*u
-Skill�ydescription"\【厚土之季免费】法术攻击敌方最多2个目标并各自驱散1个增益状态。*
-Skill�yname"岩震崩势*x
-Skill�ydescription"_【厚土之季免费】为友方最多2个目标施加2回合护盾并降低所受直伤12%。*
-Skill�yname"山岳承伤*x
-Skill�ydescription"_【厚土之季免费】为友方最多3个目标提升2回合防御18%并回复少量气血。*
-Skill�yname"磐石固本*~
-Skill�ydescription"e【庚金之季免费】物理重击单个敌方目标并附加2回合重度破甲（防御-18%）。*
-Skill�yname"庚金断锋*�
-Skill�ydescription"u【庚金之季免费】法术攻击敌方最多3个目标（副目标优先低法防）并附加2回合易伤+10%。*
-Skill�yname"剑雨贯阵*t
-Skill�ydescription"[【庚金之季免费】为单个友方目标施加2回合超厚护盾，保核抗集火。*
-Skill�yname"金钟镇岳*r
-Skill�ydescription"Y【庚金之季免费】为友方最多2个目标提升2回合双攻自适应伤害20%。*
-Skill�yname"锐金砺刃*�
-Skill�zdescription"u【太阴之季免费】物理攻击敌方最多2个目标（副目标优先低物防）并附加2回合易伤+10%。*
-Skill�zname"幽影袭脉*�
-Skill�zdescription"k【太阴之季免费】法术攻击敌方最多3个目标并延长其身上的中毒或灼烧持续1跳。*
-Skill�zname"太阴蚀魂*~
-Skill�zdescription"e【太阴之季免费】治疗友方最多2个目标，目标气血低于45%时治疗量额外+30%。*
-Skill�zname"月华抚伤*~
-Skill�zdescription"e【太阴之季免费】为友方最多2个目标施加2回合护盾并降低所受法术伤害15%。*
-Skill�zname"素月避锋*|
-Skill�{description"c【天雷之季免费】物理突刺敌方最多2个目标并附加2回合破甲（防御-15%）。*
-Skill�{name"雷枪破盾*�
-Skill�{description"m【天雷之季免费】法术雷击敌方最多3个目标（副目标优先高法攻）并降其法攻12%。*
-Skill�{name"九霄神雷*~
-Skill�{description"e【天雷之季免费】为友方最多2个目标施加2回合护盾并降低所受法术伤害15%。*
-Skill�{name"雷罡护体*{
-Skill�{description"b【天雷之季免费】为友方最多2个目标提升2回合双攻势能15%并回复12%法力。*
-Skill�{name"引雷蓄能*�
-Skill�|description"m【混元之季免费】物理攻击敌方最多2个目标，并将造成直伤的15%转化为自身气血。*
-Skill�|name"混元一击*�
-Skill�|description"v【混元之季免费】法术攻击敌方最多3个目标，驱散1个增益并附加2回合破甲（防御-12%）。*
-Skill�|name"太极归虚*f
-Skill�|description"M【混元之季免费】为友方最多3个目标施加2回合均衡护盾。*
-Skill�|name"两仪灵罩*r
-Skill�|description"Y【混元之季免费】治疗友方最多3个目标并提升其2回合双攻势能10%。*
-Skill�|name"混元回生*m
-Skill�}description"T单体物理斩击并驱散目标 1 项增益状态，克制厚盾与护阵体系。*
-Skill�}name"断盾剑气*�
-Skill�}description"k法术攻击至多 2 名敌方并降低目标 15% 速度（持续 3 回合），扰乱敌方先手节奏。*
-Skill�}name"破咒焚心*o
-Skill�}description"V为至多 2 名友方回复适量气血并恢复 15% 法力，支撑拉锯战续航。*
-Skill�}name"灵犀共济*�
-Skill�}description"l为至多 3 名友方驱散 1 项减益状态（人物与灵宠均可研习），反制毒火与控制队。*
-Skill�}name"清流洗尘*s
-Skill�}description"Z为至多 3 名友方施加持续 2 回合的联防护盾，化解敌方多目标爆发。*
-Skill�}name"守御联璧*�
-Skill�}description"u法术打击单体目标，并立即结算其身上 1 项中毒或灼烧的剩余持续伤害，协同毒火流派。*
-Skill�}name"引火毒爆*{
-Skill�}description"b为至多 2 名友方施加 2 回合 20% 物理反震，专门反制高频率物理连击流派。*
-Skill�}name"借势反震*�
-Skill�}description"�追击战法（人物/灵宠共用）：普通攻击命中后每回合至多 1 次使目标防御降低 12%（持续 2 回合），为队友集火铺路。*
-Skill�}name"伏兵协击*�
-Skill�}description"g被动战法：每回合首次承受直接伤害时回复 4% 法力，有效反制吸蓝耗竭打法。*
-Skill�}name"灵脉回响*�
-Skill�}description"�灵宠专属被动：承受敌方物理直接伤害时有 22% 概率反击（每回合限 1 次），丰富防御反击型灵宠构筑。*
-Skill�}name"护主灵契*�
-Skill�}description"�开场绝学（稀世）：开场为友方至多 5 名目标展开持续 3 回合的星阵护盾并降低 8% 所受伤害，稳固全队前期阵脚。*
-Skill�}name"合纵星阵*�
-SkillScrollCraftdescription"y首发 56 项永久常规自由技能卷宗，池子永久冻结不稀释，支持随机可交易拓印与定向保底。*+
-SkillScrollCraftname"五行本源卷*�
-SkillScrollCraftdescription"v首发 6 项永久稀世绝学（占比 <= 10%），消耗玩法绝学残卷与绑定天工秘墨 100% 定向合成。*+
-SkillScrollCraftname"首发绝学卷*�
-SkillScrollCraftdescription"�率土式 5 层封顶回合叠加常青被动卷宗（愈战愈勇 / 深谋远虑 / 步步为营），永久保值不淘汰老被动。*+
-SkillScrollCraftname"兵法成长卷*�
-SkillScrollCraftdescription"�策略定向 16 项永久常规技能卷宗（S01–S14 与宝宝 SP01–SP02），不稀释旧池，支持随机拓印与定向保底。*+
-SkillScrollCraftname"兵谋定向卷*�
-SkillScrollCraftdescription"�率土式构筑 6 项常规战法卷宗（蓄力爆发、纯物/纯法专精与追击封控），支持随机拓印与定向保底。*+
-SkillScrollCraftname"奇策战法卷*�
-SkillScrollCraftdescription"�率土式构筑 2 项稀世开场绝学（连击破绽 / 净心护阵，占比 8.3%），消耗绝学残卷与天工秘墨 100% 定向合成。*+
-SkillScrollCraftname"奇策绝学卷*�
-SkillScrollCraftdescription"�率土式全交互事件触发 5 层封顶成长战法卷宗（承锋蓄势 / 循隙破甲 / 蚀骨愈深 / 磐石道心 / 厚泽蓄灵 / 兽威渐盛），零站桩白嫖、不稀释旧池，支持随机拓印与定向保底。*+
-SkillScrollCraftname"兵法叠势卷*�
-SkillScrollCraftdescription"�横向协作与反制常规战法卷宗（10 项：断盾/降速/回蓝/群净/联防/毒爆/反震/破防追击/承伤回蓝/灵宠反击），0 纯倍率上位替代、不稀释老卷宗，支持随机拓印与定向保底。*+
-SkillScrollCraftname"五行合纵卷*�
-SkillScrollCraft	description"�横向合纵开场稀世绝学卷宗（合纵星阵，本批稀世占比 9.1% <= 10%），消耗玩法绝学残卷与绑定天工秘墨 100% 定向合成。*+
-SkillScrollCraft	name"合纵绝学卷*Z
-SkillVfxCosmeticacquire_hint"6百宝阁购「技能特效卷」解锁（180灵石）*�
-SkillVfxCosmeticdesc"x特效仅改变战斗画面，为玄符落曜赋予专属符纹替换特效，不改变伤害、范围与目标规则。*(
-SkillVfxCosmeticname"鎏金符纹*Z
-SkillVfxCosmeticacquire_hint"6百宝阁购「技能特效卷」解锁（180灵石）*�
-SkillVfxCosmeticdesc"x特效仅改变战斗画面，为紫霄雷阵赋予专属雷阵替换特效，不改变伤害、范围与目标规则。*(
-SkillVfxCosmeticname"紫霄惊雷*R
-SkillVfxCosmeticacquire_hint".试炼志·卷一15印「破阵双绝」解锁*�
-SkillVfxCosmeticdesc"x特效仅改变战斗画面，为寒星凝魄赋予专属寒星替换特效，不改变伤害、范围与目标规则。*(
-SkillVfxCosmeticname"寒星流华*+
+name"Drifting Cloud Step*w
+Skill�description"^Passively increases self physical DMG by 5% initially. Higher skill level increases the bonus.*$
+Skill�name"Windborne Momentum*u
+Skill�Ndescription"\Standard physical AoE; inherits basic physical DPS and Pet Bash archetype (CBT params, TBD).*+
+Skill�Nname"Mountain-Cleaving Halberd*z
+Skill�Ndescription"aPhysical AoE that reduces target P.ATK to suppress physical DPS and P.ATK Pets (CBT params, TBD).* 
+Skill�Nname"Halberd's Rend*v
+Skill�Ndescription"]Standard magic AoE; inherits basic magic DPS and Pet Spirit Bolt archetype (CBT params, TBD).*&
+Skill�Nname"Zixiao Thunder Array*R
+Skill�Ndescription"9High-MP, long-cooldown magic AoE burst (CBT params, TBD).*'
+Skill�Nname"Nine-Heavens Voidfall*T
+Skill�Ndescription";Basic instant heal; inherits A09 and B04 (CBT params, TBD).*%
+Skill�Nname"Azure Lotus Renewal*]
+Skill�Ndescription"DInstant heal with bonus healing on low-HP targets (CBT params, TBD).*%
+Skill�Nname"Danxin Revival Glow*[
+Skill�Ndescription"BIncreases P.DEF and M.DEF; inherits A13 and B03 (CBT params, TBD).*&
+Skill�Nname"Spirit Cauldron Ward*Q
+Skill�Ndescription"8Consumes an action to restore self MP (CBT params, TBD).*%
+Skill�Nname"Grand Void Serenity*9
+Skill�Ndescription" Increases SPD (CBT params, TBD).*#
+Skill�Nname"Azure Plume Haste*T
+Skill�Ndescription";Deals minor physical DMG and reduces DEF (CBT params, TBD).*
+Skill�Nname"Armor Shatter*[
+Skill�Ndescription"BChecks Poison per target, dealing DoT each turn (CBT params, TBD).*&
+Skill�Nname"Bone-Corroding Venom*�
+Skill�Ndescription"zChecks per target to restrict all active skills; Basic Attack, Defend, and Items remain usable in draft (CBT params, TBD).*&
+Skill�Nname"Spirit-Sealing Curse*Y
+Skill�Ndescription"@Checks per target entry to seal magic attacks (CBT params, TBD).*"
+Skill�Nname"Spirit-Lock Seal*\
+Skill�Ndescription"CChecks per target entry to seal physical attacks (CBT params, TBD).*
+Skill�Nname"Disarm & Bind*�
+Skill�Ndescription"�Confused targets attack 1 random living ally with a physical or magic attack when acting, paying normal MP cost (CBT params, TBD).*'
+Skill�Nname"Mind-Bewitching Chaos*u
+Skill�Ndescription"\Puts target to Sleep, preventing normal actions until damaged (CBT values, pending balance).*%
+Skill�Nname"Seven Souls Slumber*�
+Skill�Ndescription"mBoosts physical or magic damage dealt based on each target's offensive leaning (CBT values, pending balance).*'
+Skill�Nname"Surging Battle Spirit*y
+Skill�Ndescription"`Heals at end of turn 5 times; revives the marked target if downed (CBT values, pending balance).*"
+Skill�Nname"Endless Vitality*\
+Skill�Ndescription"CIncreases EVA against direct attacks (CBT values, pending balance).*
+Skill�Nname"Phantom Steps*~
+Skill�Ndescription"eExtends remaining ticks of existing Poison without applying new stacks (CBT values, pending balance).* 
+Skill�Nname"Creeping Venom*b
+Skill�Ndescription"IDeals minor magic damage and inflicts Burn (CBT values, pending balance).*!
+Skill�Nname"Heartfire Blaze*�
+Skill�Ndescription"uAoE magic attack; consumes remaining Poison/Burn damage on targets to deal bonus burst (CBT values, pending balance).*"
+Skill�Nname"Venomflare Burst*d
+Skill�Ndescription"KCleanses purifiable debuffs; chains from A11 (CBT values, pending balance).*#
+Skill�Nname"Purifying Clarity*`
+Skill�Ndescription"GDispels removable buffs; chains from B10 (CBT values, pending balance).*
+Skill�Nname"Spirit Dispel*
+Skill�Ndescription"fReduces healing received and suppresses regen, without blocking revival (CBT values, pending balance).*%
+Skill�Nname"Vein-Severing Curse*�
+Skill�Ndescription"hCaster absorbs part of single-target direct damage for the protected ally (CBT values, pending balance).*
+Skill�Nname"Sworn Guard*�
+Skill�Ndescription"gFrozen targets cannot act, take damage, or receive other control effects (CBT values, pending balance).*&
+Skill�Nname"Abyssal Frost Prison*�
+Skill�Ndescription"gHigh-MP, long-CD AoE physical burst; follows up A04 basic physical burst (CBT values, pending balance).*$
+Skill�Nname"Skyfall Peak-Split*�
+Skill�Ndescription"�Active cast creating an independent damage-absorbing shield per target; does not heal or trigger from overhealing (CBT values, pending balance).*'
+Skill�Nname"Taiqing Spirit Shield*�
+Skill�Ndescription"�Copies a target enemy's copyable active skill this turn and casts it at 0 MP using caster's stats and skill rank (85% power); if none was cast this turn, casts one at random from their learned copyable skills (CBT values, pending balance).**
+Skill�Nname"Mystic Mirror Reflection*�
+Skill�Ndescription"�Select primary target, auto-selecting remaining up to 3 enemies with highest P.ATK; reduces their next physical attack damage by 25% for 2 turns (consumed on trigger).*%
+Skill�Nname"Edge-Severing Edict*�
+Skill�Ndescription"�Select primary target, auto-selecting remaining up to 3 enemies with highest M.ATK; reduces their next magic attack damage by 25% for 2 turns (consumed on trigger).*'
+Skill�Nname"Spirit-Quelling Edict*�
+Skill�Ndescription"�Select primary target, auto-selecting secondary up to 2 enemies with highest P.ATK; attempts to seal physical attacks for 2 turns.*!
+Skill�Nname"Bladebreak Seal*�
+Skill�Ndescription"Select primary target, auto-selecting secondary up to 2 enemies with highest M.ATK; attempts to seal magic attacks for 2 turns.* 
+Skill�Nname"Spellbind Seal*�
+Skill�Ndescription"nSelect primary target, auto-selecting remaining up to 3 enemies with lowest current HP; deals physical damage.* 
+Skill�Nname"Lifebane Slash*�
+Skill�Ndescription"kSelect primary target, auto-selecting remaining up to 3 enemies with lowest current HP; deals magic damage.*#
+Skill�Nname"Soulchase Thunder*�
+Skill�Ndescription"uSelect primary target, auto-selecting remaining up to 4 allies with lowest HP%; immediately restores HP (no revival).*"
+Skill�Nname"Saving Sweetrain*�
+Skill�Ndescription"�Select primary target, auto-selecting remaining up to 3 allies with lowest HP%; grants an independent damage shield for 2 turns.* 
+Skill�Nname"Lifeguard Ward*�
+Skill�Ndescription"�Select primary target, auto-selecting remaining up to 3 allies with highest P.ATK; boosts their next physical attack damage by 30% for 2 turns (consumed on trigger).*&
+Skill�Nname"Vanguard Blade Sigil*�
+Skill�Ndescription"�Select primary target, auto-selecting remaining up to 3 allies with highest M.ATK; boosts their next magic attack damage by 30% for 2 turns (consumed on trigger).*#
+Skill�Nname"Spiritfocus Sigil*�
+Skill�Ndescription"iSelect primary target, auto-selecting secondary up to 2 enemies with lowest P.DEF; deals physical damage.*$
+Skill�Nname"Gap-Seeking Strike*
+Skill�Odescription"fSelect primary target, auto-selecting secondary up to 2 enemies with lowest M.DEF; deals magic damage.*$
+Skill�Oname"Rift-Piercing Bolt*�
+Skill�Odescription"|Select primary target, auto-selecting remaining up to 3 enemies with lowest turn-order SPD this turn; deals physical damage.*!
+Skill�Oname"Shadowskim Edge*�
+Skill�Odescription"ySelect primary target, auto-selecting remaining up to 3 enemies with lowest turn-order SPD this turn; deals magic damage.* 
+Skill�Oname"Starfall Gleam*�
+Skill�Odescription"�Charges this turn (visible, can be dispelled or interrupted by control); unleashes massive AoE physical damage on up to 5 enemies next turn if able to act. Uncopyable.*+
+Skill�Oname"Charged Formation-Breaker*�
+Skill�Odescription"�Charges this turn (visible, can be dispelled or interrupted by control); unleashes massive AoE magic damage on up to 5 enemies next turn if able to act. Uncopyable.*+
+Skill�Oname"Charged Heaven Punishment*o
+Skill�Udescription"VGrants target a barrier that blocks direct magic damage (CBT values, pending balance).*"
+Skill�Uname"Ruyi Spirit Ring*r
+Skill�Udescription"YGrants target a barrier that blocks direct physical damage (CBT values, pending balance).*%
+Skill�Uname"Divine Dragon Guard*
+Skill�Udescription"fReflects physical damage back to attackers when hit by physical attacks (CBT values, pending balance).*&
+Skill�Uname"Qiankun Countershock*y
+Skill�Vdescription"`Reflects magic damage back to attackers when hit by magic attacks (CBT values, pending balance).*&
+Skill�Vname"Prismatic Reflection*�
+Skill�Vdescription"~Checked against Dismiss Hit and target's Dismiss Resist; forces target out of battle on success (CBT values, pending balance).*&
+Skill�Vname"Persuasive Dismissal*�
+Skill�Vdescription"kMarks target to empower their next Basic Attack with a weak follow-up strike (CBT values, pending balance).*+
+Skill�Vname"Mark of Relentless Battle*�
+Skill�Vdescription"lAttacks target and restores the casting Pet's HP based on actual damage dealt (CBT values, pending balance).*&
+Skill�Vname"Soul-Siphoning Leech*z
+Skill�Vdescription"aDrops Pet's HP to 1 to heavily drain target's MP. Unusable at 1 HP (CBT values, pending balance).**
+Skill�Vname"Life-Sacrifice Mana Rend*�
+Skill�Vdescription"nGrants target a Mana Shield that absorbs part of incoming damage using their MP (CBT values, pending balance).*
+Skill�Vname"Mana Shield*�
+Skill�Vdescription"�Consumes own MP to temporarily raise Max HP and restore the added amount; reverts Max HP on expiry, capping current HP at the original max (CBT values, pending balance).*'
+Skill�Vname"Spirit-Shift Vitality*�
+Skill�Vdescription"sPet sacrifices itself (downed) to heavily heal target and cleanse purifiable debuffs (CBT values, pending balance).*!
+Skill�Vname"Selfless Rescue*�
+Skill�Vdescription"xPet-only: Select primary target, auto-selecting secondary up to 2 enemies with lowest current HP; deals physical damage.* 
+Skill�Vname"Bloodhunt Bite*�
+Skill�Vdescription"uPet-only: Select primary target, auto-selecting secondary up to 2 enemies with lowest current HP; deals magic damage.*&
+Skill�Vname"Soulchase Spirit Orb*S
+Skill�]description":Permanently increases P.ATK (CBT values, pending balance).*
+Skill�]name"Honed Blade*S
+Skill�]description":Permanently increases M.ATK (CBT values, pending balance).*(
+Skill�]name"Spirit Terrace Essence*Q
+Skill�]description"8Permanently increases DEF (CBT values, pending balance).*"
+Skill�]name"Ironbone Forging*H
+Skill�]description"/Increases Max HP (CBT values, pending balance).*$
+Skill�]name"Veteran's Vitality*\
+Skill�]description"CIncreases healing power of own heals (CBT values, pending balance).*#
+Skill�]name"Benevolent Healer*E
+Skill�]description",Increases SPD (CBT values, pending balance).*%
+Skill�]name"Drifting Cloud Step*M
+Skill�]description"4Reduces skill MP cost (CBT values, pending balance).* 
+Skill�]name"Focused Thrift*G
+Skill�]description".Restores own HP (CBT values, pending balance).*$
+Skill�]name"Venom-Fed Vitality*|
+Skill�]description"cCounters using own physical stats to cast the incoming skill at 0 MP (CBT values, pending balance).*(
+Skill�]name"Turn-the-Blade Counter*R
+Skill�]description"9Reduces magic damage taken (CBT values, pending balance).*
+Skill�]name"Spirit Ward*x
+Skill�]description"_Increases Dismiss Resist against B09 Persuasive Dismissal checks (CBT values, pending balance).* 
+Skill�]name"Loyal Guardian*\
+Skill�]description"CIncreases Confusion and Sleep Resist (CBT values, pending balance).* 
+Skill�]name"Steadfast Mind*n
+Skill�]description"UReduces damage from subsequent hits of the same attack (CBT values, pending balance).*(
+Skill�]name"Force-Deflecting Guard*G
+Skill�]description".Restores own MP (CBT values, pending balance).*%
+Skill�]name"Spirit Breath Cycle*y
+Skill�]description"`Counters using own magic stats to cast the incoming skill at 0 MP (CBT values, pending balance).* 
+Skill�]name"Arcane Counter*�
+Skill�]description"�At the start of each turn, increases own direct physical damage by 5% until battle ends, up to 5 stacks (+25%). Pauses while downed, kept on revival; cannot be normally dispelled.*#
+Skill�]name"Fiercer in Battle*�
+Skill�]description"�At the start of each turn, increases own direct magic damage by 5% until battle ends, up to 5 stacks (+25%). Pauses while downed, kept on revival; cannot be normally dispelled.*"
+Skill�]name"Deep Forethought*�
+Skill�]description"�At the start of each turn, increases own DEF by 5% until battle ends, up to 5 stacks (+25%), subject to the 60% base damage-reduction cap. Pauses while downed, kept on revival; cannot be normally dispelled.* 
+Skill�]name"Steady Advance*�
+Skill�]description"�Gains 1 stack the first time each turn you take direct enemy damage or Guard-shared HP loss (+1% direct damage per stack until battle ends, max 300). Pauses while downed, kept on revival; cannot be normally dispelled.*
+Skill�]name"Tempered Edge*�
+Skill�]description"�Gains 1 stack on your first active attack (Basic or Skill) each turn that deals HP damage (+1% Armor & DEF ignore per stack until battle ends, max 50 stacks / 50%). Pauses while downed, kept on revival; cannot be normally dispelled.*(
+Skill�]name"Armor-Piercing Insight*�
+Skill�]description"�Gains 1 stack the first time each turn your Poison or Burn deals actual HP damage (+1% DoT damage per stack until battle ends, max 300). Pauses while downed, kept on revival; cannot be normally dispelled.*"
+Skill�]name"Deepening Blight*�
+Skill�]description"�Gains 1 stack the first time each turn you are targeted by enemy action control (hit, resisted, or blocked by Ward; +1% all action-control resist per stack until battle ends, max 40 stacks / +40%). Pauses while downed, kept on revival; cannot be normally dispelled.*&
+Skill�]name"Unshakable Dao Heart*�
+Skill�]description"�Gains 1 stack when actively casting a heal, shield, or Revive Seal skill (max 1/turn; +1% shield capacity per stack until battle ends, max 50 stacks / +50%). Pauses while downed, kept on revival; cannot be normally dispelled.**
+Skill�]name"Bountiful Spirit Reserve*�
+Skill�]description"�Pet-only Passive: Gains 1 stack on first active attack (Basic or Skill) each turn that deals HP damage (+1% direct damage per stack until battle ends, max 300). Resets if downed or dismissed; can restack after revival/resummon; cannot be normally dispelled.*$
+Skill�]name"Rising Beast Might*�
+Skill�^description"�Passive Mastery (mutually exclusive with Martial Mastery): Forgoes Basic Attacks, physical actives, and physical counters to gain +22% magic damage (does not affect healing or support).* 
+Skill�^name"Arcane Mastery*�
+Skill�^description"�Passive Mastery (mutually exclusive with Arcane Mastery): Forgoes magic actives and magic counters to gain +22% physical damage (does not affect healing or support).*!
+Skill�^name"Martial Mastery*h
+Skill�edescription"OPet's physical follow-up strikes up to 2 enemies (CBT values, pending balance).*%
+Skill�ename"Press the Advantage*y
+Skill�edescription"`Inflicts DEF Break on 1 originally hit enemy with no bonus damage (CBT values, pending balance).* 
+Skill�ename"Sunder Pursuit*y
+Skill�edescription"`Deals follow-up magic damage; Pet attacks hit up to 2 enemies max (CBT values, pending balance).*
+Skill�ename"Spirit Echo*�
+Skill�fdescription"�Follow-up Tactic: 45% chance to trigger after Basic Attack hits (max 1/turn); checks stat to attempt sealing target's magic attacks for 1 turn.*&
+Skill�fname"Spirit-Sever Pursuit*�
+Skill�fdescription"�Follow-up Tactic: 45% chance to trigger after magic active hits (max 1/turn); checks stat to attempt sealing primary target's physical attacks for 1 turn.*$
+Skill�fname"Blade-Seal Pursuit*�
+Skill�mdescription"�From Turn 3 onward, increases beneficiary's direct damage each turn (max 3 stacks). Pauses if source is downed; restores stacks on revival (CBT values, pending balance).*
+Skill�mname"Strike After*�
+Skill�mdescription"�Reduces direct damage taken during the first 2 turns. Pauses if source is downed; resumes remaining duration on revival (CBT values, pending balance).*
+Skill�mname"Hold the Line*z
+Skill�mdescription"aGrants selected ally a capacity-based shield for the first 2 turns (CBT values, pending balance).*
+Skill�mname"Guardian Pact*�
+Skill�ndescription"�Opening Art: Inflicts dispellable Weakness on up to 5 enemies at start (4 turns); each direct or follow-up hit adds 1 stack (max 1/target per action, up to 5 stacks), increasing damage taken by 6% per stack.*
+Skill�nname"Combo Exploit*�
+Skill�ndescription"�Opening Art: Grants dispellable Ward to up to 7 allies at start for 2 turns, consumed to block the first action control (Seal Skill/Magic/Physical/Confuse/Sleep/Freeze).* 
+Skill�nname"Pureheart Ward*�
+Skill�udescription"�[Breaker Season Free] Physically strikes up to 3 enemies and inflicts Armor Break (-15% DEF) for 2 turns (CBT values, pending balance).*)
+Skill�uname"Formation-Cleaving Edge*�
+Skill�udescription"t[Breaker Season Free] Magic attacks up to 3 enemies and inflicts -15% DEF for 2 turns (CBT values, pending balance).*,
+Skill�uname"Formation-Breaking Thunder*�
+Skill�udescription"�[Breaker Season Free] Shields up to 3 allies for 2 turns; short-CD protection against heavy cleaves and focus fire (CBT values, pending balance).*%
+Skill�uname"Bastion Spirit Ward*�
+Skill�udescription"�[Breaker Season Free] Boosts P.ATK & M.ATK power by +15% for up to 3 allies for 2 turns; fast-tempo burst support (CBT values, pending balance).*$
+Skill�uname"Formation Momentum*�
+Skill�udescription"u[Mystic Vein Season Free] Physically attacks up to 3 enemies and inflicts Vulnerable (+10% damage taken) for 2 turns.*#
+Skill�uname"Mystic Vein Pojun*|
+Skill�udescription"c[Mystic Vein Season Free] Magic attacks up to 3 enemies and reduces their M.ATK by 12% for 2 turns.*&
+Skill�uname"Mystic Vein Judgment*}
+Skill�udescription"d[Mystic Vein Season Free] Grants a heavy shield to up to 2 allies for 2 turns to protect dual cores.*"
+Skill�uname"Mystic Vein Veil*v
+Skill�vdescription"][Mystic Vein Season Free] Heals up to 3 allies; +25% bonus healing if target HP is below 45%.*%
+Skill�vname"Mystic Vein Renewal*|
+Skill�vdescription"c[Blazing Fire Season Free] Magic attacks up to 3 enemies with a chance to inflict Burn for 2 turns.*%
+Skill�vname"Blazing Fire Scorch*�
+Skill�vdescription"t[Blazing Fire Season Free] Heavily slashes 1 enemy; immediately triggers 1 tick of Burn damage if target is Burning.*'
+Skill�vname"Flameblade Detonation*}
+Skill�vdescription"d[Blazing Fire Season Free] Grants up to 2 allies a shield and 15% direct damage reflect for 2 turns.*!
+Skill�vname"Emberveil Aegis*h
+Skill�vdescription"O[Blazing Fire Season Free] Heals up to 2 allies and dispels 1 debuff from each.* 
+Skill�vname"Kindle Revival*�
+Skill�wdescription"n[Verdant Wood Season Free] Physically attacks up to 3 enemies and inflicts Armor Break (-15% DEF) for 2 turns.*
+Skill�wname"Vinebind Rend*~
+Skill�wdescription"e[Verdant Wood Season Free] Magic attacks up to 3 enemies with a chance to inflict Poison for 2 turns.*"
+Skill�wname"Jadevenom Blight*~
+Skill�wdescription"e[Verdant Wood Season Free] Heals up to 3 allies and boosts their healing received by 15% for 2 turns.*+
+Skill�wname"Wither-Bloom Rejuvenation*m
+Skill�wdescription"T[Verdant Wood Season Free] Shields up to 3 allies and boosts DEF by 12% for 2 turns.* 
+Skill�wname"Emerald Canopy*�
+Skill�xdescription"s[Dark Water Season Free] Physically attacks up to 2 enemies, prioritizing the lowest HP% enemy as secondary target.*%
+Skill�xname"Frosttide Waveblade*y
+Skill�xdescription"`[Dark Water Season Free] Magic attacks up to 3 enemies and reduces their ATK by 12% for 2 turns.*"
+Skill�xname"Abysswater Surge*g
+Skill�xdescription"N[Dark Water Season Free] Dispels 1 debuff then restores HP for up to 2 allies.*#
+Skill�xname"Azurewave Cleanse*�
+Skill�xdescription"h[Dark Water Season Free] Restores 18% MP to up to 3 allies and reduces skill MP cost by 15% for 2 turns.*%
+Skill�xname"Tidal Spirit Gather*�
+Skill�ydescription"l[Deep Earth Season Free] Gains 15% DEF Ignore for 1 turn and deals heavy physical damage to up to 2 enemies.*$
+Skill�yname"Earthsplitter Slam*m
+Skill�ydescription"T[Deep Earth Season Free] Magic attacks up to 2 enemies and dispels 1 buff from each.*#
+Skill�yname"Rockquake Shatter*|
+Skill�ydescription"c[Deep Earth Season Free] Shields up to 2 allies and reduces direct damage taken by 12% for 2 turns.*"
+Skill�yname"Mountain Bulwark*x
+Skill�ydescription"_[Deep Earth Season Free] Boosts DEF by 18% for 2 turns and restores minor HP to up to 3 allies.*'
+Skill�yname"Bedrock Consolidation*�
+Skill�ydescription"r[Geng Metal Season Free] Heavily strikes 1 enemy physically and inflicts Major Armor Break (-18% DEF) for 2 turns.*"
+Skill�yname"Geng Metal Sever*�
+Skill�ydescription"�[Geng Metal Season Free] Magic attacks up to 3 enemies (prioritizing low M.DEF for secondary) and inflicts +10% Vulnerable for 2 turns.*#
+Skill�yname"Swordrain Barrage*u
+Skill�ydescription"\[Geng Metal Season Free] Grants 1 ally a massive shield for 2 turns to withstand focus fire.*%
+Skill�yname"Golden Bell Bastion*{
+Skill�ydescription"b[Geng Metal Season Free] Boosts adaptive P.ATK/M.ATK damage by 20% for up to 2 allies for 2 turns.*"
+Skill�yname"Keenmetal Honing*�
+Skill�zdescription"�[Taiyin Season Free] Physically attacks up to 2 enemies (prioritizing low P.DEF for secondary) and inflicts +10% Vulnerable for 2 turns.*$
+Skill�zname"Shadowpulse Strike*
+Skill�zdescription"f[Taiyin Season Free] Magic attack hitting up to 3 enemies, extending Poison or Burn on them by 1 tick.*#
+Skill�zname"Taiyin Soul Eater*q
+Skill�zdescription"X[Taiyin Season Free] Heals up to 2 allies; +30% extra healing if target HP is below 45%.* 
+Skill�zname"Moonlight Mend*}
+Skill�zdescription"d[Taiyin Season Free] Grants a 2-turn shield to up to 2 allies and reduces magic damage taken by 15%.*
+Skill�zname"
+Lunar Ward*�
+Skill�{description"p[Tianlei Season Free] Physical thrust hitting up to 2 enemies and inflicting Armor Break (DEF -15%) for 2 turns.*%
+Skill�{name"Thunder Lance Break*�
+Skill�{description"�[Tianlei Season Free] Magic lightning hitting up to 3 enemies (prioritizing high M.ATK secondary targets) and reducing M.ATK by 12%.*&
+Skill�{name"Nine Heavens Thunder*~
+Skill�{description"e[Tianlei Season Free] Grants a 2-turn shield to up to 2 allies and reduces magic damage taken by 15%.*
+Skill�{name"Thunder Aegis*�
+Skill�{description"h[Tianlei Season Free] Increases P.ATK & M.ATK by 15% for 2 turns and restores 12% MP for up to 2 allies.*!
+Skill�{name"Thunder Conduit*�
+Skill�|description"r[Hunyuan Season Free] Physical attack hitting up to 2 enemies, converting 15% of direct damage dealt into self HP.* 
+Skill�|name"Hunyuan Strike*�
+Skill�|description"�[Hunyuan Season Free] Magic attack hitting up to 3 enemies, dispelling 1 buff and inflicting Armor Break (DEF -12%) for 2 turns.*#
+Skill�|name"Taiji Void Return*a
+Skill�|description"H[Hunyuan Season Free] Grants a balanced 2-turn shield to up to 3 allies.*&
+Skill�|name"Yin-Yang Spirit Dome*v
+Skill�|description"][Hunyuan Season Free] Heals up to 3 allies and boosts their P.ATK & M.ATK by 10% for 2 turns.*!
+Skill�|name"Hunyuan Revival*s
+Skill�}description"ZSingle-target physical slash that dispels 1 buff, countering heavy shield and ward setups.*%
+Skill�}name"Shieldbreaker Slash*
+Skill�}description"fMagic attack hitting up to 2 enemies and reducing SPD by 15% for 3 turns, disrupting enemy turn order.*
+Skill�}name"Hexheart Burn*d
+Skill�}description"KRestores moderate HP and 15% MP to up to 2 allies, sustaining long battles.*
+Skill�}name"Resonant Aid*�
+Skill�}description"uDispels 1 debuff from up to 3 allies (learnable by both heroes and pets), countering Poison, Burn, and control teams.*"
+Skill�}name"Purifying Stream*u
+Skill�}description"\Grants a 2-turn linked defense shield to up to 3 allies to absorb multi-target enemy bursts.*
+Skill�}name"Joint Bastion*�
+Skill�}description"�Magic strike on 1 enemy that instantly triggers the remaining damage of 1 Poison or Burn effect on them. Synergizes with DoT builds.* 
+Skill�}name"Venom Ignition*�
+Skill�}description"pGrants 20% physical damage reflection for 2 turns to up to 2 allies, countering multi-hit physical combo builds.*"
+Skill�}name"Borrowed Rebound*�
+Skill�}description"�Pursuit Tactic (Hero/Pet): Up to once per turn after a basic attack hit, reduces target DEF by 12% for 2 turns to set up focus fire.*
+Skill�}name"Ambush Assist*�
+Skill�}description"qPassive Tactic: Restores 4% MP the first time direct damage is taken each turn, countering mana-drain strategies.*"
+Skill�}name"Spirit Vein Echo*�
+Skill�}description"�Pet-Exclusive Passive: 22% chance to counterattack when taking direct physical damage (max 1 per turn), enriching counter-tank pet builds.*
+Skill�}name"Guardian Pact*�
+Skill�}description"}Opening Ultimate (Rare): Deploys a 3-turn Star Array Shield on up to 5 allies at battle start and reduces damage taken by 8%.*%
+Skill�}name"Alliance Star Array*�
+SkillScrollCraftdescription"�Launch pool of 56 permanent standard free skill scrolls. Pool is permanently frozen against dilution, supporting random tradeable rubbings and targeted pity.*7
+SkillScrollCraftname"Five Elements Origin Scroll*�
+SkillScrollCraftdescription"�Launch pool of 6 permanent rare ultimates (<= 10% share). Consumes gameplay Ultimate Fragments and Bound Artisan Ink for 100% targeted crafting.*2
+SkillScrollCraftname"Launch Ultimate Scroll*�
+SkillScrollCraftdescription"�Tactical passive scroll stacking up to 5 turns (Battle-Hardened / Far-Sighted / Steady Advance), retaining permanent value without obsoleting older passives.*4
+SkillScrollCraftname"Art of War Growth Scroll*�
+SkillScrollCraftdescription"�Strategic targeted pool of 16 permanent standard skill scrolls (S01-S14 and Pet SP01-SP02). Non-diluting, supporting random rubbings and targeted pity.*5
+SkillScrollCraftname"Stratagem Targeted Scroll*�
+SkillScrollCraftdescription"�Tactical build pool of 6 standard combat scrolls (charge burst, pure P.ATK/M.ATK mastery, and pursuit seal/control), supporting random rubbings and targeted pity.*4
+SkillScrollCraftname"Ingenious Tactics Scroll*�
+SkillScrollCraftdescription"�Tactical build pool of 2 rare opening ultimates (Combo Expose / Pure Heart Ward, 8.3% share). Consumes Ultimate Fragments and Artisan Ink for 100% targeted crafting.*5
+SkillScrollCraftname"Ingenious Ultimate Scroll*�
+SkillScrollCraftdescription"�Interactive event-triggered 5-stack growth tactic scrolls (6 skills), zero AFK freeloading and non-diluting, supporting random rubbings and targeted pity.*1
+SkillScrollCraftname"Momentum Stack Scroll*�
+SkillScrollCraftdescription"�Horizontal synergy & counter standard tactic scrolls (10 skills: shield break, slow, MP restore, AoE cleanse, linked shield, DoT burst, reflect, DEF shred pursuit, hit-MP restore, pet counter). Non-diluting, supporting random rubbings and targeted pity.*9
+SkillScrollCraftname"Five Elements Alliance Scroll*�
+SkillScrollCraft	description"�Horizontal alliance opening rare ultimate scroll (Alliance Star Array, 9.1% <= 10% share). Consumes Ultimate Fragments and Bound Artisan Ink for 100% targeted crafting.*4
+SkillScrollCraft	name"Alliance Ultimate Scroll*o
+SkillVfxCosmeticacquire_hint"KUnlock via "Skill VFX Scroll" in Hundred Treasures Hall (180 Spirit Stones)*�
+SkillVfxCosmeticdesc"�Cosmetic VFX only: grants Mystic Talisman Descent an exclusive talisman-rune effect without altering damage, range, or targeting rules.*1
+SkillVfxCosmeticname"Gilded Talisman Runes*o
+SkillVfxCosmeticacquire_hint"KUnlock via "Skill VFX Scroll" in Hundred Treasures Hall (180 Spirit Stones)*�
+SkillVfxCosmeticdesc"�Cosmetic VFX only: grants Zixiao Thunder Array an exclusive lightning-array effect without altering damage, range, or targeting rules.*2
+SkillVfxCosmeticname"Zixiao Roaring Thunder*^
+SkillVfxCosmeticacquire_hint":Unlocked at Trial Journal Vol. 1: 15 Seals "Twin Breakers"*�
+SkillVfxCosmeticdesc"Cosmetic VFX only: grants Froststar Soulbind an exclusive frost-star effect without altering damage, range, or targeting rules.*,
+SkillVfxCosmeticname"Froststar Stream*,
 SpiritShopGoodse
-badge_text"
-6元破冰*�
-SpiritShopGoodsedescription"�仅自用绑定材料包：含 30 份打造材料 + 30 份百炼石（共 60 份），计入首套终身 300 份共享限额，不增加战力上限。*0
-SpiritShopGoodsename"初阶修行提速包*-
+badge_text"¥6 Starter*�
+SpiritShopGoodsedescription"�Bound self-use material pack: 30 Forging Materials + 30 Tempering Stones (60 total). Counts toward the 300-unit lifetime starter cap; does not raise max power ceiling.*8
+SpiritShopGoodsename"Novice Cultivation Boost Pack*,
 SpiritShopGoodsf
-badge_text"超值省时*�
-SpiritShopGoodsfdescription"�仅自用绑定材料包：含 90 份打造材料 + 90 份百炼石（共 180 份），计入首套终身 300 份共享限额，不增加战力上限。*0
-SpiritShopGoodsfname"中阶修行提速包*-
+badge_text"Great Value*�
+SpiritShopGoodsfdescription"�Bound self-use material pack: 90 Forging Materials + 90 Tempering Stones (180 total). Counts toward the 300-unit lifetime starter cap; does not raise max power ceiling.*7
+SpiritShopGoodsfname"Adept Cultivation Boost Pack*/
 SpiritShopGoodsg
-badge_text"半套直达*�
-SpiritShopGoodsgdescription"�仅自用绑定材料包：含 150 份打造材料 + 150 份百炼石（共 300 份），一次占满首套终身 300 份共享限额，不增加战力上限。*0
-SpiritShopGoodsgname"半套毕业提速包*.
+badge_text"Half-Set Ready*�
+SpiritShopGoodsgdescription"�Bound self-use material pack: 150 Forging Materials + 150 Tempering Stones (300 total). Fills the 300-unit lifetime starter cap at once; does not raise max power ceiling.*6
+SpiritShopGoodsgname"Half-Set Endgame Boost Pack*/
 SpiritShopGoods�
-badge_text"保底极品*�
-SpiritShopGoods�description"�仅自用绑定配套符箓：打磨 V1 装备词条时额外消耗 1 张，本次 100% 必达满值极品品相，不突破原上限。*4
-SpiritShopGoods�name"Starlock Safeguard Charm*.
+badge_text"Max Roll Pity*�
+SpiritShopGoods�description"�Bound self-use companion talisman: consume 1 extra when polishing V1 Gear affixes to guarantee max-roll Supreme quality without exceeding the original cap.*4
+SpiritShopGoods�name"Starlock Safeguard Charm*1
 SpiritShopGoods�
-badge_text"稀世制书*�
-SpiritShopGoods�description"�仅自用绑定制书秘墨：配合玩法产出的绝学残卷，100% 定向合成指定稀世绝学书（成品仅自用，永久保值）。*(
-SpiritShopGoods�name"天工秘墨*.
+badge_text"Rare Tome Craft*�
+SpiritShopGoods�description"�Bound self-use crafting ink: pair with gameplay Ultimate Fragments to craft a specific Rare Ultimate Tome with 100% accuracy (bound self-use, permanent value).*(
+SpiritShopGoods�name"Heavenly Ink*2
 SpiritShopGoods�
-badge_text"解封原胚*�
-SpiritShopGoods�description"�仅自用绑定配套符箓：救回拥有可交易血统（origin_tradeable）的绑定装备原胚，剥离后清空绑定养成并恢复可交易，绝不洗白非原胚。*+
-SpiritShopGoods�name"解封剥离符*.
+badge_text"Unseal Prototype*�
+SpiritShopGoods�description"�Bound self-use companion talisman: rescues a bound gear prototype with tradeable lineage (origin_tradeable), stripping bound upgrades to restore tradeability. Never launders non-prototypes.*8
+SpiritShopGoods�name"Unsealing Stripping Talisman*1
 SpiritShopGoods�
-badge_text"副套继承*�
-SpiritShopGoods�description"�仅自用绑定配套符箓：将当前高阶装备的强化等级与养成进度平迁继承至同部位副套装备，方便零焦虑切换多流派，不突破战力上限。*1
-SpiritShopGoods�name"流派副套继承符*.
+badge_text"Alt-Set Inherit*�
+SpiritShopGoods�description"�Bound self-use companion talisman: transfers current high-tier gear enhancement and progression to same-slot alt-set gear for stress-free multi-build switching without raising power caps.*9
+SpiritShopGoods�name"Path Sub-Set Inherit Talisman*4
 SpiritShopGoods�
-badge_text"永久衣柜*�
-SpiritShopGoods�description"�仅自用绑定形象卡：可在易容衣柜永久解锁一款支持兑换的角色形象，已拥有形象随时免费切换（0 数值加成）。*+
-SpiritShopGoods�name"角色形象卡*.
+badge_text"Permanent Wardrobe*�
+SpiritShopGoods�description"�Bound self-use Appearance Card: permanently unlocks an exchangeable character appearance in the Wardrobe. Unlocked looks can be switched anytime for free (0 stat bonus).*+
+SpiritShopGoods�name"Appearance Card*0
 SpiritShopGoods�
-badge_text"社交便利*�
-SpiritShopGoods�description"l仅自用绑定改名卡：使用后可修改一次角色名（冷却 7 天，旧名保留保护 7 天）。*+
-SpiritShopGoods�name"角色改名卡*.
+badge_text"Social Utility*�
+SpiritShopGoods�description"lBound self-use Rename Card: changes your character name once (7-day cooldown; old name reserved for 7 days).*'
+SpiritShopGoods�name"Rename Card*4
 SpiritShopGoods�
-badge_text"永久衣柜*�
-SpiritShopGoods�description"�仅自用绑定幻化符：可在衣柜永久解锁一款支持兑换的灵宠幻化，已拥有随时免费穿脱（纯外观零数值）。*+
-SpiritShopGoods�name"灵宠幻化符*.
+badge_text"Permanent Wardrobe*�
+SpiritShopGoods�description"�Bound self-use Glamour Talisman: permanently unlocks an exchangeable pet glamour in the Wardrobe. Owned glamours can be toggled anytime for free (cosmetic only, 0 stats).*1
+SpiritShopGoods�name"Pet Transmog Talisman*4
 SpiritShopGoods�
-badge_text"永久衣柜*�
-SpiritShopGoods�description"�仅自用绑定特效卷：可在衣柜永久解锁一款支持兑换的技能特效，已拥有随时免费切换（纯画面零数值）。*+
-SpiritShopGoods�name"技能特效卷*.
+badge_text"Permanent Wardrobe*�
+SpiritShopGoods�description"�Bound self-use VFX Scroll: permanently unlocks an exchangeable skill VFX in the Wardrobe. Owned VFX can be toggled anytime for free (visual only, 0 stats).*,
+SpiritShopGoods�name"Skill VFX Scroll*3
 SpiritShopGoods�
-badge_text"江湖战书*�
-SpiritShopGoods�description"�仅自用绑定战书：在天墉生死擂成局后触发金色全服播报与金框战报（纯排面零数值，拒战/作废不扣）。*+
-SpiritShopGoods�name"金帖生死状*.
+badge_text"Jianghu Challenge*�
+SpiritShopGoods�description"�Bound self-use Challenge Writ: triggers a gold server-wide broadcast and gold-framed battle report upon a Tianyong Arena duel match (prestige only, 0 stats; not consumed if declined/voided).*,
+SpiritShopGoods�name"Golden Duel Writ*1
 SpiritShopGoods�
-badge_text"江湖洗尘*�
-SpiritShopGoods�description"�仅自用绑定符箓：立即消除天墉生死状战败印记并赠 30 分钟「清风拂尘」徽记（纯社交零数值）。*+
-SpiritShopGoods�name"清风洗尘符*.
+badge_text"Jianghu Cleanse*�
+SpiritShopGoods�description"�Bound self-use talisman: instantly clears a Tianyong Life-and-Death Writ defeat mark and grants a 30-min "Clear Breeze" badge (social only, 0 stats).*5
+SpiritShopGoods�name"Breeze Cleansing Talisman*-
 SpiritShopGoods�
-badge_text"排面装饰*�
-SpiritShopGoods�description"�仅自用绑定外观券：可在衣柜「排面装饰」页永久解锁一款阵纹、入场横幅、聊天气泡或战报分享卡底纹（纯视觉零数值）。*+
-SpiritShopGoods�name"排面装饰券*.
+badge_text"Flair Decor*�
+SpiritShopGoods�description"�Bound self-use Cosmetic Voucher: permanently unlocks an array rune, entry banner, chat bubble, or battle-report card frame in Wardrobe "Prestige Decor" (visual only, 0 stats).*2
+SpiritShopGoods�name"Cosmetic Flair Voucher*.
 SpiritShopGoods�
-badge_text"全城同乐*�
-SpiritShopGoods�description"�主城和平分线全城同乐气氛道具：放飞一盏天墉灵灯，全图路人赏灯并各领150绑定银两（周上限3000，0流通通胀）。*(
-SpiritShopGoods�name"天墉灵灯*.
+badge_text"City Jubilee*�
+SpiritShopGoods�description"�Peace-channel city celebration item: release a Tianyong Spirit Lantern; passersby on the map admire it and each claim 150 Bound Silver (weekly cap 3,000, zero trade inflation).*3
+SpiritShopGoods�name"Tianyong Spirit Lantern*.
 SpiritShopGoods�
-badge_text"全城同乐*�
-SpiritShopGoods�description"�主城和平分线全城同乐气氛道具：燃放漫天庆功烟花，全图路人观礼并各领300绑定银两（周上限3000，0流通通胀）。*(
-SpiritShopGoods�name"庆功烟花*.
+badge_text"City Jubilee*�
+SpiritShopGoods�description"�Peace-channel city celebration item: launch celebratory fireworks; passersby on the map watch and each claim 300 Bound Silver (weekly cap 3,000, zero trade inflation).*-
+SpiritShopGoods�name"Victory Fireworks*.
 SpiritShopGoods�
-badge_text"全城同乐*�
-SpiritShopGoods�description"�主城和平分线全城同乐气氛道具：摆开一桌仙茶同乐席，全图路人共饮并各领400绑定银两（周上限3000，0流通通胀）。*+
-SpiritShopGoods�name"仙茶同乐席*,
+badge_text"City Jubilee*�
+SpiritShopGoods�description"�Peace-channel city celebration item: host an Immortal Tea Banquet; passersby on the map partake and each claim 400 Bound Silver (weekly cap 3,000, zero trade inflation).*0
+SpiritShopGoods�name"Immortal Tea Banquet*0
 SpiritShopGoods�
-badge_text"
-新春6折*�
-SpiritShopGoods�description"�春节限时 4 合 1 绑定礼盒：含打造材料×60 + 百炼石×60 + 定星保底符×2 + 角色形象卡×1（全绑定仅自用，0 战力上限加成）。*1
-SpiritShopGoods�name"新春四喜大礼盒*.
+badge_text"Spring 40% Off*�
+SpiritShopGoods�description"�Spring Festival limited 4-in-1 bound gift box: Forging Materials x60 + Tempering Stones x60 + Star-Fix Pity Talismans x2 + Appearance Card x1 (all bound self-use, 0 power cap boost).*:
+SpiritShopGoods�name"Spring Four-Blessings Gift Box*/
 SpiritShopGoods�
-badge_text"新春自选*�
-SpiritShopGoods�description"�春节限时四选一绑定礼盒：天工秘墨×1 / 技能特效卷×1 / 灵宠幻化符×1 / 定星保底符×3 任选其一，购买即直发背包。*1
-SpiritShopGoods�name"新春秘宝自选匣*>
-SpiritShopLimitGroupname"首套修行提速终身限额*6
-TournamentRewarddesc"Grand Champion (1st Place)*�
-TournamentReward	mail_body"l恭喜你的战队夺得本赛季群仙问道赛全服总冠军！随信奉上冠军奖励与专属荣耀。*N
+badge_text"Spring Choice*�
+SpiritShopGoods�description"�Spring Festival limited 4-choice bound box: pick 1 of Artisan Ink x1, Skill VFX Scroll x1, Pet Glamour Talisman x1, or Star-Fix Pity Talismans x3. Sent straight to Bag upon purchase.*8
+SpiritShopGoods�name"Spring Treasure Selector Box*H
+SpiritShopLimitGroupname"(First-Set Cultivation Boost Lifetime Cap*6
+TournamentRewarddesc"Grand Champion (1st Place)*�
+TournamentReward	mail_body"�Congratulations on your squad winning the Grand Championship in this season's All-Immortals Dao Tournament! Please accept your champion rewards and exclusive glory.*N
 TournamentReward
 mail_title",Immortal Tournament · Grand Champion Reward*1
-TournamentRewarddesc"Runner-Up (2nd Place)*x
-TournamentReward	mail_body"W恭喜你的战队斩获本赛季群仙问道赛全服亚军！请查收赛季奖励。*I
+TournamentRewarddesc"Runner-Up (2nd Place)*�
+TournamentReward	mail_body"Congratulations on your squad taking Runner-Up in this season's All-Immortals Dao Tournament! Please claim your season rewards.*I
 TournamentReward
 mail_title"'Immortal Tournament · Runner-Up Reward*1
-TournamentRewarddesc"Top 4 (3rd-4th Place)*x
-TournamentReward	mail_body"W恭喜你的战队晋级本赛季群仙问道赛全服四强！请查收赛季奖励。*E
+TournamentRewarddesc"Top 4 (3rd-4th Place)*�
+TournamentReward	mail_body"�Congratulations on your squad reaching the Top 4 in this season's All-Immortals Dao Tournament! Please claim your season rewards.*E
 TournamentReward
 mail_title"#Immortal Tournament · Top 4 Reward*1
-TournamentRewarddesc"Top 8 (5th-8th Place)*x
-TournamentReward	mail_body"W恭喜你的战队闯入本赛季群仙问道赛全服八强！请查收赛季奖励。*E
+TournamentRewarddesc"Top 8 (5th-8th Place)*�
+TournamentReward	mail_body"�Congratulations on your squad reaching the Top 8 in this season's All-Immortals Dao Tournament! Please claim your season rewards.*E
 TournamentReward
 mail_title"#Immortal Tournament · Top 8 Reward*3
-TournamentRewarddesc"Top 16 (9th-16th Place)*u
-TournamentReward	mail_body"T恭喜你的战队入围本赛季群仙问道赛十六强！请查收赛季奖励。*F
+TournamentRewarddesc"Top 16 (9th-16th Place)*�
+TournamentReward	mail_body"�Congratulations on your squad reaching the Top 16 in this season's All-Immortals Dao Tournament! Please claim your season rewards.*F
 TournamentReward
 mail_title"$Immortal Tournament · Top 16 Reward*>
-TournamentRewarddesc""Participation Reward (>=2 matches)*{
-TournamentReward	mail_body"Z感谢参与本赛季群仙问道赛并完成达标场次，奉上赛季参赛鼓励奖！*M
+TournamentRewarddesc""Participation Reward (>=2 matches)*�
+TournamentReward	mail_body"�Thank you for competing in this season's All-Immortals Dao Tournament and completing the required matches. Here is your participation reward!*M
 TournamentReward
 mail_title"+Immortal Tournament · Participation Reward*=
-TournamentRewarddesc"!Free Cheer Hit (Top 4 / Champion)*{
-TournamentReward	mail_body"Z你在本赛季免费助威的战队闯入四强或夺冠，奉上观赛伯乐纪念礼！*H
+TournamentRewarddesc"!Free Cheer Hit (Top 4 / Champion)*�
+TournamentReward	mail_body"�The squad you freely cheered for this season reached the Top 4 or won the title! Please accept your Spectator Scout commemorative gift!*J
 TournamentReward
-mail_title"&群仙问道赛·观赛助威纪念奖*D
-TournamentRewarddesc"(3rd Place Match Exclusive Reward (Bound)*�
-TournamentReward	mail_body"u恭喜阁下在群仙问道赛季军争夺战中力克群雄斩获季军！特赐绑定修炼物资与季军荣耀。*?
+mail_title"(All-Immortals Dao Tournament: Cheer Gift*D
+TournamentRewarddesc"(3rd Place Match Exclusive Reward (Bound)*�
+TournamentReward	mail_body"�Congratulations on besting the field in the All-Immortals Dao Tournament 3rd-Place Match! Bound cultivation supplies and 3rd-Place glory are enclosed.*O
 TournamentReward
-mail_title"群仙问道赛·季军嘉奖*A
-TournamentReward	desc"%Free Oracle Prediction Reward (Bound)*�
-TournamentReward		mail_body"~恭喜道友在群仙问道赛神机竞猜中料事如神达到领奖门槛！特赐绑定修炼物资与慧眼识仙称号。*B
+mail_title"-All-Immortals Dao Tournament: 3rd-Place Prize*A
+TournamentReward	desc"%Free Oracle Prediction Reward (Bound)*�
+TournamentReward		mail_body"�Congratulations, Fellow Daoist, on your sharp foresight in the All-Immortals Dao Tournament Predictions! Enclosed are bound cultivation supplies and the Keen-Eyed Sage title.*L
 TournamentReward	
-mail_title" 群仙问道赛·神机慧眼礼*�
-TournamentRuledesc"�全服赛季战队锦标赛《群仙问道赛》V2规则：3人出战+1替补、真实养成、半决赛/决赛BO3+五行灵脉、淘汰赛公开回放*�
-TravelPassSeasondescription"�零每日打卡、正常打试炼/会武/瑞兽自动涨游历印；免费轨领满绑定实用礼，可先玩满再自愿解锁 ¥18 典藏外观轨，解锁后永不过期。*<
-TravelPassSeasonname" Azure Cloud Travelogue · Vol. 1*�
-TravelPassSeasondescription"�永不绝版书架：零每日打卡、随时切换在研期次；正常战斗自动涨游历印，可先玩满再自愿解锁 ¥18 典藏外观轨，解锁后永不过期。*@
-TravelPassSeasonname"$Mystic Frost Sword Journal · Vol. 2*�
-TravelPassSeasondescription"�永不绝版书架：零每日打卡、随时切换在研期次；正常战斗自动涨游历印，可先玩满再自愿解锁 ¥18 典藏外观轨，解锁后永不过期。*;
-TravelPassSeasonname"Blazing Heart Journal · Vol. 3*�
-TravelPassSeasondescription"�永不绝版书架：零每日打卡、随时切换在研期次；正常战斗自动涨游历印，可先玩满再自愿解锁 ¥18 典藏外观轨，解锁后永不过期。*;
-TravelPassSeasonname"Cerulean Rain Journal · Vol. 4*�
-TravelPassSeasondescription"�永不绝版书架：零每日打卡、随时切换在研期次；正常战斗自动涨游历印，可先玩满再自愿解锁 ¥18 典藏外观轨，解锁后永不过期。*9
-TravelPassSeasonname"Spirit Wood Journal · Vol. 5*�
-TravelPassSeasondescription"�永不绝版书架：零每日打卡、随时切换在研期次；正常战斗自动涨游历印，可先玩满再自愿解锁 ¥18 典藏外观轨，解锁后永不过期。*:
-TravelPassSeasonname"Earthen Peak Journal · Vol. 6*@
-TravelPassTierepremium_cosmetic_name"青云游历头像框*4
-TravelPassTiernfree_cosmetic_name"游历初成*7
-TravelPassTiernpremium_cosmetic_name"青云雅客*A
-TravelPassTier�premium_cosmetic_name"玄霜问剑头像框*5
-TravelPassTier�free_cosmetic_name"问剑初成*8
-TravelPassTier�premium_cosmetic_name"玄霜剑客*A
-TravelPassTier�premium_cosmetic_name"炽焰丹心头像框*5
-TravelPassTier�free_cosmetic_name"丹心初成*8
-TravelPassTier�premium_cosmetic_name"赤焰真君*A
-TravelPassTier�premium_cosmetic_name"沧澜听雨头像框*5
-TravelPassTier�free_cosmetic_name"听雨初成*8
-TravelPassTier�premium_cosmetic_name"沧澜雅士*A
-TravelPassTier�premium_cosmetic_name"灵木问道头像框*5
-TravelPassTier�free_cosmetic_name"问道初成*8
-TravelPassTier�premium_cosmetic_name"青木隐仙*A
-TravelPassTier�premium_cosmetic_name"厚土镇岳头像框*5
-TravelPassTier�free_cosmetic_name"镇岳初成*8
-TravelPassTier�premium_cosmetic_name"坤岳道宗*;
-TrialJournalEntryechapter_name"卷一 · 破阵试炼*�
-TrialJournalEntryedesc"c普通破阵首领配回春护卫：重劈与治疗错峰，适合练手压回合与打断回血。*3
-TrialJournalEntryedisplay_name"普通·回春*6
-TrialJournalEntryerule_version_name"首测规则*;
-TrialJournalEntryfchapter_name"卷一 · 破阵试炼*�
-TrialJournalEntryfdesc"c普通破阵首领配护势护卫：物法防护交替，可驱散、双系混编或先破首领。*3
-TrialJournalEntryfdisplay_name"普通·护势*6
-TrialJournalEntryfrule_version_name"首测规则*;
-TrialJournalEntrygchapter_name"卷一 · 破阵试炼*�
-TrialJournalEntrygdesc"o困难破阵首领配回春护卫：重劈与治疗同轮重叠，检验人宠抗伤、治疗与打断节奏。*3
-TrialJournalEntrygdisplay_name"困难·回春*6
-TrialJournalEntrygrule_version_name"首测规则*;
-TrialJournalEntryhchapter_name"卷一 · 破阵试炼*�
-TrialJournalEntryhdesc"l困难破阵首领配护势护卫：高压重劈与高额护势并存，检验保命续航与破势策略。*3
-TrialJournalEntryhdisplay_name"困难·护势*6
-TrialJournalEntryhrule_version_name"首测规则*;
-TrialJournalEntryichapter_name"卷一 · 破阵试炼*�
-TrialJournalEntryidesc"�困难破阵终极合阵：回春护卫与护势护卫同场联防错峰，驱散崩势、断疗反噬与化劲破绽环环相扣。*9
-TrialJournalEntryidisplay_name"困难·双卫同阵*6
-TrialJournalEntryirule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷二 · 灵障玄毒*�
-TrialJournalEntry�desc"~普通灵障首领配灵障护卫：每 3 回合叠加吸收灵障并预告法术重击，考验破盾输出与减伤节奏。*4
-TrialJournalEntry�display_name"普通·灵障*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷二 · 灵障玄毒*�
-TrialJournalEntry�desc"~普通玄毒首领配缚灵护卫：护卫周期封控吸蓝、首领释放玄毒群法，考验抗控净化与法力续航。*4
-TrialJournalEntry�display_name"普通·玄毒*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷二 · 灵障玄毒*�
-TrialJournalEntry�desc"�困难灵障首领配灵障护卫：高额灵障护盾与高压法术重击并存，考验破盾法宝/赛季印与人宠保命。*4
-TrialJournalEntry�display_name"困难·灵障*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷二 · 灵障玄毒*�
-TrialJournalEntry�desc"�困难玄毒首领配缚灵护卫：高频封控吸蓝与高伤玄毒冲击叠加，考验清心抗控、净化与稳健续航。*4
-TrialJournalEntry�display_name"困难·玄毒*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"}当季限时护卫救援：8 回合内击败破阵首领并保住己方回春护卫不倒，护卫阵亡即判救援失败。*2
-TrialJournalEntry�display_name"护卫救援*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�当季 5V5 物法易势娱乐团战：每 2 回合交替物势/法势增伤 15%，非计分零掉分，适合试练双系配队。*6
-TrialJournalEntry�display_name"物法易势 5V5*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�正式人宠会武：在合格 PVP 对局中施展破盾法宝、清心抗控、净化或本季免费赛季技即可点亮印记。*2
-TrialJournalEntry�display_name"人宠会武*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷四 · 三境明雷*�
-TrialJournalEntry�desc"l八景岛明雷首领：每 3 回合蓄风点名，次拍未借防御或护盾化解风击将折损阵脚。*=
-TrialJournalEntry�display_name"八景岛·风眼引风*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷四 · 三境明雷*�
-TrialJournalEntry�desc"�碧渊水宫明雷首领：每 2 回合交替「阳钟（物理增伤）」与「阴鼓（法术增伤）」，双系应律破阵。*@
-TrialJournalEntry�display_name"碧渊水宫·水镜钟鸣*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷四 · 三境明雷*�
-TrialJournalEntry�desc"�月汐湾明雷首领：每 2 回合交替「涨潮（首领承伤 -25%）」与「退潮（首领承伤 +20%）」，蓄势抢退潮收官。*:
-TrialJournalEntry�display_name"月汐湾·涨退潮*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�玄脉之季限时护卫救援：8 回合内击败破阵首领并保住己方回春护卫，可带公平 3×3 免费预设直接挑战。*<
-TrialJournalEntry�display_name"护卫救援 · 玄脉*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"v玄脉之季 5V5 物法易势娱乐团战：每 2 回合交替物势/法势增伤 15%，免费 3×3 预设零掉分。*@
-TrialJournalEntry�display_name"物法易势 5V5 · 玄脉*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�玄脉之季正式人宠会武：在合格 PVP 对局中施放当季免费赛季技（玄脉破军/玄脉天罚/玄脉灵幕/玄脉归元）并触发技印共鸣（玄脉锋印延易伤、玄脉雷印碎盾返蓝、玄脉护印首盾回蓝或玄脉息印急救返蓝）。*<
-TrialJournalEntry�display_name"人宠会武 · 玄脉*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�离火之季限时护卫救援：8 回合内击败破阵首领并保住己方回春护卫，可带公平 3×3 免费预设直接挑战。*<
-TrialJournalEntry�display_name"护卫救援 · 离火*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"v离火之季 5V5 物法易势娱乐团战：每 2 回合交替物势/法势增伤 15%，免费 3×3 预设零掉分。*@
-TrialJournalEntry�display_name"物法易势 5V5 · 离火*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�离火之季正式人宠会武：在合格 PVP 对局中施放当季免费赛季技（离火焚阵/炎刃引爆/炽幕护心/薪火回生）并触发技印共鸣（离火刃印/炎印碎盾返蓝、炽幕守印次轮增盾或薪火疗印急救返蓝）。*<
-TrialJournalEntry�display_name"人宠会武 · 离火*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�青木之季限时护卫救援：8 回合内击败破阵首领并保住己方回春护卫，可带公平 3×3 免费预设直接挑战。*<
-TrialJournalEntry�display_name"护卫救援 · 青木*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"v青木之季 5V5 物法易势娱乐团战：每 2 回合交替物势/法势增伤 15%，免费 3×3 预设零掉分。*@
-TrialJournalEntry�display_name"物法易势 5V5 · 青木*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�青木之季正式人宠会武：在合格 PVP 对局中施放当季免费赛季技（青藤缠甲/碧毒蚀脉/枯荣回春/苍木灵盖）并触发技印共鸣（青藤锐印延破甲、苍木盾印首盾回蓝、枯荣济印急救返蓝或灵木息印次轮增盾）。*<
-TrialJournalEntry�display_name"人宠会武 · 青木*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�玄水之季限时护卫救援：8 回合内击败破阵首领并保住己方回春护卫，可带公平 3×3 免费预设直接挑战。*<
-TrialJournalEntry�display_name"护卫救援 · 玄水*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"v玄水之季 5V5 物法易势娱乐团战：每 2 回合交替物势/法势增伤 15%，免费 3×3 预设零掉分。*@
-TrialJournalEntry�display_name"物法易势 5V5 · 玄水*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�玄水之季正式人宠会武：在合格 PVP 对局中施放当季免费赛季技（寒潮斩浪/冥水覆涛/碧波净尘/潮汐聚灵）并触发技印共鸣（寒潮锋印碎盾返蓝、冥水玄印延降攻、静水守印次轮增疗或潮汐援印次轮省蓝）。*<
-TrialJournalEntry�display_name"人宠会武 · 玄水*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�厚土之季限时护卫救援：8 回合内击败破阵首领并保住己方回春护卫，可带公平 3×3 免费预设直接挑战。*<
-TrialJournalEntry�display_name"护卫救援 · 厚土*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"v厚土之季 5V5 物法易势娱乐团战：每 2 回合交替物势/法势增伤 15%，免费 3×3 预设零掉分。*@
-TrialJournalEntry�display_name"物法易势 5V5 · 厚土*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�厚土之季正式人宠会武：在合格 PVP 对局中施放当季免费赛季技（裂地重击/岩震崩势/山岳承伤/磐石固本）并触发技印共鸣（裂地破印碎盾返蓝、山岳盾印首盾回蓝、磐石守印次轮增盾或厚土息印次轮增盾）。*<
-TrialJournalEntry�display_name"人宠会武 · 厚土*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�庚金之季限时护卫救援：8 回合内击败破阵首领并保住己方回春护卫，可带公平 3×3 免费预设直接挑战。*<
-TrialJournalEntry�display_name"护卫救援 · 庚金*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"v庚金之季 5V5 物法易势娱乐团战：每 2 回合交替物势/法势增伤 15%，免费 3×3 预设零掉分。*@
-TrialJournalEntry�display_name"物法易势 5V5 · 庚金*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�庚金之季正式人宠会武：在合格 PVP 对局中施放当季免费赛季技（庚金断锋/剑雨贯阵/金钟镇岳/锐金砺刃）并触发技印共鸣（庚金锐印延破甲、剑气玄印延易伤、金钟护印首盾回蓝或砺锋援印次轮省蓝）。*<
-TrialJournalEntry�display_name"人宠会武 · 庚金*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�太阴之季限时护卫救援：8 回合内击败破阵首领并保住己方回春护卫，可带公平 3×3 免费预设直接挑战。*<
-TrialJournalEntry�display_name"护卫救援 · 太阴*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"v太阴之季 5V5 物法易势娱乐团战：每 2 回合交替物势/法势增伤 15%，免费 3×3 预设零掉分。*@
-TrialJournalEntry�display_name"物法易势 5V5 · 太阴*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�太阴之季正式人宠会武：在合格 PVP 对局中施放当季免费赛季技（幽影袭脉/太阴蚀魂/月华抚伤/素月避锋）并触发技印共鸣（幽影锋印延易伤、太阴玄印碎盾返蓝、月华疗印急救返蓝或素月守印次轮增疗）。*<
-TrialJournalEntry�display_name"人宠会武 · 太阴*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�天雷之季限时护卫救援：8 回合内击败破阵首领并保住己方回春护卫，可带公平 3×3 免费预设直接挑战。*<
-TrialJournalEntry�display_name"护卫救援 · 天雷*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"v天雷之季 5V5 物法易势娱乐团战：每 2 回合交替物势/法势增伤 15%，免费 3×3 预设零掉分。*@
-TrialJournalEntry�display_name"物法易势 5V5 · 天雷*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�天雷之季正式人宠会武：在合格 PVP 对局中施放当季免费赛季技（雷枪破盾/九霄神雷/雷罡护体/引雷蓄能）并触发技印共鸣（雷枪锐印碎盾返蓝、九霄雷印延降法攻、雷罡盾印首盾回蓝或引雷援印次轮省蓝）。*<
-TrialJournalEntry�display_name"人宠会武 · 天雷*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�混元之季限时护卫救援：8 回合内击败破阵首领并保住己方回春护卫，可带公平 3×3 免费预设直接挑战。*<
-TrialJournalEntry�display_name"护卫救援 · 混元*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"v混元之季 5V5 物法易势娱乐团战：每 2 回合交替物势/法势增伤 15%，免费 3×3 预设零掉分。*@
-TrialJournalEntry�display_name"物法易势 5V5 · 混元*7
-TrialJournalEntry�rule_version_name"首测规则*<
-TrialJournalEntry�chapter_name"卷三 · 季游奇谈*�
-TrialJournalEntry�desc"�混元之季正式人宠会武：在合格 PVP 对局中施放当季免费赛季技（混元一击/太极归虚/两仪灵罩/混元回生）并触发技印共鸣（混元锐印碎盾返蓝、太极玄印延降防、两仪守印次轮增盾或混元疗印急救返蓝）。*<
-TrialJournalEntry�display_name"人宠会武 · 混元*7
-TrialJournalEntry�rule_version_name"首测规则*�
-TrialJournalMilestoneedesc"u卷一累计点亮 3 枚战法印，获赠 2 份仅自用重铸砂，可自由试换一次词条并留回旋余地。*.
-TrialJournalMilestoneetitle"初涉破阵*3
+mail_title"*All-Immortals Dao Tournament: Oracle Prize*�
+TournamentRuledesc"�All-Server Seasonal Squad Tournament "All-Immortals Dao Tournament" V2 Rules: 3 starters + 1 sub, real progression, Semifinals/Finals Bo3 + Five Elements Spirit Veins, public knockout replays.*�
+TravelPassSeasondescription"�Zero daily check-ins; earn Travel Seals naturally via Trials, Clash, and Festival Beasts. Max out the Free Track for useful bound gifts, or optionally unlock the ¥18 Collector Cosmetics Track later—never expires.*<
+TravelPassSeasonname" Azure Cloud Travelogue · Vol. 1*�
+TravelPassSeasondescription"�Evergreen Archive: zero daily check-ins, switch active seasons anytime. Earn Travel Seals naturally in combat; max out first and optionally unlock the ¥18 Collector Cosmetics Track—never expires.*@
+TravelPassSeasonname"$Mystic Frost Sword Journal · Vol. 2*�
+TravelPassSeasondescription"�Evergreen Archive: zero daily check-ins, switch active seasons anytime. Earn Travel Seals naturally in combat; max out first and optionally unlock the ¥18 Collector Cosmetics Track—never expires.*;
+TravelPassSeasonname"Blazing Heart Journal · Vol. 3*�
+TravelPassSeasondescription"�Evergreen Archive: zero daily check-ins, switch active seasons anytime. Earn Travel Seals naturally in combat; max out first and optionally unlock the ¥18 Collector Cosmetics Track—never expires.*;
+TravelPassSeasonname"Cerulean Rain Journal · Vol. 4*�
+TravelPassSeasondescription"�Evergreen Archive: zero daily check-ins, switch active seasons anytime. Earn Travel Seals naturally in combat; max out first and optionally unlock the ¥18 Collector Cosmetics Track—never expires.*9
+TravelPassSeasonname"Spirit Wood Journal · Vol. 5*�
+TravelPassSeasondescription"�Evergreen Archive: zero daily check-ins, switch active seasons anytime. Earn Travel Seals naturally in combat; max out first and optionally unlock the ¥18 Collector Cosmetics Track—never expires.*:
+TravelPassSeasonname"Earthen Peak Journal · Vol. 6*A
+TravelPassTierepremium_cosmetic_name"Qingyun Wanderer Frame*7
+TravelPassTiernfree_cosmetic_name"Novice Traveler*:
+TravelPassTiernpremium_cosmetic_name"Qingyun Scholar*<
+TravelPassTier�premium_cosmetic_name"Frostblade Frame*5
+TravelPassTier�free_cosmetic_name"Blade Seeker*@
+TravelPassTier�premium_cosmetic_name"Frostblade Swordsman*@
+TravelPassTier�premium_cosmetic_name"Blazing Danxin Frame*3
+TravelPassTier�free_cosmetic_name"
+Pure Heart*=
+TravelPassTier�premium_cosmetic_name"Crimson Perfected*<
+TravelPassTier�premium_cosmetic_name"Azure Rain Frame*6
+TravelPassTier�free_cosmetic_name"Rain Listener*6
+TravelPassTier�premium_cosmetic_name"
+Azure Sage*@
+TravelPassTier�premium_cosmetic_name"Spiritwood Dao Frame*5
+TravelPassTier�free_cosmetic_name"Dao Initiate*:
+TravelPassTier�premium_cosmetic_name"Verdant Hermit*;
+TravelPassTier�premium_cosmetic_name"Earthpeak Frame*4
+TravelPassTier�free_cosmetic_name"Peak Warden*A
+TravelPassTier�premium_cosmetic_name"Earthpeak Grandmaster*<
+TrialJournalEntryechapter_name"Vol. I · Array Breaker*�
+TrialJournalEntryedesc"�Normal Arraybreaker Boss with Rejuvenation Guard: Heavy Cleave and Healing alternate turns—ideal for practicing turn pressure and heal interrupts.*;
+TrialJournalEntryedisplay_name"Normal · Rejuvenation*:
+TrialJournalEntryerule_version_name"First-Test Rules*<
+TrialJournalEntryfchapter_name"Vol. I · Array Breaker*�
+TrialJournalEntryfdesc"�Normal Arraybreaker Boss with Aegis Guard: Physical and Magic wards alternate—dispel, mix damage types, or focus the Boss first.*4
+TrialJournalEntryfdisplay_name"Normal · Aegis*:
+TrialJournalEntryfrule_version_name"First-Test Rules*<
+TrialJournalEntrygchapter_name"Vol. I · Array Breaker*�
+TrialJournalEntrygdesc"�Hard Arraybreaker Boss with Rejuvenation Guard: Heavy Cleave and Healing overlap on the same turn, testing hero/pet tanking, healing, and interrupt timing.*9
+TrialJournalEntrygdisplay_name"Hard · Rejuvenation*:
+TrialJournalEntrygrule_version_name"First-Test Rules*<
+TrialJournalEntryhchapter_name"Vol. I · Array Breaker*�
+TrialJournalEntryhdesc"�Hard Arraybreaker Boss with Aegis Guard: High-pressure cleaves paired with heavy wards, testing survival sustain and stance-breaking tactics.*2
+TrialJournalEntryhdisplay_name"Hard · Aegis*:
+TrialJournalEntryhrule_version_name"First-Test Rules*<
+TrialJournalEntryichapter_name"Vol. I · Array Breaker*�
+TrialJournalEntryidesc"�Hard Arraybreaker Ultimate Formation: Rejuvenation and Aegis Guards alternate linked defenses; dispelling stances, anti-heal backlash, and opening exploits interlock.*8
+TrialJournalEntryidisplay_name"Hard · Twin Guards*:
+TrialJournalEntryirule_version_name"First-Test Rules*>
+TrialJournalEntry�chapter_name"Vol. II · Miasma & Ward*�
+TrialJournalEntry�desc"�Normal Spirit-Barrier Boss with Barrier Guard: stacks an absorption barrier every 3 turns and telegraphs heavy magic strikes—test shield-breaking DPS and mitigation timing.*>
+TrialJournalEntry�display_name"Normal · Spirit Barrier*;
+TrialJournalEntry�rule_version_name"First-Test Rules*>
+TrialJournalEntry�chapter_name"Vol. II · Miasma & Ward*�
+TrialJournalEntry�desc"�Normal Dark-Venom Boss with Soulbind Guard: Guard periodically seals and drains MP while Boss casts AoE Dark-Venom spells—test control resistance, cleanse, and MP sustain.*:
+TrialJournalEntry�display_name"Normal · Dark Venom*;
+TrialJournalEntry�rule_version_name"First-Test Rules*>
+TrialJournalEntry�chapter_name"Vol. II · Miasma & Ward*�
+TrialJournalEntry�desc"�Hard Spirit-Barrier Boss with Barrier Guard: thick spirit barriers paired with lethal magic strikes—test shield-breaking Artifacts/Season Seals and hero/pet survival.*<
+TrialJournalEntry�display_name"Hard · Spirit Barrier*;
+TrialJournalEntry�rule_version_name"First-Test Rules*>
+TrialJournalEntry�chapter_name"Vol. II · Miasma & Ward*�
+TrialJournalEntry�desc"�Hard Dark-Venom Boss with Soulbind Guard: frequent seal/MP-drain and high-damage Dark-Venom surges—test clarity resist, cleanse, and steady sustain.*8
+TrialJournalEntry�display_name"Hard · Dark Venom*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Seasonal Guard Rescue: defeat the Arraybreaker Boss within 8 turns while keeping your Rejuvenation Guard alive. Rescue fails if the Guard falls.*2
+TrialJournalEntry�display_name"Guard Rescue*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Seasonal 5v5 Shifting Might Exhibition: Physical/Magic Might alternates +15% damage every 2 turns. Unranked with zero rating loss—ideal for testing hybrid squads.*4
+TrialJournalEntry�display_name"Dual-Shift 5v5*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Ranked Hero & Pet Clash: cast shield-breaking Artifacts, clarity resist, cleanse, or current free Seasonal Skills in qualified PvP matches to light up Seals.*6
+TrialJournalEntry�display_name"Hero & Pet Arena*;
+TrialJournalEntry�rule_version_name"First-Test Rules*C
+TrialJournalEntry�chapter_name"Vol. IV · Three-Realm Bosses*�
+TrialJournalEntry�desc"�Eight-View Isle Field Boss: gathers wind to mark a target every 3 turns; failing to defend or shield against the next gust breaks your formation.*A
+TrialJournalEntry�display_name"Eight-View Isle · Wind Eye*;
+TrialJournalEntry�rule_version_name"First-Test Rules*C
+TrialJournalEntry�chapter_name"Vol. IV · Three-Realm Bosses*�
+TrialJournalEntry�desc"�Jade Abyss Palace Field Boss: alternates "Yang Bell (+P.DMG)" and "Yin Drum (+M.DMG)" every 2 turns—adapt both damage types to the rhythm.*?
+TrialJournalEntry�display_name"Jade Abyss · Bell & Drum*;
+TrialJournalEntry�rule_version_name"First-Test Rules*C
+TrialJournalEntry�chapter_name"Vol. IV · Three-Realm Bosses*�
+TrialJournalEntry�desc"�Moon-Tide Bay Field Boss: alternates "High Tide (Boss DMG Taken -25%)" and "Low Tide (Boss DMG Taken +20%)" every 2 turns—charge up and burst during Low Tide.*F
+TrialJournalEntry�display_name" Moon-Tide Bay · Rising & Ebbing*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Xuanmai Season Guard Rescue: defeat the Arraybreaker Boss within 8 turns while keeping your Rejuvenation Guard alive. Fair 3x3 free presets available.*=
+TrialJournalEntry�display_name"Guard Rescue · Xuanmai*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Xuanmai Season 5v5 Shifting Might Exhibition: Physical/Magic Might alternates +15% damage every 2 turns. Free 3x3 presets with zero rating loss.*C
+TrialJournalEntry�display_name"Shifting Might 5v5 · Xuanmai*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Xuanmai Season Hero & Pet Clash: cast free Seasonal Skills in qualified PvP matches and trigger Skill-Seal Resonance (Edge Seal extends Vulnerable, Thunder Seal restores MP on shield break, Guard Seal restores MP on first shield, or Breath Seal restores MP on emergency heal).*A
+TrialJournalEntry�display_name"Hero & Pet Clash · Xuanmai*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Lihuo Season Guard Rescue: defeat the Arraybreaker Boss within 8 turns while keeping your Rejuvenation Guard alive. Fair 3x3 free presets available.*;
+TrialJournalEntry�display_name"Guard Rescue · Lihuo*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Lihuo Season 5v5 Shifting Might Exhibition: Physical/Magic Might alternates +15% damage every 2 turns. Free 3x3 presets with zero rating loss.*A
+TrialJournalEntry�display_name"Shifting Might 5v5 · Lihuo*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Lihuo Season Hero & Pet Clash: cast free Seasonal Skills in qualified PvP matches and trigger Skill-Seal Resonance (Blade/Flame Seal restores MP on shield break, Blazing Guard Seal boosts next-turn shield, or Ember Heal Seal restores MP on emergency heal).*?
+TrialJournalEntry�display_name"Hero & Pet Clash · Lihuo*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Qingmu Season Guard Rescue: defeat the Arraybreaker Boss within 8 turns while keeping your Rejuvenation Guard alive. Fair 3x3 free presets available.*<
+TrialJournalEntry�display_name"Guard Rescue · Qingmu*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Qingmu Season 5v5 Shifting Might Exhibition: Physical/Magic Might alternates +15% damage every 2 turns. Free 3x3 presets with zero rating loss.*B
+TrialJournalEntry�display_name"Shifting Might 5v5 · Qingmu*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Qingmu Season Hero & Pet Clash: cast free Seasonal Skills in qualified PvP matches and trigger Skill-Seal Resonance (Vine Sharp Seal extends Armor Break, Wood Shield Seal restores MP on first shield, Cycle Aid Seal restores MP on emergency heal, or Spirit Wood Seal boosts next-turn shield).*@
+TrialJournalEntry�display_name"Hero & Pet Clash · Qingmu*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Xuanshui Season Guard Rescue: defeat the Arraybreaker Boss within 8 turns while keeping your Rejuvenation Guard alive. Fair 3x3 free presets available.*>
+TrialJournalEntry�display_name"Guard Rescue · Xuanshui*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Xuanshui Season 5v5 Shifting Might Exhibition: Physical/Magic Might alternates +15% damage every 2 turns. Free 3x3 presets with zero rating loss.*D
+TrialJournalEntry�display_name"Shifting Might 5v5 · Xuanshui*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Xuanshui Season Hero & Pet Clash: cast free Seasonal Skills in qualified PvP matches and trigger Skill-Seal Resonance (Frost Edge Seal restores MP on shield break, Dark Water Seal extends ATK reduction, Still Water Seal boosts next-turn heal, or Tide Aid Seal saves MP next turn).*B
+TrialJournalEntry�display_name"Hero & Pet Clash · Xuanshui*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Houtu Season Guard Rescue: defeat the Arraybreaker Boss within 8 turns while keeping your Rejuvenation Guard alive. Fair 3x3 free presets available.*;
+TrialJournalEntry�display_name"Guard Rescue · Houtu*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Houtu Season 5v5 Shifting Might Exhibition: Physical/Magic Might alternates +15% damage every 2 turns. Free 3x3 presets with zero rating loss.*A
+TrialJournalEntry�display_name"Shifting Might 5v5 · Houtu*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Houtu Season Hero & Pet Clash: cast free Seasonal Skills in qualified PvP matches and trigger Skill-Seal Resonance (Earthbreaker Seal restores MP on shield break, Mountain Shield Seal restores MP on first shield, or Bedrock/Houtu Seal boosts next-turn shield).*?
+TrialJournalEntry�display_name"Hero & Pet Clash · Houtu*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Gengjin Season Guard Rescue: defeat the Arraybreaker Boss within 8 turns while keeping your Rejuvenation Guard alive. Fair 3x3 free presets available.*=
+TrialJournalEntry�display_name"Guard Rescue · Gengjin*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Gengjin Season 5v5 Shifting Might Exhibition: Physical/Magic Might alternates +15% damage every 2 turns. Free 3x3 presets with zero rating loss.*C
+TrialJournalEntry�display_name"Shifting Might 5v5 · Gengjin*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Gengjin Season Hero & Pet Clash: cast free Seasonal Skills in qualified PvP matches and trigger Skill-Seal Resonance (Gengjin Sharp Seal extends Armor Break, Sword Qi Seal extends Vulnerable, Golden Bell Seal restores MP on first shield, or Honed Edge Seal saves MP next turn).*A
+TrialJournalEntry�display_name"Hero & Pet Clash · Gengjin*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Taiyin Season Guard Rescue: defeat the Arraybreaker Boss within 8 turns while keeping your Rejuvenation Guard alive. Fair 3x3 free presets available.*<
+TrialJournalEntry�display_name"Guard Rescue · Taiyin*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Taiyin Season 5v5 Shifting Might Exhibition: Physical/Magic Might alternates +15% damage every 2 turns. Free 3x3 presets with zero rating loss.*B
+TrialJournalEntry�display_name"Shifting Might 5v5 · Taiyin*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Taiyin Season Hero & Pet Clash: cast free Seasonal Skills in qualified PvP matches and trigger Skill-Seal Resonance (Shadow Edge Seal extends Vulnerable, Taiyin Seal restores MP on shield break, Moonlight Heal Seal restores MP on emergency heal, or Lunar Guard Seal boosts next-turn heal).*@
+TrialJournalEntry�display_name"Hero & Pet Clash · Taiyin*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Tianlei Season Guard Rescue: defeat the Arraybreaker Boss within 8 turns while keeping your Rejuvenation Guard alive. Fair 3x3 free presets available.*=
+TrialJournalEntry�display_name"Guard Rescue · Tianlei*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Tianlei Season 5v5 Shifting Might Exhibition: Physical/Magic Might alternates +15% damage every 2 turns. Free 3x3 presets with zero rating loss.*C
+TrialJournalEntry�display_name"Shifting Might 5v5 · Tianlei*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Tianlei Season Hero & Pet Clash: cast free Seasonal Skills in qualified PvP matches and trigger Skill-Seal Resonance (Thunder Lance Seal restores MP on shield break, Nine Heavens Seal extends M.ATK reduction, Thunder Aegis Seal restores MP on first shield, or Conduit Aid Seal saves MP next turn).*A
+TrialJournalEntry�display_name"Hero & Pet Clash · Tianlei*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Hunyuan Season Guard Rescue: defeat the Arraybreaker Boss within 8 turns while keeping your Rejuvenation Guard alive. Fair 3x3 free presets available.*=
+TrialJournalEntry�display_name"Guard Rescue · Hunyuan*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Primordial Season Phys/Mag Flux 5v5 casual clash: P.DMG and M.DMG +15% alternate every 2 turns, with free 3x3 presets and zero rank loss.*E
+TrialJournalEntry�display_name"Phys/Mag Flux 5v5 · Primordial*;
+TrialJournalEntry�rule_version_name"First-Test Rules*@
+TrialJournalEntry�chapter_name"Vol. III · Seasonal Tales*�
+TrialJournalEntry�desc"�Primordial Season ranked Master & Pet Duel: Cast this season's free seasonal skills (Primordial Strike / Taiji Void / Dual-Force Ward / Primordial Revival) in eligible PvP matches to trigger Seal Resonance (Sharp Seal shatters shields & restores MP, Mystic Seal extends DEF Down, Guard Seal boosts next-turn shields, or Mend Seal grants emergency heal & MP).*E
+TrialJournalEntry�display_name"Master & Pet Duel · Primordial*;
+TrialJournalEntry�rule_version_name"First-Test Rules*�
+TrialJournalMilestoneedesc"vLight 3 Tactical Seals in Vol. I to receive 2 Bound Reforge Sand, letting you test an affix reroll with room to spare.*4
+TrialJournalMilestoneetitle"First Array Broken*;
 TrialJournalMilestonef
-badge_name"破阵试剑*�
-TrialJournalMilestonefdesc"f卷一累计点亮 6 枚战法印，获赠 1 张自用法宝拓印与名片印戳「破阵试剑」。*.
-TrialJournalMilestoneftitle"破阵试剑*�
-TrialJournalMilestonegdesc"`卷一累计点亮 9 枚战法印，获赠 1 张自用法宝拓印与 2 份仅自用重铸砂。*.
-TrialJournalMilestonegtitle"攻守兼备*3
+badge_name"Sword-Tested Breaker*�
+TrialJournalMilestonefdesc"rLight 6 Tactical Seals in Vol. I to receive 1 Bound Treasure Rubbing and the "Sword-Tested Breaker" Profile Stamp.*6
+TrialJournalMilestoneftitle"Sword-Tested Breaker*
+TrialJournalMilestonegdesc"^Light 9 Tactical Seals in Vol. I to receive 1 Bound Treasure Rubbing and 2 Bound Reforge Sand.*;
+TrialJournalMilestonegtitle"Offense & Defense Mastery*;
 TrialJournalMilestoneh
-badge_name"破阵尽墨*�
-TrialJournalMilestonehcommentary_body"�枪穗上的旧船绳又沾了墨。你在卷一里把快攻、守心、断愈和破势全试了一遍——我原先总以为赢就是抢先一步，如今在败局册末页补了一句：肯换手路的人，比只押一招的人难缠得多。下回演武场见，可别让我半步。*A
-TrialJournalMilestonehcommentary_title"祝停云·破阵跋*�
-TrialJournalMilestonehdesc"�卷一 12 印全亮，获赠第 3 张自用法宝拓印、名片印戳「破阵尽墨」与留灯院评语《祝停云·破阵跋》。*.
-TrialJournalMilestonehtitle"破阵尽墨*3
+badge_name"Ink-Drenched Triumph*�
+TrialJournalMilestonehcommentary_body"�The old boat rope on my spear tassel is stained with ink again. In Vol. I, you tested swift strikes, steadfast guards, heal-cutting, and stance-breaking alike. I used to think victory meant striking first, yet today I added a line at the end of my defeat ledger: one who dares shift their stance is far harder to beat than one who bets on a single move. Next time at the arena, don't hold back a step.*W
+TrialJournalMilestonehcommentary_title"*Zhu Tingyun · Postscript on Arraybreaking*�
+TrialJournalMilestonehdesc"�Light all 12 Seals in Vol. I to receive your 3rd Bound Treasure Rubbing, the "Ink-Drenched Triumph" Profile Stamp, and the Lantern Courtyard commentary "Zhu Tingyun · Postscript on Arraybreaking".*6
+TrialJournalMilestonehtitle"Ink-Drenched Triumph*<
 TrialJournalMilestonei
-badge_name"破阵双绝*�
-TrialJournalMilestoneicommentary_body"�灯下四人都凑过来看你带回的双卫战报。停云先拿红笔圈出你连环崩势再断回春的那两拍，说这才叫把对手的阵眼反过来当阶梯踩；砚生在夹页补录了一行「破阵双绝」，阿禾顺手多添了一碗热汤，听雨则悄悄把重劈落空时裂盾的声响记在了鸟谱背面。*G
-TrialJournalMilestoneicommentary_title"留灯院·双卫破阵记*�
-TrialJournalMilestoneidesc"�卷一累计点亮 15 枚战法印（含困难·双卫同阵），永久免费解锁专属技能特效「寒星流华」、荣誉印戳「破阵双绝」与留灯院四人合评《留灯院·双卫破阵记》。*.
-TrialJournalMilestoneititle"破阵双绝*�
-TrialJournalMilestone�desc"`卷二累计点亮 3 枚战法印，获赠 1 张自用法宝拓印与 2 份仅自用重铸砂。*/
-TrialJournalMilestone�title"破障初成*j
-TrialJournalMilestone�desc"H卷二累计点亮 6 枚战法印，获赠第 5 张自用法宝拓印。*/
-TrialJournalMilestone�title"涤毒明心*4
+badge_name"Twin-Guard Vanquisher*�
+TrialJournalMilestoneicommentary_body"�All four of us gathered under the lamp to read your Twin Guardians battle report. Tingyun circled in red the two beats where you chained a stance break into a heal cut, saying that's how you turn a foe's formation core into your own stepping stone. Yansheng inked "Twin-Guard Vanquisher" in the margin, Ahe ladled an extra bowl of hot soup, and Tingyu quietly jotted the crack of a missed heavy cleave shattering a shield on the back of her bird-call ledger.*Z
+TrialJournalMilestoneicommentary_title"-Lantern Courtyard · Twin Guardians Chronicle*�
+TrialJournalMilestoneidesc"�Light 15 Tactical Seals in Vol. I (including Hard: Twin Guardians) to permanently unlock the exclusive skill VFX "Cold Starlight", the "Twin-Guard Vanquisher" Honor Stamp, and the four-way commentary "Lantern Courtyard · Twin Guardians Chronicle".*7
+TrialJournalMilestoneititle"Twin-Guard Vanquisher*�
+TrialJournalMilestone�desc"_Light 3 Tactical Seals in Vol. II to receive 1 Bound Treasure Rubbing and 2 Bound Reforge Sand.*:
+TrialJournalMilestone�title"First Barrier Shattered*o
+TrialJournalMilestone�desc"MLight 6 Tactical Seals in Vol. II to receive your 5th Bound Treasure Rubbing.*;
+TrialJournalMilestone�title"Venom Purged, Mind Clear*?
 TrialJournalMilestone�
-badge_name"三首问道*�
-TrialJournalMilestone�commentary_body"�后厨蒸笼刚掀开，停云就把你破灵障、解玄毒的战报折成纸船放在灶台上。她说从前只觉盾厚最难啃、毒阵最磨人，如今看你一边换法宝破障、一边拿清心和赛季技稳住阵脚，倒像熬一锅五味汤——火候对了，样样都能化开。面碗我给你留着最满的一勺青葱，打完记得回留灯院坐坐。*?
-TrialJournalMilestone�commentary_title"阿禾·三首记*�
-TrialJournalMilestone�desc"�卷二累计点亮 9 枚战法印，获赠第 6 张自用法宝拓印（集齐 8 法宝闭环）、名片印戳「三首问道」与留灯院评语《阿禾·三首记》。*/
-TrialJournalMilestone�title"三首问道*s
-TrialJournalMilestone�desc"Q破阵之季卷三累计点亮 2 枚赛季印，获赠 1 份仅自用重铸砂。*/
-TrialJournalMilestone�title"季游初试*4
+badge_name"Three-Headed Dao Seeker*�
+TrialJournalMilestone�commentary_body"�The steamer in the kitchen had barely opened when Tingyun folded your barrier-breaking and venom-cleansing report into a paper boat on the stove. She said she used to dread thick shields and grinding poison arrays most, yet watching you swap Treasures to shatter wards while steadying your footing with Clarity and seasonal skills looked just like simmering a five-flavor broth—get the heat right, and everything dissolves cleanly. I saved you a bowl of noodles topped with the fullest spoonful of scallions; stop by the Lantern Courtyard after the fight.*H
+TrialJournalMilestone�commentary_title"Ahe · Note on Three Heads*�
+TrialJournalMilestone�desc"�Light 9 Tactical Seals in Vol. II to receive your 6th Bound Treasure Rubbing (completing the 8-Treasure set), the "Three-Headed Dao Seeker" Profile Stamp, and the Lantern Courtyard commentary "Ahe · Note on Three Heads".*:
+TrialJournalMilestone�title"Three-Headed Dao Seeker*�
+TrialJournalMilestone�desc"bLight 2 Seasonal Seals in Vol. III during the Arraybreaker Season to receive 1 Bound Reforge Sand.*7
+TrialJournalMilestone�title"First Seasonal Foray*;
 TrialJournalMilestone�
-badge_name"破阵季游*�
-TrialJournalMilestone�desc"�破阵之季卷三累计点亮 4 枚赛季印，永久免费解锁专属灵宠幻化「月弦师」，并获赠 1 份仅自用重铸砂与破阵之季纪念印戳「破阵季游」。*/
-TrialJournalMilestone�title"破阵奇谈*4
+badge_name"Arraybreaker Roamer*�
+TrialJournalMilestone�desc"�Light 4 Seasonal Seals in Vol. III during the Arraybreaker Season to permanently unlock the exclusive Pet Illusion "Moonstringer", plus 1 Bound Reforge Sand and the commemorative "Arraybreaker Roamer" Stamp.*5
+TrialJournalMilestone�title"Arraybreaker Tales*=
 TrialJournalMilestone�
-badge_name"三境行者*�
-TrialJournalMilestone�desc"f卷四累计点亮 4 枚战法印，获赠 2 份仅自用重铸砂与名片印戳「三境行者」。*/
-TrialJournalMilestone�title"踏境问阵*�
-TrialJournalMilestone�commentary_body"�我在八景岛抄了半页风信，在碧渊水宫拓下两道钟声，又在月汐湾守到退潮才收笔。从前以为灵气异象只宜远观，如今看你顺风守势、和鸣应律、抢潮收官，倒像替三境各自补全了最后一句注脚。这本风物册留给你压箱底，改日再同往海湾听潮。*E
-TrialJournalMilestone�commentary_title"听雨·三境风物跋*�
-TrialJournalMilestone�desc"t卷四累计点亮 8 枚战法印，获赠 2 份仅自用重铸砂与留灯院评语《听雨·三境风物跋》。*/
-TrialJournalMilestone�title"三境明雷*4
+badge_name"Three-Realms Wanderer*�
+TrialJournalMilestone�desc"pLight 4 Tactical Seals in Vol. IV to receive 2 Bound Reforge Sand and the "Three-Realms Wanderer" Profile Stamp.*B
+TrialJournalMilestone�title"Treading Realms, Testing Arrays*�
+TrialJournalMilestone�commentary_body"�I copied half a page of wind-letters on Bajing Isle, took rubbings of two bell chimes at Jade Abyss Palace, and waited at Moon-Tide Bay until ebb tide before putting down my brush. I once thought spirit anomalies were meant only to be observed from afar, yet watching you ride the wind, harmonize with the chimes, and seize the ebb tide to close the fight felt like writing the final footnote for all three realms. Keep this travelogue at the bottom of your trunk—next time, let's listen to the tide at the bay together.*N
+TrialJournalMilestone�commentary_title" Tingyu · Three-Realms Chronicle*�
+TrialJournalMilestone�desc"�Light 8 Tactical Seals in Vol. IV to receive 2 Bound Reforge Sand and the Lantern Courtyard commentary "Tingyu · Three-Realms Chronicle".*B
+TrialJournalMilestone�title"Clear Skies Across Three Realms*@
 TrialJournalMilestone�
-badge_name"五行宗师*�
-TrialJournalMilestone�commentary_body"�十八枚金印落满宣纸那夜，太极广场的灯影正好映在星图上。你既能三招破阵，也肯为队友守心解厄——这一袭星阵宗师法衣不卖银两、不增半点战力，只留给把五行战法真正打通的问道之人。*H
-TrialJournalMilestone�commentary_title"留灯院·试炼宗师跋*�
-TrialJournalMilestone�desc"�常驻卷合计点亮 18 枚战法印，永久免费解锁零战力专属角色形象「星阵宗师」与名片印戳「五行宗师」。*/
-TrialJournalMilestone�title"五行宗师*s
-TrialJournalMilestone�desc"Q玄脉之季卷三累计点亮 2 枚赛季印，获赠 1 份仅自用重铸砂。*/
-TrialJournalMilestone�title"玄脉初试*4
+badge_name"Five-Element Grandmaster*�
+TrialJournalMilestone�commentary_body"�On the night all eighteen gold seals filled the rice paper, the lantern shadows of Taiji Plaza fell right across the star chart. You can break an array in three moves and still turn to shield allies from peril—this Star-Array Grandmaster robe is never sold for Silver and adds not a shred of Power, reserved solely for the Daoist who has truly mastered the Five Elements.*_
+TrialJournalMilestone�commentary_title"1Lantern Courtyard · Trial Grandmaster Postscript*�
+TrialJournalMilestone�desc"�Light 18 Tactical Seals across permanent volumes to permanently unlock the zero-Power character look "Star-Array Grandmaster" and the "Five-Element Grandmaster" Profile Stamp.*;
+TrialJournalMilestone�title"Five-Element Grandmaster*�
+TrialJournalMilestone�desc"eLight 2 Seasonal Seals in Vol. III during the Mystic Meridian Season to receive 1 Bound Reforge Sand.*7
+TrialJournalMilestone�title"First Meridian Trial*>
 TrialJournalMilestone�
-badge_name"玄脉季游*�
-TrialJournalMilestone�commentary_body"�我把你玄脉之季的几份战报抄进了案头小册。易伤叠起的那一拍最考眼光，厚盾续流与急救稳血的空档又最见分寸——比起只求一回合定输赢，把脉气和技印接成一条不断的长河，倒更像真正的五行功夫。*?
-TrialJournalMilestone�commentary_title"砚生·玄脉录*�
-TrialJournalMilestone�desc"�玄脉之季卷三累计点亮 4 枚赛季印，获赠 1 份仅自用重铸砂、纪念名片印戳「玄脉季游」与留灯院评语《砚生·玄脉录》。*/
-TrialJournalMilestone�title"玄脉奇谈*s
-TrialJournalMilestone�desc"Q离火之季卷三累计点亮 2 枚赛季印，获赠 1 份仅自用重铸砂。*/
-TrialJournalMilestone�title"离火初试*4
+badge_name"Mystic Meridian Roamer*�
+TrialJournalMilestone�commentary_body"�I copied several of your Mystic Meridian Season battle reports into my desk notebook. The beat when Vulnerability stacks up tests one's eye most, while spacing thick shields and emergency heals reveals true restraint. Rather than staking everything on a single turn, weaving meridian qi and skill seals into an unbroken river looks far more like authentic Five-Element mastery.*O
+TrialJournalMilestone�commentary_title"!Yansheng · Mystic Meridian Notes*�
+TrialJournalMilestone�desc"�Light 4 Seasonal Seals in Vol. III during the Mystic Meridian Season to receive 1 Bound Reforge Sand, the commemorative "Mystic Meridian Roamer" Profile Stamp, and the Lantern Courtyard commentary "Yansheng · Mystic Meridian Notes".*8
+TrialJournalMilestone�title"Mystic Meridian Tales*�
+TrialJournalMilestone�desc"cLight 2 Seasonal Seals in Vol. III during the Crimson Flame Season to receive 1 Bound Reforge Sand.*4
+TrialJournalMilestone�title"First Flame Trial*<
 TrialJournalMilestone�
-badge_name"离火季游*�
-TrialJournalMilestone�commentary_body"�离火这一季打得最痛快！你先挂灼烧再卡炎刃引爆的那拍看得我手痒，反手拉起炽幕护心又没给对手留半点反扑的缝隙。火势最怕失控，你却能收放自如，下回切磋可别藏着这手引燃节奏。*B
-TrialJournalMilestone�commentary_title"祝停云·离火跋*�
-TrialJournalMilestone�desc"�离火之季卷三累计点亮 4 枚赛季印，获赠 1 份仅自用重铸砂、纪念名片印戳「离火季游」与留灯院评语《祝停云·离火跋》。*/
-TrialJournalMilestone�title"离火奇谈*s
-TrialJournalMilestone�desc"Q青木之季卷三累计点亮 2 枚赛季印，获赠 1 份仅自用重铸砂。*/
-TrialJournalMilestone�title"青木初试*4
+badge_name"Crimson Flame Roamer*�
+TrialJournalMilestone�commentary_body"�Crimson Flame was the most exhilarating season yet! Watching you apply Burn and time Flameblade Detonation made my hands itch for a spar, and raising Blazing Veil right after left your foe zero room to counter. Fire is hardest to tame when it surges, yet you hold and unleash it at will—don't hide that ignition rhythm next time we duel!*U
+TrialJournalMilestone�commentary_title"'Zhu Tingyun · Crimson Flame Postscript*�
+TrialJournalMilestone�desc"�Light 4 Seasonal Seals in Vol. III during the Crimson Flame Season to receive 1 Bound Reforge Sand, the commemorative "Crimson Flame Roamer" Profile Stamp, and the Lantern Courtyard commentary "Zhu Tingyun · Crimson Flame Postscript".*6
+TrialJournalMilestone�title"Crimson Flame Tales*�
+TrialJournalMilestone�desc"bLight 2 Seasonal Seals in Vol. III during the Verdant Wood Season to receive 1 Bound Reforge Sand.*6
+TrialJournalMilestone�title"First Verdant Trial*;
 TrialJournalMilestone�
-badge_name"青木季游*�
-TrialJournalMilestone�commentary_body"�灶台窗棂外的新藤刚抽芽，你青木季的四枚印也亮齐了。毒蔓慢磨、枯荣回春、苍木筑垒，听着温和，真交起手来却是最稳当的慢火熬功。回留灯院喝碗新茶，顺道给我讲讲你那套连盾带回春的打法。*?
-TrialJournalMilestone�commentary_title"阿禾·青木札*�
-TrialJournalMilestone�desc"�青木之季卷三累计点亮 4 枚赛季印，获赠 1 份仅自用重铸砂、纪念名片印戳「青木季游」与留灯院评语《阿禾·青木札》。*/
-TrialJournalMilestone�title"青木奇谈*s
-TrialJournalMilestone�desc"Q玄水之季卷三累计点亮 2 枚赛季印，获赠 1 份仅自用重铸砂。*/
-TrialJournalMilestone�title"玄水初试*4
+badge_name"Verdant Wood Roamer*�
+TrialJournalMilestone�commentary_body"�The fresh vines outside the kitchen lattice had just sprouted when all four of your Verdant Wood seals lit up. Venom Vine attrition, Wither-Bloom recovery, and Ancient Bark bastions sound gentle enough, yet in real combat they are the steadiest slow-simmered craft. Come back to the Lantern Courtyard for a cup of new tea and tell me how you chained shields straight into regeneration.*J
+TrialJournalMilestone�commentary_title"Ahe · Verdant Wood Jottings*�
+TrialJournalMilestone�desc"�Light 4 Seasonal Seals in Vol. III during the Verdant Wood Season to receive 1 Bound Reforge Sand, the commemorative "Verdant Wood Roamer" Profile Stamp, and the Lantern Courtyard commentary "Ahe · Verdant Wood Jottings".*5
+TrialJournalMilestone�title"Verdant Wood Tales*�
+TrialJournalMilestone�desc"cLight 2 Seasonal Seals in Vol. III during the Abyssal Water Season to receive 1 Bound Reforge Sand.*6
+TrialJournalMilestone�title"First Abyssal Trial*<
 TrialJournalMilestone�
-badge_name"玄水季游*�
-TrialJournalMilestone�commentary_body"�我在月汐湾听了一整季水声，才懂玄水之妙不在汹涌，而在斩残、净尘与控蓝三者毫不拖泥带水。你连蓝耗都算进下一拍里，对手急着抢攻时，你却借着潮汐聚灵把整场节奏牵进了自己掌中。*?
-TrialJournalMilestone�commentary_title"听雨·玄水记*�
-TrialJournalMilestone�desc"�玄水之季卷三累计点亮 4 枚赛季印，获赠 1 份仅自用重铸砂、纪念名片印戳「玄水季游」与留灯院评语《听雨·玄水记》。*/
-TrialJournalMilestone�title"玄水奇谈*s
-TrialJournalMilestone�desc"Q厚土之季卷三累计点亮 2 枚赛季印，获赠 1 份仅自用重铸砂。*/
-TrialJournalMilestone�title"厚土初试*4
+badge_name"Abyssal Water Roamer*�
+TrialJournalMilestone�commentary_body"�I listened to the waters at Moon-Tide Bay for an entire season before grasping that Abyssal Water's marvel lies not in crashing waves, but in crisp executes, clean purges, and seamless MP control. You even factored MP cost into your next beat—while opponents rushed to press an attack, you rode Tidal Convergence and drew the whole match's tempo into your palm.*O
+TrialJournalMilestone�commentary_title"!Tingyu · Abyssal Water Chronicle*�
+TrialJournalMilestone�desc"�Light 4 Seasonal Seals in Vol. III during the Abyssal Water Season to receive 1 Bound Reforge Sand, the commemorative "Abyssal Water Roamer" Profile Stamp, and the Lantern Courtyard commentary "Tingyu · Abyssal Water Chronicle".*6
+TrialJournalMilestone�title"Abyssal Water Tales*�
+TrialJournalMilestone�desc"aLight 2 Seasonal Seals in Vol. III during the Heavy Earth Season to receive 1 Bound Reforge Sand.*4
+TrialJournalMilestone�title"First Earth Trial*:
 TrialJournalMilestone�
-badge_name"厚土季游*�
-TrialJournalMilestone�commentary_body"�原先我还嘴硬说厚土打法太沉重，看了你这一季的裂地重击配岩震崩势才服气——不是站着挨打，是顶住最重那一轮之后反手把对面增益全掀翻。既守得住阵脚又砸得碎铁壁，这枚厚土印戳实至名归。*B
-TrialJournalMilestone�commentary_title"祝停云·厚土跋*�
-TrialJournalMilestone�desc"�厚土之季卷三累计点亮 4 枚赛季印，获赠 1 份仅自用重铸砂、纪念名片印戳「厚土季游」与留灯院评语《祝停云·厚土跋》。*/
-TrialJournalMilestone�title"厚土奇谈*s
-TrialJournalMilestone�desc"Q庚金之季卷三累计点亮 2 枚赛季印，获赠 1 份仅自用重铸砂。*/
-TrialJournalMilestone�title"庚金初试*4
+badge_name"Heavy Earth Roamer*�
+TrialJournalMilestone�commentary_body"�I used to stubbornly claim Heavy Earth styles were too sluggish—until I watched your Earthsplitter Crush into Quake Breaker this season. It isn't standing still to take hits; it's weathering the heaviest volley and flipping every enemy buff upside down in return. Holding the line while smashing iron walls—you earned this Heavy Earth Stamp.*S
+TrialJournalMilestone�commentary_title"%Zhu Tingyun · Heavy Earth Postscript*�
+TrialJournalMilestone�desc"�Light 4 Seasonal Seals in Vol. III during the Heavy Earth Season to receive 1 Bound Reforge Sand, the commemorative "Heavy Earth Roamer" Profile Stamp, and the Lantern Courtyard commentary "Zhu Tingyun · Heavy Earth Postscript".*4
+TrialJournalMilestone�title"Heavy Earth Tales*�
+TrialJournalMilestone�desc"`Light 2 Seasonal Seals in Vol. III during the Geng Metal Season to receive 1 Bound Reforge Sand.*4
+TrialJournalMilestone�title"First Metal Trial*9
 TrialJournalMilestone�
-badge_name"庚金季游*�
-TrialJournalMilestone�commentary_body"�庚金之季重在点杀破核，少一分犹豫便多一分胜机。我细看了你的几场会武复盘：一招蓄锋、一招破甲，直指敌阵最脆的关节，必要时又能立刻落金钟稳住己方核心。锋芒有度，方为剑首气度。*?
-TrialJournalMilestone�commentary_title"砚生·庚金评*�
-TrialJournalMilestone�desc"�庚金之季卷三累计点亮 4 枚赛季印，获赠 1 份仅自用重铸砂、纪念名片印戳「庚金季游」与留灯院评语《砚生·庚金评》。*/
-TrialJournalMilestone�title"庚金奇谈*s
-TrialJournalMilestone�desc"Q太阴之季卷三累计点亮 2 枚赛季印，获赠 1 份仅自用重铸砂。*/
-TrialJournalMilestone�title"太阴初试*4
+badge_name"Geng Metal Roamer*�
+TrialJournalMilestone�commentary_body"�Geng Metal Season prizes decisive single-target core-breaking: one ounce less hesitation means one ounce more victory. I studied your duel replays closely—one strike to hone the edge, one strike to sunder armor, aimed straight at the enemy's frailest joint, yet ready to drop a Golden Bell whenever your own core needs shielding. Sharpness tempered by restraint—that is the poise of a leading blade.*K
+TrialJournalMilestone�commentary_title"Yansheng · Geng Metal Review*�
+TrialJournalMilestone�desc"�Light 4 Seasonal Seals in Vol. III during the Geng Metal Season to receive 1 Bound Reforge Sand, the commemorative "Geng Metal Roamer" Profile Stamp, and the Lantern Courtyard commentary "Yansheng · Geng Metal Review".*3
+TrialJournalMilestone�title"Geng Metal Tales*�
+TrialJournalMilestone�desc"_Light 2 Seasonal Seals in Vol. III during the Lunar Yin Season to receive 1 Bound Reforge Sand.*4
+TrialJournalMilestone�title"First Lunar Trial*8
 TrialJournalMilestone�
-badge_name"太阴季游*�
-TrialJournalMilestone�commentary_body"�月色最静的时候，胜负往往已定在两回合前的细节里。你以太阴蚀魂延住持续伤势，再借素月避锋与月华抚伤从容接下反扑，不急不躁却招招落到实处。这页太阴录替你记在灯下，待下轮弦月再续。*?
-TrialJournalMilestone�commentary_title"听雨·太阴录*�
-TrialJournalMilestone�desc"�太阴之季卷三累计点亮 4 枚赛季印，获赠 1 份仅自用重铸砂、纪念名片印戳「太阴季游」与留灯院评语《听雨·太阴录》。*/
-TrialJournalMilestone�title"太阴奇谈*s
-TrialJournalMilestone�desc"Q天雷之季卷三累计点亮 2 枚赛季印，获赠 1 份仅自用重铸砂。*/
-TrialJournalMilestone�title"天雷初试*4
+badge_name"Lunar Yin Roamer*�
+TrialJournalMilestone�commentary_body"�In the quietest moonlight, victory is often already settled in the details two turns prior. With Lunar Soul-Erosion you stretched lingering damage, then calmly met the counterattack with Pale Moon Dodge and Moonlight Mend—unhurried, yet every move landed where it mattered. I'll keep this Lunar Yin page under the lamp until the next crescent moon rises.*G
+TrialJournalMilestone�commentary_title"Tingyu · Lunar Yin Notes*�
+TrialJournalMilestone�desc"�Light 4 Seasonal Seals in Vol. III during the Lunar Yin Season to receive 1 Bound Reforge Sand, the commemorative "Lunar Yin Roamer" Profile Stamp, and the Lantern Courtyard commentary "Tingyu · Lunar Yin Notes".*2
+TrialJournalMilestone�title"Lunar Yin Tales*�
+TrialJournalMilestone�desc"gLight 2 Seasonal Seals in Vol. III during the Celestial Thunder Season to receive 1 Bound Reforge Sand.*6
+TrialJournalMilestone�title"First Thunder Trial*@
 TrialJournalMilestone�
-badge_name"天雷季游*�
-TrialJournalMilestone�commentary_body"�天雷这一季最考验谁先抓住先手与护盾空窗！雷枪破盾接九霄神雷压住对面法核，自己反手开雷罡护体稳住法防，连法力都靠引雷蓄能滚得顺顺当当。雷声落定之时胜负已分，痛快极了！*B
-TrialJournalMilestone�commentary_title"祝停云·天雷跋*�
-TrialJournalMilestone�desc"�天雷之季卷三累计点亮 4 枚赛季印，获赠 1 份仅自用重铸砂、纪念名片印戳「天雷季游」与留灯院评语《祝停云·天雷跋》。*/
-TrialJournalMilestone�title"天雷奇谈*s
-TrialJournalMilestone�desc"Q混元之季卷三累计点亮 2 枚赛季印，获赠 1 份仅自用重铸砂。*/
-TrialJournalMilestone�title"混元初试*4
+badge_name"Celestial Thunder Roamer*�
+TrialJournalMilestone�commentary_body"�Celestial Thunder Season is a race for first-strike initiative and shield gaps! Thunder Lance shatters their barrier into Nine-Heavens Bolt to suppress the enemy mage core, while Thunder Ward locks down your M.DEF and Conduit Charge keeps MP rolling smoothly. The instant thunder falls, the match is decided—pure satisfaction!*Y
+TrialJournalMilestone�commentary_title"+Zhu Tingyun · Celestial Thunder Postscript*�
+TrialJournalMilestone�desc"�Light 4 Seasonal Seals in Vol. III during the Celestial Thunder Season to receive 1 Bound Reforge Sand, the commemorative "Celestial Thunder Roamer" Profile Stamp, and the Lantern Courtyard commentary "Zhu Tingyun · Celestial Thunder Postscript".*:
+TrialJournalMilestone�title"Celestial Thunder Tales*�
+TrialJournalMilestone�desc"`Light 2 Seasonal Seals in Vol. III during the Primordial Season to receive 1 Bound Reforge Sand.*9
+TrialJournalMilestone�title"First Primordial Trial*9
 TrialJournalMilestone�
-badge_name"混元季游*�
-TrialJournalMilestone�commentary_body"�转眼十季走完一整圈，灯下四人凑在一起翻你这本混元卷，个个都笑说再也分不出你是偏攻、偏守还是偏控——混元一击回血反打、太极归虚清掉敌势、两仪灵罩护住全队。五行合流归一处，留灯院的茶也正好续到第十盏。*B
-TrialJournalMilestone�commentary_title"阿禾·混元合评*�
-TrialJournalMilestone�desc"�混元之季卷三累计点亮 4 枚赛季印，获赠 1 份仅自用重铸砂、纪念名片印戳「混元季游」与留灯院评语《阿禾·混元合评》。*/
-TrialJournalMilestone�title"混元奇谈*Q
-TrialJournalSeal�desc"4有效通关普通·回春（1～5人皆可点亮）*%
-TrialJournalSeal�title"Breaker*B
-TrialJournalSeal�desc"%7 回合内有效通关普通·回春*$
-TrialJournalSeal�title"速破*V
-TrialJournalSeal�desc"9全场未让首领获得有效回春治疗并有效通关*$
-TrialJournalSeal�title"断愈*Q
-TrialJournalSeal�desc"4有效通关普通·护势（1～5人皆可点亮）*%
-TrialJournalSeal�title"Breaker*B
-TrialJournalSeal�desc"%7 回合内有效通关普通·护势*$
-TrialJournalSeal�title"速破*e
-TrialJournalSeal�desc"H本场成功驱散护势，或物法双系均造成有效直伤并通关*$
-TrialJournalSeal�title"破势*Q
-TrialJournalSeal�desc"4有效通关困难·回春（1～5人皆可点亮）*%
-TrialJournalSeal�title"Breaker*d
-TrialJournalSeal�desc"G困难·回春中本人及本人出战宝宝全程未曾倒地并通关*$
-TrialJournalSeal�title"无损*[
-TrialJournalSeal�desc">困难·回春中首领全程未获有效回春治疗并通关*$
-TrialJournalSeal�title"断愈*Q
-TrialJournalSeal�desc"4有效通关困难·护势（1～5人皆可点亮）*%
-TrialJournalSeal�title"Breaker*d
-TrialJournalSeal�desc"G困难·护势中本人及本人出战宝宝全程未曾倒地并通关*$
-TrialJournalSeal�title"无损*m
-TrialJournalSeal�desc"P困难·护势中成功驱散护势或物法双系均造成有效直伤并通关*$
-TrialJournalSeal�title"破势*W
-TrialJournalSeal�desc":有效通关困难·双卫同阵（1～5人皆可点亮）**
-TrialJournalSeal�title"合阵破局*j
-TrialJournalSeal�desc"M困难·双卫同阵中本人及本人出战宝宝全程未曾倒地并胜出**
-TrialJournalSeal�title"双卫无损*�
-TrialJournalSeal�desc"z困难·双卫同阵中成功驱散护势（或双系击伤）且全场零有效回春（或触发断疗反噬）并胜出**
-TrialJournalSeal�title"连环双破*Q
-TrialJournalSeal�desc"4有效通关普通·灵障（1～5人皆可点亮）*%
-TrialJournalSeal�title"Breaker*B
-TrialJournalSeal�desc"%7 回合内有效通关普通·灵障*$
-TrialJournalSeal�title"速破*d
-TrialJournalSeal�desc"G普通·灵障中本人击破灵障护盾或触发破盾削盾并通关*$
-TrialJournalSeal�title"破障*Q
-TrialJournalSeal�desc"4有效通关普通·玄毒（1～5人皆可点亮）*%
-TrialJournalSeal�title"Breaker*B
-TrialJournalSeal�desc"%7 回合内有效通关普通·玄毒*$
-TrialJournalSeal�title"速破*b
-TrialJournalSeal�desc"E普通·玄毒中本人抵御缚灵/净化或施放赛季技并通关*$
-TrialJournalSeal�title"明心*Q
-TrialJournalSeal�desc"4有效通关困难·灵障（1～5人皆可点亮）*%
-TrialJournalSeal�title"Breaker*d
-TrialJournalSeal�desc"G困难·灵障中本人及本人出战宝宝全程未曾倒地并通关*$
-TrialJournalSeal�title"无损*d
-TrialJournalSeal�desc"G困难·灵障中本人击破灵障护盾或触发破盾削盾并通关*$
-TrialJournalSeal�title"破障*Q
-TrialJournalSeal�desc"4有效通关困难·玄毒（1～5人皆可点亮）*%
-TrialJournalSeal�title"Breaker*d
-TrialJournalSeal�desc"G困难·玄毒中本人及本人出战宝宝全程未曾倒地并通关*$
-TrialJournalSeal�title"无损*b
-TrialJournalSeal�desc"E困难·玄毒中本人抵御缚灵/净化或施放赛季技并通关*$
-TrialJournalSeal�title"明心*Y
-TrialJournalSeal�desc"<在护卫救援中击败首领并保住受保护回春护卫**
-TrialJournalSeal�title"护卫保全*b
-TrialJournalSeal�desc"E护卫救援中本人及本人出战宝宝全程未曾倒地并胜出**
-TrialJournalSeal�title"护卫无损*R
-TrialJournalSeal�desc"5在当季物法易势 5V5 中取得 1 场有效胜利**
-TrialJournalSeal�title"易势克敌*d
-TrialJournalSeal�desc"G物法易势 5V5 中己方物理与法术均造成有效直伤并胜出**
-TrialJournalSeal�title"双势兼济*k
-TrialJournalSeal�desc"N正式人宠会武合格对局中本人触发破盾效果并造成有效削盾**
-TrialJournalSeal�title"破障锋芒*w
-TrialJournalSeal�desc"Z正式人宠会武合格对局中本人触发清心抗控、净化或施放本季赛季技**
-TrialJournalSeal�title"明心应劫*Z
-TrialJournalSeal�desc"=有效通关八景岛·风眼引风（1～5人皆可点亮）*%
-TrialJournalSeal�title"Breaker*K
-TrialJournalSeal�desc".8 回合内有效通关八景岛·风眼引风*$
-TrialJournalSeal�title"乘风*P
-TrialJournalSeal�desc"3全程未在风眼强袭下未防护倒地并通关*$
-TrialJournalSeal�title"御风*]
-TrialJournalSeal�desc"@有效通关碧渊水宫·水镜钟鸣（1～5人皆可点亮）*%
-TrialJournalSeal�title"Breaker*p
-TrialJournalSeal�desc"S碧渊水宫·水镜钟鸣中本人及本人出战宝宝全程未曾倒地并通关*$
-TrialJournalSeal�title"无损*_
-TrialJournalSeal�desc"B阳钟期以物理直伤且阴鼓期以法术直伤命中并通关*$
-TrialJournalSeal�title"和鸣*W
-TrialJournalSeal�desc":有效通关月汐湾·涨退潮（1～5人皆可点亮）*%
-TrialJournalSeal�title"Breaker*j
-TrialJournalSeal�desc"M月汐湾·涨退潮中本人及本人出战宝宝全程未曾倒地并通关*$
-TrialJournalSeal�title"无损*P
-TrialJournalSeal�desc"3在退潮回合窗口终结月汐湾首领并通关*$
-TrialJournalSeal�title"赶潮*f
-TrialJournalSeal��desc"H在玄脉之季护卫救援中击败首领并保住受保护回春护卫*+
-TrialJournalSeal��title"护卫保全*o
-TrialJournalSeal��desc"Q玄脉之季护卫救援中本人及本人出战宝宝全程未曾倒地并胜出*+
-TrialJournalSeal��title"护卫无损*Y
-TrialJournalSeal��desc";在玄脉之季物法易势 5V5 中取得 1 场有效胜利*+
-TrialJournalSeal��title"易势克敌*q
-TrialJournalSeal��desc"S玄脉之季物法易势 5V5 中己方物理与法术均造成有效直伤并胜出*+
-TrialJournalSeal��title"双势兼济*�
-TrialJournalSeal��desc"�玄脉之季正式人宠会武合格对局中施放当季免费赛季技（玄脉破军/玄脉天罚/玄脉灵幕/玄脉归元）*+
-TrialJournalSeal��title"玄脉试法*�
-TrialJournalSeal��desc"�玄脉之季正式人宠会武合格对局中触发当季任意技印共鸣（延易伤/碎盾返蓝/首盾回蓝/急救返蓝）*+
-TrialJournalSeal��title"脉印共鸣*f
-TrialJournalSeal��desc"H在离火之季护卫救援中击败首领并保住受保护回春护卫*+
-TrialJournalSeal��title"护卫保全*f
-TrialJournalSeal��desc"H离火之季护卫救援中 6 回合内击败首领并保住己方护卫*+
-TrialJournalSeal��title"烈焰速援*Y
-TrialJournalSeal��desc";在离火之季物法易势 5V5 中取得 1 场有效胜利*+
-TrialJournalSeal��title"易势克敌*q
-TrialJournalSeal��desc"S离火之季物法易势 5V5 中己方物理与法术均造成有效直伤并胜出*+
-TrialJournalSeal��title"双势燃阵*�
-TrialJournalSeal��desc"�离火之季正式人宠会武合格对局中施放当季免费赛季技（离火焚阵/炎刃引爆/炽幕护心/薪火回生）*+
-TrialJournalSeal��title"离火试法*�
-TrialJournalSeal��desc"w离火之季正式人宠会武合格对局中触发当季任意技印共鸣（碎盾返蓝/守印增盾/急救返蓝）*+
-TrialJournalSeal��title"炎印共鸣*f
-TrialJournalSeal��desc"H在青木之季护卫救援中击败首领并保住受保护回春护卫*+
-TrialJournalSeal��title"护卫保全*o
-TrialJournalSeal��desc"Q青木之季护卫救援中本人及本人出战宝宝全程未曾倒地并胜出*+
-TrialJournalSeal��title"护卫无损*Y
-TrialJournalSeal��desc";在青木之季物法易势 5V5 中取得 1 场有效胜利*+
-TrialJournalSeal��title"易势克敌*t
-TrialJournalSeal��desc"V青木之季物法易势 5V5 中本人及本人出战宝宝全程未曾倒地并胜出*+
-TrialJournalSeal��title"青木守心*�
-TrialJournalSeal��desc"�青木之季正式人宠会武合格对局中施放当季免费赛季技（青藤缠甲/碧毒蚀脉/枯荣回春/苍木灵盖）*+
-TrialJournalSeal��title"青木试法*�
-TrialJournalSeal��desc"�青木之季正式人宠会武合格对局中触发当季任意技印共鸣（延破甲/首盾回蓝/急救返蓝/聚息增盾）*+
-TrialJournalSeal��title"木印共鸣*f
-TrialJournalSeal��desc"H在玄水之季护卫救援中击败首领并保住受保护回春护卫*+
-TrialJournalSeal��title"护卫保全*f
-TrialJournalSeal��desc"H玄水之季护卫救援中 6 回合内击败首领并保住己方护卫*+
-TrialJournalSeal��title"急流速援*Y
-TrialJournalSeal��desc";在玄水之季物法易势 5V5 中取得 1 场有效胜利*+
-TrialJournalSeal��title"易势克敌*q
-TrialJournalSeal��desc"S玄水之季物法易势 5V5 中己方物理与法术均造成有效直伤并胜出*+
-TrialJournalSeal��title"双势合流*�
-TrialJournalSeal��desc"�玄水之季正式人宠会武合格对局中施放当季免费赛季技（寒潮斩浪/冥水覆涛/碧波净尘/潮汐聚灵）*+
-TrialJournalSeal��title"玄水试法*�
-TrialJournalSeal��desc"�玄水之季正式人宠会武合格对局中触发当季任意技印共鸣（碎盾返蓝/延降攻/守印增疗/聚息省蓝）*+
-TrialJournalSeal��title"水印共鸣*f
-TrialJournalSeal��desc"H在厚土之季护卫救援中击败首领并保住受保护回春护卫*+
-TrialJournalSeal��title"护卫保全*o
-TrialJournalSeal��desc"Q厚土之季护卫救援中本人及本人出战宝宝全程未曾倒地并胜出*+
-TrialJournalSeal��title"护卫无损*Y
-TrialJournalSeal��desc";在厚土之季物法易势 5V5 中取得 1 场有效胜利*+
-TrialJournalSeal��title"易势克敌*t
-TrialJournalSeal��desc"V厚土之季物法易势 5V5 中本人及本人出战宝宝全程未曾倒地并胜出*+
-TrialJournalSeal��title"铁壁守心*�
-TrialJournalSeal��desc"�厚土之季正式人宠会武合格对局中施放当季免费赛季技（裂地重击/岩震崩势/山岳承伤/磐石固本）*+
-TrialJournalSeal��title"厚土试法*�
-TrialJournalSeal��desc"�厚土之季正式人宠会武合格对局中触发当季任意技印共鸣（碎盾返蓝/首盾回蓝/守印增盾/聚息增盾）*+
-TrialJournalSeal��title"土印共鸣*f
-TrialJournalSeal��desc"H在庚金之季护卫救援中击败首领并保住受保护回春护卫*+
-TrialJournalSeal��title"护卫保全*f
-TrialJournalSeal��desc"H庚金之季护卫救援中 6 回合内击败首领并保住己方护卫*+
-TrialJournalSeal��title"断锋速援*Y
-TrialJournalSeal��desc";在庚金之季物法易势 5V5 中取得 1 场有效胜利*+
-TrialJournalSeal��title"易势克敌*q
-TrialJournalSeal��desc"S庚金之季物法易势 5V5 中己方物理与法术均造成有效直伤并胜出*+
-TrialJournalSeal��title"剑气双势*�
-TrialJournalSeal��desc"�庚金之季正式人宠会武合格对局中施放当季免费赛季技（庚金断锋/剑雨贯阵/金钟镇岳/锐金砺刃）*+
-TrialJournalSeal��title"庚金试法*�
-TrialJournalSeal��desc"~庚金之季正式人宠会武合格对局中触发当季任意技印共鸣（延破甲/延易伤/首盾回蓝/聚息省蓝）*+
-TrialJournalSeal��title"金印共鸣*f
-TrialJournalSeal��desc"H在太阴之季护卫救援中击败首领并保住受保护回春护卫*+
-TrialJournalSeal��title"护卫保全*o
-TrialJournalSeal��desc"Q太阴之季护卫救援中本人及本人出战宝宝全程未曾倒地并胜出*+
-TrialJournalSeal��title"护卫无损*Y
-TrialJournalSeal��desc";在太阴之季物法易势 5V5 中取得 1 场有效胜利*+
-TrialJournalSeal��title"易势克敌*t
-TrialJournalSeal��desc"V太阴之季物法易势 5V5 中本人及本人出战宝宝全程未曾倒地并胜出*+
-TrialJournalSeal��title"素月守心*�
-TrialJournalSeal��desc"�太阴之季正式人宠会武合格对局中施放当季免费赛季技（幽影袭脉/太阴蚀魂/月华抚伤/素月避锋）*+
-TrialJournalSeal��title"太阴试法*�
-TrialJournalSeal��desc"�太阴之季正式人宠会武合格对局中触发当季任意技印共鸣（延易伤/碎盾返蓝/急救返蓝/守印增疗）*+
-TrialJournalSeal��title"月印共鸣*f
-TrialJournalSeal��desc"H在天雷之季护卫救援中击败首领并保住受保护回春护卫*+
-TrialJournalSeal��title"护卫保全*f
-TrialJournalSeal��desc"H天雷之季护卫救援中 6 回合内击败首领并保住己方护卫*+
-TrialJournalSeal��title"惊雷速援*Y
-TrialJournalSeal��desc";在天雷之季物法易势 5V5 中取得 1 场有效胜利*+
-TrialJournalSeal��title"易势克敌*q
-TrialJournalSeal��desc"S天雷之季物法易势 5V5 中己方物理与法术均造成有效直伤并胜出*+
-TrialJournalSeal��title"雷动双势*�
-TrialJournalSeal��desc"�天雷之季正式人宠会武合格对局中施放当季免费赛季技（雷枪破盾/九霄神雷/雷罡护体/引雷蓄能）*+
-TrialJournalSeal��title"天雷试法*�
-TrialJournalSeal��desc"�天雷之季正式人宠会武合格对局中触发当季任意技印共鸣（碎盾返蓝/延降法攻/首盾回蓝/聚息省蓝）*+
-TrialJournalSeal��title"雷印共鸣*f
-TrialJournalSeal��desc"H在混元之季护卫救援中击败首领并保住受保护回春护卫*+
-TrialJournalSeal��title"护卫保全*o
-TrialJournalSeal��desc"Q混元之季护卫救援中本人及本人出战宝宝全程未曾倒地并胜出*+
-TrialJournalSeal��title"护卫无损*Y
-TrialJournalSeal��desc";在混元之季物法易势 5V5 中取得 1 场有效胜利*+
-TrialJournalSeal��title"易势克敌*q
-TrialJournalSeal��desc"S混元之季物法易势 5V5 中己方物理与法术均造成有效直伤并胜出*+
-TrialJournalSeal��title"两仪双势*�
-TrialJournalSeal��desc"�混元之季正式人宠会武合格对局中施放当季免费赛季技（混元一击/太极归虚/两仪灵罩/混元回生）*+
-TrialJournalSeal��title"混元试法*�
-TrialJournalSeal��desc"�混元之季正式人宠会武合格对局中触发当季任意技印共鸣（碎盾返蓝/延降防/守印增盾/急救返蓝）*+
-TrialJournalSeal��title"元印共鸣
+badge_name"Primordial Roamer*�
+TrialJournalMilestone�commentary_body"�Ten seasons have come full circle in a blink. All four of us huddled under the lamp flipping through your Primordial volume, laughing that nobody can tell anymore whether you favor offense, defense, or control—Primordial Strike heals while striking back, Taiji Void clears enemy buffs, and Dual-Force Ward shields the whole team. All Five Elements converge into one stream, just as the Courtyard's tenth pot of tea is poured.*L
+TrialJournalMilestone�commentary_title"Ahe · Primordial Joint Review*�
+TrialJournalMilestone�desc"�Light 4 Seasonal Seals in Vol. III during the Primordial Season to receive 1 Bound Reforge Sand, the commemorative "Primordial Roamer" Profile Stamp, and the Lantern Courtyard commentary "Ahe · Primordial Joint Review".*3
+TrialJournalMilestone�title"Primordial Tales*E
+TrialJournalSeal�desc"(Clear Normal: Rejuvenate (1–5 players)*%
+TrialJournalSeal�title"Breaker*D
+TrialJournalSeal�desc"'Clear Normal: Rejuvenate within 7 turns*)
+TrialJournalSeal�title"Swift Break*l
+TrialJournalSeal�desc"OClear while preventing the Boss from receiving any effective Rejuvenate healing*)
+TrialJournalSeal�title"Heal Cutter*B
+TrialJournalSeal�desc"%Clear Normal: Bulwark (1–5 players)*%
+TrialJournalSeal�title"Breaker*A
+TrialJournalSeal�desc"$Clear Normal: Bulwark within 7 turns*)
+TrialJournalSeal�title"Swift Break*r
+TrialJournalSeal�desc"UClear after dispelling Bulwark, or dealing effective direct Physical and Magic damage*,
+TrialJournalSeal�title"Stance Breaker*C
+TrialJournalSeal�desc"&Clear Hard: Rejuvenate (1–5 players)*%
+TrialJournalSeal�title"Breaker*f
+TrialJournalSeal�desc"IClear Hard: Rejuvenate without you or your deployed Pet falling in battle*'
+TrialJournalSeal�title"	Unscathed*}
+TrialJournalSeal�desc"`Clear Hard: Rejuvenate while preventing the Boss from receiving any effective Rejuvenate healing*)
+TrialJournalSeal�title"Heal Cutter*@
+TrialJournalSeal�desc"#Clear Hard: Bulwark (1–5 players)*%
+TrialJournalSeal�title"Breaker*c
+TrialJournalSeal�desc"FClear Hard: Bulwark without you or your deployed Pet falling in battle*'
+TrialJournalSeal�title"	Unscathed*
+TrialJournalSeal�desc"bClear Hard: Bulwark after dispelling Bulwark or dealing effective direct Physical and Magic damage*,
+TrialJournalSeal�title"Stance Breaker*G
+TrialJournalSeal�desc"*Clear Hard: Twin Guardians (1–5 players)*2
+TrialJournalSeal�title"Combined Array Break*h
+TrialJournalSeal�desc"KWin Hard: Twin Guardians without you or your deployed Pet falling in battle*2
+TrialJournalSeal�title"Twin-Guard Unscathed*�
+TrialJournalSeal�desc"�Win Hard: Twin Guardians after dispelling Bulwark (or dual-type damage) with zero Boss Rejuvenate healing (or triggering Anti-Heal Backlash)*0
+TrialJournalSeal�title"Double Chain Break*I
+TrialJournalSeal�desc",Clear Normal: Spirit Barrier (1–5 players)*%
+TrialJournalSeal�title"Breaker*H
+TrialJournalSeal�desc"+Clear Normal: Spirit Barrier within 7 turns*)
+TrialJournalSeal�title"Swift Break*�
+TrialJournalSeal�desc"iClear Normal: Spirit Barrier after breaking the Spirit Barrier shield or triggering shield-shred yourself*-
+TrialJournalSeal�title"Barrier Breaker*G
+TrialJournalSeal�desc"*Clear Normal: Mystic Venom (1–5 players)*%
+TrialJournalSeal�title"Breaker*F
+TrialJournalSeal�desc")Clear Normal: Mystic Venom within 7 turns*)
+TrialJournalSeal�title"Swift Break*�
+TrialJournalSeal�desc"gClear Normal: Mystic Venom after resisting Spirit Bind / purifying or casting a seasonal skill yourself*(
+TrialJournalSeal�title"
+Clear Mind*G
+TrialJournalSeal�desc"*Clear Hard: Spirit Barrier (1–5 players)*%
+TrialJournalSeal�title"Breaker*j
+TrialJournalSeal�desc"MClear Hard: Spirit Barrier without you or your deployed Pet falling in battle*'
+TrialJournalSeal�title"	Unscathed*�
+TrialJournalSeal�desc"gClear Hard: Spirit Barrier after breaking the Spirit Barrier shield or triggering shield-shred yourself*-
+TrialJournalSeal�title"Barrier Breaker*E
+TrialJournalSeal�desc"(Clear Hard: Mystic Venom (1–5 players)*%
+TrialJournalSeal�title"Breaker*h
+TrialJournalSeal�desc"KClear Hard: Mystic Venom without you or your deployed Pet falling in battle*'
+TrialJournalSeal�title"	Unscathed*�
+TrialJournalSeal�desc"eClear Hard: Mystic Venom after resisting Spirit Bind / purifying or casting a seasonal skill yourself*(
+TrialJournalSeal�title"
+Clear Mind*u
+TrialJournalSeal�desc"XDefeat the Boss in Guardian Rescue while keeping the protected Rejuvenate Guardian alive*,
+TrialJournalSeal�title"Guardian Saved*c
+TrialJournalSeal�desc"FWin Guardian Rescue without you or your deployed Pet falling in battle*0
+TrialJournalSeal�title"Guardian Unscathed*T
+TrialJournalSeal�desc"7Win 1 eligible match in this season's Phys/Mag Flux 5v5*)
+TrialJournalSeal�title"Flux Victor*t
+TrialJournalSeal�desc"WWin Phys/Mag Flux 5v5 with your team dealing effective direct Physical and Magic damage*0
+TrialJournalSeal�title"Dual-Force Harmony*�
+TrialJournalSeal�desc"lTrigger Shield Break and deal effective shield damage yourself in an eligible ranked Master & Pet Duel match*3
+TrialJournalSeal�title"Barrier-Piercing Edge*�
+TrialJournalSeal�desc"~Trigger Clarity CC-resist, purify, or cast this season's seasonal skill yourself in an eligible ranked Master & Pet Duel match*5
+TrialJournalSeal�title"Clear Mind vs. Calamity*H
+TrialJournalSeal�desc"+Clear Bajing Isle: Gale Eye (1–5 players)*%
+TrialJournalSeal�title"Breaker*G
+TrialJournalSeal�desc"*Clear Bajing Isle: Gale Eye within 8 turns*+
+TrialJournalSeal�title"Ride the Gale*]
+TrialJournalSeal�desc"@Clear without anyone falling unprotected during Gale Eye Assault*-
+TrialJournalSeal�title"Master the Wind*X
+TrialJournalSeal�desc";Clear Jade Abyss Palace: Water-Mirror Chime (1–5 players)*%
+TrialJournalSeal�title"Breaker*{
+TrialJournalSeal�desc"^Clear Jade Abyss Palace: Water-Mirror Chime without you or your deployed Pet falling in battle*'
+TrialJournalSeal�title"	Unscathed*�
+TrialJournalSeal�desc"dClear after landing direct Physical damage during Yang Chime and direct Magic damage during Yin Drum*,
+TrialJournalSeal�title"Resonant Chime*L
+TrialJournalSeal�desc"/Clear Moon-Tide Bay: Ebb & Flow (1–5 players)*%
+TrialJournalSeal�title"Breaker*o
+TrialJournalSeal�desc"RClear Moon-Tide Bay: Ebb & Flow without you or your deployed Pet falling in battle*'
+TrialJournalSeal�title"	Unscathed*i
+TrialJournalSeal�desc"LClear Moon-Tide Bay by finishing off the Boss during an Ebb Tide turn window*,
+TrialJournalSeal�title"Catch the Tide*�
+TrialJournalSeal��desc"zDefeat the Boss in Guardian Rescue during the Mystic Meridian Season while keeping the protected Rejuvenate Guardian alive*-
+TrialJournalSeal��title"Guardian Saved*�
+TrialJournalSeal��desc"hWin Guardian Rescue during the Mystic Meridian Season without you or your deployed Pet falling in battle*1
+TrialJournalSeal��title"Guardian Unscathed*i
+TrialJournalSeal��desc"KWin 1 eligible match in Phys/Mag Flux 5v5 during the Mystic Meridian Season**
+TrialJournalSeal��title"Flux Victor*�
+TrialJournalSeal��desc"yWin Phys/Mag Flux 5v5 during the Mystic Meridian Season with your team dealing effective direct Physical and Magic damage*1
+TrialJournalSeal��title"Dual-Force Harmony*�
+TrialJournalSeal��desc"�Cast a free seasonal skill (Meridian Break / Meridian Smite / Meridian Veil / Meridian Return) in an eligible ranked Master & Pet Duel match during the Mystic Meridian Season*3
+TrialJournalSeal��title"Meridian Skill Trial*�
+TrialJournalSeal��desc"�Trigger any seasonal Seal Resonance (Extend Vulnerability / Shatter Shield MP / Opening Shield MP / Emergency Heal MP) in an eligible ranked Master & Pet Duel match during the Mystic Meridian Season*6
+TrialJournalSeal��title"Meridian Seal Resonance*�
+TrialJournalSeal��desc"xDefeat the Boss in Guardian Rescue during the Crimson Flame Season while keeping the protected Rejuvenate Guardian alive*-
+TrialJournalSeal��title"Guardian Saved*�
+TrialJournalSeal��desc"wDefeat the Boss within 6 turns in Guardian Rescue during the Crimson Flame Season while keeping the ally Guardian alive*1
+TrialJournalSeal��title"Swift Flame Rescue*g
+TrialJournalSeal��desc"IWin 1 eligible match in Phys/Mag Flux 5v5 during the Crimson Flame Season**
+TrialJournalSeal��title"Flux Victor*�
+TrialJournalSeal��desc"wWin Phys/Mag Flux 5v5 during the Crimson Flame Season with your team dealing effective direct Physical and Magic damage*/
+TrialJournalSeal��title"Dual-Force Blaze*�
+TrialJournalSeal��desc"�Cast a free seasonal skill (Crimson Burn Array / Flameblade Detonation / Blazing Veil / Ember Revival) in an eligible ranked Master & Pet Duel match during the Crimson Flame Season*0
+TrialJournalSeal��title"Flame Skill Trial*�
+TrialJournalSeal��desc"�Trigger any seasonal Seal Resonance (Shatter Shield MP / Guard Seal Shield+ / Emergency Heal MP) in an eligible ranked Master & Pet Duel match during the Crimson Flame Season*3
+TrialJournalSeal��title"Flame Seal Resonance*�
+TrialJournalSeal��desc"wDefeat the Boss in Guardian Rescue during the Verdant Wood Season while keeping the protected Rejuvenate Guardian alive*-
+TrialJournalSeal��title"Guardian Saved*�
+TrialJournalSeal��desc"eWin Guardian Rescue during the Verdant Wood Season without you or your deployed Pet falling in battle*1
+TrialJournalSeal��title"Guardian Unscathed*f
+TrialJournalSeal��desc"HWin 1 eligible match in Phys/Mag Flux 5v5 during the Verdant Wood Season**
+TrialJournalSeal��title"Flux Victor*�
+TrialJournalSeal��desc"gWin Phys/Mag Flux 5v5 during the Verdant Wood Season without you or your deployed Pet falling in battle*,
+TrialJournalSeal��title"Verdant Guard*�
+TrialJournalSeal��desc"�Cast a free seasonal skill (Green Vine Bind / Jade Venom Erosion / Wither-Bloom Mend / Ancient Bark Canopy) in an eligible ranked Master & Pet Duel match during the Verdant Wood Season*2
+TrialJournalSeal��title"Verdant Skill Trial*�
+TrialJournalSeal��desc"�Trigger any seasonal Seal Resonance (Extend Armor Break / Opening Shield MP / Emergency Heal MP / Breath Gather Shield+) in an eligible ranked Master & Pet Duel match during the Verdant Wood Season*2
+TrialJournalSeal��title"Wood Seal Resonance*�
+TrialJournalSeal��desc"xDefeat the Boss in Guardian Rescue during the Abyssal Water Season while keeping the protected Rejuvenate Guardian alive*-
+TrialJournalSeal��title"Guardian Saved*�
+TrialJournalSeal��desc"wDefeat the Boss within 6 turns in Guardian Rescue during the Abyssal Water Season while keeping the ally Guardian alive*3
+TrialJournalSeal��title"Rapid Current Rescue*g
+TrialJournalSeal��desc"IWin 1 eligible match in Phys/Mag Flux 5v5 during the Abyssal Water Season**
+TrialJournalSeal��title"Flux Victor*�
+TrialJournalSeal��desc"wWin Phys/Mag Flux 5v5 during the Abyssal Water Season with your team dealing effective direct Physical and Magic damage*4
+TrialJournalSeal��title"Dual-Force Confluence*�
+TrialJournalSeal��desc"�Cast a free seasonal skill (Cold Tide Cleave / Dark Water Surge / Clear Wave Purge / Tidal Convergence) in an eligible ranked Master & Pet Duel match during the Abyssal Water Season*.
+TrialJournalSeal��title"Darkwater Trial*�
+TrialJournalSeal��desc"�Trigger any seasonal Skill Seal Resonance (Shieldbreak MP Refund / Extended ATK Down / Guard Seal Heal Boost / Breath Gather MP Save) in a qualifying official Hero & Pet Duel match during Darkwater Season*3
+TrialJournalSeal��title"Water Seal Resonance*}
+TrialJournalSeal��desc"_Defeat the Boss in Deep Earth Guard Rescue while keeping the protected Rejuvenation Guard alive*-
+TrialJournalSeal��title"Guardian Saved*g
+TrialJournalSeal��desc"IWin Deep Earth Guard Rescue without you or your deployed Pet ever falling*1
+TrialJournalSeal��title"Guardian Unscathed*V
+TrialJournalSeal��desc"8Achieve 1 valid victory in Deep Earth Phys/Mag Shift 5v5**
+TrialJournalSeal��title"Flux Victor*m
+TrialJournalSeal��desc"OWin Deep Earth Phys/Mag Shift 5v5 without you or your deployed Pet ever falling*-
+TrialJournalSeal��title"Ironwall Guard*�
+TrialJournalSeal��desc"�Cast a free seasonal skill (Earthsplitter Slam / Rockquake Rupture / Mountain Aegis / Bedrock Fortitude) in a qualifying official Hero & Pet Duel match during Deep Earth Season*/
+TrialJournalSeal��title"Deep Earth Trial*�
+TrialJournalSeal��desc"�Trigger any seasonal Skill Seal Resonance (Shieldbreak MP Refund / First-Shield MP Regen / Guard Seal Shield Boost / Breath Gather Shield Boost) in a qualifying official Hero & Pet Duel match during Deep Earth Season*3
+TrialJournalSeal��title"Earth Seal Resonance*}
+TrialJournalSeal��desc"_Defeat the Boss in Geng Metal Guard Rescue while keeping the protected Rejuvenation Guard alive*-
+TrialJournalSeal��title"Guardian Saved*v
+TrialJournalSeal��desc"XDefeat the Boss within 6 turns in Geng Metal Guard Rescue while keeping your Guard alive*0
+TrialJournalSeal��title"Swift Edge Rescue*V
+TrialJournalSeal��desc"8Achieve 1 valid victory in Geng Metal Phys/Mag Shift 5v5**
+TrialJournalSeal��title"Flux Victor*
+TrialJournalSeal��desc"aWin Geng Metal Phys/Mag Shift 5v5 with your team dealing valid direct Physical and Magical damage*/
+TrialJournalSeal��title"Twin Sword Might*�
+TrialJournalSeal��desc"�Cast a free seasonal skill (Geng Metal Edgebreak / Piercing Sword Rain / Golden Bell Ward / Keen Metal Honing) in a qualifying official Hero & Pet Duel match during Geng Metal Season*/
+TrialJournalSeal��title"Geng Metal Trial*�
+TrialJournalSeal��desc"�Trigger any seasonal Skill Seal Resonance (Extended Armor Break / Extended Vulnerability / First-Shield MP Regen / Breath Gather MP Save) in a qualifying official Hero & Pet Duel match during Geng Metal Season*3
+TrialJournalSeal��title"Metal Seal Resonance*y
+TrialJournalSeal��desc"[Defeat the Boss in Taiyin Guard Rescue while keeping the protected Rejuvenation Guard alive*-
+TrialJournalSeal��title"Guardian Saved*c
+TrialJournalSeal��desc"EWin Taiyin Guard Rescue without you or your deployed Pet ever falling*1
+TrialJournalSeal��title"Guardian Unscathed*R
+TrialJournalSeal��desc"4Achieve 1 valid victory in Taiyin Phys/Mag Shift 5v5**
+TrialJournalSeal��title"Flux Victor*i
+TrialJournalSeal��desc"KWin Taiyin Phys/Mag Shift 5v5 without you or your deployed Pet ever falling*.
+TrialJournalSeal��title"Pale Moon Guard*�
+TrialJournalSeal��desc"�Cast a free seasonal skill (Shadow Pulse Strike / Taiyin Soulbane / Moonlight Mend / Pale Moon Evasion) in a qualifying official Hero & Pet Duel match during Taiyin Season*+
+TrialJournalSeal��title"Taiyin Trial*�
+TrialJournalSeal��desc"�Trigger any seasonal Skill Seal Resonance (Extended Vulnerability / Shieldbreak MP Refund / First-Aid MP Refund / Guard Seal Heal Boost) in a qualifying official Hero & Pet Duel match during Taiyin Season*2
+TrialJournalSeal��title"Moon Seal Resonance*~
+TrialJournalSeal��desc"`Defeat the Boss in Sky Thunder Guard Rescue while keeping the protected Rejuvenation Guard alive*-
+TrialJournalSeal��title"Guardian Saved*w
+TrialJournalSeal��desc"YDefeat the Boss within 6 turns in Sky Thunder Guard Rescue while keeping your Guard alive*1
+TrialJournalSeal��title"Thunderclap Rescue*W
+TrialJournalSeal��desc"9Achieve 1 valid victory in Sky Thunder Phys/Mag Shift 5v5**
+TrialJournalSeal��title"Flux Victor*�
+TrialJournalSeal��desc"bWin Sky Thunder Phys/Mag Shift 5v5 with your team dealing valid direct Physical and Magical damage*1
+TrialJournalSeal��title"Twin Thunder Might*�
+TrialJournalSeal��desc"�Cast a free seasonal skill (Thunderlance Shieldbreak / Nine-Heavens Thunder / Thunder Ward / Lightning Charge) in a qualifying official Hero & Pet Duel match during Sky Thunder Season*0
+TrialJournalSeal��title"Sky Thunder Trial*�
+TrialJournalSeal��desc"�Trigger any seasonal Skill Seal Resonance (Shieldbreak MP Refund / Extended M.ATK Down / First-Shield MP Regen / Breath Gather MP Save) in a qualifying official Hero & Pet Duel match during Sky Thunder Season*5
+TrialJournalSeal��title"Thunder Seal Resonance*}
+TrialJournalSeal��desc"_Defeat the Boss in Primordial Guard Rescue while keeping the protected Rejuvenation Guard alive*-
+TrialJournalSeal��title"Guardian Saved*g
+TrialJournalSeal��desc"IWin Primordial Guard Rescue without you or your deployed Pet ever falling*1
+TrialJournalSeal��title"Guardian Unscathed*V
+TrialJournalSeal��desc"8Achieve 1 valid victory in Primordial Phys/Mag Shift 5v5**
+TrialJournalSeal��title"Flux Victor*
+TrialJournalSeal��desc"aWin Primordial Phys/Mag Shift 5v5 with your team dealing valid direct Physical and Magical damage*2
+TrialJournalSeal��title"Twin Polarity Might*�
+TrialJournalSeal��desc"�Cast a free seasonal skill (Primordial Strike / Taiji Void Return / Twin Polarity Barrier / Primordial Revival) in a qualifying official Hero & Pet Duel match during Primordial Season*/
+TrialJournalSeal��title"Primordial Trial*�
+TrialJournalSeal��desc"�Trigger any seasonal Skill Seal Resonance (Shieldbreak MP Refund / Extended DEF Down / Guard Seal Shield Boost / First-Aid MP Refund) in a qualifying official Hero & Pet Duel match during Primordial Season*8
+TrialJournalSeal��title"Primordial Seal Resonance

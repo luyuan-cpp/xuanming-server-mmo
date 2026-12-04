@@ -35,6 +35,15 @@ namespace MmorpgClient.Localization
         /// <summary>语言</summary>
         public const uint COMMON_LANGUAGE_LABEL = 100007u;
 
+        /// <summary>界面语言</summary>
+        public const uint COMMON_LANGUAGE_SECTION_TITLE = 100008u;
+
+        /// <summary>切换后即时生效，不断线</summary>
+        public const uint COMMON_LANGUAGE_SWITCH_HINT = 100009u;
+
+        /// <summary>当前语言：{0}</summary>
+        public const uint COMMON_LANGUAGE_SWITCHED_FMT = 100010u;
+
 
         // ── Currency ──
 
@@ -1988,6 +1997,744 @@ namespace MmorpgClient.Localization
         /// <summary>同行之约已更新：「{0}」</summary>
         public const uint GAME_CITYNPC_0008 = 300574u;
 
+        /// <summary>（较上次 +{0}%）</summary>
+        public const uint GAME_CITYNPC_0009 = 303417u;
+
+        /// <summary>（较上次 {0}%）</summary>
+        public const uint GAME_CITYNPC_0010 = 303418u;
+
+        /// <summary>上次 {0} 回合：总伤 {1:N0}｜均伤 {2:N0}/回合{3}｜疗盾 {4:N0}｜控驱 {5}｜历史最佳 {6:N0}</summary>
+        public const uint GAME_CITYNPC_0011 = 303419u;
+
+        /// <summary>归元游侠</summary>
+        public const uint GAME_CITYNPC_0012 = 303420u;
+
+        /// <summary>五行均衡</summary>
+        public const uint GAME_CITYNPC_0013 = 303421u;
+
+        /// <summary>尚未携宠</summary>
+        public const uint GAME_CITYNPC_0014 = 303422u;
+
+        /// <summary>【五行奇谈 · 江湖名帖】</summary>
+        public const uint GAME_CITYNPC_0015 = 303423u;
+
+        /// <summary>｜身披：</summary>
+        public const uint GAME_CITYNPC_0016 = 303424u;
+
+        /// <summary>｜流派：</summary>
+        public const uint GAME_CITYNPC_0017 = 303425u;
+
+        /// <summary>｜得意灵宠：</summary>
+        public const uint GAME_CITYNPC_0018 = 303426u;
+
+        /// <summary>｜衣柜收集：</summary>
+        public const uint GAME_CITYNPC_0019 = 303427u;
+
+        /// <summary>｜系列印章：</summary>
+        public const uint GAME_CITYNPC_0020 = 303428u;
+
+        /// <summary>｜赛季铭牌：</summary>
+        public const uint GAME_CITYNPC_0021 = 303429u;
+
+        /// <summary>｜演武残局：</summary>
+        public const uint GAME_CITYNPC_0022 = 303430u;
+
+        /// <summary>｜归元奇谈：</summary>
+        public const uint GAME_CITYNPC_0023 = 303431u;
+
+        /// <summary>｜同行之约：「</summary>
+        public const uint GAME_CITYNPC_0024 = 303432u;
+
+        /// <summary>清风伴剑，有空共游归元城</summary>
+        public const uint GAME_CITYNPC_0025 = 303433u;
+
+        /// <summary>不赶进度，十来分钟打一局正好</summary>
+        public const uint GAME_CITYNPC_0026 = 303434u;
+
+        /// <summary>残局切磋，胜负都记进败局册</summary>
+        public const uint GAME_CITYNPC_0027 = 303435u;
+
+        /// <summary>灵潮将起，结伴往八景岛寻宠</summary>
+        public const uint GAME_CITYNPC_0028 = 303436u;
+
+        /// <summary>茶凉莫催，先看这一手五行相生</summary>
+        public const uint GAME_CITYNPC_0029 = 303437u;
+
+        /// <summary>留灯一盏，专候夜归同行道友</summary>
+        public const uint GAME_CITYNPC_0030 = 303438u;
+
+        /// <summary>药香伴琴，后排疗盾包在我身上</summary>
+        public const uint GAME_CITYNPC_0031 = 303439u;
+
+        /// <summary>潮起月汐，顺路捎信一并出发</summary>
+        public const uint GAME_CITYNPC_0032 = 303440u;
+
+        /// <summary>钟百炼</summary>
+        public const uint GAME_CITYNPC_0033 = 303441u;
+
+        /// <summary>器坊铸师</summary>
+        public const uint GAME_CITYNPC_0034 = 303442u;
+
+        /// <summary>武库前街</summary>
+        public const uint GAME_CITYNPC_0035 = 303443u;
+
+        /// <summary>打铁讲究火候，换流派讲究轻快。首套装备升档、打磨品相、拆技制书，在炉坊都能原件保底。</summary>
+        public const uint GAME_CITYNPC_0036 = 303444u;
+
+        /// <summary>炉火正旺，旧装原地升档绝不损强化！</summary>
+        public const uint GAME_CITYNPC_0037 = 303445u;
+
+        /// <summary>装备打造与背包</summary>
+        public const uint GAME_CITYNPC_0038 = 303446u;
+
+        /// <summary>整理行囊</summary>
+        public const uint GAME_CITYNPC_0039 = 303447u;
+
+        /// <summary>阿禾来了？你那金葫芦的铜扣磨亮了不少，屋顶漏雨的瓦买齐没？</summary>
+        public const uint GAME_CITYNPC_0040 = 303448u;
+
+        /// <summary>霜姑娘这柄寒剑的刃口稳得很，天冷别总自己扫演武台暗冰。</summary>
+        public const uint GAME_CITYNPC_0041 = 303449u;
+
+        /// <summary>小炽，画赤符别总把桌角点着！烤栗子的火候倒比我炉子还准。</summary>
+        public const uint GAME_CITYNPC_0042 = 303450u;
+
+        /// <summary>苏大夫，上次帮炉坊学徒配的烫伤膏极好用，新打的药剪给您留着呢。</summary>
+        public const uint GAME_CITYNPC_0043 = 303451u;
+
+        /// <summary>林姑娘路过炉坊怕是嫌铁锤太吵，回头我给您校一副铜琴轸。</summary>
+        public const uint GAME_CITYNPC_0044 = 303452u;
+
+        /// <summary>听雨姑娘的青竹弓韧性好，箭簇要轻不要重，海风里才不偏。</summary>
+        public const uint GAME_CITYNPC_0045 = 303453u;
+
+        /// <summary>停云姑娘！枪缨上那股旧船绳我都替你绕稳了，论剑场上放心出枪。</summary>
+        public const uint GAME_CITYNPC_0046 = 303454u;
+
+        /// <summary>沈书生又来记各家兵刃破绽了？茶凉了别怪炉火太旺。</summary>
+        public const uint GAME_CITYNPC_0047 = 303455u;
+
+        /// <summary>星璇宗师大驾光临，这炉坊凡铁倒显得拙朴，十八星印果然气象非凡。</summary>
+        public const uint GAME_CITYNPC_0048 = 303456u;
+
+        /// <summary>宋满仓</summary>
+        public const uint GAME_CITYNPC_0049 = 303457u;
+
+        /// <summary>牙行掌柜</summary>
+        public const uint GAME_CITYNPC_0050 = 303458u;
+
+        /// <summary>钱庄前街</summary>
+        public const uint GAME_CITYNPC_0051 = 303459u;
+
+        /// <summary>归元城做买卖讲究明码实价、双边托管。万象阁流通可交易货，百宝阁直售永久收藏与轻便利，绝不设套路。</summary>
+        public const uint GAME_CITYNPC_0052 = 303460u;
+
+        /// <summary>万象阁明码托管，游历手记零打卡随时补领！</summary>
+        public const uint GAME_CITYNPC_0053 = 303461u;
+
+        /// <summary>打开万象阁集市</summary>
+        public const uint GAME_CITYNPC_0054 = 303462u;
+
+        /// <summary>阿禾，你们家面铺的葱姜账本我替你对清了，这回可不许再顺手画个碗蒙混过去！</summary>
+        public const uint GAME_CITYNPC_0055 = 303463u;
+
+        /// <summary>霜姑娘挑东西最干脆，从不讨价还价，今日可要看看衣柜里新到的剑穗特效？</summary>
+        public const uint GAME_CITYNPC_0056 = 303464u;
+
+        /// <summary>小炽，朱砂坊的新墨刚入库，别又拿废符在柜台边烘板栗。</summary>
+        public const uint GAME_CITYNPC_0057 = 303465u;
+
+        /// <summary>苏大夫，药庐订的细棉绳全送到啦，单结双结够系一整季。</summary>
+        public const uint GAME_CITYNPC_0058 = 303466u;
+
+        /// <summary>林姑娘来了，铺子里刚收了两轴松木琴弦，您抽空试个音。</summary>
+        public const uint GAME_CITYNPC_0059 = 303467u;
+
+        /// <summary>听雨姑娘，去八景岛的渡船时刻我贴在铺门外了，这回可别再把船票让出去。</summary>
+        public const uint GAME_CITYNPC_0060 = 303468u;
+
+        /// <summary>停云姑娘，听说你正攒银两修渡船？把闲置可交易装挂万象阁，省心又防骗。</summary>
+        public const uint GAME_CITYNPC_0061 = 303469u;
+
+        /// <summary>沈公子，上回托我留的湖笔和空白册页都包好了，管够你记满百场战局。</summary>
+        public const uint GAME_CITYNPC_0062 = 303470u;
+
+        /// <summary>星璇宗师不图重金只认破阵实绩，今日来市口可是替新人挑件顺手法宝？</summary>
+        public const uint GAME_CITYNPC_0063 = 303471u;
+
+        /// <summary>齐问锋</summary>
+        public const uint GAME_CITYNPC_0064 = 303472u;
+
+        /// <summary>演武执事</summary>
+        public const uint GAME_CITYNPC_0065 = 303473u;
+
+        /// <summary>演武西阶</summary>
+        public const uint GAME_CITYNPC_0066 = 303474u;
+
+        /// <summary>换完加点、战法和灵宠，别急着硬闯排位——先在我这儿敲两轮铁甲木桩验验出手序和伤害，或者破三道演武残局热热手。</summary>
+        public const uint GAME_CITYNPC_0067 = 303475u;
+
+        /// <summary>演武木桩无损试招，三道回合残局随时破阵！</summary>
+        public const uint GAME_CITYNPC_0068 = 303476u;
+
+        /// <summary>人宠会武 · 论剑</summary>
+        public const uint GAME_CITYNPC_0069 = 303477u;
+
+        /// <summary>道友切磋坊</summary>
+        public const uint GAME_CITYNPC_0070 = 303478u;
+
+        /// <summary>属性加点方案</summary>
+        public const uint GAME_CITYNPC_0071 = 303479u;
+
+        /// <summary>阿禾，别光顾着替旁人挡风，今天先试一把保护宝宝的残局，记牢何时该求援。</summary>
+        public const uint GAME_CITYNPC_0072 = 303480u;
+
+        /// <summary>霜姑娘剑意极寒，正好拿高甲铁木桩测测穿防词条和先手冰控的节奏。</summary>
+        public const uint GAME_CITYNPC_0073 = 303481u;
+
+        /// <summary>小炽，三才群桩站好了，来试试你这套火符群攻加追击能打几段爆发！</summary>
+        public const uint GAME_CITYNPC_0074 = 303482u;
+
+        /// <summary>苏大夫来演武场正好，三才桩能实时验你治疗与太清灵盾的叠加实效。</summary>
+        public const uint GAME_CITYNPC_0075 = 303483u;
+
+        /// <summary>林姑娘的清音辅控最吃出手顺序，拿木桩测一眼速度差最稳妥。</summary>
+        public const uint GAME_CITYNPC_0076 = 303484u;
+
+        /// <summary>听雨，单点破核讲究耐住性子等破绽，你最擅长等那一箭的时机。</summary>
+        public const uint GAME_CITYNPC_0077 = 303485u;
+
+        /// <summary>停云！败局册又添新页了？别急着抢攻，去把残局三关的断疗步法走一遍。</summary>
+        public const uint GAME_CITYNPC_0078 = 303486u;
+
+        /// <summary>沈书生别光在台下画脚印，上台拿真实配装测两回合人宠五行相生！</summary>
+        public const uint GAME_CITYNPC_0079 = 303487u;
+
+        /// <summary>星璇宗师莅临演武阶，不妨替后辈试试这三道残局火候够不够。</summary>
+        public const uint GAME_CITYNPC_0080 = 303488u;
+
+        /// <summary>玄衡子</summary>
+        public const uint GAME_CITYNPC_0081 = 303489u;
+
+        /// <summary>观星长老</summary>
+        public const uint GAME_CITYNPC_0082 = 303490u;
+
+        /// <summary>太极西坛</summary>
+        public const uint GAME_CITYNPC_0083 = 303491u;
+
+        /// <summary>五行生克循环不息，战法装配讲求克制与协防。首领试炼、五行幻境与试炼志皆在此处接引，无日清枷锁，有空便来求道。</summary>
+        public const uint GAME_CITYNPC_0084 = 303492u;
+
+        /// <summary>观星推演五行相生，首领试炼与幻境随时启阵。</summary>
+        public const uint GAME_CITYNPC_0085 = 303493u;
+
+        /// <summary>五行幻境·奇策</summary>
+        public const uint GAME_CITYNPC_0086 = 303494u;
+
+        /// <summary>陆家小子心性淳厚，打首领时切记先护灵宠、再伺慢重劈破绽。</summary>
+        public const uint GAME_CITYNPC_0087 = 303495u;
+
+        /// <summary>玄霜剑气与五行金水最合拍，去幻境十层挑几枚仙品符印试试剑势吧。</summary>
+        public const uint GAME_CITYNPC_0088 = 303496u;
+
+        /// <summary>许炽小友火性刚烈，记住遇水克之时切不可硬顶，换阵法方是妙策。</summary>
+        public const uint GAME_CITYNPC_0089 = 303497u;
+
+        /// <summary>青莲济世，破阵首领二阶段最缺你这般稳健驱散与回春。</summary>
+        public const uint GAME_CITYNPC_0090 = 303498u;
+
+        /// <summary>知音一曲能定神清障，玄毒首领的封控阵法正该由你化解。</summary>
+        public const uint GAME_CITYNPC_0091 = 303499u;
+
+        /// <summary>听雨静如岸鸟，破阵先断回春卫，正合你的百步穿杨。</summary>
+        public const uint GAME_CITYNPC_0092 = 303500u;
+
+        /// <summary>祝家姑娘锐气可嘉，试炼志十八战法印讲究攻守巧兼修，不可偏废。</summary>
+        public const uint GAME_CITYNPC_0093 = 303501u;
+
+        /// <summary>沈澄又带着阵图来了？今日周常五行词缀轮转，你且对照星盘一观。</summary>
+        public const uint GAME_CITYNPC_0094 = 303502u;
+
+        /// <summary>星璇归位！观星台铜盘犹温，归元城的风，今夜随你细赏。</summary>
+        public const uint GAME_CITYNPC_0095 = 303503u;
+
+        /// <summary>顾青崖</summary>
+        public const uint GAME_CITYNPC_0096 = 303504u;
+
+        /// <summary>巡城执令</summary>
+        public const uint GAME_CITYNPC_0097 = 303505u;
+
+        /// <summary>北门仪道</summary>
+        public const uint GAME_CITYNPC_0098 = 303506u;
+
+        /// <summary>归元城内永为和平安全区，城外三图恩怨帮战各凭本事。近来巷口又添了几桩奇谈怪事，若你有十分钟闲暇，可愿替我走一趟？</summary>
+        public const uint GAME_CITYNPC_0099 = 303507u;
+
+        /// <summary>归元城永久免战；城中奇谈短案随时可查！</summary>
+        public const uint GAME_CITYNPC_0100 = 303508u;
+
+        /// <summary>帮会与全天帮战</summary>
+        public const uint GAME_CITYNPC_0101 = 303509u;
+
+        /// <summary>查看战法技能</summary>
+        public const uint GAME_CITYNPC_0102 = 303510u;
+
+        /// <summary>阿禾正好！留灯院巷口昨夜有纸人搬书，街坊都说你最熟那条巷子，随我去瞧一眼。</summary>
+        public const uint GAME_CITYNPC_0103 = 303511u;
+
+        /// <summary>霜姑娘夜巡时可曾见过黑影掠过钟鼓亭？有你在，城北安稳多了。</summary>
+        public const uint GAME_CITYNPC_0104 = 303512u;
+
+        /// <summary>小炽，城里巡夜禁放爆裂赤符，想捉怪去奇谈案卷里放开手脚！</summary>
+        public const uint GAME_CITYNPC_0105 = 303513u;
+
+        /// <summary>苏大夫，昨晚追捕匪徒擦伤的两名巡卫刚从你药庐出来，多谢照应。</summary>
+        public const uint GAME_CITYNPC_0106 = 303514u;
+
+        /// <summary>林姑娘耳力过人，巷尾那阵怪异风铃声，怕只有你能辨出虚实。</summary>
+        public const uint GAME_CITYNPC_0107 = 303515u;
+
+        /// <summary>听雨姑娘辨声识踪的本事，比司署半数探子都强。</summary>
+        public const uint GAME_CITYNPC_0108 = 303516u;
+
+        /// <summary>停云姑娘若在野外遇异帮挑衅，记住和平冷却与反杀撕单规矩，别吃暗亏。</summary>
+        public const uint GAME_CITYNPC_0109 = 303517u;
+
+        /// <summary>沈书生，你那本《奇谈夹页》记的巷口纸人案，今日终于能去亲手查个水落石出了。</summary>
+        public const uint GAME_CITYNPC_0110 = 303518u;
+
+        /// <summary>有星璇宗师坐镇中庭，连最棘手的悬赏逃犯也不敢靠近归元城半步。</summary>
+        public const uint GAME_CITYNPC_0111 = 303519u;
+
+        /// <summary>温半夏</summary>
+        public const uint GAME_CITYNPC_0112 = 303520u;
+
+        /// <summary>百草堂主</summary>
+        public const uint GAME_CITYNPC_0113 = 303521u;
+
+        /// <summary>东市林荫</summary>
+        public const uint GAME_CITYNPC_0114 = 303522u;
+
+        /// <summary>灵宠随主同修、手动出招才见灵性。药庐备齐了灵兽养护与技能条目指引，另有一桩寒霜试药奇谈，闲时不妨来搭把手。</summary>
+        public const uint GAME_CITYNPC_0115 = 303523u;
+
+        /// <summary>灵宠五阶同档封顶，药庐奇谈随时可试演。</summary>
+        public const uint GAME_CITYNPC_0116 = 303524u;
+
+        /// <summary>灵宠养成与幻化</summary>
+        public const uint GAME_CITYNPC_0117 = 303525u;
+
+        /// <summary>战法技能书</summary>
+        public const uint GAME_CITYNPC_0118 = 303526u;
+
+        /// <summary>阿禾，你祖母膝盖贴的温经膏我又多备了两副，顺手拎回去。</summary>
+        public const uint GAME_CITYNPC_0119 = 303527u;
+
+        /// <summary>霜姑娘寒气入脉，切记练完剑喝半盏姜枣茶暖手。</summary>
+        public const uint GAME_CITYNPC_0120 = 303528u;
+
+        /// <summary>小炽，上次被朱砂熏红眼的滴眼露还够用不？别硬扛着画符。</summary>
+        public const uint GAME_CITYNPC_0121 = 303529u;
+
+        /// <summary>青莲回来啦！你系的双结安神散阿婆赞不绝口，药庐后院那尊试药寒傀正等你验方。</summary>
+        public const uint GAME_CITYNPC_0122 = 303530u;
+
+        /// <summary>知音姑娘快来竹廊坐，雨刚停，药香正衬你的七弦泛音。</summary>
+        public const uint GAME_CITYNPC_0123 = 303531u;
+
+        /// <summary>听雨，这是防海风皲裂的润手膏，出海画鸟谱记得带在竹筒里。</summary>
+        public const uint GAME_CITYNPC_0124 = 303532u;
+
+        /// <summary>停云练枪虎口易震，这瓶跌打清露拿着，输赢都别伤着手腕。</summary>
+        public const uint GAME_CITYNPC_0125 = 303533u;
+
+        /// <summary>沈书生熬夜校战报最伤目力，来抓把杭白菊泡茶喝。</summary>
+        public const uint GAME_CITYNPC_0126 = 303534u;
+
+        /// <summary>星璇夜观星象露重风凉，这包安神莲心请一定收下。</summary>
+        public const uint GAME_CITYNPC_0127 = 303535u;
+
+        /// <summary>周行舟</summary>
+        public const uint GAME_CITYNPC_0128 = 303536u;
+
+        /// <summary>驿渡管事</summary>
+        public const uint GAME_CITYNPC_0129 = 303537u;
+
+        /// <summary>南门通衢</summary>
+        public const uint GAME_CITYNPC_0130 = 303538u;
+
+        /// <summary>归元城通八景岛、月汐湾与碧渊水宫，灵潮每时辰轮换不催人。你若正好要出海寻宠打本，顺路替街坊捎个信物也挺有意思。</summary>
+        public const uint GAME_CITYNPC_0131 = 303539u;
+
+        /// <summary>三图灵潮轮转直传，不限时顺路捎物随时可接！</summary>
+        public const uint GAME_CITYNPC_0132 = 303540u;
+
+        /// <summary>大世界灵潮地图</summary>
+        public const uint GAME_CITYNPC_0133 = 303541u;
+
+        /// <summary>灵宠栖息图鉴</summary>
+        public const uint GAME_CITYNPC_0134 = 303542u;
+
+        /// <summary>阿禾，真打算补好瓦就提着包出门当一回客人？渡口随时给你留头舱。</summary>
+        public const uint GAME_CITYNPC_0135 = 303543u;
+
+        /// <summary>霜姑娘要往碧渊水宫走一遭吗？水宫石阶湿滑，倒正合你的步法。</summary>
+        public const uint GAME_CITYNPC_0136 = 303544u;
+
+        /// <summary>小炽上船可收好火符，船板刚刷的桐油，最怕火星子！</summary>
+        public const uint GAME_CITYNPC_0137 = 303545u;
+
+        /// <summary>苏大夫寄往碧渊水宫茶亭的安神莲心包我已经装盒，顺路哪位道友都能捎去。</summary>
+        public const uint GAME_CITYNPC_0138 = 303546u;
+
+        /// <summary>林姑娘乘舟听潮最惬意，八景岛风清，正宜抚琴。</summary>
+        public const uint GAME_CITYNPC_0139 = 303547u;
+
+        /// <summary>听雨！这班去八景岛的渡船靠岸了，靠舷这一侧风最小、最适合画岸鸟，真不上去看看？</summary>
+        public const uint GAME_CITYNPC_0140 = 303548u;
+
+        /// <summary>停云，月汐湾潮汐快退了，你爹托我捎的旧渡船新麻缆就搁渡口，顺道带回去吧！</summary>
+        public const uint GAME_CITYNPC_0141 = 303549u;
+
+        /// <summary>沈书生往返八景岛与归元城比船夫还勤，今天顺风，半盏茶工夫就能靠岸。</summary>
+        public const uint GAME_CITYNPC_0142 = 303550u;
+
+        /// <summary>星璇宗师出行无需看潮候，渡口舟楫随时听候调遣。</summary>
+        public const uint GAME_CITYNPC_0143 = 303551u;
+
+        /// <summary>莫听风</summary>
+        public const uint GAME_CITYNPC_0144 = 303552u;
+
+        /// <summary>茶肆说书人</summary>
+        public const uint GAME_CITYNPC_0145 = 303553u;
+
+        /// <summary>武坪清茗</summary>
+        public const uint GAME_CITYNPC_0146 = 303554u;
+
+        /// <summary>留灯院旧友、水火冰锋、清音济世——归元城最动人的不是神兵数值，是人情奇谈。来求一支今日五行签，或把你的江湖名帖挂上茶壁吧！</summary>
+        public const uint GAME_CITYNPC_0147 = 303555u;
+
+        /// <summary>求支灵潮五行签，亮出你的江湖名帖与同行之约！</summary>
+        public const uint GAME_CITYNPC_0148 = 303556u;
+
+        /// <summary>永久衣柜与人物志</summary>
+        public const uint GAME_CITYNPC_0149 = 303557u;
+
+        /// <summary>阿禾来了！快坐，今儿说书正讲到《第四只碗》，听众都在问留灯院面馆放不放葱呢。</summary>
+        public const uint GAME_CITYNPC_0150 = 303558u;
+
+        /// <summary>霜姑娘，《霜阶扫雪》这一折可把大伙儿听暖了，来喝碗热茶歇歇脚。</summary>
+        public const uint GAME_CITYNPC_0151 = 303559u;
+
+        /// <summary>小炽，茶棚炉子借你烤栗子，换你讲讲《焦边朱砂》里后来那张符成没成！</summary>
+        public const uint GAME_CITYNPC_0152 = 303560u;
+
+        /// <summary>苏大夫一进茶亭，街坊们心就先安了一半，《药包双结》如今已是归元城佳话。</summary>
+        public const uint GAME_CITYNPC_0153 = 303561u;
+
+        /// <summary>林姑娘若肯在茶亭拨两声散音，我这说书醒木怕是要失业咯。</summary>
+        public const uint GAME_CITYNPC_0154 = 303562u;
+
+        /// <summary>听雨姑娘，你画册里《没有画的那一页》，今天要不要添上第一笔八景岛的青羽？</summary>
+        public const uint GAME_CITYNPC_0155 = 303563u;
+
+        /// <summary>停云姑娘！那句「今天纸赢了，你讲」如今全城武夫都爱挂在嘴边。</summary>
+        public const uint GAME_CITYNPC_0156 = 303564u;
+
+        /// <summary>沈兄又来茶亭对笔记了？趁这半盏清茶未凉，替我审审新编的归元名帖录。</summary>
+        public const uint GAME_CITYNPC_0157 = 303565u;
+
+        /// <summary>十八星印集齐之日，便是归元城新折开书之时——星璇宗师请上座！</summary>
+        public const uint GAME_CITYNPC_0158 = 303566u;
+
+        /// <summary>演武单桩 · 铁甲破防</summary>
+        public const uint GAME_CITYNPC_0159 = 303567u;
+
+        /// <summary>本人真实养成 · 8 回合无损验招 · 零消耗零刷取</summary>
+        public const uint GAME_CITYNPC_0160 = 303568u;
+
+        /// <summary>单尊高护甲演武铁木桩（低攻不威胁生存），专用于校验人物单体爆发、穿防词条、连击与人宠五行相生收益。</summary>
+        public const uint GAME_CITYNPC_0161 = 303569u;
+
+        /// <summary>铁甲验招</summary>
+        public const uint GAME_CITYNPC_0162 = 303570u;
+
+        /// <summary>演武三才 · 群攻控盾</summary>
+        public const uint GAME_CITYNPC_0163 = 303571u;
+
+        /// <summary>三尊协同演武木桩阵，专用于实测群体伤害、出手速序、控制命中与治疗/太清灵盾的多目标覆盖效果。</summary>
+        public const uint GAME_CITYNPC_0164 = 303572u;
+
+        /// <summary>三才验招</summary>
+        public const uint GAME_CITYNPC_0165 = 303573u;
+
+        /// <summary>残局一 · 破甲试锋</summary>
+        public const uint GAME_CITYNPC_0166 = 303574u;
+
+        /// <summary>5 回合速决考题 · 可选本人养成或免费 3×3 预设</summary>
+        public const uint GAME_CITYNPC_0167 = 303575u;
+
+        /// <summary>前排高甲主傀护持脆弱策应卫。先清策应卫还是强破主甲？在 5 回合内完成击破即可点亮残局印记。</summary>
+        public const uint GAME_CITYNPC_0168 = 303576u;
+
+        /// <summary>演武复盘 · 破甲要点</summary>
+        public const uint GAME_CITYNPC_0169 = 303577u;
+
+        /// <summary>面对高护甲主目标与低血脆皮副目标，优先点杀副目标减少每回合承伤，再借人宠相生合击收尾最为稳妥。</summary>
+        public const uint GAME_CITYNPC_0170 = 303578u;
+
+        /// <summary>明策 · 破甲</summary>
+        public const uint GAME_CITYNPC_0171 = 303579u;
+
+        /// <summary>残局二 · 护主保宠</summary>
+        public const uint GAME_CITYNPC_0172 = 303580u;
+
+        /// <summary>5 回合抗压考题 · 可选本人养成或免费 3×3 预设</summary>
+        public const uint GAME_CITYNPC_0173 = 303581u;
+
+        /// <summary>敌将爆发凌厉，单靠硬拼易损灵宠。善用防御、护盾与控场保住人宠双线输出节奏，5 回合内稳中求胜。</summary>
+        public const uint GAME_CITYNPC_0174 = 303582u;
+
+        /// <summary>演武复盘 · 保核要点</summary>
+        public const uint GAME_CITYNPC_0175 = 303583u;
+
+        /// <summary>爆发型对手前两回合威胁最大，用太清灵盾或防御吃下首波锋芒后反打，往往比盲目抢攻胜率高出数倍。</summary>
+        public const uint GAME_CITYNPC_0176 = 303584u;
+
+        /// <summary>明策 · 护主</summary>
+        public const uint GAME_CITYNPC_0177 = 303585u;
+
+        /// <summary>残局三 · 先手断疗</summary>
+        public const uint GAME_CITYNPC_0178 = 303586u;
+
+        /// <summary>5 回合博弈考题 · 可选本人养成或免费 3×3 预设</summary>
+        public const uint GAME_CITYNPC_0179 = 303587u;
+
+        /// <summary>敌阵自带回春医傀与守阵傀儡。把握先手控制或集火断疗窗口，防止敌方拖满 5 回合。</summary>
+        public const uint GAME_CITYNPC_0180 = 303588u;
+
+        /// <summary>演武复盘 · 断疗要点</summary>
+        public const uint GAME_CITYNPC_0181 = 303589u;
+
+        /// <summary>遭遇回复型敌阵时，先手控住或集火压低医傀血线，切忌分散火力让敌方白白续航。</summary>
+        public const uint GAME_CITYNPC_0182 = 303590u;
+
+        /// <summary>明策 · 断疗</summary>
+        public const uint GAME_CITYNPC_0183 = 303591u;
+
+        /// <summary>奇谈一 · 留灯夜话（巷口纸人案）</summary>
+        public const uint GAME_CITYNPC_0184 = 303592u;
+
+        /// <summary>3 分钟原创短案 · 可跳过对白 · 支持免费预设试演</summary>
+        public const uint GAME_CITYNPC_0185 = 303593u;
+
+        /// <summary>留灯院巷口深夜屡见短腿纸人搬书。顾青崖邀你同陆照禾、沈澄循着墨香与水痕查探，原是旧书铺借还无名的灵纸作祟——先稳住受惊的纸人傀，再听它写下名字。</summary>
+        public const uint GAME_CITYNPC_0186 = 303594u;
+
+        /// <summary>隐藏续篇 ·《借还栏新页》</summary>
+        public const uint GAME_CITYNPC_0187 = 303595u;
+
+        /// <summary>纸人傀平息后，踮脚在沈澄递去的白纸夹页上歪歪扭扭按下一枚朱砂指印。阿禾提来两碗不放葱的热面，把门边木牌翻到正面：『夜客借书，天亮归还，碗留灯下。』自那以后，归元城印铺最底层总多了一盏长明小灯。</summary>
+        public const uint GAME_CITYNPC_0188 = 303596u;
+
+        /// <summary>见闻 · 留灯夜话</summary>
+        public const uint GAME_CITYNPC_0189 = 303597u;
+
+        /// <summary>奇谈二 · 药庐双结（寒霜试药案）</summary>
+        public const uint GAME_CITYNPC_0190 = 303598u;
+
+        /// <summary>城东药庐后院一尊借寒露炼药的木傀忽生异变，错把安神莲心当成烈寒毒霜。温半夏请来苏青莲与林知音以清音安神，须由你稳住试药傀并驱散寒毒。</summary>
+        public const uint GAME_CITYNPC_0191 = 303599u;
+
+        /// <summary>隐藏续篇 ·《竹廊余温》</summary>
+        public const uint GAME_CITYNPC_0192 = 303600u;
+
+        /// <summary>寒傀归静，药炉上的莲心茶恰好滚开。苏青莲在药包绳上添了第三道细结：『这一包留给练完剑手凉的霜姑娘。』廊下七弦轻拨，檐外灰雀竟也跟着落回青莲钵边啄水。</summary>
+        public const uint GAME_CITYNPC_0193 = 303601u;
+
+        /// <summary>见闻 · 药庐双结</summary>
+        public const uint GAME_CITYNPC_0194 = 303602u;
+
+        /// <summary>奇谈三 · 月汐渡口（潮汐归舟案）</summary>
+        public const uint GAME_CITYNPC_0195 = 303603u;
+
+        /// <summary>退潮时分，月汐湾归舟被一只贪恋旧船铃的潮汐礁妖拦在浅滩。周行舟与祝停云、桑听雨急寻援手，只需一局巧战驱离礁妖，护送渡船安稳靠岸。</summary>
+        public const uint GAME_CITYNPC_0196 = 303604u;
+
+        /// <summary>隐藏续篇 ·《第一根缆绳》</summary>
+        public const uint GAME_CITYNPC_0197 = 303605u;
+
+        /// <summary>渡船稳稳泊进码头，停云把湿透的船绳重新系上桩头，回头看见听雨正坐在船舷边画下第一只青脚岸鸟。『明日去八景岛的票，我这回自己买了。』听雨把竹筒合紧，笑着朝归元城方向挥了挥手。</summary>
+        public const uint GAME_CITYNPC_0198 = 303606u;
+
+        /// <summary>见闻 · 月汐归舟</summary>
+        public const uint GAME_CITYNPC_0199 = 303607u;
+
+        /// <summary>八景岛 · 鸟谱青墨</summary>
+        public const uint GAME_CITYNPC_0200 = 303608u;
+
+        /// <summary>替桑听雨捎一盒调好的青松墨去八景岛，不限时，顺路登岛抓宠或打本即可送达。</summary>
+        public const uint GAME_CITYNPC_0201 = 303609u;
+
+        /// <summary>青松墨已稳稳留在八景岛亭台石案上，听雨的鸟谱终于添上了远岛第一笔青羽。</summary>
+        public const uint GAME_CITYNPC_0202 = 303610u;
+
+        /// <summary>月汐湾 · 渡船麻缆</summary>
+        public const uint GAME_CITYNPC_0203 = 303611u;
+
+        /// <summary>替祝停云家捎一捆新编麻缆去月汐湾码头，不限时，顺路赶海或抓宠即可送达。</summary>
+        public const uint GAME_CITYNPC_0204 = 303612u;
+
+        /// <summary>新麻缆系上了旧渡船，船家夫妇连声道谢，还往你袖里塞了一枚海风贝壳。</summary>
+        public const uint GAME_CITYNPC_0205 = 303613u;
+
+        /// <summary>碧渊水宫 · 安神莲心</summary>
+        public const uint GAME_CITYNPC_0206 = 303614u;
+
+        /// <summary>替苏青莲捎一包双结安神莲心去碧渊水宫茶亭，不限时，顺路游历即可送达。</summary>
+        public const uint GAME_CITYNPC_0207 = 303615u;
+
+        /// <summary>莲心清香漫过水宫茶亭，恰逢钟鼓微鸣，远近道友皆感神清气爽。</summary>
+        public const uint GAME_CITYNPC_0208 = 303616u;
+
+        /// <summary>留灯院旧友</summary>
+        public const uint GAME_CITYNPC_0209 = 303617u;
+
+        /// <summary>祝姑娘，今天后排交给我，回头一起去吃不放葱的面！</summary>
+        public const uint GAME_CITYNPC_0210 = 303618u;
+
+        /// <summary>阿禾管好你的金葫芦，这局咱们堂堂正正赢下来！</summary>
+        public const uint GAME_CITYNPC_0211 = 303619u;
+
+        /// <summary>阿禾，鸟谱空着的那页我已经动笔啦！</summary>
+        public const uint GAME_CITYNPC_0212 = 303620u;
+
+        /// <summary>听雨稳住节奏，前面有我替你开路！</summary>
+        public const uint GAME_CITYNPC_0213 = 303621u;
+
+        /// <summary>水火冰锋</summary>
+        public const uint GAME_CITYNPC_0214 = 303622u;
+
+        /// <summary>许炽，收着点火星，别又把石阶烤裂。</summary>
+        public const uint GAME_CITYNPC_0215 = 303623u;
+
+        /// <summary>放心霜姑娘！这回朱砂火候准得很，冰火配合看我的！</summary>
+        public const uint GAME_CITYNPC_0216 = 303624u;
+
+        /// <summary>茶还温着，霜姑娘先手冰封，我来补水势收局。</summary>
+        public const uint GAME_CITYNPC_0217 = 303625u;
+
+        /// <summary>小炽沉住气留半寸回旋，这一局必胜！</summary>
+        public const uint GAME_CITYNPC_0218 = 303626u;
+
+        /// <summary>清音济世</summary>
+        public const uint GAME_CITYNPC_0219 = 303627u;
+
+        /// <summary>知音只管抚琴控场，血线与驱散交给我！</summary>
+        public const uint GAME_CITYNPC_0220 = 303628u;
+
+        /// <summary>药香衬琴音，青莲放心，今夜无人能近你身！</summary>
+        public const uint GAME_CITYNPC_0221 = 303629u;
+
+        /// <summary>归元城</summary>
+        public const uint GAME_CITYNPC_0222 = 303630u;
+
+        /// <summary>归元界</summary>
+        public const uint GAME_CITYNPC_0223 = 303631u;
+
+        /// <summary>金象 · 锐锋签</summary>
+        public const uint GAME_CITYNPC_0224 = 303632u;
+
+        /// <summary>木象 · 长青签</summary>
+        public const uint GAME_CITYNPC_0225 = 303633u;
+
+        /// <summary>水象 · 润泽签</summary>
+        public const uint GAME_CITYNPC_0226 = 303634u;
+
+        /// <summary>火象 · 昭明签</summary>
+        public const uint GAME_CITYNPC_0227 = 303635u;
+
+        /// <summary>土象 · 厚载签</summary>
+        public const uint GAME_CITYNPC_0228 = 303636u;
+
+        /// <summary>上上吉</summary>
+        public const uint GAME_CITYNPC_0229 = 303637u;
+
+        /// <summary>上吉</summary>
+        public const uint GAME_CITYNPC_0230 = 303638u;
+
+        /// <summary>中平吉</summary>
+        public const uint GAME_CITYNPC_0231 = 303639u;
+
+        /// <summary>和顺吉</summary>
+        public const uint GAME_CITYNPC_0232 = 303640u;
+
+        /// <summary>清宁吉</summary>
+        public const uint GAME_CITYNPC_0233 = 303641u;
+
+        /// <summary>锋芒藏鞘待时机，演武木桩验破防，一击破阵不贪刀。</summary>
+        public const uint GAME_CITYNPC_0234 = 303642u;
+
+        /// <summary>青莲生息春意长，人宠相生协防稳，残局自有回天策。</summary>
+        public const uint GAME_CITYNPC_0235 = 303643u;
+
+        /// <summary>潮汐顺流赴远湾，水色空明好寻宠，切磋一局话平生。</summary>
+        public const uint GAME_CITYNPC_0236 = 303644u;
+
+        /// <summary>朱砂赤符映夜灯，群攻连携势如虹，借势破局最痛快。</summary>
+        public const uint GAME_CITYNPC_0237 = 303645u;
+
+        /// <summary>厚土载物定道心，慢劈临身巧施盾，守得云开见月明。</summary>
+        public const uint GAME_CITYNPC_0238 = 303646u;
+
+        /// <summary>【金签 · 破阵有锋】</summary>
+        public const uint GAME_CITYNPC_0239 = 303647u;
+
+        /// <summary>【木签 · 青莲顺遂】</summary>
+        public const uint GAME_CITYNPC_0240 = 303648u;
+
+        /// <summary>【水签 · 顺风寻宠】</summary>
+        public const uint GAME_CITYNPC_0241 = 303649u;
+
+        /// <summary>【火签 · 留灯吉运】</summary>
+        public const uint GAME_CITYNPC_0242 = 303650u;
+
+        /// <summary>【土签 · 磐石安泰】</summary>
+        public const uint GAME_CITYNPC_0243 = 303651u;
+
+        /// <summary>此刻灵潮正涌「{0}」，有空不妨往周行舟处直传一游。</summary>
+        public const uint GAME_CITYNPC_0244 = 303652u;
+
+        /// <summary>此刻城外灵潮暂歇，正宜在归元城演武试招、翻读人物奇谈。</summary>
+        public const uint GAME_CITYNPC_0245 = 303653u;
+
+        /// <summary>体</summary>
+        public const uint GAME_CITYNPC_0246 = 303654u;
+
+        /// <summary>力</summary>
+        public const uint GAME_CITYNPC_0247 = 303655u;
+
+        /// <summary>敏</summary>
+        public const uint GAME_CITYNPC_0248 = 303656u;
+
+        /// <summary>济世护主</summary>
+        public const uint GAME_CITYNPC_0249 = 303657u;
+
+        /// <summary>初入归元</summary>
+        public const uint GAME_CITYNPC_0250 = 303658u;
+
+        /// <summary>锋芒力破</summary>
+        public const uint GAME_CITYNPC_0251 = 303659u;
+
+        /// <summary>玄法通灵</summary>
+        public const uint GAME_CITYNPC_0252 = 303660u;
+
+        /// <summary>疾敏先手</summary>
+        public const uint GAME_CITYNPC_0253 = 303661u;
+
+        /// <summary>固本玄守</summary>
+        public const uint GAME_CITYNPC_0254 = 303662u;
+
 
         // ── Game_CoreLoop ──
 
@@ -3878,6 +4625,9 @@ namespace MmorpgClient.Localization
         /// <summary>近期</summary>
         public const uint GAME_GAMECLIENT_0073 = 301200u;
 
+        /// <summary>[battle-direct] redirect 后重建直连 battle_id={0}</summary>
+        public const uint GAME_GAMECLIENT_0074 = 303663u;
+
 
         // ── Game_GameClientReconnect ──
 
@@ -4849,6 +5599,9 @@ namespace MmorpgClient.Localization
 
         /// <summary>帮战操作未完成（错误码 {0}）。</summary>
         public const uint GAME_GUILD_0316 = 301521u;
+
+        /// <summary>帮会资产恢复记录损坏，无法安全重发；原请求可能已经到账。请先核对背包、捐献页与商店页；确认不再追查后，再点一次「恢复原请求」作废本机记录。</summary>
+        public const uint GAME_GUILD_0317 = 303664u;
 
 
         // ── Game_Jianghu ──
@@ -6893,6 +7646,213 @@ namespace MmorpgClient.Localization
         /// <summary>查询排位结算失败</summary>
         public const uint GAME_RANKED_0017 = 302195u;
 
+        /// <summary>初试</summary>
+        public const uint GAME_RANKED_0018 = 303665u;
+
+        /// <summary>青锋</summary>
+        public const uint GAME_RANKED_0019 = 303666u;
+
+        /// <summary>头像纹样</summary>
+        public const uint GAME_RANKED_0020 = 303667u;
+
+        /// <summary>名片底纹</summary>
+        public const uint GAME_RANKED_0021 = 303668u;
+
+        /// <summary>青云玉符</summary>
+        public const uint GAME_RANKED_0022 = 303669u;
+
+        /// <summary>段位徽章</summary>
+        public const uint GAME_RANKED_0023 = 303670u;
+
+        /// <summary>赛季称号</summary>
+        public const uint GAME_RANKED_0024 = 303671u;
+
+        /// <summary>榜首题名</summary>
+        public const uint GAME_RANKED_0025 = 303672u;
+
+        /// <summary>锋芒称号</summary>
+        public const uint GAME_RANKED_0026 = 303673u;
+
+        /// <summary>赛季外观</summary>
+        public const uint GAME_RANKED_0027 = 303674u;
+
+        /// <summary>论剑得胜</summary>
+        public const uint GAME_RANKED_0028 = 303675u;
+
+        /// <summary>论剑惜败</summary>
+        public const uint GAME_RANKED_0029 = 303676u;
+
+        /// <summary>集火</summary>
+        public const uint GAME_RANKED_0030 = 303677u;
+
+        /// <summary>封控</summary>
+        public const uint GAME_RANKED_0031 = 303678u;
+
+        /// <summary>保核</summary>
+        public const uint GAME_RANKED_0032 = 303679u;
+
+        /// <summary>驱散</summary>
+        public const uint GAME_RANKED_0033 = 303680u;
+
+        /// <summary>凝锋破核</summary>
+        public const uint GAME_RANKED_0034 = 303681u;
+
+        /// <summary>妙手控场</summary>
+        public const uint GAME_RANKED_0035 = 303682u;
+
+        /// <summary>仁心济世</summary>
+        public const uint GAME_RANKED_0036 = 303683u;
+
+        /// <summary>铁壁护主</summary>
+        public const uint GAME_RANKED_0037 = 303684u;
+
+        /// <summary>绝境翻盘</summary>
+        public const uint GAME_RANKED_0038 = 303685u;
+
+        /// <summary>连胜势 ×{0}</summary>
+        public const uint GAME_RANKED_0039 = 303686u;
+
+        /// <summary>破势终结 · 终结 {0} 连胜</summary>
+        public const uint GAME_RANKED_0040 = 303687u;
+
+        /// <summary>老对手</summary>
+        public const uint GAME_RANKED_0041 = 303688u;
+
+        /// <summary>{0}胜{1}负</summary>
+        public const uint GAME_RANKED_0042 = 303689u;
+
+        /// <summary>宿敌 · {0} {1}(可雪耻)</summary>
+        public const uint GAME_RANKED_0043 = 303690u;
+
+        /// <summary>宿敌 · {0} {1}</summary>
+        public const uint GAME_RANKED_0044 = 303691u;
+
+        /// <summary>雪耻复仇</summary>
+        public const uint GAME_RANKED_0045 = 303692u;
+
+        /// <summary>雪耻复仇 · 胜{0} ({1}胜{2}负)</summary>
+        public const uint GAME_RANKED_0046 = 303693u;
+
+        /// <summary>雪耻复仇 · 胜{0}</summary>
+        public const uint GAME_RANKED_0047 = 303694u;
+
+        /// <summary>未选择有效流派方案。</summary>
+        public const uint GAME_RANKED_0048 = 303695u;
+
+        /// <summary>赛季印 #{0}</summary>
+        public const uint GAME_RANKED_0049 = 303696u;
+
+        /// <summary>赛季印「{0}」待同步赛季状态</summary>
+        public const uint GAME_RANKED_0050 = 303697u;
+
+        /// <summary>赛季印「{0}」已佩戴</summary>
+        public const uint GAME_RANKED_0051 = 303698u;
+
+        /// <summary>将切换赛季印「{0}」</summary>
+        public const uint GAME_RANKED_0052 = 303699u;
+
+        /// <summary>缺少赛季印「{0}」</summary>
+        public const uint GAME_RANKED_0053 = 303700u;
+
+        /// <summary>首发宠「{0}」待同步灵宠栏</summary>
+        public const uint GAME_RANKED_0054 = 303701u;
+
+        /// <summary>未拥有首发宠「{0}」</summary>
+        public const uint GAME_RANKED_0055 = 303702u;
+
+        /// <summary>首发宠「{0}」已出战</summary>
+        public const uint GAME_RANKED_0056 = 303703u;
+
+        /// <summary>将出战「{0}」</summary>
+        public const uint GAME_RANKED_0057 = 303704u;
+
+        /// <summary>该流派仅含技能配招参考，请按核心招式前往技能书搭配。</summary>
+        public const uint GAME_RANKED_0058 = 303705u;
+
+        /// <summary> · {0}分</summary>
+        public const uint GAME_RANKED_0059 = 303706u;
+
+        /// <summary>道友甲</summary>
+        public const uint GAME_RANKED_0060 = 303707u;
+
+        /// <summary>道友乙</summary>
+        public const uint GAME_RANKED_0061 = 303708u;
+
+        /// <summary> · {0} 等 {1} 人激战中</summary>
+        public const uint GAME_RANKED_0062 = 303709u;
+
+        /// <summary> · 局 #{0}</summary>
+        public const uint GAME_RANKED_0063 = 303710u;
+
+        /// <summary>还差 {0} 场 · 头像纹样</summary>
+        public const uint GAME_RANKED_0064 = 303711u;
+
+        /// <summary>还差 {0} 场 · 名片底纹</summary>
+        public const uint GAME_RANKED_0065 = 303712u;
+
+        /// <summary>还差 {0} 场 · 青云玉符</summary>
+        public const uint GAME_RANKED_0066 = 303713u;
+
+        /// <summary>本季三档展示外观已全部取得</summary>
+        public const uint GAME_RANKED_0067 = 303714u;
+
+        /// <summary>已达成 {0} 胜 · 已解锁「锋芒」称号</summary>
+        public const uint GAME_RANKED_0068 = 303715u;
+
+        /// <summary>再赢 {0} 场解锁「锋芒」称号（{1}/{2}）</summary>
+        public const uint GAME_RANKED_0069 = 303716u;
+
+        /// <summary>已登无双之境</summary>
+        public const uint GAME_RANKED_0070 = 303717u;
+
+        /// <summary>已达{0}分数线</summary>
+        public const uint GAME_RANKED_0071 = 303718u;
+
+        /// <summary>距{0}还差 {1} 分</summary>
+        public const uint GAME_RANKED_0072 = 303719u;
+
+        /// <summary>当前未出战灵宠，正式会武将缺少宝宝参战，建议先前往灵宠栏出战。</summary>
+        public const uint GAME_RANKED_0073 = 303720u;
+
+        /// <summary>开放规模共用积分与榜</summary>
+        public const uint GAME_RANKED_0074 = 303721u;
+
+        /// <summary> 共用积分与榜</summary>
+        public const uint GAME_RANKED_0075 = 303722u;
+
+        /// <summary>破阵</summary>
+        public const uint GAME_RANKED_0076 = 303723u;
+
+        /// <summary>守心</summary>
+        public const uint GAME_RANKED_0077 = 303724u;
+
+        /// <summary>人物预设 {0}</summary>
+        public const uint GAME_RANKED_0078 = 303725u;
+
+        /// <summary>破甲</summary>
+        public const uint GAME_RANKED_0079 = 303726u;
+
+        /// <summary>灵咒</summary>
+        public const uint GAME_RANKED_0080 = 303727u;
+
+        /// <summary>护主</summary>
+        public const uint GAME_RANKED_0081 = 303728u;
+
+        /// <summary>宝宝预设 {0}</summary>
+        public const uint GAME_RANKED_0082 = 303729u;
+
+        /// <summary>绯耳灵</summary>
+        public const uint GAME_RANKED_0083 = 303730u;
+
+        /// <summary>绛铃</summary>
+        public const uint GAME_RANKED_0084 = 303731u;
+
+        /// <summary>苍嶂麟</summary>
+        public const uint GAME_RANKED_0085 = 303732u;
+
+        /// <summary>竞技灵宠</summary>
+        public const uint GAME_RANKED_0086 = 303733u;
+
 
         // ── Game_Rank ──
 
@@ -8600,6 +9560,42 @@ namespace MmorpgClient.Localization
         /// <summary>请求被拒绝 tip={0}</summary>
         public const uint GAME_SYNC_0002 = 302757u;
 
+        /// <summary>落地:上一次的摘要请求可能晚到,本次全量拉</summary>
+        public const uint GAME_SYNC_0003 = 303734u;
+
+        /// <summary>落地:准备取摘要</summary>
+        public const uint GAME_SYNC_0004 = 303735u;
+
+        /// <summary>取摘要失败({0}),{1:0} 秒后重试</summary>
+        public const uint GAME_SYNC_0005 = 303736u;
+
+        /// <summary>丢弃不属于本次落地请求的摘要推送</summary>
+        public const uint GAME_SYNC_0006 = 303737u;
+
+        /// <summary>摘要推送无法解析,按摘要不可用处理: {0}</summary>
+        public const uint GAME_SYNC_0007 = 303738u;
+
+        /// <summary>摘要不可用,全部域重新拉取</summary>
+        public const uint GAME_SYNC_0008 = 303739u;
+
+        /// <summary>摘要已到,全部域重新拉取</summary>
+        public const uint GAME_SYNC_0009 = 303740u;
+
+        /// <summary>摘要已到,{0} 个域需要拉取</summary>
+        public const uint GAME_SYNC_0010 = 303741u;
+
+        /// <summary>域 {0} 的消费者处理标脏时出错: {1}</summary>
+        public const uint GAME_SYNC_0011 = 303742u;
+
+        /// <summary>读取摘要缓存失败,按无缓存处理: {0}</summary>
+        public const uint GAME_SYNC_0012 = 303743u;
+
+        /// <summary>写入摘要缓存失败: {0}</summary>
+        public const uint GAME_SYNC_0013 = 303744u;
+
+        /// <summary>清除摘要缓存失败: {0}</summary>
+        public const uint GAME_SYNC_0014 = 303745u;
+
 
         // ── Game_TacticalPuzzle ──
 
@@ -8638,6 +9634,339 @@ namespace MmorpgClient.Localization
 
         /// <summary>标准解法录像解析失败。</summary>
         public const uint GAME_TACTICALPUZZLE_0012 = 302769u;
+
+        /// <summary>金灵脉</summary>
+        public const uint GAME_TACTICALPUZZLE_0013 = 303746u;
+
+        /// <summary>木灵脉</summary>
+        public const uint GAME_TACTICALPUZZLE_0014 = 303747u;
+
+        /// <summary>水灵脉</summary>
+        public const uint GAME_TACTICALPUZZLE_0015 = 303748u;
+
+        /// <summary>火灵脉</summary>
+        public const uint GAME_TACTICALPUZZLE_0016 = 303749u;
+
+        /// <summary>土灵脉</summary>
+        public const uint GAME_TACTICALPUZZLE_0017 = 303750u;
+
+        /// <summary>无灵脉</summary>
+        public const uint GAME_TACTICALPUZZLE_0018 = 303751u;
+
+        /// <summary>横戈裂岳</summary>
+        public const uint GAME_TACTICALPUZZLE_0019 = 303752u;
+
+        /// <summary>紫霄雷阵</summary>
+        public const uint GAME_TACTICALPUZZLE_0020 = 303753u;
+
+        /// <summary>灵鼎护元</summary>
+        public const uint GAME_TACTICALPUZZLE_0021 = 303754u;
+
+        /// <summary>青羽催行</summary>
+        public const uint GAME_TACTICALPUZZLE_0022 = 303755u;
+
+        /// <summary>碎甲击</summary>
+        public const uint GAME_TACTICALPUZZLE_0023 = 303756u;
+
+        /// <summary>蚀骨毒</summary>
+        public const uint GAME_TACTICALPUZZLE_0024 = 303757u;
+
+        /// <summary>封灵咒</summary>
+        public const uint GAME_TACTICALPUZZLE_0025 = 303758u;
+
+        /// <summary>战意昂扬</summary>
+        public const uint GAME_TACTICALPUZZLE_0026 = 303759u;
+
+        /// <summary>清心荡秽</summary>
+        public const uint GAME_TACTICALPUZZLE_0027 = 303760u;
+
+        /// <summary>驱灵散势</summary>
+        public const uint GAME_TACTICALPUZZLE_0028 = 303761u;
+
+        /// <summary>断脉咒</summary>
+        public const uint GAME_TACTICALPUZZLE_0029 = 303762u;
+
+        /// <summary>天崩裂岳</summary>
+        public const uint GAME_TACTICALPUZZLE_0030 = 303763u;
+
+        /// <summary>玄镜映法</summary>
+        public const uint GAME_TACTICALPUZZLE_0031 = 303764u;
+
+        /// <summary>如意灵环</summary>
+        public const uint GAME_TACTICALPUZZLE_0032 = 303765u;
+
+        /// <summary>神龙护体</summary>
+        public const uint GAME_TACTICALPUZZLE_0033 = 303766u;
+
+        /// <summary>裂甲追击</summary>
+        public const uint GAME_TACTICALPUZZLE_0034 = 303767u;
+
+        /// <summary>灵术回响</summary>
+        public const uint GAME_TACTICALPUZZLE_0035 = 303768u;
+
+        /// <summary>技能#{0}</summary>
+        public const uint GAME_TACTICALPUZZLE_0036 = 303769u;
+
+        /// <summary>破盾</summary>
+        public const uint GAME_TACTICALPUZZLE_0037 = 303770u;
+
+        /// <summary>反杀</summary>
+        public const uint GAME_TACTICALPUZZLE_0038 = 303771u;
+
+        /// <summary>极限回合</summary>
+        public const uint GAME_TACTICALPUZZLE_0039 = 303772u;
+
+        /// <summary>残血翻盘</summary>
+        public const uint GAME_TACTICALPUZZLE_0040 = 303773u;
+
+        /// <summary>题名须为 {0}～{1} 字。</summary>
+        public const uint GAME_TACTICALPUZZLE_0041 = 303774u;
+
+        /// <summary>题名不能包含换行或控制字符。</summary>
+        public const uint GAME_TACTICALPUZZLE_0042 = 303775u;
+
+        /// <summary>提示语最多 {0} 字。</summary>
+        public const uint GAME_TACTICALPUZZLE_0043 = 303776u;
+
+        /// <summary>提示语不能包含换行或控制字符。</summary>
+        public const uint GAME_TACTICALPUZZLE_0044 = 303777u;
+
+        /// <summary>存在无效的标签选项。</summary>
+        public const uint GAME_TACTICALPUZZLE_0045 = 303778u;
+
+        /// <summary>每道残局最多选择 {0} 个标签。</summary>
+        public const uint GAME_TACTICALPUZZLE_0046 = 303779u;
+
+        /// <summary>残局盘面不能为空。</summary>
+        public const uint GAME_TACTICALPUZZLE_0047 = 303780u;
+
+        /// <summary>回合上限须在 {0}～{1} 回合之间。</summary>
+        public const uint GAME_TACTICALPUZZLE_0048 = 303781u;
+
+        /// <summary>请选择有效的我方人物预设（破阵 / 控场 / 守心）。</summary>
+        public const uint GAME_TACTICALPUZZLE_0049 = 303782u;
+
+        /// <summary>请选择有效的我方灵宠预设。</summary>
+        public const uint GAME_TACTICALPUZZLE_0050 = 303783u;
+
+        /// <summary>请选择有效的阵法。</summary>
+        public const uint GAME_TACTICALPUZZLE_0051 = 303784u;
+
+        /// <summary>我方初始气血须在 {0}%～{1}% 之间。</summary>
+        public const uint GAME_TACTICALPUZZLE_0052 = 303785u;
+
+        /// <summary>我方初始法力须在 {0}%～{1}% 之间。</summary>
+        public const uint GAME_TACTICALPUZZLE_0053 = 303786u;
+
+        /// <summary>我方初始护盾不能超过 {0}%。</summary>
+        public const uint GAME_TACTICALPUZZLE_0054 = 303787u;
+
+        /// <summary>我方开场不利状态无效。</summary>
+        public const uint GAME_TACTICALPUZZLE_0055 = 303788u;
+
+        /// <summary>场上五行灵脉阵眼配置无效。</summary>
+        public const uint GAME_TACTICALPUZZLE_0056 = 303789u;
+
+        /// <summary>本局禁招须属于当前选定人宠预设携带的技能。</summary>
+        public const uint GAME_TACTICALPUZZLE_0057 = 303790u;
+
+        /// <summary>敌方人数须在 {0}～{1} 名之间。</summary>
+        public const uint GAME_TACTICALPUZZLE_0058 = 303791u;
+
+        /// <summary>第 {0} 名敌方模板无效。</summary>
+        public const uint GAME_TACTICALPUZZLE_0059 = 303792u;
+
+        /// <summary>第 {0} 名敌方血量须在 {1}%～{2}% 之间。</summary>
+        public const uint GAME_TACTICALPUZZLE_0060 = 303793u;
+
+        /// <summary>第 {0} 名敌方护盾不能超过 {1}%。</summary>
+        public const uint GAME_TACTICALPUZZLE_0061 = 303794u;
+
+        /// <summary>第 {0} 名敌方速度修正须在 {1}%～+{2}% 之间。</summary>
+        public const uint GAME_TACTICALPUZZLE_0062 = 303795u;
+
+        /// <summary>第 {0} 名敌方开场增益无效。</summary>
+        public const uint GAME_TACTICALPUZZLE_0063 = 303796u;
+
+        /// <summary>精选热门</summary>
+        public const uint GAME_TACTICALPUZZLE_0064 = 303797u;
+
+        /// <summary>最新奇局</summary>
+        public const uint GAME_TACTICALPUZZLE_0065 = 303798u;
+
+        /// <summary>烧脑难关</summary>
+        public const uint GAME_TACTICALPUZZLE_0066 = 303799u;
+
+        /// <summary>我的创作</summary>
+        public const uint GAME_TACTICALPUZZLE_0067 = 303800u;
+
+        /// <summary>我已破局</summary>
+        public const uint GAME_TACTICALPUZZLE_0068 = 303801u;
+
+        /// <summary>破阵金锋</summary>
+        public const uint GAME_TACTICALPUZZLE_0069 = 303802u;
+
+        /// <summary>控场青木</summary>
+        public const uint GAME_TACTICALPUZZLE_0070 = 303803u;
+
+        /// <summary>守心玄水</summary>
+        public const uint GAME_TACTICALPUZZLE_0071 = 303804u;
+
+        /// <summary>人物#{0}</summary>
+        public const uint GAME_TACTICALPUZZLE_0072 = 303805u;
+
+        /// <summary>单人无宠</summary>
+        public const uint GAME_TACTICALPUZZLE_0073 = 303806u;
+
+        /// <summary>破甲 · 绯耳灵</summary>
+        public const uint GAME_TACTICALPUZZLE_0074 = 303807u;
+
+        /// <summary>灵咒 · 绛铃</summary>
+        public const uint GAME_TACTICALPUZZLE_0075 = 303808u;
+
+        /// <summary>护主 · 苍嶂麟</summary>
+        public const uint GAME_TACTICALPUZZLE_0076 = 303809u;
+
+        /// <summary>无阵</summary>
+        public const uint GAME_TACTICALPUZZLE_0077 = 303810u;
+
+        /// <summary>阵法#{0}</summary>
+        public const uint GAME_TACTICALPUZZLE_0078 = 303811u;
+
+        /// <summary>无不利状态</summary>
+        public const uint GAME_TACTICALPUZZLE_0079 = 303812u;
+
+        /// <summary>卸力（物攻降）</summary>
+        public const uint GAME_TACTICALPUZZLE_0080 = 303813u;
+
+        /// <summary>破甲（防御降）</summary>
+        public const uint GAME_TACTICALPUZZLE_0081 = 303814u;
+
+        /// <summary>玄毒（回合损血）</summary>
+        public const uint GAME_TACTICALPUZZLE_0082 = 303815u;
+
+        /// <summary>状态#{0}</summary>
+        public const uint GAME_TACTICALPUZZLE_0083 = 303816u;
+
+        /// <summary>残局演武卫</summary>
+        public const uint GAME_TACTICALPUZZLE_0084 = 303817u;
+
+        /// <summary>破阵甲士</summary>
+        public const uint GAME_TACTICALPUZZLE_0085 = 303818u;
+
+        /// <summary>玄盾守将</summary>
+        public const uint GAME_TACTICALPUZZLE_0086 = 303819u;
+
+        /// <summary>炽炎术傀</summary>
+        public const uint GAME_TACTICALPUZZLE_0087 = 303820u;
+
+        /// <summary>玄水灵傀</summary>
+        public const uint GAME_TACTICALPUZZLE_0088 = 303821u;
+
+        /// <summary>疾风剑傀</summary>
+        public const uint GAME_TACTICALPUZZLE_0089 = 303822u;
+
+        /// <summary>演武敌#{0}</summary>
+        public const uint GAME_TACTICALPUZZLE_0090 = 303823u;
+
+        /// <summary>无增益</summary>
+        public const uint GAME_TACTICALPUZZLE_0091 = 303824u;
+
+        /// <summary>固守（双防升）</summary>
+        public const uint GAME_TACTICALPUZZLE_0092 = 303825u;
+
+        /// <summary>疾风（先手加速）</summary>
+        public const uint GAME_TACTICALPUZZLE_0093 = 303826u;
+
+        /// <summary>狂怒（攻伤升）</summary>
+        public const uint GAME_TACTICALPUZZLE_0094 = 303827u;
+
+        /// <summary>反震（物理反伤）</summary>
+        public const uint GAME_TACTICALPUZZLE_0095 = 303828u;
+
+        /// <summary>增益#{0}</summary>
+        public const uint GAME_TACTICALPUZZLE_0096 = 303829u;
+
+        /// <summary>待首破</summary>
+        public const uint GAME_TACTICALPUZZLE_0097 = 303830u;
+
+        /// <summary>破局率 {0}%（{1}/{2}）</summary>
+        public const uint GAME_TACTICALPUZZLE_0098 = 303831u;
+
+        /// <summary>万象棋圣</summary>
+        public const uint GAME_TACTICALPUZZLE_0099 = 303832u;
+
+        /// <summary>奇局宗师</summary>
+        public const uint GAME_TACTICALPUZZLE_0100 = 303833u;
+
+        /// <summary>破局国手</summary>
+        public const uint GAME_TACTICALPUZZLE_0101 = 303834u;
+
+        /// <summary>残局初窥</summary>
+        public const uint GAME_TACTICALPUZZLE_0102 = 303835u;
+
+        /// <summary>标准公平模板</summary>
+        public const uint GAME_TACTICALPUZZLE_0103 = 303836u;
+
+        /// <summary>无宠</summary>
+        public const uint GAME_TACTICALPUZZLE_0104 = 303837u;
+
+        /// <summary> · 禁:</summary>
+        public const uint GAME_TACTICALPUZZLE_0105 = 303838u;
+
+        /// <summary>{0}回合 · {1}/{2} · {3} · {4}敌{5}</summary>
+        public const uint GAME_TACTICALPUZZLE_0106 = 303839u;
+
+        /// <summary>{0}回合内破局</summary>
+        public const uint GAME_TACTICALPUZZLE_0107 = 303840u;
+
+        /// <summary>公平残局</summary>
+        public const uint GAME_TACTICALPUZZLE_0108 = 303841u;
+
+        /// <summary> · 最快{0}回合</summary>
+        public const uint GAME_TACTICALPUZZLE_0109 = 303842u;
+
+        /// <summary>【万象残局】「{0}」（{1}{2}），来试试能破否？{3}{4}{5}</summary>
+        public const uint GAME_TACTICALPUZZLE_0110 = 303843u;
+
+        /// <summary>我用{0}回合破局</summary>
+        public const uint GAME_TACTICALPUZZLE_0111 = 303844u;
+
+        /// <summary>【万象残局】「{0}」{1}，道友敢来破阵吗？{2}{3}{4}</summary>
+        public const uint GAME_TACTICALPUZZLE_0112 = 303845u;
+
+        /// <summary>该残局不存在或已被作者删除。</summary>
+        public const uint GAME_TACTICALPUZZLE_0113 = 303846u;
+
+        /// <summary>仅出题作者可编辑或删除该残局。</summary>
+        public const uint GAME_TACTICALPUZZLE_0114 = 303847u;
+
+        /// <summary>每位道友最多保存 {0} 道残局，请先删去旧题。</summary>
+        public const uint GAME_TACTICALPUZZLE_0115 = 303848u;
+
+        /// <summary>残局盘面配置超出允许范围，请检查后重试。</summary>
+        public const uint GAME_TACTICALPUZZLE_0116 = 303849u;
+
+        /// <summary>题名或提示语未通过内容安全审核，请修改后重试。</summary>
+        public const uint GAME_TACTICALPUZZLE_0117 = 303850u;
+
+        /// <summary>该残局尚未完成作者自证发布，暂不可公开挑战。</summary>
+        public const uint GAME_TACTICALPUZZLE_0118 = 303851u;
+
+        /// <summary>不能给自己的残局点赞。</summary>
+        public const uint GAME_TACTICALPUZZLE_0119 = 303852u;
+
+        /// <summary>请先亲手破局通关后，再为这道好题点赞。</summary>
+        public const uint GAME_TACTICALPUZZLE_0120 = 303853u;
+
+        /// <summary>该残局的标准解法录像暂不可用。</summary>
+        public const uint GAME_TACTICALPUZZLE_0121 = 303854u;
+
+        /// <summary>操作太频繁，请稍候再试。</summary>
+        public const uint GAME_TACTICALPUZZLE_0122 = 303855u;
+
+        /// <summary>操作未能完成（错误码 {0}）。</summary>
+        public const uint GAME_TACTICALPUZZLE_0123 = 303856u;
 
 
         // ── Game_Team ──
@@ -10595,6 +11924,105 @@ namespace MmorpgClient.Localization
         /// <summary>传送失败({0})</summary>
         public const uint GAME_WORLDTRAVEL_0033 = 303416u;
 
+        /// <summary>热闹</summary>
+        public const uint GAME_WORLDTRAVEL_0034 = 303857u;
+
+        /// <summary>有人</summary>
+        public const uint GAME_WORLDTRAVEL_0035 = 303858u;
+
+        /// <summary>清幽</summary>
+        public const uint GAME_WORLDTRAVEL_0036 = 303859u;
+
+        /// <summary>灵潮中</summary>
+        public const uint GAME_WORLDTRAVEL_0037 = 303860u;
+
+        /// <summary>今日旺地</summary>
+        public const uint GAME_WORLDTRAVEL_0038 = 303861u;
+
+        /// <summary>推荐落脚 </summary>
+        public const uint GAME_WORLDTRAVEL_0039 = 303862u;
+
+        /// <summary>灵潮余约 </summary>
+        public const uint GAME_WORLDTRAVEL_0040 = 303863u;
+
+        /// <summary>神秘商人正在此图现身</summary>
+        public const uint GAME_WORLDTRAVEL_0041 = 303864u;
+
+        /// <summary>灵潮涌动</summary>
+        public const uint GAME_WORLDTRAVEL_0042 = 303865u;
+
+        /// <summary>灵潮涌动 · </summary>
+        public const uint GAME_WORLDTRAVEL_0043 = 303866u;
+
+        /// <summary>即将结束</summary>
+        public const uint GAME_WORLDTRAVEL_0044 = 303867u;
+
+        /// <summary>立即前往</summary>
+        public const uint GAME_WORLDTRAVEL_0045 = 303868u;
+
+        /// <summary>下轮倒计时 </summary>
+        public const uint GAME_WORLDTRAVEL_0046 = 303869u;
+
+        /// <summary>灵潮休歇</summary>
+        public const uint GAME_WORLDTRAVEL_0047 = 303870u;
+
+        /// <summary>八景岛 · 灵宠栖息地</summary>
+        public const uint GAME_WORLDTRAVEL_0048 = 303871u;
+
+        /// <summary>仙风灵禽</summary>
+        public const uint GAME_WORLDTRAVEL_0049 = 303872u;
+
+        /// <summary>桂灯童、绯耳灵、芽铃童</summary>
+        public const uint GAME_WORLDTRAVEL_0050 = 303873u;
+
+        /// <summary>岚铎仙（珍稀）、绯耳灵、芽铃童</summary>
+        public const uint GAME_WORLDTRAVEL_0051 = 303874u;
+
+        /// <summary>月汐湾 · 灵宠栖息地</summary>
+        public const uint GAME_WORLDTRAVEL_0052 = 303875u;
+
+        /// <summary>海潮猛兽</summary>
+        public const uint GAME_WORLDTRAVEL_0053 = 303876u;
+
+        /// <summary>绯耳灵、绛铃、苍嶂麟</summary>
+        public const uint GAME_WORLDTRAVEL_0054 = 303877u;
+
+        /// <summary>苍嶂麟（珍稀）、绛铃、桂灯童</summary>
+        public const uint GAME_WORLDTRAVEL_0055 = 303878u;
+
+        /// <summary>碧渊水宫 · 灵宠栖息地</summary>
+        public const uint GAME_WORLDTRAVEL_0056 = 303879u;
+
+        /// <summary>玄水水灵</summary>
+        public const uint GAME_WORLDTRAVEL_0057 = 303880u;
+
+        /// <summary>苍嶂麟、桂灯童、露华灵</summary>
+        public const uint GAME_WORLDTRAVEL_0058 = 303881u;
+
+        /// <summary>月弦师（珍稀）、露华灵、绛铃</summary>
+        public const uint GAME_WORLDTRAVEL_0059 = 303882u;
+
+        /// <summary>灵潮珍兽（高捕获率）：</summary>
+        public const uint GAME_WORLDTRAVEL_0060 = 303883u;
+
+        /// <summary>可捕灵宠：</summary>
+        public const uint GAME_WORLDTRAVEL_0061 = 303884u;
+
+        /// <summary>灵潮珍兽（当前可遇）：</summary>
+        public const uint GAME_WORLDTRAVEL_0062 = 303885u;
+
+        /// <summary> · 灵潮限定：</summary>
+        public const uint GAME_WORLDTRAVEL_0063 = 303886u;
+
+        /// <summary> · 灵潮珍兽现身</summary>
+        public const uint GAME_WORLDTRAVEL_0064 = 303887u;
+
+        /// <summary>寻潮遇兽</summary>
+        public const uint GAME_WORLDTRAVEL_0065 = 303888u;
+
+        /// <summary>寻宠遇敌</summary>
+        public const uint GAME_WORLDTRAVEL_0066 = 303889u;
+
 
         // ── Ui_Attribute ──
 
@@ -11026,6 +12454,72 @@ namespace MmorpgClient.Localization
 
         /// <summary>战斗剧本 [Y]</summary>
         public const uint UI_BATTLESCRIPTS_0001 = 400142u;
+
+        /// <summary>全部玩法</summary>
+        public const uint UI_BATTLESCRIPTS_0002 = 405069u;
+
+        /// <summary>单人副本</summary>
+        public const uint UI_BATTLESCRIPTS_0003 = 405070u;
+
+        /// <summary>组队副本</summary>
+        public const uint UI_BATTLESCRIPTS_0004 = 405071u;
+
+        /// <summary>论剑 1v1</summary>
+        public const uint UI_BATTLESCRIPTS_0005 = 405072u;
+
+        /// <summary>组队论剑</summary>
+        public const uint UI_BATTLESCRIPTS_0006 = 405073u;
+
+        /// <summary>切磋</summary>
+        public const uint UI_BATTLESCRIPTS_0007 = 405074u;
+
+        /// <summary>战斗剧本</summary>
+        public const uint UI_BATTLESCRIPTS_0008 = 405075u;
+
+        /// <summary>挂机、托管或超时时按剧本出招 · 手动出手不受影响</summary>
+        public const uint UI_BATTLESCRIPTS_0009 = 405076u;
+
+        /// <summary>我的剧本</summary>
+        public const uint UI_BATTLESCRIPTS_0010 = 405077u;
+
+        /// <summary>清除选用</summary>
+        public const uint UI_BATTLESCRIPTS_0011 = 405078u;
+
+        /// <summary>官方剧本</summary>
+        public const uint UI_BATTLESCRIPTS_0012 = 405079u;
+
+        /// <summary>导入剧本(粘贴 JSON)</summary>
+        public const uint UI_BATTLESCRIPTS_0013 = 405080u;
+
+        /// <summary>在这里粘贴剧本的 JSON …</summary>
+        public const uint UI_BATTLESCRIPTS_0014 = 405081u;
+
+        /// <summary>提交为新剧本</summary>
+        public const uint UI_BATTLESCRIPTS_0015 = 405082u;
+
+        /// <summary>我的剧本 (</summary>
+        public const uint UI_BATTLESCRIPTS_0016 = 405083u;
+
+        /// <summary>选用</summary>
+        public const uint UI_BATTLESCRIPTS_0017 = 405084u;
+
+        /// <summary>当前选用:无(用官方默认或不带剧本)</summary>
+        public const uint UI_BATTLESCRIPTS_0018 = 405085u;
+
+        /// <summary>当前选用:</summary>
+        public const uint UI_BATTLESCRIPTS_0019 = 405086u;
+
+        /// <summary>官方 · </summary>
+        public const uint UI_BATTLESCRIPTS_0020 = 405087u;
+
+        /// <summary>官方 · 编号 </summary>
+        public const uint UI_BATTLESCRIPTS_0021 = 405088u;
+
+        /// <summary>我的 · </summary>
+        public const uint UI_BATTLESCRIPTS_0022 = 405089u;
+
+        /// <summary>我的 · 编号 </summary>
+        public const uint UI_BATTLESCRIPTS_0023 = 405090u;
 
 
         // ── Ui_Battle ──
@@ -12448,6 +13942,129 @@ namespace MmorpgClient.Localization
 
         /// <summary>(无玩家)</summary>
         public const uint UI_BATTLE_0473 = 400615u;
+
+        /// <summary>破阵首领</summary>
+        public const uint UI_BATTLE_0474 = 405091u;
+
+        /// <summary>灵障首领</summary>
+        public const uint UI_BATTLE_0475 = 405092u;
+
+        /// <summary>玄毒首领</summary>
+        public const uint UI_BATTLE_0476 = 405093u;
+
+        /// <summary>缚灵护卫</summary>
+        public const uint UI_BATTLE_0477 = 405094u;
+
+        /// <summary>破军卫</summary>
+        public const uint UI_BATTLE_0478 = 405095u;
+
+        /// <summary>鼓噪卫</summary>
+        public const uint UI_BATTLE_0479 = 405096u;
+
+        /// <summary>疾风护卫</summary>
+        public const uint UI_BATTLE_0480 = 405097u;
+
+        /// <summary>钟鼓护卫</summary>
+        public const uint UI_BATTLE_0481 = 405098u;
+
+        /// <summary>赶海护卫</summary>
+        public const uint UI_BATTLE_0482 = 405099u;
+
+        /// <summary>0123456789-+闪暴击</summary>
+        public const uint UI_BATTLE_0483 = 405100u;
+
+        /// <summary>{0} 阵亡</summary>
+        public const uint UI_BATTLE_0484 = 405101u;
+
+        /// <summary>{0} 进入防御</summary>
+        public const uint UI_BATTLE_0485 = 405102u;
+
+        /// <summary>逃跑成功</summary>
+        public const uint UI_BATTLE_0486 = 405103u;
+
+        /// <summary>逃跑失败</summary>
+        public const uint UI_BATTLE_0487 = 405104u;
+
+        /// <summary>成功，战斗结算后获得宝宝</summary>
+        public const uint UI_BATTLE_0488 = 405105u;
+
+        /// <summary>失败</summary>
+        public const uint UI_BATTLE_0489 = 405106u;
+
+        /// <summary>{0} 捕捉 {1}{2}</summary>
+        public const uint UI_BATTLE_0490 = 405107u;
+
+        /// <summary>{0} 的 buff{1} 生效</summary>
+        public const uint UI_BATTLE_0491 = 405108u;
+
+        /// <summary>{0} 攻击 {1}</summary>
+        public const uint UI_BATTLE_0492 = 405109u;
+
+        /// <summary>{0} 攻击</summary>
+        public const uint UI_BATTLE_0493 = 405110u;
+
+        /// <summary>(暴击)</summary>
+        public const uint UI_BATTLE_0494 = 405111u;
+
+        /// <summary>{0} 受到 {1} 伤害{2}{3}</summary>
+        public const uint UI_BATTLE_0495 = 405112u;
+
+        /// <summary>{0} 恢复 {1} 生命(buff{2})</summary>
+        public const uint UI_BATTLE_0496 = 405113u;
+
+        /// <summary>{0} 受到 {1} 伤害(buff{2})</summary>
+        public const uint UI_BATTLE_0497 = 405114u;
+
+        /// <summary>{0} 格挡,受到 {1} 伤害</summary>
+        public const uint UI_BATTLE_0498 = 405115u;
+
+        /// <summary>{0} 闪避</summary>
+        public const uint UI_BATTLE_0499 = 405116u;
+
+        /// <summary>{0} 恢复 {1} 生命</summary>
+        public const uint UI_BATTLE_0500 = 405117u;
+
+        /// <summary>{0} 获得 buff{1}</summary>
+        public const uint UI_BATTLE_0501 = 405118u;
+
+        /// <summary>{0} 失去 buff{1}</summary>
+        public const uint UI_BATTLE_0502 = 405119u;
+
+        /// <summary>{0} 法力 {1}{2}</summary>
+        public const uint UI_BATTLE_0503 = 405120u;
+
+        /// <summary>{0} 复活</summary>
+        public const uint UI_BATTLE_0504 = 405121u;
+
+        /// <summary>{0} 气血上限变为 {1}</summary>
+        public const uint UI_BATTLE_0505 = 405122u;
+
+        /// <summary>{0} 劝退未生效</summary>
+        public const uint UI_BATTLE_0506 = 405123u;
+
+        /// <summary>返回战场</summary>
+        public const uint UI_BATTLE_0507 = 405124u;
+
+        /// <summary>离场</summary>
+        public const uint UI_BATTLE_0508 = 405125u;
+
+        /// <summary>{0} 护盾剩余 {1}</summary>
+        public const uint UI_BATTLE_0509 = 405126u;
+
+        /// <summary>{0} 护盾吸收 {1}</summary>
+        public const uint UI_BATTLE_0510 = 405127u;
+
+        /// <summary>宝宝{0}</summary>
+        public const uint UI_BATTLE_0511 = 405128u;
+
+        /// <summary>捕</summary>
+        public const uint UI_BATTLE_0512 = 405129u;
+
+        /// <summary>逃</summary>
+        public const uint UI_BATTLE_0513 = 405130u;
+
+        /// <summary>亡</summary>
+        public const uint UI_BATTLE_0514 = 405131u;
 
 
         // ── Ui_CoreLoop ──
@@ -16955,6 +18572,387 @@ namespace MmorpgClient.Localization
         /// <summary>临时格快满了（{0}），请及时取回</summary>
         public const uint UI_GAMEPLAY_1105 = 402114u;
 
+        /// <summary>地图</summary>
+        public const uint UI_GAMEPLAY_1106 = 405145u;
+
+        /// <summary>暂未收到抵达消息，请稍后重试。</summary>
+        public const uint UI_GAMEPLAY_1107 = 405146u;
+
+        /// <summary>传送超时，请稍后重试。</summary>
+        public const uint UI_GAMEPLAY_1108 = 405147u;
+
+        /// <summary>挑战明雷</summary>
+        public const uint UI_GAMEPLAY_1109 = 405148u;
+
+        /// <summary>战·{0}</summary>
+        public const uint UI_GAMEPLAY_1110 = 405149u;
+
+        /// <summary>匹配服务尚未就绪，请稍候重试。</summary>
+        public const uint UI_GAMEPLAY_1111 = 405150u;
+
+        /// <summary>当前暂无进行中的灵潮。</summary>
+        public const uint UI_GAMEPLAY_1112 = 405151u;
+
+        /// <summary>你已身处灵潮地图。</summary>
+        public const uint UI_GAMEPLAY_1113 = 405152u;
+
+        /// <summary>战斗或观战中无法传送。</summary>
+        public const uint UI_GAMEPLAY_1114 = 405153u;
+
+        /// <summary>正在传送中，请稍候。</summary>
+        public const uint UI_GAMEPLAY_1115 = 405154u;
+
+        /// <summary>景色已更新，愿此行尽兴。</summary>
+        public const uint UI_GAMEPLAY_1116 = 405155u;
+
+        /// <summary>景色暂未准备好，请稍后重试。</summary>
+        public const uint UI_GAMEPLAY_1117 = 405156u;
+
+        /// <summary>正在启程，请稍候…</summary>
+        public const uint UI_GAMEPLAY_1118 = 405157u;
+
+        /// <summary>行程已安排，正在进入目的地…</summary>
+        public const uint UI_GAMEPLAY_1119 = 405158u;
+
+        /// <summary>暂时无法前往，请稍后重试。</summary>
+        public const uint UI_GAMEPLAY_1120 = 405159u;
+
+        /// <summary>行程已安排，正在前往目标区服…</summary>
+        public const uint UI_GAMEPLAY_1121 = 405160u;
+
+        /// <summary>暂时无法前往，请稍后重试。（</summary>
+        public const uint UI_GAMEPLAY_1122 = 405161u;
+
+        /// <summary>区</summary>
+        public const uint UI_GAMEPLAY_1123 = 405162u;
+
+        /// <summary>已抵达，沿着街巷自在游历吧。</summary>
+        public const uint UI_GAMEPLAY_1124 = 405163u;
+
+        /// <summary>已抵达，所选景色暂未准备好。</summary>
+        public const uint UI_GAMEPLAY_1125 = 405164u;
+
+        /// <summary>归元主城四门通衢、清渠四桥环抱太极广场，贯通通天塔、钱庄、武库、大比武擂台与道观，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1126 = 405165u;
+
+        /// <summary>八景仙岛四桥贯通中央太极广场与各色亭台。</summary>
+        public const uint UI_GAMEPLAY_1127 = 405166u;
+
+        /// <summary>月汐湾码头停舟，渔舍临海，石阶与海湾相连。</summary>
+        public const uint UI_GAMEPLAY_1128 = 405167u;
+
+        /// <summary>青岚溪谷三桥贯通西市、北圃与东岸炉房，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1129 = 405168u;
+
+        /// <summary>碧水环抱重檐水宫，石桥连廊通往太极中庭、主殿与钟鼓亭。</summary>
+        public const uint UI_GAMEPLAY_1130 = 405169u;
+
+        /// <summary>沧澜渔港双码头与北鱼市、船厂石阶相连，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1131 = 405170u;
+
+        /// <summary>灵禾渡双岸木桥连通粮仓、农舍、水车坊与东西渡口，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1132 = 405171u;
+
+        /// <summary>云霄天宫双跨崖桥贯通山门、太极坪、练功场、荷池凉亭、主殿、钟亭与东南工坊，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1133 = 405172u;
+
+        /// <summary>桂灯集西南石桥通往丝绸铺、茶楼、糕点铺、北巷民居与东北木牌坊，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1134 = 405173u;
+
+        /// <summary>轩辕坟一层双阶贯通北侧供台、中央骨骸洞厅、西南长沟通道与东南洞口，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1135 = 405174u;
+
+        /// <summary>轩辕坟二层石阶贯通北侧古碑洞厅、西洞口长廊、中央环壁、南侧圆台与东侧回廊，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1136 = 405175u;
+
+        /// <summary>荷风水榭木石双桥贯通南北出口、八角荷亭、临水书院木栈与东南荷畔小径，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1137 = 405176u;
+
+        /// <summary>玄潮泽双木桥贯通西南湿径、水车院坪、东岸水亭与北院绕池回路，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1138 = 405177u;
+
+        /// <summary>听竹里南牌坊贯通竹作坊、晒场外路、北宅石阶、临水楼同岸回环与上下双桥，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1139 = 405178u;
+
+        /// <summary>云隐仙府山门贯通中央太极院、正殿石阶、西侧石拱桥溪亭、北坡步道与东侧回环，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1140 = 405179u;
+
+        /// <summary>宫观阶台四重石阶贯通前景太极方台、左上主门太极高台、北亭双翼露台、东殿前阶与中央大道，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1141 = 405180u;
+
+        /// <summary>轩辕坟三层石阶与盘山土径贯通南侧入口台、西南窄道、中央高台、中段斜廊、北侧大殿、东骨厅与东南宽坪，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1142 = 405181u;
+
+        /// <summary>北海沙滩沿岸细沙与三段石阶贯通滨海滩涂、北坡栈道、林间中道与东岭海景回环，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1143 = 405182u;
+
+        /// <summary>无名小镇临海青石集市连木栈码头与沙滩，双段石阶贯通中央双檐屋环道、东北农舍院坪、北山土路与西北主宅石台，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1144 = 405183u;
+
+        /// <summary>桃柳林蜿蜒土道与四处石阶贯通北岭外道、太极双台周缘与西南林荫曲径，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1145 = 405184u;
+
+        /// <summary>云栖仙岛五座木桥贯通主殿石庭、西岸双舍沙滩、东岸云亭荷塘与东南木栈码头，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1146 = 405185u;
+
+        /// <summary>太玄道观西南石桥通往山门、中央太极庭院、西北厢院与三重石阶正殿，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1147 = 405186u;
+
+        /// <summary>五龙窟幽谷青潭交错，天然土堤贯通西南入口、中央主岔道、南环潭道、西北上坡与东侧洞台，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1148 = 405187u;
+
+        /// <summary>凤凰山叠瀑环绕莲花碧池，盘山青道贯通山脚南口、瀑布双台、莲池环道与云巅浮空石桥，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1149 = 405188u;
+
+        /// <summary>古庙庭院沙原辽阔，双段石阶贯通正庭牌坊、大殿露台、西坡盘山道、北岭高台与东北古祠，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1150 = 405189u;
+
+        /// <summary>青溪古镇东西石桥贯通中庭广场、东西商街、北岸大路、东北府邸前道与南岸河畔花径，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1151 = 405190u;
+
+        /// <summary>太极中庭三座石拱桥与西南木桥贯通北院古殿、西北瀑崖小径、东北渔舍、东岸梯田与南岸溪道，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1152 = 405191u;
+
+        /// <summary>清溪双石滩贯通古木林野、东岸长径与南潭草坡，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1153 = 405192u;
+
+        /// <summary>碧溪踏石渡口贯通北坡黄土坪、西谷草坡与东南青岭，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1154 = 405193u;
+
+        /// <summary>翠野池塘石桥串联曲折土道与南北草坪，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1155 = 405194u;
+
+        /// <summary>三处石阶贯通北岭环道、中央双太极坛与西南坡道，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1156 = 405195u;
+
+        /// <summary>清溪双木桥与石汀步贯通中央草甸、西北石洞、北瀑西岸与东北高坡，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1157 = 405196u;
+
+        /// <summary>太极平台弧形坡道与东侧折梯贯通云纹台、盘山中道、上层山洞台与东北云纹台，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1158 = 405197u;
+
+        /// <summary>殿内红毯迎宾，玉池十字石桥环抱方鼎香炉，贯通神坛前阶与东西殿廊，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1159 = 405198u;
+
+        /// <summary>幽洞双阶贯通北侧洞门、东北双节供台、中央石厅、西南长沟通道与东南出口，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1160 = 405199u;
+
+        /// <summary>石窟四阶贯通西侧洞门、北层回环、中央观景台、西南环坑底道与东南窄崖东口，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1161 = 405200u;
+
+        /// <summary>滨海沙滩曲岸与石阶长堤贯通观海主路、古亭广场与渔湾浅滩，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1162 = 405201u;
+
+        /// <summary>盘山石径环绕翠崖深谷，贯通左下阶梯、中央太极台、东侧折返弯与东端石门，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1163 = 405202u;
+
+        /// <summary>临海绿林村落土道纵横，贯通西北入村古道、北岭海景路、中央岔口、东崖海湾与东南沙滩，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1164 = 405203u;
+
+        /// <summary>回潮埠长堤栈道与双桥贯通西岸渡口、市集街巷、中央拱桥与东侧港坪，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1165 = 405204u;
+
+        /// <summary>飞瀑仙潭上下双木桥与五重石阶贯通山脚草坪、中央节庆露台、东崖曲径与山巅观潭台。</summary>
+        public const uint UI_GAMEPLAY_1166 = 405205u;
+
+        /// <summary>雪崖琼宫双阶贯通宫门石梯、中央青石广场与东南雪阶入口，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1167 = 405206u;
+
+        /// <summary>飞瀑水车映重檐，太极中庭连石桥、临水亭与南北石阶。</summary>
+        public const uint UI_GAMEPLAY_1168 = 405207u;
+
+        /// <summary>冰瀑雪崖绕云峰，双石像雪池沿盘山石阶贯通圆台、浮空石径与山顶道祠。</summary>
+        public const uint UI_GAMEPLAY_1169 = 405208u;
+
+        /// <summary>清溪双桥贯通望星阁圆台、西岸商街月洞门、西北山门与东南作坊院，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1170 = 405209u;
+
+        /// <summary>海湾木码头与白沙滩连牌坊石阶、西崖古道及多层椰林石屋院落，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1171 = 405210u;
+
+        /// <summary>海湾木栈码头与沙滩连三层山坡石阶，贯通西岸盘道、南北渔舍院坪与东坡村巷，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1172 = 405211u;
+
+        /// <summary>梯田水陌间蜿蜒土道贯通西北入口与南侧出口，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1173 = 405212u;
+
+        /// <summary>九座云崖浮台以四桥四阶八方相连，中央演武台环抱八向高崖，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1174 = 405213u;
+
+        /// <summary>清渠四桥环抱太极广场，通衢大道贯通西北坊巷、东北大道、东侧商街与南桥外街，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1175 = 405214u;
+
+        /// <summary>石像大道贯通中庭广场、西南演武方台与西北、正北、东殿三重石阶高台，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1176 = 405215u;
+
+        /// <summary>云海仙坛玉阶凌空，中央莲花主坛连西南红毯入口阶、东西偏台与东北天门重阶，春节景致自在游历。</summary>
+        public const uint UI_GAMEPLAY_1177 = 405216u;
+
+        /// <summary>仙海宝珠圆台连双殿石阶与临海广场，春节与中秋双景自在游历。</summary>
+        public const uint UI_GAMEPLAY_1178 = 405217u;
+
+        /// <summary>选择景色，沿石路自在游历。</summary>
+        public const uint UI_GAMEPLAY_1179 = 405218u;
+
+        /// <summary>青石渡 · 未开放</summary>
+        public const uint UI_GAMEPLAY_1180 = 405219u;
+
+        /// <summary>当前地图暂未开放。</summary>
+        public const uint UI_GAMEPLAY_1181 = 405220u;
+
+        /// <summary>当前所在</summary>
+        public const uint UI_GAMEPLAY_1182 = 405221u;
+
+        /// <summary>青岚镇</summary>
+        public const uint UI_GAMEPLAY_1183 = 405222u;
+
+        /// <summary>沧澜港</summary>
+        public const uint UI_GAMEPLAY_1184 = 405223u;
+
+        /// <summary>灵禾渡</summary>
+        public const uint UI_GAMEPLAY_1185 = 405224u;
+
+        /// <summary>云霄天宫</summary>
+        public const uint UI_GAMEPLAY_1186 = 405225u;
+
+        /// <summary>桂灯集</summary>
+        public const uint UI_GAMEPLAY_1187 = 405226u;
+
+        /// <summary>轩辕坟一层</summary>
+        public const uint UI_GAMEPLAY_1188 = 405227u;
+
+        /// <summary>轩辕坟二层</summary>
+        public const uint UI_GAMEPLAY_1189 = 405228u;
+
+        /// <summary>荷风水榭</summary>
+        public const uint UI_GAMEPLAY_1190 = 405229u;
+
+        /// <summary>玄潮泽</summary>
+        public const uint UI_GAMEPLAY_1191 = 405230u;
+
+        /// <summary>听竹里</summary>
+        public const uint UI_GAMEPLAY_1192 = 405231u;
+
+        /// <summary>云隐仙府</summary>
+        public const uint UI_GAMEPLAY_1193 = 405232u;
+
+        /// <summary>宫观阶台</summary>
+        public const uint UI_GAMEPLAY_1194 = 405233u;
+
+        /// <summary>轩辕坟三层</summary>
+        public const uint UI_GAMEPLAY_1195 = 405234u;
+
+        /// <summary>北海沙滩</summary>
+        public const uint UI_GAMEPLAY_1196 = 405235u;
+
+        /// <summary>无名小镇</summary>
+        public const uint UI_GAMEPLAY_1197 = 405236u;
+
+        /// <summary>桃柳林</summary>
+        public const uint UI_GAMEPLAY_1198 = 405237u;
+
+        /// <summary>云栖仙岛</summary>
+        public const uint UI_GAMEPLAY_1199 = 405238u;
+
+        /// <summary>太玄道观</summary>
+        public const uint UI_GAMEPLAY_1200 = 405239u;
+
+        /// <summary>五龙窟</summary>
+        public const uint UI_GAMEPLAY_1201 = 405240u;
+
+        /// <summary>凤凰山</summary>
+        public const uint UI_GAMEPLAY_1202 = 405241u;
+
+        /// <summary>古庙庭院</summary>
+        public const uint UI_GAMEPLAY_1203 = 405242u;
+
+        /// <summary>地图 01000</summary>
+        public const uint UI_GAMEPLAY_1204 = 405243u;
+
+        /// <summary>地图 01007</summary>
+        public const uint UI_GAMEPLAY_1205 = 405244u;
+
+        /// <summary>地图 02000</summary>
+        public const uint UI_GAMEPLAY_1206 = 405245u;
+
+        /// <summary>地图 03000</summary>
+        public const uint UI_GAMEPLAY_1207 = 405246u;
+
+        /// <summary>地图 04000</summary>
+        public const uint UI_GAMEPLAY_1208 = 405247u;
+
+        /// <summary>地图 06000</summary>
+        public const uint UI_GAMEPLAY_1209 = 405248u;
+
+        /// <summary>地图 07001</summary>
+        public const uint UI_GAMEPLAY_1210 = 405249u;
+
+        /// <summary>地图 08000</summary>
+        public const uint UI_GAMEPLAY_1211 = 405250u;
+
+        /// <summary>地图 08001</summary>
+        public const uint UI_GAMEPLAY_1212 = 405251u;
+
+        /// <summary>地图 08100</summary>
+        public const uint UI_GAMEPLAY_1213 = 405252u;
+
+        /// <summary>地图 08200</summary>
+        public const uint UI_GAMEPLAY_1214 = 405253u;
+
+        /// <summary>地图 09000</summary>
+        public const uint UI_GAMEPLAY_1215 = 405254u;
+
+        /// <summary>地图 10100</summary>
+        public const uint UI_GAMEPLAY_1216 = 405255u;
+
+        /// <summary>地图 11000</summary>
+        public const uint UI_GAMEPLAY_1217 = 405256u;
+
+        /// <summary>回潮埠</summary>
+        public const uint UI_GAMEPLAY_1218 = 405257u;
+
+        /// <summary>地图 15000</summary>
+        public const uint UI_GAMEPLAY_1219 = 405258u;
+
+        /// <summary>山顶雪区</summary>
+        public const uint UI_GAMEPLAY_1220 = 405259u;
+
+        /// <summary>地图 19000</summary>
+        public const uint UI_GAMEPLAY_1221 = 405260u;
+
+        /// <summary>地图 19002</summary>
+        public const uint UI_GAMEPLAY_1222 = 405261u;
+
+        /// <summary>水车庭院</summary>
+        public const uint UI_GAMEPLAY_1223 = 405262u;
+
+        /// <summary>地图 23000</summary>
+        public const uint UI_GAMEPLAY_1224 = 405263u;
+
+        /// <summary>地图 23007</summary>
+        public const uint UI_GAMEPLAY_1225 = 405264u;
+
+        /// <summary>地图 24000</summary>
+        public const uint UI_GAMEPLAY_1226 = 405265u;
+
+        /// <summary>地图 33009</summary>
+        public const uint UI_GAMEPLAY_1227 = 405266u;
+
+        /// <summary>地图 40140</summary>
+        public const uint UI_GAMEPLAY_1228 = 405267u;
+
+        /// <summary>地图 41081</summary>
+        public const uint UI_GAMEPLAY_1229 = 405268u;
+
+        /// <summary>地图 50001</summary>
+        public const uint UI_GAMEPLAY_1230 = 405269u;
+
+        /// <summary>地图 60000</summary>
+        public const uint UI_GAMEPLAY_1231 = 405270u;
+
+        /// <summary>临时格已满。新的战斗掉落若人物背包也放不下，将改由邮件发放；邮件暂时无法发出时，那一局的结算会延后，取回物品腾出空间后自动补发。</summary>
+        public const uint UI_GAMEPLAY_1232 = 405271u;
+
 
         // ── Ui_Guild ──
 
@@ -20918,6 +22916,9 @@ namespace MmorpgClient.Localization
         /// <summary>账号注销已在执行中。</summary>
         public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0022 = 403425u;
 
+        /// <summary>注销后将删除：账号、名下全部角色及其存档、好友关系、帮会成员身份、邮件等游戏数据。 将保留：支付订单与防欺诈所需的交易记录（按法规与安全要求留存）；聊天消息在 30 天内随有效期自动清除。 提交后有 7 天冷静期，期满自动完成注销，完成后无法恢复；冷静期内重新登录即可撤销注销。</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWLOGINUTILITIES_0023 = 405272u;
+
 
         // ── Ui_QdaoServerSelectViewPassport ──
 
@@ -20974,6 +22975,9 @@ namespace MmorpgClient.Localization
 
         /// <summary>退出游戏</summary>
         public const uint UI_QDAOSERVERSELECTVIEWPRIVACY_0010 = 403442u;
+
+        /// <summary>欢迎来到本游戏！我们依据《用户协议》和《隐私政策》为你提供服务，并说明我们如何收集、使用、存储和保护你的个人信息，以及你享有的查阅、更正、删除个人信息和注销账号等权利。请先阅读完整内容。 点击「同意并继续」即表示你已阅读并同意上述协议；不同意将无法使用游戏服务。</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWPRIVACY_0011 = 405277u;
 
 
         // ── Ui_QdaoServerSelectViewRealName ──
@@ -21568,6 +23572,180 @@ namespace MmorpgClient.Localization
 
         /// <summary>试炼印 +{0}</summary>
         public const uint UI_RANKED_0177 = 403637u;
+
+        /// <summary>首测赛季 · 八周</summary>
+        public const uint UI_RANKED_0178 = 405278u;
+
+        /// <summary>当前段位</summary>
+        public const uint UI_RANKED_0179 = 405279u;
+
+        /// <summary>本季</summary>
+        public const uint UI_RANKED_0180 = 405280u;
+
+        /// <summary>0 / 12 场</summary>
+        public const uint UI_RANKED_0181 = 405281u;
+
+        /// <summary>点击查看外观</summary>
+        public const uint UI_RANKED_0182 = 405282u;
+
+        /// <summary>{0} 场</summary>
+        public const uint UI_RANKED_0183 = 405283u;
+
+        /// <summary>累计 4 / 8 / 12 场永久取得展示外观</summary>
+        public const uint UI_RANKED_0184 = 405284u;
+
+        /// <summary>选择对局人数</summary>
+        public const uint UI_RANKED_0185 = 405285u;
+
+        /// <summary>数字表示每边真人数</summary>
+        public const uint UI_RANKED_0186 = 405286u;
+
+        /// <summary>听风道友</summary>
+        public const uint UI_RANKED_0187 = 405287u;
+
+        /// <summary>已就绪</summary>
+        public const uint UI_RANKED_0188 = 405288u;
+
+        /// <summary>确认预设</summary>
+        public const uint UI_RANKED_0189 = 405289u;
+
+        /// <summary>单人报名 · 系统补齐真人队友</summary>
+        public const uint UI_RANKED_0190 = 405290u;
+
+        /// <summary>人物战法</summary>
+        public const uint UI_RANKED_0191 = 405291u;
+
+        /// <summary>三选一 · 零装备与满养成同起跑线</summary>
+        public const uint UI_RANKED_0192 = 405292u;
+
+        /// <summary>物攻爆发</summary>
+        public const uint UI_RANKED_0193 = 405293u;
+
+        /// <summary>限制与驱散</summary>
+        public const uint UI_RANKED_0194 = 405294u;
+
+        /// <summary>治疗与保护</summary>
+        public const uint UI_RANKED_0195 = 405295u;
+
+        /// <summary>宝宝战法</summary>
+        public const uint UI_RANKED_0196 = 405296u;
+
+        /// <summary>与人物战法独立选择 · 零宠账号自动使用默认竞技宝宝</summary>
+        public const uint UI_RANKED_0197 = 405297u;
+
+        /// <summary>先削防</summary>
+        public const uint UI_RANKED_0198 = 405298u;
+
+        /// <summary>法攻与毒</summary>
+        public const uint UI_RANKED_0199 = 405299u;
+
+        /// <summary>治疗与护罩</summary>
+        public const uint UI_RANKED_0200 = 405300u;
+
+        /// <summary>五档共用积分、段位与赛季进度</summary>
+        public const uint UI_RANKED_0201 = 405301u;
+
+        /// <summary>报名、六种预设与赛季奖励均免费</summary>
+        public const uint UI_RANKED_0202 = 405302u;
+
+        /// <summary>单人也能参赛  ·  组队保留整队  ·  所有赛季外观仅用于展示</summary>
+        public const uint UI_RANKED_0203 = 405303u;
+
+        /// <summary>{0} · 上季结算中</summary>
+        public const uint UI_RANKED_0204 = 405304u;
+
+        /// <summary>{0} · 八周</summary>
+        public const uint UI_RANKED_0205 = 405305u;
+
+        /// <summary>已满 12 场</summary>
+        public const uint UI_RANKED_0206 = 405306u;
+
+        /// <summary>还差 {0} 场</summary>
+        public const uint UI_RANKED_0207 = 405307u;
+
+        /// <summary>4 场 · 已获得</summary>
+        public const uint UI_RANKED_0208 = 405308u;
+
+        /// <summary>4 场</summary>
+        public const uint UI_RANKED_0209 = 405309u;
+
+        /// <summary>8 场 · 已获得</summary>
+        public const uint UI_RANKED_0210 = 405310u;
+
+        /// <summary>8 场</summary>
+        public const uint UI_RANKED_0211 = 405311u;
+
+        /// <summary>12 场 · 已获得</summary>
+        public const uint UI_RANKED_0212 = 405312u;
+
+        /// <summary>12 场</summary>
+        public const uint UI_RANKED_0213 = 405313u;
+
+        /// <summary>正在同步论剑赛季档案…</summary>
+        public const uint UI_RANKED_0214 = 405314u;
+
+        /// <summary>队伍 {0} 人 · 预设 {1}/{2}</summary>
+        public const uint UI_RANKED_0215 = 405315u;
+
+        /// <summary>全员已确认</summary>
+        public const uint UI_RANKED_0216 = 405316u;
+
+        /// <summary>待确认预设</summary>
+        public const uint UI_RANKED_0217 = 405317u;
+
+        /// <summary>确认中…</summary>
+        public const uint UI_RANKED_0218 = 405318u;
+
+        /// <summary>连接恢复中，正在恢复报名与结算状态</summary>
+        public const uint UI_RANKED_0219 = 405319u;
+
+        /// <summary>恢复中…</summary>
+        public const uint UI_RANKED_0220 = 405320u;
+
+        /// <summary>成局 · {0}V{1}</summary>
+        public const uint UI_RANKED_0221 = 405321u;
+
+        /// <summary>进入对局</summary>
+        public const uint UI_RANKED_0222 = 405322u;
+
+        /// <summary>取消中，正在等待确认</summary>
+        public const uint UI_RANKED_0223 = 405323u;
+
+        /// <summary>取消中…</summary>
+        public const uint UI_RANKED_0224 = 405324u;
+
+        /// <summary>报名中</summary>
+        public const uint UI_RANKED_0225 = 405325u;
+
+        /// <summary>已等待 {0}，是否继续寻找对手？</summary>
+        public const uint UI_RANKED_0226 = 405326u;
+
+        /// <summary> · 分差≤{0}</summary>
+        public const uint UI_RANKED_0227 = 405327u;
+
+        /// <summary>匹配中 · {0}{1}</summary>
+        public const uint UI_RANKED_0228 = 405328u;
+
+        /// <summary>上季结算中，暂时无法报名</summary>
+        public const uint UI_RANKED_0229 = 405329u;
+
+        /// <summary>已就绪 · 等待队长开始匹配</summary>
+        public const uint UI_RANKED_0230 = 405330u;
+
+        /// <summary>请先点击「确认预设」</summary>
+        public const uint UI_RANKED_0231 = 405331u;
+
+        /// <summary>有队员尚未确认论剑战法预设</summary>
+        public const uint UI_RANKED_0232 = 405332u;
+
+        /// <summary>整队报名 · 系统补齐真人队友（{0}V{1}）</summary>
+        public const uint UI_RANKED_0233 = 405333u;
+
+        /// <summary>单人报名 · 系统补齐真人队友（{0}V{1}）</summary>
+        public const uint UI_RANKED_0234 = 405334u;
+
+        /// <summary>{0}（默认宝宝）</summary>
+        public const uint UI_RANKED_0235 = 405335u;
 
 
         // ── Ui_Rank ──
@@ -25895,6 +28073,9 @@ namespace MmorpgClient.Localization
         /// <summary>归元城街坊</summary>
         public const uint UI_WORLDHUDNAVIGATION_0029 = 405066u;
 
+        /// <summary>音量与横竖屏切换</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0030 = 405336u;
+
 
         // ── Ui_WorldSideHudRoot ──
 
@@ -25903,6 +28084,63 @@ namespace MmorpgClient.Localization
 
         /// <summary>展开</summary>
         public const uint UI_WORLDSIDEHUDROOT_0002 = 405068u;
+
+
+        // ── Ui_CitySettingsUiRoot ──
+
+        /// <summary>主音量</summary>
+        public const uint UI_CITYSETTINGSUIROOT_0001 = 405132u;
+
+        /// <summary>屏幕方向</summary>
+        public const uint UI_CITYSETTINGSUIROOT_0002 = 405133u;
+
+        /// <summary>横屏模式</summary>
+        public const uint UI_CITYSETTINGSUIROOT_0003 = 405134u;
+
+        /// <summary>竖屏模式</summary>
+        public const uint UI_CITYSETTINGSUIROOT_0004 = 405135u;
+
+        /// <summary>默认横屏，切换不断线</summary>
+        public const uint UI_CITYSETTINGSUIROOT_0005 = 405136u;
+
+        /// <summary>返回游戏</summary>
+        public const uint UI_CITYSETTINGSUIROOT_0006 = 405137u;
+
+        /// <summary>已切换为竖屏布局</summary>
+        public const uint UI_CITYSETTINGSUIROOT_0007 = 405138u;
+
+        /// <summary>已切换为横屏布局</summary>
+        public const uint UI_CITYSETTINGSUIROOT_0008 = 405139u;
+
+        /// <summary>已保存，当前战斗/流程结束后自动切换</summary>
+        public const uint UI_CITYSETTINGSUIROOT_0009 = 405140u;
+
+        /// <summary>当前小游戏形态已锁定方向</summary>
+        public const uint UI_CITYSETTINGSUIROOT_0010 = 405141u;
+
+        /// <summary>当前：竖屏布局</summary>
+        public const uint UI_CITYSETTINGSUIROOT_0011 = 405142u;
+
+        /// <summary>当前：横屏布局</summary>
+        public const uint UI_CITYSETTINGSUIROOT_0012 = 405143u;
+
+        /// <summary>已预约切屏，将在当前流程结束后自动生效</summary>
+        public const uint UI_CITYSETTINGSUIROOT_0013 = 405144u;
+
+
+        // ── Ui_QdaoServerSelectViewOrientation ──
+
+        /// <summary>横屏</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWORIENTATION_0001 = 405273u;
+
+        /// <summary>竖屏</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWORIENTATION_0002 = 405274u;
+
+        /// <summary>默认横屏，可随时切换</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWORIENTATION_0003 = 405275u;
+
+        /// <summary>已保存，当前流程结束后自动切换</summary>
+        public const uint UI_QDAOSERVERSELECTVIEWORIENTATION_0004 = 405276u;
 
 
         // ── Core_AccountHistoryStore ──
@@ -26281,6 +28519,195 @@ namespace MmorpgClient.Localization
 
         /// <summary>天墉城的远行旅人</summary>
         public const uint WORLD_TIANYONG_0028 = 500114u;
+
+        /// <summary>未切换：</summary>
+        public const uint WORLD_TIANYONG_0029 = 500163u;
+
+        /// <summary> (2D骨骼)</summary>
+        public const uint WORLD_TIANYONG_0030 = 500164u;
+
+        /// <summary>归元城离线实机验收（当前：{0}） WASD / 鼠标左键移动，滚轮缩放 F1 主城  F2 年货  F3 瑞雪  F4 灯会 F5 切换老序列帧  |  F6 轮切四大名著 8 大 2D骨骼主角 J 攻击  |  K 施法  |  L 受击</summary>
+        public const uint WORLD_TIANYONG_0031 = 500165u;
+
+        /// <summary>F6 下一个 2D骨骼主角</summary>
+        public const uint WORLD_TIANYONG_0032 = 500166u;
+
+        /// <summary>直切：孙悟空 (2D骨骼)</summary>
+        public const uint WORLD_TIANYONG_0033 = 500167u;
+
+        /// <summary>J 攻击 Attack</summary>
+        public const uint WORLD_TIANYONG_0034 = 500168u;
+
+        /// <summary>K 施法 Cast</summary>
+        public const uint WORLD_TIANYONG_0035 = 500169u;
+
+        /// <summary>L 受击 Hit</summary>
+        public const uint WORLD_TIANYONG_0036 = 500170u;
+
+        /// <summary>节庆地图</summary>
+        public const uint WORLD_TIANYONG_0037 = 500171u;
+
+        /// <summary> · 离线走图</summary>
+        public const uint WORLD_TIANYONG_0038 = 500172u;
+
+        /// <summary>WASD / 鼠标左键移动，滚轮缩放，F5 切换角色</summary>
+        public const uint WORLD_TIANYONG_0039 = 500173u;
+
+
+        // ── Net_PassportSignIn ──
+
+        /// <summary>&lt;!DOCTYPE html&gt;&lt;html lang="zh-CN"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;官方通行证&lt;/title&gt;&lt;/head&gt;&lt;body style="font-family:sans-serif;text-align:center;padding-top:20vh"&gt;&lt;h1&gt;该授权页已过期&lt;/h1&gt;&lt;p&gt;请切回游戏，按游戏内提示重新打开授权页。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</summary>
+        public const uint NET_PASSPORTSIGNIN_0001 = 500115u;
+
+
+        // ── World_CurrentMaps ──
+
+        /// <summary>要求 schemaVersion 2 和 formal_runtime_tiles。</summary>
+        public const uint WORLD_CURRENTMAPS_0001 = 500116u;
+
+        /// <summary>分片与当前地图身份不一致。</summary>
+        public const uint WORLD_CURRENTMAPS_0002 = 500117u;
+
+        /// <summary>分片必须绑定当前 source.json 的 layoutSha256。</summary>
+        public const uint WORLD_CURRENTMAPS_0003 = 500118u;
+
+        /// <summary>新地图版本、外观或资源目录无效。</summary>
+        public const uint WORLD_CURRENTMAPS_0004 = 500119u;
+
+        /// <summary>新正式地图要求完整分片，不用预览补缺。</summary>
+        public const uint WORLD_CURRENTMAPS_0005 = 500120u;
+
+        /// <summary>不支持的切片来源类型。</summary>
+        public const uint WORLD_CURRENTMAPS_0006 = 500121u;
+
+        /// <summary>分片坐标越界或重复。</summary>
+        public const uint WORLD_CURRENTMAPS_0007 = 500122u;
+
+        /// <summary>分片路径、原图 SHA 或字节数无效。</summary>
+        public const uint WORLD_CURRENTMAPS_0008 = 500123u;
+
+        /// <summary>多来源派生切片不得伪填单一原生哈希或像素尺寸。</summary>
+        public const uint WORLD_CURRENTMAPS_0009 = 500124u;
+
+        /// <summary>1024运行派生必须保留最高实际原生来源身份。</summary>
+        public const uint WORLD_CURRENTMAPS_0010 = 500125u;
+
+
+        // ── World_Qdao2DRigShowcaseDriver ──
+
+        /// <summary>等待触发 OnAttackImpact / OnCastRelease</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0001 = 500126u;
+
+        /// <summary>Idle（待机呼吸）</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0002 = 500127u;
+
+        /// <summary>Run（奔跑循环）</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0003 = 500128u;
+
+        /// <summary>Attack（攻击挥砍）</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0004 = 500129u;
+
+        /// <summary>[{0:F2}s] OnAttackImpact 命中事件触发！</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0005 = 500130u;
+
+        /// <summary>Cast（施法释放）</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0006 = 500131u;
+
+        /// <summary>[{0:F2}s] OnCastRelease 施法事件触发！</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0007 = 500132u;
+
+        /// <summary>Hit（受击换脸）</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0008 = 500133u;
+
+        /// <summary>[{0:F2}s] SetExpressionHit 受击表情切换</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0009 = 500134u;
+
+        /// <summary>Unity 2D 骨骼动画（30fps）实时验收面板</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0010 = 500135u;
+
+        /// <summary>1. 待机 Idle</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0011 = 500136u;
+
+        /// <summary>2. 奔跑 Run</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0012 = 500137u;
+
+        /// <summary>3. 攻击 Attack</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0013 = 500138u;
+
+        /// <summary>4. 施法 Cast</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0014 = 500139u;
+
+        /// <summary>5. 受击 Hit</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0015 = 500140u;
+
+        /// <summary>F. 左右镜像翻转</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0016 = 500141u;
+
+        /// <summary>■ 停止自动轮播</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0017 = 500142u;
+
+        /// <summary>▶ 自动轮播5动作</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0018 = 500143u;
+
+        /// <summary>0.5x 慢放查缝</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0019 = 500144u;
+
+        /// <summary>1.0x 正常</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0020 = 500145u;
+
+        /// <summary>2.0x 战斗倍速</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0021 = 500146u;
+
+        /// <summary>[●] 锁 30fps 验顺畅</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0022 = 500147u;
+
+        /// <summary>锁 30fps 验顺畅</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0023 = 500148u;
+
+        /// <summary>[●] 锁 60fps</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0024 = 500149u;
+
+        /// <summary>锁 60fps</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0025 = 500150u;
+
+        /// <summary>[●] VSync 不限</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0026 = 500151u;
+
+        /// <summary>VSync 不限</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0027 = 500152u;
+
+        /// <summary>当前动作：{0}   |   倍速：{1:F1}x   |   实测 FPS：{2:F1}   |   角色数：{3}</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0028 = 500153u;
+
+        /// <summary>动画事件回执：{0}</summary>
+        public const uint WORLD_QDAO2DRIGSHOWCASEDRIVER_0029 = 500154u;
+
+
+        // ── World_Qdao2DSkeletalRigCatalog ──
+
+        /// <summary>孙悟空</summary>
+        public const uint WORLD_QDAO2DSKELETALRIGCATALOG_0001 = 500155u;
+
+        /// <summary>赵云</summary>
+        public const uint WORLD_QDAO2DSKELETALRIGCATALOG_0002 = 500156u;
+
+        /// <summary>武松</summary>
+        public const uint WORLD_QDAO2DSKELETALRIGCATALOG_0003 = 500157u;
+
+        /// <summary>哪吒</summary>
+        public const uint WORLD_QDAO2DSKELETALRIGCATALOG_0004 = 500158u;
+
+        /// <summary>铁扇公主</summary>
+        public const uint WORLD_QDAO2DSKELETALRIGCATALOG_0005 = 500159u;
+
+        /// <summary>貂蝉</summary>
+        public const uint WORLD_QDAO2DSKELETALRIGCATALOG_0006 = 500160u;
+
+        /// <summary>扈三娘</summary>
+        public const uint WORLD_QDAO2DSKELETALRIGCATALOG_0007 = 500161u;
+
+        /// <summary>苏妲己</summary>
+        public const uint WORLD_QDAO2DSKELETALRIGCATALOG_0008 = 500162u;
 
 
     }
