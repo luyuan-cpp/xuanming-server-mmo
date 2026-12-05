@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "key": "map24000",
   "sceneId": 24000,
-  "revision": "festival24000hd4xs499m496",
-  "navPath": "data/scene_nav_bin/current_maps/map24000/festival24000hd4xs499m496/scene.bin",
-  "springSourceSha256": "b033da418e90831eeb4d57c0b1057fba501dade06e6bc5345fa19f985a376e7c",
-  "midAutumnSourceSha256": "d3d1e5ea905947d38a2710d0f23dfe2fe1754f534a97329d8689c2344c569a41",
+  "revision": "festival24000hd4xnf1s499m496",
+  "navPath": "data/scene_nav_bin/current_maps/map24000/festival24000hd4xnf1s499m496/scene.bin",
+  "springSourceSha256": "52ea490c7e90e70940e23456c0e883fa48a1533fd5be2d7e81c268b857b81349",
+  "midAutumnSourceSha256": "a8536fa8a922940a5335597575909a342398569012817975d5e8fbcaa155f2d4",
   "walkmaskPackedSha256": "1fdceb6c8bb01ef489160f8f7efe565763f1ab1dc5ce912fc3e01f3b40acb3a8",
   "navSha256": "baa5f3ef808cc7e72f37b97d99f78ea19a6bc179e7a586934c6d442b79bc1519",
   "maskSha256": "04f5ea0e5b1b8010125fd37181245d0b10358a38eadd1e45276eeff3cecbae4b",
@@ -42,6 +42,6 @@
     "probe unity=(0.00,0.00,-64.62) server=(-64.62,0.00,0.00): ON MESH nearest=(0.00,0.00,-64.62) poly=271581185",
     "mask cells checked=94864 mismatches=0",
     "mask connectivity components=1 reachable_cells=9520 cross_component_bridges=0",
-    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\map24000\\festival24000hd4xs499m496\\scene.bin: 68 tiles"
+    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\map24000\\festival24000hd4xnf1s499m496\\scene.bin: 68 tiles"
   ]
 }

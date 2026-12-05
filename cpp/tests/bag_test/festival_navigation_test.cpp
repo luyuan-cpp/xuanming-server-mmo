@@ -888,7 +888,7 @@ INSTANTIATE_TEST_SUITE_P(
         Batch20261129NavSpec{4000, "data/scene_nav_bin/current_maps/map04000/pc04000-hd4x-20261202-v001", 448, 512, 63857, 0.09375, 0.0, 223.8125, 256.0, 124.0, 104.0},
         Batch20261129NavSpec{6000, "data/scene_nav_bin/current_maps/map06000/pc06000-lindi-hd4x-20261202", 320, 192, 15236, 9.9375, 4.15625, 140.125, 87.6875, 64.0, 80.0},
         Batch20261129NavSpec{11005, "data/scene_nav_bin/current_maps/map11005/pc11005-full-density-20261204-v001", 724, 507, 33996, 0.0, 0.0, 335.0, 240.0, 119.9815, 166.4547},
-        Batch20261129NavSpec{24000, "data/scene_nav_bin/current_maps/map24000/festival24000hd4xs499m496", 308, 308, 9520, -77.0, -68.3203125, 154.0, 136.640625, 11.0, 33.0},
+        Batch20261129NavSpec{24000, "data/scene_nav_bin/current_maps/map24000/festival24000hd4xnf1s499m496", 308, 308, 9520, -77.0, -68.3203125, 154.0, 136.640625, 11.0, 33.0},
         Batch20261129NavSpec{27, "data/scene_nav_bin/current_maps/taixuan-temple/taixuan-temple-dual-20261127-v001", 320, 320, 17055, 8.75, 8.75, 142.5, 142.5, 100.0, 87.5},
         Batch20261129NavSpec{60000, "data/scene_nav_bin/current_maps/map60000/pc60000-double-halls-hd4x-close-detail-20261204", 320, 240, 14542, 0.0, 0.0, 160.0, 120.0, 75.0, 90.0},
         Batch20261129NavSpec{23000, "data/scene_nav_bin/current_maps/map23000/pc23000-hd-20261202-v003", 384, 448, 22985, 0.0, 2.90625, 176.875, 221.09375, 146.5, 62.0},
@@ -907,7 +907,8 @@ INSTANTIATE_TEST_SUITE_P(
         Batch20261129NavSpec{7001, "data/scene_nav_bin/current_maps/map07001/pc07001-festivals-20261123-v001", 384, 320, 49580, 0.0, 4.6875, 187.5, 155.3125, 68.75, 109.25},
         Batch20261129NavSpec{8001, "data/scene_nav_bin/current_maps/map08001/pc08001-hd4x-20261124-v001", 448, 320, 17569, 0.0, 10.0, 200.0, 150.0, 98.75, 85.25},
         Batch20261129NavSpec{33009, "data/scene_nav_bin/current_maps/map33009/pc33009-festivals-20261123-v001", 320, 256, 15770, 0.0, 15.5, 150.0, 112.5, 52.75, 93.25},
-        Batch20261129NavSpec{41081, "data/scene_nav_bin/current_maps/map41081/pc41081-festivals-20261123-v001", 256, 192, 17895, 0.0, 14.75, 125.0, 81.25, 38.75, 79.25}
+        Batch20261129NavSpec{41081, "data/scene_nav_bin/current_maps/map41081/pc41081-festivals-20261123-v001", 256, 192, 17895, 0.0, 14.75, 125.0, 81.25, 38.75, 79.25},
+        Batch20261129NavSpec{34, "data/scene_nav_bin/current_maps/waterfall-town/pc01000-map01-native-20261204", 640, 448, 25021, 0.0, 31.40625, 312.5, 192.59375, 127.125, 200.0}
     ));
 TEST_F(FestivalNavigationTest, MissingChecksumsRejectsRegistrationAndEntry) {
     fs::remove(folder / "scene.bin.sha256"); LoadAndExpectRejected();

@@ -303,7 +303,7 @@
   },
   {
    "id": 24000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map24000/festival24000hd4xs499m496/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map24000/festival24000hd4xnf1s499m496/scene.bin",
    "spawn_x": -16.5,
    "spawn_y": 5.5,
    "spawn_z": 0.0
@@ -432,6 +432,13 @@
    "nav_bin_file": "data/scene_nav_bin/current_maps/chitao-market/chitao-market-hd4x-20261204/scene.bin",
    "spawn_x": 27.421875,
    "spawn_y": 16.25,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 34,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/waterfall-town/pc01000-map01-native-20261204/scene.bin",
+   "spawn_x": 111.0,
+   "spawn_y": 167.5,
    "spawn_z": 0.0
   }
  ]

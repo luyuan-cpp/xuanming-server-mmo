@@ -52,9 +52,14 @@
   "sourceMasterPath": "designs/pc01000-lowland-hd16x-20261202/artwork/168-parts/manifest.json",
   "sourceMasterSha256": "395dd278d653768d84416952b5037827ea315273ca0ef787f7032550d78bdf0b",
   "sourceMasterBytes": 649539905,
-  "sourceImageWorkingTreeDelivery": true,
+  "sourceImageWorkingTreeDelivery": false,
   "runtimeEngineAcceptance": false,
   "navigationPlanPath": "Docs/VerificationEvidence/pc01000-lowland-hd16x-20261202/navigation-plan.json",
   "navigationPlanSha256": "548a9f9bbc639774c0c8057e58d14671fbc42389263aa5b443a1cdba67f69936",
-  "navigationSha256": "5a7954666c059a5d65c64ca400d9a516ea8d98eb5dc82f7db865757d678c353f"
+  "navigationSha256": "5a7954666c059a5d65c64ca400d9a516ea8d98eb5dc82f7db865757d678c353f",
+  "sourceImageCommit": "07dcd4b85e6961bb783eac5480e35fd622507317",
+  "azureHandoffCommit": "9f20f1055d6902508dcd6b81e9a28542174136b3",
+  "deliveryManifestSha256": "5aa3ddec877b6ba6897f62e79763db1e7e36eb4724ede03554575b9d97e86324",
+  "sourcePackage": "designs/pc01000-lowland-hd16x-20261202",
+  "remoteLfsReadbackVerified": true
 }

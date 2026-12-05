@@ -1,0 +1,504 @@
+{
+  "schemaVersion": 1,
+  "planSha256": "8312f490b52370b334191ccdd93704e82b49fa50eec637c34ab5b12b7b72ebbe",
+  "navigationPlanSha256": "8312f490b52370b334191ccdd93704e82b49fa50eec637c34ab5b12b7b72ebbe",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc01000-map01-native-20261204/navigation-plan.json",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 320.0,
+      "height": 224.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 31.40625,
+      "width": 312.5,
+      "height": 192.59375
+    },
+    "cellSize": 0.5,
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 10000,
+      "height": 6163
+    },
+    "referenceWidth": 10000,
+    "referenceHeight": 6163,
+    "walkmaskColumns": 640,
+    "walkmaskRows": 448,
+    "spawnWorld": {
+      "x": 167.5,
+      "y": 0.0,
+      "z": 111.0
+    }
+  },
+  "stats": {
+    "walkableCells": 25021,
+    "totalCells": 286720,
+    "componentCount": 1,
+    "componentSizes": [
+      25021
+    ],
+    "spawnComponent": 0,
+    "landmarks": {
+      "spawn": {
+        "pixel": [
+          5360,
+          3616
+        ],
+        "world": {
+          "x": 167.5,
+          "y": 0.0,
+          "z": 111.0
+        },
+        "component": 0
+      },
+      "north_pass_exit": {
+        "pixel": [
+          5632,
+          128
+        ],
+        "world": {
+          "x": 176.0,
+          "y": 0.0,
+          "z": 220.0
+        },
+        "component": 0
+      },
+      "north_gate_inside": {
+        "pixel": [
+          5248,
+          864
+        ],
+        "world": {
+          "x": 164.0,
+          "y": 0.0,
+          "z": 197.0
+        },
+        "component": 0
+      },
+      "upper_plaza_center": {
+        "pixel": [
+          5792,
+          1696
+        ],
+        "world": {
+          "x": 181.0,
+          "y": 0.0,
+          "z": 171.0
+        },
+        "component": 0
+      },
+      "nw_temple_terrace": {
+        "pixel": [
+          2944,
+          1792
+        ],
+        "world": {
+          "x": 92.0,
+          "y": 0.0,
+          "z": 168.0
+        },
+        "component": 0
+      },
+      "waterfall_stairs_top": {
+        "pixel": [
+          1984,
+          672
+        ],
+        "world": {
+          "x": 62.0,
+          "y": 0.0,
+          "z": 203.0
+        },
+        "component": 0
+      },
+      "central_stone_bridge": {
+        "pixel": [
+          5728,
+          2880
+        ],
+        "world": {
+          "x": 179.0,
+          "y": 0.0,
+          "z": 134.0
+        },
+        "component": 0
+      },
+      "east_plaza": {
+        "pixel": [
+          7808,
+          2240
+        ],
+        "world": {
+          "x": 244.0,
+          "y": 0.0,
+          "z": 154.0
+        },
+        "component": 0
+      },
+      "ne_cottage_yard": {
+        "pixel": [
+          8000,
+          928
+        ],
+        "world": {
+          "x": 250.0,
+          "y": 0.0,
+          "z": 195.0
+        },
+        "component": 0
+      },
+      "east_courtyard": {
+        "pixel": [
+          8960,
+          1632
+        ],
+        "world": {
+          "x": 280.0,
+          "y": 0.0,
+          "z": 173.0
+        },
+        "component": 0
+      },
+      "east_curved_bridge": {
+        "pixel": [
+          9088,
+          3840
+        ],
+        "world": {
+          "x": 284.0,
+          "y": 0.0,
+          "z": 104.0
+        },
+        "component": 0
+      },
+      "east_terraced_trail": {
+        "pixel": [
+          9152,
+          4960
+        ],
+        "world": {
+          "x": 286.0,
+          "y": 0.0,
+          "z": 69.0
+        },
+        "component": 0
+      },
+      "south_avenue": {
+        "pixel": [
+          6400,
+          4736
+        ],
+        "world": {
+          "x": 200.0,
+          "y": 0.0,
+          "z": 76.0
+        },
+        "component": 0
+      },
+      "south_stone_bridge": {
+        "pixel": [
+          7552,
+          5376
+        ],
+        "world": {
+          "x": 236.0,
+          "y": 0.0,
+          "z": 56.0
+        },
+        "component": 0
+      },
+      "south_shore_road": {
+        "pixel": [
+          7936,
+          5760
+        ],
+        "world": {
+          "x": 248.0,
+          "y": 0.0,
+          "z": 44.0
+        },
+        "component": 0
+      },
+      "smithy_front": {
+        "pixel": [
+          4224,
+          3136
+        ],
+        "world": {
+          "x": 132.0,
+          "y": 0.0,
+          "z": 126.0
+        },
+        "component": 0
+      },
+      "west_crossroads": {
+        "pixel": [
+          2432,
+          3456
+        ],
+        "world": {
+          "x": 76.0,
+          "y": 0.0,
+          "z": 116.0
+        },
+        "component": 0
+      },
+      "west_village_circle": {
+        "pixel": [
+          1600,
+          4352
+        ],
+        "world": {
+          "x": 50.0,
+          "y": 0.0,
+          "z": 88.0
+        },
+        "component": 0
+      },
+      "sw_wooden_bridge": {
+        "pixel": [
+          1856,
+          5664
+        ],
+        "world": {
+          "x": 58.0,
+          "y": 0.0,
+          "z": 47.0
+        },
+        "component": 0
+      },
+      "sw_hut_clearing": {
+        "pixel": [
+          1344,
+          5984
+        ],
+        "world": {
+          "x": 42.0,
+          "y": 0.0,
+          "z": 37.0
+        },
+        "component": 0
+      },
+      "nw_brook_trail": {
+        "pixel": [
+          832,
+          2784
+        ],
+        "world": {
+          "x": 26.0,
+          "y": 0.0,
+          "z": 137.0
+        },
+        "component": 0
+      }
+    },
+    "blockedLandmarks": [
+      "nw_waterfall_pool",
+      "central_river_water",
+      "east_lotus_pond",
+      "south_river_water",
+      "upper_temple_roof",
+      "central_pavilion_roof",
+      "east_shop_roof",
+      "main_square_sw_shop",
+      "midautumn_mooncake_stall",
+      "se_canopy_stall",
+      "east_terraced_crop_interior",
+      "right_padding",
+      "bottom_padding"
+    ],
+    "connectedRoutes": [
+      [
+        "spawn",
+        "north_pass_exit"
+      ],
+      [
+        "spawn",
+        "north_gate_inside"
+      ],
+      [
+        "spawn",
+        "upper_plaza_center"
+      ],
+      [
+        "spawn",
+        "nw_temple_terrace"
+      ],
+      [
+        "spawn",
+        "waterfall_stairs_top"
+      ],
+      [
+        "spawn",
+        "central_stone_bridge"
+      ],
+      [
+        "spawn",
+        "east_plaza"
+      ],
+      [
+        "spawn",
+        "ne_cottage_yard"
+      ],
+      [
+        "spawn",
+        "east_courtyard"
+      ],
+      [
+        "spawn",
+        "east_curved_bridge"
+      ],
+      [
+        "spawn",
+        "east_terraced_trail"
+      ],
+      [
+        "spawn",
+        "south_avenue"
+      ],
+      [
+        "spawn",
+        "south_stone_bridge"
+      ],
+      [
+        "spawn",
+        "south_shore_road"
+      ],
+      [
+        "spawn",
+        "smithy_front"
+      ],
+      [
+        "spawn",
+        "west_crossroads"
+      ],
+      [
+        "spawn",
+        "west_village_circle"
+      ],
+      [
+        "spawn",
+        "sw_wooden_bridge"
+      ],
+      [
+        "spawn",
+        "sw_hut_clearing"
+      ],
+      [
+        "spawn",
+        "nw_brook_trail"
+      ]
+    ],
+    "routeMeasurements": [
+      {
+        "from": "spawn",
+        "to": "north_pass_exit",
+        "gridDistanceWorldUnits": 154.63708498984815
+      },
+      {
+        "from": "spawn",
+        "to": "north_gate_inside",
+        "gridDistanceWorldUnits": 123.66652224137087
+      },
+      {
+        "from": "spawn",
+        "to": "upper_plaza_center",
+        "gridDistanceWorldUnits": 86.06854249492389
+      },
+      {
+        "from": "spawn",
+        "to": "nw_temple_terrace",
+        "gridDistanceWorldUnits": 142.5746391493339
+      },
+      {
+        "from": "spawn",
+        "to": "waterfall_stairs_top",
+        "gridDistanceWorldUnits": 190.85891039679603
+      },
+      {
+        "from": "spawn",
+        "to": "central_stone_bridge",
+        "gridDistanceWorldUnits": 27.76345596729057
+      },
+      {
+        "from": "spawn",
+        "to": "east_plaza",
+        "gridDistanceWorldUnits": 166.20205614730364
+      },
+      {
+        "from": "spawn",
+        "to": "ne_cottage_yard",
+        "gridDistanceWorldUnits": 167.08073580374398
+      },
+      {
+        "from": "spawn",
+        "to": "east_courtyard",
+        "gridDistanceWorldUnits": 201.24368670764645
+      },
+      {
+        "from": "spawn",
+        "to": "east_curved_bridge",
+        "gridDistanceWorldUnits": 254.89191898578756
+      },
+      {
+        "from": "spawn",
+        "to": "east_terraced_trail",
+        "gridDistanceWorldUnits": 293.2056274847724
+      },
+      {
+        "from": "spawn",
+        "to": "south_avenue",
+        "gridDistanceWorldUnits": 51.39087296526006
+      },
+      {
+        "from": "spawn",
+        "to": "south_stone_bridge",
+        "gridDistanceWorldUnits": 96.260930650349
+      },
+      {
+        "from": "spawn",
+        "to": "south_shore_road",
+        "gridDistanceWorldUnits": 113.23149339882627
+      },
+      {
+        "from": "spawn",
+        "to": "smithy_front",
+        "gridDistanceWorldUnits": 41.713203435596384
+      },
+      {
+        "from": "spawn",
+        "to": "west_crossroads",
+        "gridDistanceWorldUnits": 101.85533905932733
+      },
+      {
+        "from": "spawn",
+        "to": "west_village_circle",
+        "gridDistanceWorldUnits": 147.89696961967013
+      },
+      {
+        "from": "spawn",
+        "to": "sw_wooden_bridge",
+        "gridDistanceWorldUnits": 214.51576464628852
+      },
+      {
+        "from": "spawn",
+        "to": "sw_hut_clearing",
+        "gridDistanceWorldUnits": 234.65790027001958
+      },
+      {
+        "from": "spawn",
+        "to": "nw_brook_trail",
+        "gridDistanceWorldUnits": 160.55382386916256
+      }
+    ],
+    "maximumListedRouteSecondsAt18": 16.289201526931798,
+    "separatedRoutes": [],
+    "maskSha256": "9ad3e7e5b64b47d40914b184152dd7228669ee31e89363062b395cddfb4d2c84",
+    "maskBytes": 35840,
+    "engineAccepted": false,
+    "serverNavigationPublished": false
+  }
+}

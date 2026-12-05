@@ -53,7 +53,10 @@
   "navigationPlanSha256": "bdd680ae68c8c402bb60c534210cf350799864ac717437ba34860b43159119ff",
   "navigationStatus": "formal_shared_single_component",
   "runtimeEngineAcceptance": true,
-  "sourceImageCommit": "working-tree-20261204",
+  "sourceImageCommit": "a11b3310a68de7e4643bc18736ecb45cf987fd2a",
   "sourceMasterPath": "designs/pc-07000-windmoon-hd-20261202/spring-245/master.png",
-  "sourceMasterSha256": "44c9fa1fc41d1b1d4290215064d6eb0014dcbb9b8f03f6c90f66a8e14c507019"
+  "sourceMasterSha256": "44c9fa1fc41d1b1d4290215064d6eb0014dcbb9b8f03f6c90f66a8e14c507019",
+  "sourcePackage": "designs/pc-07000-windmoon-hd-20261202",
+  "remoteLfsReadbackVerified": true,
+  "sourceImageWorkingTreeDelivery": false
 }

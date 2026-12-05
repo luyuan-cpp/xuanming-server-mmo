@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 2,
+  "key": "waterfall-town",
+  "sceneId": 34,
+  "name": "瀑布镇",
+  "revision": "pc01000-map01-native-20261204",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/waterfall-town/pc01000-map01-native-20261204/spring/014d995990f2cbd3d09fec3bd9de44553455dad1e2cc2e2a58653c8f1369e3f3/",
+  "layoutSha256": "014d995990f2cbd3d09fec3bd9de44553455dad1e2cc2e2a58653c8f1369e3f3",
+  "artStatus": "formal_tiles_overview",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "layoutPixels": {
+    "width": 2560,
+    "height": 1792
+  },
+  "layoutDerivation": "padded-runtime-overview-10x7-2560x1792-from-1024-native-tiles",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 320.0,
+    "height": 224.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 31.40625,
+    "width": 312.5,
+    "height": 192.59375
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 10000,
+    "height": 6163
+  },
+  "referenceWidth": 10000,
+  "referenceHeight": 6163,
+  "cellSize": 0.5,
+  "walkmaskColumns": 640,
+  "walkmaskRows": 448,
+  "walkableCellCount": 25021,
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "spawnWorld": {
+    "x": 167.5,
+    "y": 0.0,
+    "z": 111.0
+  },
+  "walkmaskSha256": "8cfadeb896d234c636402ed9174410f75979746c52e9b4800cfb226b203cff37",
+  "walkmaskPackedSha256": "9ad3e7e5b64b47d40914b184152dd7228669ee31e89363062b395cddfb4d2c84",
+  "navigationSha256": "97a17075e23c7c9009057a53bef32d62f02a60ab5cff4c4eac0c232afddacca2",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc01000-map01-native-20261204/navigation-plan.json",
+  "navigationPlanSha256": "8312f490b52370b334191ccdd93704e82b49fa50eec637c34ab5b12b7b72ebbe",
+  "navigationStatus": "formal_shared_single_component",
+  "runtimeEngineAcceptance": false,
+  "sourceImageCommit": "71bfe02a17a1f3dfe96a66ee697b19748dd61a95",
+  "sourceMasterCommit": "d64f49923f71e65e002692ab5be5b0e23d18f153",
+  "sourcePackage": "designs/pc01000-map01-native-runtime-20261204",
+  "sourceMasterPath": "designs/pc01000-selected-20261128/artwork/spring-2.png",
+  "sourceMasterSha256": "dbbf03bad4d628474c7c5191d69db5a2ea324d2b268befe499306a313f406376",
+  "sourceMasterBytes": 88339259,
+  "remoteLfsReadbackVerified": true,
+  "sourceImageWorkingTreeDelivery": false
+}
