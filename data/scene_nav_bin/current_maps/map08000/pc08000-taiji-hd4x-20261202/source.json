@@ -52,9 +52,12 @@
   "sourceMasterPath": "designs/pc08000-taiji-hd4x-20261202/311-spring/map.png",
   "sourceMasterSha256": "53a8e7f369fdf91348ca646051130c87e8e28734cceb6f357095d332ae25c34d",
   "sourceMasterBytes": 67468451,
-  "sourceImageWorkingTreeDelivery": true,
+  "sourceImageWorkingTreeDelivery": false,
   "runtimeEngineAcceptance": false,
   "navigationPlanPath": "Docs/VerificationEvidence/pc08000-taiji-hd4x-20261202/navigation-plan.json",
   "navigationPlanSha256": "df6a92de4877ffa2feba7943352297dcf9b86d88175455a0fbd82496c188eaa1",
-  "navigationSha256": "5de0982d7d3ef19da3f5298b3c6d020979647ce33a7288e34cded4057cc6f330"
+  "navigationSha256": "5de0982d7d3ef19da3f5298b3c6d020979647ce33a7288e34cded4057cc6f330",
+  "sourceImageCommit": "7611312785887580e1d02bb29b262975cec8f184",
+  "azureReceiptCommit": "507bb0e3fad32461f4c0645901d6e2c9a7682f5c",
+  "remoteLfsReadbackVerified": true
 }

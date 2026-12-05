@@ -178,11 +178,14 @@ func initWorldScenesForZone(ctx context.Context, svcCtx *svc.ServiceContext, zon
 	// 本轮里 RPC 不可达(拒连 / 超时)的节点:后续场景不再对它白等一次超时 ——
 	// 本段在 zone 锁内,黑洞节点每个场景等 5s 会把持锁时长顶过 TTL。
 	// **不可达 ≠ 已死**:高负载下一个只是慢了的活节点同样会超时,所以这张表只用来
-	// 「本轮跳过」,改写场景归属还要另看 etcd 注册表与负载集(见下面两处 isNodeGoneFromRegistry
-	// 与 !IsNodeAlive)。
+	// 「本轮跳过」,改写场景归属还要另看本副本的注册表镜像与负载集(见下面两处 isNodeGoneFromRegistry
+	// 与 !IsNodeAlive),搬之前再对 etcd 现读一次(ownerGone)。
 	unreachableNodes := make(map[string]struct{})
 	liveNodes := make([]string, len(nodes))
 	copy(liveNodes, nodes)
+	// 死节点改派之前向 etcd 复核老属主确实不在册(world_channel_owner_gone.go)。镜像与负载集都可能滞后,
+	// 没放行的节点本轮记住,不在 zone 锁里对它反复等读。
+	ownerGone := newChannelOwnerGoneRound(svcCtx, zoneId)
 
 	created, ensured := 0, 0
 
@@ -320,7 +323,7 @@ func initWorldScenesForZone(ctx context.Context, svcCtx *svc.ServiceContext, zon
 				logx.Infof("[World] Reassigning scene %d from dead node %s to live node %s", sceneId, targetNode, newNode)
 				// 占名额、建实体、改归属、提交名额都在 moveWorldChannelOffDeadNode 里做完(先占名额再搬、先建后改),
 				// 下面对属主的 CreateScene 就不再发了。newNode 满了时实际落点可能换成别的节点(rpcNode)。
-				rpcNode, rpcSent, createErr := moveWorldChannelOffDeadNode(ctx, svcCtx, zoneId, confId, sceneId, targetNode, newNode)
+				rpcNode, rpcSent, createErr := moveWorldChannelOffDeadNode(ctx, svcCtx, zoneId, confId, sceneId, targetNode, newNode, ownerGone)
 				if createErr != nil {
 					logx.Errorf("[World] Failed to call CreateScene for conf %d scene %d on node %s: %v", confId, sceneId, rpcNode, createErr)
 					// 与下面对属主发 RPC 失败同口径:记为本轮不可达,剩下的场景不再对它白等。
@@ -351,8 +354,8 @@ func initWorldScenesForZone(ctx context.Context, svcCtx *svc.ServiceContext, zon
 					if isNodeGoneFromRegistry(zoneId, targetNode) && !IsNodeAlive(svcCtx, zoneId, targetNode) && len(liveNodes) > 0 {
 						newNode := assignNodeByHash(confId*1000+uint64(ensured), liveNodes)
 						logx.Infof("[World] Retrying scene %d on live node %s after dead node %s", sceneId, newNode, targetNode)
-						// 同上一段:先占名额再搬、先建后改,屏障未到、没有名额或归属已被别的写者改走时连 CreateScene 都不发。
-						if retryNode, _, retryErr := moveWorldChannelOffDeadNode(ctx, svcCtx, zoneId, confId, sceneId, targetNode, newNode); retryErr != nil {
+						// 同上一段:先占名额再搬、先建后改,屏障未到、etcd 里它还在册、没有名额或归属已被别的写者改走时连 CreateScene 都不发。
+						if retryNode, _, retryErr := moveWorldChannelOffDeadNode(ctx, svcCtx, zoneId, confId, sceneId, targetNode, newNode, ownerGone); retryErr != nil {
 							logx.Errorf("[World] Retry also failed for conf %d scene %d on node %s: %v", confId, sceneId, retryNode, retryErr)
 						}
 					}
@@ -372,6 +375,8 @@ func initWorldScenesForZone(ctx context.Context, svcCtx *svc.ServiceContext, zon
 //  1. 重读属主,仍是 deadNode 才往下做,再过再入屏障。读错、属主已被别的写者改走、屏障未到,都本轮跳过:一个字节
 //     不改,也不发 RPC。这一步只为不白建白拆(屏障窗口里每一轮 init 都会走到这里),不代替 CAS —— 重读到提交之间
 //     仍可能被改,由第 4 步的 CAS 兜底。屏障在 CAS 之前还会再判一次(casReassignSceneNode),两次都记在 reassign 点位。
+//     屏障过了再向 etcd 复核 deadNode 确实不在册(ownerGone,world_channel_owner_gone.go,2026-12-05):调用方看的
+//     镜像与负载集都可能滞后,在册或读不到同样本轮跳过。这是死亡的正面证据,不是省 RPC 的预筛。
 //  2. 先在 newNode 的 GameServer 上占 Agones 名额(docs/design/agones-scene-node-high-density.md §13.10):属主已死、
 //     频道必须搬走,newNode 满了就让 GSA 在本 zone 另挑一台有空位的,落点改成它;哪台都占不到就本轮不搬、一个字节不改。
 //  3. 分配这次放置的代次,带着它在落点上 CreateScene(按 scene_id 幂等;本函数跑在 zone 锁内,
@@ -386,7 +391,7 @@ func initWorldScenesForZone(ctx context.Context, svcCtx *svc.ServiceContext, zon
 // 返回 rpcNode:实际落点(newNode 满了时可能是别的节点;没走到建场景时为空串);rpcSent:本次是否向 rpcNode 发过
 // CreateScene(调用方据此累加本轮 ensured);createErr:CreateScene 的错误(调用方按 rpcNode 记不可达)。
 func moveWorldChannelOffDeadNode(ctx context.Context, svcCtx *svc.ServiceContext, zoneId uint32, confId, sceneId uint64,
-	deadNode, newNode string) (rpcNode string, rpcSent bool, createErr error) {
+	deadNode, newNode string, ownerGone *channelOwnerGoneRound) (rpcNode string, rpcSent bool, createErr error) {
 	owner, err := svcCtx.Redis.Get(sceneNodeKey(zoneId, sceneId))
 	if err != nil {
 		noteReadUnknown(zoneId, readUnknownSiteWorldInit,
@@ -399,6 +404,10 @@ func moveWorldChannelOffDeadNode(ctx context.Context, svcCtx *svc.ServiceContext
 		return "", false, nil
 	}
 	if reentryBarrierBlocks(svcCtx, zoneId, deadNode, barrierSiteReassign) {
+		return "", false, nil
+	}
+	if !ownerGone.confirmed(ctx, deadNode) {
+		// 原因(在册 / 读不到)已由复核按节点限频记了日志与指标。
 		return "", false, nil
 	}
 	node, placement, ok := reserveAgonesRoomForWorldChannel(ctx, svcCtx, zoneId, sceneId, newNode, true)
@@ -546,6 +555,9 @@ func SelectOrRecoverWorldChannel(ctx context.Context, svcCtx *svc.ServiceContext
 // resolveScene 的死节点自愈一致:先占名额再搬(2026-11-11)、先建后改(2026-10-23)。
 //  1. staleWorldChannelOwner:重读属主并复核存活、身份歧义与再入屏障,廉价的判断都在发 RPC 之前做完 ——
 //     刚判死的节点在屏障窗口里会挡住每一个进场请求,不能让每个请求都白建白拆一次。
+//     属主有值时再向 etcd 复核它确实不在册(worldChannelOwnerGoneConfirmedByEtcd,2026-12-05):「存活」看的是负载集,
+//     领导者的镜像停住时它会把一个在册的活节点当成死的。在册或读不到就不搬,调用方换下一个陈旧频道试。
+//     映射不存在(空串)时没有节点可复核,照旧交给 CAS。
 //  2. 先占 Agones 名额(reserveAgonesRoomForWorldChannel,docs/design/agones-scene-node-high-density.md §13.10):
 //     属主已死、频道必须搬走,targetNode 满了就交给 GSA 在本 zone 另挑一台有空位的;哪台都占不到就不搬,调用方换下一个
 //     陈旧频道试。回落挑中老属主自己时同样不搬。
@@ -566,6 +578,9 @@ func lazyReassignStaleWorldChannel(ctx context.Context, svcCtx *svc.ServiceConte
 	targetNode string) (string, bool) {
 	oldNode, ok := staleWorldChannelOwner(svcCtx, zoneId, sceneId)
 	if !ok || oldNode == targetNode {
+		return "", false
+	}
+	if oldNode != "" && !worldChannelOwnerGoneConfirmedByEtcd(ctx, svcCtx, zoneId, oldNode) {
 		return "", false
 	}
 	movedTo, err := joinChannelMove(ctx, sceneId, func() (string, error) {
@@ -594,7 +609,8 @@ func moveStaleWorldChannel(ctx context.Context, svcCtx *svc.ServiceContext, zone
 		return "", false
 	}
 	if node == oldNode {
-		// 回落分配挑中了老属主自己(它的 Pod 还在 etcd 里,负载集却已判死):搬过去等于没搬。
+		// 回落分配挑中了老属主自己:搬过去等于没搬。调用方刚向 etcd 复核过它不在册,走到这里是它的 GameServer 还在、
+		// 本副本的镜像还留着它的 Pod 地址(GSA 按镜像里的 Pod 地址认节点),或它恰在复核之后注册了回来。
 		abandonAgonesPlacement(ctx, svcCtx, zoneId, placement, "fallback_picked_old_owner")
 		logx.Errorf("[World] Lazy-reassign: scene %d not moved: free allocation picked its dead owner %s", sceneId, oldNode)
 		return "", false

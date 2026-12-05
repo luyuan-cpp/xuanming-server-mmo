@@ -50,6 +50,8 @@ type channelMigration struct {
 //     still registered. Live migration would require cross-node state transfer
 //     which this codebase does not have. A truly dead node may retain stale
 //     members; that mapping is already unusable and is rebuilt urgently.
+//     「已死」在执行前还要过一次 etcd 复核(nodeGoneMoveConfirmed):负载集里没有它不够,
+//     etcd 里还在册就不搬。
 //  2. Respect MaxRebalanceMigrationsPerTick so a big scale event (say, +4
 //     pods) does not trigger N*channels simultaneous CreateScene/DestroyScene
 //     RPCs and knock the cluster over.
@@ -78,6 +80,9 @@ func RebalanceWorldChannelsForZone(ctx context.Context, svcCtx *svc.ServiceConte
 	}
 
 	migrated, skipped := 0, 0
+	// 老节点「已死」的那些迁移,执行之前逐条向 etcd 复核(world_channel_owner_gone.go):负载集是本领导者按自己的
+	// 镜像写的,镜像停住时它会把一个在册的活节点当成死的。
+	ownerGone := newChannelOwnerGoneRound(svcCtx, zoneId)
 	run := func(list []channelMigration) {
 		for _, c := range list {
 			// 降级即停:降级窗口里新旧领导者会各按自己的计划迁移。归属改写
@@ -90,6 +95,12 @@ func RebalanceWorldChannelsForZone(ctx context.Context, svcCtx *svc.ServiceConte
 			}
 			if migrated >= budget {
 				return
+			}
+			if !nodeGoneMoveConfirmed(ctx, svcCtx, zoneId, c, ownerGone) {
+				// 老节点在 etcd 里还在册(或读不到):不搬,一个字节不改,下一拍重新规划。
+				skipped++
+				metrics.ObserveRebalanceMigration(zoneId, string(c.Reason), "failed")
+				continue
 			}
 			if migrateWorldChannel(ctx, svcCtx, zoneId, c.ConfId, c.SceneId, c.OldNode, c.NewNode, c.Reason) {
 				migrated++
@@ -325,7 +336,9 @@ func migrateWorldChannel(ctx context.Context, svcCtx *svc.ServiceContext, zoneId
 		return false
 	}
 	if target == oldNode {
-		// 只在回落分配挑中了老节点时出现:GSA 按 etcd 里登记的 Pod 地址认节点,负载集却已判它不在。搬过去等于没搬,这次不搬。
+		// 只在回落分配挑中了老节点时出现:GSA 按本副本镜像里登记的 Pod 地址认节点,负载集却已判它不在。node_gone 执行前
+		// 已向 etcd 复核过它不在册(nodeGoneMoveConfirmed),走到这里是镜像还没跟上,或它恰在复核之后注册了回来。
+		// 搬过去等于没搬,这次不搬。
 		abandonAgonesPlacement(ctx, svcCtx, zoneId, placement, "migrate_target_is_owner")
 		return false
 	}

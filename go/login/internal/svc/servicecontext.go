@@ -66,6 +66,10 @@ type ServiceContext struct {
 	// AccountDeletion 编排申请、撤销与执行者。见 account_deletion.go 的 initAccountDeletion。单测替身不设时都为 nil。
 	AccountDeletions accountdirectory.Deletions
 	AccountDeletion  *accountdeletion.Service
+	// RoleAppearances 请 data_service 把角色存档里已提交的永久外观投影到账号目录,与 AccountDirectory 是同一个目录客户端。
+	// 只在目录副本说「外观已下架」、要隐藏角色或拒绝进游戏之前用(clientplayerlogin/removed_appearance_recheck.go)。
+	// 单测替身不设时为 nil:那时不对账,按副本判断。
+	RoleAppearances accountdirectory.RoleAppearanceProjector
 	// PassportSessions 把官方通行证里的改密、封禁、删除落到游戏登录上:登录与刷新前核对、通行证回调时吊销并踢线
 	// (docs/design/official-passport-registration.md §3.6、§3.7)。没配通行证或没配管理凭据(只有 dev/test 允许)时为 nil,
 	// 那时这些都不做,注销也不删通行证用户。
@@ -308,6 +312,7 @@ func NewServiceContext() *ServiceContext {
 	sc.ContentGuard = contentGuard
 	directoryClient := accountdirectory.NewClient(sc.DataServiceClient, os.Getenv(accountdirectory.SecretEnv))
 	sc.AccountDirectory = directoryClient
+	sc.RoleAppearances = directoryClient
 	sc.initAccountDeletion(directoryClient)
 	sc.initAntiAddiction()
 	cellRouter, cellStop, err := initCellRouter(ctx, config.AppConfig.CellRoute, etcdClient)

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 2,
+  "key": "xuanyuan-tomb-f1",
+  "sceneId": 10,
+  "name": "轩辕坟一层",
+  "revision": "xuanyuan-tomb-f1-hd4x-20261202-v001",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/xuanyuan-tomb-f1/xuanyuan-tomb-f1-hd4x-20261202-v001/spring/a8aa4187cd0a18109a63d8b538b069b4e2a53fe229be089279f1a12f669c9058/",
+  "layoutSha256": "a8aa4187cd0a18109a63d8b538b069b4e2a53fe229be089279f1a12f669c9058",
+  "artStatus": "formal_tiles_overview",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "layoutPixels": {
+    "width": 3840,
+    "height": 2304
+  },
+  "layoutDerivation": "delivered-padded-rgb-3840x2304-from-8854x5686-rgba",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 200.0,
+    "height": 120.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 8.9453125,
+    "width": 172.9296875,
+    "height": 111.0546875
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 8854,
+    "height": 5686
+  },
+  "referenceWidth": 4427,
+  "referenceHeight": 2843,
+  "cellSize": 0.5,
+  "walkmaskColumns": 400,
+  "walkmaskRows": 240,
+  "walkableCellCount": 15139,
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "spawnWorld": {
+    "x": 90.0,
+    "y": 0.0,
+    "z": 55.0
+  },
+  "walkmaskSha256": "e8f4ede5bbc715eb849bd765b07cefef78952e8f510b83ee6157fe416cfba0dc",
+  "walkmaskPackedSha256": "126e57e04618c0b51d7c66d2696553f28836c99beaa4f5eb202fbb9802bfc53f",
+  "navigationSha256": "cd463eed718018709099778e4d71daf22e68f189d529c9f9729e9dca38d90f09",
+  "navigationPlanPath": "Docs/VerificationEvidence/xuanyuan-tomb-f1-hd4x-20261202-v001/navigation-plan.json",
+  "navigationPlanSha256": "0eceed6bc3838a7583ec91c2605b723df1f99b98174fe50558ebf118faaa0674",
+  "navigationStatus": "formal_shared_single_component",
+  "runtimeEngineAcceptance": true,
+  "sourceImageCommit": "3acc56a6d3095fd0611396d463a2420a91fece48",
+  "sourcePackage": "designs/pc-gallery-hd8x-20261124/named-map15/selection-67-65-hd4x-20261202-v001",
+  "sourceMasterPath": "designs/pc-gallery-hd8x-20261124/named-map15/selection-67-65-hd4x-20261202-v001/spring/master.png",
+  "sourceMasterSha256": "a9361dc830934eb5f129b6e4712a2d60514fe2f7ca783f7af31bcea036f7b1f3",
+  "sourceMasterBytes": 63854362,
+  "deliveryManifestSha256": "bc37d258ce7fa22c60878cfe66d6903872d2f153376d345945759ff09620c8ee",
+  "remoteLfsReadbackVerified": true,
+  "sourceImageWorkingTreeDelivery": false
+}

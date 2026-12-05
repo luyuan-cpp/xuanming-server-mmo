@@ -14,6 +14,11 @@
 
     py -3 tools/scripts/player_inbox_xlsx_patch.py tip-codes             # 新开 //player_inbox_error 段 + 15 个码
     py -3 tools/scripts/player_inbox_xlsx_patch.py tip-codes --dry-run   # 只打印将要做什么,不写文件
+    py -3 tools/scripts/player_inbox_xlsx_patch.py tip-role-removed      # 2026-12-05:本组末尾追加 PlayerInboxRoleRemoved 与英文译文
+
+tip-role-removed 与上面不同,要在表中间插一行:本组后面紧跟着 //mail_error 组头,码只能追加在本组末尾。插行会把后面的行整体
+下移一行,导表器只看组内顺序,所以别人的组、码、文案、fault 一个都不变;脚本写完按导表器口径逐组核对这一点,并逐格核对
+「插入点之前不变、之后整体下移一行」。插入点之后有合并格、数据校验、条件格式或自定义行高(openpyxl 插行不会跟着移)就中止。
 
 写之前的只读核对(任一不满足即中止,什么都不写):
   - 第 1 行表头是 name / commen / … / fault(fault 恰好一列);
@@ -34,6 +39,7 @@ import argparse
 import json
 import re
 import sys
+from copy import copy
 from pathlib import Path
 
 try:
@@ -86,6 +92,13 @@ TIP_CODES = [
     # —— 服务端故障 ——
     ("PlayerInboxStoreUnavailable",      "收件箱服务暂不可用,请稍后再试",        True),
 ]
+
+# 2026-12-05 追加(docs/design/fair-monetization-v2-asset-seams.md §2.3「结局映射」、player-inbox-service.md §6.2):
+# 角色已删除、这名玩家的收件箱里又没有这条请求的收据时,入箱回的终局业务拒绝。追加在本组末尾,导表器给它本段下一个空位 29015。
+# 英文译文写进 data/localization/TipText.xlsx(按码名精确匹配,未填则回退中文)。
+ROLE_REMOVED_CODE = ("PlayerInboxRoleRemoved", "目标角色已注销", False)
+ROLE_REMOVED_EN = "Target character has been deleted."
+TIP_TEXT_XLSX = REPO_ROOT / "data" / "localization" / "TipText.xlsx"
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -308,8 +321,115 @@ def cmd_tip_codes(dry_run: bool) -> None:
           f"in CMakeLists.txt / table.vcxproj / table.vcxproj.filters under cpp/generated/table.")
 
 
+# ════════════════════════════════════════════════════════════════════════════
+# tip-role-removed
+# ════════════════════════════════════════════════════════════════════════════
+
+def state_owner_of(names: list[str]) -> list[str]:
+    """码名若已在发号 state 里(含墓碑组与 legacy_ids)就列出来。只读,不写 state。"""
+    if not TIP_STATE.exists():
+        return []
+    state = json.loads(TIP_STATE.read_text(encoding="utf-8"))
+    owners = {name: g_name for g_name, g in state.get("groups", {}).items() for name in g.get("ids", {})}
+    owners.update({entry.get("name"): f"legacy:{entry.get('group')}"
+                   for entry in state.get("legacy_ids", {}).values() if isinstance(entry, dict)})
+    return [f"{n} (in {owners[n]})" for n in names if n in owners]
+
+
+def insert_row_and_verify(ws_path: Path, wb, ws, before: list[list], row_idx: int, values: dict[int, object]) -> None:
+    """在 row_idx 插一行写入 values({列: 值}),save,读回核对:插入点之前逐格不变,插入行是 values,之后整体下移一行。"""
+    if ws.merged_cells.ranges or ws.data_validations.dataValidation or len(ws.conditional_formatting):
+        fail(f"{ws_path.name} has merged cells, data validation or conditional formatting; openpyxl does not move them on insert -- stop")
+    tall = sorted(r for r, dim in ws.row_dimensions.items() if dim.height is not None and r >= row_idx)
+    if tall:
+        fail(f"{ws_path.name} rows {tall[:5]} at or after row {row_idx} have custom heights; openpyxl does not move them on insert -- stop")
+    style_from = row_idx - 1
+    ws.insert_rows(row_idx)
+    for col, value in values.items():
+        cell = ws.cell(row=row_idx, column=col, value=value)
+        cell._style = copy(ws.cell(row=style_from, column=col)._style)
+    wb.save(ws_path)
+
+    width = max([len(r) for r in before] + list(values))
+    new_row = [values.get(c) for c in range(1, width + 1)]
+    expected = [list(r) for r in before[:row_idx - 1]] + [new_row] + [list(r) for r in before[row_idx - 1:]]
+    check_ws = only_sheet(openpyxl.load_workbook(ws_path), ws_path)
+    diff = first_difference(sheet_matrix(check_ws), expected)
+    if diff:
+        fail(f"after saving, {ws_path.name} read back is not as expected ({diff}) -- restore it now with git checkout -- {rel(ws_path)}")
+
+
+def cmd_tip_role_removed(dry_run: bool) -> None:
+    name, text, fault = ROLE_REMOVED_CODE
+    wb = openpyxl.load_workbook(TIP_XLSX)
+    ws = only_sheet(wb, TIP_XLSX)
+    before = sheet_matrix(ws)
+    header = [str(v).strip().lower() if v is not None else "" for v in before[HEADER_ROW - 1]]
+    if header[:2] != ["name", "commen"] or header.count("fault") != 1:
+        fail(f"{TIP_XLSX.name} row 1 should be name / commen / ... / fault (exactly one fault column), got {before[HEADER_ROW - 1]}")
+    fault_col = header.index("fault") + 1
+    groups, notes = tip_parse(before, fault_col)
+    mine = next((g for g in groups if g["name"] == TIP_GROUP), None)
+    first_batch = [(n, t, 1 if f else None) for n, t, f in TIP_CODES]
+    wanted = (name, text, 1 if fault else None)
+    if mine is None or (mine["base"], mine["width"]) != (TIP_BASE, TIP_WIDTH) or mine["codes"][:len(first_batch)] != first_batch:
+        fail(f"{TIP_XLSX.name}: group //{TIP_GROUP} is missing or its first {len(first_batch)} codes differ from tip-codes -- run tip-codes first or find out who changed it")
+
+    tip_done = mine["codes"][len(first_batch):] == [wanted]
+    if not tip_done:
+        if mine["codes"][len(first_batch):]:
+            fail(f"{TIP_XLSX.name}: group //{TIP_GROUP} already has codes after the first batch: {mine['codes'][len(first_batch):]} -- find out who added them; this script does not guess the order")
+        clash = [f"{n} (in {g['name']})" for g in groups for n, _t, _f in g["codes"] if n == name]
+        clash += state_owner_of([name])
+        if clash:
+            fail(f"code name {name} is already used: {clash} -- code names are globally unique")
+        if len(mine["codes"]) + 1 > TIP_WIDTH:
+            fail(f"group //{TIP_GROUP} is full")
+        row_idx = mine["code_rows"][-1] + 1
+        print(f"{TIP_XLSX.name}: insert row {row_idx} at the end of //{TIP_GROUP}: {name} | {text}"
+              f" (rows {row_idx}.. move down by one; group order unchanged)")
+    else:
+        print(f"[ALREADY CURRENT] {TIP_XLSX.name}: //{TIP_GROUP} already ends with {name}")
+
+    tt_wb = openpyxl.load_workbook(TIP_TEXT_XLSX)
+    tt_ws = only_sheet(tt_wb, TIP_TEXT_XLSX)
+    tt_before = sheet_matrix(tt_ws)
+    tt_header = [str(v).strip().lower() if v is not None else "" for v in tt_before[0]]
+    if tt_header[:3] != ["tip_name", "en", "comment"]:
+        fail(f"{TIP_TEXT_XLSX.name} row 1 should be tip_name / en / comment, got {tt_before[0]}")
+    existing = [(r, row) for r, row in enumerate(tt_before, start=1) if row and row[0] == name]
+    text_done = False
+    if existing:
+        if len(existing) != 1 or list(existing[0][1][:3]) != [name, ROLE_REMOVED_EN, text]:
+            fail(f"{TIP_TEXT_XLSX.name} already has {name} with other content: {existing} -- find out who wrote it")
+        text_done = True
+        print(f"[ALREADY CURRENT] {TIP_TEXT_XLSX.name}: {name} already translated")
+    tt_last = max((r for r, row in enumerate(tt_before, start=1) if any(v is not None for v in row)), default=0)
+    if not text_done:
+        print(f"{TIP_TEXT_XLSX.name}: append row {tt_last + 1}: {name} | {ROLE_REMOVED_EN} | {text}")
+
+    if dry_run:
+        print("[dry-run] No files written.")
+        return
+    if not tip_done:
+        insert_row_and_verify(TIP_XLSX, wb, ws, before, row_idx, {1: name, 2: text})
+        check_ws = only_sheet(openpyxl.load_workbook(TIP_XLSX), TIP_XLSX)
+        groups_after, notes_after = tip_parse(sheet_matrix(check_ws), fault_col)
+        expected_groups = [(g["name"], g["base"], g["width"], g["codes"] + ([wanted] if g["name"] == TIP_GROUP else []))
+                           for g in groups]
+        if [(g["name"], g["base"], g["width"], g["codes"]) for g in groups_after] != expected_groups \
+                or [t for _r, t in notes_after] != [t for _r, t in notes]:
+            fail(f"after saving, the codes per group are not as expected -- restore it now with git checkout -- {rel(TIP_XLSX)}")
+    if not text_done:
+        apply_patches_and_verify(TIP_TEXT_XLSX, tt_wb, tt_ws, tt_before,
+                                 [(tt_last + 1, 1, name), (tt_last + 1, 2, ROLE_REMOVED_EN), (tt_last + 1, 3, text)])
+    print(f"[DONE] After exporting, check: {name} gets id {TIP_BASE + len(first_batch)}; tip_enum_ids.json only grows; "
+          f"faults.go still has only PlayerInboxStoreUnavailable in this range; every other code keeps its id.")
+
+
 COMMANDS = {
     "tip-codes": cmd_tip_codes,
+    "tip-role-removed": cmd_tip_role_removed,
 }
 
 

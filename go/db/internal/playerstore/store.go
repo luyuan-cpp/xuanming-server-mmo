@@ -19,7 +19,7 @@ const (
 	maxInstanceBytes = 64
 
 	sqlSelectOwner = "SELECT owner_epoch,save_seq,schema_gen,holder_instance FROM player_store WHERE player_id=? AND kind=0 FOR UPDATE"
-	sqlClaimOwner  = "UPDATE player_store SET owner_epoch=?,holder_instance=?,released=0,claim_seq=claim_seq+1 WHERE player_id=? AND kind=0"
+	sqlClaimOwner  = "UPDATE player_store SET owner_epoch=?,holder_instance=?,released=0,claim_seq=claim_seq+1,save_seq=GREATEST(save_seq,?) WHERE player_id=? AND kind=0"
 	sqlSelectRows  = "SELECT kind,payload FROM player_store WHERE player_id=? AND kind>0"
 	sqlSaveHead    = "INSERT INTO player_store (player_id,kind,owner_epoch,save_seq,schema_gen,holder_instance,released,payload) VALUES "
 	sqlSaveRow     = "(?,?,?,?,?,?,?,?)"
@@ -227,6 +227,16 @@ func (s *Store) Save(ctx context.Context, req *storepb.SavePlayerRequest) (*stor
 //
 // 每次认领 claim_seq 加 1,同实例同代次也加。data_service 判死时比较并写的是 (owner_epoch, holder_instance, claim_seq):
 // 玩家同节点重登把前两列写回同样的值时,挂住的判死靠第三列知道写权行已经变过,不会踢掉在线玩家。这一列不进 scene 协议。
+//
+// 认领同时把 save_seq 抬到不低于请求的 save_seq_floor(规格 §3.1、§9 第 12 条)。存盘判定只看代次、持有者、序号,
+// 同实例同代次重新认领前两项不变:这个实例在认领之前发出、当时没提交的请求(结果未知后被拒的存盘、没有回音的空行释放)
+// 晚到时,序号比库里大就会被判提交,和新实体的行拼在一起。下限是 scene 记下的那些请求里最大的序号,抬过之后它们只会是
+// EQUAL 或 OLDER_SEQ,都不写。三点不能改:
+//   - 取大、不赋值:重复的或晚到的认领带着旧下限,不能把后来提交的序号拉回去;
+//   - 不加 1:新实体的序号只保证大于这个实例发过的号,抬到「下限 + 1」时它的第一笔可能恰好相等,被判 EQUAL、当成提交了却没写;
+//   - 响应带抬过之后的值:scene 拿它给发号器播种(之后的序号必须更大),交易排空也拿它当「写权行已经到了的版本」。
+//
+// 下限为 0(旧 scene 不带这个字段,或者没有未确认的存盘)时序号不变。
 func (s *Store) LoadAndClaim(ctx context.Context, req *storepb.LoadAndClaimRequest) (*storepb.LoadAndClaimResponse, error) {
 	if req.GetPlayerId() == 0 || req.GetOwnerEpoch() == 0 ||
 		len(req.GetInstanceId()) == 0 || len(req.GetInstanceId()) > maxInstanceBytes {
@@ -249,7 +259,7 @@ func (s *Store) LoadAndClaim(ctx context.Context, req *storepb.LoadAndClaimReque
 	if result != storepb.LoadAndClaimResult_LOAD_AND_CLAIM_CLAIMED {
 		return resp, nil
 	}
-	if _, err := tx.ExecContext(ctx, sqlClaimOwner, req.GetOwnerEpoch(), req.GetInstanceId(), req.GetPlayerId()); err != nil {
+	if _, err := tx.ExecContext(ctx, sqlClaimOwner, req.GetOwnerEpoch(), req.GetInstanceId(), req.GetSaveSeqFloor(), req.GetPlayerId()); err != nil {
 		return nil, fmt.Errorf("playerstore: claim player %d: %w", req.GetPlayerId(), err)
 	}
 	if resp.Rows, err = readRows(ctx, tx, req.GetPlayerId()); err != nil {
@@ -258,7 +268,9 @@ func (s *Store) LoadAndClaim(ctx context.Context, req *storepb.LoadAndClaimReque
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("playerstore: commit claim of player %d: %w", req.GetPlayerId(), err)
 	}
+	// 响应带写权行提交之后的值。序号和语句里的 GREATEST 是同一个算式:row 是锁着写权行读到的,这个事务里没有别的写者。
 	resp.OwnerEpoch = req.GetOwnerEpoch()
+	resp.SaveSeq = max(row.saveSeq, req.GetSaveSeqFloor())
 	return resp, nil
 }
 

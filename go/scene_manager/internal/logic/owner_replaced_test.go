@@ -322,7 +322,7 @@ func TestAllocationInstancesReadsRawUUIDs(t *testing.T) {
 
 // 合并读只复用在调用者到达之后才发出的那一轮:读进行中到达的调用者必须等下一轮,不能拿走正在进行的结果。
 func TestRegistryRecheckOnlyReusesRoundsIssuedAfterJoin(t *testing.T) {
-	var recheck registryRecheck
+	var recheck registryRecheck[map[string]struct{}]
 	release := make(chan struct{})
 	started := make(chan int, 4)
 	var reads atomic.Int32
@@ -346,8 +346,8 @@ func TestRegistryRecheckOnlyReusesRoundsIssuedAfterJoin(t *testing.T) {
 
 	<-first.done
 	<-second.done
-	assert.Contains(t, first.instances, "round-1")
-	assert.Contains(t, second.instances, "round-2", "第二轮的读在两个调用者到达之后才发出")
+	assert.Contains(t, first.value, "round-1")
+	assert.Contains(t, second.value, "round-2", "第二轮的读在两个调用者到达之后才发出")
 	assert.Equal(t, int32(2), reads.Load())
 }
 

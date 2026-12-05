@@ -94,8 +94,8 @@ spec:
     - name: owner-epoch.scene
       interval: 30s
       rules:
-        # 资产通道在归属未铸造(owner_epoch == 0 或组件缺失)的实体上一律回 RETRY + kAssetFrozen、不记账:这种实体的存盘没有围栏,
-        # 记下的结局可能被旧节点晚到的退出存盘抹掉(帮会资产通道的 K1)。
+        # 资产通道在归属未铸造(owner_epoch == 0 或组件缺失)的实体上一律回 RETRY + kAssetFrozen、不记账:这种实体的存盘一律被拒
+        # (scene 的 SubmitPlayerSave 不发,go/db 回 INVALID),记下的结局永远落不了盘。角色登记拒掉 epoch 0 的路由,按构造不可达。
         - alert: SceneAssetOpOwnerEpochUnknown
           expr: |
             sum by (namespace) (increase(scene_asset_op_owner_epoch_unknown_total[10m])) > 0
@@ -111,7 +111,7 @@ spec:
             summary: "{{ $labels.namespace }} 的 scene 有资产操作因 owner_epoch 未铸造被挡"
             description: >-
               过去 10 分钟约 {{ $value | printf "%.0f" }} 次。这些请求回 RETRY,对侧稍后重投,不丢;但只要实体一直没有归属围栏就一直被挡。
-              玩家进场时 scene_manager 必铸 owner_epoch,正常恒为 0:非 0 说明有进场路径没带 owner_epoch(混版本的旧 scene_manager、
-              GM 或工具直接建的实体)。scene 日志 "[AssetOp] blocked: owner_epoch unknown" 给出 player_id、stream、seq 与 epoch_comp
+              玩家进场时 scene_manager 必铸 owner_epoch,正常恒为 0:非 0 说明有实体绕过了角色登记(角色登记拒掉 owner_epoch 为 0 的路由),例如
+              GM 或工具直接建的实体。scene 日志 "[AssetOp] blocked: owner_epoch unknown" 给出 player_id、stream、seq 与 epoch_comp
               (missing / zero),对照 scene_manager 的 owner_epoch 铸造日志与本文件 owner-epoch.mint 组。
             runbook_url: docs/ops/cross-zone-failure-test-runbook.md

@@ -42,7 +42,7 @@ public class ManualAdminStore {
     private static final int MAX_LIMIT = 100;
     private static final String CHANNEL_PATTERN = "[a-z][a-z0-9_-]{1,31}";
     private static final String TXN_PATTERN = "[A-Za-z0-9_-]{1,128}";
-    private static final Set<String> ORDER_ACTIONS = Set.of("RETRY_REVERSAL", "MARK_REVERSED", "MARK_DELIVERED", "CREATE_REFUND");
+    private static final Set<String> ORDER_ACTIONS = Set.of("RETRY_DELIVERY", "RETRY_REVERSAL", "MARK_REVERSED", "MARK_DELIVERED");
     private static final Set<String> REFUND_ACTIONS = Set.of("RETRY_REFUND", "MARK_REFUNDED", "MARK_REVOKED");
     private static final Set<String> CONSIGNMENT_ACTIONS = Set.of("RETRY_DELIVERY", "RETURN_TO_SELLER", "UNFREEZE_INCOME", "FORFEIT_INCOME");
     private static final Set<String> DISPUTE_ACTIONS = Set.of("FREEZE_DISPUTE", "RELEASE_DISPUTE");
@@ -200,64 +200,55 @@ public class ManualAdminStore {
                     resultingState = CommerceStore.stateName(9);
                 }
                 case "MARK_DELIVERED" -> {
-                    if (!reversals.isEmpty()) {
-                        if (!"MANUAL".equals(reversals.getFirst().get("status"))) {
-                            throw new CommerceException(409, "order reversal intent is not in MANUAL state");
-                        }
-                        int rev = ((Number) reversals.getFirst().get("revision")).intValue();
-                        if (rev % 2 != 0) {
-                            throw new CommerceException(409, "odd payment revision is revoked and cannot be marked DELIVERED");
-                        }
-                        if (jdbc.update("UPDATE commerce_reversal_intent SET status='DELIVERED',updated_ms=? WHERE order_sn=? AND revision=? AND status='MANUAL'",
-                                now, in.orderId(), rev) != 1) {
-                            throw new CommerceException(409, "reversal intent state changed concurrently");
-                        }
-                    } else {
-                        var deliveries = jdbc.queryForList("SELECT status FROM commerce_delivery_intent WHERE order_sn=? FOR UPDATE", in.orderId());
-                        if (deliveries.size() != 1 || !"MANUAL".equals(deliveries.getFirst().get("status"))) {
-                            throw new CommerceException(409, "order has no MANUAL delivery intent");
-                        }
-                        if (jdbc.update("UPDATE commerce_delivery_intent SET status='DELIVERED' WHERE order_sn=? AND status='MANUAL'", in.orderId()) != 1) {
-                            throw new CommerceException(409, "delivery intent state changed concurrently");
-                        }
+                    // 只核销「撤销又被撤回」(偶数修订号)的扣回人工单。没有扣回待办的交付人工单不在这里标已交付:
+                    // 发放到没到账只有 trade 的合同知道,用 RETRY_DELIVERY 让它按合同现状回执(数据覆写审计 r2 第 5 轮)。
+                    if (reversals.size() != 1) {
+                        throw new CommerceException(409, "delivery outcome is decided by trade; use RETRY_DELIVERY");
+                    }
+                    if (!"MANUAL".equals(reversals.getFirst().get("status"))) {
+                        throw new CommerceException(409, "order reversal intent is not in MANUAL state");
+                    }
+                    int rev = ((Number) reversals.getFirst().get("revision")).intValue();
+                    if (rev % 2 != 0) {
+                        throw new CommerceException(409, "odd payment revision is revoked and cannot be marked DELIVERED");
+                    }
+                    if (jdbc.update("UPDATE commerce_reversal_intent SET status='DELIVERED',updated_ms=? WHERE order_sn=? AND revision=? AND status='MANUAL'",
+                            now, in.orderId(), rev) != 1) {
+                        throw new CommerceException(409, "reversal intent state changed concurrently");
                     }
                     if (jdbc.update("UPDATE oms_order SET status=2 WHERE order_sn=? AND status=7", in.orderId()) != 1) {
                         throw new CommerceException(409, "order state changed concurrently");
                     }
                     resultingState = CommerceStore.stateName(2);
                 }
-                case "CREATE_REFUND" -> {
+                case "RETRY_DELIVERY" -> {
+                    // 收敛交付:交付有没有到账只有 trade 的合同知道,商城不自己下「已交付」或「退款」的结论,只把交付待办放回 PENDING,
+                    // 由 trade 按合同现状重新回执 —— 已到账回 DELIVERED(订单 2),确定不发回 REFUND_PENDING(这时才建退款待办,订单 5),
+                    // 仍在人工再回 MANUAL(订单回到 7)。写法与 RETRY_REVERSAL、寄售的 RETRY_DELIVERY 相同
+                    // (jubaozhai-market.md §15.7.2;数据覆写审计 r2 第 5 轮)。
                     if (!reversals.isEmpty()) {
-                        throw new CommerceException(409, "orders governed by payment reversal cannot create a new refund intent");
+                        throw new CommerceException(409, "order is governed by payment reversal; use RETRY_REVERSAL");
                     }
                     var deliveries = jdbc.queryForList("SELECT status FROM commerce_delivery_intent WHERE order_sn=? FOR UPDATE", in.orderId());
                     if (deliveries.size() != 1 || !"MANUAL".equals(deliveries.getFirst().get("status"))) {
-                        throw new CommerceException(409, "CREATE_REFUND requires a MANUAL delivery intent");
+                        throw new CommerceException(409, "order has no MANUAL delivery intent");
                     }
-                    var receipts = jdbc.queryForList("SELECT channel,transaction_id,fact FROM commerce_payment_receipt WHERE order_sn=? FOR UPDATE", in.orderId());
-                    if (receipts.size() != 1) {
-                        throw new CommerceException(503, "bound payment receipt missing for official order");
+                    // 绑定付款被撤销时商城会先建扣回待办(PaymentRevisionStore);没有扣回待办而付款不是 PAID 说明存储不一致,拒绝而不是照做。
+                    if (!PaymentRevisionStore.PAID.equals(boundPaymentFact(in.orderId()))) {
+                        throw new CommerceException(503, "bound payment is revoked but the order has no reversal intent");
                     }
-                    if (!PaymentRevisionStore.PAID.equals(receipts.getFirst().get("fact"))) {
-                        throw new CommerceException(409, "bound payment is not PAID");
+                    // 交付回执按订单只认一张:不清掉 MANUAL 回执,trade 之后的 DELIVERED / REFUND_PENDING 回执会 409。
+                    if (jdbc.update("DELETE FROM commerce_delivery_receipt WHERE order_sn=? AND state='MANUAL'", in.orderId()) != 1
+                        || !jdbc.queryForList("SELECT state FROM commerce_delivery_receipt WHERE order_sn=?", in.orderId()).isEmpty()) {
+                        throw new CommerceException(503, "delivery receipt does not match its MANUAL delivery intent");
                     }
-                    byte[] channelBytes = (byte[]) receipts.getFirst().get("channel");
-                    byte[] txnBytes = (byte[]) receipts.getFirst().get("transaction_id");
-                    var existingRefund = jdbc.queryForList(
-                        "SELECT status FROM commerce_refund_intent WHERE channel=? AND transaction_id=? FOR UPDATE",
-                        channelBytes, txnBytes);
-                    if (!existingRefund.isEmpty()) {
-                        throw new CommerceException(409, "refund intent already exists; resolve it through manual/refunds/resolve");
-                    }
-                    jdbc.update("INSERT INTO commerce_refund_intent(channel,transaction_id,order_sn,source,status) VALUES(?,?,?,?,?)",
-                        channelBytes, txnBytes, in.orderId(), CommerceApi.RefundReason.DELIVERY_REJECTED.name(), "PENDING");
-                    if (jdbc.update("UPDATE commerce_delivery_intent SET status='REFUND_PENDING' WHERE order_sn=? AND status='MANUAL'", in.orderId()) != 1) {
+                    if (jdbc.update("UPDATE commerce_delivery_intent SET status='PENDING' WHERE order_sn=? AND status='MANUAL'", in.orderId()) != 1) {
                         throw new CommerceException(409, "delivery intent state changed concurrently");
                     }
-                    if (jdbc.update("UPDATE oms_order SET status=5 WHERE order_sn=? AND status=7", in.orderId()) != 1) {
+                    if (jdbc.update("UPDATE oms_order SET status=1 WHERE order_sn=? AND status=7", in.orderId()) != 1) {
                         throw new CommerceException(409, "order state changed concurrently");
                     }
-                    resultingState = CommerceStore.stateName(5);
+                    resultingState = CommerceStore.stateName(1);
                 }
                 default -> throw new CommerceException(400, "unsupported manual order action");
             }
@@ -748,7 +739,7 @@ public class ManualAdminStore {
     private String boundPaymentFact(String orderId) {
         var receipts = jdbc.queryForList("SELECT fact FROM commerce_payment_receipt WHERE order_sn=? FOR UPDATE", orderId);
         if (receipts.size() != 1) {
-            throw new CommerceException(503, "bound payment receipt missing for consignment order");
+            throw new CommerceException(503, "bound payment receipt missing for order");
         }
         return (String) receipts.getFirst().get("fact");
     }

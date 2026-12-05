@@ -44,8 +44,8 @@ namespace release_fence
 	{
 		kRelease,             // 缓存 == 期望:释放(现行为)
 		kReleaseUnversioned,  // 期望 0(旧版 scene_manager 或尚未铸造):按旧行为释放,计数;scene_manager 全量升级后应恒为 0
-		kReleaseCacheUnknown, // 缓存 0(含组件缺失):按旧行为释放,计数并 WARN。不选 fail-closed:缓存为 0 的实体存盘不带
-		                      // guard,留着它反而可能用旧状态覆盖 Redis 与 MySQL
+		kReleaseCacheUnknown, // 缓存 0(含组件缺失):按构造不可达(角色登记拒掉 epoch 0 的路由)。照常释放,计数并 WARN:
+		                      // 这样的实体存盘一律被拒(SubmitPlayerSave 不发),留着只会占着会话与 location,退出也写不坏盘上的数据
 		kSkipHandoffInFlight, // 交接已发起:忽略,去留由 EnterScene 应答与看门狗裁决(现有守卫,语义不变)
 		kSkipStaleRelease,    // 缓存 > 期望:实体已采纳回滚(E+2)或已在更新的一代重新载入,这是一条迟到的旧释放
 		kSkipAheadOfHolder,   // 缓存 < 期望(两者都非 0):生产上构造不出(标记 epoch 就是缓存值,缓存只增不减),只在

@@ -275,6 +275,12 @@ func TestGmSanctionOutcomes(t *testing.T) {
 	if resp.GetErrorMessage() != nil || resp.GetCreated() || resp.GetSeq() != 9 || resp.GetState() != inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_APPLIED {
 		t.Errorf("DUPLICATE 应返回原 seq 与当前状态: %+v", resp)
 	}
+	// 处罚已删除的角色:入箱回终局的业务码,GM 看到「角色已注销」,不再是让人一直重试的「归属已过期」。
+	store = &fakeSanctionStore{result: inbox.EnqueueResult{Code: constants.ErrRoleRemoved}}
+	resp = GmSanctionPlayer(context.Background(), newDeps(t, store, &audits), validRequest(), "p")
+	if resp.GetErrorMessage().GetId() != constants.ErrRoleRemoved || serverbase.TipVerdict(constants.ErrRoleRemoved) == serverbase.VerdictFault {
+		t.Errorf("已删除的角色应回非故障的 kPlayerInboxRoleRemoved: %+v", resp)
+	}
 }
 
 // 规格 §3.4:处罚被冻结的角色、自愈读不到目录都是确定没写,不能回故障码:排空证明会被打成 Hold。真正的存储故障照旧。

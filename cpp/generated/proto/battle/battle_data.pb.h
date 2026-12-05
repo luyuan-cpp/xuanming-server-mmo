@@ -3195,6 +3195,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED JianghuDuelBattleContext final : pu
     kRoundLimitOverrideFieldNumber = 11,
     kSideAGuildIdFieldNumber = 7,
     kSideBGuildIdFieldNumber = 9,
+    kChallengerCaptainOwnerRevisionFieldNumber = 13,
+    kTargetCaptainOwnerRevisionFieldNumber = 14,
     kTeamSizeFieldNumber = 12,
   };
   // string challenger_captain_name = 4;
@@ -3327,6 +3329,26 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED JianghuDuelBattleContext final : pu
   void _internal_set_side_b_guild_id(::uint64_t value);
 
   public:
+  // uint64 challenger_captain_owner_revision = 13;
+  void clear_challenger_captain_owner_revision() ;
+  [[nodiscard]] ::uint64_t challenger_captain_owner_revision() const;
+  void set_challenger_captain_owner_revision(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_challenger_captain_owner_revision() const;
+  void _internal_set_challenger_captain_owner_revision(::uint64_t value);
+
+  public:
+  // uint64 target_captain_owner_revision = 14;
+  void clear_target_captain_owner_revision() ;
+  [[nodiscard]] ::uint64_t target_captain_owner_revision() const;
+  void set_target_captain_owner_revision(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_target_captain_owner_revision() const;
+  void _internal_set_target_captain_owner_revision(::uint64_t value);
+
+  public:
   // uint32 team_size = 12;
   void clear_team_size() ;
   [[nodiscard]] ::uint32_t team_size() const;
@@ -3341,7 +3363,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED JianghuDuelBattleContext final : pu
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 12,
+      ::google::protobuf::internal::TcParseTable<4, 14,
                           0, 117,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -3381,6 +3403,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED JianghuDuelBattleContext final : pu
     ::uint32_t round_limit_override_;
     ::uint64_t side_a_guild_id_;
     ::uint64_t side_b_guild_id_;
+    ::uint64_t challenger_captain_owner_revision_;
+    ::uint64_t target_captain_owner_revision_;
     ::uint32_t team_size_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -31272,7 +31296,7 @@ inline void JianghuDuelBattleContext::_internal_set_round_limit_override(::uint3
 inline void JianghuDuelBattleContext::clear_team_size() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.team_size_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline ::uint32_t JianghuDuelBattleContext::team_size() const {
   // @@protoc_insertion_point(field_get:JianghuDuelBattleContext.team_size)
@@ -31280,7 +31304,7 @@ inline ::uint32_t JianghuDuelBattleContext::team_size() const {
 }
 inline void JianghuDuelBattleContext::set_team_size(::uint32_t value) {
   _internal_set_team_size(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:JianghuDuelBattleContext.team_size)
 }
 inline ::uint32_t JianghuDuelBattleContext::_internal_team_size() const {
@@ -31290,6 +31314,54 @@ inline ::uint32_t JianghuDuelBattleContext::_internal_team_size() const {
 inline void JianghuDuelBattleContext::_internal_set_team_size(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.team_size_ = value;
+}
+
+// uint64 challenger_captain_owner_revision = 13;
+inline void JianghuDuelBattleContext::clear_challenger_captain_owner_revision() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.challenger_captain_owner_revision_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+}
+inline ::uint64_t JianghuDuelBattleContext::challenger_captain_owner_revision() const {
+  // @@protoc_insertion_point(field_get:JianghuDuelBattleContext.challenger_captain_owner_revision)
+  return _internal_challenger_captain_owner_revision();
+}
+inline void JianghuDuelBattleContext::set_challenger_captain_owner_revision(::uint64_t value) {
+  _internal_set_challenger_captain_owner_revision(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  // @@protoc_insertion_point(field_set:JianghuDuelBattleContext.challenger_captain_owner_revision)
+}
+inline ::uint64_t JianghuDuelBattleContext::_internal_challenger_captain_owner_revision() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.challenger_captain_owner_revision_;
+}
+inline void JianghuDuelBattleContext::_internal_set_challenger_captain_owner_revision(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.challenger_captain_owner_revision_ = value;
+}
+
+// uint64 target_captain_owner_revision = 14;
+inline void JianghuDuelBattleContext::clear_target_captain_owner_revision() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.target_captain_owner_revision_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+}
+inline ::uint64_t JianghuDuelBattleContext::target_captain_owner_revision() const {
+  // @@protoc_insertion_point(field_get:JianghuDuelBattleContext.target_captain_owner_revision)
+  return _internal_target_captain_owner_revision();
+}
+inline void JianghuDuelBattleContext::set_target_captain_owner_revision(::uint64_t value) {
+  _internal_set_target_captain_owner_revision(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  // @@protoc_insertion_point(field_set:JianghuDuelBattleContext.target_captain_owner_revision)
+}
+inline ::uint64_t JianghuDuelBattleContext::_internal_target_captain_owner_revision() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.target_captain_owner_revision_;
+}
+inline void JianghuDuelBattleContext::_internal_set_target_captain_owner_revision(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.target_captain_owner_revision_ = value;
 }
 
 // -------------------------------------------------------------------

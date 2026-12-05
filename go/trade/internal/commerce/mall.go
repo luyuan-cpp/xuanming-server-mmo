@@ -425,7 +425,7 @@ func (m *Mall) acceptRevised(ctx context.Context, in mallIntent, paymentRevision
 					}
 				case paymentRevision == 0:
 					// 尚无任何资产op：先持久原意图的退款结局，再回报商城，另一副本不能改发给当前新主。
-					w.Stage, r.Status = "official_refund", 8
+					w.Stage, r.Status = stageOfficialRefund, RefundPending
 				default:
 					// 修订过的付款不走退款(订单状态已归扣回流程管):转人工。
 					markManual(r, w, manualReasonOwnerChanged, "官方订单的买家角色已换主,付款修订号 "+strconv.FormatUint(uint64(paymentRevision), 10), now)

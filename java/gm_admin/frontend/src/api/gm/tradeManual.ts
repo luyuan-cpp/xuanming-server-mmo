@@ -3,14 +3,15 @@ import type { GmAuditEntry } from '/@/api/gm/console';
 
 const requestOptions = { errorMessageMode: 'none', successMessageMode: 'none' } as const;
 
-/** 交易人工处置能做的六种动作(go/trade/internal/commerce.ManualAction)。 */
+/** 交易人工处置能做的七种动作(go/trade/internal/commerce.ManualAction)。 */
 export const TRADE_MANUAL_ACTIONS = [
   { value: 'resume', label: '恢复(回到转人工前的阶段重新判定)' },
   { value: 'reissue', label: '补发(没到账的最终发放腿各补一条)' },
-  { value: 'refund', label: '退回(托管资产原样退给扣出它的人)' },
+  { value: 'refund', label: '退回(托管资产原样退给扣出它的人;官方订单是判定不交付、由商城退原款)' },
   { value: 'partial', label: '部分认定(逐腿写明缺口)' },
   { value: 'redirect', label: '改绑(把一方改到原账号名下另一角色)' },
   { value: 'void-auction', label: '作废拍卖(拍品与出价一起退回)' },
+  { value: 'close-as-is', label: '就地结案(仅官方订单:不再发任何腿,按腿的结局结案)' },
 ] as const;
 
 export type TradeManualAction = (typeof TRADE_MANUAL_ACTIONS)[number]['value'];

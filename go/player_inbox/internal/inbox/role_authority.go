@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"strings"
 
 	base "proto/common/base"
@@ -18,11 +19,16 @@ import (
 
 var ErrOriginalRole = errors.New("inbox: 原角色身份缺失、已换主或冻结")
 
+// ErrRoleRemoved:角色已删除,本库护栏副本是墓碑(docs/design/account-deletion.md §6.1)。墓碑不可逆,是终局;
+// 冻结、换主只是「这一次核不过」,两者要分开(同 mail 的 ErrRecipientDeleted、trade 的 RoleAuthority.Ownership)。
+// 它包着 ErrOriginalRole:只认后者的调用方(消费、运维、Battle 结算)照旧按「角色核不过」处理,行为不变;入箱单独认它(Store.resultForRemovedRole)。
+var ErrRoleRemoved = fmt.Errorf("%w: 角色已删除", ErrOriginalRole)
+
 // RoleAuthority 隔离角色护栏依赖(docs/design/horizontal-scale-logical-db.md §3)。原件由首次新入箱捕获，历史条目只核验、不补写。
 type RoleAuthority interface {
 	// RunTx 跑一次 action;action 回 *rolefence.StaleError 时读权威状态写入副本,再跑一次。action 自己开事务,RPC 只发生在两次之间。
 	RunTx(ctx context.Context, action func() error) error
-	// LockCurrent 锁本库副本,回当前归属。成功后持有到提交。副本判不了回 *rolefence.StaleError,冻结或已删除回 ErrOriginalRole。
+	// LockCurrent 锁本库副本,回当前归属。成功后持有到提交。副本判不了回 *rolefence.StaleError,冻结回 ErrOriginalRole,已删除回 ErrRoleRemoved。
 	LockCurrent(ctx context.Context, tx *sql.Tx, player uint64) (*dspb.AccountRoleOwnership, error)
 	// VerifyAdmission 在事务外向目录核完整入场原件,事务里不调 RPC。
 	VerifyAdmission(ctx context.Context, admission *base.RoleAdmissionIdentity) error
@@ -92,11 +98,15 @@ func (s *FenceRoleAuthority) LockCurrent(ctx context.Context, tx *sql.Tx, player
 	if s == nil || tx == nil || player == 0 {
 		return nil, ErrOriginalRole
 	}
-	fences, err := rolefence.LockAll(ctx, tx, rolefence.Expect{PlayerID: player, Reject: ErrOriginalRole})
-	if err != nil {
+	// 单名角色的 LockAll 就是 Lock + Check;拆开是为了在 Check 之前认出墓碑。墓碑之后不会再有版本更大的非墓碑状态,
+	// 本库副本见到它就是终局,不必先自愈。缺行、冻结照旧由 Check 回 *rolefence.StaleError,RunTx 读权威状态后重跑,重跑时再认墓碑。
+	fence, err := rolefence.Lock(ctx, tx, player)
+	if err == nil && fence.Account == "" {
+		return nil, ErrRoleRemoved
+	}
+	if err = rolefence.Check(fence, err, rolefence.Expect{PlayerID: player, Reject: ErrOriginalRole}); err != nil {
 		return nil, err
 	}
-	fence := fences[player]
 	return &dspb.AccountRoleOwnership{Account: fence.Account, OwnerRevision: fence.OwnerRevision, Role: &base.AccountSimplePlayer{PlayerId: player}}, nil
 }
 

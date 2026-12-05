@@ -15,6 +15,7 @@
 #include "player/system/enter_fence.h"
 #include "player/system/player_lifecycle.h"
 #include "player/system/player_ownership_metrics.h"
+#include "player/system/player_store_claim_stats.h"
 #include "player/system/release_fence.h"
 #include "player/system/save_seq.h"
 #include "thread_context/ecs_context.h"
@@ -161,6 +162,34 @@ TEST(PlayerOwnershipMetrics, PlayerStoreRefusedResultsArePinnedAndExported)
 	const auto after = RenderAll();
 	EXPECT_EQ(SampleValue(after, tooLarge), tooLargeBefore + 1);
 	EXPECT_EQ(SampleValue(after, invalid), invalidBefore);
+}
+
+// 认领时存盘序号下限的两个计数(player_store_claim_stats;player-save-direct-commit.md §3.1)。名字是日志标签加前缀 scene_、后缀 _total,
+// 告警(deploy/k8s/player-store-alerts.yaml 的 ScenePlayerStoreClaimFloorIgnored)按名字选取,改名会让告警静默失效,所以钉死;
+// 两项都启动即以 0 导出(increase 才抓得到第一次),各自加一只动自己那一条。
+TEST(PlayerOwnershipMetrics, PlayerStoreClaimSaveSeqFloorCountersAreExported)
+{
+	const std::string carried = "scene_player_store_claim_save_seq_floor_total";
+	const std::string ignored = "scene_player_store_claim_save_seq_floor_ignored_total";
+	const auto before = RenderAll();
+	EXPECT_NE(before.find("# TYPE " + carried + " counter\n"), std::string::npos);
+	EXPECT_NE(before.find("# TYPE " + ignored + " counter\n"), std::string::npos);
+	const uint64_t carriedBefore = SampleValue(before, carried);
+	const uint64_t ignoredBefore = SampleValue(before, ignored);
+	ASSERT_NE(carriedBefore, UINT64_MAX);
+	ASSERT_NE(ignoredBefore, UINT64_MAX);
+	EXPECT_EQ(carriedBefore, player_store_claim_stats::ReadSaveSeqFloorCarried());
+	EXPECT_EQ(ignoredBefore, player_store_claim_stats::ReadSaveSeqFloorIgnored());
+
+	player_store_claim_stats::IncSaveSeqFloorIgnored();
+	const auto afterIgnored = RenderAll();
+	EXPECT_EQ(SampleValue(afterIgnored, carried), carriedBefore);
+	EXPECT_EQ(SampleValue(afterIgnored, ignored), ignoredBefore + 1);
+
+	player_store_claim_stats::IncSaveSeqFloorCarried();
+	const auto afterCarried = RenderAll();
+	EXPECT_EQ(SampleValue(afterCarried, carried), carriedBefore + 1);
+	EXPECT_EQ(SampleValue(afterCarried, ignored), ignoredBefore + 1);
 }
 
 // 2026-11-27 起退出收尾、断线保留、托管落点看护、两道归属栅栏、存盘发号异常与持久 schema 拒写也经 /metrics 导出。

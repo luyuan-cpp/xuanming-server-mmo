@@ -3,22 +3,24 @@
 package inbox
 
 import (
+	"bytes"
 	"testing"
 	"time"
 
+	"google.golang.org/protobuf/proto"
 	inboxpb "proto/player_inbox"
 	rfpb "proto/role_fence"
 	"shared/rolefence"
 	"shared/serviceauth"
 )
 
-// 删角收尾(docs/design/account-deletion.md §6.2):他的条目与流行删掉,运维审计留着,别人的一行不动。
-// 第二次调用没有可删的行,照样成功、什么都不变。
-func TestIntegrationInboxPurgeRemovedRoleDeletesItemsAndStreamsKeepsAudit(t *testing.T) {
+// 删角收尾(docs/design/account-deletion.md §6.2):他的流行删掉;条目行去标识后留作永久收据(唯一键、seq、摘要、终态不变,
+// 载荷、操作者、备注、原账号清空);运维审计留着;别人的一行不动。第二次调用照样成功、什么都不变。
+func TestIntegrationInboxPurgeRemovedRoleDeidentifiesItemsDeletesStreamsKeepsAudit(t *testing.T) {
 	e := openIntegration(t)
 	const removed, other = uint64(8301), uint64(8302)
 	items := []EnqueueResult{e.mustEnqueue(t, removed, 1), e.mustEnqueue(t, removed, 2)}
-	e.mustEnqueue(t, other, 1)
+	otherSeq := e.mustEnqueue(t, other, 1).Seq
 	// 删角前挂起判定挡住未终结的条目:走到清理时条目都已终结。
 	for _, item := range items {
 		if _, err := e.store.Void(itCtx(t), VoidParams{PlayerID: removed, Domain: gmDomain, Seq: item.Seq, Reason: inboxpb.PlayerInboxVoidReason_PLAYER_INBOX_VOID_CANCELLED, Operator: "fixture"}, nil); err != nil {
@@ -37,7 +39,11 @@ func TestIntegrationInboxPurgeRemovedRoleDeletesItemsAndStreamsKeepsAudit(t *tes
 	if audits == 0 {
 		t.Fatal("入箱与作废都该留下审计")
 	}
-	otherItems, otherStreams, otherAudits := count(itemTable, other), count(streamTable, other), count(auditTable, other)
+	before := make([]*inboxpb.PlayerInboxItemRow, len(items))
+	for i, item := range items {
+		before[i] = e.item(t, removed, item.Seq)
+	}
+	otherItem, otherItems, otherStreams, otherAudits := e.item(t, other, otherSeq), count(itemTable, other), count(streamTable, other), count(auditTable, other)
 
 	server, err := rolefence.NewParticipantServer(e.db, RolePending, RolePurge, inboxFenceCoordinatorSecret)
 	if err != nil {
@@ -53,8 +59,21 @@ func TestIntegrationInboxPurgeRemovedRoleDeletesItemsAndStreamsKeepsAudit(t *tes
 		if err != nil || out.GetRetry() {
 			t.Fatalf("第 %d 次清理应成功: %+v %v", round, out, err)
 		}
-		if got := count(itemTable, removed); got != 0 {
-			t.Fatalf("第 %d 次清理之后还剩 %d 条条目", round, got)
+		if got := count(itemTable, removed); got != len(items) {
+			t.Fatalf("第 %d 次清理之后条目收据应原数保留: %d", round, got)
+		}
+		for i, item := range items {
+			kept, was := e.item(t, removed, item.Seq), before[i]
+			if kept == nil || kept.ProducerKind != was.ProducerKind || kept.RequestId != was.RequestId || kept.State != was.State ||
+				kept.MsgType != was.MsgType || kept.IssuedAtMs != was.IssuedAtMs || !bytes.Equal(kept.ContentSha256, was.ContentSha256) {
+				t.Fatalf("第 %d 次清理改了收据的唯一键、摘要或终态: %+v -> %+v", round, was, kept)
+			}
+			if len(kept.Payload) != 0 || kept.OperatorName != "" || kept.Note != "" || kept.OwnerAccount != "" {
+				t.Fatalf("第 %d 次清理之后条目仍带个人内容: %+v", round, kept)
+			}
+			if kept.UpdatedMs != was.UpdatedMs {
+				t.Fatalf("去标识不改 updated_ms,免得对账把旧行重新读进窗口: %d -> %d", was.UpdatedMs, kept.UpdatedMs)
+			}
 		}
 		if got := count(streamTable, removed); got != 0 {
 			t.Fatalf("第 %d 次清理之后还剩 %d 条流行", round, got)
@@ -64,6 +83,9 @@ func TestIntegrationInboxPurgeRemovedRoleDeletesItemsAndStreamsKeepsAudit(t *tes
 		}
 		if count(itemTable, other) != otherItems || count(streamTable, other) != otherStreams || count(auditTable, other) != otherAudits {
 			t.Fatal("别人的条目、流行、审计被动了")
+		}
+		if !proto.Equal(otherItem, e.item(t, other, otherSeq)) {
+			t.Fatal("别人的条目内容被动了")
 		}
 	}
 }

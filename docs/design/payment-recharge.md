@@ -1026,6 +1026,15 @@ trade(`go/trade/internal/commerce/official_reversal.go`)把修订号记在合同
 回执 `POST /internal/reversals/receipt` 按 (订单, 修订号) 幂等,只有最新修订号的回执推进订单。
 已转人工的合同只记新修订号,不自动重开。
 
+官方订单人工单的处置(2026-12-04,数据覆写审计 r2 第 5 轮,未编译;完整分析见 [jubaozhai-market.md](jubaozhai-market.md) §15.7.2):
+
+- 交付结局只由 trade 的合同定。商城的人工动作只剩 `RETRY_DELIVERY`(把交付待办交还 trade 重新回执)、`RETRY_REVERSAL`、`MARK_REVERSED`、`MARK_DELIVERED`(只核销偶数修订号的扣回人工单);原来不问 trade 就建退款的 `CREATE_REFUND` 已删。退款待办只在 trade 回执 REFUND_PENDING 时建。
+- trade 对官方合同放开人工 `refund`:修订号为 0、没有腿部分到账、全部腿已有结局且发放没到账时,合同进 `official_refund`,不加腿。修订号大于 0 的不走退款,按上表的扣回或补发处置。
+- 等退款的 `official_refund` 合同是引擎不推进的停靠态,只有付款修订能把它拉回(上表「没发过就被撤销」那一行照旧成立)。
+- 已交付之后买家角色换主、渠道再撤销付款,合同按身份核对不过转人工。trade 不会向新主人扣回(资产随角色卖给了新主人,扣回会扣到无关的人),也不再算新主人的挂起。
+- 扣不回、发不了的官方合同用人工动作 `close-as-is` 就地结案(2026-12-05,未编译;[jubaozhai-market.md](jubaozhai-market.md) §15.7.3):不发任何腿,按腿已有的结局结案。买家持有与付款结论对得上的结成正常终局(回执 `DELIVERED` / `REVERSED`);对不上的结成核销终局 `official_written_off`,trade 对这张订单的回执一律 `MANUAL`,商城在扣回人工单上用 `MARK_REVERSED`(付款已撤销)或 `MARK_DELIVERED`(撤销已撤回且买家持有发放)结单,并按渠道拒付流程处置原账号。「扣不到(已用掉)转人工」的合同也走这条出口,否则买家的角色永远卖不掉、删不掉。核销只是当前修订号下的结论,付款再被修订时照常重开。
+- 商城还缺的一个动作(Java TODO):撤销已撤回、买家却没拿到发放也发不了的订单,核销后应当退款,商城的扣回人工单现在只有 `MARK_DELIVERED`;补上「转退款」动作之前按线下退款处理,不要标已交付。
+
 为什么扣不到就转人工而不是记欠款:游戏里没有货币欠款这个概念,加一个会牵动所有扣费路径;撤销本身罕见,先让人处理。
 
 ### 22.7 货币发放与退款

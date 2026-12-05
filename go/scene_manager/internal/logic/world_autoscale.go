@@ -556,7 +556,7 @@ func beginDrainWorldChannel(ctx context.Context, svcCtx *svc.ServiceContext, zon
 
 	// 第一次 DestroyScene:C++ 侧发现还有人就只改派、不销毁实体,
 	// 由 sweep 在后续 tick 收敛。
-	drainOrDestroyChannel(ctx, svcCtx, zoneID, confID, victim.sceneID64)
+	drainOrDestroyChannel(ctx, svcCtx, zoneID, confID, victim.sceneID64, newChannelOwnerGoneRound(svcCtx, zoneID))
 	return true
 }
 
@@ -565,6 +565,9 @@ func beginDrainWorldChannel(ctx context.Context, svcCtx *svc.ServiceContext, zon
 // 每拍重新观察真实状态(人数),而不是记"我做到第几步了"。C++ 的
 // DestroyScene 是幂等的:还有人就改派,没人就真销毁。
 func sweepDrainingWorldChannels(ctx context.Context, svcCtx *svc.ServiceContext, zoneID uint32) {
+	// 「属主已死」的收尾之前向 etcd 复核(world_channel_owner_gone.go)。没放行的节点本拍记住:
+	// 它名下还有别的排空频道时不再各等一次读。
+	ownerGone := newChannelOwnerGoneRound(svcCtx, zoneID)
 	for _, confID := range worldConfIds() {
 		members, err := svcCtx.Redis.Smembers(worldDrainingSetKey(zoneID, confID))
 		if err != nil || len(members) == 0 {
@@ -576,7 +579,7 @@ func sweepDrainingWorldChannels(ctx context.Context, svcCtx *svc.ServiceContext,
 				svcCtx.Redis.Srem(worldDrainingSetKey(zoneID, confID), m)
 				continue
 			}
-			drainOrDestroyChannel(ctx, svcCtx, zoneID, confID, sceneID)
+			drainOrDestroyChannel(ctx, svcCtx, zoneID, confID, sceneID, ownerGone)
 		}
 	}
 }
@@ -585,7 +588,10 @@ func sweepDrainingWorldChannels(ctx context.Context, svcCtx *svc.ServiceContext,
 //
 // 属主或人数读不到时本拍什么都不做:频道还在排空集合里,下一拍 sweep 重来。读错当「映射已没」
 // 会跳过 C++ DestroyScene 直接收尾,实体留在节点上;读错当「0 人」会在还有人时收尾。
-func drainOrDestroyChannel(ctx context.Context, svcCtx *svc.ServiceContext, zoneID uint32, confID uint64, sceneID uint64) {
+//
+// ownerGone 是本拍的 etcd 复核(只在「属主已死」那一支用,见该分支的注释)。
+func drainOrDestroyChannel(ctx context.Context, svcCtx *svc.ServiceContext, zoneID uint32, confID uint64, sceneID uint64,
+	ownerGone *channelOwnerGoneRound) {
 	nodeID, err := svcCtx.Redis.Get(sceneNodeKey(zoneID, sceneID))
 	if err != nil {
 		noteReadUnknown(zoneID, readUnknownSiteAutoscaleDrain, fmt.Sprintf("owner of draining scene %d", sceneID), err)
@@ -610,6 +616,14 @@ func drainOrDestroyChannel(ctx context.Context, svcCtx *svc.ServiceContext, zone
 		// 存盘(SavePlayer)。收尾删映射、成员集合与名额记录,属于「销毁」一类,与死节点收尾、孤儿清理同受屏障约束
 		// (reentry_barrier.go 顶部)。屏障未到本拍什么都不做,频道留在排空集合,下一拍 sweep 再来。
 		if reentryBarrierBlocks(svcCtx, zoneID, nodeID, barrierSiteAutoscaleDrain) {
+			return
+		}
+		// etcd 复核(2026-12-05,world_channel_owner_gone.go):这一支不发 DestroyScene、不等人走光就删映射与成员集合,
+		// 只在属主真的没了时才对。「不在负载集」不是正面证据 —— 负载集由领导者按自己的镜像增删,镜像停住时一个
+		// 失租后重新注册的活节点会一直留在外面;那时走这一支,它上面还没搬走的玩家就被留在一个没有任何 Redis
+		// 状态、也没人来拆的实体里。在册或读不到:本拍什么都不做,频道留在排空集合;领导者的视图恢复后按活属主
+		// 那一支继续排空(发 DestroyScene、等人走光再收尾)。
+		if !ownerGone.confirmed(ctx, nodeID) {
 			return
 		}
 		logx.Infof("[WorldAutoscale] draining channel %d: node %s is gone, cleaning up state",

@@ -600,7 +600,7 @@ J-O1至J-O4已由负责人明确采用设计默认值且允许配置：公示48�
 
 **状态**：已落码，未生成协议、未编译、未测试，待 Gemini 验证。实现在：
 
-- `go/trade/internal/commerce/manual.go`（入口、锁序、留痕、show）与 `manual_plan.go`（六种动作的判定，纯函数）；
+- `go/trade/internal/commerce/manual.go`（入口、锁序、留痕、show）与 `manual_plan.go`（六种动作的判定，纯函数；2026-12-05 加了第七种 `close-as-is`，判定在 `official_reversal.go`，见 §15.7.3）；
 - `tick_isolation.go`（换主当场转人工）、`role_authority.go`（归属判定）；
 - `market.go` 与 `schedule.go`（子单转人工不再连带母单，子单收尾唤醒两张母单）、`engine.go`（`marketRemainder`）；
 - 管理 RPC `TradeAdmin.ListManualContracts` / `ResolveManualContract`（`proto/trade/trade_admin.proto`，入口 `go/trade/internal/logic/manual_contract_ops.go`）；
@@ -751,7 +751,7 @@ J-O1至J-O4已由负责人明确采用设计默认值且允许配置：公示48�
 **仍不做的**：
 
 - 审批流（两人复核）：请求里的第二个名字证明不了身份，要有后台的登录身份才有意义；等有管理后台时在入口里接，判定不用改。
-- 官方商城、人民币寄售：它们的人工处理要和商城订单一起改，商城记的 MANUAL 不会因为交易侧补发自动变成已交付，不在这个工具。人民币寄售在交易侧处理完之后，由商城的收敛交付（`RETRY_DELIVERY`，§16.1）让交易按合同现状重新回执。
+- 官方商城、人民币寄售：商城记的 MANUAL 不会因为交易侧补发自动变成已交付。两类都是交易侧先把合同推出人工，再由商城的收敛交付（`RETRY_DELIVERY`）让交易按合同现状重新回执：人民币寄售见 §16.1，官方订单见 §15.7.2（2026-12-04 起本工具对官方合同放开 `resume` / `reissue` / `refund`，改绑仍不做）。
 
 **回归测试**（都没有运行）：
 
@@ -771,6 +771,114 @@ J-O1至J-O4已由负责人明确采用设计默认值且允许配置：公示48�
   - 作废拍卖期间引擎推迟持有出价不影响版本;出价被引用时不能单退,接受之前转人工的可以退;
   - 部分成交母单只退剩余,子单推进不碰母单;子单转人工时母单照常撤单、收尾。
 - 真库 `tick_isolation_db_test.go`:原「角色换主按分钟级推迟」改成「角色被冻结按分钟级推迟」(换主改由 `manual_db_test.go` 覆盖)。
+
+#### 15.7.2 2026-12-04 官方订单交付人工单：结局只由交易的合同定（数据覆写审计 r2 第 5 轮，未编译、未运行）
+
+**查到的问题**（三条，前一条是交接单留的线索，后两条是顺着它查出来的）：
+
+1. 商城给官方订单的人工单留了两个不问交易的结论：`CREATE_REFUND`（直接建退款待办）和没有扣回待办时的 `MARK_DELIVERED`（直接标已交付）。交付有没有到账的证据在交易的 kind 1 合同里，商城只知道「交易回过 MANUAL」。按 `CREATE_REFUND` 退了款，交易那张合同还在人工，之后有人 `resume` 它，发放腿照发：退款加发货。反过来 `MARK_DELIVERED` 时发放其实被拒：收了钱没发货。两次都要人工操作，按运维误用计，级别低，但两边没有任何互锁。
+2. 等退款的官方合同（阶段 `official_refund`、状态 8）在引擎的到期集合里，`advance` 对它照做原归属身份核对。买家角色在受理之前已经换主，或发放被拒之后原主把角色卖掉、删掉（这类合同按设计不挡过户），核对不过就按 `owner_changed` 转人工。官方合同不能改绑，转人工之后没有任何动作可用，永远停在人工；它又按 `buyer_player_id` 算进角色的挂起全集，**现在这位主人的角色从此不能出售、过户、删除**；回给商城的结论也从 REFUND_PENDING 变成 MANUAL，原款退不出去。
+3. 已交付的官方订单，角色卖掉之后渠道才撤销付款：付款修订把合同拉回推进，身份核对不过转人工，同样没有动作可结案，新主人的角色同样被卡死。资产面是安全的（不会向新主人扣回或补发），坏的是角色被一张不属于他的合同绑住。
+
+**定下的做法**（五条，前两条是原则）：
+
+1. **交付结局只由交易的合同说了算，商城只跟随。** 商城不再有单方面的「已交付」「退款」结论：
+   - 删掉 `CREATE_REFUND`；`MARK_DELIVERED` 只用来核销偶数修订号（撤销被撤回、应当重新发放）的扣回人工单。
+   - 官方订单新增 `RETRY_DELIVERY`（收敛交付，与人民币寄售 §16.1 同一做法）：要求没有扣回待办、交付待办是 MANUAL、绑定的付款仍 PAID；删掉 MANUAL 回执、交付待办回 PENDING、订单 7→1，下一轮由交易按合同现状重新回执（DELIVERED / REFUND_PENDING / 仍是 MANUAL）。退款待办只在交易回 REFUND_PENDING 时由回执路径建。
+2. **交易给官方合同放开人工 `refund`**（`planOfficialRefund`）：判定这张订单不交付。条件是付款没被渠道修订（修订号 0）、没有腿部分到账、全部腿已有结局且发放没有到账；合同进 `official_refund`（状态 8），**不加任何资产腿**。发放已到账的用 `resume` 按已交付结案，扣回或补发没到账的用 `reissue`。
+3. **`official_refund` 是停靠态，引擎不推进它**（`Engine.step` 对它只调 `parkOfficialRefund`，按 1 小时兜底复查重排，不改版本）。它零新增资产腿，只有付款修订能把它拉回推进（`applyPaymentRevision` 改阶段并立即到期）。不交给 `advance`，就不会因为换主、删角被转人工。
+4. **绑定在前任主人身份上的官方合同不算现任主人的挂起**（`officialContractOfFormerOwner`）。判据：合同记了原身份，且目录现状的账号或修订号已经不是它（`owner_revision` 只增不减，目录修订号更小、原身份缺失都不算例外）。理由：`advance` 发任何腿之前先核原身份，核不过只转人工，这张合同永远不会再向这个角色发腿；真还在途的指令仍由 `trade_asset_op` 那一条挡住。停靠的 `official_refund`（状态 8）原本就是例外，保留。
+5. **官方合同的 `refund` 不要求先改绑**（`roleChangeBlocker`）。别的合同要先 `redirect` 是因为退回腿得发给现在的主人；官方合同的 `refund` 不发腿，买家已换主、已删除时也能做。换主的官方合同会加腿的动作一律拒绝（12-05 起另有一条同样不发腿的出口 `close-as-is`，见 §15.7.3）。
+
+**运维顺序**：先在交易用 `commercefix` 把合同推出人工（发放已到账 `resume`；判定不交付 `refund`；扣回或补发没到账 `reissue`），再在商城对这张订单做 `RETRY_DELIVERY`。顺序反了无害：合同仍在人工，交易只会再回一次 MANUAL。
+
+**没选的做法**：
+
+- 在 `owner_changed` 的隔离路径里对官方合同自动收口（发放已到账直接结案、修订号 0 且没发过直接转退款）：能少一次人工，但给失败路径加判定逻辑，而这条路径本来就该只做「停下来留证据」；可达面又极小。不做。
+- 把 `official_refund` 改成终态状态码：`Due`、挂起全集、商城回执、人民币寄售的 `rmb_refunding`（也用状态 8，要靠 `Due` 推进退回腿）都要跟着改，波及面大于收益。不做，按阶段名停靠。
+- 商城保留一个「强制结单」出口：等于把第 1 条删掉的单方面结论换个名字留下。不做。
+
+**代价与已知边界**：
+
+- 合同数据坏到交易侧解不开时，商城没有单方面结单的出口，要先修交易的合同数据（隔离手册 §4.2）。
+- 上面第 3 类（已交付后角色换主、再被渠道撤销）以及受理时修订号已大于 0 且已换主的官方合同（`acceptRevised` 直接建人工合同）：12-04 只做到「角色不再被卡」，合同留在交易的人工队列里当墓碑。**12-05 已补**：人工动作 `close-as-is`（就地结案），见 §15.7.3。
+- 停靠的 `official_refund` 合同名下被拒的发放指令不会被标成业务已消费，这些指令行不进清理，是慢速的存储泄漏，不影响资产。**12-05 已补**，见 §15.7.3 第 6 条。
+- Java 版仓库与之对齐**记 TODO**（`PARITY.md`）。
+
+**改动文件**：
+
+- 商城：`java/mall_game/src/main/java/com/game/mall/ManualAdminStore.java`、`ManualAdminApi.java`；后台前端 `java/gm_admin/frontend/src/api/gm/ops.ts`。
+- 交易：`go/trade/internal/commerce/engine.go`（常量 `RefundPending`）、`official_reversal.go`（`stageOfficialRefund`、`parkOfficialRefund`、`planOfficialRefund`）、`tick_isolation.go`（停靠）、`manual_plan.go`（`roleChangeBlocker`、官方 `refund` 分流）、`manual.go`、`role_authority.go`（挂起全集例外）、`mall.go`、`schedule.go`。
+
+**回归测试**（都没有运行）：
+
+- 商城 `ManualAdminStoreTest`：官方交付转人工后只按交易回执收敛，商城不单方面标已交付或建退款。
+- 单测 `manual_test.go`：`TestRefundRefusals` 的四条官方订单拒绝用例；`TestOfficialRefundParksTheContractWithoutLegs`（发放被拒、从没发过、买家已换主、已换主且被拒、买家已删，都进 `official_refund` 且不加腿）；`TestOfficialContractWithChangedBuyerRejectsLegAddingActions`（12-05 由 `TestOfficialContractWithChangedBuyerAllowsOnlyRefund` 改名：出口不再只有 `refund` 一条）。
+- 真库 `manual_db_test.go`：`TestRealDBOfficialRefundOfFormerOwnerStaysParked`（引擎只停靠、版本不变、不在到期集合）、`TestRealDBPaymentRevisionReopensParkedOfficialRefund`（付款修订把停靠的合同拉回并走扣回）、`TestRealDBOfficialManualRefundForChangedBuyer`。
+- 真库 `role_fence_tidb_test.go`：`TestTiDBOfficialContractOfFormerOwnerDoesNotBlockFreeze`（过户与删角放行、六种不满足判据的变体仍被挡、在途指令仍挡）与判据表测 `TestOfficialContractOfFormerOwner`。
+
+#### 15.7.3 2026-12-05 官方合同的就地结案 `close-as-is` 与指令行标消费（r2-mall#2 的两处残余，未编译、未运行）
+
+**还剩的问题**（§15.7.2 留的两条 TODO，加上落码时顺着查出的一条）：
+
+1. 转人工的官方合同只有会加腿的动作（`resume` / `reissue`）和修订号为 0 时的 `refund`。下面三类合同一个动作都做不了，永远停在人工：
+   - 付款被渠道撤销，发放已经被玩家用掉，扣回腿被拒（`payment_reversal_failed`）。再 `reissue` 多少次也扣不到。
+   - 买家角色已换主或已删，而付款修订号大于 0。扣回和补发都要向这个角色发腿，发出去就落到无关的人身上，`refund` 又只管修订号 0。
+   - 人工动作加了一条腿、还没发出去就又转了人工。别的动作见到「加了没发出」的腿一律拒绝。
+2. 第一类合同的买家仍是原主，这张合同照常算进他的挂起全集：**他的角色从此不能出售、过户，也删不掉（账号真注销被卡住）**。这是比墓碑更重的后果，所以出口不能只开给换主的合同。
+3. `official_refund` 停靠时、人工动作把合同直接存成终局时，名下的资产指令行没人标「业务已消费」。清理只删标过的终态行，这些行一直留在 `trade_asset_op` 里。
+
+**做法**：
+
+1. 新增人工动作 **`close-as-is`（就地结案）**：不发任何腿，按腿已有的结局把合同结掉。只用于官方订单（kind 1）；别的合同有托管，就地结案会把托管的资产留在合同里。
+2. **终局只看两件事实**：买家现在是否持有发放（按已发出的腿的结局算，`officialHeldBy`），付款现在是否有效（`PaymentRevoked`）。运维不选终局，选不错：
+
+   | 买家持有发放 | 付款有效 | 结成 | 对商城的回执 |
+   |---|---|---|---|
+   | 是 | 是 | `done` / Settled（正常已交付） | DELIVERED |
+   | 否 | 否 | `official_reversed` / Cancelled（正常已撤销） | REVERSED（交付回执 VOIDED 或 DELIVERED） |
+   | 是 | 否 | `official_written_off` / Cancelled（核销：撤销了却扣不回） | MANUAL |
+   | 否 | 是，修订号 > 0 | `official_written_off` / Cancelled（核销：付了款却发不了） | MANUAL |
+   | 否 | 是，修订号 = 0 | 拒绝，提示用 `refund` | — |
+
+   事实对得上的两行就是引擎自己会得出的终局，所以这个动作叫「就地结案」而不是「核销」：只有对不上的两行才是核销。
+3. **三类拒绝**：不是官方订单；有腿在途（等它有结局）或部分到账过（交易下不了结论，取证后和商城订单一起处理）；修订号为 0 且发放没到账（走 `refund`，由商城退回原款）。最后一条是因为商城对没修订过的订单没有不问交易的结单动作（§15.7.2 第 1 条删掉的正是它），核销出来的 MANUAL 回执在商城那边无人能接。
+4. **加了却没发出的腿**标成被本动作取代（`superseded_by = close-as-is`），引擎不会再发它。这类腿没有 op 行，取代它不丢任何证据。
+5. **核销终局 `official_written_off`** 的语义：
+   - 状态记 Cancelled：不在到期集合里，引擎不再碰它；挂起全集不含已取消的合同，买家的角色随即可以出售、删除。
+   - 交易对这张订单不再下结论，交付回执与扣回回执都回 MANUAL（`officialDeliveryState` / `officialReversalState`）。不新增回执状态：商城不认识的状态会被当成 409 反复重试；差额怎么了结是商城扣回人工单的事。
+   - 它只是**当前修订号下**的结论。渠道再修订付款时和别的终局一样被拉回收敛（`applyPaymentRevision` 不改）：买家没换主的，撤销被撤回后事实重新对得上，自动结成 `done`；买家已换主的，身份核对不过再转人工，再做一次 `close-as-is`。
+6. **指令行标消费的两处落点**：判据收成一个函数 `opsConsumedStage`（合同停在引擎不再推进的阶段：`done`、`official_reversed`、`official_refund`、`official_written_off`、`rmb_delivered`、`rmb_returned`）。引擎推进存盘时按它标；人工处置（`resolveManualTx`）在存合同之前也按它标，同一个事务。锁序仍是「合同行 → op 行」，候选普通读之后按 op_id 升序主键点改（`MarkCommerceOpsConsumedTx` 原样复用）。还在推进的阶段、停在人工的阶段不标：腿可能在途，证据也要留着。
+7. 买家已换主、已删除时 `close-as-is` 与官方 `refund` 一样可以做（`roleChangeBlocker`）：两者都不发腿，不存在发给谁的问题。
+
+**运维顺序**（手册 §4.2）：扣回被拒的先 `reissue` 试一次（玩家可能已经补足余额）；确认扣不回，先按渠道拒付流程处置原账号，再 `close-as-is`。结成核销的，到商城对这张订单的扣回人工单结单：奇数修订号（付款已撤销）用 `MARK_REVERSED`，偶数修订号且买家持有发放的用 `MARK_DELIVERED`。
+
+**水平扩展**：动作只改合同行与它名下的 op 行，全在一个数据库事务里、在合同行锁之下；trade 副本之间不需要协调。结案后的合同不在到期集合，不占任何副本的推进预算。
+
+**没选的做法**：
+
+- 在 `owner_changed` 的隔离路径里自动收口：失败路径只该「停下来留证据」，不该自己下结论（与 §15.7.2 同一条理由）。
+- 核销之后不再随付款修订重开：撤销被撤回是真实事件，不重开的话买家没换主的合同明明能自动对上却永远是 MANUAL，还要人工再处理一遍。
+- 不看事实、一律结成核销：事实对得上的合同也回 MANUAL，商城多一张本不该有的人工单。
+- 给商城回执新增一个「已核销」状态：商城要同步改回执处理与订单状态机，两边要一起上；先回 MANUAL 走商城现成的人工单，状态留给下面的 Java TODO 一起定。
+- 只对已换主的合同开放：见「还剩的问题」第 2 条，原主的角色会被永远卡住。
+
+**已知边界与 TODO**：
+
+- **商城缺一个动作（Java TODO）**：表里第 4 行（付款有效、修订号为偶数、买家未持有发放、也发不了）核销之后，商城的扣回人工单只有 `MARK_DELIVERED`，而这一单其实没交付，正确的结局是退款。现在这一格**不要点 `MARK_DELIVERED`**：人工单保持挂起，按渠道线下退款并在工单留痕。要补的是商城侧「扣回人工单转退款」的动作，以及交易回执里区分第 3、第 4 行的字段。可达面：付款被撤销、发放扣回成功、撤销又被撤回、此时买家已换主或补发被拒。
+- Java 版仓库对齐**记 TODO**（`PARITY.md`）。
+
+**改动文件**：
+
+- 交易：`go/trade/internal/commerce/official_reversal.go`（`stageOfficialWrittenOff`、`officialHeldBy`、`planOfficialCloseAsIs`、两个回执函数）、`manual.go`（`ManualCloseAsIs`、`settlingFor`、存盘前标消费）、`manual_plan.go`（分流与 `roleChangeBlocker`）、`engine.go`（`opsConsumedStage`）；运维工具 `go/trade/cmd/commercefix/main.go`。
+- 后台：`java/gm_admin/src/main/java/org/jeecg/modules/gm/GmTradeController.java`（动作白名单）、`java/gm_admin/frontend/src/api/gm/tradeManual.ts`（动作下拉）。
+- 协议注释：`proto/trade/trade_admin.proto`、`proto/trade/trade_table.proto`（动作是字符串，没有新字段、新枚举）。
+
+**回归测试**（都没有运行）：
+
+- 单测 `manual_test.go`：`TestOfficialCloseAsIsClosesOnLegOutcomes`（8 种腿与修订号组合 × 买家仍是原主 / 已换主 / 已删角，断言阶段、状态、不加腿、两个回执、标消费）、`TestOfficialCloseAsIsSupersedesUnissuedLegs`、`TestOfficialCloseAsIsRefusals`（拒绝时合同与流程一个字不变）、`TestManualRequestValidate` 的两条新用例。
+- 单测 `official_reversal_test.go`：`TestOpsConsumedStageCoversEveryStageTheEngineStopsAt`。
+- 真库 `manual_db_test.go`：`TestRealDBOfficialCloseAsIsWritesOffAReversalThatCannotBeTakenBack`（扣回被拒 → 只算计划不写 → 核销 → 两个回执都是 MANUAL、指令行全标消费、不再到期、重跑回版本已变 → 撤销被撤回后自动收敛为已交付且不重复发放）、`TestRealDBOfficialCloseAsIsAfterBuyerChangedOwner`（换主后被撤销 → 不向现主人扣回 → 三个加腿动作都被拒 → 核销 → 再修订重新转人工 → 再结成已交付，留痕两条）；`TestRealDBOfficialManualRefundForChangedBuyer` 末尾加了指令行标消费的断言。
 
 ### 15.8 2026-11-06 合同推进按片分工、没变化不重存（缺口清单第 16 条，未编译、未运行）
 

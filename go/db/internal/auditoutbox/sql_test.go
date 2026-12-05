@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql/driver"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 
@@ -111,6 +112,51 @@ func TestSQLStore_LockReadDeleteRelease(t *testing.T) {
 	}
 	if stats := db.Stats(); stats.OpenConnections != 1 || stats.InUse != 0 {
 		t.Fatalf("a cleanly released connection goes back to the pool, stats = %+v", stats)
+	}
+}
+
+// 续读接着 (created_ms, player_id, record_id) 往后读,参数是 shard、kind、c、c、p、p、r、limit;
+// 点查按整主键,参数顺序同删除;没有主键时不发语句。
+func TestSQLStore_ReadAfterAndReadKeys(t *testing.T) {
+	var queries []string
+	var args [][]driver.Value
+	db, _ := dbtest.Open(t, func(_ context.Context, query string, a []driver.NamedValue) (*dbtest.Rows, error) {
+		if query == sqlGetLock || query == sqlReleaseLock {
+			return lockResult(int64(1)), nil
+		}
+		queries, args = append(queries, query), append(args, argValues(a))
+		return &dbtest.Rows{Columns: []string{"created_ms", "player_id", "record_id", "payload"}, Values: [][]driver.Value{
+			{int64(11), int64(8), int64(101), []byte("b")},
+		}}, nil
+	})
+	lock, held, err := NewSQLStore(db, testDBName).LockUnit(context.Background(), 3)
+	if err != nil || !held {
+		t.Fatalf("LockUnit = %v, %v", held, err)
+	}
+	defer lock.Release()
+	rows, err := lock.ReadAfter(context.Background(), snapshotKind, RowKey{CreatedMs: 10, PlayerID: 7, RecordID: 100}, 8)
+	if err != nil || len(rows) != 1 || rows[0].RecordID != 101 || string(rows[0].Payload) != "b" {
+		t.Fatalf("ReadAfter = %+v, %v", rows, err)
+	}
+	keys := []RowKey{{CreatedMs: 10, PlayerID: 7, RecordID: 100}, {CreatedMs: 11, PlayerID: 8, RecordID: 101}}
+	if _, err := lock.ReadKeys(context.Background(), snapshotKind, keys); err != nil {
+		t.Fatal(err)
+	}
+	if rows, err := lock.ReadKeys(context.Background(), snapshotKind, nil); err != nil || rows != nil {
+		t.Fatalf("ReadKeys(nil) = %v, %v; want no statement", rows, err)
+	}
+	wantQueries := []string{sqlReadAfter, sqlReadKeysHead + "(?,?,?),(?,?,?)" + sqlReadKeysTail}
+	wantArgs := [][]driver.Value{
+		{int64(3), int64(snapshotKind), int64(10), int64(10), int64(7), int64(7), int64(100), int64(8)},
+		{int64(3), int64(snapshotKind), int64(10), int64(7), int64(100), int64(11), int64(8), int64(101)},
+	}
+	if !slices.Equal(queries, wantQueries) {
+		t.Fatalf("queries = %q, want %q", queries, wantQueries)
+	}
+	for i := range wantArgs {
+		if !slices.Equal(args[i], wantArgs[i]) {
+			t.Fatalf("args of %q = %v, want %v", queries[i], args[i], wantArgs[i])
+		}
 	}
 }
 

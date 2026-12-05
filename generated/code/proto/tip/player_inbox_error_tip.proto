@@ -39,4 +39,6 @@ enum player_inbox_error {
 
   kPlayerInboxStoreUnavailable = 29014;
 
+  kPlayerInboxRoleRemoved = 29015;
+
 };

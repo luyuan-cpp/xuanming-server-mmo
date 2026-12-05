@@ -869,7 +869,7 @@ func TestActivityIT_DisbandDeletesProgressKeepsCountersAndOps(t *testing.T) {
 	}
 	rec := econRecord(t, f.econFixture, opID)
 	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_PENDING, rec.GetStatus(), "物品属于玩家,解散后照常投递")
-	assert.Zero(t, rec.GetDeadlineMs(), "提前截止只作用于捐献")
+	assert.Zero(t, rec.GetDeadlineMs(), "提前截止只作用于扣玩家的指令(捐献、帮徽买断),不碰发给玩家的")
 
 	_, err = f.act.LightLanternTx(f.ctx, actInput(lantern, guildID, first, day2+2_000))
 	assert.ErrorIs(t, err, ErrGuildGone)

@@ -8,7 +8,8 @@ package logic
 //   - rebalance 换更好的家只认计划的目标,满了这次不搬(BetterHomeSkipsAFullTarget);
 //   - 属主已死的四条路径,目标满了交给 GSA 另挑一台有空位的,落点改成它,交给调用方的也是它(DeadOwnerFallsBack…);
 //   - 哪台都占不到就不搬,一个字节不改、不发 CreateScene(DeadOwnerWithoutCapacity…);
-//   - 回落分配挑中属主自己(Pod 还在 etcd 里、负载集已判它不在)也不搬,占的那一条放弃(FallbackPickingTheDeadOwner…);
+//   - 回落分配挑中属主自己(etcd 与负载集里都已没有它,GameServer 还在、本副本的镜像还留着它的 Pod 地址)也不搬,
+//     占的那一条放弃(FallbackPickingTheDeadOwner…);
 //   - CAS 落空时按回收脚本比对出的属主收拾名额:属主恰是落点就提交,否则放弃(LostCASSettlesTheRoom…);
 //   - 进场请求路径上(EnterScene 自愈、懒改派)同一进程里同时到的改派按频道合并成一次(ConcurrentRequestPathMoves…)。
 //
@@ -113,6 +114,11 @@ func newReserveMoveCase(t *testing.T, sceneID uint64, setup reserveMoveSetup, op
 	bindPodIP(t, reserveNodeOwner, "10.0.88.71", reserveMoveZone, constants.SceneNodeTypeMainWorld)
 	bindPodIP(t, reserveNodeTarget, "10.0.88.72", reserveMoveZone, constants.SceneNodeTypeMainWorld)
 	bindPodIP(t, reserveNodeSpare, "10.0.88.73", reserveMoveZone, constants.SceneNodeTypeMainWorld)
+	if !setup.ownerAlive {
+		// 属主已死 = etcd 里它的注册已经没了。上面绑的 Pod 地址把它留在了本副本的镜像里(GSA 回落时仍认得出它),
+		// 改派前的 etcd 复核(world_channel_owner_gone.go)按这份「etcd 里没有它」放行。
+		etcdWithoutNodeForTest(t, reserveMoveZone, reserveNodeOwner)
+	}
 
 	_, err := mr.ZAdd(nodeLoadKey(reserveMoveZone), 0, reserveNodeTarget)
 	require.NoError(t, err)
@@ -198,7 +204,7 @@ func deadOwnerMovePaths() []deadOwnerMovePath {
 		}},
 		{name: "init_dead_node", move: func(t *testing.T, c *reserveMoveCase) string {
 			rpcNode, _, err := moveWorldChannelOffDeadNode(context.Background(), c.sc, reserveMoveZone, reserveMoveConfID,
-				c.sceneID, reserveNodeOwner, reserveNodeTarget)
+				c.sceneID, reserveNodeOwner, reserveNodeTarget, newChannelOwnerGoneRound(c.sc, reserveMoveZone))
 			require.NoError(t, err)
 			return rpcNode
 		}},
@@ -257,8 +263,9 @@ func TestReserveBeforeMove_DeadOwnerWithoutCapacityDoesNotMove(t *testing.T) {
 	}
 }
 
-// 回落分配挑中了属主自己:它的 Pod 还在 etcd 里(GSA 按 Pod 地址认节点),负载集却已判它不在,它的 GameServer
-// 也还有空位。搬过去等于没搬:四条路径都不搬,GSA 在属主 GameServer 上加的那一条放弃。
+// 回落分配挑中了属主自己:etcd 与负载集里都已没有它,但本副本的镜像还留着它的 Pod 地址(GSA 按镜像里的 Pod 地址
+// 认节点),它的 GameServer 也还有空位。搬过去等于没搬:四条路径都不搬,GSA 在属主 GameServer 上加的那一条放弃。
+// (etcd 里它还在册时走不到回落这一步,改派在占名额之前就被 etcd 复核拒掉,见 world_channel_owner_gone_test.go。)
 func TestReserveBeforeMove_FallbackPickingTheDeadOwnerDoesNotMove(t *testing.T) {
 	for i, path := range deadOwnerMovePaths() {
 		t.Run(path.name, func(t *testing.T) {

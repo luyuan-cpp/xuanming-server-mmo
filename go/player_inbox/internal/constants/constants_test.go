@@ -25,6 +25,7 @@ func tipCodes() map[string]tipCode {
 		"ErrDisabled":            {ErrDisabled, "player_inbox", false},
 		"ErrUnknownType":         {ErrUnknownType, "player_inbox", false},
 		"ErrPlayerNotFound":      {ErrPlayerNotFound, "player_inbox", false},
+		"ErrRoleRemoved":         {ErrRoleRemoved, "player_inbox", false},
 		"ErrPayloadInvalid":      {ErrPayloadInvalid, "player_inbox", false},
 		"ErrPayloadTooLarge":     {ErrPayloadTooLarge, "player_inbox", false},
 		"ErrTextTooLong":         {ErrTextTooLong, "player_inbox", false},
@@ -193,7 +194,7 @@ func TestIsGeneratedTipRefRejectsOtherShapes(t *testing.T) {
 	}
 }
 
-// TestLimitsAreConsistent 钉住几条跨处约束:保留期之外的签发窗、Fetch 上限与环容量。
+// TestLimitsAreConsistent 钉住几条跨处约束:Fetch 上限、环容量与载荷硬上限。
 func TestLimitsAreConsistent(t *testing.T) {
 	if FetchDefaultItems > FetchMaxItems || FetchMaxItems <= 0 {
 		t.Errorf("FetchDefaultItems=%d 必须在 (0, FetchMaxItems=%d] 内", FetchDefaultItems, FetchMaxItems)

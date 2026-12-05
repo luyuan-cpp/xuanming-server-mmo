@@ -33,9 +33,12 @@ public:
     // 资产通道按流绑定调用方,别的服务发不出这条流。
     // TX_JIANGHU_DUEL_REFUND 同理:退还的是这名玩家备战时自己预扣的普通战书银两(PlayerJianghuSystem),封禁挡住它就只能
     // 一直留着待退标记(2026-11-26,数据覆写审计 r2 第 4 轮)。它只由 scene 内部调用,不在资产通道任何一条流的允许表里。
+    // TX_COSMETIC_GIFT_REFUND 同理:退回的是送礼方为这张礼单自己付出的真实灵石(投不进对方收件箱,或对方已拥有 / 无法授予,
+    // PlayerAppearanceSystem)。封禁挡住它,送礼方本地退款会一直卡在待投递记录上,收件箱里的退回消息更会被记成终局拒绝、
+    // 这笔灵石就此消失(2026-12-05,docs/design/fair-monetization-v2-asset-seams.md §2.3)。同样只由 scene 内部调用。
     static constexpr bool CountsAsGain(TransactionType txType)
     {
-        return txType != TX_AUCTION_RETURN && txType != TX_JIANGHU_DUEL_REFUND;
+        return txType != TX_AUCTION_RETURN && txType != TX_JIANGHU_DUEL_REFUND && txType != TX_COSMETIC_GIFT_REFUND;
     }
 
     enum class GainType : uint32_t

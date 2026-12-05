@@ -289,7 +289,7 @@ class GmDualControlJournalTest {
         // 同一个幂等号重放拿回原申请,换了内容就拒绝。
         assertEquals(id, journal.prepareOps("alice", "o1", "工单 88", opsInput()).path("id").asText());
         ObjectNode changed = opsInput();
-        ((ObjectNode) changed.get("body")).put("action", "CREATE_REFUND");
+        ((ObjectNode) changed.get("body")).put("action", "RETRY_DELIVERY");
         http(409, () -> journal.prepareOps("alice", "o1", "工单 88", changed));
     }
 

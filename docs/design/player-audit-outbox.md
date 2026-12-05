@@ -247,7 +247,7 @@ C++ 单测 `DefaultRequestLimitHoldsAFullAuditQueue` 核 scene 缺省的请求�
 
 ## 7. 转发循环(`go/db/internal/auditoutbox`)
 
-代码:`relay.go`(循环、游标、分工、退避)、`sql.go`(探测、命名锁、读、删)、`kafka.go`(投递);装配在 `go/db/audit_outbox_wiring.go`,
+代码:`relay.go`(循环、游标、停放、分工、退避)、`sql.go`(探测、命名锁、读、续读、点查、删)、`kafka.go`(投递);装配在 `go/db/audit_outbox_wiring.go`,
 `go/db/db.go` 在 etcd 注册之后起、停机时先于注销停。目标:**多副本水平扩展,同一行不会被两个副本同时投,确认之前不删,所以不漏**。
 
 ### 7.1 分工与互斥
@@ -275,10 +275,24 @@ SELECT created_ms, player_id, record_id, payload FROM player_audit_outbox
  WHERE shard=? AND kind=? AND created_ms>=? ORDER BY created_ms, player_id, record_id LIMIT ?
 ```
 
-- 投完一批:`scanFrom = max(scanFrom, min(本批最后一行的 created_ms, 现在 − 2 分钟))`;读到空:`scanFrom = max(scanFrom, 现在 − 2 分钟)`。
+一轮之内,第一批从游标读,之后按主键接着上一批的最后一行往后读(`ReadAfter`,2026-12-05),不再每批从游标重读:
+
+```sql
+SELECT created_ms, player_id, record_id, payload FROM player_audit_outbox
+ WHERE shard=? AND kind=? AND created_ms>=?c
+   AND (created_ms>?c OR player_id>?p OR (player_id=?p AND record_id>?r))
+ ORDER BY created_ms, player_id, record_id LIMIT ?
+```
+
+先写 `created_ms>=c` 给主键区间定起点,再写行比较的展开式;不写 `(created_ms,player_id,record_id)>(c,p,r)`:行比较的区间推导各版本 MySQL / TiDB 不一致,
+展开式两边都只扫区间。这样一轮之内能越过停放的行(§7.4)接着往后读;游标本身的推法不变:
+
+- 一批里每一行都投成删掉或停放了:`scanFrom = max(scanFrom, min(本批最后一行的 created_ms, 现在 − 2 分钟))`;
+  读到空或读到的一批不满(后面暂时没有可见的行):`scanFrom = max(scanFrom, 现在 − 2 分钟)`,与停放的行无关。
   2 分钟的余量盖住「created_ms 取值到提交可见」的延迟(存盘事务受 30 秒读超时约束)和 go/db 之间的时钟偏差。
-  等于游标的那些行下一次照样读:同一笔存盘的记录 `created_ms` 相同,已删的读不到。
-- 有失败的批:`scanFrom` 停在第一条没投成的行上,它和它之后的行下一轮再投。
+  等于游标的那些行下一次照样读:同一笔存盘的记录 `created_ms` 相同,已删的读不到,停放的跳过、不再交给 Kafka。
+- 投递调用整体失败(§7.4):`scanFrom` 停在第一条没投成的行上,它和它之后的行下一轮再投。
+- 逐行被拒的行停放,游标越过它们;停放满额时停在第一条停不下的行上(§7.4)。
 - 每 10 分钟对每个单位从 0 全扫一次,接住时钟跳变之类余量盖不住的情况。刚接手的单位(包括分工换主之后)也从 0 开始:
   那时它可能被别的副本推进过,也可能还有别的副本留下的行。
 - 墓碑代价:每轮只跨过「现在 − 2 分钟」之后的墓碑,外加每 10 分钟一次全扫。
@@ -291,7 +305,11 @@ SELECT created_ms, player_id, record_id, payload FROM player_audit_outbox
   kafka-topic-init 按分区契约预建,裸名字被自动建成 1 分区会让消费端的分区契约永久失配)。
 - 批上限:流水 topic 用 broker 缺省的约 1 MiB(`BatchBytes` 1 MiB、500 条),快照 topic 用它的 `max.message.bytes` 16 MiB(8 条)。
   超过「批上限 − 1 KiB」的行在本地判失败、不交给 kafka-go:否则它以 `MessageTooLargeError` 拒掉整次调用,一条坏行拖住整批。
-  正常写入产生不了这种行(流水单条 64 KiB、快照 4 MiB 的上限在写入端,§6.3);真有了就留在发件箱,积压年龄告警会响。
+  正常写入产生不了这种行(流水单条 64 KiB、快照 4 MiB 的上限在写入端,§6.3);真有了它算逐行失败、停放(§7.4),留在发件箱每 30 秒重试一次,
+  积压年龄告警会响,由人处置。
+- 失败分两种(`Producer` 的约定,`kafka.go` 的 `splitWriteError`):kafka-go 回 `kafka.WriteErrors` 是逐条的结论(按分区成批,发往不可用分区的那几条失败),
+  原样按下标摊到每一行;别的错误(拿不到元数据、ctx 到期 —— 一个分区挂起不应答时整次调用就等到 ctx 到期)没有逐条的结论,
+  每一行都包上 `ErrProduceCallFailed`。转发循环据此区别对待(§7.4):前者停放,后者整轮退避。
 - 确认之后才删,只按投成功的那些行的整主键删:`DELETE … WHERE shard=? AND kind=? AND (created_ms,player_id,record_id) IN (…)`。
   部分失败时只删成功的;删不存在的行不算错(重投之后另一个实例已经删过)。删除走存档库的写者闸门。
 - topic 名:`kafkautil.AuditTopicName(基名, 世代)`,data_service 的消费端与它共用同一个函数。go/db 的 `AuditOutbox.TopicGeneration` 与两个基名必须和
@@ -299,13 +317,50 @@ SELECT created_ms, player_id, record_id, payload FROM player_audit_outbox
 
 ### 7.4 一轮的时间上限、失败与退避
 
-- **一轮至多 30 秒**(`passBudget`):到点就不再开始新的单位,一个单位里也不再开始新的一批,剩下的下一轮从断点接着做、不等下一拍。
+- **一轮至多 30 秒**(`passBudget`):到点就不再开始新的单位;已经开始的单位到点之后也不再开始它的下一批 —— 两种记录、停放行的重试合起来算
+  (`unitRun`,2026-12-05 收紧:原来只管同一种记录的批,到点之后另一种记录的第一批照样会开始,一轮可能越过 §9 活性阈值推导里的「在途的一批」)。
+  单位的第一批不看时限:探测、取锁都做了,至少让它前进一批。剩下的下一轮从断点接着做、不等下一拍。
   断点记在本副本负责的单位清单上,清单靠后的单位不会因为前面的单位慢而一直轮不到。
 - **超时**:每条 SQL 5 秒(`statementTimeout`);投一批 5 秒(`produceTimeout`,含 kafka-go 内部至多 3 次重试)。投的时候钉着存档库池的一条连接,
   K 个库时每库的池可能只有 2 条,所以投递超时取短:Kafka 不可用时每次只占这条连接 5 秒,随后整轮退避。健康时 acks=all 一批是几十毫秒。
-- **退避**:一批一条都没投出去(多半是 Kafka 不可用或 topic 不存在)才整轮停下,1 秒起翻倍、封顶 30 秒、乘 0.5~1 的随机系数(几个副本不在同一刻一起重试)。
-  部分失败(个别行被拒)不退避:别的行照常投,被拒的那行留在发件箱。读、删失败只跳过那个库这一轮,其余库照常。
-  一轮 panic 被 `safego` 兜住(`safego_panic_total{point="db.audit_outbox_relay"}`),按投递失败退避,循环不死。
+- **退避**(1 秒起翻倍、封顶 30 秒、乘 0.5~1 的随机系数,几个副本不在同一刻一起重试)。两种情形整轮退避(`PassResult.ProduceFailed`):
+  1. 投递调用整体失败(`ErrProduceCallFailed`,§7.3:连不上 Kafka、拿不到元数据、调用超时):本轮就此停下,不在每个单位上各撞一次超时;
+  2. 本轮有行被逐行拒收、而一行都没投成(2026-12-05):本轮照常走完、被拒的行停放,但不接着一轮又一轮地重读重投。
+     为什么要这一条:Kafka 整体出问题时 broker 也可能逐行回错误 —— 整个集群 ISR 不足(`NOT_ENOUGH_REPLICAS`),或 kafka-go 还拿着缓存的元数据、
+     逐个分区地连不上 —— 这时没有「整次调用失败」,只看第 1 条的话循环不退避,每一轮都把每个单位的一批读出来、投、被拒,形成重试风暴。
+     只有个别分区出故障时别的行照投(`Forwarded > 0`),不触发这一条。
+  读、删失败只跳过那个库这一轮,其余库照常。一轮 panic 被 `safego` 兜住(`safego_panic_total{point="db.audit_outbox_relay"}`),按投递失败退避,循环不死。
+- **停放(单位内不再排头阻塞,2026-12-05)**:被 Kafka 逐行拒收的行(发往的分区没有 leader、broker 拒收这一行、行太大)记进内存里的停放表,
+  按各自的退避单独重试,扫描越过它们接着往后读:一个分区出故障,同一片里发往别的分区的行这一轮照投。
+  - 原来的做法与问题:游标停在第一条没投成的行上,每轮从那一行起读一批(流水 500 行、快照 8 行)。一个分区长时间不可用时,
+    发往它的行在各片的排头越积越多,积满一批之后这一片这种记录就整批投不出去,排在后面、发往好分区的行也跟着等;时间够长,每一片都会这样,
+    后果等于 Kafka 整体不可用。「排到下一轮最后」(下一条)管不了它:那只保证一个投不动的单位不挡住别的单位。
+  - 做法:停放表 `unitState.parked[kind]`(主键 → 被拒次数、下次重试时刻),只记主键与重试进度,不存 payload。
+    每个单位每种记录一轮先重试到了时候的停放行(`ReadKeys` 按整主键点查、投、删,至多一批;这一批装不下的也到了时候就报 More,下一轮不等),
+    再从游标往后扫(`Read` / `ReadAfter`),停放的行跳过、不再交给 Kafka。重试间隔按被拒次数 1 秒起翻倍、封顶 30 秒(`parkedRetryDelay`):
+    分区恢复之后停放的行至多晚 30 秒投出;一直投不出去的坏行每 30 秒重读重投一次,代价只是这一行。
+    重试仍被拒:按被拒次数退避,不退避整轮、不挡后面的扫描;投成删掉,或重读时已不在发件箱里(分工切换的窗口里别的副本投过):出表。
+    重试撞上投递调用整体失败:这些行的重试时刻不变,整轮停下退避。
+  - 上限按副本不按单位:`maxParkedRows` = 65536 行(各单位、两种记录合计)。单位数 = 存档库数 × 16 片,随部署变化,按单位封顶时内存没有上界;
+    一行约 70 字节(主键 24 + 重试进度 32 + map 开销),满额约 4.5 MiB;按发往故障分区的行每秒 100 行算,能吸收约 11 分钟的分区故障。
+    满了之后新的被拒行不再停放:扫描停在第一条停不下的行上,那个单位那种记录退回原来的排头阻塞,直到停放的行投出去腾出位置;不丢,积压年龄告警照样会响。
+  - 不漏:停放表与游标一样只在本副本负责这个单位期间保留,丢了(换主、重启)也不漏 —— 行还在发件箱里,接手的副本从头扫会重新读到。
+    停放的行可能已在游标之后、探测看不见,积压年龄(§9)把它们算进去(`foldParkedAges`),这一轮没轮到的单位也算。
+  - 次序:同一玩家的较新记录可能先于停放中的较旧记录投出。消费端与次序无关(流水 `tx_id` 主键去重,快照按 `snapshot_guid` 去重、按 `created_at` 查,§8),
+    原来的排头阻塞也只是推迟、并不保证次序(重投、换主都会乱序)。
+  - 观测:`db_audit_outbox_parked_rows`(§9);本副本从没有停放到有停放时打一行 ERROR(`Kafka rejected ... parking rejected rows`),
+    满额时打一行 ERROR(`rows are parked on this replica already`),全部出表时打 INFO。
+  - 单测:`TestRelay_RejectedRowsAreParkedAndTheRestOfTheShardKeepsFlowing`、`TestRelay_ParkedRowsCountTowardsTheBacklogAge`、
+    `TestRelay_ParkedRowsBackOffOnTheirOwn`、`TestRelay_ParkedRowGoneFromTheOutboxIsForgotten`、`TestRelay_ParkingIsBoundedAndFallsBackToHeadOfLineBlocking`;
+    语句:`TestSQLStore_ReadAfterAndReadKeys`、真库 `TestIT_ReadAfterAndReadKeysFollowThePrimaryKey`。
+- **投不动的单位排到下一轮的最后**(2026-12-05,`resumeAfterStop`):因为投递调用整体失败而停下的那一轮,断点记在失败单位的后一个,
+  下一轮从它后面起、绕一圈最后才回到它。
+  - 为什么要这样:整次调用失败不一定是 Kafka 整体不可用,也可能只是这个单位这一批的事 —— 比如一个分区挂起(不回错误、只是不应答),
+    这一批恰好有发往它的行,整次调用就等到超时;别的单位的批可能一条都不发往它(快照一批只有 8 行)。原来断点记在失败单位自己身上,
+    下一轮仍从它起、仍在它身上停下,本副本负责的其余单位(别的片、别的存档库)连同它们的流水就一直轮不到。
+  - 代价为零:Kafka 整体不可用时每轮照旧只撞一次投递超时,只是换个单位撞;退避照旧。
+  - 它只管单位之间;同一个单位里逐行被拒的行由上一条的停放处理。挂起的分区见 §12。
+  - 单测:`TestRelay_AUnitThatCannotProduceGoesToTheBackOfTheLine`(`go/db/internal/auditoutbox/relay_test.go`)。
 - **日志**:同一阶段(`read` / `produce` / `delete`)连续失败的第一次和此后每 30 次打 ERROR,恢复时打一行 INFO。日志不带玩家号以外的玩家数据,不进指标 label。
 
 ### 7.5 写者闸门、维护排空与停机
@@ -350,8 +405,9 @@ SELECT created_ms, player_id, record_id, payload FROM player_audit_outbox
 | `db_audit_outbox_records_written_total{kind}` | 随一笔已提交的存盘写进发件箱的条数(提交之后才计,结果未知的重试不重复计) |
 | `db_audit_outbox_records_skipped_total{reason}` | §6.3 跳过的条数,`reason` = `invalid` / `unknown_row_kind` / `too_large` / `undecodable`,启动时以 0 预置 |
 | `db_audit_outbox_forwarded_total{kind}` | 投出(acks=all)并删除的条数 |
-| `db_audit_outbox_relay_errors_total{stage}` | `read` / `produce` / `delete` 失败次数(闸门冻结不计) |
-| `db_audit_outbox_oldest_pending_age_seconds{kind}` | 本副本负责的单位里,最近一轮探测到的最老未投记录的年龄;没有积压为 0。各副本只报自己那部分,规则取 max |
+| `db_audit_outbox_relay_errors_total{stage}` | `read` / `produce` / `delete` 失败次数(闸门冻结不计)。`produce` 计投递调用整体失败,也计有行被逐行拒收的批(每批一次) |
+| `db_audit_outbox_oldest_pending_age_seconds{kind}` | 本副本负责的单位里,最近一轮探测到的最老未投记录的年龄,连同停放中的行(§7.4);没有积压为 0。各副本只报自己那部分,规则取 max |
+| `db_audit_outbox_parked_rows` | 本副本停放、等着单独重试的行数(各单位、两种记录合计,上限 65536,§7.4)。健康时 0;不为 0 = 有行被逐行拒收,别的行照投;到上限之后扫描退回排头阻塞。每轮写,循环退出时写 0 |
 | `db_audit_outbox_relay_enabled` | 本副本转发循环是否在跑(canary、没配 Kafka 为 0) |
 | `db_audit_outbox_relay_owned_units` / `db_audit_outbox_relay_units` | 本副本最近一轮负责的单位数 / 它知道的单位总数(存档库数 × 16),每轮写 |
 | `db_audit_outbox_relay_last_run_unixtime` | 转发循环最近一次跑完一轮的时刻(`shared/looplive`):起来时写一次,每轮正常返回才写,panic 的那一轮不写,停机删序列。没起循环的副本没有序列 |
@@ -373,7 +429,7 @@ scene 侧两个进程级计数,由 scene 的 Prometheus 出口导出(口径见 �
 | `AuditOutboxRecordsSkipped` | `sum by (namespace, reason) (increase(db_audit_outbox_records_skipped_total[10m])) > 0` | warning | 跳过的记录永远不会进流水库;按 `reason` 查 go/db 日志 `[audit_outbox]` |
 | `AuditOutboxRelayDisabled` | `max(db_audit_outbox_relay_enabled) == 0`(stable 副本全部不在转发),for 10m | critical | 发件箱只积不投;部署 `-AuditOutboxRelay paused` 暂停转发时也会响,换代手册里写明预期。转发跨 zone 分工,不按 namespace 分 |
 | `AuditOutboxUnitsUnowned` | `sum(db_audit_outbox_relay_owned_units) < max(db_audit_outbox_relay_units)`,for 5m | warning | 有单位没人负责:某个 stable 副本登记在成员表里却没在转发(没配 Kafka、版本旧),它名下单位的积压年龄也没人报,上面的年龄规则看不见。成员表变化的几十秒里会短暂对不上,for 5m 滤掉。一个 Prometheus 只抓一个地域时成立 |
-| `AuditOutboxRelayLoopStalled` | `time() - db_audit_outbox_relay_last_run_unixtime > 600`,按副本判、不聚合,for 5m | warning | 两次写时刻的最长间隔 = 一轮最长(`passBudget` 30 秒 + 在途单位的两次探测、取锁、读、删各一条 5 秒语句 + 投一批 5 秒 + 放锁 5 秒 = 65 秒)+ 两轮之间的最长等待(退避上限与 `IntervalMs` 上限,都是 30 秒)= 95 秒,阈值取它的 5 倍以上 |
+| `AuditOutboxRelayLoopStalled` | `time() - db_audit_outbox_relay_last_run_unixtime > 600`,按副本判、不聚合,for 5m | warning | 两次写时刻的最长间隔 = 一轮最长(`passBudget` 30 秒 + 在途单位的两次探测、取锁、读、删各一条 5 秒语句 + 投一批 5 秒 + 放锁 5 秒 = 65 秒;已经开始的单位到点之后至多再做在途的这一批,停放行的重试算在内,§7.4)+ 两轮之间的最长等待(退避上限与 `IntervalMs` 上限,都是 30 秒)= 95 秒,阈值取它的 5 倍以上 |
 | `SceneAuditRecordsDropped` | `sum by (namespace, reason) (increase(scene_audit_outbox_records_dropped_total[10m])) > 0` | warning | 健康时恒 0;每计一次就是一笔改动没有审计记录 |
 | `SceneAuditStoreTooOld` | `sum by (namespace) (increase(scene_audit_outbox_store_too_old_total[10m])) > 0` | warning | 发布顺序错了(go/db 要先于 scene 升级,§10);记录不丢,go/db 升上来之后随下一笔写进发件箱 |
 
@@ -417,6 +473,13 @@ scene 侧两个进程级计数,由 scene 的 Prometheus 出口导出(口径见 �
   每一种对应的改动照常提交,健康时全部恒 0。
 - **快照内容是提交时刻的状态**,不是请求时刻的内存;进场快照约晚 1 秒,包含这 1 秒里的改动。
 - **转发延迟**:正常一拍(1 秒)内投出;Kafka 恢复或暂停结束之后按时间顺序排空积压。积压期间 GM 回收按流水汇总会少扣这段时间的改动(告警描述里写了)。
+- **单位内的排头阻塞**:2026-12-05 登记时没做,同日已修 —— 逐行被拒的行停放、扫描按主键越过它们接着读(§7.4「停放」、§7.2)。还剩的边界:
+  - 停放满额(本副本 65536 行)之后退回排头阻塞,直到停放的行投出去腾出位置;不丢,积压年龄与 `db_audit_outbox_parked_rows` 看得见。
+  - 分区挂起(不回错误、只是不应答)时整次调用等到 5 秒超时,算投递调用整体失败:这个单位这种记录仍停在第一条没投成的行上,
+    别的单位照投(§7.4「排到下一轮最后」)。挂起一般持续到 broker 的故障检测把 leader 迁走,之后变成逐行的「没有 leader」,转为停放。
+    要让挂起也走停放,得把 kafka-go 的 `WriteTimeout × MaxAttempts` 压到 `produceTimeout` 之内,acks=all 的大快照批在负载下可能被误判超时,没改。
+  - 2 分钟可见余量之内被停放的行,游标越不过它们:每轮探测都看得到,要为它们取一次锁、读一批再跳过,直到它们老过余量。代价只是这一片每轮一次小读。
+  - 一直被拒的坏行(比如 topic 配置与批上限对不上时的超大行)永远停放,每 30 秒重读重投一次,积压告警会响,要人处置;它占着停放表的一格。
 
 ## 13. Java 版(AGENTS §12)
 

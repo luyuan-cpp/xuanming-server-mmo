@@ -553,8 +553,14 @@ type LoadAndClaimRequest struct {
 	OwnerEpoch      uint64                 `protobuf:"varint,3,opt,name=owner_epoch,json=ownerEpoch,proto3" json:"owner_epoch,omitempty"` // 路由带来的候选代次
 	InstanceId      []byte                 `protobuf:"bytes,4,opt,name=instance_id,json=instanceId,proto3" json:"instance_id,omitempty"`
 	BinarySchemaGen uint32                 `protobuf:"varint,5,opt,name=binary_schema_gen,json=binarySchemaGen,proto3" json:"binary_schema_gen,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// 存盘序号下限(规格 §3.1、§9 第 12 条):本实例为这名玩家发出去、还没等到 COMMITTED / EQUAL 的最大存盘序号,没有就是 0。
+	// 认领成功时 go/db 把写权行的 save_seq 抬到不低于它(只升不降)。同实例同代次重新认领不改代次和持有者,
+	// 不抬序号的话,认领之前发出、当时没提交的请求晚到时还会被判提交,和新实体的行拼在一起。
+	// 不认识这个字段的旧 go/db 不抬:响应里的 save_seq 比它小,scene 留着这个下限,下一次认领再带。
+	// 它约束的是写权行里的序号,和 scene 发号用的个人下限(PlayerSaveSeqFloorComp,约束给这名玩家发的下一个序号)不是一回事。
+	SaveSeqFloor  uint64 `protobuf:"varint,6,opt,name=save_seq_floor,json=saveSeqFloor,proto3" json:"save_seq_floor,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *LoadAndClaimRequest) Reset() {
@@ -622,12 +628,19 @@ func (x *LoadAndClaimRequest) GetBinarySchemaGen() uint32 {
 	return 0
 }
 
+func (x *LoadAndClaimRequest) GetSaveSeqFloor() uint64 {
+	if x != nil {
+		return x.SaveSeqFloor
+	}
+	return 0
+}
+
 type LoadAndClaimResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Result        LoadAndClaimResult     `protobuf:"varint,1,opt,name=result,proto3,enum=playerstore.LoadAndClaimResult" json:"result,omitempty"`
 	StorageId     uint32                 `protobuf:"varint,2,opt,name=storage_id,json=storageId,proto3" json:"storage_id,omitempty"`
 	OwnerEpoch    uint64                 `protobuf:"varint,3,opt,name=owner_epoch,json=ownerEpoch,proto3" json:"owner_epoch,omitempty"` // 写权行当前值
-	SaveSeq       uint64                 `protobuf:"varint,4,opt,name=save_seq,json=saveSeq,proto3" json:"save_seq,omitempty"`
+	SaveSeq       uint64                 `protobuf:"varint,4,opt,name=save_seq,json=saveSeq,proto3" json:"save_seq,omitempty"`          // 写权行当前值;认领成功时是按 save_seq_floor 抬过之后的值
 	SchemaGen     uint32                 `protobuf:"varint,5,opt,name=schema_gen,json=schemaGen,proto3" json:"schema_gen,omitempty"`
 	Rows          []*PlayerStoreRow      `protobuf:"bytes,6,rep,name=rows,proto3" json:"rows,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -736,7 +749,7 @@ const file_proto_player_store_player_store_proto_rawDesc = "" +
 	"\x0frow_owner_epoch\x18\x02 \x01(\x04R\rrowOwnerEpoch\x12 \n" +
 	"\frow_save_seq\x18\x03 \x01(\x04R\n" +
 	"rowSaveSeq\x120\n" +
-	"\x14audit_outbox_written\x18\x04 \x01(\bR\x12auditOutboxWritten\"\xd2\x01\n" +
+	"\x14audit_outbox_written\x18\x04 \x01(\bR\x12auditOutboxWritten\"\xf8\x01\n" +
 	"\x13LoadAndClaimRequest\x120\n" +
 	"\x04auth\x18\x01 \x01(\v2\x1c.common.base.ServiceCallAuthR\x04auth\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x1f\n" +
@@ -744,7 +757,8 @@ const file_proto_player_store_player_store_proto_rawDesc = "" +
 	"ownerEpoch\x12\x1f\n" +
 	"\vinstance_id\x18\x04 \x01(\fR\n" +
 	"instanceId\x12*\n" +
-	"\x11binary_schema_gen\x18\x05 \x01(\rR\x0fbinarySchemaGen\"\xfa\x01\n" +
+	"\x11binary_schema_gen\x18\x05 \x01(\rR\x0fbinarySchemaGen\x12$\n" +
+	"\x0esave_seq_floor\x18\x06 \x01(\x04R\fsaveSeqFloor\"\xfa\x01\n" +
 	"\x14LoadAndClaimResponse\x127\n" +
 	"\x06result\x18\x01 \x01(\x0e2\x1f.playerstore.LoadAndClaimResultR\x06result\x12\x1d\n" +
 	"\n" +

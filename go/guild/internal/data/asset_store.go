@@ -56,7 +56,7 @@ package data
 // MySQL 下点锁与随后的主键 UPDATE 锁的是同一条聚簇记录,锁集与顺序都不变(聚簇 → 二级),只多一次往返。
 //   - 重排(Reschedule)、毒行(markPoison)改 next_attempt_ms(idx_0),与提前截止 / 终结 / 人工终结改同一行:进事务,首句点锁;
 //   - 终结 / 人工终结 / 自动放弃(terminate):lockCounterparty(guild / 成员 / seq 行,锁序靠前的表)之后、CAS 之前点锁;
-//   - 提前截止(economy_repo.go 的 accelerateDonationDeadlines):每个候选先点锁、再带复核条件点改;
+//   - 提前截止(economy_repo.go 的 accelerateOpDeadlines,离帮 / 被踢 / 解散共用):每个候选先点锁、再带复核条件点改;
 //   - 领取(Claim)与放弃判定后的归还租约(ReleaseLease)**保留自动提交,且不许包进事务**:
 //     自动提交 UPDATE 只有在 !InTxn 时才带 SkipWriteUntouchedIndices
 //     (tidb pkg/executor/write.go),它只改无索引列(last_send_ms 同样不在任何索引里),变更集合只有行 key 一个;lock_unchanged_keys 对乐观事务直接返回
@@ -158,12 +158,14 @@ const (
 	cleanupTableCounter       = "guild_daily_counter"
 	cleanupTableClientRequest = "guild_client_request"
 
-	orphanKindDonate = "donate"
-	orphanKindShop   = "shop"
+	orphanKindDonate       = "donate"
+	orphanKindShop         = "shop"
+	orphanKindEmblemUnlock = "emblem_unlock"
 
-	orphanWhatGuildGone        = "guild_gone"         // 捐献扣款成功,但绑定的帮会已解散:资金与帮贡都记不上
+	orphanWhatGuildGone        = "guild_gone"         // 扣款成功,但绑定的帮会已解散:捐献的资金与帮贡都记不上;徽记买断的解锁位无处可置
 	orphanWhatMemberGone       = "member_gone"        // 捐献扣款成功,帮会还在但捐献者已离帮:只记资金、跳过帮贡
 	orphanWhatRefundMemberGone = "refund_member_gone" // 兑换被永久拒绝,但兑换者已不是该帮成员:帮贡退不回去
+	orphanWhatEmblemUnknown    = "emblem_unknown"     // 徽记买断扣款成功,但指令行记的徽记编号不在位图范围内:没有位可置
 )
 
 var (
@@ -171,7 +173,7 @@ var (
 		Namespace: guildMetricNamespace,
 		Subsystem: "asset",
 		Name:      "orphan_total",
-		Help:      "资产指令终结时对侧账无处可记的次数(D2:捐献绑定的帮会已解散 / 捐献者已离帮 / 兑换退帮贡时已离帮)。不做补偿,只计数与打 INFO;持续上升说明离帮提前截止没有生效。",
+		Help:      "资产指令终结时对侧账无处可记的次数(D2:捐献绑定的帮会已解散 / 捐献者已离帮 / 兑换退帮贡时已离帮)。不做补偿,只计数与打 INFO;持续上升说明离帮提前截止没有生效。kind=emblem_unlock 例外:帮主的真实灵石已扣而解锁位无处可置,打 ERROR,每一次都要人工补发灵石(应恒为 0:解散会把在途买断提前截止)。",
 		Labels:    []string{"kind", "what"},
 	})
 
@@ -802,6 +804,9 @@ type counterpartyOutcome struct {
 	orphanKind  string // 非空 = 提交后计 guild_asset_orphan_total
 	orphanWhat  string
 	unknownKind bool // kind 不认识:只做了 CAS
+	// compensationOwed:玩家一侧已经扣到账,换来的东西却无处可置,本服务也没有自动退回的路径(徽记买断)。
+	// 提交后这条 orphan 打 ERROR 而不是 INFO,由人工按日志补偿;只在 orphanKind 非空时有意义。
+	compensationOwed bool
 }
 
 // terminate 是 Finalize、ResolveManually 与 Abandon 的共同骨架;三者只差 CAS 语句(casQuery / casArgs)。
@@ -870,6 +875,13 @@ func (s *GuildAssetStore) terminate(ctx context.Context, opID uint64, status ass
 	}
 
 	switch {
+	case outcome.orphanKind != "" && outcome.compensationOwed:
+		// 与下一条同一个指标,日志级别不同:这一类扣的是玩家的真实灵石,每一次都要人工补偿,不能只留一行 INFO。
+		// ref_id 是徽记编号,补偿金额按它查售价(constants.GuildEmblemPriceDiamond;指令行的 payload 里也有),
+		// 运维步骤见 docs/design/fair-monetization-v2-asset-seams.md §1.4。
+		recordAssetOrphan(outcome.orphanKind, outcome.orphanWhat)
+		logx.Errorf("[GuildAsset] Player was charged but the purchase has no destination; manual compensation required kind=%s what=%s op_id=%d player_id=%d guild_id=%d ref_id=%d status=%s",
+			outcome.orphanKind, outcome.orphanWhat, opID, row.PlayerID, row.GuildID, row.RefID, status)
 	case outcome.orphanKind != "":
 		recordAssetOrphan(outcome.orphanKind, outcome.orphanWhat)
 		logx.Infof("[GuildAsset] No counterpart ledger destination kind=%s what=%s op_id=%d player_id=%d guild_id=%d funds=%d contribution=%d status=%s",
@@ -1006,19 +1018,26 @@ func lockRowExists(ctx context.Context, tx *sql.Tx, query string, args ...any) (
 // ABANDONED 按落地恢复 §6.3 与 REJECTED / ABORTED 同列,由 refundsCounterparty 一处判定):
 //
 //	| kind            | 终态                           | 动作                                                                 |
-//	| 任意            | APPLIED_PARTIAL                | 无(只 CAS;部分发放转人工补偿,不退次数、不退帮贡)                    |
+//	| 除追杀令托管外  | APPLIED_PARTIAL                | 无(只 CAS;部分发放转人工补偿,不退次数、不退帮贡)                    |
 //	| DONATE          | APPLIED                        | 帮会在:资金 += funds_delta;成员在:帮贡两列 += c;缺哪边计哪条 orphan |
 //	| DONATE          | REJECTED / ABORTED / ABANDONED | 退今日次数 1 次(资金与帮贡不入账)                                   |
 //	| SHOP            | REJECTED / ABORTED / ABANDONED | 成员在:退 balance;否则 orphan{shop,refund_member_gone};有周期键则退限购 ref_count 份 |
 //	| SHOP            | APPLIED                        | 无                                                                   |
 //	| ACTIVITY_REWARD | 任意                           | 无(帮贡与资金在入队事务里已记完;放弃时奖励作废,只留审计行与日志)   |
+//	| EMBLEM_UNLOCK   | APPLIED                        | 帮会在且编号有效:置解锁位并换上该徽记;否则 orphan{emblem_unlock,guild_gone / emblem_unknown},提交后 ERROR、人工补偿 |
+//	| EMBLEM_UNLOCK   | REJECTED / ABORTED / ABANDONED | 无(灵石没扣成,预留时也没占任何计数)                                |
+//	| WAR_REWARD / BOUNTY_PAYOUT | 任意                | 无(纯入账,只 CAS)                                                  |
+//	| BOUNTY_ESCROW   | APPLIED                        | 追杀令 1 → 2(扣款确认中 → 追杀中)                                   |
+//	| BOUNTY_ESCROW   | 其余全部(含 APPLIED_PARTIAL)  | 追杀令 1 → 6(扣款未成,作废);部分扣到的银两照常转人工补偿,这里不退 |
 //	| 其它            | 任意                           | 只 CAS,提交后 ERROR                                                  |
 //
 // 增量为 0 的那一列跳过:ClientFoundRows=false 下"加 0"的 UPDATE RowsAffected 为 0,会被恰好一行的自检误判。
 func applyCounterparty(ctx context.Context, tx *sql.Tx, row assetOpImmutable, status assetop.Status,
 	locks counterpartyLocks, nowMs uint64) (counterpartyOutcome, error) {
 	var out counterpartyOutcome
-	if status == assetop.StatusAppliedPartial {
+	// 追杀令托管是唯一的例外:它的对侧不是账,而是追杀令自己的状态。部分扣款时若也什么都不做,追杀令会永远停在
+	// "扣款确认中"——到期收尾与保留期清理都不认这个状态,它还会在 24 小时内占着这个目标的"同时只许一张"名额。
+	if status == assetop.StatusAppliedPartial && row.Kind != pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_ESCROW {
 		return out, nil
 	}
 	refunded := refundsCounterparty(status)
@@ -1069,6 +1088,8 @@ func applyCounterparty(ctx context.Context, tx *sql.Tx, row assetOpImmutable, st
 	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_ESCROW:
 		// 帮战追杀令托管银两终结：APPLIED 激活追杀令(1->2)，REJECTED/ABORTED/ABANDONED 作废(1->6 ESCROW_FAILED)。
 		// 作废不用 EXPIRED(5):5 只表示「到期且托管已原路退回」,这里银两根本没扣成,没有可退的(r2-gw#2)。
+		// APPLIED_PARTIAL(只扣到一部分)同样作废:追杀令不能拿没收齐的赏金池生效;已扣的那部分与所有部分发放一样
+		// 由 assetop 记 ERROR、转人工补偿,这里不退(2026-12-05,fair-monetization-v2-asset-seams.md §1.7)。
 		// guild_war_bounty 锁序位置 17 > guild_asset_op(6)，单向顺延无成环可能。
 		nextBountyStatus := uint32(pb.GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_ESCROW_FAILED)
 		resolvedMs := nowMs
@@ -1083,14 +1104,26 @@ func applyCounterparty(ctx context.Context, tx *sql.Tx, row assetOpImmutable, st
 		}
 		out.touched = true
 	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_UNLOCK:
-		if status == assetop.StatusApplied && locks.guildOK && row.RefID >= 1 && row.RefID <= constants.MaxGuildEmblemID {
-			bit := uint64(1) << (row.RefID - 1)
-			if _, err := tx.ExecContext(ctx,
-				"UPDATE `guild` SET `unlocked_emblem_bits` = (`unlocked_emblem_bits` | ?), `emblem_skin_id` = ? WHERE `guild_id` = ?",
-				bit, row.RefID, row.GuildID); err != nil {
-				return out, fmt.Errorf("unlock guild %d emblem %d: %w", row.GuildID, row.RefID, err)
+		// 帮主的真实灵石已经扣到账(APPLIED)才置解锁位。置不上的两种情形都不许无声吞掉(r2-guild#3):灵石已扣、
+		// 本服务没有自动退回的路径,记 orphan 并标 compensationOwed,提交后打 ERROR 等人工补偿。指令照常终结 ——
+		// 在这里报错只会让它永远停在 PENDING 反复重投,扣掉的灵石也回不来。
+		if status == assetop.StatusApplied {
+			switch {
+			case !locks.guildOK:
+				// 帮会已解散。解散事务会把在途买断提前截止(accelerateDeadlinesOnDisband),走到这里说明中止没赶上 scene 的扣款。
+				out.orphanKind, out.orphanWhat, out.compensationOwed = orphanKindEmblemUnlock, orphanWhatGuildGone, true
+			case row.RefID < 1 || row.RefID > constants.MaxGuildEmblemID:
+				// 预留时校验过编号,走到这里只可能是行被改坏或位图上限在途中被调小。
+				out.orphanKind, out.orphanWhat, out.compensationOwed = orphanKindEmblemUnlock, orphanWhatEmblemUnknown, true
+			default:
+				bit := uint64(1) << (row.RefID - 1)
+				if _, err := tx.ExecContext(ctx,
+					"UPDATE `guild` SET `unlocked_emblem_bits` = (`unlocked_emblem_bits` | ?), `emblem_skin_id` = ? WHERE `guild_id` = ?",
+					bit, row.RefID, row.GuildID); err != nil {
+					return out, fmt.Errorf("unlock guild %d emblem %d: %w", row.GuildID, row.RefID, err)
+				}
+				out.touched = true
 			}
-			out.touched = true
 		}
 	default:
 		out.unknownKind = true

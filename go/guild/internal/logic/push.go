@@ -357,6 +357,14 @@ func changeKindLabel(kind pb.GuildChangeKind) string {
 		return "delivery_done"
 	case pb.GuildChangeKind_GUILD_CHANGE_KIND_RENAMED:
 		return "renamed"
+	case pb.GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_CHANGED:
+		return "emblem_changed"
+	case pb.GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_UNLOCK_NOT_CHARGED:
+		return "emblem_unlock_not_charged"
+	case pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVATED:
+		return "war_bounty_activated"
+	case pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED:
+		return "war_bounty_escrow_failed"
 	default:
 		return "other"
 	}
@@ -603,19 +611,46 @@ func reviewersIn(g *data.GuildData) []uint64 {
 //     contribution_*)并入帮会资金,兑换 REJECTED / ABORTED 退回他的帮贡。不按终态细分:细分等于把
 //     data.applyCounterparty 的对侧账表在 logic 里再抄一份,那张表一改这里就静默漏 bump;
 //     本人多拉一次 GetPlayerGuild 无害,漏拉才违反 L-1。
-//   - ACTIVITY_REWARD → 活动页的待发奖励(RewardStatuses → my_pending_reward_count),属 GUILD_ACTIVITY。
+//   - GUILD_CREDIT 流上的入账类(SHOP、ACTIVITY_REWARD、WAR_REWARD、BOUNTY_PAYOUT)都带 GUILD_ACTIVITY:
+//     活动页的"最近被拒"读的是本人 GUILD_CREDIT 流上最近几条被拒行(任意 kind,data.recentRejectedRewardScan = 4),
+//     到 Go 里才只留活动发奖。这几种里任何一条终结为 REJECTED 都会占进这几条,把较早的一条活动被拒挤出去,活动页就变了。
+//     2026-12-05 之前 SHOP 漏了这个域。
+//   - ACTIVITY_REWARD → 另有活动页的待发奖励(RewardStatuses → my_pending_reward_count),同属 GUILD_ACTIVITY。
 //     两个经济页都按 kind 过滤掉它,所以不 bump GUILD_ECONOMY(§3.5 第 3 条:只给拉取结果会变的域);
 //     它的帮贡与资金在入队事务里已记完(afterActivityCommit 已 bump 过 GUILD),终结只 CAS,所以也不带 GUILD。
+//   - WAR_REWARD / BOUNTY_PAYOUT(帮战战后奖励、战功宝箱、分红、追杀赏金与托管退款)→ 只有 GUILD_ACTIVITY(理由见上)。
+//     不改两个经济页:待结算窗口取满守卫上限(pendingViewLimit = MaxPending),这一行占不掉别人的位置;
+//     最近结果按位置倒序扫、按 kind 过滤,这一行占的扫描位从建行起就占着,终结不改变它。
+//     不改 GuildInfo:对侧账只 CAS,帮贡在建指令的那个事务里已记完(那里另行 bump GUILD)。
+//   - BOUNTY_ESCROW(追杀令托管)→ 没有域。它在 GUILD_DEBIT 流上,捐献页的两个窗口同理不受影响;
+//     变的是追杀令自己的状态,而它只在帮战总览(GetGuildWarOverview)里,帮战总览不挂摘要
+//     (GuildWarClient 换连接即清空缓存,落地后第一次打开帮战窗口整页重拉)。返回 nil,bumpSync 什么都不做。
+//   - EMBLEM_UNLOCK → 只有 GUILD:买断到账改的是帮会的徽记(GuildInfo 的 emblem_skin_id / unlocked_emblem_bits)。
+//     终结不改两个经济页:它们的待结算与最近结果都按 kind 把这一行过滤掉(这一行在 GUILD_DEBIT 流上占的扫描位
+//     从建行起就占着,终结不改变它的位置);也不改活动页(活动页只读 GUILD_CREDIT 流)。同样不按终态细分。
+//     这里只管**下单人**;到账之后全帮其他人的那一份由 afterEmblemUnlockFinalized 另行扇出。
 //   - 未知 kind → 三个域都 bump:多拉一次无害,漏拉才违反 L-1。
 func assetFinalizedSyncDomains(kind pb.GuildAssetOpKind) []scenepb.SyncDomain {
 	switch kind {
-	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_DONATE, pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_SHOP:
+	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_DONATE:
 		return []scenepb.SyncDomain{
 			scenepb.SyncDomain_SYNC_DOMAIN_GUILD_ECONOMY,
 			scenepb.SyncDomain_SYNC_DOMAIN_GUILD,
 		}
-	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_ACTIVITY_REWARD:
+	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_SHOP:
+		return []scenepb.SyncDomain{
+			scenepb.SyncDomain_SYNC_DOMAIN_GUILD_ECONOMY,
+			scenepb.SyncDomain_SYNC_DOMAIN_GUILD_ACTIVITY,
+			scenepb.SyncDomain_SYNC_DOMAIN_GUILD,
+		}
+	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_ACTIVITY_REWARD,
+		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_WAR_REWARD,
+		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT:
 		return []scenepb.SyncDomain{scenepb.SyncDomain_SYNC_DOMAIN_GUILD_ACTIVITY}
+	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_ESCROW:
+		return nil
+	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_UNLOCK:
+		return []scenepb.SyncDomain{scenepb.SyncDomain_SYNC_DOMAIN_GUILD}
 	default:
 		return []scenepb.SyncDomain{
 			scenepb.SyncDomain_SYNC_DOMAIN_GUILD_ECONOMY,

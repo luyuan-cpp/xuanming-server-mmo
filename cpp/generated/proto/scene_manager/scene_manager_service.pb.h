@@ -2029,9 +2029,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EnterSceneResponse final : public :
     kErrorMessageFieldNumber = 2,
     kRedirectFieldNumber = 3,
     kPlayerIdFieldNumber = 4,
+    kErrorCodeFieldNumber = 1,
+    kRejectedBeforePlacementOrRouteFieldNumber = 7,
     kOwnerEpochAfterRollbackFieldNumber = 5,
     kCorrelationIdFieldNumber = 6,
-    kErrorCodeFieldNumber = 1,
   };
   // string error_message = 2;
   void clear_error_message() ;
@@ -2074,6 +2075,26 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EnterSceneResponse final : public :
   void _internal_set_player_id(::uint64_t value);
 
   public:
+  // uint32 error_code = 1;
+  void clear_error_code() ;
+  [[nodiscard]] ::uint32_t error_code() const;
+  void set_error_code(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_error_code() const;
+  void _internal_set_error_code(::uint32_t value);
+
+  public:
+  // bool rejected_before_placement_or_route = 7;
+  void clear_rejected_before_placement_or_route() ;
+  [[nodiscard]] bool rejected_before_placement_or_route() const;
+  void set_rejected_before_placement_or_route(bool value);
+
+  private:
+  bool _internal_rejected_before_placement_or_route() const;
+  void _internal_set_rejected_before_placement_or_route(bool value);
+
+  public:
   // uint64 owner_epoch_after_rollback = 5;
   void clear_owner_epoch_after_rollback() ;
   [[nodiscard]] ::uint64_t owner_epoch_after_rollback() const;
@@ -2094,21 +2115,11 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EnterSceneResponse final : public :
   void _internal_set_correlation_id(::uint64_t value);
 
   public:
-  // uint32 error_code = 1;
-  void clear_error_code() ;
-  [[nodiscard]] ::uint32_t error_code() const;
-  void set_error_code(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_error_code() const;
-  void _internal_set_error_code(::uint32_t value);
-
-  public:
   // @@protoc_insertion_point(class_scope:scene_manager.EnterSceneResponse)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 6,
+      ::google::protobuf::internal::TcParseTable<3, 7,
                           1, 54,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -2140,9 +2151,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EnterSceneResponse final : public :
     ::google::protobuf::internal::ArenaStringPtr error_message_;
     ::scene_manager::RedirectToGateInfo* PROTOBUF_NULLABLE redirect_;
     ::uint64_t player_id_;
+    ::uint32_t error_code_;
+    bool rejected_before_placement_or_route_;
     ::uint64_t owner_epoch_after_rollback_;
     ::uint64_t correlation_id_;
-    ::uint32_t error_code_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -3175,7 +3187,7 @@ inline void EnterSceneRequest::_internal_set_evacuation(bool value) {
 inline void EnterSceneResponse::clear_error_code() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.error_code_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t EnterSceneResponse::error_code() const {
   // @@protoc_insertion_point(field_get:scene_manager.EnterSceneResponse.error_code)
@@ -3183,7 +3195,7 @@ inline ::uint32_t EnterSceneResponse::error_code() const {
 }
 inline void EnterSceneResponse::set_error_code(::uint32_t value) {
   _internal_set_error_code(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:scene_manager.EnterSceneResponse.error_code)
 }
 inline ::uint32_t EnterSceneResponse::_internal_error_code() const {
@@ -3385,7 +3397,7 @@ inline void EnterSceneResponse::_internal_set_player_id(::uint64_t value) {
 inline void EnterSceneResponse::clear_owner_epoch_after_rollback() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.owner_epoch_after_rollback_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint64_t EnterSceneResponse::owner_epoch_after_rollback() const {
   // @@protoc_insertion_point(field_get:scene_manager.EnterSceneResponse.owner_epoch_after_rollback)
@@ -3393,7 +3405,7 @@ inline ::uint64_t EnterSceneResponse::owner_epoch_after_rollback() const {
 }
 inline void EnterSceneResponse::set_owner_epoch_after_rollback(::uint64_t value) {
   _internal_set_owner_epoch_after_rollback(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:scene_manager.EnterSceneResponse.owner_epoch_after_rollback)
 }
 inline ::uint64_t EnterSceneResponse::_internal_owner_epoch_after_rollback() const {
@@ -3409,7 +3421,7 @@ inline void EnterSceneResponse::_internal_set_owner_epoch_after_rollback(::uint6
 inline void EnterSceneResponse::clear_correlation_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.correlation_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint64_t EnterSceneResponse::correlation_id() const {
   // @@protoc_insertion_point(field_get:scene_manager.EnterSceneResponse.correlation_id)
@@ -3417,7 +3429,7 @@ inline ::uint64_t EnterSceneResponse::correlation_id() const {
 }
 inline void EnterSceneResponse::set_correlation_id(::uint64_t value) {
   _internal_set_correlation_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:scene_manager.EnterSceneResponse.correlation_id)
 }
 inline ::uint64_t EnterSceneResponse::_internal_correlation_id() const {
@@ -3427,6 +3439,30 @@ inline ::uint64_t EnterSceneResponse::_internal_correlation_id() const {
 inline void EnterSceneResponse::_internal_set_correlation_id(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.correlation_id_ = value;
+}
+
+// bool rejected_before_placement_or_route = 7;
+inline void EnterSceneResponse::clear_rejected_before_placement_or_route() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.rejected_before_placement_or_route_ = false;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline bool EnterSceneResponse::rejected_before_placement_or_route() const {
+  // @@protoc_insertion_point(field_get:scene_manager.EnterSceneResponse.rejected_before_placement_or_route)
+  return _internal_rejected_before_placement_or_route();
+}
+inline void EnterSceneResponse::set_rejected_before_placement_or_route(bool value) {
+  _internal_set_rejected_before_placement_or_route(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  // @@protoc_insertion_point(field_set:scene_manager.EnterSceneResponse.rejected_before_placement_or_route)
+}
+inline bool EnterSceneResponse::_internal_rejected_before_placement_or_route() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.rejected_before_placement_or_route_;
+}
+inline void EnterSceneResponse::_internal_set_rejected_before_placement_or_route(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.rejected_before_placement_or_route_ = value;
 }
 
 // -------------------------------------------------------------------

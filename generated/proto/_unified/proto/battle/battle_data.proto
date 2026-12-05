@@ -830,6 +830,11 @@ message JianghuDuelBattleContext {
   string side_b_guild_name = 10;
   uint32 round_limit_override = 11;    // 冻结的生死状回合上限（默认 30，打满双方存活权威判平）
   uint32 team_size = 12;               // 每侧人数（1..5）
+  // 成局提交点冻结的双方队长归属修订号：与成局票据同源，入场事务持角色护栏副本行锁核过。
+  // 个人恩怨录按 (player_id, owner_revision, peer) 分桶，入账只认这两个值，不再事后查：
+  // 结果迟到到角色过户之后，仍记在对局时的主人名下。0 = 冻结之前成局的遗留对局，入账时跳过个人恩怨录。
+  uint64 challenger_captain_owner_revision = 13;
+  uint64 target_captain_owner_revision = 14;
 }
 
 // ---- 万象残局坊（UGC 回合解谜工坊 V1，docs/planning/tactical-puzzle-workshop-v1.md）----

@@ -12,6 +12,9 @@
 //   scene_owner_epoch_events_total{event}      counter,event 取 owner_epoch_stats::kFields 的 key
 //   scene_player_store_save_refused_total{result} counter,result 取 player_store_refused_stats::kCounterNames
 //                                              (存盘最终被确定性拒绝;发送前就被拒的超限存盘只在这里看得到)
+//   scene_player_store_claim_save_seq_floor_total          counter,认领带了存盘序号下限的发送次数(只进看板)
+//   scene_player_store_claim_save_seq_floor_ignored_total  counter,认领成功而 go/db 没按下限抬序号的次数(go/db 比 scene 旧,
+//                                              健康时恒 0;两项都在 player_store_claim_stats.h,player-save-direct-commit.md §3.1)
 //   scene_persist_schema_regression_rejected_total counter,go/db 判定持久 schema 世代倒退而拒写的次数
 //                                              (persist_schema_stats;2026-11-27 起,原来只有 [PersistSchema] 日志)
 //   退出收尾与断线保留的五族(scene_exit_persist_events_total 等,2026-11-27 起),定义与 key 见 player_lifecycle.h 的

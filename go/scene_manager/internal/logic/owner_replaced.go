@@ -174,27 +174,31 @@ func allocationInstances(values [][]byte) map[string]struct{} {
 // 但**只复用在调用者到达之后才发出的那一轮读**:调用者加入「下一轮」,下一轮在当前这轮结束后才发出,所以每一轮读
 // 的线性化点都晚于它的每个加入者的镜像检查,与逐请求各读一次等价(按时间缓存「不在册」的结论则不等价:
 // 同一个 UUID 可以重注册回来)。
+//
+// 按读出的内容参数化(T),两处在用:
+//   - allocationRecheck:读占位键,得到在册的进程实例集合(GO-3 顶替判定、判死释放);
+//   - ownZoneRegistryRecheck:读本 zone 的注册键,得到在册的场景节点(本 zone 判死接管,own_zone_gone_recheck.go)。
 // ---------------------------------------------------------------------------
 
-type registryRecheckRound struct {
-	done      chan struct{}
-	instances map[string]struct{}
-	err       error
+type registryRecheckRound[T any] struct {
+	done  chan struct{}
+	value T
+	err   error
 }
 
-type registryRecheck struct {
+type registryRecheck[T any] struct {
 	mu      sync.Mutex
 	running bool
-	next    *registryRecheckRound
-	read    func(ctx context.Context) (map[string]struct{}, error)
+	next    *registryRecheckRound[T]
+	read    func(ctx context.Context) (T, error)
 }
 
 // join 加入下一轮,必要时启动读循环。read 取第一个触发读循环的调用者给的(生产上全进程只有一个 svcCtx)。
-func (r *registryRecheck) join(read func(ctx context.Context) (map[string]struct{}, error)) *registryRecheckRound {
+func (r *registryRecheck[T]) join(read func(ctx context.Context) (T, error)) *registryRecheckRound[T] {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.next == nil {
-		r.next = &registryRecheckRound{done: make(chan struct{})}
+		r.next = &registryRecheckRound[T]{done: make(chan struct{})}
 	}
 	round := r.next
 	if !r.running {
@@ -205,7 +209,7 @@ func (r *registryRecheck) join(read func(ctx context.Context) (map[string]struct
 	return round
 }
 
-func (r *registryRecheck) run() {
+func (r *registryRecheck[T]) run() {
 	for {
 		r.mu.Lock()
 		round, read := r.next, r.read
@@ -218,13 +222,28 @@ func (r *registryRecheck) run() {
 		r.mu.Unlock()
 		// 这一轮的读在此刻发出,晚于本轮每个加入者的到达。不挂任何调用者的 ctx:调用者可以先放弃等待,读本身照常收尾。
 		ctx, cancel := context.WithTimeout(context.Background(), freshRegistryReadTimeout)
-		round.instances, round.err = read(ctx)
+		round.value, round.err = read(ctx)
 		cancel()
 		close(round.done)
 	}
 }
 
-var allocationRecheck registryRecheck
+// await 加入下一轮并等它的结果,最多等 freshRegistryReadTimeout。等不到按「复核不了」回错误(调用方 fail-closed),
+// 那一轮读照常收尾,留给同轮别的调用者。
+func (r *registryRecheck[T]) await(ctx context.Context, read func(ctx context.Context) (T, error)) (T, error) {
+	round := r.join(read)
+	waitCtx, cancel := context.WithTimeout(ctx, freshRegistryReadTimeout)
+	defer cancel()
+	select {
+	case <-round.done:
+		return round.value, round.err
+	case <-waitCtx.Done():
+		var none T
+		return none, waitCtx.Err()
+	}
+}
+
+var allocationRecheck registryRecheck[map[string]struct{}]
 
 // freshRegistryInstances 返回 etcd 里此刻在册的 scene 进程实例集合(线性一致读,见上面的合并规则)。
 func freshRegistryInstances(ctx context.Context, svcCtx *svc.ServiceContext) (map[string]struct{}, error) {
@@ -235,7 +254,7 @@ func freshRegistryInstances(ctx context.Context, svcCtx *svc.ServiceContext) (ma
 		return nil, errors.New("etcd client not configured")
 	}
 	client := svcCtx.Etcd
-	round := allocationRecheck.join(func(readCtx context.Context) (map[string]struct{}, error) {
+	return allocationRecheck.await(ctx, func(readCtx context.Context) (map[string]struct{}, error) {
 		resp, err := client.Get(readCtx, sceneNodeAllocationPrefix, clientv3.WithPrefix())
 		if err != nil {
 			return nil, err
@@ -246,14 +265,6 @@ func freshRegistryInstances(ctx context.Context, svcCtx *svc.ServiceContext) (ma
 		}
 		return allocationInstances(values), nil
 	})
-	waitCtx, cancel := context.WithTimeout(ctx, freshRegistryReadTimeout)
-	defer cancel()
-	select {
-	case <-round.done:
-		return round.instances, round.err
-	case <-waitCtx.Done():
-		return nil, waitCtx.Err()
-	}
 }
 
 // readHandoffFence 读玩家屏障 hash 里的交接资格。没有该字段返回 ok=false、err=nil;原文不规范返回错误。

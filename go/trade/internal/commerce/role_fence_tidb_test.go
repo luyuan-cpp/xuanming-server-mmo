@@ -551,7 +551,94 @@ func TestTiDBOfficialRefundContractDoesNotBlockFreeze(t *testing.T) {
 	requireClean(t, e.Repo.DB, 88)
 }
 
+// 官方合同的买家身份已不可逆地不是这名角色现在的主人:它对这名角色不会再有资产动作,不算现主人的挂起合同。
+// 典型是前主人的订单被渠道拒付:付款修订把已结案的合同重新打开,引擎按换主转人工,官方合同又不能改绑,它永远停在人工;
+// 不放这条例外,现主人的角色从此卖不掉也删不掉(数据覆写审计 r2 第 5 轮)。
+// 判据逐项都要对上:官方合同、这名角色是买家、合同有原身份、目录给的修订号确实更大(或同修订号账号不同);在途资产指令不在例外里。
+func TestTiDBOfficialContractOfFormerOwnerDoesNotBlockFreeze(t *testing.T) {
+	// 角色 11 现在归 current(修订 2);合同里的买家身份是前主人 former(修订 1)。
+	current := func(token uint64) *rfpb.RoleFenceState { return fenceOf(11, "current", 2, token, 3) }
+	exact := func() (*tradepb.TradeCommerceRecord, *tradepb.TradeCommerceWorkflow) {
+		return &tradepb.TradeCommerceRecord{CommerceId: 77, RequestKey: "official-former-owner", Kind: 1, BuyerPlayerId: 11, Status: Manual},
+			&tradepb.TradeCommerceWorkflow{Stage: "manual", BuyerIdentity: &tradepb.TradeRoleIdentity{Account: "former", OwnerRevision: 1}, PaymentRevision: 1, PaymentRevoked: true}
+	}
+	insert := func(t *testing.T, install *sql.DB, r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow) {
+		t.Helper()
+		raw, err := proto.Marshal(w)
+		require.NoError(t, err)
+		r.WorkflowProto = raw
+		insertFenceFixture(t, install, "trade_commerce", r)
+	}
+	t.Run("前主人的官方合同放行过户和删角", func(t *testing.T) {
+		for _, token := range []uint64{88, rolefence.RemovalToken(11)} {
+			e, install := tiDBEngineWithInstall(t)
+			r, w := exact()
+			insert(t, install, r, w)
+			out := prepareFreeze(t, e.Repo.DB, current(token))
+			require.True(t, out.Clean, "blocker=%q", out.Blocker)
+		}
+	})
+	t.Run("同修订号账号不同也算前主人", func(t *testing.T) {
+		e, install := tiDBEngineWithInstall(t)
+		r, w := exact()
+		w.BuyerIdentity.OwnerRevision = 2
+		insert(t, install, r, w)
+		out := prepareFreeze(t, e.Repo.DB, current(88))
+		require.True(t, out.Clean, "blocker=%q", out.Blocker)
+	})
+	for name, mutate := range map[string]func(*tradepb.TradeCommerceRecord, *tradepb.TradeCommerceWorkflow){
+		"不是官方合同":    func(r *tradepb.TradeCommerceRecord, _ *tradepb.TradeCommerceWorkflow) { r.Kind = 3 },
+		"这名角色不是买家":  func(r *tradepb.TradeCommerceRecord, _ *tradepb.TradeCommerceWorkflow) { r.SellerPlayerId, r.BuyerPlayerId = 11, 12 },
+		"合同缺原身份":    func(_ *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow) { w.BuyerIdentity = nil },
+		"原身份没有修订号":  func(_ *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow) { w.BuyerIdentity.OwnerRevision = 0 },
+		"买家身份就是现主人": func(_ *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow) { w.BuyerIdentity = &tradepb.TradeRoleIdentity{Account: "current", OwnerRevision: 2} },
+		"目录的修订号更小":  func(_ *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow) { w.BuyerIdentity.OwnerRevision = 3 },
+	} {
+		t.Run(name, func(t *testing.T) {
+			e, install := tiDBEngineWithInstall(t)
+			r, w := exact()
+			mutate(r, w)
+			insert(t, install, r, w)
+			out := prepareFreeze(t, e.Repo.DB, current(88))
+			require.False(t, out.Clean)
+			require.Equal(t, roleBlockerCommerce, out.Blocker)
+		})
+	}
+	t.Run("在途资产指令不在例外里", func(t *testing.T) {
+		e, install := tiDBEngineWithInstall(t)
+		r, w := exact()
+		insert(t, install, r, w)
+		insertFenceFixture(t, install, "trade_asset_op", &tradepb.TradeAssetOpRecord{OpId: 51, PlayerId: 11, Status: 1})
+		out := prepareFreeze(t, e.Repo.DB, current(88))
+		require.False(t, out.Clean)
+		require.Equal(t, roleBlockerAssetOp, out.Blocker)
+	})
+}
+
 // ---- 不连库的判定 ----
+
+// officialContractOfFormerOwner 的判据表(连库的回归见 TestTiDBOfficialContractOfFormerOwnerDoesNotBlockFreeze)。
+func TestOfficialContractOfFormerOwner(t *testing.T) {
+	state := fenceOf(11, "current", 2, 0, 3)
+	cases := []struct {
+		name     string
+		identity *tradepb.TradeRoleIdentity
+		former   bool
+	}{
+		{"前主人,修订号更小", &tradepb.TradeRoleIdentity{Account: "former", OwnerRevision: 1}, true},
+		{"同修订号账号不同", &tradepb.TradeRoleIdentity{Account: "former", OwnerRevision: 2}, true},
+		{"卖出又被同一账号买回,合同记的是卖出前的修订号", &tradepb.TradeRoleIdentity{Account: "current", OwnerRevision: 1}, true},
+		{"就是现主人", &tradepb.TradeRoleIdentity{Account: "current", OwnerRevision: 2}, false},
+		{"目录给的修订号反而更小", &tradepb.TradeRoleIdentity{Account: "former", OwnerRevision: 3}, false},
+		{"合同缺原身份", nil, false},
+		{"原身份没有修订号", &tradepb.TradeRoleIdentity{Account: "former"}, false},
+		{"原身份没有账号", &tradepb.TradeRoleIdentity{OwnerRevision: 1}, false},
+	}
+	for _, c := range cases {
+		w := &tradepb.TradeCommerceWorkflow{BuyerIdentity: c.identity}
+		require.Equal(t, c.former, officialContractOfFormerOwner(w, state), c.name)
+	}
+}
 
 type recordingRoles struct {
 	fixtureRoles

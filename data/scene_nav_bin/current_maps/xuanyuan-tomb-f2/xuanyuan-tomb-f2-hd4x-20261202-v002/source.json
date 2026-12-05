@@ -52,9 +52,13 @@
   "sourceMasterPath": "designs/pc-selected-map16-xuanyuan-tomb2-hd4x-20261202-v002/artwork/spring.png",
   "sourceMasterSha256": "c79b5151fddea41ed3487aaf5504886bad5ddc1e441a580601f092834482b558",
   "sourceMasterBytes": 53762714,
-  "sourceImageWorkingTreeDelivery": true,
+  "sourceImageWorkingTreeDelivery": false,
   "runtimeEngineAcceptance": false,
   "navigationPlanPath": "Docs/VerificationEvidence/xuanyuan-tomb-f2-hd4x-20261202-v002/navigation-plan.json",
   "navigationPlanSha256": "6463e785d72b710f74826923c6e17c538658ab53a0a93b82caf8f3dee22d04ac",
-  "navigationSha256": "08cb19a1dc22f2aae22e583495314f80eb226afe47af1ddd2ed26b1413e538c6"
+  "navigationSha256": "08cb19a1dc22f2aae22e583495314f80eb226afe47af1ddd2ed26b1413e538c6",
+  "sourceImageCommit": "d726a682354fe3f10bcf48b661bc09bdb780d1b8",
+  "azureContinuationCommit": "5aed3784818156f16db1f92ec2ee0ced42d27436",
+  "azureNavigationCommit": "0c707589efca537aeb943fd1cd4803f5344c6330",
+  "remoteLfsReadbackVerified": true
 }

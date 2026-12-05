@@ -22,7 +22,7 @@ import (
 // 位置落在别的 zone 的玩家(访客掉线后从家乡 zone 登录、清理任务落到本 zone 等少见路径)要判断持有节点的死活时,
 // 证据只取两样与 zone 无关的东西:
 //
-//  1. 那个 zone 前缀 SceneNodeService.rpc/zone/<z>/ 的 etcd 线性一致读(超时 foreignZoneRegistryReadTimeout)。
+//  1. 那个 zone 前缀 SceneNodeService.rpc/zone/<z>/ 的 etcd 线性一致读(超时 zoneRegistryReadTimeout)。
 //     读失败、值解析不了、值里的 zone 与前缀不符,一律按「拿不到证据」处理(fail-closed,不接管);
 //  2. 本副本第一次看到它不在册的时刻,满一个再入屏障才算死亡证据。
 //
@@ -30,8 +30,10 @@ import (
 // 更晚,屏障结束点跟着更晚。负载集只是 etcd 注册的派生物,注册已消失时它不提供更强的证据。接管之后僵尸写入由
 // owner_epoch 挡住,与本 zone 相同。代价是首次观察那一次一定回可重试的拒绝,玩家多等一个屏障。
 
-// foreignZoneRegistryReadTimeout 是读别的 zone 注册表的预算。挂在 EnterScene / LeaveScene 的少见路径上,不能给长。
-const foreignZoneRegistryReadTimeout = 2 * time.Second
+// zoneRegistryReadTimeout 是线性一致读一个 zone 整份注册表的期限,本 zone 与别的 zone 共用:fetchZoneRegistry 的各个
+// 调用方(别的 zone 的判定、本 zone 的判死复核、死节点收尾前的复核)与 fullSync。不能给长:有的挂在 EnterScene /
+// LeaveScene 上;也必须有:etcd 客户端默认等连接就绪,连不上时不带期限的读会一直挂着,既不报错也不重试。
+const zoneRegistryReadTimeout = 2 * time.Second
 
 // foreignAbsenceLimit 是首次观察记录的上限,只为给内存封顶;正常远到不了(每个死掉的别 zone 节点一条)。
 const foreignAbsenceLimit = 1 << 16
@@ -58,7 +60,7 @@ func fetchZoneRegistry(ctx context.Context, svcCtx *svc.ServiceContext, zoneID u
 	if svcCtx.Etcd == nil {
 		return nil, errors.New("etcd client not configured")
 	}
-	readCtx, cancel := context.WithTimeout(ctx, foreignZoneRegistryReadTimeout)
+	readCtx, cancel := context.WithTimeout(ctx, zoneRegistryReadTimeout)
 	defer cancel()
 	prefix := sceneNodeZonePrefix(zoneID)
 	resp, err := svcCtx.Etcd.Get(readCtx, prefix, clientv3.WithPrefix())

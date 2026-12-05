@@ -5807,8 +5807,13 @@ type JianghuDuelBattleContext struct {
 	SideBGuildName        string                 `protobuf:"bytes,10,opt,name=side_b_guild_name,json=sideBGuildName,proto3" json:"side_b_guild_name,omitempty"`
 	RoundLimitOverride    uint32                 `protobuf:"varint,11,opt,name=round_limit_override,json=roundLimitOverride,proto3" json:"round_limit_override,omitempty"` // 冻结的生死状回合上限（默认 30，打满双方存活权威判平）
 	TeamSize              uint32                 `protobuf:"varint,12,opt,name=team_size,json=teamSize,proto3" json:"team_size,omitempty"`                                 // 每侧人数（1..5）
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// 成局提交点冻结的双方队长归属修订号：与成局票据同源，入场事务持角色护栏副本行锁核过。
+	// 个人恩怨录按 (player_id, owner_revision, peer) 分桶，入账只认这两个值，不再事后查：
+	// 结果迟到到角色过户之后，仍记在对局时的主人名下。0 = 冻结之前成局的遗留对局，入账时跳过个人恩怨录。
+	ChallengerCaptainOwnerRevision uint64 `protobuf:"varint,13,opt,name=challenger_captain_owner_revision,json=challengerCaptainOwnerRevision,proto3" json:"challenger_captain_owner_revision,omitempty"`
+	TargetCaptainOwnerRevision     uint64 `protobuf:"varint,14,opt,name=target_captain_owner_revision,json=targetCaptainOwnerRevision,proto3" json:"target_captain_owner_revision,omitempty"`
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
 }
 
 func (x *JianghuDuelBattleContext) Reset() {
@@ -5921,6 +5926,20 @@ func (x *JianghuDuelBattleContext) GetRoundLimitOverride() uint32 {
 func (x *JianghuDuelBattleContext) GetTeamSize() uint32 {
 	if x != nil {
 		return x.TeamSize
+	}
+	return 0
+}
+
+func (x *JianghuDuelBattleContext) GetChallengerCaptainOwnerRevision() uint64 {
+	if x != nil {
+		return x.ChallengerCaptainOwnerRevision
+	}
+	return 0
+}
+
+func (x *JianghuDuelBattleContext) GetTargetCaptainOwnerRevision() uint64 {
+	if x != nil {
+		return x.TargetCaptainOwnerRevision
 	}
 	return 0
 }
@@ -6809,7 +6828,7 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x12active_pet_element\x18\v \x01(\rR\x10activePetElement\x12&\n" +
 	"\x0fskill_table_ids\x18\f \x03(\rR\rskillTableIds\x12(\n" +
 	"\x10wuxing_sigil_ids\x18\r \x03(\rR\x0ewuxingSigilIds\x12(\n" +
-	"\x10used_free_preset\x18\x0e \x01(\bR\x0eusedFreePreset\"\x98\x04\n" +
+	"\x10used_free_preset\x18\x0e \x01(\bR\x0eusedFreePreset\"\xa6\x05\n" +
 	"\x18JianghuDuelBattleContext\x12$\n" +
 	"\x0eduel_invite_id\x18\x01 \x01(\x04R\fduelInviteId\x12\x1b\n" +
 	"\twrit_tier\x18\x02 \x01(\rR\bwritTier\x122\n" +
@@ -6823,7 +6842,9 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x11side_b_guild_name\x18\n" +
 	" \x01(\tR\x0esideBGuildName\x120\n" +
 	"\x14round_limit_override\x18\v \x01(\rR\x12roundLimitOverride\x12\x1b\n" +
-	"\tteam_size\x18\f \x01(\rR\bteamSize\"\xeb\x01\n" +
+	"\tteam_size\x18\f \x01(\rR\bteamSize\x12I\n" +
+	"!challenger_captain_owner_revision\x18\r \x01(\x04R\x1echallengerCaptainOwnerRevision\x12A\n" +
+	"\x1dtarget_captain_owner_revision\x18\x0e \x01(\x04R\x1atargetCaptainOwnerRevision\"\xeb\x01\n" +
 	"\x17TacticalPuzzleEnemySpec\x12(\n" +
 	"\x10monster_table_id\x18\x01 \x01(\rR\x0emonsterTableId\x12$\n" +
 	"\x0einitial_hp_pct\x18\x02 \x01(\rR\finitialHpPct\x12,\n" +

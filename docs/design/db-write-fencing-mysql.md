@@ -164,7 +164,7 @@
 |---|---|---|---|
 | class-1 | `owner_epoch > 0` 且 `save_seq > 0` | 新版 C++ | `seq` |
 | class-2 | `owner_epoch > 0` 且 `save_seq == 0` | 没有 save_seq 的旧版 C++（滚动升级窗口） | `legacy_epoch` |
-| class-3 | `owner_epoch == 0`（不看 save_seq） | 实体没有拿到 epoch 的兼容路径（`SavePlayerToRedisImpl` 里 epoch 为 0 时走无守卫 Save 并计 `owner_epoch_unknown`）；`go/db/cmd/data_stress`（不填 OwnerEpoch）| `legacy_zero` |
+| class-3 | `owner_epoch == 0`（不看 save_seq） | 实体没有拿到 epoch 的兼容路径（`SavePlayerToRedisImpl` 里 epoch 为 0 时走无守卫 Save 并计 `owner_epoch_unknown`）；`go/db/cmd/data_stress`（不填 OwnerEpoch）。2026-12-05 订正：scene 这条兼容路径已随 Redis 存档路径删除，现在 scene 不发 owner_epoch 为 0 的存盘，go/db 的 `validateSave` 也回 INVALID（guild-phase2/08-save-owner-fence.md §8.2.1 文末）| `legacy_zero` |
 
 当前 write 的生产者只有 C++ scene（`SavePlayerToRedisImpl`，只写 `player_database` / `player_database_1`）和 data_stress（只写 `PlayerDatabase`）[C]。
 

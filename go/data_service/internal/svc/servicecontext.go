@@ -183,7 +183,8 @@ type ServiceContext struct {
 	RolePreparing       RolePreparingAborter
 	// RoleRenames 是角色改名(RenameRole RPC 与后台续做),只认 scene 的调用证明(RoleAdmissionAuth)。见 configureRoleFence。
 	RoleRenames RoleRenamer
-	// RoleAppearances 是角色永久外观目录同步(UpdateRoleAppearance RPC),只认 scene 的调用证明(RoleAdmissionAuth)。
+	// RoleAppearances 是角色永久外观的目录投影(UpdateRoleAppearance RPC)。认 scene 的调用证明(RoleAdmissionAuth)和
+	// login 的调用证明(AccountDirectoryAuth):写进目录的值取自存档,调用方带来的值只当触发(server/account_role_appearance.go)。
 	RoleAppearances RoleAppearanceUpdater
 	// AccountTradableQuota 是阶段一账号级可交易装备材料配额同步(SyncAccountStage1Tradable RPC),只认 scene 的调用证明。
 	AccountTradableQuota   AccountTradableQuotaStore

@@ -163,7 +163,9 @@ struct PlayerHomeZoneComp
 // 本节点持有该玩家时的归属 epoch(scene_manager 铸造,随 RoutePlayerEvent 下发)。
 // 存盘时写进 SavePlayerRequest.owner_epoch,go/db 在提交事务里按写权行判定。
 //
-// epoch == 0:旧版 Go 未铸造(兼容窗口),存盘走无守卫的旧 Save,并计数。
+// epoch == 0:按构造不可达(scene_manager 对观察值为 0 的落点一律铸造,角色登记 RoleAdmissionSystem::RequestEnter
+// 拒掉 epoch 0 的路由)。真出现时这个实体的存盘一律被拒(SubmitPlayerSave 不发,go/db 的 validateSave 也回 INVALID),
+// 没有不带围栏的写。
 // 重连 / 顶号路径若请求带非 0 epoch,取 max 更新:epoch 单调,Redis 当前值 ≥ 见过的最大值,
 // 取 max 能挡住两条乱序到达的路由请求把缓存值倒退、进而把自己误判成被废黜。
 // 写入口只有两个:路由(EnterScene 的 ctx.ownerEpoch)与 ResolveTravelOutcome 的 B5 采纳(同样取 max,

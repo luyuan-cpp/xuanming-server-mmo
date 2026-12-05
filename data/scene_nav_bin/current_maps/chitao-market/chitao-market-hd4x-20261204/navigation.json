@@ -1,0 +1,508 @@
+{
+  "schemaVersion": 2,
+  "mapId": "chitao-market",
+  "sceneId": 33,
+  "revision": "chitao-market-hd4x-20261204",
+  "navigationPlanPath": "Docs/VerificationEvidence/chitao-market-hd4x-20261204/navigation-plan.json",
+  "navigationPlanSha256": "4afc98403decb767e7cf2b00a8ab067fdbc6b0880b60e9439a66a375fbc91fae",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 160.0,
+      "height": 128.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 15.5,
+      "width": 150.0,
+      "height": 112.5
+    },
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 9600,
+      "height": 7200
+    },
+    "cellSize": 0.5,
+    "walkmaskColumns": 320,
+    "walkmaskRows": 256,
+    "spawnWorld": {
+      "x": 16.25,
+      "y": 0.0,
+      "z": 27.421875
+    }
+  },
+  "stats": {
+    "walkableCells": 26804,
+    "totalCells": 81920,
+    "componentCount": 1,
+    "componentSizes": [
+      26804
+    ],
+    "spawnComponent": 1,
+    "landmarks": {
+      "spawn": {
+        "world": {
+          "x": 16.25,
+          "y": 0.0,
+          "z": 27.421875
+        },
+        "cell": [
+          32,
+          201
+        ],
+        "hdPixel": [
+          1040,
+          6437
+        ]
+      },
+      "west_entry": {
+        "world": {
+          "x": 16.265625,
+          "y": 0.0,
+          "z": 27.40625
+        },
+        "cell": [
+          32,
+          201
+        ],
+        "hdPixel": [
+          1041,
+          6438
+        ]
+      },
+      "west_stair_foot": {
+        "world": {
+          "x": 23.3125,
+          "y": 0.0,
+          "z": 50.828125
+        },
+        "cell": [
+          46,
+          154
+        ],
+        "hdPixel": [
+          1492,
+          4939
+        ]
+      },
+      "west_stair_head": {
+        "world": {
+          "x": 30.65625,
+          "y": 0.0,
+          "z": 79.71875
+        },
+        "cell": [
+          61,
+          96
+        ],
+        "hdPixel": [
+          1962,
+          3090
+        ]
+      },
+      "round_kiln_yard": {
+        "world": {
+          "x": 36.46875,
+          "y": 0.0,
+          "z": 98.578125
+        },
+        "cell": [
+          72,
+          58
+        ],
+        "hdPixel": [
+          2334,
+          1883
+        ]
+      },
+      "long_kiln_yard": {
+        "world": {
+          "x": 92.203125,
+          "y": 0.0,
+          "z": 98.265625
+        },
+        "cell": [
+          184,
+          59
+        ],
+        "hdPixel": [
+          5901,
+          1903
+        ]
+      },
+      "east_gateway": {
+        "world": {
+          "x": 128.875,
+          "y": 0.0,
+          "z": 87.1875
+        },
+        "cell": [
+          257,
+          81
+        ],
+        "hdPixel": [
+          8248,
+          2612
+        ]
+      },
+      "east_stair_foot": {
+        "world": {
+          "x": 130.3125,
+          "y": 0.0,
+          "z": 54.140625
+        },
+        "cell": [
+          260,
+          147
+        ],
+        "hdPixel": [
+          8340,
+          4727
+        ]
+      },
+      "drying_yard": {
+        "world": {
+          "x": 114.15625,
+          "y": 0.0,
+          "z": 57.765625
+        },
+        "cell": [
+          228,
+          140
+        ],
+        "hdPixel": [
+          7306,
+          4495
+        ]
+      },
+      "shop_row": {
+        "world": {
+          "x": 76.140625,
+          "y": 0.0,
+          "z": 61.90625
+        },
+        "cell": [
+          152,
+          132
+        ],
+        "hdPixel": [
+          4873,
+          4230
+        ]
+      },
+      "north_market": {
+        "world": {
+          "x": 73.546875,
+          "y": 0.0,
+          "z": 107.171875
+        },
+        "cell": [
+          147,
+          41
+        ],
+        "hdPixel": [
+          4707,
+          1333
+        ]
+      },
+      "south_loading_terrace": {
+        "world": {
+          "x": 72.203125,
+          "y": 0.0,
+          "z": 28.140625
+        },
+        "cell": [
+          144,
+          199
+        ],
+        "hdPixel": [
+          4621,
+          6391
+        ]
+      },
+      "west_kiln_stair_foot": {
+        "world": {
+          "x": 34.703125,
+          "y": 0.0,
+          "z": 93.09375
+        },
+        "cell": [
+          69,
+          69
+        ],
+        "hdPixel": [
+          2221,
+          2234
+        ]
+      },
+      "central_kiln_ramp_foot": {
+        "world": {
+          "x": 60.1875,
+          "y": 0.0,
+          "z": 93.09375
+        },
+        "cell": [
+          120,
+          69
+        ],
+        "hdPixel": [
+          3852,
+          2234
+        ]
+      },
+      "east_kiln_stair_foot": {
+        "world": {
+          "x": 93.640625,
+          "y": 0.0,
+          "z": 93.09375
+        },
+        "cell": [
+          187,
+          69
+        ],
+        "hdPixel": [
+          5993,
+          2234
+        ]
+      },
+      "west_bypass_lower": {
+        "world": {
+          "x": 29.0,
+          "y": 0.0,
+          "z": 86.984375
+        },
+        "cell": [
+          58,
+          82
+        ],
+        "hdPixel": [
+          1856,
+          2625
+        ]
+      },
+      "central_workcourt_gap": {
+        "world": {
+          "x": 59.765625,
+          "y": 0.0,
+          "z": 89.046875
+        },
+        "cell": [
+          119,
+          77
+        ],
+        "hdPixel": [
+          3825,
+          2493
+        ]
+      },
+      "eastern_workcourt_gap": {
+        "world": {
+          "x": 90.125,
+          "y": 0.0,
+          "z": 89.046875
+        },
+        "cell": [
+          180,
+          77
+        ],
+        "hdPixel": [
+          5768,
+          2493
+        ]
+      }
+    },
+    "blockedProbes": {
+      "central_workshop": {
+        "world": {
+          "x": 75.625,
+          "y": 0.0,
+          "z": 74.125
+        },
+        "cell": [
+          151,
+          107
+        ],
+        "hdPixel": [
+          4840,
+          3448
+        ]
+      },
+      "round_kiln": {
+        "world": {
+          "x": 39.578125,
+          "y": 0.0,
+          "z": 106.03125
+        },
+        "cell": [
+          79,
+          43
+        ],
+        "hdPixel": [
+          2533,
+          1406
+        ]
+      },
+      "long_kiln": {
+        "world": {
+          "x": 104.0,
+          "y": 0.0,
+          "z": 108.734375
+        },
+        "cell": [
+          208,
+          38
+        ],
+        "hdPixel": [
+          6656,
+          1233
+        ]
+      },
+      "drying_rack": {
+        "world": {
+          "x": 111.984375,
+          "y": 0.0,
+          "z": 69.46875
+        },
+        "cell": [
+          223,
+          117
+        ],
+        "hdPixel": [
+          7167,
+          3746
+        ]
+      },
+      "east_gate_post": {
+        "world": {
+          "x": 122.65625,
+          "y": 0.0,
+          "z": 86.046875
+        },
+        "cell": [
+          245,
+          83
+        ],
+        "hdPixel": [
+          7850,
+          2685
+        ]
+      },
+      "west_cliff": {
+        "world": {
+          "x": 11.078125,
+          "y": 0.0,
+          "z": 69.265625
+        },
+        "cell": [
+          22,
+          117
+        ],
+        "hdPixel": [
+          709,
+          3759
+        ]
+      },
+      "southeast_shop": {
+        "world": {
+          "x": 142.125,
+          "y": 0.0,
+          "z": 51.03125
+        },
+        "cell": [
+          284,
+          153
+        ],
+        "hdPixel": [
+          9096,
+          4926
+        ]
+      },
+      "northwest_covered_yard": {
+        "world": {
+          "x": 56.453125,
+          "y": 0.0,
+          "z": 116.703125
+        },
+        "cell": [
+          112,
+          22
+        ],
+        "hdPixel": [
+          3613,
+          723
+        ]
+      },
+      "northeast_covered_yard": {
+        "world": {
+          "x": 89.703125,
+          "y": 0.0,
+          "z": 116.703125
+        },
+        "cell": [
+          179,
+          22
+        ],
+        "hdPixel": [
+          5741,
+          723
+        ]
+      },
+      "back_street_circle_kiln_court": {
+        "world": {
+          "x": 44.546875,
+          "y": 0.0,
+          "z": 89.359375
+        },
+        "cell": [
+          89,
+          77
+        ],
+        "hdPixel": [
+          2851,
+          2473
+        ]
+      },
+      "back_street_dragon_kiln_court": {
+        "world": {
+          "x": 102.765625,
+          "y": 0.0,
+          "z": 89.046875
+        },
+        "cell": [
+          205,
+          77
+        ],
+        "hdPixel": [
+          6577,
+          2493
+        ]
+      },
+      "right-padding": {
+        "world": {
+          "x": 155.0,
+          "y": 0.0,
+          "z": 64.0
+        },
+        "cell": [
+          310,
+          128
+        ]
+      },
+      "bottom-padding": {
+        "world": {
+          "x": 75.0,
+          "y": 0.0,
+          "z": 7.5
+        },
+        "cell": [
+          150,
+          241
+        ]
+      }
+    },
+    "maskSha256": "c9e5364ab4eb5c241c18bbddfc20a1e5882e8a18503af6a15058a4c3b2cbfd75",
+    "maskBytes": 10240
+  }
+}

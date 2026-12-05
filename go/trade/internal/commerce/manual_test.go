@@ -293,11 +293,19 @@ func TestRefundRefusals(t *testing.T) {
 			markManual(r, w, manualReasonCorrupt, "", 1)
 			return r, w
 		},
-		"官方商城": func() (*tradepb.TradeCommerceRecord, *tradepb.TradeCommerceWorkflow) {
-			r, w := pendingConsignment()
-			r.Kind = 1
-			markManual(r, w, manualReasonCorrupt, "", 1)
+		"官方订单发放已到账": func() (*tradepb.TradeCommerceRecord, *tradepb.TradeCommerceWorkflow) {
+			return officialOrderInManual(manualReasonCorrupt, manualLeg(officialCreditRole, 2, 4, 301, outcomeApplied, currencyBundle(60)))
+		},
+		"官方订单付款已被渠道修订": func() (*tradepb.TradeCommerceRecord, *tradepb.TradeCommerceWorkflow) {
+			r, w := officialOrderInManual(manualReasonPaymentReversal, manualLeg(officialCreditRole, 2, 4, 301, outcomeRejected, currencyBundle(60)))
+			w.PaymentRevision = 2
 			return r, w
+		},
+		"官方订单有腿没有结局": func() (*tradepb.TradeCommerceRecord, *tradepb.TradeCommerceWorkflow) {
+			return officialOrderInManual(manualReasonCorrupt, manualLeg(officialCreditRole, 2, 4, 301, 0, currencyBundle(60)))
+		},
+		"官方订单部分到账过": func() (*tradepb.TradeCommerceRecord, *tradepb.TradeCommerceWorkflow) {
+			return officialOrderInManual(manualReasonAppliedPartial, manualLeg(officialCreditRole, 2, 4, 301, partialOutcome, currencyBundle(60)))
 		},
 		"实例托管没有原件": func() (*tradepb.TradeCommerceRecord, *tradepb.TradeCommerceWorkflow) {
 			r, w := pendingConsignment()
@@ -313,6 +321,179 @@ func TestRefundRefusals(t *testing.T) {
 			_, err := planAction(r, w, ManualRefund)
 			requireNotAllowed(t, err)
 			require.True(t, proto.Equal(before, w), "拒绝时不改合同")
+		})
+	}
+}
+
+// officialOrderInManual 是一张转人工的官方订单合同(kind 1):原阶段 official_deliver,买家是角色 2,腿由调用方给。
+func officialOrderInManual(reason string, legs ...*tradepb.TradeCommerceLeg) (*tradepb.TradeCommerceRecord, *tradepb.TradeCommerceWorkflow) {
+	r := &tradepb.TradeCommerceRecord{CommerceId: 14, Kind: 1, Status: Delivering, BuyerPlayerId: 2, Version: 4}
+	w := &tradepb.TradeCommerceWorkflow{Stage: stageOfficialDeliver, BuyerIdentity: identity("a2", 1), OfficialBundle: currencyBundle(60), Legs: legs}
+	markManual(r, w, reason, "", 1)
+	return r, w
+}
+
+// 官方订单的 refund 是判定不交付:合同进 official_refund,一条腿都不加,回给商城的结论变成 REFUND_PENDING
+// (商城重新回执时才建退款待办,jubaozhai-market.md §15.7.2)。它不向任何角色发东西,所以买家角色已换主、已删也能做。
+func TestOfficialRefundParksTheContractWithoutLegs(t *testing.T) {
+	rejected := func() []*tradepb.TradeCommerceLeg {
+		return []*tradepb.TradeCommerceLeg{manualLeg(officialCreditRole, 2, 4, 301, outcomeRejected, currencyBundle(60))}
+	}
+	sold := []partyRoleChange{{party: partyBuyer, player: 2, revision: 2, contractRev: 1}}
+	deleted := []partyRoleChange{{party: partyBuyer, player: 2, deleted: true, contractRev: 1}}
+	cases := map[string]struct {
+		legs    []*tradepb.TradeCommerceLeg
+		changes []partyRoleChange
+	}{
+		"发放被拒":         {legs: rejected()},
+		"从没发过":         {},
+		"买家角色已换主":      {changes: sold},
+		"买家角色已换主且发放被拒": {legs: rejected(), changes: sold},
+		"买家角色已删":       {changes: deleted},
+	}
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			r, w := officialOrderInManual(manualReasonOwnerChanged, c.legs...)
+			result, err := planManualAction(r, w, manualContext{req: ManualRequest{Action: ManualRefund}, changes: c.changes})
+			require.NoError(t, err)
+			require.Equal(t, stageOfficialRefund, w.Stage)
+			require.Equal(t, RefundPending, r.Status)
+			require.Equal(t, stageOfficialRefund, result.Stage)
+			require.Equal(t, RefundPending, result.Status)
+			require.Empty(t, result.NewLegs)
+			require.Empty(t, result.SupersededLegs)
+			require.Len(t, w.Legs, len(c.legs), "退款不加腿")
+			require.Equal(t, "REFUND_PENDING", officialDeliveryState(r, w))
+		})
+	}
+}
+
+// 买家角色已换主的官方合同:改绑不了,回原阶段、补发又都会被引擎的原归属身份核对挡住,所以要加腿、要回原阶段的动作一律拒绝。
+// 可用的只有不加腿的两个:refund(TestOfficialRefundParksTheContractWithoutLegs)与 close-as-is
+// (TestOfficialCloseAsIsClosesOnLegOutcomes)。
+func TestOfficialContractWithChangedBuyerRejectsLegAddingActions(t *testing.T) {
+	for _, action := range []ManualAction{ManualResume, ManualReissue, ManualPartial, ManualRedirect, ManualVoidAuction} {
+		t.Run(string(action), func(t *testing.T) {
+			r, w := officialOrderInManual(manualReasonOwnerChanged)
+			before := proto.Clone(w)
+			_, err := planManualAction(r, w, manualContext{
+				req:     ManualRequest{Action: action, Party: partyBuyer, To: 5},
+				changes: []partyRoleChange{{party: partyBuyer, player: 2, revision: 2, contractRev: 1}},
+				target:  owned("a2", 7),
+			})
+			requireNotAllowed(t, err)
+			require.True(t, proto.Equal(before, w), "拒绝时不改合同")
+		})
+	}
+}
+
+// 官方订单的 close-as-is 不加腿、不发资产,结案成哪个终局只看事实(买家是否持有发放、付款是否有效),不由操作人选:
+// 对得上按正常终局,商城自动拿到结论;对不上按核销终局,交易对商城只回 MANUAL(jubaozhai-market.md §15.7.2)。
+// 买家角色已换主时结论相同:这个动作不向任何角色发东西或扣东西,所以不要求先改绑。
+func TestOfficialCloseAsIsClosesOnLegOutcomes(t *testing.T) {
+	credit := func(outcome uint32) *tradepb.TradeCommerceLeg {
+		return manualLeg(officialCreditRole, 2, 4, 301, outcome, currencyBundle(60))
+	}
+	reverse := func(outcome uint32) *tradepb.TradeCommerceLeg {
+		return manualLeg(officialReversePrefix+"1", 2, 3, 302, outcome, currencyBundle(60))
+	}
+	cases := map[string]struct {
+		revision uint32
+		legs     []*tradepb.TradeCommerceLeg
+		stage    string
+		status   uint32
+		delivery string
+		reversal string
+	}{
+		"发放已到账且付款有效":       {0, []*tradepb.TradeCommerceLeg{credit(outcomeApplied)}, "done", Settled, "DELIVERED", "DELIVERED"},
+		"撤销又被撤回而发放一直在":     {2, []*tradepb.TradeCommerceLeg{credit(outcomeApplied)}, "done", Settled, "DELIVERED", "DELIVERED"},
+		"已扣回且付款已撤销":        {1, []*tradepb.TradeCommerceLeg{credit(outcomeApplied), reverse(outcomeApplied)}, stageOfficialReversed, Cancelled, "DELIVERED", "REVERSED"},
+		"从没到账且付款已撤销":       {1, []*tradepb.TradeCommerceLeg{credit(outcomeRejected)}, stageOfficialReversed, Cancelled, "VOIDED", "REVERSED"},
+		"发放已到账而付款被撤销又扣不回":  {1, []*tradepb.TradeCommerceLeg{credit(outcomeApplied), reverse(outcomeRejected)}, stageOfficialWrittenOff, Cancelled, "MANUAL", "MANUAL"},
+		"已扣回而撤销又被撤回却补发不了":  {2, []*tradepb.TradeCommerceLeg{credit(outcomeApplied), reverse(outcomeApplied)}, stageOfficialWrittenOff, Cancelled, "MANUAL", "MANUAL"},
+		"受理时付款已修订过且从没发过":   {2, nil, stageOfficialWrittenOff, Cancelled, "MANUAL", "MANUAL"},
+		"修订过的付款下发放被拒且补发不了": {2, []*tradepb.TradeCommerceLeg{credit(outcomeRejected)}, stageOfficialWrittenOff, Cancelled, "MANUAL", "MANUAL"},
+	}
+	buyers := map[string][]partyRoleChange{
+		"买家仍是原主": nil,
+		"买家已换主":  {{party: partyBuyer, player: 2, revision: 2, contractRev: 1}},
+		"买家已删角":  {{party: partyBuyer, player: 2, deleted: true, contractRev: 1}},
+	}
+	for name, c := range cases {
+		for buyer, changes := range buyers {
+			t.Run(name+"/"+buyer, func(t *testing.T) {
+				legs := make([]*tradepb.TradeCommerceLeg, 0, len(c.legs))
+				for _, l := range c.legs {
+					legs = append(legs, proto.Clone(l).(*tradepb.TradeCommerceLeg))
+				}
+				r, w := officialOrderInManual(manualReasonOwnerChanged, legs...)
+				w.PaymentRevision, w.PaymentRevoked = c.revision, c.revision%2 == 1
+				result, err := planManualAction(r, w, manualContext{req: ManualRequest{Action: ManualCloseAsIs}, changes: changes})
+				require.NoError(t, err)
+				require.Equal(t, c.stage, w.Stage)
+				require.Equal(t, c.status, r.Status)
+				require.Equal(t, c.stage, result.Stage)
+				require.Equal(t, c.status, result.Status)
+				require.Empty(t, result.NewLegs, "就地结案不加腿")
+				require.Empty(t, result.SupersededLegs)
+				require.Len(t, w.Legs, len(c.legs))
+				require.Equal(t, c.delivery, officialDeliveryState(r, w))
+				require.Equal(t, c.reversal, officialReversalState(r, w))
+				require.True(t, opsConsumedStage(w.Stage), "结案的阶段引擎不再推进,名下的指令行要标业务已消费")
+			})
+		}
+	}
+}
+
+// 加了却从没发出的腿(人工补发之后、引擎发出之前合同又转了人工)没有动过任何资产:就地结案把它标成被本动作取代,
+// 引擎以后也不会发它;买家是否持有只按发出过的腿算。
+func TestOfficialCloseAsIsSupersedesUnissuedLegs(t *testing.T) {
+	failed := manualLeg(officialReversePrefix+"1", 2, 3, 302, outcomeRejected, currencyBundle(60))
+	failed.SupersededBy = officialReversePrefix + "1#2"
+	unissued := manualLeg(officialReversePrefix+"1#2", 2, 3, 0, 0, currencyBundle(60))
+	r, w := officialOrderInManual(manualReasonOwnerChanged, manualLeg(officialCreditRole, 2, 4, 301, outcomeApplied, currencyBundle(60)), failed, unissued)
+	w.PaymentRevision, w.PaymentRevoked = 1, true
+
+	result, err := planAction(r, w, ManualCloseAsIs)
+	require.NoError(t, err)
+	require.Equal(t, stageOfficialWrittenOff, w.Stage, "发放还在、付款已撤销:核销")
+	require.Equal(t, Cancelled, r.Status)
+	require.Equal(t, []string{officialReversePrefix + "1#2"}, result.SupersededLegs)
+	require.Equal(t, string(ManualCloseAsIs), unissued.SupersededBy)
+	require.Zero(t, unissued.OpId)
+	require.False(t, legReadyToSend(w, unissued), "被取代的腿引擎不会再发")
+	require.Empty(t, result.NewLegs)
+}
+
+// close-as-is 拒绝的都是「事实还没定」或「有更合适的路」,拒绝时合同原样不动。
+func TestOfficialCloseAsIsRefusals(t *testing.T) {
+	cases := map[string]func() (*tradepb.TradeCommerceRecord, *tradepb.TradeCommerceWorkflow){
+		"不是官方订单": func() (*tradepb.TradeCommerceRecord, *tradepb.TradeCommerceWorkflow) {
+			r, w := pendingConsignment()
+			markManual(r, w, manualReasonCorrupt, "", 1)
+			return r, w
+		},
+		"有腿还在途": func() (*tradepb.TradeCommerceRecord, *tradepb.TradeCommerceWorkflow) {
+			return officialOrderInManual(manualReasonCorrupt, manualLeg(officialCreditRole, 2, 4, 301, 0, currencyBundle(60)))
+		},
+		"有腿部分到账过": func() (*tradepb.TradeCommerceRecord, *tradepb.TradeCommerceWorkflow) {
+			return officialOrderInManual(manualReasonAppliedPartial, manualLeg(officialCreditRole, 2, 4, 301, partialOutcome, currencyBundle(60)))
+		},
+		"付款没被修订过而发放被拒(该用 refund)": func() (*tradepb.TradeCommerceRecord, *tradepb.TradeCommerceWorkflow) {
+			return officialOrderInManual(manualReasonCorrupt, manualLeg(officialCreditRole, 2, 4, 301, outcomeRejected, currencyBundle(60)))
+		},
+		"付款没被修订过而从没发过(该用 refund)": func() (*tradepb.TradeCommerceRecord, *tradepb.TradeCommerceWorkflow) {
+			return officialOrderInManual(manualReasonOwnerChanged)
+		},
+	}
+	for name, build := range cases {
+		t.Run(name, func(t *testing.T) {
+			r, w := build()
+			beforeRecord, beforeWorkflow := proto.Clone(r), proto.Clone(w)
+			_, err := planAction(r, w, ManualCloseAsIs)
+			requireNotAllowed(t, err)
+			require.True(t, proto.Equal(beforeRecord, r), "拒绝时不改合同")
+			require.True(t, proto.Equal(beforeWorkflow, w), "拒绝时不改合同")
 		})
 	}
 }
@@ -901,6 +1082,9 @@ func TestManualRequestValidate(t *testing.T) {
 	void := valid
 	void.Action, void.LinkedID, void.LinkedVersion = ManualVoidAuction, 3, 4
 	require.NoError(t, void.validate())
+	closeAsIs := valid
+	closeAsIs.Action = ManualCloseAsIs
+	require.NoError(t, closeAsIs.validate(), "close-as-is 不带任何动作参数")
 
 	for name, change := range map[string]func(*ManualRequest){
 		"缺合同":          func(q *ManualRequest) { q.CommerceID = 0 },
@@ -920,6 +1104,7 @@ func TestManualRequestValidate(t *testing.T) {
 		"redirect 缺目标":   func(q *ManualRequest) { q.Action, q.Party = ManualRedirect, partySeller },
 		"void 缺出价版本":     func(q *ManualRequest) { q.Action, q.LinkedID = ManualVoidAuction, 3 },
 		"void 联动的是自己":    func(q *ManualRequest) { q.Action, q.LinkedID, q.LinkedVersion = ManualVoidAuction, 1, 4 },
+		"close 带改绑目标":    func(q *ManualRequest) { q.Action, q.Party, q.To = ManualCloseAsIs, partyBuyer, 9 },
 	} {
 		t.Run(name, func(t *testing.T) {
 			q := valid

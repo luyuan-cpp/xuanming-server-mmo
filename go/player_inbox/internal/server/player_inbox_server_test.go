@@ -105,6 +105,7 @@ func TestBattleProducerDistinguishesOriginalConflictFromUnknownFailure(t *testin
 	}{
 		{"原件永久冲突", inbox.ErrBattleSettlementOriginal, codes.FailedPrecondition},
 		{"角色冻结仍可恢复", inbox.ErrOriginalRole, codes.Unavailable},
+		{"角色已删除照旧按核不过处理(Match 自有原件核对)", inbox.ErrRoleRemoved, codes.Unavailable},
 		{"未知SQL错误", errors.New("fixture DB error"), codes.Unavailable},
 		{"提交取消仍未知", context.DeadlineExceeded, codes.Unavailable},
 	} {
@@ -276,6 +277,7 @@ func TestConsumerServerRoleNotVerifiedIsNotAFault(t *testing.T) {
 	domain := inboxpb.PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_GM_SANCTION
 	for name, cause := range map[string]error{
 		"冻结或归属变了": inbox.ErrOriginalRole,
+		"角色已删除":   inbox.ErrRoleRemoved,
 		"目录读不到":   errors.Join(rolefence.ErrUnavailable, errors.New("data_service down")),
 	} {
 		t.Run(name, func(t *testing.T) {

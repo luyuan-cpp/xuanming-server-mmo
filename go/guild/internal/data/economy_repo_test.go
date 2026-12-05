@@ -224,9 +224,11 @@ func TestReserveRejectsMalformedInputBeforeTouchingStorage(t *testing.T) {
 }
 
 // TestAccelerateRequiresNonZeroNow:deadline_ms = 0 在本表是"永不中止",传 0 的 now 会把所有未决捐献
-// 改成永不中止 —— 必须在发语句之前拒绝(tx 为 nil,越过校验就会 panic)。
+// (解散时还有在途徽记买断)改成永不中止 —— 必须在发语句之前拒绝(tx 为 nil,越过校验就会 panic)。
 func TestAccelerateRequiresNonZeroNow(t *testing.T) {
 	err := accelerateDonationDeadlines(context.Background(), nil, 1, []uint64{2}, 0)
+	assert.Error(t, err)
+	err = accelerateDeadlinesOnDisband(context.Background(), nil, 1, []uint64{2}, 0)
 	assert.Error(t, err)
 }
 
@@ -240,6 +242,7 @@ func TestAccelerateRequiresNonZeroNow(t *testing.T) {
 func TestEconomyCandidateReadsTakeNoLocks(t *testing.T) {
 	candidateReads := map[string]string{
 		"accelerate candidates":     sqlSelectAccelerateCandidatesHead + placeholders(2) + sqlSelectAccelerateCandidatesTail,
+		"emblem unlock candidates":  sqlSelectEmblemUnlockAccelerateCandidates,
 		"sqlListCleanupTerminalOps": sqlListCleanupTerminalOps,
 		"sqlListCleanupCounters":    sqlListCleanupCounters,
 		// ensureSeqRowTx 的前置读:它在成员行锁之下只判存在,带锁定子句只会重复取锁(AllocateSeq 随后就锁这一行),
@@ -269,7 +272,7 @@ func TestEconomyCandidateReadsTakeNoLocks(t *testing.T) {
 	}
 
 	// 点改 / 点删的定位必须是完整主键等值(复核条件可以另带)。
-	assert.Contains(t, sqlAccelerateDonationDeadline, "WHERE `op_id` = ? AND")
+	assert.Contains(t, sqlAccelerateOpDeadline, "WHERE `op_id` = ? AND")
 	assert.Contains(t, sqlCleanupTerminalOp, "WHERE `op_id` = ? AND")
 	assert.Contains(t, sqlCleanupCounter, "player_id = ? AND counter_kind = ? AND ref_id = ? AND period_key = ? AND")
 
@@ -2736,7 +2739,7 @@ func TestEconomyLockOrder_LeaveVersusReserveDonationCandidateComplete(t *testing
 // TestEconomyLockOrder_BackgroundCASQueuesBehindPessimisticWriter:G-C2 回归(TiDB 上才有鉴别力)。
 //
 // 形状:写者 B 在显式 RC 事务里对一行未决捐献做提前截止(离帮 / 被踢 / 解散事务里的那两条:sqlLockAssetOp 主键点锁 →
-// sqlAccelerateDonationDeadline 点改,与 accelerateDonationDeadlines 同序),暂不提交;
+// sqlAccelerateOpDeadline 点改,与 accelerateDonationDeadlines 同序),暂不提交;
 // 此时循环对同一行做重排(Reschedule)或推迟毒行(markPoison);随后 B 提交。
 //   - 修复前在 TiDB 上:重排 / 毒行是自动提交 = 乐观事务,prewrite 按 region 并行,先锁住 idx_0 旧项、再在行 key 上撞到
 //     B 的悲观锁;B 提交时要删的正是这条 idx_0 旧项 —— 只能等乐观锁 TTL(小事务约 3s)过期,B 的 COMMIT 因此卡约 3s,
@@ -2806,7 +2809,7 @@ func TestEconomyLockOrder_BackgroundCASQueuesBehindPessimisticWriter(t *testing.
 			found, err := lockRowExists(f.ctx, writer, sqlLockAssetOp, tc.opID)
 			require.NoError(t, err)
 			require.True(t, found, "夹具行必须存在")
-			res, err := writer.ExecContext(f.ctx, sqlAccelerateDonationDeadline,
+			res, err := writer.ExecContext(f.ctx, sqlAccelerateOpDeadline,
 				acceleratedAt, acceleratedAt, acceleratedAt, tc.opID, PendingStatus(), acceleratedAt)
 			require.NoError(t, err)
 			n, err := res.RowsAffected()

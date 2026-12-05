@@ -162,8 +162,9 @@ spec:
             summary: "scene_manager 负载分刷新停摆超过 5 分钟(没有领导者在刷新)"
             description: |
               正常时领导者每 5s 记一次 scene_manager_load_refresh_total。连续 2 分钟没有增长、持续 5 分钟,说明
-              没有领导者(选主失败 / 全部副本 LeaderEligible=false / 选主锁所在 Redis 不可写),或领导者卡在
-              fullSync 的 3s 重试循环(etcd 不可达,或存活集闸门压住了快照:SceneManagerNodeViewHeld 会同时亮)、
+              没有领导者(选主失败 / 全部副本 LeaderEligible=false / 选主锁所在 Redis 不可写 / 全部副本都读不到 etcd、
+              已退出选主:SceneManagerLeaderCandidacySuspended 会同时亮,2026-12-05 起够不着 etcd 的副本不再留在任上),
+              或领导者卡在 fullSync 的 3s 重试循环(存活集闸门压住了快照:SceneManagerNodeViewHeld 会同时亮)、
               load reporter 的 goroutine 被阻塞。
               影响:负载分与类型镜像停在最后一次的值,选点按旧分;每节点看板整片变空;同一条 goroutine 上的
               死节点清扫、推迟摘除多半一起停。absent 分支 = 没有任何 scene_manager 导出本指标(没抓到 /metrics,
@@ -235,6 +236,94 @@ spec:
               不重启的老进程认不出自己的节点号已被新进程接走。节点号持有者记录不用手工清:快照里在册的号当场改写,
               其余的号在下一次登记时覆盖。
             runbook_url: docs/ops/etcd-maintenance-runbook.md
+
+        # --- 读不到注册表的副本不当领导者(scene_manager_leader_candidacy_*,2026-12-05)---------
+        # 选主锁在 Redis 上,领导者的输入(哪些场景节点在册)来自 etcd。每个可参选的副本每 2s 对本 zone 的注册表前缀做一次
+        # 线性一致读,连续 10s 读不到就让位并停止竞选,读到了再参选(go/scene_manager/internal/logic/leader_candidacy.go,
+        # docs/design/cross-zone-scene-travel.md §11.8)。两个指标都不带 label,每个副本一份;哪个 zone 看日志 "[LeaderCandidacy]"。
+        # 阈值与 for 已定(2026-12-05),压测与演练出基线后可调:依据是让位上限 10s、探测间隔 2s,2 分钟远超一次 etcd 换主。
+        # 这四条(含下面的 SceneManagerRegistryViewStale、SceneManagerRegistryRecheckFailing)的指标名、标签取值与 main 的参选接线由
+        # tools/scripts/tests/scene_manager_leader_candidacy_alerts_contract.tests.ps1 从源码核对。代码、规则与该测试均未编译、未实测。
+        - alert: SceneManagerLeaderCandidacySuspended
+          expr: |
+            max(scene_manager_leader_candidacy_suspended) > 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "有 scene_manager 副本读不到 etcd 里本 zone 的注册表超过 2 分钟,已退出选主"
+            description: |
+              这个副本够不着 etcd(或读超时),不参选;它原来是领导者的话已经让位,读得到 etcd 的副本约 2 秒内接任。
+              它的 RPC 数据面照常服务,判死一类的决定在读不到 etcd 时一律不放行
+              (scene_manager_own_zone_gone_recheck_total{result="error"} 会涨)。
+              只有个别副本亮:查这个 Pod 到 etcd 的网络与 etcd 端点配置。全部副本都亮(sum 等于副本数):本 zone 没有领导者,
+              负载分刷新、补频道、rebalance、扩缩容、空闲副本销毁、分线目录发布全部暂停,SceneManagerLoadRefreshStalled
+              约 5 分钟后也会亮。那是 etcd 整体不可用,先修 etcd;恢复后各副本第一次探测成功就重新参选,不用重启。
+              日志搜 "[LeaderCandidacy]" 看 zone 与最近一次读错。
+            runbook_url: docs/design/cross-zone-scene-travel.md
+
+        # 让位事件本身。上一条的 gauge 可能在两次抓取之间就回到 0(etcd 抖了十几秒又好了),所以另按计数器看。
+        - alert: SceneManagerLeaderCandidacyWithdrawn
+          expr: |
+            sum(increase(scene_manager_leader_candidacy_withdrawals_total[15m])) > 0
+          for: 0m
+          labels:
+            severity: info
+          annotations:
+            summary: "15 分钟内有 scene_manager 副本因读不到 etcd 而退出选主({{ $value }} 次)"
+            description: |
+              副本连续 10 秒读不到 etcd 里本 zone 的注册表,收回了参选(在任的话即一次让位:约 2 秒没有领导者,接任者
+              当选后立刻全量同步一次)。偶发一次 = etcd 或网络抖动超过 10 秒;反复出现 = 某个副本到 etcd 的链路不稳。
+              选主锁不可抢占:它让位之后由读得到 etcd 的副本一直持锁,它恢复后再参选也拿不到锁,领导权不会来回换。
+              对照 etcd 的换主与慢请求、该 Pod 的网络;日志搜 "[LeaderCandidacy]"。
+            runbook_url: docs/design/cross-zone-scene-travel.md
+
+        # 判死之前的 etcd 复核发现「存活视图说它没了、etcd 里它在册」(scene_manager_own_zone_gone_recheck_total{result="present"},
+        # go/scene_manager/internal/logic/own_zone_gone_recheck.go、world_channel_owner_gone.go,设计文档 §11.6、§11.7)。
+        # scope:node / zone = 本副本的注册表镜像滞后(玩家位置的判死接管);channel_owner = 领导者写的负载集滞后(世界频道)。
+        # 每一次都是修复前会判错的一次:接管一个活着的持有者,或把活节点上的频道搬走 / 拆掉。现在只是不放行,但视图滞后本身要查。
+        # 序列在进程启动时按本 zone 预建为 0(metrics.go PrimeOwnZoneGoneRecheck),increase() 抓得到第一次。代码未编译、未实测。
+        - alert: SceneManagerRegistryViewStale
+          expr: |
+            sum by (zone_id, scope) (increase(scene_manager_own_zone_gone_recheck_total{result="present"}[10m])) > 0
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: "zone {{ $labels.zone_id }} 的存活视图滞后(scope={{ $labels.scope }}):被判死的节点在 etcd 里其实在册"
+            description: |
+              节点失租后几秒内会按原 node_id 重新注册。看到了它消失、没看到它回来的那份视图,会一直把它当成死的:
+              scope=node / zone 是某个副本的注册表镜像,scope=channel_owner 是领导者写的负载集。复核已经挡住了按这份视图
+              动手(不接管、不搬频道、不拆排空中的频道),并请该副本重新全量同步;但在视图恢复之前,这个节点上的频道进不去。
+              先看 SceneManagerNodeViewHeld(存活集闸门压住了快照)与 SceneManagerLeaderCandidacySuspended(副本够不着 etcd)
+              是不是同时亮;都没有亮就是 watch 漏了事件,日志搜 "[OwnZoneRecheck]" 拿到节点号,对照领导者的
+              "[LoadReporter] full sync" 看它最近一次全量同步的时间。持续不恢复时重启领导者副本,新领导者当选后会全量同步。
+            runbook_url: docs/design/cross-zone-scene-travel.md
+
+        # 判死放行之前的 etcd 复核持续读不到(三个计数的 error 取值;设计文档 §11.6「读不到就不放行」)。读不到一律不放行,
+        # 所以它不会判错,只会一直不动;这条让「一直不动」不再只留在日志里。zone_id 是被复核的 zone(别的 zone 的直读是被读的那个)。
+        # 窗口 5m、for 10m:一次几秒的抖动不响,连续 10 分钟以上的才响。owner_replaced / foreign 两个计数没有预建序列,
+        # 第一次跳变 increase() 看不到,持续出错时后面的增量照样看得到。指标名与取值由上面那份契约测试核对。代码未编译、未实测。
+        - alert: SceneManagerRegistryRecheckFailing
+          expr: |
+            sum by (zone_id) (increase(scene_manager_own_zone_gone_recheck_total{result="error"}[5m])) > 0
+              or sum by (zone_id) (increase(scene_manager_owner_replaced_recheck_total{result="error"}[5m])) > 0
+              or sum by (zone_id) (increase(scene_manager_foreign_zone_registry_reads_total{outcome="error"}[5m])) > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "zone {{ $labels.zone_id }} 判死放行前的 etcd 复核连续 10 分钟读不到,死节点的玩家与频道接管不了"
+            description: |
+              判死接管、顶替判定、别的 zone 持有者判定、世界频道按属主已死处理,放行之前都要线性一致读一次 etcd 注册表。
+              读不到一律不放行:位置记录、owner_epoch、频道归属都不动,死节点名下的玩家一直收到可重试的拒绝,它的频道搬不走。
+              两类原因:
+              1. etcd 读不到或读超时。SceneManagerLeaderCandidacySuspended 多半同时亮,先修 etcd 或该 Pod 到 etcd 的网络。
+              2. etcd 读得到,但这个 zone 的注册表里有一条值解析不了、或值里的 zone 与键不符(整份读按出错处理,
+                 参选探测只数条数,不会因此让位)。日志搜 "unparseable registration" / "claims zone" 拿到键,etcdctl get 看值,
+                 找到写它的进程修好它的注册;确认不是任何在跑进程的注册之后才能删。改好后下一次复核就放行,不用重启。
+              不会自愈是有意的:拿不准的那一条可能正是被判死的节点,跳过它就可能接管一个活着的持有者。
+            runbook_url: docs/design/cross-zone-scene-travel.md
 
         - alert: SceneManagerLoadRefreshFailing
           expr: |

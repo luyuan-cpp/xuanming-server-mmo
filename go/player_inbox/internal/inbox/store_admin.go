@@ -44,7 +44,11 @@ type VoidParams struct {
 func (s *Store) Void(ctx context.Context, p VoidParams, ledgers LedgerReader) (*inboxpb.VoidPlayerInboxItemResponse, error) {
 	resp := &inboxpb.VoidPlayerInboxItemResponse{}
 	// Battle永久来源不能由通用运维VOID绕过到账；该域只允许真实APPLIED终结。
-	if p.Domain == inboxpb.PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_BATTLE_SETTLEMENT {
+	// 好友赠礼域同理(2026-12-05):到账与退回条目带着送礼方已扣的灵石,生产方见收件箱收下就删了自己的待投递/待退回记录,
+	// 作废之后东西没送到、钱也没人退(docs/design/fair-monetization-v2-asset-seams.md §2.3)。只能由消费方真实终结:
+	// 受赠方执行器拒收时自己落退回记录。撤回条目在 GM 处置域,作废它只是不撤,不丢钱,不在此列。
+	if p.Domain == inboxpb.PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_BATTLE_SETTLEMENT ||
+		p.Domain == inboxpb.PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_COSMETIC_GIFT {
 		resp.ErrorMessage = tipOf(constants.ErrItemStateConflict)
 		return resp, nil
 	}

@@ -641,7 +641,8 @@
         "PlayerInboxEpochAhead": 29011,
         "PlayerInboxItemNotFound": 29012,
         "PlayerInboxItemStateConflict": 29013,
-        "PlayerInboxStoreUnavailable": 29014
+        "PlayerInboxStoreUnavailable": 29014,
+        "PlayerInboxRoleRemoved": 29015
       }
     },
     "mail_error": {

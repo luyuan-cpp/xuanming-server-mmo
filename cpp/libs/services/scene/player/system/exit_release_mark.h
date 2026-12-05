@@ -64,7 +64,7 @@ namespace exit_release_mark
 		kSkipSuppressedUnspecified, // 退出中又收到来源不明的退出请求
 		kSkipRelocate,			   // 本次消费了疏散票据:改派负责这次的标记(条件写,可能没写成;踢线前由待确认表兜底补写),A1′ 不得覆盖
 		kSkipHandoffInflight,	   // 退出优先且交接标记已写(M11)
-		kSkipEpochUnknown,		   // owner_epoch 为 0(兼容窗口,换手门对它本来就不设防)
+		kSkipEpochUnknown,		   // owner_epoch 为 0(按构造不可达:角色登记拒掉 epoch 0 的路由;不知道是哪一代就不写标记)
 		kSkipIdentityConflict,	   // 本节点身份不确认有效(疏散中 / etcd 租约推定过期,M3)
 
 		kCount
@@ -217,21 +217,24 @@ namespace exit_release_mark
 	// 环境变量名。
 	//   kEnvExitReleaseMark      A1′ 总开关,默认开。回滚步骤:先把它置 0 滚动重启 → 等 ≥ kHandoffMarkTtlSec(300s)
 	//                            → 再回滚二进制(旧版没有 A2′,新版写下的标记 300s 内对旧版进程上的同代持有有效)。
-	//                            路由链(gate / scene_manager)新旧混跑、PlayerEnterGameNodeRequest.owner_epoch 为 0
-	//                            的窗口不需要关它:A2′ 对这种路由改走 kLuaInheritClearUnknownEpoch 照样清(见上)。
-	//                            该窗口的代价只剩活性:删掉当前代际后载入又被放弃时不补写(不知道 N,见 M7)。
+	//                            PlayerEnterGameNodeRequest.owner_epoch 为 0 的路由(旧版 gate / scene_manager)在角色登记
+	//                            就被拒(RoleAdmissionSystem::RequestEnter),建不出待入场条目,走不到 A2′,与这个开关无关。
 	//   kEnvDevUnsafeCrossNode   dev 旁路开关,默认关。必须与 scene_manager 的 AllowUnsafeCrossNodeHandoff 同步打开:
 	//                            旁路下 ReleasePlayer 之后的落点不铸造,A1′ 的 owner_epoch 条件拦不住,
 	//                            开着时"退出中又收到 ReleasePlayer"会粘性压制 A1′(M6)。
 	inline constexpr const char *kEnvExitReleaseMark = "SCENE_EXIT_RELEASE_MARK";
 	inline constexpr const char *kEnvDevUnsafeCrossNode = "SCENE_DEV_UNSAFE_CROSS_NODE_HANDOFF";
 
-	// ── A2′:新载入前"先核归属再删"继承来的标记 ─────────────────────────────────
+	// ── A2′:新载入建实体之前,核对本轮登记的交接资格仍是现任 ─────────────────────────────
+	//
+	// 2026-10-23 起(r2-lc#1 / r2-lc#2,交接资格改为 H / F / R 原件)继承来的标记由入场登记原子删掉
+	// (handoff_sql_barrier::kRegisterFenceLua,owner_epoch 等于 E 且原件 CAS 成功才登记、登记时一并 DEL 标记);
+	// A2′ 改为只核对、不删任何键的 kConfirmFenceLua。名字里的 InheritClear 与下面的五种「核对通过」结果码是改版之前
+	// "先核归属再删"那一版留下的:结果码照旧分类、照旧计数,确认脚本实际只回 0 / -1。
 
-    // 统一登记已清旧标记。KEYS=owner/交接资格hash/已落盘标记；ARGV=E/原ctx的H。
-    // 返回0=原资格仍有效；-1=原路由/资格已过时。历史分类码仍保留用于原回包统计。
+    // KEYS=owner/交接资格hash/已落盘标记；ARGV=E/原ctx的H。
+    // 返回 0 = owner_epoch 仍是 E 且资格仍是本轮登记的原 H;-1 = 原路由 / 资格已过时。
     inline const std::string& kLuaInheritClear = handoff_sql_barrier::kConfirmFenceLua;
-    inline constexpr const char *kLuaInheritClearUnknownEpoch = "return -1";
 
 	// A2′ 一次 EVAL 的结果。前五种是"核对通过"(闸门可放行),kEpochMismatch 是"核对不过"(拒建实体、不补发),
 	// 最后两种是失败(有上限重发)。
@@ -312,21 +315,28 @@ namespace exit_release_mark
 		return result == InheritClearResult::kReplyError || result == InheritClearResult::kReplyLost;
 	}
 
-	// 这次 EVAL 可能删掉了 epoch == N 的那一份(M7 补写的依据):确定删了,或应答丢失、结果未知。
+	// 这次 EVAL 按"可能删掉了 epoch == N 的那一份"记账(M7 补写的依据):确定删了,或应答丢失、结果未知。
 	// ERROR 应答 = Redis 明确没执行,不算。
+	// 改版之后确认脚本不删任何键,kDeletedCurrent 不会再出现,实际只剩应答丢失这一种会记账;补写是消费本轮原 H 的 CAS
+	// (kReleaseMarkLua),原 H 已被更新的登记轮换时必然回 -2、不写,所以多记一次账也不会给任何持有者发放行证。
+	// 登记(kRegisterFenceLua)删掉的继承标记在载入放弃后通常不补写:少一枚标记只影响活性 —— 一次跨节点落点回 18,
+	// scene_manager 随之请持有节点按会话结束释放、补写凭证(location-release-binding.md §12),下一次重试放行。
 	constexpr bool MayHaveDeletedCurrent(InheritClearResult result)
 	{
 		return result == InheritClearResult::kDeletedCurrent || result == InheritClearResult::kReplyLost;
 	}
 
-	// 已放弃那一轮载入的 A2′ 晚到应答删掉了(或可能删掉了)epoch == N 的标记时怎么补写(M7 + 复审 ownership-major)。
-	// 同节点重登不铸造,更新的一轮与已放弃的那一轮同为 epoch N,补写的 owner_epoch == N 条件拦不住;更新一轮的
-	// A2′ 若排在已放弃那一轮的 EVAL 之后,它看不到标记就放行建实体,此刻当场补写等于给活持有者发放行证(回档)。
+	// 已放弃那一轮载入的 A2′ 晚到、按"可能删掉了 epoch == N 的标记"记账时,补不补写(M7 + 复审 ownership-major)。
+	// 同节点重登不铸造,更新的一轮与已放弃的那一轮同为 epoch N,只靠 owner_epoch == N 条件拦不住;当场补写可能给
+	// 更新一轮的活持有者发放行证(回档)。资格改成 H / F / R 原件之后,补写只消费已放弃那一轮登记的原 H,
+	// 更新一轮登记时已把它轮换掉,脚本必然回 -2;这里的判定是在发命令之前就把这两种情形挡掉(纵深防御),并分开计数。
+	// 两种情形都**不**把补写转交给更新的一轮(InheritClearState::holderFence:"补写不得转交给更新的载入"):
+	// 更新一轮放弃时只按它自己的记账、用它自己登记的原 H 补写。
 	enum class AbandonedRewriteDecision : uint8_t
 	{
-		kRewriteNow,		// 本节点既没有该玩家实体、也没有更新一轮的载入:当场条件补写
-		kHandToNewerLoad,	// 有更新一轮的待入场条目:把补写责任交给它(建出实体即作废,也放弃时由它补写)
-		kDropNodeHolds,		// 本节点已有该玩家实体 = 本节点就是持有者:丢弃补写(少一枚标记只会让一次重登回 18)
+		kRewriteNow,		   // 本节点既没有该玩家实体、也没有更新一轮的载入:当场条件补写
+		kDropNewerLoadPending, // 有更新一轮的待入场条目:它的登记已换掉原 H,丢弃补写(计 inherit_rewrite_dropped_newer_load)
+		kDropNodeHolds,		   // 本节点已有该玩家实体 = 本节点就是持有者:丢弃补写(少一枚标记只会让一次重登回 18)
 
 		kCount
 	};
@@ -337,7 +347,7 @@ namespace exit_release_mark
 		{
 			return AbandonedRewriteDecision::kDropNodeHolds;
 		}
-		return newerLoadPending ? AbandonedRewriteDecision::kHandToNewerLoad : AbandonedRewriteDecision::kRewriteNow;
+		return newerLoadPending ? AbandonedRewriteDecision::kDropNewerLoadPending : AbandonedRewriteDecision::kRewriteNow;
 	}
 
 	// 一次载入生命周期里 A2′ 的进度(只描述"针对 targetEpoch 的那一次",targetEpoch 变了就重新开始)。
@@ -361,11 +371,11 @@ namespace exit_release_mark
 		kCount
 	};
 
-	// ctxEpoch    这次待入场上下文带来的 owner_epoch(0 = 旧版路由,A2′ 改用 kLuaInheritClearUnknownEpoch)
-	// targetEpoch A2′ 当前针对的 epoch(0 = 针对"路由不带 owner_epoch"的那一种清理)
+	// ctxEpoch    这次待入场上下文带来的 owner_epoch(角色登记拒掉了 0,待入场条目里恒非 0)
+	// targetEpoch A2′ 当前针对的 epoch
 	// phase       A2′ 针对 targetEpoch 的进度
 	// 只认"本 ctx.ownerEpoch 的那一次":targetEpoch ≠ ctxEpoch 时不能拿别的 epoch 的确认冒充(M2 / M10)。
-	// ctxEpoch == 0 不再直接放行(复审 ownership-major):同样要等针对 0 的那一次清理确认,没发过就拒。
+	// ctxEpoch == 0 不直接放行(复审 ownership-major):没有针对它确认过就拒,fail-closed。
 	// 核对不过(-1)与重发耗尽不在这里判:它们在应答 / 定时器里当场拒绝,待入场条目随之擦除,走不到闸门。
 	constexpr InheritGateDecision DecideInheritGate(uint64_t ctxEpoch, uint64_t targetEpoch, InheritClearPhase phase)
 	{

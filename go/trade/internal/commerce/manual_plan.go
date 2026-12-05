@@ -47,9 +47,8 @@ func planManualAction(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWo
 	if q == nil || q.Stage == "" {
 		return ManualResult{}, notAllowed("合同没有转人工记录,只能取证后手工处理")
 	}
-	if c.req.Action != ManualRedirect && len(c.changes) > 0 {
-		// 有一方已不归原身份时,引擎的每一步推进都会被原归属身份核对挡住,别的处置加的腿发不出去;先改绑。
-		return ManualResult{}, notAllowed("参与方已不归原身份(%s),先用 redirect 改绑", describeRoleChanges(c.changes))
+	if err := roleChangeBlocker(r, c); err != nil {
+		return ManualResult{}, err
 	}
 	result := ManualResult{Quarantine: proto.Clone(q).(*tradepb.TradeCommerceQuarantine)}
 	var err error
@@ -59,13 +58,20 @@ func planManualAction(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWo
 	case ManualReissue:
 		err = planReissue(r, w, q, &result)
 	case ManualRefund:
-		err = planRefund(r, w, c, nil, &result)
+		if r.Kind == 1 {
+			// 官方合同没有托管可退:它的 refund 是判定不交付,由商城退回原款(official_reversal.go)。
+			err = planOfficialRefund(r, w)
+		} else {
+			err = planRefund(r, w, c, nil, &result)
+		}
 	case ManualPartial:
 		err = planPartial(r, w, q, c, &result)
 	case ManualRedirect:
 		err = planRedirect(r, w, q, c, &result)
 	case ManualVoidAuction:
 		err = planVoidAuction(r, w, c, &result)
+	case ManualCloseAsIs:
+		err = planOfficialCloseAsIs(r, w, &result)
 	default:
 		err = notAllowed("未知动作 %q", c.req.Action)
 	}
@@ -77,6 +83,24 @@ func planManualAction(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWo
 	}
 	result.Stage, result.Status = w.Stage, r.Status
 	return result, nil
+}
+
+// roleChangeBlocker 是「合同有一方已不可逆地不归原身份(换主、删角)」时对动作的限制;没有这样的一方时回 nil。
+//
+// 引擎的每一步推进都先按合同里的原归属身份核对两方(checkContractIdentities),对不上就一条腿都不发,所以回到原阶段、
+// 加腿的处置都要先把这一方改绑(redirect)。官方合同是例外:它不改绑(planRedirect),而它有两个不加腿、不向任何角色
+// 发东西或扣东西的动作,不受换主限制 —— refund 只把合同改到 official_refund,钱由商城退回下单的账号(planOfficialRefund);
+// close-as-is 按腿的结局就地结案(planOfficialCloseAsIs)。
+func roleChangeBlocker(r *tradepb.TradeCommerceRecord, c manualContext) error {
+	switch {
+	case len(c.changes) == 0, c.req.Action == ManualRedirect:
+		return nil
+	case r.Kind == 1 && (c.req.Action == ManualRefund || c.req.Action == ManualCloseAsIs):
+		return nil
+	case r.Kind == 1:
+		return notAllowed("买家角色已不归原身份(%s),官方合同不改绑:付款没被修订、发放也没到账的用 refund 转退款,其余用 close-as-is 就地结案", describeRoleChanges(c.changes))
+	}
+	return notAllowed("参与方已不归原身份(%s),先用 redirect 改绑", describeRoleChanges(c.changes))
 }
 
 // planResume 回到转人工之前的阶段,由引擎重新判定。
@@ -123,7 +147,7 @@ func planReissue(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflo
 func reissuable(q *tradepb.TradeCommerceQuarantine) bool {
 	switch q.GetReason() {
 	case manualReasonFinalCredit:
-		return q.GetStage() == "deliver" || q.GetStage() == "return"
+		return q.GetStage() == "deliver" || q.GetStage() == "return" || q.GetStage() == "rmb_delivery"
 	case manualReasonRmbReturn:
 		return true
 	case manualReasonPaymentReversal:
@@ -226,7 +250,8 @@ func planRefund(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow
 func refundBlockers(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow, c manualContext) error {
 	switch r.Kind {
 	case 1:
-		return notAllowed("官方商城交付的退款走人民币订单,不在这里")
+		// 官方合同的 refund 不走托管退回(planManualAction 分给 planOfficialRefund);别的路径走到这里一律拒绝。
+		return notAllowed("官方合同没有托管可退,退的是人民币原款,由商城订单完成")
 	case 6:
 		return notAllowed("人民币寄售有自己的退回流程")
 	case BidKind:

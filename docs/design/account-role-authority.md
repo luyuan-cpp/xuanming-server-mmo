@@ -127,6 +127,8 @@ data_service 的 `AccountDirectory.RoleTradeTradeSchema`、`RoleTradeGuildSchema
 
 这三个归属变更入口均在同一 `account_role` 首锁内核挂起全集。trade/guild outbox 只允许 APPLIED=2、REJECTED=3、ABORTED=4、ABANDONED=6；其中 6 是各域已确认 scene 未见过该 seq 的终态，不能与 APPLIED_PARTIAL=5 混同。mail outbox 只允许 APPLIED=2、REJECTED=3、ABANDONED=5，MANUAL=4 仍阻塞。未识别状态、0 和 NULL 均阻塞；guild owed 任一行以及 launch_role 非精确 TERMINAL=2 也阻塞。commerce 合同保留仅 CANCELLED=7／SETTLED=11 完成的更严格规则；官方零新增资产的 `official_refund` 例外必须同时为 status=8，本次 CHARACTER 自身 `rmb_freezing` 例外必须同时为 status=3，未知状态不能借 stage 字符串绕过。真实 pending／manual outbox 不受上述合同例外豁免。
 
+2026-12-04 增加第三条合同例外（数据覆写审计 r2 第 5 轮，未编译）：**绑定在前任主人身份上的官方合同（kind 1）不算现任主人的挂起**。判据是合同记了原买家身份，而目录现状的账号或 `owner_revision` 已经不是它；原身份缺失、目录修订号比合同记的更小都不算例外（`owner_revision` 只增不减，更小只能是数据坏了）。理由：合同推进在发任何腿之前先核原身份，核不过只转人工，这张合同永远不会再向这个角色发腿；不设例外的话，前任主人留下的一张官方合同（转人工后没有任何动作可结案）会让现任主人的角色永远不能出售、过户、删除。真还在途的资产指令仍由 `trade_asset_op` 那一条挡住，不受这条例外豁免。同一次修改里，等退款的 `official_refund` 合同改成引擎不推进的停靠态，不再因为换主、删角被转人工。完整分析见 [jubaozhai-market.md](jubaozhai-market.md) §15.7.2。
+
 Match 使用显式 `RoleTradeMatchSchema` 下的 `match_authority_ticket` 原件。state=1／2／3 即使票据墙钟过期仍阻止冻结、删除和导入，只有 Match 自己提交 state=4 后才释放；本域不取消、不改票、不按 TTL 猜终局。先 Cancel 后迟到 Join 的 state=0 占位，仅在 ticket、request_id 均为空且 formation_id=0 时允许；占位可以已记录原账号身份，但这不等于已有有效票。state=0 带原票、请求或 formation，未知状态和 NULL 均拒绝。新匹配参与者也先持同一 P，故票先赢则冻结拒绝，冻结先赢则新参与者拒绝，避免冻结后旧 Cancel 又被归属围栏拒绝而形成死结。
 
 同一 Match schema 下的 `match_challenge_invitation` 同时保护挑战双方：state=1 且按数据库当前时间尚未过期的原件、未知状态、NULL 均阻止双方角色变更归属。精确过期 PENDING 不能再接受，state=2 ACCEPTED 在同 P 事务已交接到真实票／formation，state=3 DECLINED 已拒绝；后二者的后续占用由 ticket 与 admission 继续保护。通知投递失败不删除或改写邀请原件；data_service 不依赖 Redis 通知是否送达来裁决。缺邀请表或所需列与缺票表同样在启动装配和实际提交时拒绝。

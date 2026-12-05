@@ -977,7 +977,7 @@ TEST(ExitPersistReentry, DeposedOnlyWhenEpochJumpsByAtLeastTwo)
     EXPECT_TRUE(player_exit::IsDeposedOnReentry(5, 7)) << "别处落点铸一次 + 回到本节点再铸一次";
     EXPECT_FALSE(player_exit::IsDeposedOnReentry(0, 1)) << "缓存 0 = 未知,无从判断";
     EXPECT_FALSE(player_exit::IsDeposedOnReentry(0, 5))
-        << "缓存 0 = 未知(兼容窗口经旧 gate 首登),Redis 真实值可能早已是 5:不能拿 0 当基数判被废黜";
+        << "缓存 0 = 未知(按构造不可达:角色登记拒掉 epoch 0 的路由),无从判断:不能拿 0 当基数判被废黜";
     EXPECT_FALSE(player_exit::IsDeposedOnReentry((std::numeric_limits<uint64_t>::max)(), 1))
         << "不新就不废黜,减法不得回绕";
 }
@@ -3131,10 +3131,14 @@ TEST(ExitReleaseInheritClear, DelayedClearOnlyConfirmsOriginalRegisteredHolder)
     EXPECT_EQ(lua.find("tonumber"), std::string::npos);
 }
 
+// owner_epoch 为 0 的路由在角色登记就被拒(RoleAdmissionSystem::RequestEnter),走不到 A2′;万一走到,确认脚本也不认:
+// 资格原件的 epoch 必须是非 0 整数(fence() 里 uint(e) 不带 zero),且必须等于 ARGV[1],否则 ERROR,
+// 不会借 Redis 里当前持有者的身份。原来的 kLuaInheritClearUnknownEpoch("return -1")没有任何调用方,2026-12-05 删除。
 TEST(ExitReleaseInheritClear, UnknownEpochCannotBorrowCurrentHolder)
 {
-    EXPECT_STREQ(erm::kLuaInheritClearUnknownEpoch, "return -1")
-        << "无原owner/holder不得借当前Redis身份清标记";
+    const std::string lua = erm::kLuaInheritClear;
+    EXPECT_NE(lua.find("expected.e~=ARGV[1]"), std::string::npos) << "只核对本轮登记那一代的资格原件";
+    EXPECT_NE(lua.find("if not uint(e) or not uint(n,true)"), std::string::npos) << "资格原件的 epoch 不能是 0";
 }
 
 TEST(ExitReleaseInheritClear, ReplyClassification)
@@ -3172,7 +3176,8 @@ TEST(ExitReleaseInheritClear, GateHasThreeStates)
 {
     using P = erm::InheritClearPhase;
     using G = erm::InheritGateDecision;
-    // 旧版路由(ctxEpoch 0)不再直接放行(复审 ownership-major):同样要等针对 0 的那一次清理确认。
+    // ctxEpoch 0 按构造到不了闸门(角色登记拒掉 owner_epoch 为 0 的路由);纯函数照旧 fail-closed(复审 ownership-major):
+    // 没有针对 0 的确认就拒(确认脚本对 0 只回 ERROR,实际确认不了)。
     EXPECT_EQ(erm::DecideInheritGate(0, 0, P::kNone), G::kRefuse) << "旧版路由也没发过清理:fail-closed";
     EXPECT_EQ(erm::DecideInheritGate(0, 0, P::kConfirmed), G::kProceed);
     EXPECT_EQ(erm::DecideInheritGate(0, 0, P::kInFlight), G::kWait);
@@ -3205,8 +3210,8 @@ TEST(ExitReleaseInheritClear, AbandonedLateReplyNeverRewritesOverANewerHolder)
     // 同为 epoch N、不铸造)已在载入或已建实体。当场补写会给 L2 留下对它有效的"已落盘、不再持有"标记。
     using D = erm::AbandonedRewriteDecision;
     EXPECT_EQ(erm::DecideAbandonedRewrite(/*nodeHoldsPlayer=*/false, /*newerLoadPending=*/false), D::kRewriteNow);
-    EXPECT_EQ(erm::DecideAbandonedRewrite(false, true), D::kHandToNewerLoad)
-        << "L2 还在载入:补写移交给 L2(L2 建出实体即作废,L2 也放弃时才补写)";
+    EXPECT_EQ(erm::DecideAbandonedRewrite(false, true), D::kDropNewerLoadPending)
+        << "L2 还在载入:丢弃补写、不转交(L2 的登记已换掉 L1 的原 H;L2 也放弃时只按它自己的记账补写)";
     EXPECT_EQ(erm::DecideAbandonedRewrite(true, false), D::kDropNodeHolds) << "L2 已建实体:本节点就是持有者";
     EXPECT_EQ(erm::DecideAbandonedRewrite(true, true), D::kDropNodeHolds) << "有实体一律不补写";
 }
@@ -3435,7 +3440,9 @@ TEST(ExitReleaseEcs, LoadWithoutClearForItsEpochIsRefused)
 
 TEST(ExitReleaseEcs, RouteWithoutOwnerEpochStillWaitsForTheClear)
 {
-    // 复审 ownership-major:旧版路由(owner_epoch 0)以前跳过 A2′、闸门直接放行,上一任的 A1′ 标记因此存活。
+    // owner_epoch 为 0 的待入场条目按构造不会出现(角色登记拒掉,RoleAdmissionSystem::RequestEnter);这里绕过登记
+    // 直接放一条,守住纵深防御:没有针对 0 的确认就拒建实体,发出去的确认脚本对 0 只回 ERROR、确认不了。
+    // (复审 ownership-major:旧版路由以前跳过 A2′、闸门直接放行,上一任的 A1′ 标记因此存活。)
     RegisterPendingEnter(/*ownerEpoch=*/0);
     const auto before = exit_release_stats::Read();
     PlayerLifecycleSystem::HandlePlayerAsyncLoaded(kReleasePlayerId, IdentifiedPlayerLoadData(kReleasePlayerId));
@@ -3448,7 +3455,7 @@ TEST(ExitReleaseEcs, RouteWithoutOwnerEpochStillWaitsForTheClear)
     auto& pending = PlayerLifecycleSystem::GetPendingEnterMap();
     ASSERT_EQ(pending.count(kReleasePlayerId), 1u);
     const auto& state = pending.at(kReleasePlayerId).inheritClear;
-    EXPECT_EQ(state.targetEpoch, 0u) << "针对\"路由不带 owner_epoch\"的那一种清理";
+    EXPECT_EQ(state.targetEpoch, 0u) << "针对 owner_epoch 0 的那一次确认(实际确认不了,见 UnknownEpochCannotBorrowCurrentHolder)";
     EXPECT_EQ(state.phase, erm::InheritClearPhase::kRetryWait) << "照样发了(zone Redis 不可用 = 失败,等重发)";
     EXPECT_EQ(state.attemptsSent, 1u);
     PlayerLifecycleSystem::HandlePlayerAsyncLoaded(kReleasePlayerId, IdentifiedPlayerLoadData(kReleasePlayerId));
@@ -4203,18 +4210,18 @@ TEST(TravelFreezeCap, NotDueBeforeCap)
     EXPECT_EQ(tfc::DecideFreezeCap(tfc::kFreezeCap - 1ms, false), tfc::FreezeCapAction::kNone);
 }
 
-TEST(TravelFreezeCap, UnfreezeOnlyWhenMarkNeverSent)
+TEST(TravelFreezeCap, DestroyWithoutSaveWhenMarkNeverSent)
 {
     EXPECT_FALSE(tfc::IsHandoffMarkSent(0));
     EXPECT_TRUE(tfc::IsHandoffMarkSent(123)) << "只看 requestedAtMs(在 SET 的 command() 之前写)";
-    EXPECT_EQ(tfc::DecideFreezeCap(tfc::kFreezeCap, false), tfc::FreezeCapAction::kUnfreeze)
-        << "恰好等于上限即到期";
+    EXPECT_EQ(tfc::DecideFreezeCap(tfc::kFreezeCap, false), tfc::FreezeCapAction::kDestroyMarkNeverSent)
+        << "恰好等于上限即到期;标记没发出也不解冻(资格撤销没确认)";
 }
 
-TEST(TravelFreezeCap, DestroyOnceMarkSent)
+TEST(TravelFreezeCap, ConcludeOnceMarkSent)
 {
-    EXPECT_EQ(tfc::DecideFreezeCap(tfc::kFreezeCap, true), tfc::FreezeCapAction::kDestroy);
-    EXPECT_EQ(tfc::DecideFreezeCap(tfc::kFreezeCap + 1h, true), tfc::FreezeCapAction::kDestroy)
+    EXPECT_EQ(tfc::DecideFreezeCap(tfc::kFreezeCap, true), tfc::FreezeCapAction::kConcludeAfterMarkSent);
+    EXPECT_EQ(tfc::DecideFreezeCap(tfc::kFreezeCap + 1h, true), tfc::FreezeCapAction::kConcludeAfterMarkSent)
         << "标记已发出后永不解冻";
 }
 
@@ -4229,8 +4236,8 @@ TEST(TravelFreezeCap, DispatchWindowClosesBeforeReplyBudgetRunsOut)
 
 TEST(TravelFreezeCap, NamesCoverEveryValue)
 {
-    for (const auto action : {tfc::FreezeCapAction::kNone, tfc::FreezeCapAction::kUnfreeze,
-                              tfc::FreezeCapAction::kDestroy})
+    for (const auto action : {tfc::FreezeCapAction::kNone, tfc::FreezeCapAction::kDestroyMarkNeverSent,
+                              tfc::FreezeCapAction::kConcludeAfterMarkSent})
     {
         EXPECT_STRNE(tfc::FreezeCapActionName(action), "?") << "action=" << static_cast<uint32_t>(action);
     }

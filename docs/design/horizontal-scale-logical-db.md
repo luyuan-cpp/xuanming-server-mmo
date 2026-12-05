@@ -228,7 +228,7 @@ message ApplyRoleFenceResponse    { bool retry = 1; }
 | 参与者 | 挂起条件 |
 |---|---|
 | guild | 只对过户:`guild_player_state`、`guild_member` 还在帮(`requireGuildExit`,旧的删角就不要求离帮)。过户和删角都判:`guild_asset_op` 未终态;`guild_trial_reward_owed`;`guild_trial_launch_role`;`guild_trial_lobby_slot`;`guild_war_credit_owed`(帮战待入账行,2026-11-26 加,[帮战入账分流](../planning/guild-play-v2-implementation-plan.md)) |
-| trade | `trade_commerce` 未终态(含 `official_refund` 和本 listing 的 `rmb_freezing` 例外);`trade_asset_op` 未终态 |
+| trade | `trade_commerce` 未终态(三条例外:`official_refund` 停靠态、本 listing 的 `rmb_freezing`、绑定在前任主人身份上的官方合同,后一条 2026-12-04 加,见 [jubaozhai-market.md](jubaozhai-market.md) §15.7.2);`trade_asset_op` 未终态 |
 | mail | `mail_asset_op` 未终态 |
 | match | `match_authority_ticket` 占用;`team_membership`;`team_invite_index`、`team_application_index` 未过期;`team_launch_role`;`match_spectator`;`match_challenge_invitation`;`match_role_occupancy` 未到期(§4) |
 | player_inbox | `player_inbox_item` 未终态 |

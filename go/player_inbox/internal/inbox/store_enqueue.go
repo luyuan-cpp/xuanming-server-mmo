@@ -204,6 +204,9 @@ func (s *Store) enqueue(ctx context.Context, p EnqueueParams, inTx func(*sql.Tx,
 		res = EnqueueResult{Seq: seq, Created: true, State: inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_PENDING}
 		return nil
 	})
+	if errors.Is(err, ErrRoleRemoved) && p.battleOriginal == nil {
+		return s.resultForRemovedRole(ctx, p, shard, digest)
+	}
 	if err != nil {
 		return EnqueueResult{}, err
 	}
@@ -302,6 +305,22 @@ func resultForExisting(row *inboxpb.PlayerInboxItemRow, digest []byte) EnqueueRe
 	return EnqueueResult{Code: constants.ErrIdempotencyConflict}
 }
 
+// resultForRemovedRole 答已删除角色(护栏副本是墓碑)的入箱。收过这条请求就按它的收据回 DUPLICATE 或冲突,没收过才回
+// kPlayerInboxRoleRemoved。生产方凭后者断定这条请求永远进不了这名玩家的收件箱(好友赠礼据此给送礼方退款),
+// 所以要先查收据:删角之前已入箱、回包丢了的请求重投时若直接回「已删除」,送达的东西会被再退一次。
+// 墓碑之后护栏拒绝一切入箱,删角收尾只给条目去标识、不删收据(RolePurge),收据集合不再变,事务外的普通读就是终局。
+// Battle 结算不走这里:Match 自带原件核对,照旧回 ErrRoleRemoved(它也是 ErrOriginalRole)。
+func (s *Store) resultForRemovedRole(ctx context.Context, p EnqueueParams, shard uint32, digest []byte) (EnqueueResult, error) {
+	existing, err := readItemByRequest(ctx, s.db, shard, p.PlayerID, p.Producer, p.RequestID)
+	if err != nil {
+		return EnqueueResult{}, err
+	}
+	if existing != nil {
+		return resultForExisting(existing, digest), nil
+	}
+	return EnqueueResult{Code: constants.ErrRoleRemoved}, nil
+}
+
 // issuedWithinWindow 判定 issued_at_ms ∈ [now − 7d, now + 5min](设计 §6.2 第 5 步)。
 func issuedWithinWindow(issuedAtMs, nowMs uint64) bool {
 	past := uint64(constants.IssuedAtMaxPast.Milliseconds())
@@ -346,6 +365,8 @@ func enqueueResultLabel(res EnqueueResult, err error) string {
 		return "out_of_window"
 	case constants.ErrPlayerNotFound:
 		return "player_not_found"
+	case constants.ErrRoleRemoved:
+		return "role_removed"
 	default:
 		return "invalid"
 	}

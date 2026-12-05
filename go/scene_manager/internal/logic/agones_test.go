@@ -201,12 +201,15 @@ func (f *fakeAllocator) entriesOf(name string) []string {
 }
 
 // addEntryForTest 直接往 GameServer 上放一个条目,模拟「名额已占上」(包括崩溃留下的孤儿)。
+// 不覆盖 Unhealthy 等非空闲状态,避免破坏测试预先构造的死节点现场。
 func (f *fakeAllocator) addEntryForTest(name, entry string) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if gs := f.find(name); gs != nil {
 		gs.entries = append(gs.entries, entry)
-		gs.state = "Allocated"
+		if gs.state == "" || gs.state == "Ready" {
+			gs.state = "Allocated"
+		}
 	}
 }
 

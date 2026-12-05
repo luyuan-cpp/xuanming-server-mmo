@@ -21,10 +21,12 @@ const (
 // 规则：
 //   - 1V1 记录双方本人；2V2–5V5 仅记录双方队长（challenger_captain_id ↔ target_captain_id）。
 //   - 按 (player_id, owner_revision, peer_player_id) 隔离：官方角色过户换手后旧恩怨自动清空。
+//     ownerRevs 是成局提交点冻结进对局上下文的双方队长归属修订号(调用方从事件里取,见 logic.freezeJianghuCaptainOwners),
+//     所以一局永远记在对局时的主人名下,与结果何时到达无关;读取与勾销按调用者会话的归属修订号选桶(数据覆写审计 r2 第 5 轮)。
 //   - 单向「一笔勾销」后，若再次交手自动重新显现(dismissed=false)。
 //   - 上限控制：每名玩家保留最近 50 位宿敌，每位宿敌保留最近 20 条交手战报摘要。
 //   - 幂等只认 match_grudge_applied(一局一行、不裁剪):事务第一步插它,撞主键就是这局入过账,整笔不做。
-//     战报行会被上面两条上限裁掉,主键还带处理时刻取的 owner_revision,当不了去重键(数据覆写审计 r2 第 4 轮 r2-jh#3)。
+//     战报行会被上面两条上限裁掉,当不了去重键(数据覆写审计 r2 第 4 轮 r2-jh#3)。
 func (s *Store) ApplyJianghuDuelBattleResult(
 	ctx context.Context,
 	event *kafkapb.BattleResultEvent,

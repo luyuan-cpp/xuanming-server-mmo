@@ -136,13 +136,14 @@ const (
 	sqlSelectAccelerateCandidatesHead = "SELECT `op_id` FROM " + guildAssetOpTable + " WHERE `player_id` IN ("
 	sqlSelectAccelerateCandidatesTail = ") AND `stream` = ? AND `status` = ? AND `guild_id` = ? AND `kind` = ?" +
 		" AND `deadline_ms` > ? ORDER BY `op_id`"
-	// sqlAccelerateDonationDeadline:完整主键等值点改。`status = PENDING AND deadline_ms > now` 是提交点复核:
+	// sqlAccelerateOpDeadline:完整主键等值点改。`status = PENDING AND deadline_ms > now` 是提交点复核:
 	// 候选读之后该行已被终结 / 已被提前(或本语句重放),影响 0 行,是 no-op 而不是错误。
-	// kind / guild_id / player_id / stream 插入后不可变,候选读判过就够,这里不重复。
+	// kind / guild_id / player_id / stream 插入后不可变,候选读判过就够,这里不重复;语句本身不看 kind,
+	// 未决捐献(离帮 / 被踢 / 解散)与在途徽记买断(解散)共用这一条,该提前哪些行由各自的候选读决定。
 	// 只改 deadline_ms(无索引)、next_attempt_ms(在 idx_guild_asset_op_0)、updated_ms(无索引):
 	// 取锁顺序是"聚簇记录 → idx_0 项",与终结 / 人工终结 / 重排 / 毒行 / 领取 / 清理点删同向。
 	// 调用方在它之前先对同一 op_id 跑 sqlLockAssetOp(V1,TiDB 下让同一行的悲观写者先在 PRIMARY key 上排队)。
-	sqlAccelerateDonationDeadline = "UPDATE " + guildAssetOpTable +
+	sqlAccelerateOpDeadline = "UPDATE " + guildAssetOpTable +
 		" SET `deadline_ms` = ?, `next_attempt_ms` = LEAST(`next_attempt_ms`, ?), `updated_ms` = ?" +
 		" WHERE `op_id` = ? AND `status` = ? AND `deadline_ms` > ?"
 
@@ -426,8 +427,8 @@ func upsertCounterWithLimit(ctx context.Context, tx *sql.Tx, playerID uint64, ki
 //
 // 现在两步:
 //  1. 候选读:同样的条件做**普通读**(RC 语句级快照,不加任何行锁;TiDB 同样不锁),只取 op_id;
-//  2. 把全部批次的 op_id 合并、去重、升序,逐行先 sqlLockAssetOp 主键点锁、再 sqlAccelerateDonationDeadline 点改
-//     (完整主键等值;MySQL 下两条锁同一条聚簇记录,点改再 delete-mark / 插入它的 idx_0 项)。
+//  2. 把全部批次的 op_id 合并、去重、升序,逐行先 sqlLockAssetOp 主键点锁、再 sqlAccelerateOpDeadline 点改
+//     (accelerateOpDeadlines;完整主键等值;MySQL 下两条锁同一条聚簇记录,点改再 delete-mark / 插入它的 idx_0 项)。
 //     先点锁是为 TiDB(死锁复核 V1):点改带复核谓词、不走 Point_Get 快路径,语句末尾并行锁 {行 key, PRIMARY key, uk key},
 //     与同一行上捐献被拒 / 中止的终结、重排、毒行推迟可能各持一半;点锁让所有写者先在 PRIMARY key 上排队
 //     (详见 asset_store.go 文件头 TiDB 附加规则)。MySQL 下锁集不变。
@@ -447,6 +448,42 @@ func accelerateDonationDeadlines(ctx context.Context, tx *sql.Tx, guildID uint64
 	if err != nil {
 		return err
 	}
+	return accelerateOpDeadlines(ctx, tx, guildID, opIDs, now)
+}
+
+// accelerateDeadlinesOnDisband 是解散事务的提前截止:全体成员在本帮的未决捐献,加上本帮还在途的徽记买断
+// (guild_emblem_repo.go 的 selectEmblemUnlockAccelerateCandidates),两类候选合成一个列表、按 op_id 升序走同一趟点改
+// (P2:一个事务里多行 op 的取锁只有一个方向,所以不分两趟各自升序)。
+//
+// 为什么解散要多管买断(数据覆写审计 r2-guild#3):帮会行删掉之后,在途买断的扣款即使到账也无处置解锁位,帮主的真实
+// 灵石白扣。截止提前到 now,重投循环下一轮就改发中止:scene 还没扣的那一笔不再扣;已经扣到账的中止不掉,由终结路径
+// 记 orphan、打 ERROR 等人工补偿(asset_store.go 的 applyCounterparty)。离帮 / 被踢不管买断:买断绑定的是帮会而不是
+// 下单的人,帮会还在就照常解锁。
+//
+// 买断候选集为什么完整:买断的 PENDING 行只由持有 guild 行锁的预留事务插入(ReserveGuildEmblemUnlock),解散从锁住
+// guild 行起一直持有它到提交;提交之后 guild 行不在了,预留一律回「帮会不存在」。候选按帮会找、不按成员找:
+// 下单的帮主可能已经交接帮主并退帮,他名下的这一笔仍绑定本帮。
+func accelerateDeadlinesOnDisband(ctx context.Context, tx *sql.Tx, guildID uint64, memberIDs []uint64, now uint64) error {
+	if now == 0 {
+		return fmt.Errorf("accelerate deadlines of disbanded guild %d: now must be > 0", guildID)
+	}
+	donations, err := selectAccelerateCandidates(ctx, tx, guildID, memberIDs, now)
+	if err != nil {
+		return err
+	}
+	unlocks, err := selectEmblemUnlockAccelerateCandidates(ctx, tx, guildID, now)
+	if err != nil {
+		return err
+	}
+	opIDs := slices.Concat(donations, unlocks)
+	slices.Sort(opIDs)
+	opIDs = slices.Compact(opIDs)
+	return accelerateOpDeadlines(ctx, tx, guildID, opIDs, now)
+}
+
+// accelerateOpDeadlines 把这些未决指令的截止逐行提前到 now。opIDs 必须已去重、按升序排好(P2),now 必须 > 0 ——
+// 两条都由调用方保证(accelerateDonationDeadlines / accelerateDeadlinesOnDisband),这里不重复判。
+func accelerateOpDeadlines(ctx context.Context, tx *sql.Tx, guildID uint64, opIDs []uint64, now uint64) error {
 	for _, opID := range opIDs {
 		// 先主键点锁、再带复核条件点改(V1,理由见 asset_store.go 文件头 TiDB 附加规则)。读不到行 = 候选读之后已被清理
 		// (只删终态行),与点改影响 0 行同义,跳过。
@@ -457,9 +494,9 @@ func accelerateDonationDeadlines(ctx context.Context, tx *sql.Tx, guildID uint64
 		if !found {
 			continue
 		}
-		if _, err := tx.ExecContext(ctx, sqlAccelerateDonationDeadline,
+		if _, err := tx.ExecContext(ctx, sqlAccelerateOpDeadline,
 			now, now, now, opID, PendingStatus(), now); err != nil {
-			return fmt.Errorf("accelerate donation deadline of %s %d (guild %d): %w", guildAssetOpTable, opID, guildID, err)
+			return fmt.Errorf("accelerate deadline of %s %d (guild %d): %w", guildAssetOpTable, opID, guildID, err)
 		}
 	}
 	return nil

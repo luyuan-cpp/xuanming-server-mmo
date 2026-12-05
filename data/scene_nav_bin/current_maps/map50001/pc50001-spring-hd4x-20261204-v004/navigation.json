@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "planSha256": "381911dc127ead9a3a6a5a1ce66528f3a66092cf24d4ea783d7754cf01611459",
-  "navigationPlanSha256": "381911dc127ead9a3a6a5a1ce66528f3a66092cf24d4ea783d7754cf01611459",
+  "navigationPlanSha256": "1cc07c2047eba78e8e684370818646311c70e3f4adf34afabb42d317ddd8ef86",
   "source": {
     "worldRect": {
       "x": 0.0,
@@ -220,6 +220,6 @@
   },
   "mapId": "map50001",
   "sceneId": 50001,
-  "revision": "pc50001-spring-hd4x-20261202-v003",
-  "navigationPlanPath": "Docs/VerificationEvidence/pc50001-spring-hd4x-20261202-v003/navigation-plan.json"
+  "revision": "pc50001-spring-hd4x-20261204-v004",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc50001-spring-hd4x-20261204-v004/navigation-plan.json"
 }

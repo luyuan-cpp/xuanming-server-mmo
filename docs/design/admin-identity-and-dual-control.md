@@ -46,7 +46,7 @@
 
 | 级别 | 判据 | 动作 | 要求 |
 |---|---|---|---|
-| **甲** | 改玩家资产、动真钱、销毁账号或角色,或者做完撤不回 | trade `ResolveManualContract` 的 EXECUTE(resume / reissue / refund / partial / redirect / void-auction);商城人工订单、退款、寄售、收入争议处置,以及 SKU 新建 / 改价 / 调库存;data_service `BatchRecallItems`(非演练)、`ResolveRecallOp`、`CancelRecallBatch`;全部邮件发放(个人、全服、活动发奖);player_inbox `GmSanctionPlayer`、`VoidItem`;login `ScheduleAccountDeletion`、`RemovePlayersFromAccounts`、`ResetAccountRealName`;rank `RemoveRankEntry`、`DeleteRankGeneration`;match `ResolveStrandedFormation`;支付人工动作(落码时) | 个人身份 + **双人复核** + 留痕 |
+| **甲** | 改玩家资产、动真钱、销毁账号或角色,或者做完撤不回 | trade `ResolveManualContract` 的 EXECUTE(resume / reissue / refund / partial / redirect / void-auction / close-as-is);商城人工订单、退款、寄售、收入争议处置,以及 SKU 新建 / 改价 / 调库存;data_service `BatchRecallItems`(非演练)、`ResolveRecallOp`、`CancelRecallBatch`;全部邮件发放(个人、全服、活动发奖);player_inbox `GmSanctionPlayer`、`VoidItem`;login `ScheduleAccountDeletion`、`RemovePlayersFromAccounts`、`ResetAccountRealName`;rank `RemoveRankEntry`、`DeleteRankGeneration`;match `ResolveStrandedFormation`;支付人工动作(落码时) | 个人身份 + **双人复核** + 留痕 |
 | **乙** | 影响可用性或对外内容,但能撤回 | 区服维护 / 开服 / 创角开关 / 容量、白名单、公告、RPC 热关停、剧本审核、赛事局标记、词库发布、配置表发布与回滚 | 个人身份 + 留痕,单人可做。热关停是应急手段,不能等第二个人 |
 | **丙** | 只读,但读的是玩家数据 | 玩家查询、订单查询、人工待办列表、`debug_fetch` 导出 | 个人身份 + 访问留痕 |
 | **丁** | 绕开服务直接改库 | §2 最后一行的命令行工具 | 不属于后台;见 §9 |

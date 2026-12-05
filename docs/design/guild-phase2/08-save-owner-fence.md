@@ -80,6 +80,8 @@
    根治是 scene_manager 在观察值为 0 时即使同节点也铸造(`mint = !samePhysicalNode || observedEpoch == 0`),跨 zone 会话的一行改动,排在首次编译之后;
    B4c 不碰 `go/scene_manager`。dev 按 AGENTS §6.2.6 压测前清 Redis,首次落点铸 1,不受影响。
 
+> **2026-12-05 订正(r2 第 5 轮 fresh-eyes-save 续读)**:本节「缺口」的前两条已不成立。玩家存档只存 TiDB 之后(2026-11-27 删掉 Redis 存档路径),scene 的 `SubmitPlayerSave` 遇到 owner_epoch 为 0 直接拒绝、不发请求,go/db 的 `validateSave` 也把 owner_epoch 为 0 的存盘当请求无效拒掉(回 INVALID):不再有「无守卫的旧 Save」,也没有 `legacy_zero` 放行。scene_manager 对观察值为 0 的落点一律铸造(同节点也铸,即第 4 条说的根治),角色登记(`RoleAdmissionSystem::RequestEnter`)拒掉 owner_epoch 为 0 的路由,所以 epoch 为 0 的实体按构造不可达。本节的 fail-closed 判定(`HasFencedOwnership`、资产通道回 RETRY + `kAssetFrozen`、告警 `SceneAssetOpOwnerEpochUnknown`)照旧保留,作用从「挡住会被旧存盘抹掉的写」变成「挡住永远落不了盘的写」。代码里按旧口径写的注释已同步改(`player_mutability.h`、`player_ownership_comp.h`、`asset_op_system.cpp` 与其单测、`release_fence.h`、`player_exit_intent.h`、`exit_release_mark.h`、`player_lifecycle.cpp`、gate 的 `session_info_comp.h`、`deploy/k8s/owner-epoch-alerts.yaml`),行为没有变;只有交接遇到 epoch 0 时的中止原因原文由 `owner_epoch unknown (0); route chain not upgraded` 改成 `owner_epoch unknown (0), which role admission should have refused`。
+
 ### 8.2.2 `redis_client.h` 同 key 新旧颠倒 + 只读查询 `HasUnsettledSave`
 
 **缺口(已核实)**:`MessageAsyncClient` 对每个 key 维护"在途"(`saving_queue_`)与"排队"(`pending_save_queue_`)各至多一份。

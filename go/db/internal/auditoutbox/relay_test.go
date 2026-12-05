@@ -3,6 +3,7 @@ package auditoutbox
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"sync"
 	"testing"
@@ -37,11 +38,6 @@ type fakeOutbox struct {
 	onProbe func()
 }
 
-// rowKey 是一行的主键里片号、kind 之外的部分。
-type rowKey struct{ createdMs, playerID, recordID uint64 }
-
-func keyOf(row Row) rowKey { return rowKey{row.CreatedMs, row.PlayerID, row.RecordID} }
-
 type unitKind struct {
 	shard uint32
 	kind  storepb.PlayerAuditKind
@@ -57,28 +53,15 @@ func (f *fakeOutbox) add(shard uint32, kind storepb.PlayerAuditKind, rows ...Row
 	defer f.mu.Unlock()
 	key := unitKind{shard: shard, kind: kind}
 	f.rows[key] = append(f.rows[key], rows...)
-	slices.SortFunc(f.rows[key], comparePK)
+	slices.SortFunc(f.rows[key], func(a, b Row) int { return compareRowKey(a.Key(), b.Key()) })
 }
 
-func comparePK(a, b Row) int {
-	switch {
-	case a.CreatedMs != b.CreatedMs:
-		return cmpUint(a.CreatedMs, b.CreatedMs)
-	case a.PlayerID != b.PlayerID:
-		return cmpUint(a.PlayerID, b.PlayerID)
-	default:
-		return cmpUint(a.RecordID, b.RecordID)
-	}
-}
-
-func cmpUint(a, b uint64) int {
-	switch {
-	case a < b:
-		return -1
-	case a > b:
-		return 1
-	}
-	return 0
+// drop 删掉一片里的这些记录(模拟分工切换的窗口里别的副本已经投出并删掉)。
+func (f *fakeOutbox) drop(shard uint32, kind storepb.PlayerAuditKind, recordIDs ...uint64) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	key := unitKind{shard: shard, kind: kind}
+	f.rows[key] = slices.DeleteFunc(f.rows[key], func(row Row) bool { return slices.Contains(recordIDs, row.RecordID) })
 }
 
 func (f *fakeOutbox) remaining(shard uint32, kind storepb.PlayerAuditKind) []uint64 {
@@ -161,6 +144,36 @@ func (l *fakeLock) Read(_ context.Context, kind storepb.PlayerAuditKind, from ui
 	return out, nil
 }
 
+func (l *fakeLock) ReadAfter(_ context.Context, kind storepb.PlayerAuditKind, after RowKey, limit int) ([]Row, error) {
+	f := l.outbox
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var out []Row
+	for _, row := range f.rows[unitKind{shard: l.shard, kind: kind}] {
+		if compareRowKey(row.Key(), after) > 0 && len(out) < limit {
+			out = append(out, row)
+		}
+	}
+	return out, nil
+}
+
+func (l *fakeLock) ReadKeys(_ context.Context, kind storepb.PlayerAuditKind, keys []RowKey) ([]Row, error) {
+	f := l.outbox
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	want := make(map[RowKey]bool, len(keys))
+	for _, key := range keys {
+		want[key] = true
+	}
+	var out []Row
+	for _, row := range f.rows[unitKind{shard: l.shard, kind: kind}] {
+		if want[row.Key()] {
+			out = append(out, row)
+		}
+	}
+	return out, nil
+}
+
 func (l *fakeLock) Delete(_ context.Context, kind storepb.PlayerAuditKind, rows []Row) error {
 	f := l.outbox
 	f.mu.Lock()
@@ -168,15 +181,12 @@ func (l *fakeLock) Delete(_ context.Context, kind storepb.PlayerAuditKind, rows 
 	if f.deleteErr != nil {
 		return f.deleteErr
 	}
-	gone := make(map[rowKey]struct{}, len(rows))
+	gone := make(map[RowKey]bool, len(rows))
 	for _, row := range rows {
-		gone[keyOf(row)] = struct{}{}
+		gone[row.Key()] = true
 	}
 	key := unitKind{shard: l.shard, kind: kind}
-	f.rows[key] = slices.DeleteFunc(f.rows[key], func(row Row) bool {
-		_, deleted := gone[keyOf(row)]
-		return deleted
-	})
+	f.rows[key] = slices.DeleteFunc(f.rows[key], func(row Row) bool { return gone[row.Key()] })
 	return nil
 }
 
@@ -281,14 +291,14 @@ func newTestRelay(t *testing.T, outbox *fakeOutbox, holder string, producer Prod
 	return relay
 }
 
-// Kafka 没确认的行不删;确认之后才删,而且只删一次。
+// Kafka 没确认的行不删;确认之后才删,而且只删一次。整次调用失败(Kafka 不可用)时整轮退避。
 func TestRelay_DeletesOnlyAfterKafkaAcknowledges(t *testing.T) {
 	clock := newClock()
 	outbox := newFakeOutbox()
 	nowMs := uint64(clock.Now().UnixMilli())
 	outbox.add(5, txlogKind, rowsAt(nowMs-1000, 1, 3)...)
 	producer := newFakeProducer()
-	producer.fail = func(storepb.PlayerAuditKind, Row) error { return errors.New("broker down") }
+	producer.fail = func(storepb.PlayerAuditKind, Row) error { return fmt.Errorf("%w: broker down", ErrProduceCallFailed) }
 	relay := newTestRelay(t, outbox, "a", producer, clock, nil)
 
 	result := relay.Pass(context.Background())
@@ -317,7 +327,7 @@ func TestRelay_DeletesOnlyAfterKafkaAcknowledges(t *testing.T) {
 	}
 }
 
-// 一批里个别行被拒:投成功的照删,被拒的留下,不退避;下一轮只重投被拒的那行。
+// 一批里个别行被拒:投成功的照删,被拒的停放,不退避;到了重试时刻只重投被拒的那行。
 func TestRelay_PartialFailureKeepsOnlyTheUnacknowledgedRows(t *testing.T) {
 	clock := newClock()
 	outbox := newFakeOutbox()
@@ -333,19 +343,255 @@ func TestRelay_PartialFailureKeepsOnlyTheUnacknowledgedRows(t *testing.T) {
 	relay := newTestRelay(t, outbox, "a", producer, clock, nil)
 
 	result := relay.Pass(context.Background())
-	if result.ProduceFailed || result.Forwarded != 2 {
-		t.Fatalf("result = %+v, want 2 forwarded and no backoff", result)
+	if result.ProduceFailed || result.Forwarded != 2 || result.Rejected != 1 {
+		t.Fatalf("result = %+v, want 2 forwarded, 1 rejected and no backoff", result)
 	}
 	if got := outbox.remaining(2, txlogKind); !slices.Equal(got, []uint64{2}) {
 		t.Fatalf("remaining = %v, want only the rejected record", got)
 	}
 	producer.fail = nil
+	clock.Advance(parkedRetryDelay(1))
 	relay.Pass(context.Background())
 	if got := outbox.remaining(2, txlogKind); len(got) != 0 {
 		t.Fatalf("remaining = %v after the retry", got)
 	}
 	if producer.ackCount(1) != 1 || producer.ackCount(2) != 1 || producer.ackCount(3) != 1 {
 		t.Fatalf("acks = %v, want each record exactly once", producer.acked)
+	}
+}
+
+// 一个单位排头的一批整次投递调用失败(比如这一批有发往一个挂起分区的行,整次调用等到超时),而 Kafka 别的地方是好的:
+// 这一轮照旧在它身上停下并退避,但下一轮从它后面的单位起,排在它后面的单位不会一直轮不到;它自己每轮末尾再试一次。
+func TestRelay_AUnitThatCannotProduceGoesToTheBackOfTheLine(t *testing.T) {
+	clock := newClock()
+	outbox := newFakeOutbox()
+	nowMs := uint64(clock.Now().UnixMilli())
+	const stuckShard, healthyShard = uint32(2), uint32(5)
+	outbox.add(stuckShard, txlogKind, rowsAt(nowMs-1000, 20, 3)...)
+	outbox.add(healthyShard, txlogKind, rowsAt(nowMs-1000, 50, 3)...)
+	producer := newFakeProducer()
+	stuck := true
+	producer.fail = func(_ storepb.PlayerAuditKind, row Row) error {
+		if stuck && row.RecordID >= 20 && row.RecordID < 30 {
+			return fmt.Errorf("%w: a partition leader does not answer", ErrProduceCallFailed)
+		}
+		return nil
+	}
+	relay := newTestRelay(t, outbox, "a", producer, clock, nil)
+
+	// 第一轮:按片号升序先轮到投不动的那一片,整轮在它身上停下,后面的片还没轮到。
+	result := relay.Pass(context.Background())
+	if !result.ProduceFailed || result.Forwarded != 0 {
+		t.Fatalf("first pass = %+v, want a failed produce with nothing forwarded", result)
+	}
+	if got := outbox.remaining(healthyShard, txlogKind); len(got) != 3 {
+		t.Fatalf("the first pass stops at the stuck unit, remaining of the later unit = %v", got)
+	}
+
+	// 第二轮:从它后面的单位起,后面那一片投完;绕回来它还是投不动,仍报投递失败(照旧退避),行都留着。
+	result = relay.Pass(context.Background())
+	if !result.ProduceFailed || result.Forwarded != 3 {
+		t.Fatalf("second pass = %+v, want the later unit forwarded and the stuck unit failing again", result)
+	}
+	if got := outbox.remaining(healthyShard, txlogKind); len(got) != 0 {
+		t.Fatalf("a unit behind the stuck one must not starve, remaining = %v", got)
+	}
+	if got := outbox.remaining(stuckShard, txlogKind); !slices.Equal(got, []uint64{20, 21, 22}) {
+		t.Fatalf("rows that were never acknowledged must stay, remaining = %v", got)
+	}
+
+	// 恢复之后:投不动的那一片照常投完,每条记录只确认一次。
+	stuck = false
+	result = relay.Pass(context.Background())
+	if result.ProduceFailed || result.Forwarded != 3 {
+		t.Fatalf("third pass = %+v, want the recovered unit forwarded", result)
+	}
+	if got := outbox.total(); got != 0 {
+		t.Fatalf("outbox must be empty after recovery, %d row(s) left", got)
+	}
+	for _, record := range []uint64{20, 21, 22, 50, 51, 52} {
+		if n := producer.ackCount(record); n != 1 {
+			t.Fatalf("record %d acknowledged %d times, want 1", record, n)
+		}
+	}
+}
+
+// 发往一个不可用分区的行被逐行拒收:停放、按自己的退避重试,同一片里排在它们后面的行这一轮照投(不排头阻塞);
+// 分区恢复之后停放的行投出,扫描不再把停放的行交给 Kafka,每条记录只确认一次,停放数回到 0。
+func TestRelay_RejectedRowsAreParkedAndTheRestOfTheShardKeepsFlowing(t *testing.T) {
+	clock := newClock()
+	outbox := newFakeOutbox()
+	nowMs := uint64(clock.Now().UnixMilli())
+	const shard = uint32(3)
+	outbox.add(shard, snapshotKind, rowsAt(nowMs-1000, 1, 10)...) // 玩家 7:发往不可用的分区
+	healthy := rowsAt(nowMs-900, 11, 3)
+	for i := range healthy {
+		healthy[i].PlayerID = 8
+	}
+	outbox.add(shard, snapshotKind, healthy...)
+	producer := newFakeProducer()
+	partitionDown := true
+	producer.fail = func(_ storepb.PlayerAuditKind, row Row) error {
+		if partitionDown && row.PlayerID == 7 {
+			return errors.New("leader not available")
+		}
+		return nil
+	}
+	relay := newTestRelay(t, outbox, "a", producer, clock, nil)
+
+	// 快照一批 8 行:头一批全被拒,接着往后读的第二批里玩家 8 的 3 行照投。
+	result := relay.Pass(context.Background())
+	if result.ProduceFailed || result.Forwarded != 3 || result.Rejected != 10 {
+		t.Fatalf("first pass = %+v, want the 3 rows behind the rejected ones forwarded without backoff", result)
+	}
+	if got := outbox.remaining(shard, snapshotKind); !slices.Equal(got, []uint64{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}) {
+		t.Fatalf("remaining = %v, want only the rejected rows", got)
+	}
+	if got := gaugeValue(t, "db_audit_outbox_parked_rows"); got != 10 {
+		t.Fatalf("parked rows = %v, want 10", got)
+	}
+
+	// 分区恢复、到了重试时刻:停放的行一轮重试一批(8 行),还有到时候的就报 More。
+	partitionDown = false
+	clock.Advance(parkedRetryDelay(1))
+	result = relay.Pass(context.Background())
+	if !result.More || result.Forwarded != snapshotBatch {
+		t.Fatalf("second pass = %+v, want one retry batch and More", result)
+	}
+	relay.Pass(context.Background())
+	if got := outbox.total(); got != 0 {
+		t.Fatalf("%d row(s) left after the parked rows were retried", got)
+	}
+	for record := uint64(1); record <= 13; record++ {
+		if n := producer.ackCount(record); n != 1 {
+			t.Fatalf("record %d acknowledged %d times, want 1", record, n)
+		}
+	}
+	if got := gaugeValue(t, "db_audit_outbox_parked_rows"); got != 0 {
+		t.Fatalf("parked rows = %v after recovery, want 0", got)
+	}
+}
+
+// 游标越过了停放的行、探测看不见它们,积压年龄照样算上它们:一直投不出去的行会让积压告警响。
+func TestRelay_ParkedRowsCountTowardsTheBacklogAge(t *testing.T) {
+	clock := newClock()
+	outbox := newFakeOutbox()
+	old := uint64(clock.Now().Add(-5 * time.Minute).UnixMilli())
+	outbox.add(1, txlogKind, rowsAt(old, 1, 1)...)
+	producer := newFakeProducer()
+	producer.fail = func(storepb.PlayerAuditKind, Row) error { return errors.New("record rejected") }
+	relay := newTestRelay(t, outbox, "a", producer, clock, nil)
+
+	relay.Pass(context.Background()) // 停放,游标推到「现在 − 余量」,越过了它
+	relay.Pass(context.Background()) // 探测看不见它,也还没到重试时刻
+	if got := labeledGaugeValue(t, "db_audit_outbox_oldest_pending_age_seconds", "kind", "transaction_log"); got != 300 {
+		t.Fatalf("oldest pending age = %v, want 300 s from the parked row", got)
+	}
+}
+
+// 停放的行仍被拒收时按被拒次数退避(1 秒起翻倍,封顶 30 秒),没到时候不重投;
+// 一轮里只有被拒、一行都没投成时整轮也退避,不在故障期间一轮接一轮地重读重投。
+func TestRelay_ParkedRowsBackOffOnTheirOwn(t *testing.T) {
+	want := []time.Duration{time.Second, 2 * time.Second, 4 * time.Second, 8 * time.Second, 16 * time.Second, 30 * time.Second, 30 * time.Second}
+	for i, w := range want {
+		if got := parkedRetryDelay(i + 1); got != w {
+			t.Fatalf("retry delay after %d rejection(s) = %v, want %v", i+1, got, w)
+		}
+	}
+
+	clock := newClock()
+	outbox := newFakeOutbox()
+	nowMs := uint64(clock.Now().UnixMilli())
+	outbox.add(1, txlogKind, rowsAt(nowMs-1000, 1, 1)...)
+	producer := newFakeProducer()
+	producer.fail = func(storepb.PlayerAuditKind, Row) error { return errors.New("record rejected") }
+	relay := newTestRelay(t, outbox, "a", producer, clock, nil)
+
+	result := relay.Pass(context.Background()) // 第 1 次被拒:1 秒后重试
+	if !result.ProduceFailed || result.Rejected != 1 || result.Forwarded != 0 {
+		t.Fatalf("result = %+v: rejections with nothing forwarded back off the whole loop", result)
+	}
+	clock.Advance(time.Second)
+	relay.Pass(context.Background()) // 第 2 次被拒:2 秒后重试
+	calls := producer.calls
+	clock.Advance(time.Second)
+	relay.Pass(context.Background())
+	if producer.calls != calls {
+		t.Fatal("a parked row must not be retried before its backoff ends")
+	}
+	clock.Advance(time.Second)
+	relay.Pass(context.Background())
+	if producer.calls != calls+1 {
+		t.Fatalf("the parked row must be retried once its backoff ends, calls = %d, want %d", producer.calls, calls+1)
+	}
+}
+
+// 停放的行在重试之前已经不在发件箱里(分工切换的窗口里别的副本投出并删掉了):出表,不重投。
+func TestRelay_ParkedRowGoneFromTheOutboxIsForgotten(t *testing.T) {
+	clock := newClock()
+	outbox := newFakeOutbox()
+	nowMs := uint64(clock.Now().UnixMilli())
+	outbox.add(1, txlogKind, rowsAt(nowMs-1000, 1, 1)...)
+	producer := newFakeProducer()
+	producer.fail = func(storepb.PlayerAuditKind, Row) error { return errors.New("record rejected") }
+	relay := newTestRelay(t, outbox, "a", producer, clock, nil)
+
+	relay.Pass(context.Background())
+	outbox.drop(1, txlogKind, 1)
+	producer.fail = nil
+	clock.Advance(parkedRetryDelay(1))
+	relay.Pass(context.Background())
+	if producer.ackCount(1) != 0 || producer.calls != 1 {
+		t.Fatalf("a row gone from the outbox must not be produced again: acks=%d calls=%d", producer.ackCount(1), producer.calls)
+	}
+	if got := gaugeValue(t, "db_audit_outbox_parked_rows"); got != 0 {
+		t.Fatalf("parked rows = %v, want 0", got)
+	}
+}
+
+// 本副本的停放行满了(maxParkedRows):新的被拒行不再停放,扫描停在第一条停不下的行上(退回排头阻塞),
+// 它后面的行要等停放的行投出去腾出位置;不丢,恢复之后都投出、每条只一次。
+func TestRelay_ParkingIsBoundedAndFallsBackToHeadOfLineBlocking(t *testing.T) {
+	clock := newClock()
+	outbox := newFakeOutbox()
+	nowMs := uint64(clock.Now().UnixMilli())
+	outbox.add(3, snapshotKind, rowsAt(nowMs-1000, 1, snapshotBatch)...) // 玩家 7:被拒
+	behind := rowsAt(nowMs-900, 100, 1)
+	behind[0].PlayerID = 8
+	outbox.add(3, snapshotKind, behind...)
+	producer := newFakeProducer()
+	partitionDown := true
+	producer.fail = func(_ storepb.PlayerAuditKind, row Row) error {
+		if partitionDown && row.PlayerID == 7 {
+			return errors.New("leader not available")
+		}
+		return nil
+	}
+	relay := newTestRelay(t, outbox, "a", producer, clock, nil)
+	relay.parkedRows = maxParkedRows - 2 // 模拟别的单位已经停放到只剩两个空位
+
+	for pass := 1; pass <= 2; pass++ {
+		relay.Pass(context.Background())
+		if producer.ackCount(100) != 0 {
+			t.Fatalf("pass %d: the row behind an unparkable rejected row must wait (head-of-line blocking)", pass)
+		}
+	}
+	if relay.parkedRows != maxParkedRows {
+		t.Fatalf("parked rows = %d, want the cap %d", relay.parkedRows, maxParkedRows)
+	}
+
+	partitionDown = false
+	clock.Advance(parkedRetryDelay(1))
+	for pass := 0; pass < 3 && outbox.total() > 0; pass++ {
+		relay.Pass(context.Background())
+	}
+	if got := outbox.total(); got != 0 {
+		t.Fatalf("%d row(s) left after recovery", got)
+	}
+	for _, record := range []uint64{1, 2, 3, 4, 5, 6, 7, 8, 100} {
+		if n := producer.ackCount(record); n != 1 {
+			t.Fatalf("record %d acknowledged %d times, want 1", record, n)
+		}
 	}
 }
 
@@ -705,6 +951,35 @@ func TestRelay_PassBudgetStopsAUnitBetweenBatches(t *testing.T) {
 	}
 }
 
+// 到点之后,已经开始的单位也不再开始另一种记录的第一批:一轮最多越过 passBudget 在途的一批(活性告警的阈值按这个算)。
+func TestRelay_PassBudgetAlsoHoldsBackTheOtherKind(t *testing.T) {
+	clock := newClock()
+	outbox := newFakeOutbox()
+	nowMs := uint64(clock.Now().UnixMilli())
+	outbox.add(2, txlogKind, rowsAt(nowMs-1000, 1, 1)...)
+	outbox.add(2, snapshotKind, rowsAt(nowMs-1000, 100, 1)...)
+	producer := newFakeProducer()
+	producer.fail = func(kind storepb.PlayerAuditKind, _ Row) error {
+		if kind == txlogKind {
+			clock.Advance(passBudget + time.Second) // 流水这一批投完就过了这一轮的时限
+		}
+		return nil
+	}
+	relay := newTestRelay(t, outbox, "a", producer, clock, nil)
+
+	result := relay.Pass(context.Background())
+	if !result.More || result.Forwarded != 1 {
+		t.Fatalf("result = %+v, want only the in-flight batch forwarded and More", result)
+	}
+	if got := outbox.remaining(2, snapshotKind); !slices.Equal(got, []uint64{100}) {
+		t.Fatalf("no new batch may start after the pass budget, remaining snapshots = %v", got)
+	}
+	relay.Pass(context.Background())
+	if got := outbox.total(); got != 0 {
+		t.Fatalf("%d row(s) left after the next pass", got)
+	}
+}
+
 // 分工覆盖:本副本负责的单位数与它知道的单位总数(库数 × 16)每轮都报;两个副本按哈希分工,加起来正好是总数。
 func TestRelay_ReportsOwnedAndTotalUnits(t *testing.T) {
 	clock := newClock()
@@ -804,5 +1079,28 @@ func gaugeValue(t *testing.T, name string) float64 {
 		}
 	}
 	t.Fatalf("gauge %s is not registered", name)
+	return 0
+}
+
+// labeledGaugeValue 从默认注册表读一个 gauge 在 label=value 那条序列上的值。
+func labeledGaugeValue(t *testing.T, name, label, value string) float64 {
+	t.Helper()
+	families, err := prometheus.DefaultGatherer.Gather()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, family := range families {
+		if family.GetName() != name {
+			continue
+		}
+		for _, metric := range family.GetMetric() {
+			for _, pair := range metric.GetLabel() {
+				if pair.GetName() == label && pair.GetValue() == value {
+					return metric.GetGauge().GetValue()
+				}
+			}
+		}
+	}
+	t.Fatalf("gauge %s{%s=%q} is not registered", name, label, value)
 	return 0
 }

@@ -48,14 +48,15 @@
   },
   "walkmaskSha256": "06d18ba958c31dcf6d594825ab463fa273daa244c4b10b66310a6cf198cfcba7",
   "walkmaskPackedSha256": "1d3fc8af998485f7cc9f3406a2bf252ef843322ef1e61fc001421c0506dac934",
-  "navigationSha256": "e4080ed89d2bda1610265e7a032968f2bd39cb5daccf6cd3cf9a355c99d1c27f",
+  "navigationSha256": "a5a4ba78fb40e48f81ce250bba876f80bbcfa037215e8e9dccc51ba5c23a8591",
   "navigationPlanPath": "Docs/VerificationEvidence/dieyun-pass-hd4x-20261203/navigation-plan.json",
-  "navigationPlanSha256": "8f7c2f4dbd6eaa016bedb1f36be4c6686ba7f10c9a1f1d74ca8af7fe9820f22b",
+  "navigationPlanSha256": "34e3b1c2297eca228c585abdb63985cf81a021bc0a9740a57f557f12d272a6aa",
   "navigationStatus": "formal_shared_single_component",
   "runtimeEngineAcceptance": true,
-  "sourceImageCommit": "working-tree-queued-for-azure",
+  "sourceImageCommit": "49f39bc56ab5fe85fffa140474e44a0a9a4dfc88",
   "sourceMasterPath": "designs/original-dieyun-pass-20261203/masters/spring-final.png",
   "sourceMasterSha256": "1932a02808e0b9fe011976a6939106d529fee8c4f21894b3b1229efb5c41b935",
-  "remoteLfsReadbackVerified": false,
-  "sourceImageWorkingTreeDelivery": true
+  "remoteLfsReadbackVerified": true,
+  "sourceImageWorkingTreeDelivery": false,
+  "deliveryManifestSha256": "3c835b7fa213cfd701b78c0112aa63f9184676c9013289f2e72ac71470326e25"
 }

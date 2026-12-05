@@ -106,6 +106,9 @@ func main() {
 
 	// Start Prometheus metrics endpoint (no-op when MetricsListenAddr is empty).
 	metrics.Start(c.MetricsListenAddr)
+	// 判死之前的 etcd 复核计数:present 很少出现,序列要在第一次出现之前就以 0 存在,increase() 才抓得到
+	// (告警 SceneManagerRegistryViewStale)。
+	metrics.PrimeOwnZoneGoneRecheck(c.ZoneId)
 
 	// 选主:变更类后台循环(补频道 / rebalance / 死节点孤儿清理 / 空闲副本
 	// 销毁 / 自动扩缩容 / Agones 对账)每个 zone 只允许一个副本执行(锁按 zone,本进程只编排 ZoneId);RPC 数据面与
@@ -145,7 +148,11 @@ func main() {
 	// (与 login dispatcherIsLeaderGauge 的处理一致)。
 	metrics.SetLeader(false)
 	if c.LeaderEligible {
-		go elector.Run(ctx, nil)
+		// 只在读得到 etcd 里本 zone 的注册表时参选:连续读不到超过阈值就让位、停止竞选,读到了再参选
+		// (logic/leader_candidacy.go,docs/design/cross-zone-scene-travel.md §11.8)。选主锁在 Redis 上,领导者的输入
+		// 却来自 etcd;不加这一条,够不着 etcd 的副本会一直在任,读得到的副本当不上、纠正不了它。
+		// 参选本身仍是 elector.Run:它的 ctx 结束时放锁并返回,这里只负责起、停它。
+		go logic.RunLeaderCandidacy(ctx, svcCtx, func(campaignCtx context.Context) { elector.Run(campaignCtx, nil) })
 		// 优雅让位:go-zero 的 SIGTERM 走 os.Exit,main 的 defer 不执行,
 		// 不主动放锁的话接任者要等满 TTL(30s)—— 每次滚动更新都会多出
 		// 一段无领导窗口。挂 shutdown listener 在退出前用属主校验脚本放锁。

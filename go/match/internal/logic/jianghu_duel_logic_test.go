@@ -2,6 +2,7 @@ package logic
 
 import (
 	"context"
+	"fmt"
 	"sync"
 	"testing"
 
@@ -14,9 +15,11 @@ import (
 	chatpb "proto/chat"
 	base "proto/common/base"
 	kafkapb "proto/contracts/kafka"
+	dspb "proto/data_service"
 	friendpb "proto/friend"
 	mailpb "proto/mail"
 	matchpb "proto/match"
+	"shared/roleidentity"
 
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
@@ -357,6 +360,20 @@ func withPlayerSession(playerID uint64) context.Context {
 	})
 }
 
+// withOwnedPlayerSession 造一个带会话与原角色归属的请求上下文,与生产入口准入(roleidentity.EntryInterceptor)放进 ctx 的一致。
+// 恩怨录的读与勾销按这份归属里的修订号选桶。
+func withOwnedPlayerSession(playerID, ownerRevision uint64) context.Context {
+	owned, err := roleidentity.Capture(withPlayerSession(playerID), &dspb.AccountRoleOwnership{
+		Account:       fmt.Sprintf("account-%d-%d", playerID, ownerRevision),
+		OwnerRevision: ownerRevision,
+		Role:          &base.AccountSimplePlayer{PlayerId: playerID},
+	})
+	if err != nil {
+		panic(err)
+	}
+	return owned
+}
+
 func TestJianghuDuel_1v1InviteAcceptAndCooldown(t *testing.T) {
 	origNow := jianghuNowMsFn
 	origAvail := checkJianghuPlayersAvailableFn
@@ -547,6 +564,9 @@ func TestJianghuDuel_BlockRejectedStreakNoticesAndNoMatchRefundMail(t *testing.T
 				TargetCaptainId:       2001,
 				TargetCaptainName:     "MoYuan",
 				TeamSize:              1,
+				// 成局时冻结的双方归属修订号:恩怨录按它入账,下面按同一修订号的会话读取。
+				ChallengerCaptainOwnerRevision: 1,
+				TargetCaptainOwnerRevision:     1,
 			},
 		}
 	}
@@ -568,12 +588,12 @@ func TestJianghuDuel_BlockRejectedStreakNoticesAndNoMatchRefundMail(t *testing.T
 	}
 
 	// 一笔勾销后 1001 看不到 2001，但 2001 仍看到 1001；再次交手(第 4 场 2001 胜) 1001 侧自动重现并触发 STREAK_BROKEN
-	dResp, _ := NewJianghuLogic(withPlayerSession(1001), svcCtx).DismissJianghuGrudge(&matchpb.DismissJianghuGrudgeRequest{PeerPlayerId: 2001})
+	dResp, _ := NewJianghuLogic(withOwnedPlayerSession(1001, 1), svcCtx).DismissJianghuGrudge(&matchpb.DismissJianghuGrudgeRequest{PeerPlayerId: 2001})
 	if dResp.GetErrorMessage().GetId() != 0 {
 		t.Fatalf("dismiss failed: %v", dResp.GetErrorMessage())
 	}
-	l1, _ := NewJianghuLogic(withPlayerSession(1001), svcCtx).ListJianghuGrudges(&matchpb.ListJianghuGrudgesRequest{})
-	l2, _ := NewJianghuLogic(withPlayerSession(2001), svcCtx).ListJianghuGrudges(&matchpb.ListJianghuGrudgesRequest{})
+	l1, _ := NewJianghuLogic(withOwnedPlayerSession(1001, 1), svcCtx).ListJianghuGrudges(&matchpb.ListJianghuGrudgesRequest{})
+	l2, _ := NewJianghuLogic(withOwnedPlayerSession(2001, 1), svcCtx).ListJianghuGrudges(&matchpb.ListJianghuGrudgesRequest{})
 	if len(l1.GetGrudges()) != 0 || len(l2.GetGrudges()) != 1 {
 		t.Fatalf("one-way dismiss broken: l1=%d l2=%d", len(l1.GetGrudges()), len(l2.GetGrudges()))
 	}
@@ -582,7 +602,7 @@ func TestJianghuDuel_BlockRejectedStreakNoticesAndNoMatchRefundMail(t *testing.T
 	if err != nil || out4 != ratingOutcomeApplied {
 		t.Fatalf("battle 4 apply failed: %s %v", out4, err)
 	}
-	l1After, _ := NewJianghuLogic(withPlayerSession(1001), svcCtx).ListJianghuGrudges(&matchpb.ListJianghuGrudgesRequest{})
+	l1After, _ := NewJianghuLogic(withOwnedPlayerSession(1001, 1), svcCtx).ListJianghuGrudges(&matchpb.ListJianghuGrudgesRequest{})
 	if len(l1After.GetGrudges()) != 1 || l1After.GetGrudges()[0].GetWins() != 3 || l1After.GetGrudges()[0].GetLosses() != 1 {
 		t.Fatalf("expected rematch to revive grudge (3-1), got %+v", l1After.GetGrudges())
 	}
@@ -600,6 +620,115 @@ func TestJianghuDuel_BlockRejectedStreakNoticesAndNoMatchRefundMail(t *testing.T
 	// 原来这里断言「邮件超时返回 false、允许 scene 在线退」,那正是双退的路径:邮件可能已建,scene 又退一次。
 	if len(mail.sent) != 0 {
 		t.Fatalf("match must not send jianghu refund mail any more, got %d", len(mail.sent))
+	}
+}
+
+// 个人恩怨录记在对局时刻的主人名下,读与勾销按调用者会话的归属修订号选桶(数据覆写审计 r2 第 5 轮):
+//   - 角色过户之后(修订号变大),新主人读不到、也勾销不到前任的恩怨录;前任那一桶原样留着;
+//   - 没有冻结归属的遗留结果不入账,也不碰入账闸门;
+//   - 会话里没有原角色归属的请求直接拒绝,不按 0 号桶读。
+func TestJianghuDuel_GrudgeBookFollowsFrozenBattleTimeOwner(t *testing.T) {
+	origNow := jianghuNowMsFn
+	defer func() { jianghuNowMsFn = origNow }()
+	jianghuNowMsFn = func() uint64 { return 1_730_000_000_000 }
+
+	store := newFakeJianghuStore()
+	svcCtx := &svc.ServiceContext{JianghuStore: store, ChatClient: &fakeChatClient{}}
+	duelResult := func(battleID, challengerRevision, targetRevision uint64) *kafkapb.BattleResultEvent {
+		return &kafkapb.BattleResultEvent{
+			BattleId:     battleID,
+			MatchMode:    uint32(matchpb.MatchMode_MATCH_MODE_JIANGHU_DUEL),
+			Outcome:      battlepb.EBattleOutcome_BATTLE_OUTCOME_SIDE_A_WIN,
+			TotalRounds:  5,
+			FinishedAtMs: 1_730_000_000_000 + battleID,
+			JianghuDuelContext: &battlepb.JianghuDuelBattleContext{
+				DuelInviteId:                   700 + battleID,
+				WritTier:                       uint32(matchpb.JianghuWritTier_JIANGHU_WRIT_TIER_SILVER),
+				ChallengerCaptainId:            1001,
+				ChallengerCaptainName:          "QingFeng",
+				TargetCaptainId:                2001,
+				TargetCaptainName:              "MoYuan",
+				TeamSize:                       1,
+				ChallengerCaptainOwnerRevision: challengerRevision,
+				TargetCaptainOwnerRevision:     targetRevision,
+			},
+		}
+	}
+	listed := func(ctx context.Context) *matchpb.ListJianghuGrudgesResponse {
+		resp, err := NewJianghuLogic(ctx, svcCtx).ListJianghuGrudges(&matchpb.ListJianghuGrudgesRequest{})
+		if err != nil {
+			t.Fatalf("list grudges: %v", err)
+		}
+		return resp
+	}
+
+	// 对局时 1001 的修订号是 1,2001 是 3。
+	if out, err := ApplyBattleResult(svcCtx, duelResult(1, 1, 3)); err != nil || out != ratingOutcomeApplied {
+		t.Fatalf("apply duel result: out=%s err=%v", out, err)
+	}
+	if got := listed(withOwnedPlayerSession(1001, 1)).GetGrudges(); len(got) != 1 || got[0].GetWins() != 1 {
+		t.Fatalf("battle-time owner must see the grudge, got %+v", got)
+	}
+	if got := listed(withOwnedPlayerSession(2001, 3)).GetGrudges(); len(got) != 1 || got[0].GetLosses() != 1 {
+		t.Fatalf("battle-time opponent must see the mirrored grudge, got %+v", got)
+	}
+
+	// 1001 过户,新主人的修订号是 2:读到空恩怨录,也勾销不到前任的记录。
+	if got := listed(withOwnedPlayerSession(1001, 2)).GetGrudges(); len(got) != 0 {
+		t.Fatalf("new owner must not inherit the previous owner's grudges, got %+v", got)
+	}
+	dismissed, _ := NewJianghuLogic(withOwnedPlayerSession(1001, 2), svcCtx).DismissJianghuGrudge(&matchpb.DismissJianghuGrudgeRequest{PeerPlayerId: 2001})
+	if dismissed.GetErrorMessage().GetId() != constants.ErrJianghuGrudgeNotFound {
+		t.Fatalf("new owner must not dismiss the previous owner's grudge, tip=%d", dismissed.GetErrorMessage().GetId())
+	}
+	if got := listed(withOwnedPlayerSession(1001, 1)).GetGrudges(); len(got) != 1 {
+		t.Fatalf("previous owner's bucket must stay untouched, got %+v", got)
+	}
+
+	// 没有冻结归属的遗留结果:不入账,闸门也不占。
+	if out, err := ApplyBattleResult(svcCtx, duelResult(2, 0, 3)); err != nil || out != ratingOutcomeIgnored {
+		t.Fatalf("result without frozen owner must be ignored: out=%s err=%v", out, err)
+	}
+	if store.appliedBattle[2] {
+		t.Fatal("result without frozen owner must not reach the grudge store")
+	}
+
+	// 会话没有原角色归属:拒绝。
+	if resp := listed(withPlayerSession(1001)); resp.GetErrorMessage().GetId() != constants.ErrInternal {
+		t.Fatalf("request without original role identity must be rejected, tip=%d", resp.GetErrorMessage().GetId())
+	}
+}
+
+// 冻结归属写进成局原件的副本,不改调用方的原件:原件的确定性序列化是点名成局意图的幂等载荷,重试时必须逐字节相同。
+func TestFreezeJianghuCaptainOwners(t *testing.T) {
+	intent := &battlepb.JianghuDuelBattleContext{DuelInviteId: 9, ChallengerCaptainId: 1001, TargetCaptainId: 2001, TeamSize: 2}
+	intentBytes, err := proto.MarshalOptions{Deterministic: true}.Marshal(intent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	profiles := map[uint64]*matchpb.MatchNetworkProfile{
+		1001: {OwnerAccount: "a", OwnerRevision: 4},
+		1002: {OwnerAccount: "b", OwnerRevision: 1},
+		2001: {OwnerAccount: "c", OwnerRevision: 7},
+	}
+	frozen, err := freezeJianghuCaptainOwners(intent, profiles)
+	if err != nil {
+		t.Fatalf("freeze: %v", err)
+	}
+	if frozen.GetChallengerCaptainOwnerRevision() != 4 || frozen.GetTargetCaptainOwnerRevision() != 7 {
+		t.Fatalf("frozen revisions = (%d, %d), want (4, 7)", frozen.GetChallengerCaptainOwnerRevision(), frozen.GetTargetCaptainOwnerRevision())
+	}
+	after, err := proto.MarshalOptions{Deterministic: true}.Marshal(intent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(after) != string(intentBytes) {
+		t.Fatal("freezing must not change the caller's intent payload")
+	}
+
+	delete(profiles, 2001)
+	if _, err = freezeJianghuCaptainOwners(intent, profiles); err == nil {
+		t.Fatal("a captain without a verified owner revision must fail the formation")
 	}
 }
 

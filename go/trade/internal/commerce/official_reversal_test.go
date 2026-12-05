@@ -115,6 +115,22 @@ func TestPlanOfficialFollowsPaymentRevisions(t *testing.T) {
 	})
 }
 
+// 合同存成引擎不再推进的阶段时,名下的资产指令行才算业务已消费、可以进清理(opsConsumedStage)。
+// official_refund(停靠)与 official_written_off(核销)也在其中:没有 advance 会再经过它们,进入的那一次不标就永远不标,
+// 指令行一直留在表里。还在推进或停在人工的阶段不算:腿可能在途,证据也要留着。
+func TestOpsConsumedStageCoversEveryStageTheEngineStopsAt(t *testing.T) {
+	for _, stage := range []string{"done", stageOfficialReversed, stageOfficialRefund, stageOfficialWrittenOff, "rmb_delivered", "rmb_returned"} {
+		if !opsConsumedStage(stage) {
+			t.Errorf("stage %q: the engine never advances it again, its asset ops must be marked consumed", stage)
+		}
+	}
+	for _, stage := range []string{"", "manual", stageOfficialDeliver, "deliver", "return", "open", "rmb_freezing"} {
+		if opsConsumedStage(stage) {
+			t.Errorf("stage %q: still advancing or kept as evidence, its asset ops must not be marked consumed", stage)
+		}
+	}
+}
+
 func TestOfficialBundleIsItemsOrCurrency(t *testing.T) {
 	if b, ok := officialBundle(mallIntent{Config: 10, Count: 2}); !ok || len(b.Items) != 1 || len(b.Currencies) != 0 {
 		t.Fatalf("item grant: %v %v", b, ok)

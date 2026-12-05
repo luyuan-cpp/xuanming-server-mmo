@@ -590,7 +590,7 @@ class CurrentXuanyuanTombF1NavigationTest : public FestivalNavigationTest {
 protected:
     uint32_t SceneId() const override { return 10; }
     std::string MapPath() const override {
-        return "data/scene_nav_bin/current_maps/xuanyuan-tomb-f1/xuanyuan-tomb-f1-20261128-v001";
+        return "data/scene_nav_bin/current_maps/xuanyuan-tomb-f1/xuanyuan-tomb-f1-hd4x-20261202-v001";
     }
     fs::path SourceFolder() const override {
         return fs::path(GetDataRootDir()) / MapPath();
@@ -890,16 +890,18 @@ INSTANTIATE_TEST_SUITE_P(
         Batch20261129NavSpec{11005, "data/scene_nav_bin/current_maps/map11005/pc11005-full-density-20261204-v001", 724, 507, 33996, 0.0, 0.0, 335.0, 240.0, 119.9815, 166.4547},
         Batch20261129NavSpec{24000, "data/scene_nav_bin/current_maps/map24000/festival24000hd4xs499m496", 308, 308, 9520, -77.0, -68.3203125, 154.0, 136.640625, 11.0, 33.0},
         Batch20261129NavSpec{27, "data/scene_nav_bin/current_maps/taixuan-temple/taixuan-temple-dual-20261127-v001", 320, 320, 17055, 8.75, 8.75, 142.5, 142.5, 100.0, 87.5},
-        Batch20261129NavSpec{60000, "data/scene_nav_bin/current_maps/map60000/pc60000-double-halls-hd4x-20261202", 320, 240, 14542, 0.0, 0.0, 160.0, 120.0, 75.0, 90.0},
+        Batch20261129NavSpec{60000, "data/scene_nav_bin/current_maps/map60000/pc60000-double-halls-hd4x-close-detail-20261204", 320, 240, 14542, 0.0, 0.0, 160.0, 120.0, 75.0, 90.0},
         Batch20261129NavSpec{23000, "data/scene_nav_bin/current_maps/map23000/pc23000-hd-20261202-v003", 384, 448, 22985, 0.0, 2.90625, 176.875, 221.09375, 146.5, 62.0},
         Batch20261129NavSpec{11000, "data/scene_nav_bin/current_maps/map11000/map03-festivals-v001", 448, 320, 17218, 0.0, 10.0, 209.375, 150.0, 90.0, 108.0},
         Batch20261129NavSpec{28, "data/scene_nav_bin/current_maps/wulong-cavern/map20-wulong-hd-20261202-v003", 320, 192, 9446, 0.0, 12.125, 146.78125, 83.875, 44.0, 66.0},
         Batch20261129NavSpec{1000, "data/scene_nav_bin/current_maps/map01000/pc01000-lowland-hd16x-20261202", 631, 411, 21848, -154.0, -94.896484375, 308.0, 189.814453125, -8.0, 0.0},
-        Batch20261129NavSpec{50001, "data/scene_nav_bin/current_maps/map50001/pc50001-spring-hd4x-20261202-v003", 384, 256, 24622, 0.0, 6.5, 162.5, 121.5, 94.0, 122.0},
+        Batch20261129NavSpec{50001, "data/scene_nav_bin/current_maps/map50001/pc50001-spring-hd4x-20261204-v004", 384, 256, 24622, 0.0, 6.5, 162.5, 121.5, 94.0, 122.0},
         Batch20261129NavSpec{29, "data/scene_nav_bin/current_maps/fenghuang-mountain/map04-fenghuang-hd8000-20261128", 512, 512, 21311, 0.0, 6.0, 250.0, 250.0, 174.0, 102.0},
         Batch20261129NavSpec{40140, "data/scene_nav_bin/current_maps/map40140/pc40140-hd4x-20261202", 288, 192, 9913, 0.0, 4.78125, 134.71875, 91.21875, 34.0, 110.0},
         Batch20261129NavSpec{30, "data/scene_nav_bin/current_maps/map14-courtyard/pc08000-map14-courtyard-hd-v001", 384, 288, 56814, 0.0, 0.0, 192.0, 144.0, 88.75, 73.25},
         Batch20261129NavSpec{31, "data/scene_nav_bin/current_maps/dieyun-pass/dieyun-pass-hd4x-20261203", 288, 256, 24302, 0.0, 0.0, 143.625, 115.625, 106.0, 72.0},
+        Batch20261129NavSpec{32, "data/scene_nav_bin/current_maps/luting-ferry/luting-ferry-v003-20261204", 256, 160, 13598, 0.0, 12.5, 120.0, 67.5, 37.9375, 59.9375},
+        Batch20261129NavSpec{33, "data/scene_nav_bin/current_maps/chitao-market/chitao-market-hd4x-20261204", 320, 256, 26804, 0.0, 15.5, 150.0, 112.5, 74.125, 75.625},
         Batch20261129NavSpec{3000, "data/scene_nav_bin/current_maps/map03000/pc03000-festivals-20261123-v001", 320, 320, 25307, 0.0, 22.5, 137.5, 137.5, 80.75, 79.25},
         Batch20261129NavSpec{7000, "data/scene_nav_bin/current_maps/map07000/pc07000-hd4x-20261202", 576, 448, 84403, 0.0, 4.234375, 265.3125, 219.765625, 118.75, 145.25},
         Batch20261129NavSpec{7001, "data/scene_nav_bin/current_maps/map07001/pc07001-festivals-20261123-v001", 384, 320, 49580, 0.0, 4.6875, 187.5, 155.3125, 68.75, 109.25},

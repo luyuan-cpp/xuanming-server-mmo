@@ -95,6 +95,10 @@ public final class PlayerInboxErrorTip extends com.google.protobuf.GeneratedFile
      * <code>kPlayerInboxStoreUnavailable = 29014;</code>
      */
     kPlayerInboxStoreUnavailable(29014),
+    /**
+     * <code>kPlayerInboxRoleRemoved = 29015;</code>
+     */
+    kPlayerInboxRoleRemoved(29015),
     UNRECOGNIZED(-1),
     ;
 
@@ -171,6 +175,10 @@ public final class PlayerInboxErrorTip extends com.google.protobuf.GeneratedFile
      * <code>kPlayerInboxStoreUnavailable = 29014;</code>
      */
     public static final int kPlayerInboxStoreUnavailable_VALUE = 29014;
+    /**
+     * <code>kPlayerInboxRoleRemoved = 29015;</code>
+     */
+    public static final int kPlayerInboxRoleRemoved_VALUE = 29015;
 
 
     public final int getNumber() {
@@ -213,6 +221,7 @@ public final class PlayerInboxErrorTip extends com.google.protobuf.GeneratedFile
         case 29012: return kPlayerInboxItemNotFound;
         case 29013: return kPlayerInboxItemStateConflict;
         case 29014: return kPlayerInboxStoreUnavailable;
+        case 29015: return kPlayerInboxRoleRemoved;
         default: return null;
       }
     }
@@ -278,7 +287,7 @@ public final class PlayerInboxErrorTip extends com.google.protobuf.GeneratedFile
       descriptor;
   static {
     java.lang.String[] descriptorData = {
-      "\n\034player_inbox_error_tip.proto*\232\004\n\022playe" +
+      "\n\034player_inbox_error_tip.proto*\271\004\n\022playe" +
       "r_inbox_error\022\031\n\025kPlayer_inbox_errorOK\020\000" +
       "\022\032\n\024kPlayerInboxDisabled\020\310\342\001\022\035\n\027kPlayerI" +
       "nboxUnknownType\020\311\342\001\022 \n\032kPlayerInboxPlaye" +
@@ -292,8 +301,9 @@ public final class PlayerInboxErrorTip extends com.google.protobuf.GeneratedFile
       "kPlayerInboxEpochAhead\020\323\342\001\022\036\n\030kPlayerInb" +
       "oxItemNotFound\020\324\342\001\022#\n\035kPlayerInboxItemSt" +
       "ateConflict\020\325\342\001\022\"\n\034kPlayerInboxStoreUnav" +
-      "ailable\020\326\342\001B$\n\016com.game.tableZ\022generated" +
-      "/pb/tableb\006proto3"
+      "ailable\020\326\342\001\022\035\n\027kPlayerInboxRoleRemoved\020\327" +
+      "\342\001B$\n\016com.game.tableZ\022generated/pb/table" +
+      "b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

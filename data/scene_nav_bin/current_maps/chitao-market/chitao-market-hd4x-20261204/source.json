@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 2,
+  "key": "chitao-market",
+  "sceneId": 33,
+  "name": "赤陶集",
+  "revision": "chitao-market-hd4x-20261204",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/chitao-market/chitao-market-hd4x-20261204/spring/6194cf77fef2eb9ef710b4d99a32b8830d5f01e0398f17953d0332d688af8339/",
+  "layoutSha256": "6194cf77fef2eb9ef710b4d99a32b8830d5f01e0398f17953d0332d688af8339",
+  "artStatus": "formal_tiles_overview",
+  "hasAlpha": true,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "layoutPixels": {
+    "width": 2560,
+    "height": 2048
+  },
+  "layoutDerivation": "padded-runtime-overview-10x8-rgba-from-final-tiles",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 160.0,
+    "height": 128.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 15.5,
+    "width": 150.0,
+    "height": 112.5
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 9600,
+    "height": 7200
+  },
+  "referenceWidth": 2400,
+  "referenceHeight": 1800,
+  "cellSize": 0.5,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 256,
+  "walkableCellCount": 26804,
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "spawnWorld": {
+    "x": 16.25,
+    "y": 0.0,
+    "z": 27.421875
+  },
+  "walkmaskSha256": "bae3af99ac521d3253fb7b7f4804b62af79ea145f263d00e818e256e6ff47d32",
+  "walkmaskPackedSha256": "c9e5364ab4eb5c241c18bbddfc20a1e5882e8a18503af6a15058a4c3b2cbfd75",
+  "navigationSha256": "c2a20a2f1babd1e79c8fa887ec68b98770b0a10c7a6acd6a944b0aaf8b48976c",
+  "navigationPlanPath": "Docs/VerificationEvidence/chitao-market-hd4x-20261204/navigation-plan.json",
+  "navigationPlanSha256": "4afc98403decb767e7cf2b00a8ab067fdbc6b0880b60e9439a66a375fbc91fae",
+  "navigationStatus": "formal_shared_single_component",
+  "runtimeEngineAcceptance": true,
+  "sourceImageCommit": "working-tree-queued-for-azure",
+  "sourcePackage": "designs/original-chitao-market-20261203/production-20261204",
+  "sourceMasterPath": "designs/original-chitao-market-20261203/production-20261204/masters/spring.png",
+  "sourceMasterSha256": "da8b57ef8ecf518126073e17ea2c71231cd9465caf63f5362e2eab6db8a58918",
+  "sourceMasterBytes": 119911655,
+  "remoteLfsReadbackVerified": false,
+  "sourceImageWorkingTreeDelivery": true
+}

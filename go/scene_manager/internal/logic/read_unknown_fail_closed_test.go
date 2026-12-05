@@ -380,6 +380,9 @@ func TestSelectOrRecoverWorldChannel_LazyReassignTransfersAgonesRoom(t *testing.
 	bindPodIP(t, "10", "10.0.0.8", testZoneId, constants.SceneNodeTypeMainWorld)
 	bindPodIP(t, "20", "10.0.0.9", testZoneId, constants.SceneNodeTypeMainWorld)
 	// "10" 已死(不在负载集、没有近期 death_at),"20" 活着:频道 503 陈旧,懒改派到 "20"。
+	// 已死 = etcd 里它的注册没了;上面为 Agones 的 Pod 映射把它留在了本副本的镜像里,改派前的 etcd 复核
+	// (world_channel_owner_gone.go)要按「etcd 里没有它」放行。
+	etcdWithoutNodeForTest(t, testZoneId, "10")
 	mr.ZAdd(nodeLoadKey(testZoneId), 0, "20")
 	seedWorldChannel(sc, testZoneId, readUnknownWorldConf, 503, "10")
 	seedAgonesRoom(t, sc, alloc, 503, "gs-old")
@@ -544,6 +547,8 @@ func TestAutoscale_FinishDrainRemovesResidualMembersFromNodeSet(t *testing.T) {
 	seedNodeMembersVia(sc, testZoneId, "10", 1, player)
 	_, err = mr.ZRem(testLoadKey(), "10")
 	require.NoError(t, err)
+	// 死属主的收尾还要 etcd 确认它不在册(world_channel_owner_gone.go);镜像里有没有 "10" 不由本用例决定,这里点明。
+	etcdWithoutNodeForTest(t, testZoneId, "10")
 
 	sweepDrainingWorldChannels(context.Background(), sc, testZoneId)
 	requireDrainedChannelRemoved(t, sc, 102)

@@ -469,7 +469,7 @@ type ResolveManualContractRequest struct {
 	CommerceId uint64                 `protobuf:"varint,1,opt,name=commerce_id,json=commerceId,proto3" json:"commerce_id,omitempty"`
 	Mode       ManualContractMode     `protobuf:"varint,2,opt,name=mode,proto3,enum=trade.ManualContractMode" json:"mode,omitempty"`
 	// 以下 DRY_RUN / EXECUTE 用,SHOW 忽略。
-	Action           string                `protobuf:"bytes,3,opt,name=action,proto3" json:"action,omitempty"`                                                 // resume / reissue / refund / partial / redirect / void-auction
+	Action           string                `protobuf:"bytes,3,opt,name=action,proto3" json:"action,omitempty"`                                                 // resume / reissue / refund / partial / redirect / void-auction / close-as-is
 	ExpectVersion    uint64                `protobuf:"varint,4,opt,name=expect_version,json=expectVersion,proto3" json:"expect_version,omitempty"`             // SHOW 看到的合同版本
 	ExpectTarget     string                `protobuf:"bytes,5,opt,name=expect_target,json=expectTarget,proto3" json:"expect_target,omitempty"`                 // 工单上写明的环境名,与服务端逐字相等(不从 SHOW 照抄),连错环境回 REFUSED target_mismatch
 	Operator         string                `protobuf:"bytes,6,opt,name=operator,proto3" json:"operator,omitempty"`                                             // ≤64 字节,不带控制字符

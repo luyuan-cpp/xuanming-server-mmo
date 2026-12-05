@@ -11,6 +11,7 @@
 #include "modules/audit/audit_outbox.h"
 #include "modules/audit/audit_outbox_stats.h"
 #include "muduo/net/EventLoop.h"
+#include "player/system/player_store_claim_stats.h"
 #include "player/system/player_store_client.h"
 #include "player/system/player_store_projection.h"
 
@@ -1104,6 +1105,39 @@ TEST(PlayerStoreClientTest, ClaimWaitsForDetachedRelease)
     EXPECT_EQ(1u, f.sentClaims.size());
 }
 
+// 同一玩家至多一笔在途:已有没落定的释放或存盘时再发空行释放,不发请求、同步以结果未知回调。否则先回来的那笔
+// 会清掉在途标记,认领不再等还在途的另一笔;释放抢在存盘前落库,还会让那笔存盘被拒、数据丢失。
+TEST(PlayerStoreClientTest, DetachedReleaseIsRefusedWhileThePlayerHasUnsettledWork)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    client.ReleaseDetached(kPlayer, kEpoch, 3, [](bool, playerstore::SavePlayerResult) {});
+    ASSERT_EQ(1u, f.sent.size());
+    std::optional<bool> secondOk;
+    client.ReleaseDetached(kPlayer, kEpoch, 3, [&secondOk](bool ok, playerstore::SavePlayerResult) { secondOk = ok; });
+    ASSERT_TRUE(secondOk.has_value());
+    EXPECT_FALSE(*secondOk);
+    EXPECT_EQ(1u, f.sent.size()) << "第二笔不发";
+
+    client.RequestClaim(kPlayer);
+    EXPECT_TRUE(f.sentClaims.empty());
+    f.ReplyUnknown();
+    ASSERT_EQ(1u, f.sentClaims.size()) << "在途的那一笔落定之后才认领";
+    EXPECT_EQ(1001u, f.sentClaims.front().request.save_seq_floor()) << "被拒的第二笔没占序号";
+
+    // 有状态的存盘在途时同样不发。
+    const Guid other = kPlayer + 1;
+    ASSERT_TRUE(client.Seed(other, 1, kEpoch, 0, Rows("h0")));
+    client.Submit(other, Rows("h1"), {}, nullptr);
+    ASSERT_EQ(1u, f.sent.size());
+    secondOk.reset();
+    client.ReleaseDetached(other, kEpoch, 3, [&secondOk](bool ok, playerstore::SavePlayerResult) { secondOk = ok; });
+    ASSERT_TRUE(secondOk.has_value());
+    EXPECT_FALSE(*secondOk);
+    ASSERT_EQ(1u, f.sent.size());
+    EXPECT_FALSE(f.sent.front().request.release()) << "在途的仍是那笔存盘";
+}
+
 // 结果未知就重试(认领幂等),每次重新组请求:路由可能已经带来新的代次。预算用完报告没有结论。
 TEST(PlayerStoreClientTest, ClaimRetriesUnknownOutcomeUntilBudget)
 {
@@ -1199,6 +1233,305 @@ TEST(PlayerStoreClientTest, LateClaimReplyOfAnOldAttemptIsIgnored)
 
     EXPECT_TRUE(f.claimed.empty());
     EXPECT_TRUE(client.HasPendingClaim(kPlayer));
+}
+
+// ── 认领时的存盘序号下限(规格 §3.1)──────────────────────────────────────────
+// go/db 判存盘只看代次、持有者、序号。本实例同代次重新认领之后前两项不变,认领之前发出、当时没提交的请求晚到时
+// 序号比库里大就会被判提交。所以没等到 COMMITTED / EQUAL 的最大序号要随认领带给 go/db,由它把写权行抬到不低于这个值。
+
+// 每一笔都等到了 COMMITTED / EQUAL(结果未知或暂时被拒之后重试确认的也算):认领不带下限。
+TEST(PlayerStoreClientTest, ClaimCarriesNoSaveSeqFloorWhenEverySaveWasConfirmed)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    ASSERT_TRUE(client.Seed(kPlayer, 1, kEpoch, 0, Rows("h0")));
+    client.Submit(kPlayer, Rows("h1"), {}, nullptr);
+    f.Reply(playerstore::SAVE_PLAYER_COMMITTED);
+
+    client.Submit(kPlayer, Rows("h2"), {}, nullptr);
+    f.ReplyUnknown();
+    f.FireTimers();
+    f.Reply(playerstore::SAVE_PLAYER_EQUAL);
+
+    client.Submit(kPlayer, Rows("h3"), {}, nullptr);
+    f.Reply(playerstore::SAVE_PLAYER_NO_OWNER);
+    f.FireTimers();
+    f.Reply(playerstore::SAVE_PLAYER_COMMITTED);
+    ASSERT_FALSE(client.HasUnsettled(kPlayer));
+    ASSERT_TRUE(client.Forget(kPlayer));
+
+    const uint64_t carriedBefore = player_store_claim_stats::ReadSaveSeqFloorCarried();
+    client.RequestClaim(kPlayer);
+    ASSERT_EQ(1u, f.sentClaims.size());
+    EXPECT_EQ(0u, f.sentClaims.front().request.save_seq_floor());
+    EXPECT_EQ(carriedBefore, player_store_claim_stats::ReadSaveSeqFloorCarried()) << "没带下限不计数";
+}
+
+// 结果未知之后重试被拒(被废黜):更早的那一次发送可能还卡在路上。实体销毁、状态回收、同代次重新认领时带上它的序号。
+// 认领成功且响应里的序号盖住了它,记录才清掉。
+TEST(PlayerStoreClientTest, ClaimCarriesTheSeqOfASaveThatWasNeverConfirmed)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    ASSERT_TRUE(client.Seed(kPlayer, 1, kEpoch, 0, Rows("h0")));
+    client.Submit(kPlayer, Rows("h1"), {}, nullptr);
+    ASSERT_EQ(1u, f.sent.size());
+    ASSERT_EQ(1001u, f.sent.front().request.save_seq());
+    f.ReplyUnknown();
+    f.FireTimers();
+    f.Reply(playerstore::SAVE_PLAYER_NOT_HOLDER, kEpoch, 0);
+    ASSERT_FALSE(client.HasUnsettled(kPlayer));
+    ASSERT_TRUE(client.Forget(kPlayer)) << "状态回收不清这条记录:它管的正是回收之后才晚到的请求";
+
+    const uint64_t carriedBefore = player_store_claim_stats::ReadSaveSeqFloorCarried();
+    const uint64_t ignoredBefore = player_store_claim_stats::ReadSaveSeqFloorIgnored();
+    client.RequestClaim(kPlayer);
+    ASSERT_EQ(1u, f.sentClaims.size());
+    EXPECT_EQ(1001u, f.sentClaims.front().request.save_seq_floor());
+    EXPECT_EQ(carriedBefore + 1, player_store_claim_stats::ReadSaveSeqFloorCarried()) << "带了下限计一次(进程级计数,导出到 /metrics)";
+
+    f.ReplyClaimed(1, kEpoch, 1001, Rows("h0"));
+    ASSERT_EQ(1u, f.claimed.size());
+    EXPECT_EQ(playerstore::LOAD_AND_CLAIM_CLAIMED, f.claimed.front().second);
+    EXPECT_TRUE(f.timers.empty()) << "下限被盖住了,不用再认领";
+    EXPECT_EQ(ignoredBefore, player_store_claim_stats::ReadSaveSeqFloorIgnored()) << "go/db 照办了下限";
+
+    ASSERT_TRUE(client.Forget(kPlayer));
+    client.RequestClaim(kPlayer);
+    ASSERT_EQ(1u, f.sentClaims.size());
+    EXPECT_EQ(0u, f.sentClaims.front().request.save_seq_floor()) << "写权行已经抬过,下一次认领不再带";
+}
+
+// 没有结果未知、直接被拒的也记:传输层替我们重发过的话,还在路上的也是这个序号。多带一次没有代价,新实体的序号本来就比它大。
+TEST(PlayerStoreClientTest, ClaimCarriesTheSeqOfARejectedSave)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    ASSERT_TRUE(client.Seed(kPlayer, 1, kEpoch, 0, Rows("h0")));
+    client.Submit(kPlayer, Rows("h1"), {}, nullptr);
+    f.Reply(playerstore::SAVE_PLAYER_STALE_OWNER, kEpoch + 1, 0);
+    ASSERT_TRUE(client.Forget(kPlayer));
+
+    client.RequestClaim(kPlayer);
+    ASSERT_EQ(1u, f.sentClaims.size());
+    EXPECT_EQ(1001u, f.sentClaims.front().request.save_seq_floor());
+}
+
+// 没成功的认领不动记录:写权行没有被抬过,下一次认领照样带。
+TEST(PlayerStoreClientTest, RefusedClaimKeepsTheSaveSeqFloor)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    ASSERT_TRUE(client.Seed(kPlayer, 1, kEpoch, 0, Rows("h0")));
+    client.Submit(kPlayer, Rows("h1"), {}, nullptr);
+    f.Reply(playerstore::SAVE_PLAYER_NOT_HOLDER, kEpoch, 0);
+    ASSERT_TRUE(client.Forget(kPlayer));
+
+    client.RequestClaim(kPlayer);
+    f.ReplyClaim(playerstore::LOAD_AND_CLAIM_NOT_HOLDER);
+    ASSERT_EQ(1u, f.claimed.size());
+    EXPECT_EQ(playerstore::LOAD_AND_CLAIM_NOT_HOLDER, f.claimed.front().second);
+
+    client.RequestClaim(kPlayer);
+    ASSERT_EQ(1u, f.sentClaims.size());
+    EXPECT_EQ(1001u, f.sentClaims.front().request.save_seq_floor());
+}
+
+// go/db 比 scene 旧、不认识 save_seq_floor:响应里的序号比带出去的下限小。认领照常算数(和没有这个字段时一样),
+// 也不为它重新认领(旧 go/db 再认领一次也不会抬);记录留着,下一次认领再带,直到本实例有一笔不小于它的序号提交。
+TEST(PlayerStoreClientTest, ClaimKeepsTheFloorWhenTheStoreDidNotRaiseTheSeq)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    ASSERT_TRUE(client.Seed(kPlayer, 1, kEpoch, 0, Rows("h0")));
+    client.Submit(kPlayer, Rows("h1"), {}, nullptr);
+    f.Reply(playerstore::SAVE_PLAYER_NOT_HOLDER, kEpoch, 0);
+    ASSERT_TRUE(client.Forget(kPlayer));
+
+    client.RequestClaim(kPlayer);
+    ASSERT_EQ(1u, f.sentClaims.size());
+    ASSERT_EQ(1001u, f.sentClaims.front().request.save_seq_floor());
+    const uint64_t ignoredBefore = player_store_claim_stats::ReadSaveSeqFloorIgnored();
+    f.ReplyClaimed(1, kEpoch, 55, Rows("h0"));
+    ASSERT_EQ(1u, f.claimed.size());
+    EXPECT_EQ(playerstore::LOAD_AND_CLAIM_CLAIMED, f.claimed.front().second) << "旧 go/db 下照常进场";
+    EXPECT_FALSE(client.HasPendingClaim(kPlayer));
+    EXPECT_TRUE(f.timers.empty());
+    EXPECT_EQ(ignoredBefore + 1, player_store_claim_stats::ReadSaveSeqFloorIgnored()) << "计数导出到 /metrics,告警 ScenePlayerStoreClaimFloorIgnored";
+
+    ASSERT_TRUE(client.Forget(kPlayer));
+    client.RequestClaim(kPlayer);
+    ASSERT_EQ(1u, f.sentClaims.size());
+    EXPECT_EQ(1001u, f.sentClaims.front().request.save_seq_floor()) << "没被盖住的记录下一次认领再带";
+    f.ReplyClaimed(1, kEpoch, 55, Rows("h0"));
+    ASSERT_EQ(2u, f.claimed.size());
+
+    // 新实体的一笔提交了,序号比记录大:写权行已经越过它,晚到的副本只会是 OLDER_SEQ。
+    client.Submit(kPlayer, Rows("h2"), {}, nullptr);
+    ASSERT_EQ(1u, f.sent.size());
+    EXPECT_EQ(1002u, f.sent.front().request.save_seq());
+    f.Reply(playerstore::SAVE_PLAYER_COMMITTED);
+    ASSERT_TRUE(client.Forget(kPlayer));
+    client.RequestClaim(kPlayer);
+    ASSERT_EQ(1u, f.sentClaims.size());
+    EXPECT_EQ(0u, f.sentClaims.front().request.save_seq_floor());
+}
+
+// 无状态释放不重试:发出去却没确认提交的那一笔之后还可能落库、把 released 置 1。它的序号同样带给下一次认领。
+TEST(PlayerStoreClientTest, ClaimCarriesTheSeqOfADetachedReleaseThatWasNotConfirmed)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    std::optional<bool> releaseOk;
+    client.ReleaseDetached(kPlayer, kEpoch, 3, [&releaseOk](bool ok, playerstore::SavePlayerResult) { releaseOk = ok; });
+    ASSERT_EQ(1u, f.sent.size());
+    ASSERT_EQ(1001u, f.sent.front().request.save_seq());
+    f.ReplyUnknown();
+    ASSERT_TRUE(releaseOk.has_value());
+    EXPECT_FALSE(*releaseOk);
+
+    client.RequestClaim(kPlayer);
+    ASSERT_EQ(1u, f.sentClaims.size());
+    EXPECT_EQ(1001u, f.sentClaims.front().request.save_seq_floor());
+
+    // 回了话但没提交的同样记(和有状态的存盘一个规则)。
+    const Guid other = kPlayer + 1;
+    client.ReleaseDetached(other, kEpoch, 3, [](bool, playerstore::SavePlayerResult) {});
+    ASSERT_EQ(1u, f.sent.size());
+    ASSERT_EQ(1002u, f.sent.front().request.save_seq());
+    f.Reply(playerstore::SAVE_PLAYER_NOT_HOLDER, kEpoch, 0);
+    client.RequestClaim(other);
+    ASSERT_EQ(2u, f.sentClaims.size());
+    EXPECT_EQ(1002u, f.sentClaims.back().request.save_seq_floor());
+}
+
+// 没发出去(此刻没有可用节点)的释放 go/db 那边没有这一笔,不记;确认提交了的也不用记。
+TEST(PlayerStoreClientTest, DetachedReleaseThatWasNotSentOrWasCommittedLeavesNoFloor)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    f.nodeAvailable = false;
+    client.ReleaseDetached(kPlayer, kEpoch, 3, [](bool, playerstore::SavePlayerResult) {});
+    ASSERT_TRUE(f.sent.empty());
+    f.nodeAvailable = true;
+    client.ReleaseDetached(kPlayer, kEpoch, 3, [](bool, playerstore::SavePlayerResult) {});
+    ASSERT_EQ(1u, f.sent.size());
+    f.Reply(playerstore::SAVE_PLAYER_COMMITTED);
+
+    client.RequestClaim(kPlayer);
+    ASSERT_EQ(1u, f.sentClaims.size());
+    EXPECT_EQ(0u, f.sentClaims.front().request.save_seq_floor());
+}
+
+// 认领在途时又记下了没确认的序号:这次认领带的下限没盖住它。调用方今天不会这么做(载入期间不发存盘和空行释放),
+// 状态机自己不把这条不变量押在调用方身上:不用这次的结果建实体,带着新的下限再认领一次。
+TEST(PlayerStoreClientTest, ClaimIsRepeatedWhenAnUnconfirmedSaveWasRecordedWhileItWasInFlight)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    client.RequestClaim(kPlayer);
+    ASSERT_EQ(1u, f.sentClaims.size());
+    ASSERT_EQ(0u, f.sentClaims.front().request.save_seq_floor());
+
+    client.ReleaseDetached(kPlayer, kEpoch, 3, [](bool, playerstore::SavePlayerResult) {});
+    ASSERT_EQ(1u, f.sent.size());
+    ASSERT_EQ(1001u, f.sent.front().request.save_seq());
+    f.ReplyUnknown();
+    ASSERT_TRUE(f.timers.empty());
+
+    f.ReplyClaimed(1, kEpoch, 55, Rows("h0"));
+    EXPECT_TRUE(f.claimed.empty()) << "这次的结果不用来建实体";
+    EXPECT_TRUE(client.HasPendingClaim(kPlayer));
+    EXPECT_EQ(PlayerStoreClient::SubmitResult::kNotSeeded, client.Submit(kPlayer, Rows("h0"), {}, nullptr)) << "也不播种";
+    ASSERT_EQ(1u, f.timers.size());
+
+    f.FireTimers();
+    ASSERT_EQ(1u, f.sentClaims.size());
+    EXPECT_EQ(1001u, f.sentClaims.front().request.save_seq_floor());
+    f.ReplyClaimed(1, kEpoch, 1001, Rows("h0"));
+    ASSERT_EQ(1u, f.claimed.size());
+    EXPECT_EQ(playerstore::LOAD_AND_CLAIM_CLAIMED, f.claimed.front().second);
+    EXPECT_FALSE(client.HasPendingClaim(kPlayer));
+}
+
+// 重试之前同样要等存盘落定,不只是第一次:认领带着序号下限,一笔还没落定的请求如果已经记了序号,认领把写权行抬到它,
+// 那一笔晚一步的重试就会收到 EQUAL、被当成提交了而实际没写。落定之后才发,带着落定时记下的序号。
+TEST(PlayerStoreClientTest, ClaimRetryWaitsForAnUnsettledSave)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    client.RequestClaim(kPlayer);
+    f.ReplyClaimUnknown();
+    ASSERT_EQ(1u, f.timers.size());
+
+    client.ReleaseDetached(kPlayer, kEpoch, 3, [](bool, playerstore::SavePlayerResult) {});
+    ASSERT_EQ(1u, f.sent.size());
+    f.FireTimers();
+    EXPECT_TRUE(f.sentClaims.empty()) << "空行释放还在途,这次重试不发";
+    EXPECT_TRUE(client.HasPendingClaim(kPlayer));
+    EXPECT_TRUE(f.claimed.empty());
+
+    f.ReplyUnknown();
+    ASSERT_EQ(1u, f.sentClaims.size()) << "落定之后接着认领";
+    EXPECT_EQ(1001u, f.sentClaims.front().request.save_seq_floor());
+}
+
+// 拒绝应答带回了写权行当时的序号(go/db 锁着写权行读到的已提交值):写权行到过它,不大于它的请求再也提交不了,记录当场清掉;
+// 比它大的照样留着。清的依据和提交确认、认领应答是同一条:写权行的序号只升不降。
+TEST(PlayerStoreClientTest, SaveRejectionShowingTheRowPassedTheSeqLeavesNoFloor)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    ASSERT_TRUE(client.Seed(kPlayer, 1, kEpoch, 0, Rows("h0")));
+    client.Submit(kPlayer, Rows("h1"), {}, nullptr);
+    ASSERT_EQ(1u, f.sent.size());
+    ASSERT_EQ(1001u, f.sent.front().request.save_seq());
+    // 第一次发送结果未知;重试被拒时写权行已经在 1001:那一次其实落了库,之后写权被代为释放。没有还能落地的请求了。
+    f.ReplyUnknown();
+    f.FireTimers();
+    f.Reply(playerstore::SAVE_PLAYER_NOT_HOLDER, kEpoch, 1001);
+    ASSERT_TRUE(client.Forget(kPlayer));
+    client.RequestClaim(kPlayer);
+    ASSERT_EQ(1u, f.sentClaims.size());
+    EXPECT_EQ(0u, f.sentClaims.front().request.save_seq_floor()) << "写权行已经到过 1001";
+
+    // 写权行还没到这一笔的序号:这一笔可能还有别的副本在路上,留着。
+    const Guid other = kPlayer + 1;
+    ASSERT_TRUE(client.Seed(other, 1, kEpoch, 0, Rows("h0")));
+    client.Submit(other, Rows("h1"), {}, nullptr);
+    ASSERT_EQ(1u, f.sent.size());
+    ASSERT_EQ(1002u, f.sent.front().request.save_seq());
+    f.Reply(playerstore::SAVE_PLAYER_NOT_HOLDER, kEpoch, 1001);
+    ASSERT_TRUE(client.Forget(other));
+    client.RequestClaim(other);
+    ASSERT_EQ(2u, f.sentClaims.size());
+    EXPECT_EQ(1002u, f.sentClaims.back().request.save_seq_floor());
+}
+
+// 被拒的认领应答同样带着写权行的序号(库里原来的值):它不小于记录时,记录同样清掉。
+TEST(PlayerStoreClientTest, RefusedClaimShowingTheRowPassedTheFloorClearsIt)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    ASSERT_TRUE(client.Seed(kPlayer, 1, kEpoch, 0, Rows("h0")));
+    client.Submit(kPlayer, Rows("h1"), {}, nullptr);
+    f.Reply(playerstore::SAVE_PLAYER_NOT_HOLDER, kEpoch, 0);
+    ASSERT_TRUE(client.Forget(kPlayer));
+
+    client.RequestClaim(kPlayer);
+    ASSERT_EQ(1u, f.sentClaims.size());
+    ASSERT_EQ(1001u, f.sentClaims.front().request.save_seq_floor());
+    playerstore::LoadAndClaimResponse refused;
+    refused.set_result(playerstore::LOAD_AND_CLAIM_NOT_HOLDER);
+    refused.set_owner_epoch(kEpoch);
+    refused.set_save_seq(1500);
+    f.ReplyClaimWith(refused);
+    ASSERT_EQ(1u, f.claimed.size());
+    EXPECT_EQ(playerstore::LOAD_AND_CLAIM_NOT_HOLDER, f.claimed.front().second);
+
+    client.RequestClaim(kPlayer);
+    ASSERT_EQ(1u, f.sentClaims.size());
+    EXPECT_EQ(0u, f.sentClaims.front().request.save_seq_floor()) << "写权行已经到过 1500";
 }
 
 // ── 落定通知 ──────────────────────────────────────────────────────────────

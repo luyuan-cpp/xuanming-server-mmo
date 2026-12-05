@@ -8,7 +8,15 @@
 //   - 永久已拥有位图: PlayerProfileComp.appearance_owned_bits(按 CharacterAppearance 主键 bit_index 存位)
 //   - 试用位图与试用态: PlayerProfileComp.appearance_trial_used_bits / trial_appearance_id / trial_expires_at
 //   - 幂等防重: ClientRequestLedgerComp(kSwitchAppearance = 7, kStartAppearanceTrial = 8),随同一次存盘提交
-//   - 选角目录同步: 存盘提交后 OnSaveCommitted 异步调用 DataService.UpdateRoleAppearance(瞬时失败由 Tick 退避重试)
+//   - 选角目录同步: 目录(account_role)里的外观是存档的派生副本,登录侧拿它展示选角列表、判断形象是否已下架。
+//       存盘提交后 OnSaveCommitted 异步调用 DataService.UpdateRoleAppearance,失败由 Tick 退避重试到确认为止,
+//       实体销毁(下线、换节点)也不丢;每次载入 OnPlayerLoaded 再拿已提交值对一次(只发一次),补进程退出丢掉的那一次。
+//       data_service 只把它自己从存档读到的已提交外观写进目录,请求带的值只是触发,所以重发、迟到、乱序都无害
+//       (docs/design/role-appearance-directory-projection.md)。
+//   - 好友赠礼发件箱: PlayerProfileComp.cosmetic_gift_pending_deliveries(送礼方:灵石已扣、还没被收下的赠礼)与
+//       cosmetic_gift_pending_refunds(受赠方:入账没做成、要退回送礼方的灵石)。记录和对应的资产变动同一帧写、
+//       随同一次存盘提交;提交之后才向对方的收件箱投递,对方收下才删。投递状态(在途、退避)只在内存里,实体销毁即丢,
+//       下次载入按存档里还在的记录重投,收件箱按礼单号幂等(docs/design/fair-monetization-v2-asset-seams.md §2.3)。
 //
 // 线程模型: 只在 scene EventLoop 线程调用;不新起线程、不持有裸指针成员。
 
@@ -149,12 +157,19 @@ public:
 											 ClaimCityCelebrationGiftResponse &response);
 
 	// 批次 B2-3：好友纯绑定外观/手记典藏真实灵石赠礼（强制 7 天好友无拉黑 + 每周 5 笔 + 报价防呆 + 仅扣真实灵石）。
+	//
+	// 恰好一次（docs/design/fair-monetization-v2-asset-seams.md §2.3）：这里只做本地的事 —— 取礼单号（发号器永久 ID）、
+	// 扣灵石、周计数加一、往存档里写一条「待投递」记录、记请求账本，同一帧改完、随同一次存盘提交，不往外发任何东西。
+	// 存盘提交之后（OnSaveCommitted）才向受赠方的收件箱投入账消息；收下就删记录，明确的终局拒绝才退灵石（与删记录
+	// 同一次存盘），其余结局一律留着记录退避重投；载入时（OnPlayerLoaded）对存档里还在的记录重投。
 	static uint32_t SendCosmeticGift(entt::entity player,
 									 const SendCosmeticGiftRequest &request,
 									 uint64_t nowUnixSec,
 									 SendCosmeticGiftResponse &response);
 
-	// 批次 B2-3 PlayerInbox 执行器（登记在 player_inbox_registry.cpp kExecutors[7..9]）：
+	// 批次 B2-3 PlayerInbox 执行器（登记在 player_inbox_registry.cpp kExecutors[7..9]）。执行器不发请求、不触发存盘：
+	// 入账做不成（受赠方已经拥有、授予被确定性拒绝）时只往存档里写一条「待退回」记录，它和收件箱记下的这条赠礼的结局
+	// 在同一帧、随同一次存盘提交；提交之后才向送礼方的收件箱投退回消息，重投到对方收下为止。
 	static PlayerInboxExecResult ApplyCosmeticGiftCredit(entt::entity player, const std::string &payload);
 	static PlayerInboxExecResult ApplyCosmeticGiftRefund(entt::entity player, const std::string &payload);
 	static PlayerInboxExecResult ApplyCosmeticGiftRevoke(entt::entity player, const std::string &payload);
@@ -185,7 +200,7 @@ public:
 	static void OnSaveCommitted(Guid playerId, const PlayerAllData &committed, uint64_t nowMs);
 	static void OnPlayerDestroyed(Guid playerId);
 
-	// 1 秒节拍:扫描到期试用自动还原并广播,以及目录外观同步失败的退避重试。
+	// 1 秒节拍:扫描到期试用自动还原并广播,目录外观同步失败的退避重试,以及好友赠礼发件箱的在途超时与退避重投。
 	static void Tick(uint64_t nowUnixSec, uint64_t nowMs);
 
 	// ── 测试注入接缝(生产代码不调用;置空即恢复默认生产实现) ──
@@ -203,8 +218,25 @@ public:
 	using SaveRequester = std::function<void(entt::entity player, const char *reason)>;
 	using CelebrationBroadcastSender = std::function<void(uint64_t sceneId, const CityCelebrationNotify &notify)>;
 	using GiftSocialChecker = std::function<GiftSocialVerdict(Guid senderId, Guid targetId, uint32_t targetKind, uint32_t targetIdU32, std::string_view targetIdStr)>;
-	using GiftCreditDispatcher = std::function<bool(Guid targetPlayerId, const player_inbox::CosmeticGiftCreditPayload &payload)>;
-	using GiftRefundDispatcher = std::function<bool(Guid senderPlayerId, const player_inbox::CosmeticGiftRefundPayload &payload)>;
+
+	// 一次赠礼入账 / 退回投递的结局,由投递注入点经 GiftDispatchDone 回报。
+	// 两种终局拒绝都要求对方收件箱**证明它没有、也不会再有这张礼单的收据**;说不清的一律回 kOutcomeUnknown ——
+	// 结局未知时这边不退款、不删记录,只重投。接线时怎样把收件箱的答复映射成这四种,见设计文档 §2.3「结局映射」。
+	enum class GiftDispatchOutcome : uint8_t
+	{
+		kAccepted,             // 对方收件箱已收下:新建,或同一礼单号的重复投递
+		kRejectedTargetGone,   // 终局拒绝:对方角色不存在,永远投不进
+		kRejectedIssueExpired, // 终局拒绝:这一次签发已过收件箱的签发时间窗,且收件箱没有这张礼单的收据
+		kOutcomeUnknown,       // 其余一切:超时、发不出去、对方收件箱满、服务不可用、任何说不清的错误
+	};
+	// 每次投递必须恰好回调一次,可以在注入点返回之前当场回调;只在 scene loop 线程回调。
+	// 回调迟迟不来时 Tick 按结局未知处理并重投,此后迟到的那一次回调不作数。
+	using GiftDispatchDone = std::function<void(GiftDispatchOutcome outcome)>;
+	// 投递注入点。幂等键是礼单号(payload.gift_id);issuedAtMs 是这一次签发的时刻,和礼单号一起随存档落盘,
+	// 重投时两者与载荷都原样带回(收件箱把签发时刻和载荷一起算进内容摘要,变了会被判冲突)。
+	// 调用时这条记录已经随存档提交;注入点不要捕获实体或组件,结局只经 done 回报。
+	using GiftCreditDispatcher = std::function<void(Guid targetPlayerId, const player_inbox::CosmeticGiftCreditPayload &payload, uint64_t issuedAtMs, GiftDispatchDone done)>;
+	using GiftRefundDispatcher = std::function<void(Guid senderPlayerId, const player_inbox::CosmeticGiftRefundPayload &payload, uint64_t issuedAtMs, GiftDispatchDone done)>;
 
 	struct TestHooks
 	{

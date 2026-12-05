@@ -157,7 +157,7 @@ class GamePlayerAdminTest {
         assertThrows(GameServices.CallFailure.class, () -> services.sendPlayerCommand(endpoint));
         ObjectNode numericId = frozen("pet.grant", "{\"petTableId\":6}").put("playerId", 9007199254740995L);
         assertThrows(GameServices.CallFailure.class, () -> services.sendPlayerCommand(numericId));
-        for (String invalid : new String[]{"{\"currencyType\":3,\"amount\":\"1\"}",
+        for (String invalid : new String[]{"{\"currencyType\":4,\"amount\":\"1\"}",
                 "{\"currencyType\":0,\"amount\":\"-1\"}", "{\"currencyType\":0,\"amount\":\"9223372036854775808\"}",
                 "{\"currencyType\":0,\"amount\":1}", "{\"currencyType\":0,\"amount\":\"1\",\"auth\":\"injected\"}"}) {
             ObjectNode input = frozen("currency.add", invalid);

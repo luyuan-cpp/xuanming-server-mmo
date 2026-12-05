@@ -128,6 +128,24 @@ scene_manager 在四个地方读它：EnterScene 的整 zone 下线、单节点�
 - 失租时不冻结、不疏散的定论不变（2026-09-08，`node.h` 的 `NodeIdConflictReason`）：etcd 整体抖动时所有节点
   会同时停摆。租约做的是另一件事：不让别的节点去抢。
 
+### 3.5 判死证据在放行前向 etcd 复核（2026-12-04）
+
+前三层里「节点已从注册表消失」这条证据，本 zone 读的是本副本的 watch 镜像。镜像停住时（本副本够不着 etcd，
+或全量同步被存活集闸门压住），之前被摘掉的节点重新注册，本副本看不到；它身份确认之后不再续存活租约，
+屏障一过，领导者副本会把一个在册、正在服务玩家的节点判死。只丢不盖，但最多丢一个周期存盘间隔。
+
+2026-12-04 起，本 zone 的单节点判死和整区下线判定在镜像、屏障、负载集都放行之后，再向 etcd 做一次线性一致读：
+确实不在册才放行，还在册或读不到都不接管。问题时序、没有采用的做法、取舍、修不了的边界与观测见
+[cross-zone-scene-travel.md](cross-zone-scene-travel.md) §11.6，实现在
+`go/scene_manager/internal/logic/own_zone_gone_recheck.go`。未编译、未测试，待 Gemini 验证。
+
+2026-12-05 起，同一道复核也接在世界频道这边：把频道按「属主已死」处理的五处（init 的死节点改派、rebalance 的
+`node_gone` 迁移、进场时的懒改派、EnterScene 的死节点自愈、缩容排空的死属主收尾）在负载集与屏障放行之后，
+都要 etcd 确认属主不在册才动手。负载集的成员只由领导者按自己的镜像增删，镜像停住时它同样会把在册的活节点留在外面，
+所以「不在负载集、屏障已过」只能当预筛。五处的落点、取舍与残余见
+[cross-zone-scene-travel.md](cross-zone-scene-travel.md) §11.7，实现在
+`go/scene_manager/internal/logic/world_channel_owner_gone.go`。未编译、未测试，待 Gemini 验证。
+
 ## 4. 文档基线与并行修改
 
 本页记录 HEAD 已存在的实现，不再把这些项当作待拍板方案。源码定位使用路径和函数名，避免

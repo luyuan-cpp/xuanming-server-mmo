@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "key": "map60000",
   "sceneId": 60000,
-  "revision": "pc60000-double-halls-hd4x-20261202",
-  "navPath": "data/scene_nav_bin/current_maps/map60000/pc60000-double-halls-hd4x-20261202/scene.bin",
-  "springSourceSha256": "9e7a0168fc1d7d1995b05aefaf905debbd5e7df960968f9c82249950530f308c",
-  "midAutumnSourceSha256": "b7731d3e03caca2ddabb1b97a722197f46a1383932db1e344217487a8e5003c8",
+  "revision": "pc60000-double-halls-hd4x-close-detail-20261204",
+  "navPath": "data/scene_nav_bin/current_maps/map60000/pc60000-double-halls-hd4x-close-detail-20261204/scene.bin",
+  "springSourceSha256": "48432f7bdc78f3aae0cd6d584ca022697568e6717589c64f00a37625b2264bbf",
+  "midAutumnSourceSha256": "a12d041fe5fa55177ba14f5af4415bb96243dd5458c664da88937bb82211bd55",
   "walkmaskPackedSha256": "93b6b4160d14a44b9054674b0175ef65ea7369eece54b203d2bf0cb83f4b0542",
   "navSha256": "e699c7232c4f1e5a879e3e17742e6a3157f830c3965b03b351b9009948485e20",
   "maskSha256": "8f3d6ba0fe0881414e0c1e9083134e3e34ea46dcce805c3ce79e568cc585dfa2",
@@ -46,6 +46,6 @@
     "probe unity=(80.00,0.00,97.50) server=(97.50,80.00,0.00): ON MESH nearest=(80.00,0.00,97.50) poly=357564416",
     "mask cells checked=76800 mismatches=0",
     "mask connectivity components=1 reachable_cells=14542 cross_component_bridges=0",
-    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\map60000\\pc60000-double-halls-hd4x-20261202\\scene.bin: 96 tiles"
+    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\map60000\\pc60000-double-halls-hd4x-close-detail-20261204\\scene.bin: 96 tiles"
   ]
 }

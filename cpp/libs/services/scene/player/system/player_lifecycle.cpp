@@ -688,7 +688,7 @@ namespace
 		emit("inherit_rewrite_skipped", stats.inheritRewriteSkipped);
 		emit("inherit_rewrite_failed", stats.inheritRewriteFailed);
 		emit("inherit_rewrite_dropped_node_holds", stats.inheritRewriteDroppedNodeHolds);
-		emit("inherit_rewrite_handed_over", stats.inheritRewriteHandedOver);
+		emit("inherit_rewrite_dropped_newer_load", stats.inheritRewriteDroppedNewerLoad); // 2026-12-05 由 inherit_rewrite_handed_over 改名,位置不变
 		// 2026-10-23 追加在行尾(原有 key 的位置不变):条件写返回 -2,原 H 已被轮换。
 		emit("superseded", stats.superseded);
 		emit("inherit_rewrite_superseded", stats.inheritRewriteSuperseded);
@@ -1572,7 +1572,8 @@ namespace
 	}
 
 	// 载入被放弃(会话在载入期间取消 / 载入 RedisError / 闸门拒绝)时处理本生命周期删掉过的标记(M7):
-	// 已知删掉过(或可能删掉过)epoch == N 的那一份 → 按 A1′ 同款条件补写一次(owner_epoch == N 才写 "N:now");
+	// 记过账"删掉过(或可能删掉过)epoch == N 的那一份"(口径见 exit_release_mark::MayHaveDeletedCurrent)→ 按 A1′ 同款
+	// 条件补写一次(owner_epoch == N、且交接资格仍是本轮登记的原 H 才写 "N:now");
 	// 否则若还有 A2′ 应答未到,登记进 tlsAbandonedInheritClears,由晚到的应答决定要不要补写。只发一次。
 	// 安全性同 A1′:本生命周期从未建过实体,盘上仍是上一任持有者的终态。
 	void AbandonInheritClear(Guid playerId, const InheritClearState &state, const char *reason)
@@ -1686,17 +1687,18 @@ namespace
 			{
 				return;
 			}
-			// epoch == 0(路由不带 owner_epoch 的那一种清理)不知道删掉的是哪一代,无从补写:只记账(见 exit_release_mark.h)。
+			// epoch == 0 不会出现(角色登记拒掉 owner_epoch 为 0 的路由),照旧挡一次:不知道是哪一代就无从补写。
 			if (epoch != 0 && exit_release_mark::MayHaveDeletedCurrent(result))
 			{
 				const Guid abandonedPlayer = abandonedIt->second.playerId;
                 const auto abandonedFence = abandonedIt->second.holderFence;
 				tlsAbandonedInheritClears.erase(abandonedIt);
 				// 补写前先看本节点是否已由更新的一轮接手(判定与理由见 exit_release_mark::DecideAbandonedRewrite)。
-				// 移交时:更新一轮建出实体即作废;它也放弃时由 AbandonInheritClear 补写。它自己的 A2′ 删掉当前代际时
-				// 会覆盖 rewriteEpoch,两者都是资格原件 CAS,取哪一个都只在归属未变、且所消费的原 H 仍是现任时生效。
+				// 已有实体或更新一轮还在载入,都丢弃这次补写、不转交:更新一轮放弃时只按它自己的记账、用它自己登记的原 H 补写
+				// (InheritClearState::holderFence)。
 				// 正确性不靠补写与更后一轮 A2′ / 登记的先后(断线重连后旧连接上的补写可能晚于新连接上的登记才执行,
 				// r2-lc#2):补写只消费被放弃那一轮登记的原 H,更后一轮登记已换掉 handoff_fence 时脚本返回 -2、不写标记。
+				// 上面的判定是在发命令之前把这两种情形挡掉(纵深防御),并分开计数。
 				const auto newerIt = tlsPendingEnterMap.find(abandonedPlayer);
 				const auto rewriteDecision = exit_release_mark::DecideAbandonedRewrite(
 					tlsEcs.actorRegistry.valid(tlsEcs.GetPlayer(abandonedPlayer)), newerIt != tlsPendingEnterMap.end());
@@ -1708,7 +1710,15 @@ namespace
 							 << " player; not re-writing it player=" << abandonedPlayer;
 					return;
 				}
-                if (rewriteDecision == exit_release_mark::AbandonedRewriteDecision::kHandToNewerLoad) return;
+				if (rewriteDecision == exit_release_mark::AbandonedRewriteDecision::kDropNewerLoadPending)
+				{
+					exit_release_stats::Inc(exit_release_stats::Get().inheritRewriteDroppedNewerLoad);
+					LOG_INFO << "[ExitRelease][InheritClear] late reply for an abandoned load deleted (or may have"
+							 << " deleted) the mark of epoch " << epoch << ", but a newer load of this player is pending"
+							 << " on this node and its registration has replaced the abandoned load's qualification;"
+							 << " not re-writing it player=" << abandonedPlayer;
+					return;
+				}
 
 				LOG_INFO << "[ExitRelease][InheritClear] late reply for an abandoned load deleted (or may have deleted)"
 						 << " the mark of epoch " << epoch << "; re-writing it player=" << abandonedPlayer;
@@ -1733,7 +1743,7 @@ namespace
 		}
 		if (epoch != 0 && exit_release_mark::MayHaveDeletedCurrent(result))
 		{
-			state.rewriteEpoch = epoch; // epoch == 0 的清理不知道删掉的是哪一代,不补写(只影响活性)
+			state.rewriteEpoch = epoch; // epoch == 0 不会出现(角色登记拒掉),照旧挡一次:不知道是哪一代就不补写
 		}
 		if (seq != state.attemptSeq || epoch != state.targetEpoch)
 		{
@@ -1801,7 +1811,8 @@ namespace
 				exit_release_mark::ClassifyInheritClearReply(ToReplyShape(reply), ReplyInteger(reply)),
 				ReplyFailureSuffix(reply));
 		};
-		// epoch == 0:路由不带 owner_epoch(兼容窗口),无从核对,改删 ≤ 当前 owner_epoch 的标记(见 exit_release_mark.h)。
+		// 只读核对(kLuaInheritClear = kConfirmFenceLua):owner_epoch 仍是 epoch、交接资格仍是本轮登记的原 H 才回 0,
+		// 否则回 -1;不删任何键(继承来的标记已由入场登记原子删掉,见 exit_release_mark.h 的 A2′ 一节)。
         const auto& holder = pendingIt->second.handoffFence;
         const std::string handoffFenceKey = player_ownership::HandoffFenceRedisKey(playerId);
         const int ret = tlsPlayerRedis.command(onReply, "EVAL %s 3 %s %s %s %s %b", exit_release_mark::kLuaInheritClear.c_str(),
@@ -3150,10 +3161,9 @@ PlayerLifecycleSystem::EnterGameNodeOutcome PlayerLifecycleSystem::HandleEnterGa
 	}
 	tlsPendingEnterMap[playerId] = std::move(ctx);
 
-	// 6. A2′:载入之前"先核归属再删"继承来的 handoff 标记(owner_epoch ≠ ctx.ownerEpoch 一个都不删)。
+	// 6. A2′:建实体之前核对本轮登记的交接资格仍是现任(只读,不删键;继承来的标记已由入场登记原子删掉)。
 	//    必须在登记待入场上下文之后(应答按 player_id 找它)。与调用方随后发的载入(go/db 的 gRPC)之间没有顺序保证,也不靠它:
-	//    载入先回来就暂存,等这条应答。结果决定 HandlePlayerAsyncLoaded 建不建实体;ctx.ownerEpoch == 0(旧版路由)
-	//    改为不核对归属、删 ≤ 当前 owner_epoch 的标记,闸门同样等它确认。
+	//    载入先回来就暂存,等这条应答。结果决定 HandlePlayerAsyncLoaded 建不建实体。
 	BeginInheritedMarkClear(playerId);
 	return EnterGameNodeOutcome::kLoadRequired;
 }
@@ -5066,7 +5076,7 @@ bool PlayerLifecycleSystem::DispatchEmergencyRelocate(Guid playerId, bool earlie
 
 	if (!writeMark)
 	{
-		// epoch 未铸造(兼容窗口,scene_manager 侧也没有门可过)或 Redis 不可用:照旧直接发。
+		// epoch 为 0(按构造不可达:角色登记拒掉 epoch 0 的路由)或 Redis 不可用:照旧直接发。
 		// 后者在生产下会被换手门拒绝 —— 写不出落盘凭证就不该被放行,这是 fail-closed 的本意。
 		// 被拒之后由待确认表核实并踢线,不再让玩家挂着。
 		if (ownerEpoch != 0)
@@ -6359,7 +6369,9 @@ void PlayerLifecycleSystem::DestroyDeposedPlayer(Guid playerId, const char *reas
 //   直接走 ResolveTravelOutcome 静默解冻。
 //   交接途中玩家退出:退出优先(FinishExitAfterPersist),标记已写则按原文一并撤回(删不到回滚转写的 "E+2:t",无害)。
 //   冻结有硬上限(travel_freeze_cap.h,单调时钟):
-//     冻结满 70s 仍无结论 ──▶ EnforceTravelFreezeCaps(1s 扫描):handoff 标记没发出 → AbortTravelHandoff(解冻 + tip);
+//     冻结满 70s 仍无结论 ──▶ EnforceTravelFreezeCaps(1s 扫描),两支都不解冻:
+//                              handoff 标记没发出 → 有未落定的存盘先等它落定,然后 tip + 踢线 34 + 不存盘销毁
+//                                                 (交接资格的撤销没确认,不能解冻);
 //                              已发出 → ConcludeHandoffAfterMarkSent(tip + 踢线 34 + 不存盘销毁)
 //     35s 晚发闸:set_mark 阶段(BeginTravelHandoff,SET 未发)→ Abort;enter_scene 阶段(PublishAndEnterTravel,
 //                SET 已 OK)→ Conclude。SET 已 OK 之后发现没有 gate 会话 / 没有 scene_manager 同样走 Conclude。
@@ -7294,9 +7306,9 @@ void PlayerLifecycleSystem::BeginTravelHandoff(Guid playerId)
 	}
 	if (ownerEpoch == 0)
 	{
-		// 没有 epoch 就过不了 CZ-4 ② 那道门(scene_manager 要求 handoff.epoch == 当前 owner_epoch),
-		// 请求出去也只会被拒;而且 epoch 为 0 说明路由链还没升级完,这时跨 zone 交接本身就不安全。
-		AbortTravelHandoff(playerId, "owner_epoch unknown (0); route chain not upgraded");
+		// 没有 epoch 就过不了 CZ-4 ② 那道门(scene_manager 要求 handoff.epoch == 当前 owner_epoch),请求出去也只会被拒。
+		// 按构造不可达:角色登记拒掉 owner_epoch 为 0 的路由。
+		AbortTravelHandoff(playerId, "owner_epoch unknown (0), which role admission should have refused");
 		return;
 	}
 
@@ -8089,9 +8101,8 @@ void PlayerLifecycleSystem::BeginInheritedMarkClear(Guid playerId)
 	{
 		state.lifecycle = ++tlsInheritClearLifecycleSeq;
 	}
-	// ctx.ownerEpoch == 0(旧版 gate / scene_manager 的路由,兼容窗口)同样要清,只是换成不核对归属、删 ≤ 当前
-	// owner_epoch 的那一段(SendInheritClear 按 targetEpoch == 0 选脚本)。跳过的话上一任在本节点写下的 A1′
-	// 标记会在新持有期间一直有效,下一次跨节点落点凭它免存盘过门(复审 ownership-major)。
+	// 上一任在本节点写下的 A1′ 标记不能在新持有期间一直有效(下一次跨节点落点会凭它免存盘过门,复审 ownership-major):
+	// 它已由入场登记(kRegisterFenceLua)原子删掉,这里只核对本轮登记的资格仍是现任。
 	if (state.targetEpoch == ctx.ownerEpoch && state.phase != exit_release_mark::InheritClearPhase::kNone)
 	{
 		return; // 本生命周期已针对这个 epoch 发过(在途 / 等重发 / 已确认),重连覆盖上下文时不重复发
@@ -8105,8 +8116,11 @@ void PlayerLifecycleSystem::BeginInheritedMarkClear(Guid playerId)
 	state.nextRetryAt = {};
 	if (ctx.ownerEpoch == 0)
 	{
-		LOG_INFO << "[ExitRelease][InheritClear] route for player " << playerId
-				 << " carries no owner_epoch; clearing marks up to the current owner_epoch instead";
+		// 按构造不可达:角色登记(RoleAdmissionSystem::RequestEnter)拒掉 owner_epoch 为 0 的路由。真到了,
+		// 确认脚本会以 ERROR 拒掉(资格原件的代次不是 0),有上限地重发之后拒建实体(fail-closed)。
+		LOG_ERROR << "[ExitRelease][InheritClear] pending entry for player " << playerId
+				  << " carries no owner_epoch, which role admission should have refused; the confirm will fail"
+				  << " and the entry will be refused";
 	}
 	SendInheritClear(playerId);
 }
@@ -8555,22 +8569,27 @@ void PlayerLifecycleSystem::ExpireTravelFreeze(Guid playerId, travel_freeze_cap:
 	{
 	case travel_freeze_cap::FreezeCapAction::kNone:
 		return;
-    case travel_freeze_cap::FreezeCapAction::kUnfreeze:
-        if (HasUnsettledPlayerSave(playerId)) {
-            if (!travel->destroyDeferralReported) {
-                travel->destroyDeferralReported = true;
-                travel_handoff_stats::Inc(travel_handoff_stats::Get().destroyDeferredUnsettledSave);
-            }
-            return;
-        }
-        // 未发mark也可能有迟到publisher；撤资格未确认不能解冻。硬上限只作不存盘销毁。
-        travel_handoff_stats::Inc(travel_handoff_stats::Get().freezeCapReached);
-        ObserveTravelHandoffEnded(playerEntity, travel_handoff_stats::Get().aborted);
-        if (HasLiveGateSession(playerEntity, playerId))
-            SendTipAndKickToClient(playerEntity, static_cast<uint32_t>(kEnterSceneFailed));
-        DestroyDeposedPlayer(playerId, "handoff_revocation_unconfirmed_at_freeze_cap");
-        return;
-	case travel_freeze_cap::FreezeCapAction::kDestroy:
+	case travel_freeze_cap::FreezeCapAction::kDestroyMarkNeverSent:
+		// 标记没发出也可能有迟到的发布方;交接资格的撤销没确认之前不能解冻,到上限只做不存盘销毁。
+		// 有未落定的存盘先等它落定(推迟只计一次),下一拍再判。
+		if (HasUnsettledPlayerSave(playerId))
+		{
+			if (!travel->destroyDeferralReported)
+			{
+				travel->destroyDeferralReported = true;
+				travel_handoff_stats::Inc(travel_handoff_stats::Get().destroyDeferredUnsettledSave);
+			}
+			return;
+		}
+		travel_handoff_stats::Inc(travel_handoff_stats::Get().freezeCapReached);
+		ObserveTravelHandoffEnded(playerEntity, travel_handoff_stats::Get().aborted);
+		if (HasLiveGateSession(playerEntity, playerId))
+		{
+			SendTipAndKickToClient(playerEntity, static_cast<uint32_t>(kEnterSceneFailed));
+		}
+		DestroyDeposedPlayer(playerId, "handoff_revocation_unconfirmed_at_freeze_cap");
+		return;
+	case travel_freeze_cap::FreezeCapAction::kConcludeAfterMarkSent:
 		// 标记已发出:归属在本节点核实不了,永不解冻。推迟销毁(有未落地存盘)时不计数,下一拍再判。
 		if (ConcludeHandoffAfterMarkSent(playerId, travel_freeze_cap::MarkSentSite::kFreezeCap, now))
 		{

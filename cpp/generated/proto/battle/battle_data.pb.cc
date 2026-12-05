@@ -1605,11 +1605,11 @@ constexpr JianghuDuelBattleContext::ParseTableT_ JianghuDuelBattleContext::Inter
     {
       PROTOBUF_FIELD_OFFSET(JianghuDuelBattleContext, _impl_._has_bits_),
       0, // no _extensions_
-      12, 120,  // max_field_number, fast_idx_mask
+      14, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294963200,  // skipmap
+      4294950912,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      12,  // num_field_entries
+      14,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -1665,11 +1665,17 @@ constexpr JianghuDuelBattleContext::ParseTableT_ JianghuDuelBattleContext::Inter
        {88, 8, 0,
         PROTOBUF_FIELD_OFFSET(JianghuDuelBattleContext, _impl_.round_limit_override_)}},
       // uint32 team_size = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(JianghuDuelBattleContext, _impl_.team_size_), 11>(),
-       {96, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(JianghuDuelBattleContext, _impl_.team_size_), 13>(),
+       {96, 13, 0,
         PROTOBUF_FIELD_OFFSET(JianghuDuelBattleContext, _impl_.team_size_)}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint64 challenger_captain_owner_revision = 13;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(JianghuDuelBattleContext, _impl_.challenger_captain_owner_revision_), 11>(),
+       {104, 11, 0,
+        PROTOBUF_FIELD_OFFSET(JianghuDuelBattleContext, _impl_.challenger_captain_owner_revision_)}},
+      // uint64 target_captain_owner_revision = 14;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(JianghuDuelBattleContext, _impl_.target_captain_owner_revision_), 12>(),
+       {112, 12, 0,
+        PROTOBUF_FIELD_OFFSET(JianghuDuelBattleContext, _impl_.target_captain_owner_revision_)}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
@@ -1697,7 +1703,11 @@ constexpr JianghuDuelBattleContext::ParseTableT_ JianghuDuelBattleContext::Inter
       // uint32 round_limit_override = 11;
       {PROTOBUF_FIELD_OFFSET(JianghuDuelBattleContext, _impl_.round_limit_override_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 team_size = 12;
-      {PROTOBUF_FIELD_OFFSET(JianghuDuelBattleContext, _impl_.team_size_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(JianghuDuelBattleContext, _impl_.team_size_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint64 challenger_captain_owner_revision = 13;
+      {PROTOBUF_FIELD_OFFSET(JianghuDuelBattleContext, _impl_.challenger_captain_owner_revision_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 target_captain_owner_revision = 14;
+      {PROTOBUF_FIELD_OFFSET(JianghuDuelBattleContext, _impl_.target_captain_owner_revision_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
@@ -1735,6 +1745,8 @@ inline constexpr JianghuDuelBattleContext::Impl_::Impl_(
         round_limit_override_{0u},
         side_a_guild_id_{::uint64_t{0u}},
         side_b_guild_id_{::uint64_t{0u}},
+        challenger_captain_owner_revision_{::uint64_t{0u}},
+        target_captain_owner_revision_{::uint64_t{0u}},
         team_size_{0u} {}
 
 template <typename>
@@ -11872,7 +11884,7 @@ const ::uint32_t
         13,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::JianghuDuelBattleContext, _impl_._has_bits_),
-        15, // hasbit index offset
+        17, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::JianghuDuelBattleContext, _impl_.duel_invite_id_),
         PROTOBUF_FIELD_OFFSET(::JianghuDuelBattleContext, _impl_.writ_tier_),
         PROTOBUF_FIELD_OFFSET(::JianghuDuelBattleContext, _impl_.challenger_captain_id_),
@@ -11885,6 +11897,8 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::JianghuDuelBattleContext, _impl_.side_b_guild_name_),
         PROTOBUF_FIELD_OFFSET(::JianghuDuelBattleContext, _impl_.round_limit_override_),
         PROTOBUF_FIELD_OFFSET(::JianghuDuelBattleContext, _impl_.team_size_),
+        PROTOBUF_FIELD_OFFSET(::JianghuDuelBattleContext, _impl_.challenger_captain_owner_revision_),
+        PROTOBUF_FIELD_OFFSET(::JianghuDuelBattleContext, _impl_.target_captain_owner_revision_),
         4,
         7,
         5,
@@ -11896,7 +11910,9 @@ const ::uint32_t
         10,
         3,
         8,
+        13,
         11,
+        12,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::TacticalPuzzleEnemySpec, _impl_._has_bits_),
         8, // hasbit index offset
@@ -12003,9 +12019,9 @@ static const ::_pbi::MigrationSchema
         {1032, sizeof(::CustomDuelRules)},
         {1053, sizeof(::BattleActorBuildSummary)},
         {1084, sizeof(::JianghuDuelBattleContext)},
-        {1111, sizeof(::TacticalPuzzleEnemySpec)},
-        {1124, sizeof(::TacticalPuzzleSpec)},
-        {1149, sizeof(::TacticalPuzzleBattleContext)},
+        {1115, sizeof(::TacticalPuzzleEnemySpec)},
+        {1128, sizeof(::TacticalPuzzleSpec)},
+        {1153, sizeof(::TacticalPuzzleBattleContext)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -12419,7 +12435,7 @@ const char descriptor_table_protodef_proto_2fbattle_2fbattle_5fdata_2eproto[] AB
     "\r\022\027\n\017active_pet_name\030\n \001(\t\022\032\n\022active_pet"
     "_element\030\013 \001(\r\022\027\n\017skill_table_ids\030\014 \003(\r\022"
     "\030\n\020wuxing_sigil_ids\030\r \003(\r\022\030\n\020used_free_p"
-    "reset\030\016 \001(\010\"\326\002\n\030JianghuDuelBattleContext"
+    "reset\030\016 \001(\010\"\250\003\n\030JianghuDuelBattleContext"
     "\022\026\n\016duel_invite_id\030\001 \001(\004\022\021\n\twrit_tier\030\002 "
     "\001(\r\022\035\n\025challenger_captain_id\030\003 \001(\004\022\037\n\027ch"
     "allenger_captain_name\030\004 \001(\t\022\031\n\021target_ca"
@@ -12427,85 +12443,87 @@ const char descriptor_table_protodef_proto_2fbattle_2fbattle_5fdata_2eproto[] AB
     "\001(\t\022\027\n\017side_a_guild_id\030\007 \001(\004\022\031\n\021side_a_g"
     "uild_name\030\010 \001(\t\022\027\n\017side_b_guild_id\030\t \001(\004"
     "\022\031\n\021side_b_guild_name\030\n \001(\t\022\034\n\024round_lim"
-    "it_override\030\013 \001(\r\022\021\n\tteam_size\030\014 \001(\r\"\233\001\n"
-    "\027TacticalPuzzleEnemySpec\022\030\n\020monster_tabl"
-    "e_id\030\001 \001(\r\022\026\n\016initial_hp_pct\030\002 \001(\r\022\032\n\022in"
-    "itial_shield_pct\030\003 \001(\r\022\027\n\017speed_delta_pc"
-    "t\030\004 \001(\005\022\031\n\021initial_buff_kind\030\005 \001(\r\"\360\002\n\022T"
-    "acticalPuzzleSpec\022\023\n\013round_limit\030\001 \001(\r\022\033"
-    "\n\023character_preset_id\030\002 \001(\r\022\025\n\rpet_prese"
-    "t_id\030\003 \001(\r\022\024\n\014formation_id\030\004 \001(\r\022\035\n\025play"
-    "er_initial_hp_pct\030\005 \001(\r\022\035\n\025player_initia"
-    "l_mp_pct\030\006 \001(\r\022!\n\031player_initial_shield_"
-    "pct\030\007 \001(\r\022\"\n\032player_initial_debuff_kind\030"
-    "\010 \001(\r\022)\n\007enemies\030\t \003(\0132\030.TacticalPuzzleE"
-    "nemySpec\0222\n\017leyline_element\030\n \001(\0162\031.Tour"
-    "namentLeylineElement\022\027\n\017banned_skill_id\030"
-    "\013 \001(\r\"\311\001\n\033TacticalPuzzleBattleContext\022\021\n"
-    "\tpuzzle_id\030\001 \001(\004\022\025\n\rspec_revision\030\002 \001(\r\022"
-    "\030\n\020is_author_verify\030\003 \001(\010\022\024\n\014puzzle_titl"
-    "e\030\004 \001(\t\022\030\n\020author_player_id\030\005 \001(\004\022\023\n\013aut"
-    "hor_name\030\006 \001(\t\022!\n\004spec\030\007 \001(\0132\023.TacticalP"
-    "uzzleSpec*\206\001\n\020eBattleActorType\022\032\n\026BATTLE"
-    "_ACTOR_TYPE_NONE\020\000\022\034\n\030BATTLE_ACTOR_TYPE_"
-    "PLAYER\020\001\022\035\n\031BATTLE_ACTOR_TYPE_MONSTER\020\002\022"
-    "\031\n\025BATTLE_ACTOR_TYPE_PET\020\003*\377\001\n\021eBattleAc"
-    "tionType\022\026\n\022BATTLE_ACTION_NONE\020\000\022\030\n\024BATT"
-    "LE_ACTION_ATTACK\020\001\022\027\n\023BATTLE_ACTION_SKIL"
-    "L\020\002\022\030\n\024BATTLE_ACTION_DEFEND\020\003\022\026\n\022BATTLE_"
-    "ACTION_ITEM\020\004\022\026\n\022BATTLE_ACTION_FLEE\020\005\022\031\n"
-    "\025BATTLE_ACTION_CAPTURE\020\006\022\034\n\030BATTLE_ACTIO"
-    "N_RECALL_PET\020\007\022\034\n\030BATTLE_ACTION_SUMMON_P"
-    "ET\020\010*\235\005\n\020eBattleEventType\022\025\n\021BATTLE_EVEN"
-    "T_NONE\020\000\022\027\n\023BATTLE_EVENT_ATTACK\020\001\022\026\n\022BAT"
-    "TLE_EVENT_SKILL\020\002\022\027\n\023BATTLE_EVENT_DAMAGE"
-    "\020\003\022\025\n\021BATTLE_EVENT_HEAL\020\004\022\031\n\025BATTLE_EVEN"
-    "T_BUFF_ADD\020\005\022\034\n\030BATTLE_EVENT_BUFF_REMOVE"
-    "\020\006\022\032\n\026BATTLE_EVENT_BUFF_TICK\020\007\022\026\n\022BATTLE"
-    "_EVENT_DEATH\020\010\022\027\n\023BATTLE_EVENT_DEFEND\020\t\022"
-    "\025\n\021BATTLE_EVENT_ITEM\020\n\022\025\n\021BATTLE_EVENT_F"
-    "LEE\020\013\022\025\n\021BATTLE_EVENT_MISS\020\014\022\026\n\022BATTLE_E"
-    "VENT_BLOCK\020\r\022\025\n\021BATTLE_EVENT_MANA\020\016\022\027\n\023B"
-    "ATTLE_EVENT_RESIST\020\017\022\030\n\024BATTLE_EVENT_CAP"
-    "TURE\020\020\022\027\n\023BATTLE_EVENT_REVIVE\020\021\022\033\n\027BATTL"
-    "E_EVENT_MAX_HEALTH\020\022\022\034\n\030BATTLE_EVENT_PET"
-    "_RETREAT\020\023\022\027\n\023BATTLE_EVENT_SHIELD\020\024\022\031\n\025B"
-    "ATTLE_EVENT_ARTIFACT\020\025\022\036\n\032BATTLE_EVENT_B"
-    "OSS_MECHANIC\020\026\022\037\n\033BATTLE_EVENT_WUXING_SY"
-    "NERGY\020\027\022\033\n\027BATTLE_EVENT_SUMMON_PET\020\030*\234\001\n"
-    "\016eBattleHitKind\022\025\n\021BATTLE_HIT_NORMAL\020\000\022\024"
-    "\n\020BATTLE_HIT_COMBO\020\001\022\026\n\022BATTLE_HIT_COUNT"
-    "ER\020\002\022\026\n\022BATTLE_HIT_REFLECT\020\003\022\026\n\022BATTLE_H"
-    "IT_PURSUIT\020\004\022\025\n\021BATTLE_HIT_MIRROR\020\005*\216\001\n\016"
-    "BattlePingKind\022\033\n\027BATTLE_PING_UNSPECIFIE"
-    "D\020\000\022\025\n\021BATTLE_PING_FOCUS\020\001\022\027\n\023BATTLE_PIN"
-    "G_CONTROL\020\002\022\027\n\023BATTLE_PING_PROTECT\020\003\022\026\n\022"
-    "BATTLE_PING_DISPEL\020\004*\347\001\n\023BattleHighlight"
-    "Kind\022\031\n\025BATTLE_HIGHLIGHT_NONE\020\000\022\"\n\036BATTL"
-    "E_HIGHLIGHT_PRIMARY_FOCUS\020\001\022%\n!BATTLE_HI"
-    "GHLIGHT_TACTICAL_CONTROL\020\002\022#\n\037BATTLE_HIG"
-    "HLIGHT_SAVIOR_SUPPORT\020\003\022\037\n\033BATTLE_HIGHLI"
-    "GHT_IRON_GUARD\020\004\022$\n BATTLE_HIGHLIGHT_CLU"
-    "TCH_COMEBACK\020\005*\234\001\n\016eBattleOutcome\022\032\n\026BAT"
-    "TLE_OUTCOME_ONGOING\020\000\022\035\n\031BATTLE_OUTCOME_"
-    "SIDE_A_WIN\020\001\022\035\n\031BATTLE_OUTCOME_SIDE_B_WI"
-    "N\020\002\022\027\n\023BATTLE_OUTCOME_DRAW\020\003\022\027\n\023BATTLE_O"
-    "UTCOME_VOID\020\004*\247\001\n\023eBattleActivityKind\022\035\n"
-    "\031BATTLE_ACTIVITY_KIND_NONE\020\000\022$\n BATTLE_A"
-    "CTIVITY_KIND_GUILD_TRIAL\020\001\022\'\n#BATTLE_ACT"
-    "IVITY_KIND_FESTIVAL_BEAST\020\002\022\"\n\036BATTLE_AC"
-    "TIVITY_KIND_GUILD_WAR\020\003*{\n\023eSpectateVisi"
-    "bility\022#\n\037SPECTATE_VISIBILITY_UNSPECIFIE"
-    "D\020\000\022\037\n\033SPECTATE_VISIBILITY_PRIVATE\020\001\022\036\n\032"
-    "SPECTATE_VISIBILITY_PUBLIC\020\002*_\n\reSpectat"
-    "eTier\022\030\n\024SPECTATE_TIER_DIRECT\020\000\022\027\n\023SPECT"
-    "ATE_TIER_RELAY\020\001\022\033\n\027SPECTATE_TIER_BROADC"
-    "AST\020\002*\322\001\n\030TournamentLeylineElement\022\"\n\036TO"
-    "URNAMENT_LEYLINE_UNSPECIFIED\020\000\022\034\n\030TOURNA"
-    "MENT_LEYLINE_METAL\020\001\022\033\n\027TOURNAMENT_LEYLI"
-    "NE_WOOD\020\002\022\034\n\030TOURNAMENT_LEYLINE_WATER\020\003\022"
-    "\033\n\027TOURNAMENT_LEYLINE_FIRE\020\004\022\034\n\030TOURNAME"
-    "NT_LEYLINE_EARTH\020\005B\010Z\006battleb\006proto3"
+    "it_override\030\013 \001(\r\022\021\n\tteam_size\030\014 \001(\r\022)\n!"
+    "challenger_captain_owner_revision\030\r \001(\004\022"
+    "%\n\035target_captain_owner_revision\030\016 \001(\004\"\233"
+    "\001\n\027TacticalPuzzleEnemySpec\022\030\n\020monster_ta"
+    "ble_id\030\001 \001(\r\022\026\n\016initial_hp_pct\030\002 \001(\r\022\032\n\022"
+    "initial_shield_pct\030\003 \001(\r\022\027\n\017speed_delta_"
+    "pct\030\004 \001(\005\022\031\n\021initial_buff_kind\030\005 \001(\r\"\360\002\n"
+    "\022TacticalPuzzleSpec\022\023\n\013round_limit\030\001 \001(\r"
+    "\022\033\n\023character_preset_id\030\002 \001(\r\022\025\n\rpet_pre"
+    "set_id\030\003 \001(\r\022\024\n\014formation_id\030\004 \001(\r\022\035\n\025pl"
+    "ayer_initial_hp_pct\030\005 \001(\r\022\035\n\025player_init"
+    "ial_mp_pct\030\006 \001(\r\022!\n\031player_initial_shiel"
+    "d_pct\030\007 \001(\r\022\"\n\032player_initial_debuff_kin"
+    "d\030\010 \001(\r\022)\n\007enemies\030\t \003(\0132\030.TacticalPuzzl"
+    "eEnemySpec\0222\n\017leyline_element\030\n \001(\0162\031.To"
+    "urnamentLeylineElement\022\027\n\017banned_skill_i"
+    "d\030\013 \001(\r\"\311\001\n\033TacticalPuzzleBattleContext\022"
+    "\021\n\tpuzzle_id\030\001 \001(\004\022\025\n\rspec_revision\030\002 \001("
+    "\r\022\030\n\020is_author_verify\030\003 \001(\010\022\024\n\014puzzle_ti"
+    "tle\030\004 \001(\t\022\030\n\020author_player_id\030\005 \001(\004\022\023\n\013a"
+    "uthor_name\030\006 \001(\t\022!\n\004spec\030\007 \001(\0132\023.Tactica"
+    "lPuzzleSpec*\206\001\n\020eBattleActorType\022\032\n\026BATT"
+    "LE_ACTOR_TYPE_NONE\020\000\022\034\n\030BATTLE_ACTOR_TYP"
+    "E_PLAYER\020\001\022\035\n\031BATTLE_ACTOR_TYPE_MONSTER\020"
+    "\002\022\031\n\025BATTLE_ACTOR_TYPE_PET\020\003*\377\001\n\021eBattle"
+    "ActionType\022\026\n\022BATTLE_ACTION_NONE\020\000\022\030\n\024BA"
+    "TTLE_ACTION_ATTACK\020\001\022\027\n\023BATTLE_ACTION_SK"
+    "ILL\020\002\022\030\n\024BATTLE_ACTION_DEFEND\020\003\022\026\n\022BATTL"
+    "E_ACTION_ITEM\020\004\022\026\n\022BATTLE_ACTION_FLEE\020\005\022"
+    "\031\n\025BATTLE_ACTION_CAPTURE\020\006\022\034\n\030BATTLE_ACT"
+    "ION_RECALL_PET\020\007\022\034\n\030BATTLE_ACTION_SUMMON"
+    "_PET\020\010*\235\005\n\020eBattleEventType\022\025\n\021BATTLE_EV"
+    "ENT_NONE\020\000\022\027\n\023BATTLE_EVENT_ATTACK\020\001\022\026\n\022B"
+    "ATTLE_EVENT_SKILL\020\002\022\027\n\023BATTLE_EVENT_DAMA"
+    "GE\020\003\022\025\n\021BATTLE_EVENT_HEAL\020\004\022\031\n\025BATTLE_EV"
+    "ENT_BUFF_ADD\020\005\022\034\n\030BATTLE_EVENT_BUFF_REMO"
+    "VE\020\006\022\032\n\026BATTLE_EVENT_BUFF_TICK\020\007\022\026\n\022BATT"
+    "LE_EVENT_DEATH\020\010\022\027\n\023BATTLE_EVENT_DEFEND\020"
+    "\t\022\025\n\021BATTLE_EVENT_ITEM\020\n\022\025\n\021BATTLE_EVENT"
+    "_FLEE\020\013\022\025\n\021BATTLE_EVENT_MISS\020\014\022\026\n\022BATTLE"
+    "_EVENT_BLOCK\020\r\022\025\n\021BATTLE_EVENT_MANA\020\016\022\027\n"
+    "\023BATTLE_EVENT_RESIST\020\017\022\030\n\024BATTLE_EVENT_C"
+    "APTURE\020\020\022\027\n\023BATTLE_EVENT_REVIVE\020\021\022\033\n\027BAT"
+    "TLE_EVENT_MAX_HEALTH\020\022\022\034\n\030BATTLE_EVENT_P"
+    "ET_RETREAT\020\023\022\027\n\023BATTLE_EVENT_SHIELD\020\024\022\031\n"
+    "\025BATTLE_EVENT_ARTIFACT\020\025\022\036\n\032BATTLE_EVENT"
+    "_BOSS_MECHANIC\020\026\022\037\n\033BATTLE_EVENT_WUXING_"
+    "SYNERGY\020\027\022\033\n\027BATTLE_EVENT_SUMMON_PET\020\030*\234"
+    "\001\n\016eBattleHitKind\022\025\n\021BATTLE_HIT_NORMAL\020\000"
+    "\022\024\n\020BATTLE_HIT_COMBO\020\001\022\026\n\022BATTLE_HIT_COU"
+    "NTER\020\002\022\026\n\022BATTLE_HIT_REFLECT\020\003\022\026\n\022BATTLE"
+    "_HIT_PURSUIT\020\004\022\025\n\021BATTLE_HIT_MIRROR\020\005*\216\001"
+    "\n\016BattlePingKind\022\033\n\027BATTLE_PING_UNSPECIF"
+    "IED\020\000\022\025\n\021BATTLE_PING_FOCUS\020\001\022\027\n\023BATTLE_P"
+    "ING_CONTROL\020\002\022\027\n\023BATTLE_PING_PROTECT\020\003\022\026"
+    "\n\022BATTLE_PING_DISPEL\020\004*\347\001\n\023BattleHighlig"
+    "htKind\022\031\n\025BATTLE_HIGHLIGHT_NONE\020\000\022\"\n\036BAT"
+    "TLE_HIGHLIGHT_PRIMARY_FOCUS\020\001\022%\n!BATTLE_"
+    "HIGHLIGHT_TACTICAL_CONTROL\020\002\022#\n\037BATTLE_H"
+    "IGHLIGHT_SAVIOR_SUPPORT\020\003\022\037\n\033BATTLE_HIGH"
+    "LIGHT_IRON_GUARD\020\004\022$\n BATTLE_HIGHLIGHT_C"
+    "LUTCH_COMEBACK\020\005*\234\001\n\016eBattleOutcome\022\032\n\026B"
+    "ATTLE_OUTCOME_ONGOING\020\000\022\035\n\031BATTLE_OUTCOM"
+    "E_SIDE_A_WIN\020\001\022\035\n\031BATTLE_OUTCOME_SIDE_B_"
+    "WIN\020\002\022\027\n\023BATTLE_OUTCOME_DRAW\020\003\022\027\n\023BATTLE"
+    "_OUTCOME_VOID\020\004*\247\001\n\023eBattleActivityKind\022"
+    "\035\n\031BATTLE_ACTIVITY_KIND_NONE\020\000\022$\n BATTLE"
+    "_ACTIVITY_KIND_GUILD_TRIAL\020\001\022\'\n#BATTLE_A"
+    "CTIVITY_KIND_FESTIVAL_BEAST\020\002\022\"\n\036BATTLE_"
+    "ACTIVITY_KIND_GUILD_WAR\020\003*{\n\023eSpectateVi"
+    "sibility\022#\n\037SPECTATE_VISIBILITY_UNSPECIF"
+    "IED\020\000\022\037\n\033SPECTATE_VISIBILITY_PRIVATE\020\001\022\036"
+    "\n\032SPECTATE_VISIBILITY_PUBLIC\020\002*_\n\reSpect"
+    "ateTier\022\030\n\024SPECTATE_TIER_DIRECT\020\000\022\027\n\023SPE"
+    "CTATE_TIER_RELAY\020\001\022\033\n\027SPECTATE_TIER_BROA"
+    "DCAST\020\002*\322\001\n\030TournamentLeylineElement\022\"\n\036"
+    "TOURNAMENT_LEYLINE_UNSPECIFIED\020\000\022\034\n\030TOUR"
+    "NAMENT_LEYLINE_METAL\020\001\022\033\n\027TOURNAMENT_LEY"
+    "LINE_WOOD\020\002\022\034\n\030TOURNAMENT_LEYLINE_WATER\020"
+    "\003\022\033\n\027TOURNAMENT_LEYLINE_FIRE\020\004\022\034\n\030TOURNA"
+    "MENT_LEYLINE_EARTH\020\005B\010Z\006battleb\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fbattle_2fbattle_5fdata_2eproto_deps[6] = {
@@ -12520,7 +12538,7 @@ static ::absl::once_flag descriptor_table_proto_2fbattle_2fbattle_5fdata_2eproto
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fbattle_2fbattle_5fdata_2eproto = {
     false,
     false,
-    17756,
+    17838,
     descriptor_table_protodef_proto_2fbattle_2fbattle_5fdata_2eproto,
     "proto/battle/battle_data.proto",
     &descriptor_table_proto_2fbattle_2fbattle_5fdata_2eproto_once,
@@ -31882,7 +31900,7 @@ PROTOBUF_NOINLINE void JianghuDuelBattleContext::Clear() {
         reinterpret_cast<char*>(&_impl_.writ_tier_) -
         reinterpret_cast<char*>(&_impl_.duel_invite_id_)) + sizeof(_impl_.writ_tier_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
     ::memset(&_impl_.round_limit_override_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.team_size_) -
         reinterpret_cast<char*>(&_impl_.round_limit_override_)) + sizeof(_impl_.team_size_));
@@ -32014,11 +32032,29 @@ PROTOBUF_NOINLINE void JianghuDuelBattleContext::Clear() {
   }
 
   // uint32 team_size = 12;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_team_size() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
           12, this_._internal_team_size(), target);
+    }
+  }
+
+  // uint64 challenger_captain_owner_revision = 13;
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (this_._internal_challenger_captain_owner_revision() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          13, this_._internal_challenger_captain_owner_revision(), target);
+    }
+  }
+
+  // uint64 target_captain_owner_revision = 14;
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (this_._internal_target_captain_owner_revision() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          14, this_._internal_target_captain_owner_revision(), target);
     }
   }
 
@@ -32105,7 +32141,7 @@ PROTOBUF_NOINLINE void JianghuDuelBattleContext::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
     // uint32 round_limit_override = 11;
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_round_limit_override() != 0) {
@@ -32127,8 +32163,22 @@ PROTOBUF_NOINLINE void JianghuDuelBattleContext::Clear() {
             this_._internal_side_b_guild_id());
       }
     }
-    // uint32 team_size = 12;
+    // uint64 challenger_captain_owner_revision = 13;
     if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+      if (this_._internal_challenger_captain_owner_revision() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_challenger_captain_owner_revision());
+      }
+    }
+    // uint64 target_captain_owner_revision = 14;
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+      if (this_._internal_target_captain_owner_revision() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_target_captain_owner_revision());
+      }
+    }
+    // uint32 team_size = 12;
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_team_size() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_team_size());
@@ -32210,7 +32260,7 @@ void JianghuDuelBattleContext::MergeImpl(::google::protobuf::MessageLite& to_msg
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_round_limit_override() != 0) {
         _this->_impl_.round_limit_override_ = from._impl_.round_limit_override_;
@@ -32227,6 +32277,16 @@ void JianghuDuelBattleContext::MergeImpl(::google::protobuf::MessageLite& to_msg
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+      if (from._internal_challenger_captain_owner_revision() != 0) {
+        _this->_impl_.challenger_captain_owner_revision_ = from._impl_.challenger_captain_owner_revision_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+      if (from._internal_target_captain_owner_revision() != 0) {
+        _this->_impl_.target_captain_owner_revision_ = from._impl_.target_captain_owner_revision_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (from._internal_team_size() != 0) {
         _this->_impl_.team_size_ = from._impl_.team_size_;
       }

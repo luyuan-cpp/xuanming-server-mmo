@@ -181,7 +181,7 @@ func (w *txLogPartitionWorker) run(ctx context.Context) error {
 		}
 		timer := time.NewTimer(cfg.FlushInterval) // 单调时钟;FlushInterval 恒 > 0(withDefaults)
 	fill:
-		for len(b.rows) < cfg.BatchSize {
+		for len(b.msgs) < cfg.BatchSize {
 			select {
 			case msg, ok := <-w.in:
 				if !ok {

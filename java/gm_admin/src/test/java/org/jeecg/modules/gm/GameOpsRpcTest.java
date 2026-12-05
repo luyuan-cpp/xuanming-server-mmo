@@ -111,8 +111,8 @@ class GameOpsRpcTest {
         assertFalse(refused.isOutcomeUnknown(), "下游带内拒绝表示没有改动");
         assertEquals(5, refused.getTipId());
         assertEquals(List.of(TOKEN), tokens);
-        voidReply.set("{\"state\":\"PLAYER_INBOX_ITEM_STATE_VOIDED\"}");
-        assertEquals("PLAYER_INBOX_ITEM_STATE_VOIDED",
+        voidReply.set("{\"state\":\"PLAYER_INBOX_ITEM_VOIDED\"}");
+        assertEquals("PLAYER_INBOX_ITEM_VOIDED",
                 rpc.execute(GmOpsController.COMMANDS.get("inbox/VoidItem"), frozen("inbox", "VoidItem", body), approval()).path("state").asText());
     }
 

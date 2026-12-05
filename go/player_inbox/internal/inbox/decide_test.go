@@ -320,6 +320,7 @@ func TestEnqueueResultLabel(t *testing.T) {
 		{EnqueueResult{Code: constants.ErrFull}, nil, "full"},
 		{EnqueueResult{Code: constants.ErrIdempotencyConflict}, nil, "conflict"},
 		{EnqueueResult{Code: constants.ErrInvalidParameter}, nil, "invalid"},
+		{EnqueueResult{Code: constants.ErrRoleRemoved}, nil, "role_removed"},
 		{EnqueueResult{}, errors.New("db down"), "error"},
 	}
 	for _, tc := range cases {

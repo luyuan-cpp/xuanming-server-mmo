@@ -66,28 +66,69 @@ class ManualAdminStoreTest {
         }
     }
 
-    @Test void 官方交付转人工后可转自动退款或直接标已交付() {
+    /**
+     * 数据覆写审计 r2 第 5 轮:发放到没到账只有 trade 的合同知道。商城单方面建退款(旧 CREATE_REFUND)遇上还在途的发放腿,
+     * 或单方面标已交付而发放其实没到,就是「既退款又到货」或「收了钱没货」。所以交付人工单只能交还 trade 重新回执。
+     */
+    @Test void 官方交付转人工后只按交易回执收敛_商城不单方面标已交付或建退款() {
         try (var f = new CommerceFixture()) {
             var manual = manual(f);
             var delivery = delivery(f);
+            var revision = revision(f);
             f.sku(1, 10, 125);
+
+            // 场景 1: trade 转人工。商城自己不能下结论:CREATE_REFUND 已不是合法动作,MARK_DELIVERED 只核销扣回人工单;两者都什么也不改。
             var o1 = f.store.create("1", new CommerceApi.CreateOrder("manual-deliv-001", 1, 1, "acct-1", "1"));
             f.store.recordTrustedPayment(new CommerceApi.Payment(o1.orderId(), "test", "pay-deliv-001", 125, "CNY"));
             delivery.receipt(new DeliveryApi.Receipt(o1.orderId(), "2001", "MANUAL", PROOF));
+            refuses(400, () -> manual.resolveOrder(ACTOR,
+                new ManualAdminApi.ResolveOrder("ord-refund-001", o1.orderId(), "CREATE_REFUND", "ticket-delivery-fail")));
+            refuses(409, () -> manual.resolveOrder(ACTOR,
+                new ManualAdminApi.ResolveOrder("ord-mark-001", o1.orderId(), "MARK_DELIVERED", "ticket-delivery-ok")));
+            assertEquals("MANUAL", f.store.paymentOrderView(o1.orderId()).state());
+            assertEquals(0, f.count("commerce_refund_intent"));
+            assertEquals(1, receipts(f, o1.orderId()));
 
-            var refundQueued = manual.resolveOrder(ACTOR,
-                new ManualAdminApi.ResolveOrder("ord-refund-001", o1.orderId(), "CREATE_REFUND", "ticket-delivery-fail"));
-            assertEquals("REFUND_PENDING", refundQueued.resultingState());
-            assertEquals("REFUND_PENDING", f.store.paymentOrderView(o1.orderId()).state());
-            assertEquals(1, delivery.refunds().size());
+            // RETRY_DELIVERY: 清掉 MANUAL 回执,交付待办回 PENDING、订单回待交付;同 requestId 重放返回原快照。
+            var retryCmd = new ManualAdminApi.ResolveOrder("ord-retry-d-001", o1.orderId(), "RETRY_DELIVERY", "ticket-trade-resumed");
+            var retried = manual.resolveOrder(ACTOR, retryCmd);
+            assertEquals("DELIVERY_PENDING", retried.resultingState());
+            assertEquals(retried, manual.resolveOrder(ACTOR, retryCmd), "同 requestId 重放返回原提交快照");
+            assertEquals("DELIVERY_PENDING", f.store.paymentOrderView(o1.orderId()).state());
+            assertEquals(0, receipts(f, o1.orderId()));
+            assertTrue(pendingOfficialDelivery(delivery, o1.orderId()), "trade 能重新拉到这张交付待办");
+            // trade 仍在人工:再回 MANUAL,订单回到人工单;换请求号可以再收敛一次。
+            delivery.receipt(new DeliveryApi.Receipt(o1.orderId(), "2001", "MANUAL", PROOF));
+            assertEquals("MANUAL", f.store.paymentOrderView(o1.orderId()).state());
+            manual.resolveOrder(ACTOR, new ManualAdminApi.ResolveOrder("ord-retry-d-002", o1.orderId(), "RETRY_DELIVERY", "ticket-trade-fixed"));
+            // trade 人工处理后发放到账:回执 DELIVERED,订单已交付,全程没有退款待办。
+            delivery.receipt(new DeliveryApi.Receipt(o1.orderId(), "2001", "DELIVERED", PROOF));
+            assertEquals("DELIVERED", f.store.paymentOrderView(o1.orderId()).state());
+            assertEquals(0, f.count("commerce_refund_intent"), "到账的订单不会有退款待办");
+            refuses(409, () -> manual.resolveOrder(ACTOR,
+                new ManualAdminApi.ResolveOrder("ord-retry-d-003", o1.orderId(), "RETRY_DELIVERY", "ticket-late")));
 
+            // 场景 2: trade 人工判定不交付(合同落到 official_refund):收敛后回执 REFUND_PENDING,这时才建退款待办。
             var o2 = f.store.create("2", new CommerceApi.CreateOrder("manual-deliv-002", 1, 1, "acct-2", "1"));
             f.store.recordTrustedPayment(new CommerceApi.Payment(o2.orderId(), "test", "pay-deliv-002", 125, "CNY"));
             delivery.receipt(new DeliveryApi.Receipt(o2.orderId(), "2002", "MANUAL", PROOF));
-            var marked = manual.resolveOrder(ACTOR,
-                new ManualAdminApi.ResolveOrder("ord-deliv-002", o2.orderId(), "MARK_DELIVERED", "ticket-delivery-ok"));
-            assertEquals("DELIVERED", marked.resultingState());
-            assertEquals("DELIVERED", f.store.paymentOrderView(o2.orderId()).state());
+            manual.resolveOrder(ACTOR, new ManualAdminApi.ResolveOrder("ord-retry-d-004", o2.orderId(), "RETRY_DELIVERY", "ticket-trade-refund"));
+            assertEquals(0, delivery.refunds().size(), "trade 回执之前没有退款待办");
+            delivery.receipt(new DeliveryApi.Receipt(o2.orderId(), "2002", "REFUND_PENDING", PROOF));
+            assertEquals("REFUND_PENDING", f.store.paymentOrderView(o2.orderId()).state());
+            assertEquals(1, delivery.refunds().size());
+
+            // 场景 3: 交付转人工之后付款被渠道撤销:订单归扣回流程管,RETRY_DELIVERY 拒绝(用 RETRY_REVERSAL)。
+            var o3 = f.store.create("3", new CommerceApi.CreateOrder("manual-deliv-003", 1, 1, "acct-3", "1"));
+            f.store.recordTrustedPayment(new CommerceApi.Payment(o3.orderId(), "test", "pay-deliv-003", 125, "CNY"));
+            delivery.receipt(new DeliveryApi.Receipt(o3.orderId(), "2003", "MANUAL", PROOF));
+            revision.record(new CommerceApi.Revision(o3.orderId(), "test", "pay-deliv-003", 1, "REVOKED"));
+            delivery.reversalReceipt(new DeliveryApi.ReversalReceipt(o3.orderId(), 1, "2003", "MANUAL", PROOF));
+            assertEquals("MANUAL", f.store.paymentOrderView(o3.orderId()).state());
+            refuses(409, () -> manual.resolveOrder(ACTOR,
+                new ManualAdminApi.ResolveOrder("ord-retry-d-005", o3.orderId(), "RETRY_DELIVERY", "ticket-revoked")));
+            assertEquals("REVERSING", manual.resolveOrder(ACTOR,
+                new ManualAdminApi.ResolveOrder("ord-retry-r-005", o3.orderId(), "RETRY_REVERSAL", "ticket-revoked")).resultingState());
         }
     }
 
@@ -369,6 +410,10 @@ class ManualAdminStoreTest {
 
     private static int receipts(CommerceFixture f, String orderId) {
         return f.jdbc.queryForObject("SELECT COUNT(*) FROM commerce_delivery_receipt WHERE order_sn=?", Integer.class, orderId);
+    }
+
+    private static boolean pendingOfficialDelivery(DeliveryStore delivery, String orderId) {
+        return delivery.poll(100).stream().anyMatch(intent -> intent.orderId().equals(orderId));
     }
 
     private static boolean pendingDelivery(RmbConsignmentStore rmb, String orderId) {

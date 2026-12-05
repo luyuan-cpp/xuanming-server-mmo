@@ -426,7 +426,7 @@ func TestPublishWorldChannelDirectory_WritesSortedDirectoryWithStates(t *testing
 	require.Equal(t, 1, PublishWorldChannelDirectoriesForZone(ctx, sc, testZoneId, later))
 
 	dirKey := worldChannelDirectoryKey(testZoneId, directoryTestConfID)
-	assert.Equal(t, 16*time.Second, mr.TTL(dirKey), "默认 2s 周期、默认 30s 选主锁:TTL = 3×2 + 30/3 秒")
+	assert.Equal(t, 8*time.Second, mr.TTL(dirKey), "默认 2s 周期、默认 30s 选主锁(竞选间隔 2s):TTL = 3×2 + 2 秒")
 
 	directory := readPublishedDirectory(t, mr)
 	assert.Equal(t, testZoneId, directory.GetZoneId())
@@ -570,8 +570,8 @@ func TestPublishWorldChannelDirectory_ReflectsEffectiveConfig(t *testing.T) {
 	assert.Equal(t, uint32(300), directory.GetMaxPlayersPerChannel(), "没配上限 → 跟随扩容线")
 	require.Len(t, directory.GetChannels(), 1)
 	assert.Equal(t, scenepb.SceneChannelState_SCENE_CHANNEL_STATE_BUSY, directory.GetChannels()[0].GetState())
-	assert.Equal(t, 110*time.Second, mr.TTL(worldChannelDirectoryKey(testZoneId, directoryTestConfID)),
-		"30s 周期、60s 选主锁:TTL = 3 × 30 + 60 / 3 秒")
+	assert.Equal(t, 92*time.Second, mr.TTL(worldChannelDirectoryKey(testZoneId, directoryTestConfID)),
+		"30s 周期、60s 选主锁(竞选间隔 2s):TTL = 3 × 30 + 2 秒")
 }
 
 // 成员键写坏 / 不存在都按 0 展示,不影响发布。

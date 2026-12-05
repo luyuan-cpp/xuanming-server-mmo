@@ -29,7 +29,7 @@ const namespace = "player_inbox"
 var (
 	enqueueTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Namespace: namespace, Name: "enqueue_total",
-		Help: "Enqueue attempts by message type and result (created|duplicate|conflict|full|disabled|unknown_type|invalid|payload_too_large|payload_invalid|text_too_long|out_of_window|player_not_found|error).",
+		Help: "Enqueue attempts by message type and result (created|duplicate|conflict|full|disabled|unknown_type|invalid|payload_too_large|payload_invalid|text_too_long|out_of_window|player_not_found|role_removed|error).",
 	}, []string{"type", "result"})
 
 	fetchTotal = prometheus.NewCounterVec(prometheus.CounterOpts{

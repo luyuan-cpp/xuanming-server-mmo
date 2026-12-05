@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n tip/player_inbox_error_tip.proto*\x9a\x04\n\x12player_inbox_error\x12\x19\n\x15kPlayer_inbox_errorOK\x10\x00\x12\x1a\n\x14kPlayerInboxDisabled\x10\xc8\xe2\x01\x12\x1d\n\x17kPlayerInboxUnknownType\x10\xc9\xe2\x01\x12 \n\x1akPlayerInboxPlayerNotFound\x10\xca\xe2\x01\x12 \n\x1akPlayerInboxPayloadInvalid\x10\xcb\xe2\x01\x12!\n\x1bkPlayerInboxPayloadTooLarge\x10\xcc\xe2\x01\x12\x1d\n\x17kPlayerInboxTextTooLong\x10\xcd\xe2\x01\x12#\n\x1dkPlayerInboxIssuedOutOfWindow\x10\xce\xe2\x01\x12\x16\n\x10kPlayerInboxFull\x10\xcf\xe2\x01\x12%\n\x1fkPlayerInboxIdempotencyConflict\x10\xd0\xe2\x01\x12\x1c\n\x16kPlayerInboxStaleOwner\x10\xd1\xe2\x01\x12\x1f\n\x19kPlayerInboxEpochRequired\x10\xd2\xe2\x01\x12\x1c\n\x16kPlayerInboxEpochAhead\x10\xd3\xe2\x01\x12\x1e\n\x18kPlayerInboxItemNotFound\x10\xd4\xe2\x01\x12#\n\x1dkPlayerInboxItemStateConflict\x10\xd5\xe2\x01\x12\"\n\x1ckPlayerInboxStoreUnavailable\x10\xd6\xe2\x01\x42$\n\x0e\x63om.game.tableZ\x12generated/pb/tableb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n tip/player_inbox_error_tip.proto*\xb9\x04\n\x12player_inbox_error\x12\x19\n\x15kPlayer_inbox_errorOK\x10\x00\x12\x1a\n\x14kPlayerInboxDisabled\x10\xc8\xe2\x01\x12\x1d\n\x17kPlayerInboxUnknownType\x10\xc9\xe2\x01\x12 \n\x1akPlayerInboxPlayerNotFound\x10\xca\xe2\x01\x12 \n\x1akPlayerInboxPayloadInvalid\x10\xcb\xe2\x01\x12!\n\x1bkPlayerInboxPayloadTooLarge\x10\xcc\xe2\x01\x12\x1d\n\x17kPlayerInboxTextTooLong\x10\xcd\xe2\x01\x12#\n\x1dkPlayerInboxIssuedOutOfWindow\x10\xce\xe2\x01\x12\x16\n\x10kPlayerInboxFull\x10\xcf\xe2\x01\x12%\n\x1fkPlayerInboxIdempotencyConflict\x10\xd0\xe2\x01\x12\x1c\n\x16kPlayerInboxStaleOwner\x10\xd1\xe2\x01\x12\x1f\n\x19kPlayerInboxEpochRequired\x10\xd2\xe2\x01\x12\x1c\n\x16kPlayerInboxEpochAhead\x10\xd3\xe2\x01\x12\x1e\n\x18kPlayerInboxItemNotFound\x10\xd4\xe2\x01\x12#\n\x1dkPlayerInboxItemStateConflict\x10\xd5\xe2\x01\x12\"\n\x1ckPlayerInboxStoreUnavailable\x10\xd6\xe2\x01\x12\x1d\n\x17kPlayerInboxRoleRemoved\x10\xd7\xe2\x01\x42$\n\x0e\x63om.game.tableZ\x12generated/pb/tableb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,5 +33,5 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\n\016com.game.tableZ\022generated/pb/table'
   _globals['_PLAYER_INBOX_ERROR']._serialized_start=37
-  _globals['_PLAYER_INBOX_ERROR']._serialized_end=575
+  _globals['_PLAYER_INBOX_ERROR']._serialized_end=606
 # @@protoc_insertion_point(module_scope)

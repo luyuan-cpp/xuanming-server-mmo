@@ -4,6 +4,7 @@
 // 不碰 ECS、不读表管理器、不取时钟,供 player_appearance.cpp 与单测共用。
 
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -416,6 +417,44 @@ namespace player_appearance
 	inline constexpr uint64_t kCosmeticGiftPetDiamondPrice = 120ULL;
 	inline constexpr uint64_t kCosmeticGiftSkillVfxDiamondPrice = 180ULL;
 	inline constexpr uint64_t kCosmeticGiftShowcaseDiamondPrice = 80ULL;
+
+	// ── 好友赠礼发件箱(docs/design/fair-monetization-v2-asset-seams.md §2.3) ──
+	// 送礼方:灵石已扣、还没被受赠方收件箱收下的赠礼最多这么多笔。满了拒新单(先把在途的投完),不再多扣。
+	inline constexpr int kCosmeticGiftMaxPendingDeliveries = 5;
+	// 受赠方:还没被送礼方收件箱收下的退回最多这么多笔。满了入账执行器在任何改动之前延后,等退回投出去再接着收。
+	inline constexpr int kCosmeticGiftMaxPendingRefunds = 32;
+	// 一次投递发出去之后这么久没有回调,按结局未知处理(不退款),退避后重投。
+	inline constexpr uint64_t kCosmeticGiftDispatchTimeoutMs = 30'000ULL;
+	// 收件箱只收签发时刻在 7 天之内的新请求。投递注入点回「这一次签发已过期」时,签发还不满这么久就不采信:
+	// 那只可能是结局映射写错或两边时钟差得离谱,按结局未知处理,不据此退款、也不重新签发。
+	inline constexpr uint64_t kCosmeticGiftIssueExpiryMinAgeMs = 24ULL * 3'600ULL * 1000ULL;
+
+	inline bool IsCosmeticGiftIssueExpiryPlausible(uint64_t issuedAtMs, uint64_t nowMs)
+	{
+		return nowMs >= issuedAtMs && nowMs - issuedAtMs >= kCosmeticGiftIssueExpiryMinAgeMs;
+	}
+
+	// 赠礼投递没有结局时的有界指数退避:2s, 4s, 8s, 16s, 32s, 之后 60s 封顶。没有次数上限:
+	// 记录在存档里,不投到有结局不删。
+	inline uint64_t CosmeticGiftDispatchRetryDelayMs(uint32_t attempt)
+	{
+		if (attempt <= 1)
+		{
+			return 2'000;
+		}
+		if (attempt >= 6)
+		{
+			return 60'000;
+		}
+		return 2'000ULL << (attempt - 1);
+	}
+
+	// 退避时刻的饱和加法:时刻取到 uint64 上限附近(单测用最大时刻催到期)也不回绕成一个很小的值。
+	inline uint64_t SaturatingAddMs(uint64_t nowMs, uint64_t delayMs)
+	{
+		constexpr uint64_t kMaxMs = std::numeric_limits<uint64_t>::max();
+		return nowMs > kMaxMs - delayMs ? kMaxMs : nowMs + delayMs;
+	}
 
 	// 灵宠幻化物种适配：targetPetTableId == 0 表示通用，所有灵宠均可幻化。
 	inline bool IsPetSpeciesCompatible(uint32_t targetPetTableId, uint32_t petTableId)

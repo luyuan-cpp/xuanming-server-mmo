@@ -52,6 +52,14 @@ struct PlayerStoreSaveResult
 // 本二进制改了一行里自己认识的字段,整行重写时不会把不认识的那部分抹掉(混版本设计 §4.2)。
 // 更新版本才有的行不播种、不比脏、不写,库里那一行原样留着。
 //
+// 发出去却没确认提交的存盘可能晚到(规格 §3.1、§9 第 12 条)。go/db 判存盘只看代次、持有者、序号,本实例同代次重新认领之后
+// 前两项和原来一样:认领之前发出、当时没提交的请求,更早的一次发送如果还卡在路上,晚到时序号比库里大就会被判提交,
+// 和新实体的行拼在一起。所以这里按玩家记下「发出去了、还没等到 COMMITTED / EQUAL 的最大序号」(unconfirmedSaveSeq),
+// 认领时作为 save_seq_floor 带给 go/db,由它在认领的事务里把写权行的序号抬到不低于这个值,晚到的只会是 EQUAL 或 OLDER_SEQ。
+// 这张表不跟着 Forget 清:它管的正是状态被回收之后才晚到的请求。本进程重启后实例标识换了,旧请求过不了持有者那一关,不用记。
+// 前提:本进程用这个实例标识发 SavePlayer 的只有这一个状态机(PlayerLifecycleSystem::PlayerStore,一个进程一个)。
+// 绕开它另发存盘,或者同一个实例标识下再建一个状态机,那边发出的序号不在这张表里,认领带出去的下限就盖不住。
+//
 // 传输、定时器、发号都是注入的,单测用假实现。单线程语义:所有入口都在 scene 逻辑线程上。
 // 回包与定时器只借用实例身份。持久任务由所属 Scene loop 持有，排空前仍处理真实回包。
 class PlayerStoreClient
@@ -168,11 +176,14 @@ public:
     // 发一笔不带状态的空行释放:实体已经没了(也没有播种状态)时用,比如会话结束凭证。storage_id 发 0,
     // 由 go/db 查落点。不重试:结果未知就算没释放,调用方的下一次请求会再来。done 恰好调用一次,ok=false 是结果未知。
     // 在途期间 HasUnsettled 为真:它提交时会把 released 置 1,不能和本节点的下一次认领交错。
+    // 这名玩家已有没落定的存盘或释放(HasUnsettled 为真)时不发,同步以 ok=false 回调:同一玩家至多一笔在途。
+    // 发出去却没确认提交的那一笔之后还可能落库:它的序号记进 unconfirmedSaveSeq,下一次认领带给 go/db 作废(类注释)。
     using ReleaseDone = std::function<void(bool ok, playerstore::SavePlayerResult result)>;
     void ReleaseDetached(Guid playerId, uint64_t ownerEpoch, uint32_t schemaGen, ReleaseDone done);
 
     // 认领写权并读出存档(规格 §3)。已有在途的不重发,完成时调用方用最新的待入场上下文。
-    // 存盘未落定时先等它落定:同代次销毁重载时,晚到的那一笔会让库和内存分叉。结果未知就重试,认领是幂等的。
+    // 存盘未落定时先等它落定,每次重试之前也一样:同代次销毁重载时,晚到的那一笔会让库和内存分叉。结果未知就重试,认领是幂等的。
+    // 落定只说明本进程不再等它;发出去却没确认提交的,每次发送都把最大序号作为 save_seq_floor 带上(类注释)。
     void RequestClaim(Guid playerId);
 
     // 这次认领还没有结果(含等待存盘落定)。
@@ -304,6 +315,16 @@ private:
     void ScheduleClaimRetry(Guid playerId, Claim &claim);
     void FinishClaim(Guid playerId, const playerstore::LoadAndClaimResponse *response);
 
+    // 一次已接纳的发送有了回包。不是 COMMITTED / EQUAL 的先记下这一笔;再按回包说明的写权行序号清记录:提交了是这一笔的序号,
+    // 被拒时是应答带回的 row_save_seq。要在处理回包之前调:处理里会回调,回调里可能立刻发起认领。
+    void UpdateUnconfirmedSaveSeqOnReply(Guid playerId, uint64_t saveSeq, const playerstore::SavePlayerResponse &response);
+    // saveSeq 发出去了,没等到 COMMITTED / EQUAL。
+    void NoteUnconfirmedSaveSeq(Guid playerId, uint64_t saveSeq);
+    // 写权行的序号已经到过 rowSaveSeq:不大于它的记录不用再留。应答没读到写权行时带 0,记录的序号都比它大,不清。
+    void ClearUnconfirmedSaveSeqThrough(Guid playerId, uint64_t rowSaveSeq);
+    // 这名玩家发出去、还没确认提交的最大存盘序号;没有是 0。
+    [[nodiscard]] uint64_t UnconfirmedSaveSeq(Guid playerId) const;
+
     struct Lifetime
     {
         std::optional<std::reference_wrapper<PlayerStoreClient>> owner;
@@ -319,7 +340,16 @@ private:
     uint64_t auditNotWrittenCount{0};
     // 认领到本二进制不认识的内容(行里的未知顶层字段、更新版本才有的行)的次数,只给日志节流用。
     uint64_t carriedClaimCount{0};
+    // 认领带了存盘序号下限的次数、带了而 go/db 没按它抬序号的次数,只给日志节流用。
+    uint64_t claimSaveSeqFloorCount{0};
+    uint64_t claimSaveSeqFloorIgnoredCount{0};
     std::unordered_map<Guid, State> states;
+    // 按玩家记本实例发出去、还没等到 COMMITTED / EQUAL 的最大存盘序号(类注释),认领时作为 save_seq_floor 带出去。
+    // 记:一次发送被接纳了,没有回音,或者回的不是 COMMITTED / EQUAL。清只有一条依据:回包说明写权行的序号到过 R
+    // (这一笔确认提交、拒绝应答带回的 row_save_seq、认领应答里的 save_seq),写权行的序号只升不降,不大于 R 的请求再也提交不了。
+    // 平时是空的;留下的是结果未知或被拒、写权行还没越过它的玩家,条数不超过本进程见过的玩家数。
+    std::unordered_map<Guid, uint64_t> unconfirmedSaveSeq;
+    // 在途的空行释放。只记有没有:ReleaseDetached 保证同一玩家至多一笔在途。
     std::unordered_set<Guid> detachedInFlight;
     std::unordered_map<Guid, Claim> claims;
     std::unordered_map<Guid, std::vector<std::function<void()>>> settledWaiters;

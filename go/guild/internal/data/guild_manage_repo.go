@@ -2143,12 +2143,13 @@ func (r *GuildRepo) ReviewApplication(ctx context.Context, guildID, actorID, app
 //     域内没有任何语句经这三个二级索引加锁;唯一可能持有其中之一的是建帮查重对 uk_guild 后继项的 S next-key,
 //     那一方插完 guild 行就只剩 COMMIT、不再等任何锁,所以本事务至多单向等待。
 //
-// 输入约束:now 为服务进程时钟毫秒(> 0,由 logic 传入),用于建状态行与把全体成员在本帮的未决捐献截止时间提前到 now。
+// 输入约束:now 为服务进程时钟毫秒(> 0,由 logic 传入),用于建状态行,以及把全体成员在本帮的未决捐献、本帮在途的
+// 徽记买断的截止时间提前到 now。
 // 错误语义:ErrGuildGone / ErrRankTooLow(仍是本帮成员、但不是帮主)/ ErrNotGuildMember(已不是本帮成员,见 disbandRefusal)/
 // ErrWriteConflict。logic 对旧客户端(expected_guild_id = 0)把 ErrRankTooLow 与 ErrNotGuildMember 都答成
 // kGuildNotLeader,与区分之前一致。
 // 幂等:重放得到 ErrGuildGone。
-// 扩展点:B5(捐献提前截止,已落)、B6a(活动进度,已落)、B6b(历练对局行,已落,接在删进度之后)按表序插在提前截止之后、
+// 扩展点:B5(提前截止,已落:未决捐献;2026-12-05 起加上在途徽记买断,同一趟按 op_id 升序)、B6a(活动进度,已落)、B6b(历练对局行,已落,接在删进度之后)按表序插在提前截止之后、
 // 删帮会行之前(90-consistency X-14 原写"删申请之后、删成员之前",删成员已按上文前移,见交付说明)。
 // 历练对局行只删 STARTED(在途)的,已结算 / 已判过期的历史行留着:理由与"为什么必须删在途行"见 activity_repo.go 的
 // deleteGuildTrialBattles。待入队物品 guild_trial_reward_owed 不删(物品属于玩家,06 §6.14)。
@@ -2192,8 +2193,9 @@ func (r *GuildRepo) DisbandGuild(ctx context.Context, guildID, actorID, now uint
 	return out, nil
 }
 
-// disbandLockedGuild 是解散事务在锁住 guild 行、核完授权之后的全部写:锁全体成员并逐行删成员行 → 申请 → 提前截止捐献 →
-// 活动进度 → 在途历练对局 →(releaseLaunches 时)历练开局原件 → 删 guild 行。锁序与每一步的理由见 DisbandGuild 函数头。
+// disbandLockedGuild 是解散事务在锁住 guild 行、核完授权之后的全部写:锁全体成员并逐行删成员行 → 申请 →
+// 提前截止(未决捐献 + 在途徽记买断)→ 活动进度 → 在途历练对局 →(releaseLaunches 时)历练开局原件 → 删 guild 行。
+// 锁序与每一步的理由见 DisbandGuild 函数头。
 // DisbandGuild 与删角收尾(帮主是帮里最后一个人,role_fence_purge.go)共用这一段。
 //
 // 前置:已持有该帮 guild 行锁;全体成员的状态行都已存在(lockAllMembers 缺行即拒)。
@@ -2223,10 +2225,11 @@ func disbandLockedGuild(ctx context.Context, tx *sql.Tx, guildID, now uint64, re
 	if err := deleteApplicationRows(ctx, tx, append(keys, memberKeys...)); err != nil {
 		return nil, fmt.Errorf("delete applications of disbanded guild %d: %w", guildID, err)
 	}
-	// B5 捐献提前截止。解散后帮会行不在了,这些捐献即便被 scene 扣成功也记不上资金(D2 计 orphan),
-	// 所以更要让它们尽快改发中止。前提(accelerateDonationDeadlines 的候选集完整性):全体成员行在上面锁住
-	// (已删,X 锁持有到提交),捐献预留必须先锁成员行才会插 op 行。
-	if err := accelerateDonationDeadlines(ctx, tx, guildID, memberIDs, now); err != nil {
+	// B5 提前截止:全体成员在本帮的未决捐献,加上本帮在途的徽记买断(r2-guild#3)。解散后帮会行不在了,捐献即便被 scene
+	// 扣成功也记不上资金(D2 计 orphan),买断的真实灵石扣到账也无处置解锁位,所以更要让它们尽快改发中止。
+	// 前提(候选集完整性,见 accelerateDonationDeadlines / accelerateDeadlinesOnDisband):全体成员行在上面锁住(已删,X 锁
+	// 持有到提交),捐献预留必须先锁成员行才会插 op 行;买断预留必须先锁 guild 行,而本事务一直持有它。
+	if err := accelerateDeadlinesOnDisband(ctx, tx, guildID, memberIDs, now); err != nil {
 		return nil, err
 	}
 	// B6a 帮会活动进度(X-14,锁序位置 8 = P):必须排在提前截止(O)之后、删 guild 行之前 —— 放到删申请 / 提前截止前面,

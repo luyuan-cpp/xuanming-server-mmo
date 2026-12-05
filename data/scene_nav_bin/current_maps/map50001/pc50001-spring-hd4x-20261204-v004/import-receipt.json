@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "key": "map50001",
   "sceneId": 50001,
-  "revision": "pc50001-spring-hd4x-20261202-v003",
-  "navPath": "data/scene_nav_bin/current_maps/map50001/pc50001-spring-hd4x-20261202-v003/scene.bin",
-  "springSourceSha256": "82a475dab43eaa001eaaa9ecc9480be9bc14773e18be3c6113b60962bcb7b0d9",
+  "revision": "pc50001-spring-hd4x-20261204-v004",
+  "navPath": "data/scene_nav_bin/current_maps/map50001/pc50001-spring-hd4x-20261204-v004/scene.bin",
+  "springSourceSha256": "3650a8a6ac1eab6611815462f2df2c568f1850b49b0da55aac372bbeaadd0ed2",
   "midAutumnSourceSha256": null,
   "walkmaskPackedSha256": "e3515e33c32abbd85cf60bbb734fc6b7887442c63664d1bb7359eb81f0a9f7ae",
   "navSha256": "4a87639a0948173303a35035482a11620058ad29d8d27a6e42084e6be4f4caba",
@@ -44,6 +44,6 @@
     "probe unity=(142.00,0.00,74.00) server=(74.00,142.00,0.00): ON MESH nearest=(142.00,0.00,74.00) poly=177209364",
     "mask cells checked=98304 mismatches=0",
     "mask connectivity components=1 reachable_cells=24622 cross_component_bridges=0",
-    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\map50001\\pc50001-spring-hd4x-20261202-v003\\scene.bin: 48 tiles"
+    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\map50001\\pc50001-spring-hd4x-20261204-v004\\scene.bin: 48 tiles"
   ]
 }

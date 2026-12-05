@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "key": "luting-ferry",
+  "sceneId": 32,
+  "name": "鹭汀渡",
+  "revision": "luting-ferry-v003-20261204",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/luting-ferry/luting-ferry-v003-20261204/spring/0eaf2cbc2d7585aa38ce216ff5fd44fb7325e6262e61d3a20aac85a7962cd640/",
+  "layoutSha256": "0eaf2cbc2d7585aa38ce216ff5fd44fb7325e6262e61d3a20aac85a7962cd640",
+  "artStatus": "formal_tiles_overview",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "layoutPixels": {
+    "width": 2048,
+    "height": 1280
+  },
+  "layoutDerivation": "padded-runtime-overview-8x5-2048x1280-from-1024-tiles",
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 128.0,
+    "height": 80.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 12.5,
+    "width": 120.0,
+    "height": 67.5
+  },
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 7680,
+    "height": 4320
+  },
+  "referenceWidth": 1920,
+  "referenceHeight": 1080,
+  "cellSize": 0.5,
+  "walkmaskColumns": 256,
+  "walkmaskRows": 160,
+  "walkableCellCount": 13598,
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "spawnWorld": {
+    "x": 7.875,
+    "y": 0.0,
+    "z": 16.5625
+  },
+  "walkmaskSha256": "52857224eb85aa8cbfc05f5db223cc1fa2199cc2421870b878058cc5c1023424",
+  "walkmaskPackedSha256": "53d7cac0b88be7f604950fb3e18b67bd24d15b4c461668c5f8235c4a580a45bf",
+  "navigationSha256": "8260721e2f138a89b0ae1e121288ed028f8267dc0fc00c5a70974e12aedd710b",
+  "navigationPlanPath": "Docs/VerificationEvidence/luting-ferry-v003-20261204/navigation-plan.json",
+  "navigationPlanSha256": "2ad019d3fd2acb486a0dd7c177a850ad8690b6d3bed956769964825d754c8a0d",
+  "navigationStatus": "formal_shared_single_component",
+  "runtimeEngineAcceptance": true,
+  "sourceImageCommit": "89a04c62e4a82bcb4afb48ae0b2d1fcb9615b7c1",
+  "sourceMasterPath": "designs/original-luting-ferry-20261203/v003-20261204/masters/spring.png",
+  "sourceMasterSha256": "5a452c8e851928dca3318d2d77289cd15626e44549763a6fd6e4a7d179bfbb1c",
+  "deliveryManifestSha256": "f20571121c921bf78494ee31542b85903f3ba8ef535e217eff0833eaf5c6c7d2",
+  "remoteLfsReadbackVerified": true
+}

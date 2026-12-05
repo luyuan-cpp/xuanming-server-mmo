@@ -538,8 +538,20 @@ type EnterSceneResponse struct {
 	// 去重重放时回显的是本次请求的值,不是被缓存那次的值。
 	// 0 表示请求没带,或者 scene_manager 是旧版没回显;此时 scene 退回按 player_id 对应答。
 	CorrelationId uint64 `protobuf:"varint,6,opt,name=correlation_id,json=correlationId,proto3" json:"correlation_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// 拒绝应答上的事实声明(docs/design/scene-enter-chain-residuals.md §15):true = scene_manager **本次执行**在拒绝之前
+	// 没有发出过任何落点写(写 location 的会话身份、落点 / 铸造 Lua),也没有推过任何路由 / 重定向。
+	//   - 由 scene_manager 按执行路径置位(每一处写与推之前记下),不按 error_code 推断;
+	//   - false:成功应答;拒绝之前写过或推过(含结果未知、已经回滚的);旧版 scene_manager 不填。读方一律按"可能写过"处理;
+	//   - 落点 Lua 自己回「什么都没改」(换手标记已撤回 / CAS 冲突)不算写过:玩家域句柄不自动重发命令,铸造通道重发之后的
+	//     0 / -1 已翻成"结果未知"另走回滚;
+	//   - 只说本次执行:同一 request_id 的另一次执行、同一玩家的别的请求都不在内,读方自己判断(C++ relocate_confirm 的
+	//     RequestOutcomeUnsettled);去重缓存只存成功应答,重放时恒为 false。
+	//
+	// 读方:scene 节点的改派确认。它为 true、且拒绝码在核过出处的白名单里,才在读不到 Redis 时盲踢、才重发托管改派
+	// (C++ PlayerLifecycleSystem::SmReplyProvesNoPlacementWrite)。
+	RejectedBeforePlacementOrRoute bool `protobuf:"varint,7,opt,name=rejected_before_placement_or_route,json=rejectedBeforePlacementOrRoute,proto3" json:"rejected_before_placement_or_route,omitempty"`
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
 }
 
 func (x *EnterSceneResponse) Reset() {
@@ -612,6 +624,13 @@ func (x *EnterSceneResponse) GetCorrelationId() uint64 {
 		return x.CorrelationId
 	}
 	return 0
+}
+
+func (x *EnterSceneResponse) GetRejectedBeforePlacementOrRoute() bool {
+	if x != nil {
+		return x.RejectedBeforePlacementOrRoute
+	}
+	return false
 }
 
 // Redirect info returned when player needs to switch to a different zone's Gate.
@@ -833,7 +852,7 @@ const file_proto_scene_manager_scene_manager_service_proto_rawDesc = "" +
 	"\x10hosted_placement\x18\x0e \x01(\bR\x0fhostedPlacement\x12\x1e\n" +
 	"\n" +
 	"evacuation\x18\x0f \x01(\bR\n" +
-	"evacuation\"\x98\x02\n" +
+	"evacuation\"\xe4\x02\n" +
 	"\x12EnterSceneResponse\x12\x1d\n" +
 	"\n" +
 	"error_code\x18\x01 \x01(\rR\terrorCode\x12#\n" +
@@ -841,7 +860,8 @@ const file_proto_scene_manager_scene_manager_service_proto_rawDesc = "" +
 	"\bredirect\x18\x03 \x01(\v2!.scene_manager.RedirectToGateInfoR\bredirect\x12\x1b\n" +
 	"\tplayer_id\x18\x04 \x01(\x04R\bplayerId\x12;\n" +
 	"\x1aowner_epoch_after_rollback\x18\x05 \x01(\x04R\x17ownerEpochAfterRollback\x12%\n" +
-	"\x0ecorrelation_id\x18\x06 \x01(\x04R\rcorrelationId\"\x86\x02\n" +
+	"\x0ecorrelation_id\x18\x06 \x01(\x04R\rcorrelationId\x12J\n" +
+	"\"rejected_before_placement_or_route\x18\a \x01(\bR\x1erejectedBeforePlacementOrRoute\"\x86\x02\n" +
 	"\x12RedirectToGateInfo\x12$\n" +
 	"\x0etarget_gate_ip\x18\x01 \x01(\tR\ftargetGateIp\x12(\n" +
 	"\x10target_gate_port\x18\x02 \x01(\rR\x0etargetGatePort\x12#\n" +

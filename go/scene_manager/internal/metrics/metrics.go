@@ -534,6 +534,20 @@ var (
 		Help:      "etcd re-checks made while deciding whether a player's holding scene process was replaced by a new process reusing its node id, by result.",
 	}, []string{"zone_id", "result"})
 
+	// ownZoneGoneRecheckTotal:本 zone 判死接管(scope=node)/ 判整区下线(scope=zone)/ 世界频道死节点改派
+	// (scope=channel_owner)放行之前向 etcd 做的线性一致复核(internal/logic/own_zone_gone_recheck.go、
+	// world_channel_owner_gone.go)。只有镜像、屏障、负载集都已放行时才读,所以总量很小。
+	// result 取值见 OwnZoneGoneRecheck* 常量:absent 在节点崩溃后约等于名下回来的玩家数(channel_owner 约等于它名下
+	// 被搬走的频道数);present 非 0 = 存活视图滞后(看到了节点消失、没看到它重新注册。node / zone 是本副本的镜像,
+	// channel_owner 是领导者写的负载集),这些请求在修复前会接管一个活着的持有者、或把一个活节点上的频道搬走;
+	// error 持续非 0 = etcd 读不到,或本 zone 的注册表里有一条解析不了 / zone 不符的值(整份读按出错处理):死节点名下的
+	// 玩家一直被可重试地拒绝,它的频道也搬不走(告警 SceneManagerRegistryRecheckFailing,与另外两个复核计数一起看)。
+	ownZoneGoneRecheckTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Subsystem: subsystem,
+		Name:      "own_zone_gone_recheck_total",
+		Help:      "etcd re-checks made before treating a holder node (scope=node), the whole zone (scope=zone) or the owner of a world channel (scope=channel_owner) of this replica's own zone as gone from the registry, by result (absent|present|error).",
+	}, []string{"zone_id", "scope", "result"})
+
 	// deadNodeReconcilePending 是本 zone 还没收完的死节点收尾任务数(Redis 任务表 scene_manager:dead_node_reconcile:{ctl:<z>},
 	// 含屏障未过的与有成员没结论、等下一拍重试的),只由本 zone 的领导者发布,降级的副本把自己发过的 zone 写回 0。
 	// 它应该在一个屏障时长内回到 0;长期不为 0 = 收尾链路卡住了,看 dead_node_reconcile_total 的 retry / abandoned。
@@ -802,6 +816,7 @@ func register() {
 			ownershipReadUnknownTotal,
 			enterSceneOwnerDeadTakeoverTotal, enterSceneOwnerReplacedTakeoverTotal, enterSceneHandoffAdmittedTotal,
 			ownerReplacedRecheckTotal,
+			ownZoneGoneRecheckTotal,
 			homeZoneLookupTotal,
 			nodeDetachDeferredTotal,
 			worldChannelDirectoryPublishTotal,
@@ -815,6 +830,7 @@ func register() {
 			sceneRegistrationTotal,
 			sceneTeardownJobsTotal, sceneTeardownOldestPendingSeconds,
 			nodeViewHolding, nodeViewReleasedTotal, // node_view.go
+			leaderCandidacySuspended, leaderCandidacyWithdrawalsTotal, // leader_candidacy.go
 			etcdRevisionRegressionsTotal, // node_holder.go
 			gateRedirectExcludedTotal, gateRedirectFallbackTotal,
 			foreignZoneRegistryReadsTotal, foreignZoneSkipsTotal,
@@ -1128,6 +1144,47 @@ const (
 func ObserveOwnerReplacedRecheck(zoneID uint32, result string) {
 	register()
 	ownerReplacedRecheckTotal.WithLabelValues(strconv.FormatUint(uint64(zoneID), 10), result).Inc()
+}
+
+// own_zone_gone_recheck_total 的 scope 与 result 标签取值。**必须是常量**:它们直接变成 Prometheus label。
+const (
+	OwnZoneGoneRecheckScopeNode = "node"
+	OwnZoneGoneRecheckScopeZone = "zone"
+	// OwnZoneGoneRecheckScopeChannelOwner:把世界频道按「属主已死」处理(搬走,或排空收尾时直接拆)之前,
+	// 对老属主的复核(internal/logic/world_channel_owner_gone.go)。
+	OwnZoneGoneRecheckScopeChannelOwner = "channel_owner"
+
+	OwnZoneGoneRecheckAbsent  = "absent"
+	OwnZoneGoneRecheckPresent = "present"
+	OwnZoneGoneRecheckError   = "error"
+)
+
+// ownZoneGoneRecheckScopes / ownZoneGoneRecheckResults 列出两个标签的全部取值,只给 PrimeOwnZoneGoneRecheck 预建序列用。
+// 新增取值时两处一起加。
+var (
+	ownZoneGoneRecheckScopes  = []string{OwnZoneGoneRecheckScopeNode, OwnZoneGoneRecheckScopeZone, OwnZoneGoneRecheckScopeChannelOwner}
+	ownZoneGoneRecheckResults = []string{OwnZoneGoneRecheckAbsent, OwnZoneGoneRecheckPresent, OwnZoneGoneRecheckError}
+)
+
+// ObserveOwnZoneGoneRecheck 记一次本 zone 判死 / 判整区下线放行前的 etcd 复核结果,
+// scope 与 result 取 OwnZoneGoneRecheck* 常量。
+func ObserveOwnZoneGoneRecheck(zoneID uint32, scope, result string) {
+	register()
+	ownZoneGoneRecheckTotal.WithLabelValues(strconv.FormatUint(uint64(zoneID), 10), scope, result).Inc()
+}
+
+// PrimeOwnZoneGoneRecheck 给本 zone 预建 own_zone_gone_recheck_total 的全部 scope × result 序列(值为 0),
+// 进程启动时调一次(scene_manager_service.go)。increase() 看不到序列从「不存在」到 1 的第一次跳变
+// (理由同 ObserveNodeDetachDeferred),而 present 一个进程往往只出现一两次:不预建的话,
+// 告警 SceneManagerRegistryViewStale 会漏掉第一次。
+func PrimeOwnZoneGoneRecheck(zoneID uint32) {
+	register()
+	zoneStr := strconv.FormatUint(uint64(zoneID), 10)
+	for _, scope := range ownZoneGoneRecheckScopes {
+		for _, result := range ownZoneGoneRecheckResults {
+			ownZoneGoneRecheckTotal.WithLabelValues(zoneStr, scope, result).Add(0)
+		}
+	}
 }
 
 // ObserveReentryBarrierBlocked 记一次被再入屏障挡下的所有权变更尝试。

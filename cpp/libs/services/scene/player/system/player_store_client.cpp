@@ -20,6 +20,7 @@
 #include "grpc_client/player_store/player_store_grpc_client.h"
 #include "modules/audit/audit_outbox_stats.h"
 #include "node/system/node/muduo_grpc_channel_slot.h"
+#include "player/system/player_store_claim_stats.h"
 #include "player/system/save_timing_stats.h"
 #include "proto/common/base/common.pb.h"
 #include "proto/common/base/node.pb.h"
@@ -43,6 +44,9 @@ namespace
     // 认领到本二进制不认识的内容(行里的未知顶层字段、更新版本才有的行):全进程第一次和此后每这么多次打一条。
     // 新旧版本混跑的窗口里每次进场都会遇到,逐条打会刷屏。
     constexpr uint64_t kCarriedClaimLogEveryN = 1000;
+    // 认领带了存盘序号下限、带了而 go/db 没按它抬序号:各自全进程第一次和此后每这么多次打一条。
+    // 平时不出现;一个节点被误判死、玩家成批回来,或者 go/db 比 scene 旧时会连着出现,逐条打会刷屏。
+    constexpr uint64_t kClaimSaveSeqFloorLogEveryN = 1000;
 
     template<class Reply>
     struct AttemptResult
@@ -468,13 +472,20 @@ boost::cobalt::task<void> PlayerStoreClient::RunSaveAttempt(std::weak_ptr<Lifeti
     const auto it = owner->states.find(playerId);
     if (it == owner->states.end() || !it->second.inflight || it->second.attemptGen != attemptGen) co_return;
     auto& state = it->second;
+    const uint64_t saveSeq = state.inflight->request.save_seq();
     if (!outcome->reply)
     {
         // 已接纳但结局未知，可能已经提交。未接纳没有这次写入。
-        if (outcome->accepted) state.uncertain |= state.inflight->sentKinds;
+        if (outcome->accepted)
+        {
+            state.uncertain |= state.inflight->sentKinds;
+            // 这一次发送之后还可能落库,哪怕重试先拿到了「被拒」:记下序号,下一次认领带给 go/db 作废(头文件类注释)。
+            owner->NoteUnconfirmedSaveSeq(playerId, saveSeq);
+        }
         owner->ScheduleRetry(playerId, state);
         co_return;
     }
+    owner->UpdateUnconfirmedSaveSeqOnReply(playerId, saveSeq, *outcome->reply);
     owner->HandleSaveResponse(playerId, state, *outcome->reply);
 }
 
@@ -704,6 +715,13 @@ void PlayerStoreClient::NotifySettled(Guid playerId)
 
 void PlayerStoreClient::ReleaseDetached(Guid playerId, uint64_t ownerEpoch, uint32_t schemaGen, ReleaseDone done)
 {
+    // 同一玩家还有没落定的存盘或释放就不发(头文件注释):释放先落库会让晚到的那笔存盘被拒、丢数据;
+    // 两笔释放并发时先回来的那笔会清掉 detachedInFlight 的标记,认领就不再等还在途的另一笔。
+    if (HasUnsettled(playerId))
+    {
+        done(false, playerstore::SAVE_PLAYER_RESULT_UNSPECIFIED);
+        return;
+    }
     const std::optional<uint64_t> saveSeq = options.nextSeq(playerId);
     if (!saveSeq)
     {
@@ -719,19 +737,73 @@ void PlayerStoreClient::ReleaseDetached(Guid playerId, uint64_t ownerEpoch, uint
     request.set_release(true);
     detachedInFlight.insert(playerId);
     const std::weak_ptr<Lifetime> original = lifetime;
-    auto complete = [original, playerId, done = std::move(done)](bool ok, const playerstore::SavePlayerResponse* response)
+    // accepted 为假 = 没发出去(此刻没有可用节点),go/db 那边没有这一笔。
+    auto complete = [original, playerId, releaseSeq = *saveSeq, done = std::move(done)](bool accepted, bool ok, const playerstore::SavePlayerResponse* response)
     {
         auto* owner = ResolveOwner(original);
         if (owner == nullptr) return;
         owner->detachedInFlight.erase(playerId);
-        done(ok && response != nullptr, response != nullptr ? response->result() : playerstore::SAVE_PLAYER_RESULT_UNSPECIFIED);
+        // 先记账再回调:下面的回调和落定通知都可能立刻发起认领。这一笔不重试,发出去却没有回音的话之后还可能落库、
+        // 把 released 置 1:记下序号,下一次认领带给 go/db 作废(头文件类注释)。
+        const bool replied = ok && response != nullptr;
+        if (replied)
+        {
+            owner->UpdateUnconfirmedSaveSeqOnReply(playerId, releaseSeq, *response);
+        }
+        else if (accepted)
+        {
+            owner->NoteUnconfirmedSaveSeq(playerId, releaseSeq);
+        }
+        done(replied, response != nullptr ? response->result() : playerstore::SAVE_PLAYER_RESULT_UNSPECIFIED);
         owner = ResolveOwner(original);
         if (owner != nullptr && !owner->HasUnsettled(playerId))
         {
             owner->NotifySettled(playerId);
         }
     };
-    if (!options.send(request, complete)) complete(false, nullptr);
+    const bool accepted = options.send(request, [complete](bool ok, const playerstore::SavePlayerResponse* response)
+    {
+        complete(/*accepted=*/true, ok, response);
+    });
+    if (!accepted) complete(/*accepted=*/false, /*ok=*/false, nullptr);
+}
+
+void PlayerStoreClient::UpdateUnconfirmedSaveSeqOnReply(Guid playerId, uint64_t saveSeq, const playerstore::SavePlayerResponse &response)
+{
+    const bool committed =
+        response.result() == playerstore::SAVE_PLAYER_COMMITTED || response.result() == playerstore::SAVE_PLAYER_EQUAL;
+    if (!committed)
+    {
+        // 回了话但没提交。这一次发送到此为止,仍然记下:同一笔请求更早的一次发送可能还在路上(那一次没有回音时已经记过,
+        // 这里取大不变);传输层如果替我们重发过,还在路上的也是这个序号。
+        NoteUnconfirmedSaveSeq(playerId, saveSeq);
+    }
+    // 回包说明写权行到过哪个序号:提交了就是这一笔的序号;被拒时是应答带回的写权行序号(go/db 锁着写权行读到的已提交值;
+    // 没读到写权行就拒的带 0:没有写权行的 NO_OWNER,进事务前就拒的 INVALID、TOO_LARGE 与按行种类判的 SCHEMA_TOO_NEW)。
+    // 写权行的序号只升不降,不大于它的请求(这一笔也在内)再也提交不了。
+    ClearUnconfirmedSaveSeqThrough(playerId, committed ? saveSeq : response.row_save_seq());
+}
+
+void PlayerStoreClient::NoteUnconfirmedSaveSeq(Guid playerId, uint64_t saveSeq)
+{
+    uint64_t &noted = unconfirmedSaveSeq[playerId];
+    noted = std::max(noted, saveSeq);
+}
+
+void PlayerStoreClient::ClearUnconfirmedSaveSeqThrough(Guid playerId, uint64_t rowSaveSeq)
+{
+    // 写权行的序号只升不降(存盘要求更大的序号才提交,认领取大):它到过 rowSaveSeq,不大于它的请求就再也提交不了。
+    const auto noted = unconfirmedSaveSeq.find(playerId);
+    if (noted != unconfirmedSaveSeq.end() && noted->second <= rowSaveSeq)
+    {
+        unconfirmedSaveSeq.erase(noted);
+    }
+}
+
+uint64_t PlayerStoreClient::UnconfirmedSaveSeq(Guid playerId) const
+{
+    const auto noted = unconfirmedSaveSeq.find(playerId);
+    return noted == unconfirmedSaveSeq.end() ? 0 : noted->second;
 }
 
 double PlayerStoreClient::Jittered(double delaySec) const
@@ -775,11 +847,33 @@ void PlayerStoreClient::StartClaim(Guid playerId, Claim &claim)
 void PlayerStoreClient::AttemptClaim(Guid playerId, Claim &claim)
 {
     if (!SceneTaskScope::IsDurableAccepting()) return;
+    // 每次发送之前都要求这名玩家没有未落定的存盘,重试也一样(第一次 RequestClaim 等过)。认领带着存盘序号下限:
+    // 一笔还在重试的存盘如果已经记了序号,认领把写权行抬到它,那笔的重试就会收到 EQUAL、被当成提交了而实际没写。
+    // 调用方今天不会在载入期间发存盘或空行释放,这里不把它押在调用方身上:等落定了由 NotifySettled 重新开始。
+    if (HasUnsettled(playerId))
+    {
+        claim.waitingForSettle = true;
+        return;
+    }
     auto request = options.claimRequest(playerId);
     if (!request)
     {
         FinishClaim(playerId, nullptr);
         return;
+    }
+    // 本实例为这名玩家发出去、还没确认提交的存盘:让 go/db 在认领的事务里把写权行的序号抬到不低于它,晚到的就落不了地
+    // (头文件类注释)。每次发送都重新取。此刻这名玩家没有未落定的存盘(上面刚核过),这个值盖住了已经有结局的全部请求。
+    // 认领在途期间调用方不再为他发存盘或空行释放;万一发了,回包那里(RunClaimAttempt)会发现并重新认领。
+    if (const uint64_t saveSeqFloor = UnconfirmedSaveSeq(playerId); saveSeqFloor != 0)
+    {
+        request->set_save_seq_floor(saveSeqFloor);
+        player_store_claim_stats::IncSaveSeqFloorCarried();
+        if (claimSaveSeqFloorCount++ % kClaimSaveSeqFloorLogEveryN == 0)
+        {
+            LOG_INFO << "[player_store] claim of player " << playerId << " carries save_seq_floor " << saveSeqFloor
+                     << ": an earlier save of this instance was sent but never confirmed as committed, the claim voids it (total="
+                     << claimSaveSeqFloorCount << ", metric=player_store_claim_save_seq_floor)";
+        }
     }
     const uint64_t attemptGen = ++claim.attemptGen;
     (void)SceneTaskScope::TryStartDurable(
@@ -811,10 +905,37 @@ boost::cobalt::task<void> PlayerStoreClient::RunClaimAttempt(std::weak_ptr<Lifet
         owner->ScheduleClaimRetry(playerId, it->second);
         co_return;
     }
+    // 应答带着写权行此刻的序号:认领成功时是按下限抬过之后的值,被拒时是库里原来的值(没读到写权行就拒的带 0)。
+    // 写权行到过它,不大于它的旧请求再到 go/db 只会是 EQUAL 或 OLDER_SEQ,记录可以清。
+    owner->ClearUnconfirmedSaveSeqThrough(playerId, response->save_seq());
     if (response->result() != playerstore::LOAD_AND_CLAIM_CLAIMED)
     {
         owner->FinishClaim(playerId, &*response);
         co_return;
+    }
+
+    if (const uint64_t unconfirmed = owner->UnconfirmedSaveSeq(playerId); unconfirmed != 0)
+    {
+        // 认领成功了,还有记录没被盖住。
+        if (response->save_seq() >= request.save_seq_floor())
+        {
+            // 这次带的下限 go/db 照办了,多出来的是这次发送之后才记下的:不用这次的结果建实体,带着新的下限再认领一次
+            // (认领幂等,预算照旧)。调用方今天不会在载入期间发存盘,这里只是不把这条不变量押在调用方身上。
+            LOG_WARN << "[player_store] claim of player " << playerId << " landed before an unconfirmed save of this instance was recorded"
+                     << " (save_seq " << unconfirmed << " above the claimed " << response->save_seq() << "); claiming again with the larger floor";
+            owner->ScheduleClaimRetry(playerId, it->second);
+            co_return;
+        }
+        // go/db 没按下限抬序号:它比 scene 旧,不认识 save_seq_floor(发布顺序应当是 go/db 先)。和没有这个字段时一样照常进场,
+        // 记录留着,下一次认领再带。计数导出到 /metrics,告警 ScenePlayerStoreClaimFloorIgnored(deploy/k8s/player-store-alerts.yaml)。
+        player_store_claim_stats::IncSaveSeqFloorIgnored();
+        if (owner->claimSaveSeqFloorIgnoredCount++ % kClaimSaveSeqFloorLogEveryN == 0)
+        {
+            LOG_ERROR << "[player_store] claim of player " << playerId << " asked for save_seq_floor " << request.save_seq_floor()
+                      << " but the store answered save_seq " << response->save_seq()
+                      << " (store older than scene?); an earlier unconfirmed save of this instance may still land (total="
+                      << owner->claimSaveSeqFloorIgnoredCount << ", metric=player_store_claim_save_seq_floor_ignored)";
+        }
     }
 
     player_store_rows::KindBytes confirmed;
@@ -874,8 +995,9 @@ void PlayerStoreClient::ScheduleClaimRetry(Guid playerId, Claim &claim)
 {
     if (Now() >= claim.deadline)
     {
-        LOG_ERROR << "[player_store] claim of player " << playerId << " has no definite result after " << claim.failedAttempts + 1
-                  << " attempt(s); giving up this entry (metric=player_store_claim_budget_exhausted)";
+        LOG_ERROR << "[player_store] claim of player " << playerId << " has no usable result after " << claim.failedAttempts + 1
+                  << " attempt(s) (outcome unknown, or its save_seq_floor missed a save recorded while it was in flight);"
+                  << " giving up this entry (metric=player_store_claim_budget_exhausted)";
         FinishClaim(playerId, nullptr);
         return;
     }

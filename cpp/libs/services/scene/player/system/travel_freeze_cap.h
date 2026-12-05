@@ -29,10 +29,14 @@
 //   kDispatchWindow 35 + kReplyBudget 30 + kVerifyMargin 5 ≤ kFreezeCap 70:窗口内发出的 EnterScene,它的应答
 //       看门狗 + 一次原子取证核实一定在上限之前做完,只有"归属确实核实不了"时才轮到上限;
 //   kFreezeCap 70 + 扫描周期 kSweepInterval 1 = 71 < 客户端预算 kClientAcceptedHandoffBudget 75:服务端最迟 71s
-//       给出结论(解冻 + tip,或 tip + 踢线 34),客户端遮罩还没超时。
+//       给出结论(tip + 踢线 34;有未落定的存盘时等它落定),客户端遮罩还没超时。
 //
 // ── 骨架的第一刀:handoff 标记的 SET 发没发出去(IsHandoffMarkSent)──
-//   没发出 → 不可能已被放行(不变量 I0),解冻 + 失败 tip(AbortTravelHandoff);
+//   到冻结上限时两边都**不解冻**,都是 tip + 踢线 34 + 不存盘销毁,有未落定的存盘就等它落定、下一拍再判:
+//   没发出 → 不可能已被放行(不变量 I0),但交接资格的撤销没有确认,解冻之后迟到的发布仍可能写出标记;冻结期间改不了数据,
+//            存盘落定之后盘上就是冻结那一刻的状态,所以按不存盘销毁收口(ExpireTravelFreeze 的 kDestroyMarkNeverSent 分支)。
+//            冻结上限之前的存盘看门狗(30s)与 set_mark 阶段的晚发闸仍走 AbortTravelHandoff:先撤销交接资格
+//            (kRevokeFenceLua),Redis 回 1 才解冻;撤销一直确认不了的,就留到这里按不存盘销毁收口。
 //   已发出 → 归属可能已交出去,本文件的处置**永不解冻**:tip + 踢线 34 + 不存盘销毁(ConcludeHandoffAfterMarkSent)。
 //   SET 发出后的解冻只有 ResolveTravelOutcome 的两类正向证据(GO-2 判定表 B4 / B5,cross-zone-scene-travel.md §12.8):
 //   在同一段原子脚本里删掉本次交接这一族标记之后读到 owner_epoch 未变;或读到本次标记原文的回滚回执、且其余交叉校验
@@ -66,8 +70,8 @@ namespace travel_freeze_cap
 	// 一次核实往返(ResolveTravelOutcome 的原子取证 EVAL:删本族标记 + 读 owner_epoch / location)的余量。
 	inline constexpr std::chrono::seconds kVerifyMargin{5};
 
-	// 冻结硬上限(从 StartTravelHandoff 冻结那一刻起,按单调时钟)。到期不再等 Redis:标记没发出 → 解冻 + tip;
-	// 已发出 → tip + 踢线 34 + 不存盘销毁。
+	// 冻结硬上限(从 StartTravelHandoff 冻结那一刻起,按单调时钟)。到期不再等 Redis:标记发没发出都是
+	// tip + 踢线 34 + 不存盘销毁(有未落定的存盘时等它落定),见上面「骨架的第一刀」。
 	inline constexpr std::chrono::seconds kFreezeCap{70};
 
 	// 晚发闸:冻结超过这么久就不再发出任何 handoff SET / EnterScene。保证窗口内发出的请求,其应答看门狗 +
@@ -99,11 +103,12 @@ namespace travel_freeze_cap
 				  "服务端最迟出结论的时刻必须早于客户端遮罩超时(同步改 CityTravelRequest.AcceptedHandoffBudgetSeconds)");
 
 	// 到上限时怎么处置。底层类型 uint8_t 数的是处置种类数(现 3 种)。纯内存使用,不进协议、不落库。
+	// 2026-12-05 改名:原 kUnfreeze / kDestroy。那一支早已不解冻(资格撤销没确认不能解冻),名字跟着改成它实际做的事。
 	enum class FreezeCapAction : uint8_t
 	{
-		kNone,     // 还没到上限
-		kUnfreeze, // 到上限且 handoff 标记从没发出:AbortTravelHandoff(解冻 + 失败 tip)
-		kDestroy,  // 到上限且标记已发出:ConcludeHandoffAfterMarkSent(tip + 踢线 34 + 不存盘销毁)
+		kNone,                  // 还没到上限
+		kDestroyMarkNeverSent,  // 到上限且 handoff 标记从没发出:tip + 踢线 34 + 不存盘销毁(有未落定的存盘先等它落定)
+		kConcludeAfterMarkSent, // 到上限且标记已发出:ConcludeHandoffAfterMarkSent(tip + 踢线 34 + 不存盘销毁)
 
 		kCount
 	};
@@ -113,8 +118,8 @@ namespace travel_freeze_cap
 	// 只给日志用的名字,与枚举一一对应。数组长度由初始化项推导,漏加 / 多加一行都会被 static_assert 拦下。
 	inline constexpr const char *kFreezeCapActionNames[] = {
 		"none",
-		"unfreeze",
-		"destroy",
+		"destroy_mark_never_sent",
+		"conclude_after_mark_sent",
 	};
 	static_assert(std::size(kFreezeCapActionNames) == kFreezeCapActionCount,
 				  "kFreezeCapActionNames 必须与 FreezeCapAction 一一对应");
@@ -170,14 +175,14 @@ namespace travel_freeze_cap
 		return requestedAtMs != 0;
 	}
 
-	// 冻结了 frozenFor 之后该怎么处置。恰好等于上限即到期。标记已发出后永不解冻。
+	// 冻结了 frozenFor 之后该怎么处置。恰好等于上限即到期。到上限之后都不解冻。
 	constexpr FreezeCapAction DecideFreezeCap(Clock::duration frozenFor, bool markSent)
 	{
 		if (frozenFor < kFreezeCap)
 		{
 			return FreezeCapAction::kNone;
 		}
-		return markSent ? FreezeCapAction::kDestroy : FreezeCapAction::kUnfreeze;
+		return markSent ? FreezeCapAction::kConcludeAfterMarkSent : FreezeCapAction::kDestroyMarkNeverSent;
 	}
 
 	// 晚发窗口是否还开着:开着才允许发出 handoff SET / EnterScene。

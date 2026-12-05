@@ -160,6 +160,24 @@ func ownerChanged(owned *dspb.AccountRoleOwnership, identity *tradepb.TradeRoleI
 		owned.GetOwnerRevision() == identity.GetOwnerRevision() && owned.GetAccount() != identity.GetAccount()
 }
 
+// officialContractOfFormerOwner 报告一张官方合同(kind 1)的买家身份是否已不可逆地不是这名角色现在的主人。
+// state 是目录在 PrepareRoleFreeze 里给的角色现状;调用方已核过合同的买家就是这名角色。
+//
+// 这样的合同对这名角色不会再有任何资产动作:advance 每一步先按合同里的原归属身份核对买家(checkContractIdentities),
+// 对不上就一条腿都不发;owner_revision 只增不减,以后也不会再对上。角色上一次过户时在途的资产指令已被那次的挂起全集拦过,
+// 所以也没有遗留的在途腿(RolePending 这一次仍照常查 trade_asset_op)。因此它不算现主人的挂起合同。
+//
+// 不放这条例外的后果:前主人的一笔订单被渠道拒付时,付款修订把已结案的合同重新打开(applyPaymentRevision),引擎随即按换主
+// 把它转人工;官方合同不能改绑(planRedirect),别的人工动作又要求先改绑,它永远停在人工,现主人的角色从此卖不掉也删不掉
+// (数据覆写审计 r2 第 5 轮)。合同缺原身份、目录的修订号反而更小(请求或副本过时)都不算例外,照常阻塞。
+func officialContractOfFormerOwner(w *tradepb.TradeCommerceWorkflow, state *rfpb.RoleFenceState) bool {
+	identity := w.GetBuyerIdentity()
+	if identity == nil || identity.GetOwnerRevision() == 0 || !accountdirectory.ValidAccount(identity.GetAccount()) {
+		return false
+	}
+	return ownerChanged(&dspb.AccountRoleOwnership{Account: state.GetAccount(), OwnerRevision: state.GetOwnerRevision()}, identity)
+}
+
 // 合同的两方。改绑(redirect)按名字点名,转人工记录也用这两个名字。
 const (
 	partySeller = "seller"
@@ -340,7 +358,8 @@ const maxRolePendingCommerce = 256
 // RolePending 是 trade 的挂起全集,在 PrepareRoleFreeze 的事务里跑,此时已持有副本行锁。
 // 在途资产属于原账号,不能随角色过户给新主;撮合/竞价子单由未终局父合同在同事务派生,故所有资产合同类型均检查,不只人民币寄售。
 //
-// 两条例外,判据一条都不能松:官方退款合同已确定零新增资产腿,商城仍完成原款退款,不阻止后续出售;
+// 三条例外,判据一条都不能松:官方退款合同已确定零新增资产腿,商城仍完成原款退款,不阻止后续出售;
+// 官方合同的买家身份已不可逆地不是这名角色现在的主人时,它对这名角色不会再有资产动作(officialContractOfFormerOwner);
 // 角色寄售自己的 rmb_freezing 只放行令牌等于本 listing、原账号和修订都对得上的那一条。
 func RolePending(ctx context.Context, tx *sql.Tx, state *rfpb.RoleFenceState) (string, error) {
 	blocker, err := rolePendingCommerce(ctx, tx, state)
@@ -360,7 +379,7 @@ func RolePending(ctx context.Context, tx *sql.Tx, state *rfpb.RoleFenceState) (s
 }
 
 func rolePendingCommerce(ctx context.Context, tx *sql.Tx, state *rfpb.RoleFenceState) (string, error) {
-	rows, err := tx.QueryContext(ctx, "SELECT commerce_id,kind,status,workflow_proto FROM trade_commerce WHERE (seller_player_id=? OR buyer_player_id=?) AND (status NOT IN (7,11) OR status IS NULL) ORDER BY commerce_id LIMIT ? FOR UPDATE", state.PlayerId, state.PlayerId, maxRolePendingCommerce+1)
+	rows, err := tx.QueryContext(ctx, "SELECT commerce_id,kind,status,buyer_player_id,workflow_proto FROM trade_commerce WHERE (seller_player_id=? OR buyer_player_id=?) AND (status NOT IN (7,11) OR status IS NULL) ORDER BY commerce_id LIMIT ? FOR UPDATE", state.PlayerId, state.PlayerId, maxRolePendingCommerce+1)
 	if err != nil {
 		return "", err
 	}
@@ -371,17 +390,20 @@ func rolePendingCommerce(ctx context.Context, tx *sql.Tx, state *rfpb.RoleFenceS
 		if count > maxRolePendingCommerce {
 			return roleBlockerTooManyDeals, nil
 		}
-		var id uint64
+		var id, buyer uint64
 		var kind, status uint32
 		var raw []byte
-		if err := rows.Scan(&id, &kind, &status, &raw); err != nil {
+		if err := rows.Scan(&id, &kind, &status, &buyer, &raw); err != nil {
 			return "", err
 		}
 		w := &tradepb.TradeCommerceWorkflow{}
 		if len(raw) > 1<<20 || proto.Unmarshal(raw, w) != nil {
 			return roleBlockerCommerce, nil
 		}
-		if kind == 1 && status == 8 && w.Stage == "official_refund" {
+		if kind == 1 && status == RefundPending && w.Stage == stageOfficialRefund {
+			continue
+		}
+		if kind == 1 && buyer == state.PlayerId && officialContractOfFormerOwner(w, state) {
 			continue
 		}
 		if id != state.FreezeToken || kind != 6 || status != 3 || w.Rmb == nil || w.Rmb.CharacterPlayerId != state.PlayerId || w.Rmb.SellerAccount != state.Account || w.Rmb.SellerOwnerRevision != state.OwnerRevision || w.Stage != "rmb_freezing" {

@@ -36,7 +36,7 @@ public class GmTradeController {
     static final String READ = "gm:trade:read";
     static final String PREPARE = "gm:trade:prepare";
     static final String APPROVE = "gm:trade:approve";
-    private static final Set<String> ACTIONS = Set.of("resume", "reissue", "refund", "partial", "redirect", "void-auction");
+    private static final Set<String> ACTIONS = Set.of("resume", "reissue", "refund", "partial", "redirect", "void-auction", "close-as-is");
     private static final Set<String> DRAFT_FIELDS = Set.of("clientRequestId", "commerceId", "action", "expectVersion", "expectTarget", "reason",
             "parts", "party", "toPlayerId", "linkedCommerceId", "linkedVersion");
     private static final BigInteger MAX_UINT64 = new BigInteger("18446744073709551615");

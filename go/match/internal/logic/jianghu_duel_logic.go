@@ -24,6 +24,7 @@ import (
 	scenepb "proto/scene"
 	smpb "proto/scene_manager"
 	"shared/generated/table"
+	"shared/roleidentity"
 
 	"github.com/zeromicro/go-zero/core/logx"
 	"google.golang.org/protobuf/proto"
@@ -582,7 +583,10 @@ func (l *JianghuLogic) ListJianghuGrudges(in *matchpb.ListJianghuGrudgesRequest)
 	if store == nil {
 		return &matchpb.ListJianghuGrudgesResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy, "恩怨录暂不可用")}, nil
 	}
-	_, ownerRev := l.ownerIdentity(callerID)
+	ownerRev, owned := l.callerOwnerRevision(callerID)
+	if !owned {
+		return &matchpb.ListJianghuGrudgesResponse{ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份")}, nil
+	}
 	entries, err := store.ListJianghuGrudges(l.ctx, callerID, ownerRev)
 	if err != nil {
 		return &matchpb.ListJianghuGrudgesResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy, "恩怨录查询失败")}, nil
@@ -638,7 +642,10 @@ func (l *JianghuLogic) DismissJianghuGrudge(in *matchpb.DismissJianghuGrudgeRequ
 	if store == nil {
 		return &matchpb.DismissJianghuGrudgeResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy, "恩怨录暂不可用")}, nil
 	}
-	_, ownerRev := l.ownerIdentity(callerID)
+	ownerRev, owned := l.callerOwnerRevision(callerID)
+	if !owned {
+		return &matchpb.DismissJianghuGrudgeResponse{ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份")}, nil
+	}
 	found, err := store.DismissJianghuGrudge(l.ctx, callerID, ownerRev, in.GetPeerPlayerId())
 	if err != nil {
 		return &matchpb.DismissJianghuGrudgeResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy, "一笔勾销失败")}, nil
@@ -949,6 +956,22 @@ func (l *JianghuLogic) resolvePureGuild(members []uint64) (uint64, string) {
 	return commonID, commonName
 }
 
+// callerOwnerRevision 取调用者本次会话的归属修订号,恩怨录的读与勾销按它选桶。
+//
+// 会话身份由入口准入放进 ctx(roleidentity.EntryInterceptor),并已按角色护栏副本核过它此刻仍是这名角色的主人
+// (roleidentity.OwnershipInterceptor)。角色过户之后新主人拿到的一定是新修订号,读到的是自己的空恩怨录,
+// 也勾销不到前任的记录。拿不到就拒绝,不猜一个值。
+func (l *JianghuLogic) callerOwnerRevision(callerID uint64) (uint64, bool) {
+	original, ok := roleidentity.Original(l.ctx)
+	if !ok || original.GetRole().GetPlayerId() != callerID || original.GetOwnerRevision() == 0 {
+		return 0, false
+	}
+	return original.GetOwnerRevision(), true
+}
+
+// ownerIdentity 读网络画像行里的归属,只用来给战书记录留一份发起时的参考值(ChallengerAccount 等四列,没有读者按它判断)。
+// 画像行只在玩家请求地域探测计划时刷新:角色过户之后它仍是旧主人的值,没探测过的角色查不到。
+// 任何要按归属隔离或授权的地方都不能用它:调用者本人用 callerOwnerRevision,对局双方用成局时冻结的修订号。
 func (l *JianghuLogic) ownerIdentity(playerID uint64) (string, uint64) {
 	if l.svcCtx != nil && l.svcCtx.Authority != nil {
 		qCtx, cancel := context.WithTimeout(l.ctx, time.Second)
@@ -1139,6 +1162,19 @@ func publishJianghuDuelStartNotice(svcCtx *svc.ServiceContext, battleID uint64, 
 	})
 }
 
+// jianghuFrozenCaptainOwners 取成局时冻结进上下文的双方队长归属修订号,按 player_id 索引。任一方缺失回 false。
+func jianghuFrozenCaptainOwners(duelCtx *battlepb.JianghuDuelBattleContext) (map[uint64]uint64, bool) {
+	challengerRevision := duelCtx.GetChallengerCaptainOwnerRevision()
+	targetRevision := duelCtx.GetTargetCaptainOwnerRevision()
+	if challengerRevision == 0 || targetRevision == 0 {
+		return nil, false
+	}
+	return map[uint64]uint64{
+		duelCtx.GetChallengerCaptainId(): challengerRevision,
+		duelCtx.GetTargetCaptainId():     targetRevision,
+	}, true
+}
+
 func applyJianghuDuelResult(svcCtx *svc.ServiceContext, event *kafkapb.BattleResultEvent) (string, error) {
 	duelCtx := event.GetJianghuDuelContext()
 	if duelCtx == nil || event.GetBattleId() == 0 {
@@ -1157,16 +1193,15 @@ func applyJianghuDuelResult(svcCtx *svc.ServiceContext, event *kafkapb.BattleRes
 	if store == nil {
 		return ratingOutcomeError, errors.New("jianghu store unavailable")
 	}
-	ownerRevs := map[uint64]uint64{
-		duelCtx.GetChallengerCaptainId(): 0,
-		duelCtx.GetTargetCaptainId():     0,
-	}
-	if svcCtx != nil && svcCtx.Authority != nil {
-		for pid := range ownerRevs {
-			if p, _, err := svcCtx.Authority.Profile(ctx, pid); err == nil && p != nil {
-				ownerRevs[pid] = p.GetOwnerRevision()
-			}
-		}
+	// 个人恩怨录记在对局时刻的主人名下:只认成局提交点冻结进上下文的两个归属修订号(freezeJianghuCaptainOwners),这里不查任何表。
+	// 原来在结果到达时读网络画像行(match_network_profile):那一行只在玩家请求探测计划时刷新,角色过户之后仍是旧主人的修订号,
+	// 查不到时还按 0 记进没人读的桶,而入账闸门已经提交、无法补记(数据覆写审计 r2 第 5 轮)。
+	ownerRevs, ok := jianghuFrozenCaptainOwners(duelCtx)
+	if !ok {
+		// 没有冻结归属的只会是这次修改之前成局的遗留对局。重试也不会变出归属,不能回错误卡住结果分区;记到谁名下都可能是错的,所以不记。
+		logx.Errorf("[jianghu] Duel result carries no frozen captain owner revision; personal grudge book skipped battle=%d invite=%d",
+			event.GetBattleId(), duelCtx.GetDuelInviteId())
+		return ratingOutcomeIgnored, nil
 	}
 
 	summary, applied, err := store.ApplyJianghuDuelBattleResult(ctx, event, ownerRevs)

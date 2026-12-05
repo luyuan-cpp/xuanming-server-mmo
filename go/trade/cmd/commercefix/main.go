@@ -1,13 +1,14 @@
 // Command commercefix 是转人工的交易合同(trade_commerce.status=10)的人工处置工具
 // (设计 docs/design/jubaozhai-market.md §15.7、§15.7.1,手册 docs/ops/trade-commerce-quarantine-runbook.md §4.2)。
 //
-// 六种动作,语义见 commerce.ManualAction:
+// 七种动作,语义见 commerce.ManualAction:
 //   - resume:回到转人工之前的阶段,由引擎重新判定(原因已经消除时用);
 //   - reissue:给没到账的最终发放腿各补发一条,原样的资产、原样的收件人;
 //   - refund:把已扣进托管的资产原样退回给扣出它的人(已部分成交的市场单只退剩余部分),合同按取消结案;
 //   - partial:按人从证据里认定的缺口处理部分发放 / 部分扣出的腿(-part <腿名>=<缺口>,可重复);
 //   - redirect:把已换主或已删的一方改绑到原账号名下的另一名角色(-party seller|buyer -to <player_id>);
-//   - void-auction:作废有出价、成交不了的拍卖,拍品与它引用的出价一起退回(-linked <出价号> -linked-version <版本>)。
+//   - void-auction:作废有出价、成交不了的拍卖,拍品与它引用的出价一起退回(-linked <出价号> -linked-version <版本>);
+//   - close-as-is:只用于官方订单(kind 1),不再发任何腿,按腿的结局就地结案(买家角色已换主、已删,或撤销后扣不回时用)。
 //
 // 工具不连数据库:全部读写经 trade 的 TradeAdmin.ListManualContracts / ResolveManualContract 由运行中的副本执行,
 // 锁内复核、版本条件与留痕都在服务端同一事务里完成(commerce.ResolveManual)。合同只改合同行,新腿由引擎发号投递。
@@ -78,10 +79,11 @@ Usage:
   commercefix -endpoint <trade grpc> resolve -commerce <id> -action <action> -expect-version <version> -expect-target <env> \
       -operator <name> -reason <evidence> -confirm <id> [action parameters] [-execute]
 
-Actions: resume, reissue, refund, partial, redirect, void-auction.
+Actions: resume, reissue, refund, partial, redirect, void-auction, close-as-is.
   partial       -part <leg>=<missing>  (repeatable; missing is instance:<guid>, pet, currency:<type>, comma separated)
   redirect      -party seller|buyer -to <player_id of a role owned by the original account>
   void-auction  -linked <bid commerce_id> -linked-version <bid version from show>
+  close-as-is   official orders (kind 1) only: sends no further leg and closes the contract on the outcomes its legs already have
 
 resolve only plans under the same locks by default (nothing written); add -execute to apply.
 In production -execute is refused with dual_control_approval_required: changes go through the GM console's
@@ -413,7 +415,7 @@ func parseResolveOptions(args []string, stderr io.Writer) (resolveOptions, bool)
 	fs := flag.NewFlagSet("resolve", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	id := fs.Uint64("commerce", 0, "contract commerce_id")
-	action := fs.String("action", "", "resume, reissue, refund, partial, redirect or void-auction")
+	action := fs.String("action", "", "resume, reissue, refund, partial, redirect, void-auction or close-as-is")
 	version := fs.Uint64("expect-version", 0, "contract version printed by show")
 	target := fs.String("expect-target", "", "environment name written on the ticket (trade Commerce.ManualResolutionEnvironment, not copied from show)")
 	operator := fs.String("operator", "", "operator name (<=64 bytes)")
@@ -438,7 +440,7 @@ func parseResolveOptions(args []string, stderr io.Writer) (resolveOptions, bool)
 	case *id == 0:
 		fmt.Fprintln(stderr, "Missing -commerce")
 	case !ok:
-		fmt.Fprintf(stderr, "-action must be one of resume, reissue, refund, partial, redirect, void-auction (got %q)\n", *action)
+		fmt.Fprintf(stderr, "-action must be one of resume, reissue, refund, partial, redirect, void-auction, close-as-is (got %q)\n", *action)
 	case *version == 0:
 		fmt.Fprintln(stderr, "Missing -expect-version: run show first")
 	case strings.TrimSpace(*target) == "":

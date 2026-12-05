@@ -10,6 +10,7 @@
 #include "player/comp/player_frozen_comp.h"
 #include "player/system/enter_fence.h"
 #include "player/system/player_lifecycle.h"
+#include "player/system/player_store_claim_stats.h"
 #include "player/system/release_fence.h"
 #include "player/system/save_seq.h"
 #include "thread_context/ecs_context.h"
@@ -98,6 +99,26 @@ namespace
 		}
 	}
 
+	// 认领时存盘序号下限(player_store_claim_stats;player-save-direct-commit.md §3.1)。名字是日志标签加前缀 scene_、后缀 _total。
+	// ignored 健康时恒 0,告警 ScenePlayerStoreClaimFloorIgnored(deploy/k8s/player-store-alerts.yaml);carried 只进看板。
+	void CollectPlayerStoreClaim(prometheus_text::Writer &writer)
+	{
+		writer.BeginFamily("scene_player_store_claim_save_seq_floor_total",
+						   "Player store claim attempts sent from this scene node since process start that carried a save sequence floor: "
+						   "this instance had sent saves for the player that were never confirmed as committed, and the claim makes the "
+						   "store void them (same events as the metric=player_store_claim_save_seq_floor log line). Stays 0 normally; "
+						   "rises when a node was misjudged dead and its players come back.",
+						   prometheus_text::MetricType::kCounter);
+		writer.Sample({}, player_store_claim_stats::ReadSaveSeqFloorCarried());
+		writer.BeginFamily("scene_player_store_claim_save_seq_floor_ignored_total",
+						   "Successful player store claims on this scene node since process start where the store did not raise the save "
+						   "sequence to the floor the claim carried (the store is older than this scene; same events as the "
+						   "metric=player_store_claim_save_seq_floor_ignored log line), so earlier unconfirmed saves of this instance may "
+						   "still land. Should stay 0.",
+						   prometheus_text::MetricType::kCounter);
+		writer.Sample({}, player_store_claim_stats::ReadSaveSeqFloorIgnored());
+	}
+
 	// 持久 schema 世代倒退被拒写(persist_schema_stats)。被拒的玩家本次在线进度不落盘;健康时恒 0。
 	void CollectPersistSchema(prometheus_text::Writer &writer)
 	{
@@ -150,6 +171,10 @@ void RegisterPlayerOwnershipMetrics()
 	if (!registry.Register("scene_player_store_refused", &CollectPlayerStoreRefused))
 	{
 		LOG_ERROR << "[Metrics] collector scene_player_store_refused is already registered";
+	}
+	if (!registry.Register("scene_player_store_claim", &CollectPlayerStoreClaim))
+	{
+		LOG_ERROR << "[Metrics] collector scene_player_store_claim is already registered";
 	}
 	if (!registry.Register("scene_persist_schema", &CollectPersistSchema))
 	{

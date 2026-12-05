@@ -1,0 +1,145 @@
+{
+  "findings": [
+    {
+      "title": "官方订单合同（trade kind 1）因原归属身份核对不过转人工后没有任何出口：永久卡住现任主人的角色，等退款的原款也退不出去",
+      "severity": "medium",
+      "kind": "新问题",
+      "related": "r2-mall#1（同一条商城与 trade 交界线上的另一侧）",
+      "locations": [
+        "go/trade/internal/data/commerce_repo.go:229",
+        "go/trade/internal/commerce/engine.go:997",
+        "go/trade/internal/commerce/tick_isolation.go:486",
+        "go/trade/internal/commerce/tick_isolation.go:267",
+        "go/trade/internal/commerce/official_reversal.go:103",
+        "go/trade/internal/commerce/official_reversal.go:136",
+        "go/trade/internal/commerce/role_authority.go:381",
+        "go/trade/internal/commerce/role_authority.go:173",
+        "go/trade/internal/commerce/manual_plan.go:91",
+        "go/trade/internal/commerce/mall.go:370"
+      ],
+      "trigger": "入口一（等退款）：1) 官方订单的发放腿被拒，或受理时买家角色已换主，合同进 official_refund（状态 8）。2) 这类合同按设计不挡过户，原主把角色卖掉或删掉。3) 状态 8 在到期集合 dueStatuses 里，引擎 advance 照做原归属身份核对，核对不过按 role_conflict 交 quarantineOwnerChanged，转人工（owner_changed）。4) 官方合同不能改绑，修改前 resume / reissue / refund / partial / redirect 全部拒绝，合同永久停在状态 10。5) rolePendingCommerce 按 buyer_player_id 命中（状态 10 不在例外里），现任主人的角色从此无法出售、过户、删除；回给商城的结论由 REFUND_PENDING 变成 MANUAL，退款待办建不出来。入口二（已交付）：1) 官方订单已交付结案。2) 角色过户给别的账号。3) 渠道撤销付款，applyPaymentRevision 把合同拉回 official_deliver。4) advance 身份核对不过，转人工，同样没有动作可结案，同样算进新主人的挂起。受理时修订号已大于 0 且已换主的订单，acceptRevised 直接建人工合同，结果相同。",
+      "reachability": "要同时具备官方商城交付链路（trade 的 Mall 轮询加 java/mall_game，按 r2-mall#1 的登记属门控、缺省不启用，配置键本轮没有重新核对）和买家角色换主或删除。删角是缺省可达的；过户走角色寄售，同属门控。两条入口都不需要故障。",
+      "registered": "未登记。docs/design/account-role-authority.md:110、:128 只登记了 official_refund 状态 8 是挂起全集的例外，没有提它转人工之后的去向",
+      "fix": "已改（未编译、未运行）。1) official_refund 改成引擎不推进的停靠态：Engine.step 对它只调 parkOfficialRefund（按 1 小时兜底复查重排，不改版本），只有付款修订能拉回。2) 挂起全集加第三条例外 officialContractOfFormerOwner：合同记了原买家身份且目录现状的账号或 owner_revision 已不是它时，不算现任主人的挂起；在途指令仍由 trade_asset_op 挡。3) 官方合同放开人工 refund（planOfficialRefund，不加腿），且不要求先改绑（roleChangeBlocker）。测试：manual_test.go、manual_db_test.go、role_fence_tidb_test.go 各有新增。设计：docs/design/jubaozhai-market.md §15.7.2。残余记 TODO：入口二的合同留在人工队列当墓碑（不卡角色），trade 侧没有核销结案动作；停靠合同名下被拒的发放指令不会被标成业务已消费（engine.go:1103 的阶段列表不含 official_refund），是慢速存储泄漏。",
+      "confidence": "很可能",
+      "refute_attempt": "试过四条都没推翻：a) 商城会不会是角色护栏参与者、从而在换主前挡住？go/shared/rolefence/guard.go:32 的参与者只有 guild、trade、mail、match、player_inbox、friend，商城不是。b) 状态 8 会不会不被引擎取到？dueStatuses 含 8（人民币寄售的 rmb_refunding 也靠它推进），不能删。c) 转人工后有没有别的出口？planManualAction 对 kind 1 的 refund 走 refundBlockers 直接拒，redirect 对官方合同拒，partyChanges 非空时其余动作要求先改绑。d) 隔离路径会不会排除 kind 1？quarantineOwnerChanged 只排除 kind 6。没有运行证据，所以不写确定。"
+    },
+    {
+      "title": "帮徽买断：同一枚徽记第一笔扣款还没有结局时可以再下一单，两笔都扣真实灵石、解锁位只置一次，第二笔没有退回路径",
+      "severity": "medium",
+      "kind": "新问题",
+      "related": "",
+      "locations": [
+        "go/guild/internal/data/guild_emblem_repo.go:161",
+        "go/guild/internal/data/guild_emblem_repo.go:96",
+        "go/guild/internal/data/asset_store.go:1085",
+        "go/guild/internal/logic/guild_emblem_logic.go:152"
+      ],
+      "trigger": "1) 帮主买断徽记 E，预留事务落一条 PENDING 指令；解锁位此时还是 0（要到扣款 APPLIED 的终结事务才由 applyCounterparty 置位）。2) 第一笔在途（帮主离线、scene 忙、投递重试中）时，客户端换一个 client_request_id 再买同一枚：重复点击、超时后重试，或交接帮主之后新帮主再买。3) 修改前预留只检查解锁位，第二笔通过，再落一条指令。4) 两笔先后在 scene 扣到 180 或 300 真实灵石并终结为 APPLIED，置位语句是按位或，第二笔什么都没换到。5) 没有任何路径把第二笔退回。同一 client_request_id 的重放不受影响（按请求号幂等）。",
+      "reachability": "仓库随附配置可达：帮会资产通道 go/guild/etc/guild.yaml:143 为 Enabled: true（代码缺省 false）。需要第一笔还在途这一时序，不需要故障；帮主离线时在途窗口最长可到指令截止时刻。",
+      "registered": "未登记",
+      "fix": "已改（未编译、未运行）。预留事务在 guild 行 FOR UPDATE 之后、分配 seq 之前查本帮这枚徽记的 PENDING 买断指令（emblemUnlockPendingTx，READ COMMITTED 下普通读即可，理由写在函数注释与设计文档里），有则回 ErrGuildEmblemUnlockPending，逻辑层映射成既有提示码 kGuildAssetPending。真库回归 go/guild/internal/data/guild_emblem_repo_test.go。设计：docs/design/fair-monetization-v2-asset-seams.md §1。",
+      "confidence": "很可能",
+      "refute_attempt": "a) 客户端请求账本会不会挡？checkClientRequestTx 只按 (player, client_request_id) 去重，换号即过。b) seq 分配会不会限制同流只有一笔未决？AllocateSeq 用 DefaultLimits，允许多笔未决。c) 终结时会不会发现已解锁而退款？applyCounterparty 的 EMBLEM_UNLOCK 分支只做按位或，没有已置位的分支。d) 逻辑层进事务前的解锁位检查同样读的是未置位的值。没有运行证据。"
+    },
+    {
+      "title": "好友真实灵石赠礼（生产未接线）：礼单号不唯一、扣灵石与投递没有先落盘、受赠方已拥有的退回会丢；按现状接线即出现真实灵石等值物的复制或丢失",
+      "severity": "medium",
+      "kind": "新问题",
+      "related": "",
+      "locations": [
+        "cpp/libs/services/scene/player/system/player_appearance.cpp:107",
+        "cpp/libs/services/scene/player/system/player_appearance.cpp:3270",
+        "cpp/libs/services/scene/player/system/player_appearance.cpp:3295",
+        "cpp/libs/services/scene/player/system/player_appearance.cpp:3305",
+        "cpp/libs/services/scene/player/system/player_appearance.cpp:3313",
+        "cpp/libs/services/scene/player/system/player_appearance.cpp:3328",
+        "cpp/libs/services/scene/player/system/player_appearance.cpp:3382",
+        "cpp/libs/services/scene/player/system/player_inbox_registry.cpp:34"
+      ],
+      "trigger": "前提是有人给 giftSocialCheck 与 giftCreditDispatch 两个注入点赋值（接线）。之后：甲) 礼单号取线程局部计数器 tlsNextGiftOrderId，从 1 起，进程重启归 1，多个 scene 节点各数各的；收件箱、退回防双退、撤回都按礼单号认单，撞号时后一笔赠礼被当成重放丢掉（送礼方已扣）、退回被吞、撤回撤到别人的赠礼上。乙) 顺序是内存里扣灵石、立刻投递、再请求存盘：投递成功到存盘提交之间进程退出，受赠方到账而送礼方灵石回到扣之前；投递超时而收件箱其实已收下，这边立刻退灵石，受赠方照样到账。两种都是白送。丙) 受赠方执行器发现已拥有时，退回只在 giftRefundDispatch 赋过值时才发，返回值被丢弃，随即回已应用，收件箱把这条赠礼确认掉，退回没投出去就没有人补发。丁) 投递失败后退灵石的返回值也被丢弃。",
+      "reachability": "现在不可达。两个注入点只有 cpp/tests/bag_test/player_appearance_test.cpp 赋值，生产没有任何代码调用 PlayerAppearanceSystem::SetTestHooks，SendCosmeticGift 一律回 kCosmeticGiftServiceUnavailable、不扣灵石；go 侧也没有任何服务生产这三类收件箱消息（只有 go/player_inbox/internal/inbox/registry.go 的载荷校验）。属于未接线功能里的严重问题。",
+      "registered": "未登记。docs/planning/fair-monetization-expansion-v2.md 的 B2-3 把它写成已具备原子提交与精准回收",
+      "fix": "没有改代码。原因：所在文件当天另一个窗口正在改（目录外观同步，09:24 还在写），按分工不动；改造还要给玩家存档加待投递与待退回记录（改协议与生成物）并补生产接线，是把功能做完而不是补丁。已把接线的硬前置写进 docs/design/fair-monetization-v2-asset-seams.md §2：礼单号用发号器永久 ID；送礼方在同一次存盘里提交扣灵石、周计数与待投递记录，存盘提交之后才投递，载入时重发，收件箱按礼单号幂等；结局未知不退款，只有终局拒绝才退；受赠方的退回记录与收件箱游标推进同一次存盘提交后再投；所有返回值都判。策划文档 B2-3 加了指引，PROGRESS 记了 TODO。",
+      "confidence": "确定",
+      "refute_attempt": "试图证明它已接线或另有保护：全仓搜 giftCreditDispatch、giftSocialCheck、giftRefundDispatch、SetTestHooks，生产无赋值；搜 go 下 COSMETIC_GIFT，除生成物外只有收件箱的载荷校验与单测。试图证明顺序没问题：DeductCurrency 之后直接调投递，RequestSave 在函数末尾，中间没有等存盘提交的回调。试图证明礼单号另有来源：只有 :107 的定义、:2477 的测试复位与 :3295 的自增。"
+    },
+    {
+      "title": "线索 1 成立：商城给官方订单人工单留了两个不问 trade 的结论（CREATE_REFUND 直接建退款、无扣回待办时 MARK_DELIVERED 直接标已交付），与 trade 合同的人工动作之间没有互锁",
+      "severity": "low",
+      "kind": "已登记变种",
+      "related": "r2-mall#1",
+      "locations": [
+        "java/mall_game/src/main/java/com/game/mall/ManualAdminStore.java:45",
+        "java/mall_game/src/main/java/com/game/mall/ManualAdminStore.java:204",
+        "go/trade/internal/commerce/official_reversal.go:149",
+        "go/trade/internal/commerce/manual_plan.go:63"
+      ],
+      "trigger": "1) 官方订单的发放腿结局让 trade 把合同转人工，商城收到 MANUAL 回执，订单与交付待办停在人工。2) 运维在商城对订单做 CREATE_REFUND，建退款待办，原款退回。3) trade 那张合同仍在人工；之后有人在 trade 用 commercefix resume 它，发放腿照发。结果退款加发货。反过来：发放其实被拒时在商城 MARK_DELIVERED，结果收了钱没发货。",
+      "reachability": "官方商城链路门控（同上）。要两次方向相反的人工操作，属运维误用，所以按口径最高 low。修订号大于 0 时旧 CREATE_REFUND 本来就被拒。",
+      "registered": "docs/handoff/data-overwrite-audit-r2-round4-20261126/entry-ops-cli.json:72（第 4 轮按运维误用排除、不单列）；docs/handoff/data-overwrite-audit-r2-remaining-handoff-20261127.md:183（留作线索）",
+      "fix": "已改（未编译、未运行）。原则：交付结局只由 trade 的合同定，商城只跟随。商城删 CREATE_REFUND；MARK_DELIVERED 只核销偶数修订号的扣回人工单；官方订单新增 RETRY_DELIVERY（要求无扣回待办、交付待办 MANUAL、付款仍 PAID；删 MANUAL 回执、待办回 PENDING、订单 7 改 1，由 trade 重新回执，退款待办只在 trade 回 REFUND_PENDING 时建）。trade 给官方合同放开人工 refund（修订号 0、无部分到账、全部腿有结局且发放没到账，进 official_refund，不加腿）。运维顺序：先 trade 后商城，反了无害。改了 ManualAdminStore.java、ManualAdminApi.java、ManualAdminStoreTest.java、java/gm_admin 前端 ops.ts 与 GmDualControlJournalTest.java，以及 trade 的 official_reversal.go、manual_plan.go、manual.go。设计 docs/design/jubaozhai-market.md §15.7.2，手册 docs/ops/trade-commerce-quarantine-runbook.md §4.2。代价：合同坏到 trade 解不开时商城没有单方面结单出口。",
+      "confidence": "确定",
+      "refute_attempt": "找两边的互锁：商城的人工动作只锁订单行与自己的待办，不问 trade；trade 的 resume 只看合同与腿结局，不问商城。第 4 轮也确认过两边没有互锁，只是按误用没单列。"
+    },
+    {
+      "title": "线索 2 成立：生死状个人恩怨录入账用结果到达时刻的归属修订号，取自只在探测时刷新的网络画像行，查不到按 0 记进没人读的桶",
+      "severity": "low",
+      "kind": "已登记变种",
+      "related": "生死状重投重复计数那一条的登记残余（疑为 r2-jh#3，编号以 r2 文档为准）",
+      "locations": [
+        "go/match/internal/logic/jianghu_duel_logic.go:1196",
+        "go/match/internal/logic/jianghu_duel_logic.go:964",
+        "go/match/internal/logic/global_match.go:330",
+        "proto/battle/battle_data.proto:836"
+      ],
+      "trigger": "1) 一局生死状成局。2) 结果消息到达之前或之后，队长的角色过户；修改前入账时读 match_network_profile 取修订号，那一行只在玩家请求探测计划时刷新，可能还是旧主人的值，也可能已是新主人的值。3) 这一局的胜负、连胜记进了与对局时刻主人不符的桶。4) 画像行查不到或查询失败时按 0 入账，0 号桶没有任何读路径，而按局的入账闸门已提交，无法补记。读恩怨录与一笔勾销也借同一行取值。",
+      "reachability": "过户走角色寄售（门控）；查不到画像行需要查询失败或画像行缺失。丢的是一局恩怨记录，不是资产。",
+      "registered": "docs/planning/battle-jianghu-grudge-duel-bounty-v1.md:365（修改前登记为本批未动的残余，现已改写为已修）",
+      "fix": "已改（未编译、未运行，proto 加了字段、要先跑协议生成）。成局提交点把双方队长的归属修订号冻结进 JianghuDuelBattleContext（字段 13、14，freezeJianghuCaptainOwners）；入账只认冻结值，处理时不查任何表；读与勾销用调用者本次会话的归属修订号（callerOwnerRevision）。没有冻结值的遗留对局跳过个人恩怨录并打 ERROR，不回错误卡分区。测试 jianghu_duel_logic_test.go。没选「查询失败回错误重试」：重试读到的仍是画像行，过户后永远是错的。",
+      "confidence": "确定",
+      "refute_attempt": "找画像行是否随过户刷新：只有探测计划请求会写它。找 0 号桶的读者：读路径都带调用者的修订号，没有读 0 的。入场事务持全员护栏副本行锁并按票据归属逐人核对，所以成局时刻的值可信。"
+    },
+    {
+      "title": "帮徽买断扣款到账时帮会已解散：真实灵石已扣，解锁位无处可置，也没有记 orphan",
+      "severity": "low",
+      "kind": "新问题",
+      "related": "",
+      "locations": [
+        "go/guild/internal/data/asset_store.go:971",
+        "go/guild/internal/data/asset_store.go:1085"
+      ],
+      "trigger": "1) 帮主买断徽记，指令在途。2) 帮会解散（帮主自己解散，或删角收尾时帮里只剩他而解散）。3) scene 扣到灵石，终结事务锁不到 guild 行，指令置 APPLIED，对侧账什么都没做，也没有 orphan 计数。",
+      "reachability": "仓库随附配置可达，但要买断在途时帮会解散，窗口很小，多半是帮主自己造成的。",
+      "registered": "未登记",
+      "fix": "没有改。记 TODO：给这一类补 orphan 计数与人工补偿入口（docs/design/fair-monetization-v2-asset-seams.md §1.4）。",
+      "confidence": "很可能",
+      "refute_attempt": "对照同文件里别的指令种类：捐献、兑换在帮会或成员行不在时都记 orphanKind，买断这一分支没有。没有核对解散路径是否会先等在途指令结束，所以不写确定。"
+    }
+  ],
+  "excluded": [
+    "修订号大于 0 的官方订单：旧 CREATE_REFUND 本来就拒绝，不会与扣回并存",
+    "官方订单原发放腿 REJECTED 后在 trade resume：走 official_refund，不会再发；同一订单第二张回执 409",
+    "官方订单建合同之后的过户：被挂起全集与在途 trade_asset_op 挡住，直到合同结案或进 official_refund",
+    "trade 人工动作在腿还在途时：settleLegOutcomes 先补记结局，结局未知的拒绝",
+    "官方发放包不会部分到账；有退款待办的付款被渠道撤销由商城 refundEffect 处理",
+    "帮会恩怨墙不带 owner_revision，不受线索 2 影响；生死状结果重投被 match_grudge_applied 按局挡住",
+    "帮徽买断同一 client_request_id 的重放走 replayEmblemUnlock，不重复扣",
+    "帮战追杀令 ACTIVE 托管遇发布者过户或删角：ExpireBounty 先锁发布者护栏副本，冻结记待入账、已删除放弃退款，是 r2-gw#2 / #5 / #6 已登记并处理的口径",
+    "match 挂起全集没有生死状战书一项：战书不带赌注，队长在队期间被 team_membership 挡住过户；只看了判据没有逐路径核对，按不涉资产排除",
+    "match 的论剑奖励行 match_ranked_reward 随角色走、删角时整删，没有跨服务的一扣一加",
+    "悬赏求书（trade kind 7）的托管、揭榜、不符退书、重开：按合同引擎既有的腿模式写，撤单只在挂榜阶段生效，读了 wanted_skill_book.go:188-393 没看出问题",
+    "Steam DLC 核验库 go/payment/internal/channel/steam_dlc.go 生产没有调用方；接线时的两点注意（幂等键必须是交易号不是带 player_id 的订单号；退款后重新购买交易号相同，要带修订号）记在 docs/design/fair-monetization-v2-asset-seams.md §3，不作为发现"
+  ],
+  "unread": [
+    "全城同乐耗材与路人领绑定银两（player_appearance.cpp 的 CastCityCelebration / ClaimCityCelebrationGift）没有读",
+    "激励视频发绑定银两 player_rewarded_ad.cpp、名匠代打分成 player_craft.cpp、afk_pass / travel_pass / mystery_merchant 没有读",
+    "仓库扩容、灵宠编队位、战报收藏位三项扣真实灵石的便利项没有读",
+    "go/player_inbox 的投递与确认链路只读了类型登记与载荷校验（registry.go），没有读存储与游标推进；好友赠礼设计里「退回记录与收件箱游标同一次存盘提交」是按要求写的，没有对着现有确认时序核对",
+    "邮件附件、锦标赛结算、GM 回收这几条跨服务流转本轮没有重读，沿用前几轮的结论",
+    "官方商城交付链路在 trade 侧的开关配置键与缺省值没有重新核对，可达性按 r2-mall#1 的登记写",
+    "帮会解散路径是否等在途资产指令结束没有核对（影响最后一条 low 的可达面）",
+    "Java 版仓库与 Python 仓没有看"
+  ],
+  "coverage": "列了跨服务一扣一加的流转与各自的恰好一次保证：trade 托管合同（官方订单 kind 1、人民币寄售 kind 6、悬赏求书 kind 7，靠合同行版本加腿名去重加资产指令 seq）；商城订单与交付、扣回、退款待办（靠订单行首锁加回执幂等）；帮会资产指令通道（预留指令、scene 按 seq 应用、终结事务里做对侧账）；生死状结果入账（按局闸门表）；收件箱的好友赠礼三类消息；Steam DLC 核验。深挖了三个接缝：一、商城人工单与 trade 官方合同的交界（两条线索之一，顺带查出官方合同转人工后没有出口）；二、角色过户与删角遇上在途合同和托管（trade、guild、match 三家的挂起全集逐项对照）；三、11-26 之后新落的扣真实灵石代码（帮徽买断、好友赠礼、Steam DLC）。本窗口负责人放行「查出就改、都在 main」，所以六条里四条已改代码，一条写了接线硬前置，一条记 TODO；全部未生成、未编译、未运行，交 Gemini。改动与文档清单见 docs/PROGRESS.md 文末 2026-12-04 条。"
+}

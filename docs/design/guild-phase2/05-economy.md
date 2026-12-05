@@ -975,10 +975,13 @@ func (l *GuildLogic) OnAssetFinalized(ctx context.Context, op data.FinalizedOp) 
 ```
 只推给本人。捐献不广播全帮(避免 500 人帮会的推送风暴,其他成员打开界面时自己拉);升级推送给除操作者外的全员(5.26)。推送至多一次,客户端收到只做拉取。B2 `push.go` 的 `changeKindLabel` 追加 `funds_changed`、`level_up`、`delivery_done`。
 
+2026-12-05 补:帮徽买断(`EMBLEM_UNLOCK`,公平商业化 V2 后加的指令种类)是「只推给本人、同步投递里终结的不推」这两条的例外。它到账改的是帮会的徽记,要告诉全帮,而且当场到账那条路也要告诉下单人之外的成员,所以在本函数里单开一个分支(`afterEmblemUnlockFinalized`),不进上面的 switch。为什么、告诉谁,见 [fair-monetization-v2-asset-seams.md](../fair-monetization-v2-asset-seams.md) §1.6。帮战的三种指令(`WAR_REWARD`、`BOUNTY_PAYOUT`、`BOUNTY_ESCROW`)目前仍走 default 分支(打 ERROR、不推),待帮战模块定该推哪一种(同文 §4)。
+
 ## 5.31 指标(不带 player_id / guild_id)
 
 - `guild_economy_requests_total{rpc, result}`:result ∈ applied / pending / rejected / limit / insufficient / pending_guard / busy / fence / not_member / level / error;
 - `guild_asset_orphan_total{kind, what}`、`guild_asset_refund_total{kind}`、`guild_asset_refund_blocked_total`;
+  - 2026-12-05 起 `kind` 多一个取值 `emblem_unlock`(帮徽买断的真实灵石已扣而解锁位无处可置,`what` ∈ guild_gone / emblem_unknown)。与捐献那几类不同,它打 ERROR 且每一次都要人工补偿,见 [fair-monetization-v2-asset-seams.md](../fair-monetization-v2-asset-seams.md) §1.4;
 - `guild_asset_sync_skipped_total{kind}`、`guild_asset_cleanup_deleted_total{table}`、`guild_asset_bad_payload_total`;
 - 其余复用 `assetop_*`、`scenenode_*`(service="guild")。
 

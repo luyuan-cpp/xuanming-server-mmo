@@ -65,8 +65,8 @@ package data
 //   - INSERT / upsert(sqlInsertAssetOp、sqlUpsertCounterWithLimit、sqlEnsureSeqRow):EXPLAIN INSERT 不给出访问路径,
 //     它们的锁由插入行的主键 / 唯一键值决定,与执行计划无关。
 //
-// 提前截止(accelerateDonationDeadlines)原先是 `WHERE player_id IN (…) AND stream = ? …` 的多行 UPDATE、
-// 不在本用例范围;现在它的写只剩 sqlAccelerateDonationDeadline 这条主键点改,已纳入下面的断言。
+// 提前截止(accelerateDonationDeadlines / accelerateDeadlinesOnDisband,点改循环在 accelerateOpDeadlines)原先是 `WHERE player_id IN (…) AND stream = ? …` 的多行 UPDATE、
+// 不在本用例范围;现在它的写只剩 sqlAccelerateOpDeadline 这条主键点改,已纳入下面的断言。
 
 import (
 	"context"
@@ -124,7 +124,7 @@ func TestEconomyLockingStatementsArePrimaryKeyPointLookups(t *testing.T) {
 	mustExec(t, f.ctx, f.db, sqlEnsureSeqRow, member, creditStream, testNowMs, testNowMs)
 	op := econShopRecord(t, opID, member, testNowMs, 1) // PENDING、lease_until_ms = 0
 	op.GuildId, op.LeaseToken = guildID, token
-	// 只为 sqlAccelerateDonationDeadline 的 `deadline_ms > ?` 对夹具行成立;其余语句不看这一列。
+	// 只为 sqlAccelerateOpDeadline 的 `deadline_ms > ?` 对夹具行成立;其余语句不看这一列。
 	// (点改的 WHERE 不看 kind,商店行做夹具不影响计划。)
 	op.DeadlineMs = testNowMs + econDeadlineMs
 	econInsertOp(t, f, op)
@@ -185,7 +185,7 @@ func TestEconomyLockingStatementsArePrimaryKeyPointLookups(t *testing.T) {
 			[]any{applied, "ops", "lock-plan", testNowMs, testNowMs, opID, pending}, guildAssetOpTable, pointWrite},
 		{"sqlSelectAssetOpImmutable", sqlSelectAssetOpImmutable, []any{opID}, guildAssetOpTable, nil},
 		// 离帮 / 被踢 / 解散的提前截止:候选普通读之后逐行的主键点改(friend 审计 #5 / #10)。
-		{"sqlAccelerateDonationDeadline", sqlAccelerateDonationDeadline,
+		{"sqlAccelerateOpDeadline", sqlAccelerateOpDeadline,
 			[]any{testNowMs, testNowMs, testNowMs, opID, pending, testNowMs}, guildAssetOpTable, pointWrite},
 		// op 行写前的主键点锁(V1):提前截止 / 终结 / 人工终结 / 重排 / 毒行在各自的点改之前、同一事务里先跑它。
 		// 同一条常量也用于清理(下一条,C5);两条夹具行各点一次,证明未决行与终态行上计划相同。

@@ -181,3 +181,43 @@ func TestIT_ReadAndDeleteByPrimaryKey(t *testing.T) {
 		t.Fatalf("rows of other shards and kinds = %d, %v; want 2 untouched", others, err)
 	}
 }
+
+// 续读从给定主键之后接着读(同一 created_ms 内按 player_id、record_id 往后,不漏不重);点查只返回还在的行,按主键序。
+func TestIT_ReadAfterAndReadKeysFollowThePrimaryKey(t *testing.T) {
+	a, _, name, ctx := itOutbox(t)
+	const txlog = int32(txlogKind)
+	itInsert(t, ctx, a, 3, txlog, 10, 7, 101)
+	itInsert(t, ctx, a, 3, txlog, 10, 8, 100)
+	itInsert(t, ctx, a, 3, txlog, 10, 8, 103)
+	itInsert(t, ctx, a, 3, txlog, 12, 7, 102)
+	itInsert(t, ctx, a, 4, txlog, 11, 7, 200)
+	lock, held, err := NewSQLStore(a, name).LockUnit(ctx, 3)
+	if err != nil || !held {
+		t.Fatalf("held=%v err=%v", held, err)
+	}
+	defer lock.Release()
+	recordIDs := func(rows []Row) []uint64 {
+		ids := make([]uint64, 0, len(rows))
+		for _, row := range rows {
+			ids = append(ids, row.RecordID)
+		}
+		return ids
+	}
+	rows, err := lock.ReadAfter(ctx, txlogKind, RowKey{CreatedMs: 10, PlayerID: 8, RecordID: 100}, 500)
+	if err != nil || !slices.Equal(recordIDs(rows), []uint64{103, 102}) {
+		t.Fatalf("ReadAfter(10,8,100) = %v, %v; want 103, 102", recordIDs(rows), err)
+	}
+	rows, err = lock.ReadAfter(ctx, txlogKind, RowKey{CreatedMs: 10, PlayerID: 7, RecordID: 101}, 1)
+	if err != nil || !slices.Equal(recordIDs(rows), []uint64{100}) || string(rows[0].Payload) != "payload-100" {
+		t.Fatalf("ReadAfter(10,7,101) limit 1 = %v, %v; want 100", recordIDs(rows), err)
+	}
+	rows, err = lock.ReadKeys(ctx, txlogKind, []RowKey{
+		{CreatedMs: 12, PlayerID: 7, RecordID: 102},
+		{CreatedMs: 10, PlayerID: 7, RecordID: 101},
+		{CreatedMs: 10, PlayerID: 7, RecordID: 999}, // 不在发件箱里:不返回,不算错
+		{CreatedMs: 11, PlayerID: 7, RecordID: 200}, // 别的片:不返回
+	})
+	if err != nil || !slices.Equal(recordIDs(rows), []uint64{101, 102}) {
+		t.Fatalf("ReadKeys = %v, %v; want 101, 102 in primary key order", recordIDs(rows), err)
+	}
+}

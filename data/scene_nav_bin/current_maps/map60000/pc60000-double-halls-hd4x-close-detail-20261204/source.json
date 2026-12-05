@@ -1,0 +1,67 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 160.0,
+    "height": 120.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 160.0,
+    "height": 120.0
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 8192,
+    "height": 6144
+  },
+  "referenceWidth": 8192,
+  "referenceHeight": 6144,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 240,
+  "spawnWorld": {
+    "x": 70.0,
+    "y": 0.0,
+    "z": 40.0
+  },
+  "schemaVersion": 2,
+  "key": "map60000",
+  "sceneId": 60000,
+  "name": "地图 60000",
+  "revision": "pc60000-double-halls-hd4x-close-detail-20261204",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/map60000/pc60000-double-halls-hd4x-close-detail-20261204/spring/f37f68f0bd6f88ecb3b6d0d469483c282beb6ddd6b3437789654a5ee953c6052/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 2048,
+    "height": 1536
+  },
+  "layoutSha256": "f37f68f0bd6f88ecb3b6d0d469483c282beb6ddd6b3437789654a5ee953c6052",
+  "layoutDerivation": "delivery-client-overview-2048x1536-rgb",
+  "sourceImageCommit": "02654051d6c3fd5ad9400fada74bd47434f50750",
+  "sourceMasterPath": "designs/pc60000-double-halls-hd4x-close-detail-20261204/spring/art-master.png",
+  "sourceMasterSha256": "197b317feac198d301609df1f373673f1e7cd689fa46d135b5e16f46bc588fff",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc60000-double-halls-hd4x-close-detail-20261204/navigation-plan.json",
+  "navigationPlanSha256": "9a28f45e33e0af6022fa1a7a21903089f15680c0c9ff297ade450b40176de7a8",
+  "navigationSha256": "f168a54249676cf938678bb4bad0de618910034519e8837283a434b2c11bfcc7",
+  "walkmaskSha256": "56af47b0a989b207a3195b12b7a73f66b4a2a2545eacb32f99e4e764ae5a1d43",
+  "walkmaskPackedSha256": "93b6b4160d14a44b9054674b0175ef65ea7369eece54b203d2bf0cb83f4b0542",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 14542,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false,
+  "sourceMasterBytes": 76987622,
+  "serverNavigationRevision": "pc60000-double-halls-hd4x-close-detail-20261204",
+  "parentCommit": "46c9cdfa8b8dd79d8061b1ddb9fe5eb11a870d32",
+  "parentSourceHandoffCommit": "3568b24109bed4f63d2d53e8c219a541184b8682",
+  "sourcePackage": "designs/pc60000-double-halls-hd4x-close-detail-20261204",
+  "deliveryManifestSha256": "d5fd151dff4c74d4c343e2dd42de640ceb7b3840733f05709bb513a715bd4350",
+  "remoteLfsReadbackVerified": true,
+  "sourceImageWorkingTreeDelivery": false
+}

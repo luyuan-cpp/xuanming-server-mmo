@@ -224,7 +224,8 @@ class GameServicesTest {
         assertTrue(services.supportsCurrency(0));
         assertTrue(services.supportsCurrency(1));
         assertTrue(services.supportsCurrency(2));
-        assertFalse(services.supportsCurrency(3));
+        assertTrue(services.supportsCurrency(3));
+        assertFalse(services.supportsCurrency(4));
         assertEquals("NOT_CONFIGURED", assertThrows(GameServices.CallFailure.class,
                 () -> services.sendMail(frozen())).getCode());
         services.close();

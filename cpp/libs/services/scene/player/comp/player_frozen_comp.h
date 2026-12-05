@@ -20,14 +20,16 @@
 //
 // 摘掉的时机(全部在 player_lifecycle.cpp):
 //   * 放行        DestroyDeposedPlayer(随实体一起销毁,不存盘);
-//   * 未成        AbortTravelHandoff(解冻,按情形回 tip);
+//   * 未成        AbortTravelHandoff:先撤销交接资格(kRevokeFenceLua,原 H 轮换成新 H),Redis 回 1 才解冻,
+//                 按情形回 tip;撤销没确认就保持冻结,交给下面的上限;
 //   * 玩家途中退出 HandlePlayerAsyncSaved / FinishExitAfterPersist 的"退出优先"分支;
-//   * 到冻结上限 / 晚发闸触发  handoff 标记没发出 → AbortTravelHandoff 解冻;已发出 →
+//   * 晚发闸触发  handoff 标记没发出(set_mark 阶段)→ AbortTravelHandoff;已发出 → ConcludeHandoffAfterMarkSent;
+//   * 到冻结上限  两支都不解冻:标记没发出(撤销一直没确认)→ tip + 踢线 34 + 不存盘销毁;已发出 →
 //                 ConcludeHandoffAfterMarkSent(tip + 踢线 34 + 不存盘销毁,随实体一起消失)。
 // 冻结一定有界:两道 30s 看门狗(存盘 / EnterScene 应答,按单调时钟复核)之外,还有冻结硬上限
 // travel_freeze_cap::kFreezeCap(70s,单调时钟,PlayerLifecycleSystem::EnforceTravelFreezeCaps 每秒扫描),
-// 保证 zone Redis 不可用或半开时冻结同样有界。唯一的例外是"标记已发出、但还有未落地的存盘"时推迟销毁
-// (数据一致性优先于活性,见 ConcludeHandoffAfterMarkSent)。
+// 保证 zone Redis 不可用或半开时冻结同样有界。唯一的例外是到上限时"还有未落定的存盘":两支都推迟销毁到它落定
+// (数据一致性优先于活性,见 PlayerLifecycleSystem::ExpireTravelFreeze 与 ConcludeHandoffAfterMarkSent)。
 //
 // 历史:它原本是 player_migrate 搬数据链(Kafka 搬 PlayerAllData + ACK + CrossZoneReaper 重发)的
 // 在途标记。那条链按 cross-zone-scene-travel.md CZ-1 已下线(全仓从无触发点,且与"数据不搬家"

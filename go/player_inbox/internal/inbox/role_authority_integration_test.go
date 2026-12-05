@@ -10,6 +10,8 @@ import (
 	"testing"
 	"time"
 
+	"player_inbox/internal/constants"
+
 	"google.golang.org/protobuf/proto"
 	base "proto/common/base"
 	dspb "proto/data_service"
@@ -294,6 +296,68 @@ func TestIntegrationInboxRoleMissingFromDirectoryIsRejected(t *testing.T) {
 	if err := e.db.QueryRowContext(itCtx(t), "SELECT COUNT(*) FROM role_fence WHERE player_id=?", player).Scan(&rows); err != nil || rows != 0 {
 		t.Fatalf("目录没有的角色不写副本: %d %v", rows, err)
 	}
+}
+
+// 角色已删除(副本是墓碑,docs/design/fair-monetization-v2-asset-seams.md §2.3「结局映射」):收过的请求按收据回 DUPLICATE,
+// 同请求号不同正文回冲突,没收过的回 kPlayerInboxRoleRemoved,不建条目;删角收尾去标识之后结论不变。
+// 删角的准备令牌只是冻结,仍是可重试的错误。墓碑推送丢了时副本还冻着,入箱自愈之后同样认出墓碑。
+func TestIntegrationInboxRemovedRoleAnswersFromReceiptOrRoleRemoved(t *testing.T) {
+	e := openIntegration(t)
+	const player = uint64(8207)
+	issued := uint64(e.clock.ms.Load())
+	original := gainPayload(t, 1)
+	first, err := e.enqueue(t, player, 1, issued, original)
+	if err != nil || first.Code != 0 || !first.Created {
+		t.Fatalf("enqueue: %+v %v", first, err)
+	}
+	if _, err = e.store.Void(itCtx(t), VoidParams{PlayerID: player, Domain: gmDomain, Seq: first.Seq, Reason: inboxpb.PlayerInboxVoidReason_PLAYER_INBOX_VOID_CANCELLED, Operator: "fixture"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	e.push(t, player, "inbox-fixture-8207", 1, rolefence.RemovalToken(player))
+	if _, err = e.enqueue(t, player, 2, issued, gainPayload(t, 1)); !errors.Is(err, ErrOriginalRole) || errors.Is(err, ErrRoleRemoved) {
+		t.Fatalf("删角准备期只是冻结,应回可重试的错误而不是已删除: %v", err)
+	}
+	tombstone := e.directory.set(player, "", 2, 0) // 只改目录:墓碑推送丢了,副本还停在冻结态
+	itemRows := func() int {
+		t.Helper()
+		var rows int
+		if err := e.db.QueryRowContext(itCtx(t), "SELECT COUNT(*) FROM player_inbox_item WHERE shard=? AND player_id=?", RowShard(player), player).Scan(&rows); err != nil {
+			t.Fatal(err)
+		}
+		return rows
+	}
+	requireRemovedAnswers := func(stage string) {
+		t.Helper()
+		again, err := e.enqueue(t, player, 1, issued, original)
+		if err != nil || again.Code != 0 || again.Created || again.Seq != first.Seq || again.State != inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_VOIDED {
+			t.Fatalf("%s: 收过的请求应按收据回 DUPLICATE: %+v %v", stage, again, err)
+		}
+		conflict, err := e.enqueue(t, player, 1, issued, gainPayload(t, 2))
+		if err != nil || conflict.Code != constants.ErrIdempotencyConflict {
+			t.Fatalf("%s: 同请求号不同正文应回冲突: %+v %v", stage, conflict, err)
+		}
+		fresh, err := e.enqueue(t, player, 2, issued, gainPayload(t, 1))
+		if err != nil || fresh.Code != constants.ErrRoleRemoved || fresh.Created || fresh.Seq != 0 {
+			t.Fatalf("%s: 没收过的请求应回角色已删除: %+v %v", stage, fresh, err)
+		}
+		if rows := itemRows(); rows != 1 {
+			t.Fatalf("%s: 已删除的角色不能再建条目: %d", stage, rows)
+		}
+	}
+	requireRemovedAnswers("墓碑之后")
+
+	server, err := rolefence.NewParticipantServer(e.db, RolePending, RolePurge, inboxFenceCoordinatorSecret)
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := &rfpb.PurgeRemovedRoleRequest{State: tombstone}
+	if err = serviceauth.Sign(rfpb.RoleFenceParticipant_PurgeRemovedRole_FullMethodName, in, rolefence.CoordinatorCaller, inboxFenceCoordinatorSecret, uint64(time.Now().UnixMilli())); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := server.PurgeRemovedRole(itCtx(t), in); err != nil || out.GetRetry() {
+		t.Fatalf("删角收尾应成功: %+v %v", out, err)
+	}
+	requireRemovedAnswers("删角收尾之后")
 }
 
 // ---- 挂起全集,从 before-stage-c 的 account_role_cross_domain_tidb_test.go 搬来,判据没变 ----

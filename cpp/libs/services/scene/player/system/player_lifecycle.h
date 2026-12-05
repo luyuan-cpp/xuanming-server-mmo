@@ -87,7 +87,8 @@ struct InheritClearState
 	exit_release_mark::Clock::time_point nextRetryAt{};
 	// 本生命周期已发出、应答未到的 EVAL 数(可能跨 epoch 不止一个)。
 	uint32_t outstandingReplies{0};
-	// 本生命周期删掉过(或可能删掉过)epoch == rewriteEpoch 的标记;0 = 没有。没建出实体就放弃时按它补写(M7)。
+	// 本生命周期按"删掉过(或可能删掉过)epoch == rewriteEpoch 的标记"记过账;0 = 没有。没建出实体就放弃时按它补写(M7)。
+	// 确认脚本不删键之后,只有确认应答丢失(结果未知)会记账(见 exit_release_mark::MayHaveDeletedCurrent)。
 	uint64_t rewriteEpoch{0};
 	std::string holderFence; // 原载入资格，补写不得转交给更新的载入
 	// 载入已经完成、在等 A2′ 应答 / 重发时暂存的载入结果(M10:等待期间保留,不重新 GET)。
@@ -661,8 +662,9 @@ namespace exit_persist_stats
 //                         inherit_rewrite_failed = 补写失败(不重试)
 //   inherit_rewrite_dropped_node_holds  已放弃那一轮的晚到应答要补写,但本节点已建出该玩家实体(本节点就是
 //                         持有者),丢弃补写(exit_release_mark::DecideAbandonedRewrite)
-//   inherit_rewrite_handed_over         同上,但更新的一轮还在载入:补写责任移交给它(它建出实体即作废,
-//                         它也放弃时由它补写,计入 inherit_rewritten / skipped / superseded / failed)
+//   inherit_rewrite_dropped_newer_load  同上,但本节点有更新一轮的载入在途:它的登记已换掉已放弃那一轮的原 H,
+//                         丢弃补写,不转交给它(它放弃时只按它自己的记账补写)。2026-12-05 起才真正计数,
+//                         原名 inherit_rewrite_handed_over(那时写的是"移交",代码从没移交过,计数恒为 0),位置不变
 //   superseded / inherit_rewrite_superseded  A1′ / A2′ 放弃补写的条件写返回 -2:本次消费的原 H 已被更新的登记 / 撤销 /
 //                         发布轮换(handoff_fence),不写是对的。追加在行尾(2026-10-23),原有 key 的位置不变
 namespace exit_release_stats
@@ -680,7 +682,7 @@ namespace exit_release_stats
 		std::atomic<uint64_t> inheritRewriteSkipped{0};
 		std::atomic<uint64_t> inheritRewriteFailed{0};
 		std::atomic<uint64_t> inheritRewriteDroppedNodeHolds{0};
-		std::atomic<uint64_t> inheritRewriteHandedOver{0};
+		std::atomic<uint64_t> inheritRewriteDroppedNewerLoad{0};
 		std::atomic<uint64_t> superseded{0};
 		std::atomic<uint64_t> inheritRewriteSuperseded{0};
 	};
@@ -706,7 +708,7 @@ namespace exit_release_stats
 		uint64_t inheritRewriteSkipped{0};
 		uint64_t inheritRewriteFailed{0};
 		uint64_t inheritRewriteDroppedNodeHolds{0};
-		uint64_t inheritRewriteHandedOver{0};
+		uint64_t inheritRewriteDroppedNewerLoad{0};
 		uint64_t superseded{0};
 		uint64_t inheritRewriteSuperseded{0};
 
@@ -734,7 +736,7 @@ namespace exit_release_stats
 		snapshot.inheritRewriteSkipped = counters.inheritRewriteSkipped.load(std::memory_order_relaxed);
 		snapshot.inheritRewriteFailed = counters.inheritRewriteFailed.load(std::memory_order_relaxed);
 		snapshot.inheritRewriteDroppedNodeHolds = counters.inheritRewriteDroppedNodeHolds.load(std::memory_order_relaxed);
-		snapshot.inheritRewriteHandedOver = counters.inheritRewriteHandedOver.load(std::memory_order_relaxed);
+		snapshot.inheritRewriteDroppedNewerLoad = counters.inheritRewriteDroppedNewerLoad.load(std::memory_order_relaxed);
 		snapshot.superseded = counters.superseded.load(std::memory_order_relaxed);
 		snapshot.inheritRewriteSuperseded = counters.inheritRewriteSuperseded.load(std::memory_order_relaxed);
 		return snapshot;
@@ -1393,14 +1395,14 @@ public:
 	// 排在 DiscardStaleHandoffEntity 之后(交接已发起的实体由它先处理,任何更新的 epoch 都丢弃)。
 	static bool DiscardDeposedEntityOnReentry(entt::entity player, uint64_t incomingOwnerEpoch);
 
-	// ── A2′:新载入前"先核归属再删"继承来的 handoff 标记(§12.6.3 第三步,M2 / M7 / M10)──
+	// ── A2′:新载入建实体之前核对本轮登记的交接资格(§12.6.3 第三步,M2 / M7 / M10)──
 	// HandleEnterGameNode 的新载入分支在登记待入场上下文之后、调用方发 AsyncLoad 之前调用。
-	// ctx.ownerEpoch == N(非 0)且本生命周期还没针对 N 发过时,在 zone Redis 上发一段原子 Lua
-	// (exit_release_mark::kLuaInheritClear):owner_epoch ≠ N 返回 -1、一个标记都不删;相等才删 epoch ≤ N 的标记。
+	// 本生命周期还没针对 ctx.ownerEpoch == N 发过时,在 zone Redis 上发一段只读核对的原子 Lua
+	// (exit_release_mark::kLuaInheritClear = handoff_sql_barrier::kConfirmFenceLua):owner_epoch 仍是 N、且交接资格
+	// 仍是本轮登记的原 H 才回 0,否则回 -1;不删任何键 —— 继承来的标记已由入场登记(kRegisterFenceLua)原子删掉。
 	// 结果决定 HandlePlayerAsyncLoaded 的闸门(exit_release_mark::DecideInheritGate):已确认 → 建实体;
 	// 在途 / 等重发 → 暂存载入结果;-1 / 重发耗尽 → 立即拒建实体、回 kEnterSceneFailed、擦掉预登记会话。
-	// ctx.ownerEpoch == 0(旧版路由)改发 exit_release_mark::kLuaInheritClearUnknownEpoch:不核对归属、删 ≤ 当前
-	// owner_epoch 的标记,闸门同样等它确认(复审 ownership-major)。待入场条目不存在时 no-op。
+	// owner_epoch 为 0 的路由在角色登记就被拒(RoleAdmissionSystem::RequestEnter),走不到这里。待入场条目不存在时 no-op。
 	static void BeginInheritedMarkClear(Guid playerId);
 
 	// 有上限地重发失败的 A2′,并对超过截止时刻的(失败或在途)拒建实体。由 RedisSystem 的 1s 定时器驱动,只重发退避已到
@@ -1609,6 +1611,7 @@ public:
 	//     handoff 标记已发出、但归属在本节点核实不了时同样是 tip + 34 + 不存盘销毁:冻结满 70s
 	//     (travel_freeze_cap::kFreezeCap)、SET 的 OK 晚于 35s 晚发窗口才到,或 SET 之后才发现没有 gate 会话 /
 	//     没有 scene_manager,或取证读到本次回滚回执却交叉校验不成立(ConcludeHandoffAfterMarkSent)。
+	//     冻结满 70s 时标记没发出也一样 tip + 34 + 不存盘销毁(有未落定的存盘先等它落定):交接资格的撤销没确认,不能解冻。
 	//     所以受理之后服务端最迟约 71s 一定给出结论。
 	// 非 0 = 拒绝的 tip id,未改任何状态。
 	// 目标 zone 是否真的存在由 scene_manager 判(C++ 侧没有 zone 表):不存在时走"受理后未成"。
@@ -1665,8 +1668,8 @@ public:
 
 	// 冻结硬上限扫描(travel_freeze_cap.h):遍历所有挂着 PlayerTravelHandoffComp 的实体(**包括退出中的**:
 	// 骨架没有给退出开例外),冻结满 travel_freeze_cap::kFreezeCap 的按 travel_freeze_cap::DecideFreezeCap 处置 ——
-	// handoff 标记没发出 → AbortTravelHandoff(解冻 + 失败 tip);已发出 → ConcludeHandoffAfterMarkSent
-	// (tip + 踢线 34 + 不存盘销毁)。先收集、后处置(处置会改 registry)。
+	// 两支都不解冻:handoff 标记没发出 → 有未落定的存盘先等它落定,然后 tip + 踢线 34 + 不存盘销毁(交接资格的
+	// 撤销没确认);已发出 → ConcludeHandoffAfterMarkSent(tip + 踢线 34 + 不存盘销毁)。先收集、后处置(处置会改 registry)。
 	// 由本文件的 1s 定时器(player_lifecycle.cpp 的 EnsureTravelFreezeCapTimer,第一次发起交接时挂上)与单测调用,
 	// now 显式传入(单调时钟,AGENTS §11.2 显式依赖)。不是 per-tick 路径:平时只有 0 到几个交接实体。
 	static void EnforceTravelFreezeCaps(travel_freeze_cap::Clock::time_point now);

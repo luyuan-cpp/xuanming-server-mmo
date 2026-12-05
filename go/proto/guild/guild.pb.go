@@ -47,6 +47,13 @@ const (
 	GuildChangeKind_GUILD_CHANGE_KIND_RENAMED              GuildChangeKind = 14 // 帮会改名
 	GuildChangeKind_GUILD_CHANGE_KIND_WAR_UPDATED          GuildChangeKind = 15 // 帮会全天帮战 V2 状态变动
 	GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_CHANGED       GuildChangeKind = 16 // 帮会定制徽记变更
+	// 以下三种是下单人自己那一笔扣款的结局:只发给下单人本人(target = 本人),而且只在他手上没有回包时发
+	// (后台重投循环终结的那一笔;当场终结的,结局就在回包里)。17 / 19 的结局在拉取结果里看不出来
+	// (没扣成的买断不改帮会,作废的追杀令不上追杀榜);18 重拉追杀榜看得到,单独成类是为了让客户端同时重拉背包
+	// (托管银两已扣走)并给出"已发布"的提示,不必从 WAR_UPDATED 的收件人去猜是哪一种变化。
+	GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_UNLOCK_NOT_CHARGED GuildChangeKind = 17 // 帮徽买断没扣成(被拒 / 中止 / 放弃),灵石未扣,徽记未解锁
+	GuildChangeKind_GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVATED      GuildChangeKind = 18 // 追杀令的托管银两已扣到账,追杀令生效(扣款确认中 → 追杀中)
+	GuildChangeKind_GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED  GuildChangeKind = 19 // 追杀令的托管银两没有足额扣到,追杀令作废(扣款确认中 → 扣款未成)
 )
 
 // Enum value maps for GuildChangeKind.
@@ -69,25 +76,31 @@ var (
 		14: "GUILD_CHANGE_KIND_RENAMED",
 		15: "GUILD_CHANGE_KIND_WAR_UPDATED",
 		16: "GUILD_CHANGE_KIND_EMBLEM_CHANGED",
+		17: "GUILD_CHANGE_KIND_EMBLEM_UNLOCK_NOT_CHARGED",
+		18: "GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVATED",
+		19: "GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED",
 	}
 	GuildChangeKind_value = map[string]int32{
-		"GUILD_CHANGE_KIND_UNSPECIFIED":          0,
-		"GUILD_CHANGE_KIND_MEMBER_JOINED":        1,
-		"GUILD_CHANGE_KIND_MEMBER_LEFT":          2,
-		"GUILD_CHANGE_KIND_MEMBER_KICKED":        3,
-		"GUILD_CHANGE_KIND_ROLE_CHANGED":         4,
-		"GUILD_CHANGE_KIND_LEADER_TRANSFERRED":   5,
-		"GUILD_CHANGE_KIND_DISBANDED":            6,
-		"GUILD_CHANGE_KIND_APPLICATION_RECEIVED": 7,
-		"GUILD_CHANGE_KIND_APPLICATION_REJECTED": 8,
-		"GUILD_CHANGE_KIND_FUNDS_CHANGED":        9,
-		"GUILD_CHANGE_KIND_LEVEL_UP":             10,
-		"GUILD_CHANGE_KIND_ANNOUNCEMENT_CHANGED": 11,
-		"GUILD_CHANGE_KIND_ACTIVITY_CHANGED":     12,
-		"GUILD_CHANGE_KIND_DELIVERY_DONE":        13,
-		"GUILD_CHANGE_KIND_RENAMED":              14,
-		"GUILD_CHANGE_KIND_WAR_UPDATED":          15,
-		"GUILD_CHANGE_KIND_EMBLEM_CHANGED":       16,
+		"GUILD_CHANGE_KIND_UNSPECIFIED":               0,
+		"GUILD_CHANGE_KIND_MEMBER_JOINED":             1,
+		"GUILD_CHANGE_KIND_MEMBER_LEFT":               2,
+		"GUILD_CHANGE_KIND_MEMBER_KICKED":             3,
+		"GUILD_CHANGE_KIND_ROLE_CHANGED":              4,
+		"GUILD_CHANGE_KIND_LEADER_TRANSFERRED":        5,
+		"GUILD_CHANGE_KIND_DISBANDED":                 6,
+		"GUILD_CHANGE_KIND_APPLICATION_RECEIVED":      7,
+		"GUILD_CHANGE_KIND_APPLICATION_REJECTED":      8,
+		"GUILD_CHANGE_KIND_FUNDS_CHANGED":             9,
+		"GUILD_CHANGE_KIND_LEVEL_UP":                  10,
+		"GUILD_CHANGE_KIND_ANNOUNCEMENT_CHANGED":      11,
+		"GUILD_CHANGE_KIND_ACTIVITY_CHANGED":          12,
+		"GUILD_CHANGE_KIND_DELIVERY_DONE":             13,
+		"GUILD_CHANGE_KIND_RENAMED":                   14,
+		"GUILD_CHANGE_KIND_WAR_UPDATED":               15,
+		"GUILD_CHANGE_KIND_EMBLEM_CHANGED":            16,
+		"GUILD_CHANGE_KIND_EMBLEM_UNLOCK_NOT_CHARGED": 17,
+		"GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVATED":      18,
+		"GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED":  19,
 	}
 )
 
@@ -519,7 +532,7 @@ const (
 	GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_COMPLETED      GuildWarBountyStatus = 3 // 追杀成功已销单
 	GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_TORN_BY_TARGET GuildWarBountyStatus = 4 // 目标反杀 2 人撕单
 	GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_EXPIRED        GuildWarBountyStatus = 5 // 24h 到期,托管原路退回:银两档退发布者、公费档退发单帮;发布者暂时收不了时退款排队晚到,发布者角色已注销时银两退款作废
-	GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_ESCROW_FAILED  GuildWarBountyStatus = 6 // 预扣银两没扣成(被拒 / 中止 / 放弃),追杀令作废,没有托管可退
+	GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_ESCROW_FAILED  GuildWarBountyStatus = 6 // 预扣银两没扣成(被拒 / 中止 / 放弃),追杀令作废,没有托管可退;只扣到一部分(转人工补偿)也落在这里
 )
 
 // Enum value maps for GuildWarBountyStatus.
@@ -9987,7 +10000,7 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"\temblem_id\x18\x01 \x01(\rR\bemblemId\"z\n" +
 	"\x18EquipGuildEmblemResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12(\n" +
-	"\x05guild\x18\x02 \x01(\v2\x12.guildpb.GuildInfoR\x05guild*\x8e\x05\n" +
+	"\x05guild\x18\x02 \x01(\v2\x12.guildpb.GuildInfoR\x05guild*\x9b\x06\n" +
 	"\x0fGuildChangeKind\x12!\n" +
 	"\x1dGUILD_CHANGE_KIND_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1fGUILD_CHANGE_KIND_MEMBER_JOINED\x10\x01\x12!\n" +
@@ -10006,7 +10019,10 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"\x1fGUILD_CHANGE_KIND_DELIVERY_DONE\x10\r\x12\x1d\n" +
 	"\x19GUILD_CHANGE_KIND_RENAMED\x10\x0e\x12!\n" +
 	"\x1dGUILD_CHANGE_KIND_WAR_UPDATED\x10\x0f\x12$\n" +
-	" GUILD_CHANGE_KIND_EMBLEM_CHANGED\x10\x10*\x88\x02\n" +
+	" GUILD_CHANGE_KIND_EMBLEM_CHANGED\x10\x10\x12/\n" +
+	"+GUILD_CHANGE_KIND_EMBLEM_UNLOCK_NOT_CHARGED\x10\x11\x12*\n" +
+	"&GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVATED\x10\x12\x12.\n" +
+	"*GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED\x10\x13*\x88\x02\n" +
 	"\x15GuildAssetOrderStatus\x12(\n" +
 	"$GUILD_ASSET_ORDER_STATUS_UNSPECIFIED\x10\x00\x12$\n" +
 	" GUILD_ASSET_ORDER_STATUS_PENDING\x10\x01\x12$\n" +

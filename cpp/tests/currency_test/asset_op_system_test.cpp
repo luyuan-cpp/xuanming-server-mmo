@@ -1313,9 +1313,9 @@ TEST_F(AssetOpSystemTest, AbortDurableAfterSave)
 
 // ── 归属围栏(B4c,08-save-owner-fence.md §8.2.1)──────────────────────────────
 //
-// owner_epoch == 0 时 SavePlayer 走无守卫的旧 Save:记下的结局可能被旧节点晚到的退出存盘
-// 抹掉,而 Go 已据 durable 终结 —— 帮会记了资金,玩家侧的扣款却没了(04 K1)。所以改动类 RPC
-// 在无围栏的实体上一律 RETRY、不记账、不触发存盘。
+// owner_epoch == 0 按构造不可达(角色登记拒掉);真出现时这个实体的存盘一律被拒,记下的结局永远落不了盘。
+// 所以改动类 RPC 在无围栏的实体上一律 RETRY、不记账、不触发存盘(2026-12-05 订正:原文说走无守卫的旧 Save,
+// 那条路已随 Redis 存档路径删除)。
 
 // PlayerAssetOpSystem::WriteMetrics 此刻输出里一条样本的值,没有这一条返回 UINT64_MAX。样本行在行首,
 // # HELP 行里也出现无标签的族名,所以按 "\n族名 " 找。
@@ -1373,7 +1373,7 @@ TEST_F(AssetOpSystemTest, OwnerEpochMissingRetryNotRecorded)
 	EXPECT_EQ(0, g_persistCalls);
 }
 
-// E3:已见 seq 的只读答复不受闸影响,但 epoch == 0 时不补存 —— 补存同样是一份无守卫的写。
+// E3:已见 seq 的只读答复不受闸影响,但 epoch == 0 时不补存 —— 这样的存盘反正会被拒,不该由资产通道引发。
 TEST_F(AssetOpSystemTest, OwnerEpochZeroSeenSeqAnswersWithoutResave)
 {
 	ASSERT_EQ(kSuccess, CurrencySystem::AddCurrency(player, kCurrencyGold, 100));

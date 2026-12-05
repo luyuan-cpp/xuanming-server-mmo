@@ -66,7 +66,10 @@ func TestEnterScene_ZeroZoneReconnectReturnsToPreviousScene(t *testing.T) {
 
 	seedSceneOnNode(mr, testZoneId, dungeonID, "10", "1")
 	seedNodeMembers(mr, testZoneId, "10", 1)
-	require.NoError(t, UpdatePlayerLocation(context.Background(), sc, playerID, dungeonID, "10", testZoneId))
+	_, err := placePlayerLocationCtx(context.Background(), sc, playerID, dungeonID, "10", testZoneId, placementGuard{
+		mint: true, identity: placementIdentity{gateInstanceID: "gate-uuid-test"},
+	})
+	require.NoError(t, err)
 	adoptSceneMember(mr, dungeonID, playerID)
 	adoptNodeMember(mr, testZoneId, "10", playerID)
 	require.Equal(t, "1", ownerEpochRaw(t, sc, playerID))

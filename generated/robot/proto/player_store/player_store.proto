@@ -126,13 +126,19 @@ message LoadAndClaimRequest {
   uint64 owner_epoch = 3;       // 路由带来的候选代次
   bytes instance_id = 4;
   uint32 binary_schema_gen = 5;
+  // 存盘序号下限(规格 §3.1、§9 第 12 条):本实例为这名玩家发出去、还没等到 COMMITTED / EQUAL 的最大存盘序号,没有就是 0。
+  // 认领成功时 go/db 把写权行的 save_seq 抬到不低于它(只升不降)。同实例同代次重新认领不改代次和持有者,
+  // 不抬序号的话,认领之前发出、当时没提交的请求晚到时还会被判提交,和新实体的行拼在一起。
+  // 不认识这个字段的旧 go/db 不抬:响应里的 save_seq 比它小,scene 留着这个下限,下一次认领再带。
+  // 它约束的是写权行里的序号,和 scene 发号用的个人下限(PlayerSaveSeqFloorComp,约束给这名玩家发的下一个序号)不是一回事。
+  uint64 save_seq_floor = 6;
 }
 
 message LoadAndClaimResponse {
   LoadAndClaimResult result = 1;
   uint32 storage_id = 2;
   uint64 owner_epoch = 3;       // 写权行当前值
-  uint64 save_seq = 4;
+  uint64 save_seq = 4;          // 写权行当前值;认领成功时是按 save_seq_floor 抬过之后的值
   uint32 schema_gen = 5;
   repeated PlayerStoreRow rows = 6;
 }

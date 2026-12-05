@@ -484,20 +484,26 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [cross-repo-port-batch6-20261127.md](design/cross-repo-port-batch6-20261127.md) — 双仓双向方案对比与移植设计 Batch 6（`xuanming-server` ↔ `xuanming-server-mmo-cpp`）
 - [cross-repo-port-batch7-20261128.md](design/cross-repo-port-batch7-20261128.md) — 跨仓库方案对比与第七批双向移植设计（Batch 7 — 2026-11-28）
 - [data-service-startup-isolation.md](design/data-service-startup-isolation.md) — data_service 启动期故障隔离:一个 SQL 集群连不上时照样启动
+- [fair-monetization-v2-asset-seams.md](design/fair-monetization-v2-asset-seams.md) — 公平商业化 V2 的三处扣真实灵石接缝：帮徽买断、好友赠礼、Steam DLC
 - [guideng-market-scene9-and-map19003-nav-20261128.md](design/guideng-market-scene9-and-map19003-nav-20261128.md) — 桂灯集（`guideng-market` / 场景 9）、地图 19003（`map19003` / 场景 19003）与碧渊水宫 `v2` 四仓导航接入设计方案
 - [hd4x-batch-and-legacy-cleanup-20261203.md](design/hd4x-batch-and-legacy-cleanup-20261203.md) — 高清双节地图批次收口（28/16/8100/30/1007/15000/23/23007/4000）与四仓旧小尺寸像素地图清理设计
 - [hd4x-remaining8-and-new-scenes-20261204.md](design/hd4x-remaining8-and-new-scenes-20261204.md) — 剩余 8 张高清地图收口、新场景 `31`/`7000` 登记与全仓旧版清理设计（`v146`，共 55 张在线大世界地图）
 - [linghe-ferry-scene7-nav-20261128.md](design/linghe-ferry-scene7-nav-20261128.md) — 灵禾渡（`linghe-ferry` / 场景 7）双版服务端导航与联机配表接入设计方案
 - [localization-ui-text-system.md](design/localization-ui-text-system.md) — 客户端多语言文案表与 UI 取词接口技术设计方案
+- [luting-ferry-v003-integration-20261204.md](design/luting-ferry-v003-integration-20261204.md) — 鹭汀渡 V3（场景 32）四仓全链路接入与 map17 轩辕坟三层（场景 22）远端溯源复核设计
 - [map06000-lindi-hd4x-20261202-integration.md](design/map06000-lindi-hd4x-20261202-integration.md) — 06000 林地双节 4× 高清版（`pc06000-lindi-hd4x-20261202`）四仓全量接入与严格导航设计
 - [map08000-and-yunyin-estate-nav-20261129.md](design/map08000-and-yunyin-estate-nav-20261129.md) — 2026-11-29 地图 08000（太极平台）与云隐仙府（4x RGBA32）四仓全量接入与严格导航设计
 - [map08100-nav-20261128.md](design/map08100-nav-20261128.md) — 地图 08100（`sceneId = 8100`）双节客户端与四仓服务端导航接入
 - [map08200-hd4x-20261202-integration.md](design/map08200-hd4x-20261202-integration.md) — 08200 岩洞双节高清新版（`pc08200-hd4x-20261202`）四仓全量接入与严格导航精修设计
 - [map10100-nav-20261128.md](design/map10100-nav-20261128.md) — 地图 10100（`sceneId = 10100`）双节透明切片客户端与四仓严格导航设计（2026-11-28）
+- [map15-hd4x-and-chitao-market-20261204.md](design/map15-hd4x-and-chitao-market-20261204.md) — 轩辕坟一层 HD4x（场景 10）升级与赤陶集（场景 33）全仓接入记录
 - [map23000-hd-2048-integration-20261202.md](design/map23000-hd-2048-integration-20261202.md) — 地图 23000（场景 23000，`map23000`）11320×14150 满像素 2048² 切片四仓全量接入与严格导航设计
+- [map50001-v004-roof-repair-20261205.md](design/map50001-v004-roof-repair-20261205.md) — 云台 50001 春节 #668 近景修复 v004 四仓升级记录
+- [map60000-close-detail-20261205.md](design/map60000-close-detail-20261205.md) — 双殿 60000 近景修复版四仓升级记录
 - [merged-zone-etcd-copy.md](design/merged-zone-etcd-copy.md) — 合服映射的 etcd 副本:目录第 0 片失联时 data_service 照样启动
 - [ranked-play-production-architecture.md](design/ranked-play-production-architecture.md) — 《论剑 / 人宠会武》生产级强一致性与水平扩展架构设计
 - [rewarded-ad-system.md](design/rewarded-ad-system.md) — 激励视频广告与绑定银两（`CURRENCY_TYPE_BIND_GOLD`）全端技术与零拒审工程设计
+- [role-appearance-directory-projection.md](design/role-appearance-directory-projection.md) — 选角目录外观副本：投影一致性设计
 - [skill-book-wanted-order-trade-escrow.md](design/skill-book-wanted-order-trade-escrow.md) — 悬赏求书迁 go/trade 托管合同与未学书架上限(数据覆写审计 r2 第 4 轮 craft#1、#2)
 - [summit-snow-scene18000-nav-20261128.md](design/summit-snow-scene18000-nav-20261128.md) — 18000 山顶雪区（`summit-snow` / 场景 18000）双版服务端导航与联机配表接入设计方案
 - [waterwheel-courtyard-scene20000-nav-20261128.md](design/waterwheel-courtyard-scene20000-nav-20261128.md) — 水车庭院（`waterwheel-courtyard` / 场景 20000）双版服务端导航与联机配表接入设计方案

@@ -243,6 +243,13 @@ enum GuildChangeKind {
   GUILD_CHANGE_KIND_RENAMED              = 14;  // 帮会改名
   GUILD_CHANGE_KIND_WAR_UPDATED          = 15;  // 帮会全天帮战 V2 状态变动
   GUILD_CHANGE_KIND_EMBLEM_CHANGED       = 16;  // 帮会定制徽记变更
+  // 以下三种是下单人自己那一笔扣款的结局:只发给下单人本人(target = 本人),而且只在他手上没有回包时发
+  // (后台重投循环终结的那一笔;当场终结的,结局就在回包里)。17 / 19 的结局在拉取结果里看不出来
+  // (没扣成的买断不改帮会,作废的追杀令不上追杀榜);18 重拉追杀榜看得到,单独成类是为了让客户端同时重拉背包
+  // (托管银两已扣走)并给出"已发布"的提示,不必从 WAR_UPDATED 的收件人去猜是哪一种变化。
+  GUILD_CHANGE_KIND_EMBLEM_UNLOCK_NOT_CHARGED = 17;  // 帮徽买断没扣成(被拒 / 中止 / 放弃),灵石未扣,徽记未解锁
+  GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVATED      = 18;  // 追杀令的托管银两已扣到账,追杀令生效(扣款确认中 → 追杀中)
+  GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED  = 19;  // 追杀令的托管银两没有足额扣到,追杀令作废(扣款确认中 → 扣款未成)
 }
 
 message GuildChangedS2C {
@@ -688,7 +695,7 @@ enum GuildWarBountyStatus {
   GUILD_WAR_BOUNTY_STATUS_COMPLETED = 3;      // 追杀成功已销单
   GUILD_WAR_BOUNTY_STATUS_TORN_BY_TARGET = 4; // 目标反杀 2 人撕单
   GUILD_WAR_BOUNTY_STATUS_EXPIRED = 5;        // 24h 到期,托管原路退回:银两档退发布者、公费档退发单帮;发布者暂时收不了时退款排队晚到,发布者角色已注销时银两退款作废
-  GUILD_WAR_BOUNTY_STATUS_ESCROW_FAILED = 6;  // 预扣银两没扣成(被拒 / 中止 / 放弃),追杀令作废,没有托管可退
+  GUILD_WAR_BOUNTY_STATUS_ESCROW_FAILED = 6;  // 预扣银两没扣成(被拒 / 中止 / 放弃),追杀令作废,没有托管可退;只扣到一部分(转人工补偿)也落在这里
 }
 
 enum GuildWarAlertKind {

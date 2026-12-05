@@ -297,8 +297,12 @@ func (l *LoginLogic) Login(in *login_proto.LoginRequest) (*login_proto.LoginResp
 // 注册表(同用 RoleListLookupTimeout)。1s 与名字那段只约束 ctx,单次 socket 读还受 Node.RedisClient.ReadTimeout
 // 约束,所以核心 Redis 变慢时最坏会超过三段之和。调用之前 Login 已做完一次不能失败的账号目录读
 // (readAccountDirectory,最长 2.5s),整个 Login 受服务端 Timeout 约束:调大任一段之前先核总和。
+//
+// 这几段之前还有一步只在极少数账号上才发生的对账:有角色的外观副本落在下架名单里时,先请 data_service 按存档投影、
+// 副本被改写了就重读目录(rolesAfterRemovedAppearanceRecheck,预算 removedAppearanceRecheckBudget),再交给 buildRoleList 过滤。
+// 没有这样的角色时一次调用都不多;它与上面几段一样失败放行,核总和时要把它算进去。
 func (l *LoginLogic) roleListWithCurrentHomeZone(userAccount *login_proto_data_base.UserAccounts) []*login_proto.AccountSimplePlayerWrapper {
-	players := userAccount.GetSimplePlayers().GetPlayers()
+	players := rolesAfterRemovedAppearanceRecheck(l.ctx, l.svcCtx, userAccount.GetAccount(), userAccount.GetSimplePlayers().GetPlayers())
 	roles := buildRoleList(l.ctx, l.svcCtx.HomeZone, config.AppConfig.HomeZone.RefreshRoleListDisabled, players)
 	fillMissingRoleNames(l.ctx, l.svcCtx.PlayerNames, roles, config.AppConfig.HomeZone.RoleListLookupTimeout)
 	return roles

@@ -55,6 +55,14 @@ var (
 		Help:      "Age of the oldest audit outbox row seen by this replica's latest relay pass, over the shards it owns; 0 when nothing is pending.",
 	}, []string{"kind"})
 
+	// 本副本停放、等着单独重试的发件箱行数(各单位、两种记录合计,上限见 auditoutbox 的 maxParkedRows)。健康时为 0;
+	// 不为 0 = 有行被 Kafka 逐行拒收(个别分区没有 leader、broker 拒收这一行),别的行照投;到上限之后扫描退回排头阻塞(设计 §7.4)。
+	auditOutboxParkedRows = prometheus.NewGauge(prometheus.GaugeOpts{
+		Subsystem: subsystem,
+		Name:      "audit_outbox_parked_rows",
+		Help:      "Audit outbox rows this replica parked after Kafka rejected them one by one (for example a partition without a leader); they are retried with backoff while the other rows keep flowing. Capped per replica; 0 when healthy.",
+	})
+
 	auditOutboxRelayEnabled = prometheus.NewGauge(prometheus.GaugeOpts{
 		Subsystem: subsystem,
 		Name:      "audit_outbox_relay_enabled",
@@ -89,7 +97,8 @@ var (
 func registerAuditOutbox() {
 	auditRegisterOnce.Do(func() {
 		prometheus.MustRegister(auditOutboxWritten, auditOutboxSkipped, auditOutboxForwarded, auditOutboxRelayErrors,
-			auditOutboxOldestAge, auditOutboxRelayEnabled, auditOutboxOwnedUnits, auditOutboxUnits, auditOutboxRelayLive.Collector())
+			auditOutboxOldestAge, auditOutboxParkedRows, auditOutboxRelayEnabled, auditOutboxOwnedUnits, auditOutboxUnits,
+			auditOutboxRelayLive.Collector())
 		for _, kind := range []string{AuditKindTransactionLog, AuditKindPlayerSnapshot} {
 			auditOutboxWritten.WithLabelValues(kind).Add(0)
 			auditOutboxForwarded.WithLabelValues(kind).Add(0)
@@ -143,6 +152,12 @@ func CountAuditOutboxRelayError(stage string) {
 func SetAuditOutboxOldestPendingAge(kind string, seconds float64) {
 	registerAuditOutbox()
 	auditOutboxOldestAge.WithLabelValues(kind).Set(seconds)
+}
+
+// SetAuditOutboxParkedRows 报本副本此刻停放的行数。每轮写一次,转发循环退出时写 0。
+func SetAuditOutboxParkedRows(n int) {
+	registerAuditOutbox()
+	auditOutboxParkedRows.Set(float64(n))
 }
 
 // SetAuditOutboxRelayEnabled 报本副本的转发循环是否在跑。

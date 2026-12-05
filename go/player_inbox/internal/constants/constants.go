@@ -26,6 +26,9 @@ const (
 	ErrUnknownType = uint32(table.PlayerInboxError_kPlayerInboxUnknownType)
 	// ErrPlayerNotFound:归属区映射里没有这名玩家(设计 §2.2:输错的 player_id 不留永远 PENDING 的行)。
 	ErrPlayerNotFound = uint32(table.PlayerInboxError_kPlayerInboxPlayerNotFound)
+	// ErrRoleRemoved:角色已删除(护栏副本是墓碑),而且这名玩家的收件箱里没有这条请求的收据:这条请求永远进不来。
+	// 是终局的业务拒绝;收过的请求照常回 DUPLICATE(设计 §6.2 第 7 步之后的「已删除角色」)。冻结、换主不回它,仍是可重试的错误。
+	ErrRoleRemoved = uint32(table.PlayerInboxError_kPlayerInboxRoleRemoved)
 	// ErrPayloadInvalid:载荷解码失败或不通过类型校验函数。
 	ErrPayloadInvalid = uint32(table.PlayerInboxError_kPlayerInboxPayloadInvalid)
 	// ErrPayloadTooLarge:载荷超过类型规格的 max_payload_bytes。
@@ -72,7 +75,8 @@ const (
 	MaxPayloadBytesHardCap = 16 * 1024
 
 	// IssuedAtMaxPast / IssuedAtMaxFuture:issued_at_ms 的可接受窗口 [now-7d, now+5min](D14)。
-	// 终态行保留期(30 天)必须大于 IssuedAtMaxPast,config.Validate 守住这条(设计 §6.2 生产方契约)。
+	// 判重先于时间窗,终态行是永久收据、不清理(设计 §9.1):收过的请求过了签发窗再投仍回 DUPLICATE,
+	// 回 ErrIssuedOutOfWindow 说明这名玩家的收件箱里没有这条请求的收据(生产方据此判「没收过」,赠礼退款依赖这条)。
 	IssuedAtMaxPast   = 7 * 24 * time.Hour
 	IssuedAtMaxFuture = 5 * time.Minute
 

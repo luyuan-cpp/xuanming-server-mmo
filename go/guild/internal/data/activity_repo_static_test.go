@@ -425,7 +425,7 @@ func TestActivityLockOrderInSource(t *testing.T) {
 		{"guild_manage_repo.go", "DisbandGuild", []string{"lockGuildRow", "disbandLockedGuild"}},
 		{"guild_manage_repo.go", "disbandLockedGuild", []string{
 			"lockAllMembers", "sqlDeleteMember", "deleteApplicationRows",
-			"accelerateDonationDeadlines", "deleteGuildActivityProgress", "deleteGuildTrialBattles", "sqlDeleteGuild",
+			"accelerateDeadlinesOnDisband", "deleteGuildActivityProgress", "deleteGuildTrialBattles", "sqlDeleteGuild",
 		}},
 		// 删角收尾:G → S → M(离帮 / 让位 / 解散)→ A → Q / C / R。
 		{"role_fence_purge.go", "PurgeRemovedRole", []string{"purgeGuildMembership", "deleteApplicationsOfPlayer", "purgePlayerRows"}},

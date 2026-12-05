@@ -806,11 +806,11 @@ constexpr LoadAndClaimRequest::ParseTableT_ LoadAndClaimRequest::InternalGenerat
     {
       PROTOBUF_FIELD_OFFSET(LoadAndClaimRequest, _impl_._has_bits_),
       0, // no _extensions_
-      5, 56,  // max_field_number, fast_idx_mask
+      6, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967264,  // skipmap
+      4294967232,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      5,  // num_field_entries
+      6,  // num_field_entries
       1,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -838,10 +838,13 @@ constexpr LoadAndClaimRequest::ParseTableT_ LoadAndClaimRequest::InternalGenerat
        {34, 0, 0,
         PROTOBUF_FIELD_OFFSET(LoadAndClaimRequest, _impl_.instance_id_)}},
       // uint32 binary_schema_gen = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(LoadAndClaimRequest, _impl_.binary_schema_gen_), 4>(),
-       {40, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(LoadAndClaimRequest, _impl_.binary_schema_gen_), 5>(),
+       {40, 5, 0,
         PROTOBUF_FIELD_OFFSET(LoadAndClaimRequest, _impl_.binary_schema_gen_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint64 save_seq_floor = 6;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(LoadAndClaimRequest, _impl_.save_seq_floor_), 4>(),
+       {48, 4, 0,
+        PROTOBUF_FIELD_OFFSET(LoadAndClaimRequest, _impl_.save_seq_floor_)}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
@@ -855,7 +858,9 @@ constexpr LoadAndClaimRequest::ParseTableT_ LoadAndClaimRequest::InternalGenerat
       // bytes instance_id = 4;
       {PROTOBUF_FIELD_OFFSET(LoadAndClaimRequest, _impl_.instance_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kBytes | ::_fl::kRepAString)},
       // uint32 binary_schema_gen = 5;
-      {PROTOBUF_FIELD_OFFSET(LoadAndClaimRequest, _impl_.binary_schema_gen_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(LoadAndClaimRequest, _impl_.binary_schema_gen_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint64 save_seq_floor = 6;
+      {PROTOBUF_FIELD_OFFSET(LoadAndClaimRequest, _impl_.save_seq_floor_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -880,6 +885,7 @@ inline constexpr LoadAndClaimRequest::Impl_::Impl_(
         auth_{nullptr},
         player_id_{::uint64_t{0u}},
         owner_epoch_{::uint64_t{0u}},
+        save_seq_floor_{::uint64_t{0u}},
         binary_schema_gen_{0u} {}
 
 template <typename>
@@ -1027,16 +1033,18 @@ const ::uint32_t
         2,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::playerstore::LoadAndClaimRequest, _impl_._has_bits_),
-        8, // hasbit index offset
+        9, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::playerstore::LoadAndClaimRequest, _impl_.auth_),
         PROTOBUF_FIELD_OFFSET(::playerstore::LoadAndClaimRequest, _impl_.player_id_),
         PROTOBUF_FIELD_OFFSET(::playerstore::LoadAndClaimRequest, _impl_.owner_epoch_),
         PROTOBUF_FIELD_OFFSET(::playerstore::LoadAndClaimRequest, _impl_.instance_id_),
         PROTOBUF_FIELD_OFFSET(::playerstore::LoadAndClaimRequest, _impl_.binary_schema_gen_),
+        PROTOBUF_FIELD_OFFSET(::playerstore::LoadAndClaimRequest, _impl_.save_seq_floor_),
         1,
         2,
         3,
         0,
+        5,
         4,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::playerstore::LoadAndClaimResponse, _impl_._has_bits_),
@@ -1061,7 +1069,7 @@ static const ::_pbi::MigrationSchema
         {7, sizeof(::playerstore::SavePlayerRequest)},
         {32, sizeof(::playerstore::SavePlayerResponse)},
         {43, sizeof(::playerstore::LoadAndClaimRequest)},
-        {56, sizeof(::playerstore::LoadAndClaimResponse)},
+        {58, sizeof(::playerstore::LoadAndClaimResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -1092,49 +1100,50 @@ const char descriptor_table_protodef_proto_2fplayer_5fstore_2fplayer_5fstore_2ep
     "vePlayerResponse\022-\n\006result\030\001 \001(\0162\035.playe"
     "rstore.SavePlayerResult\022\027\n\017row_owner_epo"
     "ch\030\002 \001(\004\022\024\n\014row_save_seq\030\003 \001(\004\022\034\n\024audit_"
-    "outbox_written\030\004 \001(\010\"\231\001\n\023LoadAndClaimReq"
+    "outbox_written\030\004 \001(\010\"\261\001\n\023LoadAndClaimReq"
     "uest\022*\n\004auth\030\001 \001(\0132\034.common.base.Service"
     "CallAuth\022\021\n\tplayer_id\030\002 \001(\004\022\023\n\013owner_epo"
     "ch\030\003 \001(\004\022\023\n\013instance_id\030\004 \001(\014\022\031\n\021binary_"
-    "schema_gen\030\005 \001(\r\"\301\001\n\024LoadAndClaimRespons"
-    "e\022/\n\006result\030\001 \001(\0162\037.playerstore.LoadAndC"
-    "laimResult\022\022\n\nstorage_id\030\002 \001(\r\022\023\n\013owner_"
-    "epoch\030\003 \001(\004\022\020\n\010save_seq\030\004 \001(\004\022\022\n\nschema_"
-    "gen\030\005 \001(\r\022)\n\004rows\030\006 \003(\0132\033.playerstore.Pl"
-    "ayerStoreRow*\354\002\n\017PlayerStoreKind\022\033\n\027PLAY"
-    "ER_STORE_KIND_OWNER\020\000\022#\n\030PLAYER_STORE_KI"
-    "ND_GROWTH\020\003\032\005\200\346\325\002\001\022$\n\031PLAYER_STORE_KIND_"
-    "PROFILE\020\004\032\005\200\346\325\002\001\022&\n\033PLAYER_STORE_KIND_CH"
-    "ARACTER\020\006\032\005\200\346\325\002\001\022#\n\030PLAYER_STORE_KIND_WA"
-    "LLET\020\007\032\005\200\346\325\002\001\022 \n\025PLAYER_STORE_KIND_BAG\020\010"
-    "\032\005\200\346\325\002\001\022%\n\032PLAYER_STORE_KIND_LOCATION\020\t\032"
-    "\005\200\346\325\002\002\"\004\010\001\020\001\"\004\010\002\020\002\"\004\010\005\020\005*\025PLAYER_STORE_K"
-    "IND_HOT*\027PLAYER_STORE_KIND_ASSET*\031PLAYER"
-    "_STORE_KIND_LEGACY1*\347\002\n\020SavePlayerResult"
-    "\022\"\n\036SAVE_PLAYER_RESULT_UNSPECIFIED\020\000\022\031\n\025"
-    "SAVE_PLAYER_COMMITTED\020\001\022\025\n\021SAVE_PLAYER_E"
-    "QUAL\020\002\022\030\n\024SAVE_PLAYER_NO_OWNER\020\003\022\027\n\023SAVE"
-    "_PLAYER_INVALID\020\004\022\033\n\027SAVE_PLAYER_STALE_O"
-    "WNER\020\005\022\032\n\026SAVE_PLAYER_NOT_HOLDER\020\006\022\031\n\025SA"
-    "VE_PLAYER_UNCLAIMED\020\007\022\031\n\025SAVE_PLAYER_OLD"
-    "ER_SEQ\020\010\022 \n\034SAVE_PLAYER_SCHEMA_REGRESSED"
-    "\020\t\022\036\n\032SAVE_PLAYER_SCHEMA_TOO_NEW\020\n\022\031\n\025SA"
-    "VE_PLAYER_TOO_LARGE\020\013*\202\001\n\017PlayerAuditKin"
-    "d\022!\n\035PLAYER_AUDIT_KIND_UNSPECIFIED\020\000\022%\n!"
-    "PLAYER_AUDIT_KIND_TRANSACTION_LOG\020\001\022%\n!P"
-    "LAYER_AUDIT_KIND_PLAYER_SNAPSHOT\020\002*\362\001\n\022L"
-    "oadAndClaimResult\022%\n!LOAD_AND_CLAIM_RESU"
-    "LT_UNSPECIFIED\020\000\022\032\n\026LOAD_AND_CLAIM_CLAIM"
-    "ED\020\001\022\033\n\027LOAD_AND_CLAIM_NO_OWNER\020\002\022\032\n\026LOA"
-    "D_AND_CLAIM_INVALID\020\003\022\036\n\032LOAD_AND_CLAIM_"
-    "STALE_OWNER\020\004\022\035\n\031LOAD_AND_CLAIM_NOT_HOLD"
-    "ER\020\005\022!\n\035LOAD_AND_CLAIM_SCHEMA_TOO_NEW\020\0062"
-    "\265\001\n\013PlayerStore\022U\n\014LoadAndClaim\022 .player"
-    "store.LoadAndClaimRequest\032!.playerstore."
-    "LoadAndClaimResponse\"\000\022O\n\nSavePlayer\022\036.p"
-    "layerstore.SavePlayerRequest\032\037.playersto"
-    "re.SavePlayerResponse\"\000B\036Z\031player_store/"
-    "player_store\200\001\000b\006proto3"
+    "schema_gen\030\005 \001(\r\022\026\n\016save_seq_floor\030\006 \001(\004"
+    "\"\301\001\n\024LoadAndClaimResponse\022/\n\006result\030\001 \001("
+    "\0162\037.playerstore.LoadAndClaimResult\022\022\n\nst"
+    "orage_id\030\002 \001(\r\022\023\n\013owner_epoch\030\003 \001(\004\022\020\n\010s"
+    "ave_seq\030\004 \001(\004\022\022\n\nschema_gen\030\005 \001(\r\022)\n\004row"
+    "s\030\006 \003(\0132\033.playerstore.PlayerStoreRow*\354\002\n"
+    "\017PlayerStoreKind\022\033\n\027PLAYER_STORE_KIND_OW"
+    "NER\020\000\022#\n\030PLAYER_STORE_KIND_GROWTH\020\003\032\005\200\346\325"
+    "\002\001\022$\n\031PLAYER_STORE_KIND_PROFILE\020\004\032\005\200\346\325\002\001"
+    "\022&\n\033PLAYER_STORE_KIND_CHARACTER\020\006\032\005\200\346\325\002\001"
+    "\022#\n\030PLAYER_STORE_KIND_WALLET\020\007\032\005\200\346\325\002\001\022 \n"
+    "\025PLAYER_STORE_KIND_BAG\020\010\032\005\200\346\325\002\001\022%\n\032PLAYE"
+    "R_STORE_KIND_LOCATION\020\t\032\005\200\346\325\002\002\"\004\010\001\020\001\"\004\010\002"
+    "\020\002\"\004\010\005\020\005*\025PLAYER_STORE_KIND_HOT*\027PLAYER_"
+    "STORE_KIND_ASSET*\031PLAYER_STORE_KIND_LEGA"
+    "CY1*\347\002\n\020SavePlayerResult\022\"\n\036SAVE_PLAYER_"
+    "RESULT_UNSPECIFIED\020\000\022\031\n\025SAVE_PLAYER_COMM"
+    "ITTED\020\001\022\025\n\021SAVE_PLAYER_EQUAL\020\002\022\030\n\024SAVE_P"
+    "LAYER_NO_OWNER\020\003\022\027\n\023SAVE_PLAYER_INVALID\020"
+    "\004\022\033\n\027SAVE_PLAYER_STALE_OWNER\020\005\022\032\n\026SAVE_P"
+    "LAYER_NOT_HOLDER\020\006\022\031\n\025SAVE_PLAYER_UNCLAI"
+    "MED\020\007\022\031\n\025SAVE_PLAYER_OLDER_SEQ\020\010\022 \n\034SAVE"
+    "_PLAYER_SCHEMA_REGRESSED\020\t\022\036\n\032SAVE_PLAYE"
+    "R_SCHEMA_TOO_NEW\020\n\022\031\n\025SAVE_PLAYER_TOO_LA"
+    "RGE\020\013*\202\001\n\017PlayerAuditKind\022!\n\035PLAYER_AUDI"
+    "T_KIND_UNSPECIFIED\020\000\022%\n!PLAYER_AUDIT_KIN"
+    "D_TRANSACTION_LOG\020\001\022%\n!PLAYER_AUDIT_KIND"
+    "_PLAYER_SNAPSHOT\020\002*\362\001\n\022LoadAndClaimResul"
+    "t\022%\n!LOAD_AND_CLAIM_RESULT_UNSPECIFIED\020\000"
+    "\022\032\n\026LOAD_AND_CLAIM_CLAIMED\020\001\022\033\n\027LOAD_AND"
+    "_CLAIM_NO_OWNER\020\002\022\032\n\026LOAD_AND_CLAIM_INVA"
+    "LID\020\003\022\036\n\032LOAD_AND_CLAIM_STALE_OWNER\020\004\022\035\n"
+    "\031LOAD_AND_CLAIM_NOT_HOLDER\020\005\022!\n\035LOAD_AND"
+    "_CLAIM_SCHEMA_TOO_NEW\020\0062\265\001\n\013PlayerStore\022"
+    "U\n\014LoadAndClaim\022 .playerstore.LoadAndCla"
+    "imRequest\032!.playerstore.LoadAndClaimResp"
+    "onse\"\000\022O\n\nSavePlayer\022\036.playerstore.SaveP"
+    "layerRequest\032\037.playerstore.SavePlayerRes"
+    "ponse\"\000B\036Z\031player_store/player_store\200\001\000b"
+    "\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fplayer_5fstore_2fplayer_5fstore_2eproto_deps[4] = {
@@ -1147,7 +1156,7 @@ static ::absl::once_flag descriptor_table_proto_2fplayer_5fstore_2fplayer_5fstor
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fplayer_5fstore_2fplayer_5fstore_2eproto = {
     false,
     false,
-    2463,
+    2487,
     descriptor_table_protodef_proto_2fplayer_5fstore_2fplayer_5fstore_2eproto,
     "proto/player_store/player_store.proto",
     &descriptor_table_proto_2fplayer_5fstore_2fplayer_5fstore_2eproto_once,
@@ -2367,7 +2376,7 @@ PROTOBUF_NOINLINE void LoadAndClaimRequest::Clear() {
       _impl_.auth_->Clear();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001cU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003cU)) {
     ::memset(&_impl_.player_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.binary_schema_gen_) -
         reinterpret_cast<char*>(&_impl_.player_id_)) + sizeof(_impl_.binary_schema_gen_));
@@ -2429,11 +2438,20 @@ PROTOBUF_NOINLINE void LoadAndClaimRequest::Clear() {
   }
 
   // uint32 binary_schema_gen = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_binary_schema_gen() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
           5, this_._internal_binary_schema_gen(), target);
+    }
+  }
+
+  // uint64 save_seq_floor = 6;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (this_._internal_save_seq_floor() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          6, this_._internal_save_seq_floor(), target);
     }
   }
 
@@ -2462,7 +2480,7 @@ PROTOBUF_NOINLINE void LoadAndClaimRequest::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
     // bytes instance_id = 4;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_instance_id().empty()) {
@@ -2489,8 +2507,15 @@ PROTOBUF_NOINLINE void LoadAndClaimRequest::Clear() {
             this_._internal_owner_epoch());
       }
     }
-    // uint32 binary_schema_gen = 5;
+    // uint64 save_seq_floor = 6;
     if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (this_._internal_save_seq_floor() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_save_seq_floor());
+      }
+    }
+    // uint32 binary_schema_gen = 5;
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_binary_schema_gen() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_binary_schema_gen());
@@ -2515,7 +2540,7 @@ void LoadAndClaimRequest::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!from._internal_instance_id().empty()) {
         _this->_internal_set_instance_id(from._internal_instance_id());
@@ -2544,6 +2569,11 @@ void LoadAndClaimRequest::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (from._internal_save_seq_floor() != 0) {
+        _this->_impl_.save_seq_floor_ = from._impl_.save_seq_floor_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_binary_schema_gen() != 0) {
         _this->_impl_.binary_schema_gen_ = from._impl_.binary_schema_gen_;
       }

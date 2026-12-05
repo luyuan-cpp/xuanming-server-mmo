@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/zeromicro/go-zero/core/logx"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
@@ -149,6 +150,14 @@ func (l *GuildLogic) unlockEmblemOnce(ctx context.Context, eco *EconomyDeps, req
 			ErrorMessage: tipErr(constants.ErrNotLeader, "only leader can unlock guild emblem"),
 		}, resultRank, nil
 	}
+	if errors.Is(err, data.ErrGuildEmblemUnlockPending) {
+		// 这枚徽记已有一笔买断在途:不再扣第二笔灵石,等那一笔有结局(到账即已解锁,没扣成才能重新买)。
+		return &pb.UnlockGuildEmblemResponse{
+			ErrorMessage: tipErr(constants.ErrAssetPending, "guild emblem unlock already pending"),
+			EmblemId:     req.GetEmblemId(),
+			CostDiamond:  price,
+		}, resultPendingGuard, nil
+	}
 	if err != nil {
 		rejectTip, result, fault := l.economyTip(ctx, playerID, g.GuildID, err)
 		if fault != nil {
@@ -169,13 +178,9 @@ func (l *GuildLogic) unlockEmblemOnce(ctx context.Context, eco *EconomyDeps, req
 		LeaseToken:    token,
 	}, assetKindEmblemUnlock)
 
+	// 「帮徽变了」的全帮推送与摘要不在这里发:它们挂在指令终结的提交后回调上(afterEmblemUnlockFinalized),
+	// 当场到账与后台循环补到账共用那一处,也不依赖下面这次回读成功。
 	order, reason := l.settledView(ctx, eco, opID)
-	fresh := l.freshGuildInfo(ctx, g.GuildID, playerID)
-	if order == pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_APPLIED {
-		l.notify(ctx, pb.GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_CHANGED, g.GuildID, playerID, 0,
-			membersExcept(g, playerID))
-		l.bumpSync(membersPlus(g), scenepb.SyncDomain_SYNC_DOMAIN_GUILD)
-	}
 	return &pb.UnlockGuildEmblemResponse{
 		ErrorMessage: donationRejectTip(order, reason),
 		OpId:         opID,
@@ -183,8 +188,75 @@ func (l *GuildLogic) unlockEmblemOnce(ctx context.Context, eco *EconomyDeps, req
 		ReasonTipId:  reason,
 		EmblemId:     req.GetEmblemId(),
 		CostDiamond:  price,
-		Guild:        fresh,
+		Guild:        l.freshGuildInfo(ctx, g.GuildID, playerID),
 	}, resultApplied, nil
+}
+
+// afterEmblemUnlockFinalized 是 OnAssetFinalized 给帮徽买断开的分支:一笔买断**到账**之后,把「帮徽变了」告诉全帮;
+// **没扣成**时只告诉下单人。
+//
+// 为什么到账不像捐献 / 兑换那样只告诉下单人:买断到账改的是**帮会**的字段(unlocked_emblem_bits、emblem_skin_id),
+// 全帮每个人的 GuildInfo 都跟着变。
+//
+// 没扣成(REJECTED / ABORTED / ABANDONED)时帮会没有变,不扇出、也不能推 EMBLEM_CHANGED(客户端会提示"帮徽已更换")。
+// 但下单人得知道结局:后台循环终结的那一笔,他最后看到的是回包里的"正在结算",而重拉 GuildInfo 只能看到徽记还锁着,
+// 看不出这一笔已经了结、灵石没扣、可以重新买。所以给他一个人推 EMBLEM_UNLOCK_NOT_CHARGED(2026-12-05 补,
+// fair-monetization-v2-asset-seams.md §1.6);同步投递里终结的不推 —— 结局已经在回包里(REJECTED 还带着拒绝原因的 tip)。
+// 部分扣款(APPLIED_PARTIAL)什么都不推:"没扣成"对它不成立;单币种扣款实际不会出现,只可能来自人工终结,
+// assetop 已记 ERROR 转人工补偿,由人工联系玩家。三种情形下单人的摘要都在 OnAssetFinalized 开头已经 bump。
+//
+// 为什么挂在终结的提交后回调上,而不是写在 UnlockGuildEmblem 里(2026-12-05 之前写在那里):
+//   - 后台重投循环终结的那一笔(下单时 scene 不可达、同步预算不够、玩家当时扣不了)根本不经过那个 RPC,
+//     全帮与下单人都收不到任何提示,下单人的界面一直停在"处理中";
+//   - 当场到账的那一笔,RPC 也可能在回读指令状态时失败或已被取消(客户端断线),那时帮徽其实已经换了。
+//
+// 两条路径共用这一处,与"资产终结的提示只有 OnAssetFinalized 一个出口"一致(landing-recovery-sync-digest.md §3.3 表第 8 行)。
+//
+// 收件人取**终结之后**的成员(GetGuild;terminate 在回调之前已经失效缓存),不是下单那一刻的:
+// 后台循环可能在下单之后很久才终结,期间有人进出。
+//
+// 读失败只记日志:推送与摘要都是提示,事实源是库里的 guild 行,成员下次打开帮会界面时的拉取兜底;
+// 它跑在提交之后,不能把一次已提交的终结报成失败,也不能 panic。
+func (l *GuildLogic) afterEmblemUnlockFinalized(ctx context.Context, op data.FinalizedOp) {
+	switch op.Status {
+	case assetop.StatusApplied:
+	case assetop.StatusRejected, assetop.StatusAborted, assetop.StatusAbandoned:
+		if !isSyncDelivery(ctx) {
+			l.notify(ctx, pb.GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_UNLOCK_NOT_CHARGED, op.GuildID, 0, op.PlayerID, []uint64{op.PlayerID})
+		}
+		return
+	default:
+		return
+	}
+	if l.repo == nil {
+		// 正常路径不会发生(生产必有 repo),与 notify / bumpSync 同一套防御。
+		logx.Errorf("[GuildEmblem] Guild repo not wired; emblem change fan-out dropped op_id=%d guild_id=%d", op.OpID, op.GuildID)
+		return
+	}
+	g, err := l.repo.GetGuild(ctx, op.GuildID)
+	if err != nil {
+		logx.Errorf("[GuildEmblem] Reload guild for emblem change fan-out failed op_id=%d guild_id=%d: %v", op.OpID, op.GuildID, err)
+		return
+	}
+	l.fanOutEmblemChanged(ctx, g, op.PlayerID)
+}
+
+// fanOutEmblemChanged 把「帮徽变了」发给 g 里的人。g 为 nil = 帮会已经解散(扣到账却无处落位的那一笔,
+// 见 data.applyCounterparty 的 orphan):没有人可以告知。
+//
+//   - 摘要(落地后的提示):全帮,两条路径都 bump —— 当场到账的回包与推送同样可能在断线时丢。
+//   - 推送(在线时的提示):当场到账的,下单人手上有回包,不推他(§14:操作者不在收件人里);
+//     后台循环终结的没有操作者,下单人也在等结局,全帮都推,target 填下单人(与 OnAssetFinalized 其它异步推送同形)。
+func (l *GuildLogic) fanOutEmblemChanged(ctx context.Context, g *data.GuildData, buyerID uint64) {
+	if g == nil {
+		return
+	}
+	l.bumpSync(membersPlus(g), scenepb.SyncDomain_SYNC_DOMAIN_GUILD)
+	if isSyncDelivery(ctx) {
+		l.notify(ctx, pb.GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_CHANGED, g.GuildID, buyerID, 0, membersExcept(g, buyerID))
+		return
+	}
+	l.notify(ctx, pb.GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_CHANGED, g.GuildID, 0, buyerID, membersExcept(g))
 }
 
 // EquipGuildEmblem 帮主免费在默认帮徽（0）与本帮已解锁的定制帮徽（1..6）之间切换。

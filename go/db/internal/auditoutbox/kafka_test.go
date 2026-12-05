@@ -12,24 +12,28 @@ import (
 	"github.com/segmentio/kafka-go"
 )
 
-// kafka-go 的逐条错误按下标摊到每一行;别的错误(拿不到元数据、ctx 到期)算整批失败。
+// kafka-go 的逐条错误按下标摊到每一行,是逐行的结论(转发循环停放);别的错误(拿不到元数据、ctx 到期)算整次调用失败,
+// 每一行都包着 ErrProduceCallFailed(转发循环整轮退避)。
 func TestSplitWriteError(t *testing.T) {
 	if errs := splitWriteError(nil, 3); errs[0] != nil || errs[1] != nil || errs[2] != nil {
 		t.Fatalf("nil error must mean every message was acknowledged: %v", errs)
 	}
 	rejected := errors.New("rejected")
 	errs := splitWriteError(kafka.WriteErrors{nil, rejected, nil}, 3)
-	if errs[0] != nil || !errors.Is(errs[1], rejected) || errs[2] != nil {
-		t.Fatalf("per-message errors must keep their positions: %v", errs)
+	if errs[0] != nil || !errors.Is(errs[1], rejected) || errs[2] != nil || errors.Is(errs[1], ErrProduceCallFailed) {
+		t.Fatalf("per-message errors must keep their positions and stay per-row: %v", errs)
 	}
 	down := errors.New("no leader")
-	for _, err := range []error{down, kafka.WriteErrors{nil, rejected}} {
+	for _, err := range []error{down, context.DeadlineExceeded, kafka.WriteErrors{nil, rejected}} {
 		errs := splitWriteError(err, 3)
 		for i, got := range errs {
-			if got == nil {
-				t.Fatalf("whole-call failure %v must fail message %d", err, i)
+			if !errors.Is(got, ErrProduceCallFailed) {
+				t.Fatalf("whole-call failure %v must fail message %d as a whole-call failure, got %v", err, i, got)
 			}
 		}
+	}
+	if errs := splitWriteError(down, 1); !errors.Is(errs[0], down) {
+		t.Fatalf("the cause must stay visible: %v", errs[0])
 	}
 }
 
@@ -43,8 +47,8 @@ func TestKafkaProducer_OversizedRowsFailLocally(t *testing.T) {
 	defer producer.Close()
 	big := make([]byte, txlogBatchBytes)
 	errs := producer.Produce(context.Background(), txlogKind, []Row{{PlayerID: 7, RecordID: 1, Payload: big}})
-	if len(errs) != 1 || !errors.Is(errs[0], errRowTooLarge) {
-		t.Fatalf("errs = %v, want errRowTooLarge", errs)
+	if len(errs) != 1 || !errors.Is(errs[0], errRowTooLarge) || errors.Is(errs[0], ErrProduceCallFailed) {
+		t.Fatalf("errs = %v, want errRowTooLarge as a per-row failure", errs)
 	}
 	errs = producer.Produce(context.Background(), snapshotKind, []Row{{PlayerID: 7, RecordID: 2, Payload: make([]byte, snapshotBatchBytes)}})
 	if len(errs) != 1 || !errors.Is(errs[0], errRowTooLarge) {
@@ -69,8 +73,8 @@ func TestNewKafkaProducer_RejectsBadConfig(t *testing.T) {
 	}
 	defer producer.Close()
 	errs := producer.Produce(context.Background(), 99, []Row{{PlayerID: 1, RecordID: 1}})
-	if len(errs) != 1 || errs[0] == nil || !strings.Contains(errs[0].Error(), "unknown audit kind") {
-		t.Fatalf("an unknown kind must fail every row, got %v", errs)
+	if len(errs) != 1 || !errors.Is(errs[0], ErrProduceCallFailed) || !strings.Contains(errs[0].Error(), "unknown audit kind") {
+		t.Fatalf("an unknown kind must fail every row as a whole-call failure, got %v", errs)
 	}
 }
 

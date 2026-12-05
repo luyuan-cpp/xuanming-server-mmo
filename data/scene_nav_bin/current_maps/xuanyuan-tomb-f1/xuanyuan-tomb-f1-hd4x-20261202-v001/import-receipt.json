@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "key": "xuanyuan-tomb-f1",
   "sceneId": 10,
-  "revision": "xuanyuan-tomb-f1-20261128-v001",
-  "navPath": "data/scene_nav_bin/current_maps/xuanyuan-tomb-f1/xuanyuan-tomb-f1-20261128-v001/scene.bin",
-  "springSourceSha256": "415ee36bb3f8bbc7a379fa4d991df0d7ec70bde038ef8e35cb4a3dfa3f105605",
-  "midAutumnSourceSha256": "f0e1986fe8bdde49ca8febffdc97fd1e0577ed5ee4bf1b7afc8d3328082b4155",
+  "revision": "xuanyuan-tomb-f1-hd4x-20261202-v001",
+  "navPath": "data/scene_nav_bin/current_maps/xuanyuan-tomb-f1/xuanyuan-tomb-f1-hd4x-20261202-v001/scene.bin",
+  "springSourceSha256": "ef2bfc2272ca3cf15014c780077990b64da53e89df00b3eebbd8b90c2504a19a",
+  "midAutumnSourceSha256": "1ad9035070a93c62fc3382e51e2204de3e8b2c776d2d05f4eed709032db9a9eb",
   "walkmaskPackedSha256": "126e57e04618c0b51d7c66d2696553f28836c99beaa4f5eb202fbb9802bfc53f",
   "navSha256": "b83578b7fb28164c0d424a1b8404e1cacdb8be5b908d8d3a6fc05c763d05c71c",
   "maskSha256": "0b920d988d37c869fd26980c614c28ab933e99b4dfaba7bf939d2dbf5bd32c9c",
@@ -52,6 +52,6 @@
     "probe unity=(143.75,0.00,32.89) server=(32.89,143.75,0.00): ON MESH nearest=(143.75,0.00,32.89) poly=73400327",
     "mask cells checked=96000 mismatches=0",
     "mask connectivity components=1 reachable_cells=15139 cross_component_bridges=0",
-    "saved D:\\luyuan\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\xuanyuan-tomb-f1\\xuanyuan-tomb-f1-20261128-v001\\scene.bin: 38 tiles"
+    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\xuanyuan-tomb-f1\\xuanyuan-tomb-f1-hd4x-20261202-v001\\scene.bin: 38 tiles"
   ]
 }

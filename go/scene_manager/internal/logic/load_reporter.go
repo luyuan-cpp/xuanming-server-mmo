@@ -94,8 +94,11 @@ var (
 	// knownNodesSynced:本进程是否已经至少完成过一次 etcd 全量同步。
 	// 在那之前 knownNodes 是空表,「表里没有这个节点」不是任何事情的证据 ——
 	// 要拿「节点已从 etcd 注销」当死亡证据的判定(playerLocationOwnerDead)必须先看它。
-	// 只置真、不复位:watch 中断后的重同步期间表里留着的是旧条目,旧条目只会让节点
-	// 「看起来还在」,方向是 fail-closed。
+	// 只置真、不复位:watch 中断后的重同步期间表里留着的是旧条目,还在表里的节点只会「看起来还在」,方向是 fail-closed。
+	// 反方向不成立(2026-12-04 订正,原注释写的是「只会 fail-closed」):watch DELETE 已经摘掉的节点,镜像停住期间
+	// (本副本够不着 etcd,或 fullSync 被存活集闸门压住)重新注册的 PUT 看不到,它在表里一直是「已消失」。
+	// 所以「表里没有」只能预筛:凡是据此放行接管的判定,放行前都要向 etcd 线性一致读复核
+	// (本 zone 判死接管见 own_zone_gone_recheck.go,GO-3 见 owner_replaced.go,死节点收尾见 reentry_barrier.go)。
 	knownNodesSynced atomic.Bool
 )
 
@@ -724,7 +727,10 @@ func StartLoadReporter(ctx context.Context, svcCtx *svc.ServiceContext) {
 // 前缀只到本 zone(sceneNodeZonePrefix):etcd 读量按 zone 线性,不再随全服进程数平方增长(容量模型 §2.2)。
 func fullSync(ctx context.Context, svcCtx *svc.ServiceContext) (int64, error) {
 	prefix := sceneNodeZonePrefix(svcCtx.Config.ZoneId)
-	resp, err := svcCtx.Etcd.Get(ctx, prefix, clientv3.WithPrefix())
+	// 只给读加期限:没有期限时 etcd 连不上这里一直挂着,StartLoadReporter 的「失败、3 秒后重试」不会发生。
+	readCtx, cancel := context.WithTimeout(ctx, zoneRegistryReadTimeout)
+	resp, err := svcCtx.Etcd.Get(readCtx, prefix, clientv3.WithPrefix())
+	cancel()
 	if err != nil {
 		return 0, fmt.Errorf("etcd get %s: %w", prefix, err)
 	}
@@ -1006,8 +1012,9 @@ func watchAndRefresh(ctx context.Context, svcCtx *svc.ServiceContext, rev int64)
 			// 领导权刚变化:返回让外层循环重跑 fullSync。新任领导者借此
 			// 立即补齐跟随者期间跳过的变更动作(补频道 / rebalance / 清理),
 			// 而不是等下一次 watch 中断。另一个来源是推迟摘除放弃时(retryDeferredNodeDetaches 的
-			// abandoned 分支),要 fullSync 的陈旧清扫把还留在负载集里的死节点重新推迟。
-			logx.Info("[LoadReporter] resync requested (leadership change or abandoned deferred detach)")
+			// abandoned 分支),要 fullSync 的陈旧清扫把还留在负载集里的死节点重新推迟。第三个来源是判死接管放行前的
+			// etcd 复核发现镜像滞后(own_zone_gone_recheck.go):etcd 里在册的节点镜像里没有,重跑 fullSync 把它补回来。
+			logx.Info("[LoadReporter] resync requested (leadership change, abandoned deferred detach, or a stale registry mirror found by a takeover re-check)")
 			return false
 		}
 	}

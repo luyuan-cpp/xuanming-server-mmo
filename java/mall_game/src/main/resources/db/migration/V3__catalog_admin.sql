@@ -7,5 +7,7 @@ CREATE TABLE commerce_admin_command (
   request_digest VARCHAR(64) NOT NULL,
   result_json MEDIUMTEXT NOT NULL,
   created_ms BIGINT NOT NULL,
+  proposer VARBINARY(64) NULL,
+  approver VARBINARY(64) NULL,
   PRIMARY KEY(actor,request_id)
 );

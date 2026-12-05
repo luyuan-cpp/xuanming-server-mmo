@@ -55,8 +55,9 @@ spec:
             description: >-
               最老一条还没投到 Kafka 的 {{ $labels.kind }} 已经等了 {{ $value | printf "%.0f" }} 秒。数据在存档库的发件箱里,不丢;
               这段时间流水库落后,GM 回收(按流水汇总应扣金额)会少算积压的这段改动,先别发起回收。按 stage 看 db_audit_outbox_relay_errors_total:
-              produce 在涨查 Kafka(broker、topic 是否预建、acks=all 的副本数);read / delete 在涨查存档库(连接池、写者闸门冻结);
-              都不涨而年龄在涨是个别行一直投不出去(go/db 日志 `[audit_outbox] Relay produce failed`,行太大或被 broker 拒收)。
+              produce 在涨查 Kafka(broker、topic 是否预建、acks=all 的副本数);read / delete 在涨查存档库(连接池、写者闸门冻结)。
+              db_audit_outbox_parked_rows 不为 0 是有行被 Kafka 逐行拒收、停放重试中(go/db 日志 `[audit_outbox] Kafka rejected`:
+              个别分区没有 leader、行太大或被 broker 拒收),别的行照投;它到了上限之后扫描退回排头阻塞。
               正在按换代手册暂停转发(-AuditOutboxRelay paused)时这条是预期的。
             runbook_url: docs/design/player-audit-outbox.md
 

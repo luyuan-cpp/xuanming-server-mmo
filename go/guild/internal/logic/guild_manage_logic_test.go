@@ -554,11 +554,14 @@ func TestChangeKindLabelIsBounded(t *testing.T) {
 		"role_changed": {}, "leader_transferred": {}, "disbanded": {},
 		"application_received": {}, "application_rejected": {},
 		"funds_changed": {}, "level_up": {}, "announcement_changed": {},
-		"activity_changed": {}, "delivery_done": {}, "other": {},
+		"activity_changed": {}, "delivery_done": {}, "renamed": {}, "war_updated": {},
+		"emblem_changed": {}, "emblem_unlock_not_charged": {}, "war_bounty_activated": {},
+		"war_bounty_escrow_failed": {}, "other": {},
 	}
 
+	const lastKind = int(pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED)
 	named := make(map[string]struct{})
-	for kind := 0; kind <= 13; kind++ {
+	for kind := 0; kind <= lastKind; kind++ {
 		label := changeKindLabel(pb.GuildChangeKind(kind))
 		_, ok := allowed[label]
 		require.True(t, ok, "kind=%d 的 label %q 不在固定集合里", kind, label)
@@ -566,8 +569,8 @@ func TestChangeKindLabelIsBounded(t *testing.T) {
 			named[label] = struct{}{}
 		}
 	}
-	// 1–13 必须各有自己的 label:两个 kind 塌成同一个串就等于排障时分不开。
-	assert.Len(t, named, 13)
+	// 每个已命名的 kind 必须各有自己的 label:两个 kind 塌成同一个串就等于排障时分不开。
+	assert.Len(t, named, lastKind)
 
 	assert.Equal(t, "other", changeKindLabel(pb.GuildChangeKind_GUILD_CHANGE_KIND_UNSPECIFIED))
 	assert.Equal(t, "other", changeKindLabel(pb.GuildChangeKind(99)), "越界值必须归 other,不能拼出新 label")

@@ -1558,7 +1558,7 @@ func (x *TradeCommerceQuarantine) GetAtMs() uint64 {
 // 一次人工处理(go/trade/cmd/commercefix resolve)。
 type TradeCommerceManualAction struct {
 	state          protoimpl.MessageState   `protogen:"open.v1"`
-	Action         string                   `protobuf:"bytes,1,opt,name=action,proto3" json:"action,omitempty"` // resume / reissue / refund / partial / redirect / void-auction
+	Action         string                   `protobuf:"bytes,1,opt,name=action,proto3" json:"action,omitempty"` // resume / reissue / refund / partial / redirect / void-auction / close-as-is
 	Operator       string                   `protobuf:"bytes,2,opt,name=operator,proto3" json:"operator,omitempty"`
 	Reason         string                   `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"` // 操作人写的依据,例如工单号和核对结论
 	AtMs           uint64                   `protobuf:"varint,4,opt,name=at_ms,json=atMs,proto3" json:"at_ms,omitempty"`

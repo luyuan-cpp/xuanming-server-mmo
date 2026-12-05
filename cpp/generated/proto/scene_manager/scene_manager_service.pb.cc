@@ -1210,11 +1210,11 @@ constexpr EnterSceneResponse::ParseTableT_ EnterSceneResponse::InternalGenerateP
     {
       PROTOBUF_FIELD_OFFSET(EnterSceneResponse, _impl_._has_bits_),
       0, // no _extensions_
-      6, 56,  // max_field_number, fast_idx_mask
+      7, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967232,  // skipmap
+      4294967168,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      6,  // num_field_entries
+      7,  // num_field_entries
       1,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -1226,8 +1226,8 @@ constexpr EnterSceneResponse::ParseTableT_ EnterSceneResponse::InternalGenerateP
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 error_code = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EnterSceneResponse, _impl_.error_code_), 5>(),
-       {8, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EnterSceneResponse, _impl_.error_code_), 3>(),
+       {8, 3, 0,
         PROTOBUF_FIELD_OFFSET(EnterSceneResponse, _impl_.error_code_)}},
       // string error_message = 2;
       {::_pbi::TcParser::FastUS1,
@@ -1242,19 +1242,22 @@ constexpr EnterSceneResponse::ParseTableT_ EnterSceneResponse::InternalGenerateP
        {32, 2, 0,
         PROTOBUF_FIELD_OFFSET(EnterSceneResponse, _impl_.player_id_)}},
       // uint64 owner_epoch_after_rollback = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EnterSceneResponse, _impl_.owner_epoch_after_rollback_), 3>(),
-       {40, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EnterSceneResponse, _impl_.owner_epoch_after_rollback_), 5>(),
+       {40, 5, 0,
         PROTOBUF_FIELD_OFFSET(EnterSceneResponse, _impl_.owner_epoch_after_rollback_)}},
       // uint64 correlation_id = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EnterSceneResponse, _impl_.correlation_id_), 4>(),
-       {48, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EnterSceneResponse, _impl_.correlation_id_), 6>(),
+       {48, 6, 0,
         PROTOBUF_FIELD_OFFSET(EnterSceneResponse, _impl_.correlation_id_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // bool rejected_before_placement_or_route = 7;
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(EnterSceneResponse, _impl_.rejected_before_placement_or_route_), 4>(),
+       {56, 4, 0,
+        PROTOBUF_FIELD_OFFSET(EnterSceneResponse, _impl_.rejected_before_placement_or_route_)}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 error_code = 1;
-      {PROTOBUF_FIELD_OFFSET(EnterSceneResponse, _impl_.error_code_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EnterSceneResponse, _impl_.error_code_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string error_message = 2;
       {PROTOBUF_FIELD_OFFSET(EnterSceneResponse, _impl_.error_message_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // .scene_manager.RedirectToGateInfo redirect = 3;
@@ -1262,9 +1265,11 @@ constexpr EnterSceneResponse::ParseTableT_ EnterSceneResponse::InternalGenerateP
       // uint64 player_id = 4;
       {PROTOBUF_FIELD_OFFSET(EnterSceneResponse, _impl_.player_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 owner_epoch_after_rollback = 5;
-      {PROTOBUF_FIELD_OFFSET(EnterSceneResponse, _impl_.owner_epoch_after_rollback_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(EnterSceneResponse, _impl_.owner_epoch_after_rollback_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 correlation_id = 6;
-      {PROTOBUF_FIELD_OFFSET(EnterSceneResponse, _impl_.correlation_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(EnterSceneResponse, _impl_.correlation_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // bool rejected_before_placement_or_route = 7;
+      {PROTOBUF_FIELD_OFFSET(EnterSceneResponse, _impl_.rejected_before_placement_or_route_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -1291,9 +1296,10 @@ inline constexpr EnterSceneResponse::Impl_::Impl_(
             ::_pbi::ConstantInitialized()),
         redirect_{nullptr},
         player_id_{::uint64_t{0u}},
+        error_code_{0u},
+        rejected_before_placement_or_route_{false},
         owner_epoch_after_rollback_{::uint64_t{0u}},
-        correlation_id_{::uint64_t{0u}},
-        error_code_{0u} {}
+        correlation_id_{::uint64_t{0u}} {}
 
 template <typename>
 constexpr EnterSceneResponse::EnterSceneResponse(::_pbi::ConstantInitialized,
@@ -1467,18 +1473,20 @@ const ::uint32_t
         13,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::scene_manager::EnterSceneResponse, _impl_._has_bits_),
-        9, // hasbit index offset
+        10, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::scene_manager::EnterSceneResponse, _impl_.error_code_),
         PROTOBUF_FIELD_OFFSET(::scene_manager::EnterSceneResponse, _impl_.error_message_),
         PROTOBUF_FIELD_OFFSET(::scene_manager::EnterSceneResponse, _impl_.redirect_),
         PROTOBUF_FIELD_OFFSET(::scene_manager::EnterSceneResponse, _impl_.player_id_),
         PROTOBUF_FIELD_OFFSET(::scene_manager::EnterSceneResponse, _impl_.owner_epoch_after_rollback_),
         PROTOBUF_FIELD_OFFSET(::scene_manager::EnterSceneResponse, _impl_.correlation_id_),
-        5,
+        PROTOBUF_FIELD_OFFSET(::scene_manager::EnterSceneResponse, _impl_.rejected_before_placement_or_route_),
+        3,
         0,
         1,
         2,
-        3,
+        5,
+        6,
         4,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::scene_manager::RedirectToGateInfo, _impl_._has_bits_),
@@ -1519,8 +1527,8 @@ static const ::_pbi::MigrationSchema
         {30, sizeof(::scene_manager::DestroySceneRequest)},
         {37, sizeof(::scene_manager::EnterSceneRequest)},
         {70, sizeof(::scene_manager::EnterSceneResponse)},
-        {85, sizeof(::scene_manager::RedirectToGateInfo)},
-        {100, sizeof(::scene_manager::LeaveSceneRequest)},
+        {87, sizeof(::scene_manager::RedirectToGateInfo)},
+        {102, sizeof(::scene_manager::LeaveSceneRequest)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -1556,31 +1564,32 @@ const char descriptor_table_protodef_proto_2fscene_5fmanager_2fscene_5fmanager_5
     "correlation_id\030\n \001(\004\022\033\n\023client_channel_p"
     "ick\030\013 \001(\010\022\030\n\020login_generation\030\014 \001(\004\022\026\n\016o"
     "wner_revision\030\r \001(\004\022\030\n\020hosted_placement\030"
-    "\016 \001(\010\022\022\n\nevacuation\030\017 \001(\010\"\303\001\n\022EnterScene"
+    "\016 \001(\010\022\022\n\nevacuation\030\017 \001(\010\"\357\001\n\022EnterScene"
     "Response\022\022\n\nerror_code\030\001 \001(\r\022\025\n\rerror_me"
     "ssage\030\002 \001(\t\0223\n\010redirect\030\003 \001(\0132!.scene_ma"
     "nager.RedirectToGateInfo\022\021\n\tplayer_id\030\004 "
     "\001(\004\022\"\n\032owner_epoch_after_rollback\030\005 \001(\004\022"
-    "\026\n\016correlation_id\030\006 \001(\004\"\252\001\n\022RedirectToGa"
-    "teInfo\022\026\n\016target_gate_ip\030\001 \001(\t\022\030\n\020target"
-    "_gate_port\030\002 \001(\r\022\025\n\rtoken_payload\030\003 \001(\014\022"
-    "\027\n\017token_signature\030\004 \001(\014\022\026\n\016token_deadli"
-    "ne\030\005 \001(\003\022\032\n\022target_gate_ws_url\030\006 \001(\t\"\213\001\n"
-    "\021LeaveSceneRequest\022\021\n\tplayer_id\030\001 \001(\004\022\020\n"
-    "\010scene_id\030\002 \001(\004\022\022\n\nrequest_id\030\003 \001(\t\022\017\n\007z"
-    "one_id\030\004 \001(\r\022\022\n\nsession_id\030\005 \001(\r\022\030\n\020logi"
-    "n_generation\030\006 \001(\004*[\n\tSceneType\022\032\n\026SCENE"
-    "_TYPE_UNSPECIFIED\020\000\022\031\n\025SCENE_TYPE_MAIN_W"
-    "ORLD\020\001\022\027\n\023SCENE_TYPE_INSTANCE\020\0022\263\002\n\014Scen"
-    "eManager\022V\n\013CreateScene\022!.scene_manager."
-    "CreateSceneRequest\032\".scene_manager.Creat"
-    "eSceneResponse\"\000\022<\n\014DestroyScene\022\".scene"
-    "_manager.DestroySceneRequest\032\006.Empty\"\000\022S"
-    "\n\nEnterScene\022 .scene_manager.EnterSceneR"
-    "equest\032!.scene_manager.EnterSceneRespons"
-    "e\"\000\0228\n\nLeaveScene\022 .scene_manager.LeaveS"
-    "ceneRequest\032\006.Empty\"\000B\035Z\033scene_manager/s"
-    "cene_managerb\006proto3"
+    "\026\n\016correlation_id\030\006 \001(\004\022*\n\"rejected_befo"
+    "re_placement_or_route\030\007 \001(\010\"\252\001\n\022Redirect"
+    "ToGateInfo\022\026\n\016target_gate_ip\030\001 \001(\t\022\030\n\020ta"
+    "rget_gate_port\030\002 \001(\r\022\025\n\rtoken_payload\030\003 "
+    "\001(\014\022\027\n\017token_signature\030\004 \001(\014\022\026\n\016token_de"
+    "adline\030\005 \001(\003\022\032\n\022target_gate_ws_url\030\006 \001(\t"
+    "\"\213\001\n\021LeaveSceneRequest\022\021\n\tplayer_id\030\001 \001("
+    "\004\022\020\n\010scene_id\030\002 \001(\004\022\022\n\nrequest_id\030\003 \001(\t\022"
+    "\017\n\007zone_id\030\004 \001(\r\022\022\n\nsession_id\030\005 \001(\r\022\030\n\020"
+    "login_generation\030\006 \001(\004*[\n\tSceneType\022\032\n\026S"
+    "CENE_TYPE_UNSPECIFIED\020\000\022\031\n\025SCENE_TYPE_MA"
+    "IN_WORLD\020\001\022\027\n\023SCENE_TYPE_INSTANCE\020\0022\263\002\n\014"
+    "SceneManager\022V\n\013CreateScene\022!.scene_mana"
+    "ger.CreateSceneRequest\032\".scene_manager.C"
+    "reateSceneResponse\"\000\022<\n\014DestroyScene\022\".s"
+    "cene_manager.DestroySceneRequest\032\006.Empty"
+    "\"\000\022S\n\nEnterScene\022 .scene_manager.EnterSc"
+    "eneRequest\032!.scene_manager.EnterSceneRes"
+    "ponse\"\000\0228\n\nLeaveScene\022 .scene_manager.Le"
+    "aveSceneRequest\032\006.Empty\"\000B\035Z\033scene_manag"
+    "er/scene_managerb\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_5fmanager_2fscene_5fmanager_5fservice_2eproto_deps[3] = {
@@ -1592,7 +1601,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_5fmanager_2fscene_5fmana
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_5fmanager_2fscene_5fmanager_5fservice_2eproto = {
     false,
     false,
-    1860,
+    1904,
     descriptor_table_protodef_proto_2fscene_5fmanager_2fscene_5fmanager_5fservice_2eproto,
     "proto/scene_manager/scene_manager_service.proto",
     &descriptor_table_proto_2fscene_5fmanager_2fscene_5fmanager_5fservice_2eproto_once,
@@ -3193,9 +3202,9 @@ EnterSceneResponse::EnterSceneResponse(
                offsetof(Impl_, player_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, player_id_),
-           offsetof(Impl_, error_code_) -
+           offsetof(Impl_, correlation_id_) -
                offsetof(Impl_, player_id_) +
-               sizeof(Impl_::error_code_));
+               sizeof(Impl_::correlation_id_));
 
   // @@protoc_insertion_point(copy_constructor:scene_manager.EnterSceneResponse)
 }
@@ -3210,9 +3219,9 @@ inline void EnterSceneResponse::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, redirect_),
            0,
-           offsetof(Impl_, error_code_) -
+           offsetof(Impl_, correlation_id_) -
                offsetof(Impl_, redirect_) +
-               sizeof(Impl_::error_code_));
+               sizeof(Impl_::correlation_id_));
 }
 EnterSceneResponse::~EnterSceneResponse() {
   // @@protoc_insertion_point(destructor:scene_manager.EnterSceneResponse)
@@ -3273,10 +3282,10 @@ PROTOBUF_NOINLINE void EnterSceneResponse::Clear() {
       _impl_.redirect_->Clear();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003cU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007cU)) {
     ::memset(&_impl_.player_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.error_code_) -
-        reinterpret_cast<char*>(&_impl_.player_id_)) + sizeof(_impl_.error_code_));
+        reinterpret_cast<char*>(&_impl_.correlation_id_) -
+        reinterpret_cast<char*>(&_impl_.player_id_)) + sizeof(_impl_.correlation_id_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -3302,7 +3311,7 @@ PROTOBUF_NOINLINE void EnterSceneResponse::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 error_code = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_error_code() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3337,7 +3346,7 @@ PROTOBUF_NOINLINE void EnterSceneResponse::Clear() {
   }
 
   // uint64 owner_epoch_after_rollback = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_owner_epoch_after_rollback() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -3346,11 +3355,20 @@ PROTOBUF_NOINLINE void EnterSceneResponse::Clear() {
   }
 
   // uint64 correlation_id = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_correlation_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
           6, this_._internal_correlation_id(), target);
+    }
+  }
+
+  // bool rejected_before_placement_or_route = 7;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (this_._internal_rejected_before_placement_or_route() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteBoolToArray(
+          7, this_._internal_rejected_before_placement_or_route(), target);
     }
   }
 
@@ -3379,7 +3397,7 @@ PROTOBUF_NOINLINE void EnterSceneResponse::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     // string error_message = 2;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_error_message().empty()) {
@@ -3399,25 +3417,31 @@ PROTOBUF_NOINLINE void EnterSceneResponse::Clear() {
             this_._internal_player_id());
       }
     }
-    // uint64 owner_epoch_after_rollback = 5;
+    // uint32 error_code = 1;
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (this_._internal_error_code() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_error_code());
+      }
+    }
+    // bool rejected_before_placement_or_route = 7;
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (this_._internal_rejected_before_placement_or_route() != 0) {
+        total_size += 2;
+      }
+    }
+    // uint64 owner_epoch_after_rollback = 5;
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_owner_epoch_after_rollback() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_owner_epoch_after_rollback());
       }
     }
     // uint64 correlation_id = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_correlation_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_correlation_id());
-      }
-    }
-    // uint32 error_code = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (this_._internal_error_code() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
-            this_._internal_error_code());
       }
     }
   }
@@ -3439,7 +3463,7 @@ void EnterSceneResponse::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!from._internal_error_message().empty()) {
         _this->_internal_set_error_message(from._internal_error_message());
@@ -3463,18 +3487,23 @@ void EnterSceneResponse::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (from._internal_error_code() != 0) {
+        _this->_impl_.error_code_ = from._impl_.error_code_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (from._internal_rejected_before_placement_or_route() != 0) {
+        _this->_impl_.rejected_before_placement_or_route_ = from._impl_.rejected_before_placement_or_route_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_owner_epoch_after_rollback() != 0) {
         _this->_impl_.owner_epoch_after_rollback_ = from._impl_.owner_epoch_after_rollback_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_correlation_id() != 0) {
         _this->_impl_.correlation_id_ = from._impl_.correlation_id_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (from._internal_error_code() != 0) {
-        _this->_impl_.error_code_ = from._impl_.error_code_;
       }
     }
   }
@@ -3499,8 +3528,8 @@ void EnterSceneResponse::InternalSwap(EnterSceneResponse* PROTOBUF_RESTRICT PROT
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.error_message_, &other->_impl_.error_message_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(EnterSceneResponse, _impl_.error_code_)
-      + sizeof(EnterSceneResponse::_impl_.error_code_)
+      PROTOBUF_FIELD_OFFSET(EnterSceneResponse, _impl_.correlation_id_)
+      + sizeof(EnterSceneResponse::_impl_.correlation_id_)
       - PROTOBUF_FIELD_OFFSET(EnterSceneResponse, _impl_.redirect_)>(
           reinterpret_cast<char*>(&_impl_.redirect_),
           reinterpret_cast<char*>(&other->_impl_.redirect_));

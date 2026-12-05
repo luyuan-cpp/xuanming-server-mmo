@@ -54,5 +54,10 @@
   },
   "layoutDerivation": "area-average each 8x8 verified padded block",
   "runtimeEngineAcceptance": false,
-  "authoritativeServerRegistered": true
+  "authoritativeServerRegistered": true,
+  "sourceImageCommit": "85b67d9f28a071fb3670346e6acfbd586b265f59",
+  "azureMigrationCommit": "a5ed4f8294abc068ae4ccd379daf37e51626354c",
+  "azureReceiptCommit": "99154beed45f3cd56f3279ca48a0679032604b6b",
+  "remoteLfsReadbackVerified": true,
+  "sourceImageWorkingTreeDelivery": false
 }

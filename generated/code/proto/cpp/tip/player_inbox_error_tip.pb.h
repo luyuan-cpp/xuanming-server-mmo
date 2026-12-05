@@ -78,6 +78,7 @@ enum player_inbox_error : int {
   kPlayerInboxItemNotFound = 29012,
   kPlayerInboxItemStateConflict = 29013,
   kPlayerInboxStoreUnavailable = 29014,
+  kPlayerInboxRoleRemoved = 29015,
   player_inbox_error_INT_MIN_SENTINEL_DO_NOT_USE_ =
       ::std::numeric_limits<::int32_t>::min(),
   player_inbox_error_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -88,11 +89,11 @@ extern const uint32_t player_inbox_error_internal_data_[];
 inline constexpr player_inbox_error player_inbox_error_MIN =
     static_cast<player_inbox_error>(0);
 inline constexpr player_inbox_error player_inbox_error_MAX =
-    static_cast<player_inbox_error>(29014);
+    static_cast<player_inbox_error>(29015);
 [[nodiscard]] inline bool player_inbox_error_IsValid(int value) {
   return ::google::protobuf::internal::ValidateEnum(value, player_inbox_error_internal_data_);
 }
-inline constexpr int player_inbox_error_ARRAYSIZE = 29014 + 1;
+inline constexpr int player_inbox_error_ARRAYSIZE = 29015 + 1;
 [[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
 player_inbox_error_descriptor();
 [[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(player_inbox_error) {

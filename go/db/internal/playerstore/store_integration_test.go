@@ -108,6 +108,16 @@ func claim(t *testing.T, ctx context.Context, store *Store, player, epoch uint64
 	return resp
 }
 
+// claimWithFloor 是带存盘序号下限的认领(规格 §3.1)。
+func claimWithFloor(t *testing.T, ctx context.Context, store *Store, player, epoch uint64, instance []byte, floor uint64) *storepb.LoadAndClaimResponse {
+	t.Helper()
+	resp, err := store.LoadAndClaim(ctx, &storepb.LoadAndClaimRequest{PlayerId: player, OwnerEpoch: epoch, InstanceId: instance, BinarySchemaGen: testKnownGen, SaveSeqFloor: floor})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return resp
+}
+
 func save(t *testing.T, ctx context.Context, store *Store, player, epoch, seq uint64, instance []byte, release bool, rows ...*storepb.PlayerStoreRow) storepb.SavePlayerResult {
 	t.Helper()
 	resp, err := store.Save(ctx, &storepb.SavePlayerRequest{PlayerId: player, OwnerEpoch: epoch, SaveSeq: seq, SchemaGen: 1, InstanceId: instance, Rows: rows, Release: release})
@@ -176,6 +186,84 @@ func TestIT_ReclaimBySameHolderBumpsClaimSeq(t *testing.T) {
 	if second != first+1 {
 		t.Fatalf("claim_seq = %d, want %d", second, first+1)
 	}
+}
+
+// 同实例同代次重新认领带着存盘序号下限(规格 §3.1、§9 第 12 条):认领之前发出、当时没提交的请求晚到时不再落库。
+// 序号 20(带行的存盘)和 30(空行释放)代表「发出去了、没确认提交」的两笔,这里留到认领之后才执行,就是卡在路上的副本。
+func TestIT_ClaimFloorVoidsLateRequestsOfTheClaimant(t *testing.T) {
+	store, db, ctx := itStore(t)
+	seedOwner(t, ctx, db, 7)
+	ownerHead := func() (saveSeq uint64, released int) {
+		t.Helper()
+		if err := db.QueryRowContext(ctx, "SELECT save_seq,released FROM player_store WHERE player_id=7 AND kind=0").Scan(&saveSeq, &released); err != nil {
+			t.Fatal(err)
+		}
+		return saveSeq, released
+	}
+	wantClaim(t, claim(t, ctx, store, 7, 100, instanceA), storepb.LoadAndClaimResult_LOAD_AND_CLAIM_CLAIMED)
+	wantSave(t, save(t, ctx, store, 7, 100, 10, instanceA, false, hot("committed"), asset("a-committed")), storepb.SavePlayerResult_SAVE_PLAYER_COMMITTED)
+
+	reclaimed := claimWithFloor(t, ctx, store, 7, 100, instanceA, 30)
+	wantClaim(t, reclaimed, storepb.LoadAndClaimResult_LOAD_AND_CLAIM_CLAIMED)
+	if reclaimed.GetSaveSeq() != 30 {
+		t.Fatalf("response save_seq = %d, want the raised value 30", reclaimed.GetSaveSeq())
+	}
+	if seq, _ := ownerHead(); seq != 30 {
+		t.Fatalf("owner save_seq = %d, want 30", seq)
+	}
+	if payloadOf(reclaimed.GetRows(), storepb.PlayerStoreKind_PLAYER_STORE_KIND_CHARACTER) != "committed" {
+		t.Fatalf("the claim only raises the sequence, data rows stay: %v", reclaimed.GetRows())
+	}
+
+	// 晚到的副本:等于下限的判 EQUAL,比它小的判 OLDER_SEQ,都不写。
+	wantSave(t, save(t, ctx, store, 7, 100, 30, instanceA, true), storepb.SavePlayerResult_SAVE_PLAYER_EQUAL)
+	wantSave(t, save(t, ctx, store, 7, 100, 20, instanceA, false, hot("late")), storepb.SavePlayerResult_SAVE_PLAYER_OLDER_SEQ)
+	if seq, released := ownerHead(); seq != 30 || released != 0 {
+		t.Fatalf("late requests must not land: save_seq=%d released=%d", seq, released)
+	}
+
+	// 新实体的序号比下限大(scene 用响应里的序号给发号器播种),照常提交;只写它改了的行。
+	wantSave(t, save(t, ctx, store, 7, 100, 31, instanceA, false, asset("a-new")), storepb.SavePlayerResult_SAVE_PLAYER_COMMITTED)
+	final := claim(t, ctx, store, 7, 100, instanceA)
+	if payloadOf(final.GetRows(), storepb.PlayerStoreKind_PLAYER_STORE_KIND_CHARACTER) != "committed" ||
+		payloadOf(final.GetRows(), storepb.PlayerStoreKind_PLAYER_STORE_KIND_WALLET) != "a-new" {
+		t.Fatalf("rows = %v, want the rows of one snapshot lineage, nothing from the late save", final.GetRows())
+	}
+}
+
+// 下限只升不降:比库里小的下限(重复的、晚到的认领带着旧值)不动序号;不带下限的认领(旧 scene)也不动。
+func TestIT_ClaimFloorNeverLowersSaveSeq(t *testing.T) {
+	store, db, ctx := itStore(t)
+	seedOwner(t, ctx, db, 7)
+	wantClaim(t, claim(t, ctx, store, 7, 100, instanceA), storepb.LoadAndClaimResult_LOAD_AND_CLAIM_CLAIMED)
+	wantSave(t, save(t, ctx, store, 7, 100, 50, instanceA, false, hot("v50")), storepb.SavePlayerResult_SAVE_PLAYER_COMMITTED)
+	for _, floor := range []uint64{30, 50, 0} {
+		resp := claimWithFloor(t, ctx, store, 7, 100, instanceA, floor)
+		wantClaim(t, resp, storepb.LoadAndClaimResult_LOAD_AND_CLAIM_CLAIMED)
+		if resp.GetSaveSeq() != 50 {
+			t.Fatalf("floor %d: response save_seq = %d, want 50", floor, resp.GetSaveSeq())
+		}
+		var seq uint64
+		if err := db.QueryRowContext(ctx, "SELECT save_seq FROM player_store WHERE player_id=7 AND kind=0").Scan(&seq); err != nil || seq != 50 {
+			t.Fatalf("floor %d: owner save_seq = %d err = %v, want 50", floor, seq, err)
+		}
+	}
+	// 持有者在这些认领之间发出的下一笔照常提交。
+	wantSave(t, save(t, ctx, store, 7, 100, 51, instanceA, false, hot("v51")), storepb.SavePlayerResult_SAVE_PLAYER_COMMITTED)
+}
+
+// 被拒的认领不抬序号:别的实例拿着同一个代次来认领(NOT_HOLDER),带多大的下限都不生效,现任照常提交。
+func TestIT_RejectedClaimDoesNotApplyTheFloor(t *testing.T) {
+	store, db, ctx := itStore(t)
+	seedOwner(t, ctx, db, 7)
+	wantClaim(t, claim(t, ctx, store, 7, 100, instanceA), storepb.LoadAndClaimResult_LOAD_AND_CLAIM_CLAIMED)
+	wantSave(t, save(t, ctx, store, 7, 100, 10, instanceA, false, hot("v10")), storepb.SavePlayerResult_SAVE_PLAYER_COMMITTED)
+	rejected := claimWithFloor(t, ctx, store, 7, 100, instanceB, 1000)
+	wantClaim(t, rejected, storepb.LoadAndClaimResult_LOAD_AND_CLAIM_NOT_HOLDER)
+	if rejected.GetSaveSeq() != 10 {
+		t.Fatalf("response save_seq = %d, want the row value 10", rejected.GetSaveSeq())
+	}
+	wantSave(t, save(t, ctx, store, 7, 100, 11, instanceA, false, hot("v11")), storepb.SavePlayerResult_SAVE_PLAYER_COMMITTED)
 }
 
 func TestIT_ClaimSaveAndReadBack(t *testing.T) {

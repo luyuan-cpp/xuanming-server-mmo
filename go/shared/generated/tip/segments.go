@@ -51,7 +51,7 @@ var Segments = []Segment{
 	{Domain: "pet", Group: "pet_error", Base: 26000, Width: 1000, Lo: 26000, Hi: 26026, Count: 27},
 	{Domain: "asset", Group: "asset_error", Base: 27000, Width: 1000, Lo: 27000, Hi: 27008, Count: 9},
 	{Domain: "equip", Group: "equip_error", Base: 28000, Width: 1000, Lo: 28000, Hi: 28038, Count: 39},
-	{Domain: "player_inbox", Group: "player_inbox_error", Base: 29000, Width: 1000, Lo: 29000, Hi: 29014, Count: 15},
+	{Domain: "player_inbox", Group: "player_inbox_error", Base: 29000, Width: 1000, Lo: 29000, Hi: 29015, Count: 16},
 	{Domain: "mystery_merchant", Group: "mystery_merchant_error", Base: 30000, Width: 1000, Lo: 30000, Hi: 30011, Count: 12},
 	{Domain: "payment", Group: "payment_error", Base: 31000, Width: 1000, Lo: 31000, Hi: 31012, Count: 13},
 	{Domain: "afk_pass", Group: "afk_pass_error", Base: 32000, Width: 1000, Lo: 32000, Hi: 32006, Count: 7},

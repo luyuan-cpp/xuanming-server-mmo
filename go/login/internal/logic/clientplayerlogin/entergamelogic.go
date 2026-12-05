@@ -209,6 +209,11 @@ func (l *EnterGameLogic) EnterGame(in *login_proto.EnterGameRequest) (*login_pro
 		return resp, nil
 	}
 	ownership, err := l.lookupEnteringRole(ctx, in.PlayerId)
+	// 目录里的外观只是存档的副本。副本说「已下架」时,拒绝之前先向存档对一次账、重读归属(removed_appearance_recheck.go):
+	// 下面的检查都落在重读到的这一份上。别人账号的角色不替它对账,直接走下面的归属检查。
+	if err == nil && ownership.Account == account && removedCharacterAppearance(ownership.GetRole().GetAppearanceId()) {
+		ownership, err = l.recheckRemovedAppearance(ctx, ownership)
+	}
 	if err != nil {
 		resp.ErrorMessage.Id = uint32(table.LoginError_kLoginDataSerializeFailed)
 		if errors.Is(err, accountdirectory.ErrMissing) {

@@ -498,6 +498,7 @@ func TestMembersPlusAndReviewersIn(t *testing.T) {
 
 // TestAssetFinalizedSyncDomains:捐献 / 兑换 → 经济页 + 本人 GuildInfo(对侧账记帮贡 / 退帮贡);
 // 活动奖励 → 只有活动页(两个经济页按 kind 过滤掉它,帮贡在入队事务里已记完);
+// 帮徽买断 → 只有 GuildInfo(到账改的是帮会的徽记,两个经济页与活动页都不变);
 // 未知 kind 三个域都 bump —— 多拉一次无害,漏拉才违反 L-1。
 func TestAssetFinalizedSyncDomains(t *testing.T) {
 	cases := []struct {
@@ -505,8 +506,12 @@ func TestAssetFinalizedSyncDomains(t *testing.T) {
 		want []scenepb.SyncDomain
 	}{
 		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_DONATE, []scenepb.SyncDomain{syncEconomy, syncGuild}},
-		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_SHOP, []scenepb.SyncDomain{syncEconomy, syncGuild}},
+		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_SHOP, []scenepb.SyncDomain{syncEconomy, syncActivity, syncGuild}},
 		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_ACTIVITY_REWARD, []scenepb.SyncDomain{syncActivity}},
+		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_WAR_REWARD, []scenepb.SyncDomain{syncActivity}},
+		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT, []scenepb.SyncDomain{syncActivity}},
+		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_ESCROW, nil},
+		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_UNLOCK, []scenepb.SyncDomain{syncGuild}},
 		{pb.GuildAssetOpKind(99), []scenepb.SyncDomain{syncEconomy, syncActivity, syncGuild}},
 	}
 	for _, tc := range cases {

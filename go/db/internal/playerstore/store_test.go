@@ -325,12 +325,85 @@ func TestLoadAndClaim_ClaimsThenReadsInOneTransaction(t *testing.T) {
 		string(resp.GetRows()[1].GetPayload()) != "asset" {
 		t.Fatalf("rows = %v", resp.GetRows())
 	}
-	if claimArgs[0].Value != int64(11) || string(claimArgs[1].Value.([]byte)) != string(instanceA) {
+	// 参数顺序:代次、实例、存盘序号下限、玩家。不带下限的请求下限是 0,序号不变。
+	if len(claimArgs) != 4 || claimArgs[0].Value != int64(11) || string(claimArgs[1].Value.([]byte)) != string(instanceA) ||
+		claimArgs[2].Value != int64(0) || claimArgs[3].Value != int64(7) {
 		t.Fatalf("claim args = %v", claimArgs)
 	}
 	got := rec.Statements()
 	if len(got) != 5 || got[0] != dbtest.StatementBegin || got[4] != dbtest.StatementCommit {
 		t.Fatalf("statements = %v", got)
+	}
+}
+
+// 认领把写权行的序号抬到不低于请求的下限(规格 §3.1):语句里取大,响应带抬过之后的值。
+// 下限比库里小、相等、为 0 时序号不变:重复的或晚到的认领带着旧下限,不能把后来提交的序号拉回去。
+func TestLoadAndClaim_RaisesSaveSeqToTheFloor(t *testing.T) {
+	cases := []struct {
+		name            string
+		rowSeq, floor   uint64
+		wantResponseSeq uint64
+	}{
+		{"下限比库里大:抬到下限", 5, 9, 9},
+		{"下限和库里相等:不变", 5, 5, 5},
+		{"下限比库里小:不回退", 5, 3, 5},
+		{"不带下限:不变", 5, 0, 5},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var claimQuery string
+			var claimArgs []driver.NamedValue
+			store, _ := openStore(t, func(_ context.Context, query string, args []driver.NamedValue) (*dbtest.Rows, error) {
+				switch {
+				case strings.Contains(query, "FOR UPDATE"):
+					return ownerValues(11, tc.rowSeq, 1, instanceA), nil
+				case strings.HasPrefix(query, "UPDATE"):
+					claimQuery, claimArgs = query, args
+					return nil, nil
+				case strings.Contains(query, "kind>0"):
+					return &dbtest.Rows{Columns: []string{"kind", "payload"}}, nil
+				}
+				return nil, nil
+			})
+			req := validClaim()
+			req.SaveSeqFloor = tc.floor
+			resp, err := store.LoadAndClaim(context.Background(), req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if resp.GetResult() != storepb.LoadAndClaimResult_LOAD_AND_CLAIM_CLAIMED {
+				t.Fatalf("result = %v", resp.GetResult())
+			}
+			// 取大由库来算:赋值的话,带着旧下限的认领会把序号拉回去。
+			if !strings.Contains(claimQuery, "save_seq=GREATEST(save_seq,?)") {
+				t.Fatalf("claim must raise save_seq with GREATEST: %s", claimQuery)
+			}
+			if len(claimArgs) != 4 || claimArgs[2].Value != int64(tc.floor) {
+				t.Fatalf("claim args = %v, want the floor %d as the third argument", claimArgs, tc.floor)
+			}
+			if resp.GetSaveSeq() != tc.wantResponseSeq {
+				t.Fatalf("response save_seq = %d, want %d (the value after the claim)", resp.GetSaveSeq(), tc.wantResponseSeq)
+			}
+		})
+	}
+}
+
+// 认领被拒时下限不生效:不写写权行,响应里是库里原来的序号。
+func TestLoadAndClaim_RejectedClaimDoesNotApplyTheFloor(t *testing.T) {
+	store, rec := openStore(t, func(context.Context, string, []driver.NamedValue) (*dbtest.Rows, error) {
+		return ownerValues(20, 5, 1, instanceB), nil
+	})
+	req := validClaim()
+	req.SaveSeqFloor = 99
+	resp, err := store.LoadAndClaim(context.Background(), req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.GetResult() != storepb.LoadAndClaimResult_LOAD_AND_CLAIM_STALE_OWNER || resp.GetSaveSeq() != 5 {
+		t.Fatalf("response = %+v", resp)
+	}
+	if rec.Contains("UPDATE player_store") || rec.Contains(dbtest.StatementCommit) {
+		t.Fatalf("statements = %v", rec.Statements())
 	}
 }
 

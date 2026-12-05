@@ -248,9 +248,9 @@ namespace player_exit
 	//   * incoming 为 0(上游未填)或不大于缓存值(乱序的旧路由):无从判断 / 不新,照常复用。
 	//   * 缓存值为 0 同样无从判断,照常复用(与 incoming 为 0 对称,复审 liveness-minor):0 的约定语义是
 	//     "未知 / 上游未填"(player_ownership_comp.h),scene_manager 对 epoch 0 的落点一律铸造(§12.6.9 ③),
-	//     实体缓存 0 只会出现在新旧 gate / scene_manager 混跑的兼容窗口 —— 那时 Redis 里的真实值可能早已是 5,
-	//     拿 0 当基数会把"同节点租约内重登"误判成被废黜、不存盘销毁(在途的无 guard 存盘可能晚于重载的 GET)。
-	//     兼容窗口内这类实体的存盘本来就跳过 CAS 并计 owner_epoch_unknown,不在这里另开一条判据。
+	//     角色登记也拒掉 epoch 0 的路由,实体缓存 0 按构造不可达,不在这里另开一条判据。(2026-12-05 订正:原文说
+	//     缓存 0 出现在新旧混跑的兼容窗口、这类实体的存盘跳过 CAS 并计 owner_epoch_unknown,那条存盘路径已随 Redis
+	//     存档路径删除,现在这样的实体存盘一律被拒。)
 	// 已知盲区:dev 旁路 AllowUnsafeCrossNodeHandoff 放行不铸造,识别不了(只在开发环境打开)。
 	constexpr bool IsDeposedOnReentry(uint64_t cachedEpoch, uint64_t incomingEpoch)
 	{

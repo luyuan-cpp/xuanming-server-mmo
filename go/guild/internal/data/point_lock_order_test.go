@@ -36,7 +36,13 @@ type pointLockOrderCase struct {
 func TestPointLockPrecedesConditionalWrites(t *testing.T) {
 	cases := []pointLockOrderCase{
 		// V1:guild_asset_op 的四类悲观写者。
-		{"economy_repo.go", "accelerateDonationDeadlines", []string{"sqlLockAssetOp", "sqlAccelerateDonationDeadline"}},
+		// 提前截止的点改循环只此一份:离帮 / 被踢(未决捐献)与解散(未决捐献 + 在途徽记买断)都经它。
+		{"economy_repo.go", "accelerateOpDeadlines", []string{"sqlLockAssetOp", "sqlAccelerateOpDeadline"}},
+		{"economy_repo.go", "accelerateDonationDeadlines", []string{"selectAccelerateCandidates", "accelerateOpDeadlines"}},
+		// 解散:两类候选都读完、合并排序之后才开始点改(P2:一趟升序,不分两趟)。
+		{"economy_repo.go", "accelerateDeadlinesOnDisband", []string{
+			"selectAccelerateCandidates", "selectEmblemUnlockAccelerateCandidates", "Sort", "Compact", "accelerateOpDeadlines",
+		}},
 		// 终结 / 人工终结共用 terminate:对侧账的行(锁序靠前的表)→ op 行点锁 → CAS(casQuery 是 Finalize / ResolveManually 传入的 CAS 语句)。
 		{"asset_store.go", "terminate", []string{"lockCounterparty", "sqlLockAssetOp", "casQuery"}},
 		{"asset_store.go", "Reschedule", []string{"sqlLockAssetOp", "sqlRescheduleAssetOp"}},

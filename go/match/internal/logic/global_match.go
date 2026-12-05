@@ -287,7 +287,11 @@ func buildGlobalDirect(ctx context.Context, s *svc.ServiceContext, mode pb.Match
 	f.IsWuxingTower = opts.isWuxingTower
 	f.TrialVowMask = opts.trialVowMask
 	if opts.jianghuDuelContext != nil {
-		f.JianghuDuelContext, e = proto.MarshalOptions{Deterministic: true}.Marshal(opts.jianghuDuelContext)
+		var frozen *battlepb.JianghuDuelBattleContext
+		if frozen, e = freezeJianghuCaptainOwners(opts.jianghuDuelContext, profiles); e != nil {
+			return nil, nil, e
+		}
+		f.JianghuDuelContext, e = proto.MarshalOptions{Deterministic: true}.Marshal(frozen)
 		if e != nil {
 			return nil, nil, e
 		}
@@ -314,6 +318,26 @@ func buildGlobalDirect(ctx context.Context, s *svc.ServiceContext, mode pb.Match
 		group = append(group, &pb.MatchAuthorityTicketRecord{PlayerId: pid, Ticket: ticket, RequestId: f.OperationId, Mode: uint32(mode), ConfigId: config, TeamSize: uint32(len(members)), TeamId: opts.teamID, OwnerAccount: profiles[pid].OwnerAccount, OwnerRevision: profiles[pid].OwnerRevision, RatingCenti: ratingSnapshotCenti(s, mode, pid)})
 	}
 	return f, group, nil
+}
+
+// freezeJianghuCaptainOwners 回一份带双方队长归属修订号的生死状上下文副本,写进成局原件。
+//
+// 修订号取自 profiles,与下面写进票据的是同一份:入场事务(PrepareDirectAdmission)持全员护栏副本行锁,按票据上的归属逐人核对,
+// 对不上整笔拒绝,所以随成局一起提交的这两个值就是对局时刻的主人。个人恩怨录入账只认它们(applyJianghuDuelResult),
+// 不在结果到达时再查:那时角色可能已经过户,查到的是别人。
+//
+// 不改调用方传入的原件:它的确定性序列化是点名成局意图的幂等载荷(reserveGlobalDirect 按字节比对),重试时必须逐字节相同,
+// 而修订号只有到成局这一步才读得到。
+func freezeJianghuCaptainOwners(duelCtx *battlepb.JianghuDuelBattleContext, profiles map[uint64]*pb.MatchNetworkProfile) (*battlepb.JianghuDuelBattleContext, error) {
+	challengerRevision := profiles[duelCtx.GetChallengerCaptainId()].GetOwnerRevision()
+	targetRevision := profiles[duelCtx.GetTargetCaptainId()].GetOwnerRevision()
+	if challengerRevision == 0 || targetRevision == 0 {
+		return nil, errors.New("生死状队长不在成局名单或缺少归属修订号")
+	}
+	frozen := proto.Clone(duelCtx).(*battlepb.JianghuDuelBattleContext)
+	frozen.ChallengerCaptainOwnerRevision = challengerRevision
+	frozen.TargetCaptainOwnerRevision = targetRevision
+	return frozen, nil
 }
 
 func releaseGlobalFinished(ctx context.Context, s *svc.ServiceContext, t *pb.MatchAuthorityTicketRecord) (bool, error) {

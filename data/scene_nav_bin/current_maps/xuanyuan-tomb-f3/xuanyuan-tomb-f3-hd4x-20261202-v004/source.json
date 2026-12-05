@@ -56,5 +56,7 @@
   "runtimeEngineAcceptance": false,
   "navigationPlanPath": "Docs/VerificationEvidence/xuanyuan-tomb-f3-hd4x-20261202-v004/navigation-plan.json",
   "navigationPlanSha256": "f4dcbdabcbc3cd4dd061f93a8fb1e5ac81647814251d0ceeb3ca8db89d3457e9",
-  "navigationSha256": "c8f9980fdc91cc3567401bea53fc3bab5e1b2fb388e77bf247e540647623aa24"
+  "navigationSha256": "c8f9980fdc91cc3567401bea53fc3bab5e1b2fb388e77bf247e540647623aa24",
+  "sourceImageCommit": "68a761a7fde8113fdde5cac75c6f946ab3ccb721",
+  "remoteLfsReadbackVerified": true
 }

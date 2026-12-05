@@ -263,6 +263,9 @@ func (e *Engine) step(ctx context.Context, r *tradepb.TradeCommerceRecord) error
 	case "bid_held":
 		return e.settleHeldBid(ctx, r)
 	}
+	if r.Kind == 1 && w.Stage == stageOfficialRefund {
+		return e.parkOfficialRefund(ctx, r, w)
+	}
 	if err := e.advance(ctx, r); err != nil {
 		return fmt.Errorf("推进交易合同: %w", err)
 	}

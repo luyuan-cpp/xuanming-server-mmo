@@ -162,6 +162,18 @@ func TestBattleProducerCannotUseGenericEnqueueOrVoid(t *testing.T) {
 	}
 }
 
+// 好友赠礼的到账与退回带着送礼方已扣的灵石:运维作废会让钱既没送到也没人退,两种模式都拒(赠礼恰好一次)。
+func TestCosmeticGiftDomainCannotBeVoidedByOps(t *testing.T) {
+	s := &Store{registry: mustRegistry(t)}
+	for _, mode := range []inboxpb.PlayerInboxVoidMode{inboxpb.PlayerInboxVoidMode_PLAYER_INBOX_VOID_MODE_NORMAL, inboxpb.PlayerInboxVoidMode_PLAYER_INBOX_VOID_MODE_FORCE_MISMATCH} {
+		resp, err := s.Void(context.Background(), VoidParams{PlayerID: 11, Domain: inboxpb.PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_COSMETIC_GIFT, Seq: 1, Mode: mode,
+			Reason: inboxpb.PlayerInboxVoidReason_PLAYER_INBOX_VOID_CANCELLED, Operator: "ops", Note: "ticket"}, nil)
+		if err != nil || resp.GetErrorMessage().GetId() != constants.ErrItemStateConflict {
+			t.Fatalf("赠礼域不得通用VOID: %+v %v", resp, err)
+		}
+	}
+}
+
 func allTypesAllowed() map[inboxpb.PlayerInboxMessageType]struct{} {
 	return map[inboxpb.PlayerInboxMessageType]struct{}{gmBlock: {}, gmUnblock: {}, gmDebt: {}, gmBlockItem: {}, gmUnblockItem: {},
 		inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_BATTLE_SETTLEMENT: {}}

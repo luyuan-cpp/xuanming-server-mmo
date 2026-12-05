@@ -27,6 +27,8 @@ func LeaderLockKey(zoneID uint32) string {
 // 也不做,每节点指标只由领导者导出,跟随者只发布本 zone 的 nodes_by_role(load_refresh.go)。
 //
 // 领导者由 shared/leader 的 Redis 锁选出(锁按 zone,见 LeaderLockKey),接线在 scene_manager_service.go。
+// 参选还有一个前提:本副本读得到 etcd 里本 zone 的注册表。连续读不到超过上限的副本让位并停止竞选,读到了再参选
+// (leader_candidacy.go)—— 锁在 Redis 上,领导者的输入却来自 etcd,够不着 etcd 的副本不该留在任上。
 // isLeader 为真的含义是「本副本是配置 ZoneId 这一个 zone 的领导者」,变更动作只作用于这个 zone(orchestrated_zones.go)。
 // 未接线时(单测、旧启动路径)一律视为领导者,与历史单实例行为完全一致。
 //
@@ -107,9 +109,10 @@ func SetLeaderFenceForTest(token func() string) (restore func()) {
 	}
 }
 
-// loadReporterResync 用于踢 load reporter 立即重跑 fullSync。两个来源:领导权变化(新任领导者把跟随者期间跳过的变更
+// loadReporterResync 用于踢 load reporter 立即重跑 fullSync。三个来源:领导权变化(新任领导者把跟随者期间跳过的变更
 // 动作 —— 补频道 / rebalance / 清理 —— 一次补齐);推迟摘除放弃时(retryDeferredNodeDetaches 的 abandoned 分支,
-// 让 fullSync 的陈旧清扫把还留在负载集里的死节点重新推迟)。
+// 让 fullSync 的陈旧清扫把还留在负载集里的死节点重新推迟);判死接管放行前的 etcd 复核发现镜像滞后时
+// (own_zone_gone_recheck.go,同一个节点 30 秒最多请一次)。
 // 容量 1 + 非阻塞发送:合并密集信号,发送方永不阻塞。
 var loadReporterResync = make(chan struct{}, 1)
 

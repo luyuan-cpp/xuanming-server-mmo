@@ -235,24 +235,50 @@ func (l *GuildLogic) resolveRecommendedChannel(ctx context.Context, zoneID, scen
 	return 0, 0
 }
 
-func (l *GuildLogic) syncDeliverWarOp(ctx context.Context, op data.AssetOpRow) pb.GuildAssetOrderStatus {
+// syncDeliverWarOp 给玩家 RPC(领战功宝箱、领灵脉分红、发追杀令)用:事务提交之后当场投一次,返回回包该报的指令状态。
+// 打同步投递标记:调用方手上拿着回包,终结回调不再推送给他(OnAssetFinalized / afterBountyEscrowFinalized)。
+// 帮战结算消费 Kafka 消息时没有人拿着回包,不走这里,直接调 deliverWarOpNow。
+func (l *GuildLogic) syncDeliverWarOp(ctx context.Context, op data.AssetOpRow, leaseToken uint64) pb.GuildAssetOrderStatus {
+	return l.deliverWarOpNow(withSyncDelivery(ctx), op, leaseToken)
+}
+
+// deliverWarOpNow 当场投一次帮战资产指令(不加也不去掉同步投递标记,由调用方决定),返回回包该报的指令状态。
+// 预算按 ctx 剩余时间算(syncBudgetFor);不够、指令行解不开、投递出错都报 PENDING:行已提交、带着租约,交给重投循环。
+//
+// leaseToken 必须是插行时写进这一行的令牌(领取 / 发单用 op_id,结算用 battle_id):data.AssetOpRow.AssetOp() 不带令牌
+// ("领取方自己填"),带 0 投下去,scene 回 RETRY(背包满、玩家不在线、scene 忙)时 Reschedule 的令牌 CAS 落空
+// (ErrLeaseLost),这一行要干等到插行时的租约过期才轮到重投循环,attempts 也不加。2026-12-05 之前就是这样(经济侧 deliverNow 一直带着)。
+func (l *GuildLogic) deliverWarOpNow(ctx context.Context, op data.AssetOpRow, leaseToken uint64) pb.GuildAssetOrderStatus {
+	pending := pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_PENDING
 	if l.war == nil || l.war.Loop == nil || op.OpID == 0 {
-		return pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_PENDING
+		return pending
 	}
 	budget, ok := syncBudgetFor(ctx, l.war.SyncBudget)
 	if !ok {
-		return pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_PENDING
+		return pending
 	}
-	callCtx, cancel := context.WithTimeout(withSyncDelivery(ctx), budget)
+	callCtx, cancel := context.WithTimeout(ctx, budget)
 	defer cancel()
 	ao, err := op.AssetOp()
 	if err != nil {
+		logx.WithContext(ctx).Errorf("[GuildWar] decode asset op %d for immediate delivery failed, leaving it to the redelivery loop: %v", op.OpID, err)
+		return pending
+	}
+	ao.LeaseToken = leaseToken
+	processed, err := l.war.Loop.ProcessOne(callCtx, ao)
+	return warOrderStatusOf(processed, err)
+}
+
+// warOrderStatusOf 把一次当场投递的结果折成回包里的指令状态。只有这一次真的终结了才报终态;投递出错,或者投到了
+// 但被改期(背包满、玩家不在线、scene 忙 —— 行还是 PENDING,交给重投循环),都报 PENDING。终态与经济页同一张映射
+// (orderViewOf:库内 ABANDONED 对外报 ABORTED)。2026-12-05 之前只要 ProcessOne 不报错就报 APPLIED:
+// 被改期、被拒的也让客户端提示"已领取"。
+func warOrderStatusOf(p assetop.Processed, err error) pb.GuildAssetOrderStatus {
+	if err != nil || !p.Finalized {
 		return pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_PENDING
 	}
-	if _, err := l.war.Loop.ProcessOne(callCtx, ao); err != nil {
-		return pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_PENDING
-	}
-	return pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_APPLIED
+	order, _ := orderViewOf(data.StatusToRecord(p.Status), 0, 0)
+	return order
 }
 
 func (l *GuildLogic) resolveWarPlayerGuildID(ctx context.Context, playerID uint64) (uint64, error) {
@@ -1359,9 +1385,13 @@ func (l *GuildLogic) ClaimGuildWarMilestone(ctx context.Context, req *pb.ClaimGu
 	case err != nil:
 		return nil, status.Errorf(codes.Internal, "claim war milestone: %v", err)
 	}
+	if row.GetRewardContribution() > 0 {
+		// 领取事务给本人记了帮贡(GuildInfo.members[] 的 contribution_*):摘要只给本人(landing-recovery-sync-digest.md §3.3 第 6 行)。
+		l.bumpSync([]uint64{playerID}, scenepb.SyncDomain_SYNC_DOMAIN_GUILD)
+	}
 	orderStatus := pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_APPLIED
 	if hasOp {
-		orderStatus = l.syncDeliverWarOp(ctx, opRow)
+		orderStatus = l.syncDeliverWarOp(ctx, opRow, opID)
 	}
 	return &pb.ClaimGuildWarMilestoneResponse{
 		AssetOrderStatus: orderStatus,
@@ -1444,9 +1474,13 @@ func (l *GuildLogic) ClaimGuildWarDividend(ctx context.Context, _ *pb.ClaimGuild
 	case err != nil:
 		return nil, status.Errorf(codes.Internal, "claim war dividend: %v", err)
 	}
+	if res.ContribGain > 0 {
+		// 分红按份记帮贡,同战功宝箱:摘要只给本人。
+		l.bumpSync([]uint64{playerID}, scenepb.SyncDomain_SYNC_DOMAIN_GUILD)
+	}
 	orderStatus := pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_APPLIED
 	if res.HasOp {
-		orderStatus = l.syncDeliverWarOp(ctx, res.Op)
+		orderStatus = l.syncDeliverWarOp(ctx, res.Op, opID)
 	}
 	return &pb.ClaimGuildWarDividendResponse{
 		ClaimedCount:     res.SharesClaimed,
@@ -1561,8 +1595,10 @@ func (l *GuildLogic) PostGuildWarBounty(ctx context.Context, req *pb.PostGuildWa
 	case err != nil:
 		return nil, status.Errorf(codes.Internal, "post war bounty: %v", err)
 	}
+	bountyStatus := pb.GuildWarBountyStatus(rec.GetStatus())
 	if hasOp {
-		l.syncDeliverWarOp(ctx, opRow)
+		l.syncDeliverWarOp(ctx, opRow, opID)
+		bountyStatus = l.postedBountyStatus(ctx, rec.GetBountyId(), bountyStatus)
 	}
 	return &pb.PostGuildWarBountyResponse{
 		Bounty: &pb.GuildWarBountyView{
@@ -1573,11 +1609,51 @@ func (l *GuildLogic) PostGuildWarBounty(ctx context.Context, req *pb.PostGuildWa
 			Tier:               pb.GuildWarBountyTier(rec.GetTier()),
 			RewardSilver:       rec.GetEscrowSilver(),
 			PublicBoard:        rec.GetPublicBoard() != 0,
-			Status:             pb.GuildWarBountyStatus(rec.GetStatus()),
+			Status:             bountyStatus,
 			CounterKillsToTear: war.DefaultBountyCounterKillTear,
 			ExpiresAtMs:        rec.GetExpiresAtMs(),
 		},
 	}, nil
+}
+
+// postedBountyStatus 在发单的当场投递之后回读追杀令状态,给回包定视图。
+//
+// 当场投递把托管扣到账或判拒时,终结事务已经把追杀令改成"追杀中"或"扣款未成"(data.applyCounterparty);
+// 回包要报这个,而不是发单事务里的"扣款确认中"——同步投递路径不推送(发布人手上就是回包),报旧状态的话界面会一直停在
+// "扣款确认中",直到他重新打开帮战窗口(2026-12-05 之前就是这样)。
+// 回读而不是按这次投递的结果推算:后台循环可能抢先终结了它(这次投递 claim 落空、返回"未终结"),推算会报出旧状态,
+// 而后台那一路推送的结局又可能先于回包到达客户端,被这个旧状态盖掉。
+// 回读失败或行不见了,按发单时的状态报(与 settledView 同一口径):行已提交,最坏由后台循环终结、推送给发布人。
+func (l *GuildLogic) postedBountyStatus(ctx context.Context, bountyID uint64, fallback pb.GuildWarBountyStatus) pb.GuildWarBountyStatus {
+	b, err := l.war.Repo.GetBounty(ctx, bountyID)
+	if err != nil || b == nil {
+		logx.WithContext(ctx).Errorf("[GuildWar] reload bounty %d after its escrow delivery failed, replying with the posting status: %v", bountyID, err)
+		return fallback
+	}
+	return pb.GuildWarBountyStatus(b.GetStatus())
+}
+
+// afterBountyEscrowFinalized 是 OnAssetFinalized 给追杀令托管开的分支:托管银两的扣款指令终结之后,把结局告诉发布人。
+//
+// 终结事务已把追杀令从"扣款确认中"改成"追杀中"(APPLIED)或"扣款未成"(其余全部,含部分扣款,data.applyCounterparty)。
+//   - 同步投递里终结的(发单 RPC 当场投递)不推:结局在回包里(PostGuildWarBounty 回读了追杀令)。
+//   - 后台循环终结的(发单时 scene 不可达、预算不够、被改期):发布人最后看到的是"扣款确认中",
+//     追杀令生效推 WAR_BOUNTY_ACTIVATED(客户端重拉背包与帮战总览,提示"已发布"),作废推 WAR_BOUNTY_ESCROW_FAILED
+//     (作废的追杀令不在追杀榜上,重拉总览看不出发生了什么,所以单独成类)。
+//
+// 只告诉发布人,与发单当场到账时一致:发单接口当场到账时也只回发布人自己,不推本帮、不推目标、不播报
+// (帮众与其他人打开帮战窗口时整页重拉,看到的就是生效后的追杀榜;目标在追兵踏入他所在的地图时另有预警)。
+// guild_id 填指令行上的发单帮会;客户端对这两种只看 target 是不是自己(与 DELIVERY_DONE 同),发单之后换了帮也照样提示。
+// 摘要没有可 bump 的域(assetFinalizedSyncDomains:追杀令只在帮战总览里,帮战总览不挂摘要)。
+func (l *GuildLogic) afterBountyEscrowFinalized(ctx context.Context, op data.FinalizedOp) {
+	if isSyncDelivery(ctx) {
+		return
+	}
+	kind := pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED
+	if op.Status == assetop.StatusApplied {
+		kind = pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVATED
+	}
+	l.notify(ctx, kind, op.GuildID, 0, op.PlayerID, []uint64{op.PlayerID})
 }
 
 // ── 8. TrackGuildWarBounty ───────────────────────────────────────────────────
@@ -2349,8 +2425,20 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 			gw.GetBountyId(), battleID)
 	}
 
+	// 结算事务给参战人记了帮贡:摘要只给本人(landing-recovery-sync-digest.md §3.3 第 6 行"本人帮贡变化")。
+	// 取全部有帮贡增量的人(含此刻已被删除、实际没写的),多 bump 无害。
+	var contributed []uint64
+	for _, c := range credits {
+		if c.ContributionGain > 0 {
+			contributed = append(contributed, c.PlayerID)
+		}
+	}
+	l.bumpSync(contributed, scenepb.SyncDomain_SYNC_DOMAIN_GUILD)
+
+	// 当场投一次战后奖励与追杀令转账。不走 syncDeliverWarOp:这里消费的是 Kafka 对局结果,没有哪个玩家拿着回包,
+	// 不能打同步投递标记 —— 打了,当场到账的那几笔就不推 DELIVERY_DONE,收款人的银两显示一直是旧数(2026-12-05 之前如此)。
 	for _, op := range settleOut.CreatedOps {
-		l.syncDeliverWarOp(ctx, op)
+		l.deliverWarOpNow(ctx, op, settleIn.LeaseToken)
 	}
 
 	// 计入 2 小时宿敌约战比分（到点自动收官并向两帮播报战果）。
@@ -2393,12 +2481,10 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 		}
 	}
 
-	// 推帮会变动刷新信号给涉及参战人。
-	recipients := append(append([]uint64(nil), attackerIDs...), defenderIDs...)
-	l.notifier.Notify(ctx, &pb.GuildChangedS2C{
-		Kind:    pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_UPDATED,
-		GuildId: gw.GetAttackerGuildId(),
-	}, recipients)
+	// 推帮会变动刷新信号给涉及参战人。按攻守两方各推一条、各填自己的帮会:客户端只认本帮的 WAR_UPDATED,
+	// 2026-12-05 之前两方都填攻方帮会,守方的推送全被客户端丢掉。
+	l.notify(ctx, pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_UPDATED, gw.GetAttackerGuildId(), 0, 0, attackerIDs)
+	l.notify(ctx, pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_UPDATED, gw.GetDefenderGuildId(), 0, 0, defenderIDs)
 
 	return nil
 }

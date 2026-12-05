@@ -108,6 +108,7 @@ func (l *EnterSceneLogic) routePlacement(in *scene_manager.EnterSceneRequest, no
 // key = player_id(同一玩家保序,AGENTS §7 #3);topic / 分区由 kafkacmd 唯一入口按目标节点号算。
 func (l *EnterSceneLogic) routeHostedPlayerToScene(in *scene_manager.EnterSceneRequest, nodeID, instanceID string, sceneID uint64,
 	homeZoneID uint32, ownerEpoch uint64, loginGateInstance string) error {
+	l.placementOrRouteAttempted = true // 推送报错时 broker 也可能已投递
 	targetNodeID, err := strconv.ParseUint(nodeID, 10, 32)
 	if err != nil {
 		return fmt.Errorf("invalid scene node id %q: %w", nodeID, err)

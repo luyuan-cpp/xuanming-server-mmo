@@ -26,7 +26,7 @@ import (
 // 与玩家操作走同一条写路径,原归属身份核对、按角色名只建一次的腿都不变。人工处置不碰 op 行,
 // 卡死的单条指令先用 go/trade/cmd/assetopfix 终结。
 //
-// 本文件管锁、读与写;六种动作的判定是纯函数,在 manual_plan.go。
+// 本文件管锁、读与写;七种动作的判定是纯函数,在 manual_plan.go(官方订单的 refund、close-as-is 在 official_reversal.go)。
 //   - 锁序与引擎相同:先按 player_id 升序锁涉及的角色护栏副本(readRoleFacts),再锁拍品的 guard 行与拍品
 //     (出价、作废拍卖,与 acceptBid 相同),最后锁要改的合同行;
 //   - 版本条件:操作人看过的版本与锁内读到的不同就不改,同一条命令重跑只生效一次;
@@ -94,6 +94,8 @@ const (
 	ManualReissue ManualAction = "reissue"
 	// ManualRefund 把已扣进托管的资产原样退回给扣出它的人,合同按取消结案。只在还没有任何发放到账时可用;
 	// 已部分成交的市场单只退剩余部分。
+	// 官方订单(kind 1)没有托管:它的 refund 是判定这张订单不交付,合同进 official_refund,由商城退回原款
+	// (planOfficialRefund,§15.7.2);买家角色已换主、已删时也能做。
 	ManualRefund ManualAction = "refund"
 	// ManualPartial 按人从证据里认定的缺口处理部分发放 / 部分扣出的腿(§15.7.1 第 2 类)。
 	ManualPartial ManualAction = "partial"
@@ -101,10 +103,15 @@ const (
 	ManualRedirect ManualAction = "redirect"
 	// ManualVoidAuction 作废有出价、成交不了的拍卖:拍品与它引用的出价在同一事务里一起退回(§15.7.1 第 3 类)。
 	ManualVoidAuction ManualAction = "void-auction"
+	// ManualCloseAsIs 不再发任何腿,按腿的结局把官方订单(kind 1)就地结案。用在引擎收敛不下去、别的动作也走不通的官方合同上:
+	// 买家角色已换主或已删(官方合同不改绑),或付款被渠道撤销而发放已经用掉、扣不回。结案成哪个终局只看事实:
+	// 买家持有的发放与付款结论对得上按正常终局(done / official_reversed),对不上按核销终局(official_written_off),
+	// 后者交易不再给结论,由商城的扣回人工单定(planOfficialCloseAsIs,§15.7.2)。
+	ManualCloseAsIs ManualAction = "close-as-is"
 )
 
 // ManualActions 是全部动作,show 按这个顺序列每种动作能否处理。
-var ManualActions = []ManualAction{ManualResume, ManualReissue, ManualRefund, ManualPartial, ManualRedirect, ManualVoidAuction}
+var ManualActions = []ManualAction{ManualResume, ManualReissue, ManualRefund, ManualPartial, ManualRedirect, ManualVoidAuction, ManualCloseAsIs}
 
 // ParseManualAction 解析运维工具写的动作名。
 func ParseManualAction(s string) (ManualAction, bool) {
@@ -544,6 +551,13 @@ func resolveManualTx(ctx context.Context, deps ManualDeps, tx *sql.Tx, req Manua
 		return result, nil
 	}
 	w.ManualActions = append(w.ManualActions, result.Audit)
+	if opsConsumedStage(w.Stage) {
+		// 人工动作把合同直接带到引擎不再推进的阶段(官方合同的 refund 进 official_refund 停靠、close-as-is 就地结案):
+		// 此后没有 advance 替它标,名下的指令行在这里标成业务已消费,否则永远不进清理。
+		if err := repo.Ops.MarkCommerceOpsConsumedTx(ctx, tx, r.CommerceId); err != nil {
+			return ManualResult{}, err
+		}
+	}
 	if err := repo.Save(ctx, tx, r, w, nowMs); err != nil {
 		return ManualResult{}, err
 	}
@@ -616,7 +630,7 @@ func alreadyExecuted(r *tradepb.TradeCommerceRecord, approvalID string) (ManualR
 // legSettling 是 settleLegOutcomes 对个别动作的放宽。
 type legSettling struct {
 	partialLegs map[string]bool // partial 点名的腿:允许是部分发放,记下结局
-	unissuedOK  bool            // redirect:还没发出的腿原地改投,不算在途
+	unissuedOK  bool            // 还没发出的腿不算在途:redirect 把它原地改投,close-as-is 把它标成被取代(以后也不发)
 }
 
 func settlingFor(req ManualRequest) legSettling {
@@ -627,7 +641,7 @@ func settlingFor(req ManualRequest) legSettling {
 			named[p.Leg] = true
 		}
 		return legSettling{partialLegs: named}
-	case ManualRedirect:
+	case ManualRedirect, ManualCloseAsIs:
 		return legSettling{unissuedOK: true}
 	}
 	return legSettling{}
@@ -636,7 +650,7 @@ func settlingFor(req ManualRequest) legSettling {
 // settleLegOutcomes 把已经有终局、还没记进 workflow 的腿记上。转人工的合同不再走 advance,
 // 隔离时被截止的托管扣款之后才有结局,所以人工处置之前要补记一次,判定与 advance 相同(recordLegOutcome)。
 // 还在途的腿、查不到 outbox 行的腿拒绝:要等结局或取证。部分发放的腿只有 partial 点名的才记,
-// 其余拒绝(要给出缺口);还没发出的腿只有 redirect 接受,卖家所得除外(见循环里的注释)。
+// 其余拒绝(要给出缺口);还没发出的腿只有 redirect、close-as-is 接受,卖家所得除外(见循环里的注释)。
 func settleLegOutcomes(ctx context.Context, w *tradepb.TradeCommerceWorkflow, read func(context.Context, uint64) (data.LegOutcome, error), opt legSettling) error {
 	for _, l := range w.Legs {
 		if l.SupersededBy != "" || l.Outcome != 0 {

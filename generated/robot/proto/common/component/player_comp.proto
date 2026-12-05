@@ -129,6 +129,12 @@ message PlayerProfileComp
 	uint64 cosmetic_gift_week_start_ms = 22;
 	// 本周已送出的外观/手记赠礼笔数（每周至多 5 笔）。
 	uint32 cosmetic_gift_sent_count = 23;
+	// 好友赠礼发件箱（docs/design/fair-monetization-v2-asset-seams.md §2.3）。两份列表都只由 PlayerAppearanceSystem 写，
+	// 条目和它对应的资产变动在同一帧里改、随同一次存盘提交；提交之后 scene 才向对方的收件箱投递，对方确认收下后删掉条目。
+	// 送礼方：灵石已扣、还没被受赠方收件箱确认收下的赠礼。
+	repeated CosmeticGiftPendingDelivery cosmetic_gift_pending_deliveries = 24;
+	// 受赠方：入账没做成（已经拥有、授予被拒）、要把灵石退回送礼方而还没被对方收件箱确认收下的赠礼。
+	repeated CosmeticGiftPendingRefund cosmetic_gift_pending_refunds = 25;
 }
 
 // 一次进行中的改名(scene 写,随存档落库)。落库之后 scene 才向 data_service 发 RenameRole,所以任何一步断掉都能从存档接着做:
@@ -144,6 +150,50 @@ message PlayerRenameOp
 	uint32 card_item_id = 4;
 	uint32 card_count = 5;
 	uint64 started_ms = 6;
+}
+
+// 送礼方发件箱里的一笔赠礼(scene 写,随存档落库)。它和扣灵石、周计数加一在同一帧里写下、同一次存盘提交;
+// 提交之后 scene 才向受赠方的收件箱投入账消息。收件箱确认收下 -> 删掉条目;收件箱明确的终局拒绝(受赠方角色不存在,
+// 或这一次签发已过收件箱的签发时间窗而它从没收过) -> 原数退回灵石并删掉条目,两件事同一次存盘;其余结局一律留着重投。
+// 入账消息由下面的字段逐字段确定性重建,所以每次重投的内容完全相同(收件箱把签发时刻和载荷一起算进内容摘要)。
+message CosmeticGiftPendingDelivery
+{
+	// 礼单号:发号器永久 ID(txlog 种类)。收件箱、退回、撤回都按它认单。不是 SnowFlake,不能按大小判断先后。
+	uint64 gift_order_id = 1;
+	uint64 target_player_id = 2; // 受赠方
+	uint32 target_kind = 3;      // CosmeticGiftTargetKind 的数值
+	uint32 target_id_u32 = 4;
+	string target_id_str = 5;
+	// 已经扣掉的真实灵石;终局拒绝时原数退回。
+	uint64 paid_diamond = 6;
+	// 送礼那一刻的送礼方名字。之后改了名,重投仍用这一份。
+	string sender_name = 7;
+	// 签发时刻 Unix 毫秒。只在送礼那一刻生成一次,重投原样带回。
+	uint64 issued_at_ms = 8;
+}
+
+// 受赠方为什么把一笔赠礼的灵石退回送礼方。退回消息里的 reason 文本由它确定性映射。
+enum CosmeticGiftRefundReason
+{
+	COSMETIC_GIFT_REFUND_REASON_UNSPECIFIED = 0;
+	// 入账时受赠方已经拥有这件外观 / 这一季手记典藏。
+	COSMETIC_GIFT_REFUND_REASON_RECIPIENT_ALREADY_OWNED = 1;
+	// 入账时授予被确定性拒绝(标的在受赠方这边已下架、配表对不上)。
+	COSMETIC_GIFT_REFUND_REASON_RECIPIENT_GRANT_REJECTED = 2;
+}
+
+// 受赠方发件箱里的一笔退回(scene 写,随存档落库)。入账执行器发现做不成时写下,和收件箱游标的推进同一次存盘提交
+// (这条赠礼的结局与它同一帧记进 inbox_ledger,收件箱要等含结局的存档提交之后才确认);提交之后 scene 才向送礼方的
+// 收件箱投退回消息,重投到对方收下为止。对方角色已不存在 -> 没有人可退,删掉条目。
+message CosmeticGiftPendingRefund
+{
+	uint64 gift_order_id = 1;    // 被退回的那一笔赠礼的礼单号;退回消息按它幂等
+	uint64 sender_player_id = 2; // 退给谁(原送礼方)
+	uint64 refund_diamond = 3;   // 退回的真实灵石 = 入账消息里的 paid_diamond
+	// 这一次签发的时刻 Unix 毫秒,重投原样带回。对方收件箱明确答复「这一次签发已过时间窗、且从没收过」时换成当时的时刻
+	// 重新签发(欠款还在);新值落盘之后才按新值投。
+	uint64 issued_at_ms = 4;
+	CosmeticGiftRefundReason reason = 5;
 }
 
 // Stress-test instrumentation for player-data persistence.

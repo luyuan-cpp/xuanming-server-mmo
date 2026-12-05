@@ -175,7 +175,10 @@ func TestEnterScene_SamePlacementReconnectDoesNotMintEpoch(t *testing.T) {
 		sceneID  = uint64(7102)
 	)
 	seedSceneOnNode(mr, testZoneId, sceneID, "10", "1")
-	require.NoError(t, UpdatePlayerLocation(context.Background(), sc, playerID, sceneID, "10", testZoneId))
+	_, err := placePlayerLocationCtx(context.Background(), sc, playerID, sceneID, "10", testZoneId, placementGuard{
+		mint: true, identity: placementIdentity{gateInstanceID: "gate-uuid-test"},
+	})
+	require.NoError(t, err)
 	adoptSceneMember(mr, sceneID, playerID)
 	require.Equal(t, "1", ownerEpochRaw(t, sc, playerID))
 	beforeRaw, _ := playerRedisGet(sc, getPlayerLocationKey(playerID))

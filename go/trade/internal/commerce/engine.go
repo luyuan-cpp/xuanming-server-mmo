@@ -35,6 +35,7 @@ const (
 	Delivered     = uint32(5)
 	CancelPending = uint32(6)
 	Cancelled     = uint32(7)
+	RefundPending = uint32(8) // 不再发放、等原款退回:官方订单的 official_refund;人民币寄售的退款阶段也记这个值
 	Manual        = uint32(10)
 	Settled       = uint32(11)
 	BidKind       = uint32(100)
@@ -945,6 +946,20 @@ func (e *Engine) plan(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWo
 	return nil
 }
 
+// opsConsumedStage 报告合同存成这个阶段时,名下的资产指令行是否算业务已消费(从此可以进清理,MarkCommerceOpsConsumedTx)。
+// 都是引擎不会再为它发新腿、每条腿的结局也都已记进 workflow 的阶段。
+//
+// official_refund 也在其中:它是停靠态,Engine.step 不推进它(parkOfficialRefund),进停靠的那一次存盘不标,此后就没有人再标,
+// 被拒的发放指令行永远留在表里。付款修订把合同拉回推进时发的是新腿、新指令行,结局读的是 workflow 里记下的,不依赖旧行;
+// 已结案的 done / official_reversed / official_written_off 同样会被付款修订拉回,也是这样处理的。
+func opsConsumedStage(stage string) bool {
+	switch stage {
+	case "done", stageOfficialReversed, stageOfficialRefund, stageOfficialWrittenOff, "rmb_delivered", "rmb_returned":
+		return true
+	}
+	return false
+}
+
 // advance 推进一条合同。合同自身的持久数据坏了(解不开、腿缺 outbox 行、腿状态非法、plan 判错)一律用 corrupt 包装:
 // 那是重试只会每轮撞同一个错的确定性失败,由 Tick 隔离为 Manual(deferCommerce),不再按暂时失败无限重试。
 func (e *Engine) advance(ctx context.Context, old *tradepb.TradeCommerceRecord) error {
@@ -1098,7 +1113,7 @@ func (e *Engine) advance(ctx context.Context, old *tradepb.TradeCommerceRecord) 
 				return err
 			}
 		}
-		if w.Stage == "done" || w.Stage == stageOfficialReversed || w.Stage == "rmb_delivered" || w.Stage == "rmb_returned" {
+		if opsConsumedStage(w.Stage) {
 			if err := e.Repo.Ops.MarkCommerceOpsConsumedTx(ctx, tx, r.CommerceId); err != nil {
 				return err
 			}

@@ -97,6 +97,9 @@ var (
 	ErrGuildEmblemAlreadyUnlocked = errors.New("guild emblem already unlocked")
 	// ErrGuildEmblemNotUnlocked:本帮尚未解锁该定制徽记款式。
 	ErrGuildEmblemNotUnlocked = errors.New("guild emblem not unlocked")
+	// ErrGuildEmblemUnlockPending:本帮这枚徽记已有一笔买断在途(灵石扣款还没有结局)。不是故障:等它有结局再说,
+	// 到账了就是已解锁,没扣成才能重新买。
+	ErrGuildEmblemUnlockPending = errors.New("guild emblem unlock already pending")
 )
 
 // GuildData is the persistence-layer representation of a guild (stored in Redis + MySQL).

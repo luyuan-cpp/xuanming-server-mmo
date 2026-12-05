@@ -358,6 +358,9 @@ func (l *CreatePlayerLogic) CreatePlayer(in *login_proto.CreatePlayerRequest) (*
 
 // appendRoleList 是第 8 步:把账号当前的全量角色列表放进响应。
 // 正常建角与 6c'(丢响应后的重试)两条成功路径共用。
+//
+// 这里按目录副本过滤已下架的外观,不像 Login 那样先向存档对账(removed_appearance_recheck.go):建角之前同一条连接刚走过 Login,
+// 那一次已经对过;仍被副本误挡的角色只是不出现在这一份应答里,下次登录的对账会把它放回列表,进游戏另有 EnterGame 自己的对账。
 func appendRoleList(resp *login_proto.CreatePlayerResponse, userAccount *login_data_base.UserAccounts) {
 	for _, p := range userAccount.GetSimplePlayers().GetPlayers() {
 		if removedCharacterAppearance(p.GetAppearanceId()) {

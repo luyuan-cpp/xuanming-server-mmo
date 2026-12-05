@@ -778,6 +778,7 @@ v0.1 里的三个接口删掉了：
 | `kPlayerInboxStaleOwner` / `kPlayerInboxEpochRequired` / `kPlayerInboxEpochAhead` | 空 | 围栏（后两个同时告警） |
 | `kPlayerInboxItemNotFound` / `kPlayerInboxItemStateConflict` | 空 | 运维接口 |
 | `kPlayerInboxStoreUnavailable` | **1** | 服务端故障：库或核心 Redis 不可用 |
+| `kPlayerInboxRoleRemoved`（2026-12-05 追加，29015） | 空 | 入箱：角色已删除，而且没收过这条请求，永远进不来（§6.2「已删除的角色」） |
 
 ---
 
@@ -836,6 +837,13 @@ func (s *Store) Enqueue(ctx context.Context, p EnqueueParams, inTx func(*sql.Tx,
 - `request_id` 和 `issued_at_ms` 都按工单只生成一次，重试时两者都原样带回。
 - `issued_at` 在内容摘要里，所以刷新它再重试会得到 CONFLICT（原行永久保留，多久之后重试都一样），这个错误是看得见的，不会静默重复入箱。
 - 终态行永久保留（§9.1）。遵守契约的重试一定命中还在的行，返回 DUPLICATE，不会重复入箱。签发时间超过 7 天的请求照旧被拒，但判重排在时间窗之前，原来那条收据总在。
+
+**已删除的角色**（2026-12-05，好友赠礼恰好一次，[fair-monetization-v2-asset-seams.md](fair-monetization-v2-asset-seams.md) §2.3「结局映射」）：
+- 问题：原先角色护栏把「冻结、换主」和「已删除（墓碑）」都回成同一个错误 `ErrOriginalRole`，生产方只能当成「这一次没核过」一直重试。好友赠礼的送礼方因此永远拿不到终局：灵石扣了退不回，待投递名额（5 个）也被占死；受赠方给已删除的送礼方退款同样卡住。
+- 做法：`LockCurrent` 改成 `rolefence.Lock` + `rolefence.Check`（单名角色的 `LockAll` 就是这两步），在 Check 之前认出墓碑（账号为空），回 `ErrRoleRemoved`。墓碑之后不会再有版本更大的非墓碑状态，本库副本见到就是终局，不必自愈；缺行、冻结照旧自愈后重跑，重跑时再认墓碑。与 mail 的 `ErrRecipientDeleted`、trade 的 `Ownership` 同一判法。`ErrRoleRemoved` 包着 `ErrOriginalRole`，消费、运维、Battle 结算这些只认后者的路径行为不变。
+- 入箱（非 Battle）遇到 `ErrRoleRemoved` 先按唯一键查收据：收过就照常回 DUPLICATE（正文不同回冲突），没收过才回 `kPlayerInboxRoleRemoved`。必须先查收据：删角之前已入箱、回包丢了的请求，重投时若直接回「已删除」，生产方会把已送达的东西再退一次。墓碑之后收据集合不再变（护栏拒绝一切新条目，删角收尾只去标识、不删收据，§9.1），所以这次读是事务外的普通读。
+- Battle 结算不走这条：Match 自带原件核对，照旧回错误。GM 处置已删除的角色现在回 `kPlayerInboxRoleRemoved`（原来是让人一直重试的 `kPlayerInboxStaleOwner`）。
+- 冻结（包括删角准备期的删角令牌）仍是可重试的错误，不是「已删除」：删角可能被撤销，角色还会回来。
 
 **分配公式的说明**：`now_ms << 12` 约为 2^53，每毫秒可以容纳 4096 个号，远大于 `max_pending`。
 - 同一条流内，单调性由 `next_seq` 保证，不受时钟回拨影响。
@@ -1260,6 +1268,7 @@ v1 不接版本摘要（D4 已拍板）。只有当落地拉取的负载超出�
   - 战斗结算：每局全球对局给每名成员一行，这是增长的大头。
   - Fetch、挂起护栏都走 `(shard, player_id, state)` 索引，行数增长不影响它们的正确性。单玩家对账 `ReconcilePlayer` 按 (domain, seq) 主键键集翻页读完这名玩家的全部行（每页 1000 行，`store_maintenance.go` 的 `forEachPlayerItemsPage`），结果完整；耗时随行数线性增长，读不完回错误，不回部分结果（2026-11-12 起；原先一次最多读 5000 行，老玩家超过这个数时只做部分核对）。
 - 将来要归档，必须保留同一唯一键、原摘要和原 owner 墓碑，不能恢复有限 TTL 的去重（§1 第 48 行）。
+- **删角之后也不删收据**（2026-12-05）：删角收尾 `RolePurge` 原来连条目行一起删，生产方在墓碑之后重投就分不清「收过」与「没收过」。现在只删流行，条目行去标识后保留：清空载荷、操作者、备注与原账号，留唯一键、seq、摘要与终态；`updated_ms` 不改，对账不会把旧行重新读进窗口。依据与 match 的 `match_rating_applied`、guild 的 `guild_jianghu_grudge_applied` 相同：按请求记「只入账一次」的收据不随删角删除（[account-deletion.md](account-deletion.md) §6.2）。走到收尾时条目都已终结（删角准备阶段被未终结条目挡住），运维视图里这些行的载荷为空。
 
 ### 9.2 过期
 

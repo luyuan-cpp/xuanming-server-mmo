@@ -35,7 +35,7 @@ static constexpr ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const* PROTOBUF_NU
     file_message_globals = nullptr;
 const char descriptor_table_protodef_player_5finbox_5ferror_5ftip_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
-    "\n\034player_inbox_error_tip.proto*\232\004\n\022playe"
+    "\n\034player_inbox_error_tip.proto*\271\004\n\022playe"
     "r_inbox_error\022\031\n\025kPlayer_inbox_errorOK\020\000"
     "\022\032\n\024kPlayerInboxDisabled\020\310\342\001\022\035\n\027kPlayerI"
     "nboxUnknownType\020\311\342\001\022 \n\032kPlayerInboxPlaye"
@@ -49,14 +49,15 @@ const char descriptor_table_protodef_player_5finbox_5ferror_5ftip_2eproto[] ABSL
     "kPlayerInboxEpochAhead\020\323\342\001\022\036\n\030kPlayerInb"
     "oxItemNotFound\020\324\342\001\022#\n\035kPlayerInboxItemSt"
     "ateConflict\020\325\342\001\022\"\n\034kPlayerInboxStoreUnav"
-    "ailable\020\326\342\001B$\n\016com.game.tableZ\022generated"
-    "/pb/tableb\006proto3"
+    "ailable\020\326\342\001\022\035\n\027kPlayerInboxRoleRemoved\020\327"
+    "\342\001B$\n\016com.game.tableZ\022generated/pb/table"
+    "b\006proto3"
 };
 static ::absl::once_flag descriptor_table_player_5finbox_5ferror_5ftip_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_player_5finbox_5ferror_5ftip_2eproto = {
     false,
     false,
-    617,
+    648,
     descriptor_table_protodef_player_5finbox_5ferror_5ftip_2eproto,
     "player_inbox_error_tip.proto",
     &descriptor_table_player_5finbox_5ferror_5ftip_2eproto_once,
@@ -75,7 +76,7 @@ player_inbox_error_descriptor() {
   return file_level_enum_descriptors_player_5finbox_5ferror_5ftip_2eproto[0];
 }
 PROTOBUF_CONSTINIT const uint32_t player_inbox_error_internal_data_[] = {
-    65536u, 983040u, 29007u, 29003u, 29011u, 29001u, 29005u, 29009u, 29013u, 29000u, 29002u, 29004u, 29006u, 29008u, 29010u, 29012u, 29014u, };
+    65536u, 1048576u, 29008u, 29004u, 29012u, 29002u, 29006u, 29010u, 29014u, 29001u, 29003u, 29005u, 29007u, 29009u, 29011u, 29013u, 29015u, 29000u, };
 // @@protoc_insertion_point(namespace_scope)
 namespace google {
 namespace protobuf {

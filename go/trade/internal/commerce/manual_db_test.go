@@ -630,3 +630,264 @@ func TestRealDBManualReplayOfTheSameApprovalReturnsTheRecordedResult(t *testing.
 	_, err = ResolveManual(ctx, manualDeps(e), half, e.now(), false)
 	require.ErrorIs(t, err, ErrManualNotAllowed)
 }
+
+// ── 官方订单:交付结局只由合同定(jubaozhai-market.md §15.7.2) ─────────────
+
+// officialIntent 是角色 player 的一张已付款官方订单的交付意图:下单时的归属身份是 (account-<player>, 修订 1)。
+func officialIntent(player uint64, orderID string) mallIntent {
+	return mallIntent{OrderID: orderID, BuyerID: fmt.Sprint(player), BuyerAccount: fmt.Sprintf("account-%d", player), BuyerOwnerRevision: "1",
+		SKU: 1, Quantity: 1, Config: 10, Count: 1, Amount: 101, Currency: "CNY"}
+}
+
+// 受理时买家角色已换主的官方订单停在 official_refund:引擎轮到它时不推进、不转人工,回给商城的结论一直是 REFUND_PENDING。
+// 以前这一行照常进 advance,原归属身份核对失败后按 owner_changed 转人工;官方合同不能改绑,它从此出不了人工,
+// 商城拿到的结论变成 MANUAL、退款卡住,现主人的角色也被这张合同挡住(数据覆写审计 r2 第 5 轮)。
+func TestRealDBOfficialRefundOfFormerOwnerStaysParked(t *testing.T) {
+	e := realDBEngine(t)
+	clock := newTestClock()
+	e.Now = clock.Now
+	e.Roles = fixtureRoles{Values: map[uint64]*dspb.AccountRoleOwnership{
+		141: {Account: "account-new-owner", OwnerRevision: 2, Role: &base.AccountSimplePlayer{PlayerId: 141}},
+	}}
+	created, err := (&Mall{Engine: e}).accept(context.Background(), officialIntent(141, "00112233-4455-6677-8899-aabbccdd0141"))
+	require.NoError(t, err)
+	require.True(t, dueIDs(t, e)[created.CommerceId], "新建的合同立即到期")
+
+	tick(t, e)
+	r, w := state(t, e, created.CommerceId)
+	require.Equal(t, RefundPending, r.Status, "停靠态不转人工")
+	require.Equal(t, stageOfficialRefund, w.Stage)
+	require.Nil(t, w.Quarantine)
+	require.Equal(t, created.Version, r.Version, "停靠不改版本")
+	require.Equal(t, e.now()+uint64(idleRecheck.Milliseconds()), r.UpdatedMs, "排到兜底复查")
+	require.Equal(t, "REFUND_PENDING", officialDeliveryState(r, w))
+	require.Zero(t, opCount(t, e, 141, 4), "不向现主人发任何东西")
+	require.False(t, dueIDs(t, e)[created.CommerceId])
+}
+
+// 发放被拒的官方订单停在 official_refund 之后,付款修订仍能把它拉回收敛阶段:修订重存这一行、立即到期,停靠不挡它。
+func TestRealDBPaymentRevisionReopensParkedOfficialRefund(t *testing.T) {
+	e := realDBEngine(t)
+	clock := newTestClock()
+	e.Now = clock.Now
+	ctx := context.Background()
+	created, err := (&Mall{Engine: e}).accept(ctx, officialIntent(142, "00112233-4455-6677-8899-aabbccdd0142"))
+	require.NoError(t, err)
+	tick(t, e)
+	_, w := state(t, e, created.CommerceId)
+	credit := leg(w, officialCreditRole)
+	require.NotNil(t, credit)
+	setOpStatus(t, e, credit.OpId, tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_REJECTED)
+	tick(t, e)
+	r, w := state(t, e, created.CommerceId)
+	require.Equal(t, stageOfficialRefund, w.Stage, "首次发放被拒:转退款")
+	require.Equal(t, RefundPending, r.Status)
+
+	tick(t, e) // 这一轮只把它排到兜底复查
+	parked, _ := state(t, e, created.CommerceId)
+	require.Equal(t, r.Version, parked.Version, "停靠不改版本")
+	require.False(t, dueIDs(t, e)[created.CommerceId])
+
+	// 渠道撤销了这笔付款:合同回到收敛阶段。没到账过、也不该持有,直接按撤销结案,不再加腿。
+	_, err = e.applyPaymentRevision(ctx, created.CommerceId, 1)
+	require.NoError(t, err)
+	require.True(t, dueIDs(t, e)[created.CommerceId], "付款修订让停靠的合同立即到期")
+	tick(t, e)
+	r, w = state(t, e, created.CommerceId)
+	require.Equal(t, Cancelled, r.Status)
+	require.Equal(t, stageOfficialReversed, w.Stage)
+	require.Equal(t, 1, opCount(t, e, 142, 4), "只有最初那条被拒的发放")
+	require.Zero(t, opCount(t, e, 142, 3), "没到账过就没有可扣回的")
+}
+
+// 转人工的官方订单(买家角色已换主)由 trade 判定不交付:refund 把合同改到 official_refund,不加腿、不发资产;
+// 回原阶段、补发都被拒(官方合同不改绑,引擎的原归属身份核对过不去)。之后引擎只把它停靠,
+// 商城把交付待办交还 trade 重新回执时拿到 REFUND_PENDING,这时才建退款待办。
+func TestRealDBOfficialManualRefundForChangedBuyer(t *testing.T) {
+	e := realDBEngine(t)
+	ctx := context.Background()
+	roles := fixtureRoles{Values: map[uint64]*dspb.AccountRoleOwnership{}}
+	e.Roles = roles
+	created, err := (&Mall{Engine: e}).accept(ctx, officialIntent(143, "00112233-4455-6677-8899-aabbccdd0143"))
+	require.NoError(t, err)
+	tick(t, e)
+	_, w := state(t, e, created.CommerceId)
+	credit := leg(w, officialCreditRole)
+	require.NotNil(t, credit)
+
+	// 夹具直接改归属,只为造出一张转人工的官方合同:生产上在途的发放腿会挡住过户(RolePending)。
+	roles.Values[143] = &dspb.AccountRoleOwnership{Account: "account-new-owner", OwnerRevision: 2, Role: &base.AccountSimplePlayer{PlayerId: 143}}
+	setOpStatus(t, e, credit.OpId, tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_REJECTED)
+	tick(t, e)
+	r, w := state(t, e, created.CommerceId)
+	require.Equal(t, Manual, r.Status)
+	require.Equal(t, manualReasonOwnerChanged, w.Quarantine.GetReason())
+	require.Equal(t, "MANUAL", officialDeliveryState(r, w))
+
+	deps := manualDeps(e)
+	for _, action := range []ManualAction{ManualResume, ManualReissue} {
+		_, err := ResolveManual(ctx, deps, ManualRequest{CommerceID: created.CommerceId, ExpectVersion: r.Version, Action: action, Operator: "ops", Reason: "t"}, e.now(), true)
+		require.ErrorIs(t, err, ErrManualNotAllowed, "%s: 买家换主后官方合同只能 refund", action)
+	}
+	result, err := ResolveManual(ctx, deps, ManualRequest{CommerceID: created.CommerceId, ExpectVersion: r.Version, Action: ManualRefund,
+		Operator: "ops", Reason: "ticket-3: buyer role changed owner before delivery"}, e.now(), true)
+	require.NoError(t, err)
+	require.Empty(t, result.NewLegs)
+	r2, w2 := state(t, e, created.CommerceId)
+	require.Equal(t, RefundPending, r2.Status)
+	require.Equal(t, stageOfficialRefund, w2.Stage)
+	require.Equal(t, outcomeRejected, leg(w2, officialCreditRole).Outcome, "腿的结局在人工处置时补记")
+	require.Len(t, w2.ManualActions, 1)
+	require.Equal(t, "REFUND_PENDING", officialDeliveryState(r2, w2))
+
+	tick(t, e)
+	r3, w3 := state(t, e, created.CommerceId)
+	require.Equal(t, RefundPending, r3.Status, "引擎只停靠,不再按换主转人工")
+	require.Equal(t, stageOfficialRefund, w3.Stage)
+	require.Equal(t, r2.Version, r3.Version)
+	require.Equal(t, 1, opCount(t, e, 143, 4), "没有补发,也没有发给现主人")
+	consumed, total := commerceOpsConsumed(t, e, created.CommerceId)
+	require.Equal(t, 1, total)
+	require.Equal(t, 1, consumed, "人工 refund 把合同带进停靠态:此后没有 advance 替它标,被拒的发放指令行要在这一次标成业务已消费")
+}
+
+// commerceOpsConsumed 数合同名下已标业务消费的资产指令行与全部行。
+func commerceOpsConsumed(t *testing.T, e *Engine, commerceID uint64) (consumed, total int) {
+	t.Helper()
+	db := e.Repo.DB
+	require.NoError(t, db.QueryRow("SELECT COUNT(*) FROM trade_asset_op WHERE ref_kind=2 AND ref_id=?", commerceID).Scan(&total))
+	require.NoError(t, db.QueryRow("SELECT COUNT(*) FROM trade_asset_op WHERE ref_kind=2 AND ref_id=? AND business_consumed=1", commerceID).Scan(&consumed))
+	return consumed, total
+}
+
+// deliveredOfficialOrder 建一张已交付结案的官方订单合同(发放腿到账),回合同号。
+func deliveredOfficialOrder(t *testing.T, e *Engine, player uint64, orderID string) uint64 {
+	t.Helper()
+	created, err := (&Mall{Engine: e}).accept(context.Background(), officialIntent(player, orderID))
+	require.NoError(t, err)
+	tick(t, e)
+	_, w := state(t, e, created.CommerceId)
+	credit := leg(w, officialCreditRole)
+	require.NotNil(t, credit)
+	setOpStatus(t, e, credit.OpId, tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_APPLIED)
+	tick(t, e)
+	r, w := state(t, e, created.CommerceId)
+	require.Equal(t, Settled, r.Status)
+	require.Equal(t, "done", w.Stage)
+	return created.CommerceId
+}
+
+// 付款被渠道撤销、发放已经用掉扣不回的官方订单:合同转人工之后用 close-as-is 就地结案。发放还在、付款已撤销,对不上,
+// 结成核销终局 —— 不再发腿、退出人工队列与到期扫描、对商城只回 MANUAL、名下的指令行标成业务已消费。
+// 核销只是这个修订号下的结论:渠道之后撤回了撤销,合同照常回到收敛阶段,发放在、付款有效,自己收敛成已交付。
+func TestRealDBOfficialCloseAsIsWritesOffAReversalThatCannotBeTakenBack(t *testing.T) {
+	e := realDBEngine(t)
+	ctx := context.Background()
+	id := deliveredOfficialOrder(t, e, 144, "00112233-4455-6677-8899-aabbccdd0144")
+
+	_, err := e.applyPaymentRevision(ctx, id, 1)
+	require.NoError(t, err)
+	tick(t, e)
+	_, w := state(t, e, id)
+	reverse := leg(w, officialReversePrefix+"1")
+	require.NotNil(t, reverse, "付款被撤销:发扣回腿")
+	setOpStatus(t, e, reverse.OpId, tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_REJECTED)
+	tick(t, e)
+	r, w := state(t, e, id)
+	require.Equal(t, Manual, r.Status, "扣不到:转人工,不透支")
+	require.Equal(t, manualReasonPaymentReversal, w.Quarantine.GetReason())
+	consumed, total := commerceOpsConsumed(t, e, id)
+	require.Equal(t, 2, total)
+	require.Equal(t, 1, consumed, "人工中的合同留着扣回指令行当证据")
+
+	deps := manualDeps(e)
+	req := ManualRequest{CommerceID: id, ExpectVersion: r.Version, Action: ManualCloseAsIs, Operator: "ops", Reason: "ticket-4: granted currency already spent"}
+	plan, err := ResolveManual(ctx, deps, req, e.now(), false)
+	require.NoError(t, err)
+	require.Equal(t, stageOfficialWrittenOff, plan.Stage)
+	unchanged, _ := state(t, e, id)
+	require.Equal(t, r.Version, unchanged.Version, "只算计划不写库")
+
+	result, err := ResolveManual(ctx, deps, req, e.now(), true)
+	require.NoError(t, err)
+	require.Empty(t, result.NewLegs)
+	r2, w2 := state(t, e, id)
+	require.Equal(t, Cancelled, r2.Status)
+	require.Equal(t, stageOfficialWrittenOff, w2.Stage)
+	require.Len(t, w2.ManualActions, 1)
+	require.Equal(t, string(ManualCloseAsIs), w2.ManualActions[0].Action)
+	require.Equal(t, "MANUAL", officialDeliveryState(r2, w2), "核销终局不给结论")
+	require.Equal(t, "MANUAL", officialReversalState(r2, w2), "发放还在,不能报 REVERSED")
+	consumed, total = commerceOpsConsumed(t, e, id)
+	require.Equal(t, 2, total, "就地结案不发新腿")
+	require.Equal(t, 2, consumed, "结案之后指令行可以进清理")
+	require.False(t, dueIDs(t, e)[id], "核销之后引擎不再推进它")
+
+	_, err = ResolveManual(ctx, deps, req, e.now(), true)
+	require.ErrorIs(t, err, ErrManualVersionChanged, "同一条命令重跑不再生效")
+
+	_, err = e.applyPaymentRevision(ctx, id, 2)
+	require.NoError(t, err)
+	require.True(t, dueIDs(t, e)[id], "付款再被修订:核销的合同和别的终局一样回到收敛阶段")
+	tick(t, e)
+	r3, w3 := state(t, e, id)
+	require.Equal(t, Settled, r3.Status, "发放在、付款又有效:按已交付结案")
+	require.Equal(t, "done", w3.Stage)
+	require.Equal(t, "DELIVERED", officialReversalState(r3, w3))
+	require.Equal(t, 1, opCount(t, e, 144, 4), "没有重复发放")
+	require.Equal(t, 1, opCount(t, e, 144, 3), "没有再扣回")
+}
+
+// 已交付之后买家角色换了主,渠道才撤销付款:引擎按原归属身份核对不过转人工,不向现主人扣回。官方合同不改绑,
+// 回原阶段、补发、退款都走不通,只有 close-as-is 能收口,结成核销终局。之后渠道撤回撤销,合同被重新打开、再次按换主转人工,
+// 这一次发放在、付款有效,close-as-is 把它结成已交付,商城自动拿到 DELIVERED。
+func TestRealDBOfficialCloseAsIsAfterBuyerChangedOwner(t *testing.T) {
+	e := realDBEngine(t)
+	ctx := context.Background()
+	roles := fixtureRoles{Values: map[uint64]*dspb.AccountRoleOwnership{}}
+	e.Roles = roles
+	id := deliveredOfficialOrder(t, e, 145, "00112233-4455-6677-8899-aabbccdd0145")
+
+	roles.Values[145] = &dspb.AccountRoleOwnership{Account: "account-new-owner", OwnerRevision: 2, Role: &base.AccountSimplePlayer{PlayerId: 145}}
+	_, err := e.applyPaymentRevision(ctx, id, 1)
+	require.NoError(t, err)
+	tick(t, e)
+	r, w := state(t, e, id)
+	require.Equal(t, Manual, r.Status)
+	require.Equal(t, manualReasonOwnerChanged, w.Quarantine.GetReason())
+	require.Zero(t, opCount(t, e, 145, 3), "不向现主人扣回")
+
+	deps := manualDeps(e)
+	for _, action := range []ManualAction{ManualResume, ManualReissue, ManualRefund} {
+		_, err := ResolveManual(ctx, deps, ManualRequest{CommerceID: id, ExpectVersion: r.Version, Action: action, Operator: "ops", Reason: "t"}, e.now(), true)
+		require.ErrorIs(t, err, ErrManualNotAllowed, "%s: 已交付、付款被修订、买家已换主的官方合同只能就地结案", action)
+	}
+	_, err = ResolveManual(ctx, deps, ManualRequest{CommerceID: id, ExpectVersion: r.Version, Action: ManualCloseAsIs,
+		Operator: "ops", Reason: "ticket-5: chargeback after the role was sold"}, e.now(), true)
+	require.NoError(t, err)
+	r2, w2 := state(t, e, id)
+	require.Equal(t, Cancelled, r2.Status)
+	require.Equal(t, stageOfficialWrittenOff, w2.Stage)
+	require.Equal(t, "MANUAL", officialReversalState(r2, w2))
+	require.Zero(t, opCount(t, e, 145, 3), "就地结案不向任何角色扣东西")
+	require.False(t, dueIDs(t, e)[id])
+
+	_, err = e.applyPaymentRevision(ctx, id, 2)
+	require.NoError(t, err)
+	tick(t, e)
+	r3, w3 := state(t, e, id)
+	require.Equal(t, Manual, r3.Status, "重新打开之后引擎仍按换主转人工")
+	require.Equal(t, manualReasonOwnerChanged, w3.Quarantine.GetReason())
+	require.Equal(t, stageOfficialDeliver, w3.Quarantine.GetStage())
+
+	_, err = ResolveManual(ctx, deps, ManualRequest{CommerceID: id, ExpectVersion: r3.Version, Action: ManualCloseAsIs,
+		Operator: "ops", Reason: "ticket-6: chargeback reversed, grant still held"}, e.now(), true)
+	require.NoError(t, err)
+	r4, w4 := state(t, e, id)
+	require.Equal(t, Settled, r4.Status, "发放在、付款有效:按正常终局结案")
+	require.Equal(t, "done", w4.Stage)
+	require.Equal(t, "DELIVERED", officialReversalState(r4, w4))
+	require.Len(t, w4.ManualActions, 2)
+	require.Equal(t, 1, opCount(t, e, 145, 4), "没有重复发放,也没有发给现主人")
+	require.Zero(t, opCount(t, e, 145, 3))
+}

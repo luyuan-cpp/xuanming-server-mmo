@@ -85,7 +85,7 @@ message ResolveManualContractRequest {
   uint64 commerce_id = 1;
   ManualContractMode mode = 2;
   // 以下 DRY_RUN / EXECUTE 用,SHOW 忽略。
-  string action = 3;              // resume / reissue / refund / partial / redirect / void-auction
+  string action = 3;              // resume / reissue / refund / partial / redirect / void-auction / close-as-is
   uint64 expect_version = 4;      // SHOW 看到的合同版本
   string expect_target = 5;       // 工单上写明的环境名,与服务端逐字相等(不从 SHOW 照抄),连错环境回 REFUSED target_mismatch
   string operator = 6;            // ≤64 字节,不带控制字符

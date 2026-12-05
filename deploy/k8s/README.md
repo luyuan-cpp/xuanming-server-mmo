@@ -2896,6 +2896,12 @@ scene 通过 gRPC 直接调 go/db,在 TiDB 的 `player_store` 表上提交玩家
   - `SavePlayer` 回 gRPC 错误就是结果未知:scene 用同样的内容、同一个序号退避重试(0.5s 起,封顶 5s),没有次数上限,进度这期间只在 scene 内存里,日志 `metric=player_store_save_retry`。
     scene 停机时还没落定的玩家,最后一次提交之后的进度会丢,日志 `metric=player_store_shutdown_unsettled` 列出他们。
   - `LoadAndClaim` 结果未知时最多重试 30 秒,之后进场失败(`metric=player_store_claim_budget_exhausted`)。
+  - 认领带存盘序号下限(2026-12-05,规格 §3.1,未编译):scene 为这名玩家发出去却没确认提交的存盘(结果未知之后被拒的、没有回音的空行释放),序号随下一次认领带给 go/db,
+    go/db 在认领事务里把写权行的序号抬到不低于它,晚到的旧请求不再落库。scene 日志 `metric=player_store_claim_save_seq_floor`(INFO,全进程第一次和此后每 1000 次一条)只作确认,
+    平时不出现,一个节点被误判死、玩家成批回来时会连着出现。`metric=player_store_claim_save_seq_floor_ignored`(ERROR,同样节流)说明带了下限而 go/db 没抬(比 scene 旧):
+    不丢数据、不拒进场,但晚到的旧请求仍可能落库;把本 zone 的 go/db 升到带这个字段的版本(发布顺序本来就是 go/db 先于 scene)。
+    两个标签另有同名计数(加前缀 `scene_`、后缀 `_total`,scene 的 `/metrics`):`scene_player_store_claim_save_seq_floor_ignored_total` 一涨就报
+    `ScenePlayerStoreClaimFloorIgnored`(`player-store-alerts.yaml`,warning);`scene_player_store_claim_save_seq_floor_total` 只进看板。
   - 确定性拒绝(旧持有者、迟到序号、超预算等)的判定表见规格 §4,scene 日志 `metric=stale_owner_write_rejected` / `metric=player_store_save_refused`。
 - **指标**:`:9160`(db ConfigMap 的 `MetricsListenAddr`,与 manifest 的 metrics 端口、`prometheus.io/port` 注解三处一致):
   `db_player_store_requests_total{op,result}`(op = `save` / `claim`;result = proto 枚举名,如 `SAVE_PLAYER_COMMITTED`、`SAVE_PLAYER_STALE_OWNER`、`LOAD_AND_CLAIM_CLAIMED`,外加 `denied`、`unavailable`、`unknown_outcome`)、

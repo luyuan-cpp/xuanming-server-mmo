@@ -73,7 +73,7 @@ struct SessionInfo
 	// 改派才铸新值),旧值留着只会让补发带上已被废黜的 epoch。
 	// 会话销毁即随之消失,不需要额外清理路径。
 	uint32_t homeZoneId{0}; // 玩家归属 zone;0 = 未知(旧版 scene_manager 未填),scene 侧 fail-closed 落进程 zone 并计数
-	uint64_t ownerEpoch{0}; // 本次路由的归属 epoch;0 = 旧版未铸造(兼容窗口),scene 侧存盘跳过 CAS 并计数
+	uint64_t ownerEpoch{0}; // 本次路由的归属 epoch;0 = 上游没带(scene_manager 对观察值为 0 的落点一律铸造,按构造不可达),scene 的角色登记拒掉这样的路由
 	// 账号目录修订与本次路由绑定，不能用登录代次的max合并规则补成新所有者。
 	uint64_t ownerRevision{0};
 	// login 绑定的原账号与修订只由 BindSession 写，不能被场景路由提升权限。

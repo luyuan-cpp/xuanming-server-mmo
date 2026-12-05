@@ -272,7 +272,7 @@ message TradeCommerceQuarantine {
 
 // 一次人工处理(go/trade/cmd/commercefix resolve)。
 message TradeCommerceManualAction {
-  string action = 1;                        // resume / reissue / refund / partial / redirect / void-auction
+  string action = 1;                        // resume / reissue / refund / partial / redirect / void-auction / close-as-is
   string operator = 2;
   string reason = 3;                        // 操作人写的依据,例如工单号和核对结论
   uint64 at_ms = 4;

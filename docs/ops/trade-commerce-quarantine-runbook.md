@@ -130,7 +130,7 @@ cd go/trade && go run ./cmd/assetopfix -f etc/trade.yaml resolve -op <op_id> -as
 
 终结用条件写：读证据时的 `lease_until_ms`、`last_send_ms`、`attempts` 必须都没变，读完之后重投循环领过、排过这一行，本次作废（退出码 3），重跑重新取证。按 `aborted` 终结 `never_applied` 的行时，工具会先在本机等一个观察窗口（两倍重投租约，至少 1 分钟；trade 就是 1 分钟，等之前打一行提示），再读一次行与账本，期间被领过、发过或账本变了就拒绝（退出码 3），重跑即可（只有 `attempts` 变了不算：那是玩家离线时只领没发的本地重排，终结的条件写改用第二次读到的值）；`applied`、`rejected` 不等。等待中途中断不改任何数据（退出码 1）。玩家离线的行默认约 30 分钟本地重排一次，窗口碰上的机会很小；停放档关掉（`AssetOp.OfflineAfterAttempts: 0`）时离线行约每分钟重排一次，几乎次次碰上，先打开停放档再终结（设计 [data-consistency-guarantee-map-20261020.md](../design/data-consistency-guarantee-map-20261020.md) §6.2 第 2 条补记）。读不到账本（data_service 不可达）就不终结，稍后重跑。写库要带写者身份（`authoritysql.LoadWriterConfig` 读的环境变量），和服务进程同一套；维护排空期间不要运行。终结之后合同下一轮推进按结局继续：`aborted` 走与 scene 判拒相同的补偿，实例扣款判 `applied` 时没有托管原件，合同隔离为 Manual。
 
-转人工的合同用 `go/trade/cmd/commercefix` 处理（2026-11-05 写，2026-11-12 改走管理 RPC；未编译，未演练）。六种动作的语义和拒绝条件见设计 [§15.7、§15.7.1](../design/jubaozhai-market.md)：
+转人工的合同用 `go/trade/cmd/commercefix` 处理（2026-11-05 写，2026-11-12 改走管理 RPC；未编译，未演练）。七种动作的语义和拒绝条件见设计 [§15.7、§15.7.1、§15.7.3](../design/jubaozhai-market.md)：
 
 | 动作 | 什么时候用 | 参数 |
 |---|---|---|
@@ -140,6 +140,7 @@ cd go/trade && go run ./cmd/assetopfix -f etc/trade.yaml resolve -op <op_id> -as
 | `partial` | 有腿部分发放 / 部分扣出 | `-part <腿名>=<缺口>`，可重复，一次给出全部部分发放的腿 |
 | `redirect` | 参与方的角色已换主或已删（原因 `owner_changed`） | `-party seller\|buyer -to <原账号名下的目标角色>` |
 | `void-auction` | 有出价的拍品确定成交不了，拍品与它引用的出价一起退回 | `-linked <出价号> -linked-version <show 里出价的版本>` |
+| `close-as-is` | 只用于官方商城订单（kind 1，2026-12-05 加）：扣回和补发都做不了、或做了也没用时，不再发任何腿，按腿已有的结局结案（见下文「官方商城订单」） | — |
 
 **开启入口**（缺省关闭，与 match 的 `formationfix` 同一做法）：
 
@@ -179,7 +180,45 @@ commercefix -endpoint <trade Pod IP>:<端口> resolve -commerce <commerce_id> -a
 5. **写库要两个人（2026-11-26 起，设计 [admin-identity-and-dual-control.md](../design/admin-identity-and-dual-control.md) §5.6、§5.7；未编译，未演练）**：生产上 trade 只接受带后台批准记录的 EXECUTE，`commercefix -execute` 会被拒（`dual_control_approval_required`）。在后台「交易人工处置」页：发起人打开合同、选动作、填参数、环境名与原因，后台先跑一次 DRY_RUN，通过才生成申请；另一名管理员打开申请，后台按当前合同重算一遍计划，核对后「批准并执行」。发起人自己批不了（后台流水与 trade 各判一次）。版本已变（合同被处理或推进过）时申请被拒，回到第 1 步重新取证、重新发起。结果未知时在申请上「沿用原申请重试」：trade 按批准号判重，已经执行过的只回当时那一条留痕（回包 `already_executed=true`），不会再加腿。只有本机开发的 trade 打开了 `Commerce.ManualResolutionAllowUnapproved` 时 `-execute` 才可用；打开期间每一次都打 ERROR 并计入 `trade_manual_resolution_unapproved_execute_total`。
 6. 下一轮引擎给新腿发号、投递。用 §3.2 的查询确认新 op 行出现并到账，合同结案。
 
-工具与入口只改合同行，不碰 op 行，不发资产；新腿由引擎发号投递，与玩家操作同一条写路径。官方商城交付的人工处理要和商城订单一起做，不用这个工具。人民币寄售（kind 6）在交付阶段转人工时，商城的寄售人工单停在 MANUAL：先在这里把合同推出 `manual`（隔离 `corrupt` 的原因消除后 `resume`；交付腿部分发放的见 §6），再到商城管理入口对这张寄售单做 `RETRY_DELIVERY`，商城把交付待办交还 trade，按合同现状重新回执；付款已被渠道撤销的才用 `RETURN_TO_SELLER`（设计 [jubaozhai-market.md](../design/jubaozhai-market.md) §16.1）。
+工具与入口只改合同行，不碰 op 行，不发资产；新腿由引擎发号投递，与玩家操作同一条写路径。
+
+**官方商城订单（kind 1，2026-12-04 补，未编译；设计 [jubaozhai-market.md](../design/jubaozhai-market.md) §15.7.2）**：交付结局只由这里的合同定，商城不再单方面标已交付、也不再直接建退款。
+
+- 先在这里把合同推出 `manual`，按 `show` 看到的腿结局选动作：
+  - 发放已到账：`resume`，合同按已交付结案。
+  - 判定这张订单不交付（付款没被渠道修订、没有腿部分到账、全部腿已有结局且发放没到账）：`refund`。合同进 `official_refund`（状态 8），不加任何腿，原款由商城退。买家角色已换主、已删除时也能做。
+  - 扣回或补发没到账：`reissue`。
+- 再到商城管理入口对这张订单做 `RETRY_DELIVERY`：商城把交付待办交还 trade，trade 按合同现状回 DELIVERED 或 REFUND_PENDING，退款待办由回执路径建。顺序反了无害，合同仍在人工只会再回一次 MANUAL。
+- `official_refund` 的合同引擎不推进，只每小时复查一次；渠道之后撤销或修订付款会把它拉回推进。
+- 官方合同不改绑。
+
+**官方商城订单的就地结案 `close-as-is`（2026-12-05 补，未编译，未演练；设计 §15.7.3）**：上面三个动作都用不上时的最后出口。它不发任何腿，买家角色已换主、已删除时也能做。
+
+什么时候用：
+
+- 付款被渠道撤销、发放已被玩家用掉，扣回腿被拒（原因 `payment_reversal_failed`），`reissue` 也扣不到。这张合同不结掉，买家的角色不能出售、过户，也删不掉（账号注销被卡住）。
+- 买家角色已换主或已删，而付款被修订过（修订号大于 0）：扣回或补发都会落到无关的人身上，`resume`、`reissue` 一律被拒，`refund` 只管修订号 0。
+- 人工动作加了一条腿、还没发出去就又转了人工：别的动作都会拒绝，`close-as-is` 把这条腿标成被取代。
+
+步骤：
+
+1. `show` 看腿的结局、付款修订号、买家归属。有腿在途就等；有腿部分到账过的不能用这个动作，取证后和商城订单一起处理。
+2. 扣回被拒、买家仍是原主的，先 `reissue` 试一次（玩家可能已经补足余额）。确认扣不回，先按渠道拒付流程处置原账号（封禁、追缴按运营规则），工单写明。
+3. `resolve -action close-as-is`，先不带 `-execute` 看计划里的 `stage`。结成哪种终局由事实定，运维不用选：
+
+   | 计划里的 `stage` | 含义 | 之后在商城做什么 |
+   |---|---|---|
+   | `done` | 买家持有发放、付款有效：正常已交付 | 不用做，trade 回 DELIVERED，商城自动收敛 |
+   | `official_reversed` | 买家未持有、付款已撤销：正常已撤销 | 不用做，trade 回 REVERSED，商城自动收敛 |
+   | `official_written_off` | 核销：发放与付款对不上，trade 对这张订单不再下结论，回执一律 MANUAL | 到商城对这张订单的扣回人工单结单，见第 4 步 |
+
+   修订号为 0 且发放没到账时会被拒绝：改用 `refund`，由商城退回原款。
+4. 核销之后在商城结单：付款已撤销（奇数修订号）用 `MARK_REVERSED`；撤销已被撤回（偶数修订号）且买家持有发放的用 `MARK_DELIVERED`。**撤销已被撤回而买家没拿到发放的那一种不要点 `MARK_DELIVERED`**（这一单其实没交付）：人工单保持挂起，按渠道线下退款并在工单留痕；商城缺的「转退款」动作见 §6。
+5. 核销只是当前修订号下的结论。渠道之后再修订付款，合同会被重新打开：买家没换主的自动收敛；已换主的再转人工，再做一次 `close-as-is`。
+
+结案后合同不在到期集合里，也不再算买家角色的挂起；名下的指令行标成业务已消费，按保留期清理。
+
+人民币寄售（kind 6）在交付阶段转人工时，商城的寄售人工单停在 MANUAL：先在这里把合同推出 `manual`（隔离 `corrupt` 的原因消除后 `resume`；交付腿部分发放的见 §6），再到商城管理入口对这张寄售单做 `RETRY_DELIVERY`，商城把交付待办交还 trade，按合同现状重新回执；付款已被渠道撤销的才用 `RETURN_TO_SELLER`（设计 [jubaozhai-market.md](../design/jubaozhai-market.md) §16.1）。
 
 **悬赏求书求购单(kind 7,2026-11-27 补;设计 [skill-book-wanted-order-trade-escrow.md](../design/skill-book-wanted-order-trade-escrow.md) §11.1)**:
 - 揭榜交上的书不符合条款时,引擎原样退书(腿名 `seller_return_<揭榜序号>`)。退书腿没到账会转人工(`final_credit_failed`),用 `reissue` 补发这条退书腿;补发到账后单子自动回到挂榜。
@@ -217,7 +256,7 @@ commercefix -endpoint <trade Pod IP>:<端口> resolve -commerce <commerce_id> -a
 ## 6. 待补
 
 - 管理后台的页面与审批流（两人复核）：现在入口是管理 RPC 加命令行（§4.2），请求里的操作人名字证明不了身份；有管理后台的登录身份之后在入口里接。
-- 官方商城交付的人工处理：要和商城订单一起做，不在本工具。
+- 官方商城交付的人工处理：2026-12-04 起有出口，12-05 补了就地结案 `close-as-is` 与指令行标消费（都未编译），见 §4.2「官方商城订单」两段。还没做的一件在商城（Java TODO）：撤销已被撤回、买家却没拿到发放也发不了的订单，trade 核销之后商城的扣回人工单只有 `MARK_DELIVERED`，缺一个「转退款」的动作，trade 回执也还没有区分这一种的字段；在补上之前按 §4.2 第 4 步线下退款。
 - 人民币寄售交付腿部分发放（原因 `applied_partial`）：2026-11-27 起有出口（未编译）。对交付腿 `rmb_buyer_credit` 用 `partial` 按认定的缺口补发，合同回到交付阶段；补发到账后在商城对这一单做 `RETRY_DELIVERY` 收敛交付，trade 回 DELIVERED。补发没到账会再转人工（`final_credit_failed`），用 `reissue` 再补，不能退款。托管扣款腿的部分扣出仍不在本工具，要和商城订单一起处理（设计 [jubaozhai-market.md](../design/jubaozhai-market.md) §16.1「trade 侧的出口」）。
 - 部分扣出的实例、宝宝：没有托管原件，只能按 `player_snapshot` 人工补发。
 - Java 版对齐，见设计 §15.3「2026-10-22 修复」的残余项与 §15.7.1。

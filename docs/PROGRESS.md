@@ -8782,3 +8782,183 @@ Gemini 4 Neon Extra 已收到[人物志与角色收藏设计](design/character-b
   - **Python**：本机未安装 `pytest`/`filelock`/`grpcio`（`pyproject.toml` `[dev]` 环境），直接以 `C:\Python314\python.exe`（`protobuf 7.34.1`）加载真实 `ConfigTables` 与 `load_navigation` 执行 `tests/test_navigation.py` 定向 3 项（全 40 场景出生点、场景 26 严格导航与贴近寻路、通用贴近寻路）**3/3 PASS**；待在已装 `[dev]` 依赖环境中补跑完整 `pytest`。
   - **Unity 客户端**：`MapDeliveryContract` **56/56 PASS**；16,541 GUID 0 冲突；`.gitattributes` `text: unset`；6 个改动 `.cs` 文件经 Roslyn `CSharpSyntaxTree` 解析均 **0 语法错误**；双节资产与 `CurrentMapTests` 全部 10 可走 + 6 阻挡点实测一致；`basescene.pb`/`world.pb` 跨四仓五份副本 SHA-256 完全一致（`3ed03def3a255de3` / `94f4af037116fd24`）。本机未安装 Unity 6000.6.0f1 编辑器 DLL，待在已安装 Unity 编辑器的环境补跑 `tools/client_compile_check.ps1` 与 Unity EditMode 实机导入验收。
 - **提交状态**：四仓均未执行 `git commit` / `git push`。
+
+## 2026-12-04 Claude：数据覆写审计 r2 第 5 轮 `fresh-eyes-asset`（跨服务资产流转）——查找加当场修：官方订单人工单与 trade 交界、生死状恩怨录归属冻结、帮徽买断在途拦截；好友赠礼接线前置写进设计（未生成、未编译、未运行，待 Gemini；Fable 5.2，负责人在窗口内放行「查出就改、都在 main」）
+
+- **范围**：r2 第 5 轮四路查找之一。列全跨服务「一边扣、另一边加」的流转，深挖三个接缝（商城人工单与 trade 官方合同、角色过户/删角遇在途合同、11-26 之后新落的扣真实灵石代码），顺带核实交接单留的两处线索。结果原件 `docs/handoff/data-overwrite-audit-r2-round5-20261204/fresh-eyes-asset.json`。
+- **线索 1 成立，已改**（官方订单 `CREATE_REFUND` 不等 trade kind-1 合同结局）：商城删 `CREATE_REFUND`，`MARK_DELIVERED` 只核销偶数修订号的扣回人工单，官方订单新增 `RETRY_DELIVERY`（交付待办交还 trade 重新回执）；trade 给官方合同放开人工 `refund`（`planOfficialRefund`，不加腿）。原则：交付结局只由 trade 的合同定，商城只跟随。
+- **顺着线索 1 查出两条没登记过的，已改**：
+  - 等退款的 `official_refund` 合同在到期集合里，买家角色换主、删角后被 `advance` 按 `owner_changed` 转人工，官方合同没有任何人工动作可结案，又算进挂起全集，现任主人的角色永远不能出售、过户、删除，原款也退不出去。改成停靠态（`Engine.step` 只调 `parkOfficialRefund`，不推进），只有付款修订能拉回。
+  - 已交付后角色换主、渠道再撤销付款，同样卡死新主人的角色。改成「绑定在前任主人身份上的官方合同不算现任主人的挂起」（`officialContractOfFormerOwner`），官方合同的 `refund` 不要求先改绑（`roleChangeBlocker`）。
+- **线索 2 成立，已改**（`applyJianghuDuelResult` 的归属修订号）：成局提交点把双方队长的归属修订号冻结进 `JianghuDuelBattleContext`（字段 13 / 14），入账只认它，处理时不查任何表；读与勾销用会话归属。
+- **新查出、已改**：帮徽买断预留只看解锁位，而解锁位要到扣款到账才置上；第一笔在途时再下一单（换请求号的重复点击、在途重试、换帮主后再买）两笔都扣真实灵石、位图只置一次、第二笔没有退回路径。预留事务在 guild 行锁下查同帮同徽记的 PENDING 买断指令，有则回既有提示码 `kGuildAssetPending`。
+- **新查出、没改（生产未接线，硬前置）**：好友真实灵石赠礼的两个依赖注入点只有单测赋值，生产一律回服务不可用、不扣灵石。接线之前有四处必须先改：礼单号是线程局部计数器（重启归 1、多节点撞号）；扣灵石、投递、存盘没有先后保证（投递后崩溃或投递超时都会白送）；受赠方「已拥有」的退回会丢；退灵石返回值被丢弃。所在文件 `player_appearance.cpp` 当天另一个窗口正在改，本轮没有动。标准做法（发号器礼单号、先落盘后投递的发件箱、结局未知不退款、退回同一套）写在 `docs/design/fair-monetization-v2-asset-seams.md` §2。
+- **核实后排除**：帮战追杀令到期退款遇过户、删角（r2-gw#2 / #5 / #6 已按护栏处理）；match 没有带赌注的挂起行，生死状战书的队长受 `team_membership` 挡；悬赏求书（kind 7）的托管、退书、重开按合同引擎既有模式，没看出问题；Steam DLC 核验库生产没有调用方（接线注意事项记在上面那份设计 §3）。
+- **文档**：`docs/design/jubaozhai-market.md` 新增 §15.7.2；`docs/ops/trade-commerce-quarantine-runbook.md` §4.2、§6；`docs/design/payment-recharge.md` §22.6；`docs/design/account-role-authority.md`、`docs/design/horizontal-scale-logical-db.md`（挂起全集第三条例外）；`docs/planning/battle-jianghu-grudge-duel-bounty-v1.md` §9；新增 `docs/design/fair-monetization-v2-asset-seams.md`，`docs/planning/fair-monetization-expansion-v2.md` B2-3 加指引；`docs/design/data-overwrite-rollback-audit-r2-20261019.md` §3.12 末补两条线索的结论。
+- **改动文件**：
+  - 协议：`proto/battle/battle_data.proto`（`JianghuDuelBattleContext` 加 13 / 14）。
+  - match：`go/match/internal/logic/global_match.go`、`jianghu_duel_logic.go`、`jianghu_duel_logic_test.go`，`go/match/internal/authority/jianghu_grudge.go`（注释）。
+  - trade：`go/trade/internal/commerce/engine.go`（常量一行）、`official_reversal.go`、`tick_isolation.go`、`manual_plan.go`、`manual.go`、`role_authority.go`、`mall.go`、`schedule.go`；测试 `manual_test.go`、`manual_db_test.go`、`role_fence_tidb_test.go`。
+  - guild：`go/guild/internal/data/guild_repo.go`、`guild_emblem_repo.go`，`go/guild/internal/logic/guild_emblem_logic.go`；新增测试 `go/guild/internal/data/guild_emblem_repo_test.go`。
+  - 商城与后台：`java/mall_game/src/main/java/com/game/mall/ManualAdminStore.java`、`ManualAdminApi.java`，测试 `ManualAdminStoreTest.java`；`java/gm_admin/frontend/src/api/gm/ops.ts`，测试 `java/gm_admin/src/test/java/org/jeecg/modules/gm/GmDualControlJournalTest.java`。
+  - 没有动 C++。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  1. `dev_tools.ps1 -Command proto-gen-run`（`battle_data.proto` 加了字段），重编受影响服务；该协议若在客户端可见范围内，按 AGENTS §4 在 `mmorpg-client` 跑 `tools/gen_proto.ps1`、`tools/gen_messageids.ps1`、`tools/client_compile_check.ps1`。
+  2. Go：`go/trade`、`go/match`、`go/guild` 的 `gofmt`、编译与单测；真库用例（trade 的 `manual_db_test.go`、`role_fence_tidb_test.go`，guild 的 `guild_emblem_repo_test.go`）要在配了库的环境跑，Skip 不算通过。
+  3. Java：`java/mall_game` 的 `ManualAdminStoreTest`，`java/gm_admin` 的 `GmDualControlJournalTest` 与前端构建。
+  4. `python tools/scripts/gen_docs_index.py`（新增了一份设计文档）。
+- **TODO**：
+  - 好友赠礼按 `fair-monetization-v2-asset-seams.md` §2.3 改造并补撤回的流水表与生产者，是接线的硬前置；
+  - trade 侧官方合同的「核销结案」动作（已交付后换主再被撤销的合同现在留在人工队列当墓碑，不卡角色）；
+  - 停靠在 `official_refund` 的合同名下被拒的发放指令不会被标成业务已消费（慢速存储泄漏）；
+  - 帮徽扣款到账而帮会已解散时补 orphan 计数与补偿入口；
+  - Steam DLC 接线时的幂等键与修订号；
+  - Java 版仓库（`PARITY.md`）与 Python 仓对齐。
+- **提交状态**：未执行 `git commit` / `git push`，全部在 `main` 工作区。
+
+## 2026-12-04 Claude：数据覆写审计 r2 第 5 轮汇总——四路查找跑完，8 条（没有 high，medium 3、low 5），6 条当场已改；补记外观目录投影与本区判死 etcd 复核两处修复的清单（未生成、未编译、未运行，独立复核与 Gemini 验证都还没做；Fable 5.2 Max）
+
+- **范围**：r2 剩余单 §6 的第 5 轮换视角查找。负责人 12-04 要求每路开一个窗口，四路是存盘链、加载链、跨服务资产三路自由视角，加六个旧核心机制的网络分区推演；基线 `main` @ `067cc18fe`。任务说明、去重清单 133 条、四份结果原件、复核说明都在 `docs/handoff/data-overwrite-audit-r2-round5-20261204/`。
+- **结果**（发现表与各路结论在 `docs/design/data-overwrite-rollback-audit-r2-20261019.md` §3.13，逐条状态在 §5.0）：
+  - 跨服务资产 6 条：r2-mall#2（medium，官方订单合同转人工后没有出口并卡住现任主人的角色）、r2-guild#2（medium，帮徽买断在途时可重复扣真实灵石）、r2-gift#1（medium，好友真实灵石赠礼，生产未接线）、r2-mall#3 与 r2-jh#4（low，第 4 轮留的两处线索都成立）、r2-guild#3（low，帮徽扣款到账时帮会已解散）。这一路的改动与验证命令在上一条 PROGRESS。
+  - 存盘链 1 条：r2-ds#3（low，永久外观的选角目录副本丢了同步不自愈，迟到的旧同步能把新外观盖回去）。
+  - 分区推演 1 条：r2-sm#4（low，已登记变种：本区判死接管只看本副本的注册表镜像，镜像停住期间重新注册的活节点被判死）。发号器、写者名册、按片分工、muduo 半开没有发现数据问题。
+  - 加载链 0 条，排除 57 处。留给负责人定的一项：同实例同代次重新认领之后，认领之前发出的存盘请求还能落地（三个已登记残余叠加才成立）；可行的关法是认领时把写权行的序号抬到本实例发过、还没确认的最大序号，查找窗口建议现在先不做，分析在 `docs/design/player-save-direct-commit.md` §9 第 12 条。
+- **查找窗口当场改了代码**：简报写的是只报不修，负责人当天在各窗口里直接要求「查出的问题不要等以后，现在修」「所有改动在 main 改」，以负责人为准。
+- **r2-ds#3 的修复**（存盘链窗口写）：data_service 的 `UpdateRoleAppearance` 只投影存档里已提交的外观，请求带来的值只当触发，写后复核最多三轮；scene 的待同步条目不随实体销毁而删、重试到确认为止；每次载入对一次账。设计 `docs/design/role-appearance-directory-projection.md`（新增）。改动文件：`cpp/libs/services/scene/player/system/player_appearance.cpp`、`player_appearance.h`，`cpp/tests/bag_test/player_appearance_test.cpp`（加三个用例）；`go/data_service/internal/store/account_role_appearance.go`、`internal/svc/role_fence.go`、`internal/server/account_role_appearance.go`，新增真库用例 `go/data_service/internal/store/account_role_appearance_tidb_test.go`。两个只读预检（裸指针成员、异步回调捕获）该窗口报已过。
+- **r2-sm#4 的修复**（分区推演窗口写）：本 zone 的单节点判死与整区下线在镜像、观察屏障、负载集、`death_at` 都放行之后，再向 etcd 做一次线性一致读，还在册或读不到都不接管；沿用 GO-3 的合并读（`registryRecheck` 改成泛型）。设计 `docs/design/cross-zone-scene-travel.md` §11.5、§11.6，`docs/design/scene-owner-reentry-barrier.md` §3.5；一致性保证图 §6.3 第 6 条补了登记。改动文件：新增 `go/scene_manager/internal/logic/own_zone_gone_recheck.go`、`own_zone_gone_recheck_test.go`；改同目录 `enterscenelogic.go`、`owner_replaced.go`、`owner_replaced_test.go`、`load_reporter.go`、`leader_gate.go`，`go/scene_manager/internal/metrics/metrics.go`（新指标 `scene_manager_own_zone_gone_recheck_total`）。
+- **主会话做的**：核对四份结果与各窗口改动；r2 文档新增 §3.13、§5.0 加 8 行、§1 更新；结果目录补 `review-brief.md`（独立复核说明）与 `dsweep-round6-args.json`（第 6 轮去重清单 141 条）；r2 剩余单与新电脑入口交接单的状态行；Java 仓 `PARITY.md` 登记待做。没有改代码。
+- **还没做完的**：
+  - 独立复核（写的人与复核的人分开）：三张任务卡已提出，等负责人启动；复核通过之前，这一轮的修复不算可交付。
+  - r2-gift#1 的改造（另有窗口，还没动）；r2-guild#3；r2-mall#2 的两处残余；r2-ds#3 的残余 1（登录侧因外观下架拒绝之前先按存档投影）；r2-sm#4 同族的世界频道死节点改派复核（负责人已定要加）。
+  - 第 6 轮查找：第 5 轮有新发现，按「连续两轮没有新发现才停」必须再跑。查完第 5 轮时本周 Fable 额度 59%、全部模型 30%（开跑前 5% 与 3%，12-10 20:00 UTC 重置），几时开等负责人定。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code；上一条里的命令照旧）：
+  1. `go/data_service`：`gofmt`、编译与单测；`account_role_appearance_tidb_test.go` 要在配了库的环境跑，Skip 不算通过。
+  2. `go/scene_manager`：`go build ./...`、`go vet ./...`，再跑 `internal/logic` 全包测试（新用例名含 `OwnZone`、`RechecksEtcd`、`EtcdShowsItRegistered`、`OwnerRegisteredInEtcd`）。
+  3. C++：重编 scene 相关目标，跑 `bag_test` 里 `player_appearance_test.cpp` 的用例；再跑一遍两个只读预检。
+  4. `python tools/scripts/gen_docs_index.py`（新增了设计文档）。
+- **磁盘**：放全部仓库的固态盘（F:，KIOXIA EXCERIA G2）当天掉线三次（本机时间 08:04、08:43、10:02，都是重启才恢复），原因未定。10:15 重启后核对：仓库在 `main` @ `067cc18fe`，`git fsck --full` 无错误，四份结果文件与各窗口留在 C: 盘的副本逐字节一致。没提交的改动只在这一块盘上，12:15 在 C: 盘留了三个仓库的补丁备份。
+- **提交状态**：未执行 `git commit` / `git push`，全部在 `main` 工作区。
+
+## 2026-12-05 Claude：存盘直接提交——认领时抬存盘序号下限（r2 第 5 轮加载链记下的残余，当场落码；未生成、未编译、未运行，待 Gemini；Fable 5.2，负责人在窗口内放行「现在落码」）
+
+- **来由**：r2 第 5 轮加载链（`fresh-eyes-load`）没有确认的新问题，但记下一族结构上没关死的残余：同实例同代次重新认领之后，认领之前发出、当时没提交的请求（结果未知之后被拒的存盘、没有回音的空行释放）晚到 go/db 时，序号比库里大就被判提交，和新实体的行拼在一起。12-04 的建议是先不做；负责人的口径是查出的问题现在修、不等压测、按最标准的做法定，12-05 落码。
+- **做法**（设计与逐条核过的交错在 `docs/design/player-save-direct-commit.md` 新增的 §3.1；§9 第 12 条留着落码前的形状和没采纳的另一种关法）：scene 存盘状态机按玩家记「发出去了、没等到 `COMMITTED` / `EQUAL` 的最大存盘序号」，认领请求作为 `save_seq_floor` 带上；go/db 认领成功时在抬代次的同一条语句里 `save_seq=GREATEST(save_seq, 下限)`，应答回抬过之后的值。晚到的旧请求只会判 `EQUAL` 或 `OLDER_SEQ`，不写。顺带关掉同一文档 §9 第 9 条第一款（无状态释放晚到把 `released` 置 1）。
+- **三处不能改**（代码注释、单测、设计稿各写了一份）：取大、不赋值；下限不加 1；下限按玩家记，应答回抬过之后的值。
+- **比 12-04 的设想多守的两道**：明确被拒的发送也记（传输层替我们重发过时，还在路上的也是这个序号）；认领每次重试之前也等存盘落定，认领成功后发现下限没盖全就带着新的下限重新认领。
+- **改动文件**：`proto/player_store/player_store.proto`（`LoadAndClaimRequest.save_seq_floor = 6`）；`go/db/internal/playerstore/store.go`、`store_test.go`、`store_integration_test.go`；`cpp/libs/services/scene/player/system/player_store_client.h`、`player_store_client.cpp`；`cpp/tests/bag_test/player_store_client_test.cpp`（新增「认领时的存盘序号下限」一段 9 条）；`docs/design/player-save-direct-commit.md`（状态行、§3、新增 §3.1、§4、§5.1、§6、§8、§9、§10）；`deploy/k8s/README.md`（登记两个新的日志标签 `metric=player_store_claim_save_seq_floor`、`metric=player_store_claim_save_seq_floor_ignored`）。生成物没有动。
+- **兼容**：go/db 比 scene 旧时不抬，scene 照常进场并打 ERROR，退回落码前的行为；scene 比 go/db 旧时下限是 0，序号不变。发布顺序是 go/db 先于 scene，和升世代同一个顺序。
+- **另一版状态**：Java 版未做，TODO 记在设计稿 §10（接手时先核对 Java 版有没有同一族问题）。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  1. `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`。在此之前 Go 与 C++ 都编不过（`GetSaveSeqFloor`、`set_save_seq_floor`），属预期；这是 scene 与 go/db 之间的内部协议，不用跑客户端同步。
+  2. `go/db`：`gofmt`、编译，跑 `go test ./internal/playerstore/...`（新用例 `TestLoadAndClaim_RaisesSaveSeqToTheFloor`、`TestLoadAndClaim_RejectedClaimDoesNotApplyTheFloor`）；配了库的环境再跑 `-tags=integration`（`TestIT_ClaimFloorVoidsLateRequestsOfTheClaimant`、`TestIT_ClaimFloorNeverLowersSaveSeq`、`TestIT_RejectedClaimDoesNotApplyTheFloor`），Skip 不算通过。
+  3. C++：重编 scene 相关目标与 `bag_test`，跑 `PlayerStoreClientTest.*` 全部（原有用例也要绿：认领重试前等落定是新加的行为）；再跑一遍两个只读预检。
+  4. 冒烟：正常进场、下线、同节点重登，scene 日志里不应出现上面两个标签。
+- **已跑的检查**：只有 AGENTS §10.1 的两项只读预检（`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py`），都通过。没有编译，没有跑测试。
+- **提交状态**：未执行 `git commit` / `git push`，全部在 `main` 工作区。
+
+## 2026-12-05 Claude：数据覆写审计 r2 第 5 轮 `fresh-eyes-asset` 的残余补完——官方合同就地结案 `close-as-is` 与指令行标消费（r2-mall#2 两处残余）、帮徽买断在途时帮会解散（r2-guild#3）（未生成、未编译、未运行，待独立复核与 Gemini；Fable 5.2，负责人在窗口内重申「查出的问题不要等以后，现在修」「都在 main」）
+
+- **来由**：12-04 这一路留了三处没改（PROGRESS 上两条的「还没做完的」）。负责人 12-05 在窗口里重申现在修、按最标准的做法定、重要的分析与没想到的方案都写进文档。三处都落了代码；好友赠礼（r2-gift#1）的改造窗口已转达放行，接着做，不在本条。
+- **r2-mall#2 残余一：官方合同转人工后的最后出口**（设计 `docs/design/jubaozhai-market.md` 新增 §15.7.3，手册 `docs/ops/trade-commerce-quarantine-runbook.md` §4.2「就地结案」一段）：
+  - 落码时多查出一条：付款被渠道撤销、发放已被玩家用掉、扣回被拒的官方合同原来也没有任何出口，而且买家仍是原主，这张合同一直算他的挂起，**他的角色从此不能出售、过户，也删不掉**。所以出口不能只开给换主的合同。
+  - trade 新增人工动作 `close-as-is`（就地结案）：只用于官方订单，不发任何腿，按腿已有的结局结案。终局只看两件事实（买家是否持有发放、付款是否有效），运维不选：对得上的结成正常终局（`done` 或 `official_reversed`，商城自动收敛）；对不上的结成新的核销终局 `official_written_off`（状态记已取消：不再到期、不算挂起；对商城的两个回执恒为 MANUAL；付款再被修订时照常重开）。修订号为 0 且发放没到账的拒绝，指向 `refund`。加了没发出的腿标成被本动作取代。买家已换主、已删除时也能做。
+  - 没选的做法（都写在 §15.7.3）：隔离路径自动收口；核销后不再重开；一律结成核销；给商城回执加新状态；只对换主的合同开放。
+- **r2-mall#2 残余二：指令行标业务已消费**：判据收成 `opsConsumedStage`（合同停在引擎不再推进的阶段，含 `official_refund` 与 `official_written_off`）；人工处置在存合同之前、同一事务里按它标（`MarkCommerceOpsConsumedTx` 原样复用，锁序仍是合同行 → 指令行）。
+- **r2-guild#3：帮徽买断在途时帮会解散**（设计 `docs/design/fair-monetization-v2-asset-seams.md` §1.4 重写）。两层：
+  - 解散事务把本帮在途的买断截止提前到当前时刻，与全体成员的未决捐献合成一个列表、按指令号升序走同一趟「主键点锁 → 点改」（`accelerateDeadlinesOnDisband`）；重投循环下一轮改发中止，scene 还没扣的不再扣。候选按帮会找（下单的帮主可能已交接并退帮）；候选集完整靠买断预留必先锁 guild 行、解散一直持有它。
+  - 中止没赶上、灵石已经扣到账的：终结事务照常终结指令，记 `guild_asset_orphan_total{kind="emblem_unlock", what="guild_gone"}`（徽记编号越界记 `emblem_unknown`），提交后打 ERROR `[GuildAsset] Player was charged but the purchase has no destination; manual compensation required ...`，人工按 `op_id` 经 mail 补发等额灵石。原来这条分支什么都不做，不留任何痕迹。
+  - 没选的做法：自动退灵石（要新指令种类、待退表、转换循环与锁序位置，剩下的窗口是毫秒级，不值；以后要补照 `guild_war_credit_owed` 的做法）；买断在途不许解散（删角收尾的自动解散挡不住）；解散时由 guild 直接把指令终结成中止（是否已扣只有 scene 说了算）。
+- **改动文件**：
+  - trade：`go/trade/internal/commerce/official_reversal.go`、`manual.go`、`manual_plan.go`、`engine.go`；`go/trade/cmd/commercefix/main.go`；测试 `manual_test.go`（三个 `TestOfficialCloseAsIs*`，`TestOfficialContractWithChangedBuyerAllowsOnlyRefund` 改名为 `...RejectsLegAddingActions`）、`official_reversal_test.go`（`TestOpsConsumedStageCoversEveryStageTheEngineStopsAt`）、`manual_db_test.go`（两个 `TestRealDBOfficialCloseAsIs*`，`TestRealDBOfficialManualRefundForChangedBuyer` 加标消费断言）。
+  - 后台：`java/gm_admin/src/main/java/org/jeecg/modules/gm/GmTradeController.java`（动作白名单加 `close-as-is`）、`java/gm_admin/frontend/src/api/gm/tradeManual.ts`。
+  - 协议：`proto/trade/trade_admin.proto`、`proto/trade/trade_table.proto` 只改了注释里的动作清单（动作是字符串，没有新字段）。
+  - guild：`go/guild/internal/data/economy_repo.go`（`accelerateDeadlinesOnDisband`、`accelerateOpDeadlines`，点改语句改名 `sqlAccelerateOpDeadline`）、`guild_emblem_repo.go`（候选读）、`guild_manage_repo.go`（解散调用点与注释）、`asset_store.go`（买断分支、orphan 常量、`compensationOwed`、ERROR 日志、指标说明）；测试 `guild_emblem_repo_test.go`（新增 `TestDisbandGuild_AcceleratesPendingEmblemUnlocks`、`TestFinalizeEmblemUnlock_ChargedAfterGuildDisbanded`、`TestApplyCounterparty_EmblemUnlockWithNowhereToLand`），跟着改的回归 `point_lock_order_test.go`、`activity_repo_static_test.go`、`economy_repo_test.go`、`economy_lock_plan_mysql_test.go`。
+  - 文档：上面两份设计与手册之外，`docs/design/payment-recharge.md` §22.6、`docs/design/data-overwrite-rollback-audit-r2-20261019.md`（§1、§3.13 末、§5.0 三行）、`docs/design/admin-identity-and-dual-control.md`（动作清单）、`docs/design/guild-phase2/05-economy.md` §5.31、r2 剩余单与第 5 轮结果目录的 `README.md`、`review-brief.md`（甲、乙两块的「遗留项」改成复核项）。
+- **另一版与 Java TODO**：
+  - 商城缺一个动作：撤销已被撤回（偶数修订号）、买家却没拿到发放也发不了的订单，trade 核销之后商城的扣回人工单只有 `MARK_DELIVERED`，应当有「转退款」；trade 回执届时加区分字段。补上之前手册写明线下退款、不要标已交付。
+  - Java 版仓库（`PARITY.md`）对齐：`close-as-is`、指令行标消费、解散提前截止在途买断与买断 orphan，都未做。
+- **顺带看到、当天也改了的一处**（不是数据问题，是提示缺口；设计 `fair-monetization-v2-asset-seams.md` §1.6）：帮徽买断由后台重投循环终结时（下单那一刻 scene 不可达、同步预算不够、玩家当时扣不了），`OnAssetFinalized` 不认识这一种指令，只打一行「unknown kind」的 ERROR：帮会成员收不到「帮徽变了」，下单人的界面一直停在「处理中」。当场到账的那条路也只在下单接口回读指令状态成功时才通知全帮，回读失败或请求已被取消（客户端断线）就漏。
+  - 改法：全帮的推送与摘要 bump 从下单接口挪到指令终结的提交后回调（`afterEmblemUnlockFinalized` → `fanOutEmblemChanged`），两条路共用一处。只在到账（APPLIED）时扇出；收件人取终结之后的成员；当场到账不推下单人（他有回包），后台终结全帮都推；帮会已解散则无人可告知。没扣成的不推（客户端收到 `EMBLEM_CHANGED` 会提示帮徽已更换），只 bump 下单人。下单人的摘要域从「未知种类三个域」收成只有 `GUILD`。
+  - 文件：`go/guild/internal/logic/guild_emblem_logic.go`、`economy_logic.go`（`OnAssetFinalized` 加分支）、`push.go`（`assetFinalizedSyncDomains` 加一种）；测试 `guild_emblem_logic_test.go`（新增 `TestFanOutEmblemChanged_*` 四个、`TestOnAssetFinalizedEmblemUnlock_*` 两个，都不连库）、`sync_digest_test.go`（`TestAssetFinalizedSyncDomains` 加一行）。
+  - 已知边界：后台终结且没扣成（余额不足被拒、超时中止）时，下单人没有任何提示，界面要等他下次拉帮会信息才从「处理中」恢复；灵石没扣、可以重买。要补得加一种推送类型与一条界面文案（要导表），没有做，记在 §4。
+- **顺带看到、没有改的**：
+  - `OnAssetFinalized` 对帮战的三种指令（`WAR_REWARD`、`BOUNTY_PAYOUT`、`BOUNTY_ESCROW`）同样没有分支，后台终结时走「未知种类」：打 ERROR、bump 本人三个域、不推。该推哪一种要看帮战页面怎么刷新，不属于这一路，没有猜着改；记在 `fair-monetization-v2-asset-seams.md` §4。
+  - 告警规则 `guild_asset_orphan_total{kind="emblem_unlock"}` 还没落到部署仓（同上 §4）。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  1. `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`（本条只动了两处协议注释；12-04 的 `battle_data.proto` 新字段与另一条的 `player_store.proto` 也在等它）。
+  2. `go/trade`：`gofmt -l`、`go build ./...`、`go vet ./...`，跑 `go test ./internal/commerce/... ./cmd/commercefix/...`；真库用例（`TestRealDB*`，门控变量同该包其它真库用例）要在配了库的环境跑，Skip 不算通过。
+  3. `go/guild`：`gofmt -l`、`go build ./...`、`go vet ./...`，跑 `go test ./internal/data/... ./internal/logic/...`。不连库也会跑的回归：`TestPointLockPrecedesConditionalWrites`、`TestActivityLockOrderInSource`、`TestEconomyCandidateReadsTakeNoLocks`、`TestAccelerateRequiresNonZeroNow`、`TestApplyCounterparty_EmblemUnlockWithNowhereToLand`，logic 包的 `TestFanOutEmblemChanged_*`、`TestOnAssetFinalizedEmblemUnlock_*`、`TestAssetFinalizedSyncDomains`；真库用例（`guild_emblem_repo_test.go` 另外三个、`TestAccelerate_*`、`economy_lock_plan_mysql_test.go`）要配库，Skip 不算通过，TiDB 上再跑一遍并发锁序用例。帮徽买断「当场到账后全帮收到推送」这一段要读库，没有写自动用例，请在冒烟时看一眼：帮主买断后同帮另一个在线号收到帮徽变更提示。
+  4. `java/gm_admin`：后端编译与单测，前端类型检查与构建。
+  5. `python tools/scripts/gen_docs_index.py`。
+- **已跑的检查**：没有。本条没有动 C++，两项只读预检不适用；没有编译，没有跑任何测试。
+- **独立复核**：还没做。复核说明 `docs/handoff/data-overwrite-audit-r2-round5-20261204/review-brief.md` 的甲、乙两块已把这三处从「遗留项（在这里补）」改成复核项，并列了要特别想清的问题；帮徽买断终结后的通知那一处也加进了乙块。
+- **备份**：F: 盘 12-04 掉线过三次，本条改到的文件在 C: 盘共享笔记目录留了一份（`fresh-eyes-asset-backup-20261205/`，按仓库相对路径；用法见同目录 `fresh-eyes-asset.NOTE.md`）。
+- **提交状态**：未执行 `git commit` / `git push`，全部在 `main` 工作区。
+
+## 2026-12-05 Claude：存盘直接提交——认领下限第二轮：拒绝应答按写权行序号清记录、两个事件补成指标与告警（未生成、未编译、未运行，待 Gemini；Opus 5.5——负责人把窗口切到 Opus 5.5 后重申「查出的问题现在修、不等压测先按最标准的定」，AGENTS §10.3 要求写代码用 Fable 5.2 Max，建议独立复核）
+
+- **来由**：上面「认领时抬存盘序号下限」一条落码时留了两处「以后再说」：① 存盘被拒的应答带着写权行的序号 `row_save_seq`，没拿来清记录，写权行早已越过的请求还记着，下一次认领白带一个下限（不错，只是多抬一次、多一行日志）；② 两个日志标签只有日志，原打算等混沌测试看到频率再定要不要指标与告警。负责人重申查出的问题现在修、不等压测先按最标准的定，本条两处都落了。
+- **做法一：清记录只剩一条依据**（`docs/design/player-save-direct-commit.md` §3.1「记和清的规则」）：回包说明写权行的序号到过 R，就清掉不大于 R 的记录。R 有三个来源：这一笔确认提交（`COMMITTED` / `EQUAL`）是它的序号；存盘被拒是应答里的 `row_save_seq`；认领有了应答（不论成败）是应答里的 `save_seq`。后两个是 go/db 在事务里锁着写权行读到的已提交值；没读到写权行就拒的（没有写权行的 `NO_OWNER`，进事务前就拒的 `INVALID`、`TOO_LARGE` 与按行种类判的 `SCHEMA_TOO_NEW`）带 0，什么都不清。依据是写权行的序号在服务路径上只升不降，不大于 R 的请求再到 go/db 只会是 `EQUAL` 或 `OLDER_SEQ`。记的规则不变。存盘与空行释放两条回包路径共用 `PlayerStoreClient::UpdateUnconfirmedSaveSeqOnReply`（先按需记、再清，排在处理回包之前），认领在 `RunClaimAttempt` 拿到应答后先清再判。
+- **做法二：两个事件补成指标与告警**，照仓库里同类事件（`scene_audit_outbox_store_too_old_total` 与 `SceneAuditStoreTooOld`）的做法：进程级 relaxed atomic 计数（新头文件 `player_store_claim_stats.h`），`player_ownership_metrics.cpp` 的采集回调导出，PrometheusRule 告警，合同脚本核对名字。
+  - 名字是日志标签加前缀 `scene_`、后缀 `_total`，没有标签：`scene_player_store_claim_save_seq_floor_total`（认领带了下限的发送次数，重试也计；只进看板）、`scene_player_store_claim_save_seq_floor_ignored_total`（认领成功而 go/db 没按下限抬，即 go/db 比 scene 旧；健康时恒 0）。
+  - 告警 `ScenePlayerStoreClaimFloorIgnored`（`deploy/k8s/player-store-alerts.yaml` 的 `scene.player-store` 组，`increase(...[10m]) > 0`、`for: 0m`、warning）：已提交的数据不丢，玩家照常进场，只是这段时间保护没生效；处置是把该 zone 的 go/db 升到不低于 scene。与 `SceneAuditStoreTooOld` 同级。
+  - 为什么现在定、不等混沌测试：「被忽略」只在混版本时出现，出现一次就该报，不依赖基线和阈值；「带了下限」只在节点被误判死、玩家回来时出现，测试环境测不出有意义的频率，只进看板。
+  - 状态机里原有的两个成员计数留着，只管日志节流（与 `auditNotWrittenCount` 加 `audit_outbox_stats::IncStoreTooOld()` 的分工一样）。
+- **前提**（落码后核过，写进头文件类注释、设计 §3.1 与交接说明）：一个 scene 进程用这个实例标识发 `SavePlayer` 的只有一个状态机（`PlayerLifecycleSystem::PlayerStore`，线程局部槽、惰性建一次；`InstallPlayerStoreTransport` 只给单测），组存盘请求的只有有状态的存盘和无状态的空行释放两处。以后绕开它另发存盘，那边的序号也得记进同一张表。
+- **水平扩展**：记录表按玩家放在本进程内存里，跟着实例走，不跨实例共享、不用持久化，条数平时为 0、上限是本进程见过的玩家数；go/db 端是认领语句里的 `GREATEST`，不加锁、不加往返。两个计数是进程级累计值，告警按 namespace 求和，scene 副本数怎么加减都不影响告警口径。
+- **改动文件**：
+  - C++：`cpp/libs/services/scene/player/system/player_store_client.h`、`player_store_client.cpp`；新文件 `player_store_claim_stats.h`；`player_ownership_metrics.h`、`player_ownership_metrics.cpp`。
+  - 单测：`cpp/tests/bag_test/player_store_client_test.cpp`（「认领时的存盘序号下限」一段 9 条 → 11 条：新增 `SaveRejectionShowingTheRowPassedTheSeqLeavesNoFloor`、`RefusedClaimShowingTheRowPassedTheFloorClearsIt`，原有三条加计数断言）；`cpp/tests/cross_zone_test/player_ownership_metrics_test.cpp`（新增 `PlayerOwnershipMetrics.PlayerStoreClaimSaveSeqFloorCountersAreExported`）。
+  - 部署与合同：`deploy/k8s/player-store-alerts.yaml`、`deploy/k8s/README.md`（「失败时的行为」登记两个计数与告警）、`tools/scripts/tests/k8s_deploy_contract.tests.ps1`（CRLF + BOM 原样保留）。
+  - 文档：`docs/design/player-save-direct-commit.md`（状态行；§3.1「记和清的规则」、新增「清只有一条依据」一段、「落在哪」「交给 Gemini」「观测」「没做的」；§8；§9 第 12 条末；§10 的 Java TODO）。
+  - 没有改 proto、go/db、生成物。新头文件没加进 `scene.vcxproj`（同目录几十个头文件都不在里面，头文件条目只影响 IDE 显示）。
+- **另一版状态**：Java 版未做，TODO 在设计稿 §10（第二轮补了：清记录照同一条依据；可观察性按 Java 版的部署形态定要不要「库没按下限抬」那一项）。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code；和上面「认领时抬存盘序号下限」一条合起来跑一遍即可）：
+  1. `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`（上一条的 `save_seq_floor`；本条没动协议）。
+  2. `go/db`：同上一条第 2 步（本条没动 go/db）。
+  3. C++：重编 scene、`bag_test`、`cross_zone_test`，跑 `PlayerStoreClientTest.*` 与 `PlayerOwnershipMetrics.*`；再跑两项只读预检。
+  4. `pwsh -NoProfile -File tools/scripts/tests/k8s_deploy_contract.tests.ps1`；本机有 promtool 时把 `deploy/k8s/player-store-alerts.yaml` 的 `spec` 抽成规则文件跑 `promtool check rules`，期望 SUCCESS，没有就报告「规则语法未验证」。
+  5. 冒烟：正常进场、下线、同节点重登，scene 日志里不出现两个标签，`/metrics` 里两个计数都在、都是 0。
+- **已跑的检查**：AGENTS §10.1 的两项只读预检（`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py`），各 13 条，都通过；改动文件的行尾、BOM 与 `git diff --check` 核过。没有编译，没有跑测试。
+- **审计结论不变**：r2 第 5 轮加载链仍是 0 条问题；两份结果文件没改，SHA256 仍一致。
+- **模型与复核**：本条在 Opus 5.5 上写（负责人在窗口里切的模型）。AGENTS §10.3 要求写代码与分析用 Fable 5.2 Max；两轮都只有写的人自己核过，建议用 Fable 5.2 Max 把两轮一起独立复核。
+- **备份**：两轮改到的 15 个文件在 C: 盘共享笔记目录留了一份（`fresh-eyes-load-backup-20261205/`，按仓库相对路径；用法见其中的 `NOTE.md`）。
+- **提交状态**：未执行 `git commit` / `git push`，全部在 `main` 工作区。
+
+## 2026-12-05 Claude：好友真实灵石赠礼改成恰好一次——礼单号用发号器永久 ID，送礼方待投递、受赠方待退回随存档落盘，提交之后才投，结局未知不退款，返回值全判（未生成、未编译、未运行，待 Gemini；代码在 Fable 5.2 Max 上写，收尾在 Opus 5.5 上做，建议 12-10 之后用 Fable 5.2 Max 独立复核；生产仍未接线）
+
+- **来由**：r2 第 5 轮 `fresh-eyes-asset` 查到好友赠礼四处问题（`docs/design/fair-monetization-v2-asset-seams.md` §2.2）：礼单号是线程局部计数器，重启归 1、多节点撞号；内存里扣款之后立刻投递、再请求存盘，进程在中间退出就白送；投递超时就退款，而收件箱可能已收下；受赠方「已拥有」的退回投了不管结果，没投出去就再也没人补。设计把「接线之前按 §2.3 改完」定为硬前置。本条只做服务端代码、单测与文档，三个投递注入点**没有赋生产实现**（那是接线的事）。负责人放行「查出的问题现在修、按最标准的定」，不必兼容旧存档。
+- **做法**（细节、理由与没选的做法见设计 §2.3「落地」「结局映射」「水平扩展」与 §2.4）：
+  1. 礼单号从发号器 `GuidKind::kTxLog` 号段取（`AllocateGiftOrderId`），取不到在任何改动之前回「服务不可用」；请求账本记下礼单号，同一 `client_request_id` 重放读回同一个号。
+  2. 先落盘后投递：`SendCosmeticGift` 同一帧扣灵石、周计数加一、追加待投递记录（`PlayerProfileComp.cosmetic_gift_pending_deliveries`，字段 24）、记账本、请求存盘，不往外发。运行期投递表只从已提交的数据登记（`OnPlayerLoaded` 读出的组件、`OnSaveCommitted` 带回的快照），提交之前不投是结构保证。对方收下才删记录。
+  3. 结局未知不退款：投递注入点改成带回调的接口，报四种结局（收下 / 对方角色不存在 / 这一次签发过期 / 未知）。未知、超时（30 秒）只退避重投（2s 起，60s 封顶，不限次数）；终局拒绝才退灵石，与删记录同一帧；「已过期」签发满 24 小时才采信。每次投递带只增编号，迟到的回调作废。玩家不可改时不发、不落结局。
+  4. 退回走同一套：入账执行器发现已拥有或标的授予不了时，同一帧写一条待退回（`cosmetic_gift_pending_refunds`，字段 25），和收件箱记的结局随同一次存盘提交；收件箱的既有规矩是含结局的存盘提交之后才确认，所以退回记录落盘之前不会确认这条赠礼。提交之后才投退回，重投到收下；签发过期时先把新签发时刻落盘再投。
+  5. 返回值全判：发号、扣款、入账、授予、撤回都判了，见下一段。
+  - 两份记录的上限：送礼方待投递满 5 笔不收新单（扣款之前拒），受赠方待退回满 32 笔时带金额的入账先延后。
+- **顺带查到、当场改的**：
+  - 入账执行器把「受赠方暂时不可改」也当成授予被拒，记成终局还给送礼方退回，而这名玩家解冻后本来收得下：改成在任何改动之前判，回 `kDefer`。标的确定授予不了（配置里没有等）原来回拒绝却不退钱，送礼方的灵石就此消失：改成同一帧记待退回（原因「授予被拒」）。
+  - 退回执行器把冻结、获取封禁都当成终局拒绝，对方的待退回随之删掉，这笔灵石再也回不来：冻结改回 `kDefer`；`TX_COSMETIC_GIFT_REFUND` 加进 `GainBlockService::CountsAsGain` 的豁免（退的是本人付出的灵石，与 `TX_AUCTION_RETURN`、`TX_JIANGHU_DUEL_REFUND` 同一口径，只由 scene 内部调用，资产通道没有这条流）。
+  - 撤回执行器一个返回值都不看，标的找不到也回「已应用」：找不到拥有位回拒绝并打 ERROR，重复撤回是幂等空操作，手记典藏缺组件回 `kDefer`。
+  - `go/player_inbox/internal/constants/constants.go` 一句注释还写着「终态行保留 30 天」，实际上收据是永久的（2026-11-12 起没有清理循环）；「已过期」能证明没收过正依赖这一点，改正了这句注释和 `constants_test.go` 里一句同样过期的测试注释。只改注释。
+- **新发现、没改、记成接线前置**（设计 §2.3「结局映射」末段与 §2.5）：
+  - 收件箱对「角色已删除」与「冻结」「已换主」一律回 error `ErrOriginalRole`，分不出来。不补的话，发给已删角色的赠礼会永远按未知重投，送礼方的 5 笔额度被占住、灵石退不回来。标准做法是收件箱在角色护栏报「已删除且不可恢复」时回一个独立业务码（例如新增 tip `kPlayerInboxRoleRemoved`，要导表），scene 映射成「对方角色不存在」。这是收件箱的跨生产方契约变更，留给接线时一起做。
+  - scene 没有通用的入箱入口（三个注入点的生产实现要等它）。
+  - 撤回：撤回与入账发给同一受赠方，若都用 scene 生产方 + 礼单号作请求号会撞成内容冲突，撤回要另取请求号；撤回形象而没有别的形象可换时撤回实际没生效（已打 ERROR）；撤回换掉穿戴形象时不广播。撤回的流水表与生产者仍是 TODO。
+- **改动文件**：
+  - proto：`proto/common/component/player_comp.proto`（`PlayerProfileComp` 追加字段 24、25；新增 `CosmeticGiftPendingDelivery`、`CosmeticGiftPendingRefund`、`CosmeticGiftRefundReason`）。没有手改生成物。
+  - C++：`cpp/libs/services/scene/player/system/player_appearance.h`、`player_appearance.cpp`（发件箱、送礼入口、三个执行器、生命周期钩子与节拍第 3 段）、`appearance_rules.h`（上限、超时、退避、过期可信判定）、`cpp/libs/modules/gain_block/gain_block_service.h`（退款豁免）。`player_appearance.*` 与下面的单测文件里同时有目录外观同步窗口未提交的改动，本条只在赠礼相关的函数上做了增量编辑。
+  - 单测：`cpp/tests/bag_test/player_appearance_test.cpp` 新增夹具 `CosmeticGiftExactlyOnceTest` 与 15 个用例（用例清单与对应关系见设计 §2.6）；按旧接口写的 `FriendCosmeticGiftRealDiamondOnlyInboxCreditRaceRefundAndChargebackRevokeM4` 已删除，它的断言都搬进了新用例。
+  - Go：`go/player_inbox/internal/constants/constants.go`、`constants_test.go`（各一句注释）。
+  - 文档：`docs/design/fair-monetization-v2-asset-seams.md`（状态行里赠礼那一句、§2 整节、§4 赠礼两行；§1 与其余各行没动）。
+- **另一版状态**：Java 版未做，TODO 记入 `PARITY.md` 对账时补：待投递 / 待退回随存档、提交之后投、四种结局与映射、两道执行器闸、退款不受获取封禁约束。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  1. `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`（`player_comp.proto` 新增字段与类型；生成器会给 `proto/persist_schema_gen.txt` 追加新字段行，那是生成物）。
+  2. `player_comp.proto` 经 `proto/scene/player_scene.proto` 递归导入进客户端生成集合：按 `docs/rules/proto-and-tables.md` §2 在同级 `mmorpg-client` 跑 `tools/gen_proto.ps1`、`tools/gen_messageids.ps1`、`tools/client_compile_check.ps1`。客户端仓库的 `.git/index` 在 12-05 断电后被清零，git 报 index 损坏，负责人在定怎么处理：不要在那边跑 git，生成脚本若依赖 git 就先等那边处理完。
+  3. C++：重编 scene 与 `bag_test`，跑 `CosmeticGiftExactlyOnceTest.*`、`PlayerAppearanceSystemTest.*`（同文件还有目录外观同步的改动）、`PlayerJianghu*` 与 `PlayerItemGainBlock*`（`CountsAsGain` 相关）；再跑两项只读预检。
+  4. Go：`go/player_inbox` 只改了两句注释，`go vet ./internal/constants/...` 与 `go test ./internal/constants/...` 即可。
+  5. 冒烟：没有接线，送礼 RPC 在生产里仍回「服务不可用」、不扣灵石，看一次即可。
+- **已跑的检查**：AGENTS §10.1 的两项只读预检（`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py`），各 13 条，都通过；改动文件都是 LF、无 BOM，`git diff --check` 干净。新用例逐条对照实现核过断言（发件箱状态机、冻结时节拍不投、撤回幂等、未知标的的提示码、周计数遇到时间倒退）。没有编译，没有跑测试。
+- **模型与复核**：proto、C++ 实现与 15 个新用例在 Fable 5.2 Max 上写。Fable 额度用尽中断后，负责人把窗口切到 Opus 5.5；在 Opus 5.5 上做的是：删掉旧接口写的 M4 用例、把新用例逐条对照实现核了一遍（没有改实现）、跑两项预检、查清收件箱结局映射并改正两句过期注释、写设计 §2 与本条。AGENTS §10.3 要求写代码与分析用 Fable 5.2 Max：建议 12-10 Fable 恢复之后用 Fable 5.2 Max 独立复核一遍，重点看结局映射、执行器的两道闸、重新签发「先落盘再投」与运行期表只从已提交快照登记这几处。
+- **备份**：改到的文件在 C: 盘共享笔记目录 `local_d31c9002-70c1-474c-ae5c-e7e953446882\` 下按仓库相对路径各留了一份，本条正文另存为同目录下的 `PROGRESS-entry-cosmetic-gift-exactly-once-20261205.md`。
+- **提交状态**：未执行 `git commit` / `git push`，全部在 `main` 工作区。

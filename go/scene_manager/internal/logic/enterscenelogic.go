@@ -34,6 +34,12 @@ type EnterSceneLogic struct {
 	// assignGateForZone(ctx, svcCtx, targetZoneId, playerId):挑目标 zone 的 gate 并签
 	// 绑定持票者的票据。字段化只为单测替换,真实实现是 AssignGateForZone。
 	assignGateForZone func(context.Context, *svc.ServiceContext, uint32, uint64) (*scene_manager.RedirectToGateInfo, error)
+	// placementOrRouteAttempted:本次执行已经发出过(或可能已生效)一次落点写或一次路由 / 重定向推送。只用来填拒绝应答的
+	// rejected_before_placement_or_route(EnterScene 的第一个 defer;口径见 proto 注释)。置位点就是写与推本身:
+	// setLocationIdentityIfUnchanged 的调用点、placeLocation、routePlayerToGate、routeHostedPlayerToScene、sendRedirectToGate。
+	// 以后新增落点写或推送,也要在发出之前置位;漏了,scene 在读不到 Redis 时可能盲踢一条已合法改绑到别处的会话
+	// (docs/design/scene-enter-chain-residuals.md §15)。每次请求新建一个 EnterSceneLogic,不跨请求复用。
+	placementOrRouteAttempted bool
 	logx.Logger
 }
 
@@ -168,10 +174,13 @@ func (l *EnterSceneLogic) EnterScene(in *scene_manager.EnterSceneRequest) (respo
 	// GO-2 的回滚回显(owner_epoch_after_rollback)**不**在这里填:它属于"那一次执行的结果",只出现在
 	// ErrKafkaRoute 应答上,由两处回滚调用点直接写进应答。错误应答不进去重缓存(下面的去重 defer 只缓存
 	// ErrorCode==0),所以它也不存在"跟缓存一起重放"的问题。它只供日志排障,不是源端的采纳凭证。
+	// rejected_before_placement_or_route 也在这里填:它说的是"这一次执行"有没有写过 / 推过,只有拒绝应答才可能为 true;
+	// 成功应答(含去重重放)恒 false。
 	defer func() {
 		if response != nil {
 			response.PlayerId = in.PlayerId
 			response.CorrelationId = in.CorrelationId
+			response.RejectedBeforePlacementOrRoute = response.ErrorCode != 0 && !l.placementOrRouteAttempted
 		}
 	}()
 	// 能在任何 Redis 预占或 location 写入之前判定的路由错误先判掉。
@@ -886,6 +895,7 @@ func (l *EnterSceneLogic) EnterScene(in *scene_manager.EnterSceneRequest) (respo
 			// 走到这里 currentLoc 没被过滤,与观察值是同一份;只改身份,owner_epoch 键不动。
 			// CAS 失败(epoch 或 location 在观察之后被改写 / 删除)回 19、不发路由。身份没变则一个字节都不写。
 			if identityRecord != identityOfLocation(currentLoc) {
+				l.placementOrRouteAttempted = true
 				if err := setLocationIdentityIfUnchanged(l.svcCtx, in.PlayerId, currentLoc, currentLocRaw,
 					identityRecord, observedEpoch, in.OwnerRevision, currentLocTag); err != nil {
 					if errors.Is(err, errOwnerEpochConflict) {
@@ -958,7 +968,7 @@ func (l *EnterSceneLogic) EnterScene(in *scene_manager.EnterSceneRequest) (respo
 	//    被改写 / 删除,本次不发路由(否则两个节点各拿一个 epoch、只有后者合法,前者白 load 一次)。
 	//    铸造时同一条连接上紧跟 WAITAOF,本阶段耗时含落盘确认的等待(zone-redis-regression-guard-20261022.md §4.3.2)。
 	updStart := time.Now()
-	placed, updateErr := placePlayerLocationCtx(l.ctx, l.svcCtx, in.PlayerId, sceneId, nodeId, targetZoneId, guard)
+	placed, updateErr := l.placeLocation(in.PlayerId, sceneId, nodeId, targetZoneId, guard)
 	metrics.ObserveEnterSceneStage(targetZoneId, metrics.EnterSceneStageUpdateLoc, time.Since(updStart))
 	// 铸造已写进 Redis 却没确认落盘:placed 有效,不在这里返回 —— 6b 照常扣旧场景人数,随后在第 7 步之前按
 	// 「推路由失败」同一套回滚收尾(回滚确认生效后 rollbackEnterSceneAfterRouteFailure 把两边人数还回去)。
@@ -1261,7 +1271,9 @@ func (l *EnterSceneLogic) commitSceneMember(playerID, sceneID uint64, zoneID uin
 //     歧义身份返回的是 false(它服务的是"别把场景派给它"),这里**不能**把那个 false
 //     读成"死了",必须先单独判歧义;
 //   - IsNodeAlive 在 Redis 抖动时按存活返回 → false;
-//   - death_at 读失败 / 值非法 / 屏障未到 → reentryBarrierBlocks 为真 → false。
+//   - death_at 读失败 / 值非法 / 屏障未到 → reentryBarrierBlocks 为真 → false;
+//   - 以上都放行之后,向 etcd 线性一致读复核它此刻确实不在册(ownZoneNodeGoneConfirmedByEtcd):还在册(本副本镜像滞后,
+//     看到了它消失、没看到它重新注册)或读不到 → false。镜像只用来预筛,见 own_zone_gone_recheck.go(2026-12-04)。
 func (l *EnterSceneLogic) playerLocationOwnerDead(loc *scene_manager.PlayerLocation, zoneID uint32) bool {
 	if loc == nil || zoneID == 0 || loc.GetNodeId() == "" {
 		return false
@@ -1288,7 +1300,9 @@ func (l *EnterSceneLogic) playerLocationOwnerDead(loc *scene_manager.PlayerLocat
 	if reentryBarrierBlocks(l.svcCtx, zoneID, nodeID, barrierSiteDeadOwnerTakeover) {
 		return false
 	}
-	return true
+	// 上面看的都是本副本的镜像与 Redis 里的记录。放行之前按 etcd 此刻的事实再判一次:镜像停住期间重新注册的节点,
+	// 在镜像里仍是「已消失」(own_zone_gone_recheck.go)。排在最后:屏障没过的请求不读 etcd。
+	return ownZoneNodeGoneConfirmedByEtcd(l.ctx, l.svcCtx, nodeID)
 }
 
 // playerLocationOwnerGone 判定 loc 记录的属主节点是否已经**不可能**再写这名
@@ -1318,8 +1332,11 @@ func (l *EnterSceneLogic) playerLocationOwnerDead(loc *scene_manager.PlayerLocat
 //     屏障给这段写让出时间,免得新节点刚接手、老进程的最后一笔进度就被写权行拒掉而白丢;
 //     它不是正确性依赖 —— 迟到的老进程写由 TiDB 写权行挡住(新节点 LoadAndClaim 抬代次后,
 //     老进程回 STALE_OWNER / NOT_HOLDER)。这里不绕过它,是为了少丢进度。
+//  6. 以上都放行之后,向 etcd 线性一致读复核本 zone 此刻确实一个场景节点都没有
+//     (ownZoneEmptyConfirmedByEtcd):还有节点在册(本副本镜像滞后)或读不到 → 不放行。
+//     1 看的是本副本的镜像,镜像停住期间重新注册的节点它看不到,见 own_zone_gone_recheck.go(2026-12-04)。
 //
-// 有持有节点的位置,1 蕴含该节点不在注册表、也不可能身份歧义,1–5 合起来不弱于
+// 有持有节点的位置,1 蕴含该节点不在注册表、也不可能身份歧义,6 蕴含 etcd 里也没有该节点,1–6 合起来不弱于
 // playerLocationOwnerDead 的全部条件:这里放行的,单节点判死也一定放行。两者分开只为口径 ——
 // 整 zone 下线不计 dead_owner_takeover、不还旧场景人数,屏障计数记在 stale_location 站点。
 // 等待落点(node_id 为空)没有持有节点,2、5 不适用。
@@ -1358,7 +1375,8 @@ func (l *EnterSceneLogic) playerLocationOwnerGone(loc *scene_manager.PlayerLocat
 	if nodeID != "" && reentryBarrierBlocks(l.svcCtx, zoneID, nodeID, barrierSiteStaleLocation) {
 		return false
 	}
-	return true
+	// 与 playerLocationOwnerDead 同理:镜像与 Redis 都放行之后,按 etcd 此刻的事实再判一次本 zone 确实没有节点。
+	return ownZoneEmptyConfirmedByEtcd(l.ctx, l.svcCtx)
 }
 
 // awaitingPlacementExpired 判定一条「等待落点」位置是否已经过了重定向票据的有效期。
@@ -1475,7 +1493,7 @@ func (l *EnterSceneLogic) handleCrossZoneRedirect(in *scene_manager.EnterSceneRe
 	var notDurableErr error
 	if placement.place {
 		var placeErr error
-		placed, placeErr = placePlayerLocationCtx(l.ctx, l.svcCtx, in.PlayerId, 0, "", targetZoneId, placement.guard)
+		placed, placeErr = l.placeLocation(in.PlayerId, 0, "", targetZoneId, placement.guard)
 		if errors.Is(placeErr, errOwnerEpochMintNotDurable) {
 			notDurableErr, placeErr = placeErr, nil
 		}
@@ -1548,6 +1566,21 @@ func (l *EnterSceneLogic) handleCrossZoneRedirect(in *scene_manager.EnterSceneRe
 		ErrorCode: 0,
 		Redirect:  redirect,
 	}, nil
+}
+
+// placeLocation 是 EnterScene 的落点写(同 zone 第 6 步、跨 zone 第一条腿),写之前置上 placementOrRouteAttempted。
+// 落点 Lua 自己回「什么都没改」(errHandoffWithdrawn / errOwnerEpochConflict)时恢复成写之前的值:玩家域句柄不自动重发
+// (MaxRetries=-1),铸造通道重发之后的 0 / -1 已翻成 errOwnerEpochMintResultUnknown,这两个结论确定一个字节都没写。
+// 其余错误一律算写过(结果未知、没确认落盘;没发出去的也按写过算,只会让 scene 少踢)。
+func (l *EnterSceneLogic) placeLocation(playerID, sceneID uint64, nodeID string, zoneID uint32,
+	guard placementGuard) (placedLocation, error) {
+	attemptedBefore := l.placementOrRouteAttempted
+	l.placementOrRouteAttempted = true
+	placed, err := placePlayerLocationCtx(l.ctx, l.svcCtx, playerID, sceneID, nodeID, zoneID, guard)
+	if errors.Is(err, errHandoffWithdrawn) || errors.Is(err, errOwnerEpochConflict) {
+		l.placementOrRouteAttempted = attemptedBefore
+	}
+	return placed, err
 }
 
 // rollbackUnknownMintResult 收尾第 6 步铸造结果未知(errOwnerEpochMintResultUnknown):首发可能已生效,也可能还没到 Redis。
@@ -1633,6 +1666,7 @@ func (l *EnterSceneLogic) deleteEnterSceneDedupeIfValue(key, expected string) er
 
 // sendRedirectToGate pushes a RedirectToGateEvent to the current Gate via Kafka.
 func (l *EnterSceneLogic) sendRedirectToGate(in *scene_manager.EnterSceneRequest, redirect *scene_manager.RedirectToGateInfo) error {
+	l.placementOrRouteAttempted = true // 推送报错时 broker 也可能已投递
 	targetGateId, err := strconv.ParseUint(in.GateId, 10, 32)
 	if err != nil {
 		return fmt.Errorf("invalid gate id %q: %w", in.GateId, err)
@@ -1778,8 +1812,11 @@ const deadNodeReassignFollowUpTimeout = 3 * time.Second
 // 记账(属主映射、两侧 node:{ctl:<z>}:<n>:scenes、两侧 scene_count)由 CAS 脚本同批改,与
 // scene_registration.go 登记新场景时写的三项一致。
 //
-// 成员资格与屏障之后的搬迁(moveChannelOffDeadNode)在本进程里按频道合并(joinChannelMove,channel_move_flight.go):
-// 同时到的自愈与懒改派只跑一次,其余请求等它的结果。
+// 「已摘出负载集」之外还要 etcd 确认属主不在册(world_channel_owner_gone.go,2026-12-05):负载集是领导者按自己的
+// 镜像写的派生物,镜像停住时在册的活节点也会被留在外面。在册或读不到都不搬。
+//
+// 成员资格、屏障与 etcd 复核之后的搬迁(moveChannelOffDeadNode)在本进程里按频道合并(joinChannelMove,
+// channel_move_flight.go):同时到的自愈与懒改派只跑一次,其余请求等它的结果。
 func (l *EnterSceneLogic) reassignSceneOffDeadNode(sceneId, sceneConfId uint64, zoneId uint32, deadNode string) (uint64, string, error) {
 	if sceneConfId == 0 {
 		return 0, "", fmt.Errorf("scene %d is on dead node %s and cannot be recreated without scene_conf_id", sceneId, deadNode)
@@ -1804,6 +1841,14 @@ func (l *EnterSceneLogic) reassignSceneOffDeadNode(sceneId, sceneConfId uint64, 
 		return 0, "", fmt.Errorf("scene %d 的属主节点 %s 刚判死,再入屏障未到: %w",
 			sceneId, deadNode, ErrReentryBarrierPending)
 	}
+	// 「已摘出负载集」不是死亡的正面证据:负载集由领导者按自己的注册表镜像增删,镜像停住时一个失租后重新注册的活节点
+	// 会一直留在外面。搬之前向 etcd 复核它确实不在册(world_channel_owner_gone.go,2026-12-05);在册或读不到都不搬,
+	// 一个字节不改。回的是普通错误(不是 ErrReentryBarrierPending):上游按「这个场景暂时进不去」处理,短重连回落
+	// 默认大世界,与下面占不到名额等「归属不变」的失败同一口径 —— 这不是等一个屏障就会过去的状态,要等领导者的视图恢复。
+	if !worldChannelOwnerGoneConfirmedByEtcd(l.ctx, l.svcCtx, zoneId, deadNode) {
+		return 0, "", fmt.Errorf("scene %d: owner node %s is not in the load set but etcd does not confirm it is gone; ownership unchanged",
+			sceneId, deadNode)
+	}
 	// 同一进程里同时到的自愈按频道合并成一次(joinChannelMove,2026-11-11):节点一死,它上面的玩家会一起重连进这个
 	// 频道,每个请求各占一次名额、各建一次实体,只会放大 K8s 写入与白建白拆。上面的廉价复核每个请求自己做:
 	// 带不了 scene_conf_id、不是这张图的频道的请求不去发起或带坏别人的那一次。
@@ -1816,7 +1861,7 @@ func (l *EnterSceneLogic) reassignSceneOffDeadNode(sceneId, sceneConfId uint64, 
 	return sceneId, newNodeId, nil
 }
 
-// moveChannelOffDeadNode 是 reassignSceneOffDeadNode 的搬迁一半(调用方已做完成员资格与再入屏障的复核):挑节点、
+// moveChannelOffDeadNode 是 reassignSceneOffDeadNode 的搬迁一半(调用方已做完成员资格、再入屏障与 etcd 的复核):挑节点、
 // 先占名额、建实体、改派 CAS、提交名额,回频道此刻的属主。CAS 落空时回 adoptOwnerAfterLostReassign 重读到的属主。
 func (l *EnterSceneLogic) moveChannelOffDeadNode(sceneId, sceneConfId uint64, zoneId uint32, deadNode string) (string, error) {
 	// 频道只能落在能承载大世界的节点上(仅承载副本的节点会在 C++ EnterScene 按类型拒绝)。
@@ -1831,7 +1876,8 @@ func (l *EnterSceneLogic) moveChannelOffDeadNode(sceneId, sceneConfId uint64, zo
 			sceneId, deadNode, zoneId)
 	}
 	if newNodeId == deadNode {
-		// 回落分配挑中了属主自己(它的 Pod 还在 etcd 里,负载集却已判死):搬过去等于没搬。
+		// 回落分配挑中了属主自己:搬过去等于没搬。调用方刚向 etcd 复核过它不在册,走到这里是它的 GameServer 还在、
+		// 本副本的镜像还留着它的 Pod 地址(GSA 按镜像里的 Pod 地址认节点),或它恰在复核之后注册了回来。
 		l.abandonAgonesRoomAfterReassign(zoneId, placement, "fallback_picked_old_owner")
 		return "", fmt.Errorf("scene %d on dead node %s: free allocation picked the dead owner, ownership unchanged",
 			sceneId, deadNode)
@@ -1991,6 +2037,7 @@ func defaultWorldConfID() (uint64, bool) {
 // 这个值是 scene 区分新旧两次登录的唯一依据,所以同一落点重连那条路由也必须带本次请求的值。
 func (l *EnterSceneLogic) routePlayerToGate(in *scene_manager.EnterSceneRequest, nodeId string, sceneId uint64,
 	homeZoneID uint32, ownerEpoch uint64) error {
+	l.placementOrRouteAttempted = true // 推送报错时 broker 也可能已投递
 	targetNodeId, err := strconv.ParseUint(nodeId, 10, 32)
 	if err != nil {
 		return fmt.Errorf("invalid scene node id %q: %w", nodeId, err)

@@ -53,7 +53,10 @@
   "navigationPlanSha256": "84be3ef5b487c9e32442613c05febcbedf27920a17fd46bd1b90b6762dddb994",
   "navigationStatus": "formal_shared_single_component",
   "runtimeEngineAcceptance": true,
-  "sourceImageCommit": "working-tree-20261204",
+  "sourceImageCommit": "e485abd70433e04b468925151fda61741ab7fb52",
   "sourceMasterPath": "designs/pc40140-selected-hd4x-20261202/masters/spring-643.png",
-  "sourceMasterSha256": "b29f8e1d04c833c8b3f4d08f70ae520b5445dac095223ae204f061633a340a78"
+  "sourceMasterSha256": "b29f8e1d04c833c8b3f4d08f70ae520b5445dac095223ae204f061633a340a78",
+  "azureReceiptCommit": "d7e72e4bbe5322972c9a0a99335828bdd313329c",
+  "remoteLfsReadbackVerified": true,
+  "sourceImageWorkingTreeDelivery": false
 }

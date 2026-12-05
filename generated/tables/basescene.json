@@ -65,7 +65,7 @@
   },
   {
    "id": 10,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/xuanyuan-tomb-f1/xuanyuan-tomb-f1-20261128-v001/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/xuanyuan-tomb-f1/xuanyuan-tomb-f1-hd4x-20261202-v001/scene.bin",
    "spawn_x": 55.0,
    "spawn_y": 90.0,
    "spawn_z": 0.0
@@ -310,7 +310,7 @@
   },
   {
    "id": 60000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map60000/pc60000-double-halls-hd4x-20261202/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map60000/pc60000-double-halls-hd4x-close-detail-20261204/scene.bin",
    "spawn_x": 40.0,
    "spawn_y": 70.0,
    "spawn_z": 0.0
@@ -359,7 +359,7 @@
   },
   {
    "id": 50001,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map50001/pc50001-spring-hd4x-20261202-v003/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map50001/pc50001-spring-hd4x-20261204-v004/scene.bin",
    "spawn_x": 44.0,
    "spawn_y": 68.0,
    "spawn_z": 0.0
@@ -418,6 +418,20 @@
    "nav_bin_file": "data/scene_nav_bin/current_maps/map07000/pc07000-hd4x-20261202/scene.bin",
    "spawn_x": 123.75,
    "spawn_y": 110.25,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 32,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/luting-ferry/luting-ferry-v003-20261204/scene.bin",
+   "spawn_x": 16.5625,
+   "spawn_y": 7.875,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 33,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/chitao-market/chitao-market-hd4x-20261204/scene.bin",
+   "spawn_x": 27.421875,
+   "spawn_y": 16.25,
    "spawn_z": 0.0
   }
  ]

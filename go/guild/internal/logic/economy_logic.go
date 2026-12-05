@@ -648,20 +648,38 @@ func pendingViewLimit() int { return int(assetop.DefaultLimits.MaxPending) }
 
 // OnAssetFinalized 是 GuildAssetStore.OnFinalized 的实现:一条指令**本次**被终结之后推一条变更提示。
 //
-//   - 同步投递里终结的不推:调用方自己拿着回包(见 syncDeliveryKey)。
+//   - 同步投递里终结的不推:调用方自己拿着回包(见 syncDeliveryKey)。"同步投递"只指手上拿着回包的玩家 RPC
+//     (捐献、兑换、活动领奖、帮战领战功宝箱 / 领分红、发追杀令、帮徽买断);帮战结算消费 Kafka 消息时当场投递的
+//     那几笔没有人拿着回包,不打这个标记(war_logic.go deliverWarOpUnattended),与后台循环补到账的一样推给收款人。
 //   - 只推本人:捐献不广播全帮,避免 100 人帮会的推送风暴,其他成员打开界面时自己拉。
-//   - DONATE → FUNDS_CHANGED(含拒绝 / 中止:客户端据此重拉捐献页,看到次数已退回);
-//     SHOP / ACTIVITY_REWARD → DELIVERY_DONE。未知 kind 记 ERROR 不推 —— 推一个猜出来的类型,
-//     客户端会去拉错的页面。
+//   - DONATE → FUNDS_CHANGED(含拒绝 / 中止:客户端据此重拉捐献页,看到次数已退回)。
+//   - 发进本人背包的入账类 → DELIVERY_DONE:SHOP、ACTIVITY_REWARD,以及帮战的 WAR_REWARD(战后奖励、战功宝箱、
+//     灵脉分红)与 BOUNTY_PAYOUT(追杀赏金、撕单退一半、到期退托管)。客户端收到"关于自己的" DELIVERY_DONE
+//     就重拉背包(银两显示才会变),商店页 / 活动页拉过的才顺带重拉。帮战两种 2026-12-05 前走"未知 kind":
+//     打 ERROR、不推,后台补到账的银两在客户端一直是旧数。不推 WAR_UPDATED:那条的意思是"帮战局面变了、
+//     重拉帮战总览",客户端不会因此重拉背包;入账的结局对客户端要做的事与兑换完全一样。终态不细分:
+//     没进成(REJECTED)时多重拉一次背包无害。
+//   - 未知 kind 记 ERROR 不推 —— 推一个猜出来的类型,客户端会去拉错的页面。
+//   - EMBLEM_UNLOCK 与 BOUNTY_ESCROW 是例外,整段交给各自的收尾函数,理由写在那里:帮徽买断到账改的是**帮会**的徽记,
+//     要告诉全帮(同步投递路径也要),没扣成要告诉下单人(afterEmblemUnlockFinalized);追杀令托管的结局有生效、
+//     作废两种,各推各的类型给发布人(afterBountyEscrowFinalized)。
 //
 // 推送至多一次、失败不影响终结(push.go 纪律);它跑在 Store 提交之后,不能 panic。
 //
 // 摘要 bump(landing-recovery-sync-digest.md §3.3 表第 8 行)排在同步投递判断**之前**:同步投递的回包同样可能在
 // 断线时丢失,摘要必须覆盖这条路径。GuildAssetStore.terminate 在事务提交、缓存失效之后才调 OnFinalized,
 // 满足"先提交、先失效、再 bump"(§3.5 第 1、2 条),所以不必在 asset_store.go 里另开一个挂点。
-// 只 bump 本人;域按 kind 选(assetFinalizedSyncDomains)。
+// 只 bump 本人;域按 kind 选(assetFinalizedSyncDomains,追杀令托管没有域)。
 func (l *GuildLogic) OnAssetFinalized(ctx context.Context, op data.FinalizedOp) {
 	l.bumpSync([]uint64{op.PlayerID}, assetFinalizedSyncDomains(op.Kind)...)
+	switch op.Kind {
+	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_UNLOCK:
+		l.afterEmblemUnlockFinalized(ctx, op)
+		return
+	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_ESCROW:
+		l.afterBountyEscrowFinalized(ctx, op)
+		return
+	}
 	if isSyncDelivery(ctx) {
 		return
 	}
@@ -669,7 +687,10 @@ func (l *GuildLogic) OnAssetFinalized(ctx context.Context, op data.FinalizedOp) 
 	switch op.Kind {
 	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_DONATE:
 		kind = pb.GuildChangeKind_GUILD_CHANGE_KIND_FUNDS_CHANGED
-	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_SHOP, pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_ACTIVITY_REWARD:
+	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_SHOP,
+		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_ACTIVITY_REWARD,
+		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_WAR_REWARD,
+		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT:
 		kind = pb.GuildChangeKind_GUILD_CHANGE_KIND_DELIVERY_DONE
 	default:
 		logx.Errorf("[GuildEconomy] finalized op of unknown kind=%d op_id=%d, no push", op.Kind, op.OpID)

@@ -24,6 +24,9 @@
 #     db_player_store_row_bytes(看 payload 增长)。
 #   - scene 侧:存盘最终被拒(scene_player_store_save_refused_total{result})走 scene 的 Prometheus 出口,见文件末 scene.player-store 组;
 #     结果未知时的重试只在 scene 日志里(`[player_store] ... will retry`,同一节流),没有规则。
+#   - scene 侧认领时存盘序号下限(player-save-direct-commit.md §3.1,2026-12-05):scene_player_store_claim_save_seq_floor_ignored_total
+#     (认领成功而 go/db 没按下限抬序号,go/db 比 scene 旧)健康时恒 0,出现就报,规则在 scene.player-store 组;
+#     scene_player_store_claim_save_seq_floor_total(认领带了下限)只进看板,一个节点被误判死、玩家成批回来时会连着涨。
 #
 # Severity conventions(与 scene-manager-alerts.yaml 相同):
 #   critical = pager, someone wakes up
@@ -128,8 +131,9 @@ spec:
               P99 持续 10 分钟超过 500ms(已定 2026-11-12,压测出基线后可调;依据见文件头口径)。查数据库:热点行、写冲突、连接池是否排队(mysql-connection-alerts.yaml)。
               scene 的周期存盘和关键立存都排在同一条路径上,延迟变大时丢失窗口跟着变大。
 
-    # scene 侧:存盘最终被确定性拒绝。指标由 scene 的 Prometheus 出口导出(cpp/libs/services/scene/player/system/player_ownership_metrics.cpp,
-    # result 取 player_lifecycle.h 的 player_store_refused_stats::kCounterNames,启动即以 0 导出,increase 抓得到第一次)。
+    # scene 侧:存盘最终被确定性拒绝,以及认领时存盘序号下限没被 go/db 照办。指标由 scene 的 Prometheus 出口导出
+    # (cpp/libs/services/scene/player/system/player_ownership_metrics.cpp,启动即以 0 导出,increase 抓得到第一次):
+    # 拒存的 result 取 player_lifecycle.h 的 player_store_refused_stats::kCounterNames,认领下限的计数在 player_store_claim_stats.h。
     # 超过传输上限的那一笔 scene 发送前就拒掉,go/db 收不到,上面的 DbPlayerStorePayloadRejected 看不见它,两条要一起看。
     - name: scene.player-store
       interval: 30s
@@ -146,3 +150,20 @@ spec:
               过去 10 分钟 {{ $value | printf "%.0f" }} 次。被拒的玩家之后每次存盘都会再被拒,退出时回到上一次提交,本次在线进度全部丢失。
               too_large 含 scene 发送前按传输上限拒掉的那一笔(go/db 收不到);从 scene 日志 metric=player_store_save_refused 定位 player_id,
               再按 DbPlayerStorePayloadRejected 的步骤查是哪个 kind 超了。invalid 是 scene 的 bug;other 多为存盘序号饱和,看同一时刻 scene 的 [SaveSeq] 行。
+
+        # 混版本:认领带了存盘序号下限,go/db 却没按它抬写权行的序号(go/db 比 scene 旧,不认识 save_seq_floor;player-save-direct-commit.md §3.1)。
+        # 认领照常成功、玩家照常进场,库里已提交的数据不受影响;只是这段时间本节点认领之前发出、没确认提交的请求晚到时仍可能被判提交,
+        # 和新实体的行拼在一起。发布次序是先 go/db、再 scene,健康时恒 0,出现就报。不丢数据所以是 warning,与 SceneAuditStoreTooOld 同级。
+        - alert: ScenePlayerStoreClaimFloorIgnored
+          expr: |
+            sum by (namespace) (increase(scene_player_store_claim_save_seq_floor_ignored_total[10m])) > 0
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }} 的 go/db 比 scene 旧,认领没有作废之前没确认的存盘"
+            description: >-
+              过去 10 分钟 {{ $value | printf "%.0f" }} 次认领成功了,go/db 却没按 scene 带的存盘序号下限抬写权行的序号
+              (scene 日志 metric=player_store_claim_save_seq_floor_ignored 点名了玩家)。玩家照常进场,库里已提交的数据不受影响;
+              这段时间本节点认领之前发出、没确认提交的请求晚到时仍可能被判提交(player-save-direct-commit.md §3.1)。
+              尽快把这个 zone 的 go/db 升到不低于 scene 的版本;scene 留着这些记录,go/db 升上来之后的下一次认领照常把它们作废。

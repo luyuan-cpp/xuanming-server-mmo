@@ -87,7 +87,7 @@ func (p *KafkaProducer) Produce(ctx context.Context, kind storepb.PlayerAuditKin
 	errs := make([]error, len(rows))
 	index := kindIndex(kind)
 	if index < 0 {
-		fill(errs, fmt.Errorf("auditoutbox: unknown audit kind %d", kind))
+		fill(errs, fmt.Errorf("%w: auditoutbox: unknown audit kind %d", ErrProduceCallFailed, kind))
 		return errs
 	}
 	writer, limit := p.writers[index], p.limits[index]
@@ -111,8 +111,9 @@ func (p *KafkaProducer) Produce(ctx context.Context, kind storepb.PlayerAuditKin
 	return errs
 }
 
-// splitWriteError 把 WriteMessages 的返回值摊到每条消息:kafka.WriteErrors 按下标对齐,别的错误(拿不到元数据、ctx 到期)
-// 算整批失败。ctx 到期时 kafka-go 不保证消息没写出去,按失败处理只会重投,不会漏。
+// splitWriteError 把 WriteMessages 的返回值摊到每条消息:kafka.WriteErrors 是逐条的结论(按分区成批,发往不可用分区的那几条失败),
+// 按下标对齐;别的错误(拿不到元数据、ctx 到期 —— 一个分区挂起不应答时整次调用就等到 ctx 到期)没有逐条的结论,
+// 每条都包上 ErrProduceCallFailed,转发循环据此整轮退避而不是停放。ctx 到期时 kafka-go 不保证消息没写出去,按失败处理只会重投,不会漏。
 func splitWriteError(err error, n int) []error {
 	errs := make([]error, n)
 	if err == nil {
@@ -123,7 +124,7 @@ func splitWriteError(err error, n int) []error {
 		copy(errs, perMessage)
 		return errs
 	}
-	fill(errs, err)
+	fill(errs, fmt.Errorf("%w: %w", ErrProduceCallFailed, err))
 	return errs
 }
 

@@ -180,7 +180,8 @@ func TestInitDeadNodeReassign_TeardownRightAfterCommitLeavesNoGhost(t *testing.T
 		require.NoError(t, err)
 		_, err = c.sc.Redis.Sadd(worldDrainingSetKey(commitOrderZone, commitOrderConfID), member)
 		require.NoError(t, err)
-		drainOrDestroyChannel(context.Background(), c.sc, commitOrderZone, commitOrderConfID, sceneID)
+		drainOrDestroyChannel(context.Background(), c.sc, commitOrderZone, commitOrderConfID, sceneID,
+			newChannelOwnerGoneRound(c.sc, commitOrderZone))
 		createsAfterTeardown = c.live.fake.createCalls.Load()
 	})
 

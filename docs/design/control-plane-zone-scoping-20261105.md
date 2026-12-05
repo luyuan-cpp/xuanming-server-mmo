@@ -73,6 +73,7 @@
 ### 3.3 scene_manager 按 zone 选主与收窄
 
 - 选主锁 `scene_manager:leader:lock:{ctl:<z>}`,`z` 是配置的 `ZoneId`,锁与 z 的控制域键同 tag、同槽。`LeaderLockKey` 配置项删除(只有一处读取,没有任何配置写它):锁名由 zone 决定,配置写错就会让两个 zone 抢一把锁,或一个 zone 没人编排。
+- 2026-12-05 补:参选还有一个前提,读得到 etcd 里本 zone 的注册表。锁在 Redis 上,领导者的输入来自 etcd;连续 10 秒读不到的副本让位并停止竞选,读到了再参选。所有副本都读不到时本 zone 没有领导者,领导者循环全部暂停。规则、取值与取舍见 `cross-zone-scene-travel.md` §11.8(`go/scene_manager/internal/logic/leader_candidacy.go`,未编译、未测试)。
 - 一个进程只编排一个 zone。领导者的全部循环(补频道、rebalance、死节点清扫与收尾、空闲回收、自动扩缩容、分线目录、神秘商人、成员对账、孤儿频道清理、Agones 对账)只处理 `ZoneId`。`GetActiveZones()` 改名为 `orchestratedZones(svcCtx)`,恒返回 `[ZoneId]`;本 zone 一个节点都没有时照样扫,能清掉最后一个节点死后留下的负载集与孤儿实例,原来靠 zone 登记集合补的那个口子随之消失。
 - watch 与全量同步的前缀改为 `SceneNodeService.rpc/zone/<ZoneId>/`,`knownNodes` 只有本 zone;快照或 watch 里自称别的 zone 的注册按部署错配丢弃(watch PUT 按删除收尾)。存活集闸门(第 9 条,`node_view_gate.go` 的 `sceneNodeViewGate.check`)按 zone 计算,读基线与清扫的 zone 范围 `nodeViewZones(svcCtx)` 恒为本 zone。
 - 每节点的 Prometheus 序列只有本 zone 的领导者导出;`nodes_by_role` 只发本 zone。

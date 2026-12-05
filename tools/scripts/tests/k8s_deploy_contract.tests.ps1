@@ -9966,6 +9966,16 @@ Test-Case '存盘告警 player-store-alerts.yaml:PrometheusRule 形状、每条�
             }
         }
     }
+    # scene 侧认领时存盘序号下限没被 go/db 照办(player-save-direct-commit.md §3.1):go/db 比 scene 旧,保护没生效、已提交的数据不丢。
+    # 指标名是日志标签 metric=player_store_claim_save_seq_floor_ignored 加前缀 scene_、后缀 _total,由 player_ownership_metrics.cpp 注册、
+    # player_store_claim_stats.h 计数;改名会让告警静默失效。
+    $floorRule = & $ruleOf 'ScenePlayerStoreClaimFloorIgnored'
+    Assert-Match -Text $floorRule -Pattern 'increase\(scene_player_store_claim_save_seq_floor_ignored_total\[' -Because 'ScenePlayerStoreClaimFloorIgnored 选 scene 的认领下限被忽略计数'
+    Assert-Match -Text $floorRule -Pattern '(?m)^            severity:[ ]*warning[ ]*$' -Because 'ScenePlayerStoreClaimFloorIgnored 是 warning(已提交的数据不丢,升级 go/db 即可)'
+    Assert-Match -Text $sceneCollector -Pattern 'BeginFamily\("scene_player_store_claim_save_seq_floor_ignored_total"' -Because 'scene_player_store_claim_save_seq_floor_ignored_total 必须由 player_ownership_metrics.cpp 注册(名字逐字一致)'
+    Assert-Match -Text $sceneCollector -Pattern 'player_store_claim_stats::ReadSaveSeqFloorIgnored\(\)' -Because '导出的是 player_store_claim_stats 的计数'
+    $storeClient = [IO.File]::ReadAllText((Join-Path (Get-RepoRoot) 'cpp/libs/services/scene/player/system/player_store_client.cpp'))
+    Assert-Match -Text $storeClient -Pattern 'player_store_claim_stats::IncSaveSeqFloorIgnored\(\);' -Because '存盘状态机在认领成功而 go/db 没按下限抬序号时计数'
     # 序列要预建,否则「从无到 1」的第一次 increase 抓不到。预建写在 go/db 启动路径上。
     Assert-Match -Text ([IO.File]::ReadAllText((Join-Path (Get-RepoRoot) 'go/db/internal/playerstore/server.go'))) -Pattern 'metrics\.PrimePlayerStore\(' -Because 'NewServer 要预建 db_player_store_requests_total 的全部取值'
 }

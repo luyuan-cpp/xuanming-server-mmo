@@ -1663,11 +1663,11 @@ void Decide(AssetOpRpc rpc, const ::AssetOpRequest& request, ::AssetOpResponse& 
 	}
 	if (!HasFencedOwnership(player))
 	{
-		// 归属未铸造(owner_epoch == 0 或组件缺失):本实体的存盘没有围栏,记下的结局可能被旧节点晚到的
-		// 退出存盘抹掉。放在第 6 步之前 —— 中止占位的 REJECTED 也是一笔账本改动,同样会被抹掉。
+		// 归属未铸造(owner_epoch == 0 或组件缺失):按构造不可达(角色登记拒掉 epoch 0 的路由)。真出现时本实体的存盘
+		// 一律被拒(SubmitPlayerSave 不发),记下的结局永远落不了盘。放在第 6 步之前 —— 中止占位的 REJECTED 也是一笔账本改动。
 		// reason 用 kAssetFrozen("角色迁移中,稍后自动重试"):对玩家就是"换一次节点就好";
-		// 不用 kAssetBlocked,那是货币封禁的文案。区分靠下面这行日志的固定关键字(告警按它计数,
-		// 08-save-owner-fence.md §8.2.4)。WARN 而非 ERROR:兼容窗口内这是预期状态,该响的是它在共享环境出现。
+		// 不用 kAssetBlocked,那是货币封禁的文案。区分靠下面这行日志的固定关键字与计数(告警 SceneAssetOpOwnerEpochUnknown,
+		// 08-save-owner-fence.md §8.2.4)。级别留 WARN:告警按计数响,计数与日志同一处(契约测试钉着这两行)。
 		const auto* ownerEpoch = tlsEcs.actorRegistry.try_get<PlayerOwnerEpochComp>(player);
 		gBlockedOwnerEpochUnknown.fetch_add(1, std::memory_order_relaxed);
 		LOG_WARN << "[AssetOp] blocked: owner_epoch unknown rpc=" << RpcName(rpc)

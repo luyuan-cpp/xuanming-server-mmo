@@ -93,9 +93,10 @@ type ChannelIdentityStore interface {
 }
 
 // AccountDeletionStore 是账号注销在目录上的动作与读(docs/design/account-deletion.md §4、§5.1)。*store.AccountDirectoryStore 满足它。
-// RoleAppearanceUpdater 同步角色永久外观到账号目录。*store.AccountDirectoryStore 实现。
+// RoleAppearanceUpdater 把角色已提交的永久外观投影到账号目录。*store.AccountDirectoryStore 实现:
+// 写进目录的值取自存档(权威),triggerAppearanceID 只是触发方看到的值,不当作要写的值。
 type RoleAppearanceUpdater interface {
-	UpdateRoleAppearance(ctx context.Context, playerID uint64, appearanceID string) (bool, error)
+	UpdateRoleAppearance(ctx context.Context, playerID uint64, triggerAppearanceID string) (bool, error)
 }
 
 // AccountTradableQuotaStore 同步单角色阶段一可交易装备材料配额到账号目录。*store.AccountDirectoryStore 实现。
