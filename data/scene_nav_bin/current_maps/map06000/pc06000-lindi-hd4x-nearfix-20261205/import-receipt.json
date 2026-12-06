@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "key": "map06000",
   "sceneId": 6000,
-  "revision": "pc06000-lindi-hd4x-20261202",
-  "navPath": "data/scene_nav_bin/current_maps/map06000/pc06000-lindi-hd4x-20261202/scene.bin",
-  "springSourceSha256": "7f1a85c0d5697390966ce23826f0eb29d8ea5429d5892912f20779874cc548ab",
-  "midAutumnSourceSha256": "824ff553da15d1aac6d9240d1f162f7b391a944e0c7aeb190656f975e09bb9a1",
+  "revision": "pc06000-lindi-hd4x-nearfix-20261205",
+  "navPath": "data/scene_nav_bin/current_maps/map06000/pc06000-lindi-hd4x-nearfix-20261205/scene.bin",
+  "springSourceSha256": "9f4484487a1e0d28909f9a8da0713a6724fa3c99021382f8c9286e3e42885580",
+  "midAutumnSourceSha256": "b699478f071363ee779e6f37d6f935cbe9879ed4af93dd9cf67362d76477f6e7",
   "walkmaskPackedSha256": "cec242b36a3f0454df691f4628986f4a9633bc1dd5871e281057ccd7bb3f265e",
   "navSha256": "1e92c9910e591a6153cb5a339a59b459ef7697831797a97e89ad46af164f656c",
   "maskSha256": "91641ac38dec23e255b0a92382e9234c85c563bd3de739e0b34ca35bddef79bd",
@@ -18,14 +18,14 @@
   "componentCount": 1,
   "probedLandmarks": 10,
   "spawnUnity": {
-    "x": 60.0,
-    "y": 0.0,
-    "z": 56.0
+    "x": 60,
+    "y": 0,
+    "z": 56
   },
   "spawnServer": {
-    "x": 56.0,
-    "y": 60.0,
-    "z": 0.0
+    "x": 56,
+    "y": 60,
+    "z": 0
   },
   "bakerSummary": [
     "ledge filter: off (mesh boundary flush with mask)",
@@ -45,6 +45,6 @@
     "probe unity=(18.00,0.00,8.00) server=(8.00,18.00,0.00): ON MESH nearest=(18.00,0.00,8.00) poly=67108877",
     "mask cells checked=61440 mismatches=0",
     "mask connectivity components=1 reachable_cells=15236 cross_component_bridges=0",
-    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\map06000\\pc06000-lindi-hd4x-20261202\\scene.bin: 37 tiles"
+    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\map06000\\pc06000-lindi-hd4x-nearfix-20261205\\scene.bin: 37 tiles"
   ]
 }

@@ -491,7 +491,9 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [linghe-ferry-scene7-nav-20261128.md](design/linghe-ferry-scene7-nav-20261128.md) — 灵禾渡（`linghe-ferry` / 场景 7）双版服务端导航与联机配表接入设计方案
 - [localization-ui-text-system.md](design/localization-ui-text-system.md) — 客户端多语言文案表与 UI 取词接口技术设计方案
 - [luting-ferry-v003-integration-20261204.md](design/luting-ferry-v003-integration-20261204.md) — 鹭汀渡 V3（场景 32）四仓全链路接入与 map17 轩辕坟三层（场景 22）远端溯源复核设计
+- [map03000-wolong-hd8-20261206.md](design/map03000-wolong-hd8-20261206.md) — 卧龙坡 03000 双节 12445×12445 高清版（`pc03000-festivals-hd8-20261205-v001`）四仓升级与旧版清理（配表 v154）
 - [map06000-lindi-hd4x-20261202-integration.md](design/map06000-lindi-hd4x-20261202-integration.md) — 06000 林地双节 4× 高清版（`pc06000-lindi-hd4x-20261202`）四仓全量接入与严格导航设计
+- [map06000-lindi-nearfix-20261205.md](design/map06000-lindi-nearfix-20261205.md) — 林地 06000 双节近景返修新版四仓升级记录
 - [map08000-and-yunyin-estate-nav-20261129.md](design/map08000-and-yunyin-estate-nav-20261129.md) — 2026-11-29 地图 08000（太极平台）与云隐仙府（4x RGBA32）四仓全量接入与严格导航设计
 - [map08100-nav-20261128.md](design/map08100-nav-20261128.md) — 地图 08100（`sceneId = 8100`）双节客户端与四仓服务端导航接入
 - [map08200-hd4x-20261202-integration.md](design/map08200-hd4x-20261202-integration.md) — 08200 岩洞双节高清新版（`pc08200-hd4x-20261202`）四仓全量接入与严格导航精修设计
@@ -508,6 +510,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [summit-snow-scene18000-nav-20261128.md](design/summit-snow-scene18000-nav-20261128.md) — 18000 山顶雪区（`summit-snow` / 场景 18000）双版服务端导航与联机配表接入设计方案
 - [waterfall-town-map24000-nearfix-and-azure-provenance-20261205.md](design/waterfall-town-map24000-nearfix-and-azure-provenance-20261205.md) — 瀑布镇 34 新增 + 水田土路 24000 近景返修升级 + 五图 Azure 正式溯源对齐记录
 - [waterwheel-courtyard-scene20000-nav-20261128.md](design/waterwheel-courtyard-scene20000-nav-20261128.md) — 水车庭院（`waterwheel-courtyard` / 场景 20000）双版服务端导航与联机配表接入设计方案
+- [windmoon-07000-final-and-spring255-20261206.md](design/windmoon-07000-final-and-spring255-20261206.md) — 风月谷 07000 终版回执核验与春节 #255 花坛版（场景 35）四仓上线（配表 v153）
 - [wuming-town-scene24-nav-20261130.md](design/wuming-town-scene24-nav-20261130.md) — 无名小镇（场景 24，`wuming-town`）双节高清地图四仓全量接入与严格导航设计
 - [xuanyuan-tomb-f1-and-map19002-nav-20261128.md](design/xuanyuan-tomb-f1-and-map19002-nav-20261128.md) — 轩辕坟一层（场景 10）与地图 19002（场景 19002）双节接入与严格导航设计（2026-11-28）
 - [yunqi-island-scene26-integration-20261130.md](design/yunqi-island-scene26-integration-20261130.md) — 云栖仙岛（场景 26）四仓全量接入与严格导航设计（2026-11-30，配表 v131）

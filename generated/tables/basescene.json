@@ -289,7 +289,7 @@
   },
   {
    "id": 6000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map06000/pc06000-lindi-hd4x-20261202/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map06000/pc06000-lindi-hd4x-nearfix-20261205/scene.bin",
    "spawn_x": 56.0,
    "spawn_y": 60.0,
    "spawn_z": 0.0
@@ -373,7 +373,7 @@
   },
   {
    "id": 3000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map03000/pc03000-festivals-20261123-v001/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map03000/pc03000-festivals-hd8-20261205-v001/scene.bin",
    "spawn_x": 134.0,
    "spawn_y": 74.0,
    "spawn_z": 0.0
@@ -439,6 +439,13 @@
    "nav_bin_file": "data/scene_nav_bin/current_maps/waterfall-town/pc01000-map01-native-20261204/scene.bin",
    "spawn_x": 111.0,
    "spawn_y": 167.5,
+   "spawn_z": 0.0
+  },
+  {
+   "id": 35,
+   "nav_bin_file": "data/scene_nav_bin/current_maps/windmoon-garden/pc07000-spring-255-20261203-v001/scene.bin",
+   "spawn_x": 101.75,
+   "spawn_y": 130.25,
    "spawn_z": 0.0
   }
  ]

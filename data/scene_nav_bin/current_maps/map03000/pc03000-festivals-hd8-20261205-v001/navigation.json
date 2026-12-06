@@ -1,13 +1,14 @@
 {
-  "schemaVersion": 1,
-  "planSha256": "ad7347abcd3026eace1d74e575b60100f6ef282992a902627df0ebe2b1194b21",
-  "navigationPlanSha256": "ad7347abcd3026eace1d74e575b60100f6ef282992a902627df0ebe2b1194b21",
+  "schemaVersion": 2,
+  "planSha256": "2f9d42ad8239eaa746db482cd0b711a09f8a720ff29d7fb04a13b8c78d1245a9",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc03000-festivals-hd8-20261205-v001/navigation-plan.json",
+  "navigationPlanSha256": "2f9d42ad8239eaa746db482cd0b711a09f8a720ff29d7fb04a13b8c78d1245a9",
   "source": {
     "worldRect": {
       "x": 0.0,
-      "y": 0.0,
-      "width": 160.0,
-      "height": 160.0
+      "y": 1.6070711128967616,
+      "width": 158.39292888710324,
+      "height": 158.39292888710324
     },
     "effectiveWorldRect": {
       "x": 0.0,
@@ -19,13 +20,13 @@
     "imageRect": {
       "x": 0,
       "y": 0,
-      "width": 4400,
-      "height": 4400
+      "width": 12445,
+      "height": 12445
     },
-    "referenceWidth": 4400,
-    "referenceHeight": 4400,
-    "walkmaskColumns": 320,
-    "walkmaskRows": 320,
+    "referenceWidth": 12445,
+    "referenceHeight": 12445,
+    "walkmaskColumns": 317,
+    "walkmaskRows": 317,
     "spawnWorld": {
       "x": 74.0,
       "y": 0.0,
@@ -34,7 +35,7 @@
   },
   "stats": {
     "walkableCells": 25307,
-    "totalCells": 102400,
+    "totalCells": 100489,
     "componentCount": 1,
     "componentSizes": [
       25307
@@ -43,8 +44,8 @@
     "landmarks": {
       "北坡黄土坪（出生点）": {
         "pixel": [
-          2035.0,
-          715.0
+          6697.67,
+          2353.24
         ],
         "world": {
           "x": 74.0,
@@ -55,8 +56,8 @@
       },
       "西谷草坪": {
         "pixel": [
-          770.0,
-          1210.0
+          2534.25,
+          3982.4
         ],
         "world": {
           "x": 28.0,
@@ -67,8 +68,8 @@
       },
       "中游踏石渡口": {
         "pixel": [
-          1760.0,
-          1925.0
+          5792.58,
+          6335.64
         ],
         "world": {
           "x": 64.0,
@@ -79,8 +80,8 @@
       },
       "南中踏石浅滩": {
         "pixel": [
-          1512.5,
-          2612.5
+          4978.0,
+          8598.36
         ],
         "world": {
           "x": 55.0,
@@ -91,8 +92,8 @@
       },
       "东坡草地": {
         "pixel": [
-          2365.0,
-          2420.0
+          7783.78,
+          7964.8
         ],
         "world": {
           "x": 86.0,
@@ -103,8 +104,8 @@
       },
       "西南草坡": {
         "pixel": [
-          880.0,
-          3025.0
+          2896.29,
+          9956.0
         ],
         "world": {
           "x": 32.0,
@@ -115,8 +116,8 @@
       },
       "南岸平地": {
         "pixel": [
-          1540.0,
-          3465.0
+          5068.51,
+          11404.15
         ],
         "world": {
           "x": 56.0,
@@ -129,8 +130,8 @@
     "blockedLandmarks": [],
     "connectedRoutes": [],
     "separatedRoutes": [],
-    "maskSha256": "ea1c71f4ed955c96b36ffcfb711fb0d91799440fabc0c2db571655563e2e4a70",
-    "maskBytes": 12800,
+    "maskSha256": "29540c40fbd670a76cb87ba1b3d6ef7d3ff9f0ae6c0a5bcde49947eae540d004",
+    "maskBytes": 12562,
     "engineAccepted": false,
     "serverNavigationPublished": true
   }

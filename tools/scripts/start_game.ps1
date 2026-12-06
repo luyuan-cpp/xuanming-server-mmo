@@ -383,13 +383,45 @@ function Get-MatchingProcess([int]$ProcessId, [string[]]$Paths) {
     if ($candidate -and $candidate.Path -and ($candidate.Path -in $Paths)) { return $candidate }
     return $null
 }
+function Test-LocalPortBindable([Net.IPAddress]$Address, [int]$Port) {
+    $listener = $null
+    try {
+        $listener = [Net.Sockets.TcpListener]::new($Address, $Port)
+        $listener.Server.ExclusiveAddressUse = $true
+        $listener.Start()
+        return $true
+    } catch {
+        return $false
+    } finally {
+        if ($listener) { try { $listener.Stop() } catch {} }
+    }
+}
+function Select-LocalRpcPort([int]$StartPort, [int]$EndPort, [Collections.Generic.HashSet[int]]$Reserved, [switch]$CheckGrpc) {
+    for ($port = $StartPort; $port -le $EndPort; $port++) {
+        if ($Reserved -and $Reserved.Contains($port)) { continue }
+        if (-not (Test-LocalPortBindable ([Net.IPAddress]::Any) $port)) { continue }
+        if ($CheckGrpc -and -not (Test-LocalPortBindable ([Net.IPAddress]::Loopback) ($port + 30000))) { continue }
+        return $port
+    }
+    throw "No bindable local RPC port available in range ${StartPort}-${EndPort}."
+}
 # 重启后 PID 可能被别的程序复用，必须核对可执行文件路径，备份后仅移除失效记录。
 function Repair-PidRecords([string]$FileName, [switch]$Cpp) {
     $path = Join-Path $serverRoot "run/pids/$FileName"
     $source = $path
     if (-not (Test-Path -LiteralPath $source)) { $source = Join-Path $serverRoot "bin/$FileName" }
-    $records = if (Test-Path -LiteralPath $source) { Get-Content -LiteralPath $source -Raw | ConvertFrom-Json -AsHashtable } else { @{} }
+    $records = $null
     $changed = $false
+    if (Test-Path -LiteralPath $source) {
+        $raw = Get-Content -LiteralPath $source -Raw
+        if (-not [string]::IsNullOrWhiteSpace(($raw -replace "`0", ''))) {
+            $records = $raw | ConvertFrom-Json -AsHashtable
+        }
+    }
+    if ($null -eq $records) {
+        $records = @{}
+        if (Test-Path -LiteralPath $source) { $changed = $true }
+    }
     foreach ($key in @($records.Keys)) {
         $entry = $records[$key]
         $name = $key -replace '^z\d+_', '' -replace '_\d+$', ''
@@ -733,17 +765,20 @@ try {
         } else {
             Write-Host '  gate routing mode: GATE_CLIENT_RPC_ROUTER=0 (direct mode: chat / guild / friend / trade / mail / rank are unreachable; battle still uses direct battle connections)' -ForegroundColor Yellow
         }
-        $zoneIndex = 0
+        $reservedPorts = [Collections.Generic.HashSet[int]]::new([int[]]@(20010))
         foreach ($z in $Zones) {
-            # 多区同机启动时各区 C++ 节点只 watch 本区 etcd 前缀，显式分配互不冲突的 RPC_PORT（gate: 10000+i，scene: 20000+i），
-            # 避免跨区默认都抢 10000/20000 导致 etcd 端口 CAS 死循环；同时避开全局 battle 的 20010。
-            $env:RPC_PORT = if ($isMultiZone) { [string](10000 + $zoneIndex) } else { $null }
+            # 多区同机启动时各区 C++ 节点只 watch 本区 etcd 前缀，显式分配互不冲突且本机可绑定的 RPC_PORT
+            # （gate 自 10000 起、scene 自 20000 起，跳过已被宿主占用或预留给全局 battle 的 20010）。
+            $gatePort = if ($isMultiZone) { Select-LocalRpcPort 10000 19999 $reservedPorts } else { $null }
+            if ($null -ne $gatePort) { [void]$reservedPorts.Add($gatePort) }
+            $env:RPC_PORT = if ($null -ne $gatePort) { [string]$gatePort } else { $null }
             Invoke-Dev "gate-z$z" @('-Command','cpp-node-start','-CppNodes','gate','-GateCount','1','-SceneCount','0','-BattleCount','0','-Zone',([string]$z),'-NodeIp','loopback')
             Assert-NodeStartup 'gate' $z
-            $env:RPC_PORT = if ($isMultiZone) { [string](20000 + $zoneIndex) } else { $null }
+            $scenePort = if ($isMultiZone) { Select-LocalRpcPort 20000 35535 $reservedPorts -CheckGrpc } else { $null }
+            if ($null -ne $scenePort) { [void]$reservedPorts.Add($scenePort) }
+            $env:RPC_PORT = if ($null -ne $scenePort) { [string]$scenePort } else { $null }
             Invoke-Dev "scene-z$z" @('-Command','cpp-node-start','-CppNodes','scene','-GateCount','0','-SceneCount','1','-BattleCount','0','-Zone',([string]$z),'-NodeIp','loopback')
             Assert-NodeStartup 'scene' $z
-            $zoneIndex++
         }
         $env:RPC_PORT = $null
         foreach ($z in $Zones) {

@@ -46,7 +46,7 @@ BATCH_SPECS = [
     {"key": "main", "sceneId": 1, "revision": "guiyuan-rebuild-20261127", "hasAlpha": False, "cs": 0.125},
     {"key": "map02000", "sceneId": 2000, "revision": "map09-02000-1to1-20261204", "hasAlpha": False, "cs": 0.125},
     {"key": "map04000", "sceneId": 4000, "revision": "pc04000-hd4x-20261202-v001", "hasAlpha": False, "cs": 0.125},
-    {"key": "map06000", "sceneId": 6000, "revision": "pc06000-lindi-hd4x-20261202", "hasAlpha": False, "cs": 0.125},
+    {"key": "map06000", "sceneId": 6000, "revision": "pc06000-lindi-hd4x-nearfix-20261205", "hasAlpha": False, "cs": 0.125},
     {"key": "map11005", "sceneId": 11005, "revision": "pc11005-full-density-20261204-v001", "hasAlpha": False, "cs": 0.125},
     {"key": "map24000", "sceneId": 24000, "revision": "festival24000hd4xnf1s499m496", "hasAlpha": False, "cs": 0.0625},
     {"key": "taixuan-temple", "sceneId": 27, "revision": "taixuan-temple-dual-20261127-v001", "hasAlpha": True, "cs": 0.125},
@@ -62,13 +62,14 @@ BATCH_SPECS = [
     {"key": "dieyun-pass", "sceneId": 31, "revision": "dieyun-pass-hd4x-20261203", "hasAlpha": True, "cs": 0.125},
     {"key": "luting-ferry", "sceneId": 32, "revision": "luting-ferry-v003-20261204", "hasAlpha": False, "cs": 0.125},
     {"key": "chitao-market", "sceneId": 33, "revision": "chitao-market-hd4x-20261204", "hasAlpha": True, "cs": 0.125},
-    {"key": "map03000", "sceneId": 3000, "revision": "pc03000-festivals-20261123-v001", "hasAlpha": False, "cs": 0.125},
+    {"key": "map03000", "sceneId": 3000, "revision": "pc03000-festivals-hd8-20261205-v001", "hasAlpha": False, "cs": 0.125},
     {"key": "map07000", "sceneId": 7000, "revision": "pc07000-hd4x-20261202", "hasAlpha": False, "cs": 0.125},
     {"key": "map07001", "sceneId": 7001, "revision": "pc07001-festivals-20261123-v001", "hasAlpha": False, "cs": 0.125},
     {"key": "map08001", "sceneId": 8001, "revision": "pc08001-hd4x-20261124-v001", "hasAlpha": True, "cs": 0.125},
     {"key": "map33009", "sceneId": 33009, "revision": "pc33009-festivals-20261123-v001", "hasAlpha": True, "cs": 0.125},
     {"key": "map41081", "sceneId": 41081, "revision": "pc41081-festivals-20261123-v001", "hasAlpha": False, "cs": 0.125},
     {"key": "waterfall-town", "sceneId": 34, "revision": "pc01000-map01-native-20261204", "hasAlpha": False, "cs": 0.125},
+    {"key": "windmoon-garden", "sceneId": 35, "revision": "pc07000-spring-255-20261203-v001", "hasAlpha": False, "cs": 0.0625, "appearances": ("spring",)},
 ]
 
 

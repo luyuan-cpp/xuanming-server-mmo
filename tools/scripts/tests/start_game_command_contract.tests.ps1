@@ -16,7 +16,8 @@ $functionNames = @(
     'Test-UsesKafkaCommandContract','Assert-RunningCommandContract','Save-LocalCommandContract',
     'ConvertFrom-KafkaTopicsDescribe','ConvertFrom-KafkaTopicConfigsDescribe',
     'Assert-LocalKafkaTopicSnapshot','Get-LocalKafkaTopicMetadataMap','Get-LocalKafkaTopicConfigMap',
-    'Get-LocalComposeRequiredImages','Ensure-LocalComposeImages','Initialize-LocalKafkaTopics'
+    'Get-LocalComposeRequiredImages','Ensure-LocalComposeImages','Initialize-LocalKafkaTopics',
+    'Select-LocalRpcPort','Repair-PidRecords'
 )
 foreach ($definition in $ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -in $functionNames }, $false)) {
     . ([scriptblock]::Create($definition.Extent.Text))
@@ -295,6 +296,24 @@ All configs for topic chat-world-bcast_g2 are:
         Write-TestRecords $saved
         Assert-Match (Get-ThrownMessage { Assert-RunningCommandContract ([pscustomobject]@{ Name = 'login.exe'; ProcessId = 202 }) }) '不能确认它使用本次 Kafka 契约' '单区契约代次不匹配立即拒绝'
         Assert-Equal '' (Get-ThrownMessage { Assert-RunningCommandContract ([pscustomobject]@{ Name = 'login.exe'; ProcessId = 201 }) }) '其他正常区的契约记录不受影响'
+    }
+    Test-Case 'Select-LocalRpcPort skips reserved, busy TCP, and busy gRPC+30000 ports' {
+        function Test-LocalPortBindable([Net.IPAddress]$Address, [int]$Port) {
+            return ($Port -notin @(10000, 20001, 50002))
+        }
+        $reserved = [Collections.Generic.HashSet[int]]::new([int[]]@(10001, 20000))
+        Assert-Equal 10002 (Select-LocalRpcPort 10000 10010 $reserved) 'gate 跳过宿主占用的 10000 与预留的 10001'
+        Assert-Equal 20003 (Select-LocalRpcPort 20000 20010 $reserved -CheckGrpc) 'scene 跳过预留 20000、被占 TCP 20001 与被占 gRPC 50002'
+    }
+    Test-Case 'Repair-PidRecords backs up and resets NUL-zeroed PID file' {
+        $logDir = Join-Path $testRoot 'logs-pid'
+        New-Item -ItemType Directory -Path $logDir -Force | Out-Null
+        $corruptPath = Join-Path $serverRoot 'run/pids/cpp_nodes.pid.json'
+        [IO.File]::WriteAllBytes($corruptPath, [byte[]]::new(134))
+        $repaired = Repair-PidRecords 'cpp_nodes.pid.json' -Cpp
+        Assert-Equal 0 $repaired.Count '断电清零的 PID 文件应恢复为空表'
+        Assert-Equal $true (Test-Path -LiteralPath (Join-Path $logDir 'cpp_nodes.pid.json.backup')) '恢复前须保留原文件备份'
+        Assert-Equal 0 ((Get-Content -LiteralPath $corruptPath -Raw | ConvertFrom-Json -AsHashtable).Count) '重写后的 PID 文件应为合法空 JSON'
     }
 }
 finally {

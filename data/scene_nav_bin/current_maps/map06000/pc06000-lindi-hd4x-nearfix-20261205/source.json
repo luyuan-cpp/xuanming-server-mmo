@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 2,
+  "key": "map06000",
+  "sceneId": 6000,
+  "revision": "pc06000-lindi-hd4x-nearfix-20261205",
+  "appearance": "spring",
+  "layoutSha256": "baf9d344ab65449ad609affa7c8decc39643a48f3967c896f235f755cc44bd27",
+  "resourceRoot": "World/QdaoMaps20261102/map06000/pc06000-lindi-hd4x-nearfix-20261205/spring/baf9d344ab65449ad609affa7c8decc39643a48f3967c896f235f755cc44bd27/",
+  "worldRect": {
+    "x": 0,
+    "y": 0,
+    "width": 160,
+    "height": 96
+  },
+  "effectiveWorldRect": {
+    "x": 9.9375,
+    "y": 4.15625,
+    "width": 140.125,
+    "height": 87.6875
+  },
+  "imageRect": {
+    "x": 636,
+    "y": 266,
+    "width": 8968,
+    "height": 5612
+  },
+  "referenceWidth": 1585,
+  "referenceHeight": 992,
+  "hasAlpha": false,
+  "name": "地图 06000",
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "layoutPixels": {
+    "width": 2560,
+    "height": 1536
+  },
+  "artStatus": "formal_tiles_overview",
+  "layoutDerivation": "lanczos-from-10240x6144-runtime-raster",
+  "cellSize": 0.5,
+  "walkmaskColumns": 320,
+  "walkmaskRows": 192,
+  "spawnWorld": {
+    "x": 60,
+    "y": 0,
+    "z": 56
+  },
+  "walkmaskSha256": "d7927e26ab4249ea64f08b52fb13e7bc52438c80e0cf57de11aa4e5d5fdda612",
+  "walkmaskPackedSha256": "cec242b36a3f0454df691f4628986f4a9633bc1dd5871e281057ccd7bb3f265e",
+  "navigationBaselineRevision": "pc06000-festivals-20261128",
+  "artMaster": {
+    "path": "master/06000-spring.png",
+    "sha256": "4069aff4654901b0f2560b84f11bfbff2efdde271a923f9ce93fd093f6697a5d",
+    "bytes": 66405990
+  },
+  "runtimeEngineAcceptance": false,
+  "sourceImageCommit": "8724b4c1908d079f84833e61f0467da10b22cadd",
+  "sourceMasterPath": "designs/pc06000-lindi-hd4x-nearfix-20261205/master/06000-spring.png",
+  "sourceMasterSha256": "4069aff4654901b0f2560b84f11bfbff2efdde271a923f9ce93fd093f6697a5d",
+  "sourceMasterBytes": 66405990,
+  "sourcePackage": "designs/pc06000-lindi-hd4x-nearfix-20261205",
+  "remoteLfsReadbackVerified": true,
+  "sourceImageWorkingTreeDelivery": false,
+  "navigationPlanPath": "Docs/VerificationEvidence/pc06000-lindi-hd4x-nearfix-20261205/navigation-plan.json",
+  "navigationPlanSha256": "2fc59d71e3ed2ce8cfd2c8eb6b4c3f779dc636e67384b3f5b21fbc6f9cb1b84a",
+  "navigationSha256": "4e680e135714221ad0292c787e74032e2d7b1bd3134116527d5bb6934c7978b0",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 15236,
+  "navigationStatus": "conservative_visible_ground"
+}

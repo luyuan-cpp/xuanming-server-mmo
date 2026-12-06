@@ -1,0 +1,414 @@
+{
+  "schemaVersion": 2,
+  "mapId": "windmoon-garden",
+  "sceneId": 35,
+  "revision": "pc07000-spring-255-20261203-v001",
+  "navigationPlanPath": "Docs/VerificationEvidence/pc07000-spring-255-20261203-v001/navigation-plan.json",
+  "navigationPlanSha256": "b3ff8898004a5dc415254e27b27cf29e56798d92b82ecaec72084eb06ee6c262",
+  "source": {
+    "worldRect": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 288.0,
+      "height": 224.0
+    },
+    "effectiveWorldRect": {
+      "x": 0.0,
+      "y": 4.234375,
+      "width": 265.3125,
+      "height": 219.765625
+    },
+    "imageRect": {
+      "x": 0,
+      "y": 0,
+      "width": 16980,
+      "height": 14065
+    },
+    "cellSize": 0.5,
+    "walkmaskColumns": 576,
+    "walkmaskRows": 448,
+    "spawnWorld": {
+      "x": 130.25,
+      "y": 0.0,
+      "z": 101.75
+    }
+  },
+  "stats": {
+    "walkableCells": 36673,
+    "totalCells": 258048,
+    "componentCount": 1,
+    "componentSizes": [
+      36673
+    ],
+    "spawnComponent": 1,
+    "landmarks": {
+      "spawn": {
+        "cell": [
+          260,
+          244
+        ],
+        "world": {
+          "x": 130.25,
+          "y": 0.0,
+          "z": 101.75
+        }
+      },
+      "garden-north-lawn": {
+        "cell": [
+          260,
+          152
+        ],
+        "world": {
+          "x": 130.25,
+          "y": 0.0,
+          "z": 147.75
+        }
+      },
+      "garden-west-lawn": {
+        "cell": [
+          175,
+          194
+        ],
+        "world": {
+          "x": 87.75,
+          "y": 0.0,
+          "z": 126.75
+        }
+      },
+      "garden-east-lawn": {
+        "cell": [
+          329,
+          200
+        ],
+        "world": {
+          "x": 164.75,
+          "y": 0.0,
+          "z": 123.75
+        }
+      },
+      "sw-shrine-cobble": {
+        "cell": [
+          127,
+          355
+        ],
+        "world": {
+          "x": 63.75,
+          "y": 0.0,
+          "z": 46.25
+        }
+      },
+      "south-main-bridge": {
+        "cell": [
+          174,
+          276
+        ],
+        "world": {
+          "x": 87.25,
+          "y": 0.0,
+          "z": 85.75
+        }
+      },
+      "west-upper-bridge": {
+        "cell": [
+          58,
+          146
+        ],
+        "world": {
+          "x": 29.25,
+          "y": 0.0,
+          "z": 150.75
+        }
+      },
+      "west-slope-trail": {
+        "cell": [
+          51,
+          118
+        ],
+        "world": {
+          "x": 25.75,
+          "y": 0.0,
+          "z": 164.75
+        }
+      },
+      "north-mid-bridge": {
+        "cell": [
+          277,
+          107
+        ],
+        "world": {
+          "x": 138.75,
+          "y": 0.0,
+          "z": 170.25
+        }
+      },
+      "north-high-trail": {
+        "cell": [
+          233,
+          44
+        ],
+        "world": {
+          "x": 116.75,
+          "y": 0.0,
+          "z": 201.75
+        }
+      },
+      "north-pavilion-island": {
+        "cell": [
+          357,
+          62
+        ],
+        "world": {
+          "x": 178.75,
+          "y": 0.0,
+          "z": 192.75
+        }
+      },
+      "ne-channel-bridge": {
+        "cell": [
+          376,
+          119
+        ],
+        "world": {
+          "x": 188.25,
+          "y": 0.0,
+          "z": 164.25
+        }
+      },
+      "east-flower-islet": {
+        "cell": [
+          431,
+          194
+        ],
+        "world": {
+          "x": 215.75,
+          "y": 0.0,
+          "z": 126.75
+        }
+      },
+      "east-outer-road": {
+        "cell": [
+          515,
+          271
+        ],
+        "world": {
+          "x": 257.75,
+          "y": 0.0,
+          "z": 88.25
+        }
+      },
+      "se-gate-porch": {
+        "cell": [
+          384,
+          338
+        ],
+        "world": {
+          "x": 192.25,
+          "y": 0.0,
+          "z": 54.75
+        }
+      },
+      "se-corner-bridge": {
+        "cell": [
+          454,
+          357
+        ],
+        "world": {
+          "x": 227.25,
+          "y": 0.0,
+          "z": 45.25
+        }
+      },
+      "south-outer-bend": {
+        "cell": [
+          355,
+          391
+        ],
+        "world": {
+          "x": 177.75,
+          "y": 0.0,
+          "z": 28.25
+        }
+      }
+    },
+    "blockedProbes": {
+      "nw-fall": {
+        "cell": [
+          82,
+          47
+        ],
+        "world": {
+          "x": 41.25,
+          "y": 0.0,
+          "z": 200.25
+        }
+      },
+      "west-river": {
+        "cell": [
+          73,
+          204
+        ],
+        "world": {
+          "x": 36.75,
+          "y": 0.0,
+          "z": 121.75
+        }
+      },
+      "north-river": {
+        "cell": [
+          305,
+          75
+        ],
+        "world": {
+          "x": 152.75,
+          "y": 0.0,
+          "z": 186.25
+        }
+      },
+      "east-river": {
+        "cell": [
+          494,
+          162
+        ],
+        "world": {
+          "x": 247.25,
+          "y": 0.0,
+          "z": 142.75
+        }
+      },
+      "south-river": {
+        "cell": [
+          248,
+          286
+        ],
+        "world": {
+          "x": 124.25,
+          "y": 0.0,
+          "z": 80.75
+        }
+      },
+      "southeast-river": {
+        "cell": [
+          494,
+          364
+        ],
+        "world": {
+          "x": 247.25,
+          "y": 0.0,
+          "z": 41.75
+        }
+      },
+      "center-round-flowerbed": {
+        "cell": [
+          258,
+          187
+        ],
+        "world": {
+          "x": 129.25,
+          "y": 0.0,
+          "z": 130.25
+        }
+      },
+      "west-curved-flowerbed": {
+        "cell": [
+          200,
+          159
+        ],
+        "world": {
+          "x": 100.25,
+          "y": 0.0,
+          "z": 144.25
+        }
+      },
+      "east-curved-flowerbed": {
+        "cell": [
+          319,
+          160
+        ],
+        "world": {
+          "x": 159.75,
+          "y": 0.0,
+          "z": 143.75
+        }
+      },
+      "southeast-close-garden": {
+        "cell": [
+          319,
+          226
+        ],
+        "world": {
+          "x": 159.75,
+          "y": 0.0,
+          "z": 110.75
+        }
+      },
+      "west-pavilion-wall": {
+        "cell": [
+          131,
+          127
+        ],
+        "world": {
+          "x": 65.75,
+          "y": 0.0,
+          "z": 160.25
+        }
+      },
+      "southwest-shrine-door": {
+        "cell": [
+          85,
+          307
+        ],
+        "world": {
+          "x": 42.75,
+          "y": 0.0,
+          "z": 70.25
+        }
+      },
+      "north-cliff": {
+        "cell": [
+          241,
+          15
+        ],
+        "world": {
+          "x": 120.75,
+          "y": 0.0,
+          "z": 216.25
+        }
+      },
+      "south-fork-rock": {
+        "cell": [
+          341,
+          382
+        ],
+        "world": {
+          "x": 170.75,
+          "y": 0.0,
+          "z": 32.75
+        }
+      },
+      "right-padding": {
+        "cell": [
+          552,
+          200
+        ],
+        "world": {
+          "x": 276.25,
+          "y": 0.0,
+          "z": 123.75
+        }
+      },
+      "bottom-padding": {
+        "cell": [
+          260,
+          444
+        ],
+        "world": {
+          "x": 130.25,
+          "y": 0.0,
+          "z": 1.75
+        }
+      }
+    },
+    "maskSha256": "41838bf87cabe380921f20231337cc3d1ef072a7e5013a761a2feed4bf569c0a",
+    "maskBytes": 32256
+  }
+}
