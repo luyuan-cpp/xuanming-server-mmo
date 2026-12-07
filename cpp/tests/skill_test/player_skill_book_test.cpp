@@ -15,6 +15,7 @@
 #include "player/system/player_level_rules.h"
 #include "player/system/player_skill.h"
 #include "player/system/player_support_effects.h"
+#include "player/system/scheme_name_rules.h"
 #include "player/system/skill_loadout_rules.h"
 #include "modules/bag/comp/player_bags_comp.h"
 #include "proto/common/component/actor_attribute_state_comp.pb.h"
@@ -62,7 +63,14 @@ constexpr uint32_t kLegacySkill = 1;         // 旧通用占位技能
 
 class PlayerSkillBookTest : public ::testing::Test {
 protected:
+    void SetUp() override {
+        schemename::SetNameFilter([](std::string_view name) {
+            return name.find("官方") == std::string_view::npos;
+        });
+    }
+
     void TearDown() override {
+        schemename::SetNameFilter({});
         for (const auto player : players) {
             if (tlsEcs.actorRegistry.valid(player)) {
                 tlsEcs.actorRegistry.destroy(player);
@@ -1130,6 +1138,21 @@ TEST_F(PlayerSkillBookTest, UnifiedLoadoutSaveAndSwitchBindsAttributesNameValida
     badName.set_request_id("loadout-badname-00002");
     PlayerSkillSystem::SaveLoadout(player, badName, resp);
     EXPECT_EQ(resp.error_message().id(), kSkillLoadoutNameInvalid);
+
+    badName.set_name("@@i18n:202001");
+    badName.set_request_id("loadout-badname-00003");
+    PlayerSkillSystem::SaveLoadout(player, badName, resp);
+    EXPECT_EQ(resp.error_message().id(), kSkillLoadoutNameInvalid);
+
+    // 未注入内容安全过滤器时 fail-closed 拒绝并返回 kServiceUnavailable。
+    schemename::SetNameFilter({});
+    badName.set_name("合法方案名");
+    badName.set_request_id("loadout-nofilter-0001");
+    PlayerSkillSystem::SaveLoadout(player, badName, resp);
+    EXPECT_EQ(resp.error_message().id(), kServiceUnavailable);
+    schemename::SetNameFilter([](std::string_view name) {
+        return name.find("官方") == std::string_view::npos;
+    });
 
     // 2. 合法一体化保存方案 1（含自定义名、生存 tag=4、被动 12001 与 4力1体 四维加点）。
     SaveSkillLoadoutRequest save1;

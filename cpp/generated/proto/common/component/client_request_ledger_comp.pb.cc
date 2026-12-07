@@ -411,11 +411,11 @@ constexpr ClientRequestRecord::ParseTableT_ ClientRequestRecord::InternalGenerat
     {
       PROTOBUF_FIELD_OFFSET(ClientRequestRecord, _impl_._has_bits_),
       0, // no _extensions_
-      56, 248,  // max_field_number, fast_idx_mask
+      57, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
       0,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      54,  // num_field_entries
+      55,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -553,7 +553,7 @@ constexpr ClientRequestRecord::ParseTableT_ ClientRequestRecord::InternalGenerat
     }}, {{
       33, 0, 2,
       384, 32,
-      65280, 46,
+      65024, 46,
       65535, 65535
     }}, {{
       // uint64 key = 1;
@@ -664,6 +664,8 @@ constexpr ClientRequestRecord::ParseTableT_ ClientRequestRecord::InternalGenerat
       {PROTOBUF_FIELD_OFFSET(ClientRequestRecord, _impl_.build_bookmark_new_capacity_), _Internal::kHasBitsOffset + 53, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 build_bookmark_spent_diamond = 56;
       {PROTOBUF_FIELD_OFFSET(ClientRequestRecord, _impl_.build_bookmark_spent_diamond_), _Internal::kHasBitsOffset + 52, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint32 refine_talisman_count = 57;
+      {PROTOBUF_FIELD_OFFSET(ClientRequestRecord, _impl_.refine_talisman_count_), _Internal::kHasBitsOffset + 54, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
@@ -731,7 +733,8 @@ inline constexpr ClientRequestRecord::Impl_::Impl_(
         pet_squad_unlocked_slots_{0u},
         pet_squad_spent_diamond_{::uint64_t{0u}},
         build_bookmark_spent_diamond_{::uint64_t{0u}},
-        build_bookmark_new_capacity_{0u} {}
+        build_bookmark_new_capacity_{0u},
+        refine_talisman_count_{0u} {}
 
 template <typename>
 constexpr ClientRequestRecord::ClientRequestRecord(::_pbi::ConstantInitialized,
@@ -1423,7 +1426,7 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::ClientRequestRecord, _impl_._has_bits_),
-        57, // hasbit index offset
+        58, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::ClientRequestRecord, _impl_.key_),
         PROTOBUF_FIELD_OFFSET(::ClientRequestRecord, _impl_.kind_),
         PROTOBUF_FIELD_OFFSET(::ClientRequestRecord, _impl_.fingerprint_),
@@ -1478,6 +1481,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::ClientRequestRecord, _impl_.pet_squad_spent_diamond_),
         PROTOBUF_FIELD_OFFSET(::ClientRequestRecord, _impl_.build_bookmark_new_capacity_),
         PROTOBUF_FIELD_OFFSET(::ClientRequestRecord, _impl_.build_bookmark_spent_diamond_),
+        PROTOBUF_FIELD_OFFSET(::ClientRequestRecord, _impl_.refine_talisman_count_),
         1,
         3,
         0,
@@ -1532,6 +1536,7 @@ const ::uint32_t
         51,
         53,
         52,
+        54,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipmentMaterialRewardLedger, _impl_._has_bits_),
         15, // hasbit index offset
@@ -1622,11 +1627,11 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::ClientRequestRecord)},
-        {111, sizeof(::EquipmentMaterialRewardLedger)},
-        {138, sizeof(::BattleEconomyLedger)},
-        {151, sizeof(::RewardedAdLedger_SlotClaimedThisWeekEntry_DoNotUse)},
-        {158, sizeof(::RewardedAdLedger)},
-        {181, sizeof(::ClientRequestLedgerComp)},
+        {113, sizeof(::EquipmentMaterialRewardLedger)},
+        {140, sizeof(::BattleEconomyLedger)},
+        {153, sizeof(::RewardedAdLedger_SlotClaimedThisWeekEntry_DoNotUse)},
+        {160, sizeof(::RewardedAdLedger)},
+        {183, sizeof(::ClientRequestLedgerComp)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -1640,7 +1645,7 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
 const char descriptor_table_protodef_proto_2fcommon_2fcomponent_2fclient_5frequest_5fledger_5fcomp_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
     "\n7proto/common/component/client_request_"
-    "ledger_comp.proto\"\376\r\n\023ClientRequestRecor"
+    "ledger_comp.proto\"\235\016\n\023ClientRequestRecor"
     "d\022\013\n\003key\030\001 \001(\004\022\014\n\004kind\030\002 \001(\r\022\023\n\013fingerpr"
     "int\030\003 \001(\014\022\013\n\003seq\030\004 \001(\004\022\027\n\017enhance_succes"
     "s\030\005 \001(\010\022\025\n\renhance_level\030\006 \001(\r\022\031\n\021create"
@@ -1684,45 +1689,45 @@ const char descriptor_table_protodef_proto_2fcommon_2fcomponent_2fclient_5freque
     "nt_diamond\0304 \001(\004\022 \n\030pet_squad_unlocked_s"
     "lots\0305 \001(\r\022\037\n\027pet_squad_spent_diamond\0306 "
     "\001(\004\022#\n\033build_bookmark_new_capacity\0307 \001(\r"
-    "\022$\n\034build_bookmark_spent_diamond\0308 \001(\004J\004"
-    "\010(\020)J\004\010)\020*\"\335\002\n\035EquipmentMaterialRewardLe"
-    "dger\022\030\n\020day_starts_at_ms\030\001 \001(\004\022\024\n\014earned"
-    "_today\030\002 \001(\r\022\027\n\017available_units\030\003 \001(\004\022\020\n"
-    "\010revision\030\004 \001(\004\022\027\n\017lifetime_earned\030\005 \001(\r"
-    "\022\035\n\025tradable_earned_total\030\006 \001(\r\022 \n\030avail"
-    "able_tradable_units\030\007 \001(\004\022\031\n\021week_starts"
-    "_at_ms\030\010 \001(\004\022\030\n\020earned_this_week\030\t \001(\r\022\026"
-    "\n\016migrated_to_v2\030\n \001(\010\022!\n\031stage1_tradabl"
-    "e_confirmed\030\013 \001(\r\022\027\n\017stage2_pool_cap\030\014 \001"
-    "(\r\"\263\001\n\023BattleEconomyLedger\022\031\n\021week_start"
-    "s_at_ms\030\001 \001(\004\022\037\n\027battle_silver_this_week"
-    "\030\002 \001(\004\022\034\n\024battle_exp_this_week\030\003 \001(\004\022 \n\030"
-    "silver_rollover_soft_cap\030\004 \001(\004\022 \n\030silver"
-    "_rollover_hard_cap\030\005 \001(\004\"\241\003\n\020RewardedAdL"
-    "edger\022\030\n\020day_starts_at_ms\030\001 \001(\004\022\025\n\rclaim"
-    "ed_today\030\002 \001(\r\022\030\n\020last_claim_at_ms\030\003 \001(\004"
-    "\022\036\n\026total_claimed_lifetime\030\004 \001(\004\022\031\n\021acti"
-    "ve_session_id\030\005 \001(\004\022 \n\030active_session_is"
-    "sued_ms\030\006 \001(\004\022\036\n\026active_session_slot_id\030"
-    "\007 \001(\r\022J\n\026slot_claimed_this_week\030\010 \003(\0132*."
-    "RewardedAdLedger.SlotClaimedThisWeekEntr"
-    "y\022 \n\030merchant_reroll_round_id\030\t \001(\004\022\033\n\023m"
-    "erchant_reroll_seq\030\n \001(\r\032:\n\030SlotClaimedT"
-    "hisWeekEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r"
-    ":\0028\001\"\371\001\n\027ClientRequestLedgerComp\022%\n\007reco"
-    "rds\030\001 \003(\0132\024.ClientRequestRecord\022\020\n\010next_"
-    "seq\030\002 \001(\004\022\026\n\016forge_revision\030\003 \001(\004\0227\n\017mat"
-    "erial_reward\030\004 \001(\0132\036.EquipmentMaterialRe"
-    "wardLedger\022,\n\016battle_economy\030\005 \001(\0132\024.Bat"
-    "tleEconomyLedger\022&\n\013rewarded_ad\030\006 \001(\0132\021."
-    "RewardedAdLedgerB\022Z\020common/componentb\006pr"
-    "oto3"
+    "\022$\n\034build_bookmark_spent_diamond\0308 \001(\004\022\035"
+    "\n\025refine_talisman_count\0309 \001(\rJ\004\010(\020)J\004\010)\020"
+    "*\"\335\002\n\035EquipmentMaterialRewardLedger\022\030\n\020d"
+    "ay_starts_at_ms\030\001 \001(\004\022\024\n\014earned_today\030\002 "
+    "\001(\r\022\027\n\017available_units\030\003 \001(\004\022\020\n\010revision"
+    "\030\004 \001(\004\022\027\n\017lifetime_earned\030\005 \001(\r\022\035\n\025trada"
+    "ble_earned_total\030\006 \001(\r\022 \n\030available_trad"
+    "able_units\030\007 \001(\004\022\031\n\021week_starts_at_ms\030\010 "
+    "\001(\004\022\030\n\020earned_this_week\030\t \001(\r\022\026\n\016migrate"
+    "d_to_v2\030\n \001(\010\022!\n\031stage1_tradable_confirm"
+    "ed\030\013 \001(\r\022\027\n\017stage2_pool_cap\030\014 \001(\r\"\263\001\n\023Ba"
+    "ttleEconomyLedger\022\031\n\021week_starts_at_ms\030\001"
+    " \001(\004\022\037\n\027battle_silver_this_week\030\002 \001(\004\022\034\n"
+    "\024battle_exp_this_week\030\003 \001(\004\022 \n\030silver_ro"
+    "llover_soft_cap\030\004 \001(\004\022 \n\030silver_rollover"
+    "_hard_cap\030\005 \001(\004\"\241\003\n\020RewardedAdLedger\022\030\n\020"
+    "day_starts_at_ms\030\001 \001(\004\022\025\n\rclaimed_today\030"
+    "\002 \001(\r\022\030\n\020last_claim_at_ms\030\003 \001(\004\022\036\n\026total"
+    "_claimed_lifetime\030\004 \001(\004\022\031\n\021active_sessio"
+    "n_id\030\005 \001(\004\022 \n\030active_session_issued_ms\030\006"
+    " \001(\004\022\036\n\026active_session_slot_id\030\007 \001(\r\022J\n\026"
+    "slot_claimed_this_week\030\010 \003(\0132*.RewardedA"
+    "dLedger.SlotClaimedThisWeekEntry\022 \n\030merc"
+    "hant_reroll_round_id\030\t \001(\004\022\033\n\023merchant_r"
+    "eroll_seq\030\n \001(\r\032:\n\030SlotClaimedThisWeekEn"
+    "try\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\"\371\001\n\027"
+    "ClientRequestLedgerComp\022%\n\007records\030\001 \003(\013"
+    "2\024.ClientRequestRecord\022\020\n\010next_seq\030\002 \001(\004"
+    "\022\026\n\016forge_revision\030\003 \001(\004\0227\n\017material_rew"
+    "ard\030\004 \001(\0132\036.EquipmentMaterialRewardLedge"
+    "r\022,\n\016battle_economy\030\005 \001(\0132\024.BattleEconom"
+    "yLedger\022&\n\013rewarded_ad\030\006 \001(\0132\021.RewardedA"
+    "dLedgerB\022Z\020common/componentb\006proto3"
 };
 static ::absl::once_flag descriptor_table_proto_2fcommon_2fcomponent_2fclient_5frequest_5fledger_5fcomp_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fcommon_2fcomponent_2fclient_5frequest_5fledger_5fcomp_2eproto = {
     false,
     false,
-    3084,
+    3115,
     descriptor_table_protodef_proto_2fcommon_2fcomponent_2fclient_5frequest_5fledger_5fcomp_2eproto,
     "proto/common/component/client_request_ledger_comp.proto",
     &descriptor_table_proto_2fcommon_2fcomponent_2fclient_5frequest_5fledger_5fcomp_2eproto_once,
@@ -1772,9 +1777,9 @@ ClientRequestRecord::ClientRequestRecord(
                offsetof(Impl_, key_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, key_),
-           offsetof(Impl_, build_bookmark_new_capacity_) -
+           offsetof(Impl_, refine_talisman_count_) -
                offsetof(Impl_, key_) +
-               sizeof(Impl_::build_bookmark_new_capacity_));
+               sizeof(Impl_::refine_talisman_count_));
 
   // @@protoc_insertion_point(copy_constructor:ClientRequestRecord)
 }
@@ -1789,9 +1794,9 @@ inline void ClientRequestRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE aren
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, key_),
            0,
-           offsetof(Impl_, build_bookmark_new_capacity_) -
+           offsetof(Impl_, refine_talisman_count_) -
                offsetof(Impl_, key_) +
-               sizeof(Impl_::build_bookmark_new_capacity_));
+               sizeof(Impl_::refine_talisman_count_));
 }
 ClientRequestRecord::~ClientRequestRecord() {
   // @@protoc_insertion_point(destructor:ClientRequestRecord)
@@ -1876,10 +1881,10 @@ PROTOBUF_NOINLINE void ClientRequestRecord::Clear() {
         reinterpret_cast<char*>(&_impl_.cosmetic_gift_spent_diamond_) -
         reinterpret_cast<char*>(&_impl_.skill_loadout_rent_expires_at_sec_)) + sizeof(_impl_.cosmetic_gift_spent_diamond_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x003f0000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
     ::memset(&_impl_.bag_expand_spent_diamond_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.build_bookmark_new_capacity_) -
-        reinterpret_cast<char*>(&_impl_.bag_expand_spent_diamond_)) + sizeof(_impl_.build_bookmark_new_capacity_));
+        reinterpret_cast<char*>(&_impl_.refine_talisman_count_) -
+        reinterpret_cast<char*>(&_impl_.bag_expand_spent_diamond_)) + sizeof(_impl_.refine_talisman_count_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -2392,6 +2397,15 @@ PROTOBUF_NOINLINE void ClientRequestRecord::Clear() {
     }
   }
 
+  // uint32 refine_talisman_count = 57;
+  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (this_._internal_refine_talisman_count() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          57, this_._internal_refine_talisman_count(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -2764,7 +2778,7 @@ PROTOBUF_NOINLINE void ClientRequestRecord::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x003f0000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
     // uint64 bag_expand_spent_diamond = 52;
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_bag_expand_spent_diamond() != 0) {
@@ -2805,6 +2819,13 @@ PROTOBUF_NOINLINE void ClientRequestRecord::Clear() {
       if (this_._internal_build_bookmark_new_capacity() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_build_bookmark_new_capacity());
+      }
+    }
+    // uint32 refine_talisman_count = 57;
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+      if (this_._internal_refine_talisman_count() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_refine_talisman_count());
       }
     }
   }
@@ -3082,7 +3103,7 @@ void ClientRequestRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x003f0000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (from._internal_bag_expand_spent_diamond() != 0) {
         _this->_impl_.bag_expand_spent_diamond_ = from._impl_.bag_expand_spent_diamond_;
@@ -3113,6 +3134,11 @@ void ClientRequestRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.build_bookmark_new_capacity_ = from._impl_.build_bookmark_new_capacity_;
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+      if (from._internal_refine_talisman_count() != 0) {
+        _this->_impl_.refine_talisman_count_ = from._impl_.refine_talisman_count_;
+      }
+    }
   }
   _this->_impl_._has_bits_.Or(from._impl_._has_bits_);
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
@@ -3136,8 +3162,8 @@ void ClientRequestRecord::InternalSwap(ClientRequestRecord* PROTOBUF_RESTRICT PR
   swap(_impl_._has_bits_[1], other->_impl_._has_bits_[1]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.fingerprint_, &other->_impl_.fingerprint_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(ClientRequestRecord, _impl_.build_bookmark_new_capacity_)
-      + sizeof(ClientRequestRecord::_impl_.build_bookmark_new_capacity_)
+      PROTOBUF_FIELD_OFFSET(ClientRequestRecord, _impl_.refine_talisman_count_)
+      + sizeof(ClientRequestRecord::_impl_.refine_talisman_count_)
       - PROTOBUF_FIELD_OFFSET(ClientRequestRecord, _impl_.key_)>(
           reinterpret_cast<char*>(&_impl_.key_),
           reinterpret_cast<char*>(&other->_impl_.key_));

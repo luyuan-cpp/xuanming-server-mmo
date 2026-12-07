@@ -76,6 +76,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [core-gameplay-loop.md](planning/core-gameplay-loop.md) — 《五行奇谈》核心循环 V1｜有空就玩
 - [equipment-economy-charter.md](planning/equipment-economy-charter.md) — 《五行奇谈》个人开发经济体系、稳物价、官方 7:3 与游戏内防骗设计总纲
 - [equipment-eight-slot-planning.md](planning/equipment-eight-slot-planning.md) — 八部位装备：养成规则与 UI、代码接入
+- [equipment-enhance-v2-plus15-and-7to3.md](planning/equipment-enhance-v2-plus15-and-7to3.md) — 《五行奇谈》高阶装备强化 `+11 ~ +15` 与官方 7:3 双轨设计（V2）
 - [equipment-loadout-presets-v1.md](planning/equipment-loadout-presets-v1.md) — 装备流派方案预设（方案 A · 7 套流派席位合一：装备 + 战法 + 加点共享）完整设计方案 V2
 - [equipment-quality-and-skill-crafting-v1.md](planning/equipment-quality-and-skill-crafting-v1.md) — 《五行奇谈》V1 装备窄区间品相、率土式永久保值制书与轻量化手艺设计
 - [equipment-quality-and-skill-crafting-v2-v5.md](planning/equipment-quality-and-skill-crafting-v2-v5.md) — 《五行奇谈》装备品相 · 技能制书 · 名匠手艺 V2–V5 演进策划与工程设计

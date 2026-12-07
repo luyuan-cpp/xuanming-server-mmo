@@ -21,7 +21,7 @@ import (
 )
 
 func TestFullSync_UnreachableEtcdFailsWithinReadTimeout(t *testing.T) {
-	cli, err := clientv3.New(clientv3.Config{Endpoints: []string{"127.0.0.1:1"}, DialTimeout: time.Second})
+	cli, err := clientv3.New(clientv3.Config{Endpoints: []string{"127.0.0.1:1"}})
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = cli.Close() })
 	sc := &svc.ServiceContext{Etcd: cli}

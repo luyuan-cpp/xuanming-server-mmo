@@ -173,49 +173,49 @@ func NewJianghuLogic(ctx context.Context, svcCtx *svc.ServiceContext) *JianghuLo
 func (l *JianghuLogic) CreateJianghuDuelInvite(in *matchpb.CreateJianghuDuelInviteRequest) (*matchpb.CreateJianghuDuelInviteResponse, error) {
 	rule := loadJianghuRule()
 	if !rule.enabled {
-		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuDuelDisabled, "天墉生死状暂未开放")}, nil
+		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuDuelDisabled)}, nil
 	}
 	callerID := authoritativePlayerID(l.ctx, 0)
 	if callerID == 0 {
-		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份")}, nil
+		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	targetID := in.GetTargetPlayerId()
 	if targetID == 0 || targetID == callerID {
-		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrChallengeSelf, "不能向自己下达战书")}, nil
+		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrChallengeSelf)}, nil
 	}
 	writTier := in.GetWritTier()
 	if writTier != matchpb.JianghuWritTier_JIANGHU_WRIT_TIER_SILVER && writTier != matchpb.JianghuWritTier_JIANGHU_WRIT_TIER_GOLD_ITEM {
-		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuInsufficientWritOrSilver, "战书档位无效")}, nil
+		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuInsufficientWritOrSilver)}, nil
 	}
 	store := jianghuStoreOf(l.svcCtx)
 	if store == nil {
-		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy, "生死状服务暂不可用")}, nil
+		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy)}, nil
 	}
 
 	// 1. 按权威队伍核验双侧成员列表（严禁客户端伪造未组队成员或跨队成员）。
-	sideA, errCode, errMsg := l.resolveAuthoritativeSide(store, callerID, in.GetChallengerMemberIds())
+	sideA, errCode := l.resolveAuthoritativeSide(store, callerID, in.GetChallengerMemberIds())
 	if errCode != 0 {
-		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(errCode, errMsg)}, nil
+		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(errCode)}, nil
 	}
-	sideB, errCode, errMsg := l.resolveAuthoritativeSide(store, targetID, in.GetTargetMemberIds())
+	sideB, errCode := l.resolveAuthoritativeSide(store, targetID, in.GetTargetMemberIds())
 	if errCode != 0 {
-		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(errCode, errMsg)}, nil
+		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(errCode)}, nil
 	}
 	if len(sideA) == 0 || len(sideA) > kMaxBattleTeamSize || len(sideA) != len(sideB) {
-		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuTeamSizeMismatch, "双方出战人数须一致且在1至5人内")}, nil
+		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuTeamSizeMismatch)}, nil
 	}
 	if hasPlayerOverlap(sideA, sideB) {
-		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuTeamSizeMismatch, "双方队员存在重复，无法立生死状")}, nil
+		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuTeamSizeMismatch)}, nil
 	}
 
 	// 2. 校验全员在线与空闲（未处于战斗中）。
-	if code, msg := checkJianghuPlayersAvailableFn(l.svcCtx, sideA, sideB); code != 0 {
-		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(code, msg)}, nil
+	if code, _ := checkJianghuPlayersAvailableFn(l.svcCtx, sideA, sideB); code != 0 {
+		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(code)}, nil
 	}
 
 	// 3. 校验拉黑与好友关系（任意一对单向/双向拉黑拒绝；全体互为好友可绕过闭关免战；缺失 FriendClient 一律 fail-closed）。
 	if l.svcCtx == nil || l.svcCtx.FriendClient == nil {
-		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy, "社交关系校验服务未就绪")}, nil
+		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy)}, nil
 	}
 	fCtx, fCancel := context.WithTimeout(l.ctx, 2*time.Second)
 	relResp, relErr := l.svcCtx.FriendClient.BatchCheckSocialRelations(fCtx, &friendpb.BatchCheckSocialRelationsRequest{
@@ -225,22 +225,22 @@ func (l *JianghuLogic) CreateJianghuDuelInvite(in *matchpb.CreateJianghuDuelInvi
 	fCancel()
 	if relErr != nil || relResp.GetErrorMessage().GetId() != 0 {
 		l.Errorf("[jianghu] BatchCheckSocialRelations failed caller=%d target=%d err=%v tip=%d", callerID, targetID, relErr, relResp.GetErrorMessage().GetId())
-		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy, "社交关系校验暂不可用")}, nil
+		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy)}, nil
 	}
 	if relResp.GetHasAnyBlock() {
-		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuBlockedByPeer, "双方队伍存在拉黑关系，无法下达战书")}, nil
+		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuBlockedByPeer)}, nil
 	}
 	allAreFriends := relResp.GetAllAreFriends()
 
 	// 4. 校验闭关免战开关与发起方队长资费预检（只读，不扣费）。
-	if code, msg := l.checkSceneEligibility(sideA, sideB, callerID, writTier, rule, allAreFriends); code != 0 {
-		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(code, msg)}, nil
+	if code := l.checkSceneEligibility(sideA, sideB, callerID, writTier, rule, allAreFriends); code != 0 {
+		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(code)}, nil
 	}
 
 	// 5. 生成永久战书 ID、解析权威昵称与纯同帮小队归属。
 	inviteID, err := l.nextID()
 	if err != nil {
-		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy, "服务器繁忙，请稍后再试")}, nil
+		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy)}, nil
 	}
 	names := l.resolveDisplayNames(append(append([]uint64(nil), sideA...), sideB...))
 	sideAGuildID, sideAGuildName := l.resolvePureGuild(sideA)
@@ -264,7 +264,7 @@ func (l *JianghuLogic) CreateJianghuDuelInvite(in *matchpb.CreateJianghuDuelInvi
 	}
 	membersPayload, err := authority.EncodeMembersSnapshot(challengerViews, targetViews)
 	if err != nil {
-		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrInternal, "成员快照编码失败")}, nil
+		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 
 	nowMs := jianghuNowMsFn()
@@ -321,20 +321,19 @@ func (l *JianghuLogic) CreateJianghuDuelInvite(in *matchpb.CreateJianghuDuelInvi
 func (l *JianghuLogic) ConfirmJianghuDuelMember(in *matchpb.ConfirmJianghuDuelMemberRequest) (*matchpb.ConfirmJianghuDuelMemberResponse, error) {
 	rule := loadJianghuRule()
 	if !rule.enabled {
-		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(constants.ErrJianghuDuelDisabled, "天墉生死状暂未开放")}, nil
+		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(constants.ErrJianghuDuelDisabled)}, nil
 	}
 	callerID := authoritativePlayerID(l.ctx, 0)
 	if callerID == 0 {
-		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份")}, nil
+		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	store := jianghuStoreOf(l.svcCtx)
 	if store == nil {
-		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy, "生死状服务暂不可用")}, nil
+		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy)}, nil
 	}
 	nowMs := jianghuNowMsFn()
 	var (
 		tipCode          uint32
-		tipMsg           string
 		pushReason       string
 		pushToAll        bool
 		pushToTargetCap  bool
@@ -348,18 +347,19 @@ func (l *JianghuLogic) ConfirmJianghuDuelMember(in *matchpb.ConfirmJianghuDuelMe
 		state := matchpb.JianghuDuelInviteState(rec.State)
 		if state != matchpb.JianghuDuelInviteState_JIANGHU_DUEL_INVITE_STATE_AWAITING_CHALLENGER_TEAM &&
 			state != matchpb.JianghuDuelInviteState_JIANGHU_DUEL_INVITE_STATE_AWAITING_TARGET_TEAM {
-			tipCode, tipMsg = constants.ErrJianghuInvitePendingOrExpired, "该战书已不在小队确认阶段"
+			tipCode = constants.ErrJianghuInvitePendingOrExpired
 			return false, nil
 		}
 		challengers, targets, decErr := authority.DecodeMembersSnapshot(rec.MembersPayload)
 		if decErr != nil {
-			tipCode, tipMsg = constants.ErrInternal, "成员快照损坏"
+			l.Errorf("[jianghu] DecodeMembersSnapshot failed invite=%d: %v", in.GetDuelInviteId(), decErr)
+			tipCode = constants.ErrInternal
 			return false, nil
 		}
 		finalChallengers, finalTargets = challengers, targets
 		if rec.ConfirmDeadlineMs > 0 && nowMs > rec.ConfirmDeadlineMs {
 			rec.State = uint32(matchpb.JianghuDuelInviteState_JIANGHU_DUEL_INVITE_STATE_ABORTED)
-			tipCode, tipMsg = constants.ErrJianghuInvitePendingOrExpired, "小队确认已超时作废"
+			tipCode = constants.ErrJianghuInvitePendingOrExpired
 			pushToAll, pushReason = true, "expired"
 			return true, nil
 		}
@@ -377,7 +377,7 @@ func (l *JianghuLogic) ConfirmJianghuDuelMember(in *matchpb.ConfirmJianghuDuelMe
 			}
 		}
 		if memberIdx < 0 {
-			tipCode, tipMsg = constants.ErrJianghuNotInviteParticipant, "您不是当前待确认小队的成员"
+			tipCode = constants.ErrJianghuNotInviteParticipant
 			return false, nil
 		}
 		if !in.GetAgree() {
@@ -387,7 +387,7 @@ func (l *JianghuLogic) ConfirmJianghuDuelMember(in *matchpb.ConfirmJianghuDuelMe
 		}
 		if !l.verifyRosterUnchanged(store, activeCaptain, memberIDsOf(activeSide)) {
 			rec.State = uint32(matchpb.JianghuDuelInviteState_JIANGHU_DUEL_INVITE_STATE_ABORTED)
-			tipCode, tipMsg = constants.ErrJianghuTeamChangedAborted, "小队成员已变动，战书已自动作废"
+			tipCode = constants.ErrJianghuTeamChangedAborted
 			pushToAll, pushReason = true, "team_changed"
 			return true, nil
 		}
@@ -402,7 +402,8 @@ func (l *JianghuLogic) ConfirmJianghuDuelMember(in *matchpb.ConfirmJianghuDuelMe
 		}
 		payload, encErr := authority.EncodeMembersSnapshot(challengers, targets)
 		if encErr != nil {
-			tipCode, tipMsg = constants.ErrInternal, "成员快照编码失败"
+			l.Errorf("[jianghu] EncodeMembersSnapshot failed invite=%d: %v", in.GetDuelInviteId(), encErr)
+			tipCode = constants.ErrInternal
 			return false, nil
 		}
 		rec.MembersPayload = payload
@@ -419,7 +420,7 @@ func (l *JianghuLogic) ConfirmJianghuDuelMember(in *matchpb.ConfirmJianghuDuelMe
 			}
 			if busy {
 				rec.State = uint32(matchpb.JianghuDuelInviteState_JIANGHU_DUEL_INVITE_STATE_ABORTED)
-				tipCode, tipMsg = constants.ErrJianghuInvitePendingOrExpired, "对方当前已有待处理战书，请稍后再试"
+				tipCode = constants.ErrJianghuInvitePendingOrExpired
 				pushToAll, pushReason = true, "aborted"
 				return true, nil
 			}
@@ -434,7 +435,7 @@ func (l *JianghuLogic) ConfirmJianghuDuelMember(in *matchpb.ConfirmJianghuDuelMe
 		// AWAITING_TARGET_TEAM 全员确认完毕：先核发起方名册未变，落盘最终确认态后由 finalizeMatchFromInvite 原子抢占 MATCHED 开局。
 		if !l.verifyRosterUnchanged(store, rec.ChallengerCaptainId, memberIDsOf(challengers)) {
 			rec.State = uint32(matchpb.JianghuDuelInviteState_JIANGHU_DUEL_INVITE_STATE_ABORTED)
-			tipCode, tipMsg = constants.ErrJianghuTeamChangedAborted, "发起方小队成员已变动，战书已自动作废"
+			tipCode = constants.ErrJianghuTeamChangedAborted
 			pushToAll, pushReason = true, "team_changed"
 			return true, nil
 		}
@@ -457,7 +458,7 @@ func (l *JianghuLogic) ConfirmJianghuDuelMember(in *matchpb.ConfirmJianghuDuelMe
 		}
 	}
 	if tipCode != 0 {
-		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(tipCode, tipMsg), Invite: view}, nil
+		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(tipCode), Invite: view}, nil
 	}
 	if readyToFinalize {
 		return l.finalizeMatchFromInvite(store, updated, finalChallengers, finalTargets, finalExpected, rule, nowMs)
@@ -468,20 +469,19 @@ func (l *JianghuLogic) ConfirmJianghuDuelMember(in *matchpb.ConfirmJianghuDuelMe
 func (l *JianghuLogic) RespondJianghuDuelInvite(in *matchpb.RespondJianghuDuelInviteRequest) (*matchpb.RespondJianghuDuelInviteResponse, error) {
 	rule := loadJianghuRule()
 	if !rule.enabled {
-		return &matchpb.RespondJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuDuelDisabled, "天墉生死状暂未开放")}, nil
+		return &matchpb.RespondJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuDuelDisabled)}, nil
 	}
 	callerID := authoritativePlayerID(l.ctx, 0)
 	if callerID == 0 {
-		return &matchpb.RespondJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份")}, nil
+		return &matchpb.RespondJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	store := jianghuStoreOf(l.svcCtx)
 	if store == nil {
-		return &matchpb.RespondJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy, "生死状服务暂不可用")}, nil
+		return &matchpb.RespondJianghuDuelInviteResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy)}, nil
 	}
 	nowMs := jianghuNowMsFn()
 	var (
 		tipCode          uint32
-		tipMsg           string
 		pushReason       string
 		pushToAll        bool
 		pushTargetTeam   bool
@@ -491,22 +491,23 @@ func (l *JianghuLogic) RespondJianghuDuelInvite(in *matchpb.RespondJianghuDuelIn
 	)
 	updated, err := store.MutateJianghuDuelInvite(l.ctx, in.GetDuelInviteId(), func(rec *matchpb.MatchJianghuDuelInvitationRecord, _ func(uint64, uint64) (bool, error)) (bool, error) {
 		if rec.TargetCaptainId != callerID {
-			tipCode, tipMsg = constants.ErrJianghuNotInviteParticipant, "该战书不是发给您的"
+			tipCode = constants.ErrJianghuNotInviteParticipant
 			return false, nil
 		}
 		if rec.State != uint32(matchpb.JianghuDuelInviteState_JIANGHU_DUEL_INVITE_STATE_PENDING_TARGET) {
-			tipCode, tipMsg = constants.ErrJianghuInvitePendingOrExpired, "该战书已失效或已处理"
+			tipCode = constants.ErrJianghuInvitePendingOrExpired
 			return false, nil
 		}
 		challengers, targets, decErr := authority.DecodeMembersSnapshot(rec.MembersPayload)
 		if decErr != nil {
-			tipCode, tipMsg = constants.ErrInternal, "成员快照损坏"
+			l.Errorf("[jianghu] DecodeMembersSnapshot failed invite=%d: %v", in.GetDuelInviteId(), decErr)
+			tipCode = constants.ErrInternal
 			return false, nil
 		}
 		finalChallengers, finalTargets = challengers, targets
 		if rec.ExpiresMs > 0 && nowMs > rec.ExpiresMs {
 			rec.State = uint32(matchpb.JianghuDuelInviteState_JIANGHU_DUEL_INVITE_STATE_ABORTED)
-			tipCode, tipMsg = constants.ErrJianghuInvitePendingOrExpired, "该战书已过期"
+			tipCode = constants.ErrJianghuInvitePendingOrExpired
 			pushToAll, pushReason = true, "expired"
 			return true, nil
 		}
@@ -518,7 +519,7 @@ func (l *JianghuLogic) RespondJianghuDuelInvite(in *matchpb.RespondJianghuDuelIn
 		if !l.verifyRosterUnchanged(store, rec.ChallengerCaptainId, memberIDsOf(challengers)) ||
 			!l.verifyRosterUnchanged(store, rec.TargetCaptainId, memberIDsOf(targets)) {
 			rec.State = uint32(matchpb.JianghuDuelInviteState_JIANGHU_DUEL_INVITE_STATE_ABORTED)
-			tipCode, tipMsg = constants.ErrJianghuTeamChangedAborted, "小队成员已变动，战书已自动作废"
+			tipCode = constants.ErrJianghuTeamChangedAborted
 			pushToAll, pushReason = true, "team_changed"
 			return true, nil
 		}
@@ -529,7 +530,8 @@ func (l *JianghuLogic) RespondJianghuDuelInvite(in *matchpb.RespondJianghuDuelIn
 		}
 		payload, encErr := authority.EncodeMembersSnapshot(challengers, targets)
 		if encErr != nil {
-			tipCode, tipMsg = constants.ErrInternal, "成员快照编码失败"
+			l.Errorf("[jianghu] EncodeMembersSnapshot failed invite=%d: %v", in.GetDuelInviteId(), encErr)
+			tipCode = constants.ErrInternal
 			return false, nil
 		}
 		rec.MembersPayload = payload
@@ -558,7 +560,7 @@ func (l *JianghuLogic) RespondJianghuDuelInvite(in *matchpb.RespondJianghuDuelIn
 		l.pushStatusToMembers(finalChallengers, view, "awaiting_target_team")
 	}
 	if tipCode != 0 {
-		return &matchpb.RespondJianghuDuelInviteResponse{ErrorMessage: tipErr(tipCode, tipMsg), Invite: view}, nil
+		return &matchpb.RespondJianghuDuelInviteResponse{ErrorMessage: tipErr(tipCode), Invite: view}, nil
 	}
 	if readyToFinalize {
 		confirmResp, fErr := l.finalizeMatchFromInvite(store, updated, finalChallengers, finalTargets,
@@ -577,19 +579,19 @@ func (l *JianghuLogic) RespondJianghuDuelInvite(in *matchpb.RespondJianghuDuelIn
 func (l *JianghuLogic) ListJianghuGrudges(in *matchpb.ListJianghuGrudgesRequest) (*matchpb.ListJianghuGrudgesResponse, error) {
 	callerID := authoritativePlayerID(l.ctx, 0)
 	if callerID == 0 {
-		return &matchpb.ListJianghuGrudgesResponse{ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份")}, nil
+		return &matchpb.ListJianghuGrudgesResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	store := jianghuStoreOf(l.svcCtx)
 	if store == nil {
-		return &matchpb.ListJianghuGrudgesResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy, "恩怨录暂不可用")}, nil
+		return &matchpb.ListJianghuGrudgesResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy)}, nil
 	}
 	ownerRev, owned := l.callerOwnerRevision(callerID)
 	if !owned {
-		return &matchpb.ListJianghuGrudgesResponse{ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份")}, nil
+		return &matchpb.ListJianghuGrudgesResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	entries, err := store.ListJianghuGrudges(l.ctx, callerID, ownerRev)
 	if err != nil {
-		return &matchpb.ListJianghuGrudgesResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy, "恩怨录查询失败")}, nil
+		return &matchpb.ListJianghuGrudgesResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy)}, nil
 	}
 	for _, entry := range entries {
 		// 仅暴露布尔在线状态，绝不暴露和平玩家所在地图或坐标。
@@ -609,7 +611,7 @@ func (l *JianghuLogic) ListJianghuGrudges(in *matchpb.ListJianghuGrudgesRequest)
 	for _, qid := range queryIDs {
 		activeRecs, aErr := store.ListActiveJianghuDuelInvitesForPlayer(l.ctx, qid, nowMs)
 		if aErr != nil {
-			return &matchpb.ListJianghuGrudgesResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy, "在途战书查询失败")}, nil
+			return &matchpb.ListJianghuGrudgesResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy)}, nil
 		}
 		for _, r := range activeRecs {
 			if _, dup := seenInvites[r.DuelInviteId]; dup {
@@ -633,25 +635,25 @@ func (l *JianghuLogic) ListJianghuGrudges(in *matchpb.ListJianghuGrudgesRequest)
 func (l *JianghuLogic) DismissJianghuGrudge(in *matchpb.DismissJianghuGrudgeRequest) (*matchpb.DismissJianghuGrudgeResponse, error) {
 	callerID := authoritativePlayerID(l.ctx, 0)
 	if callerID == 0 {
-		return &matchpb.DismissJianghuGrudgeResponse{ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份")}, nil
+		return &matchpb.DismissJianghuGrudgeResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	if in.GetPeerPlayerId() == 0 {
-		return &matchpb.DismissJianghuGrudgeResponse{ErrorMessage: tipErr(constants.ErrJianghuGrudgeNotFound, "未找到该宿敌记录")}, nil
+		return &matchpb.DismissJianghuGrudgeResponse{ErrorMessage: tipErr(constants.ErrJianghuGrudgeNotFound)}, nil
 	}
 	store := jianghuStoreOf(l.svcCtx)
 	if store == nil {
-		return &matchpb.DismissJianghuGrudgeResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy, "恩怨录暂不可用")}, nil
+		return &matchpb.DismissJianghuGrudgeResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy)}, nil
 	}
 	ownerRev, owned := l.callerOwnerRevision(callerID)
 	if !owned {
-		return &matchpb.DismissJianghuGrudgeResponse{ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份")}, nil
+		return &matchpb.DismissJianghuGrudgeResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	found, err := store.DismissJianghuGrudge(l.ctx, callerID, ownerRev, in.GetPeerPlayerId())
 	if err != nil {
-		return &matchpb.DismissJianghuGrudgeResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy, "一笔勾销失败")}, nil
+		return &matchpb.DismissJianghuGrudgeResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy)}, nil
 	}
 	if !found {
-		return &matchpb.DismissJianghuGrudgeResponse{ErrorMessage: tipErr(constants.ErrJianghuGrudgeNotFound, "未找到该宿敌记录")}, nil
+		return &matchpb.DismissJianghuGrudgeResponse{ErrorMessage: tipErr(constants.ErrJianghuGrudgeNotFound)}, nil
 	}
 	return &matchpb.DismissJianghuGrudgeResponse{}, nil
 }
@@ -675,11 +677,11 @@ func (l *JianghuLogic) finalizeMatchFromInvite(
 ) (*matchpb.ConfirmJianghuDuelMemberResponse, error) {
 	sideA := memberIDsOf(challengers)
 	sideB := memberIDsOf(targets)
-	if code, msg := checkJianghuPlayersAvailableFn(l.svcCtx, sideA, sideB); code != 0 {
-		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(code, msg)}, nil
+	if code, _ := checkJianghuPlayersAvailableFn(l.svcCtx, sideA, sideB); code != 0 {
+		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(code)}, nil
 	}
 	if l.svcCtx == nil || l.svcCtx.FriendClient == nil {
-		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy, "社交关系校验服务未就绪")}, nil
+		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy)}, nil
 	}
 	fCtx, fCancel := context.WithTimeout(l.ctx, 2*time.Second)
 	relResp, relErr := l.svcCtx.FriendClient.BatchCheckSocialRelations(fCtx, &friendpb.BatchCheckSocialRelationsRequest{
@@ -688,10 +690,10 @@ func (l *JianghuLogic) finalizeMatchFromInvite(
 	})
 	fCancel()
 	if relErr != nil || relResp.GetErrorMessage().GetId() != 0 {
-		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy, "社交关系校验暂不可用")}, nil
+		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy)}, nil
 	}
 	if relResp.GetHasAnyBlock() {
-		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(constants.ErrJianghuBlockedByPeer, "双方存在拉黑关系，无法成局")}, nil
+		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(constants.ErrJianghuBlockedByPeer)}, nil
 	}
 
 	// 先在 SQL FOR UPDATE 锁内原子抢占 MATCHED 终态，确认独占成功后再调用 launchJianghuBattleFn，彻底杜绝并发拒战/超时与已发房竞态。
@@ -712,7 +714,7 @@ func (l *JianghuLogic) finalizeMatchFromInvite(
 		return true, nil
 	})
 	if mErr != nil || !claimed {
-		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(constants.ErrJianghuInvitePendingOrExpired, "战书状态已变更")}, nil
+		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(constants.ErrJianghuInvitePendingOrExpired)}, nil
 	}
 
 	duelCtx := &battlepb.JianghuDuelBattleContext{
@@ -736,7 +738,7 @@ func (l *JianghuLogic) finalizeMatchFromInvite(
 		claimedRec.State = uint32(matchpb.JianghuDuelInviteState_JIANGHU_DUEL_INVITE_STATE_ABORTED)
 		view := buildJianghuInviteView(claimedRec, nowMs)
 		l.pushStatusToAll(challengers, targets, view, "aborted")
-		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy, "成局启动失败，请稍后重试"), Invite: view}, nil
+		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(constants.ErrJianghuServiceBusy), Invite: view}, nil
 	}
 	claimedRec.BattleId = battleID
 	_ = store.SetJianghuDuelInviteBattleID(l.ctx, claimedRec.DuelInviteId, battleID)
@@ -790,34 +792,34 @@ func launchJianghuDuelFormationDefault(
 	return f.GetBattleId(), nil
 }
 
-func (l *JianghuLogic) resolveAuthoritativeSide(store authority.JianghuStore, captainID uint64, requested []uint64) ([]uint64, uint32, string) {
+func (l *JianghuLogic) resolveAuthoritativeSide(store authority.JianghuStore, captainID uint64, requested []uint64) ([]uint64, uint32) {
 	teamID, leaderID, authMembers, err := store.LoadTeamMemberIDs(l.ctx, captainID)
 	if err != nil {
 		l.Errorf("[jianghu] LoadTeamMemberIDs failed captain=%d: %v", captainID, err)
-		return nil, constants.ErrJianghuServiceBusy, "小队信息暂不可用"
+		return nil, constants.ErrJianghuServiceBusy
 	}
 	if teamID != 0 && leaderID != 0 && leaderID != captainID {
-		return nil, constants.ErrJianghuNotInviteParticipant, "小队生死状仅限队长发起或应战"
+		return nil, constants.ErrJianghuNotInviteParticipant
 	}
 	normAuth, ok := authority.NormalizeJianghuTeamIDs(captainID, authMembers)
 	if !ok {
-		return nil, constants.ErrJianghuTeamSizeMismatch, "小队人数不合法"
+		return nil, constants.ErrJianghuTeamSizeMismatch
 	}
 	if teamID == 0 {
 		// 单人无队状态：拒绝客户端夹带额外队员。
 		if len(requested) > 1 || (len(requested) == 1 && requested[0] != captainID) {
-			return nil, constants.ErrJianghuTeamSizeMismatch, "仅组队状态下可发起多人战书"
+			return nil, constants.ErrJianghuTeamSizeMismatch
 		}
-		return []uint64{captainID}, 0, ""
+		return []uint64{captainID}, 0
 	}
 	// 组队状态：若客户端显式传入成员清单，须与权威队伍一致（防过时视图）。
 	if len(requested) > 0 {
 		normReq, reqOK := authority.NormalizeJianghuTeamIDs(captainID, requested)
 		if !reqOK || !samePlayerSet(normAuth, normReq) {
-			return nil, constants.ErrJianghuTeamChangedAborted, "小队成员已变动，请刷新后重下战书"
+			return nil, constants.ErrJianghuTeamChangedAborted
 		}
 	}
-	return normAuth, 0, ""
+	return normAuth, 0
 }
 
 func (l *JianghuLogic) verifyRosterUnchanged(store authority.JianghuStore, captainID uint64, expected []uint64) bool {
@@ -837,9 +839,9 @@ func (l *JianghuLogic) checkSceneEligibility(
 	writTier matchpb.JianghuWritTier,
 	rule jianghuRuleConfig,
 	allAreFriends bool,
-) (uint32, string) {
+) uint32 {
 	if l.svcCtx == nil || l.svcCtx.SceneNodes == nil {
-		return 0, ""
+		return 0
 	}
 	byEndpoint := make(map[string][]uint64)
 	sideASet := make(map[uint64]bool, len(sideA))
@@ -850,14 +852,16 @@ func (l *JianghuLogic) checkSceneEligibility(
 	for _, pid := range allIDs {
 		loc, err := loadPlayerLocation(l.svcCtx, pid)
 		if err != nil {
-			return constants.ErrJianghuServiceBusy, "场景节点位置暂不可用"
+			l.Errorf("[jianghu] loadPlayerLocation failed player=%d: %v", pid, err)
+			return constants.ErrJianghuServiceBusy
 		}
 		if loc == nil {
-			return constants.ErrChallengeTargetOffline, "有参战道友当前未在场景中"
+			return constants.ErrChallengeTargetOffline
 		}
 		ep, err := l.svcCtx.SceneNodes.EndpointOf(loc.ZoneId, loc.NodeId)
 		if err != nil || ep == "" {
-			return constants.ErrJianghuServiceBusy, "场景节点暂不可达"
+			l.Errorf("[jianghu] scene endpoint unavailable zone=%d node=%d: %v", loc.ZoneId, loc.NodeId, err)
+			return constants.ErrJianghuServiceBusy
 		}
 		byEndpoint[ep] = append(byEndpoint[ep], pid)
 	}
@@ -883,30 +887,31 @@ func (l *JianghuLogic) checkSceneEligibility(
 		resp, err := checkJianghuEligibilityRPCFn(l.ctx, ep, req)
 		if err != nil || resp.GetErrorMessage().GetId() != 0 {
 			l.Errorf("[jianghu] CheckJianghuDuelEligibility failed ep=%s err=%v tip=%d", ep, err, resp.GetErrorMessage().GetId())
-			return constants.ErrJianghuServiceBusy, "参战资格校验暂不可用"
+			return constants.ErrJianghuServiceBusy
 		}
 		if req.PayerPlayerId != 0 && resp.GetPayerSilverFeePending() {
-			return constants.ErrJianghuDuelSilverFeePending, "上一场普通战书的银两还没结清"
+			return constants.ErrJianghuDuelSilverFeePending
 		}
 		if req.PayerPlayerId != 0 && !resp.GetPayerHasSufficientFee() {
-			return constants.ErrJianghuInsufficientWritOrSilver, "银两或金帖生死状不足"
+			return constants.ErrJianghuInsufficientWritOrSilver
 		}
 		for _, entry := range resp.GetPlayers() {
 			if !entry.GetOnlineOnNode() {
-				return constants.ErrChallengeTargetOffline, "有参战道友当前不在线"
+				return constants.ErrChallengeTargetOffline
 			}
 			if entry.GetDuelRefuseStrangers() && !allAreFriends {
 				if sideASet[entry.GetPlayerId()] {
-					return constants.ErrJianghuSelfRefusesStrangers, "本方有成员开启了闭关免战，请先关闭或互加好友"
+					return constants.ErrJianghuSelfRefusesStrangers
 				}
-				return constants.ErrJianghuTargetRefusesStrangers, "对方开启了闭关免战，暂不接受陌生人战书"
+				return constants.ErrJianghuTargetRefusesStrangers
 			}
 		}
 	}
 	if !payerChecked {
-		return constants.ErrJianghuServiceBusy, "未能校验发起方资费状态"
+		l.Errorf("[jianghu] payer eligibility not checked payer=%d", payerID)
+		return constants.ErrJianghuServiceBusy
 	}
-	return 0, ""
+	return 0
 }
 
 func (l *JianghuLogic) resolveDisplayNames(ids []uint64) map[uint64]string {
@@ -1048,13 +1053,13 @@ func buildJianghuInviteView(rec *matchpb.MatchJianghuDuelInvitationRecord, nowMs
 func mapJianghuStoreError(err error) *base.TipInfoMessage {
 	switch {
 	case errors.Is(err, authority.ErrJianghuSameTargetCooldown):
-		return tipErr(constants.ErrJianghuSameTargetCooldown, "对同一道友下达战书间隔不足5分钟，请稍后再试")
+		return tipErr(constants.ErrJianghuSameTargetCooldown)
 	case errors.Is(err, authority.ErrJianghuDailyInviteLimitReached):
-		return tipErr(constants.ErrJianghuDailyInviteLimitReached, "今日未成局战书邀请已达上限")
+		return tipErr(constants.ErrJianghuDailyInviteLimitReached)
 	case errors.Is(err, authority.ErrJianghuInvitePending), errors.Is(err, authority.ErrJianghuInviteNotFound):
-		return tipErr(constants.ErrJianghuInvitePendingOrExpired, "对方已有待处理战书或原战书已失效")
+		return tipErr(constants.ErrJianghuInvitePendingOrExpired)
 	default:
-		return tipErr(constants.ErrJianghuServiceBusy, "生死状服务繁忙，请稍后再试")
+		return tipErr(constants.ErrJianghuServiceBusy)
 	}
 }
 

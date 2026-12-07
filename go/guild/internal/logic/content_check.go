@@ -43,9 +43,9 @@ func (l *GuildLogic) checkText(ctx context.Context, scene cgpb.TextScene, player
 		return nil
 	case contentguard.Unavailable:
 		logx.Errorf("[guild] content guard unavailable, text was not checked and the request is refused (scene=%s player=%d)", scene, playerID)
-		return tipErr(constants.ErrTextCheckUnavailable, "content check unavailable")
+		return tipErr(constants.ErrTextCheckUnavailable)
 	default:
 		logx.Infof("[guild] text refused by content guard (scene=%s category=%s player=%d)", scene, result.Category, playerID)
-		return tipErr(rejectTip, "text refused")
+		return tipErr(rejectTip)
 	}
 }

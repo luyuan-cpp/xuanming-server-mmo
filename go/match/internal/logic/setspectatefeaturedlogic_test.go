@@ -176,7 +176,7 @@ func TestSetSpectateFeaturedQuotaFullThenPromotedByViewer(t *testing.T) {
 func TestSetSpectateFeaturedMissingRoomRejectsAndUnmarks(t *testing.T) {
 	reply := func(tip uint32) func(*battlepb.PromoteSpectateBroadcastRequest) (*battlepb.PromoteSpectateBroadcastResponse, error) {
 		return func(*battlepb.PromoteSpectateBroadcastRequest) (*battlepb.PromoteSpectateBroadcastResponse, error) {
-			return &battlepb.PromoteSpectateBroadcastResponse{ErrorMessage: tipErr(tip, "拒绝")}, nil
+			return &battlepb.PromoteSpectateBroadcastResponse{ErrorMessage: tipErr(tip)}, nil
 		}
 	}
 	t.Run("房间不存在", func(t *testing.T) {

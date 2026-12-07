@@ -80,6 +80,7 @@ message ClientRequestRecord {
   uint64 pet_squad_spent_diamond = 54;          // 灵宠编队预设扩容：首次扣除的真实充值灵石数。
   uint32 build_bookmark_new_capacity = 55;      // 战报配装收藏夹扩容：首次扩容后的最新容量（24..48）。
   uint64 build_bookmark_spent_diamond = 56;     // 战报配装收藏夹扩容：首次扣除的真实充值灵石数。
+  uint32 refine_talisman_count = 57;            // 材料自选：阶段二首次实际领取的绑定天工淬灵符（3421）份数。
 }
 
 // 与战斗结算、物品和请求回执同属完整玩家存档。未领取余额不随周期重置。

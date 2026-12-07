@@ -7,6 +7,7 @@
 #include <tuple>
 #include <vector>
 #include "core/type_define/player_guid_comp.h"
+#include "localization/server_text_ids.h"
 #include "modules/bag/bag_service.h"
 #include "modules/bag/comp/player_bags_comp.h"
 #include "modules/mission/comp/mission_comp.h"
@@ -288,11 +289,11 @@ uint32_t PlayerActivitySystem::BuildVitality(entt::entity player, uint64_t nowMs
     std::vector<ActivityVitalityRewardTable> rewards;
     uint64_t start, end;
     if (!LoadPolicy(rule, rewards)) {
-        out.set_unavailable_reason("活跃规则与阈值奖励尚未配置");
+        out.set_unavailable_reason(localization::Encode(localization::kServerActivityVitalityUnconfigured));
         return kSuccess;
     }
     if (!ValidPolicy(rule, rewards, nowMs, start, end)) {
-        out.set_unavailable_reason("活跃配置异常或尚未开放");
+        out.set_unavailable_reason(localization::Encode(localization::kServerActivityVitalityInvalid));
         return kSuccess;
     }
     out.set_available(true);
@@ -319,9 +320,11 @@ uint32_t PlayerActivitySystem::BuildVitality(entt::entity player, uint64_t nowMs
         shown->set_can_claim(claim == nullptr && out.points() >= threshold.required_points() &&
             ledger->claims_size() < kMaxLedgerRecords && player_mutability::IsPlayerMutable(player) &&
             !tlsEcs.actorRegistry.any_of<InBattleComp>(player));
-        if (claim != nullptr) shown->set_unavailable_reason(shown->durable() ? "已领取" : "奖励保存中，请重查原领取");
-        else if (out.points() < threshold.required_points()) shown->set_unavailable_reason("活跃积分尚未达到门槛");
-        else if (!shown->can_claim()) shown->set_unavailable_reason("当前状态暂不可领取");
+        if (claim != nullptr) shown->set_unavailable_reason(localization::Encode(shown->durable()
+            ? localization::kServerActivityRewardClaimed
+            : localization::kServerActivityRewardConfirming));
+        else if (out.points() < threshold.required_points()) shown->set_unavailable_reason(localization::Encode(localization::kServerActivityPointsNotEnough));
+        else if (!shown->can_claim()) shown->set_unavailable_reason(localization::Encode(localization::kServerActivityCannotClaimNow));
     }
     return kSuccess;
 }

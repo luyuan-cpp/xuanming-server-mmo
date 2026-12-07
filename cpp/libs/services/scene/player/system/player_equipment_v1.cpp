@@ -13,6 +13,7 @@
 #include <google/protobuf/message.h>
 #include "core/type_define/player_guid_comp.h"
 #include "engine/core/time/system/time.h"
+#include "localization/server_text_ids.h"
 #include "modules/bag/bag_service.h"
 #include "modules/bag/comp/player_bags_comp.h"
 #include "modules/currency/comp/player_currency_comp.h"
@@ -145,7 +146,8 @@ std::string PlayerDisplayName(entt::entity player, uint64_t playerId) {
         profile != nullptr && !profile->name().empty()) {
         return profile->name();
     }
-    return "宗师#" + std::to_string(playerId);
+    const std::string idStr = std::to_string(playerId);
+    return localization::Encode(localization::kServerMasterFallbackNameFmt, {idStr});
 }
 
 uint32_t PoolFor(uint32_t profile, uint32_t slot) {
@@ -540,7 +542,7 @@ void PlayerEquipmentV1System::CollectEffects(entt::entity player, EquipmentEffec
         auto& left = source.effect_kind() == 2 ? shieldLeft : healingLeft;
         const auto contribution = std::min(left, static_cast<uint32_t>(source.raw_bonus_bps()));
         source.set_effective_bonus_bps(contribution); left -= contribution;
-        if (contribution < source.raw_bonus_bps()) source.set_reason("装备同类来源上限已截取");
+        if (contribution < source.raw_bonus_bps()) source.set_reason(localization::Encode(localization::kServerEquipSupportCapTruncated));
     }
     std::sort(artifacts.begin(), artifacts.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
     for (const auto& [id, item] : artifacts) {

@@ -77,4 +77,16 @@ public final class EquipEnhanceTableComp {
         }
     }
 
+    public record Extra_material_id(int value) {
+        public static Extra_material_id from(EquipEnhanceTable row) {
+            return new Extra_material_id(row.getExtraMaterialId());
+        }
+    }
+
+    public record Extra_material_count(int value) {
+        public static Extra_material_count from(EquipEnhanceTable row) {
+            return new Extra_material_count(row.getExtraMaterialCount());
+        }
+    }
+
 }

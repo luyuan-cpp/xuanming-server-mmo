@@ -22,6 +22,12 @@ const ItemTable* GetEquipEnhanceMaterialIdRow(const EquipEnhanceTable& row);
 /// Resolve EquipEnhance.material_id -> Item row (by EquipEnhance id).
 const ItemTable* GetEquipEnhanceMaterialIdRow(uint32_t tableId);
 
+/// Resolve EquipEnhance.extra_material_id -> Item row.
+const ItemTable* GetEquipEnhanceExtraMaterialIdRow(const EquipEnhanceTable& row);
+
+/// Resolve EquipEnhance.extra_material_id -> Item row (by EquipEnhance id).
+const ItemTable* GetEquipEnhanceExtraMaterialIdRow(uint32_t tableId);
+
 // ---------------------------------------------------------------------------
 // Reverse FK (HasMany): find source rows by FK column value
 // 只碰本表的 manager,不需要任何目标表的类型。
@@ -29,3 +35,6 @@ const ItemTable* GetEquipEnhanceMaterialIdRow(uint32_t tableId);
 
 /// Reverse FK: find all EquipEnhance rows whose material_id == key.
 const std::vector<const EquipEnhanceTable*>& FindEquipEnhanceRowsByMaterialId(uint32_t key);
+
+/// Reverse FK: find all EquipEnhance rows whose extra_material_id == key.
+const std::vector<const EquipEnhanceTable*>& FindEquipEnhanceRowsByExtraMaterialId(uint32_t key);

@@ -7,6 +7,7 @@
 #include <limits>
 #include <set>
 #include <sstream>
+#include "localization/server_text_ids.h"
 #include "class_skill_rules.h"
 #include "equipment_battle_rules.h"
 #include "table/proto/skill_table.pb.h"
@@ -79,13 +80,41 @@ inline void Begin(const EquipmentEffects& equipment, SupportEffectSummary& outpu
             source->set_kind(4); source->set_item_id(artifact.item_id());
             source->set_name(artifact.name()); source->set_raw_bonus_bps(artifact.bonus_bps());
             source->set_conditional(true); source->set_effect_kind(shield ? 2 : 1);
-            std::ostringstream condition;
-            if (shield) condition << "主目标首个独立容量盾";
-            else condition << "主目标首段即时治疗且气血≤" << artifact.health_threshold_bps() / 100.0 << "%";
-            if (artifact.per_round_limit() > 0) condition << "；每回合" << artifact.per_round_limit() << "次";
-            if (artifact.battle_limit() > 0) condition << "；每场" << artifact.battle_limit() << "次";
-            condition << "；不计常驻总计";
-            source->set_reason(condition.str());
+            const bool hasPerRound = artifact.per_round_limit() > 0;
+            const bool hasBattleLimit = artifact.battle_limit() > 0;
+            const std::string perRoundStr = hasPerRound ? std::to_string(artifact.per_round_limit()) : std::string{};
+            const std::string battleLimitStr = hasBattleLimit ? std::to_string(artifact.battle_limit()) : std::string{};
+            if (shield) {
+                if (hasPerRound && hasBattleLimit) {
+                    source->set_reason(localization::Encode(
+                        localization::kServerSupportArtifactShieldBothFmt, {perRoundStr, battleLimitStr}));
+                } else if (hasPerRound) {
+                    source->set_reason(localization::Encode(
+                        localization::kServerSupportArtifactShieldRoundFmt, {perRoundStr}));
+                } else if (hasBattleLimit) {
+                    source->set_reason(localization::Encode(
+                        localization::kServerSupportArtifactShieldBattleFmt, {battleLimitStr}));
+                } else {
+                    source->set_reason(localization::Encode(localization::kServerSupportArtifactShieldBase));
+                }
+            } else {
+                std::ostringstream thresholdStream;
+                thresholdStream << (artifact.health_threshold_bps() / 100.0);
+                const std::string thresholdStr = thresholdStream.str();
+                if (hasPerRound && hasBattleLimit) {
+                    source->set_reason(localization::Encode(
+                        localization::kServerSupportArtifactHealBothFmt, {thresholdStr, perRoundStr, battleLimitStr}));
+                } else if (hasPerRound) {
+                    source->set_reason(localization::Encode(
+                        localization::kServerSupportArtifactHealRoundFmt, {thresholdStr, perRoundStr}));
+                } else if (hasBattleLimit) {
+                    source->set_reason(localization::Encode(
+                        localization::kServerSupportArtifactHealBattleFmt, {thresholdStr, battleLimitStr}));
+                } else {
+                    source->set_reason(localization::Encode(
+                        localization::kServerSupportArtifactHealBaseFmt, {thresholdStr}));
+                }
+            }
         }
     }
 }
@@ -121,9 +150,11 @@ inline bool FillPreview(const SkillTable& skill, const BuffTable& effect, uint32
     output.set_reference_value(Whole(ApplyBonus(base, bonus)));
     output.set_original_mana_cost(classskill::ManaCost(maxMana, skill.mana_percent()));
     output.set_mana_cost(equipbattle::DiscountMana(output.original_mana_cost(), manaReductionBps));
-    output.set_scope(kind == 2 ? "单目标初始容量；不含条件法宝，不读取缺血或减疗" :
-        kind == 3 ? "每次恢复的中立值；不含缺血封顶和目标增减疗，不含复活血量" :
-        "单目标中立治疗；不含缺血封顶、目标增减疗、残血条件和法宝");
+    output.set_scope(localization::Encode(kind == 2
+        ? localization::kServerSupportPreviewScopeShield
+        : kind == 3
+            ? localization::kServerSupportPreviewScopeHot
+            : localization::kServerSupportPreviewScopeHeal));
     return true;
 }
 } // namespace supportrules

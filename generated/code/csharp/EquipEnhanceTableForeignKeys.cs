@@ -32,12 +32,34 @@ namespace MmorpgClient.Table
             return GetMaterialIdRow(EquipEnhanceTableManager.Instance.FindById(tableId));
         }
 
+        /// <summary>Resolve EquipEnhance.extra_material_id → Item row, or null.</summary>
+        public static ItemTable GetExtraMaterialIdRow(EquipEnhanceTable row)
+        {
+            if (row == null)
+            {
+                return null;
+            }
+            return ItemTableManager.Instance.FindById(row.ExtraMaterialId);
+        }
+
+        /// <summary>Resolve EquipEnhance.extra_material_id → Item row, by EquipEnhance id.</summary>
+        public static ItemTable GetExtraMaterialIdRow(uint tableId)
+        {
+            return GetExtraMaterialIdRow(EquipEnhanceTableManager.Instance.FindById(tableId));
+        }
+
         // ---- Reverse FK (HasMany): find source rows by FK column value ----
 
         /// <summary>Reverse FK: all EquipEnhance rows whose material_id == key.</summary>
         public static IReadOnlyList<EquipEnhanceTable> FindRowsByMaterialId(uint key)
         {
             return EquipEnhanceTableManager.Instance.GetByMaterialId(key);
+        }
+
+        /// <summary>Reverse FK: all EquipEnhance rows whose extra_material_id == key.</summary>
+        public static IReadOnlyList<EquipEnhanceTable> FindRowsByExtraMaterialId(uint key)
+        {
+            return EquipEnhanceTableManager.Instance.GetByExtraMaterialId(key);
         }
     }
 }

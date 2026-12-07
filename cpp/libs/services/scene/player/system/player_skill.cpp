@@ -15,6 +15,7 @@
 #include "modules/currency/system/currency_system.h"
 #include "player/comp/player_frozen_comp.h"
 #include "player/comp/player_ownership_comp.h"  // PlayerTravelHandoffComp
+#include "localization/server_text_ids.h"
 #include "player/system/afk_pass.h"
 #include "player/system/client_request_ledger.h"
 #include "player/system/player_attribute.h"
@@ -23,6 +24,7 @@
 #include "player/system/player_lifecycle.h"
 #include "player/system/player_mutability.h"
 #include "player/system/player_season.h"
+#include "player/system/scheme_name_rules.h"
 #include "player/system/skill_loadout_rules.h"
 #include "services/battle/constants/turn_battle_constants.h"
 #include "services/battle/system/class_skill_rules.h"
@@ -1372,10 +1374,20 @@ void PlayerSkillSystem::SaveLoadout(entt::entity player, const SaveSkillLoadoutR
 	const bool classHasClassSkills = ClassHasClassSkills(classId);
 	const uint64_t nowSec = TimeSystem::NowSecondsUTC();
 
-	if (!request.name().empty() && !skillloadout::ValidateSchemeName(request.name()))
+	if (!request.name().empty())
 	{
-		finish(kSkillLoadoutNameInvalid);
-		return;
+		const auto nameRes = schemename::ValidateSchemeNameDetailed(
+			request.name(), schemename::GetNameFilter(), skillloadout::kMaxNameCodePoints);
+		if (nameRes == schemename::ValidateResult::kFilterUnavailable)
+		{
+			finish(kServiceUnavailable);
+			return;
+		}
+		if (nameRes != schemename::ValidateResult::kOk)
+		{
+			finish(kSkillLoadoutNameInvalid);
+			return;
+		}
 	}
 
 	std::vector<uint32_t> passiveIds(request.passive_skill_ids().begin(), request.passive_skill_ids().end());
@@ -1753,13 +1765,13 @@ bool PlayerSkillSystem::TrySwitchLinkedLoadout(entt::entity player, uint32_t sch
 	}
 	if (!tlsEcs.actorRegistry.valid(player) || !tlsEcs.actorRegistry.all_of<PlayerSkillListComp>(player))
 	{
-		notice = "联动战法方案暂不可用，本次仅完成装备切换";
+		notice = localization::Encode(localization::kServerLoadoutLinkedSkillUnavailable);
 		return false;
 	}
 	const uint32_t unlocked = UnlockedSchemesFor(player, TimeSystem::NowSecondsUTC());
 	if (!skillloadout::ValidSchemeId(schemeId, unlocked))
 	{
-		notice = "联动战法方案未解锁，本次仅完成装备切换";
+		notice = localization::Encode(localization::kServerLoadoutLinkedSkillLocked);
 		return false;
 	}
 	auto &list = tlsEcs.actorRegistry.get<PlayerSkillListComp>(player);

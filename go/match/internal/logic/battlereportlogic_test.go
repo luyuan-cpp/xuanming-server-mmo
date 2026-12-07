@@ -28,7 +28,7 @@ func TestListBattleReportsRejectsMissingOrUnboundSession(t *testing.T) {
 			})
 			require.NoError(t, err)
 			require.Equal(t, constants.ErrInternal, resp.GetErrorMessage().GetId())
-			require.Equal(t, missingIdentityParameters, resp.GetErrorMessage().GetParameters())
+			require.Empty(t, resp.GetErrorMessage().GetParameters())
 			require.Empty(t, resp.GetReports())
 		})
 	}
@@ -50,7 +50,7 @@ func TestGetBattleReportRejectsMissingOrUnboundSession(t *testing.T) {
 			})
 			require.NoError(t, err)
 			require.Equal(t, constants.ErrInternal, resp.GetErrorMessage().GetId())
-			require.Equal(t, missingIdentityParameters, resp.GetErrorMessage().GetParameters())
+			require.Empty(t, resp.GetErrorMessage().GetParameters())
 			require.Nil(t, resp.GetReplay())
 		})
 	}

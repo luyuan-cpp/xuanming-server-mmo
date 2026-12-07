@@ -7,6 +7,7 @@
 
 #include "muduo/base/Logging.h"
 #include "thread_context/ecs_context.h"
+#include "localization/server_text_ids.h"
 #include "modules/bag/bag_service.h"
 #include "modules/bag/comp/player_bags_comp.h"
 #include "modules/condition/condition_util.h"
@@ -67,7 +68,7 @@ void FillMission(entt::entity player, uint64_t nowMs, uint32_t missionId, uint32
     out.set_can_accept(false);
     out.set_can_claim(false);
     if (row == nullptr) {
-        out.set_unavailable_reason("任务配置暂不可用");
+        out.set_unavailable_reason(localization::Encode(localization::kServerMissionConfigUnavailable));
         return;
     }
     const auto accept = PlayerMissionSystem::CheckAccept(player, scope, missionId, nowMs);
@@ -75,18 +76,18 @@ void FillMission(entt::entity player, uint64_t nowMs, uint32_t missionId, uint32
     out.set_can_accept(out.status() == PLAYER_MISSION_NOT_ACCEPTED && accept == kSuccess);
     out.set_can_claim(out.status() == PLAYER_MISSION_CLAIMABLE && claim == kSuccess);
     if (!out.can_accept() && !out.can_claim()) {
-        if (out.status() == PLAYER_MISSION_ACTIVE) out.set_unavailable_reason("完成任务目标后领取奖励");
-        else if (out.status() == PLAYER_MISSION_COMPLETED) out.set_unavailable_reason("任务已完成");
-        else if (out.status() == PLAYER_MISSION_FAILED) out.set_unavailable_reason("任务已失效");
-        else if (out.status() == PLAYER_MISSION_CLAIMABLE) out.set_unavailable_reason("当前状态暂不可领奖，请稍后重试");
-        else if (accept == kMissionTypeAlreadyExists) out.set_unavailable_reason("请先完成同类型任务");
+        if (out.status() == PLAYER_MISSION_ACTIVE) out.set_unavailable_reason(localization::Encode(localization::kServerMissionCompleteToClaim));
+        else if (out.status() == PLAYER_MISSION_COMPLETED) out.set_unavailable_reason(localization::Encode(localization::kServerMissionCompleted));
+        else if (out.status() == PLAYER_MISSION_FAILED) out.set_unavailable_reason(localization::Encode(localization::kServerMissionFailed));
+        else if (out.status() == PLAYER_MISSION_CLAIMABLE) out.set_unavailable_reason(localization::Encode(localization::kServerMissionCannotClaimNow));
+        else if (accept == kMissionTypeAlreadyExists) out.set_unavailable_reason(localization::Encode(localization::kServerMissionSameTypeActive));
         else if (row->mission_type() == 2) {
             PlayerActivityInfo schedule;
             PlayerActivityScheduleSystem::BuildInfo(missionId, nowMs, schedule);
             out.set_unavailable_reason(schedule.unavailable_reason());
         }
-        else if (accept == kServiceUnavailable) out.set_unavailable_reason("任务所需玩法暂未开放");
-        else out.set_unavailable_reason("当前条件下暂不可接取");
+        else if (accept == kServiceUnavailable) out.set_unavailable_reason(localization::Encode(localization::kServerMissionFeatureNotOpen));
+        else out.set_unavailable_reason(localization::Encode(localization::kServerMissionCannotAccept));
     }
     out.set_mission_type(row->mission_type());
     out.set_mission_sub_type(row->mission_sub_type());
@@ -164,14 +165,31 @@ uint32_t PlayerBagSystem::BuildSnapshot(entt::entity player, uint32_t bagType, B
         // 名称 / 描述 / 图标 / 佩戴要求 / 属性行(BagItemInfo 6–13 号字段)。客户端不加载配表,
         // 装备 tooltip 上的每一个字都来自这里;上限按当前表现查,所以改表后下一次开包就生效。
         PlayerEquipSystem::FillItemDisplay(item, *info);
-        if (info->has_enhance_next() && info->enhance_next().material_config_id() != 0 &&
-            info->enhance_next().material_count() > 0) {
-            const uint32_t matId = info->enhance_next().material_config_id();
-            const uint32_t matCount = info->enhance_next().material_count();
-            const uint64_t tradableAvail = BagService::RemovableTradableCount(player, bags->bags[kInventory], matId);
-            const uint64_t totalAvail = BagService::RemovableCount(player, bags->bags[kInventory], matId);
-            info->mutable_enhance_next()->set_tradable_material_available(tradableAvail);
-            if (!item.bound() && tradableAvail < matCount && totalAvail >= matCount) {
+        if (info->has_enhance_next()) {
+            const auto& next = info->enhance_next();
+            const bool hasPrimary = next.material_config_id() != 0 && next.material_count() > 0;
+            const bool hasExtra = next.extra_material_config_id() != 0 && next.extra_material_count() > 0;
+            bool hasEnoughTotal = true;
+            bool needsBound = false;
+            if (hasPrimary) {
+                const uint64_t tradableAvail =
+                    BagService::RemovableTradableCount(player, bags->bags[kInventory], next.material_config_id());
+                const uint64_t totalAvail =
+                    BagService::RemovableCount(player, bags->bags[kInventory], next.material_config_id());
+                info->mutable_enhance_next()->set_tradable_material_available(tradableAvail);
+                if (totalAvail < next.material_count()) hasEnoughTotal = false;
+                if (tradableAvail < next.material_count()) needsBound = true;
+            }
+            if (hasExtra) {
+                const uint64_t extraTradableAvail =
+                    BagService::RemovableTradableCount(player, bags->bags[kInventory], next.extra_material_config_id());
+                const uint64_t extraTotalAvail =
+                    BagService::RemovableCount(player, bags->bags[kInventory], next.extra_material_config_id());
+                info->mutable_enhance_next()->set_tradable_extra_material_available(extraTradableAvail);
+                if (extraTotalAvail < next.extra_material_count()) hasEnoughTotal = false;
+                if (extraTradableAvail < next.extra_material_count()) needsBound = true;
+            }
+            if (!item.bound() && (hasPrimary || hasExtra) && hasEnoughTotal && needsBound) {
                 info->mutable_enhance_next()->set_will_bind_on_enhance(true);
             }
         }
@@ -429,9 +447,9 @@ uint32_t PlayerActivityReadSystem::BuildList(entt::entity player, uint64_t serve
         info->set_completion_count_known(missions != nullptr);
         info->set_completed_count(missions != nullptr && missions->IsComplete(row.id()) ? 1 : 0);
         info->set_completion_limit(1);
-        info->set_completion_period("每角色一次");
+        info->set_completion_period(localization::Encode(localization::kServerActivityPeriodOncePerChar));
         if (const auto rewardResult = PlayerActivitySystem::FillRewardDisplay(row.reward_id(), *info); rewardResult != kSuccess) {
-            info->set_unavailable_reason("活动奖励配置异常，暂不可参与");
+            info->set_unavailable_reason(localization::Encode(localization::kServerActivityRewardConfigInvalid));
             info->set_can_participate(false);
             continue;
         }
@@ -440,10 +458,10 @@ uint32_t PlayerActivityReadSystem::BuildList(entt::entity player, uint64_t serve
         info->set_can_participate(info->status() == PLAYER_ACTIVITY_OPEN && acceptance == kSuccess);
         if (info->status() == PLAYER_ACTIVITY_OPEN && !info->can_participate()) {
             if (acceptance == kMissionIdRepeated || acceptance == kMissionAlreadyCompleted)
-                info->set_unavailable_reason("请在任务页查看活动进度");
+                info->set_unavailable_reason(localization::Encode(localization::kServerActivityCheckMissionPage));
             else if (acceptance == kMissionTypeAlreadyExists)
-                info->set_unavailable_reason("请先完成同类型活动任务");
-            else info->set_unavailable_reason("活动所需玩法或当前状态暂不满足参与条件");
+                info->set_unavailable_reason(localization::Encode(localization::kServerActivityFinishSameTypeMission));
+            else info->set_unavailable_reason(localization::Encode(localization::kServerActivityConditionNotMet));
         }
     }
     PlayerFestivalBeastSystem::AppendActivityCatalogEntry(player, serverTimeMs, out);

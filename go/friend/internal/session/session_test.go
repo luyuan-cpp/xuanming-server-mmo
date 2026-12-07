@@ -31,11 +31,12 @@ func TestClientSessionCarriesAuthoritativePlayerID(t *testing.T) {
 }
 
 // 客户端能调哪些 friend 方法由生成的客户端方法集合决定(与 gate 上行白名单同源),新增 RPC 必须在 proto 上表态:
-// ClientPlayerFriend 的方法除 S2C 推送 NotifyFriendEvent 外全部可调;推送与 RoleFenceParticipant 全部不可调。
-// 漏标 CLIENT_RPC_PUSH 的推送 = 伪造事件的入口,只有遍历 ServiceDesc 才发现得了。
+// ClientPlayerFriend 的方法除 S2C 推送 NotifyFriendEvent 与服务端内部方法 BatchCheckSocialRelations 外全部可调;
+// 推送、服务端内部方法与 RoleFenceParticipant 全部不可调。漏标 CLIENT_RPC_PUSH / CLIENT_RPC_SERVER_ONLY 会打开客户端入口。
 func TestGeneratedClientSetMatchesFriendServiceDescriptor(t *testing.T) {
 	desc := friendpb.ClientPlayerFriend_ServiceDesc
 	sawPush := false
+	sawServerOnly := false
 	for _, method := range desc.Methods {
 		fullMethod := "/" + desc.ServiceName + "/" + method.MethodName
 		if strings.HasPrefix(method.MethodName, "Notify") {
@@ -43,10 +44,17 @@ func TestGeneratedClientSetMatchesFriendServiceDescriptor(t *testing.T) {
 			assert.False(t, clientrpc.Callable(fullMethod), "%s 是 S2C 推送,客户端不得发起", fullMethod)
 			continue
 		}
+		if method.MethodName == "BatchCheckSocialRelations" {
+			sawServerOnly = true
+			assert.False(t, clientrpc.Callable(fullMethod), "%s 是服务端内部方法(CLIENT_RPC_SERVER_ONLY),客户端不得发起", fullMethod)
+			continue
+		}
 		assert.True(t, clientrpc.Callable(fullMethod), "%s 是客户端协议方法,必须在生成的客户端方法集合里", fullMethod)
 	}
 	assert.True(t, sawPush, "NotifyFriendEvent 应在 ClientPlayerFriend 的 ServiceDesc 上")
+	assert.True(t, sawServerOnly, "BatchCheckSocialRelations 应在 ClientPlayerFriend 的 ServiceDesc 上")
 	assert.False(t, clientrpc.Callable(friendpb.ClientPlayerFriend_NotifyFriendEvent_FullMethodName))
+	assert.False(t, clientrpc.Callable(friendpb.ClientPlayerFriend_BatchCheckSocialRelations_FullMethodName))
 
 	fence := rfpb.RoleFenceParticipant_ServiceDesc
 	for _, method := range fence.Methods {

@@ -558,23 +558,28 @@ func (x *EquipGemSocketInfo) GetName() string {
 
 // 下一次强化的预览(客户端零配表)。金币 / 材料成败都扣。
 type EquipEnhancePreview struct {
-	state                     protoimpl.MessageState `protogen:"open.v1"`
-	NextLevel                 uint32                 `protobuf:"varint,1,opt,name=next_level,json=nextLevel,proto3" json:"next_level,omitempty"`       // 强化成功后的等级(= 当前等级 + 1)
-	SuccessRate               uint32                 `protobuf:"varint,2,opt,name=success_rate,json=successRate,proto3" json:"success_rate,omitempty"` // 万分比
-	CostGold                  uint64                 `protobuf:"varint,3,opt,name=cost_gold,json=costGold,proto3" json:"cost_gold,omitempty"`
-	MaterialConfigId          uint32                 `protobuf:"varint,4,opt,name=material_config_id,json=materialConfigId,proto3" json:"material_config_id,omitempty"` // 0 = 不要材料
-	MaterialName              string                 `protobuf:"bytes,5,opt,name=material_name,json=materialName,proto3" json:"material_name,omitempty"`                // 材料的 Item 行查不到时为空
-	MaterialCount             uint32                 `protobuf:"varint,6,opt,name=material_count,json=materialCount,proto3" json:"material_count,omitempty"`
-	BonusPermyriad            uint32                 `protobuf:"varint,7,opt,name=bonus_permyriad,json=bonusPermyriad,proto3" json:"bonus_permyriad,omitempty"` // 升到 next_level 后基础属性的总加成(万分比)
-	FailLevelLoss             uint32                 `protobuf:"varint,8,opt,name=fail_level_loss,json=failLevelLoss,proto3" json:"fail_level_loss,omitempty"`  // 失败时掉几级,0 = 不掉
-	MaterialIconKey           string                 `protobuf:"bytes,9,opt,name=material_icon_key,json=materialIconKey,proto3" json:"material_icon_key,omitempty"`
-	PityLimit                 uint32                 `protobuf:"varint,10,opt,name=pity_limit,json=pityLimit,proto3" json:"pity_limit,omitempty"`                                                   // 保底必成上限次数（0 = 无保底；>0 时满 pity_limit 次必成，客户端须精确公示）
-	CurrentPityCount          uint32                 `protobuf:"varint,11,opt,name=current_pity_count,json=currentPityCount,proto3" json:"current_pity_count,omitempty"`                            // 当前已累计失败次数（0..pity_limit-1）
-	PityGuaranteedNext        bool                   `protobuf:"varint,12,opt,name=pity_guaranteed_next,json=pityGuaranteedNext,proto3" json:"pity_guaranteed_next,omitempty"`                      // true = 本次点击已达保底（100% 必成）
-	WillBindOnEnhance         bool                   `protobuf:"varint,13,opt,name=will_bind_on_enhance,json=willBindOnEnhance,proto3" json:"will_bind_on_enhance,omitempty"`                       // true = 当前装备可交易但可交易强化石不足，需长按确认混用绑定石（强化后装备转为绑定）
-	TradableMaterialAvailable uint64                 `protobuf:"varint,14,opt,name=tradable_material_available,json=tradableMaterialAvailable,proto3" json:"tradable_material_available,omitempty"` // 当前背包中可用的可交易强化石数量（不含战斗预留）
-	unknownFields             protoimpl.UnknownFields
-	sizeCache                 protoimpl.SizeCache
+	state                          protoimpl.MessageState `protogen:"open.v1"`
+	NextLevel                      uint32                 `protobuf:"varint,1,opt,name=next_level,json=nextLevel,proto3" json:"next_level,omitempty"`       // 强化成功后的等级(= 当前等级 + 1)
+	SuccessRate                    uint32                 `protobuf:"varint,2,opt,name=success_rate,json=successRate,proto3" json:"success_rate,omitempty"` // 万分比
+	CostGold                       uint64                 `protobuf:"varint,3,opt,name=cost_gold,json=costGold,proto3" json:"cost_gold,omitempty"`
+	MaterialConfigId               uint32                 `protobuf:"varint,4,opt,name=material_config_id,json=materialConfigId,proto3" json:"material_config_id,omitempty"` // 0 = 不要材料
+	MaterialName                   string                 `protobuf:"bytes,5,opt,name=material_name,json=materialName,proto3" json:"material_name,omitempty"`                // 材料的 Item 行查不到时为空
+	MaterialCount                  uint32                 `protobuf:"varint,6,opt,name=material_count,json=materialCount,proto3" json:"material_count,omitempty"`
+	BonusPermyriad                 uint32                 `protobuf:"varint,7,opt,name=bonus_permyriad,json=bonusPermyriad,proto3" json:"bonus_permyriad,omitempty"` // 升到 next_level 后基础属性的总加成(万分比)
+	FailLevelLoss                  uint32                 `protobuf:"varint,8,opt,name=fail_level_loss,json=failLevelLoss,proto3" json:"fail_level_loss,omitempty"`  // 失败时掉几级,0 = 不掉
+	MaterialIconKey                string                 `protobuf:"bytes,9,opt,name=material_icon_key,json=materialIconKey,proto3" json:"material_icon_key,omitempty"`
+	PityLimit                      uint32                 `protobuf:"varint,10,opt,name=pity_limit,json=pityLimit,proto3" json:"pity_limit,omitempty"`                                                                    // 保底必成上限次数（0 = 无保底；>0 时满 pity_limit 次必成，客户端须精确公示）
+	CurrentPityCount               uint32                 `protobuf:"varint,11,opt,name=current_pity_count,json=currentPityCount,proto3" json:"current_pity_count,omitempty"`                                             // 当前已累计失败次数（0..pity_limit-1）
+	PityGuaranteedNext             bool                   `protobuf:"varint,12,opt,name=pity_guaranteed_next,json=pityGuaranteedNext,proto3" json:"pity_guaranteed_next,omitempty"`                                       // true = 本次点击已达保底（100% 必成）
+	WillBindOnEnhance              bool                   `protobuf:"varint,13,opt,name=will_bind_on_enhance,json=willBindOnEnhance,proto3" json:"will_bind_on_enhance,omitempty"`                                        // true = 当前装备可交易但存在需消耗绑定材料（如绑定百炼石或永久绑定天工淬灵符），需长按确认混用并转为绑定
+	TradableMaterialAvailable      uint64                 `protobuf:"varint,14,opt,name=tradable_material_available,json=tradableMaterialAvailable,proto3" json:"tradable_material_available,omitempty"`                  // 当前背包中可用的可交易主强化材料数量（不含战斗预留）
+	ExtraMaterialConfigId          uint32                 `protobuf:"varint,15,opt,name=extra_material_config_id,json=extraMaterialConfigId,proto3" json:"extra_material_config_id,omitempty"`                            // 0 = 无需第二配套材料；+11..+15 官方 7:3 双轨为 3421 天工淬灵符
+	ExtraMaterialName              string                 `protobuf:"bytes,16,opt,name=extra_material_name,json=extraMaterialName,proto3" json:"extra_material_name,omitempty"`                                           // 第二配套材料名（查不到为空）
+	ExtraMaterialCount             uint32                 `protobuf:"varint,17,opt,name=extra_material_count,json=extraMaterialCount,proto3" json:"extra_material_count,omitempty"`                                       // 第二配套材料单次消耗数量（成败都扣）
+	ExtraMaterialIconKey           string                 `protobuf:"bytes,18,opt,name=extra_material_icon_key,json=extraMaterialIconKey,proto3" json:"extra_material_icon_key,omitempty"`                                // 第二配套材料图标
+	TradableExtraMaterialAvailable uint64                 `protobuf:"varint,19,opt,name=tradable_extra_material_available,json=tradableExtraMaterialAvailable,proto3" json:"tradable_extra_material_available,omitempty"` // 当前背包中可用的可交易第二配套材料数量（永久绑定道具恒为 0）
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
 }
 
 func (x *EquipEnhancePreview) Reset() {
@@ -701,6 +706,41 @@ func (x *EquipEnhancePreview) GetWillBindOnEnhance() bool {
 func (x *EquipEnhancePreview) GetTradableMaterialAvailable() uint64 {
 	if x != nil {
 		return x.TradableMaterialAvailable
+	}
+	return 0
+}
+
+func (x *EquipEnhancePreview) GetExtraMaterialConfigId() uint32 {
+	if x != nil {
+		return x.ExtraMaterialConfigId
+	}
+	return 0
+}
+
+func (x *EquipEnhancePreview) GetExtraMaterialName() string {
+	if x != nil {
+		return x.ExtraMaterialName
+	}
+	return ""
+}
+
+func (x *EquipEnhancePreview) GetExtraMaterialCount() uint32 {
+	if x != nil {
+		return x.ExtraMaterialCount
+	}
+	return 0
+}
+
+func (x *EquipEnhancePreview) GetExtraMaterialIconKey() string {
+	if x != nil {
+		return x.ExtraMaterialIconKey
+	}
+	return ""
+}
+
+func (x *EquipEnhancePreview) GetTradableExtraMaterialAvailable() uint64 {
+	if x != nil {
+		return x.TradableExtraMaterialAvailable
 	}
 	return 0
 }
@@ -3973,11 +4013,12 @@ type EquipmentMaterialRewardSnapshot struct {
 	TradableLifetimeLimit  uint32                  `protobuf:"varint,16,opt,name=tradable_lifetime_limit,json=tradableLifetimeLimit,proto3" json:"tradable_lifetime_limit,omitempty"`    // 阶段一可交易上限（60）
 	AvailableTradableUnits uint64                  `protobuf:"varint,17,opt,name=available_tradable_units,json=availableTradableUnits,proto3" json:"available_tradable_units,omitempty"` // 当前未领总余额中可交易子集
 	BatchTradableUnits     uint32                  `protobuf:"varint,18,opt,name=batch_tradable_units,json=batchTradableUnits,proto3" json:"batch_tradable_units,omitempty"`             // 本次可领批次中包含的可交易份数（优先分给打造的份数，余数分给强化石）
-	WeeklyPhaseActive      bool                    `protobuf:"varint,19,opt,name=weekly_phase_active,json=weeklyPhaseActive,proto3" json:"weekly_phase_active,omitempty"`                // true = 已满 660 进入阶段二（+11 顶格周平滑精进期，每周 100 绑定）
+	WeeklyPhaseActive      bool                    `protobuf:"varint,19,opt,name=weekly_phase_active,json=weeklyPhaseActive,proto3" json:"weekly_phase_active,omitempty"`                // true = 已满 660 进入阶段二（+11..+15 周平滑精进蓄水池，每周 +150 滚存至 600）
 	WeekStartsAtMs         uint64                  `protobuf:"varint,20,opt,name=week_starts_at_ms,json=weekStartsAtMs,proto3" json:"week_starts_at_ms,omitempty"`                       // 阶段二当前游戏周起点（UTC+8 周一 05:00）
 	NextWeekResetAtMs      uint64                  `protobuf:"varint,21,opt,name=next_week_reset_at_ms,json=nextWeekResetAtMs,proto3" json:"next_week_reset_at_ms,omitempty"`            // 阶段二下次周重置时刻
-	EarnedThisWeek         uint32                  `protobuf:"varint,22,opt,name=earned_this_week,json=earnedThisWeek,proto3" json:"earned_this_week,omitempty"`                         // 阶段二本周已获绑定份数
-	WeeklyLimit            uint32                  `protobuf:"varint,23,opt,name=weekly_limit,json=weeklyLimit,proto3" json:"weekly_limit,omitempty"`                                    // 阶段二每周上限（100）
+	EarnedThisWeek         uint32                  `protobuf:"varint,22,opt,name=earned_this_week,json=earnedThisWeek,proto3" json:"earned_this_week,omitempty"`                         // 阶段二本周已获份数
+	WeeklyLimit            uint32                  `protobuf:"varint,23,opt,name=weekly_limit,json=weeklyLimit,proto3" json:"weekly_limit,omitempty"`                                    // 阶段二当前生效滚存蓄水池上限（150..600）
+	RefineTalisman         *EquipmentCraftMaterial `protobuf:"bytes,24,opt,name=refine_talisman,json=refineTalisman,proto3" json:"refine_talisman,omitempty"`                            // 阶段二可选第三项：3421 天工淬灵符（永久绑定，与百炼石 3:7 配套）
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
@@ -4173,6 +4214,13 @@ func (x *EquipmentMaterialRewardSnapshot) GetWeeklyLimit() uint32 {
 	return 0
 }
 
+func (x *EquipmentMaterialRewardSnapshot) GetRefineTalisman() *EquipmentCraftMaterial {
+	if x != nil {
+		return x.RefineTalisman
+	}
+	return nil
+}
+
 type GetEquipmentMaterialRewardRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -4268,6 +4316,7 @@ type ClaimEquipmentMaterialRewardRequest struct {
 	ExpectedRevision      uint64                 `protobuf:"varint,2,opt,name=expected_revision,json=expectedRevision,proto3" json:"expected_revision,omitempty"`
 	CraftingMaterialCount uint32                 `protobuf:"varint,3,opt,name=crafting_material_count,json=craftingMaterialCount,proto3" json:"crafting_material_count,omitempty"`
 	EnhancementStoneCount uint32                 `protobuf:"varint,4,opt,name=enhancement_stone_count,json=enhancementStoneCount,proto3" json:"enhancement_stone_count,omitempty"`
+	RefineTalismanCount   uint32                 `protobuf:"varint,5,opt,name=refine_talisman_count,json=refineTalismanCount,proto3" json:"refine_talisman_count,omitempty"` // 阶段二自选领取的永久绑定天工淬灵符（3421）份数；阶段一必须为 0。
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
@@ -4326,6 +4375,13 @@ func (x *ClaimEquipmentMaterialRewardRequest) GetCraftingMaterialCount() uint32 
 func (x *ClaimEquipmentMaterialRewardRequest) GetEnhancementStoneCount() uint32 {
 	if x != nil {
 		return x.EnhancementStoneCount
+	}
+	return 0
+}
+
+func (x *ClaimEquipmentMaterialRewardRequest) GetRefineTalismanCount() uint32 {
+	if x != nil {
+		return x.RefineTalismanCount
 	}
 	return 0
 }
@@ -5817,7 +5873,7 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\fgem_icon_key\x18\x05 \x01(\tR\n" +
 	"gemIconKey\x12&\n" +
 	"\x04attr\x18\x06 \x01(\v2\x12.EquipAttrLineInfoR\x04attr\x12\x12\n" +
-	"\x04name\x18\a \x01(\tR\x04name\"\xdb\x04\n" +
+	"\x04name\x18\a \x01(\tR\x04name\"\xf8\x06\n" +
 	"\x13EquipEnhancePreview\x12\x1d\n" +
 	"\n" +
 	"next_level\x18\x01 \x01(\rR\tnextLevel\x12!\n" +
@@ -5835,7 +5891,12 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\x12current_pity_count\x18\v \x01(\rR\x10currentPityCount\x120\n" +
 	"\x14pity_guaranteed_next\x18\f \x01(\bR\x12pityGuaranteedNext\x12/\n" +
 	"\x14will_bind_on_enhance\x18\r \x01(\bR\x11willBindOnEnhance\x12>\n" +
-	"\x1btradable_material_available\x18\x0e \x01(\x04R\x19tradableMaterialAvailable\"\x88\x02\n" +
+	"\x1btradable_material_available\x18\x0e \x01(\x04R\x19tradableMaterialAvailable\x127\n" +
+	"\x18extra_material_config_id\x18\x0f \x01(\rR\x15extraMaterialConfigId\x12.\n" +
+	"\x13extra_material_name\x18\x10 \x01(\tR\x11extraMaterialName\x120\n" +
+	"\x14extra_material_count\x18\x11 \x01(\rR\x12extraMaterialCount\x125\n" +
+	"\x17extra_material_icon_key\x18\x12 \x01(\tR\x14extraMaterialIconKey\x12I\n" +
+	"!tradable_extra_material_available\x18\x13 \x01(\x04R\x1etradableExtraMaterialAvailable\"\x88\x02\n" +
 	"\x13SealedSkillBookInfo\x12$\n" +
 	"\x0eskill_table_id\x18\x01 \x01(\rR\fskillTableId\x12\x1d\n" +
 	"\n" +
@@ -6130,7 +6191,7 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\aOutcome\x12\v\n" +
 	"\aUNKNOWN\x10\x00\x12\f\n" +
 	"\bREJECTED\x10\x01\x12\v\n" +
-	"\aAPPLIED\x10\x02\"\x95\b\n" +
+	"\aAPPLIED\x10\x02\"\xd7\b\n" +
 	"\x1fEquipmentMaterialRewardSnapshot\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12-\n" +
 	"\x12unavailable_reason\x18\x02 \x01(\tR\x11unavailableReason\x12'\n" +
@@ -6157,16 +6218,18 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\x11week_starts_at_ms\x18\x14 \x01(\x04R\x0eweekStartsAtMs\x120\n" +
 	"\x15next_week_reset_at_ms\x18\x15 \x01(\x04R\x11nextWeekResetAtMs\x12(\n" +
 	"\x10earned_this_week\x18\x16 \x01(\rR\x0eearnedThisWeek\x12!\n" +
-	"\fweekly_limit\x18\x17 \x01(\rR\vweeklyLimit\"#\n" +
+	"\fweekly_limit\x18\x17 \x01(\rR\vweeklyLimit\x12@\n" +
+	"\x0frefine_talisman\x18\x18 \x01(\v2\x17.EquipmentCraftMaterialR\x0erefineTalisman\"#\n" +
 	"!GetEquipmentMaterialRewardRequest\"\x98\x01\n" +
 	"\"GetEquipmentMaterialRewardResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12<\n" +
-	"\bsnapshot\x18\x02 \x01(\v2 .EquipmentMaterialRewardSnapshotR\bsnapshot\"\xee\x01\n" +
+	"\bsnapshot\x18\x02 \x01(\v2 .EquipmentMaterialRewardSnapshotR\bsnapshot\"\xa2\x02\n" +
 	"#ClaimEquipmentMaterialRewardRequest\x12*\n" +
 	"\x11client_request_id\x18\x01 \x01(\x04R\x0fclientRequestId\x12+\n" +
 	"\x11expected_revision\x18\x02 \x01(\x04R\x10expectedRevision\x126\n" +
 	"\x17crafting_material_count\x18\x03 \x01(\rR\x15craftingMaterialCount\x126\n" +
-	"\x17enhancement_stone_count\x18\x04 \x01(\rR\x15enhancementStoneCount\"\xe8\x03\n" +
+	"\x17enhancement_stone_count\x18\x04 \x01(\rR\x15enhancementStoneCount\x122\n" +
+	"\x15refine_talisman_count\x18\x05 \x01(\rR\x13refineTalismanCount\"\xe8\x03\n" +
 	"$ClaimEquipmentMaterialRewardResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12*\n" +
 	"\x11client_request_id\x18\x02 \x01(\x04R\x0fclientRequestId\x12G\n" +
@@ -6493,78 +6556,79 @@ var file_proto_scene_player_bag_proto_depIdxs = []int32{
 	39,  // 60: CommitEquipmentCraftResponse.polish_steps:type_name -> PolishStepTrace
 	40,  // 61: EquipmentMaterialRewardSnapshot.crafting_material:type_name -> EquipmentCraftMaterial
 	40,  // 62: EquipmentMaterialRewardSnapshot.enhancement_stone:type_name -> EquipmentCraftMaterial
-	70,  // 63: GetEquipmentMaterialRewardResponse.error_message:type_name -> TipInfoMessage
-	49,  // 64: GetEquipmentMaterialRewardResponse.snapshot:type_name -> EquipmentMaterialRewardSnapshot
-	70,  // 65: ClaimEquipmentMaterialRewardResponse.error_message:type_name -> TipInfoMessage
-	3,   // 66: ClaimEquipmentMaterialRewardResponse.outcome:type_name -> ClaimEquipmentMaterialRewardResponse.Outcome
-	14,  // 67: ClaimEquipmentMaterialRewardResponse.bag:type_name -> BagInfo
-	49,  // 68: ClaimEquipmentMaterialRewardResponse.snapshot:type_name -> EquipmentMaterialRewardSnapshot
-	0,   // 69: EquipLoadoutSlotView.status:type_name -> EquipLoadoutSlotStatus
-	10,  // 70: EquipLoadoutSlotView.item:type_name -> BagItemInfo
-	54,  // 71: EquipLoadoutSchemeInfo.slots:type_name -> EquipLoadoutSlotView
-	55,  // 72: EquipLoadoutSnapshot.schemes:type_name -> EquipLoadoutSchemeInfo
-	56,  // 73: EquipLoadoutSnapshot.skill_schemes:type_name -> EquipLoadoutLinkedOption
-	56,  // 74: EquipLoadoutSnapshot.attribute_schemes:type_name -> EquipLoadoutLinkedOption
-	57,  // 75: EquipLoadoutSnapshot.pets:type_name -> EquipLoadoutLinkedPetOption
-	56,  // 76: EquipLoadoutSnapshot.formations:type_name -> EquipLoadoutLinkedOption
-	70,  // 77: GetEquipLoadoutsResponse.error_message:type_name -> TipInfoMessage
-	58,  // 78: GetEquipLoadoutsResponse.snapshot:type_name -> EquipLoadoutSnapshot
-	71,  // 79: SaveEquipLoadoutRequest.slots:type_name -> EquipLoadoutSlotBinding
-	70,  // 80: SaveEquipLoadoutResponse.error_message:type_name -> TipInfoMessage
-	58,  // 81: SaveEquipLoadoutResponse.snapshot:type_name -> EquipLoadoutSnapshot
-	70,  // 82: SwitchEquipLoadoutResponse.error_message:type_name -> TipInfoMessage
-	14,  // 83: SwitchEquipLoadoutResponse.bag:type_name -> BagInfo
-	14,  // 84: SwitchEquipLoadoutResponse.equipment:type_name -> BagInfo
-	58,  // 85: SwitchEquipLoadoutResponse.snapshot:type_name -> EquipLoadoutSnapshot
-	70,  // 86: UnlockEquipLoadoutResponse.error_message:type_name -> TipInfoMessage
-	4,   // 87: UnlockEquipLoadoutResponse.outcome:type_name -> UnlockEquipLoadoutResponse.Outcome
-	14,  // 88: UnlockEquipLoadoutResponse.bag:type_name -> BagInfo
-	58,  // 89: UnlockEquipLoadoutResponse.snapshot:type_name -> EquipLoadoutSnapshot
-	70,  // 90: ExpandBagCapacityResponse.error_message:type_name -> TipInfoMessage
-	14,  // 91: ExpandBagCapacityResponse.bag:type_name -> BagInfo
-	15,  // 92: SceneBagClientPlayer.GetBag:input_type -> GetBagRequest
-	17,  // 93: SceneBagClientPlayer.SortBag:input_type -> SortBagRequest
-	19,  // 94: SceneBagClientPlayer.EquipItem:input_type -> EquipItemRequest
-	21,  // 95: SceneBagClientPlayer.UnequipItem:input_type -> UnequipItemRequest
-	23,  // 96: SceneBagClientPlayer.GmGrantItem:input_type -> GmGrantItemRequest
-	25,  // 97: SceneBagClientPlayer.EnhanceEquip:input_type -> EnhanceEquipRequest
-	27,  // 98: SceneBagClientPlayer.InlayGem:input_type -> InlayGemRequest
-	29,  // 99: SceneBagClientPlayer.RemoveGem:input_type -> RemoveGemRequest
-	31,  // 100: SceneBagClientPlayer.RetrieveTemporaryItems:input_type -> RetrieveTemporaryItemsRequest
-	42,  // 101: SceneBagClientPlayer.GetEquipmentCraftRules:input_type -> GetEquipmentCraftRulesRequest
-	45,  // 102: SceneBagClientPlayer.PreviewEquipmentCraft:input_type -> PreviewEquipmentCraftRequest
-	47,  // 103: SceneBagClientPlayer.CommitEquipmentCraft:input_type -> CommitEquipmentCraftRequest
-	50,  // 104: SceneBagClientPlayer.GetEquipmentMaterialReward:input_type -> GetEquipmentMaterialRewardRequest
-	52,  // 105: SceneBagClientPlayer.ClaimEquipmentMaterialReward:input_type -> ClaimEquipmentMaterialRewardRequest
-	59,  // 106: SceneBagClientPlayer.GetEquipLoadouts:input_type -> GetEquipLoadoutsRequest
-	61,  // 107: SceneBagClientPlayer.SaveEquipLoadout:input_type -> SaveEquipLoadoutRequest
-	63,  // 108: SceneBagClientPlayer.SwitchEquipLoadout:input_type -> SwitchEquipLoadoutRequest
-	65,  // 109: SceneBagClientPlayer.UnlockEquipLoadout:input_type -> UnlockEquipLoadoutRequest
-	67,  // 110: SceneBagClientPlayer.ExpandBagCapacity:input_type -> ExpandBagCapacityRequest
-	16,  // 111: SceneBagClientPlayer.GetBag:output_type -> GetBagResponse
-	18,  // 112: SceneBagClientPlayer.SortBag:output_type -> SortBagResponse
-	20,  // 113: SceneBagClientPlayer.EquipItem:output_type -> EquipItemResponse
-	22,  // 114: SceneBagClientPlayer.UnequipItem:output_type -> UnequipItemResponse
-	24,  // 115: SceneBagClientPlayer.GmGrantItem:output_type -> GmGrantItemResponse
-	26,  // 116: SceneBagClientPlayer.EnhanceEquip:output_type -> EnhanceEquipResponse
-	28,  // 117: SceneBagClientPlayer.InlayGem:output_type -> InlayGemResponse
-	30,  // 118: SceneBagClientPlayer.RemoveGem:output_type -> RemoveGemResponse
-	32,  // 119: SceneBagClientPlayer.RetrieveTemporaryItems:output_type -> RetrieveTemporaryItemsResponse
-	43,  // 120: SceneBagClientPlayer.GetEquipmentCraftRules:output_type -> GetEquipmentCraftRulesResponse
-	46,  // 121: SceneBagClientPlayer.PreviewEquipmentCraft:output_type -> PreviewEquipmentCraftResponse
-	48,  // 122: SceneBagClientPlayer.CommitEquipmentCraft:output_type -> CommitEquipmentCraftResponse
-	51,  // 123: SceneBagClientPlayer.GetEquipmentMaterialReward:output_type -> GetEquipmentMaterialRewardResponse
-	53,  // 124: SceneBagClientPlayer.ClaimEquipmentMaterialReward:output_type -> ClaimEquipmentMaterialRewardResponse
-	60,  // 125: SceneBagClientPlayer.GetEquipLoadouts:output_type -> GetEquipLoadoutsResponse
-	62,  // 126: SceneBagClientPlayer.SaveEquipLoadout:output_type -> SaveEquipLoadoutResponse
-	64,  // 127: SceneBagClientPlayer.SwitchEquipLoadout:output_type -> SwitchEquipLoadoutResponse
-	66,  // 128: SceneBagClientPlayer.UnlockEquipLoadout:output_type -> UnlockEquipLoadoutResponse
-	68,  // 129: SceneBagClientPlayer.ExpandBagCapacity:output_type -> ExpandBagCapacityResponse
-	111, // [111:130] is the sub-list for method output_type
-	92,  // [92:111] is the sub-list for method input_type
-	92,  // [92:92] is the sub-list for extension type_name
-	92,  // [92:92] is the sub-list for extension extendee
-	0,   // [0:92] is the sub-list for field type_name
+	40,  // 63: EquipmentMaterialRewardSnapshot.refine_talisman:type_name -> EquipmentCraftMaterial
+	70,  // 64: GetEquipmentMaterialRewardResponse.error_message:type_name -> TipInfoMessage
+	49,  // 65: GetEquipmentMaterialRewardResponse.snapshot:type_name -> EquipmentMaterialRewardSnapshot
+	70,  // 66: ClaimEquipmentMaterialRewardResponse.error_message:type_name -> TipInfoMessage
+	3,   // 67: ClaimEquipmentMaterialRewardResponse.outcome:type_name -> ClaimEquipmentMaterialRewardResponse.Outcome
+	14,  // 68: ClaimEquipmentMaterialRewardResponse.bag:type_name -> BagInfo
+	49,  // 69: ClaimEquipmentMaterialRewardResponse.snapshot:type_name -> EquipmentMaterialRewardSnapshot
+	0,   // 70: EquipLoadoutSlotView.status:type_name -> EquipLoadoutSlotStatus
+	10,  // 71: EquipLoadoutSlotView.item:type_name -> BagItemInfo
+	54,  // 72: EquipLoadoutSchemeInfo.slots:type_name -> EquipLoadoutSlotView
+	55,  // 73: EquipLoadoutSnapshot.schemes:type_name -> EquipLoadoutSchemeInfo
+	56,  // 74: EquipLoadoutSnapshot.skill_schemes:type_name -> EquipLoadoutLinkedOption
+	56,  // 75: EquipLoadoutSnapshot.attribute_schemes:type_name -> EquipLoadoutLinkedOption
+	57,  // 76: EquipLoadoutSnapshot.pets:type_name -> EquipLoadoutLinkedPetOption
+	56,  // 77: EquipLoadoutSnapshot.formations:type_name -> EquipLoadoutLinkedOption
+	70,  // 78: GetEquipLoadoutsResponse.error_message:type_name -> TipInfoMessage
+	58,  // 79: GetEquipLoadoutsResponse.snapshot:type_name -> EquipLoadoutSnapshot
+	71,  // 80: SaveEquipLoadoutRequest.slots:type_name -> EquipLoadoutSlotBinding
+	70,  // 81: SaveEquipLoadoutResponse.error_message:type_name -> TipInfoMessage
+	58,  // 82: SaveEquipLoadoutResponse.snapshot:type_name -> EquipLoadoutSnapshot
+	70,  // 83: SwitchEquipLoadoutResponse.error_message:type_name -> TipInfoMessage
+	14,  // 84: SwitchEquipLoadoutResponse.bag:type_name -> BagInfo
+	14,  // 85: SwitchEquipLoadoutResponse.equipment:type_name -> BagInfo
+	58,  // 86: SwitchEquipLoadoutResponse.snapshot:type_name -> EquipLoadoutSnapshot
+	70,  // 87: UnlockEquipLoadoutResponse.error_message:type_name -> TipInfoMessage
+	4,   // 88: UnlockEquipLoadoutResponse.outcome:type_name -> UnlockEquipLoadoutResponse.Outcome
+	14,  // 89: UnlockEquipLoadoutResponse.bag:type_name -> BagInfo
+	58,  // 90: UnlockEquipLoadoutResponse.snapshot:type_name -> EquipLoadoutSnapshot
+	70,  // 91: ExpandBagCapacityResponse.error_message:type_name -> TipInfoMessage
+	14,  // 92: ExpandBagCapacityResponse.bag:type_name -> BagInfo
+	15,  // 93: SceneBagClientPlayer.GetBag:input_type -> GetBagRequest
+	17,  // 94: SceneBagClientPlayer.SortBag:input_type -> SortBagRequest
+	19,  // 95: SceneBagClientPlayer.EquipItem:input_type -> EquipItemRequest
+	21,  // 96: SceneBagClientPlayer.UnequipItem:input_type -> UnequipItemRequest
+	23,  // 97: SceneBagClientPlayer.GmGrantItem:input_type -> GmGrantItemRequest
+	25,  // 98: SceneBagClientPlayer.EnhanceEquip:input_type -> EnhanceEquipRequest
+	27,  // 99: SceneBagClientPlayer.InlayGem:input_type -> InlayGemRequest
+	29,  // 100: SceneBagClientPlayer.RemoveGem:input_type -> RemoveGemRequest
+	31,  // 101: SceneBagClientPlayer.RetrieveTemporaryItems:input_type -> RetrieveTemporaryItemsRequest
+	42,  // 102: SceneBagClientPlayer.GetEquipmentCraftRules:input_type -> GetEquipmentCraftRulesRequest
+	45,  // 103: SceneBagClientPlayer.PreviewEquipmentCraft:input_type -> PreviewEquipmentCraftRequest
+	47,  // 104: SceneBagClientPlayer.CommitEquipmentCraft:input_type -> CommitEquipmentCraftRequest
+	50,  // 105: SceneBagClientPlayer.GetEquipmentMaterialReward:input_type -> GetEquipmentMaterialRewardRequest
+	52,  // 106: SceneBagClientPlayer.ClaimEquipmentMaterialReward:input_type -> ClaimEquipmentMaterialRewardRequest
+	59,  // 107: SceneBagClientPlayer.GetEquipLoadouts:input_type -> GetEquipLoadoutsRequest
+	61,  // 108: SceneBagClientPlayer.SaveEquipLoadout:input_type -> SaveEquipLoadoutRequest
+	63,  // 109: SceneBagClientPlayer.SwitchEquipLoadout:input_type -> SwitchEquipLoadoutRequest
+	65,  // 110: SceneBagClientPlayer.UnlockEquipLoadout:input_type -> UnlockEquipLoadoutRequest
+	67,  // 111: SceneBagClientPlayer.ExpandBagCapacity:input_type -> ExpandBagCapacityRequest
+	16,  // 112: SceneBagClientPlayer.GetBag:output_type -> GetBagResponse
+	18,  // 113: SceneBagClientPlayer.SortBag:output_type -> SortBagResponse
+	20,  // 114: SceneBagClientPlayer.EquipItem:output_type -> EquipItemResponse
+	22,  // 115: SceneBagClientPlayer.UnequipItem:output_type -> UnequipItemResponse
+	24,  // 116: SceneBagClientPlayer.GmGrantItem:output_type -> GmGrantItemResponse
+	26,  // 117: SceneBagClientPlayer.EnhanceEquip:output_type -> EnhanceEquipResponse
+	28,  // 118: SceneBagClientPlayer.InlayGem:output_type -> InlayGemResponse
+	30,  // 119: SceneBagClientPlayer.RemoveGem:output_type -> RemoveGemResponse
+	32,  // 120: SceneBagClientPlayer.RetrieveTemporaryItems:output_type -> RetrieveTemporaryItemsResponse
+	43,  // 121: SceneBagClientPlayer.GetEquipmentCraftRules:output_type -> GetEquipmentCraftRulesResponse
+	46,  // 122: SceneBagClientPlayer.PreviewEquipmentCraft:output_type -> PreviewEquipmentCraftResponse
+	48,  // 123: SceneBagClientPlayer.CommitEquipmentCraft:output_type -> CommitEquipmentCraftResponse
+	51,  // 124: SceneBagClientPlayer.GetEquipmentMaterialReward:output_type -> GetEquipmentMaterialRewardResponse
+	53,  // 125: SceneBagClientPlayer.ClaimEquipmentMaterialReward:output_type -> ClaimEquipmentMaterialRewardResponse
+	60,  // 126: SceneBagClientPlayer.GetEquipLoadouts:output_type -> GetEquipLoadoutsResponse
+	62,  // 127: SceneBagClientPlayer.SaveEquipLoadout:output_type -> SaveEquipLoadoutResponse
+	64,  // 128: SceneBagClientPlayer.SwitchEquipLoadout:output_type -> SwitchEquipLoadoutResponse
+	66,  // 129: SceneBagClientPlayer.UnlockEquipLoadout:output_type -> UnlockEquipLoadoutResponse
+	68,  // 130: SceneBagClientPlayer.ExpandBagCapacity:output_type -> ExpandBagCapacityResponse
+	112, // [112:131] is the sub-list for method output_type
+	93,  // [93:112] is the sub-list for method input_type
+	93,  // [93:93] is the sub-list for extension type_name
+	93,  // [93:93] is the sub-list for extension extendee
+	0,   // [0:93] is the sub-list for field type_name
 }
 
 func init() { file_proto_scene_player_bag_proto_init() }

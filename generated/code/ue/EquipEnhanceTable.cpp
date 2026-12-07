@@ -117,6 +117,8 @@ static void EquipEnhanceTableCheckNarrowedRow(const TSharedPtr<FJsonObject>& Row
 	EquipEnhanceTableCheckNarrowedField(RowObject, TEXT("profile_id"), TEXT("profile_id"), RowIndex, 2147483647.0, TEXT("uint32"));
 	EquipEnhanceTableCheckNarrowedField(RowObject, TEXT("level"), TEXT("level"), RowIndex, 2147483647.0, TEXT("uint32"));
 	EquipEnhanceTableCheckNarrowedField(RowObject, TEXT("pity_limit"), TEXT("pity_limit"), RowIndex, 2147483647.0, TEXT("uint32"));
+	EquipEnhanceTableCheckNarrowedField(RowObject, TEXT("extra_material_id"), TEXT("extra_material_id"), RowIndex, 2147483647.0, TEXT("uint32"));
+	EquipEnhanceTableCheckNarrowedField(RowObject, TEXT("extra_material_count"), TEXT("extra_material_count"), RowIndex, 2147483647.0, TEXT("uint32"));
 }
 
 bool UEquipEnhanceTable::LoadFromJson(const FString& JsonText, FString& OutError)
@@ -209,6 +211,7 @@ void UEquipEnhanceTable::BuildIndices(FSnapshot& Snap)
 		Snap.IdIndex.Add(Row.id, RowIndex);
 		Snap.MaterialIdIndex.FindOrAdd(Row.material_id).Add(RowIndex);
 		Snap.ProfileIdIndex.FindOrAdd(Row.profile_id).Add(RowIndex);
+		Snap.ExtraMaterialIdIndex.FindOrAdd(Row.extra_material_id).Add(RowIndex);
 	}
 }
 
@@ -307,6 +310,29 @@ const TArray<int32>& UEquipEnhanceTable::GetProfileIdIndices(int32 Key) const
 int32 UEquipEnhanceTable::CountByProfileIdIndex(int32 Key) const
 {
 	return GetProfileIdIndices(Key).Num();
+}
+
+TArray<const FCfgEquipEnhanceRow*> UEquipEnhanceTable::GetByExtraMaterialId(int32 Key) const
+{
+	TArray<const FCfgEquipEnhanceRow*> Result;
+	const TArray<int32>& Indices = GetExtraMaterialIdIndices(Key);
+	Result.Reserve(Indices.Num());
+	for (const int32 RowIndex : Indices)
+	{
+		Result.Add(&Snapshot->Rows[RowIndex]);
+	}
+	return Result;
+}
+
+const TArray<int32>& UEquipEnhanceTable::GetExtraMaterialIdIndices(int32 Key) const
+{
+	const TArray<int32>* Found = Snapshot->ExtraMaterialIdIndex.Find(Key);
+	return Found != nullptr ? *Found : GEquipEnhanceEmptyIndices;
+}
+
+int32 UEquipEnhanceTable::CountByExtraMaterialIdIndex(int32 Key) const
+{
+	return GetExtraMaterialIdIndices(Key).Num();
 }
 
 TArray<const FCfgEquipEnhanceRow*> UEquipEnhanceTable::Where(TFunctionRef<bool(const FCfgEquipEnhanceRow&)> Pred) const

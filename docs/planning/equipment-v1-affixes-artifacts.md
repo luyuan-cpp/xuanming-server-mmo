@@ -1,6 +1,6 @@
 # 装备首发规格 V1：正式词条池、数值与八件法宝
 
-> **[2026-11-25 口径注记]** 本稿仍为 36 项词条、数值公式与八件法宝的唯一权威目录；但第 1 节提及的旧“每日 20 份”与“仅 +10 封顶”已由 [season-pvp-pve-economy-unified-v1.md](season-pvp-pve-economy-unified-v1.md) 升级为**两阶段总账（阶段一永久 660 份 / 阶段二周 150 份全绑定）+ 唯一 `+11` 顶格突破（100 颗百炼石/次、10% 概率、不掉级、20 次硬保底）**，品相与打磨见 [equipment-quality-and-skill-crafting-v1.md](equipment-quality-and-skill-crafting-v1.md)。
+> **[2026-11-25 / 2026-12-06 口径注记]** 本稿仍为 36 项词条、数值公式与八件法宝的唯一权威目录；第 1 节提及的旧“每日 20 份”与“仅 +10 封顶”已由 [season-pvp-pve-economy-unified-v1.md](season-pvp-pve-economy-unified-v1.md) 与 [equipment-enhance-v2-plus15-and-7to3.md](equipment-enhance-v2-plus15-and-7to3.md) 升级为**两阶段总账（阶段一永久 660 份 / 阶段二周 150 份 4 周滚存蓄水池开放三选）+ `+11 ~ +15` 五级温和突破（每级 `+1%` 基础攻防至 `+25%`、不加速度、10% 概率不掉级 20 次必成、30% 百炼石 + 70% 官方绑定天工淬灵符双轨）**，品相与打磨见 [equipment-quality-and-skill-crafting-v1.md](equipment-quality-and-skill-crafting-v1.md)。
 
 更新：2026-11-17。入口：[八部位装备与 UI 接入](equipment-eight-slot-planning.md)。
 

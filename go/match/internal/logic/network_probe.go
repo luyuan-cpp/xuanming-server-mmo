@@ -54,7 +54,7 @@ func GetNetworkProbePlan(ctx context.Context, s *svc.ServiceContext) (*pb.GetNet
 		resp.Targets = append(resp.Targets, &pb.NetworkProbeTarget{PhysicalRegion: node.PhysicalRegion, Host: node.ClientHost, Port: node.ClientPort, WsUrl: node.ClientWsURL, Grant: signed})
 	}
 	if len(resp.Targets) == 0 {
-		resp.ErrorMessage = tipErr(noProbeTargetCode(s.BattleNodes.Synced()), "地域探测端点暂不可用")
+		resp.ErrorMessage = tipErr(noProbeTargetCode(s.BattleNodes.Synced()))
 		return resp, nil
 	}
 	if e = s.Authority.SavePlan(ctx, d.PlayerId, &pb.MatchNetworkProfile{PlanId: plan, SessionBinding: binding, ReleaseTrack: track.String()}, expires); e != nil {

@@ -59,8 +59,8 @@
 //   * 表只活在 scene 逻辑线程的 thread_local 里,无锁。进程退出丢表无害:只是少踢,玩家自己重登。
 //
 // 时间一律由调用方传入(显式依赖,AGENTS §11.2),本文件不读任何时钟。
-// 本文件不写任何 scene_manager 错误码的字面量:哪些拒绝码"发生在任何落点写之前"由 player_lifecycle.h 的
-// PlayerLifecycleSystem::SmRejectedBeforeAnyPlacementWrite 判,结果以 bool 传进来(该头包含本头,反向引用不了)。
+// 本文件不写任何 scene_manager 错误码的字面量:一条拒绝应答能否证明"拒在任何落点写之前"由 player_lifecycle.h 的
+// PlayerLifecycleSystem::SmReplyProvesNoPlacementWrite 判(应答里的声明加拒绝码白名单),结果以 bool 传进来(该头包含本头,反向引用不了)。
 namespace relocate_confirm
 {
 	using Clock = std::chrono::steady_clock;
@@ -708,8 +708,9 @@ namespace relocate_confirm
 	//   1. 还有请求结局未定 → 不踢;
 	//   2. 没发出去 / 落地后载入被放弃 / 落地超时 → 踢。这条会话要合法地在别处,只能经过一次新登录,而新登录换了
 	//      会话号,按旧会话号踢是空操作;
-	//   3. 被拒 → 只有拒绝码证明拒绝发生在本请求任何落点写之前才踢(rejectedBeforeAnyPlacementWrite,由
-	//      PlayerLifecycleSystem::SmRejectedBeforeAnyPlacementWrite 给出)。推路由失败那一类的拒绝在回滚没成时
+	//   3. 被拒 → 只有应答证明拒绝发生在本请求任何落点写之前才踢(rejectedBeforeAnyPlacementWrite,由
+	//      PlayerLifecycleSystem::SmReplyProvesNoPlacementWrite 给出:scene_manager 在应答里明说了,且拒绝码在核过出处的
+	//      白名单里,scene-enter-chain-residuals.md §15)。推路由失败那一类的拒绝在回滚没成时
 	//      等于已放行到别处,盲踢会打到一条合法会话;
 	//   4. 成功应答 / 等不到完成通知 / 传输失败 → 不踢(可能已放行,并把同一条会话改绑到了别处)。
 	// 不踢的结清为 kGaveUpUnverified。
@@ -758,7 +759,8 @@ namespace relocate_confirm
 	//   证据证明 scene_manager 没有放行本次改派:
 	//     kNotSent             根本没发出去(注册表为空 / 写标记的回调一直没来);
 	//     kReplyRejected       被拒,且拒绝码可重试(rejectionRetryable,由 PlayerLifecycleSystem::SmRejectionRetryableForHostedRelocate
-	//                          给出:没有去处、目标实例号未同步、Redis、再入屏障、归属不可用,都发生在任何落点写之前,隔一会儿就可能成)。
+	//                          给出:没有去处、目标实例号未同步、Redis、再入屏障、归属不可用,隔一会儿就可能成;还要应答证明拒在任何
+	//                          落点写之前,同 ShouldKickUnverified 第 3 条)。
 	//                          请求形状不对、会话已被取代、换手门不认标记,重发也一样,不重发;
 	//     kNoReply / kTransportFailed  结果未知,但走到"读到没变、许踢"时已过 settle(MayKickBeforeSettle 对它们恒假),
 	//                          scene_manager 不会再处理那一条;推路由失败被回滚放回源场景的也在这里,回滚转写的标记照样认得出;
@@ -1025,9 +1027,12 @@ namespace relocate_confirm
 		uint64_t correlationId{0};					   // 本次改派 EnterScene 的关联号;0 = 没发出
 		MarkWrite markWrite{MarkWrite::kNotAttempted}; // 派发时条件写的结局,只进日志
 		bool completionSeen{false}; // 已认领到本次改派带应答体的完成通知(号精确匹配的应答);传输失败不置位
-		// 被认领的那条应答的 error_code;未认领(含只认领到传输失败)为 0。只供盲踢的白名单判定(ShouldKickUnverified 的
-		// 第三个入参)与日志。
+		// 被认领的那条应答的 error_code;未认领(含只认领到传输失败)为 0。只供盲踢(ShouldKickUnverified 的第三个入参)与
+		// 托管重发的判定(连同下一项,见 PlayerLifecycleSystem::SmReplyProvesNoPlacementWrite)与日志。
 		uint32_t replyErrorCode{0};
+		// 被认领的那条应答上 scene_manager 的事实声明 rejected_before_placement_or_route:本次执行在拒绝之前没写过落点、
+		// 没推过路由。未认领、成功应答、旧版 scene_manager 都是 false(scene-enter-chain-residuals.md §15)。
+		bool replyRejectedBeforePlacementOrRoute{false};
 		bool reentered{false};		// kLanding:进场路由确实到过本节点
 		bool verifyInFlight{false}; // 有一条核实命令在途(只由 MarkVerifySent 置位)
 		// 上一次核实没读到、等重试。只决定下一次读的日志级别(首次没读到 WARN、之后的重试降为 DEBUG),不影响何时重发:
@@ -1181,12 +1186,13 @@ namespace relocate_confirm
 			entry.settleAt = now + budgets.settleWindow;
 		}
 
-		// 已认领到本次改派带应答体的完成通知。只由应答的认领调,且只在号精确匹配时(传它的 error_code)。
+		// 已认领到本次改派带应答体的完成通知。只由应答的认领调,且只在号精确匹配时(传它的 error_code 与
+		// rejected_before_placement_or_route)。
 		// **不调**的两种:回显号为 0 的退路认领(归属不精确);传输失败(结果未知,不是结局 —— 把它记成"已完成",
 		// 条目随后经落地路径重新核实时,"结果未知"的三道保护就全没了,见 RequestOutcomeUnsettled)。
-		// 只认第一次:一次 unary 调用只会完成一次,第二次调用按构造不可达;真到了也不让它改写已记下的拒绝码
-		// (盲踢的白名单判定与日志都看它)。不改阶段,不改任何时间点。
-		static void MarkCompletion(Entry &entry, uint32_t replyErrorCode)
+		// 只认第一次:一次 unary 调用只会完成一次,第二次调用按构造不可达;真到了也不让它改写已记下的拒绝码与声明
+		// (盲踢、托管重发的判定与日志都看它们)。不改阶段,不改任何时间点。
+		static void MarkCompletion(Entry &entry, uint32_t replyErrorCode, bool rejectedBeforePlacementOrRoute)
 		{
 			if (entry.completionSeen)
 			{
@@ -1194,6 +1200,7 @@ namespace relocate_confirm
 			}
 			entry.completionSeen = true;
 			entry.replyErrorCode = replyErrorCode;
+			entry.replyRejectedBeforePlacementOrRoute = rejectedBeforePlacementOrRoute;
 		}
 
 		// 开始一轮核实。清 verifyInFlight(在途的旧应答随之作废,见 AcceptsVerifyReply),**不动** verifyGen。
@@ -1257,6 +1264,7 @@ namespace relocate_confirm
 			entry.correlationId = 0;
 			entry.completionSeen = false;
 			entry.replyErrorCode = 0;
+			entry.replyRejectedBeforePlacementOrRoute = false;
 			entry.verifyInFlight = false;
 			entry.retryPending = false;
 			entry.hostedResendArmed = false;

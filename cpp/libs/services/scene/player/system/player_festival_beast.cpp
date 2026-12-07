@@ -13,6 +13,7 @@
 #include "core/type_define/player_guid_comp.h"
 #include "core/utils/random/random.h"
 #include "grpc_client/match/match_internal_grpc_client.h"
+#include "localization/server_text_ids.h"
 #include "muduo_grpc/channel.h"
 #include "node/system/node/muduo_grpc_channel_slot.h"
 #include "player/comp/last_persisted_snapshot_comp.h"
@@ -333,15 +334,15 @@ bool SendStartActivityToMatch(const match::StartActivityBattleRequest& unsignedR
 std::pair<uint32_t, std::string> MapMatchReject(match::ActivityBattleReject reject) {
     switch (reject) {
     case match::ACTIVITY_BATTLE_REJECT_OUTSIDE_WINDOW:
-        return {kFestivalBeastNotOpen, "瑞兽迎春活动当前未开放挑战"};
+        return {kFestivalBeastNotOpen, localization::Encode(localization::kServerFestivalBeastNotOpen)};
     case match::ACTIVITY_BATTLE_REJECT_MEMBER_IN_BATTLE:
-        return {kFestivalBeastInBattle, "当前已在战斗中，请在结算后重试"};
+        return {kFestivalBeastInBattle, localization::Encode(localization::kServerFestivalBeastInBattle)};
     case match::ACTIVITY_BATTLE_REJECT_MEMBER_NOT_READY:
-        return {kFestivalBeastLaunchInFlight, "当前存在未完成的匹配或备战请求，请稍后再试"};
+        return {kFestivalBeastLaunchInFlight, localization::Encode(localization::kServerFestivalBeastLaunchInFlight)};
     case match::ACTIVITY_BATTLE_REJECT_INVALID_ARGUMENT:
-        return {kFestivalBeastConfigInvalid, "挑战参数校验未通过，请刷新活动界面后重试"};
+        return {kFestivalBeastConfigInvalid, localization::Encode(localization::kServerFestivalBeastConfigInvalidRetry)};
     default:
-        return {kFestivalBeastServiceUnavailable, "活动开局服务繁忙，请稍后重试"};
+        return {kFestivalBeastServiceUnavailable, localization::Encode(localization::kServerFestivalBeastServiceBusy)};
     }
 }
 
@@ -443,8 +444,14 @@ void PlayerFestivalBeastSystem::AppendActivityCatalogEntry(entt::entity player, 
     auto* entry = out.add_activities();
     entry->set_activity_id(detail.activity_instance_id());
     entry->set_name(detail.activity_name());
-    entry->set_description("单人携出战宝宝挑战" + detail.boss_name() + "，累计获胜" +
-                           std::to_string(detail.required_wins()) + "次免费领取专属神兽");
+    const std::string bossNameArg = detail.activity_instance_id() != 0u
+        ? localization::EncodeTable("FestivalBeastActivity", detail.activity_instance_id(), "boss_name")
+        : (detail.reward_pet_table_id() != 0u
+            ? localization::EncodeTable("Pet", detail.reward_pet_table_id(), "name")
+            : detail.boss_name());
+    const std::string requiredWinsStr = std::to_string(detail.required_wins());
+    entry->set_description(localization::Encode(
+        localization::kServerFestivalBeastCatalogDescFmt, {bossNameArg, requiredWinsStr}));
     entry->set_icon_key(detail.icon_key());
     entry->set_starts_at_ms(detail.effective_start_at_ms());
     entry->set_ends_at_ms(detail.effective_end_at_ms());
@@ -459,7 +466,7 @@ void PlayerFestivalBeastSystem::AppendActivityCatalogEntry(entt::entity player, 
     entry->set_completion_count_known(true);
     entry->set_completed_count(detail.current_wins());
     entry->set_completion_limit(detail.required_wins());
-    entry->set_completion_period("本期累计");
+    entry->set_completion_period(localization::Encode(localization::kServerFestivalBeastPeriodSeason));
     entry->set_has_claimable_reward(detail.can_claim_reward());
     switch (detail.phase()) {
     case FESTIVAL_BEAST_PHASE_UPCOMING:
@@ -500,7 +507,7 @@ uint32_t PlayerFestivalBeastSystem::GetDetail(entt::entity player, uint64_t nowM
         response.set_phase(unclaimedAny != nullptr ? FESTIVAL_BEAST_PHASE_HISTORY : FESTIVAL_BEAST_PHASE_UNSCHEDULED);
         response.set_can_start_challenge(false);
         response.set_start_block_code(FESTIVAL_BEAST_BLOCK_NOT_OPEN);
-        response.set_start_block_reason("瑞兽迎春活动当前未排期");
+        response.set_start_block_reason(localization::Encode(localization::kServerFestivalBeastUnscheduled));
         if (unclaimedAny != nullptr) {
             response.set_reward_identity(unclaimedAny->reward_identity());
             response.set_reward_definition_version(unclaimedAny->reward_definition_version());
@@ -513,30 +520,30 @@ uint32_t PlayerFestivalBeastSystem::GetDetail(entt::entity player, uint64_t nowM
                 response.set_reward_pet_model_id(petRow->model_id());
                 response.set_reward_pet_name(petRow->name());
                 response.set_boss_name(petRow->name());
-                response.set_activity_name("瑞兽迎春");
+                response.set_activity_name(localization::Encode(localization::kServerFestivalBeastName));
                 const bool writable = PlayerLifecycleSystem::IsPlayerMutable(player);
                 const bool inBattle = PlayerBattleSystem::IsInBattle(player);
                 const bool hasSlot = PetSystem::HasExclusiveGiftSlot(*petComp, petRow->id());
                 response.set_can_claim_reward(writable && !inBattle && hasSlot);
                 if (!writable) {
                     response.set_claim_block_code(FESTIVAL_BEAST_BLOCK_FROZEN);
-                    response.set_claim_block_reason("当前角色状态暂时不能领取，请稍后重试");
+                    response.set_claim_block_reason(localization::Encode(localization::kServerFestivalBeastClaimStateBlocked));
                 } else if (inBattle) {
                     response.set_claim_block_code(FESTIVAL_BEAST_BLOCK_IN_BATTLE);
-                    response.set_claim_block_reason("战斗中暂不能领取神兽，请在结算后重试");
+                    response.set_claim_block_reason(localization::Encode(localization::kServerFestivalBeastClaimInBattle));
                 } else if (!hasSlot) {
                     response.set_claim_block_code(FESTIVAL_BEAST_BLOCK_EXCLUSIVE_SLOT_OCCUPIED);
-                    response.set_claim_block_reason("已拥有该专属神兽，无需重复领取");
+                    response.set_claim_block_reason(localization::Encode(localization::kServerFestivalBeastClaimAlreadyOwned));
                 }
             } else {
                 response.set_can_claim_reward(false);
                 response.set_claim_block_code(FESTIVAL_BEAST_BLOCK_CONFIG_INVALID);
-                response.set_claim_block_reason("神兽配置或资源引用不完整，暂不可发放");
+                response.set_claim_block_reason(localization::Encode(localization::kServerFestivalBeastClaimConfigIncomplete));
             }
         } else {
             response.set_can_claim_reward(false);
             response.set_claim_block_code(FESTIVAL_BEAST_BLOCK_NOT_ELIGIBLE);
-            response.set_claim_block_reason("尚未满足领取条件");
+            response.set_claim_block_reason(localization::Encode(localization::kServerFestivalBeastClaimNotEligible));
         }
         return kSuccess;
     }
@@ -611,33 +618,33 @@ uint32_t PlayerFestivalBeastSystem::GetDetail(entt::entity player, uint64_t nowM
     if (!cfg.valid) {
         response.set_can_start_challenge(false);
         response.set_start_block_code(FESTIVAL_BEAST_BLOCK_CONFIG_INVALID);
-        response.set_start_block_reason("瑞兽迎春活动配置不完整，暂未开放");
+        response.set_start_block_reason(localization::Encode(localization::kServerFestivalBeastStartConfigIncomplete));
     } else if (phase != FESTIVAL_BEAST_PHASE_OPEN) {
         response.set_can_start_challenge(false);
         response.set_start_block_code(FESTIVAL_BEAST_BLOCK_NOT_OPEN);
-        response.set_start_block_reason(phase == FESTIVAL_BEAST_PHASE_UPCOMING
-                                            ? "活动尚未开始，请等待开放时间"
-                                            : "本期活动挑战已结束");
+        response.set_start_block_reason(localization::Encode(phase == FESTIVAL_BEAST_PHASE_UPCOMING
+                                            ? localization::kServerFestivalBeastUpcoming
+                                            : localization::kServerFestivalBeastEnded));
     } else if (!writable || sceneBusy) {
         response.set_can_start_challenge(false);
         response.set_start_block_code(FESTIVAL_BEAST_BLOCK_FROZEN);
-        response.set_start_block_reason("当前角色状态暂时不能发起挑战，请稍后重试");
+        response.set_start_block_reason(localization::Encode(localization::kServerFestivalBeastStartStateBlocked));
     } else if (inBattle) {
         response.set_can_start_challenge(false);
         response.set_start_block_code(FESTIVAL_BEAST_BLOCK_IN_BATTLE);
-        response.set_start_block_reason("当前正在战斗中，请在结算完成后再试");
+        response.set_start_block_reason(localization::Encode(localization::kServerFestivalBeastStartInBattle));
     } else if (HasActivePendingLaunch(*comp)) {
         response.set_can_start_challenge(false);
         response.set_start_block_code(FESTIVAL_BEAST_BLOCK_LAUNCH_IN_FLIGHT);
-        response.set_start_block_reason("正在进入瑞兽迎春战斗或结果确认中，请稍候");
+        response.set_start_block_reason(localization::Encode(localization::kServerFestivalBeastStartEntering));
     } else if (const uint32_t petErr = ValidateActivePetForBattle(player, 0, checkedPetId); petErr != kSuccess) {
         response.set_can_start_challenge(false);
         if (petErr == kFestivalBeastPetDead) {
             response.set_start_block_code(FESTIVAL_BEAST_BLOCK_PET_DEAD);
-            response.set_start_block_reason("当前出战宝宝已倒地，请先恢复气血或更换出战宝宝");
+            response.set_start_block_reason(localization::Encode(localization::kServerFestivalBeastPetDead));
         } else {
             response.set_start_block_code(FESTIVAL_BEAST_BLOCK_PET_REQUIRED);
-            response.set_start_block_reason("请先出战一只合法存活宝宝后再挑战");
+            response.set_start_block_reason(localization::Encode(localization::kServerFestivalBeastPetRequired));
         }
     } else {
         response.set_can_start_challenge(true);
@@ -649,34 +656,38 @@ uint32_t PlayerFestivalBeastSystem::GetDetail(entt::entity player, uint64_t nowM
         response.set_can_claim_reward(false);
         if (response.reward_claim_durable()) {
             response.set_claim_block_code(FESTIVAL_BEAST_BLOCK_ALREADY_CLAIMED);
-            response.set_claim_block_reason("已领取该专属神兽，同一角色终身限领一只");
+            response.set_claim_block_reason(localization::Encode(localization::kServerFestivalBeastClaimedLifetime));
         } else {
             response.set_claim_block_code(FESTIVAL_BEAST_BLOCK_CLAIM_CONFIRMING);
-            response.set_claim_block_reason("正在确认神兽发放结果，请稍候或重试原请求");
+            response.set_claim_block_reason(localization::Encode(localization::kServerFestivalBeastClaimConfirming));
         }
     } else if (elig == nullptr) {
         response.set_can_claim_reward(false);
         response.set_claim_block_code(FESTIVAL_BEAST_BLOCK_NOT_ELIGIBLE);
-        response.set_claim_block_reason("本期累计获胜 " + std::to_string(row.required_wins()) +
-                                        " 次后可免费领取" + row.boss_name() + "（当前 " +
-                                        std::to_string(response.current_wins()) + "/" +
-                                        std::to_string(row.required_wins()) + "）");
+        const std::string requiredWinsStr = std::to_string(row.required_wins());
+        const std::string bossNameArg = row.id() != 0u
+            ? localization::EncodeTable("FestivalBeastActivity", row.id(), "boss_name")
+            : row.boss_name();
+        const std::string currentWinsStr = std::to_string(response.current_wins());
+        response.set_claim_block_reason(localization::Encode(
+            localization::kServerFestivalBeastProgressNeededFmt,
+            {requiredWinsStr, bossNameArg, currentWinsStr}));
     } else if (!festival_beast_rules::IsValidRewardPetRow(FindPetRow(effectiveRewardPetId))) {
         response.set_can_claim_reward(false);
         response.set_claim_block_code(FESTIVAL_BEAST_BLOCK_CONFIG_INVALID);
-        response.set_claim_block_reason("正式神兽配置或资源引用不完整，暂不可发放");
+        response.set_claim_block_reason(localization::Encode(localization::kServerFestivalBeastFormalConfigIncomplete));
     } else if (!writable) {
         response.set_can_claim_reward(false);
         response.set_claim_block_code(FESTIVAL_BEAST_BLOCK_FROZEN);
-        response.set_claim_block_reason("当前角色状态暂时不能领取，请稍后重试");
+        response.set_claim_block_reason(localization::Encode(localization::kServerFestivalBeastClaimStateBlocked));
     } else if (inBattle) {
         response.set_can_claim_reward(false);
         response.set_claim_block_code(FESTIVAL_BEAST_BLOCK_IN_BATTLE);
-        response.set_claim_block_reason("战斗中暂不能领取神兽，请在结算完成后重试");
+        response.set_claim_block_reason(localization::Encode(localization::kServerFestivalBeastClaimInBattleSettle));
     } else if (!PetSystem::HasExclusiveGiftSlot(*petComp, effectiveRewardPetId)) {
         response.set_can_claim_reward(false);
         response.set_claim_block_code(FESTIVAL_BEAST_BLOCK_EXCLUSIVE_SLOT_OCCUPIED);
-        response.set_claim_block_reason("已拥有该专属神兽，无需重复领取");
+        response.set_claim_block_reason(localization::Encode(localization::kServerFestivalBeastClaimAlreadyOwned));
     } else {
         response.set_can_claim_reward(true);
         response.set_claim_block_code(FESTIVAL_BEAST_BLOCK_NONE);
@@ -877,7 +888,7 @@ uint32_t PlayerFestivalBeastSystem::StartChallenge(entt::entity player, uint64_t
         comp->clear_pending_launch();
         comp->set_state_revision(comp->state_revision() + 1);
         response.set_launch_state(FESTIVAL_BEAST_LAUNCH_REJECTED);
-        response.set_reject_reason("活动开局服务暂不可用，请稍后重试");
+        response.set_reject_reason(localization::Encode(localization::kServerFestivalBeastLaunchUnavailable));
         return kFestivalBeastServiceUnavailable;
     }
 
@@ -1038,7 +1049,7 @@ uint32_t PlayerFestivalBeastSystem::VerifyPrepareBattlePet(entt::entity player,
             pending->set_launch_state(static_cast<uint32_t>(FESTIVAL_BEAST_LAUNCH_REJECTED));
             pending->set_battle_id(0);
             pending->set_reject_tip_id(err);
-            pending->set_reject_reason("出战宝宝状态已变化，本次开局已取消");
+            pending->set_reject_reason(localization::Encode(localization::kServerFestivalBeastPetChangedCancelled));
             comp->set_state_revision(comp->state_revision() + 1);
         }
         return err;

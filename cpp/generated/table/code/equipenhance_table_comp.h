@@ -54,6 +54,14 @@ struct EquipEnhancePity_limitComp {
     uint32_t value;
 };
 
+struct EquipEnhanceExtra_material_idComp {
+    uint32_t value;
+};
+
+struct EquipEnhanceExtra_material_countComp {
+    uint32_t value;
+};
+
 
 // ============================================================
 // Factory helpers — build component from a proto row
@@ -88,4 +96,10 @@ inline EquipEnhanceLevelComp MakeEquipEnhanceLevelComp(const EquipEnhanceTable& 
 }
 inline EquipEnhancePity_limitComp MakeEquipEnhancePity_limitComp(const EquipEnhanceTable& row) {
     return { row.pity_limit() };
+}
+inline EquipEnhanceExtra_material_idComp MakeEquipEnhanceExtra_material_idComp(const EquipEnhanceTable& row) {
+    return { row.extra_material_id() };
+}
+inline EquipEnhanceExtra_material_countComp MakeEquipEnhanceExtra_material_countComp(const EquipEnhanceTable& row) {
+    return { row.extra_material_count() };
 }

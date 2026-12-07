@@ -83,6 +83,7 @@ type ClientRequestRecord struct {
 	PetSquadSpentDiamond          uint64 `protobuf:"varint,54,opt,name=pet_squad_spent_diamond,json=petSquadSpentDiamond,proto3" json:"pet_squad_spent_diamond,omitempty"`                             // 灵宠编队预设扩容：首次扣除的真实充值灵石数。
 	BuildBookmarkNewCapacity      uint32 `protobuf:"varint,55,opt,name=build_bookmark_new_capacity,json=buildBookmarkNewCapacity,proto3" json:"build_bookmark_new_capacity,omitempty"`                 // 战报配装收藏夹扩容：首次扩容后的最新容量（24..48）。
 	BuildBookmarkSpentDiamond     uint64 `protobuf:"varint,56,opt,name=build_bookmark_spent_diamond,json=buildBookmarkSpentDiamond,proto3" json:"build_bookmark_spent_diamond,omitempty"`              // 战报配装收藏夹扩容：首次扣除的真实充值灵石数。
+	RefineTalismanCount           uint32 `protobuf:"varint,57,opt,name=refine_talisman_count,json=refineTalismanCount,proto3" json:"refine_talisman_count,omitempty"`                                  // 材料自选：阶段二首次实际领取的绑定天工淬灵符（3421）份数。
 	unknownFields                 protoimpl.UnknownFields
 	sizeCache                     protoimpl.SizeCache
 }
@@ -491,6 +492,13 @@ func (x *ClientRequestRecord) GetBuildBookmarkNewCapacity() uint32 {
 func (x *ClientRequestRecord) GetBuildBookmarkSpentDiamond() uint64 {
 	if x != nil {
 		return x.BuildBookmarkSpentDiamond
+	}
+	return 0
+}
+
+func (x *ClientRequestRecord) GetRefineTalismanCount() uint32 {
+	if x != nil {
+		return x.RefineTalismanCount
 	}
 	return 0
 }
@@ -922,7 +930,7 @@ var File_proto_common_component_client_request_ledger_comp_proto protoreflect.Fi
 
 const file_proto_common_component_client_request_ledger_comp_proto_rawDesc = "" +
 	"\n" +
-	"7proto/common/component/client_request_ledger_comp.proto\"\xa6\x17\n" +
+	"7proto/common/component/client_request_ledger_comp.proto\"\xda\x17\n" +
 	"\x13ClientRequestRecord\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\x04R\x03key\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\rR\x04kind\x12 \n" +
@@ -978,7 +986,8 @@ const file_proto_common_component_client_request_ledger_comp_proto_rawDesc = "" 
 	"\x18pet_squad_unlocked_slots\x185 \x01(\rR\x15petSquadUnlockedSlots\x125\n" +
 	"\x17pet_squad_spent_diamond\x186 \x01(\x04R\x14petSquadSpentDiamond\x12=\n" +
 	"\x1bbuild_bookmark_new_capacity\x187 \x01(\rR\x18buildBookmarkNewCapacity\x12?\n" +
-	"\x1cbuild_bookmark_spent_diamond\x188 \x01(\x04R\x19buildBookmarkSpentDiamondJ\x04\b(\x10)J\x04\b)\x10*\"\xa6\x04\n" +
+	"\x1cbuild_bookmark_spent_diamond\x188 \x01(\x04R\x19buildBookmarkSpentDiamond\x122\n" +
+	"\x15refine_talisman_count\x189 \x01(\rR\x13refineTalismanCountJ\x04\b(\x10)J\x04\b)\x10*\"\xa6\x04\n" +
 	"\x1dEquipmentMaterialRewardLedger\x12'\n" +
 	"\x10day_starts_at_ms\x18\x01 \x01(\x04R\rdayStartsAtMs\x12!\n" +
 	"\fearned_today\x18\x02 \x01(\rR\vearnedToday\x12'\n" +

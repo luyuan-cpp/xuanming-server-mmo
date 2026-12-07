@@ -69,4 +69,16 @@ public interface EquipEnhanceTableOrBuilder extends
    * @return The pityLimit.
    */
   int getPityLimit();
+
+  /**
+   * <code>uint32 extra_material_id = 11;</code>
+   * @return The extraMaterialId.
+   */
+  int getExtraMaterialId();
+
+  /**
+   * <code>uint32 extra_material_count = 12;</code>
+   * @return The extraMaterialCount.
+   */
+  int getExtraMaterialCount();
 }

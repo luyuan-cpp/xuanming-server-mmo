@@ -11,6 +11,8 @@
 #include <string_view>
 #include <vector>
 
+#include "scheme_name_rules.h"
+
 // 装备流派方案预设纯规则（不依赖 ECS / Protobuf / 时钟 / 网络，便于独立单测）。
 // 对应设计文档：docs/planning/equipment-loadout-presets-v1.md（方案 A · 7 套三合一共享流派席位）。
 // 有效席位上限（2..7）与战法·加点方案统一由 skill_loadout_rules.h 计算：
@@ -66,17 +68,7 @@ inline constexpr bool ValidSchemeId(uint32_t schemeId, uint32_t unlockedCount)
 
 inline std::string DefaultSchemeName(uint32_t schemeId)
 {
-	switch (schemeId)
-	{
-	case 1u: return "方案一";
-	case 2u: return "方案二";
-	case 3u: return "方案三";
-	case 4u: return "方案四";
-	case 5u: return "方案五";
-	case 6u: return "方案六";
-	case 7u: return "方案七";
-	default: return "方案" + std::to_string(schemeId);
-	}
+	return schemename::DefaultSchemeName(schemeId);
 }
 
 inline bool ValidRequestId(std::string_view id)
@@ -166,115 +158,14 @@ inline UnlockPaymentPlan PlanUnlockPayment(const UnlockSpec &spec, uint32_t tali
 
 inline bool IsInvisibleCodePoint(uint32_t cp)
 {
-	return cp == 0x20 || cp == 0xA0 || (cp >= 0x2000 && cp <= 0x200F) || cp == 0x2028 || cp == 0x2029 ||
-		   cp == 0x202F || cp == 0x205F || cp == 0x2060 || cp == 0x3000 || cp == 0xFEFF;
+	return schemename::IsInvisibleCodePoint(cp);
 }
 
-inline bool DefaultSensitiveWordFilter(std::string_view text)
-{
-	std::string lower;
-	lower.reserve(text.size());
-	for (const unsigned char ch : text)
-	{
-		lower.push_back(static_cast<char>(std::tolower(ch)));
-	}
-	static constexpr std::array<std::string_view, 9> kBlockedTerms = {
-		"官方", "客服", "管理员", "系统消息", "外挂", "代充", "私服", "gm", "admin",
-	};
-	for (const auto term : kBlockedTerms)
-	{
-		if (lower.find(term) != std::string::npos)
-		{
-			return false;
-		}
-	}
-	return true;
-}
-
-// 名称合法性校验：UTF-8 1..12 字符、非全空白、无控制字符/非法序列/富文本尖括号、过敏感词检查。
+// 名称合法性校验：委托共享 scheme_name_rules.h（禁止 "@@i18n:" 前缀，未注入过滤器时 fail-closed 拒绝）。
 inline bool ValidateSchemeName(std::string_view name,
-							   const std::function<bool(std::string_view)> &sensitiveWordFilter = {})
+							   const schemename::NameFilterFn &sensitiveWordFilter = schemename::GetNameFilter())
 {
-	if (name.empty())
-	{
-		return false;
-	}
-	uint32_t codePoints = 0;
-	bool hasVisible = false;
-	for (std::size_t i = 0; i < name.size();)
-	{
-		const auto c = static_cast<unsigned char>(name[i]);
-		if (c < 0x20 || c == 0x7F || c == '<' || c == '>')
-		{
-			return false;
-		}
-		uint32_t cp = c;
-		std::size_t len = 1;
-		uint32_t minCp = 0;
-		if (c < 0x80)
-		{
-			len = 1;
-			minCp = 0;
-		}
-		else if ((c & 0xE0) == 0xC0)
-		{
-			cp = c & 0x1F;
-			len = 2;
-			minCp = 0x80;
-		}
-		else if ((c & 0xF0) == 0xE0)
-		{
-			cp = c & 0x0F;
-			len = 3;
-			minCp = 0x800;
-		}
-		else if ((c & 0xF8) == 0xF0)
-		{
-			cp = c & 0x07;
-			len = 4;
-			minCp = 0x10000;
-		}
-		else
-		{
-			return false;
-		}
-		if (i + len > name.size())
-		{
-			return false;
-		}
-		for (std::size_t k = 1; k < len; ++k)
-		{
-			const auto cc = static_cast<unsigned char>(name[i + k]);
-			if ((cc & 0xC0) != 0x80)
-			{
-				return false;
-			}
-			cp = (cp << 6) | (cc & 0x3F);
-		}
-		if (cp < minCp || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF) || (cp >= 0x80 && cp <= 0x9F))
-		{
-			return false;
-		}
-		i += len;
-		++codePoints;
-		if (codePoints > kMaxNameCodePoints)
-		{
-			return false;
-		}
-		if (!IsInvisibleCodePoint(cp))
-		{
-			hasVisible = true;
-		}
-	}
-	if (!hasVisible)
-	{
-		return false;
-	}
-	if (sensitiveWordFilter)
-	{
-		return sensitiveWordFilter(name);
-	}
-	return DefaultSensitiveWordFilter(name);
+	return schemename::ValidateSchemeName(name, sensitiveWordFilter, kMaxNameCodePoints);
 }
 
 enum class SwapPlanError : uint8_t

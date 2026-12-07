@@ -78,10 +78,23 @@ enum class EquipmentProfile : uint8_t {
     kCount
 };
 inline constexpr uint32_t kV1GuaranteedMaxEnhanceLevel = 10;
-inline constexpr uint32_t kV1MaxEnhanceLevel = 11;
+inline constexpr uint32_t kV1MaxEnhanceLevel = 15;
 inline constexpr uint32_t kV1EnhanceBonusPerLevel = 200;
-inline constexpr uint32_t kV1TopEnhanceBonusPermyriad = 2400;
+inline constexpr uint32_t kV1HighEnhanceBonusPerLevel = 100;
+inline constexpr uint32_t kV1TopEnhanceBonusPermyriad = 2500;
 inline constexpr uint32_t kV1TopEnhancePityLimit = 20;
+
+// V1 基础装预期总加成：+1~+10 每级 +2%（+200 bps），+11~+15 每级 +1%（+100 bps，封顶 +25%）。
+constexpr uint32_t V1ExpectedEnhanceBonusPermyriad(uint32_t level) {
+    if (level == 0 || level > kV1MaxEnhanceLevel) return 0;
+    if (level <= kV1GuaranteedMaxEnhanceLevel) return kV1EnhanceBonusPerLevel * level;
+    return kV1EnhanceBonusPerLevel * kV1GuaranteedMaxEnhanceLevel +
+           kV1HighEnhanceBonusPerLevel * (level - kV1GuaranteedMaxEnhanceLevel);
+}
+static_assert(V1ExpectedEnhanceBonusPermyriad(10) == 2000 &&
+                  V1ExpectedEnhanceBonusPermyriad(11) == 2100 &&
+                  V1ExpectedEnhanceBonusPermyriad(15) == kV1TopEnhanceBonusPermyriad,
+              "V1 enhance bonus curve anchor (+10=20%, +11=21%, +15=25%)");
 
 constexpr uint32_t ToRaw(EquipmentProfile profile) { return static_cast<uint32_t>(profile); }
 constexpr bool IsKnownEquipmentProfile(uint32_t profile) {
@@ -561,15 +574,15 @@ static_assert(V1FixedAffixEnhanceSharePermyriad(ToRaw(EquipmentProfile::kV1Basic
                   V1FixedAffixEnhanceSharePermyriad(ToRaw(EquipmentProfile::kV1Basic), 2) == 0,
               "V1 attack fixed affixes already benefit from weapon base attack enhancement");
 static_assert(ScaleV1FixedAffixByEnhance(ToRaw(EquipmentProfile::kV1Basic), 5, 800, 2000) == 880 &&
-                  ScaleV1FixedAffixByEnhance(ToRaw(EquipmentProfile::kV1Basic), 5, 800, 2400) == 896,
-              "Support heal/shield affix +10/+11 restrained scaling anchors");
+                  ScaleV1FixedAffixByEnhance(ToRaw(EquipmentProfile::kV1Basic), 5, 800, 2500) == 900,
+              "Support heal/shield affix +10/+15 restrained scaling anchors");
 static_assert(ScaleV1FixedAffixByEnhance(ToRaw(EquipmentProfile::kV1Basic), 11, 400, 2000) == 420 &&
-                  ScaleV1FixedAffixByEnhance(ToRaw(EquipmentProfile::kV1Basic), 11, 400, 2400) == 424,
-              "Control hit affix +10/+11 restrained scaling anchors");
-static_assert(MaxV1FixedAffixEffectiveCap(5, 3200) == 3584 &&
-                  MaxV1FixedAffixEffectiveCap(6, 3200) == 3584 &&
-                  MaxV1FixedAffixEffectiveCap(11, 1600) == 1696,
-              "Support/control effective cap anchors at V1 +11");
+                  ScaleV1FixedAffixByEnhance(ToRaw(EquipmentProfile::kV1Basic), 11, 400, 2500) == 425,
+              "Control hit affix +10/+15 restrained scaling anchors");
+static_assert(MaxV1FixedAffixEffectiveCap(5, 3200) == 3600 &&
+                  MaxV1FixedAffixEffectiveCap(6, 3200) == 3600 &&
+                  MaxV1FixedAffixEffectiveCap(11, 1600) == 1700,
+              "Support/control effective cap anchors at V1 +15");
 
 // 强化判定:这一次强化成没成。ratePermyriad 是 EquipEnhance.success_rate(万分比)。
 //

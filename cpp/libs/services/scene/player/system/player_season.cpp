@@ -14,6 +14,7 @@
 #include "infra/storage/redis_cluster/redis_cluster_client.h"
 #include "modules/currency/constants/currency.h"
 #include "modules/currency/system/currency_system.h"
+#include "localization/server_text_ids.h"
 #include "player/system/client_request_ledger.h"
 #include "player/system/player_attribute.h"
 #include "player/system/player_equipment_material_reward.h"
@@ -21,6 +22,7 @@
 #include "player/system/player_lifecycle.h"
 #include "player/system/player_mutability.h"
 #include "player/system/player_skill.h"
+#include "player/system/scheme_name_rules.h"
 #include "proto/battle/battle_data.pb.h"
 #include "proto/common/component/actor_comp.pb.h"
 #include "proto/common/component/equipment_effects.pb.h"
@@ -654,24 +656,24 @@ void FillWeeklyAffix(const ActiveSeasonResolution& active, uint64_t nowMs,
     out.set_affix_id(affixId);
     switch (affixId) {
     case seasonrules::kWeeklyAffixShieldOverload:
-        out.set_name("护盾过载周");
-        out.set_description("全员对称：本季常规对局中双方技能施加的护盾量额外 +15%。");
-        out.set_strategy_tip("推荐搭配破盾赛季印与破甲/护盾技能抢占节奏。");
+        out.set_name(localization::Encode(localization::kServerSeasonAffixShieldOverloadName));
+        out.set_description(localization::Encode(localization::kServerSeasonAffixShieldOverloadDesc));
+        out.set_strategy_tip(localization::Encode(localization::kServerSeasonAffixShieldOverloadTip));
         break;
     case seasonrules::kWeeklyAffixSpiritRecovery:
-        out.set_name("灵息充盈周");
-        out.set_description("全员对称：本季常规对局中双方执行普通防御额外回复 3% 最大法力。");
-        out.set_strategy_tip("推荐搭配聚息援印或固阵守印打稳守蓄蓝反击。");
+        out.set_name(localization::Encode(localization::kServerSeasonAffixSpiritRecoveryName));
+        out.set_description(localization::Encode(localization::kServerSeasonAffixSpiritRecoveryDesc));
+        out.set_strategy_tip(localization::Encode(localization::kServerSeasonAffixSpiritRecoveryTip));
         break;
     case seasonrules::kWeeklyAffixOpeningGuard:
-        out.set_name("先机守势周");
-        out.set_description("全员对称：本季常规对局前 2 回合双方受到的直伤降低 8%。");
-        out.set_strategy_tip("前两回合爆发更克制，推荐蓄势增益或固阵守印后发制人。");
+        out.set_name(localization::Encode(localization::kServerSeasonAffixOpeningGuardName));
+        out.set_description(localization::Encode(localization::kServerSeasonAffixOpeningGuardDesc));
+        out.set_strategy_tip(localization::Encode(localization::kServerSeasonAffixOpeningGuardTip));
         break;
     case seasonrules::kWeeklyAffixSharpTempo:
-        out.set_name("锋芒竞速周");
-        out.set_description("全员对称：本季常规对局中攻击无护盾目标的直伤提升 5%。");
-        out.set_strategy_tip("先破盾再集火收益更高，推荐破阵锐印/玄印联动群攻技。");
+        out.set_name(localization::Encode(localization::kServerSeasonAffixSharpTempoName));
+        out.set_description(localization::Encode(localization::kServerSeasonAffixSharpTempoDesc));
+        out.set_strategy_tip(localization::Encode(localization::kServerSeasonAffixSharpTempoTip));
         break;
     default:
         break;
@@ -719,7 +721,7 @@ uint32_t FillState(entt::entity player, uint64_t nowMs, SeasonStateSnapshot& out
     if (rule == nullptr) {
         FillHonors(*seasonComp, 0u, 0u, retroTargetId, out);
         out.set_available(false);
-        out.set_unavailable_reason("当前暂无进行中的赛季");
+        out.set_unavailable_reason(localization::Encode(localization::kServerSeasonNoActive));
         return kSuccess;
     }
     FillHonors(*seasonComp, rule->id(), active.resolved.seasonTerm, retroTargetId, out);
@@ -770,9 +772,9 @@ uint32_t FillState(entt::entity player, uint64_t nowMs, SeasonStateSnapshot& out
     out.set_can_switch_seal(writableErr == kSuccess);
     out.set_can_catchup(writableErr == kSuccess && hasCatchup);
     if (writableErr == kSeasonInBattle) {
-        out.set_action_unavailable_reason("战斗中暂不能更换或追赶赛季印，请在结算后重试");
+        out.set_action_unavailable_reason(localization::Encode(localization::kServerSeasonActionInBattle));
     } else if (writableErr != kSuccess) {
-        out.set_action_unavailable_reason("当前角色状态暂时不能操作赛季印，请稍后再试");
+        out.set_action_unavailable_reason(localization::Encode(localization::kServerSeasonActionUnavailable));
     }
 
     // 本季可选赛季印列表（按 id 升序输出，确保跨端展示稳定）
@@ -2047,6 +2049,23 @@ void PlayerSeasonSystem::SaveBattleBuildBookmark(entt::entity player, uint64_t n
         return;
     }
 
+    std::string title;
+    if (src.title().empty()) {
+        title = localization::Encode(localization::kServerBookmarkDefaultTitle);
+    } else {
+        title = ClampUtf8Prefix(src.title(), kMaxBookmarkTextBytes);
+        const auto nameRes = schemename::ValidateSchemeNameDetailed(
+            title, schemename::GetNameFilter(), static_cast<uint32_t>(kMaxBookmarkTextBytes));
+        if (nameRes == schemename::ValidateResult::kFilterUnavailable) {
+            response.mutable_error_message()->set_id(kServiceUnavailable);
+            return;
+        }
+        if (nameRes != schemename::ValidateResult::kOk) {
+            response.mutable_error_message()->set_id(kInvalidParameter);
+            return;
+        }
+    }
+
     SavedBattleBuildBookmark* target = nullptr;
     uint64_t maxId = 0u;
     for (auto& existing : *seasonComp->mutable_saved_builds()) {
@@ -2066,7 +2085,6 @@ void PlayerSeasonSystem::SaveBattleBuildBookmark(entt::entity player, uint64_t n
         target = seasonComp->add_saved_builds();
         target->set_bookmark_id(maxId + 1u);
     }
-    const std::string title = src.title().empty() ? "道友配装" : ClampUtf8Prefix(src.title(), kMaxBookmarkTextBytes);
     target->set_title(title);
     target->set_source_battle_id(src.source_battle_id());
     target->set_source_player_id(src.source_player_id());

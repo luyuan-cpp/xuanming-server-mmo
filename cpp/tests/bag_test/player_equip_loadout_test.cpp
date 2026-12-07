@@ -35,7 +35,9 @@
 #include "services/scene/player/comp/last_persisted_snapshot_comp.h"
 #include "services/scene/player/comp/player_frozen_comp.h"
 #include "services/scene/player/comp/player_ownership_comp.h"
+#include "localization/server_text_ids.h"
 #include "services/scene/player/system/equip_loadout_rules.h"
+#include "services/scene/player/system/scheme_name_rules.h"
 #include "services/scene/player/system/player_attribute.h"
 #include "services/scene/player/system/player_equip_loadout.h"
 #include "services/scene/player/system/player_pet.h"
@@ -147,7 +149,7 @@ protected:
 
 		gPersistCalls = 0;
 		PlayerEquipLoadoutSystem::SetPersistForTest(&RecordPersistForTest);
-		PlayerEquipLoadoutSystem::SetNameFilterForTest({});
+		PlayerEquipLoadoutSystem::SetNameFilterForTest([](std::string_view) { return true; });
 
 		player_ = tlsEcs.actorRegistry.create();
 		tlsEcs.playerList[Guid{kPlayerId}] = player_;
@@ -252,9 +254,9 @@ TEST(EquipLoadoutRulesTest, UnifiedSevenSlotDefaultsNameValidationAndSwapPlan)
 	// 1. 方案 A 统一席位基础常量（免费 2 套起，总上限 7 套，与战法·加点对齐）
 	EXPECT_EQ(2u, equiploadout::kFreeSchemes);
 	EXPECT_EQ(7u, equiploadout::kMaxSchemes);
-	EXPECT_EQ("方案一", equiploadout::DefaultSchemeName(1));
-	EXPECT_EQ("方案六", equiploadout::DefaultSchemeName(6));
-	EXPECT_EQ("方案七", equiploadout::DefaultSchemeName(7));
+	EXPECT_EQ(localization::Encode(localization::kServerSchemeDefault1), equiploadout::DefaultSchemeName(1));
+	EXPECT_EQ(localization::Encode(localization::kServerSchemeDefault6), equiploadout::DefaultSchemeName(6));
+	EXPECT_EQ(localization::Encode(localization::kServerSchemeDefault7), equiploadout::DefaultSchemeName(7));
 	EXPECT_EQ(2u, equiploadout::EffectiveUnlockedCount(0));
 	EXPECT_EQ(7u, equiploadout::EffectiveUnlockedCount(99));
 	// 到期锁定态允许保留 1..7 的激活方案号，不强切回方案一
@@ -262,13 +264,24 @@ TEST(EquipLoadoutRulesTest, UnifiedSevenSlotDefaultsNameValidationAndSwapPlan)
 	EXPECT_EQ(1u, equiploadout::EffectiveActiveSchemeId(0, equiploadout::kMaxSchemes));
 	EXPECT_EQ(1u, equiploadout::EffectiveActiveSchemeId(8, equiploadout::kMaxSchemes));
 
-	// 2. 名称合法性校验
-	EXPECT_TRUE(equiploadout::ValidateSchemeName("PVP高速控场"));
-	EXPECT_TRUE(equiploadout::ValidateSchemeName("五行极速控场PVP主力套")); // 12 字符上限
-	EXPECT_FALSE(equiploadout::ValidateSchemeName("五行极速控场PVP主力套超")); // 13 字符拒
-	EXPECT_FALSE(equiploadout::ValidateSchemeName("   \t  "));
-	EXPECT_FALSE(equiploadout::ValidateSchemeName("<b>加粗</b>"));
-	EXPECT_FALSE(equiploadout::ValidateSchemeName("官方最强套"));
+	// 2. 名称合法性校验（未注入过滤器 fail-closed 拒绝、禁止 "@@i18n:" 令牌前缀）
+	const schemename::NameFilterFn allowMost = [](std::string_view name) {
+		return name.find("官方") == std::string_view::npos;
+	};
+	EXPECT_FALSE(equiploadout::ValidateSchemeName("PVP高速控场", schemename::NameFilterFn{}));
+	EXPECT_EQ(schemename::ValidateResult::kFilterUnavailable,
+			  schemename::ValidateSchemeNameDetailed("PVP高速控场", schemename::NameFilterFn{}));
+	EXPECT_EQ(schemename::ValidateResult::kReservedTokenPrefix,
+			  schemename::ValidateSchemeNameDetailed("@@i18n:202001", allowMost));
+	EXPECT_EQ(schemename::ValidateResult::kReservedTokenPrefix,
+			  schemename::ValidateSchemeNameDetailed("  @@i18n:202001", allowMost));
+	EXPECT_FALSE(equiploadout::ValidateSchemeName("@@i18n:202001", allowMost));
+	EXPECT_TRUE(equiploadout::ValidateSchemeName("PVP高速控场", allowMost));
+	EXPECT_TRUE(equiploadout::ValidateSchemeName("五行极速控场PVP主力套", allowMost)); // 12 字符上限
+	EXPECT_FALSE(equiploadout::ValidateSchemeName("五行极速控场PVP主力套超", allowMost)); // 13 字符拒
+	EXPECT_FALSE(equiploadout::ValidateSchemeName("   \t  ", allowMost));
+	EXPECT_FALSE(equiploadout::ValidateSchemeName("<b>加粗</b>", allowMost));
+	EXPECT_FALSE(equiploadout::ValidateSchemeName("官方最强套", allowMost));
 
 	// 3. 8v8 原位互换净背包需求为 0
 	std::map<uint32_t, uint64_t> cur;
@@ -748,6 +761,15 @@ TEST_F(PlayerEquipLoadoutTest, SchemeNameValidationAndSensitiveWordFilter)
 			  trySaveName("   ", "name_spaces_req_00001").error_message().id());
 	EXPECT_EQ(static_cast<uint32_t>(kEquipLoadoutNameInvalid),
 			  trySaveName("包含禁词测试", "name_filter_req_00001").error_message().id());
+	EXPECT_EQ(static_cast<uint32_t>(kEquipLoadoutNameInvalid),
+			  trySaveName("@@i18n:202001", "name_i18n_req_0000001").error_message().id());
+
+	// 未注入内容安全过滤器时 fail-closed 拒绝并返回 kServiceUnavailable。
+	PlayerEquipLoadoutSystem::SetNameFilterForTest({});
+	EXPECT_EQ(static_cast<uint32_t>(kServiceUnavailable),
+			  trySaveName("五行极速控场套", "name_nofilter_req0001").error_message().id());
+	PlayerEquipLoadoutSystem::SetNameFilterForTest(
+		[](std::string_view name) { return name.find("禁词") == std::string_view::npos; });
 
 	const auto ok = trySaveName("五行极速控场套", "name_valid_req_000001");
 	ASSERT_FALSE(ok.has_error_message()) << ok.error_message().id();
@@ -869,9 +891,9 @@ TEST_F(PlayerEquipLoadoutTest, SwitchAppliesLinkedPetAndWuxingFormationWithGrace
 		EXPECT_FALSE(getResp.snapshot().pets(1).active());
 		ASSERT_EQ(5, getResp.snapshot().formations_size());
 		EXPECT_EQ(1u, getResp.snapshot().formations(0).scheme_id());
-		EXPECT_EQ("天覆阵", getResp.snapshot().formations(0).name());
+		EXPECT_EQ(localization::Encode(localization::kServerFormationTianfu), getResp.snapshot().formations(0).name());
 		EXPECT_EQ(5u, getResp.snapshot().formations(4).scheme_id());
-		EXPECT_EQ("虎翼阵", getResp.snapshot().formations(4).name());
+		EXPECT_EQ(localization::Encode(localization::kServerFormationHuyi), getResp.snapshot().formations(4).name());
 	}
 
 	// 2) 非法灵宠 ID 与非法阵法 ID（> 5）均须被保存阶段拒绝
@@ -963,7 +985,7 @@ TEST_F(PlayerEquipLoadoutTest, SwitchAppliesLinkedPetAndWuxingFormationWithGrace
 		EXPECT_EQ(1u, PlayerSeasonSystem::EquippedFormationId(player_));
 		EXPECT_EQ(770002u, petComp.active_pet_id()); // 原出战灵宠保持不动
 		ASSERT_EQ(1, resp.linked_notices_size());
-		EXPECT_NE(std::string::npos, resp.linked_notices(0).find("不在灵宠栏"));
+		EXPECT_EQ(localization::Encode(localization::kServerLoadoutLinkedPetNotFound), resp.linked_notices(0));
 	}
 }
 

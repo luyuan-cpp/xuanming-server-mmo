@@ -257,6 +257,645 @@ namespace MmorpgClient.Localization
         /// <summary>奖励来信</summary>
         public const uint SERVER_MAIL_SENDER_REWARD = 201009u;
 
+        /// <summary>状态 #{0}</summary>
+        public const uint SERVER_BATTLE_STATUS_FALLBACK_NAME_FMT = 202001u;
+
+        /// <summary>同类更强修正优先生效</summary>
+        public const uint SERVER_BATTLE_MODIFIER_STRONGER_OVERRIDE = 202002u;
+
+        /// <summary>要求来源仍存活，当前未生效</summary>
+        public const uint SERVER_BATTLE_MODIFIER_REQUIRE_LIVING_CASTER = 202003u;
+
+        /// <summary>当前次数/回合或角色状态不满足法宝条件，不计常驻总计</summary>
+        public const uint SERVER_BATTLE_ARTIFACT_COND_UNMET = 202004u;
+
+        /// <summary>主目标首个独立容量盾；不计常驻总计</summary>
+        public const uint SERVER_SUPPORT_ARTIFACT_SHIELD_BASE = 202005u;
+
+        /// <summary>主目标首个独立容量盾；每回合{0}次；不计常驻总计</summary>
+        public const uint SERVER_SUPPORT_ARTIFACT_SHIELD_ROUND_FMT = 202006u;
+
+        /// <summary>主目标首个独立容量盾；每场{0}次；不计常驻总计</summary>
+        public const uint SERVER_SUPPORT_ARTIFACT_SHIELD_BATTLE_FMT = 202007u;
+
+        /// <summary>主目标首个独立容量盾；每回合{0}次；每场{1}次；不计常驻总计</summary>
+        public const uint SERVER_SUPPORT_ARTIFACT_SHIELD_BOTH_FMT = 202008u;
+
+        /// <summary>主目标首段即时治疗且气血≤{0}%；不计常驻总计</summary>
+        public const uint SERVER_SUPPORT_ARTIFACT_HEAL_BASE_FMT = 202009u;
+
+        /// <summary>主目标首段即时治疗且气血≤{0}%；每回合{1}次；不计常驻总计</summary>
+        public const uint SERVER_SUPPORT_ARTIFACT_HEAL_ROUND_FMT = 202010u;
+
+        /// <summary>主目标首段即时治疗且气血≤{0}%；每场{1}次；不计常驻总计</summary>
+        public const uint SERVER_SUPPORT_ARTIFACT_HEAL_BATTLE_FMT = 202011u;
+
+        /// <summary>主目标首段即时治疗且气血≤{0}%；每回合{1}次；每场{2}次；不计常驻总计</summary>
+        public const uint SERVER_SUPPORT_ARTIFACT_HEAL_BOTH_FMT = 202012u;
+
+        /// <summary>单目标初始容量；不含条件法宝，不读取缺血或减疗</summary>
+        public const uint SERVER_SUPPORT_PREVIEW_SCOPE_SHIELD = 202013u;
+
+        /// <summary>每次恢复的中立值；不含缺血封顶和目标增减疗，不含复活血量</summary>
+        public const uint SERVER_SUPPORT_PREVIEW_SCOPE_HOT = 202014u;
+
+        /// <summary>单目标中立治疗；不含缺血封顶、目标增减疗、残血条件和法宝</summary>
+        public const uint SERVER_SUPPORT_PREVIEW_SCOPE_HEAL = 202015u;
+
+        /// <summary>野怪</summary>
+        public const uint SERVER_BATTLE_MONSTER_FALLBACK_NAME = 202016u;
+
+        /// <summary>回春护卫阵亡，治疗中断触发灵力反噬</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_HEAL_GUARD_DIED = 202017u;
+
+        /// <summary>春禧重击蓄力：下回合慢速物理重击锁定目标，防御可减半、控场可打断</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_SPRING_HEAVY_CHARGE = 202018u;
+
+        /// <summary>灵障重击：下回合慢速法术重击，防御或护罩化解可触发首领破绽</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_BARRIER_HEAVY = 202019u;
+
+        /// <summary>玄毒冲击：下回合慢速群体法术伤害，防御可减半、控场打断触发破绽</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_VENOM_SURGE = 202020u;
+
+        /// <summary>风眼引风：下回合慢速风袭锁定目标，防御或护盾化解可免折损并触发首领破绽</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_GALE_EYE = 202021u;
+
+        /// <summary>裂地双劈：下回合慢速重劈双目标，全员防御/护盾化解触发完整破绽</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_DUAL_CLEAVE = 202022u;
+
+        /// <summary>蓄力重劈：下回合慢速物理重劈，防御/护盾/反震化解触发首领破绽</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_CHARGED_CLEAVE = 202023u;
+
+        /// <summary>回春祈愈（进阶）：下回合为首领回复10%血并净1减益；打断或击杀触发反噬破绽</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_REJUVENATE_ADV = 202024u;
+
+        /// <summary>回春祈愈：下回合为首领回复8%最大生命；控断或击杀触发反噬破绽</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_REJUVENATE = 202025u;
+
+        /// <summary>物防联防阵：本回合展开全体物理减伤阵（可驱散崩势，物理直伤叠蓄势）</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_STANCE_PHYS = 202026u;
+
+        /// <summary>法防联防阵：本回合展开全体法术减伤阵（可驱散崩势，法术直伤叠蓄势）</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_STANCE_MAGIC = 202027u;
+
+        /// <summary>灵障护佑：本回合为首领附加灵障护盾</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_BARRIER_WARD = 202028u;
+
+        /// <summary>缚灵锁脉：下回合封控目标并消耗法力</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_SOUL_SHACKLE = 202029u;
+
+        /// <summary>首领已倒地，春禧重击取消</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_SPRING_BOSS_DOWN = 202030u;
+
+        /// <summary>春禧重击受控取消</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_SPRING_CC_CANCEL = 202031u;
+
+        /// <summary>风眼强袭受控取消，首领陷入破绽</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_GALE_CC_CANCEL = 202032u;
+
+        /// <summary>重击受控取消，首领陷入破绽</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_HEAVY_CC_CANCEL = 202033u;
+
+        /// <summary>回春被控打断，触发灵力反噬</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_REJUVENATE_CC_CANCEL = 202034u;
+
+        /// <summary>切阵被控打断，触发崩势破绽</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_STANCE_CC_CANCEL = 202035u;
+
+        /// <summary>灵障护佑被控打断，首领陷入破绽</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_BARRIER_CC_CANCEL = 202036u;
+
+        /// <summary>缚灵锁脉被控打断，首领陷入破绽</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_SHACKLE_CC_CANCEL = 202037u;
+
+        /// <summary>目标已失效，春禧重击取消</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_SPRING_TARGET_INVALID = 202038u;
+
+        /// <summary>春禧重击已发动</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_SPRING_EXECUTED = 202039u;
+
+        /// <summary>目标已失效，重劈取消</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_CLEAVE_TARGET_INVALID = 202040u;
+
+        /// <summary>慢速重劈已发动</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_CLEAVE_EXECUTED = 202041u;
+
+        /// <summary>玄毒冲击已发动</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_VENOM_EXECUTED = 202042u;
+
+        /// <summary>回春祈愈已发动</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_REJUVENATE_EXECUTED = 202043u;
+
+        /// <summary>物防联防阵已展开</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_STANCE_PHYS_EXECUTED = 202044u;
+
+        /// <summary>法防联防阵已展开</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_STANCE_MAGIC_EXECUTED = 202045u;
+
+        /// <summary>灵障护盾已附加</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_BARRIER_EXECUTED = 202046u;
+
+        /// <summary>缚灵锁脉已被抵抗</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_SHACKLE_RESISTED = 202047u;
+
+        /// <summary>缚灵锁脉已发动</summary>
+        public const uint SERVER_BATTLE_TELEGRAPH_SHACKLE_EXECUTED = 202048u;
+
+        /// <summary>凡品</summary>
+        public const uint SERVER_EQUIP_QUALITY_COMMON = 202049u;
+
+        /// <summary>良品</summary>
+        public const uint SERVER_EQUIP_QUALITY_FINE = 202050u;
+
+        /// <summary>上品</summary>
+        public const uint SERVER_EQUIP_QUALITY_SUPERIOR = 202051u;
+
+        /// <summary>珍品</summary>
+        public const uint SERVER_EQUIP_QUALITY_RARE = 202052u;
+
+        /// <summary>极品</summary>
+        public const uint SERVER_EQUIP_QUALITY_SUPREME = 202053u;
+
+        /// <summary>学徒</summary>
+        public const uint SERVER_CRAFT_MASTERY_APPRENTICE = 202054u;
+
+        /// <summary>巧匠</summary>
+        public const uint SERVER_CRAFT_MASTERY_ARTISAN = 202055u;
+
+        /// <summary>宗师</summary>
+        public const uint SERVER_CRAFT_MASTERY_MASTER = 202056u;
+
+        /// <summary>专攻极品铸器</summary>
+        public const uint SERVER_CRAFT_SHOWCASE_TAG_FORGE = 202057u;
+
+        /// <summary>专攻典籍制卷</summary>
+        public const uint SERVER_CRAFT_SHOWCASE_TAG_SCROLL = 202058u;
+
+        /// <summary>平价快单接单</summary>
+        public const uint SERVER_CRAFT_SHOWCASE_TAG_FAST = 202059u;
+
+        /// <summary>双绝天工名匠</summary>
+        public const uint SERVER_CRAFT_SHOWCASE_TAG_DUAL = 202060u;
+
+        /// <summary>综合宗师</summary>
+        public const uint SERVER_CRAFT_SHOWCASE_TAG_GENERAL = 202061u;
+
+        /// <summary>铸器宗师</summary>
+        public const uint SERVER_CRAFT_TITLE_FORGE_MASTER = 202062u;
+
+        /// <summary>百炼宗师</summary>
+        public const uint SERVER_CRAFT_TITLE_BAILIAN_MASTER = 202063u;
+
+        /// <summary>天工神匠</summary>
+        public const uint SERVER_CRAFT_TITLE_TIANGONG_SMITH = 202064u;
+
+        /// <summary>制卷宗师</summary>
+        public const uint SERVER_CRAFT_TITLE_SCROLL_MASTER = 202065u;
+
+        /// <summary>万卷书圣</summary>
+        public const uint SERVER_CRAFT_TITLE_WANJUAN_SAGE = 202066u;
+
+        /// <summary>双绝天工</summary>
+        public const uint SERVER_CRAFT_TITLE_DUAL_TIANGONG = 202067u;
+
+        /// <summary>铸器宗师·{0}</summary>
+        public const uint SERVER_CRAFT_SIGNATURE_TITLE_1_FMT = 202068u;
+
+        /// <summary>百炼宗师·{0}</summary>
+        public const uint SERVER_CRAFT_SIGNATURE_TITLE_2_FMT = 202069u;
+
+        /// <summary>天工神匠·{0}</summary>
+        public const uint SERVER_CRAFT_SIGNATURE_TITLE_3_FMT = 202070u;
+
+        /// <summary>制卷宗师·{0}</summary>
+        public const uint SERVER_CRAFT_SIGNATURE_TITLE_4_FMT = 202071u;
+
+        /// <summary>万卷书圣·{0}</summary>
+        public const uint SERVER_CRAFT_SIGNATURE_TITLE_5_FMT = 202072u;
+
+        /// <summary>双绝天工·{0}</summary>
+        public const uint SERVER_CRAFT_SIGNATURE_TITLE_6_FMT = 202073u;
+
+        /// <summary>侠士#{0}</summary>
+        public const uint SERVER_PLAYER_FALLBACK_NAME_FMT = 202074u;
+
+        /// <summary>宗师#{0}</summary>
+        public const uint SERVER_MASTER_FALLBACK_NAME_FMT = 202075u;
+
+        /// <summary>方案一</summary>
+        public const uint SERVER_SCHEME_DEFAULT_1 = 202076u;
+
+        /// <summary>方案二</summary>
+        public const uint SERVER_SCHEME_DEFAULT_2 = 202077u;
+
+        /// <summary>方案三</summary>
+        public const uint SERVER_SCHEME_DEFAULT_3 = 202078u;
+
+        /// <summary>方案四</summary>
+        public const uint SERVER_SCHEME_DEFAULT_4 = 202079u;
+
+        /// <summary>方案五</summary>
+        public const uint SERVER_SCHEME_DEFAULT_5 = 202080u;
+
+        /// <summary>方案六</summary>
+        public const uint SERVER_SCHEME_DEFAULT_6 = 202081u;
+
+        /// <summary>方案七</summary>
+        public const uint SERVER_SCHEME_DEFAULT_7 = 202082u;
+
+        /// <summary>方案八</summary>
+        public const uint SERVER_SCHEME_DEFAULT_8 = 202083u;
+
+        /// <summary>方案九</summary>
+        public const uint SERVER_SCHEME_DEFAULT_9 = 202084u;
+
+        /// <summary>方案{0}</summary>
+        public const uint SERVER_SCHEME_DEFAULT_FMT = 202085u;
+
+        /// <summary>战法方案一</summary>
+        public const uint SERVER_SKILL_SCHEME_DEFAULT_1 = 202086u;
+
+        /// <summary>战法方案二</summary>
+        public const uint SERVER_SKILL_SCHEME_DEFAULT_2 = 202087u;
+
+        /// <summary>战法方案三</summary>
+        public const uint SERVER_SKILL_SCHEME_DEFAULT_3 = 202088u;
+
+        /// <summary>战法方案四</summary>
+        public const uint SERVER_SKILL_SCHEME_DEFAULT_4 = 202089u;
+
+        /// <summary>战法方案五</summary>
+        public const uint SERVER_SKILL_SCHEME_DEFAULT_5 = 202090u;
+
+        /// <summary>战法方案六</summary>
+        public const uint SERVER_SKILL_SCHEME_DEFAULT_6 = 202091u;
+
+        /// <summary>战法方案七</summary>
+        public const uint SERVER_SKILL_SCHEME_DEFAULT_7 = 202092u;
+
+        /// <summary>战法方案{0}</summary>
+        public const uint SERVER_SKILL_SCHEME_DEFAULT_FMT = 202093u;
+
+        /// <summary>加点方案{0}</summary>
+        public const uint SERVER_ATTR_SCHEME_DEFAULT_FMT = 202094u;
+
+        /// <summary>灵宠#{0}</summary>
+        public const uint SERVER_PET_FALLBACK_NAME_FMT = 202095u;
+
+        /// <summary>武器</summary>
+        public const uint SERVER_EQUIP_SLOT_WEAPON = 202096u;
+
+        /// <summary>帽子</summary>
+        public const uint SERVER_EQUIP_SLOT_HAT = 202097u;
+
+        /// <summary>衣服</summary>
+        public const uint SERVER_EQUIP_SLOT_ARMOR = 202098u;
+
+        /// <summary>鞋子</summary>
+        public const uint SERVER_EQUIP_SLOT_BOOTS = 202099u;
+
+        /// <summary>首饰一</summary>
+        public const uint SERVER_EQUIP_SLOT_ACCESSORY_1 = 202100u;
+
+        /// <summary>首饰二</summary>
+        public const uint SERVER_EQUIP_SLOT_ACCESSORY_2 = 202101u;
+
+        /// <summary>法宝一</summary>
+        public const uint SERVER_EQUIP_SLOT_ARTIFACT_1 = 202102u;
+
+        /// <summary>法宝二</summary>
+        public const uint SERVER_EQUIP_SLOT_ARTIFACT_2 = 202103u;
+
+        /// <summary>天覆阵</summary>
+        public const uint SERVER_FORMATION_TIANFU = 202104u;
+
+        /// <summary>地载阵</summary>
+        public const uint SERVER_FORMATION_DIZAI = 202105u;
+
+        /// <summary>风扬阵</summary>
+        public const uint SERVER_FORMATION_FENGYANG = 202106u;
+
+        /// <summary>云垂阵</summary>
+        public const uint SERVER_FORMATION_YUNCHUI = 202107u;
+
+        /// <summary>虎翼阵</summary>
+        public const uint SERVER_FORMATION_HUYI = 202108u;
+
+        /// <summary>未布阵</summary>
+        public const uint SERVER_FORMATION_NONE = 202109u;
+
+        /// <summary>战法与加点方案已保存，但加点切换处于冷却中，冷却结束后可切换生效</summary>
+        public const uint SERVER_ATTR_UNIFIED_SAVE_COOLDOWN_NOTICE = 202110u;
+
+        /// <summary>战法已切换；加点方案处于60秒切换冷却中，冷却结束后可重新切换同步</summary>
+        public const uint SERVER_ATTR_SYNC_LINKED_COOLDOWN_NOTICE = 202111u;
+
+        /// <summary>属性加点方案切换冷却中，本次仅完成装备切换</summary>
+        public const uint SERVER_LOADOUT_LINKED_ATTR_COOLDOWN = 202112u;
+
+        /// <summary>绑定的属性加点方案不存在，本次仅完成装备切换</summary>
+        public const uint SERVER_LOADOUT_LINKED_ATTR_NOT_FOUND = 202113u;
+
+        /// <summary>属性加点方案暂不可切换，本次仅完成装备切换</summary>
+        public const uint SERVER_LOADOUT_LINKED_ATTR_UNAVAILABLE = 202114u;
+
+        /// <summary>绑定的首发灵宠已不在灵宠栏，本次仅完成其余流派切换</summary>
+        public const uint SERVER_LOADOUT_LINKED_PET_NOT_FOUND = 202115u;
+
+        /// <summary>绑定的首发灵宠等级不满足出战条件，本次仅完成其余流派切换</summary>
+        public const uint SERVER_LOADOUT_LINKED_PET_LEVEL_LOW = 202116u;
+
+        /// <summary>绑定的首发灵宠暂不可出战，本次仅完成其余流派切换</summary>
+        public const uint SERVER_LOADOUT_LINKED_PET_UNAVAILABLE = 202117u;
+
+        /// <summary>绑定的五行阵法暂不可切换，本次仅完成其余流派切换</summary>
+        public const uint SERVER_LOADOUT_LINKED_FORMATION_UNAVAILABLE = 202118u;
+
+        /// <summary>联动战法方案暂不可用，本次仅完成装备切换</summary>
+        public const uint SERVER_LOADOUT_LINKED_SKILL_UNAVAILABLE = 202119u;
+
+        /// <summary>联动战法方案未解锁，本次仅完成装备切换</summary>
+        public const uint SERVER_LOADOUT_LINKED_SKILL_LOCKED = 202120u;
+
+        /// <summary>装备同类来源上限已截取</summary>
+        public const uint SERVER_EQUIP_SUPPORT_CAP_TRUNCATED = 202121u;
+
+        /// <summary>活跃规则与阈值奖励尚未配置</summary>
+        public const uint SERVER_ACTIVITY_VITALITY_UNCONFIGURED = 202122u;
+
+        /// <summary>活跃配置异常或尚未开放</summary>
+        public const uint SERVER_ACTIVITY_VITALITY_INVALID = 202123u;
+
+        /// <summary>已领取</summary>
+        public const uint SERVER_ACTIVITY_REWARD_CLAIMED = 202124u;
+
+        /// <summary>奖励保存中，请重查原领取</summary>
+        public const uint SERVER_ACTIVITY_REWARD_CONFIRMING = 202125u;
+
+        /// <summary>活跃积分尚未达到门槛</summary>
+        public const uint SERVER_ACTIVITY_POINTS_NOT_ENOUGH = 202126u;
+
+        /// <summary>当前状态暂不可领取</summary>
+        public const uint SERVER_ACTIVITY_CANNOT_CLAIM_NOW = 202127u;
+
+        /// <summary>活动配置异常，暂不可参与</summary>
+        public const uint SERVER_ACTIVITY_CONFIG_INVALID = 202128u;
+
+        /// <summary>活动尚未排期，敬请期待</summary>
+        public const uint SERVER_ACTIVITY_UNSCHEDULED = 202129u;
+
+        /// <summary>活动尚未开始</summary>
+        public const uint SERVER_ACTIVITY_UPCOMING = 202130u;
+
+        /// <summary>活动已结束</summary>
+        public const uint SERVER_ACTIVITY_ENDED = 202131u;
+
+        /// <summary>任务配置暂不可用</summary>
+        public const uint SERVER_MISSION_CONFIG_UNAVAILABLE = 202132u;
+
+        /// <summary>完成任务目标后领取奖励</summary>
+        public const uint SERVER_MISSION_COMPLETE_TO_CLAIM = 202133u;
+
+        /// <summary>任务已完成</summary>
+        public const uint SERVER_MISSION_COMPLETED = 202134u;
+
+        /// <summary>任务已失效</summary>
+        public const uint SERVER_MISSION_FAILED = 202135u;
+
+        /// <summary>当前状态暂不可领奖，请稍后重试</summary>
+        public const uint SERVER_MISSION_CANNOT_CLAIM_NOW = 202136u;
+
+        /// <summary>请先完成同类型任务</summary>
+        public const uint SERVER_MISSION_SAME_TYPE_ACTIVE = 202137u;
+
+        /// <summary>任务所需玩法暂未开放</summary>
+        public const uint SERVER_MISSION_FEATURE_NOT_OPEN = 202138u;
+
+        /// <summary>当前条件下暂不可接取</summary>
+        public const uint SERVER_MISSION_CANNOT_ACCEPT = 202139u;
+
+        /// <summary>每角色一次</summary>
+        public const uint SERVER_ACTIVITY_PERIOD_ONCE_PER_CHAR = 202140u;
+
+        /// <summary>活动奖励配置异常，暂不可参与</summary>
+        public const uint SERVER_ACTIVITY_REWARD_CONFIG_INVALID = 202141u;
+
+        /// <summary>请在任务页查看活动进度</summary>
+        public const uint SERVER_ACTIVITY_CHECK_MISSION_PAGE = 202142u;
+
+        /// <summary>请先完成同类型活动任务</summary>
+        public const uint SERVER_ACTIVITY_FINISH_SAME_TYPE_MISSION = 202143u;
+
+        /// <summary>活动所需玩法或当前状态暂不满足参与条件</summary>
+        public const uint SERVER_ACTIVITY_CONDITION_NOT_MET = 202144u;
+
+        /// <summary>完成主要战斗可获得精进材料自选份数（每周一补充150份，最多滚存4周/600份，仙途轻享卡生效中：胜局含1份可交易）。</summary>
+        public const uint SERVER_MATERIAL_REWARD_WEEKLY_LIGHT_CARD = 202145u;
+
+        /// <summary>完成主要战斗可获得精进材料自选份数（每周一补充150份，最多滚存4周/600份，全绑定；开通仙途轻享卡可解锁胜局可交易产出）。</summary>
+        public const uint SERVER_MATERIAL_REWARD_WEEKLY_BOUND = 202146u;
+
+        /// <summary>完成主要战斗可获得首套材料自选份数（首套总池660份，无每日限制）。</summary>
+        public const uint SERVER_MATERIAL_REWARD_STARTER_POOL = 202147u;
+
+        /// <summary>战斗中暂不能领取，请在结算完成后重试。</summary>
+        public const uint SERVER_MATERIAL_REWARD_IN_BATTLE = 202148u;
+
+        /// <summary>当前状态暂不能领取，请稍后重试。</summary>
+        public const uint SERVER_MATERIAL_REWARD_UNAVAILABLE = 202149u;
+
+        /// <summary>瑞兽迎春活动当前未开放挑战</summary>
+        public const uint SERVER_FESTIVAL_BEAST_NOT_OPEN = 202150u;
+
+        /// <summary>当前已在战斗中，请在结算后重试</summary>
+        public const uint SERVER_FESTIVAL_BEAST_IN_BATTLE = 202151u;
+
+        /// <summary>当前存在未完成的匹配或备战请求，请稍后再试</summary>
+        public const uint SERVER_FESTIVAL_BEAST_LAUNCH_IN_FLIGHT = 202152u;
+
+        /// <summary>挑战参数校验未通过，请刷新活动界面后重试</summary>
+        public const uint SERVER_FESTIVAL_BEAST_CONFIG_INVALID_RETRY = 202153u;
+
+        /// <summary>活动开局服务繁忙，请稍后重试</summary>
+        public const uint SERVER_FESTIVAL_BEAST_SERVICE_BUSY = 202154u;
+
+        /// <summary>单人携出战宝宝挑战{0}，累计获胜{1}次免费领取专属神兽</summary>
+        public const uint SERVER_FESTIVAL_BEAST_CATALOG_DESC_FMT = 202155u;
+
+        /// <summary>本期累计</summary>
+        public const uint SERVER_FESTIVAL_BEAST_PERIOD_SEASON = 202156u;
+
+        /// <summary>瑞兽迎春活动当前未排期</summary>
+        public const uint SERVER_FESTIVAL_BEAST_UNSCHEDULED = 202157u;
+
+        /// <summary>瑞兽迎春</summary>
+        public const uint SERVER_FESTIVAL_BEAST_NAME = 202158u;
+
+        /// <summary>当前角色状态暂时不能领取，请稍后重试</summary>
+        public const uint SERVER_FESTIVAL_BEAST_CLAIM_STATE_BLOCKED = 202159u;
+
+        /// <summary>战斗中暂不能领取神兽，请在结算后重试</summary>
+        public const uint SERVER_FESTIVAL_BEAST_CLAIM_IN_BATTLE = 202160u;
+
+        /// <summary>已拥有该专属神兽，无需重复领取</summary>
+        public const uint SERVER_FESTIVAL_BEAST_CLAIM_ALREADY_OWNED = 202161u;
+
+        /// <summary>神兽配置或资源引用不完整，暂不可发放</summary>
+        public const uint SERVER_FESTIVAL_BEAST_CLAIM_CONFIG_INCOMPLETE = 202162u;
+
+        /// <summary>尚未满足领取条件</summary>
+        public const uint SERVER_FESTIVAL_BEAST_CLAIM_NOT_ELIGIBLE = 202163u;
+
+        /// <summary>瑞兽迎春活动配置不完整，暂未开放</summary>
+        public const uint SERVER_FESTIVAL_BEAST_START_CONFIG_INCOMPLETE = 202164u;
+
+        /// <summary>活动尚未开始，请等待开放时间</summary>
+        public const uint SERVER_FESTIVAL_BEAST_UPCOMING = 202165u;
+
+        /// <summary>本期活动挑战已结束</summary>
+        public const uint SERVER_FESTIVAL_BEAST_ENDED = 202166u;
+
+        /// <summary>当前角色状态暂时不能发起挑战，请稍后重试</summary>
+        public const uint SERVER_FESTIVAL_BEAST_START_STATE_BLOCKED = 202167u;
+
+        /// <summary>当前正在战斗中，请在结算完成后再试</summary>
+        public const uint SERVER_FESTIVAL_BEAST_START_IN_BATTLE = 202168u;
+
+        /// <summary>正在进入瑞兽迎春战斗或结果确认中，请稍候</summary>
+        public const uint SERVER_FESTIVAL_BEAST_START_ENTERING = 202169u;
+
+        /// <summary>当前出战宝宝已倒地，请先恢复气血或更换出战宝宝</summary>
+        public const uint SERVER_FESTIVAL_BEAST_PET_DEAD = 202170u;
+
+        /// <summary>请先出战一只合法存活宝宝后再挑战</summary>
+        public const uint SERVER_FESTIVAL_BEAST_PET_REQUIRED = 202171u;
+
+        /// <summary>已领取该专属神兽，同一角色终身限领一只</summary>
+        public const uint SERVER_FESTIVAL_BEAST_CLAIMED_LIFETIME = 202172u;
+
+        /// <summary>正在确认神兽发放结果，请稍候或重试原请求</summary>
+        public const uint SERVER_FESTIVAL_BEAST_CLAIM_CONFIRMING = 202173u;
+
+        /// <summary>本期累计获胜 {0} 次后可免费领取{1}（当前 {2}/{0}）</summary>
+        public const uint SERVER_FESTIVAL_BEAST_PROGRESS_NEEDED_FMT = 202174u;
+
+        /// <summary>正式神兽配置或资源引用不完整，暂不可发放</summary>
+        public const uint SERVER_FESTIVAL_BEAST_FORMAL_CONFIG_INCOMPLETE = 202175u;
+
+        /// <summary>战斗中暂不能领取神兽，请在结算完成后重试</summary>
+        public const uint SERVER_FESTIVAL_BEAST_CLAIM_IN_BATTLE_SETTLE = 202176u;
+
+        /// <summary>活动开局服务暂不可用，请稍后重试</summary>
+        public const uint SERVER_FESTIVAL_BEAST_LAUNCH_UNAVAILABLE = 202177u;
+
+        /// <summary>出战宝宝状态已变化，本次开局已取消</summary>
+        public const uint SERVER_FESTIVAL_BEAST_PET_CHANGED_CANCELLED = 202178u;
+
+        /// <summary>护盾过载周</summary>
+        public const uint SERVER_SEASON_AFFIX_SHIELD_OVERLOAD_NAME = 202179u;
+
+        /// <summary>全员对称：本季常规对局中双方技能施加的护盾量额外 +15%。</summary>
+        public const uint SERVER_SEASON_AFFIX_SHIELD_OVERLOAD_DESC = 202180u;
+
+        /// <summary>推荐搭配破盾赛季印与破甲/护盾技能抢占节奏。</summary>
+        public const uint SERVER_SEASON_AFFIX_SHIELD_OVERLOAD_TIP = 202181u;
+
+        /// <summary>灵息充盈周</summary>
+        public const uint SERVER_SEASON_AFFIX_SPIRIT_RECOVERY_NAME = 202182u;
+
+        /// <summary>全员对称：本季常规对局中双方执行普通防御额外回复 3% 最大法力。</summary>
+        public const uint SERVER_SEASON_AFFIX_SPIRIT_RECOVERY_DESC = 202183u;
+
+        /// <summary>推荐搭配聚息援印或固阵守印打稳守蓄蓝反击。</summary>
+        public const uint SERVER_SEASON_AFFIX_SPIRIT_RECOVERY_TIP = 202184u;
+
+        /// <summary>先机守势周</summary>
+        public const uint SERVER_SEASON_AFFIX_OPENING_GUARD_NAME = 202185u;
+
+        /// <summary>全员对称：本季常规对局前 2 回合双方受到的直伤降低 8%。</summary>
+        public const uint SERVER_SEASON_AFFIX_OPENING_GUARD_DESC = 202186u;
+
+        /// <summary>前两回合爆发更克制，推荐蓄势增益或固阵守印后发制人。</summary>
+        public const uint SERVER_SEASON_AFFIX_OPENING_GUARD_TIP = 202187u;
+
+        /// <summary>锋芒竞速周</summary>
+        public const uint SERVER_SEASON_AFFIX_SHARP_TEMPO_NAME = 202188u;
+
+        /// <summary>全员对称：本季常规对局中攻击无护盾目标的直伤提升 5%。</summary>
+        public const uint SERVER_SEASON_AFFIX_SHARP_TEMPO_DESC = 202189u;
+
+        /// <summary>先破盾再集火收益更高，推荐破阵锐印/玄印联动群攻技。</summary>
+        public const uint SERVER_SEASON_AFFIX_SHARP_TEMPO_TIP = 202190u;
+
+        /// <summary>当前暂无进行中的赛季</summary>
+        public const uint SERVER_SEASON_NO_ACTIVE = 202191u;
+
+        /// <summary>战斗中暂不能更换或追赶赛季印，请在结算后重试</summary>
+        public const uint SERVER_SEASON_ACTION_IN_BATTLE = 202192u;
+
+        /// <summary>当前角色状态暂时不能操作赛季印，请稍后再试</summary>
+        public const uint SERVER_SEASON_ACTION_UNAVAILABLE = 202193u;
+
+        /// <summary>道友配装</summary>
+        public const uint SERVER_BOOKMARK_DEFAULT_TITLE = 202194u;
+
+        /// <summary>游历手记暂未开放</summary>
+        public const uint SERVER_TRAVEL_PASS_UNAVAILABLE = 202195u;
+
+        /// <summary>有 {0} 档游历好礼待领取 · 免费轨可领，典藏轨可先玩满再补票</summary>
+        public const uint SERVER_TRAVEL_PASS_CATALOG_CLAIMABLE_FMT = 202196u;
+
+        /// <summary>典藏手记已解锁（永不过期）· 正常打试炼/会武自动涨游历印，无每日打卡</summary>
+        public const uint SERVER_TRAVEL_PASS_CATALOG_PREMIUM_DESC = 202197u;
+
+        /// <summary>无每日打卡、正常战斗自动涨点；免费领定星保底符，满点后可自愿 {0} 灵石领典藏外观</summary>
+        public const uint SERVER_TRAVEL_PASS_CATALOG_FREE_DESC_FMT = 202198u;
+
+        /// <summary>整期累计 · 无日清</summary>
+        public const uint SERVER_TRAVEL_PASS_PERIOD_CUMULATIVE = 202199u;
+
+        /// <summary>绑定仅自用</summary>
+        public const uint SERVER_ITEM_BINDING_SELF_ONLY = 202200u;
+
+        /// <summary>留灯风物 · 免费试穿</summary>
+        public const uint SERVER_SHOWCASE_APPEARANCE_NAME = 202201u;
+
+        /// <summary>还有 {0} 位角色可免费试穿 1 小时，阅读人物志并随时自由切换（0 数值加成）</summary>
+        public const uint SERVER_SHOWCASE_APPEARANCE_TRIAL_DESC_FMT = 202202u;
+
+        /// <summary>永久收藏衣柜与人物志合篇 · 已拥有形象随时免费切换，0 战力加成</summary>
+        public const uint SERVER_SHOWCASE_APPEARANCE_OWNED_DESC = 202203u;
+
+        /// <summary>常驻体验 · 零强迫</summary>
+        public const uint SERVER_SHOWCASE_APPEARANCE_PERIOD = 202204u;
+
+        /// <summary>灵石百宝阁 · 轻便利</summary>
+        public const uint SERVER_SHOWCASE_SPIRIT_SHOP_NAME = 202205u;
+
+        /// <summary>明码标价绑定提速包、定星保底符、角色形象卡与轻享卡，0 战力上限加成</summary>
+        public const uint SERVER_SHOWCASE_SPIRIT_SHOP_DESC = 202206u;
+
+        /// <summary>终身限额 · 按需自愿</summary>
+        public const uint SERVER_SHOWCASE_SPIRIT_SHOP_PERIOD = 202207u;
+
+        /// <summary>战斗中暂不能领取里程碑或兑换法宝，请在结算后重试</summary>
+        public const uint SERVER_TRIAL_JOURNAL_ACTION_IN_BATTLE = 202208u;
+
+        /// <summary>当前角色状态暂时不能操作试炼志，请稍后再试</summary>
+        public const uint SERVER_TRIAL_JOURNAL_ACTION_UNAVAILABLE = 202209u;
+
+        /// <summary>试炼志暂不可用</summary>
+        public const uint SERVER_TRIAL_JOURNAL_UNAVAILABLE = 202210u;
+
+        /// <summary>当前正在战斗中，暂不能前往试炼</summary>
+        public const uint SERVER_TRIAL_JOURNAL_ENTER_IN_BATTLE = 202211u;
+
+        /// <summary>本人普通首领试炼通关一次后开启困难</summary>
+        public const uint SERVER_TRIAL_JOURNAL_ENTER_NEED_NORMAL_CLEAR = 202212u;
+
+        /// <summary>当前状态暂不可前往试炼</summary>
+        public const uint SERVER_TRIAL_JOURNAL_ENTER_UNAVAILABLE = 202213u;
+
 
         // ── Game_AfkPass ──
 

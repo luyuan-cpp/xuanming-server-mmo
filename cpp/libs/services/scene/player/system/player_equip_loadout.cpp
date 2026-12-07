@@ -20,6 +20,7 @@
 #include "modules/bag/comp/player_bags_comp.h"
 #include "modules/currency/constants/currency.h"
 #include "modules/currency/system/currency_system.h"
+#include "localization/server_text_ids.h"
 #include "player/system/afk_pass.h"
 #include "player/system/equip_attribute_rules.h"
 #include "player/system/equip_loadout_rules.h"
@@ -32,6 +33,7 @@
 #include "player/system/player_pet.h"
 #include "player/system/player_season.h"
 #include "player/system/player_skill.h"
+#include "player/system/scheme_name_rules.h"
 #include "player/system/skill_loadout_rules.h"
 #include "proto/common/component/player_attribute_comp.pb.h"
 #include "proto/common/component/player_comp.pb.h"
@@ -51,12 +53,6 @@
 
 namespace
 {
-
-PlayerEquipLoadoutSystem::NameFilterFn &NameFilterSlot()
-{
-	static PlayerEquipLoadoutSystem::NameFilterFn slot;
-	return slot;
-}
 
 struct UnifiedSeatState
 {
@@ -181,14 +177,14 @@ void FillSlotHeader(uint32_t slot, EquipLoadoutSlotView &view)
 	}
 	switch (slot)
 	{
-	case 3u: view.set_slot_name("武器"); view.set_equip_kind(11u); break;
-	case 4u: view.set_slot_name("帽子"); view.set_equip_kind(12u); break;
-	case 5u: view.set_slot_name("衣服"); view.set_equip_kind(13u); break;
-	case 6u: view.set_slot_name("鞋子"); view.set_equip_kind(14u); break;
-	case 7u: view.set_slot_name("首饰一"); view.set_equip_kind(15u); break;
-	case 8u: view.set_slot_name("首饰二"); view.set_equip_kind(15u); break;
-	case 9u: view.set_slot_name("法宝一"); view.set_equip_kind(16u); break;
-	case 10u: view.set_slot_name("法宝二"); view.set_equip_kind(16u); break;
+	case 3u: view.set_slot_name(localization::Encode(localization::kServerEquipSlotWeapon)); view.set_equip_kind(11u); break;
+	case 4u: view.set_slot_name(localization::Encode(localization::kServerEquipSlotHat)); view.set_equip_kind(12u); break;
+	case 5u: view.set_slot_name(localization::Encode(localization::kServerEquipSlotArmor)); view.set_equip_kind(13u); break;
+	case 6u: view.set_slot_name(localization::Encode(localization::kServerEquipSlotBoots)); view.set_equip_kind(14u); break;
+	case 7u: view.set_slot_name(localization::Encode(localization::kServerEquipSlotAccessory1)); view.set_equip_kind(15u); break;
+	case 8u: view.set_slot_name(localization::Encode(localization::kServerEquipSlotAccessory2)); view.set_equip_kind(15u); break;
+	case 9u: view.set_slot_name(localization::Encode(localization::kServerEquipSlotArtifact1)); view.set_equip_kind(16u); break;
+	case 10u: view.set_slot_name(localization::Encode(localization::kServerEquipSlotArtifact2)); view.set_equip_kind(16u); break;
 	default: break;
 	}
 }
@@ -295,14 +291,18 @@ std::string SkillSchemeDisplayName(entt::entity player, uint32_t schemeId)
 	}
 	switch (schemeId)
 	{
-	case 1u: return "战法方案一";
-	case 2u: return "战法方案二";
-	case 3u: return "战法方案三";
-	case 4u: return "战法方案四";
-	case 5u: return "战法方案五";
-	case 6u: return "战法方案六";
-	case 7u: return "战法方案七";
-	default: return "战法方案" + std::to_string(schemeId);
+	case 1u: return localization::Encode(localization::kServerSkillSchemeDefault1);
+	case 2u: return localization::Encode(localization::kServerSkillSchemeDefault2);
+	case 3u: return localization::Encode(localization::kServerSkillSchemeDefault3);
+	case 4u: return localization::Encode(localization::kServerSkillSchemeDefault4);
+	case 5u: return localization::Encode(localization::kServerSkillSchemeDefault5);
+	case 6u: return localization::Encode(localization::kServerSkillSchemeDefault6);
+	case 7u: return localization::Encode(localization::kServerSkillSchemeDefault7);
+	default:
+	{
+		const std::string idStr = std::to_string(schemeId);
+		return localization::Encode(localization::kServerSkillSchemeDefaultFmt, {idStr});
+	}
 	}
 }
 
@@ -338,19 +338,20 @@ std::string PetDisplayName(const PetInstance &pet)
 	{
 		return row->name();
 	}
-	return "灵宠#" + std::to_string(pet.pet_table_id());
+	const std::string petIdStr = std::to_string(pet.pet_table_id());
+	return localization::Encode(localization::kServerPetFallbackNameFmt, {petIdStr});
 }
 
-const char *FormationDisplayName(uint32_t formationId)
+std::string FormationDisplayName(uint32_t formationId)
 {
 	switch (formationId)
 	{
-	case 1u: return "天覆阵";
-	case 2u: return "地载阵";
-	case 3u: return "风扬阵";
-	case 4u: return "云垂阵";
-	case 5u: return "虎翼阵";
-	default: return "未布阵";
+	case 1u: return localization::Encode(localization::kServerFormationTianfu);
+	case 2u: return localization::Encode(localization::kServerFormationDizai);
+	case 3u: return localization::Encode(localization::kServerFormationFengyang);
+	case 4u: return localization::Encode(localization::kServerFormationYunchui);
+	case 5u: return localization::Encode(localization::kServerFormationHuyi);
+	default: return localization::Encode(localization::kServerFormationNone);
 	}
 }
 
@@ -362,7 +363,7 @@ void PlayerEquipLoadoutSystem::SetPersistForTest(PersistFn)
 
 void PlayerEquipLoadoutSystem::SetNameFilterForTest(NameFilterFn fn)
 {
-	NameFilterSlot() = std::move(fn);
+	schemename::SetNameFilter(std::move(fn));
 }
 
 uint32_t PlayerEquipLoadoutSystem::BuildSnapshot(entt::entity player, EquipLoadoutSnapshot &snapshot)
@@ -480,7 +481,15 @@ uint32_t PlayerEquipLoadoutSystem::BuildSnapshotAt(entt::entity player, uint64_t
 		{
 			auto *opt = snapshot.add_attribute_schemes();
 			opt->set_scheme_id(s.scheme_id());
-			opt->set_name(s.name().empty() ? ("加点方案" + std::to_string(s.scheme_id())) : s.name());
+			if (s.name().empty())
+			{
+				const std::string schemeIdStr = std::to_string(s.scheme_id());
+				opt->set_name(localization::Encode(localization::kServerAttrSchemeDefaultFmt, {schemeIdStr}));
+			}
+			else
+			{
+				opt->set_name(s.name());
+			}
 		}
 	}
 	if (const auto *petComp = tlsEcs.actorRegistry.try_get<PlayerPetComp>(player); petComp != nullptr)
@@ -602,10 +611,20 @@ void PlayerEquipLoadoutSystem::SaveAt(entt::entity player, const SaveEquipLoadou
 
 	std::string finalName = request.name().empty() ? equiploadout::DefaultSchemeName(request.scheme_id())
 												   : request.name();
-	if (!request.name().empty() && !equiploadout::ValidateSchemeName(finalName, NameFilterSlot()))
+	if (!request.name().empty())
 	{
-		finish(kEquipLoadoutNameInvalid);
-		return;
+		const auto nameRes = schemename::ValidateSchemeNameDetailed(
+			finalName, schemename::GetNameFilter(), equiploadout::kMaxNameCodePoints);
+		if (nameRes == schemename::ValidateResult::kFilterUnavailable)
+		{
+			finish(kServiceUnavailable);
+			return;
+		}
+		if (nameRes != schemename::ValidateResult::kOk)
+		{
+			finish(kEquipLoadoutNameInvalid);
+			return;
+		}
 	}
 
 	if (request.linked_skill_scheme_id() != 0 &&
@@ -1150,15 +1169,15 @@ void PlayerEquipLoadoutSystem::SwitchAt(entt::entity player, const SwitchEquipLo
 				PlayerAttributeSystem::SwitchScheme(player, storedScheme->linked_attribute_scheme_id(), false);
 			if (attrErr == kAttributeSchemeSwitchCooldown)
 			{
-				response.add_linked_notices("属性加点方案切换冷却中，本次仅完成装备切换");
+				response.add_linked_notices(localization::Encode(localization::kServerLoadoutLinkedAttrCooldown));
 			}
 			else if (attrErr == kAttributeSchemeNotFound)
 			{
-				response.add_linked_notices("绑定的属性加点方案不存在，本次仅完成装备切换");
+				response.add_linked_notices(localization::Encode(localization::kServerLoadoutLinkedAttrNotFound));
 			}
 			else if (attrErr != kSuccess && attrErr != kAttributeSchemeAlreadyActive)
 			{
-				response.add_linked_notices("属性加点方案暂不可切换，本次仅完成装备切换");
+				response.add_linked_notices(localization::Encode(localization::kServerLoadoutLinkedAttrUnavailable));
 			}
 		}
 		if (storedScheme->linked_pet_id() != 0)
@@ -1170,15 +1189,15 @@ void PlayerEquipLoadoutSystem::SwitchAt(entt::entity player, const SwitchEquipLo
 			}
 			else if (petErr == kPetNotFound)
 			{
-				response.add_linked_notices("绑定的首发灵宠已不在灵宠栏，本次仅完成其余流派切换");
+				response.add_linked_notices(localization::Encode(localization::kServerLoadoutLinkedPetNotFound));
 			}
 			else if (petErr == kPetOwnerLevelNotEnough)
 			{
-				response.add_linked_notices("绑定的首发灵宠等级不满足出战条件，本次仅完成其余流派切换");
+				response.add_linked_notices(localization::Encode(localization::kServerLoadoutLinkedPetLevelLow));
 			}
 			else if (petErr != kPetAlreadyActive)
 			{
-				response.add_linked_notices("绑定的首发灵宠暂不可出战，本次仅完成其余流派切换");
+				response.add_linked_notices(localization::Encode(localization::kServerLoadoutLinkedPetUnavailable));
 			}
 		}
 		if (storedScheme->linked_formation_id() != 0)
@@ -1187,7 +1206,7 @@ void PlayerEquipLoadoutSystem::SwitchAt(entt::entity player, const SwitchEquipLo
 				PlayerSeasonSystem::TryEquipLinkedFormation(player, storedScheme->linked_formation_id());
 			if (formationErr != kSuccess)
 			{
-				response.add_linked_notices("绑定的五行阵法暂不可切换，本次仅完成其余流派切换");
+				response.add_linked_notices(localization::Encode(localization::kServerLoadoutLinkedFormationUnavailable));
 			}
 		}
 	}

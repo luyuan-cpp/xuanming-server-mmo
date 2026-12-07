@@ -35,7 +35,9 @@
 #include "services/battle/system/season_rules.h"
 #include "services/scene/player/comp/player_frozen_comp.h"
 #include "services/scene/player/comp/player_ownership_comp.h"
+#include "localization/server_text_ids.h"
 #include "services/scene/player/system/player_attribute.h"
+#include "services/scene/player/system/scheme_name_rules.h"
 #include "services/scene/player/system/player_equipment_v1.h"
 #include "services/scene/player/system/player_feature_snapshot.h"
 #include "services/scene/player/system/player_pet.h"
@@ -179,6 +181,7 @@ protected:
         persistCalls = 0;
         PlayerSeasonSystem::SetPersistForTest(&CountPersist);
         PlayerSeasonSystem::ResetTowerLeaderboardForTest();
+        schemename::SetNameFilter([](std::string_view) { return true; });
 
         player = tlsEcs.actorRegistry.create();
         tlsEcs.actorRegistry.emplace<PlayerGuidComp>(player).value = 99001;
@@ -204,6 +207,7 @@ protected:
     }
 
     void TearDown() override {
+        schemename::SetNameFilter({});
         PlayerSeasonSystem::SetPersistForTest(nullptr);
         PlayerSeasonSystem::ResetTowerLeaderboardForTest();
         tlsEcs.playerList.erase(99001);
@@ -1262,5 +1266,42 @@ TEST_F(PlayerSeasonSystemTest, BatchB3_WarehousePetSquadAndBookmarkExpansions) {
         PlayerSeasonSystem::SaveBattleBuildBookmark(player, kNowMs, bmReq, bmResp);
         ASSERT_EQ(bmResp.error_message().id(), 0u) << "第 " << (i + 1) << " 条应成功写入扩容后的 24 格收藏夹";
         EXPECT_TRUE(bmResp.saved().pin_replay());
+    }
+}
+
+TEST_F(PlayerSeasonSystemTest, BookmarkTitleRejectsUninjectedFilterAndReservedTokenPrefix) {
+    constexpr uint64_t kNowMs = 1760000000000ULL;
+
+    // 1. 空标题自动回退为服务端默认令牌，不走玩家自定义名过滤。
+    {
+        schemename::SetNameFilter({});
+        SaveBattleBuildBookmarkRequest req;
+        req.mutable_bookmark()->set_formation_id(1u);
+        SaveBattleBuildBookmarkResponse resp;
+        PlayerSeasonSystem::SaveBattleBuildBookmark(player, kNowMs, req, resp);
+        ASSERT_EQ(resp.error_message().id(), 0u);
+        EXPECT_EQ(resp.saved().title(), localization::Encode(localization::kServerBookmarkDefaultTitle));
+    }
+
+    // 2. 非空自定义标题在未注入内容安全过滤器时 fail-closed 返回 kServiceUnavailable。
+    {
+        schemename::SetNameFilter({});
+        SaveBattleBuildBookmarkRequest req;
+        req.mutable_bookmark()->set_title("高伤速攻");
+        req.mutable_bookmark()->set_formation_id(1u);
+        SaveBattleBuildBookmarkResponse resp;
+        PlayerSeasonSystem::SaveBattleBuildBookmark(player, kNowMs + 1, req, resp);
+        EXPECT_EQ(resp.error_message().id(), static_cast<uint32_t>(kServiceUnavailable));
+    }
+
+    // 3. 即使已注入过滤器，也禁止以 "@@i18n:" 开头防伪造令牌。
+    {
+        schemename::SetNameFilter([](std::string_view) { return true; });
+        SaveBattleBuildBookmarkRequest req;
+        req.mutable_bookmark()->set_title("@@i18n:202001");
+        req.mutable_bookmark()->set_formation_id(1u);
+        SaveBattleBuildBookmarkResponse resp;
+        PlayerSeasonSystem::SaveBattleBuildBookmark(player, kNowMs + 2, req, resp);
+        EXPECT_EQ(resp.error_message().id(), static_cast<uint32_t>(kInvalidParameter));
     }
 }

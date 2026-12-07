@@ -17,8 +17,12 @@ import (
 )
 
 // tipErr 组装客户端提示(照 friend/guild 的 per-service tip 模式)。
-func tipErr(id uint32, msg string) *base.TipInfoMessage {
-	return &base.TipInfoMessage{Id: id, Parameters: []string{msg}}
+// 仅传入 tip 模板占位符所需的真实参数;无占位符时不传参数。
+func tipErr(id uint32, args ...string) *base.TipInfoMessage {
+	if len(args) == 0 {
+		return &base.TipInfoMessage{Id: id}
+	}
+	return &base.TipInfoMessage{Id: id, Parameters: args}
 }
 
 type JoinQueueLogic struct {
@@ -52,7 +56,7 @@ func (l *JoinQueueLogic) JoinQueue(in *matchpb.JoinQueueRequest) (*matchpb.JoinQ
 		metrics.ObserveJoinQueue(modeName, "internal")
 		return &matchpb.JoinQueueResponse{
 			ErrorCode:    constants.ErrInternal,
-			ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份"),
+			ErrorMessage: tipErr(constants.ErrInternal),
 		}, nil
 	}
 
@@ -75,7 +79,7 @@ func (l *JoinQueueLogic) JoinQueue(in *matchpb.JoinQueueRequest) (*matchpb.JoinQ
 			metrics.ObserveJoinQueue(modeName, "no_team_size")
 			return &matchpb.JoinQueueResponse{
 				ErrorCode:    constants.ErrTeamSizeNotConfigured,
-				ErrorMessage: tipErr(constants.ErrTeamSizeNotConfigured, "该副本未开放组队"),
+				ErrorMessage: tipErr(constants.ErrTeamSizeNotConfigured),
 			}, nil
 		}
 		// 人数档:请求要几人就凑几人;0 = 上限(老客户端不填 team_size,行为与加字段前一致)。
@@ -87,7 +91,7 @@ func (l *JoinQueueLogic) JoinQueue(in *matchpb.JoinQueueRequest) (*matchpb.JoinQ
 			metrics.ObserveJoinQueue(modeName, "team_size_over_limit")
 			return &matchpb.JoinQueueResponse{
 				ErrorCode:    constants.ErrModeNotOpen,
-				ErrorMessage: tipErr(constants.ErrModeNotOpen, "该副本暂未开放这个队伍人数档"),
+				ErrorMessage: tipErr(constants.ErrModeNotOpen),
 			}, nil
 		}
 	case matchpb.MatchMode_MATCH_MODE_1V1:
@@ -104,7 +108,7 @@ func (l *JoinQueueLogic) JoinQueue(in *matchpb.JoinQueueRequest) (*matchpb.JoinQ
 			!l.svcCtx.ActiveCatalog().AllowedTeamSize(in.Mode, in.BattleConfigId, sideSize) {
 			metrics.ObserveJoinQueue(modeName, "team_size_over_limit")
 			return &matchpb.JoinQueueResponse{ErrorCode: constants.ErrModeNotOpen,
-				ErrorMessage: tipErr(constants.ErrModeNotOpen, "该模板暂未开放这个每方人数档")}, nil
+				ErrorMessage: tipErr(constants.ErrModeNotOpen)}, nil
 		}
 		required = sideSize * 2
 	default:
@@ -112,14 +116,14 @@ func (l *JoinQueueLogic) JoinQueue(in *matchpb.JoinQueueRequest) (*matchpb.JoinQ
 		metrics.ObserveJoinQueue(modeName, "mode_not_open")
 		return &matchpb.JoinQueueResponse{
 			ErrorCode:    constants.ErrModeNotOpen,
-			ErrorMessage: tipErr(constants.ErrModeNotOpen, "该匹配模式未开放"),
+			ErrorMessage: tipErr(constants.ErrModeNotOpen),
 		}, nil
 	}
 	if in.GetIsWuxingTower() && in.Mode != matchpb.MatchMode_MATCH_MODE_PVE_SOLO {
 		metrics.ObserveJoinQueue(modeName, "tower_mode_mismatch")
 		return &matchpb.JoinQueueResponse{
 			ErrorCode:    constants.ErrModeNotOpen,
-			ErrorMessage: tipErr(constants.ErrModeNotOpen, "五行幻境仅支持单人挑战"),
+			ErrorMessage: tipErr(constants.ErrModeNotOpen),
 		}, nil
 	}
 	if vowMask := in.GetTrialVowMask(); vowMask != 0 {
@@ -127,7 +131,7 @@ func (l *JoinQueueLogic) JoinQueue(in *matchpb.JoinQueueRequest) (*matchpb.JoinQ
 			metrics.ObserveJoinQueue(modeName, "trial_vow_invalid")
 			return &matchpb.JoinQueueResponse{
 				ErrorCode:    constants.ErrModeNotOpen,
-				ErrorMessage: tipErr(constants.ErrModeNotOpen, "试炼誓约参数无效"),
+				ErrorMessage: tipErr(constants.ErrModeNotOpen),
 			}, nil
 		}
 		isSoloDirect := in.Mode == matchpb.MatchMode_MATCH_MODE_PVE_SOLO ||
@@ -136,7 +140,7 @@ func (l *JoinQueueLogic) JoinQueue(in *matchpb.JoinQueueRequest) (*matchpb.JoinQ
 			metrics.ObserveJoinQueue(modeName, "trial_vow_unsupported")
 			return &matchpb.JoinQueueResponse{
 				ErrorCode:    constants.ErrModeNotOpen,
-				ErrorMessage: tipErr(constants.ErrModeNotOpen, "仅常驻首领试炼单人或整队直开支持试炼誓约"),
+				ErrorMessage: tipErr(constants.ErrModeNotOpen),
 			}, nil
 		}
 	}
@@ -146,7 +150,7 @@ func (l *JoinQueueLogic) JoinQueue(in *matchpb.JoinQueueRequest) (*matchpb.JoinQ
 		metrics.ObserveJoinQueue(modeName, "template_not_open")
 		return &matchpb.JoinQueueResponse{
 			ErrorCode:    constants.ErrModeNotOpen,
-			ErrorMessage: tipErr(constants.ErrModeNotOpen, "该副本暂未开放"),
+			ErrorMessage: tipErr(constants.ErrModeNotOpen),
 		}, nil
 	}
 
@@ -157,14 +161,14 @@ func (l *JoinQueueLogic) JoinQueue(in *matchpb.JoinQueueRequest) (*matchpb.JoinQ
 		metrics.ObserveJoinQueue(modeName, "internal")
 		return &matchpb.JoinQueueResponse{
 			ErrorCode:    constants.ErrInternal,
-			ErrorMessage: tipErr(constants.ErrInternal, "服务器繁忙,请稍后再试"),
+			ErrorMessage: tipErr(constants.ErrInternal),
 		}, nil
 	}
 	if locked {
 		metrics.ObserveJoinQueue(modeName, "in_battle")
 		return &matchpb.JoinQueueResponse{
 			ErrorCode:    constants.ErrInBattle,
-			ErrorMessage: tipErr(constants.ErrInBattle, "战斗尚未结束,无法排队"),
+			ErrorMessage: tipErr(constants.ErrInBattle),
 		}, nil
 	}
 
@@ -173,14 +177,14 @@ func (l *JoinQueueLogic) JoinQueue(in *matchpb.JoinQueueRequest) (*matchpb.JoinQ
 		return nil, err
 	}
 	if loc == nil {
-		return &matchpb.JoinQueueResponse{ErrorCode: constants.ErrNotInScene, ErrorMessage: tipErr(constants.ErrNotInScene, "请先进入场景")}, nil
+		return &matchpb.JoinQueueResponse{ErrorCode: constants.ErrNotInScene, ErrorMessage: tipErr(constants.ErrNotInScene)}, nil
 	}
 	stale, err := l.callerSessionStale(playerId)
 	if err != nil {
 		return nil, err
 	}
 	if stale {
-		return &matchpb.JoinQueueResponse{ErrorCode: constants.ErrNotInScene, ErrorMessage: tipErr(constants.ErrNotInScene, "会话已经失效")}, nil
+		return &matchpb.JoinQueueResponse{ErrorCode: constants.ErrNotInScene, ErrorMessage: tipErr(constants.ErrNotInScene)}, nil
 	}
 	// 票据记 home zone(角色归属)而不是当前所在场景的 zone:范围树按 home 逐级放宽,
 	// 整队提交按 home 复核,访客在别的 zone 排队也不会因此提交必败。

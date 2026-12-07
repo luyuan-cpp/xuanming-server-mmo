@@ -113,8 +113,8 @@ const EquipEnhanceTable* EnhanceRow(uint32_t profile, uint32_t level) {
 	return found;
 }
 
-// V1 的保证是 profile 契约：+1..+10 全程 100% 必成（每级 +2%，零金币，无保底）；
-// 唯一满配突破级 +11 走概率提前成 + 硬保底必成（+24% 总加成，不掉级，零金币）。
+// V1 的保证是 profile 契约：+1..+10 全程 100% 必成（每级 +2%，零金币，无保底，单材 3002）；
+// +11..+15 满配追梦段走概率提前成 + 20 次硬保底必成（每级 +1% 至 +25%，不掉级，零金币，7:3 双材 3002+3421）。
 bool IsEnhanceRowAvailable(const EquipEnhanceTable& row) {
 	if (row.profile_id() == equiprules::ToRaw(equiprules::EquipmentProfile::kLegacy))
 		return row.success_rate() > 0;
@@ -125,12 +125,16 @@ bool IsEnhanceRowAvailable(const EquipEnhanceTable& row) {
 		row.material_id() != 0 && row.material_count() > 0 && material != nullptr &&
 		material->equip_kind() == 0 && material->battle_usable() == 0;
 	if (!baseMaterialOk || level == 0 || level > equiprules::kV1MaxEnhanceLevel) return false;
+	if (row.bonus_permyriad() != equiprules::V1ExpectedEnhanceBonusPermyriad(level)) return false;
 	if (level <= equiprules::kV1GuaranteedMaxEnhanceLevel) {
-		return row.bonus_permyriad() == equiprules::kV1EnhanceBonusPerLevel * level &&
+		return row.extra_material_id() == 0 && row.extra_material_count() == 0 &&
 			row.success_rate() == equiprules::kPermyriadBase && row.pity_limit() == 0;
 	}
-	return level == equiprules::kV1MaxEnhanceLevel &&
-		row.bonus_permyriad() == equiprules::kV1TopEnhanceBonusPermyriad &&
+	const auto* extraMaterial = ItemRow(row.extra_material_id());
+	const bool extraMaterialOk = row.extra_material_id() != 0 && row.extra_material_count() > 0 &&
+		row.extra_material_id() != row.material_id() && extraMaterial != nullptr &&
+		extraMaterial->equip_kind() == 0 && extraMaterial->battle_usable() == 0;
+	return extraMaterialOk &&
 		row.success_rate() > 0 && row.success_rate() < equiprules::kPermyriadBase &&
 		row.pity_limit() > 0;
 }
@@ -831,6 +835,40 @@ uint32_t PlayerEquipSystem::ValidateTables() {
 			LOG_ERROR << "[PlayerEquip] Table validation: EquipEnhance id=" << row.id() << " has no material_id but sets material_count="
 					  << row.material_count() << ", this level deducts no material";
 		}
+		if (row.extra_material_id() != 0) {
+			if (row.extra_material_id() == row.material_id()) {
+				++problems;
+				LOG_ERROR << "[PlayerEquip] Table validation: EquipEnhance id=" << row.id()
+						  << " sets extra_material_id equal to material_id=" << row.extra_material_id();
+			}
+			const ItemTable* extraRow = ItemRow(row.extra_material_id());
+			if (extraRow == nullptr) {
+				++problems;
+				LOG_ERROR << "[PlayerEquip] Table validation: EquipEnhance id=" << row.id() << " extra_material_id="
+						  << row.extra_material_id() << " is absent from the Item table, this level cannot be enhanced";
+			} else {
+				if (extraRow->equip_kind() != 0) {
+					++problems;
+					LOG_ERROR << "[PlayerEquip] Table validation: EquipEnhance id=" << row.id() << " extra_material_id="
+							  << row.extra_material_id() << " is equipment (equip_kind=" << extraRow->equip_kind()
+							  << "), the write entry rejects this level";
+				}
+				if (extraRow->battle_usable() != 0) {
+					++problems;
+					LOG_ERROR << "[PlayerEquip] Table validation: EquipEnhance id=" << row.id() << " extra_material_id="
+							  << row.extra_material_id() << " is a battle item (battle_usable != 0)";
+				}
+			}
+			if (row.extra_material_count() == 0) {
+				++problems;
+				LOG_ERROR << "[PlayerEquip] Table validation: EquipEnhance id=" << row.id() << " sets extra_material_id="
+						  << row.extra_material_id() << " but extra_material_count=0";
+			}
+		} else if (row.extra_material_count() != 0) {
+			++problems;
+			LOG_ERROR << "[PlayerEquip] Table validation: EquipEnhance id=" << row.id()
+					  << " has no extra_material_id but sets extra_material_count=" << row.extra_material_count();
+		}
 	}
 
 	// EquipGem:一行一种宝石,id 就是宝石物品的 Item.id。
@@ -1309,8 +1347,18 @@ uint32_t PlayerEquipSystem::Enhance(entt::entity player, Guid itemId, uint32_t e
 	const uint32_t materialId = enhanceRow->material_id();
 	const uint32_t materialCount = enhanceRow->material_count();
 	const bool needsMaterial = materialId != 0 && materialCount > 0;
+	const uint32_t extraMaterialId = enhanceRow->extra_material_id();
+	const uint32_t extraMaterialCount = enhanceRow->extra_material_count();
+	const bool needsExtraMaterial = extraMaterialId != 0 && extraMaterialCount > 0;
 	const bool equipCurrentlyBound = located.item->get().bound();
 	bool tradableOnly = false;
+	ItemCountMap requiredMaterials;
+	if (needsMaterial && needsExtraMaterial && extraMaterialId == materialId) {
+		LOG_ERROR << "[PlayerEquip] Enhance failed, extra_material_id duplicates material_id: player_id="
+				  << tlsEcs.GetPlayerId(player) << " guid=" << itemId << " target_level=" << targetLevel
+				  << " material_id=" << materialId;
+		return kEquipInternalError;
+	}
 	if (needsMaterial) {
 		// 6. 材料必须是一种真实存在的、不是装备的物品。按 config 扣数量不看 has_equip():材料被配成装备的话,
 		//    扣的就是玩家的装备实例(甚至是正在强化的这一件)。表校验只打日志,这里 fail-closed。
@@ -1322,32 +1370,55 @@ uint32_t PlayerEquipSystem::Enhance(entt::entity player, Guid itemId, uint32_t e
 					  << " material_row_found=" << (materialRow != nullptr);
 			return kEquipInternalError;
 		}
+		requiredMaterials[materialId] = materialCount;
+	}
+	if (needsExtraMaterial) {
+		const ItemTable* extraMaterialRow = ItemRow(extraMaterialId);
+		if (extraMaterialRow == nullptr || extraMaterialRow->equip_kind() != 0 ||
+			(profile != 0 && extraMaterialRow->battle_usable() != 0)) {
+			LOG_ERROR << "[PlayerEquip] Enhance failed, extra material row unusable (missing or configured as equipment): player_id="
+					  << tlsEcs.GetPlayerId(player) << " guid=" << itemId << " target_level=" << targetLevel
+					  << " extra_material_id=" << extraMaterialId
+					  << " extra_material_row_found=" << (extraMaterialRow != nullptr);
+			return kEquipInternalError;
+		}
+		requiredMaterials[extraMaterialId] = extraMaterialCount;
+	}
+	if (!requiredMaterials.empty()) {
 		// 7. 静默预检:「材料不够」是玩家随手能触发的常规拒绝,不让它走到底层会打 ERROR + 调用栈的不足分支。
 		//    与提交段的扣除同一个判据(BagService::CheckRemovable,RemoveItemsExact 内部也用它):必须在下面扣金币之前判完,
 		//    否则扣了金币才发现材料扣不出。
 		//    只有算上带更新版本字段的材料才够 = 版本错位(混版本设计 §4.4 第 6 批):不当普通单位扣,回暂不可用。
 		//    材料还押在一局未结算的战斗里(战斗道具预留,battle-item-reservation.md)同样回暂不可用:结算或作废之后就能用。
-		switch (BagService::CheckRemovable(player, inventory, {{materialId, materialCount}})) {
+		switch (BagService::CheckRemovable(player, inventory, requiredMaterials)) {
 		case BagService::RemovalVerdict::kEnough:
 			break;
 		case BagService::RemovalVerdict::kHeld:
 			LOG_INFO << "[PlayerEquip] Enhance material held for an unsettled battle: player_id="
-					 << tlsEcs.GetPlayerId(player) << " material=" << materialId;
+					 << tlsEcs.GetPlayerId(player) << " material=" << materialId
+					 << " extra_material=" << extraMaterialId;
 			return kFeatureUnavailable;
 		case BagService::RemovalVerdict::kVersionSkew:
 			LOG_WARN << "[PlayerEquip] metric=persist_version_skew where=equip_enhance player_id="
-					 << tlsEcs.GetPlayerId(player) << " material=" << materialId;
+					 << tlsEcs.GetPlayerId(player) << " material=" << materialId
+					 << " extra_material=" << extraMaterialId;
 			return kFeatureUnavailable;
 		case BagService::RemovalVerdict::kInsufficient:
 		case BagService::RemovalVerdict::kCount:
 			return kEquipEnhanceMaterialNotEnough;
 		}
-		// 7a. 可交易装备强化 T/B 隔离：可交易石充足时始终严格仅扣可交易石（即使包里另有绑定石或透传 allow_bound_materials=true，
-		//     也不误耗绑定石染毒纯 T 装备，与快照预览 will_bind_on_enhance 口径一致）；
-		//     可交易石不足时默认拒回 kEquipBindConfirmRequired，须玩家确认传 allow_bound_materials=true 后放行并按实际扣除绑定堆传染。
+		// 7a. 可交易装备强化 T/B 隔离：全部所需材料的可交易库存均充足时始终严格仅扣可交易堆（不误耗绑定堆染毒纯 T 装备）；
+		//     任一材料须动用绑定堆（例如 +11~+15 必耗绑定天工淬灵符 3421）时默认拒回 kEquipBindConfirmRequired，
+		//     须玩家确认传 allow_bound_materials=true 后放行并按实际扣除绑定堆传染。
 		if (!equipCurrentlyBound) {
-			const uint64_t tradableAvail = BagService::RemovableTradableCount(player, inventory, materialId);
-			if (tradableAvail >= materialCount) {
+			bool allTradableEnough = true;
+			for (const auto& [reqId, reqCount] : requiredMaterials) {
+				if (BagService::RemovableTradableCount(player, inventory, reqId) < reqCount) {
+					allTradableEnough = false;
+					break;
+				}
+			}
+			if (allTradableEnough) {
 				tradableOnly = true;
 			} else if (!allowBoundMaterials) {
 				return kEquipBindConfirmRequired;
@@ -1391,16 +1462,18 @@ uint32_t PlayerEquipSystem::Enhance(entt::entity player, Guid itemId, uint32_t e
 	// 11. 扣材料。走到失败分支时金币已经扣了,而仓库里没有货币退款原语(AddCurrency 会被欠款抵扣与
 	//     封禁闸改写,不能当回滚用):只留一条带固定标签的 ERROR 供人工对账。
 	bool consumedBound = false;
-	if (needsMaterial) {
-		ItemCountMap materials;
-		materials[materialId] = materialCount;
+	if (!requiredMaterials.empty()) {
 		if (const auto err =
-				BagService::RemoveItemsExact(player, inventory, materials, TX_EQUIP_ENHANCE, itemId, extra, tradableOnly, &consumedBound);
+				BagService::RemoveItemsExact(player, inventory, requiredMaterials, TX_EQUIP_ENHANCE, itemId, extra, tradableOnly, &consumedBound);
 			err != kSuccess) {
 			LOG_ERROR << "[PlayerEquip][ENHANCE_PARTIAL] Enhance material deduction failed, deducted gold (gold_deducted) is not refunded, materials and level unchanged, manual reconciliation required: player_id="
 					  << tlsEcs.GetPlayerId(player) << " guid=" << itemId << " config=" << configId
 					  << " from_level=" << currentLevel << " gold_deducted=" << costGold
-					  << " material_id=" << materialId << " material_count=" << materialCount << " err=" << err;
+					  << " material_id=" << (needsMaterial ? materialId : 0)
+					  << " material_count=" << (needsMaterial ? materialCount : 0)
+					  << " extra_material_id=" << (needsExtraMaterial ? extraMaterialId : 0)
+					  << " extra_material_count=" << (needsExtraMaterial ? extraMaterialCount : 0)
+					  << " err=" << err;
 			return kEquipInternalError;
 		}
 	}
@@ -1411,14 +1484,16 @@ uint32_t PlayerEquipSystem::Enhance(entt::entity player, Guid itemId, uint32_t e
 				  << tlsEcs.GetPlayerId(player) << " guid=" << itemId << " config=" << configId
 				  << " from_level=" << currentLevel << " success=" << success << " gold_deducted=" << costGold
 				  << " material_id=" << (needsMaterial ? materialId : 0)
-				  << " material_count=" << (needsMaterial ? materialCount : 0);
+				  << " material_count=" << (needsMaterial ? materialCount : 0)
+				  << " extra_material_id=" << (needsExtraMaterial ? extraMaterialId : 0)
+				  << " extra_material_count=" << (needsExtraMaterial ? extraMaterialCount : 0);
 		return kEquipInternalError;
 	}
 	const uint32_t newLevel =
 		success ? targetLevel : equiprules::LevelAfterFailure(currentLevel, failLevelLoss);
 	instance->mutable_equip()->set_enhance_level(newLevel);
 	instance->mutable_equip()->set_enhance_pity_count(roll.nextPityCount);
-	// 严格按实际扣除是否触及绑定堆传染（无论本手成败，只要耗了绑定石进入保底/尝试就转绑定，绝不洗白也不误绑）。
+	// 严格按实际扣除是否触及绑定堆传染（无论本手成败，只要耗了绑定石/绑定淬灵符进入保底/尝试就转绑定，绝不洗白也不误绑）。
 	if (!equipCurrentlyBound && consumedBound) {
 		instance->set_bound(true);
 	}
@@ -1431,7 +1506,9 @@ uint32_t PlayerEquipSystem::Enhance(entt::entity player, Guid itemId, uint32_t e
 			 << " from_level=" << currentLevel << " to_level=" << newLevel << " success=" << success
 			 << " pity=" << roll.nextPityCount << "/" << pityLimit << " pity_triggered=" << roll.triggeredByPity
 			 << " worn=" << worn << " cost_gold=" << costGold << " material_id=" << (needsMaterial ? materialId : 0)
-			 << " material_count=" << (needsMaterial ? materialCount : 0);
+			 << " material_count=" << (needsMaterial ? materialCount : 0)
+			 << " extra_material_id=" << (needsExtraMaterial ? extraMaterialId : 0)
+			 << " extra_material_count=" << (needsExtraMaterial ? extraMaterialCount : 0);
 	outcome.success = success;
 	outcome.level = newLevel;
 	outcome.pityCount = roll.nextPityCount;
@@ -1798,6 +1875,14 @@ void PlayerEquipSystem::FillItemDisplay(const ItemComp& item, ::BagItemInfo& inf
 			if (const ItemTable* materialRow = ItemRow(nextEnhanceRow->material_id()); materialRow != nullptr) {
 				next->set_material_name(materialRow->name());
 				next->set_material_icon_key(materialRow->icon_key());
+			}
+		}
+		if (nextEnhanceRow->extra_material_id() != 0 && nextEnhanceRow->extra_material_count() > 0) {
+			next->set_extra_material_config_id(nextEnhanceRow->extra_material_id());
+			next->set_extra_material_count(nextEnhanceRow->extra_material_count());
+			if (const ItemTable* extraMaterialRow = ItemRow(nextEnhanceRow->extra_material_id()); extraMaterialRow != nullptr) {
+				next->set_extra_material_name(extraMaterialRow->name());
+				next->set_extra_material_icon_key(extraMaterialRow->icon_key());
 			}
 		}
 	}

@@ -37,6 +37,7 @@ public:
     static constexpr uint32_t kPvpMinManualRoundsForLoss = 2;
     static constexpr uint32_t kCraftingMaterial = 3001;
     static constexpr uint32_t kEnhancementStone = 3002;
+    static constexpr uint32_t kRefineTalisman = 3421;
 
     struct BattleCreditDelta {
         uint32_t totalUnitsAdded{0};

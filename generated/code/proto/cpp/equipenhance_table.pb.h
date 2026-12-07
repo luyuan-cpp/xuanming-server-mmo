@@ -238,6 +238,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipEnhanceTable final : public ::
     kProfileIdFieldNumber = 8,
     kLevelFieldNumber = 9,
     kPityLimitFieldNumber = 10,
+    kExtraMaterialIdFieldNumber = 11,
+    kExtraMaterialCountFieldNumber = 12,
   };
   // uint32 id = 1;
   void clear_id() ;
@@ -339,11 +341,31 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipEnhanceTable final : public ::
   void _internal_set_pity_limit(::uint32_t value);
 
   public:
+  // uint32 extra_material_id = 11;
+  void clear_extra_material_id() ;
+  [[nodiscard]] ::uint32_t extra_material_id() const;
+  void set_extra_material_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_extra_material_id() const;
+  void _internal_set_extra_material_id(::uint32_t value);
+
+  public:
+  // uint32 extra_material_count = 12;
+  void clear_extra_material_count() ;
+  [[nodiscard]] ::uint32_t extra_material_count() const;
+  void set_extra_material_count(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_extra_material_count() const;
+  void _internal_set_extra_material_count(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:EquipEnhanceTable)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 10,
+      ::google::protobuf::internal::TcParseTable<4, 12,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -382,6 +404,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipEnhanceTable final : public ::
     ::uint32_t profile_id_;
     ::uint32_t level_;
     ::uint32_t pity_limit_;
+    ::uint32_t extra_material_id_;
+    ::uint32_t extra_material_count_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -854,6 +878,54 @@ inline ::uint32_t EquipEnhanceTable::_internal_pity_limit() const {
 inline void EquipEnhanceTable::_internal_set_pity_limit(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pity_limit_ = value;
+}
+
+// uint32 extra_material_id = 11;
+inline void EquipEnhanceTable::clear_extra_material_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.extra_material_id_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+}
+inline ::uint32_t EquipEnhanceTable::extra_material_id() const {
+  // @@protoc_insertion_point(field_get:EquipEnhanceTable.extra_material_id)
+  return _internal_extra_material_id();
+}
+inline void EquipEnhanceTable::set_extra_material_id(::uint32_t value) {
+  _internal_set_extra_material_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  // @@protoc_insertion_point(field_set:EquipEnhanceTable.extra_material_id)
+}
+inline ::uint32_t EquipEnhanceTable::_internal_extra_material_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.extra_material_id_;
+}
+inline void EquipEnhanceTable::_internal_set_extra_material_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.extra_material_id_ = value;
+}
+
+// uint32 extra_material_count = 12;
+inline void EquipEnhanceTable::clear_extra_material_count() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.extra_material_count_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+}
+inline ::uint32_t EquipEnhanceTable::extra_material_count() const {
+  // @@protoc_insertion_point(field_get:EquipEnhanceTable.extra_material_count)
+  return _internal_extra_material_count();
+}
+inline void EquipEnhanceTable::set_extra_material_count(::uint32_t value) {
+  _internal_set_extra_material_count(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  // @@protoc_insertion_point(field_set:EquipEnhanceTable.extra_material_count)
+}
+inline ::uint32_t EquipEnhanceTable::_internal_extra_material_count() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.extra_material_count_;
+}
+inline void EquipEnhanceTable::_internal_set_extra_material_count(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.extra_material_count_ = value;
 }
 
 // -------------------------------------------------------------------

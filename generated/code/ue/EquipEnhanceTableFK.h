@@ -36,6 +36,21 @@ inline const FCfgItemRow* GetEquipEnhanceMaterialIdRow(const UConfigSubsystem* C
 	return Row != nullptr ? GetEquipEnhanceMaterialIdRow(Config, *Row) : nullptr;
 }
 
+/// 解析 EquipEnhance.extra_material_id -> Item 行。
+inline const FCfgItemRow* GetEquipEnhanceExtraMaterialIdRow(const UConfigSubsystem* Config, const FCfgEquipEnhanceRow& Row)
+{
+	const UItemTable* Target = Config != nullptr ? Config->GetItemTable() : nullptr;
+	return Target != nullptr ? Target->FindByIdSilent(Row.extra_material_id) : nullptr;
+}
+
+/// 同上,按 EquipEnhance 的 id 取行再解析。
+inline const FCfgItemRow* GetEquipEnhanceExtraMaterialIdRow(const UConfigSubsystem* Config, int32 TableId)
+{
+	const UEquipEnhanceTable* Source = Config != nullptr ? Config->GetEquipEnhanceTable() : nullptr;
+	const FCfgEquipEnhanceRow* Row = Source != nullptr ? Source->FindByIdSilent(TableId) : nullptr;
+	return Row != nullptr ? GetEquipEnhanceExtraMaterialIdRow(Config, *Row) : nullptr;
+}
+
 // ---------------------------------------------------------------------------
 // 反向外键(HasMany):按外键列的值找源表的行
 // ---------------------------------------------------------------------------
@@ -45,4 +60,11 @@ inline TArray<const FCfgEquipEnhanceRow*> FindEquipEnhanceRowsByMaterialId(const
 {
 	const UEquipEnhanceTable* Source = Config != nullptr ? Config->GetEquipEnhanceTable() : nullptr;
 	return Source != nullptr ? Source->GetByMaterialId(Key) : TArray<const FCfgEquipEnhanceRow*>();
+}
+
+/// 反查:extra_material_id == Key 的全部 EquipEnhance 行。
+inline TArray<const FCfgEquipEnhanceRow*> FindEquipEnhanceRowsByExtraMaterialId(const UConfigSubsystem* Config, int32 Key)
+{
+	const UEquipEnhanceTable* Source = Config != nullptr ? Config->GetEquipEnhanceTable() : nullptr;
+	return Source != nullptr ? Source->GetByExtraMaterialId(Key) : TArray<const FCfgEquipEnhanceRow*>();
 }

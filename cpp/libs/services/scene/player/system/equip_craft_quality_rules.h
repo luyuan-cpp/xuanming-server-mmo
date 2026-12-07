@@ -7,6 +7,8 @@
 #include <string_view>
 #include <vector>
 
+#include "localization/server_text_ids.h"
+
 namespace equipcraft {
 
 inline constexpr uint32_t kPolishSandConfigId = 3403;
@@ -25,6 +27,7 @@ inline constexpr uint32_t kUnsealTalismanConfigId = 3409;   // 解封剥离符�
 inline constexpr uint32_t kInheritTalismanConfigId = 3410;  // 流派副套继承符：无损继承强化等级至同部位副套（目标转绑定）。
 inline constexpr uint32_t kBoundArtifactVoucherConfigId = 3404;
 inline constexpr uint32_t kSealedSkillBookConfigId = 3414;  // 封卷道籍：书架内可交易常规技能书封卷入包实体道具（不可堆叠、可流通）。
+inline constexpr uint32_t kRefineTalismanConfigId = 3421;   // 天工淬灵符：+11~+15 强化 7:3 双轨消耗的永久绑定副材。
 
 // 策划口径永久仅自用绑定道具（商店 / 邮件 / 系统入包均强制 bound = true，禁止经任何发奖通道洗成可交易）。
 inline constexpr bool IsAlwaysBoundItem(uint32_t configId) {
@@ -32,7 +35,8 @@ inline constexpr bool IsAlwaysBoundItem(uint32_t configId) {
            configId == kGuaranteeCharmConfigId ||
            configId == kRareScrollInkConfigId ||
            configId == kUnsealTalismanConfigId ||
-           configId == kInheritTalismanConfigId;
+           configId == kInheritTalismanConfigId ||
+           configId == kRefineTalismanConfigId;
 }
 
 inline constexpr uint32_t kMinQualityTier = 1;
@@ -96,13 +100,13 @@ inline constexpr uint32_t DefaultQualityRatioPct(uint32_t tier) {
     }
 }
 
-inline constexpr const char* DefaultQualityName(uint32_t tier) {
+inline std::string DefaultQualityName(uint32_t tier) {
     switch (tier) {
-    case 1: return "凡品";
-    case 2: return "良品";
-    case 3: return "上品";
-    case 4: return "珍品";
-    default: return "极品";
+    case 1: return localization::Encode(localization::kServerEquipQualityCommon);
+    case 2: return localization::Encode(localization::kServerEquipQualityFine);
+    case 3: return localization::Encode(localization::kServerEquipQualitySuperior);
+    case 4: return localization::Encode(localization::kServerEquipQualityRare);
+    default: return localization::Encode(localization::kServerEquipQualitySupreme);
     }
 }
 
@@ -156,11 +160,11 @@ inline constexpr uint32_t MasteryNextExp(uint32_t exp) {
     return kArtisanExpThreshold;
 }
 
-inline constexpr const char* MasteryTierName(uint32_t tier) {
+inline std::string MasteryTierName(uint32_t tier) {
     switch (tier) {
-    case kMasteryMaster: return "宗师";
-    case kMasteryArtisan: return "巧匠";
-    default: return "学徒";
+    case kMasteryMaster: return localization::Encode(localization::kServerCraftMasteryMaster);
+    case kMasteryArtisan: return localization::Encode(localization::kServerCraftMasteryArtisan);
+    default: return localization::Encode(localization::kServerCraftMasteryApprentice);
     }
 }
 
@@ -201,24 +205,24 @@ inline constexpr uint32_t kCraftTitleTiangongSupremeReq = 20;
 inline constexpr uint32_t kCraftTitleWanjuanRareBooksReq = 3;
 inline constexpr uint32_t kCraftTitleWanjuanOrdersReq = 15;
 
-inline constexpr const char* MasterShowcaseTagName(uint32_t tag) {
+inline std::string MasterShowcaseTagName(uint32_t tag) {
     switch (tag) {
-    case 1: return "专攻极品铸器";
-    case 2: return "专攻典籍制卷";
-    case 3: return "平价快单接单";
-    case 4: return "双绝天工名匠";
-    default: return "综合宗师";
+    case 1: return localization::Encode(localization::kServerCraftShowcaseTagForge);
+    case 2: return localization::Encode(localization::kServerCraftShowcaseTagScroll);
+    case 3: return localization::Encode(localization::kServerCraftShowcaseTagFast);
+    case 4: return localization::Encode(localization::kServerCraftShowcaseTagDual);
+    default: return localization::Encode(localization::kServerCraftShowcaseTagGeneral);
     }
 }
 
-inline constexpr const char* CraftTitleName(uint32_t titleId) {
+inline std::string CraftTitleName(uint32_t titleId) {
     switch (titleId) {
-    case 1: return "铸器宗师";
-    case 2: return "百炼宗师";
-    case 3: return "天工神匠";
-    case 4: return "制卷宗师";
-    case 5: return "万卷书圣";
-    case 6: return "双绝天工";
+    case 1: return localization::Encode(localization::kServerCraftTitleForgeMaster);
+    case 2: return localization::Encode(localization::kServerCraftTitleBailianMaster);
+    case 3: return localization::Encode(localization::kServerCraftTitleTiangongSmith);
+    case 4: return localization::Encode(localization::kServerCraftTitleScrollMaster);
+    case 5: return localization::Encode(localization::kServerCraftTitleWanjuanSage);
+    case 6: return localization::Encode(localization::kServerCraftTitleDualTiangong);
     default: return "";
     }
 }
@@ -278,11 +282,15 @@ inline constexpr uint64_t HotRankScore(uint32_t recent24hOrders, uint32_t recent
 }
 
 inline std::string FormatMasterSignature(uint32_t equippedTitleId, std::string_view displayName) {
-    const char* title = CraftTitleName(equippedTitleId);
-    if (title != nullptr && title[0] != '\0') {
-        return std::string(title) + "·" + std::string(displayName);
+    switch (equippedTitleId) {
+    case 1: return localization::Encode(localization::kServerCraftSignatureTitle1Fmt, {displayName});
+    case 2: return localization::Encode(localization::kServerCraftSignatureTitle2Fmt, {displayName});
+    case 3: return localization::Encode(localization::kServerCraftSignatureTitle3Fmt, {displayName});
+    case 4: return localization::Encode(localization::kServerCraftSignatureTitle4Fmt, {displayName});
+    case 5: return localization::Encode(localization::kServerCraftSignatureTitle5Fmt, {displayName});
+    case 6: return localization::Encode(localization::kServerCraftSignatureTitle6Fmt, {displayName});
+    default: return std::string(displayName);
     }
-    return std::string(displayName);
 }
 
 // ── V3 工坊智能定档连磨 ──

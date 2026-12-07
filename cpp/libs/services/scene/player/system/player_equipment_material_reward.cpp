@@ -14,6 +14,7 @@
 #include "core/security/service_call_auth.h"
 #include "core/type_define/player_guid_comp.h"
 #include "grpc_client/data_service/data_service_grpc_client.h"
+#include "localization/server_text_ids.h"
 #include "modules/bag/bag_service.h"
 #include "modules/bag/comp/player_bags_comp.h"
 #include "node/system/node/muduo_grpc_channel_slot.h"
@@ -329,7 +330,8 @@ uint32_t FillSnapshot(entt::entity player, uint64_t nowMs, EquipmentMaterialRewa
     }
     const auto* material = Material(System::kCraftingMaterial);
     const auto* stone = Material(System::kEnhancementStone);
-    if (material == nullptr || stone == nullptr) return kInvalidTableData;
+    const auto* talisman = Material(System::kRefineTalisman);
+    if (material == nullptr || stone == nullptr || talisman == nullptr) return kInvalidTableData;
     const auto& state = tlsEcs.actorRegistry.get<ClientRequestLedgerComp>(player).material_reward();
     const uint32_t lifetimeEarned = state.migrated_to_v2() ? state.lifetime_earned() : 0u;
     const uint32_t tradableEarnedTotal = System::KnownAccountStage1TradableUsed(player);
@@ -368,20 +370,22 @@ uint32_t FillSnapshot(entt::entity player, uint64_t nowMs, EquipmentMaterialRewa
         value.set_owned(inventory.GetTotalItemCount(row.id()));
         value.set_available(BagService::RemovableCount(player, inventory, row.id()));
     };
-    display(*material, *out.mutable_crafting_material()); display(*stone, *out.mutable_enhancement_stone());
+    display(*material, *out.mutable_crafting_material());
+    display(*stone, *out.mutable_enhancement_stone());
+    display(*talisman, *out.mutable_refine_talisman());
     const auto writable = CheckWritable(player);
     out.set_can_claim(out.batch_units() != 0 && writable == kSuccess &&
         state.revision() != std::numeric_limits<uint64_t>::max());
     if (out.batch_units() == 0) {
-        out.set_unavailable_reason(weeklyPhase
+        out.set_unavailable_reason(localization::Encode(weeklyPhase
             ? (lightCardActive
-                ? "完成主要战斗可获得精进材料自选份数（每周一补充150份，最多滚存4周/600份，仙途轻享卡生效中：胜局含1份可交易）。"
-                : "完成主要战斗可获得精进材料自选份数（每周一补充150份，最多滚存4周/600份，全绑定；开通仙途轻享卡可解锁胜局可交易产出）。")
-            : "完成主要战斗可获得首套材料自选份数（首套总池660份，无每日限制）。");
+                ? localization::kServerMaterialRewardWeeklyLightCard
+                : localization::kServerMaterialRewardWeeklyBound)
+            : localization::kServerMaterialRewardStarterPool));
     } else if (writable == kEquipInBattle) {
-        out.set_unavailable_reason("战斗中暂不能领取，请在结算完成后重试。");
+        out.set_unavailable_reason(localization::Encode(localization::kServerMaterialRewardInBattle));
     } else if (writable != kSuccess || !out.can_claim()) {
-        out.set_unavailable_reason("当前状态暂不能领取，请稍后重试。");
+        out.set_unavailable_reason(localization::Encode(localization::kServerMaterialRewardUnavailable));
     }
     return kSuccess;
 }
@@ -548,46 +552,56 @@ void System::Claim(entt::entity player, uint64_t nowMs, const ClaimEquipmentMate
     if (verdict != ClientRequestVerdict::kNew) { reject(kServiceUnavailable, false); return; }
     if (request.expected_revision() != ledger.material_reward().revision()) { reject(kFeatureUnavailable, false); return; }
     if (const auto error = FillSnapshot(player, nowMs, *response.mutable_snapshot()); error != kSuccess) { reject(error); return; }
-    const uint64_t total = uint64_t{request.crafting_material_count()} + request.enhancement_stone_count();
+    const uint64_t total = uint64_t{request.crafting_material_count()} +
+        request.enhancement_stone_count() + request.refine_talisman_count();
     if (total == 0 || total != response.snapshot().batch_units()) { reject(kInvalidParameter); return; }
+    if (request.refine_talisman_count() > 0 && !response.snapshot().weekly_phase_active()) {
+        reject(kInvalidParameter); return;
+    }
     if (const auto error = CheckWritable(player); error != kSuccess) { reject(error); return; }
     if (ledger.material_reward().revision() == std::numeric_limits<uint64_t>::max() ||
         ledger.next_seq() == std::numeric_limits<uint64_t>::max()) { reject(kFeatureUnavailable); return; }
 
-    // 按本批可交易份数拆分：可交易优先分配给打造材料（3001），余量给强化石（3002）；其余全绑定，分堆发放永不混堆。
+    // 按本批可交易份数拆分：可交易优先分配给打造材料（3001），余量给强化石（3002）；
+    // 天工淬灵符（3421）永久绑定不占可交易配额，分堆发放永不混堆。
     const auto& curReward = ledger.material_reward();
     const uint64_t availTradable = curReward.migrated_to_v2()
         ? std::min<uint64_t>(curReward.available_tradable_units(), curReward.available_units())
         : 0u;
     const uint32_t batchTradable = static_cast<uint32_t>(std::min<uint64_t>(total, availTradable));
+    const uint32_t craftingTradable = std::min(request.crafting_material_count(), batchTradable);
+    const uint32_t craftingBound = request.crafting_material_count() - craftingTradable;
+    const uint32_t stoneTradable = std::min(request.enhancement_stone_count(), batchTradable - craftingTradable);
+    const uint32_t stoneBound = request.enhancement_stone_count() - stoneTradable;
+    const uint32_t talismanBound = request.refine_talisman_count();
+    const uint32_t usedTradable = craftingTradable + stoneTradable;
     // 账号级阶段一 60 份硬防线（fail-closed）：正式入场玩家（或测试显式挂载同步通道）在存在未由账号目录确认的
     // 阶段一可交易份数时，禁止先铸造可交易材料，先触发异步同步并回 kServiceUnavailable，杜绝删角/双角竞态超发。
     const Guid playerId = tlsEcs.GetPlayerId(player);
     const bool enforceAccountQuota = tlsAccountQuotaTransport != nullptr ||
         RoleAdmissionSystem::ConfirmedIdentity(playerId).has_value();
-    if (enforceAccountQuota && batchTradable > 0 && curReward.migrated_to_v2() &&
+    if (enforceAccountQuota && usedTradable > 0 && curReward.migrated_to_v2() &&
         curReward.tradable_earned_total() > curReward.stage1_tradable_confirmed()) {
         DispatchAccountQuotaSync(playerId, curReward.tradable_earned_total(), nowMs);
         reject(kServiceUnavailable, false);
         return;
     }
-    const uint32_t craftingTradable = std::min(request.crafting_material_count(), batchTradable);
-    const uint32_t craftingBound = request.crafting_material_count() - craftingTradable;
-    const uint32_t stoneTradable = std::min(request.enhancement_stone_count(), batchTradable - craftingTradable);
-    const uint32_t stoneBound = request.enhancement_stone_count() - stoneTradable;
 
     const auto before = ledger.SerializeAsString();
     ClientRequestResult applied;
     applied.materialRewardRevision = ledger.material_reward().revision() + 1;
     applied.craftingMaterialCount = request.crafting_material_count();
     applied.enhancementStoneCount = request.enhancement_stone_count();
+    applied.refineTalismanCount = talismanBound;
     applied.craftingTradableCount = craftingTradable;
     applied.enhancementTradableCount = stoneTradable;
     ClientRequestLedgerComp candidate = ledger;
     auto* nextState = candidate.mutable_material_reward();
+    const uint64_t nextAvailableUnits = ledger.material_reward().available_units() - total;
+    const uint64_t nextTradableUnits = std::min<uint64_t>(availTradable - usedTradable, nextAvailableUnits);
     nextState->set_migrated_to_v2(true);
-    nextState->set_available_units(ledger.material_reward().available_units() - total);
-    nextState->set_available_tradable_units(availTradable - batchTradable);
+    nextState->set_available_units(nextAvailableUnits);
+    nextState->set_available_tradable_units(nextTradableUnits);
     nextState->set_revision(applied.materialRewardRevision);
     if (!client_request_ledger::Remember(candidate, request.client_request_id(), ClientRequestKind::kEquipmentMaterialReward,
         fingerprint, applied) || !client_request_ledger::Validate(candidate).empty()) { reject(kServiceUnavailable); return; }
@@ -606,6 +620,7 @@ void System::Claim(entt::entity player, uint64_t nowMs, const ClaimEquipmentMate
     add(kCraftingMaterial, craftingBound, true);
     add(kEnhancementStone, stoneTradable, false);
     add(kEnhancementStone, stoneBound, true);
+    add(kRefineTalisman, talismanBound, true);
 
     std::vector<GuidVector> written;
     const auto error = BagService::ExchangeInventoryExact(player, {}, gained, {}, request.client_request_id(),

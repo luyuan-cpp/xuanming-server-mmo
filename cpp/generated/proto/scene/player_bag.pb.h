@@ -6134,6 +6134,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipEnhancePreview final : public 
   enum : int {
     kMaterialNameFieldNumber = 5,
     kMaterialIconKeyFieldNumber = 9,
+    kExtraMaterialNameFieldNumber = 16,
+    kExtraMaterialIconKeyFieldNumber = 18,
     kNextLevelFieldNumber = 1,
     kSuccessRateFieldNumber = 2,
     kCostGoldFieldNumber = 3,
@@ -6143,9 +6145,12 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipEnhancePreview final : public 
     kFailLevelLossFieldNumber = 8,
     kPityLimitFieldNumber = 10,
     kCurrentPityCountFieldNumber = 11,
-    kTradableMaterialAvailableFieldNumber = 14,
     kPityGuaranteedNextFieldNumber = 12,
     kWillBindOnEnhanceFieldNumber = 13,
+    kExtraMaterialConfigIdFieldNumber = 15,
+    kTradableMaterialAvailableFieldNumber = 14,
+    kTradableExtraMaterialAvailableFieldNumber = 19,
+    kExtraMaterialCountFieldNumber = 17,
   };
   // string material_name = 5;
   void clear_material_name() ;
@@ -6175,6 +6180,36 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipEnhancePreview final : public 
   const ::std::string& _internal_material_icon_key() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_material_icon_key(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_material_icon_key();
+
+  public:
+  // string extra_material_name = 16;
+  void clear_extra_material_name() ;
+  [[nodiscard]] const ::std::string& extra_material_name() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_extra_material_name(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_extra_material_name();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_extra_material_name();
+  void set_allocated_extra_material_name(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_extra_material_name() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_extra_material_name(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_extra_material_name();
+
+  public:
+  // string extra_material_icon_key = 18;
+  void clear_extra_material_icon_key() ;
+  [[nodiscard]] const ::std::string& extra_material_icon_key() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_extra_material_icon_key(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_extra_material_icon_key();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_extra_material_icon_key();
+  void set_allocated_extra_material_icon_key(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_extra_material_icon_key() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_extra_material_icon_key(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_extra_material_icon_key();
 
   public:
   // uint32 next_level = 1;
@@ -6267,16 +6302,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipEnhancePreview final : public 
   void _internal_set_current_pity_count(::uint32_t value);
 
   public:
-  // uint64 tradable_material_available = 14;
-  void clear_tradable_material_available() ;
-  [[nodiscard]] ::uint64_t tradable_material_available() const;
-  void set_tradable_material_available(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_tradable_material_available() const;
-  void _internal_set_tradable_material_available(::uint64_t value);
-
-  public:
   // bool pity_guaranteed_next = 12;
   void clear_pity_guaranteed_next() ;
   [[nodiscard]] bool pity_guaranteed_next() const;
@@ -6297,12 +6322,52 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipEnhancePreview final : public 
   void _internal_set_will_bind_on_enhance(bool value);
 
   public:
+  // uint32 extra_material_config_id = 15;
+  void clear_extra_material_config_id() ;
+  [[nodiscard]] ::uint32_t extra_material_config_id() const;
+  void set_extra_material_config_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_extra_material_config_id() const;
+  void _internal_set_extra_material_config_id(::uint32_t value);
+
+  public:
+  // uint64 tradable_material_available = 14;
+  void clear_tradable_material_available() ;
+  [[nodiscard]] ::uint64_t tradable_material_available() const;
+  void set_tradable_material_available(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_tradable_material_available() const;
+  void _internal_set_tradable_material_available(::uint64_t value);
+
+  public:
+  // uint64 tradable_extra_material_available = 19;
+  void clear_tradable_extra_material_available() ;
+  [[nodiscard]] ::uint64_t tradable_extra_material_available() const;
+  void set_tradable_extra_material_available(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_tradable_extra_material_available() const;
+  void _internal_set_tradable_extra_material_available(::uint64_t value);
+
+  public:
+  // uint32 extra_material_count = 17;
+  void clear_extra_material_count() ;
+  [[nodiscard]] ::uint32_t extra_material_count() const;
+  void set_extra_material_count(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_extra_material_count() const;
+  void _internal_set_extra_material_count(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:EquipEnhancePreview)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 14,
-                          0, 66,
+      ::google::protobuf::internal::TcParseTable<5, 19,
+                          0, 116,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -6332,6 +6397,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipEnhancePreview final : public 
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::internal::ArenaStringPtr material_name_;
     ::google::protobuf::internal::ArenaStringPtr material_icon_key_;
+    ::google::protobuf::internal::ArenaStringPtr extra_material_name_;
+    ::google::protobuf::internal::ArenaStringPtr extra_material_icon_key_;
     ::uint32_t next_level_;
     ::uint32_t success_rate_;
     ::uint64_t cost_gold_;
@@ -6341,9 +6408,12 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipEnhancePreview final : public 
     ::uint32_t fail_level_loss_;
     ::uint32_t pity_limit_;
     ::uint32_t current_pity_count_;
-    ::uint64_t tradable_material_available_;
     bool pity_guaranteed_next_;
     bool will_bind_on_enhance_;
+    ::uint32_t extra_material_config_id_;
+    ::uint64_t tradable_material_available_;
+    ::uint64_t tradable_extra_material_available_;
+    ::uint32_t extra_material_count_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -7883,6 +7953,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ClaimEquipmentMaterialRewardRequest
     kExpectedRevisionFieldNumber = 2,
     kCraftingMaterialCountFieldNumber = 3,
     kEnhancementStoneCountFieldNumber = 4,
+    kRefineTalismanCountFieldNumber = 5,
   };
   // uint64 client_request_id = 1;
   void clear_client_request_id() ;
@@ -7924,11 +7995,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ClaimEquipmentMaterialRewardRequest
   void _internal_set_enhancement_stone_count(::uint32_t value);
 
   public:
+  // uint32 refine_talisman_count = 5;
+  void clear_refine_talisman_count() ;
+  [[nodiscard]] ::uint32_t refine_talisman_count() const;
+  void set_refine_talisman_count(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_refine_talisman_count() const;
+  void _internal_set_refine_talisman_count(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:ClaimEquipmentMaterialRewardRequest)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<2, 4,
+      ::google::protobuf::internal::TcParseTable<3, 5,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -7961,6 +8042,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ClaimEquipmentMaterialRewardRequest
     ::uint64_t expected_revision_;
     ::uint32_t crafting_material_count_;
     ::uint32_t enhancement_stone_count_;
+    ::uint32_t refine_talisman_count_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -9118,6 +9200,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipmentMaterialRewardSnapshot fin
     kUnavailableReasonFieldNumber = 2,
     kCraftingMaterialFieldNumber = 10,
     kEnhancementStoneFieldNumber = 11,
+    kRefineTalismanFieldNumber = 24,
     kDayStartsAtMsFieldNumber = 3,
     kNextResetAtMsFieldNumber = 4,
     kEarnedTodayFieldNumber = 5,
@@ -9184,6 +9267,22 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipmentMaterialRewardSnapshot fin
   private:
   const ::EquipmentCraftMaterial& _internal_enhancement_stone() const;
   ::EquipmentCraftMaterial* PROTOBUF_NONNULL _internal_mutable_enhancement_stone();
+
+  public:
+  // .EquipmentCraftMaterial refine_talisman = 24;
+  [[nodiscard]] bool has_refine_talisman()
+      const;
+  void clear_refine_talisman() ;
+  [[nodiscard]] const ::EquipmentCraftMaterial& refine_talisman() const;
+  [[nodiscard]] ::EquipmentCraftMaterial* PROTOBUF_NULLABLE release_refine_talisman();
+  ::EquipmentCraftMaterial* PROTOBUF_NONNULL mutable_refine_talisman();
+  void set_allocated_refine_talisman(::EquipmentCraftMaterial* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_refine_talisman(::EquipmentCraftMaterial* PROTOBUF_NULLABLE value);
+  ::EquipmentCraftMaterial* PROTOBUF_NULLABLE unsafe_arena_release_refine_talisman();
+
+  private:
+  const ::EquipmentCraftMaterial& _internal_refine_talisman() const;
+  ::EquipmentCraftMaterial* PROTOBUF_NONNULL _internal_mutable_refine_talisman();
 
   public:
   // uint64 day_starts_at_ms = 3;
@@ -9390,8 +9489,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipmentMaterialRewardSnapshot fin
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 23,
-                          2, 74,
+      ::google::protobuf::internal::TcParseTable<5, 24,
+                          3, 82,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -9422,6 +9521,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipmentMaterialRewardSnapshot fin
     ::google::protobuf::internal::ArenaStringPtr unavailable_reason_;
     ::EquipmentCraftMaterial* PROTOBUF_NULLABLE crafting_material_;
     ::EquipmentCraftMaterial* PROTOBUF_NULLABLE enhancement_stone_;
+    ::EquipmentCraftMaterial* PROTOBUF_NULLABLE refine_talisman_;
     ::uint64_t day_starts_at_ms_;
     ::uint64_t next_reset_at_ms_;
     ::uint32_t earned_today_;
@@ -19354,7 +19454,7 @@ inline void EquipGemSocketInfo::set_allocated_name(::std::string* PROTOBUF_NULLA
 inline void EquipEnhancePreview::clear_next_level() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.next_level_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t EquipEnhancePreview::next_level() const {
   // @@protoc_insertion_point(field_get:EquipEnhancePreview.next_level)
@@ -19362,7 +19462,7 @@ inline ::uint32_t EquipEnhancePreview::next_level() const {
 }
 inline void EquipEnhancePreview::set_next_level(::uint32_t value) {
   _internal_set_next_level(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:EquipEnhancePreview.next_level)
 }
 inline ::uint32_t EquipEnhancePreview::_internal_next_level() const {
@@ -19378,7 +19478,7 @@ inline void EquipEnhancePreview::_internal_set_next_level(::uint32_t value) {
 inline void EquipEnhancePreview::clear_success_rate() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.success_rate_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t EquipEnhancePreview::success_rate() const {
   // @@protoc_insertion_point(field_get:EquipEnhancePreview.success_rate)
@@ -19386,7 +19486,7 @@ inline ::uint32_t EquipEnhancePreview::success_rate() const {
 }
 inline void EquipEnhancePreview::set_success_rate(::uint32_t value) {
   _internal_set_success_rate(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:EquipEnhancePreview.success_rate)
 }
 inline ::uint32_t EquipEnhancePreview::_internal_success_rate() const {
@@ -19402,7 +19502,7 @@ inline void EquipEnhancePreview::_internal_set_success_rate(::uint32_t value) {
 inline void EquipEnhancePreview::clear_cost_gold() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cost_gold_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint64_t EquipEnhancePreview::cost_gold() const {
   // @@protoc_insertion_point(field_get:EquipEnhancePreview.cost_gold)
@@ -19410,7 +19510,7 @@ inline ::uint64_t EquipEnhancePreview::cost_gold() const {
 }
 inline void EquipEnhancePreview::set_cost_gold(::uint64_t value) {
   _internal_set_cost_gold(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:EquipEnhancePreview.cost_gold)
 }
 inline ::uint64_t EquipEnhancePreview::_internal_cost_gold() const {
@@ -19426,7 +19526,7 @@ inline void EquipEnhancePreview::_internal_set_cost_gold(::uint64_t value) {
 inline void EquipEnhancePreview::clear_material_config_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.material_config_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t EquipEnhancePreview::material_config_id() const {
   // @@protoc_insertion_point(field_get:EquipEnhancePreview.material_config_id)
@@ -19434,7 +19534,7 @@ inline ::uint32_t EquipEnhancePreview::material_config_id() const {
 }
 inline void EquipEnhancePreview::set_material_config_id(::uint32_t value) {
   _internal_set_material_config_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:EquipEnhancePreview.material_config_id)
 }
 inline ::uint32_t EquipEnhancePreview::_internal_material_config_id() const {
@@ -19514,7 +19614,7 @@ inline void EquipEnhancePreview::set_allocated_material_name(::std::string* PROT
 inline void EquipEnhancePreview::clear_material_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.material_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t EquipEnhancePreview::material_count() const {
   // @@protoc_insertion_point(field_get:EquipEnhancePreview.material_count)
@@ -19522,7 +19622,7 @@ inline ::uint32_t EquipEnhancePreview::material_count() const {
 }
 inline void EquipEnhancePreview::set_material_count(::uint32_t value) {
   _internal_set_material_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:EquipEnhancePreview.material_count)
 }
 inline ::uint32_t EquipEnhancePreview::_internal_material_count() const {
@@ -19538,7 +19638,7 @@ inline void EquipEnhancePreview::_internal_set_material_count(::uint32_t value) 
 inline void EquipEnhancePreview::clear_bonus_permyriad() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bonus_permyriad_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t EquipEnhancePreview::bonus_permyriad() const {
   // @@protoc_insertion_point(field_get:EquipEnhancePreview.bonus_permyriad)
@@ -19546,7 +19646,7 @@ inline ::uint32_t EquipEnhancePreview::bonus_permyriad() const {
 }
 inline void EquipEnhancePreview::set_bonus_permyriad(::uint32_t value) {
   _internal_set_bonus_permyriad(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:EquipEnhancePreview.bonus_permyriad)
 }
 inline ::uint32_t EquipEnhancePreview::_internal_bonus_permyriad() const {
@@ -19562,7 +19662,7 @@ inline void EquipEnhancePreview::_internal_set_bonus_permyriad(::uint32_t value)
 inline void EquipEnhancePreview::clear_fail_level_loss() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.fail_level_loss_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t EquipEnhancePreview::fail_level_loss() const {
   // @@protoc_insertion_point(field_get:EquipEnhancePreview.fail_level_loss)
@@ -19570,7 +19670,7 @@ inline ::uint32_t EquipEnhancePreview::fail_level_loss() const {
 }
 inline void EquipEnhancePreview::set_fail_level_loss(::uint32_t value) {
   _internal_set_fail_level_loss(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:EquipEnhancePreview.fail_level_loss)
 }
 inline ::uint32_t EquipEnhancePreview::_internal_fail_level_loss() const {
@@ -19650,7 +19750,7 @@ inline void EquipEnhancePreview::set_allocated_material_icon_key(::std::string* 
 inline void EquipEnhancePreview::clear_pity_limit() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pity_limit_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint32_t EquipEnhancePreview::pity_limit() const {
   // @@protoc_insertion_point(field_get:EquipEnhancePreview.pity_limit)
@@ -19658,7 +19758,7 @@ inline ::uint32_t EquipEnhancePreview::pity_limit() const {
 }
 inline void EquipEnhancePreview::set_pity_limit(::uint32_t value) {
   _internal_set_pity_limit(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:EquipEnhancePreview.pity_limit)
 }
 inline ::uint32_t EquipEnhancePreview::_internal_pity_limit() const {
@@ -19674,7 +19774,7 @@ inline void EquipEnhancePreview::_internal_set_pity_limit(::uint32_t value) {
 inline void EquipEnhancePreview::clear_current_pity_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.current_pity_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint32_t EquipEnhancePreview::current_pity_count() const {
   // @@protoc_insertion_point(field_get:EquipEnhancePreview.current_pity_count)
@@ -19682,7 +19782,7 @@ inline ::uint32_t EquipEnhancePreview::current_pity_count() const {
 }
 inline void EquipEnhancePreview::set_current_pity_count(::uint32_t value) {
   _internal_set_current_pity_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:EquipEnhancePreview.current_pity_count)
 }
 inline ::uint32_t EquipEnhancePreview::_internal_current_pity_count() const {
@@ -19698,7 +19798,7 @@ inline void EquipEnhancePreview::_internal_set_current_pity_count(::uint32_t val
 inline void EquipEnhancePreview::clear_pity_guaranteed_next() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pity_guaranteed_next_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline bool EquipEnhancePreview::pity_guaranteed_next() const {
   // @@protoc_insertion_point(field_get:EquipEnhancePreview.pity_guaranteed_next)
@@ -19706,7 +19806,7 @@ inline bool EquipEnhancePreview::pity_guaranteed_next() const {
 }
 inline void EquipEnhancePreview::set_pity_guaranteed_next(bool value) {
   _internal_set_pity_guaranteed_next(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:EquipEnhancePreview.pity_guaranteed_next)
 }
 inline bool EquipEnhancePreview::_internal_pity_guaranteed_next() const {
@@ -19722,7 +19822,7 @@ inline void EquipEnhancePreview::_internal_set_pity_guaranteed_next(bool value) 
 inline void EquipEnhancePreview::clear_will_bind_on_enhance() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.will_bind_on_enhance_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline bool EquipEnhancePreview::will_bind_on_enhance() const {
   // @@protoc_insertion_point(field_get:EquipEnhancePreview.will_bind_on_enhance)
@@ -19730,7 +19830,7 @@ inline bool EquipEnhancePreview::will_bind_on_enhance() const {
 }
 inline void EquipEnhancePreview::set_will_bind_on_enhance(bool value) {
   _internal_set_will_bind_on_enhance(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:EquipEnhancePreview.will_bind_on_enhance)
 }
 inline bool EquipEnhancePreview::_internal_will_bind_on_enhance() const {
@@ -19746,7 +19846,7 @@ inline void EquipEnhancePreview::_internal_set_will_bind_on_enhance(bool value) 
 inline void EquipEnhancePreview::clear_tradable_material_available() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.tradable_material_available_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
 }
 inline ::uint64_t EquipEnhancePreview::tradable_material_available() const {
   // @@protoc_insertion_point(field_get:EquipEnhancePreview.tradable_material_available)
@@ -19754,7 +19854,7 @@ inline ::uint64_t EquipEnhancePreview::tradable_material_available() const {
 }
 inline void EquipEnhancePreview::set_tradable_material_available(::uint64_t value) {
   _internal_set_tradable_material_available(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
   // @@protoc_insertion_point(field_set:EquipEnhancePreview.tradable_material_available)
 }
 inline ::uint64_t EquipEnhancePreview::_internal_tradable_material_available() const {
@@ -19764,6 +19864,206 @@ inline ::uint64_t EquipEnhancePreview::_internal_tradable_material_available() c
 inline void EquipEnhancePreview::_internal_set_tradable_material_available(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.tradable_material_available_ = value;
+}
+
+// uint32 extra_material_config_id = 15;
+inline void EquipEnhancePreview::clear_extra_material_config_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.extra_material_config_id_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+}
+inline ::uint32_t EquipEnhancePreview::extra_material_config_id() const {
+  // @@protoc_insertion_point(field_get:EquipEnhancePreview.extra_material_config_id)
+  return _internal_extra_material_config_id();
+}
+inline void EquipEnhancePreview::set_extra_material_config_id(::uint32_t value) {
+  _internal_set_extra_material_config_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  // @@protoc_insertion_point(field_set:EquipEnhancePreview.extra_material_config_id)
+}
+inline ::uint32_t EquipEnhancePreview::_internal_extra_material_config_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.extra_material_config_id_;
+}
+inline void EquipEnhancePreview::_internal_set_extra_material_config_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.extra_material_config_id_ = value;
+}
+
+// string extra_material_name = 16;
+inline void EquipEnhancePreview::clear_extra_material_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.extra_material_name_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline const ::std::string& EquipEnhancePreview::extra_material_name() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:EquipEnhancePreview.extra_material_name)
+  return _internal_extra_material_name();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void EquipEnhancePreview::set_extra_material_name(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  _impl_.extra_material_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:EquipEnhancePreview.extra_material_name)
+}
+inline ::std::string* PROTOBUF_NONNULL EquipEnhancePreview::mutable_extra_material_name()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ::std::string* _s = _internal_mutable_extra_material_name();
+  // @@protoc_insertion_point(field_mutable:EquipEnhancePreview.extra_material_name)
+  return _s;
+}
+inline const ::std::string& EquipEnhancePreview::_internal_extra_material_name() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.extra_material_name_.Get();
+}
+inline void EquipEnhancePreview::_internal_set_extra_material_name(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.extra_material_name_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL EquipEnhancePreview::_internal_mutable_extra_material_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.extra_material_name_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE EquipEnhancePreview::release_extra_material_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:EquipEnhancePreview.extra_material_name)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  auto* released = _impl_.extra_material_name_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.extra_material_name_.Set("", GetArena());
+  }
+  return released;
+}
+inline void EquipEnhancePreview::set_allocated_extra_material_name(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  }
+  _impl_.extra_material_name_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.extra_material_name_.IsDefault()) {
+    _impl_.extra_material_name_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:EquipEnhancePreview.extra_material_name)
+}
+
+// uint32 extra_material_count = 17;
+inline void EquipEnhancePreview::clear_extra_material_count() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.extra_material_count_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+}
+inline ::uint32_t EquipEnhancePreview::extra_material_count() const {
+  // @@protoc_insertion_point(field_get:EquipEnhancePreview.extra_material_count)
+  return _internal_extra_material_count();
+}
+inline void EquipEnhancePreview::set_extra_material_count(::uint32_t value) {
+  _internal_set_extra_material_count(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  // @@protoc_insertion_point(field_set:EquipEnhancePreview.extra_material_count)
+}
+inline ::uint32_t EquipEnhancePreview::_internal_extra_material_count() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.extra_material_count_;
+}
+inline void EquipEnhancePreview::_internal_set_extra_material_count(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.extra_material_count_ = value;
+}
+
+// string extra_material_icon_key = 18;
+inline void EquipEnhancePreview::clear_extra_material_icon_key() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.extra_material_icon_key_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline const ::std::string& EquipEnhancePreview::extra_material_icon_key() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:EquipEnhancePreview.extra_material_icon_key)
+  return _internal_extra_material_icon_key();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void EquipEnhancePreview::set_extra_material_icon_key(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  _impl_.extra_material_icon_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:EquipEnhancePreview.extra_material_icon_key)
+}
+inline ::std::string* PROTOBUF_NONNULL EquipEnhancePreview::mutable_extra_material_icon_key()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ::std::string* _s = _internal_mutable_extra_material_icon_key();
+  // @@protoc_insertion_point(field_mutable:EquipEnhancePreview.extra_material_icon_key)
+  return _s;
+}
+inline const ::std::string& EquipEnhancePreview::_internal_extra_material_icon_key() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.extra_material_icon_key_.Get();
+}
+inline void EquipEnhancePreview::_internal_set_extra_material_icon_key(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.extra_material_icon_key_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL EquipEnhancePreview::_internal_mutable_extra_material_icon_key() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.extra_material_icon_key_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE EquipEnhancePreview::release_extra_material_icon_key() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:EquipEnhancePreview.extra_material_icon_key)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  auto* released = _impl_.extra_material_icon_key_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.extra_material_icon_key_.Set("", GetArena());
+  }
+  return released;
+}
+inline void EquipEnhancePreview::set_allocated_extra_material_icon_key(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  }
+  _impl_.extra_material_icon_key_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.extra_material_icon_key_.IsDefault()) {
+    _impl_.extra_material_icon_key_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:EquipEnhancePreview.extra_material_icon_key)
+}
+
+// uint64 tradable_extra_material_available = 19;
+inline void EquipEnhancePreview::clear_tradable_extra_material_available() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.tradable_extra_material_available_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+}
+inline ::uint64_t EquipEnhancePreview::tradable_extra_material_available() const {
+  // @@protoc_insertion_point(field_get:EquipEnhancePreview.tradable_extra_material_available)
+  return _internal_tradable_extra_material_available();
+}
+inline void EquipEnhancePreview::set_tradable_extra_material_available(::uint64_t value) {
+  _internal_set_tradable_extra_material_available(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  // @@protoc_insertion_point(field_set:EquipEnhancePreview.tradable_extra_material_available)
+}
+inline ::uint64_t EquipEnhancePreview::_internal_tradable_extra_material_available() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.tradable_extra_material_available_;
+}
+inline void EquipEnhancePreview::_internal_set_tradable_extra_material_available(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.tradable_extra_material_available_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -29753,7 +30053,7 @@ inline void CommitEquipmentCraftResponse::_internal_set_actual_gold_spent(::uint
 inline void EquipmentMaterialRewardSnapshot::clear_available() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.available_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline bool EquipmentMaterialRewardSnapshot::available() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.available)
@@ -29761,7 +30061,7 @@ inline bool EquipmentMaterialRewardSnapshot::available() const {
 }
 inline void EquipmentMaterialRewardSnapshot::set_available(bool value) {
   _internal_set_available(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.available)
 }
 inline bool EquipmentMaterialRewardSnapshot::_internal_available() const {
@@ -29841,7 +30141,7 @@ inline void EquipmentMaterialRewardSnapshot::set_allocated_unavailable_reason(::
 inline void EquipmentMaterialRewardSnapshot::clear_day_starts_at_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.day_starts_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint64_t EquipmentMaterialRewardSnapshot::day_starts_at_ms() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.day_starts_at_ms)
@@ -29849,7 +30149,7 @@ inline ::uint64_t EquipmentMaterialRewardSnapshot::day_starts_at_ms() const {
 }
 inline void EquipmentMaterialRewardSnapshot::set_day_starts_at_ms(::uint64_t value) {
   _internal_set_day_starts_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.day_starts_at_ms)
 }
 inline ::uint64_t EquipmentMaterialRewardSnapshot::_internal_day_starts_at_ms() const {
@@ -29865,7 +30165,7 @@ inline void EquipmentMaterialRewardSnapshot::_internal_set_day_starts_at_ms(::ui
 inline void EquipmentMaterialRewardSnapshot::clear_next_reset_at_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.next_reset_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint64_t EquipmentMaterialRewardSnapshot::next_reset_at_ms() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.next_reset_at_ms)
@@ -29873,7 +30173,7 @@ inline ::uint64_t EquipmentMaterialRewardSnapshot::next_reset_at_ms() const {
 }
 inline void EquipmentMaterialRewardSnapshot::set_next_reset_at_ms(::uint64_t value) {
   _internal_set_next_reset_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.next_reset_at_ms)
 }
 inline ::uint64_t EquipmentMaterialRewardSnapshot::_internal_next_reset_at_ms() const {
@@ -29889,7 +30189,7 @@ inline void EquipmentMaterialRewardSnapshot::_internal_set_next_reset_at_ms(::ui
 inline void EquipmentMaterialRewardSnapshot::clear_earned_today() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.earned_today_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::earned_today() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.earned_today)
@@ -29897,7 +30197,7 @@ inline ::uint32_t EquipmentMaterialRewardSnapshot::earned_today() const {
 }
 inline void EquipmentMaterialRewardSnapshot::set_earned_today(::uint32_t value) {
   _internal_set_earned_today(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.earned_today)
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::_internal_earned_today() const {
@@ -29913,7 +30213,7 @@ inline void EquipmentMaterialRewardSnapshot::_internal_set_earned_today(::uint32
 inline void EquipmentMaterialRewardSnapshot::clear_daily_limit() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.daily_limit_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::daily_limit() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.daily_limit)
@@ -29921,7 +30221,7 @@ inline ::uint32_t EquipmentMaterialRewardSnapshot::daily_limit() const {
 }
 inline void EquipmentMaterialRewardSnapshot::set_daily_limit(::uint32_t value) {
   _internal_set_daily_limit(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.daily_limit)
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::_internal_daily_limit() const {
@@ -29937,7 +30237,7 @@ inline void EquipmentMaterialRewardSnapshot::_internal_set_daily_limit(::uint32_
 inline void EquipmentMaterialRewardSnapshot::clear_available_units() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.available_units_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint64_t EquipmentMaterialRewardSnapshot::available_units() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.available_units)
@@ -29945,7 +30245,7 @@ inline ::uint64_t EquipmentMaterialRewardSnapshot::available_units() const {
 }
 inline void EquipmentMaterialRewardSnapshot::set_available_units(::uint64_t value) {
   _internal_set_available_units(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.available_units)
 }
 inline ::uint64_t EquipmentMaterialRewardSnapshot::_internal_available_units() const {
@@ -29961,7 +30261,7 @@ inline void EquipmentMaterialRewardSnapshot::_internal_set_available_units(::uin
 inline void EquipmentMaterialRewardSnapshot::clear_batch_units() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.batch_units_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::batch_units() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.batch_units)
@@ -29969,7 +30269,7 @@ inline ::uint32_t EquipmentMaterialRewardSnapshot::batch_units() const {
 }
 inline void EquipmentMaterialRewardSnapshot::set_batch_units(::uint32_t value) {
   _internal_set_batch_units(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.batch_units)
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::_internal_batch_units() const {
@@ -29985,7 +30285,7 @@ inline void EquipmentMaterialRewardSnapshot::_internal_set_batch_units(::uint32_
 inline void EquipmentMaterialRewardSnapshot::clear_revision() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.revision_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint64_t EquipmentMaterialRewardSnapshot::revision() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.revision)
@@ -29993,7 +30293,7 @@ inline ::uint64_t EquipmentMaterialRewardSnapshot::revision() const {
 }
 inline void EquipmentMaterialRewardSnapshot::set_revision(::uint64_t value) {
   _internal_set_revision(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.revision)
 }
 inline ::uint64_t EquipmentMaterialRewardSnapshot::_internal_revision() const {
@@ -30205,7 +30505,7 @@ inline void EquipmentMaterialRewardSnapshot::set_allocated_enhancement_stone(::E
 inline void EquipmentMaterialRewardSnapshot::clear_can_claim() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.can_claim_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline bool EquipmentMaterialRewardSnapshot::can_claim() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.can_claim)
@@ -30213,7 +30513,7 @@ inline bool EquipmentMaterialRewardSnapshot::can_claim() const {
 }
 inline void EquipmentMaterialRewardSnapshot::set_can_claim(bool value) {
   _internal_set_can_claim(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.can_claim)
 }
 inline bool EquipmentMaterialRewardSnapshot::_internal_can_claim() const {
@@ -30229,7 +30529,7 @@ inline void EquipmentMaterialRewardSnapshot::_internal_set_can_claim(bool value)
 inline void EquipmentMaterialRewardSnapshot::clear_lifetime_earned() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.lifetime_earned_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::lifetime_earned() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.lifetime_earned)
@@ -30237,7 +30537,7 @@ inline ::uint32_t EquipmentMaterialRewardSnapshot::lifetime_earned() const {
 }
 inline void EquipmentMaterialRewardSnapshot::set_lifetime_earned(::uint32_t value) {
   _internal_set_lifetime_earned(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.lifetime_earned)
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::_internal_lifetime_earned() const {
@@ -30253,7 +30553,7 @@ inline void EquipmentMaterialRewardSnapshot::_internal_set_lifetime_earned(::uin
 inline void EquipmentMaterialRewardSnapshot::clear_lifetime_limit() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.lifetime_limit_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::lifetime_limit() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.lifetime_limit)
@@ -30261,7 +30561,7 @@ inline ::uint32_t EquipmentMaterialRewardSnapshot::lifetime_limit() const {
 }
 inline void EquipmentMaterialRewardSnapshot::set_lifetime_limit(::uint32_t value) {
   _internal_set_lifetime_limit(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.lifetime_limit)
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::_internal_lifetime_limit() const {
@@ -30277,7 +30577,7 @@ inline void EquipmentMaterialRewardSnapshot::_internal_set_lifetime_limit(::uint
 inline void EquipmentMaterialRewardSnapshot::clear_tradable_earned_total() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.tradable_earned_total_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::tradable_earned_total() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.tradable_earned_total)
@@ -30285,7 +30585,7 @@ inline ::uint32_t EquipmentMaterialRewardSnapshot::tradable_earned_total() const
 }
 inline void EquipmentMaterialRewardSnapshot::set_tradable_earned_total(::uint32_t value) {
   _internal_set_tradable_earned_total(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.tradable_earned_total)
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::_internal_tradable_earned_total() const {
@@ -30301,7 +30601,7 @@ inline void EquipmentMaterialRewardSnapshot::_internal_set_tradable_earned_total
 inline void EquipmentMaterialRewardSnapshot::clear_tradable_lifetime_limit() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.tradable_lifetime_limit_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::tradable_lifetime_limit() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.tradable_lifetime_limit)
@@ -30309,7 +30609,7 @@ inline ::uint32_t EquipmentMaterialRewardSnapshot::tradable_lifetime_limit() con
 }
 inline void EquipmentMaterialRewardSnapshot::set_tradable_lifetime_limit(::uint32_t value) {
   _internal_set_tradable_lifetime_limit(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.tradable_lifetime_limit)
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::_internal_tradable_lifetime_limit() const {
@@ -30325,7 +30625,7 @@ inline void EquipmentMaterialRewardSnapshot::_internal_set_tradable_lifetime_lim
 inline void EquipmentMaterialRewardSnapshot::clear_available_tradable_units() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.available_tradable_units_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
 }
 inline ::uint64_t EquipmentMaterialRewardSnapshot::available_tradable_units() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.available_tradable_units)
@@ -30333,7 +30633,7 @@ inline ::uint64_t EquipmentMaterialRewardSnapshot::available_tradable_units() co
 }
 inline void EquipmentMaterialRewardSnapshot::set_available_tradable_units(::uint64_t value) {
   _internal_set_available_tradable_units(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.available_tradable_units)
 }
 inline ::uint64_t EquipmentMaterialRewardSnapshot::_internal_available_tradable_units() const {
@@ -30349,7 +30649,7 @@ inline void EquipmentMaterialRewardSnapshot::_internal_set_available_tradable_un
 inline void EquipmentMaterialRewardSnapshot::clear_batch_tradable_units() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.batch_tradable_units_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::batch_tradable_units() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.batch_tradable_units)
@@ -30357,7 +30657,7 @@ inline ::uint32_t EquipmentMaterialRewardSnapshot::batch_tradable_units() const 
 }
 inline void EquipmentMaterialRewardSnapshot::set_batch_tradable_units(::uint32_t value) {
   _internal_set_batch_tradable_units(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.batch_tradable_units)
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::_internal_batch_tradable_units() const {
@@ -30373,7 +30673,7 @@ inline void EquipmentMaterialRewardSnapshot::_internal_set_batch_tradable_units(
 inline void EquipmentMaterialRewardSnapshot::clear_weekly_phase_active() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.weekly_phase_active_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline bool EquipmentMaterialRewardSnapshot::weekly_phase_active() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.weekly_phase_active)
@@ -30381,7 +30681,7 @@ inline bool EquipmentMaterialRewardSnapshot::weekly_phase_active() const {
 }
 inline void EquipmentMaterialRewardSnapshot::set_weekly_phase_active(bool value) {
   _internal_set_weekly_phase_active(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.weekly_phase_active)
 }
 inline bool EquipmentMaterialRewardSnapshot::_internal_weekly_phase_active() const {
@@ -30397,7 +30697,7 @@ inline void EquipmentMaterialRewardSnapshot::_internal_set_weekly_phase_active(b
 inline void EquipmentMaterialRewardSnapshot::clear_week_starts_at_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.week_starts_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
 }
 inline ::uint64_t EquipmentMaterialRewardSnapshot::week_starts_at_ms() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.week_starts_at_ms)
@@ -30405,7 +30705,7 @@ inline ::uint64_t EquipmentMaterialRewardSnapshot::week_starts_at_ms() const {
 }
 inline void EquipmentMaterialRewardSnapshot::set_week_starts_at_ms(::uint64_t value) {
   _internal_set_week_starts_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.week_starts_at_ms)
 }
 inline ::uint64_t EquipmentMaterialRewardSnapshot::_internal_week_starts_at_ms() const {
@@ -30421,7 +30721,7 @@ inline void EquipmentMaterialRewardSnapshot::_internal_set_week_starts_at_ms(::u
 inline void EquipmentMaterialRewardSnapshot::clear_next_week_reset_at_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.next_week_reset_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
 }
 inline ::uint64_t EquipmentMaterialRewardSnapshot::next_week_reset_at_ms() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.next_week_reset_at_ms)
@@ -30429,7 +30729,7 @@ inline ::uint64_t EquipmentMaterialRewardSnapshot::next_week_reset_at_ms() const
 }
 inline void EquipmentMaterialRewardSnapshot::set_next_week_reset_at_ms(::uint64_t value) {
   _internal_set_next_week_reset_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.next_week_reset_at_ms)
 }
 inline ::uint64_t EquipmentMaterialRewardSnapshot::_internal_next_week_reset_at_ms() const {
@@ -30445,7 +30745,7 @@ inline void EquipmentMaterialRewardSnapshot::_internal_set_next_week_reset_at_ms
 inline void EquipmentMaterialRewardSnapshot::clear_earned_this_week() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.earned_this_week_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::earned_this_week() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.earned_this_week)
@@ -30453,7 +30753,7 @@ inline ::uint32_t EquipmentMaterialRewardSnapshot::earned_this_week() const {
 }
 inline void EquipmentMaterialRewardSnapshot::set_earned_this_week(::uint32_t value) {
   _internal_set_earned_this_week(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.earned_this_week)
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::_internal_earned_this_week() const {
@@ -30469,7 +30769,7 @@ inline void EquipmentMaterialRewardSnapshot::_internal_set_earned_this_week(::ui
 inline void EquipmentMaterialRewardSnapshot::clear_weekly_limit() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.weekly_limit_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::weekly_limit() const {
   // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.weekly_limit)
@@ -30477,7 +30777,7 @@ inline ::uint32_t EquipmentMaterialRewardSnapshot::weekly_limit() const {
 }
 inline void EquipmentMaterialRewardSnapshot::set_weekly_limit(::uint32_t value) {
   _internal_set_weekly_limit(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
   // @@protoc_insertion_point(field_set:EquipmentMaterialRewardSnapshot.weekly_limit)
 }
 inline ::uint32_t EquipmentMaterialRewardSnapshot::_internal_weekly_limit() const {
@@ -30487,6 +30787,104 @@ inline ::uint32_t EquipmentMaterialRewardSnapshot::_internal_weekly_limit() cons
 inline void EquipmentMaterialRewardSnapshot::_internal_set_weekly_limit(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.weekly_limit_ = value;
+}
+
+// .EquipmentCraftMaterial refine_talisman = 24;
+inline bool EquipmentMaterialRewardSnapshot::has_refine_talisman() const {
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000008U);
+  PROTOBUF_ASSUME(!value || _impl_.refine_talisman_ != nullptr);
+  return value;
+}
+inline void EquipmentMaterialRewardSnapshot::clear_refine_talisman() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.refine_talisman_ != nullptr) _impl_.refine_talisman_->Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline const ::EquipmentCraftMaterial& EquipmentMaterialRewardSnapshot::_internal_refine_talisman() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::EquipmentCraftMaterial* p = _impl_.refine_talisman_;
+  return p != nullptr ? *p : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::EquipmentCraftMaterial>(&::EquipmentCraftMaterial_globals_);
+}
+inline const ::EquipmentCraftMaterial& EquipmentMaterialRewardSnapshot::refine_talisman() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:EquipmentMaterialRewardSnapshot.refine_talisman)
+  return _internal_refine_talisman();
+}
+inline void EquipmentMaterialRewardSnapshot::unsafe_arena_set_allocated_refine_talisman(
+    ::EquipmentCraftMaterial* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.refine_talisman_);
+  }
+  _impl_.refine_talisman_ = reinterpret_cast<::EquipmentCraftMaterial*>(value);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:EquipmentMaterialRewardSnapshot.refine_talisman)
+}
+inline ::EquipmentCraftMaterial* PROTOBUF_NULLABLE EquipmentMaterialRewardSnapshot::release_refine_talisman() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ::EquipmentCraftMaterial* released = _impl_.refine_talisman_;
+  _impl_.refine_talisman_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::EquipmentCraftMaterial* PROTOBUF_NULLABLE EquipmentMaterialRewardSnapshot::unsafe_arena_release_refine_talisman() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:EquipmentMaterialRewardSnapshot.refine_talisman)
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ::EquipmentCraftMaterial* temp = _impl_.refine_talisman_;
+  _impl_.refine_talisman_ = nullptr;
+  return temp;
+}
+inline ::EquipmentCraftMaterial* PROTOBUF_NONNULL EquipmentMaterialRewardSnapshot::_internal_mutable_refine_talisman() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.refine_talisman_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::EquipmentCraftMaterial>(GetArena());
+    _impl_.refine_talisman_ = reinterpret_cast<::EquipmentCraftMaterial*>(p);
+  }
+  return _impl_.refine_talisman_;
+}
+inline ::EquipmentCraftMaterial* PROTOBUF_NONNULL EquipmentMaterialRewardSnapshot::mutable_refine_talisman()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ::EquipmentCraftMaterial* _msg = _internal_mutable_refine_talisman();
+  // @@protoc_insertion_point(field_mutable:EquipmentMaterialRewardSnapshot.refine_talisman)
+  return _msg;
+}
+inline void EquipmentMaterialRewardSnapshot::set_allocated_refine_talisman(::EquipmentCraftMaterial* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.refine_talisman_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = value->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  }
+
+  _impl_.refine_talisman_ = reinterpret_cast<::EquipmentCraftMaterial*>(value);
+  // @@protoc_insertion_point(field_set_allocated:EquipmentMaterialRewardSnapshot.refine_talisman)
 }
 
 // -------------------------------------------------------------------
@@ -30786,6 +31184,30 @@ inline ::uint32_t ClaimEquipmentMaterialRewardRequest::_internal_enhancement_sto
 inline void ClaimEquipmentMaterialRewardRequest::_internal_set_enhancement_stone_count(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.enhancement_stone_count_ = value;
+}
+
+// uint32 refine_talisman_count = 5;
+inline void ClaimEquipmentMaterialRewardRequest::clear_refine_talisman_count() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.refine_talisman_count_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline ::uint32_t ClaimEquipmentMaterialRewardRequest::refine_talisman_count() const {
+  // @@protoc_insertion_point(field_get:ClaimEquipmentMaterialRewardRequest.refine_talisman_count)
+  return _internal_refine_talisman_count();
+}
+inline void ClaimEquipmentMaterialRewardRequest::set_refine_talisman_count(::uint32_t value) {
+  _internal_set_refine_talisman_count(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  // @@protoc_insertion_point(field_set:ClaimEquipmentMaterialRewardRequest.refine_talisman_count)
+}
+inline ::uint32_t ClaimEquipmentMaterialRewardRequest::_internal_refine_talisman_count() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.refine_talisman_count_;
+}
+inline void ClaimEquipmentMaterialRewardRequest::_internal_set_refine_talisman_count(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.refine_talisman_count_ = value;
 }
 
 // -------------------------------------------------------------------

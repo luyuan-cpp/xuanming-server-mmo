@@ -1,5 +1,6 @@
 #include "player_activity_schedule.h"
 
+#include "localization/server_text_ids.h"
 #include "proto/scene/player_activity.pb.h"
 #include "table/code/activityschedule_table.h"
 #include "table/code/mission_table.h"
@@ -10,7 +11,7 @@ namespace {
 uint32_t RejectConfiguration(PlayerActivityInfo& out, uint32_t error)
 {
     out.Clear();
-    out.set_unavailable_reason("活动配置异常，暂不可参与");
+    out.set_unavailable_reason(localization::Encode(localization::kServerActivityConfigInvalid));
     return error;
 }
 
@@ -74,7 +75,7 @@ uint32_t PlayerActivityScheduleSystem::BuildInfo(const MissionTable& mission,
     if (schedule == nullptr || !schedule->enabled())
     {
         out.set_status(PLAYER_ACTIVITY_UNSCHEDULED);
-        out.set_unavailable_reason("活动尚未排期，敬请期待");
+        out.set_unavailable_reason(localization::Encode(localization::kServerActivityUnscheduled));
         return kSuccess;
     }
 
@@ -83,12 +84,12 @@ uint32_t PlayerActivityScheduleSystem::BuildInfo(const MissionTable& mission,
     if (nowMs < out.starts_at_ms())
     {
         out.set_status(PLAYER_ACTIVITY_UPCOMING);
-        out.set_unavailable_reason("活动尚未开始");
+        out.set_unavailable_reason(localization::Encode(localization::kServerActivityUpcoming));
     }
     else if (nowMs >= out.ends_at_ms())
     {
         out.set_status(PLAYER_ACTIVITY_ENDED);
-        out.set_unavailable_reason("活动已结束");
+        out.set_unavailable_reason(localization::Encode(localization::kServerActivityEnded));
     }
     else
     {

@@ -72,13 +72,13 @@ func (l *ChallengeLogic) ChallengePlayer(in *matchpb.ChallengePlayerRequest) (*m
 	if challengerId == 0 {
 		metrics.ObserveChallenge("invite", "internal")
 		return &matchpb.ChallengePlayerResponse{
-			ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份"),
+			ErrorMessage: tipErr(constants.ErrInternal),
 		}, nil
 	}
 	if in.TargetPlayerId == 0 || in.TargetPlayerId == challengerId {
 		metrics.ObserveChallenge("invite", "self")
 		return &matchpb.ChallengePlayerResponse{
-			ErrorMessage: tipErr(constants.ErrChallengeSelf, "不能挑战自己"),
+			ErrorMessage: tipErr(constants.ErrChallengeSelf),
 		}, nil
 	}
 	// 入口白名单(PlayMode 表,docs/design/global-match-hierarchical-pools.md §7):切磋只能用表里开放的
@@ -86,13 +86,13 @@ func (l *ChallengeLogic) ChallengePlayer(in *matchpb.ChallengePlayerRequest) (*m
 	if !l.svcCtx.ActiveCatalog().Open(matchpb.MatchMode_MATCH_MODE_PVP_CHALLENGE, in.BattleConfigId) {
 		metrics.ObserveChallenge("invite", "template_not_open")
 		return &matchpb.ChallengePlayerResponse{
-			ErrorMessage: tipErr(constants.ErrModeNotOpen, "该切磋玩法暂未开放"),
+			ErrorMessage: tipErr(constants.ErrModeNotOpen),
 		}, nil
 	}
 	if !validateCustomDuelRules(in.GetCustomRules()) {
 		metrics.ObserveChallenge("invite", "invalid_rules")
 		return &matchpb.ChallengePlayerResponse{
-			ErrorMessage: tipErr(uint32(table.CommonError_kInvalidParameter), "切磋回合上限仅支持默认或 8/12/20 回合"),
+			ErrorMessage: tipErr(uint32(table.CommonError_kInvalidParameter)),
 		}, nil
 	}
 	return l.createGlobalChallenge(in, challengerId)
@@ -105,7 +105,7 @@ func (l *ChallengeLogic) RespondChallenge(in *matchpb.RespondChallengeRequest) (
 	if responderId == 0 {
 		metrics.ObserveChallenge("respond", "internal")
 		return &matchpb.RespondChallengeResponse{
-			ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份"),
+			ErrorMessage: tipErr(constants.ErrInternal),
 		}, nil
 	}
 	return l.respondGlobalChallenge(in, responderId)

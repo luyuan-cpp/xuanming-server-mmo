@@ -19,6 +19,7 @@ struct EquipEnhanceTableSnapshot {
     IdMapType idMap;
     std::unordered_map<uint32_t, std::vector<const EquipEnhanceTable*>> materialIdIndex;
     std::unordered_map<uint32_t, std::vector<const EquipEnhanceTable*>> profileIdIndex;
+    std::unordered_map<uint32_t, std::vector<const EquipEnhanceTable*>> extraMaterialIdIndex;
     const EquipEnhanceTable* FindRowById(uint32_t tableId) const {
         const auto it = idMap.find(tableId);
         return it != idMap.end() ? it->second : nullptr;
@@ -75,6 +76,7 @@ public:
     void LoadSuccess() { if (loadSuccessCallback) { loadSuccessCallback(); } }
 
     // FK: material_id -> Item.id
+    // FK: extra_material_id -> Item.id
     const std::unordered_map<uint32_t, std::vector<const EquipEnhanceTable*>>& GetMaterialIdIndex() const { return snapshot->materialIdIndex; }
     const std::vector<const EquipEnhanceTable*>& GetByMaterialId(uint32_t key) const {
         static const std::vector<const EquipEnhanceTable*> kEmpty;
@@ -86,6 +88,12 @@ public:
         static const std::vector<const EquipEnhanceTable*> kEmpty;
         auto it = snapshot->profileIdIndex.find(key);
         return it != snapshot->profileIdIndex.end() ? it->second : kEmpty;
+    }
+    const std::unordered_map<uint32_t, std::vector<const EquipEnhanceTable*>>& GetExtraMaterialIdIndex() const { return snapshot->extraMaterialIdIndex; }
+    const std::vector<const EquipEnhanceTable*>& GetByExtraMaterialId(uint32_t key) const {
+        static const std::vector<const EquipEnhanceTable*> kEmpty;
+        auto it = snapshot->extraMaterialIdIndex.find(key);
+        return it != snapshot->extraMaterialIdIndex.end() ? it->second : kEmpty;
     }
 
     // ---- Exists ----
@@ -102,6 +110,10 @@ public:
     std::size_t CountByProfileIdIndex(uint32_t key) const {
         auto it = snapshot->profileIdIndex.find(key);
         return it != snapshot->profileIdIndex.end() ? it->second.size() : 0;
+    }
+    std::size_t CountByExtraMaterialIdIndex(uint32_t key) const {
+        auto it = snapshot->extraMaterialIdIndex.find(key);
+        return it != snapshot->extraMaterialIdIndex.end() ? it->second.size() : 0;
     }
 
     // ---- FindByIds (IN) ----

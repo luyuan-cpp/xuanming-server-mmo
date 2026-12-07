@@ -71,6 +71,645 @@ const (
 	// 奖励来信
 	ServerMailSenderReward uint32 = 201009
 
+	// 状态 #{0}
+	ServerBattleStatusFallbackNameFmt uint32 = 202001
+
+	// 同类更强修正优先生效
+	ServerBattleModifierStrongerOverride uint32 = 202002
+
+	// 要求来源仍存活，当前未生效
+	ServerBattleModifierRequireLivingCaster uint32 = 202003
+
+	// 当前次数/回合或角色状态不满足法宝条件，不计常驻总计
+	ServerBattleArtifactCondUnmet uint32 = 202004
+
+	// 主目标首个独立容量盾；不计常驻总计
+	ServerSupportArtifactShieldBase uint32 = 202005
+
+	// 主目标首个独立容量盾；每回合{0}次；不计常驻总计
+	ServerSupportArtifactShieldRoundFmt uint32 = 202006
+
+	// 主目标首个独立容量盾；每场{0}次；不计常驻总计
+	ServerSupportArtifactShieldBattleFmt uint32 = 202007
+
+	// 主目标首个独立容量盾；每回合{0}次；每场{1}次；不计常驻总计
+	ServerSupportArtifactShieldBothFmt uint32 = 202008
+
+	// 主目标首段即时治疗且气血≤{0}%；不计常驻总计
+	ServerSupportArtifactHealBaseFmt uint32 = 202009
+
+	// 主目标首段即时治疗且气血≤{0}%；每回合{1}次；不计常驻总计
+	ServerSupportArtifactHealRoundFmt uint32 = 202010
+
+	// 主目标首段即时治疗且气血≤{0}%；每场{1}次；不计常驻总计
+	ServerSupportArtifactHealBattleFmt uint32 = 202011
+
+	// 主目标首段即时治疗且气血≤{0}%；每回合{1}次；每场{2}次；不计常驻总计
+	ServerSupportArtifactHealBothFmt uint32 = 202012
+
+	// 单目标初始容量；不含条件法宝，不读取缺血或减疗
+	ServerSupportPreviewScopeShield uint32 = 202013
+
+	// 每次恢复的中立值；不含缺血封顶和目标增减疗，不含复活血量
+	ServerSupportPreviewScopeHot uint32 = 202014
+
+	// 单目标中立治疗；不含缺血封顶、目标增减疗、残血条件和法宝
+	ServerSupportPreviewScopeHeal uint32 = 202015
+
+	// 野怪
+	ServerBattleMonsterFallbackName uint32 = 202016
+
+	// 回春护卫阵亡，治疗中断触发灵力反噬
+	ServerBattleTelegraphHealGuardDied uint32 = 202017
+
+	// 春禧重击蓄力：下回合慢速物理重击锁定目标，防御可减半、控场可打断
+	ServerBattleTelegraphSpringHeavyCharge uint32 = 202018
+
+	// 灵障重击：下回合慢速法术重击，防御或护罩化解可触发首领破绽
+	ServerBattleTelegraphBarrierHeavy uint32 = 202019
+
+	// 玄毒冲击：下回合慢速群体法术伤害，防御可减半、控场打断触发破绽
+	ServerBattleTelegraphVenomSurge uint32 = 202020
+
+	// 风眼引风：下回合慢速风袭锁定目标，防御或护盾化解可免折损并触发首领破绽
+	ServerBattleTelegraphGaleEye uint32 = 202021
+
+	// 裂地双劈：下回合慢速重劈双目标，全员防御/护盾化解触发完整破绽
+	ServerBattleTelegraphDualCleave uint32 = 202022
+
+	// 蓄力重劈：下回合慢速物理重劈，防御/护盾/反震化解触发首领破绽
+	ServerBattleTelegraphChargedCleave uint32 = 202023
+
+	// 回春祈愈（进阶）：下回合为首领回复10%血并净1减益；打断或击杀触发反噬破绽
+	ServerBattleTelegraphRejuvenateAdv uint32 = 202024
+
+	// 回春祈愈：下回合为首领回复8%最大生命；控断或击杀触发反噬破绽
+	ServerBattleTelegraphRejuvenate uint32 = 202025
+
+	// 物防联防阵：本回合展开全体物理减伤阵（可驱散崩势，物理直伤叠蓄势）
+	ServerBattleTelegraphStancePhys uint32 = 202026
+
+	// 法防联防阵：本回合展开全体法术减伤阵（可驱散崩势，法术直伤叠蓄势）
+	ServerBattleTelegraphStanceMagic uint32 = 202027
+
+	// 灵障护佑：本回合为首领附加灵障护盾
+	ServerBattleTelegraphBarrierWard uint32 = 202028
+
+	// 缚灵锁脉：下回合封控目标并消耗法力
+	ServerBattleTelegraphSoulShackle uint32 = 202029
+
+	// 首领已倒地，春禧重击取消
+	ServerBattleTelegraphSpringBossDown uint32 = 202030
+
+	// 春禧重击受控取消
+	ServerBattleTelegraphSpringCcCancel uint32 = 202031
+
+	// 风眼强袭受控取消，首领陷入破绽
+	ServerBattleTelegraphGaleCcCancel uint32 = 202032
+
+	// 重击受控取消，首领陷入破绽
+	ServerBattleTelegraphHeavyCcCancel uint32 = 202033
+
+	// 回春被控打断，触发灵力反噬
+	ServerBattleTelegraphRejuvenateCcCancel uint32 = 202034
+
+	// 切阵被控打断，触发崩势破绽
+	ServerBattleTelegraphStanceCcCancel uint32 = 202035
+
+	// 灵障护佑被控打断，首领陷入破绽
+	ServerBattleTelegraphBarrierCcCancel uint32 = 202036
+
+	// 缚灵锁脉被控打断，首领陷入破绽
+	ServerBattleTelegraphShackleCcCancel uint32 = 202037
+
+	// 目标已失效，春禧重击取消
+	ServerBattleTelegraphSpringTargetInvalid uint32 = 202038
+
+	// 春禧重击已发动
+	ServerBattleTelegraphSpringExecuted uint32 = 202039
+
+	// 目标已失效，重劈取消
+	ServerBattleTelegraphCleaveTargetInvalid uint32 = 202040
+
+	// 慢速重劈已发动
+	ServerBattleTelegraphCleaveExecuted uint32 = 202041
+
+	// 玄毒冲击已发动
+	ServerBattleTelegraphVenomExecuted uint32 = 202042
+
+	// 回春祈愈已发动
+	ServerBattleTelegraphRejuvenateExecuted uint32 = 202043
+
+	// 物防联防阵已展开
+	ServerBattleTelegraphStancePhysExecuted uint32 = 202044
+
+	// 法防联防阵已展开
+	ServerBattleTelegraphStanceMagicExecuted uint32 = 202045
+
+	// 灵障护盾已附加
+	ServerBattleTelegraphBarrierExecuted uint32 = 202046
+
+	// 缚灵锁脉已被抵抗
+	ServerBattleTelegraphShackleResisted uint32 = 202047
+
+	// 缚灵锁脉已发动
+	ServerBattleTelegraphShackleExecuted uint32 = 202048
+
+	// 凡品
+	ServerEquipQualityCommon uint32 = 202049
+
+	// 良品
+	ServerEquipQualityFine uint32 = 202050
+
+	// 上品
+	ServerEquipQualitySuperior uint32 = 202051
+
+	// 珍品
+	ServerEquipQualityRare uint32 = 202052
+
+	// 极品
+	ServerEquipQualitySupreme uint32 = 202053
+
+	// 学徒
+	ServerCraftMasteryApprentice uint32 = 202054
+
+	// 巧匠
+	ServerCraftMasteryArtisan uint32 = 202055
+
+	// 宗师
+	ServerCraftMasteryMaster uint32 = 202056
+
+	// 专攻极品铸器
+	ServerCraftShowcaseTagForge uint32 = 202057
+
+	// 专攻典籍制卷
+	ServerCraftShowcaseTagScroll uint32 = 202058
+
+	// 平价快单接单
+	ServerCraftShowcaseTagFast uint32 = 202059
+
+	// 双绝天工名匠
+	ServerCraftShowcaseTagDual uint32 = 202060
+
+	// 综合宗师
+	ServerCraftShowcaseTagGeneral uint32 = 202061
+
+	// 铸器宗师
+	ServerCraftTitleForgeMaster uint32 = 202062
+
+	// 百炼宗师
+	ServerCraftTitleBailianMaster uint32 = 202063
+
+	// 天工神匠
+	ServerCraftTitleTiangongSmith uint32 = 202064
+
+	// 制卷宗师
+	ServerCraftTitleScrollMaster uint32 = 202065
+
+	// 万卷书圣
+	ServerCraftTitleWanjuanSage uint32 = 202066
+
+	// 双绝天工
+	ServerCraftTitleDualTiangong uint32 = 202067
+
+	// 铸器宗师·{0}
+	ServerCraftSignatureTitle1Fmt uint32 = 202068
+
+	// 百炼宗师·{0}
+	ServerCraftSignatureTitle2Fmt uint32 = 202069
+
+	// 天工神匠·{0}
+	ServerCraftSignatureTitle3Fmt uint32 = 202070
+
+	// 制卷宗师·{0}
+	ServerCraftSignatureTitle4Fmt uint32 = 202071
+
+	// 万卷书圣·{0}
+	ServerCraftSignatureTitle5Fmt uint32 = 202072
+
+	// 双绝天工·{0}
+	ServerCraftSignatureTitle6Fmt uint32 = 202073
+
+	// 侠士#{0}
+	ServerPlayerFallbackNameFmt uint32 = 202074
+
+	// 宗师#{0}
+	ServerMasterFallbackNameFmt uint32 = 202075
+
+	// 方案一
+	ServerSchemeDefault1 uint32 = 202076
+
+	// 方案二
+	ServerSchemeDefault2 uint32 = 202077
+
+	// 方案三
+	ServerSchemeDefault3 uint32 = 202078
+
+	// 方案四
+	ServerSchemeDefault4 uint32 = 202079
+
+	// 方案五
+	ServerSchemeDefault5 uint32 = 202080
+
+	// 方案六
+	ServerSchemeDefault6 uint32 = 202081
+
+	// 方案七
+	ServerSchemeDefault7 uint32 = 202082
+
+	// 方案八
+	ServerSchemeDefault8 uint32 = 202083
+
+	// 方案九
+	ServerSchemeDefault9 uint32 = 202084
+
+	// 方案{0}
+	ServerSchemeDefaultFmt uint32 = 202085
+
+	// 战法方案一
+	ServerSkillSchemeDefault1 uint32 = 202086
+
+	// 战法方案二
+	ServerSkillSchemeDefault2 uint32 = 202087
+
+	// 战法方案三
+	ServerSkillSchemeDefault3 uint32 = 202088
+
+	// 战法方案四
+	ServerSkillSchemeDefault4 uint32 = 202089
+
+	// 战法方案五
+	ServerSkillSchemeDefault5 uint32 = 202090
+
+	// 战法方案六
+	ServerSkillSchemeDefault6 uint32 = 202091
+
+	// 战法方案七
+	ServerSkillSchemeDefault7 uint32 = 202092
+
+	// 战法方案{0}
+	ServerSkillSchemeDefaultFmt uint32 = 202093
+
+	// 加点方案{0}
+	ServerAttrSchemeDefaultFmt uint32 = 202094
+
+	// 灵宠#{0}
+	ServerPetFallbackNameFmt uint32 = 202095
+
+	// 武器
+	ServerEquipSlotWeapon uint32 = 202096
+
+	// 帽子
+	ServerEquipSlotHat uint32 = 202097
+
+	// 衣服
+	ServerEquipSlotArmor uint32 = 202098
+
+	// 鞋子
+	ServerEquipSlotBoots uint32 = 202099
+
+	// 首饰一
+	ServerEquipSlotAccessory1 uint32 = 202100
+
+	// 首饰二
+	ServerEquipSlotAccessory2 uint32 = 202101
+
+	// 法宝一
+	ServerEquipSlotArtifact1 uint32 = 202102
+
+	// 法宝二
+	ServerEquipSlotArtifact2 uint32 = 202103
+
+	// 天覆阵
+	ServerFormationTianfu uint32 = 202104
+
+	// 地载阵
+	ServerFormationDizai uint32 = 202105
+
+	// 风扬阵
+	ServerFormationFengyang uint32 = 202106
+
+	// 云垂阵
+	ServerFormationYunchui uint32 = 202107
+
+	// 虎翼阵
+	ServerFormationHuyi uint32 = 202108
+
+	// 未布阵
+	ServerFormationNone uint32 = 202109
+
+	// 战法与加点方案已保存，但加点切换处于冷却中，冷却结束后可切换生效
+	ServerAttrUnifiedSaveCooldownNotice uint32 = 202110
+
+	// 战法已切换；加点方案处于60秒切换冷却中，冷却结束后可重新切换同步
+	ServerAttrSyncLinkedCooldownNotice uint32 = 202111
+
+	// 属性加点方案切换冷却中，本次仅完成装备切换
+	ServerLoadoutLinkedAttrCooldown uint32 = 202112
+
+	// 绑定的属性加点方案不存在，本次仅完成装备切换
+	ServerLoadoutLinkedAttrNotFound uint32 = 202113
+
+	// 属性加点方案暂不可切换，本次仅完成装备切换
+	ServerLoadoutLinkedAttrUnavailable uint32 = 202114
+
+	// 绑定的首发灵宠已不在灵宠栏，本次仅完成其余流派切换
+	ServerLoadoutLinkedPetNotFound uint32 = 202115
+
+	// 绑定的首发灵宠等级不满足出战条件，本次仅完成其余流派切换
+	ServerLoadoutLinkedPetLevelLow uint32 = 202116
+
+	// 绑定的首发灵宠暂不可出战，本次仅完成其余流派切换
+	ServerLoadoutLinkedPetUnavailable uint32 = 202117
+
+	// 绑定的五行阵法暂不可切换，本次仅完成其余流派切换
+	ServerLoadoutLinkedFormationUnavailable uint32 = 202118
+
+	// 联动战法方案暂不可用，本次仅完成装备切换
+	ServerLoadoutLinkedSkillUnavailable uint32 = 202119
+
+	// 联动战法方案未解锁，本次仅完成装备切换
+	ServerLoadoutLinkedSkillLocked uint32 = 202120
+
+	// 装备同类来源上限已截取
+	ServerEquipSupportCapTruncated uint32 = 202121
+
+	// 活跃规则与阈值奖励尚未配置
+	ServerActivityVitalityUnconfigured uint32 = 202122
+
+	// 活跃配置异常或尚未开放
+	ServerActivityVitalityInvalid uint32 = 202123
+
+	// 已领取
+	ServerActivityRewardClaimed uint32 = 202124
+
+	// 奖励保存中，请重查原领取
+	ServerActivityRewardConfirming uint32 = 202125
+
+	// 活跃积分尚未达到门槛
+	ServerActivityPointsNotEnough uint32 = 202126
+
+	// 当前状态暂不可领取
+	ServerActivityCannotClaimNow uint32 = 202127
+
+	// 活动配置异常，暂不可参与
+	ServerActivityConfigInvalid uint32 = 202128
+
+	// 活动尚未排期，敬请期待
+	ServerActivityUnscheduled uint32 = 202129
+
+	// 活动尚未开始
+	ServerActivityUpcoming uint32 = 202130
+
+	// 活动已结束
+	ServerActivityEnded uint32 = 202131
+
+	// 任务配置暂不可用
+	ServerMissionConfigUnavailable uint32 = 202132
+
+	// 完成任务目标后领取奖励
+	ServerMissionCompleteToClaim uint32 = 202133
+
+	// 任务已完成
+	ServerMissionCompleted uint32 = 202134
+
+	// 任务已失效
+	ServerMissionFailed uint32 = 202135
+
+	// 当前状态暂不可领奖，请稍后重试
+	ServerMissionCannotClaimNow uint32 = 202136
+
+	// 请先完成同类型任务
+	ServerMissionSameTypeActive uint32 = 202137
+
+	// 任务所需玩法暂未开放
+	ServerMissionFeatureNotOpen uint32 = 202138
+
+	// 当前条件下暂不可接取
+	ServerMissionCannotAccept uint32 = 202139
+
+	// 每角色一次
+	ServerActivityPeriodOncePerChar uint32 = 202140
+
+	// 活动奖励配置异常，暂不可参与
+	ServerActivityRewardConfigInvalid uint32 = 202141
+
+	// 请在任务页查看活动进度
+	ServerActivityCheckMissionPage uint32 = 202142
+
+	// 请先完成同类型活动任务
+	ServerActivityFinishSameTypeMission uint32 = 202143
+
+	// 活动所需玩法或当前状态暂不满足参与条件
+	ServerActivityConditionNotMet uint32 = 202144
+
+	// 完成主要战斗可获得精进材料自选份数（每周一补充150份，最多滚存4周/600份，仙途轻享卡生效中：胜局含1份可交易）。
+	ServerMaterialRewardWeeklyLightCard uint32 = 202145
+
+	// 完成主要战斗可获得精进材料自选份数（每周一补充150份，最多滚存4周/600份，全绑定；开通仙途轻享卡可解锁胜局可交易产出）。
+	ServerMaterialRewardWeeklyBound uint32 = 202146
+
+	// 完成主要战斗可获得首套材料自选份数（首套总池660份，无每日限制）。
+	ServerMaterialRewardStarterPool uint32 = 202147
+
+	// 战斗中暂不能领取，请在结算完成后重试。
+	ServerMaterialRewardInBattle uint32 = 202148
+
+	// 当前状态暂不能领取，请稍后重试。
+	ServerMaterialRewardUnavailable uint32 = 202149
+
+	// 瑞兽迎春活动当前未开放挑战
+	ServerFestivalBeastNotOpen uint32 = 202150
+
+	// 当前已在战斗中，请在结算后重试
+	ServerFestivalBeastInBattle uint32 = 202151
+
+	// 当前存在未完成的匹配或备战请求，请稍后再试
+	ServerFestivalBeastLaunchInFlight uint32 = 202152
+
+	// 挑战参数校验未通过，请刷新活动界面后重试
+	ServerFestivalBeastConfigInvalidRetry uint32 = 202153
+
+	// 活动开局服务繁忙，请稍后重试
+	ServerFestivalBeastServiceBusy uint32 = 202154
+
+	// 单人携出战宝宝挑战{0}，累计获胜{1}次免费领取专属神兽
+	ServerFestivalBeastCatalogDescFmt uint32 = 202155
+
+	// 本期累计
+	ServerFestivalBeastPeriodSeason uint32 = 202156
+
+	// 瑞兽迎春活动当前未排期
+	ServerFestivalBeastUnscheduled uint32 = 202157
+
+	// 瑞兽迎春
+	ServerFestivalBeastName uint32 = 202158
+
+	// 当前角色状态暂时不能领取，请稍后重试
+	ServerFestivalBeastClaimStateBlocked uint32 = 202159
+
+	// 战斗中暂不能领取神兽，请在结算后重试
+	ServerFestivalBeastClaimInBattle uint32 = 202160
+
+	// 已拥有该专属神兽，无需重复领取
+	ServerFestivalBeastClaimAlreadyOwned uint32 = 202161
+
+	// 神兽配置或资源引用不完整，暂不可发放
+	ServerFestivalBeastClaimConfigIncomplete uint32 = 202162
+
+	// 尚未满足领取条件
+	ServerFestivalBeastClaimNotEligible uint32 = 202163
+
+	// 瑞兽迎春活动配置不完整，暂未开放
+	ServerFestivalBeastStartConfigIncomplete uint32 = 202164
+
+	// 活动尚未开始，请等待开放时间
+	ServerFestivalBeastUpcoming uint32 = 202165
+
+	// 本期活动挑战已结束
+	ServerFestivalBeastEnded uint32 = 202166
+
+	// 当前角色状态暂时不能发起挑战，请稍后重试
+	ServerFestivalBeastStartStateBlocked uint32 = 202167
+
+	// 当前正在战斗中，请在结算完成后再试
+	ServerFestivalBeastStartInBattle uint32 = 202168
+
+	// 正在进入瑞兽迎春战斗或结果确认中，请稍候
+	ServerFestivalBeastStartEntering uint32 = 202169
+
+	// 当前出战宝宝已倒地，请先恢复气血或更换出战宝宝
+	ServerFestivalBeastPetDead uint32 = 202170
+
+	// 请先出战一只合法存活宝宝后再挑战
+	ServerFestivalBeastPetRequired uint32 = 202171
+
+	// 已领取该专属神兽，同一角色终身限领一只
+	ServerFestivalBeastClaimedLifetime uint32 = 202172
+
+	// 正在确认神兽发放结果，请稍候或重试原请求
+	ServerFestivalBeastClaimConfirming uint32 = 202173
+
+	// 本期累计获胜 {0} 次后可免费领取{1}（当前 {2}/{0}）
+	ServerFestivalBeastProgressNeededFmt uint32 = 202174
+
+	// 正式神兽配置或资源引用不完整，暂不可发放
+	ServerFestivalBeastFormalConfigIncomplete uint32 = 202175
+
+	// 战斗中暂不能领取神兽，请在结算完成后重试
+	ServerFestivalBeastClaimInBattleSettle uint32 = 202176
+
+	// 活动开局服务暂不可用，请稍后重试
+	ServerFestivalBeastLaunchUnavailable uint32 = 202177
+
+	// 出战宝宝状态已变化，本次开局已取消
+	ServerFestivalBeastPetChangedCancelled uint32 = 202178
+
+	// 护盾过载周
+	ServerSeasonAffixShieldOverloadName uint32 = 202179
+
+	// 全员对称：本季常规对局中双方技能施加的护盾量额外 +15%。
+	ServerSeasonAffixShieldOverloadDesc uint32 = 202180
+
+	// 推荐搭配破盾赛季印与破甲/护盾技能抢占节奏。
+	ServerSeasonAffixShieldOverloadTip uint32 = 202181
+
+	// 灵息充盈周
+	ServerSeasonAffixSpiritRecoveryName uint32 = 202182
+
+	// 全员对称：本季常规对局中双方执行普通防御额外回复 3% 最大法力。
+	ServerSeasonAffixSpiritRecoveryDesc uint32 = 202183
+
+	// 推荐搭配聚息援印或固阵守印打稳守蓄蓝反击。
+	ServerSeasonAffixSpiritRecoveryTip uint32 = 202184
+
+	// 先机守势周
+	ServerSeasonAffixOpeningGuardName uint32 = 202185
+
+	// 全员对称：本季常规对局前 2 回合双方受到的直伤降低 8%。
+	ServerSeasonAffixOpeningGuardDesc uint32 = 202186
+
+	// 前两回合爆发更克制，推荐蓄势增益或固阵守印后发制人。
+	ServerSeasonAffixOpeningGuardTip uint32 = 202187
+
+	// 锋芒竞速周
+	ServerSeasonAffixSharpTempoName uint32 = 202188
+
+	// 全员对称：本季常规对局中攻击无护盾目标的直伤提升 5%。
+	ServerSeasonAffixSharpTempoDesc uint32 = 202189
+
+	// 先破盾再集火收益更高，推荐破阵锐印/玄印联动群攻技。
+	ServerSeasonAffixSharpTempoTip uint32 = 202190
+
+	// 当前暂无进行中的赛季
+	ServerSeasonNoActive uint32 = 202191
+
+	// 战斗中暂不能更换或追赶赛季印，请在结算后重试
+	ServerSeasonActionInBattle uint32 = 202192
+
+	// 当前角色状态暂时不能操作赛季印，请稍后再试
+	ServerSeasonActionUnavailable uint32 = 202193
+
+	// 道友配装
+	ServerBookmarkDefaultTitle uint32 = 202194
+
+	// 游历手记暂未开放
+	ServerTravelPassUnavailable uint32 = 202195
+
+	// 有 {0} 档游历好礼待领取 · 免费轨可领，典藏轨可先玩满再补票
+	ServerTravelPassCatalogClaimableFmt uint32 = 202196
+
+	// 典藏手记已解锁（永不过期）· 正常打试炼/会武自动涨游历印，无每日打卡
+	ServerTravelPassCatalogPremiumDesc uint32 = 202197
+
+	// 无每日打卡、正常战斗自动涨点；免费领定星保底符，满点后可自愿 {0} 灵石领典藏外观
+	ServerTravelPassCatalogFreeDescFmt uint32 = 202198
+
+	// 整期累计 · 无日清
+	ServerTravelPassPeriodCumulative uint32 = 202199
+
+	// 绑定仅自用
+	ServerItemBindingSelfOnly uint32 = 202200
+
+	// 留灯风物 · 免费试穿
+	ServerShowcaseAppearanceName uint32 = 202201
+
+	// 还有 {0} 位角色可免费试穿 1 小时，阅读人物志并随时自由切换（0 数值加成）
+	ServerShowcaseAppearanceTrialDescFmt uint32 = 202202
+
+	// 永久收藏衣柜与人物志合篇 · 已拥有形象随时免费切换，0 战力加成
+	ServerShowcaseAppearanceOwnedDesc uint32 = 202203
+
+	// 常驻体验 · 零强迫
+	ServerShowcaseAppearancePeriod uint32 = 202204
+
+	// 灵石百宝阁 · 轻便利
+	ServerShowcaseSpiritShopName uint32 = 202205
+
+	// 明码标价绑定提速包、定星保底符、角色形象卡与轻享卡，0 战力上限加成
+	ServerShowcaseSpiritShopDesc uint32 = 202206
+
+	// 终身限额 · 按需自愿
+	ServerShowcaseSpiritShopPeriod uint32 = 202207
+
+	// 战斗中暂不能领取里程碑或兑换法宝，请在结算后重试
+	ServerTrialJournalActionInBattle uint32 = 202208
+
+	// 当前角色状态暂时不能操作试炼志，请稍后再试
+	ServerTrialJournalActionUnavailable uint32 = 202209
+
+	// 试炼志暂不可用
+	ServerTrialJournalUnavailable uint32 = 202210
+
+	// 当前正在战斗中，暂不能前往试炼
+	ServerTrialJournalEnterInBattle uint32 = 202211
+
+	// 本人普通首领试炼通关一次后开启困难
+	ServerTrialJournalEnterNeedNormalClear uint32 = 202212
+
+	// 当前状态暂不可前往试炼
+	ServerTrialJournalEnterUnavailable uint32 = 202213
+
 )
 
 // EscapeArg 转义令牌参数中的分隔符与换行符，保证多参数解析无歧义且安全。

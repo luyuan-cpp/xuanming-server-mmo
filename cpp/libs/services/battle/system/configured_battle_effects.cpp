@@ -4,6 +4,7 @@
 #include "system/season_rules.h"
 #include "system/support_effect_rules.h"
 #include "system/pet_cultivation_rules.h"
+#include "localization/server_text_ids.h"
 #include "table/proto/tip/common_error_tip.pb.h"
 #include "table/proto/tip/skill_error_tip.pb.h"
 #include <algorithm>
@@ -289,10 +290,19 @@ double TurnBattleEngine::ConfiguredModifier(const BattleActorState& actor, Battl
             detail->set_effect_kind(kind == BattleModifier::OutgoingShield ? 2 : 1);
             detail->set_buff_instance_id(entry.buff_id()); detail->set_skill_table_id(entry.source_skill_id());
             const auto* skill = dataProvider->FindSkill(entry.source_skill_id());
-            detail->set_name(skill == nullptr ? "状态 #" + std::to_string(entry.buff_table_id()) : skill->name());
+            if (skill == nullptr) {
+                const std::string buffIdStr = std::to_string(entry.buff_table_id());
+                detail->set_name(localization::Encode(localization::kServerBattleStatusFallbackNameFmt, {buffIdStr}));
+            } else if (entry.source_skill_id() != 0u) {
+                detail->set_name(localization::EncodeTable("Skill", entry.source_skill_id(), "name"));
+            } else {
+                detail->set_name(skill->name());
+            }
             detail->set_raw_bonus_bps(value * 10000); detail->set_remain_rounds(entry.remain_rounds());
             detail->set_infinite(row->infinite_duration() != 0);
-            detail->set_reason(available ? "同类更强修正优先生效" : "要求来源仍存活，当前未生效");
+            detail->set_reason(localization::Encode(available
+                ? localization::kServerBattleModifierStrongerOverride
+                : localization::kServerBattleModifierRequireLivingCaster));
         }
         if (available) selected.Consider(value, index);
     }

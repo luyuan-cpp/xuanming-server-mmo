@@ -33,9 +33,27 @@ def get_material_id_row_by_id(table_id: int) -> _pb_item.ItemTable | None:
     return get_material_id_row(row)
 
 
+def get_extra_material_id_row(row: Row) -> _pb_item.ItemTable | None:
+    """解析 EquipEnhance.extra_material_id -> Item 行；解析不到返回 ``None``。"""
+    return ItemTableManager.instance().find_by_id(row.extra_material_id)
+
+
+def get_extra_material_id_row_by_id(table_id: int) -> _pb_item.ItemTable | None:
+    """同上，入参换成 EquipEnhance 自己的 id。"""
+    row = EquipEnhanceTableManager.instance().find_by_id(table_id)
+    if row is None:
+        return None
+    return get_extra_material_id_row(row)
+
+
 # ---- 反向外键（HasMany）：按外键列的值反查源表的行 ----
 
 
 def find_rows_by_material_id(key: int) -> tuple[Row, ...]:
     """反查：全部 material_id == key 的 EquipEnhance 行。走的是已建好的二级索引。"""
     return EquipEnhanceTableManager.instance().get_by_material_id(key)
+
+
+def find_rows_by_extra_material_id(key: int) -> tuple[Row, ...]:
+    """反查：全部 extra_material_id == key 的 EquipEnhance 行。走的是已建好的二级索引。"""
+    return EquipEnhanceTableManager.instance().get_by_extra_material_id(key)

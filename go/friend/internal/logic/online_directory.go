@@ -12,8 +12,9 @@ import (
 )
 
 func (l *FriendLogic) listOnlinePlayers(ctx context.Context, caller uint64, req *pb.RecommendFriendsRequest, limit uint32) (*pb.RecommendFriendsResponse, error) {
-	reject := func(code uint32, msg string) (*pb.RecommendFriendsResponse, error) {
-		return &pb.RecommendFriendsResponse{OnlineDirectory: true, ErrorMessage: tipErr(code, msg)}, nil
+	reject := func(code uint32, reason string) (*pb.RecommendFriendsResponse, error) {
+		logx.WithContext(ctx).Infof("[friend] listOnlinePlayers rejected caller=%d code=%d reason=%s", caller, code, reason)
+		return &pb.RecommendFriendsResponse{OnlineDirectory: true, ErrorMessage: tipErr(code)}, nil
 	}
 	if err := data.ValidateDirectoryInput(req.GetCursor(), req.GetQuery()); err != nil {
 		return reject(constants.ErrInvalidParameter, "invalid online directory cursor or query")

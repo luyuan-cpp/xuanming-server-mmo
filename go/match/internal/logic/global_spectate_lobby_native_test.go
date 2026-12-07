@@ -89,7 +89,7 @@ func (b *fakeBattleNode) AddObserver(_ context.Context, req *battlepb.AddObserve
 		}
 		b.tombstones[op] = tip
 	}
-	return &battlepb.AddObserverResponse{ErrorMessage: tipErr(tip, "观战被拒绝")}, nil
+	return &battlepb.AddObserverResponse{ErrorMessage: tipErr(tip)}, nil
 }
 
 func (b *fakeBattleNode) RemoveObserver(_ context.Context, req *battlepb.RemoveObserverRequest) (*battlepb.RemoveObserverResponse, error) {

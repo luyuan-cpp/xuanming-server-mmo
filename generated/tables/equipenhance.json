@@ -3,6 +3,8 @@
   {
    "bonus_permyriad": 500,
    "cost_gold": 1000,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 1,
    "material_count": 1,
@@ -13,6 +15,8 @@
   {
    "bonus_permyriad": 1000,
    "cost_gold": 2000,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 2,
    "material_count": 1,
@@ -23,6 +27,8 @@
   {
    "bonus_permyriad": 1500,
    "cost_gold": 3000,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 3,
    "material_count": 2,
@@ -33,6 +39,8 @@
   {
    "bonus_permyriad": 2000,
    "cost_gold": 5000,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 4,
    "material_count": 2,
@@ -43,6 +51,8 @@
   {
    "bonus_permyriad": 2600,
    "cost_gold": 8000,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 5,
    "material_count": 3,
@@ -53,6 +63,8 @@
   {
    "bonus_permyriad": 3200,
    "cost_gold": 12000,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 6,
    "material_count": 3,
@@ -63,6 +75,8 @@
   {
    "bonus_permyriad": 3800,
    "cost_gold": 18000,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 7,
    "material_count": 4,
@@ -73,6 +87,8 @@
   {
    "bonus_permyriad": 4500,
    "cost_gold": 26000,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 8,
    "material_count": 4,
@@ -83,6 +99,8 @@
   {
    "bonus_permyriad": 5200,
    "cost_gold": 36000,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 9,
    "material_count": 5,
@@ -93,6 +111,8 @@
   {
    "bonus_permyriad": 6000,
    "cost_gold": 50000,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 10,
    "material_count": 6,
@@ -103,6 +123,8 @@
   {
    "bonus_permyriad": 7000,
    "cost_gold": 70000,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 11,
    "material_count": 8,
@@ -113,6 +135,8 @@
   {
    "bonus_permyriad": 8000,
    "cost_gold": 100000,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 12,
    "material_count": 10,
@@ -123,6 +147,8 @@
   {
    "bonus_permyriad": 200,
    "cost_gold": 0,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 1001,
    "level": 1,
@@ -135,6 +161,8 @@
   {
    "bonus_permyriad": 400,
    "cost_gold": 0,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 1002,
    "level": 2,
@@ -147,6 +175,8 @@
   {
    "bonus_permyriad": 600,
    "cost_gold": 0,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 1003,
    "level": 3,
@@ -159,6 +189,8 @@
   {
    "bonus_permyriad": 800,
    "cost_gold": 0,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 1004,
    "level": 4,
@@ -171,6 +203,8 @@
   {
    "bonus_permyriad": 1000,
    "cost_gold": 0,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 1005,
    "level": 5,
@@ -183,6 +217,8 @@
   {
    "bonus_permyriad": 1200,
    "cost_gold": 0,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 1006,
    "level": 6,
@@ -195,6 +231,8 @@
   {
    "bonus_permyriad": 1400,
    "cost_gold": 0,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 1007,
    "level": 7,
@@ -207,6 +245,8 @@
   {
    "bonus_permyriad": 1600,
    "cost_gold": 0,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 1008,
    "level": 8,
@@ -219,6 +259,8 @@
   {
    "bonus_permyriad": 1800,
    "cost_gold": 0,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 1009,
    "level": 9,
@@ -231,6 +273,8 @@
   {
    "bonus_permyriad": 2000,
    "cost_gold": 0,
+   "extra_material_count": 0,
+   "extra_material_id": 0,
    "fail_level_loss": 0,
    "id": 1010,
    "level": 10,
@@ -241,12 +285,70 @@
    "success_rate": 10000
   },
   {
-   "bonus_permyriad": 2400,
+   "bonus_permyriad": 2100,
    "cost_gold": 0,
+   "extra_material_count": 21,
+   "extra_material_id": 3421,
    "fail_level_loss": 0,
    "id": 1011,
    "level": 11,
-   "material_count": 100,
+   "material_count": 9,
+   "material_id": 3002,
+   "pity_limit": 20,
+   "profile_id": 1,
+   "success_rate": 1000
+  },
+  {
+   "bonus_permyriad": 2200,
+   "cost_gold": 0,
+   "extra_material_count": 31,
+   "extra_material_id": 3421,
+   "fail_level_loss": 0,
+   "id": 1012,
+   "level": 12,
+   "material_count": 14,
+   "material_id": 3002,
+   "pity_limit": 20,
+   "profile_id": 1,
+   "success_rate": 1000
+  },
+  {
+   "bonus_permyriad": 2300,
+   "cost_gold": 0,
+   "extra_material_count": 48,
+   "extra_material_id": 3421,
+   "fail_level_loss": 0,
+   "id": 1013,
+   "level": 13,
+   "material_count": 20,
+   "material_id": 3002,
+   "pity_limit": 20,
+   "profile_id": 1,
+   "success_rate": 1000
+  },
+  {
+   "bonus_permyriad": 2400,
+   "cost_gold": 0,
+   "extra_material_count": 71,
+   "extra_material_id": 3421,
+   "fail_level_loss": 0,
+   "id": 1014,
+   "level": 14,
+   "material_count": 30,
+   "material_id": 3002,
+   "pity_limit": 20,
+   "profile_id": 1,
+   "success_rate": 1000
+  },
+  {
+   "bonus_permyriad": 2500,
+   "cost_gold": 0,
+   "extra_material_count": 106,
+   "extra_material_id": 3421,
+   "fail_level_loss": 0,
+   "id": 1015,
+   "level": 15,
+   "material_count": 46,
    "material_id": 3002,
    "pity_limit": 20,
    "profile_id": 1,

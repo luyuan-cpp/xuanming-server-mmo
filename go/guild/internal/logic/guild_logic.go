@@ -149,8 +149,12 @@ func NewGuildLogic(repo *data.GuildRepo, ids IDMinter, onlineResolver *OnlineSta
 	return l
 }
 
-func tipErr(id uint32, msg string) *base.TipInfoMessage {
-	return &base.TipInfoMessage{Id: id, Parameters: []string{msg}}
+// tipErr 组装客户端提示,仅传入 tip 模板占位符所需的真实参数;无占位符时不传参数。
+func tipErr(id uint32, args ...string) *base.TipInfoMessage {
+	if len(args) == 0 {
+		return &base.TipInfoMessage{Id: id}
+	}
+	return &base.TipInfoMessage{Id: id, Parameters: args}
 }
 
 // ── 调用方身份与 zone ──────────────────────────────────────────
@@ -204,7 +208,7 @@ func (l *GuildLogic) clientZone(ctx context.Context, playerID uint64) (uint32, *
 	}
 	if zoneID == 0 {
 		logx.Infof("[guild] player %d has no home zone mapping, guild request refused", playerID)
-		return 0, tipErr(constants.ErrHomeZoneUnknown, "home zone unknown"), nil
+		return 0, tipErr(constants.ErrHomeZoneUnknown), nil
 	}
 	return zoneID, nil, nil
 }
@@ -242,7 +246,7 @@ func (l *GuildLogic) CreateGuild(ctx context.Context, req *pb.CreateGuildRequest
 	}
 	name, ok := normalizeGuildName(req.Name)
 	if !ok {
-		return &pb.CreateGuildResponse{ErrorMessage: tipErr(constants.ErrGuildNameInvalid, "invalid guild name")}, nil
+		return &pb.CreateGuildResponse{ErrorMessage: tipErr(constants.ErrGuildNameInvalid)}, nil
 	}
 	// 只能在自己的归属区建帮:zone 取 data_service 的归属(请求体不带区)。
 	zoneID, tip, err := l.clientZone(ctx, who.playerID)
@@ -273,7 +277,7 @@ func (l *GuildLogic) CreateGuild(ctx context.Context, req *pb.CreateGuildRequest
 			return nil, fmt.Errorf("verify existing guild of player %d: %w", who.playerID, err)
 		}
 		if verified > 0 {
-			return &pb.CreateGuildResponse{ErrorMessage: tipErr(constants.ErrAlreadyInGuild, "already in a guild")}, nil
+			return &pb.CreateGuildResponse{ErrorMessage: tipErr(constants.ErrAlreadyInGuild)}, nil
 		}
 	}
 
@@ -315,13 +319,13 @@ func (l *GuildLogic) CreateGuild(ctx context.Context, req *pb.CreateGuildRequest
 	case errors.Is(err, data.ErrPlayerAlreadyInGuild):
 		// 事务说他已入帮而缓存说没有:以 MySQL 为准,顺手把那个陈旧的 0 映射纠正回来。
 		l.verifyMapping(ctx, who.playerID, 0)
-		return &pb.CreateGuildResponse{ErrorMessage: tipErr(constants.ErrAlreadyInGuild, "already in a guild")}, nil
+		return &pb.CreateGuildResponse{ErrorMessage: tipErr(constants.ErrAlreadyInGuild)}, nil
 	case errors.Is(err, data.ErrGuildNameTaken):
-		return &pb.CreateGuildResponse{ErrorMessage: tipErr(constants.ErrGuildNameTaken, "guild name taken")}, nil
+		return &pb.CreateGuildResponse{ErrorMessage: tipErr(constants.ErrGuildNameTaken)}, nil
 	case errors.Is(err, data.ErrWriteConflict):
 		// 写冲突是业务 tip 不是故障:玩家原地重试一次就能成功,回 gRPC 错误会让客户端进重连隔离。
 		logx.Infof("[guild] create guild write conflict (player %d): %v", who.playerID, err)
-		return &pb.CreateGuildResponse{ErrorMessage: tipErr(constants.ErrBusyRetry, "guild write conflict")}, nil
+		return &pb.CreateGuildResponse{ErrorMessage: tipErr(constants.ErrBusyRetry)}, nil
 	case err != nil:
 		return nil, fmt.Errorf("create guild: %w", err)
 	}
@@ -348,12 +352,12 @@ func (l *GuildLogic) mintGuildID(ctx context.Context, playerID uint64) (uint64, 
 	if l.ids == nil {
 		// 接线错误(guild.go 一定会装上它),按不可用处理而不是 nil 解引用崩掉整个进程。
 		logx.Errorf("CreateGuild: id minter not wired (player=%d)", playerID)
-		return 0, tipErr(constants.ErrIDGenUnavailable, "id generator unavailable")
+		return 0, tipErr(constants.ErrIDGenUnavailable)
 	}
 	id, err := l.ids.Mint(ctx)
 	if err != nil {
 		logx.Errorf("CreateGuild: id generator refused to mint (player=%d): %v", playerID, err)
-		return 0, tipErr(constants.ErrIDGenUnavailable, "id generator unavailable")
+		return 0, tipErr(constants.ErrIDGenUnavailable)
 	}
 	return id, nil
 }
@@ -379,7 +383,7 @@ func (l *GuildLogic) GetGuild(ctx context.Context, req *pb.GetGuildRequest) (*pb
 	}
 	// 别区的帮会与不存在的帮会同一答复,不向客户端透露"它在别的区"。
 	if guild == nil || !l.visibleIn(guild, zoneID) {
-		return &pb.GetGuildResponse{ErrorMessage: tipErr(constants.ErrGuildNotFound, "guild not found")}, nil
+		return &pb.GetGuildResponse{ErrorMessage: tipErr(constants.ErrGuildNotFound)}, nil
 	}
 	return &pb.GetGuildResponse{Guild: l.guildInfoFor(ctx, guild, who.playerID)}, nil
 }
@@ -402,7 +406,7 @@ func (l *GuildLogic) GetPlayerGuild(ctx context.Context, req *pb.GetPlayerGuildR
 			return nil, err
 		}
 		if guild == nil {
-			return &pb.GetPlayerGuildResponse{ErrorMessage: tipErr(constants.ErrNotInGuild, "not in any guild")}, nil
+			return &pb.GetPlayerGuildResponse{ErrorMessage: tipErr(constants.ErrNotInGuild)}, nil
 		}
 		return &pb.GetPlayerGuildResponse{Guild: l.guildInfoFor(ctx, guild, who.playerID)}, nil
 	}
@@ -412,7 +416,7 @@ func (l *GuildLogic) GetPlayerGuild(ctx context.Context, req *pb.GetPlayerGuildR
 		return nil, err
 	}
 	if guildID == 0 {
-		return &pb.GetPlayerGuildResponse{ErrorMessage: tipErr(constants.ErrNotInGuild, "not in any guild")}, nil
+		return &pb.GetPlayerGuildResponse{ErrorMessage: tipErr(constants.ErrNotInGuild)}, nil
 	}
 
 	guild, err := l.repo.GetGuild(ctx, guildID)
@@ -427,14 +431,14 @@ func (l *GuildLogic) GetPlayerGuild(ctx context.Context, req *pb.GetPlayerGuildR
 			return nil, err
 		}
 		if refreshedGuildID == 0 {
-			return &pb.GetPlayerGuildResponse{ErrorMessage: tipErr(constants.ErrNotInGuild, "not in any guild")}, nil
+			return &pb.GetPlayerGuildResponse{ErrorMessage: tipErr(constants.ErrNotInGuild)}, nil
 		}
 		guild, err = l.repo.GetGuild(ctx, refreshedGuildID)
 		if err != nil {
 			return nil, err
 		}
 		if guild == nil {
-			return &pb.GetPlayerGuildResponse{ErrorMessage: tipErr(constants.ErrGuildNotFound, "guild not found")}, nil
+			return &pb.GetPlayerGuildResponse{ErrorMessage: tipErr(constants.ErrGuildNotFound)}, nil
 		}
 	}
 	return &pb.GetPlayerGuildResponse{Guild: l.guildInfoFor(ctx, guild, 0)}, nil
@@ -479,7 +483,7 @@ func (l *GuildLogic) LeaveGuild(ctx context.Context, req *pb.LeaveGuildRequest) 
 		}
 		logx.Errorf("player %d guild mapping changed from stale %d to authoritative %d; retrying is required",
 			who.playerID, guildID, current)
-		return &pb.LeaveGuildResponse{ErrorMessage: tipErr(constants.ErrAlreadyInGuild, "guild membership changed, retry")}, nil
+		return &pb.LeaveGuildResponse{ErrorMessage: tipErr(constants.ErrAlreadyInGuild)}, nil
 	}
 	if tip, err := l.mapWriteErr(ctx, who.playerID, guildID, guildID, err); err != nil || tip != nil {
 		return &pb.LeaveGuildResponse{ErrorMessage: tip}, err
@@ -528,7 +532,7 @@ func (l *GuildLogic) DisbandGuild(ctx context.Context, req *pb.DisbandGuildReque
 	// ErrNotGuildMember 是 repo 为 expected_guild_id 才区分出来的(以前同样回 ErrRankTooLow):旧客户端(expected = 0)
 	// 照旧答 kGuildNotLeader,答复与映射自愈行为都不变。
 	if errors.Is(err, data.ErrRankTooLow) || errors.Is(err, data.ErrNotGuildMember) {
-		return &pb.DisbandGuildResponse{ErrorMessage: tipErr(constants.ErrNotLeader, "not guild leader")}, nil
+		return &pb.DisbandGuildResponse{ErrorMessage: tipErr(constants.ErrNotLeader)}, nil
 	}
 	if tip, err := l.mapWriteErr(ctx, who.playerID, guildID, guildID, err); err != nil || tip != nil {
 		return &pb.DisbandGuildResponse{ErrorMessage: tip}, err
@@ -565,7 +569,7 @@ func (l *GuildLogic) SetAnnouncement(ctx context.Context, req *pb.SetAnnouncemen
 		return nil, err
 	}
 	if len(req.Announcement) > constants.MaxAnnouncementBytes {
-		return &pb.SetAnnouncementResponse{ErrorMessage: tipErr(constants.ErrAnnouncementTooLong, "announcement too long")}, nil
+		return &pb.SetAnnouncementResponse{ErrorMessage: tipErr(constants.ErrAnnouncementTooLong)}, nil
 	}
 	if _, tip, err := l.clientZone(ctx, who.playerID); err != nil {
 		return nil, err
@@ -584,7 +588,7 @@ func (l *GuildLogic) SetAnnouncement(ctx context.Context, req *pb.SetAnnouncemen
 	// 公会 id 来自请求体也无妨:事务要求操作者是该公会的 officer/leader,改不了别人的帮。
 	snapshot, err := l.repo.UpdateAnnouncement(ctx, req.GuildId, who.playerID, req.Announcement)
 	if errors.Is(err, data.ErrAnnouncementForbidden) {
-		return &pb.SetAnnouncementResponse{ErrorMessage: tipErr(constants.ErrNoPermission, "no permission")}, nil
+		return &pb.SetAnnouncementResponse{ErrorMessage: tipErr(constants.ErrNoPermission)}, nil
 	}
 	if tip, err := l.mapWriteErr(ctx, who.playerID, req.GuildId, req.GuildId, err); err != nil || tip != nil {
 		return &pb.SetAnnouncementResponse{ErrorMessage: tip}, err
@@ -608,7 +612,7 @@ func (l *GuildLogic) UpdateGuildScore(ctx context.Context, req *pb.UpdateGuildSc
 		return nil, err
 	}
 	if guild == nil {
-		return &pb.UpdateGuildScoreResponse{ErrorMessage: tipErr(constants.ErrGuildNotFound, "guild not found")}, nil
+		return &pb.UpdateGuildScoreResponse{ErrorMessage: tipErr(constants.ErrGuildNotFound)}, nil
 	}
 	// 分区榜恒用公会自己的 zone_id,**不接受请求方覆盖**:
 	// DisbandGuild 清榜时只按事务内读到的 zone 调 RemoveGuildFromRank,若这里允许
@@ -625,10 +629,10 @@ func (l *GuildLogic) UpdateGuildScore(ctx context.Context, req *pb.UpdateGuildSc
 	switch err := l.repo.UpdateGuildScore(ctx, req.GuildId, guild.ZoneID, req.Score); {
 	case err == nil:
 	case errors.Is(err, data.ErrGuildGone):
-		return &pb.UpdateGuildScoreResponse{ErrorMessage: tipErr(constants.ErrGuildNotFound, "guild not found")}, nil
+		return &pb.UpdateGuildScoreResponse{ErrorMessage: tipErr(constants.ErrGuildNotFound)}, nil
 	case errors.Is(err, data.ErrWriteConflict):
 		logx.Infof("[guild] guild %d score write conflict, asking the caller to retry: %v", req.GuildId, err)
-		return &pb.UpdateGuildScoreResponse{ErrorMessage: tipErr(constants.ErrBusyRetry, "guild write conflict")}, nil
+		return &pb.UpdateGuildScoreResponse{ErrorMessage: tipErr(constants.ErrBusyRetry)}, nil
 	default:
 		return nil, fmt.Errorf("update guild score: %w", err)
 	}
@@ -697,7 +701,7 @@ func (l *GuildLogic) GetGuildRankByGuild(ctx context.Context, req *pb.GetGuildRa
 		return nil, err
 	}
 	if entry.Rank == 0 {
-		return &pb.GetGuildRankByGuildResponse{ErrorMessage: tipErr(constants.ErrNotRanked, "guild not ranked")}, nil
+		return &pb.GetGuildRankByGuildResponse{ErrorMessage: tipErr(constants.ErrNotRanked)}, nil
 	}
 
 	guild, err := l.repo.GetGuild(ctx, entry.GuildID)

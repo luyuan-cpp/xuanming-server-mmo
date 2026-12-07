@@ -94,4 +94,12 @@ struct FCfgEquipEnhanceRow : public FTableRowBase
 	/** 保底必成次数上限：0 = 无保底（用于 100% 必成行或旧规则行）；> 0 时连续失败达到 pity_limit - 1 次后的下一次 100% 必成且不掉级。 */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|EquipEnhance")
 	int32 pity_limit = 0;
+
+	/** 第二配套材料物品（用于 +11..+15 官方 7:3 双轨，如 3421 天工淬灵符）。FK -> Item.id；0 = 不需要。 */
+	UPROPERTY(BlueprintReadOnly, Category = "Config|EquipEnhance")
+	int32 extra_material_id = 0;
+
+	/** 第二配套材料数量（成败都扣）；extra_material_id 为 0 时必须为 0。 */
+	UPROPERTY(BlueprintReadOnly, Category = "Config|EquipEnhance")
+	int32 extra_material_count = 0;
 };

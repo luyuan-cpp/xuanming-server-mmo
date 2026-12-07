@@ -97,7 +97,6 @@ func TestGlobalWatchErrVerdictOrder(t *testing.T) {
 			require.Equal(t, c.wantTip, verdict.tip)
 			require.Equal(t, c.wantOutcome, verdict.outcome)
 			require.Equal(t, c.wantFault, verdict.fault, "只有服务端故障才打 Error 日志")
-			require.NotEmpty(t, verdict.msg)
 		})
 	}
 }

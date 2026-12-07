@@ -36,7 +36,6 @@ var errBattleInstanceUnconfirmed = errors.New("观战目标的 battle 实例未�
 type globalWatchVerdict struct {
 	tip     uint32
 	outcome string // match_watch_battle_total 的 outcome 标签，取值固定、低基数
-	msg     string
 	fault   bool
 }
 
@@ -62,9 +61,9 @@ func globalWatchFailure(err error) globalWatchResult {
 func globalWatchErrVerdict(err error) globalWatchVerdict {
 	switch {
 	case errors.Is(err, authority.ErrTicketInBattle):
-		return globalWatchVerdict{tip: constants.ErrSpectateWhileInBattle, outcome: "in_battle", msg: "战斗尚未结束，无法观战"}
+		return globalWatchVerdict{tip: constants.ErrSpectateWhileInBattle, outcome: "in_battle"}
 	case errors.Is(err, authority.ErrMatchEntryOccupied):
-		return globalWatchVerdict{tip: constants.ErrSpectateWhileQueued, outcome: "queued", msg: "匹配中无法观战"}
+		return globalWatchVerdict{tip: constants.ErrSpectateWhileQueued, outcome: "queued"}
 	case errors.Is(err, authority.ErrSpectatorFormationClosed):
 		return closedWatchVerdict(constants.ErrBattleNotWatchable)
 	case errors.Is(err, authority.ErrSpectatorIntentClosed):
@@ -73,11 +72,11 @@ func globalWatchErrVerdict(err error) globalWatchVerdict {
 		// 被替代时 SpectatorIntent 已给旧意图记下同码原因，首答与旧 request_id 重放得到逐字相同的结论。
 		return closedWatchVerdict(constants.ErrAlreadyWatching)
 	case errors.Is(err, errGlobalSpectatePending):
-		return globalWatchVerdict{tip: constants.ErrInternal, outcome: "pending", msg: "观战原请求尚未确认，请复用原请求重试"}
+		return globalWatchVerdict{tip: constants.ErrInternal, outcome: "pending"}
 	case errors.Is(err, errBattleInstanceUnconfirmed):
-		return globalWatchVerdict{tip: constants.ErrInternal, outcome: "source_unconfirmed", msg: "观战目标暂不可用，请复用原请求重试"}
+		return globalWatchVerdict{tip: constants.ErrInternal, outcome: "source_unconfirmed"}
 	default:
-		return globalWatchVerdict{tip: constants.ErrInternal, outcome: "internal", msg: "观战原请求尚未确认，请稍后重试", fault: true}
+		return globalWatchVerdict{tip: constants.ErrInternal, outcome: "internal", fault: true}
 	}
 }
 
@@ -86,23 +85,23 @@ func globalWatchErrVerdict(err error) globalWatchVerdict {
 func closedWatchVerdict(closeTip uint32) globalWatchVerdict {
 	switch closeTip {
 	case 0:
-		return globalWatchVerdict{tip: constants.ErrBattleNotWatchable, outcome: "closed", msg: "原观战请求已关闭"}
+		return globalWatchVerdict{tip: constants.ErrBattleNotWatchable, outcome: "closed"}
 	case constants.ErrNoWatchableBattle:
-		return globalWatchVerdict{tip: closeTip, outcome: "no_battle", msg: "当前没有可观战的战斗"}
+		return globalWatchVerdict{tip: closeTip, outcome: "no_battle"}
 	case constants.ErrAlreadyWatching:
 		// 被更新的观战请求替代（authority.SpectatorIntent 写入）。
-		return globalWatchVerdict{tip: closeTip, outcome: "already_watching", msg: "已在观战中"}
+		return globalWatchVerdict{tip: closeTip, outcome: "already_watching"}
 	case constants.ErrBattleNotWatchable:
 		// 意图只存客户端 tip：成局已变、准入截止与 battle 的各类拒绝（含房间不存在）同落 16018，
 		// 一律记 not_found，不再细分 rejected（细分须给意图另存关闭类别，见 resumeGlobalSpectator）。
-		return globalWatchVerdict{tip: closeTip, outcome: "not_found", msg: "该战斗当前无法观战"}
+		return globalWatchVerdict{tip: closeTip, outcome: "not_found"}
 	case constants.ErrSpectateFull:
-		return globalWatchVerdict{tip: closeTip, outcome: "full", msg: "观战人数已满"}
+		return globalWatchVerdict{tip: closeTip, outcome: "full"}
 	case constants.ErrSpectateOffline:
-		return globalWatchVerdict{tip: closeTip, outcome: "offline", msg: "观战会话已断开"}
+		return globalWatchVerdict{tip: closeTip, outcome: "offline"}
 	default:
 		// 原因只由本服务写入；不认识的值（如滚动升级中新版本写入的原因）照原码回给客户端，不改判成别的结论。
-		return globalWatchVerdict{tip: closeTip, outcome: "rejected", msg: "该战斗当前无法观战"}
+		return globalWatchVerdict{tip: closeTip, outcome: "rejected"}
 	}
 }
 
@@ -113,7 +112,8 @@ func globalWatchBattle(l *WatchBattleLogic, in *pb.WatchBattleRequest, player ui
 	if err != nil || id == uuid.Nil || id.String() != in.RequestId || (in.PlayerId != 0 && in.PlayerId != player) {
 		// 参数错在任何 SQL 之前拒绝；不是服务端故障，沿用 16004（与缺身份同口径），不打 Error。
 		metrics.ObserveWatchBattle("internal")
-		return &pb.WatchBattleResponse{ErrorMessage: tipErr(constants.ErrInternal, "观战请求参数无效")}, nil
+		l.Infof("global spectate invalid request player=%d request=%s", player, in.RequestId)
+		return &pb.WatchBattleResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	result := l.globalWatch(in, player)
 	verdict := result.verdict
@@ -130,7 +130,7 @@ func globalWatchBattle(l *WatchBattleLogic, in *pb.WatchBattleRequest, player ui
 		resp.SpectatorOperationId = in.RequestId
 	}
 	if verdict.tip != 0 {
-		resp.ErrorMessage = tipErr(verdict.tip, verdict.msg)
+		resp.ErrorMessage = tipErr(verdict.tip)
 	}
 	return resp, nil
 }

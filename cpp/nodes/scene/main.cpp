@@ -52,6 +52,7 @@
 #include "player/system/player_rewarded_ad.h"
 #include "player/system/player_travel_pass.h"
 #include "player/system/player_rename.h"
+#include "player/system/scheme_name_rules.h"
 
 #include <chrono>
 #include <limits>
@@ -105,6 +106,8 @@ namespace
             static void OnLoaded()
             {
                 ConfigSystem::OnConfigLoadSuccessful();
+                // 注入场景节点 UGC 方案名内容安全过滤器（未注入时 ValidateSchemeNameDetailed fail-closed）。
+                schemename::SetNameFilter(schemename::BaselineSyncNameFilter);
                 // 装备掷属性的挂点(docs/design/equipment-attributes.md §4.3):只安装一次,早于第一笔入包流量。
                 PlayerEquipSystem::InstallItemInitializer();
                 ActorActionStateSystem::RegisterExitHook(

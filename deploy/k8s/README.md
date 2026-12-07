@@ -2895,7 +2895,7 @@ scene 通过 gRPC 直接调 go/db,在 TiDB 的 `player_store` 表上提交玩家
 - **失败时的行为**(读代码推断,未实测):
   - `SavePlayer` 回 gRPC 错误就是结果未知:scene 用同样的内容、同一个序号退避重试(0.5s 起,封顶 5s),没有次数上限,进度这期间只在 scene 内存里,日志 `metric=player_store_save_retry`。
     scene 停机时还没落定的玩家,最后一次提交之后的进度会丢,日志 `metric=player_store_shutdown_unsettled` 列出他们。
-  - `LoadAndClaim` 结果未知时最多重试 30 秒,之后进场失败(`metric=player_store_claim_budget_exhausted`)。
+  - `LoadAndClaim` 结果未知,或认领在途时又记下了没确认的存盘序号(带出去的下限没盖住,规格 §3.1),都会重新认领,合计最多 30 秒,之后进场失败(`metric=player_store_claim_budget_exhausted`,ERROR 文案写明这两种原因)。
   - 认领带存盘序号下限(2026-12-05,规格 §3.1,未编译):scene 为这名玩家发出去却没确认提交的存盘(结果未知之后被拒的、没有回音的空行释放),序号随下一次认领带给 go/db,
     go/db 在认领事务里把写权行的序号抬到不低于它,晚到的旧请求不再落库。scene 日志 `metric=player_store_claim_save_seq_floor`(INFO,全进程第一次和此后每 1000 次一条)只作确认,
     平时不出现,一个节点被误判死、玩家成批回来时会连着出现。`metric=player_store_claim_save_seq_floor_ignored`(ERROR,同样节流)说明带了下限而 go/db 没抬(比 scene 旧):

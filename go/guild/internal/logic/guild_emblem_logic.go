@@ -33,7 +33,7 @@ func (l *GuildLogic) UnlockGuildEmblem(ctx context.Context, req *pb.UnlockGuildE
 	}
 	if req.GetClientRequestId() == 0 {
 		return &pb.UnlockGuildEmblemResponse{
-			ErrorMessage: tipErr(uint32(tablepb.CommonError_kInvalidParameter), "client_request_id required"),
+			ErrorMessage: tipErr(uint32(tablepb.CommonError_kInvalidParameter)),
 		}, nil
 	}
 	resp, _, err := withClientRequest(req.GetClientRequestId(),
@@ -80,24 +80,24 @@ func (l *GuildLogic) unlockEmblemOnce(ctx context.Context, eco *EconomyDeps, req
 	price, ok := constants.GuildEmblemPriceDiamond(req.GetEmblemId())
 	if !ok {
 		return &pb.UnlockGuildEmblemResponse{
-			ErrorMessage: tipErr(constants.ErrEmblemInvalid, "invalid guild emblem"),
+			ErrorMessage: tipErr(constants.ErrEmblemInvalid),
 		}, resultNotFound, nil
 	}
 	if req.GetExpectedPriceDiamond() != price {
 		return &pb.UnlockGuildEmblemResponse{
-			ErrorMessage: tipErr(constants.ErrEmblemPriceChanged, "guild emblem price mismatch"),
+			ErrorMessage: tipErr(constants.ErrEmblemPriceChanged),
 			EmblemId:     req.GetEmblemId(),
 			CostDiamond:  price,
 		}, resultOtherReject, nil
 	}
 	if g.LeaderID != playerID {
 		return &pb.UnlockGuildEmblemResponse{
-			ErrorMessage: tipErr(constants.ErrNotLeader, "only leader can unlock guild emblem"),
+			ErrorMessage: tipErr(constants.ErrNotLeader),
 		}, resultRank, nil
 	}
 	if (g.UnlockedEmblemBits & (uint64(1) << (req.GetEmblemId() - 1))) != 0 {
 		return &pb.UnlockGuildEmblemResponse{
-			ErrorMessage: tipErr(constants.ErrEmblemAlreadyUnlocked, "guild emblem already unlocked"),
+			ErrorMessage: tipErr(constants.ErrEmblemAlreadyUnlocked),
 			EmblemId:     req.GetEmblemId(),
 			Guild:        l.guildInfoFor(ctx, g, playerID),
 		}, resultOtherReject, nil
@@ -141,19 +141,19 @@ func (l *GuildLogic) unlockEmblemOnce(ctx context.Context, eco *EconomyDeps, req
 	}
 	if errors.Is(err, data.ErrGuildEmblemAlreadyUnlocked) {
 		return &pb.UnlockGuildEmblemResponse{
-			ErrorMessage: tipErr(constants.ErrEmblemAlreadyUnlocked, "guild emblem already unlocked"),
+			ErrorMessage: tipErr(constants.ErrEmblemAlreadyUnlocked),
 			EmblemId:     req.GetEmblemId(),
 		}, resultOtherReject, nil
 	}
 	if errors.Is(err, data.ErrRankTooLow) {
 		return &pb.UnlockGuildEmblemResponse{
-			ErrorMessage: tipErr(constants.ErrNotLeader, "only leader can unlock guild emblem"),
+			ErrorMessage: tipErr(constants.ErrNotLeader),
 		}, resultRank, nil
 	}
 	if errors.Is(err, data.ErrGuildEmblemUnlockPending) {
 		// 这枚徽记已有一笔买断在途:不再扣第二笔灵石,等那一笔有结局(到账即已解锁,没扣成才能重新买)。
 		return &pb.UnlockGuildEmblemResponse{
-			ErrorMessage: tipErr(constants.ErrAssetPending, "guild emblem unlock already pending"),
+			ErrorMessage: tipErr(constants.ErrAssetPending),
 			EmblemId:     req.GetEmblemId(),
 			CostDiamond:  price,
 		}, resultPendingGuard, nil
@@ -267,7 +267,7 @@ func (l *GuildLogic) EquipGuildEmblem(ctx context.Context, req *pb.EquipGuildEmb
 	}
 	if req.GetEmblemId() > constants.MaxGuildEmblemID {
 		return &pb.EquipGuildEmblemResponse{
-			ErrorMessage: tipErr(constants.ErrEmblemInvalid, "invalid guild emblem"),
+			ErrorMessage: tipErr(constants.ErrEmblemInvalid),
 		}, nil
 	}
 	g, err := l.repo.ResolvePlayerGuild(ctx, who.playerID)
@@ -276,7 +276,7 @@ func (l *GuildLogic) EquipGuildEmblem(ctx context.Context, req *pb.EquipGuildEmb
 	}
 	if g == nil || g.GuildID == 0 {
 		return &pb.EquipGuildEmblemResponse{
-			ErrorMessage: tipErr(constants.ErrNotInGuild, "not in guild"),
+			ErrorMessage: tipErr(constants.ErrNotInGuild),
 		}, nil
 	}
 	guildID := g.GuildID
@@ -285,11 +285,11 @@ func (l *GuildLogic) EquipGuildEmblem(ctx context.Context, req *pb.EquipGuildEmb
 	case err == nil:
 	case errors.Is(err, data.ErrGuildEmblemNotUnlocked):
 		return &pb.EquipGuildEmblemResponse{
-			ErrorMessage: tipErr(constants.ErrEmblemNotUnlocked, "guild emblem not unlocked"),
+			ErrorMessage: tipErr(constants.ErrEmblemNotUnlocked),
 		}, nil
 	case errors.Is(err, data.ErrRankTooLow):
 		return &pb.EquipGuildEmblemResponse{
-			ErrorMessage: tipErr(constants.ErrNotLeader, "only leader can equip guild emblem"),
+			ErrorMessage: tipErr(constants.ErrNotLeader),
 		}, nil
 	default:
 		if tip, mappedErr := l.mapWriteErr(ctx, who.playerID, guildID, guildID, err); mappedErr != nil || tip != nil {

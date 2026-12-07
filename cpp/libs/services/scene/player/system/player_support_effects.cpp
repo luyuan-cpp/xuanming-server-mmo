@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <map>
 #include <vector>
+#include "localization/server_text_ids.h"
 #include "player/system/player_equipment_v1.h"
 #include "player/system/player_skill.h"
 #include "player/system/player_season.h"
@@ -73,7 +74,7 @@ void PlayerSupportEffectSystem::Build(entt::entity player, SupportEffectSummary&
             auto* source = part->add_sources(); source->set_kind(2); source->set_skill_table_id(skillId);
             source->set_effect_kind(modifier == turnbattle::BattleModifier::OutgoingShield ? 2 : 1);
             source->set_name(skill->name()); source->set_raw_bonus_bps(buff->ratio() * 10000);
-            source->set_infinite(buff->infinite_duration() != 0); source->set_reason("同类更强修正优先生效");
+            source->set_infinite(buff->infinite_duration() != 0); source->set_reason(localization::Encode(localization::kServerBattleModifierStrongerOverride));
             (modifier == turnbattle::BattleModifier::OutgoingShield ? shield : healing).Consider(buff->ratio(), index);
         }
     }

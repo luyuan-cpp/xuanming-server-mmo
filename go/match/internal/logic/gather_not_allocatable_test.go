@@ -73,7 +73,7 @@ func TestCreateBattleClassifiesReply(t *testing.T) {
 
 	// 业务拒绝(如 battle 预签票据失败,turn-based §22 D70)。应答里就算带了房间数也不采信。
 	stubCreateBattle(t, func(r *battlepb.CreateBattleRequest) (*battlepb.CreateBattleResponse, error) {
-		return &battlepb.CreateBattleResponse{BattleId: r.BattleId, ErrorMessage: tipErr(uint32(table.CommonError_kServiceUnavailable), "拒绝建房"), RoomCount: 9}, nil
+		return &battlepb.CreateBattleResponse{BattleId: r.BattleId, ErrorMessage: tipErr(uint32(table.CommonError_kServiceUnavailable)), RoomCount: 9}, nil
 	})
 	require.Error(t, createErr())
 

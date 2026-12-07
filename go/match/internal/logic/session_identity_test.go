@@ -26,8 +26,7 @@ const (
 	ownPlayerID    = uint64(31002) // 会话自己绑定的角色
 )
 
-// 各方法「缺少玩家身份」分支回的 tip 参数(tipErr 的第二个实参)。
-var missingIdentityParameters = []string{"缺少玩家身份"}
+	// 无占位符的 tip 不下发 Parameters。
 
 // gate 发出的未绑角色会话头:有会话号、实例号与会话代次,player_id 为 0。
 func unboundSessionCtx() context.Context {
@@ -70,7 +69,7 @@ func TestJoinQueueFromUnboundSessionIsRejected(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, constants.ErrInternal, resp.GetErrorCode())
 	require.Equal(t, constants.ErrInternal, resp.GetErrorMessage().GetId())
-	require.Equal(t, missingIdentityParameters, resp.GetErrorMessage().GetParameters())
+	require.Empty(t, resp.GetErrorMessage().GetParameters())
 }
 
 // 撤销走既有的「无身份」分支:回空成功,不碰任何人的票据(碰了就会对空 Authority 解引用)。
@@ -106,7 +105,7 @@ func TestChallengePlayerFromUnboundSessionIsRejected(t *testing.T) {
 	})
 	require.NoError(t, err)
 	require.Equal(t, constants.ErrInternal, resp.GetErrorMessage().GetId())
-	require.Equal(t, missingIdentityParameters, resp.GetErrorMessage().GetParameters())
+	require.Empty(t, resp.GetErrorMessage().GetParameters())
 }
 
 func TestRespondChallengeFromUnboundSessionIsRejected(t *testing.T) {
@@ -118,7 +117,7 @@ func TestRespondChallengeFromUnboundSessionIsRejected(t *testing.T) {
 	})
 	require.NoError(t, err)
 	require.Equal(t, constants.ErrInternal, resp.GetErrorMessage().GetId())
-	require.Equal(t, missingIdentityParameters, resp.GetErrorMessage().GetParameters())
+	require.Empty(t, resp.GetErrorMessage().GetParameters())
 }
 
 func TestWatchBattleFromUnboundSessionIsRejected(t *testing.T) {
@@ -130,5 +129,5 @@ func TestWatchBattleFromUnboundSessionIsRejected(t *testing.T) {
 	})
 	require.NoError(t, err)
 	require.Equal(t, constants.ErrInternal, resp.GetErrorMessage().GetId())
-	require.Equal(t, missingIdentityParameters, resp.GetErrorMessage().GetParameters())
+	require.Empty(t, resp.GetErrorMessage().GetParameters())
 }

@@ -3,6 +3,7 @@
 #include "system/combat_damage_rules.h"
 #include "system/season_rules.h"
 #include "system/support_effect_rules.h"
+#include "localization/server_text_ids.h"
 #include "system/pet_cultivation_rules.h"
 
 #include <algorithm>
@@ -388,7 +389,7 @@ void TurnBattleEngine::BuildSupportEffects(const BattleActorState& actor, Suppor
             const bool usable = std::any_of(available.begin(), available.end(), [&](int index) {
                 return actor.equipment_effects().artifacts(index).item_id() == source.item_id();
             });
-            if (!usable) source.set_reason("当前次数/回合或角色状态不满足法宝条件，不计常驻总计");
+            if (!usable) source.set_reason(localization::Encode(localization::kServerBattleArtifactCondUnmet));
         }
     }
     // 本局有效已学目录；未学的场景参考不能冒充战斗中可施放的实时预览。

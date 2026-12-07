@@ -311,10 +311,19 @@ TEST_F(PlayerSpiritShopTest, FillInfoListsFinalizedShelfAndDualBalances)
 	EXPECT_EQ(300u, priceOf(103));
 	EXPECT_EQ(60u, priceOf(201));
 	EXPECT_EQ(180u, priceOf(202));
+	EXPECT_EQ(60u, priceOf(205));
+	EXPECT_EQ(300u, priceOf(206));
 	EXPECT_EQ(100u, priceOf(301));
 	EXPECT_EQ(100u, priceOf(302));
 	EXPECT_EQ(120u, priceOf(303));
 	EXPECT_EQ(180u, priceOf(304));
+
+	// 验证 205（60 真实灵石 -> 60 枚绑定天工淬灵符 3421）正常购买且严格绑定。
+	::BuySpiritShopGoodsResponse talismanResp;
+	ASSERT_EQ(kSuccess, PlayerSpiritShopSystem::Buy(player, BuildBuyRequestFromShelf(205, 1, 2051), kNowMs, talismanResp));
+	EXPECT_EQ(940u, CurrencySystem::GetBalance(player, kCurrencyDiamond));
+	EXPECT_EQ(60u, Inventory(player).GetTotalItemCount(3421));
+	EXPECT_EQ(0u, BagService::RemovableTradableCount(player, Inventory(player), 3421));
 }
 
 TEST_F(PlayerSpiritShopTest, SharedStarterPackComboCapAt300AndStrictBoundStacks)

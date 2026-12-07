@@ -50,13 +50,13 @@ constexpr uint32_t MaximumSourceBps(uint32_t effect) {
     }
 }
 
-// 控辅强化公平受益后的战斗快照硬顶：治疗/护盾（effect 5/6）在 +11 按 50% 强化份额放大至 3584 bps，
-// 障碍命中（effect 11）按 25% 强化份额放大至 1696 bps（且受 AilmentChance 85%/95% 终值硬顶约束）；
+// 控辅强化公平受益后的战斗快照硬顶：治疗/护盾（effect 5/6）在 +15 按 50% 强化份额放大至 3600 bps，
+// 障碍命中（effect 11）按 25% 强化份额放大至 1700 bps（且受 AilmentChance 85%/95% 终值硬顶约束）；
 // 速度（effect 4）与其余通道严格保持表上限不变。
 constexpr uint32_t MaximumEffectiveSourceBps(uint32_t effect) {
     switch (effect) {
-    case 5: case 6: return 3584;
-    case 11: return 1696;
+    case 5: case 6: return 3600;
+    case 11: return 1700;
     default: return MaximumSourceBps(effect);
     }
 }

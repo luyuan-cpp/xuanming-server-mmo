@@ -11,6 +11,7 @@
 
 #include "battle/system/player_battle.h"
 #include "engine/core/type_define/player_guid_comp.h"
+#include "localization/server_text_ids.h"
 #include "modules/bag/bag_service.h"
 #include "modules/bag/comp/player_bags_comp.h"
 #include "modules/currency/constants/currency.h"
@@ -850,7 +851,7 @@ uint32_t PlayerTravelPassSystem::GetState(entt::entity player, uint64_t nowMs, u
 	if (!SelectTargetSeason(*comp, nowMs, requestedPassId, season, tiers))
 	{
 		out.set_available(false);
-		out.set_unavailable_reason("游历手记暂未开放");
+		out.set_unavailable_reason(localization::Encode(localization::kServerTravelPassUnavailable));
 		out.set_pass_revision(comp->pass_revision());
 		out.set_diamond_balance(CurrencySystem::GetBalance(player, kCurrencyDiamond));
 		out.set_bind_diamond_balance(CurrencySystem::GetBalance(player, kCurrencyBindDiamond));
@@ -1580,15 +1581,19 @@ void PlayerTravelPassSystem::AppendActivityCatalogEntries(entt::entity player, u
 			}
 			if (claimableTotal > 0)
 			{
-				entry->set_description("有 " + std::to_string(claimableTotal) + " 档游历好礼待领取 · 免费轨可领，典藏轨可先玩满再补票");
+				const std::string claimableStr = std::to_string(claimableTotal);
+				entry->set_description(localization::Encode(
+					localization::kServerTravelPassCatalogClaimableFmt, {claimableStr}));
 			}
 			else if (snap.premium_unlocked())
 			{
-				entry->set_description("典藏手记已解锁（永不过期）· 正常打试炼/会武自动涨游历印，无每日打卡");
+				entry->set_description(localization::Encode(localization::kServerTravelPassCatalogPremiumDesc));
 			}
 			else
 			{
-				entry->set_description("无每日打卡、正常战斗自动涨点；免费领定星保底符，满点后可自愿 180 灵石领典藏外观");
+				const std::string priceStr = std::to_string(snap.premium_price() > 0 ? snap.premium_price() : 180u);
+				entry->set_description(localization::Encode(
+					localization::kServerTravelPassCatalogFreeDescFmt, {priceStr}));
 			}
 			entry->set_icon_key(snap.icon_key());
 			entry->set_status(PLAYER_ACTIVITY_OPEN);
@@ -1603,7 +1608,7 @@ void PlayerTravelPassSystem::AppendActivityCatalogEntries(entt::entity player, u
 			entry->set_completion_count_known(true);
 			entry->set_completed_count(snap.progress_points());
 			entry->set_completion_limit(snap.max_points());
-			entry->set_completion_period("整期累计 · 无日清");
+			entry->set_completion_period(localization::Encode(localization::kServerTravelPassPeriodCumulative));
 			// 仅当有免费或已解锁典藏可立即领取时亮红点；绝不为未购典藏刷焦虑红点。
 			entry->set_has_claimable_reward(claimableTotal > 0);
 
@@ -1621,7 +1626,7 @@ void PlayerTravelPassSystem::AppendActivityCatalogEntries(entt::entity player, u
 				r->set_count(itemId == 3402u ? 2u : 1u);
 				r->set_name(itemRow->name());
 				r->set_icon_key(itemRow->icon_key());
-				r->set_binding_description("绑定仅自用");
+				r->set_binding_description(localization::Encode(localization::kServerItemBindingSelfOnly));
 			}
 		}
 	}
@@ -1651,14 +1656,16 @@ void PlayerTravelPassSystem::AppendActivityCatalogEntries(entt::entity player, u
 		{
 			auto *entry = out.add_activities();
 			entry->set_activity_id(travel_pass_rules::kActivityIdAppearanceShowcase);
-			entry->set_name("留灯风物 · 免费试穿");
+			entry->set_name(localization::Encode(localization::kServerShowcaseAppearanceName));
 			if (trialAvailableCount > 0)
 			{
-				entry->set_description("还有 " + std::to_string(trialAvailableCount) + " 位角色可免费试穿 1 小时，阅读人物志并随时自由切换（0 数值加成）");
+				const std::string trialCountStr = std::to_string(trialAvailableCount);
+				entry->set_description(localization::Encode(
+					localization::kServerShowcaseAppearanceTrialDescFmt, {trialCountStr}));
 			}
 			else
 			{
-				entry->set_description("永久收藏衣柜与人物志合篇 · 已拥有形象随时免费切换，0 战力加成");
+				entry->set_description(localization::Encode(localization::kServerShowcaseAppearanceOwnedDesc));
 			}
 			entry->set_icon_key("UI/Ugui/TravelPassV1/showcase_appearance_icon");
 			entry->set_status(PLAYER_ACTIVITY_OPEN);
@@ -1671,7 +1678,7 @@ void PlayerTravelPassSystem::AppendActivityCatalogEntries(entt::entity player, u
 			entry->set_completion_count_known(true);
 			entry->set_completed_count(ownedCount);
 			entry->set_completion_limit(totalCount);
-			entry->set_completion_period("常驻体验 · 零强迫");
+			entry->set_completion_period(localization::Encode(localization::kServerShowcaseAppearancePeriod));
 			entry->set_has_claimable_reward(false);
 		}
 	}
@@ -1696,8 +1703,8 @@ void PlayerTravelPassSystem::AppendActivityCatalogEntries(entt::entity player, u
 			}
 			auto *entry = out.add_activities();
 			entry->set_activity_id(travel_pass_rules::kActivityIdSpiritShopShowcase);
-			entry->set_name("灵石百宝阁 · 轻便利");
-			entry->set_description("明码标价 6–30 元绑定提速包、定星保底符、角色形象卡与轻享卡，0 战力上限加成");
+			entry->set_name(localization::Encode(localization::kServerShowcaseSpiritShopName));
+			entry->set_description(localization::Encode(localization::kServerShowcaseSpiritShopDesc));
 			entry->set_icon_key("UI/Ugui/TravelPassV1/showcase_spirit_shop_icon");
 			entry->set_status(PLAYER_ACTIVITY_OPEN);
 			entry->set_can_participate(true);
@@ -1709,7 +1716,7 @@ void PlayerTravelPassSystem::AppendActivityCatalogEntries(entt::entity player, u
 			entry->set_completion_count_known(starterLimit > 0);
 			entry->set_completed_count(starterLimit > starterRemaining ? starterLimit - starterRemaining : 0u);
 			entry->set_completion_limit(starterLimit);
-			entry->set_completion_period("终身限额 · 按需自愿");
+			entry->set_completion_period(localization::Encode(localization::kServerShowcaseSpiritShopPeriod));
 			entry->set_has_claimable_reward(false);
 		}
 	}

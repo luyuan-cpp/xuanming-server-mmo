@@ -110,10 +110,12 @@ protected:
         });
         return total;
     }
-    ClaimEquipmentMaterialRewardRequest Request(uint32_t crafting, uint32_t stone, uint64_t key = 4001) {
+    ClaimEquipmentMaterialRewardRequest Request(uint32_t crafting, uint32_t stone, uint64_t key = 4001,
+                                                uint32_t talisman = 0) {
         ClaimEquipmentMaterialRewardRequest request;
         request.set_client_request_id(key); request.set_expected_revision(Ledger().material_reward().revision());
         request.set_crafting_material_count(crafting); request.set_enhancement_stone_count(stone);
+        request.set_refine_talisman_count(talisman);
         return request;
     }
     ClaimEquipmentMaterialRewardResponse Claim(const ClaimEquipmentMaterialRewardRequest& request) {
@@ -146,7 +148,8 @@ TEST_F(EquipmentMaterialRewardTest, QueryDoesNotCreateDailyAllowanceOrMutateLedg
     EXPECT_TRUE(response.snapshot().available()); EXPECT_FALSE(response.snapshot().can_claim());
     EXPECT_EQ(0u, response.snapshot().available_units()); EXPECT_EQ(0u, response.snapshot().batch_units());
     EXPECT_EQ(20u, response.snapshot().daily_limit()); EXPECT_EQ(3001u, response.snapshot().crafting_material().config_id());
-    EXPECT_EQ(3002u, response.snapshot().enhancement_stone().config_id()); EXPECT_EQ(before, Assets());
+    EXPECT_EQ(3002u, response.snapshot().enhancement_stone().config_id());
+    EXPECT_EQ(3421u, response.snapshot().refine_talisman().config_id()); EXPECT_EQ(before, Assets());
     EXPECT_EQ(ClaimEquipmentMaterialRewardResponse::REJECTED, Claim(Request(20, 0)).outcome());
     EXPECT_EQ(before, Assets());
 }
@@ -619,5 +622,62 @@ TEST_F(EquipmentMaterialRewardTest, Stage2RolloverPoolAccumulatesUpToFourWeeks60
     EXPECT_EQ(0u, extra.totalUnitsAdded);
     Credit(++bid, kNow + 7 * kDay, match::MATCH_MODE_PVE_SOLO, 1, &rb);
     EXPECT_EQ(0u, rb.totalUnitsAdded);
+}
+
+TEST_F(EquipmentMaterialRewardTest, Stage1RejectsRefineTalismanAndStage2SupportsThreeWaySplitWithAlwaysBound3421) {
+    // 阶段一（lifetime_earned < 660）：仅能选 3001/3002，传 refine_talisman_count > 0 必须拒绝且零改动。
+    Credit(2001, kNow, match::MATCH_MODE_PVE_SOLO, 1);
+    Credit(2002, kNow, match::MATCH_MODE_PVE_SOLO, 1);
+    const auto beforeStage1 = Assets();
+    const auto stage1Rejected = Claim(Request(0, 6, 7001, 14));
+    EXPECT_EQ(ClaimEquipmentMaterialRewardResponse::REJECTED, stage1Rejected.outcome());
+    EXPECT_EQ(kInvalidParameter, stage1Rejected.error_message().id());
+    EXPECT_EQ(beforeStage1, Assets());
+
+    // 推满第一阶段 660 份，使可用池为 60 份且保留 4 份可交易额。
+    uint64_t bid = 2010;
+    while (Ledger().material_reward().lifetime_earned() < 660) {
+        Credit(++bid, kNow, match::MATCH_MODE_PVE_TEAM, 2);
+    }
+    Ledger().mutable_material_reward()->set_available_units(60);
+    Ledger().mutable_material_reward()->set_available_tradable_units(4);
+    ASSERT_TRUE(client_request_ledger::Validate(Ledger()).empty());
+
+    // 1) 阶段二按 3:7 推荐配比领取（0 打造 + 6 强化石 + 14 天工淬灵符）：
+    //    4 份可交易全部分给 3002，余 2 份绑定 3002；14 份 3421 强制永久绑定；剩余可用 40、可交易 0。
+    const auto req1 = Request(0, 6, 7002, 14);
+    const auto resp1 = Claim(req1);
+    ASSERT_EQ(ClaimEquipmentMaterialRewardResponse::APPLIED, resp1.outcome());
+    EXPECT_EQ(4u, CountByBound(3002, false));
+    EXPECT_EQ(2u, CountByBound(3002, true));
+    EXPECT_EQ(0u, CountByBound(3421, false));
+    EXPECT_EQ(14u, CountByBound(3421, true));
+    EXPECT_EQ(40u, Ledger().material_reward().available_units());
+    EXPECT_EQ(0u, Ledger().material_reward().available_tradable_units());
+    EXPECT_TRUE(client_request_ledger::Validate(Ledger()).empty());
+
+    // 幂等重放同一笔请求不重发道具。
+    const auto replay1 = Claim(req1);
+    ASSERT_EQ(ClaimEquipmentMaterialRewardResponse::APPLIED, replay1.outcome());
+    EXPECT_TRUE(replay1.replayed());
+    EXPECT_EQ(14u, CountByBound(3421, true));
+
+    // 2) 当仍有 2 份可交易额且玩家纯领 20 份绑定 3421：
+    //    还有 20 份余量时保留这 2 份可交易额；最后 20 份全领 3421 时可交易额夹紧到 0 保持账本不变量。
+    Ledger().mutable_material_reward()->set_available_tradable_units(2);
+    const auto resp2 = Claim(Request(0, 0, 7003, 20));
+    ASSERT_EQ(ClaimEquipmentMaterialRewardResponse::APPLIED, resp2.outcome());
+    EXPECT_EQ(20u, Ledger().material_reward().available_units());
+    EXPECT_EQ(2u, Ledger().material_reward().available_tradable_units());
+    EXPECT_EQ(0u, CountByBound(3421, false));
+    EXPECT_EQ(34u, CountByBound(3421, true));
+    EXPECT_TRUE(client_request_ledger::Validate(Ledger()).empty());
+
+    const auto resp3 = Claim(Request(0, 0, 7004, 20));
+    ASSERT_EQ(ClaimEquipmentMaterialRewardResponse::APPLIED, resp3.outcome());
+    EXPECT_EQ(0u, Ledger().material_reward().available_units());
+    EXPECT_EQ(0u, Ledger().material_reward().available_tradable_units());
+    EXPECT_EQ(54u, CountByBound(3421, true));
+    EXPECT_TRUE(client_request_ledger::Validate(Ledger()).empty());
 }
 }

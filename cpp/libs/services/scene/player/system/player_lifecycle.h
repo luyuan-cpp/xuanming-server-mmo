@@ -1544,8 +1544,8 @@ public:
 	static constexpr uint32_t kSmErrPlacementSessionSuperseded = 25;
 
 	// scene_manager 以 smErrorCode 拒绝了一条 EnterScene 时,这次拒绝是否**一定**发生在该请求的任何落点写之前。
-	// 唯一用途:疏散 / 排空改派被拒、之后又连续读不到 Redis 时,决定能不能不经核实就踢(relocate_confirm::ShouldKickUnverified
-	// 的 rejectedBeforeAnyPlacementWrite 入参)。读得到 Redis 时踢不踢只看读数,与本函数无关。
+	// 只经 SmReplyProvesNoPlacementWrite 使用(与应答里 scene_manager 自己的声明一起判),不单独当凭据:单凭码推断出处要靠
+	// 人工维护,scene_manager 以后在落点写之后也回一个白名单里的码时这里不会知道(scene-enter-chain-residuals.md §15)。
 	// 判据:该码在 go/scene_manager/internal/logic/enterscenelogic.go(含 home_zone.go)里的**每一个**出处都早于本请求的
 	//   落点写(铸造 owner_epoch / CAS 写 location)。同节点的 owner_epoch 补种只是把丢失的键按 location 记的值 SETNX 回去,
 	//   不改变玩家在哪,不算落点写。18 的两个出处都满足:换手门只读;落点 Lua 发现标记已不是预检那一份时什么都不改。
@@ -1578,14 +1578,26 @@ public:
 		}
 	}
 
+	// 一条被认领的改派拒绝应答能否证明:拒绝发生在本请求任何落点写与路由推送之前。两条都要:
+	//   1. scene_manager 在应答里明说了(EnterSceneResponse.rejected_before_placement_or_route,按本次执行的路径置位,
+	//      不按码推断)—— 以后有人在落点写之后也回一个白名单里的码,声明照样是 false,不会盲踢;
+	//   2. 拒绝码在上面核过出处的白名单里 —— 声明只管"本次执行",白名单里的码另外核过(19 / 7 / 3 这类不收)。
+	// 旧版 scene_manager 不填 1,一律 false:读不到 Redis 时不盲踢、托管改派不重发,只伤活性(结清为 gave_up_unverified)。
+	// 用途:relocate_confirm::ShouldKickUnverified 的 rejectedBeforeAnyPlacementWrite 入参,以及下面的托管重发判定。
+	// 读得到 Redis 时踢不踢只看读数,与本函数无关。
+	static constexpr bool SmReplyProvesNoPlacementWrite(uint32_t smErrorCode, bool replyRejectedBeforePlacementOrRoute)
+	{
+		return replyRejectedBeforePlacementOrRoute && SmRejectedBeforeAnyPlacementWrite(smErrorCode);
+	}
+
 	// 离线托管角色的改派被 scene_manager 拒绝之后,隔一会儿把同一条请求再发一次有没有可能成功(relocate_confirm::ShouldResendHosted
-	// 的 rejectionRetryable 入参,docs/design/player-connection-lost-hold.md §4.3)。只认两条都成立的码:
-	//   1. SmRejectedBeforeAnyPlacementWrite 为真 —— 拒绝发生在任何落点写之前,重发不会和上一次的写叠在一起;
+	// 的 rejectionRetryable 入参,docs/design/player-connection-lost-hold.md §4.3)。两条都要成立:
+	//   1. SmReplyProvesNoPlacementWrite 为真 —— 应答证明拒绝发生在任何落点写之前,重发不会和上一次的写叠在一起;
 	//   2. 拒因会自己消失 —— 没有去处(1:排空中节点多、频道还没迁好)、目标节点实例号还没同步进本副本的镜像(4)、Redis 抖动(8)、
 	//      再入屏障还没过(17)、归属 zone 查询不可用(20)。
 	// 排除:5(请求形状不对 / 跨 zone,重发一样被拒)、18(换手门不认这份标记:重发也拿同一份)、25(落点会话身份已被更新的登录取代:
 	// 玩家已经回来了,不该替旧身份重发)。拿不准的码不要加:多加只是白白多问一次,漏加只是早一点结清。
-	static constexpr bool SmRejectionRetryableForHostedRelocate(uint32_t smErrorCode)
+	static constexpr bool SmRejectionRetryableForHostedRelocate(uint32_t smErrorCode, bool replyRejectedBeforePlacementOrRoute)
 	{
 		switch (smErrorCode)
 		{
@@ -1594,7 +1606,7 @@ public:
 		case kSmErrRedis:
 		case kSmErrSceneReentryBarrier:
 		case kSmErrHomeZoneUnavailable:
-			return SmRejectedBeforeAnyPlacementWrite(smErrorCode);
+			return SmReplyProvesNoPlacementWrite(smErrorCode, replyRejectedBeforePlacementOrRoute);
 		default:
 			return false;
 		}

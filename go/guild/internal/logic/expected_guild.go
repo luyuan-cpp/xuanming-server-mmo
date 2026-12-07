@@ -129,7 +129,7 @@ func (l *GuildLogic) rejectExpectedGuild(ctx context.Context, playerID, expected
 	// 记 Info 不记 Error:晚到的旧请求被拦下正是栅栏在起作用,不是故障。
 	logx.WithContext(ctx).Infof("[guild] %s refused: player %d is no longer in expected guild %d (%v)",
 		method, playerID, expected, cause)
-	return tipErr(constants.ErrNotInGuild, "not a member of the expected guild")
+	return tipErr(constants.ErrNotInGuild)
 }
 
 // rejectExpectedGuildWithView 是回包有 guild 字段的三个方法(任免 / 踢人 / 转让)用的答复:rejectExpectedGuild 之后

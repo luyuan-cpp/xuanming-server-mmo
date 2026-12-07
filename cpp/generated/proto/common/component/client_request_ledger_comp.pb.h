@@ -700,6 +700,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ClientRequestRecord final : public 
     kPetSquadSpentDiamondFieldNumber = 54,
     kBuildBookmarkSpentDiamondFieldNumber = 56,
     kBuildBookmarkNewCapacityFieldNumber = 55,
+    kRefineTalismanCountFieldNumber = 57,
   };
   // bytes fingerprint = 3;
   void clear_fingerprint() ;
@@ -1246,11 +1247,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ClientRequestRecord final : public 
   void _internal_set_build_bookmark_new_capacity(::uint32_t value);
 
   public:
+  // uint32 refine_talisman_count = 57;
+  void clear_refine_talisman_count() ;
+  [[nodiscard]] ::uint32_t refine_talisman_count() const;
+  void set_refine_talisman_count(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_refine_talisman_count() const;
+  void _internal_set_refine_talisman_count(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:ClientRequestRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 54,
+      ::google::protobuf::internal::TcParseTable<5, 55,
                           0, 0,
                           9>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -1333,6 +1344,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ClientRequestRecord final : public 
     ::uint64_t pet_squad_spent_diamond_;
     ::uint64_t build_bookmark_spent_diamond_;
     ::uint32_t build_bookmark_new_capacity_;
+    ::uint32_t refine_talisman_count_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -3543,6 +3555,30 @@ inline ::uint64_t ClientRequestRecord::_internal_build_bookmark_spent_diamond() 
 inline void ClientRequestRecord::_internal_set_build_bookmark_spent_diamond(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.build_bookmark_spent_diamond_ = value;
+}
+
+// uint32 refine_talisman_count = 57;
+inline void ClientRequestRecord::clear_refine_talisman_count() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.refine_talisman_count_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x00400000U);
+}
+inline ::uint32_t ClientRequestRecord::refine_talisman_count() const {
+  // @@protoc_insertion_point(field_get:ClientRequestRecord.refine_talisman_count)
+  return _internal_refine_talisman_count();
+}
+inline void ClientRequestRecord::set_refine_talisman_count(::uint32_t value) {
+  _internal_set_refine_talisman_count(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00400000U);
+  // @@protoc_insertion_point(field_set:ClientRequestRecord.refine_talisman_count)
+}
+inline ::uint32_t ClientRequestRecord::_internal_refine_talisman_count() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.refine_talisman_count_;
+}
+inline void ClientRequestRecord::_internal_set_refine_talisman_count(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.refine_talisman_count_ = value;
 }
 
 // -------------------------------------------------------------------

@@ -1285,7 +1285,7 @@ func TestClientRequestReplayBindsOriginalGuild(t *testing.T) {
 // 第 1 道查询失败照样放行到 once(写入路径有事务里的第 2 道兜底)。
 func TestWithClientRequestLookupFailure(t *testing.T) {
 	lookupErr := errors.New("read guild_client_request: i/o timeout")
-	rejection := &pb.DonateToGuildResponse{ErrorMessage: tipErr(constants.ErrNotInGuild, "guild changed")}
+	rejection := &pb.DonateToGuildResponse{ErrorMessage: tipErr(constants.ErrNotInGuild)}
 	written := &pb.DonateToGuildResponse{Donation: &pb.GuildDonationView{OpId: 9}}
 	first := &pb.DonateToGuildResponse{Donation: &pb.GuildDonationView{OpId: 7}}
 	wrote := func(resp *pb.DonateToGuildResponse) bool { return resp.GetDonation() != nil }

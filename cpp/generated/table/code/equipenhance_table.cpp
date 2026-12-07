@@ -51,6 +51,7 @@ bool EquipEnhanceTableManager::ParseSnapshotFromDir(
         snap->idMap.emplace(row_data.id(), &row_data);
         snap->materialIdIndex[row_data.material_id()].push_back(&row_data);
         snap->profileIdIndex[row_data.profile_id()].push_back(&row_data);
+        snap->extraMaterialIdIndex[row_data.extra_material_id()].push_back(&row_data);
     }
 
     out = std::move(snap);

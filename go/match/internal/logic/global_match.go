@@ -45,7 +45,7 @@ func globalJoin(l *JoinQueueLogic, in *pb.JoinQueueRequest, required uint32) (*p
 	d, _ := ctxkeys.GetSessionDetails(l.ctx)
 	binding := authority.SessionBinding(l.ctx, d)
 	if binding == "" || in.RequestId == "" || len(in.RequestId) > 64 || in.NetworkPlanId == "" {
-		return &pb.JoinQueueResponse{ErrorCode: constants.ErrProbeRequired, ErrorMessage: tipErr(constants.ErrProbeRequired, "请完成地域延迟探测后重试")}, nil
+		return &pb.JoinQueueResponse{ErrorCode: constants.ErrProbeRequired, ErrorMessage: tipErr(constants.ErrProbeRequired)}, nil
 	}
 	if in.GetIsWuxingTower() || in.GetTrialVowMask() != 0 {
 		reqHigh := binary.BigEndian.Uint64(parsed[:8])
@@ -53,7 +53,7 @@ func globalJoin(l *JoinQueueLogic, in *pb.JoinQueueRequest, required uint32) (*p
 		key := &pb.MatchDirectIntentRecord{Kind: 1, OwnerId: d.PlayerId, RequestHigh: reqHigh, RequestLow: reqLow}
 		payload, merr := proto.MarshalOptions{Deterministic: true}.Marshal(in)
 		if merr != nil {
-			return &pb.JoinQueueResponse{ErrorCode: constants.ErrInternal, ErrorMessage: tipErr(constants.ErrInternal, "试炼开战编码失败")}, nil
+			return &pb.JoinQueueResponse{ErrorCode: constants.ErrInternal, ErrorMessage: tipErr(constants.ErrInternal)}, nil
 		}
 		directMode := in.Mode
 		if in.GetIsWuxingTower() {
@@ -64,7 +64,7 @@ func globalJoin(l *JoinQueueLogic, in *pb.JoinQueueRequest, required uint32) (*p
 			trialVowMask:  in.GetTrialVowMask(),
 		})
 		if derr != nil {
-			return joinRejection(derr, "试炼开战暂不可用"), nil
+			return joinRejection(derr, "trial_direct"), nil
 		}
 		if f != nil && f.State < 4 {
 			launchGlobalFormation(l.svcCtx, f)
@@ -79,13 +79,15 @@ func globalJoin(l *JoinQueueLogic, in *pb.JoinQueueRequest, required uint32) (*p
 
 	home, e := l.svcCtx.Authority.PlayerHomeZone(l.ctx, d.PlayerId)
 	if e != nil {
-		return &pb.JoinQueueResponse{ErrorCode: constants.ErrInternal, ErrorMessage: tipErr(constants.ErrInternal, "角色归属暂不可用")}, nil
+		l.Errorf("[match] PlayerHomeZone failed player=%d: %v", d.PlayerId, e)
+		return &pb.JoinQueueResponse{ErrorCode: constants.ErrInternal, ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	var rating float64
 	if isRatedMode(in.Mode) {
 		// 读本模式的评分轨道:与写进票的 mode、成局后 CreateBattleRequest.match_mode、结算时结果的 match_mode 是同一个值。
 		if rating, e = loadRating(l.svcCtx, in.Mode, d.PlayerId); e != nil {
-			return &pb.JoinQueueResponse{ErrorCode: constants.ErrInternal, ErrorMessage: tipErr(constants.ErrInternal, "评分暂不可用")}, nil
+			l.Errorf("[match] loadRating failed player=%d mode=%s: %v", d.PlayerId, in.Mode, e)
+			return &pb.JoinQueueResponse{ErrorCode: constants.ErrInternal, ErrorMessage: tipErr(constants.ErrInternal)}, nil
 		}
 	}
 
@@ -95,7 +97,7 @@ func globalJoin(l *JoinQueueLogic, in *pb.JoinQueueRequest, required uint32) (*p
 		if in.BattleConfigId == l.svcCtx.ActiveRanked().BattleConfigId() || in.GetCharacterPresetId() != 0 || in.GetPetPresetId() != 0 || in.GetRankedRuleVersion() != 0 {
 			rankedRaw, rErr := l.svcCtx.Authority.ResolveSoloRankedContext(l.ctx, d.PlayerId, in.GetCharacterPresetId(), in.GetPetPresetId(), in.GetRankedRuleVersion(), t.TeamSize)
 			if rErr != nil {
-				return joinRejection(rErr, "排位赛季状态不可用"), nil
+				return joinRejection(rErr, "ranked_context"), nil
 			}
 			t.RankedContext = rankedRaw
 		}
@@ -106,30 +108,31 @@ func globalJoin(l *JoinQueueLogic, in *pb.JoinQueueRequest, required uint32) (*p
 			(in.GetCharacterPresetId() != 0 || in.GetPetPresetId() != 0)) {
 		presetRaw, rErr := l.svcCtx.Authority.ResolveFreePresetContext(l.ctx, d.PlayerId, in.GetCharacterPresetId(), in.GetPetPresetId(), in.GetRankedRuleVersion(), t.TeamSize)
 		if rErr != nil {
-			return joinRejection(rErr, "轮换娱乐预设不可用"), nil
+			return joinRejection(rErr, "free_preset_context"), nil
 		}
 		t.RankedContext = presetRaw
 	}
 	prepared, exit, pending, e := l.svcCtx.Authority.PrepareJoin(l.ctx, t, in, binding)
 	if e != nil {
-		return joinRejection(e, "匹配原意图暂不可用"), nil
+		return joinRejection(e, "prepare_join"), nil
 	}
 	if prepared.RequestId != in.RequestId {
-		return &pb.JoinQueueResponse{QueueTicket: prepared.Ticket, ErrorCode: constants.ErrAlreadyQueued, ErrorMessage: tipErr(constants.ErrAlreadyQueued, "已在匹配队列中")}, nil
+		return &pb.JoinQueueResponse{QueueTicket: prepared.Ticket, ErrorCode: constants.ErrAlreadyQueued, ErrorMessage: tipErr(constants.ErrAlreadyQueued)}, nil
 	}
 	if pending && exit != nil {
 		if e = closeCapturedSpectatorExit(l.ctx, l.svcCtx, exit); e != nil {
-			return &pb.JoinQueueResponse{ErrorCode: constants.ErrInternal, ErrorMessage: tipErr(constants.ErrInternal, "原观战退出尚待确认，请复用原请求重试")}, nil
+			l.Infof("[match] closeCapturedSpectatorExit pending player=%d: %v", d.PlayerId, e)
+			return &pb.JoinQueueResponse{ErrorCode: constants.ErrInternal, ErrorMessage: tipErr(constants.ErrInternal)}, nil
 		}
 	}
 	t = prepared
 	old, created, e := l.svcCtx.Authority.Join(l.ctx, t, in.NetworkPlanId, binding)
 	if e != nil {
-		return joinRejection(e, "匹配权威暂不可用"), nil
+		return joinRejection(e, "authority_join"), nil
 	}
 	metrics.ObserveGlobalFlow("join", "accepted")
 	if !created && old.RequestId != in.RequestId {
-		return &pb.JoinQueueResponse{QueueTicket: old.Ticket, ErrorCode: constants.ErrAlreadyQueued, ErrorMessage: tipErr(constants.ErrAlreadyQueued, "已在匹配队列中")}, nil
+		return &pb.JoinQueueResponse{QueueTicket: old.Ticket, ErrorCode: constants.ErrAlreadyQueued, ErrorMessage: tipErr(constants.ErrAlreadyQueued)}, nil
 	}
 	if created && old.State == 1 && old.TeamSize == 1 && old.Mode != uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM) {
 		claimImmediately(l.ctx, l.svcCtx, old)
@@ -138,20 +141,21 @@ func globalJoin(l *JoinQueueLogic, in *pb.JoinQueueRequest, required uint32) (*p
 }
 
 // joinRejection 把入队失败映射成客户端可区分的提示：探测问题让客户端重新探测，其余按服务端故障处理。
-func joinRejection(err error, fallback string) *pb.JoinQueueResponse {
+func joinRejection(err error, stage string) *pb.JoinQueueResponse {
 	switch {
 	case errors.Is(err, authority.ErrProbeRequired):
-		return &pb.JoinQueueResponse{ErrorCode: constants.ErrProbeRequired, ErrorMessage: tipErr(constants.ErrProbeRequired, "请完成地域延迟探测后重试")}
+		return &pb.JoinQueueResponse{ErrorCode: constants.ErrProbeRequired, ErrorMessage: tipErr(constants.ErrProbeRequired)}
 	case errors.Is(err, authority.ErrNoRegionWithinLatency):
-		return &pb.JoinQueueResponse{ErrorCode: constants.ErrNoRegionWithinLatency, ErrorMessage: tipErr(constants.ErrNoRegionWithinLatency, "附近没有延迟合适的服务器")}
+		return &pb.JoinQueueResponse{ErrorCode: constants.ErrNoRegionWithinLatency, ErrorMessage: tipErr(constants.ErrNoRegionWithinLatency)}
 	case errors.Is(err, authority.ErrRankedSeasonSettling):
-		return &pb.JoinQueueResponse{ErrorCode: constants.ErrRankedSeasonSettling, ErrorMessage: tipErr(constants.ErrRankedSeasonSettling, "上季结算中，暂无法报名论剑")}
+		return &pb.JoinQueueResponse{ErrorCode: constants.ErrRankedSeasonSettling, ErrorMessage: tipErr(constants.ErrRankedSeasonSettling)}
 	case errors.Is(err, authority.ErrRankedRuleVersionMismatch):
-		return &pb.JoinQueueResponse{ErrorCode: constants.ErrRankedRuleVersionMismatch, ErrorMessage: tipErr(constants.ErrRankedRuleVersionMismatch, "论剑规则版本已更新，请刷新大厅")}
+		return &pb.JoinQueueResponse{ErrorCode: constants.ErrRankedRuleVersionMismatch, ErrorMessage: tipErr(constants.ErrRankedRuleVersionMismatch)}
 	case errors.Is(err, authority.ErrRankedPresetInvalid):
-		return &pb.JoinQueueResponse{ErrorCode: constants.ErrRankedPresetInvalid, ErrorMessage: tipErr(constants.ErrRankedPresetInvalid, "论剑预设搭配无效")}
+		return &pb.JoinQueueResponse{ErrorCode: constants.ErrRankedPresetInvalid, ErrorMessage: tipErr(constants.ErrRankedPresetInvalid)}
 	default:
-		return &pb.JoinQueueResponse{ErrorCode: constants.ErrInternal, ErrorMessage: tipErr(constants.ErrInternal, fallback)}
+		logx.Errorf("[match] global join failed stage=%s: %v", stage, err)
+		return &pb.JoinQueueResponse{ErrorCode: constants.ErrInternal, ErrorMessage: tipErr(constants.ErrInternal)}
 	}
 }
 
@@ -617,14 +621,14 @@ func globalRequestBattleTicket(ctx context.Context, s *svc.ServiceContext, pid, 
 	}
 	f, e := s.Authority.Formation(ctx, id)
 	if errors.Is(e, sql.ErrNoRows) {
-		return &battlepb.RequestBattleTicketResponse{ErrorMessage: tipErr(uint32(table.CommonError_kInvalidParameter), "该战斗不存在或已结束")}, nil
+		return &battlepb.RequestBattleTicketResponse{ErrorMessage: tipErr(uint32(table.CommonError_kInvalidParameter))}, nil
 	}
 	if e != nil {
 		return nil, e
 	}
 	// battle 自己验证参战者和已登记观众，SQL 落点不依赖 Redis 展示索引。
 	if f.State == 5 {
-		return &battlepb.RequestBattleTicketResponse{ErrorMessage: tipErr(uint32(table.CommonError_kInvalidParameter), "该战斗不存在或已结束")}, nil
+		return &battlepb.RequestBattleTicketResponse{ErrorMessage: tipErr(uint32(table.CommonError_kInvalidParameter))}, nil
 	}
 	conn, e := discovery.DialEndpoint(f.TargetEndpoint)
 	if e != nil {
@@ -644,13 +648,13 @@ func globalRequestBattleTicket(ctx context.Context, s *svc.ServiceContext, pid, 
 		suspectBattleInstanceLoss(s, id)
 	}
 	if q.State == battlepb.BattleCreationState_BATTLE_CREATION_UNKNOWN || f.State < 2 {
-		return &battlepb.RequestBattleTicketResponse{ErrorMessage: tipErr(constants.ErrInternal, "战斗创建结果正在恢复，请稍后重试")}, nil
+		return &battlepb.RequestBattleTicketResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	if q.State != battlepb.BattleCreationState_BATTLE_CREATION_PRESENT {
 		if f.State != 4 && q.State != battlepb.BattleCreationState_BATTLE_CREATION_ABORTED {
-			return &battlepb.RequestBattleTicketResponse{ErrorMessage: tipErr(constants.ErrInternal, "战斗尚未确认，请稍后重试")}, nil
+			return &battlepb.RequestBattleTicketResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 		}
-		return &battlepb.RequestBattleTicketResponse{ErrorMessage: tipErr(uint32(table.CommonError_kInvalidParameter), "该战斗不存在或已结束")}, nil
+		return &battlepb.RequestBattleTicketResponse{ErrorMessage: tipErr(uint32(table.CommonError_kInvalidParameter))}, nil
 	}
 	r, e := client.IssueBattleTicket(qctx, &battlepb.IssueBattleTicketRequest{BattleId: id, PlayerId: pid, SpectatorOperationId: observerOperation, TargetInstanceId: f.TargetInstanceId})
 	if e != nil {

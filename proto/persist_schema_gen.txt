@@ -755,6 +755,7 @@ state=bootstrap
 1=CosmeticGiftPendingRefund#5 optional enum:CosmeticGiftRefundReason reason
 1=PlayerProfileComp#24 repeated CosmeticGiftPendingDelivery cosmetic_gift_pending_deliveries
 1=PlayerProfileComp#25 repeated CosmeticGiftPendingRefund cosmetic_gift_pending_refunds
+1=ClientRequestRecord#57 optional uint32 refine_talisman_count
 
 retired=player_database#10
 retired=player_database#17

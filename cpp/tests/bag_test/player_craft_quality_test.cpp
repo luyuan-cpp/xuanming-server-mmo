@@ -12,6 +12,7 @@
 
 #include "core/type_define/player_guid_comp.h"
 #include "engine/core/time/system/time.h"
+#include "localization/server_text_ids.h"
 #include "modules/bag/bag_service.h"
 #include "modules/bag/comp/player_bags_comp.h"
 #include "modules/currency/comp/player_currency_comp.h"
@@ -835,11 +836,12 @@ TEST_F(PlayerCraftQualityTest, EnhanceAndCraftBindStrictlyOnActualBoundConsumpti
     EXPECT_EQ(10u, InventoryOf(buyer).GetTotalItemCount(kEnhanceStone));
     EXPECT_FALSE(InventoryOf(buyer).GetItemCompByGuid(weaponId)->bound());
 
-    //    3c. 显式确认 allowBoundMaterials=true：扣绑定石且装备永久转绑（即便 +11 失败也同样转绑防洗白）。
+    //    3c. 显式确认 allowBoundMaterials=true：扣绑定石/天工淬灵符且装备永久转绑（即便 +11 失败也同样转绑防洗白）。
     auto* weapon = InventoryOf(buyer).GetItemCompByGuid(weaponId);
     ASSERT_NE(nullptr, weapon);
     weapon->mutable_equip()->set_enhance_level(10);
     GrantItem(buyer, kEnhanceStone, 100, true);
+    GrantItem(buyer, equipcraft::kRefineTalismanConfigId, 21, true);
     PlayerEquipSystem::SetRandomSourceForTest([](uint64_t n) { return n > 0 ? n - 1 : 0; }); // 必败
     ASSERT_EQ(kSuccess, PlayerEquipSystem::Enhance(buyer, weaponId, 10, enhanceOutcome, 0, /*allowBoundMaterials=*/true));
     PlayerEquipSystem::SetRandomSourceForTest(nullptr);
@@ -855,6 +857,7 @@ TEST_F(PlayerCraftQualityTest, AlwaysBoundRuleAndBatchInitCreditPreserveBoundIso
     EXPECT_TRUE(equipcraft::IsAlwaysBoundItem(equipcraft::kRareScrollInkConfigId));
     EXPECT_TRUE(equipcraft::IsAlwaysBoundItem(equipcraft::kUnsealTalismanConfigId));
     EXPECT_TRUE(equipcraft::IsAlwaysBoundItem(equipcraft::kInheritTalismanConfigId));
+    EXPECT_TRUE(equipcraft::IsAlwaysBoundItem(equipcraft::kRefineTalismanConfigId));
     EXPECT_FALSE(equipcraft::IsAlwaysBoundItem(equipcraft::kPolishSandConfigId));
     EXPECT_FALSE(equipcraft::IsAlwaysBoundItem(equipcraft::kScrollFragmentConfigId));
     EXPECT_FALSE(equipcraft::IsAlwaysBoundItem(equipcraft::kRareScrollPageConfigId));
@@ -1043,7 +1046,7 @@ TEST(EquipCraftQualityRulesTest, V2TitlesAndV4MilestoneBitsPureRules) {
     EXPECT_FALSE(equipcraft::IsCraftTitleUnlocked(2, 60, 0, 4, 0, 0));
     EXPECT_TRUE(equipcraft::IsCraftTitleUnlocked(2, 60, 0, 5, 0, 0));
     EXPECT_TRUE(equipcraft::IsCraftTitleUnlocked(6, 60, 60, 0, 0, 0));
-    EXPECT_EQ("双绝天工·欧冶子", equipcraft::FormatMasterSignature(6, "欧冶子"));
+    EXPECT_EQ(localization::Encode(localization::kServerCraftSignatureTitle6Fmt, {"欧冶子"}), equipcraft::FormatMasterSignature(6, "欧冶子"));
     EXPECT_EQ("欧冶子", equipcraft::FormatMasterSignature(0, "欧冶子"));
 
     // V4 卷宗里程碑位图（低位在前、去尾0、高位未知bit透传）
@@ -1122,7 +1125,7 @@ TEST_F(PlayerCraftQualityTest, V2MasterReputationTitlesShowcaseTagAndFormattedSi
     const Guid weaponId = createdProxy.item_id();
     const auto* weapon = InventoryOf(buyer).GetItemCompByGuid(weaponId);
     ASSERT_NE(nullptr, weapon);
-    EXPECT_EQ("双绝天工·欧冶子", weapon->equip().crafter_name());
+    EXPECT_EQ(localization::Encode(localization::kServerCraftSignatureTitle6Fmt, {"欧冶子"}), weapon->equip().crafter_name());
     EXPECT_EQ(kMasterId, weapon->equip().crafter_player_id());
 
     GrantItem(buyer, equipcraft::kRareScrollPageConfigId, 1, false);
@@ -1137,7 +1140,7 @@ TEST_F(PlayerCraftQualityTest, V2MasterReputationTitlesShowcaseTagAndFormattedSi
     CraftSkillBookResponse rareResp;
     PlayerCraftSystem::CraftSkillBook(buyer, rareReq, rareResp);
     ASSERT_FALSE(rareResp.has_error_message()) << rareResp.DebugString();
-    EXPECT_EQ("双绝天工·欧冶子", rareResp.crafted_book().crafter_name());
+    EXPECT_EQ(localization::Encode(localization::kServerCraftSignatureTitle6Fmt, {"欧冶子"}), rareResp.crafted_book().crafter_name());
 
     ListCraftProxyStallsResponse listResp;
     PlayerCraftSystem::ListProxyStalls(buyer, listResp);
@@ -1460,7 +1463,7 @@ TEST_F(PlayerCraftQualityTest, CrossNodeAndOfflineMasterProxyCraftRollsSignature
     const auto* weapon = InventoryOf(buyer).GetItemCompByGuid(weaponId);
     ASSERT_NE(nullptr, weapon);
     EXPECT_EQ(kMasterId, weapon->equip().crafter_player_id());
-    EXPECT_EQ("双绝天工·欧冶子", weapon->equip().crafter_name());
+    EXPECT_EQ(localization::Encode(localization::kServerCraftSignatureTitle6Fmt, {"欧冶子"}), weapon->equip().crafter_name());
     EXPECT_EQ(buyerGoldBefore - 120u, CurrencySystem::GetBalance(buyer, kCurrencyGold));
 
     // 4. 买家继续对离线宗师下单：技能制书代制（扣 50+80=130 银两，76 净银两进出箱，刻雅号署名）。
@@ -1476,7 +1479,7 @@ TEST_F(PlayerCraftQualityTest, CrossNodeAndOfflineMasterProxyCraftRollsSignature
     PlayerCraftSystem::CraftSkillBook(buyer, scrollReq, scrollResp);
     ASSERT_FALSE(scrollResp.has_error_message()) << scrollResp.DebugString();
     EXPECT_EQ(kMasterId, scrollResp.crafted_book().crafter_player_id());
-    EXPECT_EQ("双绝天工·欧冶子", scrollResp.crafted_book().crafter_name());
+    EXPECT_EQ(localization::Encode(localization::kServerCraftSignatureTitle6Fmt, {"欧冶子"}), scrollResp.crafted_book().crafter_name());
     EXPECT_EQ(buyerGoldBefore - 250u, CurrencySystem::GetBalance(buyer, kCurrencyGold));
 
     // 5. 两笔 95% 净银两分成均落在买家出箱，Tick 投递发出确定性 MailAdmin.SendPersonalMail 后清空。
@@ -1515,7 +1518,7 @@ TEST_F(PlayerCraftQualityTest, SupportAndControlEnhancementFairBenefitWhileKeepi
     GrantItem(buyer, kForgeMat, 400, false);
     gForcedQualityRoll = 9999; // 满 5 档品相
 
-    // 1. 武器(3181)装 D03 施放治疗(103，满值 800 bps)：+0 -> 800，+10 -> 880(50% 份额)，+11 -> 896。
+    // 1. 武器(3181)装 D03 施放治疗(103，满值 800 bps)：+0 -> 800，+10 -> 880(50% 份额)，+11 -> 884，+15 -> 900。
     const Guid weaponId = ForgeAndInstall(buyer, 3181, 1, 103, 9999);
     ASSERT_EQ(kSuccess, PlayerEquipSystem::Equip(buyer, weaponId, 3));
     auto& equipBag = tlsEcs.actorRegistry.get<PlayerBagsComp>(buyer).bags[kEquipment];
@@ -1547,9 +1550,11 @@ TEST_F(PlayerCraftQualityTest, SupportAndControlEnhancementFairBenefitWhileKeepi
     }
 
     wornWeapon->mutable_equip()->set_enhance_level(11);
-    expectHealBps(896u, 3584u);
+    expectHealBps(884u, 3536u);
+    wornWeapon->mutable_equip()->set_enhance_level(15);
+    expectHealBps(900u, 3600u);
 
-    // 2. 四件基础装全 +11 均装 D03 治疗：3584 bps 不被旧 3200 上限吞掉，且来源明细和严格恒等。
+    // 2. 四件基础装全 +15 均装 D03 治疗：3600 bps 不被旧 3200 上限吞掉，且来源明细和严格恒等。
     const Guid hatId = ForgeAndInstall(buyer, 3182, 1, 103, 9999);
     const Guid armorId = ForgeAndInstall(buyer, 3183, 1, 103, 9999);
     const Guid shoesId = ForgeAndInstall(buyer, 3184, 1, 103, 9999);
@@ -1559,11 +1564,11 @@ TEST_F(PlayerCraftQualityTest, SupportAndControlEnhancementFairBenefitWhileKeepi
     for (const Guid gid : {hatId, armorId, shoesId}) {
         auto* piece = equipBag.GetItemCompByGuid(gid);
         ASSERT_NE(nullptr, piece);
-        piece->mutable_equip()->set_enhance_level(11);
+        piece->mutable_equip()->set_enhance_level(15);
     }
-    expectHealBps(3584u, 3584u);
+    expectHealBps(3600u, 3600u);
 
-    // 3. 鞋子(3184) +11 速度红线：防御按 +24% 放大，基础速度(attr 11)增幅严格为 0！
+    // 3. 鞋子(3184) +15 速度红线：防御按 +25% 放大，基础速度(attr 11)增幅严格为 0！
     {
         const auto* wornShoes = equipBag.GetItemCompByGuid(shoesId);
         ASSERT_NE(nullptr, wornShoes);
@@ -1585,7 +1590,7 @@ TEST_F(PlayerCraftQualityTest, SupportAndControlEnhancementFairBenefitWhileKeepi
         EXPECT_TRUE(sawSpeed);
     }
 
-    // 4. 控场命中(D05 封灵命中 105，满值 400 bps)在 +10/+11 按 25% 克制份额受益：400 -> 420 -> 424；四件 +11 -> 1696。
+    // 4. 控场命中(D05 封灵命中 105，满值 400 bps)在 +10/+11/+15 按 25% 克制份额受益：400 -> 420 -> 421 -> 425；四件 +15 -> 1700。
     ASSERT_EQ(kSuccess, PlayerEquipSystem::Unequip(buyer, weaponId));
     const Guid ctrlWeaponId = ForgeAndInstall(buyer, 3181, 1, 105, 9999);
     ASSERT_EQ(kSuccess, PlayerEquipSystem::Equip(buyer, ctrlWeaponId, 3));
@@ -1601,16 +1606,22 @@ TEST_F(PlayerCraftQualityTest, SupportAndControlEnhancementFairBenefitWhileKeepi
     {
         EquipmentEffects effects;
         PlayerEquipmentV1System::CollectEffects(buyer, effects);
-        EXPECT_EQ(424u, effects.ailment_hit_bps().at(1));
+        EXPECT_EQ(421u, effects.ailment_hit_bps().at(1));
+    }
+    ctrlWeapon->mutable_equip()->set_enhance_level(15);
+    {
+        EquipmentEffects effects;
+        PlayerEquipmentV1System::CollectEffects(buyer, effects);
+        EXPECT_EQ(425u, effects.ailment_hit_bps().at(1));
     }
 
-    // 5. 纯输出 D01 物理攻击(101)在 +11 武器上不重复放大固定词条（基础伤害已享全额 +24%）。
+    // 5. 纯输出 D01 物理攻击(101)在 +15 武器上不重复放大固定词条（基础伤害已享全额 +25%）。
     ASSERT_EQ(kSuccess, PlayerEquipSystem::Unequip(buyer, ctrlWeaponId));
     const Guid dpsWeaponId = ForgeAndInstall(buyer, 3181, 1, 101, 9999);
     ASSERT_EQ(kSuccess, PlayerEquipSystem::Equip(buyer, dpsWeaponId, 3));
     auto* dpsWeapon = equipBag.GetItemCompByGuid(dpsWeaponId);
     ASSERT_NE(nullptr, dpsWeapon);
-    dpsWeapon->mutable_equip()->set_enhance_level(11);
+    dpsWeapon->mutable_equip()->set_enhance_level(15);
     {
         EquipmentEffects effects;
         PlayerEquipmentV1System::CollectEffects(buyer, effects);

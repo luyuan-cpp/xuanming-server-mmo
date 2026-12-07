@@ -48,11 +48,11 @@ constexpr EquipEnhanceTable::ParseTableT_ EquipEnhanceTable::InternalGeneratePar
     {
       PROTOBUF_FIELD_OFFSET(EquipEnhanceTable, _impl_._has_bits_),
       0, // no _extensions_
-      10, 120,  // max_field_number, fast_idx_mask
+      12, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294966272,  // skipmap
+      4294963200,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      10,  // num_field_entries
+      12,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -103,8 +103,14 @@ constexpr EquipEnhanceTable::ParseTableT_ EquipEnhanceTable::InternalGeneratePar
       {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhanceTable, _impl_.pity_limit_), 9>(),
        {80, 9, 0,
         PROTOBUF_FIELD_OFFSET(EquipEnhanceTable, _impl_.pity_limit_)}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 extra_material_id = 11;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhanceTable, _impl_.extra_material_id_), 10>(),
+       {88, 10, 0,
+        PROTOBUF_FIELD_OFFSET(EquipEnhanceTable, _impl_.extra_material_id_)}},
+      // uint32 extra_material_count = 12;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhanceTable, _impl_.extra_material_count_), 11>(),
+       {96, 11, 0,
+        PROTOBUF_FIELD_OFFSET(EquipEnhanceTable, _impl_.extra_material_count_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -131,6 +137,10 @@ constexpr EquipEnhanceTable::ParseTableT_ EquipEnhanceTable::InternalGeneratePar
       {PROTOBUF_FIELD_OFFSET(EquipEnhanceTable, _impl_.level_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 pity_limit = 10;
       {PROTOBUF_FIELD_OFFSET(EquipEnhanceTable, _impl_.pity_limit_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 extra_material_id = 11;
+      {PROTOBUF_FIELD_OFFSET(EquipEnhanceTable, _impl_.extra_material_id_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 extra_material_count = 12;
+      {PROTOBUF_FIELD_OFFSET(EquipEnhanceTable, _impl_.extra_material_count_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
@@ -152,7 +162,9 @@ inline constexpr EquipEnhanceTable::Impl_::Impl_(
         material_count_{0u},
         profile_id_{0u},
         level_{0u},
-        pity_limit_{0u} {}
+        pity_limit_{0u},
+        extra_material_id_{0u},
+        extra_material_count_{0u} {}
 
 template <typename>
 constexpr EquipEnhanceTable::EquipEnhanceTable(::_pbi::ConstantInitialized,
@@ -406,7 +418,7 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipEnhanceTable, _impl_._has_bits_),
-        13, // hasbit index offset
+        15, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::EquipEnhanceTable, _impl_.id_),
         PROTOBUF_FIELD_OFFSET(::EquipEnhanceTable, _impl_.bonus_permyriad_),
         PROTOBUF_FIELD_OFFSET(::EquipEnhanceTable, _impl_.success_rate_),
@@ -417,6 +429,8 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::EquipEnhanceTable, _impl_.profile_id_),
         PROTOBUF_FIELD_OFFSET(::EquipEnhanceTable, _impl_.level_),
         PROTOBUF_FIELD_OFFSET(::EquipEnhanceTable, _impl_.pity_limit_),
+        PROTOBUF_FIELD_OFFSET(::EquipEnhanceTable, _impl_.extra_material_id_),
+        PROTOBUF_FIELD_OFFSET(::EquipEnhanceTable, _impl_.extra_material_count_),
         0,
         1,
         2,
@@ -427,6 +441,8 @@ const ::uint32_t
         7,
         8,
         9,
+        10,
+        11,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipEnhanceTableData, _impl_._has_bits_),
         4, // hasbit index offset
@@ -437,7 +453,7 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::EquipEnhanceTable)},
-        {23, sizeof(::EquipEnhanceTableData)},
+        {27, sizeof(::EquipEnhanceTableData)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -446,22 +462,24 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
 };
 const char descriptor_table_protodef_equipenhance_5ftable_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
-    "\n\030equipenhance_table.proto\"\336\001\n\021EquipEnha"
+    "\n\030equipenhance_table.proto\"\227\002\n\021EquipEnha"
     "nceTable\022\n\n\002id\030\001 \001(\r\022\027\n\017bonus_permyriad\030"
     "\002 \001(\r\022\024\n\014success_rate\030\003 \001(\r\022\027\n\017fail_leve"
     "l_loss\030\004 \001(\r\022\021\n\tcost_gold\030\005 \001(\004\022\023\n\013mater"
     "ial_id\030\006 \001(\r\022\026\n\016material_count\030\007 \001(\r\022\022\n\n"
     "profile_id\030\010 \001(\r\022\r\n\005level\030\t \001(\r\022\022\n\npity_"
-    "limit\030\n \001(\r\"9\n\025EquipEnhanceTableData\022 \n\004"
-    "data\030\001 \003(\0132\022.EquipEnhanceTableBC\n\016com.ga"
-    "me.tableB\033EquipEnhanceTableOuterClassP\001Z"
-    "\022generated/pb/tableb\006proto3"
+    "limit\030\n \001(\r\022\031\n\021extra_material_id\030\013 \001(\r\022\034"
+    "\n\024extra_material_count\030\014 \001(\r\"9\n\025EquipEnh"
+    "anceTableData\022 \n\004data\030\001 \003(\0132\022.EquipEnhan"
+    "ceTableBC\n\016com.game.tableB\033EquipEnhanceT"
+    "ableOuterClassP\001Z\022generated/pb/tableb\006pr"
+    "oto3"
 };
 static ::absl::once_flag descriptor_table_equipenhance_5ftable_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_equipenhance_5ftable_2eproto = {
     false,
     false,
-    387,
+    444,
     descriptor_table_protodef_equipenhance_5ftable_2eproto,
     "equipenhance_table.proto",
     &descriptor_table_equipenhance_5ftable_2eproto_once,
@@ -506,9 +524,9 @@ inline void EquipEnhanceTable::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena)
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, id_),
            0,
-           offsetof(Impl_, pity_limit_) -
+           offsetof(Impl_, extra_material_count_) -
                offsetof(Impl_, id_) +
-               sizeof(Impl_::pity_limit_));
+               sizeof(Impl_::extra_material_count_));
 }
 EquipEnhanceTable::~EquipEnhanceTable() {
   // @@protoc_insertion_point(destructor:EquipEnhanceTable)
@@ -563,10 +581,10 @@ PROTOBUF_NOINLINE void EquipEnhanceTable::Clear() {
         reinterpret_cast<char*>(&_impl_.profile_id_) -
         reinterpret_cast<char*>(&_impl_.id_)) + sizeof(_impl_.profile_id_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
     ::memset(&_impl_.level_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.pity_limit_) -
-        reinterpret_cast<char*>(&_impl_.level_)) + sizeof(_impl_.pity_limit_));
+        reinterpret_cast<char*>(&_impl_.extra_material_count_) -
+        reinterpret_cast<char*>(&_impl_.level_)) + sizeof(_impl_.extra_material_count_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -681,6 +699,24 @@ PROTOBUF_NOINLINE void EquipEnhanceTable::Clear() {
     }
   }
 
+  // uint32 extra_material_id = 11;
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (this_._internal_extra_material_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          11, this_._internal_extra_material_id(), target);
+    }
+  }
+
+  // uint32 extra_material_count = 12;
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (this_._internal_extra_material_count() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          12, this_._internal_extra_material_count(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -764,7 +800,7 @@ PROTOBUF_NOINLINE void EquipEnhanceTable::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
     // uint32 level = 9;
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_level() != 0) {
@@ -777,6 +813,20 @@ PROTOBUF_NOINLINE void EquipEnhanceTable::Clear() {
       if (this_._internal_pity_limit() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_pity_limit());
+      }
+    }
+    // uint32 extra_material_id = 11;
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      if (this_._internal_extra_material_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_extra_material_id());
+      }
+    }
+    // uint32 extra_material_count = 12;
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+      if (this_._internal_extra_material_count() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_extra_material_count());
       }
     }
   }
@@ -839,7 +889,7 @@ void EquipEnhanceTable::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_level() != 0) {
         _this->_impl_.level_ = from._impl_.level_;
@@ -848,6 +898,16 @@ void EquipEnhanceTable::MergeImpl(::google::protobuf::MessageLite& to_msg,
     if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_pity_limit() != 0) {
         _this->_impl_.pity_limit_ = from._impl_.pity_limit_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      if (from._internal_extra_material_id() != 0) {
+        _this->_impl_.extra_material_id_ = from._impl_.extra_material_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+      if (from._internal_extra_material_count() != 0) {
+        _this->_impl_.extra_material_count_ = from._impl_.extra_material_count_;
       }
     }
   }
@@ -869,8 +929,8 @@ void EquipEnhanceTable::InternalSwap(EquipEnhanceTable* PROTOBUF_RESTRICT PROTOB
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(EquipEnhanceTable, _impl_.pity_limit_)
-      + sizeof(EquipEnhanceTable::_impl_.pity_limit_)
+      PROTOBUF_FIELD_OFFSET(EquipEnhanceTable, _impl_.extra_material_count_)
+      + sizeof(EquipEnhanceTable::_impl_.extra_material_count_)
       - PROTOBUF_FIELD_OFFSET(EquipEnhanceTable, _impl_.id_)>(
           reinterpret_cast<char*>(&_impl_.id_),
           reinterpret_cast<char*>(&other->_impl_.id_));

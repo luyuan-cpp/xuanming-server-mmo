@@ -13,6 +13,7 @@
 #include "battle/system/player_battle.h"
 #include "engine/core/type_define/player_guid_comp.h"
 #include "engine/core/utils/bit_index/bit_index_util.h"
+#include "localization/server_text_ids.h"
 #include "modules/bag/bag_service.h"
 #include "modules/bag/comp/player_bags_comp.h"
 #include "player/system/client_request_ledger.h"
@@ -347,14 +348,14 @@ uint32_t FillSnapshot(entt::entity player, uint64_t nowMs, TrialJournalSnapshot&
     const uint32_t writableErr = CheckWritable(player);
     out.set_can_operate(writableErr == kSuccess);
     if (writableErr == kTrialJournalInBattle) {
-        out.set_action_unavailable_reason("战斗中暂不能领取里程碑或兑换法宝，请在结算后重试");
+        out.set_action_unavailable_reason(localization::Encode(localization::kServerTrialJournalActionInBattle));
     } else if (writableErr != kSuccess) {
-        out.set_action_unavailable_reason("当前角色状态暂时不能操作试炼志，请稍后再试");
+        out.set_action_unavailable_reason(localization::Encode(localization::kServerTrialJournalActionUnavailable));
     }
 
     if (entriesByChapter.empty()) {
         out.set_available(false);
-        out.set_unavailable_reason("试炼志暂不可用");
+        out.set_unavailable_reason(localization::Encode(localization::kServerTrialJournalUnavailable));
         return kSuccess;
     }
     out.set_available(true);
@@ -436,15 +437,15 @@ uint32_t FillSnapshot(entt::entity player, uint64_t nowMs, TrialJournalSnapshot&
 
             if (writableErr == kTrialJournalInBattle) {
                 entryView->set_can_enter(false);
-                entryView->set_enter_blocked_reason("当前正在战斗中，暂不能前往试炼");
+                entryView->set_enter_blocked_reason(localization::Encode(localization::kServerTrialJournalEnterInBattle));
             } else if (entry->unlock_mode() == trialjournal::kUnlockModeRequireAnyNormalBreakthroughClear &&
                        !hardBossTrialUnlocked) {
                 entryView->set_can_enter(false);
-                entryView->set_enter_blocked_reason("本人普通首领试炼通关一次后开启困难");
+                entryView->set_enter_blocked_reason(localization::Encode(localization::kServerTrialJournalEnterNeedNormalClear));
             } else {
                 entryView->set_can_enter(writableErr == kSuccess);
                 if (writableErr != kSuccess) {
-                    entryView->set_enter_blocked_reason("当前状态暂不可前往试炼");
+                    entryView->set_enter_blocked_reason(localization::Encode(localization::kServerTrialJournalEnterUnavailable));
                 }
             }
         }

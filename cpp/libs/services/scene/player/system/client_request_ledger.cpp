@@ -102,6 +102,7 @@ ClientRequestVerdict Check(const ClientRequestLedgerComp &ledger, uint64_t key, 
 	result.materialRewardRevision = record->material_reward_revision();
 	result.craftingMaterialCount = record->crafting_material_count();
 	result.enhancementStoneCount = record->enhancement_stone_count();
+	result.refineTalismanCount = record->refine_talisman_count();
 	result.craftingTradableCount = record->crafting_tradable_count();
 	result.enhancementTradableCount = record->enhancement_tradable_count();
 	result.seasonCatchupPoints = record->season_catchup_points();
@@ -173,6 +174,7 @@ bool Remember(ClientRequestLedgerComp &ledger, uint64_t key, ClientRequestKind k
 	record->set_material_reward_revision(result.materialRewardRevision);
 	record->set_crafting_material_count(result.craftingMaterialCount);
 	record->set_enhancement_stone_count(result.enhancementStoneCount);
+	record->set_refine_talisman_count(result.refineTalismanCount);
 	record->set_crafting_tradable_count(result.craftingTradableCount);
 	record->set_enhancement_tradable_count(result.enhancementTradableCount);
 	record->set_season_catchup_points(result.seasonCatchupPoints);
@@ -281,7 +283,8 @@ std::string Validate(const ClientRequestLedgerComp &ledger)
 	{
 		if (record.kind() == static_cast<uint32_t>(ClientRequestKind::kEquipmentMaterialReward))
 		{
-			const uint64_t total = uint64_t{record.crafting_material_count()} + record.enhancement_stone_count();
+			const uint64_t total = uint64_t{record.crafting_material_count()} + record.enhancement_stone_count() +
+								   record.refine_talisman_count();
 			if (record.material_reward_revision() == 0 || record.material_reward_revision() > material.revision() ||
 				total == 0 || total > PlayerEquipmentMaterialRewardSystem::kMaxClaimBatchUnits ||
 				total % PlayerEquipmentMaterialRewardSystem::kMinClaimStepUnits != 0 ||

@@ -62,8 +62,12 @@ import (
 // roleFenceCaller 是好友读角色护栏权威状态时的调用方身份,密钥在 rolefence.SecretEnv(roleFenceCaller)。
 const roleFenceCaller = "friend"
 
-func tipErr(id uint32, msg string) *base.TipInfoMessage {
-	return &base.TipInfoMessage{Id: id, Parameters: []string{msg}}
+// tipErr 组装客户端提示,仅传入 tip 模板占位符所需的真实参数;无占位符时不传参数。
+func tipErr(id uint32, args ...string) *base.TipInfoMessage {
+	if len(args) == 0 {
+		return &base.TipInfoMessage{Id: id}
+	}
+	return &base.TipInfoMessage{Id: id, Parameters: args}
 }
 
 // FriendStore 是本层用到的好友存储能力,由 *data.FriendRepo 实现。
@@ -266,10 +270,10 @@ func (l *FriendLogic) requireCaller(ctx context.Context, method string) (uint64,
 func (l *FriendLogic) storageFailure(ctx context.Context, method string, err error) *base.TipInfoMessage {
 	if errors.Is(err, data.ErrOriginalRole) || errors.Is(err, rolefence.ErrUnavailable) {
 		logx.WithContext(ctx).Infof("[friend] %s role not verified: %v", method, err)
-		return tipErr(constants.ErrRoleNotVerified, "role not verified, retry later")
+		return tipErr(constants.ErrRoleNotVerified)
 	}
 	logx.WithContext(ctx).Errorf("[friend] %s dependency failure: %v", method, err)
-	return tipErr(constants.ErrStorage, "storage unavailable")
+	return tipErr(constants.ErrStorage)
 }
 
 // bumpSyncDigest 给 playerIDs 里每个玩家的落地摘要 bump 同一组域
@@ -306,21 +310,21 @@ func (l *FriendLogic) AddFriend(ctx context.Context, req *pb.AddFriendRequest) (
 
 	me, ok := l.requireCaller(ctx, method)
 	if !ok {
-		return reject(tipErr(constants.ErrInvalidParameter, "missing session identity"))
+		return reject(tipErr(constants.ErrInvalidParameter))
 	}
 	target := req.GetTargetPlayerId()
 	// target=0 必须显式拒:身份改从会话取之后 me 永远非 0,原来那条 `req.PlayerId == req.TargetPlayerId`
 	// 不再顺带挡住"目标为 0"(以前 0==0 会命中自加好友分支)。放过去就会给 player_id=0 建好友边。
 	if target == 0 {
-		return reject(tipErr(constants.ErrInvalidParameter, "target_player_id required"))
+		return reject(tipErr(constants.ErrInvalidParameter))
 	}
 	if me == target {
-		return reject(tipErr(constants.ErrCannotAddSelf, "cannot add yourself"))
+		return reject(tipErr(constants.ErrCannotAddSelf))
 	}
 	// 频控在一切副作用之前(§3.6):它挡的是"发一条撤一条"的高频刷 —— 那种刷法每条都合法,
 	// MaxPendingRequests 这类"同时挂多少"的上限永远拦不住。fail-open,理由见 rate_quota.go。
 	if !l.allowFriendRequest(ctx, me) {
-		return reject(tipErr(constants.ErrRateLimited, "too many friend requests, retry later"))
+		return reject(tipErr(constants.ErrRateLimited))
 	}
 
 	// 一切上限与关系判定都在这一个事务里(§3.1)。这里刻意**不做**任何事务外预检:
@@ -336,23 +340,23 @@ func (l *FriendLogic) AddFriend(ctx context.Context, req *pb.AddFriendRequest) (
 	case errors.Is(err, data.ErrBlocked):
 		// 两个方向命中同一个码:告诉客户端"我拉黑了他"和"他拉黑了我"哪一种,等于
 		// 把别人的黑名单泄露给申请人,对方会立刻知道自己被拉黑了。
-		return reject(tipErr(constants.ErrBlocked, "cannot send friend request"))
+		return reject(tipErr(constants.ErrBlocked))
 	case errors.Is(err, data.ErrAlreadyFriends):
-		return reject(tipErr(constants.ErrAlreadyFriends, "already friends"))
+		return reject(tipErr(constants.ErrAlreadyFriends))
 	case errors.Is(err, data.ErrRequestAlreadySent):
-		return reject(tipErr(constants.ErrRequestAlreadySent, "request already sent"))
+		return reject(tipErr(constants.ErrRequestAlreadySent))
 	case errors.Is(err, data.ErrTooManyPending):
-		return reject(tipErr(constants.ErrTooManyPending, "too many pending friend requests"))
+		return reject(tipErr(constants.ErrTooManyPending))
 	case errors.Is(err, data.ErrTargetInboxFull):
-		return reject(tipErr(constants.ErrTargetInboxFull, "target inbox full"))
+		return reject(tipErr(constants.ErrTargetInboxFull))
 	// AddFriend 的 me 是 Sender、target 是 Acceptor,所以 Sender→我的列表满、
 	// Acceptor→对方列表满;AcceptFriend 的 me 是 Acceptor,同一对哨兵在那里的映射
 	// **正好相反**(见下面 AcceptFriend 的 switch)。映射表的唯一事实源在
 	// data/friend_repo.go:27-40,改这里先回去看那张表。
 	case errors.Is(err, data.ErrSenderFriendsFull):
-		return reject(tipErr(constants.ErrFriendListFull, "your friend list full"))
+		return reject(tipErr(constants.ErrFriendListFull))
 	case errors.Is(err, data.ErrAcceptorFriendsFull):
-		return reject(tipErr(constants.ErrTargetFriendListFull, "target's friend list full"))
+		return reject(tipErr(constants.ErrTargetFriendListFull))
 	default:
 		return reject(l.storageFailure(ctx, method, err))
 	}
@@ -381,11 +385,11 @@ func (l *FriendLogic) AcceptFriend(ctx context.Context, req *pb.AcceptFriendRequ
 
 	me, ok := l.requireCaller(ctx, method)
 	if !ok {
-		return reject(tipErr(constants.ErrInvalidParameter, "missing session identity"))
+		return reject(tipErr(constants.ErrInvalidParameter))
 	}
 	requestID := req.GetRequestId()
 	if requestID == 0 {
-		return reject(tipErr(constants.ErrInvalidParameter, "request_id required"))
+		return reject(tipErr(constants.ErrInvalidParameter))
 	}
 
 	// 参数顺序是 (发起者, 接受者):接受者永远是会话里的 me,不能让请求体指定 ——
@@ -394,13 +398,13 @@ func (l *FriendLogic) AcceptFriend(ctx context.Context, req *pb.AcceptFriendRequ
 	switch {
 	case err == nil:
 	case errors.Is(err, data.ErrBlocked):
-		return reject(tipErr(constants.ErrBlocked, "cannot accept friend request"))
+		return reject(tipErr(constants.ErrBlocked))
 	case errors.Is(err, data.ErrRequestNotFound):
-		return reject(tipErr(constants.ErrNoPendingRequest, "no pending friend request"))
+		return reject(tipErr(constants.ErrNoPendingRequest))
 	case errors.Is(err, data.ErrSenderFriendsFull):
-		return reject(tipErr(constants.ErrTargetFriendListFull, "sender's friend list full"))
+		return reject(tipErr(constants.ErrTargetFriendListFull))
 	case errors.Is(err, data.ErrAcceptorFriendsFull):
-		return reject(tipErr(constants.ErrFriendListFull, "your friend list full"))
+		return reject(tipErr(constants.ErrFriendListFull))
 	default:
 		return reject(l.storageFailure(ctx, method, err))
 	}
@@ -431,18 +435,18 @@ func (l *FriendLogic) RejectFriend(ctx context.Context, req *pb.RejectFriendRequ
 
 	me, ok := l.requireCaller(ctx, method)
 	if !ok {
-		return reject(tipErr(constants.ErrInvalidParameter, "missing session identity"))
+		return reject(tipErr(constants.ErrInvalidParameter))
 	}
 	requestID := req.GetRequestId()
 	if requestID == 0 {
-		return reject(tipErr(constants.ErrInvalidParameter, "request_id required"))
+		return reject(tipErr(constants.ErrInvalidParameter))
 	}
 
 	change, err := l.deps.Repo.RejectRequest(ctx, requestID, me)
 	switch {
 	case err == nil:
 	case errors.Is(err, data.ErrRequestNotFound):
-		return reject(tipErr(constants.ErrNoPendingRequest, "no pending friend request"))
+		return reject(tipErr(constants.ErrNoPendingRequest))
 	default:
 		return reject(l.storageFailure(ctx, method, err))
 	}
@@ -469,13 +473,13 @@ func (l *FriendLogic) RemoveFriend(ctx context.Context, req *pb.RemoveFriendRequ
 
 	me, ok := l.requireCaller(ctx, method)
 	if !ok {
-		return reject(tipErr(constants.ErrInvalidParameter, "missing session identity"))
+		return reject(tipErr(constants.ErrInvalidParameter))
 	}
 	// target=0 显式拒(F2-12)。非 0 但不是好友时是**幂等成功**(不报错也不建容量行,
 	// F2-15 由 repo 侧 fail-closed 保证):删一个已经不在列表里的人,结果就是"不在列表里"。
 	target := req.GetTargetPlayerId()
 	if target == 0 {
-		return reject(tipErr(constants.ErrInvalidParameter, "target_player_id required"))
+		return reject(tipErr(constants.ErrInvalidParameter))
 	}
 
 	removed, err := l.deps.Repo.RemoveFriend(ctx, me, target)
@@ -507,7 +511,7 @@ func (l *FriendLogic) GetFriendList(ctx context.Context, req *pb.GetFriendListRe
 	me, ok := l.requireCaller(ctx, method)
 	if !ok {
 		return &pb.GetFriendListResponse{
-			ErrorMessage: tipErr(constants.ErrInvalidParameter, "missing session identity"),
+			ErrorMessage: tipErr(constants.ErrInvalidParameter),
 		}, nil
 	}
 
@@ -557,7 +561,7 @@ func (l *FriendLogic) GetPendingRequests(ctx context.Context, req *pb.GetPending
 	me, ok := l.requireCaller(ctx, method)
 	if !ok {
 		return &pb.GetPendingRequestsResponse{
-			ErrorMessage: tipErr(constants.ErrInvalidParameter, "missing session identity"),
+			ErrorMessage: tipErr(constants.ErrInvalidParameter),
 		}, nil
 	}
 
@@ -593,20 +597,20 @@ func (l *FriendLogic) Block(ctx context.Context, req *pb.BlockRequest) (*pb.Bloc
 
 	me, ok := l.requireCaller(ctx, method)
 	if !ok {
-		return reject(tipErr(constants.ErrInvalidParameter, "missing session identity"))
+		return reject(tipErr(constants.ErrInvalidParameter))
 	}
 	target := req.GetTargetPlayerId()
 	// 拉黑自己走 ErrInvalidParameter 而不是 ErrCannotAddSelf:后者的文案是"不能添加自己为好友",
 	// 弹在拉黑按钮上文不对题。也不能放过去 —— 那会把自己的好友边删掉。
 	if target == 0 || target == me {
-		return reject(tipErr(constants.ErrInvalidParameter, "target_player_id invalid"))
+		return reject(tipErr(constants.ErrInvalidParameter))
 	}
 
 	effect, err := l.deps.Repo.Block(ctx, me, target, l.deps.SvcCtx.Config.Friend.MaxBlocks)
 	switch {
 	case err == nil:
 	case errors.Is(err, data.ErrBlockListFull):
-		return reject(tipErr(constants.ErrBlockListFull, "block list full"))
+		return reject(tipErr(constants.ErrBlockListFull))
 	default:
 		return reject(l.storageFailure(ctx, method, err))
 	}
@@ -649,14 +653,14 @@ func (l *FriendLogic) Unblock(ctx context.Context, req *pb.UnblockRequest) (*pb.
 
 	me, ok := l.requireCaller(ctx, method)
 	if !ok {
-		return reject(tipErr(constants.ErrInvalidParameter, "missing session identity"))
+		return reject(tipErr(constants.ErrInvalidParameter))
 	}
 	target := req.GetTargetPlayerId()
 	// target == me 与 RejectFriend 的 from == me 同理:data 的 Unblock 对 me==target 回
 	// errInvalidPlayerPair(刻意的非哨兵),落到 default 就是 fault 码 ErrStorage ——
 	// 客户端发一个 target=自己 的包就能按秒刷出 rpc_inband_fault 假告警。
 	if target == 0 || target == me {
-		return reject(tipErr(constants.ErrInvalidParameter, "target_player_id invalid"))
+		return reject(tipErr(constants.ErrInvalidParameter))
 	}
 
 	if err := l.deps.Repo.Unblock(ctx, me, target); err != nil {
@@ -681,7 +685,7 @@ func (l *FriendLogic) ListBlocks(ctx context.Context, req *pb.ListBlocksRequest)
 	me, ok := l.requireCaller(ctx, method)
 	if !ok {
 		return &pb.ListBlocksResponse{
-			ErrorMessage: tipErr(constants.ErrInvalidParameter, "missing session identity"),
+			ErrorMessage: tipErr(constants.ErrInvalidParameter),
 		}, nil
 	}
 
@@ -710,28 +714,33 @@ func (l *FriendLogic) BatchCheckSocialRelations(ctx context.Context, req *pb.Bat
 
 	if req == nil || len(req.GetSideAPlayerIds()) == 0 || len(req.GetSideBPlayerIds()) == 0 ||
 		len(req.GetSideAPlayerIds()) > 5 || len(req.GetSideBPlayerIds()) > 5 || req.GetMinFriendDurationMs() < 0 {
+		logx.WithContext(ctx).Infof("[friend] BatchCheckSocialRelations rejected: invalid side player list sideA=%d sideB=%d minDuration=%d",
+			len(req.GetSideAPlayerIds()), len(req.GetSideBPlayerIds()), req.GetMinFriendDurationMs())
 		return &pb.BatchCheckSocialRelationsResponse{
-			ErrorMessage: tipErr(constants.ErrInvalidParameter, "invalid side player list"),
+			ErrorMessage: tipErr(constants.ErrInvalidParameter),
 		}, nil
 	}
 	sideASet := make(map[uint64]struct{}, len(req.GetSideAPlayerIds()))
 	for _, id := range req.GetSideAPlayerIds() {
 		if id == 0 {
+			logx.WithContext(ctx).Infof("[friend] BatchCheckSocialRelations rejected: zero player id")
 			return &pb.BatchCheckSocialRelationsResponse{
-				ErrorMessage: tipErr(constants.ErrInvalidParameter, "zero player id"),
+				ErrorMessage: tipErr(constants.ErrInvalidParameter),
 			}, nil
 		}
 		sideASet[id] = struct{}{}
 	}
 	for _, id := range req.GetSideBPlayerIds() {
 		if id == 0 {
+			logx.WithContext(ctx).Infof("[friend] BatchCheckSocialRelations rejected: zero player id")
 			return &pb.BatchCheckSocialRelationsResponse{
-				ErrorMessage: tipErr(constants.ErrInvalidParameter, "zero player id"),
+				ErrorMessage: tipErr(constants.ErrInvalidParameter),
 			}, nil
 		}
 		if _, overlap := sideASet[id]; overlap {
+			logx.WithContext(ctx).Infof("[friend] BatchCheckSocialRelations rejected: overlapping player id=%d across sides", id)
 			return &pb.BatchCheckSocialRelationsResponse{
-				ErrorMessage: tipErr(constants.ErrInvalidParameter, "overlapping player id across sides"),
+				ErrorMessage: tipErr(constants.ErrInvalidParameter),
 			}, nil
 		}
 	}

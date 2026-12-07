@@ -130,11 +130,11 @@ const (
 // ── 小工具 ────────────────────────────────────────────────────
 
 func trialNotOpenTip() *base.TipInfoMessage {
-	return tipErr(constants.ErrActivityNotOpen, "guild trial not open")
+	return tipErr(constants.ErrActivityNotOpen)
 }
 
 func trialInviteExpiredTip() *base.TipInfoMessage {
-	return tipErr(constants.ErrTrialInviteExpired, "guild trial invite expired")
+	return tipErr(constants.ErrTrialInviteExpired)
 }
 
 // trialTeamInvalidParams 是 kGuildTrialTeamInvalid 的参数 [reason, player_id]。只放参数本身(客户端按位次填文案)。
@@ -249,7 +249,7 @@ func trialRewardChannelTip(d *ActivityDeps, bundle *assetpb.AssetBundle) *base.T
 		return assetChannelDisabledTip()
 	case d.OpIDs == nil:
 		logx.Error("[GuildTrial] asset op id minter not wired, refusing to open a trial lobby with item rewards")
-		return tipErr(constants.ErrIDGenUnavailable, "asset op id generator unavailable")
+		return tipErr(constants.ErrIDGenUnavailable)
 	default:
 		return nil
 	}

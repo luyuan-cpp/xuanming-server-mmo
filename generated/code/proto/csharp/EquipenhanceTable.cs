@@ -22,19 +22,20 @@ public static partial class EquipenhanceTableReflection {
   static EquipenhanceTableReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "ChhlcXVpcGVuaGFuY2VfdGFibGUucHJvdG8i3gEKEUVxdWlwRW5oYW5jZVRh",
+          "ChhlcXVpcGVuaGFuY2VfdGFibGUucHJvdG8ilwIKEUVxdWlwRW5oYW5jZVRh",
           "YmxlEgoKAmlkGAEgASgNEhcKD2JvbnVzX3Blcm15cmlhZBgCIAEoDRIUCgxz",
           "dWNjZXNzX3JhdGUYAyABKA0SFwoPZmFpbF9sZXZlbF9sb3NzGAQgASgNEhEK",
           "CWNvc3RfZ29sZBgFIAEoBBITCgttYXRlcmlhbF9pZBgGIAEoDRIWCg5tYXRl",
           "cmlhbF9jb3VudBgHIAEoDRISCgpwcm9maWxlX2lkGAggASgNEg0KBWxldmVs",
-          "GAkgASgNEhIKCnBpdHlfbGltaXQYCiABKA0iOQoVRXF1aXBFbmhhbmNlVGFi",
-          "bGVEYXRhEiAKBGRhdGEYASADKAsyEi5FcXVpcEVuaGFuY2VUYWJsZUJDCg5j",
-          "b20uZ2FtZS50YWJsZUIbRXF1aXBFbmhhbmNlVGFibGVPdXRlckNsYXNzUAFa",
-          "EmdlbmVyYXRlZC9wYi90YWJsZWIGcHJvdG8z"));
+          "GAkgASgNEhIKCnBpdHlfbGltaXQYCiABKA0SGQoRZXh0cmFfbWF0ZXJpYWxf",
+          "aWQYCyABKA0SHAoUZXh0cmFfbWF0ZXJpYWxfY291bnQYDCABKA0iOQoVRXF1",
+          "aXBFbmhhbmNlVGFibGVEYXRhEiAKBGRhdGEYASADKAsyEi5FcXVpcEVuaGFu",
+          "Y2VUYWJsZUJDCg5jb20uZ2FtZS50YWJsZUIbRXF1aXBFbmhhbmNlVGFibGVP",
+          "dXRlckNsYXNzUAFaEmdlbmVyYXRlZC9wYi90YWJsZWIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::EquipEnhanceTable), global::EquipEnhanceTable.Parser, new[]{ "Id", "BonusPermyriad", "SuccessRate", "FailLevelLoss", "CostGold", "MaterialId", "MaterialCount", "ProfileId", "Level", "PityLimit" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::EquipEnhanceTable), global::EquipEnhanceTable.Parser, new[]{ "Id", "BonusPermyriad", "SuccessRate", "FailLevelLoss", "CostGold", "MaterialId", "MaterialCount", "ProfileId", "Level", "PityLimit", "ExtraMaterialId", "ExtraMaterialCount" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::EquipEnhanceTableData), global::EquipEnhanceTableData.Parser, new[]{ "Data" }, null, null, null, null)
         }));
   }
@@ -87,6 +88,8 @@ public sealed partial class EquipEnhanceTable : pb::IMessage<EquipEnhanceTable>
     profileId_ = other.profileId_;
     level_ = other.level_;
     pityLimit_ = other.pityLimit_;
+    extraMaterialId_ = other.extraMaterialId_;
+    extraMaterialCount_ = other.extraMaterialCount_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -216,6 +219,30 @@ public sealed partial class EquipEnhanceTable : pb::IMessage<EquipEnhanceTable>
     }
   }
 
+  /// <summary>Field number for the "extra_material_id" field.</summary>
+  public const int ExtraMaterialIdFieldNumber = 11;
+  private uint extraMaterialId_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public uint ExtraMaterialId {
+    get { return extraMaterialId_; }
+    set {
+      extraMaterialId_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "extra_material_count" field.</summary>
+  public const int ExtraMaterialCountFieldNumber = 12;
+  private uint extraMaterialCount_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public uint ExtraMaterialCount {
+    get { return extraMaterialCount_; }
+    set {
+      extraMaterialCount_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -241,6 +268,8 @@ public sealed partial class EquipEnhanceTable : pb::IMessage<EquipEnhanceTable>
     if (ProfileId != other.ProfileId) return false;
     if (Level != other.Level) return false;
     if (PityLimit != other.PityLimit) return false;
+    if (ExtraMaterialId != other.ExtraMaterialId) return false;
+    if (ExtraMaterialCount != other.ExtraMaterialCount) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -258,6 +287,8 @@ public sealed partial class EquipEnhanceTable : pb::IMessage<EquipEnhanceTable>
     if (ProfileId != 0) hash ^= ProfileId.GetHashCode();
     if (Level != 0) hash ^= Level.GetHashCode();
     if (PityLimit != 0) hash ^= PityLimit.GetHashCode();
+    if (ExtraMaterialId != 0) hash ^= ExtraMaterialId.GetHashCode();
+    if (ExtraMaterialCount != 0) hash ^= ExtraMaterialCount.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -316,6 +347,14 @@ public sealed partial class EquipEnhanceTable : pb::IMessage<EquipEnhanceTable>
       output.WriteRawTag(80);
       output.WriteUInt32(PityLimit);
     }
+    if (ExtraMaterialId != 0) {
+      output.WriteRawTag(88);
+      output.WriteUInt32(ExtraMaterialId);
+    }
+    if (ExtraMaterialCount != 0) {
+      output.WriteRawTag(96);
+      output.WriteUInt32(ExtraMaterialCount);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -366,6 +405,14 @@ public sealed partial class EquipEnhanceTable : pb::IMessage<EquipEnhanceTable>
       output.WriteRawTag(80);
       output.WriteUInt32(PityLimit);
     }
+    if (ExtraMaterialId != 0) {
+      output.WriteRawTag(88);
+      output.WriteUInt32(ExtraMaterialId);
+    }
+    if (ExtraMaterialCount != 0) {
+      output.WriteRawTag(96);
+      output.WriteUInt32(ExtraMaterialCount);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -405,6 +452,12 @@ public sealed partial class EquipEnhanceTable : pb::IMessage<EquipEnhanceTable>
     }
     if (PityLimit != 0) {
       size += 1 + pb::CodedOutputStream.ComputeUInt32Size(PityLimit);
+    }
+    if (ExtraMaterialId != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeUInt32Size(ExtraMaterialId);
+    }
+    if (ExtraMaterialCount != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeUInt32Size(ExtraMaterialCount);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -447,6 +500,12 @@ public sealed partial class EquipEnhanceTable : pb::IMessage<EquipEnhanceTable>
     }
     if (other.PityLimit != 0) {
       PityLimit = other.PityLimit;
+    }
+    if (other.ExtraMaterialId != 0) {
+      ExtraMaterialId = other.ExtraMaterialId;
+    }
+    if (other.ExtraMaterialCount != 0) {
+      ExtraMaterialCount = other.ExtraMaterialCount;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -507,6 +566,14 @@ public sealed partial class EquipEnhanceTable : pb::IMessage<EquipEnhanceTable>
           PityLimit = input.ReadUInt32();
           break;
         }
+        case 88: {
+          ExtraMaterialId = input.ReadUInt32();
+          break;
+        }
+        case 96: {
+          ExtraMaterialCount = input.ReadUInt32();
+          break;
+        }
       }
     }
   #endif
@@ -564,6 +631,14 @@ public sealed partial class EquipEnhanceTable : pb::IMessage<EquipEnhanceTable>
         }
         case 80: {
           PityLimit = input.ReadUInt32();
+          break;
+        }
+        case 88: {
+          ExtraMaterialId = input.ReadUInt32();
+          break;
+        }
+        case 96: {
+          ExtraMaterialCount = input.ReadUInt32();
           break;
         }
       }

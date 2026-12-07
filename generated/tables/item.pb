@@ -185,3 +185,4 @@ c�c:	改名卡BQ使用后可修改一次角色名（冷却 7 天，旧名保�
 ��c:天墉灵灯B�仅自用绑定主城同乐气氛道具：在归元城/天墉城和平分线施放，全图赏灯并邀≥10级道友沾喜气领150绑定银两（周封顶3000绑银）。J-UI/Ugui/ShowcaseCosmeticsV1/icon_city_lantern
 ��c:庆功烟花B�仅自用绑定主城同乐气氛道具：在归元城/天墉城和平分线燃放烟花，全图欢庆并邀≥10级道友领300绑定银两（周封顶3000绑银）。J.UI/Ugui/ShowcaseCosmeticsV1/icon_city_firework
 ��c:仙茶同乐席B�仅自用绑定主城同乐气氛道具：在归元城/天墉城和平分线摆开仙茶席，全图共饮并邀≥10级道友领400绑定银两（周封顶3000绑银）。J/UI/Ugui/ShowcaseCosmeticsV1/icon_city_tea_table
+���N:天工淬灵符B�仅自用绑定高阶强化配套符箓：用于 V1 基础装备 +11 至 +15 强化（与市场百炼石 3:7 配套），免费二阶段蓄水池每周可同步自选领取，也可于灵石百宝阁直接补齐提速，不突破免费同战力上限。J9UI/Ugui/CraftQualitySkill/Icons/item_star_guarantee_charm

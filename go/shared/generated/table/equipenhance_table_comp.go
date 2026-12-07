@@ -53,6 +53,14 @@ type EquipEnhancePity_limitComp struct {
     Value uint32
 }
 
+type EquipEnhanceExtra_material_idComp struct {
+    Value uint32
+}
+
+type EquipEnhanceExtra_material_countComp struct {
+    Value uint32
+}
+
 
 // ============================================================
 // Factory helpers — build component from a proto row
@@ -96,5 +104,13 @@ func MakeEquipEnhanceLevelComp(row *pb.EquipEnhanceTable) EquipEnhanceLevelComp 
 
 func MakeEquipEnhancePity_limitComp(row *pb.EquipEnhanceTable) EquipEnhancePity_limitComp {
     return EquipEnhancePity_limitComp{Value: row.PityLimit}
+}
+
+func MakeEquipEnhanceExtra_material_idComp(row *pb.EquipEnhanceTable) EquipEnhanceExtra_material_idComp {
+    return EquipEnhanceExtra_material_idComp{Value: row.ExtraMaterialId}
+}
+
+func MakeEquipEnhanceExtra_material_countComp(row *pb.EquipEnhanceTable) EquipEnhanceExtra_material_countComp {
+    return EquipEnhanceExtra_material_countComp{Value: row.ExtraMaterialCount}
 }
 

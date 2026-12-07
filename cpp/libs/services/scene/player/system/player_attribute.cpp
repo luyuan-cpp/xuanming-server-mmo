@@ -47,6 +47,8 @@
 #include "table/code/battleprogressionrule_table.h"
 #include "table/code/class_table.h"
 #include "table/code/playerlevelexp_table.h"
+#include "localization/server_text_ids.h"
+#include "player/system/scheme_name_rules.h"
 #include "table/proto/tip/attribute_error_tip.pb.h"
 #include "table/proto/tip/common_error_tip.pb.h"
 #include "table/proto/tip/skill_error_tip.pb.h"
@@ -63,16 +65,9 @@ using attributerules::AllocError;
 using attributerules::PoolRule;
 
 constexpr uint32_t kDefaultSchemeId = 1;
-constexpr const char* kDefaultSchemeName = "方案一";
-
-// 方案自动命名:方案一 ~ 方案九,再往后用数字
-const char* const kSchemeOrdinals[] = {"一", "二", "三", "四", "五", "六", "七", "八", "九"};
 
 std::string DefaultSchemeName(uint32_t ordinal) {
-	if (ordinal >= 1 && ordinal <= 9) {
-		return std::string("方案") + kSchemeOrdinals[ordinal - 1];
-	}
-	return "方案" + std::to_string(ordinal);
+	return schemename::DefaultSchemeName(ordinal);
 }
 
 
@@ -667,46 +662,14 @@ uint64_t CreateSchemeCostFor(const PlayerAttributeComp& comp) {
 // 方案名校验:非空、不超表定字符数(按 UTF-8 码点数)、不含控制字符、至少一个可见码点
 // (全空格 / U+200B 零宽空格 / U+FEFF 之类在列表里是一片空白,玩家自己都分不清;与客户端
 // IsNullOrWhiteSpace 校验对齐,评审 2026-09-04)。
-bool IsInvisibleCodePoint(uint32_t cp) {
-	return cp == 0x20 || cp == 0xA0 || (cp >= 0x2000 && cp <= 0x200F) || cp == 0x2028 || cp == 0x2029 ||
-		   cp == 0x202F || cp == 0x205F || cp == 0x2060 || cp == 0x3000 || cp == 0xFEFF;
-}
-
-bool IsSchemeNameValid(const std::string& name) {
-	if (name.empty()) {
-		return false;
-	}
+uint32_t ValidateAttrSchemeName(std::string_view name) {
 	const auto* rule = RuleRow();
-	const uint32_t maxLen = (rule != nullptr && rule->scheme_name_max_len() > 0) ? rule->scheme_name_max_len() : 12;
-	uint32_t codePoints = 0;
-	bool hasVisible = false;
-	for (size_t i = 0; i < name.size();) {
-		const auto c = static_cast<unsigned char>(name[i]);
-		if (c < 0x20 || c == 0x7f) {
-			return false;
-		}
-		uint32_t cp = c;
-		size_t len = 1;
-		if (c >= 0xF0) { cp = c & 0x07; len = 4; }
-		else if (c >= 0xE0) { cp = c & 0x0F; len = 3; }
-		else if (c >= 0xC0) { cp = c & 0x1F; len = 2; }
-		if (i + len > name.size()) {
-			return false;  // 截断的 UTF-8 序列
-		}
-		for (size_t k = 1; k < len; ++k) {
-			const auto cc = static_cast<unsigned char>(name[i + k]);
-			if ((cc & 0xC0) != 0x80) {
-				return false;
-			}
-			cp = (cp << 6) | (cc & 0x3F);
-		}
-		i += len;
-		++codePoints;
-		if (!IsInvisibleCodePoint(cp)) {
-			hasVisible = true;
-		}
+	const uint32_t maxLen = (rule != nullptr && rule->scheme_name_max_len() > 0) ? rule->scheme_name_max_len() : 12u;
+	const auto res = schemename::ValidateSchemeNameDetailed(name, schemename::GetNameFilter(), maxLen);
+	if (res == schemename::ValidateResult::kFilterUnavailable) {
+		return kServiceUnavailable;
 	}
-	return hasVisible && codePoints <= maxLen;
+	return res == schemename::ValidateResult::kOk ? kSuccess : kAttributeSchemeNameInvalid;
 }
 
 // PlayerAttributeComp 是玩家必需组件,唯一创建点是加载时的 PlayerDatabaseMessageFieldsUnmarshal
@@ -730,7 +693,7 @@ void NormalizeSchemesOnLoad(PlayerAttributeComp& comp) {
 		if (comp.schemes_size() == 0) {
 			auto* scheme = comp.add_schemes();
 			scheme->set_scheme_id(kDefaultSchemeId);
-			scheme->set_name(kDefaultSchemeName);
+			scheme->set_name(DefaultSchemeName(kDefaultSchemeId));
 		}
 		comp.set_active_scheme_id(comp.schemes(0).scheme_id());
 	}
@@ -1218,9 +1181,14 @@ uint32_t PlayerAttributeSystem::CreateScheme(entt::entity player, const std::str
 	if (static_cast<uint32_t>(comp.schemes_size()) >= MaxSchemesFor(player)) {
 		return kAttributeSchemeLimitReached;
 	}
-	std::string finalName = name.empty() ? DefaultSchemeName(static_cast<uint32_t>(comp.schemes_size()) + 1) : name;
-	if (!IsSchemeNameValid(finalName)) {
-		return kAttributeSchemeNameInvalid;
+	std::string finalName;
+	if (name.empty()) {
+		finalName = DefaultSchemeName(static_cast<uint32_t>(comp.schemes_size()) + 1);
+	} else {
+		if (const auto nameErr = ValidateAttrSchemeName(name); nameErr != kSuccess) {
+			return nameErr;
+		}
+		finalName = name;
 	}
 	const auto cost = CreateSchemeCostFor(comp);
 	if (cost > 0) {
@@ -1277,8 +1245,8 @@ uint32_t PlayerAttributeSystem::RenameScheme(entt::entity player, uint32_t schem
 	if (const auto err = CheckWritable(player); err != kSuccess) {
 		return err;
 	}
-	if (!IsSchemeNameValid(name)) {
-		return kAttributeSchemeNameInvalid;
+	if (const auto nameErr = ValidateAttrSchemeName(name); nameErr != kSuccess) {
+		return nameErr;
 	}
 	auto* attributeComp = FindComp(player);
 	if (attributeComp == nullptr) {
@@ -1462,7 +1430,7 @@ uint32_t PlayerAttributeSystem::CommitSchemeAllocationAndSwitch(entt::entity pla
 		const auto* rule = RuleRow();
 		if (rule != nullptr && rule->switch_cooldown_seconds() > 0 &&
 			comp->last_switch_time() + rule->switch_cooldown_seconds() > now) {
-			notice = "战法与加点方案已保存，但加点切换处于冷却中，冷却结束后可切换生效";
+			notice = localization::Encode(localization::kServerAttrUnifiedSaveCooldownNotice);
 		} else {
 			comp->set_active_scheme_id(schemeId);
 			comp->set_last_switch_time(now);
@@ -1489,7 +1457,7 @@ void PlayerAttributeSystem::TrySyncLinkedScheme(entt::entity player, uint32_t sc
 	const auto* rule = RuleRow();
 	if (rule != nullptr && rule->switch_cooldown_seconds() > 0 &&
 		comp->last_switch_time() + rule->switch_cooldown_seconds() > now) {
-		notice = "战法已切换；加点方案处于60秒切换冷却中，冷却结束后可重新切换同步";
+		notice = localization::Encode(localization::kServerAttrSyncLinkedCooldownNotice);
 		return;
 	}
 	comp->set_active_scheme_id(schemeId);

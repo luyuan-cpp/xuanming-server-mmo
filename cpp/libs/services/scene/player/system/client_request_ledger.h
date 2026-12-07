@@ -153,6 +153,7 @@ struct ClientRequestResult
 	uint64_t materialRewardRevision{0};
 	uint32_t craftingMaterialCount{0};
 	uint32_t enhancementStoneCount{0};
+	uint32_t refineTalismanCount{0};
 	uint32_t craftingTradableCount{0};
 	uint32_t enhancementTradableCount{0};
 	uint32_t seasonCatchupPoints{0};

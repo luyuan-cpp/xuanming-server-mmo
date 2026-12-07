@@ -160,7 +160,7 @@ func WithActivities(d ActivityDeps) Option {
 // 生产由 guild.go 无条件装配、装配失败直接退出进程,走到这里只可能是装配代码被改坏 —— 所以每次都打 ERROR,让人看见。
 func activitiesNotWiredTip(rpc string) *base.TipInfoMessage {
 	logx.Errorf("[GuildActivity] %s refused: activity deps not wired (logic.WithActivities missing or Repo nil)", rpc)
-	return tipErr(constants.ErrActivityNotOpen, "guild activities not wired")
+	return tipErr(constants.ErrActivityNotOpen)
 }
 
 // activityNow 取本次请求唯一的"现在",并截到毫秒。
@@ -223,7 +223,7 @@ func (l *GuildLogic) activityPrelude(ctx context.Context, readPath bool) (activi
 			return activityActor{}, nil, fmt.Errorf("resolve guild of player %d (cached guild %d): %w", who.playerID, guildID, err)
 		}
 		if member, ok = memberOf(fresh, who.playerID); !ok {
-			return activityActor{}, tipErr(constants.ErrNotInGuild, "not in any guild"), nil
+			return activityActor{}, tipErr(constants.ErrNotInGuild), nil
 		}
 		if fresh.GuildID != guildID {
 			logx.Infof("[GuildActivity] player %d guild mapping healed from stale %d to %d", who.playerID, guildID, fresh.GuildID)
@@ -232,7 +232,7 @@ func (l *GuildLogic) activityPrelude(ctx context.Context, readPath bool) (activi
 	}
 	// 别区的帮会与没有帮会同一答复(与 GetGuild 的口径一致:不向客户端透露"它在别的区")。
 	if readPath && !l.visibleIn(g, zoneID) {
-		return activityActor{}, tipErr(constants.ErrNotInGuild, "guild not visible in home zone"), nil
+		return activityActor{}, tipErr(constants.ErrNotInGuild), nil
 	}
 	return activityActor{playerID: who.playerID, guild: g, member: member}, nil, nil
 }
@@ -264,7 +264,7 @@ func (l *GuildLogic) precheckActivity(ctx context.Context, d *ActivityDeps, a ac
 	// 只接受"该类型当前选中行且 Open":客户端伪造同类型另一行(比如已结束档期)的 id 一律按未开放(06 §6.13 C15)。
 	row, ok := activity.PickForWrite(activity.Rows(), typ, reqID, nowMs)
 	if !ok {
-		return activityPrecheck{}, tipErr(constants.ErrActivityNotOpen, "guild activity not open"), nil
+		return activityPrecheck{}, tipErr(constants.ErrActivityNotOpen), nil
 	}
 	rule, ok := activity.Rule()
 	if !ok {
@@ -317,7 +317,7 @@ func blockedTip(id uint32, params []string) *base.TipInfoMessage {
 	if len(params) > 0 {
 		return &base.TipInfoMessage{Id: id, Parameters: params}
 	}
-	return tipErr(id, "guild activity blocked")
+	return tipErr(id)
 }
 
 // u32Param 把数值格式化成 tip 参数(十进制),与 activity.Blocked 的参数格式一致。
@@ -401,16 +401,16 @@ func (l *GuildLogic) prepareActivityReward(ctx context.Context, d *ActivityDeps,
 func mintActivityOpID(ctx context.Context, d *ActivityDeps, playerID uint64) (uint64, *base.TipInfoMessage) {
 	if d.OpIDs == nil {
 		logx.Errorf("[GuildActivity] asset op id minter not wired (player=%d)", playerID)
-		return 0, tipErr(constants.ErrIDGenUnavailable, "asset op id generator unavailable")
+		return 0, tipErr(constants.ErrIDGenUnavailable)
 	}
 	id, err := d.OpIDs.Mint(ctx)
 	if err != nil {
 		logx.Errorf("[GuildActivity] asset op id generator refused to mint (player=%d): %v", playerID, err)
-		return 0, tipErr(constants.ErrIDGenUnavailable, "asset op id generator unavailable")
+		return 0, tipErr(constants.ErrIDGenUnavailable)
 	}
 	if id == 0 {
 		logx.Errorf("[GuildActivity] asset op id generator returned 0 (player=%d)", playerID)
-		return 0, tipErr(constants.ErrIDGenUnavailable, "asset op id generator unavailable")
+		return 0, tipErr(constants.ErrIDGenUnavailable)
 	}
 	return id, nil
 }
@@ -442,13 +442,13 @@ func (l *GuildLogic) activityTxTip(ctx context.Context, a activityActor, pre act
 	case errors.Is(err, data.ErrActivityJoinTooRecent):
 		return blockedTip(constants.ErrActivityJoinTooRecent, []string{u32Param(pre.rule.GetActivityJoinMinHours())}), nil
 	case errors.Is(err, data.ErrActivityAlreadyClaimed):
-		return tipErr(constants.ErrActivityAlreadyClaimed, "guild activity daily limit reached"), nil
+		return tipErr(constants.ErrActivityAlreadyClaimed), nil
 	case errors.Is(err, data.ErrActivityThresholdNotReached):
 		return blockedTip(constants.ErrActivityThresholdNotReached, []string{u32Param(online), u32Param(threshold)}), nil
 	case errors.Is(err, assetop.ErrTooManyPending):
 		// 守卫拒绝不是故障:整事务已回滚,什么都没提交,玩家待发的物品到账几件后再点即可(06 §6.9)。
 		logx.Infof("[GuildActivity] player %d has too many pending asset ops: %v", a.playerID, err)
-		return tipErr(constants.ErrAssetPending, "too many pending asset ops"), nil
+		return tipErr(constants.ErrAssetPending), nil
 	case errors.Is(err, data.ErrActivityPoison):
 		// 帮贡 / 资金相加会溢出:确定性失败,重试也一样。配表有上限,实际不可达;出现就是数据坏了,必须让人看见。
 		logx.Errorf("[GuildActivity] deterministic failure (guild %d, player %d, activity %d): %v",

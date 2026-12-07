@@ -158,6 +158,28 @@ private static final long serialVersionUID = 0L;
     return pityLimit_;
   }
 
+  public static final int EXTRA_MATERIAL_ID_FIELD_NUMBER = 11;
+  private int extraMaterialId_ = 0;
+  /**
+   * <code>uint32 extra_material_id = 11;</code>
+   * @return The extraMaterialId.
+   */
+  @java.lang.Override
+  public int getExtraMaterialId() {
+    return extraMaterialId_;
+  }
+
+  public static final int EXTRA_MATERIAL_COUNT_FIELD_NUMBER = 12;
+  private int extraMaterialCount_ = 0;
+  /**
+   * <code>uint32 extra_material_count = 12;</code>
+   * @return The extraMaterialCount.
+   */
+  @java.lang.Override
+  public int getExtraMaterialCount() {
+    return extraMaterialCount_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -201,6 +223,12 @@ private static final long serialVersionUID = 0L;
     }
     if (pityLimit_ != 0) {
       output.writeUInt32(10, pityLimit_);
+    }
+    if (extraMaterialId_ != 0) {
+      output.writeUInt32(11, extraMaterialId_);
+    }
+    if (extraMaterialCount_ != 0) {
+      output.writeUInt32(12, extraMaterialCount_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -246,6 +274,14 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeUInt32Size(10, pityLimit_);
     }
+    if (extraMaterialId_ != 0) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeUInt32Size(11, extraMaterialId_);
+    }
+    if (extraMaterialCount_ != 0) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeUInt32Size(12, extraMaterialCount_);
+    }
     return size;
   }
   @java.lang.Override
@@ -290,6 +326,10 @@ private static final long serialVersionUID = 0L;
         != other.getLevel()) return false;
     if (getPityLimit()
         != other.getPityLimit()) return false;
+    if (getExtraMaterialId()
+        != other.getExtraMaterialId()) return false;
+    if (getExtraMaterialCount()
+        != other.getExtraMaterialCount()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -322,6 +362,10 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getLevel();
     hash = (37 * hash) + PITY_LIMIT_FIELD_NUMBER;
     hash = (53 * hash) + getPityLimit();
+    hash = (37 * hash) + EXTRA_MATERIAL_ID_FIELD_NUMBER;
+    hash = (53 * hash) + getExtraMaterialId();
+    hash = (37 * hash) + EXTRA_MATERIAL_COUNT_FIELD_NUMBER;
+    hash = (53 * hash) + getExtraMaterialCount();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -463,6 +507,8 @@ private static final long serialVersionUID = 0L;
       profileId_ = 0;
       level_ = 0;
       pityLimit_ = 0;
+      extraMaterialId_ = 0;
+      extraMaterialCount_ = 0;
       return this;
     }
 
@@ -526,6 +572,12 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000200) != 0)) {
         result.pityLimit_ = pityLimit_;
       }
+      if (((from_bitField0_ & 0x00000400) != 0)) {
+        result.extraMaterialId_ = extraMaterialId_;
+      }
+      if (((from_bitField0_ & 0x00000800) != 0)) {
+        result.extraMaterialCount_ = extraMaterialCount_;
+      }
     }
 
     @java.lang.Override
@@ -569,6 +621,12 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getPityLimit() != 0) {
         setPityLimit(other.getPityLimit());
+      }
+      if (other.getExtraMaterialId() != 0) {
+        setExtraMaterialId(other.getExtraMaterialId());
+      }
+      if (other.getExtraMaterialCount() != 0) {
+        setExtraMaterialCount(other.getExtraMaterialCount());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -646,6 +704,16 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000200;
               break;
             } // case 80
+            case 88: {
+              extraMaterialId_ = input.readUInt32();
+              bitField0_ |= 0x00000400;
+              break;
+            } // case 88
+            case 96: {
+              extraMaterialCount_ = input.readUInt32();
+              bitField0_ |= 0x00000800;
+              break;
+            } // case 96
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -979,6 +1047,70 @@ private static final long serialVersionUID = 0L;
     public Builder clearPityLimit() {
       bitField0_ = (bitField0_ & ~0x00000200);
       pityLimit_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private int extraMaterialId_ ;
+    /**
+     * <code>uint32 extra_material_id = 11;</code>
+     * @return The extraMaterialId.
+     */
+    @java.lang.Override
+    public int getExtraMaterialId() {
+      return extraMaterialId_;
+    }
+    /**
+     * <code>uint32 extra_material_id = 11;</code>
+     * @param value The extraMaterialId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setExtraMaterialId(int value) {
+
+      extraMaterialId_ = value;
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>uint32 extra_material_id = 11;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearExtraMaterialId() {
+      bitField0_ = (bitField0_ & ~0x00000400);
+      extraMaterialId_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private int extraMaterialCount_ ;
+    /**
+     * <code>uint32 extra_material_count = 12;</code>
+     * @return The extraMaterialCount.
+     */
+    @java.lang.Override
+    public int getExtraMaterialCount() {
+      return extraMaterialCount_;
+    }
+    /**
+     * <code>uint32 extra_material_count = 12;</code>
+     * @param value The extraMaterialCount to set.
+     * @return This builder for chaining.
+     */
+    public Builder setExtraMaterialCount(int value) {
+
+      extraMaterialCount_ = value;
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>uint32 extra_material_count = 12;</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearExtraMaterialCount() {
+      bitField0_ = (bitField0_ & ~0x00000800);
+      extraMaterialCount_ = 0;
       onChanged();
       return this;
     }

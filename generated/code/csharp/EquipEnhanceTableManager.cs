@@ -69,6 +69,7 @@ namespace MmorpgClient.Table
             public readonly Dictionary<uint, EquipEnhanceTable> KvData;
             public readonly Dictionary<uint, IReadOnlyList<EquipEnhanceTable>> IdxMaterialId;
             public readonly Dictionary<uint, IReadOnlyList<EquipEnhanceTable>> IdxProfileId;
+            public readonly Dictionary<uint, IReadOnlyList<EquipEnhanceTable>> IdxExtraMaterialId;
 
             public Snapshot(EquipEnhanceTableData container, int capacity)
             {
@@ -77,6 +78,7 @@ namespace MmorpgClient.Table
                 KvData = new Dictionary<uint, EquipEnhanceTable>(capacity);
                 IdxMaterialId = new Dictionary<uint, IReadOnlyList<EquipEnhanceTable>>();
                 IdxProfileId = new Dictionary<uint, IReadOnlyList<EquipEnhanceTable>>();
+                IdxExtraMaterialId = new Dictionary<uint, IReadOnlyList<EquipEnhanceTable>>();
             }
         }
 
@@ -125,11 +127,13 @@ namespace MmorpgClient.Table
                 snap.KvData[row.Id] = row;
                 Index(snap.IdxMaterialId, row.MaterialId, row);
                 Index(snap.IdxProfileId, row.ProfileId, row);
+                Index(snap.IdxExtraMaterialId, row.ExtraMaterialId, row);
             }
 
             // 索引建完了,把所有桶从可变 List 冻成数组 —— 冻之前它们是可以被强转回 List 改掉的。
             Freeze(snap.IdxMaterialId);
             Freeze(snap.IdxProfileId);
+            Freeze(snap.IdxExtraMaterialId);
 
             // 原子换快照：到这一行为止读线程看到的都是上一代，之后看到的都是完整的新一代。
             _snapshot = snap;
@@ -185,7 +189,15 @@ namespace MmorpgClient.Table
             Snapshot snap = _snapshot;
             return Bucket(snap.IdxProfileId, key);
         }
+
+        /// <summary>Secondary index lookup on extra_material_id; 未命中返回空集合。</summary>
+        public IReadOnlyList<EquipEnhanceTable> GetByExtraMaterialId(uint key)
+        {
+            Snapshot snap = _snapshot;
+            return Bucket(snap.IdxExtraMaterialId, key);
+        }
         // FK: material_id → Item.id
+        // FK: extra_material_id → Item.id
 
         // ---- Exists ----
 
@@ -214,6 +226,12 @@ namespace MmorpgClient.Table
         {
             Snapshot snap = _snapshot;
             return Bucket(snap.IdxProfileId, key).Count;
+        }
+
+        public int CountByExtraMaterialIdIndex(uint key)
+        {
+            Snapshot snap = _snapshot;
+            return Bucket(snap.IdxExtraMaterialId, key).Count;
         }
 
         // ---- FindByIds (IN) ----

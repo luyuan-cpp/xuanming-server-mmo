@@ -232,7 +232,7 @@ func (l *GuildLogic) economyCaller(ctx context.Context) (uint64, *data.GuildData
 		return who.playerID, nil, nil, fmt.Errorf("resolve guild of player %d (cached guild %d): %w", who.playerID, guildID, err)
 	}
 	if fresh == nil {
-		return who.playerID, nil, tipErr(constants.ErrNotInGuild, "not in any guild"), nil
+		return who.playerID, nil, tipErr(constants.ErrNotInGuild), nil
 	}
 	if fresh.GuildID != guildID {
 		logx.Infof("[GuildEconomy] player %d guild mapping healed from stale %d to %d", who.playerID, guildID, fresh.GuildID)
@@ -272,7 +272,7 @@ func (l *GuildLogic) leftGuildWhileResolving(ctx context.Context, playerID, cach
 		return nil
 	}
 	logx.Infof("[Guild] player %d is in no guild on recheck (cached guild %d), answering not-in-guild (resolve: %v)", playerID, cachedGuildID, resolveErr)
-	return tipErr(constants.ErrNotInGuild, "not in any guild")
+	return tipErr(constants.ErrNotInGuild)
 }
 
 // memberOf 在快照里找某人。只用于展示与"省一次事务"的预判,授权一律在事务里复核。
@@ -299,21 +299,21 @@ func (l *GuildLogic) economyTip(ctx context.Context, playerID, guildID uint64, e
 		return nil, "", nil
 	case errors.Is(err, data.ErrGuildLevelTooLow):
 		// 捐献选项的 min_guild_level 与商品的 required_guild_level 共用一个码(05 §5.12)。
-		return tipErr(constants.ErrShopLevelTooLow, "guild level too low"), resultLevel, nil
+		return tipErr(constants.ErrShopLevelTooLow), resultLevel, nil
 	case errors.Is(err, data.ErrDonateLimit):
-		return tipErr(constants.ErrDonateLimit, "daily donate limit reached"), resultLimit, nil
+		return tipErr(constants.ErrDonateLimit), resultLimit, nil
 	case errors.Is(err, data.ErrShopLimit):
-		return tipErr(constants.ErrShopLimit, "shop purchase limit reached"), resultLimit, nil
+		return tipErr(constants.ErrShopLimit), resultLimit, nil
 	case errors.Is(err, data.ErrContributionInsufficient):
-		return tipErr(constants.ErrContributionInsufficient, "contribution insufficient"), resultInsufficient, nil
+		return tipErr(constants.ErrContributionInsufficient), resultInsufficient, nil
 	case errors.Is(err, data.ErrGuildMaxLevel):
-		return tipErr(constants.ErrMaxLevel, "guild already at max level"), resultLevel, nil
+		return tipErr(constants.ErrMaxLevel), resultLevel, nil
 	case errors.Is(err, data.ErrFundsInsufficient):
-		return tipErr(constants.ErrFundsInsufficient, "guild funds insufficient"), resultInsufficient, nil
+		return tipErr(constants.ErrFundsInsufficient), resultInsufficient, nil
 	case errors.Is(err, assetop.ErrTooManyPending):
 		// 守卫拒绝不是故障:未决行数 / 跨度超限时再发新指令会破坏 scene 账本窗口的正确性证明。
 		logx.Infof("[GuildEconomy] player %d has too many pending asset ops: %v", playerID, err)
-		return tipErr(constants.ErrAssetPending, "too many pending asset ops"), resultPendingGuard, nil
+		return tipErr(constants.ErrAssetPending), resultPendingGuard, nil
 	}
 	tip, mapped := l.mapWriteErr(ctx, playerID, guildID, guildID, err)
 	return tip, resultOfMapped(tip, mapped), mapped
@@ -352,7 +352,7 @@ func resultOfFault(err error) string {
 // assetChannelDisabledTip:资产通道关闭(裁决 D)时捐献 / 兑换的答复。沿用 kGuildAssetPending 的
 // "请稍后再试"文案,不另发码:对玩家来说这就是"暂时办不了",而开关属于运维窗口。
 func assetChannelDisabledTip() *base.TipInfoMessage {
-	return tipErr(constants.ErrAssetPending, "guild asset channel disabled")
+	return tipErr(constants.ErrAssetPending)
 }
 
 // mintAssetOpID 取一个 op_id(同时作 correlation_id)。
@@ -362,16 +362,16 @@ func assetChannelDisabledTip() *base.TipInfoMessage {
 func (l *GuildLogic) mintAssetOpID(ctx context.Context, eco *EconomyDeps, playerID uint64) (uint64, *base.TipInfoMessage) {
 	if eco.OpIDs == nil {
 		logx.Errorf("[GuildEconomy] asset op id minter not wired (player=%d)", playerID)
-		return 0, tipErr(constants.ErrIDGenUnavailable, "asset op id generator unavailable")
+		return 0, tipErr(constants.ErrIDGenUnavailable)
 	}
 	id, err := eco.OpIDs.Mint(ctx)
 	if err != nil {
 		logx.Errorf("[GuildEconomy] asset op id generator refused to mint (player=%d): %v", playerID, err)
-		return 0, tipErr(constants.ErrIDGenUnavailable, "asset op id generator unavailable")
+		return 0, tipErr(constants.ErrIDGenUnavailable)
 	}
 	if id == 0 {
 		logx.Errorf("[GuildEconomy] asset op id generator returned 0 (player=%d)", playerID)
-		return 0, tipErr(constants.ErrIDGenUnavailable, "asset op id generator unavailable")
+		return 0, tipErr(constants.ErrIDGenUnavailable)
 	}
 	return id, nil
 }
@@ -499,9 +499,9 @@ func donationRejectTip(order pb.GuildAssetOrderStatus, reason uint32) *base.TipI
 		return nil
 	}
 	if reason == assetop.ReasonCurrencyInsufficient {
-		return tipErr(constants.ErrCurrencyInsufficient, "currency insufficient")
+		return tipErr(constants.ErrCurrencyInsufficient)
 	}
-	return tipErr(constants.ErrAssetRejected, "asset op rejected")
+	return tipErr(constants.ErrAssetRejected)
 }
 
 // settledView 在同步投递之后回读指令状态,给回包定视图。
@@ -775,12 +775,12 @@ func (l *GuildLogic) clientRequestHit(ctx context.Context, eco *EconomyDeps, key
 func clientRequestMismatch(hit data.ClientRequestHit, kind pb.GuildAssetOpKind, refID, refCount uint32, expectedGuildID uint64) *base.TipInfoMessage {
 	if !hit.OpFound {
 		logx.Errorf("[GuildEconomy] client request record points at a missing op, refusing without re-executing (op_id=%d)", hit.OpID)
-		return tipErr(uint32(tablepb.CommonError_kInvalidParameter), "client request record outlived its op")
+		return tipErr(uint32(tablepb.CommonError_kInvalidParameter))
 	}
 	if hit.Op.Kind != kind || hit.Op.RefID != refID || hit.Op.RefCount != refCount || (expectedGuildID != 0 && hit.Op.GuildID != expectedGuildID) {
 		logx.Errorf("[GuildEconomy] client_request_id reused with different parameters, refusing (player=%d first op_id=%d kind=%d ref=%d count=%d; now kind=%d ref=%d count=%d)",
 			hit.Op.PlayerID, hit.OpID, hit.Op.Kind, hit.Op.RefID, hit.Op.RefCount, kind, refID, refCount)
-		return tipErr(uint32(tablepb.CommonError_kInvalidParameter), "client_request_id reused with different parameters")
+		return tipErr(uint32(tablepb.CommonError_kInvalidParameter))
 	}
 	return nil
 }
@@ -839,7 +839,7 @@ func (l *GuildLogic) donateOnce(ctx context.Context, eco *EconomyDeps, req *pb.D
 	}
 	// 这里只做纯预检；提交事务锁的仍是这个确定的g.GuildID及其成员行，换帮不会重选目标。
 	if req.GetExpectedGuildId() != 0 && req.GetExpectedGuildId() != g.GuildID {
-		return &pb.DonateToGuildResponse{ErrorMessage: tipErr(constants.ErrNotInGuild, "guild changed")}, resultNotMember, nil
+		return &pb.DonateToGuildResponse{ErrorMessage: tipErr(constants.ErrNotInGuild)}, resultNotMember, nil
 	}
 	if eco.Loop == nil {
 		return &pb.DonateToGuildResponse{ErrorMessage: assetChannelDisabledTip()}, resultDisabled, nil
@@ -848,11 +848,11 @@ func (l *GuildLogic) donateOnce(ctx context.Context, eco *EconomyDeps, req *pb.D
 	row, ok := table.GuildDonateTableManagerInstance.FindById(req.GetDonateId())
 	if !ok {
 		// 客户端的选项来自 GetGuildDonateOptions,查不到只可能是热更删了行或请求被篡改 —— 按拒绝答复。
-		return &pb.DonateToGuildResponse{ErrorMessage: tipErr(constants.ErrAssetRejected, "donate option not found")}, resultNotFound, nil
+		return &pb.DonateToGuildResponse{ErrorMessage: tipErr(constants.ErrAssetRejected)}, resultNotFound, nil
 	}
 	// 缓存预判只为省一次发号与事务;事务内按 MySQL 的 level 复核。
 	if g.Level < row.GetMinGuildLevel() {
-		return &pb.DonateToGuildResponse{ErrorMessage: tipErr(constants.ErrShopLevelTooLow, "guild level too low")}, resultLevel, nil
+		return &pb.DonateToGuildResponse{ErrorMessage: tipErr(constants.ErrShopLevelTooLow)}, resultLevel, nil
 	}
 	deadlineAfterMs, ok := assetOpDeadlineMs()
 	if !ok {
@@ -1046,7 +1046,7 @@ func (l *GuildLogic) replayShopOrder(ctx context.Context, eco *EconomyDeps, req 
 	}
 	if order.GetStatus() == pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_REJECTED {
 		// 同首次回包:兑换被拒一律"已撤销"。
-		resp.ErrorMessage = tipErr(constants.ErrAssetRejected, "asset op rejected")
+		resp.ErrorMessage = tipErr(constants.ErrAssetRejected)
 	}
 	return resp, resultReplayed, true, nil
 }
@@ -1062,7 +1062,7 @@ func (l *GuildLogic) buyOnce(ctx context.Context, eco *EconomyDeps, req *pb.BuyG
 		return &pb.BuyGuildShopGoodsResponse{ErrorMessage: tip}, resultNotMember, nil
 	}
 	if req.GetExpectedGuildId() != 0 && req.GetExpectedGuildId() != g.GuildID {
-		return &pb.BuyGuildShopGoodsResponse{ErrorMessage: tipErr(constants.ErrNotInGuild, "guild changed")}, resultNotMember, nil
+		return &pb.BuyGuildShopGoodsResponse{ErrorMessage: tipErr(constants.ErrNotInGuild)}, resultNotMember, nil
 	}
 	if eco.Loop == nil {
 		return &pb.BuyGuildShopGoodsResponse{ErrorMessage: assetChannelDisabledTip()}, resultDisabled, nil
@@ -1070,7 +1070,7 @@ func (l *GuildLogic) buyOnce(ctx context.Context, eco *EconomyDeps, req *pb.BuyG
 
 	row, ok := table.GuildShopTableManagerInstance.FindById(req.GetGoodsId())
 	if !ok {
-		return &pb.BuyGuildShopGoodsResponse{ErrorMessage: tipErr(constants.ErrShopGoodsNotFound, "shop goods not found")}, resultNotFound, nil
+		return &pb.BuyGuildShopGoodsResponse{ErrorMessage: tipErr(constants.ErrShopGoodsNotFound)}, resultNotFound, nil
 	}
 	count := shopBuyCount(req)
 	maxStack, ok := itemMaxStack(row.GetItemId())
@@ -1079,11 +1079,11 @@ func (l *GuildLogic) buyOnce(ctx context.Context, eco *EconomyDeps, req *pb.BuyG
 		return nil, resultError, status.Errorf(codes.Internal, "Item row %d of GuildShop[%d] missing", row.GetItemId(), row.GetId())
 	}
 	if count > MaxBuyCount(row, maxStack) {
-		return &pb.BuyGuildShopGoodsResponse{ErrorMessage: tipErr(constants.ErrShopLimit, "count exceeds max buy count")}, resultLimit, nil
+		return &pb.BuyGuildShopGoodsResponse{ErrorMessage: tipErr(constants.ErrShopLimit)}, resultLimit, nil
 	}
 	// 以下两条是预判,只为省一次发号与事务;事务内按 MySQL 锁行复核。
 	if g.Level < row.GetRequiredGuildLevel() {
-		return &pb.BuyGuildShopGoodsResponse{ErrorMessage: tipErr(constants.ErrShopLevelTooLow, "guild level too low")}, resultLevel, nil
+		return &pb.BuyGuildShopGoodsResponse{ErrorMessage: tipErr(constants.ErrShopLevelTooLow)}, resultLevel, nil
 	}
 	// cost_contribution ≤ 1e9 且 count ≤ MaxShopBuyCount(启动校验),乘积不会溢出。
 	cost := row.GetCostContribution() * uint64(count)
@@ -1173,7 +1173,7 @@ func (l *GuildLogic) buyOnce(ctx context.Context, eco *EconomyDeps, req *pb.BuyG
 	switch order {
 	case pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_REJECTED:
 		// 兑换被拒一律"已撤销"(05 §5.27 第 9 步):scene 的拒绝原因对兑换没有可操作的区分。
-		resp.ErrorMessage = tipErr(constants.ErrAssetRejected, "asset op rejected")
+		resp.ErrorMessage = tipErr(constants.ErrAssetRejected)
 		resp.ContributionBalance = l.refundedBalance(ctx, eco, g.GuildID, playerID, reserved.BalanceAfter)
 	case pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_ABORTED:
 		// 兑换不设截止,同步路径上理论上到不了 ABORTED;真出现也同样已退帮贡,余额照样直读。
@@ -1203,9 +1203,9 @@ func (l *GuildLogic) contributionPrecheck(ctx context.Context, eco *EconomyDeps,
 	case !found:
 		// 快照说他在帮、MySQL 说不在:以 MySQL 为准,顺手纠正映射(同 mapWriteErr 的 ErrNotGuildMember 一支)。
 		l.verifyMapping(ctx, playerID, g.GuildID)
-		return tipErr(constants.ErrNotInGuild, "not a member of the guild"), resultNotMember
+		return tipErr(constants.ErrNotInGuild), resultNotMember
 	case balance < cost:
-		return tipErr(constants.ErrContributionInsufficient, "contribution insufficient"), resultInsufficient
+		return tipErr(constants.ErrContributionInsufficient), resultInsufficient
 	default:
 		return nil, ""
 	}
@@ -1258,7 +1258,7 @@ func (l *GuildLogic) getGuildDonateOptions(ctx context.Context, _ *pb.GetGuildDo
 	}
 	if !found {
 		l.verifyMapping(ctx, playerID, g.GuildID)
-		return &pb.GetGuildDonateOptionsResponse{ErrorMessage: tipErr(constants.ErrNotInGuild, "not a member of the guild")}, resultNotMember, nil
+		return &pb.GetGuildDonateOptionsResponse{ErrorMessage: tipErr(constants.ErrNotInGuild)}, resultNotMember, nil
 	}
 	usage, err := eco.Repo.DonateUsage(ctx, playerID, gameday.WeekKey(now))
 	if err != nil {
@@ -1335,7 +1335,7 @@ func (l *GuildLogic) getGuildShop(ctx context.Context, _ *pb.GetGuildShopRequest
 	}
 	if !found {
 		l.verifyMapping(ctx, playerID, g.GuildID)
-		return &pb.GetGuildShopResponse{ErrorMessage: tipErr(constants.ErrNotInGuild, "not a member of the guild")}, resultNotMember, nil
+		return &pb.GetGuildShopResponse{ErrorMessage: tipErr(constants.ErrNotInGuild)}, resultNotMember, nil
 	}
 	usage, err := eco.Repo.ShopUsage(ctx, playerID, gameday.DayKey(now), gameday.WeekKey(now))
 	if err != nil {

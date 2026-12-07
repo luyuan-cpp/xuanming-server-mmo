@@ -34,21 +34,21 @@ func (l *TrialChallengeCardLogic) CreateTrialChallengeCard(in *matchpb.CreateTri
 	detail, ok := ctxkeys.GetSessionDetails(l.ctx)
 	if !ok || detail.GetPlayerId() == 0 {
 		l.Errorf("[trial_card] CreateTrialChallengeCard missing session identity battle=%d", in.GetBattleId())
-		return &matchpb.CreateTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份")}, nil
+		return &matchpb.CreateTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	if in.GetBattleId() == 0 {
-		return &matchpb.CreateTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrBattleReportNotFound, "该试炼战报不可用于签发约战帖")}, nil
+		return &matchpb.CreateTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrBattleReportNotFound)}, nil
 	}
 	if l.svcCtx == nil || l.svcCtx.Authority == nil || l.svcCtx.BattleIDGen == nil {
-		return &matchpb.CreateTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrInternal, "约战帖服务暂不可用")}, nil
+		return &matchpb.CreateTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	card, err := l.svcCtx.Authority.CreateTrialChallengeCard(l.ctx, detail.GetPlayerId(), in.GetBattleId(), l.svcCtx.BattleIDGen.Generate)
 	switch {
 	case errors.Is(err, authority.ErrTrialChallengeBattleNotEligible):
-		return &matchpb.CreateTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrBattleReportNotFound, "仅本人近期有效通关的试炼志战报可签发约战帖")}, nil
+		return &matchpb.CreateTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrBattleReportNotFound)}, nil
 	case err != nil:
 		l.Errorf("[trial_card] CreateTrialChallengeCard failed player=%d battle=%d: %v", detail.GetPlayerId(), in.GetBattleId(), err)
-		return &matchpb.CreateTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrInternal, "签发约战帖失败，请稍后重试")}, nil
+		return &matchpb.CreateTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	return &matchpb.CreateTrialChallengeCardResponse{Card: card}, nil
 }
@@ -57,21 +57,21 @@ func (l *TrialChallengeCardLogic) GetTrialChallengeCard(in *matchpb.GetTrialChal
 	detail, ok := ctxkeys.GetSessionDetails(l.ctx)
 	if !ok || detail.GetPlayerId() == 0 {
 		l.Errorf("[trial_card] GetTrialChallengeCard missing session identity card=%d", in.GetCardId())
-		return &matchpb.GetTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份")}, nil
+		return &matchpb.GetTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	if in.GetCardId() == 0 {
-		return &matchpb.GetTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrBattleReportNotFound, "约战帖不存在或已过期")}, nil
+		return &matchpb.GetTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrBattleReportNotFound)}, nil
 	}
 	if l.svcCtx == nil || l.svcCtx.Authority == nil {
-		return &matchpb.GetTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrInternal, "约战帖暂时读不到")}, nil
+		return &matchpb.GetTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	card, err := l.svcCtx.Authority.GetTrialChallengeCard(l.ctx, in.GetCardId())
 	switch {
 	case errors.Is(err, authority.ErrTrialChallengeCardNotFound):
-		return &matchpb.GetTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrBattleReportNotFound, "约战帖不存在或已过期")}, nil
+		return &matchpb.GetTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrBattleReportNotFound)}, nil
 	case err != nil:
 		l.Errorf("[trial_card] GetTrialChallengeCard failed player=%d card=%d: %v", detail.GetPlayerId(), in.GetCardId(), err)
-		return &matchpb.GetTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrInternal, "约战帖暂时读不到")}, nil
+		return &matchpb.GetTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	return &matchpb.GetTrialChallengeCardResponse{Card: card}, nil
 }
@@ -80,21 +80,21 @@ func (l *TrialChallengeCardLogic) GetSharedTrialReplay(in *matchpb.GetSharedTria
 	detail, ok := ctxkeys.GetSessionDetails(l.ctx)
 	if !ok || detail.GetPlayerId() == 0 {
 		l.Errorf("[trial_card] GetSharedTrialReplay missing session identity card=%d", in.GetCardId())
-		return &matchpb.GetSharedTrialReplayResponse{ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份")}, nil
+		return &matchpb.GetSharedTrialReplayResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	if in.GetCardId() == 0 {
-		return &matchpb.GetSharedTrialReplayResponse{ErrorMessage: tipErr(constants.ErrBattleReportNotFound, "约战帖回放不存在或已过期")}, nil
+		return &matchpb.GetSharedTrialReplayResponse{ErrorMessage: tipErr(constants.ErrBattleReportNotFound)}, nil
 	}
 	if l.svcCtx == nil || l.svcCtx.Authority == nil {
-		return &matchpb.GetSharedTrialReplayResponse{ErrorMessage: tipErr(constants.ErrInternal, "回放暂时读不到")}, nil
+		return &matchpb.GetSharedTrialReplayResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	env, err := l.svcCtx.Authority.GetSharedTrialReplay(l.ctx, in.GetCardId())
 	switch {
 	case errors.Is(err, authority.ErrTrialChallengeReplayNotFound):
-		return &matchpb.GetSharedTrialReplayResponse{ErrorMessage: tipErr(constants.ErrBattleReportNotFound, "约战帖回放不存在或已过期")}, nil
+		return &matchpb.GetSharedTrialReplayResponse{ErrorMessage: tipErr(constants.ErrBattleReportNotFound)}, nil
 	case err != nil:
 		l.Errorf("[trial_card] GetSharedTrialReplay failed player=%d card=%d: %v", detail.GetPlayerId(), in.GetCardId(), err)
-		return &matchpb.GetSharedTrialReplayResponse{ErrorMessage: tipErr(constants.ErrInternal, "回放暂时读不到")}, nil
+		return &matchpb.GetSharedTrialReplayResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	return &matchpb.GetSharedTrialReplayResponse{Replay: env}, nil
 }

@@ -339,7 +339,7 @@ func TestLobbyAttachFailureIsNotRecorded(t *testing.T) {
 			return nil, errors.New("battle 节点不可达")
 		}},
 		{name: "battle 拒绝(实例不符 / 非公开)", attach: func(*battlepb.AttachRelayGateRequest) (*battlepb.AttachRelayGateResponse, error) {
-			return &battlepb.AttachRelayGateResponse{ErrorMessage: tipErr(uint32(table.CommonError_kInvalidParameter), "拒绝")}, nil
+			return &battlepb.AttachRelayGateResponse{ErrorMessage: tipErr(uint32(table.CommonError_kInvalidParameter))}, nil
 		}, closeTip: constants.ErrBattleNotWatchable},
 		{name: "回包缺实例", attach: func(*battlepb.AttachRelayGateRequest) (*battlepb.AttachRelayGateResponse, error) {
 			return &battlepb.AttachRelayGateResponse{DeadlineMs: testRelayDeadlineMs}, nil
@@ -381,7 +381,7 @@ func TestLobbyAttachMissingRoomEvictsIndex(t *testing.T) {
 	svcCtx, _ := newRelaySvcCtx(t)
 	relay := stubRelayRPCs(t)
 	relay.onAttach = func(*battlepb.AttachRelayGateRequest) (*battlepb.AttachRelayGateResponse, error) {
-		return &battlepb.AttachRelayGateResponse{ErrorMessage: tipErr(uint32(table.CommonError_kEntityIsNull), "房间不存在")}, nil
+		return &battlepb.AttachRelayGateResponse{ErrorMessage: tipErr(uint32(table.CommonError_kEntityIsNull))}, nil
 	}
 	const watcher, battleId = uint64(7430), uint64(883030)
 	registerBattle(t, svcCtx, battleId, nowMs())
@@ -506,7 +506,7 @@ func TestLobbyPromoteFailureReleasesQuota(t *testing.T) {
 			return nil, errors.New("battle 节点不可达")
 		}},
 		{"battle 拒绝", func(*battlepb.PromoteSpectateBroadcastRequest) (*battlepb.PromoteSpectateBroadcastResponse, error) {
-			return &battlepb.PromoteSpectateBroadcastResponse{ErrorMessage: tipErr(uint32(table.CommonError_kInvalidParameter), "拒绝")}, nil
+			return &battlepb.PromoteSpectateBroadcastResponse{ErrorMessage: tipErr(uint32(table.CommonError_kInvalidParameter))}, nil
 		}},
 	}
 	for i, c := range cases {
@@ -626,7 +626,7 @@ func TestLobbyPromoteMissingRoomRejectsViewerAndEvicts(t *testing.T) {
 			svcCtx.Config.Spectate.BroadcastAutoGateThreshold = 1
 			relay := stubRelayRPCs(t)
 			relay.onPromote = func(*battlepb.PromoteSpectateBroadcastRequest) (*battlepb.PromoteSpectateBroadcastResponse, error) {
-				return &battlepb.PromoteSpectateBroadcastResponse{ErrorMessage: tipErr(uint32(table.CommonError_kEntityIsNull), "房间不存在")}, nil
+				return &battlepb.PromoteSpectateBroadcastResponse{ErrorMessage: tipErr(uint32(table.CommonError_kEntityIsNull))}, nil
 			}
 			watcher, battleId := uint64(7510+i), uint64(883110+i)
 			registerBattle(t, svcCtx, battleId, nowMs())

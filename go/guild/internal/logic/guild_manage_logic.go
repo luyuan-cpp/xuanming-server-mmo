@@ -248,7 +248,7 @@ func (l *GuildLogic) operatorGuild(ctx context.Context, playerID uint64) (uint64
 			return 0, nil, err
 		}
 		if id == 0 {
-			return 0, tipErr(constants.ErrNotInGuild, "not in any guild"), nil
+			return 0, tipErr(constants.ErrNotInGuild), nil
 		}
 	}
 	return id, nil, nil
@@ -287,35 +287,35 @@ func (l *GuildLogic) mapWriteErr(ctx context.Context, actor, logGuildID, cachedG
 	case errors.Is(err, data.ErrGuildGone), errors.Is(err, data.ErrGuildZoneMismatch):
 		// 别区的帮会与不存在的帮会同一答复,不向客户端透露"它在别的区"。
 		l.verifyMapping(ctx, actor, cachedGuildID)
-		return tipErr(constants.ErrGuildNotFound, "guild not found"), nil
+		return tipErr(constants.ErrGuildNotFound), nil
 	case errors.Is(err, data.ErrNotGuildMember):
 		l.verifyMapping(ctx, actor, cachedGuildID)
-		return tipErr(constants.ErrNotInGuild, "not a member of the guild"), nil
+		return tipErr(constants.ErrNotInGuild), nil
 	case errors.Is(err, data.ErrTargetNotMember):
-		return tipErr(constants.ErrTargetNotMember, "target is not a member"), nil
+		return tipErr(constants.ErrTargetNotMember), nil
 	case errors.Is(err, data.ErrRankTooLow):
-		return tipErr(constants.ErrRankTooLow, "rank too low"), nil
+		return tipErr(constants.ErrRankTooLow), nil
 	case errors.Is(err, data.ErrOfficerLimit):
-		return tipErr(constants.ErrOfficerLimit, "officer limit reached"), nil
+		return tipErr(constants.ErrOfficerLimit), nil
 	case errors.Is(err, data.ErrLeaderCantLeave):
-		return tipErr(constants.ErrLeaderCantLeave, "leader cannot leave, disband or transfer instead"), nil
+		return tipErr(constants.ErrLeaderCantLeave), nil
 	case errors.Is(err, data.ErrGuildFull):
-		return tipErr(constants.ErrGuildFull, "guild is full"), nil
+		return tipErr(constants.ErrGuildFull), nil
 	case errors.Is(err, data.ErrPlayerAlreadyInGuild):
 		// 缓存说他没入帮、MySQL 说他入了:以 MySQL 为准并顺手把 0 映射纠正回来。
 		l.verifyMapping(ctx, actor, 0)
-		return tipErr(constants.ErrAlreadyInGuild, "already in a guild"), nil
+		return tipErr(constants.ErrAlreadyInGuild), nil
 	case errors.Is(err, data.ErrApplicationNotFound):
-		return tipErr(constants.ErrApplicationNotFound, "application not found or expired"), nil
+		return tipErr(constants.ErrApplicationNotFound), nil
 	case errors.Is(err, data.ErrApplicationLimit):
-		return tipErr(constants.ErrApplicationLimit, "pending application limit reached"), nil
+		return tipErr(constants.ErrApplicationLimit), nil
 	case errors.Is(err, data.ErrApplicationQueueFull):
-		return tipErr(constants.ErrApplicationQueueFull, "guild application queue is full"), nil
+		return tipErr(constants.ErrApplicationQueueFull), nil
 	case errors.Is(err, data.ErrWriteConflict):
 		// 记 Info 不记 Error:两个人同时改同一个帮会是正常玩法,客户端原地重试一次就能成功。
 		// 这里**不能**回 gRPC 错误 —— 那会让客户端进入重连隔离(见文件头纪律 3)。
 		logx.Infof("[guild] guild %d write conflict (player %d), asking the client to retry: %v", logGuildID, actor, err)
-		return tipErr(constants.ErrBusyRetry, "guild write conflict"), nil
+		return tipErr(constants.ErrBusyRetry), nil
 	case errors.Is(err, data.ErrLeaderMismatch), errors.Is(err, data.ErrGuildLevelConfigMissing):
 		// 双存储互相矛盾 / 配表缺行:这不是玩家能修的,必须以故障形式暴露出来让人看见。
 		logx.Errorf("[guild] guild %d data or config inconsistent (player %d): %v", logGuildID, actor, err)
@@ -331,10 +331,10 @@ func (l *GuildLogic) mapWriteErr(ctx context.Context, actor, logGuildID, cachedG
 // "这个人不在帮里"就是最准确的解释,客户端也已经有这条文案。
 func targetTip(actor, target uint64) *base.TipInfoMessage {
 	if target == 0 {
-		return tipErr(constants.ErrTargetNotMember, "target player id is zero")
+		return tipErr(constants.ErrTargetNotMember)
 	}
 	if target == actor {
-		return tipErr(constants.ErrCannotTargetSelf, "cannot target self")
+		return tipErr(constants.ErrCannotTargetSelf)
 	}
 	return nil
 }
@@ -342,7 +342,8 @@ func targetTip(actor, target uint64) *base.TipInfoMessage {
 // reviewTip 组一个只带 tip 的审批响应。审批的前置分支特别多(§12.2.1),
 // 抽出来免得每条分支都写一遍结构体字面量。
 func reviewTip(id uint32, reason string) *pb.ReviewGuildApplicationResponse {
-	return &pb.ReviewGuildApplicationResponse{ErrorMessage: tipErr(id, reason)}
+	logx.Infof("[guild] ReviewGuildApplication rejected code=%d reason=%s", id, reason)
+	return &pb.ReviewGuildApplicationResponse{ErrorMessage: tipErr(id)}
 }
 
 // applicantZoneResult 是审批时"并行查申请人归属 zone"那条协程的返回值。
@@ -379,7 +380,7 @@ func (l *GuildLogic) SetGuildMemberRole(ctx context.Context, req *pb.SetGuildMem
 	// 帮主只能经 TransferGuildLeader 产生:这里放行 role=3 就等于开了"自己升自己"的后门。
 	// 2 是持久化编码里刻意跳过的空号,同样拒绝(constants.AssignableRole)。
 	if !constants.AssignableRole(req.GetRole()) {
-		return &pb.SetGuildMemberRoleResponse{ErrorMessage: tipErr(constants.ErrNoPermission, "role not assignable")}, nil
+		return &pb.SetGuildMemberRoleResponse{ErrorMessage: tipErr(constants.ErrNoPermission)}, nil
 	}
 
 	// expected_guild_id 非 0 时只在该帮任免,不在该帮回 kGuildNotInGuild + 当前帮会快照(expected_guild.go)。
@@ -505,14 +506,14 @@ func (l *GuildLogic) ApplyJoinGuild(ctx context.Context, req *pb.ApplyJoinGuildR
 	}
 	guildID := req.GetGuildId()
 	if guildID == 0 {
-		return &pb.ApplyJoinGuildResponse{ErrorMessage: tipErr(constants.ErrGuildNotFound, "guild id is zero")}, nil
+		return &pb.ApplyJoinGuildResponse{ErrorMessage: tipErr(constants.ErrGuildNotFound)}, nil
 	}
 	allowed, err := l.applicationQuota.Allow(ctx, actor)
 	if err != nil {
 		return nil, status.FromContextError(err).Err()
 	}
 	if !allowed {
-		return &pb.ApplyJoinGuildResponse{ErrorMessage: tipErr(uint32(tablepb.CommonError_kRateLimitExceeded), "too many guild applications, retry later")}, nil
+		return &pb.ApplyJoinGuildResponse{ErrorMessage: tipErr(uint32(tablepb.CommonError_kRateLimitExceeded))}, nil
 	}
 
 	// 缓存预检只是省一次事务,不是判据:缓存说他入了帮时先用 MySQL 复核,
@@ -527,7 +528,7 @@ func (l *GuildLogic) ApplyJoinGuild(ctx context.Context, req *pb.ApplyJoinGuildR
 			return nil, err
 		}
 		if verified > 0 {
-			return &pb.ApplyJoinGuildResponse{ErrorMessage: tipErr(constants.ErrAlreadyInGuild, "already in a guild")}, nil
+			return &pb.ApplyJoinGuildResponse{ErrorMessage: tipErr(constants.ErrAlreadyInGuild)}, nil
 		}
 	}
 
@@ -571,7 +572,7 @@ func (l *GuildLogic) CancelGuildApplication(ctx context.Context, req *pb.CancelG
 	if guildID == 0 {
 		// 没指定帮会就没有"哪一条申请"可言,与"这条申请已经不在了"同一答复。
 		return &pb.CancelGuildApplicationResponse{
-			ErrorMessage: tipErr(constants.ErrApplicationNotFound, "guild id is zero"),
+			ErrorMessage: tipErr(constants.ErrApplicationNotFound),
 		}, nil
 	}
 
@@ -709,12 +710,12 @@ func (l *GuildLogic) ListGuildApplications(ctx context.Context, _ *pb.ListGuildA
 	if !found {
 		l.verifyMapping(ctx, who.playerID, guildID)
 		return &pb.ListGuildApplicationsResponse{
-			ErrorMessage: tipErr(constants.ErrNotInGuild, "not a member of the guild"),
+			ErrorMessage: tipErr(constants.ErrNotInGuild),
 		}, nil
 	}
 	if constants.Rank(role) < constants.RankOfficer {
 		return &pb.ListGuildApplicationsResponse{
-			ErrorMessage: tipErr(constants.ErrRankTooLow, "officer rank required"),
+			ErrorMessage: tipErr(constants.ErrRankTooLow),
 		}, nil
 	}
 

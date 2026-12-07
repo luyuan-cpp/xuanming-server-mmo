@@ -51,7 +51,7 @@ func (l *GuildLogic) GetGuildJianghuGrudgeWall(ctx context.Context, _ *pb.GetGui
 		return &pb.GetGuildJianghuGrudgeWallResponse{ErrorMessage: tip}, nil
 	}
 	if guildID == 0 {
-		return &pb.GetGuildJianghuGrudgeWallResponse{ErrorMessage: tipErr(constants.ErrNotInGuild, "not in any guild")}, nil
+		return &pb.GetGuildJianghuGrudgeWallResponse{ErrorMessage: tipErr(constants.ErrNotInGuild)}, nil
 	}
 	store := l.activeJianghuGrudgeStore()
 	if store == nil {

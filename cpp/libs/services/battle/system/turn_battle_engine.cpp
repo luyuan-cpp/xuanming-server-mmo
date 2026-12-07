@@ -9,6 +9,7 @@
 #include <set>
 #include <string>
 
+#include "localization/server_text_ids.h"
 #include "system/battle_result_activity.h"
 #include "system/battle_script.h"
 #include "system/combat_damage_rules.h"
@@ -1068,7 +1069,7 @@ void TurnBattleEngine::AppendMonsterActor(uint32_t monsterTableId, uint32_t mons
     actor.set_actor_id(kMonsterActorIdBase + monsterIndex);  // 局内序号 id,确定性
     actor.set_actor_type(BATTLE_ACTOR_TYPE_MONSTER);
     actor.set_team_index(1);
-    actor.set_name("野怪");
+    actor.set_name(localization::Encode(localization::kServerBattleMonsterFallbackName));
     actor.set_level(referenceLevel);
     actor.set_monster_table_id(monsterTableId);
     // 阵位(D4):按副本怪物组顺序在 B 方内 0.. 递增(PVE 的 B 方只有怪物,
@@ -4736,7 +4737,7 @@ void TurnBattleEngine::HandleBossTrialMonsterDeath(BattleActorState& deadMonster
             BattleTelegraphEntry resolved = *it;
             resolved.set_status(kTelegraphStatusCancelledByControl);
             resolved.set_state_version(++telegraphStateVersion);
-            resolved.set_label("回春护卫阵亡，治疗中断触发灵力反噬");
+            resolved.set_label(localization::Encode(localization::kServerBattleTelegraphHealGuardDied));
             *result.add_resolved_telegraphs() = resolved;
             lastResolvedTelegraphs.push_back(std::move(resolved));
             it = activeTelegraphs.erase(it);
@@ -5232,7 +5233,7 @@ void TurnBattleEngine::RefreshEncounterTelegraphs() {
                 entry.set_intent_kind(kTelegraphKindFestivalHeavyStrike);
                 entry.set_status(kTelegraphStatusUpcoming);
                 entry.set_state_version(++telegraphStateVersion);
-                entry.set_label("春禧重击蓄力：下回合慢速物理重击锁定目标，防御可减半、控场可打断");
+                entry.set_label(localization::Encode(localization::kServerBattleTelegraphSpringHeavyCharge));
                 activeTelegraphs.push_back(std::move(entry));
             }
         }
@@ -5256,11 +5257,11 @@ void TurnBattleEngine::RefreshEncounterTelegraphs() {
             entry.set_intent_kind(kTelegraphKindBossMagicStrike);
             entry.set_target_actor_id(tid);
             if (tid != 0) entry.add_target_actor_ids(tid);
-            entry.set_label("灵障重击：下回合慢速法术重击，防御或护罩化解可触发首领破绽");
+            entry.set_label(localization::Encode(localization::kServerBattleTelegraphBarrierHeavy));
         } else if (bossTrialKind == kBossTrialKindVenom) {
             entry.set_intent_kind(kTelegraphKindBossVenomAoe);
             entry.set_target_actor_id(0);
-            entry.set_label("玄毒冲击：下回合慢速群体法术伤害，防御可减半、控场打断触发破绽");
+            entry.set_label(localization::Encode(localization::kServerBattleTelegraphVenomSurge));
         } else if (bossTrialKind == kBossTrialKindWildWind) {
             const bool dualTarget = initialAttackerHumanCount >= 3u;
             const auto targets = pickCleaveTargets(*boss, dualTarget);
@@ -5271,7 +5272,7 @@ void TurnBattleEngine::RefreshEncounterTelegraphs() {
                     entry.add_target_actor_ids(tid);
                 }
             }
-            entry.set_label("风眼引风：下回合慢速风袭锁定目标，防御或护盾化解可免折损并触发首领破绽");
+            entry.set_label(localization::Encode(localization::kServerBattleTelegraphGaleEye));
         } else {
             const bool dualTarget = IsBossTrialKind(bossTrialKind) && initialAttackerHumanCount >= 3u;
             const auto targets = pickCleaveTargets(*boss, dualTarget);
@@ -5282,9 +5283,9 @@ void TurnBattleEngine::RefreshEncounterTelegraphs() {
                     entry.add_target_actor_ids(tid);
                 }
             }
-            entry.set_label(targets.size() >= 2u
-                                ? "裂地双劈：下回合慢速重劈双目标，全员防御/护盾化解触发完整破绽"
-                                : "蓄力重劈：下回合慢速物理重劈，防御/护盾/反震化解触发首领破绽");
+            entry.set_label(localization::Encode(targets.size() >= 2u
+                                ? localization::kServerBattleTelegraphDualCleave
+                                : localization::kServerBattleTelegraphChargedCleave));
         }
         activeTelegraphs.push_back(std::move(entry));
         if (bossPhase >= 2u) {
@@ -5309,9 +5310,9 @@ void TurnBattleEngine::RefreshEncounterTelegraphs() {
                 entry.set_intent_kind(kTelegraphKindGuardHeal);
                 entry.set_status(kTelegraphStatusUpcoming);
                 entry.set_state_version(++telegraphStateVersion);
-                entry.set_label(battleDifficulty >= 2u
-                                    ? "回春祈愈（进阶）：下回合为首领回复10%血并净1减益；打断或击杀触发反噬破绽"
-                                    : "回春祈愈：下回合为首领回复8%最大生命；控断或击杀触发反噬破绽");
+                entry.set_label(localization::Encode(battleDifficulty >= 2u
+                                    ? localization::kServerBattleTelegraphRejuvenateAdv
+                                    : localization::kServerBattleTelegraphRejuvenate));
                 activeTelegraphs.push_back(std::move(entry));
             }
         }
@@ -5329,9 +5330,9 @@ void TurnBattleEngine::RefreshEncounterTelegraphs() {
                 entry.set_intent_kind(isPhysical ? kTelegraphKindGuardStancePhys : kTelegraphKindGuardStanceMagic);
                 entry.set_status(kTelegraphStatusExecuting);
                 entry.set_state_version(++telegraphStateVersion);
-                entry.set_label(isPhysical
-                                    ? "物防联防阵：本回合展开全体物理减伤阵（可驱散崩势，物理直伤叠蓄势）"
-                                    : "法防联防阵：本回合展开全体法术减伤阵（可驱散崩势，法术直伤叠蓄势）");
+                entry.set_label(localization::Encode(isPhysical
+                                    ? localization::kServerBattleTelegraphStancePhys
+                                    : localization::kServerBattleTelegraphStanceMagic));
                 activeTelegraphs.push_back(std::move(entry));
             }
         }
@@ -5346,7 +5347,7 @@ void TurnBattleEngine::RefreshEncounterTelegraphs() {
                 entry.set_intent_kind(kTelegraphKindGuardShield);
                 entry.set_status(kTelegraphStatusExecuting);
                 entry.set_state_version(++telegraphStateVersion);
-                entry.set_label("灵障护佑：本回合为首领附加灵障护盾");
+                entry.set_label(localization::Encode(localization::kServerBattleTelegraphBarrierWard));
                 activeTelegraphs.push_back(std::move(entry));
             }
         } else if (otherGuard != nullptr && bossTrialKind == kBossTrialKindVenom) {
@@ -5362,7 +5363,7 @@ void TurnBattleEngine::RefreshEncounterTelegraphs() {
                 entry.set_intent_kind(kTelegraphKindGuardBind);
                 entry.set_status(kTelegraphStatusUpcoming);
                 entry.set_state_version(++telegraphStateVersion);
-                entry.set_label("缚灵锁脉：下回合封控目标并消耗法力");
+                entry.set_label(localization::Encode(localization::kServerBattleTelegraphSoulShackle));
                 activeTelegraphs.push_back(std::move(entry));
             }
         }
@@ -5375,12 +5376,12 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
     }
     const std::vector<BattleTelegraphEntry> due = activeTelegraphs;
     std::vector<BattleTelegraphEntry> roundResolved;
-    const auto recordResolved = [&](const BattleTelegraphEntry& base, uint32_t status, const char* label) {
+    const auto recordResolved = [&](const BattleTelegraphEntry& base, uint32_t status, std::string_view label) {
         BattleTelegraphEntry resolved = base;
         resolved.set_status(status);
         resolved.set_state_version(++telegraphStateVersion);
-        if (label != nullptr && label[0] != '\0') {
-            resolved.set_label(label);
+        if (!label.empty()) {
+            resolved.set_label(label.data(), label.size());
         }
         *result.add_resolved_telegraphs() = resolved;
         roundResolved.push_back(std::move(resolved));
@@ -5403,14 +5404,16 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
         auto* source = FindActor(entry.source_actor_id());
         if (source == nullptr || !IsActorActive(*source)) {
             if (entry.intent_kind() == kTelegraphKindFestivalHeavyStrike) {
-                recordResolved(entry, kTelegraphStatusCancelledByControl, "首领已倒地，春禧重击取消");
+                recordResolved(entry, kTelegraphStatusCancelledByControl,
+                               localization::Encode(localization::kServerBattleTelegraphSpringBossDown));
             }
             continue;
         }
         // 受控（眩晕/冰冻/昏睡/混乱/封印）直接取消蓄力或护卫机制，绝不回退普攻！
         if (IsActorControlLocked(*source)) {
             if (entry.intent_kind() == kTelegraphKindFestivalHeavyStrike) {
-                recordResolved(entry, kTelegraphStatusCancelledByControl, "春禧重击受控取消");
+                recordResolved(entry, kTelegraphStatusCancelledByControl,
+                               localization::Encode(localization::kServerBattleTelegraphSpringCcCancel));
             } else if (IsBossTrialKind(bossTrialKind)) {
                 if (entry.intent_kind() == kTelegraphKindSlowCleave ||
                     entry.intent_kind() == kTelegraphKindBossMagicStrike ||
@@ -5421,14 +5424,15 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
                     EmitBossMechanicEvent(result, kBossMechanicCleaveParryExpose, source->actor_id(),
                                           source->actor_id(), kBossExposedFullPct);
                     recordResolved(entry, kTelegraphStatusCancelledByControl,
-                                   entry.intent_kind() == kTelegraphKindWildWindGust
-                                       ? "风眼强袭受控取消，首领陷入破绽"
-                                       : "重击受控取消，首领陷入破绽");
+                                   localization::Encode(entry.intent_kind() == kTelegraphKindWildWindGust
+                                       ? localization::kServerBattleTelegraphGaleCcCancel
+                                       : localization::kServerBattleTelegraphHeavyCcCancel));
                 } else if (entry.intent_kind() == kTelegraphKindGuardHeal) {
                     if (auto* boss = findAliveBoss(); boss != nullptr) {
                         TriggerRejuvBacklash(source->actor_id(), *boss, result);
                     }
-                    recordResolved(entry, kTelegraphStatusCancelledByControl, "回春被控打断，触发灵力反噬");
+                    recordResolved(entry, kTelegraphStatusCancelledByControl,
+                                   localization::Encode(localization::kServerBattleTelegraphRejuvenateCcCancel));
                 } else if (entry.intent_kind() == kTelegraphKindGuardStancePhys ||
                            entry.intent_kind() == kTelegraphKindGuardStanceMagic) {
                     ++stanceBreakCount;
@@ -5438,7 +5442,8 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
                         EmitBossMechanicEvent(result, kBossMechanicStanceBreak, source->actor_id(),
                                               boss->actor_id(), kBossExposedFullPct);
                     }
-                    recordResolved(entry, kTelegraphStatusCancelledByControl, "切阵被控打断，触发崩势破绽");
+                    recordResolved(entry, kTelegraphStatusCancelledByControl,
+                                   localization::Encode(localization::kServerBattleTelegraphStanceCcCancel));
                 } else if (entry.intent_kind() == kTelegraphKindGuardShield ||
                            entry.intent_kind() == kTelegraphKindGuardBind) {
                     ++stanceBreakCount;
@@ -5448,9 +5453,9 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
                                               boss->actor_id(), kBossExposedPartialPct);
                     }
                     recordResolved(entry, kTelegraphStatusCancelledByControl,
-                                   entry.intent_kind() == kTelegraphKindGuardShield
-                                       ? "灵障护佑被控打断，首领陷入破绽"
-                                       : "缚灵锁脉被控打断，首领陷入破绽");
+                                   localization::Encode(entry.intent_kind() == kTelegraphKindGuardShield
+                                       ? localization::kServerBattleTelegraphBarrierCcCancel
+                                       : localization::kServerBattleTelegraphShackleCcCancel));
                 }
             }
             continue;
@@ -5487,7 +5492,8 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
         case kTelegraphKindFestivalHeavyStrike: {
             auto* target = FindActor(entry.target_actor_id());
             if (target == nullptr || !IsActorActive(*target)) {
-                recordResolved(entry, kTelegraphStatusCancelledTargetInvalid, "目标已失效，春禧重击取消");
+                recordResolved(entry, kTelegraphStatusCancelledTargetInvalid,
+                               localization::Encode(localization::kServerBattleTelegraphSpringTargetInvalid));
                 break;
             }
             BeginEventGroup();
@@ -5496,7 +5502,8 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
                 ? static_cast<double>(createRequest.activity_context().festival_beast().heavy_damage_percent()) / 100.0
                 : 1.8;
             dealBossStrike(*target, combatdamage::kPhysicalDamage, scale);
-            recordResolved(entry, kTelegraphStatusExecuted, "春禧重击已发动");
+            recordResolved(entry, kTelegraphStatusExecuted,
+                           localization::Encode(localization::kServerBattleTelegraphSpringExecuted));
             break;
         }
         case kTelegraphKindSlowCleave:
@@ -5586,7 +5593,8 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
             if (IsBossTrialKind(bossTrialKind)) {
                 bossMomentumStacks = 0;
                 if (validTargets == 0) {
-                    recordResolved(entry, kTelegraphStatusCancelledTargetInvalid, "目标已失效，重劈取消");
+                    recordResolved(entry, kTelegraphStatusCancelledTargetInvalid,
+                                   localization::Encode(localization::kServerBattleTelegraphCleaveTargetInvalid));
                 } else {
                     if (parriedTargets == targetIds.size() && invalidTargets == 0) {
                         ApplyBossExposed(source->actor_id(), kBossExposedFullPct, roundIndex + 1u);
@@ -5602,7 +5610,8 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
                                               source->actor_id(), kBossExposedPartialPct);
                         OnBossWeeklyAffixParryTriggered(source->actor_id(), result);
                     }
-                    recordResolved(entry, kTelegraphStatusExecuted, "慢速重劈已发动");
+                    recordResolved(entry, kTelegraphStatusExecuted,
+                                   localization::Encode(localization::kServerBattleTelegraphCleaveExecuted));
                 }
             }
             break;
@@ -5680,7 +5689,8 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
                     OnBossWeeklyAffixParryTriggered(source->actor_id(), result);
                 }
             }
-            recordResolved(entry, kTelegraphStatusExecuted, "玄毒冲击已发动");
+            recordResolved(entry, kTelegraphStatusExecuted,
+                           localization::Encode(localization::kServerBattleTelegraphVenomExecuted));
             break;
         }
         case kTelegraphKindGuardHeal: {
@@ -5736,7 +5746,8 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
                                           boss->actor_id(), 1ULL);
                 }
             }
-            recordResolved(entry, kTelegraphStatusExecuted, "回春祈愈已发动");
+            recordResolved(entry, kTelegraphStatusExecuted,
+                           localization::Encode(localization::kServerBattleTelegraphRejuvenateExecuted));
             break;
         }
         case kTelegraphKindGuardStancePhys:
@@ -5761,7 +5772,9 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
                                       boss->actor_id(), bossMomentumStacks);
             }
             recordResolved(entry, kTelegraphStatusExecuted,
-                           bossStanceType == kBossStancePhysical ? "物防联防阵已展开" : "法防联防阵已展开");
+                           localization::Encode(bossStanceType == kBossStancePhysical
+                    ? localization::kServerBattleTelegraphStancePhysExecuted
+                    : localization::kServerBattleTelegraphStanceMagicExecuted));
             break;
         }
         case kTelegraphKindGuardShield: {
@@ -5776,7 +5789,8 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
             auto* shieldEv = AppendEvent(result, BATTLE_EVENT_SHIELD, source->actor_id(), boss->actor_id());
             shieldEv->set_value(addShield);
             shieldEv->set_shield_after(bossBarrierShield);
-            recordResolved(entry, kTelegraphStatusExecuted, "灵障护盾已附加");
+            recordResolved(entry, kTelegraphStatusExecuted,
+                           localization::Encode(localization::kServerBattleTelegraphBarrierExecuted));
             break;
         }
         case kTelegraphKindGuardBind: {
@@ -5795,7 +5809,8 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
                 } else if (target->actor_type() == BATTLE_ACTOR_TYPE_PET && target->owner_player_id() != 0) {
                     antiControlOrSeasonSkillPlayers.insert(target->owner_player_id());
                 }
-                recordResolved(entry, kTelegraphStatusExecuted, "缚灵锁脉已被抵抗");
+                recordResolved(entry, kTelegraphStatusExecuted,
+                               localization::Encode(localization::kServerBattleTelegraphShackleResisted));
                 break;
             }
             // 缚灵吸蓝冲击（15% 最大法力），不依赖固定 Buff 表主键。
@@ -5810,7 +5825,8 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
                 manaEv->set_target_health_after(target->attributes().health());
                 manaEv->set_target_mana_after(target->attributes().mana());
             }
-            recordResolved(entry, kTelegraphStatusExecuted, "缚灵锁脉已发动");
+            recordResolved(entry, kTelegraphStatusExecuted,
+                           localization::Encode(localization::kServerBattleTelegraphShackleExecuted));
             break;
         }
         default:

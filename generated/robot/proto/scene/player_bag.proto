@@ -60,8 +60,13 @@ message EquipEnhancePreview {
   uint32 pity_limit = 10;         // 保底必成上限次数（0 = 无保底；>0 时满 pity_limit 次必成，客户端须精确公示）
   uint32 current_pity_count = 11; // 当前已累计失败次数（0..pity_limit-1）
   bool pity_guaranteed_next = 12; // true = 本次点击已达保底（100% 必成）
-  bool will_bind_on_enhance = 13; // true = 当前装备可交易但可交易强化石不足，需长按确认混用绑定石（强化后装备转为绑定）
-  uint64 tradable_material_available = 14; // 当前背包中可用的可交易强化石数量（不含战斗预留）
+  bool will_bind_on_enhance = 13; // true = 当前装备可交易但存在需消耗绑定材料（如绑定百炼石或永久绑定天工淬灵符），需长按确认混用并转为绑定
+  uint64 tradable_material_available = 14; // 当前背包中可用的可交易主强化材料数量（不含战斗预留）
+  uint32 extra_material_config_id = 15;    // 0 = 无需第二配套材料；+11..+15 官方 7:3 双轨为 3421 天工淬灵符
+  string extra_material_name = 16;         // 第二配套材料名（查不到为空）
+  uint32 extra_material_count = 17;        // 第二配套材料单次消耗数量（成败都扣）
+  string extra_material_icon_key = 18;     // 第二配套材料图标
+  uint64 tradable_extra_material_available = 19; // 当前背包中可用的可交易第二配套材料数量（永久绑定道具恒为 0）
 }
 
 // 实例与布局分离；显示信息不写入玩家持久化记录。
@@ -459,11 +464,12 @@ message EquipmentMaterialRewardSnapshot {
   uint32 tradable_lifetime_limit = 16;  // 阶段一可交易上限（60）
   uint64 available_tradable_units = 17; // 当前未领总余额中可交易子集
   uint32 batch_tradable_units = 18;     // 本次可领批次中包含的可交易份数（优先分给打造的份数，余数分给强化石）
-  bool weekly_phase_active = 19;        // true = 已满 660 进入阶段二（+11 顶格周平滑精进期，每周 100 绑定）
+  bool weekly_phase_active = 19;        // true = 已满 660 进入阶段二（+11..+15 周平滑精进蓄水池，每周 +150 滚存至 600）
   uint64 week_starts_at_ms = 20;        // 阶段二当前游戏周起点（UTC+8 周一 05:00）
   uint64 next_week_reset_at_ms = 21;    // 阶段二下次周重置时刻
-  uint32 earned_this_week = 22;         // 阶段二本周已获绑定份数
-  uint32 weekly_limit = 23;             // 阶段二每周上限（100）
+  uint32 earned_this_week = 22;         // 阶段二本周已获份数
+  uint32 weekly_limit = 23;             // 阶段二当前生效滚存蓄水池上限（150..600）
+  EquipmentCraftMaterial refine_talisman = 24; // 阶段二可选第三项：3421 天工淬灵符（永久绑定，与百炼石 3:7 配套）
 }
 message GetEquipmentMaterialRewardRequest {}
 message GetEquipmentMaterialRewardResponse {
@@ -476,6 +482,7 @@ message ClaimEquipmentMaterialRewardRequest {
   uint64 expected_revision = 2;
   uint32 crafting_material_count = 3;
   uint32 enhancement_stone_count = 4;
+  uint32 refine_talisman_count = 5; // 阶段二自选领取的永久绑定天工淬灵符（3421）份数；阶段一必须为 0。
 }
 message ClaimEquipmentMaterialRewardResponse {
   enum Outcome {

@@ -46,6 +46,7 @@
 namespace
 {
 constexpr uint32_t kV1Stone = 3002;
+constexpr uint32_t kV1RefineTalisman = 3421;
 constexpr uint32_t kLegacyStone = 2001;
 constexpr uint32_t kV1Weapon = 3181;
 constexpr uint32_t kV1Hat = 3182;
@@ -175,6 +176,16 @@ protected:
         ASSERT_EQ(count, Inventory().GetTotalItemCount(config));
     }
 
+    void StockBoundItems(uint32_t count, uint32_t config)
+    {
+        InitItemParam param;
+        param.itemPBComp.set_item_id(kInvalidGuid);
+        param.itemPBComp.set_config_id(config);
+        param.itemPBComp.set_size(count);
+        param.itemPBComp.set_bound(true);
+        ASSERT_EQ(kSuccess, BagService::AddItem(player, Inventory(), param));
+    }
+
     std::string BagBytes()
     {
         BagAllData saved;
@@ -295,13 +306,15 @@ TEST_F(PlayerEquipV1Test, FourBasicPiecesEachReachTenWithExactlySeventyFiveStone
             ASSERT_NE(nullptr, current);
             const auto info = Display(*current);
             ASSERT_TRUE(info.has_enhance_next());
-            EXPECT_EQ(11u, info.enhance_max_level());
+            EXPECT_EQ(15u, info.enhance_max_level());
             EXPECT_EQ(level + 1, info.enhance_next().next_level());
             EXPECT_EQ(10000u, info.enhance_next().success_rate());
             EXPECT_EQ(0u, info.enhance_next().pity_limit());
             EXPECT_EQ(0u, info.enhance_next().cost_gold());
             EXPECT_EQ(kV1Stone, info.enhance_next().material_config_id());
             EXPECT_EQ(kV1Costs[level], info.enhance_next().material_count());
+            EXPECT_EQ(0u, info.enhance_next().extra_material_config_id());
+            EXPECT_EQ(0u, info.enhance_next().extra_material_count());
             EXPECT_EQ(200u * (level + 1u), info.enhance_next().bonus_permyriad());
             PlayerEquipSystem::EnhanceOutcome result;
             ASSERT_EQ(kSuccess, PlayerEquipSystem::Enhance(player, guid, level, result));
@@ -401,28 +414,53 @@ TEST_F(PlayerEquipV1Test, InvalidV1RuleSuppressesPreviewAndRejectsWithoutChargin
 
 TEST_F(PlayerEquipV1Test, MaximumLevelHasNoNextPreviewAndCostsNothing)
 {
-    const auto item = V1Instance(kEquipmentGuid, kV1Weapon, 11);
+    const auto item = V1Instance(kEquipmentGuid, kV1Weapon, 15);
     ASSERT_EQ(kSuccess, Inventory().PutInstance(item));
     ASSERT_NO_FATAL_FAILURE(StockStones(75));
     const auto info = Display(item);
-    EXPECT_EQ(11u, info.enhance_level());
-    EXPECT_EQ(11u, info.enhance_max_level());
-    EXPECT_EQ(2400u, info.enhance_bonus_permyriad());
+    EXPECT_EQ(15u, info.enhance_level());
+    EXPECT_EQ(15u, info.enhance_max_level());
+    EXPECT_EQ(2500u, info.enhance_bonus_permyriad());
     EXPECT_FALSE(info.has_enhance_next());
     const auto before = BagBytes();
     PlayerEquipSystem::EnhanceOutcome result;
-    EXPECT_EQ(kEquipEnhanceMaxLevel, PlayerEquipSystem::Enhance(player, kEquipmentGuid, 11, result));
+    EXPECT_EQ(kEquipEnhanceMaxLevel, PlayerEquipSystem::Enhance(player, kEquipmentGuid, 15, result));
     EXPECT_EQ(before, BagBytes());
 }
 
 TEST_F(PlayerEquipV1Test, TopLevelElevenUsesProbabilityWithHardPityNoDowngradeAndPersistsProgress)
 {
-    ASSERT_EQ(kSuccess, Inventory().PutInstance(V1Instance(kEquipmentGuid, kV1Weapon, 10)));
+    auto weapon = V1Instance(kEquipmentGuid, kV1Weapon, 10);
+    weapon.set_bound(false);
+    ASSERT_EQ(kSuccess, Inventory().PutInstance(weapon));
     ASSERT_EQ(kSuccess, PlayerEquipSystem::Equip(player, kEquipmentGuid, 3u));
-    // 20 次 × 100 强化石 = 2000 强化石，足够覆盖完整保底周期。
-    ASSERT_NO_FATAL_FAILURE(StockStones(2000));
+    // +11 每手 9×3002（百炼石）+ 21×3421（永久绑定天工淬灵符），20 次保底共需 180×3002 + 420×3421。
+    ASSERT_NO_FATAL_FAILURE(StockStones(180));
+    ASSERT_NO_FATAL_FAILURE(StockBoundItems(420, kV1RefineTalisman));
     // 让随机源总是返回 9999（10% 概率不中）。
     PlayerEquipSystem::SetRandomSourceForTest([](uint64_t bound) { return bound - 1; });
+
+    // 未确认允许绑定材料前，因为 3421 仅绑定，对纯 T 装备必须先拦截要求二次确认且不扣任何材料。
+    {
+        BagInfo equipSnap;
+        ASSERT_EQ(kSuccess, PlayerBagSystem::BuildSnapshot(player, kEquipment, equipSnap));
+        const BagItemInfo* snapWeapon = nullptr;
+        for (const auto& it : equipSnap.items()) {
+            if (it.item_id() == kEquipmentGuid) { snapWeapon = &it; break; }
+        }
+        ASSERT_NE(nullptr, snapWeapon);
+        ASSERT_TRUE(snapWeapon->has_enhance_next());
+        EXPECT_TRUE(snapWeapon->enhance_next().will_bind_on_enhance());
+        EXPECT_EQ(180u, snapWeapon->enhance_next().tradable_material_available());
+        EXPECT_EQ(0u, snapWeapon->enhance_next().tradable_extra_material_available());
+
+        PlayerEquipSystem::EnhanceOutcome blocked;
+        EXPECT_EQ(kEquipBindConfirmRequired,
+            PlayerEquipSystem::Enhance(player, kEquipmentGuid, 10, blocked, 0u, /*allowBoundMaterials=*/false));
+        EXPECT_EQ(180u, Inventory().GetTotalItemCount(kV1Stone));
+        EXPECT_EQ(420u, Inventory().GetTotalItemCount(kV1RefineTalisman));
+        EXPECT_FALSE(Equipment().GetItemCompByGuid(kEquipmentGuid)->bound());
+    }
 
     for (uint32_t attempt = 0; attempt < 19; ++attempt)
     {
@@ -433,29 +471,34 @@ TEST_F(PlayerEquipV1Test, TopLevelElevenUsesProbabilityWithHardPityNoDowngradeAn
         ASSERT_TRUE(info.has_enhance_next());
         EXPECT_EQ(11u, info.enhance_next().next_level());
         EXPECT_EQ(1000u, info.enhance_next().success_rate());
-        EXPECT_EQ(2400u, info.enhance_next().bonus_permyriad());
-        EXPECT_EQ(100u, info.enhance_next().material_count());
+        EXPECT_EQ(2100u, info.enhance_next().bonus_permyriad());
+        EXPECT_EQ(9u, info.enhance_next().material_count());
+        EXPECT_EQ(kV1RefineTalisman, info.enhance_next().extra_material_config_id());
+        EXPECT_EQ(21u, info.enhance_next().extra_material_count());
         EXPECT_EQ(20u, info.enhance_next().pity_limit());
         EXPECT_EQ(attempt, info.enhance_next().current_pity_count());
         EXPECT_FALSE(info.enhance_next().pity_guaranteed_next());
 
-        // 传入过期 expected_pity_count 必须被拒绝且不扣强化石。
+        // 传入过期 expected_pity_count 必须被拒绝且不扣强化石与淬灵符。
         if (attempt > 0)
         {
             const auto stonesBefore = Inventory().GetTotalItemCount(kV1Stone);
+            const auto talismansBefore = Inventory().GetTotalItemCount(kV1RefineTalisman);
             PlayerEquipSystem::EnhanceOutcome stale;
             EXPECT_EQ(kEquipEnhanceLevelChanged,
-                PlayerEquipSystem::Enhance(player, kEquipmentGuid, 10, stale, attempt - 1));
+                PlayerEquipSystem::Enhance(player, kEquipmentGuid, 10, stale, attempt - 1, true));
             EXPECT_EQ(stonesBefore, Inventory().GetTotalItemCount(kV1Stone));
+            EXPECT_EQ(talismansBefore, Inventory().GetTotalItemCount(kV1RefineTalisman));
         }
 
         PlayerEquipSystem::EnhanceOutcome outcome;
-        ASSERT_EQ(kSuccess, PlayerEquipSystem::Enhance(player, kEquipmentGuid, 10, outcome, attempt));
+        ASSERT_EQ(kSuccess, PlayerEquipSystem::Enhance(player, kEquipmentGuid, 10, outcome, attempt, true));
         EXPECT_FALSE(outcome.success);
         EXPECT_FALSE(outcome.triggeredByPity);
         EXPECT_EQ(10u, outcome.level); // 失败不掉级
         EXPECT_EQ(attempt + 1, outcome.pityCount);
         EXPECT_EQ(20u, outcome.pityLimit);
+        EXPECT_TRUE(Equipment().GetItemCompByGuid(kEquipmentGuid)->bound());
     }
 
     // 存盘往返后，19/20 的保底进度必须原样保留。
@@ -472,16 +515,17 @@ TEST_F(PlayerEquipV1Test, TopLevelElevenUsesProbabilityWithHardPityNoDowngradeAn
     EXPECT_EQ(19u, prePityInfo.enhance_next().current_pity_count());
     EXPECT_TRUE(prePityInfo.enhance_next().pity_guaranteed_next());
 
-    // 第 20 次即使随机源继续返回最大值也必成，保底清零，武器基础伤害放大 +24%（1620 * 1.24 = 2008）。
+    // 第 20 次即使随机源继续返回最大值也必成，保底清零，武器基础伤害放大 +21%（1620 * 1.21 = 1960）。
     PlayerEquipSystem::EnhanceOutcome finalOutcome;
-    ASSERT_EQ(kSuccess, PlayerEquipSystem::Enhance(player, kEquipmentGuid, 10, finalOutcome, 19u));
+    ASSERT_EQ(kSuccess, PlayerEquipSystem::Enhance(player, kEquipmentGuid, 10, finalOutcome, 19u, true));
     EXPECT_TRUE(finalOutcome.success);
     EXPECT_TRUE(finalOutcome.triggeredByPity);
     EXPECT_EQ(11u, finalOutcome.level);
     EXPECT_EQ(0u, finalOutcome.pityCount);
     EXPECT_EQ(0u, Inventory().GetTotalItemCount(kV1Stone));
-    EXPECT_EQ(2008u, Bonus(equiprules::DerivedStat::kPhysicalAttack));
-    EXPECT_EQ(2008u, Bonus(equiprules::DerivedStat::kMagicAttack));
+    EXPECT_EQ(0u, Inventory().GetTotalItemCount(kV1RefineTalisman));
+    EXPECT_EQ(1960u, Bonus(equiprules::DerivedStat::kPhysicalAttack));
+    EXPECT_EQ(1960u, Bonus(equiprules::DerivedStat::kMagicAttack));
 }
 
 TEST_F(PlayerEquipV1Test, TopLevelElevenCanSucceedEarlyAndResetPity)
@@ -489,16 +533,67 @@ TEST_F(PlayerEquipV1Test, TopLevelElevenCanSucceedEarlyAndResetPity)
     auto item = V1Instance(kEquipmentGuid, kV1Weapon, 10);
     item.mutable_equip()->set_enhance_pity_count(5);
     ASSERT_EQ(kSuccess, Inventory().PutInstance(item));
-    ASSERT_NO_FATAL_FAILURE(StockStones(100));
+    ASSERT_NO_FATAL_FAILURE(StockStones(9));
+    // 缺少绑定天工淬灵符（3421）时必须整批拒绝，一颗百炼石也不扣。
+    {
+        PlayerEquipSystem::EnhanceOutcome missingExtra;
+        EXPECT_EQ(kEquipEnhanceMaterialNotEnough,
+            PlayerEquipSystem::Enhance(player, kEquipmentGuid, 10, missingExtra, 5u, true));
+        EXPECT_EQ(9u, Inventory().GetTotalItemCount(kV1Stone));
+    }
+    ASSERT_NO_FATAL_FAILURE(StockBoundItems(21, kV1RefineTalisman));
     // 随机源返回 0 (< 1000)，10% 直接提前成功。
     PlayerEquipSystem::SetRandomSourceForTest([](uint64_t) { return uint64_t{0}; });
     PlayerEquipSystem::EnhanceOutcome outcome;
-    ASSERT_EQ(kSuccess, PlayerEquipSystem::Enhance(player, kEquipmentGuid, 10, outcome, 5u));
+    ASSERT_EQ(kSuccess, PlayerEquipSystem::Enhance(player, kEquipmentGuid, 10, outcome, 5u, true));
     EXPECT_TRUE(outcome.success);
     EXPECT_FALSE(outcome.triggeredByPity);
     EXPECT_EQ(11u, outcome.level);
     EXPECT_EQ(0u, outcome.pityCount);
     EXPECT_EQ(0u, Inventory().GetTotalItemCount(kV1Stone));
+    EXPECT_EQ(0u, Inventory().GetTotalItemCount(kV1RefineTalisman));
+}
+
+TEST_F(PlayerEquipV1Test, HighLevelsElevenToFifteenUseOnePointFiveScale7to3DualMaterialsAndCapAt25Percent)
+{
+    ASSERT_EQ(kSuccess, Inventory().PutInstance(V1Instance(kEquipmentGuid, kV1Weapon, 10)));
+    ASSERT_EQ(kSuccess, PlayerEquipSystem::Equip(player, kEquipmentGuid, 3u));
+    // +11..+15 单手总计：3002 = 9+14+20+30+46 = 119；3421 = 21+31+48+71+106 = 277。
+    ASSERT_NO_FATAL_FAILURE(StockStones(119));
+    ASSERT_NO_FATAL_FAILURE(StockBoundItems(277, kV1RefineTalisman));
+    PlayerEquipSystem::SetRandomSourceForTest([](uint64_t) { return uint64_t{0}; });
+
+    constexpr std::array<uint32_t, 5> kPrimary{9, 14, 20, 30, 46};
+    constexpr std::array<uint32_t, 5> kExtra{21, 31, 48, 71, 106};
+    constexpr std::array<uint32_t, 5> kBonuses{2100, 2200, 2300, 2400, 2500};
+    for (std::size_t i = 0; i < kPrimary.size(); ++i)
+    {
+        const uint32_t fromLevel = 10u + static_cast<uint32_t>(i);
+        const auto* current = Equipment().GetItemCompByGuid(kEquipmentGuid);
+        ASSERT_NE(nullptr, current);
+        const auto info = Display(*current);
+        ASSERT_TRUE(info.has_enhance_next());
+        EXPECT_EQ(fromLevel + 1u, info.enhance_next().next_level());
+        EXPECT_EQ(kBonuses[i], info.enhance_next().bonus_permyriad());
+        EXPECT_EQ(1000u, info.enhance_next().success_rate());
+        EXPECT_EQ(20u, info.enhance_next().pity_limit());
+        EXPECT_EQ(kV1Stone, info.enhance_next().material_config_id());
+        EXPECT_EQ(kPrimary[i], info.enhance_next().material_count());
+        EXPECT_EQ(kV1RefineTalisman, info.enhance_next().extra_material_config_id());
+        EXPECT_EQ(kExtra[i], info.enhance_next().extra_material_count());
+
+        PlayerEquipSystem::EnhanceOutcome outcome;
+        ASSERT_EQ(kSuccess, PlayerEquipSystem::Enhance(player, kEquipmentGuid, fromLevel, outcome, 0u, true));
+        EXPECT_TRUE(outcome.success);
+        EXPECT_EQ(fromLevel + 1u, outcome.level);
+        EXPECT_EQ(0u, outcome.pityCount);
+    }
+    EXPECT_EQ(0u, Inventory().GetTotalItemCount(kV1Stone));
+    EXPECT_EQ(0u, Inventory().GetTotalItemCount(kV1RefineTalisman));
+    // +15 武器基础攻：1620 * 1.25 = 2025。
+    EXPECT_EQ(2025u, Bonus(equiprules::DerivedStat::kPhysicalAttack));
+    EXPECT_EQ(2025u, Bonus(equiprules::DerivedStat::kMagicAttack));
+    EXPECT_FALSE(Display(*Equipment().GetItemCompByGuid(kEquipmentGuid)).has_enhance_next());
 }
 
 TEST_F(PlayerEquipV1Test, ReplayingThePreviousLevelCannotConsumeAnotherUpgrade)
@@ -517,10 +612,12 @@ TEST_F(PlayerEquipV1Test, ShoesKeepSpeedAtEveryLevelAndPreviewMatchesAppliedDefe
 {
     ASSERT_EQ(kSuccess, Inventory().PutInstance(V1Instance(kEquipmentGuid, kV1Shoes)));
     ASSERT_EQ(kSuccess, PlayerEquipSystem::Equip(player, kEquipmentGuid, 6u));
-    ASSERT_NO_FATAL_FAILURE(StockStones(175));
-    // 让 +11 一发命中，验证满级鞋防御放大 +24% 而速度恒为 328。
+    // +1..+10 需 75 百炼石，+11..+15 一发命中需 119 百炼石 + 277 绑定天工淬灵符。
+    ASSERT_NO_FATAL_FAILURE(StockStones(194));
+    ASSERT_NO_FATAL_FAILURE(StockBoundItems(277, kV1RefineTalisman));
+    // 让 +11..+15 一发命中，验证满级 +15 鞋防御放大 +25%（607）而速度恒为 328。
     PlayerEquipSystem::SetRandomSourceForTest([](uint64_t) { return uint64_t{0}; });
-    for (uint32_t level = 0; level <= 11; ++level)
+    for (uint32_t level = 0; level <= 15; ++level)
     {
         SCOPED_TRACE(level);
         const auto* item = Equipment().GetItemCompByGuid(kEquipmentGuid);
@@ -530,7 +627,7 @@ TEST_F(PlayerEquipV1Test, ShoesKeepSpeedAtEveryLevelAndPreviewMatchesAppliedDefe
         const auto* defense = BaseLine(info, kAttrDefense);
         ASSERT_NE(nullptr, speed);
         ASSERT_NE(nullptr, defense);
-        const uint32_t bonusBps = level <= 10 ? 200u * level : 2400u;
+        const uint32_t bonusBps = level <= 10 ? 200u * level : 2000u + 100u * (level - 10u);
         const auto expectedDefense = 486u * (10000u + bonusBps) / 10000u;
         EXPECT_EQ(328u, speed->value());
         EXPECT_EQ(0u, speed->enhance_bonus());
@@ -538,19 +635,19 @@ TEST_F(PlayerEquipV1Test, ShoesKeepSpeedAtEveryLevelAndPreviewMatchesAppliedDefe
         EXPECT_EQ(expectedDefense - 486u, defense->enhance_bonus());
         EXPECT_EQ(328u, Bonus(equiprules::DerivedStat::kSpeed));
         EXPECT_EQ(expectedDefense, Bonus(equiprules::DerivedStat::kDefense));
-        if (level == 11)
+        if (level == 15)
         {
             EXPECT_FALSE(info.has_enhance_next());
-            EXPECT_EQ(602u, defense->value());
+            EXPECT_EQ(607u, defense->value());
             continue;
         }
         ASSERT_TRUE(info.has_enhance_next());
         EXPECT_EQ(328u, speed->enhance_next_value());
-        const uint32_t nextBonusBps = (level + 1u) <= 10 ? 200u * (level + 1u) : 2400u;
+        const uint32_t nextBonusBps = (level + 1u) <= 10 ? 200u * (level + 1u) : 2000u + 100u * (level + 1u - 10u);
         const auto expectedNext = 486u * (10000u + nextBonusBps) / 10000u;
         EXPECT_EQ(expectedNext, defense->enhance_next_value());
         PlayerEquipSystem::EnhanceOutcome result;
-        ASSERT_EQ(kSuccess, PlayerEquipSystem::Enhance(player, kEquipmentGuid, level, result));
+        ASSERT_EQ(kSuccess, PlayerEquipSystem::Enhance(player, kEquipmentGuid, level, result, std::nullopt, true));
         EXPECT_EQ(expectedNext, Bonus(equiprules::DerivedStat::kDefense));
     }
 }

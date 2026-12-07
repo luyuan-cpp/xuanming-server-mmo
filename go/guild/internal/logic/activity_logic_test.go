@@ -676,10 +676,10 @@ func TestActivityResultOf(t *testing.T) {
 	assert.Equal(t, activityResultDenied, activityResultOf(nil, status.Error(codes.PermissionDenied, "x")))
 	assert.Equal(t, activityResultUnavailable, activityResultOf(nil, status.Error(codes.Unavailable, "x")))
 	assert.Equal(t, activityResultError, activityResultOf(nil, errors.New("x")))
-	assert.Equal(t, activityResultNotOpen, activityResultOf(tipErr(constants.ErrActivityNotOpen, "x"), nil))
-	assert.Equal(t, activityResultHomeZone, activityResultOf(tipErr(constants.ErrHomeZoneUnknown, "x"), nil))
-	assert.Equal(t, activityResultIDUnavailable, activityResultOf(tipErr(constants.ErrIDGenUnavailable, "x"), nil))
-	assert.Equal(t, activityResultOtherReject, activityResultOf(tipErr(constants.ErrGuildFull, "x"), nil))
+	assert.Equal(t, activityResultNotOpen, activityResultOf(tipErr(constants.ErrActivityNotOpen), nil))
+	assert.Equal(t, activityResultHomeZone, activityResultOf(tipErr(constants.ErrHomeZoneUnknown), nil))
+	assert.Equal(t, activityResultIDUnavailable, activityResultOf(tipErr(constants.ErrIDGenUnavailable), nil))
+	assert.Equal(t, activityResultOtherReject, activityResultOf(tipErr(constants.ErrGuildFull), nil))
 }
 
 // ── 同步投递预算(06 §6.40 TestLanternSyncBudget,按裁决 K 改为从 ctx 截止时间倒推)──

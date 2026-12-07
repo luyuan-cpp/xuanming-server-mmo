@@ -37,11 +37,11 @@ func (l *GuildLogic) RenameGuild(ctx context.Context, req *pb.RenameGuildRequest
 		return nil, err
 	}
 	if req.GuildId == 0 {
-		return &pb.RenameGuildResponse{ErrorMessage: tipErr(constants.ErrGuildNotFound, "guild not found")}, nil
+		return &pb.RenameGuildResponse{ErrorMessage: tipErr(constants.ErrGuildNotFound)}, nil
 	}
 	display, ok := normalizeGuildName(req.Name)
 	if !ok {
-		return &pb.RenameGuildResponse{ErrorMessage: tipErr(constants.ErrGuildNameInvalid, "invalid guild name")}, nil
+		return &pb.RenameGuildResponse{ErrorMessage: tipErr(constants.ErrGuildNameInvalid)}, nil
 	}
 	if _, tip, err := l.clientZone(ctx, who.playerID); err != nil {
 		return nil, err
@@ -61,18 +61,18 @@ func (l *GuildLogic) RenameGuild(ctx context.Context, req *pb.RenameGuildRequest
 	switch {
 	case err == nil:
 	case errors.Is(err, data.ErrGuildNameTaken):
-		return &pb.RenameGuildResponse{ErrorMessage: tipErr(constants.ErrGuildNameTaken, "guild name taken")}, nil
+		return &pb.RenameGuildResponse{ErrorMessage: tipErr(constants.ErrGuildNameTaken)}, nil
 	case errors.Is(err, data.ErrGuildRenameCooldown):
 		return &pb.RenameGuildResponse{
-			ErrorMessage:   tipErr(constants.ErrRenameCooldown, "guild rename cooldown"),
+			ErrorMessage:   tipErr(constants.ErrRenameCooldown),
 			NextRenameTime: nextAllowedMs / 1000,
 		}, nil
 	case errors.Is(err, data.ErrGuildRenameSameName):
-		return &pb.RenameGuildResponse{ErrorMessage: tipErr(constants.ErrRenameSameName, "guild rename same name")}, nil
+		return &pb.RenameGuildResponse{ErrorMessage: tipErr(constants.ErrRenameSameName)}, nil
 	case errors.Is(err, data.ErrFundsInsufficient):
-		return &pb.RenameGuildResponse{ErrorMessage: tipErr(constants.ErrFundsInsufficient, "guild funds insufficient")}, nil
+		return &pb.RenameGuildResponse{ErrorMessage: tipErr(constants.ErrFundsInsufficient)}, nil
 	case errors.Is(err, data.ErrRankTooLow):
-		return &pb.RenameGuildResponse{ErrorMessage: tipErr(constants.ErrNotLeader, "only leader can rename guild")}, nil
+		return &pb.RenameGuildResponse{ErrorMessage: tipErr(constants.ErrNotLeader)}, nil
 	default:
 		if tip, mappedErr := l.mapWriteErr(ctx, who.playerID, req.GuildId, req.GuildId, err); mappedErr != nil || tip != nil {
 			return &pb.RenameGuildResponse{ErrorMessage: tip}, mappedErr

@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "schema_digest": "0fbe086829d8fe21",
-  "version": 155,
-  "content_digest": "ba8fed18c2e0afca8662d7ea1fb1cd4bd4c470cea7982ea0718506f90c11e52a",
-  "generated_at": "2026-12-06T13:52:25Z",
+  "schema_digest": "b8ccbedd508c1a3f",
+  "version": 156,
+  "content_digest": "f4d6d2b755dc0be2c55c2176f0cab985ee6c823e295225b3710ccff05a0674c3",
+  "generated_at": "2026-12-07T02:13:47Z",
   "source_rev": {
-    "commit": "6674c678dace6c3aef54747d1e396f711f1420c3",
+    "commit": "d2e7c20ca19b669aed2e3872407e13962d6280aa",
     "data_dirty": true
   },
   "table_count": 84,
@@ -739,24 +739,24 @@
       "name": "EquipEnhance",
       "hot_reload": false,
       "ids_permanent": false,
-      "rows": 23,
+      "rows": 27,
       "source": {
         "file": "EquipEnhance.xlsx",
-        "size": 5947,
-        "sha256": "aa79ece3c7d35d0fc448fde3a3bcad63b6580176440b0a75ed9fe333dd25f3c8"
+        "size": 6395,
+        "sha256": "95cbdb0a14677b84bb8e15b2e958aa49ad8124c9cbfd96a058c1d8c765a9d8b8"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "equipenhance.json",
-          "size": 4753,
-          "sha256": "e459de1dfd22f072350815e1f1502667da0c0a5e4c492221cf5df80c08ab46d2"
+          "size": 7215,
+          "sha256": "ec324afa4dd96a81865442868708565ede3737e049c66957ad17d4187228d2b6"
         },
         {
           "kind": "binary",
           "file": "equipenhance.pb",
-          "size": 444,
-          "sha256": "5b480f0a143ca51a510310086e78ea53c1f709e437bdb0dee46d9406c448376e"
+          "size": 557,
+          "sha256": "a9b53db8753254873fa47af2198cb26e4633b6f4d54a583f8daa8a05e850bec1"
         }
       ]
     },
@@ -1114,24 +1114,24 @@
       "name": "Item",
       "hot_reload": false,
       "ids_permanent": true,
-      "rows": 152,
+      "rows": 153,
       "source": {
         "file": "Item.xlsx",
-        "size": 16996,
-        "sha256": "57d34bf730039ff826c656405cc5bde9d6534195581998255a377fff49502301"
+        "size": 17229,
+        "sha256": "fc1d98dfaa93b1123720c6f32dd36cfbc8cbdd13c6e20662adbe1e3803508ecb"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "item.json",
-          "size": 62342,
-          "sha256": "c52156931b8388be37e6b15148ae40e659a81ef1abf853f3d90d59b3145fb50c"
+          "size": 63047,
+          "sha256": "61dd54ca6465d4b9e6b8ca48bd11d78e934360395c8e4ca96febe4e0a64388ce"
         },
         {
           "kind": "binary",
           "file": "item.pb",
-          "size": 15488,
-          "sha256": "660330fab559bb4064fd26e575938eb1642374514df63850c7b4b216b3ed2fb9"
+          "size": 15829,
+          "sha256": "1dbaadcd127f172f3ae41782e570d05b16aef8ed1070cfe49197fb18269865b6"
         }
       ]
     },
@@ -1789,24 +1789,24 @@
       "name": "SpiritShopGoods",
       "hot_reload": true,
       "ids_permanent": false,
-      "rows": 19,
+      "rows": 21,
       "source": {
         "file": "SpiritShopGoods.xlsx",
-        "size": 10576,
-        "sha256": "eec8ef9900673a56b62d5a4a5f0af55dbd858f4e672587b893c23bd6a0254743"
+        "size": 11058,
+        "sha256": "585465cb9e78a5238ec16ce5b645c89e0331523cceaf49812e9950ec89ea8613"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "spiritshopgoods.json",
-          "size": 17594,
-          "sha256": "de1561fc859a15566273eed1e045cbcfe7f6d8ecf1b60b4aaf39fecaaf01c215"
+          "size": 19631,
+          "sha256": "0529fc03d554ad24cdd9e1a1fcf71b0815a4a3a2885b5a2990006b70f1f252e6"
         },
         {
           "kind": "binary",
           "file": "spiritshopgoods.pb",
-          "size": 4979,
-          "sha256": "a0406c3b8a5dfe80b60a1807042601dc1b70c471d412e3865f97a0ecb7de8126"
+          "size": 5680,
+          "sha256": "c35f43cdd307a95b84afe4639d84dcb54706673bdf94e0b20107683d7eb5da4a"
         }
       ]
     },

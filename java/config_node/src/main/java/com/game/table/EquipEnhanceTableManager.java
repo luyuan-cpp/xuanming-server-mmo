@@ -35,20 +35,25 @@ public class EquipEnhanceTableManager {
 
         final Map<Integer, List<EquipEnhanceTable>> idxProfileId;
 
+        final Map<Integer, List<EquipEnhanceTable>> idxExtraMaterialId;
+
 
         Snapshot(EquipEnhanceTableData data,
                  Map<Integer, EquipEnhanceTable> kvData,
                  Map<Integer, List<EquipEnhanceTable>> idxMaterialId,
-                 Map<Integer, List<EquipEnhanceTable>> idxProfileId) {
+                 Map<Integer, List<EquipEnhanceTable>> idxProfileId,
+                 Map<Integer, List<EquipEnhanceTable>> idxExtraMaterialId) {
             this.data = data;
             this.kvData = kvData;
             this.idxMaterialId = idxMaterialId;
             this.idxProfileId = idxProfileId;
+            this.idxExtraMaterialId = idxExtraMaterialId;
         }
     }
 
     private Snapshot snapshot = new Snapshot(
             EquipEnhanceTableData.getDefaultInstance(),
+            Collections.emptyMap(),
             Collections.emptyMap(),
             Collections.emptyMap(),
             Collections.emptyMap()
@@ -72,14 +77,16 @@ public class EquipEnhanceTableManager {
         Map<Integer, EquipEnhanceTable> kvData = new HashMap<>(data.getDataCount());
         Map<Integer, List<EquipEnhanceTable>> idxMaterialId = new HashMap<>();
         Map<Integer, List<EquipEnhanceTable>> idxProfileId = new HashMap<>();
+        Map<Integer, List<EquipEnhanceTable>> idxExtraMaterialId = new HashMap<>();
 
         for (EquipEnhanceTable row : data.getDataList()) {
             kvData.put(row.getId(), row);
             idxMaterialId.computeIfAbsent(row.getMaterialId(), k -> new ArrayList<>()).add(row);
             idxProfileId.computeIfAbsent(row.getProfileId(), k -> new ArrayList<>()).add(row);
+            idxExtraMaterialId.computeIfAbsent(row.getExtraMaterialId(), k -> new ArrayList<>()).add(row);
         }
 
-        this.snapshot = new Snapshot(data, kvData, idxMaterialId, idxProfileId);
+        this.snapshot = new Snapshot(data, kvData, idxMaterialId, idxProfileId, idxExtraMaterialId);
     }
 
     public EquipEnhanceTableData findAll() {
@@ -109,9 +116,15 @@ public class EquipEnhanceTableManager {
         return snapshot.idxProfileId.getOrDefault(key, Collections.emptyList());
     }
 
+    public List<EquipEnhanceTable> getByExtraMaterialId(int key) {
+        return snapshot.idxExtraMaterialId.getOrDefault(key, Collections.emptyList());
+    }
+
 
 
     // FK: material_id → Item.id
+
+    // FK: extra_material_id → Item.id
 
 
     // ---- Exists ----
@@ -137,6 +150,10 @@ public class EquipEnhanceTableManager {
 
     public int countByProfileIdIndex(int key) {
         return snapshot.idxProfileId.getOrDefault(key, Collections.emptyList()).size();
+    }
+
+    public int countByExtraMaterialIdIndex(int key) {
+        return snapshot.idxExtraMaterialId.getOrDefault(key, Collections.emptyList()).size();
     }
 
 

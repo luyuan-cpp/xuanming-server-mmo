@@ -42,7 +42,7 @@ func (l *RequestBattleTicketLogic) RequestBattleTicket(in *battlepb.RequestBattl
 		l.Errorf("[ticket] RequestBattleTicket missing session identity battle=%d", in.GetBattleId())
 		metrics.ObserveRequestBattleTicket("no_session")
 		return &battlepb.RequestBattleTicketResponse{
-			ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份"),
+			ErrorMessage: tipErr(constants.ErrInternal),
 		}, nil
 	}
 	resp, err := globalRequestBattleTicket(l.ctx, l.svcCtx, detail.GetPlayerId(), in.GetBattleId())

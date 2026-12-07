@@ -60,10 +60,11 @@ func (l *FriendLogic) RecommendFriends(ctx context.Context, req *pb.RecommendFri
 	ctx, cancel := l.withRequestBudget(ctx)
 	defer cancel()
 
-	reject := func(code uint32, msg string) (*pb.RecommendFriendsResponse, error) {
+	reject := func(code uint32, reason string) (*pb.RecommendFriendsResponse, error) {
 		// in-band 返回(F2-1):(resp, nil) 而不是 (nil, err)。后者会被路由服翻成信封级错误,
 		// 客户端拿不到 TipInfoMessage,只能看到一个没有文案的失败。
-		return &pb.RecommendFriendsResponse{ErrorMessage: tipErr(code, msg)}, nil
+		logx.WithContext(ctx).Infof("[friend] RecommendFriends rejected code=%d reason=%s", code, reason)
+		return &pb.RecommendFriendsResponse{ErrorMessage: tipErr(code)}, nil
 	}
 
 	me, ok := l.requireCaller(ctx, "RecommendFriends")

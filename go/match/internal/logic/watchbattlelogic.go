@@ -33,7 +33,7 @@ func (l *WatchBattleLogic) WatchBattle(in *matchpb.WatchBattleRequest) (*matchpb
 	if playerId == 0 {
 		metrics.ObserveWatchBattle("internal")
 		return &matchpb.WatchBattleResponse{
-			ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份"),
+			ErrorMessage: tipErr(constants.ErrInternal),
 		}, nil
 	}
 	return globalWatchBattle(l, in, playerId)

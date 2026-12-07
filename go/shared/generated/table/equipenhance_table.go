@@ -22,6 +22,7 @@ type equipenhanceSnapshot struct {
     kvData map[uint32]*pb.EquipEnhanceTable
     idxMaterialId map[uint32][]*pb.EquipEnhanceTable
     idxProfileId map[uint32][]*pb.EquipEnhanceTable
+    idxExtraMaterialId map[uint32][]*pb.EquipEnhanceTable
 }
 
 type EquipEnhanceTableManager struct {
@@ -44,6 +45,7 @@ func NewEquipEnhanceTableManager() *EquipEnhanceTableManager {
         kvData: make(map[uint32]*pb.EquipEnhanceTable),
         idxMaterialId: make(map[uint32][]*pb.EquipEnhanceTable),
         idxProfileId: make(map[uint32][]*pb.EquipEnhanceTable),
+        idxExtraMaterialId: make(map[uint32][]*pb.EquipEnhanceTable),
     })
     return m
 }
@@ -90,12 +92,14 @@ func (m *EquipEnhanceTableManager) loadSnapshot(configDir string, useBinary bool
         kvData: make(map[uint32]*pb.EquipEnhanceTable, len(container.Data)),
         idxMaterialId: make(map[uint32][]*pb.EquipEnhanceTable),
         idxProfileId: make(map[uint32][]*pb.EquipEnhanceTable),
+        idxExtraMaterialId: make(map[uint32][]*pb.EquipEnhanceTable),
     }
 
     for _, row := range container.Data {
         snap.kvData[row.Id] = row
         snap.idxMaterialId[row.MaterialId] = append(snap.idxMaterialId[row.MaterialId], row)
         snap.idxProfileId[row.ProfileId] = append(snap.idxProfileId[row.ProfileId], row)
+        snap.idxExtraMaterialId[row.ExtraMaterialId] = append(snap.idxExtraMaterialId[row.ExtraMaterialId], row)
     }
 
     snap.data = container.Data
@@ -123,6 +127,12 @@ func (m *EquipEnhanceTableManager) GetByMaterialId(key uint32) []*pb.EquipEnhanc
 func (m *EquipEnhanceTableManager) GetByProfileId(key uint32) []*pb.EquipEnhanceTable {
     snap := m.snap.Load()
     return snap.idxProfileId[key]
+}
+
+
+func (m *EquipEnhanceTableManager) GetByExtraMaterialId(key uint32) []*pb.EquipEnhanceTable {
+    snap := m.snap.Load()
+    return snap.idxExtraMaterialId[key]
 }
 
 
@@ -154,6 +164,12 @@ func (m *EquipEnhanceTableManager) CountByMaterialIdIndex(key uint32) int {
 func (m *EquipEnhanceTableManager) CountByProfileIdIndex(key uint32) int {
     snap := m.snap.Load()
     return len(snap.idxProfileId[key])
+}
+
+
+func (m *EquipEnhanceTableManager) CountByExtraMaterialIdIndex(key uint32) int {
+    snap := m.snap.Load()
+    return len(snap.idxExtraMaterialId[key])
 }
 
 
@@ -206,6 +222,8 @@ func (m *EquipEnhanceTableManager) First(pred func(*pb.EquipEnhanceTable) bool) 
     return nil, false
 }
 // FK: material_id → Item.id
+
+// FK: extra_material_id → Item.id
 
 
 // ---- Composite Key ----

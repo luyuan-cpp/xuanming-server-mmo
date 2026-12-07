@@ -669,7 +669,7 @@ TEST_F(PlayerAppearanceSystemTest, AllNineActiveAppearancesHaveCompleteBiographi
 		++withBiography;
 	}
 	EXPECT_EQ(withBiography, 41u);
-	EXPECT_EQ(PetCosmeticTableManager::Instance().FindAll().data().size(), 23u);
+	EXPECT_EQ(PetCosmeticTableManager::Instance().FindAll().data().size(), 47u);
 }
 
 TEST(PlayerAppearanceRulesTest, PetAndSkillCosmeticBitmapsTintAndSpeciesRules)

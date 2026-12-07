@@ -40,13 +40,13 @@ func (l *BattleReportLogic) ListBattleReports(_ *matchpb.ListBattleReportsReques
 	if !ok || detail.GetPlayerId() == 0 {
 		l.Errorf("[battle_report] ListBattleReports missing session identity")
 		metrics.ObserveBattleReportGet("list", "no_session")
-		return &matchpb.ListBattleReportsResponse{ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份")}, nil
+		return &matchpb.ListBattleReportsResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	reports, err := l.svcCtx.Authority.BattleReports(l.ctx, detail.GetPlayerId())
 	if err != nil {
 		l.Errorf("[battle_report] ListBattleReports read failed player=%d: %v", detail.GetPlayerId(), err)
 		metrics.ObserveBattleReportGet("list", "error")
-		return &matchpb.ListBattleReportsResponse{ErrorMessage: tipErr(constants.ErrInternal, "战报列表暂时读不到")}, nil
+		return &matchpb.ListBattleReportsResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	metrics.ObserveBattleReportGet("list", "ok")
 	return &matchpb.ListBattleReportsResponse{Reports: reports}, nil
@@ -59,21 +59,21 @@ func (l *BattleReportLogic) GetBattleReport(in *matchpb.GetBattleReportRequest) 
 	if !ok || detail.GetPlayerId() == 0 {
 		l.Errorf("[battle_report] GetBattleReport missing session identity battle=%d", in.GetBattleId())
 		metrics.ObserveBattleReportGet("get", "no_session")
-		return &matchpb.GetBattleReportResponse{ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份")}, nil
+		return &matchpb.GetBattleReportResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	if in.GetBattleId() == 0 {
 		metrics.ObserveBattleReportGet("get", "not_found")
-		return &matchpb.GetBattleReportResponse{ErrorMessage: tipErr(constants.ErrBattleReportNotFound, "没有这一局的回放")}, nil
+		return &matchpb.GetBattleReportResponse{ErrorMessage: tipErr(constants.ErrBattleReportNotFound)}, nil
 	}
 	envelope, err := l.svcCtx.Authority.BattleReport(l.ctx, detail.GetPlayerId(), in.GetBattleId())
 	switch {
 	case errors.Is(err, authority.ErrBattleReportNotFound):
 		metrics.ObserveBattleReportGet("get", "not_found")
-		return &matchpb.GetBattleReportResponse{ErrorMessage: tipErr(constants.ErrBattleReportNotFound, "没有这一局的回放")}, nil
+		return &matchpb.GetBattleReportResponse{ErrorMessage: tipErr(constants.ErrBattleReportNotFound)}, nil
 	case err != nil:
 		l.Errorf("[battle_report] GetBattleReport read failed player=%d battle=%d: %v", detail.GetPlayerId(), in.GetBattleId(), err)
 		metrics.ObserveBattleReportGet("get", "error")
-		return &matchpb.GetBattleReportResponse{ErrorMessage: tipErr(constants.ErrInternal, "回放暂时读不到")}, nil
+		return &matchpb.GetBattleReportResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	metrics.ObserveBattleReportGet("get", "ok")
 	return &matchpb.GetBattleReportResponse{Replay: envelope}, nil

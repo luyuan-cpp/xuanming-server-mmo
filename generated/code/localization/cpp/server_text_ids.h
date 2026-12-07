@@ -69,6 +69,645 @@ namespace localization
 	// 奖励来信
 	inline constexpr uint32_t kServerMailSenderReward = 201009u;
 
+	// 状态 #{0}
+	inline constexpr uint32_t kServerBattleStatusFallbackNameFmt = 202001u;
+
+	// 同类更强修正优先生效
+	inline constexpr uint32_t kServerBattleModifierStrongerOverride = 202002u;
+
+	// 要求来源仍存活，当前未生效
+	inline constexpr uint32_t kServerBattleModifierRequireLivingCaster = 202003u;
+
+	// 当前次数/回合或角色状态不满足法宝条件，不计常驻总计
+	inline constexpr uint32_t kServerBattleArtifactCondUnmet = 202004u;
+
+	// 主目标首个独立容量盾；不计常驻总计
+	inline constexpr uint32_t kServerSupportArtifactShieldBase = 202005u;
+
+	// 主目标首个独立容量盾；每回合{0}次；不计常驻总计
+	inline constexpr uint32_t kServerSupportArtifactShieldRoundFmt = 202006u;
+
+	// 主目标首个独立容量盾；每场{0}次；不计常驻总计
+	inline constexpr uint32_t kServerSupportArtifactShieldBattleFmt = 202007u;
+
+	// 主目标首个独立容量盾；每回合{0}次；每场{1}次；不计常驻总计
+	inline constexpr uint32_t kServerSupportArtifactShieldBothFmt = 202008u;
+
+	// 主目标首段即时治疗且气血≤{0}%；不计常驻总计
+	inline constexpr uint32_t kServerSupportArtifactHealBaseFmt = 202009u;
+
+	// 主目标首段即时治疗且气血≤{0}%；每回合{1}次；不计常驻总计
+	inline constexpr uint32_t kServerSupportArtifactHealRoundFmt = 202010u;
+
+	// 主目标首段即时治疗且气血≤{0}%；每场{1}次；不计常驻总计
+	inline constexpr uint32_t kServerSupportArtifactHealBattleFmt = 202011u;
+
+	// 主目标首段即时治疗且气血≤{0}%；每回合{1}次；每场{2}次；不计常驻总计
+	inline constexpr uint32_t kServerSupportArtifactHealBothFmt = 202012u;
+
+	// 单目标初始容量；不含条件法宝，不读取缺血或减疗
+	inline constexpr uint32_t kServerSupportPreviewScopeShield = 202013u;
+
+	// 每次恢复的中立值；不含缺血封顶和目标增减疗，不含复活血量
+	inline constexpr uint32_t kServerSupportPreviewScopeHot = 202014u;
+
+	// 单目标中立治疗；不含缺血封顶、目标增减疗、残血条件和法宝
+	inline constexpr uint32_t kServerSupportPreviewScopeHeal = 202015u;
+
+	// 野怪
+	inline constexpr uint32_t kServerBattleMonsterFallbackName = 202016u;
+
+	// 回春护卫阵亡，治疗中断触发灵力反噬
+	inline constexpr uint32_t kServerBattleTelegraphHealGuardDied = 202017u;
+
+	// 春禧重击蓄力：下回合慢速物理重击锁定目标，防御可减半、控场可打断
+	inline constexpr uint32_t kServerBattleTelegraphSpringHeavyCharge = 202018u;
+
+	// 灵障重击：下回合慢速法术重击，防御或护罩化解可触发首领破绽
+	inline constexpr uint32_t kServerBattleTelegraphBarrierHeavy = 202019u;
+
+	// 玄毒冲击：下回合慢速群体法术伤害，防御可减半、控场打断触发破绽
+	inline constexpr uint32_t kServerBattleTelegraphVenomSurge = 202020u;
+
+	// 风眼引风：下回合慢速风袭锁定目标，防御或护盾化解可免折损并触发首领破绽
+	inline constexpr uint32_t kServerBattleTelegraphGaleEye = 202021u;
+
+	// 裂地双劈：下回合慢速重劈双目标，全员防御/护盾化解触发完整破绽
+	inline constexpr uint32_t kServerBattleTelegraphDualCleave = 202022u;
+
+	// 蓄力重劈：下回合慢速物理重劈，防御/护盾/反震化解触发首领破绽
+	inline constexpr uint32_t kServerBattleTelegraphChargedCleave = 202023u;
+
+	// 回春祈愈（进阶）：下回合为首领回复10%血并净1减益；打断或击杀触发反噬破绽
+	inline constexpr uint32_t kServerBattleTelegraphRejuvenateAdv = 202024u;
+
+	// 回春祈愈：下回合为首领回复8%最大生命；控断或击杀触发反噬破绽
+	inline constexpr uint32_t kServerBattleTelegraphRejuvenate = 202025u;
+
+	// 物防联防阵：本回合展开全体物理减伤阵（可驱散崩势，物理直伤叠蓄势）
+	inline constexpr uint32_t kServerBattleTelegraphStancePhys = 202026u;
+
+	// 法防联防阵：本回合展开全体法术减伤阵（可驱散崩势，法术直伤叠蓄势）
+	inline constexpr uint32_t kServerBattleTelegraphStanceMagic = 202027u;
+
+	// 灵障护佑：本回合为首领附加灵障护盾
+	inline constexpr uint32_t kServerBattleTelegraphBarrierWard = 202028u;
+
+	// 缚灵锁脉：下回合封控目标并消耗法力
+	inline constexpr uint32_t kServerBattleTelegraphSoulShackle = 202029u;
+
+	// 首领已倒地，春禧重击取消
+	inline constexpr uint32_t kServerBattleTelegraphSpringBossDown = 202030u;
+
+	// 春禧重击受控取消
+	inline constexpr uint32_t kServerBattleTelegraphSpringCcCancel = 202031u;
+
+	// 风眼强袭受控取消，首领陷入破绽
+	inline constexpr uint32_t kServerBattleTelegraphGaleCcCancel = 202032u;
+
+	// 重击受控取消，首领陷入破绽
+	inline constexpr uint32_t kServerBattleTelegraphHeavyCcCancel = 202033u;
+
+	// 回春被控打断，触发灵力反噬
+	inline constexpr uint32_t kServerBattleTelegraphRejuvenateCcCancel = 202034u;
+
+	// 切阵被控打断，触发崩势破绽
+	inline constexpr uint32_t kServerBattleTelegraphStanceCcCancel = 202035u;
+
+	// 灵障护佑被控打断，首领陷入破绽
+	inline constexpr uint32_t kServerBattleTelegraphBarrierCcCancel = 202036u;
+
+	// 缚灵锁脉被控打断，首领陷入破绽
+	inline constexpr uint32_t kServerBattleTelegraphShackleCcCancel = 202037u;
+
+	// 目标已失效，春禧重击取消
+	inline constexpr uint32_t kServerBattleTelegraphSpringTargetInvalid = 202038u;
+
+	// 春禧重击已发动
+	inline constexpr uint32_t kServerBattleTelegraphSpringExecuted = 202039u;
+
+	// 目标已失效，重劈取消
+	inline constexpr uint32_t kServerBattleTelegraphCleaveTargetInvalid = 202040u;
+
+	// 慢速重劈已发动
+	inline constexpr uint32_t kServerBattleTelegraphCleaveExecuted = 202041u;
+
+	// 玄毒冲击已发动
+	inline constexpr uint32_t kServerBattleTelegraphVenomExecuted = 202042u;
+
+	// 回春祈愈已发动
+	inline constexpr uint32_t kServerBattleTelegraphRejuvenateExecuted = 202043u;
+
+	// 物防联防阵已展开
+	inline constexpr uint32_t kServerBattleTelegraphStancePhysExecuted = 202044u;
+
+	// 法防联防阵已展开
+	inline constexpr uint32_t kServerBattleTelegraphStanceMagicExecuted = 202045u;
+
+	// 灵障护盾已附加
+	inline constexpr uint32_t kServerBattleTelegraphBarrierExecuted = 202046u;
+
+	// 缚灵锁脉已被抵抗
+	inline constexpr uint32_t kServerBattleTelegraphShackleResisted = 202047u;
+
+	// 缚灵锁脉已发动
+	inline constexpr uint32_t kServerBattleTelegraphShackleExecuted = 202048u;
+
+	// 凡品
+	inline constexpr uint32_t kServerEquipQualityCommon = 202049u;
+
+	// 良品
+	inline constexpr uint32_t kServerEquipQualityFine = 202050u;
+
+	// 上品
+	inline constexpr uint32_t kServerEquipQualitySuperior = 202051u;
+
+	// 珍品
+	inline constexpr uint32_t kServerEquipQualityRare = 202052u;
+
+	// 极品
+	inline constexpr uint32_t kServerEquipQualitySupreme = 202053u;
+
+	// 学徒
+	inline constexpr uint32_t kServerCraftMasteryApprentice = 202054u;
+
+	// 巧匠
+	inline constexpr uint32_t kServerCraftMasteryArtisan = 202055u;
+
+	// 宗师
+	inline constexpr uint32_t kServerCraftMasteryMaster = 202056u;
+
+	// 专攻极品铸器
+	inline constexpr uint32_t kServerCraftShowcaseTagForge = 202057u;
+
+	// 专攻典籍制卷
+	inline constexpr uint32_t kServerCraftShowcaseTagScroll = 202058u;
+
+	// 平价快单接单
+	inline constexpr uint32_t kServerCraftShowcaseTagFast = 202059u;
+
+	// 双绝天工名匠
+	inline constexpr uint32_t kServerCraftShowcaseTagDual = 202060u;
+
+	// 综合宗师
+	inline constexpr uint32_t kServerCraftShowcaseTagGeneral = 202061u;
+
+	// 铸器宗师
+	inline constexpr uint32_t kServerCraftTitleForgeMaster = 202062u;
+
+	// 百炼宗师
+	inline constexpr uint32_t kServerCraftTitleBailianMaster = 202063u;
+
+	// 天工神匠
+	inline constexpr uint32_t kServerCraftTitleTiangongSmith = 202064u;
+
+	// 制卷宗师
+	inline constexpr uint32_t kServerCraftTitleScrollMaster = 202065u;
+
+	// 万卷书圣
+	inline constexpr uint32_t kServerCraftTitleWanjuanSage = 202066u;
+
+	// 双绝天工
+	inline constexpr uint32_t kServerCraftTitleDualTiangong = 202067u;
+
+	// 铸器宗师·{0}
+	inline constexpr uint32_t kServerCraftSignatureTitle1Fmt = 202068u;
+
+	// 百炼宗师·{0}
+	inline constexpr uint32_t kServerCraftSignatureTitle2Fmt = 202069u;
+
+	// 天工神匠·{0}
+	inline constexpr uint32_t kServerCraftSignatureTitle3Fmt = 202070u;
+
+	// 制卷宗师·{0}
+	inline constexpr uint32_t kServerCraftSignatureTitle4Fmt = 202071u;
+
+	// 万卷书圣·{0}
+	inline constexpr uint32_t kServerCraftSignatureTitle5Fmt = 202072u;
+
+	// 双绝天工·{0}
+	inline constexpr uint32_t kServerCraftSignatureTitle6Fmt = 202073u;
+
+	// 侠士#{0}
+	inline constexpr uint32_t kServerPlayerFallbackNameFmt = 202074u;
+
+	// 宗师#{0}
+	inline constexpr uint32_t kServerMasterFallbackNameFmt = 202075u;
+
+	// 方案一
+	inline constexpr uint32_t kServerSchemeDefault1 = 202076u;
+
+	// 方案二
+	inline constexpr uint32_t kServerSchemeDefault2 = 202077u;
+
+	// 方案三
+	inline constexpr uint32_t kServerSchemeDefault3 = 202078u;
+
+	// 方案四
+	inline constexpr uint32_t kServerSchemeDefault4 = 202079u;
+
+	// 方案五
+	inline constexpr uint32_t kServerSchemeDefault5 = 202080u;
+
+	// 方案六
+	inline constexpr uint32_t kServerSchemeDefault6 = 202081u;
+
+	// 方案七
+	inline constexpr uint32_t kServerSchemeDefault7 = 202082u;
+
+	// 方案八
+	inline constexpr uint32_t kServerSchemeDefault8 = 202083u;
+
+	// 方案九
+	inline constexpr uint32_t kServerSchemeDefault9 = 202084u;
+
+	// 方案{0}
+	inline constexpr uint32_t kServerSchemeDefaultFmt = 202085u;
+
+	// 战法方案一
+	inline constexpr uint32_t kServerSkillSchemeDefault1 = 202086u;
+
+	// 战法方案二
+	inline constexpr uint32_t kServerSkillSchemeDefault2 = 202087u;
+
+	// 战法方案三
+	inline constexpr uint32_t kServerSkillSchemeDefault3 = 202088u;
+
+	// 战法方案四
+	inline constexpr uint32_t kServerSkillSchemeDefault4 = 202089u;
+
+	// 战法方案五
+	inline constexpr uint32_t kServerSkillSchemeDefault5 = 202090u;
+
+	// 战法方案六
+	inline constexpr uint32_t kServerSkillSchemeDefault6 = 202091u;
+
+	// 战法方案七
+	inline constexpr uint32_t kServerSkillSchemeDefault7 = 202092u;
+
+	// 战法方案{0}
+	inline constexpr uint32_t kServerSkillSchemeDefaultFmt = 202093u;
+
+	// 加点方案{0}
+	inline constexpr uint32_t kServerAttrSchemeDefaultFmt = 202094u;
+
+	// 灵宠#{0}
+	inline constexpr uint32_t kServerPetFallbackNameFmt = 202095u;
+
+	// 武器
+	inline constexpr uint32_t kServerEquipSlotWeapon = 202096u;
+
+	// 帽子
+	inline constexpr uint32_t kServerEquipSlotHat = 202097u;
+
+	// 衣服
+	inline constexpr uint32_t kServerEquipSlotArmor = 202098u;
+
+	// 鞋子
+	inline constexpr uint32_t kServerEquipSlotBoots = 202099u;
+
+	// 首饰一
+	inline constexpr uint32_t kServerEquipSlotAccessory1 = 202100u;
+
+	// 首饰二
+	inline constexpr uint32_t kServerEquipSlotAccessory2 = 202101u;
+
+	// 法宝一
+	inline constexpr uint32_t kServerEquipSlotArtifact1 = 202102u;
+
+	// 法宝二
+	inline constexpr uint32_t kServerEquipSlotArtifact2 = 202103u;
+
+	// 天覆阵
+	inline constexpr uint32_t kServerFormationTianfu = 202104u;
+
+	// 地载阵
+	inline constexpr uint32_t kServerFormationDizai = 202105u;
+
+	// 风扬阵
+	inline constexpr uint32_t kServerFormationFengyang = 202106u;
+
+	// 云垂阵
+	inline constexpr uint32_t kServerFormationYunchui = 202107u;
+
+	// 虎翼阵
+	inline constexpr uint32_t kServerFormationHuyi = 202108u;
+
+	// 未布阵
+	inline constexpr uint32_t kServerFormationNone = 202109u;
+
+	// 战法与加点方案已保存，但加点切换处于冷却中，冷却结束后可切换生效
+	inline constexpr uint32_t kServerAttrUnifiedSaveCooldownNotice = 202110u;
+
+	// 战法已切换；加点方案处于60秒切换冷却中，冷却结束后可重新切换同步
+	inline constexpr uint32_t kServerAttrSyncLinkedCooldownNotice = 202111u;
+
+	// 属性加点方案切换冷却中，本次仅完成装备切换
+	inline constexpr uint32_t kServerLoadoutLinkedAttrCooldown = 202112u;
+
+	// 绑定的属性加点方案不存在，本次仅完成装备切换
+	inline constexpr uint32_t kServerLoadoutLinkedAttrNotFound = 202113u;
+
+	// 属性加点方案暂不可切换，本次仅完成装备切换
+	inline constexpr uint32_t kServerLoadoutLinkedAttrUnavailable = 202114u;
+
+	// 绑定的首发灵宠已不在灵宠栏，本次仅完成其余流派切换
+	inline constexpr uint32_t kServerLoadoutLinkedPetNotFound = 202115u;
+
+	// 绑定的首发灵宠等级不满足出战条件，本次仅完成其余流派切换
+	inline constexpr uint32_t kServerLoadoutLinkedPetLevelLow = 202116u;
+
+	// 绑定的首发灵宠暂不可出战，本次仅完成其余流派切换
+	inline constexpr uint32_t kServerLoadoutLinkedPetUnavailable = 202117u;
+
+	// 绑定的五行阵法暂不可切换，本次仅完成其余流派切换
+	inline constexpr uint32_t kServerLoadoutLinkedFormationUnavailable = 202118u;
+
+	// 联动战法方案暂不可用，本次仅完成装备切换
+	inline constexpr uint32_t kServerLoadoutLinkedSkillUnavailable = 202119u;
+
+	// 联动战法方案未解锁，本次仅完成装备切换
+	inline constexpr uint32_t kServerLoadoutLinkedSkillLocked = 202120u;
+
+	// 装备同类来源上限已截取
+	inline constexpr uint32_t kServerEquipSupportCapTruncated = 202121u;
+
+	// 活跃规则与阈值奖励尚未配置
+	inline constexpr uint32_t kServerActivityVitalityUnconfigured = 202122u;
+
+	// 活跃配置异常或尚未开放
+	inline constexpr uint32_t kServerActivityVitalityInvalid = 202123u;
+
+	// 已领取
+	inline constexpr uint32_t kServerActivityRewardClaimed = 202124u;
+
+	// 奖励保存中，请重查原领取
+	inline constexpr uint32_t kServerActivityRewardConfirming = 202125u;
+
+	// 活跃积分尚未达到门槛
+	inline constexpr uint32_t kServerActivityPointsNotEnough = 202126u;
+
+	// 当前状态暂不可领取
+	inline constexpr uint32_t kServerActivityCannotClaimNow = 202127u;
+
+	// 活动配置异常，暂不可参与
+	inline constexpr uint32_t kServerActivityConfigInvalid = 202128u;
+
+	// 活动尚未排期，敬请期待
+	inline constexpr uint32_t kServerActivityUnscheduled = 202129u;
+
+	// 活动尚未开始
+	inline constexpr uint32_t kServerActivityUpcoming = 202130u;
+
+	// 活动已结束
+	inline constexpr uint32_t kServerActivityEnded = 202131u;
+
+	// 任务配置暂不可用
+	inline constexpr uint32_t kServerMissionConfigUnavailable = 202132u;
+
+	// 完成任务目标后领取奖励
+	inline constexpr uint32_t kServerMissionCompleteToClaim = 202133u;
+
+	// 任务已完成
+	inline constexpr uint32_t kServerMissionCompleted = 202134u;
+
+	// 任务已失效
+	inline constexpr uint32_t kServerMissionFailed = 202135u;
+
+	// 当前状态暂不可领奖，请稍后重试
+	inline constexpr uint32_t kServerMissionCannotClaimNow = 202136u;
+
+	// 请先完成同类型任务
+	inline constexpr uint32_t kServerMissionSameTypeActive = 202137u;
+
+	// 任务所需玩法暂未开放
+	inline constexpr uint32_t kServerMissionFeatureNotOpen = 202138u;
+
+	// 当前条件下暂不可接取
+	inline constexpr uint32_t kServerMissionCannotAccept = 202139u;
+
+	// 每角色一次
+	inline constexpr uint32_t kServerActivityPeriodOncePerChar = 202140u;
+
+	// 活动奖励配置异常，暂不可参与
+	inline constexpr uint32_t kServerActivityRewardConfigInvalid = 202141u;
+
+	// 请在任务页查看活动进度
+	inline constexpr uint32_t kServerActivityCheckMissionPage = 202142u;
+
+	// 请先完成同类型活动任务
+	inline constexpr uint32_t kServerActivityFinishSameTypeMission = 202143u;
+
+	// 活动所需玩法或当前状态暂不满足参与条件
+	inline constexpr uint32_t kServerActivityConditionNotMet = 202144u;
+
+	// 完成主要战斗可获得精进材料自选份数（每周一补充150份，最多滚存4周/600份，仙途轻享卡生效中：胜局含1份可交易）。
+	inline constexpr uint32_t kServerMaterialRewardWeeklyLightCard = 202145u;
+
+	// 完成主要战斗可获得精进材料自选份数（每周一补充150份，最多滚存4周/600份，全绑定；开通仙途轻享卡可解锁胜局可交易产出）。
+	inline constexpr uint32_t kServerMaterialRewardWeeklyBound = 202146u;
+
+	// 完成主要战斗可获得首套材料自选份数（首套总池660份，无每日限制）。
+	inline constexpr uint32_t kServerMaterialRewardStarterPool = 202147u;
+
+	// 战斗中暂不能领取，请在结算完成后重试。
+	inline constexpr uint32_t kServerMaterialRewardInBattle = 202148u;
+
+	// 当前状态暂不能领取，请稍后重试。
+	inline constexpr uint32_t kServerMaterialRewardUnavailable = 202149u;
+
+	// 瑞兽迎春活动当前未开放挑战
+	inline constexpr uint32_t kServerFestivalBeastNotOpen = 202150u;
+
+	// 当前已在战斗中，请在结算后重试
+	inline constexpr uint32_t kServerFestivalBeastInBattle = 202151u;
+
+	// 当前存在未完成的匹配或备战请求，请稍后再试
+	inline constexpr uint32_t kServerFestivalBeastLaunchInFlight = 202152u;
+
+	// 挑战参数校验未通过，请刷新活动界面后重试
+	inline constexpr uint32_t kServerFestivalBeastConfigInvalidRetry = 202153u;
+
+	// 活动开局服务繁忙，请稍后重试
+	inline constexpr uint32_t kServerFestivalBeastServiceBusy = 202154u;
+
+	// 单人携出战宝宝挑战{0}，累计获胜{1}次免费领取专属神兽
+	inline constexpr uint32_t kServerFestivalBeastCatalogDescFmt = 202155u;
+
+	// 本期累计
+	inline constexpr uint32_t kServerFestivalBeastPeriodSeason = 202156u;
+
+	// 瑞兽迎春活动当前未排期
+	inline constexpr uint32_t kServerFestivalBeastUnscheduled = 202157u;
+
+	// 瑞兽迎春
+	inline constexpr uint32_t kServerFestivalBeastName = 202158u;
+
+	// 当前角色状态暂时不能领取，请稍后重试
+	inline constexpr uint32_t kServerFestivalBeastClaimStateBlocked = 202159u;
+
+	// 战斗中暂不能领取神兽，请在结算后重试
+	inline constexpr uint32_t kServerFestivalBeastClaimInBattle = 202160u;
+
+	// 已拥有该专属神兽，无需重复领取
+	inline constexpr uint32_t kServerFestivalBeastClaimAlreadyOwned = 202161u;
+
+	// 神兽配置或资源引用不完整，暂不可发放
+	inline constexpr uint32_t kServerFestivalBeastClaimConfigIncomplete = 202162u;
+
+	// 尚未满足领取条件
+	inline constexpr uint32_t kServerFestivalBeastClaimNotEligible = 202163u;
+
+	// 瑞兽迎春活动配置不完整，暂未开放
+	inline constexpr uint32_t kServerFestivalBeastStartConfigIncomplete = 202164u;
+
+	// 活动尚未开始，请等待开放时间
+	inline constexpr uint32_t kServerFestivalBeastUpcoming = 202165u;
+
+	// 本期活动挑战已结束
+	inline constexpr uint32_t kServerFestivalBeastEnded = 202166u;
+
+	// 当前角色状态暂时不能发起挑战，请稍后重试
+	inline constexpr uint32_t kServerFestivalBeastStartStateBlocked = 202167u;
+
+	// 当前正在战斗中，请在结算完成后再试
+	inline constexpr uint32_t kServerFestivalBeastStartInBattle = 202168u;
+
+	// 正在进入瑞兽迎春战斗或结果确认中，请稍候
+	inline constexpr uint32_t kServerFestivalBeastStartEntering = 202169u;
+
+	// 当前出战宝宝已倒地，请先恢复气血或更换出战宝宝
+	inline constexpr uint32_t kServerFestivalBeastPetDead = 202170u;
+
+	// 请先出战一只合法存活宝宝后再挑战
+	inline constexpr uint32_t kServerFestivalBeastPetRequired = 202171u;
+
+	// 已领取该专属神兽，同一角色终身限领一只
+	inline constexpr uint32_t kServerFestivalBeastClaimedLifetime = 202172u;
+
+	// 正在确认神兽发放结果，请稍候或重试原请求
+	inline constexpr uint32_t kServerFestivalBeastClaimConfirming = 202173u;
+
+	// 本期累计获胜 {0} 次后可免费领取{1}（当前 {2}/{0}）
+	inline constexpr uint32_t kServerFestivalBeastProgressNeededFmt = 202174u;
+
+	// 正式神兽配置或资源引用不完整，暂不可发放
+	inline constexpr uint32_t kServerFestivalBeastFormalConfigIncomplete = 202175u;
+
+	// 战斗中暂不能领取神兽，请在结算完成后重试
+	inline constexpr uint32_t kServerFestivalBeastClaimInBattleSettle = 202176u;
+
+	// 活动开局服务暂不可用，请稍后重试
+	inline constexpr uint32_t kServerFestivalBeastLaunchUnavailable = 202177u;
+
+	// 出战宝宝状态已变化，本次开局已取消
+	inline constexpr uint32_t kServerFestivalBeastPetChangedCancelled = 202178u;
+
+	// 护盾过载周
+	inline constexpr uint32_t kServerSeasonAffixShieldOverloadName = 202179u;
+
+	// 全员对称：本季常规对局中双方技能施加的护盾量额外 +15%。
+	inline constexpr uint32_t kServerSeasonAffixShieldOverloadDesc = 202180u;
+
+	// 推荐搭配破盾赛季印与破甲/护盾技能抢占节奏。
+	inline constexpr uint32_t kServerSeasonAffixShieldOverloadTip = 202181u;
+
+	// 灵息充盈周
+	inline constexpr uint32_t kServerSeasonAffixSpiritRecoveryName = 202182u;
+
+	// 全员对称：本季常规对局中双方执行普通防御额外回复 3% 最大法力。
+	inline constexpr uint32_t kServerSeasonAffixSpiritRecoveryDesc = 202183u;
+
+	// 推荐搭配聚息援印或固阵守印打稳守蓄蓝反击。
+	inline constexpr uint32_t kServerSeasonAffixSpiritRecoveryTip = 202184u;
+
+	// 先机守势周
+	inline constexpr uint32_t kServerSeasonAffixOpeningGuardName = 202185u;
+
+	// 全员对称：本季常规对局前 2 回合双方受到的直伤降低 8%。
+	inline constexpr uint32_t kServerSeasonAffixOpeningGuardDesc = 202186u;
+
+	// 前两回合爆发更克制，推荐蓄势增益或固阵守印后发制人。
+	inline constexpr uint32_t kServerSeasonAffixOpeningGuardTip = 202187u;
+
+	// 锋芒竞速周
+	inline constexpr uint32_t kServerSeasonAffixSharpTempoName = 202188u;
+
+	// 全员对称：本季常规对局中攻击无护盾目标的直伤提升 5%。
+	inline constexpr uint32_t kServerSeasonAffixSharpTempoDesc = 202189u;
+
+	// 先破盾再集火收益更高，推荐破阵锐印/玄印联动群攻技。
+	inline constexpr uint32_t kServerSeasonAffixSharpTempoTip = 202190u;
+
+	// 当前暂无进行中的赛季
+	inline constexpr uint32_t kServerSeasonNoActive = 202191u;
+
+	// 战斗中暂不能更换或追赶赛季印，请在结算后重试
+	inline constexpr uint32_t kServerSeasonActionInBattle = 202192u;
+
+	// 当前角色状态暂时不能操作赛季印，请稍后再试
+	inline constexpr uint32_t kServerSeasonActionUnavailable = 202193u;
+
+	// 道友配装
+	inline constexpr uint32_t kServerBookmarkDefaultTitle = 202194u;
+
+	// 游历手记暂未开放
+	inline constexpr uint32_t kServerTravelPassUnavailable = 202195u;
+
+	// 有 {0} 档游历好礼待领取 · 免费轨可领，典藏轨可先玩满再补票
+	inline constexpr uint32_t kServerTravelPassCatalogClaimableFmt = 202196u;
+
+	// 典藏手记已解锁（永不过期）· 正常打试炼/会武自动涨游历印，无每日打卡
+	inline constexpr uint32_t kServerTravelPassCatalogPremiumDesc = 202197u;
+
+	// 无每日打卡、正常战斗自动涨点；免费领定星保底符，满点后可自愿 {0} 灵石领典藏外观
+	inline constexpr uint32_t kServerTravelPassCatalogFreeDescFmt = 202198u;
+
+	// 整期累计 · 无日清
+	inline constexpr uint32_t kServerTravelPassPeriodCumulative = 202199u;
+
+	// 绑定仅自用
+	inline constexpr uint32_t kServerItemBindingSelfOnly = 202200u;
+
+	// 留灯风物 · 免费试穿
+	inline constexpr uint32_t kServerShowcaseAppearanceName = 202201u;
+
+	// 还有 {0} 位角色可免费试穿 1 小时，阅读人物志并随时自由切换（0 数值加成）
+	inline constexpr uint32_t kServerShowcaseAppearanceTrialDescFmt = 202202u;
+
+	// 永久收藏衣柜与人物志合篇 · 已拥有形象随时免费切换，0 战力加成
+	inline constexpr uint32_t kServerShowcaseAppearanceOwnedDesc = 202203u;
+
+	// 常驻体验 · 零强迫
+	inline constexpr uint32_t kServerShowcaseAppearancePeriod = 202204u;
+
+	// 灵石百宝阁 · 轻便利
+	inline constexpr uint32_t kServerShowcaseSpiritShopName = 202205u;
+
+	// 明码标价绑定提速包、定星保底符、角色形象卡与轻享卡，0 战力上限加成
+	inline constexpr uint32_t kServerShowcaseSpiritShopDesc = 202206u;
+
+	// 终身限额 · 按需自愿
+	inline constexpr uint32_t kServerShowcaseSpiritShopPeriod = 202207u;
+
+	// 战斗中暂不能领取里程碑或兑换法宝，请在结算后重试
+	inline constexpr uint32_t kServerTrialJournalActionInBattle = 202208u;
+
+	// 当前角色状态暂时不能操作试炼志，请稍后再试
+	inline constexpr uint32_t kServerTrialJournalActionUnavailable = 202209u;
+
+	// 试炼志暂不可用
+	inline constexpr uint32_t kServerTrialJournalUnavailable = 202210u;
+
+	// 当前正在战斗中，暂不能前往试炼
+	inline constexpr uint32_t kServerTrialJournalEnterInBattle = 202211u;
+
+	// 本人普通首领试炼通关一次后开启困难
+	inline constexpr uint32_t kServerTrialJournalEnterNeedNormalClear = 202212u;
+
+	// 当前状态暂不可前往试炼
+	inline constexpr uint32_t kServerTrialJournalEnterUnavailable = 202213u;
+
 
 	inline std::string EscapeArg(std::string_view raw)
 	{

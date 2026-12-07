@@ -36,42 +36,42 @@ func (l *ChallengeLogic) createGlobalChallenge(in *pb.ChallengePlayerRequest, ch
 		if err := l.svcCtx.Authority.ValidateRankedRematchSource(l.ctx, rules.GetRematchSourceBattleId(), challenger, in.TargetPlayerId, rankedRematchMaxWindowMs); err != nil {
 			if errors.Is(err, authority.ErrRankedRematchInvalid) {
 				metrics.ObserveChallenge("invite", "rematch_invalid")
-				return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrChallengeExpired, "原论剑对局记录无效或已超过再战时效")}, nil
+				return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrChallengeExpired)}, nil
 			}
 			l.Errorf("[challenge] Failed to verify ranked rematch source battle=%d challenger=%d target=%d: %v",
 				rules.GetRematchSourceBattleId(), challenger, in.TargetPlayerId, err)
-			return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrInternal, "再战对局校验暂不可用")}, nil
+			return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 		}
 	}
 	for _, player := range []uint64{challenger, in.TargetPlayerId} {
 		locked, err := isPlayerBattleLocked(l.svcCtx, player)
 		if err != nil {
-			return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrInternal, "战斗状态暂不可用")}, nil
+			return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 		}
 		if locked {
 			code := constants.ErrChallengeSelfBusy
 			if player != challenger {
 				code = constants.ErrChallengeTargetBusy
 			}
-			return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(code, "成员仍在其它战斗中")}, nil
+			return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(code)}, nil
 		}
 	}
 	target, err := loadPlayerSession(l.svcCtx, in.TargetPlayerId)
 	if err != nil {
-		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrInternal, "在线状态暂不可用")}, nil
+		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	if !isSessionOnline(target) {
-		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrChallengeTargetOffline, "对方不在线")}, nil
+		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrChallengeTargetOffline)}, nil
 	}
 	id, err := l.svcCtx.BattleIDGen.Generate()
 	if err != nil {
-		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrInternal, "服务器繁忙，请稍后再试")}, nil
+		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	var rulesPayload []byte
 	if rules := in.GetCustomRules(); rules != nil {
 		rulesPayload, err = proto.MarshalOptions{Deterministic: true}.Marshal(rules)
 		if err != nil {
-			return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrInternal, "自定义切磋规则编码失败")}, nil
+			return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 		}
 	}
 	ttlSeconds := challengeTTLSecondsFor(l.challengeTTL(), in.GetCustomRules())
@@ -84,7 +84,7 @@ func (l *ChallengeLogic) createGlobalChallenge(in *pb.ChallengePlayerRequest, ch
 	if err = pushToPlayer(l.ctx, l.svcCtx, invitation.TargetPlayerId, uint32(game.MatchServiceNotifyChallengeInviteMessageId), notification); err != nil {
 		// 通知失败不撤销已提交原件；同正文重试会重推原编号且不刷新有效期。
 		metrics.ObserveChallenge("invite", "push_failed")
-		return &pb.ChallengePlayerResponse{ChallengeId: invitation.ChallengeId, ErrorMessage: tipErr(constants.ErrInternal, "邀请通知尚未确认，请重试原请求")}, nil
+		return &pb.ChallengePlayerResponse{ChallengeId: invitation.ChallengeId, ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	metrics.ObserveChallenge("invite", "ok")
 	return &pb.ChallengePlayerResponse{ChallengeId: invitation.ChallengeId}, nil
@@ -97,14 +97,14 @@ func (l *ChallengeLogic) createGlobalChallenge(in *pb.ChallengePlayerRequest, ch
 func (l *ChallengeLogic) globalChallengeCreateFailure(err error) *pb.ChallengePlayerResponse {
 	switch {
 	case errors.Is(err, authority.ErrChallengePending):
-		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrChallengePending, "对方已有待处理的切磋邀请")}
+		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrChallengePending)}
 	case errors.Is(err, authority.ErrOriginalPlayer):
-		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrChallengeExpired, "原角色归属已变化，请重新发起")}
+		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrChallengeExpired)}
 	case errors.Is(err, rolefence.ErrUnavailable):
-		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrChallengeExpired, "角色状态暂时无法确认，请重新发起")}
+		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrChallengeExpired)}
 	default:
 		l.Error("global challenge invite original commit unconfirmed")
-		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrInternal, "邀请结果尚未确认，请重试原请求")}
+		return &pb.ChallengePlayerResponse{ErrorMessage: tipErr(constants.ErrInternal)}
 	}
 }
 
@@ -147,12 +147,12 @@ func challengePublicName(ctx context.Context, s *svc.ServiceContext, player uint
 func (l *ChallengeLogic) globalChallengeFailure(err error) (*pb.RespondChallengeResponse, error) {
 	switch {
 	case errors.Is(err, authority.ErrChallengeNotTarget):
-		return &pb.RespondChallengeResponse{ErrorMessage: tipErr(constants.ErrChallengeNotTarget, "该邀请不是发给你的")}, nil
+		return &pb.RespondChallengeResponse{ErrorMessage: tipErr(constants.ErrChallengeNotTarget)}, nil
 	case errors.Is(err, authority.ErrChallengeExpired), errors.Is(err, authority.ErrOriginalPlayer), errors.Is(err, authority.ErrDirectConflict), errors.Is(err, authority.ErrDirectCancelled):
-		return &pb.RespondChallengeResponse{ErrorMessage: tipErr(constants.ErrChallengeExpired, "原切磋邀请已失效或已经作出决定")}, nil
+		return &pb.RespondChallengeResponse{ErrorMessage: tipErr(constants.ErrChallengeExpired)}, nil
 	default:
 		l.Error("global challenge decision original commit unconfirmed")
-		return &pb.RespondChallengeResponse{ErrorMessage: tipErr(constants.ErrInternal, "切磋结果尚未确认，请重试原邀请")}, nil
+		return &pb.RespondChallengeResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 }
 
@@ -170,7 +170,7 @@ func (l *ChallengeLogic) respondGlobalChallenge(in *pb.RespondChallengeRequest, 
 				return l.globalChallengeFailure(e)
 			}
 			if locked {
-				return &pb.RespondChallengeResponse{ErrorMessage: tipErr(constants.ErrChallengeSelfBusy, "成员仍在其它战斗中")}, nil
+				return &pb.RespondChallengeResponse{ErrorMessage: tipErr(constants.ErrChallengeSelfBusy)}, nil
 			}
 		}
 		customRules := decodeCustomDuelRules(invitation.CustomRulesPayload)
@@ -178,7 +178,7 @@ func (l *ChallengeLogic) respondGlobalChallenge(in *pb.RespondChallengeRequest, 
 		if customRules != nil && customRules.GetUseFreePreset() {
 			rankedCtx, presetErr := buildCustomDuelFreePresetContext(l.svcCtx, invitation.ChallengerPlayerId, invitation.TargetPlayerId, customRules, in.GetResponderCharacterPresetId(), in.GetResponderPetPresetId())
 			if presetErr != nil {
-				return &pb.RespondChallengeResponse{ErrorMessage: tipErr(constants.ErrRankedPresetInvalid, "公平切磋 3x3 模板搭配无效")}, nil
+				return &pb.RespondChallengeResponse{ErrorMessage: tipErr(constants.ErrRankedPresetInvalid)}, nil
 			}
 			opts.rankedContext = rankedCtx
 		}

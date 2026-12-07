@@ -57,12 +57,12 @@ func (l *BattleScriptLogic) sessionPlayer(rpc string) (uint64, bool) {
 func (l *BattleScriptLogic) ListBattleScripts(_ *matchpb.ListBattleScriptsRequest) (*matchpb.ListBattleScriptsResponse, error) {
 	player, ok := l.sessionPlayer("list")
 	if !ok {
-		return &matchpb.ListBattleScriptsResponse{ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份")}, nil
+		return &matchpb.ListBattleScriptsResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	failed := func(err error) (*matchpb.ListBattleScriptsResponse, error) {
 		l.Errorf("[battle_script] ListBattleScripts read failed player=%d: %v", player, err)
 		metrics.ObserveBattleScriptRequest("list", "error")
-		return &matchpb.ListBattleScriptsResponse{ErrorMessage: tipErr(constants.ErrInternal, "剧本列表暂时读不到")}, nil
+		return &matchpb.ListBattleScriptsResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	records, err := l.svcCtx.Authority.BattleScriptsOf(l.ctx, player)
 	if err != nil {
@@ -97,35 +97,35 @@ func (l *BattleScriptLogic) ListBattleScripts(_ *matchpb.ListBattleScriptsReques
 func (l *BattleScriptLogic) SubmitBattleScript(in *matchpb.SubmitBattleScriptRequest) (*matchpb.SubmitBattleScriptResponse, error) {
 	player, ok := l.sessionPlayer("submit")
 	if !ok {
-		return &matchpb.SubmitBattleScriptResponse{ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份")}, nil
+		return &matchpb.SubmitBattleScriptResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
-	reject := func(code uint32, text, detail string) (*matchpb.SubmitBattleScriptResponse, error) {
+	reject := func(code uint32, detail string) (*matchpb.SubmitBattleScriptResponse, error) {
 		metrics.ObserveBattleScriptRequest("submit", "rejected")
-		return &matchpb.SubmitBattleScriptResponse{ErrorMessage: tipErr(code, text), InvalidDetail: detail}, nil
+		return &matchpb.SubmitBattleScriptResponse{ErrorMessage: tipErr(code), InvalidDetail: detail}, nil
 	}
 	if in.GetScript() == nil {
-		return reject(constants.ErrBattleScriptInvalid, "剧本为空", "script is missing")
+		return reject(constants.ErrBattleScriptInvalid, "script is missing")
 	}
 	if in.GetScriptId() == 0 && in.GetExpectedRevision() != 0 {
-		return reject(constants.ErrBattleScriptRevisionConflict, "新建剧本不带版本号", "")
+		return reject(constants.ErrBattleScriptRevisionConflict, "")
 	}
 	script := proto.Clone(in.GetScript()).(*battlepb.BattleScript)
 	script.ScriptId = 0 // 玩家剧本的身份是 script_id 行,正文里的这一格恒为 0
 	if proto.Size(script) > maxPlayerBattleScriptBytes {
-		return reject(constants.ErrBattleScriptTooLarge, "剧本太长", "")
+		return reject(constants.ErrBattleScriptTooLarge, "")
 	}
 	normalized, err := battlescript.Normalize(script, battlescript.TableLookup{})
 	if err == nil {
 		err = battlescript.CheckSide(normalized, battlepb.EBattleScriptSide_BATTLE_SCRIPT_SIDE_PLAYER, battlescript.TableLookup{})
 	}
 	if err != nil {
-		return reject(constants.ErrBattleScriptInvalid, "剧本内容不合法", err.Error())
+		return reject(constants.ErrBattleScriptInvalid, err.Error())
 	}
 	content, err := proto.MarshalOptions{Deterministic: true}.Marshal(normalized)
 	if err != nil {
 		l.Errorf("[battle_script] SubmitBattleScript marshal failed player=%d: %v", player, err)
 		metrics.ObserveBattleScriptRequest("submit", "error")
-		return &matchpb.SubmitBattleScriptResponse{ErrorMessage: tipErr(constants.ErrInternal, "剧本暂时存不了")}, nil
+		return &matchpb.SubmitBattleScriptResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 
 	submit := authority.BattleScriptSubmit{Player: player, ScriptID: in.GetScriptId(), ExpectedRevision: in.GetExpectedRevision(),
@@ -135,27 +135,27 @@ func (l *BattleScriptLogic) SubmitBattleScript(in *matchpb.SubmitBattleScriptReq
 		if submit.NewScriptID, err = l.svcCtx.BattleIDGen.Generate(); err != nil {
 			l.Errorf("[battle_script] SubmitBattleScript id mint failed player=%d: %v", player, err)
 			metrics.ObserveBattleScriptRequest("submit", "error")
-			return &matchpb.SubmitBattleScriptResponse{ErrorMessage: tipErr(constants.ErrInternal, "剧本暂时存不了")}, nil
+			return &matchpb.SubmitBattleScriptResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 		}
 	}
 	record, err := l.svcCtx.Authority.SubmitBattleScript(l.ctx, submit)
 	switch {
 	case errors.Is(err, authority.ErrBattleScriptLimit):
-		return reject(constants.ErrBattleScriptLimitReached, "剧本数量已达上限", "")
+		return reject(constants.ErrBattleScriptLimitReached, "")
 	case errors.Is(err, authority.ErrBattleScriptNotFound):
-		return reject(constants.ErrBattleScriptNotFound, "剧本不存在", "")
+		return reject(constants.ErrBattleScriptNotFound, "")
 	case errors.Is(err, authority.ErrBattleScriptRevision):
-		return reject(constants.ErrBattleScriptRevisionConflict, "剧本已在别处修改", "")
+		return reject(constants.ErrBattleScriptRevisionConflict, "")
 	case err != nil:
 		l.Errorf("[battle_script] SubmitBattleScript write failed player=%d script=%d: %v", player, in.GetScriptId(), err)
 		metrics.ObserveBattleScriptRequest("submit", "error")
-		return &matchpb.SubmitBattleScriptResponse{ErrorMessage: tipErr(constants.ErrInternal, "剧本暂时存不了")}, nil
+		return &matchpb.SubmitBattleScriptResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	view, err := scriptViewOf(record)
 	if err != nil {
 		l.Errorf("[battle_script] SubmitBattleScript view failed player=%d script=%d: %v", player, record.GetScriptId(), err)
 		metrics.ObserveBattleScriptRequest("submit", "error")
-		return &matchpb.SubmitBattleScriptResponse{ErrorMessage: tipErr(constants.ErrInternal, "剧本已保存,请刷新查看")}, nil
+		return &matchpb.SubmitBattleScriptResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	l.Infof("[battle_script] Submitted player=%d script=%d revision=%d bytes=%d", player, record.GetScriptId(), record.GetRevision(), len(content))
 	metrics.ObserveBattleScriptRequest("submit", "ok")
@@ -166,24 +166,24 @@ func (l *BattleScriptLogic) SubmitBattleScript(in *matchpb.SubmitBattleScriptReq
 func (l *BattleScriptLogic) DeleteBattleScript(in *matchpb.DeleteBattleScriptRequest) (*matchpb.DeleteBattleScriptResponse, error) {
 	player, ok := l.sessionPlayer("delete")
 	if !ok {
-		return &matchpb.DeleteBattleScriptResponse{ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份")}, nil
+		return &matchpb.DeleteBattleScriptResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	if in.GetScriptId() == 0 {
 		metrics.ObserveBattleScriptRequest("delete", "rejected")
-		return &matchpb.DeleteBattleScriptResponse{ErrorMessage: tipErr(constants.ErrBattleScriptNotFound, "剧本不存在")}, nil
+		return &matchpb.DeleteBattleScriptResponse{ErrorMessage: tipErr(constants.ErrBattleScriptNotFound)}, nil
 	}
 	err := l.svcCtx.Authority.DeleteBattleScript(l.ctx, player, in.GetScriptId(), in.GetExpectedRevision())
 	switch {
 	case errors.Is(err, authority.ErrBattleScriptNotFound):
 		metrics.ObserveBattleScriptRequest("delete", "rejected")
-		return &matchpb.DeleteBattleScriptResponse{ErrorMessage: tipErr(constants.ErrBattleScriptNotFound, "剧本不存在")}, nil
+		return &matchpb.DeleteBattleScriptResponse{ErrorMessage: tipErr(constants.ErrBattleScriptNotFound)}, nil
 	case errors.Is(err, authority.ErrBattleScriptRevision):
 		metrics.ObserveBattleScriptRequest("delete", "rejected")
-		return &matchpb.DeleteBattleScriptResponse{ErrorMessage: tipErr(constants.ErrBattleScriptRevisionConflict, "剧本已在别处修改")}, nil
+		return &matchpb.DeleteBattleScriptResponse{ErrorMessage: tipErr(constants.ErrBattleScriptRevisionConflict)}, nil
 	case err != nil:
 		l.Errorf("[battle_script] DeleteBattleScript failed player=%d script=%d: %v", player, in.GetScriptId(), err)
 		metrics.ObserveBattleScriptRequest("delete", "error")
-		return &matchpb.DeleteBattleScriptResponse{ErrorMessage: tipErr(constants.ErrInternal, "剧本暂时删不了")}, nil
+		return &matchpb.DeleteBattleScriptResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	l.Infof("[battle_script] Deleted player=%d script=%d", player, in.GetScriptId())
 	metrics.ObserveBattleScriptRequest("delete", "ok")
@@ -194,67 +194,67 @@ func (l *BattleScriptLogic) DeleteBattleScript(in *matchpb.DeleteBattleScriptReq
 func (l *BattleScriptLogic) SetBattleScriptLoadout(in *matchpb.SetBattleScriptLoadoutRequest) (*matchpb.SetBattleScriptLoadoutResponse, error) {
 	player, ok := l.sessionPlayer("loadout")
 	if !ok {
-		return &matchpb.SetBattleScriptLoadoutResponse{ErrorMessage: tipErr(constants.ErrInternal, "缺少玩家身份")}, nil
+		return &matchpb.SetBattleScriptLoadoutResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
-	reject := func(code uint32, text string) (*matchpb.SetBattleScriptLoadoutResponse, error) {
+	reject := func(code uint32) (*matchpb.SetBattleScriptLoadoutResponse, error) {
 		metrics.ObserveBattleScriptRequest("loadout", "rejected")
-		return &matchpb.SetBattleScriptLoadoutResponse{ErrorMessage: tipErr(code, text)}, nil
+		return &matchpb.SetBattleScriptLoadoutResponse{ErrorMessage: tipErr(code)}, nil
 	}
-	choice, code, text := l.loadoutChoice(player, in.GetEntry())
+	choice, code := l.loadoutChoice(player, in.GetEntry())
 	if code != 0 {
-		return reject(code, text)
+		return reject(code)
 	}
 	list, err := l.svcCtx.Authority.SetBattleScriptLoadout(l.ctx, choice)
 	switch {
 	case errors.Is(err, authority.ErrBattleScriptNotFound):
-		return reject(constants.ErrBattleScriptNotFound, "剧本不存在")
+		return reject(constants.ErrBattleScriptNotFound)
 	case errors.Is(err, authority.ErrBattleScriptNotApproved):
-		return reject(constants.ErrBattleScriptNotApproved, "剧本还没有通过审核")
+		return reject(constants.ErrBattleScriptNotApproved)
 	case errors.Is(err, authority.ErrBattleScriptLoadoutFull):
-		return reject(constants.ErrBattleScriptLoadoutFull, "选用条目已达上限")
+		return reject(constants.ErrBattleScriptLoadoutFull)
 	case err != nil:
 		l.Errorf("[battle_script] SetBattleScriptLoadout failed player=%d mode=%d config=%d: %v", player, choice.MatchMode, choice.BattleConfigID, err)
 		metrics.ObserveBattleScriptRequest("loadout", "error")
-		return &matchpb.SetBattleScriptLoadoutResponse{ErrorMessage: tipErr(constants.ErrInternal, "选用暂时存不了")}, nil
+		return &matchpb.SetBattleScriptLoadoutResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
 	metrics.ObserveBattleScriptRequest("loadout", "ok")
 	return &matchpb.SetBattleScriptLoadoutResponse{Loadout: loadoutEntriesOf(list)}, nil
 }
 
-// loadoutChoice 把客户端的选用条目校验成一次写入;不合法回 (_, tip 码, 文案)。
+// loadoutChoice 把客户端的选用条目校验成一次写入;不合法回 (_, tip 码)。
 // 官方剧本在这里对照内置目录核对存在、适用于玩家方;玩家剧本的归属与审核状态在写入事务里锁内核对
-func (l *BattleScriptLogic) loadoutChoice(player uint64, entry *matchpb.BattleScriptLoadoutEntry) (authority.BattleScriptChoice, uint32, string) {
+func (l *BattleScriptLogic) loadoutChoice(player uint64, entry *matchpb.BattleScriptLoadoutEntry) (authority.BattleScriptChoice, uint32) {
 	choice := authority.BattleScriptChoice{Player: player, MaxEntries: maxBattleScriptLoadoutEntries}
 	if entry == nil {
-		return choice, constants.ErrBattleScriptLoadoutInvalid, "选用为空"
+		return choice, constants.ErrBattleScriptLoadoutInvalid
 	}
 	choice.MatchMode, choice.BattleConfigID, choice.Origin = entry.GetMatchMode(), entry.GetBattleConfigId(), entry.GetOrigin()
 	if !battlescript.IsKnownMatchMode(choice.MatchMode) ||
 		(choice.BattleConfigID != 0 && !(battlescript.TableLookup{}).HasDungeon(choice.BattleConfigID)) {
-		return choice, constants.ErrBattleScriptLoadoutInvalid, "未知的玩法"
+		return choice, constants.ErrBattleScriptLoadoutInvalid
 	}
 	switch choice.Origin {
 	case battlepb.EBattleScriptOrigin_BATTLE_SCRIPT_ORIGIN_UNSPECIFIED:
-		return choice, 0, "" // 清除
+		return choice, 0 // 清除
 	case battlepb.EBattleScriptOrigin_BATTLE_SCRIPT_ORIGIN_OFFICIAL:
 		script, ok := l.officialScript(entry.GetOfficialScriptId())
 		if !ok || battlescript.CheckSide(script, battlepb.EBattleScriptSide_BATTLE_SCRIPT_SIDE_PLAYER, battlescript.TableLookup{}) != nil {
-			return choice, constants.ErrBattleScriptLoadoutInvalid, "官方剧本不存在或不能给玩家用"
+			return choice, constants.ErrBattleScriptLoadoutInvalid
 		}
 		choice.OfficialScriptID = entry.GetOfficialScriptId()
-		return choice, 0, ""
+		return choice, 0
 	case battlepb.EBattleScriptOrigin_BATTLE_SCRIPT_ORIGIN_PLAYER:
 		if entry.GetPlayerScriptId() == 0 {
-			return choice, constants.ErrBattleScriptNotFound, "剧本不存在"
+			return choice, constants.ErrBattleScriptNotFound
 		}
 		// 评分局只开官方剧本:明确选评分模式的玩家剧本直接拒绝;「任意模式」的玩家剧本照收,建房时在评分局里跳过它
 		if choice.MatchMode != 0 && isRatedMode(matchpb.MatchMode(choice.MatchMode)) {
-			return choice, constants.ErrBattleScriptLoadoutInvalid, "评分对局只能选用官方剧本"
+			return choice, constants.ErrBattleScriptLoadoutInvalid
 		}
 		choice.PlayerScriptID = entry.GetPlayerScriptId()
-		return choice, 0, ""
+		return choice, 0
 	default:
-		return choice, constants.ErrBattleScriptLoadoutInvalid, "未知的剧本来源"
+		return choice, constants.ErrBattleScriptLoadoutInvalid
 	}
 }
 

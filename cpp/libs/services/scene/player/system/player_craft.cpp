@@ -22,6 +22,7 @@
 #include "engine/core/time/system/time.h"
 #include "engine/infra/storage/redis_cluster/redis_slot.h"
 #include "infra/storage/redis_cluster/redis_cluster_client.h"
+#include "localization/server_text_ids.h"
 #include "modules/bag/bag_service.h"
 #include "modules/bag/comp/player_bags_comp.h"
 #include "modules/currency/comp/player_currency_comp.h"
@@ -100,7 +101,8 @@ std::string BuyerDisplayNameOf(entt::entity player, uint64_t playerId) {
         profile != nullptr && !profile->name().empty()) {
         return profile->name();
     }
-    return "侠士#" + std::to_string(playerId);
+    const std::string idStr = std::to_string(playerId);
+    return localization::Encode(localization::kServerPlayerFallbackNameFmt, {idStr});
 }
 
 bool ShareActiveTeam(entt::entity a, entt::entity b) {
@@ -158,7 +160,8 @@ std::string DisplayNameOf(entt::entity player, uint64_t playerId) {
         profile != nullptr && !profile->name().empty()) {
         return profile->name();
     }
-    return "宗师#" + std::to_string(playerId);
+    const std::string idStr = std::to_string(playerId);
+    return localization::Encode(localization::kServerMasterFallbackNameFmt, {idStr});
 }
 
 std::vector<uint32_t> CollectScrollSkillIds(uint32_t scrollId) {

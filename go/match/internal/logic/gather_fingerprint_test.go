@@ -147,14 +147,14 @@ func TestPreparePlayerFencedClassifiesFailures(t *testing.T) {
 	// scene 业务拒绝:定罪。
 	bizTip := uint32(table.CommonError_kInvalidParameter)
 	require.False(t, tip.IsFault(bizTip))
-	reply = &scenepb.PrepareBattleResponse{ErrorMessage: tipErr(bizTip, "拒绝")}
+	reply = &scenepb.PrepareBattleResponse{ErrorMessage: tipErr(bizTip)}
 	_, _, err = prepare(nil)
 	require.ErrorIs(t, err, errPrepareRejected)
 
 	// scene 内部故障码:不定罪。
 	faultTip := uint32(table.TeamError_kTeamInternal)
 	require.True(t, tip.IsFault(faultTip))
-	reply = &scenepb.PrepareBattleResponse{ErrorMessage: tipErr(faultTip, "故障")}
+	reply = &scenepb.PrepareBattleResponse{ErrorMessage: tipErr(faultTip)}
 	_, _, err = prepare(nil)
 	require.Error(t, err)
 	require.NotErrorIs(t, err, errPrepareRejected)

@@ -1212,13 +1212,15 @@ TEST(EquipEnhanceRulesTest, V1SupportControlFairBenefitAndSpeedNeverScaled) {
     // 固定词条克制份额：奶/盾 50%、控场 25%，攻强与速度恒为 0，首饰恒为 0。
     EXPECT_EQ(800u, equiprules::ScaleV1FixedAffixByEnhance(kV1, 5, 800, 0));
     EXPECT_EQ(880u, equiprules::ScaleV1FixedAffixByEnhance(kV1, 5, 800, 2000));
-    EXPECT_EQ(896u, equiprules::ScaleV1FixedAffixByEnhance(kV1, 6, 800, 2400));
+    EXPECT_EQ(900u, equiprules::ScaleV1FixedAffixByEnhance(kV1, 6, 800, 2500));
     EXPECT_EQ(420u, equiprules::ScaleV1FixedAffixByEnhance(kV1, 11, 400, 2000));
-    EXPECT_EQ(424u, equiprules::ScaleV1FixedAffixByEnhance(kV1, 11, 400, 2400));
-    EXPECT_EQ(800u, equiprules::ScaleV1FixedAffixByEnhance(kV1, 1, 800, 2400));
-    EXPECT_EQ(800u, equiprules::ScaleV1FixedAffixByEnhance(kV1, 2, 800, 2400));
-    EXPECT_EQ(200u, equiprules::ScaleV1FixedAffixByEnhance(kV1, 4, 200, 2400));
-    EXPECT_EQ(800u, equiprules::ScaleV1FixedAffixByEnhance(kAcc, 5, 800, 2400));
+    EXPECT_EQ(425u, equiprules::ScaleV1FixedAffixByEnhance(kV1, 11, 400, 2500));
+    EXPECT_EQ(800u, equiprules::ScaleV1FixedAffixByEnhance(kV1, 1, 800, 2500));
+    EXPECT_EQ(800u, equiprules::ScaleV1FixedAffixByEnhance(kV1, 2, 800, 2500));
+    EXPECT_EQ(200u, equiprules::ScaleV1FixedAffixByEnhance(kV1, 4, 200, 2500));
+    EXPECT_EQ(800u, equiprules::ScaleV1FixedAffixByEnhance(kAcc, 5, 800, 2500));
+    EXPECT_EQ(2100u, equiprules::V1ExpectedEnhanceBonusPermyriad(11));
+    EXPECT_EQ(2500u, equiprules::V1ExpectedEnhanceBonusPermyriad(15));
 }
 
 // ---------------------------------------------------------------------------

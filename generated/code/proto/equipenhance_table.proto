@@ -19,6 +19,8 @@ message EquipEnhanceTable {
 	uint32 profile_id = 8;
 	uint32 level = 9;
 	uint32 pity_limit = 10;
+	uint32 extra_material_id = 11;
+	uint32 extra_material_count = 12;
 }
 
 message EquipEnhanceTableData {

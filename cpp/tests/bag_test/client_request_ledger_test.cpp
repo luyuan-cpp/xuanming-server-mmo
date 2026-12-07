@@ -16,6 +16,7 @@
 #include <string>
 
 #include "../../nodes/scene/handler/rpc/player/player_attribute_handler.h"
+#include "services/scene/player/system/scheme_name_rules.h"
 #include "engine/core/type_define/player_guid_comp.h"
 #include "engine/core/type_define/type_define.h"
 #include "modules/bag/comp/player_bags_comp.h"
@@ -455,12 +456,14 @@ protected:
 		EquipEnhanceTableManager::Instance().Load();
 		EquipGemTableManager::Instance().Load();
 		EquipGemSocketTableManager::Instance().Load();
+		schemename::SetNameFilter([](std::string_view) { return true; });
 		player = NewPlayer();
 		ASSERT_NO_FATAL_FAILURE(RequireRoomForTwoMoreSchemes());
 	}
 
 	void TearDown() override
 	{
+		schemename::SetNameFilter({});
 		if (tlsEcs.actorRegistry.valid(player))
 		{
 			tlsEcs.actorRegistry.destroy(player);
