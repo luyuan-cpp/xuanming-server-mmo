@@ -1,0 +1,60 @@
+{
+  "worldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 320.0,
+    "height": 160.0
+  },
+  "effectiveWorldRect": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 320.0,
+    "height": 160.0
+  },
+  "cellSize": 0.5,
+  "imageRect": {
+    "x": 0,
+    "y": 0,
+    "width": 40960,
+    "height": 20480
+  },
+  "referenceWidth": 40960,
+  "referenceHeight": 20480,
+  "walkmaskColumns": 640,
+  "walkmaskRows": 320,
+  "spawnWorld": {
+    "x": 150.0,
+    "y": 0.0,
+    "z": 64.0
+  },
+  "schemaVersion": 2,
+  "key": "main",
+  "sceneId": 1,
+  "name": "归元城",
+  "revision": "rebuild-20261204-hd4x-pure-q",
+  "appearance": "spring",
+  "resourceRoot": "World/QdaoMaps20261102/main/rebuild-20261204-hd4x-pure-q/spring/67fadb09e93c438e98655717e9640d2209208fc79a0d8a4ce152864c55938008/",
+  "hasAlpha": false,
+  "clientOnly": false,
+  "authoritativeServerRegistered": true,
+  "artStatus": "formal_tiles_overview",
+  "layoutPixels": {
+    "width": 8192,
+    "height": 4096
+  },
+  "layoutSha256": "67fadb09e93c438e98655717e9640d2209208fc79a0d8a4ce152864c55938008",
+  "layoutDerivation": "delivery-runtime-layout-8192x4096-rgb",
+  "sourceImageCommit": "5b1657ddba7562b12adffd2acd8099e9d000ca02",
+  "sourceMasterPath": "designs/map-production-delivery-20261108/current-main-city/rebuild-20261204-hd4x-pure-q/art/spring.png",
+  "sourceMasterSha256": "87fbf956845263665743b83d994f430583652a9c206ab9efb4722f76f9b5609d",
+  "sourceMasterBytes": 529103715,
+  "navigationPlanPath": "Docs/VerificationEvidence/rebuild-20261204-hd4x-pure-q/navigation-plan.json",
+  "navigationPlanSha256": "39700bd9ab38a2c6859a1ce26ee42c4cf04ef466322475a8e1b5eed0a3bc48c8",
+  "navigationSha256": "58fc74fd78f2886244968b24e9b872112eff2df2924731cfcfc150445a552fce",
+  "walkmaskSha256": "43369e65098954df53de54129e915ad8f78965e93aab6e79a6307d3ad9fb15cd",
+  "walkmaskPackedSha256": "802d3ecbc5e7d10cfa99b87a105357b57047282d472f02f8381523050b666634",
+  "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
+  "walkableCellCount": 70828,
+  "navigationStatus": "conservative_visible_ground",
+  "runtimeEngineAcceptance": false
+}

@@ -2,7 +2,7 @@
  "data": [
   {
    "id": 1,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/main/guiyuan-rebuild-20261127/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/main/rebuild-20261204-hd4x-pure-q/scene.bin",
    "spawn_x": 64.0,
    "spawn_y": 150.0,
    "spawn_z": 0.0
@@ -240,7 +240,7 @@
   },
   {
    "id": 9000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map09000/historical-shoreline-v006/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map09000/pc09000-shoreline-v006-runtime2048-20261204/scene.bin",
    "spawn_x": 85.0,
    "spawn_y": 172.0,
    "spawn_z": 0.0
@@ -338,7 +338,7 @@
   },
   {
    "id": 1000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map01000/pc01000-lowland-hd16x-20261202/scene.bin",
+   "nav_bin_file": "data/scene_nav_bin/current_maps/map01000/pc01000-lowland-near-detail-v2-20261204/scene.bin",
    "spawn_x": 13.00000195312501,
    "spawn_y": -10.00000976562498,
    "spawn_z": 0.0

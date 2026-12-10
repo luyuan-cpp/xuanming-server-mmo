@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "key": "map01000",
   "sceneId": 1000,
-  "revision": "pc01000-lowland-hd16x-20261202",
-  "navPath": "data/scene_nav_bin/current_maps/map01000/pc01000-lowland-hd16x-20261202/scene.bin",
-  "springSourceSha256": "ac52f878e2b351cde54f1960004d3ea38074bd6be41961afcf36811ef0447e19",
-  "midAutumnSourceSha256": "5171cd6731a9036c8869d14e0662e24f15202285428cb9c9ceab3b065cd3ee5e",
+  "revision": "pc01000-lowland-near-detail-v2-20261204",
+  "navPath": "data/scene_nav_bin/current_maps/map01000/pc01000-lowland-near-detail-v2-20261204/scene.bin",
+  "springSourceSha256": "9597b1de6c06b1e742a15eb9c7ae2b79df7464a582c54318c15b3b8edf8faf46",
+  "midAutumnSourceSha256": "20b790361d19f23524d6c31f46ecc3d987289de499b6093f13a348e1f5cdcebd",
   "walkmaskPackedSha256": "33be407f0effdf8315874a3e11d61ac1e6ccbbd008719f5da2d2212f53265d99",
   "navSha256": "7387b7ff0e97d27fe44c2149e3ab602849116a10a3b452b7ef8647e553a18bab",
   "maskSha256": "8f270368f8a1fbc5ec2a3ddb2ceee281b1838ab89704a6d0b8421d14a6e29ecf",
@@ -46,6 +46,6 @@
     "probe unity=(82.00,0.00,-30.00) server=(-30.00,82.00,0.00): ON MESH nearest=(82.00,0.00,-30.00) poly=1171259399",
     "mask cells checked=259341 mismatches=0",
     "mask connectivity components=1 reachable_cells=21848 cross_component_bridges=0",
-    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\map01000\\pc01000-lowland-hd16x-20261202\\scene.bin: 204 tiles"
+    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\map01000\\pc01000-lowland-near-detail-v2-20261204\\scene.bin: 204 tiles"
   ]
 }

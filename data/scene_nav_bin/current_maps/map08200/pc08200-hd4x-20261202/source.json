@@ -5,17 +5,17 @@
   "name": "地图 08200",
   "revision": "pc08200-hd4x-20261202",
   "appearance": "spring",
-  "resourceRoot": "World/QdaoMaps20261102/map08200/pc08200-hd4x-20261202/spring/5bf3bb163f70acf6e22f12f826bbba3cf64de236da93a0d6407e569285846841/",
+  "resourceRoot": "World/QdaoMaps20261102/map08200/pc08200-hd4x-20261202/spring/2d2c3fb4b92ec120b62c0015fffd81c74992f4f9ad83b34f125d430360535db5/",
   "hasAlpha": true,
   "clientOnly": false,
   "authoritativeServerRegistered": true,
   "artStatus": "formal_tiles_overview",
   "layoutPixels": {
-    "width": 2560,
-    "height": 1536
+    "width": 5120,
+    "height": 3072
   },
-  "layoutSha256": "5bf3bb163f70acf6e22f12f826bbba3cf64de236da93a0d6407e569285846841",
-  "layoutDerivation": "delivered-overview-layout",
+  "layoutSha256": "2d2c3fb4b92ec120b62c0015fffd81c74992f4f9ad83b34f125d430360535db5",
+  "layoutDerivation": "delivery-overview-5120x3072-rgba",
   "worldRect": {
     "x": 0.0,
     "y": 0.0,
@@ -44,7 +44,7 @@
     "y": 0.0,
     "z": 62.25
   },
-  "sourceImageCommit": "8161289072dc521cfc3e536ad879bd8add8f9ca5",
+  "sourceImageCommit": "5b1657ddba7562b12adffd2acd8099e9d000ca02",
   "sourceMasterPath": "designs/pc-08200-hd4x-20261202/spring-HD.png",
   "sourceMasterSha256": "9ddc40d326a4975f059bd687681c0878de4a3de0e7078b2369b187a749efe67b",
   "sourceMasterBytes": 62283702,

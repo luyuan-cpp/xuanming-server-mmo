@@ -5,17 +5,17 @@
   "name": "北海沙滩",
   "revision": "beihai-beach-hd4x-20261202-v001",
   "appearance": "spring",
-  "resourceRoot": "World/QdaoMaps20261102/beihai-beach/beihai-beach-hd4x-20261202-v001/spring/40a8bd18aad5dc9e6cdeabec95b01dc678497c40cbd53b1dddd909b57881912f/",
+  "resourceRoot": "World/QdaoMaps20261102/beihai-beach/beihai-beach-hd4x-20261202-v001/spring/724bab8483f5e926713c1cf5d1ea390161a5e9f0e1be89652c50045f604890b9/",
   "hasAlpha": false,
   "clientOnly": false,
   "authoritativeServerRegistered": true,
   "artStatus": "formal_tiles_overview",
   "layoutPixels": {
-    "width": 1024,
-    "height": 1024
+    "width": 4096,
+    "height": 4096
   },
-  "layoutSha256": "40a8bd18aad5dc9e6cdeabec95b01dc678497c40cbd53b1dddd909b57881912f",
-  "layoutDerivation": "delivered-overview-layout",
+  "layoutSha256": "724bab8483f5e926713c1cf5d1ea390161a5e9f0e1be89652c50045f604890b9",
+  "layoutDerivation": "delivery-overview-4096x4096-rgb",
   "worldRect": {
     "x": 0.0,
     "y": 0.0,
@@ -54,7 +54,7 @@
   "runtimeEngineAcceptance": false,
   "navigationPlanPath": "Docs/VerificationEvidence/beihai-beach-hd4x-20261202-v001/navigation-plan.json",
   "navigationPlanSha256": "f466483acf60f288830c982556985ae4f236613df873eeb87b46d719366faaba",
-  "sourceImageCommit": "19de5dbefe191d23980c4a03ac5d6ddbaaa2812d",
+  "sourceImageCommit": "5b1657ddba7562b12adffd2acd8099e9d000ca02",
   "navigationSha256": "9f28f49c591511040e2c787522b28aff81205057c7f2f9f602998a231cb0bc84",
   "navigationStatus": "conservative_visible_ground"
 }

@@ -24,8 +24,8 @@
   "referenceWidth": 3743,
   "referenceHeight": 2402,
   "appearance": "spring",
-  "resourceRoot": "World/QdaoMaps20261102/map08100/pc08100-hd4x-20261202/spring/78df4bdf415777c39a15f08cb1f853ec9d30088dcbe73ee876982646aee73ef2/",
-  "layoutSha256": "78df4bdf415777c39a15f08cb1f853ec9d30088dcbe73ee876982646aee73ef2",
+  "resourceRoot": "World/QdaoMaps20261102/map08100/pc08100-hd4x-20261202/spring/096e7468ecf04eb11794b18a8a8cf20ed13441c628f2a626a6d522e8d2663ab6/",
+  "layoutSha256": "096e7468ecf04eb11794b18a8a8cf20ed13441c628f2a626a6d522e8d2663ab6",
   "sourceMasterPath": "designs/pc-08100-festivals-hd4x-20261202-v001/spring.png",
   "sourceMasterSha256": "ede1b47fbea7fa40cfa06275109f0669a20e3df58c1b53da3910771fa3cb7566",
   "sourceMasterBytes": 54098334,
@@ -35,10 +35,10 @@
   "authoritativeServerRegistered": true,
   "artStatus": "formal_tiles_overview",
   "layoutPixels": {
-    "width": 2560,
-    "height": 1536
+    "width": 5120,
+    "height": 3072
   },
-  "layoutDerivation": "Independent Lanczos layout overview uniformly scaled with complete raster padding.",
+  "layoutDerivation": "delivery-overview-5120x3072-rgba",
   "cellSize": 0.5,
   "walkmaskColumns": 400,
   "walkmaskRows": 240,
@@ -56,7 +56,7 @@
   "walkableCellCount": 16892,
   "runtimeEngineAcceptance": false,
   "hasAlpha": true,
-  "sourceImageCommit": "f247d1205c3c8b331b420940a4db129e20d01562",
+  "sourceImageCommit": "5b1657ddba7562b12adffd2acd8099e9d000ca02",
   "navigationStatus": "conservative_visible_ground",
   "cameraBackgroundColorSrgb": [
     14,

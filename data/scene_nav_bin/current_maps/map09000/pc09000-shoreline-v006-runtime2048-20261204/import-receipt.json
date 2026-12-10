@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "key": "map09000",
   "sceneId": 9000,
-  "revision": "historical-shoreline-v006",
-  "navPath": "data/scene_nav_bin/current_maps/map09000/historical-shoreline-v006/scene.bin",
-  "springSourceSha256": "a4b29f3daed1b1f9b47c80764c3f632cc3b542aac78074d703434096588b70ce",
-  "midAutumnSourceSha256": "4c10be06b421a7bfc032277b8a6d18c2b6ccc074fdb5dc32cea92c1ed2810e25",
+  "revision": "pc09000-shoreline-v006-runtime2048-20261204",
+  "navPath": "data/scene_nav_bin/current_maps/map09000/pc09000-shoreline-v006-runtime2048-20261204/scene.bin",
+  "springSourceSha256": "88d9a1c85dc0d91e8c6827a1dcd48a9f93fe57f2e2e7e76b56c7c7122e55f9df",
+  "midAutumnSourceSha256": "d77268d7c51a68e44837faba8572cbe545c0e4ce33a9fce0615e8f6bfbb56985",
   "walkmaskPackedSha256": "9371e4f493629a12efd4411c509932f1236e3cfce409bb0cec9a666e54e57f84",
   "navSha256": "b2dc11db59c09b1727cbb620514827289fb123afe85814f545fdcea264baa5e4",
   "maskSha256": "bde8e1bd4eba5808e9877ca9dde984fcbfdb23fb3eeedcd3e70b8cf35ff74bcd",
@@ -56,6 +56,6 @@
     "probe unity=(372.00,0.00,241.50) server=(241.50,372.00,0.00): ON MESH nearest=(372.00,0.00,241.50) poly=92274726",
     "mask cells checked=39458 mismatches=0",
     "mask connectivity components=1 reachable_cells=12601 cross_component_bridges=0",
-    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\map09000\\historical-shoreline-v006\\scene.bin: 30 tiles"
+    "saved F:\\work\\xuanming-ai-workspace\\xuanming-server-mmo-cpp\\data\\scene_nav_bin\\current_maps\\map09000\\pc09000-shoreline-v006-runtime2048-20261204\\scene.bin: 30 tiles"
   ]
 }
