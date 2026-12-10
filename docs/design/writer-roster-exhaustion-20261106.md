@@ -64,7 +64,7 @@
 | 4 部署与手册 | 写者服务换 StatefulSet;名册校验「槽位数 ≥ 副本上限」取代「条数 ≥ 副本数 × 6」;回收 CronJob 不变(删 78 退出的 Pod,StatefulSet 按同序号重建);开服手册 §1、§9、`deploy/k8s/README.md`;契约测试 | `tools/scripts/k8s_deploy.ps1`、`deploy/k8s/manifests/go-svc/*`、`tools/scripts/tests/*` |
 
 - 批 1 到批 3 在 Go 内部,先落;批 4 动部署,和正在改 `k8s_deploy.ps1` 的会话先分工再动。
-- Java 网关(`java/gateway_node` 的 `WriterAuthority`)只消费 grant:grant 格式不变就不用改,变了在批 2 同批改。Java 版仓库(`D:\luyuan\xuanming-server-mmo`)只在 `PARITY.md` 登记待做。
+- Java 网关(`java/gateway_node` 的 `WriterAuthority`)只消费 grant:grant 格式不变就不用改,变了在批 2 同批改。Java 版仓库(`luyuan-java/xuanming-server-mmo`,AGENTS §9 按 GitHub 地址定位)只在 `PARITY.md` 登记待做。
 - 项目未上线:存量名册、注册与账号整批重建,不做迁移。
 
 ## 5. 落码细节(2026-11-10)
@@ -129,6 +129,7 @@ RETIRE 排在 REGISTER 之后,是为了让带 `expected_catalog_revision` 的 RE
 | 部分库已注册,Pod 没了 | 同序号新 Pod 换代,已注册的那几份由新一代在换代事务里退休,不用人工 |
 | 结局未知 | 重跑时重发同一请求,锁内查收据收口,最多落地一次 |
 | 同序号出现两个 Pod(强删之后旧节点其实还活着) | 后注册的那个换代,先注册的那份被退休、写不进去;旧 Pod 拿着过期的启动记录重跑时被 CAS 拒绝,停在 Init,告警 `SqlWriterRegistrarFailing`,删掉它即可 |
+| 网络分区:旧一代连得上库,连不上 K8s API server 或 etcd(2026-12-08 补,数据覆写审计 r2 第 5 轮核过) | 新一代换代之后,旧一代写不进去,也不会和新一代交错写:每个写事务先按序 `FOR UPDATE` 锁住本写者的 64 行槽位,核对代次和在役状态(`authoritysql` 的 `lockSlots`);换代事务已经把旧一代退休,它的写事务回 `ErrWriterDenied`。名册只看库里的行,不看 etcd,也不看本机时钟;维护冻结票的有效窗口(`not_before_ms`、`expires_ms`)按库的时钟(`CURRENT_TIMESTAMP`)判 |
 | 两个工作负载误用同一份名册 | 同一账号会被两边轮流换代,谁都写不稳。部署脚本在 apply 之前核全部写者名册的账号互不重复 |
 | 名册连同注册账号被带到另一个集群(备份恢复、备用集群、两个环境共用目录) | 部署脚本核不到另一个集群。那边起了写者 Pod,就按上一行轮流换代(换代凭持有槽位账号,不看是谁登记的);那边只跑着缩容收尾的 CronJob、写者缩到 0,收尾也不会结束这边的一代:它只结束本 namespace 登记的(§5.9「归属」),对别处登记的记 `registered-elsewhere`、Job 失败、告警 |
 | 缩容 | 被缩掉的序号没有下一代来换代;缩容的那次部署当场按非 run 的 RETIRE 结束它们的末代,等到 `pending=0` 才往下走,部署结束就可以排空;没做完只警告,收尾 CronJob(每 5 分钟)兜底(§5.9)。再扩回来的序号只注册新一代 |
@@ -197,7 +198,7 @@ RETIRE 排在 REGISTER 之后,是为了让带 `expected_catalog_revision` 的 RE
 **其余残余**
 
 - 缩容留下的末代:11-11~12 定案并落码,见 §5.9。
-- Java 版(`D:\luyuan\xuanming-server-mmo`)只在 `PARITY.md` 登记待做(换代与 11-11 回收各一节)。本仓库的 Java 网关只消费 grant,核 REGISTER 原文用的 descriptor 在构建时由 proto 生成,不用改代码,要重新构建。回收也不用改它:它只在自己的事务里锁自己的 slot 行,行没了 `begin` 抛错、启动时 `verifySlots` 拒启,和读到 REVOKED 同一结局;注册与退休都由 Go 的 `Catalog` 做。
+- Java 版(`luyuan-java/xuanming-server-mmo`)只在 `PARITY.md` 登记待做(换代与 11-11 回收各一节)。本仓库的 Java 网关只消费 grant,核 REGISTER 原文用的 descriptor 在构建时由 proto 生成,不用改代码,要重新构建。回收也不用改它:它只在自己的事务里锁自己的 slot 行,行没了 `begin` 抛错、启动时 `verifySlots` 拒启,和读到 REVOKED 同一结局;注册与退休都由 Go 的 `Catalog` 做。
 
 ### 5.9 缩容收尾(2026-11-11 定案,11-12 补齐)
 

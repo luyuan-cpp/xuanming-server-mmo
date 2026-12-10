@@ -367,4 +367,5 @@
   - 修法：成局提交点把双方队长的归属修订号冻结进成局原件（`JianghuDuelBattleContext` 新字段 13 / 14，`go/match/internal/logic/global_match.go` 的 `freezeJianghuCaptainOwners`）。入场事务持全员护栏副本行锁、按票据上的归属逐人核对，所以随成局一起提交的这两个值就是对局时刻的主人。入账只认它们，处理时不查任何表；读与勾销改用调用者本次会话的归属修订号（`callerOwnerRevision`，入口已按护栏副本核过）。
   - 没有冻结值的只会是这次修改之前成局的遗留对局：重试也变不出归属，不回错误卡住结果分区，个人恩怨录跳过并打 ERROR 日志；项目未上线，没有这类存量。
   - 没选「查询失败回错误让消费重试」：重试读到的仍是画像行，过户之后永远是错的值；归属是成局时刻的事实，应当和成局一起落盘，不该在结果到达时再去问。
+  - 测试（都没有运行记录）：`go/match/internal/logic/jianghu_duel_logic_test.go` 的 `TestFreezeJianghuCaptainOwners`（冻结值取自成局名单、缺一方即拒、不改传入的意图载荷）与 `TestJianghuDuel_GrudgeBookFollowsFrozenBattleTimeOwner`（入账跟冻结值走，读与勾销跟会话归属走，遗留结果不入账）；2026-12-07 复核补 `jianghu_duel_freeze_wiring_test.go`，静态钉住 `buildGlobalDirect` 先冻结、再把冻结后的副本写进成局原件——这一步要连 Authority 与战斗节点快照才跑得起来，行为单测管不到。
 - 项目未上线，没有存量数据，不需要回填闸门表；旧库若已有战报行而闸门表为空，旧行被裁之前重投仍由战报行主键拦下（`ApplyJianghuDuelBattleResult` 的第 1 步、恩怨墙 Pass 2 都保留了撞 1062 按已入账处理）。

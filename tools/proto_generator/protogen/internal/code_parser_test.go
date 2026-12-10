@@ -457,7 +457,7 @@ func TestReadCodeSections_FunctionBodiesAndDeclarationsDoNotHijack(t *testing.T)
 			cpp: join(header, []string{firstCode, ""}, enterLines,
 				[]string{"void " + leaveKey + "int a)", "{", leaveBody, enterKey + "0,", "    1);",
 					begin, "\t// 手工补在方法段之后的第二段", end, "}", ""}),
-			wantProblems: []string{"ScenePlayerSceneHandler::LeaveScene 体里第一个守护段之后的非空守护段没有去处"},
+			wantProblems: []string{"in the body of ScenePlayerSceneHandler::LeaveScene, the non-empty code section after the first code section has no place to go"},
 		},
 		{
 			// 修复前:前置声明命中 EnterScene,其后的 FirstCode 被当成 EnterScene 的段,FirstCode 退回默认空段。
@@ -540,60 +540,60 @@ func TestReadCodeSectionsByKeys_ProblemsListBrokenAndLostSections(t *testing.T) 
 			name:   "方法体里第一个段之后的非空段",
 			cpp:    file(method(leaveKey, begin+"\n\tleave_impl();\n"+end, begin, "\textra_impl();", end), enter),
 			anchor: "extra_impl", lineOffset: 1,
-			want: []string{"ScenePlayerSceneHandler::LeaveScene 体里第一个守护段之后的非空守护段没有去处"},
+			want: []string{"in the body of ScenePlayerSceneHandler::LeaveScene, the non-empty code section after the first code section has no place to go"},
 			kind: CodeSectionUnplaced,
 		},
 		{
 			name:   "签名不对应当前方法的函数里的非空段(proto 已删除的方法)",
 			cpp:    file(leave, method("ScenePlayerSceneHandler::ChangeScene(", begin+"\n\tchange_impl();\n"+end), enter),
 			anchor: "change_impl", lineOffset: 1,
-			want: []string{"ScenePlayerSceneHandler::ChangeScene 的签名不对应当前任何方法"},
+			want: []string{"the signature of ScenePlayerSceneHandler::ChangeScene matches no current method"},
 			kind: CodeSectionUnplaced,
 		},
 		{
 			name:   "FirstCode 之后函数外的非空段",
 			cpp:    file(leave, begin, "// 手工插在函数之间", end, "", enter),
 			anchor: "手工插在函数之间", lineOffset: 1,
-			want: []string{"函数外的非空守护段"},
+			want: []string{"non-empty code section outside any function"},
 			kind: CodeSectionUnplaced,
 		},
 		{
 			name:   "最后一个方法段没有结束标记",
 			cpp:    file(leave, "void "+enterKey+"int a)", "{", begin, "\tenter_impl();", "}"),
 			anchor: "enter_impl", lineOffset: 1,
-			want: []string{"守护段尚未闭合"},
+			want: []string{"code section is not closed"},
 			kind: CodeSectionBroken,
 		},
 		{
 			name: "方法段缺结束标记、吞进下一个方法",
 			cpp:  file("void "+leaveKey+"int a)", "{", begin, "\tleave_impl();", "}", "", enter),
-			want: []string{"守护段内不能嵌套守护段"},
+			want: []string{"code sections must not be nested"},
 			kind: CodeSectionBroken,
 		},
 		{
 			name:   "孤立的结束标记",
 			cpp:    file(leave, "// 孤立结束标记在下一行", end, enter),
 			anchor: "孤立结束标记在下一行", lineOffset: -1,
-			want: []string{"守护段结束标记没有对应开始标记"},
+			want: []string{"code section end marker has no matching begin marker"},
 			kind: CodeSectionBroken,
 		},
 		{
 			// 段内某行夹带结束标记文本:按行内含结束标记提前闭合,段的后半截落到段外,真正的结束标记成了孤立标记。
 			name: "段内某行夹带结束标记文本",
 			cpp:  file(method(leaveKey, begin+"\n\t// 段尾用 "+end+" 收口\n\tleave_impl();\n"+end), enter),
-			want: []string{"守护段结束标记没有对应开始标记"},
+			want: []string{"code section end marker has no matching begin marker"},
 			kind: CodeSectionBroken,
 		},
 		{
 			name: "孤立的开始标记(跳过段回放)",
 			cpp:  file(leave, begin, "// 结束标记被误删", "", enter),
-			want: []string{"守护段内不能嵌套守护段"},
+			want: []string{"code sections must not be nested"},
 			kind: CodeSectionBroken,
 		},
 		{
 			name: "同一方法定义两次",
 			cpp:  file(leave, method(leaveKey, begin+"\n\tleave_again();\n"+end), enter),
-			want: []string{leaveKey + " 再次取到守护段"},
+			want: []string{leaveKey + " takes a code section again"},
 			kind: CodeSectionOverwritten,
 		},
 		{
@@ -601,7 +601,7 @@ func TestReadCodeSectionsByKeys_ProblemsListBrokenAndLostSections(t *testing.T) 
 			name:   "跳过的命名段",
 			cpp:    file(leave, method("ScenePlayerSceneHandler::Helper(", "    "+begin+": other.section\n    helper_impl();\n    "+end), enter),
 			anchor: "helper_impl", lineOffset: 1,
-			want:        []string{"其中的非空守护段(other.section)没有去处"},
+			want:        []string{"the non-empty code section (other.section) in it has no place to go"},
 			kind:        CodeSectionUnplaced,
 			sectionName: "other.section",
 		},
@@ -618,7 +618,7 @@ func TestReadCodeSectionsByKeys_ProblemsListBrokenAndLostSections(t *testing.T) 
 			}
 			if tc.anchor != "" {
 				line := lineOfParserFixture(t, tc.cpp, tc.anchor) - tc.lineOffset
-				if want := fmt.Sprintf("第 %d 行：", line); !strings.HasPrefix(sections.Problems[0].Message, want) ||
+				if want := fmt.Sprintf("line %d: ", line); !strings.HasPrefix(sections.Problems[0].Message, want) ||
 					sections.Problems[0].Line != line {
 					t.Fatalf("问题应定位到 %q: got=%v", want, sections.Problems[0])
 				}
@@ -678,7 +678,7 @@ func TestReadCodeSectionsByKeys_FirstSectionInsideUnrecognizedFunctionIsReported
 				return
 			}
 			assertCodeSectionProblems(t, sections.Problems,
-				[]string{"ScenePlayerSceneHandler::Helper 里的守护段是文件的第一个段,会被当成 FirstCode 搬到文件开头"})
+				[]string{"the code section in ScenePlayerSceneHandler::Helper is the first section of the file and would be moved to the top of the file as FirstCode"})
 			if problem := sections.Problems[0]; problem.Kind != CodeSectionUnplaced || problem.Line != 5 {
 				t.Fatalf("应为第 5 行的 CodeSectionUnplaced: got=%v", problem)
 			}
@@ -804,7 +804,7 @@ func TestHandlerGenerators_RefuseToDropSectionsOfRemovedMethods(t *testing.T) {
 			code := fillGrpcPreservationSection(t, tc.generateCpp(dst, all), "void "+tc.key(all[2]), "", "\tenter_scene_impl();")
 			writeGrpcPreservationFile(t, dst, code)
 			message := recoverGrpcGenerationPanic(t, func() { tc.generateCpp(dst, remaining) })
-			for _, want := range []string{dst, className + "::EnterScene 的签名不对应当前任何方法", "拒绝生成"} {
+			for _, want := range []string{dst, "the signature of " + className + "::EnterScene matches no current method", "refusing to generate"} {
 				if !strings.Contains(message, want) {
 					t.Fatalf(".cpp 拒绝信息缺少 %q:\n%s", want, message)
 				}

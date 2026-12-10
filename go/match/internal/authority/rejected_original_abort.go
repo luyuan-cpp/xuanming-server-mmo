@@ -100,7 +100,7 @@ func (s *Store) abortRejectedOriginalLocked(ctx context.Context, tx *sql.Tx, f *
 		return 0, err
 	}
 	if err = tx.Commit(); err != nil {
-		return 0, fmt.Errorf("原件不合格的截止ABORT提交未知，必须重放原请求: %w", err)
+		return 0, fmt.Errorf("deadline ABORT commit outcome unknown for a rejected original, must replay the original request: %w", err)
 	}
 	observeTerminalAbort(f.BattleId, terminalAbortRejectedOriginal)
 	logx.Errorf("global formation aborted after the deadline because its battle's frozen outcome can never commit: battle_id=%d reason=%v; "+

@@ -285,7 +285,7 @@ func wantedAttemptResult(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerc
 func planWantedSkillBook(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow, now uint64) error {
 	terms := w.GetWantedSkillBook()
 	if terms == nil {
-		return errors.New("求购单缺少条款")
+		return errors.New("wanted order is missing its terms")
 	}
 	if w.Stage == stageWantedEscrow {
 		addLeg(w, "buyer_debit", r.BuyerPlayerId, 3, wantedRewardBundle(terms.GetRewardGold()))
@@ -318,7 +318,7 @@ func planWantedFill(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWork
 	attempt := w.QuantityReserved
 	debit := wantedAttemptDebit(w, attempt)
 	if debit == nil {
-		return fmt.Errorf("求购单第 %d 次揭榜缺托管腿", attempt)
+		return fmt.Errorf("wanted order fulfillment attempt %d is missing the escrow leg", attempt)
 	}
 	if !done(debit) {
 		return nil
@@ -341,7 +341,7 @@ func planWantedFill(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWork
 			return nil
 		}
 		if !applied(returned) {
-			markManual(r, w, manualReasonFinalCredit, fmt.Sprintf("求购单第 %d 次揭榜的书不符合条款,退书腿 %s 没有到账", attempt, returned.GetRole()), now)
+			markManual(r, w, manualReasonFinalCredit, fmt.Sprintf("wanted order fulfillment attempt %d delivered a book that does not match the terms, and book return leg %s did not arrive", attempt, returned.GetRole()), now)
 			return nil
 		}
 		reopenWanted(r, w)
@@ -349,7 +349,7 @@ func planWantedFill(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWork
 	}
 	escrow := leg(w, "buyer_debit")
 	if !applied(escrow) {
-		return errors.New("求购单进入揭榜时悬赏银两没有托管")
+		return errors.New("wanted order entered fulfillment but the reward gold was not escrowed")
 	}
 	w.Stage = "deliver"
 	r.Status = Delivering

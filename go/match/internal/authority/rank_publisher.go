@@ -308,7 +308,7 @@ func (s *Store) removeFromRank(ctx context.Context, client rankpb.RankAdminClien
 func (s *Store) bindRankBoard(ctx context.Context, client rankpb.RankAdminClient, secret string, epoch uint64, mode uint32, shards []rankShardProgress) (uint64, error) {
 	boardType, rated := RankBoardType(mode)
 	if !rated {
-		return 0, fmt.Errorf("评级来源里有不计分模式 %d 的行", mode)
+		return 0, fmt.Errorf("rating source has rows for unrated mode %d", mode)
 	}
 	var board uint64
 	unbound := false
@@ -322,7 +322,7 @@ func (s *Store) bindRankBoard(ctx context.Context, client rankpb.RankAdminClient
 		case board == 0:
 			board = p.board
 		case board != p.board:
-			return 0, fmt.Errorf("模式 %d 世代 %d 的评级来源各片记录的榜不一致", mode, epoch)
+			return 0, fmt.Errorf("rating source shards record different boards for mode %d epoch %d", mode, epoch)
 		}
 	}
 	period := "all"
@@ -360,7 +360,7 @@ func (s *Store) bindRankBoard(ctx context.Context, client rankpb.RankAdminClient
 			return 0, e
 		}
 		if response.GetErrorMessage().GetId() != 0 || response.BoardId == 0 {
-			return 0, fmt.Errorf("模式 %d 世代 %d 的评级榜代次打开被拒", mode, epoch)
+			return 0, fmt.Errorf("opening the rating board generation for mode %d epoch %d was rejected", mode, epoch)
 		}
 		board = response.BoardId
 	}
@@ -396,7 +396,7 @@ func (s *Store) publishRankShard(ctx context.Context, client rankpb.RankAdminCli
 		}
 		reached := response.CommittedCursor
 		if response.GetErrorMessage().GetId() != 0 || reached < request.SourceCursor || (reached > request.SourceCursor && !response.Duplicated) {
-			return errors.New("评级投榜未确认连续游标")
+			return errors.New("rating board publish did not confirm a contiguous cursor")
 		}
 		if _, e = s.DB.ExecContext(ctx, "UPDATE match_rank_source SET committed_cursor=? WHERE source_epoch=? AND mode=? AND shard=? AND committed_cursor<?", reached, p.epoch, p.mode, p.shard, reached); e != nil {
 			return e

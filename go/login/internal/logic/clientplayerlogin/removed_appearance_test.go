@@ -77,7 +77,7 @@ func (p *roleAppearanceProjection) ProjectRoleAppearance(_ context.Context, play
 	return true, nil
 }
 
-// EnterGame:副本停在已下架的旧外观上、存档里是现役外观时,对账之后放行;存档里也是已下架外观才拒绝;
+// EnterGame:副本停在删除名单里的旧外观上、存档里是现役外观时,对账之后放行;存档里也是删除名单里的外观才拒绝;
 // 对不上账按目录故障拒绝这一次,不说成「没有这名角色」;别人账号的角色不替它对账。
 func TestEnterGameRechecksRemovedAppearanceCopyAgainstTheSave(t *testing.T) {
 	staleRole := func() []*base.AccountSimplePlayer {
@@ -131,7 +131,7 @@ func TestEnterGameRechecksRemovedAppearanceCopyAgainstTheSave(t *testing.T) {
 	})
 }
 
-// Login 的角色列表:有角色的副本落在下架名单里才对账;副本被改正后列表里重新出现这名角色;
+// Login 的角色列表:有角色的副本落在删除名单里才对账;副本被改正后列表里重新出现这名角色;
 // 对账或重读没成时列表照旧(那名角色这一次不列出),登录不受影响。
 func TestRoleListRechecksRemovedAppearanceCopies(t *testing.T) {
 	const account = "acct-role-list-recheck"

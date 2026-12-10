@@ -74,7 +74,7 @@ type FreezeOptions struct {
 // Freeze 冻结映射写者。成功时 stdout 一行 `route_freeze changed=true writable=0`;出错时不出统计行。
 func Freeze(ctx context.Context, opts FreezeOptions) error {
 	if opts.Catalog == nil || len(opts.TicketID) != 16 || opts.Request == nil {
-		return errors.New("冻结缺少正式 Catalog、票据或固定请求")
+		return errors.New("freeze is missing the formal Catalog, the ticket or the pinned request")
 	}
 	if opts.Stdout == nil || opts.Stderr == nil {
 		return errors.New("stdout / stderr writers are required")
@@ -113,7 +113,7 @@ type UnfreezeOptions struct {
 // Unfreeze 解冻映射写者。成功时 stdout 一行 `route_unfreeze changed=true writable=1`;出错时不出统计行。
 func Unfreeze(ctx context.Context, opts UnfreezeOptions) error {
 	if opts.Catalog == nil || len(opts.TicketID) != 16 || opts.Request == nil || opts.Request.Evidence.GetReleaseReadiness() == nil {
-		return errors.New("解冻缺少正式 Catalog、票据或 P8 ReleaseReadiness 原件")
+		return errors.New("unfreeze is missing the formal Catalog, the ticket or the P8 ReleaseReadiness original")
 	}
 	if opts.Stdout == nil || opts.Stderr == nil {
 		return errors.New("stdout / stderr writers are required")

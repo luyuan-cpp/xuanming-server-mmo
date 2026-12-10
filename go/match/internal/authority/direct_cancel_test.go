@@ -15,7 +15,7 @@ import (
 
 func activityCancelStore(t *testing.T) *Store {
 	t.Helper()
-	if os.Getenv("MATCH_REQUIRE_TIDB") == "1" && os.Getenv("MATCH_IT_TIDB") == "" {
+	if os.Getenv("MATCH_IT_REQUIRE_TIDB") == "1" && os.Getenv("MATCH_IT_TIDB") == "" {
 		t.Fatal("缺少MATCH_IT_TIDB")
 	}
 	return testStore(t)

@@ -556,10 +556,10 @@ func TestChangeKindLabelIsBounded(t *testing.T) {
 		"funds_changed": {}, "level_up": {}, "announcement_changed": {},
 		"activity_changed": {}, "delivery_done": {}, "renamed": {}, "war_updated": {},
 		"emblem_changed": {}, "emblem_unlock_not_charged": {}, "war_bounty_activated": {},
-		"war_bounty_escrow_failed": {}, "other": {},
+		"war_bounty_escrow_failed": {}, "war_credit_not_delivered": {}, "other": {},
 	}
 
-	const lastKind = int(pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED)
+	const lastKind = int(pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED)
 	named := make(map[string]struct{})
 	for kind := 0; kind <= lastKind; kind++ {
 		label := changeKindLabel(pb.GuildChangeKind(kind))

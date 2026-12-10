@@ -22,7 +22,7 @@
 | 服务 | `player_inbox.PlayerInbox`(scene 调 `FetchItems` / `AckItems`)、`player_inbox.PlayerInboxAdmin`(运维) | `proto/player_inbox/` |
 | 发现 | etcd 前缀 `PlayerInboxNodeService.rpc`(节点类型 30);自己的 go-zero `Etcd.Key` 为空(D-13) | `bin/etc/base_deploy_config.yaml` |
 | C++ deadline | `GrpcClient.CallDeadlineMs.PlayerInboxNodeService = 6000`,部署门禁核对 ≥ 服务 `Timeout` + 2000 | 同上 |
-| 库 | 独占库 `mmorpg_player_inbox`:`player_inbox_stream` / `player_inbox_item` / `player_inbox_audit` | `deploy/mysql-init/00_init_zone_dbs.sql` |
+| 库 | 独占库 `mmorpg_player_inbox`:`player_inbox_stream` / `player_inbox_item` / `player_inbox_audit` / `player_inbox_gift_refund`（好友赠礼退款发件表，2026-12-07） | `deploy/mysql-init/00_init_zone_dbs.sql` |
 | 消费端账本 | `player_store` 资产行里的 `inbox_ledger`(字段 20),与 currency 同一次提交 | 设计 §4.4 |
 | 运维口令 | Secret `player-inbox-admin-token` → 容器 `PLAYER_INBOX_ADMIN_TOKEN`;ConfigMap 只写 `PlayerInbox.AdminTokenEnv`(变量名) | `k8s_deploy.ps1` |
 | Battle 结算入箱签名 | Secret `domain-service-secrets` 的 key `player-inbox-match` → 容器 `MMORPG_PLAYER_INBOX_SECRET_MATCH`,**只在全球匹配启用时注入**(`Add-PlayerInboxMatchSecretEnv`)。缺失或不足 32 字节时照常启动,但打一条 ERROR `MMORPG_PLAYER_INBOX_SECRET_MATCH is missing`,gauge `player_inbox_battle_producer_ready` 为 0,`EnqueueBattleSettlement` / `LookupBattleSettlement` 一律回 Unavailable(2026-10-30) | `player_inbox.go` `resolveMatchProducer` |
@@ -186,7 +186,7 @@ NotifyResendIntervalSeconds, GaugeIntervalSeconds, ReconcileIntervalMinutes, Rec
   ```sql
   -- 只在一次性的开发 / 测试库上执行
   DROP TABLE IF EXISTS mmorpg_player_inbox.player_inbox_stream, mmorpg_player_inbox.player_inbox_item,
-    mmorpg_player_inbox.player_inbox_audit, mmorpg_player_inbox.schema_migrations;
+    mmorpg_player_inbox.player_inbox_audit, mmorpg_player_inbox.player_inbox_gift_refund, mmorpg_player_inbox.schema_migrations;
   ```
 - 被删掉的未决处置不会再执行,还要的话用新的 `request_id` 重下。
 - zone 库的 `inbox_ledger` 不用动:新流行的 seq 带时间下界(§8),一定大于旧号。
@@ -443,6 +443,28 @@ scene 认识这个类型,但本版本不能安全执行这一条。先按日志�
 
 ---
 
+### 5.4 好友赠礼退款（`PlayerInboxGiftRefundConflict`、`PlayerInboxGiftRefundRejected`，2026-12-07）
+
+退款发件表 `player_inbox_gift_refund` 一行 = 欠一名送礼方的一笔退款，由维护领导者上的 `player_inbox.gift_refund_relay` 入送礼方的收件箱（设计 §6.2「好友赠礼退款发件表」、[fair-monetization-v2-asset-seams.md](../design/fair-monetization-v2-asset-seams.md) §2.3 第 4 条）。行只在拿到终局之后才删，查欠款就查这张表：
+
+```sql
+-- shard 与条目表同一公式:RowShard(送礼方)
+SELECT sender_player_id, gift_id, recipient_player_id, refund_diamond, reason, issued_at_ms, attempts, next_attempt_ms
+FROM mmorpg_player_inbox.player_inbox_gift_refund
+WHERE shard = ? AND sender_player_id = ?;
+```
+
+| 告警 / 结果 | 含义 | 处置 |
+|---|---|---|
+| `PlayerInboxGiftRefundConflict`（`result="conflict"`，critical） | 送礼方收件箱在同一礼单号下已有另一份退款内容，发件行已删 | 缺陷。按 ERROR 日志 `Gift refund not delivered ... result=conflict` 的 sender / gift，用 `List` 查送礼方赠礼域那条退款，与受赠方那条到账的载荷对照；确认少退或多退之后按资产补偿流程人工处理，同时查礼单号来源 |
+| `PlayerInboxGiftRefundRejected`（`result="rejected"` 持续 15 分钟，warning） | 送礼方收件箱以意外业务码拒收，行留着按退避重试，钱不丢 | 先查 `PlayerInbox.EnqueueTypes` 是否含 `COSMETIC_GIFT_REFUND`；再查 scene 与收件箱的时钟（签发时刻在未来）。修好之后行会自己投出，不用改表 |
+| `result="role_unverified"` / `full` / `error`（不告警） | 送礼方冻结（过户、删角准备在途）、赠礼域满、库或网络故障 | 都会自己好；长期不动就查送礼方的冻结原因和赠礼域积压 |
+| `result="sender_removed"` | 送礼方已删角，行已删，无人可退 | 不用处理 |
+
+- **不要手工删行或改金额**：删行就是放弃欠款；改 `issued_at_ms` 会让已经收下的退款被当成新单再入一次。换签发时刻只由循环在「过了时间窗、而且没有收据」时自己做。
+- **不能运维作废赠礼域条目**（`VoidItem` 对该域回冲突）：退款条目作废了，送礼方的灵石就回不来。毒消息要修代码。
+- 欠已删角玩家的退款：循环投过去得「已删除」，自己删行；他收件箱里还没执行的退款条目，删角收尾时随账号作废。
+
 ## 6. 卡住与毒消息(设计 §7.9、D11)
 
 v1 **不做自动隔离**。
@@ -513,6 +535,11 @@ v1 **不做自动隔离**。
 - **禁止手改 SQL**:不得改 `mmorpg_player_inbox` 的条目 / 流行 / 审计,也不得改 Match TiDB 的 `match_battle_settlement_source` / `match_battle_completion` /
   `match_authority_ticket` 来伪造到账或放票。签名收据、scene 账本与收件箱三方一旦对不上,奖励会丢或重复,事后也对不了账。
 - 所以这一域只有一个出口:让 scene 真正把这份原件执行成功。下面每一种处置都是在「让它能执行」,不是在「让它消失」。
+- **角色删除是唯一的例外,而且不是运维出口(2026-12-07,`docs/design/account-deletion.md` §6.2「已完赛、只等结算的一局」)**:注销冷静期与执行期
+  他进不了游戏,这条结算永远执行不了,所以它和他已完赛的票、整队都不再挡注销。墓碑之后删角收尾把这一域还在 PENDING 的条目改 VOIDED
+  (`finalized_by=ROLE_REMOVAL`,审计可查),Match 的删角收尾释放他的票;Match 发件箱查到 VOIDED 或「角色已删除」(`kPlayerInboxRoleRemoved`)
+  就把那一行销成 `dispatch_state=3`,计数 `match_outcome_outbox_delivery_total{outcome="role_removed"}`。这些都是收尾自动做的,不用处理;
+  Battle 域照旧不许运维作废。条目状态是未指定或未知值的(只可能是缺陷或手改),删角照旧被它挡住(blocker `player_inbox_item`),按事故上报。
 
 **定位**:
 1. 从告警(`PlayerInboxPoisonSuspect` / `PlayerInboxDeliveredUnackedTooOld`)或上面那行 ERROR 拿到 `player_id` / `seq`,
@@ -606,7 +633,8 @@ FIGHTING 的 `battle:lock` 从开局起就活到续冻上限之后,结算一直�
 处置顺序:
 
 1. **分清卡住还是跟不上**。`match_outcome_outbox_backlog_rows{kind="first"}` 只有个位数而年龄一直涨,是个别行卡住:按 `outcome` 分组看
-   `match_outcome_outbox_delivery_total{kind="first"}`,`corrupt`(存量原件与摘要不符,不投递)按事故上报、不要改行;`failed` 在涨按上一段查收件箱。
+   `match_outcome_outbox_delivery_total{kind="first"}`,`corrupt`(存量原件与摘要不符,不投递)按事故上报、不要改行;`failed` 在涨按上一段查收件箱;
+   `role_removed` 是删角之后的正常销账(本节开头),不用处理。
    条数在涨时,`failed` / `store_error` 在涨是下游出问题(收件箱不可用或缺 Match 签名密钥、match 的 TiDB 抖动),先修下游,
    发件箱每 30 秒认领租约到期后自动按原件重投;没有失败、只是条数涨,是吞吐不够,走第 2 步。
 2. **提吞吐**。缺省每个副本每轮(`GlobalMatch.OutcomeOutbox.IntervalMs`,2000)最多首投 `FirstBatch`(4)行、逐行串行(`Concurrency` 1),

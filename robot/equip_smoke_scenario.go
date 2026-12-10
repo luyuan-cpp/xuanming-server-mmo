@@ -62,8 +62,8 @@ const equipSmokeRpcTimeout = 10 * time.Second
 // errEquipSmokeTimeout 是 equipSmokeSession 的请求等满 equipSmokeRpcTimeout 仍没回包时的超时哨兵(smokeCaller 包裹它)。
 // 文案点名 gate 不回显请求号这一种原因,是因为 prepareBehaviorClient 不丢弃背包 / 属性消息号上 id = 0 的回包,
 // 会交给 handler 静默落进 Player,不会打 `reply without request id dropped`;此时超时是唯一的现象。
-var errEquipSmokeTimeout = errors.New("等响应超时(scene 没有这个方法?robot 不是用 proto-gen 之后的产物重编的?" +
-	"或 gate 没回显请求号:直连模式需要带 2026-10-19 rpc_reply_bridge 修复的 gate)")
+var errEquipSmokeTimeout = errors.New("timed out waiting for the response (scene lacks this method? robot not rebuilt from the proto-gen output? " +
+	"or gate did not echo the request id: direct mode needs a gate with the 2026-10-19 rpc_reply_bridge fix)")
 
 // 同一个消息号两次发送之间至少隔这么久。
 //
@@ -688,11 +688,11 @@ func (s *equipSmokeSession) getBag(bagType uint32) (*scene.BagInfo, error) {
 		return nil, err
 	}
 	if tip != 0 {
-		return nil, fmt.Errorf("GetBag(bag_type=%d) 被拒: tip=%s", bagType, equipTipText(tip))
+		return nil, fmt.Errorf("GetBag(bag_type=%d) rejected: tip=%s", bagType, equipTipText(tip))
 	}
 	response, ok := body.(*scene.GetBagResponse)
 	if !ok {
-		return nil, fmt.Errorf("GetBag 的响应类型不符: %T", body)
+		return nil, fmt.Errorf("GetBag response has an unexpected type: %T", body)
 	}
 	if err := checkEquipBagSnapshot(response.GetBag(), bagType); err != nil {
 		return nil, err
@@ -710,7 +710,7 @@ func (s *equipSmokeSession) gmGrant(configId, count uint32) (*scene.BagInfo, uin
 	}
 	response, ok := body.(*scene.GmGrantItemResponse)
 	if !ok {
-		return nil, 0, fmt.Errorf("GmGrantItem 的响应类型不符: %T", body)
+		return nil, 0, fmt.Errorf("GmGrantItem response has an unexpected type: %T", body)
 	}
 	if err := checkEquipBagSnapshot(response.GetBag(), equipSmokeBagInventory); err != nil {
 		return nil, 0, err
@@ -745,7 +745,7 @@ func (s *equipSmokeSession) changeEquip(messageId uint32, request proto.Message)
 	}
 	response, ok := body.(equipBagsResponse)
 	if !ok {
-		return equipChange{}, fmt.Errorf("message_id=%d 的响应类型不符: %T", messageId, body)
+		return equipChange{}, fmt.Errorf("message_id=%d response has an unexpected type: %T", messageId, body)
 	}
 	if err := checkEquipBagSnapshot(response.GetBag(), equipSmokeBagInventory); err != nil {
 		return equipChange{}, err
@@ -767,11 +767,11 @@ func (s *equipSmokeSession) expectBagsUnchanged(inventory, equipment *scene.BagI
 		return err
 	}
 	if !featureBagsEqual(inventory, nowInventory) {
-		return fmt.Errorf("人物背包与预期的快照不一致: 预期 %d 件,现在 %d 件",
+		return fmt.Errorf("inventory differs from the expected snapshot: expected %d items, now %d",
 			len(inventory.GetItems()), len(nowInventory.GetItems()))
 	}
 	if !featureBagsEqual(equipment, nowEquipment) {
-		return fmt.Errorf("装备栏与预期的快照不一致: 预期 %d 件 / %d 个槽位定义,现在 %d 件 / %d 个槽位定义",
+		return fmt.Errorf("equipment bag differs from the expected snapshot: expected %d items / %d slot definitions, now %d items / %d slot definitions",
 			len(equipment.GetItems()), len(equipment.GetLayout().GetEquipSlots()),
 			len(nowEquipment.GetItems()), len(nowEquipment.GetLayout().GetEquipSlots()))
 	}
@@ -810,7 +810,7 @@ func (s *equipSmokeSession) panelAfter(change equipChange) (*scene.AttributePane
 		time.Sleep(50 * time.Millisecond)
 	}
 	if pushed == nil {
-		return nil, fmt.Errorf("穿 / 脱成功后 %s 内没收到属性面板推送(NotifyAttributePanelChanged)", equipSmokeRpcTimeout)
+		return nil, fmt.Errorf("no attribute panel push (NotifyAttributePanelChanged) within %s after a successful equip / unequip", equipSmokeRpcTimeout)
 	}
 	fetched, err := s.attributePanel(game.SceneAttributeClientPlayerGetAttributePanelMessageId,
 		&scene.GetAttributePanelRequest{}, &scene.GetAttributePanelResponse{})
@@ -818,7 +818,7 @@ func (s *equipSmokeSession) panelAfter(change equipChange) (*scene.AttributePane
 		return nil, err
 	}
 	if diff := equipPanelDiff(pushed, fetched); len(diff) != 0 {
-		return nil, fmt.Errorf("推送的面板与随后主动取的不一致(推送 -> 主动取): %s", strings.Join(diff, "; "))
+		return nil, fmt.Errorf("the pushed panel differs from the one fetched right after (pushed -> fetched): %s", strings.Join(diff, "; "))
 	}
 	return fetched, nil
 }
@@ -896,13 +896,13 @@ func equipLinesText(lines []*scene.EquipAttrLineInfo) string {
 // (featureBagInventory:每个槽引用一个存在且唯一的实例、没有未摆放的实例)。
 func checkEquipBagSnapshot(bag *scene.BagInfo, bagType uint32) error {
 	if bag.GetLayout() == nil {
-		return fmt.Errorf("bag_type=%d 的快照没有 layout", bagType)
+		return fmt.Errorf("bag_type=%d snapshot has no layout", bagType)
 	}
 	if bag.GetLayout().GetBagType() != bagType {
-		return fmt.Errorf("要的是 bag_type=%d,快照里是 bag_type=%d", bagType, bag.GetLayout().GetBagType())
+		return fmt.Errorf("wanted bag_type=%d, the snapshot has bag_type=%d", bagType, bag.GetLayout().GetBagType())
 	}
 	if _, err := featureBagInventory(bag); err != nil {
-		return fmt.Errorf("bag_type=%d 的快照不自洽: %w", bagType, err)
+		return fmt.Errorf("bag_type=%d snapshot is inconsistent: %w", bagType, err)
 	}
 	return nil
 }
@@ -915,39 +915,39 @@ func checkEquipBagSnapshot(bag *scene.BagInfo, bagType uint32) error {
 //	同一档内 seq 从 0 连续,整体按 (tier, seq) 升序 —— 显示顺序只认这两个字段,不认 repeated 下标。
 func checkEquipAffixLines(lines []*scene.EquipAttrLineInfo) error {
 	if len(lines) < equipSmokeMinAffixes || len(lines) > equipSmokeMaxAffixes {
-		return fmt.Errorf("应有 %d..%d 行,实际 %d 行", equipSmokeMinAffixes, equipSmokeMaxAffixes, len(lines))
+		return fmt.Errorf("want %d..%d lines, got %d", equipSmokeMinAffixes, equipSmokeMaxAffixes, len(lines))
 	}
 	blueAttrs := make(map[uint32]bool)
 	tierRows := make(map[uint32]int) // 档 → 该档的行数
 	for index, line := range lines {
 		tier := line.GetTier()
 		if tier < equipTierBlue || tier > equipTierYellow {
-			return fmt.Errorf("第 %d 行 tier=%d,应在 %d(蓝)..%d(黄)之间", index, tier, equipTierBlue, equipTierYellow)
+			return fmt.Errorf("line %d tier=%d, want between %d (blue) and %d (yellow)", index, tier, equipTierBlue, equipTierYellow)
 		}
 		tierRows[tier]++
 		if line.GetAttrId() == 0 || line.GetName() == "" {
-			return fmt.Errorf("第 %d 行 attr_id=%d name=%q:id 与名称都不能为空(EquipAttribute 表缺行?需先导表)",
+			return fmt.Errorf("line %d attr_id=%d name=%q: neither the id nor the name may be empty (EquipAttribute table missing rows? export the tables first)",
 				index, line.GetAttrId(), line.GetName())
 		}
 		if line.GetValue() < 1 || line.GetValue() > line.GetCap() {
-			return fmt.Errorf("第 %d 行 value=%d 不在 1..cap(%d) 之内", index, line.GetValue(), line.GetCap())
+			return fmt.Errorf("line %d value=%d is not within 1..cap(%d)", index, line.GetValue(), line.GetCap())
 		}
 		wantSeq := uint32(0)
 		if index > 0 {
 			previous := lines[index-1]
 			if tier < previous.GetTier() {
-				return fmt.Errorf("第 %d 行 tier=%d 排在 tier=%d 之后:应按 (tier, seq) 升序", index, tier, previous.GetTier())
+				return fmt.Errorf("line %d tier=%d comes after tier=%d: lines must be sorted by (tier, seq) ascending", index, tier, previous.GetTier())
 			}
 			if tier == previous.GetTier() {
 				wantSeq = previous.GetSeq() + 1
 			}
 		}
 		if line.GetSeq() != wantSeq {
-			return fmt.Errorf("第 %d 行(tier=%d)seq=%d,应为 %d:同档 seq 从 0 连续", index, tier, line.GetSeq(), wantSeq)
+			return fmt.Errorf("line %d (tier=%d) seq=%d, want %d: seq within a tier must be consecutive from 0", index, tier, line.GetSeq(), wantSeq)
 		}
 		if tier == equipTierBlue {
 			if blueAttrs[line.GetAttrId()] {
-				return fmt.Errorf("蓝属性 attr_id=%d 重复(蓝属性之间不放回抽取)", line.GetAttrId())
+				return fmt.Errorf("blue affix attr_id=%d is duplicated (blue affixes are drawn without replacement)", line.GetAttrId())
 			}
 			blueAttrs[line.GetAttrId()] = true
 		}
@@ -955,11 +955,11 @@ func checkEquipAffixLines(lines []*scene.EquipAttrLineInfo) error {
 	// 各档条数:总数在 1..5 之内并不够 —— 4 条蓝、两条粉、只有粉没有蓝,都是掷值规则掷不出来的形状
 	blue, pink, yellow := tierRows[equipTierBlue], tierRows[equipTierPink], tierRows[equipTierYellow]
 	if blue < equipSmokeMinBlueAffixes || blue > equipSmokeMaxBlueAffixes {
-		return fmt.Errorf("蓝属性应有 %d..%d 条,实际 %d 条(粉 %d 条、黄 %d 条)",
+		return fmt.Errorf("want %d..%d blue affixes, got %d (pink %d, yellow %d)",
 			equipSmokeMinBlueAffixes, equipSmokeMaxBlueAffixes, blue, pink, yellow)
 	}
 	if pink > equipSmokeMaxPinkAffixes || yellow > equipSmokeMaxYellowAffixes {
-		return fmt.Errorf("粉属性至多 %d 条、黄属性至多 %d 条,实际 粉 %d 条、黄 %d 条",
+		return fmt.Errorf("at most %d pink and %d yellow affixes are allowed, got pink %d, yellow %d",
 			equipSmokeMaxPinkAffixes, equipSmokeMaxYellowAffixes, pink, yellow)
 	}
 	return nil
@@ -969,22 +969,22 @@ func checkEquipAffixLines(lines []*scene.EquipAttrLineInfo) error {
 // tier = 0、cap = 0(基础属性不显示「/上限」)、seq 从 0 递增、名称非空。
 func checkEquipBaseLines(lines []*scene.EquipAttrLineInfo, want []equipBaseAttr) error {
 	if len(lines) != len(want) {
-		return fmt.Errorf("应恰有 %d 行,实际 %d 行", len(want), len(lines))
+		return fmt.Errorf("want exactly %d lines, got %d", len(want), len(lines))
 	}
 	for index, line := range lines {
 		expected := want[index]
 		if line.GetAttrId() != expected.attrId || line.GetValue() != expected.value {
-			return fmt.Errorf("第 %d 行应是 attr_id=%d value=%d,实际 attr_id=%d value=%d",
+			return fmt.Errorf("line %d should be attr_id=%d value=%d, got attr_id=%d value=%d",
 				index, expected.attrId, expected.value, line.GetAttrId(), line.GetValue())
 		}
 		if line.GetTier() != equipTierBase || line.GetCap() != 0 {
-			return fmt.Errorf("第 %d 行 tier=%d cap=%d,基础属性应为 tier=0 cap=0", index, line.GetTier(), line.GetCap())
+			return fmt.Errorf("line %d tier=%d cap=%d, a base attribute must have tier=0 cap=0", index, line.GetTier(), line.GetCap())
 		}
 		if line.GetSeq() != uint32(index) {
-			return fmt.Errorf("第 %d 行 seq=%d,应从 0 递增", index, line.GetSeq())
+			return fmt.Errorf("line %d seq=%d, seq must increase from 0", index, line.GetSeq())
 		}
 		if line.GetName() == "" {
-			return fmt.Errorf("第 %d 行(attr_id=%d)名称为空(EquipAttribute 表缺行?需先导表)", index, line.GetAttrId())
+			return fmt.Errorf("line %d (attr_id=%d) has an empty name (EquipAttribute table missing rows? export the tables first)", index, line.GetAttrId())
 		}
 	}
 	return nil
@@ -993,16 +993,16 @@ func checkEquipBaseLines(lines []*scene.EquipAttrLineInfo, want []equipBaseAttr)
 // checkEquipItemDisplay 校验一件装备的 tooltip 字段:名称、不可叠加、佩戴等级、基础属性、随机属性。
 func checkEquipItemDisplay(item *scene.BagItemInfo, wantLevel uint32, wantBase []equipBaseAttr) error {
 	if item.GetName() == "" {
-		return fmt.Errorf("name 为空(Item 表的新列没有数据,需先导表)")
+		return fmt.Errorf("name is empty (the new columns of the Item table have no data; export the tables first)")
 	}
 	if item.GetEquipKind() == 0 {
-		return fmt.Errorf("equip_kind = 0,不是装备")
+		return fmt.Errorf("equip_kind = 0, not equipment")
 	}
 	if item.GetCount() != 1 || item.GetMaxStack() != 1 {
-		return fmt.Errorf("装备必须不可叠加: count=%d max_stack=%d", item.GetCount(), item.GetMaxStack())
+		return fmt.Errorf("equipment must not stack: count=%d max_stack=%d", item.GetCount(), item.GetMaxStack())
 	}
 	if item.GetEquipLevel() != wantLevel {
-		return fmt.Errorf("equip_level=%d,应为 %d", item.GetEquipLevel(), wantLevel)
+		return fmt.Errorf("equip_level=%d, want %d", item.GetEquipLevel(), wantLevel)
 	}
 	if err := checkEquipBaseLines(item.GetBaseAttrs(), wantBase); err != nil {
 		return fmt.Errorf("base_attrs %s: %w", equipLinesText(item.GetBaseAttrs()), err)
@@ -1022,14 +1022,14 @@ func checkEquipItemDisplay(item *scene.BagItemInfo, wantLevel uint32, wantBase [
 //
 // reused:发物之前就已经在人物背包里的 item_id。
 func equipDisplayHint(item *scene.BagItemInfo, reused map[uint64]bool) string {
-	origin := "本轮 GmGrantItem 新铸的,随机属性(affixes)不对就出在当前这批 scene / 配表上" +
-		"(查 scene 日志里的 [PlayerEquip] ERROR),而且它会留在背包里被下一轮复用"
+	origin := "newly forged by GmGrantItem this run, so wrong random attributes (affixes) come from the current scene build / tables" +
+		" (check [PlayerEquip] ERROR in the scene log), and it stays in the bag to be reused by the next run"
 	if reused[item.GetItemId()] {
-		origin = "复用的旧实例(本轮没有新发),随机属性(affixes)是它当初铸出来时的结果"
+		origin = "a reused old instance (nothing newly granted this run), whose random attributes (affixes) are what it got when it was forged"
 	}
-	return fmt.Sprintf(" [reused=%t] 这件是%s。随机属性只在新铸时掷一次、不重掷:红在 affixes 的话,修好服务端之后"+
-		"还得把 equipSmokeAccount(现为 %s)换成新账号、或清掉该账号的背包存档再重跑;"+
-		"红在 name / equip_level / base_attrs 的话不用换号(它们每次按表现算,导表并重启 scene 即可)",
+	return fmt.Sprintf(" [reused=%t] This item is %s. Random attributes are rolled only once at forging and never rerolled: if it fails on affixes, after fixing the server "+
+		"you must still switch equipSmokeAccount (now %s) to a new account, or clear that account's bag save, and rerun; "+
+		"if it fails on name / equip_level / base_attrs, no new account is needed (they are computed from the tables every time; export the tables and restart scene)",
 		reused[item.GetItemId()], origin, equipSmokeAccount)
 }
 
@@ -1039,10 +1039,10 @@ func checkEquipSlotDefs(layout *scene.BagLayoutInfo, wantSlots ...uint32) (map[u
 	defs := make(map[uint32]*scene.EquipSlotInfo, len(layout.GetEquipSlots()))
 	for index, def := range layout.GetEquipSlots() {
 		if _, duplicated := defs[def.GetSlot()]; duplicated {
-			return nil, fmt.Errorf("equip_slots 里 %d 号槽重复", def.GetSlot())
+			return nil, fmt.Errorf("equip_slots has slot %d more than once", def.GetSlot())
 		}
 		if index > 0 && def.GetSlot() < layout.GetEquipSlots()[index-1].GetSlot() {
-			return nil, fmt.Errorf("equip_slots 没按 slot 升序:%d 排在 %d 之后",
+			return nil, fmt.Errorf("equip_slots is not sorted by slot ascending: %d comes after %d",
 				def.GetSlot(), layout.GetEquipSlots()[index-1].GetSlot())
 		}
 		defs[def.GetSlot()] = def
@@ -1050,10 +1050,10 @@ func checkEquipSlotDefs(layout *scene.BagLayoutInfo, wantSlots ...uint32) (map[u
 	for _, slot := range wantSlots {
 		def, ok := defs[slot]
 		if !ok {
-			return nil, fmt.Errorf("equip_slots 里没有 %d 号槽(一共下发了 %d 个槽;EquipSlot 表缺行,需先导表)", slot, len(defs))
+			return nil, fmt.Errorf("equip_slots has no slot %d (%d slots sent in total; EquipSlot table missing rows, export the tables first)", slot, len(defs))
 		}
 		if def.GetEquipKind() == 0 || def.GetName() == "" {
-			return nil, fmt.Errorf("%d 号槽 equip_kind=%d name=%q:部位与名称都不能为空(EquipSlot 表的 name 列没有数据,需先导表)",
+			return nil, fmt.Errorf("slot %d equip_kind=%d name=%q: neither the equipment kind nor the name may be empty (the name column of the EquipSlot table has no data; export the tables first)",
 				slot, def.GetEquipKind(), def.GetName())
 		}
 	}
@@ -1065,11 +1065,11 @@ func checkEquipSlotDefs(layout *scene.BagLayoutInfo, wantSlots ...uint32) (map[u
 func checkEquipSameItem(bag *scene.BagInfo, want *scene.BagItemInfo) error {
 	got := equipBagItem(bag, want.GetItemId())
 	if got == nil {
-		return fmt.Errorf("item_id=%d(config_id=%d)不在 bag_type=%d 的包里",
+		return fmt.Errorf("item_id=%d (config_id=%d) is not in the bag of bag_type=%d",
 			want.GetItemId(), want.GetConfigId(), bag.GetLayout().GetBagType())
 	}
 	if !proto.Equal(got, want) {
-		return fmt.Errorf("item_id=%d 换包后显示数据变了(随机属性被重掷或丢了?):affixes 之前 %s,现在 %s",
+		return fmt.Errorf("item_id=%d display data changed after switching bags (affixes rerolled or lost?): affixes before %s, now %s",
 			want.GetItemId(), equipLinesText(want.GetAffixes()), equipLinesText(got.GetAffixes()))
 	}
 	return nil
@@ -1094,11 +1094,11 @@ func checkEquipLayout(bag, equipment *scene.BagInfo, wantTotal int,
 		return err
 	}
 	if total := len(bag.GetItems()) + len(equipment.GetItems()); total != wantTotal {
-		return fmt.Errorf("两个包的物品总数应守恒为 %d,实际 %d(人物背包 %d + 装备栏 %d)",
+		return fmt.Errorf("the total item count across both bags should stay %d, got %d (inventory %d + equipment bag %d)",
 			wantTotal, total, len(bag.GetItems()), len(equipment.GetItems()))
 	}
 	if len(equipment.GetItems()) != len(equipped) {
-		return fmt.Errorf("装备栏应恰有 %d 件,实际 %d 件", len(equipped), len(equipment.GetItems()))
+		return fmt.Errorf("the equipment bag should hold exactly %d items, got %d", len(equipped), len(equipment.GetItems()))
 	}
 	slots := make([]uint32, 0, len(equipped))
 	for slot := range equipped {
@@ -1108,14 +1108,14 @@ func checkEquipLayout(bag, equipment *scene.BagInfo, wantTotal int,
 	for _, slot := range slots {
 		want := equipped[slot]
 		if occupant := equipSlotOccupant(equipment, slot); occupant != want.GetItemId() {
-			return fmt.Errorf("装备栏 %d 号槽应是 item_id=%d,实际 %d(0 = 空槽)", slot, want.GetItemId(), occupant)
+			return fmt.Errorf("equipment slot %d should hold item_id=%d, got %d (0 = empty slot)", slot, want.GetItemId(), occupant)
 		}
 		if err := checkEquipSameItem(equipment, want); err != nil {
 			return err
 		}
 		// 总数守恒时数量检查是瞎的:背包里别的东西少了一件、同时多出一份已穿上的 guid,只有这一条拦得住
 		if equipBagItem(bag, want.GetItemId()) != nil {
-			return fmt.Errorf("item_id=%d 已穿上,却还留在人物背包里(实例被复制)", want.GetItemId())
+			return fmt.Errorf("item_id=%d is equipped but still in the inventory (instance duplicated)", want.GetItemId())
 		}
 	}
 	// 反方向(应在背包里的 guid 同时出现在装备栏)不需要再查一遍:走到这里,装备栏已被前面的检查钉死为
@@ -1182,7 +1182,7 @@ func equipPanelCompare(before, after *scene.AttributePanelInfo, holds func(was, 
 	for _, dimension := range before.GetDimensions() {
 		other := equipDimension(after, dimension.GetDimensionId())
 		if other == nil {
-			broken = append(broken, fmt.Sprintf("dimension[%d] 不见了", dimension.GetDimensionId()))
+			broken = append(broken, fmt.Sprintf("dimension[%d] is missing", dimension.GetDimensionId()))
 			continue
 		}
 		note(fmt.Sprintf("dimension[%d].value", dimension.GetDimensionId()), dimension.GetValue(), other.GetValue())
@@ -1193,13 +1193,13 @@ func equipPanelCompare(before, after *scene.AttributePanelInfo, holds func(was, 
 	for _, row := range before.GetCombat() {
 		value, ok := afterCombat[row.GetCombatId()]
 		if !ok {
-			broken = append(broken, fmt.Sprintf("combat[%d] 不见了", row.GetCombatId()))
+			broken = append(broken, fmt.Sprintf("combat[%d] is missing", row.GetCombatId()))
 			continue
 		}
 		note(fmt.Sprintf("combat[%d]", row.GetCombatId()), row.GetValue(), value)
 	}
 	if len(before.GetDimensions()) != len(after.GetDimensions()) || len(before.GetCombat()) != len(after.GetCombat()) {
-		broken = append(broken, fmt.Sprintf("行数变了: dimensions %d -> %d, combat %d -> %d",
+		broken = append(broken, fmt.Sprintf("row count changed: dimensions %d -> %d, combat %d -> %d",
 			len(before.GetDimensions()), len(after.GetDimensions()), len(before.GetCombat()), len(after.GetCombat())))
 	}
 	return broken
@@ -1219,23 +1219,23 @@ func equipPanelDrops(before, after *scene.AttributePanelInfo) []string {
 // 战斗属性 15 项全量下发、combat_id 不重复、名称非空(客户端逐行照显)、按 sort 升序。
 func checkEquipPanelShape(panel *scene.AttributePanelInfo) error {
 	if panel.GetDerived() == nil || panel.GetDerived().GetMaxHealth() == 0 {
-		return fmt.Errorf("二级属性缺失或气血上限为 0")
+		return fmt.Errorf("derived attributes are missing or max health is 0")
 	}
 	if len(panel.GetCombat()) != equipSmokeCombatRows {
-		return fmt.Errorf("面板的战斗属性应全量下发 %d 行,实际 %d 行(scene 没按 §4.4 填 AttributePanelInfo.combat?)",
+		return fmt.Errorf("the panel should carry all %d combat attribute lines, got %d (scene did not fill AttributePanelInfo.combat per §4.4?)",
 			equipSmokeCombatRows, len(panel.GetCombat()))
 	}
 	seen := make(map[uint32]bool, len(panel.GetCombat()))
 	for index, row := range panel.GetCombat() {
 		if row.GetCombatId() == 0 || seen[row.GetCombatId()] {
-			return fmt.Errorf("战斗属性第 %d 行 combat_id=%d 为 0 或重复", index, row.GetCombatId())
+			return fmt.Errorf("combat attribute line %d combat_id=%d is 0 or duplicated", index, row.GetCombatId())
 		}
 		seen[row.GetCombatId()] = true
 		if row.GetName() == "" {
-			return fmt.Errorf("战斗属性 combat_id=%d 名称为空(EquipAttribute 表缺 effect=5 的行?需先导表)", row.GetCombatId())
+			return fmt.Errorf("combat attribute combat_id=%d has an empty name (EquipAttribute table missing effect=5 rows? export the tables first)", row.GetCombatId())
 		}
 		if index > 0 && row.GetSort() < panel.GetCombat()[index-1].GetSort() {
-			return fmt.Errorf("战斗属性没按 sort 升序:combat_id=%d(sort=%d)排在 sort=%d 之后",
+			return fmt.Errorf("combat attributes are not sorted by sort ascending: combat_id=%d (sort=%d) comes after sort=%d",
 				row.GetCombatId(), row.GetSort(), panel.GetCombat()[index-1].GetSort())
 		}
 	}
@@ -1257,7 +1257,7 @@ func checkEquipPanelShape(panel *scene.AttributePanelInfo) error {
 // 「恰好」那一半由第 8 步的可逆断言(全部卸下后与裸装逐项相等)补上。
 func checkEquipGain(base, now *scene.AttributePanelInfo, added ...*scene.BagItemInfo) error {
 	if drops := equipPanelDrops(base, now); len(drops) != 0 {
-		return fmt.Errorf("穿上装备后有数值下降: %s", strings.Join(drops, "; "))
+		return fmt.Errorf("values dropped after equipping: %s", strings.Join(drops, "; "))
 	}
 	var damage, defense, speed uint64
 	gainByName := make(map[string]uint64)
@@ -1291,7 +1291,7 @@ func checkEquipGain(base, now *scene.AttributePanelInfo, added ...*scene.BagItem
 	for _, bound := range bounds {
 		before, after := bound.get(base.GetDerived()), bound.get(now.GetDerived())
 		if after < before+bound.gain {
-			return fmt.Errorf("%s 至少应 +%d(装备上的基础 + 随机属性),实际 %d -> %d",
+			return fmt.Errorf("%s should gain at least +%d (base + random affixes on the equipment), got %d -> %d",
 				bound.name, bound.gain, before, after)
 		}
 	}
@@ -1306,7 +1306,7 @@ func checkEquipGain(base, now *scene.AttributePanelInfo, added ...*scene.BagItem
 			want = 100
 		}
 		if got := nowCombat[row.GetCombatId()]; got < want {
-			return fmt.Errorf("战斗属性「%s」(combat_id=%d)至少应到 %d(穿前 %d + 装备 %d),实际 %d",
+			return fmt.Errorf("combat attribute '%s' (combat_id=%d) should reach at least %d (%d before equipping + %d from equipment), got %d",
 				row.GetName(), row.GetCombatId(), want, row.GetValue(), gain, got)
 		}
 	}

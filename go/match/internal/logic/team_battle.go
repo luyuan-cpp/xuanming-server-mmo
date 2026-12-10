@@ -37,7 +37,7 @@ func NewTeamBattleStarter(svcCtx *svc.ServiceContext) *TeamBattleStarter {
 // 0 = 该模板没有开放这个模式(或不是组队模式),组队入口据此拒绝。
 func (s *TeamBattleStarter) TeamSizeFor(mode, battleConfigId uint32) uint32 {
 	switch matchpb.MatchMode(mode) {
-	case matchpb.MatchMode_MATCH_MODE_PVE_TEAM, matchpb.MatchMode_MATCH_MODE_PVP_TEAM:
+	case matchpb.MatchMode_MATCH_MODE_PVE_TEAM, matchpb.MatchMode_MATCH_MODE_PVP_TEAM, matchpb.MatchMode_MATCH_MODE_SKILL_CLONE:
 		return min(s.svcCtx.ActiveCatalog().MaxTeamSize(matchpb.MatchMode(mode), battleConfigId), kMaxBattleTeamSize)
 	default:
 		return 0

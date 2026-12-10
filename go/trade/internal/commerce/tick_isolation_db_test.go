@@ -203,7 +203,7 @@ func TestRealDBTickQuarantinesCorruptContracts(t *testing.T) {
 	undecodable := &tradepb.TradeCommerceRecord{CommerceId: 900001, RequestKey: "corrupt-undecodable", RequestDigest: []byte{1},
 		Kind: 3, Status: Escrowing, SellerPlayerId: 31, ExpiresMs: now + 3_600_000, CreatedMs: now - 2000, UpdatedMs: now - 2000,
 		Version: 1, WorkflowProto: garbage}
-	// 退款阶段却没有已提交的冻结扣款:plan 判"竞价退款缺已提交扣款"。
+	// 退款阶段却没有已提交的冻结扣款:plan 判"bid refund is missing the committed bid debit"。
 	contradictory := &tradepb.TradeCommerceRecord{CommerceId: 900002, RequestKey: "corrupt-plan", RequestDigest: []byte{2},
 		Kind: BidKind, Status: CancelPending, SellerPlayerId: 32, CreatedMs: now - 1000, UpdatedMs: now - 1000,
 		Version: 1, WorkflowProto: refund}

@@ -27,17 +27,17 @@ func checkEmptyRouteBootstrap(ctx context.Context, routes routeRows, history pla
 	defer cancel()
 	hasRows, err := routes.HasAnyRoute(bounded)
 	if err != nil {
-		return fmt.Errorf("读取正规路由SQL失败: %w", err)
+		return fmt.Errorf("read player_route, the canonical route table: %w", err)
 	}
 	if hasRows {
 		return nil
 	}
 	hasHistory, err := history.HasHistoricalPlayers(bounded, storageIDs)
 	if err != nil {
-		return fmt.Errorf("空路由SQL无法证明目录/已配置玩家库为空；先核正规schema: %w", err)
+		return fmt.Errorf("player_route is empty but the directory / configured player databases cannot be proven empty; check the canonical schema first: %w", err)
 	}
 	if hasHistory {
-		return errors.New("空路由SQL仍有权威角色/玩家历史；路由表被清空或回档过，先恢复路由表，不能按新空环境启动")
+		return errors.New("player_route is empty but authoritative role / player history exists; the route table was emptied or rolled back, restore it first instead of starting as a new empty environment")
 	}
 	return nil
 }

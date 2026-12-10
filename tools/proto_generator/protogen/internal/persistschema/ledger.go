@@ -106,66 +106,66 @@ func ParseLedger(data []byte) (Ledger, error) {
 		}
 		key, value, ok := strings.Cut(line, "=")
 		if !ok {
-			return Ledger{}, fmt.Errorf("台账第 %d 行缺少 '=': %q", lineNo, line)
+			return Ledger{}, fmt.Errorf("ledger line %d is missing '=': %q", lineNo, line)
 		}
 		switch {
 		case key == "state":
 			if value != StateBootstrap && value != StateActive {
-				return Ledger{}, fmt.Errorf("台账第 %d 行 state 只能是 %s 或 %s: %q", lineNo, StateBootstrap, StateActive, value)
+				return Ledger{}, fmt.Errorf("ledger line %d: state must be %s or %s: %q", lineNo, StateBootstrap, StateActive, value)
 			}
 			if l.State != "" {
-				return Ledger{}, fmt.Errorf("台账第 %d 行重复声明 state", lineNo)
+				return Ledger{}, fmt.Errorf("ledger line %d declares state again", lineNo)
 			}
 			l.State = value
 		case key == "retired":
 			if _, _, err := splitFieldKey(value); err != nil {
-				return Ledger{}, fmt.Errorf("台账第 %d 行退役身份不合法: %w", lineNo, err)
+				return Ledger{}, fmt.Errorf("ledger line %d has an invalid retired field identity: %w", lineNo, err)
 			}
 			if retired[value] {
-				return Ledger{}, fmt.Errorf("台账第 %d 行重复退役 %s", lineNo, value)
+				return Ledger{}, fmt.Errorf("ledger line %d retires %s again", lineNo, value)
 			}
 			retired[value] = true
 			l.Retired = append(l.Retired, value)
 		case key == "sealed":
 			seal, err := parseSealValue(value)
 			if err != nil {
-				return Ledger{}, fmt.Errorf("台账第 %d 行封存行不合法: %w", lineNo, err)
+				return Ledger{}, fmt.Errorf("ledger line %d has an invalid seal line: %w", lineNo, err)
 			}
 			if n := len(l.Seals); n > 0 && seal.Gen <= l.Seals[n-1].Gen {
-				return Ledger{}, fmt.Errorf("台账第 %d 行封存世代 %d 不大于上一条封存世代 %d:封存行只能按世代递增追加",
+				return Ledger{}, fmt.Errorf("ledger line %d: seal generation %d is not greater than the previous seal generation %d: seal lines may only be appended in increasing generation order",
 					lineNo, seal.Gen, l.Seals[n-1].Gen)
 			}
 			l.Seals = append(l.Seals, seal)
 		default:
 			gen, err := strconv.ParseUint(key, 10, 32)
 			if err != nil || gen == 0 {
-				return Ledger{}, fmt.Errorf("台账第 %d 行世代号必须是正整数: %q", lineNo, key)
+				return Ledger{}, fmt.Errorf("ledger line %d: the generation must be a positive integer: %q", lineNo, key)
 			}
 			field, err := parseFieldValue(value)
 			if err != nil {
-				return Ledger{}, fmt.Errorf("台账第 %d 行: %w", lineNo, err)
+				return Ledger{}, fmt.Errorf("ledger line %d: %w", lineNo, err)
 			}
 			if seen[field.Key()] {
-				return Ledger{}, fmt.Errorf("台账第 %d 行重复记录 %s", lineNo, field.Key())
+				return Ledger{}, fmt.Errorf("ledger line %d records %s again", lineNo, field.Key())
 			}
 			seen[field.Key()] = true
 			l.Entries = append(l.Entries, Entry{Gen: uint32(gen), Field: field})
 		}
 	}
 	if err := scanner.Err(); err != nil {
-		return Ledger{}, fmt.Errorf("读取台账失败: %w", err)
+		return Ledger{}, fmt.Errorf("read ledger: %w", err)
 	}
 	if l.State == "" {
-		return Ledger{}, fmt.Errorf("台账缺少 state 行(state=%s 或 state=%s)", StateBootstrap, StateActive)
+		return Ledger{}, fmt.Errorf("the ledger has no state line (state=%s or state=%s)", StateBootstrap, StateActive)
 	}
 	// 退役字段的字段行保留(记着它在哪个世代引入);退役行指向台账里不存在的字段,说明台账被手工改坏了。
 	for _, key := range l.Retired {
 		if !seen[key] {
-			return Ledger{}, fmt.Errorf("退役行 %s 在台账里没有对应的字段行", key)
+			return Ledger{}, fmt.Errorf("retired line %s has no matching field line in the ledger", key)
 		}
 	}
 	if n := len(l.Seals); n > 0 && l.Seals[n-1].Gen > l.MaxGen() {
-		return Ledger{}, fmt.Errorf("封存世代 %d 比台账最大世代 %d 还大:封存行被手工改坏了", l.Seals[n-1].Gen, l.MaxGen())
+		return Ledger{}, fmt.Errorf("seal generation %d is greater than the ledger max generation %d: the seal lines were corrupted by hand", l.Seals[n-1].Gen, l.MaxGen())
 	}
 	return l, nil
 }
@@ -174,19 +174,19 @@ func ParseLedger(data []byte) (Ledger, error) {
 func parseSealValue(value string) (Seal, error) {
 	parts := strings.Split(value, ":")
 	if len(parts) != 3 {
-		return Seal{}, fmt.Errorf("应为 <世代>:<行数>:<sha256>: %q", value)
+		return Seal{}, fmt.Errorf("expected <generation>:<rows>:<sha256>: %q", value)
 	}
 	gen, err := strconv.ParseUint(parts[0], 10, 32)
 	if err != nil || gen == 0 {
-		return Seal{}, fmt.Errorf("世代号必须是正整数: %q", value)
+		return Seal{}, fmt.Errorf("the generation must be a positive integer: %q", value)
 	}
 	rows, err := strconv.Atoi(parts[1])
 	if err != nil || rows <= 0 {
-		return Seal{}, fmt.Errorf("行数必须是正整数: %q", value)
+		return Seal{}, fmt.Errorf("the row count must be a positive integer: %q", value)
 	}
 	digest := parts[2]
 	if _, err := hex.DecodeString(digest); err != nil || len(digest) != sha256.Size*2 || strings.ToLower(digest) != digest {
-		return Seal{}, fmt.Errorf("摘要必须是 64 位小写十六进制: %q", value)
+		return Seal{}, fmt.Errorf("the digest must be 64 lowercase hex digits: %q", value)
 	}
 	return Seal{Gen: uint32(gen), Rows: rows, Digest: digest}, nil
 }
@@ -195,7 +195,7 @@ func parseSealValue(value string) (Seal, error) {
 func parseFieldValue(value string) (Field, error) {
 	parts := strings.Fields(value)
 	if len(parts) < 4 || len(parts) > 6 {
-		return Field{}, fmt.Errorf("字段行应为 4 到 6 段,实际 %d 段: %q", len(parts), value)
+		return Field{}, fmt.Errorf("a field line must have 4 to 6 parts, got %d: %q", len(parts), value)
 	}
 	message, number, err := splitFieldKey(parts[0])
 	if err != nil {
@@ -204,14 +204,14 @@ func parseFieldValue(value string) (Field, error) {
 	switch parts[1] {
 	case LabelOptional, LabelRepeated, LabelMap:
 	default:
-		return Field{}, fmt.Errorf("未知标签 %q", parts[1])
+		return Field{}, fmt.Errorf("unknown label %q", parts[1])
 	}
 	f := Field{Message: message, Number: number, Label: parts[1], Type: parts[2], Name: parts[3]}
 	// 可选段的顺序固定为 oneof= 在前、group= 在后,各至多一次:与 Format 的写法一致,台账才有唯一的规范形态。
 	for _, extra := range parts[4:] {
 		if oneof, ok := strings.CutPrefix(extra, "oneof="); ok {
 			if oneof == "" || f.Oneof != "" || f.HasGroup {
-				return Field{}, fmt.Errorf("oneof=<名> 只能出现一次,且在 group= 之前: %q", value)
+				return Field{}, fmt.Errorf("oneof=<name> may appear only once and must come before group=: %q", value)
 			}
 			f.Oneof = oneof
 			continue
@@ -219,12 +219,12 @@ func parseFieldValue(value string) (Field, error) {
 		if groupText, ok := strings.CutPrefix(extra, "group="); ok {
 			group, err := strconv.ParseUint(groupText, 10, 32)
 			if err != nil || f.HasGroup {
-				return Field{}, fmt.Errorf("group=<存储分组> 只能出现一次,且是非负整数: %q", value)
+				return Field{}, fmt.Errorf("group=<storage group> may appear only once and must be a non-negative integer: %q", value)
 			}
 			f.Group, f.HasGroup = uint32(group), true
 			continue
 		}
-		return Field{}, fmt.Errorf("第 5、6 段只能是 oneof=<名> 或 group=<存储分组>: %q", extra)
+		return Field{}, fmt.Errorf("parts 5 and 6 may only be oneof=<name> or group=<storage group>: %q", extra)
 	}
 	return f, nil
 }
@@ -233,11 +233,11 @@ func parseFieldValue(value string) (Field, error) {
 func splitFieldKey(key string) (string, int32, error) {
 	message, numberText, ok := strings.Cut(key, "#")
 	if !ok || message == "" {
-		return "", 0, fmt.Errorf("字段身份应为 <消息全名>#<字段号>: %q", key)
+		return "", 0, fmt.Errorf("a field identity must be <message full name>#<field number>: %q", key)
 	}
 	number, err := strconv.ParseInt(numberText, 10, 32)
 	if err != nil || number <= 0 {
-		return "", 0, fmt.Errorf("字段号必须是正整数: %q", key)
+		return "", 0, fmt.Errorf("the field number must be a positive integer: %q", key)
 	}
 	return message, int32(number), nil
 }
@@ -328,7 +328,7 @@ func SealViolations(entries []Entry, seals []Seal) []string {
 	for _, seal := range seals {
 		rows, digest := SealDigest(entries, seal.Gen)
 		if rows != seal.Rows || digest != seal.Digest {
-			violations = append(violations, fmt.Sprintf("世代 ≤ %d 的字段集合与封存记录不一致(封存时 %d 行,现在 %d 行)",
+			violations = append(violations, fmt.Sprintf("the field set of generations ≤ %d does not match the seal record (%d rows when sealed, %d rows now)",
 				seal.Gen, seal.Rows, rows))
 		}
 	}
@@ -339,11 +339,11 @@ func SealViolations(entries []Entry, seals []Seal) []string {
 // 已有的封存记录被违反时拒绝封存:那说明已发布的世代被改过,要先按 Apply 的提示修台账,不能用新封存把问题盖住。
 func SealLedger(l Ledger) (sealed Ledger, seal Seal, changed bool, err error) {
 	if violations := SealViolations(l.Entries, l.Seals); len(violations) > 0 {
-		return l, Seal{}, false, fmt.Errorf("已有封存记录被违反,不能再封存:%s", strings.Join(violations, ";"))
+		return l, Seal{}, false, fmt.Errorf("existing seal records are violated, refusing to seal again: %s", strings.Join(violations, ";"))
 	}
 	maxGen := l.MaxGen()
 	if maxGen == 0 {
-		return l, Seal{}, false, fmt.Errorf("台账没有任何字段行,没有可封存的世代")
+		return l, Seal{}, false, fmt.Errorf("the ledger has no field lines, so there is no generation to seal")
 	}
 	rows, digest := SealDigest(l.Entries, maxGen)
 	seal = Seal{Gen: maxGen, Rows: rows, Digest: digest}

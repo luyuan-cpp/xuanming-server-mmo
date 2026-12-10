@@ -20,14 +20,14 @@ func (s *TeamBattleStarter) ReserveSQLTeamMatch(ctx context.Context, launch *tea
 		return s.svcCtx.Authority.Formation(ctx, launch.BattleId)
 	}
 	if launch.State != 1 {
-		return nil, errors.New("team: 原launch不在待提交态")
+		return nil, errors.New("team: original launch is not in the pending-commit state")
 	}
 	for _, exit := range data.SpectatorExits {
 		if err = closeCapturedSpectatorExit(ctx, s.svcCtx, exit); err != nil {
 			return nil, err
 		}
 	}
-	if authority.TeamLaunchMode(launch) == uint32(matchpb.MatchMode_MATCH_MODE_PVP_TEAM) || launch.TargetSize > launch.MemberCount {
+	if authority.TeamLaunchMode(launch) == uint32(matchpb.MatchMode_MATCH_MODE_PVP_TEAM) || authority.TeamLaunchMode(launch) == uint32(matchpb.MatchMode_MATCH_MODE_SKILL_CLONE) || launch.TargetSize > launch.MemberCount {
 		if err = s.svcCtx.Authority.EnqueuePreparedTeamLaunch(ctx, launch); err != nil {
 			return nil, err
 		}

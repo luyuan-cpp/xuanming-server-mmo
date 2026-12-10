@@ -105,6 +105,9 @@ const (
 	GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_ESCROW GuildAssetOpKind = 6 // 追杀令预扣:GUILD_DEBIT 流扣发布者银两
 	GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT GuildAssetOpKind = 7 // 追杀令结单/反杀/过期退本:GUILD_CREDIT 流
 	GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_UNLOCK GuildAssetOpKind = 8 // 帮主自愿个人真实灵石买断帮会徽记:GUILD_DEBIT 流(绝不扣帮会资金)
+	// 帮徽买断原额退回(2026-12-07,docs/design/fair-monetization-v2-asset-seams.md §1.4):买断的灵石扣到账时帮会已解散
+	// 或徽记编号无效,终结事务同一事务记一行 guild_emblem_refund_owed,退款循环把它转成本类指令,GUILD_CREDIT 流把扣款包原样退给下单人。
+	GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_REFUND GuildAssetOpKind = 9
 )
 
 // Enum value maps for GuildAssetOpKind.
@@ -118,6 +121,7 @@ var (
 		6: "GUILD_ASSET_OP_KIND_BOUNTY_ESCROW",
 		7: "GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT",
 		8: "GUILD_ASSET_OP_KIND_EMBLEM_UNLOCK",
+		9: "GUILD_ASSET_OP_KIND_EMBLEM_REFUND",
 	}
 	GuildAssetOpKind_value = map[string]int32{
 		"GUILD_ASSET_OP_KIND_UNSPECIFIED":     0,
@@ -128,6 +132,7 @@ var (
 		"GUILD_ASSET_OP_KIND_BOUNTY_ESCROW":   6,
 		"GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT":   7,
 		"GUILD_ASSET_OP_KIND_EMBLEM_UNLOCK":   8,
+		"GUILD_ASSET_OP_KIND_EMBLEM_REFUND":   9,
 	}
 )
 
@@ -3163,34 +3168,41 @@ func (x *GuildWarBountyRecord) GetEscrowGuildFunds() uint64 {
 }
 
 // 锁序位置 18:帮战终局幂等闸门、大事记与本人结算回查。
+// 索引:前两个给「本帮近期对局」(攻 / 守各一路);第三个给每局结算都要查的递减 —— 两帮之间的近期对局(两个方向各查一次)
+// 与同一座守旗阵的近期对局,只读这两帮之间的行(2026-12-07)。
 type GuildWarBattleRecord struct {
-	state                protoimpl.MessageState `protogen:"open.v1"`
-	BattleId             uint64                 `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
-	ZoneId               uint32                 `protobuf:"varint,2,opt,name=zone_id,json=zoneId,proto3" json:"zone_id,omitempty"`
-	WarBattleKind        uint32                 `protobuf:"varint,3,opt,name=war_battle_kind,json=warBattleKind,proto3" json:"war_battle_kind,omitempty"` // 1..5
-	LeylineId            uint32                 `protobuf:"varint,4,opt,name=leyline_id,json=leylineId,proto3" json:"leyline_id,omitempty"`
-	BountyId             uint64                 `protobuf:"varint,5,opt,name=bounty_id,json=bountyId,proto3" json:"bounty_id,omitempty"`
-	AttackerGuildId      uint64                 `protobuf:"varint,6,opt,name=attacker_guild_id,json=attackerGuildId,proto3" json:"attacker_guild_id,omitempty"`
-	DefenderGuildId      uint64                 `protobuf:"varint,7,opt,name=defender_guild_id,json=defenderGuildId,proto3" json:"defender_guild_id,omitempty"`
-	Outcome              uint32                 `protobuf:"varint,8,opt,name=outcome,proto3" json:"outcome,omitempty"` // eBattleOutcome
-	TotalRounds          uint32                 `protobuf:"varint,9,opt,name=total_rounds,json=totalRounds,proto3" json:"total_rounds,omitempty"`
-	BannerHpBefore       uint32                 `protobuf:"varint,10,opt,name=banner_hp_before,json=bannerHpBefore,proto3" json:"banner_hp_before,omitempty"`
-	BannerHpAfter        uint32                 `protobuf:"varint,11,opt,name=banner_hp_after,json=bannerHpAfter,proto3" json:"banner_hp_after,omitempty"`
-	BannerShielded       uint32                 `protobuf:"varint,12,opt,name=banner_shielded,json=bannerShielded,proto3" json:"banner_shielded,omitempty"`
-	BountyOutcomeTag     uint32                 `protobuf:"varint,13,opt,name=bounty_outcome_tag,json=bountyOutcomeTag,proto3" json:"bounty_outcome_tag,omitempty"` // 0无/1终结连胜/2追杀成功/3反杀成功/4反杀撕单/5破旗首功
-	JackpotContribution  uint64                 `protobuf:"varint,14,opt,name=jackpot_contribution,json=jackpotContribution,proto3" json:"jackpot_contribution,omitempty"`
-	JackpotSilver        uint64                 `protobuf:"varint,15,opt,name=jackpot_silver,json=jackpotSilver,proto3" json:"jackpot_silver,omitempty"`
-	DiminishPercent      uint32                 `protobuf:"varint,16,opt,name=diminish_percent,json=diminishPercent,proto3" json:"diminish_percent,omitempty"` // 100/50/20/0
-	AttackerContribution uint64                 `protobuf:"varint,17,opt,name=attacker_contribution,json=attackerContribution,proto3" json:"attacker_contribution,omitempty"`
-	AttackerSilver       uint64                 `protobuf:"varint,18,opt,name=attacker_silver,json=attackerSilver,proto3" json:"attacker_silver,omitempty"`
-	AttackerFunds        uint64                 `protobuf:"varint,19,opt,name=attacker_funds,json=attackerFunds,proto3" json:"attacker_funds,omitempty"`
-	AttackerMerit        uint64                 `protobuf:"varint,20,opt,name=attacker_merit,json=attackerMerit,proto3" json:"attacker_merit,omitempty"`
-	DefenderContribution uint64                 `protobuf:"varint,21,opt,name=defender_contribution,json=defenderContribution,proto3" json:"defender_contribution,omitempty"`
-	DefenderSilver       uint64                 `protobuf:"varint,22,opt,name=defender_silver,json=defenderSilver,proto3" json:"defender_silver,omitempty"`
-	DefenderFunds        uint64                 `protobuf:"varint,23,opt,name=defender_funds,json=defenderFunds,proto3" json:"defender_funds,omitempty"`
-	DefenderMerit        uint64                 `protobuf:"varint,24,opt,name=defender_merit,json=defenderMerit,proto3" json:"defender_merit,omitempty"`
-	SummaryPayload       []byte                 `protobuf:"bytes,25,opt,name=summary_payload,json=summaryPayload,proto3" json:"summary_payload,omitempty"` // 序列化双方成员 ID/名字快照供大事记与结算页展示
-	FinishedAtMs         uint64                 `protobuf:"varint,26,opt,name=finished_at_ms,json=finishedAtMs,proto3" json:"finished_at_ms,omitempty"`
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	BattleId         uint64                 `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
+	ZoneId           uint32                 `protobuf:"varint,2,opt,name=zone_id,json=zoneId,proto3" json:"zone_id,omitempty"`
+	WarBattleKind    uint32                 `protobuf:"varint,3,opt,name=war_battle_kind,json=warBattleKind,proto3" json:"war_battle_kind,omitempty"` // 1..5
+	LeylineId        uint32                 `protobuf:"varint,4,opt,name=leyline_id,json=leylineId,proto3" json:"leyline_id,omitempty"`
+	BountyId         uint64                 `protobuf:"varint,5,opt,name=bounty_id,json=bountyId,proto3" json:"bounty_id,omitempty"`
+	AttackerGuildId  uint64                 `protobuf:"varint,6,opt,name=attacker_guild_id,json=attackerGuildId,proto3" json:"attacker_guild_id,omitempty"`
+	DefenderGuildId  uint64                 `protobuf:"varint,7,opt,name=defender_guild_id,json=defenderGuildId,proto3" json:"defender_guild_id,omitempty"`
+	Outcome          uint32                 `protobuf:"varint,8,opt,name=outcome,proto3" json:"outcome,omitempty"` // eBattleOutcome
+	TotalRounds      uint32                 `protobuf:"varint,9,opt,name=total_rounds,json=totalRounds,proto3" json:"total_rounds,omitempty"`
+	BannerHpBefore   uint32                 `protobuf:"varint,10,opt,name=banner_hp_before,json=bannerHpBefore,proto3" json:"banner_hp_before,omitempty"`
+	BannerHpAfter    uint32                 `protobuf:"varint,11,opt,name=banner_hp_after,json=bannerHpAfter,proto3" json:"banner_hp_after,omitempty"`
+	BannerShielded   uint32                 `protobuf:"varint,12,opt,name=banner_shielded,json=bannerShielded,proto3" json:"banner_shielded,omitempty"`
+	BountyOutcomeTag uint32                 `protobuf:"varint,13,opt,name=bounty_outcome_tag,json=bountyOutcomeTag,proto3" json:"bounty_outcome_tag,omitempty"` // 0无/1终结连胜/2追杀成功/3反杀成功/4反杀撕单/5破旗首功
+	// 额外奖励(jackpot_*):本局胜方首人这一局拿到的全部额外奖励之和 —— 连胜终结悬赏、破旗首功、追杀成功 / 反杀追兵,
+	// 银两含追杀令托管份额。额外奖励的帮会资金并进他那一方的 *_funds。
+	JackpotContribution uint64 `protobuf:"varint,14,opt,name=jackpot_contribution,json=jackpotContribution,proto3" json:"jackpot_contribution,omitempty"`
+	JackpotSilver       uint64 `protobuf:"varint,15,opt,name=jackpot_silver,json=jackpotSilver,proto3" json:"jackpot_silver,omitempty"`
+	DiminishPercent     uint32 `protobuf:"varint,16,opt,name=diminish_percent,json=diminishPercent,proto3" json:"diminish_percent,omitempty"` // 100/50/20/0
+	// *_contribution / *_silver / *_merit:这一方每人一份的基础奖励(过了防挂机门槛的人拿,没拿的人记在摘要里);
+	// *_funds:这一方的帮这一局入账的帮会资金(基础 + 额外奖励)。
+	AttackerContribution uint64 `protobuf:"varint,17,opt,name=attacker_contribution,json=attackerContribution,proto3" json:"attacker_contribution,omitempty"`
+	AttackerSilver       uint64 `protobuf:"varint,18,opt,name=attacker_silver,json=attackerSilver,proto3" json:"attacker_silver,omitempty"`
+	AttackerFunds        uint64 `protobuf:"varint,19,opt,name=attacker_funds,json=attackerFunds,proto3" json:"attacker_funds,omitempty"`
+	AttackerMerit        uint64 `protobuf:"varint,20,opt,name=attacker_merit,json=attackerMerit,proto3" json:"attacker_merit,omitempty"`
+	DefenderContribution uint64 `protobuf:"varint,21,opt,name=defender_contribution,json=defenderContribution,proto3" json:"defender_contribution,omitempty"`
+	DefenderSilver       uint64 `protobuf:"varint,22,opt,name=defender_silver,json=defenderSilver,proto3" json:"defender_silver,omitempty"`
+	DefenderFunds        uint64 `protobuf:"varint,23,opt,name=defender_funds,json=defenderFunds,proto3" json:"defender_funds,omitempty"`
+	DefenderMerit        uint64 `protobuf:"varint,24,opt,name=defender_merit,json=defenderMerit,proto3" json:"defender_merit,omitempty"`
+	SummaryPayload       []byte `protobuf:"bytes,25,opt,name=summary_payload,json=summaryPayload,proto3" json:"summary_payload,omitempty"` // 序列化双方成员 ID/名字快照供大事记与结算页展示
+	FinishedAtMs         uint64 `protobuf:"varint,26,opt,name=finished_at_ms,json=finishedAtMs,proto3" json:"finished_at_ms,omitempty"`
+	JackpotMerit         uint64 `protobuf:"varint,27,opt,name=jackpot_merit,json=jackpotMerit,proto3" json:"jackpot_merit,omitempty"` // 额外奖励里的战功(同 jackpot_contribution 口径)
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -3403,6 +3415,13 @@ func (x *GuildWarBattleRecord) GetSummaryPayload() []byte {
 func (x *GuildWarBattleRecord) GetFinishedAtMs() uint64 {
 	if x != nil {
 		return x.FinishedAtMs
+	}
+	return 0
+}
+
+func (x *GuildWarBattleRecord) GetJackpotMerit() uint64 {
+	if x != nil {
+		return x.JackpotMerit
 	}
 	return 0
 }
@@ -3956,7 +3975,7 @@ type GuildWarCreditOwedRecord struct {
 	OpId          uint64                 `protobuf:"varint,2,opt,name=op_id,json=opId,proto3" json:"op_id,omitempty"`                // 事务前预发的指令号;转换时原样用作 guild_asset_op.op_id(幂等键)
 	GuildId       uint64                 `protobuf:"varint,3,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`       // 转入指令行的 guild_id(审计)
 	Kind          uint32                 `protobuf:"varint,4,opt,name=kind,proto3" json:"kind,omitempty"`                            // 转入指令行的 GuildAssetOpKind:WAR_REWARD / BOUNTY_PAYOUT
-	TxType        uint32                 `protobuf:"varint,5,opt,name=tx_type,json=txType,proto3" json:"tx_type,omitempty"`          // 转入指令行的 rollback TransactionType:TX_GUILD_WAR_REWARD / TX_GUILD_BOUNTY_PAYOUT
+	TxType        uint32                 `protobuf:"varint,5,opt,name=tx_type,json=txType,proto3" json:"tx_type,omitempty"`          // 转入指令行的 rollback TransactionType:TX_GUILD_WAR_REWARD / TX_GUILD_BOUNTY_PAYOUT / TX_GUILD_BOUNTY_REFUND(发布人本金退还)
 	RefId         uint32                 `protobuf:"varint,6,opt,name=ref_id,json=refId,proto3" json:"ref_id,omitempty"`             // 转入指令行的 ref_id(灵脉号 / 追杀令档位)
 	PeriodKey     uint32                 `protobuf:"varint,7,opt,name=period_key,json=periodKey,proto3" json:"period_key,omitempty"` // 转入指令行的 period_key
 	Payload       []byte                 `protobuf:"bytes,8,opt,name=payload,proto3" json:"payload,omitempty"`                       // AssetBundle 序列化字节,原样转入指令行
@@ -4060,6 +4079,104 @@ func (x *GuildWarCreditOwedRecord) GetSourceId() uint64 {
 }
 
 func (x *GuildWarCreditOwedRecord) GetCreatedMs() uint64 {
+	if x != nil {
+		return x.CreatedMs
+	}
+	return 0
+}
+
+// 锁序位置 25(全序末尾):帮徽买断的待退款行(2026-12-07,数据覆写审计 r2 第 5 轮复核;设计见
+// docs/design/fair-monetization-v2-asset-seams.md §1.4)。
+// 写者:
+//   - 终结(asset_store.go GuildAssetStore.terminate):买断指令终结成 APPLIED 而帮会已解散(或指令行的徽记编号无效)时,
+//     在 op 行 CAS 之后同一事务插一行 —— 帮主的真实灵石已扣,徽记无处可置,欠他一笔原额退款。与指令离开 PENDING 同一次提交,
+//     所以这笔欠款不会丢(提交后的日志和指标丢了也不影响)。终结事务里不能调发号器,退款指令号由转换另发。
+//   - 转换(emblem_refund_owed.go ConvertEmblemRefundOwed;logic/guild_emblem_refund.go 的循环挂在 trial_background.go 的
+//     待入队循环上,与帮战待入账行同一节拍,每个 stable 副本都跑):锁他的护栏副本 → 墓碑就删本行放弃 →
+//     仍冻结就留着 → 分 seq(仍满就留着)→ 普通读本行还在 → 插 guild_asset_op(GUILD_CREDIT、EMBLEM_REFUND、TX_GUILD_EMBLEM_REFUND,
+//     op_id 是事务前新发的号)→ 点删本行,同一事务。本行的删除者(转换、删角清理)都先持他的护栏副本,持锁后的普通读就是权威的,
+//     同一笔买断因此至多退一次(主键就是买断指令号)。
+//
+// 有本行就挡他的过户与删角冻结(role_fence_pending.go):退款要先落到付款的这名角色身上。
+// idx_guild_emblem_refund_owed_0 (created_ms):循环按先来后到翻页。
+type GuildEmblemRefundOwedRecord struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PlayerId      uint64                 `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`               // 下单人(付款的角色)
+	PurchaseOpId  uint64                 `protobuf:"varint,2,opt,name=purchase_op_id,json=purchaseOpId,proto3" json:"purchase_op_id,omitempty"` // 已扣到账的那笔买断指令的 op_id;一笔买断至多一行、至多退一次
+	GuildId       uint64                 `protobuf:"varint,3,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`                  // 买断绑定的帮会(审计;多半已解散)
+	EmblemId      uint32                 `protobuf:"varint,4,opt,name=emblem_id,json=emblemId,proto3" json:"emblem_id,omitempty"`               // 徽记编号(买断指令行的 ref_id,审计)
+	Payload       []byte                 `protobuf:"bytes,5,opt,name=payload,proto3" json:"payload,omitempty"`                                  // 买断指令的扣款包(AssetBundle 序列化字节)原样,退款按它原额退回
+	CreatedMs     uint64                 `protobuf:"varint,6,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GuildEmblemRefundOwedRecord) Reset() {
+	*x = GuildEmblemRefundOwedRecord{}
+	mi := &file_proto_guild_guild_db_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GuildEmblemRefundOwedRecord) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GuildEmblemRefundOwedRecord) ProtoMessage() {}
+
+func (x *GuildEmblemRefundOwedRecord) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_guild_guild_db_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GuildEmblemRefundOwedRecord.ProtoReflect.Descriptor instead.
+func (*GuildEmblemRefundOwedRecord) Descriptor() ([]byte, []int) {
+	return file_proto_guild_guild_db_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *GuildEmblemRefundOwedRecord) GetPlayerId() uint64 {
+	if x != nil {
+		return x.PlayerId
+	}
+	return 0
+}
+
+func (x *GuildEmblemRefundOwedRecord) GetPurchaseOpId() uint64 {
+	if x != nil {
+		return x.PurchaseOpId
+	}
+	return 0
+}
+
+func (x *GuildEmblemRefundOwedRecord) GetGuildId() uint64 {
+	if x != nil {
+		return x.GuildId
+	}
+	return 0
+}
+
+func (x *GuildEmblemRefundOwedRecord) GetEmblemId() uint32 {
+	if x != nil {
+		return x.EmblemId
+	}
+	return 0
+}
+
+func (x *GuildEmblemRefundOwedRecord) GetPayload() []byte {
+	if x != nil {
+		return x.Payload
+	}
+	return nil
+}
+
+func (x *GuildEmblemRefundOwedRecord) GetCreatedMs() uint64 {
 	if x != nil {
 		return x.CreatedMs
 	}
@@ -4393,7 +4510,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\rcreated_at_ms\x18\x0f \x01(\x04R\vcreatedAtMs\x12\"\n" +
 	"\rexpires_at_ms\x18\x10 \x01(\x04R\vexpiresAtMs\x12$\n" +
 	"\x0eresolved_at_ms\x18\x11 \x01(\x04R\fresolvedAtMs\x12,\n" +
-	"\x12escrow_guild_funds\x18\x12 \x01(\x04R\x10escrowGuildFunds:\xa4\x01\x8a\x92\xf4\x01\x10guild_war_bounty\x92\x92\xf4\x01\tbounty_idڒ\xf4\x01mtarget_player_id,status;issuer_guild_id,status;zone_id,status,expires_at_ms;status,expires_at_ms;escrow_op_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\x94\t\n" +
+	"\x12escrow_guild_funds\x18\x12 \x01(\x04R\x10escrowGuildFunds:\xa4\x01\x8a\x92\xf4\x01\x10guild_war_bounty\x92\x92\xf4\x01\tbounty_idڒ\xf4\x01mtarget_player_id,status;issuer_guild_id,status;zone_id,status,expires_at_ms;status,expires_at_ms;escrow_op_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xed\t\n" +
 	"\x14GuildWarBattleRecord\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x17\n" +
 	"\azone_id\x18\x02 \x01(\rR\x06zoneId\x12&\n" +
@@ -4422,7 +4539,8 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\x0edefender_funds\x18\x17 \x01(\x04R\rdefenderFunds\x12%\n" +
 	"\x0edefender_merit\x18\x18 \x01(\x04R\rdefenderMerit\x12'\n" +
 	"\x0fsummary_payload\x18\x19 \x01(\fR\x0esummaryPayload\x12$\n" +
-	"\x0efinished_at_ms\x18\x1a \x01(\x04R\ffinishedAtMs:x\x8a\x92\xf4\x01\x10guild_war_battle\x92\x92\xf4\x01\tbattle_idڒ\xf4\x01Aattacker_guild_id,finished_at_ms;defender_guild_id,finished_at_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xac\x02\n" +
+	"\x0efinished_at_ms\x18\x1a \x01(\x04R\ffinishedAtMs\x12#\n" +
+	"\rjackpot_merit\x18\x1b \x01(\x04R\fjackpotMerit:\xab\x01\x8a\x92\xf4\x01\x10guild_war_battle\x92\x92\xf4\x01\tbattle_idڒ\xf4\x01tattacker_guild_id,finished_at_ms;defender_guild_id,finished_at_ms;attacker_guild_id,defender_guild_id,finished_at_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xac\x02\n" +
 	"\x15GuildWarRivalryRecord\x12 \n" +
 	"\fguild_id_low\x18\x01 \x01(\x04R\n" +
 	"guildIdLow\x12\"\n" +
@@ -4496,6 +4614,15 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\n" +
 	"created_ms\x18\n" +
 	" \x01(\x04R\tcreatedMs:L\x8a\x92\xf4\x01\x15guild_war_credit_owed\x92\x92\xf4\x01\x0fplayer_id,op_idڒ\xf4\x01\n" +
+	"created_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xab\x02\n" +
+	"\x1bGuildEmblemRefundOwedRecord\x12\x1b\n" +
+	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12$\n" +
+	"\x0epurchase_op_id\x18\x02 \x01(\x04R\fpurchaseOpId\x12\x19\n" +
+	"\bguild_id\x18\x03 \x01(\x04R\aguildId\x12\x1b\n" +
+	"\temblem_id\x18\x04 \x01(\rR\bemblemId\x12\x18\n" +
+	"\apayload\x18\x05 \x01(\fR\apayload\x12\x1d\n" +
+	"\n" +
+	"created_ms\x18\x06 \x01(\x04R\tcreatedMs:X\x8a\x92\xf4\x01\x18guild_emblem_refund_owed\x92\x92\xf4\x01\x18player_id,purchase_op_idڒ\xf4\x01\n" +
 	"created_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04*\x98\x02\n" +
 	"\x12GuildAssetOpStatus\x12%\n" +
 	"!GUILD_ASSET_OP_STATUS_UNSPECIFIED\x10\x00\x12!\n" +
@@ -4504,7 +4631,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\x1eGUILD_ASSET_OP_STATUS_REJECTED\x10\x03\x12!\n" +
 	"\x1dGUILD_ASSET_OP_STATUS_ABORTED\x10\x04\x12)\n" +
 	"%GUILD_ASSET_OP_STATUS_APPLIED_PARTIAL\x10\x05\x12#\n" +
-	"\x1fGUILD_ASSET_OP_STATUS_ABANDONED\x10\x06*\xb7\x02\n" +
+	"\x1fGUILD_ASSET_OP_STATUS_ABANDONED\x10\x06*\xde\x02\n" +
 	"\x10GuildAssetOpKind\x12#\n" +
 	"\x1fGUILD_ASSET_OP_KIND_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aGUILD_ASSET_OP_KIND_DONATE\x10\x01\x12\x1c\n" +
@@ -4513,7 +4640,8 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\x1eGUILD_ASSET_OP_KIND_WAR_REWARD\x10\x05\x12%\n" +
 	"!GUILD_ASSET_OP_KIND_BOUNTY_ESCROW\x10\x06\x12%\n" +
 	"!GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT\x10\a\x12%\n" +
-	"!GUILD_ASSET_OP_KIND_EMBLEM_UNLOCK\x10\b*\x90\x02\n" +
+	"!GUILD_ASSET_OP_KIND_EMBLEM_UNLOCK\x10\b\x12%\n" +
+	"!GUILD_ASSET_OP_KIND_EMBLEM_REFUND\x10\t*\x90\x02\n" +
 	"\x15GuildDailyCounterKind\x12(\n" +
 	"$GUILD_DAILY_COUNTER_KIND_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1fGUILD_DAILY_COUNTER_KIND_DONATE\x10\x01\x12!\n" +
@@ -4547,7 +4675,7 @@ func file_proto_guild_guild_db_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_guild_guild_db_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_proto_guild_guild_db_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
+var file_proto_guild_guild_db_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_proto_guild_guild_db_proto_goTypes = []any{
 	(GuildAssetOpStatus)(0),                 // 0: guildpb.GuildAssetOpStatus
 	(GuildAssetOpKind)(0),                   // 1: guildpb.GuildAssetOpKind
@@ -4587,6 +4715,7 @@ var file_proto_guild_guild_db_proto_goTypes = []any{
 	(*GuildWarFeudRecord)(nil),              // 35: guildpb.GuildWarFeudRecord
 	(*GuildJianghuGrudgeAppliedRecord)(nil), // 36: guildpb.GuildJianghuGrudgeAppliedRecord
 	(*GuildWarCreditOwedRecord)(nil),        // 37: guildpb.GuildWarCreditOwedRecord
+	(*GuildEmblemRefundOwedRecord)(nil),     // 38: guildpb.GuildEmblemRefundOwedRecord
 }
 var file_proto_guild_guild_db_proto_depIdxs = []int32{
 	1,  // 0: guildpb.GuildAssetOpRecord.kind:type_name -> guildpb.GuildAssetOpKind
@@ -4616,7 +4745,7 @@ func file_proto_guild_guild_db_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_guild_guild_db_proto_rawDesc), len(file_proto_guild_guild_db_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   33,
+			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

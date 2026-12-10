@@ -231,7 +231,7 @@ class GmDualControlJournalTest {
 
     ObjectNode opsInput() {
         ObjectNode input = mapper.createObjectNode().put("target", "mall").put("command", "manual/orders/resolve");
-        input.putObject("body").put("orderId", "MO-1").put("action", "MARK_DELIVERED").put("reason", "工单 88");
+        input.putObject("body").put("orderId", "MO-1").put("action", "RETRY_DELIVERY").put("reason", "工单 88");
         return input.put("retryable", true);
     }
 
@@ -289,7 +289,7 @@ class GmDualControlJournalTest {
         // 同一个幂等号重放拿回原申请,换了内容就拒绝。
         assertEquals(id, journal.prepareOps("alice", "o1", "工单 88", opsInput()).path("id").asText());
         ObjectNode changed = opsInput();
-        ((ObjectNode) changed.get("body")).put("action", "RETRY_DELIVERY");
+        ((ObjectNode) changed.get("body")).put("action", "RETRY_REVERSAL");
         http(409, () -> journal.prepareOps("alice", "o1", "工单 88", changed));
     }
 

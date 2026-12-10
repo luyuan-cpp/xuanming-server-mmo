@@ -4,7 +4,7 @@
 
 > **状态**:设计稿，还没有实现。本仓库没有据此改过任何代码，也没有编译或测试过。每一批开工前都要用户授权(AGENTS §10.2)，编译和测试由 Gemini 执行(AGENTS §10.1)。
 > **2026-09-15 更新**:批 0–4 的手写部分已在隔离 worktree `feature/team-system` 落码(未生成、未编译、未合并回主工作区),实况、偏离与待办见文末「实现记录(2026-09-15,worktree feature/team-system,未编译)」;正文与该节冲突处以该节为准。
-> **2026-09-17 更新**:改动已移到 worktree `E:\work\xuanming-server-mmo-team2`(分支 `feature/team-system-v2`,基于 `4069f33b0`),并按文末「评审记录(2026-09-16,team-system-review)」修了 8 条确认缺陷;仍未生成、未编译。
+> **2026-09-17 更新**:改动已移到 worktree `E:\work\xuanming-server-mmo-team2`〔2026-12-08 更正:本文 `E:\work\xuanming-server-mmo` 开头的路径(含 `-team`、`-team2`、`-team3`、`-wt-pvematch` 等工作树)指本仓 `luyuan-cpp/xuanming-server-mmo`,`E:\work\mmorpg-client` 指客户端仓 `luhailong-cpp/mmorpg-client`,都是当时的本机检出或工作树;`D:\luyuan\xuanming-server-mmo` 指 Java 仓 `luyuan-java/xuanming-server-mmo`(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕(分支 `feature/team-system-v2`,基于 `4069f33b0`),并按文末「评审记录(2026-09-16,team-system-review)」修了 8 条确认缺陷;仍未生成、未编译。
 > **2026-09-18 更新**:组队代码**已合并并推送到 `origin/main`(`66c546e70`)**,文首「状态:设计稿，还没有实现」一行已过期,以本行与文末各记录节为准。同日的收口轮补完了 `robot go mod vendor`、C++ 工程登记、客户端协议管道与合并后语义复核,见文末「收口记录(2026-09-18,主工作区 `main`,未编译未测试)」。**仍然未编译、未测试** —— R.4 ⑦ 的 5 步验证一条都没跑。
 > **2026-10-12 口径修订**:标题里的"team-in-match"只指**部署寄宿**在 match 进程,不是领域归属 —— team 属于社交/会话域,与匹配平级,两者只经 `team.BattleStarter` 端口相接(§A.2 已按代码更正)。D7 的同进程理由与 D-2 的 team 行已复核修订,结论(同进程、分协议、全局部署)不变;理由、扩展路径与拆分条件见文末「定案理由复核与扩展路径(2026-10-12)」。
 >

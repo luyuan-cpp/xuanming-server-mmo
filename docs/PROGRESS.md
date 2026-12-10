@@ -8962,3 +8962,1451 @@ Gemini 4 Neon Extra 已收到[人物志与角色收藏设计](design/character-b
 - **模型与复核**：proto、C++ 实现与 15 个新用例在 Fable 5.2 Max 上写。Fable 额度用尽中断后，负责人把窗口切到 Opus 5.5；在 Opus 5.5 上做的是：删掉旧接口写的 M4 用例、把新用例逐条对照实现核了一遍（没有改实现）、跑两项预检、查清收件箱结局映射并改正两句过期注释、写设计 §2 与本条。AGENTS §10.3 要求写代码与分析用 Fable 5.2 Max：建议 12-10 Fable 恢复之后用 Fable 5.2 Max 独立复核一遍，重点看结局映射、执行器的两道闸、重新签发「先落盘再投」与运行期表只从已提交快照登记这几处。
 - **备份**：改到的文件在 C: 盘共享笔记目录 `local_d31c9002-70c1-474c-ae5c-e7e953446882\` 下按仓库相对路径各留了一份，本条正文另存为同目录下的 `PROGRESS-entry-cosmetic-gift-exactly-once-20261205.md`。
 - **提交状态**：未执行 `git commit` / `git push`，全部在 `main` 工作区。
+
+## 2026-12-07 Claude：存盘直接提交——认领下限第三轮复核：空行释放同一玩家至多一笔在途、调试导入单调性订正、认领预算日志写全原因（未编译、未运行，待 Gemini；Opus 5.5——负责人说明当前只能用 Opus 5.5，AGENTS §10.3 要求分析与写代码用 Fable 5.2 Max，建议 Fable 恢复后独立复核）
+
+- **背景**：父会话派的独立复核，对象是 12-05 两轮「认领时抬存盘序号下限」（第一轮 Fable 5.2，第二轮 Opus 5.5）：scene 存盘状态机的 `unconfirmedSaveSeq` 与记、清函数，go/db 认领事务的 `save_seq=GREATEST(save_seq, floor)`，两个 Prometheus 计数与告警 `ScenePlayerStoreClaimFloorIgnored`。设计理由写在 `docs/design/player-save-direct-commit.md` §3.1「逐条核过的交错」里标「第三轮复核」的几条。
+- **查出并修掉的**：
+  1. **同一玩家两笔空行释放并发，或存盘在途时发空行释放**（潜在，今天的调用方碰不到）：`detachedInFlight` 是集合，先回来的那笔清掉在途标记，`HasUnsettled` 变假，挂起的认领被 `NotifySettled` 放行、`Seed` 也不再拦，而另一笔还在路上、序号没进下限；同代次重新认领之后它才落库，会把存活实体写权行的 `released` 置 1（存盘判定不看 `released`，下一笔存盘照常提交并写回 0，但在那之前自动放弃可能把在线玩家当成已离线，即 §9 第 9 条第一款那一族）。存盘在途时先落库的释放更糟：序号更大，晚到的那笔存盘判 `OLDER_SEQ` 被拒，空行释放又不带数据行，进度丢失。唯一调用方（会话结束凭证）发送前同步核过 `HasUnsettledPlayerSave`（`player_lifecycle.cpp:971`、`:1346-1356`）；按「状态机不把不变量押在调用方身上」改在共享代码：`ReleaseDetached` 在这名玩家 `HasUnsettled` 为真时不发、不占序号，同步以 `ok=false`（结果未知）回调（`player_store_client.cpp:716-724`，头文件注释同步），调用方本来就把它当成「这次没释放，下一次请求再来」。不改成按玩家计数：计数能让认领等齐两笔，拦不住释放抢在存盘之前落库。新单测 `PlayerStoreClientTest.DetachedReleaseIsRefusedWhileThePlayerHasUnsettledWork`（两笔释放、存盘在途两种情形）。
+  2. **设计稿把调试导入写成「带外改 `save_seq`、不在单调保证之内」**，与代码不符：`PlanImport` 写 `max(本地, 包)`（`go/data_service/internal/playerbundle/bundle.go:187`），在同一事务里 `FOR UPDATE` 读写权行再写（`go/data_service/cmd/debug_import/main.go:120`、`:148`），持有中的玩家直接拒绝（`bundle.go:180`），生产按配置拒绝。§3.1「写权行序号的单调性」已订正。
+  3. **认领预算用完的 ERROR 只写「没有结论」**：重新认领（下限没盖住认领在途时新记的序号）也走同一个 30 秒预算，用完时这句文案会把排查引向传输故障。文案改成写明两种原因（`player_store_client.cpp:996-1000`），标签 `metric=player_store_claim_budget_exhausted` 不变；`deploy/k8s/README.md`「失败时的行为」同步。
+- **核过、不用改的（排除理由）**：
+  - **清的依据对三个来源都成立**：提交确认（`go/db/internal/playerstore/store.go:220`）；拒绝应答的 `row_save_seq` 是事务里 `FOR UPDATE` 读到的已提交值（`store.go:195-199`）；认领应答取 `max(库里的值, 下限)`（`store.go:273`）。READ COMMITTED 下加锁读读的是最新已提交版本，读不到未提交的，也不会回退。没读到写权行就拒的带 0，什么都不清（`server.go` 里 storage_id 为 0 的分支同样带 0）。
+  - **写权行序号在所有写路径上只升不降**：存盘要更大的序号才提交（`decide.go`），认领取大（`store.go:22`），代为释放与无资格撤销只写代次、持有者、`released`（`account_role_dead_holder.go:203`、`:350`，`player_store_access.go:435`，`player_store_dead_holder.go:76`），建初始行遇到已有的行不改（`account_role_initial_store.go:67`），删行只在删角色时（`player_purge.go:61`），调试导入取大（见上）。
+  - **记的时机**：结果未知、明确被拒（含 `NO_OWNER`）在 `RunSaveAttempt`（`player_store_client.cpp:453` 起）记，空行释放在 `ReleaseDetached`（`:716` 起）的完成处记，都排在调回调之前；没发出去、本地 `TOO_LARGE` 不记；传输层重发的是同一个序号，取大不变；过期回包按 `attemptGen` 丢弃。
+  - **认领在途时新记的序号与等待落定**：`RunClaimAttempt`（`:883` 起）按应答清掉之后还有没盖住的记录、且 go/db 照办了，就不建实体、带新下限重新认领（共用 30 秒预算）；`Seed`（`:147`）在有未落定时拒绝；每次发送前 `AttemptClaim`（`:847`）等落定，`NotifySettled`（`:688`）在存盘落定与释放完成处统一触发（`:645`、`:655`、`:761`），不会漏唤醒。存盘本身不限次重试是既有行为，等待期间玩家本来就进不了场，不算卡死。
+  - **「三处不能改」两边都守住**：取大不赋值（`store.go:22`）；下限不加 1（`store.go:262` 原样传，C++ 原样填）；按玩家记、应答回抬过之后的值（`store.go:273`）。和个人下限 `PlayerSaveSeqFloorComp`、发号器 `Observe`（`player_lifecycle.cpp:5569-5580`）、`RoleAdmissionSystem::ObserveSave`（`role_admission_system.cpp:694`，按（代次，序号）取大）一致。
+  - **交易排空**：认领成功却没用来进场（重新认领、`Seed` 拒绝）时不调 `ObserveSave`，下限少记这一次抬高。安全：这次认领不写数据行，证据里的代次、序号与摘要都取自写权行本身（`go/data_service/internal/store/account_role_store_proof.go:96` 的 `decideFrozenEvidence`），下限只是「写权行不低于它」的门槛，少记只让门槛低于写权行，既不会让证据早于哪一笔已提交的存盘，也不会等不到。
+  - **混跑**：旧 go/db 不认识字段 6，不抬，scene 照常进场、打 ERROR、`ignored` 计数加一；签名对整条消息做确定性摘要，Go 把未知字段原样保留，旧 go/db 仍验得过新 scene 的认领。旧 scene 不带字段，下限为 0，`GREATEST(save_seq,0)` 不变。
+  - **指标、告警、契约一致**：两条计数由 `player_ownership_metrics.cpp` 导出、help 英文；告警选取名与级别和 `tools/scripts/tests/k8s_deploy_contract.tests.ps1:9969-9978` 一致；`PlayerOwnershipMetrics.PlayerStoreClaimSaveSeqFloorCountersAreExported` 钉住名字、0 起导出、各加各的。
+  - **前提与 C++ 规范**：实例标识是每进程随机 UUID，scene 业务单 EventLoop，状态机在线程局部槽里只建一次，「本进程只有这一个状态机发 `SavePlayer`」成立。无宏、无裸指针成员、异步回调只按值捕 `weak_ptr` 与业务值（无 `[=]`、`[&]`、裸 `this`），没开新线程；日志与指标 help 英文，注释与文档中文。
+  - **守卫的同步回调**：`ReleaseDetached` 拒发时同步回调，调用方用的 `AwaitCallback` 容许提交期间同步完成（`cpp/libs/engine/core/async/coroutine_callback.h:66` 起），和原有「没发出去」分支走同一条路。
+- **12-07 订正**：设计稿第三轮那段（12-05 写）原写「（两笔释放并发时）之后的存盘全被拒」，与判定表不符：`decideSave` 不看 `released`（`decide.go:36`），普通存盘写回 `released=0`（`store.go:29`），已按实际后果改正。
+- **已跑的检查**：AGENTS §10.1 两项只读预检（`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py`）各 13 条，都通过。没有编译，没有跑测试。
+- **交给 Gemini**：
+  1. 本轮只动了 C++、单测与文档：重编 scene 与 `bag_test`，跑 `PlayerStoreClientTest.*`（含新用例）；`cross_zone_test` 的 `PlayerOwnershipMetrics.*` 一并跑。
+  2. 前两轮交的五步（设计稿 §3.1「交给 Gemini 的步骤」：`proto-gen-run`；go/db 编译与 `go test ./internal/playerstore/...`，有 TiDB 再跑 `-tags=integration`；scene、`bag_test`、`cross_zone_test`；`k8s_deploy_contract.tests.ps1` 与 `promtool check rules`；冒烟）还没跑的话照旧跑全。冒烟时 scene 日志里同样不该出现 `metric=player_store_claim_budget_exhausted`。
+- **Java 版**：仍按设计稿 §10 待做；做的时候把「同一玩家至多一笔空行释放在途」一并带上。
+- **备份**：改前的文件在 C: 盘共享笔记目录 `local_445726be-9f36-48c7-91da-2900d4c7db79\claim-floor-review-backup-20261205\` 下各留一份（`*.orig`），本条正文另存为同目录下的 `PROGRESS-entry-claim-floor-review-r3-20261207.md`。
+- **提交状态**：本会话未执行 `git commit` / `git push`。C++、单测与设计稿 §3.1 的改动已随 `680740dda`（12-05）入库，`deploy/k8s/README.md` 那一行已随 `921f7e89c`（12-07）入库，两次都不是本会话提交；本条在 `main` 工作区，未提交。
+
+## 2026-12-07 装备高阶强化 `+11~+15` 与官方 7:3 双轨淬炼（`3421 天工淬灵符` + `3002 百炼石`，配表 `v156`）四仓全链路落地
+
+- **策划与契约**：落盘 `docs/planning/equipment-enhance-v2-plus15-and-7to3.md` 并同步更新 `project-vision.md`、`season-pvp-pve-economy-unified-v1.md`、`equipment-v1-affixes-artifacts.md`、`docs/README.md`；保持装备穿戴等级 80 级锁死与鞋速永不放大，`+11~+15` 每级基础攻/防/血 +1%（`+21%~+25%`）、10% 概率 + 20 次硬保底 + 0 掉级 + 0 银两，单次材料按 ×1.5 递增并拆为 30% 可交易 `3002 百炼石` + 70% 永久绑定 `3421 天工淬灵符`（`9+21 / 14+31 / 20+48 / 30+71 / 46+106`），控辅强化公平受益有效上限同步更新为治疗/护盾 `3600` bps、控场命中 `1700` bps、速度恒定 `200` bps。
+- **权威表/协议/C++ & Go（`xuanming-server-mmo-cpp`）**：
+  - 扩展 `data/schema/equipenhance_table.proto`（`11..12`）、`proto/scene/player_bag.proto`（`EquipEnhancePreview 15..19`、`EquipmentMaterialRewardSnapshot.refine_talisman = 24`、`ClaimEquipmentMaterialRewardRequest.refine_talisman_count = 5`）、`proto/common/component/client_request_ledger_comp.proto`（`57`）；通过 `tools/scripts/equip_enhance_plus15_7to3_xlsx_patch.py` 更新 `Item.xlsx`（`3421`）、`EquipEnhance.xlsx`（`1011..1015`）、`SpiritShopGoods.xlsx`（`205/206`），导出 `v156`（Deploy 18/18 OK）与全量 proto（`message_id.txt` 无漂移）。
+  - 完成 C++ 规则头/强化双材原子扣料与 T/B 隔离/二阶段免费蓄水池 3 选一与单测更新。
+  - **已验**：两项 C++ 只读静态门禁（13+13 OK）、`check_log_text_english.py` OK、`gen_docs_index.py --check` OK、串行 MSBuild（`proto/modules/battle/table/scene/bag_test/turn_battle_engine_test` 0 错）、`bag_test` 7 套件 **278/278 PASS**、`turn_battle_engine_test` **101/101 PASS**、Go `shared/generated/table` 测试与 `go/proto` 编译 PASS。
+- **Java 独立服（`xuanming-server-mmo`）**：
+  - `ContractSync --maps-source` 同步至 `v156`（`--check` 0 漂移），`ClientRequestRecordState.refine_talisman_count = 48` 登记持久字段台账第 **34** 代（`0034.schema`，SHA-256 `51ca8b0eb80a7649fc7fefb1ab7d45ec47c0a2e6a644f84612930e2ea1467a8d`），对齐 `BattleEquipment` / `EquipmentRules` / `EquipmentTables` / `EquipmentDisplay` / `BagFeature` / `EquipmentService` / `EquipCraftQualityRules` / `EquipmentCraftService` / `PlayerClientRequestLedger` 与 `PARITY.md`。
+  - **已验**：37/37 模块 `mvnw clean install -DskipTests` **BUILD SUCCESS**，单测 `PlayerStateSchemaLedgerTest`（1/1）+ `TurnBattleEquipmentTest`（20/20）+ `game-scene` 5 套（42/42）全绿。
+- **Python 服务端（`xuanming-server-mmo-python`）**：
+  - 同步两份 proto 并重建 `schema.pb`、同步 `v156` 三表与 `_table_descriptors.pb`（JSON/PB 双格式加载通过），对齐 `battle_dropin_effects.py` / `scene_player.py` / `scene_assets.py` / `scene_equip_craft.py`。
+  - **已验**：`.venv` `pytest` 定向 7 文件 **47/47 PASS**（未触及既有的 `standby_pets` 与本地端口集群测试）。
+- **Unity 客户端（`mmorpg-client`）**：
+  - 同步 `v156` 二进制表与 C# 协议类，更新 `EquipBagModel`（双料前置校验与 `NeedsRefineTalisman`）、`EquipDisplay`、`EquipForgeUiState`、`EquipmentEnhancementView`/`EquipmentWindow`（缺 `3421` 直跳百宝阁 `TabAdvancement`/`GoodsRefineTalisman60`，遵守高阶强化门禁）、`PlayerFeaturesClient.MaterialChoices`、`EquipmentWindow.Materials`（阶段二 3 列卡片 + `3:7` 快捷配比）与 EditMode 单测。
+  - **已验**：`client_compile_check.ps1` 全量 0 错，4 套 EditMode NUnit（`EquipV1EnhanceClientTests` / `EquipmentMaterialRewardClientTests` / `EquipBagModelTests` / `EquipForgeUiStateTests`）全绿。
+- **提交状态**：四仓均留在本地工作区未提交/未推送，且未触动任何既有未提交改动。
+
+## 2026-12-07 Claude：好友赠礼接线前置——收件箱答「角色已删除」、删角收尾保留去标识的收据、运维不许作废赠礼域；新查出注销会被赠礼卡住、受赠方注销会吞掉欠送礼方的退款，做法写进设计（代码 12-05 写完，已随 `680740dda` 入库；Go 未编译、未运行，待 Gemini；Opus 5.5，建议 12-10 之后用 Fable 5.2 Max 独立复核）
+
+- **来由**：12-05 赠礼条目记的接线前置之一：收件箱对「角色已删除」和冻结一律回 `ErrOriginalRole`，发给已删角色的赠礼会永远按未知重投，送礼方的灵石退不回。负责人要求查出的问题当场修，同一窗口接着做了收件箱这一侧。
+- **做法**（细节与理由见 `docs/design/fair-monetization-v2-asset-seams.md` §2.3「结局映射」末段与 §2.4，`docs/design/player-inbox-service.md` §6.2「已删除的角色」与 §9.1）：
+  1. `FenceRoleAuthority.LockCurrent` 改成 `rolefence.Lock` 加 `rolefence.Check`，在 Check 之前认出墓碑，回 `ErrRoleRemoved`（包着 `ErrOriginalRole`）；冻结（含删角准备期的删角令牌）照旧自愈后重跑。
+  2. 入箱（非 Battle）遇到 `ErrRoleRemoved` 先查收据：收过回 DUPLICATE，正文不同回冲突；没收过回新 tip `kPlayerInboxRoleRemoved`（29015，非故障），接线时 scene 映射成 `kRejectedTargetGone`。
+  3. 删角收尾不再整行删条目：删流行；条目的载荷、操作者、备注、原账号清空，唯一键、seq、摘要、状态、签发时刻、`updated_ms` 不动，同 `match_rating_applied` 的先例（`docs/design/account-deletion.md` §6.2）。
+  4. 运维作废拒绝赠礼域，同 Battle 结算域：作废之后礼没送到、钱也没人退。
+  5. 只认 `ErrOriginalRole` 的消费、运维、Battle 路径行为不变；GM 处置已删除的角色改回新 tip（原来是让人一直重试的 `kPlayerInboxStaleOwner`）。
+- **12-07 新查出、没改，写成接线前置**（设计 §2.5 第 2 条，含标准做法、理由、边界与没选的做法；收件箱设计 §6.2 末条指过去）：
+  - 冷静期里新到的赠礼条目会一直挡住删角准备，赠礼域又不许运维作废，注销卡住；好友连着送礼就能拖住别人的注销，触碰「账号真注销」红线。
+  - 受赠方存档里没投出去的待退回，随受赠方注销整份删除，送礼方的灵石没了。
+  - 标准做法：退款改由收件箱在确认「到账被拒」的同一事务里写发件行、后台投给送礼方（事务发件箱），撤掉受赠方存档的待退回（字段 25 改 `reserved`）；赠礼域不算删角挂起；删角收尾把还没终结的到账退回送礼方。
+  - 没在本窗口动手的原因：这是跨 Go 收件箱、C++ 执行器、proto 与文档的一笔新改动，会换掉 12-05 任务书第 4 条规定的退回机制（退款义务改由收件箱落库，比记在受赠方存档里更强），等负责人或父会话定是否马上开窗口做。
+  - 同类问题别的域也有：冷静期里新到、已投递没确认的 GM 处置条目只能挂指令，Battle 结算域本来就不许作废。出现机会很少，交收件箱与注销的设计一并核。
+- **改动文件**（代码、表、脚本与两份文档都已随 `680740dda`（12-05）入库，不是本会话提交；今天只改了文档）：
+  - Go：`go/player_inbox/internal/inbox/role_authority.go`、`store_enqueue.go`、`role_fence_purge.go`、`store_admin.go`，`internal/constants/constants.go`，`internal/metrics/metrics.go`；用例 `inbox/role_authority_integration_test.go`、`inbox/role_fence_purge_integration_test.go`（两项要 `-tags integration`）、`inbox/registry_test.go`、`inbox/decide_test.go`、`internal/server/player_inbox_server_test.go`、`internal/logic/gm_sanction_logic_test.go`。
+  - 表与脚本：`data/tip/Tip.xlsx`、`data/localization/TipText.xlsx` 各一行；`tools/scripts/player_inbox_xlsx_patch.py` 新增 `tip-role-removed`（写完逐格回读核对，重跑报已是最新）。
+  - 文档：`docs/design/player-inbox-service.md`（§5.3、§6.2、§9.1）、`docs/design/account-deletion.md`（§6.2 player_inbox 一行）。今天改的：`docs/design/fair-monetization-v2-asset-seams.md`（状态行、§2.1、§2.3「结局映射」、§2.4、§2.5、§2.6、§4 赠礼一行）、`docs/design/player-inbox-service.md` §6.2 末条。
+- **已核**：
+  - 导出与生成已经有人跑过（不是本会话）：`PlayerInboxRoleRemoved = 29015` 已在 `tip_enum_ids.json` 与 C++、Go、Java、Python 生成物里，客户端 `Assets/Scripts/Proto/Generated/PlayerInboxErrorTip.cs` 也有（客户端仓库没跑 git）；`player_comp.proto` 的字段 24、25 已生成进 C++、Go pb 与 `persist_schema_gen.txt`。
+  - 上一条（装备强化）记了 `scene`、`bag_test` 串行 MSBuild 0 错，赠礼代码与用例都在这两个目标里，可以算编译过；它跑的 7 个套件里有没有 `CosmeticGiftExactlyOnceTest` 没写，按没跑算。
+  - `921f7e89c`（12-07）只改了 `player_appearance_test.cpp` 里外观传记用例的一行，没碰赠礼用例。
+  - AGENTS §10.1 两项只读预检（`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py`）各 13 条，都通过。
+- **交 Gemini**（红了保留首错原文交回 Claude Code）：
+  1. Go：`go/player_inbox` 下 `go vet ./...`、`go test ./...`；有测试库时 `PLAYER_INBOX_TEST_MYSQL_DSN=<测试库> go test -tags integration ./internal/inbox/...`，重点 `TestIntegrationInboxRemovedRoleAnswersFromReceiptOrRoleRemoved`、`TestIntegrationInboxPurgeRemovedRoleDeidentifiesItemsDeletesStreamsKeepsAudit`。
+  2. C++：跑 `bag_test` 的 `CosmeticGiftExactlyOnceTest.*`、`PlayerAppearanceSystemTest.*`、`PlayerJianghu*`、`PlayerItemGainBlock*`（12-05 条目第 3 步）。
+  3. 客户端：tip 生成物已在，按 `docs/rules/proto-and-tables.md` §2 跑一次 `tools/client_compile_check.ps1`。客户端 `.git/index` 断电清零的事负责人还在定，不要在那边跑 git。
+- **另一版状态**：Java 版未做，`PARITY.md` 对账时补：墓碑先查收据再回新 tip、删角收尾保留去标识的收据、运维不许作废赠礼域，以及上面接线前置的整套做法。Java 的 `PlayerInboxErrorTip.java` 生成物已在。
+- **模型与复核**：收件箱这部分代码 12-05 在 Opus 5.5 上写，今天的核对与文档也在 Opus 5.5 上做。AGENTS §10.3 要求分析与写代码用 Fable 5.2 Max：建议 12-10 之后用 Fable 5.2 Max 独立复核，重点看墓碑判定与先查收据、收尾去标识对对账和运维视图的影响，以及设计 §2.5 第 2 条的做法。
+- **备份**：今天改的两份文档在 C: 盘共享笔记目录 `local_d31c9002-70c1-474c-ae5c-e7e953446882\` 下按仓库相对路径各留一份，本条正文另存为同目录下的 `PROGRESS-entry-inbox-role-removed-20261207.md`。
+- **提交状态**：本会话未执行 `git commit` / `git push`，今天的文档改动在 `main` 工作区，未提交。
+
+## 2026-12-07 Claude：数据覆写审计 r2 第 5 轮 `partition-core`（分区推演）一路的后续三批——世界频道判死前复核、读不到注册表的副本不当领导者、注册表读加期限与复核告警（未编译、未运行、未复核，待 Gemini；代码已随 `680740dda`、`921f7e89c` 提交）
+
+- **范围**：r2-sm#4 修好之后（12-04，见同日「第 5 轮汇总」条），同一窗口按负责人「查出的问题不要等以后，现在修」「文档里的残余也算留到以后」接着做的三批。只动 `go/scene_manager`、告警规则、一份契约测试与文档；不改 proto、Redis 键、配置、C++、客户端，不改共用的 `go/shared/leader`。r2 文档 §3.13 末与 §5.0、一致性保证图 §6.3 第 6 条已补登记。
+- **第 2 批（12-05）世界频道按「属主已死」处理之前向 etcd 复核**：一共五处（init 改派、均衡搬迁的 `node_gone`、懒改派、`resolveScene` 死节点自愈、缩容排空的死属主收尾），判死都只凭「属主不在负载集、再入屏障已过」。负载集只由领导者按自己的镜像写，镜像停住它跟着停住，不是独立证据：失租后几秒内按原 node_id 重新注册的活节点，它的频道会在别的节点上再建一份同 scene_id 的实体（两边的玩家互相看不见），或者排空中的频道 Redis 状态被删光、留下没有映射的实体。五处都在放行前做线性一致复核（每轮合并成一次读），在册或读不到都不动。不动存档写权，所以不计入本轮发现。设计 `docs/design/cross-zone-scene-travel.md` §11.7、`world-channel-autoscale.md`。
+- **第 3 批（12-05）读不到本 zone 注册表的副本不当领导者**：选主锁在 Redis（围栏要和被保护的写在同一个 Redis 里核对），输入却在 etcd。「够得着 Redis、够不着 etcd」的领导者锁照样续得上、一直在任，负载集跟着它的镜像停住，读得到 etcd 的副本纠正不了。现在领导权要同时满足持锁与最近读到过 etcd：每个可参选的副本每 2 秒对本 zone 注册表前缀做一次只数条数的线性一致读，连续 10 秒读不到就让位并停止参选（最坏约 14 秒），读到了再参选。告警 `SceneManagerLeaderCandidacySuspended`、`SceneManagerLeaderCandidacyWithdrawn`、`SceneManagerRegistryViewStale`，文本契约测试 `tools/scripts/tests/scene_manager_leader_candidacy_alerts_contract.tests.ps1`。设计同上 §11.8，运维手册 `docs/ops/scene-node-role-split.md` §7。
+- **第 4 批（12-05～12-07）重审 §11.6～§11.8 的残余**：
+  1. `fullSync` 读注册表原来没有期限：etcd 客户端缺省等连接就绪（`WaitForReady`），连不上时这次读一直挂着，既不报错也不重试，`StartLoadReporter` 的「失败、3 秒后重试」不会发生。加了 2 秒期限，新增单测 `load_reporter_full_sync_test.go`（客户端指向没人听的端口，不要真 etcd）。期限常量 `foreignZoneRegistryReadTimeout` 改名 `zoneRegistryReadTimeout`（本 zone 也在用，原名名实不符）。
+  2. 判死放行前的三个复核计数（本 zone 判死、同号顶替、别的 zone）出错时原来只进日志与指标，新增告警 `SceneManagerRegistryRecheckFailing`（出错取值连续 10 分钟在涨），两种成因（etcd 读不到；注册表里有一条解析不了或 zone 不符的值）与排查写在告警说明里；契约测试加了对应用例，运维手册告警表补了一行。
+  3. 三节的「代价」与「残余」改写：能修的修了，定下的取舍写成定案并写明理由，残余只剩修不了的边界（跨存储没有事务、etcd 本身回滚、换主空档约 2 秒、探测延迟最多 10 秒、负载集只能单写者），各写明为什么修不了、由什么兜住。
+- **定下的做法（以后同类问题照此判断）**：
+  1. 判死只认 etcd 一个来源。镜像、负载集、再入屏障、`death_at` 都只是放行的前置，放行前再做一次线性一致读，读不到按「在」处理。代价是 etcd 读不到期间真死节点的玩家与频道也接管不了，只暂拒、不丢不盖，由告警让它被看见。
+  2. 领导权两个条件：持锁（写的围栏在被保护的存储里）且最近读到过输入源。输入不可信就让位，「锁续得上」证明不了视图可信。
+  3. 远端读一律带期限，期限常量按用途命名、多处共用一份。
+  4. 复核读到一条坏注册（解析不了、zone 不符）整份按读失败处理，不能像镜像那样跳过：跳过的那一条可能正是被判死的节点。配告警由人去修写入方。考虑过按键里的 node_id 归属坏值，没有采用：六处调用各要再定一遍坏值算什么，而这种值正常运行中产生不了。
+  5. 没有采用：跨副本「请领导者重同步」的通道（只在 watch 静默停住这一种故障下缩短最多 5 分钟，换来一个新键与领导者每拍一次读，这段时间里只是那个节点的频道不收新玩家）；恢复参选加滞回（选主锁 `SET NX` 不可抢占，滞回减少不了换主次数，只会推迟恢复）。
+- **行为变化**：etcd 不可用期间，真死节点名下的玩家接管不了、它的世界频道搬不走，等 etcd 恢复。没有任何副本读得到 etcd 时本 zone 没有领导者：负载分刷新、补频道、rebalance、扩缩容、空闲副本销毁、分线目录发布暂停，RPC 数据面照常；分线目录约 8 秒后过期，客户端线路面板显示「线路信息暂不可用」，切线不受影响；etcd 恢复后各副本自己重新参选，不用重启。
+- **改动文件**（代码与设计文档已由负责人随 `680740dda`（12-05）、`921f7e89c`（12-07）提交，本窗口没有执行 git 提交）：
+  - 新增：`go/scene_manager/internal/logic/` 下 `world_channel_owner_gone.go`、`world_channel_owner_gone_test.go`、`leader_candidacy.go`、`leader_candidacy_test.go`、`load_reporter_full_sync_test.go`；`go/scene_manager/internal/metrics/leader_candidacy.go`；`tools/scripts/tests/scene_manager_leader_candidacy_alerts_contract.tests.ps1`。
+  - 修改：`go/scene_manager/internal/logic/` 下 `enterscenelogic.go`、`owner_replaced.go`、`owner_replaced_test.go`、`load_reporter.go`、`leader_gate.go`、`world_init.go`、`world_rebalance.go`、`world_autoscale.go`、`own_zone_gone_recheck.go`、`foreign_zone_registry.go`、`read_unknown_fail_closed_test.go`、`world_channel_reserve_before_move_test.go`、`world_channel_commit_order_test.go`；`go/scene_manager/internal/metrics/metrics.go`、`go/scene_manager/scene_manager_service.go`；`deploy/k8s/scene-manager-alerts.yaml`；`docs/design/cross-zone-scene-travel.md`、`scene-owner-reentry-barrier.md`、`world-channel-autoscale.md`、`control-plane-zone-scoping-20261105.md`、`docs/ops/scene-node-role-split.md`。
+  - 今天（未提交）：`docs/handoff/data-overwrite-audit-r2-round5-20261204/partition-core.json`、`docs/design/data-overwrite-rollback-audit-r2-20261019.md`、`docs/design/data-consistency-guarantee-map-20261020.md`、本条。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  1. `cd go/scene_manager`：`go build ./...`、`go vet ./...`、`go test ./internal/metrics/ -count=1`。
+  2. `go test ./internal/logic/ -count=1 -run "FullSync|LeaderCandidacy|OwnZone|RechecksEtcd|EtcdShowsItRegistered|OwnerRegisteredInEtcd|OwnerReplaced|WorldChannelOwnerGone|ChannelOwnerGoneRound|LazyReassign_Owner|ResolveScene_DeadOwner|Rebalance_NodeGoneOwner|Rebalance_ChannelOnLive|NodeGoneFromMirror|DrainDeadOwner_Registered"`，再 `go test ./internal/logic/ -count=1 -race -run "LeaderCandidacy"`，最后全包 `go test ./internal/logic/ -count=1`。
+  3. 回仓库根：`pwsh -NoProfile -File tools/scripts/tests/scene_manager_leader_candidacy_alerts_contract.tests.ps1`，以及同样读 `scene-manager-alerts.yaml` 的 `scene_ownership_alerts_contract.tests.ps1`、`gate_pick_alerts_contract.tests.ps1`、`redis_player_cluster_contract.tests.ps1`。告警规则没有跑过 `promtool check rules`，有环境就跑。
+  4. 冒烟（main 里的参选接线没有 Go 单测盯着）：两个 scene_manager 副本，断开领导者到 etcd 的网络、保留到 Redis 的，约 15 秒内它的 `scene_manager_is_leader` 变 0、`scene_manager_leader_candidacy_suspended` 变 1，另一个副本的 `is_leader` 变 1；恢复网络后它重新参选。
+  - 首错先看：`owner_replaced.go` 的泛型 `registryRecheck` 与调用点；全包跑时「死属主的频道没被搬走 / 没被收尾」变红，多半是包级镜像 `knownNodes` 被别的用例留了死属主（夹具用 `etcdWithoutNodeForTest` 摆明前提）；`TestFullSync_UnreachableEtcdFailsWithinReadTimeout` 靠 clientv3 v3.5 不加 `WithBlock` 时拨号不阻塞。
+- **复核**：结果目录 README 12-07 的更正已把戊块（本区判死复核，只读）改成复核已写的代码（§11.6～§11.8）。本窗口 12-07 停在这里，不再改代码，可以统一安排。
+- **另一版状态**：Java 版未做，记在 Java 仓 `PARITY.md`「2026-12-04 数据覆写审计 r2 第 5 轮（Java 待做）」一节：第 6 条主会话登记，第 7～9 条本窗口补。
+- **模型**：本条与第 4 批的收尾在 Opus 5.5 上做。AGENTS §10.3 要求分析与写代码用 Fable 5.2 Max，独立复核建议等 12-10 Fable 额度重置后用 Fable 5.2 Max。
+- **备份**：C: 盘共享笔记目录 `local_d31c9002-70c1-474c-ae5c-e7e953446882\` 下 `partition-core-backup-20261205\` 按仓库相对路径存了改动文件的副本，交接说明是同目录的 `partition-core-handover-20261205.md`，本条正文另存为 `PROGRESS-entry-partition-core-followups-20261207.md`。
+- **提交状态**：本窗口未执行 `git commit` / `git push`；今天的四处文档改动在 `main` 工作区，未提交。
+
+## 2026-12-07 Claude：帮会资产指令后台终结的提示补齐——帮战三种指令与帮徽买断没扣成，顺带修帮战当场投递四处、追杀令本金退还被获取封禁拦（未生成、未编译、未运行，待 Gemini；Opus 5.5，建议 12-10 之后用 Fable 5.2 Max 独立复核）
+
+- **任务**：数据覆写审计 r2 第 5 轮跨服务资产窗口（主会话）派出的子窗口。补齐 `guild_asset_op` 在「后台重投循环终结」那条路上的客户端提示：帮战 `WAR_REWARD`、`BOUNTY_PAYOUT`、`BOUNTY_ESCROW` 三种指令原先走「未知种类」（打 ERROR、不推）；帮徽买断后台终结且没扣成时下单人没有提示（12-05 条目「已知边界」与「顺带看到、没有改的」两处，本条收口）。
+- **做法**（逐种口径与没选的做法见 `docs/design/guild-phase2/05-economy.md` §5.30.1；玩家视角与问题清单见 `docs/planning/guild-play-v2-implementation-plan.md` 末节「帮战资产指令终结之后的提示（2026-12-05～07）」）：
+  - 帮战入账全部到账推 `DELIVERY_DONE`，被拒 / 中止 / 放弃 / 只到一部分推新类 `GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED = 20`，只给收款人；本人摘要域只有 `GUILD_ACTIVITY`。
+  - 追杀令托管扣到账推 `WAR_BOUNTY_ACTIVATED`（18），其余推 `WAR_BOUNTY_ESCROW_FAILED`（19），只给发布人；没有摘要域（帮战总览不挂摘要，`landing-recovery-sync-digest.md` §1.3 补登记）。
+  - 帮徽买断后台终结且没扣成只给下单人推 `EMBLEM_UNLOCK_NOT_CHARGED`（17），客户端只提示、不重拉帮会（`fair-monetization-v2-asset-seams.md` §1.6）。
+  - 同步投递标记只给拿着回包的玩家 RPC（领战功宝箱、领灵脉分红、发追杀令）；帮战结算（Kafka 消费）不打标记，当场终结的照常推。
+- **新查出、当场改的**：
+  1. 帮战当场投递带 0 作租约令牌，scene 回「稍后再投」时改期的令牌 CAS 落空，这一行要干等插行租约过期 → 带插行令牌（领取 / 发单用 op_id，结算用 battle_id）。
+  2. 领取回包只要投递不报错就报「已到账」→ `warOrderStatusOf`，只在这一次真终结时报终态。
+  3. 发追杀令回包报发单事务里的「扣款确认中」→ `postedBountyStatus` 回读追杀令。
+  4. 托管只扣到一部分时追杀令永远卡在「扣款确认中」→ 作废（`data.applyCounterparty` 的唯一例外，`fair-monetization-v2-asset-seams.md` §1.7 第 1 条）。
+  5. 帮战结算当场到账的那几笔不推（打了同步标记）→ 见上。
+  6. 追杀令本金退还与赏金同一交易类型，单玩家获取封禁会把发布人自己的本金当获取拦掉 → 新交易类型 `TX_GUILD_BOUNTY_REFUND = 63`（到期退回、撕单退发布人那一半），scene `GUILD_CREDIT` 放行、`GainBlockService::CountsAsGain` 返回 false，与拍卖退回、约战退款、赠礼退款同一口径；scene 每流白名单上限 4 → 5。
+  7. 帮战入账没有全部到账时玩家无从得知（帮战没有「最近结果」页）→ 推送类型 20。
+  8. 帮战窗口关着时 `WAR_UPDATED` 被丢、打开只在没拉过时才拉 → 客户端记「总览已过时」，下次打开重拉；结算按攻守两方各推一次 `WAR_UPDATED`。
+  9. `economy_logic.go` 注释里的函数名 `deliverWarOpUnattended` 不存在 → 改成实际的 `deliverWarOpNow`。
+- **按规则不补的结局**（提示照常给，不是缺陷）：获取封禁期间被拒的帮战奖励与赏金按封禁规则作废；溢出或配置坏导致的被拒 scene 记 ERROR 转人工；离线超过 180 天的未决指令由全局放弃策略收尾。托管与帮徽买断「只扣到一部分」在正常路径上走不到（扣款包只有一种货币，scene 扣款改动前全部预检，扣不成就没有改动、回 RETRY），只可能来自人工终结，终结分支按作废 / 不解锁处理只是防御。
+- **水平扩展**：提示只从终结这一行的 guild 副本发出（`status = PENDING` 的条件更新，一行一个赢家，推送至多一次）；不新增状态、锁或副本间协调；推送走既有 gate 命令通道，摘要写核心 Redis；发追杀令回包多一次按主键读，随 RPC 横向扩展。
+- **文件**：
+  - 协议：`proto/guild/guild.proto`（20；17～19 已随 `680740dda` 入库）、`proto/common/rollback/transaction_log.proto`（63）、`proto/guild/guild_db.proto`（注释）。
+  - C++：`cpp/libs/modules/gain_block/gain_block_service.h`、`cpp/libs/services/scene/player/system/asset_op_system.cpp`、测试 `cpp/tests/currency_test/asset_op_system_test.cpp`（`BountyRefundOfOwnEscrowIgnoresCurrencyGainBlock`）。
+  - Go guild（12-05 部分已随 `680740dda` 入库：`economy_logic.go` 分支、`war_logic.go`、`guild_emblem_logic.go`、`push.go` 摘要域、`data/asset_store.go`）：本条 `economy_logic.go`（`warCreditFinalizedKind`、注释）、`push.go`（`changeKindLabel`）、`data/war_repo.go`（退本金交易类型）；测试 `economy_logic_test.go`（`TestOnAssetFinalizedWarCreditNotDeliveredTellsTheRecipient`、`TestOnAssetFinalizedBountyEscrowTellsOnlyTheIssuer`，`PushKinds` / `SkipsSyncDelivery` 加帮战）、`war_logic_test.go`（`TestDeliverWarOpNowCarriesLeaseTokenAndSyncMarker`、`TestDeliverWarOpNowUndecodableRowStaysPending`、`TestWarOrderStatusOf`）、`sync_digest_test.go`、`guild_emblem_logic_test.go`（`..._NotChargedTellsOnlyTheBuyer`、`..._PartialChargeIsLeftToManualCompensation`）、`guild_manage_logic_test.go`（标签上界到 20）、`data/war_repo_test.go`（`TestPostBountyEscrowFinalizeSettlesTheBounty`，退款按交易类型断言）。
+  - 客户端（`mmorpg-client`，该仓 `.git/index` 12-05 断电清零，未在那里跑 git）：`Assets/Scripts/Game/Guild/GuildClient.cs`、`GuildWarClient.cs`，`Assets/Scripts/UI/Ugui/Guild/GuildUiRoot.cs`、`GuildWarWindow.cs`；EditMode `Assets/Tests/EditMode/Guild/GuildUiTests.cs`、`GuildWarClientAndUiTests.cs`。
+  - 文档：`docs/design/guild-phase2/05-economy.md` §5.30.1、`docs/design/fair-monetization-v2-asset-seams.md` §1.6～§1.7 与 §4、`docs/design/landing-recovery-sync-digest.md` §1.3 与 §3.3 第 6、8 行、`docs/planning/guild-play-v2-implementation-plan.md`（交易类型表、Task 4、批 V 到期退款、末节）、复核说明 `docs/handoff/data-overwrite-audit-r2-round5-20261204/review-brief.md` 乙块。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  1. `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`（`guild.proto` 新增 20、`transaction_log.proto` 新增 63；Go、C++、客户端都引用了新枚举，不生成编译不过），重编 scene 与 guild。
+  2. C++：构建后跑 `asset_op_system_test` 全部用例。
+  3. `go/guild`：`gofmt -l`、`go build ./...`、`go vet ./...`、`go test ./internal/logic/... -count=1`；真库 `go test ./internal/data/... -count=1`（需 `GUILD_TEST_MYSQL_DSN`，Skip 不算通过）。
+  4. 客户端：`tools/gen_proto.ps1`、`tools/gen_messageids.ps1`、`pwsh -File tools/run_localization_extractor.ps1 --apply` 并补三句英文（「帮会徽记买断未成交，灵石未扣除，可重新买断。」→ "Guild emblem purchase did not go through. No Spirit Stones were deducted; you can buy it again."；「追杀令赏金扣款未成功，追杀令已作废。」→ "The bounty escrow could not be collected; the bounty has been voided."；「奖励发放异常，未能全部到账，请联系客服处理。」→ "Reward delivery failed or was incomplete. Please contact customer support."），再跑 `tools/client_compile_check.ps1` 与 EditMode 两个测试类。
+  5. `python tools/scripts/check_log_text_english.py`、`python tools/scripts/gen_docs_index.py`。
+- **已跑的检查**：只有两项 C++ 只读预检，`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 各 13 项 OK；没有生成、编译，没有跑任何单测。
+- **另一版状态**：Java 版未做，记在 Java 仓 `PARITY.md`「2026-12-04 数据覆写审计 r2 第 5 轮（Java 待做）」第 10 条。
+- **模型**：本条在 Opus 5.5 上写。AGENTS §10.3 要求分析与写代码用 Fable 5.2 Max，建议 12-10 Fable 额度重置后用 Fable 5.2 Max 独立复核（复核项已写进上面的复核说明乙块）。
+- **提交状态**：未执行 `git commit` / `git push`；改动都在 `main` 工作区。
+
+## 2026-12-07 Claude：数据覆写审计 r2 第 5 轮加载链（`fresh-eyes-load`）两条观察当场修掉——改派拒绝「没写过落点」改由 scene_manager 按本次执行声明；同节点重新登记在栅栏阶段被拒时取代更早世代的持有（未编译、未运行，待 Gemini；Opus 5.5，建议 12-10 之后用 Fable 5.2 Max 独立复核）
+
+- **范围**：加载链窗口 12-04 交的结果是 0 条发现，但 `excluded` 里有两条「只伤活性、没有改」的观察（共享笔记 `fresh-eyes-load-interim-20261204.md` §4.2、§4.3）。负责人口径「查出的问题现在修，文档里登记成残余也算留到以后」，本窗口把两条都修掉。
+- **观察 B（§4.3）改派拒绝码白名单把 8（Redis）算作「任何落点写之前」**：今天成立；但日后某处若在落点写之后也回 8，scene 读不到 Redis 时会盲踢一条可能已合法改绑到别处的会话，托管改派还会重发。
+  - 做法：`EnterSceneResponse.rejected_before_placement_or_route = 7`，scene_manager 按本次执行路径置位（`placementOrRouteAttempted`：每处落点写与路由 / 重定向推送之前置位，落点 Lua 明确「什么都没改」时恢复）；scene 用 `SmReplyProvesNoPlacementWrite`（声明 ∧ 白名单）判盲踢与托管重发。旧版 scene_manager 不填 → 只会少踢、少重发。
+  - 代码与测试已由负责人随 `680740dda`（12-05：proto、生成物、Go、C++ 主体）与 `921f7e89c`（12-07：`relocate_confirm.h`）提交；本窗口今天补设计文档。
+- **观察 A（§4.2）同节点重新登记资格被拒之后**：SQL 已确认更新世代 N2、栅栏阶段却被拒时，旧实体（N1）的入场资格已不被认、栅栏原件被撤销脚本轮换，交接与释放标记都写不出，成了僵尸实体，直到玩家自己重进。
+  - 做法：本地原件加水位 `supersededThrough`，`Allows` 要求世代高于它；栅栏阶段的两处拒绝在「SQL 确认的正是被拒世代、没有封存」时调 `RetireSupersededHolders` → `PlayerLifecycleSystem::RetireSupersededHolder`：本节点更早世代的实体推进场失败、踢线，按新退出原因 `kAdmissionSuperseded` 退出（强制存盘；算释放原因，A1′ 只消费实体缓存的原 H；合并时不压制；局中也立即退出）。在途的更早载入建不出实体，待入场条目由 `DrainInadmissiblePendingEntry`（原 `DrainSealedPendingEntry` 泛化）排空。
+  - 登记阶段被拒（结果未知）不取代：旧实体仍是本节点唯一已授权的持有者；N2 若其实落了，要 SQL 原件的操作 fail closed，下一次成功入场自愈。
+- **定下的做法（以后同类问题照此判断）**：
+  1. 「拒绝发生在写之前」这类执行路径上的事实由执行方在应答里声明，读方不按错误码反推；默认值落在「可能写过」一侧；声明与静态白名单取与，两道独立防线，任一边错只伤活性。
+  2. 资格被取代的实体立即收尾（与交易封存冻结同一思路），不在无资格的状态里继续跑；结果未知时不取代。
+- **考虑过、没采用的**（理由见设计 §15.5、§16.3）：白名单删掉 8；在底层 Redis 调用封装里一律置位；应答回「写过哪些键」的明细；只信声明、不要白名单；撤销时恢复原栅栏；就地把旧实体升级成新世代；留着等自愈。
+- **改动文件**：
+  - 今天（未提交）：`cpp/libs/services/scene/player/system/` 下 `role_admission_system.h`、`role_admission_system.cpp`、`player_lifecycle.h`、`player_lifecycle.cpp`、`player_exit_intent.h`、`exit_release_mark.h`；`cpp/tests/cross_zone_test/role_admission_test.cpp`（新增 4 条）、`cross_zone_test.cpp`；文档 `docs/design/scene-enter-chain-residuals.md`（§15、§16、v0.5）、`docs/design/cross-zone-scene-travel.md`（盲踢判据、释放原因）、`docs/design/player-connection-lost-hold.md`（托管重发判据）、`docs/design/account-role-authority.md`（末节）、`docs/handoff/data-overwrite-audit-r2-round5-20261204/fresh-eyes-load.json`（两条排除项改写为已修）、本条；Java 仓 `PARITY.md`「2026-12-04 数据覆写审计 r2 第 5 轮」第 11、12 条。
+  - 同一批 C++ 文件里有别的窗口的未提交改动（原件回收 `IsSettled`、`CloseOrAck` 带原件等），本窗口只做定点替换，没有覆盖。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  1. `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`（观察 B 的生成物已入库，重跑确认没有漂移；观察 A 不改协议）。
+  2. 编译 scene 节点与 `cross_zone_test`（含 `role_admission_test.cpp`），先跑 `--gtest_filter=RoleAdmissionTest.*:ExitReleaseDecision.*:ExitPersistCause.*:RelocateConfirm*`，再跑全量 `cross_zone_test`。
+  3. `cd go/scene_manager && go test -count=1 ./internal/logic/ -run EnterSceneAttestation`，再跑 `./internal/logic/...` 全量。
+  - 首错先看：`role_admission_test.cpp` 夹具的 `retireSuperseded` 注入（`retired`）与 `ReadmissionRejectedAfterSqlConfirm*` 两条里时钟推进与 `fenceReads` 回调的先后；`ExitReleaseDecision.WritesForEveryReleaseCause` 红先看 `exit_release_mark::IsReleaseCause`。
+- **已跑的检查**：两项 C++ 只读预检 `test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 各 13 项 OK；没有生成、编译，没有跑任何单测。
+- **客户端**：不受影响。字段 7 是 scene_manager 内部协议，客户端不可见；被取代的玩家只收到既有的 `kEnterSceneFailed` 提示与踢线。
+- **另一版状态**：Java 版未做，记在 Java 仓 `PARITY.md` 第 11、12 条（先核对 Java 有没有同一族）。
+- **模型**：本条在 Opus 5.5 上写。AGENTS §10.3 要求分析与写代码用 Fable 5.2 Max，建议 12-10 Fable 额度重置后用 Fable 5.2 Max 独立复核（重点：`RetireSupersededHolders` 的生效条件、`kAdmissionSuperseded` 作为释放原因的 A1′ 论证、`DrainInadmissiblePendingEntry` 的两个分支）。
+- **提交状态**：未执行 `git commit` / `git push`；改动都在 `main` 工作区。
+
+## 2026-12-07 Claude：生产 TiDB 档的存档库数锁死为 64，「某个库压力大怎么拆」的结论写进设计（契约测试未运行，待 Gemini；Opus 5.5，建议 12-10 之后用 Fable 5.2 Max 独立复核）
+
+- **起因**：负责人问「某个库压力大了怎么拆」。对照源码的结论：TiDB 上不做单个逻辑库的在线拆分（10-31、11-05 两次定的），扩容靠加节点和整库搬集群；前提是存档库数 K 在上线前定够。核对时发现 prod 只锁了目录片数 64，存档库数在 prod 的 TiDB 档给 1 也能部署。
+- **改动**：
+  - `tools/scripts/k8s_deploy.ps1`：`Resolve-PlayerStoreShards` 加参数 `-Backend`（缺省取 `$DatabaseBackend`）。prod 且不是 mysql 档时 K 必须恰好是 64，否则在任何清单之前拒绝；档位不是 mysql 的一律按 TiDB 判（fail-closed）。参数说明和「缺 K」的报错文案同步改。MySQL 档不锁，按连接总账取小 K。
+  - `tools/scripts/tests/logical_db_deploy_contract.tests.ps1`：纯函数补四种情况——prod+tidb 给 4 拒绝、档位为空按 TiDB 判、prod+mysql 给 4 放行、staging+tidb 给 4 放行；DryRun 补一条 prod（缺省 tidb）给 4，要求在任何清单之前拒绝，核写路径确实把档位带进了判定。
+- **文档**：
+  - `docs/design/horizontal-scale-logical-db.md`：新增 §8.4「单个库压力大时按层处理」，写明各层怎么处理、为什么不做单库在线拆分、MySQL 档怎么选 K、闸门写上限还缺压测数据；§1 表里存档库那一行去掉过期的「未落码」，注明 `zone_<n>_db` 已退役。
+  - `docs/design/player-data-tidb-scaling-plan.md` §7.2：决定 1 补上 prod TiDB 强制 64 和 MySQL 档的口径；A17b 第 1 条补一句。
+  - `docs/design/db-write-fencing-mysql.md`「2026-11-10 写事务闸门的开销与热点」第 3 条：改掉过期的「玩家档每 zone 一个库（`NewPlayerStorageId`）」，换成现在的口径。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  1. `pwsh -NoProfile -File tools/scripts/tests/logical_db_deploy_contract.tests.ps1`
+  2. 同样会给 `-PlayerStoreShards` 的另两套契约测试照跑一遍，确认没被带坏：`pwsh -NoProfile -File tools/scripts/tests/k8s_deploy_contract.tests.ps1`、`pwsh -NoProfile -File tools/scripts/tests/k8s_client_entry_contract.tests.ps1`。
+  - 首错先看：新的 DryRun 用例如果报的不是 `prod on TiDB must use -PlayerStoreShards 64 (got 4)`，说明有别的闸排在存档库数判定之前，把输出原样交回。
+- **已跑的检查**：没有。PowerShell 契约测试一条都没跑。
+- **另一版状态**：Java 版待做，记在 Java 仓 `PARITY.md`「2026-12-07 生产 TiDB 档的存档库数只能是 64」。核对时发现 Java 的 `RegionalSaveDbRouter` 只有单测引用，没接进存盘主链路，和 PARITY 里「已有等价」「完整收口」的说法不符，同一条里已请 Java 侧核对。
+- **还缺数据的一项**：单个逻辑库写者闸门（`writer_slot` 单 Region）的写上限。这要靠闸门设计稿里排好的压测（按 AGENTS §6 交 Gemini 跑），代码里给不出。它决定流水库这类只有一个闸门的业务库要不要提前拆。
+- **模型**：本条在 Opus 5.5 上写。AGENTS §10.3 要求分析与写代码用 Fable 5.2 Max，建议 12-10 之后用 Fable 5.2 Max 独立复核（重点：档位按 fail-closed 判定、MySQL 档不锁的取舍）。
+- **提交状态**：未执行 `git commit` / `git push`；改动都在 `main` 工作区。
+
+## 2026-12-07 好友赠礼：退款改由收件箱事务发件箱产出、赠礼不挡注销（r5-asset 支线会话）
+
+- 背景：12-05 的赠礼恰好一次改造（`680740dda`）把受赠方「已拥有 / 授予不了」的退回记在受赠方存档、由受赠方载入时投。12-07 查出两处与注销冲突：好友连着送礼能把别人的注销无限卡住（`RolePending` 把赠礼条目算挂起，赠礼域又不许运维作废）；受赠方注销时存档整份删除，欠送礼方的退款跟着没了。分析、取舍、恰好一次论证与没选的做法写在 `docs/design/fair-monetization-v2-asset-seams.md` §2.3 第 4 条、§2.3「水平扩展」、§2.4、§2.5 第 2 条。
+- 改动（未生成、未编译、未运行）：
+  - Go `player_inbox`：新表 `player_inbox_gift_refund`（事务发件箱，按送礼方分片）；Ack 把赠礼到账终结成 REJECTED / VOIDED 时同一事务记退款（SETTLED_UNKNOWN 不退）；维护领导者上的退款循环 `player_inbox.gift_refund_relay` 投进送礼方收件箱（生产方 `INBOX_GIFT_REFUND = 4`，请求号 = 礼单号，幂等，退避 2s→5min 不限次数）；`RolePending` 删角时不看赠礼域与欠他的退款，过户时另看欠他的退款行；删角收尾在墓碑之后作废赠礼域未终结条目并记退款（终结者 `ROLE_REMOVAL = 3`）；指标 `gift_refund_relay_total{result}`。
+  - C++ scene：入账执行器遇到已拥有 / 授予不了只回 `kRejected{tip}`、存档不动；删掉受赠方待退回、退回投递注入点与待退回上限；`CosmeticGiftExactlyOnceTest` 改成 14 个。两项只读预检 `test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 都通过。
+  - proto：`PlayerProfileComp` 字段 25 退役（`reserved 25` 与字段名），删 `CosmeticGiftPendingRefund`、`CosmeticGiftRefundReason`；收件箱 proto 加生产方 4、终结者 3、发件行消息。项目没上线、数据可清空，赠礼投递也从没接线，不做数据迁移。
+- 同期另一位写入者改了 `player_appearance.h`、`appearance_rules.h`、`player_comp.proto` 与 `ApplyCosmeticGiftCredit`（会话记录里没找到是谁），本会话逐处核对，与设计一致，保留。
+- Gemini 要做（按顺序）：
+  1. `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`；`proto/persist_schema_gen.txt` 应多出 `retired=PlayerProfileComp#25`。
+  2. Go：在 `go/player_inbox` 跑 `go vet ./...` 与 `go test ./...`；再带 `PLAYER_INBOX_TEST_MYSQL_DSN`、`PLAYER_INBOX_REQUIRE_MYSQL_TESTS=1` 跑 `go test -tags integration ./internal/inbox/...`。
+  3. 建表：`player_inbox -migrate`（新表 `player_inbox_gift_refund`）。
+  4. C++：编译 scene 与 `bag_test`，跑 `--gtest_filter=CosmeticGiftExactlyOnceTest.*`。
+  5. 客户端：`player_comp.proto` 客户端可见，在 `mmorpg-client` 跑 `tools/gen_proto.ps1`、`tools/gen_messageids.ps1`、`tools/client_compile_check.ps1`（那个仓库的 `.git/index` 12-05 断电清零，不要在里面跑 git）。
+  6. 接线时 `PlayerInbox.EnqueueTypes` 要含 `COSMETIC_GIFT_CREDIT` 与 `COSMETIC_GIFT_REFUND`；告警见 `docs/ops/player-inbox-runbook.md`。
+- Java 版：TODO，记 `PARITY.md`（本会话没改 Java 仓）。
+- 模型：分析与代码在 Opus 5.5 上完成，不是 AGENTS §10.3 要求的最高档；建议另开 Fable 5.2 Max 独立复核（重点：`giftRefundOwedTx` 的触发面、换签发时刻的恰好一次论证、删角收尾的先后、`RolePending` 的过户 / 删角分支）。
+- 一并查出、另开窗口当天修：Battle 结算会卡住注销。离线玩家的结算只认 APPLIED，匹配票停在 state 3，Battle 条目运维作废不了，客服注销的预检永远过不去。口径与赠礼一致：删角不等「只等结算执行」的票与条目，收尾时两边各自终结；进度见那个窗口的条目。
+- 告警：`deploy/k8s/player-inbox-alerts.yaml` 加 `PlayerInboxGiftRefundConflict`（critical）、`PlayerInboxGiftRefundRejected`（warning），处置写进 `docs/ops/player-inbox-runbook.md`「好友赠礼退款」；`TestAlertRulesReferenceRegisteredMetrics` 会核对指标名。
+- 本机：`~/.gitconfig` 第 5 行坏了，只读 git 要带 `GIT_CONFIG_GLOBAL=/dev/null`。12-07 01:53 F: 盘第四次掉线，本会话最后一次写 F: 在 01:49:51。02:18 重启后核对：我的文件都在，内容完整，没有全零；掉线时从缓存复制出的 6 个副本与 F: 逐字节一致。主会话 fsck 本仓 `git fsck --full` 无错、零字节扫描 0 处问题。文档在 C: 起草，确认之后才写回。
+
+## 2026-12-07 Claude：帮战灵脉易主 / 追杀令结案 / 单次反杀播报接通，顺带修解散与破旗占灵脉的竞态（未生成、未编译、未运行，待 Gemini；Opus 5.5，建议 12-10 之后用 Fable 5.2 Max 独立复核）
+
+- 背景：协议里早有 `LEYLINE_CAPTURED = 2`、`BOUNTY_RESOLVED = 4`，客户端也有横幅文案，服务端从来没发过。需求、查到的 8 个问题、收件人与字段、判据与幂等、解散竞态修法、水平扩展、没选的做法与执行步骤写在 `docs/planning/guild-play-v2-implementation-plan.md`「灵脉易主与追杀令播报（2026-12-07）」；策划文档 `docs/planning/guild-play-v2.md` 的旗势规则与 §4 追杀令处加了播报口径旁注。
+- 服务端（Go guild，全部在 `main` 工作区）：
+  - 协议 `proto/guild/guild.proto`（客户端可见）：新种类 `LEYLINE_RETURNED_UNOWNED = 9`（破旗却占不了）、`BOUNTY_COUNTER_KILL = 10`（单次反杀，策划 §4「全帮播报」原先没做），`GuildWarAlertS2C` 新字段 `bounty_status = 17`、`counter_kills = 18`、`counter_kill_tear = 19`；`TORN_BY_TARGET` 注释改为指向配表撕单数。
+  - 结算提交后按这一次提交写回的结果播：灵脉看锁内复核过的 `BannerDelta`，追杀令看第 7 步写回的去向（`SettleWarBattleOutput.BountyResolution / BountyIssuerGuildID`）。`guild_war_battle` 主键保证同一局至多播一次；只由提交成功的副本发出，副本间不需要协调。收件：灵脉推攻方帮与原占领帮，追杀令推发单帮与本局攻守两帮。
+  - 顺带修：①解散释放灵脉原在提交之后另跑、错误被丢弃，且与结算破旗有竞态（灵脉可能永远插着已解散帮的旗）→ 释放灵脉与删守旗快照挪进解散事务（锁序 13、14），删 `CleanupGuildWarOnDisband`；结算破旗时第 1 步锁攻方帮会行复核，攻方帮已解散则破旗回归无主（`ApplyBannerImpact` 新参数 `attackerGuildGone`，算旗势前读 `GuildRowExists`）。②发追杀令回包的撕单数写死默认值 → 改取配表（`war.CounterKillTearOf`）。
+  - 单测：不连库 `internal/logic/war_alert_test.go`（新文件）、`internal/war/rules_test.go`；连库 `internal/data/war_repo_test.go`（四处新断言、两条新用例）。
+- 客户端（`mmorpg-client`，没跑 git）：快照带三个新字段；种类 9、10 与结案两种结局的文案（四句新中文，待提取导表、补英文）；横幅改有界队列（一条展示 + 至多 4 条排队，后到的不再顶掉前一条，换角色清空）；局面类播报（种类 2、9、4、10、5～8）与 `WAR_UPDATED` 同样处理，标记总览过时并按需重拉——`WAR_UPDATED` 只发给参战人，没参战的帮众原先看到易主横幅、帮战页却还是旧主人，宿敌战书在目标帮缓存的总览里也看不到。EditMode：既有「新的顶掉旧的」断言改为排队，新增三条用例。
+- Gemini 要做：按该节第 9 步（`proto-gen-run`；`go/guild` 的 gofmt / build / vet / test 与带 `GUILD_TEST_MYSQL_DSN` 的 data 包；客户端 `gen_proto.ps1`、`gen_messageids.ps1`、`run_localization_extractor.ps1 -Apply` 与四句英文、`client_compile_check.ps1`、EditMode `GuildWarClientAndUiTests`；`check_log_text_english.py`）。
+- 另一版状态：Java 版待做，记在 Java 仓 `PARITY.md`「2026-12-07 帮战播报与解散竞态」。
+- 没改的：策划奖励表与代码的数值有出入（例如破旗首功帮会资金策划写 800、代码是 1500），属于经济数值，另提了独立任务核对，本条不动数值。
+- 本机：01:56 前后 F: 盘又掉线一次（Ntfs 50，`Get-Disk` 少盘），掉线时从缓存复制的三份副本读回全零；重启后逐份核对，按补丁补回丢失的改动，新单测从 C: 备份放回。备份与补丁在主会话共享笔记目录 `backup-20261207-war-alerts/`。`~/.gitconfig` 第 5 行坏了，只读 git 要带 `GIT_CONFIG_GLOBAL=/dev/null`，没修。
+- 模型：本条在 Opus 5.5 上写，不是 AGENTS §10.3 要求的 Fable 5.2 Max；建议 12-10 之后用 Fable 5.2 Max 独立复核（重点：结算第 1 步攻方帮会行复核与解散事务的锁序、播报判据只取提交结果）。
+- 提交状态：未执行 `git commit` / `git push`；改动都在 `main` 工作区。
+
+## 2026-12-07 Claude：数据覆写审计 r2 第 5 轮 `partition-core`（分区推演）后段——按独立复核改懒改派复核次数与迁移计数、选主竞选结局不明与被叫停时放锁、login 锁同类问题与登录账号锁释放；按片分工与双人同帧两条尾巴核完（未编译、未运行，待 Gemini；Opus 5.5，建议 12-10 之后用 Fable 5.2 Max 独立复核）
+
+- **范围**：接同日「`partition-core`（分区推演）一路的后续三批」条。独立复核结果 `docs/handoff/data-overwrite-audit-r2-round5-20261204/review-own-zone.json`（戊块）：原发现成立，必修 0、建议 2、提示 1。负责人在本窗口重申「查出的问题现在修、不等以后」，三条都改了，同一类问题在 login 里也一并修了。这一次动了共用的 `go/shared/leader`（12-05 那批没动它）。
+- **复核建议 1（懒改派的复核次数）**：`lazyReassignStaleWorldChannel` 原来对每个陈旧频道各问一次 etcd，etcd 慢时一次进场请求的等待按陈旧频道数累加（每次至多 500ms）。改成调用方每个请求建一份 `channelOwnerGoneRound`，同一属主「没放行」只问一次；「不在册」照旧每次动手各读各的。代码 `go/scene_manager/internal/logic/world_init.go`（`SelectOrRecoverWorldChannel`、`reserveWorldChannelForEnter` 两处）、`world_channel_owner_gone.go`；单测 `TestLazyReassign_OneRequestAsksEtcdOncePerOwner`。设计 `cross-zone-scene-travel.md` §11.6 把一次 EnterScene 里的复核次数按路径列全，§11.7 补了路径 3、4 的写法。
+- **复核建议 2（迁移计数）**：rebalance 里被 etcd 复核挡下的 `node_gone` 迁移原来计 `failed`。有意不动被记成失败，会把人引去查目标节点。改计 `scene_manager_rebalance_migrations_total{outcome="withheld"}`，`SceneManagerRebalanceFailureRate` 的分子分母都不含它；outcome 取值收成 `metrics` 常量（`node_drain.go` 同改）。设计 §11.7「观测」。
+- **复核提示 3（竞选途中被叫停时放锁）与同批查出的竞态**：
+  - `go/shared/leader` 的 `Run` 在竞选结局不明时原来按「没当选」直接返回。结局不明指 SETNX 报错（包括取消恰好落在 SETNX 在途），或回「已存在」之后的属主核对报错。写进去的值没人续也没人删，锁空占到 TTL（缺省 30 秒），这段时间没有领导者。
+  - 改成先按属主校验放掉这次的值，释放走独立 2 秒期限。与 guild `releaseRankLock`、scene_manager `acquireWorldInitLock` 同一做法，也与 redsync 获取失败后的清理相同。
+  - 另查出 `Stop` 落在竞选途中、这次又拿到锁时仍会上任。改成领导者上下文的登记与查 `stopped` 在同一把锁里，看到已停就放锁退出。
+  - 设计在 §11.8「竞选途中被叫停时放锁」。残余第 3 条写明：放锁可能扑空，最多空一个 TTL，只伤活性。
+- **login 同类问题**：
+  - `pkg/locker` 的 `TryLock`（玩家锁、账号锁、建角锁与排队出队的选主都用它）同样在 SETNX 结局不明或属主核对报错时不清理。改为按属主放掉本次的值，独立 1 秒期限。
+  - 登录的账号锁原来拿请求 ctx 释放。请求取消（客户端断开、网关超时）后放不掉，同账号下一次登录要等锁过期。改用脱离请求 ctx 的 1 秒预算，与建角锁共用一个常量。
+  - 常量 `createLockReleaseTimeout` 改名 `accountLockReleaseTimeout`：原名只说建角，名实不符。
+  - 设计在 `infra-reconnect-overview.md` §4.1 R8 的 12-07 补记，以及 `new-player-first-enter-no-cold-read.md` 账号锁一行。
+- **尾巴**（结果原件 `partition-core.json` 已更新：发现 1、排除 35、未读 6）：
+  1. 原未读第 2 条「双人同帧转移只落一边」：两名玩家之间的交换按 r2 第 4 轮定案走 trade 托管合同。当时这类路径就是 r2-craft#1（悬赏求书改走 trade 求购单），已修，在去重清单里，不是新问题。没有再逐个 handler 搜 scene 里别的双人改动。
+  2. 原未读第 6 条「按片分工其余各类」：
+     - 逐项核了提交点：match 的整队维护四态、闲置队伍到期、投榜与换季、终局发件箱、ready 票释放，trade 收据 ACK，shared/assetop 的重投、终态清理与自动放弃。
+     - 成员表分裂时两个副本同时处理同一行都无害：有行锁、版本或状态条件、租约 CAS、令牌，下游按 battle_id、(player, battle) 或 seq 去重。
+     - 时钟不同步：match 的租约取库时钟。资产指令的租约与自动放弃取各副本墙钟，偏差超过租约只会重复投同一 seq。自动放弃 1 小时的安全间隔由三道兜住：启动时钟核对（与 K8s API server 差 30 秒拒启）、运行中 1 秒告警、scene 验签 ±5 分钟窗口。
+     - 没有要改的。
+  3. 其余尾巴提成三张任务卡：C++ 交接与释放粘合；Go 认领、发号与写者名册；连接与会话层。提卡时已有 6 个会话在跑、新开受限，等负责人启动。结果写 `partition-core-tail-*.json`，由本窗口并回。
+- **定下的做法（以后同类问题照此判断）**：
+  1. 分布式锁的获取结局不明，一律按「可能已写入」处理。结局不明包括命令报错、取消落在在途、应答丢失、属主核对报错。值是本次独有的，按属主校验放掉，释放用脱离请求的独立短期限；不放就要空占到 TTL。
+  2. 释放、回滚这类收尾动作不跟请求 ctx 走：请求被取消，正是最需要收尾的时候。
+  3. 「有意不动」与「失败」分开计数。失败率告警的分母不含有意不动；有意不动另有自己的告警（`SceneManagerRegistryViewStale`、`SceneManagerRegistryRecheckFailing`）。
+  4. 按片分工只省重复劳动，正确性落在提交点的行锁、版本条件或租约上。依赖墙钟的安全间隔，要远大于集群已强制的时钟偏差上限。
+  5. 没有采用三种做法，理由见 §11.8：
+     - 下一次竞选沿用上一次的值：本任期的自我降级从这次 SETNX 的发出时刻起算，认领旧值会让本地截止晚于服务端过期。
+     - 不清理、等 TTL：滚动更新和收回参选都可能撞上。
+     - 竞选改用不自动重发的句柄：治不了取消落在在途。
+- **改动文件**（都在 `main` 工作区，未提交）：
+  - `go/shared/leader/leader.go`、`leader_test.go`。
+  - `go/scene_manager/internal/logic/` 下 `world_init.go`、`world_rebalance.go`、`node_drain.go`、`world_channel_owner_gone.go`、`world_channel_owner_gone_test.go`、`world_channel_reserve_before_move_test.go`、`read_unknown_fail_closed_test.go`；`go/scene_manager/internal/metrics/metrics.go`；`deploy/k8s/scene-manager-alerts.yaml`。
+  - `go/login/internal/logic/pkg/locker/` 下 `player_locker.go`、`player_locker_replay_test.go`；`go/login/internal/logic/clientplayerlogin/` 下 `loginlogic.go`、`createplayerlogic.go`、`login_error_semantics_test.go`。
+  - `docs/design/cross-zone-scene-travel.md`（§11.6～§11.8）、`infra-reconnect-overview.md`、`new-player-first-enter-no-cold-read.md`；`docs/handoff/data-overwrite-audit-r2-round5-20261204/partition-core.json`；本条。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  1. `cd go/shared && go test ./leader/ -count=1 -race`。新用例三条：`TestCampaignWithUnknownOutcomeReleasesItsValueOnExit`、`TestCampaignWithUnknownOutcomeReleasesItsValueBeforeRetrying`、`TestStopDuringCampaignDoesNotServeAndReleasesTheLock`。
+  2. `cd go/scene_manager`，依次跑：
+     - `go build ./...`、`go vet ./internal/logic/ ./internal/metrics/`；
+     - `go test ./internal/logic/ -count=1 -run "LazyReassign_OneRequestAsksEtcdOncePerOwner|Rebalance_NodeGoneOwnerRegistered|WorldChannelOwnerGone|ChannelOwnerGoneRound|LazyReassignStaleWorldChannel_RechecksOwnerBeforeWrite|ReserveBeforeMove"`；
+     - 全包 `go test ./internal/logic/ -count=1`。
+  3. `cd go/login`：`go test ./internal/logic/pkg/locker/ -count=1 -race`，再跑 `go test ./internal/logic/clientplayerlogin/ -count=1`（新用例 `TestLoginReleasesTheAccountLockAfterTheRequestIsCanceled`）。
+  4. 用 `shared/leader` 的 `go/guild`、`go/trade`、`go/player_inbox`、`go/player_locator` 各跑 `go build ./...`。
+  5. 回仓库根跑 `pwsh -NoProfile -File tools/scripts/tests/scene_manager_leader_candidacy_alerts_contract.tests.ps1`。有环境的话，再跑 `promtool check rules deploy/k8s/scene-manager-alerts.yaml`。
+  - 首错先看两处：`leader_test.go` 的替身存储 `lostReplySetNX` / `onSetNX` 两个开关；login 两份测试里的 go-redis 钩子（`lostReplySetNXHook`、`failGetHook`、`cancelOnFirstCommandHook`）是否跳过了握手命令。
+- **F: 盘**：01:53 承载 F: 的盘又掉线一次（disk 51 / Ntfs 50，`Get-Disk` 少盘）。本窗口当时停写 F:，在 C: 盘副本上接着做。02:18 重启后，等主会话核完再逐文件比对：F: 仍等于基底副本才整份写回，否则合并；写回后按字节核对过。
+- **另一版状态**：Java 版未做，登记在 Java 仓 `PARITY.md`「2026-12-04 数据覆写审计 r2 第 5 轮（Java 待做）」第 13 条。
+- **模型**：在 Opus 5.5 上做。AGENTS §10.3 要求分析与写代码用 Fable 5.2 Max；负责人说明本周 Fable 额度已用完（12-10 重置），建议重置后用 Fable 5.2 Max 独立复核。
+- **备份**：C: 盘共享笔记目录 `local_d31c9002-70c1-474c-ae5c-e7e953446882\partition-core-backup-20261205\` 下，按仓库相对路径存了改动文件的副本；本条正文另存为同目录的 `PROGRESS-entry-partition-core-late-20261207.md`。
+- **提交状态**：本窗口未执行 `git commit` / `git push`。
+
+## 2026-12-07 Claude：数据覆写审计 r2 第 5 轮独立复核汇总——复核的 7 条都成立、必修 8 处改完、复核时又查出 r2-mall#4（medium，已修）；F: 第四次掉线后统一核对无损坏（本条只改文档；各复核窗口的代码未生成、未编译、未运行，待 Gemini；Opus 5.5 Max，负责人决定）
+
+- **范围**：把第 5 轮四份独立复核结果（`docs/handoff/data-overwrite-audit-r2-round5-20261204/` 的 `review-trade-mall.json`、`review-guild-match.json`、`review-appearance.json`、`review-own-zone.json`）汇总进文档。改了 r2 文档 `docs/design/data-overwrite-rollback-audit-r2-20261019.md`（§1 的编号总数与「仍开着（2026-12-07）」、§3.13 表加 r2-mall#4 与「独立复核（2026-12-07）」、§5.0 第 5 轮各行与 r2-mall#4 行）、结果目录 `README.md` §4、`dsweep-round6-args.json`（追加 r2-mall#4，142 条）、r2 剩余单（顶部与 §6 开头的 12-07 状态）、新电脑交接单状态行；Java 仓 `PARITY.md` 第 5 轮一节加第 14 条。代码是各复核窗口改的，清单在各结果文件的 `changes_made`。
+- **结论**：复核了 7 条（r2-gift#1 在另一个窗口改造，没进这轮），都成立，级别都同意。必修 8 处都改完：甲 6（含 r2-mall#4）、乙 1、丁 1（存盘链窗口改，复核窗口核过）、戊 0。复核时新查出 r2-mall#4（medium）：撤销又被撤回之后补发被拒、或受理时买家已换主的官方订单没有系统出口，甲块复核窗口已修（`jubaozhai-market.md` §15.7.4）。r2 编号总数 81。
+- **顺带查出（不属数据覆盖）**：非测试的 Go 文件里约 256 个、1900 多处错误值文案是中文（12-07 计数）。按 AGENTS §2 定为改英文，另提了任务卡，等负责人启动。
+- **F: 第四次掉线**：12-07 01:53:43 掉线，02:18 重启恢复。主会话 02:36 起统一核对：服务端三个仓 `git fsck --full` 无错；改动文件（服务端 328 个、客户端 4642 个）没有 0 字节、全零或 NUL。各窗口逐个比对后才写回；遇到重启后被别的窗口改过的文件都做了合并，没有整份覆盖。
+- **还开着**：① 后段新代码的第二人复核（六组，清单在 r2 文档 §3.13 末），各窗口都建议 12-10 Fable 额度重置后用 Fable 5.2 Max 做；② 第 6 轮查找；③ Gemini 验证，命令在 2026-12-04 以来的各条与四份复核结果的 `for_gemini`；④ 两个支线窗口还在改（存盘直连 §9 第 8、9 条残余；Battle 结算卡住注销）。
+- **另一版状态**：Java 版待做，记在 Java 仓 `PARITY.md` 第 5 轮一节第 14 条。
+- **模型**：复核窗口与本条汇总都在 Opus 5.5 上做（本周 Fable 额度用完，负责人决定），不是 AGENTS §10.3 要求的最高档。
+- **提交状态**：本会话没有执行 `git commit` / `git push`。
+
+## 2026-12-07 Claude：存盘直提 §9 第 8、9 条残余逐款处理——载入放弃时释放写权、无状态的空行释放围住旧持有者、认领被拒用新代次再认领、资产通道挡住可能已释放的写权行、`PreloadPool` 定 512（未编译、未运行，待 Gemini；Opus 5.5，建议 12-10 之后用 Fable 5.2 Max 独立复核）
+
+- **来由**：会话 local_72b89995（独立复核认领存盘序号下限两轮改动）派发。`docs/design/player-save-direct-commit.md` §9 第 8 条和第 9 条后三款还登记为「接受的残余」。负责人口径：查出的问题现在修、不留残余；按最标准的做法定，不等压测；修不了的在设计稿写明原因；Java 留 TODO。
+- **逐款结论**（全文见设计稿 §9 第 8、9 条，判定表见 §4）：
+  - 第 8 条第一款，载入放弃后写权行停在本实例：**已修**。`ForgetPlayerStoreIfNotHeld` 先发一笔不带数据行的释放（`PlayerStoreClient::ReleaseUnusedClaim`，走有状态的存盘路径），没有可释放的才 `Forget`。顺带，`Start` 发号后序号不低于已确认提交的 + 1。
+  - 第二款，凭证回 `UNCLAIMED` 后写权行停在旧持有者：**已修**。go/db `Save` 对「代次比写权行新、持有者不是请求方」的无状态空行释放（会话结束凭证发的：不带落点、数据行和审计记录）围住并释放：代次抬到请求的、持有者清空、`released=1`、序号取大，回 `COMMITTED`。`decideSave` 不变，只围这种无状态的释放；有状态的释放（不带数据行的也算，如上一款那笔）和带数据行的存盘照旧回 `UNCLAIMED`。
+  - 第三款，Redis 回退且时钟落后：**保留**，理由复核成立。原文「时钟追上之后自己恢复」不准，改成实际的恢复路径，写明告警和不采纳的三种做法。
+  - 第四款，旧 scene 读新世代行：11-12 已修，移出残余。
+  - 第五款，1205/1213 之后隔离连接：文档与代码不符。代码 10-30 起不隔离，按代码改文档。
+  - 第六款（新列出），交接源在册、交接目标在认领之前死掉：**这一轮不修**。§5.5 和 `dead_holder_release.go` 原先也把它归在第 8 条。放开它要改判死释放「H 在册就不动」这条安全约束，修法方向（沿用无资格撤销的 120 秒宽限）写在第六款，另提了任务。只影响活性，不丢不复制。
+  - 第 9 条第二款，旧 E 的认领被拒：**已修**。`RunClaimAttempt` 收到 `STALE_OWNER` / `NOT_HOLDER`，路由又给了严格更大的代次时，立刻再认领。
+  - 第三款，自动放弃的多重故障窗口：**已修**。资产通道第 5 步：写权行可能是本实例写下的 `released=1`（`MayBeMarkedReleased`）时，回 `RETRY`（`kAssetPlayerNotHere`），同时请求一笔存盘清掉 `released`。证明写在设计稿。
+  - 第四款，login 入场链占 `PreloadPool`：**按标准定**。它是并发准入，不是缺陷。`Size` 按 Little 定律定 512：峰值 2,500 个新号/s × 100 ms = 250，留一倍余量。两份配置与代码缺省一致；改掉两处「池满回 `kLoginInProgress`」的错注释。
+- **改动文件**（都在 `main` 工作区，未提交；改前逐个数过零字节、备份到 C:，改后逐文件比对）：
+  - C++：`cpp/libs/services/scene/player/system/` 下 `player_store_client.h/.cpp`、`player_lifecycle.h/.cpp`、`asset_op_system.h/.cpp`、`player_mutability.h`；测试 `cpp/tests/bag_test/player_store_client_test.cpp`、`cpp/tests/currency_test/asset_op_system_test.cpp`、`cpp/tests/cross_zone_test/cross_zone_test.cpp`。
+  - go/db：`go/db/internal/playerstore/` 下 `store.go`、`decide.go`（只加注释）、`store_test.go`、`store_integration_test.go`。
+  - login：`go/login/etc/login.yaml`、`deploy/login-stack.linux/login.yaml`、`go/login/internal/config/config.go`、`go/login/internal/svc/servicecontext.go`。
+  - 只改注释：`go/shared/assetop/abandon.go`、`go/scene_manager/internal/logic/dead_holder_release.go`、`go/scene_manager/internal/metrics/metrics.go`。
+  - 文档：`docs/design/player-save-direct-commit.md`（状态行、§4、§5.4、§5.5、§9 第 8 和第 9 条、§10）、`docs/design/capacity-model-hok-scale.md` §4.4、`docs/design/new-player-first-enter-no-cold-read.md`（两处池容量注记）；本条。
+- **新增单测**：
+  - `PlayerStoreClientTest`：`UnusedClaimIsReleasedWithoutDataRows`、`UnusedClaimIsNotReleasedWhenThereIsNothingToRelease`、`SaveSeqStaysAboveTheCommittedSeqWhenTheGeneratorLags`、`RefusedClaimIsRetriedAtOnceWithTheNewerRoutedEpoch`、`RefusedClaimWithoutANewerRoutedEpochIsReported`、`MayBeMarkedReleasedHoldsUntilALaterSaveCommits`。
+  - `AssetOpSystemTest.MaybeReleasedStoreRowRetriesAndRequestsAClearingSave`。
+  - `PlayerStoreDirectEcs`：原 `ClaimedButRefusedEntryForgetsTheSeed` 改为 `ClaimedButRefusedEntryReleasesThenForgetsTheSeed`（行为变了：先发释放，落定后才回收）。
+  - go/db：`TestSave_DetachedReleaseWithANewerEpochFencesAndReleases`、`TestSave_OnlyADetachedReleaseFencesAnUnclaimedRow`；集成测试 `TestIT_DetachedReleaseFencesAnUnclaimedRow`。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  1. 不改 proto，不用跑 `proto-gen-run`，也不用同步客户端。
+  2. `cd go/db`：`go build ./...`、`go vet ./internal/playerstore/`、`go test ./internal/playerstore/ -count=1`。有 TiDB 时再跑 `go test -tags=integration ./internal/playerstore/ -count=1 -run "TestIT_DetachedReleaseFencesAnUnclaimedRow|TestIT_ReleaseIsNotTerminal"`（`GODB_MYSQL_ITEST_DSN`）。
+  3. `cd go/login`：`go build ./...`、`go test ./... -count=1`。
+  4. `cd go/shared`：`go build ./assetop/`；`cd go/scene_manager`：`go build ./...`（这两处只改了注释）。
+  5. 编 scene 与 `bag_test`、`currency_test`、`cross_zone_test`，先跑 `PlayerStoreClientTest.*`、`AssetOpSystemTest.*`、`PlayerStoreDirectEcs.*`、`RoleAdmissionTest.*`，再全量跑这三个测试程序。
+  6. 冒烟：正常进场、下线、同节点重登、跨节点换图。scene 日志里不应出现 `after an abandoned load was not committed`；go/db 日志里 `[player_store] detached release ... fenced holder` 在正常进场下线时不应出现。
+  - 首错先看两处：`player_store_client_test.cpp` 里假发号器的起点与 `Start` 新加的序号下限（新旧用例的期望序号）；`store_test.go` 里驱动把 `uint64` 参数转成 `int64` 之后的比较。
+- **只读预检**（Claude 跑）：`python tools/scripts/tests/test_cpp_no_raw_pointer_member.py`、`python tools/scripts/tests/test_cpp_async_callback_capture.py` 各 13 项，都 OK。
+- **另一版状态**：Java 版未做，设计稿 §10 新增 TODO（2026-12-07，五项）。
+- **另提的任务**：`PreloadPool` 改名（配置键、日志标签、测试）；第 8 条第六款按修法方向落码。
+- **模型**：在 Opus 5.5 上做。AGENTS §10.3 要求分析与写代码用 Fable 5.2 Max；本周 Fable 额度已用完（12-10 重置），建议重置后用 Fable 5.2 Max 独立复核。
+- **F: 盘**：02:00:32 发现 F: 掉线（即上一条记的第四次掉线，01:53:43 掉、02:18 重启恢复），当时停写 F:，结论和方案留在 C:（共享笔记目录 `residual-89-plan-20261207.md`）。本窗口对 F: 的写入都在恢复之后，每次写之前都跑 `Get-Disk`，三块盘都在才写。
+- **备份**：C: 盘 `side-session-notes\local_445726be-9f36-48c7-91da-2900d4c7db79\residual-89-backup-20261207\` 下按仓库相对路径存了改动前的副本（`.orig`）；本条正文另存为共享笔记目录 `local_72b89995-21d9-4c43-9134-b611779d4e4d\PROGRESS-entry-residual-89-20261207.md`。
+- **`.gitconfig`**：`C:\Users\luyua\.gitconfig` 里有 NUL 字节（文件损坏）。本窗口的 git 命令都带 `GIT_CONFIG_GLOBAL=/dev/null` 绕开，没有改它，需要负责人处理。
+- **提交状态**：本窗口未执行 `git commit` / `git push`。
+
+## 2026-12-07 Claude：修「Battle 结算会让账号注销永远完不成」——删角不等已完赛、只等结算的一局，墓碑之后各自收尾（未生成、未编译、未运行，待 Gemini；Opus 5.5，建议 12-10 之后用 Fable 5.2 Max 独立复核）
+
+- 背景：好友赠礼退款窗口（同日上一条「好友赠礼：退款改由收件箱事务发件箱产出」）一并查出、交本窗口修。一局 COMPLETE 之后参与者的匹配票停在 3、整队开战停在 4，要等本人的 Battle 结算在收件箱 APPLIED 才释放；注销冷静期与执行期玩家进不了游戏，结算永远执行不了，`match_authority_ticket` / `team_launch_role` / `player_inbox_item` 一直挡删角，Battle 域运维又不许作废，注销永远完不成（24 小时后只剩逾期告警）；整队关不了还连带队友排不了队。范围核实：受影响的是 COMPLETE 之后到本人结算执行之前申请或执行注销的玩家（战斗中掉线再没上线走客服注销、执行期踢线落在战斗结束与结算执行之间）；ABORT 的作废结算（票直接到 4）只剩收件箱条目这一处，一并覆盖。
+- 设计与分析（需求、方案、为什么、漏洞分析、否决的做法、代价）写在 `docs/design/account-deletion.md` §6.2「已完赛、只等结算的一局」；收件箱侧 `docs/design/player-inbox-service.md` §6.2 同名一段、§4.3 状态机、§5.3 tip、§9.1；match 侧 `docs/design/cross-zone-matchmaking.md` 文末「2026-12-07：删角不等已完赛、只等结算的一局」；运维 `docs/ops/player-inbox-runbook.md` §6.1；`fair-monetization-v2-asset-seams.md` §2.5 第 2 条的 Battle 一项改成已改，状态行同步。
+- 改动（Go，全部在 `main` 工作区）：
+  - `go/shared/rolefence`：`Expect.AllowRemoved`（删角墓碑算放行，只给「他已退出、只需与他串行」的收尾用）；`TestCheck` 补三条。
+  - `go/match/internal/authority`：`role_fence_pending.go` 删角令牌下放行「票 3 且有 COMPLETE」「launch 与成员行都是 4 且有 COMPLETE」；`role_fence_purge.go` 收尾把他的票 3 → 4；`completion.go` 的 `deliverBattleOriginal` 认收件箱的「角色已删除」（只在 `inbox_seq=0` 时合法）与 VOIDED，`settlementVoidedWithRole`；`outcome_outbox.go` 把这两种答复销成 `dispatch_state=3`、计数 `outcome=role_removed`；`team_identity.go` / `role_identity.go` / `team_maintenance.go` 关单锁全员原件时认删角成员的墓碑（`lockClosingTeamOriginals` → `lockFencesOf(..., true)`）；`metrics/outcome.go` Help 补新取值。
+  - `go/player_inbox/internal/inbox`：`role_authority.go` 删角时放行 Battle 结算域与赠礼域里还在 PENDING 的条目，判据 `removalVoidedItemSQL` 与收尾作废同一份；`role_fence_purge.go` 的 `voidOpenItemsOfRemovedRole`（原 `settleGiftItemsOfRemovedRole`）同时作废 Battle 条目（不退款）；`store_enqueue.go` 墓碑之后对 Battle 原件 Enqueue / Lookup 同答：有收据按收据（只核玩家、原修订号与内容，原账号去标识后为空），没有收据回 `kPlayerInboxRoleRemoved`、seq 0；`store_admin.go` 只改注释。
+  - proto 只改注释：`match_authority.proto` 的 `dispatch_state` 取值 3、`player_inbox.proto` 的 `ROLE_REMOVAL`。
+- 自查时顺带查出并当场修：赠礼窗口写的删角放行只按「域」判（`domain NOT IN (赠礼)`），赠礼 / Battle 域里 NULL、未指定、未知状态的行也被放行，而收尾只作废 PENDING 的行，这些行会在墓碑之后永远挂着（Battle 行还会让 match 发件箱读到未知状态重投到永远）。改成「状态是 PENDING 且域在这两个里」才放行，NULL、未知状态照旧挡，与仓库「未知状态一律阻塞」同一口径；收尾用同一份判据。
+- 测试（未运行）：
+  - match `role_removal_settlement_test.go`（新）：不连库的 `TestTerminalPersonalDeliveryAcceptsRemovedRoleOnlyWithoutReceipt`；真 TiDB 的 `TestOutcomeTiDBRemovedRoleSettlementsCloseOnce`、`TestPendingTiDBRemovalReleasesOnlyCompletedBattle`（10 种组合，删角与过户各判一次）、`TestPendingTiDBRemovalNullTicketStateStillBlocks`、`TestPurgeTiDBRemovedRoleReleasesCompletedTicket`、`TestTeamCloseTiDBToleratesRemovedMember`；`completion_test.go` 的 `terminalInboxFixture` 加 `mutate` 钩子。
+  - player_inbox：`battle_removal_integration_test.go`（新，`-tags integration`）两条用例（含 NULL / 未知状态照挡）；`battle_settlement_test.go` 加 `TestRemovedRoleBattleOriginalUsesReceiptRevision`；`internal/server/player_inbox_server_test.go` 一条用例改名与注释。
+- Gemini 要做（按顺序）：
+  1. `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`（两个 proto 只改注释，生成物只变注释；客户端按 Rpc 桩递归生成，若 `mmorpg-client` 的生成物有差异，照 AGENTS §4 跑客户端三步）。
+  2. `gofmt -l` 核下列文件无输出：`go/shared/rolefence/rolefence.go`、`rolefence_test.go`；`go/match/internal/authority/{role_fence_pending,role_fence_purge,completion,outcome_outbox,role_identity,team_identity,team_maintenance}.go`、`completion_test.go`、`role_removal_settlement_test.go`；`go/match/internal/metrics/outcome.go`；`go/player_inbox/internal/inbox/{role_authority,role_fence_purge,store_enqueue,store_admin}.go`、`battle_settlement_test.go`、`battle_removal_integration_test.go`；`go/player_inbox/internal/server/player_inbox_server_test.go`。
+  3. `go/shared`：`go vet ./rolefence/...`、`go test ./rolefence/...`。
+  4. `go/match`：`go vet ./...`、`go test ./...`；再带 `MATCH_IT_TIDB=<隔离 TiDB 的 loopback 端口>`、`MATCH_IT_REQUIRE_TIDB=1` 跑 `go test ./internal/authority/... -run "Removal|RemovedRole|TeamClose|Pending|Purge|Outcome|Terminal"`。
+  5. `go/player_inbox`：`go vet ./...`、`go test ./...`；再带 `PLAYER_INBOX_TEST_MYSQL_DSN`（一次性库）、`PLAYER_INBOX_REQUIRE_MYSQL_TESTS=1` 跑 `go test -tags integration ./internal/inbox/...`。
+- 另一版：Java 版待做，记在 Java 仓 `PARITY.md`「2026-12-07 注销不等已完赛、只等结算的一局」（本窗口只追加了这一条，没改 Java 代码）。
+- 留作后续、本窗口不改的（与本题无关或属既有语义）：① ABORT 作废结算首投落在过户冻结窗口里时，match 发件箱会把收件箱的原主核对失败当成永久冲突；② Battle 条目被消费方终结成 REJECTED / SETTLED_UNKNOWN 时 match 发件箱一直重查、在役玩家的票一直不放（既有）；③ 冷静期里新到、已投递没确认的 GM 处置条目照旧挡注销（有运维作废出口）；④ 过户冻结中的队友照旧挡整队关单（预期语义）。
+- 模型：在 Opus 5.5 上做，不是 AGENTS §10.3 要求的 Fable 5.2 Max；建议 12-10 之后独立复核，重点：两边收尾先后与首投时机、`kPlayerInboxRoleRemoved` 只在 `inbox_seq=0` 合法的论证、关单认墓碑与冻结的区分、删角放行判据与收尾作废范围是否严格一致。
+- 提交状态：未执行 `git commit` / `git push`；改动都在 `main` 工作区。本条正文另存一份在共享笔记目录 `local_405d2098-…\PROGRESS-entry-battle-settlement-removal-20261207.md`。
+
+## 2026-12-07 Claude：复核并补完「Battle 结算卡住注销」窗口——它在最后复核时中断，四条「留作后续」逐条落定：过户漏挡在途的个人结算当场修，其余三条走不到或是已定口径（未生成、未编译、未运行，待 Gemini；Opus 5.5，建议 12-10 之后用 Fable 5.2 Max 独立复核）
+
+- 背景：上一条「修 Battle 结算会让账号注销永远完不成」的窗口在做最后复核时异常中断（gofmt 已修完，正在核整队关单的测试注入），没给出交付结论。启动它的 r5-asset 支线（好友赠礼退款）窗口接着复核完，本条只记复核结论和复核时补的改动。
+- 复核结论（逐项读代码核过）：
+  - match、收件箱、`shared/rolefence` 的改动与 `account-deletion.md` §6.2 一致：
+    - 收件箱只在护栏副本是墓碑时回「角色已删除」（`LockCurrent` 认出 `Account==""`）；冻结期回可重试的错误。所以 Match 按 `kPlayerInboxRoleRemoved` 销账，不会在冷静期误销。
+    - 收尾释放票只是 `state=4` 一步，与 `ReleaseCompletedReady` 同口径。
+    - `RefreshBattleSettlementReceipt` / `SettlementLookupDue` 遇到 3 号行按无行处理，不报错。
+    - 整队关单之后照旧逐人核票。
+  - 好友赠礼的改动完整保留：`gift_refund.go`、`role_authority.go` 的退款挡点、`role_fence_purge.go` 的退款写入。
+    - 删角放行被收窄成「PENDING 且在赠礼 / Battle 域」，NULL 与未知状态照挡。这样是对的：收尾只作废 PENDING。
+    - 赠礼文档各段与 Battle 窗口改写过的段落都在。
+  - 新测试的辅助函数、夹具表结构与 proto 字段都在。`battle_settlement_test.go` 已导入 `errors`。整队真库测试接的是真护栏（`ConfigureRoleFence`），关单改走 `lockClosingTeamOriginals` 不影响它。它改过的文件 gofmt 都干净。
+- 它列成「留作后续」的四条，按负责人「查出的问题当场修、登记成残余也算留」逐条落定：
+  1. **ABORT 的作废结算在途时可以过户（真问题，已修）**。
+     - 起因：COMPLETE 的票停在 3 等 APPLIED，本来就挡过户；ABORT 却在同一事务里直接把票放回 4（`void_settlement.go`），作废结算还在发件箱里（`dispatch_state=1`：没入箱，或已入箱、发件箱还没查到 APPLIED）时，match、收件箱都没有挡点。
+     - 后果：过户之后，原件带着的原主人在收件箱的 Enqueue / Lookup 里永远核不过（`ErrBattleSettlementOriginal`），这一行永远重投、销不了账，作废也送不到场景服。
+     - 修法：`RoleFencePending` 新增 blocker `match_battle_settlement_source`。
+       - 过户时 `dispatch_state` 为 1 算挂起；删角令牌下 1 放行，墓碑之后发件箱销成 3。
+       - 0 旧归档、2、3 不挡，NULL 与未知状态两边都挡。
+       - 按玩家查，走新加的索引 `player_id,dispatch_state,battle_id`，并列入 `CheckCandidateIndexes` 的必需索引。
+  2. **Battle 条目终结成 REJECTED / SETTLED_UNKNOWN 让发件箱重查到永远：走不到。** 三道防线都挡住了：
+     - scene 执行器对 Battle 结算从不回拒收（坏载荷只延后或停用该域，`player_battle.cpp`）；
+     - 收件箱 Ack 对 Battle 只认 APPLIED（`store_consume.go`）；
+     - 运维作废对 Battle 一律拒，删角收尾除外（`store_admin.go`）。
+     - 发件箱见到别的状态，按收据不符计 `failed` 并重投，只会来自坏数据，由积压告警交人工。写进 `account-deletion.md` §6.2 漏洞分析。
+  3. **冷静期里新到、已投递没确认的 GM 处置条目挡注销：已定口径，不是残余。**
+     - 见 `fair-monetization-v2-asset-seams.md` §2.5 第 2 条 GM 一项：没投递过的运维作废，已投递的凭账本证据 FORCE_MISMATCH；逾期看 `data_service_account_deletion_overdue`。
+  4. **过户冻结中的队友挡整队关单：走不到。**
+     - 冻结要先过挂起判定，整队没关（`team_launch_role` 不是 5）时队友冻结不了；冻结之后也进不了新的整队。
+     - 写进 `account-deletion.md` §6.2 漏洞分析。
+- 改动（只在 `main` 工作区）：
+  - `proto/match/match_authority.proto`：`MatchBattleSettlementSourceRecord` 加第二条索引 `player_id,dispatch_state,battle_id`（字段不变）。
+  - `go/match/internal/authority/role_fence_pending.go`：新 blocker `match_battle_settlement_source`（`transferPendingSettlementSQL` / `removalPendingSettlementSQL`）。
+  - `go/match/internal/authority/schema.go`：`CheckCandidateIndexes` 要求这条索引，缺了拒绝接流。
+  - `role_removal_settlement_test.go` 新增两条用例：
+    - `TestPendingTiDBInFlightSettlementBlocksTransferOnly`（5 种 `dispatch_state`，删角与过户各判一次；同局别人的在途行不影响他）；
+    - `TestPendingTiDBNullSettlementDispatchBlocksBoth`。
+  - 文档：
+    - `account-deletion.md` §6.2：方案第 1 条、为什么这样选、漏洞分析补三条、否决的做法改写、`blockers[].reason` 枚举；
+    - `cross-zone-matchmaking.md` 文末 12-07 一节加「复核时补上的过户挡点」；
+    - `battle-instance-loss-early-abort.md` §5.1；
+    - `horizontal-scale-logical-db.md` 的挂起全集表。
+  - Java 仓 `PARITY.md` 上一条之后追加「补充 5.」：Java 待做。
+- Gemini 要做（接在上一条第 1–5 步之后，按顺序）：
+  1. `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`。这次 `match_authority.proto` 改了索引选项，生成的描述符要更新，否则迁移建不出新索引，`CheckCandidateIndexes` 拒绝接流。
+  2. 已有的开发 / 测试库跑一次 `match -f <配置> -migrate` 补索引；未上线，也可清库重建。
+  3. 跑 `gofmt -l`，三个文件都应无输出：`go/match/internal/authority/schema.go`、`role_fence_pending.go`、`role_removal_settlement_test.go`。
+  4. `go/match` 下跑 `go vet ./...`、`go test ./...`；再带 `MATCH_IT_TIDB`、`MATCH_IT_REQUIRE_TIDB=1` 跑 `go test ./internal/authority/... -run "Pending|Removal|RemovedRole|TeamClose|Purge|Outcome|Terminal|Schema|Candidate"`。
+  5. 编译步顺带 `gofmt -l go/match/internal/authority`：现在还会报 `client_write_deadline_test.go`、`deadline_evidence_test.go`、`pvp_team.go`、`ranked.go`、`store.go`。这几个是别的窗口正在改的文件，本窗口没碰，留给它们收尾或交 Gemini 统一格式化。
+- 模型：在 Opus 5.5 上做，不是 AGENTS §10.3 要求的 Fable 5.2 Max。建议 12-10 之后独立复核，重点：
+  - 过户挡点的状态取值是否与发件箱写的取值严格对应；
+  - 删角令牌下放行 1 的论证（墓碑之后一定销成 3）。
+- 提交状态：未执行 `git commit` / `git push`；改动都在 `main` 工作区。本条正文另存一份在共享笔记目录 `local_405d2098-…\PROGRESS-entry-battle-review-transfer-guard-20261207.md`。
+
+## 2026-12-07 Claude：r2 第 5 轮收尾补记——甲块三处补查做完、Battle 结算卡住注销收尾、Go 错误值文案英文化开工、「删除名单」用词更正（只改文档）
+
+- **范围**：接同日「数据覆写审计 r2 第 5 轮独立复核汇总」条，把之后各窗口的回报并进 r2 文档 §3.13 末「独立复核（2026-12-07）」与 §1「仍开着（2026-12-07）」、r2 剩余单 §6 开头的 12-07 状态，以及 Java 仓 `PARITY.md` 第 5 轮一节第 14 条。
+- **甲块**：人民币寄售交付补发、`close-as-is` 白名单两处逐行补看，没有问题；`payment-recharge.md` §8.2 第 9 条「充值 SKU 拒收待退款回执」定为不做，理由写在该文档，加单测 `PaymentRevisionStoreTest`。
+- **跨服务资产一支**：Battle 结算卡住注销收尾，好友赠礼窗口替断掉的复核窗口复核完，并补修「作废结算在途时可过户、过户后一直重投」。Gemini 要先跑 proto 生成，再对开发库与测试库跑 `match -migrate`。
+- **Go 错误值文案**：负责人 12-07 定一律用英文；英文守卫已扩到错误值，全仓 2675 条，按目录分窗口在改。各组改完之前守卫判红，这期间提交 CI 会失败。给 AGENTS §2 补一句的改动被权限检查拦了，等负责人处理。主会话提的同名任务卡已撤回，避免重复。
+- **用词**：存盘链窗口把 login 按外观拒绝的名单从「下架名单」改称删除名单（和配表的「下架」撞名）；r2 文档与 `PARITY.md` 里主会话写的「外观已下架」同步改掉。
+- **提交状态**：本会话没有执行 `git commit` / `git push`。
+
+## 2026-12-07 Claude：写者闸门表按槽号哈希分区、预切过的常驻表禁止合并、搬库后重放表属性；复核外部分析，「单库压力大」的标准做法定稿（未编译、未运行，待 Gemini；Opus 5.5，建议 12-10 之后用 Fable 5.2 Max 独立复核）
+
+- **起因**：负责人要求按最标准的做法、不等压测，并说明转来的外部分析「不一定对」。逐条对源码复核后，结论写进 `docs/design/horizontal-scale-logical-db.md` §8.4 的「拍板的标准做法」与「复核负责人转来的一份外部分析」：
+  - 主路线对：预分片 K=64、加节点、整库搬集群；
+  - 错三处：`player_store` 其实是聚簇主键；「加 TiKV 业务完全无感」漏了单 Region 热点；冻结窗口不是几秒，默认含一次全量比对；
+  - 漏两处：预切不防合并；BR / TiCDC 不带表属性。
+- **改动（Go）**：
+  - `go/shared/authoritysql`：
+    - `writer_slot` 建表加 `/*T! PARTITION BY HASH(slot) PARTITIONS 16 */`（`WriterSlotPartitions`），schema 池语句包络只放行这一条；
+    - 新增 `DenyRegionMerge`（先读 `information_schema.attributes`，没设才发 `ALTER … ATTRIBUTES 'merge_option=deny'`）与 `DenyWriterSlotRegionMerge`，由 `EnsureCatalogSchema` / `PrepareCatalogSchema` 调用；
+    - `VerifyCatalogSchema` 在 TiDB 上核分区形状；
+    - 对端是否 TiDB 的判定收成 `isTiDBServer` / `serverIsTiDB`。
+  - `go/data_service/internal/store/schema.go`：`migrateLogicalDB` 建完闸门表后设防合并。
+  - `tools/dbmove`：`cutoverPreflight` 其余各条都核过之后，作为最后一步在目标上补设；补不上就拒绝，什么都不变。前面任何一条拒绝时目标都原样，拒绝用例统一核这一点。
+  - `go/db/cmd/migrate/presplit.go`：`player_store` 先设防合并再切；审计发件箱是先插后删的队列，故意不设（理由写在文件头）。
+  - `deploy/mysql-init/gateway_tables.sql`：同一分区注释，加注明这份脚本只用于开发 MySQL。
+- **单测与真库用例**：
+  - `catalog_verify_test.go`：
+    - 新增 `TestVerifyCatalogSchemaRequiresWriterSlotPartitionsOnTiDB`、`TestWriterSlotPartitionClause`、`TestDenyRegionMergeAltersOnlyWhenMissing`；
+    - 原用例的语句数改成 3。
+  - `writer_gate_tidb_test.go`：新增真库用例 `TestWriterSlotLayoutOnRealDatabase`。
+  - `tools/dbmove/mover_test.go`：新增拒绝用例「目标补不上闸门表防合并」与 `TestCutoverDeniesWriterSlotMergeOnTargetOnly`。
+  - `presplit_test.go`：核 `denyMerge` 只给 `player_store`。
+- **文档**：
+  - `docs/design/db-write-fencing-mysql.md`：新增「2026-12-07 闸门表按槽号哈希分区」，写明推导、做法、11-11 三条反对理由逐条对照、没选的做法与验证；11-11 第 2 条标为推翻，原文保留。核对 TiDB 主干 `planbuilder.go`：`SPLIT TABLE` 不登记权限，11-11「SPLIT 要 INSERT」没找到依据，目标版本由 Gemini 实跑确认。
+  - `horizontal-scale-logical-db.md`：§8.4 改表、补标准做法与外部分析复核，§1 业务库一行更正。
+  - `rename-and-content-safety.md`：「帮会库按业务键拆」那条加更正。
+  - `docs/ops/db-move-runbook.md`：
+    - 第 5 步预检补一条；
+    - 第 8 步新增「重放表属性与预切」：存档库重跑 `db-migrate`，目录库跑 `route_tool tidb-prepare`，收件箱按它的手册重放，最后用 `information_schema.attributes` 核对。
+- **我没想到、但值得记的做法**（已写进上面文档）：
+  - 闸门表用「按槽号哈希分区」代替 SPLIT：不要 SPLIT 权限，Region 数固定，单个写者也能分开；
+  - 「先查属性再发 DDL」：每次部署不再给每个库多一次 schema 版本变更；
+  - 队列表不禁止合并：否则删空的 Region 会永久堆积。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  1. `go/shared`（`GOTOOLCHAIN=local`）：`gofmt -l authoritysql/`（应无输出）、`go vet ./authoritysql/`、`go test -count=1 ./authoritysql/`。
+  2. `tools/dbmove`：`go test -count=1 ./...`。
+  3. `go/db`：`go test -count=1 ./cmd/migrate/...`。
+  4. `go/data_service`：`go test -count=1 ./internal/store/...`。
+  5. 真库，MySQL 与 TiDB 各一轮，设 `MMORPG_SQL_FIXTURE_ADMIN_DSN` 等夹具变量并带 `MAIL_RANK_REQUIRE_TESTS=1`：
+     - `go test -count=1 -run TestWriterSlotLayoutOnRealDatabase ./authoritysql/`；
+     - TiDB 上用迁移账号实跑 go/db `cmd/migrate -command up` 两次：第一次后 `SHOW TABLE player_store REGIONS` 约 16 个、没有 `NEEDS-REVIEW pre-split`；第二次后 `ADMIN SHOW DDL JOBS` 不再新增 `alter table attributes`。
+- **已跑的检查**：没有。没编译、没跑测试；只核过改后的文件在 F: 盘上完整（零字节计数为 0）。
+- **另一版状态**：Java 待做，记在 Java 仓 `PARITY.md`「2026-12-07 闸门表按槽号哈希分区，预切过的常驻表禁止合并」。
+- **模型**：本条在 Opus 5.5 上写，AGENTS §10.3 要求 Fable 5.2 Max，建议 12-10 之后独立复核。重点看三处：分区与悲观锁主键的推导、`information_schema.attributes` 的 ID 写法（对不上时退化为每次都发 DDL，结果仍对）、发件箱不设防合并的取舍。
+- **提交状态**：未执行 `git commit` / `git push`；改动都在 `main` 工作区。
+
+## 2026-12-07 Claude：数据覆写审计 r2 第 5 轮 `partition-core` 尾巴「Go 认领、发号与写者名册」——数据问题 0 条；2 条 low 文案问题当场修：发号器迁到 etcd 后残留的旧口径（种类数改为 18）、写者名册文档写死的 Java 仓路径（只改注释、日志文案与文档，未编译、未运行，待 Gemini；Opus 5.5 Max，建议 12-10 之后用 Fable 5.2 Max 独立复核）
+
+- **范围**：补读 `partition-core` 没读完的三段。
+  - 机制 1 的 Go 一侧：`account_role_dead_holder.go`、`cmd/admission_recover`、go/db 存档库池的打开点。
+  - 机制 3 发号：五个 minter、`go/shared/idsegment`、C++ `guid_segment_registry`、data_service 的发号装配。
+  - 机制 4 写者名册：`authoritysql` 的 `catalog.go` 原定未读的两段、`pool.go`、`maintenance.go`，`cmd/writer_authority` 的全部非测试文件，以及 `writer-roster-exhaustion-20261106.md`。
+  - 结果写在 `docs/handoff/data-overwrite-audit-r2-round5-20261204/partition-core-tail-go-claim-mint.json`，由主会话并回 `partition-core.json`。
+- **结论**：数据覆写、回档、重号都是 0 条。逐条推演了以下情形，排除 16 项（见结果文件的 `excluded`）：
+  - etcd 落在少数派一侧、TiDB 单边不可达；
+  - RPC 超时但其实已成功；
+  - 多实例并发领段、时钟回拨；
+  - 冻结与在途写的先后；
+  - 分区愈合后谁赢。
+- **当场修的两条 low**：
+  1. 发号器 2026-10-30 迁到 etcd 后，注释、启动告警、测试失败信息、部署脚本和设计文档还按旧口径写：「全局库 `id_segment` 表」「四处播种清单」「`AllowAutoSeed` 放行未登记的 tag」「两份预留记录」。总体方案 §6.4 还写着 17 个种类，实为 18 个，漏了 `gm_recall_op`。
+     - 统一改成现行口径：新种类在 `IdSegment.Tags` 的三处同加（`DefaultIdSegmentTags`、`etc/data_service.yaml`、`k8s_deploy.ps1` 的 data-service ConfigMap）；所有种类共用一个计数器，不建行、不播种；未登记的 tag 在任何模式下都被拒。
+     - 设计写进 `player-data-tidb-scaling-plan.md` §6.4 新加的「新增一个种类怎么登记」。
+  2. `writer-roster-exhaustion-20261106.md` 有两处写死本机 Java 仓的盘符路径，按 AGENTS §9 改成 GitHub 地址 `luyuan-java/xuanming-server-mmo`。
+- **改动文件**：
+  - Go：`go/friend/internal/svc/request_id.go`；`go/trade/internal/svc/{assetchannel.go,assetchannel_test.go,servicecontext.go}`；`go/trade/trade.go`；`go/guild/internal/svc/asset_op.go`；`go/data_service/{data_service.go,etc/data_service.yaml}`；`go/data_service/internal/{config/config.go,constants/error_codes.go,noderegistry/registry.go,server/dataserviceserver.go,store/schema.go,store/route_store.go,store/snapshot_store.go,store/snapshot_store_test.go}`。
+  - robot：`robot/{mail_smoke_scenario.go,trade_smoke_scenario.go,etc/trade_smoke.yaml}`。
+  - C++（只改注释）：`cpp/libs/modules/id_segment/guid_segment_registry.{h,cpp}`、`cpp/libs/modules/bag/item_store.cpp`、`cpp/nodes/scene/main.cpp`。
+  - 部署与脚本：`tools/scripts/k8s_deploy.ps1`、`tools/scripts/tests/{k8s_deploy_contract,k8s_migrate_gate}.tests.ps1`、`deploy/k8s/README.md`。
+  - 设计文档：`docs/design/{player-data-tidb-scaling-plan,data_service_role_and_scope,leaderboard-system,jubaozhai-market,xuanming-port-decisions-20260910,player-storage-placement,writer-roster-exhaustion-20261106}.md`。
+  - 新写和改动的日志、测试失败信息都是英文。
+- **已跑的检查**：C++ 只改了注释，跑了两份只读预检：`test_cpp_no_raw_pointer_member.py` 13 项 OK，`test_cpp_async_callback_capture.py` 13 项 OK。Go 与 ps1 的改动没编译、没跑测试。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  1. go/trade：`go test -count=1 ./internal/svc/...`（改了 `assetchannel_test.go` 的失败信息）。
+  2. go/trade、go/guild、go/friend、go/data_service、robot：各跑 `go build ./...` 与 `go vet ./...`（只改了注释和日志字符串）。
+  3. `tools/scripts/tests` 下的 `id_issuer_deploy_contract.tests.ps1`、`k8s_deploy_contract.tests.ps1`、`k8s_migrate_gate.tests.ps1`。
+- **另一版状态**：只改文案，不涉及功能，Java 仓 `PARITY.md` 不登记。
+- **模型**：Opus 5.5 Max。本周 Fable 额度已用完，12-10 重置；AGENTS §10.3 要求最高档，建议 12-10 之后用 Fable 5.2 Max 独立复核。
+- **提交状态**：未执行 `git commit` / `git push`；改动都在 `main` 工作区。`schema.go`、`snapshot_store.go`、`k8s_deploy.ps1`、`player-data-tidb-scaling-plan.md`、`jubaozhai-market.md` 和本文件上有别的窗口未提交的改动，本窗口只用 Edit 改了自己那几行。
+
+## 2026-12-07 Claude：存盘直提 §9 第 8 条第六款修掉——判死释放放开「在别的节点上仍在册的上一任」（等过宽限、同一刻核过 location 与旧交接标记再围）；login `PreloadPool` 改名 `EnterChainPool`（未编译、未运行，待 Gemini；Opus 5.5，建议 12-10 之后用 Fable 5.2 Max 独立复核）
+
+- **来由**：会话 local_72b89995 派发，做上一条（「存盘直提 §9 第 8、9 条残余逐款处理」）另提的两项任务。负责人口径：查出的问题现在修；文档里写「残余 / 待做 / 留给别的窗口」也算留到以后；名字和用途对不上也算问题。go/db 判定表与存盘状态机由派发窗口在复核，本窗口没动。
+- **第六款（交接源在册、交接目标在认领之前死掉）：已修**。
+  - 原状：判死释放（`go/scene_manager/internal/logic/dead_holder_release.go`）只要写权行的持有实例 H 在 etcd 在册就不释放。交接不 release，交接目标认领前死掉时，写权行停在仍然活着的交接源上，玩家进不了场，直到交接源下线。
+  - 改法：按 H 在册时占的节点号分三种。
+    - H 不在册：照旧释放。
+    - H 在册，占着判死的节点号或认不出节点号：判死已过时，不释放（`holder_on_judged_node`）。
+    - H 在册，占着别的节点号：这份 location 的等待计时（Redis TIME）走过 `UnqualifiedHolderRevokeGraceSeconds`（缺省 120 秒）后，一条 MGET 同时读 location 与交接标记。location 原文没变、也没有比 location 这一代旧的交接标记（写坏的按还在算），才比较并写围到 location 这一代 + 1（`released_holder_elsewhere`）。
+  - 论证（全文见 `location-release-binding.md` §18.5）：
+    - 会被这次围住踢掉的，只有采纳了交接回滚的交接源。
+    - 采纳要凭回滚写进 location 的回执；回滚要求铸出这一代时所凭的旧交接标记原样还在。
+    - 写标记的脚本都要求 owner_epoch 等于标记自己的代次，这一代铸出之后，旧标记不会再写出来。
+    - 所以同一刻看到 location 没变、旧标记已经没了，交接源就再也采纳不到回滚。宽限只管节奏，正确性不依赖任何一方的时钟。
+  - 没采纳：纯按时间（请求截止 + 70 秒冻结上限）的初稿。回滚走 `context.Background()`，不受请求截止约束，采纳也不查冻结上限，所以时间论证不成立。其余五种写在 §18.6。
+  - 顺带：etcd 注册表复核（`freshRegistryInstances` / `allocationInstances`，与 GO-3 顶替判定共用）从「实例集合」改成「实例 → 节点号」。同一实例出现在两个节点号下、或键尾认不出时记成空，按不释放处理。
+  - 指标 `scene_manager_dead_holder_release_total{result}`：
+    - `holder_registered` 改名 `holder_on_judged_node`；
+    - 新增 `released_holder_elsewhere`、`holder_elsewhere_waiting`、`handoff_marker_present`、`location_changed`。
+    - 仓库里没有看板或告警按旧名查。
+- **`PreloadPool` 改名 `EnterChainPool`**：
+  - 原名说的是「预加载」，实际是 EnterGame 异步入场链的并发准入：ants 非阻塞池，每条在跑的入场链占一个 worker，池满不起链、回 `kLoginEnterGameBusy`。
+  - 一起改了：
+    - 配置键 `EnterChainPool`（`EnterChainPoolConf`，缺省 512 不变）；
+    - 代码里的 `ServiceContext.EnterChainPool`、`SubmitEnterChain`、提交与丢弃计数、统计日志协程、drainproof 会话名、panic 文案；
+    - 日志标签 `[preload-pool]` → `[enter-chain-pool]`；
+    - 指标说明、测试、两份 `login.yaml`、`stress_summarize.ps1` 与它的测试、设计文档。
+  - 顺手改掉几处还指向已不存在的 `onPreloadComplete` 的注释（现名 `runEnterChain`）。
+  - 未上线，不留旧键。
+  - 故意没改：
+    - `docs/PROGRESS.md` 旧条目与 `docs/stress/*` 2026-05 的压测报告，这些都是当时的记录；`docs/design/ARCH.md` §11 第 16 行（2026-05-27 的决策记录）保留原名，只在括号里注明新名；
+    - `run/` 下被 gitignore 的生成配置，`go_services.ps1` 启动时会重新生成。
+  - 文件另加：`docs/design/ARCH.md`（上面那处括注）。
+- **改动文件**（都在 `main` 工作区，未提交）：
+  - 第六款：
+    - `go/scene_manager/internal/logic/` 下 `dead_holder_release.go`、`dead_holder_release_test.go`、`leavescenelogic.go`、`owner_replaced.go`、`owner_replaced_test.go`；
+    - `go/scene_manager/internal/metrics/metrics.go`；
+    - `go/shared/assetop/abandon.go`（只改注释）；
+    - 文档 `docs/design/location-release-binding.md`（§2 表加一行，新增 §18）、`docs/design/player-save-direct-commit.md`（状态行、§5.5 ②、§9 第 8 条第六款）。
+  - 改名：
+    - `go/login/internal/config/config.go`、`go/login/internal/svc/servicecontext.go`；
+    - `go/login/internal/logic/clientplayerlogin/` 下 `entergamelogic.go`、`metrics.go`、`enter_wiring_test.go`、`redis_domains_wiring_test.go`、`entergame_pool_saturated_test.go`、`entergame_failure_notify_test.go`；
+    - `go/login/etc/login.yaml`、`deploy/login-stack.linux/login.yaml`；
+    - `tools/scripts/stress_summarize.ps1`、`tools/scripts/test_stress_summarize.ps1`；
+    - `docs/design/new-player-first-enter-no-cold-read.md`（文首加改名注记）、`docs/design/capacity-model-hok-scale.md`、`docs/design/player-save-direct-commit.md`。
+- **单测**（go/scene_manager）：
+  - 原 `TestLeaveScene_OwnerDeadHandoverSourceStillRegisteredKeepsLocation` 改为 `TestLeaveScene_OwnerDeadHandoverSourceReleasedOnlyAfterGrace`（行为变了：宽限之前保留，之后释放）。
+  - 新增：
+    - `TestReleaseDeadPlayerStoreHolder_HandoverSourceRereadsLocationAfterTheGrace`；
+    - `TestReleaseDeadPlayerStoreHolder_HandoverSourceWaitsForOlderHandoffMarker`（表驱动：比 location 旧的标记、写坏的标记都不释放，删掉后释放；同代或更新的标记直接释放）；
+    - `TestReleaseDeadPlayerStoreHolder_HandoverSourceGraceFollowsConfig`；
+    - `TestAllocationInstancesUnknownNodeIsEmpty`。
+  - `TestReleaseDeadPlayerStoreHolder_ResultLabelPerPath` 补了新标签。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  1. 本轮不改 proto、不改 C++，不用跑 `proto-gen-run`，也不用同步客户端。
+  2. `cd go/scene_manager`，依次跑：
+     - `gofmt -l ./internal/logic ./internal/metrics`（应无输出）；
+     - `go vet ./internal/...`；
+     - `go test ./internal/logic/ -run 'DeadHolder|OwnerDead|AllocationInstances|RegistryRecheck|OwnerReplaced|ReleaseDeadPlayerStoreHolder' -count=1`；
+     - 再全量 `go test ./internal/... -count=1`。
+  3. `cd go/login`：`gofmt -l .`（应无输出；改名后字段对齐是手工调的）、`go vet ./...`、`go test ./internal/... -count=1`。
+  4. `cd go/shared`：`gofmt -l ./assetop/`、`go build ./assetop/`。
+  5. `pwsh tools/scripts/test_stress_summarize.ps1`。
+  6. 冒烟：正常进场、下线、跨节点换图。login 日志应有 `[enter-chain-pool]` 统计行，不再有 `[preload-pool]`。
+  - 首错先看两处：go/login 的 gofmt；`dead_holder_release_test.go` 里 miniredis 的 MGET，以及 `leaveReleaseSeed` 删交接标记键。
+- **只读预检**（Claude 跑）：`python tools/scripts/tests/test_cpp_no_raw_pointer_member.py`、`python tools/scripts/tests/test_cpp_async_callback_capture.py` 各 13 项，都 OK。本轮没改 C++。
+- **另一版状态**：Java 版两项都不适用，不登记 PARITY。
+  - 第六款：Java 的交接是一笔 MySQL 交出事务（PARITY「跨节点换图与归属交接」行有意差异 D1），没有 location 标记链与判死释放。
+  - 改名：Java 仓没有对应的池（`luyuan-java/xuanming-server-mmo` 检索无 preload pool / dead holder）。
+- **任务卡**：上一条另提的两张卡（第六款落码、`PreloadPool` 改名）都在本窗口做完，已撤。
+- **模型**：在 Opus 5.5 上做。AGENTS §10.3 要求分析与写代码用 Fable 5.2 Max；本周 Fable 额度已用完（12-10 重置），建议重置后独立复核。重点看两处：§18.5 的论证（旧标记不会再写出来、同一刻读），以及「同一实例两个节点号记成空」的 fail-closed 判定。
+- **F: 盘**：
+  - 每次写 F: 之前都跑 `Get-Disk`，三块盘都在才写。
+  - 改动的文件逐个数过零字节，都是 0；与 C: 备份比对，只差预期的行。
+  - 两份 `.ps1` 中途被 `sed -i` 去掉了 CRLF：已从备份恢复，改用逐处编辑重做，CR 数与原件一致（2188 / 861）。
+- **备份**：
+  - C: 盘 `side-session-notes\local_445726be-9f36-48c7-91da-2900d4c7db79\clause6-rename-backup-20261207\` 下，按仓库相对路径存了改动前的副本（`.orig`）。
+  - 本条正文另存为共享笔记目录 `local_72b89995-21d9-4c43-9134-b611779d4e4d\PROGRESS-entry-clause6-rename-20261207.md`。
+- **`.gitconfig`**：`C:\Users\luyua\.gitconfig` 仍有 NUL 字节。本窗口的 git 命令都带 `GIT_CONFIG_GLOBAL=/dev/null` 绕开，没有改它，需要负责人处理。
+- **提交状态**：本窗口未执行 `git commit` / `git push`。
+
+## 2026-12-07 Claude：存盘直提 §9 第 8、9 条两轮改动的派发方复核——逐项核过，没有新问题；订正 `.gitconfig` 一句（只改文档；代码未编译、未运行，待 Gemini；Opus 5.5，建议 12-10 之后用 Fable 5.2 Max 独立复核）
+
+- **来由**：r5-load 窗口（local_72b89995）派出 §9 窗口（local_9f60f6bc）处理 §9 第 8、9 条残余。本条是派发方对它两轮改动的复核结论，对应上面「§9 第 8、9 条残余逐款处理」和「第六款修掉、`PreloadPool` 改名」两条。复核方法：用它在 C: 共享笔记目录留的改前备份（`residual-89-backup-20261207`、`clause6-rename-backup-20261207`）逐文件 diff，只看它改的部分。
+- **逐项结论**（都成立，不用改）：
+  - **无状态空行释放围住旧持有者**（go/db `store.go` 的 `fenceDetachedRelease`）。
+    - 判据是请求不带落点（`storage_id=0`），只带 release，不带数据行和审计记录。有状态的存盘都带认领应答回的非零落点（`server.go` 认领应答写 `resp.StorageId`），进不了这一支。
+    - 它的权限不超过 E 代路由持有者本来就能做的事：用 E 认领。
+    - 交接回滚的源节点不会被误踢。凭证发出前，scene 核过 `handoff_fence` 是本实例@E。源节点要采纳回滚，`handoff_fence` 必须还是它自己写的那份：取证脚本要求原件是本源的 H/F/R 之一，否则回 superseded；`kResumeFenceLua` 要求原 R 原件（`handoff_sql_barrier.h`）。两者互斥。
+    - 代次只升，序号取大。单测的参数比较与现有用例同一写法（驱动把 `uint64` 转成 `int64`）。
+  - **载入放弃时释放**（`ReleaseUnusedClaim`）。
+    - 落定后由 `onSettled` 直接 `Forget`，被拒也不会反复重发。
+    - 在途期间 `HasUnsettled` 为真：会话结束凭证判 `kSkipLocalHolder`，空行释放的守卫拒发，认领等它落定。
+  - **`Start` 序号不低于已提交 + 1**：只在发号器落后时生效。被明确拒绝之后重用同一序号也安全：同一请求更早那次没回音的发送，按写权行代次、持有者、序号、世代只进不退的规则，同样会被拒。结果未知时一直重试，不换号。
+  - **认领被拒后换新代次重认领**：每次要求路由代次严格变大，不会空转；`co_await` 之后重新查找条目并核 `attemptGen`。
+  - **资产通道闸门**：正在退出（`UnregisterPlayer`）的实体在前一道闸已经回 RETRY。这道闸只拦「重连取消退出、清掉 released 的那笔还没提交」的情况；它请求的普通存盘会把 released 清回 0（`releaseCommitted` 为真时 `Start` 必写一笔）。
+  - **第六款**。
+    - `location-release-binding.md` §18.5 的论证只用到 Redis 单条命令的原子性和 `owner_epoch` 单调。
+    - location 与 `handoff` 键在同一个 slot（`placementKeys`，`scene_keys_contract_test.go` 钉住），一条 MGET 就是同一刻读。
+    - 等待计时与 LeaveScene 诊断用同一个 scope。
+    - `freshRegistryInstances` 改成返回实例 → 节点号后，调用点和测试桩都已改全；`TestRegistryRecheckOnlyReusesRoundsIssuedAfterJoin` 用的是自己的泛型实例，不受影响。
+  - **改名**：代码、配置、脚本里已经没有 `PreloadPool`。文档里只剩改名说明（`new-player-first-enter-no-cold-read.md` 第 5 行）、2026-05 的历史决策（`ARCH.md` §11 第 16 条）、压测报告和 PROGRESS 旧条目。
+  - 两项 C++ 只读预检在两轮改动之后各跑一次，都是 13+13 OK。第六款与改名这一轮的 25 个文件零字节计数都是 0。
+- **订正**：上面「§9 第 8、9 条残余逐款处理」一条记的「`C:\Users\luyua\.gitconfig` 里有 NUL 字节，需要负责人处理」已经过时。12-07 两次核对都是 1372 字节、NUL=0，不用处理。
+- **Gemini**：按上面两条各自的「交 Gemini」步骤跑，再加「认领下限第三轮复核」一条的步骤；本条没有新增。
+- **提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-07 Claude：数据覆写审计 r2 第 5 轮 `partition-core` 尾巴「C++ 交接与释放粘合」——数据问题 0 条；3 条 low 当场修：A2′ 应答分类收口与 M7 退役、B4/B5 恢复结果未知重发、交接标记文档按现行代码改正（未编译、未运行，待 Gemini；Opus 5.5 Max，建议 12-10 之后用 Fable 5.2 Max 独立复核）
+
+- **范围**：补读 `partition-core` 没读完的「C++ 交接与释放粘合」。
+  - `release_fence.h` 第 135 行之后、`relocate_confirm.h` 第 95 行之后、`role_admission_system.cpp` 全文。
+  - `player_lifecycle.cpp` 的交接段（冻结 → 存盘 → 发布、应答看门狗、判定表 B2–B10、按回执采纳）与 `ReleaseDetached` 的全部调用方；`player_store_client.cpp` 的存盘重试与认领预算。
+  - 逐段对照 `handoff_sql_barrier.h` 每段 Lua 的返回码契约，看 C++ 对每种应答（各整数值、空应答、ERROR、命令没发出、Redis 未连接）怎么处理。
+  - 结果写在 `docs/handoff/data-overwrite-audit-r2-round5-20261204/partition-core-tail-cpp-handoff.json`，由主会话并回 `partition-core.json`。
+- **结论**：数据覆写、回档、双持有都是 0 条；排除 13 项（见结果文件的 `excluded`）。
+- **当场修的三条 low**：
+  1. A2′ 应答还按 2026-10-23 之前「先核再删」的旧脚本处理：确认脚本 `kConfirmFenceLua` 只回 0 / -1，分类却把 1–4 判成核对通过（fail-open）；应答丢失仍驱动前提已不成立的放弃补写（M7），补写是一次真实的 H→F 写。
+     - 删别名 `kLuaInheritClear` 与 `kLuaWriteIfOwnerEpoch`，直接用 `handoff_sql_barrier` 里的脚本名；结果只留 `inherit_confirmed` / `inherit_stale` / `inherit_reply_error` / `inherit_reply_lost`，契约外整数按未确认有上限重发；M7 补写与六个 `inherit_rewrite*` 计数删除。
+     - 设计写进 `cross-zone-scene-travel.md`「2026-12-07 A2′ 结果码收口与 M7 退役」（含不采用的三种替代）。
+  2. 判定表 B4 / B5 的 `ResumeTravelAfterRevocation` 结果未知时直接返回、不重挂看门狗，首次看门狗已到期时一次丢包就让本可解冻的玩家冻满上限、被不存盘销毁并踢线。改为与取证同一口径：保持冻结、计 `verify_rearmed`、重挂看门狗、到期重放同一候选；回 0 补一条 WARN。设计写进同文档「2026-12-07 B4/B5 恢复结果未知重发」。
+  3. `enter-scene-zone-routing.md` 的「标记来源」表等几处文档按已删的代码描述交接标记（`kPublishMarkLua` 比两表 ACK、`FinishExitOrAwaitDbTaskAck`、A2′ 放弃补写），按现行代码改写并加更正注。
+- **改动文件**：
+  - C++：`cpp/libs/services/scene/player/system/{exit_release_mark.h,handoff_sql_barrier.h,player_lifecycle.h,player_lifecycle.cpp,relocate_confirm.h,release_fence.h}`、`cpp/libs/services/scene/player/comp/player_ownership_comp.h`。
+  - 单测：`cpp/tests/cross_zone_test/cross_zone_test.cpp`（新增 `ExitReleaseInheritClear.IntegersOutsideTheConfirmContractAreNeverConfirmed`、`ExitReleaseInheritClear.ConfirmLuaReturnsOnlyZeroOrMinusOne`、`TravelOwnershipEcs.UnchangedOwnershipWithResumeOutcomeUnknownKeepsFrozenAndRearms`；重写 `ExitReleaseInheritClear.ReplyClassification`；删 `AbandonedLateReplyNeverRewritesOverANewerHolder`）、`cpp/tests/currency_test/currency_test.cpp`。
+  - Go（只改常量名与注释）：`go/scene_manager/internal/logic/{owner_epoch.go,owner_epoch_crosslang_test.go,leavescenelogic.go}`。
+  - 文档：`docs/design/{cross-zone-scene-travel,scene-enter-chain-residuals,db-write-fencing-mysql,enter-scene-zone-routing,location-release-binding,player-async-save-loss-windows}.md`、`docs/ops/cross-zone-failure-test-runbook.md`。
+  - 新写和改动的日志、测试失败信息都是英文。
+- **已跑的检查**：两份只读预检在最后一次改动之后重跑：`test_cpp_no_raw_pointer_member.py` 13 项 OK，`test_cpp_async_callback_capture.py` 13 项 OK。没编译、没跑单测。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  1. 编译 scene 节点与 `cross_zone_test`、`currency_test`；跑 `ExitReleaseInheritClear.*`、`ExitReleaseMarkWrite.*`、`TravelOwnershipEcs.*`、`ReleaseFenceEcs.*` 与 `currency_test` 全量。
+  2. go/scene_manager：`go test -count=1 ./internal/logic/...`（跨语言金样副本改名 `cppLuaConfirmFence`）。
+- **观测口径变化**：`[ExitRelease]` 行的 `inherit_*` 结果名变为四项，`inherit_rewrite*` 六项与 `site=inherit_rewrite` 删除，runbook 的 Changelog 已记。仓内没有看板、告警或脚本按旧名取值（grep 过）。
+- **另一版状态**：Java 版没有交接标记、A1′ / A2′、恢复脚本这套机制（交接是一笔 MySQL 交出事务），Java 仓 `PARITY.md` 不登记。
+- **模型**：Opus 5.5 Max。本周 Fable 额度已用完，12-10 重置；AGENTS §10.3 要求最高档，建议 12-10 之后用 Fable 5.2 Max 独立复核。
+- **提交状态**：未执行 `git commit` / `git push`；改动都在 `main` 工作区。上面多份文件有别的窗口未提交的改动，本窗口只用 Edit 改了自己那几处。r2 审计文档第 248、249、662 行仍写旧名，按简报留给主会话并结果时处理。
+
+## 2026-12-07 Claude：数据覆写审计 r2 第 5 轮 `partition-core` 尾巴「连接与会话层」——1 条 low 当场修：同一 gate 重连时 scene 关掉它的旧入站连接（入站会话接管），旧连接积压的请求不再排到新连接的请求之后执行（未编译、未运行，待 Gemini；Opus 5.5 Max，建议 12-10 之后用 Fable 5.2 Max 独立复核）
+
+- **范围**：补读 `partition-core` 没读完的「连接与会话层」，即机制 6「muduo 半开连接」。
+  - `rpc_channel.cpp` 全文；muduo 三份副本的 TcpConnection / Connector / TcpClient / Acceptor / TcpServer / 定时器（`cpp/libs/engine/muduo_windows/`、`third_party/muduo/`、`third_party/muduo-linux/` 及其 Linux overlay）。
+  - gate↔scene 会话层：`client_liveness.h`、`rpc_session.h`、`accept_admission.h`、`rpc_client.h`、`rpc_server.{h,cc}`、`registration_manager.{h,cpp}`；scene 的 `ProcessClientPlayerMessage` 栅栏链；gate 的场景 lane、建连 / 断线、发往 scene 的路径与推送入口；battle 直连边的接管。准入类文件按关注点定向读。
+  - 结果写在 `docs/handoff/data-overwrite-audit-r2-round5-20261204/partition-core-tail-conn-session.json`，由主会话并回 `partition-core.json`。
+- **结论**：1 条 low（新问题），另排除 12 项（见结果文件的 `excluded`）；没读全的两处记在 `unread`，都不涉及连接迟到与会话换绑。
+- **当场修的一条：同一 gate 重连后，旧入站连接上的积压在新连接之后执行**
+  - **问题**：scene 入站握手成功时，只把 `RpcSession` 换绑到新连接，同一 gate 进程的旧入站连接不关。
+  - **触发**：scene 的 loop 卡顿 ≥ 15s，或 gate 出站缓冲积到 64MB 高水位。gate 关旧连接、回 1003、当场重连，并在新连接上发同一会话更新的请求。scene 恢复后，旧连接的积压与新连接的消息交错执行。
+  - **后果**：
+    - 加点 / 方案切换 / 设置这类「目标值」请求：较早的旧值盖掉新值。
+    - 移动：旧移动把位置拉回。
+    - 资产不会复制。
+  - **改法**：`NodeHandshakeManager` 持一张「对端 node_uuid → 当前入站连接（weak_ptr）」表，登记成功后 `TakeOverInboundConnection` 关掉同一进程此前还开着的入站连接。
+    - 先例：MQTT 3.1.1 [MQTT-3.1.4-2] 会话接管，本仓 battle 直连也是这么做的。
+    - 这张表与节点实体分开记，因为实体可能先于连接销毁。
+    - `OnNodeHandshake` 因此去掉 const。
+  - **为什么保证顺序**：forceClose 排在本轮末尾，而 gate 收到成功才在新连接上发业务。旧积压随连接丢弃；这些消息 gate 都已按结果未知回过 1003，丢掉的 ExitGame 由 Login 断线租约兜底。
+  - **设计**：写进 `muduo-rpc-channel.md` 新增 §22（时间线、顺序论证、丢旧积压的后果、良性竞态、五种否决方案、日志、测试）；§8.3 补一句、日志表加一行。
+  - **订正「单连接 FIFO」的说法**：`client-request-ordering.md` 的 O2 / I5 / §7.1 表、`client-scene-request-handoff-hold.md` 的 S4、`scene_lane.h` 文件头，都补上换连接时的保证。
+- **改动文件**：
+  - C++：`cpp/libs/engine/core/node/system/registration/registration_manager.{h,cpp}`；`cpp/libs/services/gate/session/comp/scene_lane.h`（只改注释）。
+  - 单测：`cpp/tests/rpc_controller_test/rpc_client_lifecycle_test.cpp`，新增 `RpcClientLoopback.InboundTakeoverClosesOnlyTheSamePeersOlderConnection`。
+  - 文档：`docs/design/{muduo-rpc-channel,client-request-ordering,client-scene-request-handoff-hold}.md`。
+  - 新写的日志、测试失败信息都是英文。
+- **已跑的检查**：两份只读预检，`test_cpp_no_raw_pointer_member.py` 13 项 OK，`test_cpp_async_callback_capture.py` 13 项 OK。没编译、没跑单测。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  1. 串行编译 core 与 `rpc_controller_test`。`OnNodeHandshake` 去掉了 const；gate、scene 两处调用点经 `gNode->GetNodeHandshakeManager()` 取的是非 const 引用，不用改。
+  2. 跑 `rpc_controller_test --gtest_filter=RpcClientLoopback.*:RpcClientHandshakeLoopback.*`。
+  3. 再编 gate、scene 节点。
+- **观测口径变化**：新增一行 WARN `Node handshake on a new connection while the same peer's older inbound connection is still open; closing the older connection (session takeover)`，正常重连不会出现。
+- **另一版状态**：Java 仓 `PARITY.md` 末尾登记「2026-12-07 入站会话接管（Java 待做）」：核对 Netty 节点链路里，同一 gate 重连后旧入站 channel 会不会被关。
+- **模型**：Opus 5.5 Max。本周 Fable 额度已用完，12-10 重置；AGENTS §10.3 要求最高档，建议 12-10 之后用 Fable 5.2 Max 独立复核。
+- **提交状态**：未执行 `git commit` / `git push`，改动都在 `main` 工作区。本文件与 Java 仓 `PARITY.md` 上有别的窗口未提交的改动，本窗口只用 Edit 追加了自己那一段；没有改 r2 审计文档。
+
+## 2026-12-07 Claude：数据覆写审计 r2 第 5 轮 `partition-core`（分区推演）并回三张尾巴卡——复核同意 6 条 low、推翻一条排除项；当场又修 2 条 low：交接中止的撤销结果未知改由冻结扫描重放，A2′ 全部改名 FenceConfirm 并拆开拒绝计数（未编译、未运行，待 Gemini；Opus 5.5 Max）
+
+- **范围**：分区推演窗口复核三张尾巴卡（C++ 交接与释放粘合、Go 认领发号与写者名册、连接与会话层）的结果与改动，并回 `docs/handoff/data-overwrite-audit-r2-round5-20261204/partition-core.json`。
+- **复核结论**：
+  - C++ 交接与释放粘合（`partition-core-tail-cpp-handoff.json`）：r2-lc#3（A2′ 应答分类 fail-open、M7 退役、旧名别名）、r2-lc#4（B4 / B5 恢复结果未知重挂看门狗）、r2-doc#3（交接标记文档按已删代码写）三条与修法都同意。排除项第 4 条「AbortTravelHandoff 结果未知保持冻结，只伤活性，设计如此」不成立，见下面 r2-lc#5。
+  - Go 认领发号与写者名册（`partition-core-tail-go-claim-mint.json`）：数据问题 0 条；r2-doc#4（发号器迁到 etcd 之后的旧口径文案，§6.4 种类数 17 → 18）、r2-doc#5（写死本机盘符路径）同意。
+  - 连接与会话层（`partition-core-tail-conn-session.json`）：r2-conn#1（同一 gate 重连时 scene 不关旧入站连接）同意。代码逻辑核过：每个目标 uuid 只有一条出站 RpcClient；接管前先核 `IsAddressedTo`；`forceClose` 排在本轮之后，在单 loop 上先于新连接上的任何业务执行；同一连接重复握手、不同 uuid、登记失败都不关任何连接。
+- **当场修的第一条（r2-lc#5，low）：交接中止的资格撤销结果未知时没人重放**
+  - **问题**：`AbortTravelHandoff` 先把撤销候选（新 H）固定在 `cancelFence` 上，再发 `kRevokeFenceLua`，回 1 才解冻。Redis 未连接、命令没发出、空应答或 ERROR 时只把 `cancellationPending` 放回 false，之后没有触发者：重连回调按 R14「重连成功不做业务逻辑」不补发，冻结扫描只在 70s 上限处置。一次丢包或 Redis 闪断就让本可原地解冻的玩家被 tip、踢线、不存盘销毁；拒存 / 存盘看门狗两支还会丢掉冻结前没落盘的进度。
+  - **改法**：1s 冻结扫描 `EnforceTravelFreezeCaps` 对没到上限的，按纯判定 `ShouldReplayRevocation`（有候选、不在途、没被明确拒绝）重放同一候选。回调里空应答或非整数打 WARN；整数 0 记 `cancellationRefused`，停止重放，冻结到新 ctx 或上限；契约外的整数按结果未知继续重放。
+  - **为什么安全**：`kRevokeFenceLua` 全程 CAS，同一候选已落地时幂等回 1；与迟到的发布帧竞争时先到者赢，两种先后都不会双持有。重放由 70s 上限封顶，最坏每名卡住的玩家每秒一次 EVAL。
+  - **没选**：就地解冻（撤销没确认时原 H 可能仍是现任，解冻后的存盘会盖过目标节点）；只给「首次调用时未连接」补一次定时重试（丢包 / ERROR 同样需要）；新增计数（WARN 加终局计数已够判读，`scene_travel_handoff_*` 的字段顺序有单测钉住）。
+  - **设计**：`docs/design/cross-zone-scene-travel.md`「2026-12-07 撤销结果未知重放」（问题、分析、改法、不采用）。
+- **当场修的第二条（r2-lc#6，low）：A2′ 名实不符与拒绝计数混计**
+  - **问题**：A2′ 自 10-23 起只读核对本轮登记的资格原件，代码名、结果名、计数与日志却叫 InheritClear / inherit_*（清继承标记）；M7（载入放弃补写）就是被这个名字误导出来的。拒绝入场的 `RefuseInheritedEntry` 还被建实体失败的三处共用，`inherit_refused` 混进与资格核对无关的拒绝。
+  - **改法**：代码、单测、Go 跨语言金样、告警注释、runbook、设计文档统一改为 FenceConfirm / fence_confirm_*（新旧对照表在 `cross-zone-scene-travel.md`「2026-12-07 A2′ 改名」）。拒绝拆成两个函数：通用的 `RefusePendingEntry` 只打一行带原因的日志、回失败，不计数；`RefuseEntryOnFenceConfirm` 只给 A2′ 用，计 `fence_confirm_refused`。
+- **补的过时文档**（都按日期加注，原文保留）：
+  - `redis-player-store-cluster.md` §3.2：`kReadSqlAck` 已删；发布脚本改名；交接资格脚本现为 `handoff_sql_barrier.h` 里 9 段；键都带 `{player_id}` tag。同文「同一连接 FIFO 依赖」结论表也加了注。
+  - `shared-redis-split-by-purpose.md`：三键 Lua 一行，FIFO 表两行。
+  - `cross-zone-scene-travel.md`：`save_barrier.handoff_fence`（现为独立 hash `player:{<pid>}:handoff_fence`）与双 SQL ACK，共五处。
+  - r2 审计文档：r2-lc#1 / #2 的三行。其中「围栏脚本 KEYS 跨 hash tag」这一条残余，已随玩家域上 Cluster 收掉。
+- **登记**：
+  - `partition-core.json`：
+    - findings 9 条：原 1 条，尾巴卡 6 条，并回复核 2 条，全部 low。每条的 related 注明 r2 编号与原件。
+    - excluded 75 处：35 + 41 − 被推翻的 1。
+    - unread 只剩两类：连接与会话层两处没逐行读的段落，以及运行证据。
+    - coverage 末段【2026-12-07 晚 并回三张尾巴卡】。
+  - r2 审计文档 `data-overwrite-rollback-audit-r2-20261019.md`：
+    - §1 计数改成 89 个编号，其中第 5 轮 17 个。
+    - 「仍开着（2026-12-07 更新）」补记：④ 里尾巴卡一项关闭。
+    - §3.13 表末与 §5.0 各加 8 行（r2-lc#3～#6、r2-doc#3～#5、r2-conn#1）。
+    - 分区推演一段补并回结论，后段待复核清单第 4 组并入。
+  - 结果目录：`README.md` 的 partition-core 行已更新。`dsweep-round6-args.json` 追加 8 条，共 150 条；README 原写 141 条，漏算了 r2-mall#4，一并订正。
+- **改动文件**（本窗口这一段）：
+  - C++：`cpp/libs/services/scene/player/comp/player_ownership_comp.h`；`cpp/libs/services/scene/player/system/{travel_freeze_cap.h, player_lifecycle.h, player_lifecycle.cpp, exit_release_mark.h, relocate_confirm.h, hosted_placement_retry.h}`；`cpp/libs/services/scene/core/system/redis.cpp`。
+  - 单测：
+    - `cpp/tests/cross_zone_test/cross_zone_test.cpp`：新增 `TravelFreezeCap.ReplayRevocationOnlyWhenStartedIdleAndNotRefused`；套件 `ExitReleaseInheritClear` 改名 `ExitReleaseFenceConfirm`。
+    - `cpp/tests/cross_zone_test/role_admission_test.cpp`、`cpp/tests/currency_test/currency_test.cpp`。
+    - Go：`go/scene_manager/internal/logic/{owner_epoch_crosslang_test.go, unqualified_holder_revoke_test.go}`。
+  - 部署：`deploy/k8s/scene-manager-alerts.yaml`（只改注释）。
+  - 文档：`docs/ops/cross-zone-failure-test-runbook.md`；`docs/design/{cross-zone-scene-travel, scene-enter-session-fence, redis-player-store-cluster, shared-redis-split-by-purpose, data-overwrite-rollback-audit-r2-20261019}.md`；结果目录的 `partition-core.json`、`dsweep-round6-args.json`、`README.md`。
+  - 新写的日志与测试失败信息都是英文。
+- **观测口径变化**：
+  - 新增 WARN `[ZoneTravel] handoff revocation outcome unknown for player …; keeping the player frozen, the freeze sweep replays the same candidate`。
+  - `scene_exit_release_events_total{event}` 与 `[ExitRelease]` 汇总行里，A2′ 的取值改名：
+    - `inherit_confirmed` / `inherit_stale` / `inherit_reply_error` / `inherit_reply_lost` → `fence_confirmed` / `fence_confirm_stale` / `fence_confirm_reply_error` / `fence_confirm_reply_lost`。
+    - `inherit_failed` / `inherit_refused` → `fence_confirm_failed` / `fence_confirm_refused`。
+  - 拒绝入场的日志改为 `[PendingEnter] refusing entry … reason=…`。
+  - 改名前的二进制仍打旧名，按对照表换读。
+- **已跑的检查**：两份只读预检 `test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 各 13 项 OK（最后一次 C++ 改动之后跑的）。没编译、没跑单测。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  1. 重编 scene，以及 `cross_zone_test`、`currency_test`、`rpc_controller_test`。
+  2. `cross_zone_test --gtest_filter=ExitReleaseFenceConfirm.*:ExitReleaseEcs.*:ExitReleaseMarkWrite.*:TravelOwnershipEcs.*:TravelFreezeCap.*:ReleaseFenceEcs.*:RoleAdmission*`（C++ 尾巴卡条目里的 `ExitReleaseInheritClear.*` 已改名）。
+  3. `currency_test` 全部。
+  4. `rpc_controller_test --gtest_filter=RpcClientLoopback.*:RpcClientHandshakeLoopback.*`。
+  5. `cd go/scene_manager && go test ./internal/logic/...`；`cd go/trade && go test ./internal/svc/...`。
+  6. `tools/scripts/tests` 下 `id_issuer_deploy_contract`、`k8s_deploy_contract`、`k8s_migrate_gate` 三份 ps1 测试。
+  7. 实跑一次（扫描接线没有 ECS 级单测盯着）：交接放弃类场景断开 zone Redis 数秒再恢复。玩家应在恢复后 1s 内解冻并收到失败 tip，而不是 70s 后被踢。
+- **另一版状态**：
+  - r2-lc#3～#6 不适用，不登记 PARITY：Java 版的交接是一笔 MySQL 交出事务，没有 handoff_fence / 撤销 / A2′ 这条链。
+  - r2-conn#1 已由尾巴卡登记到 Java 仓 `PARITY.md`（Java 待做）。
+  - r2-doc#3～#5 只改本仓文案。
+- **模型**：Opus 5.5 Max。本周 Fable 额度已用完（12-10 重置）；AGENTS §10.3 要求最高档，建议 12-10 之后用 Fable 5.2 Max 对本段与三张尾巴卡的改动做第二人复核。
+- **提交状态**：未执行 `git commit` / `git push`，改动都在 `main` 工作区。工作区里还有别的窗口未提交的改动，本窗口只按精确匹配改了自己的段落。
+
+## 2026-12-07 Claude：帮战每场奖励按策划表对齐，查出的 23 处当场修（连胜悬赏可发两份、递减被并发绕过、约战比分不在结算事务里、约战一到点就收官漏计在途对局等）（未生成、未编译、未运行，待 Gemini；Opus 5.5，建议 12-10 之后用 Fable 5.2 Max 独立复核）
+
+- **背景**：接同日「帮战灵脉易主 / 追杀令结案 / 单次反杀播报接通」条末「没改的」一项：策划第 2 层奖励表与代码的数值、口径对不上。表在先，按表改代码。需求、对齐后的数值与口径、查到的 23 个问题、一致性设计、结算页、水平扩展、没选的做法、执行步骤与验证都写在 `docs/planning/guild-play-v2-implementation-plan.md`「帮战奖励数值对齐策划表（2026-12-07）」；同文 §0 结算事务步骤表补了第 6 步首人个人态复核与第 9b 步约战；`docs/planning/guild-play-v2.md` 第 2 层奖励表下加「代码口径」。
+- **服务端（Go guild）**：
+  - 数值与口径（`internal/war/rules.go`）：基础奖励按表；负 / 平过防挂机门槛才给（`EarnsBaseReward`），逃跑的什么都不拿；平局并入负档（`BattleRewardInput` 去掉 `Draw`）；守旗阵输了 0、同一座守旗阵 6 场后递减（`SiegeDiminishPercent`）；终结连胜悬赏改 3 / 5 / 8+ 三档；破旗首功只认敌帮战旗；追杀成功 / 反杀补发帮贡、资金、战功与反杀 3,000 银两（`BonusReward`、`BountyResolution.Bonus` / `PayoutSilver`）；约战结算宽限 `FeudSettleGraceSec = 600` 与 `FeudSettleAtMs`。
+  - 结算事务（`internal/data/war_repo.go`）：追杀令奖励随去向在同一事务入账（资金、帮贡、合成一条领赏指令、战功）；第 6 步按 `PlayerStateBasis` 复核两方首人个人态，挡住同一段连胜被并发的两局各终结一次、同一对人的两局都按 100% 发；第 9b 步 `recordFeudBattleTx` 把约战比分挪进结算事务；同对手递减改两帮双向 30 分钟窗口（`ListRecentBattlesBetweenGuilds`），守旗阵递减用 `ListRecentSiegesOnGarrison`；AI 守住不给守旗帮资金、不记首胜史记；约战收官的条件带上读到的比分，过了宽限才收，宽限内照实按进行中返回。
+  - logic（`internal/logic/war_logic.go`）：奖励计算按「先读首人个人态 → 再读递减 → 再算」重写；只结算胜 / 负 / 平三种终局；结算页按查看者本人给数（`viewWarBattleResult`），填 `streak_after`；`bumpSync` 带上领赏人；查进行中约战出错改为回错误交重投；帮战面板在宽限内不展示约战条、发战书按钮冷却到收官（`feudPanelOf`）。
+  - 协议：`guild_db.proto` 加 `GuildWarBattleRecord.jackpot_merit = 27` 与组合索引 `attacker_guild_id,defender_guild_id,finished_at_ms`；`guild.proto`（客户端可见）的 `GetGuildWarBattleResultResponse` 删从来没填过的材料三项，`reserved 7, 8, 9`。
+- **客户端**（`mmorpg-client`，没跑 git）：结算页材料一行改取同一局 `BattleEndS2C` 里的事实（`GuildWarModels.cs`、`GuildWarClient.cs`、`GuildUiRoot.cs`、`GuildWarWindow.cs`），没有就不显示；EditMode `GuildWarClientAndUiTests.cs` 加「同一局才取」的用例。
+- **配表文案**：`data/localization/UiText_Ui.xlsx` 的 UI_GUILD_0154～0157、0159 中英两列（脚本 `tools/scripts/guild_war_reward_text_xlsx_patch.py`，先核旧文再写、写完回读）。
+- **单测**：不连库 `internal/war/rules_test.go`（改）、`internal/logic/war_reward_view_test.go`、`internal/logic/war_feud_panel_test.go`（新）；连库 `internal/data/war_repo_test.go`（改断言，加 7 条用例）。
+- **观测口径变化**：
+  - 新增 ERROR `[GuildWar] battle <id> skipped: outcome <outcome> is not a win, loss or draw`（作废或未知终局，按约定不该出现）。
+  - 约战收官播报（`FEUD_ENDED`）改在到点 10 分钟之后、第一个打开帮战面板的人触发，原先到点即发。
+  - `guild_war_battle` 新列 `jackpot_merit`。
+- **已跑的检查**：动到的 Go 文件 `gofmt -l` 全干净。没生成、没编译、没跑单测。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：按该节第 9 步——`proto-gen-run`；开发库清库重建或手动加索引 `idx_guild_war_battle_2`；`go/guild` 的 gofmt / build / vet / 单测与带 `GUILD_TEST_MYSQL_DSN` 的 data 包；`dev.bat gen`；客户端 `gen_proto.ps1`、`gen_messageids.ps1`、`client_compile_check.ps1`、EditMode `GuildWarClientAndUiTests`；`check_log_text_english.py`。
+- **另一版状态**：Java 版待做，记在 Java 仓 `PARITY.md`「2026-12-07 帮战每场奖励对齐策划表、结算强一致与约战收官宽限」。客户端契约变了（`guild.proto` reserved 7/8/9、5 条 UiText），Java 需用 `tools/ContractSync.java` 同步。
+- **备份**：主会话共享笔记目录 `backup-20261207-war-rewards/`（`before/`、`before-client/`、`after/`）。
+- **模型**：Opus 5.5，不是 AGENTS §10.3 要求的 Fable 5.2 Max；建议 12-10 之后用 Fable 5.2 Max 独立复核（重点：第 6 步个人态复核是否完备、约战第 9b 步与收官宽限、结算页按查看者取值）。
+- **提交状态**：未执行 `git commit` / `git push`；改动都在 `main` 工作区。
+
+## 2026-12-08 Claude：数据覆写审计 r2 第 5 轮尾巴「连接与会话层」补读收尾——2026-12-07 那条记下的两处未读段已读完，没有新问题；结果文件更新为 1 条 low（已修）+ 13 条排除（Opus 5.5 Max）
+
+- **补读**：gate `cpp/nodes/gate/handler/rpc/client_session_handler.cpp` 全文（1708 行）、`client_heartbeat.cpp` 全文（308 行）；battle `cpp/nodes/battle/client/battle_client_edge.{h,cpp}` 全文；`cpp/libs/services/gate/session/comp/session_info_comp.h` 全文；`connection_admission.cpp` 的发号（`IssueSessionId`）、建会话（`OpenPreAuthConnection` / `OpenVerifiedSession`）与承压淘汰。
+- **结论**：没有新的数据问题。新增 1 条排除：连接半关闭之后不会再派发请求。未成年人到点关连接（`CloseMinorAtPlayDeadline`）、验签失败、battle 直连握手被拒，都是先 `shutdown()` 再延迟强关；`ProtobufCodec::onMessage` 在 `!connected()` 时整批丢弃收到的字节，每派发一帧之后也再判一次（`cpp/libs/engine/core/network/codec/codec.cpp` 158-163、191-196 行）。所以到点之后客户端再发的请求一条都不会执行。
+- **结果文件**：`docs/handoff/data-overwrite-audit-r2-round5-20261204/partition-core-tail-conn-session.json` 现为 1 条 finding（r2-conn#1，low，已修）、13 条 excluded。`unread` 只剩准入的限速算式与指标导出：它们只决定接不接连接，grep 核对过不含会话、玩家、房间的数据路径。主会话并回 `partition-core.json` 时，只需加这 1 条排除，r2-conn#1 不变。
+- **代码**：本次没有新改动。复核了 2026-12-07 的接管修复（`registration_manager.{h,cpp}`、`rpc_client_lifecycle_test.cpp`）：
+  - `OnNodeHandshake` 的三个调用点：gate、scene 两处经 `gNode->GetNodeHandshakeManager()` 取非 const 引用，单测在临时对象上调，去掉 const 不影响编译；
+  - `TcpConnection::disconnected()` 在仓内唯一一份 muduo 头 `cpp/libs/engine/muduo_windows/src/muduo/net/TcpConnection.h:60`；
+  - 新用例换掉夹具服务端的连接回调，只在本用例生效，不影响别的用例。
+- **交 Gemini**：同 2026-12-07 那条（编译 core 与 `rpc_controller_test`，跑 `RpcClientLoopback.*:RpcClientHandshakeLoopback.*`，再编 gate、scene）。
+- **另一版状态**：不变，Java 仓 `PARITY.md`「2026-12-07 入站会话接管（Java 待做）」。
+- **提交状态**：未执行 `git commit` / `git push`；改动都在 `main` 工作区。本条用追加写入，没动别的段落。
+
+## 2026-12-08 Claude：数据覆写审计 r2 第 5 轮 `partition-core`（分区推演）收尾——r2-lc#5 冻结扫描重放补两条 ECS 级用例；连接与会话层两处未读段补读完并并回尾巴卡同日结果，没有数据问题；订正 gate 会话两处与代码不符的字段注释（未编译、未运行，待 Gemini；Opus 5.5 Max）
+
+- **起因**：负责人 2026-12-08 重申「查出的问题现在修，没做完按最标准的方式做，逻辑与代码全部修好再告诉我」。本窗口复查 2026-12-07 并回时留下的两处「以后再看」：r2-lc#5 的扫描接线「没有 ECS 级单测，靠实跑」；`partition-core.json` 的 unread 里连接与会话层两处没逐行读的段落。
+- **r2-lc#5 补用例**（`cpp/tests/cross_zone_test/cross_zone_test.cpp`，沿用 `LifecycleCoroutineTest` 的假 Redis 夹具）：
+  - `TravelAbortReplaysAnUnknownRevocationFromTheFreezeSweep`：撤销回 ERROR（路由层不重试 `-ERR`，原样交给回调，按结果未知处理）→ 回调只放下在途标记、不重发，玩家仍冻结、候选不变 → 调一次 `EnforceTravelFreezeCaps` 同步发出重放，命令逐字节相同 → 回 1 原地解冻，持有者换成新 H。
+  - `TravelAbortStopsReplayingOnceTheRevocationIsRefused`：撤销回 0 → 记 `cancellationRefused` → 扫描不再重放，Redis 只收到一条撤销 → 保持冻结，等新上下文或冻结上限。
+  - 2026-12-07 那条「交 Gemini」第 7 项（扫描接线没有 ECS 级单测，要实跑）就此不成立，实跑降为冒烟。`cross-zone-scene-travel.md` 原句划线并加 12-08 订正；`partition-core.json` 里 r2-lc#5 的修法、反驳尝试、位置与 unread 末条同步。
+- **连接与会话层补读**（尾巴卡窗口同日也各自读了一遍，结论一致）：
+  - 读了：gate `client_session_handler.cpp` 全文；battle `battle_client_edge.cpp` 全文；`session_info_comp.h` 全文；gate `connection_admission.cpp` 40-75、120-345 行与 battle `battle_connection_admission.cpp` 1-95 行。另核了 `gate_event_handler.cpp` 里唯一一处在断开回调之外删会话的地方（租约到期、连接对象已不在），以及 `BattleRoomManager::DetachDirectConnection` 的连接比对。
+  - 结论：没有数据覆盖 / 回档问题。排除新增 4 条：
+    - 会话号复用不会让旧连接的帧或迟到回包落到同号新会话；
+    - gate 合成的 login 请求带会话代次，节点摘除只置空、不猜继任；
+    - battle 直连按不复用的 connId 建键，只解绑仍指向本连接的直连；
+    - 尾巴卡窗口新增的「半关闭之后不再派发请求」。
+  - `partition-core.json`：
+    - findings 9 条不变；excluded 75 → 79。
+    - unread 4 → 3：两条运行证据，加一条与尾巴卡原件一致的「准入的限速算式与指标导出没逐行读」。这部分只决定接不接连接：判定是纯函数，指标导出只读。
+    - coverage 末段为【2026-12-08 补读连接与会话层】。
+    - 尾巴卡窗口 12-08 条目里说的「并回时只需加这 1 条排除」已做。
+- **顺手订正的名实不符**（只改注释与文档）：
+  - `cpp/libs/services/gate/session/comp/session_info_comp.h`（注释改为中文）：
+    - `illegalPacketCount`：注释原说重新验签会清零。实际从不清零：会话在验签成功时才建，计数随新会话从 0 开始；同一连接重复验签计一次非法包。
+    - `hmacSessionKey`：注释原说写入点推迟接线、写在 `HandleClientTokenVerify`。实际验签成功时由 `GateClientSessionHandler::DispatchTokenVerify` 写入；逐包签名校验（slice B）还没接，除调试日志外没有读者。
+  - `docs/design/gate-load-balancing-design.md`：`HandleClientTokenVerify` 改为现名并注明旧名。
+  - `docs/design/hmac-message-signing.md`：slice A 表格后加 2026-12-08 订正：`client_message_processor.cpp` 已不存在；`IllegalPacketCounter::Reset` 调用已随票据先行删掉；slice B 未接。
+  - 没改：
+    - `docs/notes/todo_{en,zh}.md` 第 244 行同样指向旧文件名，属于已完成待办的历史记录，保留原样。
+    - `IllegalPacketCounter::Reset` 本身已没有调用者，先留着：删它要动 core 头文件，与本轮无关。
+- **登记**：r2 审计文档分区推演一段加 12-08 补记，§5.0 r2-lc#5 一行补上用例；结果目录 `README.md` partition-core 行加 12-08。
+- **改动文件**：
+  - C++：`cpp/tests/cross_zone_test/cross_zone_test.cpp`；`cpp/libs/services/gate/session/comp/session_info_comp.h`（只改注释）。
+  - 文档：`docs/design/{cross-zone-scene-travel, gate-load-balancing-design, hmac-message-signing, data-overwrite-rollback-audit-r2-20261019}.md`。
+  - 结果目录：`docs/handoff/data-overwrite-audit-r2-round5-20261204/{partition-core.json, README.md}`。
+  - 新写的测试失败信息是英文。
+- **已跑的检查**：两份只读预检 `test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 各 13 项 OK（最后一次 C++ 改动之后跑的）。没编译，没跑单测。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  - 同 2026-12-07 那条第 1～6 项。
+  - 第 2 项的过滤换成 `ExitReleaseFenceConfirm.*:ExitReleaseEcs.*:ExitReleaseMarkWrite.*:TravelOwnershipEcs.*:TravelFreezeCap.*:ReleaseFenceEcs.*:RoleAdmission*:LifecycleCoroutineTest.TravelAbort*`。
+  - 加编 gate（`session_info_comp.h` 只改了注释）。
+  - 第 7 项降为冒烟：交接放弃类场景断开 zone Redis 数秒再恢复，玩家应在恢复后 1s 内解冻并收到失败 tip（runbook「handoff revocation outcome unknown」一行）。
+- **另一版状态**：本段只有单测、注释与文档，Java 不用跟。r2-lc#3～#6 不适用（Java 交接是一笔 MySQL 交出事务）；r2-conn#1 已在 Java 仓 `PARITY.md`（Java 待做）。
+- **模型**：Opus 5.5 Max。Fable 额度 12-10 重置；AGENTS §10.3 要求最高档，负责人已知。建议 12-10 之后用 Fable 5.2 Max 对 12-07～12-08 的改动做第二人复核。
+- **提交状态**：未执行 `git commit` / `git push`，改动都在 `main` 工作区。本条用追加写入，没动别的段落。
+
+## 2026-12-08 Claude：数据覆写审计 r2 第 5 轮尾巴「Go 认领、发号与写者名册」第二轮——又查出 2 条 low 当场修：dev 清 etcd 会连发号记录一起删（可能重号，只在 dev / test）；发号源接口沿用删表前的名字。旧号段口径在现行与历史文档里补齐更正
+
+- **起因**：负责人要求查出的问题当场修完、不留以后，按最标准的做法定，重要的分析与方案写进文档。接着 2026-12-07 那条（标题含「Go 认领、发号与写者名册」）往下做。
+- **新问题一：dev 清 etcd 会连发号器的三份预留记录一起删（low，只在 dev / test）**。
+  - 机理：dev 档 `AllowAutoSeed=true`，记录缺失时自动补，新块从时间下限起步；但计数器可能超前时钟（每次启动作废一块，约 256 秒的号，崩溃循环、多副本同时起会累积）。压测 wipe 原来删 etcd 全部键，却只清存档库和路由表。新一轮会把发过的计数器值再发一次，经同一个双射得到同一个永久 ID，撞上没清的邮件、帮会、交易、流水、快照、名字库里的旧行时静默串档。staging / prod 记录缺失时拒绝发号，不受影响。
+  - 定的做法（号段式发号的通行规矩：水位只增不减，重置的前提是发过的号都已销毁）：dev 清 etcd 时保留 `/id_issuer/`、`/id_registry/`，只有整套环境连同所有库重建时才一起删。
+  - 改了：`tools/scripts/stress_round19.ps1`（`Remove-EtcdKeysExceptIssuer` 按字节序分四段删、跳开两组键，删完列一遍核对，列不出来也告警）；`docs/ops/id-issuer-runbook.md` §1（删掉「压测前清空 etcd 没有问题」）；`docs/rules/stress-testing.md` 第 6 条与 `AGENTS.md` §6 摘要加例外；`go/data_service/internal/idissuer/etcd_store.go` 注释；`docs/notes/currency-crash-window-verification.md` 的 `etcdctl del --prefix /` 划掉加注；`docs/design/grpc-muduo-transport.md` 加注。
+  - 分析与没选的做法写进 [player-data-tidb-scaling-plan.md](design/player-data-tidb-scaling-plan.md) §6.4「清环境时发号水位怎么处理」：① dev 自动补记录时从「时间下限 + 7 天 + 一块」起步（每清一次就让 `ahead_of_clock` 告警、约 6 天按小块预留，dev 上的告警失效）；② 压测清掉所有库（清单随服务漂移，漏一个就重号）；③ dev 也关 `AllowAutoSeed`（多一道手工步骤，也不解决「清了记录、留着库」）。
+- **新问题二：发号源接口沿用删表前的名字（low，AGENTS §8）**：`svc.IdSegmentStore` 改叫 `IdSegmentSource`，`MissingStores` 缺它时报 `id_issuer`（原来报 `id_segment`，读起来像缺一张 MySQL 表）。调用点 `recall_channel.go`、`logic/id_segment_logic.go` 与 4 个单测同步；`servicecontext_sqlpool_test.go` 补一条「发号器不出连接池样本」。只改名、行为不变，没有外部消费者。
+- **旧号段口径补齐**（12-07 那条第 1 条的延续）：12-07 只改了现行代码与文档，带日期的历史文档只写了「冲突时以 §6.4 为准」，可照着旧步骤做的人看不到 §6.4。12-08 改成：
+  - 现行文档直接改或在原处更正：`mail-system.md` 的号段登记、发布顺序与验收表，`character-appearance-identity.md`，`capacity-model-hok-scale.md`，`tidb-phase1-and-launch-readiness.md`（文首注加各步骤处的注）。
+  - 历史文档在会被照着做的步骤旁加〔2026-12-08 更正〕注，整篇基于号段表的加文首注：`node-id-overhaul-*-20260908.md` 三篇、`guild-phase2/README.md` 与 92-handoff / 03-names / 05-economy、`id-routing-session-status-20260909.md`、`xuanming-port-decisions-20260910.md`、`friend-port-20260918.md`、`player-route-mapping-durability-proposal.md`、`player-inbox-service.md`。
+  - `tools/scripts/k8s_deploy.ps1` 一处注释改成「三份记录、Mode 是 dev 或 test」；§6.4 原来的「没改的」改写成「历史文档」，说明为什么补注。
+- **写者名册的分区行为写进设计**：[writer-roster-exhaustion-20261106.md](design/writer-roster-exhaustion-20261106.md) §5.6 加一行「网络分区：旧一代连得上库，连不上 API server 或 etcd」。每个写事务按序 `FOR UPDATE` 锁 64 行槽位并核对代次，换代之后旧一代回 `ErrWriterDenied`；名册不看 etcd 和本机时钟，冻结票的窗口按库的时钟判。
+- **结果文件**：`docs/handoff/data-overwrite-audit-r2-round5-20261204/partition-core-tail-go-claim-mint.json` 增补第 3、4 条和第 1 条的 12-08 修复范围，`coverage` 补第二轮读了什么与运行证据。没动 r2 审计文档与 `partition-core.json`，由主会话并回。
+- **验证交接（Gemini）**：没有编译、没有运行。请跑 `go/data_service` 下 `go build ./...`、`go vet ./...`、`go test ./internal/svc/... ./internal/logic/...`；`tools/scripts/tests` 的 `id_issuer_deploy_contract`、`k8s_deploy_contract`、`k8s_migrate_gate` 三份 ps1 测试；`stress_round19.ps1 -Phase wipe` 不带 `-Execute` 看计划文本；有 docker 时在 dev 栈上带 `-Execute -WipeData` 跑一次，确认 `/id_issuer/`、`/id_registry/` 下的键还在、别的键都没了。第二轮没改 C++。
+- **另一版状态**：Java 仓 `PARITY.md` 顶部登记了一条待核。Java 永久号用雪花 + 节点号租约，不直接适用；待核三件事：清掉节点号租约之后 worker 会不会撞、Java 文档有没有旧口径、「永久身份号段」一行的 biz_tag 清单从 7 个更新到 18 个。
+- **没做的**：全仓 76 份文档写死本机盘符路径（多是历史出处说明，超出本卡范围），列为后续。
+- **模型**：Opus 5.5 Max（Fable 额度 12-10 重置，负责人已知）。
+- **提交状态**：未执行 `git commit` / `git push`，改动都在 `main` 工作区。本条用追加写入，没动别的段落。
+
+## 2026-12-08 Claude：数据覆写审计 r2 第 5 轮 `partition-core` 尾巴「C++ 交接与释放粘合」补修——源端取证遇「资格原件已被取代」改为只回读数，目标已登记而源端漏收应答时不再白冻 70s、不再补发进场失败 tip；删别名 `kLuaJudgeTravelOutcome`，契约注释按实际脚本重写；订正 12-07 两条排除；设计文档补「原子脚本应答怎么接」五条（未编译、未运行，待 Gemini；Opus 5.5 Max）
+
+- **起因**：负责人 2026-12-08 要求查出的问题当场修，重要流程、分析与做法写进文档。本窗口按 12-07 修 A2′ 时总结的口径（名字跟实际脚本走、白名单分类、明确拒绝即停）复核自己 12-07 的结果，再过一遍源端取证，发现 12-07 的 13 条排除里两条判断不当：
+  - 第 4 条把 `AbortTravelHandoff` 撤销结果未知判成「设计如此」：其实与 B4 / B5 恢复口是同一个缺口，主会话 12-07 已修（`cross-zone-scene-travel.md`「2026-12-07 撤销结果未知重放」）。结果文件该条加【2026-12-08 更正】，不另计发现。
+  - 第 13 条以「名字不误导」放过别名 `kLuaJudgeTravelOutcome`：它上方的契约注释整段还按 GO-2 原版写。该条加【2026-12-08 推翻：已改】，并入下面新增的第 4 条。
+- **新增第 4 条 low，当场修**：`handoff_sql_barrier::kJudgeOutcomeLua` 在原件已被别人取代时（目标节点已登记、源端漏收 EnterScene 应答）回 ERROR。源端于是走 B2 白冻满 70s，刷两条取证失败 ERROR 和一条 `site=travel_freeze_cap` 的 MarkSentDestroy ERROR，再给已在目标节点上玩的玩家补一条进场失败 tip。踢线 34 被 gate 的 `DropKickFromUnboundScene` 挡住了，tip 不在这道栅栏的范围内。不丢数据，伤的是活性与观测。
+  - 脚本：先校验 owner_epoch；原件已被取代时一个字节不写，`return {owner, GET location}`。原件仍是本次 H / F / R 的那一支不变：无条件撤成 R、删本族标记、回读数。Go 金样 `cppLuaJudgeTravelOutcome` 逐字同步，十段脚本逐字比对一致。
+  - C++：删别名，调用点直接写 `handoff_sql_barrier::kJudgeOutcomeLua`；`player_lifecycle.h` 的 `travel_outcome` 段契约注释按实际脚本重写（4 键 4 参、两种成功应答、为什么只删本族、为什么被取代支不写、为什么不带 shebang 也安全）；应答形状只认 owner_epoch 为字符串，NIL 归 B2。收到读数之后的分类（B4–B9）没改。
+  - 安全性论证与不采用的三种替代写在 `cross-zone-scene-travel.md`「2026-12-08 取证脚本：原件已被取代只回读数」。要点：「被取代」是单调事实，读数只会导向「已放行」一族，或导向必回 0 的恢复，不会解冻；撤资格那处 `HSET` 必须保持无条件执行，「只读副本 / MISCONF / OOM 时整段被拒、什么也没写」靠的就是它（脚本不带 shebang）。
+- **负责人没提、值得推广的做法**：`cross-zone-scene-travel.md` 新增「2026-12-08 可推广的做法：原子脚本应答怎么接」五条，以后凡「发一段 EVAL、按回包推进状态」的代码都按这五条写、按这五条评审：
+  1. 名字跟实际脚本走，不留别名；
+  2. 白名单分类，契约之外一律「结果未知」；
+  3. 单测钉住返回码集合；
+  4. 结果未知 = 状态不动，由现成驱动重放已固定的同一候选（脚本对已落地的同一候选幂等回成功），终局交给现成硬上限；
+  5. 明确拒绝 = 记下并停止重放。
+- **文档订正**（补齐第 3 条）：
+  - `redis-player-store-cluster.md`、`shared-redis-split-by-purpose.md` 两份 Redis 脚本清单按存盘直提之后的代码加更正注：存盘屏障脚本与 `kReadSqlAck` 已删；`kPublishMarkDirectLua` 只碰 owner_epoch、`handoff_fence`、handoff 三键；交接资格独立成 `player:{tag}:handoff_fence`；这些键都带玩家 hash tag；取证别名已删，集群化后要求同 slot 且不重放。
+  - runbook 第 77、283、721 行与 H1c 的说明、期望、OOM 变体按不带 shebang 的实际行为改正；H1c 期望里的 `GET …:handoff_fence` 改为 `GET …:handoff` 与 `HGET …:handoff_fence handoff_fence`。
+  - `relocate_confirm.h` 注释写明：改派核实脚本只读，只能靠 shebang；它和取证脚本靠的东西不同。
+- **改动文件**：
+  - C++：`cpp/libs/services/scene/player/system/{handoff_sql_barrier.h,player_lifecycle.h,player_lifecycle.cpp,relocate_confirm.h}`。
+  - 单测：`cpp/tests/cross_zone_test/cross_zone_test.cpp`（改写 `TravelOwnership.JudgeRevokesOriginalHolderBeforeReadingOwnership`，新增 `TravelOwnership.JudgeLeavesASupersededQualificationUntouched`）；`go/scene_manager/internal/logic/owner_epoch_crosslang_test.go`（金样同步，`TestSourceJudgeScriptDeletesOnlyItsOwnLineageAndSeesReceipt` 新增子用例 `superseded_holder_returns_readings_without_any_write`）。
+  - 文档：`docs/design/{cross-zone-scene-travel,redis-player-store-cluster,shared-redis-split-by-purpose}.md`、`docs/ops/cross-zone-failure-test-runbook.md`。
+  - 结果：`docs/handoff/data-overwrite-audit-r2-round5-20261204/partition-core-tail-cpp-handoff.json`（findings 3 → 4；排除仍 13 条，其中 2 条加订正标注；coverage 同步）。
+  - 新写的测试失败信息是英文。
+- **已跑的检查**：两份只读预检在最后一次 C++ 改动之后重跑，`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 各 13 项 OK。没编译，没跑单测。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  1. 编译 scene 节点与 `cross_zone_test`、`currency_test`；跑 `ExitReleaseFenceConfirm.*`、`ExitReleaseMarkWrite.*`、`TravelOwnership.*`、`TravelOwnershipEcs.*`、`ReleaseFenceEcs.*` 与 `currency_test` 全量。本窗口 12-07 条目写的 `ExitReleaseInheritClear.*` 已被主会话改名为 `ExitReleaseFenceConfirm.*`，`inherit_*` 结果名同改为 `fence_confirm_*`，按新名跑。
+  2. `go/scene_manager`：`go test -count=1 ./internal/logic/...`，重点看 `TestHandoffFenceScriptCopiesMatchCpp` 与新子用例。
+- **观测口径变化**：目标已登记而源端漏收应答时，不再出现 `err=HANDOFF outcome superseded` 的取证失败行，也不再冻满 70s 收口；第一次取证就直接走 B8：WARN `was granted although the reply was lost/failed`，记 `granted_without_reply`。仓内没有看板、告警或脚本按这条错误串取值（grep 过，只剩单测里「脚本不再含这条错误」的断言与文档里的更正记录）。
+- **另一版状态**：Java 版交接是一笔 MySQL 交出事务（Java 仓 `PARITY.md` D1），没有交接资格脚本与源端取证，不登记待做。
+- **模型**：Opus 5.5 Max。Fable 额度 12-10 重置；AGENTS §10.3 要求最高档，负责人已知。建议 12-10 之后用 Fable 5.2 Max 对本窗口 12-07～12-08 的改动独立复核。
+- **提交状态**：未执行 `git commit` / `git push`，改动都在 `main` 工作区，只用 Edit 改了自己那几处。`partition-core.json` 第 286、296 行仍是 12-07 的旧排除措辞（取证「无问题」、别名「不误导」），按简报由主会话并回时照本窗口结果文件改。本条用追加写入，没动别的段落。
+
+## 2026-12-08 Claude:按王者量级核存档库数 K=64(结论:够,不加大;只改文档)
+
+- **问题**:负责人问「64 个库够么,用户量按王者荣耀算」。
+- **结论**(推算,未实测):够,不加大。
+  - K 不是容量单位,只决定三件事:每库单点的负载、一个地域最多摊到几套集群、整库搬迁的粒度。
+  - 2000 万在线时,每个闸门 Region 170~340 笔/s(单 Region 预算假设 1k~3k)。
+  - 最多摊 64 套集群:要用到第 65 套,得是单套集群连全地域的 1/64 都扛不住。
+  - 每库 172~516 GB。
+  - 加 K 只换来搬库更快,代价是连接、DDL、指标随 K 线性涨:go/db 这一项连接 K=64 是 2.6 万~5.7 万条,K=256 是 10 万~23 万条。
+- **负责人可能没想到的两点**(已写进文档):
+  1. 存档库的 K 只能加、不能减。落点记在目录里,只有建角按 `player_id % K` 算;加 K 只改新号落点,老号不搬。目录片数是哈希寻址,永远不能改。
+  2. 王者量级下真正变紧的是搬迁粒度:冻结窗口里那次全量比对的耗时和库大小成正比。它靠低谷搬、按 `verify` 耗时给 `-compare-budget` 或用 `-skip-final-compare` 管,不靠加 K。
+- **改动**(只改文档):
+  - `docs/design/player-data-tidb-scaling-plan.md` §7.2:决定 1 加指向;节末加「2026-12-08 按王者量级核 K=64」(逐层表、为什么不加大、搬迁粒度、退路)。
+  - `docs/design/capacity-model-hok-scale.md` §2.10:补连接构成的更正注(存档库脱钩后 go/db 一项是 Z×K×2)。
+- **没改代码**:逐层都有余量。`Resolve-PlayerStoreShards` 的 64、连接总账、告警阈值都不动。
+- **待 V5 实测**:
+  - 单 Region 写预算;
+  - 逐行摘要比对在 172~516 GB 的库上要多久(决定搬库冻结窗口),实测后补进 §7.2 节末;
+  - tidb-server 内存与连接数的关系(容量模型 §4.5 已列)。
+- **交给 Gemini**:没有要编译或运行的东西。
+- **另一版状态**:只有核算、没有行为变化,不登记 Java `PARITY.md`。
+- **模型**:Opus 5.5 Max。
+- **提交状态**:未执行 `git commit` / `git push`,改动在 `main` 工作区。本条用追加写入,没动别的段落。
+
+
+## 2026-12-08 Gemini：主城庆典「烟花与醒狮」V2 四仓落地（双零合规：0 概率 + 0 经济蹭包，6 档春节庆典 + 归元城醒狮巡游 + 永久福气里程碑，配表 `v160`）
+
+- **方案与策划**：落盘 [docs/planning/fair-monetization-city-celebration-v2.md](planning/fair-monetization-city-celebration-v2.md) 并刷新 `docs/README.md`（`gen_docs_index.py --check` 通过）。严格落实「0 概率、0 经济蹭包、0 自由文本 UGC、0 日常上班化」红线：路人点击抱拳贺岁/摸狮头恒不发绑银或道具（`bind_gold_reward = 0`、`granted_bind_gold = 0`），仅获 15–20 分钟纯视觉头顶装扮并计入获赞；施放者必得永久不清零福气值，累计 `10 / 100 / 300` 自动永久解锁 `CosmeticShowcase #14/#15/#16`。
+- **配表与协议（复用 `594/595/596` 零新 RPC）**：
+  - `tools/scripts/city_celebration_v2_xlsx_patch.py` 更新 `Item.xlsx`（`3418..3420, 3422..3424`）、`SpiritShopGoods.xlsx`（`308..313`）、`CosmeticShowcase.xlsx`（`14..16`）、`Tip.xlsx`（7 条 `CityCelebration*`）、`TableText.xlsx`（39 行双语）、`UiText_Game.xlsx`（12 改 + 17 增 `GAME_CELEBRATION_0001..0017`）、`UiText_Ui.xlsx`（11 改 + 12 增 `UI_CELEBRATION_0001..0012`）；导表 `v160`（84 表，Deploy 18/18 OK）与 `proto-gen-run` 通过。
+  - `proto/common/component/player_comp.proto` 尾插 `26 celebration_fortune_points`、`27 celebration_cheer_received`；`proto/scene/player_appearance.proto` 尾插 `PlayerAppearanceInfo#33..35`（含 `active_city_celebrations` 后进城补齐）、`CastCityCelebrationRequest#3`、`CityCelebrationView#10..13`、`CastCityCelebrationResponse#4..5`、`ClaimCityCelebrationGiftResponse#7..9`、`CityCelebrationNotify#3`。
+- **四仓代码与实跑验证**：
+  - **C++**：`appearance_rules.h`、`player_appearance.cpp`（顺带修复既有未提交 `OnDirectorySync*` 中 `muduo::LogStream << std::string_view` 编译报错）、`player_appearance_test.cpp`。验证：串行 MSBuild `proto`/`table`/`scene`/`bag_test` **0 错误**，`bag_test.exe --gtest_filter="*Appearance*:*SpiritShop*"` **39/39 PASS**，`test_cpp_no_raw_pointer_member.py`（13/13）与 `test_cpp_async_callback_capture.py`（13/13）全绿。
+  - **Java（`xuanming-server-mmo`）**：`ContractSync` 全量同步；`game-player-store` 尾插 `AppearanceState#18..19` 并追加第 **35** 代台账 `0035.schema`（`HEAD_SHA256=ac764de4...`），`PlayerStateSchemaLedgerTest` + `PlayerStateSchemaPolicyTest` **5/5 PASS**；`game-scene` 对齐 `PlayerAppearance`/`AppearanceService`/`AppearanceFeatureTest`，`PlayerAppearanceTest` + `AppearanceFeatureTest` + `*SpiritShop*` **14/14 PASS**；已同步登记 `PARITY.md`。
+  - **Python（`xuanming-server-mmo-python`）**：同步 2 份 `.proto`/`schema.pb` 与 3 表/`manifest.json`，更新 `scene_appearance.py`、`test_scene_gm_afk_appearance.py`、`test_cpp_wt_spirit_shop.py`（货架 `20→23`），`.venv` `pytest` 定向 **8/8 PASS**（注：`test_gm_admin_live_wire` 存在既有无关 `petTableId=1` 失败，未触碰；`real_tcp` 沙箱用例未跑）。
+  - **Unity（`mmorpg-client`）**：同步表/本地化/协议/消息号，新增 `CityCelebrationModels`/`CityCelebrationAudio`/`CityCelebrationStage`（含 3 份全局唯一 GUID `.meta`），更新 `SpiritShopModels`/`AppearanceClient`/`AppearanceUiArt`/`AppearanceUiRoot(.CelebrationAndGift)`/`AppearanceClientTests`（含国内无版号渠道 `IapEnabled=false` 物理隐藏「去百宝阁」按钮与持久化「静默观礼」开关）。验证：`client_compile_check.ps1` **874/874 0 错**、`run_localization_tests.ps1` **30/30 PASS**（含 100% 英文覆盖与合规词扫描）、Roslyn+NUnit `AppearanceClientTests` 定向 **3/3 PASS**。
+  - **四仓表一致性**：`item.pb`（`2DCF0461EE401083`）、`spiritshopgoods.pb`（`E90F4FA8E0EB971B`）、`cosmeticshowcase.pb`（`5F0ABA6554F8D9E8`）四仓逐字节一致。
+- **未做 / 待办**：未执行 `git commit` / `git push`（保留四仓既有未提交并发改动）；Unity PlayMode 实景视觉/音效目测与专属春节醒狮/烟花/头饰美术切片待编辑器与美术交付后复核。
+
+## 2026-12-08 Claude：帮战每场奖励对齐策划表复核——改动完好，符合 Go 错误值英文新规，没有新问题（只读核对；未生成、未编译、未运行，待 Gemini；Opus 5.5）
+
+- **范围**：接 2026-12-07「帮战每场奖励按策划表对齐，查出的 23 处当场修」条。负责人再次确认代码是否做完，本窗口逐项核了一遍。
+- **别的窗口的改动没有覆盖本次改动**：与本窗口备份 `backup-20261207-war-rewards/after/` 逐个比对。
+  - `go/guild/internal/war/rules.go`：错误值英文化窗口把 `ValidateTables` 的 11 条中文错误改成英文，奖励代码没动。
+  - 实施计划文档：只把本机盘符路径换成占位，末节「帮战奖励数值对齐策划表」没动。
+  - `docs/PROGRESS.md`、Java 仓 `PARITY.md`：只追加了别的条目。
+  - `UiText_Ui.xlsx`：别的窗口加了庆典文案，本次的 UI_GUILD_0154～0157、0159 按行比对没变。
+- **Go 错误值英文（AGENTS §2，12-07 新规）**：
+  - 本次在 `rules.go`、`war_repo.go`、`tables.go`、`war_logic.go` 新增的非注释行没有中文字符串字面量，守卫看不到的间接字符串也包括在内（扫的是 diff 里所有新增的字符串字面量）。
+  - `check_log_text_english.py`（只读静态检查）在 `go/guild` 零发现。全仓 61 条都在 `tools/proto_generator`，按 `go-error-text-english.md` §7 由别的窗口在改，本窗口没动。
+- **顺带核了两处客户端口径，都对**：约战结算宽限内发战书按钮显示的是现有文案「冷却中 / 战书冷却中」；追杀令结案播报里的银两仍是托管份额（`res.RewardSilver`），与「夺走一半赏金」的说法一致，反杀另得的 3,000 银两不混进去。
+- **仍待 Gemini**：按 12-07 两条（播报、奖励对齐）各自的验证步骤跑生成、编译、单测与客户端提取导表；播报四句新文案的英文已写在实施计划「灵脉易主与追杀令播报」§9。
+- **提交状态**：未执行 `git commit` / `git push`；改动都在 `main` 工作区。
+
+## 2026-12-08 Claude：docs 下写死的本机仓库路径按 AGENTS §9 改成 GitHub 地址（88 份文档：指引类替换，历史出处补〔2026-12-08 更正〕注；Pandora 仓按本机检出的 origin 定为 `luyuan-go/xuanming-server`；顺带更正 ranked-play V2 交接单把客户端编码交给 Codex 的问题。只改文档；Opus 5.5）
+
+- **起因**：数据覆写审计 r2 第 5 轮 `partition-core` 尾巴窗口转来的任务（12-07 那条「Go 认领、发号与写者名册」第二轮记的「全仓 76 份文档写死本机盘符路径」）：按 AGENTS §9「关联主仓库按 GitHub 地址定位，不写死盘符」清理 `docs/`。`docs/PROGRESS.md` 只追加、不改旧条目，不在范围内；图仓 `D:\work\image\designs\` 是 AGENTS §5 / §10.4 规定的作图输出目录，不动。负责人同日要求查出的问题当场修。
+- **怎么查的**：
+  - 原命令 `git grep -E 'D:\\luyuan|D:/luyuan'` 在 Git Bash 下只匹配到正斜杠写法，反斜杠写法全漏，要写成方括号形式 `[A-Za-z]:[\\/]`。放宽成 `(^|[^A-Za-z0-9])[A-Za-z]:[\\/]+[A-Za-z0-9._-]` 后，`docs/`（除 PROGRESS）共 372 行命中，逐行按仓归类。
+  - 在这个环境里用 heredoc 写的 Python 脚本，`\\` 会被吞成 `\`，正则只剩匹配 `/`；扫描脚本要用文件写入后再跑。
+  - 改完用两道脚本核对，最后都清零：一是每份文件里每个仓的第一次出现处，之前或紧邻处要有带该仓 GitHub 地址的注，或同一行已有地址；二是离最近的注超过 30 行、而那条注没写「本文 / 下文」的命中逐条看。这一步查出并补了 3 处：`guild-phase2/03-names.md` 3.15a 节在注之前、`xuanming-port-feasibility-20260902.md` 405 行的客户端仓、`tidb-phase1-and-launch-readiness.md` 1222 行离文首 1200 多行；`shared-redis-split-by-purpose.md` 的注改写成「本文的」。
+- **路径对照**（都是当时的本机检出或工作树）：
+  - 本仓 `luyuan-cpp/xuanming-server-mmo`：`D:\luyuan\xuanming-server-mmo-cpp`、`D:\luyuan\mmorpg`（旧目录名）、`D:\luyuan\wuxingqitan\mmorpg`（机器 B）、`E:\work\xuanming-server-mmo` 及其 `-team*`、`-guild`、`-equip`、`-wt-*` 工作树（机器 A）、`F:\work\xuanming-ai-workspace\xuanming-server-mmo-cpp`、`F:\work\mmorpg`。
+  - Java 仓 `luyuan-java/xuanming-server-mmo`：`D:\luyuan\xuanming-server-mmo`、`D:\luyuan\wuxingqitan\xuanming-server-mmo-java`、`D:\work\xuanming-server-mmo`。
+  - 客户端仓 `luhailong-cpp/mmorpg-client`：`D:\luyuan\mmorpg-client`、`D:\luyuan\wuxingqitan\mmorpg-client`、`E:\work\mmorpg-client` 及 `-wt-*`。
+  - `luyuan-cpp/proto2mysql`：`D:\luyuan\proto2mysql`、`E:\work\proto2mysql`。
+  - Pandora 仓 `luyuan-go/xuanming-server`：`D:\luyuan\xuanming-server`、`F:\XuanMing-Server`。地址取自本机同级检出 `xuanming-server` 的 origin（`git@github.com:luyuan-go/xuanming-server.git`；`pkg/go.mod` 的模块名仍是 `github.com/luyuancpp/pandora/pkg`，那是模块名，不是仓库地址）。文档引用的 8 条源路径（`pkg/releasetrack/policy.go`、`services/social/friend/internal/data/friend_repo.go` 等）在这份检出里都在，确认是同一个仓。
+- **怎么判**：看读者今天会不会照这段去找、去操作那个仓。
+  - 会（命令里的 `cd` / `Set-Location` / `-ProtoRoot` / `--mmorpg` / `-projectPath`、「在 X 跑」、文档头的范围说明、参考一节）：换成 GitHub 地址。命令里的路径换成占位符 `<本仓根目录>`、`<服务端仓根>`、`<客户端仓根>`、`<Java 仓根>`、`<A 仓根>`，就近写明对应的 GitHub 地址。
+  - 不会（带日期的验收记录、事故记录、核对出处、用户原话、「保留供对照」的原始块）：正文不改，在第一次出现处补〔2026-12-08 更正：… 指 `<GitHub 地址>` 当时的本机检出（AGENTS §9 按 GitHub 地址定位，不写死盘符）〕。同一文件多处时写成「本文 … 均指」，只在相隔很远或分属不同仓时分开补；标题不改，注放在标题下一行。同处已带 GitHub 地址的不动。
+- **改了的文件**（88 份；有别的窗口未提交改动的文件都先看 diff，只用 Edit 改自己那几处）：
+  - 替换（38 份）：
+    - `docs/design/`：account-deletion、actor-isolation-review-20261127、client-request-ordering、client-rpc-callback、cross-repo-port-batch4/5/6-20261127、cross-repo-port-batch7-20261128、cross-repo-port-comparison-20261123、data-overwrite-rollback-audit-20261018、data-overwrite-rollback-audit-r2-20261019、db-task-delivery-and-retention、db-task-pipeline-bottlenecks、equipment-eight-slot-implementation、friend-persistence-architecture、gate-drain-session-migration、gate-online-identity、guild-zone-client-access、kafka-bound-consumer-group、landing-recovery-sync-digest、location-release-binding、merge-zone-overhaul-20260908、microservice-zone-contract-20260914、minigame-websocket-gate、muduo-rpc-channel、release-track-gray-canary、scene-enter-session-fence、scene-navmesh-pipeline、zone_data_rollback_discard_tool。
+    - `docs/handoff/`：account-deletion-handoff-20261120、data-overwrite-audit-r2-round4-handoff-20261126、minigame-websocket-handoff-20261120、review-suggestions-remaining-handoff-20261126、spectate-tiered-fanout-followup-20261121、team-follow-afk-hosting-handoff-20261120。
+    - `docs/planning/`：guild-play-v2-implementation-plan、season-team-tournament-v3、ui-handoff/ranked-play-v2-ui-handoff。
+  - 补注（49 份）：
+    - `docs/design/`：capacity-model-hok-scale、class-skills、cross-zone-matchmaking、cross-zone-scene-travel、db-write-fencing-mysql、equipment-attributes、equipment-enhance-inlay、friend-port-20260918、generated-table-header-decoupling-plan、guild-phase2/{01-storage,02-management,03-names,04-asset-channel,05-economy,06-activities,07-rollback-fail-closed,92-handoff}、infra-reconnect-overview、jubaozhai-rmb-consignment-plan、leaderboard-system、mail-system、mixed-version-persist-field-protection、mystery-merchant、node-id-overhaul-changelog-20260908、node-id-overhaul-qa-20260908、player-attribute-allocation、player-data-tidb-scaling-plan、player-features-ui、pve-team-size-matching、shared-redis-split-by-purpose、stall-system、team-backfill-matching、team-system、tidb-phase1-and-launch-readiness、turn-based-battle-server、turn-battle-gap-closure、world-channel-switch、xuanming-port-decisions-20260910、xuanming-port-feasibility-20260902、zone-redis-regression-guard-20261022。
+    - `docs/handoff/`：data-overwrite-audit-r2-remaining-handoff-20261127、data-overwrite-audit-r2-round5-20261204/{brief,review-brief}。
+    - `docs/notes/`：code-rigor-complete-qa-2026-09-23（用户原话下另起一行补注）、todo_en（英文注）、todo_zh。
+    - `docs/ops/`：incident-friend-lock-order-deadlock-2026-09-21、incident-local-enter-game-3023-2026-10-22、incident-scene-ecs-gameplay-20261014。
+  - 两样都有（1 份）：`docs/design/jubaozhai-market.md`（`-ProtoRoot` 换占位符；对照 Pandora 拍卖实现那处补注）。
+- **顺带更正：ranked-play V2 交接单把客户端编码交给了 Codex**。`docs/planning/ui-handoff/ranked-play-v2-ui-handoff.md`（2026-11-25）是「Codex 专供」的 Unity UGUI 编码交接单，与现行 AGENTS §10.1「Codex 只作图、不写代码」冲突，第五节的启动 Prompt 还含引擎术语、脚本名和协议名（§10.4）。
+  - 改法：文首补更正注，第五节 Prompt 标作废，其余保留作历史记录。标题不改，因为 `docs/README.md` 索引按标题生成。
+  - 只读核对客户端仓 `luhailong-cpp/mmorpg-client`：任务 A–D 与任务 E 第 1 条已落地，UI 文案改走本地化表，与 11-25「终版道家 Q 版 UI 资源与 UGUI 全量接入」条一致。
+  - 任务 E 第 2 条（宝宝技能分组头与被动技能只读、主动技能「法力不足 / 被封 / 受控」的禁用原因、多预告目标短字角标）没有落地记录，战斗技能键上也没找到禁用原因的判断。这是客户端编码，按现行分工由 Claude 在客户端仓另起会话补做并逐项核实，编译与单测交 Gemini。
+- **有意没改的**：
+  - 图仓 `D:\work\image`，以及 `E:/work/image`、`F:/work/image`。
+  - 非仓库目录：`E:\work\output`、`tmp`、`tools`、`artifacts`，`E:\work-archive-*`，Program Files，`C:\Users\…`，`D:\secure`，`D:/linux-build`，`D:\luyuan\tools`（Unity.exe、ponytail-source），`D:/luyuan/work/.research-staging`，仓外日志存档 `D:\luyuan\wuxingqitan\friend-lockorder.log`。还有 `planning/ui-handoff/battle-art-prompts.md:28` 的 imagegen 定稿图：机器 A 的输出目录，本机没有这张图。
+  - 只写 `E:\work` 父目录、说「旧隔离工作树不再是执行入口」的句子（`equipment-attributes.md:576`、`equipment-enhance-inlay.md:722`）：指的是父目录，不指某一个仓。
+  - `D:/luyuan/Pandora-Server`（`design/tip-code-axis.md:367`、`notes/2026-09-14-network-failures-and-process-pauses.md:276`）：Pandora 仓里查不到这个目录名，确认不了是不是同一个仓。
+  - `docs/stress/*prev-summary*.txt` 的 `Run directory: F:\work\mmorpg\…`：压测脚本的原样输出。
+  - `handoff/data-overwrite-audit-r2-round5-20261204/partition-core.json:165`：审计发现标题，引的是违规原文。
+  - `handoff/data-overwrite-audit-r2-round5-20261204/review-brief.md:13`：本机笔记目录，不是仓库。
+  - `tidb-phase1-and-launch-readiness.md:13`、`db-write-fencing-mysql.md:17`：同处已带 GitHub 地址。
+  - 「同级目录」式相对路径（如 `season-team-tournament-v3.md` 的 `--mmorpg ..\xuanming-server-mmo-cpp`）：不是盘符路径，沿用 AGENTS §4「同级 `mmorpg-client`」的布局约定。
+  - Pandora 不登记进 AGENTS §9：§9 列的是本项目并行维护的仓，Pandora 是移植对照的来源仓，文档里按它的 GitHub 地址定位就够了。
+- **不是本条改的**：`docs/design/writer-roster-exhaustion-20261106.md` 两处 Java 仓路径（即 `partition-core.json:165` 那条发现）是第 5 轮窗口另行改成 GitHub 地址的，同批还加了 §5.6「网络分区」一行。
+- **验证交接（Gemini）**：只改文档，没有要生成、编译或运行的东西。没有新增文档，也没改文档标题，`docs/README.md` 索引不用重生成。
+- **另一版状态**：不涉及功能。Java 仓 `luyuan-java/xuanming-server-mmo` 有 44 份 `.md` 写死本机路径，以 `docs/porting/*-spec.md` 与 `PARITY.md` 为主；Java 仓 AGENTS 里没有这条规则。按负责人「Java 留到 todo」列为 Java 侧待办，本条没碰 Java 仓。
+- **模型**：Opus 5.5。
+- **提交状态**：未执行 `git commit` / `git push`，改动都在 `main` 工作区。本条用追加写入，没动别的段落。
+
+## 2026-12-08 Claude:发件箱片号和存档库落点相关,改成先打散再取模;记下王者量级的后续想法
+
+- **起因**:负责人问「还有好想法吗」(接上一条 K=64 核算)。复核按 player_id 分片的各层时发现一个真问题。
+- **问题**:
+  - 存档库按 `player_id % 64` 落库,同库里的审计发件箱片号原来是 `player_id % 16`。16 整除 64,一个库里全部玩家的片号都等于「库号 % 16」。
+  - 每库实际只用 1 片,全地域只有 64 个转发单位,不是设计写的 1024 个。
+  - 一个库的全部审计写入挤在每种 kind 一条追加尾巴上。王者量级每库每秒 2.7k~5.5k 笔存盘,超过单 Region 写预算假设。
+- **修法**(go/db):
+  - `playerstore.AuditShardOf` 改成 `Mix64(player_id) % 16`,复用收件箱分片的 splitmix64 终结函数 `shared/inboxshard.Mix64`。
+  - `TestAuditShardOf` 的金样换成新值;新增 `TestAuditShardOfSpreadsPlayersOfOneStoreDatabase`,钉住同一个库的玩家摊满 16 片。用 BigInteger 手算核过:旧算法每库 1 片,新算法每库 16 片,每片 91~149(均值 125)。
+  - `relay.go` 包注释、`proto/common/database/mysql_database_table.proto` 的 `shard` 字段注释同步改。只改注释,不改字段。
+  - 已有的行不用清:转发每轮扫一个库的全部 16 片,旧算法写下的行照常投出、删除。
+- **同类检查**(全仓按 player_id 取模的地方):
+  - 目录片号 = 路由行分片号,是故意对齐;
+  - 收件箱早就先过 `Mix64`;
+  - 业务库里按 `player_id % 64` 分工的表都在单个库里,不相关;
+  - C++ 定时存盘 `playerId % 600` 按秒看是平的,不改。
+  - 理由都写进了总体方案 §7.2 节末。
+- **记下的后续想法**(`docs/design/player-data-tidb-scaling-plan.md` §7.2 节末「同日复核出的问题与后续想法」):
+  1. 立即存盘的量是王者量级最大的未知数,超了先按价值分级节流(要负责人定),再调 `WriterSlotPartitions`,不动 K;
+  2. 搬库 `verify` 用 TiDB 资源组限速,V5 用 `EXPLAIN` 核逐行摘要下推;
+  3. 冷玩家归档、go/db 按存档库分工两件大改要负责人拍板,上线后也能做;
+  4. 上线前缺一张「上线后改不了的参数」总表。
+- **文档**:
+  - `docs/design/player-audit-outbox.md` §3:片号一行,新增「片号为什么先打散」;
+  - `docs/design/player-data-tidb-scaling-plan.md` §7.2 节末;
+  - Java 仓 `PARITY.md` 新增「2026-12-08 存档库内的发件箱片号要先打散」(Java 待做)。
+- **交给 Gemini**:
+  1. 在 `go/db` 下(`GOTOOLCHAIN=local`):`gofmt -l internal/playerstore internal/auditoutbox` 应无输出,`go vet ./internal/playerstore/... ./internal/auditoutbox/...`,`go test -count=1 ./internal/playerstore/... ./internal/auditoutbox/... ./cmd/migrate/...`。重点看 `TestAuditShardOf`、`TestAuditShardOfSpreadsPlayersOfOneStoreDatabase`。
+  2. `dev_tools.ps1 -Command proto-gen-run`:只为把 `mysql_database_table.proto` 的注释同步到生成物,生成代码的逻辑不变。这份 proto 是服务端库表,客户端不用同步。
+  3. 真库发件箱用例照原门控跑一轮(`audit_outbox_integration_test.go`、`internal/auditoutbox/sql_integration_test.go`),确认片号取自 `AuditShardOf` 的断言仍过。
+- **没核的**:没有运行任何编译和测试。`Mix64` 的值用 PowerShell BigInteger 算,splitmix64 参考值对上了(`0x9e3779b97f4a7c15` → `0xe220a8397b1dcdaf`)。
+- **模型**:Opus 5.5 Max。
+- **提交状态**:未执行 `git commit` / `git push`,改动在 `main` 工作区。本条用追加写入,没动别的段落。
+
+## 2026-12-09 Claude：12-08 两轮宕机后的整仓检查——git 库都没坏，Python 仓两个被清零的单测已恢复；Go 错误值英文化收尾核对（只改文档和这两个单测；Opus 5.5）
+
+- **出了什么事**：
+  - 12-08 凌晨四次非正常重启（开机 00:22、00:42、03:03、06:53）。晚上 22:48:48 F:（KIOXIA EXCERIA G2）掉线约 1 秒，随后蓝屏 0x7A，23:14、23:15 两次开机。
+  - 12-07 03:38 以来共 10 次非正常重启：0x1E 五次、0xC000021A 一次、0x7A 一次、没有蓝屏记录三次。能读到原因的两次都是换页读盘失败：03:03 转储的 0x1E（参数 0xC0000006），以及 23:14 的 0x7A。F: 掉线两次（12-07 01:53、12-08 22:48）。
+  - EventLog 6008 写的「上一次关闭时间」只是存活戳，不是宕机时刻。06:24:03 那条，机器其实跑到 06:52:28；判断宕机时刻要看会话记录最后的时间戳。
+- **查了什么**（12-08 23:5x）：
+  - 三个服务端仓跑 `git fsck --full`，client 跑 `git fsck --connectivity-only`。
+  - 四个仓的全部改动 / 未跟踪文件逐个扫：0 字节、全零、新出现的 NUL。
+  - 共享笔记目录和会话记录也扫了。
+- **结果**：
+  - git 库都没坏。cpp 980 个、Java 70 个文件，0 问题。client 4 项，0 问题；22:48 丢的只是后台重打包的临时包，重启后已重新打包。
+  - Python 仓两个单测被写成全零，修改时间都是 08:24:11，跟晚上掉线无关：`tests/test_cpp_1212_scene_loadouts_progression.py`、`tests/test_scene_gm_afk_appearance.py`。
+  - 同一时刻，Gemini 会话自己的日志尾部也成了全零，所以 Gemini 08:23 那轮验证（各 Go 模块 `go test`、client 编译检查）没有留下结果。
+  - 会话记录出现全零的洞：Claude 13 份、Gemini 17 份，多数是 12-08 07:10 之后写的内容，不少窗口早上的最终报告丢了。
+  - 共享笔记目录有 3 个文件是 12-07 断电弄坏的，全零。内容在仓里都有，已改名加后缀 `.all-zero-20261207`。
+- **怎么恢复的，为什么这样选**：
+  - `test_cpp_1212_scene_loadouts_progression.py` 恢复为 HEAD。08:12 Gemini 的 `git status` 显示它没改过，清零后的大小也与 HEAD 一样（41499 字节）。
+  - `test_scene_gm_afk_appearance.py` 恢复为 HEAD 加 Gemini 12-08 06:42 的那处改动。改动原文取自 Gemini 未截断的日志，拼出来是 40204 字节，与被清零的文件一字不差。两份都过了 Python 语法解析。
+  - 没采用的做法：两份都直接 `git checkout`，会丢掉 Gemini 对外观单测的改动；从 `__pycache__` 反编译，会丢注释和格式。
+- **代价与边界**：
+  - 清零原因没查清：08:24 前后机器没有重启，系统日志也没有磁盘错误。
+  - client 没跑 `fsck --full`。那要把 45 GB 全读一遍，在 F: 不稳时做大读写本身有风险，跑不跑等负责人定。
+  - 扫描只能查出全零和 NUL。内容被换回旧版本这种损坏扫不出来，要靠写的窗口自己核对。
+  - 两个磁盘上都丢过数据，盘、内存、供电都要负责人排查。
+- **Go 错误值文案英文化**：
+  - 乙块窗口报 12-08 晚八组全部改完。12-09 主会话复跑 `tools/scripts/check_log_text_english.py`，exit 0。
+  - r2 文档 §3.13 末那条和 r2 剩余交接 §6 第 4 条已更新。
+  - flag 帮助和指标 Help 要不要也改英文，等负责人定。
+- **交给 Gemini**：
+  1. 在 Python 仓：`.venv\Scripts\python.exe -m pytest tests/test_cpp_1212_scene_loadouts_progression.py tests/test_scene_gm_afk_appearance.py -k "not gate_tcp and not real_tcp"`。
+  2. 重跑 12-08 08:23 那轮丢了结果的验证：各改动 Go 模块 `go test -count=1 ./...`、client 编译检查。
+  3. Go 错误值英文化：各模块 `go build`、`go vet`、`go test`（robot 先 `go mod vendor`），清单在复核 JSON 的 `for_gemini`。
+- **模型**：Opus 5.5（Fable 周额度 12-10 重置）。
+- **提交状态**：未执行 `git commit` / `git push`。本条用追加写入，没动别的段落。
+
+## 2026-12-08 Claude：判死释放在途、持有节点恢复身份之后才落地——加恢复尾段，丢失上限回到 5 秒（存档直写 §9 第 13 条）；顺带改掉几处过时引用（未编译、未运行，待 Gemini）
+
+- **起因**：负责人 12-08 要求本窗口范围内查出的问题全部当场修、按最标准的做法定、过程与方案写进文档。复核 `dead_holder_release.go` 文件头那条「残余」时查实：持有节点同时和 etcd、玩家域 Redis 失联被判死，判死释放 ② 复核之后、③ 落地之前节点重注册、玩家同落点重连复用实体（复用不认领），③ 照样落地；补存一恢复就停，玩家要等 60 秒一轮的定时存盘才被发现，挂机不动的更晚。超出负责人 11-26 定的「最多丢 5 秒」。
+- **改法**：C++ `PlayerLifecycleSystem::RunIdentityAtRiskSaves` 在身份恢复后按补存节奏再跑 `kIdentityRecoveryTailSec` = 30 秒；前 25 秒只存有改动的，最后 5 秒那一轮每名可改的玩家强制写一笔（没改动是零行写），由 go/db 核对写权还在，被拒就按被废黜销毁。长度依据：③ 用 LeaveScene 的请求 ctx，最晚在 scene_manager `Timeout`（11.5 秒）到期时发出，再加已发出 COMMIT 的落地余量 2 秒；最后一轮在身份确认 25 秒后才开始。Go 新增跨语言契约测试守「(尾段 − 补存间隔) × 1000 ≥ Timeout + 2000」。分析、不采纳的方案、值得记的做法见 `player-save-direct-commit.md` §9 第 13 条；判死释放放开交接源那一轮（12-07）值得记的做法补在 `location-release-binding.md` §18.10。
+- **改动文件**：
+  - C++：`cpp/libs/services/scene/player/system/player_lifecycle.cpp`（常量 `kIdentityRecoveryTailSec`、状态 `recoveryTailTicksLeft`、`RunIdentityAtRiskSaves`）；`cpp/tests/cross_zone_test/cross_zone_test.cpp`（新增 `RecoveredIdentityKeepsSavingForATailThenVerifiesTheClaim`、`RecoveryTailClaimCheckRejectedDestroysTheEntity`；原 `IdentityAtRiskSavesSkipFrozenPlayersAndStopOnceConfirmed` 改为 `IdentityAtRiskSavesSkipFrozenPlayers`，「一恢复就停」不再成立）。
+  - Go：新增 `go/scene_manager/internal/logic/dead_holder_release_crosslang_test.go`（`TestIdentityRecoveryTailCoversInFlightDeadHolderRelease`）；`dead_holder_release.go` 文件头「残余」改写成两层收口，第 3 步调用处写明必须用请求 ctx；`holder_lease.go` 文件头补一句。
+  - 文档：`player-save-direct-commit.md`（§5.5 判死释放一句；§9 第 9 条第四款的改名句改成已改名；§9 第 12 条过时引用；新增 §9 第 13 条；§10 Java 一行）；`location-release-binding.md`（§17.8 第 6 条写明 PARITY 哪一行；§17.9 第 7 条过时引用，并更正「属失租冻结」的错误归属、写明真正的闭合做法；§18.8；新增 §18.10）；`data-consistency-guarantee-map-20261020.md`（handover-single-writer-v#1、§6.2 第 4 条、§6.3 第 2 条、核验表第 2 行）；`docs/ops/cross-zone-failure-test-runbook.md`（恢复尾段两条日志；按旧文案 grep 会漏）。
+- **预检**：`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 各 13 条全过。改前文件都备份在 C:，逐个 diff 核过只有本条的改动；NUL 0，行尾未变。
+- **没修、要负责人拍板的一处**：`location-release-binding.md` §17.9 第 7 条（无资格撤销与复用实体的竞态；存档库长时间不可用、墙钟落后、重登落在一次 RPC 窗口里三样叠加）恢复尾段管不到：那个节点的身份一直是确认的。完全闭合要「复用实体时以 E 认领一次」，同一个改动也让本条的判死释放窗口零丢失。它要改存盘与认领的状态机（`player_store_client.*`；复用路径要等认领应答、与在途存盘排队），那块正有别的窗口在改（未提交），本窗口受托不动。
+- **没碰**：§9 第 8 条第三款（Redis 回退且时钟落后）的代码另有窗口在改（`owner_epoch.go` 的 `storeObservedOwnerEpoch` 等，未提交），文档那一款仍写「保留」，由那个窗口同步。
+- **交 Gemini**：
+  1. C++：编 scene 与 `cross_zone_test`，先跑 `--gtest_filter='PlayerStoreDirectEcs.*Identity*:PlayerStoreDirectEcs.*RecoveryTail*'`，再全量跑 `cross_zone_test`。
+  2. Go（在 `go/scene_manager` 下）：`gofmt -l ./internal/logic`（应无输出）、`go vet ./internal/...`、`go test ./internal/logic/ -run 'IdentityRecoveryTail|DeadHolder|ReleaseDeadPlayerStoreHolder|OwnerDead|HolderLease' -count=1`，再全量 `go test ./internal/... -count=1`。
+  3. 冒烟：起一个 scene，断开它到 etcd 和玩家域 Redis 超过租约再恢复，日志应先后出现 `node identity confirmed again; keeping the 5s save cadence for another 30s …` 和约 30 秒后的 `recovery tail ends with this pass; …`。
+- **Java**：不适用（Java 没有判死释放与 location 标记链），写在 `player-save-direct-commit.md` §10。
+- **另外**：`C:\Users\luyua\.gitconfig` 被 NUL 字节写坏（盘掉线留下的），本窗口没动它，git 命令都带 `GIT_CONFIG_GLOBAL=/dev/null` 跑，请负责人自己修。
+
+## 2026-12-09 Claude：Redis 回退且时钟落后时玩家进不了场——认领被拒的 scene 报回写权行代次，scene_manager 铸造越过它，重登一次即恢复（存档直写 §9 第 8 条第三款；接手 12-07 宕机打断的那一轮；未编译、未运行，待 Gemini）
+
+- **起因**：12-07 加载链窗口（r5-load）按负责人「查出的问题现在修、不留残余」，要求 §9 第 8 条第三款不再「保留」、现在修。原来不采纳的理由只是成本，不是修不了。「独立复核认领存盘序号下限两轮改动」窗口当天写了 Go 一侧，写到一半被 12-07 07:4x 的宕机打断（该窗口报 error_during_execution，进程已不在）。12-09 由它派出的窗口接手：先核对宕机前写的文件都在、内容完整，再补 C++ 一侧、测试和文档。
+- **问题**：
+  - 玩家域 Redis 退回到早于某次已被认领的铸造（从旧备份恢复、落后的副本被提升），`owner_epoch` 计数落到写权行代次 Er 之下。
+  - scene_manager 的墙钟又比丢掉的那次铸造慢，铸出的 E ≤ Er。
+  - 认领回 `STALE_OWNER`（E<Er）或 `NOT_HOLDER`（E=Er），每次重登都同样被拒，直到墙钟追上 Er。不丢不盖，但玩家进不了场。
+- **改法（Lamport 时钟 / HLC 的接收规则）**：
+  - scene 认领被拒（`STALE_OWNER` / `NOT_HOLDER`，写权行代次非 0）时，把写权行代次写进 `player:{id}:owner_epoch_store_observed`。写入只升不降：Lua 先比位数再逐字节比，不经过 double，也不依赖 locale；EX 7 天。
+  - scene_manager 铸造多读这把键，取 max(观察值 + 1, 存档观察值 + 1, 墙钟)。被挡住的玩家重登一次就恢复，与墙钟何时修好无关。
+  - 这把键只管活性，不参与围栏（围栏仍是 TiDB 写权行）。丢了、过期、坏值，最坏多被拒一次。
+  - 代次仍只由 scene_manager 在铸造 Lua 里推进，铸造 Lua 不改。
+  - 不采纳的方案及理由写在 `player-save-direct-commit.md` §9 第 8 条第三款：凭证标记带回 Er、zxid 式化身号、scene 直接抬键、每次铸造读 go/db、普通 SET、Lua 里比字符串或转成数字。
+- **改动文件**：
+  - 12-07 那个窗口写的（本窗口逐个核过）：
+    - `go/scene_manager/internal/logic/owner_epoch.go`：`mintTargetEpoch` 改成三个参数，新增 `storeObservedOwnerEpoch`。
+    - `changesceneutil.go`：`placePlayerLocationCtx` 读键，并加指标与 ERROR 日志。
+    - `go/scene_manager/internal/metrics/metrics.go`：`scene_manager_owner_epoch_mint_store_ahead_total`。
+    - `go/shared/ownerepoch/ownerepoch.go` 与 `ownerepoch_test.go`：`StoreObservedKey`。
+    - `deploy/k8s/owner-epoch-alerts.yaml`：`SceneManagerOwnerEpochMintStoreAhead`。
+  - 本窗口：
+    - C++ 代码：
+      - `player_ownership_comp.h`：键、存活秒数、`kRecordStoreObservedOwnerEpochLua`。
+      - `player_lifecycle.h/.cpp`：`HandlePlayerStoreClaimed` 的被拒分支上报，加单测注入点 `SetStoreObservedOwnerEpochSenderForTest`。
+    - C++ 单测：
+      - `cross_zone_test.cpp`：新增 `PlayerStoreDirectEcs.RefusedClaimReportsTheRowOwnerEpochToSceneManager`。
+      - `currency_test.cpp`：`PlayerDomainRedisKeysMatchGoContract` 补键形、存活秒数、同 slot。
+    - Go 单测：
+      - `owner_epoch_mint_test.go`：
+        - 12-07 改了签名，旧用例还是两个参数，已改。
+        - `TestMintTargetEpoch` 补存档观察值的各档和上限用例。
+        - 新增 `TestEnterScene_MintStepsPastTheStoreObservedEpoch`。
+      - `owner_epoch_crosslang_test.go`：新增 `TestStoreObservedOwnerEpochScriptKeepsTheMax`，取 C++ Lua 原文在 miniredis 上跑。
+  - 顺带修：
+    - `go/shared/redisslot` 的保留后缀表：
+      - 漏登了 `owner_epoch_store_observed`，以及此前就漏登的 `holder_lease`、`hosted_presence`、`hosted_return`。
+      - 规则是新增 `player:{<id>}:` 键必须登记，否则 data_service 可能把它当字段。
+      - 已补登，并更新契约测试 `TestReservedPlayerKeySuffixes`。
+    - 12-07 那批的代码注释、指标注释和告警说明，都写着「撤销 / 判死释放先围写权行、再推进 Redis 的窗口」，不准，三处已改正：
+      - 无资格撤销只把写权行围到当前计数，触发不了这个指标。
+      - 判死释放不推进 Redis 计数，要等下一次铸造才越过。
+  - 文档：
+    - `player-save-direct-commit.md`：
+      - 状态行和 §0 第 3 条已更新。
+      - §9 第 8 条第三款改为已修，12-07 原结论留作历史。
+      - §10 加 Java 一行。
+    - `zone-redis-regression-guard-20261022.md`：§4.3.1 补「前提不成立时」，§7 指标表补一行。
+    - `enter-scene-zone-routing.md`：§7 键表补一行。
+    - `redis-player-store-cluster.md`：保留后缀说明补登记。
+- **预检**：
+  - `test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 各 13 条全过。
+  - 改前文件都备份在 C:，逐个 diff 核过，只有本条的改动；NUL 0、CR 0。
+  - 没改 proto。
+  - r5-load 12-05 在 `enterscenelogic.go` 里的 `placementOrRouteAttempted` / `rejected_before_placement_or_route` 没动，还在。
+- **交 Gemini**：
+  1. C++：编 scene、`currency_test`、`cross_zone_test`。先跑 `--gtest_filter='CurrencyTest.PlayerDomainRedisKeysMatchGoContract'` 和 `--gtest_filter='PlayerStoreDirectEcs.RefusedClaimReportsTheRowOwnerEpochToSceneManager'`，再全量跑两个测试程序。
+  2. Go：
+     - `go/shared` 下：`go test ./ownerepoch/ ./redisslot/ -count=1`。
+     - `go/scene_manager` 下，依次：
+       - `gofmt -l ./internal`，应无输出；
+       - `go vet ./internal/...`；
+       - `go test ./internal/logic/ -run 'MintTargetEpoch|MintStepsPastTheStoreObservedEpoch|StoreObservedOwnerEpochScript|WallClockFloor' -count=1`；
+       - 最后全量 `go test ./internal/... -count=1`。
+  3. 有 promtool 时：`promtool check rules deploy/k8s/owner-epoch-alerts.yaml`。
+  4. 冒烟（可选，本地环境）：
+     - 把某玩家写权行（`player_store` kind 0）的 owner_epoch 改成当前毫秒 + 60000。
+     - 登录一次：应被拒，Redis 出现 `player:{id}:owner_epoch_store_observed`，值为该代次。
+     - 再登录一次：应成功，scene_manager 打 `[OwnerEpochMint] ... was behind the player_store write row` 的 ERROR。
+- **更正上一条**：12-08「恢复尾段」那条写「§9 第 8 条第三款的代码另有窗口在改」，不准。那是 12-07 被宕机打断、进程已不在的那一轮，不是有人在改；本条接手做完。
+- **Java**：不适用，写在 `player-save-direct-commit.md` §10，按约定不登记 PARITY。
+  - Java 的 owner_epoch 在 MySQL `player` 行上推进（`PlayerMapper` 的 `owner_epoch = owner_epoch + 1`），不在 Redis 里铸造。
+  - 所以计数不会随 Redis 回退落到写权行后面。
+- **另外**：`C:\Users\luyua\.gitconfig` 12-09 复查已无 NUL 字节，git 能正常解析（不清楚是谁修的）。上一条「请负责人自己修」的提醒作废。
+
+## 2026-12-09 Claude：存档直写 §9 第 8 条第三款（存档观察代次）派发方复核——逐项核过，没有新问题（只读核对；未编译、未运行，待 Gemini；Opus 5.5）
+
+- **范围**：两部分。
+  - 本窗口 12-07 宕机前写的 Go 一侧：铸造取 max(观察值 + 1, 存档观察值 + 1, 墙钟)、指标与告警、`StoreObservedKey`。
+  - 「关掉存盘直连 §9 第 8、9 条剩余残余」窗口 12-09 补的 C++、单测和文档，见同日「Redis 回退且时钟落后时玩家进不了场」那条。
+- **核过的点**：
+  - 报回的是写权行的代次：go/db 认领被拒时，应答的 `owner_epoch` 取锁后读到的写权行（`go/db/internal/playerstore/store.go`）。
+  - C++ 的 Lua 没问题：
+    - 入参按规范十进制校验，比大小先比位数、再逐字节比，只升不降；
+    - 键缺失或是坏值时直接覆盖。
+  - C++ 的发送没问题：
+    - Redis 没连上时 `Hiredis::command` 直接回 `REDIS_ERR`，不会崩；
+    - 回调只按值捕获 `playerId`。
+  - E 恰好等于 Er（认领回 `NOT_HOLDER`）也能恢复：会话结束凭证的空行释放回 `NOT_HOLDER` 时，`DetachedReleaseSettled` 算落定，照常写凭证、删 location。
+  - Go 端到端用例的前提成立：没有 location 时，`samePhysicalNode`、`crossNodeHandoff` 都为假，按计数键的值铸造。
+  - 9-8-9 订正的那句是对的：
+    - 无资格撤销只把写权行抬到 E（`fenceUnclaimedPlayerStore`），随后计数再加一，写权行不会跑到计数前面；
+    - 本窗口 12-07 写的「撤销 / 判死释放先围写权行、再推进 Redis 的窗口」不准。
+  - `go/shared/redisslot` 保留后缀表补登的四个键，与契约测试的期望顺序一致。
+  - Java 不适用：`PlayerMapper` 在 MySQL 里递增 owner_epoch，Redis 里只有位置投影。
+- **宕机后的检查**：本条涉及的 18 个文件都没有 NUL 和 CR 字节。
+- **预检**：`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 各 13 条全过。
+- **交 Gemini**：照同日那条的「交 Gemini」跑，不另加。
+
+## 2026-12-09 Claude：聚宝斋交易状态文字本地化——人民币寄售、提现、竞拍、材料市场不再显示服务端原码，未知码显示「处理中」；拍品与挂单视图加 order_state，结束时分清成交与退回；顺带修 go/trade 与 Python 版商城视图不认 FORFEITED、支付桥拉起失败的写死中文（未编译、未运行，待 Gemini；Opus 5.5）
+
+- **起因**：客户端把 `RmbConsignmentView.state` / `phase` 原样显示给玩家（`EconomyTradeUiViews.cs` 寄售行、`CommerceWindow.cs` 状态栏）。约定是按码查本地化表，见 `jubaozhai-rmb-consignment-plan.md` §3.13。
+- **排查时多找到三处同类问题，按「查出的问题现在修」一并修了**：提现单 state、竞拍拍品 state、材料市场挂单 state（后两者是合同阶段名）也都原样显示。
+- **码表与规则**：全部码、文案和「state 与 phase 谁说了算」写在 §3.13「状态文字已落地」。要点：
+  - LISTED（商城）/ ESCROWING（trade 本地视图）由 phase 细分，其余 state 是结论，优先于 phase。例如撤单受理后阶段还停在 `rmb_registering`，也显示「撤回中」。
+  - 不认识的码显示「处理中」，不露原码，也不冒充已知结论。
+  - 派单里举例的阶段名（如 `rmb_publishing`）与代码不符，以代码为准：`engine.go` / `rmb.go` 的合同阶段与 Java mall 的 `commerce_consignment.state`。
+- **改动**：
+  - 文案：新脚本 `tools/scripts/trade_status_text_xlsx_patch.py` 已跑过。
+    - `UiText_Game.xlsx` 追加 GAME_JUBAOZHAI_0225..0248（ID 303907..303930），原有行逐格比对无变化。
+    - `UiText_Ui.xlsx` 改 UI_JUBAOZHAI_0031：去掉第三个占位符，只填一条状态。
+    - 永久 ID 台账 `uitext_ids.json` 没手改，由导表登记。
+  - 客户端（`mmorpg-client`）：
+    - `Game/Jubaozhai/EconomyTradeModels.cs` 新增 `TradeStatusText`：`RmbConsignmentTextId`、`RmbWithdrawalTextId`、`AuctionLotTextId`、`MarketOrderTextId`。
+    - `UI/Ugui/Jubaozhai/EconomyTradeUiViews.cs` 改 1 处调用，`CommerceWindow.cs` 改 4 处调用。
+    - EditMode 单测 `EconomyTradeModelsTests.TradeStatusCodesShowLocalizedTextAndUnknownCodesShowProcessing`。
+  - Go：`go/trade/internal/commerce/rmb_mall.go` 的 `rmbListing.view()` state 白名单补 `FORFEITED`。
+    - 原因：Java mall 人工处理没收收入后，寄售从 MANUAL 改成 FORFEITED，卖家再查这条寄售报 `unknown mall consignment state`。
+    - 商城列表只返回 LISTED / LOCKED，不受影响。
+    - 单测：`rmb_test.go` 的 `TestRmbListingViewAcceptsEveryMallStateAndRejectsUnknown`。
+  - 拍品与挂单走到 `done` 时分清成交与退回（本条初稿把它记成「没做」，按「查出的问题现在修」当天补上）：
+    - 问题：原先一律显示「已结束」，卖家看不出拍品卖没卖掉。客户端也不能看 `highest_bidder` 猜：人工作废拍卖、交付失败整单退回之后出价人还在，拍品却已退回。
+    - `proto/trade/commerce.proto`：`AuctionLotView` 加 `CommerceOrderState order_state = 12`，`MarketOrderView` 加 `= 11`，与 `CommerceOrderView.state` 同源，都取合同行的 status。
+    - `go/trade/internal/logic/commerce_logic.go` 的 `lotView` / `marketView` 填上它；新单测 `commerce_view_test.go` 的 `TestLotAndMarketViewsCarryOrderStateSoDoneShowsItsOutcome`。
+    - 客户端：`done` + SETTLED 显示拍品「已售出」、挂单「已成交」（新文案 GAME_JUBAOZHAI_0248）；`done` + CANCELLED 显示「已退回」；没带 `order_state` 时（Java 版补上之前）显示「已结束」。
+    - 值可靠的依据（引擎走到 `done` 只写 SETTLED / CANCELLED，人工处理都回原阶段或 return 再结案）写在 §3.13。
+  - Python 版（`xuanming-server-mmo-python`，照 Go 一比一移植的平替服务端）同日对齐：
+    - `proto/trade/commerce.proto` 快照改前与本仓 HEAD 逐字一致，改后与本仓工作区一致。
+    - `src/xuanming/trade/service.py` 的 `_lot_view` / `_market_view` 填 `order_state`。
+    - `src/xuanming/trade/mall_adapter.py` 的 `_RMB_LISTING_STATES` 补 `FORFEITED`：它自己的 `mall_game` 会写这个状态，同样的漏项。
+    - 新单测 `tests/test_trade_status_views.py`。
+    - 生成物 `src/xuanming/contracts/schema.pb` 没手改，交 Gemini 重新生成。
+  - 复核时在同一个交易窗口又查出三处，当场修了：
+    - 支付桥拉起失败的文字写死成中文，状态栏原样显示，英文语种下也是中文：
+      - 安卓与小游戏的桥只在真机编译（`#if UNITY_ANDROID` / `UNITY_WEBGL` 且 `!UNITY_EDITOR`），编辑器的编译体检和 EditMode 都编不到，先前的本地化漏了这两个文件；
+      - 新脚本 `tools/scripts/jubaozhai_pay_launch_text_xlsx_patch.py` 已跑过：`UiText_Game.xlsx` 追加 GAME_JUBAOZHAI_0249..0256（ID 303941..303948），原有 3940 行逐格比对无变化；「支付参数缺失」复用商店桥在用的 0220；
+      - `AndroidPayBridges.cs`、`MinigamePayBridges.cs` 改为 `UiText.Get`。支付宝桥在工作线程取文字，`UiLocalizationStore` 的读路径写明线程安全，不用切线程；
+      - 规则写进 `payment-recharge.md` §22.10。
+    - `JubaozhaiClient.cs` 请求失败的告警日志是中文，按客户端「诊断日志用英文」改了。
+    - `JubaozhaiModels.cs` 删掉没人用的 `JubaozhaiCatalog.Title = "万象阁"`：类注释说文案都来自本地化表，只有它写死，全仓无引用。
+  - 两个写表脚本加了并发保护：载入后文件被别的窗口改过就中止、什么都不写，重跑即可（同 `mail_xlsx_patch.py`）。
+    - 起因：`UiText_Game.xlsx` 当天就有别的窗口在追加行（303931..303940 是 GAME_CORELOOP），整表写回会抹掉对方的行。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：
+  1. 服务端导表与协议生成：`dev.bat gen`（导表后接 proto 生成）。
+     - 应生成 `UiTextIds` 的 GAME_JUBAOZHAI_0225..0256 共 32 个新常量。
+     - `uitext_ids.json` 应新增 303907..303930 与 303941..303948 共 32 条登记。
+     - 导表器的跨文件唯一、占位符一致、合规词检查应全过。
+     - Go 生成物 `go/proto/trade/commerce.pb.go` 的 `AuctionLotView`、`MarketOrderView` 应多出 `OrderState`。
+  2. 客户端（在 `mmorpg-client` 下）：
+     - 先跑 `pwsh -File tools/sync_tables.ps1`，同步 `UiTextIds.cs` 与 `locale_*.pb`；
+     - 再跑 `pwsh -File tools/gen_proto.ps1` 与 `pwsh -File tools/gen_messageids.ps1`（`commerce.proto` 是客户端可见协议，AGENTS §4）；
+     - 再跑 `pwsh -File tools/client_compile_check.ps1`，应 0 错误；
+     - `AndroidPayBridges.cs` 与 `MinigamePayBridges.cs` 上面那步编不到，要按 Android 与 WebGL 目标各编一次脚本，这两个文件应无报错。
+       - 一种做法：Unity batchmode 带 `-buildTarget Android` / `WebGL`（要装对应平台模块，编辑器不能开着这个工程）。
+       - 另一种：`client_compile_check.ps1 -KeepArtifacts` 留下的 `poll.rsp` 里把 `UNITY_EDITOR*` 宏换成 `UNITY_ANDROID` / `UNITY_WEBGL`，用同一个 csc 再编。
+     - EditMode 跑 `EconomyTradeModelsTests`，应全过、原有用例不回归；
+     - 最后跑 `pwsh -File tools/run_localization_tests.ps1`。
+  3. Go（在 `go/trade` 下）：
+     - `gofmt -l ./internal/commerce ./internal/logic`，应无输出（本窗口已跑过）；
+     - `go vet ./internal/...`；
+     - `go test ./internal/commerce/ -run 'TestRmbListingView' -count=1`；
+     - `go test ./internal/logic/ -run 'TestLotAndMarketViewsCarryOrderState' -count=1`；
+     - 再全量跑 `go test ./internal/... -count=1`。
+  4. robot：`cd robot`，`go mod vendor`，再 `go build ./... && go vet ./...`；vendor 里应有 `proto/trade/commerce.pb.go` 的更新（别的窗口改过的协议也会一起进来，属正常）。
+  5. Python 版（在 `xuanming-server-mmo-python` 下）：
+     - 先跑 `python tools/build_protocol.py` 重新生成 `schema.pb`；
+     - 再跑 `pytest tests/test_trade_status_views.py tests/test_trade_mall_rmb.py tests/test_trade_service.py`；
+     - 最后全量跑 `pytest`。
+- **Java**：TODO。两版共享客户端契约，Java 版 trade 下发的寄售 state / phase、提现 state、合同阶段码必须与 §3.13 码表一致，拍品与挂单视图也要填 `order_state`；Java 加新码同样先加文案和客户端映射。
+
+## 2026-12-09 Claude：整服重启后进场景要试几次——GO-3 再入屏障起点改取同号现任实例的连续在册起点（未编译、未运行，待 Gemini；Opus 5.5）
+
+- **现象**：负责人反映启动服务器后要进几次场景才进得去。
+- **根因**（本机 2026-12-09 日志，时间按 UTC-5）：
+  - 10:56 整机蓝屏（System 日志 Kernel-Power 41，BugcheckCode `0xEF`），旧 scene 进程（实例 `7a700b89…`）没走退出流程就消失，玩家还在线，交接资格（H）留在 Redis；
+  - 11:12 整服重启：新 scene 进程（`6017ade5…`）拿回 node 1，scene_manager 也一起重启，没见过旧实例消失；
+  - 11:13:55 玩家第一次进场景，GO-3 只能从这一刻起算 20s 再入屏障，回 17；login 推 3023，客户端回到选角；
+  - 两条连接上共被挡 8 次，11:14:18 屏障到期接管，11:14:19 进场。
+  - 不是服务端代码出错，也不是数据问题：scene 进程没走退出流程就消失时（整机宕机、强杀；本地停服脚本 `cpp_nodes.ps1 -Command stop` 就是 `Stop-Process -Force`），它名下在线的玩家整服重启后第一次进场景都要白等一个屏障。
+- **事故复盘**：`docs/ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md`（大白话版、逐步代码流程带文件行号、完整时间线、日志原文、顺带看到的问题）。
+- **修法**（`docs/design/cross-zone-scene-travel.md` §13.11，含安全论证与逐条反例）：
+  - 屏障起点取两者中早的一个：本副本观察到旧实例消失的时刻，以及同号现任实例在本副本镜像里连续在册的起点（同键、同 etcd `CreateRevision`、同实例才沿用，否则记为此刻）。
+  - 现任实例能占到这个号，说明旧实例的占位键之前就删了；C++ 失租重注册只认领原号，号被占就冲突关停。所以这个起点不早于旧实例的真实消失时刻，与原有证据一样安全。
+  - 顺带：每次 fullSync 后，原有证据会被后推到此刻；有了在册起点，重同步不再给没回来的玩家重压一个屏障。
+- **改动**：
+  - `go/scene_manager/internal/logic/` 下的 `load_reporter.go`（`nodeEntry` 加 `createRevision` / `registeredSince`，watch PUT 与 fullSync 写镜像前定起点）、`owner_replaced.go`（`registrationSeenSince`、屏障起点取早、按在册起点放行的 INFO 日志）、`enter_hosted_placement.go`（调用签名）。
+  - 单测 `owner_replaced_test.go` 新增 4 个，见 §13.11。
+- **名实订正**：
+  - 子用例「旧实例仍挂在别的键下(失租后以新号重注册…)」改名：C++ 失租重注册不换号；
+  - `go/login/.../entergamelogic.go` `notifyEnterGameFailed` 注释里「客户端收到 3023 直接拆连接回选服」已过时（客户端 11-12 起连接还在时回选角），注释与 §13.10 第 3 条已同步。
+- **客户端表现不改**：17 的「可重试」没有传到客户端（login 一律推 3023），改它属客户端契约变更，本次只修根因。
+- **交 Gemini**：照 §13.11「交 Gemini」跑：
+  - `go/scene_manager` 下 `gofmt -l`、`go vet`、定向与全量 `go test`；
+  - `go/login` 下 `go build ./...`；
+  - 可选冒烟：硬杀 scene 后整服重启，scene_manager 起来满 20s 后进场景，应一次进去。
+- **另一版状态**：Java 仓 `PARITY.md` 顶部登记「2026-12-09 GO-3 再入屏障起点……」，Java 待核（GO-3 在 Java 是「已有等价」，没有这道屏障）。
+- **提交状态**：未执行 `git commit` / `git push`，改动在 `main` 工作区。`owner_replaced_test.go`、`docs/PROGRESS.md`、Java 仓 `PARITY.md` 上有别的窗口未提交的改动，本窗口只改了自己的部分。
+
+## 2026-12-09 Claude：战斗技能面板——禁用原因改由服务端逐技能回填（单一判定链），被动 / 条件追击只读展示，宝宝面板分组头，预告目标短字角标；顺带修受控空等 25 秒、受控算挂机、封印挡不住职业技能（论剑 V2 交接单任务 E 第 2 条；未编译、未运行，待 Gemini；Opus 5.5）
+
+- **起因**：交接单 [ranked-play-v2-ui-handoff.md](planning/ui-handoff/ranked-play-v2-ui-handoff.md) 任务 E 第 2 条一直没落。查下来不只是缺 UI：
+  - 被动从没下发：`runtime_skills` 在 `StripEngineOnlyState` 里被清空，`skill_table_ids` 只有可施放的主动技能。
+  - 客户端自己猜禁用原因，和服务端分叉：耗蓝按原价算（服务端按减耗后），不认禁物理 / 禁法术修正、次数、蓄力、沉默、气血消耗；誓约禁控在客户端复刻了一份且不看阵营，切磋规则禁控完全不知道。
+- **按「查出的问题现在修」一并修的服务端问题**：
+  - 眩晕 / 冰冻 / 昏睡 / 混乱的玩家仍在 `pending_actor_ids`，整回合空等到 25 秒超时 → 受控单位不再等待；
+  - 修完上一条，受控玩家会被算成连续空闲（挂机 / 投降排除）→ 受控回合不计空闲；
+  - 封物 / 封法只看配置技能的 `action_tags`，职业技能与旧技能封不住 → 按 `damage_type` 折算；这两类技能失败降级普攻前也检查封物；
+  - 混乱选技 `CheckConfiguredSkill` 另立口径 → 改走同一条判定链。
+- **设计**：全部写在新文档 [battle-skill-cast-verdict.md](design/battle-skill-cast-verdict.md)（需求、设计、思想、漏洞、步骤、执行六节）。要点：
+  - 单一判定链 `CheckSkillCastable` + `ValidateSkillCastTarget`，提交校验、出手复核、托管、混乱选技、快照回填全走它，原因与提交结果不可能分叉。
+  - 协议 `battle_data.proto`：`enum eBattleSkillBlockReason` + `BattleActorState.skill_block_reasons = 51`，只放不可施放的技能；切磋规则与试炼誓约两种禁控分成两个码。
+  - 节点沿用「先脱敏、再按收信人回填」：脱敏一律清空，`FillSelfItems` 只给本人与本人宝宝回填；`runtime_skills` 同样只留本人单位。观战、回放为空。
+  - 水平扩展：判定是本房间引擎状态上的纯函数，每帧按收信人算，不引入跨房间 / 跨节点共享状态，战斗节点照旧按房间数加减副本。
+- **改动**：
+  - 服务端：`proto/battle/battle_data.proto`；`turn_battle_engine.{h,cpp}`、`configured_battle_effects.cpp`、`battle_room_manager.cpp`。
+  - 服务端单测：`skill_trigger_test.cpp` 3 个、`class_skill_test.cpp` 1 个、`battle_observer_contract_test.cpp` 1 个；`turn_battle_engine_test.cpp` 的观战视图辅助函数同步清两个新字段。
+  - 文案：新脚本 `tools/scripts/battle_skill_cast_text_xlsx_patch.py` 已跑过（幂等，查永久 ID 台账）：`UiText_Ui.xlsx` 加 UI_BATTLE_0515..0522（405349..405356），`UiText_Game.xlsx` 加 GAME_CORELOOP_0393..0402（303931..303940）。台账 `uitext_ids.json` 没手改，由导表登记。
+  - 客户端（`mmorpg-client`）：
+    - 新增 `UI/Ugui/Battle/BattleSkillPanelLogic.cs`（分组、原因文案、禁用戳判断）；
+    - `BattleScreen.cs`：宝宝三页签换成一张带分组头的列表，被动整行只读展示说明，主动键禁用显示原因，`OnSkillPicked` 兜底提示只看服务端原因；删 `ResolveSkillBlockReason`、`SkillCategory`；
+    - `Game/Battle/BattleSkillBanModels.cs`：删 `IsSkillBlockedByTrialVow`（客户端复刻的控制技能判定，现由服务端原因取代）；
+    - `Game/CoreLoop/CoreGameplayLoopModels.cs`：`TelegraphShortLabel`、`CollectTelegraphTargetLabels`；`BattleCoreHudOverlay.cs`、`BattleScreen.SetCoreLoopActorMarkers` 改传「目标 → 短字」；`BattleUnitView.cs` 护卫盾标上方加「护卫」；
+    - EditMode 单测：新增 `Battle/BattleSkillPanelLogicTests.cs`；`Role/CoreGameplayLoopTests.cs` 加 `TelegraphTargetLabels_JoinIntentsPerTargetAndSkipResolved`；`Role/TrialJournalClientTests.cs` 删已移除函数的测试段并改名。
+    - `Docs/ClientProtocolCompatibility.md` 加一节说明。
+  - 交接单页首加 2026-12-09 完成说明。
+- **静态预检**：`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 已跑，13 + 13 全过。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code）：照设计文档 §6.2：
+  1. `dev.bat gen`（导表 + 协议生成）：应新增 18 个 `UiTextIds` 常量与台账登记，C++ / Go 生成物出现 `eBattleSkillBlockReason`、`skill_block_reasons`；
+  2. C++ 编译，跑 `turn_battle_engine_test` 与战斗节点测试（重点用例名见 §6.2），再全量回归；
+  3. 客户端：`tools/sync_tables.ps1` → `tools/gen_proto.ps1` → `tools/gen_messageids.ps1` → `tools/client_compile_check.ps1`（应 0 错误）→ EditMode `BattleSkillPanelLogicTests`、`CoreGameplayLoopTests`、`TrialJournalClientTests` 与其余回归 → `tools/run_localization_tests.ps1`；
+  4. robot：`go mod vendor` 后 `go build ./... && go vet ./...`。
+  5. 新增文档后已跑 `python tools/scripts/gen_docs_index.py`。
+- **留给后续（不影响正确性）**：
+  - 技能表 192 条里 66 条说明带策划备注「；首测参数，待平衡。」，被动行会原样展示（技能书原本也展示），交策划清理配表；
+  - 所有单位的 `skill_ranks` 对所有收信人可见（既有），是否算情报泄漏属玩法取舍，未改；
+  - 出手期「封物不降级普攻」与「受控不计空闲」没有各自的专门单测。
+- **另一版状态**：Java 版 TODO，已在 Java 仓 `PARITY.md` 顶部登记；Python 版（`nodes/battle*.py`）TODO，契约同设计文档 §8。
+- **提交状态**：未执行 `git commit` / `git push`，改动在两个仓的 `main` 工作区。`turn_battle_engine.cpp`、`battle_data.proto`、`UiText_*.xlsx`、`PROGRESS.md`、交接单与 Java 仓 `PARITY.md` 上有别的窗口未提交的改动，本窗口只改了自己的部分。
+
+## 2026-12-09 Claude：复用实体之前先认领——换了客户端来复用实体时先以本次路由的代次认领，判死释放在途与无资格撤销两处竞态完全闭合（存档直写 §9 第 13 条「补全」、落点释放绑定 §17.9 第 7 条；接 12-08 提出的后续任务；未编译、未运行，待 Gemini；Opus 5.5）
+
+- **起因**：12-08 那条（上面「判死释放在途、持有节点恢复身份之后才落地」）把「复用实体时以 E 认领一次」列为最彻底的做法，当时 `player_store_client.*` 正有别的窗口在改，受托不动。主窗口 12-09 核实这两个文件 12-07 02:37 之后没人再碰，约束已不成立，按负责人「查出的问题现在修、按最标准的做法定」交本窗口做完。动手前再核了一遍没人在改，改前把 9 个文件备份到 C:。
+- **改法**（两种先后为什么都不丢、为什么这样选、被否决的做法、代价与边界见 `player-save-direct-commit.md` §9 第 13 条「补全」）：
+  - 触发：`HandleEnterGameNode` 第 4 步，实体在、换了客户端（会话号或 gate 实例不同、登录代次更新，与 `EnterScene` 第 1 步同一判据）、不是托管落点。这一支照载入登记待入场条目、预登记会话，不发 A2′，回 `kLoadRequired`，调用方照常发认领。同一次登录的路由与托管落点照旧同步复用。
+  - `PlayerStoreClient`：认领在途时提交的快照压着（`pendingHeldForClaim`），认领有结论、回调返回之后才放行；认领被拒时作废（回调按「被取代」结清），没有结论照发。认领、播种、落定判断里压着的快照不算「认领之前的存盘」（`HasSavesAheadOfClaim`）。
+  - `HandlePlayerStoreClaimed` 实体在时：成功 → `CompleteReuseAfterClaim`（入场前提同载入；不管入场成没成都采纳认领代次，没成补存一笔）；被拒 → 回 tip、清条目、不存盘销毁（`reuse_claim_refused`），写权行代次照常报给 scene_manager；没有结论 → 实体保持原样，`ResaveAfterAbandonedReuse` 强制补存一笔定去留。
+  - 等认领期间让路：`FinishExitAfterPersist` 与 `HandlePlayerSaveRejected` 留给认领的结论（`IsReuseClaimPending`）；认领请求的代次取待入场上下文与实体代次的较大者；认领时不丢复用实体的审计队列；节点层 `ProcessClientPlayerMessage` 把这条会话按「载入中」处理（`IsReuseEntryPendingForSession`）。
+  - 顺带修：`IsStaleGateInstance` 原来先看实体。同号会话（gate 以同一 node_id 重启）等认领期间会把新客户端判成陈旧、把老进程判成当前，改成先看待入场条目。
+- **改动文件**：
+  - C++：`player_store_client.{h,cpp}`、`player_lifecycle.{h,cpp}`、`cpp/nodes/scene/handler/rpc/scene_handler.cpp`。
+  - 单测：`cross_zone_test.cpp`（新增 `ReuseClaimEcs.*` 五例；`GateInstanceFenceEcs.ExitGameFromOldGateProcessIsStale` 加等认领期间的断言；既有十二处换了客户端的复用改为 `kLoadRequired` + `CompleteReuseClaim()`）、`bag_test/player_store_client_test.cpp`（新增四例）。
+  - 文档：`player-save-direct-commit.md`（状态行；§5.5 判死释放一句；§9 第 12 条一句；§9 第 13 条标题、「不采纳」挪出第一项、新增「补全」；§10 Java 一段）、`location-release-binding.md`（§17.9 第 7 条标闭合）。
+- **预检**：`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 各 13 条全过。逐个与 C: 备份 diff：`player_lifecycle.cpp` 的 `SNAPSHOT_LOGOUT` / `SNAPSHOT_LOGIN` 两块、`cross_zone_test.cpp` 的背包实例布局等几块是别的窗口同时在改的，本窗口没碰；其余都是本条的。NUL 0，行尾未变。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code；本条不改协议，不用跑生成）：
+  1. C++：编 scene、`cross_zone_test`、`bag_test`。
+  2. 先跑 `cross_zone_test --gtest_filter='ReuseClaimEcs.*:ConnectionLostHoldReentry.*:EnterFenceEcs.*:GateInstanceFence*:HostedPlacementReentry.*:SceneEntryPermissionTest.*:PlayerStoreDirectEcs.*'` 和 `bag_test --gtest_filter='PlayerStoreClientTest.*'`，再全量跑两个测试程序。
+  3. 冒烟：登录 → 断线 → 30 秒租约内重连（同落点复用实体），应正常进场、断线前的进度还在；scene 日志不应出现 `claim of player … refused` 与 `destroyed without persisting`。再用另一台设备顶号登录同一角色，同样正常进场。
+- **Java**：不适用（Java 没有判死释放与无资格撤销这两种第三方围写，新登录一律经库行夺权），写在 `player-save-direct-commit.md` §10，不登记 PARITY。
+- **提交状态**：未执行 `git commit` / `git push`，改动在 `main` 工作区。
+
+## 2026-12-09 Claude：数据覆写审计 r2 第 5 轮 `partition-core` 并回两张尾巴卡 12-08 第二轮——新增 r2-lc#7、r2-ops#3、r2-ds#4 三条 low，逐条复核同意（都已由尾巴卡当场改，未编译、未运行；Opus 5.5 Max）
+
+- **起因**：12-08 负责人重申「查出的问题现在修」。之后，「C++ 交接与释放粘合」「Go 认领、发号与写者名册」两张尾巴卡按各自「可推广的做法」又复核了一轮，各补出新问题并当场改了，12-08 晚回报。本窗口（分区推演）复核后，并回 `partition-core.json` 与各登记处。本次只改登记与文档，没有改代码。
+- **r2-lc#7（C++ 尾巴卡第 4 条）**：
+  - 问题：源端取证脚本 `kJudgeOutcomeLua` 原先把「资格原件已被别人取代」当 ERROR 回。这种情形是目标节点已登记、源端漏收 EnterScene 应答。源端到 scene_manager 单边不通时，源端白冻 70s、刷三条 ERROR，还给已在目标节点上玩的客户端补一条进场失败 tip。
+  - 改法：被取代支在任何写之前回 {owner_epoch, location}，交 `ClassifyOwnership` 按 owner_epoch 判。
+  - 复核要点：
+    - 被取代支在 HSET / DEL 之前返回，回出去的 owner_epoch 先过 uint 校验（`handoff_sql_barrier.h:350-352`）。
+    - owner_epoch 已前进时，落 B7 / B8 / B9「已放行」一族，只销毁、不解冻。
+    - 同代被取代时落 B4；回执完全吻合时落 B5。两支都经 `kResumeFenceLua`。它要求原件仍是本次的 R（`:380`），被取代时必回 0，即保持冻结到上限、不重发。这与修改前的结局相同（修改前 ERROR 走 B2、冻到上限），没有新增的解冻时序。
+    - 被取代支不删本族标记。修改前回 ERROR 同样一个字节不写，删除行为没变。
+    - Go 金样 `cppLuaJudgeTravelOutcome` 与 C++ 脚本（含共享前导）本机逐字比对一致。这是文本比对，不是跑测试。
+    - 与 r2-lc#5 的撤销重放不冲突：那条走 `kRevokeFenceLua`，本次没改它。
+- **r2-ops#3（Go 尾巴卡第 3 条）**：
+  - 问题：dev 清 etcd 原来连发号器的三份预留记录一起删。dev 档自动补记录时从时间下限起步，计数器超前时钟时，会把没清的库里留着的旧号再发一次。
+  - 改法：按键的字节序分四段删，跳开 `/id_issuer/` 与 `/id_registry/`，删完再列一遍核对。
+  - 复核：四段区间 [空格,/)、[/,/id_issuer/)、[/id_issuer0,/id_registry/)、[/id_registry0,末尾) 正好覆盖两组前缀之外、首字节可打印的全部键。全仓没有别的整库删 etcd 的命令。
+  - 定的做法与三种没选的做法见 `player-data-tidb-scaling-plan.md` §6.4「清环境时发号水位怎么处理」。标准做法是：号段式发号的水位只增不减，重置的前提是发过的号都已销毁。
+- **r2-ds#4（Go 尾巴卡第 4 条，r2-doc#4 同族）**：
+  - 改法：`IdSegmentStore` 改名 `IdSegmentSource`；`MissingStores` 的缺失名由 `id_segment` 改为 `id_issuer`。只改名，行为不变。
+  - 复核：`go/` 下已没有旧名，新名与既有错误码 `ErrCodeIdSegmentSourceError` 一致。
+- **r2-doc#3 扩展**：
+  - C++ 尾巴卡给两份 Redis 脚本清单也加了 12-08 更正：`redis-player-store-cluster.md` 的盘点条，`shared-redis-split-by-purpose.md` 的存盘屏障与三键 Lua 两行。与本窗口 12-07 在相邻位置补的注说法一致。
+  - C++ 尾巴卡留给主会话的「r2 审计文档 248、249、662 行仍写旧名」，12-07 并回时已加补注（现在是 248、249、678 行），不用再改。
+- **登记**：
+  - `partition-core.json`：
+    - findings 9 → 12。
+    - excluded 79 → 78。C++ 尾巴卡「别名 `kLuaJudgeTravelOutcome` 不误导」一条被它自己推翻、并入 r2-lc#7，所以移出。其余抄录的 C++ 排除项按原件 12-08 版同步了行号与两处补注。
+    - unread 仍是 3 条，末条追加本轮的 Gemini 命令。
+    - coverage 末段为【2026-12-09 并回尾巴卡 12-08 第二轮】。
+  - r2 审计文档：
+    - §1 总数 89 → 92，其中第 5 轮 17 → 20。
+    - §3.13 表末与 §5.0 各加三行。
+    - r2-doc#3 两行补上扩展。
+    - 分区推演一条补 12-09 说明。
+  - 第 5 轮目录 `README.md` 的 partition-core 一行；`dsweep-round6-args.json` 去重清单 150 → 153 条。
+  - Java：r2-lc#7 不适用，Java 交接是一笔 MySQL 交出事务。r2-ops#3、r2-ds#4 已由 Go 尾巴卡登记在 Java 仓 `PARITY.md`「2026-12-08 发号器清环境保留水位…」一节。
+- **交 Gemini**（本窗口不编译、不跑测试）：
+  - cross_zone_test 加过滤 `TravelOwnership.*`，含新用例 `TravelOwnership.JudgeLeavesASupersededQualificationUntouched`。
+  - go/scene_manager：`go test ./internal/logic/...`，含 `TestSourceJudgeScriptDeletesOnlyItsOwnLineageAndSeesReceipt/superseded_holder_returns_readings_without_any_write` 与 `TestHandoffFenceScriptCopiesMatchCpp`。
+  - go/data_service：`go build ./...`、`go vet ./...`、`go test ./internal/svc/... ./internal/logic/...`。
+  - `tools/scripts/tests` 下的三份 ps1 测试：id_issuer_deploy_contract、k8s_deploy_contract、k8s_migrate_gate。
+  - `stress_round19.ps1 -Phase wipe` 先不带 `-Execute` 看计划文本；有 docker 时在 dev 栈带 `-Execute -WipeData` 跑一次，确认两组发号器键还在、别的键都没了。
+  - 完整清单见 `partition-core.json` unread 末条。
+- **模型**：Opus 5.5 Max。本周 Fable 额度用完，负责人定，偏离 AGENTS §10.3；建议 12-10 之后用 Fable 5.2 Max 再复核。
+
+## 2026-12-09 Claude：玩家数据瘦身第一批——账本窗口 256、背包条目只存实例、快照只在会话边界拍、外围表按保留期清载荷（容量审计 P0 落地；未编译、未运行，待 Gemini；Opus 5.5）
+
+- **设计与理由**：[player-data-capacity-and-slimming-audit.md](design/player-data-capacity-and-slimming-audit.md) §7–§9；交接单 [player-data-slimming-handoff-20261209.md](handoff/player-data-slimming-handoff-20261209.md)。负责人定：个人游戏、未上线、数据全清、main 上改、按最标准做法定、不等压测、Java 只登记。
+- **存档瘦身**：
+  - B1 资产账本窗口 1024 → 256 位（C++ `asset_op_ledger.h` 与 Go `assetop/classify.go` 同值，MaxSpan 128、MaxPending 16），单人最坏约 310 KB → 78 KB；GM 回收证据上限每人 768 条。
+  - B2 存档 `ItemEntry` 只留 pos / bag_type / instance，其余 reserved，没有实例的条目打 ERROR 丢弃。
+  - B3 审计快照只在会话边界拍（`ContinuesSessionElsewhere`）；快照保留 30 → 14 天，流水保持 180 天（合规，不采纳 30 天建议）。
+- **外围表**：
+  - 收件箱终态满 14 天载荷置空，按片、每副本一份内存游标（player-inbox-service.md §9.1）。
+  - friend / mail 过期清理出厂 `delete`。
+  - `mail_asset_op` 终态满 30 天删（mail-system.md §4.6）。
+  - match 个人结算原件在终态迁移的同一条语句清空。
+  - match 已发布整局原件满 30 天清空，可签发试炼约战帖的局保留；终局重放与 Battle 收据查询改为只核摘要。
+- **记下来的好做法**（审计文档 §7.7）：
+  - 每副本各跑一份幂等分批清理，按片分工，片条件在 `LIMIT` 之前并落在索引列上。
+  - 写都带原条件复核；翻页用游标，躲 TiDB 的 GC 前删除标记。
+  - 处置过的行把无读者的排期列归零，移出扫描区间，重启不重扫。
+  - 行留作收据、载荷按保留期清，读者只核摘要；能在状态迁移时清的就同一条语句清。
+  - 有长期读者的行用与读者共用的判定函数排除。
+- **剩余**：`match_formation` / 各类 intent 与收据 / team 收据 / ranked 去重标记 / `trade_commerce` / `mail_request_receipt` / guild 试炼与帮战表 / 流水索引复核，以及 P1 上限收紧。逐表约束写在交接单 §4，交 Gemini。
+- **Gemini 待做**：`proto-gen-run`（重出 `persist_schema_gen.txt`）；编译 scene 与 Go 各服务；跑交接单 §2 的单测与真库用例；本地全量清档（MySQL 全库含 seq 表、Redis、Kafka，etcd 留发号器两组键）。
+- **Java**：已在 Java 仓 `PARITY.md` 登记待做。
+
+## 2026-12-09 Claude：补充——战斗技能面板复核后再修三处：他人技能等级不再下发、受控（含混乱）提交一律拒收、补齐两条缺失单测（未编译、未运行，待 Gemini；Opus 5.5）
+
+接上一条「战斗技能面板——禁用原因改由服务端逐技能回填」的通读复核。设计文档 `docs/design/battle-skill-cast-verdict.md` 的 §2.3、§2.4、§4、§6 已同步。
+
+- **他人 `skill_ranks` 不再下发**：技能等级是配装强度，属于对手情报。客户端、robot 与 Go 侧都不读它；战报公开配装摘要也只列技能、不列等级。`RedactStateForViewer` 对非本人单位清空，观战与回放同样不带；技能清单照旧公开。上一条把它记为「留给后续的观察」，现已改掉。
+- **受控单位的提交一律拒收**：`ValidateAction` 与 `SubmitAction` 在玩家提交边界按 `IsActionLocked` 拒收，返回 `kSkillCannotBeCastInCurrentState`。原先混乱单位的指令会被收下，出手时再被随机代打改写，客户端以为提交成功其实作废；面板却已显示「受控」，两边不一致。`CheckState` 不动，因为它还管反击资格、AI 选技与先手判定，改它会改变战斗结果与随机数消耗。
+- **补单测**：
+  - `ClassSkillEngineTest.PhysicalSealLandingMidRoundVoidsTheSkillInsteadOfFallingBackToAttack`：施法者被先手打中后给自己挂封物（自己施加不掷命中，结果确定），物理职业技能作废、不降级普攻。
+  - `SkillTriggerTest.ActionLockedRoundsDoNotCountAsIdleForSurrenderVotes`：被连睡 4 回合的队友仍计入投降必要票数。
+  - `SkillTriggerTest.ActionLockedUnitsAreNotAwaitedAndEverySkillShowsLocked` 加断言：受控时技能与普攻提交都拒收。
+  - 节点契约单测改名为 `BattleObserverContract.RuntimeSkillsAndRanksStayWithOwnUnitsAndBlockReasonsAreAlwaysRedacted`，加他人等级清空、技能清单保留的断言。
+- **其余文件**：`battle_data.proto` 的 `skill_ranks` 注释改正（宝宝也有等级、仅本人可见）；`turn_battle_engine_test.cpp` 的观战视图辅助函数同步清 `skill_ranks`。
+- **Gemini 待做**：同上一条，测试名单见设计文档 §6.2。
+- **另一版**：Java 仓 `PARITY.md` 本条已补这三点，Java / Python 仍为 TODO。
+- **提交**：未提交。
+
+## 2026-12-09 Claude：宠物表 1 号缺行告警——1 号灵狐是 12-01 按开发期删法删掉的旧起步首宠，没碰删表 ID 红线；顺带登记 12-02 删 2、3 号没写理由与 12-04 复用 21、22 号（只改文档与两处 proto 注释；Opus 5.5）
+
+- **来由**：事故复盘 [incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md](ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md) §7.7 登记的 `[PlayerPet] Species row missing … pet_table_id=1`，要按删表 ID 红线另查。
+- **结论**（详见复盘 §7.7）：
+  - 1 号灵狐 12-01 在 `acd6436fb` 随 12 只弃用旧宠一起删，台账 `pet_ids.txt` 同一次提交删 id、提交说明写了理由，符合 data/AGENTS.md「行 id 只增不删」的开发期删法。项目未上线，Pet 表也没有位序映射，没碰红线。
+  - 告警来自 12-01 之前建的本地角色，当时领到的起步首宠就是灵狐。代码按设计保留实例、出战时排除出战斗快照、只告警；本地全量清档后消失。
+  - 现行导出表、C++ / Go / Java 生产代码、客户端都不再引用已删的宠物 id；C++ 与 Java 的起步首宠都是 6 号绛铃。
+- **流程问题**（上线前不违规，只记录）：
+  - `b7932cd60`（12-02）删 2 号石灵、3 号金猊，台账同提交删 id，但提交说明没写理由；
+  - `81a89a2b2`（12-04）把 12-01 删掉的 21、22 号复用给小赤兔、小的卢。台账删掉 id 之后，导表器拦不住复用。
+- **改动**：
+  - 复盘 §7.7 写结论；
+  - `docs/design/player-pet.md` §6 补上线前清理与复用记录；
+  - `docs/planning/core-gameplay-loop.md` 起步首宠灵狐改成绛铃，与 12-01 的代码一致；
+  - `proto/match/match_service.proto`（`RankedPresetView.pet_table_id`）与 `proto/common/component/player_pet_comp.proto`（`starter_pet_granted`）两处注释不再写死已删的宠名。
+- **Gemini 待做**：下次 `proto-gen-run` 带上这两处注释（只改注释，不动字段，持久 schema 世代台账不变），之后照 `docs/rules/proto-and-tables.md` §2 在客户端重生成。
+- **另一版状态**：Java 不需要改，起步首宠已是 6 号；测试里一处 1 号同 C++ 不改。
+- **提交状态**：未执行 `git commit` / `git push`。`match_service.proto`、`core-gameplay-loop.md`、`docs/PROGRESS.md` 上有别的窗口未提交的改动，本窗口只改了自己的部分。
+
+## 2026-12-09 Claude：本机启动前把上一轮的 Go / C++ 启动器日志挪进 `archive/`，不再被重定向冲掉（进场事故复盘顺带项；测试未运行，待 Gemini；Opus 5.5 Max）
+
+- **起因**：`go_services.ps1`、`cpp_nodes.ps1` 用 `Start-Process -RedirectStandardOutput / -RedirectStandardError` 写 `run/logs/<go_services|cpp_nodes>/<实例>.stdout.log / .stderr.log`，重定向会截断同名文件。12-09 本地重启进场事故复盘时，上午那一轮的 Go 日志已被之后的启动冲掉（[事故文档](ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md) §8 第 4 条）。C++ 的 muduo 文件本来按时间命名、一直保留，被冲掉的是 stdout / stderr 这两份（stderr 里有 gRPC、librdkafka 的日志）。
+- **改法**：新增 `tools/scripts/lib/previous_run_log_archive.ps1` 的 `Move-PreviousRunLog`。两个脚本在跳过已运行实例之后、`Start-Process` 之前调用它，把上一轮的两个文件挪进 `<日志目录>/archive/<本次启动时刻 yyyyMMdd-HHmmss-fff>/`。挪不动（上一轮进程没记进 PID 文件却还开着文件）就复制已有内容并告警；复制也失败就报错停下。
+- **为什么这样定**：
+  - 放子目录，不在同目录改名：Alloy 只采顶层 `*.stdout.log / *.stderr.log`，改了名留在顶层会重送 Loki。
+  - 实时文件名不变：`dev logs`、`start_game.ps1` 的启动检查与退出提示、`Wait-ForStartupBanner`、Alloy 都按固定名读。
+  - 不自动删：与 `run/logs/game-launcher/`、`bin/logs/cpp_nodes/` 的本机惯例一致，一轮 Go 日志约 1 MB。`dev clean-logs` 连 `archive\` 一起删；顺带把它的帮助和菜单里「删 run\logs 下全部日志」改成实际范围（只删 go_services、cpp_nodes 两个目录）。`stress_round19.ps1` 的清场递归删文件，删得到归档。
+  - 复制兜底的前提在本机实测过：被 `Start-Process` 重定向开着的文件，`Move-Item` 报占用，`Copy-Item` 能读出内容。
+- **文档**：`docs/ops/log-management.md` 新增「上一轮的启动器日志」一节；`run-directory.md`、`grafana-loki-local-logs.md`、`tools/scripts/README.md` 同步；`docs/rules/stress-testing.md` 清场一条的旧路径 `tools/scripts/.run/` 改为 `run/logs/go_services/`（含 `archive/`）与 `run/pids/go_services.pid.json`；事故文档 §8、§9 加已修注。
+- **测试（未运行，交 Gemini）**：
+  - 新增 `tools/scripts/tests/previous_run_log_archive.tests.ps1`：挪走、没有文件不建目录、文件被占用时改复制。
+  - `go_services_ports.tests.ps1` 加一条：起 chat 前，上一轮的两个文件进了本次归档目录。它和 `go_services_local_mysql.tests.ps1` 都补了新 lib 的加载与 `$LogArchiveDir`（这两份测试按 AST 只加载启动器的函数，不补会报命令未找到）。
+  - 命令：`pwsh -File tools/scripts/tests/previous_run_log_archive.tests.ps1`；`go_services_ports.tests.ps1`、`go_services_local_mysql.tests.ps1`、`go_services_stop.tests.ps1` 同样各跑一遍。
+  - 冒烟：`dev_tools.ps1 -Command go-svc-start-exe` 起一次、stop、再起一次，看 `run/logs/go_services/archive/<时间>/` 下是上一轮的文件、顶层是新一轮的；`cpp-node-start` 同样看 `run/logs/cpp_nodes/archive/`。
+- **Java**：Java 仓的脚本里没有同类重定向（`git grep` 无命中），不涉及。

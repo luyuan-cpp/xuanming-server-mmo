@@ -95,7 +95,7 @@ func marketView(r *tradepb.TradeCommerceRecord) *tradepb.MarketOrderView {
 	if w != nil {
 		state = w.Stage
 	}
-	return &tradepb.MarketOrderView{MarketOrderId: strconv.FormatUint(r.CommerceId, 10), MarketId: r.MarketId, ItemConfigId: r.ItemConfigId, Side: tradepb.MarketOrderSide(r.Side), Quantity: r.Quantity, FilledQuantity: r.FilledQuantity, UnitPrice: r.UnitPrice, CurrencyType: r.CurrencyType, State: state, CreatedMs: r.CreatedMs}
+	return &tradepb.MarketOrderView{MarketOrderId: strconv.FormatUint(r.CommerceId, 10), MarketId: r.MarketId, ItemConfigId: r.ItemConfigId, Side: tradepb.MarketOrderSide(r.Side), Quantity: r.Quantity, FilledQuantity: r.FilledQuantity, UnitPrice: r.UnitPrice, CurrencyType: r.CurrencyType, State: state, CreatedMs: r.CreatedMs, OrderState: tradepb.CommerceOrderState(r.Status)}
 }
 func lotView(r *tradepb.TradeCommerceRecord) *tradepb.AuctionLotView {
 	if r == nil {
@@ -105,7 +105,7 @@ func lotView(r *tradepb.TradeCommerceRecord) *tradepb.AuctionLotView {
 	if w == nil {
 		return nil
 	}
-	return &tradepb.AuctionLotView{LotId: strconv.FormatUint(r.CommerceId, 10), SellerPlayerId: r.SellerPlayerId, CurrencyType: r.CurrencyType, OpeningPrice: r.UnitPrice, MinimumIncrement: w.MinimumIncrement, HighestBid: w.HighestBid, HighestBidder: w.HighestBidder, EndMs: r.ExpiresMs, State: w.Stage, Version: r.Version, OrderId: strconv.FormatUint(r.CommerceId, 10)}
+	return &tradepb.AuctionLotView{LotId: strconv.FormatUint(r.CommerceId, 10), SellerPlayerId: r.SellerPlayerId, CurrencyType: r.CurrencyType, OpeningPrice: r.UnitPrice, MinimumIncrement: w.MinimumIncrement, HighestBid: w.HighestBid, HighestBidder: w.HighestBidder, EndMs: r.ExpiresMs, State: w.Stage, Version: r.Version, OrderId: strconv.FormatUint(r.CommerceId, 10), OrderState: tradepb.CommerceOrderState(r.Status)}
 }
 func (l *JubaozhaiLogic) commerceCall(fn func(context.Context, uint64, *commerce.Engine) (*tradepb.TradeCommerceRecord, error)) (*tradepb.CommerceOrderResponse, error) {
 	l, cancel := l.withRequestBudget()

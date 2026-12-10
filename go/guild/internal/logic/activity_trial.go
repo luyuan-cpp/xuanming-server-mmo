@@ -907,10 +907,10 @@ func (l *GuildLogic) SettleTrialResult(ctx context.Context, ev *kafkapb.BattleRe
 			ValidateTrialTerminal(context.Context, *kafkapb.BattleResultEvent) error
 		})
 		if !ok {
-			return 0, errors.New("历练完整终局原件核验未装配，保留占用")
+			return 0, errors.New("trial terminal check against the original launch is not wired, keeping the occupancy")
 		}
 		if err := terminal.ValidateTrialTerminal(ctx, ev); err != nil {
-			return 0, fmt.Errorf("历练终局无法绑定原launch/完整名册，保留占用等待原件或人工恢复: %w", err)
+			return 0, fmt.Errorf("trial terminal result cannot be bound to the original launch / full roster, keeping the occupancy until the original arrives or it is recovered by hand: %w", err)
 		}
 	}
 	now := activityNow(d)

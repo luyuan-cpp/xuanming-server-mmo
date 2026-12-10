@@ -1,7 +1,7 @@
 # 跨仓库方案对比与第七批双向移植设计（Batch 7 — 2026-11-28）
 
 > 关联前序批次：`docs/design/cross-repo-port-comparison-20261123.md`（Batch 1–3）、`cross-repo-port-batch4-20261127.md`（Batch 4）、`cross-repo-port-batch5-20261127.md`（Batch 5）、`cross-repo-port-batch6-20261127.md`（Batch 6）。
-> 对比双方：`D:\luyuan\xuanming-server`（Pandora Go/Kratos/UE DS）与 `D:\luyuan\xuanming-server-mmo-cpp`（MMORPG C++/go-zero）。
+> 对比双方：`luyuan-go/xuanming-server`（Pandora Go/Kratos/UE DS）与 `luyuan-cpp/xuanming-server-mmo`（本仓，MMORPG C++/go-zero）。
 
 ---
 

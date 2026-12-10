@@ -260,7 +260,9 @@ scene 主动踢人(34)时,scene 自己先销毁实体,之后到达的 `DISCONNEC
    所以核实读到"仍在本节点的源场景"、而这次改派的结局证明 scene_manager 没有放行他时,先不结清,按 5 秒、20 秒各重发一次
    (`relocate_confirm::ShouldResendHosted`、`kHostedResendDelays`):
    - 证明"没放行"的证据:没发出去;被拒且拒绝码可重试(1 没有去处、4 目标实例号未同步、8 Redis、17 再入屏障、20 归属不可用,
-     都早于任何落点写,`PlayerLifecycleSystem::SmRejectionRetryableForHostedRelocate`);等不到完成通知或传输失败(走到"读到没变、
+     都早于任何落点写,`PlayerLifecycleSystem::SmRejectionRetryableForHostedRelocate`),2026-12-05 起还要 scene_manager 在应答里
+     声明本次执行没写过落点、没推过路由(`EnterSceneResponse.rejected_before_placement_or_route`;旧版不填按可能写过、不重发,
+     [scene-enter-chain-residuals.md](scene-enter-chain-residuals.md) §15);等不到完成通知或传输失败(走到"读到没变、
      许踢"时已过 settle,scene_manager 不会再处理那一条)。
    - 不重发的:成功应答(放行过,读到没变只可能是原样放回源场景,托管落点会送回本节点);5 / 18 / 25(形状不对、换手门不认这份
      标记、会话已被取代,重发也一样);落地两类(落点已提交到本节点,补救归 §4.4 的看护);location 已不存在(租约清理 / 登出)。

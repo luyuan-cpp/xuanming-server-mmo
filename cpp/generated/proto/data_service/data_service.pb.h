@@ -12039,9 +12039,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED UpdateRoleAppearanceRequest final :
     kAppearanceIdFieldNumber = 2,
     kAuthFieldNumber = 3,
     kPlayerIdFieldNumber = 1,
-    kChatBubbleSkinIdFieldNumber = 4,
-    kShareCardSkinIdFieldNumber = 5,
-    kSyncShowcaseSkinsFieldNumber = 6,
   };
   // string appearance_id = 2;
   void clear_appearance_id() ;
@@ -12084,41 +12081,11 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED UpdateRoleAppearanceRequest final :
   void _internal_set_player_id(::uint64_t value);
 
   public:
-  // uint32 chat_bubble_skin_id = 4;
-  void clear_chat_bubble_skin_id() ;
-  [[nodiscard]] ::uint32_t chat_bubble_skin_id() const;
-  void set_chat_bubble_skin_id(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_chat_bubble_skin_id() const;
-  void _internal_set_chat_bubble_skin_id(::uint32_t value);
-
-  public:
-  // uint32 share_card_skin_id = 5;
-  void clear_share_card_skin_id() ;
-  [[nodiscard]] ::uint32_t share_card_skin_id() const;
-  void set_share_card_skin_id(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_share_card_skin_id() const;
-  void _internal_set_share_card_skin_id(::uint32_t value);
-
-  public:
-  // bool sync_showcase_skins = 6;
-  void clear_sync_showcase_skins() ;
-  [[nodiscard]] bool sync_showcase_skins() const;
-  void set_sync_showcase_skins(bool value);
-
-  private:
-  bool _internal_sync_showcase_skins() const;
-  void _internal_set_sync_showcase_skins(bool value);
-
-  public:
   // @@protoc_insertion_point(class_scope:data_service.UpdateRoleAppearanceRequest)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 6,
+      ::google::protobuf::internal::TcParseTable<2, 3,
                           1, 62,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -12150,9 +12117,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED UpdateRoleAppearanceRequest final :
     ::google::protobuf::internal::ArenaStringPtr appearance_id_;
     ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE auth_;
     ::uint64_t player_id_;
-    ::uint32_t chat_bubble_skin_id_;
-    ::uint32_t share_card_skin_id_;
-    bool sync_showcase_skins_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -19499,6 +19463,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CloseRoleAdmissionsRequest final : 
   enum : int {
     kSceneInstanceIdFieldNumber = 2,
     kAuthFieldNumber = 7,
+    kIdentityFieldNumber = 8,
     kPlayerIdFieldNumber = 1,
     kOwnerRevisionFieldNumber = 3,
     kThroughGenerationFieldNumber = 4,
@@ -19534,6 +19499,22 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CloseRoleAdmissionsRequest final : 
   private:
   const ::common::base::ServiceCallAuth& _internal_auth() const;
   ::common::base::ServiceCallAuth* PROTOBUF_NONNULL _internal_mutable_auth();
+
+  public:
+  // .common.base.RoleAdmissionIdentity identity = 8;
+  [[nodiscard]] bool has_identity()
+      const;
+  void clear_identity() ;
+  [[nodiscard]] const ::common::base::RoleAdmissionIdentity& identity() const;
+  [[nodiscard]] ::common::base::RoleAdmissionIdentity* PROTOBUF_NULLABLE release_identity();
+  ::common::base::RoleAdmissionIdentity* PROTOBUF_NONNULL mutable_identity();
+  void set_allocated_identity(::common::base::RoleAdmissionIdentity* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_identity(::common::base::RoleAdmissionIdentity* PROTOBUF_NULLABLE value);
+  ::common::base::RoleAdmissionIdentity* PROTOBUF_NULLABLE unsafe_arena_release_identity();
+
+  private:
+  const ::common::base::RoleAdmissionIdentity& _internal_identity() const;
+  ::common::base::RoleAdmissionIdentity* PROTOBUF_NONNULL _internal_mutable_identity();
 
   public:
   // uint64 player_id = 1;
@@ -19590,8 +19571,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CloseRoleAdmissionsRequest final : 
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 7,
-                          1, 65,
+      ::google::protobuf::internal::TcParseTable<3, 8,
+                          2, 73,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -19621,6 +19602,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CloseRoleAdmissionsRequest final : 
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::internal::ArenaStringPtr scene_instance_id_;
     ::common::base::ServiceCallAuth* PROTOBUF_NULLABLE auth_;
+    ::common::base::RoleAdmissionIdentity* PROTOBUF_NULLABLE identity_;
     ::uint64_t player_id_;
     ::uint64_t owner_revision_;
     ::uint64_t through_generation_;
@@ -31987,7 +31969,7 @@ inline void RegisterRoleAdmissionResponse::_internal_set_closed_through(::uint64
 inline void CloseRoleAdmissionsRequest::clear_player_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint64_t CloseRoleAdmissionsRequest::player_id() const {
   // @@protoc_insertion_point(field_get:data_service.CloseRoleAdmissionsRequest.player_id)
@@ -31995,7 +31977,7 @@ inline ::uint64_t CloseRoleAdmissionsRequest::player_id() const {
 }
 inline void CloseRoleAdmissionsRequest::set_player_id(::uint64_t value) {
   _internal_set_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:data_service.CloseRoleAdmissionsRequest.player_id)
 }
 inline ::uint64_t CloseRoleAdmissionsRequest::_internal_player_id() const {
@@ -32075,7 +32057,7 @@ inline void CloseRoleAdmissionsRequest::set_allocated_scene_instance_id(::std::s
 inline void CloseRoleAdmissionsRequest::clear_owner_revision() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.owner_revision_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint64_t CloseRoleAdmissionsRequest::owner_revision() const {
   // @@protoc_insertion_point(field_get:data_service.CloseRoleAdmissionsRequest.owner_revision)
@@ -32083,7 +32065,7 @@ inline ::uint64_t CloseRoleAdmissionsRequest::owner_revision() const {
 }
 inline void CloseRoleAdmissionsRequest::set_owner_revision(::uint64_t value) {
   _internal_set_owner_revision(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:data_service.CloseRoleAdmissionsRequest.owner_revision)
 }
 inline ::uint64_t CloseRoleAdmissionsRequest::_internal_owner_revision() const {
@@ -32099,7 +32081,7 @@ inline void CloseRoleAdmissionsRequest::_internal_set_owner_revision(::uint64_t 
 inline void CloseRoleAdmissionsRequest::clear_through_generation() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.through_generation_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint64_t CloseRoleAdmissionsRequest::through_generation() const {
   // @@protoc_insertion_point(field_get:data_service.CloseRoleAdmissionsRequest.through_generation)
@@ -32107,7 +32089,7 @@ inline ::uint64_t CloseRoleAdmissionsRequest::through_generation() const {
 }
 inline void CloseRoleAdmissionsRequest::set_through_generation(::uint64_t value) {
   _internal_set_through_generation(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:data_service.CloseRoleAdmissionsRequest.through_generation)
 }
 inline ::uint64_t CloseRoleAdmissionsRequest::_internal_through_generation() const {
@@ -32123,7 +32105,7 @@ inline void CloseRoleAdmissionsRequest::_internal_set_through_generation(::uint6
 inline void CloseRoleAdmissionsRequest::clear_required_owner_epoch() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.required_owner_epoch_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint64_t CloseRoleAdmissionsRequest::required_owner_epoch() const {
   // @@protoc_insertion_point(field_get:data_service.CloseRoleAdmissionsRequest.required_owner_epoch)
@@ -32131,7 +32113,7 @@ inline ::uint64_t CloseRoleAdmissionsRequest::required_owner_epoch() const {
 }
 inline void CloseRoleAdmissionsRequest::set_required_owner_epoch(::uint64_t value) {
   _internal_set_required_owner_epoch(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:data_service.CloseRoleAdmissionsRequest.required_owner_epoch)
 }
 inline ::uint64_t CloseRoleAdmissionsRequest::_internal_required_owner_epoch() const {
@@ -32147,7 +32129,7 @@ inline void CloseRoleAdmissionsRequest::_internal_set_required_owner_epoch(::uin
 inline void CloseRoleAdmissionsRequest::clear_required_save_seq() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.required_save_seq_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint64_t CloseRoleAdmissionsRequest::required_save_seq() const {
   // @@protoc_insertion_point(field_get:data_service.CloseRoleAdmissionsRequest.required_save_seq)
@@ -32155,7 +32137,7 @@ inline ::uint64_t CloseRoleAdmissionsRequest::required_save_seq() const {
 }
 inline void CloseRoleAdmissionsRequest::set_required_save_seq(::uint64_t value) {
   _internal_set_required_save_seq(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:data_service.CloseRoleAdmissionsRequest.required_save_seq)
 }
 inline ::uint64_t CloseRoleAdmissionsRequest::_internal_required_save_seq() const {
@@ -32258,6 +32240,99 @@ inline void CloseRoleAdmissionsRequest::set_allocated_auth(::common::base::Servi
 
   _impl_.auth_ = reinterpret_cast<::common::base::ServiceCallAuth*>(value);
   // @@protoc_insertion_point(field_set_allocated:data_service.CloseRoleAdmissionsRequest.auth)
+}
+
+// .common.base.RoleAdmissionIdentity identity = 8;
+inline bool CloseRoleAdmissionsRequest::has_identity() const {
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000004U);
+  PROTOBUF_ASSUME(!value || _impl_.identity_ != nullptr);
+  return value;
+}
+inline const ::common::base::RoleAdmissionIdentity& CloseRoleAdmissionsRequest::_internal_identity() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::common::base::RoleAdmissionIdentity* p = _impl_.identity_;
+  return p != nullptr ? *p : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::common::base::RoleAdmissionIdentity>(&::common::base::RoleAdmissionIdentity_globals_);
+}
+inline const ::common::base::RoleAdmissionIdentity& CloseRoleAdmissionsRequest::identity() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:data_service.CloseRoleAdmissionsRequest.identity)
+  return _internal_identity();
+}
+inline void CloseRoleAdmissionsRequest::unsafe_arena_set_allocated_identity(
+    ::common::base::RoleAdmissionIdentity* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.identity_);
+  }
+  _impl_.identity_ = reinterpret_cast<::common::base::RoleAdmissionIdentity*>(value);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:data_service.CloseRoleAdmissionsRequest.identity)
+}
+inline ::common::base::RoleAdmissionIdentity* PROTOBUF_NULLABLE CloseRoleAdmissionsRequest::release_identity() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ::common::base::RoleAdmissionIdentity* released = _impl_.identity_;
+  _impl_.identity_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::common::base::RoleAdmissionIdentity* PROTOBUF_NULLABLE CloseRoleAdmissionsRequest::unsafe_arena_release_identity() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:data_service.CloseRoleAdmissionsRequest.identity)
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ::common::base::RoleAdmissionIdentity* temp = _impl_.identity_;
+  _impl_.identity_ = nullptr;
+  return temp;
+}
+inline ::common::base::RoleAdmissionIdentity* PROTOBUF_NONNULL CloseRoleAdmissionsRequest::_internal_mutable_identity() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.identity_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::common::base::RoleAdmissionIdentity>(GetArena());
+    _impl_.identity_ = reinterpret_cast<::common::base::RoleAdmissionIdentity*>(p);
+  }
+  return _impl_.identity_;
+}
+inline ::common::base::RoleAdmissionIdentity* PROTOBUF_NONNULL CloseRoleAdmissionsRequest::mutable_identity()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ::common::base::RoleAdmissionIdentity* _msg = _internal_mutable_identity();
+  // @@protoc_insertion_point(field_mutable:data_service.CloseRoleAdmissionsRequest.identity)
+  return _msg;
+}
+inline void CloseRoleAdmissionsRequest::set_allocated_identity(::common::base::RoleAdmissionIdentity* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.identity_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = reinterpret_cast<::google::protobuf::Message*>(value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  }
+
+  _impl_.identity_ = reinterpret_cast<::common::base::RoleAdmissionIdentity*>(value);
+  // @@protoc_insertion_point(field_set_allocated:data_service.CloseRoleAdmissionsRequest.identity)
 }
 
 // -------------------------------------------------------------------
@@ -39842,78 +39917,6 @@ inline void UpdateRoleAppearanceRequest::set_allocated_auth(::common::base::Serv
 
   _impl_.auth_ = reinterpret_cast<::common::base::ServiceCallAuth*>(value);
   // @@protoc_insertion_point(field_set_allocated:data_service.UpdateRoleAppearanceRequest.auth)
-}
-
-// uint32 chat_bubble_skin_id = 4;
-inline void UpdateRoleAppearanceRequest::clear_chat_bubble_skin_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.chat_bubble_skin_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline ::uint32_t UpdateRoleAppearanceRequest::chat_bubble_skin_id() const {
-  // @@protoc_insertion_point(field_get:data_service.UpdateRoleAppearanceRequest.chat_bubble_skin_id)
-  return _internal_chat_bubble_skin_id();
-}
-inline void UpdateRoleAppearanceRequest::set_chat_bubble_skin_id(::uint32_t value) {
-  _internal_set_chat_bubble_skin_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  // @@protoc_insertion_point(field_set:data_service.UpdateRoleAppearanceRequest.chat_bubble_skin_id)
-}
-inline ::uint32_t UpdateRoleAppearanceRequest::_internal_chat_bubble_skin_id() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.chat_bubble_skin_id_;
-}
-inline void UpdateRoleAppearanceRequest::_internal_set_chat_bubble_skin_id(::uint32_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.chat_bubble_skin_id_ = value;
-}
-
-// uint32 share_card_skin_id = 5;
-inline void UpdateRoleAppearanceRequest::clear_share_card_skin_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.share_card_skin_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-}
-inline ::uint32_t UpdateRoleAppearanceRequest::share_card_skin_id() const {
-  // @@protoc_insertion_point(field_get:data_service.UpdateRoleAppearanceRequest.share_card_skin_id)
-  return _internal_share_card_skin_id();
-}
-inline void UpdateRoleAppearanceRequest::set_share_card_skin_id(::uint32_t value) {
-  _internal_set_share_card_skin_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  // @@protoc_insertion_point(field_set:data_service.UpdateRoleAppearanceRequest.share_card_skin_id)
-}
-inline ::uint32_t UpdateRoleAppearanceRequest::_internal_share_card_skin_id() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.share_card_skin_id_;
-}
-inline void UpdateRoleAppearanceRequest::_internal_set_share_card_skin_id(::uint32_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.share_card_skin_id_ = value;
-}
-
-// bool sync_showcase_skins = 6;
-inline void UpdateRoleAppearanceRequest::clear_sync_showcase_skins() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.sync_showcase_skins_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
-}
-inline bool UpdateRoleAppearanceRequest::sync_showcase_skins() const {
-  // @@protoc_insertion_point(field_get:data_service.UpdateRoleAppearanceRequest.sync_showcase_skins)
-  return _internal_sync_showcase_skins();
-}
-inline void UpdateRoleAppearanceRequest::set_sync_showcase_skins(bool value) {
-  _internal_set_sync_showcase_skins(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  // @@protoc_insertion_point(field_set:data_service.UpdateRoleAppearanceRequest.sync_showcase_skins)
-}
-inline bool UpdateRoleAppearanceRequest::_internal_sync_showcase_skins() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.sync_showcase_skins_;
-}
-inline void UpdateRoleAppearanceRequest::_internal_set_sync_showcase_skins(bool value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.sync_showcase_skins_ = value;
 }
 
 // -------------------------------------------------------------------

@@ -572,10 +572,10 @@ func observeQuiet(ctx context.Context, deps toolDeps, row *tradepb.TradeAssetOpR
 // checkResolvable 是 resolve 的行级前置条件。force 只跳过"反复 UNKNOWN"这一条;证据另由 judge 判。
 func checkResolvable(r *tradepb.TradeAssetOpRecord, nowMs uint64, force bool) error {
 	if r.GetStatus() != tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_PENDING {
-		return fmt.Errorf("status=%s,不是 PENDING:已终结的行不能再人工改", r.GetStatus())
+		return fmt.Errorf("status=%s, not PENDING: a finalized row can no longer be resolved manually", r.GetStatus())
 	}
 	if r.GetCreatedMs()+uint64(resolveMinAge/time.Millisecond) > nowMs {
-		return fmt.Errorf("创建于 %d 分钟前,不足 %v:新行循环还在正常重试,人工插手只会和它抢",
+		return fmt.Errorf("created %d minutes ago, younger than %v: the loop is still retrying this new row normally and manual intervention would only race with it",
 			ageMinutes(r.GetCreatedMs(), nowMs), resolveMinAge)
 	}
 	if force {
@@ -583,8 +583,8 @@ func checkResolvable(r *tradepb.TradeAssetOpRecord, nowMs uint64, force bool) er
 	}
 	unknown := uint32(assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_UNKNOWN)
 	if r.GetLastOutcome() != unknown || r.GetAttempts() < resolveMinAttempts {
-		return fmt.Errorf("last_outcome=%d attempts=%d:只处理反复 UNKNOWN(last_outcome=%d 且 attempts >= %d)的行;"+
-			"其它原因循环会自己收口,确需人工介入时加 -force(证据照查)",
+		return fmt.Errorf("last_outcome=%d attempts=%d: only rows that keep ending UNKNOWN (last_outcome=%d and attempts >= %d) are handled; "+
+			"the loop settles other causes on its own, add -force when manual intervention is really needed (evidence is still checked)",
 			r.GetLastOutcome(), r.GetAttempts(), unknown, resolveMinAttempts)
 	}
 	return nil

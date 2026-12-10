@@ -106,6 +106,14 @@ extern const ::google::protobuf::internal::ClassDataFull GuildDailyCounterRecord
 #else
 extern const GuildDailyCounterRecordGlobalsTypeInternal GuildDailyCounterRecord_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
+class GuildEmblemRefundOwedRecord;
+struct GuildEmblemRefundOwedRecordGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern GuildEmblemRefundOwedRecordGlobalsTypeInternal GuildEmblemRefundOwedRecord_globals_;
+extern const ::google::protobuf::internal::ClassDataFull GuildEmblemRefundOwedRecord_class_data_;
+#else
+extern const GuildEmblemRefundOwedRecordGlobalsTypeInternal GuildEmblemRefundOwedRecord_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
 class GuildJianghuGrudgeAppliedRecord;
 struct GuildJianghuGrudgeAppliedRecordGlobalsTypeInternal;
 #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -406,6 +414,7 @@ enum GuildAssetOpKind : int {
   GUILD_ASSET_OP_KIND_BOUNTY_ESCROW = 6,
   GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT = 7,
   GUILD_ASSET_OP_KIND_EMBLEM_UNLOCK = 8,
+  GUILD_ASSET_OP_KIND_EMBLEM_REFUND = 9,
   GuildAssetOpKind_INT_MIN_SENTINEL_DO_NOT_USE_ =
       ::std::numeric_limits<::int32_t>::min(),
   GuildAssetOpKind_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -416,11 +425,11 @@ extern const uint32_t GuildAssetOpKind_internal_data_[];
 inline constexpr GuildAssetOpKind GuildAssetOpKind_MIN =
     static_cast<GuildAssetOpKind>(0);
 inline constexpr GuildAssetOpKind GuildAssetOpKind_MAX =
-    static_cast<GuildAssetOpKind>(8);
+    static_cast<GuildAssetOpKind>(9);
 [[nodiscard]] inline bool GuildAssetOpKind_IsValid(int value) {
-  return 0 <= value && value <= 8 && ((495u >> value) & 1) != 0;
+  return 0 <= value && value <= 9 && ((1007u >> value) & 1) != 0;
 }
-inline constexpr int GuildAssetOpKind_ARRAYSIZE = 8 + 1;
+inline constexpr int GuildAssetOpKind_ARRAYSIZE = 9 + 1;
 [[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
 GuildAssetOpKind_descriptor();
 [[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(GuildAssetOpKind) {
@@ -435,7 +444,7 @@ template <typename T>
 }
 template <>
 [[nodiscard]] inline const ::std::string& GuildAssetOpKind_Name(GuildAssetOpKind value) {
-  return ::google::protobuf::internal::NameOfDenseEnum<GuildAssetOpKind_descriptor, 0, 8>(
+  return ::google::protobuf::internal::NameOfDenseEnum<GuildAssetOpKind_descriptor, 0, 9>(
       static_cast<int>(value));
 }
 [[nodiscard]] inline bool GuildAssetOpKind_Parse(
@@ -3514,6 +3523,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarBattleRecord final : public
     kDefenderFundsFieldNumber = 23,
     kDefenderMeritFieldNumber = 24,
     kFinishedAtMsFieldNumber = 26,
+    kJackpotMeritFieldNumber = 27,
   };
   // bytes summary_payload = 25;
   void clear_summary_payload() ;
@@ -3780,11 +3790,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarBattleRecord final : public
   void _internal_set_finished_at_ms(::uint64_t value);
 
   public:
+  // uint64 jackpot_merit = 27;
+  void clear_jackpot_merit() ;
+  [[nodiscard]] ::uint64_t jackpot_merit() const;
+  void set_jackpot_merit(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_jackpot_merit() const;
+  void _internal_set_jackpot_merit(::uint64_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:guildpb.GuildWarBattleRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 26,
+      ::google::protobuf::internal::TcParseTable<5, 27,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -3839,6 +3859,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarBattleRecord final : public
     ::uint64_t defender_funds_;
     ::uint64_t defender_merit_;
     ::uint64_t finished_at_ms_;
+    ::uint64_t jackpot_merit_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -8060,6 +8081,272 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildJianghuGrudgeAppliedRecord fin
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::uint64_t battle_id_;
     ::uint64_t applied_ms_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fguild_2fguild_5fdb_2eproto;
+};
+// -------------------------------------------------------------------
+
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildEmblemRefundOwedRecord final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:guildpb.GuildEmblemRefundOwedRecord) */ {
+ public:
+  inline GuildEmblemRefundOwedRecord() : GuildEmblemRefundOwedRecord(nullptr) {}
+  ~GuildEmblemRefundOwedRecord() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(GuildEmblemRefundOwedRecord* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(GuildEmblemRefundOwedRecord));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr GuildEmblemRefundOwedRecord(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline GuildEmblemRefundOwedRecord(const GuildEmblemRefundOwedRecord& from) : GuildEmblemRefundOwedRecord(nullptr, from) {}
+  inline GuildEmblemRefundOwedRecord(GuildEmblemRefundOwedRecord&& from) noexcept : GuildEmblemRefundOwedRecord(nullptr, ::std::move(from)) {}
+  inline GuildEmblemRefundOwedRecord& operator=(const GuildEmblemRefundOwedRecord& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline GuildEmblemRefundOwedRecord& operator=(GuildEmblemRefundOwedRecord&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const GuildEmblemRefundOwedRecord& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<GuildEmblemRefundOwedRecord>(&GuildEmblemRefundOwedRecord_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 33;
+  friend void swap(GuildEmblemRefundOwedRecord& a, GuildEmblemRefundOwedRecord& b) { a.Swap(&b); }
+  inline void Swap(GuildEmblemRefundOwedRecord* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(GuildEmblemRefundOwedRecord* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] GuildEmblemRefundOwedRecord* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<GuildEmblemRefundOwedRecord>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const GuildEmblemRefundOwedRecord& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const GuildEmblemRefundOwedRecord& from) { GuildEmblemRefundOwedRecord::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(GuildEmblemRefundOwedRecord* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "guildpb.GuildEmblemRefundOwedRecord"; }
+
+  explicit GuildEmblemRefundOwedRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  GuildEmblemRefundOwedRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const GuildEmblemRefundOwedRecord& from);
+  GuildEmblemRefundOwedRecord(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, GuildEmblemRefundOwedRecord&& from) noexcept
+      : GuildEmblemRefundOwedRecord(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kPayloadFieldNumber = 5,
+    kPlayerIdFieldNumber = 1,
+    kPurchaseOpIdFieldNumber = 2,
+    kGuildIdFieldNumber = 3,
+    kCreatedMsFieldNumber = 6,
+    kEmblemIdFieldNumber = 4,
+  };
+  // bytes payload = 5;
+  void clear_payload() ;
+  [[nodiscard]] const ::std::string& payload() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_payload(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_payload();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_payload();
+  void set_allocated_payload(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_payload() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_payload(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_payload();
+
+  public:
+  // uint64 player_id = 1;
+  void clear_player_id() ;
+  [[nodiscard]] ::uint64_t player_id() const;
+  void set_player_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_player_id() const;
+  void _internal_set_player_id(::uint64_t value);
+
+  public:
+  // uint64 purchase_op_id = 2;
+  void clear_purchase_op_id() ;
+  [[nodiscard]] ::uint64_t purchase_op_id() const;
+  void set_purchase_op_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_purchase_op_id() const;
+  void _internal_set_purchase_op_id(::uint64_t value);
+
+  public:
+  // uint64 guild_id = 3;
+  void clear_guild_id() ;
+  [[nodiscard]] ::uint64_t guild_id() const;
+  void set_guild_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_guild_id() const;
+  void _internal_set_guild_id(::uint64_t value);
+
+  public:
+  // uint64 created_ms = 6;
+  void clear_created_ms() ;
+  [[nodiscard]] ::uint64_t created_ms() const;
+  void set_created_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_created_ms() const;
+  void _internal_set_created_ms(::uint64_t value);
+
+  public:
+  // uint32 emblem_id = 4;
+  void clear_emblem_id() ;
+  [[nodiscard]] ::uint32_t emblem_id() const;
+  void set_emblem_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_emblem_id() const;
+  void _internal_set_emblem_id(::uint32_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:guildpb.GuildEmblemRefundOwedRecord)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<3, 6,
+                          0, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const GuildEmblemRefundOwedRecord& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr payload_;
+    ::uint64_t player_id_;
+    ::uint64_t purchase_op_id_;
+    ::uint64_t guild_id_;
+    ::uint64_t created_ms_;
+    ::uint32_t emblem_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -17840,6 +18127,30 @@ inline void GuildWarBattleRecord::_internal_set_finished_at_ms(::uint64_t value)
   _impl_.finished_at_ms_ = value;
 }
 
+// uint64 jackpot_merit = 27;
+inline void GuildWarBattleRecord::clear_jackpot_merit() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.jackpot_merit_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x04000000U);
+}
+inline ::uint64_t GuildWarBattleRecord::jackpot_merit() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildWarBattleRecord.jackpot_merit)
+  return _internal_jackpot_merit();
+}
+inline void GuildWarBattleRecord::set_jackpot_merit(::uint64_t value) {
+  _internal_set_jackpot_merit(value);
+  SetHasBit(_impl_._has_bits_[0], 0x04000000U);
+  // @@protoc_insertion_point(field_set:guildpb.GuildWarBattleRecord.jackpot_merit)
+}
+inline ::uint64_t GuildWarBattleRecord::_internal_jackpot_merit() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.jackpot_merit_;
+}
+inline void GuildWarBattleRecord::_internal_set_jackpot_merit(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.jackpot_merit_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // GuildWarRivalryRecord
@@ -19412,6 +19723,194 @@ inline ::uint64_t GuildWarCreditOwedRecord::_internal_created_ms() const {
   return _impl_.created_ms_;
 }
 inline void GuildWarCreditOwedRecord::_internal_set_created_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.created_ms_ = value;
+}
+
+// -------------------------------------------------------------------
+
+// GuildEmblemRefundOwedRecord
+
+// uint64 player_id = 1;
+inline void GuildEmblemRefundOwedRecord::clear_player_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.player_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::uint64_t GuildEmblemRefundOwedRecord::player_id() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildEmblemRefundOwedRecord.player_id)
+  return _internal_player_id();
+}
+inline void GuildEmblemRefundOwedRecord::set_player_id(::uint64_t value) {
+  _internal_set_player_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_set:guildpb.GuildEmblemRefundOwedRecord.player_id)
+}
+inline ::uint64_t GuildEmblemRefundOwedRecord::_internal_player_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.player_id_;
+}
+inline void GuildEmblemRefundOwedRecord::_internal_set_player_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.player_id_ = value;
+}
+
+// uint64 purchase_op_id = 2;
+inline void GuildEmblemRefundOwedRecord::clear_purchase_op_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.purchase_op_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline ::uint64_t GuildEmblemRefundOwedRecord::purchase_op_id() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildEmblemRefundOwedRecord.purchase_op_id)
+  return _internal_purchase_op_id();
+}
+inline void GuildEmblemRefundOwedRecord::set_purchase_op_id(::uint64_t value) {
+  _internal_set_purchase_op_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  // @@protoc_insertion_point(field_set:guildpb.GuildEmblemRefundOwedRecord.purchase_op_id)
+}
+inline ::uint64_t GuildEmblemRefundOwedRecord::_internal_purchase_op_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.purchase_op_id_;
+}
+inline void GuildEmblemRefundOwedRecord::_internal_set_purchase_op_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.purchase_op_id_ = value;
+}
+
+// uint64 guild_id = 3;
+inline void GuildEmblemRefundOwedRecord::clear_guild_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.guild_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline ::uint64_t GuildEmblemRefundOwedRecord::guild_id() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildEmblemRefundOwedRecord.guild_id)
+  return _internal_guild_id();
+}
+inline void GuildEmblemRefundOwedRecord::set_guild_id(::uint64_t value) {
+  _internal_set_guild_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  // @@protoc_insertion_point(field_set:guildpb.GuildEmblemRefundOwedRecord.guild_id)
+}
+inline ::uint64_t GuildEmblemRefundOwedRecord::_internal_guild_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.guild_id_;
+}
+inline void GuildEmblemRefundOwedRecord::_internal_set_guild_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.guild_id_ = value;
+}
+
+// uint32 emblem_id = 4;
+inline void GuildEmblemRefundOwedRecord::clear_emblem_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.emblem_id_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+}
+inline ::uint32_t GuildEmblemRefundOwedRecord::emblem_id() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildEmblemRefundOwedRecord.emblem_id)
+  return _internal_emblem_id();
+}
+inline void GuildEmblemRefundOwedRecord::set_emblem_id(::uint32_t value) {
+  _internal_set_emblem_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  // @@protoc_insertion_point(field_set:guildpb.GuildEmblemRefundOwedRecord.emblem_id)
+}
+inline ::uint32_t GuildEmblemRefundOwedRecord::_internal_emblem_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.emblem_id_;
+}
+inline void GuildEmblemRefundOwedRecord::_internal_set_emblem_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.emblem_id_ = value;
+}
+
+// bytes payload = 5;
+inline void GuildEmblemRefundOwedRecord::clear_payload() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.payload_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline const ::std::string& GuildEmblemRefundOwedRecord::payload() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:guildpb.GuildEmblemRefundOwedRecord.payload)
+  return _internal_payload();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void GuildEmblemRefundOwedRecord::set_payload(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  _impl_.payload_.SetBytes(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:guildpb.GuildEmblemRefundOwedRecord.payload)
+}
+inline ::std::string* PROTOBUF_NONNULL GuildEmblemRefundOwedRecord::mutable_payload()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::std::string* _s = _internal_mutable_payload();
+  // @@protoc_insertion_point(field_mutable:guildpb.GuildEmblemRefundOwedRecord.payload)
+  return _s;
+}
+inline const ::std::string& GuildEmblemRefundOwedRecord::_internal_payload() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.payload_.Get();
+}
+inline void GuildEmblemRefundOwedRecord::_internal_set_payload(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.payload_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL GuildEmblemRefundOwedRecord::_internal_mutable_payload() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.payload_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE GuildEmblemRefundOwedRecord::release_payload() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:guildpb.GuildEmblemRefundOwedRecord.payload)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  auto* released = _impl_.payload_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.payload_.Set("", GetArena());
+  }
+  return released;
+}
+inline void GuildEmblemRefundOwedRecord::set_allocated_payload(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+  _impl_.payload_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.payload_.IsDefault()) {
+    _impl_.payload_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:guildpb.GuildEmblemRefundOwedRecord.payload)
+}
+
+// uint64 created_ms = 6;
+inline void GuildEmblemRefundOwedRecord::clear_created_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.created_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline ::uint64_t GuildEmblemRefundOwedRecord::created_ms() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildEmblemRefundOwedRecord.created_ms)
+  return _internal_created_ms();
+}
+inline void GuildEmblemRefundOwedRecord::set_created_ms(::uint64_t value) {
+  _internal_set_created_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  // @@protoc_insertion_point(field_set:guildpb.GuildEmblemRefundOwedRecord.created_ms)
+}
+inline ::uint64_t GuildEmblemRefundOwedRecord::_internal_created_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.created_ms_;
+}
+inline void GuildEmblemRefundOwedRecord::_internal_set_created_ms(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.created_ms_ = value;
 }

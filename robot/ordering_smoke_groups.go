@@ -211,22 +211,22 @@ func runOrderingGuildGroup(cfg *config.Config, stats *metrics.Stats, pass orderi
 	// 清场:两人都回到「不在任何帮会、没有待审申请」,再由帮主建本次运行专用的临时帮(帮名全局唯一,每次换新名)。
 	for _, bot := range opened {
 		if err := bot.guildCancelAllApplications(); err != nil {
-			return orderingStepFail("O5-precheck", "account=%s 撤回遗留申请: %v", bot.account, err)
+			return orderingStepFail("O5-precheck", "account=%s cancelling leftover applications: %v", bot.account, err)
 		}
 		if err := bot.guildLeaveAny(); err != nil {
-			return orderingStepFail("O5-precheck", "account=%s 退出遗留帮会: %v", bot.account, err)
+			return orderingStepFail("O5-precheck", "account=%s leaving the leftover guild: %v", bot.account, err)
 		}
 	}
 	created := &guildpb.CreateGuildResponse{}
 	if err := leader.expectTip(game.GuildServiceCreateGuildMessageId,
 		&guildpb.CreateGuildRequest{Name: "保序" + guildSmokeNonce()}, created, 0); err != nil {
-		return orderingStepFail("O5-precheck", "建临时帮: %v", err)
+		return orderingStepFail("O5-precheck", "creating the temporary guild: %v", err)
 	}
 	guildID := created.GetGuild().GetGuildId()
 	if guildID == 0 {
-		return orderingStepFail("O5-precheck", "建帮受理了,回包里却没有帮会")
+		return orderingStepFail("O5-precheck", "guild creation was accepted, but the reply carries no guild")
 	}
-	pass("O5-precheck", "guild_id=%d(临时帮),两人都不在其它帮会、没有遗留申请", guildID)
+	pass("O5-precheck", "guild_id=%d (temporary guild); neither player is in another guild or has leftover applications", guildID)
 
 	reordered := make([]int, 0)
 	busyRounds := make([]int, 0)
@@ -244,11 +244,11 @@ func runOrderingGuildGroup(cfg *config.Config, stats *metrics.Stats, pass orderi
 		// 申请只有受理一种合法答复;撤回有 0(申请在、已删)与「申请不存在」(撤回执行时申请还没落库)两种。
 		// 两条都可能回 kGuildBusyRetry,见下面并发撞锁一支。
 		if applyTip != 0 && applyTip != tipOrderingGuildBusyRetry {
-			return orderingStepFail("O5-pipeline", "round=%d/%d ApplyJoinGuild 业务拒绝 tip=%d%s",
+			return orderingStepFail("O5-pipeline", "round=%d/%d ApplyJoinGuild rejected by the business logic tip=%d%s",
 				round, orderingGuildRounds, applyTip, orderingTipHint(applyTip))
 		}
 		if cancelTip != 0 && cancelTip != tipGuildApplicationNotFound && cancelTip != tipOrderingGuildBusyRetry {
-			return orderingStepFail("O5-pipeline", "round=%d/%d CancelGuildApplication 业务拒绝 tip=%d%s",
+			return orderingStepFail("O5-pipeline", "round=%d/%d CancelGuildApplication rejected by the business logic tip=%d%s",
 				round, orderingGuildRounds, cancelTip, orderingTipHint(cancelTip))
 		}
 		if applyTip == tipOrderingGuildBusyRetry || cancelTip == tipOrderingGuildBusyRetry {
@@ -260,7 +260,7 @@ func runOrderingGuildGroup(cfg *config.Config, stats *metrics.Stats, pass orderi
 			zap.L().Warn("[ordering-smoke] ApplyJoinGuild and CancelGuildApplication ran concurrently and hit a write conflict",
 				zap.Int("round", round), zap.Uint32("apply_tip", applyTip), zap.Uint32("cancel_tip", cancelTip))
 			if err := orderingGuildCancelAndVerify(leader, applicant, guildID); err != nil {
-				return orderingStepFail("O5-cleanup", "round=%d/%d 并发撞锁后收尾撤回失败: %v", round, orderingGuildRounds, err)
+				return orderingStepFail("O5-cleanup", "round=%d/%d cleanup cancel after the concurrent lock conflict failed: %v", round, orderingGuildRounds, err)
 			}
 			continue
 		}
@@ -277,26 +277,26 @@ func runOrderingGuildGroup(cfg *config.Config, stats *metrics.Stats, pass orderi
 			zap.L().Warn("[ordering-smoke] Execution order reversed: CancelGuildApplication ran before ApplyJoinGuild, application is still pending",
 				zap.Int("round", round), zap.Uint64("guild_id", guildID))
 			if err := orderingGuildCancelAndVerify(leader, applicant, guildID); err != nil {
-				return orderingStepFail("O5-cleanup", "round=%d/%d 乱序后收尾撤回失败: %v", round, orderingGuildRounds, err)
+				return orderingStepFail("O5-cleanup", "round=%d/%d cleanup cancel after the reordering failed: %v", round, orderingGuildRounds, err)
 			}
 		default:
-			return orderingStepFail("O5-status", "round=%d/%d CancelGuildApplication tip=%d、帮主侧待审名单里有申请人=%v:"+
-				"与任何一种执行顺序都对不上(撤回受理就不该还在名单里,撤回回「申请不存在」就该在),查 guild 日志",
+			return orderingStepFail("O5-status", "round=%d/%d CancelGuildApplication tip=%d and applicant on the leader's pending list=%v: "+
+				"this matches no execution order (an accepted cancel means it should not be on the list; a cancel answered with 'application not found' means it should be); check the guild log",
 				round, orderingGuildRounds, cancelTip, pending)
 		}
 	}
 	// 收尾:解散临时帮(连带删掉它的全部待审申请)。放在汇总乱序之前,乱序时也留下干净的起点。
 	if err := leader.expectTip(game.GuildServiceDisbandGuildMessageId,
 		&guildpb.DisbandGuildRequest{}, &guildpb.DisbandGuildResponse{}, 0); err != nil {
-		return orderingStepFail("O5-cleanup", "解散临时帮 %d: %v", guildID, err)
+		return orderingStepFail("O5-cleanup", "disbanding temporary guild %d: %v", guildID, err)
 	}
 	if len(reordered) > 0 {
-		return orderingReorderFail("O5-order", "%d/%d 轮没有按发送顺序串行执行,乱序轮次=%v(其中两条并发撞锁、回 kGuildBusyRetry 的轮次=%v,"+
-			"其余是先发的 ApplyJoinGuild 晚于后发的 CancelGuildApplication 执行)。"+
-			"gate 路由 lane(client-request-ordering.md 批次 C)上线之前这是预期结果;上线之后出现即为缺陷",
+		return orderingReorderFail("O5-order", "%d/%d rounds did not run serially in sending order, reordered_rounds=%v (busy_retry_rounds=%v: both requests ran concurrently and the lock conflict returned kGuildBusyRetry; "+
+			"in the rest the earlier ApplyJoinGuild ran after the later CancelGuildApplication). "+
+			"This is expected until the gate routing lane (client-request-ordering.md batch C) ships; once it ships, this is a defect",
 			len(reordered), orderingGuildRounds, reordered, busyRounds)
 	}
-	pass("O5-order", "rounds=%d 全部按发送顺序执行", orderingGuildRounds)
+	pass("O5-order", "rounds=%d all ran in sending order", orderingGuildRounds)
 	return nil
 }
 
@@ -309,14 +309,14 @@ func orderingGuildCancelAndVerify(leader, applicant *orderingSmokeBot, guildID u
 		return err
 	}
 	if tip != 0 && tip != tipGuildApplicationNotFound {
-		return fmt.Errorf("CancelGuildApplication 回 tip=%d%s", tip, orderingTipHint(tip))
+		return fmt.Errorf("CancelGuildApplication returned tip=%d%s", tip, orderingTipHint(tip))
 	}
 	pending, err := leader.guildHasApplicant(applicant.gc.PlayerId)
 	if err != nil {
 		return err
 	}
 	if pending {
-		return fmt.Errorf("撤回(tip=%d)之后帮主侧待审名单里仍有申请人", tip)
+		return fmt.Errorf("after the withdrawal (tip=%d) the applicant is still on the guild leader's pending list", tip)
 	}
 	return nil
 }
@@ -354,18 +354,18 @@ func (b *orderingSmokeBot) guildCancelAllApplications() error {
 		tip, err := b.rpcTip(game.GuildServiceCancelGuildApplicationMessageId,
 			&guildpb.CancelGuildApplicationRequest{GuildId: application.GetGuildId()}, &guildpb.CancelGuildApplicationResponse{})
 		if err != nil {
-			return fmt.Errorf("撤回帮会 %d 的申请: %w", application.GetGuildId(), err)
+			return fmt.Errorf("withdraw the application to guild %d: %w", application.GetGuildId(), err)
 		}
 		// 「申请不存在」:列出之后已过期或被处理,目的同样达到了。
 		if tip != 0 && tip != tipGuildApplicationNotFound {
-			return fmt.Errorf("撤回帮会 %d 的申请回 tip=%d", application.GetGuildId(), tip)
+			return fmt.Errorf("withdrawing the application to guild %d returned tip=%d", application.GetGuildId(), tip)
 		}
 	}
 	if applications, err = list(); err != nil {
 		return err
 	}
 	if len(applications) != 0 {
-		return fmt.Errorf("撤回之后仍列得出 %d 条待审申请", len(applications))
+		return fmt.Errorf("%d pending applications are still listed after the withdrawal", len(applications))
 	}
 	return nil
 }
@@ -389,10 +389,10 @@ func (b *orderingSmokeBot) guildLeaveAny() error {
 			err = b.expectTip(game.GuildServiceLeaveGuildMessageId, &guildpb.LeaveGuildRequest{}, &guildpb.LeaveGuildResponse{}, 0)
 		}
 		if err != nil {
-			return fmt.Errorf("退出 / 解散遗留帮会 %d: %w", resp.GetGuild().GetGuildId(), err)
+			return fmt.Errorf("leave / disband leftover guild %d: %w", resp.GetGuild().GetGuildId(), err)
 		}
 	}
-	return errors.New("连续 3 次退出 / 解散后仍在帮会里")
+	return errors.New("still in a guild after 3 consecutive leave / disband attempts")
 }
 
 // ---------------------------------------------------------------------------
@@ -416,7 +416,7 @@ func runOrderingFriendGroup(cfg *config.Config, stats *metrics.Stats, pass order
 	if err := orderingFriendReset(accepter, requester); err != nil {
 		return orderingStepFail("O6-precheck", "%v", err)
 	}
-	pass("O6-precheck", "两人互不是好友,接收方没有来自申请方的待处理申请")
+	pass("O6-precheck", "the two players are not friends, and the accepter has no pending request from the requester")
 
 	reordered := make([]int, 0)
 	for round := 1; round <= orderingFriendRounds; round++ {
@@ -428,7 +428,7 @@ func runOrderingFriendGroup(cfg *config.Config, stats *metrics.Stats, pass order
 			return orderingStepFail("O6-request", "round=%d/%d: %v", round, orderingFriendRounds, err)
 		}
 		if added.GetRequestId() == 0 {
-			return orderingStepFail("O6-request", "round=%d/%d 好友申请受理了却没有返回 request_id", round, orderingFriendRounds)
+			return orderingStepFail("O6-request", "round=%d/%d the friend request was accepted but returned no request_id", round, orderingFriendRounds)
 		}
 		acceptTip, removeTip, err := accepter.pipeline(
 			orderingSmokeCall{game.ClientPlayerFriendAcceptFriendMessageId,
@@ -440,7 +440,7 @@ func runOrderingFriendGroup(cfg *config.Config, stats *metrics.Stats, pass order
 			return orderingStepFail("O6-pipeline", "round=%d/%d: %v", round, orderingFriendRounds, err)
 		}
 		if acceptTip != 0 || removeTip != 0 {
-			return orderingStepFail("O6-pipeline", "round=%d/%d 业务拒绝:AcceptFriend tip=%d,RemoveFriend tip=%d(两种执行顺序下两条都该受理)",
+			return orderingStepFail("O6-pipeline", "round=%d/%d rejected by the business logic: AcceptFriend tip=%d, RemoveFriend tip=%d (both should be accepted in either execution order)",
 				round, orderingFriendRounds, acceptTip, removeTip)
 		}
 		accepterSees, requesterSees, err := orderingFriendViews(accepter, requester)
@@ -456,19 +456,19 @@ func runOrderingFriendGroup(cfg *config.Config, stats *metrics.Stats, pass order
 			zap.L().Warn("[ordering-smoke] Execution order reversed: RemoveFriend ran before AcceptFriend, players are still friends",
 				zap.Int("round", round), zap.Uint64("request_id", added.GetRequestId()))
 			if err := orderingFriendRemoveAndVerify(accepter, requester); err != nil {
-				return orderingStepFail("O6-cleanup", "round=%d/%d 乱序后收尾删除失败: %v", round, orderingFriendRounds, err)
+				return orderingStepFail("O6-cleanup", "round=%d/%d cleanup removal after the reordering failed: %v", round, orderingFriendRounds, err)
 			}
 		default:
-			return orderingStepFail("O6-status", "round=%d/%d 好友边单边残留:接收方看得到申请方=%v,申请方看得到接收方=%v。"+
-				"双向两行本该在同一事务里同增同减,与执行顺序无关,查 friend 日志", round, orderingFriendRounds, accepterSees, requesterSees)
+			return orderingStepFail("O6-status", "round=%d/%d a one-sided friend edge was left behind: accepter sees requester=%v, requester sees accepter=%v. "+
+				"The two directed rows should be added and removed together in one transaction regardless of execution order; check the friend log", round, orderingFriendRounds, accepterSees, requesterSees)
 		}
 	}
 	if len(reordered) > 0 {
-		return orderingReorderFail("O6-order", "%d/%d 轮执行顺序被颠倒(先发的 AcceptFriend 晚于后发的 RemoveFriend 执行),乱序轮次=%v。"+
-			"gate 路由 lane(client-request-ordering.md 批次 C)上线之前这是预期结果;上线之后出现即为缺陷",
+		return orderingReorderFail("O6-order", "%d/%d rounds ran in reversed order (the earlier AcceptFriend ran after the later RemoveFriend), reordered_rounds=%v. "+
+			"This is expected until the gate routing lane (client-request-ordering.md batch C) ships; once it ships, this is a defect",
 			len(reordered), orderingFriendRounds, reordered)
 	}
-	pass("O6-order", "rounds=%d 全部按发送顺序执行", orderingFriendRounds)
+	pass("O6-order", "rounds=%d all ran in sending order", orderingFriendRounds)
 	return nil
 }
 
@@ -478,7 +478,7 @@ func orderingFriendReset(accepter, requester *orderingSmokeBot) error {
 	pending := &friendpb.GetPendingRequestsResponse{}
 	if err := accepter.expectTip(game.ClientPlayerFriendGetPendingRequestsMessageId,
 		&friendpb.GetPendingRequestsRequest{}, pending, 0); err != nil {
-		return fmt.Errorf("拉取待处理申请: %w", err)
+		return fmt.Errorf("fetch pending requests: %w", err)
 	}
 	for _, request := range pending.GetRequests() {
 		// request_id 为 0 的旧行拒绝不了(RejectFriend 要求非 0);留着也无妨:下一次 AddFriend 会给它补发代次并原样返回。
@@ -489,15 +489,15 @@ func orderingFriendReset(accepter, requester *orderingSmokeBot) error {
 		tip, err := accepter.rpcTip(game.ClientPlayerFriendRejectFriendMessageId,
 			&friendpb.RejectFriendRequest{RequestId: request.GetRequestId()}, &friendpb.RejectFriendResponse{})
 		if err != nil {
-			return fmt.Errorf("拒绝遗留申请 request_id=%d: %w", request.GetRequestId(), err)
+			return fmt.Errorf("reject leftover request request_id=%d: %w", request.GetRequestId(), err)
 		}
 		// 「没有待处理申请」:列出之后已被处理或过期,目的同样达到了。
 		if tip != 0 && tip != tipFriendNoPendingRequest {
-			return fmt.Errorf("拒绝遗留申请 request_id=%d 回 tip=%d", request.GetRequestId(), tip)
+			return fmt.Errorf("rejecting leftover request request_id=%d returned tip=%d", request.GetRequestId(), tip)
 		}
 	}
 	if err := orderingFriendRemoveAndVerify(accepter, requester); err != nil {
-		return fmt.Errorf("删除遗留好友关系: %w", err)
+		return fmt.Errorf("delete leftover friendship: %w", err)
 	}
 	return nil
 }
@@ -513,7 +513,7 @@ func orderingFriendRemoveAndVerify(accepter, requester *orderingSmokeBot) error 
 		return err
 	}
 	if accepterSees || requesterSees {
-		return fmt.Errorf("删除受理之后仍是好友(接收方看得到申请方=%v,申请方看得到接收方=%v)", accepterSees, requesterSees)
+		return fmt.Errorf("still friends after the deletion was accepted (accepter sees requester=%v, requester sees accepter=%v)", accepterSees, requesterSees)
 	}
 	return nil
 }
@@ -566,11 +566,11 @@ func runOrderingLoginGroup(cfg *config.Config, stats *metrics.Stats, pass orderi
 		}
 	}
 	if len(reordered) > 0 {
-		return orderingReorderFail("O7-order", "%d/%d 轮执行顺序被颠倒(后发的 EnterGame 先于 Login 执行,被判「未登录」tip=%d),乱序轮次=%v。"+
-			"gate 路由 lane(client-request-ordering.md 批次 C)上线之前这是预期结果;上线之后出现即为缺陷",
+		return orderingReorderFail("O7-order", "%d/%d rounds ran in reversed order (the later EnterGame ran before Login and was refused as not logged in, tip=%d), reordered_rounds=%v. "+
+			"This is expected until the gate routing lane (client-request-ordering.md batch C) ships; once it ships, this is a defect",
 			len(reordered), orderingLoginRounds, tipOrderingNotLoggedIn, reordered)
 	}
-	pass("O7-order", "rounds=%d 全部按发送顺序执行(EnterGame 都在 Login 之后执行并进场)", orderingLoginRounds)
+	pass("O7-order", "rounds=%d all ran in sending order (every EnterGame ran after Login and entered the scene)", orderingLoginRounds)
 	return nil
 }
 
@@ -585,7 +585,7 @@ func orderingLoginRound(cfg *config.Config, playerID uint64, stats *metrics.Stat
 
 	loginRequest, err := buildScenarioLoginRequest(orderingLoginAccount, cfg.Password)
 	if err != nil {
-		return false, orderingStepFail("O7-pipeline", "round=%d/%d 构造 LoginRequest: %v", round, orderingLoginRounds, err)
+		return false, orderingStepFail("O7-pipeline", "round=%d/%d building LoginRequest: %v", round, orderingLoginRounds, err)
 	}
 	loginResp := &login.LoginResponse{}
 	loginTip, enterTip, err := bot.pipeline(
@@ -596,11 +596,11 @@ func orderingLoginRound(cfg *config.Config, playerID uint64, stats *metrics.Stat
 		return false, orderingStepFail("O7-pipeline", "round=%d/%d: %v", round, orderingLoginRounds, err)
 	}
 	if loginTip != 0 {
-		return false, orderingStepFail("O7-pipeline", "round=%d/%d Login 业务拒绝 tip=%d%s",
+		return false, orderingStepFail("O7-pipeline", "round=%d/%d Login rejected by the business logic tip=%d%s",
 			round, orderingLoginRounds, loginTip, orderingTipHint(loginTip))
 	}
 	if !orderingLoginListsPlayer(loginResp, playerID) {
-		return false, orderingStepFail("O7-pipeline", "round=%d/%d Login 回包的角色列表里没有引导登录拿到的 player_id=%d",
+		return false, orderingStepFail("O7-pipeline", "round=%d/%d the Login reply's character list lacks player_id=%d obtained by the bootstrap login",
 			round, orderingLoginRounds, playerID)
 	}
 	switch enterTip {
@@ -608,16 +608,16 @@ func orderingLoginRound(cfg *config.Config, playerID uint64, stats *metrics.Stat
 	case tipOrderingNotLoggedIn:
 		return true, nil
 	default:
-		return false, orderingStepFail("O7-pipeline", "round=%d/%d EnterGame 业务拒绝 tip=%d%s",
+		return false, orderingStepFail("O7-pipeline", "round=%d/%d EnterGame rejected by the business logic tip=%d%s",
 			round, orderingLoginRounds, enterTip, orderingTipHint(enterTip))
 	}
 	// EnterGame 无错只表示「已受理」(entergamelogic.go 对客户端的契约),进场成功以收到进场推送为准。
 	waitCtx, waitCancel := context.WithTimeout(context.Background(), orderingSmokeSceneReadyTimeout)
 	defer waitCancel()
 	if err := bot.player.WaitSceneReady(waitCtx); err != nil {
-		return false, orderingStepFail("O7-enter", "round=%d/%d EnterGame 受理了,但 %s 内没有收到进场推送"+
-			"(进场链失败时 gate 会推 SendTipToClient kEnterSceneFailed,本场景把它记成一行 [ordering-smoke] Gate pushed SendTipToClient;"+
-			"login 日志查 EnterGame preload / apply session failed): %v",
+		return false, orderingStepFail("O7-enter", "round=%d/%d EnterGame was accepted, but no scene-entry push arrived within %s"+
+			" (when the entry chain fails, gate pushes SendTipToClient kEnterSceneFailed, which this scenario logs as a line [ordering-smoke] Gate pushed SendTipToClient;"+
+			" search the login log for EnterGame preload / apply session failed): %v",
 			round, orderingLoginRounds, orderingSmokeSceneReadyTimeout, err)
 	}
 	return false, nil
@@ -725,7 +725,7 @@ func (b *orderingSmokeBot) expectTip(messageId uint32, request proto.Message, re
 		return err
 	}
 	if got != want {
-		return fmt.Errorf("message_id=%d account=%s 期望 tip=%d,实得 tip=%d%s", messageId, b.account, want, got, orderingTipHint(got))
+		return fmt.Errorf("message_id=%d account=%s want tip=%d, got tip=%d%s", messageId, b.account, want, got, orderingTipHint(got))
 	}
 	return nil
 }
@@ -734,11 +734,11 @@ func (b *orderingSmokeBot) expectTip(messageId uint32, request proto.Message, re
 // 信封拒绝(body 为空)按 error 返回:它说明请求没到业务逻辑,不能当成业务码去断言。
 func orderingBusinessTip(record orderingSmokeRecord, response orderingTipResponse) (uint32, error) {
 	if record.envelopeTip != 0 {
-		return 0, fmt.Errorf("message_id=%d 被 gate / 路由服拒绝(信封 tip=%d:gate 限流、lane 满、排队超时或路由服 / 后端不可用,请求没到业务逻辑)",
+		return 0, fmt.Errorf("message_id=%d rejected by gate / router (envelope tip=%d: gate rate limiting, lane full, queue timeout or router / backend unavailable; the request never reached the business logic)",
 			record.messageId, record.envelopeTip)
 	}
 	if err := proto.Unmarshal(record.body, response); err != nil {
-		return 0, fmt.Errorf("解析 message_id=%d 的回包: %w", record.messageId, err)
+		return 0, fmt.Errorf("decode the reply of message_id=%d: %w", record.messageId, err)
 	}
 	return response.GetErrorMessage().GetId(), nil
 }
@@ -748,16 +748,16 @@ func orderingBusinessTip(record orderingSmokeRecord, response orderingTipRespons
 func orderingTipHint(tip uint32) string {
 	switch tip {
 	case tipOrderingRateLimited:
-		return "(撞上每分钟申请配额:guild ApplicationQuotaPerMinute / friend RequestQuotaPerMinute 默认 10,固定 60s 窗口;" +
-			"本场景每次运行各用 5 次,同一分钟内最多连跑两次,等一分钟再跑)"
+		return " (hit the per-minute application quota: guild ApplicationQuotaPerMinute / friend RequestQuotaPerMinute default to 10 in a fixed 60s window; " +
+			"each run of this scenario uses 5 of each, so it can run at most twice in the same minute; wait a minute and rerun)"
 	case tipGuildHomeZoneUnknown:
-		return "(data_service 里没有该角色的归属区映射;换一个首次在 zone_id 建角的 robot_ 账号,或跑 tools/merge_zone -backfill-home-zone)"
+		return " (data_service has no home zone mapping for this character; switch to a robot_ account that first created its character in zone_id, or run tools/merge_zone -backfill-home-zone)"
 	case tipGuildNotFound:
-		return "(申请人与帮会不在同一归属区时也回这个码:帮会两人都要首次在 zone_id 建角)"
+		return " (this code is also returned when the applicant and the guild are in different home zones: both players must first create their characters in zone_id)"
 	case tipFriendBlocked:
-		return "(两人之间有拉黑关系:本场景从不拉黑,说明账号被别的流程用过,Unblock 后重跑)"
+		return " (the two players have a block relationship: this scenario never blocks, so the accounts were used by another flow; Unblock and rerun)"
 	case tipOrderingLoginInProgress:
-		return "(同账号的登录 / 进场锁还没放:上一条连接的进场链未收尾,或有别的进程在用这个账号)"
+		return " (the login / scene-entry lock of the same account is not released yet: the previous connection's entry chain has not finished, or another process is using this account)"
 	}
 	return ""
 }

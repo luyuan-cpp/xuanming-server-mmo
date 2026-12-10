@@ -304,25 +304,25 @@ func PublicationAdmission(root, relay *drainproof.Session, relayMethods map[stri
 		if relayMethods[info.FullMethod] {
 			gate = relay
 			if len(relayIngress) > 1 {
-				return nil, status.Error(codes.Unavailable, "派生入口配置无效")
+				return nil, status.Error(codes.Unavailable, "relay ingress config invalid")
 			}
 			if len(relayIngress) == 1 {
 				if relayIngress[0] == nil {
-					return nil, status.Error(codes.Unavailable, "派生入口未装配")
+					return nil, status.Error(codes.Unavailable, "relay ingress not wired")
 				}
 				finishIngress, err := relayIngress[0].Enter()
 				if err != nil {
-					return nil, status.Error(codes.Unavailable, "派生外部入口已关闭")
+					return nil, status.Error(codes.Unavailable, "relay external ingress closed")
 				}
 				defer finishIngress()
 			}
 		}
 		if gate == nil {
-			return nil, status.Error(codes.Unavailable, "发行者未装配")
+			return nil, status.Error(codes.Unavailable, "issuer not wired")
 		}
 		finish, err := gate.Enter()
 		if err != nil {
-			return nil, status.Error(codes.Unavailable, "发行者尚未开放或已永久关闭")
+			return nil, status.Error(codes.Unavailable, "issuer not yet open or permanently closed")
 		}
 		defer finish()
 		defer func() {
@@ -376,7 +376,7 @@ func DriveDrainRuntime(ctx context.Context, runtime *drainproof.Runtime, control
 	}
 	if runtime.Request.RunPhase == databasepb.SqlWriterDrainRun_SQL_RELEASED {
 		if prepared == nil {
-			return fmt.Errorf("%w: 新 boot 缺少真实 consumer 准备 owner", drainproof.ErrHold)
+			return fmt.Errorf("%w: new boot has no real consumer preparation owner", drainproof.ErrHold)
 		}
 		prepareCtx, cancel := context.WithTimeout(ctx, time.Minute)
 		observation, err := prepared(prepareCtx)

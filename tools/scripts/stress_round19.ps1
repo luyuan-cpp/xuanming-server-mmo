@@ -8,7 +8,8 @@
 
     plan       (default) print exactly what each phase WILL do, touch nothing.
     baseline   verify prev-summary.txt (R18) exists as the comparison baseline.
-    wipe       redis FLUSHALL(单实例 + 玩家域开发集群的每个主节点)+ mysql truncate(本地域的存档库 player_store_<id>_db)+ etcd del --prefix
+    wipe       redis FLUSHALL(单实例 + 玩家域开发集群的每个主节点)+ mysql truncate(本地域的存档库 player_store_<id>_db)
+               + etcd 删除发号器记录(/id_issuer/、/id_registry/)之外的全部键
                + kafka offset reset + prune old robot/cpp logs.   [DESTRUCTIVE]
     build      go-svc-build (Go only — NEVER compiles C++, uses existing gate.exe).
     start      dev-start-exe (Go services + cpp gate/scene from prebuilt exe).
@@ -185,6 +186,32 @@ function Clear-GlobalRouteTables {
     }
 }
 
+# 发号器在 etcd 里的两组键:本地两份预留记录(go/data_service/internal/svc/servicecontext.go 的 idIssuerPrimaryKey、
+# idIssuerSecondaryKey)和登记处(go/data_service/internal/idissuer 的 registryRoot)。dev 档三份都在这一套 etcd 上。
+# 清 etcd 时保留,理由见 Invoke-Wipe 与 docs/ops/id-issuer-runbook.md §1。
+$IssuerEtcdPrefixes = @('/id_issuer/', '/id_registry/')
+
+# Remove-EtcdKeysExceptIssuer 删掉发号器之外的全部键。按键的字节序分四段删,跳开两组发号器的键:
+# [空格, /)、[/, /id_issuer/)、[/id_issuer0, /id_registry/)、[/id_registry0, 末尾)。'0' 是 '/' 的下一个字节,
+# 前缀 p/ 的区间终点就是 p0。空格之前只剩控制字符,没有键用。不传空字符串:旧版 PowerShell 会把它从参数里丢掉。
+# 删完再列一遍,还有发号器之外的键就告警;列不出来(容器不在、etcd 不通)也告警,不把没核对当成删干净。
+function Remove-EtcdKeysExceptIssuer {
+    & docker exec etcd etcdctl del ' ' / 2>&1 | Out-Null
+    & docker exec etcd etcdctl del / /id_issuer/ 2>&1 | Out-Null
+    & docker exec etcd etcdctl del /id_issuer0 /id_registry/ 2>&1 | Out-Null
+    & docker exec etcd etcdctl del --from-key /id_registry0 2>&1 | Out-Null
+    $keys = @(& docker exec etcd etcdctl get --from-key ' ' --keys-only)
+    if ($LASTEXITCODE -ne 0) {
+        Warn "etcd key listing failed (exit $LASTEXITCODE); the etcd wipe was not verified"
+        return
+    }
+    $left = @($keys | ForEach-Object { "$_" } | Where-Object {
+        $key = $_
+        $key -ne '' -and @($IssuerEtcdPrefixes | Where-Object { $key.StartsWith($_) }).Count -eq 0
+    })
+    if ($left.Count -gt 0) { Warn "etcd keys outside the id issuer survived the wipe: $($left -join ', ')" }
+}
+
 # ────────────────────────────────────────────────────────────────────────────
 function Invoke-Wipe {
     Hdr 'Phase: wipe  [DESTRUCTIVE]  redis + mysql + etcd + kafka + logs'
@@ -195,7 +222,7 @@ function Invoke-Wipe {
         Plan "mysql : TRUNCATE $($MySqlTables -join ', ') in every player store: $($PlayerStoreDbNames -join ', ')"
         Plan "mysql : TRUNCATE $($RouteDataTables -join ', ') in every directory shard of $GlobalDbName (only tables that exist; fail-closed)"
         Plan "mysql : route_meta(id=1) writable reset in place in every directory shard and the ledger of ${GlobalDbName}: $RouteMetaResetSql"
-        Plan 'etcd  : docker exec etcd etcdctl del "" --prefix'
+        Plan "etcd  : delete every key except the id issuer records under $($IssuerEtcdPrefixes -join ' and ') (docs/ops/id-issuer-runbook.md §1)"
         Plan 'kafka : reset all consumer groups --to-latest (best-effort)'
         Plan 'logs  : prune robot/logs/stress-* (keep newest 1), bin/log/*, run/logs/*'
         if ($Execute -and -not $WipeData) {
@@ -228,10 +255,12 @@ function Invoke-Wipe {
     Do1 "mysql route tables in $GlobalDbName"
     Clear-GlobalRouteTables -HasDocker $hasDocker
 
-    # etcd — delete all keys (node-id allocs, service discovery, locks)
-    Do1 'etcd del "" --prefix'
+    # etcd:节点号分配、服务发现、锁、合服副本都删,发号器的预留记录留着。它们是「发过的号」的水位:dev 档记录没了会自动补,
+    # 新块从当前时间下限起步;而计数器可能超前于时钟(每次重启作废手里的一块,约 256 秒,短时间内反复重启会累积),
+    # 本脚本又不清邮件、帮会、交易、流水、名字等库,只清记录就可能把这些库里还留着的号再发一次。
+    Do1 "etcd delete every key except $($IssuerEtcdPrefixes -join ', ')"
     if ($hasDocker) {
-        try { & docker exec etcd etcdctl del "" --prefix 2>&1 | Out-Null }
+        try { Remove-EtcdKeysExceptIssuer }
         catch { Warn "etcd wipe skipped (non-fatal): $($_.Exception.Message)" }
     } else { Warn 'docker unavailable — skipped etcd wipe' }
 

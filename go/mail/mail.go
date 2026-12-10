@@ -103,7 +103,7 @@ func (c config) playerRedisConfig() playerredis.Config {
 	})
 }
 
-var errManualSchema = errors.New("领域结构需人工处理")
+var errManualSchema = errors.New("mail schema needs manual action")
 
 var maintenancePlan = flag.String("maintenance-drain-plan", "", "正式 typed 排空 runtime 原件")
 var maintenanceDir = flag.String("maintenance-drain-dir", "", "私有排空原件目录")
@@ -152,13 +152,13 @@ func schemaGate(report schemamigrate.Report, migrate bool) error {
 		return fmt.Errorf("%w: %s", errManualSchema, strings.Join(report.Manual, ";"))
 	}
 	if !migrate && !report.Clean() {
-		return errors.New("邮箱结构未部署，请先运行mail -migrate")
+		return errors.New("mail schema is not deployed; run mail -migrate first")
 	}
 	for _, warning := range report.Warnings {
 		logx.Info(warning)
 	}
 	if missing := report.MissingIndexes(); len(missing) > 0 {
-		return fmt.Errorf("%w: 邮箱必要索引缺失: %s", errManualSchema, strings.Join(schemamigrate.Messages(missing), ";"))
+		return fmt.Errorf("%w: mail indexes are missing: %s", errManualSchema, strings.Join(schemamigrate.Messages(missing), ";"))
 	}
 	return nil
 }
@@ -185,7 +185,7 @@ func run(c config, migrate bool) (runErr error) {
 	defer stop()
 	defer logx.Close()
 	if !migrate && c.AutoMigrate {
-		return errors.New("常驻服务禁止自动DDL，请显式运行 -migrate")
+		return errors.New("the resident service refuses automatic DDL; run mail -migrate explicitly")
 	}
 	var permission authoritysql.Permission
 	var sqlWriter authoritysql.WriterConfig
@@ -249,16 +249,16 @@ func run(c config, migrate bool) (runErr error) {
 		return nil
 	}
 	if err = rolefence.VerifySchema(ctx, db); err != nil {
-		return fmt.Errorf("role_fence 表不可用,先运行 mail -migrate: %w", err)
+		return fmt.Errorf("role_fence table is unavailable, run mail -migrate first: %w", err)
 	}
 	participant, err := rolefence.NewParticipantServer(db, data.RolePending, data.RolePurge, os.Getenv(rolefence.CoordinatorSecretEnv))
 	if err != nil {
-		return fmt.Errorf("角色护栏参与者装配失败: %w", err)
+		return fmt.Errorf("create role fence participant: %w", err)
 	}
 	// guild 经 K8s Service 直连:对端整机掉电时,keepalive 让连接在一次调用后 20 秒内断开重连(shared/grpckeepalive)。
 	guildRPC, err := zrpc.NewClient(c.GuildRpc, zrpc.WithDialOption(grpckeepalive.DialOption()))
 	if err != nil {
-		return fmt.Errorf("帮会客户端装配失败: %w", err)
+		return fmt.Errorf("create guild client: %w", err)
 	}
 	defer func() {
 		if !resourcesTransferred {
@@ -278,7 +278,7 @@ func run(c config, migrate bool) (runErr error) {
 		return err
 	}
 	if c.SharedRedisAddr == "" {
-		return errors.New("邮箱共享Redis地址未配置")
+		return errors.New("mail SharedRedisAddr is not configured")
 	}
 	if err := c.PlayerRedis.ValidateSection(); err != nil {
 		return fmt.Errorf("invalid PlayerRedis config: %w", err)
@@ -305,7 +305,7 @@ func run(c config, migrate bool) (runErr error) {
 	repo := data.New(db, ids.IDs["mail"].Next, ids.IDs["mail_asset_op"].Next, func(id uint32) bool { _, ok := tables.ItemTableManagerInstance.FindById(id); return ok }, data.GuildRPCDirectory{Client: guildpb.NewGuildServiceClient(guildRPC.Conn())})
 	roleStates, err := rolefence.NewDirectoryReader(ids.Data, roleFenceCaller, os.Getenv(rolefence.SecretEnv(roleFenceCaller)))
 	if err != nil {
-		return fmt.Errorf("角色护栏调用方密钥 %s 不可用: %w", rolefence.SecretEnv(roleFenceCaller), err)
+		return fmt.Errorf("role fence caller secret %s is unavailable: %w", rolefence.SecretEnv(roleFenceCaller), err)
 	}
 	repo.ConfigureRoleFence(rolefence.NewGuard(db, roleStates))
 	if err := repo.ConfigureLimits(c.Mail); err != nil {
@@ -327,10 +327,10 @@ func run(c config, migrate bool) (runErr error) {
 	err = playerRedis.Ping(check).Err()
 	cancelCheck()
 	if err != nil {
-		return errors.New("邮箱玩家位置Redis不可达")
+		return errors.New("mail player location Redis is unreachable")
 	}
 	if len(c.KafkaBrokers) == 0 {
-		return errors.New("邮件提醒KafkaBrokers未配置")
+		return errors.New("mail notification KafkaBrokers is not configured")
 	}
 	writer := &kafkago.Writer{Addr: kafkago.TCP(c.KafkaBrokers...), Balancer: &kafkacmd.CommandPartitionBalancer{Fallback: &kafkago.Hash{}}, RequiredAcks: kafkago.RequireOne, Async: false, BatchTimeout: 5 * time.Millisecond, WriteTimeout: 400 * time.Millisecond, MaxAttempts: 1}
 	writer.Completion = func(_ []kafkago.Message, err error) {

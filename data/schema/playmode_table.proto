@@ -21,7 +21,7 @@ message PlayModeTable {
   option (cfg_primary_key) = "id";
 
   uint32 id = 1;
-  // MatchMode 枚举值（proto/match/match_service.proto）：1=5V5 3=1V1 4=PVE_SOLO 5=PVE_TEAM 6=PVP_CHALLENGE 7=PVP_TEAM
+  // MatchMode 枚举值（proto/match/match_service.proto）：1=5V5 3=1V1 4=PVE_SOLO 5=PVE_TEAM 6=PVP_CHALLENGE 7=PVP_TEAM 8=POLARITY_5V5 12=JIANGHU_DUEL 13=SKILL_CLONE
   uint32 match_mode = 2;
   // FK -> Dungeon.id。PVE 是怪物战斗模板；PVP 只借用它的 time_limit；切磋填 0 表示默认切磋规则
   uint32 battle_config_id = 3 [(cfg_fk) = "Dungeon"];

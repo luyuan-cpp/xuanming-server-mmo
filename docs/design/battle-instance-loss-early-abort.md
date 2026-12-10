@@ -124,6 +124,7 @@
 - 载荷是作废结算：`BattleSettlementData` 只带 `battle_id`、`player_id`、`outcome = BATTLE_OUTCOME_VOID`、`player_team_index`、`finished_at_ms`、`match_mode`、`battle_config_id`。所在方优先取建房原件里的分边。
 - 归属取同一事务里的原票。原票缺失（坏数据）的成员不写，打 ERROR，他的冻结由场景服到期查询兜底。
 - 原票仍在 ABORT 事务里直接放回，不等作废入账。
+- 票放回之后，作废结算还在发件箱里（`dispatch_state=1`：没入箱，或已入箱、还没确认 APPLIED）的这段时间挡过户（2026-12-07 补上，`role_fence_pending.go`，见 [account-deletion.md](account-deletion.md) §6.2）：原件带着原主人的账号与修订号，过户之后收件箱核原主永远核不过，这一行就永远投不出去。删角不挡，墓碑之后发件箱销成 3。
 - 现有个人发件箱只按行状态取件，作废行原样投递，没有另写投递逻辑。
 
 ### 5.2 收件箱服务与场景服

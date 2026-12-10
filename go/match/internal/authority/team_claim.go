@@ -22,7 +22,7 @@ func (s *Store) ClaimTeamUnits(ctx context.Context, formation *pb.MatchFormation
 func (s *Store) claimTeamUnitsOnce(ctx context.Context, formation *pb.MatchFormationRecord, group []*pb.MatchAuthorityTicketRecord, units []*teampb.TeamLaunchRecord) error {
 	target := uint32(len(group))
 	maxPlayers := config.TeamCapacity
-	if formation.Mode == uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM) {
+	if isPvpTeamSideMode(formation.Mode) {
 		target = uint32(len(group) / 2)
 		maxPlayers *= 2
 	}
@@ -135,7 +135,7 @@ func (s *Store) claimTeamUnitsOnce(ctx context.Context, formation *pb.MatchForma
 	}
 	for _, ticket := range group {
 		if ticket.TeamId != 0 && !covered[ticket.PlayerId] {
-			return errors.New("team: 队伍票缺完整原unit")
+			return errors.New("team: team ticket is missing its complete original unit")
 		}
 	}
 	// 队伍失败不拆队重排，但这不能关闭逐人等待围栏（与requeue策略无关）。
@@ -166,7 +166,7 @@ func (s *Store) claimTeamUnitsOnce(ctx context.Context, formation *pb.MatchForma
 		wait := uint64(s.Config.CrossRegionWaitSeconds) * 1000
 		for _, ticket := range actual {
 			if stamp < wait || ticket.EnqueuedMs > stamp-wait {
-				return errors.New("team: 跨区须全员原等待达到阈值")
+				return errors.New("team: cross-region formation requires every member's original wait to reach the threshold")
 			}
 		}
 	}

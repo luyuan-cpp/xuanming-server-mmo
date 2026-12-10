@@ -149,6 +149,19 @@ func rmbCreate(t *testing.T, s *RmbConsignments, character bool) *tradepb.TradeC
 	return r
 }
 
+func TestRmbListingViewAcceptsEveryMallStateAndRejectsUnknown(t *testing.T) {
+	listing := rmbListing{ID: "7", Seller: "11", Zone: 1, Kind: "ITEMS", Title: "寄售", Price: 100, Fee: 500, NoticeEnd: 1, SaleEnd: 2}
+	for _, state := range []string{"LISTED", "LOCKED", "SOLD", "RETURNING", "RETURNED", "MANUAL", "FORFEITED"} {
+		listing.State, listing.Phase = state, state
+		v, err := listing.view()
+		require.NoError(t, err, state)
+		require.Equal(t, state, v.State)
+	}
+	listing.State, listing.Phase = "SUSPENDED", "SUSPENDED"
+	_, err := listing.view()
+	require.Error(t, err)
+}
+
 func TestRmbSelectionRejectsMixedKindsBoundCurrencyAndUnconfiguredDiamond(t *testing.T) {
 	s := &RmbConsignments{Engine: &Engine{Policy: Policy{Items: []uint32{10}, AllowInstances: true}}}
 	for _, v := range []*tradepb.CreateRmbConsignmentRequest{{Assets: &tradepb.TradeAssetSelection{Items: map[uint32]uint32{10: 1}, PetId: 7}}, {Assets: &tradepb.TradeAssetSelection{CurrencyAmount: 1, CurrencyType: currencytype.BindDiamond}}, {Assets: &tradepb.TradeAssetSelection{CurrencyAmount: 1, CurrencyType: currencytype.Diamond}}, {CharacterPlayerId: 11, Assets: &tradepb.TradeAssetSelection{Items: map[uint32]uint32{10: 1}}}} {
@@ -563,11 +576,12 @@ func TestTiDBOfficialIntentForOldOwnerCreatesDurableRefundWithoutAssetOp(t *test
 	in := mallIntent{OrderID: "00112233-4455-6677-8899-aabbccddeeff", BuyerID: "22", BuyerAccount: "account-22", BuyerOwnerRevision: "1", SKU: 1, Quantity: 1, Config: 10, Count: 1, Amount: 101, Currency: "CNY"}
 	r, err := m.accept(context.Background(), in)
 	require.NoError(t, err)
-	require.EqualValues(t, 8, r.Status)
+	require.Equal(t, Cancelled, r.Status, "official_refund 是终局,不进到期集合")
 	w, err := data.Workflow(r)
 	require.NoError(t, err)
-	require.Equal(t, "official_refund", w.Stage)
+	require.Equal(t, stageOfficialRefund, w.Stage)
 	require.Empty(t, w.Legs)
+	require.False(t, dueIDs(t, e)[r.CommerceId])
 	var ops int
 	require.NoError(t, e.Repo.DB.QueryRow("SELECT COUNT(*) FROM trade_asset_op").Scan(&ops))
 	require.Zero(t, ops)

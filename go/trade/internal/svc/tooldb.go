@@ -24,13 +24,13 @@ func OpenToolMySQL(ctx context.Context, c config.MySQLConf, permission authority
 	}
 	db, err := authoritysql.Open(ctx, BuildDSN(c), c.DBName, authoritysql.Backend(c.Backend), 2, permission, placementOptions...)
 	if err != nil {
-		return nil, errors.New("打开 MySQL 失败(DSN 含口令,不打印原错误)")
+		return nil, errors.New("open MySQL failed (the DSN contains the password, so the original error is not printed)")
 	}
 	pingCtx, cancel := context.WithTimeout(ctx, toolPingTimeout)
 	defer cancel()
 	if err := db.PingContext(pingCtx); err != nil {
 		_ = db.Close()
-		return nil, fmt.Errorf("连接 MySQL 库 %s 失败: %w", c.DBName, err)
+		return nil, fmt.Errorf("connect to MySQL database %s failed: %w", c.DBName, err)
 	}
 	// 工具与服务进程同一套锁等待上限(session_lock_wait.go):工具的写与在线请求争的是同一批行锁。
 	if err := verifySessionLockWaits(pingCtx, db, authoritysql.Backend(c.Backend)); err != nil {

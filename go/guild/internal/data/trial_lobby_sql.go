@@ -25,7 +25,7 @@ const trialLobbyColumns = "lobby_id,guild_id,activity_id,initiator_player_id,sta
 
 func NewSQLTrialLobbyRepo(rdb redis.UniversalClient, guilds *GuildRepo, mint func(context.Context) (uint64, error)) (*TrialLobbyRepo, error) {
 	if rdb == nil || guilds == nil || guilds.fence == nil || mint == nil {
-		return nil, errors.New("历练SQL大厅权威依赖缺失")
+		return nil, errors.New("trial SQL lobby authority dependencies are missing")
 	}
 	return &TrialLobbyRepo{rdb: rdb, guilds: guilds, mint: mint}, nil
 }

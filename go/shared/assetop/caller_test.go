@@ -358,7 +358,7 @@ func TestCallerResolveFailurePropagates(t *testing.T) {
 	scene, _ := startFakeScene(t, func(_ RPC, _ *assetpb.AssetOpRequest, _ int) (*assetpb.AssetOpResponse, error) {
 		return applied(true), nil
 	})
-	caller := newTestCaller(t, &fakeResolver{err: errors.New("读玩家位置失败: 连接被拒绝")}, nil)
+	caller := newTestCaller(t, &fakeResolver{err: errors.New("read player location failed: connection refused")}, nil)
 
 	if _, err := caller.Do(context.Background(), RPCDebit, testRequest()); err == nil {
 		t.Fatal("定位故障必须返回错误")

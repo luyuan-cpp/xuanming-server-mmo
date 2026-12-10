@@ -50,7 +50,7 @@ func TestAllocateIdSegment_ErrorMapping(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			svcCtx := &svc.ServiceContext{IdSegmentStore: fakeIdSource{lo: 10, hi: 20, err: tc.err}}
+			svcCtx := &svc.ServiceContext{IdSegmentSource: fakeIdSource{lo: 10, hi: 20, err: tc.err}}
 			resp, err := AllocateIdSegment(context.Background(), svcCtx, &AllocateIdSegmentReq{BizTag: "player", Step: 10})
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("err = %v, wantErr = %v", err, tc.wantErr)

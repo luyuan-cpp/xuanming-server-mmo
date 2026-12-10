@@ -30,7 +30,7 @@
 
 ## 2. 设计
 
-路径都相对 `D:/luyuan/xuanming-server-mmo-cpp`。
+路径都相对本仓根目录。
 
 ### 2.0 全流程(一条时序)
 
@@ -298,7 +298,7 @@ c_prime 为空(未铸造)的玩家:owner 与 applied 恒为缺失,终态是 P2 �
 **inventory(PITR 之后,只读;判定参数 + `-report -guild-rpc -guild-check-budget`(缺省 30m))**
 
 1. 读基线(先报告目录、缺失则持久副本,SHA 与清单一致;缺失或 phase 不对 → 3)。清单 `pass_count`>0(purge 已开始)→ 3。
-2. schema:恢复库对编译进二进制的 proto 跑 `migrate.LoadColumns` + `ProtoSource.Drift`,非空 → 3,错误文本给出 `go run ./cmd/migrate -f <db 配置> -command up`(只 ADD COLUMN)。
+2. schema:恢复库对编译进二进制的 proto 跑 `migrate.LoadColumns` + `ProtoSource.Drift`,非空 → 3,错误文本给出 `go run ./cmd/migrate -f <db config> -command up`(只 ADD COLUMN)。
 3. 按基线块边界重算,列 = 基线列清单 ∩ 现列清单;列差异写进确认模板(`column_diff`)。全部块相同 → 3,除非 `-acknowledge-no-post-t-writes`。
 4. owner 复核(§2.2)。
 5. 盘点(scan.go):一趟全量扫描分发 H / P / merged_into / 孤儿 processing。H 与停服快照比对:映射变了 → route_changed → 3,多出或缺少 home=Z 玩家 → 3;P 与 merged_into 按停服前硬拒规则复核,新出现的 foreign_home_storage_here、涉及 Z 的 frozen、清单对不上的 frozen 或合服标记 → 3(复查 [3]:此时还在 Step 5 之前,中止路径能换回原库,搬进旧库的行随原库保留);M 遍扫 Z 库全部玩家表主键,对 M 遍里不在 H 的玩家逐人 MGET 映射与落点。孤儿 processing 键名写进计划,purge 不再扫描。
@@ -507,7 +507,7 @@ c_prime 为空(未铸造)的玩家:owner 与 applied 恒为缺失,终态是 P2 �
 
 ### 2.11 Java 版
 
-不适用:Java 版没有 Kafka 存盘链与 go/db 键族。B6 在 Java 仓 `D:\luyuan\xuanming-server-mmo\PARITY.md` 追加一行「R9 zone_rollback_discard(含死信去重、探针剥离、op=other 告警):不适用」,本仓 PROGRESS 条目注明。
+不适用:Java 版没有 Kafka 存盘链与 go/db 键族。B6 在 Java 仓 `luyuan-java/xuanming-server-mmo` 的 `PARITY.md` 追加一行「R9 zone_rollback_discard(含死信去重、探针剥离、op=other 告警):不适用」,本仓 PROGRESS 条目注明。
 
 ## 3. 落码批次(共 109 个文件:新增 58、修改 51、删除 0;9 批)
 
@@ -756,7 +756,7 @@ merge_zone 不改(v2 的 10 个文件移到 §8 第 5 条)。
 | go/shared/ownerepoch/ownerepoch.go | 包注释登记维护期运维写入方(只改注释) |
 | docs/design/zone_data_rollback_discard_tool.md | 文首状态改为「已落码」与各批验证结论 |
 | docs/PROGRESS.md | 追加条目,注明 Java 不适用 |
-| (Java 仓)D:/luyuan/xuanming-server-mmo/PARITY.md | 追加「不适用」一行 |
+| (Java 仓 `luyuan-java/xuanming-server-mmo`)`PARITY.md` | 追加「不适用」一行 |
 
 **交 Gemini 的验证**
 

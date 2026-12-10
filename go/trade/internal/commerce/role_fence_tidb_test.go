@@ -448,14 +448,19 @@ func TestTiDBRoleKnownAssetTerminalsAllowFreeze(t *testing.T) {
 	}
 }
 
-// official_refund 例外只认 status=8:未知状态不能借 stage 字符串绕过;真实未终局 op 也不被例外豁免。
-func TestTiDBRoleUnknownCommerceStatusCannotBorrowKnownRefundStage(t *testing.T) {
+// 等商城退款的官方合同(official_refund)记 Cancelled 终局,靠 SQL 的终局过滤放行,没有按 stage 判的例外
+// (2026-12-07 以前是状态 8 的例外,jubaozhai-market.md §15.7.4):未知状态、旧的状态 8 都不能借 stage 字符串绕过;
+// 真实未终局 op 也不被终局合同豁免。
+func TestTiDBRoleOfficialRefundStageIsNotAnException(t *testing.T) {
 	e, install := tiDBEngineWithInstall(t)
 	raw, err := proto.Marshal(&tradepb.TradeCommerceWorkflow{Stage: "official_refund"})
 	require.NoError(t, err)
 	insertFenceFixture(t, install, "trade_commerce", &tradepb.TradeCommerceRecord{CommerceId: 77, RequestKey: "fixture-refund", Kind: 1, SellerPlayerId: 11, Status: 99, WorkflowProto: raw})
 	requireBlocked(t, e.Repo.DB, roleBlockerCommerce)
 	_, err = install.Exec("UPDATE trade_commerce SET status=8 WHERE commerce_id=77")
+	require.NoError(t, err)
+	requireBlocked(t, e.Repo.DB, roleBlockerCommerce)
+	_, err = install.Exec("UPDATE trade_commerce SET status=7 WHERE commerce_id=77")
 	require.NoError(t, err)
 	insertFenceFixture(t, install, "trade_asset_op", &tradepb.TradeAssetOpRecord{OpId: 51, PlayerId: 11, Status: 5})
 	requireBlocked(t, e.Repo.DB, roleBlockerAssetOp)
@@ -478,11 +483,12 @@ func TestTiDBRoleNullAssetStateRemainsBlocking(t *testing.T) {
 // 规格 §3.5:合同超过上限是确定性结论,要走撤销。回错误的话协调者按不可达处理,令牌留着等重放,而重放还是同样的结果。
 func TestTiDBRolePendingTooManyContractsIsABlocker(t *testing.T) {
 	e, install := tiDBEngineWithInstall(t)
-	raw, err := proto.Marshal(&tradepb.TradeCommerceWorkflow{Stage: "official_refund"})
+	// 前主人的官方合同(买家身份 former,修订 1;requireBlocked 用的角色现状是 seller,修订 1)不算挂起,
+	// 但要计入这一轮读到的行数:这样正好卡在上限上。
+	raw, err := proto.Marshal(&tradepb.TradeCommerceWorkflow{Stage: "manual", BuyerIdentity: &tradepb.TradeRoleIdentity{Account: "former", OwnerRevision: 1}})
 	require.NoError(t, err)
-	// official_refund 不算挂起,但要计入这一轮读到的行数:这样正好卡在上限上。
 	insert := func(id uint64) {
-		insertFenceFixture(t, install, "trade_commerce", &tradepb.TradeCommerceRecord{CommerceId: id, RequestKey: "too-many-" + strconv.FormatUint(id, 10), Kind: 1, BuyerPlayerId: 11, Status: 8, WorkflowProto: raw})
+		insertFenceFixture(t, install, "trade_commerce", &tradepb.TradeCommerceRecord{CommerceId: id, RequestKey: "too-many-" + strconv.FormatUint(id, 10), Kind: 1, BuyerPlayerId: 11, Status: Manual, WorkflowProto: raw})
 	}
 	for id := uint64(1); id <= maxRolePendingCommerce+1; id++ {
 		insert(id)
@@ -542,13 +548,15 @@ func TestTiDBRmbFreezingExceptionOnlyPassesThisListing(t *testing.T) {
 	}
 }
 
-// 官方退款合同已确定零新增资产腿,不阻止后续出售。
+// 等商城退款的官方合同是终局(Cancelled),不再新增资产腿,不阻止后续出售与删角。
 func TestTiDBOfficialRefundContractDoesNotBlockFreeze(t *testing.T) {
-	e, install := tiDBEngineWithInstall(t)
-	raw, err := proto.Marshal(&tradepb.TradeCommerceWorkflow{Stage: "official_refund"})
-	require.NoError(t, err)
-	insertFenceFixture(t, install, "trade_commerce", &tradepb.TradeCommerceRecord{CommerceId: 77, RequestKey: "official-refund", Kind: 1, BuyerPlayerId: 11, Status: 8, WorkflowProto: raw})
-	requireClean(t, e.Repo.DB, 88)
+	for _, token := range []uint64{88, rolefence.RemovalToken(11)} {
+		e, install := tiDBEngineWithInstall(t)
+		raw, err := proto.Marshal(&tradepb.TradeCommerceWorkflow{Stage: "official_refund"})
+		require.NoError(t, err)
+		insertFenceFixture(t, install, "trade_commerce", &tradepb.TradeCommerceRecord{CommerceId: 77, RequestKey: "official-refund", Kind: 1, BuyerPlayerId: 11, Status: Cancelled, WorkflowProto: raw})
+		requireClean(t, e.Repo.DB, token)
+	}
 }
 
 // 官方合同的买家身份已不可逆地不是这名角色现在的主人:它对这名角色不会再有资产动作,不算现主人的挂起合同。

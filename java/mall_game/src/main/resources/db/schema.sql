@@ -266,7 +266,8 @@ CREATE TABLE IF NOT EXISTS commerce_mock_payout (
 -- 渠道修订引起的发放收敛(payment-recharge.md §22.6,PaymentRevisionStore 写):官方订单绑定的那笔付款被渠道撤销(用户侧退款、作废)
 -- 或撤销又被撤回时,一张订单一行,记最新修订号;修订号前进就改写这一行并重新置 PENDING。奇数修订号 = 买家不该再持有这份发放,
 -- 大于 0 的偶数 = 该持有。trade 把发放收敛到最新修订号之后回执(DeliveryStore.reversalReceipt),回执按 (订单, 修订号) 幂等;
--- 只有最新修订号的回执改这一行与订单状态:REVERSED → 9 已扣回、DELIVERED → 2 已交付、MANUAL → 7 人工。待收敛期间订单为 8 扣回中。
+-- 只有最新修订号的回执改这一行与订单状态:REVERSED → 9 已扣回、DELIVERED → 2 已交付、MANUAL → 7 人工、
+-- REFUND_PENDING → 5 待退款(只在偶数修订号:付款有效而补发到不了位,同一事务按订单绑定的付款建退款待办)。待收敛期间订单为 8 扣回中。
 -- 这一行存在即表示订单状态归这条流程管:此后的交付回执只了结交付待办,不再推进订单(DeliveryStore.receipt)。
 CREATE TABLE IF NOT EXISTS commerce_reversal_intent (
   order_sn VARCHAR(36) PRIMARY KEY,
@@ -274,7 +275,7 @@ CREATE TABLE IF NOT EXISTS commerce_reversal_intent (
   status VARCHAR(24) NOT NULL,
   updated_ms BIGINT NOT NULL,
   INDEX idx_commerce_reversal_pending (status, updated_ms, order_sn),
-  CHECK (revision > 0), CHECK (status IN ('PENDING','REVERSED','DELIVERED','MANUAL')), CHECK (updated_ms >= 0)
+  CHECK (revision > 0), CHECK (status IN ('PENDING','REVERSED','DELIVERED','MANUAL','REFUND_PENDING')), CHECK (updated_ms >= 0)
 );
 CREATE TABLE IF NOT EXISTS commerce_reversal_receipt (
   order_sn VARCHAR(36) NOT NULL,
@@ -286,7 +287,8 @@ CREATE TABLE IF NOT EXISTS commerce_reversal_receipt (
 );
 
 -- 合同戳须与 SchemaVerifier.STORAGE_CONTRACT 一致；2026-11-24 起换新(G-1 托管引用 VARCHAR(32)、G-2 逐单争议冻结 dispute_frozen_fen/dispute_case_id、定向买家 designated_buyer_account)，
--- 2026-11-26 再换新(commerce_admin_command 加 proposer / approver 两列,双人复核批 4)，之前装的库须重装(项目未上线,清库重装)。
+-- 2026-11-26 再换新(commerce_admin_command 加 proposer / approver 两列,双人复核批 4)，
+-- 2026-12-07 再换新(commerce_reversal_intent.status 加 REFUND_PENDING),之前装的库须重装(项目未上线,清库重装)。
 -- INSERT IGNORE:整份文件可重跑。K8s 的 mall-schema Job 每次部署都执行它(writer_authority -ddl-file 只收幂等语句)。
 -- 重跑不升级已有的库:表已存在就跳过,戳也不改;结构对不对由 SchemaVerifier 在商城启动时核,对不上拒启,要清库重装。
-INSERT IGNORE INTO commerce_schema_version(version,storage_contract) VALUES (1,'mall-game-official-sku-v5-admin-approval');
+INSERT IGNORE INTO commerce_schema_version(version,storage_contract) VALUES (1,'mall-game-official-sku-v6-reversal-refund');

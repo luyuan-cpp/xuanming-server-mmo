@@ -24,7 +24,7 @@ const (
 
 func kafkaIngressEnabled(message *descriptorpb.DescriptorProto) (bool, error) {
 	if message == nil {
-		return false, fmt.Errorf("Kafka 事件缺少消息描述符")
+		return false, fmt.Errorf("Kafka event has no message descriptor")
 	}
 	value, _, err := prototools.ReadBoolExtension(message.GetOptions().ProtoReflect(), "OptionKafkaIngress", 700001)
 	return value, err
@@ -38,7 +38,7 @@ func classifyEventIngress(protoPath string, message *descriptorpb.DescriptorProt
 	}
 	for _, field := range message.GetField() {
 		if field.GetName() == "entity" || strings.HasSuffix(field.GetName(), "_entity") {
-			return eventIngressNone, fmt.Errorf("跨进程事件 %s 含实体句柄字段 %s", message.GetName(), field.GetName())
+			return eventIngressNone, fmt.Errorf("cross-process event %s has an entity handle field %s", message.GetName(), field.GetName())
 		}
 	}
 	path := strings.TrimPrefix(filepath.ToSlash(protoPath), "proto/")
@@ -48,7 +48,7 @@ func classifyEventIngress(protoPath string, message *descriptorpb.DescriptorProt
 	if filepath.ToSlash(filepath.Dir(path))+"/" == strings.TrimSuffix(filepath.ToSlash(logicDir), "/")+"/" {
 		return eventIngressScene, nil
 	}
-	return eventIngressNone, fmt.Errorf("文件 %s 不允许标注 Kafka 事件 %s", protoPath, message.GetName())
+	return eventIngressNone, fmt.Errorf("file %s is not allowed to mark Kafka event %s", protoPath, message.GetName())
 }
 
 func eventDescriptor(protoPath, messageName string) *descriptorpb.DescriptorProto {

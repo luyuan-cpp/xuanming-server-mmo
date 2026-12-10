@@ -7,7 +7,7 @@
 
 - 负责人 2026-11-20 把这条线的全部待做交给 Gemini,原 Claude 会话停在这里。设计:[account-deletion.md](../design/account-deletion.md)(§9 定案、§10「收尾批」列了每处改动与文件)。
 - **服务端代码已全部写完,而且都在 HEAD**(批量提交 `9824368eb`、`55eae6be3` 收进去的)。
-- **客户端(`D:\luyuan\mmorpg-client`)本线也已全部提交**(客户端仓 11-20~24 的批量提交,含 `2a0eb3d8`):Apple / Google 登录桥(`Assets/Plugins/iOS/MmorpgAppleSignIn.mm`、`Assets/Plugins/Android/MmorpgGoogleSignIn.androidlib/`、`Assets/Scripts/Net/PlatformSignIn.cs`)、注销界面(`QdaoServerSelectView*.cs`)、下线原因(`GameClient.DescribeKickReason`)与对应 EditMode 用例。
+- **客户端(`luhailong-cpp/mmorpg-client`)本线也已全部提交**(客户端仓 11-20~24 的批量提交,含 `2a0eb3d8`):Apple / Google 登录桥(`Assets/Plugins/iOS/MmorpgAppleSignIn.mm`、`Assets/Plugins/Android/MmorpgGoogleSignIn.androidlib/`、`Assets/Scripts/Net/PlatformSignIn.cs`)、注销界面(`QdaoServerSelectView*.cs`)、下线原因(`GameClient.DescribeKickReason`)与对应 EditMode 用例。
 - 派生任务「剧本审核流水保留期清理」(`match_battle_script_review` 保留 180 天)也已写完,代码随批量提交 `b6a08148c` 进了 HEAD,之后又补了一轮失败与逾期告警。它的验证单独成单:[battle-script-review-retention-handoff-20261126.md](battle-script-review-retention-handoff-20261126.md),测试命令以那份 §3 为准;与本线同批跑时,生成与清库合并成一次。
 - 2026-11-21 Gemini 补了 `kickPlayerSession` 的 4 条单测(PROGRESS 11-21「Gemini…全仓代码完成度终审」第 4 项)。
 - **一条都没验证过**:截至 2026-11-26,`build/verification/` 里没有本线任何用例的运行记录。
@@ -20,7 +20,7 @@
 - 本线补充:
   - tip 码只由导表器发号,不在代码里写数字。本线的码是 login 段 2038~2041 与 mail 段 `MailRecipientDeleted`(应为 17011),已有的码号一个都不能变。
   - 重新烘焙登录预制体前先关掉 Unity。
-  - Java:本仓 `java/gateway_node` 是本线的一部分,要编译、要测;独立 Java 仓(`D:\luyuan\xuanming-server-mmo`)不写代码,`PARITY.md` 已登记两条待做。
+  - Java:本仓 `java/gateway_node` 是本线的一部分,要编译、要测;独立 Java 仓(`luyuan-java/xuanming-server-mmo`)不写代码,`PARITY.md` 已登记两条待做。
 
 ## 2. 本线的 PROGRESS 条目
 

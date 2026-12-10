@@ -90,34 +90,34 @@ type maintenanceReleaseRedisKeyObservation struct {
 func releaseRedisObservation(o maintenanceReleaseRedisKeyObservation) error {
 	h := sha256.Sum256([]byte(o.Key))
 	if o.Key == "" || hex.EncodeToString(h[:]) != o.KeySHA || o.Count < 0 || len(o.Members) > 16384 || len(o.Values) > 16384 {
-		return errors.New("Redis原键/条目不规范")
+		return errors.New("Redis observation has a malformed key or entries")
 	}
 	id := strings.TrimSuffix(strings.TrimPrefix(o.Key, "player:{"), "}:handoff_fence")
 	n, e := strconv.ParseUint(id, 10, 64)
 	if e != nil || n == 0 || handofffence.Key(n) != o.Key || o.Kind != "handoff_fence" || o.Topic != "" {
-		return errors.New("Redis未定义键或键角色")
+		return errors.New("undefined Redis key or key role")
 	}
 	if (o.Type != "none" && o.Type != "hash") || !releaseHex(o.DumpSHA, 64) {
-		return errors.New("Redis原类型或原件摘要错误")
+		return errors.New("wrong Redis type or dump digest")
 	}
 	if o.Type == "none" {
 		empty := sha256.Sum256(nil)
 		if o.PTTL != -2 || o.Count != 0 || len(o.Members) != 0 || len(o.Values) != 0 || o.DumpSHA != hex.EncodeToString(empty[:]) {
-			return errors.New("缺键原事实冲突")
+			return errors.New("observation of a missing key has conflicting facts")
 		}
 		return nil
 	}
 	if o.PTTL != -1 || int64(len(o.Members)) != o.Count || len(o.Values) != len(o.Members) {
-		return errors.New("交接资格 hash 原条目数/永久性不符")
+		return errors.New("handoff fence hash entry count or persistence mismatch")
 	}
 	seen := map[string]bool{}
 	for _, field := range o.Members {
 		if seen[field] {
-			return errors.New("Redis原成员重复")
+			return errors.New("duplicate Redis member")
 		}
 		seen[field] = true
 		if field == "pending" || field == "player_database" || field == "player_database_1" || strings.HasPrefix(field, "outbox_") {
-			return errors.New("交接资格 hash 残留旧存盘字段")
+			return errors.New("handoff fence hash still holds legacy save fields")
 		}
 	}
 	return nil
@@ -139,7 +139,7 @@ func releaseEqualZones(a, b []uint32) bool {
 func ReadAuthorityProto(pin ReleaseFile, out proto.Message) error {
 	digest, err := hex.DecodeString(pin.SHA256)
 	if err != nil || len(digest) != 32 {
-		return errors.New("authority原件摘要非法")
+		return errors.New("invalid authority evidence digest")
 	}
 	raw, err := drainproof.ReadPin(&databasepb.SqlWriterMaintenanceReceipt_SourcePin{AbsolutePath: pin.Path, Sha256: digest}, 16<<20)
 	if err != nil {
@@ -149,7 +149,7 @@ func ReadAuthorityProto(pin ReleaseFile, out proto.Message) error {
 		return err
 	}
 	if len(out.ProtoReflect().GetUnknown()) != 0 {
-		return errors.New("authority原件包含未知字段")
+		return errors.New("authority evidence contains unknown fields")
 	}
 	return nil
 }
@@ -157,66 +157,66 @@ func ReadAuthorityProto(pin ReleaseFile, out proto.Message) error {
 // ValidateAuthorityPlan核完整typed ManifestProto，不能按当前配置topic或COUNT缩成子集。
 func ValidateAuthorityPlan(plan *databasepb.SqlWriterMaintenanceReceipt_Plan) error {
 	if plan == nil || len(plan.RunId) != 16 || len(plan.PhysicalClusterIdentity) != 32 || !validSchema(plan.AuthoritySchema) || len(plan.ProtectedSchemas) == 0 || plan.BeforeEpoch == 0 || plan.CatalogRevision == 0 || len(plan.ActiveWriterKeys) == 0 || len(plan.RootIssuers) == 0 || len(plan.RootIssuers) > 1024 || len(plan.QueueMutators) == 0 || len(plan.QueueMutators) > 1024 || len(plan.KafkaPartitions) == 0 || len(plan.KafkaPartitions) > 16384 || len(plan.RedisTargets) == 0 || len(plan.RedisTargets) > 128 || len(plan.SourcePins) == 0 || len(plan.SourcePins) > 128 || len(plan.Launchers) == 0 || len(plan.Launchers) > 1024 {
-		return errors.New("authority完整目录缺失或超预算")
+		return errors.New("authority full inventory missing or over budget")
 	}
 	if len(plan.ProtoReflect().GetUnknown()) != 0 {
-		return errors.New("authority manifest未知字段")
+		return errors.New("authority manifest has unknown fields")
 	}
 	for i, key := range plan.ActiveWriterKeys {
 		if len(key) != 16 || i > 0 && bytes.Compare(plan.ActiveWriterKeys[i-1], key) >= 0 {
-			return errors.New("ACTIVE物理writer全集不规范")
+			return errors.New("ACTIVE physical writer set is not canonical")
 		}
 	}
 	// 排空逐逻辑库做:一个 run 只保护它自己的闸门所在的库。
 	if len(plan.ProtectedSchemas) != 1 || plan.ProtectedSchemas[0] != plan.AuthoritySchema {
-		return errors.New("排空计划的受保护schema必须恰好是本逻辑库")
+		return errors.New("the drain plan must protect exactly its own logical database schema")
 	}
 	issuers := map[string]bool{}
 	for _, roles := range [][]*databasepb.SqlWriterMaintenanceReceipt_IssuerClosure{plan.RootIssuers, plan.QueueMutators, plan.MaintenanceIssuers} {
 		for _, role := range roles {
 			if role == nil || len(role.IssuerId) != 16 || len(role.InstanceId) != 16 || len(role.PermanentRevivalFenceId) != 16 || role.LogicalRole == "" || len(role.SourceEvidence) == 0 {
-				return errors.New("逻辑角色seed身份缺失")
+				return errors.New("logical role seed identity missing")
 			}
 			key := string(role.IssuerId)
 			if issuers[key] {
-				return errors.New("逻辑角色issuer重复")
+				return errors.New("duplicate logical role issuer")
 			}
 			issuers[key] = true
 		}
 	}
 	if len(plan.MaintenanceIssuers) > 1024 {
-		return errors.New("冻结维护工具目录超预算")
+		return errors.New("frozen maintenance tool inventory over budget")
 	}
 	for _, tool := range plan.MaintenanceIssuers {
 		if tool.LogicalRole != "MAINTENANCE" || len(tool.PhysicalWriterKey) != 0 || tool.AcceptingClosedMs != 0 || tool.AcceptedSettledMs != 0 || len(tool.AcceptedFrontierDigest) != 0 || tool.UnresolvedPublications != 0 {
-			return errors.New("维护工具必须是P0固定单次boot，不得预填闭合或复用SQL写者")
+			return errors.New("maintenance tools must be single P0-fixed boots, without pre-filled closure or a reused SQL writer")
 		}
 	}
 	partitions := map[string]bool{}
 	for _, row := range plan.KafkaPartitions {
 		if row == nil || len(row.ClusterId) == 0 || len(row.TopicId) != 16 || row.TopicName == "" || row.Group == "" || row.InitialEarliest < 0 || row.ProtectedCommittedFloor < row.InitialEarliest {
-			return errors.New("历史Kafka物理身份/保护floor缺失")
+			return errors.New("historical Kafka physical identity or protected floor missing")
 		}
 		key := fmt.Sprintf("%s/%s/%d", row.Group, row.TopicName, row.Partition)
 		if partitions[key] {
-			return errors.New("历史Kafka订阅重复")
+			return errors.New("duplicate historical Kafka subscription")
 		}
 		partitions[key] = true
 	}
 	targets := map[string]bool{}
 	for _, target := range plan.RedisTargets {
 		if target == nil || !maintenanceAddress(target.Address) || target.Db < 0 || len(target.ServerRunId) != 40 || strings.Trim(string(target.ServerRunId), "0123456789abcdef") != "" || bytes.Equal(target.ServerRunId, bytes.Repeat([]byte{'0'}, 40)) || len(target.MaintenanceNonce) != 16 || bytes.Equal(target.MaintenanceNonce, make([]byte, 16)) || len(target.Zones) == 0 {
-			return errors.New("Redis目标原runid/nonce缺失")
+			return errors.New("Redis target original run ID or nonce missing")
 		}
 		key := fmt.Sprintf("%s/%d", target.Address, target.Db)
 		if targets[key] {
-			return errors.New("Redis目标重复")
+			return errors.New("duplicate Redis target")
 		}
 		targets[key] = true
 		zones := map[uint32]bool{}
 		for _, zone := range target.Zones {
 			if zone == 0 || zone > placement.MaxZoneID || zones[zone] {
-				return errors.New("Redis目标zone非法或重复")
+				return errors.New("Redis target zone invalid or duplicated")
 			}
 			zones[zone] = true
 		}
@@ -229,7 +229,7 @@ func ValidateAuthorityPlan(plan *databasepb.SqlWriterMaintenanceReceipt_Plan) er
 	launchers := map[string]bool{}
 	for _, launcher := range plan.Launchers {
 		if launcher == nil || len(launcher.LauncherId) != 16 || len(launcher.PermanentFenceId) != 16 || len(launcher.SourcePins) == 0 || launchers[string(launcher.LauncherId)] {
-			return errors.New("启动者永久禁止复活目录缺失或重复")
+			return errors.New("launcher permanent revival fence inventory missing or duplicated")
 		}
 		launchers[string(launcher.LauncherId)] = true
 		for _, pin := range launcher.SourcePins {
@@ -249,7 +249,7 @@ func authoritySameRole(a, b *databasepb.SqlWriterMaintenanceReceipt_IssuerClosur
 }
 func verifyAuthorityRoles(expected, actual []*databasepb.SqlWriterMaintenanceReceipt_IssuerClosure) error {
 	if len(actual) != len(expected) || len(actual) == 0 || len(actual) > 1024 {
-		return errors.New("逻辑角色闭合不是审定全集")
+		return errors.New("logical role closure is not the approved full set")
 	}
 	set := map[string]*databasepb.SqlWriterMaintenanceReceipt_IssuerClosure{}
 	for _, seed := range expected {
@@ -257,19 +257,19 @@ func verifyAuthorityRoles(expected, actual []*databasepb.SqlWriterMaintenanceRec
 	}
 	for _, role := range actual {
 		if role == nil || !authoritySameRole(set[string(role.IssuerId)], role) {
-			return errors.New("逻辑角色身份/禁止复活范围变化")
+			return errors.New("logical role identity or revival fence scope changed")
 		}
 		if err := drainproof.VerifyClosure(role); err != nil {
 			return err
 		}
 		seed := set[string(role.IssuerId)]
 		if !authorityPinSetEqual(seed.SourceEvidence, role.SourceEvidence) {
-			return errors.New("逻辑角色换P0构建/监督源pins")
+			return errors.New("logical role changed its P0 build/supervisor source pins")
 		}
 		delete(set, string(role.IssuerId))
 	}
 	if len(set) != 0 {
-		return errors.New("逻辑角色闭合遗漏")
+		return errors.New("logical role closure omits roles")
 	}
 	return nil
 }
@@ -285,18 +285,18 @@ func VerifyAuthorityEvidence(ctx context.Context, plan *databasepb.SqlWriterMain
 	}
 	encoded, err := (proto.MarshalOptions{Deterministic: true}).Marshal(plan)
 	if err != nil || !bytes.Equal(encoded, manifest) {
-		return errors.New("manifest不是原完整确定性proto")
+		return errors.New("manifest is not the original complete deterministic proto")
 	}
 	sum := sha256.Sum256(manifest)
 	if fact == nil || fact.Evidence == nil || !bytes.Equal(fact.RunId, plan.RunId) || !bytes.Equal(fact.Evidence.OperationId, plan.RunId) || !bytes.Equal(fact.Evidence.ManifestDigest, sum[:]) || fact.BeforeEpoch != plan.BeforeEpoch || fact.CatalogRevision < plan.CatalogRevision || fact.CatalogRevision-plan.CatalogRevision > uint64(len(plan.ActiveWriterKeys)) {
-		return errors.New("阶段原件偏离run/manifest/epoch")
+		return errors.New("phase receipt deviates from the run, manifest or epoch")
 	}
 	if publication := fact.Evidence.GetPublication(); publication != nil {
 		expected := plan.RootIssuers
 		if fact.Kind == databasepb.SqlWriterMaintenanceReceipt_RELAY_QUIESCED {
 			expected = plan.QueueMutators
 		} else if fact.Kind != databasepb.SqlWriterMaintenanceReceipt_ROLE_CLOSED {
-			return errors.New("角色事实kind不符")
+			return errors.New("role fact kind mismatch")
 		}
 		if err := verifyAuthorityPublicationOriginals(expected, publication); err != nil {
 			return err
@@ -305,14 +305,14 @@ func VerifyAuthorityEvidence(ctx context.Context, plan *databasepb.SqlWriterMain
 	}
 	closure := fact.Evidence.GetNonSqlClosure()
 	if closure == nil {
-		return errors.New("当前阶段缺正式nonSQL闭包")
+		return errors.New("current phase is missing the formal nonSQL closure")
 	}
 	if rootReceipt == nil || relayReceipt == nil || rootReceipt.Kind != databasepb.SqlWriterMaintenanceReceipt_ROLE_CLOSED || rootReceipt.RunPhase != databasepb.SqlWriterDrainRun_ROOTS_CLOSED || relayReceipt.Kind != databasepb.SqlWriterMaintenanceReceipt_RELAY_QUIESCED || relayReceipt.RunPhase != databasepb.SqlWriterDrainRun_DRAINING || !bytes.Equal(closure.RootClosedReceiptId, rootReceipt.RequestId) || !bytes.Equal(closure.RootClosedReceiptDigest, rootReceipt.ReceiptDigest) || !bytes.Equal(closure.RelayQuiescedReceiptId, relayReceipt.RequestId) || !bytes.Equal(closure.RelayQuiescedReceiptDigest, relayReceipt.ReceiptDigest) || rootReceipt.AttemptRevision == 0 || rootReceipt.AttemptRevision > fact.AttemptRevision || relayReceipt.AttemptRevision == 0 || relayReceipt.AttemptRevision > fact.AttemptRevision {
-		return errors.New("nonSQL未绑定同run已永久封闭的原root/relay SQL收据")
+		return errors.New("nonSQL closure is not bound to the permanently closed root/relay SQL receipts of the same run")
 	}
 	for _, receipt := range []*databasepb.SqlWriterMaintenanceReceipt{rootReceipt, relayReceipt} {
 		if receipt.Evidence == nil || !bytes.Equal(receipt.RunId, plan.RunId) || !bytes.Equal(receipt.Evidence.ManifestDigest, sum[:]) || receipt.Generation != fact.Generation || !bytes.Equal(receipt.PlanProto, manifest) || receipt.BeforeEpoch != plan.BeforeEpoch || receipt.AfterEpoch != plan.BeforeEpoch {
-			return errors.New("root/relay原收据换manifest")
+			return errors.New("root/relay receipt changed the manifest")
 		}
 	}
 	if err := verifyAuthorityPublicationOriginals(plan.RootIssuers, rootReceipt.Evidence.GetPublication()); err != nil {
@@ -331,15 +331,15 @@ func VerifyAuthorityEvidence(ctx context.Context, plan *databasepb.SqlWriterMain
 		return err
 	}
 	if closure.ObservedStartMs == 0 || closure.ObservedEndMs < closure.ObservedStartMs || closure.ObservedEndMs-closure.ObservedStartMs > 60000 || closure.ObservedEndMs > uint64(time.Now().UnixMilli()) {
-		return errors.New("nonSQL观察不在60秒新窗口")
+		return errors.New("nonSQL observation is not within a fresh 60-second window")
 	}
 	for _, role := range append(append([]*databasepb.SqlWriterMaintenanceReceipt_IssuerClosure{}, rootReceipt.Evidence.GetPublication().LogicalRoles...), closure.QueueMutators...) {
 		if role.AcceptedSettledMs > closure.ObservedStartMs {
-			return errors.New("队列观察早于发行者实际settled")
+			return errors.New("queue observation started before the issuer actually settled")
 		}
 	}
 	if len(closure.SourceEvidence) == 0 || len(closure.SourceEvidence) > 128 {
-		return errors.New("nonSQL缺原始采集源")
+		return errors.New("nonSQL closure is missing its original collection sources")
 	}
 	for _, pin := range closure.SourceEvidence {
 		if _, err := drainproof.ReadPin(pin, 16<<20); err != nil {
@@ -364,7 +364,7 @@ type authorityManualLeader struct {
 func verifyManualClosure(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, actual *databasepb.SqlWriterMaintenanceReceipt_NonSqlClosureEvidence) error {
 	if len(plan.ManualAssignments) == 0 {
 		if len(actual.ManualConsumers) != 0 {
-			return errors.New("P4出现P0未列manual owner")
+			return errors.New("P4 has a manual owner not listed in P0")
 		}
 		return nil
 	}
@@ -403,27 +403,27 @@ func verifyManualClosure(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, actu
 			continue
 		}
 		if leader != nil {
-			return errors.New("manual P4 leader原件重复")
+			return errors.New("duplicate manual P4 leader evidence")
 		}
 		leader = &authorityManualLeader{}
 		decoder := json.NewDecoder(bytes.NewReader(raw))
 		decoder.DisallowUnknownFields()
 		if decoder.Decode(leader) != nil {
-			return errors.New("manual P4 leader原件格式无效")
+			return errors.New("manual P4 leader evidence is malformed")
 		}
 		leaderPin = pin
 	}
 	if leader == nil || leader.ObservedStartMS < actual.ObservedStartMs || leader.ObservedEndMS < leader.ObservedStartMS || leader.ObservedEndMS > actual.ObservedEndMs || leader.ObservedEndMS-leader.ObservedStartMS > 60000 || len(leader.Consumers) == 0 || len(leader.Consumers) != len(actual.ManualConsumers) || !catalogs[string(leader.CatalogFirstSHA256)] || !catalogs[string(leader.CatalogLastSHA256)] {
-		return errors.New("manual P4缺真实采样窗口或对应首尾物理目录")
+		return errors.New("manual P4 is missing a real sampling window or the matching first/last physical catalogs")
 	}
 	observed := map[string]*databasepb.SqlWriterMaintenanceReceipt_ManualConsumerEvidence{}
 	for _, entry := range actual.ManualConsumers {
 		if entry == nil || len(entry.Assignments) == 0 || len(entry.SourcePins) != 2 {
-			return errors.New("manual P4条目缺P3/leader原件")
+			return errors.New("manual P4 entry is missing P3/leader evidence")
 		}
 		key := string(entry.Assignments[0].IssuerId) + string(entry.Assignments[0].InstanceId)
 		if observed[key] != nil {
-			return errors.New("manual P4 boot重复")
+			return errors.New("duplicate manual P4 boot")
 		}
 		observed[key] = entry
 	}
@@ -435,12 +435,12 @@ func verifyManualClosure(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, actu
 			return err
 		}
 		if len(sampled.SourcePins) != 1 || !bytes.Equal(sampled.OperationId, plan.RunId) || !bytes.Equal(sampled.ManifestDigest, manifestDigest[:]) || !sampled.AcceptingClosed || !sampled.CallbacksJoined || sampled.Accepted != sampled.Settled || sampled.UnresolvedPublications != 0 {
-			return errors.New("manual P4不是同run已关闭的零UNKNOWN原件")
+			return errors.New("manual P4 is not closed evidence of the same run with zero UNKNOWN")
 		}
 		key := string(sampled.Assignments[0].IssuerId) + string(sampled.Assignments[0].InstanceId)
 		published := observed[key]
 		if published == nil {
-			return errors.New("manual P4发布遗漏采样boot")
+			return errors.New("manual P4 publication omits a sampled boot")
 		}
 		comparison := proto.Clone(published).(*databasepb.SqlWriterMaintenanceReceipt_ManualConsumerEvidence)
 		withoutLeader := []*databasepb.SqlWriterMaintenanceReceipt_SourcePin{}
@@ -454,12 +454,12 @@ func verifyManualClosure(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, actu
 		}
 		comparison.SourcePins = withoutLeader
 		if leaderCount != 1 || !proto.Equal(comparison, sampled) {
-			return errors.New("manual P4正文不是实际leader原件")
+			return errors.New("manual P4 body is not the actual leader evidence")
 		}
 		delete(observed, key)
 		p3Pin := sampled.SourcePins[0]
 		if p3Pin == nil || filepath.Base(p3Pin.AbsolutePath) != "manual-closure.report.json" || seenP3[p3Pin.AbsolutePath] {
-			return errors.New("manual P3文件不是固定唯一原件")
+			return errors.New("manual P3 file is not the fixed unique evidence")
 		}
 		seenP3[p3Pin.AbsolutePath] = true
 		p3Raw, err := drainproof.ReadPin(p3Pin, 16<<20)
@@ -471,11 +471,11 @@ func verifyManualClosure(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, actu
 			return err
 		}
 		if !bytes.Equal(closed.OperationId, sampled.OperationId) || !bytes.Equal(closed.ManifestDigest, sampled.ManifestDigest) || !closed.AcceptingClosed || !closed.CallbacksJoined || closed.Accepted != sampled.Accepted || closed.Settled != sampled.Settled || closed.UnresolvedPublications != 0 || len(closed.Assignments) != len(sampled.Assignments) {
-			return errors.New("manual P3原件没有同boot真实闭合")
+			return errors.New("manual P3 evidence has no real closure from the same boot")
 		}
 		source := sources[string(closed.Assignments[0].IssuerId)]
 		if source == nil || !bytes.Equal(source.InstanceId, closed.Assignments[0].InstanceId) || !authorityPinSetEqual(source.SourceEvidence, closed.SourcePins) {
-			return errors.New("manual P3身份/配置证据不属于P0 SOURCE")
+			return errors.New("manual P3 identity or configuration evidence does not belong to the P0 SOURCE")
 		}
 		fixedDirectory := false
 		for _, pin := range source.SourceEvidence {
@@ -487,13 +487,13 @@ func verifyManualClosure(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, actu
 			}
 		}
 		if !fixedDirectory {
-			return errors.New("manual P3离开P0固定私有目录")
+			return errors.New("manual P3 left the fixed P0 private directory")
 		}
 		priorRows := map[string]*databasepb.SqlWriterMaintenanceReceipt_ManualConsumerAssignment{}
 		for _, row := range closed.Assignments {
 			rowKey := manualAssignmentKey(row)
 			if priorRows[rowKey] != nil {
-				return errors.New("manual P3分区重复")
+				return errors.New("duplicate manual P3 partition")
 			}
 			priorRows[rowKey] = row
 		}
@@ -501,20 +501,20 @@ func verifyManualClosure(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, actu
 			rowKey := manualAssignmentKey(row)
 			base, p3 := expected[rowKey], priorRows[rowKey]
 			if base == nil || p3 == nil || seen[rowKey] || !bytes.Equal(p3.IssuerId, source.IssuerId) || !bytes.Equal(p3.InstanceId, source.InstanceId) || p3.ObservedMs < base.ObservedMs || !sameManualConfiguration(base, p3) || !bytes.Equal(base.InstanceId, p3.InstanceId) || p3.AssignmentRevision != base.AssignmentRevision || p3.StartOffset != base.StartOffset || p3.Position < base.Position || p3.Position != p3.ExclusiveEnd || p3.Earliest < base.Earliest || p3.Earliest > base.Position || p3.ObservedMs > leader.ObservedStartMS || row.ObservedMs < leader.ObservedStartMS || row.ObservedMs > leader.ObservedEndMS || row.Earliest < p3.Earliest || row.Earliest > base.Position || row.Position != row.ExclusiveEnd {
-				return errors.New("manual P3/P4物理身份、位置、保留范围或观察窗口不符")
+				return errors.New("manual P3/P4 physical identity, position, retention range or observation window mismatch")
 			}
 			stable := proto.Clone(row).(*databasepb.SqlWriterMaintenanceReceipt_ManualConsumerAssignment)
 			stable.Earliest = p3.Earliest
 			stable.ExclusiveEnd = p3.ExclusiveEnd
 			stable.ObservedMs = p3.ObservedMs
 			if !proto.Equal(stable, p3) {
-				return errors.New("manual P4修改了P3原生赋值/位置")
+				return errors.New("manual P4 altered the native P3 assignment or position")
 			}
 			seen[rowKey] = true
 		}
 	}
 	if len(observed) != 0 || len(seen) != len(expected) {
-		return errors.New("manual P4没有覆盖P0全部owner")
+		return errors.New("manual P4 does not cover every P0 owner")
 	}
 	return nil
 }
@@ -530,21 +530,21 @@ func verifyAuthorityKafka(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, act
 	}
 	for _, row := range plan.ManualAssignments {
 		if row == nil {
-			return errors.New("manual P0空分区")
+			return errors.New("manual P0 has an empty partition row")
 		}
 		topics[row.TopicName] = true
 	}
 	if len(actual.KafkaPartitions) != len(expected) {
-		return errors.New("Kafka历史分区数量不等")
+		return errors.New("historical Kafka partition count mismatch")
 	}
 	for _, row := range actual.KafkaPartitions {
 		if row == nil {
-			return errors.New("Kafka空分区原件")
+			return errors.New("empty Kafka partition evidence")
 		}
 		key := fmt.Sprintf("%s/%s/%d", row.Group, row.TopicName, row.Partition)
 		base := expected[key]
 		if base == nil || !bytes.Equal(base.ClusterId, row.ClusterId) || !bytes.Equal(base.TopicId, row.TopicId) || base.InitialEarliest != row.InitialEarliest || base.ProtectedCommittedFloor != row.ProtectedCommittedFloor || row.FinalEarliest < row.InitialEarliest || row.FinalEarliest > row.ProtectedCommittedFloor || row.FinalCommitted != row.FinalExclusiveEnd || row.FinalCommitted < row.ProtectedCommittedFloor {
-			return errors.New("Kafka原UUID/保留floor/固定末水位不符")
+			return errors.New("Kafka original UUID, retention floor or fixed final offset mismatch")
 		}
 		delete(expected, key)
 	}
@@ -559,24 +559,24 @@ func verifyAuthorityKafka(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, act
 		}
 		if json.Unmarshal(raw, &marker) == nil && marker.Schema == "SQL_DRAIN_KAFKA_CATALOG_V2" {
 			if baseline != nil {
-				return errors.New("P0 Kafka目录原件重复")
+				return errors.New("duplicate P0 Kafka catalog evidence")
 			}
 			baseline = raw
 		}
 	}
 	if baseline == nil {
-		return errors.New("P0缺broker/有效retention完整目录")
+		return errors.New("P0 is missing the full broker and effective retention catalog")
 	}
 	baselineDigest, err := kafkautil.StableDrainCatalogDigest(baseline)
 	if err != nil {
 		return err
 	}
 	if !bytes.Equal(actual.HistoricalInventoryDigest, baselineDigest) {
-		return errors.New("nonSQL历史目录digest不是原完整稳定目录")
+		return errors.New("nonSQL historical inventory digest is not the original complete stable catalog")
 	}
 	var catalog kafkautil.DrainKafkaCatalog
 	if json.Unmarshal(baseline, &catalog) != nil || len(catalog.BrokerConfigs) == 0 {
-		return errors.New("P0 Kafka目录损坏")
+		return errors.New("P0 Kafka catalog is corrupt")
 	}
 	if _, err := authorityKafkaBaseline(plan); err != nil {
 		return err
@@ -586,18 +586,18 @@ func verifyAuthorityKafka(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, act
 		names = append(names, topic)
 	}
 	if !releaseExactStrings(catalog.TopicNames, names) {
-		return errors.New("P0目录没有全部历史业务topic")
+		return errors.New("P0 catalog does not list every historical business topic")
 	}
 	groupNames := []string{}
 	for group := range groups {
 		groupNames = append(groupNames, group)
 	}
 	if !releaseExactStrings(catalog.GroupNames, groupNames) {
-		return errors.New("P0目录没有全部历史消费组")
+		return errors.New("P0 catalog does not list every historical consumer group")
 	}
 	for _, row := range plan.KafkaPartitions {
 		if !bytes.Equal(row.ClusterId, catalog.ClusterID) || !bytes.Equal(row.TopicId, catalog.TopicIDs[row.TopicName]) {
-			return errors.New("P0实际目录与typed历史UUID不符")
+			return errors.New("P0 actual catalog does not match the typed historical UUIDs")
 		}
 	}
 	observed := 0
@@ -615,7 +615,7 @@ func verifyAuthorityKafka(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, act
 			var captured kafkautil.DrainKafkaCatalog
 			decodeErr := json.Unmarshal(raw, &captured)
 			if seenPins[pin.AbsolutePath] || digestErr != nil || decodeErr != nil || !bytes.Equal(digest, baselineDigest) || captured.ObservedStartMS < actual.ObservedStartMs || captured.ObservedEndMS > actual.ObservedEndMs {
-				return errors.New("Kafka首尾目录/broker/retention变化、重复原件或旧窗口")
+				return errors.New("Kafka first/last catalog, broker or retention changed, evidence duplicated, or window stale")
 			}
 			seenPins[pin.AbsolutePath] = true
 			observed++
@@ -626,7 +626,7 @@ func verifyAuthorityKafka(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, act
 		wantedCatalogs = 4
 	}
 	if observed != wantedCatalogs {
-		return errors.New("Kafka缺本窗group/manual各自首尾真实目录")
+		return errors.New("Kafka is missing the real first/last catalogs of this window for the group and manual consumers")
 	}
 	return verifyManualClosure(plan, actual)
 }
@@ -664,7 +664,7 @@ func verifyRedisNonceObservation(source *authorityRedisScan, target *databasepb.
 		return err
 	}
 	if source == nil || target == nil || len(target.MaintenanceNonce) != 16 || !redisNonceKeyMatches(source, key) || source.NoncePTTLBeforeMS != -1 || source.NoncePTTLAfterMS != -1 || !bytes.Equal(source.NonceBefore, target.MaintenanceNonce) || !bytes.Equal(source.NonceAfter, target.MaintenanceNonce) {
-		return errors.New("Redis维护nonce缺失、变化或有TTL，不能用输入副本代替实际读回")
+		return errors.New("Redis maintenance nonce missing, changed or has a TTL; an input copy cannot replace the actual read-back")
 	}
 	return nil
 }
@@ -689,12 +689,12 @@ func verifyAuthorityRedisBaseline(plan *databasepb.SqlWriterMaintenanceReceipt_P
 		decoder := json.NewDecoder(bytes.NewReader(raw))
 		decoder.DisallowUnknownFields()
 		if decoder.Decode(&source) != nil || source.ObservedStartMS == 0 || source.ObservedEndMS < source.ObservedStartMS || source.ObservedEndMS-source.ObservedStartMS > 60000 || len(source.Pages) != 0 {
-			return errors.New("Redis P0基线格式/窗口无效")
+			return errors.New("Redis P0 baseline format or window invalid")
 		}
 		key := fmt.Sprintf("%s/%d", source.Address, source.DB)
 		target := expected[key]
 		if target == nil || source.Role != target.Role || !bytes.Equal(source.RunID, target.ServerRunId) {
-			return errors.New("Redis P0原件重复或不属于固定物理目标")
+			return errors.New("Redis P0 evidence duplicated or not from a fixed physical target")
 		}
 		if err := verifyRedisNonceObservation(&source, target, plan.RunId); err != nil {
 			return err
@@ -705,7 +705,7 @@ func verifyAuthorityRedisBaseline(plan *databasepb.SqlWriterMaintenanceReceipt_P
 		}
 	}
 	if len(expected) != 0 {
-		return errors.New("Redis P0缺实际单次nonce读回基线")
+		return errors.New("Redis P0 is missing the actual single nonce read-back baseline")
 	}
 	return verifyAuthorityRedisClusterViews(clusterViews)
 }
@@ -718,7 +718,7 @@ func authorityScanKeys(target *databasepb.SqlWriterMaintenanceReceipt_RedisTarge
 // readAuthorityRedisScan 读一个目标的 SCAN 原件,返回它列出的键,以及 Cluster 目标的拓扑读数(单实例为 nil)。
 func readAuthorityRedisScan(target *databasepb.SqlWriterMaintenanceReceipt_RedisTargetClosure, startMS, endMS uint64, runID []byte) (map[string]bool, *authorityRedisClusterEvidence, error) {
 	if len(target.ScanSourceEvidence) != 1 {
-		return nil, nil, errors.New("Redis目标必须恰有完整SCAN原件")
+		return nil, nil, errors.New("Redis target must have exactly one complete SCAN evidence")
 	}
 	raw, err := drainproof.ReadPin(target.ScanSourceEvidence[0], 16<<20)
 	if err != nil {
@@ -728,7 +728,7 @@ func readAuthorityRedisScan(target *databasepb.SqlWriterMaintenanceReceipt_Redis
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.DisallowUnknownFields()
 	if decoder.Decode(&source) != nil || source.Schema != "SQL_DRAIN_REDIS_SCAN_V2" || source.ObservedStartMS < startMS || source.ObservedEndMS < source.ObservedStartMS || source.ObservedEndMS > endMS || source.ObservedEndMS-source.ObservedStartMS > 60000 || source.Role != target.Role || source.Address != target.Address || source.DB != target.Db || !bytes.Equal(source.RunID, target.ServerRunId) || len(source.Pages) == 0 || len(source.Pages) > 16384 {
-		return nil, nil, errors.New("Redis SCAN实际目标/epoch/格式不符")
+		return nil, nil, errors.New("Redis SCAN actual target, epoch or format mismatch")
 	}
 	if err := verifyRedisNonceObservation(&source, target, runID); err != nil {
 		return nil, nil, err
@@ -742,7 +742,7 @@ func readAuthorityRedisScan(target *databasepb.SqlWriterMaintenanceReceipt_Redis
 			}
 		}
 		if !known {
-			return nil, nil, errors.New("Redis SCAN未知pattern")
+			return nil, nil, errors.New("Redis SCAN has an unknown pattern")
 		}
 		pages[page.Pattern] = append(pages[page.Pattern], page)
 	}
@@ -751,26 +751,26 @@ func readAuthorityRedisScan(target *databasepb.SqlWriterMaintenanceReceipt_Redis
 		cursor := uint64(0)
 		list := pages[pattern]
 		if len(list) == 0 {
-			return nil, nil, errors.New("Redis SCAN缺pattern")
+			return nil, nil, errors.New("Redis SCAN is missing a pattern")
 		}
 		for i, page := range list {
 			if page.Input != cursor || i < len(list)-1 && page.Output == 0 {
-				return nil, nil, errors.New("Redis SCAN游标链中断或提前结束")
+				return nil, nil, errors.New("Redis SCAN cursor chain broken or ended early")
 			}
 			for _, key := range page.Keys {
 				matched, err := filepath.Match(pattern, key)
 				if err != nil || !matched {
-					return nil, nil, errors.New("Redis SCAN页含不匹配原key")
+					return nil, nil, errors.New("Redis SCAN page contains a key that does not match its pattern")
 				}
 				keys[key] = true
 				if len(keys) > 16384 {
-					return nil, nil, errors.New("Redis SCAN key超过16K")
+					return nil, nil, errors.New("Redis SCAN keys exceed 16K")
 				}
 			}
 			cursor = page.Output
 		}
 		if cursor != 0 {
-			return nil, nil, errors.New("Redis SCAN未读到cursor0")
+			return nil, nil, errors.New("Redis SCAN never reached cursor 0")
 		}
 	}
 	return keys, source.Cluster, nil
@@ -781,17 +781,17 @@ func verifyAuthorityRedis(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, act
 		expected[fmt.Sprintf("%s/%d", target.Address, target.Db)] = target
 	}
 	if len(actual.RedisTargets) != len(expected) {
-		return errors.New("Redis目标全集不等")
+		return errors.New("Redis target set mismatch")
 	}
 	clusterViews := []*authorityRedisClusterEvidence{}
 	for _, target := range actual.RedisTargets {
 		if target == nil {
-			return errors.New("Redis空目标")
+			return errors.New("empty Redis target")
 		}
 		key := fmt.Sprintf("%s/%d", target.Address, target.Db)
 		base := expected[key]
 		if base == nil || base.Role != target.Role || !bytes.Equal(base.ServerRunId, target.ServerRunId) || !bytes.Equal(base.MaintenanceNonce, target.MaintenanceNonce) || !releaseEqualZones(base.Zones, target.Zones) || len(target.Observations) > 16384 {
-			return errors.New("Redis目标/原epoch/zone/nonce变化")
+			return errors.New("Redis target, original epoch, zone or nonce changed")
 		}
 		delete(expected, key)
 		required, clusterView, err := readAuthorityRedisScan(target, actual.ObservedStartMs, actual.ObservedEndMs, plan.RunId)
@@ -802,7 +802,7 @@ func verifyAuthorityRedis(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, act
 			clusterViews = append(clusterViews, clusterView)
 		}
 		if len(required) > 16384 || len(target.Observations) != len(required) {
-			return errors.New("Redis SCAN目录与观察非等集")
+			return errors.New("Redis SCAN catalog and observations are not the same set")
 		}
 		totalMembers := 0
 		for _, o := range target.Observations {
@@ -810,10 +810,10 @@ func verifyAuthorityRedis(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, act
 				totalMembers += len(o.Members)
 			}
 			if totalMembers > 16384 {
-				return errors.New("Redis目标原成员总量超过16K预算")
+				return errors.New("Redis target member total exceeds the 16K budget")
 			}
 			if o == nil || !required[o.Key] {
-				return errors.New("Redis观察重复/未知key")
+				return errors.New("Redis observation has a duplicate or unknown key")
 			}
 			delete(required, o.Key)
 			members, values := []string{}, []string{}
@@ -830,7 +830,7 @@ func verifyAuthorityRedis(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, act
 			}
 		}
 		if len(required) != 0 {
-			return errors.New("Redis完整目录遗漏")
+			return errors.New("Redis observations omit keys from the full catalog")
 		}
 	}
 	return verifyAuthorityRedisClusterViews(clusterViews)
@@ -841,7 +841,7 @@ func verifyAuthorityRedis(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, act
 func VerifyAuthorityReleaseReadiness(ctx context.Context, catalog *authoritysql.Catalog, plan *databasepb.SqlWriterMaintenanceReceipt_Plan, fact *databasepb.SqlWriterMaintenanceReceipt) error {
 	evidence := fact.GetEvidence().GetReleaseReadiness()
 	if evidence == nil {
-		return errors.New("release缺正式释放原件")
+		return errors.New("release is missing the formal release-readiness evidence")
 	}
 	frozen, err := catalog.MaintenanceReceipt(ctx, evidence.OriginalFreezeReceiptId)
 	if err != nil {
@@ -853,11 +853,11 @@ func VerifyAuthorityReleaseReadiness(ctx context.Context, catalog *authoritysql.
 	}
 	sum := sha256.Sum256(fact.PlanProto)
 	if frozen.Kind != databasepb.SqlWriterMaintenanceReceipt_FREEZE || frozen.Phase != databasepb.SqlWriterMaintenanceReceipt_FROZEN || frozen.RunPhase != databasepb.SqlWriterDrainRun_SQL_FROZEN || !bytes.Equal(frozen.ReceiptDigest, evidence.OriginalFreezeReceiptDigest) || !bytes.Equal(closed.ReceiptDigest, evidence.NonSqlClosedReceiptDigest) || closed.RunPhase != databasepb.SqlWriterDrainRun_NON_SQL_CLOSED || frozen.AttemptRevision != fact.AttemptRevision || closed.AttemptRevision != fact.AttemptRevision || !bytes.Equal(frozen.RunId, plan.RunId) || !bytes.Equal(closed.RunId, plan.RunId) || frozen.Evidence == nil || closed.Evidence == nil || !bytes.Equal(frozen.Evidence.ManifestDigest, sum[:]) || !bytes.Equal(closed.Evidence.ManifestDigest, sum[:]) {
-		return errors.New("release未绑定原正常freeze/nonSQL SQL收据")
+		return errors.New("release is not bound to the original normal freeze and nonSQL SQL receipts")
 	}
 	if len(plan.MaintenanceIssuers) == 0 {
 		if evidence.MaintenancePublication != nil {
-			return errors.New("P0无维护工具，不能在P7增补")
+			return errors.New("P0 has no maintenance tools, P7 cannot add any")
 		}
 	} else {
 		if err := verifyAuthorityPublicationOriginals(plan.MaintenanceIssuers, evidence.MaintenancePublication); err != nil {
@@ -868,7 +868,7 @@ func VerifyAuthorityReleaseReadiness(ctx context.Context, catalog *authoritysql.
 		}
 		for _, tool := range evidence.MaintenancePublication.LogicalRoles {
 			if tool.AcceptingClosedMs < frozen.CommittedMs {
-				return errors.New("维护工具闭合早于原正常冻结")
+				return errors.New("maintenance tool closed before the original normal freeze")
 			}
 		}
 	}
@@ -885,7 +885,7 @@ func verifyRecoveryFrozenState(ctx context.Context, catalog *authoritysql.Catalo
 		return err
 	}
 	if (run.Phase != databasepb.SqlWriterDrainRun_SQL_FROZEN && run.Phase != databasepb.SqlWriterDrainRun_RELEASE_READY) || !bytes.Equal(run.ManifestProto, fact.PlanProto) || !bytes.Equal(run.FrozenRequestId, frozen.RequestId) || run.Generation != fact.Generation || run.AttemptRevision != fact.AttemptRevision || meta.Writable != 0 || meta.WriterEpoch != frozen.AfterEpoch || meta.CatalogRevision != frozen.CatalogRevision || !bytes.Equal(meta.FreezeRunId, plan.RunId) {
-		return errors.New("原SQL冻结资格变化")
+		return errors.New("original SQL freeze eligibility changed")
 	}
 	return nil
 }
@@ -898,7 +898,7 @@ func verifyManualReadiness(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, bo
 	for _, row := range plan.ManualAssignments {
 		if bytes.Equal(row.IssuerId, boot.IssuerId) {
 			if expected[row.TopicName] != nil {
-				return errors.New("manual SOURCE同topic配置重复")
+				return errors.New("manual SOURCE is configured twice for the same topic")
 			}
 			expected[row.TopicName] = row
 		}
@@ -906,7 +906,7 @@ func verifyManualReadiness(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, bo
 	seen := map[string]bool{}
 	for _, report := range reports {
 		if report == nil || !bytes.Equal(report.OperationId, plan.RunId) || !bytes.Equal(report.ManifestDigest, manifestDigest) || !report.AcceptingClosed || !report.CallbacksJoined || report.Accepted != 0 || report.Settled != 0 || report.UnresolvedPublications != 0 || len(report.Assignments) == 0 {
-			return errors.New("manual新boot不是实际暂停且零接收准备")
+			return errors.New("manual new boot is not actually paused and prepared with zero accepted")
 		}
 		for _, pin := range report.SourcePins {
 			if _, err := drainproof.ReadPin(pin, 16<<20); err != nil {
@@ -915,17 +915,17 @@ func verifyManualReadiness(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, bo
 		}
 		for _, row := range report.Assignments {
 			if !validManualAssignment(row) {
-				return errors.New("manual P8身份/位置无效")
+				return errors.New("manual P8 identity or position invalid")
 			}
 			prior := expected[row.TopicName]
 			if prior == nil || seen[row.TopicName] || !bytes.Equal(row.IssuerId, boot.IssuerId) || !bytes.Equal(row.InstanceId, boot.InstanceId) || bytes.Equal(row.InstanceId, prior.InstanceId) || !bytes.Equal(row.ClusterId, prior.ClusterId) || !bytes.Equal(row.TopicId, prior.TopicId) || row.PartitionCount != prior.PartitionCount || row.Partition != row.TargetNodeId%row.PartitionCount || row.Position != row.StartOffset {
-				return errors.New("manual新boot配置/原绝对起点/目标身份不匹配")
+				return errors.New("manual new boot configuration, original absolute start or target identity mismatch")
 			}
 			seen[row.TopicName] = true
 		}
 	}
 	if len(seen) != len(expected) {
-		return errors.New("manual新boot遗漏实际消费者")
+		return errors.New("manual new boot omits an actual consumer")
 	}
 	return nil
 }
@@ -948,19 +948,19 @@ func verifyConsumerReadiness(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, 
 	sum := sha256.Sum256(manifest)
 	for _, boot := range boots {
 		if boot == nil || len(boot.ConsumerReadyFrontierDigest) != 32 {
-			return errors.New("boot缺消费者就绪摘要")
+			return errors.New("boot is missing the consumer readiness digest")
 		}
 		var selected *databasepb.SqlWriterMaintenanceReceipt_SourcePin
 		for _, pin := range boot.SourcePins {
 			if pin != nil && bytes.Equal(pin.Sha256, boot.ConsumerReadyFrontierDigest) {
 				if selected != nil {
-					return errors.New("consumer就绪原件摘要绑定不唯一")
+					return errors.New("consumer readiness digest matches more than one evidence file")
 				}
 				selected = pin
 			}
 		}
 		if selected == nil {
-			return errors.New("boot遗漏正式consumer就绪原件，空组也必须提供")
+			return errors.New("boot omits the formal consumer readiness evidence, which is required even for empty groups")
 		}
 		raw, err := drainproof.ReadPin(selected, 16<<20)
 		if err != nil {
@@ -968,7 +968,7 @@ func verifyConsumerReadiness(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, 
 		}
 		report, err := drainproof.ParseConsumerReadiness(raw)
 		if err != nil {
-			return errors.New("consumer就绪原件不是正式ConsumerReadiness")
+			return errors.New("consumer readiness evidence is not a formal ConsumerReadiness")
 		}
 		if err := verifyManualReadiness(plan, boot, report.ManualAssignments, sum[:]); err != nil {
 			return err
@@ -977,13 +977,13 @@ func verifyConsumerReadiness(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, 
 			seenGroups := map[string]bool{}
 			for _, current := range report.Groups {
 				if current == nil || len(current.ProtoReflect().GetUnknown()) != 0 || !bytes.Equal(current.OperationId, plan.RunId) || !bytes.Equal(current.ManifestDigest, sum[:]) || !bytes.Equal(current.IssuerId, boot.IssuerId) || !bytes.Equal(current.InstanceId, boot.InstanceId) || current.Group == "" || current.GenerationId < 0 || current.MemberId == "" || len(current.MemberId) > 1024 || seenGroups[current.Group] || len(current.ExpectedPartitions) == 0 || len(current.ExpectedPartitions) > 16384 {
-					return errors.New("consumer代次原件身份/配置目录无效")
+					return errors.New("consumer generation evidence has an invalid identity or configured partition list")
 				}
 				seenGroups[current.Group] = true
 				wanted := map[string]*databasepb.SqlWriterMaintenanceReceipt_KafkaPartitionClosure{}
 				for _, part := range current.ExpectedPartitions {
 					if part == nil || part.Group != current.Group || wanted[key(part)] != nil || !proto.Equal(part, planned[key(part)]) {
-						return errors.New("consumer配置目录不属于原P0全集")
+						return errors.New("consumer configured partitions are not part of the original P0 set")
 					}
 					wanted[key(part)] = part
 				}
@@ -993,25 +993,25 @@ func verifyConsumerReadiness(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, 
 					groups[current.Group] = state
 				} else {
 					if state.generation != current.GenerationId || len(state.expected) != len(wanted) {
-						return errors.New("consumer组代次或配置范围不一致")
+						return errors.New("consumer group generation or configured range is inconsistent")
 					}
 					for id, part := range wanted {
 						if !proto.Equal(part, state.expected[id]) {
-							return errors.New("consumer副本配置分区不一致")
+							return errors.New("consumer replicas report different configured partitions")
 						}
 					}
 				}
 				if state.members[current.MemberId] {
-					return errors.New("consumer成员重复报告")
+					return errors.New("consumer member reported twice")
 				}
 				state.members[current.MemberId] = true
 				for _, part := range current.AssignedPartitions {
 					if part == nil {
-						return errors.New("consumer assignment为空")
+						return errors.New("consumer assignment is empty")
 					}
 					original := wanted[key(part)]
 					if original == nil || state.assigned[key(part)] || !bytes.Equal(original.ClusterId, part.ClusterId) || !bytes.Equal(original.TopicId, part.TopicId) || original.ProtectedCommittedFloor != part.ProtectedCommittedFloor || original.InitialEarliest != part.InitialEarliest || part.FinalEarliest < 0 || part.FinalEarliest > part.ProtectedCommittedFloor || part.FinalCommitted < part.ProtectedCommittedFloor || part.FinalExclusiveEnd < part.FinalCommitted {
-						return errors.New("consumer分配重复、物理身份变化、保留缺口或提交前沿未知")
+						return errors.New("consumer assignment duplicated, physical identity changed, retention gap, or committed frontier unknown")
 					}
 					state.assigned[key(part)] = true
 				}
@@ -1020,11 +1020,11 @@ func verifyConsumerReadiness(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, 
 	}
 	for _, state := range groups {
 		if len(state.assigned) != len(state.expected) {
-			return errors.New("consumer组的实际分配并集遗漏配置分区")
+			return errors.New("union of the consumer group's actual assignments omits configured partitions")
 		}
 		for id := range state.expected {
 			if !state.assigned[id] {
-				return errors.New("consumer分区未实际准备")
+				return errors.New("consumer partition was not actually prepared")
 			}
 		}
 	}
@@ -1035,7 +1035,7 @@ func verifyConsumerReadiness(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, 
 func VerifyAuthorityPublicationReadiness(ctx context.Context, catalog *authoritysql.Catalog, plan *databasepb.SqlWriterMaintenanceReceipt_Plan, fact *databasepb.SqlWriterMaintenanceReceipt) error {
 	ready := fact.GetEvidence().GetPublicationReadiness()
 	if ready == nil || len(ready.PreparedBoots) != len(plan.RootIssuers) || len(ready.SourceOpenAcks) != len(plan.RootIssuers) {
-		return errors.New("publication readiness不是原逻辑root全集")
+		return errors.New("publication readiness does not cover the original full set of logical roots")
 	}
 	released, err := catalog.MaintenanceReceipt(ctx, ready.ReleaseReceiptId)
 	if err != nil {
@@ -1043,7 +1043,7 @@ func VerifyAuthorityPublicationReadiness(ctx context.Context, catalog *authority
 	}
 	sum := sha256.Sum256(fact.PlanProto)
 	if released.Kind != databasepb.SqlWriterMaintenanceReceipt_RELEASE || released.Phase != databasepb.SqlWriterMaintenanceReceipt_RELEASED || released.RunPhase != databasepb.SqlWriterDrainRun_SQL_RELEASED || released.Evidence == nil || !bytes.Equal(released.RunId, plan.RunId) || !bytes.Equal(released.ReceiptDigest, ready.ReleaseReceiptDigest) || !bytes.Equal(released.Evidence.ManifestDigest, sum[:]) || released.AttemptRevision != fact.AttemptRevision {
-		return errors.New("prepared/open未绑定原SQL_RELEASED收据")
+		return errors.New("prepared/open is not bound to the original SQL_RELEASED receipt")
 	}
 	expected := map[string]*databasepb.SqlWriterMaintenanceReceipt_IssuerClosure{}
 	oldKeys := map[string]bool{}
@@ -1057,15 +1057,15 @@ func VerifyAuthorityPublicationReadiness(ctx context.Context, catalog *authority
 	freshKeys := map[string]bool{}
 	for _, boot := range ready.PreparedBoots {
 		if boot == nil {
-			return errors.New("prepared空原件")
+			return errors.New("empty prepared boot evidence")
 		}
 		prior := expected[string(boot.IssuerId)]
 		if prior == nil || prior.LogicalRole != boot.LogicalRole || bytes.Equal(prior.InstanceId, boot.InstanceId) || len(boot.InstanceId) != 16 || boot.PreparedClosedMs < released.CommittedMs || boot.PreparedClosedMs > uint64(time.Now().UnixMilli()) || len(boot.ConsumerReadyFrontierDigest) != 32 || len(boot.SourcePins) == 0 || boots[string(boot.IssuerId)] != nil {
-			return errors.New("prepared复用了旧boot/缺真实closed consumer前沿")
+			return errors.New("prepared boot reuses an old boot or lacks a real closed consumer frontier")
 		}
 		if len(prior.PhysicalWriterKey) != 0 {
 			if len(boot.PhysicalWriterKey) != 16 || oldKeys[string(boot.PhysicalWriterKey)] || len(boot.RegistrationReceiptId) != 16 || len(boot.RegistrationReceiptDigest) != 32 {
-				return errors.New("prepared复用旧物理writer或缺正式注册")
+				return errors.New("prepared boot reuses an old physical writer or lacks a formal registration")
 			}
 			registration, err := catalog.LifecycleReceipt(ctx, boot.RegistrationReceiptId)
 			if err != nil {
@@ -1073,11 +1073,11 @@ func VerifyAuthorityPublicationReadiness(ctx context.Context, catalog *authority
 			}
 			request := &databasepb.SqlWriterLifecycleReceipt_Request{}
 			if registration.Kind != databasepb.SqlWriterLifecycleReceipt_REGISTER || !bytes.Equal(registration.RequestDigest, boot.RegistrationReceiptDigest) || proto.Unmarshal(registration.RequestProto, request) != nil || request.Writer == nil || !bytes.Equal(request.MaintenanceRunId, plan.RunId) || !bytes.Equal(request.Writer.WriterKey, boot.PhysicalWriterKey) || !bytes.Equal(request.Writer.InstanceId, boot.InstanceId) || request.Writer.State != databasepb.SqlWriterRegistry_ACTIVE || registration.ResultingEpoch != released.AfterEpoch {
-				return errors.New("prepared注册不是本run发布后的全新同boot")
+				return errors.New("prepared registration is not a fresh registration of the same boot after this run's release")
 			}
 			freshKeys[string(boot.PhysicalWriterKey)] = true
 		} else if len(boot.PhysicalWriterKey) != 0 || len(boot.RegistrationReceiptId) != 0 || len(boot.RegistrationReceiptDigest) != 0 {
-			return errors.New("无SQL逻辑root伪填物理注册")
+			return errors.New("logical root without SQL fills in a physical registration")
 		}
 		for _, pin := range boot.SourcePins {
 			if _, err = drainproof.ReadPin(pin, 16<<20); err != nil {
@@ -1088,7 +1088,7 @@ func VerifyAuthorityPublicationReadiness(ctx context.Context, catalog *authority
 		delete(expected, string(boot.IssuerId))
 	}
 	if len(expected) != 0 {
-		return errors.New("prepared root遗漏")
+		return errors.New("prepared boots omit a logical root")
 	}
 	if err := verifyConsumerReadiness(plan, ready.PreparedBoots, fact.PlanProto); err != nil {
 		return err
@@ -1099,12 +1099,12 @@ func VerifyAuthorityPublicationReadiness(ctx context.Context, catalog *authority
 	}
 	for _, key := range active {
 		if oldKeys[string(key)] || !freshKeys[string(key)] {
-			return errors.New("发布前旧writer未退役或出现未审定物理writer")
+			return errors.New("old writer not retired before publication, or an unapproved physical writer appeared")
 		}
 		delete(freshKeys, string(key))
 	}
 	if len(freshKeys) != 0 {
-		return errors.New("prepared物理writer已不在ACTIVE目录")
+		return errors.New("prepared physical writer is no longer in the ACTIVE catalog")
 	}
 	opened := map[string]bool{}
 	for _, pin := range ready.SourceOpenAcks {
@@ -1114,11 +1114,11 @@ func VerifyAuthorityPublicationReadiness(ctx context.Context, catalog *authority
 		}
 		ack := &databasepb.SqlWriterMaintenanceReceipt_SourceOpenAck{}
 		if (protojson.UnmarshalOptions{DiscardUnknown: false}).Unmarshal(raw, ack) != nil {
-			return errors.New("实际open ACK非正式proto")
+			return errors.New("actual open ACK is not a formal proto")
 		}
 		boot := boots[string(ack.IssuerId)]
 		if boot == nil || opened[string(ack.IssuerId)] || !bytes.Equal(ack.InstanceId, boot.InstanceId) || !bytes.Equal(ack.PhysicalWriterKey, boot.PhysicalWriterKey) || ack.LogicalRole != boot.LogicalRole || !bytes.Equal(ack.RegistrationReceiptId, boot.RegistrationReceiptId) || !bytes.Equal(ack.RegistrationReceiptDigest, boot.RegistrationReceiptDigest) || !bytes.Equal(ack.OperationId, plan.RunId) || !bytes.Equal(ack.ManifestDigest, sum[:]) || ack.OpenedMs < boot.PreparedClosedMs || ack.OpenedMs > uint64(time.Now().UnixMilli()) || len(ack.OpenRequestId) != 16 || len(ack.AcceptedFrontierDigest) != 32 || len(ack.SourcePins) == 0 {
-			return errors.New("实际open ACK换boot/run/注册或无真正提交点")
+			return errors.New("actual open ACK changed boot, run or registration, or has no real commit point")
 		}
 		for _, source := range ack.SourcePins {
 			if _, err = drainproof.ReadPin(source, 16<<20); err != nil {
@@ -1134,7 +1134,7 @@ func VerifyAuthorityPublicationReadiness(ctx context.Context, catalog *authority
 func VerifyAuthorityEmergency(ctx context.Context, catalog *authoritysql.Catalog, plan *databasepb.SqlWriterMaintenanceReceipt_Plan, fact *databasepb.SqlWriterMaintenanceReceipt, requirePrior bool) error {
 	danger := fact.GetEvidence().GetEmergency()
 	if danger == nil || strings.TrimSpace(danger.Reason) == "" || len(danger.Reason) > 2048 || len(danger.SourceEvidence) == 0 || len(danger.SourceEvidence) > 128 {
-		return errors.New("紧急HOLD缺危险原因和原始证据")
+		return errors.New("emergency HOLD is missing the danger reason and original evidence")
 	}
 	for _, pin := range danger.SourceEvidence {
 		if _, err := drainproof.ReadPin(pin, 16<<20); err != nil {
@@ -1149,7 +1149,7 @@ func VerifyAuthorityEmergency(ctx context.Context, catalog *authoritysql.Catalog
 		return err
 	}
 	if !bytes.Equal(prior.RunId, plan.RunId) || !bytes.Equal(prior.ReceiptDigest, danger.DangerReceiptDigest) || prior.AttemptRevision != fact.AttemptRevision || prior.Evidence == nil || prior.Evidence.GetEmergency() == nil || !bytes.Equal(prior.Evidence.ManifestDigest, fact.Evidence.ManifestDigest) {
-		return errors.New("紧急HOLD危险原收据被替换")
+		return errors.New("emergency HOLD danger receipt was replaced")
 	}
 	return nil
 }
@@ -1166,35 +1166,35 @@ func sameManualConfiguration(a, b *databasepb.SqlWriterMaintenanceReceipt_Manual
 }
 func parseManualEvidence(raw []byte) (*databasepb.SqlWriterMaintenanceReceipt_ManualConsumerEvidence, error) {
 	if len(raw) == 0 || len(raw) > 16<<20 {
-		return nil, errors.New("manual原件大小无效")
+		return nil, errors.New("manual evidence size invalid")
 	}
 	proof := &databasepb.SqlWriterMaintenanceReceipt_ManualConsumerEvidence{}
 	trimmed := bytes.TrimSpace(raw)
 	if len(trimmed) > 0 && trimmed[0] == '{' {
 		if (protojson.UnmarshalOptions{DiscardUnknown: false}).Unmarshal(raw, proof) != nil {
-			return nil, errors.New("manual原件不是正式JSON")
+			return nil, errors.New("manual evidence is not formal JSON")
 		}
 	} else if proto.Unmarshal(raw, proof) != nil {
-		return nil, errors.New("manual原件不是正式二进制")
+		return nil, errors.New("manual evidence is not formal binary proto")
 	}
 	if len(proof.ProtoReflect().GetUnknown()) != 0 || len(proof.Assignments) == 0 || len(proof.Assignments) > 16384 || len(proof.SourcePins) > 128 {
-		return nil, errors.New("manual原件为空或超预算")
+		return nil, errors.New("manual evidence empty or over budget")
 	}
 	for _, row := range proof.Assignments {
 		if !validManualAssignment(row) {
-			return nil, errors.New("manual原件身份/位置无效")
+			return nil, errors.New("manual evidence identity or position invalid")
 		}
 	}
 	for _, pin := range proof.SourcePins {
 		if pin == nil || len(pin.ProtoReflect().GetUnknown()) != 0 {
-			return nil, errors.New("manual证据pin无效")
+			return nil, errors.New("invalid manual evidence pin")
 		}
 	}
 	return proof, nil
 }
 func verifyManualBaseline(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, catalog *kafkautil.DrainKafkaCatalog) error {
 	if len(plan.ManualAssignments) > 16384 {
-		return errors.New("manual P0目录超预算")
+		return errors.New("manual P0 inventory over budget")
 	}
 	expected := map[string]*databasepb.SqlWriterMaintenanceReceipt_ManualConsumerAssignment{}
 	sources := map[string]*databasepb.SqlWriterMaintenanceReceipt_IssuerClosure{}
@@ -1203,15 +1203,15 @@ func verifyManualBaseline(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, cat
 	}
 	for _, row := range plan.ManualAssignments {
 		if !validManualAssignment(row) {
-			return errors.New("manual P0身份/位置无效")
+			return errors.New("manual P0 identity or position invalid")
 		}
 		source := sources[string(row.IssuerId)]
 		if source == nil || !bytes.Equal(source.InstanceId, row.InstanceId) || !bytes.Equal(row.ClusterId, catalog.ClusterID) || !bytes.Equal(row.TopicId, catalog.TopicIDs[row.TopicName]) || int(row.PartitionCount) != catalog.TopicPartitions[row.TopicName] {
-			return errors.New("manual P0不属于实际SOURCE或物理topic目录")
+			return errors.New("manual P0 does not belong to an actual SOURCE or the physical topic catalog")
 		}
 		key := manualAssignmentKey(row)
 		if expected[key] != nil {
-			return errors.New("manual P0重复配置")
+			return errors.New("duplicate manual P0 configuration")
 		}
 		expected[key] = row
 	}
@@ -1228,13 +1228,13 @@ func verifyManualBaseline(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, cat
 		if json.Unmarshal(raw, &marker) == nil && marker.Schema == "SQL_DRAIN_MANUAL_KAFKA_BASELINE_V1" {
 			leaderBaselines++
 			if leaderBaselines != 1 || len(expected) == 0 {
-				return errors.New("manual P0 leader基线重复或没有实际owner")
+				return errors.New("manual P0 leader baseline duplicated or without an actual owner")
 			}
 			captured := &kafkautil.DrainManualKafkaBaseline{}
 			decoder := json.NewDecoder(bytes.NewReader(raw))
 			decoder.DisallowUnknownFields()
 			if decoder.Decode(captured) != nil || captured.CatalogSource == nil || captured.ObservedStartMS == 0 || captured.ObservedEndMS < captured.ObservedStartMS || captured.ObservedEndMS-captured.ObservedStartMS > 60000 || len(captured.Assignments) != len(expected) || !bytes.Equal(captured.CatalogSHA256, captured.CatalogSource.Sha256) {
-				return errors.New("manual P0 leader基线格式/窗口无效")
+				return errors.New("manual P0 leader baseline format or window invalid")
 			}
 			actualCatalog, err := drainproof.ReadPin(captured.CatalogSource, 16<<20)
 			if err != nil {
@@ -1250,25 +1250,25 @@ func verifyManualBaseline(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, cat
 			}
 			mainDigest, err := kafkautil.StableDrainCatalogDigest(mainRaw)
 			if err != nil || !bytes.Equal(actualDigest, mainDigest) {
-				return errors.New("manual P0物理目录与group目录不同")
+				return errors.New("manual P0 physical catalog differs from the group catalog")
 			}
 			sampled := map[string]bool{}
 			for _, encoded := range captured.Assignments {
 				row := &databasepb.SqlWriterMaintenanceReceipt_ManualConsumerAssignment{}
 				if (protojson.UnmarshalOptions{DiscardUnknown: false}).Unmarshal(encoded, row) != nil || !validManualAssignment(row) {
-					return errors.New("manual P0 leader分区无效")
+					return errors.New("manual P0 leader partition invalid")
 				}
 				key := manualAssignmentKey(row)
 				base := expected[key]
 				if base == nil || sampled[key] || row.Earliest < base.Earliest || row.Earliest > base.Position || row.ExclusiveEnd < base.ExclusiveEnd || row.ObservedMs < captured.ObservedStartMS || row.ObservedMs > captured.ObservedEndMS || row.ObservedMs < base.ObservedMs {
-					return errors.New("manual P0 leader保留范围变化或分区缺失")
+					return errors.New("manual P0 leader retention range changed or partition missing")
 				}
 				stable := proto.Clone(row).(*databasepb.SqlWriterMaintenanceReceipt_ManualConsumerAssignment)
 				stable.Earliest = base.Earliest
 				stable.ExclusiveEnd = base.ExclusiveEnd
 				stable.ObservedMs = base.ObservedMs
 				if !proto.Equal(stable, base) {
-					return errors.New("manual P0 leader采样替换了原生position/配置")
+					return errors.New("manual P0 leader sample replaced the native position or configuration")
 				}
 				sampled[key] = true
 			}
@@ -1279,11 +1279,11 @@ func verifyManualBaseline(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, cat
 			continue
 		}
 		if !bytes.Equal(proof.OperationId, plan.RunId) || len(proof.ManifestDigest) != 0 {
-			return errors.New("manual P0原件换run或形成manifest自引用")
+			return errors.New("manual P0 evidence changed the run or references its own manifest")
 		}
 		source := sources[string(proof.Assignments[0].IssuerId)]
 		if filepath.Base(pin.AbsolutePath) != "manual-baseline.report.json" || source == nil || !authorityPinSetEqual(source.SourceEvidence, proof.SourcePins) {
-			return errors.New("manual P0原件未绑定固定SOURCE证据")
+			return errors.New("manual P0 evidence is not bound to the fixed SOURCE evidence")
 		}
 		fixedDirectory := false
 		for _, sourcePin := range source.SourceEvidence {
@@ -1292,17 +1292,17 @@ func verifyManualBaseline(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, cat
 			}
 		}
 		if !fixedDirectory {
-			return errors.New("manual P0原件换私有目录")
+			return errors.New("manual P0 evidence moved to another private directory")
 		}
 		for _, row := range proof.Assignments {
 			if !bytes.Equal(row.IssuerId, source.IssuerId) || !bytes.Equal(row.InstanceId, source.InstanceId) {
-				return errors.New("manual P0一个原件混入多个boot")
+				return errors.New("one manual P0 evidence file mixes several boots")
 			}
 		}
 		for _, row := range proof.Assignments {
 			key := manualAssignmentKey(row)
 			if seen[key] || !proto.Equal(row, expected[key]) {
-				return errors.New("manual P0配置不是实际owner原件或重复")
+				return errors.New("manual P0 configuration is not the actual owner's evidence or is duplicated")
 			}
 			seen[key] = true
 		}
@@ -1313,7 +1313,7 @@ func verifyManualBaseline(plan *databasepb.SqlWriterMaintenanceReceipt_Plan, cat
 		}
 	}
 	if len(seen) != len(expected) || len(expected) > 0 && leaderBaselines != 1 {
-		return errors.New("manual P0缺实际owner或leader基线原件")
+		return errors.New("manual P0 is missing the actual owner or leader baseline evidence")
 	}
 	return nil
 }
@@ -1332,24 +1332,24 @@ func authorityKafkaBaseline(plan *databasepb.SqlWriterMaintenanceReceipt_Plan) (
 			continue
 		}
 		if catalog != nil {
-			return nil, errors.New("P0 Kafka原目录重复")
+			return nil, errors.New("duplicate P0 Kafka catalog")
 		}
 		catalog = &kafkautil.DrainKafkaCatalog{}
 		decoder := json.NewDecoder(bytes.NewReader(raw))
 		decoder.DisallowUnknownFields()
 		if decoder.Decode(catalog) != nil {
-			return nil, errors.New("P0 Kafka目录schema未知")
+			return nil, errors.New("P0 Kafka catalog schema unknown")
 		}
 	}
 	if catalog == nil || catalog.ObservedStartMS == 0 || catalog.ObservedEndMS < catalog.ObservedStartMS || catalog.ObservedEndMS-catalog.ObservedStartMS > 60000 || len(catalog.ClusterID) == 0 || len(catalog.TopicNames) == 0 || len(catalog.TopicNames) > 129 || len(catalog.TopicIDs) != len(catalog.TopicNames) || len(catalog.TopicPartitions) != len(catalog.TopicNames) || len(catalog.TopicConfigs) != len(catalog.TopicNames) || len(catalog.BrokerConfigs) == 0 || len(catalog.BrokerConfigs) > 128 {
-		return nil, errors.New("P0 Kafka目录/有效保留配置全集缺失")
+		return nil, errors.New("P0 Kafka catalog or its full effective retention config is missing")
 	}
 	topics := map[string]bool{}
 	groups := map[string]bool{}
 	subscriptions := map[string]map[uint32]bool{}
 	for _, row := range plan.KafkaPartitions {
 		if !bytes.Equal(row.ClusterId, catalog.ClusterID) || !bytes.Equal(row.TopicId, catalog.TopicIDs[row.TopicName]) {
-			return nil, errors.New("P0 typed分区与实际UUID不符")
+			return nil, errors.New("P0 typed partitions do not match the actual UUIDs")
 		}
 		topics[row.TopicName] = true
 		groups[row.Group] = true
@@ -1361,7 +1361,7 @@ func authorityKafkaBaseline(plan *databasepb.SqlWriterMaintenanceReceipt_Plan) (
 	}
 	for _, row := range plan.ManualAssignments {
 		if row == nil {
-			return nil, errors.New("manual P0空分区")
+			return nil, errors.New("manual P0 has an empty partition row")
 		}
 		topics[row.TopicName] = true
 	}
@@ -1370,24 +1370,24 @@ func authorityKafkaBaseline(plan *databasepb.SqlWriterMaintenanceReceipt_Plan) (
 		names = append(names, topic)
 	}
 	if !releaseExactStrings(names, catalog.TopicNames) {
-		return nil, errors.New("P0漏历史topic或未知业务topic")
+		return nil, errors.New("P0 misses a historical topic or lists an unknown business topic")
 	}
 	groupNames := []string{}
 	for group := range groups {
 		groupNames = append(groupNames, group)
 	}
 	if !releaseExactStrings(groupNames, catalog.GroupNames) {
-		return nil, errors.New("P0漏历史group")
+		return nil, errors.New("P0 misses a historical group")
 	}
 	for key, partitions := range subscriptions {
 		parts := strings.SplitN(key, "\x00", 2)
 		n := catalog.TopicPartitions[parts[1]]
 		if n < 1 || n > 4096 || len(partitions) != n {
-			return nil, errors.New("P0订阅partition不是实际全量")
+			return nil, errors.New("P0 subscribed partitions are not the actual full set")
 		}
 		for p := 0; p < n; p++ {
 			if !partitions[uint32(p)] {
-				return nil, errors.New("P0分区不连续/缺失")
+				return nil, errors.New("P0 partitions are non-contiguous or missing")
 			}
 		}
 	}
@@ -1405,16 +1405,16 @@ func authorityKafkaBaseline(plan *databasepb.SqlWriterMaintenanceReceipt_Plan) (
 	}
 	for _, topic := range catalog.TopicNames {
 		if len(catalog.TopicIDs[topic]) != 16 || catalog.TopicPartitions[topic] < 1 || !releaseExactStrings(keys(catalog.TopicConfigs[topic]), expectedTopicConfig) {
-			return nil, errors.New("P0 topic UUID/有效retention配置缺项")
+			return nil, errors.New("P0 topic UUID or effective retention config incomplete")
 		}
 		if topic != "__consumer_offsets" && catalog.TopicConfigs[topic]["cleanup.policy"] != "delete" {
-			return nil, errors.New("P0业务topic可压缩删除，不能证明完整排空")
+			return nil, errors.New("P0 business topic cleanup.policy is not delete (compaction can remove records), cannot prove a complete drain")
 		}
 	}
 	for id, config := range catalog.BrokerConfigs {
 		n, err := strconv.ParseInt(id, 10, 32)
 		if err != nil || n < 0 || strconv.FormatInt(n, 10) != id || !releaseExactStrings(keys(config), expectedBrokerConfig) || !maintenanceAddress(config["address"]) {
-			return nil, errors.New("P0 broker/有效retention配置缺项")
+			return nil, errors.New("P0 broker or effective retention config incomplete")
 		}
 	}
 	var baseline *kafkautil.DrainKafkaBaseline
@@ -1428,32 +1428,32 @@ func authorityKafkaBaseline(plan *databasepb.SqlWriterMaintenanceReceipt_Plan) (
 		}
 		if json.Unmarshal(raw, &marker) == nil && marker.Schema == "SQL_DRAIN_KAFKA_BASELINE_V2" {
 			if baseline != nil {
-				return nil, errors.New("P0 C0/L0原件重复")
+				return nil, errors.New("duplicate P0 C0/L0 evidence")
 			}
 			baseline = &kafkautil.DrainKafkaBaseline{}
 			decoder := json.NewDecoder(bytes.NewReader(raw))
 			decoder.DisallowUnknownFields()
 			if decoder.Decode(baseline) != nil {
-				return nil, errors.New("P0 C0/L0原件损坏")
+				return nil, errors.New("P0 C0/L0 evidence is corrupt")
 			}
 		}
 	}
 	if baseline == nil || baseline.ObservedMS == 0 || len(baseline.Partitions) != len(plan.KafkaPartitions) {
-		return nil, errors.New("P0缺实际固定C0/L0分区全原件")
+		return nil, errors.New("P0 is missing the actual fixed C0/L0 evidence for every partition")
 	}
 	catalogRaw, _ := json.Marshal(catalog)
 	catalogSum := sha256.Sum256(catalogRaw)
 	if !bytes.Equal(catalogSum[:], baseline.CatalogSHA256) {
-		return nil, errors.New("P0 C0/L0未绑定同目录")
+		return nil, errors.New("P0 C0/L0 is not bound to the same catalog")
 	}
 	observed := map[string]*databasepb.SqlWriterMaintenanceReceipt_KafkaPartitionClosure{}
 	for _, row := range baseline.Partitions {
 		if row == nil {
-			return nil, errors.New("P0空C0/L0原件")
+			return nil, errors.New("empty P0 C0/L0 evidence")
 		}
 		key := fmt.Sprintf("%s/%s/%d", row.Group, row.TopicName, row.Partition)
 		if observed[key] != nil {
-			return nil, errors.New("P0 C0/L0分区重复")
+			return nil, errors.New("duplicate P0 C0/L0 partition")
 		}
 		observed[key] = row
 	}
@@ -1461,10 +1461,10 @@ func authorityKafkaBaseline(plan *databasepb.SqlWriterMaintenanceReceipt_Plan) (
 		key := fmt.Sprintf("%s/%s/%d", row.Group, row.TopicName, row.Partition)
 		base := observed[key]
 		if base == nil || !bytes.Equal(base.ClusterId, row.ClusterId) || !bytes.Equal(base.TopicId, row.TopicId) || base.InitialEarliest != row.InitialEarliest || base.ProtectedCommittedFloor != row.ProtectedCommittedFloor {
-			return nil, errors.New("P0 typed C0/L0不是实际原件")
+			return nil, errors.New("P0 typed C0/L0 is not the actual evidence")
 		}
 		if base.FinalCommitted != base.ProtectedCommittedFloor && !(base.FinalCommitted == -1 && base.InitialEarliest == 0 && base.ProtectedCommittedFloor == 0 && base.FinalExclusiveEnd == 0) {
-			return nil, errors.New("P0实际committed不构成保护floor")
+			return nil, errors.New("P0 actual committed offset does not form the protected floor")
 		}
 		delete(observed, key)
 	}
@@ -1495,7 +1495,7 @@ func authorityPinSetEqual(expected, actual []*databasepb.SqlWriterMaintenanceRec
 }
 func verifyAuthorityPublicationOriginals(seeds []*databasepb.SqlWriterMaintenanceReceipt_IssuerClosure, publication *databasepb.SqlWriterMaintenanceReceipt_PublicationEvidence) error {
 	if publication == nil || len(publication.SourceEvidence) != len(seeds) {
-		return errors.New("角色阶段缺实际app报告原件全集")
+		return errors.New("role phase is missing the full set of actual app report evidence")
 	}
 	inventory := &databasepb.SqlWriterMaintenanceReceipt_PublicationEvidence{LogicalRoles: seeds}
 	raw, err := (proto.MarshalOptions{Deterministic: true}).Marshal(inventory)
@@ -1504,19 +1504,19 @@ func verifyAuthorityPublicationOriginals(seeds []*databasepb.SqlWriterMaintenanc
 	}
 	sum := sha256.Sum256(raw)
 	if !bytes.Equal(sum[:], publication.IssuerInventoryDigest) {
-		return errors.New("角色阶段issuer inventory摘要偏离P0完整原序")
+		return errors.New("role phase issuer inventory digest deviates from the complete original P0 order")
 	}
 	expected := map[string]*databasepb.SqlWriterMaintenanceReceipt_IssuerClosure{}
 	for _, role := range publication.LogicalRoles {
 		if role == nil || expected[string(role.IssuerId)] != nil {
-			return errors.New("角色阶段实际issuer重复")
+			return errors.New("duplicate actual issuer in role phase")
 		}
 		expected[string(role.IssuerId)] = role
 	}
 	seenPins := map[string]bool{}
 	for _, pin := range publication.SourceEvidence {
 		if pin == nil || seenPins[pin.AbsolutePath] {
-			return errors.New("app报告原件重复")
+			return errors.New("duplicate app report evidence")
 		}
 		seenPins[pin.AbsolutePath] = true
 		raw, err := drainproof.ReadPin(pin, 16<<20)
@@ -1525,12 +1525,12 @@ func verifyAuthorityPublicationOriginals(seeds []*databasepb.SqlWriterMaintenanc
 		}
 		original := &databasepb.SqlWriterMaintenanceReceipt_IssuerClosure{}
 		if (protojson.UnmarshalOptions{DiscardUnknown: false}).Unmarshal(raw, original) != nil || !proto.Equal(original, expected[string(original.IssuerId)]) {
-			return errors.New("阶段closure不是该app原报告完整正文")
+			return errors.New("phase closure is not the complete body of that app's original report")
 		}
 		delete(expected, string(original.IssuerId))
 	}
 	if len(expected) != 0 {
-		return errors.New("app原报告遗漏")
+		return errors.New("app original reports are missing")
 	}
 	return nil
 }

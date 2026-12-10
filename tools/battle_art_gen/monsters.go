@@ -1196,7 +1196,7 @@ func runMonsterStage(outRoot string) (done bool, err error) {
 		return false, nil
 	case "all", "monsters":
 	default:
-		return false, fmt.Errorf("未知 -mode %q(可选 all / fx / monsters)", genMode)
+		return false, fmt.Errorf("unknown -mode %q (options: all / fx / monsters)", genMode)
 	}
 
 	n := monsterCount

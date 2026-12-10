@@ -83,15 +83,15 @@ func parseMallCursor(raw string) (mallScanCursor, error) {
 	var out mallScanCursor
 	fields := strings.Split(raw, ":")
 	if len(raw) > 256 || len(fields) != 5 || fields[0] != "v1" || !mallOrderID.MatchString(fields[2]) || !mallOrderID.MatchString(fields[4]) {
-		return out, errors.New("商城交付游标非法")
+		return out, errors.New("mall delivery cursor is invalid")
 	}
 	after, err := strconv.ParseInt(fields[1], 10, 64)
 	if err != nil || after < 0 || strconv.FormatInt(after, 10) != fields[1] {
-		return out, errors.New("商城交付游标时间非法")
+		return out, errors.New("mall delivery cursor time is invalid")
 	}
 	upper, err := strconv.ParseInt(fields[3], 10, 64)
 	if err != nil || upper < 0 || strconv.FormatInt(upper, 10) != fields[3] || after > upper || after == upper && fields[2] > fields[4] {
-		return out, errors.New("商城交付游标上界非法")
+		return out, errors.New("mall delivery cursor upper bound is invalid")
 	}
 	return mallScanCursor{afterMs: after, afterID: fields[2], upperMs: upper, upperID: fields[4]}, nil
 }
@@ -99,7 +99,7 @@ func parseMallCursor(raw string) (mallScanCursor, error) {
 // 先核整页包装，再处理任何业务或前移游标。未知/畸形响应不能变成第一页或跳过未尝试项。
 func validateMallPage(page mallPollPage, requested string) error {
 	if page.Entries == nil || len(page.Entries) > 20 {
-		return errors.New("商城交付页非法")
+		return errors.New("mall delivery page is invalid")
 	}
 	var previous *mallScanCursor
 	if requested != "" {
@@ -111,11 +111,11 @@ func validateMallPage(page mallPollPage, requested string) error {
 	}
 	for i, entry := range page.Entries {
 		if entry.Intent == nil || entry.Cursor == nil || !mallOrderID.MatchString(entry.Intent.OrderID) {
-			return errors.New("商城交付页缺少原意图或游标")
+			return errors.New("mall delivery page entry is missing the original intent or cursor")
 		}
 		if *entry.Cursor == "" {
 			if i != len(page.Entries)-1 {
-				return errors.New("商城交付页提前结束")
+				return errors.New("mall delivery page ended prematurely")
 			}
 			continue
 		}
@@ -124,10 +124,10 @@ func validateMallPage(page mallPollPage, requested string) error {
 			return err
 		}
 		if cursor.afterID != entry.Intent.OrderID {
-			return errors.New("商城交付游标与订单不符")
+			return errors.New("mall delivery cursor does not match the order")
 		}
 		if previous != nil && (cursor.upperMs != previous.upperMs || cursor.upperID != previous.upperID || cursor.afterMs < previous.afterMs || cursor.afterMs == previous.afterMs && cursor.afterID <= previous.afterID) {
-			return errors.New("商城交付页游标倒退或扫描上界改变")
+			return errors.New("mall delivery page cursor moved backwards or the scan upper bound changed")
 		}
 		previous = &cursor
 	}
@@ -151,7 +151,7 @@ type MallOrder struct {
 var mallOrderID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 
 // errRolePreparing 表示买家角色还在投票,这一轮判不了退不退款。不是拒绝:商城的待办还在,下一轮绕回来再判。
-var errRolePreparing = errors.New("买家角色还在冻结投票,下一轮再判")
+var errRolePreparing = errors.New("buyer role is still in the freeze vote, decide again next round")
 
 type mallSKU struct {
 	ID        uint64 `json:"skuId"`
@@ -164,7 +164,7 @@ type mallSKU struct {
 func NewMall(base, gateway, delivery string, e *Engine) (*Mall, error) {
 	u, err := url.Parse(base)
 	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") || u.User != nil || u.RawQuery != "" || u.Fragment != "" || u.Path != "" && u.Path != "/" || len(gateway) < 32 || len(delivery) < 32 || gateway == delivery {
-		return nil, errors.New("商城地址或独立调用密钥配置非法")
+		return nil, errors.New("mall base URL or separate caller secrets are invalid")
 	}
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.MaxIdleConns = 64
@@ -224,7 +224,7 @@ func (m *Mall) call(ctx context.Context, role, subject, method, path string, inp
 		return err
 	}
 	if len(raw) > 256*1024 {
-		return errors.New("商城应答越界")
+		return errors.New("mall response exceeds the size limit")
 	}
 	if response.StatusCode != 200 {
 		if response.StatusCode == 400 {
@@ -236,7 +236,7 @@ func (m *Mall) call(ctx context.Context, role, subject, method, path string, inp
 		if response.StatusCode == 409 {
 			return ErrConflict
 		}
-		return fmt.Errorf("商城请求失败 HTTP %d", response.StatusCode)
+		return fmt.Errorf("mall request failed: HTTP %d", response.StatusCode)
 	}
 	if output != nil {
 		return json.Unmarshal(raw, output)
@@ -274,7 +274,7 @@ func (m *Mall) Create(ctx context.Context, player uint64, in *tradepb.CreateOffi
 	}
 	err := m.call(ctx, "gateway", strconv.FormatUint(player, 10), "POST", "/api/orders", map[string]any{"requestId": in.GetClientRequestId(), "skuId": in.GetSkuId(), "quantity": in.GetQuantity(), "buyerAccount": owned.Account, "buyerOwnerRevision": strconv.FormatUint(owned.OwnerRevision, 10)}, &out)
 	if err == nil && out.BuyerID != strconv.FormatUint(player, 10) {
-		return nil, errors.New("商城订单主体不匹配")
+		return nil, errors.New("mall order buyer does not match the requesting player")
 	}
 	if err != nil {
 		return nil, err
@@ -294,7 +294,7 @@ func (m *Mall) List(ctx context.Context, player uint64, after string, limit uint
 	out := make([]*tradepb.CommerceOrderView, 0, len(orders))
 	for _, r := range orders {
 		if r.BuyerID != strconv.FormatUint(player, 10) {
-			return nil, errors.New("商城订单主体不匹配")
+			return nil, errors.New("mall order buyer does not match the requesting player")
 		}
 		answer, err := mallAnswer(r)
 		if err != nil {
@@ -319,7 +319,7 @@ func (m *Mall) Order(ctx context.Context, player uint64, id string, cancel bool)
 	}
 	err := m.call(ctx, "gateway", strconv.FormatUint(player, 10), method, path, map[string]any{"orderId": id, "buyerAccount": owned.Account, "buyerOwnerRevision": strconv.FormatUint(owned.OwnerRevision, 10)}, &out)
 	if err == nil && out.BuyerID != strconv.FormatUint(player, 10) {
-		return nil, errors.New("商城订单主体不匹配")
+		return nil, errors.New("mall order buyer does not match the requesting player")
 	}
 	if err != nil {
 		return nil, err
@@ -344,7 +344,7 @@ func mallAnswer(o MallOrder) (*tradepb.CommerceOrderResponse, error) {
 	state, known := states[o.State]
 	buyer, err := strconv.ParseUint(o.BuyerID, 10, 64)
 	if !known || err != nil || buyer == 0 || !mallOrderID.MatchString(o.OrderID) {
-		return nil, errors.New("商城订单应答无效")
+		return nil, errors.New("mall order response is invalid")
 	}
 	version := (uint64(o.PaymentRevision) << 4) | ranks[o.State]
 	return &tradepb.CommerceOrderResponse{Order: &tradepb.CommerceOrderView{OrderId: o.OrderID, Kind: 1, State: state, Version: version, BuyerPlayerId: buyer, Amount: o.Amount, Currency: o.Currency, RelatedId: strconv.FormatUint(o.SKU, 10)}, ServerNowMs: uint64(time.Now().UnixMilli())}, nil
@@ -396,7 +396,7 @@ func (m *Mall) acceptRevised(ctx context.Context, in mallIntent, paymentRevision
 	w.BuyerIdentity = &tradepb.TradeRoleIdentity{Account: in.BuyerAccount, OwnerRevision: revision}
 	r := &tradepb.TradeCommerceRecord{CommerceId: id, RequestKey: key, RequestDigest: hash[:], Kind: 1, BuyerPlayerId: player, CreatedMs: now, UpdatedMs: now, Version: 1}
 	if m.Engine.Roles == nil {
-		return nil, errors.New("官方交付角色提交互锁未配置")
+		return nil, errors.New("official delivery role commit interlock is not configured")
 	}
 	// 退款结局不可逆,不能凭可能落后的副本下判断:冻结态或修订号落后时(解冻或过户的推送丢了)先读权威状态,第二遍才按它判。
 	// 也不能凭还在投票的准备令牌下判断:撤销了角色就回来了。这时回可重试,待办还在商城,下一轮再判。
@@ -423,12 +423,10 @@ func (m *Mall) acceptRevised(ctx context.Context, in mallIntent, paymentRevision
 					if owned.PrepareToken != 0 {
 						return errRolePreparing
 					}
-				case paymentRevision == 0:
-					// 尚无任何资产op：先持久原意图的退款结局，再回报商城，另一副本不能改发给当前新主。
-					w.Stage, r.Status = stageOfficialRefund, RefundPending
 				default:
-					// 修订过的付款不走退款(订单状态已归扣回流程管):转人工。
-					markManual(r, w, manualReasonOwnerChanged, "官方订单的买家角色已换主,付款修订号 "+strconv.FormatUint(uint64(paymentRevision), 10), now)
+					// 买家角色已换主,尚无任何资产op：先持久原意图的退款结局，再回报商城，另一副本不能改发给当前新主。
+					// 付款有效(修订号 0 或偶数),商城退回原款:修订号 0 由交付回执、偶数由扣回回执带回 REFUND_PENDING。
+					w.Stage, r.Status = stageOfficialRefund, Cancelled
 				}
 			}
 			payload, err := proto.MarshalOptions{Deterministic: true}.Marshal(w)
@@ -477,7 +475,7 @@ func (m *Mall) tickDeliveries(ctx context.Context) error {
 			break
 		}
 		if err := m.deliverIntent(ctx, *entry.Intent, entry.PaymentRevision); err != nil {
-			errs = append(errs, fmt.Errorf("商城交付意图 %q: %w", entry.Intent.OrderID, err))
+			errs = append(errs, fmt.Errorf("mall delivery intent %q: %w", entry.Intent.OrderID, err))
 		}
 		// 这项无论成功或依赖失败都已尝试；待办仍在商城，下轮绕回按原订单重试，不用新 seq。
 		m.pollCursor = *entry.Cursor
@@ -497,7 +495,7 @@ func (m *Mall) tickReversals(ctx context.Context) error {
 	check := mallPollPage{Entries: make([]mallPollEntry, 0, len(page.Entries))}
 	for _, entry := range page.Entries {
 		if entry.Revision == 0 || entry.Entitled != (entry.Revision%2 == 0) {
-			return noWrite(errors.New("商城扣回页的修订号非法"))
+			return noWrite(errors.New("mall reversal page has an invalid payment revision"))
 		}
 		check.Entries = append(check.Entries, mallPollEntry{Intent: entry.Intent, Cursor: entry.Cursor})
 	}
@@ -515,7 +513,7 @@ func (m *Mall) tickReversals(ctx context.Context) error {
 			break
 		}
 		if err := m.reverseIntent(ctx, *entry.Intent, entry.Revision); err != nil {
-			errs = append(errs, fmt.Errorf("商城扣回意图 %q: %w", entry.Intent.OrderID, err))
+			errs = append(errs, fmt.Errorf("mall reversal intent %q: %w", entry.Intent.OrderID, err))
 		}
 		m.reversalCursor = *entry.Cursor
 	}

@@ -650,15 +650,20 @@ func pendingViewLimit() int { return int(assetop.DefaultLimits.MaxPending) }
 //
 //   - 同步投递里终结的不推:调用方自己拿着回包(见 syncDeliveryKey)。"同步投递"只指手上拿着回包的玩家 RPC
 //     (捐献、兑换、活动领奖、帮战领战功宝箱 / 领分红、发追杀令、帮徽买断);帮战结算消费 Kafka 消息时当场投递的
-//     那几笔没有人拿着回包,不打这个标记(war_logic.go deliverWarOpUnattended),与后台循环补到账的一样推给收款人。
+//     那几笔没有人拿着回包,不打这个标记(war_logic.go 直接调 deliverWarOpNow,不经 syncDeliverWarOp),
+//     与后台循环补到账的一样推给收款人。
 //   - 只推本人:捐献不广播全帮,避免 100 人帮会的推送风暴,其他成员打开界面时自己拉。
 //   - DONATE → FUNDS_CHANGED(含拒绝 / 中止:客户端据此重拉捐献页,看到次数已退回)。
 //   - 发进本人背包的入账类 → DELIVERY_DONE:SHOP、ACTIVITY_REWARD,以及帮战的 WAR_REWARD(战后奖励、战功宝箱、
-//     灵脉分红)与 BOUNTY_PAYOUT(追杀赏金、撕单退一半、到期退托管)。客户端收到"关于自己的" DELIVERY_DONE
+//     灵脉分红)与 BOUNTY_PAYOUT(追杀赏金、撕单分成、到期退本金)。客户端收到"关于自己的" DELIVERY_DONE
 //     就重拉背包(银两显示才会变),商店页 / 活动页拉过的才顺带重拉。帮战两种 2026-12-05 前走"未知 kind":
 //     打 ERROR、不推,后台补到账的银两在客户端一直是旧数。不推 WAR_UPDATED:那条的意思是"帮战局面变了、
-//     重拉帮战总览",客户端不会因此重拉背包;入账的结局对客户端要做的事与兑换完全一样。终态不细分:
-//     没进成(REJECTED)时多重拉一次背包无害。
+//     重拉帮战总览",客户端不会因此重拉背包;入账的结局对客户端要做的事与兑换完全一样。
+//   - EMBLEM_REFUND(帮徽买断原额退回,2026-12-07)→ 到账(含部分到账)才推 DELIVERY_DONE:客户端对"关于自己的"
+//     DELIVERY_DONE 不看帮会就重拉背包(下单人此时多半已不在帮里)。没送到不推,理由见分支注释。
+//   - 兑换与活动奖励的终态不细分(没进成也发 DELIVERY_DONE):客户端重拉的商店页 / 活动页会列出这一笔的结局与原因。
+//     帮战两种没有这样的页可拉,所以要细分(warCreditFinalizedKind):到账 DELIVERY_DONE,没有全部到账
+//     WAR_CREDIT_NOT_DELIVERED —— 只发 DELIVERY_DONE 的话,玩家重拉背包什么也没多,不知道这笔没到。
 //   - 未知 kind 记 ERROR 不推 —— 推一个猜出来的类型,客户端会去拉错的页面。
 //   - EMBLEM_UNLOCK 与 BOUNTY_ESCROW 是例外,整段交给各自的收尾函数,理由写在那里:帮徽买断到账改的是**帮会**的徽记,
 //     要告诉全帮(同步投递路径也要),没扣成要告诉下单人(afterEmblemUnlockFinalized);追杀令托管的结局有生效、
@@ -688,15 +693,33 @@ func (l *GuildLogic) OnAssetFinalized(ctx context.Context, op data.FinalizedOp) 
 	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_DONATE:
 		kind = pb.GuildChangeKind_GUILD_CHANGE_KIND_FUNDS_CHANGED
 	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_SHOP,
-		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_ACTIVITY_REWARD,
-		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_WAR_REWARD,
+		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_ACTIVITY_REWARD:
+		kind = pb.GuildChangeKind_GUILD_CHANGE_KIND_DELIVERY_DONE
+	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_WAR_REWARD,
 		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT:
+		kind = warCreditFinalizedKind(op.Status)
+	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_REFUND:
+		// 帮徽买断原额退回(fair-monetization-v2-asset-seams.md §1.4):灵石回到背包才推 DELIVERY_DONE(客户端重拉背包)。
+		// 没送到的背包没变,只剩人工补偿(数据层已打 ERROR),推"到账"会误导,不推。
+		if op.Status != assetop.StatusApplied && op.Status != assetop.StatusAppliedPartial {
+			return
+		}
 		kind = pb.GuildChangeKind_GUILD_CHANGE_KIND_DELIVERY_DONE
 	default:
 		logx.Errorf("[GuildEconomy] finalized op of unknown kind=%d op_id=%d, no push", op.Kind, op.OpID)
 		return
 	}
 	l.notify(ctx, kind, op.GuildID, 0, op.PlayerID, []uint64{op.PlayerID})
+}
+
+// warCreditFinalizedKind 给帮战入账(WAR_REWARD / BOUNTY_PAYOUT)的结局选推送类型:全部到账 DELIVERY_DONE,
+// 其余(被拒、中止、放弃、只到一部分)WAR_CREDIT_NOT_DELIVERED。帮战没有"最近结果"页可拉,结局只能放在推送类型里;
+// 与领取回包的口径一致(warOrderStatusOf:只有 APPLIED 报到账,客户端把其余终态报成发放异常)。
+func warCreditFinalizedKind(st assetop.Status) pb.GuildChangeKind {
+	if st == assetop.StatusApplied {
+		return pb.GuildChangeKind_GUILD_CHANGE_KIND_DELIVERY_DONE
+	}
+	return pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED
 }
 
 // ── 客户端幂等键(05 顶部「客户端幂等键」覆盖块)──────────────────

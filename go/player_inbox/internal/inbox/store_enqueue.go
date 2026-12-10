@@ -54,7 +54,7 @@ var errDuplicateUnderP = errors.New("inbox: duplicate key while original role P 
 var errStreamVanished = errors.New("inbox: stream row vanished after ensureStream")
 
 // 仅专用Battle原件的确定性冲突；角色冻结、SQL/传输错误仍可能恢复，不能按文本归此类。
-var ErrBattleSettlementOriginal = errors.New("inbox: Battle永久原件冲突")
+var ErrBattleSettlementOriginal = errors.New("inbox: permanent Battle original conflict")
 
 // Enqueue 是入箱核心(设计 §6.2)。inTx 在主事务里、提交之前执行(GM 生产方用它同事务写审计,设计 §6.1);
 // 它返回错误会让整次入箱回滚。inTx 可能因事务重试被调用多次,必须可重跑。
@@ -117,7 +117,7 @@ func (s *Store) enqueue(ctx context.Context, p EnqueueParams, inTx func(*sql.Tx,
 	err = s.withPlayerTx(ctx, p.PlayerID, func(tx *sql.Tx, original *dspb.AccountRoleOwnership) error {
 		res = EnqueueResult{} // 可重跑:上一轮的结果作废
 		if p.battleOriginal != nil && !battleOriginalMatches(p.battleOriginal, original) {
-			return fmt.Errorf("%w: 原账号或revision不符", ErrBattleSettlementOriginal)
+			return fmt.Errorf("%w: the original account or revision does not match", ErrBattleSettlementOriginal)
 		}
 		existing, err := readItemByRequest(ctx, tx, shard, p.PlayerID, p.Producer, p.RequestID)
 		if err != nil {
@@ -125,7 +125,7 @@ func (s *Store) enqueue(ctx context.Context, p EnqueueParams, inTx func(*sql.Tx,
 		}
 		if err = requireItemOriginal(existing, original); err != nil {
 			if p.battleOriginal != nil {
-				return fmt.Errorf("%w: 永久收据原归属不符", ErrBattleSettlementOriginal)
+				return fmt.Errorf("%w: the original ownership on the permanent receipt does not match", ErrBattleSettlementOriginal)
 			}
 			return err
 		}
@@ -204,7 +204,7 @@ func (s *Store) enqueue(ctx context.Context, p EnqueueParams, inTx func(*sql.Tx,
 		res = EnqueueResult{Seq: seq, Created: true, State: inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_PENDING}
 		return nil
 	})
-	if errors.Is(err, ErrRoleRemoved) && p.battleOriginal == nil {
+	if errors.Is(err, ErrRoleRemoved) {
 		return s.resultForRemovedRole(ctx, p, shard, digest)
 	}
 	if err != nil {
@@ -238,7 +238,7 @@ func (s *Store) EnqueueBattleSettlement(ctx context.Context, req *inboxpb.Battle
 		return nil, err
 	}
 	if r.Code == constants.ErrIdempotencyConflict {
-		return nil, fmt.Errorf("%w: 同局入箱正文冲突", ErrBattleSettlementOriginal)
+		return nil, fmt.Errorf("%w: conflicting inbox body for the same battle", ErrBattleSettlementOriginal)
 	}
 	return &inboxpb.BattleSettlementInboxResponse{PlayerId: req.PlayerId, BattleId: req.BattleId, Seq: r.Seq, State: r.State,
 		ContentSha256: ContentSHA256(p.Type, p.IssuedAtMs, p.Payload), ErrorMessage: tipOf(r.Code)}, nil
@@ -253,7 +253,7 @@ func (s *Store) LookupBattleSettlement(ctx context.Context, req *inboxpb.BattleS
 	err := s.withPlayerTx(ctx, req.PlayerId, func(tx *sql.Tx, original *dspb.AccountRoleOwnership) error {
 		resp.Seq, resp.State, resp.ContentSha256 = 0, 0, nil
 		if !battleOriginalMatches(req, original) {
-			return fmt.Errorf("%w: 原账号或revision不符", ErrBattleSettlementOriginal)
+			return fmt.Errorf("%w: the original account or revision does not match", ErrBattleSettlementOriginal)
 		}
 		row, err := readItemByRequest(ctx, tx, RowShard(req.PlayerId), req.PlayerId, inboxpb.PlayerInboxProducerKind_PLAYER_INBOX_PRODUCER_MATCH, req.BattleId)
 		if err != nil {
@@ -263,32 +263,70 @@ func (s *Store) LookupBattleSettlement(ctx context.Context, req *inboxpb.BattleS
 			return nil
 		}
 		if err = requireItemOriginal(row, original); err != nil {
-			return fmt.Errorf("%w: 永久收据原归属不符", ErrBattleSettlementOriginal)
+			return fmt.Errorf("%w: the original ownership on the permanent receipt does not match", ErrBattleSettlementOriginal)
 		}
-		if row.GetMsgType() != uint32(inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_BATTLE_SETTLEMENT) || !bytes.Equal(row.GetContentSha256(), digest) || !bytes.Equal(row.GetPayload(), req.SettlementPayload) || row.GetIssuedAtMs() != req.IssuedAtMs {
-			return fmt.Errorf("%w: 原Battle收据正文冲突", ErrBattleSettlementOriginal)
+		// 正文只核内容摘要(覆盖类型、签发时刻与载荷),不比载荷原文:终态行过了保留期载荷已置空(ClearTerminalPayloads),
+		// 与已删除角色的收据同一口径(lookupBattleForRemovedRole)。
+		if row.GetMsgType() != uint32(inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_BATTLE_SETTLEMENT) || !bytes.Equal(row.GetContentSha256(), digest) || row.GetIssuedAtMs() != req.IssuedAtMs {
+			return fmt.Errorf("%w: the body of the original Battle receipt conflicts", ErrBattleSettlementOriginal)
 		}
 		resp.Seq, resp.State, resp.ContentSha256 = row.GetSeq(), inboxpb.PlayerInboxItemState(row.GetState()), append([]byte(nil), row.GetContentSha256()...)
 		return nil
 	})
+	if errors.Is(err, ErrRoleRemoved) {
+		return s.lookupBattleForRemovedRole(ctx, req, digest)
+	}
 	return resp, err
+}
+
+// lookupBattleForRemovedRole 答已删除角色的 Battle 收据查询,判据与 resultForRemovedRole 相同:有收据按收据答(删角收尾之前是 PENDING,
+// 收尾作废之后是 VOIDED,删角之前已执行的是 APPLIED),没收据回 kPlayerInboxRoleRemoved。收尾去标识清空了载荷与原账号,
+// 正文改核内容摘要(它覆盖类型、签发时间与载荷),原归属核原修订号(requireRemovedRoleBattleOriginal)。
+func (s *Store) lookupBattleForRemovedRole(ctx context.Context, req *inboxpb.BattleSettlementInboxRequest, digest []byte) (*inboxpb.BattleSettlementInboxResponse, error) {
+	resp := &inboxpb.BattleSettlementInboxResponse{PlayerId: req.PlayerId, BattleId: req.BattleId, ContentSha256: digest}
+	row, err := readItemByRequest(ctx, s.db, RowShard(req.PlayerId), req.PlayerId, inboxpb.PlayerInboxProducerKind_PLAYER_INBOX_PRODUCER_MATCH, req.BattleId)
+	if err != nil {
+		return nil, err
+	}
+	if row == nil {
+		resp.ErrorMessage = tipOf(constants.ErrRoleRemoved)
+		return resp, nil
+	}
+	if err = requireRemovedRoleBattleOriginal(row, req); err != nil {
+		return nil, err
+	}
+	if row.GetMsgType() != uint32(inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_BATTLE_SETTLEMENT) || !bytes.Equal(row.GetContentSha256(), digest) || row.GetIssuedAtMs() != req.IssuedAtMs {
+		return nil, fmt.Errorf("%w: the body of the original Battle receipt conflicts", ErrBattleSettlementOriginal)
+	}
+	resp.Seq, resp.State = row.GetSeq(), inboxpb.PlayerInboxItemState(row.GetState())
+	return resp, nil
+}
+
+// requireRemovedRoleBattleOriginal 核已删除角色的 Battle 收据是不是这份原件的:删角收尾去标识清空了原账号(RolePurge),
+// 留下原修订号;收尾之前原账号还在,照常一起核。对不上是永久原件冲突,与活角色同一口径。
+func requireRemovedRoleBattleOriginal(row *inboxpb.PlayerInboxItemRow, req *inboxpb.BattleSettlementInboxRequest) error {
+	if row.GetPlayerId() != req.GetPlayerId() || row.GetOwnerRevision() == 0 || row.GetOwnerRevision() != req.GetExpectedOwnerRevision() ||
+		(row.GetOwnerAccount() != "" && row.GetOwnerAccount() != req.GetExpectedOwnerAccount()) {
+		return fmt.Errorf("%w: the original ownership on the permanent receipt does not match", ErrBattleSettlementOriginal)
+	}
+	return nil
 }
 
 func validateBattleOriginal(req *inboxpb.BattleSettlementInboxRequest) error {
 	// 载荷上限只读 proto 类型规格(shared/inboxcontract,与 Match 的 COMPLETE 准入同一来源);读不到按上限未知拒绝。
 	limit, limited := inboxcontract.MaxPayloadBytes(inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_BATTLE_SETTLEMENT)
 	if req == nil || req.PlayerId == 0 || req.BattleId == 0 || ValidateText(req.ExpectedOwnerAccount, 191, true) != 0 || req.ExpectedOwnerRevision == 0 || req.IssuedAtMs == 0 || len(req.SettlementPayload) == 0 || !limited || len(req.SettlementPayload) > limit || battlePayloadHasUnknown(req.ProtoReflect()) {
-		return fmt.Errorf("%w: Battle原件不完整", ErrBattleSettlementOriginal)
+		return fmt.Errorf("%w: the Battle original is incomplete", ErrBattleSettlementOriginal)
 	}
 	p := &battlepb.BattleSettlementData{}
 	if err := proto.Unmarshal(req.SettlementPayload, p); err != nil {
-		return fmt.Errorf("%w: Battle载荷不能解码", ErrBattleSettlementOriginal)
+		return fmt.Errorf("%w: the Battle payload cannot be decoded", ErrBattleSettlementOriginal)
 	}
 	if p.PlayerId != req.PlayerId || p.BattleId != req.BattleId {
-		return fmt.Errorf("%w: Battle载荷身份不符", ErrBattleSettlementOriginal)
+		return fmt.Errorf("%w: the Battle payload identity does not match", ErrBattleSettlementOriginal)
 	}
 	if err := validateBattlePayload(p); err != nil {
-		return fmt.Errorf("%w: Battle载荷语义不完整", ErrBattleSettlementOriginal)
+		return fmt.Errorf("%w: the Battle payload semantics are incomplete", ErrBattleSettlementOriginal)
 	}
 	return nil
 }
@@ -309,16 +347,24 @@ func resultForExisting(row *inboxpb.PlayerInboxItemRow, digest []byte) EnqueueRe
 // kPlayerInboxRoleRemoved。生产方凭后者断定这条请求永远进不了这名玩家的收件箱(好友赠礼据此给送礼方退款),
 // 所以要先查收据:删角之前已入箱、回包丢了的请求重投时若直接回「已删除」,送达的东西会被再退一次。
 // 墓碑之后护栏拒绝一切入箱,删角收尾只给条目去标识、不删收据(RolePurge),收据集合不再变,事务外的普通读就是终局。
-// Battle 结算不走这里:Match 自带原件核对,照旧回 ErrRoleRemoved(它也是 ErrOriginalRole)。
+//
+// Battle 结算(Match 的签名原件)同样走这里(docs/design/account-deletion.md §6.2):墓碑之前回 ErrRoleRemoved 会被当成
+// 「这一次核不过」,Match 发件箱永远重投。现在没收据就回 kPlayerInboxRoleRemoved,Match 据此不再投;有收据按收据回 seq 与状态
+// (收尾作废之后是 VOIDED,Match 据此销账)。墓碑上没有原账号可比,改核收据记下的原归属(requireRemovedRoleBattleOriginal)。
 func (s *Store) resultForRemovedRole(ctx context.Context, p EnqueueParams, shard uint32, digest []byte) (EnqueueResult, error) {
 	existing, err := readItemByRequest(ctx, s.db, shard, p.PlayerID, p.Producer, p.RequestID)
 	if err != nil {
 		return EnqueueResult{}, err
 	}
-	if existing != nil {
-		return resultForExisting(existing, digest), nil
+	if existing == nil {
+		return EnqueueResult{Code: constants.ErrRoleRemoved}, nil
 	}
-	return EnqueueResult{Code: constants.ErrRoleRemoved}, nil
+	if p.battleOriginal != nil {
+		if err = requireRemovedRoleBattleOriginal(existing, p.battleOriginal); err != nil {
+			return EnqueueResult{}, err
+		}
+	}
+	return resultForExisting(existing, digest), nil
 }
 
 // issuedWithinWindow 判定 issued_at_ms ∈ [now − 7d, now + 5min](设计 §6.2 第 5 步)。

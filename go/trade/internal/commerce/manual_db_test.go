@@ -639,10 +639,12 @@ func officialIntent(player uint64, orderID string) mallIntent {
 		SKU: 1, Quantity: 1, Config: 10, Count: 1, Amount: 101, Currency: "CNY"}
 }
 
-// 受理时买家角色已换主的官方订单停在 official_refund:引擎轮到它时不推进、不转人工,回给商城的结论一直是 REFUND_PENDING。
-// 以前这一行照常进 advance,原归属身份核对失败后按 owner_changed 转人工;官方合同不能改绑,它从此出不了人工,
-// 商城拿到的结论变成 MANUAL、退款卡住,现主人的角色也被这张合同挡住(数据覆写审计 r2 第 5 轮)。
-func TestRealDBOfficialRefundOfFormerOwnerStaysParked(t *testing.T) {
+// 受理时买家角色已换主的官方订单当场记成 official_refund 终局(状态 Cancelled):不进到期集合、引擎不碰它、不转人工,
+// 回给商城的结论是 REFUND_PENDING,现主人的角色也不被它挡住(不算挂起合同)。
+// 更早以前这一行照常进 advance,原归属身份核对失败后按 owner_changed 转人工;官方合同不能改绑,它从此出不了人工,
+// 商城拿到的结论变成 MANUAL、退款卡住,现主人的角色也被这张合同挡住(数据覆写审计 r2 第 5 轮)。之后一版改成状态 8 的
+// 「停靠」,引擎每小时复查一次、永不结束,复查写放大随这类合同累积(jubaozhai-market.md §15.7.4)。
+func TestRealDBOfficialRefundOfFormerOwnerIsTerminalAtAcceptance(t *testing.T) {
 	e := realDBEngine(t)
 	clock := newTestClock()
 	e.Now = clock.Now
@@ -651,22 +653,22 @@ func TestRealDBOfficialRefundOfFormerOwnerStaysParked(t *testing.T) {
 	}}
 	created, err := (&Mall{Engine: e}).accept(context.Background(), officialIntent(141, "00112233-4455-6677-8899-aabbccdd0141"))
 	require.NoError(t, err)
-	require.True(t, dueIDs(t, e)[created.CommerceId], "新建的合同立即到期")
+	r, w := state(t, e, created.CommerceId)
+	require.Equal(t, Cancelled, r.Status, "受理时就是终局")
+	require.Equal(t, stageOfficialRefund, w.Stage)
+	require.Nil(t, w.Quarantine, "不转人工")
+	require.Equal(t, "REFUND_PENDING", officialDeliveryState(r, w))
+	require.False(t, dueIDs(t, e)[created.CommerceId], "终局不在到期集合里:不推进、也不定时复查")
 
 	tick(t, e)
-	r, w := state(t, e, created.CommerceId)
-	require.Equal(t, RefundPending, r.Status, "停靠态不转人工")
-	require.Equal(t, stageOfficialRefund, w.Stage)
-	require.Nil(t, w.Quarantine)
-	require.Equal(t, created.Version, r.Version, "停靠不改版本")
-	require.Equal(t, e.now()+uint64(idleRecheck.Milliseconds()), r.UpdatedMs, "排到兜底复查")
-	require.Equal(t, "REFUND_PENDING", officialDeliveryState(r, w))
+	after, _ := state(t, e, created.CommerceId)
+	require.Equal(t, r.Version, after.Version, "引擎不碰它")
+	require.Equal(t, r.UpdatedMs, after.UpdatedMs, "也不排复查")
 	require.Zero(t, opCount(t, e, 141, 4), "不向现主人发任何东西")
-	require.False(t, dueIDs(t, e)[created.CommerceId])
 }
 
-// 发放被拒的官方订单停在 official_refund 之后,付款修订仍能把它拉回收敛阶段:修订重存这一行、立即到期,停靠不挡它。
-func TestRealDBPaymentRevisionReopensParkedOfficialRefund(t *testing.T) {
+// 发放被拒的官方订单进 official_refund 终局之后,付款修订仍能把它拉回收敛阶段:修订重存这一行、立即到期。
+func TestRealDBPaymentRevisionReopensOfficialRefund(t *testing.T) {
 	e := realDBEngine(t)
 	clock := newTestClock()
 	e.Now = clock.Now
@@ -681,17 +683,20 @@ func TestRealDBPaymentRevisionReopensParkedOfficialRefund(t *testing.T) {
 	tick(t, e)
 	r, w := state(t, e, created.CommerceId)
 	require.Equal(t, stageOfficialRefund, w.Stage, "首次发放被拒:转退款")
-	require.Equal(t, RefundPending, r.Status)
+	require.Equal(t, Cancelled, r.Status)
+	require.False(t, dueIDs(t, e)[created.CommerceId], "终局不在到期集合里")
+	consumed, total := commerceOpsConsumed(t, e, created.CommerceId)
+	require.Equal(t, 1, total)
+	require.Equal(t, 1, consumed, "进终局那一次把被拒的发放指令行标成业务已消费")
 
-	tick(t, e) // 这一轮只把它排到兜底复查
-	parked, _ := state(t, e, created.CommerceId)
-	require.Equal(t, r.Version, parked.Version, "停靠不改版本")
-	require.False(t, dueIDs(t, e)[created.CommerceId])
+	tick(t, e)
+	after, _ := state(t, e, created.CommerceId)
+	require.Equal(t, r.Version, after.Version, "终局之后引擎不碰它")
 
 	// 渠道撤销了这笔付款:合同回到收敛阶段。没到账过、也不该持有,直接按撤销结案,不再加腿。
 	_, err = e.applyPaymentRevision(ctx, created.CommerceId, 1)
 	require.NoError(t, err)
-	require.True(t, dueIDs(t, e)[created.CommerceId], "付款修订让停靠的合同立即到期")
+	require.True(t, dueIDs(t, e)[created.CommerceId], "付款修订让终局的合同立即到期")
 	tick(t, e)
 	r, w = state(t, e, created.CommerceId)
 	require.Equal(t, Cancelled, r.Status)
@@ -700,9 +705,9 @@ func TestRealDBPaymentRevisionReopensParkedOfficialRefund(t *testing.T) {
 	require.Zero(t, opCount(t, e, 142, 3), "没到账过就没有可扣回的")
 }
 
-// 转人工的官方订单(买家角色已换主)由 trade 判定不交付:refund 把合同改到 official_refund,不加腿、不发资产;
-// 回原阶段、补发都被拒(官方合同不改绑,引擎的原归属身份核对过不去)。之后引擎只把它停靠,
-// 商城把交付待办交还 trade 重新回执时拿到 REFUND_PENDING,这时才建退款待办。
+// 转人工的官方订单(买家角色已换主)由 trade 判定不交付:refund 把合同改到 official_refund 终局,不加腿、不发资产;
+// 回原阶段、补发都被拒(官方合同不改绑,引擎的原归属身份核对过不去)。之后引擎不再碰它,
+// 商城把交付待办交还 trade 重新回执(RETRY_DELIVERY)时拿到 REFUND_PENDING,这时才建退款待办。
 func TestRealDBOfficialManualRefundForChangedBuyer(t *testing.T) {
 	e := realDBEngine(t)
 	ctx := context.Background()
@@ -734,21 +739,22 @@ func TestRealDBOfficialManualRefundForChangedBuyer(t *testing.T) {
 	require.NoError(t, err)
 	require.Empty(t, result.NewLegs)
 	r2, w2 := state(t, e, created.CommerceId)
-	require.Equal(t, RefundPending, r2.Status)
+	require.Equal(t, Cancelled, r2.Status)
 	require.Equal(t, stageOfficialRefund, w2.Stage)
 	require.Equal(t, outcomeRejected, leg(w2, officialCreditRole).Outcome, "腿的结局在人工处置时补记")
 	require.Len(t, w2.ManualActions, 1)
 	require.Equal(t, "REFUND_PENDING", officialDeliveryState(r2, w2))
+	require.False(t, dueIDs(t, e)[created.CommerceId], "终局不在到期集合里")
 
 	tick(t, e)
 	r3, w3 := state(t, e, created.CommerceId)
-	require.Equal(t, RefundPending, r3.Status, "引擎只停靠,不再按换主转人工")
+	require.Equal(t, Cancelled, r3.Status, "引擎不再碰它,也不按换主转人工")
 	require.Equal(t, stageOfficialRefund, w3.Stage)
 	require.Equal(t, r2.Version, r3.Version)
 	require.Equal(t, 1, opCount(t, e, 143, 4), "没有补发,也没有发给现主人")
 	consumed, total := commerceOpsConsumed(t, e, created.CommerceId)
 	require.Equal(t, 1, total)
-	require.Equal(t, 1, consumed, "人工 refund 把合同带进停靠态:此后没有 advance 替它标,被拒的发放指令行要在这一次标成业务已消费")
+	require.Equal(t, 1, consumed, "人工 refund 把合同带进终局:此后没有 advance 替它标,被拒的发放指令行要在这一次标成业务已消费")
 }
 
 // commerceOpsConsumed 数合同名下已标业务消费的资产指令行与全部行。
@@ -840,7 +846,7 @@ func TestRealDBOfficialCloseAsIsWritesOffAReversalThatCannotBeTakenBack(t *testi
 
 // 已交付之后买家角色换了主,渠道才撤销付款:引擎按原归属身份核对不过转人工,不向现主人扣回。官方合同不改绑,
 // 回原阶段、补发、退款都走不通,只有 close-as-is 能收口,结成核销终局。之后渠道撤回撤销,合同被重新打开、再次按换主转人工,
-// 这一次发放在、付款有效,close-as-is 把它结成已交付,商城自动拿到 DELIVERED。
+// 这一次发放在、付款有效,close-as-is 把它结成已交付,商城在扣回人工单上做 RETRY_REVERSAL 时拿到 DELIVERED。
 func TestRealDBOfficialCloseAsIsAfterBuyerChangedOwner(t *testing.T) {
 	e := realDBEngine(t)
 	ctx := context.Background()

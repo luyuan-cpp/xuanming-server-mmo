@@ -207,7 +207,7 @@ func RunTeamFollowSmoke(cfg *config.Config) {
 	}
 	sceneA, sceneB := a.lastEnterScene(), b.lastEnterScene()
 	if sceneA.GetSceneConfigId() != sceneB.GetSceneConfigId() {
-		fail("F0-same-map", "A 在地图 %d、B 在地图 %d:本场景要求两人起步在同一张地图(新号默认同图;别的冒烟动过这两个账号时换一对账号)",
+		fail("F0-same-map", "A is on map %d and B on map %d: this scenario needs both to start on the same map (new accounts share a map by default; if another smoke moved these accounts, use another pair)",
 			sceneA.GetSceneConfigId(), sceneB.GetSceneConfigId())
 	}
 	sameLineBefore := sceneA.GetSceneId() == sceneB.GetSceneId()
@@ -284,13 +284,13 @@ func RunTeamFollowSmoke(cfg *config.Config) {
 		func(t *scene.TeleportS2C) bool { return t.GetReason() == teamFollowSmokeRegroupReason })
 	lineSwitched := b.countSince(bJoinMark, game.SceneSceneClientPlayerNotifyEnterSceneMessageId) > 0
 	if err != nil {
-		fail("F2-regroup-teleport", "B 入队后没有收到 TeleportS2C(reason=%d):%v;期间 B 收到换线 EnterSceneS2C=%v、任意 TeleportS2C=%d 条"+
-			"(scene 是否换上了含组队跟随 v1.1 的新二进制?scene 日志搜 PlayerTeam / team_regroup)",
+		fail("F2-regroup-teleport", "B got no TeleportS2C(reason=%d) after joining the team: %v; meanwhile B got a channel-switch EnterSceneS2C=%v and %d TeleportS2C of any reason"+
+			" (is scene running the new binary with team follow v1.1? search the scene log for PlayerTeam / team_regroup)",
 			teamFollowSmokeRegroupReason, err, lineSwitched, b.countSince(bJoinMark, game.SceneMovementClientPlayerNotifyTeleportMessageId))
 	}
 	landing := teamFollowSmokeFromVector(teleport.GetTransform().GetLocation())
 	if d := teamFollowSmokeDistance(landing, posA); d > teamFollowSmokeArriveTolerance {
-		fail("F2-regroup-landing", "B 的落点 %s 离 A 的位置 %s 有 %.2f,期望 <= %.1f",
+		fail("F2-regroup-landing", "B's landing point %s is away from A's position %s by %.2f, want <= %.1f",
 			teamFollowSmokeFormat(landing), teamFollowSmokeFormat(posA), d, teamFollowSmokeArriveTolerance)
 	}
 	// 真实客户端落位后会从新位置上报;这条上报落在瞬移目标附近,服务器应原样接受(不回拉)。
@@ -299,7 +299,7 @@ func RunTeamFollowSmoke(cfg *config.Config) {
 		fail("F2-report-after-teleport", "%v", err)
 	}
 	if d := teamFollowSmokeDistance(posB, landing); d > teamFollowSmokeArriveTolerance {
-		fail("F2-report-after-teleport", "B 在落点 %s 上报后被服务器改到 %s(差 %.2f)",
+		fail("F2-report-after-teleport", "after B reported at landing point %s the server moved it to %s (off by %.2f)",
 			teamFollowSmokeFormat(landing), teamFollowSmokeFormat(posB), d)
 	}
 	zap.L().Info("[team-follow-smoke] F2: B was regrouped to the leader",
@@ -309,11 +309,11 @@ func RunTeamFollowSmoke(cfg *config.Config) {
 	// ---- F3:可见性重建(互相收到对方的 ActorCreate) ----
 	seenA, err := b.waitActorCreate(bJoinMark, a.gc.PlayerId, teamFollowSmokeVisibleTimeout)
 	if err != nil {
-		fail("F3-visibility", "B 没有收到队长 A 的 ActorCreate:%v(归队瞬移后可见性没有重建)", err)
+		fail("F3-visibility", "B got no ActorCreate for leader A: %v (visibility was not rebuilt after the regroup teleport)", err)
 	}
 	seenB, err := a.waitActorCreate(aJoinMark, b.gc.PlayerId, teamFollowSmokeVisibleTimeout)
 	if err != nil {
-		fail("F3-visibility", "A 没有收到队员 B 的 ActorCreate:%v(归队瞬移后可见性没有重建)", err)
+		fail("F3-visibility", "A got no ActorCreate for member B: %v (visibility was not rebuilt after the regroup teleport)", err)
 	}
 	entityA, entityB = seenA.GetEntity(), seenB.GetEntity()
 	zap.L().Info("[team-follow-smoke] F3: mutual visibility rebuilt",
@@ -336,7 +336,7 @@ func RunTeamFollowSmoke(cfg *config.Config) {
 	}
 	if _, err := teamFollowSmokeWait(b, nearMark, game.SceneMovementClientPlayerNotifyTeleportMessageId, teamFollowSmokeQuietWindow,
 		func() *scene.TeleportS2C { return &scene.TeleportS2C{} }, nil); err == nil {
-		fail("F6-regroup-near", "B 就在 A 身边(%.2f)请求归队却被瞬移了", teamFollowSmokeDistance(posB, posA))
+		fail("F6-regroup-near", "B is right next to A (%.2f) yet was teleported after requesting regroup", teamFollowSmokeDistance(posB, posA))
 	}
 	// 走远:B 自己分步走开 60 以上(每步 16);不请求归队就没人拉他(这正是要补的缺口)。
 	posB, err = teamFollowSmokeWalkAway(b, posB, posA)
@@ -346,7 +346,7 @@ func RunTeamFollowSmoke(cfg *config.Config) {
 	awayMark := b.recordMark()
 	if _, err := teamFollowSmokeWait(b, awayMark, game.SceneMovementClientPlayerNotifyTeleportMessageId, teamFollowSmokeQuietWindow,
 		func() *scene.TeleportS2C { return &scene.TeleportS2C{} }, nil); err == nil {
-		fail("F6-walk-away", "B 走开后没请求归队就被瞬移了:本步要证明瞬移是归队请求触发的")
+		fail("F6-walk-away", "B was teleported after walking away without requesting regroup: this step must prove the teleport is triggered by the regroup request")
 	}
 	// 请求归队:B 在 15s 内收到 TeleportS2C(reason=5),落点在 A 的位置 1 以内,在落点上报不被拉走。
 	if err := b.expect(game.ClientPlayerTeamGetMyTeamMessageId, &teampb.GetMyTeamRequest{Regroup: true}, &teampb.TeamResponse{}, 0); err != nil {
@@ -356,13 +356,13 @@ func RunTeamFollowSmoke(cfg *config.Config) {
 		func() *scene.TeleportS2C { return &scene.TeleportS2C{} },
 		func(t *scene.TeleportS2C) bool { return t.GetReason() == teamFollowSmokeRegroupReason })
 	if err != nil {
-		fail("F6-regroup-teleport", "B 在 %s(离 A %.2f)请求归队后没有收到 TeleportS2C(reason=%d):%v"+
-			"(match 是否换上了认识 GetMyTeamRequest.regroup 的新二进制?match 日志搜 Regroup requested,scene 日志搜 team_regroup)",
+		fail("F6-regroup-teleport", "B requested regroup at %s (%.2f from A) but got no TeleportS2C(reason=%d): %v"+
+			" (is match running the new binary that knows GetMyTeamRequest.regroup? search the match log for Regroup requested and the scene log for team_regroup)",
 			teamFollowSmokeFormat(posB), teamFollowSmokeDistance(posB, posA), teamFollowSmokeRegroupReason, err)
 	}
 	rejoinAt := teamFollowSmokeFromVector(rejoin.GetTransform().GetLocation())
 	if d := teamFollowSmokeDistance(rejoinAt, posA); d > teamFollowSmokeArriveTolerance {
-		fail("F6-regroup-landing", "B 的落点 %s 离 A 的位置 %s 有 %.2f,期望 <= %.1f",
+		fail("F6-regroup-landing", "B's landing point %s is away from A's position %s by %.2f, want <= %.1f",
 			teamFollowSmokeFormat(rejoinAt), teamFollowSmokeFormat(posA), d, teamFollowSmokeArriveTolerance)
 	}
 	walkedAway := teamFollowSmokeDistance(posB, posA)
@@ -371,7 +371,7 @@ func RunTeamFollowSmoke(cfg *config.Config) {
 		fail("F6-report-after-teleport", "%v", err)
 	}
 	if d := teamFollowSmokeDistance(posB, rejoinAt); d > teamFollowSmokeArriveTolerance {
-		fail("F6-report-after-teleport", "B 在落点 %s 上报后被服务器改到 %s(差 %.2f)",
+		fail("F6-report-after-teleport", "after B reported at landing point %s the server moved it to %s (off by %.2f)",
 			teamFollowSmokeFormat(rejoinAt), teamFollowSmokeFormat(posB), d)
 	}
 	zap.L().Info("[team-follow-smoke] F6: regroup request brought B back to the leader",
@@ -413,7 +413,7 @@ func teamFollowSmokeWalkAway(walker *teamFollowSmokeBot, from, anchor *component
 			return pos, nil
 		}
 	}
-	return nil, fmt.Errorf("8 个方向都没能让 %s 离开 %s %.0f 以上(停在 %s):四周被导航阻挡?",
+	return nil, fmt.Errorf("none of the 8 directions took %s away from %s by more than %.0f (stopped at %s): blocked by navigation all around?",
 		walker.name, teamFollowSmokeFormat(anchor), teamFollowSmokeSeparation, teamFollowSmokeFormat(pos))
 }
 
@@ -425,7 +425,7 @@ func teamFollowSmokeFormTeam(leader, member *teamFollowSmokeBot) (uint64, error)
 	}
 	tid := createResp.GetTeam().GetTeamId()
 	if tid == 0 {
-		return 0, fmt.Errorf("create: 建队被受理但视图 team_id=0")
+		return 0, fmt.Errorf("create: team creation accepted but the view has team_id=0")
 	}
 	if err := member.expect(game.ClientPlayerTeamApplyJoinTeamMessageId,
 		&teampb.ApplyJoinTeamRequest{TargetPlayerId: leader.gc.PlayerId}, &teampb.TeamResponse{}, 0); err != nil {
@@ -465,18 +465,18 @@ func teamFollowSmokeClientCheck(cfg *config.Config, leader *teamFollowSmokeBot, 
 			break
 		}
 		if !time.Now().Before(deadline) {
-			return "", "C3-client-visible", fmt.Errorf("真实客户端(账号 %s)没有在 %s 内出现在队长视野里:客户端没启动 / 没登录成功,"+
-				"或登录后没有被带到队长所在的线", teamFollowSmokeAccountB, wait)
+			return "", "C3-client-visible", fmt.Errorf("the real client (account %s) did not appear in the leader's view within %s: the client is not running / did not log in, "+
+				"or was not brought to the leader's channel after login", teamFollowSmokeAccountB, wait)
 		}
 		if _, err := leader.myTeam(); err != nil {
-			return "", "C3-client-visible", fmt.Errorf("等待客户端期间队长连接异常:%w", err)
+			return "", "C3-client-visible", fmt.Errorf("leader connection broke while waiting for the client: %w", err)
 		}
 	}
 	follower := seen.GetEntity()
 	// 队长在 60 之外(视野半径 50),客户端只有被归队瞬移之后才会进入队长视野,所以它出现时的位置就是瞬移落点。
 	arrive := teamFollowSmokeFromVector(seen.GetTransform().GetLocation())
 	if d := teamFollowSmokeDistance(arrive, start); d > teamFollowSmokeArriveTolerance {
-		return "", "C3-regroup", fmt.Errorf("客户端出现在 %s,离队长 %s 有 %.2f(期望 <= %.1f):登录进场后没有被归队瞬移到队长身边",
+		return "", "C3-regroup", fmt.Errorf("client appeared at %s, distance to the leader at %s is %.2f (want <= %.1f): it was not regroup-teleported next to the leader after entering the scene",
 			teamFollowSmokeFormat(arrive), teamFollowSmokeFormat(start), d, teamFollowSmokeArriveTolerance)
 	}
 	zap.L().Info("[team-follow-smoke] C3: real client was regrouped next to the leader",
@@ -504,7 +504,7 @@ func teamFollowSmokeClientCheck(cfg *config.Config, leader *teamFollowSmokeBot, 
 			continue
 		}
 		if walking == 0 || last == nil {
-			return "", "C4-follow", fmt.Errorf("第 %d 段队长走了 %.1f(停在 %s),期间没有收到队员的任何起步广播:客户端没有跟着走",
+			return "", "C4-follow", fmt.Errorf("leg %d: the leader walked %.1f (stopped at %s) without receiving any start-moving broadcast from the follower: the client did not follow",
 				i, moved, teamFollowSmokeFormat(pos))
 		}
 		if valid == 0 {
@@ -512,7 +512,7 @@ func teamFollowSmokeClientCheck(cfg *config.Config, leader *teamFollowSmokeBot, 
 			// 而不是还站在 60 之外的旧位置上(那样它的上报会从远处来)。
 			firstPos := teamFollowSmokeFromVector(first.GetTransform().GetLocation())
 			if d := teamFollowSmokeDistance(firstPos, legStart); d > teamFollowSmokeRegroupReach {
-				return "", "C4-client-snap", fmt.Errorf("队员的第一条移动上报来自 %s,离队长出发点 %s 有 %.2f(期望 <= %.1f):客户端没有落到归队瞬移的位置",
+				return "", "C4-client-snap", fmt.Errorf("the follower's first move report came from %s, distance to the leader's start point %s is %.2f (want <= %.1f): the client did not land at the regroup teleport position",
 					teamFollowSmokeFormat(firstPos), teamFollowSmokeFormat(legStart), d, teamFollowSmokeRegroupReach)
 			}
 		}
@@ -521,13 +521,13 @@ func teamFollowSmokeClientCheck(cfg *config.Config, leader *teamFollowSmokeBot, 
 		if last.GetMoveState() != 0 {
 			// 多等一个窗口再取证:是慢(之后到位了)还是卡住(再也没有上报)。
 			time.Sleep(teamFollowSmokeLegSettle)
-			return "", "C4-follow", fmt.Errorf("第 %d 段队长 %s → %s 停下 %s 后,队员仍在移动(最后一条 move_state=%d,位置 %s,离队长 %.2f)。"+
-				"本段及其后 %s 内队员的全部上报:%s",
+			return "", "C4-follow", fmt.Errorf("leg %d: the leader went %s -> %s and stopped; %s later the follower is still moving (last move_state=%d, position %s, distance to the leader %.2f); "+
+				"all follower reports in this leg and the following %s: %s",
 				i, teamFollowSmokeFormat(legStart), teamFollowSmokeFormat(pos), teamFollowSmokeLegSettle, last.GetMoveState(),
 				teamFollowSmokeFormat(lastPos), gap, teamFollowSmokeLegSettle, leader.followerTrace(legMark, follower))
 		}
 		if gap < teamFollowSmokeGapMin || gap > teamFollowSmokeGapMax {
-			return "", "C4-follow", fmt.Errorf("第 %d 段结束后队员停在 %s,离队长 %s 有 %.2f,期望 %.1f~%.1f(一号槽位在队长身后 3)。本段队员的全部上报:%s",
+			return "", "C4-follow", fmt.Errorf("after leg %d the follower stopped at %s, distance to the leader at %s is %.2f, want %.1f~%.1f (slot 1 is 3 behind the leader); all follower reports in this leg: %s",
 				i, teamFollowSmokeFormat(lastPos), teamFollowSmokeFormat(pos), gap, teamFollowSmokeGapMin, teamFollowSmokeGapMax,
 				leader.followerTrace(legMark, follower))
 		}
@@ -535,7 +535,7 @@ func teamFollowSmokeClientCheck(cfg *config.Config, leader *teamFollowSmokeBot, 
 		// 只对没撞墙、走满全程的段判(撞墙段的实际行进方向不一定是 dir)。
 		along := (lastPos.GetX()-pos.GetX())*dir[0] + (lastPos.GetY()-pos.GetY())*dir[1]
 		if moved >= teamFollowSmokeFullLeg && along > -teamFollowSmokeBehindMin {
-			return "", "C4-follow", fmt.Errorf("第 %d 段结束后队员停在 %s、队长在 %s:沿行进方向队员相对队长 %+.2f,期望 <= -%.1f(应当跟在身后,不能并排或跑到前面)",
+			return "", "C4-follow", fmt.Errorf("after leg %d the follower stopped at %s and the leader at %s: along the walking direction the follower is at %+.2f relative to the leader, want <= -%.1f (must trail behind, not alongside or ahead)",
 				i, teamFollowSmokeFormat(lastPos), teamFollowSmokeFormat(pos), along, teamFollowSmokeBehindMin)
 		}
 		valid++
@@ -545,7 +545,7 @@ func teamFollowSmokeClientCheck(cfg *config.Config, leader *teamFollowSmokeBot, 
 			zap.String("leader", teamFollowSmokeFormat(pos)), zap.String("follower", teamFollowSmokeFormat(lastPos)))
 	}
 	if valid < 2 {
-		return "", "C4-walk", fmt.Errorf("6 段里只有 %d 段走得开(%s),不足以下结论", valid, strings.Join(parts, " "))
+		return "", "C4-walk", fmt.Errorf("only %d of 6 legs could be walked (%s), not enough to conclude", valid, strings.Join(parts, " "))
 	}
 	return strings.Join(parts, " "), "", nil
 }
@@ -645,7 +645,7 @@ func (f *teamFollowSmokeBot) lastEnterScene() *scene.SceneInfoComp {
 func (f *teamFollowSmokeBot) waitSelfActor() (uint64, *component.Location, error) {
 	self, err := f.waitActorCreate(0, f.gc.PlayerId, teamFollowSmokeSelfTimeout)
 	if err != nil {
-		return 0, nil, fmt.Errorf("没有收到自己的 ActorCreate(guid=%d):%w", f.gc.PlayerId, err)
+		return 0, nil, fmt.Errorf("did not receive its own ActorCreate (guid=%d): %w", f.gc.PlayerId, err)
 	}
 	return self.GetEntity(), teamFollowSmokeFromVector(self.GetTransform().GetLocation()), nil
 }
@@ -677,7 +677,7 @@ func (f *teamFollowSmokeBot) waitActorCreate(since int, guid uint64, timeout tim
 			}
 		}
 		if !time.Now().Before(deadline) {
-			return nil, fmt.Errorf("account=%s 等 guid=%d 的 ActorCreate %w(%s)", f.account, guid, errTeamSmokeTimeout, timeout)
+			return nil, fmt.Errorf("account=%s ActorCreate of guid=%d: %w (%s)", f.account, guid, errTeamSmokeTimeout, timeout)
 		}
 		time.Sleep(teamSmokePollInterval)
 	}
@@ -858,7 +858,7 @@ func (f *teamFollowSmokeBot) followerTrace(since int, entity uint64) string {
 		if r.messageId == game.SceneSceneClientPlayerNotifyActorDestroyMessageId {
 			msg := &scene.ActorDestroyS2C{}
 			if proto.Unmarshal(r.body, msg) == nil && msg.GetEntity() == entity {
-				parts = append(parts, "DESTROYED(可见性丢失)")
+				parts = append(parts, "DESTROYED(visibility lost)")
 			}
 			continue
 		}
@@ -872,7 +872,7 @@ func (f *teamFollowSmokeBot) followerTrace(since int, entity uint64) string {
 		}
 	}
 	if len(parts) == 0 {
-		return "(无)"
+		return "(none)"
 	}
 	return strings.Join(parts, " | ")
 }
@@ -894,13 +894,13 @@ func teamFollowSmokeBroadcast(mover, observer *teamFollowSmokeBot, position *com
 		func() *scene.ActorMoveS2C { return &scene.ActorMoveS2C{} },
 		func(m *scene.ActorMoveS2C) bool { return m.GetEntity() == moverEntity && m.GetMoveState() == 1 })
 	if err != nil {
-		return fmt.Errorf("%s 起步后 %s 没有收到 entity=%d、move_state=1 的 ActorMoveS2C:%w(期间收到任意 ActorMoveS2C %d 条)",
+		return fmt.Errorf("after %s started moving, %s received no ActorMoveS2C with entity=%d and move_state=1: %w (received %d ActorMoveS2C of any kind meanwhile)",
 			mover.name, observer.name, moverEntity, err,
 			observer.countSince(since, game.SceneMovementClientPlayerNotifyActorMoveMessageId))
 	}
 	velocity := walking.GetVelocity()
 	if math.Abs(velocity.GetX())+math.Abs(velocity.GetY()) == 0 {
-		return fmt.Errorf("%s 收到 %s 的起步广播,但速度为零(move_state=%d)", observer.name, mover.name, walking.GetMoveState())
+		return fmt.Errorf("%s received the start-moving broadcast of %s, but its velocity is zero (move_state=%d)", observer.name, mover.name, walking.GetMoveState())
 	}
 
 	stopMark := observer.recordMark()
@@ -915,7 +915,7 @@ func teamFollowSmokeBroadcast(mover, observer *teamFollowSmokeBot, position *com
 	if _, err := teamFollowSmokeWait(observer, stopMark, game.SceneMovementClientPlayerNotifyActorMoveMessageId, teamFollowSmokeMoveTimeout,
 		func() *scene.ActorMoveS2C { return &scene.ActorMoveS2C{} },
 		func(m *scene.ActorMoveS2C) bool { return m.GetEntity() == moverEntity && m.GetMoveState() == 0 }); err != nil {
-		return fmt.Errorf("%s 停步后 %s 没有收到 entity=%d、move_state=0 的 ActorMoveS2C:%w", mover.name, observer.name, moverEntity, err)
+		return fmt.Errorf("after %s stopped, %s received no ActorMoveS2C with entity=%d and move_state=0: %w", mover.name, observer.name, moverEntity, err)
 	}
 	return nil
 }

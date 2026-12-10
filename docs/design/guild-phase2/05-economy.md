@@ -323,7 +323,7 @@ scene 白名单(`cpp/libs/services/scene/player/system/player_asset_op.cpp` 的 
 
 ## 5.8 号段 biz_tag `guild_asset_op`
 
-`op_id` 走 data_service 号段(契约 §3.2),同时用作 `AssetOpRequest.correlation_id`。要在 4 处同步登记(`config.go:94-99` 注释要求):
+`op_id` 走 data_service 号段(契约 §3.2),同时用作 `AssetOpRequest.correlation_id`。要在 4 处同步登记(`config.go:94-99` 注释要求):〔2026-12-08 更正:下面四处是 2026-10-30 之前的做法。现在是 `IdSegment.Tags` 三处,见 [player-data-tidb-scaling-plan.md](../player-data-tidb-scaling-plan.md) §6.4「新增一个种类怎么登记」〕
 1. `go/data_service/internal/config/config.go` 的 `DefaultIdSegmentBootstrapTags` 追加 `"guild_asset_op"`;
 2. `go/data_service/internal/store/id_segment_store.go:45` 的同一份清单追加;
 3. `go/data_service/etc/data_service.yaml:119` 的 `BootstrapTags` 追加;
@@ -975,7 +975,56 @@ func (l *GuildLogic) OnAssetFinalized(ctx context.Context, op data.FinalizedOp) 
 ```
 只推给本人。捐献不广播全帮(避免 500 人帮会的推送风暴,其他成员打开界面时自己拉);升级推送给除操作者外的全员(5.26)。推送至多一次,客户端收到只做拉取。B2 `push.go` 的 `changeKindLabel` 追加 `funds_changed`、`level_up`、`delivery_done`。
 
-2026-12-05 补:帮徽买断(`EMBLEM_UNLOCK`,公平商业化 V2 后加的指令种类)是「只推给本人、同步投递里终结的不推」这两条的例外。它到账改的是帮会的徽记,要告诉全帮,而且当场到账那条路也要告诉下单人之外的成员,所以在本函数里单开一个分支(`afterEmblemUnlockFinalized`),不进上面的 switch。为什么、告诉谁,见 [fair-monetization-v2-asset-seams.md](../fair-monetization-v2-asset-seams.md) §1.6。帮战的三种指令(`WAR_REWARD`、`BOUNTY_PAYOUT`、`BOUNTY_ESCROW`)目前仍走 default 分支(打 ERROR、不推),待帮战模块定该推哪一种(同文 §4)。
+2026-12-05 补:帮徽买断(`EMBLEM_UNLOCK`,公平商业化 V2 后加的指令种类)是「只推给本人、同步投递里终结的不推」这两条的例外。它到账改的是帮会的徽记,要告诉全帮,而且当场到账那条路也要告诉下单人之外的成员,所以在本函数里单开一个分支(`afterEmblemUnlockFinalized`),不进上面的 switch。为什么、告诉谁,见 [fair-monetization-v2-asset-seams.md](../fair-monetization-v2-asset-seams.md) §1.6。帮战的三种指令见下面 §5.30.1。
+
+### 5.30.1 后台终结那条路的提示补齐(2026-12-05～07;在 Opus 5.5 上写,建议 12-10 之后用 Fable 5.2 Max 独立复核)
+
+**问题**。资产指令在后台重投循环里终结时,`OnAssetFinalized` 是玩家得知结局的唯一出口(当场终结的,结局在回包里)。逐种查下来有四处缺口:
+
+1. 帮战三种指令(`WAR_REWARD` 战功宝箱 / 灵脉分红 / 战后奖励,`BOUNTY_PAYOUT` 追杀赏金 / 撕单分成 / 到期退本金,`BOUNTY_ESCROW` 发追杀令的托管扣款)全走 default:打 ERROR、不推。后台补到账的银两在客户端一直是旧数(scene 没有余额推送,只有重拉背包才会变),发布人的追杀令停在「扣款确认中」,直到他自己重开帮战窗口。
+2. 帮徽买断后台终结而没扣成时,下单人没有任何提示(fair-monetization-v2-asset-seams.md §1.6)。
+3. 帮战结算(Kafka 消费)当场投递战后奖励时打了「同步投递」标记,终结回调因此不推 —— 可结算时没有任何人拿着回包,当场到账的那几笔谁也不知道。
+4. 帮战当场投递还有三处连带错误:不带租约令牌(`AssetOpRow.AssetOp()` 不带令牌,带 0 投下去,scene 回 RETRY 时改期的令牌 CAS 落空、`ErrLeaseLost`,这一行要干等到插行租约过期);回包状态只要不报错就报「已到账」(被改期、被拒的也提示「已领取」);发追杀令的回包报发单事务里的「扣款确认中」,即使当场已经扣到账或判拒。
+
+**做法(逐种的口径)**:
+
+| 指令种类 | 后台终结(及帮战结算当场终结)推什么、推给谁 | 玩家 RPC 当场终结 | 本人的摘要域 |
+|---|---|---|---|
+| DONATE | `FUNDS_CHANGED`,本人 | 不推(回包) | ECONOMY + GUILD |
+| SHOP | `DELIVERY_DONE`,本人(结局在商店页) | 不推 | ECONOMY + ACTIVITY + GUILD |
+| ACTIVITY_REWARD | `DELIVERY_DONE`,本人(结局在活动页) | 不推 | ACTIVITY |
+| WAR_REWARD、BOUNTY_PAYOUT | 全部到账 `DELIVERY_DONE`;被拒 / 中止 / 放弃 / 只到一部分 `WAR_CREDIT_NOT_DELIVERED`(20);都只给收款人 | 不推(领取回包按 `warOrderStatusOf` 报真实状态) | ACTIVITY |
+| BOUNTY_ESCROW | 扣到账 `WAR_BOUNTY_ACTIVATED`(18);其余(含只扣到一部分)`WAR_BOUNTY_ESCROW_FAILED`(19);只给发布人 | 不推(发单回包回读追杀令) | 无 |
+| EMBLEM_UNLOCK | 到账推全帮 `EMBLEM_CHANGED`;没扣成只给下单人推 `EMBLEM_UNLOCK_NOT_CHARGED`(17) | 到账推全帮 `EMBLEM_CHANGED`,下单人除外(他有回包);没扣成不推 | GUILD(到账时另给全帮;详见 fair-monetization-v2-asset-seams.md §1.6) |
+| 未知 | 不推,打 ERROR | — | 三个域 |
+
+- **帮战入账为什么推 `DELIVERY_DONE`,不推 `WAR_UPDATED`,也不另开一类**:`DELIVERY_DONE` 在客户端的含义正是「我的一笔入账结算了」:重拉背包,商店页 / 活动页拉过的才顺带重拉 —— 帮战入账不出现在这两页(按 kind 过滤),多拉一次无害,不会拉错页面。`WAR_UPDATED` 发给全帮、意思是「帮战局面变了」,客户端只在窗口开着时重拉总览、不重拉背包。另开一类「帮战到账」对客户端要做的事和 `DELIVERY_DONE` 完全一样,只多一份协议。
+- **帮战入账为什么要细分结局(20),兑换与活动奖励不细分**:兑换、活动奖励被拒时,客户端重拉的商店页 / 活动页会列出结局与原因;帮战没有「最近结果」页,只推 `DELIVERY_DONE` 的话玩家重拉背包什么也没多,不知道这笔没到。所以把结局放进推送类型,客户端提示「奖励发放异常,未能全部到账,请联系客服处理。」(与领取回包报异常同一句)。补一个帮战「最近发放结果」页也能解决,但要新协议、新查询、新界面,为一个只在封禁或坏数据时出现的结局不值。
+- **追杀令托管为什么单开两类(18 / 19),只给发布人**:作废的追杀令不在追杀榜上,重拉总览看不出发生了什么,只能靠推送类型说;生效的那一类让客户端同时重拉背包(托管银两已扣走)并提示「已发布」,不必从 `WAR_UPDATED` 的收件人去猜。只给发布人,与发单当场到账时一致:发单接口当场到账时也只回发布人自己,不推本帮、不推目标、不播报;帮众打开帮战窗口时整页重拉,看到的就是生效后的追杀榜;目标由追兵踏入他所在地图时的预警告知。
+- **同步投递标记只给手上拿着回包的玩家 RPC**(`syncDeliverWarOp`:领战功宝箱、领灵脉分红、发追杀令);帮战结算直接调 `deliverWarOpNow`,不打标记,当场终结的也照常推给收款人。
+- **当场投递带插行时的租约令牌**:领取 / 发单用 op_id,结算用 battle_id(都是插行事务里写进行的令牌)。
+- **回包只在这一次真的终结了才报终态**(`warOrderStatusOf`):投递出错或被改期报 PENDING(交给后台,到账另有推送),终态与经济页同一张映射(库内 ABANDONED 对外报 ABORTED)。客户端:PENDING 报「已登记发放 / 正在确认入账」,APPLIED 报「已领取」并重拉背包,其余报发放异常(与推送 20 同一句)并重拉背包(只到一部分时背包确有变化)。
+- **发追杀令的回包回读追杀令**(`postedBountyStatus`),不按这次投递的结果推算:后台循环可能抢先终结了它(这次投递的领取落空、返回「未终结」),推算会报出旧状态,而后台那一路的推送又可能先于回包到达客户端、被旧状态盖掉。回读失败按发单时的状态报(行已提交,最坏由后台终结、推送给发布人)。
+- **托管只扣到一部分时追杀令作废**(`data.applyCounterparty` 的唯一例外),理由见 fair-monetization-v2-asset-seams.md §1.7 第 1 条。
+- **追杀令本金退还改用 `TX_GUILD_BOUNTY_REFUND`,不判获取封禁**,理由见同文 §1.7 第 2 条。
+- **摘要域按拉取结果定**(landing-recovery-sync-digest.md §3.3 表第 8 行):活动页的「最近被拒」扫的是本人整条 `GUILD_CREDIT` 流上最近 4 条被拒行(任意 kind,Go 里再按 kind 过滤),兑换与帮战入账终结都会挪动这个窗口,所以 SHOP 也要加 ACTIVITY(12-05 之前漏了),帮战两种入账只加 ACTIVITY。托管扣款在 `GUILD_DEBIT` 流,经济页按 kind 过滤掉它,追杀令只在帮战总览里,帮战总览不挂摘要,所以没有域。
+- **帮战总览不挂摘要的代价由客户端兜**:窗口关着时收到 `WAR_UPDATED`,客户端只记「总览已过时」(`GuildWarClient.OverviewStale`),下次打开帮战窗口重拉;正有一次在拉时也记,那一次可能读在变动之前。原先打开窗口只在没拉过时才拉,关窗期间来过的变动要等重登。
+
+**水平扩展**。全部跑在终结这一行的那个 guild 副本上:终结是 `status = PENDING` 的 CAS,一行只有一个赢家,推送至多一次;不新增状态、锁或副本间协调。推送走既有的 gate 命令通道,摘要写核心 Redis(每人一个键,异步、有预算)。发追杀令回包多一次按主键读追杀令,随 RPC 本身横向扩展。
+
+**没选的做法**:
+
+- 帮战入账推 `WAR_UPDATED` 给本人:客户端不会因此重拉背包,而且 `WAR_UPDATED` 的收件人约定是全帮,混用之后客户端分不清「局面变了」和「我的钱到了」。
+- 托管结局从「追杀榜上有没有这张」去推断:作废的那张根本不在榜上,玩家看到的只是「什么也没发生」;推断还依赖总览拉取与推送的先后。
+- 托管结局走帮战的预警通道(`GuildWarAlert`):那条通道给的是「有人来追杀你 / 来攻你的旗」这类战场威胁,接收者是目标,语义不同。
+- 结算的当场投递也打同步投递标记、另在结算消费者里自己推:两处出口,以后改口径要改两处;而「终结的提示只有 `OnAssetFinalized` 一个出口」是本模块的约定。
+- 帮战补一个「最近发放结果」页代替 20:见上。
+
+**改动**:`go/guild/internal/logic/economy_logic.go`(`OnAssetFinalized` 分支、`warCreditFinalizedKind`)、`war_logic.go`(`syncDeliverWarOp` / `deliverWarOpNow` / `warOrderStatusOf` / `postedBountyStatus` / `afterBountyEscrowFinalized`、领取与结算的摘要、结算按攻守两方各推一次 `WAR_UPDATED`)、`guild_emblem_logic.go`(17)、`push.go`(摘要域、`changeKindLabel`)、`data/asset_store.go`(托管只扣到一部分)、`data/war_repo.go`(退本金的交易类型);`proto/guild/guild.proto`(17～20)、`proto/common/rollback/transaction_log.proto`(63);C++ `gain_block_service.h`、`asset_op_system.cpp`;客户端 `GuildClient.cs`、`GuildWarClient.cs`、`GuildUiRoot.cs`、`GuildWarWindow.cs`。
+
+**测试**(都没有运行记录,交 Gemini):不连库 `economy_logic_test.go`(`TestOnAssetFinalizedPushKinds` 加帮战两种、`TestOnAssetFinalizedSkipsSyncDelivery` 覆盖每一种、`TestOnAssetFinalizedWarCreditNotDeliveredTellsTheRecipient`、`TestOnAssetFinalizedBountyEscrowTellsOnlyTheIssuer`)、`war_logic_test.go`(`TestDeliverWarOpNowCarriesLeaseTokenAndSyncMarker`、`TestDeliverWarOpNowUndecodableRowStaysPending`、`TestWarOrderStatusOf`)、`sync_digest_test.go`、`guild_emblem_logic_test.go`、`guild_manage_logic_test.go`(`TestChangeKindLabelIsBounded` 到 20);真库 `war_repo_test.go`(`TestPostBountyEscrowFinalizeSettlesTheBounty`,退本金按交易类型断言);C++ `asset_op_system_test.cpp`(`BountyRefundOfOwnEscrowIgnoresCurrencyGainBlock`);客户端 EditMode `GuildUiTests.cs`、`GuildWarClientAndUiTests.cs`。
+
+**Java 版**:同样的口径要在 Java 仓对齐(`PARITY.md` 记 TODO):推送类型 17～20、交易类型 63 与获取封禁豁免、托管只扣到一部分作废、回包状态映射与回读、结算不打同步标记。
 
 ## 5.31 指标(不带 player_id / guild_id)
 
@@ -1332,13 +1381,15 @@ private void MaybeAutoRequest()
 
 ## 5.42 Gemini 验证(串行,工作目录 `E:\work\xuanming-server-mmo`)
 
+> 〔2026-12-08 更正:本节的 `E:\work\xuanming-server-mmo` 指本仓 `luyuan-cpp/xuanming-server-mmo`、`E:\work\mmorpg-client` 指客户端仓 `luhailong-cpp/mmorpg-client`,都是当时的本机检出(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕
+
 0. 加载 buildenv;`git status --short proto data generated go/proto go/shared/generated cpp/generated robot tools/data_table_exporter/state > pre-b5-status.txt`,客户端仓同样存一份。并行会话(trade/team/chat)的未提交生成物在生成前后必须保持不变,有冲突先停下报告。
 1. **前置核对**:逐条运行 §5.2 的核对命令;再运行 §5.10 的断言核对命令并记录命中。
 2. **导表**:`dev.bat gen`(或 `py tools/data_table_exporter/run.py tools/data_table_exporter/exporter_config.yaml`,protoc-gen-go 须在 PATH)。通过标准:`generated/tables/guilddonate.json` 3 行、`guildshop.json` 11 行、`guildlevel.json` 中 id=1 的 `upgrade_cost_funds` 为 20000;`go/shared/generated/table/guildshop_table.go` 存在;`guild_error_tip.proto` 含 `kGuildShopLimit`;运行 `py tools/data_table_exporter/tools/gen_schema_index.py` 后,`data/AGENTS.md` 索引出现两张新表。
 3. **proto-gen**:`cd go; .\build.bat`。通过标准:`rg -n "GuildServiceDonateToGuild|GuildServiceGetGuildDonateOptions" proto/message_id.txt` 各 1 行;`go/proto/guild/guild.pb.go` 含 `GuildShopOrderView` 与 `RecentOrders`;`transaction_log.pb.go` 含 `TX_GUILD_DONATE_REFUND`。记下新消息号,补 MessageLimiter 行后重跑第 2 步。
 4. **C++**:MSBuild Debug x64 `/m:1` 先编 `cpp/generated/table/table.vcxproj`,再编 scene 与 `currency_test`;运行 `currency_test.exe --gtest_filter=AssetOp*:CurrencyTest*` 全绿;`Select-String cpp/nodes/scene/handler/grpc/scene_node_service.cpp -Pattern AcquireCreatePermitBlocking` 必须命中(S4 E13;2026-10-16 更正:今后改为 `-Pattern AcquireAllocationPermitAsync` 必须命中,见 grpc-muduo-transport.md §15.14 第 3 步);启动一个 scene,确认没有缺表的 `LOG_FATAL`。Linux:`build_linux.sh` 只编 table 目标。
 5. **data_service 与 gameday**:`cd go/data_service; go test ./internal/config/... ./internal/store/... -count=1`;`cd go/shared; go test ./gameday/... -count=1`。
-6. **开发库重建**:`SELECT @@global.binlog_format` 必须为 `ROW`(否则停下报告,RC 事务依赖它);停 guild;root 执行 `DROP DATABASE mmorpg_guild;` 与 S1 §3 的两句;data_service `-migrate`;启动 guild。通过标准:`SHOW CREATE TABLE mmorpg_guild.guild_asset_op` 含 `lease_token`、`last_reason`、`KEY idx_guild_asset_op_3 (player_id,stream,status,seq)`;全局库 `SELECT biz_tag FROM id_segment WHERE biz_tag='guild_asset_op'` 返回 1 行;guild 日志无表校验 panic,并出现 `guild.asset_op_reconcile`、`guild.asset_op_cleanup` 启动日志。
+6. **开发库重建**:`SELECT @@global.binlog_format` 必须为 `ROW`(否则停下报告,RC 事务依赖它);停 guild;root 执行 `DROP DATABASE mmorpg_guild;` 与 S1 §3 的两句;data_service `-migrate`;启动 guild。通过标准:`SHOW CREATE TABLE mmorpg_guild.guild_asset_op` 含 `lease_token`、`last_reason`、`KEY idx_guild_asset_op_3 (player_id,stream,status,seq)`;全局库 `SELECT biz_tag FROM id_segment WHERE biz_tag='guild_asset_op'` 返回 1 行〔2026-12-08 更正:表已删,这一项改为看 `IdSegment.Tags` 清单〕;guild 日志无表校验 panic,并出现 `guild.asset_op_reconcile`、`guild.asset_op_cleanup` 启动日志。
 7. **Go**(**2026-09-21 订正:B5b 的 Go 验证以 92-handoff.md §12 为准**;下面的正则已随 B5b 落码改过 —— 原文的 `ClaimDue` 选不中 ListDue / Claim / Resolve 的 5 个真库用例):`cd go/guild; go vet ./...; go test ./... -count=1`(DSN 用例应为 SKIP);`go build ./cmd/assetopfix`;设 `$env:GUILD_TEST_MYSQL_DSN`(本地 dev 账号,不写进文件)后运行 `go test ./internal/data -run "Reserve|Finalize|TooMany|ListDue|Claim|UpgradeGuild|Accelerate|Cleanup|Recent|Resolve" -count=1 -v`,以及 `go test -tags integration ./internal/logic -run EconomyFlow -count=1 -v`。字面量守卫:`rg -n "\b2700[0-8]\b" go/guild/internal --glob "!*_test.go"` 为 0 行;`rg -n "status\s*=\s*[0-5]\b" go/guild/internal/data` 为 0 行。
 8. **robot**:`cd robot; go build ./...`;若报 inconsistent vendoring,停下报告,不要擅自 `go mod vendor`(S4 E6)。第 6 步之后首次运行帮会冒烟(`guild_smoke.yaml`,`economy: true`)→ 日志出现 `GUILD_SMOKE_OK` 与 `GUILD_ECONOMY_SMOKE_OK mode=full`;立即再跑一次 → `mode=degraded`。
 9. **客户端**:在客户端仓运行 `tools/gen_proto.ps1`、`tools/gen_messageids.ps1`、`client_compile_check.ps1`;EditMode:`Unity.exe -batchmode -projectPath E:\work\mmorpg-client -runTests -testPlatform EditMode -testFilter "GuildClientTests|GuildWindowTests" -testResults <scratchpad>\guild-b5-editmode.xml`(不带 `-quit`),结果全绿;编辑器被占用时,按"离线编译验证"备忘改走 Roslyn。

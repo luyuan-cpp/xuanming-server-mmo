@@ -103,11 +103,11 @@ func q(value string) string { return "`" + value + "`" }
 func OptionsFromEnv(adminDSN string, authority string, protectedSchemas ...string) (Options, error) {
 	physical, err := hex.DecodeString(os.Getenv("MMORPG_SQL_FIXTURE_PHYSICAL_AUTHORITY_SHA256"))
 	if err != nil || len(physical) != 32 {
-		return Options{}, errors.New("缺少fixture物理authority原件摘要")
+		return Options{}, errors.New("fixture physical authority digest missing")
 	}
 	qualification, err := hex.DecodeString(os.Getenv("MMORPG_SQL_FIXTURE_LOCK_QUALIFICATION_SHA256"))
 	if err != nil || len(qualification) != 32 {
-		return Options{}, errors.New("缺少fixture真实锁资格原件摘要")
+		return Options{}, errors.New("fixture real lock qualification digest missing")
 	}
 	var primitive pb.SqlWriterBootGrant_LockPrimitive
 	switch os.Getenv("MMORPG_SQL_FIXTURE_LOCK_PRIMITIVE") {
@@ -116,7 +116,7 @@ func OptionsFromEnv(adminDSN string, authority string, protectedSchemas ...strin
 	case "LOCK_TOUCH":
 		primitive = pb.SqlWriterBootGrant_LOCK_TOUCH
 	default:
-		return Options{}, errors.New("fixture必须明确已核锁原语")
+		return Options{}, errors.New("fixture must specify a verified lock primitive")
 	}
 	schemas := []string{authority}
 	seen := map[string]bool{authority: true}
@@ -135,35 +135,35 @@ func OptionsFromEnv(adminDSN string, authority string, protectedSchemas ...strin
 func New(ctx context.Context, t testing.TB, opts Options) (result *Fixture, resultErr error) {
 	t.Helper()
 	if !identifier(opts.AuthoritySchema) || len(opts.PhysicalAuthoritySHA256) != 32 || len(opts.LockQualificationSHA256) != 32 || (opts.LockPrimitive != pb.SqlWriterBootGrant_SELECT_ONLY && opts.LockPrimitive != pb.SqlWriterBootGrant_LOCK_TOUCH) {
-		return nil, errors.New("SQL fixture缺少准确owner/schema/物理目标或已核最小权限原件")
+		return nil, errors.New("SQL fixture missing exact owner/schema/physical target or verified least-privilege evidence")
 	}
 	schemaNames := append([]string(nil), opts.ProtectedSchemas...)
 	sort.Strings(schemaNames)
 	containsAuthority := false
 	for i, name := range schemaNames {
 		if !identifier(name) || i > 0 && schemaNames[i-1] == name {
-			return nil, errors.New("SQL fixture schema清单无效")
+			return nil, errors.New("SQL fixture schema list invalid")
 		}
 		containsAuthority = containsAuthority || name == opts.AuthoritySchema
 	}
 	if !containsAuthority {
-		return nil, errors.New("SQL fixture受保护清单必须含authority schema")
+		return nil, errors.New("SQL fixture protected schema list must include the authority schema")
 	}
 	if opts.PrepareAuthority == nil {
 		opts.PrepareAuthority = authoritysql.PrepareCatalogSchema
 	}
 	base, err := mysql.ParseDSN(opts.AdminDSN)
 	if err != nil {
-		return nil, errors.New("SQL fixture DSN无效")
+		return nil, errors.New("SQL fixture DSN invalid")
 	}
 	host, port, err := net.SplitHostPort(base.Addr)
 	if err != nil || base.Net != "tcp" {
-		return nil, errors.New("SQL fixture必须数值loopback TCP")
+		return nil, errors.New("SQL fixture must use a numeric loopback TCP address")
 	}
 	ip := net.ParseIP(host)
 	number, err := strconv.Atoi(port)
 	if err != nil || ip == nil || !ip.IsLoopback() || number < 1 || number > 65535 {
-		return nil, errors.New("SQL fixture拒绝非本任务loopback端点")
+		return nil, errors.New("SQL fixture refuses endpoints other than this task's loopback")
 	}
 	base.DBName = "mysql"
 	backend, err := fixtureBackend(ctx, base, opts.AllowMySQL)
@@ -204,10 +204,10 @@ func New(ctx context.Context, t testing.TB, opts Options) (result *Fixture, resu
 		receiptDir = os.Getenv("MMORPG_SQL_FIXTURE_RECEIPT_DIR")
 	}
 	if !filepath.IsAbs(receiptDir) {
-		return nil, errors.New("SQL fixture缺少runner保留的私有原件目录")
+		return nil, errors.New("SQL fixture missing the private receipt directory reserved by the runner")
 	}
 	if err := authoritysql.CheckPrivateControlDirectory(receiptDir); err != nil {
-		return nil, errors.New("SQL fixture原件目录不是已有私有目录")
+		return nil, errors.New("SQL fixture receipt directory is not an existing private directory")
 	}
 	f.receiptPath = filepath.Join(receiptDir, "sql-fixture-"+hex.EncodeToString(owner)+".owner")
 	if err = authoritysql.WritePrivateControlFile(f.receiptPath, append(append([]byte(nil), owner...), opts.PhysicalAuthoritySHA256...)); err != nil {
@@ -218,7 +218,7 @@ func New(ctx context.Context, t testing.TB, opts Options) (result *Fixture, resu
 	found := false
 	for i, name := range schemas {
 		if !identifier(name) || i > 0 && name == schemas[i-1] {
-			return nil, errors.New("SQL fixture schema清单无效")
+			return nil, errors.New("SQL fixture schema list invalid")
 		}
 		if name == opts.AuthoritySchema {
 			found = true
@@ -228,7 +228,7 @@ func New(ctx context.Context, t testing.TB, opts Options) (result *Fixture, resu
 			return nil, err
 		}
 		if count != 0 {
-			return nil, errors.New("SQL fixture拒绝接管已有schema")
+			return nil, errors.New("SQL fixture refuses to take over an existing schema")
 		}
 		if _, err = schema.ExecContext(ctx, "CREATE DATABASE "+q(name)); err != nil {
 			return nil, err
@@ -243,7 +243,7 @@ func New(ctx context.Context, t testing.TB, opts Options) (result *Fixture, resu
 		f.created = append(f.created, name)
 	}
 	if !found {
-		return nil, errors.New("SQL fixture受保护清单必须含authority schema")
+		return nil, errors.New("SQL fixture protected schema list must include the authority schema")
 	}
 	generation := opts.Generation
 	if generation == "" {
@@ -326,7 +326,7 @@ func New(ctx context.Context, t testing.TB, opts Options) (result *Fixture, resu
 		}
 		rows, err := result.RowsAffected()
 		if err != nil || rows != 1 {
-			return nil, errors.New("fixture写入自有schema主体原件未确认")
+			return nil, errors.New("fixture owned-schema principal record update not confirmed")
 		}
 	}
 	for _, name := range schemas {
@@ -356,7 +356,7 @@ func New(ctx context.Context, t testing.TB, opts Options) (result *Fixture, resu
 func (f *Fixture) CatalogFor(schema string) (*authoritysql.Catalog, error) {
 	catalog, ok := f.catalogs[schema]
 	if !ok {
-		return nil, errors.New("SQL fixture拒绝非自有schema闸门")
+		return nil, errors.New("SQL fixture refuses the gate of a schema it does not own")
 	}
 	return catalog, nil
 }
@@ -365,7 +365,7 @@ func (f *Fixture) CatalogFor(schema string) (*authoritysql.Catalog, error) {
 func (f *Fixture) PermissionFor(schema string) (authoritysql.Permission, error) {
 	writer, ok := f.writers[schema]
 	if !ok {
-		return authoritysql.Permission{}, errors.New("SQL fixture拒绝非自有schema写资格")
+		return authoritysql.Permission{}, errors.New("SQL fixture refuses writer permission for a schema it does not own")
 	}
 	return authoritysql.Writer(writer), nil
 }
@@ -402,7 +402,7 @@ func fixtureBackend(ctx context.Context, base *mysql.Config, allowMySQL bool) (a
 func (f *Fixture) Open(ctx context.Context, schema string, maxOpen int) (*sql.DB, error) {
 	permission, err := f.PermissionFor(schema)
 	if err != nil {
-		return nil, errors.New("SQL fixture拒绝非自有schema")
+		return nil, errors.New("SQL fixture refuses a schema it does not own")
 	}
 	db, err := authoritysql.Open(ctx, f.DSN(schema), schema, f.backend, maxOpen, permission)
 	if err != nil {
@@ -422,7 +422,7 @@ func (f *Fixture) OpenSchema(ctx context.Context, schema string) (*sql.DB, error
 		}
 	}
 	if !allowed {
-		return nil, errors.New("fixture拒绝非自有schema准备池")
+		return nil, errors.New("fixture refuses a schema preparation pool for a schema it does not own")
 	}
 	config := f.admin.Clone()
 	config.DBName = schema
@@ -440,11 +440,11 @@ func (f *Fixture) GrantProtoTables(ctx context.Context, schema string, models []
 	seen := make(map[string]bool)
 	for _, model := range models {
 		if model == nil {
-			return errors.New("fixture proto表原型为空")
+			return errors.New("fixture proto table prototype is nil")
 		}
 		name, ok := proto.GetExtension(model.ProtoReflect().Descriptor().Options(), dbopts.E_OptionTableName).(string)
 		if !ok || !identifier(name) {
-			return errors.New("fixture proto未声明合法固定表名")
+			return errors.New("fixture proto does not declare a valid fixed table name")
 		}
 		if seen[name] {
 			continue
@@ -464,18 +464,18 @@ func (f *Fixture) GrantTables(ctx context.Context, schema string, tables ...stri
 		}
 	}
 	if !allowed {
-		return errors.New("SQL fixture拒绝非自有schema授权")
+		return errors.New("SQL fixture refuses grants on a schema it does not own")
 	}
 	for _, table := range tables {
 		if !identifier(table) {
-			return errors.New("SQL fixture业务表名无效")
+			return errors.New("SQL fixture business table name invalid")
 		}
 		if table == "__sql_fixture_owner" {
-			return errors.New("SQL fixture禁止normal修改归属原件")
+			return errors.New("SQL fixture forbids the normal principal from modifying the ownership record")
 		}
 		switch table {
 		case "route_meta", "writer_registry", "writer_slot", "writer_lifecycle_receipt", "sql_writer_drain_run", "sql_writer_freeze_ticket", "sql_writer_maintenance_receipt":
-			return errors.New("SQL fixture禁止normal写authority元数据")
+			return errors.New("SQL fixture forbids the normal principal from writing authority metadata")
 		}
 		if _, err := f.Schema.ExecContext(ctx, "GRANT SELECT,INSERT,UPDATE,DELETE ON "+q(schema)+"."+q(table)+" TO '"+f.user+"'@'%'"); err != nil {
 			return err
@@ -558,7 +558,7 @@ func (f *Fixture) Close() {
 // 生产schema入口仍执行fresh-prestart门禁；本方法不构造或授予任何在线writer权限。
 func (f *Fixture) PrepareOwnedSchema(ctx context.Context, schema string, prepare func(context.Context, *sql.DB) error) error {
 	if prepare == nil {
-		return errors.New("fixture缺少明确schema准备操作")
+		return errors.New("fixture missing an explicit schema prepare function")
 	}
 	db, err := f.OpenSchema(ctx, schema)
 	if err != nil {
@@ -569,7 +569,7 @@ func (f *Fixture) PrepareOwnedSchema(ctx context.Context, schema string, prepare
 		return err
 	}
 	if !bytes.Equal(owner, f.owner) || !bytes.Equal(physical, f.physical) || string(principal) != f.user+"@%" {
-		return errors.New("fixture schema持久归属漂移，拒绝准备")
+		return errors.New("fixture schema persistent ownership drifted, refusing to prepare")
 	}
 	return prepare(ctx, db)
 }
@@ -725,7 +725,7 @@ func (f *Fixture) Freeze(ctx context.Context) (*pb.SqlWriterMaintenanceReceipt, 
 		if f.maintenance.frozen != nil {
 			return proto.Clone(f.maintenance.frozen).(*pb.SqlWriterMaintenanceReceipt), nil
 		}
-		return nil, errors.New("fixture维护已有未完成尝试，保留现场")
+		return nil, errors.New("fixture maintenance already has an unfinished attempt, keeping state as is")
 	}
 	meta, err := f.Catalog.CurrentMeta(ctx)
 	if err != nil {
@@ -865,7 +865,7 @@ func (f *Fixture) PrepareRelease(ctx context.Context) ([]byte, *pb.SqlWriterMain
 func (f *Fixture) prepareRelease(ctx context.Context) ([]byte, *pb.SqlWriterMaintenanceReceipt, error) {
 	m := f.maintenance
 	if m == nil || m.frozen == nil || m.reopened {
-		return nil, nil, errors.New("fixture缺少本轮正式冻结")
+		return nil, nil, errors.New("fixture missing the formal freeze for this round")
 	}
 	if m.releaseInput != nil {
 		return bytes.Clone(m.ticketID), proto.Clone(m.releaseInput).(*pb.SqlWriterMaintenanceReceipt), nil
@@ -917,7 +917,7 @@ func (f *Fixture) ReopenAfterRelease(ctx context.Context) error {
 func (f *Fixture) reopenAfterRelease(ctx context.Context) error {
 	m := f.maintenance
 	if m == nil || m.releaseInput == nil {
-		return errors.New("fixture释放请求未准备")
+		return errors.New("fixture release request not prepared")
 	}
 	if m.reopened {
 		return nil
@@ -927,7 +927,7 @@ func (f *Fixture) reopenAfterRelease(ctx context.Context) error {
 		return err
 	}
 	if released.Kind != pb.SqlWriterMaintenanceReceipt_RELEASE || released.RunPhase != pb.SqlWriterDrainRun_SQL_RELEASED || !bytes.Equal(released.RequestDigest, m.releaseInput.RequestDigest) {
-		return errors.New("fixture释放尚未确定提交")
+		return errors.New("fixture release not yet confirmed committed")
 	}
 	m.released = released
 	m.latest = released
@@ -983,7 +983,7 @@ func (f *Fixture) OperatorDSN(schema string) (string, error) {
 		owned = owned || name == schema
 	}
 	if !owned {
-		return "", errors.New("fixture拒绝非自有维护schema")
+		return "", errors.New("fixture refuses maintenance on a schema it does not own")
 	}
 	config := f.admin.Clone()
 	config.DBName = schema

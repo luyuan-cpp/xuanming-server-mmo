@@ -5,6 +5,11 @@
 > 权威上位设计：[ranked-play-v2-overhaul.md](../ranked-play-v2-overhaul.md) · [season-pvp-lunjian-v1-repaired.md](../season-pvp-lunjian-v1-repaired.md)  
 > 服务端与客户端非 UI 状态：**C++/Go 权威服、Java 独立服、`mmorpg-client` 非 UI 网络/模型/单测已全部落码并通过编译与单测；本交接单只含 UGUI 表现层补全与新控件，不要求改动任何服务端或协议文件。**
 
+> 〔2026-12-08 更正：本单按当时的分工把客户端 UGUI 编码交给了 Codex。现行 AGENTS §10.1 规定 Codex 只作图、不写代码，客户端编码归 Claude，编译与测试归 Gemini，所以第五节的启动 Prompt 作废，不要再发给 Codex；要新图时另按 AGENTS §10.4 写纯作图交接单。
+> 2026-12-08 只读核对客户端仓 `luhailong-cpp/mmorpg-client`：任务 A–D 与任务 E 第 1 条（安全区与胶囊避让）都已落地，UI 文案已改走本地化表，落地记录见 PROGRESS 2026-11-25「终版道家 Q 版 UI 资源与 UGUI 全量接入」。任务 E 第 2 条（宝宝技能分组头与被动技能只读、主动技能「法力不足 / 被封 / 受控」的禁用原因、多预告目标短字角标）没有落地记录，战斗技能键上也没找到禁用原因的判断，仍待做：由 Claude 在客户端仓补做并逐项核实，编译与单测交 Gemini。本单其余内容保留作历史记录。〕
+
+> 〔2026-12-09：任务 E 第 2 条三项已由 Claude 落码（服务端 + 客户端），未编译、未运行，待 Gemini 跑 [battle-skill-cast-verdict.md](../../design/battle-skill-cast-verdict.md) §6.2。禁用原因改由服务端按提交校验同一条判定链算出、逐技能回填给本人（`BattleActorState.skill_block_reasons`），客户端只展示，不再自判；被动 / 条件追击走本人可见的 `runtime_skills` 只读展示；宝宝面板改为一张带「主动攻击 / 障碍 / 辅助 / 被动 · 条件触发」分组头的列表；预告目标头顶显示「重劈·回春」这类短字，护卫单位显示「护卫」。设计与取舍见上述设计文档，进度见 PROGRESS 2026-12-09 同名条目。〕
+
 ---
 
 ## 一、交接范围与严禁触碰红线
@@ -177,10 +182,12 @@
 
 ## 五、可直接复制给 Codex 的启动 Prompt
 
+> 〔2026-12-08 作废：Codex 不写代码，见文首更正。下面的 Prompt 只作历史记录，不要再发给 Codex。〕
+
 ```text
-请阅读仓库权威设计文档：
-1. d:/luyuan/xuanming-server-mmo-cpp/docs/planning/ranked-play-v2-overhaul.md
-2. d:/luyuan/xuanming-server-mmo-cpp/docs/planning/ui-handoff/ranked-play-v2-ui-handoff.md
+请阅读仓库 luyuan-cpp/xuanming-server-mmo 的权威设计文档：
+1. docs/planning/ranked-play-v2-overhaul.md
+2. docs/planning/ui-handoff/ranked-play-v2-ui-handoff.md
 
 服务端（C++/Go 与 Java）以及 mmorpg-client 的非 UI 层（Proto、MessageIds 479/480、DirectRoutingBattleTransport、RpcGuard、BattleClient 投降与战意渐盛属性/事件、RankedModels 五段门槛/6胜锋芒/出战宠提醒、RankedClient）已经全部实现并通过测试。
 

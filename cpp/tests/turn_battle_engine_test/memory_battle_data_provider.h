@@ -128,6 +128,26 @@ public:
         return ids;
     }
 
+    std::vector<uint32_t> GetCloneEligibleSkillIds(uint32_t activeSeasonId,
+                                                   uint32_t requiredPoolMask) const override {
+        std::vector<uint32_t> ids;
+        if (requiredPoolMask == 0u) {
+            return ids;
+        }
+        for (const auto& [skillId, row] : skillRows) {
+            if (row.battle_model() != 1u || row.ability_kind() != 1u || (row.caster_mask() & 1u) == 0u ||
+                row.max_battle_uses() > 0u || row.health_cost_mode() > 0u ||
+                (row.clone_pool_mask() & requiredPoolMask) != requiredPoolMask) {
+                continue;
+            }
+            if (row.season_id() != 0u && (activeSeasonId == 0u || row.season_id() != activeSeasonId)) {
+                continue;
+            }
+            ids.push_back(skillId);
+        }
+        return ids;
+    }
+
     const BuffTable* FindBuff(uint32_t buffTableId) const override {
         const auto it = buffRows.find(buffTableId);
         return it == buffRows.end() ? nullptr : &it->second;

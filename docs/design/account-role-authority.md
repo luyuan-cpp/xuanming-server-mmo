@@ -107,7 +107,7 @@ trade普通交易、寄售、拍卖、撮合和人民币合同的所有新增参
 
 人民币角色寄售先提交本地`rmb_freezing`，再调用目录Begin，逐个原holder UUID发送完整正文HMAC Seal，目录Confirm实际SQL证明后才登记商城。登记意图先持久为`rmb_registering`，未知HTTP结果重复原register消歧后才能取消退还，避免迟到上架空托管。购买绑定商城可信原buyerAccount、十进制字符串buyerOwnerRevision及完整交付意图摘要；角色过户固定持久tx_id，未知结果只能重试该tx。取消早于Begin时目录先写永久CANCELLED墓碑，后到Begin只重放终局。取消有未排空holder仍保持锁，不用TTL解冻。好友记录随角色保留。
 
-非角色人民币托管、官方SKU与普通合同均使用角色首锁：新合同／首次buyer绑定先赢则目录冻结拒绝，目录冻结先赢则资产提交拒绝。官方SKU原买家角色在首次受理前已换主且尚无资产op时，提交持久`official_refund`再回商城；人民币交付同理提交`rmb_refund`，不能向当前新账号发放。官方零新增资产的退款决定可不阻止后续出售，但真实pending／manual资产op仍阻止；商城掌管原款退款状态，这不等于已经退款。已发或结局未知的资产指令不能按该例外放行。
+非角色人民币托管、官方SKU与普通合同均使用角色首锁：新合同／首次buyer绑定先赢则目录冻结拒绝，目录冻结先赢则资产提交拒绝。官方SKU原买家角色在首次受理前已换主且尚无资产op时，提交持久`official_refund`再回商城；人民币交付同理提交`rmb_refund`，不能向当前新账号发放。官方零新增资产的退款决定可不阻止后续出售，但真实pending／manual资产op仍阻止；商城掌管原款退款状态，这不等于已经退款。已发或结局未知的资产指令不能按该例外放行。2026-12-07 起 `official_refund` 记 CANCELLED=7 终局，不阻止后续出售靠的是挂起全集本来就只查未终局合同，不再是按状态 8 判的例外（[jubaozhai-market.md](jubaozhai-market.md) §15.7.4）。
 
 目录Begin、Remove与受控Import在同一P行锁下，除原生admission、默认离帮检查外，锁读未终局trade合同、trade/guild pending或manual outbox、mail pending或manual outbox、guild owed及历练ACTIVE参与原件。库名由显式`RoleTradeTradeSchema/RoleTradeGuildSchema/RoleTradeMailSchema`给定，禁止从DSN猜。交易合同超过单角色256条或任一schema／表／查询不可用均拒绝，不能截断全集后宣称无挂起合同。仅自己的CHARACTER `rmb_freezing`原账号／修订例外，不允许借另一listing或资产合同绕过。
 
@@ -125,9 +125,9 @@ trade普通交易、寄售、拍卖、撮合和人民币合同的所有新增参
 
 data_service 的 `AccountDirectory.RoleTradeTradeSchema`、`RoleTradeGuildSchema`、`RoleTradeMailSchema`、`RoleTradeMatchSchema` 必须显式指定同一实际 TiDB 事务域内的权威 schema，不从 DSN、当前默认库或玩家区号猜测。启动装配先检查实际强读会话，再对所有守卫所需表列执行只读零行查询；不替其他服务建表。任一 schema、表、列或查询不可用则撤掉挂起守卫配置，Begin、Remove 与受控 Import 继续拒绝，不能沿用旧的不完整装配。目录普通读取不因此停用。
 
-这三个归属变更入口均在同一 `account_role` 首锁内核挂起全集。trade/guild outbox 只允许 APPLIED=2、REJECTED=3、ABORTED=4、ABANDONED=6；其中 6 是各域已确认 scene 未见过该 seq 的终态，不能与 APPLIED_PARTIAL=5 混同。mail outbox 只允许 APPLIED=2、REJECTED=3、ABANDONED=5，MANUAL=4 仍阻塞。未识别状态、0 和 NULL 均阻塞；guild owed 任一行以及 launch_role 非精确 TERMINAL=2 也阻塞。commerce 合同保留仅 CANCELLED=7／SETTLED=11 完成的更严格规则；官方零新增资产的 `official_refund` 例外必须同时为 status=8，本次 CHARACTER 自身 `rmb_freezing` 例外必须同时为 status=3，未知状态不能借 stage 字符串绕过。真实 pending／manual outbox 不受上述合同例外豁免。
+这三个归属变更入口均在同一 `account_role` 首锁内核挂起全集。trade/guild outbox 只允许 APPLIED=2、REJECTED=3、ABORTED=4、ABANDONED=6；其中 6 是各域已确认 scene 未见过该 seq 的终态，不能与 APPLIED_PARTIAL=5 混同。mail outbox 只允许 APPLIED=2、REJECTED=3、ABANDONED=5，MANUAL=4 仍阻塞。未识别状态、0 和 NULL 均阻塞；guild owed 任一行以及 launch_role 非精确 TERMINAL=2 也阻塞。commerce 合同保留仅 CANCELLED=7／SETTLED=11 完成的更严格规则；本次 CHARACTER 自身 `rmb_freezing` 例外必须同时为 status=3，未知状态不能借 stage 字符串绕过。（官方零新增资产的 `official_refund` 原先也是一条例外，必须同时为 status=8；2026-12-07 起它记 CANCELLED=7 终局，本来就在完成集合里，这条例外已删，见 [jubaozhai-market.md](jubaozhai-market.md) §15.7.4。）真实 pending／manual outbox 不受上述合同例外豁免。
 
-2026-12-04 增加第三条合同例外（数据覆写审计 r2 第 5 轮，未编译）：**绑定在前任主人身份上的官方合同（kind 1）不算现任主人的挂起**。判据是合同记了原买家身份，而目录现状的账号或 `owner_revision` 已经不是它；原身份缺失、目录修订号比合同记的更小都不算例外（`owner_revision` 只增不减，更小只能是数据坏了）。理由：合同推进在发任何腿之前先核原身份，核不过只转人工，这张合同永远不会再向这个角色发腿；不设例外的话，前任主人留下的一张官方合同（转人工后没有任何动作可结案）会让现任主人的角色永远不能出售、过户、删除。真还在途的资产指令仍由 `trade_asset_op` 那一条挡住，不受这条例外豁免。同一次修改里，等退款的 `official_refund` 合同改成引擎不推进的停靠态，不再因为换主、删角被转人工。完整分析见 [jubaozhai-market.md](jubaozhai-market.md) §15.7.2。
+2026-12-04 增加第三条合同例外（数据覆写审计 r2 第 5 轮，未编译）：**绑定在前任主人身份上的官方合同（kind 1）不算现任主人的挂起**。判据是合同记了原买家身份，而目录现状的账号或 `owner_revision` 已经不是它；原身份缺失、目录修订号比合同记的更小都不算例外（`owner_revision` 只增不减，更小只能是数据坏了）。理由：合同推进在发任何腿之前先核原身份，核不过只转人工，这张合同永远不会再向这个角色发腿；不设例外的话，前任主人留下的一张官方合同（转人工后没有任何动作可结案）会让现任主人的角色永远不能出售、过户、删除。真还在途的资产指令仍由 `trade_asset_op` 那一条挡住，不受这条例外豁免。同一次修改里，等退款的 `official_refund` 合同改成引擎不推进的停靠态，不再因为换主、删角被转人工。完整分析见 [jubaozhai-market.md](jubaozhai-market.md) §15.7.2。2026-12-07 更正：停靠态永远不结束，每张每小时白写一次，改成 CANCELLED=7 终局；状态 8 那条例外随之删掉，合同例外只剩两条（本 listing 的 `rmb_freezing` 与本条），付款修订仍能把它拉回收敛，见 [jubaozhai-market.md](jubaozhai-market.md) §15.7.4。
 
 Match 使用显式 `RoleTradeMatchSchema` 下的 `match_authority_ticket` 原件。state=1／2／3 即使票据墙钟过期仍阻止冻结、删除和导入，只有 Match 自己提交 state=4 后才释放；本域不取消、不改票、不按 TTL 猜终局。先 Cancel 后迟到 Join 的 state=0 占位，仅在 ticket、request_id 均为空且 formation_id=0 时允许；占位可以已记录原账号身份，但这不等于已有有效票。state=0 带原票、请求或 formation，未知状态和 NULL 均拒绝。新匹配参与者也先持同一 P，故票先赢则冻结拒绝，冻结先赢则新参与者拒绝，避免冻结后旧 Cancel 又被归属围栏拒绝而形成死结。
 
@@ -176,3 +176,88 @@ Java 版按自己的 SQL owner 与最终存盘模型实现。旧 OPEN 只有准�
 ```bash
 grpcurl -H "x-admin-token: $TOKEN" -d '{"player_ids":[1001],"operator":"张三","reason":"工单 123","dry_run":true}' $LOGIN loginpb.LoginAdmin/RemovePlayersFromAccounts
 ```
+
+## scene 入场登记本地原件的回收与关闭栅栏(2026-12-07,数据覆写审计 r2 第 5 轮 fresh-eyes-save,未编译,待 Gemini 验证)
+
+scene 的 `RoleAdmissionSystem` 给每个玩家留一份本地原件:登记身份、关闭水位、存盘下限、交易封存。SQL 的 `account_role_admission` 每 (玩家, 实例) 一行。本节修四个问题。改动只在 Close 这一条路径和 scene 的 Tick 上,Register、Begin、AckDrain 和判死都不变。
+
+**问题**
+
+1. **本地原件只增不减。** `roles` 表留着进过本进程的每一个玩家,直到进程退出;`Tick` 每 0.5 秒把整表走一遍。常驻进程的内存和 Tick 耗时跟着"历史上进过多少人"涨,不跟在线人数走,加减副本分摊不掉。
+2. **登记结局未知时收敛不了。** 三次 Register 都没拿到回包时,本地原件已经是新世代 G,而 SQL 其实只有到 G-1 的行,或者根本没有行。原来的 Close 只能关 SQL 已有的世代(`through > highest_generation` 回冲突,缺行回缺失)。scene 于是每秒重发一次,直到这名玩家再进这个实例或进程重启。
+3. **旧世代开着不关。** 同一情形下 SQL 里的旧世代可能还开着:实体已经走了,Close(G) 却一直被拒。开着的登记会挡删角(`requireClosedAdmissions`)和受控导入。交易 Begin 还会把本实例拍成持有者,之后只能等 Seal 加 ACK,或者判死。
+4. **封存排空之后不关新候选。** 旧世代被交易封存并 ACK 排空、新世代的 Register 却没成功时,原来的 `if (role.seal) return;` 不再补 Close。本地原件永远留着;新世代如果其实落了 SQL,也一直开着。
+
+**方案**
+
+- **关闭栅栏。** `CloseRoleAdmissionsRequest` 加 `identity = 8`,带要关的这一代的原件(scene 本地最后一次登记)。SQL 没有这一代(缺行,或 `through > highest_generation`)时,用原件把登记行推到这一代并同时关闭:
+  - `highest_generation = closed_through = through`;
+  - `identity_proto` 换成原件,`request_digest` 记这份原件登记时的请求摘要;
+  - 存盘下限取较大的一个,`close_digest` 记本次 Close。
+
+  迟到落地的同代登记被 Register 的 `generation <= closed_through` 挡住,更旧的被 `generation < highest_generation` 挡住。旧世代还开着就一起关。scene 只在三件事都满足后才发 Close:本进程这名玩家的实体没了、存盘全部落定、没有待入场条目。一个进程 UUID 又只有本进程一个写者,所以这一行上没有别的实体还挂着。
+- **原件校验。** 带原件时,它必须和请求的 player、instance、revision、through 逐字段一致,而且不超过 1024 字节,否则回 `ErrInvalid`。原件改派同一进程 UUID 的节点或 zone 时回冲突;旧世代还开着时,修订也必须相同。不带原件的 Close 行为不变,只能关 SQL 已有的世代。
+- **持有者守卫。** 本实例是当前 listing 还没排空的持有者时,Close 一律回冲突。持有者的登记只能由 `AckRoleTradeDrain` 或判死关。
+  - 不拦会怎样:Close 先把登记关了,scene 把原件当终态回收;之后 trade 的 Seal 到了找不到原件,回 false,交易卡在 FREEZING / CANCEL_PENDING。
+  - 拦住之后:scene 留着原件每秒重试;Seal 到了走排空 ACK,排空之后再用栅栏关新候选。
+  - 持有者行用 `FOR UPDATE` 锁读。TiDB 的普通读取看的是事务开始时的快照,可能看不到并发 Begin 刚插入的持有者。持有者行只在角色行锁下插入或改排空,锁读拿到的是当前值。
+- **scene 回收。** `CloseOrAck` 去掉 `if (role.seal) return;`,封存排空之后,本地新候选照样发 Close。`Tick` 走完 `CloseOrAck` 后用 `IsSettled` 判断这份原件是否已经没事可做,三个条件同时满足才算:
+  - 没有在途的登记、栅栏、撤销、控制 RPC 或回调;
+  - 封存(如果有)已经排空;
+  - `closedThrough >= identity.generation`。
+
+  满足条件的玩家等整轮遍历结束、按当前状态再核一次之后才删。遍历中途删除,同步回调会改到已经删掉的元素。
+- **锁序。** Close 的锁序是角色行 → 登记行 → 持有者行,与 Begin 拍快照的顺序一致。Register、Close、AckDrain、Begin 和判死都先拿同一把角色行锁,所以同一玩家的这些事务不会交错。
+
+**为什么回收是安全的**
+
+- **迟到的 Seal。** 回收之后,Seal 找不到原件回 false,trade 把它当 PermissionDenied 处理,重读收据后重试。
+  - 能回收,说明 SQL 已经关到当前世代;而本实例是未排空的持有者时,Close 会被拒。
+  - 所以本实例只有两种情况:Begin 时登记已关、不是持有者,trade 不会向它发 Seal;或者已经由 ACK 记成排空,trade 重读收据看到排空就停发。
+  - 进程已经没了的实例,照旧走判死(`fenceDeadTradeHolders`)或运维的 `cmd/admission_recover`。
+- **存盘下限不丢。** 回收之后玩家再进来,新原件的存盘下限从 0 算起。Close 和 ACK 带 0/0 只表示这次没有新的激活实体存盘;SQL 里的下限只抬不降(`saveFloorAfter`),Begin 从全部登记行(包括已关的)取历史最大值。新世代来自进程内单调的 `nextGeneration`,不会复用。
+- **栅栏不用抬交易下限。** 交易进行中,能过守卫的栅栏只有两种:本实例在 Begin 时就不是持有者,或者已经 ACK 排空。scene 在 Register 成功之前不激活实体,结局未知的世代没有存盘。所以栅栏带来的下限,不会高于 Begin 已经拍下或 ACK 已经记下的值。
+- **回收之后的读接口。** `Allows`、`ConfirmedIdentity`、`IsSealed`、`HasAdmissionInFlight`、`IsTradeFreezeSaving` 查不到原件时一律回否。回收的前提是实体已经不在、没有待入场条目、没有未落定的存盘,这时回否就是正确答案。
+
+**否决的做法**
+
+- **按 TTL 或空闲时长回收。** 时间不是证据:在途的回包、迟到的 Seal、没落定的存盘都可能还在。这也违反了「不按 TTL 假装关闭」。
+- **让 Close 顺手把持有者记成排空。** Close 不带封存原件,也证明不了封存之后的冻结存盘已经落地,会把没排空的实例记成已排空。
+- **回收前重放 Register 消歧。** 同代重放会在 SQL 里打开这一代,还得再关一次;交易锁在的时候 Register 本身就被拒,收敛不了。栅栏一步写成已关,路径最短。
+- **Tick 只跳过已结清的原件、不删除。** 内存照样只增不减。
+
+**改动文件**
+
+- `proto/data_service/data_service.proto`:`CloseRoleAdmissionsRequest.identity = 8`。这是内部协议,客户端不可见,不用同步客户端。
+- `go/data_service/internal/store/account_role_admission_store.go`:`CloseAdmissions` 加持有者守卫和关闭栅栏,新增 `closingIdentityMatches`、`writeClosingFence`、`undrainedTradeHolder`。
+- `go/data_service/internal/store/account_role_admission_tidb_test.go`:`TestTiDBRoleAdmissionFixedHolderCancelAndLateGenerations` 里未排空持有者的 Close 改为期望冲突;新增 `TestTiDBRoleAdmissionCloseFencesUnlandedGeneration`、`TestTiDBRoleAdmissionFenceAfterDrainedHolderDuringTrade`。
+- `cpp/libs/services/scene/player/system/role_admission_system.cpp` 和 `.h`:新增 `IsSettled` 与 Tick 回收;`CloseOrAck` 带原件,封存排空后照样关新候选。
+- `cpp/tests/cross_zone_test/role_admission_test.cpp`:新增 `ClosedRoleIsForgottenAfterCloseConfirms`、`UnconfirmedRegistrationIsClosedWithItsOriginal`、`DrainedSealStillClosesTheUnconfirmedNewerCandidate`。
+
+**交给 Gemini**
+
+1. 生成协议:`pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`。
+2. 编译 scene 节点和 `cross_zone_test`,跑 `--gtest_filter=RoleAdmissionTest.*`。
+3. 在 `go/data_service` 下设好 `ACCOUNT_DIRECTORY_TEST_DSN` 和 `ACCOUNT_DIRECTORY_REQUIRE_TIDB=1`,跑 `go test ./internal/store/ -run 'TestTiDBRoleAdmission|TestTiDBRoleTrade'`。缺 DSN 算失败,Skip 不算通过。
+
+**Java 版(TODO)**:Java 版按自己的 SQL owner 模型实现,在 `PARITY.md` 登记。要另行确认它的入场登记有没有同样的两个问题:本地原件只增不减,以及登记结局未知时只能一直重发 Close。有的话,按本节的关闭栅栏和持有者守卫对齐。
+
+## scene 同节点重新登记在栅栏阶段被拒:取代更早世代的持有(2026-12-07,数据覆写审计 r2 第 5 轮 fresh-eyes-load,未编译,待 Gemini 验证)
+
+完整的问题、分析、取舍与测试见 [scene-enter-chain-residuals.md](scene-enter-chain-residuals.md) §16,这里只记与本文入场登记相关的结论。
+
+- **问题。** 本节点已有该玩家的实体(世代 N1),又来一次入场铸出 N2。Register 成功(`confirmedIdentity = N2`)而栅栏 CAS 阶段被拒(截止、尝试满 3 次、
+  被关闭或封存)时,原来只撤销候选、旧实体原样留着。这时 SQL 的最高世代已是 N2,`ConfirmedIdentity` 不再认 N1;撤销脚本还会把旧实体缓存的
+  栅栏原件 H1 轮换成撤销态,旧实体之后的交接标记与释放标记一律写不出。人还在、存盘照常,但走不了、下线写不出凭证,直到玩家自己重进。
+- **做法。** 本地原件加只增不减的水位 `supersededThrough`:栅栏阶段被拒、且 SQL 确认的正是这次被拒的世代(没有封存在途)时抬到 N2,
+  `Allows` 要求世代高于它;本节点更早世代的实体按新退出原因 `admission_superseded` 退出(先推进场失败再踢,退出链强制存盘、按 A1′ 判释放标记);
+  在途的更早载入建不出实体,待入场条目由 Tick 排空。
+- **Register 阶段被拒不取代。** 结局未知时 N2 可能没落,旧实体仍是本节点唯一已授权的持有者;N2 若其实落了,要 SQL 原件的操作按「不是最高世代」
+  fail closed,下一次成功入场自愈。
+- **与上一节原件回收的关系。** 回收要求关到当前世代(`closedThrough ≥ identity.generation ≥ supersededThrough`),这时 `Allows` 已由关闭水位挡住,
+  水位随原件一起丢掉没有影响。Register、Close、AckDrain、Begin 与判死都不变。
+- **改动文件。** `cpp/libs/services/scene/player/system/role_admission_system.{h,cpp}`(水位、`RetireSupersededHolders`、`Dependencies::retireSuperseded`)、
+  `player_lifecycle.{h,cpp}`(`RetireSupersededHolder`、`DrainInadmissiblePendingEntry`)、`player_exit_intent.h` 与 `exit_release_mark.h`
+  (`kAdmissionSuperseded`)、`cpp/tests/cross_zone_test/role_admission_test.cpp` 与 `cross_zone_test.cpp`。不改协议、不改 Go。
+- **交给 Gemini。** 编译 scene 节点和 `cross_zone_test`,跑 `--gtest_filter=RoleAdmissionTest.*:ExitReleaseDecision.*:ExitPersistCause.*`,再跑全量。
+- **Java 版(TODO)**:核对 Java 版有没有「同节点重进分两段登记、第二段被拒后旧实体资格失效」;有的话照此对齐,没有则在 `PARITY.md` 记不适用。

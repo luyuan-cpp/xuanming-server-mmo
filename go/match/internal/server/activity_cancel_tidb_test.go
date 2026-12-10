@@ -26,7 +26,7 @@ import (
 func TestTiDBActivityCancellationRPCSignsOriginalReceiptAndBlocksLateStart(t *testing.T) {
 	addr := os.Getenv("MATCH_IT_TIDB")
 	if addr == "" {
-		if os.Getenv("MATCH_REQUIRE_TIDB") == "1" {
+		if os.Getenv("MATCH_IT_REQUIRE_TIDB") == "1" {
 			t.Fatal("缺少MATCH_IT_TIDB")
 		}
 		t.Skip("未配置独占match取消TiDB")

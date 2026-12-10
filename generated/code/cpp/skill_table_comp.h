@@ -238,6 +238,10 @@ struct SkillBan_pool_categoryComp {
     uint32_t value;
 };
 
+struct SkillClone_pool_maskComp {
+    uint32_t value;
+};
+
 struct SkillSkill_typeComp {
     std::span<const uint32_t> values;
 };
@@ -426,6 +430,9 @@ inline SkillExclusive_groupComp MakeSkillExclusive_groupComp(const SkillTable& r
 }
 inline SkillBan_pool_categoryComp MakeSkillBan_pool_categoryComp(const SkillTable& row) {
     return { row.ban_pool_category() };
+}
+inline SkillClone_pool_maskComp MakeSkillClone_pool_maskComp(const SkillTable& row) {
+    return { row.clone_pool_mask() };
 }
 inline SkillSkill_typeComp MakeSkillSkill_typeComp(const SkillTable& row) {
     const auto& rf = row.skill_type();

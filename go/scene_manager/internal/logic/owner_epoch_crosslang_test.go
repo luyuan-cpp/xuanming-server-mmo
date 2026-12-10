@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/alicebob/miniredis/v2"
 	"github.com/stretchr/testify/assert"
@@ -27,15 +28,19 @@ import (
 // GO-2 的安全性建立在三段跑在同一个 Redis 上的原子 Lua 之间的先后关系上,它们分属两种语言:
 //
 //   - scene_manager 的回滚 luaRollbackPlayerPlacement(本包 owner_epoch.go,直接引用包内常量);
-//   - 目标 scene 载入时的 A2′ kLuaInheritClear(C++ exit_release_mark.h);
-//   - 源 scene 的原子取证 kLuaJudgeTravelOutcome(C++ player_lifecycle.h 的 travel_outcome)。
+//   - 目标 scene 的入场登记 kRegisterFenceLua(登记时删继承标记)与载入时的 A2′ 确认 kConfirmFenceLua(只读,只回 0 / -1,
+//     C++ handoff_sql_barrier.h;2026-12-07 删掉别名 kLuaInheritClear,见 cross-zone-scene-travel.md
+//     「2026-12-07 A2′ 结果码收口与 M7 退役」);
+//   - 源 scene 的原子取证 kJudgeOutcomeLua(C++ handoff_sql_barrier.h;2026-12-08 删掉 player_lifecycle.h 里的别名
+//     kLuaJudgeTravelOutcome,原件已被别人取代时改为不写、只回读数)。本文件的副本仍叫 cppLuaJudgeTravelOutcome。
 //
 // C++ 那两段没有 Go 侧的生成物,这里**逐字复制**,在 miniredis 上与 Go 的回滚 / 铸造 Lua 一起跑:
 // 锁住「A2′ 与回滚互斥」「取证只删本族标记并读得到回执」这两条跨语言契约。
-// **修改须两边同步**:改了 C++ 的任何一段,必须同步改这里的副本(TestSourceJudgeScriptAndInheritClearCopiesMatchCpp
+// **修改须两边同步**:改了 C++ 的任何一段,必须同步改这里的副本(TestHandoffFenceScriptCopiesMatchCpp
 // 在仓库完整时会逐字比对并报出漂移;只拷了 go/ 的构建环境里找不到 C++ 源码则跳过比对)。
-// kLuaJudgeTravelOutcome 的副本去掉了首行 "#!lua":miniredis 内置的 gopher-lua 不认 shebang(真 Redis ≥ 7 由它
-// 让脚本在只读副本 / MISCONF 下整体被拒,那一条性质只能靠 runbook 实跑验证)。
+// C++ 的交接脚本都不带 "#!lua"(共享前导 kFenceLuaHelpers),副本与 C++ 逐字相同。只读副本 / MISCONF / OOM 下取证
+// 中止、什么也不写,靠的是撤资格那一处无条件写(C++ player_lifecycle.h 的 travel_outcome 段);miniredis 模拟不了
+// 这些状态,那一条性质只能靠 runbook H1c 实跑验证。
 // ---------------------------------------------------------------------------
 
 // C++ 单一 helper + 具名脚本的逐字金样；读取器只接受这些固定原始字面量。
@@ -108,7 +113,7 @@ local function marker(s,e)
     return owner==e and uint(time)
 end
 `
-const cppLuaInheritClear = cppHandoffFenceHelpers + `
+const cppLuaConfirmFence = cppHandoffFenceHelpers + `
 if #ARGV~=2 or not types3() then return redis.error_reply('HANDOFF confirm shape') end
 local expected=fence(ARGV[2])
 local raw=prior()
@@ -151,9 +156,9 @@ if not held or not published or not next or raw==nil or not sameholder(held,publ
     or not sameholder(held,next) or held.k~='H' or next.k~='R'
     or (published.k~='F' and ARGV[2]~=ARGV[1]) or (published.k=='F' and published.t==held.t)
     or next.t==held.t or next.t==published.t then return redis.error_reply('HANDOFF outcome record') end
-if raw~=ARGV[1] and raw~=ARGV[2] and raw~=ARGV[3] then return redis.error_reply('HANDOFF outcome superseded') end
 local owner=redis.call('GET',KEYS[1])
 if not uint(owner) then return redis.error_reply('HANDOFF outcome owner') end
+if raw~=ARGV[1] and raw~=ARGV[2] and raw~=ARGV[3] then return {owner,redis.call('GET',location)} end
 local mark=redis.call('GET',KEYS[3])
 if mark then
     local e,t=string.match(mark,'^(%d+):(%d+)$')
@@ -290,7 +295,7 @@ func cppFenceRaw(t *testing.T, source, name string) string {
 	require.GreaterOrEqual(t, end, 0, name)
 	return source[start : start+end]
 }
-func TestSourceJudgeScriptAndInheritClearCopiesMatchCpp(t *testing.T) {
+func TestHandoffFenceScriptCopiesMatchCpp(t *testing.T) {
 	data, err := os.ReadFile(filepath.Join(crossLangRepoRoot, "cpp/libs/services/scene/player/system/handoff_sql_barrier.h"))
 	if errors.Is(err, fs.ErrNotExist) {
 		t.Skip("仅Go源码包无C++源；行为金样仍执行")
@@ -300,7 +305,7 @@ func TestSourceJudgeScriptAndInheritClearCopiesMatchCpp(t *testing.T) {
 	prefix := cppFenceRaw(t, source, "kFenceLuaHelpers")
 	require.Equal(t, cppHandoffFenceHelpers, prefix)
 	require.Equal(t, cppLuaCancelRegistration, prefix+cppFenceRaw(t, source, "kCancelRegistrationLua"))
-	require.Equal(t, cppLuaInheritClear, prefix+cppFenceRaw(t, source, "kConfirmFenceLua"), "kConfirmFenceLua")
+	require.Equal(t, cppLuaConfirmFence, prefix+cppFenceRaw(t, source, "kConfirmFenceLua"), "kConfirmFenceLua")
 	require.Equal(t, cppLuaRegisterFence, prefix+cppFenceRaw(t, source, "kRegisterFenceLua"), "kRegisterFenceLua")
 	require.Equal(t, cppLuaJudgeTravelOutcome, prefix+cppFenceRaw(t, source, "kJudgeOutcomeLua"), "kJudgeOutcomeLua")
 	require.Equal(t, cppLuaRevokeFence, prefix+cppFenceRaw(t, source, "kRevokeFenceLua"), "kRevokeFenceLua")
@@ -310,9 +315,9 @@ func TestSourceJudgeScriptAndInheritClearCopiesMatchCpp(t *testing.T) {
 	require.Equal(t, cppLuaResumeFence, prefix+cppFenceRaw(t, source, "kResumeFenceLua"), "kResumeFenceLua")
 }
 
-// 令牌互斥(§12.8 第六节):目标节点 B 载入时的 A2′ 与 scene_manager 的凭标记回滚是同一 Redis 上的两段原子 Lua,
-// 只能先后执行,两种先后都不会出现双持有。
-func TestRollbackAndInheritClearAreMutuallyExclusive(t *testing.T) {
+// 令牌互斥(§12.8 第六节):目标节点 B 的入场登记(登记时删继承标记)与 scene_manager 的凭标记回滚是同一 Redis 上的
+// 两段原子 Lua,只能先后执行,两种先后都不会出现双持有;A2′ 确认只读,在登记之后核对登记的原 H 仍是现任。
+func TestMarkedRollbackAndRegistrationAreMutuallyExclusive(t *testing.T) {
 	log := NewEnterSceneLogic(context.Background(), &svc.ServiceContext{}).Logger
 
 	// setup 摆出「源节点 10 持有 epoch 1、已写标记 1:…;凭它铸出 2,落点是节点 20(目标 B)」,返回落点与回滚计划。
@@ -335,8 +340,8 @@ func TestRollbackAndInheritClearAreMutuallyExclusive(t *testing.T) {
 		require.Equal(t, "3:1757000000000", plan.forwardMarker)
 		return sc, mr, placed, plan
 	}
-	// inheritClear 以 N 执行一次 C++ 的 A2′,返回它的结果码。
-	inheritClear := func(t *testing.T, sc *svc.ServiceContext, playerID uint64, n uint64) string {
+	// registerAndConfirm 以 N 依次执行 C++ 的入场登记与 A2′ 确认:登记没回 1 就返回登记的结果码,否则返回确认的结果码(0 / -1)。
+	registerAndConfirm := func(t *testing.T, sc *svc.ServiceContext, playerID uint64, n uint64) string {
 		t.Helper()
 		owner := strconv.FormatUint(n, 10)
 		fenceKey := fmt.Sprintf("player:{%d}:handoff_fence", playerID)
@@ -348,17 +353,17 @@ func TestRollbackAndInheritClearAreMutuallyExclusive(t *testing.T) {
 		if fmt.Sprint(result) != "1" {
 			return fmt.Sprint(result)
 		}
-		result, err = playerRedisEval(sc, cppLuaInheritClear, keys, owner, held)
+		result, err = playerRedisEval(sc, cppLuaConfirmFence, keys, owner, held)
 		require.NoError(t, err)
 		return fmt.Sprint(result)
 	}
 
-	t.Run("inherit_clear_first_consumes_the_token", func(t *testing.T) {
+	t.Run("registration_first_consumes_the_token", func(t *testing.T) {
 		const playerID = uint64(6381)
 		sc, mr, placed, plan := setup(t, playerID)
 
-		// B 载入(N = 2):owner_epoch 核对通过,删掉代际 1 的标记(比 N 旧,结果码 1)。
-		assert.Equal(t, "0", inheritClear(t, sc, playerID, 2))
+		// B 载入(N = 2):登记核对 owner_epoch 通过、删掉代际 1 的标记,A2′ 确认回 0。
+		assert.Equal(t, "0", registerAndConfirm(t, sc, playerID, 2))
 		assert.False(t, mr.Exists(ownerepoch.HandoffKey(playerID)))
 
 		markerGoneBefore := enterSceneRollbackCount(t, rollbackOutcomeMarkerGone)
@@ -372,7 +377,7 @@ func TestRollbackAndInheritClearAreMutuallyExclusive(t *testing.T) {
 		assert.False(t, mr.Exists(ownerepoch.HandoffKey(playerID)), "marker_gone 不写转写标记")
 	})
 
-	t.Run("rollback_first_makes_inherit_clear_refuse", func(t *testing.T) {
+	t.Run("rollback_first_makes_registration_refuse", func(t *testing.T) {
 		const playerID = uint64(6382)
 		sc, mr, placed, plan := setup(t, playerID)
 
@@ -380,14 +385,14 @@ func TestRollbackAndInheritClearAreMutuallyExclusive(t *testing.T) {
 		require.True(t, restored)
 		require.Equal(t, uint64(3), echo)
 
-		// 迟到投递的路由让 B 载入(N = 2):owner_epoch 已是 3,A2′ 回 -1,B 拒建实体、认领不了 2。
-		assert.Equal(t, "-1", inheritClear(t, sc, playerID, 2))
+		// 迟到投递的路由让 B 载入(N = 2):owner_epoch 已是 3,登记回 -1,B 拒建实体、认领不了 2。
+		assert.Equal(t, "-1", registerAndConfirm(t, sc, playerID, 2))
 		forwarded, _ := playerRedisGet(sc, ownerepoch.HandoffKey(playerID))
 		assert.Equal(t, plan.forwardMarker, forwarded, "核对不过一个标记都不删:转写标记留给源端取证 / 改派")
 		assert.Equal(t, "3", ownerEpochRaw(t, sc, playerID))
 
-		// 源端之后按回滚后的 epoch 重载(同落点重连,N = 3)时,A2′ 删掉转写标记(代际恰是 N,结果码 2)。
-		assert.Equal(t, "0", inheritClear(t, sc, playerID, 3))
+		// 源端之后按回滚后的 epoch 重载(同落点重连,N = 3)时,登记删掉转写标记(代际恰是 N),A2′ 确认回 0。
+		assert.Equal(t, "0", registerAndConfirm(t, sc, playerID, 3))
 		assert.False(t, mr.Exists(ownerepoch.HandoffKey(playerID)))
 	})
 }
@@ -587,6 +592,33 @@ func TestSourceJudgeScriptDeletesOnlyItsOwnLineageAndSeesReceipt(t *testing.T) {
 		locRaw, ok := reply[1].(string)
 		require.True(t, ok, "location 必须是字符串,实际 %T", reply[1])
 		assert.Equal(t, oldRaw, locRaw, "location 原样:指回源节点,没有回执")
+	})
+
+	// 目标节点已登记(原件已被别人取代)而源端漏收了应答:取证不撤别人的资格、不删任何标记,只回同形读数;
+	// C++ 按 owner_epoch 已前进判为已放行(cross-zone-scene-travel.md「2026-12-08 取证脚本:原件已被取代只回读数」)。
+	t.Run("superseded_holder_returns_readings_without_any_write", func(t *testing.T) {
+		const playerID = uint64(6400)
+		fenceKey := fmt.Sprintf("player:{%d}:handoff_fence", playerID)
+		held := "5|source|1|" + strings.Repeat("a", 32) + "|H|" + strings.Repeat("b", 32)
+		published := strings.Replace(held, "|H|"+strings.Repeat("b", 32), "|F|"+strings.Repeat("c", 32), 1)
+		revoked := strings.Replace(held, "|H|"+strings.Repeat("b", 32), "|R|"+strings.Repeat("d", 32), 1)
+		targetHolder := "6|target|1|" + strings.Repeat("e", 32) + "|H|" + strings.Repeat("f", 32)
+		require.NoError(t, setPlayerKeyForTest(sc, ownerepoch.OwnerEpochKey(playerID), "6"))
+		require.NoError(t, setPlayerKeyForTest(sc, getPlayerLocationKey(playerID), "target-location"))
+		require.NoError(t, setPlayerKeyForTest(sc, ownerepoch.HandoffKey(playerID), "5:"+savedAt))
+		mr.HSet(fenceKey, "handoff_fence", targetHolder)
+		before := mr.Dump()
+
+		result, err := playerRedisEval(sc, cppLuaJudgeTravelOutcome,
+			[]string{ownerepoch.OwnerEpochKey(playerID), fenceKey, ownerepoch.HandoffKey(playerID), getPlayerLocationKey(playerID)},
+			held, published, revoked, savedAt)
+		require.NoError(t, err, "被取代是正常结局,不是 ERROR")
+		reply, ok := result.([]any)
+		require.True(t, ok, "应答必须是数组,实际 %T", result)
+		require.Len(t, reply, 2, "与撤资格成功同形:owner_epoch、location")
+		assert.Equal(t, "6", reply[0], "owner_epoch 已前进:C++ 判为已放行一族")
+		assert.Equal(t, "target-location", reply[1])
+		assert.Equal(t, before, mr.Dump(), "别人的资格、本族标记与其余键一个字节都不动")
 	})
 }
 
@@ -823,7 +855,8 @@ func TestLateMarkWritesFromReplacedConnectionNeverOpenHandoffGate(t *testing.T) 
 		require.True(t, verdict.committed)
 	})
 
-	// A1′、A2′ 放弃补写、改派、改派踢线前补写都走同一段 kReleaseMarkLua,只消费各自缓存的原 H;这里以 A1′ 为代表。
+	// A1′、改派、改派踢线前补写都走同一段 kReleaseMarkLua,只消费各自缓存的原 H;这里以 A1′ 为代表
+	// (A2′ 放弃补写 2026-12-07 随 M7 退役,见 cross-zone-scene-travel.md「2026-12-07 A2′ 结果码收口与 M7 退役」)。
 	t.Run("lc2_release_lands_after_same_node_reload", func(t *testing.T) {
 		const id = uint64(63996)
 		sc, mr, keys := setup(t, id)
@@ -833,7 +866,7 @@ func TestLateMarkWritesFromReplacedConnectionNeverOpenHandoffGate(t *testing.T) 
 		// ① 退出存盘落地,A1′("5:1000")滞留在旧连接里,实体随即销毁。
 		// ② 玩家 30s 内短重连回同一节点:不铸新 epoch,新连接上登记 N=2(原子清继承标记)并确认。
 		require.Equal(t, "1", fmt.Sprint(eval(t, sc, cppLuaRegisterFence, keys[:3], "5", reloaded, held)))
-		require.Equal(t, "0", fmt.Sprint(eval(t, sc, cppLuaInheritClear, keys[:3], "5", reloaded)))
+		require.Equal(t, "0", fmt.Sprint(eval(t, sc, cppLuaConfirmFence, keys[:3], "5", reloaded)))
 		// ③ 旧 A1′ 此刻才执行:-2 = 原 H 已被新登记轮换,未写,不改任何字节。
 		before := mr.Dump()
 		require.Equal(t, "-2", fmt.Sprint(eval(t, sc, cppLuaReleaseFence, keys[:3], "5", "5:1000", "300", held, released)))
@@ -858,7 +891,7 @@ func TestLateMarkWritesFromReplacedConnectionNeverOpenHandoffGate(t *testing.T) 
 		// ② 玩家短重连回同一节点:新连接上登记 N=2 并确认。
 		reloaded := makeFence("2", "7", "H", "8")
 		require.Equal(t, "1", fmt.Sprint(eval(t, sc, cppLuaRegisterFence, keys[:3], "5", reloaded, observed)))
-		require.Equal(t, "0", fmt.Sprint(eval(t, sc, cppLuaInheritClear, keys[:3], "5", reloaded)))
+		require.Equal(t, "0", fmt.Sprint(eval(t, sc, cppLuaConfirmFence, keys[:3], "5", reloaded)))
 		// ③ 迟到的凭证帧此刻才执行:原件已被轮换,-2,不改任何字节。
 		before := mr.Dump()
 		require.Equal(t, "-2", fmt.Sprint(eval(t, sc, cppLuaCredentialFence, keys[:3], "5", "5:2000", "300",
@@ -898,4 +931,54 @@ func TestPendingRollbackReceiptPrefixMatchesCpp(t *testing.T) {
 	}
 	require.NoError(t, err)
 	require.Contains(t, string(data), `kPendingRollbackReceiptPrefix = "`+ownerepoch.PendingRollbackReceiptPrefix+`";`)
+}
+
+// 存档观察代次由 C++ scene 在认领被拒时写(player_ownership::kRecordStoreObservedOwnerEpochLua),scene_manager 铸造时读
+// (storeObservedOwnerEpoch,docs/design/player-save-direct-commit.md §9 第 8 条第三款)。取 C++ 原文在 miniredis 上跑:
+// 只升不降,先比位数再逐字节比大小,坏的旧值直接盖掉,坏的入参报错、什么都不写;写下的值 scene_manager 读得回来。
+func TestStoreObservedOwnerEpochScriptKeepsTheMax(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join(crossLangRepoRoot, "cpp/libs/services/scene/player/comp/player_ownership_comp.h"))
+	if errors.Is(err, fs.ErrNotExist) {
+		t.Skip("仅Go源码包无C++源")
+	}
+	require.NoError(t, err)
+	script := cppFenceRaw(t, string(data), "kRecordStoreObservedOwnerEpochLua")
+	require.Contains(t, string(data), `kOwnerEpochStoreObservedTtlSec = "604800";`)
+
+	sc, mr := newTestSvcCtxWithWorldScenes(t)
+	const playerID = uint64(6931)
+	key := ownerepoch.StoreObservedKey(playerID)
+	record := func(epoch string) (any, error) {
+		return playerRedisEval(sc, script, []string{key}, epoch, "604800")
+	}
+	requireRecorded := func(epoch string, want int64, stored string) {
+		t.Helper()
+		got, err := record(epoch)
+		require.NoError(t, err, epoch)
+		require.Equal(t, want, got, epoch)
+		raw, err := mr.Get(key)
+		require.NoError(t, err)
+		require.Equal(t, stored, raw, epoch)
+	}
+
+	requireRecorded("100", 1, "100")
+	require.Equal(t, 7*24*time.Hour, mr.TTL(key), "EX 7 天")
+	requireRecorded("99", 0, "100")
+	requireRecorded("100", 0, "100")
+	requireRecorded("101", 1, "101")
+	requireRecorded("1000", 1, "1000")
+	requireRecorded("18446744073709551615", 1, "18446744073709551615")
+	for _, bad := range []string{"18446744073709551616", "0", "007", "-1", "", "12a", "1e3"} {
+		_, err := record(bad)
+		require.ErrorContains(t, err, "OWNER_EPOCH_STORE_OBSERVED bad epoch", bad)
+	}
+	raw, err := mr.Get(key)
+	require.NoError(t, err)
+	require.Equal(t, "18446744073709551615", raw, "坏的入参什么都没写")
+
+	require.NoError(t, mr.Set(key, "garbage"))
+	requireRecorded("5", 1, "5")
+	got, err := storeObservedOwnerEpoch(sc, playerID)
+	require.NoError(t, err)
+	require.Equal(t, uint64(5), got)
 }

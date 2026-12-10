@@ -418,15 +418,15 @@ func (b *chatSmokeBot) pullHistory(channel chat.ChatChannelType, peerPlayerId ui
 		return nil, chatSmokeEnvelopeRejection(messageId, envelopeTip)
 	}
 	if tip := response.GetErrorMessage().GetId(); tip != 0 {
-		return nil, fmt.Errorf("chat 拒绝 PullChatHistory channel=%s peer=%d: tip=%d", channel, peerPlayerId, tip)
+		return nil, fmt.Errorf("chat rejected PullChatHistory channel=%s peer=%d: tip=%d", channel, peerPlayerId, tip)
 	}
 	return response.GetMessages(), nil
 }
 
 // chatSmokeEnvelopeRejection 把 gate / 路由服级拒绝(MessageContent.error_message 非空、body 为空)报成 error。
 func chatSmokeEnvelopeRejection(messageId, tip uint32) error {
-	return fmt.Errorf("gate/路由服信封拒绝 message_id=%d tip=%d(请求未到达 chat 业务逻辑:"+
-		"tip=%d 多为路由服无 chat 实例或上游 gRPC 错误,其它常见为 gate 限流 / 超长)",
+	return fmt.Errorf("rejected by the gate/router envelope message_id=%d tip=%d (the request never reached the chat business logic: "+
+		"tip=%d usually means the router has no chat instance or got an upstream gRPC error; other common causes are gate rate limiting / oversized requests)",
 		messageId, tip, tipChatServiceUnavailable)
 }
 

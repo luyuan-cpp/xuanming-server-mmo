@@ -202,9 +202,9 @@ func runDrainMigration(ctx context.Context, svcCtx *svc.ServiceContext, zoneID u
 			}
 			if migrateWorldChannel(ctx, svcCtx, zoneID, c.ConfId, c.SceneId, c.OldNode, c.NewNode, c.Reason) {
 				migrated++
-				metrics.ObserveRebalanceMigration(zoneID, string(c.Reason), "migrated")
+				metrics.ObserveRebalanceMigration(zoneID, string(c.Reason), metrics.RebalanceMigrationMigrated)
 			} else {
-				metrics.ObserveRebalanceMigration(zoneID, string(c.Reason), "failed")
+				metrics.ObserveRebalanceMigration(zoneID, string(c.Reason), metrics.RebalanceMigrationFailed)
 			}
 		}
 		logx.Infof("[Drain] zone=%d node=%s: planned=%d migrated=%d", zoneID, nodeID, len(plan), migrated)

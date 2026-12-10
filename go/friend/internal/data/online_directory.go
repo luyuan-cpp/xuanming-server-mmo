@@ -19,7 +19,7 @@ import (
 )
 
 // ErrInvalidDirectoryInput 只表示客户端参数不合法，其他错误均为依赖故障。
-var ErrInvalidDirectoryInput = errors.New("在线目录参数不合法")
+var ErrInvalidDirectoryInput = errors.New("online directory input is invalid")
 
 const (
 	directoryScanCount  = 64
@@ -92,7 +92,7 @@ func (d OnlineDirectory) List(ctx context.Context, caller uint64, cursor string,
 		return nil, err
 	}
 	if d.Redis == nil || d.DataService == nil {
-		return nil, errors.New("在线目录依赖未配置")
+		return nil, errors.New("online directory dependencies (Redis, data_service) are not configured")
 	}
 	pos, _ := parseDirectoryCursor(cursor)
 	if limit == 0 {
@@ -107,7 +107,7 @@ func (d OnlineDirectory) List(ctx context.Context, caller uint64, cursor string,
 	}
 	zone := zones.GetPlayerZoneMap()[caller]
 	if zone == 0 {
-		return nil, errors.New("在线目录调用者归属区未知")
+		return nil, errors.New("online directory caller's home zone is unknown")
 	}
 	skip := map[uint64]bool{caller: true}
 	for _, id := range exclude {
@@ -125,7 +125,7 @@ func (d OnlineDirectory) List(ctx context.Context, caller uint64, cursor string,
 		}
 		keys := page.Keys
 		if len(keys) > directoryMaxBatch {
-			return nil, errors.New("在线目录会话扫描批次超出安全上限")
+			return nil, errors.New("online directory session scan batch exceeds the safety limit")
 		}
 		sort.Strings(keys)
 		start := pos.offset
@@ -189,7 +189,7 @@ func (d OnlineDirectory) readEntries(ctx context.Context, keys []string, skip ma
 		return nil, err
 	}
 	if len(values) != len(readKeys) {
-		return nil, errors.New("在线目录会话读取数量不符")
+		return nil, errors.New("online directory session read returned a different number of values than keys requested")
 	}
 	displays, err := d.readBriefs(ctx, live)
 	if err != nil {

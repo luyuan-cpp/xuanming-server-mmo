@@ -60,7 +60,7 @@ func (n *Notifier) Personal(ctx context.Context, player, mail uint64) {
 }
 func (n *Notifier) publish(ctx context.Context, player, mail uint64) (string, error) {
 	if n == nil || n.Redis == nil || n.Publisher == nil || player == 0 || mail == 0 {
-		return "", errors.New("邮件提醒未装配或输入无效")
+		return "", errors.New("mail notifier is not wired or the input is invalid")
 	}
 	raw, err := n.Redis.Get(ctx, redisslot.SessionKey(player)).Bytes()
 	if errors.Is(err, redis.Nil) {
@@ -77,10 +77,10 @@ func (n *Notifier) publish(ctx context.Context, player, mail uint64) (string, er
 		return "offline", nil
 	}
 	if session.PlayerId != player {
-		return "", errors.New("会话与玩家键不符")
+		return "", errors.New("session does not match the player key")
 	}
 	if session.GateInstanceId == "" || session.SessionId == 0 {
-		return "", errors.New("会话缺目标实例或session")
+		return "", errors.New("session is missing the target gate instance or session ID")
 	}
 	gate, err := kafkacmd.ParseNodeID(session.GateId)
 	if err != nil {

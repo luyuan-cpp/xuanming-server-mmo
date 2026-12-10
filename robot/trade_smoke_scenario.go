@@ -119,7 +119,7 @@ var (
 	tipTradeServiceUnavailable = uint32(tiptable.CommonError_kServiceUnavailable)
 )
 
-var errTradeSmokeTimeout = errors.New("等回包超时")
+var errTradeSmokeTimeout = errors.New("timed out waiting for the reply")
 
 // tradeResponse 是所有聚宝斋客户端响应的共同形状:业务拒绝码在响应体 error_message 里。
 type tradeResponse interface {
@@ -613,8 +613,8 @@ func (b *tradeSmokeBot) rpc(messageId uint32, request proto.Message, response tr
 		return 0, err
 	}
 	if envelopeTip != 0 {
-		return 0, fmt.Errorf("gate/路由服信封拒绝 message_id=%d tip=%d(请求未到达 trade 业务逻辑:tip=%d 多为路由服没有 trade 实例、"+
-			"路由表未更新,或 trade 返回了 gRPC 错误(会话拦截器拒绝等);其它常见为 gate 限流,可调大 request_interval_ms)",
+		return 0, fmt.Errorf("rejected by the gate/router envelope message_id=%d tip=%d (the request never reached the trade business logic: tip=%d usually means the router has no trade instance, "+
+			"the routing table is stale, or trade returned a gRPC error (rejected by the session interceptor, etc.); another common cause is gate rate limiting, raise request_interval_ms)",
 			messageId, envelopeTip, tipTradeServiceUnavailable)
 	}
 	return response.GetErrorMessage().GetId(), nil
@@ -631,16 +631,16 @@ func (b *tradeSmokeBot) expect(messageId uint32, request proto.Message, response
 	}
 	switch got {
 	case tipTradeHomeZoneUnknown:
-		return fmt.Errorf("message_id=%d account=%s 被拒:tip=%d(data_service 里没有该角色的归属区映射;"+
-			"老账号请跑 tools/merge_zone -backfill-home-zone,或换一个首次登录的 robot_ 账号)", messageId, b.account, got)
+		return fmt.Errorf("message_id=%d account=%s rejected: tip=%d (data_service has no home zone mapping for this character; "+
+			"for an old account run tools/merge_zone -backfill-home-zone, or switch to a robot_ account that logs in for the first time)", messageId, b.account, got)
 	case tipTradeServiceUnavailable:
-		return fmt.Errorf("message_id=%d account=%s 被拒:tip=%d(trade 侧存储 / data_service 故障,看 trade 错误日志)",
+		return fmt.Errorf("message_id=%d account=%s rejected: tip=%d (trade-side storage / data_service failure; check the trade error log)",
 			messageId, b.account, got)
 	case tipTradeInvalidParameter:
-		return fmt.Errorf("message_id=%d account=%s 被拒:tip=%d(请求校验不通过,或 trade 在逻辑层拿不到会话身份——"+
-			"检查路由服是否注入会话 metadata),期望 tip=%d", messageId, b.account, got, want)
+		return fmt.Errorf("message_id=%d account=%s rejected: tip=%d (request validation failed, or trade cannot get the session identity in its logic layer - "+
+			"check that the router injects the session metadata), want tip=%d", messageId, b.account, got, want)
 	}
-	return fmt.Errorf("message_id=%d account=%s 期望 tip=%d,实得 tip=%d", messageId, b.account, want, got)
+	return fmt.Errorf("message_id=%d account=%s want tip=%d, got tip=%d", messageId, b.account, want, got)
 }
 
 // browse 发 BrowseListings 并断言受理,同时核对每次浏览都必须成立的响应不变量:
@@ -651,15 +651,15 @@ func (b *tradeSmokeBot) browse(req *tradepb.BrowseListingsRequest, wantScope tra
 		return nil, err
 	}
 	if resp.GetMarketScope() != wantScope {
-		return nil, fmt.Errorf("account=%s 浏览响应 market_scope=%s,期望 %s(trade.yaml Market.Scope 与 trade_smoke.expect_scope 不一致?)",
+		return nil, fmt.Errorf("account=%s browse response market_scope=%s, want %s (trade.yaml Market.Scope differs from trade_smoke.expect_scope?)",
 			b.account, resp.GetMarketScope(), wantScope)
 	}
 	if resp.GetServerNowMs() == 0 {
-		return nil, fmt.Errorf("account=%s 浏览响应 server_now_ms=0", b.account)
+		return nil, fmt.Errorf("account=%s browse response has server_now_ms=0", b.account)
 	}
 	if !tradeSmokePageCountConsistent(resp.GetTotalCount(), resp.GetPageSize(), resp.GetPageCount()) ||
 		resp.GetPage() == 0 || resp.GetPage() > resp.GetPageCount() {
-		return nil, fmt.Errorf("account=%s 浏览响应分页不自洽:total=%d page_size=%d page=%d page_count=%d",
+		return nil, fmt.Errorf("account=%s browse response paging is inconsistent: total=%d page_size=%d page=%d page_count=%d",
 			b.account, resp.GetTotalCount(), resp.GetPageSize(), resp.GetPage(), resp.GetPageCount())
 	}
 	return resp, nil
@@ -695,28 +695,28 @@ func tradeSmokeSeed(client tradepb.TradeAdminClient, req *tradepb.SeedListingReq
 		hint := ""
 		switch status.Code(err) {
 		case codes.PermissionDenied:
-			hint = "(trade 的 Mode 不是 dev/test,SeedListing 被关闭;或调用带上了会话 metadata)"
+			hint = " (trade Mode is not dev/test, so SeedListing is disabled; or the call carried session metadata)"
 		case codes.Unavailable, codes.DeadlineExceeded:
-			hint = "(trade 未起或 trade_smoke.admin_addr 不可达)"
+			hint = " (trade is not running, or trade_smoke.admin_addr is unreachable)"
 		case codes.Unimplemented:
-			hint = "(trade 没有注册 TradeAdmin 服务,二进制是否过旧)"
+			hint = " (trade has not registered the TradeAdmin service; is the binary too old?)"
 		}
-		return nil, fmt.Errorf("SeedListing seller=%d title=%q gRPC 错误 %v%s", req.GetSellerPlayerId(), req.GetTitle(), err, hint)
+		return nil, fmt.Errorf("SeedListing seller=%d title=%q gRPC error %v%s", req.GetSellerPlayerId(), req.GetTitle(), err, hint)
 	}
 	if tip := resp.GetErrorMessage().GetId(); tip != 0 {
 		hint := ""
 		switch tip {
 		case tipTradeHomeZoneUnknown:
-			hint = "(卖家没有归属区映射:换首次登录的 robot_ 账号,或跑 tools/merge_zone -backfill-home-zone)"
+			hint = " (the seller has no home zone mapping: switch to a robot_ account logging in for the first time, or run tools/merge_zone -backfill-home-zone)"
 		case tipTradeServiceUnavailable:
-			hint = "(trade 侧存储 / data_service / 号段故障:检查 mmorpg_trade 迁移、data_service BootstrapTags 含 trade_listing)"
+			hint = " (trade storage / data_service / id issuer failure: check the mmorpg_trade migration and that trade_listing is listed in data_service IdSegment.Tags)"
 		case tipTradeInvalidParameter:
-			hint = "(种子参数没通过 trade 校验)"
+			hint = " (the seed parameters failed trade validation)"
 		}
-		return nil, fmt.Errorf("SeedListing seller=%d title=%q 业务拒绝 tip=%d%s", req.GetSellerPlayerId(), req.GetTitle(), tip, hint)
+		return nil, fmt.Errorf("SeedListing seller=%d title=%q rejected by the business logic tip=%d%s", req.GetSellerPlayerId(), req.GetTitle(), tip, hint)
 	}
 	if resp.GetListingId() == 0 {
-		return nil, fmt.Errorf("SeedListing seller=%d title=%q 受理但 listing_id=0", req.GetSellerPlayerId(), req.GetTitle())
+		return nil, fmt.Errorf("SeedListing seller=%d title=%q accepted but listing_id=0", req.GetSellerPlayerId(), req.GetTitle())
 	}
 	return resp, nil
 }
@@ -782,24 +782,24 @@ func tradeSmokeCheckSummary(s *tradepb.ListingSummary, seed *tradepb.SeedListing
 	wantPhase tradepb.ListingPhase, wantMine bool, wantZone uint32) error {
 	switch {
 	case s.GetTitle() != seed.GetTitle():
-		return fmt.Errorf("商品 %d title=%q,期望 %q", s.GetListingId(), s.GetTitle(), seed.GetTitle())
+		return fmt.Errorf("listing %d title=%q, want %q", s.GetListingId(), s.GetTitle(), seed.GetTitle())
 	case s.GetCategory() != seed.GetCategory() || s.GetSubcategory() != seed.GetSubcategory():
-		return fmt.Errorf("商品 %d category=%s subcategory=%d,期望 %s / %d",
+		return fmt.Errorf("listing %d category=%s subcategory=%d, want %s / %d",
 			s.GetListingId(), s.GetCategory(), s.GetSubcategory(), seed.GetCategory(), seed.GetSubcategory())
 	case s.GetLevel() != seed.GetLevel() || s.GetPriceFen() != seed.GetPriceFen():
-		return fmt.Errorf("商品 %d level=%d price_fen=%d,期望 %d / %d",
+		return fmt.Errorf("listing %d level=%d price_fen=%d, want %d / %d",
 			s.GetListingId(), s.GetLevel(), s.GetPriceFen(), seed.GetLevel(), seed.GetPriceFen())
 	case s.GetSummary() != seed.GetSummary() || s.GetIconKey() != seed.GetIconKey():
-		return fmt.Errorf("商品 %d summary=%q icon_key=%q,期望 %q / %q",
+		return fmt.Errorf("listing %d summary=%q icon_key=%q, want %q / %q",
 			s.GetListingId(), s.GetSummary(), s.GetIconKey(), seed.GetSummary(), seed.GetIconKey())
 	case s.GetPhase() != wantPhase:
-		return fmt.Errorf("商品 %d phase=%s,期望 %s", s.GetListingId(), s.GetPhase(), wantPhase)
+		return fmt.Errorf("listing %d phase=%s, want %s", s.GetListingId(), s.GetPhase(), wantPhase)
 	case s.GetIsMine() != wantMine:
-		return fmt.Errorf("商品 %d is_mine=%v,期望 %v", s.GetListingId(), s.GetIsMine(), wantMine)
+		return fmt.Errorf("listing %d is_mine=%v, want %v", s.GetListingId(), s.GetIsMine(), wantMine)
 	case s.GetMarketZone() != wantZone:
-		return fmt.Errorf("商品 %d market_zone=%d,期望 %d", s.GetListingId(), s.GetMarketZone(), wantZone)
+		return fmt.Errorf("listing %d market_zone=%d, want %d", s.GetListingId(), s.GetMarketZone(), wantZone)
 	case s.GetSaleEndMs() <= s.GetNoticeEndMs():
-		return fmt.Errorf("商品 %d sale_end_ms=%d 不晚于 notice_end_ms=%d", s.GetListingId(), s.GetSaleEndMs(), s.GetNoticeEndMs())
+		return fmt.Errorf("listing %d sale_end_ms=%d is not later than notice_end_ms=%d", s.GetListingId(), s.GetSaleEndMs(), s.GetNoticeEndMs())
 	}
 	return nil
 }
@@ -807,17 +807,17 @@ func tradeSmokeCheckSummary(s *tradepb.ListingSummary, seed *tradepb.SeedListing
 // tradeSmokeCheckDetail 核对详情响应:摘要与种子一致、描述一致、server_now_ms 非 0。
 func tradeSmokeCheckDetail(resp *tradepb.GetListingDetailResponse, seed *tradepb.SeedListingRequest, wantMine bool, wantZone uint32) error {
 	if resp.GetServerNowMs() == 0 {
-		return errors.New("详情响应 server_now_ms=0")
+		return errors.New("detail response has server_now_ms=0")
 	}
 	summary := resp.GetDetail().GetSummary()
 	if summary == nil {
-		return errors.New("详情受理但响应里没有 summary")
+		return errors.New("detail accepted but the response has no summary")
 	}
 	if err := tradeSmokeCheckSummary(summary, seed, tradepb.ListingPhase_LISTING_PHASE_ON_SALE, wantMine, wantZone); err != nil {
 		return err
 	}
 	if resp.GetDetail().GetDescription() != seed.GetDescription() {
-		return fmt.Errorf("商品 %d description=%q,期望 %q", summary.GetListingId(), resp.GetDetail().GetDescription(), seed.GetDescription())
+		return fmt.Errorf("listing %d description=%q, want %q", summary.GetListingId(), resp.GetDetail().GetDescription(), seed.GetDescription())
 	}
 	return nil
 }

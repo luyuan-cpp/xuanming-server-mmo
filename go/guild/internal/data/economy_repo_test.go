@@ -253,6 +253,13 @@ func TestEconomyCandidateReadsTakeNoLocks(t *testing.T) {
 		"sqlListPendingByPlayer":   sqlListPendingByPlayer,
 		"sqlListPendingFactsPage":  sqlListPendingFactsPage,
 		"sqlListAbandonCandidates": sqlListAbandonCandidates,
+		// 徽记买断预留时的"同一徽记已有在途单"检查:同公会的预留已被公会行 FOR UPDATE 串行,RC 下普通读读到的就是最新提交;
+		// 补锁定子句就又是"经二级索引先锁二级项",与终结在同一 op 行上的主键点锁 / CAS 反序。
+		"sqlPendingEmblemUnlock": sqlPendingEmblemUnlock,
+		// 帮徽买断待退款行(emblem_refund_owed.go):翻页只取候选;转换持着他的护栏副本之后的复核读是权威的
+		// (删除者都先持这把锁)。补锁定子句就又是"经二级索引 created_ms 先锁二级项",还会在 TiDB 上锁不存在的 key。
+		"sqlSelectEmblemRefundOwedPage":   sqlSelectEmblemRefundOwedPage,
+		"sqlSelectEmblemRefundOwedExists": sqlSelectEmblemRefundOwedExists,
 	}
 	for name, query := range candidateReads {
 		upper := strings.ToUpper(query)
@@ -2560,6 +2567,7 @@ func TestEnsureSeqRowTx_MatchesAssetopEnsureSeqRow(t *testing.T) {
 //   - 捐献 / 兑换预留:guild(普通读)→ guild_member(p) X → guild_player_op_seq(p, stream) X → 未决行**普通读** →
 //     插新 op 行 → guild_daily_counter(捐献)/ 回到已锁的成员行扣帮贡(兑换);对任何历史 op 行都不加锁;
 //   - 清理:候选普通读 → 每行一个 RC 短事务只锁一行(聚簇点锁 → 点删它的二级项)。
+//
 // 两边没有共享的锁,不可能成环。每轮给两条流各预置 100 条同纪元、保留期外的终态行,让修复前的计划恰好扫过它们。
 func TestEconomyLockOrder_ReserveVersusCleanupSameStream(t *testing.T) {
 	f := openEconomyFixture(t)
@@ -2676,6 +2684,7 @@ func TestEconomyLockOrder_MemberLockBlocksReserveDonation(t *testing.T) {
 // 离帮 ‖ 同一玩家的捐献预留,多轮同时放行。两种先后都必须落在合法结局:
 //   - 预留先拿到成员行锁并提交:离帮随后拿到成员锁,候选普通读看得见这一行,截止被提前到离帮时刻;
 //   - 离帮先拿到成员行锁:预留排在它后面,离帮删行提交后预留锁读不到成员 → ErrNotGuildMember,不留行。
+//
 // 不合法的结局只有一种:预留成功、成员已不在,而这一行的截止没被提前 —— 那就是候选集漏行。
 // 取锁序列(两边第一把共享锁就是成员行):离帮 guild(G) → state(p) → member(G,p) → 申请 → op 聚簇 → idx_0;
 // 预留 guild(普通读)→ member(G,p) → seq(p) → 插 op → counter。全部轮次后 econDeadlockWatch 看不到本库的新死锁。
@@ -2748,6 +2757,7 @@ func TestEconomyLockOrder_LeaveVersusReserveDonationCandidateComplete(t *testing
 //     排队,只等到 B 提交;B 立即提交。
 //   - MySQL:两边都是"聚簇 → idx_0",修复前后都只是单向等待;这里跑的是行为回归(进事务后语义不变:排在 B 后面,
 //     B 提交后照常写进去)。
+//
 // 判据:B 的 COMMIT 耗时 < commitCeiling(比 TiDB 乐观锁默认 TTL 短一截;修复后是毫秒级),重排 / 毒行最终写入。
 // 这一条上限就是判据本身(症状是"COMMIT 卡满 TTL"),不是可有可无的墙钟断言。
 // Codex 请把 GUILD_TEST_MYSQL_DSN 指向 TiDB(tidb_txn_mode=pessimistic、pessimistic-auto-commit 保持默认 false)再跑一遍,
@@ -2844,6 +2854,7 @@ func TestEconomyLockOrder_BackgroundCASQueuesBehindPessimisticWriter(t *testing.
 //     → 回到 member(B,p) 扣帮贡;
 //   - 把 A 的一笔旧订单终结成 REJECTED(退限购):member(A,p) 锁不到(已离帮,RC 下未命中不加锁)→ seq(p,CREDIT) X(C6 守卫)
 //     → op 聚簇 X → idx_0 / idx_2 → counter(p,SHOP,101,今日) 退款。
+//
 // 修复前两边除计数行外没有公共锁:TiDB 下 IODKU 在语句末尾并行锁计数行的 {行 key, PRIMARY key},退款的 Point_Get 先 PRIMARY key
 // 后行 key,可能各持一半互等(1213)。修复后两边先在 seq 行上串行,计数行上不再同时在途。
 // MySQL 上两边在计数行上都只拿聚簇这一把,修复前后都不成环 —— 这里只是行为回归;C6 的鉴别要把 DSN 指向 TiDB

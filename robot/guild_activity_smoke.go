@@ -777,24 +777,24 @@ func actTrialConnect(bot *guildSmokeBot, battleID uint64) (*battleDirectConn, er
 	started, err := bot.player.WaitBattleStart(startCtx)
 	cancel()
 	if err != nil {
-		return nil, fmt.Errorf("%s 在 %s 内没收到 NotifyBattleStart: %w", bot.account, actTrialStartTimeout, err)
+		return nil, fmt.Errorf("%s received no NotifyBattleStart within %s: %w", bot.account, actTrialStartTimeout, err)
 	}
 	if started != battleID {
-		return nil, fmt.Errorf("%s 收到的 NotifyBattleStart battle_id=%d,期望房间里的 %d", bot.account, started, battleID)
+		return nil, fmt.Errorf("%s received NotifyBattleStart battle_id=%d, want the room's %d", bot.account, started, battleID)
 	}
 	assignCtx, cancel := context.WithTimeout(context.Background(), battleDirectConnTimeout)
 	assigned, err := bot.player.WaitBattleAssigned(assignCtx)
 	cancel()
 	if err != nil {
-		return nil, fmt.Errorf("%s 在 %s 内没收到 NotifyBattleAssigned(battle_id=%d): %w", bot.account, battleDirectConnTimeout, battleID, err)
+		return nil, fmt.Errorf("%s received no NotifyBattleAssigned within %s (battle_id=%d): %w", bot.account, battleDirectConnTimeout, battleID, err)
 	}
 	if assigned.GetBattleId() != battleID || assigned.GetRole() != battle.EBattleTicketRole_BATTLE_TICKET_ROLE_PARTICIPANT {
-		return nil, fmt.Errorf("%s 的 BattleAssigned battle_id=%d role=%s,期望 %d 的参战票据",
+		return nil, fmt.Errorf("%s BattleAssigned battle_id=%d role=%s, want a participant ticket for %d",
 			bot.account, assigned.GetBattleId(), assigned.GetRole(), battleID)
 	}
 	direct, err := dialBattleDirect(bot.account, bot.gc.PlayerId, assigned, bot.stats, dispatchBattleDirectDefault)
 	if err != nil {
-		return nil, fmt.Errorf("%s 直连 battle_id=%d: %w", bot.account, battleID, err)
+		return nil, fmt.Errorf("%s direct connection to battle_id=%d: %w", bot.account, battleID, err)
 	}
 	return direct, nil
 }
@@ -950,17 +950,17 @@ func actMemberOf(guild *guildpb.GuildInfo, playerID uint64) *guildpb.GuildMember
 func actTipHint(tip uint32) string {
 	switch tip {
 	case tipGuildAssetPending:
-		return "kGuildAssetPending:团圆带物品奖励,资产通道未开(guild.yaml AssetOp.Enabled=false),或该玩家待发放的单已满"
+		return "kGuildAssetPending: the reunion grants item rewards and the asset channel is not open (guild.yaml AssetOp.Enabled=false), or this player's pending deliveries are full"
 	case tipGuildActivityNotOpen:
-		return "kGuildActivityNotOpen:guild 没装配活动依赖,或 GuildActivity 该行未启用 / 不在档期"
+		return "kGuildActivityNotOpen: guild has no activity dependencies wired, or this GuildActivity row is disabled / out of its schedule"
 	case tipGuildActivityAlreadyClaimed:
-		return "kGuildActivityAlreadyClaimed:今日次数已用完;同一游戏日重跑前先清 guild_daily_counter(见文件头)"
+		return "kGuildActivityAlreadyClaimed: today's uses are used up; before rerunning on the same game day, clear guild_daily_counter first (see the file header)"
 	case tipGuildActivityJoinTooRecent:
-		return "kGuildActivityJoinTooRecent:GuildRule.activity_join_min_hours 不是开发值 0,刚入帮的机器人不满足"
+		return "kGuildActivityJoinTooRecent: GuildRule.activity_join_min_hours is not the dev value 0, so a robot that just joined the guild does not qualify"
 	case tipGuildActivityThresholdNotReached:
-		return "kGuildActivityThresholdNotReached:合格在线人数不足(参数为 [在线, 阈值]);只数 player_locator 会话在线、且入帮满 activity_join_min_hours 的成员"
+		return "kGuildActivityThresholdNotReached: not enough eligible members online (parameters are [online, threshold]); only members with an online player_locator session who have been in the guild for activity_join_min_hours count"
 	}
-	return "见 data/tip/Tip.xlsx 的 guild_error 段"
+	return "see the guild_error section of data/tip/Tip.xlsx"
 }
 
 // actTrialTipHint 是历练段的版本:同一个码在历练里的常见原因与灯会 / 团圆不同(未开放多半是部署没配齐),
@@ -968,22 +968,22 @@ func actTipHint(tip uint32) string {
 func actTrialTipHint(tip uint32) string {
 	switch tip {
 	case tipGuildActivityNotOpen:
-		return "kGuildActivityNotOpen:历练未开放 —— guild 没配 MatchRpc,或 Activity.TrialResult.Enabled 不是 true / Kafka.Brokers 为空" +
-			"(guild 启动日志里有一行原因);也可能是 GuildActivity 历练行未启用"
+		return "kGuildActivityNotOpen: the trial is not open - guild has no MatchRpc configured, or Activity.TrialResult.Enabled is not true / Kafka.Brokers is empty" +
+			" (the guild startup log has a line with the reason); the GuildActivity trial row may also be disabled"
 	case tipGuildTrialServiceBusy:
-		return "kGuildTrialServiceBusy:guild 调 match 内部服务 MatchInternal.StartActivityBattle 出错 / 超时 / 被判内部错误 —— " +
-			"match 没起、没换上带 match_internal 的二进制,或 etcd 里没有 guild.yaml 的 MatchRpc.Etcd.Key;看 guild 日志 [GuildTrial] 与 match 日志" +
+		return "kGuildTrialServiceBusy: guild's call to the match internal service MatchInternal.StartActivityBattle failed / timed out / was judged an internal error - " +
+			"match is not running, is not running a binary with match_internal, or etcd lacks guild.yaml's MatchRpc.Etcd.Key; check the guild log [GuildTrial] and the match log" +
 			" (also possible: a fighter's network probe expired, or the fighters share no region within the latency limit)"
 	case tipGuildTrialTeamInvalid:
-		return "kGuildTrialTeamInvalid:参数为 [原因, player_id]。busy = 上一轮留下的邀请房间还没过期(至多 30 秒);" +
-			"in_battle = 上一轮的对局还没结算(battle:lock 还在);not_ready = match 里有在途票据或没有场景位置;offline = 会话不在线"
+		return "kGuildTrialTeamInvalid: parameters are [reason, player_id]. busy = the invitation room left by the previous run has not expired yet (at most 30 seconds); " +
+			"in_battle = the previous run's battle has not settled yet (battle:lock still held); not_ready = match has an in-flight ticket or no scene slot; offline = the session is offline"
 	case tipGuildTrialInviteCooldown:
-		return "kGuildTrialInviteCooldown:参数为剩余秒数。本段按 GuildRule.trial_invite_cooldown_seconds=10 排的节奏," +
-			"被拒说明配表不是默认值,或上一轮刚用同一个帮主建过房(等几秒重跑)"
+		return "kGuildTrialInviteCooldown: the parameter is the remaining seconds. This step is paced for GuildRule.trial_invite_cooldown_seconds=10, " +
+			"so a rejection means the table is not at the default, or the previous run just created a room with the same guild leader (wait a few seconds and rerun)"
 	case tipGuildTrialInviteExpired:
-		return "kGuildTrialInviteExpired:房间不存在 / 已过期 / 已结束,或本人不在名单里;本段按 trial_invite_ttl_seconds=30 排的节奏"
+		return "kGuildTrialInviteExpired: the room does not exist / has expired / has ended, or this player is not on its roster; this step is paced for trial_invite_ttl_seconds=30"
 	case tipGuildTrialInviteDeclined:
-		return "kGuildTrialInviteDeclined:有人拒绝或发起人取消,房间已解散"
+		return "kGuildTrialInviteDeclined: someone declined or the initiator cancelled, so the room was dissolved"
 	}
 	return actTipHint(tip)
 }

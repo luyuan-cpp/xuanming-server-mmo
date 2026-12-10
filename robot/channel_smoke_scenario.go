@@ -106,11 +106,11 @@ var (
 
 // errChannelSmokeNoOutcome:一次已受理的切线请求在等待窗口内既没有到达也没有失败 tip。
 // 单列成哨兵是因为两处调用方要补的说明不同(等到达 vs 等冷却的拒绝)。
-var errChannelSmokeNoOutcome = errors.New("在等待窗口内既没有收到 NotifyEnterScene 也没有收到失败 tip")
+var errChannelSmokeNoOutcome = errors.New("received neither NotifyEnterScene nor a failure tip within the wait window")
 
 // errChannelSmokeRpcTimeout 是 caller 的超时哨兵:有同步应答的请求在 channelSmokeRpcTimeout 内没等到带本次请求号的回包。
 // 调用方按它 errors.Is,换成各自原有的报错文案。
-var errChannelSmokeRpcTimeout = errors.New("等回包超时")
+var errChannelSmokeRpcTimeout = errors.New("timed out waiting for the reply")
 
 // channelSmokeRecord 是一条留底消息。
 type channelSmokeRecord struct {
@@ -203,7 +203,7 @@ func RunChannelSmoke(cfg *config.Config) {
 	}
 	firstDir := firstPush.GetChannelDirectory()
 	originNo := channelSmokeFindChannel(firstDir, originScene).GetChannelNo()
-	pass("C2-list", "zone=%d channels=%d origin_channel=%d switch_cooldown_seconds=%d max_players_per_channel=%d updated_at_ms=%d 目录:%s",
+	pass("C2-list", "zone=%d channels=%d origin_channel=%d switch_cooldown_seconds=%d max_players_per_channel=%d updated_at_ms=%d directory: %s",
 		firstDir.GetZoneId(), len(firstDir.GetChannels()), originNo, firstDir.GetSwitchCooldownSeconds(),
 		firstDir.GetMaxPlayersPerChannel(), firstDir.GetUpdatedAtMs(), channelSmokeDescribe(firstDir))
 
@@ -298,7 +298,7 @@ func RunChannelSmoke(cfg *config.Config) {
 	if err != nil {
 		fail("C5-channel-no", "%v; first: %s; second: %s", err, channelSmokeDescribe(firstDir), channelSmokeDescribe(secondDir))
 	}
-	pass("C5-list", "current_scene=%d current_channel=%d channels=%d 线号与第一次一致的线=%d",
+	pass("C5-list", "current_scene=%d current_channel=%d channels=%d channels_keeping_first_channel_no=%d",
 		targetScene, targetNo, len(secondDir.GetChannels()), shared)
 
 	// ---- C6:冷却 ----
@@ -307,7 +307,7 @@ func RunChannelSmoke(cfg *config.Config) {
 	cooldownReject, cooldownSwitchBack := "skipped", "skipped"
 	if cooldown == 0 {
 		cooldownReject, cooldownSwitchBack = "no_cooldown", "no_cooldown"
-		skip("C6-cooldown", "目录 switch_cooldown_seconds=0(scene_manager 的 ChannelSwitch.CooldownSeconds 为负 = 不设冷却),不做冷却验证")
+		skip("C6-cooldown", "Directory switch_cooldown_seconds=0 (a negative scene_manager ChannelSwitch.CooldownSeconds means no cooldown); cooldown is not verified")
 	} else {
 		origin := channelSmokeFindChannel(secondDir, originScene)
 		if origin == nil || !channelSmokeSelectable(origin.GetState()) {
@@ -318,8 +318,8 @@ func RunChannelSmoke(cfg *config.Config) {
 		// 6a:冷却期内立刻切回原线,必须"已受理 → 随后失败 tip"。
 		rejectMark := -1
 		if remaining := cooldown - time.Since(switchedAt); remaining < channelSmokeCooldownMinRemaining {
-			skip("C6-cooldown-reject", "切线后已过 %s,冷却 %s 只剩 %s(< %s):请求可能在冷却过期后才到 scene_manager,"+
-				"跳过「冷却期内被拒」这条子断言(把 ChannelSwitch.CooldownSeconds 配回缺省 10 可完整验证)",
+			skip("C6-cooldown-reject", "%s have passed since the switch, so of the %s cooldown only %s remains (< %s): the request might reach scene_manager after the cooldown expires, "+
+				"so the 'rejected during cooldown' sub-assertion is skipped (set ChannelSwitch.CooldownSeconds back to the default 10 to verify it fully)",
 				time.Since(switchedAt).Round(time.Millisecond), cooldown, remaining.Round(time.Millisecond), channelSmokeCooldownMinRemaining)
 		} else {
 			since, syncTip, err := bot.requestEnterScene(sceneConfigId, originScene)
@@ -354,7 +354,7 @@ func RunChannelSmoke(cfg *config.Config) {
 
 		// 6b:等冷却过期后切回原线,必须成功。
 		if cooldown+channelSmokeCooldownMargin > maxCooldownWait {
-			skip("C6-cooldown-switch-back", "冷却 %s + 余量 %s 超过 channel_smoke.max_cooldown_wait_seconds=%s,不等它过期;留在目标线上做 C7",
+			skip("C6-cooldown-switch-back", "Cooldown %s + margin %s exceeds channel_smoke.max_cooldown_wait_seconds=%s, so not waiting for it to expire; staying on the target channel for C7",
 				cooldown, channelSmokeCooldownMargin, maxCooldownWait)
 		} else {
 			// 起点仍是 C4 的到达时刻而不是 6a 被拒的时刻:预检只读、被拒不该续冷却(设计文档 §4.4)。
@@ -578,16 +578,16 @@ func (b *channelSmokeBot) requestSceneInfo() (*scene.SceneInfoS2C, error) {
 			switch r.messageId {
 			case game.SceneSceneClientPlayerSceneInfoC2SMessageId:
 				if r.envelopeTip != 0 {
-					return nil, fmt.Errorf("SceneInfoC2S 被 gate 信封拒绝 tip=%d%s:请求没到 scene",
+					return nil, fmt.Errorf("SceneInfoC2S rejected by the gate envelope tip=%d%s: the request never reached scene",
 						r.envelopeTip, channelSmokeTipHint(r.envelopeTip))
 				}
 			case game.SceneClientPlayerCommonKickPlayerMessageId:
-				return nil, errors.New("等 NotifySceneInfo 途中收到 KickPlayer(账号被别处顶号?)")
+				return nil, errors.New("received KickPlayer while waiting for NotifySceneInfo (account logged in elsewhere?)")
 			}
 		}
 		if !time.Now().Before(deadline) {
-			return nil, fmt.Errorf("SceneInfoC2S 发出后 %s 内没有收到 NotifySceneInfo"+
-				"(scene 侧「玩家不在任何场景」时只记日志不回;或 gate / scene 没在跑)", channelSmokeRpcTimeout)
+			return nil, fmt.Errorf("no NotifySceneInfo within %s after sending SceneInfoC2S"+
+				" (scene only logs and does not reply when the player is in no scene; or gate / scene is not running)", channelSmokeRpcTimeout)
 		}
 		time.Sleep(channelSmokePollInterval)
 	}
@@ -608,16 +608,16 @@ func (b *channelSmokeBot) fetchDirectory() (*scene.SceneInfoS2C, error) {
 		// 副本 / 镜像里本来就不带目录(设计文档 §5 第 4 步),重试没有意义。
 		for _, info := range push.GetSceneInfo() {
 			if info.GetMirrorConfigId() != 0 || info.GetDungeonConfigId() != 0 {
-				return nil, fmt.Errorf("当前场景 scene_id=%d 是副本 / 镜像(mirror_config_id=%d dungeon_config_id=%d),"+
-					"这类场景不带分线目录;本冒烟要求账号停在大世界地图上",
+				return nil, fmt.Errorf("current scene scene_id=%d is a dungeon / mirror (mirror_config_id=%d dungeon_config_id=%d), "+
+					"which carries no channel directory; this smoke test needs the account on an open-world map",
 					info.GetSceneId(), info.GetMirrorConfigId(), info.GetDungeonConfigId())
 			}
 		}
 		if elapsed := time.Since(start); elapsed >= channelSmokeDirectoryRetryBudget {
-			return nil, fmt.Errorf("列线 %d 次、历时 %s,NotifySceneInfo 始终不带 channel_directory。依次检查:"+
-				"scene_manager 是否有实例当上领导者(只有领导者发布目录);ChannelSwitch.DirectoryRefreshSeconds 是否被配成负数(= 不发布);"+
-				"scene_manager 与 scene 节点是否都换上了带切线的新二进制;scene 节点的 zone Redis 是否已连接"+
-				"(与 scene_manager 是否同一个 Redis)", attempt, elapsed.Round(time.Millisecond))
+			return nil, fmt.Errorf("listed channels %d times over %s, NotifySceneInfo never carried channel_directory; check in order: "+
+				"whether a scene_manager instance became leader (only the leader publishes the directory); whether ChannelSwitch.DirectoryRefreshSeconds is negative (= never publish); "+
+				"whether scene_manager and the scene nodes both run the new binaries with channel switching; whether the scene node's zone Redis is connected"+
+				" (and is the same Redis as scene_manager's)", attempt, elapsed.Round(time.Millisecond))
 		}
 		zap.L().Info("[channel-smoke] NotifySceneInfo has no channel_directory; retrying later",
 			zap.Int("attempt", attempt), zap.Duration("retry_in", channelSmokeDirectoryRetryInterval))
@@ -638,14 +638,14 @@ func (b *channelSmokeBot) requestEnterScene(sceneConfigId uint32, sceneId uint64
 		SceneInfo: &scene.SceneInfoComp{SceneConfigId: sceneConfigId, SceneId: sceneId},
 	}, &response)
 	if errors.Is(err, errChannelSmokeRpcTimeout) {
-		return since, 0, fmt.Errorf("EnterScene{scene_config_id=%d scene_id=%d} 发出后 %s 内没有同步应答(gate / scene 没在跑?)",
+		return since, 0, fmt.Errorf("EnterScene{scene_config_id=%d scene_id=%d} got no synchronous reply within %s (gate / scene not running?)",
 			sceneConfigId, sceneId, channelSmokeRpcTimeout)
 	}
 	if err != nil {
 		return since, 0, fmt.Errorf("EnterScene{scene_config_id=%d scene_id=%d}: %w", sceneConfigId, sceneId, err)
 	}
 	if envelopeTip != 0 {
-		return since, 0, fmt.Errorf("EnterScene{scene_config_id=%d scene_id=%d} 被 gate 信封拒绝 tip=%d%s:请求没到 scene",
+		return since, 0, fmt.Errorf("EnterScene{scene_config_id=%d scene_id=%d} rejected by the gate envelope tip=%d%s: the request never reached scene",
 			sceneConfigId, sceneId, envelopeTip, channelSmokeTipHint(envelopeTip))
 	}
 	return since, response.GetErrorMessage().GetId(), nil
@@ -669,8 +669,8 @@ func (b *channelSmokeBot) waitSwitchOutcome(since int, target uint64, timeout ti
 					return false, 0, fmt.Errorf("decode NotifyEnterScene: %w", err)
 				}
 				if got := entered.GetSceneInfo().GetSceneId(); got != target {
-					return false, 0, fmt.Errorf("请求切到 scene_id=%d,却收到 scene_id=%d scene_config_id=%d 的 NotifyEnterScene"+
-						"(账号在队伍里被队长拉走?目标线在回收中被改派到别处?)",
+					return false, 0, fmt.Errorf("requested a switch to scene_id=%d but received NotifyEnterScene for scene_id=%d scene_config_id=%d"+
+						" (account pulled away by its team leader? target channel reassigned elsewhere while draining?)",
 						target, got, entered.GetSceneInfo().GetSceneConfigId())
 				}
 				return true, 0, nil
@@ -683,7 +683,7 @@ func (b *channelSmokeBot) waitSwitchOutcome(since int, target uint64, timeout ti
 					return false, pushed.GetId(), nil
 				}
 			case game.SceneClientPlayerCommonKickPlayerMessageId:
-				return false, 0, errors.New("切线途中收到 KickPlayer(gate 向 scene 转发进场超出预算会踢线;或账号被别处顶号)")
+				return false, 0, errors.New("received KickPlayer during the channel switch (gate kicks when forwarding the scene entry to scene exceeds its budget; or the account logged in elsewhere)")
 			}
 		}
 		if !time.Now().Before(deadline) {
@@ -708,7 +708,7 @@ func (b *channelSmokeBot) switchToProbing(sceneConfigId uint32, target uint64, t
 		return 0, channelSmokeProbe{}, err
 	}
 	if syncTip != 0 {
-		return 0, channelSmokeProbe{}, fmt.Errorf("EnterScene{scene_config_id=%d scene_id=%d} 同步应答 tip=%d%s,期望无错(已受理)",
+		return 0, channelSmokeProbe{}, fmt.Errorf("EnterScene{scene_config_id=%d scene_id=%d} synchronous reply tip=%d%s, want no error (accepted)",
 			sceneConfigId, target, syncTip, channelSmokeTipHint(syncTip))
 	}
 	var probed channelSmokeProbe
@@ -717,8 +717,8 @@ func (b *channelSmokeBot) switchToProbing(sceneConfigId uint32, target uint64, t
 	}
 	arrived, rejectTip, err := b.waitSwitchOutcome(since, target, timeout)
 	if errors.Is(err, errChannelSmokeNoOutcome) {
-		return 0, probed, fmt.Errorf("切线已受理但没有结局:%w。目标线在别的 scene 节点时要走「冻结 → 存盘 → 写标记 → 重发」的交接链路,"+
-			"可调大 channel_smoke.arrive_timeout_seconds;同节点仍超时就看 scene_manager 的 EnterScene 日志与 gate 的进场转发日志", err)
+		return 0, probed, fmt.Errorf("channel switch accepted but no outcome: %w; a target channel on another scene node goes through the freeze -> save -> write mark -> resend handoff chain, "+
+			"so raise channel_smoke.arrive_timeout_seconds; if a same-node switch still times out, check the scene_manager EnterScene log and the gate scene-entry forwarding log", err)
 	}
 	if err != nil {
 		return 0, probed, err
@@ -777,17 +777,17 @@ func (b *channelSmokeBot) enteredSince(since int, sceneId uint64) bool {
 func channelSmokeCheckDirectory(push *scene.SceneInfoS2C, wantZone, wantSceneConfigId uint32, currentScene uint64) error {
 	dir := push.GetChannelDirectory()
 	if dir == nil {
-		return errors.New("NotifySceneInfo 不带 channel_directory")
+		return errors.New("NotifySceneInfo carries no channel_directory")
 	}
 	if wantZone != 0 && dir.GetZoneId() != wantZone {
-		return fmt.Errorf("目录 zone_id=%d,期望登录的 zone %d(scene 节点读了别的 zone 的目录键?)", dir.GetZoneId(), wantZone)
+		return fmt.Errorf("directory zone_id=%d, want the login zone %d (scene node read another zone's directory key?)", dir.GetZoneId(), wantZone)
 	}
 	if dir.GetSceneConfigId() != wantSceneConfigId {
-		return fmt.Errorf("目录 scene_config_id=%d,期望当前地图 %d", dir.GetSceneConfigId(), wantSceneConfigId)
+		return fmt.Errorf("directory scene_config_id=%d, want the current map %d", dir.GetSceneConfigId(), wantSceneConfigId)
 	}
 	channels := dir.GetChannels()
 	if len(channels) == 0 {
-		return errors.New("目录 channels 为空(在役与回收中的线都没有时 scene_manager 不该发布目录)")
+		return errors.New("directory channels is empty (scene_manager must not publish a directory when it has neither active nor draining channels)")
 	}
 	seenScene := make(map[uint64]struct{}, len(channels))
 	foundCurrent := false
@@ -795,18 +795,18 @@ func channelSmokeCheckDirectory(push *scene.SceneInfoS2C, wantZone, wantSceneCon
 	for i, channel := range channels {
 		no, sceneId := channel.GetChannelNo(), channel.GetSceneId()
 		if no < 1 {
-			return fmt.Errorf("第 %d 条 scene_id=%d 的 channel_no=%d,线号必须 ≥ 1;目录:%s", i+1, sceneId, no, channelSmokeDescribe(dir))
+			return fmt.Errorf("entry %d scene_id=%d has channel_no=%d, channel numbers must be >= 1; directory: %s", i+1, sceneId, no, channelSmokeDescribe(dir))
 		}
 		if i > 0 && no <= previousNo {
-			return fmt.Errorf("channel_no 不是严格递增:第 %d 条是 %d、前一条是 %d(目录必须按线号升序且线号不重复);目录:%s",
+			return fmt.Errorf("channel_no is not strictly increasing: entry %d is %d, the previous one is %d (the directory must be sorted by channel number ascending without duplicates); directory: %s",
 				i+1, no, previousNo, channelSmokeDescribe(dir))
 		}
 		previousNo = no
 		if sceneId == 0 {
-			return fmt.Errorf("第 %d 条(%d线)的 scene_id=0;目录:%s", i+1, no, channelSmokeDescribe(dir))
+			return fmt.Errorf("entry %d (channel %d) has scene_id=0; directory: %s", i+1, no, channelSmokeDescribe(dir))
 		}
 		if _, duplicated := seenScene[sceneId]; duplicated {
-			return fmt.Errorf("scene_id=%d 在目录里出现多次;目录:%s", sceneId, channelSmokeDescribe(dir))
+			return fmt.Errorf("scene_id=%d appears more than once in the directory; directory: %s", sceneId, channelSmokeDescribe(dir))
 		}
 		seenScene[sceneId] = struct{}{}
 		if sceneId == currentScene {
@@ -815,15 +815,15 @@ func channelSmokeCheckDirectory(push *scene.SceneInfoS2C, wantZone, wantSceneCon
 	}
 	// scene_id 已保证不重复,所以"恰有一条等于当前线"只剩"有没有"。
 	if !foundCurrent {
-		return fmt.Errorf("目录里没有当前所在的线 scene_id=%d(期望恰有一条);目录:%s", currentScene, channelSmokeDescribe(dir))
+		return fmt.Errorf("the directory lacks the current channel scene_id=%d (want exactly one entry); directory: %s", currentScene, channelSmokeDescribe(dir))
 	}
 	if !dir.GetSwitchEnabled() {
-		return errors.New("目录 switch_enabled=false:scene_manager 的 ChannelSwitch.Disabled 开着,玩家主动切线被关闭;把它关掉再跑")
+		return errors.New("directory switch_enabled=false: scene_manager has ChannelSwitch.Disabled on, so player-initiated channel switching is off; turn it off and rerun")
 	}
 	// scene_info 是服务端取的"玩家当前场景"(每次恰好一条)。它与机器人按 NotifyEnterScene 记下的当前线不一致,
 	// 说明 31 推的不是这名玩家此刻所在的场景。没带 scene_info 时不判(目录是本冒烟的断言对象,scene_info 只是旁证)。
 	if infos := push.GetSceneInfo(); len(infos) > 0 && infos[0].GetSceneId() != currentScene {
-		return fmt.Errorf("NotifySceneInfo.scene_info[0].scene_id=%d,但机器人当前在 scene_id=%d", infos[0].GetSceneId(), currentScene)
+		return fmt.Errorf("NotifySceneInfo.scene_info[0].scene_id=%d, but the robot is currently in scene_id=%d", infos[0].GetSceneId(), currentScene)
 	}
 	return nil
 }
@@ -843,7 +843,7 @@ func channelSmokeCheckChannelNosStable(before, after *scene.SceneChannelDirector
 		}
 		shared++
 		if no != channel.GetChannelNo() {
-			return shared, fmt.Errorf("scene_id=%d 的线号从 %d 变成了 %d(同一条线的线号在它的生命周期内不得改变)",
+			return shared, fmt.Errorf("scene_id=%d changed its channel number from %d to %d (a channel's number must not change during its lifetime)",
 				channel.GetSceneId(), no, channel.GetChannelNo())
 		}
 	}
@@ -880,7 +880,7 @@ func channelSmokeFindChannel(dir *scene.SceneChannelDirectory, sceneId uint64) *
 func channelSmokeDescribe(dir *scene.SceneChannelDirectory) string {
 	parts := make([]string, 0, len(dir.GetChannels()))
 	for _, channel := range dir.GetChannels() {
-		parts = append(parts, fmt.Sprintf("%d线{scene_id=%d %s 人数=%d}",
+		parts = append(parts, fmt.Sprintf("channel %d{scene_id=%d %s players=%d}",
 			channel.GetChannelNo(), channel.GetSceneId(), channel.GetState(), channel.GetPlayerCount()))
 	}
 	return "[" + strings.Join(parts, " ") + "]"
@@ -890,13 +890,13 @@ func channelSmokeDescribe(dir *scene.SceneChannelDirectory) string {
 func channelSmokeTipHint(tip uint32) string {
 	switch tip {
 	case tipChannelEnterSceneFailed:
-		return "(kEnterSceneFailed:同步 = 战斗在途;异步 = scene_manager 拒绝,原因不细分)"
+		return " (kEnterSceneFailed: synchronous = a battle is in flight; asynchronous = scene_manager rejected it, with no finer reason)"
 	case tipChannelYouInCurrentScene:
-		return "(kEnterSceneYouInCurrentScene:已经在这条线)"
+		return " (kEnterSceneYouInCurrentScene: already on this channel)"
 	case tipChannelChangingScene:
-		return "(kEnterSceneChangingScene:上一次换场景还没结束,scene 侧的在途记录没摘)"
+		return " (kEnterSceneChangingScene: the previous scene change has not finished; the in-flight record on the scene side was not cleared)"
 	case tipChannelRateLimited:
-		return "(kRateLimitExceeded:gate 限流,请求间隔见 channelSmokeRequestSpacing / channelSmokeListSpacing)"
+		return " (kRateLimitExceeded: gate rate limit; see channelSmokeRequestSpacing / channelSmokeListSpacing for request spacing)"
 	}
 	return ""
 }

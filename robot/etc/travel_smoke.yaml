@@ -16,7 +16,7 @@
 # 前置(缺一条就会失败,原因写进 TRAVEL_SMOKE_FAIL 的 reason):
 #   1. 双 zone 都在跑(dev_tools.ps1 dev-start-zones -Zones 1,2),并且两个 zone 的 login / scene / scene_manager / db
 #      指向**同一个 Redis**(CZ-2 契约:账号 blob、PlayerAllData、player:{id}:owner_epoch / handoff / location 都在里面)。
-#      Redis 不共享时,访客区 login 的角色列表里没有这个角色,严格重登会以"拒绝自动建角"失败 —— 这是部署问题,robot 修不了。
+#      Redis 不共享时,访客区 login 的角色列表里没有这个角色,严格重登会以"refusing to auto-create a character"失败 —— 这是部署问题,robot 修不了。
 #   2. 阶段 1 + 阶段 2 的 proto 已重新生成,gate / scene / login / scene_manager / db 都换上了新二进制;
 #      robot/vendor/proto 已从 go/proto 逐字节同步(scene/player_scene*.pb.go 与 common/base/message.pb.go;
 #      后者带着票据的 player_id / target_zone_id,CZ-8 那两条断言靠它)。gate 与 scene 必须同一轮重编:

@@ -51,7 +51,7 @@ type ServiceContext struct {
 	lifecycleMu        sync.Mutex
 	sourceMu           sync.Mutex
 	rootAdmission      *drainproof.Session
-	preloads           *drainproof.Session
+	enterChains        *drainproof.Session
 	stopOnce           sync.Once
 	stopErr            error
 	background         sync.WaitGroup
@@ -67,7 +67,7 @@ type ServiceContext struct {
 	AccountDeletions accountdirectory.Deletions
 	AccountDeletion  *accountdeletion.Service
 	// RoleAppearances 请 data_service 把角色存档里已提交的永久外观投影到账号目录,与 AccountDirectory 是同一个目录客户端。
-	// 只在目录副本说「外观已下架」、要隐藏角色或拒绝进游戏之前用(clientplayerlogin/removed_appearance_recheck.go)。
+	// 只在目录副本说外观在删除名单里、要隐藏角色或拒绝进游戏之前用(clientplayerlogin/removed_appearance_recheck.go)。
 	// 单测替身不设时为 nil:那时不对账,按副本判断。
 	RoleAppearances accountdirectory.RoleAppearanceProjector
 	// PassportSessions 把官方通行证里的改密、封禁、删除落到游戏登录上:登录与刷新前核对、通行证回调时吊销并踢线
@@ -125,21 +125,20 @@ type ServiceContext struct {
 	// 快速通道签票、dispatcher 挑定时记,CandidatesForZone 取候选时算进每台的负载;initLoginQueue 里与 queueCapProvider 一起建。
 	gateInflight *loginqueue.GateInflight
 
-	// PreloadPool 跑 EnterGame 的异步入场链,不为每次登录起一个无界的 goroutine。名字是预加载时代留下的:
-	// 现在没有预加载,scene 进场时直接从 TiDB 认领存档。非阻塞,池满时 Submit 立即返回失败,
-	// 不让调用方卡住。
-	PreloadPool *ants.Pool
+	// EnterChainPool 是 EnterGame 异步入场链的并发准入:链跑在池的 worker 上,不为每次登录起一个无界的 goroutine。
+	// 非阻塞,池满时 Submit 立即返回失败,不让调用方卡住。
+	EnterChainPool *ants.Pool
 
 	// bootInstance 是本次启动的身份,维护排空按它绑定同 boot 的控制输入。
 	bootInstance uuid.UUID
 
-	// preloadSubmitted / preloadDropped track pool throughput for periodic
+	// enterChainSubmitted / enterChainDropped track pool throughput for periodic
 	// stats logging. Atomic-only (no mutex) so the hot path stays cheap.
-	preloadSubmitted atomic.Uint64
-	preloadDropped   atomic.Uint64
+	enterChainSubmitted atomic.Uint64
+	enterChainDropped   atomic.Uint64
 
-	// preloadStatsStop signals the stats logger goroutine to exit on shutdown.
-	preloadStatsStop chan struct{}
+	// enterChainStatsStop signals the stats logger goroutine to exit on shutdown.
+	enterChainStatsStop chan struct{}
 
 	// gateDrainStop 取消 startGateDrainMonitor 起的 gate 排空判定循环;nil = 没起。
 	gateDrainStop context.CancelFunc
@@ -264,26 +263,26 @@ func NewServiceContext() *ServiceContext {
 
 	// Bounded background-task pool. Size is configurable; non-blocking + pre-alloc
 	// keep Submit cost O(1) and fail fast under overload.
-	poolSize := config.AppConfig.PreloadPool.Size
+	poolSize := config.AppConfig.EnterChainPool.Size
 	if poolSize <= 0 {
-		poolSize = 256
+		poolSize = 512 // 与 config.EnterChainPoolConf 的缺省一致:整块不配时 go-zero 不填内层缺省
 	}
-	preloadPool, err := ants.NewPool(
+	enterChainPool, err := ants.NewPool(
 		poolSize,
 		ants.WithNonblocking(true),
 		ants.WithPreAlloc(true),
 		ants.WithPanicHandler(func(p any) {
-			logx.Errorf("preload pool task panic: %v", p)
+			logx.Errorf("enter chain pool task panic: %v", p)
 		}),
 	)
 	if err != nil {
-		panic(fmt.Errorf("failed to create preload goroutine pool: %w", err))
+		panic(fmt.Errorf("failed to create enter chain goroutine pool: %w", err))
 	}
 
 	sc := &ServiceContext{
 		authCleanup:         authCleanup,
 		rootAdmission:       drainproof.New(),
-		preloads:            drainproof.New(),
+		enterChains:         drainproof.New(),
 		ControlRedis:        controlRedis,
 		queueAdmitRedis:     queueAdmitRedis,
 		PlayerRedis:         playerRedis,
@@ -294,7 +293,7 @@ func NewServiceContext() *ServiceContext {
 		GateWatcher:         gateWatcher,
 		ZonePolicy:          newZonePolicyReader(etcdClient, config.AppConfig.Node.ZoneId),
 		TokenManager:        tokenMgr,
-		PreloadPool:         preloadPool,
+		EnterChainPool:      enterChainPool,
 		bootInstance:        uuid.New(),
 		TableBundle:         tableMgr,
 	}
@@ -698,7 +697,7 @@ func (s *ServiceContext) initLoginQueue() {
 func (s *ServiceContext) Start() {
 	_, cancel := context.WithCancel(context.Background())
 	s.backgroundCancel = cancel
-	s.startPreloadStatsLogger()
+	s.startEnterChainPoolStatsLogger()
 	s.warmPlayerIDSegment()
 	if s.QueueDispatcher != nil {
 		s.QueueDispatcher.Start()
@@ -962,8 +961,8 @@ func (s *ServiceContext) CloseSource(ctx context.Context) error {
 		if s.cellRouteStop != nil {
 			s.cellRouteStop()
 		}
-		if s.preloadStatsStop != nil {
-			close(s.preloadStatsStop)
+		if s.enterChainStatsStop != nil {
+			close(s.enterChainStatsStop)
 		}
 		s.TableBundle.Stop()
 	})
@@ -977,17 +976,17 @@ func (s *ServiceContext) CloseSource(ctx context.Context) error {
 	case <-s.backgroundDone:
 	}
 	s.lifecycleMu.Lock()
-	if s.preloads == nil {
-		s.preloads = drainproof.New()
+	if s.enterChains == nil {
+		s.enterChains = drainproof.New()
 	}
-	preloads := s.preloads
+	enterChains := s.enterChains
 	s.lifecycleMu.Unlock()
-	preloads.CloseAdmission()
-	if err := preloads.Wait(ctx); err != nil {
+	enterChains.CloseAdmission()
+	if err := enterChains.Wait(ctx); err != nil {
 		return err
 	}
-	if s.PreloadPool != nil {
-		s.PreloadPool.Release()
+	if s.EnterChainPool != nil {
+		s.EnterChainPool.Release()
 	}
 	if s.PlayerIDSegment != nil {
 		if s.idSegmentNeverUsed {
@@ -1004,7 +1003,7 @@ func (s *ServiceContext) CloseSource(ctx context.Context) error {
 				DrainAndReport(context.Context) ([]byte, error)
 			})
 			if !ok {
-				return fmt.Errorf("号段预取缺真实drain owner，保持HOLD")
+				return fmt.Errorf("player ID segment prefetch has no real drain owner; staying in HOLD")
 			}
 			digest, err := owner.DrainAndReport(ctx)
 			if err != nil {
@@ -1043,7 +1042,7 @@ func (s *ServiceContext) SourceFrontier(ctx context.Context) ([]byte, error) {
 		return nil, err
 	}
 	combined := drainproof.New()
-	for _, owner := range []*drainproof.Session{s.rootAdmission, s.preloads} {
+	for _, owner := range []*drainproof.Session{s.rootAdmission, s.enterChains} {
 		digest, err := owner.SettledDigest(ctx)
 		if err != nil {
 			return nil, err
@@ -1070,34 +1069,34 @@ func (s *ServiceContext) RelayFrontier(ctx context.Context) ([]byte, error) {
 	return s.KafkaClient.FrontierDigest(ctx)
 }
 
-// SubmitPreload submits a background task to the preload pool and updates
+// SubmitEnterChain submits a background task to the enter chain pool and updates
 // throughput counters. Returns false if the pool is saturated: the task is
 // NOT queued and never runs, and nothing downstream compensates for it. The
 // only caller (EnterGame) then does not start the chain, answers
-// kLoginInProgress so the client retries, and counts
+// kLoginEnterGameBusy (definitely not accepted; the player enters again later), and counts
 // entergame_total{result="pool_saturated"}. The drop counter kept here only
-// feeds the periodic [preload-pool] log.
-func (s *ServiceContext) SubmitPreload(task func()) bool {
+// feeds the periodic [enter-chain-pool] log.
+func (s *ServiceContext) SubmitEnterChain(task func()) bool {
 	s.lifecycleMu.Lock()
-	if s.preloads == nil {
-		s.preloads = drainproof.New()
+	if s.enterChains == nil {
+		s.enterChains = drainproof.New()
 	}
-	preloads := s.preloads
+	enterChains := s.enterChains
 	s.lifecycleMu.Unlock()
-	done, err := preloads.Enter()
+	done, err := enterChains.Enter()
 	if err != nil {
-		s.preloadDropped.Add(1)
+		s.enterChainDropped.Add(1)
 		return false
 	}
-	if s.PreloadPool == nil {
+	if s.EnterChainPool == nil {
 		done()
-		s.preloadDropped.Add(1)
+		s.enterChainDropped.Add(1)
 		return false
 	}
-	if err := s.PreloadPool.Submit(func() {
+	if err := s.EnterChainPool.Submit(func() {
 		defer func() {
 			if fault := recover(); fault != nil {
-				preloads.Hold()
+				enterChains.Hold()
 				done()
 				panic(fault)
 			}
@@ -1106,24 +1105,24 @@ func (s *ServiceContext) SubmitPreload(task func()) bool {
 		task()
 	}); err != nil {
 		done()
-		s.preloadDropped.Add(1)
+		s.enterChainDropped.Add(1)
 		return false
 	}
-	s.preloadSubmitted.Add(1)
+	s.enterChainSubmitted.Add(1)
 	return true
 }
 
-// startPreloadStatsLogger emits a periodic snapshot of pool utilization and
+// startEnterChainPoolStatsLogger emits a periodic snapshot of pool utilization and
 // the cumulative submit/drop counters. Disabled when StatsInterval <= 0.
-func (s *ServiceContext) startPreloadStatsLogger() {
-	interval := config.AppConfig.PreloadPool.StatsInterval
-	if interval <= 0 || s.PreloadPool == nil {
+func (s *ServiceContext) startEnterChainPoolStatsLogger() {
+	interval := config.AppConfig.EnterChainPool.StatsInterval
+	if interval <= 0 || s.EnterChainPool == nil {
 		return
 	}
-	s.preloadStatsStop = make(chan struct{})
-	stop := s.preloadStatsStop
+	s.enterChainStatsStop = make(chan struct{})
+	stop := s.enterChainStatsStop
 	s.background.Add(1)
-	safego.Go("login.preload_stats_logger", func() {
+	safego.Go("login.enter_chain_pool_stats_logger", func() {
 		defer s.background.Done()
 		ticker := time.NewTicker(interval)
 		defer ticker.Stop()
@@ -1133,13 +1132,13 @@ func (s *ServiceContext) startPreloadStatsLogger() {
 			case <-stop:
 				return
 			case <-ticker.C:
-				submitted := s.preloadSubmitted.Load()
-				dropped := s.preloadDropped.Load()
+				submitted := s.enterChainSubmitted.Load()
+				dropped := s.enterChainDropped.Load()
 				dSubmitted := submitted - lastSubmitted
 				dDropped := dropped - lastDropped
 				lastSubmitted, lastDropped = submitted, dropped
-				logx.Infof("[preload-pool] running=%d free=%d cap=%d submitted_total=%d dropped_total=%d submitted_delta=%d dropped_delta=%d",
-					s.PreloadPool.Running(), s.PreloadPool.Free(), s.PreloadPool.Cap(),
+				logx.Infof("[enter-chain-pool] running=%d free=%d cap=%d submitted_total=%d dropped_total=%d submitted_delta=%d dropped_delta=%d",
+					s.EnterChainPool.Running(), s.EnterChainPool.Free(), s.EnterChainPool.Cap(),
 					submitted, dropped, dSubmitted, dDropped)
 			}
 		}

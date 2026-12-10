@@ -2,6 +2,8 @@
 
 > **2026-10-23 安全合同后继（实现与验证中）**：下文保留原缓存种子方案的历史依据。当前以本节为准：正式建角必须先在同一 TiDB 事务中提交账号角色目录及权威落点的两张玩家 SQL 初始行；缓存种子只能在该事务成功后，由本次严格新建的提交回执产生。尚未取得当前编译、完整测试与真实 TiDB 证据，不表示本节已验证完成。
 
+> **2026-12-07 改名**：login 的入场链并发准入池 `PreloadPool` 改名为 `EnterChainPool`（配置键、`SubmitEnterChain`、日志标签 `[enter-chain-pool]` 一起改，未上线不留旧键）。本文统一用新名，包括描述当时改动的历史条目。
+
 ## 建角初始持久提交
 
 - 初始版本 `(owner_epoch=1, save_seq=1)` 是每个严格全新 ID 的无 actor 持久提交，不能由普通存盘、导入、修复、恢复或转让补发。它不授予场景写权限。建角的目录首次 INSERT 与两张玩家行的严格 INSERT 共用全局权威池的同一个 `sql.Tx`；任一行已存在、权威路由缺失或冻结、落点越出白名单、权限或提交失败，全部回滚，不覆盖原件。
@@ -37,7 +39,7 @@
   - 建角时多一次 Redis 往返,落在账号锁内。
   - 未进场角色的种子各占约百字节 Redis,24h 后自动过期。
   - **少了一个早期信号**。`player-storage-placement.md` §13 第 3 条禁止的两种违规配置:go/db 开了 `Placement.Required=true` 而 login 没钉落点;`NewPlayerStorageId` 指向 go/db 打不开的库。今天两者都表现为「新号预加载失败、进不了游戏」;打开种子后变成「能进场,但存盘进死信或无限重试,进度只在 Redis、不进 MySQL」,更隐蔽。打开种子之前两类告警必须先就位(§9、§10)。
-  - **新号的入场链改在 PreloadPool 的 worker 上跑完**。快路径在池 worker 里同步跑完整段 apply;冷读路径发完 Kafka 就把 worker 还回去。开种子后,每个新号占用池 worker 的时间变长,池满回 `kLoginEnterGameBusy`(§6 第 21 行)。老玩家命中缓存时今天就是这样。
+  - **新号的入场链改在 EnterChainPool 的 worker 上跑完**。快路径在池 worker 里同步跑完整段 apply;冷读路径发完 Kafka 就把 worker 还回去。开种子后,每个新号占用池 worker 的时间变长,池满回 `kLoginEnterGameBusy`(§6 第 21 行)。老玩家命中缓存时今天就是这样。
 - **Java 版不适用**:Java 建角时同步插入玩家行,进场按主键读本库,没有这条冷读链(§11)。
 
 ## 2. 现状链路(逐步核对)
@@ -67,8 +69,8 @@
 
 - **入口**:拿玩家锁(:97-114),校验归属(账号 blob,或反查索引 + self-heal,:139-219)。
 - **RPC 立即回「已受理」**,真正进场走异步链(:221-244)。
-- **预加载**:放进 PreloadPool 执行 `EnsurePlayerAllDataInRedisAsync`(:381-391)。
-  - 池容量 256,池满直接回 `kLoginEnterGameBusy`(2026-11-26 起;之前回 `kLoginInProgress`)(:393-400;`login.yaml:332-334`)。
+- **预加载**:放进 EnterChainPool 执行 `EnsurePlayerAllDataInRedisAsync`(:381-391)。
+  - 池容量 256(2026-12-07 起 512,依据见[容量模型](./capacity-model-hok-scale.md) §4.4),池满直接回 `kLoginEnterGameBusy`(2026-11-26 起;之前回 `kLoginInProgress`)(:393-400;`login.yaml:332-334`)。
   - 每个读任务等结果的上限是 `dispatcherTaskTTL = 8s`(:356-380)。
   - **回调在哪个 goroutine 上跑**:
     - 快路径命中时,`onComplete` 在池 worker 里同步执行(`ensure_player_all_data_async.go:65-67`)。于是整段 `applyLoadedPlayerSession`(GetSession、身份补齐、SetSession、BindSession、EnterScene,:333、:685 起)都占着这个 worker。
@@ -211,7 +213,7 @@
 - 存盘;
 - go/db。
 
-唯一的例外是 2026-10-13 评审并入的一个计数:EnterGame 在 PreloadPool 满的分支里多记一次 `entergame_total{result="pool_saturated"}`。它不改任何行为(§13.1)。
+唯一的例外是 2026-10-13 评审并入的一个计数:EnterGame 在 EnterChainPool 满的分支里多记一次 `entergame_total{result="pool_saturated"}`。它不改任何行为(§13.1)。
 
 ### 4.5 开关、指标、日志
 
@@ -221,7 +223,7 @@
 | 指标 | `login_create_player_seed_total{result}`,result ∈ written / idempotent / parent_exists / owner_epoch_exists / error |
 | 指标 | `login_create_player_stage_seconds{stage="seed"}` |
 | 指标 | `login_create_player_id_probe_total{result}`,result ∈ clear / parent_exists / owner_epoch_exists / error;`login_create_player_stage_seconds{stage="id_probe"}`。2026-10-15 并入(§10 P7、§13.2),不看种子开关,每次建角都有。2026-10-16 补:`error` 不含请求在探测途中结束的情形(只打 INFO、不计) |
-| 指标 | `entergame_total{result="pool_saturated"}`:PreloadPool 满、入场链没启动的次数。只计数,不进 `entergame_total_seconds` 直方图;起服时预置为 0。2026-10-13 评审并入(§6 第 21 行、R8) |
+| 指标 | `entergame_total{result="pool_saturated"}`:EnterChainPool 满、入场链没启动的次数。只计数,不进 `entergame_total_seconds` 直方图;起服时预置为 0。2026-10-13 评审并入(§6 第 21 行、R8) |
 | 启动日志 | `[new-player-seed] enabled=… (pin_on_create=…)` |
 | 看效果 | `dataloader_preload_cache_check_seconds_count{hit="miss"}` 下降;go/db `db_task_result_total{op="read"}` 下降 |
 
@@ -262,7 +264,7 @@
 | 18 | 滚动升级 / 新旧混跑 | 新旧 login 的读路径相同,旧 login 只是不写种子。开关随时可关;已写的种子 ≡ 冷读结果,24h 自然过期 | 无需清理 |
 | 19 | 展示类读者 | 种子不含身份,首次进场照旧由身份补齐写入。好友资料、外观回填读到种子时,按「缺字段」处理(`go/friend/internal/data/friend_profiles.go:44-62`;`role_appearance_backfill.go:50-52`),展示结果和读不到 blob 时一样 | 不变 |
 | 20 | 资产账本 | 对未进场的新号,data_service `GetPlayerAssetOpLedger` 的结果从 absent 变成 found + 空账本(`asset_op_ledger_logic.go:36-44`、:117-123)。guild / trade 两种情况都判 UNKNOWN,继续等(`go/shared/assetop/classify.go:144-162`) | 语义不变,只是计数 label 变了 |
-| 21 | 入场链占用哪个池(§2.2) | 开种子后,新号也走快路径:`applyLoadedPlayerSession` 整段在 PreloadPool 的 worker 里同步跑完,不再在 dispatcher worker 上跑。每个新号占用池 worker 的时间,从「发完 Kafka」变成「整段 apply」,其中含 player_locator、scene_manager 两次 gRPC 和一次 Kafka 同步发送。池是非阻塞提交,Size 256(`login.yaml:332-334`),池满回 `kLoginEnterGameBusy`,客户端重试。另一面,dispatcher 不再替新号跑 apply,`cb_wait` 的排队压力变小。老玩家命中缓存今天就是这条路 | 背压形态变了,不是正确性问题。L-14 开、关两轮都要看池掉单指标 `entergame_total{result="pool_saturated"}`(`stress_summarize.ps1` 的 pool_saturated 列;`[preload-pool] dropped_delta` 日志作辅证)和 `entergame_apply_*` 各阶段;出现掉单就调大 `PreloadPool.Size`(只改配置) |
+| 21 | 入场链占用哪个池(§2.2) | 开种子后,新号也走快路径:`applyLoadedPlayerSession` 整段在 EnterChainPool 的 worker 里同步跑完,不再在 dispatcher worker 上跑。每个新号占用池 worker 的时间,从「发完 Kafka」变成「整段 apply」,其中含 player_locator、scene_manager 两次 gRPC 和一次 Kafka 同步发送。池是非阻塞提交,Size 256(`login.yaml:332-334`;2026-12-07 起 512,[容量模型](./capacity-model-hok-scale.md) §4.4),池满回 `kLoginEnterGameBusy`,客户端重试。另一面,dispatcher 不再替新号跑 apply,`cb_wait` 的排队压力变小。老玩家命中缓存今天就是这条路 | 背压形态变了,不是正确性问题。L-14 开、关两轮都要看池掉单指标 `entergame_total{result="pool_saturated"}`(`stress_summarize.ps1` 的 pool_saturated 列;`[enter-chain-pool] dropped_delta` 日志作辅证)和 `entergame_apply_*` 各阶段;出现掉单就调大 `EnterChainPool.Size`(只改配置) |
 
 ## 7. 上线与回退
 
@@ -274,13 +276,13 @@
    - go/db `db_placement_guard_total{op="write",outcome="missing_required"}`(违规配置一:Required 开着而新号没落点);
    - go/db `db_placement_store_open_total{result=~"error|rejected"}`,以及 go/db 的 ERROR 日志 `retry task rescheduled`,其 cause 含 `placement store is unavailable`(违规配置二:`NewPlayerStorageId` 指向打不开的库。写任务按 `errPlacementStoreUnavailable` 延后、不耗重试预算,会一直在重试队列里转,`placement_route.go:36-37`、`key_ordered_consumer.go:2072-2107`);
    - `login_create_player_seed_total{result=~"parent_exists|owner_epoch_exists"}`。
-4. 开服尖峰压测(L-14)里开、关各跑一轮,按 AGENTS §6 出对比表:首次进场 p99、db_task 读量、Redis ops,以及 PreloadPool 掉单、`kLoginInProgress` 与 `kLoginEnterGameBusy` 次数(池满 2026-11-26 起回后者)、`entergame_apply_*` 各阶段(§6 第 21 行)。
-   - PreloadPool 掉单看指标 `entergame_total{result="pool_saturated"}`,即 `stress_summarize.ps1` EnterGame 表的 pool_saturated 列。AGENTS §6.1 规定复盘只读这个脚本的输出,日志进不了对比表。
-   - login 日志 `[preload-pool] dropped_delta` 只作辅证。
+4. 开服尖峰压测(L-14)里开、关各跑一轮,按 AGENTS §6 出对比表:首次进场 p99、db_task 读量、Redis ops,以及 EnterChainPool 掉单、`kLoginInProgress` 与 `kLoginEnterGameBusy` 次数(池满 2026-11-26 起回后者)、`entergame_apply_*` 各阶段(§6 第 21 行)。
+   - EnterChainPool 掉单看指标 `entergame_total{result="pool_saturated"}`,即 `stress_summarize.ps1` EnterGame 表的 pool_saturated 列。AGENTS §6.1 规定复盘只读这个脚本的输出,日志进不了对比表。
+   - login 日志 `[enter-chain-pool] dropped_delta` 只作辅证。
    - 建角锁内新增的那一步看同一脚本 CreatePlayer stages 表的 seed 列;开关关着时这一列是 n/a,可以用来核对本轮的开关状态。
 5. K8s 打开:单独一批做,契约测试同步改。除 `NewPlayerSeed.Enabled` 外,同批必须补齐 login 在 K8s 上的观测面(同一缺口见 `docs/handoff/launch-readiness-20261013/spec_G4b.md` 的 R6):
    - login ConfigMap 加 `Prometheus`(Host / Port / Path),`deploy/k8s/manifests/go-svc/login.yaml` 加抓取端口与 prometheus.io 注解;
-   - login ConfigMap 加 `PreloadPool`(Size、StatsInterval)。整块缺失时 go-zero 不填内层默认值,`StatsInterval` 为 0,`[preload-pool]` 日志不打。
+   - login ConfigMap 加 `EnterChainPool`(Size、StatsInterval)。整块缺失时 go-zero 不填内层默认值,`StatsInterval` 为 0,`[enter-chain-pool]` 日志不打。
    - 缺这两项时,第 3 步的 login 告警和第 4 步的池掉单指标、日志在集群里都没有数据源,只剩 ERROR 日志。
    - L-14 若在 K8s 上跑,这两项要排在压测之前。
 
@@ -296,7 +298,7 @@
 |---|---|---|
 | dataloader | 种子内容与 TTL;重发幂等;不覆盖已有父键;owner_epoch 存在就拒写;零 id / nil 客户端;Redis 不可用;**种子 ≡ 冷读骨架**(子表缓存给出「无行」时,`EnsurePlayerAllDataInRedisAsync` 写出的父键和种子 `proto.Equal`);种子命中后快路径不碰 Kafka 和 dispatcher | 无(miniredis) |
 | CreatePlayer | 开关关 → 不写;开关开 → 写骨架并带 TTL;归属登记失败 → 不写;账号 blob 围栏失败 → 只留会过期的种子;已有父键 → 不覆盖并计数;owner_epoch 已存在 → 不写并计数;种子脚本报错 → 建角照常成功并计 `error`;请求 ctx 在持锁之后被取消 → 建角失败,但建角锁已释放(§13.1) | 无(miniredis + 假 data_service) |
-| EnterGame | 种子 → EnterGame:走快路径,身份补齐写进种子,TTL 保留,没有子表缓存键;PreloadPool 满 → 回 `kLoginEnterGameBusy`、释放玩家锁、计 `pool_saturated` 且不进耗时直方图;起服预置后 `pool_saturated` 序列存在(§13.1) | 无(miniredis + ants 池 + 假 player_locator) |
+| EnterGame | 种子 → EnterGame:走快路径,身份补齐写进种子,TTL 保留,没有子表缓存键;EnterChainPool 满 → 回 `kLoginEnterGameBusy`、释放玩家锁、计 `pool_saturated` 且不进耗时直方图;起服预置后 `pool_saturated` 序列存在(§13.1) | 无(miniredis + ants 池 + 假 player_locator) |
 | 配置 | 整块缺失 = 关;两份样例 yaml 显式写出且为关;探针拒绝拼写错误 | 无 |
 | C++ | 不改代码,不新增用例。scene 的新号初始化分支今天也被冷读路径走着,没有单测是既有缺口(§10 R7) | — |
 | 端到端 | 本地全栈冒烟(可选),开服尖峰压测(L-14) | 本地 MySQL / Redis / Kafka / etcd / C++ 节点 |
@@ -316,7 +318,7 @@
    - 种子在慢 Redis 下的真实代价是另一件事:它多吃最多 3s 的 handler 预算,围栏写可能来不及发出,本次建角失败。失败时名字会释放,`player:zone` 映射和孤儿种子留下。
    - 原注释的口径本来就是「20 不是硬上界」,正确性靠围栏 + 回读。本批不改 TTL,只把注释改成如实的数。
    - zrpc `Timeout` 的注释按「常态 Redis 毫秒级」估算。种子在常态下也是毫秒级,所以不用改。
-   - **建角锁的释放**(2026-10-13 评审并入,既有缺陷):原先用请求 ctx 释放。handler ctx 一过期,释放命令发不出去,锁要等 `AccountLockTTL` 自然过期,期间同账号重试建角一律 `kLoginInProgress`。开种子后建角越过 10s 的机会略增,所以一并修:改用脱离请求 ctx 的 1s 预算释放(`createLockReleaseTimeout`)。释放按锁令牌比对,删不到别人的锁。`loginlogic.go` 里同类的 `accountLock.Release(l.ctx)` 不在本项范围,没有改。
+   - **建角锁的释放**(2026-10-13 评审并入,既有缺陷):原先用请求 ctx 释放。handler ctx 一过期,释放命令发不出去,锁要等 `AccountLockTTL` 自然过期,期间同账号重试建角一律 `kLoginInProgress`。开种子后建角越过 10s 的机会略增,所以一并修:改用脱离请求 ctx 的 1s 预算释放(`createLockReleaseTimeout`)。释放按锁令牌比对,删不到别人的锁。`loginlogic.go` 里同类的 `accountLock.Release(l.ctx)` 不在本项范围,没有改(2026-12-07 已改:登录的账号锁释放同样改用脱离请求 ctx 的 1s 预算,常量随之改名 `accountLockReleaseTimeout`,单测 `TestLoginReleasesTheAccountLockAfterTheRequestIsCanceled`;见 `infra-reconnect-overview.md` §4.1 R8 的 12-07 补记)。
    - **2026-10-15 补(§10 P7 已定)**:6b' 只读探测让持锁期间的 Redis 再多一次往返(两条 `EXISTS` 走一个 pipeline;1s ctx 预算同样只掐重发,单次最坏仍是 3s),而且不看种子开关:Redis 变成 4 次(关种子)/ 5 次(开种子),各步预算直接相加是 21s / 24s。探测的 ctx 派生自 handler ctx、排在围栏写之前,上面「围栏写最晚在 handler 截止时发出」的推导不变。现行 zrpc `Timeout` 已是 4000(`login.yaml` 顶部,2026-10-14 起,不归本项),`login.yaml` `Locker` 注释按 4s 算出的「合计约 10s、20 仍盖得住」同样不受影响,已在那里追加一句。上调 `Timeout` 按 P6 重算时把这一次算进去。
    - **2026-10-16 更正注**(上一条):「1s ctx 预算同样只掐重发」不完整。login 的 Redis 客户端没开 `ContextTimeoutEnabled`,go-redis 不按 ctx 截断 socket 读写,但取连接(连接池排队 `waitTurn`)与拨号认 ctx,所以 1s 子预算会让连接池等满超过 1s 的探测以 `DeadlineExceeded` 失败;探测又是 fail-closed,它就成了唯一一个预算短于 handler、又会拒绝建角的 Redis 步骤(读 blob、围栏写都直接用 handler ctx),并被记成一次 `id_probe_total{error}`。现已改为直接用 handler ctx(删去 `mintedIDProbeTimeout`),对池等待的容忍度与读 blob、围栏写一致;本条「围栏写最晚在 handler 截止时发出」的推导不变(6c 之后的每次写之前都查请求 ctx)。请求 ctx 在探测途中结束(取连接 / 拨号时返回 ctx 错误)的,仍拒绝,但只打 INFO、不计探测指标(§13.2 行为表 2026-10-16 补行)。同类说法「ctx 预算只掐重发」也出现在本条第 1 小条与代码里的 `newPlayerSeedTimeout`、`accountBlobReadBackTimeout`、`createLockReleaseTimeout`、`reverseMappingWriteTimeout` 注释上:它们同样会截断连接池等待,但这几步要么尽力而为(种子池等满超过 1s 记 `error`、建角照常),要么不决定建角拒不拒,行为上无害,本次没有改那几处代码注释。
 2. **失去一个早期信号:`player-storage-placement.md` §13 第 3 条的两种违规配置**。
@@ -333,10 +335,10 @@
    - `player_lifecycle.cpp:1916-1922`「CreatePlayer only writes account meta」、`player_lifecycle.cpp:2037-2041`「CreatePlayer only creates an account entry」:C++ 注释,随下一个 C++ 批次改,不为一句注释单独跑 MSBuild。
 6. **和 L-05 原文一致**。L-05 写的是「建角时写一个空的 PlayerAllData」,本方案就是这个,不是「新号标记」。
 7. **新号入场链的背压形态变了**(§6 第 21 行)。
-   - 今天新号的 apply 跑在 dispatcher worker 上,开种子后跑在 PreloadPool worker 上。
+   - 今天新号的 apply 跑在 dispatcher worker 上,开种子后跑在 EnterChainPool worker 上。
    - 后者容量有上限,而且是非阻塞提交,池满回 `kLoginEnterGameBusy`。
    - 这条路老玩家命中缓存时今天就在走,不是新机制;但开服首日新号占大头,池的占用时长会明显变长。
-   - L-14 压测必须观察池掉单(指标 `entergame_total{result="pool_saturated"}`,§7 第 4 步);出现掉单就调大 `PreloadPool.Size`。
+   - L-14 压测必须观察池掉单(指标 `entergame_total{result="pool_saturated"}`,§7 第 4 步);出现掉单就调大 `EnterChainPool.Size`。
 
 ## 10. 风险与待负责人拍板
 
@@ -351,7 +353,7 @@
 | R5 | 账号锁内多一次 Redis;Redis 卡顿时最坏多 3s | 正确性靠围栏,不受影响;观察 `stage="seed"` |
 | R6 | 收益没有实测 | 走 L-14 对比表;拿不出表不下性能结论 |
 | R7 | C++ 新号初始化分支没有单测 | 既有缺口,种子没新增风险;可在后续 C++ 批次补 |
-| R8 | 新号入场链改占 PreloadPool,池满回 `kLoginEnterGameBusy`(§6 第 21 行、§9 第 7 条) | L-14 看池掉单(`entergame_total{result="pool_saturated"}`);按需调大 `PreloadPool.Size` |
+| R8 | 新号入场链改占 EnterChainPool,池满回 `kLoginEnterGameBusy`(§6 第 21 行、§9 第 7 条) | L-14 看池掉单(`entergame_total{result="pool_saturated"}`);按需调大 `EnterChainPool.Size` |
 
 ### 待拍板
 
@@ -359,7 +361,7 @@
 |---|---|---|
 | P1 | 采用方案 A(种子只带 player_id,不带身份) | 采用 |
 | P2 | id 复用信号是否升级为拒绝建角 | **只告警**(仍待拍板;依据在 2026-10-13 评审后更正)。种子报 `parent_exists` / `owner_epoch_exists` 时,这个 id 上已有既有状态。旧持有者若经现行建角流程创建,它的 `player:zone` 映射已存在:同 zone 时 6d 是幂等空操作,拒绝不新增映射;不同 zone 在 6d 已被拒,到不了这里。只有旧持有者没有映射时才会留下一条,与第 7 步失败同类。只告警的代价:已确知 id 上有既有状态,仍把它交给新账号,首次入场读到那份缓存(与关着种子时相同,但此刻本可拦下)。若改为拒绝,要像 6d 失败分支一样先释放 6c 登记的名字,`TestCreatePlayer_SeedNeverOverwritesExistingParent` 与 `TestCreatePlayer_SeedRefusedAfterOwnerEpochMinted` 的期望同步改。可选做法见 P7。**负责人 2026-10-15 按『最标准』定为:采用 P7 且 P2 升级为拒绝**(上面「只告警(仍待拍板)」不再适用)。种子脚本报 `parent_exists` / `owner_epoch_exists` 时拒绝建角,tip 复用 6c / 6d 故障时的 `kLoginDataSerializeFailed`(不新增 tip 码);先按「确定已登记」释放 6c 的名字;6d 已登记的 `player:zone` 映射撤不掉 —— login 没有删除入口,data_service 的 `DeletePlayerData` 会连同这个 id 的玩家数据一起删,而 id 复用时删的正是旧持有者的数据,不能用 —— 留下一条并记 ERROR,与第 7 步失败口径一致。走到这一步的只剩探测与种子写之间窗口里冒出的状态,建角前就在的由 P7 的探测拦下。两条用例改为在这个窗口里注入状态、期望改为拒绝 + 名字释放(§13.2) |
-| P3 | 何时在 K8s / 开服档打开 | L-14 对比表出来、告警就位之后;另起一批改 `k8s_deploy.ps1`,同批补齐 login 在 K8s 上的 `Prometheus` 与 `PreloadPool`(§7 第 5 步) |
+| P3 | 何时在 K8s / 开服档打开 | L-14 对比表出来、告警就位之后;另起一批改 `k8s_deploy.ps1`,同批补齐 login 在 K8s 上的 `Prometheus` 与 `EnterChainPool`(§7 第 5 步) |
 | P4 | TTL 边界加固:快路径命中、且父键剩余 TTL 低于阈值时续期 | **不做**。窗口极小,且能自愈 |
 | P5 | `missing_required` 与 `db_placement_store_open_total{result=~"error|rejected"}` 两类告警是否作为硬门禁 | 是 |
 | P6 | 开种子后 `AccountLockTTL` 是否从 20 上调到 ≥22,让各步预算直接相加的 21s 仍被盖住(§9 第 1 条) | **不调**。仅当 zrpc `Timeout` 上调到约 17s 以上时才需要考虑;现行 10s 下 21s 到不了,20 仍盖得住(§9 第 1 条)。20 本来也不是硬上界,正确性靠围栏;上调的代价是 login 崩溃后同账号建角被挡得更久。`k8s_deploy.ps1` 从 `login.yaml` 读这个值,要调只改 `login.yaml` 一处,K8s 自动跟随 |
@@ -421,7 +423,7 @@ go test ./... -count=1
 
 **后续批(不在本批)**:
 
-- `k8s_deploy.ps1` 的 login ConfigMap 加这一键(待 P3)。同批必须补齐 login 在 K8s 上的观测面:ConfigMap 加 `Prometheus` 与 `PreloadPool`,`deploy/k8s/manifests/go-svc/login.yaml` 加抓取端口与 prometheus.io 注解(§7 第 5 步)。缺这两项时,§7 第 3 步的 login 告警和第 4 步的池掉单在集群里没有数据源。L-14 若在 K8s 上跑,排在压测之前。
+- `k8s_deploy.ps1` 的 login ConfigMap 加这一键(待 P3)。同批必须补齐 login 在 K8s 上的观测面:ConfigMap 加 `Prometheus` 与 `EnterChainPool`,`deploy/k8s/manifests/go-svc/login.yaml` 加抓取端口与 prometheus.io 注解(§7 第 5 步)。缺这两项时,§7 第 3 步的 login 告警和第 4 步的池掉单在集群里没有数据源。L-14 若在 K8s 上跑,排在压测之前。
 - C++ 三处过时注释(`player_lifecycle.cpp:1916-1922`、`:2037-2041`,`redis_client.h` 中 `kMaxLoadRetries` 上方注释)。
 - `stress_summarize.ps1` 的 dataloader 表加 hit/miss 计数列(可选);再加一行 `login_create_player_seed_total` 各 result 的计数(可选)。CreatePlayer stages 表的 seed 列和 EnterGame 表的 pool_saturated 列已在 §13.1 加上。
 - `loginlogic.go` 的 `accountLock.Release(l.ctx)` 与建角锁修复前是同一种写法(§9 第 1 条),待单独处理。
@@ -434,7 +436,7 @@ go test ./... -count=1
 | 条目 | 处置 | 文件 |
 |---|---|---|
 | G3-compile-1 | `chainBudget` 改回 5 分钟。它是被误带进提交的改动,与 `login.yaml:9` 的注释、[历史客户端设计](https://github.com/luyuan-cpp/xuanming-server-mmo/blob/2c07f2c28c627f2559f76b6699d82c4aa8aa05dd/docs/design/grpc-client-deadline-failure-callback.md) 重新一致 | `entergamelogic.go` |
-| G3-consistency-3 | 池满(PreloadPool 满、链未启动)计 `entergame_total{result="pool_saturated"}`,只计数,不进耗时直方图;起服由 `PrimeEnterGameMetrics` 预置为 0;汇总脚本 EnterGame 表加 pool_saturated 列,缺序列打印 n/a | `entergamelogic.go`、`clientplayerlogin/metrics.go`、`login.go`、`stress_summarize.ps1`、`test_stress_summarize.ps1`、`login.yaml`、本文 §6 / §7 |
+| G3-consistency-3 | 池满(EnterChainPool 满、链未启动)计 `entergame_total{result="pool_saturated"}`,只计数,不进耗时直方图;起服由 `PrimeEnterGameMetrics` 预置为 0;汇总脚本 EnterGame 表加 pool_saturated 列,缺序列打印 n/a | `entergamelogic.go`、`clientplayerlogin/metrics.go`、`login.go`、`stress_summarize.ps1`、`test_stress_summarize.ps1`、`login.yaml`、本文 §6 / §7 |
 | G3-consistency-4 | 建角锁的释放改用脱离请求 ctx 的 1s 预算(`createLockReleaseTimeout`) | `createplayerlogic.go` |
 | G3-consistency-1 | 汇总脚本 CreatePlayer stages 表加 seed 列,五个阶段 | `stress_summarize.ps1`、`test_stress_summarize.ps1` |
 | G3-consistency-5 | 种子 `error` 的日志与注释改为「写入未确认」;`idempotent` 单独打 INFO,成因说明更正 | `createplayer_seed.go`、`clientplayerlogin/metrics.go`、`dataloader/new_player_seed.go`(只改注释)、本文 §4.3 |
@@ -442,7 +444,7 @@ go test ./... -count=1
 | G3-spec-2 | K8s 打开步骤补上 login 的观测面缺口 | 本文 §7 第 5 步、§13 后续批 |
 | G3-spec-3 | 锁预算:21s 在现行 zrpc `Timeout` 10s 下到不了;P6 的前提改写 | `login.yaml`、本文 §9 第 1 条、§10 P6 |
 | G3-spec-4 | 配置用例对两份样例 yaml 都断言 `Enabled=false` | `config/new_player_seed_conf_test.go` |
-| G3-spec-5 | `PreloadPool` 的旧注释(「池满时丢任务,scene 侧重试补偿」)更正为与代码一致 | `login.yaml`、`svc/servicecontext.go`(只改 `SubmitPreload` 的函数注释) |
+| G3-spec-5 | `EnterChainPool` 的旧注释(「池满时丢任务,scene 侧重试补偿」)更正为与代码一致 | `login.yaml`、`svc/servicecontext.go`(只改 `SubmitEnterChain` 的函数注释) |
 
 **新增用例**(3 个 Go 用例,1 个新文件):
 
@@ -451,7 +453,7 @@ go test ./... -count=1
 - 同一文件的 `TestPrimeEnterGameMetrics_ExposesPoolSaturatedSeries`:预置之后序列存在。
 - `test_stress_summarize.ps1` 新造两份 login 快照(有序列 / 缺序列),断言两张表的表头与四行数据。
 
-**没有做的**:`deploy/login-stack.linux/login.yaml` 没有改动(它没有那段旧的 PreloadPool 注释,锁预算注释也只在 etc 那份)。
+**没有做的**:`deploy/login-stack.linux/login.yaml` 没有改动(它没有那段旧的 EnterChainPool 注释,锁预算注释也只在 etc 那份)。
 
 **交 Gemini 的验证**(先在 `go/login` 下串行跑,不需要外部服务;最后一条在仓库根):
 

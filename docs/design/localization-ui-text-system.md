@@ -285,3 +285,32 @@ message LocalePack {
    - 新增 `QdaoServerSelectView.Localization.cs` 在运行时覆写烘焙预制体 `QdaoServerSelect.prefab` 全部静态文本，并在登录设置面板与主城设置面板（`CitySettingsUiRoot`）接入「简体中文 / English」即时切换入口与世界 HUD 同步刷新；
    - 新增零 GC 的 `UiLocalizationCache<T>`，将全客户端 39 处 `static readonly` 静态文案缓存全部改造为随 `SnapshotVersion` 自动失效的动态缓存；
    - 完成全量 10,850 条长尾唯一中文条目的英文补齐并校验落盘：`locale_en.pb` 实现 **100% 英文覆盖**（UI 9,475/9,475、Tip 624/624、46 张配置表 1,797/1,797，0 回退、0 残余中文）。
+
+## 八、已知缺口：服务端代码里拼出的展示文字（2026-12-08 发现，待开任务）
+
+> go/match 错误文案英文化时顺带查出（[go-error-text-english.md](go-error-text-english.md)）。二期盘点了四类源：UI、Tip、配置表、系统邮件与公告。服务端代码里直接拼出、随应答下发的展示文字不在盘点范围，所以 `locale_en.pb` 的「100% 覆盖」不包含这一类。
+
+**现象**：客户端把服务端下发的字符串原样嵌进本地化模板。服务端 `go/match/internal/authority/ranked.go` 的 `seasonNameFor` 返回 `第%d赛季`，并写进赛季记录；客户端 `Assets/Scripts/UI/Ugui/Ranked/RankedLobbyPanel.cs:264` 用 `UiText.Format(UiTextIds.UI_RANKED_0204, s.SeasonName)` 显示。切到 English 后，英文句子里仍然是「第3赛季」。
+
+**go/match 盘点**（非测试代码，路径在 `go/match/internal/` 下）：
+
+| 位置 | 下发的中文 | 性质 |
+|---|---|---|
+| `authority/ranked.go` 的 `seasonNameFor`；首个赛季的 `SeasonName: "第一赛季"` | 排位赛季名，落库后下发 | 可由赛季号推出 |
+| `authority/tournament.go` 的 `tournamentSeasonName` | 「第%d赛季·群仙问道赛」 | 可由赛季号推出 |
+| `puzzle/spec.go` 的 `DeriveHonor` | 残局荣誉称谓，四档 | 已同时返回档位码 |
+| `tournament/rules.go` 的 `ClassifyHighlightTag` | 名局录标签，四种 | 已同时返回标签码 |
+| `spectatechat/hub.go` 的 `SanitizeSenderName`；`tournament/spectate_cheer.go` 的 `sanitizeCheerSenderName` | 发言人名字为空时，兜底为「参战道友」「观战道友」 | 兜底名 |
+| `logic/jianghu_duel_logic.go` 的 `resolveDisplayNames`、`memberNameOf` | 查不到昵称时，兜底为「道友<玩家ID>」 | 兜底名 |
+| `ranked/catalog.go` 的内置角色目录 | `Name`、`RoleTag` 各 6 条 | 内置目录数据 |
+| `tournament/catalog.go` 的奖励档位 | `Desc` 9 条；同表的 `MailTitle` / `MailBody` 已走 `EncodeTable("TournamentReward", ...)` | 内置目录数据 |
+
+**建议做法**（开工前先核实客户端现有字段与表）：
+
+1. **能由码推出的，只下发码**。赛季名由赛季号渲染，残局荣誉由档位码渲染，名局录标签由标签码渲染，都由客户端按本地化表完成，服务端不再拼文字。项目未上线、数据可清空，客户端改完后可直接删掉下发文字的字段（按 AGENTS §4，删掉的字段号写 `reserved`，不复用）。
+2. **兜底名下发空串**，客户端显示本地化占位（区分参战和观战）。不选 `@@i18n:` 令牌：这几个名字字段里也会出现玩家自己写的昵称，必须保持 `allowLocalizedToken: false`，防止玩家伪造令牌。
+3. **内置目录数据按二期配置表的口径处理**：进 `TableText.xlsx`，下发 `@@i18n:tbl:<Table>:<rowId>:<field>`；或者只下发行 ID，由客户端查表。
+4. **验收**：
+   - Go 单测钉住：这些字段不再含中文；
+   - 客户端切到 English，逐个界面核对：排位大厅、赛季回顾、群仙问道赛、名局录、残局、观战聊天、江湖恩怨。
+5. **其它服务同类问题**：用同一查法盘点，即列出非测试代码里的中文字面量，逐条看是否随应答下发，结果补进本节。本节目前只盘了 go/match。Java 版：TODO，在 Java 仓的 `PARITY.md` 登记。

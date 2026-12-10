@@ -19,14 +19,14 @@ import (
 // 调用方是参与者和 chat,各用自己的密钥;只读,所以不再按方法区分调用方。目录里没有这个角色回 found=false,读不到回 retry=true。
 func (s *DataServiceServer) GetRoleFenceState(ctx context.Context, in *dspb.GetRoleFenceStateRequest) (*dspb.GetRoleFenceStateResponse, error) {
 	if s.svcCtx.RoleFenceStates == nil || s.svcCtx.RoleFenceAuth == nil {
-		return nil, status.Error(codes.Unavailable, "角色护栏目录未就绪")
+		return nil, status.Error(codes.Unavailable, "the role fence directory is not ready")
 	}
 	if _, err := s.svcCtx.RoleFenceAuth.Verify(ctx, accountdirectory.MethodPrefix+"GetRoleFenceState", in); err != nil {
 		// Verify 先看 ctx。调用方已放弃不等于证明无效,和读失败一样带内回 retry。
 		if ctx.Err() != nil {
 			return &dspb.GetRoleFenceStateResponse{Retry: true}, nil
 		}
-		return nil, status.Error(codes.PermissionDenied, "角色护栏调用证明无效")
+		return nil, status.Error(codes.PermissionDenied, "invalid caller proof for the role fence")
 	}
 	state, err := s.svcCtx.RoleFenceStates.RoleFenceState(ctx, in.GetPlayerId())
 	switch {
@@ -46,13 +46,13 @@ func (s *DataServiceServer) GetRoleFenceState(ctx context.Context, in *dspb.GetR
 // 原件不合法回 InvalidArgument:调用方自己先核过,走到这里是缺陷,不能当成「登记已失效」。读不到回 retry=true。
 func (s *DataServiceServer) VerifyRoleAdmission(ctx context.Context, in *dspb.VerifyRoleAdmissionRequest) (*dspb.VerifyRoleAdmissionResponse, error) {
 	if s.svcCtx.RoleAdmissionChecks == nil || s.svcCtx.RoleFenceAuth == nil {
-		return nil, status.Error(codes.Unavailable, "角色入场校验未就绪")
+		return nil, status.Error(codes.Unavailable, "the role admission check is not ready")
 	}
 	if _, err := s.svcCtx.RoleFenceAuth.Verify(ctx, accountdirectory.MethodPrefix+"VerifyRoleAdmission", in); err != nil {
 		if ctx.Err() != nil {
 			return &dspb.VerifyRoleAdmissionResponse{Retry: true}, nil
 		}
-		return nil, status.Error(codes.PermissionDenied, "角色护栏调用证明无效")
+		return nil, status.Error(codes.PermissionDenied, "invalid caller proof for the role fence")
 	}
 	valid, err := s.svcCtx.RoleAdmissionChecks.VerifyRoleAdmission(ctx, in.GetAdmission())
 	switch {

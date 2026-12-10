@@ -37,7 +37,7 @@ func Signed(secret []byte, domain string, value proto.Message) (*pb.SignedNetwor
 
 func Verify(secret []byte, domain string, signed *pb.SignedNetworkProbe, value proto.Message) error {
 	if len(secret) < 32 || signed == nil || len(signed.Payload) == 0 || len(signed.Payload) > 8192 || !hmac.Equal(Sign(secret, domain, signed.Payload), signed.Signature) {
-		return errors.New("地域探测签名无效")
+		return errors.New("invalid region probe signature")
 	}
 	return proto.Unmarshal(signed.Payload, value)
 }
@@ -94,7 +94,7 @@ func DecodeProfile(payload []byte) (*pb.MatchNetworkProfile, error) {
 		return nil, err
 	}
 	if p.PlanId == "" || p.SessionBinding == "" {
-		return nil, errors.New("探测计划缺失")
+		return nil, errors.New("probe plan missing")
 	}
 	return p, nil
 }

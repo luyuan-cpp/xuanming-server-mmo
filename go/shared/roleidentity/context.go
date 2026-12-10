@@ -15,7 +15,7 @@ type key struct{}
 // Capture 保存原件副本；禁止在事务开始后用当前owner重新制造调用者身份。
 func Capture(ctx context.Context, owned *dspb.AccountRoleOwnership) (context.Context, error) {
 	if owned == nil || owned.Role.GetPlayerId() == 0 || !accountdirectory.ValidAccount(owned.Account) || owned.OwnerRevision == 0 {
-		return nil, errors.New("原会话角色归属不完整")
+		return nil, errors.New("original session role ownership incomplete")
 	}
 	return context.WithValue(ctx, key{}, proto.Clone(owned).(*dspb.AccountRoleOwnership)), nil
 }

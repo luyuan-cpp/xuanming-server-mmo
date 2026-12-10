@@ -392,7 +392,7 @@ TiDB 决策 D1 的「映射持久化兜底表」仍是遗留项(§11.4)。
 - 映射(`player:zone` + `player:placement`)持久化兜底表(D1)。2026-10-12 起草方案,已拍板,分批落码中(第 1a 批:存储底座 + W1 开关,默认 redis):[player-route-mapping-durability-proposal.md](./player-route-mapping-durability-proposal.md),库为真源、Redis 为带就绪标记的完整副本,合服围栏与 `merged_into` 一并落库。
 - 真实集群演练:pin 合服 + relocate + 反向 relocate,各跑一次并记录耗时。
 - 压测:go/db 每条写多一次 MGET、落库后一次 GET,按 AGENTS.md §6 出对比表后再下性能结论。
-- data_service 号段水位地板在 `player_database` 与全局库同库时才生效(`store/schema.go`、`id_segment_store.go`),全局库落地后要复核。
+- ~~data_service 号段水位地板在 `player_database` 与全局库同库时才生效,全局库落地后要复核。~~ 2026-12-07 核掉:2026-10-30 起发号器不用数据库,水位地板(`raiseIdSegmentFloor`)随 `id_segment` 表一起删了,恢复全局库不影响发号([总体方案](./player-data-tidb-scaling-plan.md) §6.4)。
 - 同表结构副本(`go/player_locator/mysql_database_table.sql`)在混库后要改;清库脚本(`stress_round19.ps1`、`currency_crash_window.ps1`)2026-11-11 已改成按 go/login 的 `Placement` 逐个清本地域的存档库(A17c)。
 - (v2.1 补)pin 合服在 src / dst 分属不同 data Redis 集群时的 blob 处置(§10.4),目前工具要求这类部署改用 copy 模式。**已定(负责人 2026-09-28,2026-10-12 同步)**:保留拒绝,不再是待拍板项;限制本身仍在,只要部署真的拆成多个 data Redis 集群,就得先回到这一条。
 - (v2.1 补)删号流程与 `player:placement` 的关系:`DeletePlayerZone*` 只删 `player:zone`,残留的落点记录会在同 id 重新登记时被保留(§8.1)。

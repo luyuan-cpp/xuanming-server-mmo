@@ -8,7 +8,8 @@ namespace
 {
     // 顺序必须与 GuidKind 的枚举项**逐项对应**(下面的 static_assert 只拦数量不一致,
     // 拦不住顺序写反 —— 加种类时照着枚举的顺序往后追加即可)。
-    // 这些字符串同时是 id_segment.biz_tag,改名等于换一张计数器行,不要随手改。
+    // 这些字符串同时是发号请求的 biz_tag,要登记在 data_service 的 IdSegment.Tags 里。所有种类共用一个计数器,
+    // 改名不会重号,但新名字没登记就领不到段(scene 的号段就绪门一直不过),指标也换了 label,不要随手改。
     constexpr const char *kGuidKindNames[] = {
         "item",     // GuidKind::kItem
         "txlog",    // GuidKind::kTxLog

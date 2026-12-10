@@ -74,7 +74,7 @@ func resolveAuthProviders(cfg AuthConfig, relaxed bool, lookup func(string) (str
 		}
 		if !q.RequestUnionId && q.RequireUnionId {
 			return AuthProviderSecrets{}, warnings, fmt.Errorf(
-				"AuthProviders.QQ.RequestUnionId=false 时永远拿不到 unionid,RequireUnionId 必须同时显式写 false")
+				"AuthProviders.QQ.RequestUnionId=false never yields a unionid, so RequireUnionId must also be set to false explicitly")
 		}
 		key, ws, err := resolveAuthCredential("QQ", "AppKey", q.AppKeyEnv, q.AppKey, false, relaxed, lookup)
 		if err != nil {
@@ -234,13 +234,13 @@ func resolveMiniGameProvider(name string, m *MiniGameAuthConf, relaxed bool,
 // checkAuthAppId:AppId 是公开值,可以写在配置里,但不能为空、不能带首尾空白、不能是未展开的占位符。
 func checkAuthAppId(provider, appId string) error {
 	if containsUnexpandedPlaceholder(appId) {
-		return fmt.Errorf("AuthProviders.%s.AppId 含未展开的 ${...}:login 不展开环境变量,请直接写应用号", provider)
+		return fmt.Errorf("AuthProviders.%s.AppId contains an unexpanded ${...}: login does not expand environment variables, write the app ID directly", provider)
 	}
 	if strings.TrimSpace(appId) == "" {
-		return fmt.Errorf("AuthProviders.%s.AppId 不能为空", provider)
+		return fmt.Errorf("AuthProviders.%s.AppId must not be empty", provider)
 	}
 	if appId != strings.TrimSpace(appId) {
-		return fmt.Errorf("AuthProviders.%s.AppId 含首尾空白", provider)
+		return fmt.Errorf("AuthProviders.%s.AppId has leading or trailing whitespace", provider)
 	}
 	return nil
 }
@@ -252,20 +252,20 @@ func checkOAuthEndpoint(provider, raw string, relaxed bool) error {
 		return nil
 	}
 	if containsUnexpandedPlaceholder(raw) {
-		return fmt.Errorf("AuthProviders.%s.Endpoint 含未展开的 ${...}", provider)
+		return fmt.Errorf("AuthProviders.%s.Endpoint contains an unexpanded ${...}", provider)
 	}
 	u, err := url.Parse(raw)
 	if err != nil {
-		return fmt.Errorf("AuthProviders.%s.Endpoint 不是合法 URL", provider)
+		return fmt.Errorf("AuthProviders.%s.Endpoint is not a valid URL", provider)
 	}
 	switch scheme := strings.ToLower(u.Scheme); {
 	case scheme == "https":
 	case scheme == "http" && relaxed:
 	default:
-		return fmt.Errorf("AuthProviders.%s.Endpoint 生产模式只接受 https://(http:// 只在 Mode=dev/test 放行)", provider)
+		return fmt.Errorf("AuthProviders.%s.Endpoint only accepts https:// in production mode (http:// is allowed only with Mode=dev/test)", provider)
 	}
 	if u.Opaque != "" || u.Hostname() == "" || u.User != nil || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" {
-		return fmt.Errorf("AuthProviders.%s.Endpoint 须是 scheme://主机[:端口][/路径],不带用户信息、查询串与片段", provider)
+		return fmt.Errorf("AuthProviders.%s.Endpoint must be scheme://host[:port][/path] without user info, query string or fragment", provider)
 	}
 	return nil
 }
@@ -278,14 +278,14 @@ func resolveAuthCredential(provider, field, envName, inline string, required, re
 	lookup func(string) (string, bool)) (string, []string, error) {
 	envField := field + "Env"
 	if containsUnexpandedPlaceholder(envName) || containsUnexpandedPlaceholder(inline) {
-		return "", nil, fmt.Errorf("AuthProviders.%s.%s 含未展开的 ${...}:login 不展开环境变量,请在 %s 里写环境变量名",
+		return "", nil, fmt.Errorf("AuthProviders.%s.%s contains an unexpanded ${...}: login does not expand environment variables, put the environment variable name in %s",
 			provider, field, envField)
 	}
 
 	if name := strings.TrimSpace(envName); name != "" {
 		v, ok := lookup(name)
 		if !ok || strings.TrimSpace(v) == "" {
-			return "", nil, fmt.Errorf("AuthProviders.%s.%s=%q,但该环境变量缺失或为空", provider, envField, name)
+			return "", nil, fmt.Errorf("AuthProviders.%s.%s=%q, but that environment variable is missing or empty", provider, envField, name)
 		}
 		if err := checkCredentialValue(provider, field, v, relaxed); err != nil {
 			return "", nil, err
@@ -300,12 +300,12 @@ func resolveAuthCredential(provider, field, envName, inline string, required, re
 
 	if inline == "" {
 		if required {
-			return "", nil, fmt.Errorf("AuthProviders.%s 需要 %s(存放 %s 的环境变量名)", provider, envField, field)
+			return "", nil, fmt.Errorf("AuthProviders.%s requires %s (the name of the environment variable holding %s)", provider, envField, field)
 		}
 		return "", nil, nil
 	}
 	if !relaxed {
-		return "", nil, fmt.Errorf("生产模式不接受内联的 AuthProviders.%s.%s:真实凭据只能经 %s 指向的环境变量注入",
+		return "", nil, fmt.Errorf("production mode does not accept inline AuthProviders.%s.%s: real credentials must be injected through the environment variable named by %s",
 			provider, field, envField)
 	}
 	if err := checkCredentialValue(provider, field, inline, relaxed); err != nil {
@@ -317,15 +317,15 @@ func resolveAuthCredential(provider, field, envName, inline string, required, re
 // checkCredentialValue 拦住「看起来就不对」的凭据值。
 func checkCredentialValue(provider, field, v string, relaxed bool) error {
 	if containsUnexpandedPlaceholder(v) {
-		return fmt.Errorf("AuthProviders.%s.%s 的值含未展开的 ${...}", provider, field)
+		return fmt.Errorf("the value of AuthProviders.%s.%s contains an unexpanded ${...}", provider, field)
 	}
 	// 常见于 kubectl create secret --from-file 带进的行尾换行:原样发给渠道只会得到「密钥无效」,
 	// 而且看日志查不出来。这里不替运维 trim(那会让同一份 Secret 在不同服务里含义不同),直接拒绝。
 	if v != strings.TrimSpace(v) {
-		return fmt.Errorf("AuthProviders.%s.%s 的值含首尾空白(常见于 Secret 带进的换行)", provider, field)
+		return fmt.Errorf("the value of AuthProviders.%s.%s has leading or trailing whitespace (often a newline carried in from the Secret)", provider, field)
 	}
 	if !relaxed && IsPlaceholderSecret(v) {
-		return fmt.Errorf("AuthProviders.%s.%s 是占位串:它已经进过 git / 部署脚本 / 文档,等于公开值", provider, field)
+		return fmt.Errorf("AuthProviders.%s.%s is a placeholder string: it has appeared in git / deploy scripts / docs, so it is effectively public", provider, field)
 	}
 	return nil
 }

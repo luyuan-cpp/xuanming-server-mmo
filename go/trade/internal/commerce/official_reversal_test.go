@@ -108,15 +108,41 @@ func TestPlanOfficialFollowsPaymentRevisions(t *testing.T) {
 		r, w := newContract()
 		planOfficial(r, w, 1)
 		settle(r, w, rejectedOutcome)
-		expect(t, r, w, "official_refund", 8, "", 0)
+		expect(t, r, w, stageOfficialRefund, Cancelled, "", 0)
 		if officialDeliveryState(r, w) != "REFUND_PENDING" {
 			t.Fatalf("delivery=%q", officialDeliveryState(r, w))
+		}
+	})
+
+	// 补发被拒与首次发放被拒同一种结局(jubaozhai-market.md §15.7.4):付款有效而发放到不了位,这一单不交付,商城退回原款。
+	// 交付待办早已按 DELIVERED 了结,REFUND_PENDING 由扣回待办的回执带回。以前这里转人工,商城侧却没有退款出口。
+	t.Run("撤回撤销后补发被拒:转退款", func(t *testing.T) {
+		r, w := newContract()
+		planOfficial(r, w, 1)
+		settle(r, w, appliedOutcome)
+		revise(r, w, 1)
+		planOfficial(r, w, 1)
+		settle(r, w, appliedOutcome)
+		revise(r, w, 2)
+		planOfficial(r, w, 1)
+		expect(t, r, w, stageOfficialDeliver, Delivering, "official_regrant_2", 4)
+		settle(r, w, rejectedOutcome)
+		expect(t, r, w, stageOfficialRefund, Cancelled, "", 0)
+		if delivery, reversal := officialDeliveryState(r, w), officialReversalState(r, w); delivery != "DELIVERED" || reversal != "REFUND_PENDING" {
+			t.Fatalf("delivery=%q reversal=%q", delivery, reversal)
+		}
+		// 终局也跟着付款修订走:再被撤销时回到收敛阶段,买家不持有、也不该持有,不加腿直接按撤销结案。
+		revise(r, w, 3)
+		planOfficial(r, w, 1)
+		expect(t, r, w, stageOfficialReversed, Cancelled, "", 0)
+		if len(w.Legs) != 3 || officialReversalState(r, w) != "REVERSED" {
+			t.Fatalf("legs=%d reversal=%q", len(w.Legs), officialReversalState(r, w))
 		}
 	})
 }
 
 // 合同存成引擎不再推进的阶段时,名下的资产指令行才算业务已消费、可以进清理(opsConsumedStage)。
-// official_refund(停靠)与 official_written_off(核销)也在其中:没有 advance 会再经过它们,进入的那一次不标就永远不标,
+// official_refund(等商城退款)与 official_written_off(核销)也在其中:没有 advance 会再经过它们,进入的那一次不标就永远不标,
 // 指令行一直留在表里。还在推进或停在人工的阶段不算:腿可能在途,证据也要留着。
 func TestOpsConsumedStageCoversEveryStageTheEngineStopsAt(t *testing.T) {
 	for _, stage := range []string{"done", stageOfficialReversed, stageOfficialRefund, stageOfficialWrittenOff, "rmb_delivered", "rmb_returned"} {

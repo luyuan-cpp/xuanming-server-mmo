@@ -23,6 +23,7 @@ func TestRecordReplayOnlyPVP(t *testing.T) {
 		matchpb.MatchMode_MATCH_MODE_5V5:               true,
 		matchpb.MatchMode_MATCH_MODE_PVP_TEAM:          true,
 		matchpb.MatchMode_MATCH_MODE_POLARITY_5V5:      true,
+		matchpb.MatchMode_MATCH_MODE_SKILL_CLONE:       true,
 		matchpb.MatchMode_MATCH_MODE_GUILD_WAR_PVP:     true,
 		matchpb.MatchMode_MATCH_MODE_GUILD_WAR_SIEGE:   false,
 		matchpb.MatchMode_MATCH_MODE_SEASON_TOURNAMENT: true,

@@ -68,19 +68,19 @@ const (
 )
 
 // errCorruptContract 标记"合同自身的持久数据坏了"的确定性失败:重试只会每轮撞同一个错。
-var errCorruptContract = errors.New("交易合同数据损坏")
+var errCorruptContract = errors.New("trade contract data is corrupt")
 
 // corrupt 把 err 标成确定性坏数据。errors.Is(…, errCorruptContract) 与 errors.Is(…, 原错误) 同时成立。
 func corrupt(err error) error { return fmt.Errorf("%w: %w", errCorruptContract, err) }
 
 // errRoleConflict 标记"交易参与角色已换主、被人民币寄售冻结或目录行不合格":长期状态,不是存储抖动,
 // 按 role_conflict 分钟级复查(2026-10-22)。包装里同时带着 ErrConflict,客户端拿到的 tip 码不变(commerceCode 用 errors.As)。
-var errRoleConflict = errors.New("交易参与角色已换主或被冻结")
+var errRoleConflict = errors.New("trade participant role changed owner or is frozen")
 
 // errStaleObservation 标记乐观并发冲突:锁内复核发现 Due / 预读之后,合同或对手方已被别的写者推进
 // (多副本同时推进同一批合同时的正常现象)。重新读一次就能消解,所以不推迟,下一轮立即重试(2026-10-22)。
 // 同样带着 ErrConflict。
-var errStaleObservation = errors.New("交易合同观察已过期")
+var errStaleObservation = errors.New("trade contract observation is stale")
 
 func roleConflict() error     { return fmt.Errorf("%w: %w", errRoleConflict, ErrConflict) }
 func staleObservation() error { return fmt.Errorf("%w: %w", errStaleObservation, ErrConflict) }
@@ -249,7 +249,7 @@ func init() {
 func (e *Engine) step(ctx context.Context, r *tradepb.TradeCommerceRecord) error {
 	if r.Kind == 6 {
 		if e.Rmb == nil {
-			return errors.New("人民币寄售恢复器未装配")
+			return errors.New("RMB consignment recovery handler is not wired")
 		}
 		return e.Rmb.step(ctx, r)
 	}
@@ -263,11 +263,8 @@ func (e *Engine) step(ctx context.Context, r *tradepb.TradeCommerceRecord) error
 	case "bid_held":
 		return e.settleHeldBid(ctx, r)
 	}
-	if r.Kind == 1 && w.Stage == stageOfficialRefund {
-		return e.parkOfficialRefund(ctx, r, w)
-	}
 	if err := e.advance(ctx, r); err != nil {
-		return fmt.Errorf("推进交易合同: %w", err)
+		return fmt.Errorf("advance trade contract: %w", err)
 	}
 	if r.Kind == 4 && r.Side != 0 {
 		// advance 已提交:这一行要么已重存(版本已变、updated_ms 写成现在),要么没有变化、下次到期已排远
@@ -316,7 +313,7 @@ func recordMatchFailure(takerID uint64, err error) {
 func (e *Engine) settleHeldBid(ctx context.Context, r *tradepb.TradeCommerceRecord) error {
 	parent, err := e.Repo.Get(ctx, r.ParentId)
 	if errors.Is(err, sql.ErrNoRows) {
-		return corrupt(fmt.Errorf("持有竞价的拍品 %d 不存在", r.ParentId))
+		return corrupt(fmt.Errorf("auction lot %d holding the bid does not exist", r.ParentId))
 	}
 	if err != nil {
 		return err
@@ -326,10 +323,10 @@ func (e *Engine) settleHeldBid(ctx context.Context, r *tradepb.TradeCommerceReco
 	case Cancelled:
 		lw, err := data.Workflow(parent)
 		if err != nil {
-			return corrupt(fmt.Errorf("拍品 %d 的 workflow 解不开,判不了冻结款是否还在出价里: %w", parent.CommerceId, err))
+			return corrupt(fmt.Errorf("auction lot %d workflow cannot be decoded, so it is unknown whether the frozen funds are still held by the bid: %w", parent.CommerceId, err))
 		}
 		if !heldBidKeepsFunds(lw, r.CommerceId) {
-			return corrupt(fmt.Errorf("拍品 %d 按撤单结案,卖家所得腿却发出过或赢家那份货到过,出价 %d 的冻结款不能自动退回", parent.CommerceId, r.CommerceId))
+			return corrupt(fmt.Errorf("auction lot %d was closed as cancelled, but its seller proceeds leg was sent or the winner's goods arrived, so the frozen funds of bid %d cannot be refunded automatically", parent.CommerceId, r.CommerceId))
 		}
 	default:
 		now := e.now()
@@ -577,10 +574,10 @@ func (e *Engine) ackReceipts(ctx context.Context) error {
 		ok, err := assetop.AcknowledgeReceipt(child, e.Applier, e.Ledger, op.Request())
 		cancel()
 		if err != nil {
-			failures = errors.Join(failures, fmt.Errorf("交易收据确认依赖失败 op_id=%d: %w", op.OpID, err))
+			failures = errors.Join(failures, fmt.Errorf("trade receipt ack dependency failed op_id=%d: %w", op.OpID, err))
 		} else if ok {
 			if err := e.Repo.Acked(ctx, op.OpID); err != nil {
-				failures = errors.Join(failures, fmt.Errorf("交易收据待办清理失败 op_id=%d: %w", op.OpID, err))
+				failures = errors.Join(failures, fmt.Errorf("trade receipt pending ack cleanup failed op_id=%d: %w", op.OpID, err))
 			}
 		}
 		e.ackAfterOpID = op.OpID

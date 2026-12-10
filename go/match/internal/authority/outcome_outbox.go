@@ -35,14 +35,15 @@ const (
 
 // 投递计数的 outcome 标签(封闭集合)。指标只用 kind / outcome 两个低基数维度,battle_id / player_id 一律不进。
 const (
-	OutboxPublished  = "published"   // 结果已发 Kafka 并标记
-	OutboxPending    = "pending"     // 个人原件已在 Inbox、尚未 APPLIED,按退避(5 秒到 5 分钟)再查
-	OutboxApplied    = "applied"     // 个人原件已 APPLIED,发件箱销账
-	OutboxFailed     = "failed"      // 投递失败或回执不合法;行留在认领租约里,到期由任一副本重投原件
-	OutboxCorrupt    = "corrupt"     // 存量原件与摘要不符,不投递
-	OutboxClaimLost  = "claim_lost"  // 认领 CAS 输给了别的副本或别的轮次,本轮不投
-	OutboxDeferred   = "deferred"    // 本轮认领预算用尽,没认领、没改行,留给下一轮
-	OutboxStoreError = "store_error" // 认领或回写的 SQL 失败;本轮不再派发新行
+	OutboxPublished   = "published"    // 结果已发 Kafka 并标记
+	OutboxPending     = "pending"      // 个人原件已在 Inbox、尚未 APPLIED,按退避(5 秒到 5 分钟)再查
+	OutboxApplied     = "applied"      // 个人原件已 APPLIED,发件箱销账
+	OutboxRoleRemoved = "role_removed" // 角色已删除:收据被删角收尾作废,或收件箱从没收过这一局;个人结算随角色作废,销账(dispatch_state=3)
+	OutboxFailed      = "failed"       // 投递失败或回执不合法;行留在认领租约里,到期由任一副本重投原件
+	OutboxCorrupt     = "corrupt"      // 存量原件与摘要不符,不投递
+	OutboxClaimLost   = "claim_lost"   // 认领 CAS 输给了别的副本或别的轮次,本轮不投
+	OutboxDeferred    = "deferred"     // 本轮认领预算用尽,没认领、没改行,留给下一轮
+	OutboxStoreError  = "store_error"  // 认领或回写的 SQL 失败;本轮不再派发新行
 )
 
 // OutcomeOutboxOptions 是终局发件箱一轮投递的批量与并发参数,对应配置 GlobalMatch.OutcomeOutbox(装配在 svc/servicecontext.go,
@@ -88,7 +89,7 @@ func (o OutcomeOutboxOptions) Normalized() (OutcomeOutboxOptions, error) {
 		case *field.value == 0:
 			*field.value = field.def
 		case *field.value < 0 || *field.value > field.max:
-			return OutcomeOutboxOptions{}, fmt.Errorf("终局发件箱参数%s=%d越界，须在1到%d之间", field.name, *field.value, field.max)
+			return OutcomeOutboxOptions{}, fmt.Errorf("outcome outbox option %s=%d out of range, must be between 1 and %d", field.name, *field.value, field.max)
 		}
 	}
 	return o, nil
@@ -110,7 +111,7 @@ const (
 // 从不在投递时重算。返回本轮全部投递失败与第一处 SQL 失败的合并错误;调用方只记日志与 HoldRelay,下一轮照常重试。
 func (s *Store) PublishBattleOutcomes(ctx context.Context, client func(context.Context) (inboxpb.PlayerInboxClient, error), secret string, publish func(context.Context, uint64, []byte) error, options OutcomeOutboxOptions) error {
 	if client == nil || publish == nil {
-		return errors.New("终局投递端口未装配")
+		return errors.New("outcome delivery ports not wired")
 	}
 	o, err := options.Normalized()
 	if err != nil {
@@ -322,7 +323,7 @@ func (s *Store) publishOutcomeResult(ctx context.Context, r *pb.MatchBattleCompl
 		return outboxRowResult{outcome: OutboxClaimLost}
 	}
 	if d := sha256.Sum256(r.RawPayload); !bytes.Equal(d[:], r.PayloadDigest) {
-		return outboxRowResult{outcome: OutboxCorrupt, err: errors.New("结果outbox摘要损坏")}
+		return outboxRowResult{outcome: OutboxCorrupt, err: errors.New("result outbox digest corrupted")}
 	}
 	call, cancel := context.WithTimeout(ctx, outcomeOutboxCallTimeout)
 	err = publish(call, r.BattleId, r.RawPayload)
@@ -337,7 +338,8 @@ func (s *Store) publishOutcomeResult(ctx context.Context, r *pb.MatchBattleCompl
 }
 
 // deliverSettlementSource 认领一行个人结算,首投 Enqueue 或到期 Lookup,按签名回执推进 inbox_seq / 状态与下次到期:
-// APPLIED 销账(dispatch_state=2),PENDING 按原签发时间退避(pendingSettlementDelayMs)。
+// APPLIED 销账(dispatch_state=2),PENDING 按原签发时间退避(pendingSettlementDelayMs);
+// 角色已删除(settlementVoidedWithRole)销成 dispatch_state=3,不再投。票由他的删角收尾释放(RoleFencePurge),这里不碰票。
 func (s *Store) deliverSettlementSource(ctx context.Context, r *pb.MatchBattleSettlementSourceRecord, stamp, lease uint64, client func(context.Context) (inboxpb.PlayerInboxClient, error), secret string) outboxRowResult {
 	claimed, err := s.claimOutboxRow(ctx, "UPDATE match_battle_settlement_source SET next_retry_ms=? WHERE battle_id=? AND player_id=? AND dispatch_state=1 AND next_retry_ms=?", lease, r.BattleId, r.PlayerId, r.NextRetryMs)
 	if err != nil {
@@ -347,7 +349,7 @@ func (s *Store) deliverSettlementSource(ctx context.Context, r *pb.MatchBattleSe
 		return outboxRowResult{outcome: OutboxClaimLost}
 	}
 	if d := sha256.Sum256(r.SettlementProto); !bytes.Equal(d[:], r.PayloadDigest) {
-		return outboxRowResult{outcome: OutboxCorrupt, err: errors.New("个人outbox摘要损坏")}
+		return outboxRowResult{outcome: OutboxCorrupt, err: errors.New("personal settlement outbox digest corrupted")}
 	}
 	call, cancel := context.WithTimeout(ctx, outcomeOutboxCallTimeout)
 	seq, state, err := deliverBattleOriginal(call, r, client, secret)
@@ -356,10 +358,17 @@ func (s *Store) deliverSettlementSource(ctx context.Context, r *pb.MatchBattleSe
 		return outboxRowResult{outcome: OutboxFailed, err: err}
 	}
 	dispatch, next, outcome := uint32(1), stamp+pendingSettlementDelayMs(r.IssuedAtMs, stamp), OutboxPending
-	if state == inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_APPLIED {
+	switch {
+	case state == inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_APPLIED:
 		dispatch, next, outcome = 2, 0, OutboxApplied
+	case settlementVoidedWithRole(state):
+		dispatch, next, outcome = 3, 0, OutboxRoleRemoved
 	}
-	if _, err = s.DB.ExecContext(ctx, "UPDATE match_battle_settlement_source SET inbox_seq=?,inbox_state=?,dispatch_state=?,next_retry_ms=? WHERE battle_id=? AND player_id=? AND dispatch_state=1 AND next_retry_ms=? AND (inbox_seq=0 OR inbox_seq=?)", seq, uint32(state), dispatch, next, r.BattleId, r.PlayerId, lease, seq); err != nil {
+	// 落到终态(2 已入账 / 3 随角色作废)时同一条语句清空个人原件,只留摘要与收据列(2026-12-09,
+	// docs/design/player-data-capacity-and-slimming-audit.md「外围表清理」):读原件的路径(本文件的到期投递、
+	// RefreshBattleSettlementReceipt)都限 dispatch_state=1,终态行再没有人读它;收件箱那份载荷与整局原件各有保留期。
+	clearOriginal := dispatch != 1
+	if _, err = s.DB.ExecContext(ctx, "UPDATE match_battle_settlement_source SET inbox_seq=?,inbox_state=?,dispatch_state=?,next_retry_ms=?,settlement_proto=IF(?,'',settlement_proto) WHERE battle_id=? AND player_id=? AND dispatch_state=1 AND next_retry_ms=? AND (inbox_seq=0 OR inbox_seq=?)", seq, uint32(state), dispatch, next, clearOriginal, r.BattleId, r.PlayerId, lease, seq); err != nil {
 		return outboxRowResult{outcome: OutboxStoreError, err: err, fatal: true}
 	}
 	return outboxRowResult{outcome: outcome}

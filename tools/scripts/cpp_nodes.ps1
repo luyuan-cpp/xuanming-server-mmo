@@ -127,6 +127,8 @@ $BinDir    = Join-Path $RepoRoot "bin"
 $RunDir    = Join-Path $RepoRoot "run"
 $PidFile   = Join-Path $RunDir   "pids\cpp_nodes.pid.json"
 $LogDir    = Join-Path $RunDir   "logs\cpp_nodes"
+# 本次启动前,同一实例上一轮的 stdout / stderr 挪到这里(lib/previous_run_log_archive.ps1);真有文件要挪时才建目录。
+$LogArchiveDir = Join-Path $LogDir ("archive\" + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
 # Legacy fallback for pid file written under bin/ before the run/ split.
 $LegacyPidFile = Join-Path $RepoRoot "bin\cpp_nodes.pid.json"
 
@@ -141,6 +143,7 @@ $LegacyPidFile = Join-Path $RepoRoot "bin\cpp_nodes.pid.json"
 . (Join-Path $ScriptDir "lib\match_dev_secret.ps1")
 . (Join-Path $ScriptDir "lib\gate_identity_environment.ps1")
 . (Join-Path $ScriptDir "lib\cpp_metrics_ports.ps1")
+. (Join-Path $ScriptDir "lib\previous_run_log_archive.ps1")
 
 # ── Node catalogue ───────────────────────────────────────────────
 $NodeCatalogue = [ordered]@{
@@ -396,6 +399,8 @@ function Invoke-Start {
 
             $logOut = Join-Path $LogDir "$instanceKey.stdout.log"
             $logErr = Join-Path $LogDir "$instanceKey.stderr.log"
+            # 下面 Start-Process 的重定向会截断同名文件,先把上一轮的挪走。
+            Move-PreviousRunLog -LogFile $logOut, $logErr -ArchiveDir $LogArchiveDir
 
             Write-Host "[start] $instanceKey  ($($info.Desc))" -ForegroundColor Cyan
 

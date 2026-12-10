@@ -41,6 +41,7 @@ const (
 	MatchMode_MATCH_MODE_GUILD_WAR_SIEGE   MatchMode = 10 // 帮会全天帮战 V2·守旗阵踢馆/灵脉守卫(docs/design/guild-play-v2.md):无匹配池,守方 AI 快照托管,公开观战,胜10/负0。
 	MatchMode_MATCH_MODE_SEASON_TOURNAMENT MatchMode = 11 // 全服赛季战队锦标赛《群仙问道赛》:本人真实养成、公开 L2 观战、强制录回放、不进常规 Elo 榜。
 	MatchMode_MATCH_MODE_JIANGHU_DUEL      MatchMode = 12 // 江湖恩怨·天墉生死状(docs/design/battle-jianghu-grudge-duel-bounty-v1.md):1V1-5V5 真实养成,公开观战,录回放,0 材料,0 Elo。
+	MatchMode_MATCH_MODE_SKILL_CLONE       MatchMode = 13 // 万法同源·技能克隆(docs/planning/battle-skill-clone-mode-v1.md):纯公平娱乐模式,免费镜像底板,开局投票克隆技能,不计正式 Elo。
 )
 
 // Enum value maps for MatchMode.
@@ -59,6 +60,7 @@ var (
 		10: "MATCH_MODE_GUILD_WAR_SIEGE",
 		11: "MATCH_MODE_SEASON_TOURNAMENT",
 		12: "MATCH_MODE_JIANGHU_DUEL",
+		13: "MATCH_MODE_SKILL_CLONE",
 	}
 	MatchMode_value = map[string]int32{
 		"MATCH_MODE_UNSPECIFIED":       0,
@@ -74,6 +76,7 @@ var (
 		"MATCH_MODE_GUILD_WAR_SIEGE":   10,
 		"MATCH_MODE_SEASON_TOURNAMENT": 11,
 		"MATCH_MODE_JIANGHU_DUEL":      12,
+		"MATCH_MODE_SKILL_CLONE":       13,
 	}
 )
 
@@ -13298,7 +13301,7 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\n" +
 	"latest_seq\x18\x06 \x01(\x04R\tlatestSeq\x12<\n" +
 	"\bmessages\x18\a \x03(\v2 .match.BattleSpectateChatMessageR\bmessages\x12$\n" +
-	"\x0eserver_time_ms\x18\b \x01(\x04R\fserverTimeMs*\xe6\x02\n" +
+	"\x0eserver_time_ms\x18\b \x01(\x04R\fserverTimeMs*\x82\x03\n" +
 	"\tMatchMode\x12\x1a\n" +
 	"\x16MATCH_MODE_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eMATCH_MODE_5V5\x10\x01\x12\x12\n" +
@@ -13313,7 +13316,8 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\x1aMATCH_MODE_GUILD_WAR_SIEGE\x10\n" +
 	"\x12 \n" +
 	"\x1cMATCH_MODE_SEASON_TOURNAMENT\x10\v\x12\x1b\n" +
-	"\x17MATCH_MODE_JIANGHU_DUEL\x10\f*\xa7\x01\n" +
+	"\x17MATCH_MODE_JIANGHU_DUEL\x10\f\x12\x1a\n" +
+	"\x16MATCH_MODE_SKILL_CLONE\x10\r*\xa7\x01\n" +
 	"\n" +
 	"QueueState\x12\x1b\n" +
 	"\x17QUEUE_STATE_UNSPECIFIED\x10\x00\x12\x16\n" +

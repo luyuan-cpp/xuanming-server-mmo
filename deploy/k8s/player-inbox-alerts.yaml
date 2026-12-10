@@ -199,6 +199,22 @@ spec:
               再过 2 小时告警才消失;确认处置完可以在 Alertmanager 静默。截断的轮次只读到一部分分片,没读到的分片沿用上次读数;
               易主后新领导者从 0 重建,截断持续时最多 16 轮才读全,这期间读数偏低。
 
+        # 好友赠礼退款(设计 §6.2「好友赠礼退款发件表」,2026-12-07):送礼方收件箱在同一礼单号下已有另一份退款内容,
+        # 循环已删掉这一行(再投只会冲突)。正常流程里一个礼单号只有一条到账、只终结一次,出现就是缺陷。
+        # gift_refund_relay_total 的 result 标签启动时预置零值,increase 不需要 unless 兜底。
+        - alert: PlayerInboxGiftRefundConflict
+          expr: |
+            sum(increase(player_inbox_gift_refund_relay_total{result="conflict"}[10m])) > 0
+          for: 0m
+          labels:
+            severity: critical
+          annotations:
+            summary: "好友赠礼退款与送礼方收件箱里已有的退款内容冲突(conflict)"
+            description: >-
+              过去 10 分钟约 {{ $value | printf "%.0f" }} 笔退款在送礼方收件箱撞上同一礼单号、内容不同的退款,
+              发件行已删。按 ERROR 日志 `Gift refund not delivered ... result=conflict` 的 sender / gift 核对两边记录,
+              按 docs/ops/player-inbox-runbook.md「好友赠礼退款」处理;同时查礼单号来源。
+
     - name: player-inbox.stuck
       interval: 1m
       rules:
@@ -332,6 +348,22 @@ spec:
             description: >-
               过去 1 小时约 {{ $value | printf "%.0f" }} 条。效果是否生效无法从账本确认;对照 scene 的
               `[PlayerInbox] applied` 日志与玩家存档人工核实,必要时用新的 request_id 重下处置。
+
+        # 好友赠礼退款被送礼方收件箱以意外业务码拒收(result="rejected"):多半是 PlayerInbox.EnqueueTypes 没开
+        # COSMETIC_GIFT_REFUND,或签发时刻在未来(两边时钟差超过 5 分钟)。行留着按退避重试,钱不丢,但退款到不了送礼方。
+        - alert: PlayerInboxGiftRefundRejected
+          expr: |
+            sum(increase(player_inbox_gift_refund_relay_total{result="rejected"}[15m])) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "好友赠礼退款持续被送礼方收件箱拒收(rejected)"
+            description: >-
+              过去 15 分钟约 {{ $value | printf "%.0f" }} 次退款入箱回了意外业务码(ERROR 日志
+              `Gift refund not delivered ... result=rejected` 带 code)。先查 PlayerInbox.EnqueueTypes 是否含
+              COSMETIC_GIFT_REFUND,再查 scene 与收件箱时钟;按 docs/ops/player-inbox-runbook.md「好友赠礼退款」处理。
+              修好之后行会自己投出,不要手工改表。
 
     # 定时对账本身的健康(评审 L4、M5、M6)。对账结论的 critical 告警是上面的 PlayerInboxReconcileMismatch;
     # 这一组管「对账有没有在跑、跑没跑全、读到的账本能不能当证据」。对账只在领导者上跑,计数器每个副本各报一份,一律 sum()。

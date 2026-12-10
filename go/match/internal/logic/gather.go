@@ -69,12 +69,12 @@ const battleNotAllocatableMessage = "battle_not_allocatable"
 
 // errBattleNotAllocatable 由 createBattle 包装返回,标记"节点级准入拒绝、房间必未建成"
 // (调用方用 errors.Is 判定,据此短时熔断这个实例)。
-var errBattleNotAllocatable = errors.New("battle 节点暂不可分配(" + battleNotAllocatableMessage + ")")
+var errBattleNotAllocatable = errors.New("battle node temporarily not allocatable (" + battleNotAllocatableMessage + ")")
 
 // errPrepareRejected 标记确定由玩家自身状态导致的备战失败:不在线或未进场、scene 以业务码(非故障码)拒绝。
 // 成局只凭它给玩家定罪(终止其单排票);读位置失败、RPC 超时或断连、scene 内部故障码等结果未知的
 // 失败不定罪(docs/design/global-match-hierarchical-pools.md §5.5)。
-var errPrepareRejected = errors.New("玩家当前不能备战")
+var errPrepareRejected = errors.New("player cannot prepare for battle right now")
 
 // gather 对 scene / battle 节点的 gRPC 调用抽成包级函数变量:生产走
 // *RPC 实现(DialEndpoint 连接缓存 + 各自超时),测试换成 fake。
@@ -459,18 +459,18 @@ func intentFailureOutcome(err error) string {
 func gatherTeamAssignment(s *svc.ServiceContext, f *matchpb.MatchFormationRecord, members []uint64) ([]uint32, error) {
 	mode := matchpb.MatchMode(f.Mode)
 	isGuildWar := mode == matchpb.MatchMode_MATCH_MODE_GUILD_WAR_PVP || mode == matchpb.MatchMode_MATCH_MODE_GUILD_WAR_SIEGE
-	if mode != matchpb.MatchMode_MATCH_MODE_PVP_TEAM && mode != matchpb.MatchMode_MATCH_MODE_JIANGHU_DUEL && !isGuildWar {
+	if mode != matchpb.MatchMode_MATCH_MODE_PVP_TEAM && mode != matchpb.MatchMode_MATCH_MODE_SKILL_CLONE && mode != matchpb.MatchMode_MATCH_MODE_JIANGHU_DUEL && !isGuildWar {
 		return teamAssignment(s, mode, f.BattleId, members), nil
 	}
 	assignments := make(map[uint64]uint32, len(f.Members))
 	for _, member := range f.Members {
 		if _, duplicate := assignments[member.PlayerId]; duplicate {
-			return nil, fmt.Errorf("成局原件成员重复")
+			return nil, fmt.Errorf("formation original has duplicate members")
 		}
 		assignments[member.PlayerId] = member.TeamIndex
 	}
 	if len(assignments) != len(members) {
-		return nil, fmt.Errorf("PVP分边名单不完整")
+		return nil, fmt.Errorf("PVP side assignment roster incomplete")
 	}
 	counts := [2]uint32{}
 	teams := make([]uint32, len(members))
@@ -478,7 +478,7 @@ func gatherTeamAssignment(s *svc.ServiceContext, f *matchpb.MatchFormationRecord
 	for i, player := range members {
 		side, ok := assignments[player]
 		if !ok || side > 1 || player == 0 || seen[player] {
-			return nil, fmt.Errorf("PVP分边成员或队号无效")
+			return nil, fmt.Errorf("PVP side assignment member or team index invalid")
 		}
 		seen[player] = true
 		teams[i] = side
@@ -486,18 +486,18 @@ func gatherTeamAssignment(s *svc.ServiceContext, f *matchpb.MatchFormationRecord
 	}
 	if mode == matchpb.MatchMode_MATCH_MODE_GUILD_WAR_PVP {
 		if counts[0] == 0 || counts[1] == 0 || counts[0] > kMaxBattleTeamSize || counts[1] > kMaxBattleTeamSize {
-			return nil, fmt.Errorf("帮战真人对局双方人数均须为1到5人")
+			return nil, fmt.Errorf("guild war PVP battle requires 1 to 5 human players on each side")
 		}
 		return teams, nil
 	}
 	if mode == matchpb.MatchMode_MATCH_MODE_GUILD_WAR_SIEGE {
 		if counts[0] == 0 || counts[0] > kMaxBattleTeamSize || counts[1] != 0 {
-			return nil, fmt.Errorf("帮战守旗踢馆进攻方须为1到5人且防守方为AI守旗阵")
+			return nil, fmt.Errorf("guild war siege requires 1 to 5 attackers and an AI flag-guard lineup as the defender")
 		}
 		return teams, nil
 	}
 	if counts[0] == 0 || counts[0] != counts[1] || counts[0] > kMaxBattleTeamSize {
-		return nil, fmt.Errorf("PVP双方人数须相同且各为1到5人")
+		return nil, fmt.Errorf("PVP sides must be equal in size with 1 to 5 players each")
 	}
 	return teams, nil
 }
@@ -523,7 +523,7 @@ func preparePlayerFencedWithJianghuFee(svcCtx *svc.ServiceContext, playerId, bat
 		return "", nil, err
 	}
 	if loc == nil {
-		return "", nil, fmt.Errorf("玩家位置不存在(不在线或未进场): %w", errPrepareRejected)
+		return "", nil, fmt.Errorf("player location not found (offline or not in a scene): %w", errPrepareRejected)
 	}
 	// 未成年人当天的截止时刻在玩家会话记录里(PlayerSession.minor_play_deadline_ms,login 进游戏时写,0 = 不限),
 	// 成局时盖到快照上带给 battle:票据按它封顶,到点关战斗直连(docs/design/real-name-anti-addiction.md §5.4)。
@@ -531,15 +531,15 @@ func preparePlayerFencedWithJianghuFee(svcCtx *svc.ServiceContext, playerId, bat
 	// 没有会话记录就是不在线,与没有位置同口径(定罪)。都在冻结之前判,不白冻一次。
 	session, err := loadPlayerSession(svcCtx, playerId)
 	if err != nil {
-		return "", nil, fmt.Errorf("读玩家会话失败: %w", err)
+		return "", nil, fmt.Errorf("read player session: %w", err)
 	}
 	if session == nil {
-		return "", nil, fmt.Errorf("玩家会话不存在(不在线): %w", errPrepareRejected)
+		return "", nil, fmt.Errorf("player session not found (offline): %w", errPrepareRejected)
 	}
 
 	endpoint, err := svcCtx.SceneNodes.EndpointOf(loc.ZoneId, loc.NodeId)
 	if err != nil {
-		return "", nil, fmt.Errorf("定位 scene 节点失败(zone=%d node=%s): %w", loc.ZoneId, loc.NodeId, err)
+		return "", nil, fmt.Errorf("locate scene node (zone=%d node=%s): %w", loc.ZoneId, loc.NodeId, err)
 	}
 
 	if before != nil {
@@ -562,21 +562,21 @@ func preparePlayerFencedWithJianghuFee(svcCtx *svc.ServiceContext, playerId, bat
 		JianghuDuelFee:    jianghuFee,
 	})
 	if err != nil {
-		return endpoint, nil, fmt.Errorf("PrepareBattle RPC 失败: %w", err)
+		return endpoint, nil, fmt.Errorf("PrepareBattle RPC failed: %w", err)
 	}
 	if id := resp.GetErrorMessage().GetId(); id != 0 {
 		if tip.IsFault(id) {
-			return endpoint, nil, fmt.Errorf("scene 备战内部故障 tip_id=%d", id)
+			return endpoint, nil, fmt.Errorf("scene battle preparation internal fault tip_id=%d", id)
 		}
-		return endpoint, nil, fmt.Errorf("scene 拒绝备战 tip_id=%d: %w", id, errPrepareRejected)
+		return endpoint, nil, fmt.Errorf("scene rejected battle preparation tip_id=%d: %w", id, errPrepareRejected)
 	}
 	if resp.GetSnapshot() == nil {
-		return endpoint, nil, fmt.Errorf("scene 返回空快照")
+		return endpoint, nil, fmt.Errorf("scene returned an empty snapshot")
 	}
 	// 快照必须属于这名玩家(2026-11-05 评审修正):玩家号错或为 0 的快照组进 Create,原件名单就与成局成员对不上,
 	// COMPLETE 永远裁决不了。和空快照一样是 scene 协议异常,不定罪;落库前 SaveSupportedIntent 还会按同一名单判据再拦一次。
 	if got := resp.GetSnapshot().GetPlayerId(); got != playerId {
-		return endpoint, nil, fmt.Errorf("scene 返回的快照属于玩家 %d,不是备战玩家", got)
+		return endpoint, nil, fmt.Errorf("scene returned a snapshot of player %d, not the preparing player", got)
 	}
 	// 无条件按会话记录覆盖:scene 不知道年龄,它填的值(应为 0)不作数;成年人如实写 0。
 	resp.GetSnapshot().MinorPlayDeadlineMs = session.GetMinorPlayDeadlineMs()
@@ -590,7 +590,7 @@ func preparePlayerFencedWithJianghuFee(svcCtx *svc.ServiceContext, playerId, bat
 func prepareBattleRPC(endpoint string, req *scenepb.PrepareBattleRequest) (*scenepb.PrepareBattleResponse, error) {
 	conn, err := discovery.DialEndpoint(endpoint)
 	if err != nil {
-		return nil, fmt.Errorf("连接 scene 节点失败: %w", err)
+		return nil, fmt.Errorf("dial scene node: %w", err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), prepareBattleTimeout)
 	defer cancel()
@@ -697,7 +697,7 @@ func cancelPrepared(svcCtx *svc.ServiceContext, prepared []preparedMember, battl
 func cancelBattlePrepareRPC(endpoint string, req *scenepb.CancelBattlePrepareRequest) error {
 	conn, err := discovery.DialEndpoint(endpoint)
 	if err != nil {
-		return fmt.Errorf("连接 scene 节点失败: %w", err)
+		return fmt.Errorf("dial scene node: %w", err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), rollbackTimeout)
 	defer cancel()
@@ -714,15 +714,15 @@ func createBattle(node discovery.NodeEntry, req *battlepb.CreateBattleRequest) (
 	resp, err := createBattleFn(node.Endpoint, req)
 	if err != nil {
 		if isBattleNotAllocatable(err) {
-			return 0, fmt.Errorf("battle 节点拒绝分配 node=%d: %w", node.NodeId, errBattleNotAllocatable)
+			return 0, fmt.Errorf("battle node refused allocation node=%d: %w", node.NodeId, errBattleNotAllocatable)
 		}
-		return 0, fmt.Errorf("CreateBattle RPC 失败: %w", err)
+		return 0, fmt.Errorf("CreateBattle RPC failed: %w", err)
 	}
 	if resp.GetErrorMessage().GetId() != 0 {
-		return 0, fmt.Errorf("battle 节点拒绝建房 tip_id=%d", resp.GetErrorMessage().GetId())
+		return 0, fmt.Errorf("battle node refused to create the room tip_id=%d", resp.GetErrorMessage().GetId())
 	}
 	if resp.GetBattleId() != req.BattleId || resp.GetTargetInstanceId() != req.TargetInstanceId {
-		return 0, errors.New("Battle创建回执原局或原UUID不符")
+		return 0, errors.New("Battle create receipt does not match the original battle or original UUID")
 	}
 	if resp.GetAdoptedOutcomeProtocolVersion() != 1 {
 		return 0, &outcomeAdoptionError{instance: resp.TargetInstanceId, version: resp.AdoptedOutcomeProtocolVersion}
@@ -736,7 +736,7 @@ type outcomeAdoptionError struct {
 }
 
 func (e *outcomeAdoptionError) Error() string {
-	return "原Battle创建明确未采用终局协议1，禁止追认"
+	return "original Battle create explicitly did not adopt outcome protocol 1, retroactive confirmation is forbidden"
 }
 
 func queryOutcomeCapability(ctx context.Context, node discovery.NodeEntry, req *battlepb.CreateBattleRequest) (*battlepb.QueryBattleCreationResponse, error) {
@@ -749,10 +749,10 @@ func queryOutcomeCapability(ctx context.Context, node discovery.NodeEntry, req *
 		return nil, err
 	}
 	if resp.GetTargetInstanceId() != req.TargetInstanceId || resp.GetSupportedOutcomeProtocolVersion() != 1 || resp.GetState() != battlepb.BattleCreationState_BATTLE_CREATION_ABSENT {
-		return nil, errors.New("原节点能力未知或原创建并非ABSENT，禁止发Create")
+		return nil, errors.New("original node capability unknown or original creation not ABSENT, Create must not be sent")
 	}
 	if resp.GetRejectsNewBattles() {
-		return nil, fmt.Errorf("battle 节点此刻不接新房 node=%d: %w", node.NodeId, errBattleNotAllocatable)
+		return nil, fmt.Errorf("battle node not accepting new rooms right now node=%d: %w", node.NodeId, errBattleNotAllocatable)
 	}
 	return resp, nil
 }
@@ -770,7 +770,7 @@ func isBattleNotAllocatable(err error) bool {
 func createBattleRPC(endpoint string, req *battlepb.CreateBattleRequest) (*battlepb.CreateBattleResponse, error) {
 	conn, err := discovery.DialEndpoint(endpoint)
 	if err != nil {
-		return nil, fmt.Errorf("连接 battle 节点失败: %w", err)
+		return nil, fmt.Errorf("dial battle node: %w", err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), createBattleTimeout)
 	defer cancel()

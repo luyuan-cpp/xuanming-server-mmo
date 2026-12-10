@@ -81,16 +81,16 @@ func (c *Caller) requeryDelays() []time.Duration {
 // req 不会被就地修改:每次实际发包都克隆一份再签名。
 func (c *Caller) Do(ctx context.Context, rpc RPC, req *assetpb.AssetOpRequest) (Result, error) {
 	if req == nil {
-		return Result{}, errors.New("assetop: 空请求")
+		return Result{}, errors.New("assetop: nil request")
 	}
 	if c.Resolver == nil {
-		return Result{}, errors.New("assetop: Caller 缺少 Resolver")
+		return Result{}, errors.New("assetop: Caller missing Resolver")
 	}
 	if c.Signer == nil {
 		return Result{}, ErrNoSigner
 	}
 	if rpc >= rpcCount || rpc == 0 {
-		return Result{}, fmt.Errorf("assetop: 未知的资产 RPC %d", uint8(rpc))
+		return Result{}, fmt.Errorf("assetop: unknown asset RPC %d", uint8(rpc))
 	}
 
 	target, err := c.Resolver.Resolve(ctx, req.GetPlayerId())
@@ -178,12 +178,12 @@ func (c *Caller) requery(ctx context.Context, target scenenode.Target, rpc RPC, 
 // 慢路径上就会被判验签失败。
 func (c *Caller) invoke(ctx context.Context, target scenenode.Target, rpc RPC, req *assetpb.AssetOpRequest) (Result, error) {
 	if target.Client == nil {
-		return Result{}, fmt.Errorf("assetop: 定位结果没有可用客户端(endpoint=%s)", target.Endpoint)
+		return Result{}, fmt.Errorf("assetop: located target has no usable client (endpoint=%s)", target.Endpoint)
 	}
 
 	signed, ok := proto.Clone(req).(*assetpb.AssetOpRequest)
 	if !ok {
-		return Result{}, errors.New("assetop: 克隆请求失败")
+		return Result{}, errors.New("assetop: clone request failed")
 	}
 	start := c.now()
 	c.Signer.Sign(rpc, signed, uint64(start.UnixMilli()))
@@ -209,13 +209,13 @@ func (c *Caller) invoke(ctx context.Context, target scenenode.Target, rpc RPC, r
 	case RPCAckReceipt:
 		resp, err = target.Client.AssetAckReceipt(callCtx, signed)
 	default:
-		return Result{}, fmt.Errorf("assetop: 未知的资产 RPC %d", uint8(rpc))
+		return Result{}, fmt.Errorf("assetop: unknown asset RPC %d", uint8(rpc))
 	}
 
 	elapsed := c.now().Sub(start).Seconds()
 	if err != nil {
 		c.Metrics.observeRPC(req.GetStream(), rpc, outcomeLabelError, elapsed)
-		return Result{}, fmt.Errorf("assetop: 调用 %s 失败(endpoint=%s seq=%d): %w",
+		return Result{}, fmt.Errorf("assetop: call %s failed (endpoint=%s seq=%d): %w",
 			rpc.String(), target.Endpoint, req.GetSeq(), err)
 	}
 

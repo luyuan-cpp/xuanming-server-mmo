@@ -9,14 +9,14 @@ import (
 	pb "proto/match"
 )
 
-var ErrDirectCancelled = errors.New("原活动开战请求已持久取消")
-var ErrDirectConflict = errors.New("原直接开局请求正文冲突")
+var ErrDirectCancelled = errors.New("original activity battle launch request was durably cancelled")
+var ErrDirectConflict = errors.New("original direct launch request payload conflict")
 
 // CancelActivity与ReserveDirect竞争同一PK锁。零battle墓碑永久保留；已有成局仅报告固定原ID/真实状态。
 // 事务内不调用运行时，Commit未知时返回错误，不给调用方伪造安全撤销证明。
 func (s *Store) CancelActivity(ctx context.Context, key *pb.MatchDirectIntentRecord, payload []byte) (*pb.CancelActivityBattleResponse, error) {
 	if s == nil || s.DB == nil || key == nil || key.Kind != 2 || key.OwnerId == 0 || key.RequestHigh != 0 || key.RequestLow == 0 || len(payload) == 0 || len(payload) > 64*1024 {
-		return nil, errors.New("活动取消原件无效或权威未装配")
+		return nil, errors.New("activity cancel original invalid or authority not wired")
 	}
 	// 首次读与Start可竞争；只有发现刚提交的新原件时重取一次完整P集合，
 	// 原取消PK永久保留，因此第二次不会再次由缺失变为存在。
@@ -29,7 +29,7 @@ func (s *Store) CancelActivity(ctx context.Context, key *pb.MatchDirectIntentRec
 			return out, err
 		}
 	}
-	return nil, errors.New("活动原件并发变化，需复用原取消请求重试")
+	return nil, errors.New("activity original changed concurrently, retry with the original cancel request")
 }
 
 // cancelEvidence 是一次 CancelActivity 调用里各次尝试共用的截止作废证据:第一次读到带 battle_id 的意图时取一次
@@ -120,7 +120,7 @@ func (s *Store) cancelActivityOnce(ctx context.Context, key *pb.MatchDirectInten
 		out.RequestCancelled = true
 	} else {
 		if cancelled {
-			return nil, false, errors.New("已取消活动意图却带有成局，保留原件等待处理")
+			return nil, false, errors.New("cancelled activity intent carries a formation, keeping the original for handling")
 		}
 		formation, readErr := scanFormation(tx.QueryRowContext(ctx, "SELECT "+formationColumns+" FROM match_formation WHERE battle_id=? FOR UPDATE", battle))
 		if readErr != nil {
@@ -143,10 +143,10 @@ func (s *Store) cancelActivityOnce(ctx context.Context, key *pb.MatchDirectInten
 		// 无持久Create才证明发房前中止；已有Create的旧state5不能被旧调用方
 		// 仅凭状态号当作战斗后安全取消。新协议必须取得同事务SQL ABORT。
 		if out.FormationState == 5 && len(formation.CreateRequest) != 0 && out.TerminalDecision != pb.BattleOutcomeDecision_BATTLE_OUTCOME_DECISION_ABORT {
-			return nil, false, errors.New("已有创建原件但无持久ABORT，取消终局保持UNKNOWN")
+			return nil, false, errors.New("Create original exists without a persisted ABORT, cancel outcome stays UNKNOWN")
 		}
 		if out.FormationState < 1 || out.FormationState > 5 {
-			return nil, false, errors.New("活动原成局状态非法")
+			return nil, false, errors.New("activity original formation state invalid")
 		}
 	}
 	if err = tx.Commit(); err != nil {

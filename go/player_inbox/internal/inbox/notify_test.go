@@ -70,7 +70,7 @@ const notifyEventID = 49
 func TestKafkaNotifierOutcomes(t *testing.T) {
 	online := locationBytes(t, &smpb.PlayerLocation{NodeId: "7", ZoneId: 2, OwnerEpoch: 3})
 	node := scenenode.NodeEntry{NodeId: 7, ZoneId: 2, NodeUuid: "uuid-7", Endpoint: "10.0.0.7:7000"}
-	ambiguous := fmt.Errorf("%w zone=2 node=7: 2 条注册", scenenode.ErrNodeAmbiguous)
+	ambiguous := fmt.Errorf("%w zone=2 node=7: 2 registrations", scenenode.ErrNodeAmbiguous)
 	cases := []struct {
 		name    string
 		loc     fakeLocations
@@ -89,7 +89,7 @@ func TestKafkaNotifierOutcomes(t *testing.T) {
 			fakeNodes{synced: true}, nil, NotifyNoNode, true, 0},
 		{"镜像未同步:留给补发", fakeLocations{raw: online}, fakeNodes{synced: false}, nil, NotifyNodesUnsynced, false, 0},
 		{"镜像已同步却查不到节点:可能是租约抖动,留给补发", fakeLocations{raw: online},
-			fakeNodes{synced: true, err: errors.New("节点未注册 zone=2 node=7")}, nil, NotifyNodeMissing, false, 0},
+			fakeNodes{synced: true, err: errors.New("node not registered zone=2 node=7")}, nil, NotifyNodeMissing, false, 0},
 		{"节点身份歧义:租约过期后自愈,留给补发", fakeLocations{raw: online}, fakeNodes{synced: true, err: ambiguous},
 			nil, NotifyNodeAmbiguous, false, 0},
 		{"uuid 为空:不发(防僵尸)", fakeLocations{raw: online}, fakeNodes{synced: true, entry: scenenode.NodeEntry{NodeId: 7, ZoneId: 2}},

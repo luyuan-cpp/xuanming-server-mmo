@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -13,6 +15,7 @@ import (
 	"shared/handofffence"
 
 	goredis "github.com/redis/go-redis/v9"
+	"go.etcd.io/etcd/api/v3/mvccpb"
 	clientv3 "go.etcd.io/etcd/client/v3"
 )
 
@@ -34,8 +37,14 @@ import (
 // 放行与 §11.5 的「属主进程已从注册表消失」是同一个例外,只是把「进程」从 node_id 精确到实例:
 //   - 持有实例在 etcd 注册表里**正面**消失:先看本副本镜像,再向 etcd 做一次线性一致读复核
 //     (镜像可能滞后,滞后的方向恰好会让刚注册的持有者「看起来不在」);读不到 etcd 一律不放行;
-//   - 再入屏障从本副本观察到它消失的时刻起算(watch 删除 / 换实例时登记;没登记过的,以本次复核为
-//     首次观察),与 playerLocationOwnerDead 的 nodeGoneObservedAt 同一口径;
+//   - 再入屏障从本副本手里「持有实例此前已不在册」的最早证据起算,下面两种取早的:
+//       a. 本副本观察到它消失的时刻(watch 删除 / 换实例时登记),与 playerLocationOwnerDead 的 nodeGoneObservedAt 同一口径;
+//       b. location 那个节点号的现任实例在本副本镜像里连续在册的起点(nodeEntry.registeredSince)。现任实例占到这个号,
+//          说明持有实例的占位键在那之前已经删掉;C++ 失租重注册只认领原号(etcd_service.cpp 重注册不重新选号),
+//          号被占就冲突关停,持有实例此后不会以任何号回来。所以 b 不早于真实消失时刻,方向与 a 一样安全。
+//     两种都没有(别的 zone、镜像没有起点)时,以本次复核为首次观察。只有 a 的时候,与 scene 一起重启的
+//     scene_manager 看不到旧实例消失,玩家第一次进场景才开始计屏障,整服重启后每名玩家都要被 17 挡一个屏障
+//     (2026-12-09 本地日志,cross-zone-scene-travel.md §13.11);
 //   - 放行后按无持有者落点,一定铸造新 epoch:旧实例若其实还活着,它手里的 E 之后每一次存盘都被
 //     owner CAS 拒绝,交接标记也因资格已被新持有者轮换而写不出去 —— 只丢它未落盘的进度,不会旧盖新。
 // ---------------------------------------------------------------------------
@@ -66,8 +75,8 @@ var (
 	instanceGoneObservedAt = make(map[string]time.Time)
 )
 
-// freshRegistryInstancesOverride 非空时替代 etcd 复核,只供单测注入(返回在册实例集合)。
-var freshRegistryInstancesOverride func(ctx context.Context) (map[string]struct{}, error)
+// freshRegistryInstancesOverride 非空时替代 etcd 复核,只供单测注入(返回在册实例 → 它占的节点号)。
+var freshRegistryInstancesOverride func(ctx context.Context) (map[string]string, error)
 
 // noteInstanceGoneFromRegistry 记下本副本观察到实例消失的时刻。覆盖写:实例失租后可能以同一 UUID 重注册
 // (ReRegisterExistingNode 保留身份),之后再消失时屏障从最近一次起算。顺手清掉过期记录。
@@ -140,31 +149,67 @@ func knownInstanceRegistered(instance string) bool {
 	return false
 }
 
-// knownNodeRegisteredInstance 返回本副本镜像里 (zone,node) 唯一一条注册的实例 UUID。
-// 没有注册(走 playerLocationOwnerDead)、身份歧义、或注册不带 UUID(旧版本)时返回 false。
-func knownNodeRegisteredInstance(zoneID uint32, nodeID string) (string, bool) {
+// knownNodeRegisteredInstance 返回本副本镜像里 (zone,node) 唯一一条注册的实例 UUID,以及这条注册在本副本连续在册的起点
+// (nodeEntry.registeredSince,没有时为零值)。没有注册(走 playerLocationOwnerDead)、身份歧义、或注册不带 UUID(旧版本)时返回 false。
+func knownNodeRegisteredInstance(zoneID uint32, nodeID string) (string, time.Time, bool) {
 	knownNodesMu.RLock()
 	defer knownNodesMu.RUnlock()
-	instance, matches := "", 0
+	var found nodeEntry
+	matches := 0
 	for _, entry := range knownNodes {
 		if entry.reg.ZoneId == zoneID && entry.nodeID == nodeID {
-			instance = entry.reg.NodeUuid
+			found = entry
 			matches++
 		}
 	}
-	return instance, matches == 1 && instance != ""
+	return found.reg.NodeUuid, found.registeredSince, matches == 1 && found.reg.NodeUuid != ""
 }
 
-// allocationInstances 把占位键的值集合成在册实例集合。值是 UUID 原文;空值跳过(不是任何进程)。
-func allocationInstances(values [][]byte) map[string]struct{} {
-	instances := make(map[string]struct{}, len(values))
-	for _, value := range values {
-		if len(value) == 0 {
+// registrationSeenSince 给即将写进镜像的一条注册定 registeredSince:旧镜像里同一个键是同一个 createRevision、同一个实例时
+// 沿用旧起点,否则从 now 起算。createRevision 相同说明这个键在 etcd 里没断过(键删了再建会换修订号),中间即使 watch
+// 断档、重同步,它仍是同一段连续在册;认不出(修订号为 0、换了实例)一律重新起算,起点只会更晚。
+// 调用方都在 LoadReporter 的 goroutine 上(镜像唯一的写者),这里读到的就是写入前的旧镜像。
+func registrationSeenSince(key string, entry nodeEntry, now time.Time) time.Time {
+	knownNodesMu.RLock()
+	prev, ok := knownNodes[key]
+	knownNodesMu.RUnlock()
+	if ok && entry.createRevision != 0 && prev.createRevision == entry.createRevision &&
+		prev.reg.NodeUuid == entry.reg.NodeUuid && !prev.registeredSince.IsZero() {
+		return prev.registeredSince
+	}
+	return now
+}
+
+// allocationInstances 把占位键集合成「在册实例 UUID → 它占的节点号」。值是 UUID 原文,空值跳过(不是任何进程)。
+// 节点号取键名最后一段(etcd_manager.cpp MakeNodeAllocationKey:.../node_id/<N>,十进制,与 location 的 node_id 同一写法)。
+// 认不出时记成 "",调用方按「不知道它在哪个节点」处理:键名不是这个形状,或同一个实例占着两个不同的号(按协议不会出现)。
+func allocationInstances(kvs []*mvccpb.KeyValue) map[string]string {
+	instances := make(map[string]string, len(kvs))
+	for _, kv := range kvs {
+		if len(kv.Value) == 0 {
 			continue
 		}
-		instances[string(value)] = struct{}{}
+		instance, node := string(kv.Value), allocationNodeID(string(kv.Key))
+		if seen, ok := instances[instance]; ok && seen != node {
+			node = ""
+		}
+		instances[instance] = node
 	}
 	return instances
+}
+
+// allocationNodeID 取占位键名里的节点号;不是 .../node_id/<十进制> 的形状回 ""。
+func allocationNodeID(key string) string {
+	const marker = "/node_id/"
+	index := strings.LastIndex(key, marker)
+	if index < 0 {
+		return ""
+	}
+	node := key[index+len(marker):]
+	if _, err := strconv.ParseUint(node, 10, 32); err != nil {
+		return ""
+	}
+	return node
 }
 
 // ---------------------------------------------------------------------------
@@ -176,7 +221,7 @@ func allocationInstances(values [][]byte) map[string]struct{} {
 // 同一个 UUID 可以重注册回来)。
 //
 // 按读出的内容参数化(T),两处在用:
-//   - allocationRecheck:读占位键,得到在册的进程实例集合(GO-3 顶替判定、判死释放);
+//   - allocationRecheck:读占位键,得到在册的进程实例和各自占的节点号(GO-3 顶替判定只看在不在册,判死释放还看节点号);
 //   - ownZoneRegistryRecheck:读本 zone 的注册键,得到在册的场景节点(本 zone 判死接管,own_zone_gone_recheck.go)。
 // ---------------------------------------------------------------------------
 
@@ -243,10 +288,11 @@ func (r *registryRecheck[T]) await(ctx context.Context, read func(ctx context.Co
 	}
 }
 
-var allocationRecheck registryRecheck[map[string]struct{}]
+var allocationRecheck registryRecheck[map[string]string]
 
-// freshRegistryInstances 返回 etcd 里此刻在册的 scene 进程实例集合(线性一致读,见上面的合并规则)。
-func freshRegistryInstances(ctx context.Context, svcCtx *svc.ServiceContext) (map[string]struct{}, error) {
+// freshRegistryInstances 返回 etcd 里此刻在册的 scene 进程实例 → 它占的节点号(线性一致读,见上面的合并规则;
+// 节点号认不出时为 "",见 allocationInstances)。
+func freshRegistryInstances(ctx context.Context, svcCtx *svc.ServiceContext) (map[string]string, error) {
 	if freshRegistryInstancesOverride != nil {
 		return freshRegistryInstancesOverride(ctx)
 	}
@@ -254,16 +300,12 @@ func freshRegistryInstances(ctx context.Context, svcCtx *svc.ServiceContext) (ma
 		return nil, errors.New("etcd client not configured")
 	}
 	client := svcCtx.Etcd
-	return allocationRecheck.await(ctx, func(readCtx context.Context) (map[string]struct{}, error) {
+	return allocationRecheck.await(ctx, func(readCtx context.Context) (map[string]string, error) {
 		resp, err := client.Get(readCtx, sceneNodeAllocationPrefix, clientv3.WithPrefix())
 		if err != nil {
 			return nil, err
 		}
-		values := make([][]byte, 0, len(resp.Kvs))
-		for _, kv := range resp.Kvs {
-			values = append(values, kv.Value)
-		}
-		return allocationInstances(values), nil
+		return allocationInstances(resp.Kvs), nil
 	})
 }
 
@@ -337,9 +379,9 @@ const (
 //  4. 盖章的实例不是在册实例,也不在本副本镜像的任何键下;
 //  5. etcd 线性一致复核:占位键里没有这个实例。复核做不成返回 ownerReplacedUnverified。
 //
-// 都成立之后看再入屏障:本副本观察到该实例消失(watch 删除 / 换实例时登记;没登记过的,以本次复核为
-// 首次观察)满一个屏障时长才是 ownerReplacedTakeover,否则是 ownerReplacedBarrierPending。
-// 屏障未过且已有观察记录时不再复核 etcd,重试期间不给 etcd 加压。
+// 都成立之后看再入屏障:起点取本文件开头 a、b 两种证据里早的那个(都没有时以本次复核为首次观察),
+// 满一个屏障时长才是 ownerReplacedTakeover,否则是 ownerReplacedBarrierPending。
+// 屏障未过且已有起点时不再复核 etcd,重试期间不给 etcd 加压。
 // 例外:资格是 F(持有者已在同一段 Lua 里原子写出交接标记、不再写这一代)时,屏障内不拦,交给换手门凭标记判断
 // —— 否则失租进程的疏散改派会在屏障内全部被 17 挡住。
 func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scene_manager.PlayerLocation,
@@ -352,14 +394,15 @@ func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scen
 	// (docs/design/control-plane-zone-scoping-20261105.md §3.5)。读不到按「没有证据」处理。
 	foreign := !ownsControlZone(l.svcCtx, zoneID)
 	var (
-		registered     string
-		ok             bool
-		foreignEntries []nodeEntry
+		registered      string
+		registeredSince time.Time // 证据 b,只有本 zone 的镜像有;别的 zone 直读注册表,没有它
+		ok              bool
+		foreignEntries  []nodeEntry
 	)
 	if foreign {
 		registered, foreignEntries, ok = foreignRegisteredInstance(l.ctx, l.svcCtx, zoneID, nodeID)
 	} else if knownNodesSynced.Load() {
-		registered, ok = knownNodeRegisteredInstance(zoneID, nodeID)
+		registered, registeredSince, ok = knownNodeRegisteredInstance(zoneID, nodeID)
 	}
 	if !ok {
 		return ownerNotReplaced
@@ -384,9 +427,15 @@ func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scen
 	frozenWithMarker := fence.State == handofffence.HandoffFenceFrozen
 
 	barrier := sceneReentryBarrier(l.svcCtx)
-	observedAt, observed := instanceGoneObservedSince(holder)
-	if observed {
-		if elapsed := time.Since(observedAt); elapsed < 0 || elapsed < barrier {
+	// 屏障起点 goneBy:证据 a(本副本的消失记录)与证据 b(同号现任实例的在册起点)取早的。a 可能被重同步保守地后推
+	// (reconcileInstanceGoneObservationsAfterResync),b 只要这个键没断过就不动。
+	goneBy, observed := instanceGoneObservedSince(holder)
+	countedFromRegistration := !registeredSince.IsZero() && (!observed || registeredSince.Before(goneBy))
+	if countedFromRegistration {
+		goneBy = registeredSince
+	}
+	if observed || countedFromRegistration {
+		if elapsed := time.Since(goneBy); elapsed < 0 || elapsed < barrier {
 			if frozenWithMarker {
 				return ownerNotReplaced
 			}
@@ -412,8 +461,8 @@ func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scen
 		return ownerNotReplaced
 	}
 	metrics.ObserveOwnerReplacedRecheck(zoneID, metrics.OwnerReplacedRecheckAbsent)
-	if !observed {
-		// 本副本第一次确认它不在册:屏障从此刻起算(实际消失只会更早,方向安全)。
+	if !observed && !countedFromRegistration {
+		// 两种证据都没有,本副本第一次确认它不在册:屏障从此刻起算(实际消失只会更早,方向安全)。
 		noteInstanceGoneFromRegistry(holder)
 		if allowed, suppressed := allowReplacedLog(holder); allowed {
 			l.Logger.Infof("[OwnerReplaced] holder instance is gone from etcd while node %s is now registered by instance %s; reentry barrier %v starts now: player=%d zone=%d holder_instance=%s owner_epoch=%d suppressed=%d",
@@ -424,6 +473,12 @@ func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scen
 		}
 		metrics.ObserveReentryBarrierBlocked(zoneID, site)
 		return ownerReplacedBarrierPending
+	}
+	if countedFromRegistration {
+		if allowed, suppressed := allowReplacedLog(holder); allowed {
+			l.Logger.Infof("[OwnerReplaced] holder instance is gone from etcd; node %s has been registered by instance %s since %s in this replica's mirror, so the holder was gone before then and the reentry barrier %v has elapsed: player=%d zone=%d holder_instance=%s owner_epoch=%d suppressed=%d",
+				nodeID, registered, goneBy.Format(time.RFC3339Nano), barrier, playerID, zoneID, holder, observedEpoch, suppressed)
+		}
 	}
 	return ownerReplacedTakeover
 }

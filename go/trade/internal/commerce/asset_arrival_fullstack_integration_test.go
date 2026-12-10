@@ -84,8 +84,8 @@ func TestFullstackCrossZoneConsignmentPaysAndTransfersOriginalItem(t *testing.T)
 	rig := newTradeFullstackRig(t)
 	sellerBefore, buyerBefore := rig.readSQL(t, rig.seller), rig.readSQL(t, rig.buyer)
 	original := tradeFullstackItem(t, sellerBefore.bag, rig.guid)
-	if original == nil || original.Instance == nil || original.BagType != 0 || original.StackSize != 1 || original.Equip == nil ||
-		original.Equip.GetEnhanceLevel() == 0 && len(original.Equip.GetAffixes()) == 0 && len(original.Equip.GetGems()) == 0 {
+	if original == nil || original.Instance == nil || original.BagType != 0 || original.Instance.GetSize() != 1 || original.Instance.GetEquip() == nil ||
+		original.Instance.GetEquip().GetEnhanceLevel() == 0 && len(original.Instance.GetEquip().GetAffixes()) == 0 && len(original.Instance.GetEquip().GetGems()) == 0 {
 		t.Fatal("必须显式提供主背包中一件已写完整instance且带成长数据的真实装备GUID")
 	}
 	if tradeFullstackItem(t, buyerBefore.bag, rig.guid) != nil {
@@ -104,7 +104,7 @@ func TestFullstackCrossZoneConsignmentPaysAndTransfersOriginalItem(t *testing.T)
 	if buyerBefore.currency.Values[0] < 17 || sellerBefore.currency.Values[0] > math.MaxUint64-17 {
 		t.Fatal("专用角色余额不满足17金币成交前置")
 	}
-	if !contains(rig.engine.Policy.Items, original.ConfigId) {
+	if !contains(rig.engine.Policy.Items, original.GetInstance().GetConfigId()) {
 		t.Fatal("真实原件模板不在已加载物品表中")
 	}
 	request := &tradepb.CreateConsignmentRequest{ClientRequestId: "fullstack-consignment", Assets: &tradepb.TradeAssetSelection{ItemUuids: []uint64{rig.guid}}, CurrencyType: 0, Price: 17, DurationMs: 10 * 60 * 1000}
@@ -200,7 +200,7 @@ func TestFullstackCrossZoneConsignmentPaysAndTransfersOriginalItem(t *testing.T)
 		t.Fatal("实际玩家SQL的买家扣款、卖家到账或其他币种不符")
 	}
 	transferred := tradeFullstackItem(t, buyerAfter.bag, rig.guid)
-	if tradeFullstackItem(t, sellerAfter.bag, rig.guid) != nil || transferred == nil || transferred.Instance == nil || transferred.ConfigId != original.ConfigId || transferred.StackSize != original.StackSize || !proto.Equal(transferred.Equip, original.Equip) || !tradeFullstackSameInstance(original.Instance, transferred.Instance) {
+	if tradeFullstackItem(t, sellerAfter.bag, rig.guid) != nil || transferred == nil || transferred.Instance == nil || !tradeFullstackSameInstance(original.Instance, transferred.Instance) {
 		t.Fatal("原GUID没有唯一换主，或完整成长数据在实际SQL中变化")
 	}
 	ops := rig.readOps(t, offer.CommerceId)
@@ -296,7 +296,7 @@ func TestFullstackCrossZoneConsignmentPaysAndTransfersOriginalItem(t *testing.T)
 func (r *tradeFullstackRig) assertOriginalOwner(t *testing.T, without, with *tradeFullstackSQL, original *playerpb.ItemEntry) {
 	t.Helper()
 	transferred := tradeFullstackItem(t, with.bag, r.guid)
-	if tradeFullstackItem(t, without.bag, r.guid) != nil || transferred == nil || transferred.Instance == nil || transferred.BagType != 0 || transferred.ConfigId != original.ConfigId || transferred.StackSize != original.StackSize || !proto.Equal(transferred.Equip, original.Equip) || !tradeFullstackSameInstance(original.Instance, transferred.Instance) {
+	if tradeFullstackItem(t, without.bag, r.guid) != nil || transferred == nil || transferred.Instance == nil || transferred.BagType != 0 || !tradeFullstackSameInstance(original.Instance, transferred.Instance) {
 		t.Fatal("后续真实成交未保持原GUID唯一换主、主包位置或完整成长数据")
 	}
 }
@@ -429,7 +429,7 @@ func newTradeFullstackRig(t *testing.T) *tradeFullstackRig {
 	if original == nil {
 		t.Fatal("显式原件GUID不在卖家实际SQL，禁止自动选择替代品")
 	}
-	config, ok := items.FindById(original.ConfigId)
+	config, ok := items.FindById(original.GetInstance().GetConfigId())
 	if !ok || config.MaxStackSize != 1 {
 		t.Fatal("原件必须属于真实非堆叠模板")
 	}
@@ -553,7 +553,7 @@ func newTradeFullstackRig(t *testing.T) *tradeFullstackRig {
 	if err != nil {
 		t.Fatal(err)
 	}
-	rig.engine = &Engine{Repo: &data.CommerceRepo{DB: db, Ops: ops}, IDs: ids.IDs["trade_listing"], OpIDs: ids.IDs["trade_asset_op"], Policy: Policy{Items: []uint32{original.ConfigId}, Currencies: []uint32{0}, AllowInstances: true}, Applier: caller, Ledger: rig.ledger, Now: time.Now}
+	rig.engine = &Engine{Repo: &data.CommerceRepo{DB: db, Ops: ops}, IDs: ids.IDs["trade_listing"], OpIDs: ids.IDs["trade_asset_op"], Policy: Policy{Items: []uint32{original.GetInstance().GetConfigId()}, Currencies: []uint32{0}, AllowInstances: true}, Applier: caller, Ledger: rig.ledger, Now: time.Now}
 	// 副本经正式 GetRoleFenceState 自愈,密钥和 data_service 一致才读得到。
 	roleStates, err := rolefence.NewDirectoryReader(ids.Data, "trade", os.Getenv(rolefence.SecretEnv("trade")))
 	if err != nil {
@@ -680,7 +680,7 @@ func tradeFullstackItem(t *testing.T, bag *playerpb.BagAllData, guid uint64) *pl
 	var found *playerpb.ItemEntry
 	visit := func(items []*playerpb.ItemEntry) {
 		for _, item := range items {
-			if item.GetItemUuid() == guid {
+			if item.GetInstance().GetItemId() == guid {
 				if found != nil {
 					t.Fatal("实际SQL中同一GUID出现两次")
 				}

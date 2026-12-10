@@ -74,3 +74,25 @@ func TestTiDBUpdateRoleAppearanceProjectsCommittedValue(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, updated)
 }
+
+// 副本已等于存档时不开写事务:另一个事务锁着这一行,对账也不等锁、直接回「没写」。以前每次对账都 SELECT … FOR UPDATE,
+// 会在这里等到截止时间;载入洪峰时这笔悲观事务和登录、进游戏、入场登记抢目录分片的连接。
+func TestTiDBUpdateRoleAppearanceEqualReplicaTakesNoLock(t *testing.T) {
+	s, db := accountDirectoryTiDB(t)
+	initialPlayerSchemaForTest(t, s)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	role := directRoleForTest(t, s, ctx, 3262)
+
+	holder, err := db.BeginTx(ctx, nil)
+	require.NoError(t, err)
+	defer func() { _ = holder.Rollback() }()
+	var account string
+	require.NoError(t, holder.QueryRowContext(ctx, "SELECT account FROM account_role WHERE player_id=? FOR UPDATE", role.PlayerId).Scan(&account))
+
+	quick, cancelQuick := context.WithTimeout(ctx, 3*time.Second)
+	defer cancelQuick()
+	updated, err := s.UpdateRoleAppearance(quick, role.PlayerId, "look")
+	require.NoError(t, err, "an equal replica must not wait for the row lock")
+	require.False(t, updated)
+}

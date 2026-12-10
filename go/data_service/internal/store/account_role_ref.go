@@ -351,7 +351,7 @@ func scanRef(row interface{ Scan(...any) error }, account string) (roleRef, erro
 		ref.AgeMs = nowMs - createdMs
 	}
 	if ref.PlayerID == 0 || (ref.State != refStatePending && ref.State != refStateActive) {
-		return roleRef{}, errors.New("账号角色索引原件损坏")
+		return roleRef{}, errors.New("an account_role_ref row is corrupt")
 	}
 	return ref, nil
 }
@@ -375,7 +375,7 @@ func readRefs(ctx context.Context, q directoryQuery, account string) ([]roleRef,
 		return nil, err
 	}
 	if len(refs) > maxRefRows {
-		return nil, errors.New("账号角色目录超过硬上限")
+		return nil, errors.New("the account role directory exceeds its hard row limit")
 	}
 	return refs, nil
 }
@@ -393,7 +393,7 @@ func (st *sqlDirectorySteps) readRef(ctx context.Context, account string, player
 }
 
 // errRefsFull 只在本文件内流转:到上限了,事务回滚,把读到的 ref 交给调用方判陈旧。
-var errRefsFull = errors.New("账号角色索引已到上限")
+var errRefsFull = errors.New("the account_role_ref rows of the account reached the limit")
 
 // reserveRef 在账号分片的一个事务里:锁目录行,核上限,写 PENDING。回 full 非 nil 表示到上限了,什么都没写。
 // want.Nonce 由调用方生成:这样写没写成都能按它删自己写的那条(releaseOwnRef)。
@@ -699,7 +699,7 @@ func initialRowHead(kind int32, ownerEpoch, saveSeq uint64) bool {
 func (st *sqlDirectorySteps) tombstoneMissingRole(ctx context.Context, account string, ref roleRef) (won bool, err error) {
 	if ref.HomeZone == 0 {
 		// 建角的 ref 都带 home_zone,没有就写不出合法的护栏状态。
-		return false, errors.New("建角索引缺归属区")
+		return false, errors.New("the create ref has no home zone")
 	}
 	role, err := proto.Marshal(&base.AccountSimplePlayer{PlayerId: ref.PlayerID, ZoneId: ref.HomeZone})
 	if err != nil {

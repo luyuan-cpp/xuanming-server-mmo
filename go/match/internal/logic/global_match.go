@@ -33,7 +33,7 @@ import (
 func globalJoin(l *JoinQueueLogic, in *pb.JoinQueueRequest, required uint32) (*pb.JoinQueueResponse, error) {
 	parsed, e := uuid.Parse(in.RequestId)
 	if e != nil || parsed == uuid.Nil || parsed.String() != in.RequestId {
-		return nil, status.Error(codes.InvalidArgument, "匹配请求编号无效")
+		return nil, status.Error(codes.InvalidArgument, "invalid match request id")
 	}
 	if old, e := l.svcCtx.Authority.Ticket(l.ctx, authoritativePlayerID(l.ctx, in.PlayerId)); e != nil {
 		return nil, e
@@ -101,6 +101,11 @@ func globalJoin(l *JoinQueueLogic, in *pb.JoinQueueRequest, required uint32) (*p
 			}
 			t.RankedContext = rankedRaw
 		}
+	} else if in.Mode == pb.MatchMode_MATCH_MODE_SKILL_CLONE {
+		t.TeamSize = required / 2
+		if in.GetRankedRuleVersion() != 0 && in.GetRankedRuleVersion() != l.svcCtx.ActiveRanked().RuleVersion() {
+			return joinRejection(authority.ErrRankedRuleVersionMismatch, "skill_clone_rule_version"), nil
+		}
 	} else if in.Mode == pb.MatchMode_MATCH_MODE_POLARITY_5V5 ||
 		l.svcCtx.ActiveCatalog().BossTrialKind(in.BattleConfigId) == 5 ||
 		((l.svcCtx.ActiveCatalog().BossTrialKind(in.BattleConfigId) == 10 ||
@@ -134,7 +139,7 @@ func globalJoin(l *JoinQueueLogic, in *pb.JoinQueueRequest, required uint32) (*p
 	if !created && old.RequestId != in.RequestId {
 		return &pb.JoinQueueResponse{QueueTicket: old.Ticket, ErrorCode: constants.ErrAlreadyQueued, ErrorMessage: tipErr(constants.ErrAlreadyQueued)}, nil
 	}
-	if created && old.State == 1 && old.TeamSize == 1 && old.Mode != uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM) {
+	if created && old.State == 1 && old.TeamSize == 1 && old.Mode != uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM) && old.Mode != uint32(pb.MatchMode_MATCH_MODE_SKILL_CLONE) {
 		claimImmediately(l.ctx, l.svcCtx, old)
 	}
 	return &pb.JoinQueueResponse{QueueTicket: old.Ticket}, nil
@@ -177,7 +182,8 @@ type directOptions struct {
 	isWuxingTower bool
 	// trialVowMask 非 0:五行试炼志 V3 自选试炼誓约位图（bit 0..3）。
 	trialVowMask uint32
-	// jianghuDuelContext 非空:天墉生死状一期开局冻结上下文，原样写入 CreateBattleRequest。
+	// jianghuDuelContext 非空:天墉生死状一期开局上下文。成局时由 freezeJianghuCaptainOwners 补上双方队长归属修订号再写进成局原件,
+	// 建房时原件里的这份原样放进 CreateBattleRequest;本字段传入的对象不改(它的确定性序列化是点名成局意图的幂等载荷)。
 	jianghuDuelContext *battlepb.JianghuDuelBattleContext
 	// tacticalPuzzleContext 非空:万象残局坊开局冻结上下文，原样写入 CreateBattleRequest。
 	tacticalPuzzleContext *battlepb.TacticalPuzzleBattleContext
@@ -188,7 +194,7 @@ func reserveGlobalDirect(ctx context.Context, s *svc.ServiceContext, key *pb.Mat
 		return nil, e
 	} else if old != nil {
 		if !bytes.Equal(original, payload) {
-			return nil, errors.New("相同业务意图的开局内容不同")
+			return nil, errors.New("same business intent has different battle launch content")
 		}
 		return old, nil
 	}
@@ -221,7 +227,7 @@ func buildGlobalDirect(ctx context.Context, s *svc.ServiceContext, mode pb.Match
 	for _, pid := range members {
 		p, expires, e := s.Authority.Profile(ctx, pid)
 		if e != nil || expires <= n {
-			return nil, nil, errors.New("成员地域探测失效")
+			return nil, nil, errors.New("member region probe expired")
 		}
 		profiles[pid] = p
 		lat[pid] = authority.Latencies(p, n, s.Config.GlobalMatch.HardLatencyMs)
@@ -255,7 +261,7 @@ func buildGlobalDirect(ctx context.Context, s *svc.ServiceContext, mode pb.Match
 	}
 	target, found := pickBattleNode(s, battleTrackOf(memberProfiles), nodes, region)
 	if region == 0 || !found {
-		return nil, nil, errors.New("没有满足全员硬延迟的共同机房")
+		return nil, nil, errors.New("no common data center meets every member's hard latency limit")
 	}
 	id, e := s.BattleIDGen.Generate()
 	if e != nil {
@@ -336,7 +342,7 @@ func freezeJianghuCaptainOwners(duelCtx *battlepb.JianghuDuelBattleContext, prof
 	challengerRevision := profiles[duelCtx.GetChallengerCaptainId()].GetOwnerRevision()
 	targetRevision := profiles[duelCtx.GetTargetCaptainId()].GetOwnerRevision()
 	if challengerRevision == 0 || targetRevision == 0 {
-		return nil, errors.New("生死状队长不在成局名单或缺少归属修订号")
+		return nil, errors.New("jianghu duel captain is missing from the formation or has no owner revision")
 	}
 	frozen := proto.Clone(duelCtx).(*battlepb.JianghuDuelBattleContext)
 	frozen.ChallengerCaptainOwnerRevision = challengerRevision
@@ -432,7 +438,7 @@ func runGlobalFormation(s *svc.ServiceContext, f *pb.MatchFormationRecord) {
 	}
 	conn, e := discovery.DialEndpoint(f.TargetEndpoint)
 	if e != nil {
-		s.HoldRelay(errors.New("匹配外部结局 UNKNOWN"))
+		s.HoldRelay(errors.New("match external outcome UNKNOWN"))
 		s.HoldRelay(s.Authority.Unknown(ctx, f))
 		return
 	}
@@ -442,13 +448,13 @@ func runGlobalFormation(s *svc.ServiceContext, f *pb.MatchFormationRecord) {
 	qcancel()
 	if e != nil || result.State == battlepb.BattleCreationState_BATTLE_CREATION_UNKNOWN {
 		metrics.ObserveGlobalFlow("recover", "unknown")
-		s.HoldRelay(errors.New("匹配外部结局 UNKNOWN"))
+		s.HoldRelay(errors.New("match external outcome UNKNOWN"))
 		s.HoldRelay(s.Authority.Unknown(ctx, f))
 		return
 	}
 	if result.State == battlepb.BattleCreationState_BATTLE_CREATION_PRESENT {
 		if f.OutcomeProtocolVersion != 1 || result.GetTargetInstanceId() != f.TargetInstanceId {
-			s.HoldRelay(errors.New("匹配外部结局 UNKNOWN"))
+			s.HoldRelay(errors.New("match external outcome UNKNOWN"))
 			s.HoldRelay(s.Authority.Unknown(ctx, f))
 			return
 		}
@@ -457,7 +463,7 @@ func runGlobalFormation(s *svc.ServiceContext, f *pb.MatchFormationRecord) {
 			return
 		}
 		if result.AdoptedOutcomeProtocolVersion != 1 {
-			s.HoldRelay(errors.New("匹配外部结局 UNKNOWN"))
+			s.HoldRelay(errors.New("match external outcome UNKNOWN"))
 			s.HoldRelay(s.Authority.Unknown(ctx, f))
 			return
 		}
@@ -471,7 +477,7 @@ func runGlobalFormation(s *svc.ServiceContext, f *pb.MatchFormationRecord) {
 	}
 	request := &battlepb.CreateBattleRequest{}
 	if proto.Unmarshal(f.CreateRequest, request) != nil {
-		s.HoldRelay(errors.New("匹配外部结局 UNKNOWN"))
+		s.HoldRelay(errors.New("match external outcome UNKNOWN"))
 		s.HoldRelay(s.Authority.Unknown(ctx, f))
 		return
 	}
@@ -482,7 +488,7 @@ func runGlobalFormation(s *svc.ServiceContext, f *pb.MatchFormationRecord) {
 	if n < request.AdmitBeforeMs {
 		// 只重放发起前已持久的v1能力原件；不向旧实例补发或追认历史0。
 		if f.OutcomeProtocolVersion != 1 || f.PreflightSupportedVersion != 1 || f.PreflightInstanceId != f.TargetInstanceId || request.OutcomeProtocolVersion != 1 || result.GetTargetInstanceId() != f.TargetInstanceId || result.GetSupportedOutcomeProtocolVersion() != 1 {
-			s.HoldRelay(errors.New("匹配外部结局 UNKNOWN"))
+			s.HoldRelay(errors.New("match external outcome UNKNOWN"))
 			s.HoldRelay(s.Authority.Unknown(ctx, f))
 			return
 		}
@@ -503,7 +509,7 @@ func runGlobalFormation(s *svc.ServiceContext, f *pb.MatchFormationRecord) {
 		var adoption *outcomeAdoptionError
 		if errors.As(e, &adoption) {
 			s.HoldRelay(s.Authority.RecordBattleAdopted(ctx, f, adoption.instance, adoption.version))
-			s.HoldRelay(errors.New("匹配外部结局 UNKNOWN"))
+			s.HoldRelay(errors.New("match external outcome UNKNOWN"))
 			s.HoldRelay(s.Authority.Unknown(ctx, f))
 			return
 		}
@@ -511,7 +517,7 @@ func runGlobalFormation(s *svc.ServiceContext, f *pb.MatchFormationRecord) {
 	if globalDestroy(s.Authority, f) {
 		globalAbortPrepared(s, f)
 	} else {
-		s.HoldRelay(errors.New("匹配外部结局 UNKNOWN"))
+		s.HoldRelay(errors.New("match external outcome UNKNOWN"))
 		s.HoldRelay(s.Authority.Unknown(ctx, f))
 	}
 }
@@ -580,35 +586,35 @@ func tombstoneAndConfirmAborted(store battleAdoptionRecorder, f *pb.MatchFormati
 // 薄协议适配与全局编排同层；唯一业务提交点仍为Authority原事务。
 func CommitBattleOutcome(ctx context.Context, s *svc.ServiceContext, in *pb.CommitBattleOutcomeRequest) (*pb.CommitBattleOutcomeResponse, error) {
 	if details, client := ctxkeys.GetSessionDetails(ctx); client && details != nil {
-		return nil, status.Error(codes.PermissionDenied, "客户端不能提交内部战斗终局")
+		return nil, status.Error(codes.PermissionDenied, "clients cannot commit an internal battle outcome")
 	}
 	if s == nil || s.BattleOutcomeAuth == nil {
-		return nil, status.Error(codes.Unavailable, "战斗终局独立签名未装配")
+		return nil, status.Error(codes.Unavailable, "battle outcome dedicated signer not wired")
 	}
 	method := pb.MatchInternal_CommitBattleOutcome_FullMethodName
 	caller, err := s.BattleOutcomeAuth.Verify(ctx, method, in)
 	if err != nil || caller != "battle" {
-		return nil, status.Error(codes.PermissionDenied, "Battle原终局证明无效")
+		return nil, status.Error(codes.PermissionDenied, "Battle original outcome proof invalid")
 	}
 	digest, err := serviceauth.Digest(in)
 	if err != nil {
-		return nil, status.Error(codes.InvalidArgument, "终局原件无效")
+		return nil, status.Error(codes.InvalidArgument, "outcome original invalid")
 	}
 	decision, err := s.Authority.CommitBattleOutcome(ctx, in)
 	if err != nil {
 		if errors.Is(err, authority.ErrBattleOutcomeOriginal) {
 			// battle_id 与校验原因只进正文(2026-11-05):值班要据此定位是哪一局、哪条规则。
 			logx.Errorf("metric=match_terminal_outcome_rejected reason=original_conflict battle_id=%d: %v", in.GetBattleId(), err)
-			return nil, status.Error(codes.FailedPrecondition, "终局原件存在永久冲突")
+			return nil, status.Error(codes.FailedPrecondition, "outcome original has a permanent conflict")
 		}
 		logx.Errorf("metric=match_terminal_outcome_unconfirmed reason=storage_or_transport battle_id=%d: %v", in.GetBattleId(), err)
-		return nil, status.Error(codes.Unavailable, "终局原提交尚未确认")
+		return nil, status.Error(codes.Unavailable, "original outcome commit not yet confirmed")
 	}
 	// 终局已落库,这场的观战数据不再需要。尽力而为,失败只记日志,不影响终局回执。
 	releaseSpectateOnOutcome(s, in.GetBattleId())
 	out := &pb.CommitBattleOutcomeResponse{Decision: decision, RequestDigest: digest}
 	if err = serviceauth.Sign(method+"/reply", out, "match", s.BattleOutcomeSecret, uint64(time.Now().UnixMilli())); err != nil {
-		return nil, status.Error(codes.Unavailable, "终局回执无法签名")
+		return nil, status.Error(codes.Unavailable, "outcome receipt cannot be signed")
 	}
 	return out, nil
 }

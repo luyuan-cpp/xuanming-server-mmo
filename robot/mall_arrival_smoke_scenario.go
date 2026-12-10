@@ -71,7 +71,7 @@ const (
 	mallArrivalReloginGap = 2 * time.Second
 )
 
-var errMallArrivalTimeout = errors.New("mall-arrival-smoke 等回包超时")
+var errMallArrivalTimeout = errors.New("mall-arrival-smoke timed out waiting for the reply")
 
 // tip id 一律读导表器生成的枚举,不写字面量(AGENTS.md §7 不变量 5)。
 var (
@@ -88,19 +88,19 @@ var (
 func mallArrivalTipHint(tip uint32) string {
 	switch tip {
 	case tipMallFeatureDisabled:
-		return "(kTradeFeatureDisabled:trade 没装配商城 —— AssetOp.Enabled / Mall.URL 两项缺一,或商城密钥环境变量没注入)"
+		return " (kTradeFeatureDisabled: trade has no mall wired - AssetOp.Enabled or Mall.URL is missing, or the mall secret environment variable was not injected)"
 	case tipMallUnavailable:
-		return "(kServiceUnavailable:trade 连不上商城,或商城回了 trade 未映射的状态码,例如未付单超过上限的 429;看 trade 日志里的「商城请求失败 HTTP …」)"
+		return " (kServiceUnavailable: trade cannot reach the mall, or the mall returned a status code trade does not map, such as 429 for too many unpaid orders; look for 'mall request failed: HTTP ...' in the trade log)"
 	case tipMallOrderNotFound:
-		return "(kTradeOrderNotFound:商城 404,SKU 或订单不存在 —— 商城库没跑 etc/mall_arrival_smoke_seed.sql?)"
+		return " (kTradeOrderNotFound: mall 404, the SKU or order does not exist - was etc/mall_arrival_smoke_seed.sql not run against the mall database?)"
 	case tipMallStateConflict:
-		return "(kTradeOrderStateConflict:商城 409,商品未上架 / 库存不足 / 订单状态不允许)"
+		return " (kTradeOrderStateConflict: mall 409, the item is not listed / out of stock / the order state does not allow it)"
 	case tipMallRequestConflict:
-		return "(kTradeRequestConflict:同一请求号换了参数)"
+		return " (kTradeRequestConflict: the same request id was reused with different parameters)"
 	case tipMallInvalid:
-		return "(kInvalidParameter:trade 或商城拒绝了参数 / 商城应答形状不对)"
+		return " (kInvalidParameter: trade or the mall rejected the parameters / the mall reply has the wrong shape)"
 	case tipMallRateLimited:
-		return "(kRateLimitExceeded:gate 限流,聚宝斋商城几个消息号还没进 MessageLimiter 表,吃默认 3 次/秒)"
+		return " (kRateLimitExceeded: gate rate limit; the Jubaozhai mall message ids are not in the MessageLimiter table yet, so they get the default 3 per second)"
 	}
 	return ""
 }
@@ -120,21 +120,21 @@ func mallArrivalPaymentRequestID(orderID string) string {
 func mallArrivalCheckCreated(order *tradepb.CommerceOrderView, playerID uint64, sku *tradepb.OfficialSkuView, quantity uint32) error {
 	switch {
 	case order == nil:
-		return fmt.Errorf("应答没有 order")
+		return fmt.Errorf("reply has no order")
 	case !commerceOrderIDPattern.MatchString(order.GetOrderId()):
-		return fmt.Errorf("order_id=%q 不是商城的小写 UUID", order.GetOrderId())
+		return fmt.Errorf("order_id=%q is not a lowercase mall UUID", order.GetOrderId())
 	case order.GetKind() != tradepb.CommerceOrderKind_COMMERCE_ORDER_KIND_OFFICIAL:
-		return fmt.Errorf("kind=%v,期望官方单", order.GetKind())
+		return fmt.Errorf("kind=%v, want an official order", order.GetKind())
 	case order.GetState() != tradepb.CommerceOrderState_COMMERCE_ORDER_STATE_AWAITING_PAYMENT:
-		return fmt.Errorf("state=%v,期望待付款", order.GetState())
+		return fmt.Errorf("state=%v, want pending payment", order.GetState())
 	case order.GetBuyerPlayerId() != playerID:
-		return fmt.Errorf("buyer_player_id=%d,不是本角色 %d", order.GetBuyerPlayerId(), playerID)
+		return fmt.Errorf("buyer_player_id=%d is not this character %d", order.GetBuyerPlayerId(), playerID)
 	case order.GetAmount() != sku.GetPriceMinor()*uint64(quantity):
-		return fmt.Errorf("amount=%d != 单价 %d × 份数 %d", order.GetAmount(), sku.GetPriceMinor(), quantity)
+		return fmt.Errorf("amount=%d != unit price %d * quantity %d", order.GetAmount(), sku.GetPriceMinor(), quantity)
 	case order.GetCurrency() != sku.GetCurrency():
-		return fmt.Errorf("currency=%q 与商品的 %q 不一致", order.GetCurrency(), sku.GetCurrency())
+		return fmt.Errorf("currency=%q differs from the product's %q", order.GetCurrency(), sku.GetCurrency())
 	case order.GetRelatedId() != strconv.FormatUint(sku.GetSkuId(), 10):
-		return fmt.Errorf("related_id=%q 不是 sku_id %d", order.GetRelatedId(), sku.GetSkuId())
+		return fmt.Errorf("related_id=%q is not sku_id %d", order.GetRelatedId(), sku.GetSkuId())
 	}
 	return nil
 }
@@ -147,15 +147,15 @@ func mallArrivalDeliveryVerdict(state tradepb.CommerceOrderState) (done bool, er
 	case tradepb.CommerceOrderState_COMMERCE_ORDER_STATE_DELIVERING:
 		return false, nil
 	case tradepb.CommerceOrderState_COMMERCE_ORDER_STATE_REFUND_PENDING:
-		return false, fmt.Errorf("订单转入退款中:trade 的发货腿被 scene 拒绝(背包满 / 物品配置不存在 / 冻结),看 trade 日志与 trade_asset_op 表")
+		return false, fmt.Errorf("order moved to refunding: scene rejected the trade delivery leg (bag full / item config missing / frozen); check the trade log and the trade_asset_op table")
 	case tradepb.CommerceOrderState_COMMERCE_ORDER_STATE_MANUAL:
-		return false, fmt.Errorf("订单转入人工处理:发货结果未知且无法自动收敛")
+		return false, fmt.Errorf("order moved to manual handling: the delivery outcome is unknown and cannot converge automatically")
 	case tradepb.CommerceOrderState_COMMERCE_ORDER_STATE_CANCELLED, tradepb.CommerceOrderState_COMMERCE_ORDER_STATE_REFUNDED:
-		return false, fmt.Errorf("已付款的订单变成了 %v", state)
+		return false, fmt.Errorf("a paid order turned into %v", state)
 	case tradepb.CommerceOrderState_COMMERCE_ORDER_STATE_AWAITING_PAYMENT:
-		return false, fmt.Errorf("商城已记账付款,订单却仍显示待付款")
+		return false, fmt.Errorf("the mall has booked the payment, but the order still shows pending payment")
 	}
-	return false, fmt.Errorf("官方单不该出现的状态 %v", state)
+	return false, fmt.Errorf("state %v must never appear on an official order", state)
 }
 
 // mallArrivalLeftovers 从订单列表里挑出本 SKU 遗留的官方单:还没付款的(要取消)与已付款还在发货的(要等)。
@@ -218,7 +218,7 @@ func (b *mallArrivalBot) jubaozhai(messageId uint32, request, response proto.Mes
 		return err
 	}
 	if envelopeTip != 0 {
-		return fmt.Errorf("message_id=%d 被 gate / 路由服信封拒绝 tip=%d%s:请求没到 trade(路由服模式 GATE_CLIENT_RPC_ROUTER=1?gate 是用新消息号重编的?)",
+		return fmt.Errorf("message_id=%d rejected by the gate / router envelope tip=%d%s: the request never reached trade (router mode GATE_CLIENT_RPC_ROUTER=1? was gate rebuilt with the new message ids?)",
 			messageId, envelopeTip, mallArrivalTipHint(envelopeTip))
 	}
 	return nil
@@ -231,10 +231,10 @@ func (b *mallArrivalBot) order(orderID string) (*tradepb.CommerceOrderView, erro
 		return nil, err
 	}
 	if tip := response.GetErrorMessage().GetId(); tip != 0 {
-		return nil, fmt.Errorf("GetCommerceOrder(%s) 被拒 tip=%d%s", orderID, tip, mallArrivalTipHint(tip))
+		return nil, fmt.Errorf("GetCommerceOrder(%s) rejected tip=%d%s", orderID, tip, mallArrivalTipHint(tip))
 	}
 	if response.GetOrder().GetOrderId() != orderID {
-		return nil, fmt.Errorf("GetCommerceOrder(%s) 回的是另一张单 %q", orderID, response.GetOrder().GetOrderId())
+		return nil, fmt.Errorf("GetCommerceOrder(%s) returned a different order %q", orderID, response.GetOrder().GetOrderId())
 	}
 	return response.GetOrder(), nil
 }
@@ -250,7 +250,7 @@ func (b *mallArrivalBot) allOrders() ([]*tradepb.CommerceOrderView, error) {
 			return nil, err
 		}
 		if tip := response.GetErrorMessage().GetId(); tip != 0 {
-			return nil, fmt.Errorf("ListCommerceOrders 被拒 tip=%d%s", tip, mallArrivalTipHint(tip))
+			return nil, fmt.Errorf("ListCommerceOrders rejected tip=%d%s", tip, mallArrivalTipHint(tip))
 		}
 		all = append(all, response.GetOrders()...)
 		// 只有商城分页(mall: 前缀)才继续翻;商城翻完时 trade 已经把它自己的记录接在同一页里返回。
@@ -259,7 +259,7 @@ func (b *mallArrivalBot) allOrders() ([]*tradepb.CommerceOrderView, error) {
 		}
 		cursor = response.GetNextCursor()
 	}
-	return nil, fmt.Errorf("订单超过 %d 页仍没翻完:本账号订单数异常,换账号或清商城库", mallArrivalMaxOrderPages)
+	return nil, fmt.Errorf("orders still not exhausted after %d pages: this account has an abnormal number of orders; switch accounts or clear the mall database", mallArrivalMaxOrderPages)
 }
 
 // awaitDelivered 轮询到已发货;返回最后看到的状态与耗时。
@@ -286,8 +286,8 @@ func (b *mallArrivalBot) awaitDelivered(orderID string, timeout, interval time.D
 			return time.Since(start), nil
 		}
 		if !time.Now().Add(interval).Before(deadline) {
-			return time.Since(start), fmt.Errorf("%s 内没有发货,最后状态 %v(trade 没在 poll 商城?trade 日志「商城交付恢复失败」;"+
-				"或 go/db 没切 Fencing.Mode=dual,资产腿拿不到 SQL 提交证据而一直待定)", timeout, last)
+			return time.Since(start), fmt.Errorf("no delivery within %s, last state %v (is trade not polling the mall? check the trade log for mall delivery recovery failures; "+
+				"or go/db is not switched to Fencing.Mode=dual, so the asset leg never gets SQL commit evidence and stays pending)", timeout, last)
 		}
 		time.Sleep(interval)
 	}
@@ -349,16 +349,16 @@ func RunMallArrivalSmoke(cfg *config.Config) {
 		var response tradepb.CommerceOrderResponse
 		if err := bot.jubaozhai(game.ClientPlayerJubaozhaiCancelCommerceOrderMessageId,
 			&tradepb.CancelCommerceOrderRequest{OrderId: leftover.GetOrderId()}, &response); err != nil {
-			fail("A2-leftovers", "取消遗留未付单 %s: %v", leftover.GetOrderId(), err)
+			fail("A2-leftovers", "cancel leftover unpaid order %s: %v", leftover.GetOrderId(), err)
 		}
 		if tip := response.GetErrorMessage().GetId(); tip != 0 ||
 			response.GetOrder().GetState() != tradepb.CommerceOrderState_COMMERCE_ORDER_STATE_CANCELLED {
-			fail("A2-leftovers", "取消遗留未付单 %s: tip=%d%s state=%v", leftover.GetOrderId(), tip, mallArrivalTipHint(tip), response.GetOrder().GetState())
+			fail("A2-leftovers", "cancel leftover unpaid order %s: tip=%d%s state=%v", leftover.GetOrderId(), tip, mallArrivalTipHint(tip), response.GetOrder().GetState())
 		}
 	}
 	for _, leftover := range delivering {
 		if _, err := bot.awaitDelivered(leftover.GetOrderId(), deliverTimeout, pollInterval, nil); err != nil {
-			fail("A2-leftovers", "上一轮已付款的单 %s 没有发完: %v", leftover.GetOrderId(), err)
+			fail("A2-leftovers", "the previous run's paid order %s did not finish delivering: %v", leftover.GetOrderId(), err)
 		}
 	}
 	pass("A2-leftovers", "orders=%d cancelled_unpaid=%d awaited_delivering=%d", len(orders), len(unpaid), len(delivering))
@@ -377,7 +377,7 @@ func RunMallArrivalSmoke(cfg *config.Config) {
 		fail("A4-sku", "%v", err)
 	}
 	if tip := skus.GetErrorMessage().GetId(); tip != 0 {
-		fail("A4-sku", "ListOfficialSkus 被拒 tip=%d%s", tip, mallArrivalTipHint(tip))
+		fail("A4-sku", "ListOfficialSkus rejected tip=%d%s", tip, mallArrivalTipHint(tip))
 	}
 	var sku *tradepb.OfficialSkuView
 	for _, candidate := range skus.GetSkus() {
@@ -387,18 +387,18 @@ func RunMallArrivalSmoke(cfg *config.Config) {
 	}
 	switch {
 	case sku == nil:
-		fail("A4-sku", "商城没有在售的 sku_id=%d(没跑 etc/mall_arrival_smoke_seed.sql / 已下架 / 库存卖光)", sc.SkuID)
+		fail("A4-sku", "the mall has no sku_id=%d on sale (etc/mall_arrival_smoke_seed.sql not run / delisted / sold out)", sc.SkuID)
 	case sku.GetTitle() == "" || sku.GetPriceMinor() == 0 || sku.GetCurrency() == "":
-		fail("A4-sku", "商品视图不完整: %v", sku)
+		fail("A4-sku", "incomplete SKU view: %v", sku)
 	case sku.GetAvailable() < uint64(sc.Quantity):
-		fail("A4-sku", "可售 %d < 份数 %d:按种子脚本补库存", sku.GetAvailable(), sc.Quantity)
+		fail("A4-sku", "available %d < quantity %d: restock with the seed script", sku.GetAvailable(), sc.Quantity)
 	}
 	pass("A4-sku", "sku_id=%d title=%q price_minor=%d currency=%s available=%d", sku.GetSkuId(), sku.GetTitle(), sku.GetPriceMinor(), sku.GetCurrency(), sku.GetAvailable())
 
 	// ---- A5:下单 + 同号重发 ----
 	suffix := make([]byte, 4)
 	if _, err := rand.Read(suffix); err != nil {
-		fail("A5-create", "生成请求号随机后缀失败: %v", err)
+		fail("A5-create", "generating the random request id suffix failed: %v", err)
 	}
 	createRequest := &tradepb.CreateOfficialOrderRequest{
 		ClientRequestId: mallArrivalRequestID(time.Now().UnixMilli(), hex.EncodeToString(suffix)),
@@ -411,7 +411,7 @@ func RunMallArrivalSmoke(cfg *config.Config) {
 			fail("A5-create", "%v", err)
 		}
 		if tip := response.GetErrorMessage().GetId(); tip != 0 {
-			fail("A5-create", "CreateOfficialOrder 被拒 tip=%d%s", tip, mallArrivalTipHint(tip))
+			fail("A5-create", "CreateOfficialOrder rejected tip=%d%s", tip, mallArrivalTipHint(tip))
 		}
 		if err := mallArrivalCheckCreated(response.GetOrder(), playerID, sku, sc.Quantity); err != nil {
 			fail("A5-create", "%v", err)
@@ -421,17 +421,17 @@ func RunMallArrivalSmoke(cfg *config.Config) {
 	created := create()
 	orderID := created.GetOrderId()
 	if replay := create(); replay.GetOrderId() != orderID {
-		fail("A5-create", "同一 client_request_id 重发得到另一张单 %s(第一次是 %s):下单不幂等", replay.GetOrderId(), orderID)
+		fail("A5-create", "resending the same client_request_id got another order %s (the first was %s): order creation is not idempotent", replay.GetOrderId(), orderID)
 	}
-	pass("A5-create", "order_id=%s amount=%d %s request_id=%s(同号重发拿回同一张单)", orderID, created.GetAmount(), created.GetCurrency(), createRequest.GetClientRequestId())
+	pass("A5-create", "order_id=%s amount=%d %s request_id=%s (resending the same id returned the same order)", orderID, created.GetAmount(), created.GetCurrency(), createRequest.GetClientRequestId())
 
 	// ---- A6:查单 ----
 	if order, err := bot.order(orderID); err != nil {
 		fail("A6-get", "%v", err)
 	} else if order.GetState() != tradepb.CommerceOrderState_COMMERCE_ORDER_STATE_AWAITING_PAYMENT || order.GetAmount() != created.GetAmount() {
-		fail("A6-get", "state=%v amount=%d,期望待付款、amount=%d", order.GetState(), order.GetAmount(), created.GetAmount())
+		fail("A6-get", "state=%v amount=%d, want awaiting payment with amount=%d", order.GetState(), order.GetAmount(), created.GetAmount())
 	}
-	pass("A6-get", "order_id=%s 待付款", orderID)
+	pass("A6-get", "order_id=%s awaiting payment", orderID)
 
 	// ---- A7:拒绝金额覆盖，再按原订单付款并原样重放 ----
 	ctx, cancel := context.WithTimeout(context.Background(), deliverTimeout)
@@ -439,35 +439,35 @@ func RunMallArrivalSmoke(cfg *config.Config) {
 	payment := commerceMockPay{OrderID: orderID, RequestID: mallArrivalPaymentRequestID(orderID)}
 	var rejected *commerceHTTPError
 	if err := payer.ProbeAmountOverride(ctx, payment, created.GetAmount()+1); !errors.As(err, &rejected) || rejected.Status != 400 {
-		fail("A7-pay-wrong-amount", "mock付款不得接受金额覆盖，应当400拒绝，实际err=%v", err)
+		fail("A7-pay-wrong-amount", "the mock payment must not accept an amount override and should be rejected with 400, got err=%v", err)
 	}
 	if order, err := bot.order(orderID); err != nil {
 		fail("A7-pay-wrong-amount", "%v", err)
 	} else if order.GetState() != tradepb.CommerceOrderState_COMMERCE_ORDER_STATE_AWAITING_PAYMENT || order.GetAmount() != created.GetAmount() || order.GetBuyerPlayerId() != playerID {
-		fail("A7-pay-wrong-amount", "被拒的付款改变了订单状态: %v", order.GetState())
+		fail("A7-pay-wrong-amount", "the rejected payment changed the order state: %v", order.GetState())
 	}
-	pass("A7-pay-wrong-amount", "商城400「%s」，原买家/金额不变且仍待付款", rejected.Message)
+	pass("A7-pay-wrong-amount", "mall 400 '%s'; the original buyer / amount are unchanged and the order is still awaiting payment", rejected.Message)
 
 	paid, err := payer.RecordPayment(ctx, payment)
 	if err != nil {
-		fail("A7-pay", "%v(付款器的商城地址 / subject / 密钥要与商城 COMMERCE_* 环境变量一致;401 = 签名或密钥不符)", err)
+		fail("A7-pay", "%v (the payer's mall address / subject / secret must match the mall's COMMERCE_* environment variables; 401 = signature or secret mismatch)", err)
 	}
 	if (paid.State != "DELIVERY_PENDING" && paid.State != "DELIVERED") || paid.BuyerID != strconv.FormatUint(playerID, 10) || paid.AmountMinor != created.GetAmount() || paid.Currency != created.GetCurrency() || paid.SkuID != sc.SkuID || paid.Quantity != sc.Quantity {
-		fail("A7-pay", "商城付款应答 state=%s buyer=%s amount=%d,期望 DELIVERY_PENDING / %d / %d",
+		fail("A7-pay", "mall payment reply state=%s buyer=%s amount=%d, want DELIVERY_PENDING / %d / %d",
 			paid.State, paid.BuyerID, paid.AmountMinor, playerID, created.GetAmount())
 	}
 	paidAt := time.Now()
 	replayed, err := payer.RecordPayment(ctx, payment)
 	if err != nil {
-		fail("A7-pay-replay", "同一笔付款原样重发应当幂等 200,实际 %v", err)
+		fail("A7-pay-replay", "resending the same payment exactly should be an idempotent 200, got %v", err)
 	}
 	if replayed.State != "DELIVERY_PENDING" && replayed.State != "DELIVERED" {
-		fail("A7-pay-replay", "重发后商城状态 %s,期望待发货或已发货", replayed.State)
+		fail("A7-pay-replay", "after the resend the mall state is %s, want delivery pending or delivered", replayed.State)
 	}
 	if replayed.BuyerID != paid.BuyerID || replayed.AmountMinor != paid.AmountMinor || replayed.Currency != paid.Currency || replayed.SkuID != paid.SkuID || replayed.Quantity != paid.Quantity {
-		fail("A7-pay-replay", "重放改变了原订单买家、金额、币种、SKU或份数")
+		fail("A7-pay-replay", "the replay changed the original order's buyer, amount, currency, SKU or quantity")
 	}
-	pass("A7-pay", "本地mock request_id=%s；原样重发幂等(state=%s)", payment.RequestID, replayed.State)
+	pass("A7-pay", "local mock request_id=%s; the exact resend was idempotent (state=%s)", payment.RequestID, replayed.State)
 
 	// ---- A8:等已发货 ----
 	waited, err := bot.awaitDelivered(orderID, deliverTimeout, pollInterval, func(state tradepb.CommerceOrderState, elapsed time.Duration) {
@@ -476,7 +476,7 @@ func RunMallArrivalSmoke(cfg *config.Config) {
 	if err != nil {
 		fail("A8-delivered", "%v", err)
 	}
-	pass("A8-delivered", "order_id=%s 已发货,付款后 %s", orderID, time.Since(paidAt).Round(time.Millisecond))
+	pass("A8-delivered", "order_id=%s delivered, %s after payment", orderID, time.Since(paidAt).Round(time.Millisecond))
 
 	// ---- A9:背包增量 ----
 	want := before + expectedGrant
@@ -492,11 +492,11 @@ func RunMallArrivalSmoke(cfg *config.Config) {
 		time.Sleep(time.Second)
 	}
 	if after != want {
-		fail("A9-bag", "config_id=%d 数量 %d → %d,期望正好 +%d(count_per_unit=%d × quantity=%d)。少了 = 已发货却没进包;"+
-			"多了 = 重复发货,或 yaml 的 item_config_id / count_per_unit 与种子脚本不一致",
+		fail("A9-bag", "config_id=%d count %d -> %d, want exactly +%d (count_per_unit=%d * quantity=%d). Fewer = delivered but not in the bag; "+
+			"more = delivered twice, or the yaml item_config_id / count_per_unit does not match the seed script",
 			sc.ItemConfigID, before, after, expectedGrant, sc.CountPerUnit, sc.Quantity)
 	}
-	pass("A9-bag", "config_id=%d %d → %d", sc.ItemConfigID, before, after)
+	pass("A9-bag", "config_id=%d %d -> %d", sc.ItemConfigID, before, after)
 
 	// ---- A10:不重复发货 ----
 	for tick := 0; tick < mallArrivalSettleTicks; tick++ {
@@ -505,14 +505,14 @@ func RunMallArrivalSmoke(cfg *config.Config) {
 	if again, err := bot.inventoryCount(sc.ItemConfigID); err != nil {
 		fail("A10-no-double", "%v", err)
 	} else if again != want {
-		fail("A10-no-double", "已发货之后数量又从 %d 变成 %d:重复发货", want, again)
+		fail("A10-no-double", "after delivery the count changed again from %d to %d: delivered twice", want, again)
 	}
 	if order, err := bot.order(orderID); err != nil {
 		fail("A10-no-double", "%v", err)
 	} else if order.GetState() != tradepb.CommerceOrderState_COMMERCE_ORDER_STATE_DELIVERED {
-		fail("A10-no-double", "已发货的订单又变成了 %v", order.GetState())
+		fail("A10-no-double", "the delivered order changed again to %v", order.GetState())
 	}
-	pass("A10-no-double", "再等 %d 拍:数量仍是 %d,订单仍已发货", mallArrivalSettleTicks, want)
+	pass("A10-no-double", "waited %d more ticks: the count is still %d and the order is still delivered", mallArrivalSettleTicks, want)
 
 	// ---- A11:重登后仍在 ----
 	bot.close()
@@ -521,14 +521,14 @@ func RunMallArrivalSmoke(cfg *config.Config) {
 		fail("A11-relogin", "%v", err)
 	}
 	if bot.session.gc.PlayerId != playerID {
-		fail("A11-relogin", "重登进的是另一个角色 %d(原 %d)", bot.session.gc.PlayerId, playerID)
+		fail("A11-relogin", "relogged into another character %d (originally %d)", bot.session.gc.PlayerId, playerID)
 	}
 	if persisted, err := bot.inventoryCount(sc.ItemConfigID); err != nil {
 		fail("A11-relogin", "%v", err)
 	} else if persisted != want {
-		fail("A11-relogin", "重登后数量 %d,期望 %d:已发货回执之前玩家档并没有真正落盘", persisted, want)
+		fail("A11-relogin", "after relogin the count is %d, want %d: the player save was not really persisted before the delivery receipt", persisted, want)
 	}
-	pass("A11-relogin", "重登后 config_id=%d 数量仍是 %d", sc.ItemConfigID, want)
+	pass("A11-relogin", "after relogin config_id=%d count is still %d", sc.ItemConfigID, want)
 
 	zap.L().Info(fmt.Sprintf("MALL_ARRIVAL_SMOKE_OK player_id=%d zone=%d order_id=%s sku_id=%d quantity=%d amount=%d currency=%s "+
 		"item_config_id=%d count_before=%d count_after=%d deliver_wait_ms=%d",

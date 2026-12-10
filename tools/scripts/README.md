@@ -91,7 +91,7 @@ python tools/scripts/rebuild_docker_debug.py go --services rank,match
 - login 进程不连 SQL、不消费授权，这一步只为和 `go_services.ps1`、K8s 的写者清单同形状。chat、friend、guild、mail、trade 不在这个栈里，其中 guild、trade、mail、friend 是角色护栏的参与者，协调者连不上它们，这个栈里过户和删角一律拒绝。rank 在栈里但连不上 mail：实时积分榜照常写，封榜奖励留在 rank 的持久队列里重试。要加服务时照 `match-sql-boot` 写一段，并在 `prepare_docker_debug.py` 的 `GO_CONFIGS` 加配置。
 - `player-inbox` 收全球匹配成局的个人结算：match 用 `MMORPG_PLAYER_INBOX_SECRET_MATCH` 签名入箱，scene 用 `MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE` 签名拉取。这个栈的 `game_config.yaml` 由 `prepare_docker_debug.py` 打开 `player_inbox.consumer_enabled`（显式写，不跟着源配置变），否则结算只进箱、到不了玩家。调试端口 `127.0.0.1:2352`。
 
-单次授权启动即消费，**`docker compose restart <写者>` 会被拒启**（`SQL writer启动grant缺失、漂移或已消费`）。要重启就连注册步骤一起重建，`rebuild_docker_debug.py` 更新写者时也是这样做：
+单次授权启动即消费，**`docker compose restart <写者>` 会被拒启**（`SQL writer boot grant missing, drifted, or already consumed`）。要重启就连注册步骤一起重建，`rebuild_docker_debug.py` 更新写者时也是这样做：
 
 ```powershell
 docker --context desktop-linux compose --env-file build/docker-debug-current/.env -f deploy/debug/compose.game.yml -f deploy/debug/compose.debug.yml up -d --no-build --pull never --no-deps --force-recreate data-service-sql-boot data-service
@@ -225,7 +225,7 @@ pwsh -File tools/scripts/redis_cluster_capacity.ps1 -Target docker-cluster:redis
 - 只检查运行文件：`pwsh -File tools/scripts/start_game.ps1 -CheckOnly`。
 - 前置：PowerShell 7、Java 23+、本机 Docker Desktop、已缓存镜像与游戏编译产物；日常启动不执行构建或镜像下载。
 - 写者授权：第 3 步每次都重新生成（见下一节）。第 1 步要求 `bin/go_services/` 下有 `writer_authority.exe`、`db_migrate.exe`、`private_control_file.exe`，由不带 `-GoServices` 的 `dev_tools.ps1 -Command go-svc-build` 一并编出。
-- 日志：`run/logs/game-launcher/<时间>/`；服务日志仍位于 `run/logs/go_services` 和 `run/logs/cpp_nodes`。
+- 日志：`run/logs/game-launcher/<时间>/`；服务日志仍位于 `run/logs/go_services` 和 `run/logs/cpp_nodes`，上一轮的在各自的 `archive/<启动时刻>/` 下。
 - 旧 PID 会核对程序完整路径，失效记录先备份。Docker 停止时，已知遗留通信目录与独立 socket 会重命名备份；不删除数据卷、账号或角色。
 - 失败时显示原因与日志位置；已经启动的服务保留，解决原因后可重新双击。
 
@@ -396,10 +396,11 @@ Dependencies:
 
 ### check_log_text_english.py（日志文案英文守卫）
 
-AGENTS.md §2 规定服务和脚本的日志文案用英文。本脚本静态扫描 go / cpp / java / robot / tools / deploy，
-发现直接写在日志、控制台输出、panic / sys.exit 调用里的中文字面量就以退出码 1 失败；CI 由
-`.github/workflows/log-text-english.yml` 在每次提交上运行。覆盖范围、不在范围的内容（返回的错误、
-throw、注释、测试、生成代码等）与例外登记方式只写在脚本头注释里。
+AGENTS.md §2 规定服务和脚本的日志文案用英文，2026-12-07 起 Go 的错误值文案也用英文。本脚本静态扫描
+go / cpp / java / robot / tools / deploy，发现直接写在日志、控制台输出、panic / sys.exit 调用，以及 Go 的
+`errors.New`、`fmt.Errorf`、`status.Error` 等错误构造里的中文字面量，就以退出码 1 失败；CI 由
+`.github/workflows/log-text-english.yml` 在每次提交上运行。覆盖范围、不在范围的内容（C++ / Java 的
+throw、Python 的 raise、注释、测试、生成代码等）与例外登记方式只写在脚本头注释里。
 
 ```bash
 python3 tools/scripts/check_log_text_english.py
@@ -408,6 +409,56 @@ python3 -m unittest discover -s tools/scripts/tests -p 'test_log_text_english*' 
 
 确实要保留中文的例外登记在 `tools/scripts/log_text_english_allowlist.txt`（路径、原文片段、原因三列），
 修好之后要删掉对应行，否则检查会报「stale allowlist entry」。
+
+#### 把错误文案改成英文时要人工核对的地方
+
+2026-12-07 按目录分窗口把 Go 错误值改成英文时总结的做法。守卫清零之后，go/shared 又找出 40 处、
+go/trade 又找出 91 处守卫看不到的错误文案。
+
+1. **守卫的盲区**。守卫只认直接写在输出或错误构造调用里的字面量，下面几种看不到，要另外过一遍：
+   - 自定义错误类型的 `Error()` 方法，包括里面的 `fmt.Sprintf` 和字符串拼接；
+   - 先存进变量、常量或参数，再拼进错误的标签，例如结局未知的阶段名（`unknown(phase, …)`、
+     `const phaseCommit`）、重试循环最终错误里的 `what` 参数；
+   - `os.NewFile` 这类会把名字带进错误的调用。
+
+   找法：借守卫自己的 Go 词法器列出非测试源码里所有含中文的字符串字面量（注释已被词法器跳过），逐条看去向。
+   指标 Help、flag 用法说明、玩家名敏感词这类数据、测试辅助不算错误文案。
+
+   ```python
+   # 在仓库根目录运行；把 go/shared 换成要查的目录
+   import subprocess, sys
+   from pathlib import Path
+   sys.path.insert(0, 'tools/scripts')
+   import check_log_text_english as g
+   for rel in subprocess.run(['git', 'ls-files', '--', 'go/shared'], capture_output=True, text=True).stdout.split():
+       if not rel.endswith('.go') or g.is_test_path(rel):
+           continue
+       src = Path(rel).read_text(encoding='utf-8')
+       if g.is_generated_source(rel, src):
+           continue
+       for kind, start, end, line, *_ in g._go_tokens(src):
+           if kind == 'str' and g.CJK.search(src[start:end]):
+               print(f'{rel}:{line}: {src.splitlines()[line - 1].strip()}')
+   ```
+
+2. **改每一条之前全仓搜原文片段**，按去向处理：
+   - 按文本断言的测试（`ErrorContains`、`EqualError`、`Contains(err.Error(), …)`、正则）一起改，其他服务的也算。
+     **反向断言**（`if strings.Contains(err.Error(), X) { t.Error(…) }`）最容易漏：X 不跟着改不会报红，
+     断言只会悄悄失效。
+   - 测试夹具里照抄生产文案造出来的错误值（例如 `errors.New("assetop: commit failed: broken pipe")`、
+     `unknown("after business send", …)`）跟着生产文案改，夹具才和生产一致。测试名和断言说明是测试自己的文字，不动。
+   - 跨进程按文本匹配的，两边一起改或都不改。这一轮没有发现：服务之间一律按 gRPC code 和
+     `errors.Is` / `errors.As` 判断（例如 `accountdirectory` 的错误分类、`callerauth.Reason`、
+     `scenenode.ErrNodeAmbiguous`、`drainproof`）。这是改文案不改行为的前提，新代码也不要按错误文本分支。
+   - 直接显示给玩家的不改，登记例外。玩家看到的应当是 tip 码。
+   - 运维手册、部署说明里让人照着认的报错原文直接改成新文案。设计文档里记录现场的旧报错保留原文，旁边注明新文案。
+     PROGRESS、handoff 这类按时间记的流水不改。
+3. **vendor 副本**。`robot/vendor/shared` 拷了 `go/shared` 的一部分包，改完 `go/shared` 要在 `robot/` 下重跑
+   `go mod vendor`（见 [robot/README.md](../../robot/README.md)），不要手改 vendor。`-mod=vendor` 只核对模块清单，
+   不核对文件内容，CI 发现不了副本过期。
+4. **同一件事用同一种说法**。定译法前先搜其他模块对同一件事已有的英文说法，照着用，例如角色护栏调用方证明无效
+   统一写 `invalid caller proof for the role fence`。措辞按 Go 惯例：小写开头、不带结尾标点，保留原前缀、格式动词和
+   参数顺序；哨兵变量名、`%w` 包装、返回值和控制流都不动。
 
 ### 第三方版本固定与补丁恢复
 

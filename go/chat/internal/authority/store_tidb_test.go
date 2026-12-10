@@ -490,7 +490,7 @@ func TestChatTiDBPolicyMismatchAndMissingIndexFailClosed(t *testing.T) {
 	_, err = install.Exec("ALTER TABLE chat_send_authority DROP INDEX idx_chat_stream")
 	require.NoError(t, err)
 	_, err = New(context.Background(), s.db, s.states, authoritysql.BackendTiDB, s.rules)
-	require.ErrorContains(t, err, "索引")
+	require.ErrorContains(t, err, "required indexes")
 }
 
 func TestChatTiDBUnsignedPlayerAndOriginalBodySurviveRestart(t *testing.T) {
@@ -526,7 +526,7 @@ func TestChatTiDBMissingOriginalAndCorruptReceiptFailClosed(t *testing.T) {
 	_, err = s.db.Exec("UPDATE chat_send_authority SET message_payload=? WHERE player_id=11 AND request_id=?", []byte{0xff}, []byte(in.RequestId))
 	require.NoError(t, err)
 	_, err = s.Send(ctx, in)
-	require.ErrorContains(t, err, "原件")
+	require.ErrorContains(t, err, "original")
 	messages, err := s.Pull(ctx, &chatpb.PullChatHistoryRequest{Channel: chatpb.ChatChannelType_CHAT_CHANNEL_TYPE_PRIVATE, PeerPlayerId: 22}, 20)
 	require.Error(t, err)
 	require.Empty(t, messages)

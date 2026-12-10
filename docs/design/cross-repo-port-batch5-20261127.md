@@ -1,7 +1,7 @@
 # 双仓双向方案对比与移植设计 Batch 5（`xuanming-server` ↔ `xuanming-server-mmo-cpp`）
 
 > 日期：2026-11-27  
-> 范围：`D:\luyuan\xuanming-server`（Pandora Go/Kratos/UE DS）↔ `D:\luyuan\xuanming-server-mmo-cpp`（MMORPG C++/go-zero/Java）  
+> 范围：`luyuan-go/xuanming-server`（Pandora Go/Kratos/UE DS）↔ `luyuan-cpp/xuanming-server-mmo`（本仓，MMORPG C++/go-zero/Java）  
 > 前序基线：Batch 1–3（B1–B16、A1–A11）见 [cross-repo-port-comparison-20261123.md](./cross-repo-port-comparison-20261123.md)；Batch 4（B17–B22、A12–A16）见 [cross-repo-port-batch4-20261127.md](./cross-repo-port-batch4-20261127.md)。  
 > Java 独立版（`xuanming-server-mmo` / `PARITY.md`）对账状态：**零改动需求**。本批 B23–B25 与 A17–A20 均属服务端存储/发号/观测基础设施，未变更任何客户端可见 `.proto`、帧格式或策划配表契约。
 

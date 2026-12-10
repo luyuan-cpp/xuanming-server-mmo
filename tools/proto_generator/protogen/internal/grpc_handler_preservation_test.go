@@ -495,7 +495,7 @@ func TestGrpcServiceHandler_UnconsumedUnnamedSectionsRefuseGeneration(t *testing
 				return replaceGrpcFixtureOnce(t, cpp, "    create_impl();\n"+end+"\n",
 					"    create_impl();\n"+end+"\n"+begin+"\n    extra_impl();\n"+end+"\n"+begin+"\n    // 第二段\n"+end+"\n")
 			},
-			want: "CreateScene:" + orphanGrpcHandleSectionName("CreateScene") + "(2 段)",
+			want: "CreateScene:" + orphanGrpcHandleSectionName("CreateScene") + "(2 sections)",
 			lost: 2,
 		},
 		{
@@ -535,7 +535,7 @@ func TestGrpcServiceHandler_UnconsumedUnnamedSectionsRefuseGeneration(t *testing
 			if lost == 0 {
 				lost = 1
 			}
-			head := fmt.Sprintf("%d 个守护段非空", lost)
+			head := fmt.Sprintf("%d code sections are not empty", lost)
 			for _, message := range []string{err.Error(), recoverGrpcGenerationPanic(t, func() {
 				GetGrpcServiceHandlerCppStr(cppPath, methods, "", "")
 			})} {
@@ -654,7 +654,7 @@ func TestGrpcServiceHandler_HeaderUnnamedSections(t *testing.T) {
 			t.Fatalf("头文件非空无名段必须拒绝生成,不能静默丢弃:\n%s", generated)
 		}
 		message := err.Error()
-		if !strings.HasPrefix(message, "头文件有 2 个无名守护段非空") {
+		if !strings.HasPrefix(message, "the header has 2 non-empty unnamed code sections") {
 			t.Fatalf("报错开头应按非空段计数:\n%s", message)
 		}
 		for i, line := range unnamedLines {

@@ -268,7 +268,7 @@ protected:
         PlayerAllData previous;
         previous.mutable_player_database_data()->set_player_id(kPlayerId + 1);
         previous.mutable_player_database_data()->mutable_currency()->add_values(831);
-        previous.mutable_player_database_data()->mutable_bag_component()->add_items()->set_item_uuid(kInventoryItemId);
+        previous.mutable_player_database_data()->mutable_bag_component()->add_items()->mutable_instance()->set_item_id(kInventoryItemId);
         previous.mutable_player_database_data()->mutable_mission_component()->add_scopes()->set_scope(MissionListComp::kPlayerMission);
         const auto previousBytes = previous.SerializeAsString();
         EXPECT_FALSE(PlayerAllDataMessageFieldsMarshal(player, previous));
@@ -610,10 +610,10 @@ TEST_F(PlayerFeaturePersistenceTest, EquipInstanceDataRoundTripsThroughDatabaseR
     int withEquip = 0;
     for (const auto& entry : resaved.player_database_data().bag_component().items())
     {
-        if (entry.has_equip()) ++withEquip;
-        if (entry.item_uuid() == kRolledItemId)
+        if (entry.instance().has_equip()) ++withEquip;
+        if (entry.instance().item_id() == kRolledItemId)
         {
-            EXPECT_EQ(rolled->equip().SerializeAsString(), entry.equip().SerializeAsString());
+            EXPECT_EQ(rolled->equip().SerializeAsString(), entry.instance().equip().SerializeAsString());
         }
     }
     EXPECT_EQ(2, withEquip);

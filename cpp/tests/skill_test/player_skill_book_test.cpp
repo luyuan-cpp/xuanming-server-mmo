@@ -993,14 +993,14 @@ TEST_F(PlayerSkillBookTest, RentLoadoutSlotsCoversNewRentProrateExpandRenewCapAn
     ASSERT_EQ(kSuccess, CurrencySystem::AddCurrency(player, kCurrencyDiamond, 100));
 
     constexpr uint64_t kNow = 1'800'000'000ULL;
-    constexpr uint64_t kPeriod = skillloadout::kRentPeriodSeconds;
+    constexpr uint64_t kTenYearsSec = 10ULL * 365ULL * 86400ULL;
 
-    // 1. 仅真实灵石可支付：租 5 套需 150 灵石，虽有 5000 绑灵仍被拒。
+    // 1. 仅真实灵石可支付：永久买断 5 套需 300 灵石，虽有 5000 绑灵仍被拒。
     RentSkillLoadoutSlotsRequest req;
     req.set_client_request_id(90001);
     req.set_target_rented_slots(5);
-    req.set_add_periods(1);
-    req.set_expected_cost_diamond(150);
+    req.set_add_periods(0);
+    req.set_expected_cost_diamond(300);
     RentSkillLoadoutSlotsResponse resp;
     PlayerSkillSystem::RentLoadoutSlotsAt(player, req, kNow, resp);
     EXPECT_EQ(resp.error_message().id(), kSkillLoadoutRentDiamondNotEnough);
@@ -1010,93 +1010,85 @@ TEST_F(PlayerSkillBookTest, RentLoadoutSlotsCoversNewRentProrateExpandRenewCapAn
     // 2. 错误报价拦截（kSkillLoadoutRentPriceChanged）。
     req.set_client_request_id(90002);
     req.set_target_rented_slots(1);
-    req.set_add_periods(1);
-    req.set_expected_cost_diamond(29);
+    req.set_add_periods(0);
+    req.set_expected_cost_diamond(59);
     PlayerSkillSystem::RentLoadoutSlotsAt(player, req, kNow, resp);
     EXPECT_EQ(resp.error_message().id(), kSkillLoadoutRentPriceChanged);
 
-    // 3. 新租 1 套 × 30 天 = 30 真实灵石；同键重放幂等不二扣，同键换参拒绝。
+    // 3. 永久买断第 1 套额外席位 = 60 真实灵石（expires=0 永不过期）；同键重放幂等不二扣，同键换参拒绝。
     req.set_client_request_id(90003);
     req.set_target_rented_slots(1);
-    req.set_add_periods(1);
-    req.set_expected_cost_diamond(30);
+    req.set_add_periods(0);
+    req.set_expected_cost_diamond(60);
     PlayerSkillSystem::RentLoadoutSlotsAt(player, req, kNow, resp);
     ASSERT_FALSE(resp.has_error_message());
     EXPECT_FALSE(resp.replayed());
     EXPECT_EQ(resp.rented_extra_slots(), 1u);
-    EXPECT_EQ(resp.rent_expires_at_sec(), kNow + kPeriod);
-    EXPECT_EQ(resp.spent_diamond(), 30u);
+    EXPECT_EQ(resp.rent_expires_at_sec(), 0u);
+    EXPECT_EQ(resp.spent_diamond(), 60u);
     EXPECT_EQ(resp.state().loadout().unlocked_schemes(), 3u);
-    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyDiamond), 70u);
+    EXPECT_EQ(resp.state().loadout().rent_unit_price_diamond(), 60u);
+    EXPECT_EQ(resp.state().loadout().rent_period_days(), 0u);
+    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyDiamond), 40u);
 
     RentSkillLoadoutSlotsResponse replay;
     PlayerSkillSystem::RentLoadoutSlotsAt(player, req, kNow + 10, replay);
     ASSERT_FALSE(replay.has_error_message());
     EXPECT_TRUE(replay.replayed());
-    EXPECT_EQ(replay.spent_diamond(), 30u);
-    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyDiamond), 70u);
+    EXPECT_EQ(replay.spent_diamond(), 60u);
+    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyDiamond), 40u);
 
     req.set_target_rented_slots(2);
-    req.set_expected_cost_diamond(60);
+    req.set_expected_cost_diamond(120);
     PlayerSkillSystem::RentLoadoutSlotsAt(player, req, kNow + 10, replay);
     EXPECT_EQ(replay.error_message().id(), kInvalidParameter);
 
-    // 4. 租期内第 15 天（剩余半个周期）补差价扩容 1 → 3 套，add_periods=0：补差价 ceil(2*30*0.5)=30，到期日不变。
-    const uint64_t halfWay = kNow + kPeriod / 2;
+    // 4. 补差永久扩容 1 → 3 套：仅收新增 2 套差额 2×60 = 120 灵石，且十年后仍永久有效不锁槽。
+    ASSERT_EQ(kSuccess, CurrencySystem::AddCurrency(player, kCurrencyDiamond, 1000));
     req.set_client_request_id(90004);
     req.set_target_rented_slots(3);
     req.set_add_periods(0);
-    req.set_expected_cost_diamond(30);
-    PlayerSkillSystem::RentLoadoutSlotsAt(player, req, halfWay, resp);
+    req.set_expected_cost_diamond(120);
+    PlayerSkillSystem::RentLoadoutSlotsAt(player, req, kNow + 100, resp);
     ASSERT_FALSE(resp.has_error_message());
     EXPECT_EQ(resp.rented_extra_slots(), 3u);
-    EXPECT_EQ(resp.rent_expires_at_sec(), kNow + kPeriod);
-    EXPECT_EQ(resp.spent_diamond(), 30u);
+    EXPECT_EQ(resp.rent_expires_at_sec(), 0u);
+    EXPECT_EQ(resp.spent_diamond(), 120u);
     EXPECT_EQ(resp.state().loadout().unlocked_schemes(), 5u);
-    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyDiamond), 40u);
+    EXPECT_EQ(CurrencySystem::GetBalance(player, kCurrencyDiamond), 920u);
 
-    // 5. 租期内禁止缩减已租套数（3 → 2 拒绝）。
+    ListSkillsResponse decadeLater;
+    ASSERT_EQ(kSuccess, PlayerSkillSystem::BuildSkillBookAt(player, kNow + kTenYearsSec, decadeLater));
+    EXPECT_EQ(decadeLater.loadout().rented_extra_slots(), 3u);
+    EXPECT_EQ(decadeLater.loadout().unlocked_schemes(), 5u);
+
+    // 5. 禁止缩减或重复购买相同套数（3 → 2 拒回 SlotsInvalid）。
     req.set_client_request_id(90005);
     req.set_target_rented_slots(2);
-    req.set_add_periods(1);
+    req.set_add_periods(0);
     req.set_expected_cost_diamond(60);
-    PlayerSkillSystem::RentLoadoutSlotsAt(player, req, halfWay, resp);
+    PlayerSkillSystem::RentLoadoutSlotsAt(player, req, kNow + 200, resp);
     EXPECT_EQ(resp.error_message().id(), kSkillLoadoutRentSlotsInvalid);
 
-    // 6. 反白嫖：仅剩 1 秒扩容 +1 套仍向上取整至少扣 1 灵石。
-    const auto tinyPlan = skillloadout::PlanRent(false, 3, kNow + kPeriod, kNow + kPeriod - 1, 4, 0);
-    EXPECT_EQ(tinyPlan.error, skillloadout::RentError::None);
-    EXPECT_EQ(tinyPlan.prorateCostDiamond, 1u);
-    EXPECT_EQ(tinyPlan.totalCostDiamond, 1u);
-
-    // 7. 180 天叠加封顶校验：剩余 15 天时续 6 期（+180 天 = 195 天）被拒；续 5 期（165 天）放行。
-    ASSERT_EQ(kSuccess, CurrencySystem::AddCurrency(player, kCurrencyDiamond, 1000));
+    // 6. 永久买断拒绝 add_periods > 1（StackLimit）。
     req.set_client_request_id(90006);
-    req.set_target_rented_slots(3);
-    req.set_add_periods(6);
-    req.set_expected_cost_diamond(540);
-    PlayerSkillSystem::RentLoadoutSlotsAt(player, req, halfWay, resp);
+    req.set_target_rented_slots(4);
+    req.set_add_periods(2);
+    req.set_expected_cost_diamond(60);
+    PlayerSkillSystem::RentLoadoutSlotsAt(player, req, kNow + 200, resp);
     EXPECT_EQ(resp.error_message().id(), kSkillLoadoutRentStackLimit);
 
-    req.set_client_request_id(90007);
-    req.set_target_rented_slots(3);
-    req.set_add_periods(5);
-    req.set_expected_cost_diamond(450);
-    PlayerSkillSystem::RentLoadoutSlotsAt(player, req, halfWay, resp);
-    ASSERT_FALSE(resp.has_error_message());
-    EXPECT_EQ(resp.rent_expires_at_sec(), kNow + kPeriod * 6);
-
-    // 8. 轻享卡生效期防溢买拦截：2免费 + 2轻享卡，最多仅可再租 3 套（总 7 套），租 4 套被拒。
-    u64.set_afk_pass_expires_at(kNow + kPeriod * 10);
+    // 7. 轻享卡生效期防溢买拦截：2免费 + 2轻享卡 + 3永久 = 7 套封顶，再买第 4 套被拒。
+    u64.set_afk_pass_expires_at(kNow + 30ULL * 86400ULL);
     req.set_client_request_id(90008);
     req.set_target_rented_slots(4);
     req.set_add_periods(0);
-    req.set_expected_cost_diamond(1);
-    PlayerSkillSystem::RentLoadoutSlotsAt(player, req, halfWay, resp);
+    req.set_expected_cost_diamond(60);
+    PlayerSkillSystem::RentLoadoutSlotsAt(player, req, kNow + 200, resp);
     EXPECT_EQ(resp.error_message().id(), kSkillLoadoutRentSlotsInvalid);
 
     ListSkillsResponse bookAtCap;
-    ASSERT_EQ(kSuccess, PlayerSkillSystem::BuildSkillBookAt(player, halfWay, bookAtCap));
+    ASSERT_EQ(kSuccess, PlayerSkillSystem::BuildSkillBookAt(player, kNow + 200, bookAtCap));
     EXPECT_EQ(bookAtCap.loadout().unlocked_schemes(), 7u);
     EXPECT_EQ(bookAtCap.loadout().rented_extra_slots(), 3u);
     EXPECT_EQ(bookAtCap.loadout().light_card_bonus_schemes(), 2u);
@@ -1241,7 +1233,7 @@ TEST_F(PlayerSkillBookTest, MaxLevel85AutomaticallyGrantsThirdFreeSchemeAndTight
     ASSERT_EQ(kSuccess, CurrencySystem::AddCurrency(player, kCurrencyDiamond, 500));
 
     constexpr uint64_t kNow = 1'800'000'000ULL;
-    constexpr uint64_t kPeriod = skillloadout::kRentPeriodSeconds;
+    constexpr uint64_t kMonthSec = 30ULL * 86400ULL;
 
     // 1. 84 级零氪：免费 2 套，保存第 3 套被拒。
     ListSkillsResponse book;
@@ -1273,43 +1265,45 @@ TEST_F(PlayerSkillBookTest, MaxLevel85AutomaticallyGrantsThirdFreeSchemeAndTight
     ASSERT_FALSE(saveResp.has_error_message());
     EXPECT_EQ(saveResp.state().loadout().active_scheme_id(), 3u);
 
-    // 3. 85 级无轻享卡防溢买：最多租 4 套（3+4=7），租 5 套被拒。
+    // 3. 85 级无轻享卡防溢买：最多买断 4 套（3+4=7），买断 5 套被拒。
     RentSkillLoadoutSlotsRequest rentReq;
     rentReq.set_client_request_id(91001);
     rentReq.set_target_rented_slots(5);
-    rentReq.set_add_periods(1);
-    rentReq.set_expected_cost_diamond(150);
+    rentReq.set_add_periods(0);
+    rentReq.set_expected_cost_diamond(300);
     RentSkillLoadoutSlotsResponse rentResp;
     PlayerSkillSystem::RentLoadoutSlotsAt(player, rentReq, kNow, rentResp);
     EXPECT_EQ(rentResp.error_message().id(), kSkillLoadoutRentSlotsInvalid);
 
-    // 4. 84 级轻享卡期间曾租满 3 套（2+2+3=7），中途升至 85 级后，租期内可按新上限 2 套续期（不逼多花钱也不被缩减拦住）。
+    // 4. 84 级轻享卡期间永久买断 3 套（2+2+3=7，180 灵石）；升至 85 级后仍永久保留 3 套（总 7 封顶）且防重复超买。
     tlsEcs.actorRegistry.get<LevelComp>(player).set_level(84);
-    u64.set_afk_pass_expires_at(kNow + kPeriod * 10);
+    u64.set_afk_pass_expires_at(kNow + kMonthSec * 10);
     rentReq.set_client_request_id(91002);
     rentReq.set_target_rented_slots(3);
-    rentReq.set_add_periods(1);
-    rentReq.set_expected_cost_diamond(90);
+    rentReq.set_add_periods(0);
+    rentReq.set_expected_cost_diamond(180);
     PlayerSkillSystem::RentLoadoutSlotsAt(player, rentReq, kNow, rentResp);
     ASSERT_FALSE(rentResp.has_error_message());
     EXPECT_EQ(rentResp.state().loadout().unlocked_schemes(), 7u);
 
     tlsEcs.actorRegistry.get<LevelComp>(player).set_level(85);
-    // 85 级 + 轻享卡：可租上限降至 2 套（3+2+2=7），租 3 套拒回防溢买，按 2 套续期 30 天放行（仅花 60 灵石）。
     rentReq.set_client_request_id(91003);
     rentReq.set_target_rented_slots(3);
-    rentReq.set_add_periods(1);
-    rentReq.set_expected_cost_diamond(90);
+    rentReq.set_add_periods(0);
+    rentReq.set_expected_cost_diamond(180);
     PlayerSkillSystem::RentLoadoutSlotsAt(player, rentReq, kNow + 100, rentResp);
     EXPECT_EQ(rentResp.error_message().id(), kSkillLoadoutRentSlotsInvalid);
 
+    // 轻享卡到期后：3 免费 + 3 永久 = 6 套永不锁槽，仅可再买断第 4 套（差额 60 灵石）补齐 7 套！
+    u64.set_afk_pass_expires_at(0);
     rentReq.set_client_request_id(91004);
-    rentReq.set_target_rented_slots(2);
-    rentReq.set_add_periods(1);
+    rentReq.set_target_rented_slots(4);
+    rentReq.set_add_periods(0);
     rentReq.set_expected_cost_diamond(60);
     PlayerSkillSystem::RentLoadoutSlotsAt(player, rentReq, kNow + 100, rentResp);
     ASSERT_FALSE(rentResp.has_error_message());
-    EXPECT_EQ(rentResp.rented_extra_slots(), 2u);
+    EXPECT_EQ(rentResp.rented_extra_slots(), 4u);
+    EXPECT_EQ(rentResp.rent_expires_at_sec(), 0u);
     EXPECT_EQ(rentResp.spent_diamond(), 60u);
     EXPECT_EQ(rentResp.state().loadout().free_schemes(), 3u);
     EXPECT_EQ(rentResp.state().loadout().unlocked_schemes(), 7u);

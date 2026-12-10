@@ -99,14 +99,14 @@ func (p Permission) Kind() string {
 }
 func LoadSchemaPermission(getenv func(string) string) (Permission, error) {
 	if getenv == nil {
-		return Permission{}, errors.New("缺少SQL schema主体装配")
+		return Permission{}, errors.New("SQL schema principal getenv function missing")
 	}
 	p := Schema(getenv("MMORPG_SQL_SCHEMA_PRINCIPAL"))
 	return p, p.validate()
 }
 func LoadOperatorPermission(getenv func(string) string) (Permission, error) {
 	if getenv == nil {
-		return Permission{}, errors.New("缺少SQL operator主体装配")
+		return Permission{}, errors.New("SQL operator principal getenv function missing")
 	}
 	p := Operator(getenv("MMORPG_SQL_OPERATOR_PRINCIPAL"))
 	return p, p.validate()
@@ -122,7 +122,7 @@ const RepairPrincipalEnv = "MMORPG_SQL_REPAIR_PRINCIPAL"
 // 能写什么全看库里给它的 GRANT。
 func LoadRepairPermission(getenv func(string) string) (Permission, error) {
 	if getenv == nil {
-		return Permission{}, errors.New("缺少SQL repair主体装配")
+		return Permission{}, errors.New("SQL repair principal getenv function missing")
 	}
 	p := Operator(getenv(RepairPrincipalEnv))
 	return p, p.validate()
@@ -170,7 +170,7 @@ func (c WriterConfig) ProtectedSchemas() []string {
 // 这里不写marker，第一条写语句之前才写（grantMarker），写/flush未确定时永远不删除或覆盖。
 func LoadWriterConfigs(getenv func(string) string) (map[string]WriterConfig, error) {
 	bad := func() (map[string]WriterConfig, error) {
-		return nil, errors.New("SQL writer启动grant缺失、漂移或已消费")
+		return nil, errors.New("SQL writer boot grant missing, drifted, or already consumed")
 	}
 	if getenv == nil {
 		return bad()
@@ -248,12 +248,12 @@ func LoadWriterConfig(getenv func(string) string) (WriterConfig, error) {
 		return WriterConfig{}, err
 	}
 	if len(configs) != 1 {
-		return WriterConfig{}, errors.New("本进程只写一个逻辑库，SQL writer启动grant数量不符")
+		return WriterConfig{}, errors.New("this process writes exactly one logical database, SQL writer boot grant count mismatch")
 	}
 	for _, config := range configs {
 		return config, nil
 	}
-	return WriterConfig{}, errors.New("SQL writer启动grant缺失")
+	return WriterConfig{}, errors.New("SQL writer boot grant missing")
 }
 
 func validBootGrant(grant *databasepb.SqlWriterBootGrant, deployment string, physical []byte) bool {
@@ -300,7 +300,7 @@ func (p Permission) validate() error {
 	if p.kind == permissionWriter && p.writer.boot != nil && p.writer.boot.grant != nil && !p.writer.boot.closed.Load() {
 		return nil
 	}
-	return errors.New("权威SQL必须显式提供有效Permission")
+	return errors.New("authority SQL requires an explicit valid Permission")
 }
 func validPrincipal(value string) bool {
 	return value != "" && len(value) <= 288 && !strings.ContainsAny(value, "\x00\r\n")
@@ -337,7 +337,7 @@ func soleSchema(authority string, values []string) bool {
 // Windows持祖先句柄、核真实NTFS卷与ACL；Unix拒symlink并要求私有文件及不可被他人改写的目录。
 func ReadPrivateControlFile(path string, maxBytes int64) ([]byte, error) {
 	if maxBytes < 1 || maxBytes > 16<<20 {
-		return nil, errors.New("控制文件大小预算无效")
+		return nil, errors.New("control file size budget invalid")
 	}
 	dir, name, err := privateControlPath(path)
 	if err != nil {
@@ -347,7 +347,7 @@ func ReadPrivateControlFile(path string, maxBytes int64) ([]byte, error) {
 }
 func WritePrivateControlFile(path string, content []byte) error {
 	if len(content) < 1 || len(content) > 16<<20 {
-		return errors.New("控制文件正文大小无效")
+		return errors.New("control file content size invalid")
 	}
 	dir, name, err := privateControlPath(path)
 	if err != nil {
@@ -357,18 +357,18 @@ func WritePrivateControlFile(path string, content []byte) error {
 }
 func CheckPrivateControlDirectory(path string) error {
 	if !filepath.IsAbs(path) {
-		return errors.New("控制目录须绝对路径")
+		return errors.New("control directory must be an absolute path")
 	}
 	return checkPrivateControlDirectory(filepath.Clean(path))
 }
 func privateControlPath(path string) (string, string, error) {
 	if !filepath.IsAbs(path) {
-		return "", "", errors.New("控制文件须绝对路径")
+		return "", "", errors.New("control file must be an absolute path")
 	}
 	clean := filepath.Clean(path)
 	name := filepath.Base(clean)
 	if name == "." || name == ".." || name == string(filepath.Separator) || strings.ContainsAny(name, ":\x00") || strings.HasSuffix(name, ".") || strings.HasSuffix(name, " ") {
-		return "", "", errors.New("控制文件路径非法")
+		return "", "", errors.New("control file path invalid")
 	}
 	return filepath.Dir(clean), name, nil
 }
@@ -384,14 +384,14 @@ func readControlBytes(file *os.File, maxBytes int64) (raw []byte, err error) {
 		return nil, err
 	}
 	if !info.Mode().IsRegular() || info.Size() < 1 || info.Size() > maxBytes {
-		return nil, errors.New("控制文件类型或大小不符")
+		return nil, errors.New("control file type or size mismatch")
 	}
 	raw, err = io.ReadAll(io.LimitReader(file, maxBytes+1))
 	if err != nil {
 		return nil, err
 	}
 	if len(raw) < 1 || int64(len(raw)) > maxBytes {
-		return nil, errors.New("控制文件正文大小不符")
+		return nil, errors.New("control file content size mismatch")
 	}
 	return raw, nil
 }

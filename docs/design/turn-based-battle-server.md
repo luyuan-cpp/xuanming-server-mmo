@@ -440,7 +440,7 @@ robot battle 动作、匹配负载均衡、Excel 回合列(替代 kRoundDuration
 
 **阶段 2:Go**:`go/proto` 视需 `go mod tidy`;`go/match` `go mod tidy && go build ./...`(首次生成 go.sum);可选 `go vet`。
 
-**阶段 3:客户端**(E:/work/mmorpg-client):`gen_proto.ps1 -ProtoRoot E:/work/xuanming-server-mmo` →
+**阶段 3:客户端**(E:/work/mmorpg-client〔2026-12-08 更正:本文 `E:/work/mmorpg-client` 指客户端仓 `luhailong-cpp/mmorpg-client`,`E:/work/xuanming-server-mmo` 指本仓 `luyuan-cpp/xuanming-server-mmo`,都是当时的本机检出(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕):`gen_proto.ps1 -ProtoRoot E:/work/xuanming-server-mmo` →
 `gen_messageids.ps1`(无 missing 警告、13 常量)→ Unity 6000.0.32f1 编译零 CS 错 →
 EditMode `MmorpgClient.Tests.EditMode.Battle` 20 用例绿。
 
@@ -1181,7 +1181,7 @@ battle-transport-decision.md §6 和 D37 要删的东西全部还在,也都参�
 
 > 全部**未执行**:Claude 未编译、未测试(AGENTS §10.1)。本清单合并收缩批各工作包的验证命令;集群外入口(D76–D93)的
 > kind 端到端验证见 [k8s-client-entry.md](./k8s-client-entry.md),与本清单共用第 3 步 proto 重生。
-> 工作目录默认仓库根 `D:\luyuan\wuxingqitan\mmorpg`。Go 模块下载失败时进程级设 `$env:GOPROXY='https://goproxy.cn,direct'` 重试一次。
+> 工作目录默认仓库根 `D:\luyuan\wuxingqitan\mmorpg`〔2026-12-08 更正:指本仓 `luyuan-cpp/xuanming-server-mmo` 当时在机器 B 上的检出,下文 `D:\luyuan\wuxingqitan\mmorpg-client` 指客户端仓 `luhailong-cpp/mmorpg-client`(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕。Go 模块下载失败时进程级设 `$env:GOPROXY='https://goproxy.cn,direct'` 重试一次。
 > 任一步失败:保留 battle / gate / scene 日志、robot 的 `*_FAIL step=…` 行、Unity 的 results.xml 与 unity.log 首个错误,不重试、不改判据。
 
 0. **静态核对(随时可跑)**:

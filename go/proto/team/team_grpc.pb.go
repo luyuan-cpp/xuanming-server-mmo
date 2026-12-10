@@ -20,24 +20,25 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ClientPlayerTeam_CreateTeam_FullMethodName          = "/teampb.ClientPlayerTeam/CreateTeam"
-	ClientPlayerTeam_GetMyTeam_FullMethodName           = "/teampb.ClientPlayerTeam/GetMyTeam"
-	ClientPlayerTeam_ApplyJoinTeam_FullMethodName       = "/teampb.ClientPlayerTeam/ApplyJoinTeam"
-	ClientPlayerTeam_HandleApplication_FullMethodName   = "/teampb.ClientPlayerTeam/HandleApplication"
-	ClientPlayerTeam_InviteToTeam_FullMethodName        = "/teampb.ClientPlayerTeam/InviteToTeam"
-	ClientPlayerTeam_RespondInvite_FullMethodName       = "/teampb.ClientPlayerTeam/RespondInvite"
-	ClientPlayerTeam_ListMyInvites_FullMethodName       = "/teampb.ClientPlayerTeam/ListMyInvites"
-	ClientPlayerTeam_LeaveTeam_FullMethodName           = "/teampb.ClientPlayerTeam/LeaveTeam"
-	ClientPlayerTeam_KickMember_FullMethodName          = "/teampb.ClientPlayerTeam/KickMember"
-	ClientPlayerTeam_TransferLeader_FullMethodName      = "/teampb.ClientPlayerTeam/TransferLeader"
-	ClientPlayerTeam_DisbandTeam_FullMethodName         = "/teampb.ClientPlayerTeam/DisbandTeam"
-	ClientPlayerTeam_StartTeamMatch_FullMethodName      = "/teampb.ClientPlayerTeam/StartTeamMatch"
-	ClientPlayerTeam_NotifyTeamSnapshot_FullMethodName  = "/teampb.ClientPlayerTeam/NotifyTeamSnapshot"
-	ClientPlayerTeam_NotifyTeamInvite_FullMethodName    = "/teampb.ClientPlayerTeam/NotifyTeamInvite"
-	ClientPlayerTeam_NotifyTeamEvent_FullMethodName     = "/teampb.ClientPlayerTeam/NotifyTeamEvent"
-	ClientPlayerTeam_ConfirmRankedPreset_FullMethodName = "/teampb.ClientPlayerTeam/ConfirmRankedPreset"
-	ClientPlayerTeam_SetTeamFormation_FullMethodName    = "/teampb.ClientPlayerTeam/SetTeamFormation"
-	ClientPlayerTeam_RecallTeamMembers_FullMethodName   = "/teampb.ClientPlayerTeam/RecallTeamMembers"
+	ClientPlayerTeam_CreateTeam_FullMethodName            = "/teampb.ClientPlayerTeam/CreateTeam"
+	ClientPlayerTeam_GetMyTeam_FullMethodName             = "/teampb.ClientPlayerTeam/GetMyTeam"
+	ClientPlayerTeam_ApplyJoinTeam_FullMethodName         = "/teampb.ClientPlayerTeam/ApplyJoinTeam"
+	ClientPlayerTeam_HandleApplication_FullMethodName     = "/teampb.ClientPlayerTeam/HandleApplication"
+	ClientPlayerTeam_InviteToTeam_FullMethodName          = "/teampb.ClientPlayerTeam/InviteToTeam"
+	ClientPlayerTeam_RespondInvite_FullMethodName         = "/teampb.ClientPlayerTeam/RespondInvite"
+	ClientPlayerTeam_ListMyInvites_FullMethodName         = "/teampb.ClientPlayerTeam/ListMyInvites"
+	ClientPlayerTeam_LeaveTeam_FullMethodName             = "/teampb.ClientPlayerTeam/LeaveTeam"
+	ClientPlayerTeam_KickMember_FullMethodName            = "/teampb.ClientPlayerTeam/KickMember"
+	ClientPlayerTeam_TransferLeader_FullMethodName        = "/teampb.ClientPlayerTeam/TransferLeader"
+	ClientPlayerTeam_DisbandTeam_FullMethodName           = "/teampb.ClientPlayerTeam/DisbandTeam"
+	ClientPlayerTeam_StartTeamMatch_FullMethodName        = "/teampb.ClientPlayerTeam/StartTeamMatch"
+	ClientPlayerTeam_NotifyTeamSnapshot_FullMethodName    = "/teampb.ClientPlayerTeam/NotifyTeamSnapshot"
+	ClientPlayerTeam_NotifyTeamInvite_FullMethodName      = "/teampb.ClientPlayerTeam/NotifyTeamInvite"
+	ClientPlayerTeam_NotifyTeamEvent_FullMethodName       = "/teampb.ClientPlayerTeam/NotifyTeamEvent"
+	ClientPlayerTeam_ConfirmRankedPreset_FullMethodName   = "/teampb.ClientPlayerTeam/ConfirmRankedPreset"
+	ClientPlayerTeam_SetTeamFormation_FullMethodName      = "/teampb.ClientPlayerTeam/SetTeamFormation"
+	ClientPlayerTeam_RecallTeamMembers_FullMethodName     = "/teampb.ClientPlayerTeam/RecallTeamMembers"
+	ClientPlayerTeam_RequestTeamVoiceToken_FullMethodName = "/teampb.ClientPlayerTeam/RequestTeamVoiceToken"
 )
 
 // ClientPlayerTeamClient is the client API for ClientPlayerTeam service.
@@ -75,6 +76,8 @@ type ClientPlayerTeamClient interface {
 	SetTeamFormation(ctx context.Context, in *SetTeamFormationRequest, opts ...grpc.CallOption) (*TeamResponse, error)
 	// 队长一键召集队员归队(仅追加在末尾,受团队级服务端冷却约束)。
 	RecallTeamMembers(ctx context.Context, in *RecallTeamMembersRequest, opts ...grpc.CallOption) (*TeamResponse, error)
+	// 组队实时语音凭证签发(按端分流:LiveKit / 微信小游戏 wx.joinVoIPChat / 抖音小游戏火山 RTC,仅追加在末尾)。
+	RequestTeamVoiceToken(ctx context.Context, in *RequestTeamVoiceTokenRequest, opts ...grpc.CallOption) (*RequestTeamVoiceTokenResponse, error)
 }
 
 type clientPlayerTeamClient struct {
@@ -265,6 +268,16 @@ func (c *clientPlayerTeamClient) RecallTeamMembers(ctx context.Context, in *Reca
 	return out, nil
 }
 
+func (c *clientPlayerTeamClient) RequestTeamVoiceToken(ctx context.Context, in *RequestTeamVoiceTokenRequest, opts ...grpc.CallOption) (*RequestTeamVoiceTokenResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RequestTeamVoiceTokenResponse)
+	err := c.cc.Invoke(ctx, ClientPlayerTeam_RequestTeamVoiceToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ClientPlayerTeamServer is the server API for ClientPlayerTeam service.
 // All implementations must embed UnimplementedClientPlayerTeamServer
 // for forward compatibility.
@@ -300,6 +313,8 @@ type ClientPlayerTeamServer interface {
 	SetTeamFormation(context.Context, *SetTeamFormationRequest) (*TeamResponse, error)
 	// 队长一键召集队员归队(仅追加在末尾,受团队级服务端冷却约束)。
 	RecallTeamMembers(context.Context, *RecallTeamMembersRequest) (*TeamResponse, error)
+	// 组队实时语音凭证签发(按端分流:LiveKit / 微信小游戏 wx.joinVoIPChat / 抖音小游戏火山 RTC,仅追加在末尾)。
+	RequestTeamVoiceToken(context.Context, *RequestTeamVoiceTokenRequest) (*RequestTeamVoiceTokenResponse, error)
 	mustEmbedUnimplementedClientPlayerTeamServer()
 }
 
@@ -363,6 +378,9 @@ func (UnimplementedClientPlayerTeamServer) SetTeamFormation(context.Context, *Se
 }
 func (UnimplementedClientPlayerTeamServer) RecallTeamMembers(context.Context, *RecallTeamMembersRequest) (*TeamResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RecallTeamMembers not implemented")
+}
+func (UnimplementedClientPlayerTeamServer) RequestTeamVoiceToken(context.Context, *RequestTeamVoiceTokenRequest) (*RequestTeamVoiceTokenResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RequestTeamVoiceToken not implemented")
 }
 func (UnimplementedClientPlayerTeamServer) mustEmbedUnimplementedClientPlayerTeamServer() {}
 func (UnimplementedClientPlayerTeamServer) testEmbeddedByValue()                          {}
@@ -709,6 +727,24 @@ func _ClientPlayerTeam_RecallTeamMembers_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ClientPlayerTeam_RequestTeamVoiceToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RequestTeamVoiceTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ClientPlayerTeamServer).RequestTeamVoiceToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ClientPlayerTeam_RequestTeamVoiceToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ClientPlayerTeamServer).RequestTeamVoiceToken(ctx, req.(*RequestTeamVoiceTokenRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ClientPlayerTeam_ServiceDesc is the grpc.ServiceDesc for ClientPlayerTeam service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -787,6 +823,10 @@ var ClientPlayerTeam_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RecallTeamMembers",
 			Handler:    _ClientPlayerTeam_RecallTeamMembers_Handler,
+		},
+		{
+			MethodName: "RequestTeamVoiceToken",
+			Handler:    _ClientPlayerTeam_RequestTeamVoiceToken_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

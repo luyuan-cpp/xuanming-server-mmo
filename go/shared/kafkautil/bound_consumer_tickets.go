@@ -36,7 +36,7 @@ const (
 	boundTicketConfirmBudget = 45 * time.Second
 )
 
-var errBoundTicketUnconfirmed = errors.New("Kafka 交还 / 恢复票据在收尾核对里没核到组内已提交位点越过它们")
+var errBoundTicketUnconfirmed = errors.New("Kafka handoff/recovery tickets not confirmed as passed by group committed offsets in final check")
 
 // boundHandoff 是 owner 终止时交还给新属主、还没核到结局的一条已接纳记录;finish 是它的 relay 票据。
 type boundHandoff struct {

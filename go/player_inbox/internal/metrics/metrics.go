@@ -56,6 +56,15 @@ var (
 			"settled by the resend loop once the notify has been pending for an hour).",
 	}, []string{"result"})
 
+	giftRefundRelayTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Namespace: namespace, Name: "gift_refund_relay_total",
+		Help: "Friend gift refunds relayed from the refund outbox (player_inbox_gift_refund) into the sender's inbox, by result. " +
+			"Row deleted: delivered|duplicate|sender_removed|conflict (conflict = the sender inbox holds a different refund under the " +
+			"same gift id; defect, check by hand). Row kept: reissued (issue time left the 7-day window and the sender inbox has no " +
+			"receipt; re-issued now) | role_unverified|full|error (retried with backoff) | rejected (unexpected business code such as " +
+			"the refund type not enabled; retried, ERROR logged).",
+	}, []string{"result"})
+
 	cursorAheadTotal = prometheus.NewCounter(prometheus.CounterOpts{
 		Namespace: namespace, Name: "cursor_ahead_total",
 		Help: "Fetch saw consumer ledger watermark >= stream next_seq (inbox DB restored); next_seq was raised. Critical.",
@@ -212,6 +221,17 @@ var notifyResults = []string{"sent", "offline", "awaiting_placement", "no_node",
 // NotifyResultLabels 返回 notify_total{result} 的全部取值(副本,调用方改了也不影响预建)。
 func NotifyResultLabels() []string { return append([]string(nil), notifyResults...) }
 
+// ObserveGiftRefundRelay 记退款循环投一笔退款的结果。
+func ObserveGiftRefundRelay(result string) { giftRefundRelayTotal.WithLabelValues(result).Inc() }
+
+// giftRefundRelayResults 是 gift_refund_relay_total{result} 的全部取值(Register 预建零值序列),
+// 与 inbox/gift_refund.go 的结果常量逐一对应(inbox 的 TestGiftRefundRelayLabelsArePreregistered 钉住两边不脱节)。
+var giftRefundRelayResults = []string{"delivered", "duplicate", "sender_removed", "conflict", "reissued",
+	"role_unverified", "full", "error", "rejected"}
+
+// GiftRefundRelayResultLabels 返回 gift_refund_relay_total{result} 的全部取值(副本)。
+func GiftRefundRelayResultLabels() []string { return append([]string(nil), giftRefundRelayResults...) }
+
 // IncCursorAhead / IncFenceRegressed / IncEpochAhead 是 critical 级计数。
 func IncCursorAhead()    { cursorAheadTotal.Inc() }
 func IncFenceRegressed() { fenceRegressedTotal.Inc() }
@@ -280,7 +300,7 @@ func SetBattleProducerReady(ready bool) {
 func Register(db *sql.DB) {
 	registerOnce.Do(func() {
 		prometheus.MustRegister(
-			enqueueTotal, fetchTotal, ackTotal, voidTotal, notifyTotal,
+			enqueueTotal, fetchTotal, ackTotal, voidTotal, notifyTotal, giftRefundRelayTotal,
 			cursorAheadTotal, fenceRegressedTotal, epochAheadTotal,
 			reconcileInconsistentRows, reconcileOwnedShards, reconcileTruncatedTotal, reconcileRoundsTotal, reconcileReadTotal,
 			fetchScannedRows,
@@ -294,6 +314,9 @@ func Register(db *sql.DB) {
 		// 预建 critical 计数器的零值序列:否则「从未发生」与「指标不存在」在告警规则里长得一样。
 		for _, r := range notifyResults {
 			notifyTotal.WithLabelValues(r)
+		}
+		for _, r := range giftRefundRelayResults {
+			giftRefundRelayTotal.WithLabelValues(r)
 		}
 		for _, r := range []string{"found", "absent", "error", "invalid"} {
 			reconcileReadTotal.WithLabelValues(r)

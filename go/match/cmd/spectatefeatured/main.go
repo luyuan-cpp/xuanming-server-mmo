@@ -69,7 +69,7 @@ func reportReply(stdout, stderr io.Writer, reply *matchpb.SetSpectateFeaturedRes
 // newSignedRequest 组请求并签名。now 显式传入:签名时间戳决定服务端是否在 5 分钟窗口内接受。
 func newSignedRequest(battle uint64, featured bool, secret string, now time.Time) (*matchpb.SetSpectateFeaturedRequest, error) {
 	if battle == 0 {
-		return nil, errors.New("battle_id 不能为 0")
+		return nil, errors.New("battle_id must not be 0")
 	}
 	request := &matchpb.SetSpectateFeaturedRequest{BattleId: battle, Featured: featured}
 	if err := serviceauth.Sign(matchpb.MatchInternal_SetSpectateFeatured_FullMethodName, request, config.SpectateOpsCaller, secret, uint64(now.UnixMilli())); err != nil {

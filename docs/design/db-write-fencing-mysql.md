@@ -1330,7 +1330,7 @@ v0.4 按「合并在途实现 + 补审修订」重列。归属一列：**本线*
 
 ## 13. Java 版（AGENTS.md §12）
 
-**结论：不适用（Java 内部），另有一处待核。** 依据是对 Java 仓库 `D:\luyuan\xuanming-server-mmo`（`d942f74`）的只读核对：
+**结论：不适用（Java 内部），另有一处待核。** 依据是对 Java 仓库 `D:\luyuan\xuanming-server-mmo`（`d942f74`）〔2026-12-08 更正：指 Java 仓 `luyuan-java/xuanming-server-mmo`（AGENTS §9 按 GitHub 地址定位，不写死盘符）〕的只读核对：
 
 - 带状态的写只由持有该 epoch 的 scene 进程自己执行，中间没有 go/db 这样的独立执行实例，也没有 Kafka 或 Redis 队列承载存盘。围栏就是 UPDATE 的 WHERE（`PlayerMapper.updateStateHeld`：`WHERE player_id = ? AND owner_epoch = ? AND owner_released = 0`），与数据写在同一个事务里。本设计要挡的「另一个执行实例拿着旧快照恢复」在 Java 版没有对应物。
 - 交接里「同步写库」的说法要订正：Java 是进程内有界队列加重试的异步执行，快照到 SQL 之间有排队延迟；跨 epoch 靠围栏拒，同 epoch 靠「每个实例对象至多一笔在途的在线存盘」。
@@ -1568,7 +1568,7 @@ DB 令牌发布脚本另带 `player:{id}:save_barrier`，只在 `dual` / class-1
 
 每份完整快照携带自己的提交钩子,每份实际成功写入 Redis 的值都立即执行一次,先投递两张完整子表 DBTask、登记投递票据,然后才发出下一份排队快照;全局 `HandlePlayerAsyncSaved` 仍只对最终最新值发布。只有未下发就被合并的中间值、拒绝、错误和旧连接回调不能投递 SQL 任务。钩子前崩溃仍可由持久意图补投;未下发的中间快照被最新完整状态涵盖。钩子与回包同线程,保留本次在途登记直至钩子结束,允许重入 Save;钩子后重新查 key 与 element 身份,不跨钩子持有 map iterator。两张完整任务必须在写父键前全部序列化成功,严格 API 强制显式非空意图,没有绕过意图的旧重载,参数或序列化失败向调用方返回拒绝。钩子只按值持有不可变任务字节和玩家号、home zone、topic、owner epoch、save seq,不捕获 ECS 引用或 Node 裸指针。epoch=0 的旧兼容路径也在父写成功后才投递 SQL,但不提供严格 pending/outbox 屏障,仍受全 writer 升级门禁约束。
 
-`HandlePlayerAsyncLoadFailed(DataNotFound)` 一律走载入失败通知、会话映射清理与 `AbandonInheritClear`,不能把缓存缺失解释成新号。`HandlePlayerAsyncLoaded` 在消费 pending 或暂存 A2′ 载入结果之前要求两张子表的 player_id 都等于当前非零玩家号,空 ID 或串号均走同一失败链,不再依据异步 key 补 ID。新号的父缓存已由 login `SeedNewPlayerAllData` 预种双 ID,合法种子的 registration_timestamp 仍为 0,继续由 `InitPlayerFromAllData` 完成首次注册;冷加载无法证明 SQL 两行与屏障齐备时拒绝入场。运行验收由 Gemini 统一安排,本切片不单独启动 MSBuild。
+`HandlePlayerAsyncLoadFailed(DataNotFound)` 一律走载入失败通知与会话映射清理(*2026-12-07 起不再有 `AbandonInheritClear` 补写,见 cross-zone-scene-travel.md「2026-12-07 A2′ 结果码收口与 M7 退役」*),不能把缓存缺失解释成新号。`HandlePlayerAsyncLoaded` 在消费 pending 或暂存 A2′ 载入结果之前要求两张子表的 player_id 都等于当前非零玩家号,空 ID 或串号均走同一失败链,不再依据异步 key 补 ID。新号的父缓存已由 login `SeedNewPlayerAllData` 预种双 ID,合法种子的 registration_timestamp 仍为 0,继续由 `InitPlayerFromAllData` 完成首次注册;冷加载无法证明 SQL 两行与屏障齐备时拒绝入场。运行验收由 Gemini 统一安排,本切片不单独启动 MSBuild。
 
 归属交接不能只等父 Redis 成功:新 epoch 会令尚未落库的旧 epoch 任务被拒绝。`BeginTravelHandoff` 改用同实例三键 Lua（旧 owner、save_barrier、旧 handoff）,仅当 owner 仍同代、pending 合法且属于该 owner、两 SQL ACK 都精确等于 pending 时,才在同一原子段 SET 原格式标记并保留原 300 秒 TTL。双 ACK 未齐返回 0 且不写标记,释放本次请求占位与 markEpoch,按原冻结代次每 250 毫秒重查;截止固定在冻结起点后的 35 秒,不因重试滑动。0 状态仍受原存盘看门狗与 70 秒冻结硬上限约束。只有明确 1 才发 SceneManager;owner 已变则不存盘销毁旧实体,不采纳新 epoch;明确错误不留标记,连接断开或异常回包仍按原未知结果取证,不能直接解冻。timer 与回包都按玩家号和单调冻结代次回查,退出、新代次或另一条标记命令在途时旧 timer 失效。实际 Lua 的连续 0→0→1 / 错型 / 错版 / owner 变化回归与纯单调时间接缝、wiring 契约同批覆盖;ECS 与 muduo timer 贯通运行尚待单独宿主验收,源码契约不替代该证据。
 
@@ -1862,12 +1862,15 @@ SQL_RELEASED 后只允许同 run 的新一代注册：账号是预先批准的�
    - 退休与冻结都要先拿到 slot 行锁才能落地，所以锁之后的这条读只是复核。
    - 注册行不在时，左连出来的后五列是 NULL，判资格不符；这与分两条读时「注册行读不到 → 拒绝」相同。
    - 注册行的核对规则收成一个函数 `registrationMatchesGrant`，开池时的启动核对与每笔写事务共用。
-2. **不做：预切分 `writer_slot`。** 理由：
+2. **不做：预切分 `writer_slot`。**（2026-12-07 推翻：改为建表时按槽号哈希分区，三条理由逐条对照见下一节「2026-12-07 闸门表按槽号哈希分区」；原文保留。）理由：
    - 收益有上限。每个逻辑库的写者只有几个；主键是 `(writer_key, slot)`，一个写者的 64 行连在一起。按 `writer_key` 切，最多把这几个写者分开，切不开单个写者的负载。
    - 权限不对口。TiDB 的 `SPLIT TABLE` 要求表的 `INSERT` 权限，`writer_slot` 只有注册账号有；防合并的 `ALTER TABLE … ATTRIBUTES 'merge_option=deny'` 要 `ALTER`，只有迁移账号有。为预切分给迁移账号 `writer_slot` 的 `INSERT`，会放宽写者资格表的最小权限。
    - 不能按写者切。每次启动都换一个新的 `writer_key`，在注册时按写者切，再禁合并，Region 会随启动次数无限增长。
    - 真要做，路线是：迁移时由迁移账号设 `merge_option=deny`；注册提交之后，由注册账号按 `writer_key` 首字节做固定的 16 段切分（尽力而为，失败只告警）。触发条件是：KeyViz 或 `tidb_hot_regions` 显示 `writer_slot` 所在 Region 是本库最热的写 Region，同时加副本后存档 TPS 不再上涨。
-3. **加库是扩写吞吐的手段**：玩家档每 zone 一个库，是 `NewPlayerStorageId` 的静态规则。写热点按库分摊，加库按[玩家数据 TiDB 扩容方案](player-data-tidb-scaling-plan.md)的分库办法做，不提高单个闸门的吞吐。
+3. **加库是扩写吞吐的手段**：写热点按库分摊，不提高单个闸门的吞吐。2026-12-07 改正：原文说「玩家档每 zone 一个库，是 `NewPlayerStorageId` 的静态规则」，已经过期。A17b 删了 `NewPlayerStorageId`，A17c 起存档库和区脱钩。现在的口径是：
+   - 存档库每个地域固定 K 个，生产的 TiDB 档 K=64，也就是 64 个闸门分摊全地域的存盘（[玩家数据 TiDB 扩容方案](player-data-tidb-scaling-plan.md) §7.2）。K 上线后不能改，所以只能在上线前把库数定够：`k8s_deploy.ps1` 的 `Resolve-PlayerStoreShards` 在 prod 的 TiDB 档只认 64，和目录片数同一道闸。
+   - 目录同样分 64 片，有 64 个闸门。
+   - 不分片的业务库（流水库 `mmorpg_global_ledger`、交易、公会等）各只有一个闸门。整库搬到专用集群提不高这个上限；要加库只能按业务键分库，目前没有实现。哪个库先撞上，要等下面的压测给出数据。撞上时先按第 2 条的路线预切 `writer_slot`，不够再分库（[全层水平扩展](horizontal-scale-logical-db.md) §8.4）。（2026-12-07 更正：闸门表已按槽号分成 16 区，一个闸门的上限从 1 个 Region 提到 16 个，不再等压测；业务库在 TiDB 上不做应用层分库，见下一节与 §8.4。）
 4. **不做：去掉 BEGIN 之前那次 `route_meta` 读。** 它给 `LOCK_TOUCH` 档的条件写提供 epoch，这是一次当前读的 epoch 校验；挪进事务就落进了 RR 快照（见 `beginLocked` 注释）。要动它，得连锁原语资格一起重新论证。
 
 **之后的压测验证**（交 Gemini，按 AGENTS §6 全流程，对比表用 `stress_summarize.ps1` 出）：
@@ -1879,7 +1882,7 @@ SQL_RELEASED 后只允许同 run 的新一代注册：账号是预先批准的�
   - 用 Dashboard 的流量可视化（KeyViz）看 `writer_slot`、`route_meta` 所在 Region 的读写热度；
   - 用 `information_schema.tidb_hot_regions` 和 `SHOW TABLE writer_slot REGIONS` 看这几张表落在几个 Region、leader 在哪几台 TiKV 上。
 - **看什么**：
-  - 加副本后，存档 TPS 是否随副本数近似线性增长，热点 Region 的写 QPS 是否顶住不涨（顶住就按上面第 2 条的路线重新评估预切分）；
+  - 加副本后，存档 TPS 是否随副本数近似线性增长，热点 Region 的写 QPS 是否顶住不涨（顶住就按上面第 2 条的路线重新评估预切分；12-07 起已分区，改看 `writer_slot` 的 16 个 Region 热度是否分散、leader 是否分在不同 TiKV）；
   - `before_begin` 与 `enter` 两段的 p50 之和占写事务 p50 的比例，与 11-10 之前的四条 / 三条语句相比降了多少。
 - 不预先宣称有提升，对比表出来之后结论记在本节。
 
@@ -1897,6 +1900,62 @@ SQL_RELEASED 后只允许同 run 的新一代注册：账号是预先批准的�
    - 删掉 `enter` 里的 `registrationMatchesGrant` 判定：`TestGateDeniesWhenRegistrationRowIsMissing` 与 `TestGateClassifiesFrozenApartFromDenied/registry_主体不符是资格问题` 红；
    - 删掉 `enter` 里的 `|| meta.WriterEpoch != epoch`：`TestGateLockTouchEpochAdvancedDuringEnterIsFrozen` 红。
    - 合并读改成内连接之后，注册行缺失时一行都读不到，同样判拒绝。单测的假连接不解析 SQL，这一点只能由第 2 步的真库用例覆盖。
+
+### 2026-12-07 闸门表按槽号哈希分区（推翻 11-11 第 2 条；已落码，未编译、未运行）
+
+**为什么不等压测**：负责人 12-07 要求「先按最标准的定，不等压测」。这处热点从结构上就推得出来，不用量：
+
+- 每笔写事务 BEGIN 之后的第一把悲观锁就是 slot 行（`lockSlot`）。TiDB 把事务的第一把锁选作两阶段提交的主键（primary），这笔事务的加锁、预写、提交都要先落在 slot 行所在的 Region 上。
+- `writer_slot` 是几百行的小表，只有一个 Region。一个逻辑库里所有写事务的主锁都落在同一个 Region、同一个 leader 上。
+- 加 TiKV、整库搬到专用集群都提不高它：一个 Region 只有一个 leader。PD 默认还跨表合并相邻的小 Region（`enable-cross-table-merge`）。Load Base Split 只按读负载切，管不到写。
+- 业务库（流水、交易、公会……）各只有一个闸门，全服这类写都过它。存档库、目录各有 64 个闸门，但每个仍是单 Region。
+
+**做法**（`go/shared/authoritysql`）：
+
+1. `writer_slot` 建表语句末尾加 TiDB 可执行注释 `/*T! PARTITION BY HASH(slot) PARTITIONS 16 */`（常量 `WriterSlotPartitions`）。
+   - TiDB 按 `slot % 16` 分区，每个分区是一张独立的物理表，各占一个 Region。MySQL 把它当注释，表结构不变。
+   - 主键 `(writer_key, slot)` 含分区列，满足分区表对主键的要求。闸门语句都带 `writer_key` 和 `slot`，分区裁剪后仍是点查，一个字不改。
+2. 一个写者的 64 个槽轮转使用，按 `slot % 16` 落进 16 个分区，所以单个写者的负载也摊到了 16 个 Region。PD 的热点调度再把这些 Region 的 leader 分到不同 TiKV。
+3. 给表设 `merge_option=deny`（`DenyWriterSlotRegionMerge` → `DenyRegionMerge`）。不设的话，PD 过了 `split-merge-interval`（默认 1 小时）就把这几个很小的 Region 合回一个。
+   - 表级属性对全部分区生效。
+   - 已经设过就不再发：`ALTER … ATTRIBUTES` 是 DDL，所以先读 `information_schema.attributes`。不这样做的话，每次部署每个库都多一次 schema 版本变更。
+4. 调用点：
+   - `EnsureCatalogSchema`：各服务的 `-migrate`、go/db 的 `cmd/migrate`、`writer_authority`；
+   - `PrepareCatalogSchema`：fresh 夹具；
+   - data_service 的 `migrateLogicalDB`；
+   - `dbmove cutover`：冻结之前在目标上补设，补不上就拒绝。BR 与 TiCDC 都不带表属性，见[搬库手册](../ops/db-move-runbook.md)第 5 步。
+5. `VerifyCatalogSchema` 在 TiDB 上核 `information_schema.partitions`：必须是 `HASH(slot)`、恰好 16 个分区，否则报 `errWriterSlotNotPartitioned`，提示删库重建（尚未上线，玩家数据可以清空，见文末「上线状态」）。MySQL 上不核。
+6. schema 池的语句包络只放行这一条分区注释（`schemaTiDBAnnotation`）。运行池、读池、运维池照旧拒绝一切可执行注释。
+
+**为什么是 16**：64 个槽除以 16，每区 4 个槽，正好整除。Region 数是 16 × 逻辑库数（存档 64、目录 64、业务库十来个，约 2,400 个），对 TiDB 微不足道。分 64 区也行，但 Region 数涨到约 9,600，而单个写者的负载摊到 16 个 Region 之后，再多分收益就不大了。
+
+**11-11 的三条反对理由逐条对照**：
+
+- **「切不开单个写者」**：分区按槽号分，不按写者分。单个写者的 64 个槽分在 16 个区里。
+- **「权限不对口，SPLIT 要 INSERT」**：新做法不发 SPLIT。分区是建表的一部分，迁移账号本来就能建表；`merge_option` 要的 ALTER 权限，迁移账号本来就有。
+  - 另对着 TiDB 主干源码 `pkg/planner/core/planbuilder.go` 核过：`SPLIT TABLE`（`SplitRegionStmt`）在计划构建里不登记任何权限，`ALTER TABLE … ATTRIBUTES` 登记 ALTER。11-11「SPLIT 要 INSERT」没找到依据。目标版本上以实跑为准，见下面验证第 5 条。
+- **「按写者切会让 Region 无限增长」**：分区数固定 16，和写者数、启动次数无关。
+
+**没选的做法**：
+
+- 主键改成 `(slot, writer_key)` 再发 SPLIT：表结构和 proto 都要改，还要发 SPLIT，结果和分区一样。
+- 把闸门核对挪进业务行（每行带 epoch，即 fencing token 写进存储的做法）：所有业务表和语句都要改。现有闸门的正确性已经论证过，问题只出在一张表的物理布局。
+- 调大 PD 的 `split-merge-interval`，或关掉跨表合并：这是全集群的配置，会影响所有表，不该为一张表去改。
+
+**不改的一项**：`route_meta` 每笔写事务要点读一次，是单行读热点。读不加锁，TiKV 读池吃得下。必要时按 [TiDB 一期与开服就绪](tidb-phase1-and-launch-readiness.md) §9.3 第 21 项设成缓存表，或者开 follower read。
+
+**验证**（交 Gemini）：
+
+1. 在 `go/shared` 下（`GOTOOLCHAIN=local`）跑 `gofmt -l authoritysql/`、`go vet ./authoritysql/` 和 `go test -count=1 ./authoritysql/`。
+   - 新用例 `TestVerifyCatalogSchemaRequiresWriterSlotPartitionsOnTiDB`、`TestWriterSlotPartitionClause`、`TestDenyRegionMergeAltersOnlyWhenMissing` 要过。
+   - `TestVerifyCatalogSchemaBatchesOnSingleConnectionAndEnforcesShape` 的语句数已改成 3（多一条读对端版本）。
+2. 在 `tools/dbmove` 下跑 `go test -count=1 ./...`：`TestCutoverDeniesWriterSlotMergeOnTargetOnly`，以及拒绝用例「目标补不上闸门表防合并」。
+3. 在 `go/db` 下跑 `go test -count=1 ./cmd/migrate/...`：`TestPresplitStatements` 核 `denyMerge` 只给 `player_store`。
+4. 在 `go/data_service` 下跑 `go test -count=1 ./internal/store/...`。
+5. 真库：
+   - `TestWriterSlotLayoutOnRealDatabase`（门控同 `twoLogicalDBFixture`：设 `MMORPG_SQL_FIXTURE_ADMIN_DSN`，带 `MAIL_RANK_REQUIRE_TESTS=1`）。MySQL 上没有分区；TiDB 上有 16 个 HASH 分区，`information_schema.attributes` 里有 `merge_option=deny`。
+   - 在 TiDB 上用迁移账号实跑一次 go/db 的 `cmd/migrate -command up`：`SHOW TABLE player_store REGIONS` 约 16 个，输出里没有 `NEEDS-REVIEW pre-split`，顺带确认 SPLIT 不要额外权限。再跑一次，确认没有新的 DDL 任务（`ADMIN SHOW DDL JOBS` 里不再出现 `alter table attributes`）。
+6. 压测（AGENTS §6）：上一节「之后的压测验证」照跑，多看一项：`SHOW TABLE writer_slot REGIONS` 有 16 个，KeyViz 上闸门的热度分散在这 16 个 Region 上。
 
 ### 2026-11-12 连接复用时不再重放会话固定（存盘规格 §9 第 1 条的①②；已落码，未编译、未运行）
 

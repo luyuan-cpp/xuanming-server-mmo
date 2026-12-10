@@ -392,6 +392,10 @@ type BattleStateS2C struct {
 	TeamBProtectedSkillId        uint32                       `protobuf:"varint,45,opt,name=team_b_protected_skill_id,json=teamBProtectedSkillId,proto3" json:"team_b_protected_skill_id,omitempty"`                      // 战前禁选 V2：B 队（team_index=1）最终生效的护招技能 ID（0=未选；观战/重连/回放全可见）
 	CounteredBanSkillIds         []uint32                     `protobuf:"varint,46,rep,packed,name=countered_ban_skill_ids,json=counteredBanSkillIds,proto3" json:"countered_ban_skill_ids,omitempty"`                    // 战前禁选 V2：被对方护招「破禁化解」而恢复可用的技能 ID（升序去重，与 banned_skill_ids 互斥）
 	SpectateChatEnabled          bool                         `protobuf:"varint,47,opt,name=spectate_chat_enabled,json=spectateChatEnabled,proto3" json:"spectate_chat_enabled,omitempty"`                                // 局外人观战交流开关（开局冻结；false 仍可正常观战，仅禁止观战期间交流）
+	SkillCloneRule               SkillCloneRuleKind           `protobuf:"varint,48,opt,name=skill_clone_rule,json=skillCloneRule,proto3,enum=SkillCloneRuleKind" json:"skill_clone_rule,omitempty"`                       // 技能克隆模式类型（0=非克隆；1镜像百法/2暗弈共池/3万法归一；观战/重连/回放全可见）
+	ClonedSkillIds               []uint32                     `protobuf:"varint,49,rep,packed,name=cloned_skill_ids,json=clonedSkillIds,proto3" json:"cloned_skill_ids,omitempty"`                                        // 技能克隆亮牌后最终全员共享核心克隆技能（升序去重，不含保底太虚澄心；观战/重连/回放全可见）
+	TeamAClonedSkillIds          []uint32                     `protobuf:"varint,50,rep,packed,name=team_a_cloned_skill_ids,json=teamAClonedSkillIds,proto3" json:"team_a_cloned_skill_ids,omitempty"`                     // 暗弈共池（子模式2）：A 队暗投胜出的克隆技能（0..2；其他子模式留空）
+	TeamBClonedSkillIds          []uint32                     `protobuf:"varint,51,rep,packed,name=team_b_cloned_skill_ids,json=teamBClonedSkillIds,proto3" json:"team_b_cloned_skill_ids,omitempty"`                     // 暗弈共池（子模式2）：B 队暗投胜出的克隆技能（0..2；其他子模式留空）
 	unknownFields                protoimpl.UnknownFields
 	sizeCache                    protoimpl.SizeCache
 }
@@ -753,6 +757,34 @@ func (x *BattleStateS2C) GetSpectateChatEnabled() bool {
 		return x.SpectateChatEnabled
 	}
 	return false
+}
+
+func (x *BattleStateS2C) GetSkillCloneRule() SkillCloneRuleKind {
+	if x != nil {
+		return x.SkillCloneRule
+	}
+	return SkillCloneRuleKind_SKILL_CLONE_NONE
+}
+
+func (x *BattleStateS2C) GetClonedSkillIds() []uint32 {
+	if x != nil {
+		return x.ClonedSkillIds
+	}
+	return nil
+}
+
+func (x *BattleStateS2C) GetTeamAClonedSkillIds() []uint32 {
+	if x != nil {
+		return x.TeamAClonedSkillIds
+	}
+	return nil
+}
+
+func (x *BattleStateS2C) GetTeamBClonedSkillIds() []uint32 {
+	if x != nil {
+		return x.TeamBClonedSkillIds
+	}
+	return nil
 }
 
 type BattleStartS2C struct {
@@ -1926,6 +1958,8 @@ type UpdateBattlePrepRequest struct {
 	BannedSkillIds       []uint32               `protobuf:"varint,6,rep,packed,name=banned_skill_ids,json=bannedSkillIds,proto3" json:"banned_skill_ids,omitempty"`            // 本人有序禁招提名列表（0..3，去重，须全部在白名单内）
 	UpdateProtectedSkill bool                   `protobuf:"varint,7,opt,name=update_protected_skill,json=updateProtectedSkill,proto3" json:"update_protected_skill,omitempty"` // 战前禁选 V2：true = 用下方 protected_skill_id 原子替换本人护招提名（0=清空）；false = 保持不变
 	ProtectedSkillId     uint32                 `protobuf:"varint,8,opt,name=protected_skill_id,json=protectedSkillId,proto3" json:"protected_skill_id,omitempty"`             // 战前禁选 V2：本人提名的本局护招技能 ID（0=清空；非 0 须在白名单内且不得与本人最终禁招列表冲突）
+	UpdateClonedSkills   bool                   `protobuf:"varint,9,opt,name=update_cloned_skills,json=updateClonedSkills,proto3" json:"update_cloned_skills,omitempty"`       // 技能克隆：true = 用下方 cloned_skill_ids 原子替换本人克隆提名（允许空列表=清空）；false = 保持不变
+	ClonedSkillIds       []uint32               `protobuf:"varint,10,rep,packed,name=cloned_skill_ids,json=clonedSkillIds,proto3" json:"cloned_skill_ids,omitempty"`           // 技能克隆：本人有序提名列表（长度<=clone_vote_slots_per_player，去重，须全部在候选池内）
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -2014,6 +2048,20 @@ func (x *UpdateBattlePrepRequest) GetProtectedSkillId() uint32 {
 		return x.ProtectedSkillId
 	}
 	return 0
+}
+
+func (x *UpdateBattlePrepRequest) GetUpdateClonedSkills() bool {
+	if x != nil {
+		return x.UpdateClonedSkills
+	}
+	return false
+}
+
+func (x *UpdateBattlePrepRequest) GetClonedSkillIds() []uint32 {
+	if x != nil {
+		return x.ClonedSkillIds
+	}
+	return nil
 }
 
 type UpdateBattlePrepResponse struct {
@@ -2958,7 +3006,7 @@ const file_proto_battle_player_battle_proto_rawDesc = "" +
 	"\x05label\x18\x06 \x01(\tR\x05label\x12'\n" +
 	"\x0ftelegraph_round\x18\a \x01(\rR\x0etelegraphRound\x12#\n" +
 	"\rstate_version\x18\b \x01(\x04R\fstateVersion\x12(\n" +
-	"\x10target_actor_ids\x18\t \x03(\x04R\x0etargetActorIds\"\x9d\x13\n" +
+	"\x10target_actor_ids\x18\t \x03(\x04R\x0etargetActorIds\"\xf2\x14\n" +
 	"\x0eBattleStateS2C\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x1f\n" +
 	"\vround_index\x18\x02 \x01(\rR\n" +
@@ -3015,7 +3063,11 @@ const file_proto_battle_player_battle_proto_rawDesc = "" +
 	"\x19team_a_protected_skill_id\x18, \x01(\rR\x15teamAProtectedSkillId\x128\n" +
 	"\x19team_b_protected_skill_id\x18- \x01(\rR\x15teamBProtectedSkillId\x125\n" +
 	"\x17countered_ban_skill_ids\x18. \x03(\rR\x14counteredBanSkillIds\x122\n" +
-	"\x15spectate_chat_enabled\x18/ \x01(\bR\x13spectateChatEnabled\"T\n" +
+	"\x15spectate_chat_enabled\x18/ \x01(\bR\x13spectateChatEnabled\x12=\n" +
+	"\x10skill_clone_rule\x180 \x01(\x0e2\x13.SkillCloneRuleKindR\x0eskillCloneRule\x12(\n" +
+	"\x10cloned_skill_ids\x181 \x03(\rR\x0eclonedSkillIds\x124\n" +
+	"\x17team_a_cloned_skill_ids\x182 \x03(\rR\x13teamAClonedSkillIds\x124\n" +
+	"\x17team_b_cloned_skill_ids\x183 \x03(\rR\x13teamBClonedSkillIds\"T\n" +
 	"\x0eBattleStartS2C\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12%\n" +
 	"\x05state\x18\x02 \x01(\v2\x0f.BattleStateS2CR\x05state\"\x89\x02\n" +
@@ -3111,7 +3163,7 @@ const file_proto_battle_player_battle_proto_rawDesc = "" +
 	"\x10SurrenderVoteS2C\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x128\n" +
 	"\n" +
-	"vote_state\x18\x02 \x01(\v2\x19.BattleSurrenderVoteStateR\tvoteState\"\xde\x02\n" +
+	"vote_state\x18\x02 \x01(\v2\x19.BattleSurrenderVoteStateR\tvoteState\"\xba\x03\n" +
 	"\x17UpdateBattlePrepRequest\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12(\n" +
 	"\x10selected_seal_id\x18\x02 \x01(\rR\x0eselectedSealId\x12&\n" +
@@ -3120,7 +3172,10 @@ const file_proto_battle_player_battle_proto_rawDesc = "" +
 	"\x14update_banned_skills\x18\x05 \x01(\bR\x12updateBannedSkills\x12(\n" +
 	"\x10banned_skill_ids\x18\x06 \x03(\rR\x0ebannedSkillIds\x124\n" +
 	"\x16update_protected_skill\x18\a \x01(\bR\x14updateProtectedSkill\x12,\n" +
-	"\x12protected_skill_id\x18\b \x01(\rR\x10protectedSkillId\"\x81\x01\n" +
+	"\x12protected_skill_id\x18\b \x01(\rR\x10protectedSkillId\x120\n" +
+	"\x14update_cloned_skills\x18\t \x01(\bR\x12updateClonedSkills\x12(\n" +
+	"\x10cloned_skill_ids\x18\n" +
+	" \x03(\rR\x0eclonedSkillIds\"\x81\x01\n" +
 	"\x18UpdateBattlePrepResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12/\n" +
 	"\n" +
@@ -3299,13 +3354,14 @@ var file_proto_battle_player_battle_proto_goTypes = []any{
 	(*BattleTacticalPing)(nil),             // 45: BattleTacticalPing
 	(*BattlePrepPetOption)(nil),            // 46: BattlePrepPetOption
 	(*TacticalPuzzleBattleContext)(nil),    // 47: TacticalPuzzleBattleContext
-	(*BattleEventItem)(nil),                // 48: BattleEventItem
-	(*BattleSettlementData)(nil),           // 49: BattleSettlementData
-	(*BattleAction)(nil),                   // 50: BattleAction
-	(*base.TipInfoMessage)(nil),            // 51: TipInfoMessage
-	(BattlePingKind)(0),                    // 52: BattlePingKind
-	(*BattleActorBuildSummary)(nil),        // 53: BattleActorBuildSummary
-	(*base.Empty)(nil),                     // 54: Empty
+	(SkillCloneRuleKind)(0),                // 48: SkillCloneRuleKind
+	(*BattleEventItem)(nil),                // 49: BattleEventItem
+	(*BattleSettlementData)(nil),           // 50: BattleSettlementData
+	(*BattleAction)(nil),                   // 51: BattleAction
+	(*base.TipInfoMessage)(nil),            // 52: TipInfoMessage
+	(BattlePingKind)(0),                    // 53: BattlePingKind
+	(*BattleActorBuildSummary)(nil),        // 54: BattleActorBuildSummary
+	(*base.Empty)(nil),                     // 55: Empty
 }
 var file_proto_battle_player_battle_proto_depIdxs = []int32{
 	37, // 0: BattleStateS2C.actors:type_name -> BattleActorState
@@ -3321,82 +3377,83 @@ var file_proto_battle_player_battle_proto_depIdxs = []int32{
 	45, // 10: BattleStateS2C.team_pings:type_name -> BattleTacticalPing
 	46, // 11: BattleStateS2C.self_standby_pets:type_name -> BattlePrepPetOption
 	47, // 12: BattleStateS2C.tactical_puzzle_context:type_name -> TacticalPuzzleBattleContext
-	5,  // 13: BattleStartS2C.state:type_name -> BattleStateS2C
-	48, // 14: TurnResultS2C.events:type_name -> BattleEventItem
-	5,  // 15: TurnResultS2C.state:type_name -> BattleStateS2C
-	4,  // 16: TurnResultS2C.resolved_telegraphs:type_name -> BattleTelegraphEntry
-	38, // 17: BattleEndS2C.outcome:type_name -> eBattleOutcome
-	49, // 18: BattleEndS2C.settlement:type_name -> BattleSettlementData
-	8,  // 19: BattleEndS2C.festival_beast_settlement:type_name -> FestivalBeastSettlementSummary
-	5,  // 20: SpectateStateS2C.state:type_name -> BattleStateS2C
-	38, // 21: SpectateEndS2C.outcome:type_name -> eBattleOutcome
-	0,  // 22: SpectateEndS2C.reason:type_name -> eSpectateEndReason
-	50, // 23: SubmitBattleActionRequest.action:type_name -> BattleAction
-	51, // 24: SubmitBattleActionResponse.error_message:type_name -> TipInfoMessage
-	51, // 25: StopWatchBattleResponse.error_message:type_name -> TipInfoMessage
-	51, // 26: SetAutoBattleResponse.error_message:type_name -> TipInfoMessage
-	51, // 27: SurrenderBattleResponse.error_message:type_name -> TipInfoMessage
-	40, // 28: SurrenderBattleResponse.vote_state:type_name -> BattleSurrenderVoteState
-	40, // 29: SurrenderVoteS2C.vote_state:type_name -> BattleSurrenderVoteState
-	51, // 30: UpdateBattlePrepResponse.error_message:type_name -> TipInfoMessage
-	41, // 31: UpdateBattlePrepResponse.prep_state:type_name -> BattlePrepState
-	41, // 32: BattlePrepUpdateS2C.prep_state:type_name -> BattlePrepState
-	52, // 33: SendBattlePingRequest.kind:type_name -> BattlePingKind
-	51, // 34: SendBattlePingResponse.error_message:type_name -> TipInfoMessage
-	45, // 35: SendBattlePingResponse.ping:type_name -> BattleTacticalPing
-	45, // 36: BattlePingS2C.ping:type_name -> BattleTacticalPing
-	1,  // 37: BattleTicketPayload.role:type_name -> eBattleTicketRole
-	1,  // 38: BattleAssignedS2C.role:type_name -> eBattleTicketRole
-	51, // 39: RequestBattleTicketResponse.error_message:type_name -> TipInfoMessage
-	32, // 40: RequestBattleTicketResponse.assignment:type_name -> BattleAssignedS2C
-	38, // 41: BattleReplay.outcome:type_name -> eBattleOutcome
-	3,  // 42: BattleReplay.end_reason:type_name -> eBattleReplayEndReason
-	5,  // 43: BattleReplay.start_state:type_name -> BattleStateS2C
-	7,  // 44: BattleReplay.rounds:type_name -> TurnResultS2C
-	5,  // 45: BattleReplay.final_state:type_name -> BattleStateS2C
-	53, // 46: BattleReplay.actor_builds:type_name -> BattleActorBuildSummary
-	2,  // 47: BattleReplayEnvelope.codec:type_name -> eBattleReplayCodec
-	13, // 48: BattleClientPlayer.SubmitBattleAction:input_type -> SubmitBattleActionRequest
-	15, // 49: BattleClientPlayer.GetBattleState:input_type -> GetBattleStateRequest
-	6,  // 50: BattleClientPlayer.NotifyBattleStart:input_type -> BattleStartS2C
-	7,  // 51: BattleClientPlayer.NotifyTurnResult:input_type -> TurnResultS2C
-	9,  // 52: BattleClientPlayer.NotifyBattleEnd:input_type -> BattleEndS2C
-	10, // 53: BattleClientPlayer.NotifyBattleReconnect:input_type -> BattleReconnectS2C
-	16, // 54: BattleClientPlayer.StopWatchBattle:input_type -> StopWatchBattleRequest
-	18, // 55: BattleClientPlayer.SetAutoBattle:input_type -> SetAutoBattleRequest
-	11, // 56: BattleClientPlayer.NotifySpectateState:input_type -> SpectateStateS2C
-	7,  // 57: BattleClientPlayer.NotifySpectateTurnResult:input_type -> TurnResultS2C
-	12, // 58: BattleClientPlayer.NotifySpectateEnd:input_type -> SpectateEndS2C
-	32, // 59: BattleClientPlayer.NotifyBattleAssigned:input_type -> BattleAssignedS2C
-	20, // 60: BattleClientPlayer.SurrenderBattle:input_type -> SurrenderBattleRequest
-	22, // 61: BattleClientPlayer.NotifySurrenderVote:input_type -> SurrenderVoteS2C
-	23, // 62: BattleClientPlayer.UpdateBattlePrep:input_type -> UpdateBattlePrepRequest
-	25, // 63: BattleClientPlayer.NotifyBattlePrepUpdate:input_type -> BattlePrepUpdateS2C
-	26, // 64: BattleClientPlayer.SendBattlePing:input_type -> SendBattlePingRequest
-	28, // 65: BattleClientPlayer.NotifyBattlePing:input_type -> BattlePingS2C
-	14, // 66: BattleClientPlayer.SubmitBattleAction:output_type -> SubmitBattleActionResponse
-	5,  // 67: BattleClientPlayer.GetBattleState:output_type -> BattleStateS2C
-	54, // 68: BattleClientPlayer.NotifyBattleStart:output_type -> Empty
-	54, // 69: BattleClientPlayer.NotifyTurnResult:output_type -> Empty
-	54, // 70: BattleClientPlayer.NotifyBattleEnd:output_type -> Empty
-	54, // 71: BattleClientPlayer.NotifyBattleReconnect:output_type -> Empty
-	17, // 72: BattleClientPlayer.StopWatchBattle:output_type -> StopWatchBattleResponse
-	19, // 73: BattleClientPlayer.SetAutoBattle:output_type -> SetAutoBattleResponse
-	54, // 74: BattleClientPlayer.NotifySpectateState:output_type -> Empty
-	54, // 75: BattleClientPlayer.NotifySpectateTurnResult:output_type -> Empty
-	54, // 76: BattleClientPlayer.NotifySpectateEnd:output_type -> Empty
-	54, // 77: BattleClientPlayer.NotifyBattleAssigned:output_type -> Empty
-	21, // 78: BattleClientPlayer.SurrenderBattle:output_type -> SurrenderBattleResponse
-	54, // 79: BattleClientPlayer.NotifySurrenderVote:output_type -> Empty
-	24, // 80: BattleClientPlayer.UpdateBattlePrep:output_type -> UpdateBattlePrepResponse
-	54, // 81: BattleClientPlayer.NotifyBattlePrepUpdate:output_type -> Empty
-	27, // 82: BattleClientPlayer.SendBattlePing:output_type -> SendBattlePingResponse
-	54, // 83: BattleClientPlayer.NotifyBattlePing:output_type -> Empty
-	66, // [66:84] is the sub-list for method output_type
-	48, // [48:66] is the sub-list for method input_type
-	48, // [48:48] is the sub-list for extension type_name
-	48, // [48:48] is the sub-list for extension extendee
-	0,  // [0:48] is the sub-list for field type_name
+	48, // 13: BattleStateS2C.skill_clone_rule:type_name -> SkillCloneRuleKind
+	5,  // 14: BattleStartS2C.state:type_name -> BattleStateS2C
+	49, // 15: TurnResultS2C.events:type_name -> BattleEventItem
+	5,  // 16: TurnResultS2C.state:type_name -> BattleStateS2C
+	4,  // 17: TurnResultS2C.resolved_telegraphs:type_name -> BattleTelegraphEntry
+	38, // 18: BattleEndS2C.outcome:type_name -> eBattleOutcome
+	50, // 19: BattleEndS2C.settlement:type_name -> BattleSettlementData
+	8,  // 20: BattleEndS2C.festival_beast_settlement:type_name -> FestivalBeastSettlementSummary
+	5,  // 21: SpectateStateS2C.state:type_name -> BattleStateS2C
+	38, // 22: SpectateEndS2C.outcome:type_name -> eBattleOutcome
+	0,  // 23: SpectateEndS2C.reason:type_name -> eSpectateEndReason
+	51, // 24: SubmitBattleActionRequest.action:type_name -> BattleAction
+	52, // 25: SubmitBattleActionResponse.error_message:type_name -> TipInfoMessage
+	52, // 26: StopWatchBattleResponse.error_message:type_name -> TipInfoMessage
+	52, // 27: SetAutoBattleResponse.error_message:type_name -> TipInfoMessage
+	52, // 28: SurrenderBattleResponse.error_message:type_name -> TipInfoMessage
+	40, // 29: SurrenderBattleResponse.vote_state:type_name -> BattleSurrenderVoteState
+	40, // 30: SurrenderVoteS2C.vote_state:type_name -> BattleSurrenderVoteState
+	52, // 31: UpdateBattlePrepResponse.error_message:type_name -> TipInfoMessage
+	41, // 32: UpdateBattlePrepResponse.prep_state:type_name -> BattlePrepState
+	41, // 33: BattlePrepUpdateS2C.prep_state:type_name -> BattlePrepState
+	53, // 34: SendBattlePingRequest.kind:type_name -> BattlePingKind
+	52, // 35: SendBattlePingResponse.error_message:type_name -> TipInfoMessage
+	45, // 36: SendBattlePingResponse.ping:type_name -> BattleTacticalPing
+	45, // 37: BattlePingS2C.ping:type_name -> BattleTacticalPing
+	1,  // 38: BattleTicketPayload.role:type_name -> eBattleTicketRole
+	1,  // 39: BattleAssignedS2C.role:type_name -> eBattleTicketRole
+	52, // 40: RequestBattleTicketResponse.error_message:type_name -> TipInfoMessage
+	32, // 41: RequestBattleTicketResponse.assignment:type_name -> BattleAssignedS2C
+	38, // 42: BattleReplay.outcome:type_name -> eBattleOutcome
+	3,  // 43: BattleReplay.end_reason:type_name -> eBattleReplayEndReason
+	5,  // 44: BattleReplay.start_state:type_name -> BattleStateS2C
+	7,  // 45: BattleReplay.rounds:type_name -> TurnResultS2C
+	5,  // 46: BattleReplay.final_state:type_name -> BattleStateS2C
+	54, // 47: BattleReplay.actor_builds:type_name -> BattleActorBuildSummary
+	2,  // 48: BattleReplayEnvelope.codec:type_name -> eBattleReplayCodec
+	13, // 49: BattleClientPlayer.SubmitBattleAction:input_type -> SubmitBattleActionRequest
+	15, // 50: BattleClientPlayer.GetBattleState:input_type -> GetBattleStateRequest
+	6,  // 51: BattleClientPlayer.NotifyBattleStart:input_type -> BattleStartS2C
+	7,  // 52: BattleClientPlayer.NotifyTurnResult:input_type -> TurnResultS2C
+	9,  // 53: BattleClientPlayer.NotifyBattleEnd:input_type -> BattleEndS2C
+	10, // 54: BattleClientPlayer.NotifyBattleReconnect:input_type -> BattleReconnectS2C
+	16, // 55: BattleClientPlayer.StopWatchBattle:input_type -> StopWatchBattleRequest
+	18, // 56: BattleClientPlayer.SetAutoBattle:input_type -> SetAutoBattleRequest
+	11, // 57: BattleClientPlayer.NotifySpectateState:input_type -> SpectateStateS2C
+	7,  // 58: BattleClientPlayer.NotifySpectateTurnResult:input_type -> TurnResultS2C
+	12, // 59: BattleClientPlayer.NotifySpectateEnd:input_type -> SpectateEndS2C
+	32, // 60: BattleClientPlayer.NotifyBattleAssigned:input_type -> BattleAssignedS2C
+	20, // 61: BattleClientPlayer.SurrenderBattle:input_type -> SurrenderBattleRequest
+	22, // 62: BattleClientPlayer.NotifySurrenderVote:input_type -> SurrenderVoteS2C
+	23, // 63: BattleClientPlayer.UpdateBattlePrep:input_type -> UpdateBattlePrepRequest
+	25, // 64: BattleClientPlayer.NotifyBattlePrepUpdate:input_type -> BattlePrepUpdateS2C
+	26, // 65: BattleClientPlayer.SendBattlePing:input_type -> SendBattlePingRequest
+	28, // 66: BattleClientPlayer.NotifyBattlePing:input_type -> BattlePingS2C
+	14, // 67: BattleClientPlayer.SubmitBattleAction:output_type -> SubmitBattleActionResponse
+	5,  // 68: BattleClientPlayer.GetBattleState:output_type -> BattleStateS2C
+	55, // 69: BattleClientPlayer.NotifyBattleStart:output_type -> Empty
+	55, // 70: BattleClientPlayer.NotifyTurnResult:output_type -> Empty
+	55, // 71: BattleClientPlayer.NotifyBattleEnd:output_type -> Empty
+	55, // 72: BattleClientPlayer.NotifyBattleReconnect:output_type -> Empty
+	17, // 73: BattleClientPlayer.StopWatchBattle:output_type -> StopWatchBattleResponse
+	19, // 74: BattleClientPlayer.SetAutoBattle:output_type -> SetAutoBattleResponse
+	55, // 75: BattleClientPlayer.NotifySpectateState:output_type -> Empty
+	55, // 76: BattleClientPlayer.NotifySpectateTurnResult:output_type -> Empty
+	55, // 77: BattleClientPlayer.NotifySpectateEnd:output_type -> Empty
+	55, // 78: BattleClientPlayer.NotifyBattleAssigned:output_type -> Empty
+	21, // 79: BattleClientPlayer.SurrenderBattle:output_type -> SurrenderBattleResponse
+	55, // 80: BattleClientPlayer.NotifySurrenderVote:output_type -> Empty
+	24, // 81: BattleClientPlayer.UpdateBattlePrep:output_type -> UpdateBattlePrepResponse
+	55, // 82: BattleClientPlayer.NotifyBattlePrepUpdate:output_type -> Empty
+	27, // 83: BattleClientPlayer.SendBattlePing:output_type -> SendBattlePingResponse
+	55, // 84: BattleClientPlayer.NotifyBattlePing:output_type -> Empty
+	67, // [67:85] is the sub-list for method output_type
+	49, // [49:67] is the sub-list for method input_type
+	49, // [49:49] is the sub-list for extension type_name
+	49, // [49:49] is the sub-list for extension extendee
+	0,  // [0:49] is the sub-list for field type_name
 }
 
 func init() { file_proto_battle_player_battle_proto_init() }

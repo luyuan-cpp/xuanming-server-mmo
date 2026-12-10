@@ -229,7 +229,7 @@ func (l *TacticalPuzzleLogic) StartTacticalPuzzleBattle(in *matchpb.StartTactica
 		},
 	)
 	if derr != nil {
-		rej := joinRejection(derr, "残局开战暂不可用")
+		rej := joinRejection(derr, "tactical_puzzle_direct")
 		return &matchpb.StartTacticalPuzzleBattleResponse{ErrorMessage: rej.GetErrorMessage()}, nil
 	}
 	if f != nil && f.State < 4 {

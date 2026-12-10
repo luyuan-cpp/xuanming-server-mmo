@@ -26,7 +26,7 @@ import (
 // scene_manager 自己的读写:
 //
 //  1. 铸造 + CAS 写 location 的 Lua(placePlayerLocation 用)。铸造值取墙钟地板 max(观察值 + 1, 当前毫秒)
-//     (docs/design/zone-redis-regression-guard-20261022.md §4.3.1 G3a);铸造 EVAL 与紧随的 WAITAOF 走
+//     (docs/design/zone-redis-regression-guard-20261022.md §4.3.1 G3a),并越过存档观察值(mintTargetEpoch);铸造 EVAL 与紧随的 WAITAOF 走
 //     svc.OwnerEpochMint 的同一条连接,确认落盘之后才把新 epoch 交给路由 / 重定向(§4.3.2 G3b);
 //  2. 路由 / 重定向投递失败(含铸造没确认落盘)后的**单调**回滚(GO-2 根治,cross-zone-scene-travel.md §12.8):
 //     location 退回本次写入之前的值,铸造过的 epoch 再 INCR 一格(铸出 M → M+1),从不退回旧值;
@@ -39,10 +39,12 @@ import (
 // 闸口推进,而且**只在持有者真的换了的时候**推进:首次落点、过了换手门的跨节点
 // 交接、放行跨 zone 交接、等待落点的第二条腿。新值随路由事件带给目标节点;C++
 // 存盘用 Lua 比对「缓存值 == Redis 当前值」,老 epoch 的写一律被拒。
-// epoch 只升不降:铸造取 max(观察值 + 1, 当前毫秒墙钟)(G3a 墙钟地板),路由失败的回滚 INCR 一格;任何值都不会被
+// epoch 只升不降:铸造取 max(观察值 + 1, 存档观察值 + 1, 当前毫秒墙钟)(G3a 墙钟地板;存档观察值见 mintTargetEpoch),
+// 路由失败的回滚 INCR 一格;任何值都不会被
 // 铸两次(补种只按 location 记录值补回缺失的键,见 enterscenelogic.go sameNodeZeroMint 一段)。墙钟地板让 zone Redis
 // 回退之后的第一次铸造越过回退前的一切铸造(前提:SM 副本间时钟偏差小于「回退前最后一次铸造」到「回退后第一次铸造」的
-// 间隔),不会把回退前已经发给某个节点的值再铸一次给另一个节点。除下面「唯一例外」里的同节点 epoch 0
+// 间隔),不会把回退前已经发给某个节点的值再铸一次给另一个节点。前提不成立(墙钟落后)时,新持有者的认领被写权行拒绝,
+// scene 把写权行的代次报回来(存档观察值),下一次铸造越过它(player-save-direct-commit.md §9 第 8 条第三款)。除下面「唯一例外」里的同节点 epoch 0
 // 铸造外,bump 回滚是另一种「持有者没换也推进」的情形:它让被回滚掉的那个值作废,仍持有玩家的源 scene
 // 凭 location 里的回滚回执采纳新值。
 // 因为铸造不再是「恰好 +1」,任何判据都不得依赖「铸造恰好前进一格」或「回滚之后恰好比标记 epoch 大 2」:
@@ -189,26 +191,34 @@ const maxMintedOwnerEpoch uint64 = 1<<53 - 2
 // 不对)。在任何 Redis 写之前返回,调用方按通用落点错误回 3。
 var errOwnerEpochMintTargetOutOfRange = errors.New("owner epoch mint target out of range")
 
-// mintTargetEpoch 算本次铸造要写下的 epoch(G3a 墙钟地板,docs/design/zone-redis-regression-guard-20261022.md §4.3.1):
-// target = max(observed + 1, nowMs)。nowMs 是 svc.OwnerEpochMinter.NowMs() 的 Unix 毫秒,单测注入固定值。
+// mintTargetEpoch 算本次铸造要写下的 epoch:target = max(observed + 1, storeObserved + 1, nowMs)。
+//   - nowMs 是 G3a 墙钟地板(docs/design/zone-redis-regression-guard-20261022.md §4.3.1),svc.OwnerEpochMinter.NowMs() 的
+//     Unix 毫秒,单测注入固定值。
+//   - storeObserved 是 scene 报回来的「存档写权行上见过的代次」(ownerepoch.StoreObservedKey,没有按 0):认领被 go/db 以
+//     STALE_OWNER / NOT_HOLDER 拒绝时应答里写权行的 owner_epoch。新铸的值必须越过它,否则这名玩家下一次认领还会被拒。
+//     zone Redis 回退、铸造的墙钟又落后于丢掉的那次铸造时,只靠墙钟地板会一直铸出写权行已经越过的值
+//     (docs/design/player-save-direct-commit.md §9 第 8 条第三款)。这就是 Lamport / HLC 的接收规则:
+//     别处见过更大的代次,发号方下一次发号先越过它。代次仍然只由 scene_manager 在这里推进。
 //
-// clockBehind 为 true 表示墙钟没起作用(nowMs ≤ observed,只能取 observed + 1):稳态下 observed 是上一次铸造取的墙钟,
-// 所以它多半说明铸造的 SM 副本之间有时钟偏差;同一毫秒内回滚之后马上重试(observed = 铸出值 + 1 > nowMs)也会命中,
-// 属正常。只计数,不拒绝:+1 仍然单调,只是失去「越过 Redis 回退前的一切铸造」这一保证。
+// clockBehind 为 true 表示墙钟没起作用(nowMs 不大于 observed 与 storeObserved 中较大的那个,只能取它 + 1):
+// 稳态下 observed 是上一次铸造取的墙钟,所以它多半说明铸造的 SM 副本之间有时钟偏差;同一毫秒内回滚之后马上重试
+// (observed = 铸出值 + 1 > nowMs)也会命中,属正常。只计数,不拒绝:+1 仍然单调。
 //
 // 目标值超过 maxMintedOwnerEpoch 时返回 errOwnerEpochMintTargetOutOfRange(fail-closed,不截断成一个猜出来的值)。
-func mintTargetEpoch(observed, nowMs uint64) (target uint64, clockBehind bool, err error) {
-	if observed >= maxMintedOwnerEpoch {
-		return 0, false, fmt.Errorf("%w: observed=%d max=%d", errOwnerEpochMintTargetOutOfRange, observed, maxMintedOwnerEpoch)
+func mintTargetEpoch(observed, storeObserved, nowMs uint64) (target uint64, clockBehind bool, err error) {
+	known := max(observed, storeObserved)
+	if known >= maxMintedOwnerEpoch {
+		return 0, false, fmt.Errorf("%w: observed=%d store_observed=%d max=%d", errOwnerEpochMintTargetOutOfRange,
+			observed, storeObserved, maxMintedOwnerEpoch)
 	}
-	target = observed + 1
+	target = known + 1
 	if nowMs > target {
 		target = nowMs
 	}
 	if target > maxMintedOwnerEpoch {
 		return 0, false, fmt.Errorf("%w: wall clock %dms exceeds max=%d (clock unit?)", errOwnerEpochMintTargetOutOfRange, nowMs, maxMintedOwnerEpoch)
 	}
-	return target, nowMs <= observed, nil
+	return target, nowMs <= known, nil
 }
 
 // luaMintTargetCheck 校验铸造目标值 ARGV[9](见 luaMintEpochAndSetLocation):ARGV[1] 是规范十进制("0" 或无前导零),
@@ -316,11 +326,12 @@ return 1
 // 单调回滚之后,回滚后的任何合法持有者(采纳了 N+2 的源端,或之后任何新落点)手里的 epoch 都大于任何被
 // 回滚掉的值。代价:源端手里的 N 也过期了,它必须凭回执采纳 N+2 才能继续持有(见下)。
 //
-// 为什么凭标记的回滚要求标记原样还在(伤害 3,令牌互斥):目标节点载入时的 A2′(C++ exit_release_mark.h
-// kLuaInheritClear)先核对 owner_epoch == N+1、再删掉 ≤ N+1 的标记,确认之后才建实体。两段是同一 Redis 上
-// 的原子 Lua,只能先后执行:A2′ 在先 → 标记已删,这里回 3、归属留在 B,源端读到 (N+1, 指向 B) 销毁自己;
-// 这里在先 → epoch 已是 N+2,A2′ 回 -1,B 拒建实体、认领不了 N+1。「报错但已投递」不再造成双持有
-// 与回档。同一条也收住「回滚晚于源端取证」:源端原子删掉本族标记之后,迟到的回滚只能回 3。
+// 为什么凭标记的回滚要求标记原样还在(伤害 3,令牌互斥):目标节点载入前的入场登记(C++ handoff_sql_barrier.h
+// kRegisterFenceLua)先核对 owner_epoch == N+1、再登记资格原件并删掉继承来的标记;载入时的 A2′(kConfirmFenceLua,只读)
+// 再核对登记的原件仍是现任,确认之后才建实体。登记与这里是同一 Redis 上的原子 Lua,只能先后执行:登记在先 → 标记已删,
+// 这里回 3、归属留在 B,源端读到 (N+1, 指向 B) 销毁自己;这里在先 → epoch 已是 N+2,登记回 -1,B 拒建实体、
+// 认领不了 N+1。「报错但已投递」不再造成双持有与回档。同一条也收住「回滚晚于源端取证」:源端原子删掉本族标记之后,
+// 迟到的回滚只能回 3。
 //
 // 为什么不凭标记的回滚要先看交接资格原件(伤害 4,没有 location 的现任):首次落点、第二条腿、死节点接管
 // 没有交接标记可查。目标节点 B 在建实体、认领存档之前,先跑入场登记(C++ handoff_sql_barrier.h
@@ -572,6 +583,23 @@ func currentOwnerEpoch(svcCtx *svc.ServiceContext, playerID uint64) (uint64, err
 	return ownerepoch.ParseEpoch(raw)
 }
 
+// storeObservedOwnerEpoch 读 scene 报回来的「存档写权行上见过的代次」(ownerepoch.StoreObservedKey),铸造要越过它
+// (mintTargetEpoch)。键不存在返回 0。读失败按错误返回:铸造随之按通用落点错误回 3,Redis 一个字节都没改。
+// 值不是十进制只打 ERROR、按 0 处理:这把键只决定 Redis 回退之后多快恢复,不参与任何围栏判定(写权的围栏是 TiDB
+// 写权行),坏值不该把这名玩家挡在门外;下一次认领被拒时 scene 会用正确的值盖掉它。
+func storeObservedOwnerEpoch(svcCtx *svc.ServiceContext, playerID uint64) (uint64, error) {
+	raw, err := playerRedisGet(svcCtx, ownerepoch.StoreObservedKey(playerID))
+	if err != nil {
+		return 0, err
+	}
+	epoch, parseErr := ownerepoch.ParseEpoch(raw)
+	if parseErr != nil {
+		logx.Errorf("[OwnerEpochMint] player=%d store-observed owner_epoch %q is not a decimal number; ignored: %v", playerID, raw, parseErr)
+		return 0, nil
+	}
+	return epoch, nil
+}
+
 // rollbackMode 是回滚对 owner_epoch 键的处理方式,即回滚 Lua 的 ARGV[4]。
 type rollbackMode uint8
 
@@ -660,24 +688,24 @@ func planRouteRollback(old *smpb.PlayerLocation, oldRaw string, oldZoneID uint32
 func planRouteRollbackWith(old *smpb.PlayerLocation, oldRaw string, oldZoneID uint32, placed placedLocation,
 	requiredMarker string, keepMintedEpoch bool, pendingReceipt bool) (routeRollbackPlan, error) {
 	if (old == nil) != (oldRaw == "") {
-		return routeRollbackPlan{}, fmt.Errorf("旧 location 的解码值与原文不成对: old_nil=%v raw_len=%d", old == nil, len(oldRaw))
+		return routeRollbackPlan{}, fmt.Errorf("decoded old location and its raw bytes do not pair up: old_nil=%v raw_len=%d", old == nil, len(oldRaw))
 	}
 	if !placed.minted || keepMintedEpoch {
 		if requiredMarker != "" {
-			return routeRollbackPlan{}, fmt.Errorf("keep 回滚不能凭 handoff 标记 %q", requiredMarker)
+			return routeRollbackPlan{}, fmt.Errorf("a keep rollback cannot rely on handoff marker %q", requiredMarker)
 		}
 		return routeRollbackPlan{mode: rollbackModeKeep, restoredRaw: oldRaw, epochAfter: placed.epoch}, nil
 	}
 	if placed.epoch == 0 {
-		return routeRollbackPlan{}, errors.New("铸造过的落点 epoch 不可能为 0")
+		return routeRollbackPlan{}, errors.New("a minted placement epoch cannot be 0")
 	}
 	plan := routeRollbackPlan{mode: rollbackModeBump, epochAfter: placed.epoch + 1, requiredMarker: requiredMarker}
 	if requiredMarker != "" {
 		if old == nil {
-			return routeRollbackPlan{}, fmt.Errorf("凭 handoff 标记 %q 的铸造却没有旧 location", requiredMarker)
+			return routeRollbackPlan{}, fmt.Errorf("the mint that relied on handoff marker %q has no old location", requiredMarker)
 		}
 		if _, err := ownerepoch.ParseHandoff(requiredMarker); err != nil {
-			return routeRollbackPlan{}, fmt.Errorf("所凭 handoff 标记解析失败: %w", err)
+			return routeRollbackPlan{}, fmt.Errorf("parse the handoff marker the mint relied on: %w", err)
 		}
 		_, savedAtText, _ := strings.Cut(requiredMarker, ":")
 		plan.forwardMarker = strconv.FormatUint(plan.epochAfter, 10) + ":" + savedAtText
@@ -693,7 +721,7 @@ func planRouteRollbackWith(old *smpb.PlayerLocation, oldRaw string, oldZoneID ui
 	}
 	data, err := proto.Marshal(restored)
 	if err != nil {
-		return routeRollbackPlan{}, fmt.Errorf("序列化回滚后的 location 失败: %w", err)
+		return routeRollbackPlan{}, fmt.Errorf("marshal rolled-back location: %w", err)
 	}
 	plan.restoredRaw = string(data)
 	if pendingReceipt && requiredMarker != "" {
@@ -702,7 +730,7 @@ func planRouteRollbackWith(old *smpb.PlayerLocation, oldRaw string, oldZoneID ui
 		restored.RollbackReceipt = ownerepoch.PendingRollbackReceipt(requiredMarker)
 		pendingData, err := proto.Marshal(restored)
 		if err != nil {
-			return routeRollbackPlan{}, fmt.Errorf("序列化带待确认回执的 location 失败: %w", err)
+			return routeRollbackPlan{}, fmt.Errorf("marshal location with a pending rollback receipt: %w", err)
 		}
 		plan.restoredRaw = string(pendingData)
 	}
@@ -1280,7 +1308,7 @@ type handoffVerdict struct {
 func checkHandoffCommitted(svcCtx *svc.ServiceContext, playerID uint64, observedEpoch uint64) (handoffVerdict, error) {
 	markerRaw, err := playerRedisGet(svcCtx, ownerepoch.HandoffKey(playerID))
 	if err != nil {
-		return handoffVerdict{}, fmt.Errorf("读 handoff 标记失败: %w", err)
+		return handoffVerdict{}, fmt.Errorf("read handoff marker: %w", err)
 	}
 	verdict := handoffVerdict{epoch: observedEpoch, marker: markerRaw}
 	marker, parseErr := ownerepoch.ParseHandoff(markerRaw)

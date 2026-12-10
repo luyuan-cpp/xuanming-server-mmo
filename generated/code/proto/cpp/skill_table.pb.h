@@ -954,6 +954,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillTable final : public ::google:
     kSecondaryTargetPolicyFieldNumber = 61,
     kExclusiveGroupFieldNumber = 62,
     kBanPoolCategoryFieldNumber = 63,
+    kClonePoolMaskFieldNumber = 64,
   };
   // repeated uint32 skill_type = 2;
   [[nodiscard]] int skill_type_size()
@@ -1693,12 +1694,22 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillTable final : public ::google:
   void _internal_set_ban_pool_category(::uint32_t value);
 
   public:
+  // uint32 clone_pool_mask = 64;
+  void clear_clone_pool_mask() ;
+  [[nodiscard]] ::uint32_t clone_pool_mask() const;
+  void set_clone_pool_mask(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_clone_pool_mask() const;
+  void _internal_set_clone_pool_mask(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:SkillTable)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 63,
-                          3, 138,
+      ::google::protobuf::internal::TcParseTable<5, 64,
+                          3, 146,
                           9>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1793,6 +1804,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillTable final : public ::google:
     ::uint32_t secondary_target_policy_;
     ::uint32_t exclusive_group_;
     ::uint32_t ban_pool_category_;
+    ::uint32_t clone_pool_mask_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -4009,6 +4021,30 @@ inline ::uint32_t SkillTable::_internal_ban_pool_category() const {
 inline void SkillTable::_internal_set_ban_pool_category(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ban_pool_category_ = value;
+}
+
+// uint32 clone_pool_mask = 64;
+inline void SkillTable::clear_clone_pool_mask() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.clone_pool_mask_ = 0u;
+  ClearHasBit(_impl_._has_bits_[1], 0x80000000U);
+}
+inline ::uint32_t SkillTable::clone_pool_mask() const {
+  // @@protoc_insertion_point(field_get:SkillTable.clone_pool_mask)
+  return _internal_clone_pool_mask();
+}
+inline void SkillTable::set_clone_pool_mask(::uint32_t value) {
+  _internal_set_clone_pool_mask(value);
+  SetHasBit(_impl_._has_bits_[1], 0x80000000U);
+  // @@protoc_insertion_point(field_set:SkillTable.clone_pool_mask)
+}
+inline ::uint32_t SkillTable::_internal_clone_pool_mask() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.clone_pool_mask_;
+}
+inline void SkillTable::_internal_set_clone_pool_mask(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.clone_pool_mask_ = value;
 }
 
 // repeated .Skillrequired_item required_item = 21;

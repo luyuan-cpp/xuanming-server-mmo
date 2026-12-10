@@ -283,7 +283,7 @@
 
 | 项 | 负载公式（参数出处） | S1 | S2 | S3 | 现有上限（出处） | 差距 S1 / S2 / S3 |
 |---|---|---|---|---|---|---|
-| 号段 player 行 FOR UPDATE | C_p/step（`id_segment_store.go:183-229`）；初始 Step=100，按 Leaf 翻倍到 MaxStep=1000（`login.yaml:189-191`） | step 100：10~50 次/s；step 1000：1~5 | 50~250；5~25 | 100~500；10~50 | 单行串行；TiDB 约 100~300 tx/s [I] | step 100 冷启动时 S3 1.7~5 倍；step 1000 没有差距 |
+| 号段 player 行 FOR UPDATE | C_p/step（`id_segment_store.go:183-229`）；初始 Step=100，按 Leaf 翻倍到 MaxStep=1000（`login.yaml:189-191`） | step 100：10~50 次/s；step 1000：1~5 | 50~250；5~25 | 100~500；10~50 | 单行串行；TiDB 约 100~300 tx/s [I] | step 100 冷启动时 S3 1.7~5 倍；step 1000 没有差距（2026-12-08 更正：这一行作废。2026-10-30 起发号器从内存切段，不再锁 SQL 行；只在预留新块时写一次三份预留记录（两套本地 etcd 加全局登记处，各一次 CAS），一块 2^32 个号，见 [player-data-tidb-scaling-plan.md](./player-data-tidb-scaling-plan.md) §6.1） |
 | 热点 login 的预取裕量 | PrefetchAt(0.1)×step/c，其中 c = C_zone/2 = 225~2,500/s（`idsegment/client.go:240`、`:253-257`） | step 1000：40~440 ms | 同 | 同 | 领段 p99 未测；FetchTimeout 3 秒 | step 100 时只有 4~44 ms，Next 会阻塞；MaxStep 改成 10000 后为 0.4~4.4 秒 |
 | player_name 主键 PK(name_norm) | W = C_p×(1.1~1.5)，含重名重试。建表只预切了行数据，PK 索引在新表上只有 1 个 Region（`schema.go:147-155`；预切是 L-11 待办） | 1,100~7,500/s | 5,500~3.75 万 | 1.1 万~7.5 万 | B 1k~3k [I] | 不预切时：0.4~7.5 / 1.8~38 / 3.7~75 倍 |
 | uk_player_name_owner(player_id) 单调单尾 | 尾部写入 = C_p（`schema.go:153`），在建角同步路径上 | 1k~5k | 5k~2.5 万 | 1 万~5 万 | B 1k~3k [I] | 0.3~5 / 1.7~25 / 3.3~50 倍 |
@@ -305,7 +305,7 @@
 | 快照 topic 的实际积压窗口 | 3×512 MiB ÷ (N_snap×B_snap) | 1.2~96 秒 | 0.24~19 秒 | 0.12~9.6 秒 | 名义 30 天 | 差 4~6 个数量级；超过约 1 MB 的快照发送失败，只打 LOG_ERROR（`snapshot_system.cpp:101-112`） |
 | transaction_log 速率 | 峰值 = DAU×e×2.4/86400 | 2.8 万~27.8 万行/s | 13.9 万~139 万 | 27.8 万~278 万 | 全球 6 个分区、6 条串行循环，每批 200 行（`txlog_consumer.go:41-56`），写同一台单副本 MySQL；推断约 0.5~2 万行/s | 1.4~56 / 7~278 / 14~556 倍 |
 | transaction_log 存量与查询 | 每日行数 DAU×e，每行约 300 B | 0.3~3 TB/日 | 1.5~15 TB | 3~30 TB | 没有清理，也没有分区表；QueryByItemUUID 没有对应索引（`transaction_log_store.go:219-230`）；QueryLog 每次先跑 COUNT(*)（`:180`） | 无界增长。换 TiDB 后，(tx_type, ts) 和 (item_config_id, ts) 都是「低基数前缀 + 单调时间」的尾部，S3 单条尾部可达 10^5/s 量级（`rollback_database_table.proto:19-23`） |
-| 审计和同步路径在同一个库 | player_snapshot、transaction_log 与 player_name、id_segment、player_route 都在 SnapshotMySQL（`data_service.yaml:91-176`） | — | — | — | — | db_first 模式下 W1 的 p99 会被审计写拖高 |
+| 审计和同步路径在同一个库 | player_snapshot、transaction_log 与 player_name、id_segment、player_route 都在 SnapshotMySQL（`data_service.yaml:91-176`）（2026-12-08 更正：`id_segment` 已删，发号器不用数据库） | — | — | — | — | db_first 模式下 W1 的 p99 会被审计写拖高 |
 
 ### 2.8 全局服务
 
@@ -352,6 +352,7 @@
   - friend、trade：共 80。
   - guild：没有上限。
 - 合计：S1 约 0.37~0.84 万，S3 约 3.6~8.0 万。
+- **2026-12-08 更正（连接构成，上面几行不回改）**：「zone 库 Z(210+16·E_x)+80」是存档库还跟着区走时的口径。存档库和区脱钩之后（[总体方案](./player-data-tidb-scaling-plan.md) §7.2，A17c 起 zone 库退役），每个 go/db、data_service 实例最坏开本地域全部 K 个存档库的池，每池至少 2 条。go/db 一区一个进程，这一项变成 Z×K×2：K = 64 时每个 go/db 128 条，S3（Z = 100~222）合计 1.3 万~2.8 万条，2000 万在线（Z = 200~445）2.6 万~5.7 万条。data_service 每个实例另有目录 64 片 × 6 条、存档库 64 × 2 条。K 为什么定 64、不再加大，见总体方案 §7.2 末「2026-12-08 按王者量级核 K=64」。
 
 **Redis 连接**：见 §2.5「连接数」。
 
@@ -553,7 +554,7 @@
      - 前置条件：
        - 审计各环境 [2^22, 2^55) 里的存量 id（`idsegment/client.go:36-51`）。
        - 置换函数必须是 [1, 2^55) 上的双射，常量永久钉死，并有回归测试。
-       - raiseIdSegmentFloor 不能再用 MAX(player_id) 当水位（`id_segment_store.go:302-356`；`schema.go:1544`），否则打散后会把号段当场抬爆。
+       - raiseIdSegmentFloor 不能再用 MAX(player_id) 当水位（`id_segment_store.go:302-356`；`schema.go:1544`），否则打散后会把号段当场抬爆。（2026-12-08：已落地。2026-10-30 发号改成打散计数器，`raiseIdSegmentFloor` 和号段表一起删除，见 [player-data-tidb-scaling-plan.md](./player-data-tidb-scaling-plan.md) §6.4）
        - friend 推荐的随机 pivot 依赖 id 稠密（`recommend_repo.go:335-349`、`:475`），要同步改。
   5. **号段**：开服即用 Step=1000（L-10）；S2/S3 档 MaxStep 从 1000 改到 10000，PrefetchAt 从 0.1 改到 0.3。Conf 现在不暴露 PrefetchAt，要在 `player_id_minter.go` 的 Options 里传。
 - **为什么**：§2.3，单副本 MySQL 在 S1 就不可行；§2.6，单调尾部。
@@ -724,7 +725,7 @@
   - 每个新号还要约 18 条 Redis 命令。
   - 打开后这些都归零，代价是每次建角多一次核心 Redis 脚本写（S3 开服 1~5 万/s），要计入核心的尖峰预算。
 - **连带**：
-  - **PreloadPool.Size=256 要复核**：开种子后，新号的入场链在池 worker 里同步跑完。开新区时单个 login 要处理 225~2,500 个新号/s，按 apply 40~100 ms 算，需要 9~250 个并发，已经逼近 256。
+  - **EnterChainPool.Size 已定 512（2026-12-07，原 256）**：开种子后，新号的入场链在池 worker 里同步跑完。开新区时单个 login 要处理 225~2,500 个新号/s，按 apply 40~100 ms 算，需要 9~250 个并发（Little 定律 L = λW），已经逼近 256。取峰值 250 再留一倍余量吸收 apply 的长尾，定 512；代价只是至多 512 个 goroutine 的栈，MB 级。池是准入上限，不是队列：下游变慢时多出来的请求立即回 `kLoginEnterGameBusy`，不在 login 里堆积，也不把更多并发压到 scene_manager。L-14 压测复核这个数：出现 `entergame_total{result="pool_saturated"}` 时，先看 `entergame_apply_*` 各阶段耗时是不是下游变慢，再决定调不调（只改配置）。登记见[玩家存盘直提](./player-save-direct-commit.md) §9 第 9 条。
   - **hash tag**：种子 Lua 同时碰父键和 owner_epoch，将来集群化时两者必须同一个 `{id}` tag。
   - **快照**：同一批去掉新号首登的 LOGIN 快照。
   - **开服分流**：种子失效会退回冷读，所以新号不要集中到太少的新区，K ≥ 2×C_p ÷ 单 zone 读能力。
@@ -868,7 +869,7 @@ S2/S3 不做全量演练，按「单元容量 × 单元数」线性外推，前�
 - [C] `go/shared/placement/route.go:32-41`、`:45-67`（本次抽查：RouteRowShards=16；文件未跟踪）
 - [C] `go/data_service/internal/store/schema.go:147-155`、`:162-217`（本次抽查 chk_route_shard 注释）、`:1544`
 - [C] `go/data_service/internal/store/route_tidb.go:157-191`；`route_store.go:43-47`、`:86`、`:880-892`
-- [C] `go/data_service/internal/store/id_segment_store.go:183-229`、`:302-356`；`go/shared/idsegment/client.go:11-51`、`:240-257`
+- [C] `go/data_service/internal/store/id_segment_store.go:183-229`、`:302-356`（2026-10-30 已删除）；`go/shared/idsegment/client.go:11-51`、`:240-257`
 - [D] `docs/design/player-route-mapping-durability-proposal.md` §11.2、§12、H8、HR5
 - [C] `go/login/internal/logic/clientplayerlogin/loginlogic.go:321-349`；`createplayerlogic.go:307-316`
 - [C] `go/friend/internal/data/recommend_repo.go:200-216`、`:335-349`、`:475`
@@ -908,7 +909,7 @@ S2/S3 不做全量演练，按「单元容量 × 单元数」线性外推，前�
 ### 7.1 本次范围和证据边界
 
 负责人本次确认 DAU 1 亿、峰值同时在线 2000 万，并要求比较本仓与
-`D:/luyuan/xuanming-server`，在正确性、数据一致性与既有必需能力均满足的前提下，选择更可扩展的实现。
+`D:/luyuan/xuanming-server`〔2026-12-08 更正：指 Pandora 仓 `luyuan-go/xuanming-server` 当时的本机检出（照 AGENTS §9 按 GitHub 地址定位，不写死盘符）〕，在正确性、数据一致性与既有必需能力均满足的前提下，选择更可扩展的实现。
 不再以“全部照搬原文件”或“本仓已有实现就只取几个增量”作为选型规则。
 
 范围为 login、friend、chat、guild、mail、runtime/leaderboard、economy/auction、economy/trade。

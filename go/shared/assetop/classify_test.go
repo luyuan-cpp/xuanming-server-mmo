@@ -63,9 +63,9 @@ func TestClassifySeqTable(t *testing.T) {
 	slid := newStreamLedger(testStream, 100, 100, 200)
 
 	corrupt := newStreamLedger(testStream, 100, 0, 5)
-	corrupt.SeenBits = corrupt.SeenBits[:8] // 位图长度不对 = 账本损坏
+	corrupt.SeenBits = corrupt.SeenBits[:WindowWords-1] // 位图长度不对 = 账本损坏
 
-	// max_seq 接近 uint64 上限(只可能来自数据损坏或人工改库):max_seq+1024 不可表示,
+	// max_seq 接近 uint64 上限(只可能来自数据损坏或人工改库):max_seq+W 不可表示,
 	// C++ ExceedsJumpCap 此时返回 false,Go 必须站同一侧,否则同一份账本两边结论相反。
 	nearOverflow := newStreamLedger(testStream, 100, 0, math.MaxUint64-1)
 
@@ -80,19 +80,19 @@ func TestClassifySeqTable(t *testing.T) {
 		{"纪元为 0", withHistory, 0, 1, SeqInvalid},
 		{"纪元过期", withHistory, 99, 1, SeqStaleEpoch},
 		{"纪元更大按空账本看", withHistory, 200, 1, SeqUnseen},
-		{"纪元更大但跳号过远", withHistory, 200, 1025, SeqJumpTooFar},
-		{"纪元更大、恰好在上限", withHistory, 200, 1024, SeqUnseen},
+		{"纪元更大但跳号过远", withHistory, 200, WindowBits + 1, SeqJumpTooFar},
+		{"纪元更大、恰好在上限", withHistory, 200, WindowBits, SeqUnseen},
 		{"已应用", withHistory, 100, 1, SeqApplied},
 		{"已拒绝", withHistory, 100, 2, SeqRejected},
 		{"窗口内未见", withHistory, 100, 3, SeqUnseen},
-		{"同纪元跳号上限内", withHistory, 100, 1034, SeqAheadOfWindow},
-		{"同纪元跳号超上限", withHistory, 100, 1035, SeqJumpTooFar},
+		{"同纪元跳号上限内", withHistory, 100, 10 + MaxSeqJump, SeqAheadOfWindow},
+		{"同纪元跳号超上限", withHistory, 100, 10 + MaxSeqJump + 1, SeqJumpTooFar},
 		{"max_seq 接近溢出时上限不可表示,不算跳号", nearOverflow, 100, 2000, SeqAheadOfWindow},
 		{"落后窗口下沿", slid, 100, 100, SeqBehindWindow},
 		{"窗口下沿之上", slid, 100, 101, SeqUnseen},
 		{"位图长度不对", corrupt, 100, 1, SeqInvalid},
 		{"空账本、窗口内", nil, 100, 1, SeqUnseen},
-		{"空账本、跳号过远", nil, 100, 1025, SeqJumpTooFar},
+		{"空账本、跳号过远", nil, 100, WindowBits + 1, SeqJumpTooFar},
 	}
 
 	for _, c := range cases {

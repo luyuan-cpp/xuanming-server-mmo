@@ -34,8 +34,8 @@
 //   * 判定零副作用,且在任何副作用之前做完:被忽略的请求不碰会话、待入场上下文、改派票据、待确认条目与退出意图,
 //     不做 MergeExitCause,也不触发超限重踢。
 //   * 「交接在途」先于一切比较:交接已发起的实体去留只由 EnterScene 应答与看门狗裁决(现有守卫,语义不变)。
-//     依赖 ResolveTravelOutcome → JudgeTravelOutcomeReply 的 B5(kRolledBackToSelf)采纳「先抬 epoch、后摘交接组件」、
-//     两步在同一次回调里同步完成的顺序(player_lifecycle.cpp 该处有注释钉住)。
+//     依赖 B5(kRolledBackToSelf)采纳「先抬 epoch、后摘交接组件」、两步在 ResumeTravelAfterRevocation 恢复脚本回 1 的
+//     同一次回调里同步完成的顺序(player_lifecycle.cpp 该处有注释钉住)。
 namespace release_fence
 {
 	// 判定结论(设计 §4.2 判定表,按顺序判)。前三项释放,后三项忽略。名字同时是 [ReleaseFence] 汇总行里的 key,

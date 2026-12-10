@@ -2292,6 +2292,8 @@ TEST(BattleResultActivity, ClassifyRetryOrder)             // (false,99,30)→kD
 
 ## 6.46 Gemini 验证(串行,工作目录 `E:\work\xuanming-server-mmo`)
 
+> 〔2026-12-08 更正:本文的 `E:\work\xuanming-server-mmo` 及其工作树 `E:\work\xuanming-server-mmo-guild` 都指本仓 `luyuan-cpp/xuanming-server-mmo` 当时的本机检出(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕
+
 ### B6a-srv
 0. 前置:加载 buildenv;`git status --short proto cpp/generated go/proto go/*/generated robot/generated data generated tools/data_table_exporter/state > pre-b6a-status.txt`,生成后逐项对比他人未提交产物未被覆盖;依赖核对(任一不满足即停):`rg -n "GUILD_ASSET_OP_KIND_ACTIVITY_REWARD" proto/guild/guild_db.proto`、`rg -n "TX_GUILD_ACTIVITY_REWARD" proto/common/rollback/transaction_log.proto`、`rg -n "func NextDailyReset" go/shared/gameday/gameday.go`、`rg -n "NotifyGuildChanged" proto/guild/guild.proto`、`rg -n "EnableEconomy|withSyncDelivery" go/guild/internal/logic`、`rg -n "DrainQueued" ../mmorpg-client/Assets/Scripts/Game/Guild/GuildClient.cs`。
 1. 导表:`python tools/data_table_exporter/run.py tools/data_table_exporter/exporter_config.yaml`。通过:`generated/tables/guildactivity.json` 3 行;`go/shared/generated/table/guildactivity_table.go` 存在;tip 出现 5 个新码;`tip_enum_ids.json` 只有新增。(FK 列 0 值按"无引用"跳过,`foreign_key.py:13`,无需预案。)

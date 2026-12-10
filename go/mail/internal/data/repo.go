@@ -22,17 +22,17 @@ import (
 const DatabaseName = "mmorpg_mail"
 
 var (
-	ErrInvalid    = errors.New("邮件参数无效")
-	ErrNotFound   = errors.New("邮件不存在")
-	ErrExpired    = errors.New("邮件已过期")
-	ErrBoxFull    = errors.New("收件箱已满")
-	ErrConflict   = errors.New("邮件请求冲突")
-	ErrAttachment = errors.New("邮件附件无效")
-	ErrProtected  = errors.New("邮件附件仍受保护")
-	ErrDenied     = errors.New("邮件发件方无权操作")
+	ErrInvalid    = errors.New("invalid mail argument")
+	ErrNotFound   = errors.New("mail not found")
+	ErrExpired    = errors.New("mail expired")
+	ErrBoxFull    = errors.New("mailbox is full")
+	ErrConflict   = errors.New("mail request conflict")
+	ErrAttachment = errors.New("mail attachment invalid")
+	ErrProtected  = errors.New("mail attachment is still protected")
+	ErrDenied     = errors.New("mail sender is not allowed to perform this operation")
 	// ErrRecipientDeleted:个人邮件的收件人角色已删除(本库护栏副本是墓碑,docs/design/account-deletion.md §6.2)。
 	// 是确定的拒收,发件方按终态处理(rank 的奖励直接放弃),不再重投。
-	ErrRecipientDeleted = errors.New("收件人角色已删除")
+	ErrRecipientDeleted = errors.New("mail recipient role has been deleted")
 )
 
 type NextID func(context.Context) (uint64, error)
@@ -320,7 +320,7 @@ func (r *Repo) Send(ctx context.Context, caller string, kind mailpb.MailKind, in
 			}
 			// 收据刚由本事务写下,邮件行却撞了唯一键:只可能是收据上线之前建的、没有收据的旧邮件被并发写入。整笔回滚
 			// (连同这条收据),不在这一笔里答复;发件方按故障重试,下一次 replay 读到那封旧邮件。
-			return fmt.Errorf("邮件行唯一键已被占用却没有收据: sender_kind=%d request_id=%d", in.SenderKind, in.RequestId)
+			return fmt.Errorf("mail row unique key is already taken but has no receipt: sender_kind=%d request_id=%d", in.SenderKind, in.RequestId)
 		}
 		if in.RecipientPlayerId != 0 {
 			state := uint32(mailpb.MailClaimState_MAIL_CLAIM_NONE)

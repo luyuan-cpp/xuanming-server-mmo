@@ -428,6 +428,10 @@ message CloseRoleAdmissionsRequest {
   uint64 required_owner_epoch = 5;
   uint64 required_save_seq = 6;
   common.base.ServiceCallAuth auth = 7;
+  // 要关的这一代的原件(scene 本地最后一次登记),与上面的 player/instance/revision/through 逐字段一致。
+  // SQL 里没有这一代(登记结局未知、其实没落地)时据它写一行关到这一代的登记:迟到落地的同代登记被 closed_through 挡住,
+  // scene 不用一直重发(account-role-authority.md「scene 入场登记本地原件的回收与关闭栅栏」)。不带只能关 SQL 已有的世代。
+  common.base.RoleAdmissionIdentity identity = 8;
 }
 message CloseRoleAdmissionsResponse { uint64 closed_through = 1; }
 message AckRoleTradeDrainRequest {
@@ -922,15 +926,17 @@ message GetPlayerChannelIdentityResponse {
   uint32 share_card_skin_id = 9;
 }
 
-// ── 角色永久外观同步(docs/design/character-appearance-switch.md)──
+// ── 角色永久外观同步(docs/design/character-appearance-switch.md、role-appearance-directory-projection.md)──
+// 请求只是「这名角色的外观可能变了,请对一下」的触发:data_service 写进目录的是它自己从存档读到的已提交外观,
+// appearance_id 只用于入参校验和日志。
 message UpdateRoleAppearanceRequest {
   uint64 player_id = 1;
   string appearance_id = 2;
   common.base.ServiceCallAuth auth = 3;
-  // sync_showcase_skins = true 时同步更新聊天气泡与分享卡底纹（appearance_id 可空）。
-  uint32 chat_bubble_skin_id = 4;
-  uint32 share_card_skin_id = 5;
-  bool sync_showcase_skins = 6;
+  // 4–6 曾是 chat_bubble_skin_id、share_card_skin_id、sync_showcase_skins:没有调用方,服务端也不读。
+  // 聊天气泡与分享卡底纹由 GetPlayerChannelIdentity 直接读存档资料行(ReadPlayerChatShowcaseSkins),不经目录。
+  reserved 4, 5, 6;
+  reserved "chat_bubble_skin_id", "share_card_skin_id", "sync_showcase_skins";
 }
 
 message UpdateRoleAppearanceResponse {

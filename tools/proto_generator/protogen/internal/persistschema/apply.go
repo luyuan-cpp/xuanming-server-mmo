@@ -38,11 +38,11 @@ func Apply(old Ledger, s Schema) Result {
 
 	baseline := len(old.Entries) == 0
 	if baseline && old.State != StateBootstrap {
-		r.Errors = append(r.Errors, "台账没有任何字段行,却不是 state=bootstrap:台账可能被误删或清空;从版本库恢复,不要重新建基线")
+		r.Errors = append(r.Errors, "the ledger has no field lines but is not state=bootstrap: it may have been deleted or emptied by mistake; restore it from version control instead of rebuilding the baseline")
 		return r
 	}
 	if old.State == StateBootstrap && old.MaxGen() > 1 {
-		r.Errors = append(r.Errors, fmt.Sprintf("台账是 state=bootstrap,却已有世代 %d 的字段:引导期只有世代 1,state 不能从 active 改回 bootstrap", old.MaxGen()))
+		r.Errors = append(r.Errors, fmt.Sprintf("the ledger is state=bootstrap but already has fields of generation %d: bootstrap only has generation 1, and state must not go back from active to bootstrap", old.MaxGen()))
 		return r
 	}
 	newGen := old.MaxGen() + 1
@@ -67,28 +67,28 @@ func Apply(old Ledger, s Schema) Result {
 	for _, key := range keys {
 		cur := s.Fields[key]
 		if retired[key] {
-			r.Errors = append(r.Errors, fmt.Sprintf("%s(%s)复用了已退役的字段号;上线后字段号不得复用(AGENTS §4.3),换一个新号", key, cur.Name))
+			r.Errors = append(r.Errors, fmt.Sprintf("%s (%s) reuses a retired field number; field numbers must not be reused after launch (AGENTS §4.3), use a new number", key, cur.Name))
 			continue
 		}
 		if prev, ok := recorded[key]; ok {
 			if prev.Field.Label != cur.Label || prev.Field.Type != cur.Type || prev.Field.Oneof != cur.Oneof {
-				r.Errors = append(r.Errors, fmt.Sprintf("%s(%s)的定义由「%s」改成了「%s」;持久字段不得改标签、类型或 oneof 归属(R3),"+
-					"请写 reserved 后用新字段号承载新定义", key, cur.Name, describe(prev.Field), describe(cur)))
+				r.Errors = append(r.Errors, fmt.Sprintf("%s (%s) definition changed from '%s' to '%s'; a persist field must not change its label, type or oneof membership (R3), "+
+					"write reserved and carry the new definition in a new field number", key, cur.Name, describe(prev.Field), describe(cur)))
 			}
 			if prev.Field.Name != cur.Name {
-				r.Notes = append(r.Notes, fmt.Sprintf("%s 改名 %s → %s;线格式不变,台账保留原名", key, prev.Field.Name, cur.Name))
+				r.Notes = append(r.Notes, fmt.Sprintf("%s renamed %s → %s; the wire format is unchanged, the ledger keeps the original name", key, prev.Field.Name, cur.Name))
 			}
 			// 存储分组:记下之后不得再改。玩家存储按分组拆成多行,加载时只认字段的当前分组(以防两行各有一份时
 			// 合并翻倍),所以换组后第一次载入会把旧分组那一行里的这个字段清掉,新分组那一行里还没有,
 			// 第一次存盘就把它永久写丢(审计 N1)。换存储位置就是 R4 的字段迁移,只能走 expand / contract。
 			switch {
 			case prev.Field.HasGroup && !cur.HasGroup:
-				r.Errors = append(r.Errors, fmt.Sprintf("%s(%s)的存储分组选项 OptionPersistGroup 被删掉了(台账记的是分组 %d);"+
-					"玩家表顶层字段必须标分组,标过的分组不得改(审计 N1)", key, cur.Name, prev.Field.Group))
+				r.Errors = append(r.Errors, fmt.Sprintf("%s (%s) storage group option OptionPersistGroup was removed (the ledger records group %d); "+
+					"top-level player table fields must declare a group, and a declared group must not change (audit N1)", key, cur.Name, prev.Field.Group))
 			case prev.Field.HasGroup && prev.Field.Group != cur.Group:
-				r.Errors = append(r.Errors, fmt.Sprintf("%s(%s)的存储分组由 %d 改成了 %d;换组后第一次载入会把旧分组那一行里的这个字段清掉,"+
-					"新分组那一行里还没有,第一次存盘就永久写丢(审计 N1)。换存储位置按 R4 走 expand / contract:在新分组加一个新字段,"+
-					"新旧双写一个完整版本周期后再切读方,旧字段写 reserved 退役", key, cur.Name, prev.Field.Group, cur.Group))
+				r.Errors = append(r.Errors, fmt.Sprintf("%s (%s) storage group changed from %d to %d; after the change the first load clears this field from the old group's row, "+
+					"the new group's row does not have it yet, and the first save loses it permanently (audit N1). To move storage, follow R4 expand / contract: add a new field in the new group, "+
+					"dual-write old and new for a full release cycle, then switch readers and retire the old field with reserved", key, cur.Name, prev.Field.Group, cur.Group))
 			case !prev.Field.HasGroup && cur.HasGroup:
 				groupBackfill[key] = cur.Group
 			}
@@ -96,14 +96,14 @@ func Apply(old Ledger, s Schema) Result {
 		}
 		if !baseline {
 			if s.Frozen[cur.Message] && messagesInLedger[cur.Message] {
-				r.Errors = append(r.Errors, fmt.Sprintf("%s(%s)加在冻结类型 %s 上;冻结类型由手写代码重建、不携带未知字段,旧写方会把它抹掉(R1)。"+
-					"把数据放进会被整份携带的类型(物品数据进 ItemComp,任务进度进 MissionListComp),"+
-					"或先为该类型实现运行时携带并纳入往返一致性测试再解冻", key, cur.Name, cur.Message))
+				r.Errors = append(r.Errors, fmt.Sprintf("%s (%s) is added to frozen type %s; frozen types are rebuilt by handwritten code and do not carry unknown fields, so old writers erase it (R1). "+
+					"Put the data in a type that is carried as a whole (item data in ItemComp, mission progress in MissionListComp), "+
+					"or first implement runtime carrying for this type and cover it with the round-trip consistency test, then unfreeze it", key, cur.Name, cur.Message))
 				continue
 			}
 			if cur.Oneof != "" && oneofRecorded(old.Entries, cur.Message, cur.Oneof) {
-				r.Errors = append(r.Errors, fmt.Sprintf("%s(%s)给已有的持久 oneof %s.%s 加了新成员;旧写方设置别的成员时会与携带回来的新成员冲突(R2)。"+
-					"把字段放到 oneof 之外,或走破坏性变更流程", key, cur.Name, cur.Message, cur.Oneof))
+				r.Errors = append(r.Errors, fmt.Sprintf("%s (%s) adds a new member to the existing persist oneof %s.%s; when an old writer sets another member it conflicts with the carried new member (R2). "+
+					"Put the field outside the oneof, or follow the breaking change process", key, cur.Name, cur.Message, cur.Oneof))
 				continue
 			}
 		}
@@ -121,11 +121,11 @@ func Apply(old Ledger, s Schema) Result {
 			continue
 		}
 		if !s.Reachable[e.Field.Message] {
-			r.Notes = append(r.Notes, fmt.Sprintf("%s(%s)所在类型已不再从玩家表可达,台账行保留不动", key, e.Field.Name))
+			r.Notes = append(r.Notes, fmt.Sprintf("%s (%s): its type is no longer reachable from the player tables, the ledger line is kept as is", key, e.Field.Name))
 			continue
 		}
 		if !s.isReserved(e.Field.Message, e.Field.Number) {
-			r.Errors = append(r.Errors, fmt.Sprintf("持久字段 %s(%s)被删除但没有写 reserved %d;上线后字段号不得复用,删字段必须写 reserved(AGENTS §4.3)",
+			r.Errors = append(r.Errors, fmt.Sprintf("persist field %s (%s) was deleted without reserved %d; field numbers must not be reused after launch, so deleting a field requires reserved (AGENTS §4.3)",
 				key, e.Field.Name, e.Field.Number))
 			continue
 		}
@@ -141,11 +141,11 @@ func Apply(old Ledger, s Schema) Result {
 	//     引导期还在把新字段并进世代 1。
 	// 同一根因会违反它之上的每一条封存,只报世代最低的那条。
 	if violations := SealViolations(r.Ledger.Entries, old.Seals); len(violations) > 0 {
-		r.Errors = append(r.Errors, sealViolationSummary(violations)+";台账本身已违反封存,多半是合并带进来一行同世代的字段(或台账被手改):"+
-			"丢弃本分支在台账里新增的行,在合入后的主干上重新生成(新字段拿新世代);不要改封存行")
+		r.Errors = append(r.Errors, sealViolationSummary(violations)+"; the ledger itself already violates its seals, most likely a merge brought in a field line of a sealed generation (or the ledger was edited by hand): "+
+			"discard the lines this branch added to the ledger and regenerate on the merged main branch (new fields get a new generation); do not edit the seal lines")
 	} else if violations := SealViolations(append(append([]Entry(nil), r.Ledger.Entries...), added...), old.Seals); len(violations) > 0 {
-		r.Errors = append(r.Errors, sealViolationSummary(violations)+";台账已经封存过(已发布),引导期不能再加字段:"+
-			"按 docs/ops/release-checklist.md §6.2 关闭引导期、把 state 改为 active 之后重新生成,新字段会拿到新世代")
+		r.Errors = append(r.Errors, sealViolationSummary(violations)+"; the ledger has been sealed (released), so bootstrap can no longer add fields: "+
+			"close bootstrap per docs/ops/release-checklist.md §6.2, change state to active, then regenerate; new fields will get a new generation")
 	}
 
 	if len(r.Errors) > 0 {
@@ -153,8 +153,8 @@ func Apply(old Ledger, s Schema) Result {
 	}
 	for message := range addedIn {
 		if retiredIn[message] {
-			r.Notes = append(r.Notes, fmt.Sprintf("%s 在同一次生成里既删字段又加字段:如果是字段迁移(提升为列、拆分、换存储位置),"+
-				"必须走 expand / contract(R4),不能直接搬", message))
+			r.Notes = append(r.Notes, fmt.Sprintf("%s both deletes and adds fields in the same generation run: a field migration (promote to a column, split, move storage) "+
+				"must follow expand / contract (R4), not a direct move", message))
 		}
 	}
 	sort.Strings(r.Notes)
@@ -167,7 +167,7 @@ func Apply(old Ledger, s Schema) Result {
 			keys = append(keys, key)
 		}
 		sort.Strings(keys)
-		r.Notes = append(r.Notes, fmt.Sprintf("首次记录 %d 个玩家表顶层字段的存储分组(此后不得再改):%s", len(keys), strings.Join(keys, ", ")))
+		r.Notes = append(r.Notes, fmt.Sprintf("recorded the storage group of %d top-level player table fields for the first time (must not change from now on): %s", len(keys), strings.Join(keys, ", ")))
 		r.Changed = true
 	}
 	if len(added) > 0 {
@@ -203,5 +203,5 @@ func sealViolationSummary(violations []string) string {
 	if len(violations) == 1 {
 		return violations[0]
 	}
-	return fmt.Sprintf("%s(另有 %d 条更高世代的封存记录因同一原因不成立)", violations[0], len(violations)-1)
+	return fmt.Sprintf("%s (%d more seal records of higher generations fail for the same reason)", violations[0], len(violations)-1)
 }

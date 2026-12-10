@@ -131,8 +131,11 @@ PlayerInbox:
   # 同币种旧欠款、并用后来那单覆盖到期时间,挂错之后也没有撤销路径。合并语义、撤销类型与单笔上限做完之前,
   # 把它列进来 config.Validate 拒启;GmSanctionPlayer 对它回 kPlayerInboxDisabled。
   EnqueueTypes: [PLAYER_INBOX_MSG_BATTLE_SETTLEMENT]
-  # 条目行全部永久保留(终态行是 request 的永久收据,设计 §9.1),没有清理循环。原来的 TerminalRetentionDays、
+  # 条目行全部永久保留(终态行是 request 的永久收据,设计 §9.1),不删。原来的 TerminalRetentionDays、
   # SweepIntervalSeconds 两项 2026-11-12 随空转的清理循环删除;旧配置里还留着也能启动(go-zero 忽略未知键)。
+  # 终态行终结满 TerminalPayloadRetentionDays 天后只把载荷置空(收据、内容摘要、原归属照留),0 = 不置空。
+  # 按分片分给每个副本,10 分钟一轮(docs/design/player-data-capacity-and-slimming-audit.md「收件箱终态载荷」)。
+  TerminalPayloadRetentionDays: 14
   # 提醒补发循环 30 秒一轮(设计 §6.3)。
   NotifyResendIntervalSeconds: 30
   GaugeIntervalSeconds: 60

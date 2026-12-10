@@ -60,7 +60,7 @@ func (c *BoundConsumerGroup) judgeGap(partition *boundPartition, expected, deliv
 	observeBoundRetentionLoss(group)
 	logx.Errorf("[kafka-bound] group=%s topic=%s partition=%d: RECORDS DELETED BY RETENTION BEFORE THIS GROUP PROCESSED THEM: expected offset %d, log start %d, next delivered %d (about %d record(s)); the consumer HOLDs and stops fetching instead of skipping them, see docs/ops/kafka-bound-consumer-runbook.md",
 		group, partition.topic, partition.partition, expected, start, delivered, lost)
-	c.fail(fmt.Errorf("%w: %s[%d] 应到 %d,日志起点已是 %d,取到 %d", errBoundRetentionSkipped, partition.topic, partition.partition, expected, start, delivered))
+	c.fail(fmt.Errorf("%w: %s[%d] expected offset %d, log start is already %d, fetched %d", errBoundRetentionSkipped, partition.topic, partition.partition, expected, start, delivered))
 	c.StopFetching()
 	return false
 }

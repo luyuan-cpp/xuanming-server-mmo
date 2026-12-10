@@ -24,10 +24,18 @@ import (
 
 // fakeSweeper 记下每一轮收到的分片条件;during 在 Sweep 里调用,让用例在一轮中途看指标或制造 panic。
 type fakeSweeper struct {
-	mu     sync.Mutex
-	owned  []workshard.Filter
-	during func()
-	err    error
+	mu       sync.Mutex
+	owned    []workshard.Filter
+	opsOwned []workshard.Filter // SweepTerminalAssetOps 收到的分片条件
+	during   func()
+	err      error
+}
+
+func (f *fakeSweeper) SweepTerminalAssetOps(_ context.Context, _ uint64, _ int, _ bool, owned workshard.Filter) (data.SweepStats, error) {
+	f.mu.Lock()
+	f.opsOwned = append(f.opsOwned, owned)
+	f.mu.Unlock()
+	return data.SweepStats{}, f.err
 }
 
 func (f *fakeSweeper) Sweep(_ context.Context, _ uint64, _ int, _ bool, owned workshard.Filter) (data.SweepReport, error) {
@@ -83,6 +91,29 @@ func TestSweepRoundPassesOwnedShardsByMailID(t *testing.T) {
 		})
 	}
 	assert.NotEqual(t, "mail-assetop", data.SweepWorkKind, "清理与附件重投各用各的类别键")
+}
+
+// 终态资产指令与过期邮件同一份归属(同一类别键),片按 player_id 取模(候选读的索引带着它);
+// 默认保留 30 天,与 guild / trade 的终态保留期同值,且必须在 [1, 36500] 内。
+func TestSweepRoundCleansTerminalAssetOpsOnTheSameShards(t *testing.T) {
+	metrics.Register()
+	cfg := Config{}.Defaults()
+	require.Equal(t, 30, cfg.AssetOpRetentionDays)
+	mine := map[string]bool{workshard.ShardKey(data.SweepWorkKind, 40): true, workshard.ShardKey(data.SweepWorkKind, 7): true}
+	fake := &fakeSweeper{}
+	sweepRound(context.Background(), fake, cfg, func(key string) bool { return mine[key] }, drainproof.New())
+	fake.mu.Lock()
+	ops := append([]workshard.Filter(nil), fake.opsOwned...)
+	fake.mu.Unlock()
+	require.Len(t, ops, 1, "一轮清一次终态资产指令")
+	assert.Equal(t, "MOD(o.player_id,64) IN(?,?)", ops[0].SQL())
+	assert.Equal(t, "[7 40]", fmt.Sprint(ops[0].Args()))
+
+	for _, days := range []int{-1, 36501} {
+		bad := cfg
+		bad.AssetOpRetentionDays = days
+		assert.Error(t, bad.Validate(), "AssetOpRetentionDays=%d", days)
+	}
 }
 
 // 活性时刻写在一轮正常返回之后:一轮进行中还是上一轮的值(原来 defer 在开头就求了 time.Now(),记的是开始时刻);

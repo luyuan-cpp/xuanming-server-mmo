@@ -254,7 +254,7 @@ reader 模式连续自己结束代次时退避;owner 终止而代次还在时只
 
 ## 13. Java 版
 
-Java 版(`D:\luyuan\xuanming-server-mmo`)的 match、guild、data 消费者用 KafkaConsumer:提交失败只记日志,消费循环出异常时由监督逻辑重建消费者。
+Java 版(`luyuan-java/xuanming-server-mmo`)的 match、guild、data 消费者用 KafkaConsumer:提交失败只记日志,消费循环出异常时由监督逻辑重建消费者。
 本文的机制两版各自实现,不共享代码。待做(登记在本仓 `docs/PROGRESS.md` 2026-11-12 条目,Java 仓 `PARITY.md` 按其口径登记):
 历练结果消费组的 lag 告警、历练结果的有界重试后转死信(含 handler 异常)、保留期越过已提交位点时停取并告警、维护排空收尾按组内位点核交还记录。
 

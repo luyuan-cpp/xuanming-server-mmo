@@ -43,8 +43,8 @@ import (
 
 var configFile = flag.String("f", "etc/scene_manager_service.yaml", "the config file")
 
-var showVersion = flag.Bool("version", false, "打印版本信息并退出")
-var validateTablesDir = flag.String("validate-tables", "", "仅校验配置表目录(manifest + 解析)后退出")
+var showVersion = flag.Bool("version", false, "print version and exit")
+var validateTablesDir = flag.String("validate-tables", "", "only validate the config table directory (manifest + parsing), then exit")
 
 // safePointSnowflakeLeaseWatch 是 snowflake worker id 租约丢失守望者的
 // safego 点位名(会变成 safego_panic_total 的 label,必须是常量)。

@@ -66,15 +66,16 @@ public final class ManualAdminApi {
 
     /**
      * 处置官方订单(skuId > 0, status = 7 MANUAL)。
-     * <p>交付有没有到账只有 trade 的合同知道,所以没有扣回待办的交付人工单,商城不单方面下「已交付」或「退款」的结论
-     * (旧的 CREATE_REFUND 与无扣回的 MARK_DELIVERED 已删,数据覆写审计 r2 第 5 轮):先在 trade 把合同推出人工
-     * (commercefix 的 resume / refund),再在这里 RETRY_DELIVERY,由 trade 回执定结局。
+     * <p>交付有没有到账只有 trade 的合同知道,所以商城不单方面下「已交付」或「退款」的结论
+     * (旧的 CREATE_REFUND 与 MARK_DELIVERED 已删,数据覆写审计 r2 第 5 轮及其复核):先在 trade 把合同推出人工
+     * (commercefix 的 resume / reissue / refund / close-as-is),再在这里收敛,由 trade 回执定结局。
      * action 取值:
      * - RETRY_DELIVERY: 仅限无扣回待办、交付待办 MANUAL(trade 转人工)。清除 trade 的 MANUAL 交付回执、交付待办 -> PENDING、
      *   订单 7 -> DELIVERY_PENDING(1),由 trade 按合同现状重新回执(DELIVERED 订单 2、REFUND_PENDING 建退款待办订单 5、仍在人工再回 MANUAL);
-     * - RETRY_REVERSAL: 扣回待办 MANUAL -> PENDING、清除非终局 MANUAL 回执并置订单 REVERSING(8)，由 trade 重新拉取收敛；
-     * - MARK_REVERSED: 仅限奇数修订号扣回 MANUAL，收敛为 REVERSED(9)；
-     * - MARK_DELIVERED: 仅限偶数修订号扣回 MANUAL，收敛为 DELIVERED(2)。
+     * - RETRY_REVERSAL: 扣回待办 MANUAL -> PENDING、清除非终局 MANUAL 回执并置订单 REVERSING(8)，由 trade 重新拉取收敛
+     *   (撤销被撤回的偶数修订号,trade 补发到账后回 DELIVERED);
+     * - MARK_REVERSED: 仅限奇数修订号扣回 MANUAL，收敛为 REVERSED(9)。付款被撤销是商城收到的渠道事实,
+     *   用在 trade 核销(撤销了却扣不回)、回执一直是 MANUAL 的订单上。
      */
     public record ResolveOrder(String requestId, String orderId, String action, String reason, AdminApproval approval)
         implements AdminApproval.Command {

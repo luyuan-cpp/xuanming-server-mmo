@@ -483,7 +483,7 @@ foreach ($case in @(@{ Svc = 'guild'; File = 'guild-migrate.yaml'; Env = 'MMORPG
     Test-Case "$($case.Svc) 的 Job:DSN 和主体出自同一个 schemaPermissionSecret" {
         Reset-MigrateFixture
         $text = [IO.File]::ReadAllText((Join-Path $script:GoSvcManifestsDir $case.File))
-        Assert-NotMatch -Text $text -Pattern 'domain-service-secrets' -Because '常驻账号不是 schema 主体,Job 会报「权威SQL受限主体不匹配」'
+        Assert-NotMatch -Text $text -Pattern 'domain-service-secrets' -Because '常驻账号不是 schema 主体,Job 会报「authority SQL restricted principal mismatch」'
         $rendered = Add-SchemaPermissionManifest -Content $text -Namespace audit-infra -SvcName $case.Svc
         Assert-Match -Text $rendered -Pattern ("name: $($case.Env)\s+valueFrom:\s+secretKeyRef: \{name: fixture-schema-permission, key: dsn, optional: false\}") -Because 'DSN 取 schemaPermissionSecret 的 dsn'
         Assert-NotMatch -Text $rendered -Pattern 'PLACEHOLDER_SCHEMA_PERMISSION_SECRET' -Because '占位要替换'
@@ -503,7 +503,7 @@ Test-Case 'friend 的迁移门禁与 trade 同链路：ConfigMap → Job → Dep
     Assert-True -Condition ($events -contains 'query:Job') -Because '成功必须来自 Job 查询，不能因为是新服务就直接放行'
 }
 
-# data-service(全局库 mmorpg_global)走同一条门禁:staging/prod 启动期不建表、不种号段行,而 Store.Required=true
+# data-service(全局库 mmorpg_global)走同一条门禁:staging/prod 启动期不建表,而 Store.Required=true
 # 会让没有表的实例直接拒启,所以迁移 Job 必须先 Complete。用真 manifest 跑,顺带钉住两个文件都在、占位全部可替换。
 Test-Case 'data-service 的迁移门禁:ConfigMap → Job → Deployment,且 Deployment 是多副本形态' {
     Reset-MigrateFixture
@@ -511,7 +511,7 @@ Test-Case 'data-service 的迁移门禁:ConfigMap → Job → Deployment,且 Dep
     Apply-OneGoSvc -SvcName 'data-service' -Namespace audit-zone -CurrentZoneId 1 -CurrentClusterId 0
     $events = @($script:Events)
     Assert-True -Condition ([Array]::IndexOf($events, 'apply:ConfigMap') -lt [Array]::IndexOf($events, 'apply:Job')) -Because '迁移 Job 要读取先前创建的 ConfigMap'
-    Assert-True -Condition ([Array]::IndexOf($events, 'apply:Job') -lt [Array]::IndexOf($events, 'apply:Workload')) -Because '表与号段行没就位,Store.Required 会让 data-service 拒启'
+    Assert-True -Condition ([Array]::IndexOf($events, 'apply:Job') -lt [Array]::IndexOf($events, 'apply:Workload')) -Because 'without the tables in place, Store.Required makes data-service refuse to start'
     Assert-True -Condition ($events -contains 'query:Job') -Because '放行必须来自 Job 查询结果'
     Assert-Match -Text $script:DeploymentContent -Pattern '(?m)^  replicas: 2\s*$' -Because 'data-service 不再是单副本'
     Assert-Match -Text $script:DeploymentContent -Pattern 'name: data-service-pdb' -Because 'PDB 随主 manifest 一起 apply'

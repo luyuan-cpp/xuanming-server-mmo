@@ -86,7 +86,7 @@ func SessionInterceptor(v *Verifier) grpc.UnaryServerInterceptor {
 		verified, _, err := v.AuthenticateContext(ctx, info.FullMethod)
 		sessionVerifyTotal.WithLabelValues(Reason(err)).Inc()
 		if err != nil {
-			return nil, status.Error(codes.Unauthenticated, "内部会话身份验证失败")
+			return nil, status.Error(codes.Unauthenticated, "internal session identity verification failed")
 		}
 		return next(verified, request)
 	}

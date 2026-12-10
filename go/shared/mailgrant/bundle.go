@@ -11,7 +11,7 @@ import (
 	mailpb "proto/mail"
 )
 
-var ErrInvalid = errors.New("邮件附件无效")
+var ErrInvalid = errors.New("mail attachment invalid")
 
 // Bundle 是发信与榜奖共同的唯一校验/转换；exists必须接当前权威Item表。
 func Bundle(attachments *mailpb.MailAttachments, exists func(uint32) bool) (*assetpb.AssetBundle, error) {

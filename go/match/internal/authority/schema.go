@@ -56,7 +56,7 @@ func Tables() []proto.Message {
 // match_battle_script_review 的索引同理,给审核流水的保留期清理用(PurgeExpiredBattleScriptReviews 按 (reviewed_ms, 主键) 翻页)。
 func (s *Store) CheckCandidateIndexes(ctx context.Context) error {
 	rows, err := s.DB.QueryContext(ctx, `SELECT table_name,index_name,column_name FROM information_schema.statistics
-		WHERE table_schema=DATABASE() AND table_name IN ('match_authority_ticket','match_challenge_invitation','match_direct_intent','match_formation','match_join_intent','match_ranked_battle','match_ranked_featured_build','match_ranked_rivalry','team_authority','team_invite_index','team_application_index','team_launch','team_launch_role','match_spectator','match_spectator_intent','match_battle_script_review','match_grudge_relation')
+		WHERE table_schema=DATABASE() AND table_name IN ('match_authority_ticket','match_battle_settlement_source','match_challenge_invitation','match_direct_intent','match_formation','match_join_intent','match_ranked_battle','match_ranked_featured_build','match_ranked_rivalry','team_authority','team_invite_index','team_application_index','team_launch','team_launch_role','match_spectator','match_spectator_intent','match_battle_script_review','match_grudge_relation')
 		ORDER BY table_name,index_name,seq_in_index`)
 	if err != nil {
 		return err
@@ -99,6 +99,9 @@ func (s *Store) CheckCandidateIndexes(ctx context.Context) error {
 		"team_application_index":      {"applicant_id,expires_ms,team_id"},
 		"team_launch":                 {"state,enqueued_ms,actor_id,request_high,request_low", "team_id,state,enqueued_ms,actor_id,request_high,request_low", "state,mode,config_id,target_size,enqueued_ms,actor_id,request_high,request_low", "state,mode,config_id,target_size,pool_region,enqueued_ms,actor_id,request_high,request_low"},
 		"team_launch_role":            {"player_id,state,actor_id,request_high,request_low"},
+
+		// 过户的挂起判定按玩家找在途的个人结算(RoleFencePending,2026-12-07);缺了就在冻结事务里全表扫描。
+		"match_battle_settlement_source": {"player_id,dispatch_state,battle_id"},
 	} {
 		for _, columns := range required {
 			found := false
@@ -109,7 +112,7 @@ func (s *Store) CheckCandidateIndexes(ctx context.Context) error {
 				}
 			}
 			if !found {
-				return fmt.Errorf("%s缺候选索引(%s)，先执行迁移计划再接流", table, columns)
+				return fmt.Errorf("%s is missing candidate index (%s), run the migration plan before accepting traffic", table, columns)
 			}
 		}
 	}
@@ -122,10 +125,10 @@ type schemaRunner func(context.Context, *sql.DB, schemamigrate.Options) (schemam
 func requireCurrentSchema(ctx context.Context, db *sql.DB, database string, plan schemaRunner) error {
 	report, err := plan(ctx, db, schemamigrate.Options{Database: database, Tables: Tables()})
 	if err != nil {
-		return fmt.Errorf("全球匹配权威 schema 核对失败: %w", err)
+		return fmt.Errorf("verify global match authority schema: %w", err)
 	}
 	if !report.Clean() {
-		return errors.New("全球匹配权威 schema 尚未就绪，使用迁移专用账号执行 match -f <配置> -migrate；人工项须先审阅，拒绝接流")
+		return errors.New("global match authority schema not ready, run match -f <config> -migrate with the migration account; manual items must be reviewed first, refusing traffic")
 	}
 	return nil
 }
@@ -177,7 +180,7 @@ func openAuthorityDatabase(ctx context.Context, c config.GlobalMatchConf) (*sql.
 
 func openAuthorityDatabaseWithPermission(ctx context.Context, c config.GlobalMatchConf, permission authoritysql.Permission, options ...authoritysql.OpenOption) (*sql.DB, error) {
 	if c.Host == "" || c.User == "" || c.Database != "mmorpg_match" {
-		return nil, errors.New("全球匹配数据库配置无效")
+		return nil, errors.New("global match database config invalid")
 	}
 	backend, err := authoritysql.ParseBackend(c.Backend)
 	if err != nil {

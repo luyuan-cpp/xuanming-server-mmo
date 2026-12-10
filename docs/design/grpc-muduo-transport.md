@@ -489,7 +489,7 @@ EtcdHelper(唯一出口,EtcdManager 的 keepalive 也收进来)
   节点会被摘一下再加回,与旧实现相同)。
 - **前提:etcd revision 单调递增**(etcd API 不变量)。水位、墓碑、`mod_revision` 判过时都依赖它。用 `etcdutl snapshot restore`
   恢复时必须带 `--bump-revision` / `--mark-compacted`;换成一套全新的 etcd(数据清空、revision 从 1 重计)时所有节点都要重启
-  (deploy/k8s/README 已有此要求)。压测清库用 `etcdctl del --prefix`,不会让 revision 回退。
+  (deploy/k8s/README 已有此要求)。压测清库用 `etcdctl del --prefix`,不会让 revision 回退。(2026-12-08:压测清 etcd 时保留发号器的 `/id_issuer/`、`/id_registry/`,做法见 `tools/scripts/stress_round19.ps1` 与 `docs/ops/id-issuer-runbook.md` §1;删多少键都不影响 revision 单调)
 - **每前缀已应用快照水位**(评审补):同一前缀多个 Range 同时在途、乱序到达时,比已应用快照旧的应答整条丢弃(不应用 PUT、
   不对账);watch 一律从 `max(R, 水位) + 1` 建,重建前发出的旧 Range 晚到也不会从更旧的 revision 回放。水位跨流重建保留。
   索引把「本地无记录、墓碑不早于它」的 DELETE 判为重放,不再交给发现层(否则宽限期被重置一遍)。
@@ -1206,7 +1206,7 @@ void BattleNodeImpl::RegisterMethods(muduo_grpc::MethodTable& table)
   - **2026-10-17 改为全覆盖**:不再依赖当前 proto 的方法表与 `legacyGrpcWrapperKey`。扫描旧 .cpp 里所有旧式包装函数(`<Svc>Impl::<M>(` 后允许任意空白 / 换行,紧跟 `grpc::ServerContext`)与所有旧命名段;已从 proto 删掉的方法的非空 Handle* 体、函数外的非空无名段同样拒绝;报错按段计数,格式「文件:方法:段名」。共享 `codeParser` 修了查找键劫持的根因(守护段内部不做查找键匹配,段外只认顶格签名行,孤立的开始标记回放不吞代码);`.h` 里的非空无名段也 fail-closed。下面几条是首版描述,保留作历史。
   - 旧的无名投递前段,用 `legacyGrpcWrapperKey(m) = Svc+"Impl::"+M+"(grpc::ServerContext"` 读取(即原来的 `GenerateGrpcWrapperNameWrapper` 改名,只用于检测)。读到的段如果以命名标记开头,说明串到了下一个段,按「不存在」处理。
   - 「空」的判定:去掉标记行后不剩任何非空白字符。注释也算非空。
-  - 只要有非空的旧段,就返回 error,列出 `文件:方法:旧段名`,并提示「按 grpc-muduo-transport.md §15.8.4 手工迁到 grpc.<M>.guard」。**宁可拒绝生成,也不吞代码**。
+  - 只要有非空的旧段,就返回 error,列出 `文件:方法:旧段名`,并提示「migrate them by hand to grpc.<M>.guard per docs/design/grpc-muduo-transport.md §15.8.4」(2026-12-08 起报错文案为英文,原为同义中文提示)。**宁可拒绝生成,也不吞代码**。
 - **调用时机**:`GetGrpcServiceHandlerHeadFromFileStr` 在渲染头文件之前,先对同名 .cpp(把 `GrpcHandlerH` 后缀换成 `GrpcHandlerCpp`)跑这项检查,出错就返回 error。`handler.go` 据此 Fatal,两份文件都不写。`GetGrpcServiceHandlerCppStr` 里同样检查,出错 panic。
 - `handlers.go`、`grpc_handler_target.go`、`proto_gen*.yaml` 都不改。
 
@@ -1692,7 +1692,7 @@ FinalizeShutdownInLoop(阶段 0)
    - **(2026-10-17 核对补)第四种形状**:某个 `Handle*` 自己没有守护段、结束括号又带注释(如 `}  // ...`,不是函数体结束行)时,解析停在它的函数体里,
      其后 `<M>()` 里的 `grpc.<M>.guard` 被当成这个 `Handle*` 的体取走(缺 FirstCode 时 guard 也可能被当成 FirstCode),既不记 Problem 也过得了扫描器,
      生成物会出现 guard 错位、重名。`validateGrpcHandlerCppSections` 末尾新增 `refuseNamedSectionsTakenAsUnnamed`:FirstCode 或任一 Handle* 体以命名开始标记起头即拒绝,
-     列出「文件:FirstCode|Handle<M> 体:段名」;用例补进 `grpc_code_section_consistency_test.go`。核对用只读推演跑遍工作区 23 个生成式 handler 文件:零误报,
+     列出「文件:FirstCode|Handle<M> body:段名」;用例补进 `grpc_code_section_consistency_test.go`。核对用只读推演跑遍工作区 23 个生成式 handler 文件:零误报,
      FirstCode 与 41 个方法段与 HEAD 逐字节一致;gRPC 预检约 3.4 万、handler 约 4 万个随机变体静默丢段为 0。已知且接受的保守拒绝:段内夹带结束标记文本、
      函数体内守护段外手写的顶格 `};`(均 fail-closed,不丢代码)。
 

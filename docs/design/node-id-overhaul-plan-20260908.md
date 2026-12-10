@@ -2,6 +2,7 @@
 
 > 状态:设计稿,等拍板后按 Phase 0 → 5 落码。本文只描述"改成什么样、为什么、怎么验",不含代码。
 > 前置结论见对话记录:**etcd 这一步没选错**,坏在拿到号之后的复用策略、依赖强度、耦合与位预算。
+> **2026-12-08 注**:本文的号段表方案(`id_segment` 表、迁移种行、`AllowAutoSeed` 补种行、「恢复全局库前核对 max_id」)2026-10-30 已由发号器取代并删除,现状见 [snowflake-id-allocation.md](./snowflake-id-allocation.md) 和[发号器运维手册](../ops/id-issuer-runbook.md)。本文保留为当时的记录,冲突时以它们为准。
 
 ---
 
@@ -110,6 +111,9 @@ T3   A 解冻,继续发号;它的 last_time_ 和 B 的 now 是同一秒 → 同 
 5. **snapshot 消费者最后**,且以 `source=1` 落库,同时 `resolveSnapshot` / `GetLatestSnapshotBefore` / `GetSnapshotPlayerIDsByZone` 先过滤 `source=0`,直到回滚路径学会读 C++ proto blob(把两个 blob 展开成与 `SavePlayerData` 相同的 Redis 字段图)。不这么做会把今天能用的 GM 回滚弄坏。
    - 列契约:`source=1` 行的 `snapshot_type` 存 C++ 的 `SnapshotTrigger` 原值,`data` 存收到的 `PlayerSnapshotEntry` 序列化字节;`source=0` 行保持 data_service 自己的 `SnapshotType` 与 JSON 字段图。统一两套枚举是后续 proto 改动。
    - `snapshot_guid` 是普通 INDEX 不是 UNIQUE(proto2mysql 做不出可空唯一列,GM 行的 0 会互撞),去重靠单实例消费者的 check-then-insert。
+   - (2026-12-07 更正,数据覆写审计 r2 第 5 轮)上一条已被取代:data_service 迁移追加非 proto 的可空生成列 `snapshot_guid_nz`(guid 为 0 时是 NULL)
+     与唯一键 `uk_snapshot_guid_nz`(`go/data_service/internal/store/schema.go` 的 `nullableUniqueKeys`),去重由库上的唯一约束兜住,
+     消费者可以多副本并行;先查后插只剩 MySQL 唯一键缺失时的退路,TiDB 上迁移与建池直接拒绝(`snapshot_store.go` 的 `InsertSnapshotIfGuidAbsent`)。
 
 不做:让 go/db 的 `KeyOrderedKafkaConsumer` 消费(它绑死 `DBTask` 信封、按 zone 写库,形状不对);把 snapshot_id 改成主键(`rollback_audit_log.snapshot_id_used` 引用的是 AUTO_INCREMENT id,改了就篡改历史审计)。
 
@@ -301,7 +305,7 @@ SELECT max_id, step FROM id_segment WHERE biz_tag = ?;
 4. **动态 step(Leaf 口径)。** 客户端记录每段消耗时长:不到 15 分钟用完则下次 step 翻倍,超过 30 分钟则减半,上下限各钉一个(item 默认 [1000, 1,000,000],初值 20,000)。每天重启一次时浪费 ≤ 2×step,2^55 在 10 万台每天重启下仍可撑两万年以上;此项只为把浪费压到最小,不是正确性需求。
 5. **不做的**:优雅关服把没用完的尾巴还给数据库(会破坏"每段必比上一段大"这条让客户端能整段拒收服务端错误的不变量);本地 json 缓存改 Redis(Redis 是另一个协调器,崩了数据就没了;缓存的唯一意义是 etcd 不通时还能起,只能靠本机磁盘);Go 侧缓存改为**故障期才写**(etcd 水位写失败时才把本进程高水位落盘,稳态零写盘)。
 6. **号段客户端不持久化游标**:一段在 `AllocateIdSegment` 提交时就已被数据库判定为用掉,进程崩溃只产生空洞不产生重号,这正是号段优于 snowflake 之处。
-7. **`id_segment` 行被重置/从备份恢复是 ID 安全事件**:生产环境不自动补种行(`AllowAutoSeed` 仅 dev),行必须由迁移显式创建;运维手册记录"恢复全局库前须先核对 max_id ≥ 消费表最大号"。
+7. **`id_segment` 行被重置/从备份恢复是 ID 安全事件**:生产环境不自动补种行(`AllowAutoSeed` 仅 dev),行必须由迁移显式创建;运维手册记录"恢复全局库前须先核对 max_id ≥ 消费表最大号"。〔2026-12-08 更正:作废,见文首注。现在对应的规矩是:预留记录缺失时生产拒绝发号,由人按发号器手册 §4 恢复〕
 8. **合服与账号角色列表的缺口(已确认未修,待拍板)**:`AccountSimplePlayer.zone_id` 是建角快照,`RemapHomeZoneForMerge` 只改 data_service 映射不改账号 blob;登录取角色列表时应经 `BatchGetPlayerHomeZone` 解析当前归属,并在 EnterGame/SceneManager 校验 `home_zone == 当前区`。player_id 全局唯一,合服不改号,不搬主数据。
 
 ## 8. 需要你拍板的点

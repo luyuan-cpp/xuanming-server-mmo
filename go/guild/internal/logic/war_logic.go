@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -137,6 +138,8 @@ type warBattleSummary struct {
 	GoldLeyline       bool     `json:"gl"`
 	RivalryBonus      bool     `json:"rb"`
 	FeudBonus         bool     `json:"fb,omitempty"`
+	// NoBaseReward:这一局没拿基础奖励的参战者(逃跑,或负 / 平没过防挂机门槛),结算页给他本人显示 0。
+	NoBaseReward []uint64 `json:"nr,omitempty"`
 }
 
 func buildSilverItemBundle(silver uint64, items ...*assetpb.ItemGrant) ([]byte, error) {
@@ -191,8 +194,8 @@ func (l *GuildLogic) resolvePlayerScene(ctx context.Context, zoneID uint32, play
 	if l.war.ControlRedis == nil || targetZone == 0 {
 		return online, 0, 0, sceneID
 	}
-	// 对照分线目录确定精确地图配置号与线号（覆盖 1 天墉城 + 三座灵脉野外图 2/3/5）。
-	for _, confID := range []uint32{1, 2, 3, 5} {
+	// 对照分线目录确定精确地图配置号与线号（覆盖 1 天墉城 + 三座灵脉野外图 2/3/4）。
+	for _, confID := range []uint32{1, 2, 3, 4} {
 		dirKey := fmt.Sprintf("world_channel_directory:%s:%d", redisslot.ZoneControlTag(redisslot.ControlFamilySceneControl, targetZone), confID)
 		dirRaw, dirErr := l.war.ControlRedis.Get(ctx, dirKey).Bytes()
 		if dirErr != nil || len(dirRaw) == 0 {
@@ -594,8 +597,8 @@ func (l *GuildLogic) GetGuildWarOverview(ctx context.Context, _ *pb.GetGuildWarO
 		if tgid == 0 || tgid == guildID {
 			continue
 		}
-		jc, js := war.StreakBountyJackpot(sl.GetStreakCount(), sl.GetStreakDistinctCount())
-		if jc == 0 && js == 0 {
+		jackpot := war.StreakBountyJackpot(sl.GetStreakCount(), sl.GetStreakDistinctCount())
+		if jackpot.Contribution == 0 && jackpot.Silver == 0 {
 			continue
 		}
 		bid := l.readBattleLockID(ctx, sl.GetPlayerId())
@@ -605,8 +608,8 @@ func (l *GuildLogic) GetGuildWarOverview(ctx context.Context, _ *pb.GetGuildWarO
 			GuildId:           tgid,
 			GuildName:         lookupGuildName(tgid),
 			Streak:            sl.GetStreakCount(),
-			BonusContribution: jc,
-			BonusSilver:       js,
+			BonusContribution: jackpot.Contribution,
+			BonusSilver:       jackpot.Silver,
 			InBattle:          bid != 0,
 			BattleId:          bid,
 		})
@@ -762,13 +765,9 @@ func (l *GuildLogic) GetGuildWarOverview(ctx context.Context, _ *pb.GetGuildWarO
 	}
 
 	// 宿敌约战战书实时状态（含到期自动收官播报）与最近一场战报碑。
-	var activeFeudView *pb.GuildWarFeudView
 	activeFeudRec, justFinishedFeud, _ := l.war.Repo.GetActiveOrPendingFeud(ctx, guildID, nowMs)
 	if justFinishedFeud != nil {
 		l.broadcastFeudAlert(ctx, pb.GuildWarAlertKind_GUILD_WAR_ALERT_KIND_FEUD_ENDED, justFinishedFeud)
-	}
-	if activeFeudRec != nil {
-		activeFeudView = toFeudView(activeFeudRec)
 	}
 	lastFeudSummary := ""
 	if lastFin, _ := l.war.Repo.GetLastFinishedFeud(ctx, guildID); lastFin != nil {
@@ -781,11 +780,12 @@ func (l *GuildLogic) GetGuildWarOverview(ctx context.Context, _ *pb.GetGuildWarO
 			nextFeudAt = cand
 		}
 	}
+	activeFeudView, nextFeudAt := feudPanelOf(activeFeudRec, nowMs, nextFeudAt)
 
 	return &pb.GetGuildWarOverviewResponse{
-		ServerTimeMs:       nowMs,
-		WeekKey:            weekKey,
-		GoldLeylineId:      goldID,
+		ServerTimeMs:        nowMs,
+		WeekKey:             weekKey,
+		GoldLeylineId:       goldID,
 		GoldLeylineEndsAtMs: goldEndsAt,
 		MyStance: &pb.GuildWarStanceView{
 			PeaceMode:             myState.GetPeaceMode() != 0,
@@ -948,7 +948,7 @@ func (l *GuildLogic) RegisterGuildWarGarrison(ctx context.Context, req *pb.Regis
 		})
 	}
 	return &pb.RegisterGuildWarGarrisonResponse{
-		GarrisonSlots:  outSlots,
+		GarrisonSlots:   outSlots,
 		NextRefreshAtMs: nextRefresh,
 	}, nil
 }
@@ -1254,14 +1254,14 @@ func (l *GuildLogic) StartGuildWarBattle(ctx context.Context, req *pb.StartGuild
 			InitiatorPlayerId: playerID,
 			LaunchRequestId:   reqID,
 			GuildWar: &battlepb.GuildWarBattleContext{
-				WarBattleKind:   uint32(warKind),
-				LeylineId:       leylineID,
-				BountyId:        bountyID,
-				AttackerGuildId: guildID,
-				DefenderGuildId: defenderGuildID,
-				ZoneId:          zoneID,
+				WarBattleKind:    uint32(warKind),
+				LeylineId:        leylineID,
+				BountyId:         bountyID,
+				AttackerGuildId:  guildID,
+				DefenderGuildId:  defenderGuildID,
+				ZoneId:           zoneID,
 				GoldLeylineBonus: isGold,
-				RivalryBonus:    isRival,
+				RivalryBonus:     isRival,
 			},
 		},
 	}
@@ -1610,7 +1610,7 @@ func (l *GuildLogic) PostGuildWarBounty(ctx context.Context, req *pb.PostGuildWa
 			RewardSilver:       rec.GetEscrowSilver(),
 			PublicBoard:        rec.GetPublicBoard() != 0,
 			Status:             bountyStatus,
-			CounterKillsToTear: war.DefaultBountyCounterKillTear,
+			CounterKillsToTear: war.CounterKillTearOf(rule), // 与结算、总览同一口径:配表改了撕单数,发单回包也跟着变
 			ExpiresAtMs:        rec.GetExpiresAtMs(),
 		},
 	}, nil
@@ -1730,18 +1730,14 @@ func (l *GuildLogic) GetGuildWarBattleResult(ctx context.Context, req *pb.GetGui
 	}
 	var sum warBattleSummary
 	_ = json.Unmarshal(rec.GetSummaryPayload(), &sum)
-	isAttacker := rec.GetAttackerGuildId() == guildID
-	for _, id := range sum.DefenderIDs {
-		if id == playerID {
-			isAttacker = false
-			break
-		}
+	view := viewWarBattleResult(rec, &sum, playerID, guildID)
+	// 「当前连胜」是查看者此刻本周的连胜(个人态),不是这一局刚结束时的值。
+	state, err := l.war.Repo.GetPlayerWarState(ctx, playerID, rec.GetZoneId(), l.warWeekKey(l.warNow()))
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "get war player state: %v", err)
 	}
-	contrib, silver, funds, merit := rec.GetAttackerContribution(), rec.GetAttackerSilver(), rec.GetAttackerFunds(), rec.GetAttackerMerit()
-	if !isAttacker {
-		contrib, silver, funds, merit = rec.GetDefenderContribution(), rec.GetDefenderSilver(), rec.GetDefenderFunds(), rec.GetDefenderMerit()
-	}
-	lostToEnemy := (isAttacker && rec.GetOutcome() == 2) || (!isAttacker && rec.GetOutcome() == 1)
+	isAttacker := view.OnAttackerSide
+	lostToEnemy := (view.OnAttackerSide && rec.GetOutcome() == 2) || (view.OnDefenderSide && rec.GetOutcome() == 1)
 	var candidateID uint64
 	var candidateName string
 	if lostToEnemy {
@@ -1763,13 +1759,14 @@ func (l *GuildLogic) GetGuildWarBattleResult(ctx context.Context, req *pb.GetGui
 		WarBattleKind:             pb.GuildWarBattleKind(rec.GetWarBattleKind()),
 		Outcome:                   rec.GetOutcome(),
 		Rounds:                    rec.GetTotalRounds(),
-		ContributionGain:          contrib,
-		SilverGain:                silver,
-		GuildFundsGain:            funds,
-		MeritGain:                 merit,
-		BountyJackpotContribution: rec.GetJackpotContribution(),
-		BountyJackpotSilver:       rec.GetJackpotSilver(),
-		BountyOutcomeTag:          rec.GetBountyOutcomeTag(),
+		ContributionGain:          view.Contribution,
+		SilverGain:                view.Silver,
+		GuildFundsGain:            view.GuildFunds,
+		MeritGain:                 view.Merit,
+		StreakAfter:               state.GetStreakCount(),
+		BountyJackpotContribution: view.JackpotContribution,
+		BountyJackpotSilver:       view.JackpotSilver,
+		BountyOutcomeTag:          view.OutcomeTag,
 		DiminishPercent:           rec.GetDiminishPercent(),
 		LeylineId:                 rec.GetLeylineId(),
 		BannerHpBefore:            rec.GetBannerHpBefore(),
@@ -1782,6 +1779,55 @@ func (l *GuildLogic) GetGuildWarBattleResult(ctx context.Context, req *pb.GetGui
 		RivalryBonus:              sum.RivalryBonus,
 		FeudBonus:                 sum.FeudBonus,
 	}, nil
+}
+
+// warResultView 是一名查看者眼中的一局帮战:他算哪一方、这一局他本人拿到什么。
+type warResultView struct {
+	OnAttackerSide, OnDefenderSide bool
+	// 本人实得合计:基础奖励 + 额外奖励。帮会资金是他那一方的帮这一局入账的合计(基础份、胜方首人的额外奖励、追杀令奖励)。
+	Contribution, Silver, GuildFunds, Merit uint64
+	// 额外奖励横幅:只给胜方首人(连胜终结、破旗首功与追杀令的领赏人都是他),数额是他这一局全部额外奖励的合计。
+	JackpotContribution, JackpotSilver uint64
+	OutcomeTag                         uint32
+}
+
+// viewWarBattleResult 按对局记录给出 viewerID 的结算页数据。参战者按名单定一方;没参战的按所在帮定一方,只看得到本帮资金。
+// 基础奖励只给参战且拿到了的人(不在 NoBaseReward 里);额外奖励只给胜方首人。
+func viewWarBattleResult(rec *pb.GuildWarBattleRecord, sum *warBattleSummary, viewerID, viewerGuildID uint64) warResultView {
+	var v warResultView
+	switch {
+	case slices.Contains(sum.AttackerIDs, viewerID):
+		v.OnAttackerSide = true
+	case slices.Contains(sum.DefenderIDs, viewerID):
+		v.OnDefenderSide = true
+	case viewerGuildID != 0 && viewerGuildID == rec.GetAttackerGuildId():
+		v.OnAttackerSide = true
+	case viewerGuildID != 0 && viewerGuildID == rec.GetDefenderGuildId():
+		v.OnDefenderSide = true
+	default:
+		return v
+	}
+	sideIDs, sideWon := sum.AttackerIDs, rec.GetOutcome() == 1
+	base := war.SideReward{Contribution: rec.GetAttackerContribution(), Silver: rec.GetAttackerSilver(), Merit: rec.GetAttackerMerit()}
+	v.GuildFunds = rec.GetAttackerFunds()
+	if v.OnDefenderSide {
+		sideIDs, sideWon = sum.DefenderIDs, rec.GetOutcome() == 2
+		base = war.SideReward{Contribution: rec.GetDefenderContribution(), Silver: rec.GetDefenderSilver(), Merit: rec.GetDefenderMerit()}
+		v.GuildFunds = rec.GetDefenderFunds()
+	}
+	if !slices.Contains(sideIDs, viewerID) {
+		return v
+	}
+	if !slices.Contains(sum.NoBaseReward, viewerID) {
+		v.Contribution, v.Silver, v.Merit = base.Contribution, base.Silver, base.Merit
+	}
+	if sideWon && sideIDs[0] == viewerID {
+		v.JackpotContribution, v.JackpotSilver, v.OutcomeTag = rec.GetJackpotContribution(), rec.GetJackpotSilver(), rec.GetBountyOutcomeTag()
+		v.Contribution += rec.GetJackpotContribution()
+		v.Silver += rec.GetJackpotSilver()
+		v.Merit += rec.GetJackpotMerit()
+	}
+	return v
 }
 
 // ── 10. InspectFieldWarTargets（野外三图点选任意异帮玩家） ────────────────────
@@ -1877,6 +1923,18 @@ func toFeudView(rec *pb.GuildWarFeudRecord) *pb.GuildWarFeudView {
 		EndsAtMs:         rec.GetEndsAtMs(),
 		WinnerGuildId:    rec.GetWinnerGuildId(),
 	}
+}
+
+// feudPanelOf 定帮战面板的约战条与发战书冷却。到点后、结算宽限内的约战还没收官:不再展示为进行中(新开的局不算约战),
+// 但收官前两帮都发不了新战书(IssueFeud 认的是库里没结束的约战),所以发战书按钮冷却到收官时刻,免得点了才被拒。
+func feudPanelOf(rec *pb.GuildWarFeudRecord, nowMs, nextIssueAtMs uint64) (*pb.GuildWarFeudView, uint64) {
+	if rec == nil {
+		return nil, nextIssueAtMs
+	}
+	if endsAt := rec.GetEndsAtMs(); endsAt > 0 && nowMs >= endsAt {
+		return nil, max(nextIssueAtMs, war.FeudSettleAtMs(endsAt))
+	}
+	return toFeudView(rec), nextIssueAtMs
 }
 
 func (l *GuildLogic) guildMemberIDs(ctx context.Context, guildID uint64) []uint64 {
@@ -2046,6 +2104,15 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 	if battleID == 0 || gw.GetAttackerGuildId() == 0 {
 		return nil
 	}
+	switch ev.GetOutcome() {
+	case battlepb.EBattleOutcome_BATTLE_OUTCOME_SIDE_A_WIN, battlepb.EBattleOutcome_BATTLE_OUTCOME_SIDE_B_WIN,
+		battlepb.EBattleOutcome_BATTLE_OUTCOME_DRAW:
+	default:
+		// 只结算三种终局。作废(VOID,「全员没有任何效果」)与进行中按约定到不了 match-results(Match 只发布 COMPLETE),
+		// 万一到了也不能当平局发奖、记交锋与约战比分;重投也不会变,不回错误。
+		logx.WithContext(ctx).Errorf("[GuildWar] battle %d skipped: outcome %s is not a win, loss or draw", battleID, ev.GetOutcome())
+		return nil
+	}
 	if existing, err := l.war.Repo.GetWarBattle(ctx, battleID); err != nil {
 		return err
 	} else if existing != nil {
@@ -2073,33 +2140,74 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 	attackerWon := ev.GetOutcome() == battlepb.EBattleOutcome_BATTLE_OUTCOME_SIDE_A_WIN
 	defenderWon := ev.GetOutcome() == battlepb.EBattleOutcome_BATTLE_OUTCOME_SIDE_B_WIN
 	isDraw := !attackerWon && !defenderWon
+	warKind := pb.GuildWarBattleKind(gw.GetWarBattleKind())
+	isSiege := warKind == pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_GARRISON_SIEGE
+	// 每人能不能拿基础奖励看 war.EarnsBaseReward:逃跑的不拿,负 / 平要过防挂机门槛(原件是战斗服终局前冻结的个人结算)。
+	fled := make(map[uint64]bool, len(ev.GetFledPlayerIds()))
+	for _, pid := range ev.GetFledPlayerIds() {
+		fled[pid] = true
+	}
+	settlementOf := make(map[uint64]*battlepb.BattleSettlementData, len(ev.GetSettlements()))
+	for _, s := range ev.GetSettlements() {
+		settlementOf[s.GetPlayerId()] = s
+	}
 
-	// 检查两帮是否正处于 2 小时宿敌约战窗口内（前 3 场免递减 + 收益 +25% + 计入比分）。
-	activeFeud, _ := l.war.Repo.GetActiveFeudBetween(ctx, gw.GetAttackerGuildId(), gw.GetDefenderGuildId(), nowMs)
+	// 检查两帮是否正处于 2 小时宿敌约战窗口内（前 3 场免递减 + 收益 +25% + 计入比分）。读不到就不结算:按非约战局发是少发,
+	// 比分也漏记。结算事务第 9b 步锁住约战行复核仍在进行并计入比分。
+	activeFeud, fErr := l.war.Repo.GetActiveFeudBetween(ctx, gw.GetAttackerGuildId(), gw.GetDefenderGuildId(), nowMs)
+	if fErr != nil {
+		return fErr
+	}
 	feudActive := activeFeud != nil
 
-	// 30 分钟内同对手递减计数（基于最近帮战记录）。
+	var firstAtk, firstDef uint64
+	if len(attackerIDs) > 0 {
+		firstAtk = attackerIDs[0]
+	}
+	if len(defenderIDs) > 0 {
+		firstDef = defenderIDs[0]
+	}
+	// 两方首人此刻的个人态,先于下面的近期对局读:终结连胜悬赏与递减都按它们算,结算事务第 6 步锁住复核(data.PlayerStateBasis),
+	// 期间有另一局涉及他们的结算先提交就整笔重算。
+	firstStates := make(map[uint64]*pb.GuildWarPlayerStateRecord, 2)
+	var stateBases []data.PlayerStateBasis
+	for _, pid := range []uint64{firstAtk, firstDef} {
+		if pid == 0 {
+			continue
+		}
+		st, sErr := l.war.Repo.GetPlayerWarState(ctx, pid, gw.GetZoneId(), weekKey)
+		if sErr != nil {
+			return sErr
+		}
+		firstStates[pid] = st
+		stateBases = append(stateBases, data.PlayerStateBasisOf(pid, st))
+	}
+
+	// 30 分钟内的收益递减:真人局按两方首人交手的场数(两帮之间两个方向的对局都看),守旗阵按攻方首人打同一座守旗阵的场数。
+	// 读不到记录就不结算,交给重投 —— 按 100% 发等于把防刷闸门在故障时打开。
 	diminishPct := uint32(100)
 	repeatOpp := false
-	if len(attackerIDs) > 0 && len(defenderIDs) > 0 {
-		recentCount := uint32(0)
-		winMs := uint64(war.DefaultDiminishWindowSec) * 1000
-		if rule != nil && rule.GetDiminishWindowSec() > 0 {
-			winMs = uint64(rule.GetDiminishWindowSec()) * 1000
+	winMs := uint64(war.DefaultDiminishWindowSec) * 1000
+	if rule != nil && rule.GetDiminishWindowSec() > 0 {
+		winMs = uint64(rule.GetDiminishWindowSec()) * 1000
+	}
+	var sinceMs uint64
+	if nowMs > winMs {
+		sinceMs = nowMs - winMs
+	}
+	switch {
+	case isSiege && firstAtk != 0:
+		sieges, sErr := l.war.Repo.ListRecentSiegesOnGarrison(ctx, gw.GetAttackerGuildId(), gw.GetDefenderGuildId(), gw.GetLeylineId(), sinceMs)
+		if sErr != nil {
+			return sErr
 		}
-		if logs, lErr := l.war.Repo.ListRecentBattles(ctx, gw.GetAttackerGuildId(), 20); lErr == nil {
-			for _, lb := range logs {
-				if nowMs > lb.GetFinishedAtMs()+winMs {
-					continue
-				}
-				var s warBattleSummary
-				if json.Unmarshal(lb.GetSummaryPayload(), &s) == nil &&
-					((containsU64(s.AttackerIDs, attackerIDs[0]) && containsU64(s.DefenderIDs, defenderIDs[0])) ||
-						(containsU64(s.AttackerIDs, defenderIDs[0]) && containsU64(s.DefenderIDs, attackerIDs[0]))) {
-					recentCount++
-				}
-			}
+		diminishPct = war.SiegeDiminishPercent(countBattlesWithAttacker(sieges, firstAtk))
+	case firstAtk != 0 && firstDef != 0:
+		recent, lErr := l.war.Repo.ListRecentBattlesBetweenGuilds(ctx, gw.GetAttackerGuildId(), gw.GetDefenderGuildId(), sinceMs)
+		if lErr != nil {
+			return lErr
 		}
+		recentCount := countBattlesBetween(recent, firstAtk, firstDef)
 		diminishPct = war.DiminishPercentWithFeud(recentCount, feudActive)
 		repeatOpp = recentCount > 0
 	}
@@ -2115,11 +2223,9 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 		}
 	}
 
-	warKind := pb.GuildWarBattleKind(gw.GetWarBattleKind())
 	atkReward := war.ComputeSideReward(war.BattleRewardInput{
 		BattleKind:      warKind,
 		Won:             attackerWon,
-		Draw:            isDraw,
 		DiminishPercent: diminishPct,
 		IsGoldLeyline:   gw.GetGoldLeylineBonus(),
 		IsRivalGuild:    gw.GetRivalryBonus(),
@@ -2131,7 +2237,6 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 	defReward := war.ComputeSideReward(war.BattleRewardInput{
 		BattleKind:      warKind,
 		Won:             defenderWon,
-		Draw:            isDraw,
 		DiminishPercent: diminishPct,
 		IsGoldLeyline:   gw.GetGoldLeylineBonus(),
 		IsRivalGuild:    gw.GetRivalryBonus(),
@@ -2141,23 +2246,17 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 		Rule:            rule,
 	})
 
-	// 连胜终结赏金检查（输方连胜 >= 3 且击败 >= 2 不同对手时发给赢方首人），同时记录败者连胜供捷报播报。
-	var jackpotContrib, jackpotSilver uint64
-	var outcomeTag uint32
+	// 终结敌方连胜悬赏:输方首人连胜 >= 3 且连胜期内击败过 >= 2 名不同对手才有(守旗阵没有真人守方,不会触发)。
+	// 同时记下被终结的连胜数供捷报播报。
+	var streakBonus war.BonusReward
 	var endedLoserStreak uint32
-	if !isDraw && len(attackerIDs) > 0 && len(defenderIDs) > 0 {
-		loserID := defenderIDs[0]
+	if !isDraw && firstAtk != 0 && firstDef != 0 {
+		loser := firstStates[firstDef]
 		if defenderWon {
-			loserID = attackerIDs[0]
+			loser = firstStates[firstAtk]
 		}
-		if loserState, sErr := l.war.Repo.GetPlayerWarState(ctx, loserID, gw.GetZoneId(), weekKey); sErr == nil && loserState != nil {
-			endedLoserStreak = loserState.GetStreakCount()
-			jc, js := war.StreakBountyJackpot(loserState.GetStreakCount(), loserState.GetStreakDistinctCount())
-			if jc > 0 || js > 0 {
-				jackpotContrib, jackpotSilver = jc, js
-				outcomeTag = 1 // 终结连胜
-			}
-		}
+		endedLoserStreak = loser.GetStreakCount()
+		streakBonus = war.StreakBountyJackpot(loser.GetStreakCount(), loser.GetStreakDistinctCount())
 	}
 
 	// 灵脉旗势变化与每帮限占 1 座判定。事务外读快照照旧,算出的 BannerDelta 自带这份快照,结算事务在行锁内逐项比对(r2-gw#3)。
@@ -2172,75 +2271,115 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 		}
 		cur, ownsOther := war.FindLeylineBasis(leylines, gw.GetLeylineId(), gw.GetAttackerGuildId())
 		if cur != nil && cur.GetOwnerGuildId() == gw.GetDefenderGuildId() {
+			// 开战之后攻方帮可能已解散:解散的帮占不了灵脉。读 MySQL 帮会行,结算事务第 1 步锁住同一行复核。
+			attackerExists, gErr := l.war.Repo.GuildRowExists(ctx, gw.GetAttackerGuildId())
+			if gErr != nil {
+				return gErr
+			}
 			d := war.ApplyBannerImpact(
 				rule, nowMs,
 				cur.GetOwnerGuildId(), cur.GetBannerHp(), cur.GetShieldUntilMs(),
-				gw.GetAttackerGuildId(), ownsOther,
-				attackerWon, warKind != pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_GARRISON_SIEGE,
+				gw.GetAttackerGuildId(), ownsOther, !attackerExists,
+				attackerWon, !isSiege,
 				gw.GetGoldLeylineBonus(),
 			)
 			bannerDelta = &d
-			if d.BrokeBanner {
-				outcomeTag = 5 // 破旗首功
-				jackpotSilver += d.BreakBonusSilver
-			}
 		}
 	}
 
-	// 构造参战人员入账列表。
+	// 胜方首人这一局的额外奖励:终结连胜悬赏与破旗首功(破旗只会是攻方赢),同局两项相加。他中途逃跑就都不发:首功得是本人打下来的。
+	// 追杀成功 / 反杀追兵的额外奖励由结算事务按锁内复核过的追杀令去向另加(data.SettleWarBattle 第 7 步),领赏人同样是胜方首人。
+	var winnerFirst uint64
+	switch {
+	case attackerWon:
+		winnerFirst = firstAtk
+	case defenderWon:
+		winnerFirst = firstDef
+	}
+	var winnerBonus war.BonusReward
+	var outcomeTag uint32
+	if winnerFirst != 0 && !fled[winnerFirst] {
+		if streakBonus != (war.BonusReward{}) {
+			winnerBonus, outcomeTag = streakBonus, war.BountyTagStreakEnded
+		}
+		if bannerDelta != nil && bannerDelta.BreakBonus != (war.BonusReward{}) {
+			winnerBonus, outcomeTag = winnerBonus.Plus(bannerDelta.BreakBonus), war.BountyTagBannerBreak
+		}
+	} else {
+		streakBonus = war.BonusReward{} // 没人领(胜方首人逃跑):连胜捷报也不报悬赏
+	}
+
+	// 构造参战人员入账列表:基础奖励每人按 war.EarnsBaseReward 判(逃跑的不拿,负 / 平要过防挂机门槛),胜方首人另加 winnerBonus。
+	// 帮会周战功 = 这一方每人实得战功之和;帮会资金的基础份是一方一份,这一方有人拿到基础奖励才入账。
 	credits := make([]data.PlayerSettlementCredit, 0, len(attackerIDs)+len(defenderIDs))
-	appendSide := func(ids []uint64, gid uint64, teamIdx uint32, won bool, r war.SideReward, oppID uint64) error {
+	var noBaseReward []uint64
+	appendSide := func(ids []uint64, gid uint64, teamIdx uint32, won bool, r war.SideReward, bonus war.BonusReward, oppID uint64) (sideMerit uint64, sideEarned bool, err error) {
 		for idx, pid := range ids {
-			silver := r.Silver
-			contrib := r.Contribution
-			if won && idx == 0 {
-				contrib += jackpotContrib
-				silver += jackpotSilver
+			var contrib, silver, merit uint64
+			if war.EarnsBaseReward(won, fled[pid], settlementOf[pid]) {
+				contrib, silver, merit = r.Contribution, r.Silver, r.Merit
+				sideEarned = true
+			} else {
+				noBaseReward = append(noBaseReward, pid)
 			}
+			if idx == 0 {
+				contrib += bonus.Contribution
+				silver += bonus.Silver
+				merit += bonus.Merit
+			}
+			sideMerit += merit
 			var opID uint64
 			var bundleBytes []byte
 			if silver > 0 && l.war.OpIDs != nil {
-				var err error
 				opID, err = l.war.OpIDs.Mint(ctx)
 				if err != nil {
-					return err
+					return 0, false, err
 				}
 				bundleBytes, err = buildSilverItemBundle(silver)
 				if err != nil {
-					return err
+					return 0, false, err
 				}
 			}
 			credits = append(credits, data.PlayerSettlementCredit{
-				PlayerID:         pid,
-				GuildID:          gid,
-				TeamIndex:        teamIdx,
-				Won:              won,
-				Draw:             isDraw,
-				ContributionGain: contrib,
-				SilverGain:       silver,
-				MeritGain:        r.Merit,
-				OpID:             opID,
-				CreditBundle:     bundleBytes,
-				TxType:           rollbackpb.TransactionType_TX_GUILD_WAR_REWARD,
-				OpKind:           pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_WAR_REWARD,
-				OpponentID:       oppID,
-				RepeatOpponent:   repeatOpp,
+				PlayerID:           pid,
+				GuildID:            gid,
+				TeamIndex:          teamIdx,
+				Won:                won && !fled[pid], // 逃跑不算赢:不叠连胜
+				Draw:               isDraw,
+				ContributionGain:   contrib,
+				SilverGain:         silver,
+				MeritGain:          merit,
+				OpID:               opID,
+				CreditBundle:       bundleBytes,
+				TxType:             rollbackpb.TransactionType_TX_GUILD_WAR_REWARD,
+				OpKind:             pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_WAR_REWARD,
+				OpponentID:         oppID,
+				RepeatOpponent:     repeatOpp,
+				ExcludedFromStreak: isSiege,
 			})
 		}
-		return nil
+		return sideMerit, sideEarned, nil
 	}
-	var firstDef, firstAtk uint64
-	if len(defenderIDs) > 0 {
-		firstDef = defenderIDs[0]
+	var atkBonus, defBonus war.BonusReward
+	if attackerWon {
+		atkBonus = winnerBonus
+	} else if defenderWon {
+		defBonus = winnerBonus
 	}
-	if len(attackerIDs) > 0 {
-		firstAtk = attackerIDs[0]
-	}
-	if err := appendSide(attackerIDs, gw.GetAttackerGuildId(), 0, attackerWon, atkReward, firstDef); err != nil {
+	atkMerit, atkEarned, err := appendSide(attackerIDs, gw.GetAttackerGuildId(), 0, attackerWon, atkReward, atkBonus, firstDef)
+	if err != nil {
 		return err
 	}
-	if err := appendSide(defenderIDs, gw.GetDefenderGuildId(), 1, defenderWon, defReward, firstAtk); err != nil {
+	defMerit, defEarned, err := appendSide(defenderIDs, gw.GetDefenderGuildId(), 1, defenderWon, defReward, defBonus, firstAtk)
+	if err != nil {
 		return err
+	}
+	atkFunds, defFunds := atkBonus.GuildFunds, defBonus.GuildFunds
+	if atkEarned {
+		atkFunds += atkReward.GuildFunds
+	}
+	if defEarned {
+		defFunds += defReward.GuildFunds
 	}
 
 	// 构造大事记快照。
@@ -2251,6 +2390,7 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 		GoldLeyline:  gw.GetGoldLeylineBonus(),
 		RivalryBonus: gw.GetRivalryBonus(),
 		FeudBonus:    feudActive,
+		NoBaseReward: noBaseReward,
 	}
 	if g, _ := l.repo.GetGuild(ctx, gw.GetAttackerGuildId()); g != nil {
 		sum.AttackerGuildName = g.Name
@@ -2279,15 +2419,11 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 	sumBytes, _ := json.Marshal(sum)
 
 	var hpBefore, hpAfter, shielded uint32
-	var atkFunds = atkReward.GuildFunds
 	if bannerDelta != nil {
 		hpBefore = bannerDelta.HPBefore
 		hpAfter = bannerDelta.HPAfter
 		if nowMs < bannerDelta.ShieldUntilAfter && !bannerDelta.BrokeBanner {
 			shielded = 1
-		}
-		if bannerDelta.BrokeBanner {
-			atkFunds += bannerDelta.BreakBonusFunds
 		}
 	}
 
@@ -2328,8 +2464,9 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 		BannerHpAfter:        hpAfter,
 		BannerShielded:       shielded,
 		BountyOutcomeTag:     outcomeTag,
-		JackpotContribution:  jackpotContrib,
-		JackpotSilver:        jackpotSilver,
+		JackpotContribution:  winnerBonus.Contribution,
+		JackpotSilver:        winnerBonus.Silver,
+		JackpotMerit:         winnerBonus.Merit,
 		DiminishPercent:      diminishPct,
 		AttackerContribution: atkReward.Contribution,
 		AttackerSilver:       atkReward.Silver,
@@ -2337,7 +2474,7 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 		AttackerMerit:        atkReward.Merit,
 		DefenderContribution: defReward.Contribution,
 		DefenderSilver:       defReward.Silver,
-		DefenderFunds:        defReward.GuildFunds,
+		DefenderFunds:        defFunds,
 		DefenderMerit:        defReward.Merit,
 		SummaryPayload:       sumBytes,
 		FinishedAtMs:         nowMs,
@@ -2353,10 +2490,12 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 		BountyProtectSec:   bountyProtect,
 		DailyPayoutLimit:   dailyPayLimit,
 		AttackerGuildFunds: atkFunds,
-		DefenderGuildFunds: defReward.GuildFunds,
-		AttackerMeritAdd:   atkReward.Merit * uint64(len(attackerIDs)),
-		DefenderMeritAdd:   defReward.Merit * uint64(len(defenderIDs)),
+		DefenderGuildFunds: defFunds,
+		AttackerMeritAdd:   atkMerit,
+		DefenderMeritAdd:   defMerit,
 		BannerDelta:        bannerDelta,
+		StateBases:         stateBases,
+		FeudID:             activeFeud.GetFeudId(),
 		PlayerCredits:      credits,
 		LeaseUntilMs:       nowMs + uint64(l.war.Lease.Milliseconds()),
 		LeaseToken:         battleID,
@@ -2384,8 +2523,8 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 				HunterGuildID:   gw.GetAttackerGuildId(),
 				HunterID:        firstAtk,
 				TargetID:        firstDef,
-				HunterWon:       attackerWon,
-				TargetWon:       defenderWon,
+				HunterWon:       attackerWon && !fled[firstAtk], // 追杀与反杀都得是本人打下来的
+				TargetWon:       defenderWon && !fled[firstDef],
 				CounterKillTear: counterTear,
 				NowMs:           nowMs,
 			}
@@ -2433,21 +2572,15 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 			contributed = append(contributed, c.PlayerID)
 		}
 	}
+	if res := settleOut.BountyResolution; res.Bonus.Contribution > 0 && !slices.Contains(contributed, res.RewardRecipientID) {
+		contributed = append(contributed, res.RewardRecipientID) // 追杀 / 反杀奖励的帮贡是事务里另加的
+	}
 	l.bumpSync(contributed, scenepb.SyncDomain_SYNC_DOMAIN_GUILD)
 
 	// 当场投一次战后奖励与追杀令转账。不走 syncDeliverWarOp:这里消费的是 Kafka 对局结果,没有哪个玩家拿着回包,
 	// 不能打同步投递标记 —— 打了,当场到账的那几笔就不推 DELIVERY_DONE,收款人的银两显示一直是旧数(2026-12-05 之前如此)。
 	for _, op := range settleOut.CreatedOps {
 		l.deliverWarOpNow(ctx, op, settleIn.LeaseToken)
-	}
-
-	// 计入 2 小时宿敌约战比分（到点自动收官并向两帮播报战果）。
-	if feudActive {
-		if updatedFeud, justFinished, fErr := l.war.Repo.RecordFeudBattle(ctx, activeFeud.GetFeudId(),
-			gw.GetAttackerGuildId(), gw.GetDefenderGuildId(), attackerWon, defenderWon,
-			atkReward.Merit*uint64(len(attackerIDs)), defReward.Merit*uint64(len(defenderIDs)), nowMs); fErr == nil && justFinished {
-			l.broadcastFeudAlert(ctx, pb.GuildWarAlertKind_GUILD_WAR_ALERT_KIND_FEUD_ENDED, updatedFeud)
-		}
 	}
 
 	// 达成 5/8 连胜或终结 >=5 连胜时推送非阻断战区/双帮连胜捷报（含 battle_id 供回味与悬赏追踪）。
@@ -2464,7 +2597,7 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 		}
 		if war.ShouldBroadcastStreakAlert(newStreak, endedLoserStreak) {
 			streakVal := newStreak
-			if endedLoserStreak >= war.StreakBroadcastMin && jackpotSilver > 0 {
+			if endedLoserStreak >= war.StreakBroadcastMin && streakBonus.Silver > 0 {
 				streakVal = endedLoserStreak
 			}
 			alertRecips := append(l.guildMemberIDs(ctx, gw.GetAttackerGuildId()), l.guildMemberIDs(ctx, gw.GetDefenderGuildId())...)
@@ -2475,10 +2608,22 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 				ActorName:         allNames[winnerID],
 				TargetName:        allNames[loserID],
 				BattleId:          battleID,
-				RewardSilver:      jackpotSilver,
+				RewardSilver:      streakBonus.Silver,
 				StreakCount:       streakVal,
 			}, alertRecips)
 		}
+	}
+
+	// 灵脉易主与追杀令播报(结案 / 反杀):判据只取这一次提交的结果 —— 灵脉看锁内复核过、已写回的 bannerDelta,
+	// 追杀令看第 7 步写回的去向。对局幂等闸门(guild_war_battle 主键)保证同一局只提交一次:Kafka 重投在上面「已结算」处返回,
+	// 到不了这里,不会重复播报。
+	if alert, guildIDs := leylineOwnerChangeAlert(bannerDelta, gw.GetLeylineId(), battleID, gw.GetAttackerGuildId(),
+		sum.AttackerGuildName, sum.DefenderGuildName); alert != nil {
+		l.notifyWarAlertToGuilds(ctx, alert, guildIDs...)
+	}
+	if alert, guildIDs := bountyOutcomeAlert(settleOut.BountyResolution, counterTear, settleOut.BountyIssuerGuildID, gw, battleID,
+		sum.AttackerGuildName, sum.DefenderGuildName, allNames[firstAtk], allNames[firstDef]); alert != nil {
+		l.notifyWarAlertToGuilds(ctx, alert, guildIDs...)
 	}
 
 	// 推帮会变动刷新信号给涉及参战人。按攻守两方各推一条、各填自己的帮会:客户端只认本帮的 WAR_UPDATED,
@@ -2487,6 +2632,82 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 	l.notify(ctx, pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_UPDATED, gw.GetDefenderGuildId(), 0, 0, defenderIDs)
 
 	return nil
+}
+
+// ── 灵脉易主与追杀令播报(docs/planning/guild-play-v2-implementation-plan.md 末节) ──────────────────
+
+// leylineOwnerChangeAlert 给出本局提交让灵脉换了主人时的播报与收件帮(攻方帮、原占领帮;0 = 原来无主,收件时跳过),
+// 没换主人返回 nil。d 是 SettleWarBattle 锁内复核过、已写回的那份 BannerDelta,本局不动旗势时为 nil。
+//   - 攻方占领(原属别帮或无主):LEYLINE_CAPTURED;
+//   - 攻方已占着别座(破旗不兼并)或攻方帮开战之后已解散,灵脉回归无主:LEYLINE_RETURNED_UNOWNED。
+//
+// 守方帮名只在原来有主时填:无主灵脉的守方是灵脉守卫,不是帮。
+func leylineOwnerChangeAlert(d *war.BannerDelta, leylineID uint32, battleID, attackerGuildID uint64,
+	attackerGuildName, defenderGuildName string) (*pb.GuildWarAlertS2C, []uint64) {
+	if d == nil || d.OwnerAfter == d.OwnerBefore {
+		return nil, nil
+	}
+	kind := pb.GuildWarAlertKind_GUILD_WAR_ALERT_KIND_LEYLINE_RETURNED_UNOWNED
+	if d.CapturedByWinner {
+		kind = pb.GuildWarAlertKind_GUILD_WAR_ALERT_KIND_LEYLINE_CAPTURED
+	}
+	meta, _ := war.LeylineByID(leylineID)
+	alert := &pb.GuildWarAlertS2C{
+		Kind:              kind,
+		LeylineId:         leylineID,
+		SceneConfigId:     meta.SceneConfigID,
+		AttackerGuildName: attackerGuildName,
+		BattleId:          battleID,
+	}
+	if d.OwnerBefore != 0 {
+		alert.DefenderGuildName = defenderGuildName
+	}
+	return alert, []uint64{attackerGuildID, d.OwnerBefore}
+}
+
+// bountyOutcomeAlert 给出本局提交改了追杀令时的播报与收件帮,不播返回 nil。res 是 SettleWarBattle 第 7 步写回的去向:
+//   - 追杀成功销单(COMPLETED)或目标反杀够数撕单(TORN_BY_TARGET):BOUNTY_RESOLVED,结局写在 bounty_status;
+//   - 目标反杀一名追兵、还没到撕单数(仍 ACTIVE,反杀数 +1):BOUNTY_COUNTER_KILL,带累计反杀数与撕单数(counterKillTear,
+//     与本局 ResolveBounty 用的是同一个值);
+//   - 没挂钩、同一名追兵再被反杀(反杀数不加)、领赏人收不了而整笔不转移(零值):不播。
+//
+// 收件帮:发单帮与本局攻守两帮(追兵所在帮、目标所在帮),挂在本帮追杀榜的单追兵帮就是发单帮。追杀局的攻方首人是追兵、
+// 守方首人是目标(war.BountyFacts),所以 actor_name 是追兵、target_name 是目标,两种种类口径相同。
+func bountyOutcomeAlert(res war.BountyResolution, counterKillTear uint32, issuerGuildID uint64, gw *battlepb.GuildWarBattleContext,
+	battleID uint64, hunterGuildName, targetGuildName, hunterName, targetName string) (*pb.GuildWarAlertS2C, []uint64) {
+	alert := &pb.GuildWarAlertS2C{
+		BountyId:          gw.GetBountyId(),
+		BattleId:          battleID,
+		AttackerGuildName: hunterGuildName,
+		DefenderGuildName: targetGuildName,
+		ActorName:         hunterName,
+		TargetName:        targetName,
+	}
+	switch status := pb.GuildWarBountyStatus(res.Status); {
+	case status == pb.GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_COMPLETED,
+		status == pb.GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_TORN_BY_TARGET:
+		alert.Kind = pb.GuildWarAlertKind_GUILD_WAR_ALERT_KIND_BOUNTY_RESOLVED
+		alert.BountyStatus = status
+		alert.RewardSilver = res.RewardSilver
+	case res.OutcomeTag == war.BountyTagCounterKill:
+		alert.Kind = pb.GuildWarAlertKind_GUILD_WAR_ALERT_KIND_BOUNTY_COUNTER_KILL
+		alert.CounterKills = res.CounterKills
+		alert.CounterKillTear = counterKillTear
+	default:
+		return nil, nil
+	}
+	return alert, []uint64{issuerGuildID, gw.GetAttackerGuildId(), gw.GetDefenderGuildId()}
+}
+
+// notifyWarAlertToGuilds 把一条帮战播报推给几个帮此刻的全体成员:帮号去重、0 跳过;成员去重与离线不推由推送收口处理。
+func (l *GuildLogic) notifyWarAlertToGuilds(ctx context.Context, alert *pb.GuildWarAlertS2C, guildIDs ...uint64) {
+	var recipients []uint64
+	for i, gid := range guildIDs {
+		if !slices.Contains(guildIDs[:i], gid) {
+			recipients = append(recipients, l.guildMemberIDs(ctx, gid)...)
+		}
+	}
+	l.notifyWarAlert(ctx, alert, recipients)
 }
 
 // ── 追杀令到期收尾(r2-gw#2) ────────────────────────────────────────────────
@@ -2731,11 +2952,28 @@ func fieldTargetBounty(b *pb.GuildWarBountyRecord, zoneID uint32, viewerGuildID,
 	return b.GetBountyId(), b.GetEscrowSilver(), pb.GuildWarBountyTier(b.GetTier())
 }
 
-func containsU64(slice []uint64, target uint64) bool {
-	for _, v := range slice {
-		if v == target {
-			return true
+// countBattlesBetween 数 battles 里 a、b 分处两方交过手的场数(谁攻谁守都算)。
+func countBattlesBetween(battles []*pb.GuildWarBattleRecord, a, b uint64) uint32 {
+	var n uint32
+	for _, rec := range battles {
+		var s warBattleSummary
+		if json.Unmarshal(rec.GetSummaryPayload(), &s) == nil &&
+			((slices.Contains(s.AttackerIDs, a) && slices.Contains(s.DefenderIDs, b)) ||
+				(slices.Contains(s.AttackerIDs, b) && slices.Contains(s.DefenderIDs, a))) {
+			n++
 		}
 	}
-	return false
+	return n
+}
+
+// countBattlesWithAttacker 数 battles 里攻方名单含 playerID 的场数。
+func countBattlesWithAttacker(battles []*pb.GuildWarBattleRecord, playerID uint64) uint32 {
+	var n uint32
+	for _, b := range battles {
+		var s warBattleSummary
+		if json.Unmarshal(b.GetSummaryPayload(), &s) == nil && slices.Contains(s.AttackerIDs, playerID) {
+			n++
+		}
+	}
+	return n
 }

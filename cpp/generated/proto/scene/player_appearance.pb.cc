@@ -2588,11 +2588,11 @@ constexpr CityCelebrationView::ParseTableT_ CityCelebrationView::InternalGenerat
     {
       PROTOBUF_FIELD_OFFSET(CityCelebrationView, _impl_._has_bits_),
       0, // no _extensions_
-      9, 120,  // max_field_number, fast_idx_mask
+      13, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294966784,  // skipmap
+      4294959104,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      9,  // num_field_entries
+      13,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -2639,10 +2639,22 @@ constexpr CityCelebrationView::ParseTableT_ CityCelebrationView::InternalGenerat
       {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(CityCelebrationView, _impl_.claimed_by_me_), 8>(),
        {72, 8, 0,
         PROTOBUF_FIELD_OFFSET(CityCelebrationView, _impl_.claimed_by_me_)}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 blessing_template_id = 10;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CityCelebrationView, _impl_.blessing_template_id_), 9>(),
+       {80, 9, 0,
+        PROTOBUF_FIELD_OFFSET(CityCelebrationView, _impl_.blessing_template_id_)}},
+      // uint32 celebration_kind = 11;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CityCelebrationView, _impl_.celebration_kind_), 10>(),
+       {88, 10, 0,
+        PROTOBUF_FIELD_OFFSET(CityCelebrationView, _impl_.celebration_kind_)}},
+      // uint32 cheer_count = 12;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CityCelebrationView, _impl_.cheer_count_), 11>(),
+       {96, 11, 0,
+        PROTOBUF_FIELD_OFFSET(CityCelebrationView, _impl_.cheer_count_)}},
+      // uint32 fortune_points_awarded = 13;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CityCelebrationView, _impl_.fortune_points_awarded_), 12>(),
+       {104, 12, 0,
+        PROTOBUF_FIELD_OFFSET(CityCelebrationView, _impl_.fortune_points_awarded_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
@@ -2666,6 +2678,14 @@ constexpr CityCelebrationView::ParseTableT_ CityCelebrationView::InternalGenerat
       {PROTOBUF_FIELD_OFFSET(CityCelebrationView, _impl_.scene_config_id_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool claimed_by_me = 9;
       {PROTOBUF_FIELD_OFFSET(CityCelebrationView, _impl_.claimed_by_me_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      // uint32 blessing_template_id = 10;
+      {PROTOBUF_FIELD_OFFSET(CityCelebrationView, _impl_.blessing_template_id_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 celebration_kind = 11;
+      {PROTOBUF_FIELD_OFFSET(CityCelebrationView, _impl_.celebration_kind_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 cheer_count = 12;
+      {PROTOBUF_FIELD_OFFSET(CityCelebrationView, _impl_.cheer_count_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 fortune_points_awarded = 13;
+      {PROTOBUF_FIELD_OFFSET(CityCelebrationView, _impl_.fortune_points_awarded_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
@@ -2691,7 +2711,11 @@ inline constexpr CityCelebrationView::Impl_::Impl_(
         started_at_sec_{::uint64_t{0u}},
         expires_at_sec_{::uint64_t{0u}},
         scene_config_id_{0u},
-        claimed_by_me_{false} {}
+        claimed_by_me_{false},
+        blessing_template_id_{0u},
+        celebration_kind_{0u},
+        cheer_count_{0u},
+        fortune_points_awarded_{0u} {}
 
 template <typename>
 constexpr CityCelebrationView::CityCelebrationView(::_pbi::ConstantInitialized,
@@ -3259,11 +3283,11 @@ constexpr CastCityCelebrationRequest::ParseTableT_ CastCityCelebrationRequest::I
     {
       PROTOBUF_FIELD_OFFSET(CastCityCelebrationRequest, _impl_._has_bits_),
       0, // no _extensions_
-      2, 8,  // max_field_number, fast_idx_mask
+      3, 24,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967292,  // skipmap
+      4294967288,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      2,  // num_field_entries
+      3,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -3273,14 +3297,19 @@ constexpr CastCityCelebrationRequest::ParseTableT_ CastCityCelebrationRequest::I
       ::_pbi::TcParser::GetTable<::CastCityCelebrationRequest>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      // uint32 item_config_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CastCityCelebrationRequest, _impl_.item_config_id_), 1>(),
-       {16, 1, 0,
-        PROTOBUF_FIELD_OFFSET(CastCityCelebrationRequest, _impl_.item_config_id_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint64 client_request_id = 1;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CastCityCelebrationRequest, _impl_.client_request_id_), 0>(),
        {8, 0, 0,
         PROTOBUF_FIELD_OFFSET(CastCityCelebrationRequest, _impl_.client_request_id_)}},
+      // uint32 item_config_id = 2;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CastCityCelebrationRequest, _impl_.item_config_id_), 1>(),
+       {16, 1, 0,
+        PROTOBUF_FIELD_OFFSET(CastCityCelebrationRequest, _impl_.item_config_id_)}},
+      // uint32 blessing_template_id = 3;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CastCityCelebrationRequest, _impl_.blessing_template_id_), 2>(),
+       {24, 2, 0,
+        PROTOBUF_FIELD_OFFSET(CastCityCelebrationRequest, _impl_.blessing_template_id_)}},
     }}, {{
       65535, 65535
     }}, {{
@@ -3288,6 +3317,8 @@ constexpr CastCityCelebrationRequest::ParseTableT_ CastCityCelebrationRequest::I
       {PROTOBUF_FIELD_OFFSET(CastCityCelebrationRequest, _impl_.client_request_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 item_config_id = 2;
       {PROTOBUF_FIELD_OFFSET(CastCityCelebrationRequest, _impl_.item_config_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 blessing_template_id = 3;
+      {PROTOBUF_FIELD_OFFSET(CastCityCelebrationRequest, _impl_.blessing_template_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
@@ -3301,7 +3332,8 @@ inline constexpr CastCityCelebrationRequest::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
         client_request_id_{::uint64_t{0u}},
-        item_config_id_{0u} {}
+        item_config_id_{0u},
+        blessing_template_id_{0u} {}
 
 template <typename>
 constexpr CastCityCelebrationRequest::CastCityCelebrationRequest(::_pbi::ConstantInitialized,
@@ -4067,12 +4099,12 @@ constexpr PlayerAppearanceInfo::ParseTableT_ PlayerAppearanceInfo::InternalGener
     {
       PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_._has_bits_),
       0, // no _extensions_
-      32, 248,  // max_field_number, fast_idx_mask
+      35, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
       0,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      32,  // num_field_entries
-      8,  // num_aux_entries
+      35,  // num_field_entries
+      9,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
       nullptr,  // post_loop_handler
@@ -4198,9 +4230,11 @@ constexpr PlayerAppearanceInfo::ParseTableT_ PlayerAppearanceInfo::InternalGener
         PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.celebration_bind_gold_weekly_cap_)}},
       // uint32 cosmetic_gift_sent_this_week = 31;
       {::_pbi::TcParser::FastV32S2,
-       {504, 28, 0,
+       {504, 31, 0,
         PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.cosmetic_gift_sent_this_week_)}},
     }}, {{
+      33, 0, 1,
+      65528, 32,
       65535, 65535
     }}, {{
       // string permanent_appearance_id = 1;
@@ -4244,7 +4278,7 @@ constexpr PlayerAppearanceInfo::ParseTableT_ PlayerAppearanceInfo::InternalGener
       // repeated .SkillVfxCosmeticEntry skill_vfx_cosmetics = 20;
       {PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.skill_vfx_cosmetics_), _Internal::kHasBitsOffset + 4, 4, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // map<uint32, uint32> equipped_skill_vfx = 21;
-      {PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.equipped_skill_vfx_), _Internal::kHasBitsOffset + 30, 6, (0 | ::_fl::kFcRepeated | ::_fl::kMap)},
+      {PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.equipped_skill_vfx_), _Internal::kHasBitsOffset + 32, 7, (0 | ::_fl::kFcRepeated | ::_fl::kMap)},
       // uint32 light_card_trial_quota = 22;
       {PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.light_card_trial_quota_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 light_card_trial_used = 23;
@@ -4258,15 +4292,21 @@ constexpr PlayerAppearanceInfo::ParseTableT_ PlayerAppearanceInfo::InternalGener
       // repeated .ShowcaseCosmeticEntry showcase_cosmetics = 27;
       {PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.showcase_cosmetics_), _Internal::kHasBitsOffset + 5, 5, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // map<uint32, uint32> equipped_showcase_cosmetics = 28;
-      {PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.equipped_showcase_cosmetics_), _Internal::kHasBitsOffset + 31, 7, (0 | ::_fl::kFcRepeated | ::_fl::kMap)},
+      {PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.equipped_showcase_cosmetics_), _Internal::kHasBitsOffset + 33, 8, (0 | ::_fl::kFcRepeated | ::_fl::kMap)},
       // uint32 celebration_bind_gold_claimed = 29;
       {PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.celebration_bind_gold_claimed_), _Internal::kHasBitsOffset + 26, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 celebration_bind_gold_weekly_cap = 30;
       {PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.celebration_bind_gold_weekly_cap_), _Internal::kHasBitsOffset + 27, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 cosmetic_gift_sent_this_week = 31;
-      {PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.cosmetic_gift_sent_this_week_), _Internal::kHasBitsOffset + 28, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.cosmetic_gift_sent_this_week_), _Internal::kHasBitsOffset + 31, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 cosmetic_gift_weekly_limit = 32;
       {PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.cosmetic_gift_weekly_limit_), _Internal::kHasBitsOffset + 29, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint64 celebration_fortune_points = 33;
+      {PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.celebration_fortune_points_), _Internal::kHasBitsOffset + 28, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint32 celebration_cheer_received = 34;
+      {PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.celebration_cheer_received_), _Internal::kHasBitsOffset + 30, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // repeated .CityCelebrationView active_city_celebrations = 35;
+      {PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.active_city_celebrations_), _Internal::kHasBitsOffset + 34, 6, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -4298,6 +4338,11 @@ constexpr PlayerAppearanceInfo::ParseTableT_ PlayerAppearanceInfo::InternalGener
         {::_pbi::TcParser::GetTable<::ShowcaseCosmeticEntry>()},
         #else
         {::_pbi::FieldAuxMessageGlobals(), &::ShowcaseCosmeticEntry_globals_},
+        #endif
+        #ifndef PROTOBUF_MESSAGE_GLOBALS
+        {::_pbi::TcParser::GetTable<::CityCelebrationView>()},
+        #else
+        {::_pbi::FieldAuxMessageGlobals(), &::CityCelebrationView_globals_},
         #endif
         {::_pbi::TcParser::GetMapAuxInfo(
             0, 0, 13, 13, 0)},
@@ -4387,8 +4432,10 @@ inline constexpr PlayerAppearanceInfo::Impl_::Impl_(
         bind_diamond_balance_{::uint64_t{0u}},
         celebration_bind_gold_claimed_{0u},
         celebration_bind_gold_weekly_cap_{0u},
-        cosmetic_gift_sent_this_week_{0u},
+        celebration_fortune_points_{::uint64_t{0u}},
         cosmetic_gift_weekly_limit_{0u},
+        celebration_cheer_received_{0u},
+        cosmetic_gift_sent_this_week_{0u},
         equipped_skill_vfx_ { visibility, ::_pbi::InternalMetadataOffset::Build<
             ::PlayerAppearanceInfo,
             PROTOBUF_FIELD_OFFSET(::PlayerAppearanceInfo, _impl_.equipped_skill_vfx_)>()
@@ -4397,6 +4444,11 @@ inline constexpr PlayerAppearanceInfo::Impl_::Impl_(
         equipped_showcase_cosmetics_ { visibility, ::_pbi::InternalMetadataOffset::Build<
             ::PlayerAppearanceInfo,
             PROTOBUF_FIELD_OFFSET(::PlayerAppearanceInfo, _impl_.equipped_showcase_cosmetics_)>()
+         }
+        ,
+        active_city_celebrations_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::PlayerAppearanceInfo,
+            PROTOBUF_FIELD_OFFSET(::PlayerAppearanceInfo, _impl_.active_city_celebrations_)>()
          }
      {}
 
@@ -4504,11 +4556,11 @@ constexpr ClaimCityCelebrationGiftResponse::ParseTableT_ ClaimCityCelebrationGif
     {
       PROTOBUF_FIELD_OFFSET(ClaimCityCelebrationGiftResponse, _impl_._has_bits_),
       0, // no _extensions_
-      6, 56,  // max_field_number, fast_idx_mask
+      9, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967232,  // skipmap
+      4294966784,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      6,  // num_field_entries
+      9,  // num_field_entries
       1,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -4543,6 +4595,23 @@ constexpr ClaimCityCelebrationGiftResponse::ParseTableT_ ClaimCityCelebrationGif
       {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(ClaimCityCelebrationGiftResponse, _impl_.replayed_), 5>(),
        {48, 5, 0,
         PROTOBUF_FIELD_OFFSET(ClaimCityCelebrationGiftResponse, _impl_.replayed_)}},
+      // uint32 visual_buff_id = 7;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ClaimCityCelebrationGiftResponse, _impl_.visual_buff_id_), 7>(),
+       {56, 7, 0,
+        PROTOBUF_FIELD_OFFSET(ClaimCityCelebrationGiftResponse, _impl_.visual_buff_id_)}},
+      // uint64 visual_buff_expires_at_sec = 8;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(ClaimCityCelebrationGiftResponse, _impl_.visual_buff_expires_at_sec_), 6>(),
+       {64, 6, 0,
+        PROTOBUF_FIELD_OFFSET(ClaimCityCelebrationGiftResponse, _impl_.visual_buff_expires_at_sec_)}},
+      // uint32 cheer_count = 9;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ClaimCityCelebrationGiftResponse, _impl_.cheer_count_), 8>(),
+       {72, 8, 0,
+        PROTOBUF_FIELD_OFFSET(ClaimCityCelebrationGiftResponse, _impl_.cheer_count_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
@@ -4559,6 +4628,12 @@ constexpr ClaimCityCelebrationGiftResponse::ParseTableT_ ClaimCityCelebrationGif
       {PROTOBUF_FIELD_OFFSET(ClaimCityCelebrationGiftResponse, _impl_.weekly_cap_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool replayed = 6;
       {PROTOBUF_FIELD_OFFSET(ClaimCityCelebrationGiftResponse, _impl_.replayed_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      // uint32 visual_buff_id = 7;
+      {PROTOBUF_FIELD_OFFSET(ClaimCityCelebrationGiftResponse, _impl_.visual_buff_id_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint64 visual_buff_expires_at_sec = 8;
+      {PROTOBUF_FIELD_OFFSET(ClaimCityCelebrationGiftResponse, _impl_.visual_buff_expires_at_sec_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint32 cheer_count = 9;
+      {PROTOBUF_FIELD_OFFSET(ClaimCityCelebrationGiftResponse, _impl_.cheer_count_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -4582,7 +4657,10 @@ inline constexpr ClaimCityCelebrationGiftResponse::Impl_::Impl_(
         granted_bind_gold_{0u},
         weekly_claimed_total_{0u},
         weekly_cap_{0u},
-        replayed_{false} {}
+        replayed_{false},
+        visual_buff_expires_at_sec_{::uint64_t{0u}},
+        visual_buff_id_{0u},
+        cheer_count_{0u} {}
 
 template <typename>
 constexpr ClaimCityCelebrationGiftResponse::ClaimCityCelebrationGiftResponse(::_pbi::ConstantInitialized,
@@ -4688,11 +4766,11 @@ constexpr CityCelebrationNotify::ParseTableT_ CityCelebrationNotify::InternalGen
     {
       PROTOBUF_FIELD_OFFSET(CityCelebrationNotify, _impl_._has_bits_),
       0, // no _extensions_
-      2, 8,  // max_field_number, fast_idx_mask
+      3, 24,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967292,  // skipmap
+      4294967288,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      2,  // num_field_entries
+      3,  // num_field_entries
       1,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -4702,21 +4780,28 @@ constexpr CityCelebrationNotify::ParseTableT_ CityCelebrationNotify::InternalGen
       ::_pbi::TcParser::GetTable<::CityCelebrationNotify>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      // uint32 active_count_in_scene = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CityCelebrationNotify, _impl_.active_count_in_scene_), 1>(),
-       {16, 1, 0,
-        PROTOBUF_FIELD_OFFSET(CityCelebrationNotify, _impl_.active_count_in_scene_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // .CityCelebrationView celebration = 1;
       {::_pbi::TcParser::FastMtS1,
-       {10, 0, 0,
+       {10, 1, 0,
         PROTOBUF_FIELD_OFFSET(CityCelebrationNotify, _impl_.celebration_)}},
+      // uint32 active_count_in_scene = 2;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CityCelebrationNotify, _impl_.active_count_in_scene_), 2>(),
+       {16, 2, 0,
+        PROTOBUF_FIELD_OFFSET(CityCelebrationNotify, _impl_.active_count_in_scene_)}},
+      // string latest_cheerer_name = 3;
+      {::_pbi::TcParser::FastUS1,
+       {26, 0, 0,
+        PROTOBUF_FIELD_OFFSET(CityCelebrationNotify, _impl_.latest_cheerer_name_)}},
     }}, {{
       65535, 65535
     }}, {{
       // .CityCelebrationView celebration = 1;
-      {PROTOBUF_FIELD_OFFSET(CityCelebrationNotify, _impl_.celebration_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(CityCelebrationNotify, _impl_.celebration_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // uint32 active_count_in_scene = 2;
-      {PROTOBUF_FIELD_OFFSET(CityCelebrationNotify, _impl_.active_count_in_scene_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(CityCelebrationNotify, _impl_.active_count_in_scene_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // string latest_cheerer_name = 3;
+      {PROTOBUF_FIELD_OFFSET(CityCelebrationNotify, _impl_.latest_cheerer_name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -4726,6 +4811,9 @@ constexpr CityCelebrationNotify::ParseTableT_ CityCelebrationNotify::InternalGen
         #endif
     }},
     {{
+      "\25\0\0\23\0\0\0\0"
+      "CityCelebrationNotify"
+      "latest_cheerer_name"
     }},
   };
 }
@@ -4735,6 +4823,9 @@ inline constexpr CityCelebrationNotify::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
+        latest_cheerer_name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
         celebration_{nullptr},
         active_count_in_scene_{0u} {}
 
@@ -4754,7 +4845,7 @@ inline void* PROTOBUF_NONNULL CityCelebrationNotify::PlacementNew_(
   return ::new (mem) CityCelebrationNotify(arena);
 }
 constexpr auto CityCelebrationNotify::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(CityCelebrationNotify), alignof(CityCelebrationNotify));
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(CityCelebrationNotify), alignof(CityCelebrationNotify));
 }
 constexpr auto CityCelebrationNotify::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -4842,11 +4933,11 @@ constexpr CastCityCelebrationResponse::ParseTableT_ CastCityCelebrationResponse:
     {
       PROTOBUF_FIELD_OFFSET(CastCityCelebrationResponse, _impl_._has_bits_),
       0, // no _extensions_
-      3, 24,  // max_field_number, fast_idx_mask
+      5, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967288,  // skipmap
+      4294967264,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      3,  // num_field_entries
+      5,  // num_field_entries
       2,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -4859,25 +4950,39 @@ constexpr CastCityCelebrationResponse::ParseTableT_ CastCityCelebrationResponse:
       {::_pbi::TcParser::MiniParse, {}},
       // .TipInfoMessage error_message = 1;
       {::_pbi::TcParser::FastMtS1,
-       {10, 0, 0,
+       {10, 1, 0,
         PROTOBUF_FIELD_OFFSET(CastCityCelebrationResponse, _impl_.error_message_)}},
       // .CityCelebrationView celebration = 2;
       {::_pbi::TcParser::FastMtS1,
-       {18, 1, 1,
+       {18, 2, 1,
         PROTOBUF_FIELD_OFFSET(CastCityCelebrationResponse, _impl_.celebration_)}},
       // bool replayed = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(CastCityCelebrationResponse, _impl_.replayed_), 2>(),
-       {24, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(CastCityCelebrationResponse, _impl_.replayed_), 4>(),
+       {24, 4, 0,
         PROTOBUF_FIELD_OFFSET(CastCityCelebrationResponse, _impl_.replayed_)}},
+      // uint64 total_fortune_points = 4;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CastCityCelebrationResponse, _impl_.total_fortune_points_), 3>(),
+       {32, 3, 0,
+        PROTOBUF_FIELD_OFFSET(CastCityCelebrationResponse, _impl_.total_fortune_points_)}},
+      // repeated uint32 newly_unlocked_showcase_ids = 5;
+      {::_pbi::TcParser::FastV32P1,
+       {42, 0, 0,
+        PROTOBUF_FIELD_OFFSET(CastCityCelebrationResponse, _impl_.newly_unlocked_showcase_ids_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // .TipInfoMessage error_message = 1;
-      {PROTOBUF_FIELD_OFFSET(CastCityCelebrationResponse, _impl_.error_message_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(CastCityCelebrationResponse, _impl_.error_message_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // .CityCelebrationView celebration = 2;
-      {PROTOBUF_FIELD_OFFSET(CastCityCelebrationResponse, _impl_.celebration_), _Internal::kHasBitsOffset + 1, 1, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(CastCityCelebrationResponse, _impl_.celebration_), _Internal::kHasBitsOffset + 2, 1, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // bool replayed = 3;
-      {PROTOBUF_FIELD_OFFSET(CastCityCelebrationResponse, _impl_.replayed_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(CastCityCelebrationResponse, _impl_.replayed_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      // uint64 total_fortune_points = 4;
+      {PROTOBUF_FIELD_OFFSET(CastCityCelebrationResponse, _impl_.total_fortune_points_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // repeated uint32 newly_unlocked_showcase_ids = 5;
+      {PROTOBUF_FIELD_OFFSET(CastCityCelebrationResponse, _impl_.newly_unlocked_showcase_ids_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -4901,8 +5006,15 @@ inline constexpr CastCityCelebrationResponse::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
+        newly_unlocked_showcase_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::CastCityCelebrationResponse,
+            PROTOBUF_FIELD_OFFSET(::CastCityCelebrationResponse, _impl_.newly_unlocked_showcase_ids_)>()
+         }
+        ,
+        _newly_unlocked_showcase_ids_cached_byte_size_{0},
         error_message_{nullptr},
         celebration_{nullptr},
+        total_fortune_points_{::uint64_t{0u}},
         replayed_{false} {}
 
 template <typename>
@@ -4921,7 +5033,7 @@ inline void* PROTOBUF_NONNULL CastCityCelebrationResponse::PlacementNew_(
   return ::new (mem) CastCityCelebrationResponse(arena);
 }
 constexpr auto CastCityCelebrationResponse::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(CastCityCelebrationResponse), alignof(CastCityCelebrationResponse));
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(CastCityCelebrationResponse), alignof(CastCityCelebrationResponse));
 }
 constexpr auto CastCityCelebrationResponse::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -6610,7 +6722,7 @@ const ::uint32_t
         1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PlayerAppearanceInfo, _impl_._has_bits_),
-        35, // hasbit index offset
+        38, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::PlayerAppearanceInfo, _impl_.permanent_appearance_id_),
         PROTOBUF_FIELD_OFFSET(::PlayerAppearanceInfo, _impl_.active_appearance_id_),
         PROTOBUF_FIELD_OFFSET(::PlayerAppearanceInfo, _impl_.trial_appearance_id_),
@@ -6643,6 +6755,9 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::PlayerAppearanceInfo, _impl_.celebration_bind_gold_weekly_cap_),
         PROTOBUF_FIELD_OFFSET(::PlayerAppearanceInfo, _impl_.cosmetic_gift_sent_this_week_),
         PROTOBUF_FIELD_OFFSET(::PlayerAppearanceInfo, _impl_.cosmetic_gift_weekly_limit_),
+        PROTOBUF_FIELD_OFFSET(::PlayerAppearanceInfo, _impl_.celebration_fortune_points_),
+        PROTOBUF_FIELD_OFFSET(::PlayerAppearanceInfo, _impl_.celebration_cheer_received_),
+        PROTOBUF_FIELD_OFFSET(::PlayerAppearanceInfo, _impl_.active_city_celebrations_),
         6,
         7,
         8,
@@ -6663,18 +6778,21 @@ const ::uint32_t
         3,
         12,
         4,
-        30,
+        32,
         22,
         23,
         24,
         25,
         13,
         5,
-        31,
+        33,
         26,
         27,
-        28,
+        31,
         29,
+        28,
+        30,
+        34,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::ShowcaseCosmeticEntry, _impl_._has_bits_),
         17, // hasbit index offset
@@ -6951,14 +7069,16 @@ const ::uint32_t
         4,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::CastCityCelebrationRequest, _impl_._has_bits_),
-        5, // hasbit index offset
+        6, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::CastCityCelebrationRequest, _impl_.client_request_id_),
         PROTOBUF_FIELD_OFFSET(::CastCityCelebrationRequest, _impl_.item_config_id_),
+        PROTOBUF_FIELD_OFFSET(::CastCityCelebrationRequest, _impl_.blessing_template_id_),
         0,
         1,
+        2,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::CityCelebrationView, _impl_._has_bits_),
-        12, // hasbit index offset
+        16, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::CityCelebrationView, _impl_.celebration_id_),
         PROTOBUF_FIELD_OFFSET(::CityCelebrationView, _impl_.caster_player_id_),
         PROTOBUF_FIELD_OFFSET(::CityCelebrationView, _impl_.caster_name_),
@@ -6968,6 +7088,10 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::CityCelebrationView, _impl_.expires_at_sec_),
         PROTOBUF_FIELD_OFFSET(::CityCelebrationView, _impl_.scene_config_id_),
         PROTOBUF_FIELD_OFFSET(::CityCelebrationView, _impl_.claimed_by_me_),
+        PROTOBUF_FIELD_OFFSET(::CityCelebrationView, _impl_.blessing_template_id_),
+        PROTOBUF_FIELD_OFFSET(::CityCelebrationView, _impl_.celebration_kind_),
+        PROTOBUF_FIELD_OFFSET(::CityCelebrationView, _impl_.cheer_count_),
+        PROTOBUF_FIELD_OFFSET(::CityCelebrationView, _impl_.fortune_points_awarded_),
         1,
         2,
         0,
@@ -6977,15 +7101,23 @@ const ::uint32_t
         6,
         7,
         8,
+        9,
+        10,
+        11,
+        12,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::CastCityCelebrationResponse, _impl_._has_bits_),
-        6, // hasbit index offset
+        8, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::CastCityCelebrationResponse, _impl_.error_message_),
         PROTOBUF_FIELD_OFFSET(::CastCityCelebrationResponse, _impl_.celebration_),
         PROTOBUF_FIELD_OFFSET(::CastCityCelebrationResponse, _impl_.replayed_),
-        0,
+        PROTOBUF_FIELD_OFFSET(::CastCityCelebrationResponse, _impl_.total_fortune_points_),
+        PROTOBUF_FIELD_OFFSET(::CastCityCelebrationResponse, _impl_.newly_unlocked_showcase_ids_),
         1,
         2,
+        4,
+        3,
+        0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::ClaimCityCelebrationGiftRequest, _impl_._has_bits_),
         5, // hasbit index offset
@@ -6995,26 +7127,34 @@ const ::uint32_t
         1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::ClaimCityCelebrationGiftResponse, _impl_._has_bits_),
-        9, // hasbit index offset
+        12, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::ClaimCityCelebrationGiftResponse, _impl_.error_message_),
         PROTOBUF_FIELD_OFFSET(::ClaimCityCelebrationGiftResponse, _impl_.celebration_id_),
         PROTOBUF_FIELD_OFFSET(::ClaimCityCelebrationGiftResponse, _impl_.granted_bind_gold_),
         PROTOBUF_FIELD_OFFSET(::ClaimCityCelebrationGiftResponse, _impl_.weekly_claimed_total_),
         PROTOBUF_FIELD_OFFSET(::ClaimCityCelebrationGiftResponse, _impl_.weekly_cap_),
         PROTOBUF_FIELD_OFFSET(::ClaimCityCelebrationGiftResponse, _impl_.replayed_),
+        PROTOBUF_FIELD_OFFSET(::ClaimCityCelebrationGiftResponse, _impl_.visual_buff_id_),
+        PROTOBUF_FIELD_OFFSET(::ClaimCityCelebrationGiftResponse, _impl_.visual_buff_expires_at_sec_),
+        PROTOBUF_FIELD_OFFSET(::ClaimCityCelebrationGiftResponse, _impl_.cheer_count_),
         0,
         1,
         2,
         3,
         4,
         5,
+        7,
+        6,
+        8,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::CityCelebrationNotify, _impl_._has_bits_),
-        5, // hasbit index offset
+        6, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::CityCelebrationNotify, _impl_.celebration_),
         PROTOBUF_FIELD_OFFSET(::CityCelebrationNotify, _impl_.active_count_in_scene_),
-        0,
+        PROTOBUF_FIELD_OFFSET(::CityCelebrationNotify, _impl_.latest_cheerer_name_),
         1,
+        2,
+        0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SendCosmeticGiftRequest, _impl_._has_bits_),
         9, // hasbit index offset
@@ -7056,36 +7196,36 @@ static const ::_pbi::MigrationSchema
         {52, sizeof(::PlayerAppearanceInfo_EquippedSkillVfxEntry_DoNotUse)},
         {59, sizeof(::PlayerAppearanceInfo_EquippedShowcaseCosmeticsEntry_DoNotUse)},
         {66, sizeof(::PlayerAppearanceInfo)},
-        {133, sizeof(::ShowcaseCosmeticEntry)},
-        {164, sizeof(::PetCosmeticEntry)},
-        {197, sizeof(::PetEquippedCosmetic)},
-        {204, sizeof(::SkillVfxCosmeticEntry)},
-        {241, sizeof(::EquipPetCosmeticRequest)},
-        {252, sizeof(::EquipPetCosmeticResponse)},
-        {265, sizeof(::EquipSkillVfxRequest)},
-        {276, sizeof(::EquipSkillVfxResponse)},
-        {289, sizeof(::GetAppearanceInfoRequest)},
-        {290, sizeof(::GetAppearanceInfoResponse)},
-        {297, sizeof(::SwitchAppearanceRequest)},
-        {306, sizeof(::SwitchAppearanceResponse)},
-        {315, sizeof(::StartAppearanceTrialRequest)},
-        {322, sizeof(::StartAppearanceTrialResponse)},
-        {331, sizeof(::CancelAppearanceTrialRequest)},
-        {332, sizeof(::CancelAppearanceTrialResponse)},
-        {339, sizeof(::ActorAppearanceChangedS2C)},
-        {352, sizeof(::AppearanceStateNotify)},
-        {359, sizeof(::BuyAppearanceSeriesBundleRequest)},
-        {370, sizeof(::BuyAppearanceSeriesBundleResponse)},
-        {383, sizeof(::EquipShowcaseCosmeticRequest)},
-        {394, sizeof(::EquipShowcaseCosmeticResponse)},
-        {407, sizeof(::CastCityCelebrationRequest)},
-        {414, sizeof(::CityCelebrationView)},
-        {435, sizeof(::CastCityCelebrationResponse)},
-        {444, sizeof(::ClaimCityCelebrationGiftRequest)},
-        {451, sizeof(::ClaimCityCelebrationGiftResponse)},
-        {466, sizeof(::CityCelebrationNotify)},
-        {473, sizeof(::SendCosmeticGiftRequest)},
-        {488, sizeof(::SendCosmeticGiftResponse)},
+        {139, sizeof(::ShowcaseCosmeticEntry)},
+        {170, sizeof(::PetCosmeticEntry)},
+        {203, sizeof(::PetEquippedCosmetic)},
+        {210, sizeof(::SkillVfxCosmeticEntry)},
+        {247, sizeof(::EquipPetCosmeticRequest)},
+        {258, sizeof(::EquipPetCosmeticResponse)},
+        {271, sizeof(::EquipSkillVfxRequest)},
+        {282, sizeof(::EquipSkillVfxResponse)},
+        {295, sizeof(::GetAppearanceInfoRequest)},
+        {296, sizeof(::GetAppearanceInfoResponse)},
+        {303, sizeof(::SwitchAppearanceRequest)},
+        {312, sizeof(::SwitchAppearanceResponse)},
+        {321, sizeof(::StartAppearanceTrialRequest)},
+        {328, sizeof(::StartAppearanceTrialResponse)},
+        {337, sizeof(::CancelAppearanceTrialRequest)},
+        {338, sizeof(::CancelAppearanceTrialResponse)},
+        {345, sizeof(::ActorAppearanceChangedS2C)},
+        {358, sizeof(::AppearanceStateNotify)},
+        {365, sizeof(::BuyAppearanceSeriesBundleRequest)},
+        {376, sizeof(::BuyAppearanceSeriesBundleResponse)},
+        {389, sizeof(::EquipShowcaseCosmeticRequest)},
+        {400, sizeof(::EquipShowcaseCosmeticResponse)},
+        {413, sizeof(::CastCityCelebrationRequest)},
+        {422, sizeof(::CityCelebrationView)},
+        {451, sizeof(::CastCityCelebrationResponse)},
+        {464, sizeof(::ClaimCityCelebrationGiftRequest)},
+        {471, sizeof(::ClaimCityCelebrationGiftResponse)},
+        {492, sizeof(::CityCelebrationNotify)},
+        {501, sizeof(::SendCosmeticGiftRequest)},
+        {516, sizeof(::SendCosmeticGiftResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -7145,7 +7285,7 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5fappearance_2eproto
     "(\r\022\037\n\027bundle_original_diamond\030\014 \001(\004\022\037\n\027b"
     "undle_discount_diamond\030\r \001(\004\022\033\n\023bundle_d"
     "iscount_bps\030\016 \001(\r\022\036\n\026missing_appearance_"
-    "ids\030\017 \003(\t\"\256\n\n\024PlayerAppearanceInfo\022\037\n\027pe"
+    "ids\030\017 \003(\t\"\256\013\n\024PlayerAppearanceInfo\022\037\n\027pe"
     "rmanent_appearance_id\030\001 \001(\t\022\034\n\024active_ap"
     "pearance_id\030\002 \001(\t\022\033\n\023trial_appearance_id"
     "\030\003 \001(\t\022\030\n\020trial_expires_at\030\004 \001(\004\022\022\n\nserv"
@@ -7175,158 +7315,169 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5fappearance_2eproto
     "_gold_claimed\030\035 \001(\r\022(\n celebration_bind_"
     "gold_weekly_cap\030\036 \001(\r\022$\n\034cosmetic_gift_s"
     "ent_this_week\030\037 \001(\r\022\"\n\032cosmetic_gift_wee"
-    "kly_limit\030  \001(\r\0327\n\025EquippedSkillVfxEntry"
-    "\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\032@\n\036Equi"
-    "ppedShowcaseCosmeticsEntry\022\013\n\003key\030\001 \001(\r\022"
-    "\r\n\005value\030\002 \001(\r:\0028\001\"\277\002\n\025ShowcaseCosmeticE"
-    "ntry\022\021\n\tconfig_id\030\001 \001(\r\022\024\n\014cosmetic_key\030"
-    "\002 \001(\t\022\021\n\tslot_kind\030\003 \001(\r\022\014\n\004name\030\004 \001(\t\022\021"
-    "\n\tasset_key\030\005 \001(\t\022\033\n\023secondary_asset_key"
-    "\030\006 \001(\t\022\022\n\nsort_order\030\007 \001(\r\022\r\n\005owned\030\010 \001("
-    "\010\022\024\n\014card_item_id\030\t \001(\r\022\027\n\017card_item_cou"
-    "nt\030\n \001(\r\022\030\n\020owned_card_count\030\013 \001(\r\022\034\n\024sp"
-    "irit_shop_goods_id\030\014 \001(\r\022\024\n\014acquire_hint"
-    "\030\r \001(\t\022\014\n\004desc\030\016 \001(\t\"\336\002\n\020PetCosmeticEntr"
-    "y\022\021\n\tconfig_id\030\001 \001(\r\022\024\n\014cosmetic_key\030\002 \001"
-    "(\t\022\014\n\004name\030\003 \001(\t\022\033\n\023target_pet_table_id\030"
-    "\004 \001(\r\022\033\n\023visual_pet_table_id\030\005 \001(\r\022\026\n\016vi"
-    "sual_art_key\030\006 \001(\t\022\022\n\nsort_order\030\007 \001(\r\022\r"
-    "\n\005owned\030\010 \001(\010\022\023\n\013mall_sku_id\030\t \001(\004\022\024\n\014ac"
-    "quire_hint\030\n \001(\t\022\014\n\004desc\030\013 \001(\t\022\024\n\014card_i"
-    "tem_id\030\014 \001(\r\022\027\n\017card_item_count\030\r \001(\r\022\030\n"
-    "\020owned_card_count\030\016 \001(\r\022\034\n\024spirit_shop_g"
-    "oods_id\030\017 \001(\r\":\n\023PetEquippedCosmetic\022\016\n\006"
-    "pet_id\030\001 \001(\004\022\023\n\013cosmetic_id\030\002 \001(\r\"\370\002\n\025Sk"
-    "illVfxCosmeticEntry\022\021\n\tconfig_id\030\001 \001(\r\022\017"
-    "\n\007vfx_key\030\002 \001(\t\022\014\n\004name\030\003 \001(\t\022\026\n\016skill_t"
-    "able_id\030\004 \001(\r\022\r\n\005fx_id\030\005 \001(\t\022\030\n\020projecti"
-    "le_fx_id\030\006 \001(\t\022\027\n\017telegraph_fx_id\030\007 \001(\t\022"
-    "\020\n\010tint_hex\030\010 \001(\t\022\022\n\nsort_order\030\t \001(\r\022\r\n"
-    "\005owned\030\n \001(\010\022\023\n\013mall_sku_id\030\013 \001(\004\022\024\n\014acq"
-    "uire_hint\030\014 \001(\t\022\014\n\004desc\030\r \001(\t\022\024\n\014card_it"
-    "em_id\030\016 \001(\r\022\027\n\017card_item_count\030\017 \001(\r\022\030\n\020"
-    "owned_card_count\030\020 \001(\r\022\034\n\024spirit_shop_go"
-    "ods_id\030\021 \001(\r\"t\n\027EquipPetCosmeticRequest\022"
-    "\031\n\021client_request_id\030\001 \001(\004\022\016\n\006pet_id\030\002 \001"
-    "(\004\022\023\n\013cosmetic_id\030\003 \001(\r\022\031\n\021expect_free_e"
-    "quip\030\004 \001(\010\"\247\001\n\030EquipPetCosmeticResponse\022"
-    "&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022"
-    "#\n\004info\030\002 \001(\0132\025.PlayerAppearanceInfo\022\016\n\006"
-    "pet_id\030\003 \001(\004\022\034\n\024equipped_cosmetic_id\030\004 \001"
-    "(\r\022\020\n\010replayed\030\005 \001(\010\"y\n\024EquipSkillVfxReq"
-    "uest\022\031\n\021client_request_id\030\001 \001(\004\022\026\n\016skill"
-    "_table_id\030\002 \001(\r\022\023\n\013cosmetic_id\030\003 \001(\r\022\031\n\021"
-    "expect_free_equip\030\004 \001(\010\"\254\001\n\025EquipSkillVf"
-    "xResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
-    "foMessage\022#\n\004info\030\002 \001(\0132\025.PlayerAppearan"
-    "ceInfo\022\026\n\016skill_table_id\030\003 \001(\r\022\034\n\024equipp"
-    "ed_cosmetic_id\030\004 \001(\r\022\020\n\010replayed\030\005 \001(\010\"\032"
-    "\n\030GetAppearanceInfoRequest\"h\n\031GetAppeara"
-    "nceInfoResponse\022&\n\rerror_message\030\001 \001(\0132\017"
-    ".TipInfoMessage\022#\n\004info\030\002 \001(\0132\025.PlayerAp"
-    "pearanceInfo\"g\n\027SwitchAppearanceRequest\022"
-    "\031\n\021client_request_id\030\001 \001(\004\022\025\n\rappearance"
-    "_id\030\002 \001(\t\022\032\n\022expect_free_switch\030\003 \001(\010\"y\n"
-    "\030SwitchAppearanceResponse\022&\n\rerror_messa"
-    "ge\030\001 \001(\0132\017.TipInfoMessage\022#\n\004info\030\002 \001(\0132"
-    "\025.PlayerAppearanceInfo\022\020\n\010replayed\030\003 \001(\010"
-    "\"O\n\033StartAppearanceTrialRequest\022\031\n\021clien"
-    "t_request_id\030\001 \001(\004\022\025\n\rappearance_id\030\002 \001("
-    "\t\"}\n\034StartAppearanceTrialResponse\022&\n\rerr"
+    "kly_limit\030  \001(\r\022\"\n\032celebration_fortune_p"
+    "oints\030! \001(\004\022\"\n\032celebration_cheer_receive"
+    "d\030\" \001(\r\0226\n\030active_city_celebrations\030# \003("
+    "\0132\024.CityCelebrationView\0327\n\025EquippedSkill"
+    "VfxEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001"
+    "\032@\n\036EquippedShowcaseCosmeticsEntry\022\013\n\003ke"
+    "y\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\"\277\002\n\025ShowcaseC"
+    "osmeticEntry\022\021\n\tconfig_id\030\001 \001(\r\022\024\n\014cosme"
+    "tic_key\030\002 \001(\t\022\021\n\tslot_kind\030\003 \001(\r\022\014\n\004name"
+    "\030\004 \001(\t\022\021\n\tasset_key\030\005 \001(\t\022\033\n\023secondary_a"
+    "sset_key\030\006 \001(\t\022\022\n\nsort_order\030\007 \001(\r\022\r\n\005ow"
+    "ned\030\010 \001(\010\022\024\n\014card_item_id\030\t \001(\r\022\027\n\017card_"
+    "item_count\030\n \001(\r\022\030\n\020owned_card_count\030\013 \001"
+    "(\r\022\034\n\024spirit_shop_goods_id\030\014 \001(\r\022\024\n\014acqu"
+    "ire_hint\030\r \001(\t\022\014\n\004desc\030\016 \001(\t\"\336\002\n\020PetCosm"
+    "eticEntry\022\021\n\tconfig_id\030\001 \001(\r\022\024\n\014cosmetic"
+    "_key\030\002 \001(\t\022\014\n\004name\030\003 \001(\t\022\033\n\023target_pet_t"
+    "able_id\030\004 \001(\r\022\033\n\023visual_pet_table_id\030\005 \001"
+    "(\r\022\026\n\016visual_art_key\030\006 \001(\t\022\022\n\nsort_order"
+    "\030\007 \001(\r\022\r\n\005owned\030\010 \001(\010\022\023\n\013mall_sku_id\030\t \001"
+    "(\004\022\024\n\014acquire_hint\030\n \001(\t\022\014\n\004desc\030\013 \001(\t\022\024"
+    "\n\014card_item_id\030\014 \001(\r\022\027\n\017card_item_count\030"
+    "\r \001(\r\022\030\n\020owned_card_count\030\016 \001(\r\022\034\n\024spiri"
+    "t_shop_goods_id\030\017 \001(\r\":\n\023PetEquippedCosm"
+    "etic\022\016\n\006pet_id\030\001 \001(\004\022\023\n\013cosmetic_id\030\002 \001("
+    "\r\"\370\002\n\025SkillVfxCosmeticEntry\022\021\n\tconfig_id"
+    "\030\001 \001(\r\022\017\n\007vfx_key\030\002 \001(\t\022\014\n\004name\030\003 \001(\t\022\026\n"
+    "\016skill_table_id\030\004 \001(\r\022\r\n\005fx_id\030\005 \001(\t\022\030\n\020"
+    "projectile_fx_id\030\006 \001(\t\022\027\n\017telegraph_fx_i"
+    "d\030\007 \001(\t\022\020\n\010tint_hex\030\010 \001(\t\022\022\n\nsort_order\030"
+    "\t \001(\r\022\r\n\005owned\030\n \001(\010\022\023\n\013mall_sku_id\030\013 \001("
+    "\004\022\024\n\014acquire_hint\030\014 \001(\t\022\014\n\004desc\030\r \001(\t\022\024\n"
+    "\014card_item_id\030\016 \001(\r\022\027\n\017card_item_count\030\017"
+    " \001(\r\022\030\n\020owned_card_count\030\020 \001(\r\022\034\n\024spirit"
+    "_shop_goods_id\030\021 \001(\r\"t\n\027EquipPetCosmetic"
+    "Request\022\031\n\021client_request_id\030\001 \001(\004\022\016\n\006pe"
+    "t_id\030\002 \001(\004\022\023\n\013cosmetic_id\030\003 \001(\r\022\031\n\021expec"
+    "t_free_equip\030\004 \001(\010\"\247\001\n\030EquipPetCosmeticR"
+    "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
+    "Message\022#\n\004info\030\002 \001(\0132\025.PlayerAppearance"
+    "Info\022\016\n\006pet_id\030\003 \001(\004\022\034\n\024equipped_cosmeti"
+    "c_id\030\004 \001(\r\022\020\n\010replayed\030\005 \001(\010\"y\n\024EquipSki"
+    "llVfxRequest\022\031\n\021client_request_id\030\001 \001(\004\022"
+    "\026\n\016skill_table_id\030\002 \001(\r\022\023\n\013cosmetic_id\030\003"
+    " \001(\r\022\031\n\021expect_free_equip\030\004 \001(\010\"\254\001\n\025Equi"
+    "pSkillVfxResponse\022&\n\rerror_message\030\001 \001(\013"
+    "2\017.TipInfoMessage\022#\n\004info\030\002 \001(\0132\025.Player"
+    "AppearanceInfo\022\026\n\016skill_table_id\030\003 \001(\r\022\034"
+    "\n\024equipped_cosmetic_id\030\004 \001(\r\022\020\n\010replayed"
+    "\030\005 \001(\010\"\032\n\030GetAppearanceInfoRequest\"h\n\031Ge"
+    "tAppearanceInfoResponse\022&\n\rerror_message"
+    "\030\001 \001(\0132\017.TipInfoMessage\022#\n\004info\030\002 \001(\0132\025."
+    "PlayerAppearanceInfo\"g\n\027SwitchAppearance"
+    "Request\022\031\n\021client_request_id\030\001 \001(\004\022\025\n\rap"
+    "pearance_id\030\002 \001(\t\022\032\n\022expect_free_switch\030"
+    "\003 \001(\010\"y\n\030SwitchAppearanceResponse\022&\n\rerr"
     "or_message\030\001 \001(\0132\017.TipInfoMessage\022#\n\004inf"
     "o\030\002 \001(\0132\025.PlayerAppearanceInfo\022\020\n\010replay"
-    "ed\030\003 \001(\010\"\036\n\034CancelAppearanceTrialRequest"
-    "\"l\n\035CancelAppearanceTrialResponse\022&\n\rerr"
-    "or_message\030\001 \001(\0132\017.TipInfoMessage\022#\n\004inf"
-    "o\030\002 \001(\0132\025.PlayerAppearanceInfo\"\201\001\n\031Actor"
-    "AppearanceChangedS2C\022\016\n\006entity\030\001 \001(\004\022\021\n\t"
-    "player_id\030\002 \001(\004\022\025\n\rappearance_id\030\003 \001(\t\022\020"
-    "\n\010is_trial\030\004 \001(\010\022\030\n\020trial_expires_at\030\005 \001"
-    "(\004\"S\n\025AppearanceStateNotify\022#\n\004info\030\001 \001("
-    "\0132\025.PlayerAppearanceInfo\022\025\n\rtrial_expire"
-    "d\030\002 \001(\010\"\231\001\n BuyAppearanceSeriesBundleReq"
-    "uest\022\031\n\021client_request_id\030\001 \001(\004\022\021\n\tserie"
-    "s_id\030\002 \001(\r\022\'\n\037expected_missing_appearanc"
-    "e_ids\030\003 \003(\t\022\036\n\026expected_price_diamond\030\004 "
-    "\001(\004\"\261\001\n!BuyAppearanceSeriesBundleRespons"
+    "ed\030\003 \001(\010\"O\n\033StartAppearanceTrialRequest\022"
+    "\031\n\021client_request_id\030\001 \001(\004\022\025\n\rappearance"
+    "_id\030\002 \001(\t\"}\n\034StartAppearanceTrialRespons"
     "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
     "e\022#\n\004info\030\002 \001(\0132\025.PlayerAppearanceInfo\022\020"
-    "\n\010replayed\030\003 \001(\010\022\026\n\016unlocked_count\030\004 \001(\r"
-    "\022\025\n\rspent_diamond\030\005 \001(\004\"|\n\034EquipShowcase"
-    "CosmeticRequest\022\031\n\021client_request_id\030\001 \001"
-    "(\004\022\021\n\tslot_kind\030\002 \001(\r\022\023\n\013cosmetic_id\030\003 \001"
-    "(\r\022\031\n\021expect_free_equip\030\004 \001(\010\"\257\001\n\035EquipS"
-    "howcaseCosmeticResponse\022&\n\rerror_message"
-    "\030\001 \001(\0132\017.TipInfoMessage\022#\n\004info\030\002 \001(\0132\025."
-    "PlayerAppearanceInfo\022\021\n\tslot_kind\030\003 \001(\r\022"
-    "\034\n\024equipped_cosmetic_id\030\004 \001(\r\022\020\n\010replaye"
-    "d\030\005 \001(\010\"O\n\032CastCityCelebrationRequest\022\031\n"
-    "\021client_request_id\030\001 \001(\004\022\026\n\016item_config_"
-    "id\030\002 \001(\r\"\356\001\n\023CityCelebrationView\022\026\n\016cele"
-    "bration_id\030\001 \001(\004\022\030\n\020caster_player_id\030\002 \001"
-    "(\004\022\023\n\013caster_name\030\003 \001(\t\022\026\n\016item_config_i"
-    "d\030\004 \001(\r\022\030\n\020bind_gold_reward\030\005 \001(\r\022\026\n\016sta"
-    "rted_at_sec\030\006 \001(\004\022\026\n\016expires_at_sec\030\007 \001("
-    "\004\022\027\n\017scene_config_id\030\010 \001(\r\022\025\n\rclaimed_by"
-    "_me\030\t \001(\010\"\202\001\n\033CastCityCelebrationRespons"
+    "\n\010replayed\030\003 \001(\010\"\036\n\034CancelAppearanceTria"
+    "lRequest\"l\n\035CancelAppearanceTrialRespons"
     "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
-    "e\022)\n\013celebration\030\002 \001(\0132\024.CityCelebration"
-    "View\022\020\n\010replayed\030\003 \001(\010\"T\n\037ClaimCityCeleb"
-    "rationGiftRequest\022\031\n\021client_request_id\030\001"
-    " \001(\004\022\026\n\016celebration_id\030\002 \001(\004\"\301\001\n ClaimCi"
-    "tyCelebrationGiftResponse\022&\n\rerror_messa"
-    "ge\030\001 \001(\0132\017.TipInfoMessage\022\026\n\016celebration"
-    "_id\030\002 \001(\004\022\031\n\021granted_bind_gold\030\003 \001(\r\022\034\n\024"
-    "weekly_claimed_total\030\004 \001(\r\022\022\n\nweekly_cap"
-    "\030\005 \001(\r\022\020\n\010replayed\030\006 \001(\010\"a\n\025CityCelebrat"
-    "ionNotify\022)\n\013celebration\030\001 \001(\0132\024.CityCel"
-    "ebrationView\022\035\n\025active_count_in_scene\030\002 "
-    "\001(\r\"\312\001\n\027SendCosmeticGiftRequest\022\031\n\021clien"
-    "t_request_id\030\001 \001(\004\022\030\n\020target_player_id\030\002"
-    " \001(\004\022,\n\013target_kind\030\003 \001(\0162\027.CosmeticGift"
-    "TargetKind\022\025\n\rtarget_id_u32\030\004 \001(\r\022\025\n\rtar"
-    "get_id_str\030\005 \001(\t\022\036\n\026expected_price_diamo"
-    "nd\030\006 \001(\004\"\311\001\n\030SendCosmeticGiftResponse\022&\n"
-    "\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022\025\n"
-    "\rgift_order_id\030\002 \001(\004\022\025\n\rspent_diamond\030\003 "
-    "\001(\004\022\027\n\017diamond_balance\030\004 \001(\004\022\026\n\016sent_thi"
-    "s_week\030\005 \001(\r\022\024\n\014weekly_limit\030\006 \001(\r\022\020\n\010re"
-    "played\030\007 \001(\010*\366\001\n\026CosmeticGiftTargetKind\022"
-    "$\n COSMETIC_GIFT_TARGET_UNSPECIFIED\020\000\022\"\n"
-    "\036COSMETIC_GIFT_TARGET_CHARACTER\020\001\022%\n!COS"
-    "METIC_GIFT_TARGET_PET_COSMETIC\020\002\022\"\n\036COSM"
-    "ETIC_GIFT_TARGET_SKILL_VFX\020\003\022$\n COSMETIC"
-    "_GIFT_TARGET_TRAVEL_PASS\020\004\022!\n\035COSMETIC_G"
-    "IFT_TARGET_SHOWCASE\020\0052\367\010\n\033SceneAppearanc"
-    "eClientPlayer\022J\n\021GetAppearanceInfo\022\031.Get"
-    "AppearanceInfoRequest\032\032.GetAppearanceInf"
-    "oResponse\022G\n\020SwitchAppearance\022\030.SwitchAp"
-    "pearanceRequest\032\031.SwitchAppearanceRespon"
-    "se\022S\n\024StartAppearanceTrial\022\034.StartAppear"
-    "anceTrialRequest\032\035.StartAppearanceTrialR"
-    "esponse\022V\n\025CancelAppearanceTrial\022\035.Cance"
-    "lAppearanceTrialRequest\032\036.CancelAppearan"
-    "ceTrialResponse\022I\n\034NotifyActorAppearance"
-    "Changed\022\032.ActorAppearanceChangedS2C\032\006.Em"
-    "pty\"\005\210\231\310\001\002\022>\n\025NotifyAppearanceState\022\026.Ap"
-    "pearanceStateNotify\032\006.Empty\"\005\210\231\310\001\002\022G\n\020Eq"
-    "uipPetCosmetic\022\030.EquipPetCosmeticRequest"
-    "\032\031.EquipPetCosmeticResponse\022>\n\rEquipSkil"
-    "lVfx\022\025.EquipSkillVfxRequest\032\026.EquipSkill"
-    "VfxResponse\022b\n\031BuyAppearanceSeriesBundle"
-    "\022!.BuyAppearanceSeriesBundleRequest\032\".Bu"
-    "yAppearanceSeriesBundleResponse\022V\n\025Equip"
-    "ShowcaseCosmetic\022\035.EquipShowcaseCosmetic"
-    "Request\032\036.EquipShowcaseCosmeticResponse\022"
-    "P\n\023CastCityCelebration\022\033.CastCityCelebra"
-    "tionRequest\032\034.CastCityCelebrationRespons"
-    "e\022_\n\030ClaimCityCelebrationGift\022 .ClaimCit"
-    "yCelebrationGiftRequest\032!.ClaimCityCeleb"
-    "rationGiftResponse\022>\n\025NotifyCityCelebrat"
-    "ion\022\026.CityCelebrationNotify\032\006.Empty\"\005\210\231\310"
-    "\001\002\022G\n\020SendCosmeticGift\022\030.SendCosmeticGif"
-    "tRequest\032\031.SendCosmeticGiftResponse\032\n\200\250\303"
-    "\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
+    "e\022#\n\004info\030\002 \001(\0132\025.PlayerAppearanceInfo\"\201"
+    "\001\n\031ActorAppearanceChangedS2C\022\016\n\006entity\030\001"
+    " \001(\004\022\021\n\tplayer_id\030\002 \001(\004\022\025\n\rappearance_id"
+    "\030\003 \001(\t\022\020\n\010is_trial\030\004 \001(\010\022\030\n\020trial_expire"
+    "s_at\030\005 \001(\004\"S\n\025AppearanceStateNotify\022#\n\004i"
+    "nfo\030\001 \001(\0132\025.PlayerAppearanceInfo\022\025\n\rtria"
+    "l_expired\030\002 \001(\010\"\231\001\n BuyAppearanceSeriesB"
+    "undleRequest\022\031\n\021client_request_id\030\001 \001(\004\022"
+    "\021\n\tseries_id\030\002 \001(\r\022\'\n\037expected_missing_a"
+    "ppearance_ids\030\003 \003(\t\022\036\n\026expected_price_di"
+    "amond\030\004 \001(\004\"\261\001\n!BuyAppearanceSeriesBundl"
+    "eResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
+    "foMessage\022#\n\004info\030\002 \001(\0132\025.PlayerAppearan"
+    "ceInfo\022\020\n\010replayed\030\003 \001(\010\022\026\n\016unlocked_cou"
+    "nt\030\004 \001(\r\022\025\n\rspent_diamond\030\005 \001(\004\"|\n\034Equip"
+    "ShowcaseCosmeticRequest\022\031\n\021client_reques"
+    "t_id\030\001 \001(\004\022\021\n\tslot_kind\030\002 \001(\r\022\023\n\013cosmeti"
+    "c_id\030\003 \001(\r\022\031\n\021expect_free_equip\030\004 \001(\010\"\257\001"
+    "\n\035EquipShowcaseCosmeticResponse\022&\n\rerror"
+    "_message\030\001 \001(\0132\017.TipInfoMessage\022#\n\004info\030"
+    "\002 \001(\0132\025.PlayerAppearanceInfo\022\021\n\tslot_kin"
+    "d\030\003 \001(\r\022\034\n\024equipped_cosmetic_id\030\004 \001(\r\022\020\n"
+    "\010replayed\030\005 \001(\010\"m\n\032CastCityCelebrationRe"
+    "quest\022\031\n\021client_request_id\030\001 \001(\004\022\026\n\016item"
+    "_config_id\030\002 \001(\r\022\034\n\024blessing_template_id"
+    "\030\003 \001(\r\"\333\002\n\023CityCelebrationView\022\026\n\016celebr"
+    "ation_id\030\001 \001(\004\022\030\n\020caster_player_id\030\002 \001(\004"
+    "\022\023\n\013caster_name\030\003 \001(\t\022\026\n\016item_config_id\030"
+    "\004 \001(\r\022\030\n\020bind_gold_reward\030\005 \001(\r\022\026\n\016start"
+    "ed_at_sec\030\006 \001(\004\022\026\n\016expires_at_sec\030\007 \001(\004\022"
+    "\027\n\017scene_config_id\030\010 \001(\r\022\025\n\rclaimed_by_m"
+    "e\030\t \001(\010\022\034\n\024blessing_template_id\030\n \001(\r\022\030\n"
+    "\020celebration_kind\030\013 \001(\r\022\023\n\013cheer_count\030\014"
+    " \001(\r\022\036\n\026fortune_points_awarded\030\r \001(\r\"\305\001\n"
+    "\033CastCityCelebrationResponse\022&\n\rerror_me"
+    "ssage\030\001 \001(\0132\017.TipInfoMessage\022)\n\013celebrat"
+    "ion\030\002 \001(\0132\024.CityCelebrationView\022\020\n\010repla"
+    "yed\030\003 \001(\010\022\034\n\024total_fortune_points\030\004 \001(\004\022"
+    "#\n\033newly_unlocked_showcase_ids\030\005 \003(\r\"T\n\037"
+    "ClaimCityCelebrationGiftRequest\022\031\n\021clien"
+    "t_request_id\030\001 \001(\004\022\026\n\016celebration_id\030\002 \001"
+    "(\004\"\222\002\n ClaimCityCelebrationGiftResponse\022"
+    "&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022"
+    "\026\n\016celebration_id\030\002 \001(\004\022\031\n\021granted_bind_"
+    "gold\030\003 \001(\r\022\034\n\024weekly_claimed_total\030\004 \001(\r"
+    "\022\022\n\nweekly_cap\030\005 \001(\r\022\020\n\010replayed\030\006 \001(\010\022\026"
+    "\n\016visual_buff_id\030\007 \001(\r\022\"\n\032visual_buff_ex"
+    "pires_at_sec\030\010 \001(\004\022\023\n\013cheer_count\030\t \001(\r\""
+    "~\n\025CityCelebrationNotify\022)\n\013celebration\030"
+    "\001 \001(\0132\024.CityCelebrationView\022\035\n\025active_co"
+    "unt_in_scene\030\002 \001(\r\022\033\n\023latest_cheerer_nam"
+    "e\030\003 \001(\t\"\312\001\n\027SendCosmeticGiftRequest\022\031\n\021c"
+    "lient_request_id\030\001 \001(\004\022\030\n\020target_player_"
+    "id\030\002 \001(\004\022,\n\013target_kind\030\003 \001(\0162\027.Cosmetic"
+    "GiftTargetKind\022\025\n\rtarget_id_u32\030\004 \001(\r\022\025\n"
+    "\rtarget_id_str\030\005 \001(\t\022\036\n\026expected_price_d"
+    "iamond\030\006 \001(\004\"\311\001\n\030SendCosmeticGiftRespons"
+    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
+    "e\022\025\n\rgift_order_id\030\002 \001(\004\022\025\n\rspent_diamon"
+    "d\030\003 \001(\004\022\027\n\017diamond_balance\030\004 \001(\004\022\026\n\016sent"
+    "_this_week\030\005 \001(\r\022\024\n\014weekly_limit\030\006 \001(\r\022\020"
+    "\n\010replayed\030\007 \001(\010*\366\001\n\026CosmeticGiftTargetK"
+    "ind\022$\n COSMETIC_GIFT_TARGET_UNSPECIFIED\020"
+    "\000\022\"\n\036COSMETIC_GIFT_TARGET_CHARACTER\020\001\022%\n"
+    "!COSMETIC_GIFT_TARGET_PET_COSMETIC\020\002\022\"\n\036"
+    "COSMETIC_GIFT_TARGET_SKILL_VFX\020\003\022$\n COSM"
+    "ETIC_GIFT_TARGET_TRAVEL_PASS\020\004\022!\n\035COSMET"
+    "IC_GIFT_TARGET_SHOWCASE\020\0052\367\010\n\033SceneAppea"
+    "ranceClientPlayer\022J\n\021GetAppearanceInfo\022\031"
+    ".GetAppearanceInfoRequest\032\032.GetAppearanc"
+    "eInfoResponse\022G\n\020SwitchAppearance\022\030.Swit"
+    "chAppearanceRequest\032\031.SwitchAppearanceRe"
+    "sponse\022S\n\024StartAppearanceTrial\022\034.StartAp"
+    "pearanceTrialRequest\032\035.StartAppearanceTr"
+    "ialResponse\022V\n\025CancelAppearanceTrial\022\035.C"
+    "ancelAppearanceTrialRequest\032\036.CancelAppe"
+    "aranceTrialResponse\022I\n\034NotifyActorAppear"
+    "anceChanged\022\032.ActorAppearanceChangedS2C\032"
+    "\006.Empty\"\005\210\231\310\001\002\022>\n\025NotifyAppearanceState\022"
+    "\026.AppearanceStateNotify\032\006.Empty\"\005\210\231\310\001\002\022G"
+    "\n\020EquipPetCosmetic\022\030.EquipPetCosmeticReq"
+    "uest\032\031.EquipPetCosmeticResponse\022>\n\rEquip"
+    "SkillVfx\022\025.EquipSkillVfxRequest\032\026.EquipS"
+    "killVfxResponse\022b\n\031BuyAppearanceSeriesBu"
+    "ndle\022!.BuyAppearanceSeriesBundleRequest\032"
+    "\".BuyAppearanceSeriesBundleResponse\022V\n\025E"
+    "quipShowcaseCosmetic\022\035.EquipShowcaseCosm"
+    "eticRequest\032\036.EquipShowcaseCosmeticRespo"
+    "nse\022P\n\023CastCityCelebration\022\033.CastCityCel"
+    "ebrationRequest\032\034.CastCityCelebrationRes"
+    "ponse\022_\n\030ClaimCityCelebrationGift\022 .Clai"
+    "mCityCelebrationGiftRequest\032!.ClaimCityC"
+    "elebrationGiftResponse\022>\n\025NotifyCityCele"
+    "bration\022\026.CityCelebrationNotify\032\006.Empty\""
+    "\005\210\231\310\001\002\022G\n\020SendCosmeticGift\022\030.SendCosmeti"
+    "cGiftRequest\032\031.SendCosmeticGiftResponse\032"
+    "\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5fappearance_2eproto_deps[3] = {
@@ -7338,7 +7489,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5fappearance_2e
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5fappearance_2eproto = {
     false,
     false,
-    7991,
+    8435,
     descriptor_table_protodef_proto_2fscene_2fplayer_5fappearance_2eproto,
     "proto/scene/player_appearance.proto",
     &descriptor_table_proto_2fscene_2fplayer_5fappearance_2eproto_once,
@@ -8533,6 +8684,13 @@ PROTOBUF_NDEBUG_INLINE PlayerAppearanceInfo::Impl_::Impl_(
               PROTOBUF_FIELD_OFFSET(::PlayerAppearanceInfo, _impl_.equipped_showcase_cosmetics_)>()
           , from.equipped_showcase_cosmetics_
         }
+        ,
+        active_city_celebrations_ {
+          visibility, ::_pbi::InternalMetadataOffset::Build<
+              ::PlayerAppearanceInfo,
+              PROTOBUF_FIELD_OFFSET(::PlayerAppearanceInfo, _impl_.active_city_celebrations_)>()
+          , from.active_city_celebrations_
+        }
      {}
 
 PlayerAppearanceInfo::PlayerAppearanceInfo(
@@ -8553,9 +8711,9 @@ PlayerAppearanceInfo::PlayerAppearanceInfo(
                offsetof(Impl_, trial_expires_at_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, trial_expires_at_),
-           offsetof(Impl_, cosmetic_gift_weekly_limit_) -
+           offsetof(Impl_, cosmetic_gift_sent_this_week_) -
                offsetof(Impl_, trial_expires_at_) +
-               sizeof(Impl_::cosmetic_gift_weekly_limit_));
+               sizeof(Impl_::cosmetic_gift_sent_this_week_));
 
   // @@protoc_insertion_point(copy_constructor:PlayerAppearanceInfo)
 }
@@ -8610,6 +8768,11 @@ PROTOBUF_NDEBUG_INLINE PlayerAppearanceInfo::Impl_::Impl_(
             ::PlayerAppearanceInfo,
             PROTOBUF_FIELD_OFFSET(::PlayerAppearanceInfo, _impl_.equipped_showcase_cosmetics_)>()
          }
+        ,
+        active_city_celebrations_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::PlayerAppearanceInfo,
+            PROTOBUF_FIELD_OFFSET(::PlayerAppearanceInfo, _impl_.active_city_celebrations_)>()
+         }
      {}
 
 inline void PlayerAppearanceInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
@@ -8617,9 +8780,9 @@ inline void PlayerAppearanceInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE are
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, trial_expires_at_),
            0,
-           offsetof(Impl_, cosmetic_gift_weekly_limit_) -
+           offsetof(Impl_, cosmetic_gift_sent_this_week_) -
                offsetof(Impl_, trial_expires_at_) +
-               sizeof(Impl_::cosmetic_gift_weekly_limit_));
+               sizeof(Impl_::cosmetic_gift_sent_this_week_));
 }
 PlayerAppearanceInfo::~PlayerAppearanceInfo() {
   // @@protoc_insertion_point(destructor:PlayerAppearanceInfo)
@@ -8735,13 +8898,19 @@ PROTOBUF_NOINLINE void PlayerAppearanceInfo::Clear() {
   }
   if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
     ::memset(&_impl_.diamond_balance_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.cosmetic_gift_weekly_limit_) -
-        reinterpret_cast<char*>(&_impl_.diamond_balance_)) + sizeof(_impl_.cosmetic_gift_weekly_limit_));
-    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+        reinterpret_cast<char*>(&_impl_.cosmetic_gift_sent_this_week_) -
+        reinterpret_cast<char*>(&_impl_.diamond_balance_)) + sizeof(_impl_.cosmetic_gift_sent_this_week_));
+  }
+  cached_has_bits = _impl_._has_bits_[1];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _impl_.equipped_skill_vfx_.Clear();
     }
-    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       _impl_.equipped_showcase_cosmetics_.Clear();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      _impl_.active_city_celebrations_.Clear();
     }
   }
   _impl_._has_bits_.Clear();
@@ -8966,8 +9135,9 @@ PROTOBUF_NOINLINE void PlayerAppearanceInfo::Clear() {
     }
   }
 
+  cached_has_bits = this_._impl_._has_bits_[1];
   // map<uint32, uint32> equipped_skill_vfx = 21;
-  if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_equipped_skill_vfx().empty()) {
       using MapType = ::google::protobuf::Map<::uint32_t, ::uint32_t>;
       using WireHelper = _pbi::MapEntryFuncs<::uint32_t, ::uint32_t,
@@ -8989,6 +9159,7 @@ PROTOBUF_NOINLINE void PlayerAppearanceInfo::Clear() {
     }
   }
 
+  cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 light_card_trial_quota = 22;
   if (CheckHasBit(cached_has_bits, 0x00400000U)) {
     if (this_._internal_light_card_trial_quota() != 0) {
@@ -9046,8 +9217,9 @@ PROTOBUF_NOINLINE void PlayerAppearanceInfo::Clear() {
     }
   }
 
+  cached_has_bits = this_._impl_._has_bits_[1];
   // map<uint32, uint32> equipped_showcase_cosmetics = 28;
-  if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (!this_._internal_equipped_showcase_cosmetics().empty()) {
       using MapType = ::google::protobuf::Map<::uint32_t, ::uint32_t>;
       using WireHelper = _pbi::MapEntryFuncs<::uint32_t, ::uint32_t,
@@ -9069,6 +9241,7 @@ PROTOBUF_NOINLINE void PlayerAppearanceInfo::Clear() {
     }
   }
 
+  cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 celebration_bind_gold_claimed = 29;
   if (CheckHasBit(cached_has_bits, 0x04000000U)) {
     if (this_._internal_celebration_bind_gold_claimed() != 0) {
@@ -9088,7 +9261,7 @@ PROTOBUF_NOINLINE void PlayerAppearanceInfo::Clear() {
   }
 
   // uint32 cosmetic_gift_sent_this_week = 31;
-  if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x80000000U)) {
     if (this_._internal_cosmetic_gift_sent_this_week() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -9102,6 +9275,38 @@ PROTOBUF_NOINLINE void PlayerAppearanceInfo::Clear() {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
           32, this_._internal_cosmetic_gift_weekly_limit(), target);
+    }
+  }
+
+  // uint64 celebration_fortune_points = 33;
+  if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+    if (this_._internal_celebration_fortune_points() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          33, this_._internal_celebration_fortune_points(), target);
+    }
+  }
+
+  // uint32 celebration_cheer_received = 34;
+  if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+    if (this_._internal_celebration_cheer_received() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          34, this_._internal_celebration_cheer_received(), target);
+    }
+  }
+
+  cached_has_bits = this_._impl_._has_bits_[1];
+  // repeated .CityCelebrationView active_city_celebrations = 35;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    for (unsigned i = 0, n = static_cast<unsigned>(
+                             this_._internal_active_city_celebrations_size());
+         i < n; i++) {
+      const auto& repfield = this_._internal_active_city_celebrations().Get(i);
+      target =
+          ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+              35, repfield, repfield.GetCachedSize(),
+              target, stream);
     }
   }
 
@@ -9333,11 +9538,11 @@ PROTOBUF_NOINLINE void PlayerAppearanceInfo::Clear() {
                                         this_._internal_celebration_bind_gold_weekly_cap());
       }
     }
-    // uint32 cosmetic_gift_sent_this_week = 31;
+    // uint64 celebration_fortune_points = 33;
     if (CheckHasBit(cached_has_bits, 0x10000000U)) {
-      if (this_._internal_cosmetic_gift_sent_this_week() != 0) {
-        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
-                                        this_._internal_cosmetic_gift_sent_this_week());
+      if (this_._internal_celebration_fortune_points() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_celebration_fortune_points());
       }
     }
     // uint32 cosmetic_gift_weekly_limit = 32;
@@ -9347,8 +9552,25 @@ PROTOBUF_NOINLINE void PlayerAppearanceInfo::Clear() {
                                         this_._internal_cosmetic_gift_weekly_limit());
       }
     }
-    // map<uint32, uint32> equipped_skill_vfx = 21;
+    // uint32 celebration_cheer_received = 34;
     if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+      if (this_._internal_celebration_cheer_received() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_celebration_cheer_received());
+      }
+    }
+    // uint32 cosmetic_gift_sent_this_week = 31;
+    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+      if (this_._internal_cosmetic_gift_sent_this_week() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_cosmetic_gift_sent_this_week());
+      }
+    }
+  }
+  cached_has_bits = this_._impl_._has_bits_[1];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+    // map<uint32, uint32> equipped_skill_vfx = 21;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       total_size +=
           2 * ::google::protobuf::internal::FromIntSize(this_._internal_equipped_skill_vfx_size());
       for (const auto& entry : this_._internal_equipped_skill_vfx()) {
@@ -9358,13 +9580,20 @@ PROTOBUF_NOINLINE void PlayerAppearanceInfo::Clear() {
       }
     }
     // map<uint32, uint32> equipped_showcase_cosmetics = 28;
-    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       total_size +=
           2 * ::google::protobuf::internal::FromIntSize(this_._internal_equipped_showcase_cosmetics_size());
       for (const auto& entry : this_._internal_equipped_showcase_cosmetics()) {
         total_size += _pbi::MapEntryFuncs<::uint32_t, ::uint32_t,
                                        _pbi::WireFormatLite::TYPE_UINT32,
                                        _pbi::WireFormatLite::TYPE_UINT32>::ByteSizeLong(entry.first, entry.second);
+      }
+    }
+    // repeated .CityCelebrationView active_city_celebrations = 35;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      total_size += 2UL * this_._internal_active_city_celebrations_size();
+      for (const auto& msg : this_._internal_active_city_celebrations()) {
+        total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
       }
     }
   }
@@ -9566,8 +9795,8 @@ void PlayerAppearanceInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x10000000U)) {
-      if (from._internal_cosmetic_gift_sent_this_week() != 0) {
-        _this->_impl_.cosmetic_gift_sent_this_week_ = from._impl_.cosmetic_gift_sent_this_week_;
+      if (from._internal_celebration_fortune_points() != 0) {
+        _this->_impl_.celebration_fortune_points_ = from._impl_.celebration_fortune_points_;
       }
     }
     if (CheckHasBit(cached_has_bits, 0x20000000U)) {
@@ -9576,13 +9805,31 @@ void PlayerAppearanceInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x40000000U)) {
-      _this->_impl_.equipped_skill_vfx_.MergeFrom(from._impl_.equipped_skill_vfx_);
+      if (from._internal_celebration_cheer_received() != 0) {
+        _this->_impl_.celebration_cheer_received_ = from._impl_.celebration_cheer_received_;
+      }
     }
     if (CheckHasBit(cached_has_bits, 0x80000000U)) {
-      _this->_impl_.equipped_showcase_cosmetics_.MergeFrom(from._impl_.equipped_showcase_cosmetics_);
+      if (from._internal_cosmetic_gift_sent_this_week() != 0) {
+        _this->_impl_.cosmetic_gift_sent_this_week_ = from._impl_.cosmetic_gift_sent_this_week_;
+      }
     }
   }
-  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  cached_has_bits = from._impl_._has_bits_[1];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      _this->_impl_.equipped_skill_vfx_.MergeFrom(from._impl_.equipped_skill_vfx_);
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      _this->_impl_.equipped_showcase_cosmetics_.MergeFrom(from._impl_.equipped_showcase_cosmetics_);
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      _this->_internal_mutable_active_city_celebrations()->InternalMergeFromWithArena(
+          ::google::protobuf::MessageLite::internal_visibility(), arena,
+          from._internal_active_city_celebrations());
+    }
+  }
+  _this->_impl_._has_bits_.Or(from._impl_._has_bits_);
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
 }
@@ -9601,6 +9848,7 @@ void PlayerAppearanceInfo::InternalSwap(PlayerAppearanceInfo* PROTOBUF_RESTRICT 
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  swap(_impl_._has_bits_[1], other->_impl_._has_bits_[1]);
   _impl_.appearances_.InternalSwap(&other->_impl_.appearances_);
   _impl_.series_progress_.InternalSwap(&other->_impl_.series_progress_);
   _impl_.pet_cosmetics_.InternalSwap(&other->_impl_.pet_cosmetics_);
@@ -9616,13 +9864,14 @@ void PlayerAppearanceInfo::InternalSwap(PlayerAppearanceInfo* PROTOBUF_RESTRICT 
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.skill_vfx_owned_bits_, &other->_impl_.skill_vfx_owned_bits_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.showcase_cosmetic_owned_bits_, &other->_impl_.showcase_cosmetic_owned_bits_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.cosmetic_gift_weekly_limit_)
-      + sizeof(PlayerAppearanceInfo::_impl_.cosmetic_gift_weekly_limit_)
+      PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.cosmetic_gift_sent_this_week_)
+      + sizeof(PlayerAppearanceInfo::_impl_.cosmetic_gift_sent_this_week_)
       - PROTOBUF_FIELD_OFFSET(PlayerAppearanceInfo, _impl_.trial_expires_at_)>(
           reinterpret_cast<char*>(&_impl_.trial_expires_at_),
           reinterpret_cast<char*>(&other->_impl_.trial_expires_at_));
   _impl_.equipped_skill_vfx_.InternalSwap(&other->_impl_.equipped_skill_vfx_);
   _impl_.equipped_showcase_cosmetics_.InternalSwap(&other->_impl_.equipped_showcase_cosmetics_);
+  _impl_.active_city_celebrations_.InternalSwap(&other->_impl_.active_city_celebrations_);
 }
 
 ::google::protobuf::Metadata PlayerAppearanceInfo::GetMetadata() const {
@@ -16483,9 +16732,9 @@ inline void CastCityCelebrationRequest::SharedCtor(::_pb::Arena* PROTOBUF_NULLAB
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, client_request_id_),
            0,
-           offsetof(Impl_, item_config_id_) -
+           offsetof(Impl_, blessing_template_id_) -
                offsetof(Impl_, client_request_id_) +
-               sizeof(Impl_::item_config_id_));
+               sizeof(Impl_::blessing_template_id_));
 }
 CastCityCelebrationRequest::~CastCityCelebrationRequest() {
   // @@protoc_insertion_point(destructor:CastCityCelebrationRequest)
@@ -16535,10 +16784,10 @@ PROTOBUF_NOINLINE void CastCityCelebrationRequest::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     ::memset(&_impl_.client_request_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.item_config_id_) -
-        reinterpret_cast<char*>(&_impl_.client_request_id_)) + sizeof(_impl_.item_config_id_));
+        reinterpret_cast<char*>(&_impl_.blessing_template_id_) -
+        reinterpret_cast<char*>(&_impl_.client_request_id_)) + sizeof(_impl_.blessing_template_id_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -16581,6 +16830,15 @@ PROTOBUF_NOINLINE void CastCityCelebrationRequest::Clear() {
     }
   }
 
+  // uint32 blessing_template_id = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (this_._internal_blessing_template_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          3, this_._internal_blessing_template_id(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -16606,7 +16864,7 @@ PROTOBUF_NOINLINE void CastCityCelebrationRequest::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     // uint64 client_request_id = 1;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_client_request_id() != 0) {
@@ -16619,6 +16877,13 @@ PROTOBUF_NOINLINE void CastCityCelebrationRequest::Clear() {
       if (this_._internal_item_config_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_item_config_id());
+      }
+    }
+    // uint32 blessing_template_id = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (this_._internal_blessing_template_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_blessing_template_id());
       }
     }
   }
@@ -16639,7 +16904,7 @@ void CastCityCelebrationRequest::MergeImpl(::google::protobuf::MessageLite& to_m
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (from._internal_client_request_id() != 0) {
         _this->_impl_.client_request_id_ = from._impl_.client_request_id_;
@@ -16648,6 +16913,11 @@ void CastCityCelebrationRequest::MergeImpl(::google::protobuf::MessageLite& to_m
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_item_config_id() != 0) {
         _this->_impl_.item_config_id_ = from._impl_.item_config_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (from._internal_blessing_template_id() != 0) {
+        _this->_impl_.blessing_template_id_ = from._impl_.blessing_template_id_;
       }
     }
   }
@@ -16669,8 +16939,8 @@ void CastCityCelebrationRequest::InternalSwap(CastCityCelebrationRequest* PROTOB
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(CastCityCelebrationRequest, _impl_.item_config_id_)
-      + sizeof(CastCityCelebrationRequest::_impl_.item_config_id_)
+      PROTOBUF_FIELD_OFFSET(CastCityCelebrationRequest, _impl_.blessing_template_id_)
+      + sizeof(CastCityCelebrationRequest::_impl_.blessing_template_id_)
       - PROTOBUF_FIELD_OFFSET(CastCityCelebrationRequest, _impl_.client_request_id_)>(
           reinterpret_cast<char*>(&_impl_.client_request_id_),
           reinterpret_cast<char*>(&other->_impl_.client_request_id_));
@@ -16716,9 +16986,9 @@ CityCelebrationView::CityCelebrationView(
                offsetof(Impl_, celebration_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, celebration_id_),
-           offsetof(Impl_, claimed_by_me_) -
+           offsetof(Impl_, fortune_points_awarded_) -
                offsetof(Impl_, celebration_id_) +
-               sizeof(Impl_::claimed_by_me_));
+               sizeof(Impl_::fortune_points_awarded_));
 
   // @@protoc_insertion_point(copy_constructor:CityCelebrationView)
 }
@@ -16733,9 +17003,9 @@ inline void CityCelebrationView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE aren
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, celebration_id_),
            0,
-           offsetof(Impl_, claimed_by_me_) -
+           offsetof(Impl_, fortune_points_awarded_) -
                offsetof(Impl_, celebration_id_) +
-               sizeof(Impl_::claimed_by_me_));
+               sizeof(Impl_::fortune_points_awarded_));
 }
 CityCelebrationView::~CityCelebrationView() {
   // @@protoc_insertion_point(destructor:CityCelebrationView)
@@ -16794,7 +17064,11 @@ PROTOBUF_NOINLINE void CityCelebrationView::Clear() {
         reinterpret_cast<char*>(&_impl_.scene_config_id_) -
         reinterpret_cast<char*>(&_impl_.celebration_id_)) + sizeof(_impl_.scene_config_id_));
   }
-  _impl_.claimed_by_me_ = false;
+  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
+    ::memset(&_impl_.claimed_by_me_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.fortune_points_awarded_) -
+        reinterpret_cast<char*>(&_impl_.claimed_by_me_)) + sizeof(_impl_.fortune_points_awarded_));
+  }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -16900,6 +17174,42 @@ PROTOBUF_NOINLINE void CityCelebrationView::Clear() {
     }
   }
 
+  // uint32 blessing_template_id = 10;
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (this_._internal_blessing_template_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          10, this_._internal_blessing_template_id(), target);
+    }
+  }
+
+  // uint32 celebration_kind = 11;
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (this_._internal_celebration_kind() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          11, this_._internal_celebration_kind(), target);
+    }
+  }
+
+  // uint32 cheer_count = 12;
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (this_._internal_cheer_count() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          12, this_._internal_cheer_count(), target);
+    }
+  }
+
+  // uint32 fortune_points_awarded = 13;
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (this_._internal_fortune_points_awarded() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          13, this_._internal_fortune_points_awarded(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -16983,11 +17293,39 @@ PROTOBUF_NOINLINE void CityCelebrationView::Clear() {
       }
     }
   }
-   {
+  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
     // bool claimed_by_me = 9;
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_claimed_by_me() != 0) {
         total_size += 2;
+      }
+    }
+    // uint32 blessing_template_id = 10;
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+      if (this_._internal_blessing_template_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_blessing_template_id());
+      }
+    }
+    // uint32 celebration_kind = 11;
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      if (this_._internal_celebration_kind() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_celebration_kind());
+      }
+    }
+    // uint32 cheer_count = 12;
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+      if (this_._internal_cheer_count() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_cheer_count());
+      }
+    }
+    // uint32 fortune_points_awarded = 13;
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+      if (this_._internal_fortune_points_awarded() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_fortune_points_awarded());
       }
     }
   }
@@ -17054,9 +17392,31 @@ void CityCelebrationView::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-    if (from._internal_claimed_by_me() != 0) {
-      _this->_impl_.claimed_by_me_ = from._impl_.claimed_by_me_;
+  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (from._internal_claimed_by_me() != 0) {
+        _this->_impl_.claimed_by_me_ = from._impl_.claimed_by_me_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+      if (from._internal_blessing_template_id() != 0) {
+        _this->_impl_.blessing_template_id_ = from._impl_.blessing_template_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      if (from._internal_celebration_kind() != 0) {
+        _this->_impl_.celebration_kind_ = from._impl_.celebration_kind_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+      if (from._internal_cheer_count() != 0) {
+        _this->_impl_.cheer_count_ = from._impl_.cheer_count_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+      if (from._internal_fortune_points_awarded() != 0) {
+        _this->_impl_.fortune_points_awarded_ = from._impl_.fortune_points_awarded_;
+      }
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
@@ -17080,8 +17440,8 @@ void CityCelebrationView::InternalSwap(CityCelebrationView* PROTOBUF_RESTRICT PR
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.caster_name_, &other->_impl_.caster_name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(CityCelebrationView, _impl_.claimed_by_me_)
-      + sizeof(CityCelebrationView::_impl_.claimed_by_me_)
+      PROTOBUF_FIELD_OFFSET(CityCelebrationView, _impl_.fortune_points_awarded_)
+      + sizeof(CityCelebrationView::_impl_.fortune_points_awarded_)
       - PROTOBUF_FIELD_OFFSET(CityCelebrationView, _impl_.celebration_id_)>(
           reinterpret_cast<char*>(&_impl_.celebration_id_),
           reinterpret_cast<char*>(&other->_impl_.celebration_id_));
@@ -17095,7 +17455,7 @@ void CityCelebrationView::InternalSwap(CityCelebrationView* PROTOBUF_RESTRICT PR
 void CastCityCelebrationResponse::clear_error_message() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (_impl_.error_message_ != nullptr) _impl_.error_message_->Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 CastCityCelebrationResponse::CastCityCelebrationResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
@@ -17111,7 +17471,15 @@ PROTOBUF_NDEBUG_INLINE CastCityCelebrationResponse::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
     [[maybe_unused]] const ::CastCityCelebrationResponse& from_msg)
       : _has_bits_{from._has_bits_},
-        _cached_size_{0} {}
+        _cached_size_{0},
+        newly_unlocked_showcase_ids_ {
+          visibility, ::_pbi::InternalMetadataOffset::Build<
+              ::CastCityCelebrationResponse,
+              PROTOBUF_FIELD_OFFSET(::CastCityCelebrationResponse, _impl_.newly_unlocked_showcase_ids_)>()
+          , from.newly_unlocked_showcase_ids_
+        }
+        ,
+        _newly_unlocked_showcase_ids_cached_byte_size_{0} {}
 
 CastCityCelebrationResponse::CastCityCelebrationResponse(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -17128,20 +17496,32 @@ CastCityCelebrationResponse::CastCityCelebrationResponse(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
   ::uint32_t cached_has_bits = _impl_._has_bits_[0];
-  _impl_.error_message_ = (CheckHasBit(cached_has_bits, 0x00000001U))
+  _impl_.error_message_ = (CheckHasBit(cached_has_bits, 0x00000002U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.error_message_)
                 : nullptr;
-  _impl_.celebration_ = (CheckHasBit(cached_has_bits, 0x00000002U))
+  _impl_.celebration_ = (CheckHasBit(cached_has_bits, 0x00000004U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.celebration_)
                 : nullptr;
-  _impl_.replayed_ = from._impl_.replayed_;
+  ::memcpy(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, total_fortune_points_),
+           reinterpret_cast<const char*>(&from._impl_) +
+               offsetof(Impl_, total_fortune_points_),
+           offsetof(Impl_, replayed_) -
+               offsetof(Impl_, total_fortune_points_) +
+               sizeof(Impl_::replayed_));
 
   // @@protoc_insertion_point(copy_constructor:CastCityCelebrationResponse)
 }
 PROTOBUF_NDEBUG_INLINE CastCityCelebrationResponse::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0} {}
+      : _cached_size_{0},
+        newly_unlocked_showcase_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::CastCityCelebrationResponse,
+            PROTOBUF_FIELD_OFFSET(::CastCityCelebrationResponse, _impl_.newly_unlocked_showcase_ids_)>()
+         }
+        ,
+        _newly_unlocked_showcase_ids_cached_byte_size_{0} {}
 
 inline void CastCityCelebrationResponse::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -17202,17 +17582,24 @@ PROTOBUF_NOINLINE void CastCityCelebrationResponse::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      _impl_.newly_unlocked_showcase_ids_.Clear();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       ABSL_DCHECK(_impl_.error_message_ != nullptr);
       _impl_.error_message_->Clear();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       ABSL_DCHECK(_impl_.celebration_ != nullptr);
       _impl_.celebration_->Clear();
     }
   }
-  _impl_.replayed_ = false;
+  if (BatchCheckHasBit(cached_has_bits, 0x00000018U)) {
+    ::memset(&_impl_.total_fortune_points_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.replayed_) -
+        reinterpret_cast<char*>(&_impl_.total_fortune_points_)) + sizeof(_impl_.replayed_));
+  }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -17237,25 +17624,45 @@ PROTOBUF_NOINLINE void CastCityCelebrationResponse::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // .TipInfoMessage error_message = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         1, *this_._impl_.error_message_, this_._impl_.error_message_->GetCachedSize(), target,
         stream);
   }
 
   // .CityCelebrationView celebration = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         2, *this_._impl_.celebration_, this_._impl_.celebration_->GetCachedSize(), target,
         stream);
   }
 
   // bool replayed = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_replayed() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
           3, this_._internal_replayed(), target);
+    }
+  }
+
+  // uint64 total_fortune_points = 4;
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (this_._internal_total_fortune_points() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          4, this_._internal_total_fortune_points(), target);
+    }
+  }
+
+  // repeated uint32 newly_unlocked_showcase_ids = 5;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    {
+      int byte_size = this_._impl_._newly_unlocked_showcase_ids_cached_byte_size_.Get();
+      if (byte_size > 0) {
+        target = stream->WriteUInt32Packed(
+            5, this_._internal_newly_unlocked_showcase_ids(), byte_size, target);
+      }
     }
   }
 
@@ -17284,19 +17691,33 @@ PROTOBUF_NOINLINE void CastCityCelebrationResponse::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
-    // .TipInfoMessage error_message = 1;
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+    // repeated uint32 newly_unlocked_showcase_ids = 5;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      total_size +=
+          ::_pbi::WireFormatLite::UInt32SizeWithPackedTagSize(
+              this_._internal_newly_unlocked_showcase_ids(), 1,
+              this_._impl_._newly_unlocked_showcase_ids_cached_byte_size_);
+    }
+    // .TipInfoMessage error_message = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       total_size += 1 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.error_message_);
     }
     // .CityCelebrationView celebration = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       total_size += 1 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.celebration_);
     }
+    // uint64 total_fortune_points = 4;
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (this_._internal_total_fortune_points() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_total_fortune_points());
+      }
+    }
     // bool replayed = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_replayed() != 0) {
         total_size += 2;
       }
@@ -17320,8 +17741,11 @@ void CastCityCelebrationResponse::MergeImpl(::google::protobuf::MessageLite& to_
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      _this->_internal_mutable_newly_unlocked_showcase_ids()->MergeFrom(from._internal_newly_unlocked_showcase_ids());
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       ABSL_DCHECK(from._impl_.error_message_ != nullptr);
       if (_this->_impl_.error_message_ == nullptr) {
         _this->_impl_.error_message_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.error_message_);
@@ -17329,7 +17753,7 @@ void CastCityCelebrationResponse::MergeImpl(::google::protobuf::MessageLite& to_
         _this->_impl_.error_message_->MergeFrom(*from._impl_.error_message_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       ABSL_DCHECK(from._impl_.celebration_ != nullptr);
       if (_this->_impl_.celebration_ == nullptr) {
         _this->_impl_.celebration_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.celebration_);
@@ -17337,7 +17761,12 @@ void CastCityCelebrationResponse::MergeImpl(::google::protobuf::MessageLite& to_
         _this->_impl_.celebration_->MergeFrom(*from._impl_.celebration_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (from._internal_total_fortune_points() != 0) {
+        _this->_impl_.total_fortune_points_ = from._impl_.total_fortune_points_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_replayed() != 0) {
         _this->_impl_.replayed_ = from._impl_.replayed_;
       }
@@ -17360,6 +17789,7 @@ void CastCityCelebrationResponse::InternalSwap(CastCityCelebrationResponse* PROT
   using ::std::swap;
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  _impl_.newly_unlocked_showcase_ids_.InternalSwap(&other->_impl_.newly_unlocked_showcase_ids_);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(CastCityCelebrationResponse, _impl_.replayed_)
       + sizeof(CastCityCelebrationResponse::_impl_.replayed_)
@@ -17644,9 +18074,9 @@ ClaimCityCelebrationGiftResponse::ClaimCityCelebrationGiftResponse(
                offsetof(Impl_, celebration_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, celebration_id_),
-           offsetof(Impl_, replayed_) -
+           offsetof(Impl_, cheer_count_) -
                offsetof(Impl_, celebration_id_) +
-               sizeof(Impl_::replayed_));
+               sizeof(Impl_::cheer_count_));
 
   // @@protoc_insertion_point(copy_constructor:ClaimCityCelebrationGiftResponse)
 }
@@ -17660,9 +18090,9 @@ inline void ClaimCityCelebrationGiftResponse::SharedCtor(::_pb::Arena* PROTOBUF_
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, error_message_),
            0,
-           offsetof(Impl_, replayed_) -
+           offsetof(Impl_, cheer_count_) -
                offsetof(Impl_, error_message_) +
-               sizeof(Impl_::replayed_));
+               sizeof(Impl_::cheer_count_));
 }
 ClaimCityCelebrationGiftResponse::~ClaimCityCelebrationGiftResponse() {
   // @@protoc_insertion_point(destructor:ClaimCityCelebrationGiftResponse)
@@ -17717,11 +18147,12 @@ PROTOBUF_NOINLINE void ClaimCityCelebrationGiftResponse::Clear() {
     ABSL_DCHECK(_impl_.error_message_ != nullptr);
     _impl_.error_message_->Clear();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003eU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
     ::memset(&_impl_.celebration_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.replayed_) -
-        reinterpret_cast<char*>(&_impl_.celebration_id_)) + sizeof(_impl_.replayed_));
+        reinterpret_cast<char*>(&_impl_.visual_buff_id_) -
+        reinterpret_cast<char*>(&_impl_.celebration_id_)) + sizeof(_impl_.visual_buff_id_));
   }
+  _impl_.cheer_count_ = 0u;
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -17797,6 +18228,33 @@ PROTOBUF_NOINLINE void ClaimCityCelebrationGiftResponse::Clear() {
     }
   }
 
+  // uint32 visual_buff_id = 7;
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (this_._internal_visual_buff_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          7, this_._internal_visual_buff_id(), target);
+    }
+  }
+
+  // uint64 visual_buff_expires_at_sec = 8;
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (this_._internal_visual_buff_expires_at_sec() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          8, this_._internal_visual_buff_expires_at_sec(), target);
+    }
+  }
+
+  // uint32 cheer_count = 9;
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (this_._internal_cheer_count() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          9, this_._internal_cheer_count(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -17822,7 +18280,7 @@ PROTOBUF_NOINLINE void ClaimCityCelebrationGiftResponse::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     // .TipInfoMessage error_message = 1;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       total_size += 1 +
@@ -17862,6 +18320,29 @@ PROTOBUF_NOINLINE void ClaimCityCelebrationGiftResponse::Clear() {
         total_size += 2;
       }
     }
+    // uint64 visual_buff_expires_at_sec = 8;
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (this_._internal_visual_buff_expires_at_sec() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_visual_buff_expires_at_sec());
+      }
+    }
+    // uint32 visual_buff_id = 7;
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (this_._internal_visual_buff_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_visual_buff_id());
+      }
+    }
+  }
+   {
+    // uint32 cheer_count = 9;
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (this_._internal_cheer_count() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_cheer_count());
+      }
+    }
   }
   return this_.MaybeComputeUnknownFieldsSize(total_size,
                                              &this_._impl_._cached_size_);
@@ -17881,7 +18362,7 @@ void ClaimCityCelebrationGiftResponse::MergeImpl(::google::protobuf::MessageLite
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       ABSL_DCHECK(from._impl_.error_message_ != nullptr);
       if (_this->_impl_.error_message_ == nullptr) {
@@ -17915,6 +18396,21 @@ void ClaimCityCelebrationGiftResponse::MergeImpl(::google::protobuf::MessageLite
         _this->_impl_.replayed_ = from._impl_.replayed_;
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (from._internal_visual_buff_expires_at_sec() != 0) {
+        _this->_impl_.visual_buff_expires_at_sec_ = from._impl_.visual_buff_expires_at_sec_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (from._internal_visual_buff_id() != 0) {
+        _this->_impl_.visual_buff_id_ = from._impl_.visual_buff_id_;
+      }
+    }
+  }
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (from._internal_cheer_count() != 0) {
+      _this->_impl_.cheer_count_ = from._impl_.cheer_count_;
+    }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
@@ -17934,8 +18430,8 @@ void ClaimCityCelebrationGiftResponse::InternalSwap(ClaimCityCelebrationGiftResp
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(ClaimCityCelebrationGiftResponse, _impl_.replayed_)
-      + sizeof(ClaimCityCelebrationGiftResponse::_impl_.replayed_)
+      PROTOBUF_FIELD_OFFSET(ClaimCityCelebrationGiftResponse, _impl_.cheer_count_)
+      + sizeof(ClaimCityCelebrationGiftResponse::_impl_.cheer_count_)
       - PROTOBUF_FIELD_OFFSET(ClaimCityCelebrationGiftResponse, _impl_.error_message_)>(
           reinterpret_cast<char*>(&_impl_.error_message_),
           reinterpret_cast<char*>(&other->_impl_.error_message_));
@@ -17960,7 +18456,8 @@ PROTOBUF_NDEBUG_INLINE CityCelebrationNotify::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
     [[maybe_unused]] const ::CityCelebrationNotify& from_msg)
       : _has_bits_{from._has_bits_},
-        _cached_size_{0} {}
+        _cached_size_{0},
+        latest_cheerer_name_(arena, from.latest_cheerer_name_) {}
 
 CityCelebrationNotify::CityCelebrationNotify(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -17977,7 +18474,7 @@ CityCelebrationNotify::CityCelebrationNotify(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
   ::uint32_t cached_has_bits = _impl_._has_bits_[0];
-  _impl_.celebration_ = (CheckHasBit(cached_has_bits, 0x00000001U))
+  _impl_.celebration_ = (CheckHasBit(cached_has_bits, 0x00000002U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.celebration_)
                 : nullptr;
   _impl_.active_count_in_scene_ = from._impl_.active_count_in_scene_;
@@ -17987,7 +18484,8 @@ CityCelebrationNotify::CityCelebrationNotify(
 PROTOBUF_NDEBUG_INLINE CityCelebrationNotify::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0} {}
+      : _cached_size_{0},
+        latest_cheerer_name_(arena) {}
 
 inline void CityCelebrationNotify::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -18009,6 +18507,7 @@ inline void CityCelebrationNotify::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.latest_cheerer_name_.Destroy();
   delete this_._impl_.celebration_;
   this_._impl_.~Impl_();
 }
@@ -18047,9 +18546,14 @@ PROTOBUF_NOINLINE void CityCelebrationNotify::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    ABSL_DCHECK(_impl_.celebration_ != nullptr);
-    _impl_.celebration_->Clear();
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      _impl_.latest_cheerer_name_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      ABSL_DCHECK(_impl_.celebration_ != nullptr);
+      _impl_.celebration_->Clear();
+    }
   }
   _impl_.active_count_in_scene_ = 0u;
   _impl_._has_bits_.Clear();
@@ -18076,18 +18580,28 @@ PROTOBUF_NOINLINE void CityCelebrationNotify::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // .CityCelebrationView celebration = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         1, *this_._impl_.celebration_, this_._impl_.celebration_->GetCachedSize(), target,
         stream);
   }
 
   // uint32 active_count_in_scene = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_active_count_in_scene() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
           2, this_._internal_active_count_in_scene(), target);
+    }
+  }
+
+  // string latest_cheerer_name = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (!this_._internal_latest_cheerer_name().empty()) {
+      const ::std::string& _s = this_._internal_latest_cheerer_name();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "CityCelebrationNotify.latest_cheerer_name");
+      target = stream->WriteStringMaybeAliased(3, _s, target);
     }
   }
 
@@ -18116,14 +18630,21 @@ PROTOBUF_NOINLINE void CityCelebrationNotify::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
-    // .CityCelebrationView celebration = 1;
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+    // string latest_cheerer_name = 3;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (!this_._internal_latest_cheerer_name().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_latest_cheerer_name());
+      }
+    }
+    // .CityCelebrationView celebration = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       total_size += 1 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.celebration_);
     }
     // uint32 active_count_in_scene = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_active_count_in_scene() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_active_count_in_scene());
@@ -18148,8 +18669,17 @@ void CityCelebrationNotify::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (!from._internal_latest_cheerer_name().empty()) {
+        _this->_internal_set_latest_cheerer_name(from._internal_latest_cheerer_name());
+      } else {
+        if (_this->_impl_.latest_cheerer_name_.IsDefault()) {
+          _this->_internal_set_latest_cheerer_name("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       ABSL_DCHECK(from._impl_.celebration_ != nullptr);
       if (_this->_impl_.celebration_ == nullptr) {
         _this->_impl_.celebration_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.celebration_);
@@ -18157,7 +18687,7 @@ void CityCelebrationNotify::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.celebration_->MergeFrom(*from._impl_.celebration_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_active_count_in_scene() != 0) {
         _this->_impl_.active_count_in_scene_ = from._impl_.active_count_in_scene_;
       }
@@ -18178,8 +18708,11 @@ void CityCelebrationNotify::CopyFrom(const CityCelebrationNotify& from) {
 
 void CityCelebrationNotify::InternalSwap(CityCelebrationNotify* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.latest_cheerer_name_, &other->_impl_.latest_cheerer_name_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(CityCelebrationNotify, _impl_.active_count_in_scene_)
       + sizeof(CityCelebrationNotify::_impl_.active_count_in_scene_)

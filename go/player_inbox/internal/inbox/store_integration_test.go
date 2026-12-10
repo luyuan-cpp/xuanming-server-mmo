@@ -325,6 +325,7 @@ func openIntegration(t *testing.T) *itEnv {
 	}
 	for _, stmt := range []string{
 		"DROP TABLE IF EXISTS role_fence",
+		"DROP TABLE IF EXISTS player_inbox_gift_refund",
 		"DROP TABLE IF EXISTS player_inbox_audit",
 		"DROP TABLE IF EXISTS player_inbox_item",
 		"DROP TABLE IF EXISTS player_inbox_stream",

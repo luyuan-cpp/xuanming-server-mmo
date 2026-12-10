@@ -305,10 +305,10 @@ func parseArgs(args []string, stderr io.Writer) (cliArgs, error) {
 		return a, fmt.Errorf("-freeze-timeout=%s must be at least %s", a.freezeTimeout, store.RouteFreezeTimeoutMin)
 	}
 	if !filepath.IsAbs(a.maintenanceFile) || len(a.maintenanceSHA) != 64 {
-		return a, errors.New("维护操作必须指定原件绝对路径与固定 SHA-256")
+		return a, errors.New("maintenance operations need an absolute -maintenance-request path and its pinned -maintenance-sha256")
 	}
 	if value, err := hex.DecodeString(a.ticketHex); err != nil || len(value) != 16 {
-		return a, errors.New("维护操作缺少正式票据 ID")
+		return a, errors.New("maintenance operations need the formal ticket ID (-ticket-id, 32 hex digits)")
 	}
 	return a, nil
 }
@@ -419,7 +419,7 @@ type maintenanceInput struct {
 // openMaintenance 读并核对维护原件(文件摘要、请求摘要、部署身份、库名),都对了才连库;连上之后再核当前目录状态与票据。
 func openMaintenance(ctx context.Context, c config.Config, a cliArgs) (*maintenanceInput, error) {
 	bad := func() (*maintenanceInput, error) {
-		return nil, errors.New("维护原件、部署身份或当前目录状态不匹配")
+		return nil, errors.New("the maintenance original, the deployment identity or the current catalog state does not match")
 	}
 	if !filepath.IsAbs(a.maintenanceFile) {
 		return bad()
@@ -503,34 +503,34 @@ func openMaintenance(ctx context.Context, c config.Config, a cliArgs) (*maintena
 		return fail(err)
 	}
 	if meta.CatalogRevision != request.CatalogRevision {
-		return fail(errors.New("目录修订已变化，固定请求不能重封"))
+		return fail(errors.New("the catalog revision has changed, the pinned request cannot be resealed"))
 	}
 	if meta.WriterEpoch != request.BeforeEpoch {
 		// 仅同一请求的永久成功原件允许幂等重读，不能把新请求伪装成旧 epoch 的重试。
 		stored, err := catalog.MaintenanceReceipt(ctx, request.RequestId)
 		if err != nil || !bytes.Equal(stored.RequestDigest, request.RequestDigest) || meta.WriterEpoch != request.AfterEpoch {
-			return fail(errors.New("epoch 已变化且没有匹配的永久请求结果"))
+			return fail(errors.New("the epoch has changed and there is no matching permanent outcome of this request"))
 		}
 	}
 	ticketID, err := hex.DecodeString(a.ticketHex)
 	if err != nil || len(ticketID) != 16 {
-		return fail(errors.New("票据 ID 无效"))
+		return fail(errors.New("invalid ticket ID"))
 	}
 	ticket, err := catalog.FreezeTicket(ctx, ticketID)
 	if err != nil {
 		return fail(err)
 	}
 	if !bytes.Equal(ticket.OperationId, request.RunId) || ticket.Generation != request.Generation || ticket.AttemptRevision != request.AttemptRevision || !bytes.Equal(ticket.ManifestDigest, request.Evidence.ManifestDigest) {
-		return fail(errors.New("票据与固定请求不属于同一次维护"))
+		return fail(errors.New("the ticket and the pinned request belong to different maintenance runs"))
 	}
 	if a.sub == subFreeze {
 		if !bytes.Equal(ticket.FreezeRequestId, request.RequestId) || !bytes.Equal(ticket.FreezeRequestDigest, request.RequestDigest) {
-			return fail(errors.New("票据未绑定本次冻结请求"))
+			return fail(errors.New("the ticket is not bound to this freeze request"))
 		}
 	} else {
 		proof := request.Evidence.GetReleaseReadiness()
 		if proof == nil || ticket.State != pb.SqlWriterFreezeTicket_CONSUMED || !bytes.Equal(proof.OriginalFreezeReceiptId, ticket.FreezeRequestId) || !bytes.Equal(proof.OriginalFreezeReceiptDigest, ticket.ConsumedReceiptDigest) {
-			return fail(errors.New("解冻原件与已消费票据不匹配"))
+			return fail(errors.New("the unfreeze original does not match the consumed ticket"))
 		}
 	}
 	return &maintenanceInput{db: db, catalog: catalog, request: request, ticketID: ticketID}, nil

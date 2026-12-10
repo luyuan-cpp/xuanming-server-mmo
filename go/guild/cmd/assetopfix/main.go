@@ -348,13 +348,13 @@ func openStore(ctx context.Context, c config.Config, permission authoritysql.Per
 	}
 	db, err := authoritysql.Open(ctx, dsn, data.DatabaseName, authoritysql.Backend(c.MySQL.Backend), 2, permission, placementOptions...)
 	if err != nil {
-		return nil, nil, errors.New("打开 MySQL 失败(DSN 含口令,不打印原错误)")
+		return nil, nil, errors.New("open MySQL failed (the DSN contains the password, so the original error is not printed)")
 	}
 	pingCtx, cancelPing := context.WithTimeout(ctx, pingTimeout)
 	defer cancelPing()
 	if err := db.PingContext(pingCtx); err != nil {
 		_ = db.Close()
-		return nil, nil, fmt.Errorf("连接 MySQL(库 %s)失败: %w", data.DatabaseName, err)
+		return nil, nil, fmt.Errorf("connect MySQL (database %s) failed: %w", data.DatabaseName, err)
 	}
 
 	// 与服务进程同一个控制集群句柄(ControlRedis 段、同一套键策略):缓存失效脚本的两把键同 tag,集群下照样执行。
@@ -362,12 +362,12 @@ func openStore(ctx context.Context, c config.Config, permission authoritysql.Per
 	rdb, err := clusterredis.New(redisConf, clusterredis.ControlClusterKeys)
 	if err != nil {
 		_ = db.Close()
-		return nil, nil, fmt.Errorf("ControlRedis 配置不合法,拒绝执行: %w", err)
+		return nil, nil, fmt.Errorf("invalid ControlRedis config, refusing to run: %w", err)
 	}
 	if err := rdb.Ping(pingCtx).Err(); err != nil {
 		_ = rdb.Close()
 		_ = db.Close()
-		return nil, nil, fmt.Errorf("连接缓存 Redis(%s)失败,拒绝执行(终结后无法失效帮会 / 成员缓存): %w",
+		return nil, nil, fmt.Errorf("connect cache Redis (%s) failed, refusing to run (guild / member caches could not be invalidated after finalizing): %w",
 			redisConf.Describe(), err)
 	}
 
@@ -381,7 +381,7 @@ func openStore(ctx context.Context, c config.Config, permission authoritysql.Per
 	if err != nil {
 		_ = rdb.Close()
 		_ = db.Close()
-		return nil, nil, fmt.Errorf("构造 GuildAssetStore 失败: %w", err)
+		return nil, nil, fmt.Errorf("build GuildAssetStore failed: %w", err)
 	}
 	return store, func(closeCtx context.Context) error {
 		frontier, publicationErr := repo.ClosePublication(closeCtx)
@@ -726,10 +726,10 @@ func observeQuiet(ctx context.Context, deps toolDeps, row data.AssetOpRow, witne
 // checkResolvable 是 resolve 的行级前置条件(§5.23 第 1 条)。force 只跳过"反复 UNKNOWN"这一条;证据另由 judge 判。
 func checkResolvable(r data.AssetOpRow, nowMs uint64, force bool) error {
 	if r.Status != pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_PENDING {
-		return fmt.Errorf("status=%s,不是 PENDING:已终结的行不能再人工改", r.Status)
+		return fmt.Errorf("status=%s, not PENDING: a finalized row can no longer be resolved manually", r.Status)
 	}
 	if r.CreatedMs+uint64(resolveMinAge/time.Millisecond) > nowMs {
-		return fmt.Errorf("创建于 %d 分钟前,不足 %v:新行循环还在正常重试,人工插手只会和它抢",
+		return fmt.Errorf("created %d minutes ago, younger than %v: the loop is still retrying this new row normally and manual intervention would only race with it",
 			ageMinutes(r.CreatedMs, nowMs), resolveMinAge)
 	}
 	if force {
@@ -737,8 +737,8 @@ func checkResolvable(r data.AssetOpRow, nowMs uint64, force bool) error {
 	}
 	unknown := uint32(assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_UNKNOWN)
 	if r.LastOutcome != unknown || r.Attempts < resolveMinAttempts {
-		return fmt.Errorf("last_outcome=%d attempts=%d:只处理反复 UNKNOWN(last_outcome=%d 且 attempts >= %d)的行;"+
-			"其它原因(玩家离线、背包满、战斗中)循环会自己收口,确需人工介入时加 -force(证据照查)",
+		return fmt.Errorf("last_outcome=%d attempts=%d: only rows that keep ending UNKNOWN (last_outcome=%d and attempts >= %d) are handled; "+
+			"the loop settles other causes (player offline, bag full, in combat) on its own, add -force when manual intervention is really needed (evidence is still checked)",
 			r.LastOutcome, r.Attempts, unknown, resolveMinAttempts)
 	}
 	return nil

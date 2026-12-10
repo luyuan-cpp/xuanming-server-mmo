@@ -94,9 +94,9 @@ func TestSupportedOutcomeOriginalReasonCodes(t *testing.T) {
 			}
 			require.ErrorContains(t, err, "("+c.code+")")
 			if c.capability {
-				require.ErrorContains(t, err, "旧局或原能力证据不完整")
+				require.ErrorContains(t, err, "legacy formation or incomplete original capability evidence")
 			} else {
-				require.ErrorContains(t, err, "持久创建原件与终局身份冲突")
+				require.ErrorContains(t, err, "persisted Create original conflicts with the outcome identity")
 			}
 		})
 	}

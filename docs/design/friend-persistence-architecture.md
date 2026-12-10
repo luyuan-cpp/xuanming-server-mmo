@@ -246,7 +246,7 @@ COMMIT;
 
 当前采用全服共享 TiDB 事务域，底层按 Region 分布。原文“按玩家独立分库，再用两次 RPC + Kafka 补偿建双边”已被确认的 TiDB 路线取代；该方案不能保持当前要求的双边原子性、双方硬上限和立即可见性，不再作为未来默认实现。
 
-原 Go 仓 `D:/luyuan/xuanming-server` 的对应实现是 `services/social/friend/internal/data/friend_repo.go:353` 的 `MySQLFriendRepo.AcceptRequest`。其 `friend-distributed-scaling.md` 前半为历史待决提案，后续 TiDB 决定、`deploy/tidb-init/01-social-tidb.sql` 与实际 `friend-dev-tidb.yaml` 配置才反映后来的路线。不能只读前半段就移植 Kafka 软上限方案。
+原 Go 仓（Pandora 仓 `luyuan-go/xuanming-server`）的对应实现是 `services/social/friend/internal/data/friend_repo.go:353` 的 `MySQLFriendRepo.AcceptRequest`。其 `friend-distributed-scaling.md` 前半为历史待决提案，后续 TiDB 决定、`deploy/tidb-init/01-social-tidb.sql` 与实际 `friend-dev-tidb.yaml` 配置才反映后来的路线。不能只读前半段就移植 Kafka 软上限方案。
 
 | 不变量 | 原 Go 实现 | 当前 C++/Go 与 Java 实现 |
 |---|---|---|

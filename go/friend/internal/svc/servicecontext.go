@@ -344,7 +344,7 @@ func openMySQL(c config.MySQLConf, backend authoritysql.Backend, permission auth
 
 	if err := db.PingContext(ctx); err != nil {
 		_ = db.Close()
-		return nil, fmt.Errorf("ping MySQL %s 失败(库 %s 不存在时先按 deploy/mysql-init/00_init_zone_dbs.sql 建库并授权): %w",
+		return nil, fmt.Errorf("ping MySQL %s failed (if database %s does not exist, create it and grant access with deploy/mysql-init/00_init_zone_dbs.sql first): %w",
 			MySQLTarget(c), c.DBName, err)
 	}
 	if err := verifySessionLockWaits(ctx, db, backend); err != nil {
@@ -359,7 +359,7 @@ func openMySQL(c config.MySQLConf, backend authoritysql.Backend, permission auth
 		dialect, _, err := sqldialect.Detect(ctx, db)
 		if err != nil || dialect != sqldialect.TiDB {
 			_ = db.Close()
-			return nil, fmt.Errorf("好友权威池必须连接TiDB: %w", errors.Join(err, errors.New("后端校验未通过")))
+			return nil, fmt.Errorf("the friend authority pool must connect to TiDB: %w", errors.Join(err, errors.New("backend check failed")))
 		}
 		var mode, isolation, replica, consistency, snapshot string
 		var staleness, lowResolution int64
@@ -368,7 +368,7 @@ func openMySQL(c config.MySQLConf, backend authoritysql.Backend, permission auth
 			Scan(&mode, &isolation, &staleness, &lowResolution, &replica, &consistency, &snapshot)
 		if err != nil || mode != "pessimistic" || isolation != "READ-COMMITTED" || staleness != 0 || lowResolution != 0 || replica != "leader" || consistency != "strict" || snapshot != "" {
 			_ = db.Close()
-			return nil, fmt.Errorf("TiDB好友权威池必须使用RC悲观强读会话: %w", errors.Join(err, errors.New("权威会话参数校验未通过")))
+			return nil, fmt.Errorf("the TiDB friend authority pool must use READ-COMMITTED pessimistic strong-read sessions: %w", errors.Join(err, errors.New("authority session variable check failed")))
 		}
 	}
 	return db, nil

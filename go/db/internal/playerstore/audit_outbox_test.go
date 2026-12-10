@@ -328,10 +328,29 @@ func TestAuditLimits_MatchCpp(t *testing.T) {
 	}
 }
 
+// 金样:片号进主键,算法一改,已有的行就落在别的片上。值是 splitmix64 终结函数 % 16(Mix64(1) = 0x5692161d100b05e5)。
 func TestAuditShardOf(t *testing.T) {
-	for player, want := range map[uint64]uint32{7: 7, 23: 7, 16: 0, 0: 0} {
+	for player, want := range map[uint64]uint32{0: 0, 1: 5, 7: 4, 16: 13, 23: 5, 64: 3} {
 		if got := AuditShardOf(player); got != want {
 			t.Fatalf("AuditShardOf(%d) = %d, want %d", player, got, want)
+		}
+	}
+}
+
+// 同一个存档库里的玩家(player_id % 64 相同,生产 TiDB 档 K = 64)也要摊满 16 片。
+// 2026-12-08 之前片号是 player_id % 16,16 整除 64,一个库的全部玩家落在同一片,转发并行度和写入尾巴都只剩 1。
+func TestAuditShardOfSpreadsPlayersOfOneStoreDatabase(t *testing.T) {
+	const storeDatabases, playersPerDatabase = 64, 2000
+	for _, database := range []uint64{0, 1, 7, 63} {
+		var perShard [AuditOutboxShards]int
+		for i := uint64(1); i <= playersPerDatabase; i++ {
+			perShard[AuditShardOf(database+storeDatabases*i)]++
+		}
+		for shard, n := range perShard {
+			// 均值 125;Mix64 是确定的,这几组的实际下限在 90 上下,取 60 只拦「某片空着或几乎空着」。
+			if n < 60 {
+				t.Fatalf("store database %d: shard %d got %d of %d players: %v", database, shard, n, playersPerDatabase, perShard)
+			}
 		}
 	}
 }

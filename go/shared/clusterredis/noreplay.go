@@ -22,7 +22,7 @@ type ResultUnknownError struct {
 }
 
 func (e *ResultUnknownError) Error() string {
-	return "clusterredis: 结果未知(连接在命令发出后出错): " + e.Err.Error()
+	return "clusterredis: result unknown (connection failed after the command was sent): " + e.Err.Error()
 }
 
 // Cause 返回原始的网络层错误。

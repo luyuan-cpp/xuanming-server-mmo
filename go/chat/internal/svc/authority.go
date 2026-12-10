@@ -29,7 +29,7 @@ const RoleFenceCaller = "chat"
 func openDirectory(c config.Config) (*grpc.ClientConn, rolefence.StateReader, authority.ProfileReader, error) {
 	client, err := zrpc.NewClient(dsclient.Conf(c.DataServiceRpc))
 	if err != nil {
-		return nil, nil, nil, fmt.Errorf("聊天目录客户端装配失败: %w", err)
+		return nil, nil, nil, fmt.Errorf("create chat directory client: %w", err)
 	}
 	dsClient := dspb.NewDataServiceClient(client.Conn())
 	// 读角色护栏与读玩家画像用同一把密钥:密钥按调用方发,签名里带着方法名(accountdirectory.ChatCaller 的注释)。
@@ -37,7 +37,7 @@ func openDirectory(c config.Config) (*grpc.ClientConn, rolefence.StateReader, au
 	states, err := rolefence.NewDirectoryReader(dsClient, RoleFenceCaller, secret)
 	if err != nil {
 		_ = client.Conn().Close()
-		return nil, nil, nil, fmt.Errorf("聊天调用方密钥 %s 不可用: %w", rolefence.SecretEnv(RoleFenceCaller), err)
+		return nil, nil, nil, fmt.Errorf("chat caller secret %s is unavailable: %w", rolefence.SecretEnv(RoleFenceCaller), err)
 	}
 	profiles := authority.ProfileReaderFunc(func(callCtx context.Context, playerID uint64) (authority.PlayerProfile, error) {
 		req := &dspb.GetPlayerChannelIdentityRequest{PlayerId: playerID}

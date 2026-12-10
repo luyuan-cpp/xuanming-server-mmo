@@ -207,3 +207,44 @@ func TestAuthFailureTip(t *testing.T) {
 		}
 	}
 }
+
+// cancelOnFirstCommandHook 在第一条业务命令到达时取消请求 ctx(握手命令放行),模拟持锁期间客户端断开或 zrpc 超时。
+type cancelOnFirstCommandHook struct {
+	fired  atomic.Bool
+	cancel context.CancelFunc
+}
+
+func (h *cancelOnFirstCommandHook) DialHook(next redis.DialHook) redis.DialHook { return next }
+
+func (h *cancelOnFirstCommandHook) ProcessHook(next redis.ProcessHook) redis.ProcessHook {
+	return func(ctx context.Context, cmd redis.Cmder) error {
+		if !isSemanticsHandshake(cmd) && h.fired.CompareAndSwap(false, true) {
+			h.cancel()
+		}
+		return next(ctx, cmd)
+	}
+}
+
+func (h *cancelOnFirstCommandHook) ProcessPipelineHook(next redis.ProcessPipelineHook) redis.ProcessPipelineHook {
+	return next
+}
+
+// 2026-12-07:请求 ctx 在持锁期间被取消,账号锁照样释放。修复前释放拿请求 ctx,go-redis 取连接之前先看 ctx,释放命令发不出去,
+// 锁要等 AccountLockTTL 过期,期间同账号重登一律 kLoginInProgress(建角锁 10-13 已按同一原因改过,登录这里漏了)。
+// 令牌签发是拿锁之后的一步,签发的第一条命令到达时取消请求 ctx。变异:把 Login 第 1 步 defer 里的 releaseCtx 换回 l.ctx,这条红。
+func TestLoginReleasesTheAccountLockAfterTheRequestIsCanceled(t *testing.T) {
+	const account = "wx_canceled_mid_login"
+	env := newSemanticsEnv(t, semanticsProvider{account: account}, false)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	tokenRdb := redis.NewClient(&redis.Options{Addr: env.mr.Addr(), MaxRetries: -1})
+	t.Cleanup(func() { _ = tokenRdb.Close() })
+	tokenRdb.AddHook(&cancelOnFirstCommandHook{cancel: cancel})
+	env.svcCtx.TokenManager = token.NewManager(tokenRdb, token.Config{AccessTokenTTL: time.Hour, RefreshTokenTTL: 24 * time.Hour})
+
+	resp, err := NewLoginLogic(ctx, env.svcCtx).Login(&loginpb.LoginRequest{AuthType: env.authType, AuthToken: "code"})
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	require.Error(t, ctx.Err(), "持锁期间请求 ctx 应已取消,否则这条用例测不到修复")
+	require.False(t, env.mr.Exists(accountLoginLockKey(account)), "请求 ctx 取消之后账号锁也要释放,不能空占到 AccountLockTTL")
+}

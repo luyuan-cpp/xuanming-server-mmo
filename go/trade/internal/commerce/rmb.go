@@ -49,7 +49,7 @@ type RmbConsignments struct {
 
 func (s *RmbConsignments) Create(ctx context.Context, account string, player, revision uint64, zone uint32, in *tradepb.CreateRmbConsignmentRequest) (*tradepb.TradeCommerceRecord, error) {
 	if s == nil || s.Engine == nil || s.Mall == nil || s.Directory == nil || s.Sealer == nil {
-		return nil, errors.New("人民币寄售依赖未装配")
+		return nil, errors.New("RMB consignment dependencies are not wired")
 	}
 	if !accountdirectory.ValidAccount(account) || player == 0 || revision == 0 || zone == 0 || in == nil || in.PriceFen == 0 || in.PriceFen > 9_000_000_000_000_000 || !utf8.ValidString(in.Title) || strings.TrimSpace(in.Title) == "" || len(utf16.Encode([]rune(in.Title))) > 128 {
 		return nil, ErrInvalid
@@ -146,7 +146,7 @@ func (s *RmbConsignments) save(ctx context.Context, old *tradepb.TradeCommerceRe
 			return corrupt(err)
 		}
 		if w.Rmb == nil {
-			return corrupt(errors.New("人民币合同缺少条款"))
+			return corrupt(errors.New("RMB contract is missing its terms"))
 		}
 		if err := body(tx, r, w); err != nil {
 			return err
@@ -205,7 +205,7 @@ func (s *RmbConsignments) Cancel(ctx context.Context, account string, id uint64)
 }
 func (e *Engine) planRmb(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow, now uint64) error {
 	if w.Rmb == nil {
-		return errors.New("人民币合同条款缺失")
+		return errors.New("RMB contract terms are missing")
 	}
 	switch w.Stage {
 	case "rmb_escrow":
@@ -232,7 +232,7 @@ func (e *Engine) planRmb(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerc
 		}
 		a := leg(w, "seller_debit")
 		if !applied(a) {
-			return errors.New("人民币交付缺少原扣出证据")
+			return errors.New("RMB delivery is missing the original debit evidence")
 		}
 		if err := transferLeg(w, "rmb_buyer_credit", r.BuyerPlayerId, a); err != nil {
 			return err
@@ -245,7 +245,7 @@ func (e *Engine) planRmb(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerc
 				r.Status = Settled
 			case l.Role != "rmb_buyer_credit":
 				// 补发没到账:买家手里已有一部分,不能退款;转人工,可再 reissue(jubaozhai-market.md §16.1)。
-				markManual(r, w, manualReasonFinalCredit, "人民币寄售交付补发没到账", now)
+				markManual(r, w, manualReasonFinalCredit, "RMB consignment delivery reissue did not arrive", now)
 			default:
 				w.Stage = "rmb_refund"
 				r.Status = 8
@@ -265,7 +265,7 @@ func (e *Engine) planRmb(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerc
 				w.Stage = "rmb_returned"
 				r.Status = Cancelled
 			} else {
-				markManual(r, w, manualReasonRmbReturn, "人民币寄售退回没到账", now)
+				markManual(r, w, manualReasonRmbReturn, "RMB consignment return did not arrive", now)
 			}
 		}
 	}
@@ -277,7 +277,7 @@ func (s *RmbConsignments) step(ctx context.Context, r *tradepb.TradeCommerceReco
 		return corrupt(err)
 	}
 	if w.Rmb == nil {
-		return corrupt(errors.New("人民币合同缺少原件"))
+		return corrupt(errors.New("RMB contract is missing its original terms"))
 	}
 	t := w.Rmb
 	switch w.Stage {
@@ -308,7 +308,7 @@ func (s *RmbConsignments) step(ctx context.Context, r *tradepb.TradeCommerceReco
 			return s.cancelRole(ctx, r, w)
 		}
 		if first.State == dspb.AccountRoleTradeState_ACCOUNT_ROLE_TRADE_STATE_TRANSFERRED {
-			return corrupt(errors.New("上架合同却已有角色过户终局"))
+			return corrupt(errors.New("listed contract already has a final role transfer outcome"))
 		}
 		if err := s.seal(ctx, first); err != nil {
 			return err
@@ -346,7 +346,7 @@ func (s *RmbConsignments) step(ctx context.Context, r *tradepb.TradeCommerceReco
 			if t.CharacterPlayerId == 0 {
 				a := leg(w, "seller_debit")
 				if !applied(a) {
-					return corrupt(errors.New("登记前缺少托管终局"))
+					return corrupt(errors.New("escrow final outcome is missing before mall registration"))
 				}
 				var err error
 				raw, err = proto.MarshalOptions{Deterministic: true}.Marshal(a)
@@ -402,9 +402,9 @@ func (s *RmbConsignments) step(ctx context.Context, r *tradepb.TradeCommerceReco
 	case "rmb_delivered", "rmb_returned", "manual":
 		return nil
 	default:
-		return corrupt(errors.New("未知人民币合同阶段"))
+		return corrupt(errors.New("unknown RMB contract stage"))
 	}
-	return corrupt(errors.New("人民币合同类型与阶段不符"))
+	return corrupt(errors.New("RMB contract kind does not match its stage"))
 }
 func (s *RmbConsignments) checkAssetIdentity(ctx context.Context, r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow) error {
 	t := w.Rmb
@@ -429,7 +429,7 @@ func (s *RmbConsignments) checkAssetIdentity(ctx context.Context, r *tradepb.Tra
 }
 func (s *RmbConsignments) seal(ctx context.Context, receipt *dspb.AccountRoleTradeReceipt) error {
 	if s.Sealer == nil {
-		return errors.New("角色封存通道未装配")
+		return errors.New("role seal channel is not wired")
 	}
 	if len(receipt.Holders) == 0 {
 		return nil
@@ -482,7 +482,7 @@ func (s *RmbConsignments) cancelRole(ctx context.Context, r *tradepb.TradeCommer
 func (s *RmbConsignments) transferRole(ctx context.Context, r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow) error {
 	t := w.Rmb
 	if t.TransferTxId == 0 || !accountdirectory.ValidAccount(t.BuyerAccount) {
-		return corrupt(errors.New("角色过户缺少原tx身份"))
+		return corrupt(errors.New("role transfer is missing the original tx identity"))
 	}
 	in := &dspb.TransferAccountRoleRequest{TxId: t.TransferTxId, ListingId: r.CommerceId, PlayerId: t.CharacterPlayerId, SellerAccount: t.SellerAccount, BuyerAccount: t.BuyerAccount, ExpectedOwnerRevision: t.SellerOwnerRevision}
 	_, err := s.Directory.Transfer(ctx, in)
@@ -855,13 +855,13 @@ func (s *RmbConsignments) pollDeliveries(ctx context.Context) error {
 		return noWrite(err)
 	}
 	if page.Entries == nil || len(page.Entries) > 20 {
-		return noWrite(errors.New("人民币交付页非法"))
+		return noWrite(errors.New("RMB delivery page is invalid"))
 	}
 	// 复用已验证的商城稳定复合游标规则；先验整页，业务意图本身不增加分页字段。
 	check := mallPollPage{Entries: make([]mallPollEntry, 0, len(page.Entries))}
 	for _, e := range page.Entries {
 		if e.Intent == nil {
-			return noWrite(errors.New("人民币交付意图缺失"))
+			return noWrite(errors.New("RMB delivery intent is missing"))
 		}
 		check.Entries = append(check.Entries, mallPollEntry{Intent: &mallIntent{OrderID: e.Intent.Order}, Cursor: e.Cursor})
 	}
@@ -878,7 +878,7 @@ func (s *RmbConsignments) pollDeliveries(ctx context.Context) error {
 			return errors.Join(failures, noWrite(err))
 		}
 		if err := s.deliver(ctx, *entry.Intent); err != nil {
-			failures = errors.Join(failures, fmt.Errorf("人民币交付 %s: %w", entry.Intent.Order, err))
+			failures = errors.Join(failures, fmt.Errorf("RMB delivery %s: %w", entry.Intent.Order, err))
 		}
 		s.deliveryCursor = *entry.Cursor
 	}
@@ -895,7 +895,7 @@ func (s *RmbConsignments) pollReturns(ctx context.Context) error {
 		return noWrite(err)
 	}
 	if page.Entries == nil || len(page.Entries) > 20 {
-		return noWrite(errors.New("人民币回退页非法"))
+		return noWrite(errors.New("RMB return page is invalid"))
 	}
 	previous, upper, err := parseReturnCursor(s.returnCursor)
 	if err != nil {
@@ -903,20 +903,20 @@ func (s *RmbConsignments) pollReturns(ctx context.Context) error {
 	}
 	for i, e := range page.Entries {
 		if e.Intent == nil || e.Cursor == nil {
-			return noWrite(errors.New("人民币回退原件或游标缺失"))
+			return noWrite(errors.New("RMB return entry is missing the original intent or cursor"))
 		}
 		if _, err := canonicalID(e.Intent.Listing); err != nil {
 			return noWrite(err)
 		}
 		if *e.Cursor == "" {
 			if i != len(page.Entries)-1 {
-				return noWrite(errors.New("回退游标提前终止"))
+				return noWrite(errors.New("return cursor ended prematurely"))
 			}
 			continue
 		}
 		next, bound, err := parseReturnCursor(*e.Cursor)
 		if err != nil || next != e.Intent.Listing || next <= previous || upper != "" && upper != bound {
-			return noWrite(errors.New("人民币回退水位非法"))
+			return noWrite(errors.New("RMB return watermark is invalid"))
 		}
 		previous, upper = next, bound
 	}

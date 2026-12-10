@@ -114,7 +114,7 @@ enum class AssetOpDirection : uint8_t
 	kCount
 };
 
-constexpr int kAssetOpMaxTxPerStream = 4;
+constexpr int kAssetOpMaxTxPerStream = 6;
 
 struct AssetOpStreamRule
 {
@@ -126,19 +126,23 @@ struct AssetOpStreamRule
 
 constexpr AssetOpStreamRule kAssetOpStreamRules[] = {
 	{ASSET_OP_STREAM_GUILD_DEBIT, AssetOpDirection::kDebit, 3,
-	 {TX_GUILD_DONATE, TX_GUILD_BOUNTY_ESCROW, TX_GUILD_EMBLEM_UNLOCK, TX_UNKNOWN}},
-	{ASSET_OP_STREAM_GUILD_CREDIT, AssetOpDirection::kCredit, 4,
-	 {TX_GUILD_SHOP, TX_GUILD_ACTIVITY_REWARD, TX_GUILD_WAR_REWARD, TX_GUILD_BOUNTY_PAYOUT}},
+	 {TX_GUILD_DONATE, TX_GUILD_BOUNTY_ESCROW, TX_GUILD_EMBLEM_UNLOCK, TX_UNKNOWN, TX_UNKNOWN, TX_UNKNOWN}},
+	// TX_GUILD_BOUNTY_REFUND:追杀令本金退还发布人(到期、撕单),退回本人托管的银两,不判获取封禁(GainBlockService::CountsAsGain)。
+	// TX_GUILD_EMBLEM_REFUND:帮徽买断扣款到账时帮会已解散 / 徽记编号无效,原额退回下单人的灵石,同样不判获取封禁;
+	// 只许单币种包(应用闸门里紧跟 GUILD_DEBIT 单币种契约的那道包校验,fair-monetization-v2-asset-seams.md §1.4)。
+	{ASSET_OP_STREAM_GUILD_CREDIT, AssetOpDirection::kCredit, 6,
+	 {TX_GUILD_SHOP, TX_GUILD_ACTIVITY_REWARD, TX_GUILD_WAR_REWARD, TX_GUILD_BOUNTY_PAYOUT, TX_GUILD_BOUNTY_REFUND,
+	  TX_GUILD_EMBLEM_REFUND}},
 	// TX_PAYMENT_REVERSAL:真钱付款被渠道撤销后,把官方订单发放的物品或货币扣回(payment-recharge.md §22.6)。
 	{ASSET_OP_STREAM_TRADE_DEBIT, AssetOpDirection::kDebit, 4,
-	 {TX_AUCTION_SELL, TX_TRADE, TX_AUCTION_BUY, TX_PAYMENT_REVERSAL}},
+	 {TX_AUCTION_SELL, TX_TRADE, TX_AUCTION_BUY, TX_PAYMENT_REVERSAL, TX_UNKNOWN, TX_UNKNOWN}},
 	// TX_AUCTION_RETURN:退回本人托管的资产,不判获取封禁(GainBlockService::CountsAsGain,审计 r2-trade#1)。
 	{ASSET_OP_STREAM_TRADE_CREDIT, AssetOpDirection::kCredit, 3,
-	 {TX_AUCTION_BUY, TX_TRADE, TX_AUCTION_RETURN, TX_UNKNOWN}},
+	 {TX_AUCTION_BUY, TX_TRADE, TX_AUCTION_RETURN, TX_UNKNOWN, TX_UNKNOWN, TX_UNKNOWN}},
 	{ASSET_OP_STREAM_SYSTEM_CREDIT, AssetOpDirection::kCredit, 3,
-	 {TX_SYSTEM_GRANT, TX_MAIL_ATTACHMENT, TX_GM_GRANT, TX_UNKNOWN}},
+	 {TX_SYSTEM_GRANT, TX_MAIL_ATTACHMENT, TX_GM_GRANT, TX_UNKNOWN, TX_UNKNOWN, TX_UNKNOWN}},
 	{ASSET_OP_STREAM_GM_RECALL, AssetOpDirection::kDebit, 1,
-	 {TX_BATCH_RECALL, TX_UNKNOWN, TX_UNKNOWN, TX_UNKNOWN}},
+	 {TX_BATCH_RECALL, TX_UNKNOWN, TX_UNKNOWN, TX_UNKNOWN, TX_UNKNOWN, TX_UNKNOWN}},
 };
 static_assert(std::size(kAssetOpStreamRules) == 6, "流规则表与 AssetOpStream 的 6 条流脱节");
 
@@ -176,6 +180,7 @@ int64_t DefaultNowMs()
 PlayerAssetOpSystem::PersistFn g_persistFn = &PlayerLifecycleSystem::SavePlayerForAssetCommit;
 PlayerAssetOpSystem::AddCurrencyFn g_addCurrencyFn = &CurrencySystem::AddCurrency;
 PlayerAssetOpSystem::NowMsFn g_nowMsFn = &DefaultNowMs;
+PlayerAssetOpSystem::MayBeMarkedReleasedFn g_mayBeMarkedReleasedFn = &PlayerLifecycleSystem::MayPlayerStoreBeMarkedReleased;
 
 // nullptr 的含义由 asset_op_auth.h 约定:走默认实现(读环境变量
 // MMORPG_ASSET_OP_SECRET_<CALLER> 并缓存)。密钥值**不进日志、不进仓库**。
@@ -1677,6 +1682,16 @@ void Decide(AssetOpRpc rpc, const ::AssetOpRequest& request, ::AssetOpResponse& 
 		Answer(response, ASSET_OP_OUTCOME_RETRY, kAssetFrozen);
 		return;
 	}
+	if (g_mayBeMarkedReleasedFn(request.player_id()))
+	{
+		// 写权行可能还是本实例写下的 released=1:断线重连取消了退出,清掉它的那一笔还没提交。Go 的自动放弃把 released=1
+		// 当作「没有实体持有他」(go/shared/assetop/abandon.go 条件 3),这时记的账不在那笔释放的快照里,那一笔存盘又迟迟
+		// 落不了地的话,放弃会和本地应用各算一次(player-save-direct-commit.md §9 第 9 条第三款)。中止占位也是一笔账本改动,
+		// 一并挡住。请求一笔存盘把 released 清回 0(在途时排在后面合并),回 RETRY;Go 按原 seq 重投,清掉之后照常处理。
+		(void)RequestAssetOpPersist(player, nowMs);
+		Answer(response, ASSET_OP_OUTCOME_RETRY, kAssetPlayerNotHere);
+		return;
+	}
 
 	// APPLIED、REJECTED 和中止都须保存窗口内身份；预算拒绝必须先于任何资产改动。
 	if (!HasReceiptRoom(*ledgerComp, request, AssetSnapshot{}))
@@ -1711,6 +1726,16 @@ void Decide(AssetOpRpc rpc, const ::AssetOpRequest& request, ::AssetOpResponse& 
 	// 帮会捐献保留单币种契约；物品与多币种托管只由交易流承载。
 	// 这是纯包校验，必须先于背包加载依赖，避免坏请求被当作暂不可用反复重投。
 	if (rpc == AssetOpRpc::kDebit && request.stream() == ASSET_OP_STREAM_GUILD_DEBIT &&
+		(request.bundle().currencies_size() != 1 || request.bundle().items_size() != 0 ||
+		 request.bundle().item_uuids_size() != 0 || request.bundle().item_instances_size() != 0 ||
+		 request.bundle().pet_id() != 0 || request.bundle().has_pet_instance()))
+	{
+		RejectAndRecord(player, *ledgerComp, request, kAssetInvalidBundle, nowMs, response);
+		return;
+	}
+	// 帮徽买断退款只退原扣款包:恰好 1 条货币、不带任何物品与宝宝(与上面 GUILD_DEBIT 的单币种契约对称,
+	// fair-monetization-v2-asset-seams.md §1.4)。不判获取封禁的退款类交易只许退回本人付出过的东西,不能夹带别的。同样是纯包校验。
+	if (rpc == AssetOpRpc::kCredit && static_cast<TransactionType>(request.tx_type()) == TX_GUILD_EMBLEM_REFUND &&
 		(request.bundle().currencies_size() != 1 || request.bundle().items_size() != 0 ||
 		 request.bundle().item_uuids_size() != 0 || request.bundle().item_instances_size() != 0 ||
 		 request.bundle().pet_id() != 0 || request.bundle().has_pet_instance()))
@@ -1899,6 +1924,11 @@ void PlayerAssetOpSystem::SetSecretLookupForTest(AssetOpSecretLookup fn)
 {
 	// nullptr = 恢复默认(读环境变量并缓存),与 VerifyAssetOpAuth 的约定一致。
 	g_secretLookup = fn;
+}
+
+void PlayerAssetOpSystem::SetMayBeMarkedReleasedFnForTest(MayBeMarkedReleasedFn fn)
+{
+	g_mayBeMarkedReleasedFn = (fn == nullptr) ? &PlayerLifecycleSystem::MayPlayerStoreBeMarkedReleased : fn;
 }
 
 void PlayerAssetOpSystem::SetNowFnForTest(NowMsFn fn)

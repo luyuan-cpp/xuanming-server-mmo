@@ -7,7 +7,7 @@
 > 2026-10-15 的文档更新与本次合并保留这些历史证据；它们不代表当前合并后的 RPC / ECS 等改动已复验。后续验证见 §9，首次实现阶段的记录见 §10.8。
 > 前置:[equipment-attributes.md](equipment-attributes.md)(一期:随机属性 + 穿脱 + 战斗类属性)。本文只写二期新增的部分,
 > 一期的表、协议、函数沿用不重复;两份文档冲突时,二期范围内以本文为准。
-> 服务器实现位于当前主干；旧隔离工作树 `E:\work\xuanming-server-mmo-equip` 的 `feat/equip-enhance-inlay` 停在历史改写前，已作废，不要再合：
+> 服务器实现位于当前主干；旧隔离工作树 `E:\work\xuanming-server-mmo-equip`〔2026-12-08 更正：是本仓 `luyuan-cpp/xuanming-server-mmo` 当时的本机工作树（AGENTS §9 按 GitHub 地址定位，不写死盘符）〕 的 `feat/equip-enhance-inlay` 停在历史改写前，已作废，不要再合：
 > 配表 `data/EquipEnhance.xlsx` / `data/EquipGem.xlsx` / `data/EquipGemSocket.xlsx` + `data/Item.xlsx` 新行 + `data/tip/Tip.xlsx` 新码;
 > 协议 `proto/common/component/item_base_comp.proto`、`proto/scene/player_bag.proto`、`proto/common/rollback/transaction_log.proto`;
 > 纯规则 `cpp/libs/services/scene/player/system/equip_attribute_rules.h`;编排 `cpp/libs/services/scene/player/system/player_equip.{h,cpp}`;
@@ -219,7 +219,7 @@ message EquipInstanceData
 }
 ```
 
-`ItemComp.equip`(5)与 `ItemEntry.equip`(14)共用这个消息,`bag_marshal` 是带 presence 的整份 `CopyFrom`,
+`ItemComp.equip`(5)与 `ItemEntry.equip`(14)共用这个消息(2026-12-09 起 `ItemEntry` 只剩 `instance` / `pos` / `bag_type`,投影字段 1–3、13、14 已删除并 reserved,见 [player-data-capacity-and-slimming-audit.md](./player-data-capacity-and-slimming-audit.md)「背包条目去投影」;现在装备数据只随 `ItemEntry.instance.equip` 走),`bag_marshal` 是带 presence 的整份 `CopyFrom`,
 所以**容器层与存档层零改动**。`proto/common/database/bag_quest_mail_data.proto` 里 `ItemEntry` 的 TODO 表:
 6 号 `enchant_level`、8 号 `gem_uuids` 改注为「不再启用,已由字段 14 `equip` 承载,别复用」(同 7 号的写法);
 `item_store.h`、`bag_marshal.{h,cpp}` 里说「强化等级 / 镶嵌仍是预留」的注释同步改。

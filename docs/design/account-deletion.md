@@ -17,7 +17,7 @@
 ## 2. 现状
 
 - 服务端已能验 Apple / Google 身份令牌(`auth_type` 为 `apple` / `google`,账号 `apple_<sub>` / `google_<sub>`),未编译。
-- 客户端(`D:\luyuan\mmorpg-client`)只有口令登录界面。`LoginAuthTypes.Apple` / `Google` 与 `LoginCredential.ForThirdParty` 已在;没有任何原生插件(`Assets/Plugins` 下只有 protobuf 的 dll)。登录页有「游戏设置」面板(`QdaoServerSelectView.LoginUtilities.cs`),客户端常量在 `Assets/Scripts/Core/ClientSettings.cs`。
+- 客户端(`luhailong-cpp/mmorpg-client`)只有口令登录界面。`LoginAuthTypes.Apple` / `Google` 与 `LoginCredential.ForThirdParty` 已在;没有任何原生插件(`Assets/Plugins` 下只有 protobuf 的 dll)。登录页有「游戏设置」面板(`QdaoServerSelectView.LoginUtilities.cs`),客户端常量在 `Assets/Scripts/Core/ClientSettings.cs`。
 - 全仓没有账号注销。可以直接复用的部件:
   - **删角**:`data_service.RemoveAccountRoles`,两阶段(准备令牌 `RemovalToken` → 六个参与者全通过 → 墓碑);墓碑不可逆、修订号加 1;墓碑之后的收尾(`settleRemovedRole`:释放名字、删 `account_role_removal` 小表)失败由后台 `ResumeRemovals` 接着做。现在唯一的生产入口是运维摘孤儿 `LoginAdmin.RemovePlayersFromAccounts`。**删角今天不删玩家数据**:存档、好友、邮件都留着,只是角色再也进不去。
   - **试探**:协调者 `DryRun`(`PrepareRoleFreeze(dry_run=true)`),只跑参与者的挂起判定,不写。
@@ -143,7 +143,7 @@ ACTIVE(0) ──申请:重新认证 + 预检通过──▶ PENDING(1) ──冷
 - `zone_id` 只用来选路:网关按区找 login(与 `/api/login` 同一个选路器);各区 login 共用同一地域的目录,任一区都能办,客户端填最近登录或当前选中的区。
 - `code` 沿用网关现有业务码与映射(成功、认证拒绝、故障按 tip 的 `fault` 列、限流),限流沿用登录那一桶。
 - `tip` 是 login 回的 tip 码(0 = 没有),客户端按它分支,不解析 `message`:2000 凭证无效(重新拉起渠道)、2035 渠道不可用(稍后再试)、2038 冷静期中、2039 预检没过(看 `blockers`)、2040 已在执行无法撤销、2041 需要重新授权(Apple 授权码无效)。
-- `blockers[].reason` 是低基数枚举串:`guild_leader`(帮主,只在申请时拦,§6.3)、`role_listed`(角色寄售中)、`team_membership` / `team_invite_index` / `team_application_index` / `team_launch_role`(组队)、`match_authority_ticket` / `match_role_occupancy` / `match_spectator` / `match_challenge_invitation`(匹配、观战、切磋)、`trade_commerce`(交易行订单)、`trade_asset_op` / `mail_asset_op` / `guild_asset_op` / `player_inbox_item` / `guild_trial_*` / `guild_war_credit_owed`(物品或奖励还在处理;最后一个是帮战入账排在待入账表里,2026-11-27 登记);客户端认不出的按「有未完成的游戏内事务」显示。
+- `blockers[].reason` 是低基数枚举串:`guild_leader`(帮主,只在申请时拦,§6.3)、`role_listed`(角色寄售中)、`team_membership` / `team_invite_index` / `team_application_index` / `team_launch_role`(组队)、`match_authority_ticket` / `match_role_occupancy` / `match_spectator` / `match_challenge_invitation`(匹配、观战、切磋;删角时这张票与整队的 `team_launch_role` 不算已完赛、只等结算执行的那一局,2026-12-07,§6.2)、`match_battle_settlement_source`(个人结算还在路上:只挡过户,删角只在发件行状态为 NULL 或未知时挡,2026-12-07,§6.2)、`trade_commerce`(交易行订单)、`trade_asset_op` / `mail_asset_op` / `guild_asset_op` / `player_inbox_item` / `guild_trial_*` / `guild_war_credit_owed`(物品或奖励还在处理;最后一个是帮战入账排在待入账表里,2026-11-27 登记;`player_inbox_item` 删角时不算好友赠礼域与 Battle 结算域里还在 PENDING 的条目:赠礼由删角收尾作废并退回送礼方,Battle 结算随角色作废,2026-12-07,§6.2);客户端认不出的按「有未完成的游戏内事务」显示。
 - 时刻一律 Unix 秒。
 
 ## 6. 删除范围
@@ -166,9 +166,9 @@ ACTIVE(0) ──申请:重新认证 + 预检通过──▶ PENDING(1) ──冷
 | friend | `friend`、`friend_request`、`friend_block` 里这名玩家在任一侧的行;`friend_capacity` | — |
 | guild | `guild_member`、`guild_player_state`、`guild_application`、`guild_daily_counter`、`guild_player_op_seq`、`guild_client_request` 里这名玩家的行;他还是帮主时自动让位,帮里只剩他就解散帮会(§6.3)。帮战个人数据同一事务删(2026-11-27 补):`guild_war_garrison` 他那一格守旗快照(含名字与战斗快照)、`guild_war_player_state`、`guild_war_credit_owed`(给他的帮战待入账,钱随角色作废,与转换循环见到墓碑时放弃同一结论);删角触发的解散与 `DisbandGuild` 一样,提交之后释放该帮占领的灵脉 | 终态的 `guild_asset_op` 与历练记录:资产审计,也是其他成员的活动历史;`guild_jianghu_grudge_applied`:按对局记「这一局恩怨墙只入账一次」,只有对局 id 与时刻,删了重放会给对手帮再算一次(2026-11-26);`guild_war_battle` 对局记录(双方多名玩家共有)与 `guild_war_bounty` 追杀令(只有 player_id,终态行到期 30 天后由保留期清理删掉,`PurgeTerminalBounties`);帮派恩怨墙 `guild_jianghu_grudge_record`(每帮最近 20 场,含双方队长名):两个帮会共有的对局历史,同 `guild_war_battle` 保留,随新战绩滚出;`guild_jianghu_rival_summary` 只有帮会级统计与帮名,不含玩家(2026-11-30) |
 | mail | `mail_box`、收件人是他的 `mail_message`、`mail_state`、`mail_player_op_seq`、已封存活动(state=2)里的 `mail_campaign_recipient`;清理之后再寄给他的个人邮件在发件事务里锁他的副本复核,拒收(`kMailRecipientDeleted`,发件方按终态处理,理由见 §6.4) | 终态的 `mail_asset_op`:资产审计;**还在导入的活动名单里他那一行**:封存要核收件人行数等于导入人数,删了整份名单封不上,别人的奖励也发不出去 |
-| player_inbox | `player_inbox_stream`;`player_inbox_item` 的载荷、操作者、备注与原账号(去标识,2026-12-05 起不再整行删除) | `player_inbox_audit`;`player_inbox_item` 去标识后的收据(唯一键、seq、摘要、终态):同 `match_rating_applied`,删了生产方在墓碑之后重投就分不清收过没收过,凭「没收过」退款的好友赠礼会把已送达的再退一次;墓碑之后入箱对没收过的请求回 `kPlayerInboxRoleRemoved`([收件箱](player-inbox-service.md) §6.2、§9.1) |
+| player_inbox | `player_inbox_stream`;`player_inbox_item` 的载荷、操作者、备注与原账号(去标识,2026-12-05 起不再整行删除);赠礼域与 Battle 结算域还在 PENDING 的条目先作废(`finalized_by=ROLE_REMOVAL`):赠礼到账同一事务记退款发件行、由退款循环退回送礼方,欠他的退款随账号作废;Battle 结算随角色作废,不退给任何人(2026-12-07,[收件箱](player-inbox-service.md) §6.2「好友赠礼退款发件表」、下文「已完赛、只等结算的一局」) | `player_inbox_audit`;`player_inbox_item` 去标识后的收据(唯一键、seq、摘要、终态):同 `match_rating_applied`,删了生产方在墓碑之后重投就分不清收过没收过,凭「没收过」退款的好友赠礼会把已送达的再退一次;墓碑之后入箱对没收过的请求回 `kPlayerInboxRoleRemoved`([收件箱](player-inbox-service.md) §6.2、§9.1) |
 | trade | `trade_favorite` | 终态的 `trade_listing`、`trade_commerce`、`trade_asset_op`:与交易对手共有的成交记录,防欺诈与对账;合同里原身份的账号串一并保留,隐私政策写明;**`trade_player_op_seq`**:模块以「seq 行永不删除」做锁分析,`TestSeqTableRowsAreNeverDeleted` 守着,只是按玩家的计数 |
-| match(含组队) | `match_rating`、`match_network_profile`、`match_player_battle_report`(随之用 `releaseBattleReportsTx` 给共享战报减引用)、已到期的 `match_role_occupancy`、终态的观战与意图行(`match_spectator_head` 只在他已没有观战意图时删)、终态的 `match_join_intent`、`team_action_receipt`、他写的战斗剧本 `match_battle_script` 与选用 `match_battle_script_loadout`(选用只指向本人剧本或官方剧本,没有别人的引用)、论剑个人表 `match_ranked_player_prefs` / `match_ranked_player_season` / `match_ranked_reward` / `match_ranked_battle` / 本人侧 `match_ranked_rivalry`(利用宿敌对称性按精确主键清空对端镜像行 `opponent_name`、并清空 `match_ranked_featured_build.featured_player_name`,零全表扫描);天墉生死状个人数据(2026-11-30 补):本人的恩怨录 `match_grudge_relation` 与交手摘要 `match_grudge_log`、他发起的同目标冷却与每日计数 `match_jianghu_duel_cooldown` | 对局报告、结算、匹配票原件:多名玩家共有;**`match_rating_applied`**:按对局记「这一局评分只入账一次」,不是按玩家,删了重放会给同局其他人再算一次分;`match_grudge_applied` 同理,按对局记「这一局恩怨录只入账一次」(2026-11-26);`match_ranked_featured_build` 全局流派统计行保留(已清空被删角色展示名);`team_membership` 离队墓碑(组队 epoch 不能回退);`match_battle_script_review` 剧本审核流水:审核留痕(谁审了哪一版正文),按审计保留 180 天后删(按审核时刻算,配置 `BattleScript.ReviewRetentionDays`,`docs/design/battle-script.md` §6.4);别人恩怨录里指向他的镜像行(`match_grudge_relation` 里 `peer_player_id` 是他的行)只清名字 `peer_name`,胜负、连胜与对方的交手摘要是对方自己的历史,照留(按 `peer_player_id` 索引找全,2026-11-30);别人对他的生死状冷却行只有双方 id 与时刻,是对方的数据;生死状战书 `match_jianghu_duel_invitation`:两边共有的成局原件(含双方账号串与成员快照),同匹配票原件保留;隐私政策写明保留期 |
+| match(含组队) | `match_rating`、`match_network_profile`、`match_player_battle_report`(随之用 `releaseBattleReportsTx` 给共享战报减引用)、已到期的 `match_role_occupancy`、终态的观战与意图行(`match_spectator_head` 只在他已没有观战意图时删)、终态的 `match_join_intent`、`team_action_receipt`、他写的战斗剧本 `match_battle_script` 与选用 `match_battle_script_loadout`(选用只指向本人剧本或官方剧本,没有别人的引用)、论剑个人表 `match_ranked_player_prefs` / `match_ranked_player_season` / `match_ranked_reward` / `match_ranked_battle` / 本人侧 `match_ranked_rivalry`(利用宿敌对称性按精确主键清空对端镜像行 `opponent_name`、并清空 `match_ranked_featured_build.featured_player_name`,零全表扫描);天墉生死状个人数据(2026-11-30 补):本人的恩怨录 `match_grudge_relation` 与交手摘要 `match_grudge_log`、他发起的同目标冷却与每日计数 `match_jianghu_duel_cooldown` | 对局报告、结算、匹配票原件:多名玩家共有;他已完赛、只等结算执行的票在收尾里释放成 4(行保留),这一局他本人的结算随角色作废,发件箱销成 `dispatch_state=3`(2026-12-07,下文「已完赛、只等结算的一局」);**`match_rating_applied`**:按对局记「这一局评分只入账一次」,不是按玩家,删了重放会给同局其他人再算一次分;`match_grudge_applied` 同理,按对局记「这一局恩怨录只入账一次」(2026-11-26);`match_ranked_featured_build` 全局流派统计行保留(已清空被删角色展示名);`team_membership` 离队墓碑(组队 epoch 不能回退);`match_battle_script_review` 剧本审核流水:审核留痕(谁审了哪一版正文),按审计保留 180 天后删(按审核时刻算,配置 `BattleScript.ReviewRetentionDays`,`docs/design/battle-script.md` §6.4);别人恩怨录里指向他的镜像行(`match_grudge_relation` 里 `peer_player_id` 是他的行)只清名字 `peer_name`,胜负、连胜与对方的交手摘要是对方自己的历史,照留(按 `peer_player_id` 索引找全,2026-11-30);别人对他的生死状冷却行只有双方 id 与时刻,是对方的数据;生死状战书 `match_jianghu_duel_invitation`:两边共有的成局原件(含双方账号串与成员快照),同匹配票原件保留;隐私政策写明保留期 |
 | payment | — | 订单与支付流水:法定保留(税务、退款争议);未成年人额度行 `payment_spend` 只有身份摘要,随订单的合规保留 |
 | chat | — | 世界频道与私聊原件按现有 TTL 30 天过期;滥用举证要用,隐私政策写明 |
 | rank | 评级榜(match 是唯一的玩家榜生产者)上他的条目:match 的清理在删评分行的同一事务里,按他有评分的计分模式各写一行 `match_rank_removal`(事务发件箱);投榜循环调 `RemoveRankEntry`(rank 同一事务删分并立墓碑,迟到的旧批次带不回他),确认后删行;榜已封、已隐藏或不存在按摘完处理。发给他的榜单奖励邮件被拒收(`kMailRecipientDeleted`)时直接转放弃,不重投、不报人工(步骤与理由见 §6.4) | 已封榜的快照:是当期结算的凭证 |
@@ -203,6 +203,38 @@ ACTIVE(0) ──申请:重新认证 + 预检通过──▶ PENDING(1) ──冷
   - 他的名字在帮派恩怨墙上留到被新战绩挤出;生死状战书原件里的账号串与成员快照按共有原件保留,隐私政策写明。终态战书目前没有保留期清理(与注销无关的数据生命周期问题,另记)。
   - 删角之后若有人手工重放很早以前的对局结果(死信重放),入账会给他重建恩怨行:入账不看护栏副本;按局闸门挡住的是同一局的重复入账,挡不住从没入过账的旧局。正常情况下 7 天冷静期远长于结果消息的重投窗口。
   - Java 版 `purgePlayerData` 只按本人宿敌行回查对端,已在 Java 仓 `PARITY.md` 登记待做。
+
+**已完赛、只等结算的一局不再挡注销(2026-12-07,好友赠礼退款窗口一并查出,另一窗口当天修;未生成、未编译、未运行)**:
+- 问题:一局打完,Match 在 COMPLETE 终局的同一事务把参与者的票置 3、给每人写一行个人结算发件行(`match_battle_settlement_source`,`dispatch_state=1`);票要等他本人的 Battle 结算条目被 scene 执行(收件箱 APPLIED)、发件箱确认之后才释放成 4。整队开战停在 4(`team_launch` / `team_launch_role`),要全队的票都到 4 才关成 5。冷静期和执行期他进不了游戏(§4.3),这条结算永远执行不了:收件箱的 Battle 条目、他的票(3)与整队(4)一直算挂起,预检与执行都被 `player_inbox_item` / `match_authority_ticket` / `team_launch_role` 挡住;Battle 域运维作废两种模式都拒,运维没有解围办法,24 小时后只剩逾期告警(§4.5 第 5 步),触碰「账号真注销」红线。战斗中掉线之后再没上线的玩家走客服注销,执行期踢线落在战斗结束与结算执行之间,都会这样。还连累队友:整队关不了,同队别人的入队与历练也一直被这一行挡住。
+- 方案(各自看墓碑收尾,不互相等):
+  1. 准备删角(删角令牌,含申请时的试探)放行「已完赛、只等结算」的这一局,别的照旧:
+     - match `RoleFencePending`(`go/match/internal/authority/role_fence_pending.go`):票 `state=3` 且这一局(`formation_id`)有 COMPLETE 终局(`match_battle_completion.decision=1`),不算挂起;整队 launch 与他的成员行都是 4、且 launch 的 `battle_id` 有 COMPLETE 终局,不算挂起。只有 COMPLETE 提交把票置 3,只有成局 COMPLETE 之后的收尾把 launch 置 4,所以这两种状态就是「已完赛、只等结算」。票 1/2、launch 1/2/3、NULL 与未知状态照旧挡。
+     - 收件箱 `RolePending`:Battle 结算域里还在 PENDING 的条目不算挂起,与赠礼域同一份判据 `removalVoidedItemSQL`(也是收尾作废的范围);NULL、未知状态照旧挡,GM 处置域照旧挡。
+     - 过户(非删角令牌)全部照旧挡:结算属于原主人,要先执行。过户还要挡在途的个人结算(同日复核时补上):match 个人结算发件行 `match_battle_settlement_source` 的 `dispatch_state=1`(还没入箱,或已入箱、发件箱还没确认 APPLIED)算挂起,blocker `match_battle_settlement_source`。ABORT 的作废结算在 ABORT 里就把票放回 4,票挡不住这一段;过户之后原件带着的旧主人核不过,这一行就永远投不出去、也销不了账。删角不挡它(墓碑之后发件箱销成 3);0 旧归档、2、3 不挡,NULL 与未知状态两边都挡。按玩家查走新加的 `(player_id,dispatch_state,battle_id)` 索引,列入 match 启动核对的必需索引(`CheckCandidateIndexes`)。
+  2. 墓碑之后的收尾(各自 `PurgeRemovedRole` 的同一事务):收件箱把这些条目改 VOIDED、`finalized_by=ROLE_REMOVAL`(`voidOpenItemsOfRemovedRole`),再照常去标识;match 把他的票 3 → 4(`RoleFencePurge`,行保留),同局别人的票、结算发件行与整局原件不动。
+  3. match 个人结算发件箱(`outcome_outbox.go`):收件箱答 VOIDED,或答「角色已删除、从没入箱」(`kPlayerInboxRoleRemoved`、seq 0),都销成 `dispatch_state=3`、不再投,计数 `outcome=role_removed`。后一种答复只在这一行从没入过箱(`inbox_seq=0`)时才合法;已入箱的行得到它,或答复带着 seq / 状态,按收据不符处理、留着重投。
+  4. 收件箱在墓碑之后答 Battle 原件(Enqueue 与 Lookup 同答):有永久收据按收据答 seq 与状态(收尾之前 PENDING、之后 VOIDED),核原件只核玩家、原修订号与内容(去标识后原账号为空);没有收据回 `kPlayerInboxRoleRemoved`,不建条目([收件箱](player-inbox-service.md) §6.2「已完赛、只等结算的 Battle 条目不挡删角」)。
+  5. match 关闭已完赛整队(`closeCompletedTeamLaunchOnce`)认删角成员的墓碑(`rolefence.Expect.AllowRemoved`,只给这一处用):他的票由他自己的收尾释放,之前关单照旧等着;收尾之后关单,队友不再被这一局挡住。冻结(删角准备与提交之间)照旧拒绝,下一轮再来。
+- 为什么这样选:
+  - 这一局他本人的结算只改他自己的存档,角色删了存档就删了,执行与否不影响任何别人;同局别人的结算各自照常执行。等它执行,注销就永远完不成。
+  - 三处(收件箱、match 票、整队)都只看「护栏副本是墓碑」这一个不可逆的事实,收尾先后与重试不改变结论,不需要跨服务协调。match 收尾不碰结算发件行:发件箱从收件箱的签名答复得到终局,与正常 APPLIED 销账走同一条路,发件行只有发件箱一个写者。
+  - 只放行已完赛的:进行中的这一局还会写他的结果,删角不能抢在它前面;它自己会结束,结束之后就落进放行的那一种。判据只认确切状态加 COMPLETE 终局,NULL 与未知状态照旧挡,与现有挂起判定同一口径。
+- 漏洞分析(逐条核过):
+  - 收尾先后:收件箱先作废、match 后释放票,或反过来,结论一样。发件箱在收件箱收尾之前查到 PENDING 按退避重查,收尾之后查到 VOIDED 销账。
+  - 墓碑之后第一次投递:收件箱没有收据回「角色已删除」,墓碑永久,之后不可能再建条目,销账就是终局。首投其实已经入箱、只是 match 没记下 seq 就崩溃的那一行,重投时收件箱按收据答 seq 与状态,不会误判成「从没入箱」。
+  - 删角准备与提交之间(副本冻结):收件箱对原件回可重试的错误,发件箱留着重投;关单回错误、下一轮再来;没有一处提前作废。冷静期里副本不冻结(执行时才冻结),关单按票 3 等着、不报错。
+  - 撤销注销(申请时试探放行,之后撤销):试探什么都不改,票仍是 3、条目仍是 PENDING,他再上线照常执行结算、释放票。
+  - 过户:令牌不是删角令牌,票、整队与收件箱条目的判据没变;不会出现过户之后的角色身上挂着作废的结算。复核时另查出一段原来就漏挡的:ABORT 的作废结算票已放回 4、只剩发件行在路上时可以过户,之后这一行永远核不过原主;已补上发件行挡点(见上文方案第 1 条)。
+  - 第二个过户漏挡的变体同样补上:作废条目已在收件箱 APPLIED、发件箱还没查到(按退避最多 5 分钟)时过户,之后 Lookup 同样核不过原主;发件行 `dispatch_state` 仍是 1,同一个挡点挡住。
+  - Battle 条目终结成 REJECTED / SETTLED_UNKNOWN 让发件箱重查到永远:走不到。scene 执行器对 Battle 结算从不回拒收(坏载荷只延后或停用该域),收件箱 Ack 对 Battle 只认 APPLIED,运维作废对 Battle 一律拒;发件箱见到别的状态按收据不符重投并计 `failed`,只会来自坏数据,由积压告警交人工。
+  - 过户冻结中的队友挡整队关单:走不到。冻结要先过挂起判定,整队没关(`team_launch_role` 不是 5)时队友冻结不了;冻结之后也进不了新的整队。
+  - 运维作废:Battle 域照旧两种模式都拒;VOIDED 只来自删角收尾,所以 Match 把 VOIDED 当「随角色作废」不会误伤在役角色。
+- 被否决的做法:
+  - 删角时放行所有状态的票与条目:进行中的战斗还会写他的结果;NULL、未知状态的行收尾不知道怎么终结,放行之后就在墓碑之后永远挂着。
+  - match 收尾直接把他的结算发件行标成已终结:收件箱那边的条目照样要有人终结,两处写同一个结论还要对齐先后;发件行的结论应当来自收件箱的签名答复,只留发件箱一个写者。
+  - 放开 Battle 域的运维作废、人工解围:每个这样的注销都要人工,作废之后发件箱仍按「只认 APPLIED」重查到永远。
+  - 关单不核删角成员:他的票还在 3 时关单,队友提前放行没有问题,但关单之后再没有入口核他的票;现在只放行墓碑,票照旧要到 4,由他的收尾释放,状态始终一致。
+- 代价与边界:这一局他本人的结算不执行;审计里留下 `finalized_by=ROLE_REMOVAL` 的 VOIDED 收据与 `dispatch_state=3` 的发件行。发件箱计数多一个低基数取值 `role_removed`。用例:match `role_removal_settlement_test.go`(删角放行与过户照挡、NULL 状态照挡、收尾释放票、关单认墓碑、发件箱销账),收件箱 `battle_removal_integration_test.go`。Java 版同样要改,已在 Java 仓 `PARITY.md` 登记待做。
 
 提交之后才能做的副作用(缓存失效、摘榜、推送)由清理函数用 `rolefence.OnCommit` 登记,`PurgeRemovedRole` 在清理事务提交成功之后按登记顺序跑(回滚不跑,与调用方的取消脱钩,3 秒预算)。它们可丢:失败只记日志,缓存按 TTL 过期、帮会榜启动时重建、客户端打开界面时重新拉取。guild 用它在提交后失效帮会快照与成员映射、解散时摘帮会榜、给留下的成员推送变化。
 

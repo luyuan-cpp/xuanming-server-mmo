@@ -32,7 +32,7 @@ type clusterSlotRange struct{ low, high int }
 // 少了说明有 slot 没有主(或者指纹不全),这时扫完所有目标也不能断言扫完了玩家域。
 func parseClusterFingerprint(fingerprint string) (map[string][]clusterSlotRange, error) {
 	if fingerprint == "" {
-		return nil, errors.New("Redis Cluster拓扑指纹为空")
+		return nil, errors.New("Redis Cluster topology fingerprint is empty")
 	}
 	masters := map[string][]clusterSlotRange{}
 	var owner [redisslot.SlotCount]bool
@@ -40,10 +40,10 @@ func parseClusterFingerprint(fingerprint string) (map[string][]clusterSlotRange,
 	for _, entry := range strings.Split(fingerprint, ";") {
 		id, ranges, found := strings.Cut(entry, "|")
 		if !found || id == "" || ranges == "" {
-			return nil, errors.New("Redis Cluster拓扑指纹格式非法")
+			return nil, errors.New("Redis Cluster topology fingerprint is malformed")
 		}
 		if _, duplicated := masters[id]; duplicated {
-			return nil, errors.New("Redis Cluster拓扑指纹节点重复")
+			return nil, errors.New("Redis Cluster topology fingerprint lists a node twice")
 		}
 		for _, token := range strings.Split(ranges, ",") {
 			lowText, highText, isRange := strings.Cut(token, "-")
@@ -53,11 +53,11 @@ func parseClusterFingerprint(fingerprint string) (map[string][]clusterSlotRange,
 			low, lowErr := strconv.Atoi(lowText)
 			high, highErr := strconv.Atoi(highText)
 			if lowErr != nil || highErr != nil || low < 0 || high < low || high >= redisslot.SlotCount {
-				return nil, errors.New("Redis Cluster拓扑指纹slot段非法")
+				return nil, errors.New("Redis Cluster topology fingerprint has an invalid slot range")
 			}
 			for slot := low; slot <= high; slot++ {
 				if owner[slot] {
-					return nil, errors.New("Redis Cluster拓扑指纹slot重叠")
+					return nil, errors.New("Redis Cluster topology fingerprint has overlapping slots")
 				}
 				owner[slot] = true
 			}
@@ -66,7 +66,7 @@ func parseClusterFingerprint(fingerprint string) (map[string][]clusterSlotRange,
 		}
 	}
 	if total != redisslot.SlotCount {
-		return nil, fmt.Errorf("Redis Cluster拓扑指纹只覆盖%d个slot", total)
+		return nil, fmt.Errorf("Redis Cluster topology fingerprint covers only %d slots", total)
 	}
 	return masters, nil
 }
@@ -100,19 +100,19 @@ func verifyAuthorityRedisClusterViews(views []*authorityRedisClusterEvidence) er
 	seenByFingerprint := map[string]map[string]bool{}
 	for _, view := range views {
 		if view.FingerprintBefore != view.FingerprintAfter {
-			return errors.New("Redis Cluster拓扑在取样期间变化")
+			return errors.New("Redis Cluster topology changed during sampling")
 		}
 		if seenByFingerprint[view.FingerprintAfter] == nil {
 			seenByFingerprint[view.FingerprintAfter] = map[string]bool{}
 		}
 		if seenByFingerprint[view.FingerprintAfter][view.NodeID] {
-			return errors.New("Redis Cluster同一主节点重复取样")
+			return errors.New("Redis Cluster master sampled more than once")
 		}
 		seenByFingerprint[view.FingerprintAfter][view.NodeID] = true
 	}
 	// 只允许一份拓扑:计划只列玩家域一个集群。两份说明目标之间取样时拓扑已经不同,不能缝合。
 	if len(seenByFingerprint) > 1 {
-		return errors.New("Redis Cluster目标读到的拓扑不一致")
+		return errors.New("Redis Cluster targets read different topologies")
 	}
 	for fingerprint, seen := range seenByFingerprint {
 		masters, err := parseClusterFingerprint(fingerprint)
@@ -121,12 +121,12 @@ func verifyAuthorityRedisClusterViews(views []*authorityRedisClusterEvidence) er
 		}
 		for id := range masters {
 			if !seen[id] {
-				return fmt.Errorf("Redis Cluster主节点%s没有取样,不能断言扫完了玩家域", id)
+				return fmt.Errorf("Redis Cluster master %s was not sampled, cannot assert the player domain was fully scanned", id)
 			}
 		}
 		for id := range seen {
 			if _, ok := masters[id]; !ok {
-				return fmt.Errorf("Redis Cluster目标%s不是持有slot的主节点", id)
+				return fmt.Errorf("Redis Cluster target %s is not a master that owns slots", id)
 			}
 		}
 	}

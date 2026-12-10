@@ -119,6 +119,12 @@ Empty / missing `hmac_session_key` continues to land as an empty
 `std::string` on the gate side — backward compatible: gate keeps
 running adler32-only for any client that doesn't supply the field.
 
+> **2026-12-08 订正（上表 C++ gate 一行是当时的位置，现状如下）**：`client_message_processor.cpp` 已不存在，验签入口现在是
+> `cpp/nodes/gate/handler/rpc/client_session_handler.cpp` 的 `GateClientSessionHandler::DispatchTokenVerify`。票据先行（准入设计 P2-4）之后，
+> 会话在票据验签与各项校验都通过时才建，`hmacSessionKey` 在会话建好之后写入；新会话的非法包计数本来就从 0 开始，那处
+> `IllegalPacketCounter::Reset` 调用已随之删掉，同一连接再发验签请求按协议违例计一次非法包。逐包签名校验（slice B）仍未接上，
+> 目前除了验签成功那行调试日志没有地方读这把密钥（`session_info_comp.h` 的字段注释同日订正）。
+
 ---
 
 ## What's NOT done yet (tracked as #76 follow-ups)

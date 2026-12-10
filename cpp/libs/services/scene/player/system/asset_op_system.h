@@ -27,6 +27,7 @@
 
 #include "entt/src/entt/entity/entity.hpp"
 
+#include "engine/core/type_define/type_define.h" // Guid
 #include "modules/currency/constants/currency.h"
 #include "player/system/asset_op_auth.h"
 #include "proto/common/asset/asset_op.pb.h"
@@ -95,6 +96,11 @@ public:
 	// 单测冻结时间后,限频与 300s 偏差窗才是确定性的(AGENTS §11.4:不依赖真实墙钟)。
 	using NowMsFn = int64_t (*)();
 	static void SetNowFnForTest(NowMsFn fn);
+
+	// 默认 &PlayerLifecycleSystem::MayPlayerStoreBeMarkedReleased。为真时写权行可能是本实例写下的 released=1,
+	// 第 5 步改动闸门请求一笔存盘把它清掉,回 RETRY(player-save-direct-commit.md §9 第 9 条第三款)。
+	using MayBeMarkedReleasedFn = bool (*)(Guid);
+	static void SetMayBeMarkedReleasedFnForTest(MayBeMarkedReleasedFn fn);
 
 	// 资产通道的进程计数写成 Prometheus 指标(2026-11-27 起导出,原来只有日志;每项以 0 起步,不带玩家号):
 	//   scene_asset_op_version_skew_total{where}   本版本解释不了而回 RETRY + kFeatureUnavailable 的请求,

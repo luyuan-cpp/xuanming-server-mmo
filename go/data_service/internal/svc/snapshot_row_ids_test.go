@@ -14,7 +14,7 @@ import (
 )
 
 type rowIDIssuer struct {
-	IdSegmentStore
+	IdSegmentSource
 	mu   sync.Mutex
 	tags []string
 	next uint64

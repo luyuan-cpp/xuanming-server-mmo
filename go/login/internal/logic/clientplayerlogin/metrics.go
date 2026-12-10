@@ -6,7 +6,7 @@
 // Background (2026-05-27 stress §5): single-zone 25k smoke shows err25
 // (`kLoginInProgress`) starts at T+11m / conn≈61k, with `player_locker`
 // staying held for the full 120s TTL. The lock is only released when the
-// async chain calls `onPreloadComplete` → `releaseLock`. That means the
+// async chain (`runEnterChain` in EnterGame) reaches `releaseLock`. That means the
 // chain must be stalling at one of seven discrete stages between TryLock
 // and Release. This file makes each stage a separate histogram so we can
 // see in Grafana exactly which one regresses when err25 starts.
@@ -65,9 +65,8 @@ var (
 	})
 
 	// applySeconds: applyLoadedPlayerSession total — GetSession +
-	// persist + BindGate + EnterScene. If preloadSeconds is fine but
-	// applySeconds is high, the bottleneck is one of the four sub-stages
-	// below.
+	// persist + BindGate + EnterScene. If applySeconds is high, the
+	// bottleneck is one of the four sub-stages below.
 	applySeconds = metric.NewHistogramVec(&metric.HistogramVecOpts{
 		Namespace: metricNamespace,
 		Subsystem: "",
@@ -130,7 +129,7 @@ var (
 	// metadata. Cheap to maintain; pays for itself the first time you
 	// write a Grafana panel.
 	//
-	// 例外:result="pool_saturated" 只在这个计数器里有,totalSeconds 里没有 —— PreloadPool 满时链根本
+	// 例外:result="pool_saturated" 只在这个计数器里有,totalSeconds 里没有 —— EnterChainPool 满时链根本
 	// 没启动,没有耗时可记(ResultPoolSaturated)。按「链的终态」算成功率时要把它排除在分母之外。
 	// 这一个取值起服时由 PrimeEnterGameMetrics 预置成 0。
 	totalCounter = metric.NewCounterVec(&metric.CounterVecOpts{
@@ -139,12 +138,12 @@ var (
 		Name:      "total",
 		Help: "EnterGame async chain terminal-state count. " +
 			"sum by (result) gives the success/failure split. " +
-			"pool_saturated = chain never started (PreloadPool full).",
+			"pool_saturated = chain never started (EnterChainPool full).",
 		Labels: []string{"result"},
 	})
 
 	// failureNotifyCounter:异步链失败后"经 gate 给客户端推失败 tip"这一步的结果
-	// (notifyEnterGameFailed)。稳态下 sent 应与 total{result=preload_failed|apply_failed}
+	// (notifyEnterGameFailed)。稳态下 sent 应与 total{result=apply_failed}
 	// 之和大致相等;failed / skipped_no_gate 有数 = 有玩家仍在靠客户端 60s 超时兜底。
 	// label 只有两个低基数枚举,**不放 player_id / session_id**(定位具体玩家靠同一处的日志)。
 	failureNotifyCounter = metric.NewCounterVec(&metric.CounterVecOpts{
@@ -171,7 +170,7 @@ const (
 	ResultSuccess       = "success"
 	ResultApplyFailed   = "apply_failed"
 	ResultLockLost      = "lock_lost"
-	ResultPoolSaturated = "pool_saturated" // PreloadPool 满,链未启动(只计数,不进 total_seconds)
+	ResultPoolSaturated = "pool_saturated" // EnterChainPool 满,链未启动(只计数,不进 total_seconds)
 )
 
 // observeTotal records both the histogram observation and the counter
@@ -340,7 +339,7 @@ var sessionCommitRedoTotal = metric.NewCounterVec(&metric.CounterVecOpts{
 // PrimeEnterGameMetrics 把 entergame_total{result="pool_saturated"} 预置成 0,让这条序列从起服起就存在。
 //
 // 理由与 PrimeCreatePlayerMetrics 相同:带 label 的 CounterVec 在某个 label 组合第一次写入之前同样不输出序列。
-// 池掉单稳态恒为 0,是「出现就要处置」(调大 PreloadPool.Size)的信号,不预置的话 `increase(...) > 0` 漏掉第一次;
+// 池掉单稳态恒为 0,是「出现就要处置」(调大 EnterChainPool.Size)的信号,不预置的话 `increase(...) > 0` 漏掉第一次;
 // tools/scripts/stress_summarize.ps1 的 pool_saturated 列也靠这条序列区分「测到 0」与「这个 login 不导出该取值」
 // (序列缺失时打印 n/a)。其余 result 不预置:它们不用于出现即告警。
 //

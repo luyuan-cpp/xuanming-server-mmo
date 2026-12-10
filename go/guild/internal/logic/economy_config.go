@@ -115,16 +115,16 @@ func validateEconomyTables(t economyTables) error {
 	maxLevel := uint32(len(t.levels))
 
 	if v := t.rule.GetAssetOpDeadlineSeconds(); v < minAssetOpDeadlineSeconds || v > maxAssetOpDeadlineSeconds {
-		return fmt.Errorf("GuildRule[%d].asset_op_deadline_seconds=%d 越界,应在 [%d,%d]",
+		return fmt.Errorf("GuildRule[%d].asset_op_deadline_seconds=%d is out of range, must be in [%d,%d]",
 			guildRuleRowID, v, minAssetOpDeadlineSeconds, maxAssetOpDeadlineSeconds)
 	}
 	if v := t.rule.GetAssetOpRetryBaseMs(); v < minAssetOpRetryBaseMs || v > maxAssetOpRetryBaseMs {
-		return fmt.Errorf("GuildRule[%d].asset_op_retry_base_ms=%d 越界,应在 [%d,%d]",
+		return fmt.Errorf("GuildRule[%d].asset_op_retry_base_ms=%d is out of range, must be in [%d,%d]",
 			guildRuleRowID, v, minAssetOpRetryBaseMs, maxAssetOpRetryBaseMs)
 	}
 	for _, row := range t.levels {
 		if cost := row.GetUpgradeCostFunds(); cost > maxUpgradeCostFunds {
-			return fmt.Errorf("GuildLevel[%d].upgrade_cost_funds=%d 超过上限 %d(防误填超大值)",
+			return fmt.Errorf("GuildLevel[%d].upgrade_cost_funds=%d exceeds the cap %d (guards against a mistyped huge value)",
 				row.GetId(), cost, maxUpgradeCostFunds)
 		}
 	}
@@ -140,41 +140,41 @@ func validateDonateRows(rows []*tablepb.GuildDonateTable, maxLevel uint32) error
 	perCurrency := make(map[uint32]int, 2)
 	for i, row := range rows {
 		if row == nil {
-			return fmt.Errorf("GuildDonate 表第 %d 行为空", i+1)
+			return fmt.Errorf("GuildDonate table row %d is empty", i+1)
 		}
 		id := row.GetId()
 		// 0 是请求里 donate_id 的 proto 缺省值:客户端漏填字段时不能恰好命中一个真实选项。
 		if id == 0 {
-			return fmt.Errorf("GuildDonate 第 %d 行 id=0:0 是请求缺省值,不能对应真实选项", i+1)
+			return fmt.Errorf("GuildDonate row %d has id=0: 0 is the request default and cannot map to a real option", i+1)
 		}
 		// 重复 id 会让选项列表里出现两个按钮、点下去却扣同一行的数值。
 		if _, dup := seen[id]; dup {
-			return fmt.Errorf("GuildDonate.id=%d 重复", id)
+			return fmt.Errorf("GuildDonate.id=%d is duplicated", id)
 		}
 		seen[id] = struct{}{}
 
 		currency := row.GetCurrencyType()
 		if currency != donateCurrencyGold && currency != donateCurrencyDiamond {
-			return fmt.Errorf("GuildDonate[%d].currency_type=%d 非法,只允许 %d(银两)/ %d(灵石)",
+			return fmt.Errorf("GuildDonate[%d].currency_type=%d is invalid, only %d (gold) / %d (diamond) are allowed",
 				id, currency, donateCurrencyGold, donateCurrencyDiamond)
 		}
 		// scene 的 Debit 按有符号 64 位校验数额,超过 MaxInt64 会被判成非法包(永久拒绝)。
 		if v := row.GetCostAmount(); v < 1 || v > math.MaxInt64 {
-			return fmt.Errorf("GuildDonate[%d].cost_amount=%d 越界,应在 [1,%d]", id, v, uint64(math.MaxInt64))
+			return fmt.Errorf("GuildDonate[%d].cost_amount=%d is out of range, must be in [1,%d]", id, v, uint64(math.MaxInt64))
 		}
 		// 两项收益都为 0 = 玩家白扣钱,只能是填错。
 		if row.GetContributionGain() == 0 && row.GetFundsGain() == 0 {
-			return fmt.Errorf("GuildDonate[%d] 的 contribution_gain 与 funds_gain 不能同时为 0", id)
+			return fmt.Errorf("GuildDonate[%d] contribution_gain and funds_gain must not both be 0", id)
 		}
 		if row.GetDailyLimit() < 1 {
-			return fmt.Errorf("GuildDonate[%d].daily_limit=0:每日次数至少为 1", id)
+			return fmt.Errorf("GuildDonate[%d].daily_limit=0: the daily count must be at least 1", id)
 		}
 		if v := row.GetMinGuildLevel(); v < 1 || v > maxLevel {
-			return fmt.Errorf("GuildDonate[%d].min_guild_level=%d 越界,应在 [1,%d](GuildLevel 最高级)", id, v, maxLevel)
+			return fmt.Errorf("GuildDonate[%d].min_guild_level=%d is out of range, must be in [1,%d] (the top GuildLevel)", id, v, maxLevel)
 		}
 		perCurrency[currency]++
 		if perCurrency[currency] > maxDonateOptionsPerCurrency {
-			return fmt.Errorf("GuildDonate:currency_type=%d 的选项超过 %d 行(客户端一个货币面板只放两个按钮)",
+			return fmt.Errorf("GuildDonate: currency_type=%d has more than %d option rows (the client currency panel holds only two buttons)",
 				currency, maxDonateOptionsPerCurrency)
 		}
 	}
@@ -185,64 +185,64 @@ func validateDonateRows(rows []*tablepb.GuildDonateTable, maxLevel uint32) error
 func validateShopRows(rows []*tablepb.GuildShopTable, maxLevel uint32, stackOf func(uint32) (uint32, bool)) error {
 	if stackOf == nil {
 		// 只可能是接线错误;没有物品表就判不了"一次兑换会不会溢出背包",不能放行。
-		return errors.New("GuildShop 校验缺少 Item 表查询")
+		return errors.New("GuildShop validation is missing the Item table lookup")
 	}
 	seen := make(map[uint32]struct{}, len(rows))
 	categories := make(map[uint32]bool, len(shopCategories))
 	for i, row := range rows {
 		if row == nil {
-			return fmt.Errorf("GuildShop 表第 %d 行为空", i+1)
+			return fmt.Errorf("GuildShop table row %d is empty", i+1)
 		}
 		id := row.GetId()
 		if id == 0 {
-			return fmt.Errorf("GuildShop 第 %d 行 id=0:0 是请求缺省值,不能对应真实商品", i+1)
+			return fmt.Errorf("GuildShop row %d has id=0: 0 is the request default and cannot map to a real shop item", i+1)
 		}
 		if _, dup := seen[id]; dup {
-			return fmt.Errorf("GuildShop.id=%d 重复", id)
+			return fmt.Errorf("GuildShop.id=%d is duplicated", id)
 		}
 		seen[id] = struct{}{}
 
 		category := row.GetCategory()
 		if !isShopCategory(category) {
-			return fmt.Errorf("GuildShop[%d].category=%d 非法,只允许 %v", id, category, shopCategories)
+			return fmt.Errorf("GuildShop[%d].category=%d is invalid, only %v are allowed", id, category, shopCategories)
 		}
 		maxStack, ok := stackOf(row.GetItemId())
 		if !ok || maxStack < 1 {
-			return fmt.Errorf("GuildShop[%d].item_id=%d 在 Item 表里不存在或 max_stack_size=0", id, row.GetItemId())
+			return fmt.Errorf("GuildShop[%d].item_id=%d does not exist in the Item table or has max_stack_size=0", id, row.GetItemId())
 		}
 		// item_count ≤ max_stack_size 同时覆盖了"堆叠 1 的物品每份只能 1 个"(每份占 1 格)。
 		if c := row.GetItemCount(); c < 1 || c > maxStack {
-			return fmt.Errorf("GuildShop[%d].item_count=%d 越界,应在 [1,%d](物品 %d 的 max_stack_size)",
+			return fmt.Errorf("GuildShop[%d].item_count=%d is out of range, must be in [1,%d] (the max_stack_size of item %d)",
 				id, c, maxStack, row.GetItemId())
 		}
 		// 由上一条可推出 MaxBuyCount ≥ 1;仍显式判一次,防 MaxBuyCount 的公式日后改动后悄悄变成 0
 		// (那会让这件商品永远买不了,且没有任何报错)。
 		if MaxBuyCount(row, maxStack) < 1 {
-			return fmt.Errorf("GuildShop[%d] 单次可兑换份数为 0(item_count=%d,max_stack_size=%d)",
+			return fmt.Errorf("GuildShop[%d] max buy count per exchange is 0 (item_count=%d, max_stack_size=%d)",
 				id, row.GetItemCount(), maxStack)
 		}
 		if v := row.GetCostContribution(); v < 1 || v > maxShopCostContribution {
-			return fmt.Errorf("GuildShop[%d].cost_contribution=%d 越界,应在 [1,%d]", id, v, maxShopCostContribution)
+			return fmt.Errorf("GuildShop[%d].cost_contribution=%d is out of range, must be in [1,%d]", id, v, maxShopCostContribution)
 		}
 		if v := row.GetRequiredGuildLevel(); v < 1 || v > maxLevel {
-			return fmt.Errorf("GuildShop[%d].required_guild_level=%d 越界,应在 [1,%d](GuildLevel 最高级)", id, v, maxLevel)
+			return fmt.Errorf("GuildShop[%d].required_guild_level=%d is out of range, must be in [1,%d] (the top GuildLevel)", id, v, maxLevel)
 		}
 		period := row.GetLimitPeriod()
 		if period != gameday.PeriodNone && period != gameday.PeriodDaily &&
 			period != gameday.PeriodWeekly && period != gameday.PeriodLifetime {
-			return fmt.Errorf("GuildShop[%d].limit_period=%d 非法,只允许 %d(不限)/ %d(每日)/ %d(每周)/ %d(终身)",
+			return fmt.Errorf("GuildShop[%d].limit_period=%d is invalid, only %d (none) / %d (daily) / %d (weekly) / %d (lifetime) are allowed",
 				id, period, gameday.PeriodNone, gameday.PeriodDaily, gameday.PeriodWeekly, gameday.PeriodLifetime)
 		}
 		// 不限购就不占计数行(period_key=0);限购却填 0 份等于永远买不了。两者必须同时成立或同时不成立。
 		if (period == gameday.PeriodNone) != (row.GetLimitCount() == 0) {
-			return fmt.Errorf("GuildShop[%d]:limit_period=%d 与 limit_count=%d 不一致(不限购时份数必须为 0,限购时至少为 1)",
+			return fmt.Errorf("GuildShop[%d]: limit_period=%d and limit_count=%d are inconsistent (the count must be 0 when unlimited and at least 1 when limited)",
 				id, period, row.GetLimitCount())
 		}
 		categories[category] = true
 	}
 	for _, c := range shopCategories {
 		if !categories[c] {
-			return fmt.Errorf("GuildShop 缺少 category=%d 的商品(客户端每个分类一个页签)", c)
+			return fmt.Errorf("GuildShop has no items with category=%d (the client shows one tab per category)", c)
 		}
 	}
 	return nil
@@ -304,7 +304,7 @@ func AssetOpRetryBase() time.Duration {
 func ValidateAssetOpTiming(lease, reconcileInterval, maxBackoff time.Duration) error {
 	rule, ok := table.GuildRuleTableManagerInstance.FindById(guildRuleRowID)
 	if !ok {
-		return fmt.Errorf("GuildRule 表缺少 id=%d 的规则行", guildRuleRowID)
+		return fmt.Errorf("GuildRule table is missing the rule row id=%d", guildRuleRowID)
 	}
 	return validateAssetOpTiming(rule, lease, reconcileInterval, maxBackoff)
 }
@@ -313,12 +313,12 @@ func ValidateAssetOpTiming(lease, reconcileInterval, maxBackoff time.Duration) e
 func validateAssetOpTiming(rule *tablepb.GuildRuleTable, lease, reconcileInterval, maxBackoff time.Duration) error {
 	deadline := time.Duration(rule.GetAssetOpDeadlineSeconds()) * time.Second
 	if lease+reconcileInterval >= deadline {
-		return fmt.Errorf("AssetOp.LeaseMs(%v)+ AssetOp.ReconcileIntervalMs(%v)必须小于 GuildRule[%d].asset_op_deadline_seconds(%v):"+
-			"否则同步投递被跳过的捐献在重投循环第一次领到它之前就已过截止,未尝试扣款即被中止",
+		return fmt.Errorf("AssetOp.LeaseMs(%v) + AssetOp.ReconcileIntervalMs(%v) must be less than GuildRule[%d].asset_op_deadline_seconds(%v): "+
+			"otherwise a donation whose synchronous delivery was skipped passes its deadline before the retry loop first picks it up, and is aborted without any debit attempt",
 			lease, reconcileInterval, guildRuleRowID, deadline)
 	}
 	if base := time.Duration(rule.GetAssetOpRetryBaseMs()) * time.Millisecond; base > maxBackoff {
-		return fmt.Errorf("GuildRule[%d].asset_op_retry_base_ms(%v)不得大于 AssetOp.MaxBackoffMs(%v)",
+		return fmt.Errorf("GuildRule[%d].asset_op_retry_base_ms(%v) must not exceed AssetOp.MaxBackoffMs(%v)",
 			guildRuleRowID, base, maxBackoff)
 	}
 	return nil

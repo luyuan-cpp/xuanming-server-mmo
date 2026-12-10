@@ -196,7 +196,7 @@ func deadOwnerMovePaths() []deadOwnerMovePath {
 		}},
 		{name: "lazy_reassign", move: func(t *testing.T, c *reserveMoveCase) string {
 			movedTo, ok := lazyReassignStaleWorldChannel(context.Background(), c.sc, reserveMoveZone, reserveMoveConfID,
-				c.sceneID, reserveNodeTarget)
+				c.sceneID, reserveNodeTarget, newChannelOwnerGoneRound(c.sc, reserveMoveZone))
 			if !ok {
 				require.Empty(t, movedTo, "没搬时不回落点")
 			}
@@ -399,7 +399,7 @@ func TestReserveBeforeMove_ConcurrentRequestPathMovesShareOneMove(t *testing.T) 
 	}
 	lazy := func() outcome {
 		movedTo, ok := lazyReassignStaleWorldChannel(context.Background(), c.sc, reserveMoveZone, reserveMoveConfID,
-			c.sceneID, reserveNodeTarget)
+			c.sceneID, reserveNodeTarget, newChannelOwnerGoneRound(c.sc, reserveMoveZone))
 		if !ok {
 			return outcome{err: errors.New("lazy reassign did not move the channel")}
 		}

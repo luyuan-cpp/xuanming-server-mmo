@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/zeromicro/go-zero/core/logx"
+
 	storepb "proto/player_store"
 )
 
@@ -27,6 +29,9 @@ const (
 	// 取不取大都一样;不带行的空行释放可能带着更低的世代(decide.go),不能让它把写权行的世代拉低。
 	sqlSaveTail = " ON DUPLICATE KEY UPDATE owner_epoch=VALUES(owner_epoch),save_seq=VALUES(save_seq),schema_gen=GREATEST(schema_gen,VALUES(schema_gen))," +
 		"holder_instance=VALUES(holder_instance),released=VALUES(released),payload=VALUES(payload)"
+	// sqlFenceDetachedRelease 是实体已经没了的空行释放的「围住并释放」(fenceDetachedRelease):代次抬到请求的、持有者清空、released=1、
+	// 序号取大。世代和数据行不动。
+	sqlFenceDetachedRelease = "UPDATE player_store SET owner_epoch=?,holder_instance=?,released=1,save_seq=GREATEST(save_seq,?) WHERE player_id=? AND kind=0"
 	sqlSelectColumns = "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='player_store'"
 )
 
@@ -193,6 +198,9 @@ func (s *Store) Save(ctx context.Context, req *storepb.SavePlayerRequest) (*stor
 		return nil, err
 	}
 	result := decideSave(row, req.GetOwnerEpoch(), req.GetSaveSeq(), req.GetSchemaGen(), len(req.GetRows()) > 0, req.GetInstanceId(), s.knownGen)
+	if result == storepb.SavePlayerResult_SAVE_PLAYER_UNCLAIMED && isDetachedRelease(req) {
+		return fenceDetachedRelease(ctx, tx, req, row)
+	}
 	resp := &storepb.SavePlayerResponse{Result: result}
 	if row != nil {
 		resp.RowOwnerEpoch, resp.RowSaveSeq = row.ownerEpoch, row.saveSeq
@@ -220,6 +228,36 @@ func (s *Store) Save(ctx context.Context, req *storepb.SavePlayerRequest) (*stor
 	resp.RowOwnerEpoch, resp.RowSaveSeq = req.GetOwnerEpoch(), req.GetSaveSeq()
 	resp.AuditOutboxWritten = true
 	return resp, nil
+}
+
+// isDetachedRelease:实体已经没了的空行释放(scene 的 ReleaseDetached,会话结束凭证发):不带落点、数据行和审计记录,只带 release。
+func isDetachedRelease(req *storepb.SavePlayerRequest) bool {
+	return req.GetStorageId() == 0 && req.GetRelease() && len(req.GetRows()) == 0 &&
+		len(req.GetTransactionLogs()) == 0 && len(req.GetAuditSnapshots()) == 0
+}
+
+// fenceDetachedRelease 处理判成 UNCLAIMED 的、实体已经没了的空行释放(isDetachedRelease;规格 §4、§9 第 8 条第二款):代次 E 比写权行新,持有者不是请求方。
+// 请求方是路由给 E 这一代的持有者(scene 发会话结束凭证之前核过交接栅栏是本实例@E),只是没认领过;它以 E 认领本来就会
+// 把旧持有者挤掉,这里做同样的事并释放:代次抬到 E、持有者清空、released=1,回 COMMITTED。不这么做的话,凭证写成之后
+// location 删掉,判死释放够不着,写权行停在旧持有者、released=0,自动放弃要等这名玩家下次登录。
+//   - 持有者写空、不写请求方:与判死释放、无资格撤销两条代为释放同一个形状,不凭空造出一个「现任」(交易判死把 released=1
+//     的现任也当现任,会等它)。
+//   - 序号取大:scene 收到 COMMITTED 会清掉不大于 q 的未确认记录(§3.1)。不抬的话,这笔释放更早的一次发送晚于同实例以 E
+//     重新认领才到,会判 COMMITTED,把 released 置 1。
+//   - 只给这种释放:有状态的释放(带落点,包括不带数据行的,如快路径下线、载入放弃发的那一笔)、带数据行的存盘照旧回 UNCLAIMED。发它们的实体没认领过这一代,库里另有持有者,
+//     围住可能挤掉正在用写权行的合法持有者、丢掉它的进度。
+func fenceDetachedRelease(ctx context.Context, tx *sql.Tx, req *storepb.SavePlayerRequest, row *ownerRow) (*storepb.SavePlayerResponse, error) {
+	if _, err := tx.ExecContext(ctx, sqlFenceDetachedRelease, req.GetOwnerEpoch(), []byte{}, req.GetSaveSeq(), req.GetPlayerId()); err != nil {
+		return nil, fmt.Errorf("playerstore: fence player %d for a detached release: %w", req.GetPlayerId(), err)
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("playerstore: commit fence of player %d: %w", req.GetPlayerId(), err)
+	}
+	logx.Infof("[player_store] detached release of player %d at owner_epoch %d fenced holder %q at owner_epoch %d: holder cleared, released",
+		req.GetPlayerId(), req.GetOwnerEpoch(), row.holder, row.ownerEpoch)
+	// 应答带围住之后的值,和语句里的 GREATEST 是同一个算式:row 是锁着写权行读到的。
+	return &storepb.SavePlayerResponse{Result: storepb.SavePlayerResult_SAVE_PLAYER_COMMITTED,
+		RowOwnerEpoch: req.GetOwnerEpoch(), RowSaveSeq: max(row.saveSeq, req.GetSaveSeq())}, nil
 }
 
 // LoadAndClaim 认领写权并读出完整存档,在同一个事务里。认领之后旧持有者的下一笔存盘立刻被拒,

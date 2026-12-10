@@ -410,7 +410,7 @@ type NoRoomProof struct {
 // 返回 UNKNOWN 表示证据不足(准入还没关、原件不可裁决、已建成),调用方照旧等截止;已有终局时回它的决定。
 func (s *Store) AbortWithoutRoom(ctx context.Context, work *pb.MatchFormationRecord, proof NoRoomProof) (pb.BattleOutcomeDecision, error) {
 	if s == nil || s.DB == nil || work == nil || proof.OperationId == "" || proof.OperationId != work.OperationId || proof.TargetInstanceId == "" || proof.TargetInstanceId != work.TargetInstanceId {
-		return 0, errors.New("提前ABORT缺原成局或执行端证据与原操作不符")
+		return 0, errors.New("early ABORT is missing the original formation or the executor evidence does not match the original operation")
 	}
 	tx, f, _, err := s.terminalFormation(ctx, work.BattleId)
 	if err != nil {
@@ -448,7 +448,7 @@ func (s *Store) AbortWithoutRoom(ctx context.Context, work *pb.MatchFormationRec
 		return 0, err
 	}
 	if err = tx.Commit(); err != nil {
-		return 0, fmt.Errorf("提前ABORT提交未知，必须复用原件重查: %w", err)
+		return 0, fmt.Errorf("early ABORT commit outcome unknown, must recheck with the original: %w", err)
 	}
 	observeTerminalAbort(f.BattleId, terminalAbortNoRoom)
 	return pb.BattleOutcomeDecision_BATTLE_OUTCOME_DECISION_ABORT, nil

@@ -318,6 +318,10 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
     pendingMysticExtendBonusRounds = 0;
     activeNextRoundBoostCasterId = 0;
     activeNextRoundBoostKind = 0;
+    monsterMemoryByTarget.clear();
+    activeDirectorDirective.reset();
+    activeDirectorExpireRound = 0;
+    lastMonsterAiCallout.clear();
     activeNextRoundBoostPct = 0;
     activeNextRoundBoostExtra = 0;
     aiControlledPlayers.clear();
@@ -344,6 +348,14 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
             return false;
         }
         if (rules.use_free_preset() && rules.skill_ban_slots_per_team() > 0u) {
+            return false;
+        }
+        if (!SkillCloneRuleKind_IsValid(rules.skill_clone_rule())) {
+            return false;
+        }
+        if (rules.skill_clone_rule() != SKILL_CLONE_NONE &&
+            (!rules.use_free_preset() || rules.skill_ban_slots_per_team() > 0u ||
+             rules.rematch_source_battle_id() != 0u)) {
             return false;
         }
         hasCustomDuelRules = true;
@@ -451,6 +463,63 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
             maxRounds = kPolarityDefaultMaxRounds;
         }
     }
+
+    // 万法同源 · 技能克隆规则冻结与 fail-closed 一致性门禁（严禁混入自养/排位/灵宠/禁选）。
+    skillCloneRule = SKILL_CLONE_NONE;
+    prepCloneVoteSlotsPerPlayer = 0;
+    cloneCandidateSkillIds.clear();
+    cloneCandidateSkillSet.clear();
+    teamAClonedSkillIds.clear();
+    teamBClonedSkillIds.clear();
+    clonedSkillIds.clear();
+    const SkillCloneRuleKind rankedCloneRule =
+        request.has_ranked_context() ? request.ranked_context().skill_clone_rule() : SKILL_CLONE_NONE;
+    if (!SkillCloneRuleKind_IsValid(rankedCloneRule)) {
+        return false;
+    }
+    const SkillCloneRuleKind duelCloneRule =
+        hasCustomDuelRules ? customDuelRules.skill_clone_rule() : SKILL_CLONE_NONE;
+    const auto dungeonCloneRule =
+        static_cast<SkillCloneRuleKind>(SkillCloneRuleFromBossTrialKind(bossTrialKind));
+    if (rankedCloneRule != SKILL_CLONE_NONE && duelCloneRule != SKILL_CLONE_NONE &&
+        rankedCloneRule != duelCloneRule) {
+        LOG_ERROR << "CreateBattle mismatched ranked/duel skill_clone_rule: battle_id=" << request.battle_id();
+        return false;
+    }
+    if (request.match_mode() == kMatchModeSkillClone) {
+        if (dungeonCloneRule != SKILL_CLONE_NONE && rankedCloneRule != SKILL_CLONE_NONE &&
+            dungeonCloneRule != rankedCloneRule) {
+            LOG_ERROR << "CreateBattle mismatched dungeon/ranked skill_clone_rule: battle_id=" << request.battle_id();
+            return false;
+        }
+        skillCloneRule = dungeonCloneRule != SKILL_CLONE_NONE ? dungeonCloneRule : rankedCloneRule;
+        if (skillCloneRule == SKILL_CLONE_NONE) {
+            LOG_ERROR << "CreateBattle skill clone mode missing rule kind: battle_id=" << request.battle_id();
+            return false;
+        }
+    } else {
+        skillCloneRule = duelCloneRule != SKILL_CLONE_NONE ? duelCloneRule : rankedCloneRule;
+    }
+    if (skillCloneRule != SKILL_CLONE_NONE) {
+        if (IsPveMatch() || !UsesFreePreset() || IsRankedBattle()) {
+            LOG_ERROR << "CreateBattle invalid skill clone mode preconditions: battle_id=" << request.battle_id()
+                      << " mode=" << request.match_mode() << " rule=" << static_cast<int>(skillCloneRule);
+            return false;
+        }
+        for (const auto& snapshot : request.players()) {
+            if (!snapshot.pets().empty() || !snapshot.standby_pets().empty()) {
+                LOG_ERROR << "CreateBattle skill clone mode forbids pets: battle_id=" << request.battle_id()
+                          << " player_id=" << snapshot.player_id();
+                return false;
+            }
+        }
+        if (!hasExplicitRoundLimit) {
+            maxRounds = (skillCloneRule == SKILL_CLONE_SINGLE_SKILL)
+                ? kSkillCloneSingleDefaultMaxRounds
+                : kSkillCloneDefaultMaxRounds;
+        }
+    }
+
     if (hasCustomDuelRules && customDuelRules.round_limit_override() > 0u) {
         maxRounds = customDuelRules.round_limit_override();
     }
@@ -568,6 +637,23 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
 
     if (!InitPlayers(request)) {
         return false;
+    }
+
+    // 技能克隆纯镜像均一化：双攻统一抬齐至 max(物攻, 法攻)、屏蔽阵法与赛季印差，保证物理/法术技能 100% 公平。
+    if (IsSkillCloneBattle()) {
+        teamAFormationId = 0;
+        teamBFormationId = 0;
+        for (auto& actor : actors) {
+            if (actor.actor_type() != BATTLE_ACTOR_TYPE_PLAYER) {
+                continue;
+            }
+            const uint64_t dualAttack = std::max(actor.physical_attack(), actor.magic_attack());
+            actor.set_physical_attack(dualAttack);
+            actor.set_magic_attack(dualAttack);
+            if (actor.has_equipment_effects()) {
+                actor.mutable_equipment_effects()->clear_season_seal();
+            }
+        }
     }
 
     // 宝宝必须在玩家之后追加:阵位按插入序排,主人先站前排
@@ -1144,8 +1230,8 @@ bool TurnBattleEngine::SubmitAction(uint64_t actorId, const BattleAction& action
     if (actor != nullptr && !aiControlledPlayers.contains(controllerId) &&
         (actor->actor_type() == BATTLE_ACTOR_TYPE_PLAYER || actor->actor_type() == BATTLE_ACTOR_TYPE_PET) && IsActorActive(*actor)) {
         // 校验链不过的行动不落账,按未提交处理(回合超时默认普攻兜底);
-        // 截止前允许重复提交改主意,最后一次为准
-        if (CheckActionPrerequisites(*actor, action) == kSuccess) {
+        // 截止前允许重复提交改主意,最后一次为准。受控单位没有指令权,与 ValidateAction 同口径
+        if (!IsActionLocked(*actor) && CheckActionPrerequisites(*actor, action) == kSuccess) {
             pendingActions[actorId] = action;
             RecordManualActionForActor(*actor);
         }
@@ -1172,6 +1258,11 @@ uint32_t TurnBattleEngine::ValidateAction(uint64_t actorId, const BattleAction& 
     }
     if (!IsActorActive(*actor)) {
         return kThisEntityIsInvalid;
+    }
+    // 受无法行动类控制的单位本回合没有指令权(AllPlayersReady 不等它,面板显示受控)。
+    // 混乱单位出手由引擎随机代打,收下指令只会让客户端误以为已提交,所以同样拒收
+    if (IsActionLocked(*actor)) {
+        return kSkillCannotBeCastInCurrentState;
     }
     return CheckActionPrerequisites(*actor, action);
 }
@@ -1213,8 +1304,9 @@ bool TurnBattleEngine::AllPlayersReady() const {
         if ((actor.actor_type() != BATTLE_ACTOR_TYPE_PLAYER && actor.actor_type() != BATTLE_ACTOR_TYPE_PET) || !IsActorActive(actor)) {
             continue;
         }
-        // 挂机单位由默认行动路径代打,视为已就绪(D12)
-        if (actor.is_auto()) {
+        // 挂机单位由默认行动路径代打,视为已就绪(D12);受无法行动类控制的单位本回合没有指令权,
+        // 等它只会让整回合空等到超时
+        if (actor.is_auto() || IsActionLocked(actor)) {
             continue;
         }
         if (pendingActions.find(actor.actor_id()) == pendingActions.end()) {
@@ -1274,47 +1366,152 @@ uint32_t TurnBattleEngine::CheckActionPrerequisites(const BattleActorState& acto
             ownedSkills.end()) {
             return kInvalidParameter;
         }
-        // 类型白名单(G6):InitPlayers 已把不可施放的类型剔出列表,这里是第二道闸,
-        // 防止日后有人绕过 skill_table_ids 直接塞技能 id
-        if (!IsTurnBattleCastableSkill(*skillRow)) {
-            return kSkillCannotBeCastInCurrentState;
+        if (const auto verdict = CheckSkillCastable(actor, *skillRow); !verdict.Castable()) {
+            return verdict.tip;
         }
-        if (IsControlBannedForActor(actor) && IsControlSkill(*skillRow)) {
-            return kSkillCannotBeCastInCurrentState;
-        }
-        if (IsSkillBanned(skillRow->id())) {
-            return kSkillBannedInBattle;
-        }
-        if (skillRow->battle_model() == 1) return CheckConfiguredSkill(actor, action, *skillRow);
-        if (IsClassSkill(*skillRow)) {
-            // 职业技能:列表里有还不够,等级必须复核为正;目标按阵营校验
-            if (ClassSkillRank(actor, *skillRow) == 0) {
-                return kInvalidParameter;
-            }
-            if (const auto result = ValidateClassSkillTarget(actor, *skillRow, action.target_id());
-                result != kSuccess) {
-                return result;
-            }
-        } else if (const auto result = ValidateSkillTarget(actor, *skillRow, action.target_id());
-                   result != kSuccess) {
-            return result;
-        }
-        if (const auto result = CheckCooldown(actor, *skillRow); result != kSuccess) {
-            return result;
-        }
-        if (const auto result = CheckPlayerLevel(actor, *skillRow); result != kSuccess) {
-            return result;
-        }
-        if (const auto result = CheckBuff(actor, *skillRow); result != kSuccess) {
-            return result;
-        }
-        if (const auto result = CheckSkillCost(actor, *skillRow); result != kSuccess) {
-            return result;
-        }
-        return kSuccess;
+        return ValidateSkillCastTarget(actor, *skillRow, action.target_id());
     }
     default:
         return kInvalidParameter;
+    }
+}
+
+TurnBattleEngine::SkillCastVerdict TurnBattleEngine::CheckSkillCastable(const BattleActorState& actor,
+                                                                       const SkillTable& skillRow) const {
+    const auto blocked = [](eBattleSkillBlockReason reason, uint32_t tip) { return SkillCastVerdict{reason, tip}; };
+    const bool configured = skillRow.battle_model() == 1;
+    // 类型白名单(G6):InitPlayers 已把不可施放的类型剔出列表,这里是第二道闸,
+    // 防止日后有人绕过 skill_table_ids 直接塞技能 id
+    if (!IsTurnBattleCastableSkill(skillRow)) {
+        return blocked(BATTLE_SKILL_BLOCK_UNAVAILABLE, kSkillCannotBeCastInCurrentState);
+    }
+    if (IsControlBannedForActor(actor) && IsControlSkill(skillRow)) {
+        return blocked(IsControlBannedByCustomDuel() ? BATTLE_SKILL_BLOCK_DUEL_RULE_NO_CONTROL
+                                                     : BATTLE_SKILL_BLOCK_TRIAL_VOW_NO_CONTROL,
+                       kSkillCannotBeCastInCurrentState);
+    }
+    if (IsSkillBanned(skillRow.id())) {
+        return blocked(BATTLE_SKILL_BLOCK_BANNED, kSkillBannedInBattle);
+    }
+    // 列表里有还不够,本单位此刻的生效等级必须复核为正
+    if (configured && (!ConfiguredSubjectAllowed(actor, skillRow) || ConfiguredRank(actor, skillRow) == 0)) {
+        return blocked(BATTLE_SKILL_BLOCK_UNAVAILABLE, kSkillCannotBeCastInCurrentState);
+    }
+    if (!configured && IsClassSkill(skillRow) && ClassSkillRank(actor, skillRow) == 0) {
+        return blocked(BATTLE_SKILL_BLOCK_UNAVAILABLE, kInvalidParameter);
+    }
+    if (const auto silenced = CheckBuff(actor, skillRow); silenced != kSuccess) {
+        return blocked(BATTLE_SKILL_BLOCK_SILENCED, silenced);
+    }
+    // 封印对三种技能模型一视同仁:配置技能看 action_tags;职业技能 / 旧技能没有标签,
+    // 对敌伤害技能按伤害类型折算成物攻 / 法攻,治疗与增益不受封物、封法影响(只受封灵)
+    if (HasConfiguredState(actor, BattleStateKind::SealActive)) {
+        return blocked(BATTLE_SKILL_BLOCK_SEALED_ACTIVE, kSkillCannotBeCastInCurrentState);
+    }
+    uint32_t attackTags = skillRow.action_tags() & (kActionTagPhysical | kActionTagMagic);
+    if (!configured && (!IsClassSkill(skillRow) ||
+                        skillRow.target_team() == static_cast<uint32_t>(classskill::TargetTeam::kEnemy))) {
+        attackTags = skillRow.damage_type() == combatdamage::kPhysicalDamage ? kActionTagPhysical : kActionTagMagic;
+    }
+    if ((attackTags & kActionTagPhysical) != 0 &&
+        (HasConfiguredState(actor, BattleStateKind::SealPhysical) || IsPhysicalForbidden(actor))) {
+        return blocked(BATTLE_SKILL_BLOCK_SEALED_PHYSICAL, kSkillCannotBeCastInCurrentState);
+    }
+    if ((attackTags & kActionTagMagic) != 0 &&
+        (HasConfiguredState(actor, BattleStateKind::SealMagic) || IsMagicForbidden(actor))) {
+        return blocked(BATTLE_SKILL_BLOCK_SEALED_MAGIC, kSkillCannotBeCastInCurrentState);
+    }
+    if (configured && actor.charging_skill_id() != 0) {
+        for (const auto effectId : skillRow.effect()) {
+            const auto* effect = dataProvider->FindBuff(effectId);
+            if (effect != nullptr && effect->battle_op() == static_cast<uint32_t>(BattleEffectOp::PrepareCast)) {
+                return blocked(BATTLE_SKILL_BLOCK_CHARGING, kSkillCannotBeCastInCurrentState);
+            }
+        }
+    }
+    // 配置技能按技能各自冷却;职业技能与旧技能的冷却口径见 CheckCooldown
+    const auto cooling = actor.skill_cooldown_rounds().find(skillRow.id());
+    if (configured ? cooling != actor.skill_cooldown_rounds().end() && cooling->second > 0
+                   : CheckCooldown(actor, skillRow) != kSuccess) {
+        return blocked(BATTLE_SKILL_BLOCK_COOLDOWN, kSkillCooldownNotReady);
+    }
+    if (const auto level = CheckPlayerLevel(actor, skillRow); level != kSuccess) {
+        return blocked(BATTLE_SKILL_BLOCK_UNAVAILABLE, level);
+    }
+    const auto used = actor.ability_use_counts().find(skillRow.id());
+    if (configured && skillRow.max_battle_uses() > 0 && used != actor.ability_use_counts().end() &&
+        used->second >= skillRow.max_battle_uses()) {
+        return blocked(BATTLE_SKILL_BLOCK_USES_EXHAUSTED, kSkillCannotBeCastInCurrentState);
+    }
+    if (configured && skillRow.health_cost_mode() == 1 && actor.attributes().health() <= 1) {
+        return blocked(BATTLE_SKILL_BLOCK_HEALTH, kSkillCannotBeCastInCurrentState);
+    }
+    if (const auto cost = CheckSkillCost(actor, skillRow); cost != kSuccess) {
+        return blocked(BATTLE_SKILL_BLOCK_MANA, cost);
+    }
+    return SkillCastVerdict{BATTLE_SKILL_BLOCK_NONE, kSuccess};
+}
+
+uint32_t TurnBattleEngine::ValidateSkillCastTarget(const BattleActorState& actor, const SkillTable& skillRow,
+                                                   uint64_t targetId) const {
+    if (skillRow.battle_model() == 1) {
+        if (targetId != 0) {
+            const auto* target = FindActor(targetId);
+            return target != nullptr && ConfiguredTargetAllowed(actor, *target, skillRow) ? kSuccess
+                                                                                         : kSkillInvalidTarget;
+        }
+        for (const auto& candidate : actors) {
+            if (ConfiguredTargetAllowed(actor, candidate, skillRow)) {
+                return kSuccess;
+            }
+        }
+        return kSkillInvalidTarget;
+    }
+    // 职业技能目标按阵营校验;旧技能按 targeting_mode
+    if (IsClassSkill(skillRow)) {
+        return ValidateClassSkillTarget(actor, skillRow, targetId);
+    }
+    return ValidateSkillTarget(actor, skillRow, targetId);
+}
+
+bool TurnBattleEngine::IsActionLocked(const BattleActorState& actor) const {
+    return ActorHasBuffOfType(actor, kBuffTypeStun) || ActorHasBuffOfType(actor, kBuffTypeFreeze) ||
+           HasConfiguredState(actor, BattleStateKind::Freeze) ||
+           HasConfiguredState(actor, BattleStateKind::Sleep) ||
+           HasConfiguredState(actor, BattleStateKind::Confusion);
+}
+
+void TurnBattleEngine::FillSkillCastStateForViewer(BattleStateS2C& state, uint64_t viewerPlayerId) const {
+    for (auto& visible : *state.mutable_actors()) {
+        visible.clear_skill_block_reasons();
+        const bool isOwn = viewerPlayerId != 0 &&
+                           (visible.actor_id() == viewerPlayerId || visible.owner_player_id() == viewerPlayerId);
+        if (!isOwn || outcome != BATTLE_OUTCOME_ONGOING) {
+            continue;
+        }
+        // 判定看引擎此刻的权威单位,不看传入的拷贝(拷贝可能是冻结的终局帧)
+        const auto* actor = FindActor(visible.actor_id());
+        if (actor == nullptr || !IsActorActive(*actor)) {
+            continue;
+        }
+        auto& reasons = *visible.mutable_skill_block_reasons();
+        const bool locked = IsActionLocked(*actor);
+        for (const auto skillId : actor->skill_table_ids()) {
+            const auto* skillRow = dataProvider->FindSkill(skillId);
+            if (locked || skillRow == nullptr) {
+                reasons[skillId] = locked ? BATTLE_SKILL_BLOCK_ACTION_LOCKED : BATTLE_SKILL_BLOCK_UNAVAILABLE;
+                continue;
+            }
+            auto reason = CheckSkillCastable(*actor, *skillRow).reason;
+            // 配置技能(如复活、驱散)可能整场找不到合法目标;职业技能 / 旧技能出手时按规则另选目标,不因此不可施放
+            if (reason == BATTLE_SKILL_BLOCK_NONE && skillRow->battle_model() == 1 &&
+                ValidateSkillCastTarget(*actor, *skillRow, 0) != kSuccess) {
+                reason = BATTLE_SKILL_BLOCK_NO_TARGET;
+            }
+            if (reason != BATTLE_SKILL_BLOCK_NONE) {
+                reasons[skillId] = reason;
+            }
+        }
     }
 }
 
@@ -1519,6 +1716,15 @@ TurnResultS2C TurnBattleEngine::ResolveCurrentRound() {
         FinalizePrepPhase();
     }
 
+    // 本回合指令窗口里受无法行动类控制的玩家:没有指令权,回合末不计"连续未手动提交"(不是挂机)。
+    // 必须在任何结算之前取:结算中控制可能被施加或解除,而指令窗口看的是开窗时的状态
+    std::set<uint64_t> actionLockedPlayers;
+    for (const auto& actor : actors) {
+        if (actor.actor_type() == BATTLE_ACTOR_TYPE_PLAYER && IsActorActive(actor) && IsActionLocked(actor)) {
+            actionLockedPlayers.insert(actor.actor_id());
+        }
+    }
+
     // 1. 未提交者填默认行动(宝宝与挂机玩家可选技能,其余玩家与怪物仍普攻)
     BeginConfiguredRound(result);
     // 人宠五行相生合击（每 3 回合自动共鸣，主角五行与出战存活灵宠五行满足相生即激活 +10% 伤害/治疗/护盾）。
@@ -1607,16 +1813,8 @@ TurnResultS2C TurnBattleEngine::ResolveCurrentRound() {
         if (actor == nullptr || !IsActorActive(*actor)) {
             continue;
         }
-        if (actor->actor_type() == BATTLE_ACTOR_TYPE_PLAYER) {
-            const bool hardControlled =
-                ActorHasBuffOfType(*actor, kBuffTypeStun) ||
-                ActorHasBuffOfType(*actor, kBuffTypeFreeze) ||
-                HasConfiguredState(*actor, BattleStateKind::Freeze) ||
-                HasConfiguredState(*actor, BattleStateKind::Sleep) ||
-                HasConfiguredState(*actor, BattleStateKind::Confusion);
-            if (!hardControlled) {
-                hadOperableTurnPlayers.insert(actor->actor_id());
-            }
+        if (actor->actor_type() == BATTLE_ACTOR_TYPE_PLAYER && !IsActionLocked(*actor)) {
+            hadOperableTurnPlayers.insert(actor->actor_id());
         }
         const auto actionIt = pendingActions.find(actorId);
         if (actionIt == pendingActions.end()) {
@@ -1660,6 +1858,8 @@ TurnResultS2C TurnBattleEngine::ResolveCurrentRound() {
 
     // 6.8 群仙问道赛 V3 MVP 累计统计：基于本回合最终确定性事件流汇总每名玩家（含其宝宝）的伤害/治疗护盾/硬控。
     AccumulateRoundMvpMetrics(result);
+    // 6.9 副本拟人 AI 短期记忆更新：基于本回合公开结算事件记录玩家治疗、输出与连防习惯（零随机、零时钟）。
+    UpdateMonsterAiMemoryAfterRound(result);
 
     // 7. 终局奖励只生成一次，固定额度与独立随机结果写进结算账本供重复读取。
     RollRewards();
@@ -1674,7 +1874,7 @@ TurnResultS2C TurnBattleEngine::ResolveCurrentRound() {
             it != manualActionRoundsByPlayer.end() && it->second.contains(roundIndex);
         if (actedManuallyThisRound) {
             consecutiveIdleRoundsByPlayer[actor.actor_id()] = 0;
-        } else {
+        } else if (!actionLockedPlayers.contains(actor.actor_id())) {
             ++consecutiveIdleRoundsByPlayer[actor.actor_id()];
         }
     }
@@ -1772,6 +1972,10 @@ void TurnBattleEngine::SetMonsterAiProfiles(std::map<uint32_t, DungeonMonsterAiP
     monsterAiProfiles = std::move(profiles);
 }
 
+void TurnBattleEngine::SetAutoHumanLikeMonsterAi(const bool enabled) {
+    autoHumanLikeMonsterAi = enabled;
+}
+
 std::optional<BossPhaseId> TurnBattleEngine::MonsterAiPhaseOf(uint64_t actorId) const {
     const auto it = monsterAiControllers.find(actorId);
     if (it == monsterAiControllers.end()) {
@@ -1780,25 +1984,192 @@ std::optional<BossPhaseId> TurnBattleEngine::MonsterAiPhaseOf(uint64_t actorId) 
     return it->second.CurrentPhase();
 }
 
+bool TurnBattleEngine::ApplyMonsterAiDirectorDirective(const MonsterAiDirectorDirective& directive) {
+    if (!initialized || outcome != BATTLE_OUTCOME_ONGOING || monsterAiControllers.empty()) {
+        return false;
+    }
+    // 过期 epoch 防线: 慢脑异步回调跨越超过 2 回合时战场态势已过期,直接丢弃。
+    if (directive.issuedRound != 0u && roundIndex > directive.issuedRound + 2u) {
+        return false;
+    }
+
+    // 阶段一致性校验: 若调用方携带期望阶段,须与当前主首领(或首个存活 AI 怪)阶段匹配。
+    if (directive.expectedPhase != 0u) {
+        std::optional<BossPhaseId> primaryPhase;
+        for (const auto& actor : actors) {
+            if (actor.actor_type() != BATTLE_ACTOR_TYPE_MONSTER || !IsActorActive(actor)) {
+                continue;
+            }
+            const auto it = monsterAiControllers.find(actor.actor_id());
+            if (it == monsterAiControllers.end()) {
+                continue;
+            }
+            if (actor.is_boss() || !primaryPhase.has_value()) {
+                primaryPhase = it->second.CurrentPhase();
+                if (actor.is_boss()) {
+                    break;
+                }
+            }
+        }
+        if (!primaryPhase.has_value() || static_cast<uint32_t>(*primaryPhase) != directive.expectedPhase) {
+            return false;
+        }
+    }
+
+    MonsterAiDirectorDirective sanitized = SanitizeAndClampDirective(directive);
+    if (sanitized.preferredTargetId != 0u) {
+        bool targetAliveEnemy = false;
+        for (const auto& actor : actors) {
+            if (actor.actor_id() == sanitized.preferredTargetId &&
+                actor.actor_type() != BATTLE_ACTOR_TYPE_MONSTER &&
+                IsActorActive(actor)) {
+                targetAliveEnemy = true;
+                break;
+            }
+        }
+        if (!targetAliveEnemy) {
+            sanitized.preferredTargetId = 0u;
+        }
+    }
+
+    activeDirectorExpireRound = roundIndex + sanitized.ttlRounds - 1u;
+    if (!sanitized.callout.empty()) {
+        lastMonsterAiCallout = sanitized.callout;
+    }
+    activeDirectorDirective = std::move(sanitized);
+    return true;
+}
+
+std::optional<MonsterAiTacticalSummary> TurnBattleEngine::BuildMonsterAiTacticalSummary() const {
+    if (!initialized || outcome != BATTLE_OUTCOME_ONGOING || monsterAiControllers.empty()) {
+        return std::nullopt;
+    }
+
+    const BattleActorState* primaryBoss = nullptr;
+    const DungeonMonsterAiController* primaryCtrl = nullptr;
+    uint32_t aliveMonsters = 0;
+    for (const auto& actor : actors) {
+        if (actor.actor_type() != BATTLE_ACTOR_TYPE_MONSTER || !IsActorActive(actor)) {
+            continue;
+        }
+        if (protectedGuardActorId != 0 && actor.actor_id() == protectedGuardActorId) {
+            continue;
+        }
+        ++aliveMonsters;
+        const auto ctrlIt = monsterAiControllers.find(actor.actor_id());
+        if (ctrlIt == monsterAiControllers.end()) {
+            continue;
+        }
+        if (primaryBoss == nullptr || (!primaryBoss->is_boss() && actor.is_boss())) {
+            primaryBoss = &actor;
+            primaryCtrl = &ctrlIt->second;
+        }
+    }
+    if (primaryBoss == nullptr || primaryCtrl == nullptr) {
+        return std::nullopt;
+    }
+
+    MonsterAiTacticalSummary summary;
+    summary.battleId = createRequest.battle_id();
+    summary.roundIndex = roundIndex;
+    summary.bossActorId = primaryBoss->actor_id();
+    summary.bossTableId = primaryBoss->monster_table_id();
+    summary.bossPhase = primaryCtrl->CurrentPhase();
+    if (primaryBoss->max_health() > 0) {
+        const uint64_t clampedHp = std::min(primaryBoss->attributes().health(), primaryBoss->max_health());
+        summary.bossHpPermyriad = static_cast<uint32_t>(
+            (clampedHp * static_cast<uint64_t>(combat_ai::kUtilityScale)) / primaryBoss->max_health());
+    }
+    summary.bossArchetype = primaryCtrl->Profile().archetype;
+    summary.aliveMonsterCount = aliveMonsters;
+    if (activeDirectorDirective.has_value() && roundIndex <= activeDirectorExpireRound) {
+        summary.activeStance = activeDirectorDirective->stance;
+    }
+    for (const uint32_t skillId : primaryBoss->skill_table_ids()) {
+        summary.bossSkillIds.push_back(skillId);
+    }
+
+    uint64_t maxRecentHeal = 1;
+    uint64_t maxRecentDamage = 1;
+    for (const auto& actor : actors) {
+        if (actor.team_index() == primaryBoss->team_index() || !IsActorActive(actor)) {
+            continue;
+        }
+        if (const auto memIt = monsterMemoryByTarget.find(actor.actor_id()); memIt != monsterMemoryByTarget.end()) {
+            maxRecentHeal = std::max(maxRecentHeal, memIt->second.recentHealingDone);
+            maxRecentDamage = std::max(maxRecentDamage, memIt->second.recentDamageDone);
+        }
+    }
+
+    for (const auto& actor : actors) {
+        if (actor.team_index() == primaryBoss->team_index() || !IsActorActive(actor)) {
+            continue;
+        }
+        ++summary.aliveEnemyCount;
+        EnemyTargetTacticalDigest digest;
+        digest.actorId = actor.actor_id();
+        digest.isPlayer = (actor.actor_type() == BATTLE_ACTOR_TYPE_PLAYER);
+        if (actor.max_health() > 0) {
+            const uint64_t clampedHp = std::min(actor.attributes().health(), actor.max_health());
+            digest.hpPermyriad = static_cast<uint32_t>(
+                (clampedHp * static_cast<uint64_t>(combat_ai::kUtilityScale)) / actor.max_health());
+        }
+        digest.controlled = ActorHasBuffOfType(actor, kBuffTypeStun) ||
+                            ActorHasBuffOfType(actor, kBuffTypeSilence) ||
+                            ActorHasBuffOfType(actor, kBuffTypeFreeze);
+        if (const auto memIt = monsterMemoryByTarget.find(actor.actor_id()); memIt != monsterMemoryByTarget.end()) {
+            digest.defendStreak = memIt->second.defendStreak;
+            if (memIt->second.recentHealingDone > 0) {
+                digest.healerScore = static_cast<int32_t>(std::min<uint64_t>(
+                    static_cast<uint64_t>(combat_ai::kUtilityScale),
+                    (memIt->second.recentHealingDone * static_cast<uint64_t>(combat_ai::kUtilityScale)) / maxRecentHeal));
+            }
+            if (memIt->second.recentDamageDone > 0) {
+                digest.damageScore = static_cast<int32_t>(std::min<uint64_t>(
+                    static_cast<uint64_t>(combat_ai::kUtilityScale),
+                    (memIt->second.recentDamageDone * static_cast<uint64_t>(combat_ai::kUtilityScale)) / maxRecentDamage));
+            }
+        }
+        summary.enemies.push_back(digest);
+    }
+    return summary;
+}
+
 void TurnBattleEngine::BindDungeonMonsterAis() {
     monsterAiControllers.clear();
-    if (monsterAiProfiles.empty()) {
+    if (monsterAiProfiles.empty() && !autoHumanLikeMonsterAi) {
         return;
     }
     const auto fallbackIt = monsterAiProfiles.find(0);
+    const bool allowAutoArchetype = autoHumanLikeMonsterAi &&
+                                    !IsNpcIsolatedEncounterKind(bossTrialKind) &&
+                                    !IsFestivalBeastBattle();
     for (auto& actor : actors) {
         if (actor.actor_type() != BATTLE_ACTOR_TYPE_MONSTER) {
             continue;
         }
+        if (protectedGuardActorId != 0 && actor.actor_id() == protectedGuardActorId) {
+            continue;
+        }
+        std::optional<DungeonMonsterAiProfile> resolvedProfile;
         auto it = monsterAiProfiles.find(actor.monster_table_id());
         if (it == monsterAiProfiles.end()) {
             it = fallbackIt;
         }
-        if (it == monsterAiProfiles.end()) {
+        if (it != monsterAiProfiles.end()) {
+            resolvedProfile = it->second;
+        } else if (allowAutoArchetype) {
+            // 有显式战斗剧本的怪物队尊重剧本编排,不强行覆盖。
+            if (actor.team_index() < 2u && teamScripts[actor.team_index()] != nullptr) {
+                continue;
+            }
+            resolvedProfile = BuildDefaultHumanLikeMonsterAiProfile(actor.monster_table_id(), actor.is_boss());
+        }
+        if (!resolvedProfile.has_value()) {
             continue;
         }
 
-        const auto& profile = it->second;
+        const auto& profile = *resolvedProfile;
         // 与战斗剧本保持同一闸门:怪物只能携带零耗蓝且回合制可施放的老技能(升序去重)。
         std::set<uint32_t> validSkills;
         for (const uint32_t skillId : profile.monsterSkillIds) {
@@ -1826,7 +2197,16 @@ void TurnBattleEngine::FillDungeonMonsterAiActions() {
     if (monsterAiControllers.empty()) {
         return;
     }
-    for (const auto& actor : actors) {
+    if (activeDirectorDirective.has_value() && roundIndex > activeDirectorExpireRound) {
+        activeDirectorDirective.reset();
+        activeDirectorExpireRound = 0;
+    }
+
+    // 首领优先决策确立本回合小队集火焦点,小怪随后读取共享黑板进行协同集火与错峰控场。
+    std::vector<std::size_t> monsterIndices;
+    monsterIndices.reserve(actors.size());
+    for (std::size_t i = 0; i < actors.size(); ++i) {
+        const auto& actor = actors[i];
         if (actor.actor_type() != BATTLE_ACTOR_TYPE_MONSTER) {
             continue;
         }
@@ -1845,11 +2225,42 @@ void TurnBattleEngine::FillDungeonMonsterAiActions() {
         if (protectedGuardActorId != 0 && actor.actor_id() == protectedGuardActorId) {
             continue;
         }
+        monsterIndices.push_back(i);
+    }
+    if (monsterIndices.empty()) {
+        return;
+    }
+
+    std::stable_sort(monsterIndices.begin(), monsterIndices.end(), [&](const std::size_t a, const std::size_t b) {
+        const auto& lhs = actors[a];
+        const auto& rhs = actors[b];
+        if (lhs.is_boss() != rhs.is_boss()) {
+            return lhs.is_boss() && !rhs.is_boss();
+        }
+        return lhs.actor_id() < rhs.actor_id();
+    });
+
+    uint64_t squadFocusTargetId = 0;
+    std::map<uint64_t, uint32_t> plannedAttackersByTarget;
+    std::set<uint64_t> plannedControlTargets;
+
+    for (const std::size_t actorIdx : monsterIndices) {
+        const auto& actor = actors[actorIdx];
+        auto ctrlIt = monsterAiControllers.find(actor.actor_id());
+        if (ctrlIt == monsterAiControllers.end()) {
+            continue;
+        }
 
         MonsterDecisionInput input;
         input.roundIndex = roundIndex;
         input.selfAlive = true;
         input.selfCanDefend = true;
+        input.decisionSeed = createRequest.seed() ^ actor.actor_id();
+        input.squadFocusTargetId = squadFocusTargetId;
+        input.plannedAttackersByTarget = plannedAttackersByTarget;
+        input.plannedControlTargets = plannedControlTargets;
+        input.activeDirective = activeDirectorDirective;
+
         if (actor.max_health() > 0) {
             const uint64_t clampedHp = std::min(actor.attributes().health(), actor.max_health());
             input.selfHpPermyriad = static_cast<uint32_t>(
@@ -1859,17 +2270,32 @@ void TurnBattleEngine::FillDungeonMonsterAiActions() {
         }
 
         const uint64_t maxEnemySpeed = std::max<uint64_t>(1, MaxAliveEnemySpeed(actor));
+        uint64_t maxRecentHeal = 1;
+        uint64_t maxRecentDamage = 1;
+        for (const auto& target : actors) {
+            if (target.team_index() == actor.team_index() || !IsActorActive(target)) {
+                continue;
+            }
+            if (const auto memIt = monsterMemoryByTarget.find(target.actor_id());
+                memIt != monsterMemoryByTarget.end()) {
+                maxRecentHeal = std::max(maxRecentHeal, memIt->second.recentHealingDone);
+                maxRecentDamage = std::max(maxRecentDamage, memIt->second.recentDamageDone);
+            }
+        }
+
         for (const auto& target : actors) {
             if (target.team_index() == actor.team_index() || !IsActorActive(target)) {
                 continue;
             }
 
             int32_t missingHp = 0;
+            bool likelyLethal = false;
             if (target.max_health() > 0) {
                 const uint64_t clampedHp = std::min(target.attributes().health(), target.max_health());
                 missingHp = static_cast<int32_t>(
                     ((target.max_health() - clampedHp) * static_cast<uint64_t>(combat_ai::kUtilityScale)) /
                     target.max_health());
+                likelyLethal = (clampedHp * 100ULL) <= (target.max_health() * 18ULL);
             }
             const bool controlled = ActorHasBuffOfType(target, kBuffTypeStun) ||
                                     ActorHasBuffOfType(target, kBuffTypeSilence) ||
@@ -1881,7 +2307,27 @@ void TurnBattleEngine::FillDungeonMonsterAiActions() {
             const int32_t targetIsPlayer =
                 (target.actor_type() == BATTLE_ACTOR_TYPE_PLAYER) ? combat_ai::kUtilityScale : 3000;
 
-            auto pushCandidateIfLegal = [&](const BattleAction& action, int32_t isSkillFlag) {
+            int32_t healerScore = 0;
+            int32_t damageScore = 0;
+            uint32_t defendStreak = 0;
+            if (const auto memIt = monsterMemoryByTarget.find(target.actor_id());
+                memIt != monsterMemoryByTarget.end()) {
+                defendStreak = memIt->second.defendStreak;
+                if (memIt->second.recentHealingDone > 0) {
+                    healerScore = static_cast<int32_t>(std::min<uint64_t>(
+                        static_cast<uint64_t>(combat_ai::kUtilityScale),
+                        (memIt->second.recentHealingDone * static_cast<uint64_t>(combat_ai::kUtilityScale)) /
+                            maxRecentHeal));
+                }
+                if (memIt->second.recentDamageDone > 0) {
+                    damageScore = static_cast<int32_t>(std::min<uint64_t>(
+                        static_cast<uint64_t>(combat_ai::kUtilityScale),
+                        (memIt->second.recentDamageDone * static_cast<uint64_t>(combat_ai::kUtilityScale)) /
+                            maxRecentDamage));
+                }
+            }
+
+            auto pushCandidateIfLegal = [&](const BattleAction& action, int32_t isSkillFlag, bool isControlSkill) {
                 if (CheckActionPrerequisites(actor, action) != kSuccess) {
                     return;
                 }
@@ -1894,25 +2340,83 @@ void TurnBattleEngine::FillDungeonMonsterAiActions() {
                 cand.features[kFeatureIsSkill] = isSkillFlag;
                 cand.features[kFeaturePhaseUrgency] = 0; // 由行为树按当前 HFSM 阶段回填
                 cand.features[kFeatureTargetIsPlayer] = targetIsPlayer;
+                cand.targetHealerScore = healerScore;
+                cand.targetDamageScore = damageScore;
+                cand.targetDefendStreak = defendStreak;
+                cand.isControlSkill = isControlSkill;
+                cand.likelyLethal = likelyLethal;
                 input.candidates.push_back(std::move(cand));
             };
 
             BattleAction attackAction;
             attackAction.set_action_type(BATTLE_ACTION_ATTACK);
             attackAction.set_target_id(target.actor_id());
-            pushCandidateIfLegal(attackAction, 0);
+            pushCandidateIfLegal(attackAction, 0, false);
 
             for (const uint32_t skillId : actor.skill_table_ids()) {
                 BattleAction skillAction;
                 skillAction.set_action_type(BATTLE_ACTION_SKILL);
                 skillAction.set_skill_table_id(skillId);
                 skillAction.set_target_id(target.actor_id());
-                pushCandidateIfLegal(skillAction, combat_ai::kUtilityScale);
+                const auto* skillRow = dataProvider->FindSkill(skillId);
+                const bool controlSkill = (skillRow != nullptr) && IsControlSkill(*skillRow);
+                pushCandidateIfLegal(skillAction, combat_ai::kUtilityScale, controlSkill);
             }
         }
 
         if (auto decided = ctrlIt->second.DecideAction(input); decided.has_value()) {
+            const uint64_t targetId = decided->target_id();
+            if (targetId != 0) {
+                ++plannedAttackersByTarget[targetId];
+                if (actor.is_boss() || squadFocusTargetId == 0) {
+                    squadFocusTargetId = targetId;
+                }
+                if (decided->action_type() == BATTLE_ACTION_SKILL && decided->skill_table_id() != 0) {
+                    const auto* skillRow = dataProvider->FindSkill(decided->skill_table_id());
+                    if (skillRow != nullptr && IsControlSkill(*skillRow)) {
+                        plannedControlTargets.insert(targetId);
+                    }
+                }
+            }
             pendingActions.emplace(actor.actor_id(), std::move(*decided));
+        }
+    }
+}
+
+void TurnBattleEngine::UpdateMonsterAiMemoryAfterRound(const TurnResultS2C& result) {
+    if (monsterAiControllers.empty()) {
+        return;
+    }
+    for (auto& [actorId, mem] : monsterMemoryByTarget) {
+        (void)actorId;
+        mem.recentHealingDone /= 2ULL;
+        mem.recentDamageDone /= 2ULL;
+    }
+    std::set<uint64_t> defendedThisRound;
+    for (const auto& ev : result.events()) {
+        const uint64_t srcId = ev.source_id();
+        if (srcId == 0) {
+            continue;
+        }
+        if (ev.event_type() == BATTLE_EVENT_HEAL || ev.event_type() == BATTLE_EVENT_SHIELD) {
+            monsterMemoryByTarget[srcId].recentHealingDone =
+                SaturatingAdd(monsterMemoryByTarget[srcId].recentHealingDone, ev.value());
+        } else if (ev.event_type() == BATTLE_EVENT_DAMAGE) {
+            monsterMemoryByTarget[srcId].recentDamageDone =
+                SaturatingAdd(monsterMemoryByTarget[srcId].recentDamageDone, ev.value());
+        } else if (ev.event_type() == BATTLE_EVENT_DEFEND) {
+            defendedThisRound.insert(srcId);
+        }
+    }
+    for (const auto& actor : actors) {
+        if (actor.actor_type() == BATTLE_ACTOR_TYPE_MONSTER) {
+            continue;
+        }
+        auto& mem = monsterMemoryByTarget[actor.actor_id()];
+        if (defendedThisRound.contains(actor.actor_id())) {
+            ++mem.defendStreak;
+        } else {
+            mem.defendStreak = 0;
         }
     }
 }
@@ -2605,10 +3109,12 @@ void TurnBattleEngine::ExecuteSkill(BattleActorState& actor, const BattleAction&
         return;
     }
 
-    // 结算前重跑校验链(提交后到出手前,冷却/沉默/目标状态都可能已变化);
-    // 校验不过降级为默认普攻,保证回合不空转
+    // 结算前重跑校验链(提交后到出手前,冷却/沉默/封印/目标状态都可能已变化);
+    // 校验不过降级为默认普攻,保证回合不空转;被封物时普攻同样出不了手
     if (CheckActionPrerequisites(actor, action) != kSuccess) {
-        ExecuteAttack(actor, action.target_id(), result);
+        if (!HasConfiguredState(actor, BattleStateKind::SealPhysical) && !IsPhysicalForbidden(actor)) {
+            ExecuteAttack(actor, action.target_id(), result);
+        }
         return;
     }
 
@@ -2801,6 +3307,9 @@ uint64_t TurnBattleEngine::SkillManaCost(const BattleActorState& actor, const Sk
         !boonRuntime.freeManaUsedThisRound.contains(actor.actor_id())) {
         return 0ULL;
     }
+    if (actor.actor_type() == BATTLE_ACTOR_TYPE_PLAYER && IsEffectiveSingleClonedSkill(skillRow.id())) {
+        cost /= 2ULL;
+    }
     return cost;
 }
 
@@ -2934,8 +3443,9 @@ void TurnBattleEngine::ExecuteClassSkill(BattleActorState& actor, const BattleAc
     // 出手前重跑校验链(提交后到出手前,冷却 / 沉默 / 法力都可能已变化)
     if (CheckActionPrerequisites(actor, action) != kSuccess) {
         // 敌方技能放不出来,按老规则降级成普攻;友方 / 自身技能不降级 —— 降级就是去打一个随机敌人,
-        // 与玩家的本意相反(class-skills.md §6.2),这一手作废、不出事件
-        if (skillRow.target_team() == static_cast<uint32_t>(classskill::TargetTeam::kEnemy)) {
+        // 与玩家的本意相反(class-skills.md §6.2),这一手作废、不出事件。被封物时普攻同样出不了手
+        if (skillRow.target_team() == static_cast<uint32_t>(classskill::TargetTeam::kEnemy) &&
+            !HasConfiguredState(actor, BattleStateKind::SealPhysical) && !IsPhysicalForbidden(actor)) {
             ExecuteAttack(actor, action.target_id(), result);
         }
         return;
@@ -3920,8 +4430,8 @@ void TurnBattleEngine::UpdateOutcome() {
         if (hasTacticalPuzzleContext) {
             outcome = BATTLE_OUTCOME_SIDE_B_WIN;
         } else if (IsRankedBattle() || bossTrialKind == kBossTrialKindPolarity5v5 ||
-                   createRequest.match_mode() == kMatchModePolarity5v5 || IsGuildWarBattle() ||
-                   hasCustomDuelRules || IsJianghuDuelBattle()) {
+                   createRequest.match_mode() == kMatchModePolarity5v5 || IsSkillCloneBattle() ||
+                   IsGuildWarBattle() || hasCustomDuelRules || IsJianghuDuelBattle()) {
             outcome = BATTLE_OUTCOME_DRAW;
         } else {
             outcome = BATTLE_OUTCOME_SIDE_B_WIN;
@@ -6684,6 +7194,18 @@ BattleStateS2C TurnBattleEngine::BuildStateSnapshot() const {
     for (const auto skillId : counteredBanSkillIds) {
         state.add_countered_ban_skill_ids(skillId);
     }
+    if (skillCloneRule != SKILL_CLONE_NONE) {
+        state.set_skill_clone_rule(skillCloneRule);
+        for (const auto skillId : clonedSkillIds) {
+            state.add_cloned_skill_ids(skillId);
+        }
+        for (const auto skillId : teamAClonedSkillIds) {
+            state.add_team_a_cloned_skill_ids(skillId);
+        }
+        for (const auto skillId : teamBClonedSkillIds) {
+            state.add_team_b_cloned_skill_ids(skillId);
+        }
+    }
 
     for (const auto& resolved : lastResolvedTelegraphs) {
         *state.add_last_resolved_telegraphs() = resolved;
@@ -6698,13 +7220,17 @@ BattleStateS2C TurnBattleEngine::BuildStateSnapshot() const {
             state.mutable_prep_state()->set_duration_seconds(PrepDurationSeconds());
             state.mutable_prep_state()->set_skill_ban_slots_per_team(prepSkillBanSlotsPerTeam);
             state.mutable_prep_state()->set_skill_protect_slots_per_team(prepSkillProtectSlotsPerTeam);
+            if (skillCloneRule != SKILL_CLONE_NONE) {
+                state.mutable_prep_state()->set_skill_clone_rule(skillCloneRule);
+                state.mutable_prep_state()->set_clone_vote_slots_per_player(prepCloneVoteSlotsPerPlayer);
+            }
         } else {
             for (const auto& actor : actors) {
                 if ((actor.actor_type() != BATTLE_ACTOR_TYPE_PLAYER && actor.actor_type() != BATTLE_ACTOR_TYPE_PET) || !IsActorActive(actor)) {
                     continue;
                 }
-                // 挂机单位不待行动(与 AllPlayersReady 的就绪语义对齐,D12)
-                if (actor.is_auto()) {
+                // 挂机单位、受无法行动类控制的单位不待行动(与 AllPlayersReady 的就绪语义对齐,D12)
+                if (actor.is_auto() || IsActionLocked(actor)) {
                     continue;
                 }
                 if (pendingActions.find(actor.actor_id()) == pendingActions.end()) {
@@ -6718,12 +7244,12 @@ BattleStateS2C TurnBattleEngine::BuildStateSnapshot() const {
 
 void TurnBattleEngine::StripEngineOnlyState(BattleStateS2C& state) {
     // 不分视角一律清空:对手的装备概率不能暴露(知道对面 10% 反震就能算着打),
-    // 自己的在属性面板上本来就看得到,战斗状态里再带一份只是多一个泄漏面
+    // 自己的在属性面板上本来就看得到,战斗状态里再带一份只是多一个泄漏面。
+    // runtime_skills 不在此列:本人与本人宝宝要据此展示被动 / 追击 / 开场技能,由节点按视角裁掉别人的
     for (auto& actor : *state.mutable_actors()) {
         actor.clear_combat();
         actor.clear_ability_use_counts();
         actor.clear_round_effect_usage();
-        actor.clear_runtime_skills();
         actor.clear_equipment_effects();
         actor.clear_pet_cultivation();
         actor.clear_artifact_states();
@@ -6988,6 +7514,85 @@ bool TurnBattleEngine::InitTacticalPrep(const CreateBattleRequest& request) {
     validatedPetsByPlayer.clear();
     standbyPetPoolByPlayer.clear();
     summonPetRemainingByPlayer.clear();
+    prepCloneVoteSlotsPerPlayer = 0;
+    cloneCandidateSkillIds.clear();
+    cloneCandidateSkillSet.clear();
+    teamAClonedSkillIds.clear();
+    teamBClonedSkillIds.clear();
+    clonedSkillIds.clear();
+
+    // 万法同源 · 技能克隆：独立进入战前投票阶段（无换印/无换宠/无 3 Ban），亮牌后统一覆写全员人物技能栏。
+    if (skillCloneRule != SKILL_CLONE_NONE) {
+        uint32_t battleActiveSeasonId = 0u;
+        for (const auto& snapshot : request.players()) {
+            if (snapshot.active_season_id() != 0u) {
+                battleActiveSeasonId = snapshot.active_season_id();
+                break;
+            }
+        }
+        const uint32_t requiredPoolMask =
+            (skillCloneRule == SKILL_CLONE_SINGLE_SKILL) ? kClonePoolMaskSingle : kClonePoolMaskGeneral;
+        const auto rawCandidates = dataProvider->GetCloneEligibleSkillIds(battleActiveSeasonId, requiredPoolMask);
+        for (const auto skillId : rawCandidates) {
+            const auto* row = dataProvider->FindSkill(skillId);
+            if (row == nullptr || row->battle_model() != 1u || row->ability_kind() != 1u ||
+                (row->caster_mask() & 1u) == 0u || row->max_battle_uses() > 0u || row->health_cost_mode() > 0u ||
+                (row->clone_pool_mask() & requiredPoolMask) != requiredPoolMask) {
+                continue;
+            }
+            if (row->season_id() != 0u &&
+                (battleActiveSeasonId == 0u || row->season_id() != battleActiveSeasonId)) {
+                continue;
+            }
+            if (IsControlBannedByCustomDuel() && IsControlSkill(*row)) {
+                continue;
+            }
+            if (cloneCandidateSkillSet.insert(skillId).second) {
+                cloneCandidateSkillIds.push_back(skillId);
+            }
+        }
+        std::sort(cloneCandidateSkillIds.begin(), cloneCandidateSkillIds.end());
+        if (cloneCandidateSkillIds.empty()) {
+            LOG_ERROR << "CreateBattle skill clone mode has empty candidate pool: battle_id=" << request.battle_id()
+                      << " rule=" << static_cast<int>(skillCloneRule);
+            return false;
+        }
+        switch (skillCloneRule) {
+        case SKILL_CLONE_GLOBAL_SET:
+            prepCloneVoteSlotsPerPlayer = kPrepCloneGlobalSlots;
+            break;
+        case SKILL_CLONE_TEAM_SPLIT:
+            prepCloneVoteSlotsPerPlayer = kPrepCloneTeamSplitSlots;
+            break;
+        case SKILL_CLONE_SINGLE_SKILL:
+            prepCloneVoteSlotsPerPlayer = kPrepCloneSingleSlots;
+            break;
+        default:
+            return false;
+        }
+
+        bool hasHumanVoter = false;
+        for (const auto& snapshot : request.players()) {
+            PrepPlayerOptions opt;
+            opt.teamIndex = snapshot.team_index();
+            opt.activeSeasonId = snapshot.active_season_id();
+            opt.aiControlled = snapshot.ai_controlled();
+            opt.isTeamCaptain = snapshot.is_team_captain();
+            opt.ready = snapshot.ai_controlled();
+            if (!opt.aiControlled) {
+                hasHumanVoter = true;
+            }
+            prepOptionsByPlayer.emplace(snapshot.player_id(), std::move(opt));
+        }
+        if (hasHumanVoter) {
+            prepActive = true;
+        } else {
+            // 全 AI 房直接确定性收口并应用克隆技能，无需挂起投票窗。
+            prepActive = true;
+            FinalizePrepPhase();
+        }
+        return true;
+    }
 
     // 正式自养论剑与赛季战队锦标赛开启战前明牌变阵（换印/换宠 + 可选 3 Ban）；
     // 道友切磋坊 1V1 开启 3 Ban 时仅跑 25 秒纯禁招（零 scene 快照改动）；其余模式零打扰。
@@ -7256,6 +7861,250 @@ uint32_t TurnBattleEngine::AggregateTeamProtect(uint32_t teamIndex) const {
     return ordered.front().skillId;
 }
 
+bool TurnBattleEngine::IsDamageCloneSkill(const SkillTable& row) const {
+    return (row.action_tags() & 3u) != 0u || (row.clone_pool_mask() & kClonePoolMaskSingle) != 0u;
+}
+
+std::vector<uint32_t> TurnBattleEngine::AggregateTeamCloneVotes(uint32_t teamIndex, uint32_t maxSlots) const {
+    std::vector<uint32_t> result;
+    if (skillCloneRule == SKILL_CLONE_NONE || maxSlots == 0u) {
+        return result;
+    }
+    struct CloneVoteEntry {
+        uint32_t skillId = 0;
+        uint32_t votes = 0;
+        uint32_t bestSlotRank = UINT32_MAX;
+        bool nominatedByCaptain = false;
+    };
+    std::map<uint32_t, CloneVoteEntry> tally;
+    for (const auto& [playerId, opt] : prepOptionsByPlayer) {
+        (void)playerId;
+        if (opt.aiControlled || opt.teamIndex != teamIndex) {
+            continue;
+        }
+        for (size_t idx = 0; idx < opt.nominatedCloneSkillIds.size(); ++idx) {
+            const uint32_t sid = opt.nominatedCloneSkillIds[idx];
+            auto& entry = tally[sid];
+            entry.skillId = sid;
+            ++entry.votes;
+            const auto rank = static_cast<uint32_t>(idx);
+            if (rank < entry.bestSlotRank) {
+                entry.bestSlotRank = rank;
+            }
+            if (opt.isTeamCaptain) {
+                entry.nominatedByCaptain = true;
+            }
+        }
+    }
+    if (tally.empty()) {
+        return result;
+    }
+    std::vector<CloneVoteEntry> ordered;
+    ordered.reserve(tally.size());
+    for (const auto& [sid, entry] : tally) {
+        (void)sid;
+        ordered.push_back(entry);
+    }
+    const uint64_t seed = createRequest.seed();
+    const uint64_t teamSalt = kPrepCloneTeamHashSalt ^ (static_cast<uint64_t>(teamIndex) << 32);
+    std::sort(ordered.begin(), ordered.end(), [seed, teamSalt](const CloneVoteEntry& lhs, const CloneVoteEntry& rhs) {
+        if (lhs.votes != rhs.votes) return lhs.votes > rhs.votes;
+        if (lhs.bestSlotRank != rhs.bestSlotRank) return lhs.bestSlotRank < rhs.bestSlotRank;
+        if (lhs.nominatedByCaptain != rhs.nominatedByCaptain) return lhs.nominatedByCaptain;
+        const uint64_t lh = SplitMix64(seed ^ teamSalt ^ static_cast<uint64_t>(lhs.skillId));
+        const uint64_t rh = SplitMix64(seed ^ teamSalt ^ static_cast<uint64_t>(rhs.skillId));
+        if (lh != rh) return lh < rh;
+        return lhs.skillId < rhs.skillId;
+    });
+    const size_t limit = std::min(ordered.size(), static_cast<size_t>(maxSlots));
+    result.reserve(limit);
+    for (size_t i = 0; i < limit; ++i) {
+        result.push_back(ordered[i].skillId);
+    }
+    return result;
+}
+
+std::vector<uint32_t> TurnBattleEngine::AggregateGlobalCloneVotes(uint32_t maxSlots, uint64_t hashSalt) const {
+    std::vector<uint32_t> result;
+    if (skillCloneRule == SKILL_CLONE_NONE || maxSlots == 0u) {
+        return result;
+    }
+    struct GlobalCloneVoteEntry {
+        uint32_t skillId = 0;
+        uint32_t votes = 0;
+        uint32_t bestSlotRank = UINT32_MAX;
+    };
+    std::map<uint32_t, GlobalCloneVoteEntry> tally;
+    for (const auto& [playerId, opt] : prepOptionsByPlayer) {
+        (void)playerId;
+        if (opt.aiControlled) {
+            continue;
+        }
+        for (size_t idx = 0; idx < opt.nominatedCloneSkillIds.size(); ++idx) {
+            const uint32_t sid = opt.nominatedCloneSkillIds[idx];
+            auto& entry = tally[sid];
+            entry.skillId = sid;
+            ++entry.votes;
+            const auto rank = static_cast<uint32_t>(idx);
+            if (rank < entry.bestSlotRank) {
+                entry.bestSlotRank = rank;
+            }
+        }
+    }
+    if (tally.empty()) {
+        return result;
+    }
+    std::vector<GlobalCloneVoteEntry> ordered;
+    ordered.reserve(tally.size());
+    for (const auto& [sid, entry] : tally) {
+        (void)sid;
+        ordered.push_back(entry);
+    }
+    const uint64_t seed = createRequest.seed();
+    std::sort(ordered.begin(), ordered.end(),
+              [seed, hashSalt](const GlobalCloneVoteEntry& lhs, const GlobalCloneVoteEntry& rhs) {
+                  if (lhs.votes != rhs.votes) return lhs.votes > rhs.votes;
+                  if (lhs.bestSlotRank != rhs.bestSlotRank) return lhs.bestSlotRank < rhs.bestSlotRank;
+                  const uint64_t lh = SplitMix64(seed ^ hashSalt ^ static_cast<uint64_t>(lhs.skillId));
+                  const uint64_t rh = SplitMix64(seed ^ hashSalt ^ static_cast<uint64_t>(rhs.skillId));
+                  if (lh != rh) return lh < rh;
+                  return lhs.skillId < rhs.skillId;
+              });
+    const size_t limit = std::min(ordered.size(), static_cast<size_t>(maxSlots));
+    result.reserve(limit);
+    for (size_t i = 0; i < limit; ++i) {
+        result.push_back(ordered[i].skillId);
+    }
+    return result;
+}
+
+std::vector<uint32_t> TurnBattleEngine::PickDeterministicCloneFallback(uint32_t count, uint64_t extraSalt,
+                                                                       bool ensureDamage) const {
+    std::vector<uint32_t> result;
+    if (count == 0u || cloneCandidateSkillIds.empty()) {
+        return result;
+    }
+    const uint64_t seed = createRequest.seed();
+    const uint64_t salt = kPrepCloneFallbackHashSalt ^ extraSalt;
+    auto sortByHash = [seed, salt](std::vector<uint32_t>& pool) {
+        std::sort(pool.begin(), pool.end(), [seed, salt](uint32_t lhs, uint32_t rhs) {
+            const uint64_t lh = SplitMix64(seed ^ salt ^ static_cast<uint64_t>(lhs));
+            const uint64_t rh = SplitMix64(seed ^ salt ^ static_cast<uint64_t>(rhs));
+            if (lh != rh) return lh < rh;
+            return lhs < rhs;
+        });
+    };
+    std::vector<uint32_t> damagePool;
+    std::vector<uint32_t> otherPool;
+    for (const uint32_t sid : cloneCandidateSkillIds) {
+        const auto* row = dataProvider->FindSkill(sid);
+        if (row != nullptr && IsDamageCloneSkill(*row)) {
+            damagePool.push_back(sid);
+        } else {
+            otherPool.push_back(sid);
+        }
+    }
+    sortByHash(damagePool);
+    sortByHash(otherPool);
+    std::set<uint32_t> picked;
+    if (ensureDamage) {
+        const size_t minDamage = std::min<size_t>(damagePool.size(), count >= 4u ? 2u : 1u);
+        for (size_t i = 0; i < minDamage && result.size() < count; ++i) {
+            if (picked.insert(damagePool[i]).second) {
+                result.push_back(damagePool[i]);
+            }
+        }
+    }
+    std::vector<uint32_t> combined = cloneCandidateSkillIds;
+    sortByHash(combined);
+    for (const uint32_t sid : combined) {
+        if (result.size() >= count) {
+            break;
+        }
+        if (picked.insert(sid).second) {
+            result.push_back(sid);
+        }
+    }
+    return result;
+}
+
+void TurnBattleEngine::ApplyClonedSkillsToPlayers() {
+    if (skillCloneRule == SKILL_CLONE_NONE) {
+        return;
+    }
+    std::vector<uint32_t> finalSkills = clonedSkillIds;
+    // 子模式 1/2 若玩家全投纯奶/护盾/控场导致 0 伤害技，自动追加保底输出技防 16 回合僵局。
+    if (skillCloneRule != SKILL_CLONE_SINGLE_SKILL) {
+        bool hasDamage = false;
+        for (const uint32_t sid : finalSkills) {
+            const auto* row = dataProvider->FindSkill(sid);
+            if (row != nullptr && IsDamageCloneSkill(*row)) {
+                hasDamage = true;
+                break;
+            }
+        }
+        if (!hasDamage) {
+            uint32_t fallbackDamageId = 0u;
+            if (dataProvider->FindSkill(kSkillCloneFallbackDamageSkillId) != nullptr) {
+                fallbackDamageId = kSkillCloneFallbackDamageSkillId;
+            } else {
+                for (const uint32_t sid : cloneCandidateSkillIds) {
+                    const auto* row = dataProvider->FindSkill(sid);
+                    if (row != nullptr && IsDamageCloneSkill(*row)) {
+                        fallbackDamageId = sid;
+                        break;
+                    }
+                }
+            }
+            if (fallbackDamageId != 0u &&
+                std::find(finalSkills.begin(), finalSkills.end(), fallbackDamageId) == finalSkills.end()) {
+                finalSkills.push_back(fallbackDamageId);
+                clonedSkillIds.push_back(fallbackDamageId);
+                std::sort(clonedSkillIds.begin(), clonedSkillIds.end());
+            }
+        }
+    }
+
+    // 统一附赠保底回蓝技能 10015 太虚澄心（不列入 clonedSkillIds 展示列表，但写入玩家实际可用技能栏防空蓝罚站）。
+    if (dataProvider->FindSkill(kSkillCloneBaseManaRestoreSkillId) != nullptr &&
+        std::find(finalSkills.begin(), finalSkills.end(), kSkillCloneBaseManaRestoreSkillId) == finalSkills.end()) {
+        finalSkills.push_back(kSkillCloneBaseManaRestoreSkillId);
+    }
+
+    for (auto& actor : actors) {
+        if (actor.actor_type() != BATTLE_ACTOR_TYPE_PLAYER) {
+            continue;
+        }
+        actor.clear_skill_table_ids();
+        actor.clear_skill_ranks();
+        for (const uint32_t sid : finalSkills) {
+            actor.add_skill_table_ids(sid);
+            (*actor.mutable_skill_ranks())[sid] = 1u;
+        }
+    }
+}
+
+void TurnBattleEngine::RefreshReplayActorBuilds(std::vector<::BattleActorBuildSummary>& builds) const {
+    if (skillCloneRule == SKILL_CLONE_NONE) {
+        return;
+    }
+    for (auto& summary : builds) {
+        const auto* actor = FindActor(summary.player_id());
+        if (actor == nullptr || actor->actor_type() != BATTLE_ACTOR_TYPE_PLAYER) {
+            continue;
+        }
+        summary.set_formation_id(0u);
+        summary.set_season_seal_id(0u);
+        summary.clear_skill_table_ids();
+        for (const uint32_t sid : actor->skill_table_ids()) {
+            if (summary.skill_table_ids_size() >= 12) {
+                break;
+            }
+            summary.add_skill_table_ids(sid);
+        }
+    }
+}
+
 bool TurnBattleEngine::AllPrepPlayersReady() const {
     if (!prepActive) {
         return true;
@@ -7275,7 +8124,9 @@ uint32_t TurnBattleEngine::UpdateBattlePrep(uint64_t playerId, uint32_t selected
                                             bool updateBannedSkills,
                                             const std::vector<uint32_t>& bannedSkillIdsInput,
                                             bool updateProtectedSkill,
-                                            uint32_t protectedSkillIdInput) {
+                                            uint32_t protectedSkillIdInput,
+                                            bool updateClonedSkills,
+                                            const std::vector<uint32_t>& clonedSkillIdsInput) {
     if (!initialized || outcome != BATTLE_OUTCOME_ONGOING || !prepActive) {
         return kFeatureUnavailable;
     }
@@ -7290,7 +8141,8 @@ uint32_t TurnBattleEngine::UpdateBattlePrep(uint64_t playerId, uint32_t selected
         const bool petChanged = selectedPetId != 0 && selectedPetId != opt.selectedPetId;
         const bool banChanged = updateBannedSkills && bannedSkillIdsInput != opt.nominatedBanSkillIds;
         const bool protectChanged = updateProtectedSkill && protectedSkillIdInput != opt.nominatedProtectSkillId;
-        if (sealChanged || petChanged || banChanged || protectChanged) {
+        const bool cloneChanged = updateClonedSkills && clonedSkillIdsInput != opt.nominatedCloneSkillIds;
+        if (sealChanged || petChanged || banChanged || protectChanged || cloneChanged) {
             return kFeatureUnavailable;
         }
         if (outPrepState != nullptr) {
@@ -7343,6 +8195,23 @@ uint32_t TurnBattleEngine::UpdateBattlePrep(uint64_t playerId, uint32_t selected
             return kInvalidParameter;
         }
     }
+    if (updateClonedSkills) {
+        if (skillCloneRule == SKILL_CLONE_NONE || prepCloneVoteSlotsPerPlayer == 0u) {
+            if (!clonedSkillIdsInput.empty()) {
+                return kFeatureUnavailable;
+            }
+        } else {
+            if (clonedSkillIdsInput.size() > prepCloneVoteSlotsPerPlayer) {
+                return kInvalidParameter;
+            }
+            std::set<uint32_t> seenClones;
+            for (const auto sid : clonedSkillIdsInput) {
+                if (!cloneCandidateSkillSet.contains(sid) || !seenClones.insert(sid).second) {
+                    return kInvalidParameter;
+                }
+            }
+        }
+    }
     const auto& resultingBans = updateBannedSkills ? bannedSkillIdsInput : opt.nominatedBanSkillIds;
     const uint32_t resultingProtect = updateProtectedSkill ? protectedSkillIdInput : opt.nominatedProtectSkillId;
     if (resultingProtect != 0u &&
@@ -7362,6 +8231,9 @@ uint32_t TurnBattleEngine::UpdateBattlePrep(uint64_t playerId, uint32_t selected
     if (updateProtectedSkill) {
         opt.nominatedProtectSkillId = protectedSkillIdInput;
     }
+    if (updateClonedSkills) {
+        opt.nominatedCloneSkillIds = clonedSkillIdsInput;
+    }
     if (ready) {
         opt.ready = true;
     }
@@ -7375,6 +8247,42 @@ uint32_t TurnBattleEngine::UpdateBattlePrep(uint64_t playerId, uint32_t selected
 bool TurnBattleEngine::FinalizePrepPhase() {
     if (!prepActive) {
         return false;
+    }
+
+    if (skillCloneRule != SKILL_CLONE_NONE) {
+        teamAClonedSkillIds.clear();
+        teamBClonedSkillIds.clear();
+        clonedSkillIds.clear();
+        if (skillCloneRule == SKILL_CLONE_GLOBAL_SET) {
+            clonedSkillIds = AggregateGlobalCloneVotes(kPrepCloneGlobalSlots, kPrepCloneGlobalHashSalt);
+            if (clonedSkillIds.empty()) {
+                clonedSkillIds = PickDeterministicCloneFallback(kPrepCloneGlobalSlots, 1ULL, true);
+            }
+            std::sort(clonedSkillIds.begin(), clonedSkillIds.end());
+        } else if (skillCloneRule == SKILL_CLONE_TEAM_SPLIT) {
+            teamAClonedSkillIds = AggregateTeamCloneVotes(0u, kPrepCloneTeamSplitSlots);
+            teamBClonedSkillIds = AggregateTeamCloneVotes(1u, kPrepCloneTeamSplitSlots);
+            if (teamAClonedSkillIds.empty()) {
+                teamAClonedSkillIds = PickDeterministicCloneFallback(kPrepCloneTeamSplitSlots, 0x10ULL, true);
+            }
+            if (teamBClonedSkillIds.empty()) {
+                teamBClonedSkillIds = PickDeterministicCloneFallback(kPrepCloneTeamSplitSlots, 0x20ULL, true);
+            }
+            std::set<uint32_t> merged;
+            for (const uint32_t sid : teamAClonedSkillIds) {
+                merged.insert(sid);
+            }
+            for (const uint32_t sid : teamBClonedSkillIds) {
+                merged.insert(sid);
+            }
+            clonedSkillIds.assign(merged.begin(), merged.end());
+        } else if (skillCloneRule == SKILL_CLONE_SINGLE_SKILL) {
+            clonedSkillIds = AggregateGlobalCloneVotes(kPrepCloneSingleSlots, kPrepCloneSingleHashSalt);
+            if (clonedSkillIds.empty()) {
+                clonedSkillIds = PickDeterministicCloneFallback(kPrepCloneSingleSlots, 0x30ULL, true);
+            }
+        }
+        ApplyClonedSkillsToPlayers();
     }
 
     if (prepSkillBanSlotsPerTeam > 0u) {
@@ -7672,6 +8580,10 @@ void TurnBattleEngine::PopulatePrepStateForViewer(BattlePrepState& out, uint64_t
     out.set_duration_seconds(PrepDurationSeconds());
     out.set_skill_ban_slots_per_team(prepSkillBanSlotsPerTeam);
     out.set_skill_protect_slots_per_team(prepSkillProtectSlotsPerTeam);
+    if (skillCloneRule != SKILL_CLONE_NONE) {
+        out.set_skill_clone_rule(skillCloneRule);
+        out.set_clone_vote_slots_per_player(prepCloneVoteSlotsPerPlayer);
+    }
     if (viewerPlayerId == 0) {
         return;
     }
@@ -7694,8 +8606,11 @@ void TurnBattleEngine::PopulatePrepStateForViewer(BattlePrepState& out, uint64_t
     for (const auto sid : banCandidateSkillIds) {
         out.add_ban_candidate_skill_ids(sid);
     }
+    for (const auto sid : cloneCandidateSkillIds) {
+        out.add_clone_candidate_skill_ids(sid);
+    }
 
-    // 同队互见、对手严密盲选：仅投影与收信者同 teamIndex 的成员状态与聚合禁招。
+    // 同队互见、对手严密盲选：仅投影与收信者同 teamIndex 的成员状态与聚合禁招/克隆意向。
     for (const auto& [memberId, opt] : prepOptionsByPlayer) {
         if (opt.teamIndex != selfOpt.teamIndex) {
             continue;
@@ -7712,6 +8627,9 @@ void TurnBattleEngine::PopulatePrepStateForViewer(BattlePrepState& out, uint64_t
         if (opt.nominatedProtectSkillId != 0u) {
             ps->set_nominated_protect_skill_id(opt.nominatedProtectSkillId);
         }
+        for (const auto sid : opt.nominatedCloneSkillIds) {
+            ps->add_nominated_clone_skill_ids(sid);
+        }
         if (opt.selectedPetId != 0) {
             for (const auto& pet : opt.availablePets) {
                 if (pet.pet_id() == opt.selectedPetId) {
@@ -7724,6 +8642,11 @@ void TurnBattleEngine::PopulatePrepStateForViewer(BattlePrepState& out, uint64_t
     }
     for (const auto sid : AggregateTeamBans(selfOpt.teamIndex)) {
         out.add_team_effective_ban_skill_ids(sid);
+    }
+    if (skillCloneRule != SKILL_CLONE_NONE) {
+        for (const auto sid : AggregateTeamCloneVotes(selfOpt.teamIndex, prepCloneVoteSlotsPerPlayer)) {
+            out.add_team_effective_clone_skill_ids(sid);
+        }
     }
     if (prepSkillProtectSlotsPerTeam > 0u) {
         const uint32_t effectiveProtect = AggregateTeamProtect(selfOpt.teamIndex);

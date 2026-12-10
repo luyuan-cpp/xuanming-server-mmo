@@ -46,11 +46,12 @@ const (
 	// 上限是 createbudget.NameCap(一次 + 同名重试一次),见 createplayer_budget.go。
 	// SQL提交未知后的独立强读预算，不继承已取消的请求。
 	accountBlobReadBackTimeout = time.Second
-	// createLockReleaseTimeout:释放建角锁的预算。释放不跟请求 ctx 走(见 CreatePlayer 第 3 步的 defer),
-	// 所以自带上界。建角锁在 LoginRedis 上,它的客户端用 ctx 截止约束套接字读写、不自动重发
-	// (shared/playerredis:ContextTimeoutEnabled、MaxRetries=-1),单次 EVAL 截在这 1s;
-	// 只有给 LoginRedis 配了 DisableContextTimeout 时才会等满 ReadTimeout(login.yaml Locker 注释的持锁耗时推导)。
-	createLockReleaseTimeout = time.Second
+	// accountLockReleaseTimeout:释放账号锁(登录的 accountLoginLockKey 与建角的 AccountCreateLockKey)的预算。
+	// 释放不跟请求 ctx 走(见 Login 第 1 步与 CreatePlayer 第 3 步的 defer),所以自带上界。两把锁都在 LoginRedis 上,
+	// 它的客户端用 ctx 截止约束套接字读写、不自动重发(shared/playerredis:ContextTimeoutEnabled、MaxRetries=-1),
+	// 单次 EVAL 截在这 1s;只有给 LoginRedis 配了 DisableContextTimeout 时才会等满 ReadTimeout(login.yaml Locker 注释的持锁耗时推导)。
+	// 2026-12-07 前叫 createLockReleaseTimeout,只用于建角锁。
+	accountLockReleaseTimeout = time.Second
 )
 
 type CreatePlayerLogic struct {
@@ -120,7 +121,7 @@ func (l *CreatePlayerLogic) CreatePlayer(in *login_proto.CreatePlayerRequest) (*
 		// go-redis 在取连接之前先看 ctx,拿请求 ctx 去释放只会原地失败、命令根本不发出,锁要等
 		// AccountLockTTL 自然过期,期间同账号重试建角一律 kLoginInProgress。
 		// 释放是按令牌比对的 Lua 删除:锁若已过期并被另一次建角拿走,这里删不到别人的锁。
-		releaseCtx, cancel := context.WithTimeout(context.WithoutCancel(l.ctx), createLockReleaseTimeout)
+		releaseCtx, cancel := context.WithTimeout(context.WithoutCancel(l.ctx), accountLockReleaseTimeout)
 		defer cancel()
 		if _, err := createLock.Release(releaseCtx); err != nil {
 			logx.Errorf("CreatePlayer lock release failed for account=%s: %v", account, err)
@@ -359,7 +360,7 @@ func (l *CreatePlayerLogic) CreatePlayer(in *login_proto.CreatePlayerRequest) (*
 // appendRoleList 是第 8 步:把账号当前的全量角色列表放进响应。
 // 正常建角与 6c'(丢响应后的重试)两条成功路径共用。
 //
-// 这里按目录副本过滤已下架的外观,不像 Login 那样先向存档对账(removed_appearance_recheck.go):建角之前同一条连接刚走过 Login,
+// 这里按目录副本过滤删除名单里的外观,不像 Login 那样先向存档对账(removed_appearance_recheck.go):建角之前同一条连接刚走过 Login,
 // 那一次已经对过;仍被副本误挡的角色只是不出现在这一份应答里,下次登录的对账会把它放回列表,进游戏另有 EnterGame 自己的对账。
 func appendRoleList(resp *login_proto.CreatePlayerResponse, userAccount *login_data_base.UserAccounts) {
 	for _, p := range userAccount.GetSimplePlayers().GetPlayers() {
@@ -722,7 +723,7 @@ func (l *CreatePlayerLogic) persistAccountRole(budget createbudget.Plan, account
 		}
 	}
 	// RPC 仍可能在远端提交；缺行也不能据此释放还在途的名字登记。
-	recordNameOrphan(account, playerID, name, fmt.Errorf("SQL目录提交未知: write=%v read=%v", err, readErr))
+	recordNameOrphan(account, playerID, name, fmt.Errorf("SQL directory commit outcome unknown: write=%v read=%v", err, readErr))
 	return loginTip(table.LoginError_kLoginDataSerializeFailed)
 }
 

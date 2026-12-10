@@ -111,11 +111,11 @@ func buildBindSessionCommand(gateID string, gateInstanceID string,
 	event *kafkapb.BindSessionEvent,
 ) (gateCommandMessage, error) {
 	if event == nil {
-		return gateCommandMessage{}, fmt.Errorf("绑定事件不能为空")
+		return gateCommandMessage{}, fmt.Errorf("bind session event must not be nil")
 	}
 	eventPayload, err := proto.Marshal(event)
 	if err != nil {
-		return gateCommandMessage{}, fmt.Errorf("序列化绑定事件失败: %w", err)
+		return gateCommandMessage{}, fmt.Errorf("marshal bind session event: %w", err)
 	}
 	return buildGateCommandMessage("bind session", gateID, gateInstanceID, &kafkapb.GateCommand{
 		SessionId:   event.SessionId,

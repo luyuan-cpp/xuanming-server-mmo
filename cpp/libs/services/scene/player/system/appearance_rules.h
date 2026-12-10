@@ -3,6 +3,7 @@
 // 角色形象切换与一小时试用的纯规则函数(docs/design/character-appearance-switch.md)。
 // 不碰 ECS、不读表管理器、不取时钟,供 player_appearance.cpp 与单测共用。
 
+#include <array>
 #include <cstdint>
 #include <limits>
 #include <optional>
@@ -381,28 +382,84 @@ namespace player_appearance
 		return true;
 	}
 
-	// 主城全城同乐社交气氛道具规则（仅发 CURRENCY_TYPE_BIND_GOLD=3，周上限 3000，同分线并发上限 5）。
+	// 主城庆典（烟花/醒狮/灵灯/仙茶）纯规则（双零红线：0 概率、0 经济蹭包，永久福气值解锁纯外观，同分线并发上限 5）。
 	inline constexpr uint32_t kCelebrationItemLantern = 3418u;
 	inline constexpr uint32_t kCelebrationItemFirework = 3419u;
 	inline constexpr uint32_t kCelebrationItemTeaTable = 3420u;
-	inline constexpr uint64_t kCelebrationDurationSec = 120ULL;
+	inline constexpr uint32_t kCelebrationItemSpringFirecracker = 3422u;
+	inline constexpr uint32_t kCelebrationItemLionDance = 3423u;
+	inline constexpr uint32_t kCelebrationItemGrandFireworks = 3424u;
 	inline constexpr uint32_t kCelebrationMaxActivePerScene = 5u;
-	inline constexpr uint32_t kCelebrationMinLevel = 10u;
-	inline constexpr uint32_t kCelebrationWeeklyBindGoldCap = 3000u;
+	inline constexpr uint32_t kCelebrationMaxBlessingTemplateId = 8u;
 
-	inline uint32_t CelebrationBindGoldReward(uint32_t itemConfigId)
+	inline constexpr uint32_t kCelebrationKindFirework = 1u;
+	inline constexpr uint32_t kCelebrationKindLantern = 2u;
+	inline constexpr uint32_t kCelebrationKindLionDance = 3u;
+	inline constexpr uint32_t kCelebrationKindTeaTable = 4u;
+	inline constexpr uint32_t kCelebrationKindGrandFireworks = 5u;
+
+	inline constexpr uint32_t kCelebrationVisualBuffFortuneGlyph = 1u;
+	inline constexpr uint32_t kCelebrationVisualBuffRedLantern = 2u;
+	inline constexpr uint32_t kCelebrationVisualBuffLionHeadgear = 3u;
+	inline constexpr uint32_t kCelebrationVisualBuffStarlightHalo = 4u;
+
+	struct CelebrationFortuneMilestone
+	{
+		uint64_t requiredPoints;
+		uint32_t showcaseCosmeticId;
+	};
+
+	inline constexpr std::array<CelebrationFortuneMilestone, 3> kCelebrationFortuneMilestones{{
+		{10ULL, 14u},  // 迎春福气气泡（slot_kind=3）
+		{100ULL, 15u}, // 祥狮贺岁战报帖（slot_kind=4）
+		{300ULL, 16u}, // 万家灯火阵纹（slot_kind=1）
+	}};
+
+	struct CityCelebrationSpec
+	{
+		uint32_t itemConfigId{0};
+		uint32_t celebrationKind{0};
+		uint64_t durationSec{0};
+		uint32_t fortunePoints{0};
+		uint32_t defaultBlessingTemplateId{1};
+		uint32_t visualBuffId{1};
+		uint64_t visualBuffDurationSec{900ULL};
+	};
+
+	inline std::optional<CityCelebrationSpec> FindCityCelebrationSpec(uint32_t itemConfigId)
 	{
 		switch (itemConfigId)
 		{
+		case kCelebrationItemSpringFirecracker:
+			return CityCelebrationSpec{kCelebrationItemSpringFirecracker, kCelebrationKindFirework, 45ULL, 10u, 1u, kCelebrationVisualBuffFortuneGlyph, 900ULL};
+		case kCelebrationItemLionDance:
+			return CityCelebrationSpec{kCelebrationItemLionDance, kCelebrationKindLionDance, 150ULL, 60u, 2u, kCelebrationVisualBuffLionHeadgear, 900ULL};
+		case kCelebrationItemGrandFireworks:
+			return CityCelebrationSpec{kCelebrationItemGrandFireworks, kCelebrationKindGrandFireworks, 240ULL, 300u, 3u, kCelebrationVisualBuffStarlightHalo, 1200ULL};
 		case kCelebrationItemLantern:
-			return 150u;
+			return CityCelebrationSpec{kCelebrationItemLantern, kCelebrationKindLantern, 90ULL, 20u, 4u, kCelebrationVisualBuffRedLantern, 900ULL};
 		case kCelebrationItemFirework:
-			return 300u;
+			return CityCelebrationSpec{kCelebrationItemFirework, kCelebrationKindFirework, 120ULL, 50u, 5u, kCelebrationVisualBuffFortuneGlyph, 900ULL};
 		case kCelebrationItemTeaTable:
-			return 400u;
+			return CityCelebrationSpec{kCelebrationItemTeaTable, kCelebrationKindTeaTable, 150ULL, 60u, 6u, kCelebrationVisualBuffRedLantern, 900ULL};
 		default:
-			return 0u;
+			return std::nullopt;
 		}
+	}
+
+	inline bool IsValidCelebrationBlessingTemplate(uint32_t templateId)
+	{
+		return templateId <= kCelebrationMaxBlessingTemplateId;
+	}
+
+	inline uint32_t ResolveCelebrationBlessingTemplate(uint32_t requestedTemplateId, const CityCelebrationSpec &spec)
+	{
+		return requestedTemplateId != 0u ? requestedTemplateId : spec.defaultBlessingTemplateId;
+	}
+
+	inline bool ShouldBroadcastCelebrationCheer(uint32_t cheerCount)
+	{
+		return cheerCount <= 5u || (cheerCount % 5u) == 0u;
 	}
 
 	inline bool IsSafeCitySceneConfig(uint32_t sceneConfigId)
@@ -420,13 +477,12 @@ namespace player_appearance
 
 	// ── 好友赠礼发件箱(docs/design/fair-monetization-v2-asset-seams.md §2.3) ──
 	// 送礼方:灵石已扣、还没被受赠方收件箱收下的赠礼最多这么多笔。满了拒新单(先把在途的投完),不再多扣。
+	// 受赠方这边没有上限要守:入账做不成时的退款由收件箱的退款发件表承担,不占受赠方存档。
 	inline constexpr int kCosmeticGiftMaxPendingDeliveries = 5;
-	// 受赠方:还没被送礼方收件箱收下的退回最多这么多笔。满了入账执行器在任何改动之前延后,等退回投出去再接着收。
-	inline constexpr int kCosmeticGiftMaxPendingRefunds = 32;
 	// 一次投递发出去之后这么久没有回调,按结局未知处理(不退款),退避后重投。
 	inline constexpr uint64_t kCosmeticGiftDispatchTimeoutMs = 30'000ULL;
 	// 收件箱只收签发时刻在 7 天之内的新请求。投递注入点回「这一次签发已过期」时,签发还不满这么久就不采信:
-	// 那只可能是结局映射写错或两边时钟差得离谱,按结局未知处理,不据此退款、也不重新签发。
+	// 那只可能是结局映射写错或两边时钟差得离谱,按结局未知处理,不据此退款。
 	inline constexpr uint64_t kCosmeticGiftIssueExpiryMinAgeMs = 24ULL * 3'600ULL * 1000ULL;
 
 	inline bool IsCosmeticGiftIssueExpiryPlausible(uint64_t issuedAtMs, uint64_t nowMs)

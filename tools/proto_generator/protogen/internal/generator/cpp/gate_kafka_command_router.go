@@ -125,17 +125,17 @@ func collectFieldsByName(message *descriptorpb.DescriptorProto) map[string]*desc
 func buildGateKafkaRouterCases() ([]gateKafkaRouterCase, error) {
 	gateCommandFd := findProtoFileBySuffix("contracts.kafka", "gate_command.proto")
 	if gateCommandFd == nil {
-		return nil, fmt.Errorf("缺少 contracts.kafka gate_command.proto 描述符")
+		return nil, fmt.Errorf("missing contracts.kafka gate_command.proto descriptor")
 	}
 
 	gateEventFd := findProtoFileBySuffix("contracts.kafka", "gate_event.proto")
 	if gateEventFd == nil {
-		return nil, fmt.Errorf("缺少 contracts.kafka gate_event.proto 描述符")
+		return nil, fmt.Errorf("missing contracts.kafka gate_event.proto descriptor")
 	}
 
 	gateCommandMsg := findMessageByName(gateCommandFd, "GateCommand")
 	if gateCommandMsg == nil {
-		return nil, fmt.Errorf("缺少 GateCommand 消息描述符")
+		return nil, fmt.Errorf("missing GateCommand message descriptor")
 	}
 
 	commandFieldMap := collectFieldsByName(gateCommandMsg)
@@ -144,7 +144,7 @@ func buildGateKafkaRouterCases() ([]gateKafkaRouterCase, error) {
 	for _, eventMsg := range gateEventFd.GetMessageType() {
 		enabled, err := kafkaIngressEnabled(eventMsg)
 		if err != nil {
-			return nil, fmt.Errorf("网关事件 %s 入口标注损坏: %w", eventMsg.GetName(), err)
+			return nil, fmt.Errorf("gate event %s has a broken ingress option: %w", eventMsg.GetName(), err)
 		}
 		if !enabled {
 			continue

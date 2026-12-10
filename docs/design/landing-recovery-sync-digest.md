@@ -47,6 +47,7 @@
 - 统一玩家收件箱服务：另一会话负责，v1 不接入本摘要（用户拍板 D4）；将来接入届时另行拍板，下发时必须过滤（§3.3）。
 - scene 自己持有的数据（背包、货币、宠物、属性、任务）不进摘要：它们在进场时由 scene 加载为权威数据，客户端在打开面板时拉取（§3.4）。
 - 聊天私聊：没有「最近会话」接口，进摘要也无从拉起；保持「7 天历史，按会话拉取」的尽力而为口径。
+- 帮战总览（`GuildService.GetGuildWarOverview`）不进摘要：客户端 `GuildWarClient` 换连接即清空缓存，落地后第一次打开帮战窗口整页重拉，L-1 由「不跨落地缓存」满足；连接期间的变动靠 `WAR_UPDATED` 推送，窗口关着或正有一次在拉时客户端只记「总览已过时」，下次打开重拉（2026-12-07，[guild-phase2/05-economy.md](guild-phase2/05-economy.md) §5.30.1）。追杀令托管的结局另有给发布人的推送（同节）。
 - 邮件：`go/mail` 尚未落码。邮件 M1 落地时按 §3.3 追加一个域。
 - Java 版：只登记待做（§11）。
 
@@ -107,9 +108,9 @@ proto 枚举 `SyncDomain`，追加在 `proto/scene/player_scene.proto`（与读�
 | 3 | `SYNC_DOMAIN_FRIEND_BLOCK` | `ClientPlayerFriend.ListBlocks` | friend：Block / Unblock（本人） |
 | 4 | `SYNC_DOMAIN_TEAM` | `ClientPlayerTeam.GetMyTeam` | team：每次名册提交后，给新旧成员全集（含操作者）；孤儿修复置空时给本人；纯过期清理不 bump |
 | 5 | `SYNC_DOMAIN_TEAM_INVITE` | `ClientPlayerTeam.ListMyInvites` | team：邀请新增 / 撤销时给被邀请人（按时间过期移除的不 bump） |
-| 6 | `SYNC_DOMAIN_GUILD` | `GuildService.GetPlayerGuild` | guild：<br>- 创建、加入、离开、解散、公告、职位、踢人、转让、升级：给全帮成员（≤100）与被踢者 / 离开者。<br>- 换帮徽、帮徽买断到账：给全帮成员（买断到账的那一份挂在资产终结回调上，见第 8 行）。<br>- 入会申请新增、撤回、审批：给审批人（长老 / 帮主），因为待审数在 GuildInfo 里；审批通过另给全帮与申请人。<br>- 本人帮贡变化：兑换预留、捐献 / 兑换终结、点灯 / 团圆、历练得奖，只给本人。<br>- 活动给帮会发资金（灯会 / 团圆首次发资金、计资金的历练胜局）：在已有的全帮扇出里顺带 |
+| 6 | `SYNC_DOMAIN_GUILD` | `GuildService.GetPlayerGuild` | guild：<br>- 创建、加入、离开、解散、公告、职位、踢人、转让、升级：给全帮成员（≤100）与被踢者 / 离开者。<br>- 换帮徽、帮徽买断到账：给全帮成员（买断到账的那一份挂在资产终结回调上，见第 8 行）。<br>- 入会申请新增、撤回、审批：给审批人（长老 / 帮主），因为待审数在 GuildInfo 里；审批通过另给全帮与申请人。<br>- 本人帮贡变化：兑换预留、捐献 / 兑换终结、点灯 / 团圆、历练得奖，帮战领战功宝箱、领灵脉分红与帮战结算记帮贡（2026-12-05），只给本人。<br>- 活动给帮会发资金（灯会 / 团圆首次发资金、计资金的历练胜局）：在已有的全帮扇出里顺带 |
 | 7 | `SYNC_DOMAIN_GUILD_APPLICATION` | `GuildService.ListMyGuildApplications` | guild：申请、撤回、审批结果（申请人本人）；建帮时本人 |
-| 8 | `SYNC_DOMAIN_GUILD_ECONOMY` | `GuildService.GetGuildDonateOptions` / `GetGuildShop` | guild：<br>- 捐献 / 兑换预留成功：本人。<br>- 资产指令终结：本人，**含同步投递路径**。bump 放在 `logic.OnAssetFinalized` 开头，由 `GuildAssetStore.terminate` 在提交、缓存失效之后回调；这里是**唯一出口**，terminate 本身不再加 bump。DONATE / SHOP 终结时同时 bump `GUILD`。活动发奖类指令终结 bump 的是 `GUILD_ACTIVITY`：两个经济页按 kind 把它过滤掉了，变的是活动页的待发数。帮徽买断终结 bump 的是 `GUILD`（2026-12-05）：给下单人；到账时另给终结之后的全帮成员，同样从这个出口发（`afterEmblemUnlockFinalized`，[fair-monetization-v2-asset-seams.md](fair-monetization-v2-asset-seams.md) §1.6），不再写在下单接口里。<br>- 升级：全帮（解锁档位随等级变化）。<br>- `assetopfix` 人工终结不经这条回调，不 bump |
+| 8 | `SYNC_DOMAIN_GUILD_ECONOMY` | `GuildService.GetGuildDonateOptions` / `GetGuildShop` | guild：<br>- 捐献 / 兑换预留成功：本人。<br>- 资产指令终结：本人，**含同步投递路径**。bump 放在 `logic.OnAssetFinalized` 开头，由 `GuildAssetStore.terminate` 在提交、缓存失效之后回调；这里是**唯一出口**，terminate 本身不再加 bump。DONATE / SHOP 终结时同时 bump `GUILD`；SHOP 另 bump `GUILD_ACTIVITY`（2026-12-05 补）：活动页的「最近被拒」扫的是本人整条 `GUILD_CREDIT` 流上最近 4 条被拒行（任意 kind，Go 里再按 kind 过滤），兑换被拒会把较早的一条活动被拒挤出去。活动发奖类指令终结 bump 的是 `GUILD_ACTIVITY`：两个经济页按 kind 把它过滤掉了，变的是活动页的待发数。帮战入账（`WAR_REWARD` 战后奖励 / 战功宝箱 / 分红，`BOUNTY_PAYOUT` 追杀赏金与发布人本金退还）终结只 bump `GUILD_ACTIVITY`（同在 `GUILD_CREDIT` 流上，被拒行会占进上述窗口）；追杀令托管（`BOUNTY_ESCROW`）没有域：它在 `GUILD_DEBIT` 流上、两个经济页按 kind 过滤掉它，追杀令只在帮战总览里，帮战总览不挂摘要（§1.3）。逐种口径见 [guild-phase2/05-economy.md](guild-phase2/05-economy.md) §5.30.1。帮徽买断终结 bump 的是 `GUILD`（2026-12-05）：给下单人；到账时另给终结之后的全帮成员，同样从这个出口发（`afterEmblemUnlockFinalized`，[fair-monetization-v2-asset-seams.md](fair-monetization-v2-asset-seams.md) §1.6），不再写在下单接口里。<br>- 升级：全帮（解锁档位随等级变化）。<br>- `assetopfix` 人工终结不经这条回调，不 bump |
 | 9 | `SYNC_DOMAIN_GUILD_ACTIVITY` | `GuildService.GetGuildActivities` | guild：<br>- 点灯、团圆、历练房间建立 / 响应 / 开战 / 结束 / 结算：本人。<br>- 达阈值扇出时：全帮。<br>- 升级：全帮（活动等级门槛随等级变化） |
 
 - 帮会级数值（资金、灯会进度）不**为此专门**逐次扇出 bump。每笔捐献都给 100 人写一遍不值得，由打开面板时的拉取覆盖。这条豁免只针对专门为帮会级数值做的扇出；本人那一次 bump、以及已经在进行的扇出，都照常顺带相关域号（同一段 Lua 多几个 ARGV，不增加 Redis 往返）。
@@ -344,7 +345,7 @@ Store 按下面几条维护这一列：
 
 **滚动升级**：混版窗口内，旧实例的发送不推进 `last_send_ms`。所以新二进制全量上线之前，guild / trade 的配置里不要开启放弃（`AbandonAfterDays = 0`）；全量之后再设为 180。本项目尚未上线，首发时直接开启即可。
 
-**seq 窗口的后果**：放弃一条 scene 从未见过的 seq，与人工终结相同，会拉开 `next_seq` 与 scene `max_seq` 的距离 [D]（04 §4.29：累计超过 511 时新 seq 被判 kJumpTooFar，按 §4.31 抬纪元）。每个 (玩家, 流) 的未决数上限是 16（MaxPending）[C]，一次放弃最多拉开 16，远低于 511。手册中仍写明这一条。
+**seq 窗口的后果**：放弃一条 scene 从未见过的 seq，与人工终结相同，会拉开 `next_seq` 与 scene `max_seq` 的距离 [D]（04 §4.29：累计超过 127 时新 seq 被判 kJumpTooFar，按 §4.31 抬纪元；2026-12-09 窗口由 1024 缩为 256 之前是 511）。每个 (玩家, 流) 的未决数上限是 16（MaxPending）[C]，一次放弃最多拉开 16，远低于 511。手册中仍写明这一条。
 
 **状态与展示**：
 - `assetop.Status` 追加 `StatusAbandoned`（平铺名字表与编译期长度断言同改）。
@@ -488,9 +489,9 @@ battle / scene 进程都有 Prometheus 出口（`MMORPG_METRICS_PORT`），但�
    - `msbuild game.sln /m:1 /p:Configuration=Debug /p:Platform=x64`；
    - 再串行编 `cpp/tests/player_landing_test/player_landing_test.vcxproj`（D3 登记之后）；
    - 跑 `player_landing_test.exe`（摘要解析）与现有 `bag_test.exe`（结算用例），不带过滤器全量跑。
-5. **客户端**（`D:\luyuan\mmorpg-client`）：
-   - `tools/gen_proto.ps1 -ProtoRoot D:\luyuan\xuanming-server-mmo-cpp`；
-   - `tools/gen_messageids.ps1 -ProtoRoot D:\luyuan\xuanming-server-mmo-cpp`；
+5. **客户端**（`luhailong-cpp/mmorpg-client`）：
+   - `tools/gen_proto.ps1 -ProtoRoot <服务端仓根>`；
+   - `tools/gen_messageids.ps1 -ProtoRoot <服务端仓根>`；
    - `tools/client_compile_check.ps1`；
    - Unity `-batchmode -runTests -testPlatform EditMode -testFilter LandingSyncClient`。
    - 新文件的 `.meta` 由 Unity 生成后一并提交。不要夹带工作区里他人的资源与 ProjectSettings 改动。

@@ -94,9 +94,9 @@ func writeWindowsControlFile(dir, name string, content []byte, private bool) (er
 	if err != nil {
 		return err
 	}
-	file := os.NewFile(uintptr(handle), "私有控制文件")
+	file := os.NewFile(uintptr(handle), "private control file")
 	if file == nil {
-		return errors.Join(errors.New("控制文件句柄无效"), windows.CloseHandle(handle))
+		return errors.Join(errors.New("control file handle invalid"), windows.CloseHandle(handle))
 	}
 	// CREATE_NEW后ACL必须以实际新文件复核；失败保留原件，绝不覆盖或删除。
 	if err = checkWindowsControlACL(handle, d.user, private); err != nil {
@@ -123,16 +123,16 @@ func readPrivateControlFile(dir, name string, maxBytes int64) (raw []byte, err e
 	if err != nil {
 		return nil, err
 	}
-	file := os.NewFile(uintptr(handle), "私有控制文件")
+	file := os.NewFile(uintptr(handle), "private control file")
 	if file == nil {
-		return nil, errors.Join(errors.New("控制文件句柄无效"), windows.CloseHandle(handle))
+		return nil, errors.Join(errors.New("control file handle invalid"), windows.CloseHandle(handle))
 	}
 	var info windows.ByHandleFileInformation
 	if err = windows.GetFileInformationByHandle(handle, &info); err != nil {
 		return nil, errors.Join(err, file.Close())
 	}
 	if info.FileAttributes&(windows.FILE_ATTRIBUTE_DIRECTORY|windows.FILE_ATTRIBUTE_REPARSE_POINT) != 0 {
-		return nil, errors.Join(errors.New("控制文件不是普通文件"), file.Close())
+		return nil, errors.Join(errors.New("control file is not a regular file"), file.Close())
 	}
 	if err = checkWindowsControlACL(handle, d.user, true); err != nil {
 		return nil, errors.Join(err, file.Close())
@@ -153,11 +153,11 @@ func windowsConsumePath(dir string) (string, error) {
 	if !filepath.IsAbs(clean) || len(volume) != 2 || volume[1] != ':' ||
 		!((volume[0] >= 'A' && volume[0] <= 'Z') || (volume[0] >= 'a' && volume[0] <= 'z')) ||
 		strings.ContainsAny(clean[2:], ":\x00") || clean == volume+`\` {
-		return "", errors.New("SQL writer消费目录必须是本地盘绝对路径")
+		return "", errors.New("SQL writer consume directory must be an absolute path on a local drive")
 	}
 	for _, part := range strings.Split(clean[3:], `\`) {
 		if part == "" || strings.HasSuffix(part, ".") || strings.HasSuffix(part, " ") {
-			return "", errors.New("SQL writer消费目录含歧义路径")
+			return "", errors.New("SQL writer consume directory contains an ambiguous path component")
 		}
 	}
 	return clean, nil
@@ -189,7 +189,7 @@ func lockWindowsConsumePath(dir string) ([]windows.Handle, error) {
 			return handles, err
 		}
 		if info.FileAttributes&windows.FILE_ATTRIBUTE_DIRECTORY == 0 || info.FileAttributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 {
-			return handles, errors.New("SQL writer消费路径不是普通目录")
+			return handles, errors.New("SQL writer consume path component is not a plain directory")
 		}
 	}
 	return handles, nil
@@ -197,7 +197,7 @@ func lockWindowsConsumePath(dir string) ([]windows.Handle, error) {
 
 func validateWindowsMarkerVolume(drive uint32, fs string, flags uint32) error {
 	if drive != windows.DRIVE_FIXED || fs != "NTFS" || flags&windows.FILE_PERSISTENT_ACLS == 0 || flags&windows.FILE_READ_ONLY_VOLUME != 0 {
-		return errors.New("SQL writer消费目录要求可写固定本地NTFS及持久ACL")
+		return errors.New("SQL writer consume directory requires a writable fixed local NTFS volume with persistent ACLs")
 	}
 	return nil
 }
@@ -214,7 +214,7 @@ func validateWindowsMarkerACL(sd *windows.SECURITY_DESCRIPTOR, user *windows.SID
 	return validateWindowsControlACL(sd, user, false)
 }
 func validateWindowsControlACL(sd *windows.SECURITY_DESCRIPTOR, user *windows.SID, private bool) error {
-	bad := errors.New("SQL writer消费目录或标记ACL不安全")
+	bad := errors.New("SQL writer consume directory or marker ACL unsafe")
 	trusted := func(sid *windows.SID) bool {
 		return sid != nil && sid.IsValid() && (sid.Equals(user) || sid.IsWellKnown(windows.WinLocalSystemSid) || sid.IsWellKnown(windows.WinBuiltinAdministratorsSid))
 	}

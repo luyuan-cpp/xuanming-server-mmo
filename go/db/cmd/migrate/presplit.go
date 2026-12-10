@@ -23,6 +23,13 @@ import (
 //
 // 聚簇表按主键值切,值要给全主键的每一列(TiDB 对 common handle 的 SPLIT … BY 要求列数等于主键列数),后几列取 0,即这一段的起点。
 // 每次 up 都发:对已有边界再切不产生新 Region,幂等。MySQL 上什么都不做。
+//
+// player_store 先设 merge_option=deny 再切(docs/design/horizontal-scale-logical-db.md §8.4):切出的段在开服前是空的,
+// 不设的话 PD 过了 split-merge-interval(默认 1 小时)就把空段合回一个,部署和开服隔一小时以上,预切就白做了。
+// 它的行常驻、键均匀,设了以后 Region 只随数据变多,不会留下空段。
+// 发件箱不设:它是先插后删的队列,片内按时间往后追加,删空的旧 Region 要靠 PD 合并回收,永久禁止合并会让空 Region 越积越多。
+// 所以发件箱的切点只在被合并之前起作用;队列积压时按大小自然分裂,平时队列很短,相邻空段被合起来是想要的结果。
+// BR 恢复与 TiCDC 都不带表属性:整库搬迁或恢复之后重跑一次 up 补回(docs/ops/db-move-runbook.md)。
 // 切不成只影响写入分散、不影响正确性:按 NEEDS-REVIEW 报(退出码 4),迁移本身照样算成功。
 //
 // 段数取 16:等于发件箱的片数;两张表在开服之后都会随数据量自动继续分裂,预切只解决起步的单 Region 热点。
@@ -40,12 +47,14 @@ const (
 type presplitTable struct {
 	name string
 	stmt string
+	// denyMerge:切之前先设 merge_option=deny。只给行常驻的表,先插后删的队列表不设(见文件头)。
+	denyMerge bool
 }
 
 // presplitTables 是要预切的表。语句的值是确定的,单测核对。
 func presplitTables() []presplitTable {
 	return []presplitTable{
-		{name: "player_store", stmt: splitStatement("player_store", playerStoreBounds())},
+		{name: "player_store", stmt: splitStatement("player_store", playerStoreBounds()), denyMerge: true},
 		{name: playerstore.AuditOutboxTable, stmt: splitStatement(playerstore.AuditOutboxTable, auditOutboxBounds())},
 	}
 }
@@ -85,12 +94,21 @@ func presplitTiDBTables(ctx context.Context, db *sql.DB, database string, dryRun
 	var warnings []string
 	for _, table := range presplitTables() {
 		if dryRun {
+			if table.denyMerge {
+				logf("PLAN ALTER TABLE `%s` ATTRIBUTES 'merge_option=deny' (database=%s; skipped when already set)", table.name, database)
+			}
 			logf("PLAN %s (database=%s)", table.stmt, database)
 			continue
 		}
 		if err := requireClustered(ctx, db, table.name); err != nil {
 			warnings = append(warnings, fmt.Sprintf("pre-split of %s skipped on %s: %v", table.name, database, err))
 			continue
+		}
+		if table.denyMerge {
+			if err := authoritysql.DenyRegionMerge(ctx, db, database, table.name); err != nil {
+				warnings = append(warnings, fmt.Sprintf("pre-split of %s skipped on %s, merge_option=deny could not be set: %v", table.name, database, err))
+				continue
+			}
 		}
 		regions, err := execSplit(ctx, db, table.stmt)
 		if err != nil {

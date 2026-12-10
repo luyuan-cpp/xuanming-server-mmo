@@ -26,14 +26,14 @@ type RmbIdentityResolver interface {
 
 func (l *JubaozhaiLogic) actorIdentity() (*dspb.AccountRoleOwnership, error) {
 	if l.deps.RmbIdentity == nil {
-		return nil, errors.New("原登录会话账号权威未装配")
+		return nil, errors.New("original login session account authority is not wired")
 	}
 	return l.deps.RmbIdentity.Resolve(l.ctx, 0)
 }
 
 func (l *JubaozhaiLogic) rmbIdentity(target uint64) (*dspb.AccountRoleOwnership, error) {
 	if l.deps.Rmb == nil || l.deps.Mall == nil || l.deps.RmbIdentity == nil {
-		return nil, errors.New("人民币寄售依赖未开放")
+		return nil, errors.New("RMB consignment dependencies are not enabled")
 	}
 	if _, ok := session.ClientPlayerID(l.ctx); !ok {
 		return nil, commerce.ErrInvalid
@@ -170,7 +170,7 @@ func (l *JubaozhaiLogic) CancelRmbConsignment(in *tradepb.CancelRmbConsignmentRe
 	err = l.deps.Rmb.Cancel(l.ctx, owned.Account, in.GetListingId())
 	out.ErrorMessage = tipOf(commerceCode(err))
 	if err == nil {
-		out.Listing = &tradepb.RmbConsignmentView{ListingId: in.GetListingId(), State: "CANCEL_PENDING", Phase: "等待托管回退"}
+		out.Listing = &tradepb.RmbConsignmentView{ListingId: in.GetListingId(), State: "CANCEL_PENDING", Phase: "CANCEL_PENDING"}
 	}
 	return out, nil
 }

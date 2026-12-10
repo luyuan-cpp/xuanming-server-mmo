@@ -154,13 +154,13 @@ func newPlacedDialer(template *mysql.Config, resolver PlacementResolver) *placed
 func (d *placedDialer) dial() (driver.Connector, func() bool, error) {
 	addr, version, err := d.resolver.ResolvePlacement(d.logicalDB)
 	if err != nil {
-		return nil, nil, fmt.Errorf("权威SQL逻辑库落点未知: %w", err)
+		return nil, nil, fmt.Errorf("authority SQL logical database placement unknown: %w", err)
 	}
 	cfg := d.template.Clone()
 	cfg.Addr = addr
 	inner, err := d.newInner(cfg)
 	if err != nil {
-		return nil, nil, errors.New("权威SQL连接器无效")
+		return nil, nil, errors.New("authority SQL connector invalid")
 	}
 	stale := func() bool {
 		_, current, err := d.resolver.ResolvePlacement(d.logicalDB)
@@ -177,7 +177,7 @@ func (c connector) pin(ctx context.Context, conn driver.Conn) error {
 	}
 	exec, ok := conn.(driver.ExecerContext)
 	if !ok {
-		return errors.New("SQL驱动不支持会话初始化")
+		return errors.New("SQL driver does not support session initialization")
 	}
 	// mysql 档先核身份再动会话。逐物理连接都核,回池复用时 revalidate 再核:主从切换后同一地址可能已经是从库,只在启动时核一次拦不住。
 	if c.backend == BackendMySQL {
@@ -194,12 +194,12 @@ func (c connector) pin(ctx context.Context, conn driver.Conn) error {
 	}
 	for _, statement := range statements {
 		if _, err := exec.ExecContext(ctx, statement, nil); err != nil {
-			return errors.New("权威SQL会话初始化失败")
+			return errors.New("authority SQL session initialization failed")
 		}
 	}
 	values, err := rawOne(ctx, conn, "SELECT CURRENT_USER(),DATABASE()", nil, 2)
 	if err != nil {
-		return errors.New("权威SQL主体或实际库观测失败")
+		return errors.New("authority SQL principal or actual database observation failed")
 	}
 	principal, database := stringValue(values[0]), stringValue(values[1])
 	if c.permission.kind == permissionWriter {
@@ -217,7 +217,7 @@ func (c connector) pin(ctx context.Context, conn driver.Conn) error {
 		}
 	} else if c.permission.kind == permissionSchema || c.permission.kind == permissionOperator {
 		if principal != c.permission.principal {
-			return errors.New("权威SQL受限主体不匹配")
+			return errors.New("authority SQL restricted principal mismatch")
 		}
 	}
 	return nil
@@ -289,7 +289,7 @@ func verifyTiDBSession(ctx context.Context, conn driver.Conn) error {
 	lowResolutionTSO, e2 := unsignedValue(values[3])
 	if e1 != nil || e2 != nil || !tidbSessionPinned(stringValue(values[0]), stringValue(values[1]), int64(staleness), int64(lowResolutionTSO),
 		stringValue(values[4]), stringValue(values[5]), stringValue(values[6])) {
-		return errors.New("权威SQL强读会话不符")
+		return errors.New("authority SQL strong-read session mismatch")
 	}
 	return nil
 }
@@ -298,7 +298,7 @@ func verifyTiDBSession(ctx context.Context, conn driver.Conn) error {
 // tidb 档的专用 SET 在每条物理连接建立时执行，接到 MySQL 必须失败；mysql 档逐连接核对对端是 MySQL 主库，接到 TiDB 或从库必须失败。
 func PinCurrentSession(inner driver.Connector, backend Backend, permission Permission) (driver.Connector, error) {
 	if inner == nil {
-		return nil, errors.New("缺少SQL连接器")
+		return nil, errors.New("SQL connector missing")
 	}
 	if err := permission.validate(); err != nil {
 		return nil, err
@@ -314,7 +314,7 @@ func PinCurrentSession(inner driver.Connector, backend Backend, permission Permi
 // 逻辑库就是 template.DBName。给自己管连接池和超时参数的调用方用(go/db)。
 func PinPlacedSession(template *mysql.Config, resolver PlacementResolver, backend Backend, permission Permission) (driver.Connector, error) {
 	if template == nil || resolver == nil || template.DBName == "" {
-		return nil, errors.New("缺少SQL连接模板或放置解析器")
+		return nil, errors.New("SQL connection template or placement resolver missing")
 	}
 	if err := permission.validate(); err != nil {
 		return nil, err
@@ -338,7 +338,7 @@ func AssertCurrentSession(ctx context.Context, db *sql.DB, backend Backend) erro
 	}
 	var version string
 	if err := db.QueryRowContext(ctx, "SELECT tidb_version()").Scan(&version); err != nil {
-		return errors.New("权威SQL必须连接TiDB")
+		return errors.New("authority SQL must connect to TiDB")
 	}
 	if err := tidbVersionAtLeast(version, MinTiDBMajor, MinTiDBMinor); err != nil {
 		return err
@@ -346,7 +346,7 @@ func AssertCurrentSession(ctx context.Context, db *sql.DB, backend Backend) erro
 	var mode, isolation, replica, consistency, snapshot string
 	var stale, low int64
 	if err := db.QueryRowContext(ctx, tidbSessionSQL).Scan(&mode, &isolation, &stale, &low, &replica, &consistency, &snapshot); err != nil || !tidbSessionPinned(mode, isolation, stale, low, replica, consistency, snapshot) {
-		return errors.New("权威SQL强读会话不符")
+		return errors.New("authority SQL strong-read session mismatch")
 	}
 	return nil
 }
@@ -354,7 +354,7 @@ func AssertCurrentSession(ctx context.Context, db *sql.DB, backend Backend) erro
 // ErrUnreachable 表示打开连接池时拿不到第一条可用连接:拨号、握手、会话初始化、写者身份核对任一步没过。
 // 这时对这个库一无所知(集群失联,或者账号、注册不对),调用方不能据此下「库是好的」或「库是坏的」的结论。
 // 档位不符(ErrBackendMismatch)是确定的部署错误,不算在内。拿到连接之后的核对失败也不算。
-var ErrUnreachable = errors.New("权威SQL启动失败")
+var ErrUnreachable = errors.New("authority SQL startup failed")
 
 // Open 不记录DSN；新物理连接逐条清历史快照后再关闭staleness，禁止URL绕过。
 // 生产期望库名由领域代码常量给出；测试只能为本次随机库传入对应名字。
@@ -376,7 +376,7 @@ func OpenUnverified(dsn, expectedDatabase string, backend Backend, maxOpen int, 
 // 不改变任何业务请求、锁等待或资产投递预算。
 func OpenForMigration(ctx context.Context, dsn, expectedDatabase string, backend Backend, permission Permission, options ...OpenOption) (*sql.DB, error) {
 	if permission.kind != permissionSchema {
-		return nil, errors.New("迁移池必须显式Schema权限")
+		return nil, errors.New("migration pool requires explicit Schema permission")
 	}
 	// 迁移器占住一条连接持有GET_LOCK；取消DDL时需第二条连接发KILL QUERY。
 	return open(ctx, dsn, expectedDatabase, backend, 2, 2*time.Minute, permission, options)
@@ -388,10 +388,10 @@ func OpenForMigration(ctx context.Context, dsn, expectedDatabase string, backend
 func DSNForSchema(dsn, schema string) (string, error) {
 	parsed, err := mysql.ParseDSN(dsn)
 	if err != nil {
-		return "", errors.New("权威SQL连接串无效")
+		return "", errors.New("authority SQL DSN invalid")
 	}
 	if !validIdentifier(schema) {
-		return "", errors.New("权威SQL目标库名无效")
+		return "", errors.New("authority SQL target database name invalid")
 	}
 	parsed.DBName = schema
 	return parsed.FormatDSN(), nil
@@ -416,14 +416,14 @@ func newPool(dsn, expectedDatabase string, backend Backend, maxOpen int, ioTimeo
 		return nil, "", err
 	}
 	if expectedDatabase == "" || maxOpen < 1 || maxOpen > 128 {
-		return nil, "", errors.New("权威SQL配置无效")
+		return nil, "", errors.New("authority SQL config invalid")
 	}
 	parsed, err := mysql.ParseDSN(dsn)
 	if err != nil {
-		return nil, "", errors.New("权威SQL连接串无效")
+		return nil, "", errors.New("authority SQL DSN invalid")
 	}
 	if parsed.DBName != expectedDatabase {
-		return nil, "", errors.New("权威SQL目标库不匹配")
+		return nil, "", errors.New("authority SQL target database mismatch")
 	}
 	// 不让驱动在有序初始化之前设置这些会话变量。
 	for key := range parsed.Params {
@@ -446,7 +446,7 @@ func newPool(dsn, expectedDatabase string, backend Backend, maxOpen int, ioTimeo
 	inner, err := mysql.NewConnector(parsed)
 	cleanupTLS()
 	if err != nil {
-		return nil, "", errors.New("权威SQL连接器无效")
+		return nil, "", errors.New("authority SQL connector invalid")
 	}
 	conn := connector{
 		inner:       inner,
@@ -482,7 +482,7 @@ func open(ctx context.Context, dsn, expectedDatabase string, backend Backend, ma
 	if err := db.PingContext(check); err != nil {
 		// 档位不符是确定的部署错误,不归进「连不上」。两支的错误文本和以前相同。
 		if errors.Is(err, ErrBackendMismatch) {
-			return nil, fmt.Errorf("权威SQL启动失败: %w", err)
+			return nil, fmt.Errorf("authority SQL startup failed: %w", err)
 		}
 		return nil, fmt.Errorf("%w: %w", ErrUnreachable, err)
 	}
@@ -504,10 +504,10 @@ func open(ctx context.Context, dsn, expectedDatabase string, backend Backend, ma
 func verifyPoolSession(ctx context.Context, db *sql.DB, expectedDatabase string, backend Backend) error {
 	var actual string
 	if err := db.QueryRowContext(ctx, "SELECT DATABASE()").Scan(&actual); err != nil {
-		return fmt.Errorf("权威SQL实际库读取失败: %w", err)
+		return fmt.Errorf("authority SQL actual database read failed: %w", err)
 	}
 	if actual != expectedDatabase {
-		return errors.New("权威SQL实际库不匹配")
+		return errors.New("authority SQL actual database mismatch")
 	}
 	return AssertCurrentSession(ctx, db, backend)
 }

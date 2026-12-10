@@ -237,9 +237,9 @@
   {
    "chapter_id": 4,
    "chapter_name": "卷四 · 三境明雷",
-   "desc": "碧渊水宫明雷首领：每 2 回合交替「阳钟（物理增伤）」与「阴鼓（法术增伤）」，双系应律破阵。",
+   "desc": "青岚镇明雷首领：每 2 回合交替「阳钟（物理增伤）」与「阴鼓（法术增伤）」，双系应律破阵。",
    "difficulty": 1,
-   "display_name": "碧渊水宫·水镜钟鸣",
+   "display_name": "青岚镇·水镜钟鸣",
    "enabled": true,
    "icon_key": "UI/TrialJournal/wild_bell",
    "id": 402,

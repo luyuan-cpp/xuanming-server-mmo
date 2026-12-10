@@ -25,7 +25,7 @@
 2. **跑测前 —— 彻底清场**：清空所有可能污染数据的日志与缓存：
    - `robot/logs/stress-*` 旧目录（留最近 1 个备查，其余删掉）；
    - `bin/log/*` cpp gate/scene 日志；
-   - 各 go service stderr/stdout（`go-svc-stop` + 删 `tools/scripts/.run/` 的 pid/log）；
+   - 各 go service stderr/stdout（`go-svc-stop` 后删 `run/logs/go_services/` 下全部日志，含 `archive/` 里启动前挪走的上一轮日志，以及 `run/pids/go_services.pid.json`）；
    - 清掉残留 lock / session key：
      - 本机：`pwsh -File tools/scripts/dev_tools.ps1 -Command redis-wipe-local -ConfirmWipeAllRedis`（单实例加本机开发集群 `redis-player-cluster-*` 的每个主节点；本机控制句柄指到开发集群时也在这一套里）；
      - K8s 压测环境：`-Command k8s-redis-wipe -ConfirmWipeAllRedis`（只许 `mmorpg-stress-*` 的 infra namespace，逐主节点清其中实际存在的 `redis`、`redis-match-cluster`、`redis-player`、`redis-control`）。Redis Cluster 的 `FLUSHALL` 只清本节点，不要只对一个节点执行；
@@ -34,4 +34,4 @@
 3. **压测中**：至少在 ramp 完成 / 稳态中段 / 稳态末三个时刻拉 snapshot 进 `prom-snapshots/`。
 4. **跑测后**：跑 `stress_summarize.ps1` 出 Round N 表，与 `prev-summary.txt` 二维对比写进新复盘文档，贴架构决策行并更新文档索引。
 5. **压测期间禁止上传任何日志**。
-6. **每次登录压测前，把所有 Redis / MySQL / etcd 数据全部删除再开新压测**。
+6. **每次登录压测前，把所有 Redis / MySQL / etcd 数据全部删除再开新压测**。例外：etcd 里发号器的 `/id_issuer/`、`/id_registry/` 两组键要保留。它们是发过的号的水位，清掉后计数器可能回到旧号之下，把各库里还留着的号再发一次（理由与做法见 `docs/ops/id-issuer-runbook.md` §1；`tools/scripts/stress_round19.ps1` 的 wipe 已这样做）。

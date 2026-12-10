@@ -278,15 +278,15 @@ func familyLogTag(familyID string) string {
 // identityIssuedAt 是这次登录用的身份令牌的签发时刻,写进载荷(见 TokenData.IdentityIssuedAt);没有就传 0。
 func (m *Manager) Issue(ctx context.Context, account, authType, deviceID string, identityIssuedAt int64) (*TokenPair, error) {
 	if !m.cfg.ttlUsable() {
-		return nil, fmt.Errorf("token TTL 必须至少为 1ms")
+		return nil, fmt.Errorf("token TTL must be at least 1ms")
 	}
 	if account == "" || authType == "" {
-		return nil, fmt.Errorf("token 账号与认证类型不能为空")
+		return nil, fmt.Errorf("token account and auth type must not be empty")
 	}
 	now := time.Now()
 	familyID, err := generateOpaque(familyByteLen)
 	if err != nil {
-		return nil, fmt.Errorf("生成 token family: %w", err)
+		return nil, fmt.Errorf("generate token family: %w", err)
 	}
 	accessSecret, err := newSecret(familyID, accessKind)
 	if err != nil {
@@ -341,7 +341,7 @@ func (m *Manager) ValidateAccess(ctx context.Context, accessToken string) (*Toke
 		return nil, fmt.Errorf("validate token family: %w", err)
 	}
 	if valid != 1 {
-		return nil, fmt.Errorf("%w: token family 已失效或不匹配", ErrAccessRejected)
+		return nil, fmt.Errorf("%w: token family is revoked or does not match", ErrAccessRejected)
 	}
 	return data, nil
 }
@@ -676,13 +676,13 @@ func (m *Manager) load(ctx context.Context, t parsedToken, key string) ([]byte, 
 		return nil, nil, fmt.Errorf("%w: unmarshal token data: %v", errTokenRecordInvalid, err)
 	}
 	if data.Account == "" || data.AuthType == "" || data.CreatedAt <= 0 {
-		return nil, nil, fmt.Errorf("%w: token payload 身份字段损坏", errTokenRecordInvalid)
+		return nil, nil, fmt.Errorf("%w: token payload identity fields are corrupt", errTokenRecordInvalid)
 	}
 	if data.FamilyID != t.familyID {
-		return nil, nil, fmt.Errorf("%w: token family 与令牌不符", errTokenRecordInvalid)
+		return nil, nil, fmt.Errorf("%w: token family does not match the token", errTokenRecordInvalid)
 	}
 	if redisslot.AccountTag(data.Account) != t.tag {
-		return nil, nil, fmt.Errorf("%w: token tag 与账号不匹配", errTokenRecordInvalid)
+		return nil, nil, fmt.Errorf("%w: token tag does not match the account", errTokenRecordInvalid)
 	}
 	return val, &data, nil
 }

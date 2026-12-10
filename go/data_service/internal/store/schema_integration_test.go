@@ -63,8 +63,8 @@ func TestMigrateSchema_CreatesGlobalTablesAndIsIdempotent(t *testing.T) {
 		}
 	}
 
-	// player_snapshot.snapshot_guid 要有普通索引(消费者按 guid 先查后插),且**不是** UNIQUE
-	// (GM 行 guid 恒 0,UNIQUE 会让第二条 GM 行撞键)。
+	// player_snapshot.snapshot_guid 要有普通索引(GM 列表、去重迁移和唯一键缺失时的 MySQL 退路要用),且**不是** UNIQUE
+	// (GM 行 guid 恒 0,UNIQUE 会让第二条 GM 行撞键)。按 guid 去重的唯一约束建在生成列 snapshot_guid_nz 上(schema.go 的 nullableUniqueKeys)。
 	var nonUnique int
 	require.NoError(t, db.Raw.QueryRow(
 		`SELECT NON_UNIQUE FROM INFORMATION_SCHEMA.STATISTICS

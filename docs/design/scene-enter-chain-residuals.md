@@ -5,6 +5,8 @@
   下一步:Gemini 按 §8 两轮验证(命令汇总见 §13 开头的链接)。
 - 2026-11-20(v0.3):§10 第 1 条「e 方案 C」落码 —— scene 按 (gate 实例, session_id) 认会话,gate 实例取自 RPC0 入站连接的
   握手身份;login 的跨实例同号随之改回踢线(§12.3 第 1 点)。设计、两处措辞的定论与验证见 §14,**未编译、未测试,待 Gemini 验证**。
+- 2026-12-05 ~ 07(v0.5):数据覆盖审计 r2 第 5 轮加载链的两条观察当场收口 —— 改派拒绝「发生在任何落点写之前」改由 scene_manager
+  按本次执行声明(§15);同节点更新世代 SQL 已确认却没能激活时,更早世代的持有按「被取代」退出(§16)。**未编译、未测试,待 Gemini 验证**。
 - 范围:login → gate 踢线(a)、player_locator → scene_manager 离场清理(b)、scene_manager → scene 的 `ReleasePlayer`(c)、
   scene_manager 落点(d)、login → player_locator 断线 / 登出上报(e)。scene 入场栅栏本身、存盘链、MySQL 行内围栏都不改。
 - 上游:[scene-enter-session-fence.md](scene-enter-session-fence.md)(下称 fence)§7 三条待办、§9 残余 2 与「ExitGame / 断线」可选加固;
@@ -1403,6 +1405,7 @@ Java 侧 `--check` 会报契约漂移。Java 仓须同批运行 `java tools/Cont
 | 版本 | 日期 | 内容 |
 |---|---|---|
 | v0.1 | 2026-10-16 | 初稿:按接手记录 §3.3 的选定做法汇总四份调研,抽查关键事实。补正了一处调研写「未核实」的点:非 0 码在交接应答里一律走 `ResolveTravelOutcome(kFailed)`。补充了 a 的「实例号不明按同一连接处理」(防自踢)、落点 Lua 的 ARGV[4] 缺省按 `any`(保住现有直接 EVAL 的用例)、疏散票据带代次的落点位置。未改代码 |
+| v0.5 | 2026-12-05 ~ 07 | 数据覆盖审计 r2 第 5 轮加载链窗口的两条观察当场收口:§15 拒绝应答新增 `rejected_before_placement_or_route`(scene_manager 按本次执行置位),scene 盲踢与托管重发改为「声明 ∧ 白名单」;§16 栅栏阶段被拒且 SQL 已确认更新世代时,取代并退出本节点更早世代的实体(新增退出原因 `admission_superseded`,算释放原因)。未编译、未测试,验证交 Gemini |
 | v0.4 | 2026-11-20 ~ 26 | §14.6 的残余逐条收口:回推与自发请求按实例找 gate(§14.7)、location 记实例与托管落点带实例、托管改派条目记实例(§14.8);「双方都没有登录代次」核实为生产上走不到;补 §14.9(排查步骤、修后主流程、方案取舍、水平扩展与一致性)。全部未生成、未编译、未测试,验证交 Gemini([交接单](../handoff/scene-gate-instance-session-handoff-20261126.md)) |
 | v0.3 | 2026-11-20 | §10 第 1 条「e 方案 C」落码:定下不变量 2 的措辞(同一会话 = 同一 (gate 实例, session_id))与「连接身份是请求身份的一部分、不是栅栏前的另一道判定」;RPC0 入站侧握手时把对端 node_uuid 记在连接的 channel 上;scene 入场栅栏、客户端消息入口(含 ExitGame)、入场被拒提示、改派条目按实例认会话;login 跨实例同号改回踢线(删 `skip_cross_instance`)。正文 §0、§1.1、§1.4、§2.2 ⑤、§2.5、§6.6、§6.8、§10、§12.3 同步改写,详见 §14。未编译、未测试 |
 | v0.2 | 2026-10-16 | 按「正确性」(C-F1–F8)与「发布与可实施性」(R-F1–F14)两路对抗复核修订,逐条处置见 §12。主要变化:①发布 / 回滚总顺序改为硬约束(§0),player_locator 先于 scene_manager 与 login;②b 写明 `keep_newer` 不漏删的前提,Reconnect 重放分支补比代次,`keep_conflict` 改用「会话有效」口径;③d 的 legacy 行不降级已有身份,samePlacement 推路由失败不回滚身份,`expectLoc` 零值语义写明并由行为用例守住三处生产构造点;④a 复读确认已提交时补挂断线租约,本链实例号为空一律不踢,T4 反向顺序登记为残余,§1.4 如实写明 R13 下 d1 仍成立;⑤e 的风险核对改为如实描述对账器兜底;⑥§7 按工作区重新核对在途改动,生成器用例改放新文件,player_locator 包内测试约定唯一假实现与前缀,W3 加「全域到账续批」写入方停手的前置条件;⑦§8 改为生成基线比对 + 两轮 Gemini 运行(先复现后修复);⑧§9 Java 结论按 PARITY.md 改写并补 ContractSync 同步要求。未改代码,未编译、未测试 |
@@ -1833,3 +1836,189 @@ node_id 投给同一 node_id 上的另一个进程;实例未知时按会话号�
 - login:踢线只在会话记录提交成功之后发,目标实例取旧记录,gate 按 `target_instance_id` 过滤僵尸消费者。
 - 存储:location 只多一个 UUID 量级的字符串,不改键名,不影响 Redis Cluster 的槽分布。旧格式 location 按「实例未知」比较,
   项目未上线,上线前清档即可。
+
+## 15. 改派拒绝「发生在任何落点写之前」改由 scene_manager 按本次执行声明(2026-12-05 落码,未编译、未测试)
+
+来源:数据覆盖审计 r2 第 5 轮加载链窗口(fresh-eyes-load)的观察「改派拒绝码白名单把 8(Redis)算作任何落点写之前」。审计时没当缺陷报
+(今天成立、只伤活性);负责人口径「查出的问题现在修、按最标准的做法定」,当场收口。代码已随 `680740dda`(proto、生成物、Go、C++ 主体)
+与 `921f7e89c`(`relocate_confirm.h`)提交,未编译、未测试,验证交 Gemini(§15.7)。
+
+### 15.1 问题
+
+scene 替玩家发出的改派(断线保留的托管改派、疏散改派,由 `relocate_confirm` 跟踪确认)被 scene_manager 拒绝之后,要回答一个问题:
+这条请求有没有可能已经把玩家放到了别处。读得到 Redis 时看读数;读不到时只能凭拒绝应答,能证明「没放」才盲踢(结清为
+`kick_unverified`)、才重发托管改派。
+
+改动前凭的是 C++ 的一张拒绝码白名单 `PlayerLifecycleSystem::SmRejectedBeforeAnyPlacementWrite`:码在表里,就认定拒绝发生在该请求
+任何落点写之前。表是人工逐个核对 Go 侧出处得出的,今天成立。风险在以后:scene_manager 在落点写之后的分支也回一个表里的码(最可能的是
+8 `ErrRedis`,任何一次 Redis 调用失败都顺手回它),C++ 不会知道,读不到 Redis 时就会踢掉一条可能已合法改绑到别处的会话,托管改派还会
+再发一次、叠在上一次的写之上。
+
+后果只伤活性(玩家被踢要重登;重发由落点 CAS 兜住,不会双持有),不丢数据;但出事的窗口是「本节点读不到 Redis」这种极端情形,
+线上难复现、事后难查。
+
+### 15.2 分析
+
+- 根因:「拒绝发生在写之前」是 scene_manager 执行路径上的事实,却由读方按错误码反推。错误码是分类,不是路径;同一个码出自多处、
+  一处在写前一处在写后时,码就说不清了。7 / 19 / 3 今天正是因此被排除在白名单之外。
+- 「新增出处时复核白名单」只是流程约束:漏了没有任何测试会红,而且维护点跨语言(Go 加拒绝点,要记得改 C++ 的表)。
+- 标准做法:由唯一知道执行路径的一方在应答里声明事实,读方信声明;默认值落在「可能写过」一侧(fail-closed),旧版不填也安全。
+
+### 15.3 做法
+
+1. **proto**:`EnterSceneResponse.rejected_before_placement_or_route = 7`(bool)。true = scene_manager **本次执行**在拒绝之前没有发出过
+   任何落点写(写 location 的会话身份、落点 / 铸造 Lua),也没有推过任何路由 / 重定向。口径写在 proto 注释里。scene_manager 内部消息,
+   客户端不可见,不涉及 tip。
+2. **Go(scene_manager)**:`EnterSceneLogic.placementOrRouteAttempted` 记本次执行(每个请求新建一个 `EnterSceneLogic`,不跨请求复用)。
+   - 置位点就是写与推本身:`setLocationIdentityIfUnchanged` 的调用点、`placeLocation`、`routePlayerToGate`、`routeHostedPlayerToScene`、
+     `sendRedirectToGate`。推送报错也算推过(broker 可能已投递)。
+   - `placeLocation` 在落点 Lua 明确回「什么都没改」(`errHandoffWithdrawn`、`errOwnerEpochConflict`)时恢复成写之前的值(不是清零:
+     本次执行更早的写仍算)。玩家域句柄不自动重发(MaxRetries = -1),铸造通道重发之后的 0 / -1 已翻成 `errOwnerEpochMintResultUnknown`,
+     所以这两个结论确定一个字节都没写。其余错误(结果未知、没确认落盘、根本没发出去)一律算写过。
+   - `EnterScene` 最先注册的 defer 统一填 `ErrorCode != 0 && !placementOrRouteAttempted`:成功应答恒 false;去重缓存只存成功应答,
+     重放恒 false。
+3. **C++(scene)**:`SmReplyProvesNoPlacementWrite(code, attested) = attested && SmRejectedBeforeAnyPlacementWrite(code)`,两处读方都改用它:
+   - 读不到 Redis 时的盲踢:`relocate_confirm::ShouldKickUnverified` 的 `rejectedBeforeAnyPlacementWrite` 入参;
+   - 托管改派重发:`SmRejectionRetryableForHostedRelocate(code, attested)`,在「应答证明没写过」之上再要求拒因会自己消失(1 / 4 / 8 / 17 / 20)。
+   - 声明随被认领的那条应答记在 `relocate_confirm::Entry::replyRejectedBeforePlacementOrRoute`(`MarkCompletion` 的第三个参数),
+     换下一条请求时清掉,不借给下一条。
+
+### 15.4 为什么两个条件取与,不只信声明
+
+- **两道独立的防线**:一次错误的盲踢,现在要求「新写路径忘了置位」与「它回的码恰好在白名单里」同时发生。只错一边都不会踢:
+  写之后回 8 但置了位 → 声明为 false;忘了置位但回的是 7 / 19 / 3 → 白名单排除。
+- **声明只说本次执行**:同一 request_id 的另一次执行(重试、broker 重投)、同一玩家更早的请求都不在声明之内,
+  由 `relocate_confirm::RequestOutcomeUnsettled` 另判,与改动前相同。
+- **维护点挪到写的地方**:`placementOrRouteAttempted` 的注释写明「以后新增落点写或推送,也要在发出之前置位」,加写的人改的就是这个文件;
+  白名单仍由 `player_lifecycle.h` 的注释要求「scene_manager 新增或挪动拒绝点时复核」。
+- **错的方向只伤活性**:任一边说不清都按「可能写过」处理,结果是少踢(结清为 `gave_up_unverified`)或少重发,不会多踢。
+
+### 15.5 考虑过、不用的做法
+
+| 做法 | 结论 | 理由 |
+|---|---|---|
+| 只保留白名单,靠流程复核 | 不用 | 漏了没有测试会红;维护点跨语言;出事窗口难复现(§15.2) |
+| 白名单删掉 8 | 不用 | 只治眼前这一个码,根因(按码反推路径)还在;8 今天的出处都在写前,删掉会让读不到 Redis 时最常见的拒绝也不踢,白白伤活性 |
+| 在最底层的 Redis 调用封装 `playerRedisEval` 里一律置位 | 不用 | 同一封装也承载去重键删除、owner_epoch 补种这类不改玩家落点的脚本;一律置位是安全方向,但本来可证明的拒绝也证明不了,读不到 Redis 时几乎一个都不踢,接近旧版 scene_manager 的行为 |
+| 应答回「本次执行写过哪些键」的明细 | 不用 | 读方只需要一个 bool;明细要定格式、跨语言对齐,没有收益 |
+| 只信声明、不要白名单 | 不用 | 少一道防线:声明漏置位时没有第二道拦截。白名单排除的 7 / 19 / 3 即使声明为真也只是少踢,不值得为这点活性拆掉防线 |
+
+### 15.6 兼容、发布与 Java 版
+
+- 旧版 scene_manager 不填 7 → false → 新版 scene 读不到 Redis 时不盲踢、托管改派不重发,只伤活性;旧版 scene 不认 7,照旧按白名单。
+  两边任意先后发布都安全。项目未上线,上线前清档,不涉及存量。
+- Java 版(AGENTS §12):Java 仓 `tools/ContractSync.java` 同步本仓全部 `proto/**`,须同批运行 `--mmorpg <本仓根目录>` 同步契约(§9)。
+  Java 版有没有「读不到权威存储时凭拒绝应答盲踢 / 重发」的同类判定,**TODO 待核**:有就照本节补声明,没有则不适用。
+
+### 15.7 测试与验证(交 Gemini)
+
+- Go:`go/scene_manager/internal/logic/enter_rejection_attestation_test.go` 6 条(写之前拒、换手门拒、落点之后推路由失败、同落点只推路由
+  失败、成功应答不声明、`placeLocation` 只算可能生效的写),文件头写了变异核对。
+- C++:`cross_zone_test.cpp` 的 `RelocateConfirmKick.UnverifiableKickOnlyWhenSceneManagerCannotHaveGrantedOurs`(⑦ 声明与白名单取与)、
+  `RelocateConfirmHosted.OnlyTransientRejectionsBeforeAnyWriteAreRetryable`、`RelocateConfirmTable.HostedResendWaitsThenReturnsToMarkWriting`
+  (声明不借给下一条)、`RelocateConfirmKick.UnsettledRequestDefersTheReadAndForbidsEarlyOrBlindKicks`。
+- 命令:`cd go/scene_manager && go test -count=1 ./internal/logic/...`;C++ 编译 scene 节点与 `cross_zone_test` 后跑
+  `--gtest_filter=RelocateConfirm*`。生成物已随 `680740dda` 提交,重跑一次 `proto-gen-run` 确认没有漂移。
+
+## 16. 同节点更新世代 SQL 已确认却没能激活:更早世代的持有按「被取代」退出(2026-12-07 落码,未编译、未测试)
+
+来源:fresh-eyes-load 的观察「同节点重新登记资格被拒之后」。审计时判为只伤活性、下一次成功入场自愈,没当缺陷报;负责人口径同 §15,
+当场收口。代码在 `main` 工作区,未提交。
+
+### 16.1 问题
+
+同一节点上已有该玩家的实体(以世代 N1 持有,缓存着自己登记时的 handoff 栅栏原件 H1),又来一次要过 `RoleAdmissionSystem::RequestEnter`
+的入场(顶号重连、同节点重进等),铸出更新的世代 N2,分两段登记:
+
+1. **登记**:向 data_service 登记 N2(`account_role_admission`),应答确认后 `confirmedIdentity = N2`;
+2. **栅栏**:HGET 当前栅栏原文为 prior,`kRegisterFenceLua` 按 prior CAS 成候选 candidate;成功后 `authorized = N2`、激活。
+
+栅栏阶段被拒(15 s 登记截止、栅栏尝试满 3 次、被关闭或封存)时,改动前只推提示、撤销候选(`CancelPendingFence`),旧实体原样留着。
+可这时:
+
+- SQL 已确认 N2,`confirmedIdentity = N2` 而 `authorized = N1`:`ConfirmedIdentity` 回空(`Allows(N2)` 不成立),旧实体做不了任何要
+  SQL 原件的事;
+- 撤销脚本 `kCancelRegistrationLua` 在现值仍是 prior(H1)时也会写成 R(candidate):它分不清 CAS 是没发出还是还在路上,只能按候选轮换成
+  撤销态。旧实体缓存的 H1 从此对不上 Redis,之后的跨节点交接标记、退出释放标记一律 -2。
+
+结果是一具僵尸实体:人还在场景里、存盘照常落盘(写权行与入场资格是两套),但换不了节点、下线写不出释放凭证,一直持续到玩家自己重进
+把它取代。只伤活性,但持续多久不受控。
+
+### 16.2 分析:两个阶段分开看
+
+| 被拒在哪 | SQL 上的 N2 | 旧实体的 H1 | 旧实体的持有还合法吗 | 处理 |
+|---|---|---|---|---|
+| 登记阶段(三次都结果未知,或应答对不上) | 不知道落没落 | 没动:栅栏阶段没开始,没取 prior、不撤销 | 合法:本节点 `authorized`、`confirmedIdentity` 仍是 N1 | **留着**(改动前后相同) |
+| 栅栏阶段(SQL 已确认 N2) | 已确认 | 撤销会把它轮换掉 | 不合法:SQL 里已不是最高世代,栅栏也已不是它 | **按被取代退出**(本次新增) |
+
+登记阶段留着的理由:
+
+- 结果未知时 N2 可能没落,旧实体是本节点唯一已授权的持有者;为一次失败的重进踢掉一个正在玩的人,拿活性换不来任何一致性;
+- 万一 N2 其实落了,要 SQL 原件的操作(信箱 `VerifyRoleAdmission`、组队等)按「不是最高世代」fail closed,不会错写;
+  下一次成功入场以更新的世代自愈;
+- 栅栏没动,H1 照样写得出交接与释放标记;
+- 补一次 SQL 回读也消歧不了:登记本身就按同一世代幂等重放(最多 3 次),三次都拿不到确定结果说明 data_service 此刻不可达,回读同样拿不到。
+
+### 16.3 栅栏阶段为什么选「退出」
+
+| 做法 | 结论 | 理由 |
+|---|---|---|
+| 撤销时 CAS 没落地就把栅栏恢复成 H1 | 不用 | 撤销脚本只看得到 Redis 现值,分不清 CAS「没发出」与「在路上」;恢复 H1 等于给在途的 CAS 让路,它稍后落地就成了两份持有,正是撤销要防的 |
+| 把旧实体就地「升级」成 N2 的持有者 | 不用 | N2 的栅栏 CAS 没确认(被拒正因为此),Redis 现值是 R(candidate);升级等于不经栅栏宣称持有,违反「先栅栏、后激活」 |
+| 留着等下一次入场自愈(改动前) | 不用 | 僵尸期间交接、释放标记全失败,下线写不出释放凭证;持续多久取决于玩家什么时候重进 |
+| 立即退出旧实体 | 采用 | 资格失效就收尾,不在无资格的状态里继续跑,与交易封存的冻结同一个思路;退出链强制存盘(存盘不看入场资格)、按 A1′ 判释放标记;客户端收到进场失败回选服重登,以全新的世代干净入场 |
+
+### 16.4 做法
+
+1. **水位** `RoleAdmissionState::Role::supersededThrough`(只增不减):世代 ≤ 它的持有已被取代。`RoleAdmissionSystem::Allows` 增加
+   `generation > supersededThrough`,`ConfirmedIdentity` / `ConfirmedIdentityForContext` 随之不认。
+2. **判定** `RetireSupersededHolders(player)`(`role_admission_system.cpp` 匿名命名空间):栅栏阶段的两处拒绝(开始时截止或尝试满 3 次;
+   结果回来后截止、被关闭或被封存)在 `Reject` 之后调用。只在以下都成立时生效:`confirmedIdentity.generation() == identity.generation()`
+   (SQL 确认的正是这次被拒的世代)、没有封存在途、世代高于 `sealedThrough` 与 `supersededThrough`。生效时抬水位到 N2,调
+   `Dependencies::retireSuperseded`(默认 `PlayerLifecycleSystem::RetireSupersededHolder`,单测注入)。交易封存另有冻结与排空路径,这里不插手。
+3. **退出** `PlayerLifecycleSystem::RetireSupersededHolder(player, N2)`:本节点没有实体,或实体的 `PlayerRoleAdmissionComp.generation ≥ N2`
+   (已按这个或更新的世代复用过)时什么都不做;会话还绑着就先推 `kEnterSceneFailed` 再踢,然后
+   `HandleExitGameNode(player, ExitCause::kAdmissionSuperseded)` 走完整退出链。
+4. **在途的更早载入**:`HandlePlayerAsyncLoaded` 遇到 `!Allows` 直接返回,不建实体;`RoleAdmissionSystem::Tick` 经
+   `PlayerLifecycleSystem::DrainInadmissiblePendingEntry`(由原 `DrainSealedPendingEntry` 泛化)在真实载入与 A2′ 应答都结束后清掉待入场条目:
+   封存的只清不补写(冻结的角色不发释放凭证);被取代的按载入放弃收尾 —— 推 `kEnterSceneFailed`、擦预登记映射。
+   *2026-12-07:原来还有一步 `AbandonInheritClear`(M7 补写),随 M7 退役删除 —— A2′ 只读、什么也没删,补写没有前提;
+   理由与不采用"放弃时一律补写"的原因见 cross-zone-scene-travel.md「2026-12-07 A2′ 结果码收口与 M7 退役」。*
+5. **退出原因** `ExitCause::kAdmissionSuperseded`(`admission_superseded`):
+   - **是释放原因**(`exit_release_mark::IsReleaseCause`):A1′ 的标记脚本只消费实体缓存的原 H1。N2 的 CAS 若已落地(同一条有序 Redis
+     连接上先于标记执行)、或撤销已把栅栏轮换成 R,脚本回 -2,一个字节都不写;H1 仍是现值,说明 CAS 没落地、也没有别的持有者接手,
+     而被拒之后本节点不会再为 N2 发 CAS,写释放凭证是对的。玩家重登可能落到任何节点,有凭证才不用等超时。
+   - **合并时不压制**(`ShouldSuppressReleaseMarkOnMerge` 回 false),理由同上。
+   - **与 `kRoleTradeFrozen` 不同**:交易封存是角色要换账号,不能发凭证;被取代只是本节点这一次没激活成,角色还是这个账号的。
+   - **局中也立即退出**:结算要 `ConfirmedIdentity`,被取代之后本来就落不到这个实体上;与局中断线一样走收件箱,下次载入补应用。
+
+### 16.5 一致性、并发与水平扩展
+
+- 取代只由本节点自己的 N2 触发,而且只在 SQL 确认之后:不会因为别的节点的事取代本节点实体;跨节点的取代仍走原有的 owner_epoch、
+  栅栏与释放标记。
+- 全部是本节点主 EventLoop 上的本地状态(原件表、实体、待入场表),单线程,不加共享状态、不加跨实例协调,与副本数无关。
+- 退出复用现有退出链:强制存盘按 `player_exit::IsPersistedPayloadCurrent` 收敛(不依赖快照提交,所以没有 `ConfirmedIdentity` 也退得掉,
+  与交易冻结相同),释放标记复用 A1′。没有新增写路径。
+- 原件回收(别的会话同期加的:`IsSettled` 的原件在 `Tick` 里删除,`CloseRoleAdmissions` 带 identity):回收要求关到当前世代
+  (`closedThrough ≥ identity.generation ≥ supersededThrough`),此时 `Allows` 已由 `closedThrough` 挡住,水位随原件一起丢掉没有影响;
+  再进来按新世代重建,`nextGeneration` 单调不复用。
+
+### 16.6 测试与验证(交 Gemini)
+
+- `cpp/tests/cross_zone_test/role_admission_test.cpp` 新增 4 条(`RoleAdmissionTest`):
+  - `ReadmissionRejectedAfterSqlConfirmRetiresTheOlderHolder`:栅栏阶段截止 → 取代旧持有,新旧世代都不再放行,`ConfirmedIdentity` 为空;
+    实体退出后按 N2 关闭;再进来以更新的世代正常激活;
+  - `ReadmissionRejectedAfterSqlConfirmDrainsTheOlderPendingLoad`:更早的载入在途时不清条目,载入结束后 `Tick` 清掉条目与预登记映射,
+    并按 N2 关闭;
+  - `ReadmissionRejectedBeforeSqlConfirmKeepsTheOlderHolder`:登记阶段三次失败 → 只拒新入场,不取代,旧世代仍放行;
+  - `RetireLeavesEntityHeldAtTheSupersedingGenerationAlone`:实体已按 N2 或更新的世代持有、或玩家不在本节点时不退出。
+- `cpp/tests/cross_zone_test/cross_zone_test.cpp`:`ExitReleaseDecision.WritesForEveryReleaseCause`(原 `WritesForTheThreeReleaseCauses`,
+  加入 `kAdmissionSuperseded`)、`ExitPersistCause.AdmissionSupersededMergeKeepsReleaseMarkEligible`;`kAllExitCauses` 补 `kAdmissionSuperseded`,
+  「不写」列表补 `kRoleTradeFrozen`。
+- 命令:编译 scene 节点与 `cross_zone_test`(含 `role_admission_test.cpp`),先跑
+  `--gtest_filter=RoleAdmissionTest.*:ExitReleaseDecision.*:ExitPersistCause.*:RelocateConfirm*`,再跑全量 `cross_zone_test`。红了保留首错原文交回。
+
+### 16.7 Java 版
+
+TODO(AGENTS §12):核对 Java 版有没有「同节点重进分两段登记、第二段被拒后旧实体资格失效」这一族。Java 归属靠库行 `owner_epoch` 与
+「交出」原语(§9),没有 SQL 两段登记则不适用;有的话照本节补「被取代即退出」。

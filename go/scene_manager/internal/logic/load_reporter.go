@@ -84,6 +84,11 @@ type sceneNodeRegistration struct {
 type nodeEntry struct {
 	reg    sceneNodeRegistration
 	nodeID string
+	// createRevision:这条注册键这一次存在的创建修订号(etcd CreateRevision),键删了再建就换一个。
+	// registeredSince:本副本看到这个键以同一个 createRevision、同一个实例连续在册的最早时刻(registrationSeenSince)。
+	// 两者只供 GO-3 定再入屏障起点(owner_replaced.go 证据 b);零值 = 本副本没有这份证据(单测夹具等)。
+	createRevision  int64
+	registeredSince time.Time
 }
 
 // knownNodes tracks this zone's scene nodes currently registered in etcd, keyed by etcd key.
@@ -387,7 +392,7 @@ func removeNodeFromRedis(svcCtx *svc.ServiceContext, entry nodeEntry) {
 func detachDeadNode(svcCtx *svc.ServiceContext, entry nodeEntry, scenes []string, scenesCaptured bool) error {
 	zoneID := entry.reg.ZoneId
 	if _, err := enqueueDeadNodeReconcile(svcCtx, entry, true, scenes, scenesCaptured); err != nil {
-		return fmt.Errorf("摘负载集失败: %w", err)
+		return fmt.Errorf("remove node from load set: %w", err)
 	}
 	if _, err := svcCtx.Redis.Del(nodeSceneNodeTypeKey(zoneID, entry.nodeID)); err != nil {
 		// 节点已不在负载集,残留的类型镜像不参与选点(getNodesForPurpose 只遍历负载集),
@@ -741,6 +746,8 @@ func fullSync(ctx context.Context, svcCtx *svc.ServiceContext) (int64, error) {
 // 与读 etcd 分开,单测不起 etcd 就能喂快照(node_view_gate_test.go 测闸门与陈旧清扫的组合)。返回 revision 原样。
 func applyNodeSnapshot(ctx context.Context, svcCtx *svc.ServiceContext, kvs []*mvccpb.KeyValue, revision int64) (int64, error) {
 	seenByZone := make(map[uint32]map[string]struct{})
+	// 快照读完之后的此刻:作为「第一次看到」只会晚于快照对应的真实时刻(registeredSince 偏晚是安全方向)。
+	seenAt := time.Now()
 
 	next := make(map[string]nodeEntry, len(kvs))
 	// 快照里每条在册登记的持有者记录,领导者在下面的领导者分支里统一写(node_holder.go)。
@@ -756,6 +763,8 @@ func applyNodeSnapshot(ctx context.Context, svcCtx *svc.ServiceContext, kvs []*m
 			logx.Errorf("[LoadReporter] registration %s under zone %d prefix claims zone %d; ignored", key, svcCtx.Config.ZoneId, entry.reg.ZoneId)
 			continue
 		}
+		entry.createRevision = kv.CreateRevision
+		entry.registeredSince = registrationSeenSince(key, entry, seenAt)
 		next[key] = entry
 		holders = append(holders, nodeHolderRecord{
 			ZoneID: entry.reg.ZoneId, NodeID: entry.nodeID, NodeUUID: entry.reg.NodeUuid, ModRevision: kv.ModRevision,
@@ -1070,6 +1079,8 @@ func handleWatchEvent(ctx context.Context, svcCtx *svc.ServiceContext, ev *clien
 			return
 		}
 
+		entry.createRevision = ev.Kv.CreateRevision
+		entry.registeredSince = registrationSeenSince(key, entry, time.Now())
 		knownNodesMu.Lock()
 		prev, existed := knownNodes[key]
 		knownNodes[key] = entry

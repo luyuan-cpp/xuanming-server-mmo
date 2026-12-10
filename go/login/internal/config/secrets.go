@@ -202,7 +202,7 @@ func (c SecretConf) resolve(name string, lookup func(string) (string, bool)) (*S
 	if env := strings.TrimSpace(c.Env); env != "" {
 		v, ok := lookup(env)
 		if !ok || strings.TrimSpace(v) == "" {
-			return nil, nil, fmt.Errorf("密钥 %s 指定了 Env=%q,但该环境变量缺失或为空", name, env)
+			return nil, nil, fmt.Errorf("secret %s sets Env=%q, but that environment variable is missing or empty", name, env)
 		}
 		set.primary = []byte(v)
 		if c.Value != "" {
@@ -220,7 +220,7 @@ func (c SecretConf) resolve(name string, lookup func(string) (string, bool)) (*S
 		}
 		v, ok := lookup(env)
 		if !ok || strings.TrimSpace(v) == "" {
-			return nil, nil, fmt.Errorf("密钥 %s 的 AdditionalEnv 列出了 %q,但该环境变量缺失或为空", name, env)
+			return nil, nil, fmt.Errorf("secret %s lists %q in AdditionalEnv, but that environment variable is missing or empty", name, env)
 		}
 		set.additional = append(set.additional, []byte(v))
 	}
@@ -232,7 +232,7 @@ func (c SecretConf) resolve(name string, lookup func(string) (string, bool)) (*S
 	}
 
 	if len(set.primary) == 0 && len(set.additional) > 0 {
-		return nil, nil, fmt.Errorf("密钥 %s 只配了 Additional 没配主密钥:轮换期也必须始终有一条主密钥用于签名", name)
+		return nil, nil, fmt.Errorf("secret %s has Additional keys but no primary key: a primary key for signing must exist at all times, including during rotation", name)
 	}
 	return set, warnings, nil
 }

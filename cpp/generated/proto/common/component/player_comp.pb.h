@@ -59,8 +59,6 @@ struct TableStruct_proto_2fcommon_2fcomponent_2fplayer_5fcomp_2eproto {
 extern "C" {
 extern const ::google::protobuf::internal::DescriptorTable descriptor_table_proto_2fcommon_2fcomponent_2fplayer_5fcomp_2eproto;
 }  // extern "C"
-enum CosmeticGiftRefundReason : int;
-extern const uint32_t CosmeticGiftRefundReason_internal_data_[];
 enum eSpectateChatPreference : int;
 extern const uint32_t eSpectateChatPreference_internal_data_[];
 class Account;
@@ -78,14 +76,6 @@ extern CosmeticGiftPendingDeliveryGlobalsTypeInternal CosmeticGiftPendingDeliver
 extern const ::google::protobuf::internal::ClassDataFull CosmeticGiftPendingDelivery_class_data_;
 #else
 extern const CosmeticGiftPendingDeliveryGlobalsTypeInternal CosmeticGiftPendingDelivery_globals_;
-#endif  // PROTOBUF_MESSAGE_GLOBALS
-class CosmeticGiftPendingRefund;
-struct CosmeticGiftPendingRefundGlobalsTypeInternal;
-#ifndef PROTOBUF_MESSAGE_GLOBALS
-extern CosmeticGiftPendingRefundGlobalsTypeInternal CosmeticGiftPendingRefund_globals_;
-extern const ::google::protobuf::internal::ClassDataFull CosmeticGiftPendingRefund_class_data_;
-#else
-extern const CosmeticGiftPendingRefundGlobalsTypeInternal CosmeticGiftPendingRefund_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 class CoverLogin;
 struct CoverLoginGlobalsTypeInternal;
@@ -178,9 +168,6 @@ extern const UnregisterPlayerGlobalsTypeInternal UnregisterPlayer_globals_;
 namespace google {
 namespace protobuf {
 template <>
-internal::EnumTraitsT<::CosmeticGiftRefundReason_internal_data_>
-    internal::EnumTraitsImpl::value<::CosmeticGiftRefundReason>;
-template <>
 internal::EnumTraitsT<::eSpectateChatPreference_internal_data_>
     internal::EnumTraitsImpl::value<::eSpectateChatPreference>;
 }  // namespace protobuf
@@ -225,47 +212,6 @@ template <>
 [[nodiscard]] inline bool eSpectateChatPreference_Parse(
     ::absl::string_view name, eSpectateChatPreference* PROTOBUF_NONNULL value) {
   return ::google::protobuf::internal::ParseNamedEnum<eSpectateChatPreference>(eSpectateChatPreference_descriptor(), name,
-                                           value);
-}
-enum CosmeticGiftRefundReason : int {
-  COSMETIC_GIFT_REFUND_REASON_UNSPECIFIED = 0,
-  COSMETIC_GIFT_REFUND_REASON_RECIPIENT_ALREADY_OWNED = 1,
-  COSMETIC_GIFT_REFUND_REASON_RECIPIENT_GRANT_REJECTED = 2,
-  CosmeticGiftRefundReason_INT_MIN_SENTINEL_DO_NOT_USE_ =
-      ::std::numeric_limits<::int32_t>::min(),
-  CosmeticGiftRefundReason_INT_MAX_SENTINEL_DO_NOT_USE_ =
-      ::std::numeric_limits<::int32_t>::max(),
-};
-
-extern const uint32_t CosmeticGiftRefundReason_internal_data_[];
-inline constexpr CosmeticGiftRefundReason CosmeticGiftRefundReason_MIN =
-    static_cast<CosmeticGiftRefundReason>(0);
-inline constexpr CosmeticGiftRefundReason CosmeticGiftRefundReason_MAX =
-    static_cast<CosmeticGiftRefundReason>(2);
-[[nodiscard]] inline bool CosmeticGiftRefundReason_IsValid(int value) {
-  return 0 <= value && value <= 2;
-}
-inline constexpr int CosmeticGiftRefundReason_ARRAYSIZE = 2 + 1;
-[[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
-CosmeticGiftRefundReason_descriptor();
-[[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(CosmeticGiftRefundReason) {
-  return CosmeticGiftRefundReason_descriptor();
-}
-template <typename T>
-[[nodiscard]] const ::std::string& CosmeticGiftRefundReason_Name(T value) {
-  static_assert(::std::is_same<T, CosmeticGiftRefundReason>::value ||
-                    ::std::is_integral<T>::value,
-                "Incorrect type passed to CosmeticGiftRefundReason_Name().");
-  return CosmeticGiftRefundReason_Name(static_cast<CosmeticGiftRefundReason>(value));
-}
-template <>
-[[nodiscard]] inline const ::std::string& CosmeticGiftRefundReason_Name(CosmeticGiftRefundReason value) {
-  return ::google::protobuf::internal::NameOfDenseEnum<CosmeticGiftRefundReason_descriptor, 0, 2>(
-      static_cast<int>(value));
-}
-[[nodiscard]] inline bool CosmeticGiftRefundReason_Parse(
-    ::absl::string_view name, CosmeticGiftRefundReason* PROTOBUF_NONNULL value) {
-  return ::google::protobuf::internal::ParseNamedEnum<CosmeticGiftRefundReason>(CosmeticGiftRefundReason_descriptor(), name,
                                            value);
 }
 using ::google::protobuf::internal::generated_enum::AbslParseFlag;
@@ -1055,7 +1001,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerStressTestProbe final : publi
   [[nodiscard]] static const PlayerStressTestProbe& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<PlayerStressTestProbe>(&PlayerStressTestProbe_globals_);
   }
-  static constexpr int kIndexInFileMessages = 13;
+  static constexpr int kIndexInFileMessages = 12;
   friend void swap(PlayerStressTestProbe& a, PlayerStressTestProbe& b) { a.Swap(&b); }
   inline void Swap(PlayerStressTestProbe* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -1995,255 +1941,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CoverLogin final : public ::google:
 };
 // -------------------------------------------------------------------
 
-class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CosmeticGiftPendingRefund final : public ::google::protobuf::Message
-/* @@protoc_insertion_point(class_definition:CosmeticGiftPendingRefund) */ {
- public:
-  inline CosmeticGiftPendingRefund() : CosmeticGiftPendingRefund(nullptr) {}
-  ~CosmeticGiftPendingRefund() PROTOBUF_FINAL;
-
-#if defined(PROTOBUF_CUSTOM_VTABLE)
-  void operator delete(CosmeticGiftPendingRefund* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
-    SharedDtor(*msg);
-    ::google::protobuf::internal::SizedDelete(msg, sizeof(CosmeticGiftPendingRefund));
-  }
-#endif
-
-  template <typename = void>
-  explicit constexpr CosmeticGiftPendingRefund(::google::protobuf::internal::ConstantInitialized,
-                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
-                               class_data);
-
-  inline CosmeticGiftPendingRefund(const CosmeticGiftPendingRefund& from) : CosmeticGiftPendingRefund(nullptr, from) {}
-  inline CosmeticGiftPendingRefund(CosmeticGiftPendingRefund&& from) noexcept : CosmeticGiftPendingRefund(nullptr, ::std::move(from)) {}
-  inline CosmeticGiftPendingRefund& operator=(const CosmeticGiftPendingRefund& from) {
-    CopyFrom(from);
-    return *this;
-  }
-  inline CosmeticGiftPendingRefund& operator=(CosmeticGiftPendingRefund&& from) noexcept {
-    if (this == &from) return *this;
-    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
-      InternalSwap(&from);
-    } else {
-      CopyFrom(from);
-    }
-    return *this;
-  }
-
-  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
-      ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
-  }
-  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
-  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
-  }
-
-  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
-    return GetDescriptor();
-  }
-  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
-  GetDescriptor() {
-    return default_instance().GetMetadata().descriptor;
-  }
-  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
-    return default_instance().GetMetadata().reflection;
-  }
-  [[nodiscard]] static const CosmeticGiftPendingRefund& default_instance() {
-    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<CosmeticGiftPendingRefund>(&CosmeticGiftPendingRefund_globals_);
-  }
-  static constexpr int kIndexInFileMessages = 12;
-  friend void swap(CosmeticGiftPendingRefund& a, CosmeticGiftPendingRefund& b) { a.Swap(&b); }
-  inline void Swap(CosmeticGiftPendingRefund* PROTOBUF_NONNULL other) {
-    if (other == this) return;
-    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
-      InternalSwap(other);
-    } else {
-      ::google::protobuf::internal::GenericSwap(this, other);
-    }
-  }
-  void UnsafeArenaSwap(CosmeticGiftPendingRefund* PROTOBUF_NONNULL other) {
-    if (other == this) return;
-    ABSL_DCHECK(GetArena() == other->GetArena());
-    InternalSwap(other);
-  }
-
-  // implements Message ----------------------------------------------
-
-  [[nodiscard]] CosmeticGiftPendingRefund* PROTOBUF_NONNULL
-  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
-    return ::google::protobuf::Message::DefaultConstruct<CosmeticGiftPendingRefund>(arena);
-  }
-  using ::google::protobuf::Message::CopyFrom;
-  void CopyFrom(const CosmeticGiftPendingRefund& from);
-  using ::google::protobuf::Message::MergeFrom;
-  void MergeFrom(const CosmeticGiftPendingRefund& from) { CosmeticGiftPendingRefund::MergeImpl(*this, from); }
-
-  private:
-  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
-                        const ::google::protobuf::MessageLite& from_msg);
-
-  public:
-  [[nodiscard]] bool IsInitialized() const {
-    return true;
-  }
-  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
-  #if defined(PROTOBUF_CUSTOM_VTABLE)
-  private:
-  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
-  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
-
-  public:
-  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
-  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
-    return _InternalSerialize(*this, target, stream);
-  }
-  #else   // PROTOBUF_CUSTOM_VTABLE
-  [[nodiscard]] ::size_t ByteSizeLong() const final;
-  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
-      ::uint8_t* PROTOBUF_NONNULL target,
-      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
-  #endif  // PROTOBUF_CUSTOM_VTABLE
-  [[nodiscard]] int GetCachedSize() const {
-    return _impl_._cached_size_.Get();
-  }
-
-  private:
-  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
-  static void SharedDtor(MessageLite& self);
-  void InternalSwap(CosmeticGiftPendingRefund* PROTOBUF_NONNULL other);
- private:
-  template <typename T>
-  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
-  static ::absl::string_view FullMessageName() { return "CosmeticGiftPendingRefund"; }
-
-  explicit CosmeticGiftPendingRefund(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
-  CosmeticGiftPendingRefund(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const CosmeticGiftPendingRefund& from);
-  CosmeticGiftPendingRefund(
-      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, CosmeticGiftPendingRefund&& from) noexcept
-      : CosmeticGiftPendingRefund(arena) {
-    *this = ::std::move(from);
-  }
-  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
-  static void* PROTOBUF_NONNULL PlacementNew_(
-      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
-      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
-  static constexpr auto InternalNewImpl_();
-
- public:
-  static constexpr auto InternalGenerateClassData_(
-      const MessageLite& prototype,
-      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
-
-  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
-  // nested types ----------------------------------------------------
-
-  // accessors -------------------------------------------------------
-  enum : int {
-    kGiftOrderIdFieldNumber = 1,
-    kSenderPlayerIdFieldNumber = 2,
-    kRefundDiamondFieldNumber = 3,
-    kIssuedAtMsFieldNumber = 4,
-    kReasonFieldNumber = 5,
-  };
-  // uint64 gift_order_id = 1;
-  void clear_gift_order_id() ;
-  [[nodiscard]] ::uint64_t gift_order_id() const;
-  void set_gift_order_id(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_gift_order_id() const;
-  void _internal_set_gift_order_id(::uint64_t value);
-
-  public:
-  // uint64 sender_player_id = 2;
-  void clear_sender_player_id() ;
-  [[nodiscard]] ::uint64_t sender_player_id() const;
-  void set_sender_player_id(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_sender_player_id() const;
-  void _internal_set_sender_player_id(::uint64_t value);
-
-  public:
-  // uint64 refund_diamond = 3;
-  void clear_refund_diamond() ;
-  [[nodiscard]] ::uint64_t refund_diamond() const;
-  void set_refund_diamond(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_refund_diamond() const;
-  void _internal_set_refund_diamond(::uint64_t value);
-
-  public:
-  // uint64 issued_at_ms = 4;
-  void clear_issued_at_ms() ;
-  [[nodiscard]] ::uint64_t issued_at_ms() const;
-  void set_issued_at_ms(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_issued_at_ms() const;
-  void _internal_set_issued_at_ms(::uint64_t value);
-
-  public:
-  // .CosmeticGiftRefundReason reason = 5;
-  void clear_reason() ;
-  [[nodiscard]] ::CosmeticGiftRefundReason reason() const;
-  void set_reason(::CosmeticGiftRefundReason value);
-
-  private:
-  ::CosmeticGiftRefundReason _internal_reason() const;
-  void _internal_set_reason(::CosmeticGiftRefundReason value);
-
-  public:
-  // @@protoc_insertion_point(class_scope:CosmeticGiftPendingRefund)
- private:
-  class _Internal;
-  using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 5,
-                          0, 0,
-                          2>;
-  static constexpr ParseTableT_ InternalGenerateParseTable_(
-      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
-  friend class ::google::protobuf::internal::TcParser;
-  #ifndef PROTOBUF_MESSAGE_GLOBALS
-  static const ParseTableT_ _table_;
-  #endif
-
-  friend class ::google::protobuf::MessageLite;
-  friend class ::google::protobuf::Arena;
-  friend ::google::protobuf::internal::PrivateAccess;
-  template <typename T>
-  friend class ::google::protobuf::Arena::InternalHelper;
-  using InternalArenaConstructable_ = void;
-  using DestructorSkippable_ = void;
-  struct Impl_ {
-    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
-                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
-    inline explicit Impl_(
-        ::google::protobuf::internal::InternalVisibility visibility,
-        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
-    inline explicit Impl_(
-        ::google::protobuf::internal::InternalVisibility visibility,
-        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-        const CosmeticGiftPendingRefund& from_msg);
-    ::google::protobuf::internal::HasBits<1> _has_bits_;
-    ::google::protobuf::internal::CachedSize _cached_size_;
-    ::uint64_t gift_order_id_;
-    ::uint64_t sender_player_id_;
-    ::uint64_t refund_diamond_;
-    ::uint64_t issued_at_ms_;
-    int reason_;
-    PROTOBUF_TSAN_DECLARE_MEMBER
-  };
-  union { Impl_ _impl_; };
-  friend struct ::TableStruct_proto_2fcommon_2fcomponent_2fplayer_5fcomp_2eproto;
-};
-// -------------------------------------------------------------------
-
 class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CosmeticGiftPendingDelivery final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:CosmeticGiftPendingDelivery) */ {
  public:
@@ -2894,7 +2591,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerProfileComp final : public ::
   // accessors -------------------------------------------------------
   enum : int {
     kCosmeticGiftPendingDeliveriesFieldNumber = 24,
-    kCosmeticGiftPendingRefundsFieldNumber = 25,
     kNameFieldNumber = 1,
     kAppearanceIdFieldNumber = 2,
     kAppearanceTrialUsedBitsFieldNumber = 7,
@@ -2916,6 +2612,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerProfileComp final : public ::
     kCelebrationWeekStartMsFieldNumber = 20,
     kCosmeticGiftWeekStartMsFieldNumber = 22,
     kCosmeticGiftSentCountFieldNumber = 23,
+    kCelebrationCheerReceivedFieldNumber = 27,
+    kCelebrationFortunePointsFieldNumber = 26,
     kEquippedSkillVfxFieldNumber = 14,
     kEquippedShowcaseCosmeticsFieldNumber = 19,
   };
@@ -2938,27 +2636,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerProfileComp final : public ::
   private:
   const ::google::protobuf::RepeatedPtrField<::CosmeticGiftPendingDelivery>& _internal_cosmetic_gift_pending_deliveries() const;
   ::google::protobuf::RepeatedPtrField<::CosmeticGiftPendingDelivery>* PROTOBUF_NONNULL _internal_mutable_cosmetic_gift_pending_deliveries();
-
-  public:
-  // repeated .CosmeticGiftPendingRefund cosmetic_gift_pending_refunds = 25;
-  [[nodiscard]] int cosmetic_gift_pending_refunds_size()
-      const;
-  private:
-  int _internal_cosmetic_gift_pending_refunds_size() const;
-
-  public:
-  void clear_cosmetic_gift_pending_refunds() ;
-  [[nodiscard]] const ::CosmeticGiftPendingRefund& cosmetic_gift_pending_refunds(int index) const;
-  [[nodiscard]] ::CosmeticGiftPendingRefund* PROTOBUF_NONNULL mutable_cosmetic_gift_pending_refunds(int index);
-  ::CosmeticGiftPendingRefund* PROTOBUF_NONNULL add_cosmetic_gift_pending_refunds();
-  [[nodiscard]] const ::google::protobuf::RepeatedPtrField<::CosmeticGiftPendingRefund>&
-  cosmetic_gift_pending_refunds() const;
-  [[nodiscard]] ::google::protobuf::RepeatedPtrField<::CosmeticGiftPendingRefund>* PROTOBUF_NONNULL
-  mutable_cosmetic_gift_pending_refunds();
-
-  private:
-  const ::google::protobuf::RepeatedPtrField<::CosmeticGiftPendingRefund>& _internal_cosmetic_gift_pending_refunds() const;
-  ::google::protobuf::RepeatedPtrField<::CosmeticGiftPendingRefund>* PROTOBUF_NONNULL _internal_mutable_cosmetic_gift_pending_refunds();
 
   public:
   // string name = 1;
@@ -3217,6 +2894,26 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerProfileComp final : public ::
   void _internal_set_cosmetic_gift_sent_count(::uint32_t value);
 
   public:
+  // uint32 celebration_cheer_received = 27;
+  void clear_celebration_cheer_received() ;
+  [[nodiscard]] ::uint32_t celebration_cheer_received() const;
+  void set_celebration_cheer_received(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_celebration_cheer_received() const;
+  void _internal_set_celebration_cheer_received(::uint32_t value);
+
+  public:
+  // uint64 celebration_fortune_points = 26;
+  void clear_celebration_fortune_points() ;
+  [[nodiscard]] ::uint64_t celebration_fortune_points() const;
+  void set_celebration_fortune_points(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_celebration_fortune_points() const;
+  void _internal_set_celebration_fortune_points(::uint64_t value);
+
+  public:
   // map<uint32, uint32> equipped_skill_vfx = 14;
   [[nodiscard]] int equipped_skill_vfx_size()
       const;
@@ -3253,8 +2950,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerProfileComp final : public ::
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 25,
-                          5, 86,
+      ::google::protobuf::internal::TcParseTable<5, 26,
+                          4, 86,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -3283,7 +2980,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerProfileComp final : public ::
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::RepeatedPtrField< ::CosmeticGiftPendingDelivery > cosmetic_gift_pending_deliveries_;
-    ::google::protobuf::RepeatedPtrField< ::CosmeticGiftPendingRefund > cosmetic_gift_pending_refunds_;
     ::google::protobuf::internal::ArenaStringPtr name_;
     ::google::protobuf::internal::ArenaStringPtr appearance_id_;
     ::google::protobuf::internal::ArenaStringPtr appearance_trial_used_bits_;
@@ -3305,6 +3001,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerProfileComp final : public ::
     ::uint64_t celebration_week_start_ms_;
     ::uint64_t cosmetic_gift_week_start_ms_;
     ::uint32_t cosmetic_gift_sent_count_;
+    ::uint32_t celebration_cheer_received_;
+    ::uint64_t celebration_fortune_points_;
     ::google::protobuf::internal::MapField<PlayerProfileComp_EquippedSkillVfxEntry_DoNotUse, ::uint32_t, ::uint32_t> equipped_skill_vfx_;
     ::google::protobuf::internal::MapField<PlayerProfileComp_EquippedShowcaseCosmeticsEntry_DoNotUse, ::uint32_t, ::uint32_t> equipped_showcase_cosmetics_;
     PROTOBUF_TSAN_DECLARE_MEMBER
@@ -3741,7 +3439,7 @@ inline void PlayerUint32Comp::_internal_set_class_(::uint32_t value) {
 inline void PlayerProfileComp::clear_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline const ::std::string& PlayerProfileComp::name() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -3751,13 +3449,13 @@ inline const ::std::string& PlayerProfileComp::name() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void PlayerProfileComp::set_name(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:PlayerProfileComp.name)
 }
 inline ::std::string* PROTOBUF_NONNULL PlayerProfileComp::mutable_name()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   ::std::string* _s = _internal_mutable_name();
   // @@protoc_insertion_point(field_mutable:PlayerProfileComp.name)
   return _s;
@@ -3777,10 +3475,10 @@ inline ::std::string* PROTOBUF_NONNULL PlayerProfileComp::_internal_mutable_name
 inline ::std::string* PROTOBUF_NULLABLE PlayerProfileComp::release_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PlayerProfileComp.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   auto* released = _impl_.name_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.name_.Set("", GetArena());
@@ -3790,9 +3488,9 @@ inline ::std::string* PROTOBUF_NULLABLE PlayerProfileComp::release_name() {
 inline void PlayerProfileComp::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   }
   _impl_.name_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
@@ -3805,7 +3503,7 @@ inline void PlayerProfileComp::set_allocated_name(::std::string* PROTOBUF_NULLAB
 inline void PlayerProfileComp::clear_appearance_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.appearance_id_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline const ::std::string& PlayerProfileComp::appearance_id() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -3815,13 +3513,13 @@ inline const ::std::string& PlayerProfileComp::appearance_id() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void PlayerProfileComp::set_appearance_id(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   _impl_.appearance_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:PlayerProfileComp.appearance_id)
 }
 inline ::std::string* PROTOBUF_NONNULL PlayerProfileComp::mutable_appearance_id()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   ::std::string* _s = _internal_mutable_appearance_id();
   // @@protoc_insertion_point(field_mutable:PlayerProfileComp.appearance_id)
   return _s;
@@ -3841,10 +3539,10 @@ inline ::std::string* PROTOBUF_NONNULL PlayerProfileComp::_internal_mutable_appe
 inline ::std::string* PROTOBUF_NULLABLE PlayerProfileComp::release_appearance_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PlayerProfileComp.appearance_id)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   auto* released = _impl_.appearance_id_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.appearance_id_.Set("", GetArena());
@@ -3854,9 +3552,9 @@ inline ::std::string* PROTOBUF_NULLABLE PlayerProfileComp::release_appearance_id
 inline void PlayerProfileComp::set_allocated_appearance_id(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   }
   _impl_.appearance_id_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.appearance_id_.IsDefault()) {
@@ -3869,7 +3567,7 @@ inline void PlayerProfileComp::set_allocated_appearance_id(::std::string* PROTOB
 inline void PlayerProfileComp::clear_gender() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.gender_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline ::uint32_t PlayerProfileComp::gender() const {
   // @@protoc_insertion_point(field_get:PlayerProfileComp.gender)
@@ -3877,7 +3575,7 @@ inline ::uint32_t PlayerProfileComp::gender() const {
 }
 inline void PlayerProfileComp::set_gender(::uint32_t value) {
   _internal_set_gender(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:PlayerProfileComp.gender)
 }
 inline ::uint32_t PlayerProfileComp::_internal_gender() const {
@@ -3893,7 +3591,7 @@ inline void PlayerProfileComp::_internal_set_gender(::uint32_t value) {
 inline void PlayerProfileComp::clear_rename_seq() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rename_seq_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint64_t PlayerProfileComp::rename_seq() const {
   // @@protoc_insertion_point(field_get:PlayerProfileComp.rename_seq)
@@ -3901,7 +3599,7 @@ inline ::uint64_t PlayerProfileComp::rename_seq() const {
 }
 inline void PlayerProfileComp::set_rename_seq(::uint64_t value) {
   _internal_set_rename_seq(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:PlayerProfileComp.rename_seq)
 }
 inline ::uint64_t PlayerProfileComp::_internal_rename_seq() const {
@@ -3917,7 +3615,7 @@ inline void PlayerProfileComp::_internal_set_rename_seq(::uint64_t value) {
 inline void PlayerProfileComp::clear_renamed_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.renamed_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint64_t PlayerProfileComp::renamed_ms() const {
   // @@protoc_insertion_point(field_get:PlayerProfileComp.renamed_ms)
@@ -3925,7 +3623,7 @@ inline ::uint64_t PlayerProfileComp::renamed_ms() const {
 }
 inline void PlayerProfileComp::set_renamed_ms(::uint64_t value) {
   _internal_set_renamed_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:PlayerProfileComp.renamed_ms)
 }
 inline ::uint64_t PlayerProfileComp::_internal_renamed_ms() const {
@@ -3939,14 +3637,14 @@ inline void PlayerProfileComp::_internal_set_renamed_ms(::uint64_t value) {
 
 // .PlayerRenameOp rename_op = 6;
 inline bool PlayerProfileComp::has_rename_op() const {
-  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000400U);
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000200U);
   PROTOBUF_ASSUME(!value || _impl_.rename_op_ != nullptr);
   return value;
 }
 inline void PlayerProfileComp::clear_rename_op() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (_impl_.rename_op_ != nullptr) _impl_.rename_op_->Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline const ::PlayerRenameOp& PlayerProfileComp::_internal_rename_op() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -3965,16 +3663,16 @@ inline void PlayerProfileComp::unsafe_arena_set_allocated_rename_op(
   }
   _impl_.rename_op_ = reinterpret_cast<::PlayerRenameOp*>(value);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
   }
   // @@protoc_insertion_point(field_unsafe_arena_set_allocated:PlayerProfileComp.rename_op)
 }
 inline ::PlayerRenameOp* PROTOBUF_NULLABLE PlayerProfileComp::release_rename_op() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
   ::PlayerRenameOp* released = _impl_.rename_op_;
   _impl_.rename_op_ = nullptr;
   if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
@@ -3994,7 +3692,7 @@ inline ::PlayerRenameOp* PROTOBUF_NULLABLE PlayerProfileComp::unsafe_arena_relea
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PlayerProfileComp.rename_op)
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
   ::PlayerRenameOp* temp = _impl_.rename_op_;
   _impl_.rename_op_ = nullptr;
   return temp;
@@ -4009,7 +3707,7 @@ inline ::PlayerRenameOp* PROTOBUF_NONNULL PlayerProfileComp::_internal_mutable_r
 }
 inline ::PlayerRenameOp* PROTOBUF_NONNULL PlayerProfileComp::mutable_rename_op()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   ::PlayerRenameOp* _msg = _internal_mutable_rename_op();
   // @@protoc_insertion_point(field_mutable:PlayerProfileComp.rename_op)
   return _msg;
@@ -4026,9 +3724,9 @@ inline void PlayerProfileComp::set_allocated_rename_op(::PlayerRenameOp* PROTOBU
     if (message_arena != submessage_arena) {
       value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
     }
-    SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
   }
 
   _impl_.rename_op_ = reinterpret_cast<::PlayerRenameOp*>(value);
@@ -4039,7 +3737,7 @@ inline void PlayerProfileComp::set_allocated_rename_op(::PlayerRenameOp* PROTOBU
 inline void PlayerProfileComp::clear_appearance_trial_used_bits() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.appearance_trial_used_bits_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline const ::std::string& PlayerProfileComp::appearance_trial_used_bits() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -4049,13 +3747,13 @@ inline const ::std::string& PlayerProfileComp::appearance_trial_used_bits() cons
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void PlayerProfileComp::set_appearance_trial_used_bits(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   _impl_.appearance_trial_used_bits_.SetBytes(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:PlayerProfileComp.appearance_trial_used_bits)
 }
 inline ::std::string* PROTOBUF_NONNULL PlayerProfileComp::mutable_appearance_trial_used_bits()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   ::std::string* _s = _internal_mutable_appearance_trial_used_bits();
   // @@protoc_insertion_point(field_mutable:PlayerProfileComp.appearance_trial_used_bits)
   return _s;
@@ -4075,10 +3773,10 @@ inline ::std::string* PROTOBUF_NONNULL PlayerProfileComp::_internal_mutable_appe
 inline ::std::string* PROTOBUF_NULLABLE PlayerProfileComp::release_appearance_trial_used_bits() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PlayerProfileComp.appearance_trial_used_bits)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   auto* released = _impl_.appearance_trial_used_bits_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.appearance_trial_used_bits_.Set("", GetArena());
@@ -4088,9 +3786,9 @@ inline ::std::string* PROTOBUF_NULLABLE PlayerProfileComp::release_appearance_tr
 inline void PlayerProfileComp::set_allocated_appearance_trial_used_bits(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   }
   _impl_.appearance_trial_used_bits_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.appearance_trial_used_bits_.IsDefault()) {
@@ -4103,7 +3801,7 @@ inline void PlayerProfileComp::set_allocated_appearance_trial_used_bits(::std::s
 inline void PlayerProfileComp::clear_trial_appearance_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.trial_appearance_id_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline const ::std::string& PlayerProfileComp::trial_appearance_id() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -4113,13 +3811,13 @@ inline const ::std::string& PlayerProfileComp::trial_appearance_id() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void PlayerProfileComp::set_trial_appearance_id(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   _impl_.trial_appearance_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:PlayerProfileComp.trial_appearance_id)
 }
 inline ::std::string* PROTOBUF_NONNULL PlayerProfileComp::mutable_trial_appearance_id()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   ::std::string* _s = _internal_mutable_trial_appearance_id();
   // @@protoc_insertion_point(field_mutable:PlayerProfileComp.trial_appearance_id)
   return _s;
@@ -4139,10 +3837,10 @@ inline ::std::string* PROTOBUF_NONNULL PlayerProfileComp::_internal_mutable_tria
 inline ::std::string* PROTOBUF_NULLABLE PlayerProfileComp::release_trial_appearance_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PlayerProfileComp.trial_appearance_id)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000020U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
   auto* released = _impl_.trial_appearance_id_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.trial_appearance_id_.Set("", GetArena());
@@ -4152,9 +3850,9 @@ inline ::std::string* PROTOBUF_NULLABLE PlayerProfileComp::release_trial_appeara
 inline void PlayerProfileComp::set_allocated_trial_appearance_id(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
   }
   _impl_.trial_appearance_id_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.trial_appearance_id_.IsDefault()) {
@@ -4167,7 +3865,7 @@ inline void PlayerProfileComp::set_allocated_trial_appearance_id(::std::string* 
 inline void PlayerProfileComp::clear_trial_expires_at() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.trial_expires_at_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint64_t PlayerProfileComp::trial_expires_at() const {
   // @@protoc_insertion_point(field_get:PlayerProfileComp.trial_expires_at)
@@ -4175,7 +3873,7 @@ inline ::uint64_t PlayerProfileComp::trial_expires_at() const {
 }
 inline void PlayerProfileComp::set_trial_expires_at(::uint64_t value) {
   _internal_set_trial_expires_at(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:PlayerProfileComp.trial_expires_at)
 }
 inline ::uint64_t PlayerProfileComp::_internal_trial_expires_at() const {
@@ -4191,7 +3889,7 @@ inline void PlayerProfileComp::_internal_set_trial_expires_at(::uint64_t value) 
 inline void PlayerProfileComp::clear_appearance_switch_seq() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.appearance_switch_seq_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
 }
 inline ::uint64_t PlayerProfileComp::appearance_switch_seq() const {
   // @@protoc_insertion_point(field_get:PlayerProfileComp.appearance_switch_seq)
@@ -4199,7 +3897,7 @@ inline ::uint64_t PlayerProfileComp::appearance_switch_seq() const {
 }
 inline void PlayerProfileComp::set_appearance_switch_seq(::uint64_t value) {
   _internal_set_appearance_switch_seq(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
   // @@protoc_insertion_point(field_set:PlayerProfileComp.appearance_switch_seq)
 }
 inline ::uint64_t PlayerProfileComp::_internal_appearance_switch_seq() const {
@@ -4215,7 +3913,7 @@ inline void PlayerProfileComp::_internal_set_appearance_switch_seq(::uint64_t va
 inline void PlayerProfileComp::clear_appearance_owned_bits() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.appearance_owned_bits_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline const ::std::string& PlayerProfileComp::appearance_owned_bits() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -4225,13 +3923,13 @@ inline const ::std::string& PlayerProfileComp::appearance_owned_bits() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void PlayerProfileComp::set_appearance_owned_bits(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   _impl_.appearance_owned_bits_.SetBytes(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:PlayerProfileComp.appearance_owned_bits)
 }
 inline ::std::string* PROTOBUF_NONNULL PlayerProfileComp::mutable_appearance_owned_bits()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   ::std::string* _s = _internal_mutable_appearance_owned_bits();
   // @@protoc_insertion_point(field_mutable:PlayerProfileComp.appearance_owned_bits)
   return _s;
@@ -4251,10 +3949,10 @@ inline ::std::string* PROTOBUF_NONNULL PlayerProfileComp::_internal_mutable_appe
 inline ::std::string* PROTOBUF_NULLABLE PlayerProfileComp::release_appearance_owned_bits() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PlayerProfileComp.appearance_owned_bits)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000040U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000020U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
   auto* released = _impl_.appearance_owned_bits_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.appearance_owned_bits_.Set("", GetArena());
@@ -4264,9 +3962,9 @@ inline ::std::string* PROTOBUF_NULLABLE PlayerProfileComp::release_appearance_ow
 inline void PlayerProfileComp::set_allocated_appearance_owned_bits(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
   }
   _impl_.appearance_owned_bits_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.appearance_owned_bits_.IsDefault()) {
@@ -4279,7 +3977,7 @@ inline void PlayerProfileComp::set_allocated_appearance_owned_bits(::std::string
 inline void PlayerProfileComp::clear_pet_cosmetic_owned_bits() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pet_cosmetic_owned_bits_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline const ::std::string& PlayerProfileComp::pet_cosmetic_owned_bits() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -4289,13 +3987,13 @@ inline const ::std::string& PlayerProfileComp::pet_cosmetic_owned_bits() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void PlayerProfileComp::set_pet_cosmetic_owned_bits(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   _impl_.pet_cosmetic_owned_bits_.SetBytes(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:PlayerProfileComp.pet_cosmetic_owned_bits)
 }
 inline ::std::string* PROTOBUF_NONNULL PlayerProfileComp::mutable_pet_cosmetic_owned_bits()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   ::std::string* _s = _internal_mutable_pet_cosmetic_owned_bits();
   // @@protoc_insertion_point(field_mutable:PlayerProfileComp.pet_cosmetic_owned_bits)
   return _s;
@@ -4315,10 +4013,10 @@ inline ::std::string* PROTOBUF_NONNULL PlayerProfileComp::_internal_mutable_pet_
 inline ::std::string* PROTOBUF_NULLABLE PlayerProfileComp::release_pet_cosmetic_owned_bits() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PlayerProfileComp.pet_cosmetic_owned_bits)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000080U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000040U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
   auto* released = _impl_.pet_cosmetic_owned_bits_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.pet_cosmetic_owned_bits_.Set("", GetArena());
@@ -4328,9 +4026,9 @@ inline ::std::string* PROTOBUF_NULLABLE PlayerProfileComp::release_pet_cosmetic_
 inline void PlayerProfileComp::set_allocated_pet_cosmetic_owned_bits(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
   }
   _impl_.pet_cosmetic_owned_bits_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.pet_cosmetic_owned_bits_.IsDefault()) {
@@ -4343,7 +4041,7 @@ inline void PlayerProfileComp::set_allocated_pet_cosmetic_owned_bits(::std::stri
 inline void PlayerProfileComp::clear_skill_vfx_owned_bits() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.skill_vfx_owned_bits_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline const ::std::string& PlayerProfileComp::skill_vfx_owned_bits() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -4353,13 +4051,13 @@ inline const ::std::string& PlayerProfileComp::skill_vfx_owned_bits() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void PlayerProfileComp::set_skill_vfx_owned_bits(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   _impl_.skill_vfx_owned_bits_.SetBytes(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:PlayerProfileComp.skill_vfx_owned_bits)
 }
 inline ::std::string* PROTOBUF_NONNULL PlayerProfileComp::mutable_skill_vfx_owned_bits()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   ::std::string* _s = _internal_mutable_skill_vfx_owned_bits();
   // @@protoc_insertion_point(field_mutable:PlayerProfileComp.skill_vfx_owned_bits)
   return _s;
@@ -4379,10 +4077,10 @@ inline ::std::string* PROTOBUF_NONNULL PlayerProfileComp::_internal_mutable_skil
 inline ::std::string* PROTOBUF_NULLABLE PlayerProfileComp::release_skill_vfx_owned_bits() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PlayerProfileComp.skill_vfx_owned_bits)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000100U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000080U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
   auto* released = _impl_.skill_vfx_owned_bits_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.skill_vfx_owned_bits_.Set("", GetArena());
@@ -4392,9 +4090,9 @@ inline ::std::string* PROTOBUF_NULLABLE PlayerProfileComp::release_skill_vfx_own
 inline void PlayerProfileComp::set_allocated_skill_vfx_owned_bits(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
   }
   _impl_.skill_vfx_owned_bits_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.skill_vfx_owned_bits_.IsDefault()) {
@@ -4413,7 +4111,7 @@ inline int PlayerProfileComp::equipped_skill_vfx_size() const {
 inline void PlayerProfileComp::clear_equipped_skill_vfx() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.equipped_skill_vfx_.Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
 }
 inline const ::google::protobuf::Map<::uint32_t, ::uint32_t>& PlayerProfileComp::_internal_equipped_skill_vfx() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -4429,7 +4127,7 @@ inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL PlayerP
 }
 inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL PlayerProfileComp::mutable_equipped_skill_vfx()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
+  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
   // @@protoc_insertion_point(field_mutable_map:PlayerProfileComp.equipped_skill_vfx)
   return _internal_mutable_equipped_skill_vfx();
 }
@@ -4438,7 +4136,7 @@ inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL PlayerP
 inline void PlayerProfileComp::clear_spectate_chat_pref() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.spectate_chat_pref_ = 0;
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::eSpectateChatPreference PlayerProfileComp::spectate_chat_pref() const {
   // @@protoc_insertion_point(field_get:PlayerProfileComp.spectate_chat_pref)
@@ -4446,7 +4144,7 @@ inline ::eSpectateChatPreference PlayerProfileComp::spectate_chat_pref() const {
 }
 inline void PlayerProfileComp::set_spectate_chat_pref(::eSpectateChatPreference value) {
   _internal_set_spectate_chat_pref(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:PlayerProfileComp.spectate_chat_pref)
 }
 inline ::eSpectateChatPreference PlayerProfileComp::_internal_spectate_chat_pref() const {
@@ -4462,7 +4160,7 @@ inline void PlayerProfileComp::_internal_set_spectate_chat_pref(::eSpectateChatP
 inline void PlayerProfileComp::clear_light_card_trial_week_start_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.light_card_trial_week_start_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
 }
 inline ::uint64_t PlayerProfileComp::light_card_trial_week_start_ms() const {
   // @@protoc_insertion_point(field_get:PlayerProfileComp.light_card_trial_week_start_ms)
@@ -4470,7 +4168,7 @@ inline ::uint64_t PlayerProfileComp::light_card_trial_week_start_ms() const {
 }
 inline void PlayerProfileComp::set_light_card_trial_week_start_ms(::uint64_t value) {
   _internal_set_light_card_trial_week_start_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
   // @@protoc_insertion_point(field_set:PlayerProfileComp.light_card_trial_week_start_ms)
 }
 inline ::uint64_t PlayerProfileComp::_internal_light_card_trial_week_start_ms() const {
@@ -4486,7 +4184,7 @@ inline void PlayerProfileComp::_internal_set_light_card_trial_week_start_ms(::ui
 inline void PlayerProfileComp::clear_light_card_trial_used() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.light_card_trial_used_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
 }
 inline ::uint32_t PlayerProfileComp::light_card_trial_used() const {
   // @@protoc_insertion_point(field_get:PlayerProfileComp.light_card_trial_used)
@@ -4494,7 +4192,7 @@ inline ::uint32_t PlayerProfileComp::light_card_trial_used() const {
 }
 inline void PlayerProfileComp::set_light_card_trial_used(::uint32_t value) {
   _internal_set_light_card_trial_used(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
   // @@protoc_insertion_point(field_set:PlayerProfileComp.light_card_trial_used)
 }
 inline ::uint32_t PlayerProfileComp::_internal_light_card_trial_used() const {
@@ -4510,7 +4208,7 @@ inline void PlayerProfileComp::_internal_set_light_card_trial_used(::uint32_t va
 inline void PlayerProfileComp::clear_showcase_cosmetic_owned_bits() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.showcase_cosmetic_owned_bits_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline const ::std::string& PlayerProfileComp::showcase_cosmetic_owned_bits() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -4520,13 +4218,13 @@ inline const ::std::string& PlayerProfileComp::showcase_cosmetic_owned_bits() co
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void PlayerProfileComp::set_showcase_cosmetic_owned_bits(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   _impl_.showcase_cosmetic_owned_bits_.SetBytes(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:PlayerProfileComp.showcase_cosmetic_owned_bits)
 }
 inline ::std::string* PROTOBUF_NONNULL PlayerProfileComp::mutable_showcase_cosmetic_owned_bits()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   ::std::string* _s = _internal_mutable_showcase_cosmetic_owned_bits();
   // @@protoc_insertion_point(field_mutable:PlayerProfileComp.showcase_cosmetic_owned_bits)
   return _s;
@@ -4546,10 +4244,10 @@ inline ::std::string* PROTOBUF_NONNULL PlayerProfileComp::_internal_mutable_show
 inline ::std::string* PROTOBUF_NULLABLE PlayerProfileComp::release_showcase_cosmetic_owned_bits() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PlayerProfileComp.showcase_cosmetic_owned_bits)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000200U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000100U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
   auto* released = _impl_.showcase_cosmetic_owned_bits_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.showcase_cosmetic_owned_bits_.Set("", GetArena());
@@ -4559,9 +4257,9 @@ inline ::std::string* PROTOBUF_NULLABLE PlayerProfileComp::release_showcase_cosm
 inline void PlayerProfileComp::set_allocated_showcase_cosmetic_owned_bits(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
   }
   _impl_.showcase_cosmetic_owned_bits_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.showcase_cosmetic_owned_bits_.IsDefault()) {
@@ -4580,7 +4278,7 @@ inline int PlayerProfileComp::equipped_showcase_cosmetics_size() const {
 inline void PlayerProfileComp::clear_equipped_showcase_cosmetics() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.equipped_showcase_cosmetics_.Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
 }
 inline const ::google::protobuf::Map<::uint32_t, ::uint32_t>& PlayerProfileComp::_internal_equipped_showcase_cosmetics() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -4596,7 +4294,7 @@ inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL PlayerP
 }
 inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL PlayerProfileComp::mutable_equipped_showcase_cosmetics()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
   // @@protoc_insertion_point(field_mutable_map:PlayerProfileComp.equipped_showcase_cosmetics)
   return _internal_mutable_equipped_showcase_cosmetics();
 }
@@ -4605,7 +4303,7 @@ inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL PlayerP
 inline void PlayerProfileComp::clear_celebration_week_start_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.celebration_week_start_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
 }
 inline ::uint64_t PlayerProfileComp::celebration_week_start_ms() const {
   // @@protoc_insertion_point(field_get:PlayerProfileComp.celebration_week_start_ms)
@@ -4613,7 +4311,7 @@ inline ::uint64_t PlayerProfileComp::celebration_week_start_ms() const {
 }
 inline void PlayerProfileComp::set_celebration_week_start_ms(::uint64_t value) {
   _internal_set_celebration_week_start_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
   // @@protoc_insertion_point(field_set:PlayerProfileComp.celebration_week_start_ms)
 }
 inline ::uint64_t PlayerProfileComp::_internal_celebration_week_start_ms() const {
@@ -4629,7 +4327,7 @@ inline void PlayerProfileComp::_internal_set_celebration_week_start_ms(::uint64_
 inline void PlayerProfileComp::clear_celebration_bind_gold_claimed() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.celebration_bind_gold_claimed_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
 }
 inline ::uint32_t PlayerProfileComp::celebration_bind_gold_claimed() const {
   // @@protoc_insertion_point(field_get:PlayerProfileComp.celebration_bind_gold_claimed)
@@ -4637,7 +4335,7 @@ inline ::uint32_t PlayerProfileComp::celebration_bind_gold_claimed() const {
 }
 inline void PlayerProfileComp::set_celebration_bind_gold_claimed(::uint32_t value) {
   _internal_set_celebration_bind_gold_claimed(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
   // @@protoc_insertion_point(field_set:PlayerProfileComp.celebration_bind_gold_claimed)
 }
 inline ::uint32_t PlayerProfileComp::_internal_celebration_bind_gold_claimed() const {
@@ -4653,7 +4351,7 @@ inline void PlayerProfileComp::_internal_set_celebration_bind_gold_claimed(::uin
 inline void PlayerProfileComp::clear_cosmetic_gift_week_start_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cosmetic_gift_week_start_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
 }
 inline ::uint64_t PlayerProfileComp::cosmetic_gift_week_start_ms() const {
   // @@protoc_insertion_point(field_get:PlayerProfileComp.cosmetic_gift_week_start_ms)
@@ -4661,7 +4359,7 @@ inline ::uint64_t PlayerProfileComp::cosmetic_gift_week_start_ms() const {
 }
 inline void PlayerProfileComp::set_cosmetic_gift_week_start_ms(::uint64_t value) {
   _internal_set_cosmetic_gift_week_start_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
   // @@protoc_insertion_point(field_set:PlayerProfileComp.cosmetic_gift_week_start_ms)
 }
 inline ::uint64_t PlayerProfileComp::_internal_cosmetic_gift_week_start_ms() const {
@@ -4677,7 +4375,7 @@ inline void PlayerProfileComp::_internal_set_cosmetic_gift_week_start_ms(::uint6
 inline void PlayerProfileComp::clear_cosmetic_gift_sent_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cosmetic_gift_sent_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
 }
 inline ::uint32_t PlayerProfileComp::cosmetic_gift_sent_count() const {
   // @@protoc_insertion_point(field_get:PlayerProfileComp.cosmetic_gift_sent_count)
@@ -4685,7 +4383,7 @@ inline ::uint32_t PlayerProfileComp::cosmetic_gift_sent_count() const {
 }
 inline void PlayerProfileComp::set_cosmetic_gift_sent_count(::uint32_t value) {
   _internal_set_cosmetic_gift_sent_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
   // @@protoc_insertion_point(field_set:PlayerProfileComp.cosmetic_gift_sent_count)
 }
 inline ::uint32_t PlayerProfileComp::_internal_cosmetic_gift_sent_count() const {
@@ -4752,59 +4450,52 @@ PlayerProfileComp::_internal_mutable_cosmetic_gift_pending_deliveries() {
   return &_impl_.cosmetic_gift_pending_deliveries_;
 }
 
-// repeated .CosmeticGiftPendingRefund cosmetic_gift_pending_refunds = 25;
-inline int PlayerProfileComp::_internal_cosmetic_gift_pending_refunds_size() const {
-  return _internal_cosmetic_gift_pending_refunds().size();
-}
-inline int PlayerProfileComp::cosmetic_gift_pending_refunds_size() const {
-  return _internal_cosmetic_gift_pending_refunds_size();
-}
-inline void PlayerProfileComp::clear_cosmetic_gift_pending_refunds() {
+// uint64 celebration_fortune_points = 26;
+inline void PlayerProfileComp::clear_celebration_fortune_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.cosmetic_gift_pending_refunds_.Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  _impl_.celebration_fortune_points_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
 }
-inline const ::CosmeticGiftPendingRefund& PlayerProfileComp::cosmetic_gift_pending_refunds(int index) const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:PlayerProfileComp.cosmetic_gift_pending_refunds)
-  return _internal_cosmetic_gift_pending_refunds().Get(index);
+inline ::uint64_t PlayerProfileComp::celebration_fortune_points() const {
+  // @@protoc_insertion_point(field_get:PlayerProfileComp.celebration_fortune_points)
+  return _internal_celebration_fortune_points();
 }
-inline ::CosmeticGiftPendingRefund* PROTOBUF_NONNULL PlayerProfileComp::mutable_cosmetic_gift_pending_refunds(int index)
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_mutable:PlayerProfileComp.cosmetic_gift_pending_refunds)
-  return _internal_mutable_cosmetic_gift_pending_refunds()->Mutable(index);
+inline void PlayerProfileComp::set_celebration_fortune_points(::uint64_t value) {
+  _internal_set_celebration_fortune_points(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
+  // @@protoc_insertion_point(field_set:PlayerProfileComp.celebration_fortune_points)
 }
-inline ::CosmeticGiftPendingRefund* PROTOBUF_NONNULL PlayerProfileComp::add_cosmetic_gift_pending_refunds()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  ::CosmeticGiftPendingRefund* _add =
-      _internal_mutable_cosmetic_gift_pending_refunds()->InternalAddWithArena(
-          ::google::protobuf::MessageLite::internal_visibility(), GetArena());
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  // @@protoc_insertion_point(field_add:PlayerProfileComp.cosmetic_gift_pending_refunds)
-  return _add;
-}
-inline const ::google::protobuf::RepeatedPtrField<::CosmeticGiftPendingRefund>& PlayerProfileComp::cosmetic_gift_pending_refunds() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_list:PlayerProfileComp.cosmetic_gift_pending_refunds)
-  return _internal_cosmetic_gift_pending_refunds();
-}
-inline ::google::protobuf::RepeatedPtrField<::CosmeticGiftPendingRefund>* PROTOBUF_NONNULL
-PlayerProfileComp::mutable_cosmetic_gift_pending_refunds() ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  // @@protoc_insertion_point(field_mutable_list:PlayerProfileComp.cosmetic_gift_pending_refunds)
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _internal_mutable_cosmetic_gift_pending_refunds();
-}
-inline const ::google::protobuf::RepeatedPtrField<::CosmeticGiftPendingRefund>&
-PlayerProfileComp::_internal_cosmetic_gift_pending_refunds() const {
+inline ::uint64_t PlayerProfileComp::_internal_celebration_fortune_points() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.cosmetic_gift_pending_refunds_;
+  return _impl_.celebration_fortune_points_;
 }
-inline ::google::protobuf::RepeatedPtrField<::CosmeticGiftPendingRefund>* PROTOBUF_NONNULL
-PlayerProfileComp::_internal_mutable_cosmetic_gift_pending_refunds() {
+inline void PlayerProfileComp::_internal_set_celebration_fortune_points(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.celebration_fortune_points_ = value;
+}
+
+// uint32 celebration_cheer_received = 27;
+inline void PlayerProfileComp::clear_celebration_cheer_received() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.celebration_cheer_received_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
+}
+inline ::uint32_t PlayerProfileComp::celebration_cheer_received() const {
+  // @@protoc_insertion_point(field_get:PlayerProfileComp.celebration_cheer_received)
+  return _internal_celebration_cheer_received();
+}
+inline void PlayerProfileComp::set_celebration_cheer_received(::uint32_t value) {
+  _internal_set_celebration_cheer_received(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
+  // @@protoc_insertion_point(field_set:PlayerProfileComp.celebration_cheer_received)
+}
+inline ::uint32_t PlayerProfileComp::_internal_celebration_cheer_received() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
-  return &_impl_.cosmetic_gift_pending_refunds_;
+  return _impl_.celebration_cheer_received_;
+}
+inline void PlayerProfileComp::_internal_set_celebration_cheer_received(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.celebration_cheer_received_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -5273,130 +4964,6 @@ inline void CosmeticGiftPendingDelivery::_internal_set_issued_at_ms(::uint64_t v
 
 // -------------------------------------------------------------------
 
-// CosmeticGiftPendingRefund
-
-// uint64 gift_order_id = 1;
-inline void CosmeticGiftPendingRefund::clear_gift_order_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.gift_order_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline ::uint64_t CosmeticGiftPendingRefund::gift_order_id() const {
-  // @@protoc_insertion_point(field_get:CosmeticGiftPendingRefund.gift_order_id)
-  return _internal_gift_order_id();
-}
-inline void CosmeticGiftPendingRefund::set_gift_order_id(::uint64_t value) {
-  _internal_set_gift_order_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  // @@protoc_insertion_point(field_set:CosmeticGiftPendingRefund.gift_order_id)
-}
-inline ::uint64_t CosmeticGiftPendingRefund::_internal_gift_order_id() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.gift_order_id_;
-}
-inline void CosmeticGiftPendingRefund::_internal_set_gift_order_id(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.gift_order_id_ = value;
-}
-
-// uint64 sender_player_id = 2;
-inline void CosmeticGiftPendingRefund::clear_sender_player_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.sender_player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline ::uint64_t CosmeticGiftPendingRefund::sender_player_id() const {
-  // @@protoc_insertion_point(field_get:CosmeticGiftPendingRefund.sender_player_id)
-  return _internal_sender_player_id();
-}
-inline void CosmeticGiftPendingRefund::set_sender_player_id(::uint64_t value) {
-  _internal_set_sender_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  // @@protoc_insertion_point(field_set:CosmeticGiftPendingRefund.sender_player_id)
-}
-inline ::uint64_t CosmeticGiftPendingRefund::_internal_sender_player_id() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.sender_player_id_;
-}
-inline void CosmeticGiftPendingRefund::_internal_set_sender_player_id(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.sender_player_id_ = value;
-}
-
-// uint64 refund_diamond = 3;
-inline void CosmeticGiftPendingRefund::clear_refund_diamond() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.refund_diamond_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-}
-inline ::uint64_t CosmeticGiftPendingRefund::refund_diamond() const {
-  // @@protoc_insertion_point(field_get:CosmeticGiftPendingRefund.refund_diamond)
-  return _internal_refund_diamond();
-}
-inline void CosmeticGiftPendingRefund::set_refund_diamond(::uint64_t value) {
-  _internal_set_refund_diamond(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  // @@protoc_insertion_point(field_set:CosmeticGiftPendingRefund.refund_diamond)
-}
-inline ::uint64_t CosmeticGiftPendingRefund::_internal_refund_diamond() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.refund_diamond_;
-}
-inline void CosmeticGiftPendingRefund::_internal_set_refund_diamond(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.refund_diamond_ = value;
-}
-
-// uint64 issued_at_ms = 4;
-inline void CosmeticGiftPendingRefund::clear_issued_at_ms() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.issued_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline ::uint64_t CosmeticGiftPendingRefund::issued_at_ms() const {
-  // @@protoc_insertion_point(field_get:CosmeticGiftPendingRefund.issued_at_ms)
-  return _internal_issued_at_ms();
-}
-inline void CosmeticGiftPendingRefund::set_issued_at_ms(::uint64_t value) {
-  _internal_set_issued_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  // @@protoc_insertion_point(field_set:CosmeticGiftPendingRefund.issued_at_ms)
-}
-inline ::uint64_t CosmeticGiftPendingRefund::_internal_issued_at_ms() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.issued_at_ms_;
-}
-inline void CosmeticGiftPendingRefund::_internal_set_issued_at_ms(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.issued_at_ms_ = value;
-}
-
-// .CosmeticGiftRefundReason reason = 5;
-inline void CosmeticGiftPendingRefund::clear_reason() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.reason_ = 0;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-}
-inline ::CosmeticGiftRefundReason CosmeticGiftPendingRefund::reason() const {
-  // @@protoc_insertion_point(field_get:CosmeticGiftPendingRefund.reason)
-  return _internal_reason();
-}
-inline void CosmeticGiftPendingRefund::set_reason(::CosmeticGiftRefundReason value) {
-  _internal_set_reason(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  // @@protoc_insertion_point(field_set:CosmeticGiftPendingRefund.reason)
-}
-inline ::CosmeticGiftRefundReason CosmeticGiftPendingRefund::_internal_reason() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return static_cast<::CosmeticGiftRefundReason>(_impl_.reason_);
-}
-inline void CosmeticGiftPendingRefund::_internal_set_reason(::CosmeticGiftRefundReason value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.reason_ = value;
-}
-
-// -------------------------------------------------------------------
-
 // PlayerStressTestProbe
 
 // uint64 test_seq = 1;
@@ -5502,12 +5069,6 @@ struct is_proto_enum<::eSpectateChatPreference> : std::true_type {};
 template <>
 inline const EnumDescriptor* PROTOBUF_NONNULL GetEnumDescriptor<::eSpectateChatPreference>() {
   return ::eSpectateChatPreference_descriptor();
-}
-template <>
-struct is_proto_enum<::CosmeticGiftRefundReason> : std::true_type {};
-template <>
-inline const EnumDescriptor* PROTOBUF_NONNULL GetEnumDescriptor<::CosmeticGiftRefundReason>() {
-  return ::CosmeticGiftRefundReason_descriptor();
 }
 
 }  // namespace protobuf

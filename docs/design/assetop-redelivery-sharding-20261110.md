@@ -534,7 +534,7 @@ K 个副本每轮共发 K × 100 次领取,真正领到的仍是那 100 行,其�
 
 第五批之后,这些循环「卡在某一轮里不返回」「goroutine 意外退出」仍然看不出来:撮合与投榜按片分给各副本,停住的副本名下的撮合段排队不成局、投榜片排名不更新,别的副本照常推进,`match_pool_owned` 之和、成局计数这些合计指标都正常。
 
-- 一共 15 个点位,都经三个入口起:`ServiceContext.StartSourceLoop`(`match.global`、`match.global.pool`)、`ServiceContext.StartRelayLoop`(`match.global.ready.scan`、`match.global.outcome.recover`、`match.global.expired.audit`、`match.global.spectate.cleanup`、`match.global.spectator_intent.purge`、`match.battle_script_review.purge`(剧本审核流水保留期清理,2026-11-20 加,`docs/design/battle-script.md` §6.4)、`match.battle_instance_loss`、`match.team.sql.prepared` / `queued` / `forming` / `completed` / `idle`)、`authority.RunRankPublisher`(`match.rank_publish`)。
+- 一共 16 个点位,都经三个入口起:`ServiceContext.StartSourceLoop`(`match.global`、`match.global.pool`)、`ServiceContext.StartRelayLoop`(`match.global.ready.scan`、`match.global.outcome.recover`、`match.global.expired.audit`、`match.global.spectate.cleanup`、`match.global.spectator_intent.purge`、`match.battle_script_review.purge`(剧本审核流水保留期清理,2026-11-20 加,`docs/design/battle-script.md` §6.4)、`match.completion_payload.purge`(已发布终局原件保留期清空,2026-12-09 加,`docs/design/player-data-capacity-and-slimming-audit.md` §7.6)、`match.battle_instance_loss`、`match.team.sql.prepared` / `queued` / `forming` / `completed` / `idle`)、`authority.RunRankPublisher`(`match.rank_publish`)。
 - 所以活性接在这三个入口里,不改十几个调用点:一族 gauge `match_loop_last_run_unixtime{point}`(`metrics.LoopLive`,`looplive.NewFamily`),每个循环 `LoopLive.For(point)` 取自己那一条,口径与 §14.3 相同(起来 `Mark`、每轮经 `Round`、ctx 结束 `Stop`)。以后经这两个包装函数起的循环自动有活性。
 - `point` 是 label,但值只是代码里写死的点位名(与 `safego_panic_total{point}` 同一组值),不放实体 id。
 - 两处入口特有的写法:

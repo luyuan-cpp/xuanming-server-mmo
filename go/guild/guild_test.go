@@ -456,10 +456,6 @@ func autoMigrate(v bool) config.Config {
 }
 
 func TestEnsureSchemaStrategy(t *testing.T) {
-	old := lockBusyRetryDelay
-	lockBusyRetryDelay = 0
-	t.Cleanup(func() { lockBusyRetryDelay = old })
-
 	clean := schemamigrate.Report{}
 	// 缺索引与多余列都只在 Warnings 里;guild 按 Findings 的结构化类别区分两者,不看文案。
 	const missingIndexMsg = "missing index (not created automatically): table guild lacks index idx_guild_1 declared in proto"
@@ -478,30 +474,30 @@ func TestEnsureSchemaStrategy(t *testing.T) {
 		wantErr   string
 		wantCalls int
 	}{
-		{name: "自动建表成功", cfg: autoMigrate(true),
-			up: &fakeSchemaRunner{reports: []schemamigrate.Report{clean}}, wantCalls: 1},
-		{name: "自动建表出错即拒启", cfg: autoMigrate(true),
-			up:      &fakeSchemaRunner{reports: []schemamigrate.Report{clean}, errs: []error{errors.New("boom")}},
-			wantErr: "启动期建表失败", wantCalls: 1},
-		{name: "需人工项即拒启", cfg: autoMigrate(true),
-			up:      &fakeSchemaRunner{reports: []schemamigrate.Report{manual}},
-			wantErr: "需人工处理", wantCalls: 1},
-		{name: "锁忙重试后成功", cfg: autoMigrate(true),
+		// 常驻入口一律拒绝 AutoMigrate=true:不论 Up 本会成功、出错、报需人工项、锁忙还是报缺索引 / 多余列,
+		// 都在调用任何 runner 之前拒启。这几条只断言拒启文案与零调用(见下方循环),不看 wantErr / wantCalls。
+		{name: "AutoMigrate=true 拒启(Up 本会成功)", cfg: autoMigrate(true),
+			up: &fakeSchemaRunner{reports: []schemamigrate.Report{clean}}},
+		{name: "AutoMigrate=true 拒启(Up 本会出错)", cfg: autoMigrate(true),
+			up: &fakeSchemaRunner{reports: []schemamigrate.Report{clean}, errs: []error{errors.New("boom")}}},
+		{name: "AutoMigrate=true 拒启(Up 本会报需人工项)", cfg: autoMigrate(true),
+			up: &fakeSchemaRunner{reports: []schemamigrate.Report{manual}}},
+		{name: "AutoMigrate=true 拒启(Up 本会锁忙后成功)", cfg: autoMigrate(true),
 			up: &fakeSchemaRunner{reports: []schemamigrate.Report{clean},
-				errs: []error{schemamigrate.ErrLockBusy, schemamigrate.ErrLockBusy, nil}}, wantCalls: 3},
-		{name: "锁忙用尽重试", cfg: autoMigrate(true),
+				errs: []error{schemamigrate.ErrLockBusy, schemamigrate.ErrLockBusy, nil}}},
+		{name: "AutoMigrate=true 拒启(Up 本会锁忙用尽)", cfg: autoMigrate(true),
 			up: &fakeSchemaRunner{reports: []schemamigrate.Report{clean},
-				errs: []error{schemamigrate.ErrLockBusy}}, wantErr: "启动期建表失败", wantCalls: lockBusyAttempts},
-		{name: "缺索引在 Up 模式也拒启", cfg: autoMigrate(true),
-			up: &fakeSchemaRunner{reports: []schemamigrate.Report{missingIndex}}, wantErr: "缺 1 个", wantCalls: 1},
-		{name: "多余列只是告警", cfg: autoMigrate(true),
-			up: &fakeSchemaRunner{reports: []schemamigrate.Report{extraColumn}}, wantCalls: 1},
+				errs: []error{schemamigrate.ErrLockBusy}}},
+		{name: "AutoMigrate=true 拒启(Up 本会报缺索引)", cfg: autoMigrate(true),
+			up: &fakeSchemaRunner{reports: []schemamigrate.Report{missingIndex}}},
+		{name: "AutoMigrate=true 拒启(Up 本会报多余列)", cfg: autoMigrate(true),
+			up: &fakeSchemaRunner{reports: []schemamigrate.Report{extraColumn}}},
 		{name: "只读核对通过", cfg: autoMigrate(false),
 			plan: &fakeSchemaRunner{reports: []schemamigrate.Report{clean}}, wantCalls: 1},
 		{name: "只读核对发现待执行语句", cfg: autoMigrate(false),
 			plan: &fakeSchemaRunner{reports: []schemamigrate.Report{pending}}, wantErr: migrateRemedyCommand, wantCalls: 1},
 		{name: "只读核对缺索引", cfg: autoMigrate(false),
-			plan: &fakeSchemaRunner{reports: []schemamigrate.Report{missingIndex}}, wantErr: "缺 1 个", wantCalls: 1},
+			plan: &fakeSchemaRunner{reports: []schemamigrate.Report{missingIndex}}, wantErr: "missing 1 proto-declared", wantCalls: 1},
 	}
 
 	for _, tc := range cases {
@@ -515,7 +511,7 @@ func TestEnsureSchemaStrategy(t *testing.T) {
 			}
 			err := ensureSchema(context.Background(), nil, tc.cfg, up.run, plan.run)
 			if tc.cfg.ShouldAutoMigrate() {
-				if err == nil || up.calls != 0 || plan.calls != 0 {
+				if err == nil || !strings.Contains(err.Error(), "must not run automatic DDL") || up.calls != 0 || plan.calls != 0 {
 					t.Fatalf("常驻启动不得申请 DDL: err=%v up=%d plan=%d", err, up.calls, plan.calls)
 				}
 				return

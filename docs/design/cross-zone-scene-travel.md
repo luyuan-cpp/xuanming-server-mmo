@@ -298,7 +298,7 @@ Claude 未运行任何构建 / 测试 / regen(AGENTS §10.1)。按顺序执行,�
 
 - 复核排在镜像、本副本观察屏障、负载集、`death_at` 之后,屏障没过的请求不读 etcd。
 - 节点真崩溃时名下几千名玩家一起回来。复核沿用 GO-3 的合并读(`registryRecheck`,本次改成按读出内容参数化的泛型):同一时刻的调用合并成一轮,且只复用调用者到达之后才发出的那一轮,所以与逐请求各读一次等价,etcd 读次数与人数无关。
-- 每次等待上限 500ms(`freshRegistryReadTimeout`)。常见路径一次请求至多复核一次;只有镜像显示整区为空时会先后复核两次(整区一次、单节点一次),最坏 1 秒,仍在 zrpc `Timeout` 末项 1500ms 的余量内。那种情形下本 zone 本来也落不了点。
+- 每次等待上限 500ms(`freshRegistryReadTimeout`)。一次 EnterScene 里的复核次数按路径列全(2026-12-07 按独立复核 `review-own-zone` 建议 1 订正,原文只算了本节的判死,没算 §11.7 的路径 3、4):判死接管至多两次(只有镜像显示整区为空时才先后复核整区一次、单节点一次,那种情形下本 zone 本来也落不了点);指定场景时死节点自愈(§11.7 路径 4)至多一次;不指定场景时懒改派(§11.7 路径 3)对每个**不同**的陈旧属主至多一次。最后一项原来是每个陈旧频道各问一次,etcd 慢时按频道数累加,几个频道就超过 zrpc `Timeout` 末项 1500ms;现在按请求记住「没放行」的属主(`channelOwnerGoneRound`),陈旧频道通常挂在同一两个节点名下。常见情形一次请求只复核一次。etcd 慢到总等待超过调用方期限时,调用方收到超时、按超时重试;复核没放行的路径一个字节不改。
 
 可水平扩展:每个副本各自复核,不新增 Redis 键,也不需要副本之间协调。
 
@@ -378,8 +378,8 @@ init 原先的前提「镜像里已经没有它」(`isNodeGoneFromRegistry`)挡�
 
 - 复核一律排在负载集与再入屏障之后:屏障没过的请求走不到这里,节点刚消失的那几十秒不给 etcd 加读。
 - 路径 1、2、5 是一轮处理很多频道的后台编排,同一个死节点名下可能有几十个频道。它们共用 `channelOwnerGoneRound`:一轮里「没放行」的结论按节点记住,本轮不再问。再问多半还是同一个答案,而每问一次最多等 500ms,init 还在 zone 锁里。「不在册」不记,每次动手各读各的:它是破坏性一侧的证据,读到动手之间的窗口不能因为这一轮做得久而变宽。
-- 路径 2 的复核放在执行阶段(`nodeGoneMoveConfirmed`),不放在规划阶段:离改归属更近;规划结果照常发布,卡在「在册但不在负载集」上的频道在待迁数量与失败计数上看得见。`node_gone` 这个理由还覆盖「老节点还在负载集、只是不再托主世界」(角色改了,规划器只排没人的频道):那是从活节点上的普通迁出,不是判死,不读 etcd。它在 etcd 里当然在册,去问只会把这类迁移全部挡死。负载集读不到时分不清是哪一种,这一条本轮不搬。
-- 路径 3、4 是逐请求的:每个请求自己复核(合并读保证 etcd 读次数与并发人数无关),放行之后的搬迁照旧按频道合并(`joinChannelMove`)。
+- 路径 2 的复核放在执行阶段(`nodeGoneMoveConfirmed`),不放在规划阶段:离改归属更近;规划结果照常发布,卡在「在册但不在负载集」上的频道在待迁数量与 `withheld` 计数上看得见(见下面「观测」)。`node_gone` 这个理由还覆盖「老节点还在负载集、只是不再托主世界」(角色改了,规划器只排没人的频道):那是从活节点上的普通迁出,不是判死,不读 etcd。它在 etcd 里当然在册,去问只会把这类迁移全部挡死。负载集读不到时分不清是哪一种,这一条本轮不搬。
+- 路径 3、4 是逐请求的:每个请求自己复核(合并读保证 etcd 读次数与并发人数无关),放行之后的搬迁照旧按频道合并(`joinChannelMove`)。路径 3 一次请求要依次试这张图的每个陈旧频道,它也用 `channelOwnerGoneRound`,一个请求建一份:同一个请求里同一个属主「没放行」只问一次,etcd 慢时请求至多为每个属主等一次 500ms(2026-12-07 补,单测 `TestLazyReassign_OneRequestAsksEtcdOncePerOwner`)。
 - 排空迁移(`node_drain.go`)不动:它搬的是自报排空的活节点上的频道,不是判死。
 
 **错误码(为什么 C++ 与客户端不用改)。** 路径 4 没放行时回普通错误,落到 `ErrNoAvailableNode`(1),不回再入屏障的 17:这不是等一个屏障就会过去的状态,要等领导者的视图恢复。短重连 / 续场景的请求照原有逻辑回落默认大世界(只有 `ErrReentryBarrierPending` 才原地重试)。路径 3 没放行时与「频道在、只是一个都用不了」同一出口,也是 1。1 与 17 都早已在 C++ 的两张拒绝表里(`cpp/libs/services/scene/player/system/player_lifecycle.h` 的 `SmRejectedBeforeAnyPlacementWrite`、`SmRejectionRetryableForHostedRelocate`),没有新增错误码。
@@ -392,7 +392,7 @@ init 原先的前提「镜像里已经没有它」(`isNodeGoneFromRegistry`)挡�
 
 - 指标沿用 `scene_manager_own_zone_gone_recheck_total`,`scope` 多一个取值 `channel_owner`。`present` 非 0 表示负载集滞后,这些频道在修复前会被搬走或拆掉;`error` 持续非 0 表示 etcd 读不到或注册表里有坏值(告警 `SceneManagerRegistryRecheckFailing`,§11.6「同批订正」)。
 - 日志 `[OwnZoneRecheck]`,按(用途, 节点)限频,30 秒一条。
-- rebalance 没放行的迁移计入 `rebalance_migrations_total` 的 `failed`,待迁数量(`rebalance_pending`)照常发布。
+- rebalance 没放行的迁移计入 `rebalance_migrations_total` 的 `withheld`,待迁数量(`rebalance_pending`)照常发布。2026-12-07 之前计在 `failed`(独立复核 `review-own-zone` 建议 2):有意不动被记成失败,视图滞后或注册表有坏值持续 10 分钟以上时 `SceneManagerRebalanceFailureRate` 会跟着响,它的说明把人引去查目标节点的 CreateScene 与拨号,方向错了。现在失败率的分子分母都不含 `withheld`,这种情形只由 `SceneManagerRegistryViewStale` / `SceneManagerRegistryRecheckFailing` 报。
 - 告警:`SceneManagerRegistryViewStale`(2026-12-05 已加,见 §11.8「观测」)按 `scope` 分开报,`channel_owner` 即这里的五条路径。
 
 **单测**(`world_channel_owner_gone_test.go`,**未运行**):
@@ -420,7 +420,7 @@ init 原先的前提「镜像里已经没有它」(`isNodeGoneFromRegistry`)挡�
 
 ### 11.8 读不到本 zone 注册表的副本不当领导者(2026-12-05)
 
-来源:§11.7 的后续项。负责人 2026-12-04 的要求是查出的问题当场修、按最标准的做法定,所以没有留到以后。状态:**已落码,未编译、未测试,待 Gemini 验证**。不改 proto、Redis 键与配置,不改共用的选主组件 `go/shared/leader`;C++ 与客户端不用改。
+来源:§11.7 的后续项。负责人 2026-12-04 的要求是查出的问题当场修、按最标准的做法定,所以没有留到以后。状态:**已落码,未编译、未测试,待 Gemini 验证**。不改 proto、Redis 键与配置;C++ 与客户端不用改。参选循环本身没有改共用的选主组件 `go/shared/leader`;2026-12-07 独立复核顺着它查出两处收尾问题,改在 `shared/leader` 的 `Run` 里,见本节「竞选途中被叫停时放锁」。
 
 **问题。** 选主锁在 Redis 上(围栏要和被保护的写在同一个 Redis 里核对,`leader_gate.go` `leaderFence`),领导者的输入却来自 etcd:哪些场景节点在册。两者不是同一个存储,所以会出现「够得着 Redis、够不着 etcd」的领导者:
 
@@ -441,8 +441,8 @@ init 原先的前提「镜像里已经没有它」(`isNodeGoneFromRegistry`)挡�
 
 **实现**(`go/scene_manager/internal/logic/leader_candidacy.go`,接线在 `scene_manager_service.go`)。
 
-- 不改 `shared/leader`。`Elector.Run(ctx, …)` 在 ctx 结束时本来就会停心跳、清任期、带属主校验放锁、然后返回(`shared/leader` 的 `TestElectorBecomesLeaderAndReleasesOnCtxCancel` 钉着这一条),返回之后可以再次调用。所以参选循环只做一件事:读得到时用一条子 ctx 起 `elector.Run`;读不到超过上限时取消这条 ctx 并等它返回;读到了再起一条。trade、guild、player_locator、player_inbox 用的选主器一行没动。client-go 的 leaderelection 也是这个用法(取消 ctx 即让位)。
-- 让位走的是优雅让位那条既有路径,与滚动更新时的 `elector.Stop` 相同:`OnStateChange(false)` 清领导者 gauge 并请一次全量同步;锁是主动放的,接任者不用等锁 TTL,一个竞选间隔(缺省 2 秒)内接上;新领导者当选时请的全量同步把负载集按 etcd 补对。分线目录的 TTL 本来就按优雅让位留了余量(`world_channel_directory.go`),不断档。
+- 不改 `shared/leader`。`Elector.Run(ctx, …)` 在 ctx 结束时本来就会停心跳、清任期、带属主校验放锁、然后返回(`shared/leader` 的 `TestElectorBecomesLeaderAndReleasesOnCtxCancel` 钉着这一条),返回之后可以再次调用。所以参选循环只做一件事:读得到时用一条子 ctx 起 `elector.Run`;读不到超过上限时取消这条 ctx 并等它返回;读到了再起一条。当时 trade、guild、player_locator、player_inbox 用的选主器一行没动;2026-12-07 复核查出的两处收尾问题改在 `shared/leader` 里,五个使用方一起生效。client-go 的 leaderelection 也是这个用法(取消 ctx 即让位)。
+- 让位走的是优雅让位那条既有路径,与滚动更新时的 `elector.Stop` 相同:`OnStateChange(false)` 清领导者 gauge 并请一次全量同步;锁是主动放的,接任者不用等锁 TTL(收回参选恰好落在一次竞选途中时,2026-12-07 之前要等,见本节「竞选途中被叫停时放锁」),一个竞选间隔(缺省 2 秒)内接上;新领导者当选时请的全量同步把负载集按 etcd 补对。分线目录的 TTL 本来就按优雅让位留了余量(`world_channel_directory.go`),不断档。
 - 探测用 clientv3 的 `Get(前缀, WithPrefix, WithCountOnly)`。它缺省就是线性一致读(要 etcd 的领导者确认,够不着多数派读不出来),不取内容。每个副本每 2 秒一次,与节点数、玩家数无关。
 - 参选循环是单 goroutine:探测、判定、起停都在一处,状态不加锁。时钟、探测与参选都从构造处注入,单测逐轮推进,不靠真实时间。
 
@@ -469,7 +469,7 @@ init 原先的前提「镜像里已经没有它」(`isNodeGoneFromRegistry`)挡�
 
 1. 软让位:让位之后等一小段,没人接任就自己再当。好处是 etcd 整体不可用时还有领导者做不依赖 etcd 的事(刷新负载分、发布分线目录)。没采用:它要多出「等多久」「在任但读不到时隔多久再让一次」两组时间参数,全员读不到时领导权每一轮都要空转一次;换来的只是那段时间里的分线目录与负载分。而那种时候按停住的视图继续补频道、清扫,正是要避免的。以后若演练表明暂停不可接受,优先把不依赖注册表的领导者动作单独拆出来放行,不让视图不可信的领导者整体留任。
 2. 把选主锁搬到 etcd(用 etcd 的租约选主,失联自动失去领导权)。没采用:领导者的写在 Redis 里,围栏必须和写在同一段脚本、同一个槽里核对(`leaderFence`),etcd 的任期在 Redis 的 Lua 里核对不了,搬过去等于放弃写围栏。
-3. 给 `shared/leader` 的 `Elector` 加任职资格回调。没采用:现有的 ctx 约定已经够用,不改共用组件,另外四个服务不受影响、不用重测。以后有第二个服务需要同样的条件,再把参选循环提到 shared。
+3. 给 `shared/leader` 的 `Elector` 加任职资格回调。没采用:现有的 ctx 约定已经够用,不改共用组件,另外四个服务不受影响、不用重测。以后有第二个服务需要同样的条件,再把参选循环提到 shared。(2026-12-07 `shared/leader` 为竞选途中被叫停的收尾改过两处,与任职资格无关,五个使用方都要随之重测。)
 4. 探测时顺带比对镜像,不一致就重同步。没采用:比对要取全量内容;watch 事件在途时的瞬时不一致还会引来多余的全量同步(全量同步连带领导者动作)。镜像与 etcd 的对账已经有三道:watch、5 分钟一次的全量同步、判死复核发现滞后时请的重同步。探测只回答「够不够得着 etcd」。
 5. 把上限做成配置。没采用:先按标准值定,演练出依据再开配置。多一个旋钮就多一种配错的方式,配得比屏障还长就失去意义。
 6. 恢复参选加滞回(连续读到若干次才再参选)。没采用(2026-12-05 定):选主锁不可抢占(`SET NX`,锁空出来才有人拿得到)。到 etcd 的链路时好时坏的副本让位之后,由读得到 etcd 的副本一直持锁,它恢复后再参选也拿不到锁,领导权不会来回换;它能重新当选的只有锁空出来的时刻(现任滚动重启或也失联),每次至多多换一次主。所以滞回减少不了换主次数,只会把恢复参选推迟几秒,而全员都读不到、etcd 刚恢复的时候恰恰要尽快有领导者。`SceneManagerLeaderCandidacyWithdrawn` 看得见这种副本。
@@ -505,10 +505,41 @@ main 的接线没有 Go 单测盯着(改回 `go elector.Run(ctx, nil)` 之后上
 - 文本契约测试 `tools/scripts/tests/scene_manager_leader_candidacy_alerts_contract.tests.ps1`(**未运行**,与仓库里其它告警契约测试同一写法,只读文本):main 经 `logic.RunLeaderCandidacy` 起停参选、不直接 `go elector.Run`;四条告警引用的指标名在 metrics 包里有定义并登记在 `register()`;`SceneManagerRegistryViewStale` 选的 `result` 取值和分组标签与 Go 常量逐字一致;`SceneManagerRegistryRecheckFailing` 对三个复核计数各只选出错的那一种,取值与标签名与 Go 常量逐字一致;预建序列的两张取值表列全了 scope / result 常量,main 在启动时调用了预建;告警名不重名。这些都是「写错了不报错、只会永远不响」的地方。
 - 冒烟:断开领导者到 etcd 的网络(保留到 Redis 的),约 15 秒内它的 `scene_manager_is_leader` 变 0、`scene_manager_leader_candidacy_suspended` 变 1,另一个副本的 `is_leader` 变 1;恢复网络后它重新参选。
 
+**竞选途中被叫停时放锁(2026-12-07,独立复核 `review-own-zone.json` 提示 3)。** 状态:**已落码,未编译、未测试,待 Gemini 验证**。
+
+问题。参选循环收回参选靠取消 `Elector.Run` 的 ctx,取消可能恰好落在一次竞选的 SETNX 在途:
+
+- go-redis 的 ctx 取消打断不了已经发出的命令。SETNX 可能已经写进去,客户端拿到的却只是「已取消」。旧代码按「没当选」处理、直接返回:写进去的值没人续期,也没人删,锁空占到 TTL(缺省 30 秒),这段时间本 zone 没有领导者。回包丢了、客户端重试用完(`MaxRetries` 缺省 3)是同一个结局。
+- 同类:回「已存在」之后核对锁里是不是自己的值(R8,`infra-reconnect-overview.md` §4)这一步本身报错时,锁里也可能正是自己这一次的值,旧代码同样按「别人在任」处理。
+- 查这段代码时另查出一处竞态:`Stop` 落在一次竞选途中,而这次竞选拿到了锁。`Stop` 只取消已经登记的领导者上下文,这一任当时还没登记,`Run` 照样当选。`whileLeader` 为 nil 时它要当到进程的 ctx 结束;滚动更新时,这个进程在退出途中当着领导者,退出之后锁空占到 TTL。
+
+改法(`go/shared/leader/leader.go` 的 `Run`)。
+
+1. 竞选结局不明(SETNX 报错,或回「已存在」之后的属主核对报错)时,先按属主校验放掉这次的值,再等下一次竞选或退出。释放用独立的 2 秒期限,不跟已取消的 ctx 走。值是这次竞选独有的(`id:随机串`),删不到别人的锁。获取失败之后清理自己可能写下的值,是 redsync 的做法。
+2. 领导者上下文先登记、再宣告当选,登记与查 `stopped` 在同一把锁里。`Stop` 先置 `stopped`,再取已经登记的上下文。两边谁先进锁都一样:这一任要么被 `Stop` 取消,要么在登记时看到 `stopped`,看到就不上任,放锁后退出。
+
+login 的 `pkg/locker` 有同样的问题(玩家锁、账号锁、建角锁和排队出队的选主都用它),同批修了;顺带修了登录的账号锁拿请求 ctx 释放的问题。见 `infra-reconnect-overview.md` §4.1 R8 的 12-07 补记。
+
+没有采用的做法。
+
+1. 下一次竞选沿用上一次的值,回「已存在」时核对就能认出来。没采用:本任期的自我降级与本地截止从这次 SETNX 的发出时刻(`campaignAt`)起算;认领上一次写进去的值,它在服务端的过期时间却按上一次写入算,起算点就不安全了。
+2. 不清理,等 TTL。没采用:每次滚动更新、每次收回参选都可能撞上,一撞就是最长 30 秒没有领导者。
+3. 竞选改用不自动重发的句柄。没采用:治不了取消落在在途的情形,取消之后命令照样可能执行。
+
+单测(`go/shared/leader/leader_test.go`,**未运行**)。
+
+- `TestCampaignWithUnknownOutcomeReleasesItsValueOnExit`:取消恰好落在 SETNX 在途、值已写入,退出前放掉。
+- `TestCampaignWithUnknownOutcomeReleasesItsValueBeforeRetrying`:结局不明但还在参选,下一次竞选之前放掉,3 秒内当选,不用等 1 小时的 TTL。
+- `TestStopDuringCampaignDoesNotServeAndReleasesTheLock`:`Stop` 落在 SETNX 在途,不上任、放锁、`Run` 退出。
+
+替身存储加了「写入成功却回错误」与「SETNX 落定后回调」两个开关。各条注释写了对应的变异。`TestCampaignRecognizesOwnWriteAfterReplayedSetNX` 的注释原说「没修时要等一个竞选间隔(20 分钟)才再试」,与代码不符(竞选间隔缺省 2 秒,没修时失败是因为锁空占到 1 小时的 TTL),一并订正。
+
 **残余(只剩修不了的边界,各写明为什么修不了、由什么兜住)。**
 
 1. 让位到接任之间约 2 秒没有领导者,与每次滚动更新相同。修不了:换主必须先停后起,否则同一时刻会有两个领导者;间隔就是一个竞选间隔(`leader.DefaultRetryPeriod`,client-go 的标准值)。这 2 秒只是后台动作晚一拍,数据面不受影响,分线目录的 TTL 按优雅让位留了余量。
 2. 探测成功只说明那一刻读得到,之后到 10 秒上限之内失联的副本仍在任。修不了:任何失联判定都要在「慢」与「断」之间留时间,10 秒是为了盖住 etcd 自己换主的几秒抖动(client-go 的 RenewDeadline)。这段时间的正确性由逐点复核保证(§11.6、§11.7),这里只影响视图错着的时长。
+
+3. 竞选途中被叫停时的放锁可能扑空:Redis 仍不通时放不掉;取消时 SETNX 还在另一条连接上没执行,释放先到、扑空,之后 SETNX 才写入。修不了:客户端无从知道一条已经发出的命令还会不会执行。后果只是这把锁空占到 TTL(最长 30 秒没有领导者),不会出现两个领导者;与修复前的结局相同,只是从「每次撞上都会」变成了少见情形。
 
 (原第 2 条「链路时好时坏的副本」已改成定案,见上面「没有采用的做法」第 6 条。)
 
@@ -737,7 +768,7 @@ C++ MSBuild 必须串行 `/m:1 /nr:false`;这批代码从未编译,失败时先�
 7. **回滚晚于源端裁决**:单个回滚 EVAL 在 go-redis 重试下最坏约 4×(Dial 5s + 读写 3s)+ 退避,可超过 30s;已发到 Redis 的 EVAL 在客户端放弃后仍可能执行。location 会指回已无实体的源节点,重登可能被 18 挡住;"断线租约到期后 LeaveScene 清掉 location 自愈"**只在玩家离线满 30s、期间不重进时成立**(30s 内重进一律 ShortReconnect 并撤销租约),挂到 GO-3 / CL-5 名下,根因修复见 §12.6。*2026-10-01 批注:GO-2(§13.7)起:凭标记铸造的迟到回滚,会因源端已原子删掉本族标记而返回 `marker_gone`、一个字节都不动,不再把 location 指回没有实体的源节点;location 停在从未载入的目标(或等待落点)上,活性问题仍在,只是换了形态。不凭标记的铸造没有这层保护,本条对它仍成立。*
 8. **tip 与 34 的到达顺序**:两条走同一个 RpcSession,大概率有序,但 `client_message_sender.h` 声明不保证。颠倒时客户端文案只看 34 自带的 reason,不受影响;34 先到则后到的 tip 已无连接可收。
 9. **应答晚于 30s 且看门狗那次核实已带 kNoReply 裁决完**:无法补救,时序本身决定。
-10. robot `travel_smoke_wire.go:40` 与 `travel_smoke_scenario.go:762` 的注释 / 失败文案仍按旧契约写"scene 已解冻",对本路径不成立(robot 不在本轮授权范围)。
+10. robot `travel_smoke_wire.go:41` 与 `travel_smoke_scenario.go:930-931` 的注释 / 失败文案仍按旧契约写"scene 已解冻"(失败文案 2026-12-07 改英文后为"scene has unfrozen the player"),对本路径不成立(robot 不在本轮授权范围)。
 
 **验证(全部未执行,交 Gemini;C++ MSBuild 必须串行 `/m:1 /nr:false`)**:
 
@@ -757,7 +788,7 @@ C++ MSBuild 必须串行 `/m:1 /nr:false`;这批代码从未编译,失败时先�
 #### 12.6.1 发现:Z1 —— 真写盘的正常断线退出不销毁实体
 
 - **事实链**:gate 断线回调对已绑实体的会话立即发 ExitGame(`cpp/nodes/gate/handler/rpc/client_message_processor.cpp:408-437`)→ `HandleExitGameNode`(`player_lifecycle.cpp:923` 起)只做三件事:挂 `UnregisterPlayer`、摘场景、`SavePlayerToRedis`,**不解绑会话**(解绑只发生在 `FinishExitAfterPersist` 的 `RemovePlayerSession` `:1061` 与 `DestroyDeposedPlayer`)。写盘落地后 `HandlePlayerAsyncSaved` 的退出分支里那段"防御性"判断(`:570-586`,HEAD `:540-556`,注释 "Defense in depth: if a reconnect rebound this entity to a live session…")看的是快照里的会话——**就是退出会话本身**——它仍在 `SessionMap` 里且映射到本玩家,于是判成"重连已取代退出",摘掉 `UnregisterPlayer` 后直接 return:`FinishExitAfterPersist` 不调、实体不销毁、快照更新(`:593-603`)也被跳过。只有 dirty-save 快路径(盘上已是同一份)会在 `HandleExitGameNode` 里同步 `FinishExitAfterPersist`(日志 `already persisted (dirty-save fast path); finishing exit inline`,`:967`)真正销毁。该代码块自 `8984fe841`(2026-04-21)起未改过。
-- **实跑证据**(旧检出 `D:\luyuan\mmorpg` 的二进制,代码块相同):`bin/logs/cpp_nodes/scene.20260906-071422.DESKTOP-I6DK28J.26760.log:207-233` —— 两名玩家 `ExitGame` → `Saving complete` → `ignoring stale UnregisterPlayer … live session 131073 / 131074 indicates reconnect superseded the logout intent`,之后两人都又被周期存盘(`:222`、`:233`),全程没有 `Destroying player`。`scene.20260905-225020.DESKTOP-I6DK28J.38476.log:231-242`:同一时刻两名玩家退出,走快路径的被销毁,真写盘的成了僵尸。
+- **实跑证据**(旧检出 `D:\luyuan\mmorpg`〔2026-12-08 更正:指本仓 `luyuan-cpp/xuanming-server-mmo` 当时的本机检出(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕的二进制,代码块相同):`bin/logs/cpp_nodes/scene.20260906-071422.DESKTOP-I6DK28J.26760.log:207-233` —— 两名玩家 `ExitGame` → `Saving complete` → `ignoring stale UnregisterPlayer … live session 131073 / 131074 indicates reconnect superseded the logout intent`,之后两人都又被周期存盘(`:222`、`:233`),全程没有 `Destroying player`。`scene.20260905-225020.DESKTOP-I6DK28J.38476.log:231-242`:同一时刻两名玩家退出,走快路径的被销毁,真写盘的成了僵尸。
 - **后果**:a) 泄漏 + 周期存盘空转(快照没更新,退出后第一次周期存盘必定再写一遍);b) 停机 drain 可能卡到看门狗(`main.cpp:158-182` 对"没有 UnregisterPlayer"的实体再次 `HandleExitGameNode`,又被同一分支判成活会话——**推断,未见日志**);c) 队伍系统 `HasLiveSession`(`player_team.cpp:90-105`)可能把离线玩家当在线(推断,是否可达拿不准);d) **回档**:僵尸静默下来(数据不再变化、一直走快路径)→ 玩家去别的节点玩、epoch 推进 → 某次首次落点挑回原节点,`PlayerEnterGameNode` 复用僵尸(`DiscardStaleHandoffEntity` 只丢"交接已发起"的实体),`EnterScene` 把 epoch 抬到最新,旧内存态成了真身,下一次存盘 CAS 通过、覆盖盘上更新的进度(推断,需实跑确认,频率拿不准)。
 - **但今天的僵尸在几种竞态下反而在"补存"差额,不能简单改成"落地即销毁"(复审 P0)**:落地的 payload 未必等于销毁那一刻的内存,今天这些差额由僵尸之后的周期存盘补回(快照停在旧值,每次都重写)。三条确定可达的时序:(a) 停机 / 排空期间 gate→scene 的 muduo RPC 照收,`ProcessClientPlayerMessage` 不看 `UnregisterPlayer`,退出存盘在途时客户端操作照常改实体;(b) 战斗结算在线路径只防冻结、不防退出,应用后立即 `ClearPendingSettlementIfMatch` 给 battle 销账——上面那份日志里就有:退出存盘落地约 21ms 后 `结算已应用 … gold=22`*(2026-10-13 批注:这是当时日志文件里的中文原文;日志英文化后这一条现为 `[PlayerBattle] Settlement applied: … gold=…`)*,随后僵尸在 `15:15:43` 把它存了下来;(c) `redis_client.h` 在 Redis 回 ERROR(MISCONF / OOM / READONLY,连接不断)时会让同 key 的旧值覆盖新值或丢掉新值(`redis_client.h:477-496`、`:613-625`、`:735-747`),Redis 恢复后落地的是旧值。修成"落地即销毁"后这些差额变成永久丢失,断线释放标记(A1)还会把旧档认证成终态。
 
@@ -785,18 +816,19 @@ C++ MSBuild 必须串行 `/m:1 /nr:false`;这批代码从未编译,失败时先�
 
 - 位置:`FinishExitAfterPersist` 里 `DispatchEmergencyRelocate` 之后、`RemovePlayerSession` 之前;`DispatchEmergencyRelocate` 改为返回"本次是否消费了疏散票据"。
 - 纯函数 `DecideExitReleaseMark`,**全部满足才写**,任一不满足不写并按原因计数:实体有效;意图组件存在且 `cause ∈ {kClientDisconnect, kNodeShutdown, kSceneDrain}` 且 `!releaseMarkSuppressed`(生产口径下 `kReleasedByTransfer` 不粘性压制,由下面的 owner_epoch 条件把关;dev 开关开着时压制);本次没有消费疏散票据;`PlayerOwnerEpochComp.epoch != 0`;**本节点身份当前确认有效**(`tlsEmergencyRelocating` 为真期间一律不写,计 `skip_identity_conflict`;并由 Node / EtcdService 暴露只读信号:最近一次 keepalive 成功在 TTL/2 内、且不在重注册中);**不是"退出优先且 handoff 标记已写、EnterScene 可能在途"**(该分支不写,计 `skip_handoff_inflight`——否则在途 EnterScene 会用掉新标记,放行到一个会话已断的目标节点);**运行期开关打开**(默认开)。
+  - **2026-12-07 补**:能写标记的退出原因现为 `kClientDisconnect` / `kNodeShutdown` / `kSceneDrain` / `kAdmissionSuperseded`(以 `exit_release_mark::IsReleaseCause` 为准)。`kAdmissionSuperseded` 是本节点更新世代的入场 SQL 已确认、却在栅栏阶段被拒时,取代并退出更早世代的实体;标记只消费实体缓存的原 H,新世代的 CAS 已落地或撤销已轮换时回 -2、不写;合并时不压制([scene-enter-chain-residuals.md](scene-enter-chain-residuals.md) §16)。后来加入的 `kRoleTradeFrozen`(交易封存)不写、合并时压制。
 - 命令:Lua 条件写,`owner_epoch` 仍等于实体缓存的 E 才 `SET player:{id}:handoff "E:now_ms" EX 300`(值用 `HandoffRedisValue` 生成),走 `tlsRedis.GetZoneRedis()`(与存盘、A2、撤回同一条连接,FIFO)。回调只按值捕获 playerId 与标记原文(§11.7):1 计 `written`、0 计 `epoch_moved`、空应答 / ERROR / dispatch 失败计 `failed` 并 WARN;**一律不重试**。*2026-10-23 更正(r2-lc#2):同连接 FIFO 只保证"排在退出存盘之后",保证不了"不晚于下一任持有者":存活探测摘掉旧连接后,这条 EVAL 可能仍在内核重传、晚于新连接上的同节点重载才执行。现在的条件是缓存的原 H 资格 CAS 到 F(`kReleaseMarkLua`),见文末「r2-lc#1 / r2-lc#2」节。*
 - 在途计数 `ExitReleaseMarksInFlight`,计入停机 drain 谓词(`main.cpp` 的 drained 条件与进度日志)与 `IsEmergencyRelocateDrained`,受 Node drain 看门狗约束。
 
 **第三步:A2′ —— 新载入前原子"先核归属再删"继承来的标记**
 
 - 发起:`scene_handler.cpp` 新载入分支,写入 pending 条目之后、`AsyncLoad` 之前;覆盖在途条目时拷贝旧条目的清理状态。`ctx.ownerEpoch == 0`(旧版路由)跳过、闸门放行。
-- Lua:先 `GET owner_epoch`(缺键按 0),`≠ ctx.ownerEpoch` 立即返回 `-1`、一个标记都不删;相等时才删 `epoch ≤ N` 的标记,并用不同返回值区分四种结果:没有标记 / 删掉的是更旧代际 / 删掉的恰好是 `epoch == N` / 保留了更新代际(`inherit_absent` 等计数按此拆开)。写坏的标记一并删。*2026-12-05 批注:2026-10-23 起继承来的标记改由入场登记(`kRegisterFenceLua`)原子删掉,A2′ 只读核对(`kConfirmFenceLua`,回 0 / -1,不删键),上面几种"删掉…"的结果不再出现,`inherit_absent` 就是核对通过的次数;见文末「r2-lc#1 / r2-lc#2」节与 §12.6.10 偏差 9 / 11 的更正。*
+- Lua:先 `GET owner_epoch`(缺键按 0),`≠ ctx.ownerEpoch` 立即返回 `-1`、一个标记都不删;相等时才删 `epoch ≤ N` 的标记,并用不同返回值区分四种结果:没有标记 / 删掉的是更旧代际 / 删掉的恰好是 `epoch == N` / 保留了更新代际(`inherit_absent` 等计数按此拆开)。写坏的标记一并删。*2026-12-05 批注:2026-10-23 起继承来的标记改由入场登记(`kRegisterFenceLua`)原子删掉,A2′ 只读核对(`kConfirmFenceLua`,回 0 / -1,不删键),上面几种"删掉…"的结果不再出现,`inherit_absent` 就是核对通过的次数;见文末「r2-lc#1 / r2-lc#2」节与 §12.6.10 偏差 9 / 11 的更正。* *2026-12-07 更正:结果码改按确认脚本的实际返回分类,只剩 `inherit_confirmed` / `inherit_stale` / `inherit_reply_error` / `inherit_reply_lost`,契约之外的整数按未确认处理;见文末「2026-12-07 A2′ 结果码收口与 M7 退役」节。*
 - **闸门三态**(在 `HandlePlayerAsyncLoaded` 的会话取消判定之后、建实体之前):已确认(**针对本 `ctx.ownerEpoch` 的那一次 A2 返回了非 -1**,不能用 `max(已确认, 在途)` 覆盖)→ 建实体;EVAL 仍在途(含"GET 先发、A2 后发"——`AsyncLoad` 对在途 key 不重发 GET)→ 把载入结果暂存在 pending 条目里等应答再判;失败 → 有上限重发(例如 3 次、≤5s、单调时钟、带退避),期间保留载入结果,到期仍失败才拒绝。返回 `-1` → 一律拒建实体、回 `kEnterSceneFailed`、不补发。失败回调必须清掉 in-flight 标志。不对 `enter_gs_type == 0` fail-open。
-- **载入被放弃时补写**:本 lifecycle 删掉过 `epoch == N` 的标记、却没建出实体(会话在载入期间被 ExitGame 取消、载入报 RedisError、闸门拒绝且 EVAL 应答为空;A2 应答比放弃晚到时由应答回调按 lifecycle 处理),按 A1 同款条件脚本补写一份(`owner_epoch == N` 才 `SET "N:now"`),只发一次、走同一连接。安全性同 A1:本 lifecycle 从未建过实体,盘上仍是上一任持有者的终态。*2026-10-23 更正:"走同一连接"不再是正确性前提,补写只消费被放弃那一轮登记的原 H,更后一轮登记之后迟到即被拒(见文末「r2-lc#1 / r2-lc#2」节)。*
+- **载入被放弃时补写**:本 lifecycle 删掉过 `epoch == N` 的标记、却没建出实体(会话在载入期间被 ExitGame 取消、载入报 RedisError、闸门拒绝且 EVAL 应答为空;A2 应答比放弃晚到时由应答回调按 lifecycle 处理),按 A1 同款条件脚本补写一份(`owner_epoch == N` 才 `SET "N:now"`),只发一次、走同一连接。安全性同 A1:本 lifecycle 从未建过实体,盘上仍是上一任持有者的终态。*2026-10-23 更正:"走同一连接"不再是正确性前提,补写只消费被放弃那一轮登记的原 H,更后一轮登记之后迟到即被拒(见文末「r2-lc#1 / r2-lc#2」节)。* *2026-12-07:载入放弃补写整条退役(A2′ 只读、什么也没删,补写没有前提),见文末「2026-12-07 A2′ 结果码收口与 M7 退役」节。*
 - 补发入口:只有 `RedisSystem` 的 1s 定时器(`RetryInheritedMarkClears(now)`,到期只看条目自己的 `nextRetryAt`)。原来还挂了 Redis 重连回调,重连时忽略退避立刻补发;负责人 2026-11-05 定「重连成功不做业务逻辑」,2026-11-11 删去(见 [断线重连总纲](infra-reconnect-overview.md) R14)。正确性一直靠闸门三态与截止拒绝,不靠补发时机;代价只是 Redis 恢复后最多晚一个退避间隔才重发。
 
-**配套**:`exit_release_stats` 命名空间(written / epoch_moved / skip_cause / skip_suppressed_release / skip_suppressed_identity / skip_relocate / skip_epoch_unknown / skip_identity_conflict / skip_handoff_inflight / failed;inherit_deleted_older / inherit_deleted_exact / inherit_absent / inherit_kept_newer / inherit_epoch_mismatch / inherit_failed / inherit_refused / inherit_rewritten;exit_superseded / exit_intent_missing / exit_resave / exit_resave_capped),挂 `redis.cpp` 的 30s 快照定时器打 `[ExitRelease]` 汇总行(INFO,有变化才打);**写入 / 删除成功的逐条日志打 INFO**(验证步骤要看),失败 WARN,拒建实体 ERROR;player_id 不进任何指标 label。`player_ownership_comp.h` 与 `handoff_mark_withdraw.h` 的 handoff 键契约注释补上新写入方 / 删除方;`enter-scene-zone-routing.md` Offline-Return 补"干净断线也会写标记";告警 `SceneManagerEnterSceneHandoffAnomaly` 注释与 runbook 补 stale_marker 口径变化(见残余)。
+**配套**:`exit_release_stats` 命名空间(written / epoch_moved / skip_cause / skip_suppressed_release / skip_suppressed_identity / skip_relocate / skip_epoch_unknown / skip_identity_conflict / skip_handoff_inflight / failed;inherit_deleted_older / inherit_deleted_exact / inherit_absent / inherit_kept_newer / inherit_epoch_mismatch / inherit_failed / inherit_refused / inherit_rewritten;exit_superseded / exit_intent_missing / exit_resave / exit_resave_capped),挂 `redis.cpp` 的 30s 快照定时器打 `[ExitRelease]` 汇总行(INFO,有变化才打);**写入 / 删除成功的逐条日志打 INFO**(验证步骤要看),失败 WARN,拒建实体 ERROR;player_id 不进任何指标 label。`player_ownership_comp.h` 与 `handoff_mark_withdraw.h` 的 handoff 键契约注释补上新写入方 / 删除方;`enter-scene-zone-routing.md` Offline-Return 补"干净断线也会写标记";告警 `SceneManagerEnterSceneHandoffAnomaly` 注释与 runbook 补 stale_marker 口径变化(见残余)。*2026-12-07:`inherit_*` 现行键名与补写计数的删除见 §12.6.10 偏差 7 的批注与文末「2026-12-07 A2′ 结果码收口与 M7 退役」节。*
 
 #### 12.6.4 两名复审的必须改项及其处理
 
@@ -810,7 +842,7 @@ C++ MSBuild 必须串行 `/m:1 /nr:false`;这批代码从未编译,失败时先�
 | M4 | 归属 P3 | 快路径只比上次落地快照、不看同 key 在途 / 排队存盘,A1 可能在旧写未落地时写出标记 | 快路径收尾前查 saving / pending,不满足改走真实存盘,落地后按 M1 规则收尾 |
 | M5 | 归属 P3 | GO-2 回滚后同一个 epoch 数值再被铸一次,两节点同持 E+1,A1 给后者未存盘进度开放行口;A2 的 epoch 核对也挡不住 | 记残余;GO-2 "铸过的 epoch 不回退"另起任务(§12.3 GO-2)。*2026-10-01 批注:GO-2(§13.7)已落码(未编译):回滚改为再 INCR 一格,任何值都不会被铸两次,本条残余随之消除* |
 | M6 | 归属 P3 / 活性 P3 | ReleasePlayer 在铸造**之前**发出(先发 ReleasePlayer 后提交落点),"ReleasePlayer 只跟在铸造之后"的前提错;粘性压制会让落点失败时的玩家"无实体也无标记" | 生产口径不对 `kReleasedByTransfer` 粘性压制,改由 A1 的 owner_epoch 条件把关;dev 旁路由 scene 侧与 `AllowUnsafeCrossNodeHandoff` 同步的开关压制;`skip_suppressed` 拆成 release / identity 两个计数;"ReleasePlayer 打到活实体被静默踢下线"记残余(可选缓解:对非交接实体先 GET location,仍指向本节点就忽略——与 GO-2 有取舍,拿不准时保持现状) |
-| M7 | 归属 P3 / 活性 P2 | A2 先删后建:载入被放弃(会话取消 / RedisError / 闸门拒绝)时标记没了、实体也没建,玩家重新掉进 18 环 | A2 返回值区分四种结果;ctx 记"本 lifecycle 删过 epoch==N 的标记";所有放弃出口与晚到的 A2 应答按 A1 同款条件补写一次 |
+| M7 | 归属 P3 / 活性 P2 | A2 先删后建:载入被放弃(会话取消 / RedisError / 闸门拒绝)时标记没了、实体也没建,玩家重新掉进 18 环 | A2 返回值区分四种结果;ctx 记"本 lifecycle 删过 epoch==N 的标记";所有放弃出口与晚到的 A2 应答按 A1 同款条件补写一次。*2026-12-07 退役:删标记已移到入场登记,A2′ 只读,本条前提不再成立,见文末「2026-12-07 A2′ 结果码收口与 M7 退役」节* |
 | M8 | 归属 P3 | 退出前发出的普通换图 EnterScene 仍在 scene_manager 排队,凭 A1 标记放行到一个会话已断的节点 | 记为 CPP-2 的一个新入口(残余),不为此推迟 A1 |
 | M9 | 归属 P3 | 意图组件缺失时"按未被取代销毁是安全一侧"不成立(有 M1 差额即丢数据;真有新会话时踢掉活玩家) | fail-closed:保留实体、摘 UnregisterPlayer、ERROR + 计数、不写 A1 |
 | M10 | 活性 P3 | A2 闸门遇 EVAL 错误零耐心;失败不清 in-flight;"同连接先 EVAL 后 GET 必已确认"不成立;R5 论据("断线后自动重发 GET")与 hiredis 实际行为(对挂起命令回空应答、`FailLoad(RedisError)`)不符 | 闸门三态 + 有上限重发(单调时钟、退避);失败回调清 in-flight;R5 论据改写成 ERROR 应答场景;残余写明"新铸 epoch 的落点被拒 = 与 CPP-2 相同的无实体状态";不对 `enter_gs_type==0` fail-open |
@@ -903,11 +935,11 @@ C++ MSBuild 必须串行 `/m:1 /nr:false`;这批代码从未编译,失败时先�
 | 部分 | 位置 |
 |---|---|
 | 意图组件 + 纯函数 | `cpp/libs/services/scene/player/system/player_exit_intent.h`:`ExitCause : uint8_t` + `kExitCauseNames` + static_assert `:34-82`;`IsSupersedingSession` `:112`;`MergeExitCause` `:145`;`DecideAfterPersist` `:172`;`ShouldRekickExhaustedExit` `:186`;`IsDeposedOnReentry` `:208`。**路径是 `player/system/`,不是交付说明早先写的 `player/comp/player_exit_intent_comp.h`** |
-| A1′ / A2′ 纯判定与 Lua | `cpp/libs/services/scene/player/system/exit_release_mark.h`:`DecideExitReleaseMark` `:112`;`kLuaWriteIfOwnerEpoch` `:167`;开关 `:227-236`;`kLuaInheritClear` `:245`;`kLuaInheritClearUnknownEpoch` `:266`(*2026-12-05 删除:没有调用方*);`DecideAbandonedRewrite` `:378`;`DecideInheritGate` `:414`;重发上限 `:436-449` |
+| A1′ / A2′ 纯判定与 Lua | `cpp/libs/services/scene/player/system/exit_release_mark.h`:`DecideExitReleaseMark` `:112`;`kLuaWriteIfOwnerEpoch` `:167`;开关 `:227-236`;`kLuaInheritClear` `:245`;`kLuaInheritClearUnknownEpoch` `:266`(*2026-12-05 删除:没有调用方*);`DecideAbandonedRewrite` `:378`;`DecideInheritGate` `:414`;重发上限 `:436-449`。*2026-12-07:`kLuaInheritClear` 别名与 `DecideAbandonedRewrite` 已删,A2′ 直接用 `handoff_sql_barrier::kConfirmFenceLua`;`kLuaWriteIfOwnerEpoch` 别名同日删除,条件写直接用 `handoff_sql_barrier::kReleaseMarkLua`;同日 A2′ 改名,`DecideInheritGate` → `DecideFenceConfirmGate` 等,见「2026-12-07 A2′ 改名」;行号以现码为准* |
 | 退出分支(Z1) | `player_lifecycle.cpp:1222-1364`(`HandlePlayerAsyncSaved`);WARN 原文 `save outran reconnect lease` 在 `:1246` |
 | 退出发起 / 快路径 | `player_lifecycle.cpp:1730-1883`(`HandleExitGameNode`,M4 在 `:1827-1842`) |
 | A1′ 写标记 | `FinishExitAfterPersist` `:1952-1960`(改派 → A1′ → 摘会话 → 销毁);判定采集 `:716-767`;条件写 `:654-709` |
-| A2′ 清标记 | 发起 `cpp/nodes/scene/handler/rpc/scene_handler.cpp:257`(守护段内)→ `BeginInheritedMarkClear` `player_lifecycle.cpp:3397`;发送 `:959`;应答 `:844`;闸门 `:1112-1133`;重发 / 截止 `:3433`,由 `cpp/libs/services/scene/core/system/redis.cpp:43`(重连)与 `:57`(1s 定时器)驱动 |
+| A2′ 清标记 | 发起 `cpp/nodes/scene/handler/rpc/scene_handler.cpp:257`(守护段内)→ `BeginInheritedMarkClear` `player_lifecycle.cpp:3397`;发送 `:959`;应答 `:844`;闸门 `:1112-1133`;重发 / 截止 `:3433`,由 `cpp/libs/services/scene/core/system/redis.cpp:43`(重连)与 `:57`(1s 定时器)驱动。*2026-12-07:A2′ 只读确认、不清标记(继承标记由入场登记删),现名 `BeginFenceConfirm` / `RetryFenceConfirms`(见「2026-12-07 A2′ 改名」);重连驱动 2026-11-11 已删,只剩 1s 定时器;行号以现码为准* |
 | 汇总行 | `EnsureExitStatsTimer` `player_lifecycle.cpp:305-342`(`[ExitPersist]` 与 `[ExitRelease]` 两行,30s,有变化才打) |
 | 各退出原因调用点 | `player_lifecycle_handler.cpp:38` kClientDisconnect;`main.cpp:163`、`:194` kNodeShutdown;`scene_node_service.cpp:176` kReleasedByTransfer;`player_lifecycle.cpp:2028` kIdentityConflict、`:2050` kSceneDrain;`s2s_player_scene_handler.cpp:45` 保持默认 kUnspecified |
 | 单测 | `cpp/tests/cross_zone_test/cross_zone_test.cpp` 共 46 个 `ExitPersist*` / `ExitRelease*`(ECS 级 `ExitPersistEcs.*` 在 `:801-1005`,`ExitReleaseEcs.RouteWithoutOwnerEpochStillWaitsForTheClear` `:1382`) |
@@ -922,11 +954,11 @@ C++ MSBuild 必须串行 `/m:1 /nr:false`;这批代码从未编译,失败时先�
 6. **M4 是"强制写一次",不是"等在途存盘"**:快路径判"不用写"、但该 key 还有未落地存盘时,调 `SavePlayerToRedisImpl(player, false)` 真写一次;真写也发不出去(交接已发起)时不同步收尾,等那笔在途存盘落地(`:1827-1842`,计 `exit_fastpath_deferred`)。
 7. **汇总行位置与键名**:不挂在 `redis.cpp` 的 30s 快照定时器上,由 `player_lifecycle.cpp` 自己挂(`EnsureExitStatsTimer`,第一次有玩家退出或第一次发起 A2′ 时挂)。`exit_*` 计数在 **`[ExitPersist]`** 行,不在 `[ExitRelease]` 行。实际键:
    - `[ExitPersist] exit_superseded exit_intent_missing exit_resave exit_resave_capped exit_exhausted_rekick exit_fastpath_deferred exit_client_msg_rejected exit_deposed_on_reentry`(`:333-340`);
-   - `[ExitRelease]` 先按判定名表输出 `attempted`(= 判定为"写"的次数,不是写成功数)、`skip_disabled`、`skip_entity_invalid`、`skip_intent_missing`、`skip_cause`、`skip_suppressed_release`、`skip_suppressed_identity`、`skip_suppressed_unspecified`、`skip_relocate`、`skip_handoff_inflight`、`skip_epoch_unknown`、`skip_identity_conflict`,然后 `written epoch_moved failed`,再按 A2′ 结果名表 `inherit_absent inherit_deleted_older inherit_deleted_exact inherit_kept_newer inherit_deleted_malformed inherit_epoch_mismatch inherit_reply_error inherit_reply_lost`,最后 `inherit_failed inherit_refused inherit_rewritten inherit_rewrite_skipped inherit_rewrite_failed inherit_rewrite_dropped_node_holds inherit_rewrite_handed_over`(`:274-303`)。规格的 `skip_suppressed` 拆成了三项。*2026-12-05:末项改名 `inherit_rewrite_dropped_newer_load`(位置不变),见偏差 11 的更正。*
+   - `[ExitRelease]` 先按判定名表输出 `attempted`(= 判定为"写"的次数,不是写成功数)、`skip_disabled`、`skip_entity_invalid`、`skip_intent_missing`、`skip_cause`、`skip_suppressed_release`、`skip_suppressed_identity`、`skip_suppressed_unspecified`、`skip_relocate`、`skip_handoff_inflight`、`skip_epoch_unknown`、`skip_identity_conflict`,然后 `written epoch_moved failed`,再按 A2′ 结果名表 `inherit_absent inherit_deleted_older inherit_deleted_exact inherit_kept_newer inherit_deleted_malformed inherit_epoch_mismatch inherit_reply_error inherit_reply_lost`,最后 `inherit_failed inherit_refused inherit_rewritten inherit_rewrite_skipped inherit_rewrite_failed inherit_rewrite_dropped_node_holds inherit_rewrite_handed_over`(`:274-303`)。规格的 `skip_suppressed` 拆成了三项。*2026-12-05:末项改名 `inherit_rewrite_dropped_newer_load`(位置不变),见偏差 11 的更正。* *2026-12-07:A2′ 结果名表改为 `inherit_confirmed inherit_stale inherit_reply_error inherit_reply_lost`,`inherit_rewrite*` 六项随 M7 退役删除,行尾只剩 `inherit_failed inherit_refused superseded`;见文末「2026-12-07 A2′ 结果码收口与 M7 退役」节。*
 8. **`save outran reconnect lease` 每次退出只打一次**(原文不变),见 §12.6.9。
 9. **A2′ 对不带 owner_epoch 的路由不再跳过**:规格写"`ctx.ownerEpoch == 0` 跳过、闸门放行";复审(归属 major)指出跳过会让上一任的 A1′ 标记在新持有期间一直有效。实现改为发 `kLuaInheritClearUnknownEpoch`(不核对归属、永不返回 -1,只删代际 ≤ Redis 当前 owner_epoch 的标记,`exit_release_mark.h:266-278`;选择逻辑 `player_lifecycle.cpp:996-1001`),闸门同样等它确认(`DecideInheritGate` 去掉了 0 直接放行,`exit_release_mark.h:414-430`)。代价:这类清理删掉当前代际后、载入又被放弃时不补写(不知道 N)。*2026-12-05 更正:这一条描述的机制已不存在。2026-10-23 起继承来的标记由入场登记(`kRegisterFenceLua`)原子删掉,A2′ 只读核对本轮登记的资格原件(`kConfirmFenceLua`,回 0 / -1,不删键);`owner_epoch` 为 0 的路由在角色登记就被拒(`RoleAdmissionSystem::RequestEnter`),建不出待入场条目、走不到 A2′。`kLuaInheritClearUnknownEpoch` 后来只剩 `return -1`、没有任何调用方,2026-12-05 删除;闸门对 0 照旧 fail-closed(确认脚本对 0 只回 ERROR),由单测 `UnknownEpochCannotBorrowCurrentHolder` 与 `RouteWithoutOwnerEpochStillWaitsForTheClear` 守住。*
 10. ~~M3 探针比规格弱~~ **已收紧**:探针改用新增的 `EtcdService::IsIdentityConfirmedFresh`(lease 已授予 / 不在重注册中 / 注册流未停 / ACK 在 TTL/2 内),见 §12.6.8。改了 engine 文件 `etcd_service.{h,cpp}`(只加一个 const 只读查询,不改任何既有行为)。
-11. **M7 晚到应答补写加了"不覆盖更新一轮的持有者"**:已放弃那一轮的 A2′ 晚到、确认删掉(或可能删掉)epoch==N 的标记时,本节点已有该玩家实体 → 丢弃补写;有更新一轮的待入场条目 → 把补写交给它;都没有 → 当场补写(`DecideAbandonedRewrite`;`player_lifecycle.cpp:875-910`)。同节点重登不铸造,两轮同为 N,只靠 owner_epoch 条件拦不住。*2026-12-05 更正:"把补写交给它"与代码不符,代码一直是**丢弃、不转交**。理由:补写只消费被放弃那一轮登记的原 H(`InheritClearState::holderFence`),更新一轮的登记已经把它换掉,转交过去脚本也只会回 -2;更新一轮也放弃时,只按它自己的记账、用它自己登记的原 H 补写。枚举 `kHandToNewerLoad` 改名 `kDropNewerLoadPending`,计数 `inherit_rewrite_handed_over`(从没有地方加过,恒为 0)改名 `inherit_rewrite_dropped_newer_load` 并从这天起真正计数,位置不变。少一枚标记只影响活性:一次跨节点重登先回 18,scene_manager 随即请求释放并补凭证(location-release-binding.md §12),不回档、不盖档。另:A2′ 改为只读核对之后,记账"删掉过当前代际"只剩确认应答丢失(结果未知)这一种,见 `exit_release_mark::MayHaveDeletedCurrent` 的注释。*
+11. **M7 晚到应答补写加了"不覆盖更新一轮的持有者"**:已放弃那一轮的 A2′ 晚到、确认删掉(或可能删掉)epoch==N 的标记时,本节点已有该玩家实体 → 丢弃补写;有更新一轮的待入场条目 → 把补写交给它;都没有 → 当场补写(`DecideAbandonedRewrite`;`player_lifecycle.cpp:875-910`)。同节点重登不铸造,两轮同为 N,只靠 owner_epoch 条件拦不住。*2026-12-05 更正:"把补写交给它"与代码不符,代码一直是**丢弃、不转交**。理由:补写只消费被放弃那一轮登记的原 H(`InheritClearState::holderFence`),更新一轮的登记已经把它换掉,转交过去脚本也只会回 -2;更新一轮也放弃时,只按它自己的记账、用它自己登记的原 H 补写。枚举 `kHandToNewerLoad` 改名 `kDropNewerLoadPending`,计数 `inherit_rewrite_handed_over`(从没有地方加过,恒为 0)改名 `inherit_rewrite_dropped_newer_load` 并从这天起真正计数,位置不变。少一枚标记只影响活性:一次跨节点重登先回 18,scene_manager 随即请求释放并补凭证(location-release-binding.md §12),不回档、不盖档。另:A2′ 改为只读核对之后,记账"删掉过当前代际"只剩确认应答丢失(结果未知)这一种,见 `exit_release_mark::MayHaveDeletedCurrent` 的注释。* *2026-12-07:应答丢失时只读的 A2′ 什么也没删,这一种也不成立;补写、`DecideAbandonedRewrite` 与 `MayHaveDeletedCurrent` 一并删除,见文末「2026-12-07 A2′ 结果码收口与 M7 退役」节。*
 12. **闸门重发参数**:首发 + 3 次重发共 4 次,且从首发起 ≤5s(单调时钟),退避 250→500→1000ms,由 1s 定时器驱动(2026-11-11 起重连回调不再提前补发,R14);在途超过截止同样拒绝(黑洞连接不回空应答)。
 13. **退出中实体的客户端消息**:除 ExitGame 外一律丢弃,回 `kFeatureUnavailable`(1006,common 段现成的业务拒绝码;tip 表没有"正在退出"专用码,按规定不新增),计 `exit_client_msg_rejected`(`scene_handler.cpp:488-501`)。战斗结算:退出中视同离线,走 `StorePendingSettlement`、不销账(`player_battle.cpp:1463`、`:1557`)。
 14. **开关**:scene 侧 dev 旁路用环境变量 `SCENE_DEV_UNSAFE_CROSS_NODE_HANDOFF`(默认关,须与 scene_manager 的 `AllowUnsafeCrossNodeHandoff` 同步打开),`HandleExitGameNode` 合并原因时读它(`:1753`)。A1′ 总开关 `SCENE_EXIT_RELEASE_MARK` 默认开,进程内第一次用到时读一次,并打 INFO `[ExitRelease] SCENE_EXIT_RELEASE_MARK=… -> on|off`(`:533-547`)。
@@ -946,7 +978,7 @@ C++ MSBuild 必须串行 `/m:1 /nr:false`;这批代码从未编译,失败时先�
 | M4 | 快路径有未落地存盘时强制真写 | `player_lifecycle.cpp:1827-1842` |
 | M5 | 记残余(GO-2 另案) | §12.6.8 |
 | M6 | 生产不对 `kReleasedByTransfer` 粘性压制;dev 开关开着时压制;压制计数拆三项 | `player_exit_intent.h:125-155`;`exit_release_mark.h:130-141`;`player_lifecycle.cpp:550-553`、`:1753` |
-| M7 | 结果五分类;`rewriteEpoch` 记"删过 N";三个放弃出口与晚到应答补写,加 `DecideAbandonedRewrite` | `player_lifecycle.cpp:773-790`、`:875-930`、`:1051`、`:1108`;`exit_release_mark.h:361-385` |
+| M7 | 结果五分类;`rewriteEpoch` 记"删过 N";三个放弃出口与晚到应答补写,加 `DecideAbandonedRewrite`。*2026-12-07 退役,见文末「2026-12-07 A2′ 结果码收口与 M7 退役」节* | `player_lifecycle.cpp:773-790`、`:875-930`、`:1051`、`:1108`;`exit_release_mark.h:361-385`(均已删) |
 | M8 | 记残余(CPP-2 新入口) | §12.6.8 |
 | M9 | 意图缺失 fail-closed:保留实体、摘 `UnregisterPlayer`、ERROR + 计数、不写 A1′ | `player_lifecycle.cpp:1284-1294`;`exit_release_mark.h:122-125` |
 | M10 | 闸门三态 + 有上限重发(单调时钟、退避、在途截止);失败回调清在途;不对 `enter_gs_type==0` fail-open | `exit_release_mark.h:387-449`;`player_lifecycle.cpp:823-842`、`:1112-1133`、`:3433-3471` |
@@ -966,7 +998,7 @@ C++ 两包共 16 条:改 10 条,补注释 3 条,报待决 3 条。
 - 计数键名统一为规格名并加 `exit_` 前缀(`inherit_deleted_current` → `inherit_deleted_exact`)。
 - 旧版路由不跳过 A2′(→ 偏差 9)。
 - 活僵尸也按 epoch 跳 ≥2 丢弃;函数改名为 `DiscardDeposedEntityOnReentry` / `IsDeposedOnReentry`。
-- 补写计数拆出 `inherit_rewrite_dropped_node_holds` / `inherit_rewrite_handed_over`,`inherit_rewrite_skipped` 回到只表示"条件写时 owner_epoch 已变"。*(2026-12-05:后者改名 `inherit_rewrite_dropped_newer_load`,见偏差 11 的更正。)*
+- 补写计数拆出 `inherit_rewrite_dropped_node_holds` / `inherit_rewrite_handed_over`,`inherit_rewrite_skipped` 回到只表示"条件写时 owner_epoch 已变"。*(2026-12-05:后者改名 `inherit_rewrite_dropped_newer_load`,见偏差 11 的更正。2026-12-07:补写计数随 M7 退役全部删除。)*
 - WARN 去重用例改成数日志条数(`LeaseOverrunWarnIsLoggedOncePerExit`,`:863`)。
 - `HasUnsettledSave` 在落地回调里恒为 false,相关注释改成实情。
 
@@ -1011,6 +1043,7 @@ Go 两包:scene_manager 的用例 `ZeroZoneOverLocationInGateZoneBehavesLikeExpl
 6. **重登清标记**
    - 单节点 30s 内重登 → `[ExitRelease][InheritClear] player=<P> epoch=<E> result=inherit_deleted_exact`,实体建成,handoff 键为 nil。
    - 同 zone 两节点、被挑到另一节点 → 无 18,epoch 变成 E+1,新节点上是 `result=inherit_deleted_older`(不是 exact:路由带的是新铸的 E+1)。
+   - *2026-12-07 更正:两种都改看 `result=inherit_confirmed`(标记由入场登记删掉,A2′ 只读确认,分不出 older / exact),handoff 键为 nil 照旧。*
 7. **A1′ 各类不写**
    - 退出存盘在途时手动 `INCR owner_epoch` → `[ExitRelease] mark not written … owner_epoch moved on`,`epoch_moved` +1。
    - `SCENE_EXIT_RELEASE_MARK=0` 下重做第 5 步 → 汇总行 `skip_disabled` +1,无 handoff 键(逐条日志是 DEBUG)。
@@ -1019,6 +1052,7 @@ Go 两包:scene_manager 的用例 `ZeroZoneOverLocationInGateZoneBehavesLikeExpl
 8. **A2′ 核对不过**(能造就做)
    - 载入前把 owner_epoch 改成不等于路由值。
    - 期望 ERROR `[ExitRelease][InheritClear] refusing entry … reason=owner_epoch no longer matches this route (clear returned -1)`,客户端收到 3023,handoff 标记没被删。
+   - *2026-12-07 更正:owner_epoch 在入场登记之前就改了时,是登记回 -1、重试到 15s 截止后拒绝,没有 InheritClear 行;要在登记之后、A2′ 之前改,期望 WARN `result=inherit_stale` 与 ERROR `refusing entry … reason=holder qualification is stale (confirm returned -1)`。标记在登记时已删,不再看"标记没被删"。*
    - 时序难卡,拿不准;造不出记 SKIP。
 9. **A2′ fail-closed**(替代 M15 的 dev 开关)
    - **不要**用 `ACL SETUSER default -eval`:它会同时拒掉 scene_manager 的落点 Lua,造成假通过。
@@ -1113,12 +1147,12 @@ Go 两包:scene_manager 的用例 `ZeroZoneOverLocationInGateZoneBehavesLikeExpl
    - zone 1 起两个 scene 节点,玩家断线后 30s 内重登。
    - login 日志出现 `decision=… ZoneId=0`。
    - 无 18(退出存盘在途时出现一次 18 可以接受,重试即过)。
-   - 被挑到别的节点:epoch +1,新节点 `inherit_deleted_older`。挑回原节点:epoch 不变,`inherit_deleted_exact`。两种都不复用旧实体。
+   - 被挑到别的节点:epoch +1,新节点 `inherit_deleted_older`。挑回原节点:epoch 不变,`inherit_deleted_exact`。两种都不复用旧实体。*2026-12-07:两种都读作 `inherit_confirmed`(见文末「2026-12-07 A2′ 结果码收口与 M7 退役」节)。*
 2. **访客在 B 区断线,30s 内从 A 区入口重登 → 回 B**
    - scene_manager(A) 出现 `Cross-zone redirect only (ownership unchanged): player=<P> target_zone=2`。
    - 客户端跟随 124 后,scene_manager(B) 出现 `Player <P> entered scene … (zone 2, home_zone 1, owner_epoch …)`。
    - 存盘 topic 仍是 `db_task_zone_1`。
-3. **断线超过 30s(租约到期)→ 回 A**:从 A 入口重登是 FirstLogin,落在 zone 1 并铸造新 epoch;A 上 `inherit_deleted_older` 清掉 B 留下的 A1′ 标记。
+3. **断线超过 30s(租约到期)→ 回 A**:从 A 入口重登是 FirstLogin,落在 zone 1 并铸造新 epoch;A 上 `inherit_deleted_older` 清掉 B 留下的 A1′ 标记。*2026-12-07:标记由 A 的入场登记删掉,A2′ 读作 `inherit_confirmed`。*
 4. **主动登出 → 回 A**:同第 3 条,不用等 30s。
 5. **跨 zone 传送途中断线后重登 → 回 A**:第一条腿已放行(location 为等待落点)时从 A 入口重登,不牵引,在 zone 1 落点并铸造;第一条腿未放行时 location 仍在 A 的节点上,同样落 A。
 
@@ -1167,6 +1201,7 @@ Go 两包:scene_manager 的用例 `ZeroZoneOverLocationInGateZoneBehavesLikeExpl
 | 13.8 | CPP-3 疏散 / 排空改派的待确认表 | 已落码(未编译) | `05f91f4b29`(自动保存,落码)+ 审查修正提交,见 §13.8 |
 | 13.9 | GO-3、`handoff_pending_no_marker` 比值告警,以及其余推迟项 | 本轮不落(GO-3 与比值告警的分母已移入 13.10;告警阈值仍等压测基线) | — |
 | 13.10 | GO-3、34 来源栅栏、拍板项处置;10-24 补:C++ 接 Prometheus、合服门禁改要注册表证据、复核订正 | 已落码(未编译、未测试) | 未提交(工作区) |
+| 13.11 | GO-3 再入屏障起点改取同号现任实例的连续在册起点(2026-12-09 本机日志:整服重启后进场景要试几次) | 已落码(未编译、未测试) | 未提交(工作区) |
 
 **编号对照**。以下是代码和其它文档对本节的引用,落笔时逐条核过:
 - **按标题引用的,已能对上**:
@@ -1753,7 +1788,7 @@ C-5(客户端收到 34 是否一定断线)已由 §12.5.4 解除。
 ### 13.6 客户端 CL-6 / CL-8(客户端未编译、Unity 未跑)
 
 **落点**
-- 客户端分支 `crosszone/client-cl6-cl8`,提交 `54034fe`,基于客户端 `origin/main` 的 `8b21583`。落在工作树 `E:/work/mmorpg-client-wt-crosszone`,没有改动主工作树。
+- 客户端分支 `crosszone/client-cl6-cl8`,提交 `54034fe`,基于客户端 `origin/main` 的 `8b21583`。落在工作树 `E:/work/mmorpg-client-wt-crosszone`〔2026-12-08 更正:是客户端仓 `luhailong-cpp/mmorpg-client` 当时的本机工作树(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕,没有改动主工作树。
 - 2026-09-29 磁盘上,该分支之上还有组队线的 `835aa1d`,以及合并提交 `96d36da`(合入了客户端 origin/main 的建角 / 角色名改动)。工作树的远端跟踪引用 `origin/main` 也已指向 `96d36da`。推送状态以客户端远端为准。
 
 **CL-6:补齐传送链上返回码的文案**
@@ -1873,7 +1908,7 @@ C++(`cpp/libs/services/scene/player/` 下,另有两个 handler 文件):
 | 同上 | `JudgeTravelOutcomeReply` | 取证应答的处置:形状校验(B2)→ 采集 `OwnershipFacts` → `ClassifyOwnership` → 按 B4–B9 分派 |
 | 同上 | `HandleTravelMarkWriteRejected` | SET 收到 ERROR 应答时调用,只处置同一代交接(§13.2 残余里的代际问题由它修掉) |
 | 同上 | `HandleTravelEnterSceneReply` | 错误应答的日志带上 `owner_epoch_after_rollback=`,回显不参与判定 |
-| 同上 | `DispatchEmergencyRelocate` | 疏散 / 排空的标记改为 `exit_release_mark::kLuaWriteIfOwnerEpoch` 条件写(脚本 09-21 就有,这次新增的是这一处调用) |
+| 同上 | `DispatchEmergencyRelocate` | 疏散 / 排空的标记改为 `exit_release_mark::kLuaWriteIfOwnerEpoch` 条件写(脚本 09-21 就有,这次新增的是这一处调用)。*2026-12-07:别名已删,现直接发 `handoff_sql_barrier::kReleaseMarkLua`(另 CAS 实体缓存的原 H)* |
 | 同上 | `SavePlayerToRedisImpl` | 强制写(`allowSkipWhenPersisted = false`)的调用方从两处变三处:退出链 M4、`StartTravelHandoff` 快路径补写、B5 采纳 |
 | 同上 | `ConcludeHandoffAfterMarkSent` | 新增 B6 这个调用点;B6 与冻结上限两支打 ERROR,其余打 WARN |
 | `system/travel_freeze_cap.h` | `MarkSentSite::kReceiptAnomaly`,名表项 `"travel_receipt_anomaly"` | B6 的 site |
@@ -1885,7 +1920,7 @@ C++(`cpp/libs/services/scene/player/` 下,另有两个 handler 文件):
 |---|---|
 | `go/scene_manager/internal/logic/owner_epoch_test.go` | 新增:`TestClassifyRollbackReply`、`TestEnterScene_RouteFailureKeepsPlacementWhenMarkerAlreadyConsumed`、`TestEnterScene_CrossZoneRedirectFailureAfterMarkerWithdrawnKeepsAwaitingPlacement`、`TestEnterScene_SecondLegRouteFailureBumpsEpochAndStaysAwaiting`、`TestEnterScene_NoEpochValueMintedTwiceAcrossRollback`、`TestEnterScene_ForwardedMarkerReopensHandoffGateAfterRollback`、`TestMintEpochLuaReplayAfterBumpedRollbackIsConflict`。改名:`TestRollbackEpochFor` → `TestPlanRouteRollback`;`TestEnterScene_RouteFailureAfterHandoffRestoresEpochForOldOwner` → `TestEnterScene_RouteFailureAfterHandoffBumpsEpochAndLeavesReceipt`;`TestEnterScene_CrossZoneRedirectKafkaFailureRestoresLocationAndEpoch` → `TestEnterScene_CrossZoneRedirectKafkaFailureBumpsEpochAndLeavesReceipt`。跟着新签名改的既有用例:`TestRollbackPlayerPlacementReportsAlreadyRolledBackOnReExecution`、`TestRollbackPlayerPlacementSkipsWhenEpochAdvancedConcurrently`、`TestRollbackUnmintedPlacementLeavesEpochUntouched` 等 |
 | `go/scene_manager/internal/logic/logic_test.go` | `TestEnterScene_KafkaRouteFailureRollsBackFirstLanding` 补断言:首次落点铸出 1,回滚后 epoch 为 2,回显为 2 |
-| `go/scene_manager/internal/logic/owner_epoch_crosslang_test.go`(新文件) | `TestSourceJudgeScriptAndInheritClearCopiesMatchCpp`:从 C++ 头文件里取出 `kLuaInheritClear` 与 `kLuaJudgeTravelOutcome` 的字面量,与本文件里的 Go 副本逐字节比对(取证脚本的副本去掉首行 `#!lua`,miniredis 不认 shebang);找不到 C++ 源码时 Skip。`TestRollbackAndInheritClearAreMutuallyExclusive`:回滚 Lua 与目标节点 A2′ 两种先后都不出现双持有。`TestSourceJudgeScriptDeletesOnlyItsOwnLineageAndSeesReceipt`:取证脚本只删本族标记,并读得到回执 |
+| `go/scene_manager/internal/logic/owner_epoch_crosslang_test.go`(新文件) | `TestSourceJudgeScriptAndInheritClearCopiesMatchCpp`:从 C++ 头文件里取出 `kLuaInheritClear` 与 `kLuaJudgeTravelOutcome` 的字面量,与本文件里的 Go 副本逐字节比对(取证脚本的副本去掉首行 `#!lua`,miniredis 不认 shebang);找不到 C++ 源码时 Skip。`TestRollbackAndInheritClearAreMutuallyExclusive`:回滚 Lua 与目标节点 A2′ 两种先后都不出现双持有。`TestSourceJudgeScriptDeletesOnlyItsOwnLineageAndSeesReceipt`:取证脚本只删本族标记,并读得到回执。*2026-12-07:C++ 侧已无 `kLuaInheritClear`,比对的是 `handoff_sql_barrier.h` 的全部 fence 脚本(Go 副本 `cppLuaConfirmFence` 等);互斥的一方实际是入场登记 `kRegisterFenceLua`(删标记),A2′ 只读确认* |
 | `cpp/tests/cross_zone_test/cross_zone_test.cpp` | `TravelOwnership.*` 7 个:`UnchangedEpochWinsRegardlessOfLocation`、`ReceiptOfThisHandoffIsAdopted`、`ReturnedAfterGrantIsNotMistakenForRollback`、`ReceiptWithFailedCrossCheckIsAnomaly`、`MovedElsewhereUnknownAndEvictedKey`、`NameTableCoversEveryVerdict`、`JudgeScriptKeepsShebangAndMget`。另有 `TravelFreezeCapEcs.LateMarkSetErrorOfOlderGenerationLeavesNewHandoffFrozen`(验证 `HandleTravelMarkWriteRejected` 的代际判断) |
 
 除 SET 被拒的代际判断有一个 ECS 级用例外(`TravelFreezeCapEcs.LateMarkSetErrorOfOlderGenerationLeavesNewHandoffFrozen`:建一个冻结中的交接实体,直接调 `HandleTravelMarkWriteRejected`,断言交接组件、冻结态与 `aborted` 计数),C++ 单测只覆盖纯函数(`TravelOwnership.*`)与脚本形状。采纳路径的 ECS 级行为(采纳 → 解冻 → 强制存盘、回执异常 → 收口)和疏散的条件写都要 Redis 应答才走得到,只能靠实跑。
@@ -1932,7 +1967,7 @@ C++(`cpp/libs/services/scene/player/` 下,另有两个 handler 文件):
    - infra 转交的"DEL 忽略 `command()` 返回值"一项,随之由原子脚本取代。
    - 应答形状校验:必须是两元素数组,owner_epoch 那一项只能是字符串或 NIL。空应答(连接断开)、ERROR、其它形状都按 B2 处理。
 5. **判定表**:见下面单列的「判定表」一节。第一刀用 `travel_freeze_cap::IsHandoffMarkSent(requestedAtMs)`,即 `requestedAtMs != 0`;SET 发出之后默认不存盘销毁,只有 B4、B5 两种正向证据能解冻。
-6. **疏散标记改为条件写**:`DispatchEmergencyRelocate` 改用 owner_epoch 条件写(`kLuaWriteIfOwnerEpoch`,与 A1′ 同一段脚本),不再用过期的 E 覆盖转写标记。epoch 已变时不写、保留原有标记,打 INFO;写失败打 ERROR;无论写没写成,都照常发改派,由 scene_manager 的换手门裁决。
+6. **疏散标记改为条件写**:`DispatchEmergencyRelocate` 改用 owner_epoch 条件写(`kLuaWriteIfOwnerEpoch`,与 A1′ 同一段脚本;*2026-12-07 别名删除,现名 `handoff_sql_barrier::kReleaseMarkLua`*),不再用过期的 E 覆盖转写标记。epoch 已变时不写、保留原有标记,打 INFO;写失败打 ERROR;无论写没写成,都照常发改派,由 scene_manager 的换手门裁决。
 7. **与骨架的三处偏离**(都保持 fail-closed;这是设计对判定表骨架的偏离,落码对定稿规格的偏离另见「与定稿规格的偏离与残余」):
    - 偏离 1:B4"epoch 未变即解冻"是回执之外的第二种正向证据。回滚不再让 epoch 回到原值,所以同一原子脚本里读到的"未变",同时证明此前从未放行、此后再也放不出去。
    - 偏离 2:B2 读失败时保持冻结,不立即销毁。
@@ -1996,7 +2031,7 @@ C++(`cpp/libs/services/scene/player/` 下,另有两个 handler 文件):
 - SET 发出之后,保留实体又解冻的出口只有三条:`JudgeTravelOutcomeReply` 的 `kUnchanged`(B4)与 `kRolledBackToSelf`(B5)两条正向证据,以及同一代 SET 被 Redis 回 ERROR(`HandleTravelMarkWriteRejected`;SET 没有执行,按 I0 属于"未发出")。
 - "放行后又回到本节点"(B7)不会被判成回滚。
 - 取证是一段原子 `#!lua` 脚本(`travel_outcome::kLuaJudgeTravelOutcome`:按 saved_at_ms 删本族标记,再 MGET owner_epoch 与 location),取代了原来的"同一连接上先 DEL 再 MGET"。
-- Go 的回滚 Lua(`luaRollbackPlayerPlacement`)与目标节点的 A2′(`kLuaInheritClear`)互斥。
+- Go 的回滚 Lua(`luaRollbackPlayerPlacement`)与目标节点的 A2′(`kLuaInheritClear`)互斥。*2026-12-07:互斥的一方现为入场登记 `kRegisterFenceLua`(登记时删标记),A2′(`kConfirmFenceLua`)只读确认。*
 
 审查后的修正(`b307403dd` 与 `1d831acb5`):
 - B6 的计数:只在 `ConcludeHandoffAfterMarkSent` 真正收口(返回 true)时才计 `rollback_receipt_anomaly`;推迟销毁时不计,由看门狗或冻结上限重判时再计。两处调用都改了(B6 本身,以及 B5 里"拿不到 `PlayerOwnerEpochComp`"的防御分支)。
@@ -2053,7 +2088,7 @@ C++(`cpp/libs/services/scene/player/` 下,另有两个 handler 文件):
      - 玩家留在原场景,收到 `kEnterSceneFailed`,能正常移动,数据没有回档。
    - **跨 zone 第一条腿回滚后采纳**(规格旧名 B4b = runbook B3a):手法同上。期望收到 `kZoneTravelTargetBusy`,不踢线,其余相同。
    - **迟到投递**(规格旧名 B5 = runbook B3c。runbook 把可接受的结局细分为四种,并列了"不可接受"清单;其中"源端先退出"那一种另有可稳定注入的 B3d):在上面两条的基础上提前 unpause,让已超时的消息补投到 gate。命中下面三种结局之一即可,两侧都不得出现同 epoch 的双存盘:
-     - 回滚先执行:目标节点 `[ExitRelease]` 行 `inherit_epoch_mismatch` +1(A2′ 返回 -1,拒建实体);客户端卡住,重登后回到源节点,epoch 为 E+2;
+     - 回滚先执行:目标节点 `[ExitRelease]` 行 `inherit_epoch_mismatch` +1(A2′ 返回 -1,拒建实体);客户端卡住,重登后回到源节点,epoch 为 E+2;*2026-12-07 更正:现在是目标节点的入场登记回 -1、重试到 15s 截止后拒绝,没有 `inherit_*` 计数与 InheritClear 行;其余不变。*
      - 目标先载入:scene_manager 打出 `[RouteRollback] outcome=marker_gone`,源端按 B8 销毁,玩家在目标节点正常游戏;
      - 源端先退出:`marker_gone`,第二条腿正常。
    - **取证被拒**(= runbook 场景 H1c):`ACL SETUSER default -eval -evalsha`(或把源节点连到只读副本)后触发一次交接取证。期望 `verify_rearmed` 持续增长、玩家保持冻结,到 70s 打出 `[ZoneTravel][MarkSentDestroy] … site=travel_freeze_cap` 并踢线 34;全程没有解冻。注意 `-eval` 会同时拒掉 scene_manager 的落点 Lua 和 scene 的存盘 Lua,窗口尽量短。
@@ -2125,7 +2160,7 @@ C++(`cpp/libs/services/scene/player/` 下,另有两个 handler 文件):
 
 5. **settle 规则**。settle 窗口 = 发出改派之后 scene_manager 还可能改 location 的最长时间 = C++ 的 gRPC deadline(13.5s)+ 一次 Kafka 写(5s)= 18.5s(`BudgetsFor` 从 deadline 派生,下限 19s)。下限按 scene_manager 允许的最小 deadline(zrpc Timeout 11.5s + 2s)取,宿主没 Apply 配置落到内置缺省 10s 时也不缩;2026-11-12 以前 deadline 是 10s、下限 15s,scene_manager 把角色目录强读与铸造的 WAITAOF 算进预算之后同批调大(§13.5)。两类情形在 settle 之前**不读**:传输失败(结果未知);还有请求结局未定。"结局未定"有三个来源:登记时就在途的更早 EnterScene(退出优先作废的交接、在途的普通换图)可能稍后才被放行;同一玩家上一次改派的条目还没收口、它名下的请求结局未定;本次改派已发出、还没认领到带应答体的完成通知。读到"没变"时,只有"没有请求结局未定,且证据不是成功应答 / 传输失败"才许在 settle 之前踢。
 6. **踢线**。按票据里抄下的 (会话, gate 实例) 直推 gate:先 tip `kEnterSceneFailed`,再踢线 34(reason 同码)。gate 实例已换、gate 不在时推不出去,如实记成 `push_gate_replaced` / `push_gate_gone`。踢之前在代码里复核一次:本节点此刻有他的有效实体就不踢、也不补写,改判 `landed_here` / `superseded`。
-7. **无法核实时**(连续 10s 读不到)。本节点读不到 ≠ scene_manager 写不了,所以只有"本节点替他发的请求都确定没写过落点"才盲踢(`kick_unverified`):没发出去、落地两类;或被拒且拒绝码发生在任何落点写之前(白名单 1 / 4 / 5 / 8 / 17 / 18 / 20 / 21,`PlayerLifecycleSystem::SmRejectedBeforeAnyPlacementWrite`)。其余一律放弃、不踢(`gave_up_unverified`,ERROR):成功应答、等不到完成通知、传输失败、还有请求结局未定、以及 7 / 19 / 3 这类可能已写过落点的拒绝。
+7. **无法核实时**(连续 10s 读不到)。本节点读不到 ≠ scene_manager 写不了,所以只有"本节点替他发的请求都确定没写过落点"才盲踢(`kick_unverified`):没发出去、落地两类;或被拒且应答证明拒绝发生在任何落点写之前 —— 两条都要:scene_manager 在应答里声明本次执行没写过落点、没推过路由(`EnterSceneResponse.rejected_before_placement_or_route`,按执行路径置位),且拒绝码在核过出处的白名单里(1 / 4 / 5 / 8 / 17 / 18 / 20 / 25,`PlayerLifecycleSystem::SmRejectedBeforeAnyPlacementWrite`);判定入口 `SmReplyProvesNoPlacementWrite`,2026-12-05 起([scene-enter-chain-residuals.md](scene-enter-chain-residuals.md) §15)。旧版 scene_manager 不填声明,一律按可能写过处理。其余一律放弃、不踢(`gave_up_unverified`,ERROR):成功应答、等不到完成通知、传输失败、还有请求结局未定、以及 7 / 19 / 3 这类可能已写过落点的拒绝。
 8. **凭证补写降级为兜底**。GO-2 的回滚自己会把所凭标记转写到新代际,改派时写的那份多半还在,所以踢线前只在必要时按同一次核实读到的 owner_epoch 条件补写一份(`MarkWriteSite::kRelocateRefresh`)。不写的五种情形按顺序判:读数不是"没变"或 owner_epoch 为 0;已有同代有效标记;本节点有该玩家实体或载入在途;本节点身份未确认(含疏散中);dev 不安全旁路开着。读到的 owner_epoch 只当条件写的参数与日志,不写进任何 `PlayerOwnerEpochComp`。
 9. **落回本节点**。进场路由带着票据那条会话回到本节点时转 `landing`,由 1s 扫描看实体建出来没有:建出且会话一致 → `landed_here`;会话换了 → `superseded`;路由到过而载入已不在途 / 等过 60s → 核实(期望改成"仍指向本节点")后踢。进场带来的是另一条会话时直接按 `superseded` 结清,不踢。
 10. **收敛谓词**。`IsEmergencyRelocateDrained`(身份冲突疏散)与停机谓词都要等待确认表清空,各受一道 15s 看门狗约束;停机谓词第一次"只剩待确认表"时打一次逐条积压清单(`backlog site=shutdown_drain`)。冲突 drain 的看门狗到期后 Node 走 Shutdown,所以被它放下的条目还会在停机谓词下再等一道 15s(1s 扫描仍在跑,settle 落在这个窗口里的条目会被读到并踢线);两道都到期还剩的条目才是真的只放弃、不踢。代价:scene_manager 不可达时,失去身份的节点最长约 30s 才退出(此前约 15s),期间只读 Redis、只推 gate。
@@ -2200,6 +2235,7 @@ C++(`cpp/libs/services/scene/player/` 下,另有两个 handler 文件):
   - **2026-10-14**:已由登录代次栅栏收口([scene-enter-session-fence.md](scene-enter-session-fence.md) §5):`ReconcileRelocateOnReentry` 挪到栅栏放行之后;待确认条目记下派发时的登录代次,实体销毁后陈旧入场也会被它拒掉。
 - 普通换图传输失败后一个 settle 窗口内被排空时,"更早请求可能被放行"漏报(在途组件已被摘掉);收口要改 gRPC 第二批的代码,本轮只登记。
 - 盲踢的拒绝码白名单是手抄的静态表,依赖这八个码在 `enterscenelogic.go` 的每个出处都早于落点写;scene_manager 以后新增或挪动拒绝点要复核它(`player_lifecycle.h` 的注释写明了复核义务)。
+  - **2026-12-05**:不再单凭这张表。scene_manager 在拒绝应答里按本次执行声明有没有写过落点 / 推过路由,scene 要声明与白名单同时成立才盲踢、才重发托管改派;以后有人在落点写之后也回一个表里的码,声明照样是 false,不会盲踢([scene-enter-chain-residuals.md](scene-enter-chain-residuals.md) §15)。新增落点写或推送时要在发出之前置位(`EnterSceneLogic.placementOrRouteAttempted` 的注释写明了这条义务)。
 - dev 旁路的"跳过补写"在默认本地栈里不生效(P8);生产口径(scene_manager 旁路关)不受影响。
 
 **2026-11-12 补:托管条目**([player-connection-lost-hold.md](player-connection-lost-hold.md) §4.3,未编译、未测试)。离线托管中的角色被排空 / 疏散时
@@ -2253,7 +2289,7 @@ scene_manager 没放行(没发出去 / 可重试的拒绝 / 已过 settle 的结
 **授权**:负责人 2026-10-23「没上线,玩家数据可以完全清空……没做完的话你就按最标准的方式去做,数据强一致性,代码可读可以易懂,可水平扩展」,并明确客户端代码、协议生成、编译与冒烟交给 Gemini。§13.9 与交接一屏版「要负责人拍板」里属于服务器代码的几项按本节处置。C++ 节点接 Prometheus(runbook G1 / G2)要新增第三方依赖,按 AGENTS §10.2 仍需单独授权,不在本节。
 
 **1. GO-3 的现状变了:数据风险已被资格围栏堵上,活性从"等租约自愈"变成"永久卡死"**
-- 数据面:落地围栏线的 `save_barrier.handoff_fence`(文末「同 owner 迟到交接标记」节)规定同一 owner_epoch 只允许同一进程实例登记。同号新进程按原 E 登记必被 `kRegisterFenceLua` 拒绝,两个进程同持一代不再可能。数据一致性地图 handover-single-writer#1 的"旧盖新"在当前树上不可达。
+- 数据面:落地围栏线的 `save_barrier.handoff_fence`(*2026-12-07 补注:现为独立 hash `player:{<pid>}:handoff_fence` 的同名字段*;文末「同 owner 迟到交接标记」节)规定同一 owner_epoch 只允许同一进程实例登记。同号新进程按原 E 登记必被 `kRegisterFenceLua` 拒绝,两个进程同持一代不再可能。数据一致性地图 handover-single-writer#1 的"旧盖新"在当前树上不可达。
 - 活性面:C++ `node_allocator.cpp` 从 1 往上取最小空号,崩溃后租约到期再起的进程几乎总会拿回原号;location 只记 node_id,同物理节点落点不铸新 epoch;LeaveScene 已改为等待预算不授权删除。三者叠加,崩溃节点上的玩家会被永久挡在门外。§13.9 写的"回可重试的 18,租约到期后由 LeaveScene 自愈"在当前树上不成立。文末节里"当前同物理节点判断不含 instance,此处拒绝可能损害可用性"指的就是这件事,本节补上"由 SceneManager 正式推进归属"这一半。
 
 **2. GO-3 方案:按持有进程自己盖的章判"已被顶替",不改 proto**
@@ -2273,7 +2309,7 @@ scene_manager 没放行(没发出去 / 可重试的拒绝 / 已过 settle 的结
   - 镜像已表明持有实例不是现任、但 etcd 复核没做成(超时 / 不可达):同样一个字节不改地回 17 —— 照旧路由注定被同号新进程拒掉,下一次重试再复核。ERROR 日志按持有实例每 30s 最多一条(带被抑制条数);
   - 证据成立、再入屏障未过:EnterScene 一个字节都不改,回可重试的 17(`ErrSceneReentryBarrier`)。照旧路由只会让同号新进程按原 E 登记、必被拒;
   - 屏障已过:与 `playerLocationOwnerDead` 同一处理,把位置当作无持有者,落点必铸新 epoch,接管成功后归还旧场景人数。旧实例若其实还活着(进程暂停 / etcd 单边分区超过屏障),它之后的存盘被 owner CAS 拒绝,交接与释放标记也因 owner_epoch 已变、资格已被新持有者轮换而写不出去。只丢它未落盘的进度,不会旧盖新,与 §11.5"属主进程已从注册表消失"是同一个例外。
-- 屏障起点:本副本观察到该实例从注册表消失的时刻。watch DELETE、同一个键换了实例、重同步新旧快照差集都会登记(`load_reporter.go`)。没登记过的(副本是之后才启动的),以本次 etcd 复核为首次观察,实际消失只会更早,方向安全。屏障内重试不再复核 etcd。
+- 屏障起点:本副本观察到该实例从注册表消失的时刻。watch DELETE、同一个键换了实例、重同步新旧快照差集都会登记(`load_reporter.go`)。没登记过的(副本是之后才启动的),以本次 etcd 复核为首次观察,实际消失只会更早,方向安全。屏障内重试不再复核 etcd。*2026-12-09:本 zone 另有第二种证据 —— location 那个节点号的现任实例在本副本镜像里连续在册的起点,两种取早的;只有第一种时,与 scene 一起重启的 scene_manager 会让每名「旧 scene 进程非正常退出(整机宕机、强杀)时在线」的玩家第一次进场景都白挡一个屏障。见 §13.11。*
   - (2026-10-24 复核订正)实例重新在册(watch PUT、复核判在册)时作废它旧的消失记录;每次全量重同步后,仍不在册的已记录实例一律改记为此刻(断档期间可能「回来又消失」,保守后推一个屏障)。否则漏掉一次「重注册 + 再消失」会拿陈旧时刻提前放行。
   - 记录保留 24h(实例 UUID 每次启动新生成、不会复用,规模等于这段时间死掉的进程数);初版复用 death_at 的 10 分钟,清掉后长尾玩家会被重新压一个屏障。
   - 屏障内资格是 F(持有者已在同一段 Lua 里原子写出交接标记、不再写这一代)时不拦,交给换手门凭标记判断;否则失租进程的疏散改派会在屏障内全部被 17 挡住。屏障过后 F 照常接管。
@@ -2284,10 +2320,10 @@ scene_manager 没放行(没发出去 / 可重试的拒绝 / 已过 settle 的结
 - 守卫:
   - `owner_replaced_crosslang_test.go` 钉住三件跨语言事实:字段名 `handoff_fence`、资格第二段取 `node_uuid`、`NodeInfo.node_uuid = 8`;
   - `go/shared/savebarrier/handoff_fence.go` 的解析与 C++ `ParseFence` / Lua `fence()` 同一口径,拒绝面逐条对齐。
-- 代价:每次带位置的 EnterScene 多一次 `HGET save_barrier handoff_fence`(在册实例不带 uuid 的旧版注册时不读;LeaveScene 只在没拿到判死 / 标记证据时才读)。只有资格章与现任实例对不上时才打 etcd,而且读的是占位键(每个节点一条、几十字节),并按上面的规则合并。热路径成本没有压测数据;它和 `owner_epoch` 的 GET 同一个 hash slot,压测显示显著时可以合并成一次往返(同 slot pipeline 或两条命令的小 Lua),不要用 location.update_time 之类做预筛 —— 那会制造「该接管却永远不接管」。
+- 代价:每次带位置的 EnterScene 多一次 `HGET save_barrier handoff_fence`(*2026-12-07 补注:现读 `player:{<pid>}:handoff_fence`*)(在册实例不带 uuid 的旧版注册时不读;LeaveScene 只在没拿到判死 / 标记证据时才读)。只有资格章与现任实例对不上时才打 etcd,而且读的是占位键(每个节点一条、几十字节),并按上面的规则合并。热路径成本没有压测数据;它和 `owner_epoch` 的 GET 同一个 hash slot,压测显示显著时可以合并成一次往返(同 slot pipeline 或两条命令的小 Lua),不要用 location.update_time 之类做预筛 —— 那会制造「该接管却永远不接管」。
 - 残余:
   1. 旧实例失租后以别的节点号重注册且仍持有玩家:判"在册",不接管,该玩家仍卡。C++ `ReRegisterExistingNode` 保留原号,正常不出现;
-  2. 副本重启后屏障从复核时刻重新起算,最多多等一个屏障;
+  2. 副本重启后屏障从复核时刻重新起算,最多多等一个屏障;*2026-12-09:本 zone 的位置改为最多等到副本起来满一个屏障(现任实例的在册起点不早于副本第一次看到它),别的 zone 不变,见 §13.11。*
   3. 旧实例失租超过屏障仍活着时,未落盘进度丢失(只丢不盖),同 handover-single-writer-v#1;
   4. 进程交易持有方(`account_role_admission` 里旧实例未关闭的入场世代)不在本项范围:登记新入场不受它影响,交易侧的处理归落地围栏线。
   5. (2026-10-24 复核补)资格 E 小于当前 owner_epoch 的被顶替情形仍会卡住:例如跨节点交接已铸 E+1、location 改到目标节点,目标进程在登记资格之前崩溃、又被同号顶替。此时资格还是源进程的 `E|U7|F`,第 3 条不成立;即使放宽,源进程 U7 可能健在、仍在册,第 4 条也不成立。登录恰好落回该节点时新进程能按 E+1 登记(`kRegisterFenceLua` 允许更大的 E 盖过),挑到别的节点则一直 18,LeaveScene 也拿不到证据。改动前同样卡住,不是回归。根治要在落点 Lua 里原子比对资格原文、并用「location 节点的现任实例启动晚于 location 写入」作证据,或改 C++ 资格契约允许同号新实例补写凭证,两者都要单独评审。另一条收口线 `location-release-binding.md` §17(无资格持有者由权威方带围栏撤销,2026-10-24 设计、未落码)正好覆盖「原件 E < location E」这一类,落码后本条改为指向那里(**2026-10-30 已落码、未编译:本条由 §17 收口,见 §17.9**);`location-release-binding.md` §3.3 残余(1)、§17.1 与 `release_fence.h` 里「等被顶替(GO-3)」的说法已按此订正。
@@ -2299,7 +2335,7 @@ scene_manager 没放行(没发出去 / 可重试的拒绝 / 已过 settle 的结
 - 任一侧认不出时照发,与旧行为相同:34 是让客户端脱困的出口,没有证据就丢,会让一个实体已被销毁的客户端挂在原地。比进程实例号,不比 node_id 或实体句柄。
 - 只拦 34:前面那条 tip 仍会送到,多显示一条"传送未成"只是提示不准,不断连接。客户端契约不变。
 - 残余(2026-10-24 复核补;2026-11-05 定为接受、不改代码):gate 在转发时就改绑，这时目标还没接住玩家。目标随后拒绝入场(资格登记失败、A2′ 清继承标记失败、CL-C1 预检)时，只经 `SendTipToPendingSession` / `RefuseInheritedEntry` 推 3023，不推 34，也不通知 gate 解绑。源端如果此时正因冻结上限(70s，多见于 zone Redis 不可用)、改派踢线或回滚采纳后的退出推 34，这条 34 会被栅栏丢掉。
-  - 客户端不会因此挂住。3023 是 login 与 scene 共用的进场失败通知，按 `go/login/.../entergamelogic.go` `notifyEnterGameFailed` 注释的实情，当前 Unity 客户端收到后直接拆连接回选服。3023 本身没送到时(推送是尽力而为)，还有客户端自己的 60s 进场超时兜底。robot 这类同连接重试的客户端会再发 EnterGame，重新走一遍落点与入场。
+  - 客户端不会因此挂住。3023 是 login 与 scene 共用的进场失败通知，按 `go/login/.../entergamelogic.go` `notifyEnterGameFailed` 注释的实情，当前 Unity 客户端收到后直接拆连接回选服。3023 本身没送到时(推送是尽力而为)，还有客户端自己的 60s 进场超时兜底。robot 这类同连接重试的客户端会再发 EnterGame，重新走一遍落点与入场。*2026-12-09 订正:客户端 2026-11-12(`mmorpg-client` `2978c8071`)起改为有选角界面且连接还在时不拆连接、回到选角(`GameClient.cs` `EnterGameAndWaitScene` 的 `onReselect`),连接已断才拆连接回选服;`notifyEnterGameFailed` 的注释已同步。本条「不会挂住」的结论不变。*
   - 不改的理由。让目标的拒绝出口改发「3023 + 34」会改变客户端可见行为：同连接重试的客户端会被逼回选服，属客户端契约，两版要同批改。另加一条「拒绝入场即通知 gate 解绑」的内部 RPC 不改客户端契约，但只覆盖「3023 没送到、源端又恰好推 34」这种双重故障，而这种情形已经有客户端超时兜底；为它新增协议和 gate 状态不值得(AGENTS §11.2 KISS / YAGNI)。哪天客户端改成收到 3023 后留在原连接等待，再补解绑通知：按会话号与路由的 owner_epoch 条件清除绑定，迟到的解绑不能清掉更新的绑定。
 - 覆盖面:同 zone"交接其实已放行、会话已改绑、源没收到应答"的那一类。跨 zone 时旧会话从没被改绑,34 先于迟到的 124 到达的情形不在此列,仍按 §13.2 记残余。
 
@@ -2340,6 +2376,92 @@ scene_manager 没放行(没发出去 / 可重试的拒绝 / 已过 settle 的结
 - **复核订正**:见第 2、3 条里的「2026-10-24 复核订正」;复核由 5 个视角独立找问题、各配一名对抗核查者,9 条成立、1 条推翻(为既有缺口,登记在残余 6)。
 
 **Java 版**:GO-3 与 34 来源栅栏已在 Java 仓 `PARITY.md` 登记为「Java 待做」,待核对 Java 的节点号复用与 gate 踢线来源。资格围栏一族按文末节的结论不适用。其余各项是本仓内部实现,客户端契约不变。
+
+### 13.11 2026-12-09 GO-3 再入屏障起点改取同号现任实例的连续在册起点(未编译、未测试)
+
+**起因**。负责人反映:启动服务器后,进场景要试几次才进得去。查 2026-12-09 的本机日志,下面的时间按本机时区(UTC-5)写。C++ 日志行的时间戳是 UTC+8(减 13 小时),C++ 日志文件名里的时间是 UTC。
+- 10:56:44,旧 scene 进程(实例 `7a700b89…`,`bin/logs/cpp_nodes/scene.20261209-141304.*.log`)写下最后一行日志。随后整机蓝屏重启(System 日志 Kernel-Power 41,BugcheckCode `0xEF`,10:58:15 开机),进程没走关机流程,玩家 `…4235` 还在线。它在交接资格里盖的章(状态 H)留在 Redis。
+- 11:12 整服重启。11:12:25 新 scene 进程(实例 `6017ade5…`)按最小空号拿回 node 1;11:12:32 scene_manager 启动完。新 scene_manager 从没见过旧实例在册,所以没有它的消失记录。
+- 11:13:55,玩家第一次 EnterGame。GO-3 的五条证据都成立(§13.10 第 2 条),但本副本没有消失记录,只能以这次复核为首次观察:打 INFO `reentry barrier 20s starts now`,回 17。login 把 scene_manager 的任何拒绝都推成 tip 3023(`kEnterSceneFailed`),客户端收到后回到选角。
+- 11:13:55–11:14:07,两条连接上共 8 次 EnterGame 被 17 挡下。11:14:18,第三条连接的 EnterGame 赶上屏障到期(11:13:55 + 20s),按无持有者接管、铸新 epoch,11:14:19 进场。
+
+**结论**:不是服务端代码出错,也不是数据问题。GO-3 再入屏障的起点取得太保守:scene_manager 与 scene 一起重启时,拿不到旧实例消失的时刻,只能从玩家第一次进场景算起。所以 scene 进程没走退出流程就消失时(整机宕机、断电、强杀),它名下在线的玩家在整服重启后第一次进场景,都要白等一个屏障(20s = `CppNodeDrainBudget` 15s + `ReentryBarrierClockSkewMargin` 5s),哪怕旧进程早已停了十几分钟。本地停服脚本 `tools/scripts/cpp_nodes.ps1 -Command stop` 用 `Stop-Process -Force` 强杀,同样不走退出流程,所以本地每次带着在线玩家重启都会碰到。逐步的代码流程与完整时间线见事故复盘 [incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md](../ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md)。
+
+**需求**:不降低安全性,让「旧实例早已不在、现任实例早已在册」的情形在第一次进场景时就接管。屏障本身(等旧实例排空、留出时钟余量)不能少,只是起点要取本副本手里最早、而又仍然安全的证据。
+
+**设计**:屏障起点取下面两种证据里早的一个(`owner_replaced.go`):
+- a. 本副本观察到持有实例从注册表消失的时刻(原有的:watch DELETE、同键换实例、重同步差集)。
+- b. location 那个节点号的**现任实例**在本副本镜像里**连续在册**的起点,即 `nodeEntry.registeredSince`。
+  - 镜像每写一条注册(watch PUT、fullSync 换镜像),如果同一个键、同一个 etcd `CreateRevision`、同一个实例 UUID,就沿用旧起点,否则记为此刻(`registrationSeenSince`,`load_reporter.go`)。
+  - `CreateRevision` 是这个键这一次存在的创建修订号,键删了再建就会换,所以能认出中间断过。值更新、watch 断档后的重同步,都不会让起点变晚。
+- 其余照旧:
+  - 两种证据都没有时(别的 zone 走注册表直读、单测夹具),以本次复核为首次观察。
+  - 已有起点而屏障未过时,不打 etcd。
+  - 屏障已过时,先做 etcd 线性一致复核;复核做不成,仍回 17。
+  - 屏障内资格为 F 时,交给换手门。
+
+**为什么 b 安全**。屏障要保证的是:从持有实例 H 在 etcd 里失去租约的时刻 t_gone 起,等满它的排空预算加时钟余量。a 的观察时刻不早于 t_gone,所以安全。b 同样不早于 t_gone:
+1. 现任实例 R 占着节点号 N。C++ 首次注册用 `PutIfAbsent` 认领占位键 `SceneNodeService.rpc/allocated/node_type/<T>/node_id/<N>`(`etcd_manager.cpp` `RegisterNodeService`),H 的占位键还在时,R 认领不了。所以 R 注册之前,H 的占位键已经删了。占位键与服务注册键挂同一个租约、同生同灭,占位键删了就是租约已失。
+2. H 失租后重注册只认领原号:`etcd_service.cpp` 在 `reRegistering` 时跳过 `selectNodeId`,用 `PutIfAbsentOrOwned` 认领原来的占位键。号已被 R 占住时 CAS 失败,走 `OnNodeIdConflictShutdown`,排空后退出。所以 R 在册期间,H 不会以任何号回来。
+3. 本副本第一次看到 R 的注册,一定晚于 R 注册,也就晚于 t_gone。fullSync 记的是读完快照之后的此刻,只会更晚。
+
+两种证据都不早于 t_gone,取早的仍不早于 t_gone,安全方向不变。屏障之外的两道防线照旧:放行后落点必铸新 epoch,H 若其实还活着,它的存盘会被 owner CAS 拒绝;TiDB 写权行对迟到的写入回 STALE_OWNER。
+
+**逐条想过的反例**:
+- 同一个键的值更新(负载、状态刷新):`CreateRevision` 与实例都不变,沿用起点。正确。
+- watch 断档期间 R 失租又重注册(键删了再建):`CreateRevision` 换了,起点重记为此刻,只会更晚。
+- 断档前镜像里这个键是 H,断档期间 H 被 R 顶替:实例变了,起点重记为此刻。
+- 键被原地覆盖成别的实例(`CreateRevision` 不变、UUID 变):按协议不会出现(要先拿到占位键);真出现了也重记,起点只晚不早。
+- `CreateRevision` 为 0(认不出):一律重记。生产上 etcd 给出的修订号恒大于 0,这条只防夹具。
+- H 不在节点 N 上:第 3 条要求资格 E 等于 location 的 owner_epoch。跨节点落点必铸新 epoch,同一代 E 只可能在 location 那个节点登记,所以 H 一定在 N 上待过。
+- R 就是 H(只重启了 scene_manager):资格章等于现任实例,不判顶替,与 b 无关。
+- 时钟倒退:`elapsed < 0` 照旧按屏障未过处理。
+- 多副本:每个副本用自己的镜像和自己的观察时刻,各自安全。
+
+**顺带修好的一件事**:每次 fullSync 后,a 会把仍不在册的已记录实例一律改记为此刻(§13.10 第 2 条的 10-24 复核订正)。只有 a 时,每次全量重同步都会给还没回来的玩家重新压一个屏障。有了 b,只要现任实例的键没断过,重同步就不再推后起点。
+
+**改动**(都在 `go/scene_manager/internal/logic/`):
+- `load_reporter.go`:`nodeEntry` 加 `createRevision`、`registeredSince`;`applyNodeSnapshot` 与 `handleWatchEvent` 的 PUT 分支在写镜像前定起点。
+- `owner_replaced.go`:
+  - 新增 `registrationSeenSince`;
+  - `knownNodeRegisteredInstance` 多返回在册起点;
+  - `playerLocationOwnerReplaced` 的屏障起点取 a、b 早的;
+  - 按 b 放行时打 INFO `holder instance is gone from etcd; node … has been registered by instance … since … in this replica's mirror, so the holder was gone before then and the reentry barrier … has elapsed`,同一持有实例 30s 最多一条;
+  - 文件头注释同步。
+- `enter_hosted_placement.go`:跟着改调用签名。
+- 单测 `owner_replaced_test.go`:
+  - `TestEnterScene_ReplacedOwnerBarrierCountsFromSuccessorRegistration`:本次日志的形态。没有消失记录,现任实例在册满一个屏障,第一次进场景就接管,复核一次,铸新 epoch。
+  - `TestEnterScene_ReplacedOwnerRecentSuccessorRegistrationHoldsBarrier`:在册不满一个屏障,回 17,一个字节不改,不打 etcd。
+  - `TestPlayerLocationOwnerReplacedBarrierStartsAtTheEarlierEvidence`,三种组合:
+    - 被重同步后推的 a,由更早的 b 盖过;
+    - 更早的 a 盖过刚开始的 b;
+    - 两者都在屏障内。
+  - `TestRegistryMirrorRegisteredSinceOnlySurvivesTheSameKeyIncarnation`,watch PUT 与 fullSync 两条路径:同键、同修订号、同实例沿用起点;换修订号、换实例、修订号为 0 时重记。
+- 名实订正:
+  - 子用例「旧实例仍挂在别的键下(失租后以新号重注册,进程还活着)」改名为「…(镜像里任何键登记着它都算在册)」。C++ 失租重注册不换号(上面第 2 点),原名写的是协议里不存在的情形。
+  - `go/login/.../entergamelogic.go` `notifyEnterGameFailed` 注释里「客户端收到 3023 直接拆连接回选服」已过时,改为客户端 11-12 起的实情;§13.10 第 3 条同一句加了订正批注。
+
+**效果**:按本次的时间线,scene 在 11:12:25 注册,scene_manager 11:12:32 起来,第一次 fullSync 就记下 R 的起点;玩家 11:13:55 进场景时,起点已过去 80 多秒,第一次就接管。整服重启后,只有在 scene_manager 起来不满 20s 时就进场景的玩家还会被挡,最多挡到它起来满 20s。
+
+**客户端表现(不改)**:
+- login 对 scene_manager 的任何拒绝都推 3023。客户端 2026-11-12 起,在有选角界面且连接还在时回到选角(`GameClient.cs` `onReselect`),所以 17 的「可重试」语义没有传到客户端,玩家看到的是「进不去,要再点一次」。
+- 给 17 单独做「稍后自动重试」要改客户端契约,两版同批改,本次不做。本次修的是根因(白挡的屏障),修好后正常重启路径不再出现。
+
+**残余**(都是修不了或不该在这里修的):
+1. 别的 zone 的位置没有证据 b,照旧从第一次复核起算。本副本没有那个 zone 的镜像,走注册表直读,直读只拿得到此刻的注册,拿不到「从什么时候起连续在册」。要有 b,得让注册带上启动时刻,属于 C++ 注册契约变更。而跨 zone 的被顶替持有者只在跨 zone 交接中途崩溃时出现,不值得为此改契约。
+2. scene_manager 起来不满一个屏障时进场景的玩家,仍会被挡到它起来满一个屏障。b 的起点不早于本副本第一次看到注册,这是安全性要求的下限。
+
+**交 Gemini**(只跑,红了保留首错原文交回):
+1. 在 `go/scene_manager` 下跑 `gofmt -l ./internal/logic`,应无输出(本窗口对改动的四个文件跑过,无输出)。
+2. `go vet ./internal/logic/...`。
+3. `go test ./internal/logic/ -run 'OwnerReplaced|ReplacedOwner|RegistryMirror|ApplyNodeSnapshot' -count=1`,再全量 `go test ./internal/... -count=1`。
+4. 在 `go/login` 下 `go build ./...`(只改了注释)。
+5. 冒烟(可选):
+   - 起全套服务,登录进场景,不走关机流程硬杀 scene 进程,再整服重启;
+   - 等 scene_manager 起来满 20s 后进场景,应一次进去;
+   - scene_manager 日志应有上面那条按 b 放行的 INFO,没有 `reentry barrier … starts now`。
+
+**Java 版**:Java 仓 `PARITY.md` 的 GO-3 一行在 2026-11-27 核为「已有等价」:Java 靠 `PlayerStore` 的 owner_epoch 单调围栏与实例目录承接,没有交接资格,也没有这道再入屏障。本次只改 scene_manager 内部的屏障起点,客户端契约不变。已在 `PARITY.md` 顶部登记一条待核:Java 整服重启后,scene 进程非正常退出(整机宕机、强杀)时在线的玩家第一次进场景,会不会被类似的等待挡住。
 
 ## 14. 连续换场景期间的玩家消息寻址与可靠投递(2026-10-13，设计参考)
 
@@ -2803,7 +2925,7 @@ sequenceDiagram
 | 入口 | 核对内容 |
 |---|---|
 | [player_lifecycle.cpp](../../cpp/libs/services/scene/player/system/player_lifecycle.cpp)：`SavePlayerToRedisImpl`、`BeginTravelHandoff` | 持久组件序列化、按 home_zone 选 topic、原始两表任务、SQL 交接屏障 |
-| [handoff_sql_barrier.h](../../cpp/libs/services/scene/player/system/handoff_sql_barrier.h)：`kPublishMarkLua` | 两表 ACK 与 pending 同版、旧 owner 复核后才写 handoff |
+| [handoff_sql_barrier.h](../../cpp/libs/services/scene/player/system/handoff_sql_barrier.h)：`kPublishMarkLua` | 两表 ACK 与 pending 同版、旧 owner 复核后才写 handoff。*2026-12-07：已随存盘直提改为 `kPublishMarkDirectLua`，调用方在最终存盘明确成功之后才发，脚本不再比 ACK（player-save-direct-commit.md §6）* |
 | [enterscenelogic.go](../../go/scene_manager/internal/logic/enterscenelogic.go)：`handleCrossZoneRedirect` | Gate 票据准备 → 等待落点 CAS → Kafka ACK → 应答及条件回滚 |
 | [changesceneutil.go](../../go/scene_manager/internal/logic/changesceneutil.go)：`placePlayerLocation` | location、owner_epoch、handoff 的原子提交 |
 | [entergamelogic.go](../../go/login/internal/logic/clientplayerlogin/entergamelogic.go)：`EnterGame`、`applyLoadedPlayerSession` | 目标预加载、会话分支、BindSession、EnterScene 的顺序 |
@@ -2819,10 +2941,10 @@ sequenceDiagram
 
 本节修订旧“DEL 已完成便可解冻、标记 TTL 到期可销账”的假设。原本机两个独立 Redis 连接已确定复现：撤标记先完成，旧 `SET` 随后抵达，在同 owner 下重新造出可用凭证；原红按原件保留。下面是当前源码合同，尚须当前源编译、金样与真 Redis 重验，不把历史 C++ / Unity 结果说成修后绿。
 
-- `save_barrier.handoff_fence` 是不设 TTL 的单字段：`E|S|N|A|K|T`。E 为原 owner_epoch，S 为原 scene instance，N 为本次 SQL 确认的入场 generation，A 为本次加载固定随机令牌，K 为 H（持有）/F（冻结发布）/R（撤销），T 为转换令牌。E/N 用规范 uint64 十进制字节比较，不转 Lua number。
+- `save_barrier.handoff_fence` 是不设 TTL 的单字段（*2026-12-07 补注：现为独立 hash `player:{<pid>}:handoff_fence` 的同名字段，见 [玩家域 Redis Cluster](redis-player-store-cluster.md) §5 键表*）：`E|S|N|A|K|T`。E 为原 owner_epoch，S 为原 scene instance，N 为本次 SQL 确认的入场 generation，A 为本次加载固定随机令牌，K 为 H（持有）/F（冻结发布）/R（撤销），T 为转换令牌。E/N 用规范 uint64 十进制字节比较，不转 Lua number。
 - 新加载与已有实体复用均在 `RoleAdmissionSystem` 原 SQL 确认之后、`Activate` 之前登记。资格来自原 `PlayerEnterContext`，不从实时 confirmed identity 给旧请求补世代或会话。每次异步边界复核原 weak state、generation、Seal/Close 与原 15 秒截止；首次读到的 prior 与候选 A/T 在有限重试中固定。
 - Lua 登记同时核原 owner 和 prior。相同 E 只允许同 S 的更大 N；相同 N 仅完全相同原 H 幂等。旧加载即使迟到读到新 prior 也因 N 下限被拒。相同 E 的新 instance 不得自行接任，须由 SceneManager 的正式归属推进证明；当前同物理节点判断不含 instance，此处拒绝可能损害可用性，但不能为放行而放宽资格。
-- 登记成功原子清继承标记，后续 A2 仅确认原 H，不再次删除。发布在同一 Lua 中核双 SQL ACK、CAS 原 H→本轮 F、写原 E:t 标记。A1、疏散、弃载和改派补写只消费实体/原记录缓存的资格；实体和原记录都缺席的 session-ended 分支拒绝补发，不按刚读取的 owner 造权。*（同日评审后修订：一律拒发会让"持有节点活着而不持有"的 location 永远删不掉 —— location-release-binding.md §15 起等待超时不再授权删除。session-ended 分支改为读本进程实例在原 E 下登记的 fence 原件、重核仍完全不持有后以该原件 CAS；仍不按读到的 owner 造权，见下一节写入口对照表与 location-release-binding.md §3.3。）*
+- 登记成功原子清继承标记，后续 A2 仅确认原 H，不再次删除。发布在同一 Lua 中核双 SQL ACK、CAS 原 H→本轮 F、写原 E:t 标记（*2026-12-07 补注：双 SQL ACK 已随旧存盘路径删除，发布脚本改名 `kPublishMarkDirectLua`、由 `PublishAndEnterTravel` 发出；前置条件改为冻结快照存盘明确提交（go/db Save 回 COMMITTED / EQUAL，[player-save-direct-commit.md](player-save-direct-commit.md) §6），脚本只核 owner_epoch、CAS 原 H→本轮 F、写标记*）。A1、疏散、弃载和改派补写只消费实体/原记录缓存的资格（*2026-12-07：弃载补写已退役，见「2026-12-07 A2′ 结果码收口与 M7 退役」节*）；实体和原记录都缺席的 session-ended 分支拒绝补发，不按刚读取的 owner 造权。*（同日评审后修订：一律拒发会让"持有节点活着而不持有"的 location 永远删不掉 —— location-release-binding.md §15 起等待超时不再授权删除。session-ended 分支改为读本进程实例在原 E 下登记的 fence 原件、重核仍完全不持有后以该原件 CAS；仍不按读到的 owner 造权，见下一节写入口对照表与 location-release-binding.md §3.3。）*
 - 中止即使尚无标记也先撤资格。原 H 或本轮 F 转换至发出前固定的新 H/R，确认后才解冻；迟到旧 SET 因 token CAS 被拒。在线组件未获确认持续冻结，原硬上限仍可按既有不存盘销毁规则收尾，不把 TTL 或重试表到期当成确认。
 - 每个转换候选必须在发送前缓存。已提交丢回包时只重放同一 H/R、目标 E 和 location 原字节；不能临时生成另一个令牌后误判已被取代。回调核原 entity/holder/冻结代次，旧回包不摘新实体组件。
 - B4/B5 先撤成原 R 再复核原 owner/location 整字节。B5 仍须原回执、同节点落点及 E+2 交叉成立；只有 CAS 原 R→固定新 H 成功，才在同一回调先提升缓存 epoch、后解冻并强制保存。任何失败保持冻结，不凭当前读值采纳新归属。
@@ -2834,13 +2956,13 @@ sequenceDiagram
 
 第二轮审计 r2-lc#1、r2-lc#2（[data-overwrite-rollback-audit-r2-20261019.md](data-overwrite-rollback-audit-r2-20261019.md) §3.6）的共同根因：zone Redis 存活探测（`RedisManager::DropUnresponsive`，PING 15s 无应答）摘下旧连接、`redisAsyncFree` 正常 close 之后，内核仍在重传旧连接上未确认的 EVAL，它可能晚于重连后新连接上的命令执行。"同连接 FIFO"只在一条连接内成立，跨"摘连接前 / 重连后"两条连接不成立；经四层代理或 Sentinel 也一样。所以标记写的防迟到必须在 Redis 端用围栏令牌原子判定，不能靠连接顺序、墙钟或"通常不会迟到"。
 
-采用上一节的 `save_barrier.handoff_fence`（方案 a：每玩家一个永久资格字段，登记、发布、撤销、恢复都在同一段 Lua 里 CAS）。没有采用：(b) 字段保护的写方令牌 `schema_writer`（[mixed-version-persist-field-protection.md](mixed-version-persist-field-protection.md) §5.2）只在严格屏障存盘成功时写入，新持有者首存之前 hash 里仍是上一任的令牌，恰好盖不住 r2-lc#2 "重载后立刻收到迟到 A1′"的窗口；(c) 重连后先 `CLIENT KILL ID` 旧连接，经代理时杀到的是代理的后端连接或不被支持，Sentinel 切主后旧连接可能连在另一台实例上，还要给每条业务命令加启动屏障；只用 Redis `TIME` 判时效要假设时钟偏差与迟到上限，不采用。
+采用上一节的 `save_barrier.handoff_fence`（*2026-12-07 补注：现为独立 hash `player:{<pid>}:handoff_fence`*；方案 a：每玩家一个永久资格字段，登记、发布、撤销、恢复都在同一段 Lua 里 CAS）。没有采用：(b) 字段保护的写方令牌 `schema_writer`（[mixed-version-persist-field-protection.md](mixed-version-persist-field-protection.md) §5.2）只在严格屏障存盘成功时写入，新持有者首存之前 hash 里仍是上一任的令牌，恰好盖不住 r2-lc#2 "重载后立刻收到迟到 A1′"的窗口；(c) 重连后先 `CLIENT KILL ID` 旧连接，经代理时杀到的是代理的后端连接或不被支持，Sentinel 切主后旧连接可能连在另一台实例上，还要给每条业务命令加启动屏障；只用 Redis `TIME` 判时效要假设时钟偏差与迟到上限，不采用。
 
 | 写入口 | 脚本 | 消费的原资格 | 迟到时为什么被拒 |
 |---|---|---|---|
-| `BeginTravelHandoff` 发布（r2-lc#1） | `kPublishMarkLua` | 交接组件缓存的原 H → 本轮 F | 取证 `kJudgeOutcomeLua` 在读证据之前同一原子步骤把原 H（或本轮 F）撤成 R；之后恢复 R→新 H、中止 H→新 H。现任不是原 H，返回 -2，不写 |
+| `BeginTravelHandoff` 发布（r2-lc#1） | `kPublishMarkLua`（*2026-12-07：现为 `kPublishMarkDirectLua`，由 `PublishAndEnterTravel` 发出*） | 交接组件缓存的原 H → 本轮 F | 取证 `kJudgeOutcomeLua` 在读证据之前同一原子步骤把原 H（或本轮 F）撤成 R；之后恢复 R→新 H、中止 H→新 H。现任不是原 H，返回 -2，不写 |
 | A1′ `FinishExitAfterPersist`（r2-lc#2） | `kReleaseMarkLua` | 实体 `PlayerOwnerEpochComp.handoffFence` | 同节点短重连重载在 `RoleAdmissionSystem` 里登记同 E、同 S、更大 N 的新 H（同时原子清继承标记）；原 H 不再是现任，返回 -2（评审后从 0 改为 -2，与发布同码，计 `superseded`，与 owner 已推进的 0 / `epoch_moved` 分开） |
-| A2′ 放弃补写（`kInheritRewrite`） | `kReleaseMarkLua` | 被放弃那一轮登记的 H | 更后一轮登记已换掉 fence，返回 -2 |
+| ~~A2′ 放弃补写（`kInheritRewrite`）~~ 2026-12-07 退役 | `kReleaseMarkLua` | 被放弃那一轮登记的 H | 更后一轮登记已换掉 fence，返回 -2。退役理由见「2026-12-07 A2′ 结果码收口与 M7 退役」节 |
 | 疏散 / 排空改派 `DispatchEmergencyRelocate` | `kReleaseMarkLua` | 实体原 H | 同 A1′ |
 | 改派踢线前补写（`kRelocateRefresh`） | `kReleaseMarkLua` | 待确认条目缓存的原 H | 同 A1′；原改派已写成（fence 已是 F）时也返回 -2，见残余 3 |
 | 会话结束凭证（`kSessionEndedCredential`，评审后修订） | `kCredentialMarkLua` | 本节点完全不持有、没有缓存的原 H：先 `HGET` 读现任原件，回调里重核"仍完全不持有"（含在途入场登记与未落地存盘）且原件 E == 期望 E、S == 本进程实例，才以**读到的原件**（H / F / R 皆可）CAS 到新 F | 读到原件之后任何新的持有都会先轮换原件（同节点登记更大 N / 跨节点接手铸 E+1），迟到或重放的凭证帧回 -2 / 0；不按读到的 owner 造权。[location-release-binding.md](location-release-binding.md) §3.3 更正 |
@@ -2855,3 +2977,145 @@ sequenceDiagram
   3. 改派已写成 F 之后标记被消费或过期，踢线前补写返回 -2；**评审后修订**：玩家重登撞门时，scene_manager 的登录撞门释放请求（location-release-binding.md §12）落到本节点、走会话结束凭证，本节点自己的 F 原件可以被消费写出凭证（整节点疏散期间身份不确认，不写，等节点退出后由注册表证据收口）。
   4. `RoleAdmissionSystem` 的登记已落地又被撤销（15s 截止 / Seal）时，登记脚本删掉的继承标记没有即时补写路径；**评审后修订**：撤销留下的 R 原件同样能被会话结束凭证消费，下一次 LeaveScene 重试 / 登录撞门即可收口。
 - **Java 版**：不适用。Java 的跨节点交接是一笔 MySQL 交出事务（Java 仓 `PARITY.md`「跨节点换图与归属交接」行的有意差异 D1），没有 handoff 标记、A1′ / A2′ 与 `ReleasePlayer` 凭证这条链；结局不明时用加锁读探测（在同一行锁上等旧事务提交或回滚），不依赖连接顺序。只读核对 PARITY 行文，未读 Java 源码细节，不登记 PARITY。
+
+### 2026-12-07 A2′ 结果码收口与 M7 退役
+
+r2 第五轮审计（partition-core 尾段「C++ 交接与释放粘合」，Opus 5.5 Max；本周 Fable 额度用完，负责人决定改用它，偏离 AGENTS §10.3）核实的问题，已改代码与单测，未编译、未运行。
+
+**问题**：A2′ 发的是 `exit_release_mark::kLuaInheritClear`，它只是 `handoff_sql_barrier::kConfirmFenceLua` 的旧名别名。确认脚本只读，只回 `0`（owner_epoch 仍是 E、资格仍是本轮登记的原 H）/ `-1`（任一不成立）/ ERROR。分类却仍按 2026-10-23 之前"先核归属再删"那一版：`1..4`（删了更旧代际 / 删了当前代际 / 保留更新代际 / 删了坏标记）脚本回不出来，却被 `IsInheritClearConfirmed` 判成核对通过；`0` 叫 `inherit_absent`；"应答丢失 = 可能删了当前代际"（`MayHaveDeletedCurrent`）驱动载入放弃时的补写（M7：`AbandonInheritClear` / `DecideAbandonedRewrite` / `rewriteEpoch` / `holderFence` / 六个 `inherit_rewrite*` 计数）。名字、计数、注释与脚本的实际契约都对不上；契约之外的整数被当成"确认"是 fail-open。
+
+**分析**：
+
+1. 1..4 今天不可达，但分类是闸门放行的依据：脚本将来若加了正整数返回码，或别的脚本被误接到这里，闸门会在没确认的情况下建实体。按 fail-closed，契约之外的一切都只能是"未确认"。
+2. 继承标记自 2026-10-23 起由入场登记 `kRegisterFenceLua` 在同一原子步骤里删掉，A2′ 不删任何键。M7 的前提"A2′ 删过当前代际的标记、载入又被放弃，所以要补写"不再成立：应答丢失时 A2′ 什么也没删。补写还是一次真实的写（`kReleaseMarkLua`，H→F），却没有任何地方需要它。
+3. 少一枚标记的后果只是活性：玩家下一次跨节点落点回 18，scene_manager 随即请持有节点按会话结束释放、补写凭证（[location-release-binding.md](location-release-binding.md) §12），下一次重试放行；不回档、不盖档。
+
+**改法**（按「名字跟实际脚本走、不可达的码删掉、未知码一律按未确认」）：
+
+- `exit_release_mark.h`：删别名 `kLuaInheritClear`；`InheritClearResult` 只留 `kConfirmed`（0）/ `kStale`（-1）/ `kReplyError`（ERROR、非整数、契约之外的整数）/ `kReplyLost`（空应答），名表 `inherit_confirmed` / `inherit_stale` / `inherit_reply_error` / `inherit_reply_lost`；`IsInheritClearConfirmed` 只认 `kConfirmed`；删 `MayHaveDeletedCurrent`、`AbandonedRewriteDecision`、`DecideAbandonedRewrite`。步骤名（`InheritClear*`、日志 `[ExitRelease][InheritClear]`、指标前缀 `inherit_`）沿用，runbook 按它 grep。*（同日稍后已改名，不再沿用，见下文「2026-12-07 A2′ 改名」。）*
+- `player_lifecycle.{h,cpp}`：A2′ 直接发 `handoff_sql_barrier::kConfirmFenceLua`；删 `AbandonInheritClear` 及其四个调用点（闸门拒绝、载入失败、载入期间会话取消、被更新世代取代的排空）、晚到应答的补写、`InheritClearState::rewriteEpoch` / `holderFence`、`MarkWriteSite::kInheritRewrite`、`[ExitRelease]` 行的 `inherit_rewritten` / `inherit_rewrite_skipped` / `inherit_rewrite_failed` / `inherit_rewrite_dropped_node_holds` / `inherit_rewrite_dropped_newer_load` / `inherit_rewrite_superseded`。`-1` 的拒绝原因改成 `holder qualification is stale (confirm returned -1)`。
+- 单测（`cross_zone_test.cpp`）：`ReplyClassification` 按新四类重写；新增 `IntegersOutsideTheConfirmContractAreNeverConfirmed`（1..5、-2 → `kReplyError`、未确认、按失败重发）与 `ConfirmLuaReturnsOnlyZeroOrMinusOne`（脚本正文除 ERROR 外只有 `return -1` / `return 0`，脚本加新返回码时先红）；删 `AbandonedLateReplyNeverRewritesOverANewerHolder`。`currency_test.cpp` 的源码契约改为断言载入失败只回收认领播种的状态。Go 跨语言金样的副本改名 `cppLuaConfirmFence`，注释改按"登记删标记、A2′ 只读确认"写。
+
+**不采用的替代**：
+
+- **放弃时一律补写**（把"可能删过"换成"总是补"）：入场登记只在首次读到时抓一次 prior（`RoleAdmissionSystem` 的 `fencePrior`）并在重试里重放 CAS。放弃时把原 H 轮换成 F，同节点更新世代那条在途登记的重放就一直回 -2，直到 15s 截止被拒 —— 拿一次活性换另一次更糟的活性。
+- **保留 `MayHaveDeletedCurrent(kReplyLost)`**：它的前提（A2′ 会删键）已经不成立，留着只会让读代码的人继续以为 A2′ 删标记。
+- **把 1..4 映射成 `kStale`**：-1 的语义是"资格已被取代，拒建、不重发"，契约之外的整数说明脚本或接线出了错，应按 ERROR 有上限重发、到期拒绝，并在 `inherit_reply_error` 上看得见。
+
+**观测口径变化**：`inherit_absent` / `inherit_deleted_older` / `inherit_deleted_exact` / `inherit_kept_newer` / `inherit_deleted_malformed` 一律读作 `inherit_confirmed`；`inherit_epoch_mismatch` 读作 `inherit_stale`。注意 owner_epoch 在入场登记之前就已推进时（如 GO-2「回滚先执行、迟到的路由后到」），是**登记**回 -1、每秒重试到 15s 截止后拒绝（客户端收进场失败 tip），走不到 A2′，没有任何 `[ExitRelease][InheritClear]` 行；`inherit_stale` 只在登记之后、A2′ 之前资格又被取代时出现。A2′ 的结果也分辨不出"目标节点有没有消费令牌（删标记）"，那一步在登记里、没有日志，判读改看 scene_manager 回滚的 `marker_gone` 与目标节点是否建出实体。
+
+### 2026-12-07 B4/B5 恢复结果未知重发
+
+同一轮审计核实，已改代码与单测，未编译、未运行。
+
+**问题**：判定表 B4（epoch 未变）/ B5（采纳回滚回执）都先经 `ResumeTravelAfterRevocation` 用 `kResumeFenceLua` 把取证脚本换成的 R 换回新 H，回 1 才解冻。这一步在 Redis 未连接、命令没发出、空应答或 ERROR 时直接返回，不重挂看门狗；而取证（`ResolveTravelOutcome` / `JudgeTravelOutcomeReply`）在同样情形下都重挂。`PlayerTravelHandoffComp::resumeFence` 的注释写着"已提交丢回包只重放同一候选"，`ResolveTravelOutcome` 也会在 `resumeFence` 非空时直接改走恢复 —— 重放的机制在，却没有触发者：首次看门狗（发出 EnterScene 时挂的那个）若已到期过，一次丢包就让本可原地解冻的玩家冻满 70s 上限，按「标记已发出」不存盘销毁并踢线（kick 34）。冻结那一刻的状态已落盘，不丢数据，只伤活性。
+
+**改法**（`player_lifecycle.cpp` `ResumeTravelAfterRevocation`）：结果未知的三处（未连接 / 发不出 / 回调里非整数应答）与取证同一口径：保持冻结、计 `verify_rearmed`、`ArmTravelReplyWatchdog` 重挂；到期经 `ResolveTravelOutcome` 按已固定的候选重发，`kResumeFenceLua` 对已落地的同一候选幂等回 1。整数 0（owner / location 已变、又有标记、原件已被轮换）是明确拒绝，不重发，补一条 WARN，终局仍归冻结硬上限。回调里"先抬 epoch、后摘交接组件"同步完成的顺序加了钉住注释（`HandleReleaseFromSceneManager` 的期望 owner_epoch 比对与 `release_fence` 的「交接在途」守卫依赖它）。单测 `TravelOwnershipEcs.UnchangedOwnershipWithResumeOutcomeUnknownKeepsFrozenAndRearms`：B4 走真实取证应答入口、宿主无 Redis，断言不解冻、不销毁、不清 markEpoch、候选已固定、`verify_rearmed` +1。
+
+**不采用**：恢复失败就地 `AbortTravelHandoff`（它先要撤销原 H，同样依赖 Redis，结果未知时一样保持冻结，只是换了一条更长的路）；按 TTL 推断恢复成功（本文「同 owner 迟到交接标记」节已定不以 TTL 推断任何资格转换）。
+
+### 2026-12-07 撤销结果未知重放
+
+partition-core 合并复核（Opus 5.5 Max，偏离 AGENTS §10.3 同上）核实，已改代码与单测，未编译、未运行。
+
+**问题**：`AbortTravelHandoff` 的撤销（`kRevokeFenceLua`：原 H / 本次发布的 F → 新 H，标记从未写成也轮换）只有回 1 才解冻。Redis 未连接（首次调用就直接返回）、命令没发出、空应答或 ERROR 时只把 `cancellationPending` 放回 false，之后再没有触发者：候选 `cancelFence` 已固定在组件上，脚本对已落地的同一候选幂等回 1，重放的条件都在，却没人重放。于是一次丢包或一次 Redis 闪断（包括 `BeginTravelHandoff` 里本来就因 "zone redis not connected" 才放弃的那一支）就让本可原地解冻的玩家冻满 70s：标记没占代次（`requestedAtMs == 0`）→ `kDestroyMarkNeverSent`；已占代次（发布命令没发出、发布被 ERROR 拒）→ `ConcludeHandoffAfterMarkSent`。两支都 tip + 踢线 34 + 不存盘销毁，分区愈合得再快也救不回来 —— 正是 partition-core「对称分区再愈合」要排除的形态。与上节恢复口是同一个缺口，上节「不采用」已点到"它先要撤销原 H，同样依赖 Redis，结果未知时一样保持冻结"。数据面：冻结期间实体没有新改动；存盘阶段失败才放弃的几支（拒存 / 存盘看门狗），冻结前没落盘的改动会随不存盘销毁丢掉 —— 早一点确认撤销、解冻后由常规存盘写下去，这一类回档也一并收掉。
+
+**分析**：
+
+1. 重放安全。`kRevokeFenceLua` 全程 CAS：owner_epoch 仍是原 E 才写新 H；原件必须仍是原 H / 本次发布的 F / 本候选三者之一，否则回 0。同一候选已落地时原件就是 ARGV[3]，重写同值、回 1。与迟到的发布帧竞争时先到者赢：发布先落地，撤销把 F 换成新 H、按 stamp 删掉本次标记，目标节点的入场登记 CAS 失败；撤销先落地，迟到的发布 CAS 失败。两种先后都不会出现双持有。
+2. 何时停。回 1 → 回调采纳新 H，`AbortTravelHandoff` 的确认分支摘组件、解冻。回 0（原资格已被别人轮换 / owner_epoch 已推进）是明确拒绝，重放只会再回 0：记 `cancellationRefused` 停止重放，冻结到新 ctx 或硬上限（与 B4/B5 "整数 0 不重发"同一口径）。契约之外的整数按结果未知，继续重放。
+3. 谁来驱动。现成的冻结硬上限 1s 扫描（`EnforceTravelFreezeCaps`）：不在 Redis 重连成功回调里补发（[infra-reconnect-overview.md](infra-reconnect-overview.md) R14「重连成功不做业务逻辑」），不另挂定时器；重放由 70s 上限封顶，最坏每个卡住的玩家每秒一次 EVAL。
+
+**改法**：
+
+- `player_ownership_comp.h`：`PlayerTravelHandoffComp` 加 `cancellationRefused`。
+- `travel_freeze_cap.h`：纯判定 `ShouldReplayRevocation(hasRevocationCandidate, revocationInFlight, revocationRefused)`；顺手改正 `IsHandoffMarkSent` 注释里"同一个回调里同步 AbortTravelHandoff 摘掉组件"的旧说法（现在先撤销、回 1 才摘）。
+- `player_lifecycle.cpp`：`EnforceTravelFreezeCaps` 对没到上限、判定要重放的，按 id 重查后以组件上记下的原因与 tip 口径调 `AbortTravelHandoff`（`cancelFence` 已固定时它只重放同一候选）；撤销回调对非整数应答补 WARN `[ZoneTravel] handoff revocation outcome unknown for player …`，整数 0 记 `cancellationRefused`。
+- `player_lifecycle.h`：`AbortTravelHandoff` 与 `EnforceTravelFreezeCaps` 的契约注释同步。
+- 单测 `TravelFreezeCap.ReplayRevocationOnlyWhenStartedIdleAndNotRefused`（判定真值表）。~~扫描接线这一层没有 ECS 级用例：单测宿主没有玩家域 Redis，`AbortTravelHandoff` 未连接时不改任何状态，重放与否观察不到，靠实跑（runbook 的交接放弃类场景，断开 zone Redis 数秒再恢复，玩家应在恢复后 1s 内解冻、收到失败 tip，而不是 70s 后被踢）。~~ *2026-12-08 订正：同文件的 `LifecycleCoroutineTest` 夹具接着一个可编排应答的假 Redis（`HeldPlayerRedis`，同一真实 loop 上的 TCP 服务端），扫描接线可以测，已补两条 ECS 级用例：`LifecycleCoroutineTest.TravelAbortReplaysAnUnknownRevocationFromTheFreezeSweep`（撤销回 ERROR → 回调不重发、候选不变、保持冻结 → 冻结扫描同步发出逐字节相同的重放 → 回 1 后解冻并采纳新 H）与 `LifecycleCoroutineTest.TravelAbortStopsReplayingOnceTheRevocationIsRefused`（回 0 → 记 `cancellationRefused` → 扫描不再重放、保持冻结）。上面的实跑降为冒烟，不再是唯一证据。*
+
+**不采用**：
+
+- 撤销结果未知就地解冻：撤销没确认，原 H 可能仍是现任、发布甚至可能已落地，解冻后的存盘会盖过目标节点（本文「同 owner 迟到交接标记」节的 I0 前提）。
+- 只给"首次调用时 Redis 未连接"补一次定时重试：丢包 / ERROR 同样需要，统一交给 1s 扫描更简单。
+- 新增计数 `revocation_replayed`：`scene_travel_handoff_*` 的字段顺序有单测钉住，加字段要连带改汇总行、导出与测试；WARN 行加终局计数（`aborted` / `freeze_cap_reached`）已够判读。
+
+### 2026-12-07 A2′ 改名
+
+partition-core 合并复核（Opus 5.5 Max，偏离 AGENTS §10.3 同上），已改代码、单测、runbook，未编译、未运行。
+
+**问题**：A2′ 自 2026-10-23 起只做一件事——新载入建实体之前发 `handoff_sql_barrier::kConfirmFenceLua`（只读，只回 0 / -1 / ERROR），核对 owner_epoch 仍是路由带来的 E、交接资格原件仍是本轮入场登记写下的原 H；继承来的 handoff 标记由入场登记 `kRegisterFenceLua` 在同一原子步骤里删掉。名字却还停在"先核归属再删标记"那一版：`InheritClear*`、`BeginInheritedMarkClear`、日志 `[ExitRelease][InheritClear]`、计数 `inherit_*`、拒绝原因 `inherited-mark clear …`。这不是措辞问题：M7 放弃补写正是按"A2′ 可能删过当前代际的标记"设计的（上文「A2′ 结果码收口与 M7 退役」），名字把读代码的人带进了同一个误判。那一节当时写"步骤名沿用、runbook 按它 grep"，理由不成立——runbook 在仓里，跟着一起改即可；项目未上线，不需要兼容旧名。
+
+另有一处名实不符随改名一起收口：拒建实体的 `RefuseInheritedEntry` 除了 A2′ 闸门，也被建实体阶段的预检（目标场景缺失 / actor 网络号分配失败 / 新玩家入场没完成）复用，每次都计 `inherit_refused`、打 `[ExitRelease][InheritClear] refusing entry`，把非 A2′ 的拒绝算到了 A2′ 头上。
+
+**对照**（左旧右新；带 `exit_release_mark::` 的在 `exit_release_mark.h`，其余在 `player_lifecycle.{h,cpp}`）：
+
+| 旧 | 新 |
+|---|---|
+| `InheritClearResult` / `kInheritClearResultCount` / `kInheritClearResultNames` / `InheritClearResultName` | `FenceConfirmResult` / `kFenceConfirmResultCount` / `kFenceConfirmResultNames` / `FenceConfirmResultName` |
+| `ClassifyInheritClearReply` / `IsInheritClearConfirmed` / `IsInheritClearFailure` | `ClassifyFenceConfirmReply` / `IsFenceConfirmed` / `IsFenceConfirmFailure` |
+| `InheritClearPhase` / `InheritGateDecision` / `DecideInheritGate` | `FenceConfirmPhase` / `FenceConfirmGateDecision` / `DecideFenceConfirmGate` |
+| `kInheritClearMaxAttempts` / `kInheritClearDeadline` / `InheritClearRetryDelay` / `IsInheritClearExhausted` | `kFenceConfirmMaxAttempts` / `kFenceConfirmDeadline` / `FenceConfirmRetryDelay` / `IsFenceConfirmExhausted` |
+| `InheritClearState`、`PlayerEnterContext::inheritClear` | `FenceConfirmState`、`PlayerEnterContext::fenceConfirm` |
+| `BeginInheritedMarkClear` / `RetryInheritedMarkClears` | `BeginFenceConfirm` / `RetryFenceConfirms` |
+| 文件内 `SendInheritClear` / `ScheduleInheritClearRetry` / `HandleInheritClearReply` / `tlsInheritClearLifecycleSeq` | `SendFenceConfirm` / `ScheduleFenceConfirmRetry` / `HandleFenceConfirmReply` / `tlsFenceConfirmLifecycleSeq` |
+| `RefuseInheritedEntry(id, reason, ctx)` / `RefuseInheritedEntry(id, reason)` | `RefusePendingEntry(id, reason, ctx)`（通用，不计 A2′）/ `RefuseEntryOnFenceConfirm(id, reason)`（A2′ 闸门，计 `fence_confirm_refused`） |
+| `exit_release_stats::inheritResults` / `inheritFailed` / `inheritRefused` | `fenceConfirmResults` / `fenceConfirmFailed` / `fenceConfirmRefused` |
+| 日志 `[ExitRelease][InheritClear] … result=inherit_confirmed\|inherit_stale\|inherit_reply_error\|inherit_reply_lost` | `[ExitRelease][FenceConfirm] … result=fence_confirmed\|fence_confirm_stale\|fence_confirm_reply_error\|fence_confirm_reply_lost` |
+| `[ExitRelease]` 行与 `scene_exit_release_events_total{event}` 的 `inherit_failed` / `inherit_refused` | `fence_confirm_failed` / `fence_confirm_refused` |
+| `… clear failed … will retry` | `… confirm failed … will retry` |
+| `[ExitRelease][InheritClear] refusing entry … (metric=inherit_refused)` | `[PendingEnter] refusing entry … fence_confirm_attempts=… hosted=…`（A2′ 的四种 reason 另计 `fence_confirm_refused`） |
+| reason `inherited-mark clear kept failing` / `… deadline passed` / `no inherited-mark clear confirmed for this owner_epoch` | `fence confirm kept failing` / `fence confirm deadline passed` / `no fence confirm for this owner_epoch` |
+| `waiting for the inherited-mark clear of owner_epoch …` | `waiting for the fence confirm (A2') of owner_epoch …` |
+| C++ 套件 `ExitReleaseInheritClear.*`；`ExitReleaseEcs.*Clear*` 三条、`DelayedClearOnlyConfirmsOriginalRegisteredHolder` | `ExitReleaseFenceConfirm.*`；`LoadWithoutConfirmForItsEpochIsRefused` / `RouteWithoutOwnerEpochStillWaitsForTheConfirm` / `FailingConfirmKeepsTheLoadThenRefusesWhenExhausted`、`DelayedConfirmOnlyPassesForOriginalRegisteredHolder` |
+| Go `TestSourceJudgeScriptAndInheritClearCopiesMatchCpp` / `TestRollbackAndInheritClearAreMutuallyExclusive`（子用例 `inherit_clear_first_…` / `rollback_first_makes_inherit_clear_refuse`） | `TestHandoffFenceScriptCopiesMatchCpp` / `TestMarkedRollbackAndRegistrationAreMutuallyExclusive`（`registration_first_consumes_the_token` / `rollback_first_makes_registration_refuse`） |
+
+确实指"入场登记删掉的继承标记"的说法保留（如 `exit_release_mark.h` 头注释里登记"并清继承标记"、Go 金样里"登记 N=2（原子清继承标记）"）：那是登记做的事，名实相符。命名空间 `exit_release_mark` 与日志前缀 `[ExitRelease]` 不动：A1′ 写标记、A2′ 载入核对同属"断线释放标记"这套设计。
+
+**值班 / 复盘**：改名之前的二进制仍打旧名，按上表换读；runbook 已全部换成新名（场景期望里更早的结果名如 `inherit_deleted_older` 先按各处原注映射到"核对通过"，再按上表读作 `fence_confirmed`）。本文 2026-12-07 之前各节（含当日的「A2′ 结果码收口与 M7 退役」与各处 *2026-12-07 更正* 注）是记录，保留当时的名字，同样按上表换读。`fence_confirm_refused` 从这一版起只计 A2′ 闸门的拒绝，与改名前的 `inherit_refused` 不能直接比（后者混着建实体阶段的预检拒绝）。
+
+**不采用**：只改日志与计数、保留 C++ 标识符——读代码的人照样被 `BeginInheritedMarkClear` 误导；旧名做别名过渡——项目未上线，别名只会让两个名字长期并存（`kLuaInheritClear` 就是这样留了一个多月）。
+
+### 2026-12-08 可推广的做法：原子脚本应答怎么接
+
+上面「A2′ 结果码收口」「B4/B5 恢复结果未知重发」「撤销结果未知重放」「A2′ 改名」四节是同一类缺口：调用方处理 Redis 原子脚本（Lua）应答的方式，跟脚本的实际契约脱了节。以后凡是"发一段 EVAL、按回包推进状态"的代码（不限交接），都按下面五条写，评审逐条核：
+
+1. **名字跟实际脚本走**：调用点直接写脚本本名（如 `handoff_sql_barrier::kConfirmFenceLua`、`kReleaseMarkLua`），不留别名；脚本语义变了就连名字一起改。旧名别名会让人按旧契约读代码——M7 补写就是按"A2′ 会删标记"的旧契约设计出来的。
+2. **白名单分类，契约之外一律"未确认"**：只把脚本真会回的码映射成"已确认"或"明确拒绝"；ERROR、非整数、空应答、契约之外的整数都归"结果未知"，不放行。不写 `>= 0`、`!= -1` 这类区间判断，分类函数的默认分支必须是"未知"。
+3. **单测钉住返回码集合**：单测扫脚本正文的 `return` 码（如 `ExitReleaseFenceConfirm.ConfirmLuaReturnsOnlyZeroOrMinusOne`），脚本加新返回码时先红，逼着同一次改动把分类一起改了。
+4. **结果未知 = 状态不动，由已有的驱动重放同一候选**：要写入的候选（新 H、R 等）在第一次发出前就固定在组件上，重放时逐字节相同、不重新生成（入场登记的 `fencePrior` 只在首次读到时抓一次，也是这个道理）；脚本对"已落地的同一候选"必须幂等回成功（CAS 允许原件就是本候选）。重放挂在现成的驱动上（看门狗、1s 冻结扫描、每 Tick 的登记撤销重试），不另起定时器，也不在 Redis 重连回调里补发；终局由现成的硬上限封顶（70s 冻结上限、15s 登记截止）。只把 in-flight 标志清掉、却没有任何触发者，就是 B4/B5 与撤销两处缺口的原样。
+5. **明确拒绝 = 停**：脚本回的拒绝码（确认的 -1、恢复 / 撤销的 0）说明前提已被别人改掉，重放只会得到同一结果：记下拒绝（如 `cancellationRefused`），不再重放，终局交给既有上限。
+
+这样做的效果：丢包、ERROR、Redis 闪断只伤一次往返的时延，不会把本可原地解冻的玩家冻满上限再踢线；脚本或接线出错时闸门关着（不建实体、不解冻），并且在 `*_reply_error` / WARN 上看得见。
+
+### 2026-12-08 取证脚本：原件已被取代只回读数
+
+本窗口（partition-core 尾段「C++ 交接与释放粘合」，Opus 5.5 Max，偏离 AGENTS §10.3 同上）按上节第 1、2、5 条复核源端取证时核实，已改代码、单测与 runbook，未编译、未运行。
+
+**问题**：
+
+1. `handoff_sql_barrier::kJudgeOutcomeLua` 在资格原件已不是本次的 H / F / R 时回 ERROR（`HANDOFF outcome superseded`）。这其实是正常结局：目标节点已登记（`kRegisterFenceLua` 把本次的 F 换成了目标自己的 H），只是源端漏收了 EnterScene 应答（源端与 scene_manager 之间分区、应答丢失）。ERROR 走 B2：保持冻结，每 30s 重挂看门狗、再收一次同样的 ERROR，冻满 70s 后按「标记已发出」收口。结果是打两条取证失败 ERROR、一条 `[ZoneTravel][MarkSentDestroy] … site=travel_freeze_cap` ERROR，再给此刻已在目标节点上玩的玩家补一条「进场失败」tip。踢线 34 被 gate 的踢线来源栅栏（`gate_service_handler.cpp` `DropKickFromUnboundScene`）挡掉了，tip 不在栅栏范围内。GO-2 原版只按 owner_epoch 判，这种情形落 B8「已放行」分支收尾；换成共享前导（`kFenceLuaHelpers`）的资格脚本之后退化了。不丢数据，伤的是活性与观测。
+2. 名字、注释与契约对不上：`player_lifecycle.h` 还留着别名 `travel_outcome::kLuaJudgeTravelOutcome`，它上方的契约注释仍按 GO-2 原版写（3 个键、`ARGV[1]` = requestedAtMs、先删再 MGET、带 `#!lua`、"用 MGET 防 WRONGTYPE"）。实际脚本是 4 个键、4 个参数：先验键型与原件，无条件撤成 R，按 `ARGV[4]` 删本族，再用两次 GET 读数，不带 shebang。C++ 应答分类还接受 owner_epoch 为 NIL 并按 0 处理，而脚本对缺键 / 0 回 ERROR，NIL 在契约之外。runbook H1c 按 `#!lua` 解释期望，还写了 `GET player:{P}:handoff_fence`（那是存原件的 hash，标记键是 `…:handoff`）。
+
+**分析**：
+
+1. 被取代那一支不能写：原件是别人的，撤它会毁掉现任持有者。也不必删本族标记：回滚转写出来的标记是玩家重登要出示的凭证，300s 自然过期。
+2. 只回读数是安全的：「已被取代」是单调事实——别人的登记可见时，它所依据的 owner_epoch 也已可见（同一 hash tag，登记脚本先核 owner_epoch）。所以读数只会把判定带到「已放行」一族（B5′ / B6 / B7 / B8 / B9：不存盘销毁），或带到 B4 / B5 的恢复；恢复脚本 `kResumeFenceLua` 要求原件仍是本次的 R，必回 0，不会解冻。踢不踢线另有 gate 的来源栅栏把关。
+3. 不带 shebang 靠什么：撤资格那一支的 `HSET` 写在返回读数之前，并且无条件执行。只读副本、MISCONF、min-replicas 不满足或 OOM 时，这一处写被拒，`redis.call` 抛错中止整段，客户端拿到 ERROR，什么也没写——这正是旧注释里归给 shebang 的性质。所以以后**不得**把这处 HSET 改成有条件执行。只读的被取代支在分裂脑的孤立旧主上可能读到旧 location，但「被取代」本身不会是假的（旧数据只会缺新写，不会凭空多出别人的登记）。它导向的结论（销毁、不解冻）也不取决于 location 新不新。
+
+**改法**：
+
+- `handoff_sql_barrier.h` `kJudgeOutcomeLua`：先校验 owner_epoch；原件已被取代时 `return {owner, GET location}`，一个字节不写。其余不动。Go 金样 `cppLuaJudgeTravelOutcome` 逐字同步：已按 `TestHandoffFenceScriptCopiesMatchCpp` 的取法把十段脚本逐字比对，全部一致。
+- `player_lifecycle.h`：删别名 `kLuaJudgeTravelOutcome`，契约注释按实际脚本重写（KEYS / ARGV、两种成功应答、为什么只删本族、为什么放在同一段脚本、为什么被取代支不写、为什么不带 shebang 也安全）；`ResolveTravelOutcome` 的 B2 说明、`OwnershipFacts::redisEpoch` 与 `ClassifyOwnership` 第 1 条同步改。
+- `player_lifecycle.cpp`：调用点直接写 `handoff_sql_barrier::kJudgeOutcomeLua`；应答形状只认 owner_epoch 为字符串（NIL 归 B2，即上节第 2 条）；B2、B7 注释去掉"MGET 给 NIL""#!lua 整体被拒""键被淘汰读成 0"。
+- `relocate_confirm.h`：改派核实脚本只读，仍带 shebang、只能靠它；注释改指新名，并写明它和取证脚本靠的东西不同。
+- 单测：`TravelOwnership.JudgeRevokesOriginalHolderBeforeReadingOwnership` 改钉"整段只有一处 HSET、一处 DEL，都在最后的读数之前"；新增 `TravelOwnership.JudgeLeavesASupersededQualificationUntouched`（被取代支回读数、不回 ERROR、在任何写之前返回）；Go 新增子用例 `superseded_holder_returns_readings_without_any_write`（目标已登记：回 `{"6", location}`，miniredis 全库逐字节不变）。
+- 文档：runbook 第 77、283、721 行，以及 H1c 的说明、期望与 OOM 变体；`shared-redis-split-by-purpose.md` 的同连接清单加更正注。本文更早各节写的 `kLuaJudgeTravelOutcome`、`#!lua` 是当时的记录，按本节换读。
+
+**观测口径变化**：目标已登记而源端漏收应答时，不再出现 `err=HANDOFF outcome superseded` 的取证失败行，也不会再冻满 70s；改为在第一次取证时直接走 B8 的「已放行」收尾：WARN `was granted although the reply was lost/failed`，记 `granted_without_reply`；跨 zone 且 location 仍是本次等待落点时照旧另发 client reset，否则只销毁。
+
+**不采用**：
+
+- **C++ 按错误串 `HANDOFF outcome superseded` 特判**：按错误文本分流是脆弱的接口；正常结局本就不该走 ERROR（上节第 2 条）。
+- **被取代支照样删本族标记**：转写出来的标记是玩家重登要出示的凭证。删了它，重登只能回 18，等源端冻结上限和会话结束凭证，反而更慢。
+- **给共享前导加回 `#!lua`**：所有交接脚本都会变成只读副本 / OOM 时整体被拒，Go 副本还得去掉首行（miniredis 不认）。换来的只是被取代支在分裂脑旧主上不读旧 location，而这一支的结论本来就不取决于 location 新旧。

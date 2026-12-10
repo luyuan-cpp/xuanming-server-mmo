@@ -13,6 +13,7 @@ import (
 	"player_inbox/internal/metrics"
 
 	componentpb "proto/common/component"
+	inboxpb "proto/player_inbox"
 )
 
 // fakeMaintenance 记录每类后台操作被调用的次数与参数。
@@ -30,7 +31,63 @@ type fakeMaintenance struct {
 	reconcileRes   ReconcileRoundResult
 	reconcileErr   error
 	due            map[uint32][]NotifyDue
+	refundScans    []uint32 // shard
+	refundNow      []uint64
+	refundDue      map[uint32][]*inboxpb.PlayerInboxGiftRefundRow
+	relayed        []*inboxpb.PlayerInboxGiftRefundRow
+	oldestTerminal map[uint32]uint64 // 分片 → 最早终态行的 updated_ms;缺席 = 这片没有终态行
+	clears         []payloadClear
+	clearResult    func(payloadClear) (int64, error) // nil = 每条都没改满(回 0)
 	calls          atomic.Int64
+}
+
+// payloadClear 是一次 ClearTerminalPayloads 的参数。
+type payloadClear struct {
+	shard        uint32
+	fromMs, toMs uint64
+}
+
+func (f *fakeMaintenance) OldestTerminalUpdatedMs(_ context.Context, shard uint32) (uint64, bool, error) {
+	f.calls.Add(1)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	ms, ok := f.oldestTerminal[shard]
+	return ms, ok, nil
+}
+
+func (f *fakeMaintenance) ClearTerminalPayloads(_ context.Context, shard uint32, fromMs, toMs uint64, limit int) (int64, error) {
+	f.calls.Add(1)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if limit != payloadClearBatch {
+		return 0, fmt.Errorf("limit = %d", limit)
+	}
+	call := payloadClear{shard: shard, fromMs: fromMs, toMs: toMs}
+	f.clears = append(f.clears, call)
+	if f.clearResult != nil {
+		return f.clearResult(call)
+	}
+	return 0, nil
+}
+
+func (f *fakeMaintenance) DueGiftRefunds(_ context.Context, shard uint32, nowMs uint64, limit int) ([]*inboxpb.PlayerInboxGiftRefundRow, error) {
+	f.calls.Add(1)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if limit != giftRefundPerShardLimit {
+		return nil, fmt.Errorf("limit = %d", limit)
+	}
+	f.refundScans = append(f.refundScans, shard)
+	f.refundNow = append(f.refundNow, nowMs)
+	return f.refundDue[shard], nil
+}
+
+func (f *fakeMaintenance) RelayGiftRefund(_ context.Context, row *inboxpb.PlayerInboxGiftRefundRow) string {
+	f.calls.Add(1)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.relayed = append(f.relayed, row)
+	return giftRefundDelivered
 }
 
 func (f *fakeMaintenance) DueNotifications(_ context.Context, shard uint32, dueBeforeMs uint64, _ int) ([]NotifyDue, error) {
@@ -191,6 +248,30 @@ func TestNotifyRoundScansAllShardsWithGrace(t *testing.T) {
 	// 令牌必须是读出时的 next_seq,原样传给 CAS。
 	if store.resends[1].NextSeq != 20 || store.resends[2].NextSeq != 30 {
 		t.Fatalf("补发令牌 = %+v", store.resends)
+	}
+}
+
+// TestGiftRefundRoundScansAllShards:退款补投一轮按 64 个分片轮转,只取 next_attempt_ms ≤ now 的行(按 now 扫),逐笔交给 RelayGiftRefund。
+func TestGiftRefundRoundScansAllShards(t *testing.T) {
+	store := &fakeMaintenance{refundDue: map[uint32][]*inboxpb.PlayerInboxGiftRefundRow{
+		5:  {{Shard: 5, SenderPlayerId: 5, GiftId: 1}},
+		62: {{Shard: 62, SenderPlayerId: 126, GiftId: 2}, {Shard: 62, SenderPlayerId: 190, GiftId: 3}},
+	}}
+	l, err := NewLoops(store, nopLedgers{}, testLoopConfig(), func(context.Context, func(context.Context)) {}, fixedNow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	l.giftRefundRound(context.Background())
+	if len(store.refundScans) != ShardCount {
+		t.Fatalf("扫了 %d 个分片,want %d", len(store.refundScans), ShardCount)
+	}
+	for _, now := range store.refundNow {
+		if now != testNowMs {
+			t.Fatalf("到期截止 = %d, want now = %d", now, testNowMs)
+		}
+	}
+	if len(store.relayed) != 3 || store.relayed[0].GetGiftId() != 1 || store.relayed[2].GetGiftId() != 3 {
+		t.Fatalf("补投 %+v,want 礼单 1、2、3", store.relayed)
 	}
 }
 
@@ -468,7 +549,7 @@ func TestReconcileRunsWithoutLeadershipAndStopsWithRun(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	l.ReconcileOwnership = fakeOwnership{shards: []uint32{2, 40}, ready: true}
+	l.Ownership = fakeOwnership{shards: []uint32{2, 40}, ready: true}
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
 	go func() { l.Run(ctx); close(done) }()
@@ -521,7 +602,7 @@ func TestReconcileRoundReadsOnlyOwnedShardsRotated(t *testing.T) {
 		t.Fatal(err)
 	}
 	owned := []uint32{3, 9, 20, 41, 60}
-	l.ReconcileOwnership = fakeOwnership{shards: owned, ready: true}
+	l.Ownership = fakeOwnership{shards: owned, ready: true}
 	l.reconcileRound(context.Background(), &reconcileTally{})
 	start := reconcileStartIndex(testNowMs, cfg.ReconcileInterval, len(owned))
 	want := append(append([]uint32(nil), owned[start:]...), owned[:start]...)
@@ -529,9 +610,9 @@ func TestReconcileRoundReadsOnlyOwnedShardsRotated(t *testing.T) {
 		t.Fatalf("扫描顺序 = %v, want %v", store.reconcileOrder, want)
 	}
 
-	l.ReconcileOwnership = fakeOwnership{ready: false}
+	l.Ownership = fakeOwnership{ready: false}
 	l.reconcileRound(context.Background(), &reconcileTally{})
-	l.ReconcileOwnership = fakeOwnership{ready: true}
+	l.Ownership = fakeOwnership{ready: true}
 	l.reconcileRound(context.Background(), &reconcileTally{})
 	if len(store.reconcileOrder) != 1 {
 		t.Fatalf("没就绪或不负责任何分片时不该读,实际又读了 %d 轮", len(store.reconcileOrder)-1)
@@ -598,5 +679,159 @@ func TestNewLoopsValidates(t *testing.T) {
 	}
 	if _, err := NewLoops(nil, nopLedgers{}, testLoopConfig(), campaign, fixedNow); err == nil {
 		t.Error("缺 store 应被拒绝")
+	}
+}
+
+// ── 终态载荷置空 ─────────────────────────────────────────────────────────────
+
+func newPayloadClearLoops(t *testing.T, store *fakeMaintenance, nowMs *uint64) *Loops {
+	t.Helper()
+	cfg := testLoopConfig()
+	cfg.TerminalPayloadRetention = 14 * 24 * time.Hour
+	l, err := NewLoops(store, nopLedgers{}, cfg, func(context.Context, func(context.Context)) {},
+		func() time.Time { return time.UnixMilli(int64(*nowMs)) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	return l
+}
+
+// 游标从这片最早的终态行起,一天一窗清到截止点(now − 保留期),最后一窗截在截止点;追上之后不再发语句,
+// 时间往前走多少就只清多少。
+func TestPayloadClearRoundWalksDayWindowsFromOldestToCutoff(t *testing.T) {
+	const day = uint64(24 * time.Hour / time.Millisecond)
+	now := testNowMs
+	cutoff := now - 14*day
+	oldest := cutoff - 2*day - day/2
+	store := &fakeMaintenance{oldestTerminal: map[uint32]uint64{7: oldest}}
+	l := newPayloadClearLoops(t, store, &now)
+	l.Ownership = fakeOwnership{shards: []uint32{7}, ready: true}
+	cursors := &payloadClearCursors{}
+
+	l.payloadClearRound(context.Background(), cursors)
+	want := []payloadClear{{7, oldest, oldest + day}, {7, oldest + day, oldest + 2*day}, {7, oldest + 2*day, cutoff}}
+	if !slices.Equal(store.clears, want) {
+		t.Fatalf("窗口 = %v, want %v", store.clears, want)
+	}
+	if cursors.byShard[7] != cutoff {
+		t.Fatalf("游标 = %d, want 截止点 %d", cursors.byShard[7], cutoff)
+	}
+
+	l.payloadClearRound(context.Background(), cursors)
+	if len(store.clears) != 3 {
+		t.Fatalf("已追上截止点时不该再发语句,又发了 %v", store.clears[3:])
+	}
+	now += 10 * 60 * 1000
+	l.payloadClearRound(context.Background(), cursors)
+	if got := store.clears[3:]; !slices.Equal(got, []payloadClear{{7, cutoff, cutoff + 10*60*1000}}) {
+		t.Fatalf("时间前进 10 分钟只该清这 10 分钟: %v", got)
+	}
+}
+
+// 一窗改满一批说明窗里可能还有没清的行:原窗再来,没改满才前移。
+func TestPayloadClearRoundRepeatsAWindowThatFilledTheBatch(t *testing.T) {
+	const day = uint64(24 * time.Hour / time.Millisecond)
+	now := testNowMs
+	cutoff := now - 14*day
+	store := &fakeMaintenance{oldestTerminal: map[uint32]uint64{3: cutoff - day/2}}
+	full := 2
+	store.clearResult = func(payloadClear) (int64, error) {
+		if full > 0 {
+			full--
+			return payloadClearBatch, nil
+		}
+		return 1, nil
+	}
+	l := newPayloadClearLoops(t, store, &now)
+	l.Ownership = fakeOwnership{shards: []uint32{3}, ready: true}
+	l.payloadClearRound(context.Background(), &payloadClearCursors{})
+	w := payloadClear{3, cutoff - day/2, cutoff}
+	if !slices.Equal(store.clears, []payloadClear{w, w, w}) {
+		t.Fatalf("改满两批应原窗重来两次: %v", store.clears)
+	}
+}
+
+// 没就绪不碰库;这片没有终态行时游标不定,下一轮再查起点;只清本副本负责的分片,起跑分片逐轮前移。
+func TestPayloadClearRoundOwnershipAndRotation(t *testing.T) {
+	now := testNowMs
+	store := &fakeMaintenance{oldestTerminal: map[uint32]uint64{}}
+	l := newPayloadClearLoops(t, store, &now)
+	cursors := &payloadClearCursors{}
+
+	l.Ownership = fakeOwnership{shards: []uint32{1, 2, 3}, ready: false}
+	l.payloadClearRound(context.Background(), cursors)
+	if store.calls.Load() != 0 {
+		t.Fatalf("成员表没就绪时不该碰库,调用了 %d 次", store.calls.Load())
+	}
+
+	l.Ownership = fakeOwnership{shards: []uint32{1, 2, 3}, ready: true}
+	l.payloadClearRound(context.Background(), cursors)
+	if len(store.clears) != 0 || cursors.byShard[1] != 0 {
+		t.Fatalf("没有终态行的分片不该发置空、不该定游标: clears=%v cursor=%d", store.clears, cursors.byShard[1])
+	}
+
+	const day = uint64(24 * time.Hour / time.Millisecond)
+	cutoff := now - 14*day
+	for _, shard := range []uint32{1, 2, 3, 9} {
+		store.oldestTerminal[shard] = cutoff - 1
+	}
+	l.payloadClearRound(context.Background(), cursors)
+	first := []uint32{store.clears[0].shard}
+	for _, shard := range []uint32{1, 2, 3} {
+		cursors.byShard[shard] = 0 // 让下一轮每片都再发一条,好看起跑顺序
+	}
+	l.payloadClearRound(context.Background(), cursors)
+	first = append(first, store.clears[3].shard)
+	// 没就绪的一轮不算(没走到起跑);就绪的头一轮起于第 1 个(分片 1),之后两轮依次起于分片 2、分片 3。
+	if !slices.Equal(first, []uint32{2, 3}) {
+		t.Fatalf("起跑分片应逐轮前移: %v", first)
+	}
+	for _, c := range store.clears {
+		if c.shard == 9 {
+			t.Fatalf("不负责的分片 9 被清了: %v", store.clears)
+		}
+	}
+}
+
+// 写失败:这一片的游标停在出错的窗口,本轮后面的分片不再清(下一轮从这里重来)。
+func TestPayloadClearRoundStopsAtTheFirstError(t *testing.T) {
+	const day = uint64(24 * time.Hour / time.Millisecond)
+	now := testNowMs
+	cutoff := now - 14*day
+	store := &fakeMaintenance{oldestTerminal: map[uint32]uint64{4: cutoff - 2*day, 5: cutoff - 2*day}}
+	store.clearResult = func(c payloadClear) (int64, error) {
+		if c.fromMs == cutoff-day {
+			return 0, errors.New("tidb unavailable")
+		}
+		return 0, nil
+	}
+	l := newPayloadClearLoops(t, store, &now)
+	l.Ownership = fakeOwnership{shards: []uint32{4, 5}, ready: true}
+	cursors := &payloadClearCursors{}
+	l.payloadClearRound(context.Background(), cursors)
+	if cursors.byShard[4] != cutoff-day {
+		t.Fatalf("游标应停在出错的窗口起点 %d,实际 %d", cutoff-day, cursors.byShard[4])
+	}
+	for _, c := range store.clears {
+		if c.shard == 5 {
+			t.Fatalf("出错之后本轮不该再清别的分片: %v", store.clears)
+		}
+	}
+}
+
+// 离轮次截止不足一条语句的预算就不再发写:被轮次超时截断的 UPDATE 结局未知。
+func TestHasStatementBudget(t *testing.T) {
+	if !hasStatementBudget(context.Background()) {
+		t.Fatal("没有截止的 ctx 预算无限")
+	}
+	short, cancel := context.WithTimeout(context.Background(), payloadClearStatementBudget/2)
+	defer cancel()
+	if hasStatementBudget(short) {
+		t.Fatal("离截止不足一条语句的预算时不该再发写")
+	}
+	long, cancelLong := context.WithTimeout(context.Background(), 2*payloadClearStatementBudget)
+	defer cancelLong()
+	if !hasStatementBudget(long) {
+		t.Fatal("预算够时应能发写")
 	}
 }

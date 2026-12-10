@@ -50,7 +50,7 @@ type HandoffFence struct {
 
 const handoffFenceNonceLen = 32
 
-var errHandoffFenceMalformed = errors.New("交接资格原文不规范")
+var errHandoffFenceMalformed = errors.New("handoff fence raw value malformed")
 
 // ParseHandoffFence 与 C++ handoff_sql_barrier::ParseFence、Lua kFenceLuaHelpers 的 fence() 同一口径。
 // 任何不规范的原文都返回错误;调用方按「没有证据」处理,不能拿解析失败当任何结论。

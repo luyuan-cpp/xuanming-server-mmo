@@ -73,7 +73,7 @@ func registerCallbacks(log *zap.Logger) {
 
 			messageOptions, ok := opts.(*descriptorpb.MessageOptions)
 			if !ok {
-				return fmt.Errorf("属性同步 option 类型错误: 期望 *descriptorpb.MessageOptions，实际为 %T", opts)
+				return fmt.Errorf("attribute sync option has the wrong type: expected *descriptorpb.MessageOptions, got %T", opts)
 			}
 			enabled, found, err := prototools.ReadBoolExtension(
 				messageOptions.ProtoReflect(),
@@ -81,7 +81,7 @@ func registerCallbacks(log *zap.Logger) {
 				attributeSyncOptionNumber,
 			)
 			if err != nil {
-				return fmt.Errorf("消息 [%s] 的属性同步 option 无效: %w", msgDesc.GetName(), err)
+				return fmt.Errorf("message [%s] has an invalid attribute sync option: %w", msgDesc.GetName(), err)
 			}
 			if !found {
 				logger.Global.Debug("Message has no attribute sync option, skipping generation",

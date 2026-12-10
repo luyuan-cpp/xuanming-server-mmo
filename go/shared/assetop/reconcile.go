@@ -261,13 +261,13 @@ func (r ManualResolution) validate() error {
 	switch r.Final {
 	case StatusApplied, StatusRejected, StatusAborted, StatusAppliedPartial:
 	default:
-		return fmt.Errorf("assetop: 人工终结状态非法(%s)", r.Final)
+		return fmt.Errorf("assetop: manual resolution status invalid (%s)", r.Final)
 	}
 	if r.Operator == "" || utf8.RuneCountInString(r.Operator) > 64 {
-		return errors.New("assetop: 人工终结必须带操作人,且不超过 64 字")
+		return errors.New("assetop: manual resolution requires an operator of at most 64 characters")
 	}
 	if utf8.RuneCountInString(r.Reason) > 191 {
-		return errors.New("assetop: 人工终结理由不得超过 191 字")
+		return errors.New("assetop: manual resolution reason must not exceed 191 characters")
 	}
 	return nil
 }
@@ -383,51 +383,51 @@ func (c LoopConfig) offlineParking() OfflineParking {
 
 func (c LoopConfig) validate() error {
 	if c.Interval <= 0 {
-		return fmt.Errorf("assetop: Interval 必须为正(当前 %v)", c.Interval)
+		return fmt.Errorf("assetop: Interval must be positive (got %v)", c.Interval)
 	}
 	if c.Workers < 1 || c.Workers > maxWorkers {
-		return fmt.Errorf("assetop: Workers 必须在 [1, %d](当前 %d)", maxWorkers, c.Workers)
+		return fmt.Errorf("assetop: Workers must be in [1, %d] (got %d)", maxWorkers, c.Workers)
 	}
 	if c.Batch < c.Workers {
-		return fmt.Errorf("assetop: Batch(%d)不得小于 Workers(%d)", c.Batch, c.Workers)
+		return fmt.Errorf("assetop: Batch (%d) must not be less than Workers (%d)", c.Batch, c.Workers)
 	}
 	if c.OpBudget <= 0 {
-		return fmt.Errorf("assetop: OpBudget 必须为正(当前 %v)", c.OpBudget)
+		return fmt.Errorf("assetop: OpBudget must be positive (got %v)", c.OpBudget)
 	}
 	// 预算要同时装下投递和落库。只够落库(甚至更少)的预算意味着投递的 ctx 一诞生就过期,
 	// 循环会空转重试而不报错 —— 这种配置必须在启动时就拒掉。
 	if c.OpBudget <= settleBudget {
-		return fmt.Errorf("assetop: OpBudget(%v)必须大于落库预留 %v", c.OpBudget, settleBudget)
+		return fmt.Errorf("assetop: OpBudget (%v) must exceed the settle reserve %v", c.OpBudget, settleBudget)
 	}
 	// 租约必须覆盖「处理耗时 + 余量」,否则一行还在处理中就被另一个副本领走,
 	// 同一个 seq 会被两个副本同时投递 —— scene 侧虽然只读答复不会重办,
 	// 但两边都会去写同一行 outbox,对侧账的幂等就只剩 Finalize 的 CAS 一道防线了。
 	if c.OpBudget+leaseHeadroom > c.Lease {
-		return fmt.Errorf("assetop: Lease(%v)必须 >= OpBudget(%v) + %v", c.Lease, c.OpBudget, leaseHeadroom)
+		return fmt.Errorf("assetop: Lease (%v) must be >= OpBudget (%v) + %v", c.Lease, c.OpBudget, leaseHeadroom)
 	}
 	if c.BaseBackoff <= 0 || c.MaxBackoff < c.BaseBackoff {
-		return fmt.Errorf("assetop: 退避区间非法(base=%v max=%v)", c.BaseBackoff, c.MaxBackoff)
+		return fmt.Errorf("assetop: backoff range invalid (base=%v max=%v)", c.BaseBackoff, c.MaxBackoff)
 	}
 	if c.AwaitDurableDelay <= 0 {
-		return fmt.Errorf("assetop: AwaitDurableDelay 必须为正(当前 %v)", c.AwaitDurableDelay)
+		return fmt.Errorf("assetop: AwaitDurableDelay must be positive (got %v)", c.AwaitDurableDelay)
 	}
 	// 毒行延迟为 0 等于「立刻再来一次」:一行解不开的 payload 会被每一轮 Tick 重新领取、
 	// 重新解码失败,白占名额还刷满 decode 计数。配成 0 多半是漏配,不是有意。
 	if c.PoisonDelay <= 0 {
-		return fmt.Errorf("assetop: PoisonDelay 必须为正(当前 %v)", c.PoisonDelay)
+		return fmt.Errorf("assetop: PoisonDelay must be positive (got %v)", c.PoisonDelay)
 	}
 	// 停放档:只在开启时校验间隔,关闭时(OfflineAfterAttempts=0)OfflineBackoff 是多少都无所谓。
 	if c.OfflineAfterAttempts > 0 {
 		if c.OfflineBackoff < c.MaxBackoff {
-			return fmt.Errorf("assetop: OfflineBackoff(%v)不得小于 MaxBackoff(%v):停放比普通退避还勤等于没有停放",
+			return fmt.Errorf("assetop: OfflineBackoff (%v) must not be less than MaxBackoff (%v): parking more often than normal backoff is no parking at all",
 				c.OfflineBackoff, c.MaxBackoff)
 		}
 		if c.OfflineBackoff > maxOfflineBackoff {
-			return fmt.Errorf("assetop: OfflineBackoff(%v)不得超过 %v:唤醒丢失时玩家要等满这么久", c.OfflineBackoff, maxOfflineBackoff)
+			return fmt.Errorf("assetop: OfflineBackoff (%v) must not exceed %v: when a wake is lost the player waits this long", c.OfflineBackoff, maxOfflineBackoff)
 		}
 	}
 	if c.AuditInterval < 0 {
-		return fmt.Errorf("assetop: AuditInterval 不得为负(当前 %v;0 表示不跑对账)", c.AuditInterval)
+		return fmt.Errorf("assetop: AuditInterval must not be negative (got %v; 0 disables the audit)", c.AuditInterval)
 	}
 	return c.validateAbandon()
 }
@@ -486,7 +486,7 @@ type Loop struct {
 // 留到运行时才炸没有任何好处。
 func NewLoop(cfg LoopConfig, store Store, applier Applier, m *Metrics, now func() time.Time) (*Loop, error) {
 	if store == nil || applier == nil {
-		return nil, errors.New("assetop: NewLoop 缺少 store 或 applier")
+		return nil, errors.New("assetop: NewLoop missing store or applier")
 	}
 	if err := cfg.validate(); err != nil {
 		return nil, err
@@ -541,7 +541,7 @@ func (l *Loop) BindWorkOwner(kind string, owns func(key string) bool) error {
 // 这种装配必须在启动时炸,不能留到运行期静默卡住(fence-inflight.md F6 (b))。
 func (l *Loop) CheckWiring() error {
 	if l.sqlLedger() == nil {
-		return errors.New("assetop: 没有挂实现 SQLCommitLedgerReader 的 Loop.Ledger(检查 DataServiceRpc 配置)")
+		return errors.New("assetop: Loop.Ledger implementing SQLCommitLedgerReader is not wired (check the DataServiceRpc config)")
 	}
 	return nil
 }
@@ -836,14 +836,14 @@ func (l *Loop) WakePlayer(ctx context.Context, playerID uint64) (int, error) {
 	}
 	if ctx.Err() == nil && !l.rowBudgetLeft(ctx) {
 		l.metrics.IncWake(WakeError)
-		return 0, fmt.Errorf("assetop: 唤醒预算不足一个 OpBudget(%v),一行也领不了;检查唤醒超时配置 player_id=%d",
+		return 0, fmt.Errorf("assetop: wake budget is less than one OpBudget (%v), cannot claim a single row; check the wake timeout config player_id=%d",
 			l.cfg.OpBudget, playerID)
 	}
 	ids, err := lister.ListPendingByPlayer(ctx, playerID, maxWakeOpsPerPlayer)
 	if err != nil {
 		l.metrics.incStoreError("wake_list")
 		l.metrics.IncWake(WakeError)
-		return 0, fmt.Errorf("assetop: 列出玩家未决行失败 player_id=%d: %w", playerID, err)
+		return 0, fmt.Errorf("assetop: list pending rows by player failed player_id=%d: %w", playerID, err)
 	}
 	if len(ids) > maxWakeOpsPerPlayer {
 		ids = ids[:maxWakeOpsPerPlayer]
@@ -1187,7 +1187,7 @@ func (l *Loop) finalize(ctx context.Context, op Op, rpc RPC, res Result, nowMs u
 	finalized, err := l.store.Finalize(settle, op, status, res, nowMs)
 	if err != nil {
 		l.metrics.incStoreError("finalize")
-		return Processed{Result: res}, fmt.Errorf("assetop: 终结失败 op_id=%d: %w", op.OpID, err)
+		return Processed{Result: res}, fmt.Errorf("assetop: finalize failed op_id=%d: %w", op.OpID, err)
 	}
 	if finalized {
 		l.metrics.incFinalize(op.Stream, status)
@@ -1222,7 +1222,7 @@ func (l *Loop) reschedule(ctx context.Context, op Op, nextAttemptMs uint64, res 
 			return Processed{Result: res}, nil
 		}
 		l.metrics.incStoreError("reschedule")
-		return Processed{Result: res}, fmt.Errorf("assetop: 重排失败 op_id=%d: %w", op.OpID, err)
+		return Processed{Result: res}, fmt.Errorf("assetop: reschedule failed op_id=%d: %w", op.OpID, err)
 	}
 	l.metrics.incReschedule(op.Stream, reason)
 	return Processed{Result: res}, nil
@@ -1354,11 +1354,11 @@ func (l *Loop) refreshPendingAge(ctx context.Context) {
 //
 // m 可为 nil(不接指标,CLI 就是这样);now 为 nil 时取 time.Now。
 //
-// 人工终结会让 next_seq 与 scene 的 max_seq 拉开距离,累计超过 511 之后新 seq 会被
+// 人工终结会让 next_seq 与 scene 的 max_seq 拉开距离,累计超过 WindowBits − MaxSpan − 1(127)之后新 seq 会被
 // 判 kJumpTooFar —— 那是 fail-closed 的预期行为,按运维手册抬纪元即可。
 func ResolveManually(ctx context.Context, resolver ManualResolver, r ManualResolution, m *Metrics, now func() time.Time) (bool, error) {
 	if resolver == nil {
-		return false, errors.New("assetop: 未配置人工终结通道")
+		return false, errors.New("assetop: manual resolver not configured")
 	}
 	if err := r.validate(); err != nil {
 		return false, err
@@ -1370,7 +1370,7 @@ func ResolveManually(ctx context.Context, resolver ManualResolver, r ManualResol
 	resolved, err := resolver.ResolveManually(ctx, r, uint64(now().UnixMilli()))
 	if err != nil {
 		m.incStoreError("manual_resolve")
-		return false, fmt.Errorf("assetop: 人工终结失败 op_id=%d: %w", r.OpID, err)
+		return false, fmt.Errorf("assetop: manual resolution failed op_id=%d: %w", r.OpID, err)
 	}
 	if resolved {
 		m.incManualResolve(r.Final)
@@ -1394,7 +1394,7 @@ func (l *Loop) ResolveManually(ctx context.Context, r ManualResolution) (bool, e
 func newLeaseToken() (uint64, error) {
 	var buf [8]byte
 	if _, err := rand.Read(buf[:]); err != nil {
-		return 0, fmt.Errorf("assetop: 读随机数失败: %w", err)
+		return 0, fmt.Errorf("assetop: read random bytes for lease token failed: %w", err)
 	}
 	return binary.LittleEndian.Uint64(buf[:]) | 1, nil
 }

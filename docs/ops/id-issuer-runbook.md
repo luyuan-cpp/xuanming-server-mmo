@@ -53,7 +53,12 @@
 - 记录的值:本地是 `{"counter":<计数器>,"authority":"<32 位十六进制>","deployment":"k8s:<uid>"}`(dev 写的记录没有 `deployment`);登记处是 `{"state":"active|retired","authority":...,"deployment":"k8s:<uid>","primary_cluster":...,"secondary_cluster":...,"high_water":...,"blocks":...}`。计数器是 `地域 << 57 | 秒 << 24 | 序号`,秒从 2026-01-01 UTC 起算。不认旧的纯数字格式。
 - 发号器不用全局库。**恢复 `mmorpg_global` 不影响发号。**
 - **两套独立本地 etcd 是强规定**(AGENTS §7,负责人 2026-10-31 定)。配置校验要求三组地址两两没有交集;每次预留和运维操作再比 etcd 自己报的集群号,三套两两相同就拒绝,错误里带 `same etcd cluster`。
-- dev 档(`Mode: dev` 且 `IdSegment.AllowAutoSeed=true`)三份记录放同一套 etcd,缺什么第一次预留时自动补,不需要下面任何操作。压测前清空 etcd 没有问题。dev、test 不核地域码绑定,所以不能连共用登记处:配置里写了 `RegistryEtcd` 或 `RegistryTLS`,启动就报错。
+- dev 档(`Mode: dev` 且 `IdSegment.AllowAutoSeed=true`)三份记录放同一套 etcd,缺什么第一次预留时自动补,不需要下面任何操作。dev、test 不核地域码绑定,所以不能连共用登记处:配置里写了 `RegistryEtcd` 或 `RegistryTLS`,启动就报错。
+- **dev 清 etcd 时保留 `/id_issuer/` 和 `/id_registry/` 两组键**(2026-12-08 订正,原文写「压测前清空 etcd 没有问题」,不对):
+  - 为什么:这三份记录是「发过的号」的水位。记录没了,dev 档自动补,新块从当前时间下限起步。但计数器可能跑在时钟前面:每次重启都作废手里的一块(约 256 秒的号),短时间内反复重启、崩溃循环或几个副本同时起,超前量会累积。这时只清记录、不清库,邮件、帮会、交易、流水、快照、名字这些库里还留着的旧号就可能被再发一次。压测清库只清存档库和目录的路由表,别的库都留着,正是这种情况。
+  - 怎么做:`tools/scripts/stress_round19.ps1` 的 wipe 已经这样删(按字节序分段删,跳开两组键,删完再列一遍核对)。手工清时照它做。
+  - 只有连同所有库一起清空(整套环境重建,例如连数据卷一起删)时,才可以把这两组键也删掉。
+  - 这是删表之前「清库保留 testdb 的 `id_segment` 水位」那条规矩在 etcd 上的延续。staging、prod 没有这个问题:记录缺失时拒绝发号,由人按 §4 处理。
 - **登记处不许从备份恢复。** 本地两套一起回档时,它就是证据;和本地一起回档,就什么也证明不了。它丢了数据就按 §4.3 重建。
 - **登记处只走双向 TLS,全世界一个 CA(世界 CA)。** 证书怎么签见 §6。
   - **服务端证书**:登记处 etcd 的服务端证书由世界 CA 签,SAN 写全所有访问地址,包括本集群的 Service 名和别的集群走的私网地址。它只放在托管集群 infra 命名空间的 Secret `etcd-id-registry-tls`(`ca.crt`、`tls.crt`、`tls.key`)里,私钥不出这个集群。

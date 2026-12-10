@@ -253,7 +253,7 @@ func (s *SnapshotStore) probeGuidKey(db *sql.DB) error {
 	defer cancel()
 	key, isTiDB, err := nullableUniqueKeyForServer(ctx, db, snapshotGuidNullableKey)
 	if err != nil {
-		return fmt.Errorf("snapshot GUID 方言探测失败: %w", err)
+		return fmt.Errorf("snapshot GUID dialect probe failed: %w", err)
 	}
 	// 与迁移使用同一判据：索引恰好覆盖生成列全长，列形态、表达式与 uint64/NULL 语义一致。
 	// MySQL 的 NOT EXISTS 退路依赖 RR 间隙锁；TiDB 不具备此前提，不能把探测失败当成功建池。
@@ -262,7 +262,7 @@ func (s *SnapshotStore) probeGuidKey(db *sql.DB) error {
 		var hasCol bool
 		hasCol, err = hasGeneratedColumn(ctx, db, s.dbName, key.table, key.column, key.columnExpr, key.columnStorage)
 		if err == nil && !hasCol {
-			err = fmt.Errorf("唯一键 %s 在,但它约束的列 %s 不存在(键在、列坏的中间态)",
+			err = fmt.Errorf("unique key %s exists but the column %s it constrains does not (key present, column broken: an intermediate state)",
 				SnapshotGuidUniqueKey, SnapshotGuidNzColumn)
 		}
 		if err != nil {
@@ -271,9 +271,9 @@ func (s *SnapshotStore) probeGuidKey(db *sql.DB) error {
 	}
 	if isTiDB && (err != nil || !hasKey) {
 		if err == nil {
-			err = fmt.Errorf("唯一约束 %s 缺失", SnapshotGuidUniqueKey)
+			err = fmt.Errorf("unique constraint %s is missing", SnapshotGuidUniqueKey)
 		}
-		return fmt.Errorf("TiDB 快照 GUID 唯一约束不可用，拒绝启用写池；先停写并执行正式 -migrate: %w", err)
+		return fmt.Errorf("the TiDB snapshot GUID unique constraint is unusable, refusing to enable the write pool; stop the writers and run the formal -migrate first: %w", err)
 	}
 	if err != nil {
 		logx.Errorf("[SnapshotStore] Failed to inspect %s.%s (%v): treating unique key as absent; snapshot deduplication falling back to "+
@@ -453,7 +453,7 @@ func (s *SnapshotStore) InsertSnapshot(ctx context.Context, row *SnapshotRow) (u
 // 但 GM 列表 / 去重迁移仍要用,缺了会退化成全表扫。
 func (s *SnapshotStore) InsertSnapshotIfGuidAbsent(ctx context.Context, row *SnapshotRow) (id uint64, inserted bool, err error) {
 	if row.SnapshotGuid == 0 {
-		return 0, false, fmt.Errorf("snapshot_guid must be non-zero for check-then-insert")
+		return 0, false, fmt.Errorf("snapshot_guid must be non-zero for guid-deduplicated insert")
 	}
 	if err := s.ready(ctx); err != nil {
 		return 0, false, err
@@ -494,7 +494,7 @@ func (s *SnapshotStore) InsertSnapshotIfGuidAbsent(ctx context.Context, row *Sna
 		if isDupEntryMySQL(err) && !s.uniqueGuidKey {
 			// 退路形态的**正常**去重结果:表上已经有唯一键(滚动升级窗口 / 迁移刚跑完但本进程是探测之前起的),
 			// 而 NOT EXISTS 与插入之间被别的写者抢先。按 guid 点查出它的 id,返回 inserted=false。
-			return s.lookupSnapshotIDByGuid(ctx, row.SnapshotGuid, "退路形态撞 1062")
+			return s.lookupSnapshotIDByGuid(ctx, row.SnapshotGuid, "the NOT EXISTS fallback hit 1062")
 		}
 		// 唯一键形态的 1062 **不是**去重结果,一律当故障往上报(当成"已经落过了"会让消费者提交 offset 丢掉快照)。
 		// 注意 ODKU 会就地吸收**任何**唯一键上的重复,不只 uk_snapshot_guid_nz:若表上多出别的唯一键,撞它时
@@ -529,7 +529,7 @@ func (s *SnapshotStore) InsertSnapshotIfGuidAbsent(ctx context.Context, row *Sna
 			return uint64(existingID), false, nil
 		}
 	}
-	return s.lookupSnapshotIDByGuid(ctx, row.SnapshotGuid, "写入语句判定这个 guid 已存在")
+	return s.lookupSnapshotIDByGuid(ctx, row.SnapshotGuid, "the insert statement found this guid already stored")
 }
 
 // InsertSnapshotsIfGuidAbsent 按 snapshot_guid 去重批量落库,返回本次真正新插入的行数。
@@ -583,7 +583,7 @@ func (s *SnapshotStore) InsertSnapshotsIfGuidAbsent(ctx context.Context, rows []
 	}
 	for _, r := range rows {
 		if r.SnapshotGuid == 0 {
-			return 0, fmt.Errorf("snapshot_guid must be non-zero for check-then-insert")
+			return 0, fmt.Errorf("snapshot_guid must be non-zero for guid-deduplicated insert")
 		}
 	}
 	if err := s.ready(ctx); err != nil {
@@ -734,9 +734,9 @@ func (s *SnapshotStore) lookupSnapshotIDByGuid(ctx context.Context, guid uint64,
 	var existing uint64
 	if err := s.db.QueryRowContext(ctx, s.guidLookupStatement(), guid).Scan(&existing); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return 0, false, fmt.Errorf("snapshot_guid %d:%s,但按 %s 查不到这一行"+
-				"(并发删除?retention 清理 / 迁移去重 刚好删掉了它?)—— 当故障上报,让调用方重试后重新落库,"+
-				"不能回出 id=0 让消费者提交 offset 把这条快照丢掉", guid, reason, s.guidLookupStatement())
+			return 0, false, fmt.Errorf("snapshot_guid %d: %s, but %s finds no such row"+
+				" (a concurrent delete? did retention cleanup / migration dedupe just remove it?); reported as a failure so that the caller retries and stores it again, "+
+				"never as id=0, which would let the consumer commit the offset and lose this snapshot", guid, reason, s.guidLookupStatement())
 		}
 		return 0, false, fmt.Errorf("lookup snapshot_guid %d: %w", guid, err)
 	}
@@ -769,7 +769,7 @@ func snapshotGuidDeadlockBackoff() time.Duration {
 	return jitteredBackoff(snapshotGuidDeadlockBackoffMin, snapshotGuidDeadlockBackoffMax)
 }
 
-// isDeadlockMySQL 只认 1213(错误号常量见 id_segment_store.go)。刻意不复用 isRetryableMySQL(它把 1205 也算进来):
+// isDeadlockMySQL 只认 1213(错误号常量见 mysql_errors.go)。刻意不复用 isRetryableMySQL(它把 1205 也算进来):
 // 就地重跑 1205 会把消费者的最坏等待放大数倍,见 InsertSnapshotIfGuidAbsent。
 func isDeadlockMySQL(err error) bool {
 	var me *mysql.MySQLError

@@ -140,7 +140,7 @@ func assertAccountDirectoryShape(ctx context.Context, db *sql.DB, name string) e
 			return err
 		}
 		if !slices.Equal(keys, shape.keys) {
-			return fmt.Errorf("账号目录主键不符: %s", shape.table)
+			return fmt.Errorf("account directory table has an unexpected primary key: %s", shape.table)
 		}
 		var typ string
 		var width sql.NullInt64
@@ -148,7 +148,7 @@ func assertAccountDirectoryShape(ctx context.Context, db *sql.DB, name string) e
 			return err
 		}
 		if typ != "varbinary" || !width.Valid || width.Int64 != 191 {
-			return fmt.Errorf("账号目录必须逐字节比较: %s", shape.table)
+			return fmt.Errorf("the account column of the account directory must compare byte by byte (VARBINARY(191)): %s", shape.table)
 		}
 	}
 	// 回执与改名记录没有 account 列,单独核列与主键。
@@ -168,7 +168,7 @@ func assertAccountDirectoryShape(ctx context.Context, db *sql.DB, name string) e
 			return err
 		}
 		if !slices.Equal(keys, extra.keys) {
-			return fmt.Errorf("账号目录主键不符: %s", extra.table)
+			return fmt.Errorf("account directory table has an unexpected primary key: %s", extra.table)
 		}
 	}
 	return nil
@@ -316,10 +316,10 @@ func scanOwnership(row interface{ Scan(...any) error }, id uint64) (*dspb.Accoun
 func decodeOwnership(id uint64, account string, raw []byte, rev, listing, prepare uint64) (*dspb.AccountRoleOwnership, error) {
 	role := &base.AccountSimplePlayer{}
 	if len(raw) > 16384 {
-		return nil, errors.New("角色归属原件越界")
+		return nil, errors.New("the role ownership original exceeds its size limit")
 	}
 	if err := proto.Unmarshal(raw, role); err != nil || role.PlayerId != id || id == 0 || rev == 0 || (account != "" && !accountdirectory.ValidAccount(account)) || (account == "" && (listing != 0 || prepare != 0)) || (listing != 0 && prepare != 0) {
-		return nil, errors.New("角色归属原件损坏")
+		return nil, errors.New("the role ownership original is corrupt")
 	}
 	return &dspb.AccountRoleOwnership{Account: account, Role: role, OwnerRevision: rev, TradeListingId: listing, PrepareToken: prepare}, nil
 }

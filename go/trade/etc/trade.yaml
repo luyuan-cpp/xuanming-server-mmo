@@ -220,6 +220,7 @@ Mall:
   GatewaySecretEnv: COMMERCE_GATEWAY_SECRET
   DeliverySecretEnv: COMMERCE_DELIVERY_SECRET
 
+# 2026-12-07 官方 95:5 与时间保值红线：真钱聚宝斋寄售与提现永久关闭（仅留游戏内 ≤5% 纯银两集市与宗师原子代打）。
 Rmb:
   Enabled: false
   # 默认仅金币0；钻石1需显式开启；绑定币2永远禁售。

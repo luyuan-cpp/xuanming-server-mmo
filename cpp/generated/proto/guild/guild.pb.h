@@ -1062,6 +1062,7 @@ enum GuildChangeKind : int {
   GUILD_CHANGE_KIND_EMBLEM_UNLOCK_NOT_CHARGED = 17,
   GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVATED = 18,
   GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED = 19,
+  GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED = 20,
   GuildChangeKind_INT_MIN_SENTINEL_DO_NOT_USE_ =
       ::std::numeric_limits<::int32_t>::min(),
   GuildChangeKind_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -1072,11 +1073,11 @@ extern const uint32_t GuildChangeKind_internal_data_[];
 inline constexpr GuildChangeKind GuildChangeKind_MIN =
     static_cast<GuildChangeKind>(0);
 inline constexpr GuildChangeKind GuildChangeKind_MAX =
-    static_cast<GuildChangeKind>(19);
+    static_cast<GuildChangeKind>(20);
 [[nodiscard]] inline bool GuildChangeKind_IsValid(int value) {
-  return 0 <= value && value <= 19;
+  return 0 <= value && value <= 20;
 }
-inline constexpr int GuildChangeKind_ARRAYSIZE = 19 + 1;
+inline constexpr int GuildChangeKind_ARRAYSIZE = 20 + 1;
 [[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
 GuildChangeKind_descriptor();
 [[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(GuildChangeKind) {
@@ -1091,7 +1092,7 @@ template <typename T>
 }
 template <>
 [[nodiscard]] inline const ::std::string& GuildChangeKind_Name(GuildChangeKind value) {
-  return ::google::protobuf::internal::NameOfDenseEnum<GuildChangeKind_descriptor, 0, 19>(
+  return ::google::protobuf::internal::NameOfDenseEnum<GuildChangeKind_descriptor, 0, 20>(
       static_cast<int>(value));
 }
 [[nodiscard]] inline bool GuildChangeKind_Parse(
@@ -1456,6 +1457,8 @@ enum GuildWarAlertKind : int {
   GUILD_WAR_ALERT_KIND_FEUD_CHALLENGE = 6,
   GUILD_WAR_ALERT_KIND_FEUD_STARTED = 7,
   GUILD_WAR_ALERT_KIND_FEUD_ENDED = 8,
+  GUILD_WAR_ALERT_KIND_LEYLINE_RETURNED_UNOWNED = 9,
+  GUILD_WAR_ALERT_KIND_BOUNTY_COUNTER_KILL = 10,
   GuildWarAlertKind_INT_MIN_SENTINEL_DO_NOT_USE_ =
       ::std::numeric_limits<::int32_t>::min(),
   GuildWarAlertKind_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -1466,11 +1469,11 @@ extern const uint32_t GuildWarAlertKind_internal_data_[];
 inline constexpr GuildWarAlertKind GuildWarAlertKind_MIN =
     static_cast<GuildWarAlertKind>(0);
 inline constexpr GuildWarAlertKind GuildWarAlertKind_MAX =
-    static_cast<GuildWarAlertKind>(8);
+    static_cast<GuildWarAlertKind>(10);
 [[nodiscard]] inline bool GuildWarAlertKind_IsValid(int value) {
-  return 0 <= value && value <= 8;
+  return 0 <= value && value <= 10;
 }
-inline constexpr int GuildWarAlertKind_ARRAYSIZE = 8 + 1;
+inline constexpr int GuildWarAlertKind_ARRAYSIZE = 10 + 1;
 [[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
 GuildWarAlertKind_descriptor();
 [[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(GuildWarAlertKind) {
@@ -1485,7 +1488,7 @@ template <typename T>
 }
 template <>
 [[nodiscard]] inline const ::std::string& GuildWarAlertKind_Name(GuildWarAlertKind value) {
-  return ::google::protobuf::internal::NameOfDenseEnum<GuildWarAlertKind_descriptor, 0, 8>(
+  return ::google::protobuf::internal::NameOfDenseEnum<GuildWarAlertKind_descriptor, 0, 10>(
       static_cast<int>(value));
 }
 [[nodiscard]] inline bool GuildWarAlertKind_Parse(
@@ -10281,6 +10284,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarAlertS2C final : public ::g
     kFeudIdFieldNumber = 14,
     kIssuerWinsFieldNumber = 15,
     kTargetWinsFieldNumber = 16,
+    kBountyStatusFieldNumber = 17,
+    kCounterKillsFieldNumber = 18,
+    kCounterKillTearFieldNumber = 19,
   };
   // string attacker_guild_name = 5;
   void clear_attacker_guild_name() ;
@@ -10462,11 +10468,41 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarAlertS2C final : public ::g
   void _internal_set_target_wins(::uint32_t value);
 
   public:
+  // .guildpb.GuildWarBountyStatus bounty_status = 17;
+  void clear_bounty_status() ;
+  [[nodiscard]] ::guildpb::GuildWarBountyStatus bounty_status() const;
+  void set_bounty_status(::guildpb::GuildWarBountyStatus value);
+
+  private:
+  ::guildpb::GuildWarBountyStatus _internal_bounty_status() const;
+  void _internal_set_bounty_status(::guildpb::GuildWarBountyStatus value);
+
+  public:
+  // uint32 counter_kills = 18;
+  void clear_counter_kills() ;
+  [[nodiscard]] ::uint32_t counter_kills() const;
+  void set_counter_kills(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_counter_kills() const;
+  void _internal_set_counter_kills(::uint32_t value);
+
+  public:
+  // uint32 counter_kill_tear = 19;
+  void clear_counter_kill_tear() ;
+  [[nodiscard]] ::uint32_t counter_kill_tear() const;
+  void set_counter_kill_tear(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_counter_kill_tear() const;
+  void _internal_set_counter_kill_tear(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:guildpb.GuildWarAlertS2C)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 16,
+      ::google::protobuf::internal::TcParseTable<5, 19,
                           0, 108,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -10511,6 +10547,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarAlertS2C final : public ::g
     ::uint64_t feud_id_;
     ::uint32_t issuer_wins_;
     ::uint32_t target_wins_;
+    int bounty_status_;
+    ::uint32_t counter_kills_;
+    ::uint32_t counter_kill_tear_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -22695,27 +22734,24 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetGuildWarBattleResultResponse fin
     kBattleIdFieldNumber = 3,
     kWarBattleKindFieldNumber = 4,
     kOutcomeFieldNumber = 5,
-    kRoundsFieldNumber = 6,
-    kMaterialUnitsAddedFieldNumber = 7,
     kContributionGainFieldNumber = 10,
-    kSilverGainFieldNumber = 11,
-    kMaterialTradableAddedFieldNumber = 8,
+    kRoundsFieldNumber = 6,
     kStreakAfterFieldNumber = 14,
+    kSilverGainFieldNumber = 11,
     kGuildFundsGainFieldNumber = 12,
     kMeritGainFieldNumber = 13,
-    kSettledFieldNumber = 2,
-    kMaterialPvpLossIneligibleFieldNumber = 9,
-    kBannerShieldedFieldNumber = 22,
-    kCanPostBountyFieldNumber = 23,
-    kBountyOutcomeTagFieldNumber = 17,
     kBountyJackpotContributionFieldNumber = 15,
     kBountyJackpotSilverFieldNumber = 16,
+    kBountyOutcomeTagFieldNumber = 17,
     kDiminishPercentFieldNumber = 18,
+    kSettledFieldNumber = 2,
+    kBannerShieldedFieldNumber = 22,
+    kCanPostBountyFieldNumber = 23,
+    kGoldLeylineBonusFieldNumber = 26,
     kLeylineIdFieldNumber = 19,
     kBannerHpBeforeFieldNumber = 20,
     kBannerHpAfterFieldNumber = 21,
     kBountyCandidatePlayerIdFieldNumber = 24,
-    kGoldLeylineBonusFieldNumber = 26,
     kRivalryBonusFieldNumber = 27,
     kFeudBonusFieldNumber = 28,
   };
@@ -22780,26 +22816,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetGuildWarBattleResultResponse fin
   void _internal_set_outcome(::uint32_t value);
 
   public:
-  // uint32 rounds = 6;
-  void clear_rounds() ;
-  [[nodiscard]] ::uint32_t rounds() const;
-  void set_rounds(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_rounds() const;
-  void _internal_set_rounds(::uint32_t value);
-
-  public:
-  // uint32 material_units_added = 7;
-  void clear_material_units_added() ;
-  [[nodiscard]] ::uint32_t material_units_added() const;
-  void set_material_units_added(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_material_units_added() const;
-  void _internal_set_material_units_added(::uint32_t value);
-
-  public:
   // uint64 contribution_gain = 10;
   void clear_contribution_gain() ;
   [[nodiscard]] ::uint64_t contribution_gain() const;
@@ -22810,24 +22826,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetGuildWarBattleResultResponse fin
   void _internal_set_contribution_gain(::uint64_t value);
 
   public:
-  // uint64 silver_gain = 11;
-  void clear_silver_gain() ;
-  [[nodiscard]] ::uint64_t silver_gain() const;
-  void set_silver_gain(::uint64_t value);
+  // uint32 rounds = 6;
+  void clear_rounds() ;
+  [[nodiscard]] ::uint32_t rounds() const;
+  void set_rounds(::uint32_t value);
 
   private:
-  ::uint64_t _internal_silver_gain() const;
-  void _internal_set_silver_gain(::uint64_t value);
-
-  public:
-  // uint32 material_tradable_added = 8;
-  void clear_material_tradable_added() ;
-  [[nodiscard]] ::uint32_t material_tradable_added() const;
-  void set_material_tradable_added(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_material_tradable_added() const;
-  void _internal_set_material_tradable_added(::uint32_t value);
+  ::uint32_t _internal_rounds() const;
+  void _internal_set_rounds(::uint32_t value);
 
   public:
   // uint32 streak_after = 14;
@@ -22838,6 +22844,16 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetGuildWarBattleResultResponse fin
   private:
   ::uint32_t _internal_streak_after() const;
   void _internal_set_streak_after(::uint32_t value);
+
+  public:
+  // uint64 silver_gain = 11;
+  void clear_silver_gain() ;
+  [[nodiscard]] ::uint64_t silver_gain() const;
+  void set_silver_gain(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_silver_gain() const;
+  void _internal_set_silver_gain(::uint64_t value);
 
   public:
   // uint64 guild_funds_gain = 12;
@@ -22860,6 +22876,46 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetGuildWarBattleResultResponse fin
   void _internal_set_merit_gain(::uint64_t value);
 
   public:
+  // uint64 bounty_jackpot_contribution = 15;
+  void clear_bounty_jackpot_contribution() ;
+  [[nodiscard]] ::uint64_t bounty_jackpot_contribution() const;
+  void set_bounty_jackpot_contribution(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_bounty_jackpot_contribution() const;
+  void _internal_set_bounty_jackpot_contribution(::uint64_t value);
+
+  public:
+  // uint64 bounty_jackpot_silver = 16;
+  void clear_bounty_jackpot_silver() ;
+  [[nodiscard]] ::uint64_t bounty_jackpot_silver() const;
+  void set_bounty_jackpot_silver(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_bounty_jackpot_silver() const;
+  void _internal_set_bounty_jackpot_silver(::uint64_t value);
+
+  public:
+  // uint32 bounty_outcome_tag = 17;
+  void clear_bounty_outcome_tag() ;
+  [[nodiscard]] ::uint32_t bounty_outcome_tag() const;
+  void set_bounty_outcome_tag(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_bounty_outcome_tag() const;
+  void _internal_set_bounty_outcome_tag(::uint32_t value);
+
+  public:
+  // uint32 diminish_percent = 18;
+  void clear_diminish_percent() ;
+  [[nodiscard]] ::uint32_t diminish_percent() const;
+  void set_diminish_percent(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_diminish_percent() const;
+  void _internal_set_diminish_percent(::uint32_t value);
+
+  public:
   // bool settled = 2;
   void clear_settled() ;
   [[nodiscard]] bool settled() const;
@@ -22868,16 +22924,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetGuildWarBattleResultResponse fin
   private:
   bool _internal_settled() const;
   void _internal_set_settled(bool value);
-
-  public:
-  // bool material_pvp_loss_ineligible = 9;
-  void clear_material_pvp_loss_ineligible() ;
-  [[nodiscard]] bool material_pvp_loss_ineligible() const;
-  void set_material_pvp_loss_ineligible(bool value);
-
-  private:
-  bool _internal_material_pvp_loss_ineligible() const;
-  void _internal_set_material_pvp_loss_ineligible(bool value);
 
   public:
   // bool banner_shielded = 22;
@@ -22900,44 +22946,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetGuildWarBattleResultResponse fin
   void _internal_set_can_post_bounty(bool value);
 
   public:
-  // uint32 bounty_outcome_tag = 17;
-  void clear_bounty_outcome_tag() ;
-  [[nodiscard]] ::uint32_t bounty_outcome_tag() const;
-  void set_bounty_outcome_tag(::uint32_t value);
+  // bool gold_leyline_bonus = 26;
+  void clear_gold_leyline_bonus() ;
+  [[nodiscard]] bool gold_leyline_bonus() const;
+  void set_gold_leyline_bonus(bool value);
 
   private:
-  ::uint32_t _internal_bounty_outcome_tag() const;
-  void _internal_set_bounty_outcome_tag(::uint32_t value);
-
-  public:
-  // uint64 bounty_jackpot_contribution = 15;
-  void clear_bounty_jackpot_contribution() ;
-  [[nodiscard]] ::uint64_t bounty_jackpot_contribution() const;
-  void set_bounty_jackpot_contribution(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_bounty_jackpot_contribution() const;
-  void _internal_set_bounty_jackpot_contribution(::uint64_t value);
-
-  public:
-  // uint64 bounty_jackpot_silver = 16;
-  void clear_bounty_jackpot_silver() ;
-  [[nodiscard]] ::uint64_t bounty_jackpot_silver() const;
-  void set_bounty_jackpot_silver(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_bounty_jackpot_silver() const;
-  void _internal_set_bounty_jackpot_silver(::uint64_t value);
-
-  public:
-  // uint32 diminish_percent = 18;
-  void clear_diminish_percent() ;
-  [[nodiscard]] ::uint32_t diminish_percent() const;
-  void set_diminish_percent(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_diminish_percent() const;
-  void _internal_set_diminish_percent(::uint32_t value);
+  bool _internal_gold_leyline_bonus() const;
+  void _internal_set_gold_leyline_bonus(bool value);
 
   public:
   // uint32 leyline_id = 19;
@@ -22980,16 +22996,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetGuildWarBattleResultResponse fin
   void _internal_set_bounty_candidate_player_id(::uint64_t value);
 
   public:
-  // bool gold_leyline_bonus = 26;
-  void clear_gold_leyline_bonus() ;
-  [[nodiscard]] bool gold_leyline_bonus() const;
-  void set_gold_leyline_bonus(bool value);
-
-  private:
-  bool _internal_gold_leyline_bonus() const;
-  void _internal_set_gold_leyline_bonus(bool value);
-
-  public:
   // bool rivalry_bonus = 27;
   void clear_rivalry_bonus() ;
   [[nodiscard]] bool rivalry_bonus() const;
@@ -23014,7 +23020,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetGuildWarBattleResultResponse fin
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 28,
+      ::google::protobuf::internal::TcParseTable<5, 25,
                           1, 93,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -23048,27 +23054,24 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetGuildWarBattleResultResponse fin
     ::uint64_t battle_id_;
     int war_battle_kind_;
     ::uint32_t outcome_;
-    ::uint32_t rounds_;
-    ::uint32_t material_units_added_;
     ::uint64_t contribution_gain_;
-    ::uint64_t silver_gain_;
-    ::uint32_t material_tradable_added_;
+    ::uint32_t rounds_;
     ::uint32_t streak_after_;
+    ::uint64_t silver_gain_;
     ::uint64_t guild_funds_gain_;
     ::uint64_t merit_gain_;
-    bool settled_;
-    bool material_pvp_loss_ineligible_;
-    bool banner_shielded_;
-    bool can_post_bounty_;
-    ::uint32_t bounty_outcome_tag_;
     ::uint64_t bounty_jackpot_contribution_;
     ::uint64_t bounty_jackpot_silver_;
+    ::uint32_t bounty_outcome_tag_;
     ::uint32_t diminish_percent_;
+    bool settled_;
+    bool banner_shielded_;
+    bool can_post_bounty_;
+    bool gold_leyline_bonus_;
     ::uint32_t leyline_id_;
     ::uint32_t banner_hp_before_;
     ::uint32_t banner_hp_after_;
     ::uint64_t bounty_candidate_player_id_;
-    bool gold_leyline_bonus_;
     bool rivalry_bonus_;
     bool feud_bonus_;
     PROTOBUF_TSAN_DECLARE_MEMBER
@@ -48679,7 +48682,7 @@ inline void GetGuildWarBattleResultResponse::set_allocated_error_message(::TipIn
 inline void GetGuildWarBattleResultResponse::clear_settled() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.settled_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
 }
 inline bool GetGuildWarBattleResultResponse::settled() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.settled)
@@ -48687,7 +48690,7 @@ inline bool GetGuildWarBattleResultResponse::settled() const {
 }
 inline void GetGuildWarBattleResultResponse::set_settled(bool value) {
   _internal_set_settled(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.settled)
 }
 inline bool GetGuildWarBattleResultResponse::_internal_settled() const {
@@ -48775,7 +48778,7 @@ inline void GetGuildWarBattleResultResponse::_internal_set_outcome(::uint32_t va
 inline void GetGuildWarBattleResultResponse::clear_rounds() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rounds_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t GetGuildWarBattleResultResponse::rounds() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.rounds)
@@ -48783,7 +48786,7 @@ inline ::uint32_t GetGuildWarBattleResultResponse::rounds() const {
 }
 inline void GetGuildWarBattleResultResponse::set_rounds(::uint32_t value) {
   _internal_set_rounds(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.rounds)
 }
 inline ::uint32_t GetGuildWarBattleResultResponse::_internal_rounds() const {
@@ -48795,83 +48798,11 @@ inline void GetGuildWarBattleResultResponse::_internal_set_rounds(::uint32_t val
   _impl_.rounds_ = value;
 }
 
-// uint32 material_units_added = 7;
-inline void GetGuildWarBattleResultResponse::clear_material_units_added() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.material_units_added_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
-}
-inline ::uint32_t GetGuildWarBattleResultResponse::material_units_added() const {
-  // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.material_units_added)
-  return _internal_material_units_added();
-}
-inline void GetGuildWarBattleResultResponse::set_material_units_added(::uint32_t value) {
-  _internal_set_material_units_added(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
-  // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.material_units_added)
-}
-inline ::uint32_t GetGuildWarBattleResultResponse::_internal_material_units_added() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.material_units_added_;
-}
-inline void GetGuildWarBattleResultResponse::_internal_set_material_units_added(::uint32_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.material_units_added_ = value;
-}
-
-// uint32 material_tradable_added = 8;
-inline void GetGuildWarBattleResultResponse::clear_material_tradable_added() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.material_tradable_added_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
-}
-inline ::uint32_t GetGuildWarBattleResultResponse::material_tradable_added() const {
-  // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.material_tradable_added)
-  return _internal_material_tradable_added();
-}
-inline void GetGuildWarBattleResultResponse::set_material_tradable_added(::uint32_t value) {
-  _internal_set_material_tradable_added(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
-  // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.material_tradable_added)
-}
-inline ::uint32_t GetGuildWarBattleResultResponse::_internal_material_tradable_added() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.material_tradable_added_;
-}
-inline void GetGuildWarBattleResultResponse::_internal_set_material_tradable_added(::uint32_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.material_tradable_added_ = value;
-}
-
-// bool material_pvp_loss_ineligible = 9;
-inline void GetGuildWarBattleResultResponse::clear_material_pvp_loss_ineligible() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.material_pvp_loss_ineligible_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
-}
-inline bool GetGuildWarBattleResultResponse::material_pvp_loss_ineligible() const {
-  // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.material_pvp_loss_ineligible)
-  return _internal_material_pvp_loss_ineligible();
-}
-inline void GetGuildWarBattleResultResponse::set_material_pvp_loss_ineligible(bool value) {
-  _internal_set_material_pvp_loss_ineligible(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
-  // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.material_pvp_loss_ineligible)
-}
-inline bool GetGuildWarBattleResultResponse::_internal_material_pvp_loss_ineligible() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.material_pvp_loss_ineligible_;
-}
-inline void GetGuildWarBattleResultResponse::_internal_set_material_pvp_loss_ineligible(bool value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.material_pvp_loss_ineligible_ = value;
-}
-
 // uint64 contribution_gain = 10;
 inline void GetGuildWarBattleResultResponse::clear_contribution_gain() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.contribution_gain_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint64_t GetGuildWarBattleResultResponse::contribution_gain() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.contribution_gain)
@@ -48879,7 +48810,7 @@ inline ::uint64_t GetGuildWarBattleResultResponse::contribution_gain() const {
 }
 inline void GetGuildWarBattleResultResponse::set_contribution_gain(::uint64_t value) {
   _internal_set_contribution_gain(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.contribution_gain)
 }
 inline ::uint64_t GetGuildWarBattleResultResponse::_internal_contribution_gain() const {
@@ -48919,7 +48850,7 @@ inline void GetGuildWarBattleResultResponse::_internal_set_silver_gain(::uint64_
 inline void GetGuildWarBattleResultResponse::clear_guild_funds_gain() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.guild_funds_gain_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint64_t GetGuildWarBattleResultResponse::guild_funds_gain() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.guild_funds_gain)
@@ -48927,7 +48858,7 @@ inline ::uint64_t GetGuildWarBattleResultResponse::guild_funds_gain() const {
 }
 inline void GetGuildWarBattleResultResponse::set_guild_funds_gain(::uint64_t value) {
   _internal_set_guild_funds_gain(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.guild_funds_gain)
 }
 inline ::uint64_t GetGuildWarBattleResultResponse::_internal_guild_funds_gain() const {
@@ -48943,7 +48874,7 @@ inline void GetGuildWarBattleResultResponse::_internal_set_guild_funds_gain(::ui
 inline void GetGuildWarBattleResultResponse::clear_merit_gain() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.merit_gain_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint64_t GetGuildWarBattleResultResponse::merit_gain() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.merit_gain)
@@ -48951,7 +48882,7 @@ inline ::uint64_t GetGuildWarBattleResultResponse::merit_gain() const {
 }
 inline void GetGuildWarBattleResultResponse::set_merit_gain(::uint64_t value) {
   _internal_set_merit_gain(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.merit_gain)
 }
 inline ::uint64_t GetGuildWarBattleResultResponse::_internal_merit_gain() const {
@@ -48967,7 +48898,7 @@ inline void GetGuildWarBattleResultResponse::_internal_set_merit_gain(::uint64_t
 inline void GetGuildWarBattleResultResponse::clear_streak_after() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.streak_after_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t GetGuildWarBattleResultResponse::streak_after() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.streak_after)
@@ -48975,7 +48906,7 @@ inline ::uint32_t GetGuildWarBattleResultResponse::streak_after() const {
 }
 inline void GetGuildWarBattleResultResponse::set_streak_after(::uint32_t value) {
   _internal_set_streak_after(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.streak_after)
 }
 inline ::uint32_t GetGuildWarBattleResultResponse::_internal_streak_after() const {
@@ -48991,7 +48922,7 @@ inline void GetGuildWarBattleResultResponse::_internal_set_streak_after(::uint32
 inline void GetGuildWarBattleResultResponse::clear_bounty_jackpot_contribution() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bounty_jackpot_contribution_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint64_t GetGuildWarBattleResultResponse::bounty_jackpot_contribution() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.bounty_jackpot_contribution)
@@ -48999,7 +48930,7 @@ inline ::uint64_t GetGuildWarBattleResultResponse::bounty_jackpot_contribution()
 }
 inline void GetGuildWarBattleResultResponse::set_bounty_jackpot_contribution(::uint64_t value) {
   _internal_set_bounty_jackpot_contribution(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.bounty_jackpot_contribution)
 }
 inline ::uint64_t GetGuildWarBattleResultResponse::_internal_bounty_jackpot_contribution() const {
@@ -49015,7 +48946,7 @@ inline void GetGuildWarBattleResultResponse::_internal_set_bounty_jackpot_contri
 inline void GetGuildWarBattleResultResponse::clear_bounty_jackpot_silver() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bounty_jackpot_silver_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint64_t GetGuildWarBattleResultResponse::bounty_jackpot_silver() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.bounty_jackpot_silver)
@@ -49023,7 +48954,7 @@ inline ::uint64_t GetGuildWarBattleResultResponse::bounty_jackpot_silver() const
 }
 inline void GetGuildWarBattleResultResponse::set_bounty_jackpot_silver(::uint64_t value) {
   _internal_set_bounty_jackpot_silver(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.bounty_jackpot_silver)
 }
 inline ::uint64_t GetGuildWarBattleResultResponse::_internal_bounty_jackpot_silver() const {
@@ -49039,7 +48970,7 @@ inline void GetGuildWarBattleResultResponse::_internal_set_bounty_jackpot_silver
 inline void GetGuildWarBattleResultResponse::clear_bounty_outcome_tag() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bounty_outcome_tag_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline ::uint32_t GetGuildWarBattleResultResponse::bounty_outcome_tag() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.bounty_outcome_tag)
@@ -49047,7 +48978,7 @@ inline ::uint32_t GetGuildWarBattleResultResponse::bounty_outcome_tag() const {
 }
 inline void GetGuildWarBattleResultResponse::set_bounty_outcome_tag(::uint32_t value) {
   _internal_set_bounty_outcome_tag(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.bounty_outcome_tag)
 }
 inline ::uint32_t GetGuildWarBattleResultResponse::_internal_bounty_outcome_tag() const {
@@ -49063,7 +48994,7 @@ inline void GetGuildWarBattleResultResponse::_internal_set_bounty_outcome_tag(::
 inline void GetGuildWarBattleResultResponse::clear_diminish_percent() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.diminish_percent_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::uint32_t GetGuildWarBattleResultResponse::diminish_percent() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.diminish_percent)
@@ -49071,7 +49002,7 @@ inline ::uint32_t GetGuildWarBattleResultResponse::diminish_percent() const {
 }
 inline void GetGuildWarBattleResultResponse::set_diminish_percent(::uint32_t value) {
   _internal_set_diminish_percent(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.diminish_percent)
 }
 inline ::uint32_t GetGuildWarBattleResultResponse::_internal_diminish_percent() const {
@@ -49087,7 +49018,7 @@ inline void GetGuildWarBattleResultResponse::_internal_set_diminish_percent(::ui
 inline void GetGuildWarBattleResultResponse::clear_leyline_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.leyline_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
 }
 inline ::uint32_t GetGuildWarBattleResultResponse::leyline_id() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.leyline_id)
@@ -49095,7 +49026,7 @@ inline ::uint32_t GetGuildWarBattleResultResponse::leyline_id() const {
 }
 inline void GetGuildWarBattleResultResponse::set_leyline_id(::uint32_t value) {
   _internal_set_leyline_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.leyline_id)
 }
 inline ::uint32_t GetGuildWarBattleResultResponse::_internal_leyline_id() const {
@@ -49111,7 +49042,7 @@ inline void GetGuildWarBattleResultResponse::_internal_set_leyline_id(::uint32_t
 inline void GetGuildWarBattleResultResponse::clear_banner_hp_before() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.banner_hp_before_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
 }
 inline ::uint32_t GetGuildWarBattleResultResponse::banner_hp_before() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.banner_hp_before)
@@ -49119,7 +49050,7 @@ inline ::uint32_t GetGuildWarBattleResultResponse::banner_hp_before() const {
 }
 inline void GetGuildWarBattleResultResponse::set_banner_hp_before(::uint32_t value) {
   _internal_set_banner_hp_before(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.banner_hp_before)
 }
 inline ::uint32_t GetGuildWarBattleResultResponse::_internal_banner_hp_before() const {
@@ -49135,7 +49066,7 @@ inline void GetGuildWarBattleResultResponse::_internal_set_banner_hp_before(::ui
 inline void GetGuildWarBattleResultResponse::clear_banner_hp_after() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.banner_hp_after_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
 }
 inline ::uint32_t GetGuildWarBattleResultResponse::banner_hp_after() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.banner_hp_after)
@@ -49143,7 +49074,7 @@ inline ::uint32_t GetGuildWarBattleResultResponse::banner_hp_after() const {
 }
 inline void GetGuildWarBattleResultResponse::set_banner_hp_after(::uint32_t value) {
   _internal_set_banner_hp_after(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.banner_hp_after)
 }
 inline ::uint32_t GetGuildWarBattleResultResponse::_internal_banner_hp_after() const {
@@ -49159,7 +49090,7 @@ inline void GetGuildWarBattleResultResponse::_internal_set_banner_hp_after(::uin
 inline void GetGuildWarBattleResultResponse::clear_banner_shielded() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.banner_shielded_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
 }
 inline bool GetGuildWarBattleResultResponse::banner_shielded() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.banner_shielded)
@@ -49167,7 +49098,7 @@ inline bool GetGuildWarBattleResultResponse::banner_shielded() const {
 }
 inline void GetGuildWarBattleResultResponse::set_banner_shielded(bool value) {
   _internal_set_banner_shielded(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.banner_shielded)
 }
 inline bool GetGuildWarBattleResultResponse::_internal_banner_shielded() const {
@@ -49183,7 +49114,7 @@ inline void GetGuildWarBattleResultResponse::_internal_set_banner_shielded(bool 
 inline void GetGuildWarBattleResultResponse::clear_can_post_bounty() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.can_post_bounty_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
 }
 inline bool GetGuildWarBattleResultResponse::can_post_bounty() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.can_post_bounty)
@@ -49191,7 +49122,7 @@ inline bool GetGuildWarBattleResultResponse::can_post_bounty() const {
 }
 inline void GetGuildWarBattleResultResponse::set_can_post_bounty(bool value) {
   _internal_set_can_post_bounty(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.can_post_bounty)
 }
 inline bool GetGuildWarBattleResultResponse::_internal_can_post_bounty() const {
@@ -49207,7 +49138,7 @@ inline void GetGuildWarBattleResultResponse::_internal_set_can_post_bounty(bool 
 inline void GetGuildWarBattleResultResponse::clear_bounty_candidate_player_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bounty_candidate_player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
 }
 inline ::uint64_t GetGuildWarBattleResultResponse::bounty_candidate_player_id() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.bounty_candidate_player_id)
@@ -49215,7 +49146,7 @@ inline ::uint64_t GetGuildWarBattleResultResponse::bounty_candidate_player_id() 
 }
 inline void GetGuildWarBattleResultResponse::set_bounty_candidate_player_id(::uint64_t value) {
   _internal_set_bounty_candidate_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.bounty_candidate_player_id)
 }
 inline ::uint64_t GetGuildWarBattleResultResponse::_internal_bounty_candidate_player_id() const {
@@ -49295,7 +49226,7 @@ inline void GetGuildWarBattleResultResponse::set_allocated_bounty_candidate_name
 inline void GetGuildWarBattleResultResponse::clear_gold_leyline_bonus() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.gold_leyline_bonus_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
 }
 inline bool GetGuildWarBattleResultResponse::gold_leyline_bonus() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.gold_leyline_bonus)
@@ -49303,7 +49234,7 @@ inline bool GetGuildWarBattleResultResponse::gold_leyline_bonus() const {
 }
 inline void GetGuildWarBattleResultResponse::set_gold_leyline_bonus(bool value) {
   _internal_set_gold_leyline_bonus(value);
-  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.gold_leyline_bonus)
 }
 inline bool GetGuildWarBattleResultResponse::_internal_gold_leyline_bonus() const {
@@ -49319,7 +49250,7 @@ inline void GetGuildWarBattleResultResponse::_internal_set_gold_leyline_bonus(bo
 inline void GetGuildWarBattleResultResponse::clear_rivalry_bonus() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rivalry_bonus_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x04000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
 }
 inline bool GetGuildWarBattleResultResponse::rivalry_bonus() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.rivalry_bonus)
@@ -49327,7 +49258,7 @@ inline bool GetGuildWarBattleResultResponse::rivalry_bonus() const {
 }
 inline void GetGuildWarBattleResultResponse::set_rivalry_bonus(bool value) {
   _internal_set_rivalry_bonus(value);
-  SetHasBit(_impl_._has_bits_[0], 0x04000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.rivalry_bonus)
 }
 inline bool GetGuildWarBattleResultResponse::_internal_rivalry_bonus() const {
@@ -49343,7 +49274,7 @@ inline void GetGuildWarBattleResultResponse::_internal_set_rivalry_bonus(bool va
 inline void GetGuildWarBattleResultResponse::clear_feud_bonus() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.feud_bonus_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x08000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
 }
 inline bool GetGuildWarBattleResultResponse::feud_bonus() const {
   // @@protoc_insertion_point(field_get:guildpb.GetGuildWarBattleResultResponse.feud_bonus)
@@ -49351,7 +49282,7 @@ inline bool GetGuildWarBattleResultResponse::feud_bonus() const {
 }
 inline void GetGuildWarBattleResultResponse::set_feud_bonus(bool value) {
   _internal_set_feud_bonus(value);
-  SetHasBit(_impl_._has_bits_[0], 0x08000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
   // @@protoc_insertion_point(field_set:guildpb.GetGuildWarBattleResultResponse.feud_bonus)
 }
 inline bool GetGuildWarBattleResultResponse::_internal_feud_bonus() const {
@@ -49909,6 +49840,78 @@ inline ::uint32_t GuildWarAlertS2C::_internal_target_wins() const {
 inline void GuildWarAlertS2C::_internal_set_target_wins(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.target_wins_ = value;
+}
+
+// .guildpb.GuildWarBountyStatus bounty_status = 17;
+inline void GuildWarAlertS2C::clear_bounty_status() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.bounty_status_ = 0;
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+}
+inline ::guildpb::GuildWarBountyStatus GuildWarAlertS2C::bounty_status() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildWarAlertS2C.bounty_status)
+  return _internal_bounty_status();
+}
+inline void GuildWarAlertS2C::set_bounty_status(::guildpb::GuildWarBountyStatus value) {
+  _internal_set_bounty_status(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  // @@protoc_insertion_point(field_set:guildpb.GuildWarAlertS2C.bounty_status)
+}
+inline ::guildpb::GuildWarBountyStatus GuildWarAlertS2C::_internal_bounty_status() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::guildpb::GuildWarBountyStatus>(_impl_.bounty_status_);
+}
+inline void GuildWarAlertS2C::_internal_set_bounty_status(::guildpb::GuildWarBountyStatus value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.bounty_status_ = value;
+}
+
+// uint32 counter_kills = 18;
+inline void GuildWarAlertS2C::clear_counter_kills() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.counter_kills_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+}
+inline ::uint32_t GuildWarAlertS2C::counter_kills() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildWarAlertS2C.counter_kills)
+  return _internal_counter_kills();
+}
+inline void GuildWarAlertS2C::set_counter_kills(::uint32_t value) {
+  _internal_set_counter_kills(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  // @@protoc_insertion_point(field_set:guildpb.GuildWarAlertS2C.counter_kills)
+}
+inline ::uint32_t GuildWarAlertS2C::_internal_counter_kills() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.counter_kills_;
+}
+inline void GuildWarAlertS2C::_internal_set_counter_kills(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.counter_kills_ = value;
+}
+
+// uint32 counter_kill_tear = 19;
+inline void GuildWarAlertS2C::clear_counter_kill_tear() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.counter_kill_tear_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+}
+inline ::uint32_t GuildWarAlertS2C::counter_kill_tear() const {
+  // @@protoc_insertion_point(field_get:guildpb.GuildWarAlertS2C.counter_kill_tear)
+  return _internal_counter_kill_tear();
+}
+inline void GuildWarAlertS2C::set_counter_kill_tear(::uint32_t value) {
+  _internal_set_counter_kill_tear(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  // @@protoc_insertion_point(field_set:guildpb.GuildWarAlertS2C.counter_kill_tear)
+}
+inline ::uint32_t GuildWarAlertS2C::_internal_counter_kill_tear() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.counter_kill_tear_;
+}
+inline void GuildWarAlertS2C::_internal_set_counter_kill_tear(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.counter_kill_tear_ = value;
 }
 
 // -------------------------------------------------------------------

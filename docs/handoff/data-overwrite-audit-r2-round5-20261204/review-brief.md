@@ -5,13 +5,13 @@
 
 ## 1. 身份与约束
 
-- 仓库 `F:\work\xuanming-ai-workspace\xuanming-server-mmo-cpp`，分支 `main`，HEAD `067cc18fe`。要复核的改动都在工作区里，**没有提交**。看改动用 `git diff HEAD -- <文件>`，新增文件直接读。
+- 仓库 `F:\work\xuanming-ai-workspace\xuanming-server-mmo-cpp`〔2026-12-08 更正：即本仓 `luyuan-cpp/xuanming-server-mmo` 在本机的共用检出（AGENTS §9 按 GitHub 地址定位，不写死盘符）〕，分支 `main`。第 5 轮的基线是 `067cc18fe`。**2026-12-07 更正**：第 5 轮的改动已经在 12-05 的提交 `680740dda` 及之后的提交里，`git diff HEAD` 看不到。看改动用 `git diff 067cc18fe -- <文件>`，再用 `git log --oneline 067cc18fe..HEAD -- <文件>` 分清哪些是第 5 轮的（之后的提交还带着导航、配表、装备强化等别的改动）；新增文件直接读。
 - 只在 `main` 上干，不开分支、不开 worktree，不 `git commit` / `push` / `stash` / `checkout` / `reset`。
 - 不跑构建、测试、协议生成、导表（AGENTS §10.1，交 Gemini）。两个只读预检可以跑：`python tools/scripts/test_cpp_no_raw_pointer_member.py`、`python tools/scripts/test_cpp_async_callback_capture.py`（路径以仓库里实际位置为准）。
 - 不开子代理、不开新窗口、不联网。
 - 同一个检出里还有别的窗口在干活。**只碰 §5 里写给你的文件**；`docs/PROGRESS.md`、`docs/design/data-overwrite-rollback-audit-r2-20261019.md`、`docs/handoff/` 下的交接单、`docs/README.md` 都不要动，由主会话统一汇总。
 - F: 盘今天掉线过三次。读文件或 git 莫名失败时先看 `Get-Disk` 里还有没有 KIOXIA 那块盘；掉线了就停止往 F: 写，把进度写到 `C:\Users\luyua\AppData\Roaming\Claude\side-session-notes\local_d31c9002-70c1-474c-ae5c-e7e953446882\`，然后停下说明。
-- 本周 Fable 额度已用 59%。把力气花在这一块的改动和它的直接调用方上，不重查整条链路。
+- 把力气花在这一块的改动和它的直接调用方上，不重查整条链路。（12-07：本周 Fable 额度已用完，12-10 重置；负责人把三个复核窗口换成 Opus 5.5 Max 跑。）
 
 ## 2. 要回答的三个问题
 
@@ -82,6 +82,8 @@
     - 这一段要特别想清的：买断候选集「只由持有 guild 行锁的预留事务插入」是否成立（有没有别的路径插这种指令行）；两类候选合成一趟升序之后，解散事务与离帮、被踢、终结、重排、清理在同一批指令行上有没有新的取锁反序（TiDB 悲观事务）；提前截止之后重投循环是否真的对这一流改发中止、scene 对已扣的那一笔答复什么；不做自动退款而走人工补偿，对真实灵石是否够（设计文档写了要补自动退款需要的三样东西）；跟着改了判据的静态回归是否还守得住原来那条纪律。
   - **12-05 又补了一处，一并复核**（提示缺口，不是数据问题；设计同一份文档 §1.6）：买断到账后「告诉全帮」从下单接口挪到指令终结的提交后回调，下单当场到账与后台循环补到账共用一处。代码：`go/guild/internal/logic/guild_emblem_logic.go`（`afterEmblemUnlockFinalized`、`fanOutEmblemChanged`，下单接口去掉原来那段）、`economy_logic.go`（`OnAssetFinalized` 加分支）、`push.go`（`assetFinalizedSyncDomains` 加一种）；测试 `guild_emblem_logic_test.go`、`sync_digest_test.go`。
     - 这一段要特别想清的：挪走之后当场到账那条路有没有少发（原来用下单前的成员快照，现在在回调里重读帮会，读失败就不发）；回调拿到的上下文在两条路上各是什么、够不够读一次帮会；没扣成不推、只给下单人加摘要，客户端的「处理中」会不会一直不恢复（文档记了已知边界）；下单人的摘要域从三个收成一个有没有漏掉会变的页面；帮战三种指令仍走「未知种类」分支，记了 TODO 没改，评一下该不该在这一轮定。
+    - **2026-12-07 更新：上面最后两问已补了代码（未编译、未运行），复核窗口改成复核。** 后台终结且没扣成时只给下单人推 `EMBLEM_UNLOCK_NOT_CHARGED`（17），客户端只提示、不重拉帮会；帮战三种指令补了分支：入账推 `DELIVERY_DONE` 或 `WAR_CREDIT_NOT_DELIVERED`（20），托管推 `WAR_BOUNTY_ACTIVATED` / `WAR_BOUNTY_ESCROW_FAILED`（18 / 19）。顺带改了：帮战当场投递带插行令牌、回包只在真终结时报终态、帮战结算不打同步投递标记、发追杀令回包回读追杀令、托管只扣到一部分时追杀令作废、本金退还改用新交易类型 `TX_GUILD_BOUNTY_REFUND = 63`（不判获取封禁）、帮战窗口关着时记「总览已过时」。设计 `docs/design/fair-monetization-v2-asset-seams.md` §1.6～§1.7、`docs/design/guild-phase2/05-economy.md` §5.30.1；代码 `economy_logic.go`、`war_logic.go`、`guild_emblem_logic.go`、`push.go`、`data/asset_store.go`、`data/war_repo.go`、C++ `gain_block_service.h`、`asset_op_system.cpp`，客户端 `GuildClient.cs`、`GuildWarClient.cs`、`GuildUiRoot.cs`、`GuildWarWindow.cs`。
+    - 这一段要特别想清的：「一行只有一个终结者、推送至多一次」在当场与后台两条路上是否都成立；结算不打标记之后，当场终结的那几笔是否恰好推一次；发单回包与后台推送先后到达时客户端是否总停在终态；托管只扣到一部分时作废、扣掉的那部分转人工是否够；63 的获取封禁豁免会不会被用到真正的获取上（只有撕单退发布人那一半和到期退回用它）。scene 每流白名单上限 4 改 5、其余各流补的 `TX_UNKNOWN` 不会被放行：`IsTxAllowed` 只比前 `txCount` 项（已读代码核对）。
 - **生死状归属冻结**。发现：`fresh-eyes-asset.json` 第 5 条（low，线索 2：恩怨录入账用结果到达时刻的归属修订号，查不到按 0 记）。设计：`docs/planning/battle-jianghu-grudge-duel-bounty-v1.md` §9。代码：`go/match/internal/logic/global_match.go`、`jianghu_duel_logic.go`、`jianghu_duel_logic_test.go`，`go/match/internal/authority/jianghu_grudge.go`，`proto/battle/battle_data.proto`（`JianghuDuelBattleContext` 新字段 13、14）。
   - 要想清的：13、14 两个字段号此前是否用过或被 `reserved`；冻结值从成局提交点到结果入账的每条路径（正常结算、重投、弃赛、超时 ABORT）是否都带得到；冻结时取的修订号来源是否就是入场事务里核对过的那一份；读恩怨录与一笔勾销用的「调用者本次会话的归属修订号」从哪来、客户端能否伪造；没有冻结值的遗留对局跳过入账并打 ERROR 是否合适（项目未上线，数据可清）。
 
@@ -101,10 +103,10 @@
 
 - 发现：结果原件 `partition-core.json` 唯一一条（low，已登记变种：本区判死接管只看本副本的注册表镜像，镜像停住期间重新注册的活节点被判死）。
 - 设计：`docs/design/cross-zone-scene-travel.md` §11.5、§11.6；`docs/design/scene-owner-reentry-barrier.md` §3.5。
-- 代码：新增 `go/scene_manager/internal/logic/own_zone_gone_recheck.go`、`own_zone_gone_recheck_test.go`；改 `enterscenelogic.go`、`owner_replaced.go`、`owner_replaced_test.go`、`load_reporter.go`、`leader_gate.go`，`go/scene_manager/internal/metrics/metrics.go`。
+- 代码：新增 `go/scene_manager/internal/logic/own_zone_gone_recheck.go`、`own_zone_gone_recheck_test.go`；改 `enterscenelogic.go`、`owner_replaced.go`、`owner_replaced_test.go`、`load_reporter.go`、`leader_gate.go`，`go/scene_manager/internal/metrics/metrics.go`。（12-07 补：同一窗口 12-05～12-07 又加了 `world_channel_owner_gone.go`、`leader_candidacy.go` 及各自的 `_test.go`，`load_reporter_full_sync_test.go`，改了 `world_init.go`、`world_rebalance.go`、`world_autoscale.go`、`foreign_zone_registry.go` 与 `deploy/k8s/scene-manager-alerts.yaml`；设计 §11.7、§11.8 与 §11.6「同批订正」。）
 - 要特别想清的：
   - `registryRecheck` 改成泛型之后，原来的 GO-3 顶替判定行为是否一点没变；合并读「只复用调用者到达之后才发出的那一轮」是否真的做到，有没有可能复用到一份更早的读结果。
   - 复核是在什么锁里做的（玩家锁、zone 锁），最多等 500ms 会不会拖住别的请求；etcd 不通时真死节点名下的玩家接管不了，这个代价与同族别处的复核是否一致、写没写进文档。
   - 「还在册」时请 load reporter 重跑全量同步、同一节点 30 秒最多一次：有没有可能因此一直修不好镜像。
   - 新指标 `scene_manager_own_zone_gone_recheck_total{zone_id,scope,result}` 的 label 基数。
-  - 同族里还只看镜像或领导者负载集就动手的路径：世界频道死节点改派（`world_init.go` 两处，负责人已定要加复核，还没写）、均衡搬迁（`migrateWorldChannel`）、`resolveScene` 的死节点自愈、懒改派。逐条读清它们判死凭的是什么、镜像停住时会不会把活节点上的东西改派走、后果涉不涉及存档写权，给出每条要不要加复核的结论与理由。这一项只出结论，不改代码。
+  - 同族里还只看镜像或领导者负载集就动手的路径：世界频道死节点改派（`world_init.go` 两处）、均衡搬迁（`migrateWorldChannel`）、`resolveScene` 的死节点自愈、懒改派。（12-07 更正：这几条连同缩容排空的死属主收尾共五处，12-05 已由分区推演窗口加了复核，见 `cross-zone-scene-travel.md` §11.7；这一项改为复核已写的代码。）逐条读清它们判死凭的是什么、镜像停住时会不会把活节点上的东西改派走、后果涉不涉及存档写权，核对已加的复核是否到位。这一项只出结论，不改代码。

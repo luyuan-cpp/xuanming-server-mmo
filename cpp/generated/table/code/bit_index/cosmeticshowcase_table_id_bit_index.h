@@ -17,6 +17,9 @@ const std::unordered_map<uint64_t, uint32_t> CosmeticShowcaseBitMap{
     { 11, 10 },
     { 12, 11 },
     { 13, 12 },
+    { 14, 13 },
+    { 15, 14 },
+    { 16, 15 },
 };
 
-constexpr uint32_t kCosmeticShowcaseBitmapCapacity = 13;
+constexpr uint32_t kCosmeticShowcaseBitmapCapacity = 16;

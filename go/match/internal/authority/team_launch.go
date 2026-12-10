@@ -53,7 +53,7 @@ func (s *Store) InsertTeamLaunchTx(ctx context.Context, tx *sql.Tx, launch *team
 func DecodeTeamLaunch(launch *teampb.TeamLaunchRecord) (*teampb.TeamLaunchData, error) {
 	data := &teampb.TeamLaunchData{}
 	if launch == nil || proto.Unmarshal(launch.Payload, data) != nil || data.Original == nil || len(data.Members) == 0 || len(data.Members) > config.TeamCapacity || uint32(len(data.Members)) != launch.MemberCount || !proto.Equal(&teampb.TeamLaunchData{Members: data.Members}, &teampb.TeamLaunchData{Members: data.Original.Members}) {
-		return nil, errors.New("team: 开战原件损坏")
+		return nil, errors.New("team: launch original corrupted")
 	}
 	original := data.Original
 	mode := uint32(original.GetRequest().GetMatchMode())
@@ -61,18 +61,18 @@ func DecodeTeamLaunch(launch *teampb.TeamLaunchRecord) (*teampb.TeamLaunchData, 
 		mode = uint32(pb.MatchMode_MATCH_MODE_PVE_TEAM)
 	}
 	if !validTeamQueueMode(mode) || TeamLaunchMode(launch) != mode {
-		return nil, errors.New("team: 开战模式与原意图不一致")
+		return nil, errors.New("team: launch mode does not match the original intent")
 	}
 	target := original.GetRequest().GetTargetTeamSize()
 	if target == 0 {
 		target = launch.MemberCount
 	}
 	if target != launch.TargetSize || target < launch.MemberCount || target > config.TeamCapacity {
-		return nil, errors.New("team: 开战人数与原意图不一致")
+		return nil, errors.New("team: launch size does not match the original intent")
 	}
 	request, err := proto.MarshalOptions{Deterministic: true}.Marshal(original.Request)
 	if err != nil || !bytes.Equal(request, data.RequestPayload) || original.TeamId != launch.TeamId || original.TeamVersion != launch.TeamVersion || original.LockToken != launch.LockToken || original.Actor.GetPlayerId() != launch.ActorId || original.Actor.GetOwnerAccount() != launch.OwnerAccount || original.Actor.GetOwnerRevision() != launch.OwnerRevision || original.GetRequest().GetBattleConfigId() != launch.ConfigId || original.EnqueuedMs != launch.EnqueuedMs {
-		return nil, errors.New("team: 开战原件投影不一致")
+		return nil, errors.New("team: launch original projection inconsistent")
 	}
 	key, err := DirectUUIDKey(1, launch.ActorId, original.GetRequest().GetRequestId())
 	if err != nil || key.RequestHigh != launch.RequestHigh || key.RequestLow != launch.RequestLow {
@@ -82,14 +82,14 @@ func DecodeTeamLaunch(launch *teampb.TeamLaunchRecord) (*teampb.TeamLaunchData, 
 	seen := map[uint64]bool{}
 	for index, member := range data.Members {
 		if member.RosterOrder != uint32(index+1) || member.Original.GetPlayerId() == 0 || seen[member.Original.PlayerId] || member.Ticket == "" {
-			return nil, errors.New("team: 开战原名单/顺序无效")
+			return nil, errors.New("team: launch original roster/order invalid")
 		}
 		seen[member.Original.PlayerId] = true
 	}
 	exitPlayers := map[uint64]bool{}
 	for _, exit := range data.SpectatorExits {
 		if validateSpectator(exit) != nil || exit.State != 3 || exitPlayers[exit.PlayerId] {
-			return nil, errors.New("team: 原观战退出列表损坏")
+			return nil, errors.New("team: original spectator exit list corrupted")
 		}
 		found := false
 		for _, member := range data.Members {
@@ -160,7 +160,7 @@ func (s *Store) lockTeamLaunch(ctx context.Context, tx *sql.Tx, observed *teampb
 	}
 	team := &teampb.TeamAuthorityData{}
 	if proto.Unmarshal(payload, team) != nil || state != 1 || version < observed.TeamVersion {
-		return nil, nil, 0, errors.New("team: 原队伍已变化")
+		return nil, nil, 0, errors.New("team: original team has changed")
 	}
 	current, err := scanTeamLaunch(tx.QueryRowContext(ctx, "SELECT "+teamLaunchColumns+" FROM team_launch WHERE actor_id=? AND request_high=? AND request_low=? FOR UPDATE", observed.ActorId, observed.RequestHigh, observed.RequestLow))
 	if err != nil {
@@ -174,11 +174,11 @@ func (s *Store) lockTeamLaunch(ctx context.Context, tx *sql.Tx, observed *teampb
 		return nil, nil, 0, err
 	}
 	if !sameTeamLaunchRoster(team, data) {
-		return nil, nil, 0, errors.New("team: 原队长/名册/角色身份已变化")
+		return nil, nil, 0, errors.New("team: original leader/roster/role identity has changed")
 	}
 	if current.State == 1 || current.State == 3 {
 		if team.GetRecord().GetMatchLockToken() != current.LockToken {
-			return nil, nil, 0, errors.New("team: 原开战token已变化")
+			return nil, nil, 0, errors.New("team: original launch token has changed")
 		}
 	}
 	return current, team, version, nil

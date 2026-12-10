@@ -97,7 +97,7 @@ var (
 	// ErrClosed 表示 Close 之后又调了 Next。
 	ErrClosed = errors.New("idsegment: client closed")
 	// ErrDrainUnknown表示至少一次Allocate没有确定服务端结局；取消或耗尽等待不消除未知。
-	ErrDrainUnknown = errors.New("idsegment: allocate结局未知，保持维护")
+	ErrDrainUnknown = errors.New("idsegment: allocate outcome unknown, keep maintenance")
 )
 
 // Options 控制 Client 行为。零值字段取默认。

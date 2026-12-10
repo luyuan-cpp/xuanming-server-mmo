@@ -2,7 +2,7 @@
 
 > **2026-10-15 范围更新：读本文末 §13 及决定 D-15、D-16、D-17。** friend / chat / guild / mail / leaderboard / login / auction / trade 八域与区域优先、等待扩区的全球匹配继续；用户最新授权采用 macrozheng/mall 适配聚宝斋、游戏买卖和拍卖，D-17 覆盖本文 §13.6 / §13.7 的历史“仅比较、未采用”结论。目标 DAU 1 亿 / CCU 2000 万，独立客户端同步已授权。逐域比较并选择更可扩展实现，正确性/一致性/兼容不降级；排除 dialogue / player / inventory / mission / scene_manager。静态推断与实测证据分开。
 
-> 范围：`F:\XuanMing-Server`（下称 **A**，Kratos + go.work，Pandora/玄冥 UE5 后端）→ `D:\luyuan\mmorpg\go`（下称 **B**，go-zero + C++ 场景服）。
+> 范围：`F:\XuanMing-Server`（下称 **A**，Kratos + go.work，Pandora/玄冥 UE5 后端）→ `D:\luyuan\mmorpg\go`〔2026-12-08 更正：`D:\luyuan\mmorpg` 指本仓 `luyuan-cpp/xuanming-server-mmo` 当时的本机检出（目录名 mmorpg），下文 `D:/luyuan/mmorpg/...` 同；`D:/luyuan/proto2mysql` 指 `luyuan-cpp/proto2mysql`；`F:\XuanMing-Server`（A）与下文 `F:/XuanMing-Server/...`、`D:/luyuan/xuanming-server` 指 Pandora 仓 `luyuan-go/xuanming-server` 当时的本机检出（AGENTS §9 按 GitHub 地址定位，不写死盘符）〕（下称 **B**，go-zero + C++ 场景服）。
 > 用户三问：① A 是不是没有单点？② 除 DS 外全搬可以吗？③ B 原来有的模块不搬可以吗？
 > 方法：8 维度调查 → 30 组件逐个评估（+ 补评 pkg/config）→ 17 组件对抗证伪 → 3 个独立验证者复核单点清单 → 基于完整输入的跨组件批判（§4.3）→ 每条待拍板问题一份 ADR + 反方挑战（§8）→ 首两批文件级执行清单（§9）。所有结论均附 `file:line`，审计原始产物见 §11。
 > **状态：分析阶段，未搬任何代码。** 开工前需用户确认 §10 检查清单。
@@ -402,7 +402,7 @@ D1b 必须先补 C++ 的 `Bag::ReserveForBatchRemove` + `BagService::RemoveItems
    </details>
 4. **【翻案·P0】D4 O2 收窄版**：A 的 `tools/migrate` 搬进 B 作 `go/tools/migrate` 只管关系表；proto 表继续 go/db runner；两工具互拒对方台账形状；每搬入服务一库 `mmorpg_<svc>`。二选一：mail 读 guild_members 经 guild gRPC（推荐）或跨库 GRANT。
 5. **【翻案·P1】D7 方案 2**：team 进 `go/match` 同进程、`NODE_TEAM` 独立协议、第二次 noderegistry 注册、`BeginTeamMatch` 改原子事务；批准 C++ 前置「scene 侧 TeamId 写入点」。可延后到批 2 前。
-6. **【产品·P0】D11 + D16 一次确认**：Unity 是唯一客户端目标（A 的 UE 不是）；C++ 侧承担「加客户端面节点类型」八步清单（match 已于 6c4021ae5 补通并冒烟，作为范例不再另修）；补第三条工具链规则堵「S2C Notify* 可被客户端直呼」的洞；指定客户端仓 `D:/luyuan/mmorpg-client` 每域 3-4 人日的 owner。**注意**：D16 的门禁②（gate 启动断言「客户端目标类型 ⊆ 白名单∩映射∩前缀」）按原文落地会当场打死 gate——`chat.proto:49` 已声明客户端协议服务、message_id 28/61 已在 `IsClientMessageId`，但 ChatNodeService 不在白名单；门禁必须先放行这批既有不一致，或降为告警直到 chat 落地。
+6. **【产品·P0】D11 + D16 一次确认**：Unity 是唯一客户端目标（A 的 UE 不是）；C++ 侧承担「加客户端面节点类型」八步清单（match 已于 6c4021ae5 补通并冒烟，作为范例不再另修）；补第三条工具链规则堵「S2C Notify* 可被客户端直呼」的洞；指定客户端仓 `D:/luyuan/mmorpg-client`〔2026-12-08 更正：指客户端仓 `luhailong-cpp/mmorpg-client`（AGENTS §9 按 GitHub 地址定位，不写死盘符）〕每域 3-4 人日的 owner。**注意**：D16 的门禁②（gate 启动断言「客户端目标类型 ⊆ 白名单∩映射∩前缀」）按原文落地会当场打死 gate——`chat.proto:49` 已声明客户端协议服务、message_id 28/61 已在 `IsClientMessageId`，但 ChatNodeService 不在白名单；门禁必须先放行这批既有不一致，或降为告警直到 chat 落地。
 7. **【范围·P1】D14 翻案后**：mission **整体封存**（A 的 Go mission 不搬 + B 的 C++ 模块保留不动，1 人日改文档），不做原计划的「B 自补四块 22 人日」——因为 scene 里没有怪物、`BagService` 零调用点，那 22 人日做完也点不亮。设三道重开闸：击杀事实有确定归属／D1 落地／`Reward.exp` 落地。
    **顺带确认一件事**：这条同时说明 B 的 PVE 玩法链（杀怪→任务→奖励）今天是断的，不只是移植问题。要不要单独立项由你定。
 8. **【数据·P2 但 one-way】D10**：确认 A 无线上玩家数据（判据：accounts 表无非 robot/stress 前缀且非 dev 集群的账号；online overlay 仍是 `registry.example.com` 占位）→ 不迁；A 各库停服全量归档、90 天后删除由你在仓库外执行；同意 chat/mail 新表按时间列 sweep。

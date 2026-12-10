@@ -80,7 +80,7 @@ func (l *EnterSceneLogic) resolveHostedPlacementInstance(in *scene_manager.Enter
 	if _, err := strconv.ParseUint(nodeID, 10, 32); err != nil {
 		return "", errResp(constants.ErrInvalidNodeID, fmt.Sprintf("invalid scene node id %q: %v", nodeID, err))
 	}
-	instance, ok := knownNodeRegisteredInstance(zoneID, nodeID)
+	instance, _, ok := knownNodeRegisteredInstance(zoneID, nodeID)
 	if !ok {
 		metrics.ObserveEnterSceneRejected(zoneID, rejectReasonHostedPlacementNoInstance)
 		l.Logger.Infof("[HostedPlacement] target scene node has no unique registered instance in this replica's mirror; rejected before any write (retryable): player=%d zone=%d node=%s scene=%d",

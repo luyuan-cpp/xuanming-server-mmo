@@ -12,14 +12,17 @@ package logic
 // 属主为了 Agones 的 Pod 映射被留在镜像里的用例,用 etcdWithoutNodeForTest 摆出「etcd 里已经没有它」。
 //
 // 修复前红的取法用变异,不回退文件,每次只做一处:
-//   - 变异 A:lazyReassignStaleWorldChannel 去掉 worldChannelOwnerGoneConfirmedByEtcd 那一段。LazyReassign_OwnerRegistered… 红;
+//   - 变异 A:lazyReassignStaleWorldChannel 去掉 ownerGone.confirmed 那一段。LazyReassign_OwnerRegistered… 红;
 //   - 变异 B:reassignSceneOffDeadNode 去掉那一段。ResolveScene_DeadOwnerRegistered… 红;
 //   - 变异 C:RebalanceWorldChannelsForZone 的 run 里去掉 nodeGoneMoveConfirmed。Rebalance_NodeGoneOwnerRegistered… 红;
 //   - 变异 D:moveWorldChannelOffDeadNode 去掉 ownerGone.confirmed。InitWorldScenes_NodeGoneFromMirrorButRegistered… 红;
 //   - 变异 E:channelOwnerGoneRound.confirmed 不记 withheld。ChannelOwnerGoneRound_… 与两处「一轮只问一次」红;
 //   - 变异 F:nodeGoneConfirmedByEtcd 读注册表出错时返回 true。各用例「读不到 etcd」那一步红;
 //   - 变异 G:nodeGoneMoveConfirmed 对还在负载集里的老节点也去问 etcd。Rebalance_ChannelOnLiveNonWorldNode… 红;
-//   - 变异 H:drainOrDestroyChannel 的死属主分支去掉 ownerGone.confirmed。DrainDeadOwner_RegisteredInEtcd… 红。
+//   - 变异 H:drainOrDestroyChannel 的死属主分支去掉 ownerGone.confirmed。DrainDeadOwner_RegisteredInEtcd… 红;
+//   - 变异 I:lazyReassignStaleWorldChannel 不用传入的 ownerGone、改回直接调 worldChannelOwnerGoneConfirmedByEtcd。
+//     LazyReassign_OneRequestAsksEtcdOncePerOwner 红(2026-12-07 补);
+//   - 变异 J:rebalance 被复核挡下的迁移改回记 failed。Rebalance_NodeGoneOwnerRegistered… 红(2026-12-07 补)。
 //
 // 缩容排空的死属主收尾是同一个缺口的第五处(不搬、直接拆):领导者把一个在册的活节点当成死的,就会不发
 // DestroyScene、不等人走光,把还在排空的频道的 Redis 状态删光。
@@ -29,6 +32,7 @@ package logic
 import (
 	"context"
 	"errors"
+	"strconv"
 	"testing"
 
 	"github.com/alicebob/miniredis/v2"
@@ -239,6 +243,27 @@ func TestLazyReassign_OwnerWithinBarrierDoesNotReadEtcd(t *testing.T) {
 	requireSceneOwner(t, sc, sceneID, ownerGoneNodeOwner)
 }
 
+// 一次进场请求里,同一个属主名下的几个陈旧频道只复核一次:etcd 慢或读不到时,请求等的是一次复核,
+// 不是「陈旧频道数 × 500ms」(2026-12-07,独立复核 review-own-zone 建议 1)。
+func TestLazyReassign_OneRequestAsksEtcdOncePerOwner(t *testing.T) {
+	const firstScene, secondScene uint64 = 89541, 89542
+	sc, _ := seedChannelsOnUnlistedOwnerForTest(t, firstScene, secondScene)
+	etcd := &countingEtcdForTest{owner: ownerGoneNodeOwner, live: ownerGoneNodeLive, ownerRegistered: true}
+	etcd.install(t)
+	ctx := context.Background()
+
+	sid, _, err := SelectOrRecoverWorldChannel(ctx, sc, ownerGoneConfID, testZoneId)
+	require.NoError(t, err)
+	assert.Zero(t, sid, "etcd 里属主在册:两个频道都不搬")
+	assert.Equal(t, 1, etcd.reads, "同一个请求里同一个属主只复核一次")
+
+	sid, _, _ = ReserveBestWorldChannelForEnter(ctx, sc, ownerGoneConfID, testZoneId, ownerGonePlayer)
+	assert.Zero(t, sid)
+	assert.Equal(t, 2, etcd.reads, "预占入口同样一个请求只复核一次;下一个请求重新问")
+	requireSceneOwner(t, sc, firstScene, ownerGoneNodeOwner)
+	requireSceneOwner(t, sc, secondScene, ownerGoneNodeOwner)
+}
+
 // EnterScene 指定场景时的死节点自愈:etcd 里属主在册或读不到 → 回普通错误(不是屏障未到),一个字节不改、不建实体;
 // 确实不在册 → 照常搬到挑中的节点。
 func TestResolveScene_DeadOwnerRegisteredInEtcdKeepsTheChannel(t *testing.T) {
@@ -303,6 +328,13 @@ func TestRebalance_NodeGoneOwnerRegisteredInEtcdKeepsItsChannels(t *testing.T) {
 	etcd := &countingEtcdForTest{owner: ownerGoneNodeOwner, live: ownerGoneNodeLive, ownerRegistered: true}
 	etcd.install(t)
 	createsBefore := sharedFakeSceneNode.createCalls.Load()
+	migrationCount := func(outcome string) float64 {
+		return counterValueForTest(t, "scene_manager_rebalance_migrations_total", map[string]string{
+			"zone_id": strconv.FormatUint(uint64(testZoneId), 10), "reason": string(reasonNodeGone), "outcome": outcome,
+		})
+	}
+	withheldBefore := migrationCount(metrics.RebalanceMigrationWithheld)
+	failedBefore := migrationCount(metrics.RebalanceMigrationFailed)
 
 	RebalanceWorldChannelsForZone(ctx, sc, testZoneId, confIDs)
 	for _, sceneID := range sceneIDs {
@@ -310,6 +342,9 @@ func TestRebalance_NodeGoneOwnerRegisteredInEtcdKeepsItsChannels(t *testing.T) {
 	}
 	assert.Equal(t, createsBefore, sharedFakeSceneNode.createCalls.Load(), "不搬就不建实体")
 	assert.Equal(t, 1, etcd.reads, "同一个节点一轮只问一次 etcd")
+	// 复核挡下是有意不动,记 withheld;记成 failed 会让失败率告警把人引去查目标节点(2026-12-07,复核建议 2)。
+	assert.Equal(t, withheldBefore+float64(len(sceneIDs)), migrationCount(metrics.RebalanceMigrationWithheld))
+	assert.Equal(t, failedBefore, migrationCount(metrics.RebalanceMigrationFailed), "被复核挡下不是迁移失败")
 
 	etcd.ownerRegistered = false
 	RebalanceWorldChannelsForZone(ctx, sc, testZoneId, confIDs)

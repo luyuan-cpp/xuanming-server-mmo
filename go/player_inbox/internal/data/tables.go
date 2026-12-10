@@ -22,5 +22,6 @@ func Tables() []proto.Message {
 		&inboxpb.PlayerInboxStream{},
 		&inboxpb.PlayerInboxItemRow{},
 		&inboxpb.PlayerInboxAudit{},
+		&inboxpb.PlayerInboxGiftRefundRow{},
 	}
 }

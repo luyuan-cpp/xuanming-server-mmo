@@ -248,6 +248,17 @@ type fakeAdmin struct {
 	ttlErr        error
 	ttlRunning    []string
 	ttlRunningErr error
+	// deniedMerge 记补设过 merge_option=deny 的库,denyMergeErr 是补设时回的错。
+	deniedMerge  []string
+	denyMergeErr error
+}
+
+func (a *fakeAdmin) DenyWriterSlotRegionMerge(_ context.Context, schema string) error {
+	if a.denyMergeErr != nil {
+		return a.denyMergeErr
+	}
+	a.deniedMerge = append(a.deniedMerge, schema)
+	return nil
 }
 
 func (a *fakeAdmin) TablesWithTTLEnabled(context.Context, string) ([]string, error) {
@@ -833,6 +844,8 @@ func TestCutoverRefusesBeforeFreezing(t *testing.T) {
 		// 属性已经关了,但关之前开始的任务还在删行。
 		{"源库还有 TTL 任务在跑", func(h *harness) { h.sourceAdmin.ttlRunning = []string{"chat_send_authority"} }, "a TTL job is still running on these tables of " + testDB + " on the source: chat_send_authority"},
 		{"读不到 TTL 任务状态", func(h *harness) { h.targetAdmin.ttlRunningErr = errors.New("denied") }, "cannot tell whether a TTL job is still running on the target"},
+		// BR 与 TiCDC 都不带表属性,目标上补不上防合并就不切:翻转之后闸门表的分区会被 PD 合回一个 Region。
+		{"目标补不上闸门表防合并", func(h *harness) { h.targetAdmin.denyMergeErr = errors.New("denied") }, "cannot set merge_option=deny on writer_slot of " + testDB + " on the target"},
 		{"读不到复制流", func(h *harness) { h.repl.identityErr = errReplicationBroken }, "replication is not ready"},
 		{"映射里没有复制流", func(h *harness) { h.store.records[testDB].Placement.Move.VerifiedFeed = nil }, "run verify again"},
 		{"名册里的账号目标上没有", func(h *harness) {
@@ -861,7 +874,23 @@ func TestCutoverRefusesBeforeFreezing(t *testing.T) {
 			if h.log.has("source.freeze") || h.log.has("store.put") {
 				t.Fatalf("拒绝时什么都不能动: %v", h.log.events)
 			}
+			// 防合并是预检的最后一步:前面任何一条拒绝时,目标上的表属性也不动。
+			if len(h.targetAdmin.deniedMerge) != 0 {
+				t.Fatalf("拒绝时不该在目标上补设防合并: %v", h.targetAdmin.deniedMerge)
+			}
 		})
+	}
+}
+
+// 切换在目标上补设闸门表的防合并(BR 恢复、TiCDC 复制都不带它),源库不动:源库的属性是迁移时设的,一直在。
+func TestCutoverDeniesWriterSlotMergeOnTargetOnly(t *testing.T) {
+	h := newHarness(t)
+	h.seedMoving()
+	if err := h.m.cutover(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(h.targetAdmin.deniedMerge, []string{testDB}) || len(h.sourceAdmin.deniedMerge) != 0 {
+		t.Fatalf("应只在目标上补设一次: target=%v source=%v", h.targetAdmin.deniedMerge, h.sourceAdmin.deniedMerge)
 	}
 }
 

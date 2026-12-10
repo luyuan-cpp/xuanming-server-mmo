@@ -19,29 +19,20 @@
 //
 // Real implementation as of 2026-05-17:
 //   • Marshal walks all four Bag instances in PlayerBagsComp, emitting
-//     one ItemEntry per (guid, configId, stackSize, pos, bagType) and
-//     one capacity entry per bag. It then walks dynamicBags_, emitting
-//     one DynamicBagData (bag_id + capacity + items) per transient bag.
+//     one ItemEntry (instance + pos + bagType) per item and one capacity
+//     entry per bag. It then walks dynamicBags_, emitting one
+//     DynamicBagData (bag_id + capacity + profile_id + items) per transient bag.
 //   • Unmarshal reverses: for each fixed bag clear the contents, set
 //     capacity from the snapshot, then insert items via
 //     Bag::InsertItemForRestore so the same guid+pos layout the player
 //     saw in the source zone is preserved on the destination. It then
 //     rebuilds dynamicBags_ from the DynamicBagData list.
 //
-// Schema: item_uuid / config_id / stack_size / pos / bag_type, plus
-// acquire_seq (13) and, since 2026-10-07, equip (14) — the equipment
-// instance data: random attribute rows (see
-// docs/design/equipment-attributes.md §3.1) and, since the enhance /
-// inlay phase, the enhance level and the inlaid gems
-// (EquipInstanceData.enhance_level / .gems, see
-// docs/design/equipment-enhance-inlay.md §3.1). Those two ride inside
-// `equip`, so the conversion pair below carries them without naming
-// them; ItemEntry's old TODO slots 6 (enchant_level) and 8 (gem_uuids)
-// are retired and must not be reused. Remaining game-design extensions
-// (bound state, trade count, expiry) are still TODO at known field
-// numbers in proto/common/database/bag_quest_mail_data.proto; the
-// migration path stays forward-compatible because proto field numbers
-// are reserved.
+// Schema(2026-12-09 起):ItemEntry 只有 instance / pos / bag_type。实例的全部数据 —— 身份、模板、
+// 数量、入包序号、装备实例数据(随机属性、强化等级、镶嵌宝石,见 equipment-attributes.md §3.1 与
+// equipment-enhance-inlay.md §3.1)及其 presence、新版本加的未知字段 —— 都在 instance 里整份往返。
+// 旧版从 instance 抄出的 item_uuid / config_id / stack_size / acquire_seq / equip 投影已删除并
+// reserved(bag_quest_mail_data.proto);新的实例属性加在 ItemComp 上,这里不用跟着改。
 //
 // ItemComp(运行时实例)与 ItemEntry(存盘 / 跨服记录)之间的转换**只有下面这一对
 // 函数**,固定包与动态包、Marshal 与 Unmarshal 共用。此前四处各抄一遍字段列表,
@@ -71,44 +62,24 @@ std::size_t MinimumEquipmentCapacity()
 // 动态包传 bagType = 0(那里由 bag_id 指认包,该字段无意义,等于 proto 默认值、不上线)。
 void ItemToEntry(const ItemComp& item, uint32_t pos, uint32_t bagType, ItemEntry& entry)
 {
-    // ItemEntry 的字段号与 ItemComp 不同，不能合并顶层 UnknownFieldSet。
-    // 完整实例是权威，旧字段仅由它计算兼容投影。
+    // 整份 CopyFrom,不逐字段拷:equip 的 presence(有 = 已掷过属性)、强化与宝石、新版本加的未知字段
+    // 都随这一次走;逐字段拷的话 ItemComp 每加一个字段就多一处「忘了拷 = 存档往返丢数据」。
     entry.mutable_instance()->CopyFrom(item);
-    entry.set_item_uuid(item.item_id());
-    entry.set_config_id(item.config_id());
-    entry.set_stack_size(item.size());
     entry.set_pos(pos);
     entry.set_bag_type(bagType);
-    // 入包序号:淘汰策略按它排先后。不带走的话跨服一跳顺序就丢了,
-    // 而 item_uuid 顶替不了它(跨服的号是源服铸的)。
-    entry.set_acquire_seq(item.acquire_seq());
-    // 装备实例数据:**presence 有语义**。has_equip() == true 表示这件装备已经掷过属性
-    // (哪怕一条都没掷出);无条件 mutable_equip() 会让每件普通物品读回来都"带一段空的
-    // equip",反过来漏拷则让装备读回来像没初始化过、下次入包被重掷。
-    // 强化等级与已镶宝石也在这一段里,随这一次整份 CopyFrom 走:不要改成逐字段拷,
-    // 那样 EquipInstanceData 每加一个字段,这里就多一处「忘了拷 = 存档往返丢数据」。
-    if (item.has_equip())
-    {
-        entry.mutable_equip()->CopyFrom(item.equip());
-    }
 }
 
 // ItemEntry -> ItemComp。pos / bag_type 不进实例,由调用方单独读 entry.pos()。
+// 没有 instance 的条目只可能来自写入方 bug(本版本写出的每一条都带它,项目上线前已清档):
+// 记 ERROR 后按零数量返回,InsertItemForRestore 不会让它占槽。
 ItemComp ItemFromEntry(const ItemEntry& entry)
 {
-    if (entry.has_instance()) return entry.instance();
-    // 无完整实例的旧档，继续按既有字段还原；正常保存时补齐 instance。
-    ItemComp item;
-    item.set_item_id(entry.item_uuid());
-    item.set_config_id(entry.config_id());
-    item.set_size(entry.stack_size());
-    // 零章旧档在全包最大序号之后按出现顺序补盖；非零章原样保留。
-    item.set_acquire_seq(entry.acquire_seq());
-    if (entry.has_equip())  // presence 原样带回,理由同 ItemToEntry
+    if (!entry.has_instance())
     {
-        item.mutable_equip()->CopyFrom(entry.equip());
+        LOG_ERROR << "[bag_marshal] item entry without instance dropped: bag_type=" << entry.bag_type()
+                  << " pos=" << entry.pos();
     }
-    return item;
+    return entry.instance();
 }
 
 // 写盘顺序属于布局：固定包按 bag_type，包内按槽位，动态包另按 bag_id 排序。

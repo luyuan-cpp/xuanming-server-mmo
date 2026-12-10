@@ -35,27 +35,27 @@ func NewAuthorityServer(s *svc.ServiceContext) (*AuthorityServer, error) {
 	secret := strings.TrimSpace(os.Getenv(accountdirectory.SceneSecretEnv))
 	verifier, err := serviceauth.New(map[string]string{"scene": secret})
 	if err != nil {
-		return nil, errors.New("team: 场景SQL队伍读取签名密钥缺失或不足32字节")
+		return nil, errors.New("team: scene SQL team read signing secret missing or shorter than 32 bytes")
 	}
 	return &AuthorityServer{svc: s, verifier: verifier, secret: secret}, nil
 }
 
 func (s *AuthorityServer) ReadMembership(ctx context.Context, request *teampb.ReadTeamMembershipRequest) (*teampb.ReadTeamMembershipResponse, error) {
 	if md, ok := metadata.FromIncomingContext(ctx); ok && len(md.Get("x-session-detail-bin")) != 0 {
-		return nil, status.Error(codes.PermissionDenied, "仅允许场景内部调用")
+		return nil, status.Error(codes.PermissionDenied, "only internal scene calls are allowed")
 	}
 	if _, ok := ctxkeys.GetSessionDetails(ctx); ok {
-		return nil, status.Error(codes.PermissionDenied, "仅允许场景内部调用")
+		return nil, status.Error(codes.PermissionDenied, "only internal scene calls are allowed")
 	}
 	caller, err := s.verifier.Verify(ctx, teamMembershipMethod, request)
 	if err != nil || caller != "scene" {
-		return nil, status.Error(codes.PermissionDenied, "场景调用证明无效")
+		return nil, status.Error(codes.PermissionDenied, "scene caller proof invalid")
 	}
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
 	digest, err := serviceauth.Digest(request)
 	if err != nil {
-		return nil, status.Error(codes.Internal, "请求摘要失败")
+		return nil, status.Error(codes.Internal, "failed to digest the request")
 	}
 	response := &teampb.ReadTeamMembershipResponse{RequestDigest: digest}
 	member, record, err := s.svc.Authority.ReadTeamAdmission(ctx, request.GetAdmission())
@@ -71,13 +71,13 @@ func (s *AuthorityServer) ReadMembership(ctx context.Context, request *teampb.Re
 		if record != nil {
 			data := &teampb.TeamAuthorityData{}
 			if proto.Unmarshal(record.Payload, data) != nil {
-				return nil, status.Error(codes.DataLoss, "SQL队伍原件损坏")
+				return nil, status.Error(codes.DataLoss, "SQL team original corrupted")
 			}
 			response.Version, response.Record = record.Version, data.Record
 		}
 	}
 	if err = serviceauth.Sign(teamMembershipMethod+"/reply", response, "team", s.secret, uint64(time.Now().UnixMilli())); err != nil {
-		return nil, status.Error(codes.Internal, "响应签名失败")
+		return nil, status.Error(codes.Internal, "failed to sign the response")
 	}
 	return response, nil
 }

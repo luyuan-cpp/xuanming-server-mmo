@@ -95,7 +95,7 @@ func (c *Config) ResolveZoneScopedNodeTypes() (map[base.ENodeType]struct{}, erro
 	for _, name := range names {
 		value, ok := base.ENodeType_value[name]
 		if !ok {
-			return nil, fmt.Errorf("ZoneScopedNodeTypes 含未知节点类型名 %q(须是 ENodeType 枚举名)", name)
+			return nil, fmt.Errorf("ZoneScopedNodeTypes contains unknown node type name %q (must be an ENodeType enum name)", name)
 		}
 		resolved[base.ENodeType(value)] = struct{}{}
 	}
@@ -113,10 +113,10 @@ func (c *Config) ResolveZoneScopedNodeTypes() (map[base.ENodeType]struct{}, erro
 //     这一段时必须拒绝启动,而不是安静地把凭据写进日志。
 func (c *Config) Validate() error {
 	if c.ForwardTimeoutMs <= 0 {
-		return errors.New("ForwardTimeoutMs 必须为正数(毫秒)")
+		return errors.New("ForwardTimeoutMs must be positive (milliseconds)")
 	}
 	if c.Timeout != 0 && c.Timeout <= c.ForwardTimeoutMs {
-		return fmt.Errorf("Timeout(%d ms)必须为 0 或大于 ForwardTimeoutMs(%d ms)", c.Timeout, c.ForwardTimeoutMs)
+		return fmt.Errorf("Timeout (%d ms) must be 0 or greater than ForwardTimeoutMs (%d ms)", c.Timeout, c.ForwardTimeoutMs)
 	}
 	if _, err := c.ResolveZoneScopedNodeTypes(); err != nil {
 		return err
@@ -125,10 +125,10 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("GlobalTargetSubsetSize (%d) must be 0 (no subsetting) or at least 2: with a single target per router, every forward of that type fails while that one instance restarts", c.GlobalTargetSubsetSize)
 	}
 	if c.BreakerFailureThreshold < 0 {
-		return fmt.Errorf("BreakerFailureThreshold (%d) 不能为负数", c.BreakerFailureThreshold)
+		return fmt.Errorf("BreakerFailureThreshold (%d) must not be negative", c.BreakerFailureThreshold)
 	}
 	if c.BreakerOpenDurationMs < 0 {
-		return fmt.Errorf("BreakerOpenDurationMs (%d) 不能为负数", c.BreakerOpenDurationMs)
+		return fmt.Errorf("BreakerOpenDurationMs (%d) must not be negative", c.BreakerOpenDurationMs)
 	}
 	if err := c.validateStatContentSuppressed(); err != nil {
 		return err
@@ -150,5 +150,5 @@ func (c *Config) validateStatContentSuppressed() error {
 			return nil
 		}
 	}
-	return fmt.Errorf("Middlewares.StatConf.IgnoreContentMethods 必须包含 %q(否则 go-zero Stat 拦截器会把转发请求整包 JSON 打进 INFO 日志,登录消息即明文密码);或显式设 Middlewares.Stat=false", ForwardFullMethod)
+	return fmt.Errorf("Middlewares.StatConf.IgnoreContentMethods must include %q (otherwise the go-zero Stat interceptor writes the whole forwarded request as JSON into the INFO log, which for a login message means the plaintext password); or set Middlewares.Stat=false explicitly", ForwardFullMethod)
 }

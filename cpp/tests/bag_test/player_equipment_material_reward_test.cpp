@@ -174,35 +174,32 @@ TEST_F(EquipmentMaterialRewardTest, Utc21DayAndMondayWeekBoundariesAreExplicit) 
     EXPECT_FALSE(Reward::ResolveWeek(std::numeric_limits<uint64_t>::max(), start, next));
 }
 TEST_F(EquipmentMaterialRewardTest, TwoStageQuotaHasNoDailyCapInStage1AndSwitchesToWeekly150After660) {
-    // 阶段一：无日限，普通 PVE +10(1可交易)，困难 PVE +15(1可交易)，PVP 胜 +15(1可交易)，同一天连续累计。
+    // 阶段一：无日限，普通 PVE +10、困难 PVE +15、PVP 胜 +15，95:5 收口后全绑定自用（0 可交易）。
     Reward::BattleCreditDelta d1, d2, d3;
     Credit(1, kNow, match::MATCH_MODE_PVE_SOLO, 1, &d1);
-    EXPECT_EQ(10u, d1.totalUnitsAdded); EXPECT_EQ(1u, d1.tradableUnitsAdded); EXPECT_FALSE(d1.pvpLossIneligible);
+    EXPECT_EQ(10u, d1.totalUnitsAdded); EXPECT_EQ(0u, d1.tradableUnitsAdded); EXPECT_FALSE(d1.pvpLossIneligible);
     Credit(2, kNow, match::MATCH_MODE_PVE_TEAM, 2, &d2);
-    EXPECT_EQ(15u, d2.totalUnitsAdded); EXPECT_EQ(1u, d2.tradableUnitsAdded);
+    EXPECT_EQ(15u, d2.totalUnitsAdded); EXPECT_EQ(0u, d2.tradableUnitsAdded);
     Credit(3, kNow, match::MATCH_MODE_PVP_TEAM, 1, &d3);
-    EXPECT_EQ(15u, d3.totalUnitsAdded); EXPECT_EQ(1u, d3.tradableUnitsAdded);
+    EXPECT_EQ(15u, d3.totalUnitsAdded); EXPECT_EQ(0u, d3.tradableUnitsAdded);
     EXPECT_EQ(40u, Ledger().material_reward().lifetime_earned());
-    EXPECT_EQ(3u, Ledger().material_reward().tradable_earned_total());
+    EXPECT_EQ(0u, Ledger().material_reward().tradable_earned_total());
     EXPECT_EQ(40u, Ledger().material_reward().available_units());
-    EXPECT_EQ(3u, Ledger().material_reward().available_tradable_units());
+    EXPECT_EQ(0u, Ledger().material_reward().available_tradable_units());
 
-    // 推满第一阶段 660 份：用困难局(+15)推进到 655（此时可交易累计 44 < 60），
-    // 实测剩余 5 份尾数（<10）截断到 660 且不增可交易份数。
+    // 推满第一阶段 660 份：用困难局(+15)推进到 655，实测剩余 5 份尾数截断到 660 且保持 0 可交易。
     uint64_t battleId = 10;
     while (Ledger().material_reward().lifetime_earned() < 655) {
         Credit(++battleId, kNow, match::MATCH_MODE_PVE_TEAM, 2);
     }
     EXPECT_EQ(655u, Ledger().material_reward().lifetime_earned());
-    EXPECT_LT(Ledger().material_reward().tradable_earned_total(), 60u);
-    const uint32_t tradableBeforeTail = Ledger().material_reward().tradable_earned_total();
-    // 剩余 5 份尾数（<10）截断到 660 且即使未触及 60 上限也不增可交易份数。
+    EXPECT_EQ(0u, Ledger().material_reward().tradable_earned_total());
     Reward::BattleCreditDelta tail;
     Credit(++battleId, kNow, match::MATCH_MODE_PVE_SOLO, 1, &tail);
     EXPECT_EQ(5u, tail.totalUnitsAdded);
     EXPECT_EQ(0u, tail.tradableUnitsAdded);
     EXPECT_EQ(660u, Ledger().material_reward().lifetime_earned());
-    EXPECT_EQ(tradableBeforeTail, Ledger().material_reward().tradable_earned_total());
+    EXPECT_EQ(0u, Ledger().material_reward().tradable_earned_total());
 
     // 进入第二阶段：自动切换为每周 150 份全绑定（0 可交易）。
     GetEquipmentMaterialRewardResponse snap;
@@ -283,26 +280,30 @@ TEST_F(EquipmentMaterialRewardTest, OnlyEligibleCompletedBattlesAndAntiAfkPvpLos
     const auto before = Assets(); ASSERT_EQ(kSuccess, Reward::PrepareBattleCredit(Ledger(), Battle(9), kNow, candidate));
     EXPECT_EQ(10u, candidate.material_reward().available_units()); EXPECT_EQ(before, Assets());
 }
-TEST_F(EquipmentMaterialRewardTest, SplitClaimPublishesTradableAndBoundStacksSeparatelyAndNeverMerges) {
-    Credit(1); Credit(2); // 累计 20 份，其中 2 份可交易 + 18 份绑定。
+TEST_F(EquipmentMaterialRewardTest, SplitClaimPublishesBoundStacksOnlyAndIdempotentlyReplays) {
+    Credit(1); Credit(2); // 累计 20 份，95:5 收口后全绑定自用（0 可交易）。
     const auto request = Request(7, 13); const auto reply = Claim(request);
     ASSERT_EQ(ClaimEquipmentMaterialRewardResponse::APPLIED, reply.outcome());
     EXPECT_FALSE(reply.durable()); EXPECT_FALSE(reply.replayed()); EXPECT_EQ(1, persistCalls);
-    // 可交易优先给打造材料 3001：3001 得 2 可交易 + 5 绑定，3002 得 13 绑定。
     EXPECT_EQ(7u, Inventory().GetTotalItemCount(3001)); EXPECT_EQ(13u, Inventory().GetTotalItemCount(3002));
-    EXPECT_EQ(2u, CountByBound(3001, false)); EXPECT_EQ(5u, CountByBound(3001, true));
+    EXPECT_EQ(0u, CountByBound(3001, false)); EXPECT_EQ(7u, CountByBound(3001, true));
     EXPECT_EQ(0u, CountByBound(3002, false)); EXPECT_EQ(13u, CountByBound(3002, true));
     EXPECT_EQ(0u, Ledger().material_reward().available_units());
     EXPECT_EQ(0u, Ledger().material_reward().available_tradable_units());
     EXPECT_EQ(1u, reply.result_revision());
     EXPECT_TRUE(client_request_ledger::Validate(Ledger()).empty());
-    // 整理背包不得把可交易 3001 与绑定 3001 合并。
+    // 预先放入 1 份可交易 3001，验证整理背包永不与绑定堆合并，消耗优先扣绑定堆。
+    InitItemParam extraTradable;
+    extraTradable.itemPBComp.set_config_id(3001);
+    extraTradable.itemPBComp.set_size(1);
+    extraTradable.itemPBComp.set_item_id(kInvalidGuid);
+    extraTradable.itemPBComp.set_bound(false);
+    ASSERT_EQ(kSuccess, BagService::AddItem(player, Inventory(), extraTradable));
     bool changed = false;
     ASSERT_EQ(kSuccess, BagService::MergeAndCompact(player, Inventory(), CompactPolicy::kMergeOnly, &changed));
-    EXPECT_EQ(2u, CountByBound(3001, false)); EXPECT_EQ(5u, CountByBound(3001, true));
-    // 消耗 6 份 3001 时必须优先扣完 5 份绑定堆，再扣 1 份可交易堆（余 1 份可交易）。
+    EXPECT_EQ(1u, CountByBound(3001, false)); EXPECT_EQ(7u, CountByBound(3001, true));
     ASSERT_EQ(kSuccess, BagService::RemoveItemsExact(player, Inventory(), {{3001, 6}}, TX_EQUIP_ENHANCE, 1));
-    EXPECT_EQ(0u, CountByBound(3001, true)); EXPECT_EQ(1u, CountByBound(3001, false));
+    EXPECT_EQ(1u, CountByBound(3001, true)); EXPECT_EQ(1u, CountByBound(3001, false));
     // 重放幂等校验。
     const auto after = Assets(); auto replay = Claim(request);
     EXPECT_TRUE(replay.replayed()); EXPECT_EQ(reply.result_revision(), replay.result_revision()); EXPECT_EQ(after, Assets());
@@ -334,13 +335,13 @@ TEST_F(EquipmentMaterialRewardTest, AllCraftingAndAllStoneAreLegalButArbitraryTo
     EXPECT_EQ(10u, Inventory().GetTotalItemCount(3001)); EXPECT_EQ(10u, Inventory().GetTotalItemCount(3002));
 }
 TEST_F(EquipmentMaterialRewardTest, InsufficientRoomForSecondMaterialRollsBackWholeClaim) {
-    Credit(1); Credit(2); // 2 可交易 + 18 绑定，领 (10,10) 产生 3 堆：3001可交易(2)、3001绑定(8)、3002绑定(10)。
-    Inventory().SetCapacityForRestore(2);
+    Credit(1); Credit(2); // 20 份全绑定，领 (10,10) 产生 2 堆：3001绑定(10)、3002绑定(10)。
+    Inventory().SetCapacityForRestore(1);
     const auto before = Assets(); EXPECT_NE(ClaimEquipmentMaterialRewardResponse::APPLIED, Claim(Request(10, 10)).outcome());
     EXPECT_EQ(before, Assets()); EXPECT_EQ(0, persistCalls);
-    Inventory().SetCapacityForRestore(3);
+    Inventory().SetCapacityForRestore(2);
     EXPECT_EQ(ClaimEquipmentMaterialRewardResponse::APPLIED, Claim(Request(10, 10)).outcome());
-    EXPECT_EQ(2u, CountByBound(3001, false)); EXPECT_EQ(8u, CountByBound(3001, true)); EXPECT_EQ(10u, CountByBound(3002, true));
+    EXPECT_EQ(0u, CountByBound(3001, false)); EXPECT_EQ(10u, CountByBound(3001, true)); EXPECT_EQ(10u, CountByBound(3002, true));
 }
 TEST_F(EquipmentMaterialRewardTest, NewBattleCreditRejectsChangedBatchWithoutCreatingUnknownIntent) {
     Credit(1); const auto ten = Request(4, 6);
@@ -451,11 +452,11 @@ TEST_F(EquipmentMaterialRewardTest, InboxWatermarkBlocksReexecutingSourceEvenAft
     EXPECT_EQ(player_inbox_rules::DeliveryClass::kReplay,
         player_inbox_rules::ClassifyDelivery(&cursor, 40, 7040, player_inbox::PLAYER_INBOX_MSG_BATTLE_SETTLEMENT, nullptr));
 }
-TEST_F(EquipmentMaterialRewardTest, StageTwoLightCardUnlocksWeeklyTradableOutputWithoutIncreasingTotalQuota) {
+TEST_F(EquipmentMaterialRewardTest, StageTwoLightCardRemainsFullyBoundWithoutTradableFarmingOutput) {
     auto* state = Ledger().mutable_material_reward();
     state->set_migrated_to_v2(true);
     state->set_lifetime_earned(Reward::kLifetimeLimit);
-    state->set_tradable_earned_total(Reward::kTradableLifetimeLimit);
+    state->set_tradable_earned_total(0);
     state->set_available_units(0);
     state->set_available_tradable_units(0);
     ASSERT_TRUE(client_request_ledger::Validate(Ledger()).empty());
@@ -469,113 +470,34 @@ TEST_F(EquipmentMaterialRewardTest, StageTwoLightCardUnlocksWeeklyTradableOutput
     EXPECT_EQ(0u, noCardCandidate.material_reward().available_tradable_units());
     EXPECT_TRUE(client_request_ledger::Validate(noCardCandidate).empty());
 
-    // 持有仙途轻享卡：总额度仍严格为 10 份（不卖战力/额度），其中 1 份解锁为市场可交易产出。
+    // 2026-12-07 官方 95:5 收口：持有轻享卡同样严格 10 份全绑定（0 可交易，不作搬砖门票）。
     ClientRequestLedgerComp cardCandidate;
     Reward::BattleCreditDelta cardDelta;
     ASSERT_EQ(kSuccess, Reward::PrepareBattleCredit(Ledger(), Battle(502), kNow, cardCandidate, &cardDelta, true));
     EXPECT_EQ(10u, cardDelta.totalUnitsAdded);
-    EXPECT_EQ(1u, cardDelta.tradableUnitsAdded);
-    EXPECT_EQ(1u, cardCandidate.material_reward().available_tradable_units());
+    EXPECT_EQ(0u, cardDelta.tradableUnitsAdded);
+    EXPECT_EQ(0u, cardCandidate.material_reward().available_tradable_units());
     EXPECT_TRUE(client_request_ledger::Validate(cardCandidate).empty());
 }
-TEST_F(EquipmentMaterialRewardTest, AccountLevelSixtyTradableCapSurvivesAltAndFailClosesUnconfirmedClaim) {
-    // 模拟 data_service 的账号级共享配额（同一账号下所有角色共享 60 份，删角不重置）。
-    uint32_t dirAccountUsed = 59u;
-    std::unordered_map<uint64_t, uint32_t> dirCharConfirmed;
-    bool deferReply = true;
-    std::function<void()> flushPendingReply;
-
-    Reward::SetAccountQuotaSyncTransportForTest(
-        [&](const data_service::SyncAccountStage1TradableRequest& req, Reward::AccountQuotaSyncDone done) -> bool {
-            auto deliver = [&, req, done = std::move(done)]() {
-                uint32_t& prev = dirCharConfirmed[req.player_id()];
-                if (req.desired_char_total() > prev && dirAccountUsed < Reward::kTradableLifetimeLimit) {
-                    const uint32_t grant = std::min(req.desired_char_total() - prev,
-                                                    Reward::kTradableLifetimeLimit - dirAccountUsed);
-                    prev += grant;
-                    dirAccountUsed += grant;
-                }
-                data_service::SyncAccountStage1TradableResponse resp;
-                resp.set_found(true);
-                resp.set_confirmed_char_total(prev);
-                resp.set_account_used_total(dirAccountUsed);
-                done(true, &resp);
-            };
-            if (deferReply) {
-                flushPendingReply = std::move(deliver);
-                return true;
-            }
-            deliver();
-            return true;
-        });
-
-    // 1. 角色 1 尚未收到账号目录确认前连胜两场（本地误以为拿到 2 份可交易，但账号实际只剩 1 份额度）。
+TEST_F(EquipmentMaterialRewardTest, Stage1AndStage2ReportZeroTradableCapUnder95to5Policy) {
     Credit(701);
     Credit(702);
-    ASSERT_EQ(2u, Ledger().material_reward().tradable_earned_total());
-    ASSERT_EQ(2u, Ledger().material_reward().available_tradable_units());
-    ASSERT_EQ(0u, Ledger().material_reward().stage1_tradable_confirmed());
+    EXPECT_EQ(0u, Ledger().material_reward().tradable_earned_total());
+    EXPECT_EQ(0u, Ledger().material_reward().available_tradable_units());
 
-    // 2. 未获账号目录确认前 Claim 必须 fail-closed（返回 UNKNOWN / kServiceUnavailable），绝不铸造未确认可交易材料！
-    const auto beforeUnconfirmed = Assets();
-    const auto blocked = Claim(Request(10, 10, 8101));
-    EXPECT_EQ(ClaimEquipmentMaterialRewardResponse::UNKNOWN, blocked.outcome());
-    EXPECT_EQ(kServiceUnavailable, blocked.error_message().id());
-    EXPECT_EQ(beforeUnconfirmed, Assets());
+    GetEquipmentMaterialRewardResponse snap;
+    ASSERT_EQ(kSuccess, Reward::Get(player, kNow, snap));
+    EXPECT_EQ(0u, snap.snapshot().tradable_earned_total());
+    EXPECT_EQ(0u, snap.snapshot().tradable_lifetime_limit());
+    EXPECT_EQ(0u, snap.snapshot().available_tradable_units());
+    EXPECT_EQ(0u, snap.snapshot().batch_tradable_units());
 
-    // 3. data_service 回包：账号只剩 1 份额度 -> 确认 1 份，超额 1 份平滑降级为绑定自用（总份数 20 不变）。
-    ASSERT_TRUE(static_cast<bool>(flushPendingReply));
-    flushPendingReply();
-    EXPECT_EQ(60u, dirAccountUsed);
-    EXPECT_EQ(1u, Ledger().material_reward().tradable_earned_total());
-    EXPECT_EQ(1u, Ledger().material_reward().stage1_tradable_confirmed());
-    EXPECT_EQ(1u, Ledger().material_reward().available_tradable_units());
-    EXPECT_EQ(20u, Ledger().material_reward().available_units());
-
-    // 4. 确认后领取成功：精确发 1 份可交易 + 19 份绑定。
     const auto okClaim = Claim(Request(10, 10, 8102));
     ASSERT_EQ(ClaimEquipmentMaterialRewardResponse::APPLIED, okClaim.outcome());
-    EXPECT_EQ(1u, CountByBound(3001, false));
-    EXPECT_EQ(9u, CountByBound(3001, true));
+    EXPECT_EQ(0u, CountByBound(3001, false));
+    EXPECT_EQ(10u, CountByBound(3001, true));
     EXPECT_EQ(0u, CountByBound(3002, false));
     EXPECT_EQ(10u, CountByBound(3002, true));
-
-    // 5. 模拟删角并建同账号新小号 kPlayer+1：加载后从账号目录同步得到 60/60，新小号首战即 0 可交易（全绑定）。
-    Reward::OnPlayerDestroyed(kPlayer);
-    const Guid altId = kPlayer + 1;
-    const auto alt = tlsEcs.actorRegistry.create();
-    tlsEcs.actorRegistry.emplace<PlayerGuidComp>(alt, altId);
-    tlsEcs.actorRegistry.emplace<PlayerOwnerEpochComp>(alt).epoch = 10;
-    auto& altBags = tlsEcs.actorRegistry.emplace<PlayerBagsComp>(alt);
-    for (auto& bag : altBags.bags) bag.SetPlayerGuid(altId);
-    tlsEcs.actorRegistry.emplace<ClientRequestLedgerComp>(alt);
-    tlsEcs.actorRegistry.emplace<PlayerItemGainBlockComp>(alt);
-    tlsEcs.actorRegistry.emplace<LevelComp>(alt).set_level(80);
-    ASSERT_TRUE(tlsEcs.playerList.emplace(altId, alt).second);
-
-    deferReply = false;
-    Reward::OnPlayerLoaded(alt, kNow);
-    EXPECT_EQ(60u, Reward::KnownAccountStage1TradableUsed(alt));
-
-    GetEquipmentMaterialRewardResponse altSnap;
-    ASSERT_EQ(kSuccess, Reward::Get(alt, kNow, altSnap));
-    EXPECT_EQ(60u, altSnap.snapshot().tradable_earned_total());
-    EXPECT_EQ(60u, altSnap.snapshot().tradable_lifetime_limit());
-
-    ClientRequestLedgerComp altCand;
-    Reward::BattleCreditDelta altDelta;
-    auto altBattle = Battle(801);
-    altBattle.set_player_id(altId);
-    ASSERT_EQ(kSuccess, Reward::PrepareBattleCredit(
-        tlsEcs.actorRegistry.get<ClientRequestLedgerComp>(alt), altBattle, kNow, altCand, &altDelta,
-        /*lightCardActive=*/false, Reward::KnownAccountStage1TradableUsed(alt)));
-    EXPECT_EQ(10u, altDelta.totalUnitsAdded);
-    EXPECT_EQ(0u, altDelta.tradableUnitsAdded);
-    EXPECT_EQ(0u, altCand.material_reward().available_tradable_units());
-
-    Reward::OnPlayerDestroyed(altId);
-    tlsEcs.playerList.erase(altId);
-    tlsEcs.actorRegistry.destroy(alt);
 }
 
 TEST_F(EquipmentMaterialRewardTest, Stage2RolloverPoolAccumulatesUpToFourWeeks600AndResistsRollback) {
@@ -634,24 +556,23 @@ TEST_F(EquipmentMaterialRewardTest, Stage1RejectsRefineTalismanAndStage2Supports
     EXPECT_EQ(kInvalidParameter, stage1Rejected.error_message().id());
     EXPECT_EQ(beforeStage1, Assets());
 
-    // 推满第一阶段 660 份，使可用池为 60 份且保留 4 份可交易额。
+    // 推满第一阶段 660 份，使可用池为 60 份（全绑定自用）。
     uint64_t bid = 2010;
     while (Ledger().material_reward().lifetime_earned() < 660) {
         Credit(++bid, kNow, match::MATCH_MODE_PVE_TEAM, 2);
     }
     Ledger().mutable_material_reward()->set_available_units(60);
-    Ledger().mutable_material_reward()->set_available_tradable_units(4);
+    Ledger().mutable_material_reward()->set_available_tradable_units(0);
     ASSERT_TRUE(client_request_ledger::Validate(Ledger()).empty());
 
-    // 1) 阶段二按 3:7 推荐配比领取（0 打造 + 6 强化石 + 14 天工淬灵符）：
-    //    4 份可交易全部分给 3002，余 2 份绑定 3002；14 份 3421 强制永久绑定；剩余可用 40、可交易 0。
-    const auto req1 = Request(0, 6, 7002, 14);
+    // 1) 阶段二按 1:19（5:95）推荐配比领取（0 打造 + 1 强化石 + 19 天工淬灵符）：全绑定入包。
+    const auto req1 = Request(0, 1, 7002, 19);
     const auto resp1 = Claim(req1);
     ASSERT_EQ(ClaimEquipmentMaterialRewardResponse::APPLIED, resp1.outcome());
-    EXPECT_EQ(4u, CountByBound(3002, false));
-    EXPECT_EQ(2u, CountByBound(3002, true));
+    EXPECT_EQ(0u, CountByBound(3002, false));
+    EXPECT_EQ(1u, CountByBound(3002, true));
     EXPECT_EQ(0u, CountByBound(3421, false));
-    EXPECT_EQ(14u, CountByBound(3421, true));
+    EXPECT_EQ(19u, CountByBound(3421, true));
     EXPECT_EQ(40u, Ledger().material_reward().available_units());
     EXPECT_EQ(0u, Ledger().material_reward().available_tradable_units());
     EXPECT_TRUE(client_request_ledger::Validate(Ledger()).empty());
@@ -660,24 +581,57 @@ TEST_F(EquipmentMaterialRewardTest, Stage1RejectsRefineTalismanAndStage2Supports
     const auto replay1 = Claim(req1);
     ASSERT_EQ(ClaimEquipmentMaterialRewardResponse::APPLIED, replay1.outcome());
     EXPECT_TRUE(replay1.replayed());
-    EXPECT_EQ(14u, CountByBound(3421, true));
+    EXPECT_EQ(19u, CountByBound(3421, true));
 
-    // 2) 当仍有 2 份可交易额且玩家纯领 20 份绑定 3421：
-    //    还有 20 份余量时保留这 2 份可交易额；最后 20 份全领 3421 时可交易额夹紧到 0 保持账本不变量。
-    Ledger().mutable_material_reward()->set_available_tradable_units(2);
+    // 2) 后续批次可继续全领绑定 3421，账本校验保持合法。
     const auto resp2 = Claim(Request(0, 0, 7003, 20));
     ASSERT_EQ(ClaimEquipmentMaterialRewardResponse::APPLIED, resp2.outcome());
     EXPECT_EQ(20u, Ledger().material_reward().available_units());
-    EXPECT_EQ(2u, Ledger().material_reward().available_tradable_units());
     EXPECT_EQ(0u, CountByBound(3421, false));
-    EXPECT_EQ(34u, CountByBound(3421, true));
+    EXPECT_EQ(39u, CountByBound(3421, true));
     EXPECT_TRUE(client_request_ledger::Validate(Ledger()).empty());
 
     const auto resp3 = Claim(Request(0, 0, 7004, 20));
     ASSERT_EQ(ClaimEquipmentMaterialRewardResponse::APPLIED, resp3.outcome());
     EXPECT_EQ(0u, Ledger().material_reward().available_units());
     EXPECT_EQ(0u, Ledger().material_reward().available_tradable_units());
-    EXPECT_EQ(54u, CountByBound(3421, true));
+    EXPECT_EQ(59u, CountByBound(3421, true));
+    EXPECT_TRUE(client_request_ledger::Validate(Ledger()).empty());
+}
+
+TEST_F(EquipmentMaterialRewardTest, LegacyPre95to5TradableSaveRemainsValidAndSmoothlyRevokesOnAccountSync) {
+    // 95:5 收口前落盘的合法 v2 存档可带 tradable_earned_total ∈ [1, 60]；加载不得判坏账本阻断易容试用等幂等请求。
+    auto* state = Ledger().mutable_material_reward();
+    state->set_migrated_to_v2(true);
+    state->set_lifetime_earned(10);
+    state->set_tradable_earned_total(1);
+    state->set_stage1_tradable_confirmed(1);
+    state->set_available_units(10);
+    state->set_available_tradable_units(1);
+    EXPECT_TRUE(client_request_ledger::Validate(Ledger()).empty());
+
+    // 超过历史 60 上限的畸形存档仍必须 fail-closed 拒绝。
+    auto malformed = Ledger();
+    malformed.mutable_material_reward()->set_lifetime_earned(660);
+    malformed.mutable_material_reward()->set_tradable_earned_total(61);
+    malformed.mutable_material_reward()->set_stage1_tradable_confirmed(61);
+    EXPECT_FALSE(client_request_ledger::Validate(malformed).empty());
+
+    // 登录后账号配额同步按现行 kTradableLifetimeLimit=0 平滑降级为全绑定，总余额 10 份不丢。
+    Reward::SetAccountQuotaSyncTransportForTest(
+        [](const data_service::SyncAccountStage1TradableRequest&, Reward::AccountQuotaSyncDone done) {
+            data_service::SyncAccountStage1TradableResponse reply;
+            reply.set_found(true);
+            reply.set_account_used_total(1);
+            reply.set_confirmed_char_total(1);
+            done(true, &reply);
+            return true;
+        });
+    Reward::OnPlayerLoaded(player, kNow);
+    EXPECT_EQ(0u, Ledger().material_reward().tradable_earned_total());
+    EXPECT_EQ(0u, Ledger().material_reward().available_tradable_units());
+    EXPECT_EQ(0u, Ledger().material_reward().stage1_tradable_confirmed());
+    EXPECT_EQ(10u, Ledger().material_reward().available_units());
     EXPECT_TRUE(client_request_ledger::Validate(Ledger()).empty());
 }
 }

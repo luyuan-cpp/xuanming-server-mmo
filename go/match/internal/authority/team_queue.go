@@ -13,7 +13,7 @@ import (
 	teampb "proto/team"
 )
 
-var ErrTeamLaunchActive = errors.New("team: 原整队成局尚未确认结束")
+var ErrTeamLaunchActive = errors.New("team: original whole-team formation not yet confirmed finished")
 
 // 调用方已按全员P→Team→launch加锁；所有占用与整队unit同tx可见。
 func (s *Store) EnqueueTeamLaunchTx(ctx context.Context, tx *sql.Tx, launch *teampb.TeamLaunchRecord) error {
@@ -22,7 +22,7 @@ func (s *Store) EnqueueTeamLaunchTx(ctx context.Context, tx *sql.Tx, launch *tea
 		return err
 	}
 	mode := TeamLaunchMode(launch)
-	if launch.State != 1 || !validTeamQueueMode(mode) || launch.TargetSize < launch.MemberCount || (launch.TargetSize == launch.MemberCount && mode != uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM)) || launch.TargetSize > config.TeamCapacity {
+	if launch.State != 1 || !validTeamQueueMode(mode) || launch.TargetSize < launch.MemberCount || (launch.TargetSize == launch.MemberCount && !isPvpTeamSideMode(mode)) || launch.TargetSize > config.TeamCapacity {
 		return ErrDirectConflict
 	}
 	entryGroup := make([]*pb.MatchAuthorityTicketRecord, 0, len(data.Members))
@@ -58,7 +58,7 @@ func (s *Store) EnqueueTeamLaunchTx(ctx context.Context, tx *sql.Tx, launch *tea
 			return err
 		}
 		if TicketOccupied(old) {
-			return errors.New("team: 成员已有在途票")
+			return errors.New("team: member already has an in-flight ticket")
 		}
 		var payload []byte
 		var expiry uint64
@@ -73,7 +73,7 @@ func (s *Store) EnqueueTeamLaunchTx(ctx context.Context, tx *sql.Tx, launch *tea
 			return ErrOriginalPlayer
 		}
 		if expiry <= stamp || len(Latencies(profile, stamp, s.Config.HardLatencyMs)) == 0 {
-			return errors.New("team: 原成员地域测量已失效")
+			return errors.New("team: original member region measurement expired")
 		}
 		preferred = append(preferred, PreferredRegion(profile, stamp))
 		rankedCtxRaw := []byte{}

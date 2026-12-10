@@ -8,8 +8,8 @@
 
 原 `docs/handoff/spectate-tiered-fanout-20261030/CODEX.md` 全部开发与本机可达验收已于 2026-11-21 闭环并清理：
 - C++ / Go 服务端全部代码、第二轮评审修正、真 TiDB（0 SKIP）、C++ 全套单测、部署契约与实栈 4 组端到端冒烟（L0、LOBBY 中继、25s 手动保活、battle 停机 `SOURCE_LOST`）全部通过。
-- Unity 客户端（`D:\luyuan\mmorpg-client`）LOBBY 接入、158 独立水位去重、重连原 `request_id` 重发已落码，离线编译 547/547 0 错，`SpectateClientStateMachineTests` 32/32 PASS。
-- 独立 Java 仓（`D:\luyuan\xuanming-server-mmo`）补齐第二轮评审 10 项、`game-robot` dev 原操作与大厅档 351/352、本地 163 跨会话栅栏，完成全模块单测 + 真 Redis 7.2 & 8.10.2（各 4/4，0 SKIP）+ 真 TiDB v8.5.8 `GlobalMatchStoreIntegrationTest`（62/62，0 SKIP）。
+- Unity 客户端（`luhailong-cpp/mmorpg-client`）LOBBY 接入、158 独立水位去重、重连原 `request_id` 重发已落码，离线编译 547/547 0 错，`SpectateClientStateMachineTests` 32/32 PASS。
+- 独立 Java 仓（`luyuan-java/xuanming-server-mmo`）补齐第二轮评审 10 项、`game-robot` dev 原操作与大厅档 351/352、本地 163 跨会话栅栏，完成全模块单测 + 真 Redis 7.2 & 8.10.2（各 4/4，0 SKIP）+ 真 TiDB v8.5.8 `GlobalMatchStoreIntegrationTest`（62/62，0 SKIP）。
 - Linux 单机 WSL2 回环容量实测已完成并定稿默认参数（`kFanoutBatch=512`、`kSoftWatermarkBytes=256KB`、`BroadcastAutoGateThreshold=32`、`BroadcastMaxConcurrent=4`）。
 
 本交接单**只保留两项当前本机/开发阶段无法替代的后续验证**，完成后直接删除本文件。
@@ -33,7 +33,7 @@
 
 ## 2. 待做二：独立 Java 仓全栈进程 LOBBY 观战端到端冒烟
 
-**为什么延期**：独立 Java 仓（`D:\luyuan\xuanming-server-mmo`）已完成全部单测、真 Redis 7.2 / 8.10.2 分片 pub/sub 集成测试与真 TiDB v8.5.8 62/62 集成测试，但本机未单独拉起完整 Java 多进程栈（`game-gateway` / `game-login` / `game-gate` / `game-scene` / `game-battle` / `game-match`）跑真人进程间 LOBBY 观战冒烟。
+**为什么延期**：独立 Java 仓（`luyuan-java/xuanming-server-mmo`）已完成全部单测、真 Redis 7.2 / 8.10.2 分片 pub/sub 集成测试与真 TiDB v8.5.8 62/62 集成测试，但本机未单独拉起完整 Java 多进程栈（`game-gateway` / `game-login` / `game-gate` / `game-scene` / `game-battle` / `game-match`）跑真人进程间 LOBBY 观战冒烟。
 - **2026-11-26 复核受阻说明**：按 `tools/local/start-slice.sh` 核对，独立 Java 切片需同时拉起 13 个 Java 进程 + 3-broker Kafka + TiDB + 每实例一次性 `MMORPG_SQL_BOOT_CATALOG_DIR` 授权目录；当前开发宿主机仅剩约 `5.2 GB` 可用内存且与其他并行会话共用容器/工作区（且 `game-match` / `game-battle-engine` 存在并行会话未闭合的 `puzzle/` WIP），无法安全拉起 13 进程全栈切片，仍保留待独立测试环境执行。
 
 **前置条件**：独立 Java 仓按其 `docs/porting/` 与 `deploy/` 文档拉起完整本地或测试环境切片（Redis 7.2+、TiDB v8.5.8 / MySQL、`GAME_MATCH_SPECTATE_RELAY_ENABLED=true`、`GAME_SPECTATE_TOKEN_SECRET` 合法配置）。

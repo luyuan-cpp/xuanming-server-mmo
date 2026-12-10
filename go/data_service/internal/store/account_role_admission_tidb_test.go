@@ -121,7 +121,10 @@ func TestTiDBRoleAdmissionFixedHolderCancelAndLateGenerations(t *testing.T) {
 	require.ErrorIs(t, err, accountdirectory.ErrConflict)
 	closeReq := &dspb.CloseRoleAdmissionsRequest{PlayerId: 11, SceneInstanceId: admissionTestInstance, OwnerRevision: 1, ThroughGeneration: 7, RequiredOwnerEpoch: 17, RequiredSaveSeq: 3}
 	_, err = a.CloseAdmissions(ctx, closeReq)
-	require.NoError(t, err)
+	require.ErrorIs(t, err, accountdirectory.ErrConflict, "没排空的持有者只能由 ACK 关登记:先关了 scene 会回收原件,迟到的封存就没人回")
+	var closedBeforeAck uint64
+	require.NoError(t, db.QueryRowContext(ctx, "SELECT closed_through FROM account_role_admission WHERE player_id=11").Scan(&closedBeforeAck))
+	require.Zero(t, closedBeforeAck)
 	stop := &dspb.CancelAccountRoleTradeRequest{ListingId: 101, PlayerId: 11, SellerAccount: "seller", ExpectedOwnerRevision: 1}
 	waiting, err := trades.Cancel(ctx, stop)
 	require.NoError(t, err)
@@ -333,7 +336,7 @@ func TestTiDBRoleAdmissionSQLProofRejectsRouteAndSchemaFailures(t *testing.T) {
 	_, err = rows.Exec("UPDATE player_store SET schema_gen=4294967295 WHERE player_id=11 AND kind=0")
 	require.NoError(t, err)
 	_, err = trades.Confirm(ctx, confirm)
-	require.ErrorContains(t, err, "世代")
+	require.ErrorContains(t, err, "schema_gen is ahead")
 	_, err = rows.Exec("DELETE FROM player_store WHERE player_id=11")
 	require.NoError(t, err)
 	_, err = trades.Confirm(ctx, confirm)
@@ -429,6 +432,93 @@ func TestTiDBRoleAdmissionCloseAfterOwnerChangedIsMoot(t *testing.T) {
 	future.OwnerRevision = 3
 	_, err = a.CloseAdmissions(ctx, future)
 	require.ErrorIs(t, err, accountdirectory.ErrConflict)
+}
+
+// scene 本地登记三次都没拿到回包、SQL 其实没有这一代:Close 带原件写下关到这一代的栅栏,迟到落地的同代登记被挡住,
+// scene 不用每秒重发到进程重启。不带原件照旧拒绝;原件和请求对不上是非法请求。
+func TestTiDBRoleAdmissionCloseFencesUnlandedGeneration(t *testing.T) {
+	d, global := accountDirectoryTiDB(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
+	defer cancel()
+	_, err := createInitialRoleForTest(d, ctx, "seller", &base.AccountSimplePlayer{ZoneId: 1, PlayerId: 11})
+	require.NoError(t, err)
+	a := NewAccountRoleAdmissionStore(d)
+	unlanded := admissionTestRequest(11, 5, 1).Identity
+	bare := &dspb.CloseRoleAdmissionsRequest{PlayerId: 11, SceneInstanceId: admissionTestInstance, OwnerRevision: 1, ThroughGeneration: 5, RequiredOwnerEpoch: 17, RequiredSaveSeq: 2}
+	_, err = a.CloseAdmissions(ctx, bare)
+	require.ErrorIs(t, err, accountdirectory.ErrMissing, "不带原件写不了合法的登记行")
+	mismatched := proto.Clone(bare).(*dspb.CloseRoleAdmissionsRequest)
+	mismatched.Identity = proto.Clone(unlanded).(*base.RoleAdmissionIdentity)
+	mismatched.Identity.Generation = 6
+	_, err = a.CloseAdmissions(ctx, mismatched)
+	require.ErrorIs(t, err, accountdirectory.ErrInvalid)
+
+	fence := proto.Clone(bare).(*dspb.CloseRoleAdmissionsRequest)
+	fence.Identity = unlanded
+	out, err := a.CloseAdmissions(ctx, fence)
+	require.NoError(t, err)
+	require.EqualValues(t, 5, out.ClosedThrough)
+	_, err = a.CloseAdmissions(ctx, fence)
+	require.NoError(t, err, "原请求重放")
+	_, err = a.Register(ctx, admissionTestRequest(11, 5, 1))
+	require.ErrorIs(t, err, accountdirectory.ErrConflict, "迟到落地的同代登记被关闭水位挡住")
+	valid, err := d.VerifyRoleAdmission(ctx, unlanded)
+	require.NoError(t, err)
+	require.False(t, valid)
+
+	// 旧世代落地还开着、更新的一代没落地:按新一代的原件把整行推到新世代并关闭,旧世代一起关,存盘下限只增不减。
+	_, err = a.Register(ctx, admissionTestRequest(11, 6, 1))
+	require.NoError(t, err)
+	newer := admissionTestRequest(11, 9, 1).Identity
+	_, err = a.CloseAdmissions(ctx, &dspb.CloseRoleAdmissionsRequest{PlayerId: 11, SceneInstanceId: admissionTestInstance, OwnerRevision: 1, ThroughGeneration: 9, Identity: newer})
+	require.NoError(t, err)
+	var highest, closed, epoch, seq uint64
+	require.NoError(t, global.QueryRowContext(ctx, "SELECT highest_generation,closed_through,required_owner_epoch,required_save_seq FROM account_role_admission WHERE player_id=11").Scan(&highest, &closed, &epoch, &seq))
+	require.Equal(t, []uint64{9, 9, 17, 2}, []uint64{highest, closed, epoch, seq})
+	_, err = a.Register(ctx, admissionTestRequest(11, 9, 1))
+	require.ErrorIs(t, err, accountdirectory.ErrConflict)
+	_, err = a.Register(ctx, admissionTestRequest(11, 10, 1))
+	require.NoError(t, err, "之后的新世代照常登记")
+
+	// 栅栏不能借来改派同一个进程 UUID 的物理节点身份。
+	moved := admissionTestRequest(11, 12, 1).Identity
+	moved.SceneNodeId = "12"
+	_, err = a.CloseAdmissions(ctx, &dspb.CloseRoleAdmissionsRequest{PlayerId: 11, SceneInstanceId: admissionTestInstance, OwnerRevision: 1, ThroughGeneration: 12, Identity: moved})
+	require.ErrorIs(t, err, accountdirectory.ErrConflict)
+}
+
+// 交易进行中、本实例的旧世代已经 ACK 排空:本地更新的候选世代(交易期间登记不了)照样能用栅栏关掉,交易不受影响。
+func TestTiDBRoleAdmissionFenceAfterDrainedHolderDuringTrade(t *testing.T) {
+	d, global := accountDirectoryTiDB(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
+	defer cancel()
+	_, err := createInitialRoleForTest(d, ctx, "seller", &base.AccountSimplePlayer{ZoneId: 1, PlayerId: 11})
+	require.NoError(t, err)
+	a := NewAccountRoleAdmissionStore(d)
+	_, err = a.Register(ctx, admissionTestRequest(11, 1, 1))
+	require.NoError(t, err)
+	holdPlayerStoreForTest(t, ctx, d, 11)
+	trades := newTestAccountRoleTradeStore(d, testRoleFreezeVerifier())
+	first, err := trades.Begin(ctx, &dspb.BeginAccountRoleTradeRequest{ListingId: 101, PlayerId: 11, SellerAccount: "seller", ExpectedOwnerRevision: 1})
+	require.NoError(t, err)
+	require.Len(t, first.Holders, 1)
+	require.False(t, first.Holders[0].Drained)
+	_, err = a.Register(ctx, admissionTestRequest(11, 2, 1))
+	require.ErrorIs(t, err, accountdirectory.ErrConflict, "交易期间登记不了")
+	candidate := admissionTestRequest(11, 2, 1).Identity
+	fence := &dspb.CloseRoleAdmissionsRequest{PlayerId: 11, SceneInstanceId: admissionTestInstance, OwnerRevision: 1, ThroughGeneration: 2, Identity: candidate}
+	_, err = a.CloseAdmissions(ctx, fence)
+	require.ErrorIs(t, err, accountdirectory.ErrConflict, "持有者还没排空")
+	require.NoError(t, a.AckDrain(ctx, &dspb.AckRoleTradeDrainRequest{Seal: first.Holders[0].Seal, RequiredOwnerEpoch: 17, RequiredSaveSeq: 3}))
+	_, err = a.CloseAdmissions(ctx, fence)
+	require.NoError(t, err)
+	var highest, closed uint64
+	require.NoError(t, global.QueryRowContext(ctx, "SELECT highest_generation,closed_through FROM account_role_admission WHERE player_id=11").Scan(&highest, &closed))
+	require.Equal(t, []uint64{2, 2}, []uint64{highest, closed})
+	require.NoError(t, a.AckDrain(ctx, &dspb.AckRoleTradeDrainRequest{Seal: first.Holders[0].Seal, RequiredOwnerEpoch: 17, RequiredSaveSeq: 3}), "排空 ACK 重放照旧成功")
+	again, err := trades.Begin(ctx, &dspb.BeginAccountRoleTradeRequest{ListingId: 101, PlayerId: 11, SellerAccount: "seller", ExpectedOwnerRevision: 1})
+	require.NoError(t, err)
+	require.True(t, again.Holders[0].Drained)
 }
 
 // 释放不是终态:断线后 30 秒内重连会复用实体接着存,released=1 的现任照样要等真实的 ACK。

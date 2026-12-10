@@ -68,6 +68,8 @@ enum TeamFollowFormationStyle : int;
 extern const uint32_t TeamFollowFormationStyle_internal_data_[];
 enum TeamMatchState : int;
 extern const uint32_t TeamMatchState_internal_data_[];
+enum TeamVoicePlatform : int;
+extern const uint32_t TeamVoicePlatform_internal_data_[];
 class ApplyJoinTeamRequest;
 struct ApplyJoinTeamRequestGlobalsTypeInternal;
 #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -163,6 +165,22 @@ extern RecallTeamMembersRequestGlobalsTypeInternal RecallTeamMembersRequest_glob
 extern const ::google::protobuf::internal::ClassDataFull RecallTeamMembersRequest_class_data_;
 #else
 extern const RecallTeamMembersRequestGlobalsTypeInternal RecallTeamMembersRequest_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class RequestTeamVoiceTokenRequest;
+struct RequestTeamVoiceTokenRequestGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern RequestTeamVoiceTokenRequestGlobalsTypeInternal RequestTeamVoiceTokenRequest_globals_;
+extern const ::google::protobuf::internal::ClassDataFull RequestTeamVoiceTokenRequest_class_data_;
+#else
+extern const RequestTeamVoiceTokenRequestGlobalsTypeInternal RequestTeamVoiceTokenRequest_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class RequestTeamVoiceTokenResponse;
+struct RequestTeamVoiceTokenResponseGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern RequestTeamVoiceTokenResponseGlobalsTypeInternal RequestTeamVoiceTokenResponse_globals_;
+extern const ::google::protobuf::internal::ClassDataFull RequestTeamVoiceTokenResponse_class_data_;
+#else
+extern const RequestTeamVoiceTokenResponseGlobalsTypeInternal RequestTeamVoiceTokenResponse_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 class RespondInviteRequest;
 struct RespondInviteRequestGlobalsTypeInternal;
@@ -300,6 +318,30 @@ extern const ::google::protobuf::internal::ClassDataFull TeamView_class_data_;
 #else
 extern const TeamViewGlobalsTypeInternal TeamView_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
+class TeamVoiceDouyinCredentials;
+struct TeamVoiceDouyinCredentialsGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern TeamVoiceDouyinCredentialsGlobalsTypeInternal TeamVoiceDouyinCredentials_globals_;
+extern const ::google::protobuf::internal::ClassDataFull TeamVoiceDouyinCredentials_class_data_;
+#else
+extern const TeamVoiceDouyinCredentialsGlobalsTypeInternal TeamVoiceDouyinCredentials_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class TeamVoiceLiveKitCredentials;
+struct TeamVoiceLiveKitCredentialsGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern TeamVoiceLiveKitCredentialsGlobalsTypeInternal TeamVoiceLiveKitCredentials_globals_;
+extern const ::google::protobuf::internal::ClassDataFull TeamVoiceLiveKitCredentials_class_data_;
+#else
+extern const TeamVoiceLiveKitCredentialsGlobalsTypeInternal TeamVoiceLiveKitCredentials_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class TeamVoiceWechatCredentials;
+struct TeamVoiceWechatCredentialsGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern TeamVoiceWechatCredentialsGlobalsTypeInternal TeamVoiceWechatCredentials_globals_;
+extern const ::google::protobuf::internal::ClassDataFull TeamVoiceWechatCredentials_class_data_;
+#else
+extern const TeamVoiceWechatCredentialsGlobalsTypeInternal TeamVoiceWechatCredentials_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
 class TransferLeaderRequest;
 struct TransferLeaderRequestGlobalsTypeInternal;
 #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -323,6 +365,9 @@ internal::EnumTraitsT<::teampb::TeamFollowFormationStyle_internal_data_>
 template <>
 internal::EnumTraitsT<::teampb::TeamMatchState_internal_data_>
     internal::EnumTraitsImpl::value<::teampb::TeamMatchState>;
+template <>
+internal::EnumTraitsT<::teampb::TeamVoicePlatform_internal_data_>
+    internal::EnumTraitsImpl::value<::teampb::TeamVoicePlatform>;
 }  // namespace protobuf
 }  // namespace google
 
@@ -366,6 +411,48 @@ template <>
 [[nodiscard]] inline bool TeamFollowFormationStyle_Parse(
     ::absl::string_view name, TeamFollowFormationStyle* PROTOBUF_NONNULL value) {
   return ::google::protobuf::internal::ParseNamedEnum<TeamFollowFormationStyle>(TeamFollowFormationStyle_descriptor(), name,
+                                           value);
+}
+enum TeamVoicePlatform : int {
+  TEAM_VOICE_PLATFORM_UNSPECIFIED = 0,
+  TEAM_VOICE_PLATFORM_LIVEKIT = 1,
+  TEAM_VOICE_PLATFORM_WECHAT_MINIGAME = 2,
+  TEAM_VOICE_PLATFORM_DOUYIN_MINIGAME = 3,
+  TeamVoicePlatform_INT_MIN_SENTINEL_DO_NOT_USE_ =
+      ::std::numeric_limits<::int32_t>::min(),
+  TeamVoicePlatform_INT_MAX_SENTINEL_DO_NOT_USE_ =
+      ::std::numeric_limits<::int32_t>::max(),
+};
+
+extern const uint32_t TeamVoicePlatform_internal_data_[];
+inline constexpr TeamVoicePlatform TeamVoicePlatform_MIN =
+    static_cast<TeamVoicePlatform>(0);
+inline constexpr TeamVoicePlatform TeamVoicePlatform_MAX =
+    static_cast<TeamVoicePlatform>(3);
+[[nodiscard]] inline bool TeamVoicePlatform_IsValid(int value) {
+  return 0 <= value && value <= 3;
+}
+inline constexpr int TeamVoicePlatform_ARRAYSIZE = 3 + 1;
+[[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
+TeamVoicePlatform_descriptor();
+[[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(TeamVoicePlatform) {
+  return TeamVoicePlatform_descriptor();
+}
+template <typename T>
+[[nodiscard]] const ::std::string& TeamVoicePlatform_Name(T value) {
+  static_assert(::std::is_same<T, TeamVoicePlatform>::value ||
+                    ::std::is_integral<T>::value,
+                "Incorrect type passed to TeamVoicePlatform_Name().");
+  return TeamVoicePlatform_Name(static_cast<TeamVoicePlatform>(value));
+}
+template <>
+[[nodiscard]] inline const ::std::string& TeamVoicePlatform_Name(TeamVoicePlatform value) {
+  return ::google::protobuf::internal::NameOfDenseEnum<TeamVoicePlatform_descriptor, 0, 3>(
+      static_cast<int>(value));
+}
+[[nodiscard]] inline bool TeamVoicePlatform_Parse(
+    ::absl::string_view name, TeamVoicePlatform* PROTOBUF_NONNULL value) {
+  return ::google::protobuf::internal::ParseNamedEnum<TeamVoicePlatform>(TeamVoicePlatform_descriptor(), name,
                                            value);
 }
 enum TeamMatchState : int {
@@ -746,6 +833,772 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TransferLeaderRequest final : publi
 };
 // -------------------------------------------------------------------
 
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamVoiceWechatCredentials final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:teampb.TeamVoiceWechatCredentials) */ {
+ public:
+  inline TeamVoiceWechatCredentials() : TeamVoiceWechatCredentials(nullptr) {}
+  ~TeamVoiceWechatCredentials() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(TeamVoiceWechatCredentials* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(TeamVoiceWechatCredentials));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr TeamVoiceWechatCredentials(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline TeamVoiceWechatCredentials(const TeamVoiceWechatCredentials& from) : TeamVoiceWechatCredentials(nullptr, from) {}
+  inline TeamVoiceWechatCredentials(TeamVoiceWechatCredentials&& from) noexcept : TeamVoiceWechatCredentials(nullptr, ::std::move(from)) {}
+  inline TeamVoiceWechatCredentials& operator=(const TeamVoiceWechatCredentials& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline TeamVoiceWechatCredentials& operator=(TeamVoiceWechatCredentials&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const TeamVoiceWechatCredentials& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TeamVoiceWechatCredentials>(&TeamVoiceWechatCredentials_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 17;
+  friend void swap(TeamVoiceWechatCredentials& a, TeamVoiceWechatCredentials& b) { a.Swap(&b); }
+  inline void Swap(TeamVoiceWechatCredentials* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(TeamVoiceWechatCredentials* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] TeamVoiceWechatCredentials* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<TeamVoiceWechatCredentials>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const TeamVoiceWechatCredentials& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const TeamVoiceWechatCredentials& from) { TeamVoiceWechatCredentials::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(TeamVoiceWechatCredentials* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "teampb.TeamVoiceWechatCredentials"; }
+
+  explicit TeamVoiceWechatCredentials(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  TeamVoiceWechatCredentials(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const TeamVoiceWechatCredentials& from);
+  TeamVoiceWechatCredentials(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, TeamVoiceWechatCredentials&& from) noexcept
+      : TeamVoiceWechatCredentials(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kGroupIdFieldNumber = 1,
+    kNonceStrFieldNumber = 2,
+    kSignatureFieldNumber = 4,
+    kTimeStampFieldNumber = 3,
+  };
+  // string group_id = 1;
+  void clear_group_id() ;
+  [[nodiscard]] const ::std::string& group_id() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_group_id(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_group_id();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_group_id();
+  void set_allocated_group_id(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_group_id() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_group_id(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_group_id();
+
+  public:
+  // string nonce_str = 2;
+  void clear_nonce_str() ;
+  [[nodiscard]] const ::std::string& nonce_str() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_nonce_str(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_nonce_str();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_nonce_str();
+  void set_allocated_nonce_str(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_nonce_str() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_nonce_str(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_nonce_str();
+
+  public:
+  // string signature = 4;
+  void clear_signature() ;
+  [[nodiscard]] const ::std::string& signature() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_signature(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_signature();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_signature();
+  void set_allocated_signature(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_signature() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_signature(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_signature();
+
+  public:
+  // int64 time_stamp = 3;
+  void clear_time_stamp() ;
+  [[nodiscard]] ::int64_t time_stamp() const;
+  void set_time_stamp(::int64_t value);
+
+  private:
+  ::int64_t _internal_time_stamp() const;
+  void _internal_set_time_stamp(::int64_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:teampb.TeamVoiceWechatCredentials)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<2, 4,
+                          0, 68,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const TeamVoiceWechatCredentials& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr group_id_;
+    ::google::protobuf::internal::ArenaStringPtr nonce_str_;
+    ::google::protobuf::internal::ArenaStringPtr signature_;
+    ::int64_t time_stamp_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fteam_2fteam_2eproto;
+};
+// -------------------------------------------------------------------
+
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamVoiceLiveKitCredentials final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:teampb.TeamVoiceLiveKitCredentials) */ {
+ public:
+  inline TeamVoiceLiveKitCredentials() : TeamVoiceLiveKitCredentials(nullptr) {}
+  ~TeamVoiceLiveKitCredentials() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(TeamVoiceLiveKitCredentials* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(TeamVoiceLiveKitCredentials));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr TeamVoiceLiveKitCredentials(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline TeamVoiceLiveKitCredentials(const TeamVoiceLiveKitCredentials& from) : TeamVoiceLiveKitCredentials(nullptr, from) {}
+  inline TeamVoiceLiveKitCredentials(TeamVoiceLiveKitCredentials&& from) noexcept : TeamVoiceLiveKitCredentials(nullptr, ::std::move(from)) {}
+  inline TeamVoiceLiveKitCredentials& operator=(const TeamVoiceLiveKitCredentials& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline TeamVoiceLiveKitCredentials& operator=(TeamVoiceLiveKitCredentials&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const TeamVoiceLiveKitCredentials& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TeamVoiceLiveKitCredentials>(&TeamVoiceLiveKitCredentials_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 16;
+  friend void swap(TeamVoiceLiveKitCredentials& a, TeamVoiceLiveKitCredentials& b) { a.Swap(&b); }
+  inline void Swap(TeamVoiceLiveKitCredentials* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(TeamVoiceLiveKitCredentials* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] TeamVoiceLiveKitCredentials* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<TeamVoiceLiveKitCredentials>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const TeamVoiceLiveKitCredentials& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const TeamVoiceLiveKitCredentials& from) { TeamVoiceLiveKitCredentials::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(TeamVoiceLiveKitCredentials* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "teampb.TeamVoiceLiveKitCredentials"; }
+
+  explicit TeamVoiceLiveKitCredentials(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  TeamVoiceLiveKitCredentials(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const TeamVoiceLiveKitCredentials& from);
+  TeamVoiceLiveKitCredentials(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, TeamVoiceLiveKitCredentials&& from) noexcept
+      : TeamVoiceLiveKitCredentials(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kServerUrlFieldNumber = 1,
+    kRoomNameFieldNumber = 2,
+    kParticipantIdentityFieldNumber = 3,
+    kAccessTokenFieldNumber = 4,
+  };
+  // string server_url = 1;
+  void clear_server_url() ;
+  [[nodiscard]] const ::std::string& server_url() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_server_url(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_server_url();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_server_url();
+  void set_allocated_server_url(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_server_url() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_server_url(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_server_url();
+
+  public:
+  // string room_name = 2;
+  void clear_room_name() ;
+  [[nodiscard]] const ::std::string& room_name() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_room_name(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_room_name();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_room_name();
+  void set_allocated_room_name(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_room_name() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_room_name(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_room_name();
+
+  public:
+  // string participant_identity = 3;
+  void clear_participant_identity() ;
+  [[nodiscard]] const ::std::string& participant_identity() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_participant_identity(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_participant_identity();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_participant_identity();
+  void set_allocated_participant_identity(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_participant_identity() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_participant_identity(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_participant_identity();
+
+  public:
+  // string access_token = 4;
+  void clear_access_token() ;
+  [[nodiscard]] const ::std::string& access_token() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_access_token(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_access_token();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_access_token();
+  void set_allocated_access_token(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_access_token() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_access_token(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_access_token();
+
+  public:
+  // @@protoc_insertion_point(class_scope:teampb.TeamVoiceLiveKitCredentials)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<2, 4,
+                          0, 94,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const TeamVoiceLiveKitCredentials& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr server_url_;
+    ::google::protobuf::internal::ArenaStringPtr room_name_;
+    ::google::protobuf::internal::ArenaStringPtr participant_identity_;
+    ::google::protobuf::internal::ArenaStringPtr access_token_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fteam_2fteam_2eproto;
+};
+// -------------------------------------------------------------------
+
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamVoiceDouyinCredentials final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:teampb.TeamVoiceDouyinCredentials) */ {
+ public:
+  inline TeamVoiceDouyinCredentials() : TeamVoiceDouyinCredentials(nullptr) {}
+  ~TeamVoiceDouyinCredentials() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(TeamVoiceDouyinCredentials* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(TeamVoiceDouyinCredentials));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr TeamVoiceDouyinCredentials(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline TeamVoiceDouyinCredentials(const TeamVoiceDouyinCredentials& from) : TeamVoiceDouyinCredentials(nullptr, from) {}
+  inline TeamVoiceDouyinCredentials(TeamVoiceDouyinCredentials&& from) noexcept : TeamVoiceDouyinCredentials(nullptr, ::std::move(from)) {}
+  inline TeamVoiceDouyinCredentials& operator=(const TeamVoiceDouyinCredentials& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline TeamVoiceDouyinCredentials& operator=(TeamVoiceDouyinCredentials&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const TeamVoiceDouyinCredentials& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TeamVoiceDouyinCredentials>(&TeamVoiceDouyinCredentials_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 18;
+  friend void swap(TeamVoiceDouyinCredentials& a, TeamVoiceDouyinCredentials& b) { a.Swap(&b); }
+  inline void Swap(TeamVoiceDouyinCredentials* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(TeamVoiceDouyinCredentials* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] TeamVoiceDouyinCredentials* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<TeamVoiceDouyinCredentials>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const TeamVoiceDouyinCredentials& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const TeamVoiceDouyinCredentials& from) { TeamVoiceDouyinCredentials::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(TeamVoiceDouyinCredentials* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "teampb.TeamVoiceDouyinCredentials"; }
+
+  explicit TeamVoiceDouyinCredentials(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  TeamVoiceDouyinCredentials(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const TeamVoiceDouyinCredentials& from);
+  TeamVoiceDouyinCredentials(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, TeamVoiceDouyinCredentials&& from) noexcept
+      : TeamVoiceDouyinCredentials(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kAppIdFieldNumber = 1,
+    kChannelIdFieldNumber = 2,
+    kUserIdFieldNumber = 3,
+    kTokenFieldNumber = 4,
+  };
+  // string app_id = 1;
+  void clear_app_id() ;
+  [[nodiscard]] const ::std::string& app_id() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_app_id(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_app_id();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_app_id();
+  void set_allocated_app_id(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_app_id() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_app_id(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_app_id();
+
+  public:
+  // string channel_id = 2;
+  void clear_channel_id() ;
+  [[nodiscard]] const ::std::string& channel_id() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_channel_id(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_channel_id();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_channel_id();
+  void set_allocated_channel_id(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_channel_id() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_channel_id(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_channel_id();
+
+  public:
+  // string user_id = 3;
+  void clear_user_id() ;
+  [[nodiscard]] const ::std::string& user_id() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_user_id(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_user_id();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_user_id();
+  void set_allocated_user_id(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_user_id() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_user_id(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_user_id();
+
+  public:
+  // string token = 4;
+  void clear_token() ;
+  [[nodiscard]] const ::std::string& token() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_token(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_token();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_token();
+  void set_allocated_token(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_token() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_token(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_token();
+
+  public:
+  // @@protoc_insertion_point(class_scope:teampb.TeamVoiceDouyinCredentials)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<2, 4,
+                          0, 70,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const TeamVoiceDouyinCredentials& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr app_id_;
+    ::google::protobuf::internal::ArenaStringPtr channel_id_;
+    ::google::protobuf::internal::ArenaStringPtr user_id_;
+    ::google::protobuf::internal::ArenaStringPtr token_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fteam_2fteam_2eproto;
+};
+// -------------------------------------------------------------------
+
 class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamMemberView final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:teampb.TeamMemberView) */ {
  public:
@@ -802,7 +1655,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamMemberView final : public ::goo
   [[nodiscard]] static const TeamMemberView& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TeamMemberView>(&TeamMemberView_globals_);
   }
-  static constexpr int kIndexInFileMessages = 18;
+  static constexpr int kIndexInFileMessages = 23;
   friend void swap(TeamMemberView& a, TeamMemberView& b) { a.Swap(&b); }
   inline void Swap(TeamMemberView* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -1193,7 +2046,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamMemberRecord final : public ::g
   [[nodiscard]] static const TeamMemberRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TeamMemberRecord>(&TeamMemberRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 27;
+  static constexpr int kIndexInFileMessages = 32;
   friend void swap(TeamMemberRecord& a, TeamMemberRecord& b) { a.Swap(&b); }
   inline void Swap(TeamMemberRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -1478,7 +2331,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamMatchIntent final : public ::go
   [[nodiscard]] static const TeamMatchIntent& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TeamMatchIntent>(&TeamMatchIntent_globals_);
   }
-  static constexpr int kIndexInFileMessages = 16;
+  static constexpr int kIndexInFileMessages = 21;
   friend void swap(TeamMatchIntent& a, TeamMatchIntent& b) { a.Swap(&b); }
   inline void Swap(TeamMatchIntent* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -1708,7 +2561,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamInviteRecord final : public ::g
   [[nodiscard]] static const TeamInviteRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TeamInviteRecord>(&TeamInviteRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 29;
+  static constexpr int kIndexInFileMessages = 34;
   friend void swap(TeamInviteRecord& a, TeamInviteRecord& b) { a.Swap(&b); }
   inline void Swap(TeamInviteRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -1957,7 +2810,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamEventS2C final : public ::googl
   [[nodiscard]] static const TeamEventS2C& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TeamEventS2C>(&TeamEventS2C_globals_);
   }
-  static constexpr int kIndexInFileMessages = 25;
+  static constexpr int kIndexInFileMessages = 30;
   friend void swap(TeamEventS2C& a, TeamEventS2C& b) { a.Swap(&b); }
   inline void Swap(TeamEventS2C* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -2182,7 +3035,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamApplicationRecord final : publi
   [[nodiscard]] static const TeamApplicationRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TeamApplicationRecord>(&TeamApplicationRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 28;
+  static constexpr int kIndexInFileMessages = 33;
   friend void swap(TeamApplicationRecord& a, TeamApplicationRecord& b) { a.Swap(&b); }
   inline void Swap(TeamApplicationRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -3094,6 +3947,236 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RespondInviteRequest final : public
     ::google::protobuf::internal::ArenaStringPtr request_id_;
     ::uint64_t team_id_;
     bool accept_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fteam_2fteam_2eproto;
+};
+// -------------------------------------------------------------------
+
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RequestTeamVoiceTokenRequest final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:teampb.RequestTeamVoiceTokenRequest) */ {
+ public:
+  inline RequestTeamVoiceTokenRequest() : RequestTeamVoiceTokenRequest(nullptr) {}
+  ~RequestTeamVoiceTokenRequest() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(RequestTeamVoiceTokenRequest* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(RequestTeamVoiceTokenRequest));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr RequestTeamVoiceTokenRequest(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline RequestTeamVoiceTokenRequest(const RequestTeamVoiceTokenRequest& from) : RequestTeamVoiceTokenRequest(nullptr, from) {}
+  inline RequestTeamVoiceTokenRequest(RequestTeamVoiceTokenRequest&& from) noexcept : RequestTeamVoiceTokenRequest(nullptr, ::std::move(from)) {}
+  inline RequestTeamVoiceTokenRequest& operator=(const RequestTeamVoiceTokenRequest& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline RequestTeamVoiceTokenRequest& operator=(RequestTeamVoiceTokenRequest&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const RequestTeamVoiceTokenRequest& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<RequestTeamVoiceTokenRequest>(&RequestTeamVoiceTokenRequest_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 15;
+  friend void swap(RequestTeamVoiceTokenRequest& a, RequestTeamVoiceTokenRequest& b) { a.Swap(&b); }
+  inline void Swap(RequestTeamVoiceTokenRequest* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(RequestTeamVoiceTokenRequest* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] RequestTeamVoiceTokenRequest* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<RequestTeamVoiceTokenRequest>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const RequestTeamVoiceTokenRequest& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const RequestTeamVoiceTokenRequest& from) { RequestTeamVoiceTokenRequest::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(RequestTeamVoiceTokenRequest* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "teampb.RequestTeamVoiceTokenRequest"; }
+
+  explicit RequestTeamVoiceTokenRequest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  RequestTeamVoiceTokenRequest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const RequestTeamVoiceTokenRequest& from);
+  RequestTeamVoiceTokenRequest(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, RequestTeamVoiceTokenRequest&& from) noexcept
+      : RequestTeamVoiceTokenRequest(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kMinigameLoginCodeFieldNumber = 3,
+    kExpectedTeamIdFieldNumber = 1,
+    kPlatformFieldNumber = 2,
+  };
+  // string minigame_login_code = 3;
+  void clear_minigame_login_code() ;
+  [[nodiscard]] const ::std::string& minigame_login_code() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_minigame_login_code(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_minigame_login_code();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_minigame_login_code();
+  void set_allocated_minigame_login_code(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_minigame_login_code() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_minigame_login_code(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_minigame_login_code();
+
+  public:
+  // uint64 expected_team_id = 1;
+  void clear_expected_team_id() ;
+  [[nodiscard]] ::uint64_t expected_team_id() const;
+  void set_expected_team_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_expected_team_id() const;
+  void _internal_set_expected_team_id(::uint64_t value);
+
+  public:
+  // .teampb.TeamVoicePlatform platform = 2;
+  void clear_platform() ;
+  [[nodiscard]] ::teampb::TeamVoicePlatform platform() const;
+  void set_platform(::teampb::TeamVoicePlatform value);
+
+  private:
+  ::teampb::TeamVoicePlatform _internal_platform() const;
+  void _internal_set_platform(::teampb::TeamVoicePlatform value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:teampb.RequestTeamVoiceTokenRequest)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<2, 3,
+                          0, 63,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const RequestTeamVoiceTokenRequest& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr minigame_login_code_;
+    ::uint64_t expected_team_id_;
+    int platform_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -5559,7 +6642,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamRecord final : public ::google:
   [[nodiscard]] static const TeamRecord& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TeamRecord>(&TeamRecord_globals_);
   }
-  static constexpr int kIndexInFileMessages = 26;
+  static constexpr int kIndexInFileMessages = 31;
   friend void swap(TeamRecord& a, TeamRecord& b) { a.Swap(&b); }
   inline void Swap(TeamRecord* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -5953,7 +7036,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamOutgoingInviteView final : publ
   [[nodiscard]] static const TeamOutgoingInviteView& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TeamOutgoingInviteView>(&TeamOutgoingInviteView_globals_);
   }
-  static constexpr int kIndexInFileMessages = 20;
+  static constexpr int kIndexInFileMessages = 25;
   friend void swap(TeamOutgoingInviteView& a, TeamOutgoingInviteView& b) { a.Swap(&b); }
   inline void Swap(TeamOutgoingInviteView* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -6172,7 +7255,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamIncomingInviteView final : publ
   [[nodiscard]] static const TeamIncomingInviteView& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TeamIncomingInviteView>(&TeamIncomingInviteView_globals_);
   }
-  static constexpr int kIndexInFileMessages = 21;
+  static constexpr int kIndexInFileMessages = 26;
   friend void swap(TeamIncomingInviteView& a, TeamIncomingInviteView& b) { a.Swap(&b); }
   inline void Swap(TeamIncomingInviteView* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -6439,7 +7522,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamApplicationView final : public 
   [[nodiscard]] static const TeamApplicationView& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TeamApplicationView>(&TeamApplicationView_globals_);
   }
-  static constexpr int kIndexInFileMessages = 19;
+  static constexpr int kIndexInFileMessages = 24;
   friend void swap(TeamApplicationView& a, TeamApplicationView& b) { a.Swap(&b); }
   inline void Swap(TeamApplicationView* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -6614,6 +7697,345 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamApplicationView final : public 
 };
 // -------------------------------------------------------------------
 
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RequestTeamVoiceTokenResponse final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:teampb.RequestTeamVoiceTokenResponse) */ {
+ public:
+  inline RequestTeamVoiceTokenResponse() : RequestTeamVoiceTokenResponse(nullptr) {}
+  ~RequestTeamVoiceTokenResponse() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(RequestTeamVoiceTokenResponse* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(RequestTeamVoiceTokenResponse));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr RequestTeamVoiceTokenResponse(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline RequestTeamVoiceTokenResponse(const RequestTeamVoiceTokenResponse& from) : RequestTeamVoiceTokenResponse(nullptr, from) {}
+  inline RequestTeamVoiceTokenResponse(RequestTeamVoiceTokenResponse&& from) noexcept : RequestTeamVoiceTokenResponse(nullptr, ::std::move(from)) {}
+  inline RequestTeamVoiceTokenResponse& operator=(const RequestTeamVoiceTokenResponse& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline RequestTeamVoiceTokenResponse& operator=(RequestTeamVoiceTokenResponse&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const RequestTeamVoiceTokenResponse& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<RequestTeamVoiceTokenResponse>(&RequestTeamVoiceTokenResponse_globals_);
+  }
+  enum CredentialsCase {
+    kLivekit = 6,
+    kWechat = 7,
+    kDouyin = 8,
+    CREDENTIALS_NOT_SET = 0,
+  };
+  static constexpr int kIndexInFileMessages = 19;
+  friend void swap(RequestTeamVoiceTokenResponse& a, RequestTeamVoiceTokenResponse& b) { a.Swap(&b); }
+  inline void Swap(RequestTeamVoiceTokenResponse* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(RequestTeamVoiceTokenResponse* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] RequestTeamVoiceTokenResponse* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<RequestTeamVoiceTokenResponse>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const RequestTeamVoiceTokenResponse& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const RequestTeamVoiceTokenResponse& from) { RequestTeamVoiceTokenResponse::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(RequestTeamVoiceTokenResponse* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "teampb.RequestTeamVoiceTokenResponse"; }
+
+  explicit RequestTeamVoiceTokenResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  RequestTeamVoiceTokenResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const RequestTeamVoiceTokenResponse& from);
+  RequestTeamVoiceTokenResponse(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, RequestTeamVoiceTokenResponse&& from) noexcept
+      : RequestTeamVoiceTokenResponse(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kErrorMessageFieldNumber = 1,
+    kTeamIdFieldNumber = 3,
+    kMembershipEpochFieldNumber = 4,
+    kExpireAtMsFieldNumber = 5,
+    kPlatformFieldNumber = 2,
+    kLivekitFieldNumber = 6,
+    kWechatFieldNumber = 7,
+    kDouyinFieldNumber = 8,
+  };
+  // .TipInfoMessage error_message = 1;
+  [[nodiscard]] bool has_error_message()
+      const;
+  void clear_error_message() ;
+  [[nodiscard]] const ::TipInfoMessage& error_message() const;
+  [[nodiscard]] ::TipInfoMessage* PROTOBUF_NULLABLE release_error_message();
+  ::TipInfoMessage* PROTOBUF_NONNULL mutable_error_message();
+  void set_allocated_error_message(::TipInfoMessage* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_error_message(::TipInfoMessage* PROTOBUF_NULLABLE value);
+  ::TipInfoMessage* PROTOBUF_NULLABLE unsafe_arena_release_error_message();
+
+  private:
+  const ::TipInfoMessage& _internal_error_message() const;
+  ::TipInfoMessage* PROTOBUF_NONNULL _internal_mutable_error_message();
+
+  public:
+  // uint64 team_id = 3;
+  void clear_team_id() ;
+  [[nodiscard]] ::uint64_t team_id() const;
+  void set_team_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_team_id() const;
+  void _internal_set_team_id(::uint64_t value);
+
+  public:
+  // uint64 membership_epoch = 4;
+  void clear_membership_epoch() ;
+  [[nodiscard]] ::uint64_t membership_epoch() const;
+  void set_membership_epoch(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_membership_epoch() const;
+  void _internal_set_membership_epoch(::uint64_t value);
+
+  public:
+  // int64 expire_at_ms = 5;
+  void clear_expire_at_ms() ;
+  [[nodiscard]] ::int64_t expire_at_ms() const;
+  void set_expire_at_ms(::int64_t value);
+
+  private:
+  ::int64_t _internal_expire_at_ms() const;
+  void _internal_set_expire_at_ms(::int64_t value);
+
+  public:
+  // .teampb.TeamVoicePlatform platform = 2;
+  void clear_platform() ;
+  [[nodiscard]] ::teampb::TeamVoicePlatform platform() const;
+  void set_platform(::teampb::TeamVoicePlatform value);
+
+  private:
+  ::teampb::TeamVoicePlatform _internal_platform() const;
+  void _internal_set_platform(::teampb::TeamVoicePlatform value);
+
+  public:
+  // .teampb.TeamVoiceLiveKitCredentials livekit = 6;
+  [[nodiscard]] bool has_livekit()
+      const;
+  private:
+  bool _internal_has_livekit() const;
+
+  public:
+  void clear_livekit() ;
+  [[nodiscard]] const ::teampb::TeamVoiceLiveKitCredentials& livekit() const;
+  [[nodiscard]] ::teampb::TeamVoiceLiveKitCredentials* PROTOBUF_NULLABLE release_livekit();
+  ::teampb::TeamVoiceLiveKitCredentials* PROTOBUF_NONNULL mutable_livekit();
+  void set_allocated_livekit(::teampb::TeamVoiceLiveKitCredentials* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_livekit(::teampb::TeamVoiceLiveKitCredentials* PROTOBUF_NULLABLE value);
+  ::teampb::TeamVoiceLiveKitCredentials* PROTOBUF_NULLABLE unsafe_arena_release_livekit();
+
+  private:
+  const ::teampb::TeamVoiceLiveKitCredentials& _internal_livekit() const;
+  ::teampb::TeamVoiceLiveKitCredentials* PROTOBUF_NONNULL _internal_mutable_livekit();
+
+  public:
+  // .teampb.TeamVoiceWechatCredentials wechat = 7;
+  [[nodiscard]] bool has_wechat()
+      const;
+  private:
+  bool _internal_has_wechat() const;
+
+  public:
+  void clear_wechat() ;
+  [[nodiscard]] const ::teampb::TeamVoiceWechatCredentials& wechat() const;
+  [[nodiscard]] ::teampb::TeamVoiceWechatCredentials* PROTOBUF_NULLABLE release_wechat();
+  ::teampb::TeamVoiceWechatCredentials* PROTOBUF_NONNULL mutable_wechat();
+  void set_allocated_wechat(::teampb::TeamVoiceWechatCredentials* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_wechat(::teampb::TeamVoiceWechatCredentials* PROTOBUF_NULLABLE value);
+  ::teampb::TeamVoiceWechatCredentials* PROTOBUF_NULLABLE unsafe_arena_release_wechat();
+
+  private:
+  const ::teampb::TeamVoiceWechatCredentials& _internal_wechat() const;
+  ::teampb::TeamVoiceWechatCredentials* PROTOBUF_NONNULL _internal_mutable_wechat();
+
+  public:
+  // .teampb.TeamVoiceDouyinCredentials douyin = 8;
+  [[nodiscard]] bool has_douyin()
+      const;
+  private:
+  bool _internal_has_douyin() const;
+
+  public:
+  void clear_douyin() ;
+  [[nodiscard]] const ::teampb::TeamVoiceDouyinCredentials& douyin() const;
+  [[nodiscard]] ::teampb::TeamVoiceDouyinCredentials* PROTOBUF_NULLABLE release_douyin();
+  ::teampb::TeamVoiceDouyinCredentials* PROTOBUF_NONNULL mutable_douyin();
+  void set_allocated_douyin(::teampb::TeamVoiceDouyinCredentials* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_douyin(::teampb::TeamVoiceDouyinCredentials* PROTOBUF_NULLABLE value);
+  ::teampb::TeamVoiceDouyinCredentials* PROTOBUF_NULLABLE unsafe_arena_release_douyin();
+
+  private:
+  const ::teampb::TeamVoiceDouyinCredentials& _internal_douyin() const;
+  ::teampb::TeamVoiceDouyinCredentials* PROTOBUF_NONNULL _internal_mutable_douyin();
+
+  public:
+  void clear_credentials();
+  CredentialsCase credentials_case() const;
+  // @@protoc_insertion_point(class_scope:teampb.RequestTeamVoiceTokenResponse)
+ private:
+  class _Internal;
+  void set_has_livekit();
+  void set_has_wechat();
+  void set_has_douyin();
+  [[nodiscard]] inline bool has_credentials() const;
+  inline void clear_has_credentials();
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<3, 8,
+                          4, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const RequestTeamVoiceTokenResponse& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::TipInfoMessage* PROTOBUF_NULLABLE error_message_;
+    ::uint64_t team_id_;
+    ::uint64_t membership_epoch_;
+    ::int64_t expire_at_ms_;
+    int platform_;
+    union CredentialsUnion {
+      constexpr CredentialsUnion() : _constinit_{} {}
+      ::google::protobuf::internal::ConstantInitialized _constinit_;
+      ::google::protobuf::Message* PROTOBUF_NULLABLE livekit_;
+      ::google::protobuf::Message* PROTOBUF_NULLABLE wechat_;
+      ::google::protobuf::Message* PROTOBUF_NULLABLE douyin_;
+    } credentials_;
+    ::uint32_t _oneof_case_[1];
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fteam_2fteam_2eproto;
+};
+// -------------------------------------------------------------------
+
 class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamView final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:teampb.TeamView) */ {
  public:
@@ -6670,7 +8092,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamView final : public ::google::p
   [[nodiscard]] static const TeamView& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TeamView>(&TeamView_globals_);
   }
-  static constexpr int kIndexInFileMessages = 22;
+  static constexpr int kIndexInFileMessages = 27;
   friend void swap(TeamView& a, TeamView& b) { a.Swap(&b); }
   inline void Swap(TeamView* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -6781,6 +8203,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamView final : public ::google::p
     kMatchFillSupportedFieldNumber = 16,
     kPvpMatchSupportedFieldNumber = 18,
     kRankedPresetsAllConfirmedFieldNumber = 19,
+    kVoiceSupportedFieldNumber = 23,
     kRankedSeasonIdFieldNumber = 20,
     kRankedRuleVersionFieldNumber = 21,
     kFollowFormationFieldNumber = 22,
@@ -7008,6 +8431,16 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamView final : public ::google::p
   void _internal_set_ranked_presets_all_confirmed(bool value);
 
   public:
+  // bool voice_supported = 23;
+  void clear_voice_supported() ;
+  [[nodiscard]] bool voice_supported() const;
+  void set_voice_supported(bool value);
+
+  private:
+  bool _internal_voice_supported() const;
+  void _internal_set_voice_supported(bool value);
+
+  public:
   // uint32 ranked_season_id = 20;
   void clear_ranked_season_id() ;
   [[nodiscard]] ::uint32_t ranked_season_id() const;
@@ -7042,7 +8475,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamView final : public ::google::p
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 22,
+      ::google::protobuf::internal::TcParseTable<5, 23,
                           3, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -7090,6 +8523,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamView final : public ::google::p
     bool match_fill_supported_;
     bool pvp_match_supported_;
     bool ranked_presets_all_confirmed_;
+    bool voice_supported_;
     ::uint32_t ranked_season_id_;
     ::uint32_t ranked_rule_version_;
     int follow_formation_;
@@ -7156,7 +8590,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamInviteS2C final : public ::goog
   [[nodiscard]] static const TeamInviteS2C& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TeamInviteS2C>(&TeamInviteS2C_globals_);
   }
-  static constexpr int kIndexInFileMessages = 24;
+  static constexpr int kIndexInFileMessages = 29;
   friend void swap(TeamInviteS2C& a, TeamInviteS2C& b) { a.Swap(&b); }
   inline void Swap(TeamInviteS2C* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -7375,7 +8809,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ListMyInvitesResponse final : publi
   [[nodiscard]] static const ListMyInvitesResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<ListMyInvitesResponse>(&ListMyInvitesResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 17;
+  static constexpr int kIndexInFileMessages = 22;
   friend void swap(ListMyInvitesResponse& a, ListMyInvitesResponse& b) { a.Swap(&b); }
   inline void Swap(ListMyInvitesResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -7617,7 +9051,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamSnapshotS2C final : public ::go
   [[nodiscard]] static const TeamSnapshotS2C& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TeamSnapshotS2C>(&TeamSnapshotS2C_globals_);
   }
-  static constexpr int kIndexInFileMessages = 23;
+  static constexpr int kIndexInFileMessages = 28;
   friend void swap(TeamSnapshotS2C& a, TeamSnapshotS2C& b) { a.Swap(&b); }
   inline void Swap(TeamSnapshotS2C* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -7866,7 +9300,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TeamResponse final : public ::googl
   [[nodiscard]] static const TeamResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TeamResponse>(&TeamResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 15;
+  static constexpr int kIndexInFileMessages = 20;
   friend void swap(TeamResponse& a, TeamResponse& b) { a.Swap(&b); }
   inline void Swap(TeamResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -9716,6 +11150,1310 @@ inline void RecallTeamMembersRequest::set_allocated_request_id(::std::string* PR
   // @@protoc_insertion_point(field_set_allocated:teampb.RecallTeamMembersRequest.request_id)
 }
 
+// -------------------------------------------------------------------
+
+// RequestTeamVoiceTokenRequest
+
+// uint64 expected_team_id = 1;
+inline void RequestTeamVoiceTokenRequest::clear_expected_team_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.expected_team_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::uint64_t RequestTeamVoiceTokenRequest::expected_team_id() const {
+  // @@protoc_insertion_point(field_get:teampb.RequestTeamVoiceTokenRequest.expected_team_id)
+  return _internal_expected_team_id();
+}
+inline void RequestTeamVoiceTokenRequest::set_expected_team_id(::uint64_t value) {
+  _internal_set_expected_team_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_set:teampb.RequestTeamVoiceTokenRequest.expected_team_id)
+}
+inline ::uint64_t RequestTeamVoiceTokenRequest::_internal_expected_team_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.expected_team_id_;
+}
+inline void RequestTeamVoiceTokenRequest::_internal_set_expected_team_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.expected_team_id_ = value;
+}
+
+// .teampb.TeamVoicePlatform platform = 2;
+inline void RequestTeamVoiceTokenRequest::clear_platform() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.platform_ = 0;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline ::teampb::TeamVoicePlatform RequestTeamVoiceTokenRequest::platform() const {
+  // @@protoc_insertion_point(field_get:teampb.RequestTeamVoiceTokenRequest.platform)
+  return _internal_platform();
+}
+inline void RequestTeamVoiceTokenRequest::set_platform(::teampb::TeamVoicePlatform value) {
+  _internal_set_platform(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  // @@protoc_insertion_point(field_set:teampb.RequestTeamVoiceTokenRequest.platform)
+}
+inline ::teampb::TeamVoicePlatform RequestTeamVoiceTokenRequest::_internal_platform() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::teampb::TeamVoicePlatform>(_impl_.platform_);
+}
+inline void RequestTeamVoiceTokenRequest::_internal_set_platform(::teampb::TeamVoicePlatform value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.platform_ = value;
+}
+
+// string minigame_login_code = 3;
+inline void RequestTeamVoiceTokenRequest::clear_minigame_login_code() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.minigame_login_code_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline const ::std::string& RequestTeamVoiceTokenRequest::minigame_login_code() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:teampb.RequestTeamVoiceTokenRequest.minigame_login_code)
+  return _internal_minigame_login_code();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void RequestTeamVoiceTokenRequest::set_minigame_login_code(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  _impl_.minigame_login_code_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:teampb.RequestTeamVoiceTokenRequest.minigame_login_code)
+}
+inline ::std::string* PROTOBUF_NONNULL RequestTeamVoiceTokenRequest::mutable_minigame_login_code()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::std::string* _s = _internal_mutable_minigame_login_code();
+  // @@protoc_insertion_point(field_mutable:teampb.RequestTeamVoiceTokenRequest.minigame_login_code)
+  return _s;
+}
+inline const ::std::string& RequestTeamVoiceTokenRequest::_internal_minigame_login_code() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.minigame_login_code_.Get();
+}
+inline void RequestTeamVoiceTokenRequest::_internal_set_minigame_login_code(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.minigame_login_code_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL RequestTeamVoiceTokenRequest::_internal_mutable_minigame_login_code() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.minigame_login_code_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE RequestTeamVoiceTokenRequest::release_minigame_login_code() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:teampb.RequestTeamVoiceTokenRequest.minigame_login_code)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  auto* released = _impl_.minigame_login_code_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.minigame_login_code_.Set("", GetArena());
+  }
+  return released;
+}
+inline void RequestTeamVoiceTokenRequest::set_allocated_minigame_login_code(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+  _impl_.minigame_login_code_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.minigame_login_code_.IsDefault()) {
+    _impl_.minigame_login_code_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:teampb.RequestTeamVoiceTokenRequest.minigame_login_code)
+}
+
+// -------------------------------------------------------------------
+
+// TeamVoiceLiveKitCredentials
+
+// string server_url = 1;
+inline void TeamVoiceLiveKitCredentials::clear_server_url() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.server_url_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline const ::std::string& TeamVoiceLiveKitCredentials::server_url() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:teampb.TeamVoiceLiveKitCredentials.server_url)
+  return _internal_server_url();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TeamVoiceLiveKitCredentials::set_server_url(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  _impl_.server_url_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:teampb.TeamVoiceLiveKitCredentials.server_url)
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceLiveKitCredentials::mutable_server_url()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::std::string* _s = _internal_mutable_server_url();
+  // @@protoc_insertion_point(field_mutable:teampb.TeamVoiceLiveKitCredentials.server_url)
+  return _s;
+}
+inline const ::std::string& TeamVoiceLiveKitCredentials::_internal_server_url() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.server_url_.Get();
+}
+inline void TeamVoiceLiveKitCredentials::_internal_set_server_url(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.server_url_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceLiveKitCredentials::_internal_mutable_server_url() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.server_url_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TeamVoiceLiveKitCredentials::release_server_url() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:teampb.TeamVoiceLiveKitCredentials.server_url)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  auto* released = _impl_.server_url_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.server_url_.Set("", GetArena());
+  }
+  return released;
+}
+inline void TeamVoiceLiveKitCredentials::set_allocated_server_url(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+  _impl_.server_url_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.server_url_.IsDefault()) {
+    _impl_.server_url_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:teampb.TeamVoiceLiveKitCredentials.server_url)
+}
+
+// string room_name = 2;
+inline void TeamVoiceLiveKitCredentials::clear_room_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.room_name_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline const ::std::string& TeamVoiceLiveKitCredentials::room_name() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:teampb.TeamVoiceLiveKitCredentials.room_name)
+  return _internal_room_name();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TeamVoiceLiveKitCredentials::set_room_name(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  _impl_.room_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:teampb.TeamVoiceLiveKitCredentials.room_name)
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceLiveKitCredentials::mutable_room_name()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::std::string* _s = _internal_mutable_room_name();
+  // @@protoc_insertion_point(field_mutable:teampb.TeamVoiceLiveKitCredentials.room_name)
+  return _s;
+}
+inline const ::std::string& TeamVoiceLiveKitCredentials::_internal_room_name() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.room_name_.Get();
+}
+inline void TeamVoiceLiveKitCredentials::_internal_set_room_name(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.room_name_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceLiveKitCredentials::_internal_mutable_room_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.room_name_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TeamVoiceLiveKitCredentials::release_room_name() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:teampb.TeamVoiceLiveKitCredentials.room_name)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  auto* released = _impl_.room_name_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.room_name_.Set("", GetArena());
+  }
+  return released;
+}
+inline void TeamVoiceLiveKitCredentials::set_allocated_room_name(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  }
+  _impl_.room_name_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.room_name_.IsDefault()) {
+    _impl_.room_name_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:teampb.TeamVoiceLiveKitCredentials.room_name)
+}
+
+// string participant_identity = 3;
+inline void TeamVoiceLiveKitCredentials::clear_participant_identity() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.participant_identity_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline const ::std::string& TeamVoiceLiveKitCredentials::participant_identity() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:teampb.TeamVoiceLiveKitCredentials.participant_identity)
+  return _internal_participant_identity();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TeamVoiceLiveKitCredentials::set_participant_identity(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  _impl_.participant_identity_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:teampb.TeamVoiceLiveKitCredentials.participant_identity)
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceLiveKitCredentials::mutable_participant_identity()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ::std::string* _s = _internal_mutable_participant_identity();
+  // @@protoc_insertion_point(field_mutable:teampb.TeamVoiceLiveKitCredentials.participant_identity)
+  return _s;
+}
+inline const ::std::string& TeamVoiceLiveKitCredentials::_internal_participant_identity() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.participant_identity_.Get();
+}
+inline void TeamVoiceLiveKitCredentials::_internal_set_participant_identity(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.participant_identity_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceLiveKitCredentials::_internal_mutable_participant_identity() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.participant_identity_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TeamVoiceLiveKitCredentials::release_participant_identity() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:teampb.TeamVoiceLiveKitCredentials.participant_identity)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  auto* released = _impl_.participant_identity_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.participant_identity_.Set("", GetArena());
+  }
+  return released;
+}
+inline void TeamVoiceLiveKitCredentials::set_allocated_participant_identity(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  }
+  _impl_.participant_identity_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.participant_identity_.IsDefault()) {
+    _impl_.participant_identity_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:teampb.TeamVoiceLiveKitCredentials.participant_identity)
+}
+
+// string access_token = 4;
+inline void TeamVoiceLiveKitCredentials::clear_access_token() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.access_token_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline const ::std::string& TeamVoiceLiveKitCredentials::access_token() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:teampb.TeamVoiceLiveKitCredentials.access_token)
+  return _internal_access_token();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TeamVoiceLiveKitCredentials::set_access_token(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  _impl_.access_token_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:teampb.TeamVoiceLiveKitCredentials.access_token)
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceLiveKitCredentials::mutable_access_token()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ::std::string* _s = _internal_mutable_access_token();
+  // @@protoc_insertion_point(field_mutable:teampb.TeamVoiceLiveKitCredentials.access_token)
+  return _s;
+}
+inline const ::std::string& TeamVoiceLiveKitCredentials::_internal_access_token() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.access_token_.Get();
+}
+inline void TeamVoiceLiveKitCredentials::_internal_set_access_token(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.access_token_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceLiveKitCredentials::_internal_mutable_access_token() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.access_token_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TeamVoiceLiveKitCredentials::release_access_token() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:teampb.TeamVoiceLiveKitCredentials.access_token)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  auto* released = _impl_.access_token_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.access_token_.Set("", GetArena());
+  }
+  return released;
+}
+inline void TeamVoiceLiveKitCredentials::set_allocated_access_token(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  }
+  _impl_.access_token_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.access_token_.IsDefault()) {
+    _impl_.access_token_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:teampb.TeamVoiceLiveKitCredentials.access_token)
+}
+
+// -------------------------------------------------------------------
+
+// TeamVoiceWechatCredentials
+
+// string group_id = 1;
+inline void TeamVoiceWechatCredentials::clear_group_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.group_id_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline const ::std::string& TeamVoiceWechatCredentials::group_id() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:teampb.TeamVoiceWechatCredentials.group_id)
+  return _internal_group_id();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TeamVoiceWechatCredentials::set_group_id(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  _impl_.group_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:teampb.TeamVoiceWechatCredentials.group_id)
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceWechatCredentials::mutable_group_id()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::std::string* _s = _internal_mutable_group_id();
+  // @@protoc_insertion_point(field_mutable:teampb.TeamVoiceWechatCredentials.group_id)
+  return _s;
+}
+inline const ::std::string& TeamVoiceWechatCredentials::_internal_group_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.group_id_.Get();
+}
+inline void TeamVoiceWechatCredentials::_internal_set_group_id(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.group_id_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceWechatCredentials::_internal_mutable_group_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.group_id_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TeamVoiceWechatCredentials::release_group_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:teampb.TeamVoiceWechatCredentials.group_id)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  auto* released = _impl_.group_id_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.group_id_.Set("", GetArena());
+  }
+  return released;
+}
+inline void TeamVoiceWechatCredentials::set_allocated_group_id(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+  _impl_.group_id_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.group_id_.IsDefault()) {
+    _impl_.group_id_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:teampb.TeamVoiceWechatCredentials.group_id)
+}
+
+// string nonce_str = 2;
+inline void TeamVoiceWechatCredentials::clear_nonce_str() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.nonce_str_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline const ::std::string& TeamVoiceWechatCredentials::nonce_str() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:teampb.TeamVoiceWechatCredentials.nonce_str)
+  return _internal_nonce_str();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TeamVoiceWechatCredentials::set_nonce_str(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  _impl_.nonce_str_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:teampb.TeamVoiceWechatCredentials.nonce_str)
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceWechatCredentials::mutable_nonce_str()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::std::string* _s = _internal_mutable_nonce_str();
+  // @@protoc_insertion_point(field_mutable:teampb.TeamVoiceWechatCredentials.nonce_str)
+  return _s;
+}
+inline const ::std::string& TeamVoiceWechatCredentials::_internal_nonce_str() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.nonce_str_.Get();
+}
+inline void TeamVoiceWechatCredentials::_internal_set_nonce_str(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.nonce_str_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceWechatCredentials::_internal_mutable_nonce_str() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.nonce_str_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TeamVoiceWechatCredentials::release_nonce_str() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:teampb.TeamVoiceWechatCredentials.nonce_str)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  auto* released = _impl_.nonce_str_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.nonce_str_.Set("", GetArena());
+  }
+  return released;
+}
+inline void TeamVoiceWechatCredentials::set_allocated_nonce_str(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  }
+  _impl_.nonce_str_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.nonce_str_.IsDefault()) {
+    _impl_.nonce_str_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:teampb.TeamVoiceWechatCredentials.nonce_str)
+}
+
+// int64 time_stamp = 3;
+inline void TeamVoiceWechatCredentials::clear_time_stamp() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.time_stamp_ = ::int64_t{0};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline ::int64_t TeamVoiceWechatCredentials::time_stamp() const {
+  // @@protoc_insertion_point(field_get:teampb.TeamVoiceWechatCredentials.time_stamp)
+  return _internal_time_stamp();
+}
+inline void TeamVoiceWechatCredentials::set_time_stamp(::int64_t value) {
+  _internal_set_time_stamp(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  // @@protoc_insertion_point(field_set:teampb.TeamVoiceWechatCredentials.time_stamp)
+}
+inline ::int64_t TeamVoiceWechatCredentials::_internal_time_stamp() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.time_stamp_;
+}
+inline void TeamVoiceWechatCredentials::_internal_set_time_stamp(::int64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.time_stamp_ = value;
+}
+
+// string signature = 4;
+inline void TeamVoiceWechatCredentials::clear_signature() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.signature_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline const ::std::string& TeamVoiceWechatCredentials::signature() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:teampb.TeamVoiceWechatCredentials.signature)
+  return _internal_signature();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TeamVoiceWechatCredentials::set_signature(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  _impl_.signature_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:teampb.TeamVoiceWechatCredentials.signature)
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceWechatCredentials::mutable_signature()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ::std::string* _s = _internal_mutable_signature();
+  // @@protoc_insertion_point(field_mutable:teampb.TeamVoiceWechatCredentials.signature)
+  return _s;
+}
+inline const ::std::string& TeamVoiceWechatCredentials::_internal_signature() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.signature_.Get();
+}
+inline void TeamVoiceWechatCredentials::_internal_set_signature(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.signature_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceWechatCredentials::_internal_mutable_signature() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.signature_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TeamVoiceWechatCredentials::release_signature() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:teampb.TeamVoiceWechatCredentials.signature)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  auto* released = _impl_.signature_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.signature_.Set("", GetArena());
+  }
+  return released;
+}
+inline void TeamVoiceWechatCredentials::set_allocated_signature(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  }
+  _impl_.signature_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.signature_.IsDefault()) {
+    _impl_.signature_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:teampb.TeamVoiceWechatCredentials.signature)
+}
+
+// -------------------------------------------------------------------
+
+// TeamVoiceDouyinCredentials
+
+// string app_id = 1;
+inline void TeamVoiceDouyinCredentials::clear_app_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.app_id_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline const ::std::string& TeamVoiceDouyinCredentials::app_id() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:teampb.TeamVoiceDouyinCredentials.app_id)
+  return _internal_app_id();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TeamVoiceDouyinCredentials::set_app_id(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  _impl_.app_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:teampb.TeamVoiceDouyinCredentials.app_id)
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceDouyinCredentials::mutable_app_id()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::std::string* _s = _internal_mutable_app_id();
+  // @@protoc_insertion_point(field_mutable:teampb.TeamVoiceDouyinCredentials.app_id)
+  return _s;
+}
+inline const ::std::string& TeamVoiceDouyinCredentials::_internal_app_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.app_id_.Get();
+}
+inline void TeamVoiceDouyinCredentials::_internal_set_app_id(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.app_id_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceDouyinCredentials::_internal_mutable_app_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.app_id_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TeamVoiceDouyinCredentials::release_app_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:teampb.TeamVoiceDouyinCredentials.app_id)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  auto* released = _impl_.app_id_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.app_id_.Set("", GetArena());
+  }
+  return released;
+}
+inline void TeamVoiceDouyinCredentials::set_allocated_app_id(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+  _impl_.app_id_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.app_id_.IsDefault()) {
+    _impl_.app_id_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:teampb.TeamVoiceDouyinCredentials.app_id)
+}
+
+// string channel_id = 2;
+inline void TeamVoiceDouyinCredentials::clear_channel_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.channel_id_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline const ::std::string& TeamVoiceDouyinCredentials::channel_id() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:teampb.TeamVoiceDouyinCredentials.channel_id)
+  return _internal_channel_id();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TeamVoiceDouyinCredentials::set_channel_id(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  _impl_.channel_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:teampb.TeamVoiceDouyinCredentials.channel_id)
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceDouyinCredentials::mutable_channel_id()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::std::string* _s = _internal_mutable_channel_id();
+  // @@protoc_insertion_point(field_mutable:teampb.TeamVoiceDouyinCredentials.channel_id)
+  return _s;
+}
+inline const ::std::string& TeamVoiceDouyinCredentials::_internal_channel_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.channel_id_.Get();
+}
+inline void TeamVoiceDouyinCredentials::_internal_set_channel_id(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.channel_id_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceDouyinCredentials::_internal_mutable_channel_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.channel_id_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TeamVoiceDouyinCredentials::release_channel_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:teampb.TeamVoiceDouyinCredentials.channel_id)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  auto* released = _impl_.channel_id_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.channel_id_.Set("", GetArena());
+  }
+  return released;
+}
+inline void TeamVoiceDouyinCredentials::set_allocated_channel_id(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  }
+  _impl_.channel_id_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.channel_id_.IsDefault()) {
+    _impl_.channel_id_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:teampb.TeamVoiceDouyinCredentials.channel_id)
+}
+
+// string user_id = 3;
+inline void TeamVoiceDouyinCredentials::clear_user_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.user_id_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline const ::std::string& TeamVoiceDouyinCredentials::user_id() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:teampb.TeamVoiceDouyinCredentials.user_id)
+  return _internal_user_id();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TeamVoiceDouyinCredentials::set_user_id(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  _impl_.user_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:teampb.TeamVoiceDouyinCredentials.user_id)
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceDouyinCredentials::mutable_user_id()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ::std::string* _s = _internal_mutable_user_id();
+  // @@protoc_insertion_point(field_mutable:teampb.TeamVoiceDouyinCredentials.user_id)
+  return _s;
+}
+inline const ::std::string& TeamVoiceDouyinCredentials::_internal_user_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.user_id_.Get();
+}
+inline void TeamVoiceDouyinCredentials::_internal_set_user_id(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.user_id_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceDouyinCredentials::_internal_mutable_user_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.user_id_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TeamVoiceDouyinCredentials::release_user_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:teampb.TeamVoiceDouyinCredentials.user_id)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  auto* released = _impl_.user_id_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.user_id_.Set("", GetArena());
+  }
+  return released;
+}
+inline void TeamVoiceDouyinCredentials::set_allocated_user_id(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  }
+  _impl_.user_id_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.user_id_.IsDefault()) {
+    _impl_.user_id_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:teampb.TeamVoiceDouyinCredentials.user_id)
+}
+
+// string token = 4;
+inline void TeamVoiceDouyinCredentials::clear_token() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.token_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline const ::std::string& TeamVoiceDouyinCredentials::token() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:teampb.TeamVoiceDouyinCredentials.token)
+  return _internal_token();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void TeamVoiceDouyinCredentials::set_token(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  _impl_.token_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:teampb.TeamVoiceDouyinCredentials.token)
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceDouyinCredentials::mutable_token()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ::std::string* _s = _internal_mutable_token();
+  // @@protoc_insertion_point(field_mutable:teampb.TeamVoiceDouyinCredentials.token)
+  return _s;
+}
+inline const ::std::string& TeamVoiceDouyinCredentials::_internal_token() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.token_.Get();
+}
+inline void TeamVoiceDouyinCredentials::_internal_set_token(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.token_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL TeamVoiceDouyinCredentials::_internal_mutable_token() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.token_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE TeamVoiceDouyinCredentials::release_token() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:teampb.TeamVoiceDouyinCredentials.token)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  auto* released = _impl_.token_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.token_.Set("", GetArena());
+  }
+  return released;
+}
+inline void TeamVoiceDouyinCredentials::set_allocated_token(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  }
+  _impl_.token_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.token_.IsDefault()) {
+    _impl_.token_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:teampb.TeamVoiceDouyinCredentials.token)
+}
+
+// -------------------------------------------------------------------
+
+// RequestTeamVoiceTokenResponse
+
+// .TipInfoMessage error_message = 1;
+inline bool RequestTeamVoiceTokenResponse::has_error_message() const {
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000001U);
+  PROTOBUF_ASSUME(!value || _impl_.error_message_ != nullptr);
+  return value;
+}
+inline const ::TipInfoMessage& RequestTeamVoiceTokenResponse::_internal_error_message() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::TipInfoMessage* p = _impl_.error_message_;
+  return p != nullptr ? *p : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::TipInfoMessage>(&::TipInfoMessage_globals_);
+}
+inline const ::TipInfoMessage& RequestTeamVoiceTokenResponse::error_message() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:teampb.RequestTeamVoiceTokenResponse.error_message)
+  return _internal_error_message();
+}
+inline void RequestTeamVoiceTokenResponse::unsafe_arena_set_allocated_error_message(
+    ::TipInfoMessage* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.error_message_);
+  }
+  _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(value);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:teampb.RequestTeamVoiceTokenResponse.error_message)
+}
+inline ::TipInfoMessage* PROTOBUF_NULLABLE RequestTeamVoiceTokenResponse::release_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::TipInfoMessage* released = _impl_.error_message_;
+  _impl_.error_message_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::TipInfoMessage* PROTOBUF_NULLABLE RequestTeamVoiceTokenResponse::unsafe_arena_release_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:teampb.RequestTeamVoiceTokenResponse.error_message)
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::TipInfoMessage* temp = _impl_.error_message_;
+  _impl_.error_message_ = nullptr;
+  return temp;
+}
+inline ::TipInfoMessage* PROTOBUF_NONNULL RequestTeamVoiceTokenResponse::_internal_mutable_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.error_message_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::TipInfoMessage>(GetArena());
+    _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(p);
+  }
+  return _impl_.error_message_;
+}
+inline ::TipInfoMessage* PROTOBUF_NONNULL RequestTeamVoiceTokenResponse::mutable_error_message()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::TipInfoMessage* _msg = _internal_mutable_error_message();
+  // @@protoc_insertion_point(field_mutable:teampb.RequestTeamVoiceTokenResponse.error_message)
+  return _msg;
+}
+inline void RequestTeamVoiceTokenResponse::set_allocated_error_message(::TipInfoMessage* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.error_message_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = reinterpret_cast<::google::protobuf::Message*>(value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+
+  _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(value);
+  // @@protoc_insertion_point(field_set_allocated:teampb.RequestTeamVoiceTokenResponse.error_message)
+}
+
+// .teampb.TeamVoicePlatform platform = 2;
+inline void RequestTeamVoiceTokenResponse::clear_platform() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.platform_ = 0;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline ::teampb::TeamVoicePlatform RequestTeamVoiceTokenResponse::platform() const {
+  // @@protoc_insertion_point(field_get:teampb.RequestTeamVoiceTokenResponse.platform)
+  return _internal_platform();
+}
+inline void RequestTeamVoiceTokenResponse::set_platform(::teampb::TeamVoicePlatform value) {
+  _internal_set_platform(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  // @@protoc_insertion_point(field_set:teampb.RequestTeamVoiceTokenResponse.platform)
+}
+inline ::teampb::TeamVoicePlatform RequestTeamVoiceTokenResponse::_internal_platform() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::teampb::TeamVoicePlatform>(_impl_.platform_);
+}
+inline void RequestTeamVoiceTokenResponse::_internal_set_platform(::teampb::TeamVoicePlatform value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.platform_ = value;
+}
+
+// uint64 team_id = 3;
+inline void RequestTeamVoiceTokenResponse::clear_team_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.team_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::uint64_t RequestTeamVoiceTokenResponse::team_id() const {
+  // @@protoc_insertion_point(field_get:teampb.RequestTeamVoiceTokenResponse.team_id)
+  return _internal_team_id();
+}
+inline void RequestTeamVoiceTokenResponse::set_team_id(::uint64_t value) {
+  _internal_set_team_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_set:teampb.RequestTeamVoiceTokenResponse.team_id)
+}
+inline ::uint64_t RequestTeamVoiceTokenResponse::_internal_team_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.team_id_;
+}
+inline void RequestTeamVoiceTokenResponse::_internal_set_team_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.team_id_ = value;
+}
+
+// uint64 membership_epoch = 4;
+inline void RequestTeamVoiceTokenResponse::clear_membership_epoch() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.membership_epoch_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline ::uint64_t RequestTeamVoiceTokenResponse::membership_epoch() const {
+  // @@protoc_insertion_point(field_get:teampb.RequestTeamVoiceTokenResponse.membership_epoch)
+  return _internal_membership_epoch();
+}
+inline void RequestTeamVoiceTokenResponse::set_membership_epoch(::uint64_t value) {
+  _internal_set_membership_epoch(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  // @@protoc_insertion_point(field_set:teampb.RequestTeamVoiceTokenResponse.membership_epoch)
+}
+inline ::uint64_t RequestTeamVoiceTokenResponse::_internal_membership_epoch() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.membership_epoch_;
+}
+inline void RequestTeamVoiceTokenResponse::_internal_set_membership_epoch(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.membership_epoch_ = value;
+}
+
+// int64 expire_at_ms = 5;
+inline void RequestTeamVoiceTokenResponse::clear_expire_at_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.expire_at_ms_ = ::int64_t{0};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline ::int64_t RequestTeamVoiceTokenResponse::expire_at_ms() const {
+  // @@protoc_insertion_point(field_get:teampb.RequestTeamVoiceTokenResponse.expire_at_ms)
+  return _internal_expire_at_ms();
+}
+inline void RequestTeamVoiceTokenResponse::set_expire_at_ms(::int64_t value) {
+  _internal_set_expire_at_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  // @@protoc_insertion_point(field_set:teampb.RequestTeamVoiceTokenResponse.expire_at_ms)
+}
+inline ::int64_t RequestTeamVoiceTokenResponse::_internal_expire_at_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.expire_at_ms_;
+}
+inline void RequestTeamVoiceTokenResponse::_internal_set_expire_at_ms(::int64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.expire_at_ms_ = value;
+}
+
+// .teampb.TeamVoiceLiveKitCredentials livekit = 6;
+inline bool RequestTeamVoiceTokenResponse::has_livekit() const {
+  return credentials_case() == kLivekit;
+}
+inline bool RequestTeamVoiceTokenResponse::_internal_has_livekit() const {
+  return credentials_case() == kLivekit;
+}
+inline void RequestTeamVoiceTokenResponse::set_has_livekit() {
+  _impl_._oneof_case_[0] = kLivekit;
+}
+inline void RequestTeamVoiceTokenResponse::clear_livekit() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (credentials_case() == kLivekit) {
+    if (GetArena() == nullptr) {
+      delete _impl_.credentials_.livekit_;
+    } else if (::google::protobuf::internal::DebugHardenClearOneofMessageOnArena()) {
+      ::google::protobuf::internal::MaybePoisonAfterClear(_impl_.credentials_.livekit_);
+    }
+    clear_has_credentials();
+  }
+}
+inline ::teampb::TeamVoiceLiveKitCredentials* PROTOBUF_NULLABLE RequestTeamVoiceTokenResponse::release_livekit() {
+  // @@protoc_insertion_point(field_release:teampb.RequestTeamVoiceTokenResponse.livekit)
+  if (credentials_case() == kLivekit) {
+    clear_has_credentials();
+    auto* temp = reinterpret_cast<::teampb::TeamVoiceLiveKitCredentials*>(_impl_.credentials_.livekit_);
+    if (GetArena() != nullptr) {
+      temp = ::google::protobuf::internal::DuplicateIfNonNull(temp);
+    }
+    _impl_.credentials_.livekit_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline const ::teampb::TeamVoiceLiveKitCredentials& RequestTeamVoiceTokenResponse::_internal_livekit() const {
+  return credentials_case() == kLivekit ? static_cast<const ::teampb::TeamVoiceLiveKitCredentials&>(*reinterpret_cast<::teampb::TeamVoiceLiveKitCredentials*>(_impl_.credentials_.livekit_))
+                     : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::teampb::TeamVoiceLiveKitCredentials>(&::teampb::TeamVoiceLiveKitCredentials_globals_);
+}
+inline const ::teampb::TeamVoiceLiveKitCredentials& RequestTeamVoiceTokenResponse::livekit() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:teampb.RequestTeamVoiceTokenResponse.livekit)
+  return _internal_livekit();
+}
+inline ::teampb::TeamVoiceLiveKitCredentials* PROTOBUF_NULLABLE RequestTeamVoiceTokenResponse::unsafe_arena_release_livekit() {
+  // @@protoc_insertion_point(field_unsafe_arena_release:teampb.RequestTeamVoiceTokenResponse.livekit)
+  if (credentials_case() == kLivekit) {
+    clear_has_credentials();
+    auto* temp = reinterpret_cast<::teampb::TeamVoiceLiveKitCredentials*>(_impl_.credentials_.livekit_);
+    _impl_.credentials_.livekit_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline void RequestTeamVoiceTokenResponse::unsafe_arena_set_allocated_livekit(
+    ::teampb::TeamVoiceLiveKitCredentials* PROTOBUF_NULLABLE value) {
+  // We rely on the oneof clear method to free the earlier contents
+  // of this oneof. We can directly use the pointer we're given to
+  // set the new value.
+  clear_credentials();
+  if (value) {
+    set_has_livekit();
+    _impl_.credentials_.livekit_ = reinterpret_cast<::google::protobuf::Message*>(value);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:teampb.RequestTeamVoiceTokenResponse.livekit)
+}
+inline ::teampb::TeamVoiceLiveKitCredentials* PROTOBUF_NONNULL RequestTeamVoiceTokenResponse::_internal_mutable_livekit() {
+  if (credentials_case() != kLivekit) {
+    clear_credentials();
+    set_has_livekit();
+    _impl_.credentials_.livekit_ = reinterpret_cast<::google::protobuf::Message*>(
+        ::google::protobuf::Message::DefaultConstruct<::teampb::TeamVoiceLiveKitCredentials>(GetArena()));
+  }
+  return reinterpret_cast<::teampb::TeamVoiceLiveKitCredentials*>(_impl_.credentials_.livekit_);
+}
+inline ::teampb::TeamVoiceLiveKitCredentials* PROTOBUF_NONNULL RequestTeamVoiceTokenResponse::mutable_livekit()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::teampb::TeamVoiceLiveKitCredentials* _msg = _internal_mutable_livekit();
+  // @@protoc_insertion_point(field_mutable:teampb.RequestTeamVoiceTokenResponse.livekit)
+  return _msg;
+}
+
+// .teampb.TeamVoiceWechatCredentials wechat = 7;
+inline bool RequestTeamVoiceTokenResponse::has_wechat() const {
+  return credentials_case() == kWechat;
+}
+inline bool RequestTeamVoiceTokenResponse::_internal_has_wechat() const {
+  return credentials_case() == kWechat;
+}
+inline void RequestTeamVoiceTokenResponse::set_has_wechat() {
+  _impl_._oneof_case_[0] = kWechat;
+}
+inline void RequestTeamVoiceTokenResponse::clear_wechat() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (credentials_case() == kWechat) {
+    if (GetArena() == nullptr) {
+      delete _impl_.credentials_.wechat_;
+    } else if (::google::protobuf::internal::DebugHardenClearOneofMessageOnArena()) {
+      ::google::protobuf::internal::MaybePoisonAfterClear(_impl_.credentials_.wechat_);
+    }
+    clear_has_credentials();
+  }
+}
+inline ::teampb::TeamVoiceWechatCredentials* PROTOBUF_NULLABLE RequestTeamVoiceTokenResponse::release_wechat() {
+  // @@protoc_insertion_point(field_release:teampb.RequestTeamVoiceTokenResponse.wechat)
+  if (credentials_case() == kWechat) {
+    clear_has_credentials();
+    auto* temp = reinterpret_cast<::teampb::TeamVoiceWechatCredentials*>(_impl_.credentials_.wechat_);
+    if (GetArena() != nullptr) {
+      temp = ::google::protobuf::internal::DuplicateIfNonNull(temp);
+    }
+    _impl_.credentials_.wechat_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline const ::teampb::TeamVoiceWechatCredentials& RequestTeamVoiceTokenResponse::_internal_wechat() const {
+  return credentials_case() == kWechat ? static_cast<const ::teampb::TeamVoiceWechatCredentials&>(*reinterpret_cast<::teampb::TeamVoiceWechatCredentials*>(_impl_.credentials_.wechat_))
+                     : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::teampb::TeamVoiceWechatCredentials>(&::teampb::TeamVoiceWechatCredentials_globals_);
+}
+inline const ::teampb::TeamVoiceWechatCredentials& RequestTeamVoiceTokenResponse::wechat() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:teampb.RequestTeamVoiceTokenResponse.wechat)
+  return _internal_wechat();
+}
+inline ::teampb::TeamVoiceWechatCredentials* PROTOBUF_NULLABLE RequestTeamVoiceTokenResponse::unsafe_arena_release_wechat() {
+  // @@protoc_insertion_point(field_unsafe_arena_release:teampb.RequestTeamVoiceTokenResponse.wechat)
+  if (credentials_case() == kWechat) {
+    clear_has_credentials();
+    auto* temp = reinterpret_cast<::teampb::TeamVoiceWechatCredentials*>(_impl_.credentials_.wechat_);
+    _impl_.credentials_.wechat_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline void RequestTeamVoiceTokenResponse::unsafe_arena_set_allocated_wechat(
+    ::teampb::TeamVoiceWechatCredentials* PROTOBUF_NULLABLE value) {
+  // We rely on the oneof clear method to free the earlier contents
+  // of this oneof. We can directly use the pointer we're given to
+  // set the new value.
+  clear_credentials();
+  if (value) {
+    set_has_wechat();
+    _impl_.credentials_.wechat_ = reinterpret_cast<::google::protobuf::Message*>(value);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:teampb.RequestTeamVoiceTokenResponse.wechat)
+}
+inline ::teampb::TeamVoiceWechatCredentials* PROTOBUF_NONNULL RequestTeamVoiceTokenResponse::_internal_mutable_wechat() {
+  if (credentials_case() != kWechat) {
+    clear_credentials();
+    set_has_wechat();
+    _impl_.credentials_.wechat_ = reinterpret_cast<::google::protobuf::Message*>(
+        ::google::protobuf::Message::DefaultConstruct<::teampb::TeamVoiceWechatCredentials>(GetArena()));
+  }
+  return reinterpret_cast<::teampb::TeamVoiceWechatCredentials*>(_impl_.credentials_.wechat_);
+}
+inline ::teampb::TeamVoiceWechatCredentials* PROTOBUF_NONNULL RequestTeamVoiceTokenResponse::mutable_wechat()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::teampb::TeamVoiceWechatCredentials* _msg = _internal_mutable_wechat();
+  // @@protoc_insertion_point(field_mutable:teampb.RequestTeamVoiceTokenResponse.wechat)
+  return _msg;
+}
+
+// .teampb.TeamVoiceDouyinCredentials douyin = 8;
+inline bool RequestTeamVoiceTokenResponse::has_douyin() const {
+  return credentials_case() == kDouyin;
+}
+inline bool RequestTeamVoiceTokenResponse::_internal_has_douyin() const {
+  return credentials_case() == kDouyin;
+}
+inline void RequestTeamVoiceTokenResponse::set_has_douyin() {
+  _impl_._oneof_case_[0] = kDouyin;
+}
+inline void RequestTeamVoiceTokenResponse::clear_douyin() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (credentials_case() == kDouyin) {
+    if (GetArena() == nullptr) {
+      delete _impl_.credentials_.douyin_;
+    } else if (::google::protobuf::internal::DebugHardenClearOneofMessageOnArena()) {
+      ::google::protobuf::internal::MaybePoisonAfterClear(_impl_.credentials_.douyin_);
+    }
+    clear_has_credentials();
+  }
+}
+inline ::teampb::TeamVoiceDouyinCredentials* PROTOBUF_NULLABLE RequestTeamVoiceTokenResponse::release_douyin() {
+  // @@protoc_insertion_point(field_release:teampb.RequestTeamVoiceTokenResponse.douyin)
+  if (credentials_case() == kDouyin) {
+    clear_has_credentials();
+    auto* temp = reinterpret_cast<::teampb::TeamVoiceDouyinCredentials*>(_impl_.credentials_.douyin_);
+    if (GetArena() != nullptr) {
+      temp = ::google::protobuf::internal::DuplicateIfNonNull(temp);
+    }
+    _impl_.credentials_.douyin_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline const ::teampb::TeamVoiceDouyinCredentials& RequestTeamVoiceTokenResponse::_internal_douyin() const {
+  return credentials_case() == kDouyin ? static_cast<const ::teampb::TeamVoiceDouyinCredentials&>(*reinterpret_cast<::teampb::TeamVoiceDouyinCredentials*>(_impl_.credentials_.douyin_))
+                     : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::teampb::TeamVoiceDouyinCredentials>(&::teampb::TeamVoiceDouyinCredentials_globals_);
+}
+inline const ::teampb::TeamVoiceDouyinCredentials& RequestTeamVoiceTokenResponse::douyin() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:teampb.RequestTeamVoiceTokenResponse.douyin)
+  return _internal_douyin();
+}
+inline ::teampb::TeamVoiceDouyinCredentials* PROTOBUF_NULLABLE RequestTeamVoiceTokenResponse::unsafe_arena_release_douyin() {
+  // @@protoc_insertion_point(field_unsafe_arena_release:teampb.RequestTeamVoiceTokenResponse.douyin)
+  if (credentials_case() == kDouyin) {
+    clear_has_credentials();
+    auto* temp = reinterpret_cast<::teampb::TeamVoiceDouyinCredentials*>(_impl_.credentials_.douyin_);
+    _impl_.credentials_.douyin_ = nullptr;
+    return temp;
+  } else {
+    return nullptr;
+  }
+}
+inline void RequestTeamVoiceTokenResponse::unsafe_arena_set_allocated_douyin(
+    ::teampb::TeamVoiceDouyinCredentials* PROTOBUF_NULLABLE value) {
+  // We rely on the oneof clear method to free the earlier contents
+  // of this oneof. We can directly use the pointer we're given to
+  // set the new value.
+  clear_credentials();
+  if (value) {
+    set_has_douyin();
+    _impl_.credentials_.douyin_ = reinterpret_cast<::google::protobuf::Message*>(value);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:teampb.RequestTeamVoiceTokenResponse.douyin)
+}
+inline ::teampb::TeamVoiceDouyinCredentials* PROTOBUF_NONNULL RequestTeamVoiceTokenResponse::_internal_mutable_douyin() {
+  if (credentials_case() != kDouyin) {
+    clear_credentials();
+    set_has_douyin();
+    _impl_.credentials_.douyin_ = reinterpret_cast<::google::protobuf::Message*>(
+        ::google::protobuf::Message::DefaultConstruct<::teampb::TeamVoiceDouyinCredentials>(GetArena()));
+  }
+  return reinterpret_cast<::teampb::TeamVoiceDouyinCredentials*>(_impl_.credentials_.douyin_);
+}
+inline ::teampb::TeamVoiceDouyinCredentials* PROTOBUF_NONNULL RequestTeamVoiceTokenResponse::mutable_douyin()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::teampb::TeamVoiceDouyinCredentials* _msg = _internal_mutable_douyin();
+  // @@protoc_insertion_point(field_mutable:teampb.RequestTeamVoiceTokenResponse.douyin)
+  return _msg;
+}
+
+inline bool RequestTeamVoiceTokenResponse::has_credentials() const {
+  return credentials_case() != CREDENTIALS_NOT_SET;
+}
+inline void RequestTeamVoiceTokenResponse::clear_has_credentials() {
+  _impl_._oneof_case_[0] = CREDENTIALS_NOT_SET;
+}
+inline RequestTeamVoiceTokenResponse::CredentialsCase RequestTeamVoiceTokenResponse::credentials_case() const {
+  return RequestTeamVoiceTokenResponse::CredentialsCase(_impl_._oneof_case_[0]);
+}
 // -------------------------------------------------------------------
 
 // TeamResponse
@@ -11824,7 +14562,7 @@ inline void TeamView::_internal_set_ranked_presets_all_confirmed(bool value) {
 inline void TeamView::clear_ranked_season_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ranked_season_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
 }
 inline ::uint32_t TeamView::ranked_season_id() const {
   // @@protoc_insertion_point(field_get:teampb.TeamView.ranked_season_id)
@@ -11832,7 +14570,7 @@ inline ::uint32_t TeamView::ranked_season_id() const {
 }
 inline void TeamView::set_ranked_season_id(::uint32_t value) {
   _internal_set_ranked_season_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
   // @@protoc_insertion_point(field_set:teampb.TeamView.ranked_season_id)
 }
 inline ::uint32_t TeamView::_internal_ranked_season_id() const {
@@ -11848,7 +14586,7 @@ inline void TeamView::_internal_set_ranked_season_id(::uint32_t value) {
 inline void TeamView::clear_ranked_rule_version() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ranked_rule_version_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
 }
 inline ::uint32_t TeamView::ranked_rule_version() const {
   // @@protoc_insertion_point(field_get:teampb.TeamView.ranked_rule_version)
@@ -11856,7 +14594,7 @@ inline ::uint32_t TeamView::ranked_rule_version() const {
 }
 inline void TeamView::set_ranked_rule_version(::uint32_t value) {
   _internal_set_ranked_rule_version(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
   // @@protoc_insertion_point(field_set:teampb.TeamView.ranked_rule_version)
 }
 inline ::uint32_t TeamView::_internal_ranked_rule_version() const {
@@ -11872,7 +14610,7 @@ inline void TeamView::_internal_set_ranked_rule_version(::uint32_t value) {
 inline void TeamView::clear_follow_formation() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.follow_formation_ = 0;
-  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
 }
 inline ::teampb::TeamFollowFormationStyle TeamView::follow_formation() const {
   // @@protoc_insertion_point(field_get:teampb.TeamView.follow_formation)
@@ -11880,7 +14618,7 @@ inline ::teampb::TeamFollowFormationStyle TeamView::follow_formation() const {
 }
 inline void TeamView::set_follow_formation(::teampb::TeamFollowFormationStyle value) {
   _internal_set_follow_formation(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
   // @@protoc_insertion_point(field_set:teampb.TeamView.follow_formation)
 }
 inline ::teampb::TeamFollowFormationStyle TeamView::_internal_follow_formation() const {
@@ -11890,6 +14628,30 @@ inline ::teampb::TeamFollowFormationStyle TeamView::_internal_follow_formation()
 inline void TeamView::_internal_set_follow_formation(::teampb::TeamFollowFormationStyle value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.follow_formation_ = value;
+}
+
+// bool voice_supported = 23;
+inline void TeamView::clear_voice_supported() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.voice_supported_ = false;
+  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
+}
+inline bool TeamView::voice_supported() const {
+  // @@protoc_insertion_point(field_get:teampb.TeamView.voice_supported)
+  return _internal_voice_supported();
+}
+inline void TeamView::set_voice_supported(bool value) {
+  _internal_set_voice_supported(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
+  // @@protoc_insertion_point(field_set:teampb.TeamView.voice_supported)
+}
+inline bool TeamView::_internal_voice_supported() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.voice_supported_;
+}
+inline void TeamView::_internal_set_voice_supported(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.voice_supported_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -13249,6 +16011,12 @@ struct is_proto_enum<::teampb::TeamFollowFormationStyle> : std::true_type {};
 template <>
 inline const EnumDescriptor* PROTOBUF_NONNULL GetEnumDescriptor<::teampb::TeamFollowFormationStyle>() {
   return ::teampb::TeamFollowFormationStyle_descriptor();
+}
+template <>
+struct is_proto_enum<::teampb::TeamVoicePlatform> : std::true_type {};
+template <>
+inline const EnumDescriptor* PROTOBUF_NONNULL GetEnumDescriptor<::teampb::TeamVoicePlatform>() {
+  return ::teampb::TeamVoicePlatform_descriptor();
 }
 template <>
 struct is_proto_enum<::teampb::TeamMatchState> : std::true_type {};

@@ -35,7 +35,7 @@ import (
 
 // ErrUnprocessable 由回调用 %w 包住返回:这条记录本身就处理不了(解不出、内容违反契约),重试不会变好。
 // 打开了死信的 owner 不再重试、直接转死信;没打开死信的 owner 照常原地重试(match 结果消费:保留位点等人工,负责人 2026-11-06 定)。
-var ErrUnprocessable = errors.New("Kafka 记录本身无法处理")
+var ErrUnprocessable = errors.New("Kafka record is unprocessable")
 
 // 死信的原因(kafka_bound_consumer_dead_lettered_total 的 cause label,也写进死信头 dlq.cause)。
 const (
@@ -82,7 +82,7 @@ const (
 	boundDeadLetterPanicPoint = "kafkautil.bound_consumer.dead_letter"
 )
 
-var errBoundDeadLetterPanicked = errors.New("Kafka 写死信 panic(栈见 goroutine_panic 日志),记录留在原处")
+var errBoundDeadLetterPanicked = errors.New("Kafka dead letter write panicked (stack in goroutine_panic log), record left in place")
 
 // DeadLetterConfig 打开 handler 模式的「有界重试后转死信」。
 type DeadLetterConfig struct {
@@ -137,14 +137,14 @@ func normalizeDeadLetter(config *DeadLetterConfig) (*DeadLetterConfig, error) {
 		return nil, nil
 	}
 	if config.Sink == nil {
-		return nil, errors.New("Kafka owner 打开了死信却没有死信存储")
+		return nil, errors.New("Kafka owner enabled dead letter without a dead letter sink")
 	}
 	normalized := *config
 	if normalized.MaxAttempts <= 0 {
 		normalized.MaxAttempts = defaultDeadLetterMaxAttempts
 	}
 	if normalized.MaxAttempts > maxDeadLetterMaxAttempts {
-		return nil, fmt.Errorf("Kafka 死信重试预算 %d 超过上限 %d", normalized.MaxAttempts, maxDeadLetterMaxAttempts)
+		return nil, fmt.Errorf("Kafka dead letter max attempts %d exceeds limit %d", normalized.MaxAttempts, maxDeadLetterMaxAttempts)
 	}
 	return &normalized, nil
 }
@@ -290,7 +290,7 @@ type KafkaDeadLetterSink struct {
 // 单批上限取契约里的单条上限:kafka-go 的缺省 1MiB 会在本地就拒掉加头之后超限的死信。
 func NewKafkaDeadLetterSink(brokers []string, spec TopicSpec) (*KafkaDeadLetterSink, error) {
 	if len(brokers) == 0 || strings.TrimSpace(spec.Name) == "" {
-		return nil, errors.New("Kafka 死信写入端缺 broker 或 topic")
+		return nil, errors.New("Kafka dead letter sink missing brokers or topic")
 	}
 	batchBytes := spec.MaxMessageBytes
 	if batchBytes <= 0 {

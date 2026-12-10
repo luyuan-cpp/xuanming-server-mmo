@@ -491,7 +491,7 @@ v1.3 的「etcd 计数器 + 时间下限」经正确性评审被否决:时钟跑
 
 ### 6.4 适用范围(盘点 [C])
 
-- 现有 17 个号段种类:player、guild、item、txlog、snapshot、trade_listing、trade_asset_op、guild_asset_op、friend_request、mail、mail_asset_op、rank_board、rank_settlement、rank_reward、battle、snapshot_row、rollback_audit。其中 trade_listing 段兼发交易与商城单号,guild 段兼发历练大厅号,item 段兼发宠物号,battle 段兼发 challenge_id、team_id。
+- 现有 18 个号段种类:player、guild、item、txlog、snapshot、trade_listing、trade_asset_op、guild_asset_op、friend_request、mail、mail_asset_op、rank_board、rank_settlement、rank_reward、battle、snapshot_row、rollback_audit、gm_recall_op(GM 追回的 op_id,`go/data_service/internal/svc/recall_channel.go`;2026-12-07 补,原文漏记、写成 17 个)。其中 trade_listing 段兼发交易与商城单号,guild 段兼发历练大厅号,item 段兼发宠物号,battle 段兼发 challenge_id、team_id。
 - 自增主键改由应用发号(A7c,已写未编译):
   - 全局库 `player_snapshot.id`、`rollback_audit_log.id`:data_service 进程内直接调发号器(biz_tag = snapshot_row、rollback_audit),不走 RPC。发号器不可用时插入失败,快照消费者停在当前 offset,不自造 id。撞主键只有发号器发重才会发生,这时 ODKU 会吸收成 affected=0,写入路径认得出来并报错重试,不把这条快照当成已存在丢掉。
   - Java 网关 `zone_whitelist.id`、`announcement.id`:运营手工维护的小表,行号只在本表内用,不走发号器(网关不依赖 data_service)。用 `RowIds`:毫秒时间 × 1024 + 随机低 10 位,同进程严格递增,小于 2^53。**不能打散**:zone_whitelist 的 ODKU 只排队不成环,前提是新行的唯一键项排在删除标记项之后(见 `ZoneWhitelistRepository`)。这个前提要用 `ZoneWhitelistUpsertLockOrderMySqlTest` 在真 MySQL 上复验。`mall_game`、`springboot_satoken_auth_starter` 不在部署里,没有改。
@@ -502,6 +502,24 @@ v1.3 的「etcd 计数器 + 时间下限」经正确性评审被否决:时钟跑
 - **回退 snowflake 已删**:`Minter` 的回退依赖「两套值域不相交」,打散后不再成立。`FallbackToSnowflake`、`raiseIdSegmentFloor`、2^55 硬编码、`id_segment` 表都已随发号器批删除。login、guild 的 snowflake 节点申领代码 2026-11-12 已清理(未编译,待 Gemini 验证):两个服务启动不再申领槽位、不写水位,也没有失槽 fence 退出;login 的 bwmarrin 发号器 `PlayerIDGen` 与依赖、两个服务的 `ClusterId` / `SnowflakeCacheDir` 配置、K8s ConfigMap 里的这几项和 `snowflake-cache` 卷一并删掉。Go 侧申领槽位的只剩 scene_manager(scene_id)。
 - 用大号跑全链路:dev 现在是小号,打散后所有 ID 都超过 2^53,要验证 Lua、Redis 键、Java 网关都正常。
 - AGENTS §7 第 1 条(SnowFlake 节点隔离、位布局)已同步修订:发号器发的永久 ID 单列一项;2026-11-12 删掉 bwmarrin 一项,全系统只剩两种互不兼容的 ID。
+- **新增一个种类怎么登记(2026-12-07 订正,数据覆写审计 r2 第 5 轮 partition-core 尾巴)**:`IdSegment.Tags` 三处同加一个 tag:`go/data_service/internal/config/config.go` 的 `DefaultIdSegmentTags`、`go/data_service/etc/data_service.yaml`、`tools/scripts/k8s_deploy.ps1` 的 data-service ConfigMap(`tools/scripts/tests/id_issuer_deploy_contract.tests.ps1` 核三处逐项相同)。C++ 的永久 guid 另在 `GuidKind` / `kGuidKindNames`(`cpp/libs/modules/id_segment/guid_segment_registry.*`)与 `bin/etc/base_deploy_config.yaml` 的 `IdSegments` 各加一项。不建行、不播种:所有种类共用一个计数器,清单只拦拼错的 tag、给指标 label 设上界。没登记的 tag 在任何模式下都回 `ErrCodeIdSegmentUnknownTag`(`AllowAutoSeed` 只管预留记录缺失时补不补,不放行未登记的 tag),调用方按号源不可用 fail-closed,scene 的「id segments ready」就绪门不过,不会发出重号。
+  - **问题**:10-30 发号器从 `id_segment` 表迁到 etcd 之后,代码注释、日志、单测与部署契约的失败文案、几份现行文档还写着「`BootstrapTags` 四处登记」「`id_segment` 表一行种子」「改名等于换一张计数器行」「查 `id_segment` 水位」「迁移种号段行」,还引用已经删除的 `id_segment_store.go`;`etc/data_service.yaml` 仍写「两份记录」(11-05 起是三份)。照着这些说法新增种类,会去找不存在的表和文件,也说不清漏了哪一处。只伤上线节奏,不伤数据:漏登记是 fail-closed,共用计数器下改名也不会重号。
+  - **改了什么**(只改文字,行为不变):Go 的 friend `internal/svc/request_id.go`;trade `internal/svc/assetchannel.go`、`internal/svc/servicecontext.go`、`trade.go` 与 `assetchannel_test.go` 的失败文案;guild `internal/svc/asset_op.go`;data_service 的 `internal/config/config.go`、`etc/data_service.yaml`、`internal/constants/error_codes.go`、`internal/noderegistry/registry.go`、`internal/server/dataserviceserver.go` 的名字冲突日志、`internal/store/schema.go`、`route_store.go`、`snapshot_store.go` 与 `snapshot_store_test.go` 的注释;C++ `guid_segment_registry.h` / `.cpp`、`bag/item_store.cpp`、`nodes/scene/main.cpp` 的注释;robot 两条提示与 `robot/etc/trade_smoke.yaml`;`deploy/k8s/README.md` 三处;`k8s_deploy_contract.tests.ps1`、`k8s_migrate_gate.tests.ps1` 的断言文案;现行文档 [data_service 职责](./data_service_role_and_scope.md)、[聚宝斋](./jubaozhai-market.md)、[排行榜](./leaderboard-system.md)、[移植决策](./xuanming-port-decisions-20260910.md)、[存档落点](./player-storage-placement.md)。
+  - **历史文档**:带日期的批次与评审记录(`guild-phase2/`、`mail-system.md` 的批次步骤、`node-id-overhaul-*-20260908.md`、`capacity-model-hok-scale.md`、`tidb-phase1-and-launch-readiness.md`、`player-inbox-service.md` 的评审表等)写的是当时的事实,正文不改写。12-07 只写了「冲突时以本节为准」,但照着旧步骤做的人不会先读到本节,还是会去查不存在的表。所以 12-08 在会被照着做的步骤和核对项旁边加了〔2026-12-08 更正〕注:mail 的发布顺序与验收表、TiDB Phase 1 的导入、回退、恢复与验收、帮会二期的压测与验收、各处「恢复全局库前核对 max_id」、friend 的「预播种号段」。整篇建立在号段表上的文档另加了文首注:`node-id-overhaul-*-20260908.md` 三篇、TiDB Phase 1、`guild-phase2/README.md`。仍有冲突时,以本节和[发号器运维手册](../ops/id-issuer-runbook.md)为准。
+  - **没选的做法**:① 未登记的 tag 自动放行:共用计数器下不会重号,但拼错的 tag 会悄悄发号,指标 label 也失去上界,清单就没用了。② 三处清单改由一份文件生成:契约测试已经钉住三处相同,多一道生成步骤不比测试更可靠。③ 把旧批次文档逐篇改写:那是历史记录,改了反而说不清当时为什么那样做。
+- **data_service 的发号源接口改名(2026-12-08)**:`svc.IdSegmentStore` 改叫 `IdSegmentSource`;`MissingStores` 缺它时报 `id_issuer`,原来报 `id_segment`。10-30 删表之后,它的实现是 `*idissuer.Issuer`(内存切段 + etcd 三份预留记录),不是 SQL store。旧名会让排障的人以为缺的是一张 MySQL 表、去查库(AGENTS §8:拒绝误导性的历史名)。只改名,行为不变。`servicecontext_sqlpool_test.go` 补了一条:发号器不连 MySQL,装配了也不出连接池样本。
+- **清环境时发号水位怎么处理(2026-12-08,数据覆写审计 r2 第 5 轮 partition-core 尾巴)**:
+  - **问题**:dev 档(`AllowAutoSeed=true`)的三份预留记录缺失时自动补,新块从当前时间下限起步。原来压测前把 etcd 整个清掉:`stress_round19.ps1` 的 wipe 就这样做,发号器手册 §1 也写过「压测前清空 etcd 没有问题」。但计数器可能跑在时钟前面。每次重启都作废手里的一块(2^32 个号,约 256 秒),短时间内反复重启、崩溃循环或几个副本同时起,超前量会累积。这时只清记录、不清库,新块就会从发过的计数器值重新开始。同一个计数器值经同一个双射打散,得到同一个永久 ID;它撞上没清的库(邮件、帮会、交易、流水、快照、名字)里的旧行时,多数写法(ODKU、按 ID 覆盖)不报错,只会静默串档。压测清库恰好只清存档库和路由表,别的库都留着。
+  - **定的做法**:发号水位记的是「发过的号」。只要还有地方可能留着发过的号,就不重置它。dev 清 etcd 时保留 `/id_issuer/`、`/id_registry/` 两组键;只有整套环境连同所有库一起重建时,才把它们一起删掉。落实在三处:
+    - `stress_round19.ps1` 的 wipe 按字节序分四段删,跳开这两组键;删完再列一遍,还剩别的键就告警。
+    - [压测纪律](../rules/stress-testing.md)第 6 条加了这条例外。
+    - [发号器运维手册](../ops/id-issuer-runbook.md) §1 写了规矩和理由。
+  - staging、prod 不受影响:那里 `AllowAutoSeed=false`,记录缺失时拒绝发号,由人按手册 §4 恢复。
+  - **为什么这是标准做法**:号段式发号(如美团 Leaf)的通行规矩就是号源水位只增不减,要重置它,前提是发过的号都已销毁。删表之前「清库保留 testdb 的 `id_segment` 水位」也是这条规矩,现在只是载体从 MySQL 换成了 etcd。
+  - **没选的做法**:
+    - ① dev 自动补记录时,照登记处丢码的恢复办法从「时间下限 + 7 天 + 一块」起步(`reRegisterHighWater` 的推理:没告警过,这个值就盖得住所有发过的号)。代价是每清一次 etcd,计数器就跳到时钟前 7 天以上:`ahead_of_clock` 一开始就告警,之后约 6 天都按 2^28 的小块预留,dev 上的这个告警就没用了。压测每轮都清,就一直停在这个状态。这个办法留给生产事故恢复,一次性付这个代价。
+    - ② 压测时把所有库都清掉:库的清单随服务增加而漂移,漏一个就重号,不如只保留一处水位可靠。
+    - ③ dev 也关掉 `AllowAutoSeed`,每个新环境手工跑 `-id-issuer-init`:多一道手工步骤,对「清了记录、留着库」也没有帮助。
 
 ### 6.5 退路
 
@@ -594,7 +612,9 @@ v1.3 的「etcd 计数器 + 时间下限」经正确性评审被否决:时钟跑
 
 **决定**:
 
-1. 每个地域上线前定一个固定的存档逻辑库数 K,上线后不改,和目录分片数 `Directory.LogicalShards` 同一条规矩(AGENTS §7 第 6 条)。初值 64,开发 1。
+1. 每个地域上线前定一个固定的存档逻辑库数 K,上线后不改,和目录分片数 `Directory.LogicalShards` 同一条规矩(AGENTS §7 第 6 条)。初值 64,开发 1。按王者量级(同时在线 2000 万)逐层核过:够用,不加大,见本节末「2026-12-08」。
+   - 2026-12-07 起,生产的 TiDB 档由部署脚本强制 K 恰好是 64(`k8s_deploy.ps1` 的 `Resolve-PlayerStoreShards`),和目录片数同一道闸。原来只在参数说明里写「TiDB 档初值 64」,prod 给 1 也能部署。那样上线后既加不了库、也拆不了库,全地域的存盘还挤在一个写者闸门上([全层水平扩展](./horizontal-scale-logical-db.md) §8.4)。
+   - MySQL 档不钉 K,按连接总账取小 K。在 MySQL 上一个逻辑库绑一台主库,K 就是存档最多能摊开的主库数,选 K 时按将来要用的主库数定。
 2. `storage_id = 1000000 + 地域码 × 1000 + 片号`(片号 0..K-1),库名沿用现有规则 `player_store_<storage_id>_db`,比如地域 1 的 7 号库是 `player_store_1001007_db`。现有的 `DefaultGlobalStorageID = 1000000` 正好是地域 0(dev、test)的 0 号库,命名代码不用改。这里的地域码是部署参数 `-Region`,是地域的永久编号;发号器的码平时等于它。发号器出事故换码时(运维手册 §4.5),只换发号码(`-IdIssuerRegion`),这里的编号和库名都不变,老玩家照常存盘(2026-11-11 定)。
 3. 建号时按 `player_id % K` 在本地域的库里选一个,写进 `player_route.storage_id`;之后读写只认目录,不再按 ID 或区计算。发号打散之后 ID 均匀(§6),取模就是均匀分布;记进目录是为了以后可以不按公式放。
 4. 区只是 `player_route.home_zone` 上的玩法属性,合服、排行、频道照旧按它解析(§7.1)。新号不再落到 `zone_<n>_db`;项目未上线,`zone_<n>_db` 这类存档库直接退役、清库,不做迁移。
@@ -616,7 +636,7 @@ v1.3 的「etcd 计数器 + 时间下限」经正确性评审被否决:时钟跑
 - 本机 go/db 给 `player_store_1000000_db` 开的是存档库池(A17c 起键名 `Placement.StoreMaxOpenConn`),A17b 起是 60 / 20。
 
 **A17b(2026-11-06~10 落码,未编译)**:K8s 部署按地域存档库,删 login 过渡路径。
-1. `k8s_deploy.ps1 -PlayerStoreShards`(`dev_tools.ps1` 同名转发):dev 缺省 1;staging、prod 必须显式给 1..1000,和 `-DirectoryLogicalShards`、`-Region` 一样没有回落值、不粘滞(`Resolve-PlayerStoreShards`)。
+1. `k8s_deploy.ps1 -PlayerStoreShards`(`dev_tools.ps1` 同名转发):dev 缺省 1;staging、prod 必须显式给 1..1000,和 `-DirectoryLogicalShards`、`-Region` 一样没有回落值、不粘滞(`Resolve-PlayerStoreShards`)。2026-12-07 起 prod 的 TiDB 档只能给 64,见上面决定 1。
 2. 存档库清单:`MMORPG_DB_ALLOWED_DATABASES` 仍是唯一的那份,写路径入口 `Assert-LogicalDbPreflight` 用 `Assert-PlayerStoreAllowlist` 要求其中的 `player_store_*` 恰好是本地域的 K 个库(库名公式在 `lib/release_common.ps1` 的 `Get-RegionPlayerStoreDbNames`,与 `placement.RegionStorageDBNames` 同一公式),A17c 起清单里出现 `zone_<n>_db` 一律拒绝并点名;少一个、多一个都在任何写操作之前拒绝,报错点名缺哪些、多哪些。生成 db、data-service 的 ConfigMap 时再核一次。入口打一行 `Player store databases: region=<r> shards=<K> databases=<首>..<尾>`。
 3. login 的 ConfigMap 不再镜像 `go/login/etc/login.yaml` 的 `Placement` 段(那是本机的地域 0、K=1),按 `-Region`、`-PlayerStoreShards` 渲染,与 data-service 的 `IdSegment.Issuer.Region` 同源。
 4. 存档库连接池按库摊开:服务 yaml 写「本地域只有一个库」时的预算,K8s 的 ConfigMap 按 `Get-PlayerStorePoolLimit` = `max(2, ceil(预算 / K))` 摊到每个库,与目录分片的 `Get-DirectoryShardPoolLimit` 同一规则,空闲数不超过摊开后的上限。go/db 的存档库池从 8 / 2 改成 60 / 20(全部存盘都走它,等于脱钩前本区库那个池;A17c 起键名 `Placement.StoreMaxOpenConn / StoreMaxIdleConn`);本区库池当时收到 8 / 2,A17c 整个删掉。data_service 的 `Directory.StoragePools` 预算仍是 8 / 2。
@@ -651,6 +671,97 @@ v1.3 的「etcd 计数器 + 时间下限」经正确性评审被否决:时钟跑
 - 存量 staging、prod:运维删掉旧库,按新清单重建空库。
 - 2026-11-11 核对:本机没有 K8s 集群(kubectl 没有上下文),没有要清的 K8s 环境;本机 docker 调试栈与 `start_game.ps1` 的库按 AGENTS §6.2 每轮压测前清空。
 - 不要为了绕过上面那道闸手工建存档库。A17c 之后没清的旧号落点还指着 zone 编号时,go/db 拒绝打开(`storage N is not a player store id`),这些玩家存不了盘、认领失败,只能清库重建。
+
+**2026-12-08 按王者量级核 K=64(负责人问「64 个库够么,用户量按王者荣耀算」)**
+
+结论:够,而且不该再加大。K 不是容量单位:读写量和存量靠在集群里加 TiKV、tidb-server,一套集群不够再加集群。K 只决定三件事:
+
+- 每个库自带的单点(写者闸门、`route_meta`)摊到多少负载;
+- 一个地域最多能摊到几套集群;
+- 整库搬迁一次要搬多少。
+
+前两件在王者量级下都有余量。第三件随量级变紧,但它靠搬迁的时机和参数管,加 K 换不来更便宜的解。
+
+输入(都是推算 [I],未实测):
+
+- 王者量级取[容量模型](./capacity-model-hok-scale.md)的 S3(同时在线 1000 万、DAU 1 亿、角色 10 亿)和它 §7 的上沿(同时在线 2000 万)。
+- 存盘事务数按本文 §4.4:2000 万在线时,定时存盘约 17 万笔/s(一半玩家一分钟内有变化),全都有变化是 33 万笔/s。立即存盘(资产、关键进度,每人每秒至多一笔)没有实测,上沿取 35 万笔/s。S3 减半。
+- 整份存档入库 11~33 KB。
+
+| 项 | 公式 | 2000 万在线(S3 减半) | 上限与余量 |
+|---|---|---|---|
+| 每库存盘事务 | 存盘事务数 ÷ 64 | 2.7k~5.5k 笔/s(1.3k~2.7k) | 库内的行按 player_id 打散,分在上千个 Region 上,不是单点 |
+| 每个闸门 Region | ÷ 64 ÷ 16(`WriterSlotPartitions`) | 170~340 笔/s | 单 Region 写预算假设 1k~3k 笔/s([容量模型](./capacity-model-hok-scale.md) §4.1),余量 3~18 倍。全地域 1,024 个闸门 Region,合计上限 102 万~307 万笔/s。不够时调的是 `WriterSlotPartitions`(16 → 64,上限是每个写者的 64 个槽,再 ×4),不是 K;上线后要改得停写重建这张几千行的小表 |
+| `route_meta` | 每库一行,每笔写事务点读两次 | 每行 5.3k~11k 次读/s | 只读不加锁;S2 档起设缓存表(§8.1 第 2 条),读落在 tidb-server 内存里。K = 1 时这一行要扛 34 万~70 万次/s,这正是要分库的原因之一 |
+| 发件箱转发 | 每库 16 片(`AuditOutboxShards`),按 (库, 片) 分给本地域的 go/db | 全地域 1,024 个转发单位 | 并行度跟着 K 走,够分 |
+| 每库数据 | 10 亿 × 11~33 KB ÷ 64 | 约 1,560 万个角色,172~516 GB(三副本 0.5~1.5 TB) | 存量本身不受 K 限制。它决定的是搬一个库要搬多少,见下面「搬迁粒度」 |
+| 一个地域最多摊到的集群 | = K | 64 套 | 一个库只能放在一套集群里。要用到第 65 套,得是单套集群连全地域的 1/64 都扛不住(每秒 2.7k~5.5k 笔存盘、几百 GB)。三台 TiKV 的最小生产集群就超过这个量 [I],所以这一项不会先到 |
+| 冻结一个库 | 在线人数 ÷ K | 31 万人 | 冻结时长 = 等复制追平的几秒 + 窗口里那次全量比对,比对耗时和库的大小成正比([搬库手册](../ops/db-move-runbook.md)第 5 步) |
+| 目录(`Directory.LogicalShards` = 64) | 建角峰值 1 万~5 万/s ÷ 64 | 每片 156~781 笔/s,每个闸门 Region 10~49 笔/s。进场读路由约 1.1 万/s,每片 174 次 | 余量大。目录的片号由 player_id 哈希算出,永远不能改;存档库的 K 不同,见下面「退路」 |
+
+**为什么不加大 K。** 加 K 换来的只有一样:每个库变小,搬一个库更快、冻结更短。代价都随 K 线性涨:
+
+1. **连接**:
+   - 每个 go/db、data_service 实例最坏开全部 K 个存档库的池,每池至少 2 条(事务之外留一条给同库的短读,`Get-PlayerStorePoolLimit`)。
+   - go/db 一区一个进程,王者量级 Z = 200~445 个区([容量模型](./capacity-model-hok-scale.md) §7.2)。
+   - 光 go/db 这一项:K = 64 是 2.6 万~5.7 万条,按每台 2000 条、不均衡系数 1.5 要 21~44 台 tidb-server;K = 256 是 10 万~23 万条,要 78~172 台。
+   - 每个 (go/db, 库) 的流量只有 存盘事务数 ÷ (Z × K) = 6~27 笔/s,一条连接都用不满。K 再大只是把连接摊得更薄。
+2. **迁移**:每条 DDL 要在每个库各发一遍,TiDB 的每条 DDL 都要等新的 schema 版本在全部 tidb-server 上生效。K = 64 时一次迁移的 DDL 部分是分钟级,K = 1000 是十几分钟到小时级 [I]。
+3. **写资格与指标**:每个 go/db 在每个库各注册一份写资格、各占 64 个槽行。按库打标签的指标(`writer_frozen_seconds{logical_db}` 等)序列数是 实例数 × K。
+
+**搬迁粒度用别的办法管,不靠加 K。**
+
+- 加容量先在集群里加 TiKV、tidb-server,在线完成,不冻结任何库。整库搬迁只在拆新集群或隔离时用,次数少。
+- 搬迁放在低谷做:冻结一个库,影响的是那时在线人数的 1/64。
+- 先跑 `verify` 看比对耗时,按它给 `-compare-budget`。这个库停不了那么久,就用 `-skip-final-compare`:窗口回到秒级,翻转之后靠 `audit` 兜底([搬库手册](../ops/db-move-runbook.md) §4 第 5 步)。
+- 王者量级一个库 172~516 GB,窗口里那次比对要多久,取决于逐行摘要能不能下推到 TiKV 并行算,待 V5 实测。实测之后把数字补在这里。
+
+**退路(不是计划)。** K 是新号取模的分母,不是老号的寻址公式:落点写进目录之后只认目录(本节决定 3;`go/login/internal/config/config.go` 的 `StorageIDForNewPlayer`)。全仓只有 login 建角时按 `player_id % K` 算(2026-12-08 grep `RegionStorageIDForPlayer` 核过)。所以存档库的 K 只能加、不能减:
+
+- 加 K 只改新号落到哪,老号原地不动,一行数据都不搬。要改的是部署:`Resolve-PlayerStoreShards` 钉死的 64、库名清单与写资格、连接总账、建库与迁移。
+- 减 K 会让后面那些库里的老号掉出库名清单(`config.go` 的注释)。
+- 目录不一样:片号是按 player_id 哈希算出来的寻址,改了就找不到老号,永远不能改。
+
+王者量级用不到这条退路。写在这里,是为了以后有人觉得 64 不够时知道:加存档库不等于重新分片。
+
+**同日复核出的问题与后续想法(2026-12-08,负责人问「还有好想法吗」)**
+
+1. **已修:发件箱片号和落库相关。**
+   - 问题:存档库按 `player_id % 64` 落库,发件箱片号原来是 `player_id % 16`。16 整除 64,一个库里全部玩家落在同一片:每库只用 1 片,全地域只有 64 个转发单位,不是设计写的 1024 个。
+   - 后果:王者量级每库每秒 2.7k~5.5k 笔存盘带的审计写入,全挤在每种 kind 一条追加尾巴上,超过单 Region 的写预算假设。
+   - 修法:改成 `Mix64(player_id) % 16`,详见[审计发件箱](./player-audit-outbox.md) §3「片号为什么先打散」。
+   - 同类检查(2026-12-08 查了全仓按 player_id 取模的地方):
+     - 目录片号就是路由行分片号,这是故意对齐(一个库里的行分片连续、可预切),不是缺陷;
+     - 收件箱的片号早就先过 `Mix64`;
+     - 资产通道、回收重投、好友清理等按 `player_id % 64` 分工的表,都在单个业务库里,库本身不按 player_id 分,不相关;
+     - C++ 定时存盘按 `playerId % 600` 分槽(60 秒 × 每秒 10 槽,`redis.cpp`)。600 和 64 有公因子 8,单个 scene 每个 0.1 秒的槽只碰到 1/8 的存档库。但一秒里连续 10 个槽覆盖全部 8 个余数,按秒看每个库的量差不到 ±25%;各 scene 的槽相位又互不相关,叠加起来更平。不改。
+   - 规则:同一个 id 上叠两级分片时,第二级不能直接对 id 取模,要先打散或换一个与第一级无关的哈希。
+2. **最大的未知数是立即存盘的量。**
+   - 货币、物品一变就约 1 秒内存(§4.5),刷怪掉落的玩家可能每秒都存一笔。上面的表按每秒 17 万~35 万笔算。
+   - 假如三成在线玩家在刷怪、每 5 秒一笔,2000 万在线就是每秒 120 万笔。每个闸门 Region 约 1,170 笔/s,到了预算假设的下沿。
+   - 到那一步按这个顺序调,都不动 K:
+     1. 按价值分级节流:普通掉落和小额货币合并成几秒一笔,交易、充值、稀有物品仍约 1 秒。这会改 11-12「一变就约 1 秒内提交」的口径,要负责人定。
+     2. 把 `WriterSlotPartitions` 调到 64。
+   - V5 先量「每名在线玩家每秒几笔立即存盘」。
+3. **搬库的校验别压着在线存盘。**
+   - 王者量级一个库几百 GB,`verify` 的全表扫描和同集群其他库的在线存盘抢同一批 TiKV。
+   - 标准做法:
+     - 用 TiDB 资源组(7.1 起 GA)给 `verify` 限速、降低优先级;
+     - 冻结窗口里那次比对反过来,要尽快做完。
+   - 工具现在不设资源组(`tools/dbmove/checksum.go` 的会话只设时区和快照),等目标 TiDB 版本和资源组配额定了再加。
+   - V5 顺带用 `EXPLAIN` 核逐行摘要的聚合下推到了 TiKV(计划里是 `cop[tikv]` 的聚合)。没下推的话,比对全压在一台 tidb-server 上,窗口会长得多。
+4. **两件要负责人拍板的大改。** 落点记在目录里,所以两件都能上线后再做,现在不做:
+   - **冷玩家归档。**
+     - 10 亿个角色里日活 1 亿,存档库里大部分是很久没上线的号。
+     - 把长期不上线的号挪到冷存储,上线时再搬回来,每个库能小几倍,搬库、备份、恢复都跟着快。
+     - 它就是按玩家搬库,和 10-31「不做按玩家搬库」冲突,要负责人重开。
+   - **go/db 按存档库分工。**
+     - 现在 go/db 一区一个,每个都连全部 64 个库。王者量级 200~445 个 go/db × 64 库 × 2 条 = 2.6 万~5.7 万条连接,每个库上几百个写者。
+     - 改成「存盘找负责这个库的 go/db」,连接能降到千条级,每个库只剩几个写者。
+     - 要改 scene 找 go/db 的发现(C++)。A17c 当时判断「没有收益」;这里是王者量级下的新数字。
+5. **上线前定死的参数没有一张总表。**
+   - 存档库数、目录片数、路由行分片、收件箱和发件箱的片数与打散函数、发号打散常量、地域码等,散在一百多个文件里。
+   - 建议上线前整理一张「上线后改不了的参数」清单:值、为什么定死、哪道闸或哪个单测守着、真要改得做什么。
 
 ## 8. 水平扩展全景
 
@@ -860,7 +971,7 @@ SLG 补充:
 
 ## 14. Java 版(AGENTS §12)
 
-- Java 版的存档与写权代次在 MySQL:`PlayerStore` 的 `claimOwnership`、`handOffOwnership` 在一个 SQL 事务里完成认领与移交(`D:\luyuan\xuanming-server-mmo\game-player-store\src\main\java\com\game\player\store\PlayerStore.java` [C]),与本方案 §3.2、§3.3 的形状一致;存盘是进程内有界队列加重试的异步执行([D] [玩家态 Redis 集群化](./redis-player-store-cluster.md) §15)。
+- Java 版的存档与写权代次在 MySQL:`PlayerStore` 的 `claimOwnership`、`handOffOwnership` 在一个 SQL 事务里完成认领与移交(`D:\luyuan\xuanming-server-mmo\game-player-store\src\main\java\com\game\player\store\PlayerStore.java` [C]〔2026-12-08 更正:`D:\luyuan\xuanming-server-mmo` 指 Java 仓 `luyuan-java/xuanming-server-mmo`(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕),与本方案 §3.2、§3.3 的形状一致;存盘是进程内有界队列加重试的异步执行([D] [玩家态 Redis 集群化](./redis-player-store-cluster.md) §15)。
 - 两版共享的客户端契约里,本方案会动到的是 ID 位宽与精度(§6),届时两版同批改。
 - 本文只改文档,Java 版无对应改动(对应 Java 版本 0.1.0-SNAPSHOT);各批落码时逐项核对 Java 是否已有等价实现,结论为不适用或已有等价时只写回本仓文档。
 
@@ -999,7 +1110,7 @@ SLG 补充:
 
 #### 3. 当前已登记的 18 个 `biz_tag` 清单（`go/data_service/etc/data_service.yaml`）[C]
 
-*(注：§6.4 写于早期记录为 17 个，截至 2026-12-01 配置清单实际已增至 18 个，新增 `gm_recall_op`。)*
+*(注：§6.4 原记 17 个，漏了 `gm_recall_op`；2026-12-07 已订正为 18 个。)*
 
 | 分类 | `biz_tag` | 用途 |
 |---|---|---|

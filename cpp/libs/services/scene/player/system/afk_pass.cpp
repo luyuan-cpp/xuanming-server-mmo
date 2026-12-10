@@ -333,7 +333,8 @@ void AfkPassSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, AfkPassIn
 	info.set_expires_at(expiresAt);
 	info.set_server_now(nowUnixSec);
 	info.set_unlocked_loadout_slots(afk_pass::UnlockedLoadoutSlots(active));
-	info.set_stage2_tradable_enabled(active);
+	// 2026-12-07 官方 95:5 收口：轻享卡专注纯便利（托管/+2方案席/摆摊/试穿），不再作为搬砖可交易门票。
+	info.set_stage2_tradable_enabled(false);
 	info.set_market_listing_limit(afk_pass::MarketListingLimit(active));
 	info.set_stall_duration_hours(afk_pass::StallDurationHours(active));
 	info.set_weekly_free_trial_quota(afk_pass::WeeklyFreeTrialQuota(active));

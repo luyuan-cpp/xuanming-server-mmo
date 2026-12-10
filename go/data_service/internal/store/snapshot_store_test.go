@@ -124,7 +124,7 @@ func TestSnapshotGuidInPlaceRetryBudget(t *testing.T) {
 	}
 }
 
-// TestLockErrorClassifiersShareOneSource:1213 / 1205 在本包只有一个权威定义(id_segment_store.go 的常量),
+// TestLockErrorClassifiersShareOneSource:1213 / 1205 在本包只有一个权威定义(mysql_errors.go 的常量),
 // 两个分类器各自的口径也钉在这里 —— isRetryableMySQL 认 1213 + 1205,isDeadlockMySQL 只认 1213。
 func TestLockErrorClassifiersShareOneSource(t *testing.T) {
 	if mysqlErrDeadlock != 1213 || mysqlErrLockWaitTimeout != 1205 {

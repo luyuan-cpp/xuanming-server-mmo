@@ -12,7 +12,7 @@ import (
 
 // ErrTeamCrossZone：禁止跨区组队时，开战名单解析到最终区之后仍不同区。只出现在 launch 诞生时的那一次判定（requireTeamLaunchHomesTx）。
 // 包着 ErrTeamRoute，既有 errors.Is 判断不变；team 据它回 kTeamCrossZoneDenied，而不是内部错误。
-var ErrTeamCrossZone = fmt.Errorf("%w: 开战名单不同区", ErrTeamRoute)
+var ErrTeamCrossZone = fmt.Errorf("%w: launch roster spans different zones", ErrTeamRoute)
 
 // TeamUnitHomeZone 返回完整unit的共同home：全员原始区相同给原始区；原始区不同、合服后解析到同一个最终区给最终区；
 // 解析后仍不同的混合unit为0；缺原home是损坏。

@@ -121,7 +121,7 @@ func TestEquipForgeTopupShortfallsAcceptOnlyAFullTopup(t *testing.T) {
 	noGold := equipForgeTestClone(granted)
 	equipForgeTestSetGold(noGold, 500)
 	if problems := equipForgeTopupShortfalls(before.inventory, noGold.inventory, topup); len(problems) != 1 ||
-		!strings.Contains(problems[0], "银两") {
+		!strings.Contains(problems[0], "gold should have gained") {
 		t.Fatalf("missing gold not reported exactly: %v", problems)
 	}
 

@@ -32,6 +32,7 @@ const (
 	// 按 battle_id 分;个人结算按玩家分,首投与等待两页共用一个键,同一玩家的首投和之后的 Lookup 归同一个副本。
 	workOutcomeResult     = "outcome-result"     // 整局结果发 Kafka:片号 = battle_id % WorkShards
 	workOutcomeSettlement = "outcome-settlement" // 个人结算入 Inbox / 等 APPLIED:片号 = player_id % WorkShards
+	workCompletionPayload = "completion-payload" // 已发布终局原件的保留期清空:片号 = battle_id % WorkShards
 )
 
 // BindWorkOwner 接入按片分工的归属判定。启动时写一次,在 Store 交给任何后台循环之前;之后只读。

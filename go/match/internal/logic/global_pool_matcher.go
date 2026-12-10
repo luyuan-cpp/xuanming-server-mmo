@@ -147,7 +147,7 @@ func (m *poolMatcher) formSegment(ctx context.Context, segment poolowner.Segment
 		return nil, 0
 	}
 	var launches []*teampb.TeamLaunchRecord
-	if pool.Mode == pb.MatchMode_MATCH_MODE_PVE_TEAM || pool.Mode == pb.MatchMode_MATCH_MODE_PVP_TEAM {
+	if pool.Mode == pb.MatchMode_MATCH_MODE_PVE_TEAM || pool.Mode == pb.MatchMode_MATCH_MODE_PVP_TEAM || pool.Mode == pb.MatchMode_MATCH_MODE_SKILL_CLONE {
 		if launches, err = s.Authority.SliceTeamLaunches(ctx, slice, poolTeamLaunchLimit); err != nil {
 			logx.Errorf("[match.pool] Failed to read pool team launches segment=%s: %v", segment.Key(), err)
 			return nil, 0
@@ -404,7 +404,7 @@ func claimGroup(ctx context.Context, s *svc.ServiceContext, claim poolClaim, nod
 		}
 	}
 	switch claim.pool.Mode {
-	case pb.MatchMode_MATCH_MODE_PVE_TEAM, pb.MatchMode_MATCH_MODE_PVP_TEAM:
+	case pb.MatchMode_MATCH_MODE_PVE_TEAM, pb.MatchMode_MATCH_MODE_PVP_TEAM, pb.MatchMode_MATCH_MODE_SKILL_CLONE:
 		// 整队与组队池的单排一起提交：先锁 route 再逐人核对 home，整队整体占用。
 		err = s.Authority.ClaimTeamUnits(ctx, f, tickets, launches)
 	default:
@@ -470,7 +470,7 @@ func poolPolicy(s *svc.ServiceContext, pool catalog.Pool) poolgroup.Policy {
 		Scope:              s.Authority.Schedule(),
 		CrossRegionAfterMs: uint64(s.Config.GlobalMatch.CrossRegionWaitSeconds) * 1000,
 		Rated:              rated,
-		Sides:              pool.Mode == pb.MatchMode_MATCH_MODE_PVP_TEAM,
+		Sides:              pool.Mode == pb.MatchMode_MATCH_MODE_PVP_TEAM || pool.Mode == pb.MatchMode_MATCH_MODE_SKILL_CLONE,
 		PremadeGapStepMs:   s.Config.GlobalMatch.PremadeGapStepMs(),
 		ToleranceCenti: func(anchorWaitMs uint64) float64 {
 			if pool.Mode == pb.MatchMode_MATCH_MODE_PVP_TEAM {
@@ -548,7 +548,7 @@ func unitReady(unit poolUnit, now uint64) bool {
 func checkGlobalTeamUnit(ctx context.Context, s *svc.ServiceContext, unit poolUnit) (bool, error) {
 	port := s.PartyTeam()
 	if port == nil {
-		return false, errors.New("team: 整队复核端口未装配")
+		return false, errors.New("team: whole-team recheck port not wired")
 	}
 	members := make([]uint64, 0, len(unit.tickets))
 	for _, ticket := range unit.tickets {

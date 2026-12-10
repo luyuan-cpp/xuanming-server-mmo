@@ -53,7 +53,7 @@ type Config struct {
 
 func (c Config) Validate() error {
 	if c.Name == "" || c.ListenOn == "" || c.ZoneId == 0 || len(c.Etcd.Hosts) == 0 || c.DSNEnv == "" || c.MaxOpenConns < 2 || c.MaxOpenConns > 128 || len(c.Producers) == 0 || c.Timeout < 1000 || c.Timeout > 4000 {
-		return errors.New("领域进程配置不完整或预算越界")
+		return errors.New("domain process config incomplete or budget out of range")
 	}
 	if _, err := authoritysql.ParseBackend(c.Backend); err != nil {
 		return err
@@ -65,11 +65,11 @@ func (c Config) Secrets() (map[string]string, error) {
 	result := make(map[string]string, len(c.Producers))
 	for caller, env := range c.Producers {
 		if strings.TrimSpace(env) == "" {
-			return nil, errors.New("调用方密钥环境变量未配置")
+			return nil, errors.New("caller secret env var not configured")
 		}
 		secret := os.Getenv(env)
 		if len([]byte(strings.TrimSpace(secret))) < 32 {
-			return nil, errors.New("调用方密钥未注入或不足32字节")
+			return nil, errors.New("caller secret not injected or shorter than 32 bytes")
 		}
 		result[caller] = secret
 	}
@@ -117,7 +117,7 @@ func ServeWithReady(ctx context.Context, c Config, nodeType base.ENodeType, regi
 }
 func serve(ctx context.Context, c Config, nodeType base.ENodeType, register func(*grpc.Server), listening func(nodeUUID string), roots ...*drainproof.Session) (runErr error) {
 	if len(roots) < 1 || len(roots) > 3 || roots[0] == nil {
-		return errors.New("领域服务缺少显式根发行者门禁")
+		return errors.New("domain service missing explicit root issuer gate")
 	}
 	root := roots[0]
 	var relay *drainproof.Session
@@ -181,7 +181,7 @@ func serve(ctx context.Context, c Config, nodeType base.ENodeType, register func
 		var failure error
 		defer func() {
 			if recover() != nil {
-				failure = errors.New("领域RPC启动失败")
+				failure = errors.New("domain RPC startup failed")
 			}
 			done <- failure
 		}()
@@ -213,7 +213,7 @@ func serve(ctx context.Context, c Config, nodeType base.ENodeType, register func
 		case <-timer.C:
 			// Stop也可能等待不响应取消的handler；关闭预算不能被它再次拉长。
 			go current.Stop()
-			runErr = errors.Join(runErr, errors.New("领域RPC排空超过5秒，已请求强制关闭"))
+			runErr = errors.Join(runErr, errors.New("domain RPC drain exceeded 5 seconds, forced stop requested"))
 		}
 		if etcd != nil {
 			runErr = errors.Join(runErr, etcd.Close())
@@ -269,7 +269,7 @@ func serve(ctx context.Context, c Config, nodeType base.ENodeType, register func
 		advertise = host
 	}
 	if advertise == "" || advertise == "0.0.0.0" || advertise == "::" {
-		return errors.New("监听所有网卡时必须配置AdvertiseHost/POD_IP")
+		return errors.New("AdvertiseHost/POD_IP must be configured when listening on all interfaces")
 	}
 	startup, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()

@@ -75,7 +75,7 @@ func runOwners(ctx context.Context, runtime *drainproof.Runtime, stores *proto_s
 			return err
 		}
 		if relayRequested && !sourceWritten {
-			return errors.New("RELAY关闭请求先于SOURCE收敛")
+			return errors.New("RELAY close requested before SOURCE converged")
 		}
 		if !sourceWritten || !relayRequested {
 			continue

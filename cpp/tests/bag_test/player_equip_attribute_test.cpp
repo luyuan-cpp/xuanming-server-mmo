@@ -2279,60 +2279,6 @@ TEST_F(PlayerEquipAttributeTest, ReloadFromTheDatabaseRecordRecomputesTheEquipme
 	EXPECT_EQ(Base(player).mana(), base->mana());
 }
 
-// 旧 ItemEntry 没有完整 instance 时，仍从兼容字段恢复装备，再重算属性并保留气血与法力。
-TEST_F(PlayerEquipAttributeTest, LegacyItemEntryReloadRecomputesTheEquipmentBonus)
-{
-	ASSERT_NO_FATAL_FAILURE(WearCombatSet(player));
-	ASSERT_NO_FATAL_FAILURE(TakeOff(player, kGuidClothes));
-	ItemComp clothes = MakeVitalityClothes(kGuidClothes);
-	AddAffix(clothes, kAttrAllPrimary, kBlue, 2, 2);
-	ASSERT_NO_FATAL_FAILURE(Wear(player, clothes));
-	ASSERT_EQ(Derived(player).max_health(), Base(player).health());
-	ASSERT_GT(Derived(player).max_health(), NoGearBaseline().maxHealth);
-
-	CompletePersistedComps(player);
-	PlayerAllData saved;
-	ASSERT_TRUE(PlayerAllDataMessageFieldsMarshal(player, saved));
-	auto *savedBag = saved.mutable_player_database_data()->mutable_bag_component();
-	ASSERT_EQ(4, savedBag->items_size());
-	for (auto &entry : *savedBag->mutable_items())
-	{
-		ASSERT_TRUE(entry.has_instance());
-		ASSERT_TRUE(entry.has_equip());
-		entry.clear_instance();
-	}
-	PlayerAllData parsed;
-	ASSERT_TRUE(parsed.ParseFromString(saved.SerializeAsString()));
-	ASSERT_TRUE(parsed.player_database_data().has_bag_component());
-	for (const auto &entry : parsed.player_database_data().bag_component().items())
-	{
-		ASSERT_FALSE(entry.has_instance());
-		ASSERT_TRUE(entry.has_equip());
-	}
-
-	const auto restored = tlsEcs.actorRegistry.create();
-	players.push_back(restored);
-	tlsEcs.actorRegistry.emplace<PlayerGuidComp>(restored, kPlayerIdBase + players.size());
-	PlayerAllDataMessageFieldsUnmarshal(restored, parsed);
-
-	const auto *bags = tlsEcs.actorRegistry.try_get<PlayerBagsComp>(restored);
-	ASSERT_NE(nullptr, bags);
-	ASSERT_EQ(4u, bags->bags[kEquipment].OccupiedGridCount());
-	const auto *derived = tlsEcs.actorRegistry.try_get<DerivedAttributesComp>(restored);
-	const auto *base = tlsEcs.actorRegistry.try_get<BaseAttributesComp>(restored);
-	ASSERT_NE(nullptr, derived);
-	ASSERT_NE(nullptr, base);
-
-	ExpectSix(ReadSix(Derived(player)), ReadSix(*derived));
-	CombatValues expectedCombat = kCombatSet;
-	expectedCombat.resistSleep = 0;
-	expectedCombat.resistForget = 0;
-	expectedCombat.resistConfusion = 0;
-	ExpectCombat(expectedCombat, derived->combat());
-	EXPECT_EQ(Base(player).health(), base->health());
-	EXPECT_EQ(Base(player).mana(), base->mana());
-}
-
 // ── 角色池维度判定:属性重算与装备表校验共用的那一份 ─────────────────────
 
 // PlayerAttributeSystem::IsPlayerDimension 对表里每一个维度的回答 = 「它所属的池 owner_type == 0」;

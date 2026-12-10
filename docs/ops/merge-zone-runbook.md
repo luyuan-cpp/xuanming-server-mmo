@@ -185,7 +185,7 @@ pwsh -File tools/scripts/dev_tools.ps1 -Command merge-zone-audit -MergeZoneRoute
 | 审计退出码 1,`the etcd copy disagrees with directory shard 0` | 副本领先于第 0 片、同版本内容不同,或世代不同 | 按下面 `behind version`、`different contents`、`another directory database` 那几行处理 |
 | 工具退出码 2,`append zone_merge_history` 报 1146 / 1142 | 历史表不在(data_service 还没用新版本迁移),或操作员没有它的 INSERT 权限 | 映射没变(同一个事务回滚了)。先用新版本跑 data_service `-migrate`,再重新渲染并执行操作员授权,然后重跑 |
 | 审计退出码 1,`untracked mapping: zone S -> zone T` | 这一行映射在历史里找不到对应的 merge 记录:被人手写过,或是建历史表之前写的 | 先查清这一行的来历。确认要保留就用本工具撤销再合一次,让它有历史;不要往历史表里手补记录 |
-| 工具报 `MMORPG_SQL_OPERATOR_PRINCIPAL`,或连库报「物理会话或boot身份核验失败」 | 操作员身份不对,或 `MMORPG_SQL_BACKEND` 和实际的库不符 | 用这个账号 `SELECT CURRENT_USER()` 的结果;核对档位 |
+| 工具报 `MMORPG_SQL_OPERATOR_PRINCIPAL`,或连库报「authority SQL physical session or boot identity verification failed」 | 操作员身份不对,或 `MMORPG_SQL_BACKEND` 和实际的库不符 | 用这个账号 `SELECT CURRENT_USER()` 的结果;核对档位 |
 | 映射提交了,服务迟迟不生效 | 看刷新指标和日志 | 下面两行 |
 | `DataServiceMergedZoneRefreshFailing` | data_service 确认不了第 0 片上的映射,继续用已有的那一版;读不到第 0 片的副本跟着 etcd 副本走 | 看 data_service 日志 `[MergedZoneCache]` 的原因:第 0 片连不上,或运行账号没有 `zone_merged_into`、`zone_merge_history` 的读权限(开服手册 §1);etcd 读写失败;下面两行的「落后于副本」「内容不同」。旧映射下玩家归属还是原值,最坏是同区判定拒绝,没有错误数据。恢复后等 2 个周期。**正在合服时先别做业务核对** |
 | data_service 拒启或刷新失败,日志 `behind version ... in the etcd copy` | 第 0 片的映射版本(合服历史的行数)比 etcd 副本小:第 0 片回档了、清过路由表,或主从切换丢了已提交的合服 | 有意的回档或清表:**先把 data-service 全部停掉**(缩到 0),删副本键 `kubectl -n <infra> exec etcd-0 -- etcdctl del /mmorpg/merged_zone_copy/<第 0 片库名>`,再起,第一个读得到第 0 片的副本按第 0 片重新发布。不停的话,在跑的副本不会跟着退回去,一直报 `restart this replica`。不是有意的:先别删,这是第 0 片丢了合服。`etcdctl get` 看副本的 `merges`,对照审计找出第 0 片缺的那几次,用本工具补做;补完版本和内容都对上就自己好,对不上再按有意的那种处理 |

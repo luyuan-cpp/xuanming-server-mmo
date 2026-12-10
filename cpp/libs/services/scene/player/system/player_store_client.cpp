@@ -147,7 +147,7 @@ PlayerStoreClient* PlayerStoreClient::ResolveOwner(const std::weak_ptr<Lifetime>
 bool PlayerStoreClient::Seed(Guid playerId, uint32_t storageId, uint64_t ownerEpoch, uint64_t committedSaveSeq, player_store_rows::KindBytes confirmed,
                              player_store_rows::KindBytes carried)
 {
-    if (HasUnsettled(playerId))
+    if (HasSavesAheadOfClaim(playerId))
     {
         return false;
     }
@@ -187,6 +187,18 @@ bool PlayerStoreClient::HasUnsettled(Guid playerId) const
     return it != states.end() && (it->second.inflight.has_value() || it->second.pending.has_value());
 }
 
+bool PlayerStoreClient::MayBeMarkedReleased(Guid playerId) const
+{
+    const auto it = states.find(playerId);
+    if (it == states.end())
+    {
+        return false;
+    }
+    const State &state = it->second;
+    return state.releaseCommitted || (state.inflight.has_value() && state.inflight->request.release()) ||
+           (state.pending.has_value() && state.pending->options.release);
+}
+
 std::vector<Guid> PlayerStoreClient::UnsettledPlayers() const
 {
     std::vector<Guid> players(detachedInFlight.begin(), detachedInFlight.end());
@@ -208,6 +220,33 @@ bool PlayerStoreClient::Forget(Guid playerId)
     }
     states.erase(playerId);
     return true;
+}
+
+bool PlayerStoreClient::ReleaseUnusedClaim(Guid playerId, uint32_t schemaGen)
+{
+    const auto it = states.find(playerId);
+    if (it == states.end() || HasUnsettled(playerId) || it->second.releaseCommitted || !SceneTaskScope::IsDurableAccepting())
+    {
+        return false;
+    }
+    State &state = it->second;
+    SubmitOptions release;
+    release.release = true;
+    release.schemaGen = schemaGen;
+    Callbacks callbacks;
+    callbacks.latest = [playerId](const SaveResult &result)
+    {
+        if (result.status != SaveStatus::kCommitted)
+        {
+            // 没释放成:写权行留在本实例名下,下次登录的认领照常接管;代次被别人越过时它本来就不归本实例了。
+            LOG_WARN << "[player_store] release of player " << playerId << " after an abandoned load was not committed: "
+                     << playerstore::SavePlayerResult_Name(result.result) << " row_owner_epoch=" << result.rowOwnerEpoch;
+        }
+    };
+    // 拿已确认的整行当快照:没有脏行,这一笔只带 release(confirmed 里已含认领带回的未知字段,不再接一次)。
+    const player_store_rows::KindBytes rows = state.confirmed;
+    const uint64_t commitMark = options.commitMark ? options.commitMark() : 0;
+    return Start(playerId, state, rows, release, callbacks, commitMark) == StartResult::kSent;
 }
 
 void PlayerStoreClient::AppendCarried(const State &state, player_store_rows::KindBytes &rows)
@@ -317,11 +356,14 @@ PlayerStoreClient::SubmitResult PlayerStoreClient::Submit(Guid playerId, player_
     // 快照就是调用方此刻的内存,水位要在这时取:之后再发生的改动不在这份快照里。
     const uint64_t commitMark = options.commitMark ? options.commitMark() : 0;
     // pending 非空也算忙:回调里再次 Submit 时,这份快照比 pending 新,不能抢到它前面发出去。
-    if (state.inflight.has_value() || state.pending.has_value())
+    // 认领在途时同样排队,压到认领结束(类注释)。
+    const bool heldForClaim = !state.inflight.has_value() && !state.pending.has_value() && ClaimInFlight(playerId);
+    if (state.inflight.has_value() || state.pending.has_value() || heldForClaim)
     {
         if (!state.pending.has_value())
         {
             state.pending.emplace();
+            state.pendingHeldForClaim = heldForClaim;
         }
         Pending &pending = *state.pending;
         pending.rows = std::move(rows);
@@ -369,10 +411,17 @@ PlayerStoreClient::StartResult PlayerStoreClient::Start(Guid playerId, State &st
     {
         return StartResult::kNothingToWrite;
     }
-    const std::optional<uint64_t> saveSeq = options.nextSeq(playerId);
+    std::optional<uint64_t> saveSeq = options.nextSeq(playerId);
     if (!saveSeq)
     {
         return StartResult::kSeqExhausted;
+    }
+    // 不低于库里已确认的序号 + 1:不大于它的必定是 OLDER_SEQ,恰好相等还会被判 EQUAL、当成提交了而实际没写。
+    // 有实体时发号器已观察过认领带回的序号(InitPlayerFromAllData),这一步不改变结果;没有实体时(ReleaseUnusedClaim)
+    // 进程发号器可能没见过它:别的节点墙钟快,或者那名玩家挂着超界的个人下限。
+    if (*saveSeq <= state.committedSaveSeq)
+    {
+        saveSeq = state.committedSaveSeq + 1;
     }
     InFlight inflight;
     auto &request = inflight.request;
@@ -701,7 +750,7 @@ void PlayerStoreClient::NotifySettled(Guid playerId)
         }
     }
     // 回调里可能又发了一笔存盘:等它的认领接着等。
-    if (HasUnsettled(playerId))
+    if (HasSavesAheadOfClaim(playerId))
     {
         return;
     }
@@ -824,7 +873,7 @@ void PlayerStoreClient::RequestClaim(Guid playerId)
     {
         return;
     }
-    if (HasUnsettled(playerId))
+    if (HasSavesAheadOfClaim(playerId))
     {
         it->second.waitingForSettle = true;
         return;
@@ -850,7 +899,8 @@ void PlayerStoreClient::AttemptClaim(Guid playerId, Claim &claim)
     // 每次发送之前都要求这名玩家没有未落定的存盘,重试也一样(第一次 RequestClaim 等过)。认领带着存盘序号下限:
     // 一笔还在重试的存盘如果已经记了序号,认领把写权行抬到它,那笔的重试就会收到 EQUAL、被当成提交了而实际没写。
     // 调用方今天不会在载入期间发存盘或空行释放,这里不把它押在调用方身上:等落定了由 NotifySettled 重新开始。
-    if (HasUnsettled(playerId))
+    // 为这次认领压着的快照不等:它等的是认领(类注释)。
+    if (HasSavesAheadOfClaim(playerId))
     {
         claim.waitingForSettle = true;
         return;
@@ -863,7 +913,7 @@ void PlayerStoreClient::AttemptClaim(Guid playerId, Claim &claim)
     }
     // 本实例为这名玩家发出去、还没确认提交的存盘:让 go/db 在认领的事务里把写权行的序号抬到不低于它,晚到的就落不了地
     // (头文件类注释)。每次发送都重新取。此刻这名玩家没有未落定的存盘(上面刚核过),这个值盖住了已经有结局的全部请求。
-    // 认领在途期间调用方不再为他发存盘或空行释放;万一发了,回包那里(RunClaimAttempt)会发现并重新认领。
+    // 认领在途期间提交的快照压着不发(Submit);空行释放由调用方先判 HasPendingClaim。万一发了,回包那里(RunClaimAttempt)会发现并重新认领。
     if (const uint64_t saveSeqFloor = UnconfirmedSaveSeq(playerId); saveSeqFloor != 0)
     {
         request->set_save_seq_floor(saveSeqFloor);
@@ -910,6 +960,21 @@ boost::cobalt::task<void> PlayerStoreClient::RunClaimAttempt(std::weak_ptr<Lifet
     owner->ClearUnconfirmedSaveSeqThrough(playerId, response->save_seq());
     if (response->result() != playerstore::LOAD_AND_CLAIM_CLAIMED)
     {
+        // 认领在途时待入场条目被新路由覆盖,带去的旧代次被拒(库里已越过它,或者同代次归了别人):路由已经给了更新的代次,
+        // 立刻用它再认领一次,预算照旧(规格 §9 第 9 条第二款)。每次都要求代次严格变大,不会空转。
+        std::optional<playerstore::LoadAndClaimRequest> current;
+        if (response->result() == playerstore::LOAD_AND_CLAIM_STALE_OWNER || response->result() == playerstore::LOAD_AND_CLAIM_NOT_HOLDER)
+        {
+            current = owner->options.claimRequest(playerId);
+        }
+        if (current && current->owner_epoch() > request.owner_epoch())
+        {
+            LOG_INFO << "[player_store] claim of player " << playerId << " at owner_epoch " << request.owner_epoch() << " was refused ("
+                     << playerstore::LoadAndClaimResult_Name(response->result()) << ", row owner_epoch " << response->owner_epoch()
+                     << ") while the route moved to owner_epoch " << current->owner_epoch() << "; claiming again with the newer epoch";
+            owner->AttemptClaim(playerId, it->second);
+            co_return;
+        }
         owner->FinishClaim(playerId, &*response);
         co_return;
     }
@@ -1018,7 +1083,46 @@ void PlayerStoreClient::ScheduleClaimRetry(Guid playerId, Claim &claim)
 void PlayerStoreClient::FinishClaim(Guid playerId, const playerstore::LoadAndClaimResponse *response)
 {
     claims.erase(playerId);
+    const bool refused = response != nullptr && response->result() != playerstore::LOAD_AND_CLAIM_CLAIMED;
     options.onClaimed(playerId, response);
+    // 放在回调之后:复用实体的入场在回调里完成(采纳代次、取消退出),那时再提交的快照并进压着的这份,一起按新状态发。
+    ReleaseHeldForClaim(playerId, refused);
+}
+
+bool PlayerStoreClient::ClaimInFlight(Guid playerId) const
+{
+    const auto it = claims.find(playerId);
+    return it != claims.end() && !it->second.waitingForSettle;
+}
+
+bool PlayerStoreClient::HasSavesAheadOfClaim(Guid playerId) const
+{
+    if (detachedInFlight.count(playerId) != 0)
+    {
+        return true;
+    }
+    const auto it = states.find(playerId);
+    return it != states.end() && (it->second.inflight.has_value() || (it->second.pending.has_value() && !it->second.pendingHeldForClaim));
+}
+
+void PlayerStoreClient::ReleaseHeldForClaim(Guid playerId, bool claimRefused)
+{
+    const auto it = states.find(playerId);
+    // 回调里又发起了认领(复用时路由把代次推高了):接着压到那一次结束。
+    if (it == states.end() || !it->second.pendingHeldForClaim || ClaimInFlight(playerId))
+    {
+        return;
+    }
+    it->second.pendingHeldForClaim = false;
+    if (claimRefused && it->second.pending.has_value())
+    {
+        Pending dropped = std::move(*it->second.pending);
+        it->second.pending.reset();
+        SaveResult outcome;
+        outcome.superseded = true;
+        Fire(dropped.callbacks, outcome);
+    }
+    Advance(playerId);
 }
 
 bool ValidatePlayerStoreStartup(std::string &error)

@@ -135,7 +135,7 @@ func (r *Repo) Reschedule(ctx context.Context, op assetop.Op, next uint64, res a
 func (r *Repo) Finalize(ctx context.Context, op assetop.Op, status assetop.Status, res assetop.Result, now uint64) (bool, error) {
 	// 此处也复核SQL证据，不能由旧Redis-only回包绕过共享Loop的强制门禁。
 	if !res.SQLCommitted {
-		return false, errors.New("邮件资产终结缺少SQL提交证据")
+		return false, errors.New("mail asset finalize is missing the SQL commit proof")
 	}
 	final := uint32(0)
 	claim := uint32(0)

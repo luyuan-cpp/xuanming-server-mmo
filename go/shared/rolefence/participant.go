@@ -43,7 +43,7 @@ type PurgeFunc func(ctx context.Context, tx *sql.Tx, player uint64) error
 func NoPurge(context.Context, *sql.Tx, uint64) error { return nil }
 
 // errPurgeNotRemoved:副本在锁内看到的不是墓碑。墓碑之后不会再有版本更大的非墓碑状态,所以这是数据错乱,不清。
-var errPurgeNotRemoved = errors.New("角色护栏副本不是墓碑,不清数据")
+var errPurgeNotRemoved = errors.New("role fence replica is not a tombstone, data not purged")
 
 // commitHookTimeout 是提交后动作的总预算。它们在事务之外跑,与协调者的调用截止脱钩(协调者等不及就重放清理,
 // 重放时没有可删的行、也就不再登记动作),所以给一份独立的短预算。
@@ -113,7 +113,7 @@ func ValidateCoordinatorSecret(secret string) error {
 // pending 与 purge 都必须给:没有挂起全集的用 NoPending,没有要清的数据的用 NoPurge,不给算装配失败。
 func NewParticipantServer(db *sql.DB, pending PendingFunc, purge PurgeFunc, secret string) (*ParticipantServer, error) {
 	if db == nil || pending == nil || purge == nil {
-		return nil, errors.New("角色护栏参与者缺连接、挂起判定或删角清理")
+		return nil, errors.New("role fence participant missing db, pending check, or removed-role purge")
 	}
 	auth, err := serviceauth.New(map[string]string{CoordinatorCaller: secret})
 	if err != nil {
@@ -125,7 +125,7 @@ func NewParticipantServer(db *sql.DB, pending PendingFunc, purge PurgeFunc, secr
 func (s *ParticipantServer) admit(ctx context.Context, method string, in proto.Message) error {
 	caller, err := s.auth.Verify(ctx, method, in)
 	if err != nil || caller != CoordinatorCaller {
-		return status.Error(codes.PermissionDenied, "角色护栏调用证明无效")
+		return status.Error(codes.PermissionDenied, "invalid caller proof for the role fence")
 	}
 	return nil
 }
@@ -141,7 +141,7 @@ func (s *ParticipantServer) PrepareRoleFreeze(ctx context.Context, in *rfpb.Prep
 	state := in.GetState()
 	// Prepare 只冻结还没到最终的令牌:最终冻结是目录在全部通过之后才写的,再问一遍参与者说明协调者错了。
 	if !ValidState(state) || state.FreezeToken == 0 || state.FreezeFinal {
-		return nil, status.Error(codes.InvalidArgument, "角色护栏状态非法")
+		return nil, status.Error(codes.InvalidArgument, "role fence state invalid")
 	}
 	out, err := s.prepare(ctx, state, in.GetDryRun())
 	if err != nil {
@@ -197,7 +197,7 @@ func (s *ParticipantServer) ApplyRoleFence(ctx context.Context, in *rfpb.ApplyRo
 		return nil, err
 	}
 	if !ValidState(in.GetState()) {
-		return nil, status.Error(codes.InvalidArgument, "角色护栏状态非法")
+		return nil, status.Error(codes.InvalidArgument, "role fence state invalid")
 	}
 	if _, err := Apply(ctx, s.db, in.GetState()); err != nil {
 		logx.Errorf("[role-fence] apply failed: player=%d version=%d err=%v", in.GetState().PlayerId, in.GetState().Version, err)
@@ -214,7 +214,7 @@ func (s *ParticipantServer) PurgeRemovedRole(ctx context.Context, in *rfpb.Purge
 	}
 	state := in.GetState()
 	if !ValidState(state) || state.Account != "" || state.FreezeToken != 0 {
-		return nil, status.Error(codes.InvalidArgument, "只清已删除的角色")
+		return nil, status.Error(codes.InvalidArgument, "only removed roles can be purged")
 	}
 	if err := s.purgeRemoved(ctx, state); err != nil {
 		logx.Errorf("[role-fence] purge failed: player=%d version=%d err=%v", state.PlayerId, state.Version, err)

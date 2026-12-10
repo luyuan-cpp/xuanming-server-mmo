@@ -88,6 +88,8 @@ type Service struct {
 	starter   BattleStarter
 	// syncDigest 名册提交后 bump 落地摘要(syncdigest.go);nil 时 bump 是无操作。
 	syncDigest *playersync.Bumper
+	// voice 组队实时语音多端签发与 LiveKit 退队撤权协调器(voice.go);默认关闭时为 nil 或 disabled。
+	voice *teamVoiceManager
 
 	// queueStateBreakerUntil 视图装饰读票的熔断截止时刻(UnixNano;0 = 未熔断),见 decorateQueueState。
 	// Service 其余部分无可变状态;这一项是原子读写。
@@ -110,6 +112,7 @@ func NewService(svcCtx *svc.ServiceContext, homeZones HomeZoneLookup, starter Ba
 		starter:    starter,
 		syncDigest: svcCtx.SyncDigest,
 		ids:        svcCtx.BattleIDGen,
+		voice:      newTeamVoiceManager(svcCtx.Config.Team.Voice),
 	}
 }
 
@@ -603,14 +606,14 @@ func (s *Service) homeZoneOf(ctx context.Context, playerId uint64) (uint32, uint
 
 func (s *Service) newTeamId() (uint64, error) {
 	if s.ids == nil {
-		return 0, errors.New("team: team_id 发号器未配置")
+		return 0, errors.New("team: team_id allocator not configured")
 	}
 	id, err := s.ids.Generate()
 	if err != nil {
 		return 0, err
 	}
 	if id == 0 {
-		return 0, errors.New("team: 发号器返回 0")
+		return 0, errors.New("team: team_id allocator returned 0")
 	}
 	return id, nil
 }

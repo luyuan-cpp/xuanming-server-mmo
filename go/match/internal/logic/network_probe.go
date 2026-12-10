@@ -27,10 +27,10 @@ func GetNetworkProbePlan(ctx context.Context, s *svc.ServiceContext) (*pb.GetNet
 	d, ok := ctxkeys.GetSessionDetails(ctx)
 	binding := authority.SessionBinding(ctx, d)
 	if !ok || binding == "" {
-		return nil, errors.New("地域探测需要当前已登录会话")
+		return nil, errors.New("region probe requires a currently logged-in session")
 	}
 	if stale, e := playerSessionStaleFor(ctx, s, d.PlayerId); e != nil || stale {
-		return nil, errors.New("会话已经失效")
+		return nil, errors.New("player session is stale")
 	}
 	// 会话轨道随计划一起落库(发布轨道设计 §2.6):回执提交沿用计划里的值,成局时据此判这局放哪条轨道的 battle。
 	track, e := sessionReleaseTrack(ctx)
@@ -122,10 +122,10 @@ func CommitNetworkProbe(ctx context.Context, s *svc.ServiceContext, in *pb.Commi
 	d, ok := ctxkeys.GetSessionDetails(ctx)
 	binding := authority.SessionBinding(ctx, d)
 	if !ok || binding == "" || in.PlanId == "" || len(in.Receipts) == 0 || len(in.Receipts) > authority.MaxProbeRegions {
-		return nil, errors.New("地域回执参数无效")
+		return nil, errors.New("invalid region receipt parameters")
 	}
 	if stale, e := playerSessionStaleFor(ctx, s, d.PlayerId); e != nil || stale {
-		return nil, errors.New("会话已经失效")
+		return nil, errors.New("player session is stale")
 	}
 	n, e := s.Authority.Now(ctx)
 	if e != nil {
@@ -141,7 +141,7 @@ func CommitNetworkProbe(ctx context.Context, s *svc.ServiceContext, in *pb.Commi
 		}
 		g := r.GetGrant()
 		if g == nil || g.PlanId != in.PlanId || g.PlayerId != d.PlayerId || g.SessionBinding != binding || g.PhysicalRegion == 0 || seen[g.PhysicalRegion] || r.SampleCount != 3 || r.RttMs == 0 || r.MeasuredAtMs > n || r.ExpiresAtMs <= n || r.ExpiresAtMs > g.ExpiresAtMs {
-			return nil, errors.New("地域回执身份或时效不符")
+			return nil, errors.New("region receipt identity or validity window mismatch")
 		}
 		seen[g.PhysicalRegion] = true
 		metrics.ObserveProbeRTT(r.RttMs)

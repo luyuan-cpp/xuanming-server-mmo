@@ -91,6 +91,10 @@ message BattleStateS2C {
   uint32 team_b_protected_skill_id = 45;               // 战前禁选 V2：B 队（team_index=1）最终生效的护招技能 ID（0=未选；观战/重连/回放全可见）
   repeated uint32 countered_ban_skill_ids = 46;        // 战前禁选 V2：被对方护招「破禁化解」而恢复可用的技能 ID（升序去重，与 banned_skill_ids 互斥）
   bool spectate_chat_enabled = 47;                     // 局外人观战交流开关（开局冻结；false 仍可正常观战，仅禁止观战期间交流）
+  SkillCloneRuleKind skill_clone_rule = 48;            // 技能克隆模式类型（0=非克隆；1镜像百法/2暗弈共池/3万法归一；观战/重连/回放全可见）
+  repeated uint32 cloned_skill_ids = 49;               // 技能克隆亮牌后最终全员共享核心克隆技能（升序去重，不含保底太虚澄心；观战/重连/回放全可见）
+  repeated uint32 team_a_cloned_skill_ids = 50;        // 暗弈共池（子模式2）：A 队暗投胜出的克隆技能（0..2；其他子模式留空）
+  repeated uint32 team_b_cloned_skill_ids = 51;        // 暗弈共池（子模式2）：B 队暗投胜出的克隆技能（0..2；其他子模式留空）
 }
 
 message BattleStartS2C {
@@ -251,6 +255,8 @@ message UpdateBattlePrepRequest {
   repeated uint32 banned_skill_ids = 6; // 本人有序禁招提名列表（0..3，去重，须全部在白名单内）
   bool update_protected_skill = 7;      // 战前禁选 V2：true = 用下方 protected_skill_id 原子替换本人护招提名（0=清空）；false = 保持不变
   uint32 protected_skill_id = 8;        // 战前禁选 V2：本人提名的本局护招技能 ID（0=清空；非 0 须在白名单内且不得与本人最终禁招列表冲突）
+  bool update_cloned_skills = 9;        // 技能克隆：true = 用下方 cloned_skill_ids 原子替换本人克隆提名（允许空列表=清空）；false = 保持不变
+  repeated uint32 cloned_skill_ids = 10;// 技能克隆：本人有序提名列表（长度<=clone_vote_slots_per_player，去重，须全部在候选池内）
 }
 
 message UpdateBattlePrepResponse {

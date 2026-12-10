@@ -1,6 +1,7 @@
 # Node ID 改造 —— 问答全记录与改动细节(2026-09-08)
 
 > 本文是这一轮工作的**完整记录**:用户提出的每一个问题、给出的判断、以及每一处改动落在哪个文件。
+> **2026-12-08 注**:本文的号段表方案(`id_segment` 表、`id_segment_store.go`、`BootstrapTags`、迁移种行、「恢复全局库前核对 max_id」)2026-10-30 已由发号器取代并删除,现状见 [snowflake-id-allocation.md](./snowflake-id-allocation.md) 和[发号器运维手册](../ops/id-issuer-runbook.md)。本文保留为当时的记录,冲突时以它们为准。
 > 配套文档:
 > - [node-id-overhaul-plan-20260908.md](./node-id-overhaul-plan-20260908.md) —— 方案与推导
 > - [node-id-overhaul-changelog-20260908.md](./node-id-overhaul-changelog-20260908.md) —— 逐文件改动表
@@ -258,7 +259,7 @@ snowflake 本身保持 `[time32][node17][step15]`、只认一个 17 位的 worke
 4. **动态 step(Leaf 口径)**:不到 15 分钟用完则下次翻倍,超过 30 分钟减半,钉在 `[MinStep, MaxStep]`（item 默认 [1000, 1,000,000] 初值 20,000;player/guild [10, 1000] 初值 100）。每天重启一次浪费 ≤ 2×step,2^55 在 10 万台每天重启下仍可撑两万年以上。
 5. **不做的**:优雅关服把没用完的尾巴还给数据库(破坏"每段必比上一段大"的不变量);本地 json 缓存改 Redis(另一个协调器,崩了就没了;缓存唯一意义是 etcd 不通还能起,只能靠本机磁盘);Go 侧缓存改为**故障期才写**(etcd 水位写失败时才把本进程高水位落盘)。
 6. **号段客户端不持久化游标**:一段在 `AllocateIdSegment` 提交时就已被数据库判定为用掉,进程崩溃只产生空洞不产生重号。
-7. **`id_segment` 行被重置/从备份恢复是 ID 安全事件**:生产不自动补种(`AllowAutoSeed` 仅 dev),行由迁移显式创建(`BootstrapTags`);运维手册记录"恢复全局库前须先核对 max_id ≥ 消费表最大号"。
+7. **`id_segment` 行被重置/从备份恢复是 ID 安全事件**:生产不自动补种(`AllowAutoSeed` 仅 dev),行由迁移显式创建(`BootstrapTags`);运维手册记录"恢复全局库前须先核对 max_id ≥ 消费表最大号"。〔2026-12-08 更正:作废,见文首注〕
 8. **Kafka 审计主题带代际后缀** `transaction_log_topic_g1` / `player_snapshot_topic_g1`:broker 自动建的 1 分区裸名主题会让 `EnsureTopics` 的分区契约永远失败、消费者永远起不来;infra 必须预建;C++ 生产者通过 `AuditTopicGeneration` 拼同一个名字。
 9. **合服与账号角色列表缺口**(第 8 节末尾)已拍板修复:登录时 `BatchGetPlayerHomeZone` 批量解析、EnterGame 按 home_zone 走既有跨区重定向。
 
@@ -418,7 +419,7 @@ CREATE TABLE id_segment (
 - C++ item guid 号段仍在编译验证中
 
 ### 顺带发现、未处理
-- 协议生成器会往 `D:\luyuan\wuxingqitan\mmorpg-client`(Unity)写生成代码:那边有 32 个文件只差行尾、26 个未提交的 handler 桩,是之前就有的漂移
+- 协议生成器会往 `D:\luyuan\wuxingqitan\mmorpg-client`〔2026-12-08 更正:指客户端仓 `luhailong-cpp/mmorpg-client` 当时的本机检出(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕(Unity)写生成代码:那边有 32 个文件只差行尾、26 个未提交的 handler 桩,是之前就有的漂移
 - `tools/scripts/dev_tools.ps1` 的 k8s 包装器不转发 `-ClusterId`(只影响 cluster≠0)
 - guild / friend / chat 没有 k8s ConfigMap 与清单(既有缺口),将来需要 `ClusterId`、`SnowflakeCacheDir`、`DataServiceRpc`、`IdSegment`
 - data_service 按 zone namespace 部署但库与 go-zero key 是全局的(既有事实;号段表靠 `FOR UPDATE` 串行化所以安全)

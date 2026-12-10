@@ -130,6 +130,8 @@ if owned_count >= consume_count:
 
 把上面的提问回复所有细节全部写到D:\luyuan\wuxingqitan\mmorpg 文档里面
 
+〔2026-12-08 更正：上一行是用户原话，不改；其中 `D:\luyuan\wuxingqitan\mmorpg` 指本仓 `luyuan-cpp/xuanming-server-mmo` 当时的本机检出（AGENTS §9 按 GitHub 地址定位，不写死盘符）〕
+
 ## 8. 归档补充说明与内容索引
 
 - 用户最终确认的主题：提升自己日常写函数、写功能时的严谨性与严密性；不是要求分析知乎文章的论证，也不是只学习 AI 编码或分布式系统故障。

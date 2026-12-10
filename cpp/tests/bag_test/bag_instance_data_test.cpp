@@ -220,14 +220,15 @@ void ExpectUnchanged(const BagState &before, const Bag &bag)
 	EXPECT_TRUE(bag.IsLayerConsistent());
 }
 
+// 存盘记录里按实例身份找条目,回它的实例(ItemEntry 的实例数据只在 instance 里)。
 template <typename Entries>
-const ItemEntry *FindEntry(const Entries &entries, Guid guid)
+const ItemComp *FindSavedInstance(const Entries &entries, Guid guid)
 {
 	for (const auto &entry : entries)
 	{
-		if (entry.item_uuid() == guid)
+		if (entry.instance().item_id() == guid)
 		{
-			return &entry;
+			return &entry.instance();
 		}
 	}
 	return nullptr;
@@ -238,9 +239,9 @@ template <typename Entries>
 void ExpectEntriesCarryInstanceData(const Entries &entries, const ItemComp &twoRows,
 									const ItemComp &zeroRows, const ItemComp &plain)
 {
-	const ItemEntry *rolled = FindEntry(entries, twoRows.item_id());
-	const ItemEntry *emptyRolled = FindEntry(entries, zeroRows.item_id());
-	const ItemEntry *plainEntry = FindEntry(entries, plain.item_id());
+	const ItemComp *rolled = FindSavedInstance(entries, twoRows.item_id());
+	const ItemComp *emptyRolled = FindSavedInstance(entries, zeroRows.item_id());
+	const ItemComp *plainEntry = FindSavedInstance(entries, plain.item_id());
 	ASSERT_NE(nullptr, rolled);
 	ASSERT_NE(nullptr, emptyRolled);
 	ASSERT_NE(nullptr, plainEntry);
@@ -987,29 +988,22 @@ TEST_F(BagInstanceDataTest, FixedAndDynamicSqlSnapshotRoundTripKeepsCompleteInst
 	EXPECT_EQ(dynamicBefore, Capture(dynamic->second));
 }
 
-TEST_F(BagInstanceDataTest, LegacyItemEntryIsUpgradedWithoutChangingInstanceOrLayout)
+// ItemEntry 只认 instance(2026-12-09 删掉 item_uuid / config_id / stack_size / acquire_seq / equip 投影)。
+// 没有 instance 的条目只可能来自写入方 bug:还原时记 ERROR 并丢弃,不占槽、不造出零号实例,存盘也不写回。
+TEST_F(BagInstanceDataTest, ItemEntryWithoutInstanceIsDroppedNotRestored)
 {
 	const auto player = NewPlayer();
-	BagAllData legacy;
-	legacy.add_capacities(20);
-	auto* entry = legacy.add_items();
-	entry->set_item_uuid(kGuidA);
-	entry->set_config_id(kEquipA);
-	entry->set_stack_size(1);
+	BagAllData broken;
+	broken.add_capacities(20);
+	auto* entry = broken.add_items();
 	entry->set_pos(3);
-	entry->set_acquire_seq(41);
-	entry->mutable_equip()->set_enhance_level(7);
-	bag_marshal::Unmarshal(player, legacy);
-	BagAllData upgraded;
-	bag_marshal::Marshal(player, upgraded);
-	ASSERT_EQ(1, upgraded.items_size());
-	const auto& saved = upgraded.items(0);
-	ASSERT_TRUE(saved.has_instance());
-	EXPECT_EQ(kGuidA, saved.instance().item_id());
-	EXPECT_EQ(kEquipA, saved.instance().config_id());
-	EXPECT_EQ(41u, saved.instance().acquire_seq());
-	EXPECT_EQ(7u, saved.instance().equip().enhance_level());
-	EXPECT_EQ(3u, saved.pos());
+	entry->set_bag_type(kInventory);
+	bag_marshal::Unmarshal(player, broken);
+	EXPECT_EQ(0u, tlsEcs.actorRegistry.get<PlayerBagsComp>(player).bags[kInventory].OccupiedGridCount())
+		<< "an entry without instance must not occupy a slot";
+	BagAllData resaved;
+	bag_marshal::Marshal(player, resaved);
+	EXPECT_EQ(0, resaved.items_size()) << "and must not be written back";
 }
 
 // 还原的整份重载:equip 与 acquire_seq 原样保留;位置参数重载仍然可用且等价于"没有 equip"。
@@ -1541,11 +1535,11 @@ TEST_F(BagInstanceDataTest, MarshalRoundTripKeepsEnhanceLevelGemsAndPresence)
 	ASSERT_EQ(5, parsed.items_size());
 
 	// 盘上记录。
-	const ItemEntry *enhancedEntry = FindEntry(parsed.items(), kGuidA);
-	const ItemEntry *gemsEntry = FindEntry(parsed.items(), kGuidB);
-	const ItemEntry *allDefaultEntry = FindEntry(parsed.items(), kGuidC);
-	const ItemEntry *uninitialisedEntry = FindEntry(parsed.items(), kGuidD);
-	const ItemEntry *forgedEntry = FindEntry(parsed.items(), kGuidE);
+	const ItemComp *enhancedEntry = FindSavedInstance(parsed.items(), kGuidA);
+	const ItemComp *gemsEntry = FindSavedInstance(parsed.items(), kGuidB);
+	const ItemComp *allDefaultEntry = FindSavedInstance(parsed.items(), kGuidC);
+	const ItemComp *uninitialisedEntry = FindSavedInstance(parsed.items(), kGuidD);
+	const ItemComp *forgedEntry = FindSavedInstance(parsed.items(), kGuidE);
 	ASSERT_NE(nullptr, enhancedEntry);
 	ASSERT_NE(nullptr, gemsEntry);
 	ASSERT_NE(nullptr, allDefaultEntry);

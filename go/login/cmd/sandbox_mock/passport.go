@@ -183,6 +183,7 @@ func (s *passportAdminStub) handleDeleteUser(w http.ResponseWriter, r *http.Requ
 		Owner string `json:"owner"`
 		Name  string `json:"name"`
 	}
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 	if r.Method != http.MethodPost || json.NewDecoder(r.Body).Decode(&user) != nil {
 		w.WriteHeader(http.StatusBadRequest)
 		return

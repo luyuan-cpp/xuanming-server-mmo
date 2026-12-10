@@ -94,11 +94,11 @@ func locateWorldChannel(svcCtx *svc.ServiceContext, zoneID uint32, sceneID, hint
 	for _, confID := range candidates {
 		active, err := svcCtx.Redis.Sismember(worldChannelsKey(zoneID, confID), member)
 		if err != nil {
-			return 0, worldChannelNotMember, fmt.Errorf("读在役线集合失败(zone=%d conf=%d): %w", zoneID, confID, err)
+			return 0, worldChannelNotMember, fmt.Errorf("read active world channel set (zone=%d conf=%d): %w", zoneID, confID, err)
 		}
 		draining, err := svcCtx.Redis.Sismember(worldDrainingSetKey(zoneID, confID), member)
 		if err != nil {
-			return 0, worldChannelNotMember, fmt.Errorf("读回收中线集合失败(zone=%d conf=%d): %w", zoneID, confID, err)
+			return 0, worldChannelNotMember, fmt.Errorf("read draining world channel set (zone=%d conf=%d): %w", zoneID, confID, err)
 		}
 		if draining {
 			return confID, worldChannelDraining, nil
@@ -147,25 +147,25 @@ func (l *EnterSceneLogic) checkClientChannelPick(in *scene_manager.EnterSceneReq
 	if err != nil {
 		l.Logger.Errorf("[ChannelSwitch] Failed to determine whether target is a channel; rejecting fail-closed: player=%d zone=%d scene=%d scene_conf_id=%d err=%v",
 			in.PlayerId, targetZoneId, in.SceneId, in.SceneConfId, err)
-		return errResp(constants.ErrRedis, fmt.Sprintf("读取分线集合失败，已拒绝切线: %v", err)), false
+		return errResp(constants.ErrRedis, fmt.Sprintf("read world channel set failed, channel switch rejected: %v", err)), false
 	}
 	switch membership {
 	case worldChannelNotMember:
 		return nil, false
 	case worldChannelDraining:
 		return l.rejectChannelPick(in, targetZoneId, constants.ErrChannelUnavailable, rejectReasonChannelClosing,
-			fmt.Sprintf("所选线路正在回收(scene=%d)，请选择其它线路；未修改玩家状态", in.SceneId)), false
+			fmt.Sprintf("selected channel is draining (scene=%d), pick another channel; player state untouched", in.SceneId)), false
 	}
 	if in.SceneConfId != 0 && in.SceneConfId != ownerConfID {
 		return l.rejectChannelPick(in, targetZoneId, constants.ErrChannelUnavailable, rejectReasonChannelConfMismatch,
-			fmt.Sprintf("所选线路(scene=%d)属于地图 %d，与请求的地图 %d 不一致；未修改玩家状态",
+			fmt.Sprintf("selected channel (scene=%d) belongs to map %d, not the requested map %d; player state untouched",
 				in.SceneId, ownerConfID, in.SceneConfId)), false
 	}
 
 	cfg := l.svcCtx.Config.ChannelSwitch
 	if cfg.Disabled {
 		return l.rejectChannelPick(in, targetZoneId, constants.ErrChannelUnavailable, rejectReasonChannelSwitchDisabled,
-			"切线功能已关闭；未修改玩家状态"), false
+			"channel switching is disabled; player state untouched"), false
 	}
 
 	maxPlayers := l.svcCtx.Config.ChannelMaxPlayers()
@@ -173,11 +173,11 @@ func (l *EnterSceneLogic) checkClientChannelPick(in *scene_manager.EnterSceneReq
 	if err != nil {
 		l.Logger.Errorf("[ChannelSwitch] Failed to read target channel player count; rejecting fail-closed: player=%d zone=%d scene=%d err=%v",
 			in.PlayerId, targetZoneId, in.SceneId, err)
-		return errResp(constants.ErrRedis, fmt.Sprintf("读取线路人数失败，已拒绝切线: %v", err)), false
+		return errResp(constants.ErrRedis, fmt.Sprintf("read channel player count failed, channel switch rejected: %v", err)), false
 	}
 	if players >= maxPlayers {
 		return l.rejectChannelPick(in, targetZoneId, constants.ErrChannelFull, rejectReasonChannelFull,
-			fmt.Sprintf("所选线路人数已满(%d/%d)，请选择其它线路；未修改玩家状态", players, maxPlayers)), false
+			fmt.Sprintf("selected channel is full (%d/%d), pick another channel; player state untouched", players, maxPlayers)), false
 	}
 
 	if !isChannelSwitch(currentLoc, in.SceneId) {
@@ -190,11 +190,11 @@ func (l *EnterSceneLogic) checkClientChannelPick(in *scene_manager.EnterSceneReq
 	cooling, err := playerRedisExists(l.svcCtx, channelSwitchCooldownKey(in.PlayerId))
 	if err != nil {
 		l.Logger.Errorf("[ChannelSwitch] Failed to read channel switch cooldown; rejecting fail-closed: player=%d err=%v", in.PlayerId, err)
-		return errResp(constants.ErrRedis, fmt.Sprintf("读取切线冷却失败，已拒绝切线: %v", err)), false
+		return errResp(constants.ErrRedis, fmt.Sprintf("read channel switch cooldown failed, channel switch rejected: %v", err)), false
 	}
 	if cooling {
 		return l.rejectChannelPick(in, targetZoneId, constants.ErrChannelSwitchCooldown, rejectReasonChannelSwitchCooldown,
-			fmt.Sprintf("切线冷却中(间隔 %d 秒)，请稍后再试；未修改玩家状态", cooldownSeconds)), false
+			fmt.Sprintf("channel switch is on cooldown (interval %d seconds), retry later; player state untouched", cooldownSeconds)), false
 	}
 	return nil, true
 }

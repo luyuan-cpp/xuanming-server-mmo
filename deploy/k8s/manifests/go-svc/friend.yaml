@@ -58,7 +58,7 @@ spec:
   # node_id 由 etcd CAS 分配(go/shared/noderegistry),路由服随机挑。
   # 启动期迁移(仅 dev 档 AutoMigrate=true)由 go/schemamigrate 的 GET_LOCK 串行化,两副本同时起不会并发 DDL。
   # ⚠ friend_request 的过期清理 sweep 在**每个副本**里都跑(见 friend.go 的启动横幅 sweep 行):
-  #   它是幂等的分批 DELETE,两个副本同时清只是各删一批,不会写坏数据;默认 Mode=report_only 不删任何行。
+  #   它是幂等的分批 DELETE,两个副本同时清只是各删一批,不会写坏数据;出厂 Mode=delete(取自 go/friend/etc/friend.yaml)。
   # replicas>=2 是「容错不降级」的最低冗余。崩溃切换窗口 = ConfigMap 的 LeaseTTL(路由服 PickRandom 不看连接状态)。
   replicas: 2
   # SQL 写者是 StatefulSet:Pod 序号就是写者名册的槽位,每次启动在同一槽位上换代,名册不随启动次数消耗

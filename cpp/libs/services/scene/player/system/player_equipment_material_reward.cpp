@@ -221,6 +221,7 @@ BattleEvaluation EvaluateBattle(const BattleSettlementData& settlement) {
     case match::MATCH_MODE_5V5:
     case match::MATCH_MODE_PVP_TEAM:
     case match::MATCH_MODE_POLARITY_5V5:
+    case match::MATCH_MODE_SKILL_CLONE:
     case match::MATCH_MODE_GUILD_WAR_PVP:
     case match::MATCH_MODE_SEASON_TOURNAMENT:
         if (settlement.competitive_ranked() && !settlement.participated()) {
@@ -378,10 +379,9 @@ uint32_t FillSnapshot(entt::entity player, uint64_t nowMs, EquipmentMaterialRewa
         state.revision() != std::numeric_limits<uint64_t>::max());
     if (out.batch_units() == 0) {
         out.set_unavailable_reason(localization::Encode(weeklyPhase
-            ? (lightCardActive
-                ? localization::kServerMaterialRewardWeeklyLightCard
-                : localization::kServerMaterialRewardWeeklyBound)
+            ? localization::kServerMaterialRewardWeeklyBound
             : localization::kServerMaterialRewardStarterPool));
+        (void)lightCardActive;
     } else if (writable == kEquipInBattle) {
         out.set_unavailable_reason(localization::Encode(localization::kServerMaterialRewardInBattle));
     } else if (writable != kSuccess || !out.can_claim()) {
@@ -485,36 +485,31 @@ uint32_t System::PrepareBattleCredit(const ClientRequestLedgerComp& current,
     auto* state = candidate.mutable_material_reward();
 
     if (prevLifetime < kLifetimeLimit) {
-        // 第一阶段：首套永久 660 份，无每日/每周重置；阶段一可交易按账号跨角色终身 60 份硬上限控制。
+        // 第一阶段：首套永久 660 份，无每日/每周重置；95:5 收口后全绑定自用（0 可交易材料）。
         const uint32_t stage1Remain = kLifetimeLimit - prevLifetime;
         addTotal = std::min(grossUnits, stage1Remain);
-        const uint32_t effectiveAccountUsed =
-            std::max(prevTradableTotal, std::min<uint32_t>(accountStage1TradableUsed, kTradableLifetimeLimit));
-        if (eval.isWin && addTotal >= kBattleUnits && effectiveAccountUsed < kTradableLifetimeLimit) {
-            addTradable = 1u;
-        }
+        (void)accountStage1TradableUsed;
+        addTradable = 0u;
         if (previous.available_units() > std::numeric_limits<uint64_t>::max() - addTotal) return kFeatureUnavailable;
         state->set_migrated_to_v2(true);
         state->set_lifetime_earned(prevLifetime + addTotal);
-        state->set_tradable_earned_total(prevTradableTotal + addTradable);
+        state->set_tradable_earned_total(prevTradableTotal);
         state->set_available_units(previous.available_units() + addTotal);
-        state->set_available_tradable_units(prevAvailableTradable + addTradable);
+        state->set_available_tradable_units(prevAvailableTradable);
     } else {
-        // 第二阶段：4 周滚存蓄水池（每周一 05:00 补充 150 份，未用额度滚存封顶 600 份，防时钟回拨）。
-        // 零氪同样 100% 拿满绑定自用推进毕业；持有「仙途轻享卡」时每场有效胜局将其中 1 份解锁为市场可交易产出（不增加总额度/战力）。
+        // 第二阶段：4 周滚存蓄水池（每周一 05:00 补充 150 份，未用额度滚存封顶 600 份，防时钟回拨），
+        // 95:5 收口后全员全绑定自用，不再由轻享卡产出可交易大宗材料。
         const Stage2WeekState stage2 = ResolveStage2WeekState(previous, weekStart);
         if (stage2.rolledBack || stage2.earned >= stage2.poolCap) return kSuccess;
         addTotal = std::min(grossUnits, stage2.poolCap - stage2.earned);
-        addTradable = (lightCardActive && eval.isWin && addTotal >= kBattleUnits) ? 1u : 0u;
+        (void)lightCardActive;
+        addTradable = 0u;
         if (previous.available_units() > std::numeric_limits<uint64_t>::max() - addTotal) return kFeatureUnavailable;
         state->set_migrated_to_v2(true);
         state->set_week_starts_at_ms(weekStart);
         state->set_stage2_pool_cap(stage2.poolCap);
         state->set_earned_this_week(stage2.earned + addTotal);
         state->set_available_units(previous.available_units() + addTotal);
-        if (addTradable > 0u) {
-            state->set_available_tradable_units(prevAvailableTradable + addTradable);
-        }
     }
 
     if (deltaOut != nullptr) {

@@ -95,6 +95,8 @@ PROTOBUF_CONSTINIT ::google::protobuf::internal::ReflectionData
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fguild_2fguild_5fdb_2eproto, /* tracker*/ nullptr,},
         // ::guildpb::GuildWarCreditOwedRecord
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fguild_2fguild_5fdb_2eproto, /* tracker*/ nullptr,},
+        // ::guildpb::GuildEmblemRefundOwedRecord
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fguild_2fguild_5fdb_2eproto, /* tracker*/ nullptr,},
 };
 }  // namespace
 #endif
@@ -1980,11 +1982,11 @@ constexpr GuildWarBattleRecord::ParseTableT_ GuildWarBattleRecord::InternalGener
     {
       PROTOBUF_FIELD_OFFSET(GuildWarBattleRecord, _impl_._has_bits_),
       0, // no _extensions_
-      26, 248,  // max_field_number, fast_idx_mask
+      27, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4227858432,  // skipmap
+      4160749568,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      26,  // num_field_entries
+      27,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -2099,7 +2101,10 @@ constexpr GuildWarBattleRecord::ParseTableT_ GuildWarBattleRecord::InternalGener
       {::_pbi::TcParser::FastV64S2,
        {464, 25, 0,
         PROTOBUF_FIELD_OFFSET(GuildWarBattleRecord, _impl_.finished_at_ms_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint64 jackpot_merit = 27;
+      {::_pbi::TcParser::FastV64S2,
+       {472, 26, 0,
+        PROTOBUF_FIELD_OFFSET(GuildWarBattleRecord, _impl_.jackpot_merit_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -2159,6 +2164,8 @@ constexpr GuildWarBattleRecord::ParseTableT_ GuildWarBattleRecord::InternalGener
       {PROTOBUF_FIELD_OFFSET(GuildWarBattleRecord, _impl_.summary_payload_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kBytes | ::_fl::kRepAString)},
       // uint64 finished_at_ms = 26;
       {PROTOBUF_FIELD_OFFSET(GuildWarBattleRecord, _impl_.finished_at_ms_), _Internal::kHasBitsOffset + 25, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 jackpot_merit = 27;
+      {PROTOBUF_FIELD_OFFSET(GuildWarBattleRecord, _impl_.jackpot_merit_), _Internal::kHasBitsOffset + 26, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
@@ -2198,7 +2205,8 @@ inline constexpr GuildWarBattleRecord::Impl_::Impl_(
         defender_silver_{::uint64_t{0u}},
         defender_funds_{::uint64_t{0u}},
         defender_merit_{::uint64_t{0u}},
-        finished_at_ms_{::uint64_t{0u}} {}
+        finished_at_ms_{::uint64_t{0u}},
+        jackpot_merit_{::uint64_t{0u}} {}
 
 template <typename>
 constexpr GuildWarBattleRecord::GuildWarBattleRecord(::_pbi::ConstantInitialized,
@@ -5144,6 +5152,186 @@ const ::_pbi::ClassData* GuildJianghuGrudgeAppliedRecord_get_class_data() {
 }
 }  // namespace
 #endif  // PROTOBUF_CUSTOM_VTABLE
+class GuildEmblemRefundOwedRecord::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<GuildEmblemRefundOwedRecord>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(GuildEmblemRefundOwedRecord, _impl_._has_bits_);
+};
+
+constexpr GuildEmblemRefundOwedRecord::ParseTableT_ GuildEmblemRefundOwedRecord::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(GuildEmblemRefundOwedRecord, _impl_._has_bits_),
+      0, // no _extensions_
+      6, 56,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967232,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      6,  // num_field_entries
+      0,  // num_aux_entries
+      offsetof(ParseTableT_, field_names),  // no aux_entries
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::guildpb::GuildEmblemRefundOwedRecord>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      {::_pbi::TcParser::MiniParse, {}},
+      // uint64 player_id = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GuildEmblemRefundOwedRecord, _impl_.player_id_), 1>(),
+       {8, 1, 0,
+        PROTOBUF_FIELD_OFFSET(GuildEmblemRefundOwedRecord, _impl_.player_id_)}},
+      // uint64 purchase_op_id = 2;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GuildEmblemRefundOwedRecord, _impl_.purchase_op_id_), 2>(),
+       {16, 2, 0,
+        PROTOBUF_FIELD_OFFSET(GuildEmblemRefundOwedRecord, _impl_.purchase_op_id_)}},
+      // uint64 guild_id = 3;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GuildEmblemRefundOwedRecord, _impl_.guild_id_), 3>(),
+       {24, 3, 0,
+        PROTOBUF_FIELD_OFFSET(GuildEmblemRefundOwedRecord, _impl_.guild_id_)}},
+      // uint32 emblem_id = 4;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GuildEmblemRefundOwedRecord, _impl_.emblem_id_), 5>(),
+       {32, 5, 0,
+        PROTOBUF_FIELD_OFFSET(GuildEmblemRefundOwedRecord, _impl_.emblem_id_)}},
+      // bytes payload = 5;
+      {::_pbi::TcParser::FastBS1,
+       {42, 0, 0,
+        PROTOBUF_FIELD_OFFSET(GuildEmblemRefundOwedRecord, _impl_.payload_)}},
+      // uint64 created_ms = 6;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(GuildEmblemRefundOwedRecord, _impl_.created_ms_), 4>(),
+       {48, 4, 0,
+        PROTOBUF_FIELD_OFFSET(GuildEmblemRefundOwedRecord, _impl_.created_ms_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // uint64 player_id = 1;
+      {PROTOBUF_FIELD_OFFSET(GuildEmblemRefundOwedRecord, _impl_.player_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 purchase_op_id = 2;
+      {PROTOBUF_FIELD_OFFSET(GuildEmblemRefundOwedRecord, _impl_.purchase_op_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 guild_id = 3;
+      {PROTOBUF_FIELD_OFFSET(GuildEmblemRefundOwedRecord, _impl_.guild_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint32 emblem_id = 4;
+      {PROTOBUF_FIELD_OFFSET(GuildEmblemRefundOwedRecord, _impl_.emblem_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // bytes payload = 5;
+      {PROTOBUF_FIELD_OFFSET(GuildEmblemRefundOwedRecord, _impl_.payload_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kBytes | ::_fl::kRepAString)},
+      // uint64 created_ms = 6;
+      {PROTOBUF_FIELD_OFFSET(GuildEmblemRefundOwedRecord, _impl_.created_ms_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+    }},
+    // no aux_entries
+    {{
+    }},
+  };
+}
+
+
+inline constexpr GuildEmblemRefundOwedRecord::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        payload_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        player_id_{::uint64_t{0u}},
+        purchase_op_id_{::uint64_t{0u}},
+        guild_id_{::uint64_t{0u}},
+        created_ms_{::uint64_t{0u}},
+        emblem_id_{0u} {}
+
+template <typename>
+constexpr GuildEmblemRefundOwedRecord::GuildEmblemRefundOwedRecord(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL GuildEmblemRefundOwedRecord::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) GuildEmblemRefundOwedRecord(arena);
+}
+constexpr auto GuildEmblemRefundOwedRecord::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(GuildEmblemRefundOwedRecord), alignof(GuildEmblemRefundOwedRecord));
+}
+constexpr auto GuildEmblemRefundOwedRecord::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &GuildEmblemRefundOwedRecord::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<GuildEmblemRefundOwedRecord>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &GuildEmblemRefundOwedRecord::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<GuildEmblemRefundOwedRecord>(), &GuildEmblemRefundOwedRecord::ByteSizeLong,
+              &GuildEmblemRefundOwedRecord::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(GuildEmblemRefundOwedRecord, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[33],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fguild_2fguild_5fdb_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct GuildEmblemRefundOwedRecordGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr GuildEmblemRefundOwedRecordGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 GuildEmblemRefundOwedRecord_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(GuildEmblemRefundOwedRecord::InternalGenerateClassData_(
+            _default, &GuildEmblemRefundOwedRecord_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<GuildEmblemRefundOwedRecord>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~GuildEmblemRefundOwedRecordGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) GuildEmblemRefundOwedRecord _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<GuildEmblemRefundOwedRecord>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(GuildEmblemRefundOwedRecordGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST GuildEmblemRefundOwedRecordGlobalsTypeInternal GuildEmblemRefundOwedRecord_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* GuildEmblemRefundOwedRecord_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return GuildEmblemRefundOwedRecord_globals_.GetClassData();
+#else
+  return GuildEmblemRefundOwedRecord_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
 class GuildDailyCounterRecord::_Internal {
  public:
   using HasBits = decltype(::std::declval<GuildDailyCounterRecord>()._impl_._has_bits_);
@@ -7431,7 +7619,7 @@ const ::uint32_t
         16,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildWarBattleRecord, _impl_._has_bits_),
-        29, // hasbit index offset
+        30, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildWarBattleRecord, _impl_.battle_id_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildWarBattleRecord, _impl_.zone_id_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildWarBattleRecord, _impl_.war_battle_kind_),
@@ -7458,6 +7646,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildWarBattleRecord, _impl_.defender_merit_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildWarBattleRecord, _impl_.summary_payload_),
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildWarBattleRecord, _impl_.finished_at_ms_),
+        PROTOBUF_FIELD_OFFSET(::guildpb::GuildWarBattleRecord, _impl_.jackpot_merit_),
         1,
         2,
         3,
@@ -7484,6 +7673,7 @@ const ::uint32_t
         24,
         0,
         25,
+        26,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::guildpb::GuildWarRivalryRecord, _impl_._has_bits_),
         9, // hasbit index offset
@@ -7608,6 +7798,21 @@ const ::uint32_t
         0,
         8,
         9,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::guildpb::GuildEmblemRefundOwedRecord, _impl_._has_bits_),
+        9, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::guildpb::GuildEmblemRefundOwedRecord, _impl_.player_id_),
+        PROTOBUF_FIELD_OFFSET(::guildpb::GuildEmblemRefundOwedRecord, _impl_.purchase_op_id_),
+        PROTOBUF_FIELD_OFFSET(::guildpb::GuildEmblemRefundOwedRecord, _impl_.guild_id_),
+        PROTOBUF_FIELD_OFFSET(::guildpb::GuildEmblemRefundOwedRecord, _impl_.emblem_id_),
+        PROTOBUF_FIELD_OFFSET(::guildpb::GuildEmblemRefundOwedRecord, _impl_.payload_),
+        PROTOBUF_FIELD_OFFSET(::guildpb::GuildEmblemRefundOwedRecord, _impl_.created_ms_),
+        1,
+        2,
+        3,
+        5,
+        0,
+        4,
 };
 
 static const ::_pbi::MigrationSchema
@@ -7639,12 +7844,13 @@ static const ::_pbi::MigrationSchema
         {452, sizeof(::guildpb::GuildWarPlayerStateRecord)},
         {489, sizeof(::guildpb::GuildWarBountyRecord)},
         {528, sizeof(::guildpb::GuildWarBattleRecord)},
-        {583, sizeof(::guildpb::GuildWarRivalryRecord)},
-        {598, sizeof(::guildpb::GuildJianghuRivalSummaryRecord)},
-        {615, sizeof(::guildpb::GuildJianghuGrudgeRecord)},
-        {640, sizeof(::guildpb::GuildWarFeudRecord)},
-        {677, sizeof(::guildpb::GuildJianghuGrudgeAppliedRecord)},
-        {684, sizeof(::guildpb::GuildWarCreditOwedRecord)},
+        {585, sizeof(::guildpb::GuildWarRivalryRecord)},
+        {600, sizeof(::guildpb::GuildJianghuRivalSummaryRecord)},
+        {617, sizeof(::guildpb::GuildJianghuGrudgeRecord)},
+        {642, sizeof(::guildpb::GuildWarFeudRecord)},
+        {679, sizeof(::guildpb::GuildJianghuGrudgeAppliedRecord)},
+        {686, sizeof(::guildpb::GuildWarCreditOwedRecord)},
+        {709, sizeof(::guildpb::GuildEmblemRefundOwedRecord)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -7681,6 +7887,7 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
         &::guildpb::GuildWarFeudRecord_globals_,
         &::guildpb::GuildJianghuGrudgeAppliedRecord_globals_,
         &::guildpb::GuildWarCreditOwedRecord_globals_,
+        &::guildpb::GuildEmblemRefundOwedRecord_globals_,
 };
 const char descriptor_table_protodef_proto_2fguild_2fguild_5fdb_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
@@ -7878,7 +8085,7 @@ const char descriptor_table_protodef_proto_2fguild_2fguild_5fdb_2eproto[] ABSL_A
     "war_bounty\222\222\364\001\tbounty_id\332\222\364\001mtarget_play"
     "er_id,status;issuer_guild_id,status;zone"
     "_id,status,expires_at_ms;status,expires_"
-    "at_ms;escrow_op_id\250\223\364\001\001\260\223\364\001\004\270\223\364\001\004\"\212\006\n\024Gu"
+    "at_ms;escrow_op_id\250\223\364\001\001\260\223\364\001\004\270\223\364\001\004\"\325\006\n\024Gu"
     "ildWarBattleRecord\022\021\n\tbattle_id\030\001 \001(\004\022\017\n"
     "\007zone_id\030\002 \001(\r\022\027\n\017war_battle_kind\030\003 \001(\r\022"
     "\022\n\nleyline_id\030\004 \001(\r\022\021\n\tbounty_id\030\005 \001(\004\022\031"
@@ -7895,90 +8102,99 @@ const char descriptor_table_protodef_proto_2fguild_2fguild_5fdb_2eproto[] ABSL_A
     "tion\030\025 \001(\004\022\027\n\017defender_silver\030\026 \001(\004\022\026\n\016d"
     "efender_funds\030\027 \001(\004\022\026\n\016defender_merit\030\030 "
     "\001(\004\022\027\n\017summary_payload\030\031 \001(\014\022\026\n\016finished"
-    "_at_ms\030\032 \001(\004:x\212\222\364\001\020guild_war_battle\222\222\364\001\t"
-    "battle_id\332\222\364\001Aattacker_guild_id,finished"
-    "_at_ms;defender_guild_id,finished_at_ms\250"
-    "\223\364\001\001\260\223\364\001\004\270\223\364\001\004\"\345\001\n\025GuildWarRivalryRecord"
-    "\022\024\n\014guild_id_low\030\001 \001(\004\022\025\n\rguild_id_high\030"
-    "\002 \001(\004\022\020\n\010week_key\030\003 \001(\r\022\023\n\013clash_count\030\004"
-    " \001(\r\022\025\n\rbounty_marked\030\005 \001(\r\022\022\n\nupdated_m"
-    "s\030\006 \001(\004:M\212\222\364\001\021guild_war_rivalry\222\222\364\001#guil"
-    "d_id_low,guild_id_high,week_key\250\223\364\001\001\260\223\364\001"
-    "\004\270\223\364\001\004\"\222\002\n\036GuildJianghuRivalSummaryRecor"
-    "d\022\020\n\010guild_id\030\001 \001(\004\022\026\n\016rival_guild_id\030\002 "
-    "\001(\004\022\030\n\020rival_guild_name\030\003 \001(\t\022\014\n\004wins\030\004 "
-    "\001(\r\022\016\n\006losses\030\005 \001(\r\022\r\n\005draws\030\006 \001(\r\022\026\n\016la"
-    "st_battle_ms\030\007 \001(\004:g\212\222\364\001\033guild_jianghu_r"
-    "ival_summary\222\222\364\001\027guild_id,rival_guild_id"
-    "\332\222\364\001\027guild_id,last_battle_ms\250\223\364\001\001\260\223\364\001\004\270\223"
-    "\364\001\004\"\364\002\n\030GuildJianghuGrudgeRecord\022\020\n\010guil"
-    "d_id\030\001 \001(\004\022\021\n\tbattle_id\030\002 \001(\004\022\026\n\016rival_g"
-    "uild_id\030\003 \001(\004\022\030\n\020rival_guild_name\030\004 \001(\t\022"
-    "\031\n\021outcome_for_guild\030\005 \001(\r\022\021\n\twrit_tier\030"
-    "\006 \001(\r\022\021\n\tteam_size\030\007 \001(\r\022\024\n\014total_rounds"
-    "\030\010 \001(\r\022\030\n\020our_captain_name\030\t \001(\t\022\032\n\022riva"
-    "l_captain_name\030\n \001(\t\022\023\n\013finished_ms\030\013 \001("
-    "\004:_\212\222\364\001\033guild_jianghu_grudge_record\222\222\364\001\022"
-    "guild_id,battle_id\332\222\364\001\024guild_id,finished"
-    "_ms\250\223\364\001\001\260\223\364\001\004\270\223\364\001\004\"\232\004\n\022GuildWarFeudRecor"
-    "d\022\017\n\007feud_id\030\001 \001(\004\022\017\n\007zone_id\030\002 \001(\r\022\027\n\017i"
-    "ssuer_guild_id\030\003 \001(\004\022\031\n\021issuer_guild_nam"
-    "e\030\004 \001(\t\022\027\n\017target_guild_id\030\005 \001(\004\022\031\n\021targ"
-    "et_guild_name\030\006 \001(\t\022\016\n\006status\030\007 \001(\r\022\023\n\013i"
-    "ssuer_wins\030\010 \001(\r\022\023\n\013target_wins\030\t \001(\r\022\024\n"
-    "\014issuer_merit\030\n \001(\004\022\024\n\014target_merit\030\013 \001("
-    "\004\022\025\n\rcreated_at_ms\030\014 \001(\004\022\032\n\022accept_deadl"
-    "ine_ms\030\r \001(\004\022\025\n\rstarted_at_ms\030\016 \001(\004\022\022\n\ne"
-    "nds_at_ms\030\017 \001(\004\022\027\n\017winner_guild_id\030\020 \001(\004"
-    "\022\022\n\nupdated_ms\030\021 \001(\004:\210\001\212\222\364\001\016guild_war_fe"
-    "ud\222\222\364\001\007feud_id\332\222\364\001Uzone_id,status,ends_a"
-    "t_ms;issuer_guild_id,created_at_ms;targe"
-    "t_guild_id,created_at_ms\250\223\364\001\001\260\223\364\001\004\270\223\364\001\004\""
-    "\210\001\n\037GuildJianghuGrudgeAppliedRecord\022\021\n\tb"
-    "attle_id\030\001 \001(\004\022\022\n\napplied_ms\030\002 \001(\004:>\212\222\364\001"
-    "\034guild_jianghu_grudge_applied\222\222\364\001\tbattle"
-    "_id\250\223\364\001\001\260\223\364\001\004\270\223\364\001\004\"\227\002\n\030GuildWarCreditOwe"
-    "dRecord\022\021\n\tplayer_id\030\001 \001(\004\022\r\n\005op_id\030\002 \001("
-    "\004\022\020\n\010guild_id\030\003 \001(\004\022\014\n\004kind\030\004 \001(\r\022\017\n\007tx_"
-    "type\030\005 \001(\r\022\016\n\006ref_id\030\006 \001(\r\022\022\n\nperiod_key"
-    "\030\007 \001(\r\022\017\n\007payload\030\010 \001(\014\022\021\n\tsource_id\030\t \001"
-    "(\004\022\022\n\ncreated_ms\030\n \001(\004:L\212\222\364\001\025guild_war_c"
-    "redit_owed\222\222\364\001\017player_id,op_id\332\222\364\001\ncreat"
-    "ed_ms\250\223\364\001\001\260\223\364\001\004\270\223\364\001\004*\230\002\n\022GuildAssetOpSta"
-    "tus\022%\n!GUILD_ASSET_OP_STATUS_UNSPECIFIED"
-    "\020\000\022!\n\035GUILD_ASSET_OP_STATUS_PENDING\020\001\022!\n"
-    "\035GUILD_ASSET_OP_STATUS_APPLIED\020\002\022\"\n\036GUIL"
-    "D_ASSET_OP_STATUS_REJECTED\020\003\022!\n\035GUILD_AS"
-    "SET_OP_STATUS_ABORTED\020\004\022)\n%GUILD_ASSET_O"
-    "P_STATUS_APPLIED_PARTIAL\020\005\022#\n\037GUILD_ASSE"
-    "T_OP_STATUS_ABANDONED\020\006*\267\002\n\020GuildAssetOp"
-    "Kind\022#\n\037GUILD_ASSET_OP_KIND_UNSPECIFIED\020"
-    "\000\022\036\n\032GUILD_ASSET_OP_KIND_DONATE\020\001\022\034\n\030GUI"
-    "LD_ASSET_OP_KIND_SHOP\020\002\022\'\n#GUILD_ASSET_O"
-    "P_KIND_ACTIVITY_REWARD\020\003\022\"\n\036GUILD_ASSET_"
-    "OP_KIND_WAR_REWARD\020\005\022%\n!GUILD_ASSET_OP_K"
-    "IND_BOUNTY_ESCROW\020\006\022%\n!GUILD_ASSET_OP_KI"
-    "ND_BOUNTY_PAYOUT\020\007\022%\n!GUILD_ASSET_OP_KIN"
-    "D_EMBLEM_UNLOCK\020\010*\220\002\n\025GuildDailyCounterK"
-    "ind\022(\n$GUILD_DAILY_COUNTER_KIND_UNSPECIF"
-    "IED\020\000\022#\n\037GUILD_DAILY_COUNTER_KIND_DONATE"
-    "\020\001\022!\n\035GUILD_DAILY_COUNTER_KIND_SHOP\020\002\022%\n"
-    "!GUILD_DAILY_COUNTER_KIND_ACTIVITY\020\003\022.\n*"
-    "GUILD_DAILY_COUNTER_KIND_WAR_BOUNTY_PAYO"
-    "UT\020\004\022.\n*GUILD_DAILY_COUNTER_KIND_WAR_PUB"
-    "LIC_BOUNTY\020\005*\263\001\n\025GuildTrialBattleState\022("
-    "\n$GUILD_TRIAL_BATTLE_STATE_UNSPECIFIED\020\000"
-    "\022$\n GUILD_TRIAL_BATTLE_STATE_STARTED\020\001\022$"
-    "\n GUILD_TRIAL_BATTLE_STATE_SETTLED\020\002\022$\n "
-    "GUILD_TRIAL_BATTLE_STATE_EXPIRED\020\003*\210\002\n\026G"
-    "uildTrialSettleResult\022)\n%GUILD_TRIAL_SET"
-    "TLE_RESULT_UNSPECIFIED\020\000\022!\n\035GUILD_TRIAL_"
-    "SETTLE_RESULT_WIN\020\001\022\"\n\036GUILD_TRIAL_SETTL"
-    "E_RESULT_LOSS\020\002\022(\n$GUILD_TRIAL_SETTLE_RE"
-    "SULT_GUILD_GONE\020\003\022,\n(GUILD_TRIAL_SETTLE_"
-    "RESULT_CONFIG_MISSING\020\004\022$\n GUILD_TRIAL_S"
-    "ETTLE_RESULT_POISON\020\005B\023Z\021guild/proto/gui"
-    "ldb\006proto3"
+    "_at_ms\030\032 \001(\004\022\025\n\rjackpot_merit\030\033 \001(\004:\253\001\212\222"
+    "\364\001\020guild_war_battle\222\222\364\001\tbattle_id\332\222\364\001tat"
+    "tacker_guild_id,finished_at_ms;defender_"
+    "guild_id,finished_at_ms;attacker_guild_i"
+    "d,defender_guild_id,finished_at_ms\250\223\364\001\001\260"
+    "\223\364\001\004\270\223\364\001\004\"\345\001\n\025GuildWarRivalryRecord\022\024\n\014g"
+    "uild_id_low\030\001 \001(\004\022\025\n\rguild_id_high\030\002 \001(\004"
+    "\022\020\n\010week_key\030\003 \001(\r\022\023\n\013clash_count\030\004 \001(\r\022"
+    "\025\n\rbounty_marked\030\005 \001(\r\022\022\n\nupdated_ms\030\006 \001"
+    "(\004:M\212\222\364\001\021guild_war_rivalry\222\222\364\001#guild_id_"
+    "low,guild_id_high,week_key\250\223\364\001\001\260\223\364\001\004\270\223\364\001"
+    "\004\"\222\002\n\036GuildJianghuRivalSummaryRecord\022\020\n\010"
+    "guild_id\030\001 \001(\004\022\026\n\016rival_guild_id\030\002 \001(\004\022\030"
+    "\n\020rival_guild_name\030\003 \001(\t\022\014\n\004wins\030\004 \001(\r\022\016"
+    "\n\006losses\030\005 \001(\r\022\r\n\005draws\030\006 \001(\r\022\026\n\016last_ba"
+    "ttle_ms\030\007 \001(\004:g\212\222\364\001\033guild_jianghu_rival_"
+    "summary\222\222\364\001\027guild_id,rival_guild_id\332\222\364\001\027"
+    "guild_id,last_battle_ms\250\223\364\001\001\260\223\364\001\004\270\223\364\001\004\"\364"
+    "\002\n\030GuildJianghuGrudgeRecord\022\020\n\010guild_id\030"
+    "\001 \001(\004\022\021\n\tbattle_id\030\002 \001(\004\022\026\n\016rival_guild_"
+    "id\030\003 \001(\004\022\030\n\020rival_guild_name\030\004 \001(\t\022\031\n\021ou"
+    "tcome_for_guild\030\005 \001(\r\022\021\n\twrit_tier\030\006 \001(\r"
+    "\022\021\n\tteam_size\030\007 \001(\r\022\024\n\014total_rounds\030\010 \001("
+    "\r\022\030\n\020our_captain_name\030\t \001(\t\022\032\n\022rival_cap"
+    "tain_name\030\n \001(\t\022\023\n\013finished_ms\030\013 \001(\004:_\212\222"
+    "\364\001\033guild_jianghu_grudge_record\222\222\364\001\022guild"
+    "_id,battle_id\332\222\364\001\024guild_id,finished_ms\250\223"
+    "\364\001\001\260\223\364\001\004\270\223\364\001\004\"\232\004\n\022GuildWarFeudRecord\022\017\n\007"
+    "feud_id\030\001 \001(\004\022\017\n\007zone_id\030\002 \001(\r\022\027\n\017issuer"
+    "_guild_id\030\003 \001(\004\022\031\n\021issuer_guild_name\030\004 \001"
+    "(\t\022\027\n\017target_guild_id\030\005 \001(\004\022\031\n\021target_gu"
+    "ild_name\030\006 \001(\t\022\016\n\006status\030\007 \001(\r\022\023\n\013issuer"
+    "_wins\030\010 \001(\r\022\023\n\013target_wins\030\t \001(\r\022\024\n\014issu"
+    "er_merit\030\n \001(\004\022\024\n\014target_merit\030\013 \001(\004\022\025\n\r"
+    "created_at_ms\030\014 \001(\004\022\032\n\022accept_deadline_m"
+    "s\030\r \001(\004\022\025\n\rstarted_at_ms\030\016 \001(\004\022\022\n\nends_a"
+    "t_ms\030\017 \001(\004\022\027\n\017winner_guild_id\030\020 \001(\004\022\022\n\nu"
+    "pdated_ms\030\021 \001(\004:\210\001\212\222\364\001\016guild_war_feud\222\222\364"
+    "\001\007feud_id\332\222\364\001Uzone_id,status,ends_at_ms;"
+    "issuer_guild_id,created_at_ms;target_gui"
+    "ld_id,created_at_ms\250\223\364\001\001\260\223\364\001\004\270\223\364\001\004\"\210\001\n\037G"
+    "uildJianghuGrudgeAppliedRecord\022\021\n\tbattle"
+    "_id\030\001 \001(\004\022\022\n\napplied_ms\030\002 \001(\004:>\212\222\364\001\034guil"
+    "d_jianghu_grudge_applied\222\222\364\001\tbattle_id\250\223"
+    "\364\001\001\260\223\364\001\004\270\223\364\001\004\"\227\002\n\030GuildWarCreditOwedReco"
+    "rd\022\021\n\tplayer_id\030\001 \001(\004\022\r\n\005op_id\030\002 \001(\004\022\020\n\010"
+    "guild_id\030\003 \001(\004\022\014\n\004kind\030\004 \001(\r\022\017\n\007tx_type\030"
+    "\005 \001(\r\022\016\n\006ref_id\030\006 \001(\r\022\022\n\nperiod_key\030\007 \001("
+    "\r\022\017\n\007payload\030\010 \001(\014\022\021\n\tsource_id\030\t \001(\004\022\022\n"
+    "\ncreated_ms\030\n \001(\004:L\212\222\364\001\025guild_war_credit"
+    "_owed\222\222\364\001\017player_id,op_id\332\222\364\001\ncreated_ms"
+    "\250\223\364\001\001\260\223\364\001\004\270\223\364\001\004\"\354\001\n\033GuildEmblemRefundOwe"
+    "dRecord\022\021\n\tplayer_id\030\001 \001(\004\022\026\n\016purchase_o"
+    "p_id\030\002 \001(\004\022\020\n\010guild_id\030\003 \001(\004\022\021\n\temblem_i"
+    "d\030\004 \001(\r\022\017\n\007payload\030\005 \001(\014\022\022\n\ncreated_ms\030\006"
+    " \001(\004:X\212\222\364\001\030guild_emblem_refund_owed\222\222\364\001\030"
+    "player_id,purchase_op_id\332\222\364\001\ncreated_ms\250"
+    "\223\364\001\001\260\223\364\001\004\270\223\364\001\004*\230\002\n\022GuildAssetOpStatus\022%\n"
+    "!GUILD_ASSET_OP_STATUS_UNSPECIFIED\020\000\022!\n\035"
+    "GUILD_ASSET_OP_STATUS_PENDING\020\001\022!\n\035GUILD"
+    "_ASSET_OP_STATUS_APPLIED\020\002\022\"\n\036GUILD_ASSE"
+    "T_OP_STATUS_REJECTED\020\003\022!\n\035GUILD_ASSET_OP"
+    "_STATUS_ABORTED\020\004\022)\n%GUILD_ASSET_OP_STAT"
+    "US_APPLIED_PARTIAL\020\005\022#\n\037GUILD_ASSET_OP_S"
+    "TATUS_ABANDONED\020\006*\336\002\n\020GuildAssetOpKind\022#"
+    "\n\037GUILD_ASSET_OP_KIND_UNSPECIFIED\020\000\022\036\n\032G"
+    "UILD_ASSET_OP_KIND_DONATE\020\001\022\034\n\030GUILD_ASS"
+    "ET_OP_KIND_SHOP\020\002\022\'\n#GUILD_ASSET_OP_KIND"
+    "_ACTIVITY_REWARD\020\003\022\"\n\036GUILD_ASSET_OP_KIN"
+    "D_WAR_REWARD\020\005\022%\n!GUILD_ASSET_OP_KIND_BO"
+    "UNTY_ESCROW\020\006\022%\n!GUILD_ASSET_OP_KIND_BOU"
+    "NTY_PAYOUT\020\007\022%\n!GUILD_ASSET_OP_KIND_EMBL"
+    "EM_UNLOCK\020\010\022%\n!GUILD_ASSET_OP_KIND_EMBLE"
+    "M_REFUND\020\t*\220\002\n\025GuildDailyCounterKind\022(\n$"
+    "GUILD_DAILY_COUNTER_KIND_UNSPECIFIED\020\000\022#"
+    "\n\037GUILD_DAILY_COUNTER_KIND_DONATE\020\001\022!\n\035G"
+    "UILD_DAILY_COUNTER_KIND_SHOP\020\002\022%\n!GUILD_"
+    "DAILY_COUNTER_KIND_ACTIVITY\020\003\022.\n*GUILD_D"
+    "AILY_COUNTER_KIND_WAR_BOUNTY_PAYOUT\020\004\022.\n"
+    "*GUILD_DAILY_COUNTER_KIND_WAR_PUBLIC_BOU"
+    "NTY\020\005*\263\001\n\025GuildTrialBattleState\022(\n$GUILD"
+    "_TRIAL_BATTLE_STATE_UNSPECIFIED\020\000\022$\n GUI"
+    "LD_TRIAL_BATTLE_STATE_STARTED\020\001\022$\n GUILD"
+    "_TRIAL_BATTLE_STATE_SETTLED\020\002\022$\n GUILD_T"
+    "RIAL_BATTLE_STATE_EXPIRED\020\003*\210\002\n\026GuildTri"
+    "alSettleResult\022)\n%GUILD_TRIAL_SETTLE_RES"
+    "ULT_UNSPECIFIED\020\000\022!\n\035GUILD_TRIAL_SETTLE_"
+    "RESULT_WIN\020\001\022\"\n\036GUILD_TRIAL_SETTLE_RESUL"
+    "T_LOSS\020\002\022(\n$GUILD_TRIAL_SETTLE_RESULT_GU"
+    "ILD_GONE\020\003\022,\n(GUILD_TRIAL_SETTLE_RESULT_"
+    "CONFIG_MISSING\020\004\022$\n GUILD_TRIAL_SETTLE_R"
+    "ESULT_POISON\020\005B\023Z\021guild/proto/guildb\006pro"
+    "to3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fguild_2fguild_5fdb_2eproto_deps[1] = {
@@ -7988,13 +8204,13 @@ static ::absl::once_flag descriptor_table_proto_2fguild_2fguild_5fdb_2eproto_onc
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fguild_2fguild_5fdb_2eproto = {
     false,
     false,
-    11770,
+    12123,
     descriptor_table_protodef_proto_2fguild_2fguild_5fdb_2eproto,
     "proto/guild/guild_db.proto",
     &descriptor_table_proto_2fguild_2fguild_5fdb_2eproto_once,
     descriptor_table_proto_2fguild_2fguild_5fdb_2eproto_deps,
     1,
-    33,
+    34,
     schemas,
     file_message_globals,
     TableStruct_proto_2fguild_2fguild_5fdb_2eproto::offsets,
@@ -8015,7 +8231,7 @@ GuildAssetOpKind_descriptor() {
   return file_level_enum_descriptors_proto_2fguild_2fguild_5fdb_2eproto[1];
 }
 PROTOBUF_CONSTINIT const uint32_t GuildAssetOpKind_internal_data_[] = {
-    262144u, 32u, 30u, };
+    262144u, 32u, 62u, };
 [[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
 GuildDailyCounterKind_descriptor() {
   ::google::protobuf::internal::AssignDescriptors(&descriptor_table_proto_2fguild_2fguild_5fdb_2eproto);
@@ -18314,9 +18530,9 @@ GuildWarBattleRecord::GuildWarBattleRecord(
                offsetof(Impl_, battle_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, battle_id_),
-           offsetof(Impl_, finished_at_ms_) -
+           offsetof(Impl_, jackpot_merit_) -
                offsetof(Impl_, battle_id_) +
-               sizeof(Impl_::finished_at_ms_));
+               sizeof(Impl_::jackpot_merit_));
 
   // @@protoc_insertion_point(copy_constructor:guildpb.GuildWarBattleRecord)
 }
@@ -18331,9 +18547,9 @@ inline void GuildWarBattleRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE are
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, battle_id_),
            0,
-           offsetof(Impl_, finished_at_ms_) -
+           offsetof(Impl_, jackpot_merit_) -
                offsetof(Impl_, battle_id_) +
-               sizeof(Impl_::finished_at_ms_));
+               sizeof(Impl_::jackpot_merit_));
 }
 GuildWarBattleRecord::~GuildWarBattleRecord() {
   // @@protoc_insertion_point(destructor:guildpb.GuildWarBattleRecord)
@@ -18402,10 +18618,10 @@ PROTOBUF_NOINLINE void GuildWarBattleRecord::Clear() {
         reinterpret_cast<char*>(&_impl_.defender_funds_) -
         reinterpret_cast<char*>(&_impl_.jackpot_silver_)) + sizeof(_impl_.defender_funds_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x03000000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x07000000U)) {
     ::memset(&_impl_.defender_merit_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.finished_at_ms_) -
-        reinterpret_cast<char*>(&_impl_.defender_merit_)) + sizeof(_impl_.finished_at_ms_));
+        reinterpret_cast<char*>(&_impl_.jackpot_merit_) -
+        reinterpret_cast<char*>(&_impl_.defender_merit_)) + sizeof(_impl_.jackpot_merit_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -18663,6 +18879,15 @@ PROTOBUF_NOINLINE void GuildWarBattleRecord::Clear() {
     }
   }
 
+  // uint64 jackpot_merit = 27;
+  if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+    if (this_._internal_jackpot_merit() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          27, this_._internal_jackpot_merit(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -18862,7 +19087,7 @@ PROTOBUF_NOINLINE void GuildWarBattleRecord::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x03000000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x07000000U)) {
     // uint64 defender_merit = 24;
     if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (this_._internal_defender_merit() != 0) {
@@ -18875,6 +19100,13 @@ PROTOBUF_NOINLINE void GuildWarBattleRecord::Clear() {
       if (this_._internal_finished_at_ms() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_finished_at_ms());
+      }
+    }
+    // uint64 jackpot_merit = 27;
+    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+      if (this_._internal_jackpot_merit() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_jackpot_merit());
       }
     }
   }
@@ -19025,7 +19257,7 @@ void GuildWarBattleRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x03000000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x07000000U)) {
     if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (from._internal_defender_merit() != 0) {
         _this->_impl_.defender_merit_ = from._impl_.defender_merit_;
@@ -19034,6 +19266,11 @@ void GuildWarBattleRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
     if (CheckHasBit(cached_has_bits, 0x02000000U)) {
       if (from._internal_finished_at_ms() != 0) {
         _this->_impl_.finished_at_ms_ = from._impl_.finished_at_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+      if (from._internal_jackpot_merit() != 0) {
+        _this->_impl_.jackpot_merit_ = from._impl_.jackpot_merit_;
       }
     }
   }
@@ -19058,8 +19295,8 @@ void GuildWarBattleRecord::InternalSwap(GuildWarBattleRecord* PROTOBUF_RESTRICT 
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.summary_payload_, &other->_impl_.summary_payload_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(GuildWarBattleRecord, _impl_.finished_at_ms_)
-      + sizeof(GuildWarBattleRecord::_impl_.finished_at_ms_)
+      PROTOBUF_FIELD_OFFSET(GuildWarBattleRecord, _impl_.jackpot_merit_)
+      + sizeof(GuildWarBattleRecord::_impl_.jackpot_merit_)
       - PROTOBUF_FIELD_OFFSET(GuildWarBattleRecord, _impl_.battle_id_)>(
           reinterpret_cast<char*>(&_impl_.battle_id_),
           reinterpret_cast<char*>(&other->_impl_.battle_id_));
@@ -21499,6 +21736,350 @@ void GuildWarCreditOwedRecord::InternalSwap(GuildWarCreditOwedRecord* PROTOBUF_R
 }
 
 ::google::protobuf::Metadata GuildWarCreditOwedRecord::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+GuildEmblemRefundOwedRecord::GuildEmblemRefundOwedRecord(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, GuildEmblemRefundOwedRecord_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:guildpb.GuildEmblemRefundOwedRecord)
+}
+PROTOBUF_NDEBUG_INLINE GuildEmblemRefundOwedRecord::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    [[maybe_unused]] const ::guildpb::GuildEmblemRefundOwedRecord& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        payload_(arena, from.payload_) {}
+
+GuildEmblemRefundOwedRecord::GuildEmblemRefundOwedRecord(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const GuildEmblemRefundOwedRecord& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, GuildEmblemRefundOwedRecord_get_class_data()) {
+
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  GuildEmblemRefundOwedRecord* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::memcpy(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, player_id_),
+           reinterpret_cast<const char*>(&from._impl_) +
+               offsetof(Impl_, player_id_),
+           offsetof(Impl_, emblem_id_) -
+               offsetof(Impl_, player_id_) +
+               sizeof(Impl_::emblem_id_));
+
+  // @@protoc_insertion_point(copy_constructor:guildpb.GuildEmblemRefundOwedRecord)
+}
+PROTOBUF_NDEBUG_INLINE GuildEmblemRefundOwedRecord::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0},
+        payload_(arena) {}
+
+inline void GuildEmblemRefundOwedRecord::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, player_id_),
+           0,
+           offsetof(Impl_, emblem_id_) -
+               offsetof(Impl_, player_id_) +
+               sizeof(Impl_::emblem_id_));
+}
+GuildEmblemRefundOwedRecord::~GuildEmblemRefundOwedRecord() {
+  // @@protoc_insertion_point(destructor:guildpb.GuildEmblemRefundOwedRecord)
+  SharedDtor(*this);
+}
+inline void GuildEmblemRefundOwedRecord::SharedDtor(MessageLite& self) {
+  GuildEmblemRefundOwedRecord& this_ = static_cast<GuildEmblemRefundOwedRecord&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.payload_.Destroy();
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull GuildEmblemRefundOwedRecord_class_data_ =
+        GuildEmblemRefundOwedRecord::InternalGenerateClassData_(GuildEmblemRefundOwedRecord_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+GuildEmblemRefundOwedRecord::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&GuildEmblemRefundOwedRecord_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(GuildEmblemRefundOwedRecord_class_data_.tc_table);
+  return GuildEmblemRefundOwedRecord_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+GuildEmblemRefundOwedRecord::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&GuildEmblemRefundOwedRecord_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&GuildEmblemRefundOwedRecord_globals_));
+  return GuildEmblemRefundOwedRecord_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const GuildEmblemRefundOwedRecord::ParseTableT_
+    GuildEmblemRefundOwedRecord::_table_ =
+        GuildEmblemRefundOwedRecord::InternalGenerateParseTable_(GuildEmblemRefundOwedRecord_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void GuildEmblemRefundOwedRecord::Clear() {
+// @@protoc_insertion_point(message_clear_start:guildpb.GuildEmblemRefundOwedRecord)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.payload_.ClearNonDefaultToEmpty();
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003eU)) {
+    ::memset(&_impl_.player_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.emblem_id_) -
+        reinterpret_cast<char*>(&_impl_.player_id_)) + sizeof(_impl_.emblem_id_));
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL GuildEmblemRefundOwedRecord::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const GuildEmblemRefundOwedRecord& this_ = static_cast<const GuildEmblemRefundOwedRecord&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL GuildEmblemRefundOwedRecord::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const GuildEmblemRefundOwedRecord& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:guildpb.GuildEmblemRefundOwedRecord)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // uint64 player_id = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (this_._internal_player_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          1, this_._internal_player_id(), target);
+    }
+  }
+
+  // uint64 purchase_op_id = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (this_._internal_purchase_op_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          2, this_._internal_purchase_op_id(), target);
+    }
+  }
+
+  // uint64 guild_id = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (this_._internal_guild_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          3, this_._internal_guild_id(), target);
+    }
+  }
+
+  // uint32 emblem_id = 4;
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (this_._internal_emblem_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          4, this_._internal_emblem_id(), target);
+    }
+  }
+
+  // bytes payload = 5;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (!this_._internal_payload().empty()) {
+      const ::std::string& _s = this_._internal_payload();
+      target = stream->WriteBytesMaybeAliased(5, _s, target);
+    }
+  }
+
+  // uint64 created_ms = 6;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (this_._internal_created_ms() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          6, this_._internal_created_ms(), target);
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:guildpb.GuildEmblemRefundOwedRecord)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t GuildEmblemRefundOwedRecord::ByteSizeLong(const MessageLite& base) {
+  const GuildEmblemRefundOwedRecord& this_ = static_cast<const GuildEmblemRefundOwedRecord&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t GuildEmblemRefundOwedRecord::ByteSizeLong() const {
+  const GuildEmblemRefundOwedRecord& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:guildpb.GuildEmblemRefundOwedRecord)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+    // bytes payload = 5;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (!this_._internal_payload().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::BytesSize(
+                                        this_._internal_payload());
+      }
+    }
+    // uint64 player_id = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (this_._internal_player_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_player_id());
+      }
+    }
+    // uint64 purchase_op_id = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (this_._internal_purchase_op_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_purchase_op_id());
+      }
+    }
+    // uint64 guild_id = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (this_._internal_guild_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_guild_id());
+      }
+    }
+    // uint64 created_ms = 6;
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (this_._internal_created_ms() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_created_ms());
+      }
+    }
+    // uint32 emblem_id = 4;
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (this_._internal_emblem_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_emblem_id());
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void GuildEmblemRefundOwedRecord::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<GuildEmblemRefundOwedRecord*>(&to_msg);
+  auto& from = static_cast<const GuildEmblemRefundOwedRecord&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(class_specific_merge_from_start:guildpb.GuildEmblemRefundOwedRecord)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (!from._internal_payload().empty()) {
+        _this->_internal_set_payload(from._internal_payload());
+      } else {
+        if (_this->_impl_.payload_.IsDefault()) {
+          _this->_internal_set_payload("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (from._internal_player_id() != 0) {
+        _this->_impl_.player_id_ = from._impl_.player_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (from._internal_purchase_op_id() != 0) {
+        _this->_impl_.purchase_op_id_ = from._impl_.purchase_op_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (from._internal_guild_id() != 0) {
+        _this->_impl_.guild_id_ = from._impl_.guild_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (from._internal_created_ms() != 0) {
+        _this->_impl_.created_ms_ = from._impl_.created_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (from._internal_emblem_id() != 0) {
+        _this->_impl_.emblem_id_ = from._impl_.emblem_id_;
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void GuildEmblemRefundOwedRecord::CopyFrom(const GuildEmblemRefundOwedRecord& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:guildpb.GuildEmblemRefundOwedRecord)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void GuildEmblemRefundOwedRecord::InternalSwap(GuildEmblemRefundOwedRecord* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.payload_, &other->_impl_.payload_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(GuildEmblemRefundOwedRecord, _impl_.emblem_id_)
+      + sizeof(GuildEmblemRefundOwedRecord::_impl_.emblem_id_)
+      - PROTOBUF_FIELD_OFFSET(GuildEmblemRefundOwedRecord, _impl_.player_id_)>(
+          reinterpret_cast<char*>(&_impl_.player_id_),
+          reinterpret_cast<char*>(&other->_impl_.player_id_));
+}
+
+::google::protobuf::Metadata GuildEmblemRefundOwedRecord::GetMetadata() const {
   return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
 }
 // @@protoc_insertion_point(namespace_scope)

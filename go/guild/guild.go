@@ -50,10 +50,10 @@ import (
 	"shared/etcdwatch"
 	"shared/generated/clientrpc"
 	"shared/generated/table"
+	"shared/grpckeepalive"
 	"shared/grpcstats"
 	"shared/idsegment"
 	"shared/kafkautil"
-	"shared/grpckeepalive"
 	"shared/killswitch"
 	"shared/releasetrack"
 	"shared/rolefence"
@@ -101,12 +101,6 @@ func validateGuildTableSet(_ string, ts *table.TableSet) (func(), error) {
 var migrateOnly = flag.Bool("migrate", false, "run schemamigrate.Up on mmorpg_guild and exit (0 ok / 1 error / 3 lock busy / 4 manual)")
 
 const migrateRemedyCommand = "guild -f etc/guild.yaml -migrate"
-
-// 启动期等迁移锁:本地 go_services 允许 guild 多开,首次建表时实例间会互等 GET_LOCK。
-// 没有编排器替我们重拉,所以在进程内重试。测试里把 lockBusyRetryDelay 置 0。
-const lockBusyAttempts = 3
-
-var lockBusyRetryDelay = 2 * time.Second
 
 const nodeType = uint32(base.ENodeType_GuildNodeService)
 
@@ -1055,27 +1049,6 @@ func schemaOptions() schemamigrate.Options {
 	}
 }
 
-// runWithLockRetry 在 GET_LOCK 被别的实例占住时重试。本地 go_services 允许 guild 多开,
-// 首次建表时两个实例会互等;没有编排器替我们重拉,所以在进程内重试。
-// -migrate 入口刻意不用它:退出码 3 交给 K8s Job 的 backoff。
-func runWithLockRetry(ctx context.Context, runner schemaRunner, db *sql.DB, opts schemamigrate.Options) (schemamigrate.Report, error) {
-	var report schemamigrate.Report
-	var err error
-	for attempt := 1; attempt <= lockBusyAttempts; attempt++ {
-		report, err = runner(ctx, db, opts)
-		if !errors.Is(err, schemamigrate.ErrLockBusy) || attempt == lockBusyAttempts {
-			return report, err
-		}
-		logx.Infof("[guild] Migration lock busy; retrying after %v (%d/%d)", lockBusyRetryDelay, attempt, lockBusyAttempts)
-		select {
-		case <-time.After(lockBusyRetryDelay):
-		case <-ctx.Done():
-			return report, ctx.Err()
-		}
-	}
-	return report, err
-}
-
 // ensureSchema 是启动期建表策略(port-decisions D-14 第 4 条):
 //   - 常驻入口拒绝 AutoMigrate=true；表结构必须先由独立迁移命令准备。
 //   - false:只跑只读 Plan;有待执行语句或需人工项 → 返回错误,并带上补救命令。
@@ -1085,18 +1058,19 @@ func runWithLockRetry(ctx context.Context, runner schemaRunner, db *sql.DB, opts
 func ensureSchema(ctx context.Context, db *sql.DB, c config.Config, up, plan schemaRunner) error {
 	opts := schemaOptions()
 	if c.ShouldAutoMigrate() {
-		return errors.New("常驻服务禁止自动DDL，请关闭AutoMigrate并显式运行 -migrate")
+		return errors.New("resident service must not run automatic DDL, disable AutoMigrate and run -migrate explicitly")
 	}
 
-	report, err := runWithLockRetry(ctx, plan, db, opts)
+	// 只读 Plan 不取迁移锁(schemamigrate.Plan 的约定),所以没有锁忙要重试;锁忙只会出现在 -migrate 的 Up,退出码 3 交给 Job 的 backoff。
+	report, err := plan(ctx, db, opts)
 	logReport("schemamigrate.Plan", report)
 	if err != nil {
-		return fmt.Errorf("[guild] Schema.AutoMigrate=false,启动期检查表结构失败(库 %s),拒绝启动;确认库可达后执行 %s: %w",
+		return fmt.Errorf("[guild] Schema.AutoMigrate=false, startup schema check failed (database %s), refusing to start; once the database is reachable, run %s: %w",
 			data.DatabaseName, migrateRemedyCommand, err)
 	}
 	if !report.Clean() {
-		return fmt.Errorf("[guild] Schema.AutoMigrate=false 且库 %s 与 proto/guild/guild_db.proto 不一致"+
-			"(待执行 %d 条、需人工 %d 项),拒绝启动;先执行 %s",
+		return fmt.Errorf("[guild] Schema.AutoMigrate=false and database %s does not match proto/guild/guild_db.proto"+
+			" (%d pending statements, %d manual items), refusing to start; run %s first",
 			data.DatabaseName, len(report.Statements), len(report.Manual), migrateRemedyCommand)
 	}
 	return missingIndexError(report)
@@ -1113,8 +1087,8 @@ func missingIndexError(r schemamigrate.Report) error {
 	if len(missing) == 0 {
 		return nil
 	}
-	return fmt.Errorf("[guild] 库 %s 缺 %d 个 proto 声明的普通索引,拒绝启动"+
-		"(schemamigrate 不自动补建;开发期按 docs/design/guild-phase2/01-storage.md §6.4 删库重建): %s",
+	return fmt.Errorf("[guild] database %s is missing %d proto-declared non-unique indexes, refusing to start"+
+		" (schemamigrate does not create them automatically; during development drop and recreate the database per docs/design/guild-phase2/01-storage.md §6.4): %s",
 		data.DatabaseName, len(missing), strings.Join(missing, "; "))
 }
 
@@ -1245,15 +1219,15 @@ func nodeAdvertiseHost(listenHost string) (string, error) {
 	if value, present := os.LookupEnv("POD_IP"); present {
 		ip := net.ParseIP(strings.TrimSpace(value))
 		if ip == nil || ip.IsUnspecified() {
-			return "", errors.New("POD_IP必须是可拨号的非通配IP地址")
+			return "", errors.New("POD_IP must be a dialable non-wildcard IP address")
 		}
 		return ip.String(), nil
 	}
 	if listenHost == "" {
-		return "", errors.New("通配监听必须显式注入POD_IP作为帮会注册地址")
+		return "", errors.New("a wildcard listen address requires POD_IP to be injected explicitly as the guild registration address")
 	}
 	if ip := net.ParseIP(listenHost); ip != nil && ip.IsUnspecified() {
-		return "", errors.New("通配监听必须显式注入POD_IP作为帮会注册地址")
+		return "", errors.New("a wildcard listen address requires POD_IP to be injected explicitly as the guild registration address")
 	}
 	return listenHost, nil
 }

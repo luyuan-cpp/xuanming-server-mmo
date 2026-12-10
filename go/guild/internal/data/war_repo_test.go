@@ -6,6 +6,8 @@ package data
 // GUILD_TEST_MYSQL_DSN 未设即 Skip(与 economy_repo_test.go 同一套夹具:库名只许 guild_test / guild_it_<pid>_<n>,
 // 每个用例经 schemamigrate 重建全部表)。规则本身的组合在 war/rules_test.go 里纯函数覆盖,这里只验「同一事务里真的这样写了库」:
 // 第 7 步目标不符不动追杀令、撕单两半的去向、日上限时整笔不转移、到期收尾重复跑只退一次、灵脉快照不一致回冲突。
+// 第 2 层奖励对齐策划表之后(2026-12-07)另验:追杀 / 反杀奖励同事务入账、AI 局不碰连胜、首人个人态与约战行的锁内复核、
+// 约战收官的结算宽限、递减用的近期对局查询。
 //
 // 时间一律 testNowMs 派生,不读墙钟。
 
@@ -131,12 +133,13 @@ func warBounty(t *testing.T, f warFixture) *pb.GuildWarBountyRecord {
 	return b
 }
 
-// warOpSilver 读一条指令,断言它是追杀令转账,返回收款人与银两数。
-func warOpSilver(t *testing.T, f warFixture, opID uint64) (playerID, silver uint64) {
+// warOpSilver 读一条指令,断言它是追杀令转账、交易类型是 wantTx(领赏 TX_GUILD_BOUNTY_PAYOUT;退发布人本金
+// TX_GUILD_BOUNTY_REFUND,scene 不判获取封禁),返回收款人与银两数。
+func warOpSilver(t *testing.T, f warFixture, opID uint64, wantTx rollbackpb.TransactionType) (playerID, silver uint64) {
 	t.Helper()
 	rec := econRecord(t, f.econFixture, opID)
 	require.Equal(t, pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT, rec.GetKind())
-	require.Equal(t, uint32(rollbackpb.TransactionType_TX_GUILD_BOUNTY_PAYOUT), rec.GetTxType())
+	require.Equal(t, uint32(wantTx), rec.GetTxType())
 	require.Equal(t, uint32(assetpb.AssetOpStream_ASSET_OP_STREAM_GUILD_CREDIT), rec.GetStream())
 	var bundle assetpb.AssetBundle
 	require.NoError(t, proto.Unmarshal(rec.GetPayload(), &bundle))
@@ -172,6 +175,8 @@ func TestSettleWarBattle_BountyTargetMismatchLeavesBountyActive(t *testing.T) {
 	out, err := f.war.SettleWarBattle(f.ctx, warHuntInput(5001, warTestHunter, bystander, true))
 	require.NoError(t, err)
 	assert.Zero(t, out.BountyTag)
+	assert.Zero(t, out.BountyResolution, "没动追杀令:提交结果里没有去向,调用方不播结案")
+	assert.Zero(t, out.BountyIssuerGuildID)
 	assert.Empty(t, out.CreatedOps)
 	assert.False(t, econOpExists(t, f.econFixture, warTestRewardOp), "目标不符不得发赏金")
 
@@ -189,12 +194,15 @@ func TestSettleWarBattle_BountyHuntedPaysHunterInTheSameTransaction(t *testing.T
 	out, err := f.war.SettleWarBattle(f.ctx, warHuntInput(5002, warTestHunter, warTestTarget, true))
 	require.NoError(t, err)
 	assert.Equal(t, war.BountyTagHunted, out.BountyTag)
+	assert.Equal(t, uint32(pb.GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_COMPLETED), out.BountyResolution.Status, "提交结果带回写进库的去向(结案播报的判据)")
+	assert.Equal(t, uint64(4501), out.BountyResolution.RewardSilver)
+	assert.Equal(t, warTestIssuerGuild, out.BountyIssuerGuildID)
 	require.Len(t, out.CreatedOps, 1)
 
 	b := warBounty(t, f)
 	assert.Equal(t, uint32(pb.GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_COMPLETED), b.GetStatus())
 	assert.Equal(t, warTestHunter, b.GetHunterPlayerId())
-	to, silver := warOpSilver(t, f, warTestRewardOp)
+	to, silver := warOpSilver(t, f, warTestRewardOp, rollbackpb.TransactionType_TX_GUILD_BOUNTY_PAYOUT)
 	assert.Equal(t, warTestHunter, to)
 	assert.Equal(t, uint64(4501), silver)
 	assert.False(t, econOpExists(t, f.econFixture, warTestRefundOp), "追杀成功不退发布者")
@@ -204,12 +212,31 @@ func TestSettleWarBattle_BountyHuntedPaysHunterInTheSameTransaction(t *testing.T
 	require.NoError(t, err)
 	assert.Equal(t, testNowMs+1800*1000, st.GetBountyProtectUntilMs())
 
+	// 追杀成功奖励(war.BountyHuntBonus:+100 帮贡 / +200 帮会资金 / +25 战功)同事务记给猎手与他这一局所在的帮。
+	total, _, _ := econContribution(t, f.econFixture, warTestHunterGuild, warTestHunter)
+	assert.Equal(t, uint64(100), total)
+	assert.Equal(t, uint64(200), econFunds(t, f.econFixture, warTestHunterGuild))
+	prog, err := f.war.GetWeeklyProgress(f.ctx, warTestHunterGuild, warTestWeekKey)
+	require.NoError(t, err)
+	assert.Equal(t, uint64(25), prog.GetGuildMerit())
+	hunterSt, err := f.war.GetPlayerWarState(f.ctx, warTestHunter, warTestZone, warTestWeekKey)
+	require.NoError(t, err)
+	assert.Equal(t, uint64(25), hunterSt.GetWeeklyMerit())
+	rec, err := f.war.GetWarBattle(f.ctx, 5002)
+	require.NoError(t, err)
+	assert.Equal(t, war.BountyTagHunted, rec.GetBountyOutcomeTag())
+	assert.Equal(t, uint64(100), rec.GetJackpotContribution(), "对局记录的额外奖励几列是猎手这一局拿到的全部额外奖励")
+	assert.Equal(t, uint64(4501), rec.GetJackpotSilver())
+	assert.Equal(t, uint64(25), rec.GetJackpotMerit())
+	assert.Equal(t, uint64(200), rec.GetAttackerFunds())
+
 	// Kafka 重投同一局:幂等闸门挡住,不重复发赏金。
 	_, err = f.war.SettleWarBattle(f.ctx, warHuntInput(5002, warTestHunter, warTestTarget, true))
 	require.ErrorIs(t, err, ErrWarBattleAlreadyDone)
 }
 
-// 撕单两半去向(r2-gw#2):银两档一半(向下取整)给目标、其余退给发布者本人,两条指令与撕单同事务。
+// 撕单两半去向(r2-gw#2):银两档一半(向下取整)给目标、其余退给发布者本人,两条指令与撕单同事务。撕单那一次也是一次反杀:
+// 目标的那一半托管与反杀赏金(3,000)合成一条领赏指令。
 func TestSettleWarBattle_BountyTornSplitsSilverBetweenTargetAndIssuer(t *testing.T) {
 	f := openWarFixture(t)
 	b := warActiveSilverBounty()
@@ -219,16 +246,20 @@ func TestSettleWarBattle_BountyTornSplitsSilverBetweenTargetAndIssuer(t *testing
 	out, err := f.war.SettleWarBattle(f.ctx, warHuntInput(5003, warTestHunter2, warTestTarget, false))
 	require.NoError(t, err)
 	assert.Equal(t, war.BountyTagTorn, out.BountyTag)
+	assert.Equal(t, uint32(pb.GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_TORN_BY_TARGET), out.BountyResolution.Status)
+	assert.Equal(t, uint64(2250), out.BountyResolution.RewardSilver)
+	assert.Equal(t, warTestIssuerGuild, out.BountyIssuerGuildID)
 	require.Len(t, out.CreatedOps, 2)
 
 	assert.Equal(t, uint32(pb.GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_TORN_BY_TARGET), warBounty(t, f).GetStatus())
-	toTarget, half := warOpSilver(t, f, warTestRewardOp)
+	toTarget, payout := warOpSilver(t, f, warTestRewardOp, rollbackpb.TransactionType_TX_GUILD_BOUNTY_PAYOUT)
 	assert.Equal(t, warTestTarget, toTarget)
-	assert.Equal(t, uint64(2250), half)
-	toIssuer, rest := warOpSilver(t, f, warTestRefundOp)
+	assert.Equal(t, uint64(2250+3000), payout, "托管的一半加反杀赏金")
+	toIssuer, rest := warOpSilver(t, f, warTestRefundOp, rollbackpb.TransactionType_TX_GUILD_BOUNTY_REFUND)
 	assert.Equal(t, warTestIssuer, toIssuer)
 	assert.Equal(t, uint64(2251), rest)
-	assert.Equal(t, uint64(4501), half+rest, "两半合计等于托管")
+	assert.Equal(t, uint64(4501), out.BountyResolution.RewardSilver+rest, "托管两半合计等于托管")
+	assert.Equal(t, uint64(150), econFunds(t, f.econFixture, warTestTargetGuild), "反杀赏金的帮会资金给目标这一局所在的帮")
 }
 
 // 公费档撕单:目标拿系统赏金池的一半银两,发单帮按实付资金退回一半(帮会资金,同事务),不退银两。
@@ -243,9 +274,9 @@ func TestSettleWarBattle_PublicBountyTornRefundsHalfTheFundsToIssuerGuild(t *tes
 
 	_, err := f.war.SettleWarBattle(f.ctx, warHuntInput(5004, warTestHunter2, warTestTarget, false))
 	require.NoError(t, err)
-	toTarget, half := warOpSilver(t, f, warTestRewardOp)
+	toTarget, payout := warOpSilver(t, f, warTestRewardOp, rollbackpb.TransactionType_TX_GUILD_BOUNTY_PAYOUT)
 	assert.Equal(t, warTestTarget, toTarget)
-	assert.Equal(t, uint64(3000), half)
+	assert.Equal(t, uint64(3000+3000), payout, "系统赏金池的一半加反杀赏金")
 	assert.False(t, econOpExists(t, f.econFixture, warTestRefundOp), "公费档不退银两")
 	assert.Equal(t, before+1000, econFunds(t, f.econFixture, warTestIssuerGuild))
 }
@@ -262,6 +293,7 @@ func TestSettleWarBattle_BountyPayoutLimitKeepsBountyAndEscrow(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, warTestHunter, out.BountyHeldRecipientID)
 	assert.Zero(t, out.BountyTag)
+	assert.Zero(t, out.BountyResolution, "整笔不转移:没有结案,不播")
 	assert.Empty(t, out.CreatedOps)
 	b := warBounty(t, f)
 	assert.Equal(t, uint32(pb.GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_ACTIVE), b.GetStatus())
@@ -288,7 +320,7 @@ func TestExpireBounty_RefundsSilverOnceAcrossRepeatedRuns(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, res.Expired)
 	require.True(t, res.HasOp)
-	to, silver := warOpSilver(t, f, warTestRefundOp)
+	to, silver := warOpSilver(t, f, warTestRefundOp, rollbackpb.TransactionType_TX_GUILD_BOUNTY_REFUND)
 	assert.Equal(t, warTestIssuer, to)
 	assert.Equal(t, uint64(4501), silver)
 	assert.Equal(t, uint32(pb.GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_EXPIRED), warBounty(t, f).GetStatus())
@@ -335,13 +367,64 @@ func TestExpireBounty_PublicFundsRefundOnceAndPendingEscrowUntouched(t *testing.
 	assert.False(t, econOpExists(t, f.econFixture, warTestRefundOp))
 }
 
+// 银两档追杀令的托管扣款终结时,追杀令在同一个终结事务里改状态(applyCounterparty):扣到账 → 追杀中(resolved_at 仍为 0);
+// 被拒 / 中止 / 只扣到一部分 → 扣款未成(resolved_at = 终结时刻)。只扣到一部分是 2026-12-05 补上的:之前它与其他种类一样
+// 跳过对侧账,追杀令永远停在"扣款确认中"—— 到期收尾与保留期清理都不认这个状态,它还在 24 小时内占着这个目标
+// "同时只许一张"的名额(fair-monetization-v2-asset-seams.md §1.7;已扣的那部分转人工补偿)。
+func TestPostBountyEscrowFinalizeSettlesTheBounty(t *testing.T) {
+	const escrowOpID uint64 = 880101
+	const finalNowMs = testNowMs + 50
+	cases := []struct {
+		name     string
+		status   assetop.Status
+		res      assetop.Result
+		want     pb.GuildWarBountyStatus
+		resolved uint64
+	}{
+		{"扣到账", assetop.StatusApplied, econAppliedResult(), pb.GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_ACTIVE, 0},
+		{"只扣到一部分", assetop.StatusAppliedPartial,
+			assetop.Result{Outcome: assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_APPLIED, Durable: true, Partial: true},
+			pb.GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_ESCROW_FAILED, finalNowMs},
+		{"被拒", assetop.StatusRejected, econRejectedResult(), pb.GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_ESCROW_FAILED, finalNowMs},
+		{"中止", assetop.StatusAborted, assetop.Result{}, pb.GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_ESCROW_FAILED, finalNowMs},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			f := openWarFixture(t)
+			bundle, err := warSilverBundle(4500)
+			require.NoError(t, err)
+			rec, row, hasOp, err := f.war.PostBounty(f.ctx, PostBountyInput{
+				BountyID: warTestBounty, ZoneID: warTestZone, WeekKey: warTestWeekKey, DayKey: econDayKey,
+				IssuerPlayerID: warTestIssuer, IssuerGuildID: warTestIssuerGuild,
+				TargetPlayerID: warTestTarget, TargetGuildID: warTestTargetGuild,
+				Tier:       pb.GuildWarBountyTier_GUILD_WAR_BOUNTY_TIER_NORMAL_SILVER,
+				CostSilver: 4500, PoolSilver: 4500, PublicBoard: true, TTLSec: 3600,
+				OpID: escrowOpID, DebitBundle: bundle,
+				LeaseUntilMs: testNowMs + econLeaseMs, LeaseToken: escrowOpID, NowMs: testNowMs,
+			})
+			require.NoError(t, err)
+			require.True(t, hasOp)
+			require.Equal(t, pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_ESCROW, row.Kind)
+			require.Equal(t, uint32(pb.GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_ESCROW_PENDING), rec.GetStatus())
+
+			finalized, err := f.store.Finalize(f.ctx, assetop.Op{OpID: escrowOpID, PlayerID: warTestIssuer}, tc.status, tc.res, finalNowMs)
+			require.NoError(t, err)
+			require.True(t, finalized)
+
+			b := warBounty(t, f)
+			assert.Equal(t, uint32(tc.want), b.GetStatus())
+			assert.Equal(t, tc.resolved, b.GetResolvedAtMs())
+		})
+	}
+}
+
 // 灵脉快照(r2-gw#3):算 BannerDelta 之后、提交之前灵脉被另一场结算改过 → 回 ErrWarSettleStale,整笔不写;快照仍有效则照常落定。
 func TestSettleWarBattle_StaleLeylineSnapshotConflicts(t *testing.T) {
 	f := openWarFixture(t)
 	require.NoError(t, f.war.EnsureZoneLeylines(f.ctx, warTestZone, testNowMs))
 	mustExec(t, f.ctx, f.db, "UPDATE guild_war_leyline SET owner_guild_id=?, banner_hp=? WHERE zone_id=? AND leyline_id=?",
 		warTestTargetGuild, 500, warTestZone, 1)
-	d := war.ApplyBannerImpact(nil, testNowMs, warTestTargetGuild, 500, 0, warTestHunterGuild, false, true, true, false)
+	d := war.ApplyBannerImpact(nil, testNowMs, warTestTargetGuild, 500, 0, warTestHunterGuild, false, false, true, true, false)
 	require.Less(t, d.HPAfter, uint32(500))
 
 	in := warHuntInput(5006, warTestHunter, warTestTarget, true)
@@ -520,7 +603,7 @@ func TestSettleWarBattle_BountyPayoutOwedWhenHunterWindowIsFull(t *testing.T) {
 	status, err := f.war.ConvertWarCreditOwed(f.ctx, owed[0], testNowMs+10_000)
 	require.NoError(t, err)
 	assert.Equal(t, WarOwedConverted, status)
-	to, silver := warOpSilver(t, f, warTestRewardOp)
+	to, silver := warOpSilver(t, f, warTestRewardOp, rollbackpb.TransactionType_TX_GUILD_BOUNTY_PAYOUT)
 	assert.Equal(t, warTestHunter, to)
 	assert.Equal(t, uint64(4501), silver)
 	assert.Empty(t, warAllOwed(t, f))
@@ -549,6 +632,7 @@ func TestExpireBounty_FullIssuerWindowExpiresAndOwesTheRefund(t *testing.T) {
 	assert.Equal(t, warTestIssuer, owed[0].PlayerID)
 	assert.Equal(t, warTestRefundOp, owed[0].OpID)
 	assert.Equal(t, warTestBounty, owed[0].SourceID)
+	assert.Equal(t, rollbackpb.TransactionType_TX_GUILD_BOUNTY_REFUND, owed[0].TxType, "退的是发布人本人托管的本金,不判获取封禁")
 
 	res, err = f.war.ExpireBounty(f.ctx, ExpireBountyInput{Bounty: b, RefundOpID: warTestRefundOp + 1, RefundBundle: bundle, NowMs: testNowMs})
 	require.NoError(t, err)
@@ -559,7 +643,7 @@ func TestExpireBounty_FullIssuerWindowExpiresAndOwesTheRefund(t *testing.T) {
 	status, err := f.war.ConvertWarCreditOwed(f.ctx, owed[0], testNowMs+10_000)
 	require.NoError(t, err)
 	assert.Equal(t, WarOwedConverted, status)
-	to, silver := warOpSilver(t, f, warTestRefundOp)
+	to, silver := warOpSilver(t, f, warTestRefundOp, rollbackpb.TransactionType_TX_GUILD_BOUNTY_REFUND)
 	assert.Equal(t, warTestIssuer, to)
 	assert.Equal(t, uint64(4501), silver)
 	assert.False(t, econOpExists(t, f.econFixture, warTestRefundOp+1))
@@ -597,4 +681,326 @@ func TestPurgeTerminalBounties_DeletesOnlyOldTerminalRows(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, id >= 5, b != nil, "bounty %d", id)
 	}
+}
+
+// 解散与破旗占灵脉的竞态(2026-12-07):旗势是按「攻方帮还在」算的,提交前攻方帮解散了 → 第 1 步锁攻方帮会行发现它没了,
+// 回 ErrWarSettleStale、整笔不写;按「攻方帮已不在」重算,破旗回归无主,灵脉不会判给一个不存在的帮。
+func TestSettleWarBattle_DisbandedAttackerCannotCaptureLeyline(t *testing.T) {
+	f := openWarFixture(t)
+	require.NoError(t, f.war.EnsureZoneLeylines(f.ctx, warTestZone, testNowMs))
+	mustExec(t, f.ctx, f.db, "UPDATE guild_war_leyline SET owner_guild_id=?, banner_hp=? WHERE zone_id=? AND leyline_id=?",
+		warTestTargetGuild, 1, warTestZone, 1)
+	planned := war.ApplyBannerImpact(nil, testNowMs, warTestTargetGuild, 1, 0, warTestHunterGuild, false, false, true, true, false)
+	require.True(t, planned.CapturedByWinner)
+
+	in := warHuntInput(5008, warTestHunter, warTestTarget, true)
+	in.BountyID = 0 // 只验灵脉
+	in.Record.WarBattleKind = uint32(pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_LEYLINE_PVP)
+	in.Record.LeylineId = 1
+	in.BannerDelta = &planned
+
+	_, err := f.repo.DisbandGuild(f.ctx, warTestHunterGuild, warTestHunter, testNowMs)
+	require.NoError(t, err)
+	exists, err := f.war.GuildRowExists(f.ctx, warTestHunterGuild)
+	require.NoError(t, err)
+	require.False(t, exists)
+
+	_, err = f.war.SettleWarBattle(f.ctx, in)
+	require.ErrorIs(t, err, ErrWarSettleStale)
+	assert.Zero(t, warBattleRows(t, f, 5008), "冲突时整笔回滚")
+
+	replanned := war.ApplyBannerImpact(nil, testNowMs, warTestTargetGuild, 1, 0, warTestHunterGuild, false, !exists, true, true, false)
+	require.True(t, replanned.BrokeBanner)
+	require.False(t, replanned.CapturedByWinner)
+	in.BannerDelta = &replanned
+	_, err = f.war.SettleWarBattle(f.ctx, in)
+	require.NoError(t, err)
+	rows, err := f.war.ListLeylines(f.ctx, warTestZone)
+	require.NoError(t, err)
+	cur, _ := war.FindLeylineBasis(rows, 1, warTestHunterGuild)
+	assert.Zero(t, cur.GetOwnerGuildId(), "破旗回归无主,不判给已解散的帮")
+}
+
+// 解散在同一事务里释放本帮灵脉、删本帮守旗快照(原先是提交之后另跑两条自动提交语句、错误被丢弃);别帮的灵脉与守旗不动。
+func TestDisbandGuild_ReleasesLeylineAndGarrisonInTheSameTransaction(t *testing.T) {
+	f := openWarFixture(t)
+	require.NoError(t, f.war.EnsureZoneLeylines(f.ctx, warTestZone, testNowMs))
+	mustExec(t, f.ctx, f.db, "UPDATE guild_war_leyline SET owner_guild_id=?, shield_until_ms=? WHERE zone_id=? AND leyline_id=?",
+		warTestHunterGuild, testNowMs+60_000, warTestZone, 2)
+	mustExec(t, f.ctx, f.db, "UPDATE guild_war_leyline SET owner_guild_id=? WHERE zone_id=? AND leyline_id=?", warTestTargetGuild, warTestZone, 1)
+	insertGarrison := "INSERT INTO guild_war_garrison (guild_id,slot_index,player_id,player_name,level,appearance_id,pet_name,pet_table_id,snapshot_payload,updated_ms) VALUES (?,?,?,?,?,?,?,?,?,?)"
+	mustExec(t, f.ctx, f.db, insertGarrison, warTestHunterGuild, 1, warTestHunter, "hunter", 30, 0, "", 0, []byte{}, testNowMs)
+	mustExec(t, f.ctx, f.db, insertGarrison, warTestHunterGuild, 2, warTestHunter2, "hunter2", 30, 0, "", 0, []byte{}, testNowMs)
+	mustExec(t, f.ctx, f.db, insertGarrison, warTestTargetGuild, 1, warTestTarget, "target", 30, 0, "", 0, []byte{}, testNowMs)
+
+	_, err := f.repo.DisbandGuild(f.ctx, warTestHunterGuild, warTestHunter, testNowMs+10)
+	require.NoError(t, err)
+
+	rows, err := f.war.ListLeylines(f.ctx, warTestZone)
+	require.NoError(t, err)
+	released, _ := war.FindLeylineBasis(rows, 2, 0)
+	assert.Zero(t, released.GetOwnerGuildId(), "解散帮的灵脉回归无主")
+	assert.Zero(t, released.GetShieldUntilMs())
+	other, _ := war.FindLeylineBasis(rows, 1, 0)
+	assert.Equal(t, warTestTargetGuild, other.GetOwnerGuildId(), "别帮的灵脉不动")
+	garrisonRows := func(guildID uint64) int {
+		var n int
+		require.NoError(t, f.db.QueryRowContext(f.ctx, "SELECT COUNT(*) FROM guild_war_garrison WHERE guild_id=?", guildID).Scan(&n))
+		return n
+	}
+	assert.Zero(t, garrisonRows(warTestHunterGuild), "解散帮的守旗快照全删")
+	assert.Equal(t, 1, garrisonRows(warTestTargetGuild), "别帮的守旗不动")
+}
+
+// ── 第 2 层奖励对齐策划表之后的结算一致性(docs/planning/guild-play-v2-implementation-plan.md「帮战奖励数值对齐策划表」) ──
+
+// warPlainInput 造一局不挂追杀令的 kind 局:猎手攻、目标守,hunterWon 定胜负,不带战后奖励指令。
+func warPlainInput(battleID uint64, kind pb.GuildWarBattleKind, hunterWon bool) SettleWarBattleInput {
+	in := warHuntInput(battleID, warTestHunter, warTestTarget, hunterWon)
+	in.Record.WarBattleKind = uint32(kind)
+	in.Record.BountyId, in.BountyID, in.BountyFacts = 0, 0, war.BountyFacts{}
+	return in
+}
+
+// warInsertBattle 直接插一行已结算对局(只填近期对局查询要用的几列),供递减查询用。
+func warInsertBattle(t *testing.T, f warFixture, battleID uint64, kind pb.GuildWarBattleKind, leylineID uint32, attackerGuild, defenderGuild, finishedAtMs uint64) {
+	t.Helper()
+	mustExec(t, f.ctx, f.db,
+		"INSERT INTO guild_war_battle (battle_id,zone_id,war_battle_kind,leyline_id,bounty_id,attacker_guild_id,defender_guild_id,outcome,total_rounds,banner_hp_before,banner_hp_after,banner_shielded,bounty_outcome_tag,jackpot_contribution,jackpot_silver,jackpot_merit,diminish_percent,attacker_contribution,attacker_silver,attacker_funds,attacker_merit,defender_contribution,defender_silver,defender_funds,defender_merit,summary_payload,finished_at_ms) VALUES (?,?,?,?,0,?,?,1,6,0,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,?,?)",
+		battleID, warTestZone, uint32(kind), leylineID, attackerGuild, defenderGuild, []byte("{}"), finishedAtMs)
+}
+
+// warSeedFeud 插一张进行中的宿敌约战:目标帮发起、猎手帮应战,比分 0:0,endsAtMs 到点。
+func warSeedFeud(t *testing.T, f warFixture, feudID, endsAtMs uint64) {
+	t.Helper()
+	started := endsAtMs - 7_200_000
+	mustExec(t, f.ctx, f.db,
+		"INSERT INTO guild_war_feud (feud_id,zone_id,issuer_guild_id,issuer_guild_name,target_guild_id,target_guild_name,status,issuer_wins,target_wins,issuer_merit,target_merit,created_at_ms,accept_deadline_ms,started_at_ms,ends_at_ms,winner_guild_id,updated_ms) VALUES (?,?,?,?,?,?,?,0,0,0,0,?,?,?,?,0,?)",
+		feudID, warTestZone, warTestTargetGuild, "target-guild", warTestHunterGuild, "hunter-guild",
+		uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_ACTIVE), started, started, started, endsAtMs, started)
+}
+
+// 反杀追兵(未到撕单数):目标拿反杀赏金(war.BountyCounterKillBonus)—— 3,000 银两走领赏指令、占一次当日领赏次数,
+// 帮贡 / 战功 / 帮会资金同事务入账;追杀令仍 ACTIVE、反杀数 +1,托管不动。
+func TestSettleWarBattle_CounterKillPaysTheTargetInTheSameTransaction(t *testing.T) {
+	f := openWarFixture(t)
+	warSeedBounty(t, f, warActiveSilverBounty())
+
+	out, err := f.war.SettleWarBattle(f.ctx, warHuntInput(5006, warTestHunter, warTestTarget, false))
+	require.NoError(t, err)
+	assert.Equal(t, war.BountyTagCounterKill, out.BountyTag)
+	require.Len(t, out.CreatedOps, 1)
+
+	b := warBounty(t, f)
+	assert.Equal(t, uint32(pb.GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_ACTIVE), b.GetStatus())
+	assert.Equal(t, uint32(1), b.GetCounterKills())
+	assert.Equal(t, warTestHunter, b.GetLastCounterAttackerId())
+	to, silver := warOpSilver(t, f, warTestRewardOp, rollbackpb.TransactionType_TX_GUILD_BOUNTY_PAYOUT)
+	assert.Equal(t, warTestTarget, to)
+	assert.Equal(t, uint64(3000), silver)
+	assert.False(t, econOpExists(t, f.econFixture, warTestRefundOp), "没撕单不退发布者")
+	used, _ := econCounterUsed(t, f.econFixture, warTestTarget, pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_WAR_BOUNTY_PAYOUT, bountyPayoutCounterRefID, econDayKey)
+	assert.Equal(t, uint32(1), used, "反杀赏金也占当日领赏次数")
+
+	total, _, _ := econContribution(t, f.econFixture, warTestTargetGuild, warTestTarget)
+	assert.Equal(t, uint64(80), total)
+	assert.Equal(t, uint64(150), econFunds(t, f.econFixture, warTestTargetGuild))
+	prog, err := f.war.GetWeeklyProgress(f.ctx, warTestTargetGuild, warTestWeekKey)
+	require.NoError(t, err)
+	assert.Equal(t, uint64(20), prog.GetGuildMerit())
+	rec, err := f.war.GetWarBattle(f.ctx, 5006)
+	require.NoError(t, err)
+	assert.Equal(t, war.BountyTagCounterKill, rec.GetBountyOutcomeTag())
+	assert.Equal(t, uint64(80), rec.GetJackpotContribution())
+	assert.Equal(t, uint64(3000), rec.GetJackpotSilver())
+	assert.Equal(t, uint64(20), rec.GetJackpotMerit())
+	assert.Equal(t, uint64(150), rec.GetDefenderFunds())
+	assert.Zero(t, rec.GetAttackerFunds())
+}
+
+// 目标当日领赏已满:这次反杀整笔不算 —— 不发反杀赏金、反杀数不加(撕单数照旧),本局其余照常落定。
+func TestSettleWarBattle_CounterKillHeldWhenTheTargetDailyPayoutIsFull(t *testing.T) {
+	f := openWarFixture(t)
+	warSeedBounty(t, f, warActiveSilverBounty())
+	mustExec(t, f.ctx, f.db,
+		"INSERT INTO guild_daily_counter (player_id, counter_kind, ref_id, period_key, used_count, updated_ms) VALUES (?,?,?,?,?,?)",
+		warTestTarget, int32(pb.GuildDailyCounterKind_GUILD_DAILY_COUNTER_KIND_WAR_BOUNTY_PAYOUT), bountyPayoutCounterRefID, econDayKey, 5, testNowMs)
+
+	out, err := f.war.SettleWarBattle(f.ctx, warHuntInput(5007, warTestHunter, warTestTarget, false))
+	require.NoError(t, err)
+	assert.Equal(t, warTestTarget, out.BountyHeldRecipientID)
+	assert.Equal(t, BountyHeldDailyLimit, out.BountyHeldReason)
+	assert.Zero(t, out.BountyTag)
+	assert.Empty(t, out.CreatedOps)
+	assert.Zero(t, warBounty(t, f).GetCounterKills())
+	assert.Zero(t, econFunds(t, f.econFixture, warTestTargetGuild), "额外奖励整笔不发")
+	assert.Equal(t, 1, warBattleRows(t, f, 5007))
+}
+
+// 守旗阵 / 灵脉守卫这类 AI 局不计连胜(ExcludedFromStreak):赢了不叠、输了不断 —— 否则踢 AI 刷高连胜再让熟人终结就能套走悬赏。
+func TestSettleWarBattle_AiSiegeNeitherExtendsNorBreaksTheStreak(t *testing.T) {
+	f := openWarFixture(t)
+	streak := func() uint32 {
+		st, err := f.war.GetPlayerWarState(f.ctx, warTestHunter, warTestZone, warTestWeekKey)
+		require.NoError(t, err)
+		return st.GetStreakCount()
+	}
+	_, err := f.war.SettleWarBattle(f.ctx, warPlainInput(5201, pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_FIELD_ROAD, true))
+	require.NoError(t, err)
+	require.Equal(t, uint32(1), streak(), "真人局赢了叠连胜")
+
+	for i, won := range []bool{true, false} {
+		in := warPlainInput(5202+uint64(i), pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_GARRISON_SIEGE, won)
+		in.PlayerCredits = in.PlayerCredits[:1] // 守旗阵的守方是 AI,没有真人入账
+		in.PlayerCredits[0].ExcludedFromStreak = true
+		_, err := f.war.SettleWarBattle(f.ctx, in)
+		require.NoError(t, err)
+		assert.Equal(t, uint32(1), streak(), "AI 局 won=%v 不碰连胜", won)
+	}
+	hist, err := f.war.GetWeeklyProgress(f.ctx, warTestTargetGuild, 0)
+	require.NoError(t, err)
+	assert.Zero(t, hist.GetFirstWinAtMs(), "守旗阵守方是 AI:守住了也不记建帮首胜史记")
+}
+
+// PlayerStateBasis:本局奖励按事务外读到的首人个人态算(终结连胜悬赏、递减)。锁住时不一样,说明期间另一局涉及他的结算先提交了
+// —— 整笔不写、回冲突;按新的个人态重算后照常提交。
+func TestSettleWarBattle_StalePlayerStateBasisConflicts(t *testing.T) {
+	f := openWarFixture(t)
+	basisOf := func(playerID uint64) PlayerStateBasis {
+		st, err := f.war.GetPlayerWarState(f.ctx, playerID, warTestZone, warTestWeekKey)
+		require.NoError(t, err)
+		return PlayerStateBasisOf(playerID, st)
+	}
+	staleTarget := basisOf(warTestTarget)
+	assert.Equal(t, PlayerStateBasisOf(warTestTarget, nil), staleTarget, "没有个人态行按全 0 记")
+
+	// 另一局先提交:目标赢了一场,连胜与保护截止都变了。
+	_, err := f.war.SettleWarBattle(f.ctx, warPlainInput(5301, pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_FIELD_ROAD, false))
+	require.NoError(t, err)
+
+	in := warPlainInput(5302, pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_FIELD_ROAD, true)
+	in.StateBases = []PlayerStateBasis{basisOf(warTestHunter), staleTarget}
+	_, err = f.war.SettleWarBattle(f.ctx, in)
+	require.ErrorIs(t, err, ErrWarSettleStale)
+	assert.Zero(t, warBattleRows(t, f, 5302), "冲突时整笔回滚")
+
+	in.StateBases[1] = basisOf(warTestTarget)
+	_, err = f.war.SettleWarBattle(f.ctx, in)
+	require.NoError(t, err)
+	assert.Equal(t, 1, warBattleRows(t, f, 5302))
+}
+
+// 宿敌约战比分在结算事务里计入(第 9b 步):胜场与两方帮本局实际入账的周战功。约战已收官、或本局结束时已过约战结束时刻,
+// 回冲突、整笔不写(调用方重算成非约战局)。
+func TestSettleWarBattle_FeudScoreCountsInTheSettlementTransaction(t *testing.T) {
+	f := openWarFixture(t)
+	const feudID uint64 = 66001
+	warSeedFeud(t, f, feudID, testNowMs+3_600_000)
+
+	in := warPlainInput(5401, pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_FIELD_ROAD, true) // 猎手帮(应战方)攻、胜
+	in.FeudID = feudID
+	in.AttackerMeritAdd, in.DefenderMeritAdd = 36, 15
+	_, err := f.war.SettleWarBattle(f.ctx, in)
+	require.NoError(t, err)
+	feud, err := f.war.GetActiveFeudBetween(f.ctx, warTestHunterGuild, warTestTargetGuild, testNowMs)
+	require.NoError(t, err)
+	require.NotNil(t, feud)
+	assert.Equal(t, uint32(1), feud.GetTargetWins(), "应战方攻下一局")
+	assert.Zero(t, feud.GetIssuerWins())
+	assert.Equal(t, uint64(36), feud.GetTargetMerit())
+	assert.Equal(t, uint64(15), feud.GetIssuerMerit())
+
+	cases := []struct {
+		name  string
+		query string
+		args  []any
+	}{
+		{"本局结束时约战已到点", "UPDATE guild_war_feud SET ends_at_ms=? WHERE feud_id=?", []any{testNowMs, feudID}},
+		{"约战已收官", "UPDATE guild_war_feud SET status=?, ends_at_ms=? WHERE feud_id=?",
+			[]any{uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_FINISHED), testNowMs + 3_600_000, feudID}},
+	}
+	for i, tc := range cases {
+		mustExec(t, f.ctx, f.db, tc.query, tc.args...)
+		battleID := 5402 + uint64(i)
+		next := warPlainInput(battleID, pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_FIELD_ROAD, true)
+		next.FeudID = feudID
+		_, err = f.war.SettleWarBattle(f.ctx, next)
+		require.ErrorIs(t, err, ErrWarSettleStale, tc.name)
+		assert.Zero(t, warBattleRows(t, f, battleID), tc.name)
+	}
+}
+
+// 约战到点后留结算宽限(war.FeudSettleGraceSec,allowed lateness):宽限内还没收官,照实按进行中返回;约战结束前打完、宽限内才结算到的
+// 对局照常计分;过了宽限才收官定胜负,而且只收一次。
+func TestGetActiveOrPendingFeud_FinishesOnlyAfterTheSettleGrace(t *testing.T) {
+	f := openWarFixture(t)
+	const feudID uint64 = 66002
+	warSeedFeud(t, f, feudID, testNowMs)
+	grace := uint64(war.FeudSettleGraceSec) * 1000
+
+	active, finished, err := f.war.GetActiveOrPendingFeud(f.ctx, warTestHunterGuild, testNowMs-1)
+	require.NoError(t, err)
+	require.NotNil(t, active, "到点前进行中")
+	assert.Nil(t, finished)
+
+	active, finished, err = f.war.GetActiveOrPendingFeud(f.ctx, warTestHunterGuild, testNowMs)
+	require.NoError(t, err)
+	require.NotNil(t, active, "宽限内还没收官,照实按进行中返回(面板展示由 logic 按 ends_at 判断)")
+	assert.Equal(t, uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_ACTIVE), active.GetStatus())
+	assert.Nil(t, finished, "宽限内不收官")
+
+	late := warPlainInput(5501, pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_FIELD_ROAD, true)
+	late.Record.FinishedAtMs, late.NowMs = testNowMs-1000, testNowMs-1000 // 约战结束前 1 秒打完
+	late.FeudID = feudID
+	_, err = f.war.SettleWarBattle(f.ctx, late)
+	require.NoError(t, err, "宽限内结算到的约战期内对局照常计分")
+
+	active, finished, err = f.war.GetActiveOrPendingFeud(f.ctx, warTestHunterGuild, testNowMs+grace)
+	require.NoError(t, err)
+	assert.Nil(t, active)
+	require.NotNil(t, finished, "过了宽限收官")
+	assert.Equal(t, uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_FINISHED), finished.GetStatus())
+	assert.Equal(t, uint32(1), finished.GetTargetWins())
+	assert.Equal(t, warTestHunterGuild, finished.GetWinnerGuildId(), "宽限内计入的那一局定了胜负")
+
+	active, finished, err = f.war.GetActiveOrPendingFeud(f.ctx, warTestHunterGuild, testNowMs+grace+1)
+	require.NoError(t, err)
+	assert.Nil(t, active)
+	assert.Nil(t, finished, "只收官一次(只播一次)")
+}
+
+// 同对手递减按两帮之间双向的近期对局算(ListRecentBattlesBetweenGuilds):攻守两个方向都算,别的帮、窗口外的不算。
+// 守旗阵递减只看同一座守旗阵(ListRecentSiegesOnGarrison):同攻方帮、同守方帮(无主灵脉为 0)、同灵脉的守旗阵局。
+func TestListRecentWarBattlesForDiminishing(t *testing.T) {
+	f := openWarFixture(t)
+	since := testNowMs - 1_800_000
+	pvp := pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_FIELD_ROAD
+	siege := pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_GARRISON_SIEGE
+	warInsertBattle(t, f, 5601, pvp, 0, warTestHunterGuild, warTestTargetGuild, testNowMs-1000)
+	warInsertBattle(t, f, 5602, pvp, 0, warTestTargetGuild, warTestHunterGuild, testNowMs-2000) // 反方向
+	warInsertBattle(t, f, 5603, pvp, 0, warTestHunterGuild, warTestIssuerGuild, testNowMs-500)  // 别的帮
+	warInsertBattle(t, f, 5604, pvp, 0, warTestHunterGuild, warTestTargetGuild, since-1)        // 窗口外
+	finishedTimes := func(rows []*pb.GuildWarBattleRecord) []uint64 {
+		var out []uint64
+		for _, r := range rows {
+			out = append(out, r.GetFinishedAtMs())
+		}
+		return out
+	}
+	for _, pair := range [][2]uint64{{warTestHunterGuild, warTestTargetGuild}, {warTestTargetGuild, warTestHunterGuild}} {
+		rows, err := f.war.ListRecentBattlesBetweenGuilds(f.ctx, pair[0], pair[1], since)
+		require.NoError(t, err)
+		assert.ElementsMatch(t, []uint64{testNowMs - 1000, testNowMs - 2000}, finishedTimes(rows), "%v", pair)
+	}
+
+	warInsertBattle(t, f, 5701, siege, 1, warTestHunterGuild, warTestTargetGuild, testNowMs-300)
+	warInsertBattle(t, f, 5702, siege, 2, warTestHunterGuild, warTestTargetGuild, testNowMs-300) // 别的灵脉
+	warInsertBattle(t, f, 5703, siege, 1, warTestHunterGuild, 0, testNowMs-400)                  // 无主时的灵脉守卫
+	warInsertBattle(t, f, 5704, pvp, 1, warTestHunterGuild, warTestTargetGuild, testNowMs-300)   // 不是守旗阵
+	rows, err := f.war.ListRecentSiegesOnGarrison(f.ctx, warTestHunterGuild, warTestTargetGuild, 1, since)
+	require.NoError(t, err)
+	assert.Equal(t, []uint64{testNowMs - 300}, finishedTimes(rows))
+	rows, err = f.war.ListRecentSiegesOnGarrison(f.ctx, warTestHunterGuild, 0, 1, since)
+	require.NoError(t, err)
+	assert.Equal(t, []uint64{testNowMs - 400}, finishedTimes(rows))
 }

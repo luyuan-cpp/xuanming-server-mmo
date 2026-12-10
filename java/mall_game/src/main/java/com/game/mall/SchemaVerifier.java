@@ -38,8 +38,9 @@ final class SchemaVerifier {
      * 存储合同戳,与 schema.sql 末行一致。2026-11-24 起换新:托管引用放宽至 VARCHAR(32) 兼容 trade:<uint64>,
      * 寄售增加 designated_buyer_account,卖家收入增加 dispute_frozen_fen / dispute_case_id 及 CHECK 约束。
      * 2026-11-26 再换新:管理命令行加发起人 / 批准人(proposer / approver),双人复核批 4。
+     * 2026-12-07 再换新:扣回待办的状态加 REFUND_PENDING(偶数修订号付款有效而补发到不了位,转退款)。
      */
-    static final String STORAGE_CONTRACT = "mall-game-official-sku-v5-admin-approval";
+    static final String STORAGE_CONTRACT = "mall-game-official-sku-v6-reversal-refund";
     private SchemaVerifier() {}
     static void verify(JdbcTemplate jdbc, DataSource source) throws SQLException {
         List<Map<String, Object>> version = jdbc.queryForList("SELECT version,storage_contract FROM commerce_schema_version");

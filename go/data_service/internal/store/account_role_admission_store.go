@@ -36,7 +36,7 @@ func ensureRoleAdmissionSchema(ctx context.Context, db *sql.DB, name string) err
 			return err
 		}
 		if !slices.Equal(keys, []string{key, "scene_instance_id"}) {
-			return errors.New("角色入场／排空表主键不符")
+			return errors.New("role admission / drain table has an unexpected primary key")
 		}
 		var typ string
 		var width sql.NullInt64
@@ -44,7 +44,7 @@ func ensureRoleAdmissionSchema(ctx context.Context, db *sql.DB, name string) err
 			return err
 		}
 		if typ != "varbinary" || !width.Valid || width.Int64 != 36 {
-			return errors.New("角色入场／排空实例列必须逐字节比较")
+			return errors.New("the scene_instance_id column of the role admission / drain table must compare byte by byte (VARBINARY(36))")
 		}
 	}
 	return nil
@@ -89,7 +89,7 @@ func readAdmission(ctx context.Context, tx *sql.Tx, player uint64, instance stri
 func admissionIdentity(r *dbpb.AccountRoleAdmission) (*base.RoleAdmissionIdentity, error) {
 	i := &base.RoleAdmissionIdentity{}
 	if len(r.IdentityProto) > 1024 || proto.Unmarshal(r.IdentityProto, i) != nil || !accountdirectory.ValidAdmission(i) || i.PlayerId != r.PlayerId || i.SceneInstanceId != r.SceneInstanceId || i.Generation != r.HighestGeneration || r.ClosedThrough > r.HighestGeneration || len(r.RequestDigest) != 32 || (len(r.CloseDigest) != 0 && len(r.CloseDigest) != 32) || !accountdirectory.ValidSaveFloor(r.RequiredOwnerEpoch, r.RequiredSaveSeq) {
-		return nil, errors.New("角色入场登记原件损坏")
+		return nil, errors.New("the role admission registration original is corrupt")
 	}
 	return i, nil
 }
@@ -180,7 +180,7 @@ func (s *AccountRoleAdmissionStore) CloseAdmissions(ctx context.Context, in *dsp
 	if !s.ready() {
 		return nil, accountdirectory.ErrUnavailable
 	}
-	if in == nil || in.PlayerId == 0 || !accountdirectory.ValidSceneInstance(in.SceneInstanceId) || in.OwnerRevision == 0 || in.ThroughGeneration == 0 || !accountdirectory.ValidSaveFloor(in.RequiredOwnerEpoch, in.RequiredSaveSeq) {
+	if in == nil || in.PlayerId == 0 || !accountdirectory.ValidSceneInstance(in.SceneInstanceId) || in.OwnerRevision == 0 || in.ThroughGeneration == 0 || !accountdirectory.ValidSaveFloor(in.RequiredOwnerEpoch, in.RequiredSaveSeq) || !closingIdentityMatches(in) {
 		return nil, accountdirectory.ErrInvalid
 	}
 	digest, err := roleTradeDigest(in)
@@ -203,11 +203,33 @@ func (s *AccountRoleAdmissionStore) CloseAdmissions(ctx context.Context, in *dsp
 			return accountdirectory.ErrConflict
 		}
 		r, err := readAdmission(ctx, tx, in.PlayerId, in.SceneInstanceId)
+		if errors.Is(err, accountdirectory.ErrMissing) {
+			// 没有登记行就不会是持有者:持有者只从已有的登记行拍下来,登记行永不删除。
+			if err = writeClosingFence(ctx, tx, in, nil, digest); err != nil {
+				return err
+			}
+			out = &dspb.CloseRoleAdmissionsResponse{ClosedThrough: in.ThroughGeneration}
+			return nil
+		}
 		if err != nil {
 			return err
 		}
+		// 本实例是当前交易还没排空的持有者:登记只能由 AckDrain 或判死关。这里先关了,scene 会当终态回收本地原件,
+		// 之后到的封存找不到原件,交易卡在 FREEZING / CANCEL_PENDING。拒掉之后 scene 留着原件每秒重试,封存到了走 AckDrain。
+		if pending, err := undrainedTradeHolder(ctx, tx, role.TradeListingId, in.SceneInstanceId); err != nil {
+			return err
+		} else if pending {
+			return accountdirectory.ErrConflict
+		}
+		if in.ThroughGeneration > r.HighestGeneration {
+			if err = writeClosingFence(ctx, tx, in, r, digest); err != nil {
+				return err
+			}
+			out = &dspb.CloseRoleAdmissionsResponse{ClosedThrough: in.ThroughGeneration}
+			return nil
+		}
 		i, _ := admissionIdentity(r)
-		if i.OwnerRevision != in.OwnerRevision || in.ThroughGeneration > r.HighestGeneration || in.ThroughGeneration < r.ClosedThrough {
+		if i.OwnerRevision != in.OwnerRevision || in.ThroughGeneration < r.ClosedThrough {
 			return accountdirectory.ErrConflict
 		}
 		if in.ThroughGeneration == r.ClosedThrough {
@@ -231,6 +253,68 @@ func (s *AccountRoleAdmissionStore) CloseAdmissions(ctx context.Context, in *dsp
 		return nil, err
 	}
 	return out, nil
+}
+
+// closingIdentityMatches:带了原件就必须正是请求要关的这一代;不带只能关 SQL 已经有的世代。
+func closingIdentityMatches(in *dspb.CloseRoleAdmissionsRequest) bool {
+	i := in.Identity
+	return i == nil || (accountdirectory.ValidAdmission(i) && proto.Size(i) <= 1024 && i.PlayerId == in.PlayerId &&
+		i.SceneInstanceId == in.SceneInstanceId && i.Generation == in.ThroughGeneration && i.OwnerRevision == in.OwnerRevision)
+}
+
+// writeClosingFence 写「关到 through 这一代」的关闭栅栏,r 为 nil 表示还没有登记行。走到这里是 scene 本地最后一次登记
+// 结局未知(三次都没拿到回包)而 SQL 其实没有这一代:用 Close 带来的原件把登记行推到这一代并同时关闭,迟到落地的同代登记
+// 在 Register 的 closed_through 检查上被挡住。旧世代还开着就一起关:scene 只在本进程这名玩家的实体没了、存盘都落定之后
+// 才发 Close,一个实例只有本进程一个写者。不带原件写不了合法的登记行,照旧拒绝。
+func writeClosingFence(ctx context.Context, tx *sql.Tx, in *dspb.CloseRoleAdmissionsRequest, r *dbpb.AccountRoleAdmission, digest []byte) error {
+	if in.Identity == nil {
+		if r == nil {
+			return accountdirectory.ErrMissing
+		}
+		return accountdirectory.ErrConflict
+	}
+	raw, err := proto.Marshal(in.Identity)
+	if err != nil {
+		return err
+	}
+	// request_digest 记这份原件登记时的请求摘要;Register 先判 closed_through,同代重放走不到摘要比较。
+	registered, err := roleTradeDigest(&dspb.RegisterRoleAdmissionRequest{Identity: in.Identity})
+	if err != nil {
+		return err
+	}
+	if r == nil {
+		_, err = tx.ExecContext(ctx, "INSERT INTO account_role_admission(player_id,scene_instance_id,highest_generation,closed_through,identity_proto,request_digest,required_owner_epoch,required_save_seq,close_digest,updated_ms) VALUES (?,?,?,?,?,?,?,?,?,"+dbNowMsSQL+")",
+			in.PlayerId, []byte(in.SceneInstanceId), in.ThroughGeneration, in.ThroughGeneration, raw, registered, in.RequiredOwnerEpoch, in.RequiredSaveSeq, digest)
+		return err
+	}
+	// 同一个进程 UUID 的物理节点身份不变;旧世代还开着时修订也必须相同(过户之前旧修订的登记全部已关)。
+	old, _ := admissionIdentity(r)
+	if old.SceneNodeId != in.Identity.SceneNodeId || old.ZoneId != in.Identity.ZoneId || (r.ClosedThrough < r.HighestGeneration && old.OwnerRevision != in.OwnerRevision) {
+		return accountdirectory.ErrConflict
+	}
+	epoch, seq := r.RequiredOwnerEpoch, r.RequiredSaveSeq
+	if saveFloorAfter(in.RequiredOwnerEpoch, in.RequiredSaveSeq, epoch, seq) {
+		epoch, seq = in.RequiredOwnerEpoch, in.RequiredSaveSeq
+	}
+	_, err = tx.ExecContext(ctx, "UPDATE account_role_admission SET highest_generation=?,closed_through=?,identity_proto=?,request_digest=?,required_owner_epoch=?,required_save_seq=?,close_digest=?,updated_ms="+dbNowMsSQL+" WHERE player_id=? AND scene_instance_id=?",
+		in.ThroughGeneration, in.ThroughGeneration, raw, registered, epoch, seq, digest, in.PlayerId, []byte(in.SceneInstanceId))
+	return err
+}
+
+// undrainedTradeHolder 核本实例是不是交易 listing 还没排空的持有者。锁读:持有者行只在角色行锁下插入、改排空,调用方已持有角色行锁。
+func undrainedTradeHolder(ctx context.Context, tx *sql.Tx, listing uint64, instance string) (bool, error) {
+	if listing == 0 {
+		return false, nil
+	}
+	var drained uint32
+	err := tx.QueryRowContext(ctx, "SELECT drained FROM account_role_trade_holder WHERE listing_id=? AND scene_instance_id=? FOR UPDATE", listing, []byte(instance)).Scan(&drained)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return drained == 0, nil
 }
 
 // 快照与 Register/Close 都在同一 role 行锁内，固定本轮全集；不靠在线索引或 TTL 猜排空。
@@ -298,7 +382,7 @@ func readRoleTradeHolders(ctx context.Context, tx *sql.Tx, listing uint64) ([]*d
 		}
 		seal := &base.RoleTradeSeal{}
 		if len(raw) > 512 || proto.Unmarshal(raw, seal) != nil || !accountdirectory.ValidTradeSeal(seal) || seal.SceneInstanceId != instance || seal.ListingId != listing || drained > 1 || len(out) >= accountdirectory.MaxTradeHolders {
-			return nil, errors.New("角色冻结 holder 原件损坏或超过硬上限")
+			return nil, errors.New("a role freeze holder original is corrupt or exceeds the hard limit")
 		}
 		out = append(out, &dspb.AccountRoleTradeHolder{Seal: seal, Drained: drained == 1})
 	}

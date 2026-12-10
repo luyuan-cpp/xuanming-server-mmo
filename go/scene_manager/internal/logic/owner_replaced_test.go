@@ -66,19 +66,31 @@ func observeInstanceGoneAtForTest(instance string, ago time.Duration) {
 	instanceGoneObservedMu.Unlock()
 }
 
+// setKnownRegistrationSinceForTest 把镜像里一条注册的在册起点(证据 b)摆到 since。键必须已在镜像里。
+func setKnownRegistrationSinceForTest(t *testing.T, key string, since time.Time) {
+	t.Helper()
+	knownNodesMu.Lock()
+	defer knownNodesMu.Unlock()
+	entry, ok := knownNodes[key]
+	require.True(t, ok, "镜像里没有 %s", key)
+	entry.registeredSince = since
+	knownNodes[key] = entry
+}
+
 // stubFreshRegistryForTest 替换 etcd 复核:holderPresent 为真时在册集合里有旧实例,否则只有新实例。返回调用计数。
 func stubFreshRegistryForTest(t *testing.T, holderPresent bool, err error) *atomic.Int32 {
 	t.Helper()
 	calls := &atomic.Int32{}
 	prev := freshRegistryInstancesOverride
-	freshRegistryInstancesOverride = func(context.Context) (map[string]struct{}, error) {
+	freshRegistryInstancesOverride = func(context.Context) (map[string]string, error) {
 		calls.Add(1)
 		if err != nil {
 			return nil, err
 		}
-		instances := map[string]struct{}{replacedNewInstance: {}}
+		// GO-3 只看在不在册、不看节点号,两个实例都记在夹具的 node 10 上。
+		instances := map[string]string{replacedNewInstance: "10"}
 		if holderPresent {
-			instances[replacedOldInstance] = struct{}{}
+			instances[replacedOldInstance] = "10"
 		}
 		return instances, nil
 	}
@@ -144,7 +156,8 @@ func TestEnterScene_ReplacedOwnerAfterBarrierIsTakenOver(t *testing.T) {
 	assert.Equal(t, "2", sceneCountText(sc, oldScene), "旧场景占的人数要还回去")
 }
 
-// 本副本第一次确认旧实例不在册:屏障从此刻起算,一个字节都不改地回 17;屏障内重试不再打 etcd。
+// 本副本第一次确认旧实例不在册(没有它的消失记录,镜像里也没有现任实例的在册起点):屏障从此刻起算,
+// 一个字节都不改地回 17;屏障内重试不再打 etcd。
 func TestEnterScene_ReplacedOwnerFirstObservationStartsBarrier(t *testing.T) {
 	sc, mr := newTestSvcCtxWithWorldScenes(t)
 	captured := capturingKafkaWriter(sc)
@@ -189,6 +202,49 @@ func TestEnterScene_ReplacedOwnerUnverifiedRejectsRetryably(t *testing.T) {
 	assert.Empty(t, *captured)
 }
 
+// 2026-12-09 本地日志的形态(§13.11):scene_manager 与 scene 一起重启,本副本从没见过旧实例在册,没有它的消失记录;
+// 但 node 10 的现任实例在本副本镜像里已连续在册满一个屏障 —— 旧实例的占位键在那之前就没了。第一次进场景就接管。
+func TestEnterScene_ReplacedOwnerBarrierCountsFromSuccessorRegistration(t *testing.T) {
+	sc, mr := newTestSvcCtxWithWorldScenes(t)
+	captured := capturingKafkaWriter(sc)
+	const (
+		playerID = uint64(6341)
+		oldScene = uint64(7341)
+		targetID = uint64(7342)
+	)
+	seedReplacedHolder(t, sc, mr, playerID, oldScene, targetID)
+	setKnownRegistrationSinceForTest(t, replacedNodeKey, time.Now().Add(-2*sceneReentryBarrier(sc)))
+	calls := stubFreshRegistryForTest(t, false, nil)
+
+	resp := enterReplacedForTest(t, sc, playerID, targetID)
+	require.Equal(t, uint32(0), resp.ErrorCode, "现任实例在册已满一个屏障,旧实例只会更早消失")
+	assert.Equal(t, int32(1), calls.Load(), "放行前照样向 etcd 复核一次")
+	assert.Equal(t, "2", ownerEpochRaw(t, sc, playerID), "接管必须铸新 epoch")
+	require.Len(t, *captured, 1)
+	assert.Equal(t, uint64(2), decodeRoutePlayerEvent(t, (*captured)[0]).OwnerEpoch)
+}
+
+// 现任实例在册还不满一个屏障、也没有消失记录:屏障从它的在册起点算,一个字节不改地回 17,屏障内不打 etcd。
+func TestEnterScene_ReplacedOwnerRecentSuccessorRegistrationHoldsBarrier(t *testing.T) {
+	sc, mr := newTestSvcCtxWithWorldScenes(t)
+	captured := capturingKafkaWriter(sc)
+	const (
+		playerID = uint64(6346)
+		oldScene = uint64(7346)
+		targetID = uint64(7347)
+	)
+	locRaw := seedReplacedHolder(t, sc, mr, playerID, oldScene, targetID)
+	setKnownRegistrationSinceForTest(t, replacedNodeKey, time.Now().Add(-time.Second))
+	calls := stubFreshRegistryForTest(t, false, nil)
+
+	resp := enterReplacedForTest(t, sc, playerID, targetID)
+	assert.Equal(t, constants.ErrSceneReentryBarrier, resp.ErrorCode)
+	assert.Equal(t, locRaw, identLocationRaw(t, sc, playerID), "location 一个字节都不改")
+	assert.Equal(t, "1", ownerEpochRaw(t, sc, playerID), "不得铸造")
+	assert.Empty(t, *captured, "不得发路由")
+	assert.Zero(t, calls.Load(), "已有起点、屏障未过:不打 etcd")
+}
+
 // 缺任何一条证据都沿用原判定(fail-closed)。每个子用例都把消失观察摆到屏障之前,只变一条前提。
 func TestPlayerLocationOwnerReplacedRequiresEveryPieceOfEvidence(t *testing.T) {
 	const playerID = uint64(6321)
@@ -214,7 +270,7 @@ func TestPlayerLocationOwnerReplacedRequiresEveryPieceOfEvidence(t *testing.T) {
 		{name: "资格原文不规范", arrange: func(t *testing.T, mr *miniredis.Miniredis) {
 			seedHandoffFenceForTest(t, mr, playerID, "1|"+replacedOldInstance+"|3|bad|H|bad")
 		}},
-		{name: "旧实例仍挂在别的键下(失租后以新号重注册,进程还活着)", arrange: func(t *testing.T, mr *miniredis.Miniredis) {
+		{name: "旧实例仍挂在别的键下(镜像里任何键登记着它都算在册)", arrange: func(t *testing.T, mr *miniredis.Miniredis) {
 			held(t, mr)
 			registerKnownInstanceForTest(t, "SceneNodeService.rpc/replaced-11", testZoneId, "11", replacedOldInstance)
 		}},
@@ -311,13 +367,79 @@ func TestPlayerLocationOwnerReplacedRequiresEveryPieceOfEvidence(t *testing.T) {
 	})
 }
 
-// 复核只读占位键:值是 UUID 原文(不是 JSON),空值不算任何进程。
+// 屏障起点取两种证据里早的:重同步把消失记录保守地后推到此刻(reconcileInstanceGoneObservationsAfterResync)时,
+// 已连续在册多时的现任实例不该再压一个屏障;消失记录更早时照它放行。两种都在屏障内才 pending,且不打 etcd。
+func TestPlayerLocationOwnerReplacedBarrierStartsAtTheEarlierEvidence(t *testing.T) {
+	const playerID = uint64(6351)
+	loc := &scene_manager.PlayerLocation{SceneId: 7351, NodeId: "10", ZoneId: testZoneId, OwnerEpoch: 1}
+	cases := []struct {
+		name                              string
+		goneBarriersAgo, sinceBarriersAgo time.Duration // 以屏障时长为单位
+		want                              ownerReplacedVerdict
+		wantRechecks                      int32
+	}{
+		{name: "消失记录被重同步后推到此刻、在册起点早于一个屏障", goneBarriersAgo: 0, sinceBarriersAgo: 2, want: ownerReplacedTakeover, wantRechecks: 1},
+		{name: "消失记录早于一个屏障、在册起点刚开始", goneBarriersAgo: 2, sinceBarriersAgo: 0, want: ownerReplacedTakeover, wantRechecks: 1},
+		{name: "两种证据都在屏障内", goneBarriersAgo: 0, sinceBarriersAgo: 0, want: ownerReplacedBarrierPending},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			sc, mr := newTestSvcCtxWithWorldScenes(t)
+			clearKnownNodesForTest()
+			t.Cleanup(clearKnownNodesForTest)
+			markKnownNodesSyncedForTest(t)
+			forgetInstanceGoneObservationForTest(t, replacedOldInstance)
+			registerKnownInstanceForTest(t, replacedNodeKey, testZoneId, "10", replacedNewInstance)
+			barrier := sceneReentryBarrier(sc)
+			observeInstanceGoneAtForTest(replacedOldInstance, tc.goneBarriersAgo*barrier)
+			setKnownRegistrationSinceForTest(t, replacedNodeKey, time.Now().Add(-tc.sinceBarriersAgo*barrier))
+			calls := stubFreshRegistryForTest(t, false, nil)
+			seedHandoffFenceForTest(t, mr, playerID, holderFenceForTest(1, replacedOldInstance, handofffence.HandoffFenceHeld))
+
+			verdict := NewEnterSceneLogic(context.Background(), sc).playerLocationOwnerReplaced(playerID, loc, testZoneId, 1,
+				barrierSiteReplacedOwnerTakeover)
+			assert.Equal(t, tc.want, verdict)
+			assert.Equal(t, tc.wantRechecks, calls.Load())
+		})
+	}
+}
+
+// 复核只读占位键:值是 UUID 原文(不是 JSON),空值不算任何进程;节点号取键名最后一段。
 func TestAllocationInstancesReadsRawUUIDs(t *testing.T) {
-	instances := allocationInstances([][]byte{[]byte(replacedNewInstance), nil, []byte(""), []byte(replacedOldInstance)})
-	assert.Len(t, instances, 2)
-	assert.Contains(t, instances, replacedNewInstance)
-	assert.Contains(t, instances, replacedOldInstance)
+	prefix := sceneNodeAllocationPrefix + "node_type/1/node_id/"
+	instances := allocationInstances([]*mvccpb.KeyValue{
+		{Key: []byte(prefix + "10"), Value: []byte(replacedNewInstance)},
+		{Key: []byte(prefix + "11"), Value: nil},
+		{Key: []byte(prefix + "12"), Value: []byte("")},
+		{Key: []byte(prefix + "13"), Value: []byte(replacedOldInstance)},
+	})
+	assert.Equal(t, map[string]string{replacedNewInstance: "10", replacedOldInstance: "13"}, instances)
 	assert.Empty(t, allocationInstances(nil))
+}
+
+// 节点号认不出记成 "",判死释放按「可能就在判死节点上」不释放(dead_holder_release.go):键名不是 .../node_id/<十进制>,
+// 或同一个实例占着两个不同的号(按协议不会出现)。同一个号重复出现不算歧义。
+func TestAllocationInstancesUnknownNodeIsEmpty(t *testing.T) {
+	prefix := sceneNodeAllocationPrefix + "node_type/1/node_id/"
+	const (
+		twoNodes   = "66666666-6666-4666-8666-666666666666"
+		sameTwice  = "77777777-7777-4777-8777-777777777777"
+		badSuffix  = "88888888-8888-4888-8888-888888888888"
+		noNodePart = "99999999-9999-4999-8999-999999999999"
+	)
+	instances := allocationInstances([]*mvccpb.KeyValue{
+		{Key: []byte(prefix + "20"), Value: []byte(twoNodes)},
+		{Key: []byte(prefix + "21"), Value: []byte(twoNodes)},
+		{Key: []byte(prefix + "20"), Value: []byte(twoNodes)},
+		{Key: []byte(prefix + "22"), Value: []byte(sameTwice)},
+		{Key: []byte(prefix + "22"), Value: []byte(sameTwice)},
+		{Key: []byte(prefix + "23/extra"), Value: []byte(badSuffix)},
+		{Key: []byte(sceneNodeAllocationPrefix + "node_type/1/23"), Value: []byte(noNodePart)},
+	})
+	assert.Equal(t, map[string]string{twoNodes: "", sameTwice: "22", badSuffix: "", noNodePart: ""}, instances)
+	assert.Equal(t, "", allocationNodeID(prefix))
+	assert.Equal(t, "", allocationNodeID(prefix+"-1"))
+	assert.Equal(t, "7", allocationNodeID(prefix+"7"))
 }
 
 // 合并读只复用在调用者到达之后才发出的那一轮:读进行中到达的调用者必须等下一轮,不能拿走正在进行的结果。
@@ -379,7 +501,7 @@ func TestRegistryMirrorTracksInstanceObservations(t *testing.T) {
 		putFor(sc, replacedNodeKey, newJSON)
 		_, observed = instanceGoneObservedSince(replacedOldInstance)
 		assert.True(t, observed)
-		instance, ok := knownNodeRegisteredInstance(testZoneId, "10")
+		instance, _, ok := knownNodeRegisteredInstance(testZoneId, "10")
 		assert.True(t, ok)
 		assert.Equal(t, replacedNewInstance, instance)
 	})
@@ -420,5 +542,69 @@ func TestRegistryMirrorTracksInstanceObservations(t *testing.T) {
 		assert.Less(t, time.Since(at), time.Minute, "断档期间可能回来又消失:保守地从此刻重新起算")
 		_, observed = instanceGoneObservedSince(replacedNewInstance)
 		assert.False(t, observed, "在册的实例作废记录")
+	})
+}
+
+// 证据 b 的在册起点只认同一段连续在册:同一个键、同一个 createRevision、同一个实例才沿用旧起点(值更新、watch 断档后的重同步);
+// 键删了再建(换修订号)、换了实例、认不出修订号,一律从此刻重新起算。watch PUT 与 fullSync 两条写镜像的路径同一口径。
+func TestRegistryMirrorRegisteredSinceOnlySurvivesTheSameKeyIncarnation(t *testing.T) {
+	t.Cleanup(SetWorldConfIdsForTest([]uint64{}))
+	oldJSON := `{"nodeId":10,"zoneId":1,"sceneNodeType":1,"nodeUuid":"` + replacedOldInstance + `"}`
+	newJSON := `{"nodeId":10,"zoneId":1,"sceneNodeType":1,"nodeUuid":"` + replacedNewInstance + `"}`
+	kv := func(value string, createRevision int64) *mvccpb.KeyValue {
+		return &mvccpb.KeyValue{Key: []byte(replacedNodeKey), Value: []byte(value), CreateRevision: createRevision}
+	}
+	earlier := time.Now().Add(-time.Hour)
+	since := func(t *testing.T) time.Time {
+		t.Helper()
+		_, at, ok := knownNodeRegisteredInstance(testZoneId, "10")
+		require.True(t, ok)
+		return at
+	}
+
+	t.Run("watch PUT", func(t *testing.T) {
+		sc, _, _ := newNodeDetachTestCtx(t)
+		markKnownNodesSyncedForTest(t)
+		forgetInstanceGoneObservationForTest(t, replacedOldInstance)
+		forgetInstanceGoneObservationForTest(t, replacedNewInstance)
+		put := func(value string, createRevision int64) {
+			handleWatchEvent(context.Background(), sc, &clientv3.Event{Type: clientv3.EventTypePut, Kv: kv(value, createRevision)})
+		}
+
+		put(oldJSON, 5)
+		require.False(t, since(t).IsZero(), "第一次看到就记起点")
+		setKnownRegistrationSinceForTest(t, replacedNodeKey, earlier)
+		put(oldJSON, 5) // 同一段在册里的值更新
+		assert.True(t, since(t).Equal(earlier), "同键同修订号同实例:沿用旧起点")
+		put(oldJSON, 9) // 漏掉了 DELETE:键删了再建
+		assert.True(t, since(t).After(earlier), "换修订号:从此刻重新起算")
+		setKnownRegistrationSinceForTest(t, replacedNodeKey, earlier)
+		put(newJSON, 9)
+		assert.True(t, since(t).After(earlier), "换实例:从此刻重新起算")
+		put(newJSON, 0)
+		setKnownRegistrationSinceForTest(t, replacedNodeKey, earlier)
+		put(newJSON, 0)
+		assert.True(t, since(t).After(earlier), "认不出修订号:从此刻重新起算")
+	})
+
+	t.Run("fullSync", func(t *testing.T) {
+		sc, _ := newLoadRefreshScopeCtx(t)
+		t.Cleanup(SetLeaderCheckForTest(func() bool { return false })) // 跟随者:只换镜像,不做领导者动作
+		useNodeViewGateForTest(t)
+		forgetInstanceGoneObservationForTest(t, replacedOldInstance)
+		forgetInstanceGoneObservationForTest(t, replacedNewInstance)
+		resync := func(value string, createRevision int64) {
+			t.Helper()
+			_, err := applyNodeSnapshot(context.Background(), sc, []*mvccpb.KeyValue{kv(value, createRevision)}, 100)
+			require.NoError(t, err)
+		}
+
+		resync(oldJSON, 5)
+		require.False(t, since(t).IsZero(), "第一次看到就记起点")
+		setKnownRegistrationSinceForTest(t, replacedNodeKey, earlier)
+		resync(oldJSON, 5) // watch 断档后的重同步:这个键没断过
+		assert.True(t, since(t).Equal(earlier), "同键同修订号同实例:沿用旧起点")
+		resync(newJSON, 9) // 断档期间旧进程没了、新进程拿到同号
+		assert.True(t, since(t).After(earlier), "换修订号、换实例:从此刻重新起算")
 	})
 }

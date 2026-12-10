@@ -37,7 +37,7 @@ type DataServiceLedger struct {
 
 // errDataServiceLedgerNoClient 零值 / 装配漏了客户端。回错误而不是 panic:Loop 会把它计成 error
 // 并继续退避,行为与"data_service 不可达"一致(fail-closed,不终结任何行)。
-var errDataServiceLedgerNoClient = errors.New("assetop: DataServiceLedger 未装配 data_service 客户端")
+var errDataServiceLedgerNoClient = errors.New("assetop: DataServiceLedger has no data_service client wired")
 
 // ReadPersistedLedger 实现 LedgerReader。
 func (d *DataServiceLedger) ReadPersistedLedger(ctx context.Context, playerID uint64) (*componentpb.PlayerAssetOpLedgerComp, error) {

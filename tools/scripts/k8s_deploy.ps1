@@ -682,7 +682,7 @@
 	[int]$IdIssuerRegion = -1,
 	# 每地域的存档逻辑库数 K(docs/design/player-data-tidb-scaling-plan.md §7.2),写进 login 的 Placement.StorageShards。
 	# 存档库是 player_store_<1000000 + 地域码×1000 + 片号>_db(片号 0..K-1),新号按 player_id % K 选库、记进目录,和区无关。
-	# 0(缺省)= 没给:dev 取 1;staging、prod 必须显式给 1..1000(MySQL 档取小值,TiDB 档初值 64)。上线后不能改:K 一变小,
+	# 0(缺省)= 没给:dev 取 1;staging、prod 必须显式给 1..1000(MySQL 档取小值;prod 的 TiDB 档只能 64,Resolve-PlayerStoreShards)。上线后不能改:K 一变小,
 	# 落在后面那些库里的老号就不在清单里了。MMORPG_DB_ALLOWED_DATABASES 必须恰好列出这 K 个库。不粘滞:部署 zone 的 Go 服务每次都要给同一个值。
 	[ValidateRange(0, 1000)]
 	[int]$PlayerStoreShards = 0,
@@ -5964,16 +5964,21 @@ function Resolve-IdIssuerRegion {
 
 # 每地域的存档库数 K(设计 player-data-tidb-scaling-plan.md §7.2):dev 缺省 1;staging、prod 必须显式给 1..1000,没有回落值。
 # 上线后不能改:K 一变小,落在后面那些库里的老号就不在清单里了,所以从不猜。
+# prod 的 TiDB 档只能 64,和 -DirectoryLogicalShards 同一道闸(2026-12-07):K 就是以后整库搬集群的单位数和写者闸门数,
+# 上线后既加不了库也拆不了库。MySQL 档不钉,按连接总账取小 K;不是 mysql 的一律按 TiDB 判(fail-closed)。
 function Resolve-PlayerStoreShards {
-	param($Requested = $PlayerStoreShards, [string]$ReleaseProfileName = $ReleaseProfile)
+	param($Requested = $PlayerStoreShards, [string]$ReleaseProfileName = $ReleaseProfile, [string]$Backend = $DatabaseBackend)
 
 	$k = [int]$Requested
 	if ($k -eq 0) {
 		if ($ReleaseProfileName -eq 'dev') { return 1 }
-		throw "-ReleaseProfile $ReleaseProfileName must pass -PlayerStoreShards explicitly (1..1000, the number of player store databases of this region; small on MySQL, 64 on TiDB). It cannot change after launch, so it is never guessed. Nothing was written."
+		throw "-ReleaseProfile $ReleaseProfileName must pass -PlayerStoreShards explicitly (1..1000, the number of player store databases of this region; small on MySQL, prod on TiDB must use 64). It cannot change after launch, so it is never guessed. Nothing was written."
 	}
 	if ($k -lt 1 -or $k -gt 1000) {
 		throw "-PlayerStoreShards $k is out of range: it must be in 1..1000. Nothing was written."
+	}
+	if ($ReleaseProfileName -eq 'prod' -and $Backend -cne 'mysql' -and $k -ne 64) {
+		throw "-ReleaseProfile prod on TiDB must use -PlayerStoreShards 64 (got $k): it cannot change after launch, and these databases are the units that scale out (one writer gate each, moved whole between clusters by dbmove). Nothing was written."
 	}
 	return $k
 }
@@ -13003,8 +13008,9 @@ function New-GoSvcConfigMapYaml {
 	$playerInboxMiddlewaresBlock     = ''
 	# PlayerInbox 段里的后台循环参数(提醒补发 / gauge / 对账,设计 §6.3、§9):逐键镜像服务 yaml,一项都不漏 ——
 	# Go 侧对缺席的键回填默认值,模板漏一项不会报错,现象是「集群里跑的是默认值」。键名与 go/player_inbox/internal/config 逐字一致。
-	# 没有清理循环(终态行是永久收据),原来的 TerminalRetentionDays、SweepIntervalSeconds 两键 2026-11-12 已删。
-	$playerInboxLoopKeys = @('NotifyResendIntervalSeconds', 'GaugeIntervalSeconds', 'ReconcileIntervalMinutes', 'ReconcileWindowHours')
+	# 终态行是永久收据、不删,原来的 TerminalRetentionDays、SweepIntervalSeconds 两键 2026-11-12 已删;
+	# TerminalPayloadRetentionDays(2026-12-09)只把过了保留期的终态行载荷置空。
+	$playerInboxLoopKeys = @('NotifyResendIntervalSeconds', 'GaugeIntervalSeconds', 'ReconcileIntervalMinutes', 'ReconcileWindowHours', 'TerminalPayloadRetentionDays')
 	$playerInboxLoopLines            = ''
 	# 非 dev 档的固定值(理由同 trade:不能带着 dev 调试入口上线;表只由 player-inbox-migrate Job 建)。
 	$playerInboxMode                 = 'pro'
@@ -13146,12 +13152,12 @@ function New-GoSvcConfigMapYaml {
 	# 表只由 data-service-migrate Job 建(`data_service -f /app/etc/data_service.yaml -migrate`)。本机的写者启动目录同样固定写 false(lib/sql_boot_catalog_local.ps1)。
 	$dataServiceAutoMigrate = 'false'
 
-	# 发号器两份预留记录都不存在时是否自动初始化(config.go IdSegmentConfig.AllowAutoSeed),与 Schema.AutoMigrate 同一条纪律:
-	# dev 档镜像服务 yaml 的值(true:空环境起了就能建角);staging/prod 固定 false ——
-	# 两份都不存在可能是两套 etcd 同时丢了数据,自动从头发号会静默串档,必须由人判断后跑 -id-issuer-init
+	# 发号器预留记录缺失(登记处没有这个码,或本地记录缺失)时第一次预留是否自动补齐(config.go IdSegmentConfig.AllowAutoSeed),
+	# 与 Schema.AutoMigrate 同一条纪律:dev 档镜像服务 yaml 的值(true:空环境起了就能建角);staging/prod 固定 false ——
+	# 记录缺失可能是 etcd 丢了数据,自动从头发号会静默串档,必须由人判断后跑 -id-issuer-init 或 -id-issuer-recover
 	# (docs/ops/id-issuer-runbook.md)。false 时 = ErrCodeIdSegmentUnknownTag,不写任何记录。
 	$dataServiceAllowAutoSeed = 'false'
-	# AllowAutoSeed=true 要求 Mode=dev(svc.NewIdIssuer):两份记录放同一套 etcd 只有 dev 档能用。staging/prod 不写,默认 pro。
+	# AllowAutoSeed=true 要求 Mode 是 dev 或 test(svc.newIdIssuer):三份记录回落到同一套 etcd,K8s 上只有 dev 档能用。staging/prod 不写,默认 pro。
 	$dataServiceModeLine = if ($SvcName -eq 'data-service' -and $ReleaseProfile -eq 'dev') { 'Mode: dev' } else { '' }
 	if ($SvcName -eq 'data-service' -and $ReleaseProfile -eq 'dev') {
 		$dataServiceAllowAutoSeed = Get-AuthoritativeScalar -RelativePath $dsYaml -KeyPath 'IdSegment.AllowAutoSeed'
@@ -13510,7 +13516,7 @@ RouteStore:
   MergedZoneRefreshSec: ${dsRouteStoreMergedZoneRefreshSec}
 # 与 manifest 的 9260 端口、prometheus 注解一致。多副本之后要能按 Pod 看消费者是否在跑。
 MetricsListenAddr: ":9260"
-# 发号器(见生成器注释):AllowAutoSeed dev = 服务 yaml 的值;staging/prod = false,两份预留记录都不存在时拒绝发号,
+# 发号器(见生成器注释):AllowAutoSeed dev = 服务 yaml 的值;staging/prod = false,预留记录缺失时拒绝发号,
 # 由人判断后跑 -id-issuer-init(docs/ops/id-issuer-runbook.md)。
 # Tags 与服务 yaml / DefaultIdSegmentTags 同一份清单,新增永久身份三处同加(id_issuer_deploy_contract.tests.ps1 钉住)。
 ${dataServiceModeLine}
@@ -15667,7 +15673,7 @@ function Add-SchemaPermissionManifest {
     $pattern='(?m)^(        - name: svc-config\r?\n)(?:          configMap:\r?\n            name: [^\r\n]+|          configMap: \{name: [^\r\n]+\})'
     if([regex]::Matches($Content,$pattern).Count -ne 1){throw 'schema Job必须唯一独立配置挂载'}
     $Content=[regex]::Replace($Content,$pattern,('$1          secret:'+"`n"+'            secretName: '+$entry.schemaConfigSecret))
-    # guild、mail、rank 的 DSN 走环境变量。它和下面的 MMORPG_SQL_SCHEMA_PRINCIPAL 出自同一个 Secret,账号和主体才绑得住,对不上时 Job 报「权威SQL受限主体不匹配」(go/shared/authoritysql/pool.go)。
+    # guild、mail、rank 的 DSN 走环境变量。它和下面的 MMORPG_SQL_SCHEMA_PRINCIPAL 出自同一个 Secret,账号和主体才绑得住,对不上时 Job 报「authority SQL restricted principal mismatch」(go/shared/authoritysql/pool.go)。
     $Content=$Content.Replace('PLACEHOLDER_SCHEMA_PERMISSION_SECRET',$entry.schemaPermissionSecret)
     $range=Get-SqlRuntimeManifestRange -ManifestContent $Content -SvcName $SvcName
     $envMatches=@([regex]::Matches($Content,'(?m)^          env:\s*\r?$') | Where-Object { $_.Index -gt $range.Start -and $_.Index -lt $range.End })

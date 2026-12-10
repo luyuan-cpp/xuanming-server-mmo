@@ -98,7 +98,7 @@ namespace relocate_confirm
 	inline constexpr std::chrono::seconds kReplyWaitBudget{30};
 
 	// 进场路由回到本节点之后等实体建出来的上限:路由传递 + 认领重试(PlayerStoreClient 的 claimBudgetSec = 30s)
-	// + 载入前清继承标记 5s(exit_release_mark::kInheritClearDeadline)+ 余量。
+	// + 载入前资格核对(A2′)5s(exit_release_mark::kFenceConfirmDeadline)+ 余量。
 	inline constexpr std::chrono::seconds kLandingBudget{60};
 
 	// 一轮核实(从转入 kVerifying 起)最多重试多久;到期仍读不到按"无法核实"处置(ShouldKickUnverified)。
@@ -151,8 +151,9 @@ namespace relocate_confirm
 	// 为什么带 "#!lua"(Redis ≥ 7,全环境 7.2):不声明 no-writes 的带 shebang 脚本,在只读副本 / MISCONF / OOM 下
 	//   **整体被拒**。裸 MGET 在主从切换后的旧主上照样读成功、读到滞后值:证据是成功应答或结果未知时,把滞后的
 	//   "未变"当真会踢掉一条已合法改绑的会话;脚本被拒时这两类证据落到"放弃、不踢"。**不得**加 flags=no-writes,
-	//   也不得去掉 shebang(同 travel_outcome::kLuaJudgeTravelOutcome)。
-	// 为什么不删任何键、也不复用 kLuaJudgeTravelOutcome:那段脚本"先删本族标记再读"是为了让活着的冻结实体能安全
+	//   也不得去掉 shebang。(源端取证 handoff_sql_barrier::kJudgeOutcomeLua 不带 shebang,它靠的是撤资格那一处无条件写,
+	//   见 player_lifecycle.h 的 travel_outcome 段;这段脚本只读,只能靠 shebang。)
+	// 为什么不删任何键、也不复用 kJudgeOutcomeLua:那段脚本"先撤资格、删本族标记再读"是为了让活着的冻结实体能安全
 	//   解冻;这里没有实体可解冻,删标记只会毁掉被踢玩家重登要出示的凭证(换手门回 18)。
 	// 为什么用 MGET 不用 GET:类型不对的键给 nil,不抛 WRONGTYPE。
 	// 三个键同 {id} 同 slot(redis-player-store-cluster.md §5.2)。交接链上其它多键脚本(取证、条件写、标记清理)同样依赖这一点,
@@ -854,7 +855,7 @@ namespace relocate_confirm
 	// handoff 键的原文是不是一份 scene_manager 认得的、代际等于 epoch 的标记:**整串**形如 "数字:数字"。
 	// 按第一个 ':' 切开;前缀是非空纯十进制数字且数值等于 epoch;后缀是非空纯十进制数字(不含第二个 ':'、符号或
 	// 任何其它字符)且不超过 int64 上限。与 go/shared/ownerepoch 的 ParseHandoff(后缀走 strconv.ParseInt)、
-	// exit_release_mark::kLuaInheritClear('^(%d+):%d+$')同一口径,取三者里最严的:本函数为真 ⇒ scene_manager
+	// scene_manager 换手门 Lua 的 '^(%d+):%d+$'(leavescenelogic.go 等)同一口径,取三者里最严的:本函数为真 ⇒ scene_manager
 	// 一定认这份标记。写坏的标记(前缀对、后缀不是数字)换手门会按"未落盘"回 18,所以这里返回 false、按没有处理,
 	// 让后面的条件补写把它覆盖掉;判错的一侧只是多写一次同代标记。
 	constexpr bool MarkCarriesEpoch(std::string_view mark, uint64_t epoch)
@@ -951,8 +952,8 @@ namespace relocate_confirm
 		bool devUnsafeCrossNode{true};			  // dev 不安全跨节点旁路开着
 	};
 
-	// 踢线前补不补写重登凭证。补写 = 以"owner_epoch 仍等于读到的 X"为条件写一份 "X:now"(exit_release_mark 的
-	// kLuaWriteIfOwnerEpoch),并只消费条目缓存的原 H(handoff_fence 的 CAS,原 H 已被轮换时 -2、不写,
+	// 踢线前补不补写重登凭证。补写 = 以"owner_epoch 仍等于读到的 X"为条件写一份 "X:now"(handoff_sql_barrier 的
+	// kReleaseMarkLua),并只消费条目缓存的原 H(handoff_fence 的 CAS,原 H 已被轮换时 -2、不写,
 	// 2026-10-23 r2-lc#2),让被踢的玩家租约内重登到别的节点时过得了换手门。按顺序判,第一个命中的就是结果:
 	//   1. 读数不是"没变",或 X 为 0 → kNone(已不存在 / 在别处时没有凭证可言;X 为 0 写出来的 "0:now" 没有意义);
 	//   2. 已有同代有效标记 → kKeepExisting。scene_manager 的回滚自己会把所凭标记转写到新代际,改派时写的那份

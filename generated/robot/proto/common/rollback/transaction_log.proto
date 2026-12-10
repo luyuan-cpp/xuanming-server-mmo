@@ -143,7 +143,7 @@ enum TransactionType
   // correlation_id = guild_asset_op.op_id。只追加,不复用旧编号。
   TX_GUILD_BOUNTY_ESCROW = 41;  // 发布江湖追杀令预扣银两(ASSET_OP_STREAM_GUILD_DEBIT)
   TX_GUILD_WAR_REWARD = 42;     // 帮战即时银两、周战功里程碑宝箱与灵脉分红(ASSET_OP_STREAM_GUILD_CREDIT)
-  TX_GUILD_BOUNTY_PAYOUT = 43;  // 追杀赏金、反杀赏金与过期本金退还(ASSET_OP_STREAM_GUILD_CREDIT)
+  TX_GUILD_BOUNTY_PAYOUT = 43;  // 追杀赏金与反杀赏金(撕单给目标的那一半)(ASSET_OP_STREAM_GUILD_CREDIT);发布人本金退还见 TX_GUILD_BOUNTY_REFUND
 
   // ── 官方灵石百宝阁直购(docs/design/spirit-shop-and-starter-packs-v1.md §2.4) ──
   // 扣灵石与发绑定物品共用同一 correlation_id = client_request_id。只追加,不复用旧编号。
@@ -177,6 +177,14 @@ enum TransactionType
   TX_PET_SQUAD_SLOT_UNLOCK = 60;
   TX_BUILD_BOOKMARK_EXPAND = 61;
   TX_GUILD_EMBLEM_UNLOCK = 62;
+  // 追杀令本金退还发布人(ASSET_OP_STREAM_GUILD_CREDIT):到期原路退回、撕单退发布人的那一半。退的是他本人托管的银两,
+  // 不是新增获得,scene 不判获取封禁(GainBlockService::CountsAsGain)。2026-12-07 之前复用 TX_GUILD_BOUNTY_PAYOUT,
+  // 被封禁获取银两的发布人这笔退款会被记成终局拒绝,本金就此消失。只追加,不复用旧编号。
+  TX_GUILD_BOUNTY_REFUND = 63;
+  // 帮徽买断原额退回下单人(ASSET_OP_STREAM_GUILD_CREDIT,docs/design/fair-monetization-v2-asset-seams.md §1.4):
+  // 买断的真实灵石扣到账时帮会已解散 / 徽记编号无效,把同一个扣款包原样退回。退的是他本人付出的灵石,不是新增获得,
+  // scene 不判获取封禁(GainBlockService::CountsAsGain);只许单币种、不带物品(与 GUILD_DEBIT 的单币种契约对称)。只追加,不复用旧编号。
+  TX_GUILD_EMBLEM_REFUND = 64;
 }
 
 // A single transaction log entry.  Written to Kafka → Go DB → MySQL.

@@ -164,11 +164,30 @@ void NodeHandshakeManager::BeginHandshake(const RpcClientPtr& client, const Node
     });
 }
 
+void NodeHandshakeManager::TakeOverInboundConnection(const std::string& peerUuid, const TcpConnectionPtr& conn)
+{
+	// 先摘已经释放的旧登记:表里只剩还活着的连接,大小不超过本进程活着的入站节点连接数(对端每次重启换新 uuid 也不会越攒越多)。
+	std::erase_if(inboundConnectionByPeer, [](const auto& entry) { return entry.second.expired(); });
+	auto& current = inboundConnectionByPeer[peerUuid];
+	// 不只看 connected():只关了写端(shutdown,kDisconnecting)的连接仍在读、仍会派发,一样要关;已断开的跳过。
+	if (const auto superseded = current.lock(); superseded && superseded != conn && !superseded->disconnected())
+	{
+		// 同一进程换了一条新连接握手成功,旧连接却还没断(发起方已关、本端还没读到 FIN,或本端 loop 卡顿积压了一批没读完的数据)。
+		// 不关的话,旧连接上积压的请求会在新连接的请求之后才执行,同一会话的先后被打乱(muduo-rpc-channel.md §22)。
+		LOG_WARN << "Node handshake on a new connection while the same peer's older inbound connection is still open;"
+			<< " closing the older connection (session takeover): peer_uuid=" << peerUuid
+			<< ", old_conn=" << superseded->peerAddress().toIpPort()
+			<< ", new_conn=" << (conn ? conn->peerAddress().toIpPort() : std::string{"<null>"});
+		superseded->forceClose();
+	}
+	current = conn;
+}
+
 void NodeHandshakeManager::OnNodeHandshake(
 	const RpcController& ctx,
 	const NodeHandshakeRequest& request,
 	NodeHandshakeResponse& response
-) const {
+) {
 	// 连接随 ctx 显式传入(Go 的 ctx 语义),不再从 thread_local 取。
 	const TcpConnectionPtr& rpcConn = ctx.Conn();
 	if (!rpcConn)
@@ -252,6 +271,9 @@ void NodeHandshakeManager::OnNodeHandshake(
 		};
 
 	if (tryRegister(rpcConn, peerNode.node_type())) {
+		// 先关同一进程此前的入站连接,再回成功:发起方收到成功才 Ready、才在新连接上发业务,而 forceClose 排在本轮 loop 末尾执行,
+		// 所以新连接上的任何业务请求都只会在旧连接关掉之后到达;本轮里旧连接还读出的数据都是发起方更早发出的(muduo-rpc-channel.md §22)。
+		TakeOverInboundConnection(peerNode.node_uuid(), rpcConn);
 		// 记下这条入站连接属于哪个进程,先于回成功:发起方收到成功才 Ready、才发业务,所以本连接上的业务调用一律读得到它
 		// (RpcController::HandshakePeerUuid)。与节点实体分开记:对端从 etcd 摘除时实体随之销毁,连接却可能还开着
 		// (老进程还没关停),scene 仍要认得出它发来的消息出自哪个进程(scene-enter-chain-residuals.md §14)。

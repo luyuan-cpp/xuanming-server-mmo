@@ -34,7 +34,7 @@ type HomeZoneLookup interface {
 const DefaultHomeZoneLookupTimeout = 1500 * time.Millisecond
 
 // errHomeZoneStoreMissing 权威存储没装配(只有单测)。
-var errHomeZoneStoreMissing = errors.New("team: 权威存储未装配,无法查询 home zone")
+var errHomeZoneStoreMissing = errors.New("team: authority store not wired, cannot query home zone")
 
 // AuthorityHomeZone 用目录里的原始区实现 HomeZoneLookup。
 type AuthorityHomeZone struct {
@@ -64,7 +64,7 @@ func (h *AuthorityHomeZone) HomeZones(ctx context.Context, playerIds []uint64) (
 			continue
 		}
 		if err != nil {
-			return nil, fmt.Errorf("team: 查询 home zone 失败 player=%d: %w", player, err)
+			return nil, fmt.Errorf("team: query home zone player=%d: %w", player, err)
 		}
 		zones[player] = zone
 	}

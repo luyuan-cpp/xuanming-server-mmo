@@ -53,7 +53,7 @@ func scanFencedOwnership(row interface{ Scan(...any) error }, id uint64) (*dspb.
 		return nil, 0, err
 	}
 	if version == 0 {
-		return nil, 0, errors.New("角色护栏版本损坏")
+		return nil, 0, errors.New("the role fence version is corrupt")
 	}
 	owned, err := decodeOwnership(id, account, raw, rev, listing, prepare)
 	return owned, version, err

@@ -671,7 +671,7 @@ Test-Case "data-service 是多副本形态:2 副本滚动更新 + PDB + 反亲�
     Assert-Match -Text $configMap -Pattern 'MetricsListenAddr: ":9260"' -Because '指标端口要与 manifest 一致'
 
     $job = Select-ManifestByName -Output $devOut -Name 'data-service-migrate'
-    Assert-True -Condition ($null -ne $job) -Because 'staging/prod 启动期不建表、不种号段行,必须有迁移 Job'
+    Assert-True -Condition ($null -ne $job) -Because 'staging/prod do not create tables at startup, so the data-service migrate Job must exist'
     Assert-Match -Text $job -Pattern 'args: \["-f", "/app/etc/data_service.yaml", "-migrate"\]' -Because 'Job 必须用与服务同一份配置跑 -migrate'
     # (?-i):占位是全大写;断言助手默认不分大小写,不关掉会把无关的小写双下划线词也算进去。
     Assert-NotMatch -Text $job -Pattern '(?-i)__[A-Z][A-Z0-9_]*__|PLACEHOLDER_' -Because '占位必须全部替换'

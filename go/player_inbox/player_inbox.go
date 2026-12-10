@@ -88,10 +88,10 @@ const (
 // migrateRemedyCommand 是 Schema.AutoMigrate=false 且库与 proto 不一致时打印给运维的补救命令。
 const migrateRemedyCommand = "player_inbox -f etc/player_inbox.yaml -migrate"
 
-var maintenancePlan = flag.String("maintenance-drain-plan", "", "正式 typed 排空 runtime 原件")
-var maintenanceDir = flag.String("maintenance-drain-dir", "", "私有排空原件目录")
-var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "runtime 原文件 SHA256")
-var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "同一 boot 接收排空请求的私有目录")
+var maintenancePlan = flag.String("maintenance-drain-plan", "", "path to the formal typed maintenance drain runtime manifest")
+var maintenanceDir = flag.String("maintenance-drain-dir", "", "private directory holding the drain originals")
+var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "SHA256 of the runtime manifest file")
+var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "private directory where this boot receives drain requests")
 
 func main() {
 	flag.Parse()
@@ -497,7 +497,7 @@ func checkRowShardLayout(ctx context.Context, db *sql.DB) error {
 func ensureSchema(ctx context.Context, db *sql.DB, c config.Config, up, plan schemaRunner, check rowLayoutCheck) error {
 	opts := schemaOptions()
 	if c.ShouldAutoMigrate() {
-		return errors.New("常驻服务禁止自动DDL，请关闭AutoMigrate并显式运行 -migrate")
+		return errors.New("resident service must not run automatic DDL, disable AutoMigrate and run -migrate explicitly")
 	}
 
 	report, err := plan(ctx, db, opts)

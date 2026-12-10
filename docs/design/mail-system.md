@@ -242,7 +242,7 @@ message MailPersonalRecord {
   option(OptionTiDBShardRowIDBits) = 4;
   option(OptionTiDBPreSplitRegions) = 4;
 
-  uint64 mail_id = 1;             // id_segment biz_tag=mail(与 sys_mail_id 同号段)
+  uint64 mail_id = 1;             // 发号器永久 ID,biz_tag=mail(与 sys_mail_id 同号段)
   uint64 owner_player_id = 2;
   uint32 sender_kind = 3;         // MailSenderKind
   uint64 request_id = 4;          // 调用方幂等键,非 0
@@ -406,6 +406,19 @@ ON DUPLICATE KEY UPDATE read_ms = IF(read_ms = 0, VALUES(read_ms), read_ms), …
 ### 4.6 过期 sweep(照 friend 纪律)
 
 配置 `Sweep`:`Mode` 默认 `report_only`,只收 `report_only|delete`,空串 / 非法值 `Validate` 拒收;`RetentionDays` 默认 7(过期后再保留 7 天供客服查询),**下界 1,`Validate` 拒 0**(评审第 8 / 25 条:它同时是幂等键寿命的余量与"upsert 与 sweep 不相交"的间隔,§4.2);`BatchLimit` 默认 1000,≤0 拒收;保留期上限 36500 天防回绕;`Interval` 带首轮随机抖动;单轮预算 30s。不引入 leader;2026-11-11 起按 `mail_id` 分 64 片,分给本 zone 注册的 stable 副本(与附件重投同一份成员表,类别键 `mail-expiry-sweep`),每个副本的候选读与无效行抽样都只看自己的片,片条件在 `LIMIT` 之前;正确性仍靠每封点锁后按原条件复核再删,成员表变化时两个副本删同一封,后到的复核落空。为什么按 `mail_id` 而不按收件人、成员表怎么圈,见[资产指令重投分片设计](assetop-redelivery-sharding-20261110.md) §14.2。
+
+**出厂配置与终态资产指令清理**(2026-12-09,[容量审计](player-data-capacity-and-slimming-audit.md)「外围表清理」):
+- `go/mail/etc/mail.yaml` 与 `deploy/gm-admin/mail-config.yaml` 出厂写 `Mode: delete`;代码默认仍是 `report_only`,只在漏配这一键时兜底。report_only 下邮件表只增不减。
+- 同一轮再清 `mail_asset_op` 的终态行(`data.Repo.SweepTerminalAssetOps`):APPLIED / REJECTED / ABANDONED 且终结时刻
+  (终结语句写进 `next_attempt_ms`)早于 `now − AssetOpRetentionDays`(默认 30,与 guild / trade 的终态保留期同值,`[1, 36500]`)的删掉,
+  PENDING、MANUAL、未知状态永不删。同一个 `Mode` 开关,report_only 只数候选。
+- 为什么能删:终态行不再被任何路径读。重投只读 PENDING;seq 分配只看 seq 行与 PENDING 行;角色护栏只找未终结的;
+  过期清理的 `NOT EXISTS` 只挡未终结的;领取幂等在 `mail_state`。删角收尾 `RolePurge` 本身不删终态指令,留给这里按保留期删。
+  更早的资产流水查 `transaction_log`(保留 180 天)。
+- 怎么跑:与过期邮件同一份归属(类别键 `mail-expiry-sweep`),片按 `player_id` 取模:候选读走
+  `(status, next_attempt_ms, op_id, player_id)` 索引,片条件在索引上判,别的副本的行不回表(trade 同口径)。候选读不加锁、不排序;
+  删除按主键逐行自动提交,带原条件复核(两个副本删同一行,后到的删 0 行)。两步各有 30 秒预算,前一步失败不挡后一步,
+  错误合在一起回,写者冻结才不打 HOLD。指标沿用 `mail_sweep_*`,`table="mail_asset_op"`。
 
 截止点 `cutoff = now − RetentionDays`;**`cutoff ≤ 0` 本轮什么都不做**(无符号列与负数比较会匹配全表,friend `sweepCutoffMs` 的教训)。计数一律"派生表 LIMIT 的有界 COUNT"。删除一律单条自动提交 `DELETE … LIMIT`(前提 `binlog_format=ROW`,已核实 `deploy/k8s/manifests/infra/mysql.yaml:60`;本地 compose 取 8.4 默认)。
 
@@ -683,7 +696,7 @@ Tip.xlsx 把预留注释行换成组头 `//mail_error base=17000 width=1000`(**`
 9. 实现 `assetop.Store`(`ListDue` 两段读 / `Claim` / `Finalize` / `Reschedule`)、`ManualResolver`、`PendingAgeReader`、`Signer("mail", env MMORPG_ASSET_OP_SECRET_MAIL)`;`Finalize` 必须 `WHERE op_id=? AND status=<pending>` 且 `RowsAffected==1` 才把邮件翻 `CLAIMED`。
 10. 结局映射:`APPLIED` durable → `CLAIMED`;`REJECTED` / 终局 abort → 回 `UNCLAIMED` 并记原因;`APPLIED partial` → `NEEDS_MANUAL`(**不自动回滚、不标已领**,assetop §4.33);`RETRY + kAssetBagFull` → 保持 `CLAIMING`,同 seq 重投;`NOT_HERE`(玩家离线)→ 只退避。
 11. 背包满长期挂起的策略(`DeadlineMs` 后 abort 退回 `UNCLAIMED`,还是无限期挂)—— M2 设计时拍(§11 第 12 条)。
-12. 一键领取**逐封一条 op**,不合包(合包会突破 4/16 上限并破坏逐封幂等);受 `DefaultLimits{MaxPending:16, MaxSpan:512}` 约束,超限 fail-closed 回"稍后再试"。这是与 scene 1024 位账本窗口配套的**正确性证明,不是可调参数**。
+12. 一键领取**逐封一条 op**,不合包(合包会突破 4/16 上限并破坏逐封幂等);受 `DefaultLimits{MaxPending:16, MaxSpan:128}` 约束,超限 fail-closed 回"稍后再试"。这是与 scene 1024 位账本窗口配套的**正确性证明,不是可调参数**。
 13. 号段新 tag `mail_asset_op`(四处同加,§7.4)。
 14. mail 加载 Item 表,在发件入口校验 `config_id` 存在(§3.5)。
 14a. **货币类型白名单的唯一来源**(评审第 10 条):把 `CurrencyType` 提升为 proto enum(C++ `currency.h` 与 mail 同源),或至少让 `Mail.AllowedCurrencyTypes` 有一个与 `kCurrencyMax` 对齐的测试。做到之前不解禁生产附件 —— 否则 `currency_type ≥ 3` 的附件会在领取时被 scene 终局拒(REJECTED),玩家看到一封永远领不到的信。
@@ -760,7 +773,7 @@ Tip.xlsx 把预留注释行换成组头 `//mail_error base=17000 width=1000`(**`
 |---|---|---|
 | `domain_meta` | `tools/proto_generator/protogen/etc/proto_gen.yaml` | 照 friend / trade 块:`mail: { source: "{{proto_dir}}mail/", rpc: { type: grpc }, outputs: { go: { proto: "go/generated/mail/proto", handler: "go/generated/mail/handler", grpc: "go/generated/mail/grpc" } } }`,不出 cpp。注释写明"未解析的域会丢号(DV-5)"。**`proto_directories` / `proto_dirs` 两处历史占位**:friend / trade 都不在这两处而只有 `domain_meta`;占位在目录不存在时对生成器有无副作用本轮未核实(§11 U7)。推荐**保留不动**(改它属于顺手整理;真要删单独一批) |
 | 建库 | `deploy/mysql-init/00_init_zone_dbs.sql` | `CREATE DATABASE IF NOT EXISTS mmorpg_mail DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;` + ``GRANT ALL PRIVILEGES ON `mmorpg_mail`.* TO 'appuser'@'%';``(D-14 §5:**只登记这一处**)。存量卷不重跑 initdb,`deploy/k8s/README.md` 写手工步骤 |
-| 号段 `biz_tag = mail` | 四处:`go/data_service/internal/config/config.go` `DefaultIdSegmentBootstrapTags`、`go/data_service/internal/store/id_segment_store.go` 同名包级变量、`go/data_service/etc/data_service.yaml` `IdSegment.BootstrapTags`、`tools/scripts/k8s_deploy.ps1` data-service ConfigMap | **以磁盘现值为基准追加到末尾**。本轮磁盘现值四处一致为 7 项 `[player, guild, item, txlog, snapshot, trade_listing, guild_asset_op]`(`guild_asset_op` 是帮会 B5a 加的、**未提交**;交接文档写的 6 项已过时)→ 追加后 8 项。四处一致性**没有任何测试守着**(测试比的是包级变量本身),落码后人工逐字比对。字符集 `^[a-z0-9_]{1,64}$`,`mail` 合法 |
+| 号段 `biz_tag = mail` | 四处:`go/data_service/internal/config/config.go` `DefaultIdSegmentBootstrapTags`、`go/data_service/internal/store/id_segment_store.go` 同名包级变量、`go/data_service/etc/data_service.yaml` `IdSegment.BootstrapTags`、`tools/scripts/k8s_deploy.ps1` data-service ConfigMap | **以磁盘现值为基准追加到末尾**。本轮磁盘现值四处一致为 7 项 `[player, guild, item, txlog, snapshot, trade_listing, guild_asset_op]`(`guild_asset_op` 是帮会 B5a 加的、**未提交**;交接文档写的 6 项已过时)→ 追加后 8 项。四处一致性**没有任何测试守着**(测试比的是包级变量本身),落码后人工逐字比对。字符集 `^[a-z0-9_]{1,64}$`,`mail` 合法〔2026-12-08 更正:2026-10-30 发号器改从 etcd 预留后,`id_segment` 表、`id_segment_store.go` 和 `BootstrapTags` 都已删除。现在登记处只剩 `IdSegment.Tags` 三处:`config.go` 的 `DefaultIdSegmentTags`、`etc/data_service.yaml`、`k8s_deploy.ps1` 的 data-service ConfigMap。三处逐项相同由 `tools/scripts/tests/id_issuer_deploy_contract.tests.ps1` 守着,`mail` 已在清单里。新增种类的做法见 [player-data-tidb-scaling-plan.md](./player-data-tidb-scaling-plan.md) §6.4「新增一个种类怎么登记」〕 |
 | Tip 开段 | `data/tip/Tip.xlsx` 组头 + `cpp/generated/table/CMakeLists.txt` / `table.vcxproj` / `table.vcxproj.filters` | 三个工程文件**一起改**:`tip-code-axis.md` 正文只点名前两个,但同文 §6 记录过 `.filters` 漏改 friend / guild / match 六项。加的是导表器生成的 `mail_error_tip.pb.{h,cc}` |
 | D-14 §9 | 设计文档声明 | 行不带 `zone_id` / `home_zone` → 不需要 merge_zone 步骤(§3.6) |
 | D-14 §9 | `tools/data_consistency_check/main.go` | 加一项:`mail_system_state` 中 `sys_mail_id` 在 `mail_system` 里不存在的孤儿行计数(§4.2 的条件 upsert + §4.6 的删除顺序保证它应为 0) |
@@ -856,7 +869,7 @@ Tip.xlsx 把预留注释行换成组头 `//mail_error base=17000 width=1000`(**`
 
 **顺序固定**(前一步没完成不做下一步):
 
-1. **data_service**(号段四处改为 8 项)重编 → 跑 `data_service -f <yaml> -migrate`,确认 `SELECT biz_tag FROM id_segment` 出现 `mail` 行。生产形态下缺行时 data_service 拒发(`id_segment_store.go` 的 `ErrIdSegmentUnknownTag`,不自动补种),mail 首次取号即 `kServiceUnavailable`。
+1. **data_service**(号段四处改为 8 项)重编 → 跑 `data_service -f <yaml> -migrate`,确认 `SELECT biz_tag FROM id_segment` 出现 `mail` 行。生产形态下缺行时 data_service 拒发(`id_segment_store.go` 的 `ErrIdSegmentUnknownTag`,不自动补种),mail 首次取号即 `kServiceUnavailable`。〔2026-12-08 更正:这一步按 10-30 之前的号段表写,现在不成立:没有表,`-migrate` 也不种行。`mail` 在 `IdSegment.Tags` 清单里就能领段(§7.4 号段行)。不在清单里时,任何模式下(dev 也一样)都回 `ErrCodeIdSegmentUnknownTag`,mail 首次取号即 `kServiceUnavailable`。核对办法:看 data_service 日志有没有 `[IdSegment] UNKNOWN TAG biz_tag=mail`,或者看指标 `data_service_id_segment_allocate_total{outcome="unknown_tag"}` 有没有增量〕
 2. **`mail-migrate` Job Complete**。已初始化的卷 / PVC 不会重跑 initdb:先手工执行 `00_init_zone_dbs.sql` 里 `mmorpg_mail` 的两句(建库 + GRANT),否则 Job 以 1 退出(`deploy/k8s/README.md` 写手工步骤)。
 3. **mail Deployment**。Tip.xlsx 的 mail 段、导表产物与 mail 二进制**同批**发布:码不在表里时 `serverbase` 判 `VerdictUnknown`。
 4. **`client_rpc_router`**(出自 mail 那次 proto-gen 的路由表)。
@@ -882,13 +895,13 @@ Tip.xlsx 把预留注释行换成组头 `//mail_error base=17000 width=1000`(**`
 | ③ | `go/mail` 静态与单测 | `gofmt -l` 为空;`go mod tidy` 后无意外直接依赖;`build` / `vet` / `test` 通过 | 全体 SKIP 时 `go test` 仍退出 0 |
 | ④ | **真 MySQL 8.4 集成**(`MAIL_TEST_MYSQL_DSN` 门控 + `MAIL_REQUIRE_MYSQL_TESTS` 让"没给 DSN"变 FAIL,照 friend) | 报告明写"看到 PASS 而不是 SKIP"。必过:同一收件人 20 路并发 `SendPersonalMail` 在上限 5 时恰好成功 5 封、无 1213;同键重放返回同一 `mail_id`;同键异摘要回 `MailRequestConflict`;删 / 读重复调用成功;带未领附件被保护。**评审回修新增(每条都要能红)**:① 发件 → 收件人 `DeleteMails` → 同键重放:返回同一 `mail_id`、`duplicated=true`、表里不多一行;② 首发成功 → 填满邮箱 → 同键重放:`duplicated=true`、同一 `mail_id`(不是 `BoxFull`);③ 首发成功 → 把注入的时钟推到 `expire_ms` 之后 → 同键重放:`duplicated=true`;④ 100 封全部已过期、sweep=`report_only` 时第 101 封发送成功;⑤ 手工写入 `claim_state=1` 且已过期的行可删,`claim_state` 为未知值(模拟 M2 的 2 / 4)且已过期的行 `DeleteMails` 后仍在、出现在 `protected_mail_ids`;⑥ 系统邮件已过期时 `ReadMail` 回 `MailExpired` 且 `mail_system_state` 无行;⑦ 带附件的系统邮件被 `ReadMail` 物化后 state 行 `claim_state=1`;⑧ sweep 先 state 后系统行 | **TiDB 当 MySQL**:TiDB 没有间隙锁,RC / 锁序相关用例在它上面恒绿 —— 必须 MySQL 8.4 |
 | ④b | `EXPLAIN` | 定向列表查询 `key = idx_mail_personal_0`、无 `Using filesort`;系统有效集查询(`ORDER BY sys_mail_id DESC LIMIT`)**允许** filesort —— 行数被有效集规模(≤ MaxActive 量级)限住;sweep 候选走 `idx_mail_personal_1` range;`mail_system_state` 按 `sys_mail_id` 删走 `idx_mail_system_state_0` | 小表上优化器可能选全表扫也很快 —— 看 `key` 列,不看耗时 |
-| ④c | data_service 号段 | data_service 重编并跑 `-migrate` 后,`SELECT biz_tag FROM id_segment` 能查到 `mail`;**反向**:缺这一行时常驻 mail 的第一次发件回 `kServiceUnavailable`(不静默走任何回退) | 本机 dev 若开了运行时自动补种,缺行也能发 —— 以生产形态配置验证 |
+| ④c | data_service 号段 | data_service 重编并跑 `-migrate` 后,`SELECT biz_tag FROM id_segment` 能查到 `mail`;**反向**:缺这一行时常驻 mail 的第一次发件回 `kServiceUnavailable`(不静默走任何回退)〔2026-12-08 更正:没有 `id_segment` 表了,改成这样验:`id_issuer_deploy_contract.tests.ps1` 通过,说明 `mail` 在三处清单里;mail 首次发件后,`data_service_id_segment_allocate_total{biz_tag="mail",outcome="ok"}` 有增量。**反向**:把本机 `etc/data_service.yaml` 的 `IdSegment.Tags` 去掉 `mail` 再起 data_service,第一次发件回 `kServiceUnavailable`,data_service 日志里有 `UNKNOWN TAG biz_tag=mail`〕 | 本机 dev 若开了运行时自动补种,缺行也能发 —— 以生产形态配置验证〔2026-12-08 更正:清单外的 tag 在 dev 也拒发。`AllowAutoSeed` 只决定预留记录缺失时要不要自动建记录,不放行 tag,所以这个陷阱已经不存在〕 |
 | ⑤ | 空库 `-migrate` + 常驻启动 | 退出 0、恰好 4 表、主键全整数、唯一键恰 2 个(`uk_mail_personal` / `uk_mail_system`);**再跑一次 0 条语句**;删掉一条普通索引后启动:**按 §11 第 11 条的拍板结果** —— 拒启则被拒,WARN 则启动成功但日志恰有该索引名的 WARN(两种写法都能红);横幅恰有 `  MAIL SERVICE STARTED SUCCESSFULLY`、mysql 目标不含密码、`mail_admin=enabled/disabled` 与令牌状态一致、`sweep mode=report_only`;`:9240/metrics` 上 §2.5 / §4.5 / §4.6 的指标都有预建 0 值序列;`RetentionDays: 0` 的 yaml 被 `Validate` 拒启;etcd 值里 `endpoint` 与 `grpcEndpoint` 都填;Ctrl+C 先注销再排空、<24s | "再跑一次 0 条语句"若在同一进程内复用缓存,证明不了幂等 —— 两次独立进程 |
 | ⑥ | 令牌四态 | 不设 / 31 字节 / 错值 / 对值 → 前三者 `PermissionDenied`,日志**不出现令牌值** | 只测"对值成功"证明不了 fail-closed |
 | ⑥b | **Mode=pro 四态**(M-9 是 M1 唯一的防资产损失闸门) | pro + 附件 → `MailAttachmentNotOpen`,表中无新行、**号段无消耗**;pro + `sender_kind=ROBOT` → `kInvalidParameter`;dev + 附件 → 成功且 `claim_state=1`;pro + 无附件 `OPS_TOOL` → 成功 | 只在 dev 跑冒烟,pro 分支零覆盖 —— 必须单独起一个 `Mode: pro` 的进程或用 config 注入的单测 |
 | ⑦ | 两区 robot `mail-smoke`(两区 gate 都 `GATE_CLIENT_RPC_ROUTER=1`、`mmorpg_mail` 已建;**必须经 `start_game.ps1` 起栈或先手工导出令牌**,否则 `MailAdmin` 停用、冒烟拿到 `PermissionDenied`) | 输出一行 `MAIL_SMOKE_OK …`。逐步:CLI / robot 发一封系统 + 一封无附件定向 + **一封带 1 条货币附件的定向(dev)**;两区玩家都能在 `ListMails` 看到系统邮件,只有收件人看到定向邮件;带附件那封在 `ListMails` 里 `claim_state=UNCLAIMED`、`claimable_count=1`;定向邮件推送在 10s 内到达(**弱断言**:丢了不算失败,但要打印是否收到);`ReadMail` 后 `unread_count` 减 1;另一玩家 `ReadMail` 别人的定向邮件回 `MailNotFound`;`ClaimMailAttachments` 回 `MailClaimNotOpen`,**再 `ListMails` 该封仍是 `UNCLAIMED`**;`DeleteMails` 带附件那封 → 出现在 `protected_mail_ids`、`deleted_count=0`;`DeleteMails` 无附件那封删两次都成功,且之后 `ListMails` 看不到;**D-9 反向断言**(冒烟第 7 步,由不收定向邮件的旁观者发):客户端经 gate 发 `NotifyMailChanged`(推送,`CLIENT_RPC_PUSH`;本文早期稿写作 `NotifyMailEvent`,以 `proto/mail/mail.proto` 现名为准)与两个 `MailAdmin` 消息号(`SendPersonalMail` / `SendSystemMail`),三次都必须等满约 10s 超时(`mailSmokeRpcTimeout`,合计约 30s)才算通过,期间不回包、也不收到伪推送;`NotifyMailChanged` 收到信封拒绝说明 gate 不是按 R4 生成器重新生成后编出的版本;两个 `MailAdmin` 号收到信封拒绝与 R4 是否重新生成无关,说明 `MailAdmin` 被放进了客户端白名单(查 `proto/mail/mail_admin.proto` 的 `service MailAdmin` 是否被标了 `OptionIsClientProtocolService`、生成器的服务分类是否回归,重跑 proto-gen 解决不了);收到业务回包说明该方法对客户端开放;以上都判失败;同一运行窗口的路由服与 mail 日志里**不应出现**这三次请求。mail 会话拦截器(`go/mail/internal/server` 的 `ClientMethods` 方法白名单,经 `domainhost.Guard` 挂链)这道防线经 gate 已走不到,由 `go/mail/flow_integration_test.go` 的 `TestTiDBRealRPCAuthSendOfflineReadClaimAndDeleteProtection` 证明(带客户端会话调 `NotifyMailChanged` 与 `MailAdmin.SendPersonalMail` 都回 `PermissionDenied`);它要 `MAIL_RANK_TEST_TIDB` 指向本任务独占的 TiDB,未设时 SKIP,设 `MAIL_RANK_REQUIRE_TESTS=1` 让缺配置变 FAIL。mail 目前没有不依赖真库的同类会话单测。〔2026-11-05 依据 [client-rpc-callback.md](./client-rpc-callback.md) §7 R4 改:gate 上行白名单 `IsClientMessageId` 只收客户端能发起的方法(REQUEST / ONE_WAY),推送号发上来 gate 计一次非法包(累计到阈值踢线,本步每个号只发一次)、不回包,请求到不了路由服与 mail;`MailAdmin` 不是客户端协议服务,R4 前后都不在白名单里。改前的判据是「拿不到业务回包,并在同窗口 mail 日志里看到拒绝记录」—— 那时推送号会经路由服到 mail,由会话拦截器拒绝。〕〔2026-10-16 M1d 更正,以 §12.3 偏差第 1、7 条为准:`start_game.ps1` 与 `dev-start-zones` 起栈都会给 mail 注入令牌,跑 robot 的 shell 按 `robot/etc/mail_smoke.yaml` 前置 6 自己取同一把;`claimable_count` 断言为 ≥ 1;`unread_count` 按两次列表之间的过期 / 新到逐封核账;另加「系统邮件按人删」与「系统邮件同键重放」两条〕 | **冒烟数据集覆盖不到的断言**:冒烟里系统邮件只有 1 封,"有效集 LIMIT 截断"与"跨两表合并分页"在它上面恒绿 —— 这两条只能靠 ④ 的集成测试(构造 >page_size 的混合数据) |
 | ⑧ | 过期 sweep | API 造不出已过期的信(发件要求 `sent_ms < expire_ms`),所以**用 SQL 直接 INSERT 两行**:A `expire_ms = now − (RetentionDays+1) 天`、B `expire_ms = now − 1 天`,**`RetentionDays` 保持默认 7 不变**(不放开 0)。`report_only` 下 A、B 都在,`mail_sweep_candidate_rows` = 1,`mail_sweep_last_run_unixtime` 前进;切 `delete` 后只删 A、B 保留;`data_consistency_check` 孤儿数为 0 | 三种结果(都在 / 只删 A / 都删)必须可区分;`cutoff ≤ 0` 分支"什么都不做"会让"没删"看起来像"report_only 生效" —— 看日志里的模式与 cutoff 值 |
-| ⑨ | K8s(kind) | 按 §9.5 的顺序:data_service `-migrate` 后 `id_segment` 有 `mail` 行 → `mail-migrate` Job Complete 后 Deployment 才 apply;ConfigMap 里 `Etcd.Key: ""`、`Mode: pro`(staging/prod 档)、`Redis`、`DataServiceRpc`、`IgnoreContentMethods`、Sweep 四键都存在;未注入令牌时横幅恰为 `mail_admin=disabled`,**不期望能发信**;Pod 不 CrashLoop;**不期望**推送到达(g1/g2 存量缺口,§4.5);K8s 上 gate 默认直连,**玩家不可达是设计内的**(D-12)〔2026-09-29 更正原因:K8s gate 默认已是路由模式 `"1"`(D75);玩家仍不可达,原因改为 mail 尚未登记进 K8s 部署(无 `$GoSvcCatalogue` 条目、无 manifest / migrate Job),本行 ⑨ 须等部署登记补齐后才可执行〕〔2026-10-16:部署登记随「M1d 启用」提交补齐(§12.3)〕 | 把"K8s 上推送没到 / 玩家到不了"当 mail 的缺陷去修 |
+| ⑨ | K8s(kind) | 按 §9.5 的顺序:data_service `-migrate` 后 `id_segment` 有 `mail` 行 → `mail-migrate` Job Complete 后 Deployment 才 apply;ConfigMap 里 `Etcd.Key: ""`、`Mode: pro`(staging/prod 档)、`Redis`、`DataServiceRpc`、`IgnoreContentMethods`、Sweep 四键都存在;未注入令牌时横幅恰为 `mail_admin=disabled`,**不期望能发信**;Pod 不 CrashLoop;**不期望**推送到达(g1/g2 存量缺口,§4.5);K8s 上 gate 默认直连,**玩家不可达是设计内的**(D-12)〔2026-09-29 更正原因:K8s gate 默认已是路由模式 `"1"`(D75);玩家仍不可达,原因改为 mail 尚未登记进 K8s 部署(无 `$GoSvcCatalogue` 条目、无 manifest / migrate Job),本行 ⑨ 须等部署登记补齐后才可执行〕〔2026-10-16:部署登记随「M1d 启用」提交补齐(§12.3)〕〔2026-12-08 更正:「`-migrate` 后 `id_segment` 有 `mail` 行」这一步已不存在,10-30 起发号器不用表。改为确认 data-service ConfigMap 的 `IdSegment.Tags` 含 `mail`:部署脚本按同一份清单渲染,契约测试守着〕 | 把"K8s 上推送没到 / 玩家到不了"当 mail 的缺陷去修 |
 
 **失败时保留**:导表 / 生成日志;`go test -v` 全文;`SHOW ENGINE INNODB STATUS`;启动日志全文;robot 输出 + 两区 gate / 路由服 / mail 日志;`EXPLAIN` 原文。
 
@@ -953,7 +966,7 @@ Tip.xlsx 把预留注释行换成组头 `//mail_error base=17000 width=1000`(**`
 - 协议:`proto/mail/{mail,mail_admin,mail_table}.proto`,形状与 §3.6 / §5.2 / §5.3 一致;两份服务协议显式写 `option cc_generic_services = false;`(见下面偏差第 7 条)。三份文件已用 protoc 35.1 解析通过。
 - 生成器配置:`tools/proto_generator/protogen/etc/proto_gen.yaml` 与 `proto_gen.no-unity.yaml` 的 `domain_meta` 各加一块 `mail`(两份必须同步,见该块上方注释)。
 - Tip 段:`tools/scripts/mail_xlsx_patch.py tip-segment` 在 `data/tip/Tip.xlsx` 表尾追加组头 `//mail_error base=17000 width=1000` 与 §5.6 的 8 个码,fault 列全空;已导表,产物 `mail_error_tip.proto`(17000–17007)、`segments.go` 多一段、`faults.go` 无 17xxx、`tip_enum_ids.json` 只增不改、`tip_text.json` 多 8 条。C++ table 工程(`CMakeLists.txt` / `table.vcxproj` / `.filters`)已登记 `mail_error_tip.pb.{h,cc}`。导表前在未改动的主干上先空跑过一次导表,确认没有别人的积压被顺带产出。
-- 号段 tag `mail`:`go/data_service` 的两处 `DefaultIdSegmentBootstrapTags`、`etc/data_service.yaml`、`k8s_deploy.ps1` 的 data-service ConfigMap,以及 `deploy/k8s/README.md`、`data_service_role_and_scope.md` 两份文档副本。
+- 号段 tag `mail`:`go/data_service` 的两处 `DefaultIdSegmentBootstrapTags`、`etc/data_service.yaml`、`k8s_deploy.ps1` 的 data-service ConfigMap,以及 `deploy/k8s/README.md`、`data_service_role_and_scope.md` 两份文档副本。〔2026-12-08:登记处已改为 `IdSegment.Tags` 三处,见 §7.4 号段行的更正〕
 - 独占库:`deploy/mysql-init/00_init_zone_dbs.sql` 建 `mmorpg_mail` 并授权 appuser。
 - 工具:`tools/scripts/mail_xlsx_patch.py`(`tip-segment` / `message-limiter`)、`tools/scripts/mail_postgen.py`(`verify` 核对生成物;`register-cpp` 把 C++ 产物登记进 table / proto / grpc_client / rpc 四个工程;`vendor-robot` 同步 robot/vendor)。两个脚本都幂等、带 `--dry-run`,写之前先核对现状,中途失败不留下半套改动(`register-cpp` 两阶段:全部核对通过才写盘,逐条判断是否已登记;两张 xlsx 保存前比对载入时的哈希,防别的会话并发写)。
   - 实测范围(如实):`register-cpp` / `vendor-robot` 在草稿区一棵副本树上跑过 —— 正常两遍(第二遍零改动,table 三个工程文件与本批提交的逐字节相同)、缺文件中止后补回再跑、`--allow-missing` 之后补全、出现不认识的 mail 产物、vendor 有多余文件五种情形。副本树里的 mail C++ / Go 产物来自 10-13 用**旧生成器**在旧主干上的那次试跑(已作废);10-15 的新生成器给 friend / player_inbox 出的文件名与之同形,但新生成器对 mail 的真实产物要等构建方跑过才知道 —— 有不认识的产物时 `register-cpp` 以非 0 退出并点名。`tip-segment` 另测了"导表后表被整表覆盖、mail 组丢失"的恢复(从 HEAD~1 的表补回,结果与本批的表逐格相同)。
@@ -1020,7 +1033,7 @@ try { Step { ./mvnw.cmd -q -DskipTests package } } finally { Pop-Location }
 
 **客户端 handler 桩**:上面用的是不带客户端的配置,不会出 `ClientPlayerMail*Handler.cs`。要出桩,再用默认配置跑一次 `proto-gen-run`(用户 2026-09-20 已授权邮件改客户端仓)。前提:① 客户端仓已含本批的 `gen_proto.ps1` mail 行与 `Mail.cs`(见上面的落地顺序),否则 CS0246;② 第二次运行前后 `proto/message_id.txt` 与服务端生成物**零差异** —— 客户端桩与 gate / 路由表 / robot 必须出自同一套消息号(本文头部与 §9 闸门 1),有差异说明两次之间有人改了协议,停下来查。默认配置会把客户端所有落后的桩一起刷新,跑之前先看客户端仓的 `git status`。
 
-**Java 版(AGENTS §12)**:待做。mail.proto 的客户端协议与 8 个 tip 码属于客户端可见契约,按规矩要两版同批改;本机没有 Java 仓(`D:\luyuan\xuanming-server-mmo` 不存在,E:/work 下也找不到 `PARITY.md`),本批无法核对 `PARITY.md` 也无法改 Java 版,需要在有 Java 仓的机器上补做并登记 `PARITY.md`。服务端 C++/Go 版先行合入,是沿用本仓此前各功能"Java 版待做 + 原因"的交付口径;这一条是否要求暂缓合入,由用户定(已在交付说明里单列)。
+**Java 版(AGENTS §12)**:待做。mail.proto 的客户端协议与 8 个 tip 码属于客户端可见契约,按规矩要两版同批改;本机没有 Java 仓(`D:\luyuan\xuanming-server-mmo` 不存在,E:/work 下也找不到 `PARITY.md`)〔2026-12-08 更正:Java 仓即 `luyuan-java/xuanming-server-mmo`(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕,本批无法核对 `PARITY.md` 也无法改 Java 版,需要在有 Java 仓的机器上补做并登记 `PARITY.md`。服务端 C++/Go 版先行合入,是沿用本仓此前各功能"Java 版待做 + 原因"的交付口径;这一条是否要求暂缓合入,由用户定(已在交付说明里单列)。
 
 ### 12.2 M1b + M1c(2026-10-16,Claude;未编译,未跑任何测试)
 
@@ -1225,7 +1238,7 @@ yaml、第 6 步在仓库根 `go run` 不了独立模块、staging / prod 分支
 
 **做法**:correctness / ops / feasibility 三个视角共提 27 条。回修人先通读全文,再逐条对照磁盘核实(默认发现可能是错的),成立的就地改正文,不成立或部分成立的在此说明。本轮只改本文件;未运行任何构建 / 测试 / 生成命令。
 
-**核实过的磁盘证据**:`go/friend/internal/data/session_reader.go`、`internal/svc/servicecontext.go`(SharedRedis)、`internal/logic/push.go`、`etc/friend.yaml`(Redis 段、`KillSwitchPrefix`、sweep 指标);`go/data_service/internal/server/dataserviceserver.go` 的 `GetPlayerHomeZone`;`go/data_service/internal/store/id_segment_store.go` 的 `ErrIdSegmentUnknownTag`;`cpp/libs/modules/currency/constants/currency.h` 与 `asset_op_system.cpp` 的 `IsCurrencyAmountValid`;`go/trade/etc/trade.yaml` 的 `DataServiceRpc` 与 `Mode`;`k8s_deploy.ps1` 的 trade / friend `Mode`、Sweep 四键注释、`redis-auth` Secret;`deploy/k8s` 下 `secretKeyRef` 唯一出现在 `infra/redis.yaml`;`release_common.ps1` 的 `Resolve-InjectedSecret`;`deploy/k8s/README.md` 的 audit auditor 行(trade / friend);`deploy/k8s/scene-manager-alerts.yaml`;`tools/merge_zone/audit_checks.go`;`tools/scripts/friend_xlsx_patch.py`;`proto/message_id.txt`(已有 11 处 `ClientPlayerFriend`);客户端 `mmorpg-client/tools/gen_proto.ps1`(只读);契约 §3 / §5 / §7 与 friend-port §8。
+**核实过的磁盘证据**:`go/friend/internal/data/session_reader.go`、`internal/svc/servicecontext.go`(SharedRedis)、`internal/logic/push.go`、`etc/friend.yaml`(Redis 段、`KillSwitchPrefix`、sweep 指标);`go/data_service/internal/server/dataserviceserver.go` 的 `GetPlayerHomeZone`;`go/data_service/internal/store/id_segment_store.go` 的 `ErrIdSegmentUnknownTag`(这个文件 2026-10-30 随号段表删除;现在是 `internal/idissuer/issuer.go` 的 `ErrUnknownTag`,对外仍回 `ErrCodeIdSegmentUnknownTag`);`cpp/libs/modules/currency/constants/currency.h` 与 `asset_op_system.cpp` 的 `IsCurrencyAmountValid`;`go/trade/etc/trade.yaml` 的 `DataServiceRpc` 与 `Mode`;`k8s_deploy.ps1` 的 trade / friend `Mode`、Sweep 四键注释、`redis-auth` Secret;`deploy/k8s` 下 `secretKeyRef` 唯一出现在 `infra/redis.yaml`;`release_common.ps1` 的 `Resolve-InjectedSecret`;`deploy/k8s/README.md` 的 audit auditor 行(trade / friend);`deploy/k8s/scene-manager-alerts.yaml`;`tools/merge_zone/audit_checks.go`;`tools/scripts/friend_xlsx_patch.py`;`proto/message_id.txt`(已有 11 处 `ClientPlayerFriend`);客户端 `mmorpg-client/tools/gen_proto.ps1`(只读);契约 §3 / §5 / §7 与 friend-port §8。
 
 **结果**:27 条中 **25 条确认并改正文**,**2 条部分采纳**(另有 2 组重复,合并处理:第 1 / 18 条同为"物理删丢幂等键",第 13 / 19 条同为"缺发布顺序")。
 
@@ -1263,7 +1276,7 @@ yaml、第 6 步在仓库根 `go run` 不了独立模块、staging / prod 分支
 2. **发件先判重**。照早稿"先校验后插入、1062 再读回",已成功的请求重放会被满箱 / 过期拒,调用方会误补发。
 3. **state 行的 `claim_state` M1 就要写推导值**,不是"恒 0";且 state 行只能用 `INSERT … SELECT … FROM mail_system WHERE … AND expire_ms > ?` 建。
 4. **推送要先读 SharedRedis 的 `player:session:{id}`**;mail.yaml / ConfigMap 必须有共享 Redis 段、`DataServiceRpc` 段与 `Mode`,缺前两者分别是"推不出去"与"领不到号、发件全失败"。
-5. **mail 的 proto-gen 是独立一次**,gate / 路由表 / robot / Unity 必须全部出自这一次;data_service 要先重编并 `-migrate` 出 `mail` 号段行。
+5. **mail 的 proto-gen 是独立一次**,gate / 路由表 / robot / Unity 必须全部出自这一次;data_service 要先重编并 `-migrate` 出 `mail` 号段行。〔2026-12-08 更正:后半句已不成立。data_service 不再有号段行,`mail` 在 `IdSegment.Tags` 清单里就行(§7.4 号段行)〕
 6. **附件协议推荐已从"import asset_op.proto"改为 mail 自有 message**(客户端不收 `common/asset` 已核实)。
 7. **K8s 上默认 `MailAdmin` 停用、玩家不可达**,都是设计内的;冒烟必须经 `start_game.ps1` 起栈〔2026-10-16 M1d 更正,以 §12.3 偏差第 1 条与「给构建方的顺序」第 5 步为准:令牌由 `go_services.ps1` 注入,任何经它起 mail 的路径都拿得到;两区冒烟的起栈步骤见第 5 步〕。(2026-09-29 更正原因:玩家不可达现在是因为 mail 未登记进 K8s 部署,不再是 gate 默认直连 —— K8s 默认已为路由模式,见 §1.5 第 1 条)
 

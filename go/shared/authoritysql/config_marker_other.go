@@ -35,11 +35,11 @@ func checkPrivateControlDirectory(dir string) error {
 			return err
 		}
 		if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
-			return errors.New("控制目录含symlink或不是目录")
+			return errors.New("control directory path contains a symlink or a non-directory")
 		}
 		// /tmp的sticky父目录可承载本账号私有子目录；最终目录本身绝不允许共享写。
 		if info.Mode().Perm()&0022 != 0 && (current == dir || info.Mode()&os.ModeSticky == 0) {
-			return errors.New("控制目录可被其他主体改写")
+			return errors.New("control directory is writable by other principals")
 		}
 		if filepath.Dir(current) == current {
 			break
@@ -63,7 +63,7 @@ func readPrivateControlFile(dir, name string, maxBytes int64) ([]byte, error) {
 		return nil, err
 	}
 	if !info.Mode().IsRegular() || info.Mode().Perm()&0077 != 0 {
-		return nil, errors.New("控制文件必须为本账号私有普通文件")
+		return nil, errors.New("control file must be a regular file private to this account")
 	}
 	file, err := os.Open(path)
 	if err != nil {
@@ -74,7 +74,7 @@ func readPrivateControlFile(dir, name string, maxBytes int64) ([]byte, error) {
 		return nil, errors.Join(err, file.Close())
 	}
 	if !os.SameFile(info, actual) || actual.Mode().Perm()&0077 != 0 {
-		return nil, errors.Join(errors.New("控制文件打开时发生替换"), file.Close())
+		return nil, errors.Join(errors.New("control file was replaced while opening"), file.Close())
 	}
 	return readControlBytes(file, maxBytes)
 }

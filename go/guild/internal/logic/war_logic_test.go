@@ -2,9 +2,12 @@ package logic
 
 import (
 	"context"
+	"errors"
+	"sync"
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -12,10 +15,12 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"guild/internal/constants"
+	"guild/internal/data"
 	battlepb "proto/battle"
 	assetpb "proto/common/asset"
 	pb "proto/guild"
 	matchpb "proto/match"
+	"shared/assetop"
 	"shared/currencytype"
 	"shared/serviceauth"
 )
@@ -176,4 +181,103 @@ func TestFieldTargetBountyHidesGuildOnlyBountiesFromOtherGuilds(t *testing.T) {
 	require.Zero(t, id, "已过期的单不显示")
 	id, _, _ = fieldTargetBounty(nil, zone, otherGuild, nowMs)
 	require.Zero(t, id)
+}
+
+// ── 帮战资产指令的当场投递 ───────────────────────────────────────
+
+// markerRecordingApplier 是假 scene:一律回 RETRY(背包满、玩家不在线这一类),记下每次投递时 ctx 上有没有同步投递标记。
+type markerRecordingApplier struct {
+	mu      sync.Mutex
+	markers []bool
+}
+
+var _ assetop.Applier = (*markerRecordingApplier)(nil)
+
+func (a *markerRecordingApplier) Do(ctx context.Context, _ assetop.RPC, _ *assetpb.AssetOpRequest) (assetop.Result, error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.markers = append(a.markers, isSyncDelivery(ctx))
+	return assetop.Result{Outcome: assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_RETRY}, nil
+}
+
+// leaseRecordingStore 记下改期时带来的租约令牌:真库的 Reschedule 按它做 CAS,带错(比如 0)就是 ErrLeaseLost。
+// 其余三个方法沿用 countingAssetStore。
+type leaseRecordingStore struct {
+	countingAssetStore
+	tokenMu sync.Mutex
+	tokens  []uint64
+}
+
+func (s *leaseRecordingStore) Reschedule(_ context.Context, op assetop.Op, _ uint64, _ assetop.Result, _ uint64) error {
+	s.tokenMu.Lock()
+	defer s.tokenMu.Unlock()
+	s.tokens = append(s.tokens, op.LeaseToken)
+	return nil
+}
+
+// TestDeliverWarOpNowCarriesLeaseTokenAndSyncMarker:帮战资产指令的当场投递
+//   - 带上插行时写进行里的租约令牌(AssetOpRow.AssetOp() 不带令牌,"领取方自己填"):带 0 投下去,scene 回 RETRY 时
+//     Reschedule 的令牌 CAS 落空(ErrLeaseLost),这一行要干等到插行租约过期才轮到重投循环;
+//   - 玩家 RPC 那条路(syncDeliverWarOp)打同步投递标记,帮战结算(deliverWarOpNow)不打 —— 结算时没有人拿着回包,
+//     终结回调得照常推送;
+//   - 被改期(行仍 PENDING,交给重投循环)报 PENDING,不报"已到账"。
+func TestDeliverWarOpNowCarriesLeaseTokenAndSyncMarker(t *testing.T) {
+	applier := &markerRecordingApplier{}
+	store := &leaseRecordingStore{}
+	loop, err := assetop.NewLoop(assetop.DefaultLoopConfig(), store, applier, nil, time.Now)
+	require.NoError(t, err)
+	l := NewGuildLogic(nil, nil, nil, nil)
+	l.war = &WarDeps{Loop: loop, SyncBudget: defaultSyncBudget}
+	payload, err := buildSilverItemBundle(500)
+	require.NoError(t, err)
+	row := data.AssetOpRow{
+		OpID: 7001, PlayerID: 42, GuildID: 9,
+		Stream: assetpb.AssetOpStream_ASSET_OP_STREAM_GUILD_CREDIT, Seq: 1, StreamEpoch: 1,
+		Kind: pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_WAR_REWARD, Payload: payload,
+	}
+	pending := pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_PENDING
+
+	assert.Equal(t, pending, l.syncDeliverWarOp(context.Background(), row, 7001), "领取 / 发单:令牌 = op_id")
+	assert.Equal(t, pending, l.deliverWarOpNow(context.Background(), row, 900123), "结算:令牌 = battle_id")
+
+	assert.Equal(t, []bool{true, false}, applier.markers)
+	assert.Equal(t, []uint64{7001, 900123}, store.tokens)
+}
+
+// TestDeliverWarOpNowUndecodableRowStaysPending:指令行载荷解不开(坏行)时不投、报 PENDING —— 行已提交,交给重投循环与对账。
+func TestDeliverWarOpNowUndecodableRowStaysPending(t *testing.T) {
+	applier := &markerRecordingApplier{}
+	store := &leaseRecordingStore{}
+	loop, err := assetop.NewLoop(assetop.DefaultLoopConfig(), store, applier, nil, time.Now)
+	require.NoError(t, err)
+	l := NewGuildLogic(nil, nil, nil, nil)
+	l.war = &WarDeps{Loop: loop, SyncBudget: defaultSyncBudget}
+
+	got := l.syncDeliverWarOp(context.Background(), data.AssetOpRow{OpID: 7002, PlayerID: 42,
+		Stream: assetpb.AssetOpStream_ASSET_OP_STREAM_GUILD_CREDIT, Seq: 1, StreamEpoch: 1}, 7002)
+
+	assert.Equal(t, pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_PENDING, got)
+	assert.Empty(t, applier.markers, "坏行不投")
+}
+
+// TestWarOrderStatusOf:只有这一次当场投递真的终结了才报终态,且终态与经济页同一张映射(库内 ABANDONED 对外报 ABORTED);
+// 投递出错或被改期一律报 PENDING。2026-12-05 之前只要不报错就报 APPLIED,被改期、被拒的也提示"已领取"。
+func TestWarOrderStatusOf(t *testing.T) {
+	cases := []struct {
+		name string
+		p    assetop.Processed
+		err  error
+		want pb.GuildAssetOrderStatus
+	}{
+		{"投递出错", assetop.Processed{Finalized: true, Status: assetop.StatusApplied}, errors.New("boom"), pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_PENDING},
+		{"被改期", assetop.Processed{}, nil, pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_PENDING},
+		{"到账", assetop.Processed{Finalized: true, Status: assetop.StatusApplied}, nil, pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_APPLIED},
+		{"部分到账", assetop.Processed{Finalized: true, Status: assetop.StatusAppliedPartial}, nil, pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_APPLIED_PARTIAL},
+		{"被拒", assetop.Processed{Finalized: true, Status: assetop.StatusRejected}, nil, pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_REJECTED},
+		{"中止", assetop.Processed{Finalized: true, Status: assetop.StatusAborted}, nil, pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_ABORTED},
+		{"放弃", assetop.Processed{Finalized: true, Status: assetop.StatusAbandoned}, nil, pb.GuildAssetOrderStatus_GUILD_ASSET_ORDER_STATUS_ABORTED},
+	}
+	for _, tc := range cases {
+		assert.Equal(t, tc.want, warOrderStatusOf(tc.p, tc.err), tc.name)
+	}
 }

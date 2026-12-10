@@ -382,7 +382,7 @@ GateDrain:
 
 ## 15. Java 版
 
-待做。Java 版（`D:\luyuan\xuanming-server-mmo`）的 gate 已有「推过 124 之后只收口、不再转发」的会话状态，以及 `game.gate.redirect-linger`（缺省 60 秒，到点关闭、不推提示）；gate 排空同样允许到期断开；断线保留也还是待做（[断线保留](player-connection-lost-hold.md) §9）。
+待做。Java 版（`luyuan-java/xuanming-server-mmo`）的 gate 已有「推过 124 之后只收口、不再转发」的会话状态，以及 `game.gate.redirect-linger`（缺省 60 秒，到点关闭、不推提示）；gate 排空同样允许到期断开；断线保留也还是待做（[断线保留](player-connection-lost-hold.md) §9）。
 
 Java 要实现同一组行为：排空时按限速推 124，选角界面的连接也迁（EnterGame 之后 5 分钟内不迁）；游戏中的会话票据绑定本人，所有迁移票据都不钉 zone；到达走租约内重连并回原场景；推过 124 的会话被踢不弹提示；客户端不能自己发迁移请求；跳数在成功进场后清零。11-06 已在 Java 仓 `PARITY.md` 登记待做，11-10 主仓批 B 落码后更新了那一行。
 

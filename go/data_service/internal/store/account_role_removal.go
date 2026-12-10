@@ -132,7 +132,7 @@ func (s *AccountDirectoryStore) beginRemoval(ctx context.Context, account string
 			return accountdirectory.ErrConflict
 		}
 		if old.OwnerRevision == math.MaxUint64 {
-			return errors.New("角色归属修订号耗尽")
+			return errors.New("the role ownership revision is exhausted")
 		}
 		token := rolefence.RemovalToken(player)
 		if old.PrepareToken == token {
@@ -170,7 +170,7 @@ func (s *AccountDirectoryStore) beginRemoval(ctx context.Context, account string
 }
 
 // errRemovalDone 表示另一条路径已经写了墓碑,这次删角算成功。只在本文件内流转。
-var errRemovalDone = errors.New("角色已删除")
+var errRemovalDone = errors.New("the role is already removed")
 
 // lockRemoving 锁角色行并复核第 1 步写下的令牌和版本都还在。
 func lockRemoving(ctx context.Context, tx *sql.Tx, state *rfpb.RoleFenceState) error {

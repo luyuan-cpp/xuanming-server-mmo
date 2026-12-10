@@ -21,6 +21,10 @@ func TestKeyFormats(t *testing.T) {
 	if got := ConfirmedKey(12345); got != "player:{12345}:owner_epoch_confirmed" {
 		t.Fatalf("ConfirmedKey = %q", got)
 	}
+	// C++ 写、scene_manager 读(player_ownership::OwnerEpochStoreObservedRedisKey,金样同在 currency_test)。
+	if got := StoreObservedKey(12345); got != "player:{12345}:owner_epoch_store_observed" {
+		t.Fatalf("StoreObservedKey = %q", got)
+	}
 }
 
 // owner_epoch 是玩家域键:必须带 tag,且与玩家所在 slot 一致(存盘屏障 Lua 把它与父快照、屏障放进同一段脚本)。
@@ -39,6 +43,9 @@ func TestOwnerEpochKeyInPlayerSlot(t *testing.T) {
 		// 已确认位点与 owner_epoch、location 在同一段确认流程里读写,必须同槽。
 		if confirmed := ConfirmedKey(pid); !redisslot.HasHashTag(confirmed) || redisslot.HashSlot(confirmed) != redisslot.PlayerSlot(pid) {
 			t.Fatalf("ConfirmedKey(%d) = %q 不在玩家 slot %d", pid, confirmed, redisslot.PlayerSlot(pid))
+		}
+		if observed := StoreObservedKey(pid); !redisslot.HasHashTag(observed) || redisslot.HashSlot(observed) != redisslot.PlayerSlot(pid) {
+			t.Fatalf("StoreObservedKey(%d) = %q 不在玩家 slot %d", pid, observed, redisslot.PlayerSlot(pid))
 		}
 	}
 }

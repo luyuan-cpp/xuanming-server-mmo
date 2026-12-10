@@ -424,6 +424,127 @@ func (x *PlayerInboxItemRow) GetOwnerRevision() uint64 {
 	return 0
 }
 
+// 好友赠礼退款发件表(事务发件箱,docs/design/fair-monetization-v2-asset-seams.md §2.3 第 4 条)。
+// 到账条目被受赠方拒收(Ack 终结成 REJECTED / VOIDED)或受赠方删角(收尾作废还没终结的到账)时,与终结那一条同一个事务
+// INSERT IGNORE 一行;维护领导者的退款循环把它入送礼方的收件箱(生产方 INBOX_GIFT_REFUND,请求号 = 礼单号),
+// 收下(新建或 DUPLICATE)或送礼方已删除就删行,其余按退避重投。退款义务落在本库,不依赖受赠方的存档还在
+// (受赠方注销时存档整份删除,docs/design/account-deletion.md §6.2)。
+type PlayerInboxGiftRefundRow struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Shard             uint32                 `protobuf:"varint,1,opt,name=shard,proto3" json:"shard,omitempty"`                                                    // RowShard(sender_player_id)
+	SenderPlayerId    uint64                 `protobuf:"varint,2,opt,name=sender_player_id,json=senderPlayerId,proto3" json:"sender_player_id,omitempty"`          // 退给谁:到账载荷的 sender_player_id
+	GiftId            uint64                 `protobuf:"varint,3,opt,name=gift_id,json=giftId,proto3" json:"gift_id,omitempty"`                                    // 礼单号(发号器永久 ID),也是入箱请求号
+	RecipientPlayerId uint64                 `protobuf:"varint,4,opt,name=recipient_player_id,json=recipientPlayerId,proto3" json:"recipient_player_id,omitempty"` // 拒收或已删角的受赠方
+	RefundDiamond     uint64                 `protobuf:"varint,5,opt,name=refund_diamond,json=refundDiamond,proto3" json:"refund_diamond,omitempty"`               // 到账载荷的 paid_diamond,> 0
+	Reason            string                 `protobuf:"bytes,6,opt,name=reason,proto3" json:"reason,omitempty"`                                                   // 进退款载荷与内容摘要:已用过的取值不改,新原因只追加
+	IssuedAtMs        uint64                 `protobuf:"varint,7,opt,name=issued_at_ms,json=issuedAtMs,proto3" json:"issued_at_ms,omitempty"`                      // 入箱签发时刻;签发过期时先改这一列、再按新值投
+	NextAttemptMs     uint64                 `protobuf:"varint,8,opt,name=next_attempt_ms,json=nextAttemptMs,proto3" json:"next_attempt_ms,omitempty"`             // 下一次投递时刻;到期才被退款循环读到
+	Attempts          uint32                 `protobuf:"varint,9,opt,name=attempts,proto3" json:"attempts,omitempty"`                                              // 没落定的次数,只用来算退避
+	CreatedMs         uint64                 `protobuf:"varint,10,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *PlayerInboxGiftRefundRow) Reset() {
+	*x = PlayerInboxGiftRefundRow{}
+	mi := &file_proto_player_inbox_player_inbox_table_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlayerInboxGiftRefundRow) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlayerInboxGiftRefundRow) ProtoMessage() {}
+
+func (x *PlayerInboxGiftRefundRow) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_player_inbox_player_inbox_table_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlayerInboxGiftRefundRow.ProtoReflect.Descriptor instead.
+func (*PlayerInboxGiftRefundRow) Descriptor() ([]byte, []int) {
+	return file_proto_player_inbox_player_inbox_table_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *PlayerInboxGiftRefundRow) GetShard() uint32 {
+	if x != nil {
+		return x.Shard
+	}
+	return 0
+}
+
+func (x *PlayerInboxGiftRefundRow) GetSenderPlayerId() uint64 {
+	if x != nil {
+		return x.SenderPlayerId
+	}
+	return 0
+}
+
+func (x *PlayerInboxGiftRefundRow) GetGiftId() uint64 {
+	if x != nil {
+		return x.GiftId
+	}
+	return 0
+}
+
+func (x *PlayerInboxGiftRefundRow) GetRecipientPlayerId() uint64 {
+	if x != nil {
+		return x.RecipientPlayerId
+	}
+	return 0
+}
+
+func (x *PlayerInboxGiftRefundRow) GetRefundDiamond() uint64 {
+	if x != nil {
+		return x.RefundDiamond
+	}
+	return 0
+}
+
+func (x *PlayerInboxGiftRefundRow) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *PlayerInboxGiftRefundRow) GetIssuedAtMs() uint64 {
+	if x != nil {
+		return x.IssuedAtMs
+	}
+	return 0
+}
+
+func (x *PlayerInboxGiftRefundRow) GetNextAttemptMs() uint64 {
+	if x != nil {
+		return x.NextAttemptMs
+	}
+	return 0
+}
+
+func (x *PlayerInboxGiftRefundRow) GetAttempts() uint32 {
+	if x != nil {
+		return x.Attempts
+	}
+	return 0
+}
+
+func (x *PlayerInboxGiftRefundRow) GetCreatedMs() uint64 {
+	if x != nil {
+		return x.CreatedMs
+	}
+	return 0
+}
+
 // 运维审计,与入箱 / 作废同库同事务(设计 §6.1)。每条目每种动作一行;重复调用 INSERT IGNORE。
 // 审计与条目的原唯一收据均永久保留；审计的「做了什么」(10–14)仍须自足，便于独立核对(评审 L9)。
 // 10–14 一律由 inbox.InsertAudit 从**同一事务里的条目行**原样复制,调用方传入的同名字段被忽略(条目内容入箱后不再改)。
@@ -454,7 +575,7 @@ type PlayerInboxAudit struct {
 
 func (x *PlayerInboxAudit) Reset() {
 	*x = PlayerInboxAudit{}
-	mi := &file_proto_player_inbox_player_inbox_table_proto_msgTypes[2]
+	mi := &file_proto_player_inbox_player_inbox_table_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -466,7 +587,7 @@ func (x *PlayerInboxAudit) String() string {
 func (*PlayerInboxAudit) ProtoMessage() {}
 
 func (x *PlayerInboxAudit) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_player_inbox_player_inbox_table_proto_msgTypes[2]
+	mi := &file_proto_player_inbox_player_inbox_table_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -479,7 +600,7 @@ func (x *PlayerInboxAudit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlayerInboxAudit.ProtoReflect.Descriptor instead.
 func (*PlayerInboxAudit) Descriptor() ([]byte, []int) {
-	return file_proto_player_inbox_player_inbox_table_proto_rawDescGZIP(), []int{2}
+	return file_proto_player_inbox_player_inbox_table_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *PlayerInboxAudit) GetShard() uint32 {
@@ -651,7 +772,21 @@ const file_proto_player_inbox_player_inbox_table_proto_rawDesc = "" +
 	"\roperator_name\x18\x16 \x01(\tR\foperatorName\x12\x12\n" +
 	"\x04note\x18\x17 \x01(\tR\x04note\x12#\n" +
 	"\rowner_account\x18\x18 \x01(\tR\fownerAccount\x12%\n" +
-	"\x0eowner_revision\x18\x19 \x01(\x04R\rownerRevision:\xa2\x01\x8a\x92\xf4\x01\x11player_inbox_item\x92\x92\xf4\x01\x1ashard,player_id,domain,seqڒ\xf4\x01,shard,state,updated_ms;shard,player_id,state\xe2\x92\xf4\x01(shard,player_id,producer_kind,request_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xbd\x04\n" +
+	"\x0eowner_revision\x18\x19 \x01(\x04R\rownerRevision:\xa2\x01\x8a\x92\xf4\x01\x11player_inbox_item\x92\x92\xf4\x01\x1ashard,player_id,domain,seqڒ\xf4\x01,shard,state,updated_ms;shard,player_id,state\xe2\x92\xf4\x01(shard,player_id,producer_kind,request_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xd1\x03\n" +
+	"\x1cplayer_inbox_gift_refund_row\x12\x14\n" +
+	"\x05shard\x18\x01 \x01(\rR\x05shard\x12(\n" +
+	"\x10sender_player_id\x18\x02 \x01(\x04R\x0esenderPlayerId\x12\x17\n" +
+	"\agift_id\x18\x03 \x01(\x04R\x06giftId\x12.\n" +
+	"\x13recipient_player_id\x18\x04 \x01(\x04R\x11recipientPlayerId\x12%\n" +
+	"\x0erefund_diamond\x18\x05 \x01(\x04R\rrefundDiamond\x12\x16\n" +
+	"\x06reason\x18\x06 \x01(\tR\x06reason\x12 \n" +
+	"\fissued_at_ms\x18\a \x01(\x04R\n" +
+	"issuedAtMs\x12&\n" +
+	"\x0fnext_attempt_ms\x18\b \x01(\x04R\rnextAttemptMs\x12\x1a\n" +
+	"\battempts\x18\t \x01(\rR\battempts\x12\x1d\n" +
+	"\n" +
+	"created_ms\x18\n" +
+	" \x01(\x04R\tcreatedMs:d\x8a\x92\xf4\x01\x18player_inbox_gift_refund\x92\x92\xf4\x01\x1eshard,sender_player_id,gift_idڒ\xf4\x01\x15shard,next_attempt_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\"\xbd\x04\n" +
 	"\x12player_inbox_audit\x12\x14\n" +
 	"\x05shard\x18\x01 \x01(\rR\x05shard\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x16\n" +
@@ -695,12 +830,13 @@ func file_proto_player_inbox_player_inbox_table_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_player_inbox_player_inbox_table_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_proto_player_inbox_player_inbox_table_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_proto_player_inbox_player_inbox_table_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_proto_player_inbox_player_inbox_table_proto_goTypes = []any{
-	(PlayerInboxAuditAction)(0), // 0: player_inbox.PlayerInboxAuditAction
-	(*PlayerInboxStream)(nil),   // 1: player_inbox.player_inbox_stream
-	(*PlayerInboxItemRow)(nil),  // 2: player_inbox.player_inbox_item_row
-	(*PlayerInboxAudit)(nil),    // 3: player_inbox.player_inbox_audit
+	(PlayerInboxAuditAction)(0),      // 0: player_inbox.PlayerInboxAuditAction
+	(*PlayerInboxStream)(nil),        // 1: player_inbox.player_inbox_stream
+	(*PlayerInboxItemRow)(nil),       // 2: player_inbox.player_inbox_item_row
+	(*PlayerInboxGiftRefundRow)(nil), // 3: player_inbox.player_inbox_gift_refund_row
+	(*PlayerInboxAudit)(nil),         // 4: player_inbox.player_inbox_audit
 }
 var file_proto_player_inbox_player_inbox_table_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for method output_type
@@ -721,7 +857,7 @@ func file_proto_player_inbox_player_inbox_table_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_player_inbox_player_inbox_table_proto_rawDesc), len(file_proto_player_inbox_player_inbox_table_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -16,6 +16,7 @@
 #include "memory_battle_data_provider.h"
 #include "system/turn_battle_engine.h"
 #include "table/proto/tip/common_error_tip.pb.h"
+#include "table/proto/tip/skill_error_tip.pb.h"
 
 // 使用正式表的操作/事件契约，通过公开行动和快照验证；不注入引擎私有状态。
 namespace {
@@ -836,5 +837,163 @@ TEST(SkillTriggerTest, PermanentManaDiscountSurvivesLegacyCleanseAndMatchingTagD
         Round(engine, {{kOwner, Cast(kStrike, kEnemy)}});
         EXPECT_EQ(Actor(engine.BuildStateSnapshot(), kOwner).attributes().mana(), 915u);
     }
+}
+
+// ---- 逐技能禁用原因(docs/design/battle-skill-cast-verdict.md) ----
+// 节点脱敏后按收信人回填的那一份;原因必须与提交校验逐条一致,客户端只照着显示。
+
+BattleActorState ViewedBy(const TurnBattleEngine& engine, uint64_t viewer, uint64_t actorId) {
+    auto state = engine.BuildStateSnapshot();
+    engine.FillSkillCastStateForViewer(state, viewer);
+    return Actor(state, actorId);
+}
+eBattleSkillBlockReason ReasonOf(const BattleActorState& actor, uint32_t skillId) {
+    const auto found = actor.skill_block_reasons().find(skillId);
+    return found == actor.skill_block_reasons().end() ? BATTLE_SKILL_BLOCK_NONE : found->second;
+}
+
+TEST(SkillTriggerTest, SkillBlockReasonsNameEachSealAndAgreeWithSubmission) {
+    struct Case {
+        uint32_t stateKind;
+        eBattleSkillBlockReason physical, magic, heal, support;
+    };
+    const std::vector<Case> cases = {
+        {1u, BATTLE_SKILL_BLOCK_SEALED_ACTIVE, BATTLE_SKILL_BLOCK_SEALED_ACTIVE, BATTLE_SKILL_BLOCK_SEALED_ACTIVE,
+         BATTLE_SKILL_BLOCK_SEALED_ACTIVE},
+        {2u, BATTLE_SKILL_BLOCK_NONE, BATTLE_SKILL_BLOCK_SEALED_MAGIC, BATTLE_SKILL_BLOCK_NONE, BATTLE_SKILL_BLOCK_NONE},
+        {3u, BATTLE_SKILL_BLOCK_SEALED_PHYSICAL, BATTLE_SKILL_BLOCK_NONE, BATTLE_SKILL_BLOCK_NONE,
+         BATTLE_SKILL_BLOCK_NONE},
+    };
+    for (const auto& c : cases) {
+        SCOPED_TRACE(c.stateKind);
+        auto data = Data();
+        Skill(*data, kListener, 2, 3).add_init_effect(kListener);
+        auto& seal = Effect(*data, kListener, BattleEffectOp::Control);
+        seal.set_state_kind(c.stateKind); seal.set_infinite_duration(1);
+        auto& magic = Skill(*data, kChild);
+        magic.set_action_tags(turnbattle::kActionTagMagic);
+        magic.set_damage_type(0); magic.add_effect(kStrike);
+        auto& heal = Skill(*data, kRevive, 1, 2);
+        heal.set_action_tags(turnbattle::kActionTagHeal); heal.add_effect(kRevive);
+        Effect(*data, kRevive, BattleEffectOp::Heal).set_flat_value(10);
+        data->AddSkill(kIdle).set_action_tags(turnbattle::kActionTagSupport);
+        auto request = Request();
+        Learn(*request.mutable_players(0), kListener);
+        Learn(*request.mutable_players(0), kChild, true);
+        Learn(*request.mutable_players(0), kRevive, true);
+        TurnBattleEngine engine(data);
+        ASSERT_TRUE(engine.Initialize(request));
+        const auto owner = ViewedBy(engine, kOwner, kOwner);
+        struct Expect {
+            BattleAction action;
+            eBattleSkillBlockReason reason;
+        };
+        for (const auto& expect : std::vector<Expect>{{Cast(kStrike, kEnemy), c.physical},
+                                                      {Cast(kChild, kEnemy), c.magic},
+                                                      {Cast(kRevive, kAlly), c.heal},
+                                                      {Cast(kIdle, kOwner), c.support}}) {
+            const auto skillId = expect.action.skill_table_id();
+            SCOPED_TRACE(skillId);
+            EXPECT_EQ(ReasonOf(owner, skillId), expect.reason);
+            // 面板说能放的提交一定收,面板说不能放的提交一定拒
+            EXPECT_EQ(engine.ValidateAction(kOwner, expect.action) == kSuccess,
+                      expect.reason == BATTLE_SKILL_BLOCK_NONE);
+        }
+    }
+}
+
+TEST(SkillTriggerTest, SkillBlockReasonsUseDiscountedManaAndCooldownAndReachOnlyTheViewersOwnUnits) {
+    auto data = Data();
+    // 本人带被动:耗蓝减半。客户端若按原价估算,会把放得出的技能误标成法力不足
+    Skill(*data, kListener, 2, 3).add_init_effect(kListener);
+    auto& discount = Effect(*data, kListener, BattleEffectOp::Modifier);
+    discount.set_modifier_stat(static_cast<uint32_t>(BattleModifier::ManaCost));
+    discount.set_ratio(-.5); discount.set_infinite_duration(1);
+    auto& magic = Skill(*data, kChild);
+    magic.set_action_tags(turnbattle::kActionTagMagic); magic.set_damage_type(0); magic.add_effect(kStrike);
+    magic.set_mana_percent(.15); magic.set_cooldown_rounds(3);
+    auto request = Request(true);
+    for (const int index : {0, 1}) {
+        request.mutable_players(index)->mutable_base_attributes()->set_mana(100); // 原价 150 > 100,半价 75 <= 100
+        Learn(*request.mutable_players(index), kChild, true);
+    }
+    Learn(*request.mutable_players(0), kListener);
+    Learn(*request.mutable_players(0)->mutable_pets(0), kChild, true); // 宝宝法力 100,没有减耗
+    TurnBattleEngine engine(data);
+    ASSERT_TRUE(engine.Initialize(request));
+    const uint64_t pet = PetId(engine);
+    ASSERT_NE(pet, 0u);
+
+    EXPECT_EQ(ReasonOf(ViewedBy(engine, kOwner, kOwner), kChild), BATTLE_SKILL_BLOCK_NONE);
+    EXPECT_EQ(engine.ValidateAction(kOwner, Cast(kChild, kEnemy)), kSuccess);
+    EXPECT_EQ(ReasonOf(ViewedBy(engine, kAlly, kAlly), kChild), BATTLE_SKILL_BLOCK_MANA);
+    EXPECT_EQ(engine.ValidateAction(kAlly, Cast(kChild, kEnemy)), kSkillCannotBeCastInCurrentState);
+
+    // 只给收信人本人与本人宝宝:队友、对手与观众一律不带
+    auto state = engine.BuildStateSnapshot();
+    engine.FillSkillCastStateForViewer(state, kOwner);
+    EXPECT_EQ(ReasonOf(Actor(state, pet), kChild), BATTLE_SKILL_BLOCK_MANA);
+    for (const uint64_t other : {kAlly, kEnemy, kSecondEnemy}) {
+        EXPECT_EQ(Actor(state, other).skill_block_reasons_size(), 0) << other;
+    }
+    engine.FillSkillCastStateForViewer(state, 0);
+    for (const auto& actor : state.actors()) EXPECT_EQ(actor.skill_block_reasons_size(), 0) << actor.actor_id();
+
+    // 放完进冷却,下一帧的原因随之更新(冷却先于法力判定)
+    Round(engine, {{kOwner, Cast(kChild, kEnemy)}});
+    EXPECT_EQ(ReasonOf(ViewedBy(engine, kOwner, kOwner), kChild), BATTLE_SKILL_BLOCK_COOLDOWN);
+    EXPECT_EQ(engine.ValidateAction(kOwner, Cast(kChild, kEnemy)), kSkillCooldownNotReady);
+}
+
+TEST(SkillTriggerTest, ActionLockedUnitsAreNotAwaitedAndEverySkillShowsLocked) {
+    for (const auto kind : {turnbattle::BattleStateKind::Confusion, turnbattle::BattleStateKind::Sleep,
+                            turnbattle::BattleStateKind::Freeze}) {
+        SCOPED_TRACE(static_cast<uint32_t>(kind));
+        auto data = Data();
+        Skill(*data, kListener, 2, 3).add_init_effect(kListener);
+        auto& control = Effect(*data, kListener, BattleEffectOp::Control);
+        control.set_state_kind(static_cast<uint32_t>(kind)); control.set_infinite_duration(1);
+        auto request = Request();
+        Learn(*request.mutable_players(0), kListener);
+        TurnBattleEngine engine(data);
+        ASSERT_TRUE(engine.Initialize(request));
+
+        const auto pending = engine.BuildStateSnapshot().pending_actor_ids();
+        EXPECT_EQ(std::find(pending.begin(), pending.end(), kOwner), pending.end());
+        EXPECT_EQ(pending.size(), 3);
+        const auto owner = ViewedBy(engine, kOwner, kOwner);
+        ASSERT_EQ(owner.skill_block_reasons_size(), owner.skill_table_ids_size());
+        for (const auto skillId : owner.skill_table_ids()) {
+            EXPECT_EQ(ReasonOf(owner, skillId), BATTLE_SKILL_BLOCK_ACTION_LOCKED) << skillId;
+        }
+        // 提交与面板同口径:受控(含混乱)时技能与普攻都拒收
+        EXPECT_EQ(engine.ValidateAction(kOwner, Cast(kStrike, kEnemy)), kSkillCannotBeCastInCurrentState);
+        EXPECT_EQ(engine.ValidateAction(kOwner, Attack(kEnemy)), kSkillCannotBeCastInCurrentState);
+        // 其余三人交齐即可结算,不再空等受控的人到超时
+        EXPECT_FALSE(engine.SubmitAction(kAlly, Cast(kIdle, kAlly)));
+        EXPECT_FALSE(engine.SubmitAction(kEnemy, Cast(kIdle, kEnemy)));
+        EXPECT_TRUE(engine.SubmitAction(kSecondEnemy, Cast(kIdle, kSecondEnemy)));
+    }
+}
+
+// 受控回合没有指令权,不算挂机:投降表决仍把受控的队友算进必要票数,
+// 不会因为他被连睡几回合就让队友一个人把整队投降了
+TEST(SkillTriggerTest, ActionLockedRoundsDoNotCountAsIdleForSurrenderVotes) {
+    auto data = Data();
+    Skill(*data, kListener, 2, 3).add_init_effect(kListener);
+    auto& control = Effect(*data, kListener, BattleEffectOp::Control);
+    control.set_state_kind(static_cast<uint32_t>(turnbattle::BattleStateKind::Sleep)); control.set_infinite_duration(1);
+    auto request = Request();
+    Learn(*request.mutable_players(0), kListener);
+    TurnBattleEngine engine(data);
+    ASSERT_TRUE(engine.Initialize(request));
+    for (int round = 1; round <= 4; ++round) {  // 第 5 回合起才能发起投降
+        for (const uint64_t actorId : {kAlly, kEnemy, kSecondEnemy}) engine.SubmitAction(actorId, Cast(kIdle, actorId));
+        engine.ResolveCurrentRound();
+    }
+    BattleSurrenderVoteState vote;
+    ASSERT_EQ(engine.SubmitSurrenderVote(kAlly, true, &vote), kSuccess);
+    EXPECT_TRUE(vote.active());
+    EXPECT_EQ(vote.required_agrees(), 2u);
 }
 } // namespace

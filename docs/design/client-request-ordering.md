@@ -2,7 +2,7 @@
 
 **Created:** 2026-10-14
 **状态:** 已定稿,分批实施中(进度见 §16)。2026-10-14 用户确认按完整方案实施(「我不怕改动,我要最标准、可以水平扩展的做法」「记录到文档并开始做吧」),§11 的 Q1、Q2 按推荐项执行,Q3 授权已取得。各批**未编译、未验证**,编译与测试由 Gemini 按 §13 执行。
-**关联:** [client-rpc-router.md](./client-rpc-router.md)(D29–D34)、[client-access-band-routing.md](./client-access-band-routing.md)(D51–D64,阶段 0b/0d/0g)、[grpc-muduo-transport.md](./grpc-muduo-transport.md)、[microservice-zone-contract-20260914.md](./microservice-zone-contract-20260914.md)(预算链)、[team-system.md](./team-system.md)(expected_team_id、epoch/version)、[friend-client-spec-20260920.md](./friend-client-spec-20260920.md)(客户端单飞约定)、[scene-enter-session-fence.md](./scene-enter-session-fence.md)(登录代次 login_generation,与 §6.2 互补)、参考项目 `../xuanming-server/docs/design/protocol-ordering-rules.md`、Java 版 `D:\luyuan\xuanming-server-mmo` 的 `game-gate` 与 `PARITY.md`。
+**关联:** [client-rpc-router.md](./client-rpc-router.md)(D29–D34)、[client-access-band-routing.md](./client-access-band-routing.md)(D51–D64,阶段 0b/0d/0g)、[grpc-muduo-transport.md](./grpc-muduo-transport.md)、[microservice-zone-contract-20260914.md](./microservice-zone-contract-20260914.md)(预算链)、[team-system.md](./team-system.md)(expected_team_id、epoch/version)、[friend-client-spec-20260920.md](./friend-client-spec-20260920.md)(客户端单飞约定)、[scene-enter-session-fence.md](./scene-enter-session-fence.md)(登录代次 login_generation,与 §6.2 互补)、参考项目 `../xuanming-server/docs/design/protocol-ordering-rules.md`、Java 版 `luyuan-java/xuanming-server-mmo` 的 `game-gate` 与 `PARITY.md`。
 
 **证据标注:**
 - 【码】代码或配置事实,写成 `路径:行号`,行号以 2026-10-14 当时的工作区为准(main 上有别的会话的未提交改动)。
@@ -121,7 +121,7 @@
 | # | 决策 | 理由 |
 |---|---|---|
 | O1 | 保序点放在 gate;路由服无状态、随机选副本;业务实例随机 | §1.4;D29、D33 不变 |
-| O2 | 只在**路由模式**下、只对 **PROTOCOL_GRPC** 消息启用 lane。TCP(scene)路径不进路由 lane(2026-11-12:它有了自己的会话场景 lane,发往 scene 的请求-响应消息同样按会话单飞,见 [client-scene-request-handoff-hold.md](./client-scene-request-handoff-hold.md) S3);直连模式不启用;gate 合成的 Disconnect 不进 lane | TCP 路径本身单连接 FIFO,两端单线程,已经有序;而且返回 Empty 的方法(MoveStart/MoveSync/MoveStop)不回包,排队会卡死【码】`proto/scene/player_movement.proto:105-107`。直连模式下 match 不回写会话头,无法认领(O7)。Disconnect 见 O8 |
+| O2 | 只在**路由模式**下、只对 **PROTOCOL_GRPC** 消息启用 lane。TCP(scene)路径不进路由 lane(2026-11-12:它有了自己的会话场景 lane,发往 scene 的请求-响应消息同样按会话单飞,见 [client-scene-request-handoff-hold.md](./client-scene-request-handoff-hold.md) S3);直连模式不启用;gate 合成的 Disconnect 不进 lane | TCP 路径本身单连接 FIFO,两端单线程,已经有序(同一 gate 重连换了连接时,scene 在新连接握手成功时关掉旧连接,旧连接的积压不会排到新连接之后执行,2026-12-07 补,见 [muduo-rpc-channel.md](./muduo-rpc-channel.md) §22);而且返回 Empty 的方法(MoveStart/MoveSync/MoveStop)不回包,排队会卡死【码】`proto/scene/player_movement.proto:105-107`。直连模式下 match 不回写会话头,无法认领(O7)。Disconnect 见 O8 |
 | O3 | **第一阶段每个会话一条 lane,全序**;放宽只能凭压测数据、通过生成的方法级 option 显式放开,默认值始终是全序 | §0 第 4 条;fail-closed;不需要方法知识,与 D51 兼容 |
 | O4 | lane 同时只放 1 条在途;完成来源有 4 个(2026-10-16 起为 3 个:节点摘除并入失败回调,§4.5),每个请求恰好得到一个回执,晚到的完成一律丢弃 | 认领恰好一次,与 Dubbo 超时后丢弃应答同语义【文】Java `docs/design/architecture.md:101` |
 | O5 | 认领用 gate 自己的令牌:SessionDetails 新增 `session_incarnation = 7`、`gate_call_seq = 8`,在**准入时**按收包顺序分配;路由服原值回写,不改路由服代码 | 不信任客户端给的 id;incarnation 防 session_id 复用串号(F47);准入时分配的号以后也可以给业务做水位栅栏 |
@@ -356,7 +356,7 @@ I5  scene 客户端消息 handler 在回包前会等待的下游的最大 gRPC d
                                                                        (2026-10-15 由 muduo RPC0 那一批新增;2026-11-11 收窄适用范围,见下)
 ```
 
-I5 管的是 scene 的 TCP(RPC0)路径,不是路由 lane:gate 把内层非 Empty 的客户端消息经 `CallMethod` 发给 scene,超时即结果未知,回带请求 id 的 1003、不重发【码】`cpp/nodes/gate/handler/rpc/client_message_processor.cpp` 的 `kGateToSceneClientCallTimeout`(12000);设计见 [muduo-rpc-channel.md](./muduo-rpc-channel.md) §8.1。TCP 路径同会话本身单连接 FIFO,不进 lane(§7.1),所以 I5 与 kMaxLaneWait 无关。(2026-11-12:TCP 路径有了自己的场景 lane,另加不变式 I6:`kGateToSceneClientCallTimeout(12000) + kMaxSceneLaneWait(2000) + 1000 ≤ 客户端超时`,见 [client-scene-request-handoff-hold.md](./client-scene-request-handoff-hold.md) §5;I5 本身不变,`kGateToSceneClientCallTimeout` 没有动。)
+I5 管的是 scene 的 TCP(RPC0)路径,不是路由 lane:gate 把内层非 Empty 的客户端消息经 `CallMethod` 发给 scene,超时即结果未知,回带请求 id 的 1003、不重发【码】`cpp/nodes/gate/handler/rpc/client_message_processor.cpp` 的 `kGateToSceneClientCallTimeout`(12000);设计见 [muduo-rpc-channel.md](./muduo-rpc-channel.md) §8.1。TCP 路径同会话本身单连接 FIFO(换连接时靠 scene 的入站会话接管,[muduo-rpc-channel.md](./muduo-rpc-channel.md) §22),不进 lane(§7.1),所以 I5 与 kMaxLaneWait 无关。(2026-11-12:TCP 路径有了自己的场景 lane,另加不变式 I6:`kGateToSceneClientCallTimeout(12000) + kMaxSceneLaneWait(2000) + 1000 ≤ 客户端超时`,见 [client-scene-request-handoff-hold.md](./client-scene-request-handoff-hold.md) §5;I5 本身不变,`kGateToSceneClientCallTimeout` 没有动。)
 
 **适用范围(2026-11-11 订正)**:I5 只约束「scene 的客户端消息 handler 在回包前会等待的下游」,不是 scene 调的全部 gRPC 下游。原文写「下游最大值取 scene 实际会调的 gRPC 目标:当前只有 SceneManager(10000)」,这句已经不成立:10-31 之后 scene 还直连 PlayerStore(14000)、PlayerInbox(6000)、DataService(4000)(`bin/etc/base_deploy_config.yaml`),按字面取最大值 14000 + 1000 = 15000,连上界 14000 都越过了,没人重核过。今天仍安全,只因为 scene 没有任何客户端消息 handler 等下游完成再回包(`cpp/nodes/scene` 里没有 `RpcDoneCallback::Adopt` 的调用)。约束:
 - 让某个客户端消息 handler 等下游再回包之前,先按本式核对那个下游;今天满足本式的只有 SceneManager(10000 + 1000 ≤ 12000)、PlayerInbox、DataService。
@@ -494,7 +494,7 @@ go-zero 超时拦截器用 `context.WithTimeout` 派生 ctx 交给 handler,超�
 
 | 顺序 | 现状 | 归属 |
 |---|---|---|
-| 同会话 scene TCP 消息之间 | 已经有序:单连接 FIFO,gate 与 scene 都单线程同步处理【码】`cpp/nodes/scene/handler/rpc/scene_handler.cpp:386-591` | 不改 |
+| 同会话 scene TCP 消息之间 | 已经有序:单连接 FIFO,gate 与 scene 都单线程同步处理【码】`cpp/nodes/scene/handler/rpc/scene_handler.cpp:386-591`。换连接时原先没有保证:scene loop 卡顿、gate 断开重连后,旧连接的积压会与新连接的消息交错执行;2026-12-07 起 scene 在同一 gate 新连接握手成功时关掉旧入站连接(会话接管,[muduo-rpc-channel.md](./muduo-rpc-channel.md) §22) | 不改 |
 | TCP(scene)与 gRPC(路由)之间,例如 JoinTeam 之后紧接 TravelToZone | 无顺序 | 各自在提交点复核,例如 scene 的 InBattleComp 复查【码】`player_lifecycle.cpp:3994-4000`;TravelToZone 的队伍缓存过期属于 scene 侧问题 |
 | RPC 回包、Kafka 推送、scene 推送三条下行之间 | 无顺序 | 业务版本号(team 的 membership_epoch/version),或推送只提示客户端去拉(guild、friend);参考项目原则 5-A / 5-B |
 | chat 消息的显示顺序 | 按处理实例的墙钟排序【码】`go/chat/internal/logic/chat_logic.go:208,302-306` | lane 修不了实例时钟偏差;改用权威存储的单调序(例如按频道 INCR) |
@@ -661,7 +661,7 @@ go-zero 超时拦截器用 `context.WithTimeout` 派生 ctx 交给 handler,超�
 
 ## 13. 给 Gemini 的验证命令
 
-工作目录:仓库根 `D:\luyuan\xuanming-server-mmo-cpp`。按顺序执行,任何一步红了就停,保留失败日志摘要。
+工作目录:本仓根目录。按顺序执行,任何一步红了就停,保留失败日志摘要。
 
 1. **proto 重生成(批次 C、E2):** 按 AGENTS §4 执行 `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`(旧的 `go/build.bat` / `go/build.ps1` 只包 goctl、不产 pb,11-21 已删)。期望:`go/proto/common/base/session.pb.go` 与 C++ 的 `session.pb.*` 更新,其余生成物无差异。
 2. **C++(批次 C):** `msbuild game.sln /m:1 /p:Configuration=Debug /p:Platform=x64`,**必须串行 `/m:1`**,通过标准是 0 error。SessionDetails 变了,所有节点都要重编。`router_lane_test` 照 `cpp/nodes/gate/tests/gate_security_test.cpp` 的方式独立编译运行,全绿;2026-10-15 起 `router_lane.h` 的在途索引改为引用 `cpp/libs/engine/core/utils/data_structures/inflight_index.h`(仍只依赖 STL),include 路径要多加 `-I cpp/libs/engine/core`,以 `router_lane_test.cpp` 文件头的命令为准。覆盖:满额拒绝;lane 内 FIFO;同时只有 1 条在途;Complete 恰好一次、旧 seq 被忽略;排队超时不发出;同步失败时 Pump 循环会终止;断线返回在途 seq;过期堆惰性删除;重定向之后拒绝新请求。「session_id 复用时按会话代次丢弃迟到完成」在装配层 `FindLiveSession`(依赖 `tlsSessionManager`),独立单测碰不到,靠代码审阅与冒烟覆盖(2026-10-15 评审订正:此处原先误列为单测覆盖项)。

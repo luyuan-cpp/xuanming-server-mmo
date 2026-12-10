@@ -101,8 +101,8 @@ V1 与 V2 已建立完整的赛季制全服战队锦标赛闭环，但长线游�
 ## 6. 执行步骤与交接清单（供 Gemini 执行生成与编译）
 
 ```powershell
-# 1. 权威仓（D:\luyuan\xuanming-server-mmo-cpp）导表 + Proto 生成 + Schema/Docs 校验
-cd D:\luyuan\xuanming-server-mmo-cpp
+# 1. 权威仓（本仓 luyuan-cpp/xuanming-server-mmo）导表 + Proto 生成 + Schema/Docs 校验
+cd <本仓根目录>
 python tools\data_table_exporter\run.py tools\data_table_exporter\exporter_config.yaml
 pwsh -File dev_tools.ps1 -Command proto-gen-run -UseBinary
 python tools\data_table_exporter\tools\gen_schema_index.py
@@ -116,19 +116,19 @@ python tools\scripts\check_log_text_english.py
 .\build\cpp\tests\turn_battle_engine_test.exe --gtest_filter="*Tournament*"
 
 # 3. Go match 单测（待并行会话修复 shared/generated/table/spiritshopgoods_table.go 后运行）
-cd D:\luyuan\xuanming-server-mmo-cpp\go\match
+cd <本仓根目录>\go\match
 go test -count=1 ./internal/constants/... ./internal/tournament/... ./internal/authority/... ./internal/logic/...
 
-# 4. Java 独立服务端（D:\luyuan\xuanming-server-mmo）契约同步 + clean install + 单测
-cd D:\luyuan\xuanming-server-mmo
+# 4. Java 独立服务端（luyuan-java/xuanming-server-mmo）契约同步 + clean install + 单测
+cd <Java 仓根>
 java tools/ContractSync.java --mmorpg ..\xuanming-server-mmo-cpp --maps-source ..\xuanming-server-mmo-cpp
 java tools/ContractSync.java --check --mmorpg ..\xuanming-server-mmo-cpp --maps-source ..\xuanming-server-mmo-cpp
 .\mvnw.cmd -B -pl "game-proto,game-table,game-battle-engine,game-battle,game-match" -am clean install -DskipTests
 .\mvnw.cmd -B -pl game-battle-engine test "-Dtest=TournamentLeylineBattleEngineTest,SeasonBattleEngineTest"
 .\mvnw.cmd -B -pl game-match test "-Dtest=TournamentParityTest,MatchMethodsTest,MatchApplicationContextTest,MatchReportsScriptsAndRankedTest"
 
-# 5. Unity 客户端（D:\luyuan\mmorpg-client）同步 + 编译检查 + 单元测试
-cd D:\luyuan\mmorpg-client
+# 5. Unity 客户端（luhailong-cpp/mmorpg-client）同步 + 编译检查 + 单元测试
+cd <客户端仓根>
 pwsh -File tools/sync_tables.ps1
 pwsh -File tools/gen_proto.ps1
 pwsh -File tools/gen_messageids.ps1

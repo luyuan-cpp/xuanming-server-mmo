@@ -126,11 +126,11 @@ type KafkaConf struct {
 func (c *Config) ListenHostPort() (string, uint32, error) {
 	host, portStr, err := net.SplitHostPort(c.ListenOn)
 	if err != nil {
-		return "", 0, fmt.Errorf("ListenOn 必须是 host:port,得到 %q: %w", c.ListenOn, err)
+		return "", 0, fmt.Errorf("ListenOn must be host:port, got %q: %w", c.ListenOn, err)
 	}
 	port, err := strconv.ParseUint(portStr, 10, 16)
 	if err != nil || port == 0 {
-		return "", 0, fmt.Errorf("ListenOn 端口非法: %q", c.ListenOn)
+		return "", 0, fmt.Errorf("ListenOn port is invalid: %q", c.ListenOn)
 	}
 	return host, uint32(port), nil
 }
@@ -150,16 +150,16 @@ func (c *Config) Validate() error {
 		return err
 	}
 	if !regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`).MatchString(c.DSNEnv) || c.MaxOpenConns < 2 || c.MaxOpenConns > 128 {
-		return errors.New("聊天必须显式配置SQL原件库")
+		return errors.New("chat must explicitly configure its SQL original store: DSNEnv must be an environment variable name and MaxOpenConns must be within [2, 128]")
 	}
 	if c.DataServiceRpc.Etcd.Key == "" && len(c.DataServiceRpc.Endpoints) == 0 && c.DataServiceRpc.Target == "" {
-		return errors.New("DataServiceRpc 必须配置 Etcd.Key / Endpoints / Target 之一:聊天的身份校验走目录 RPC")
+		return errors.New("DataServiceRpc must set one of Etcd.Key / Endpoints / Target: chat identity checks go through the directory RPC")
 	}
 	if c.ActorVerifyTTLSeconds < 0 || c.ActorVerifyTTLSeconds > constants.MaxActorVerifyTTLSeconds {
-		return fmt.Errorf("ActorVerifyTTLSeconds(%d)必须在 [0, %d] 内", c.ActorVerifyTTLSeconds, constants.MaxActorVerifyTTLSeconds)
+		return fmt.Errorf("ActorVerifyTTLSeconds (%d) must be within [0, %d]", c.ActorVerifyTTLSeconds, constants.MaxActorVerifyTTLSeconds)
 	}
 	if c.WorldHistoryCacheMs < 0 || c.WorldHistoryCacheMs > constants.MaxWorldHistoryCacheMs {
-		return fmt.Errorf("WorldHistoryCacheMs(%d)必须在 [0, %d] 内", c.WorldHistoryCacheMs, constants.MaxWorldHistoryCacheMs)
+		return fmt.Errorf("WorldHistoryCacheMs (%d) must be within [0, %d]", c.WorldHistoryCacheMs, constants.MaxWorldHistoryCacheMs)
 	}
 	if c.WorldChannelCooldownMs < 0 || c.WorldChannelCooldownMs > constants.MaxWorldChannelCooldownMs {
 		return fmt.Errorf("WorldChannelCooldownMs (%d) must be within [0, %d]", c.WorldChannelCooldownMs, constants.MaxWorldChannelCooldownMs)
@@ -181,23 +181,23 @@ func (c *Config) Validate() error {
 			c.HistoryTTLSeconds, constants.MaxHistoryTTLSeconds, constants.OriginalRetentionDays)
 	}
 	if c.ZoneId == 0 {
-		return errors.New("ZoneId 必须非 0(K8s 全局服务用命令行 / ConfigMap 注入的 CurrentZoneId)")
+		return errors.New("ZoneId must be non-zero (global services on K8s use CurrentZoneId injected by the command line / ConfigMap)")
 	}
 	if c.ListenOn == "" {
-		return errors.New("ListenOn 不能为空")
+		return errors.New("ListenOn must not be empty")
 	}
 	if _, _, err := c.ListenHostPort(); err != nil {
 		return err
 	}
 	if c.Timeout <= 0 || c.Timeout > MaxRpcTimeoutMs {
-		return fmt.Errorf("Timeout(%d ms)必须在 (0, %d] 内:业务服务超时须 ≤ 路由服 ForwardTimeoutMs − 1000(契约 §3)",
+		return fmt.Errorf("Timeout (%d ms) must be within (0, %d]: a business service timeout must be <= the router's ForwardTimeoutMs - 1000 (contract §3)",
 			c.Timeout, MaxRpcTimeoutMs)
 	}
 	if len(c.Etcd.Hosts) == 0 {
-		return errors.New("Etcd.Hosts 不能为空(节点注册与 killswitch 都依赖 etcd)")
+		return errors.New("Etcd.Hosts must not be empty (node registration and the killswitch both depend on etcd)")
 	}
 	if c.Etcd.Key != "" {
-		return fmt.Errorf("Etcd.Key 必须留空(得到 %q):全局服务不注册 go-zero key,契约 D-13", c.Etcd.Key)
+		return fmt.Errorf("Etcd.Key must be empty (got %q): global services do not register a go-zero key, contract D-13", c.Etcd.Key)
 	}
 
 	positives := []struct {
@@ -215,15 +215,15 @@ func (c *Config) Validate() error {
 	}
 	for _, p := range positives {
 		if p.value <= 0 {
-			return fmt.Errorf("%s 必须为正数,得到 %d", p.name, p.value)
+			return fmt.Errorf("%s must be positive, got %d", p.name, p.value)
 		}
 	}
 	if c.HistoryDefaultLimit > c.HistoryMaxLimit {
-		return fmt.Errorf("HistoryDefaultLimit(%d)不能大于 HistoryMaxLimit(%d)",
+		return fmt.Errorf("HistoryDefaultLimit (%d) must not exceed HistoryMaxLimit (%d)",
 			c.HistoryDefaultLimit, c.HistoryMaxLimit)
 	}
 	if c.HistoryMaxLimit > constants.MaxHistoryPullLimit {
-		return fmt.Errorf("HistoryMaxLimit不得超过%d条权威读取预算", constants.MaxHistoryPullLimit)
+		return fmt.Errorf("HistoryMaxLimit must not exceed the authority read budget of %d entries", constants.MaxHistoryPullLimit)
 	}
 	return c.ContentGuard.Validate()
 }

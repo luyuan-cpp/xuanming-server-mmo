@@ -66,9 +66,9 @@ void ClearWindowBits(AssetOpStreamLedger& ledger) {
     }
 }
 
-// 两组位各自作为 1024 位大整数整体右移 shift 位(低位丢弃):新的位 i = 旧的位 i + shift。
+// 两组位各自作为 W 位大整数整体右移 shift 位(低位丢弃):新的位 i = 旧的位 i + shift。
 // 位 i 对应 seq = watermark + 1 + i,watermark 上滑 shift 之后正好是这个映射。
-// 前置:0 < shift < 1024(shift >= 1024 走 ClearWindowBits,否则 64 - bitShift 会退化)。
+// 前置:0 < shift < W(shift >= W 走 ClearWindowBits,否则 64 - bitShift 会退化)。
 void ShiftGroupRight(AssetOpStreamLedger& ledger, BitGroup group, uint64_t shift) {
     const int wordShift = static_cast<int>(shift / 64);
     const uint64_t bitShift = shift % 64;
@@ -87,7 +87,7 @@ void ShiftGroupRight(AssetOpStreamLedger& ledger, BitGroup group, uint64_t shift
 
 // 删掉列表最前面的 count 条。两个列表(rejections 是 RepeatedPtrField,partial_seqs 是
 // RepeatedField)只共用 size / SwapElements / RemoveLast 这三个接口,用模板避免把
-// protobuf 的容器拼写钉进本文件。条数 <= 64,代价可忽略。
+// protobuf 的容器拼写钉进本文件。条数不超过窗口宽度 W,代价可忽略。
 template <class List>
 void RemoveFirst(List& list, int count) {
     for (int removed = 0; removed < count; ++removed) {
@@ -176,10 +176,12 @@ std::string ValidateStreamLedger(const AssetOpStreamLedger& ledger, int index) {
     if (!IsAssetOpStreamValid(ledger.stream())) return prefix + "invalid AssetOpStream";
     if (ledger.stream_epoch() == 0) return prefix + "stream_epoch = 0";
     if (ledger.seen_bits_size() != kAssetOpWindowWords) {
-        return prefix + "seen_bits count=" + std::to_string(ledger.seen_bits_size()) + " expected 16";
+        return prefix + "seen_bits count=" + std::to_string(ledger.seen_bits_size()) + " expected " +
+               std::to_string(kAssetOpWindowWords);
     }
     if (ledger.applied_bits_size() != kAssetOpWindowWords) {
-        return prefix + "applied_bits count=" + std::to_string(ledger.applied_bits_size()) + " expected 16";
+        return prefix + "applied_bits count=" + std::to_string(ledger.applied_bits_size()) + " expected " +
+               std::to_string(kAssetOpWindowWords);
     }
     for (int word = 0; word < kAssetOpWindowWords; ++word) {
         if ((ledger.applied_bits(word) & ~ledger.seen_bits(word)) != 0ULL) {
@@ -336,7 +338,7 @@ bool RecordAssetOpOutcome(AssetOpStreamLedger& ledger, uint64_t epoch, uint64_t 
     if (epoch > ledger.stream_epoch()) ResetAssetOpStreamForEpoch(ledger, epoch);
     EnsureWindowWords(ledger);
 
-    // Classify 已排除 watermark 接近溢出的账本,下面的 watermark + 1024 不会绕回。
+    // Classify 已排除 watermark 接近溢出的账本,下面的 watermark + W 不会绕回。
     uint64_t watermark = ledger.watermark();
     if (seq > watermark + kAssetOpWindowBits) {
         const uint64_t shift = seq - (watermark + kAssetOpWindowBits);
@@ -368,7 +370,7 @@ bool RecordAssetOpOutcome(AssetOpStreamLedger& ledger, uint64_t epoch, uint64_t 
 
 std::string ValidateAssetOpLedger(const PlayerAssetOpLedgerComp& comp) {
     size_t receiptBytes = 0;
-    // 摘要由每流 1024 个窗口位置与固定 32 字节自然限界；大原件另计预算，ACK 后即可释放。
+    // 摘要由每流 W 个窗口位置与固定 32 字节自然限界；大原件另计预算，ACK 后即可释放。
     for (const auto& stream : comp.streams()) for (const auto& receipt : stream.receipts()) receiptBytes += receipt.snapshot().ByteSizeLong();
     if (receiptBytes > kAssetOpMaxPlayerReceiptBytes) return "asset receipts exceed player byte limit";
     uint64_t previousStream = 0;

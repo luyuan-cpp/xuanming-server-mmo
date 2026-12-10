@@ -15,8 +15,8 @@
 
 // 人物「战法·加点」一体化流派方案纯规则（布局层，不依赖 ECS / Protobuf / 时钟）：
 // 永久免费 2 套（方案 1..2）+ 角色达 85 级满级自动永久再赠 1 套（0 氪长期纯玩共 3 套免费）+ 仙途轻享卡生效期额外 +2 套
-// + 按套按月租用额外槽位（单套 30 真实灵石/30 天，共享统一到期日，最多叠 180 天），总计 7 套封顶。
-// 每套含 1 开场 + 3 被动 + 1 追击 + 1:1 绑定的四维加点方案；到期只锁不删。
+// + 单套永久买断额外槽位（单套 60 真实灵石永久买断，永不过期、永不锁槽），总计 7 套封顶。
+// 每套含 1 开场 + 3 被动 + 1 追击 + 1:1 绑定的四维加点方案；轻享卡到期只锁不删、已买断席位永久有效。
 namespace skillloadout {
 
 inline constexpr uint32_t kBaseFreeSchemes = 2;
@@ -32,13 +32,14 @@ inline constexpr uint32_t kMaxPursuitSlots = 1;
 inline constexpr uint32_t kMaxOpeningSlots = 1;
 inline constexpr uint32_t kMaxNameCodePoints = 12;
 
-inline constexpr uint64_t kRentUnitPriceDiamond = 30;
-inline constexpr uint32_t kRentPeriodDays = 30;
+// 2026-12-07 95:5 与时间保值升级：单套 60 真实灵石永久买断（period=0、expires=0 表示永久不过期）。
+inline constexpr uint64_t kRentUnitPriceDiamond = 60;
+inline constexpr uint32_t kRentPeriodDays = 0;
 inline constexpr uint64_t kSecondsPerDay = 86400;
-inline constexpr uint64_t kRentPeriodSeconds = static_cast<uint64_t>(kRentPeriodDays) * kSecondsPerDay;
-inline constexpr uint32_t kRentMaxRemainingDays = 180;
-inline constexpr uint64_t kRentMaxRemainingSeconds = static_cast<uint64_t>(kRentMaxRemainingDays) * kSecondsPerDay;
-inline constexpr uint32_t kRentMaxPeriodsPerCall = 6;
+inline constexpr uint64_t kRentPeriodSeconds = 0;
+inline constexpr uint32_t kRentMaxRemainingDays = 0;
+inline constexpr uint64_t kRentMaxRemainingSeconds = 0;
+inline constexpr uint32_t kRentMaxPeriodsPerCall = 1;
 
 enum class Error : uint8_t {
     None = 0,
@@ -74,10 +75,9 @@ struct RentPlan {
     uint64_t totalCostDiamond = 0;
 };
 
-inline constexpr uint32_t ActiveRentedSlots(uint32_t storedRentedSlots, uint64_t rentExpiresAtSec, uint64_t nowUnixSec) {
-    if (rentExpiresAtSec <= nowUnixSec) {
-        return 0u;
-    }
+inline constexpr uint32_t ActiveRentedSlots(uint32_t storedRentedSlots, uint64_t /*rentExpiresAtSec*/,
+                                            uint64_t /*nowUnixSec*/) {
+    // 永久买断席位永不过期，忽略历史到期时间戳。
     return storedRentedSlots > kMaxRentedExtraSlots ? kMaxRentedExtraSlots : storedRentedSlots;
 }
 
@@ -152,72 +152,34 @@ inline bool ValidateSchemeName(std::string_view name,
     return schemename::ValidateSchemeName(name, sensitiveWordFilter, kMaxNameCodePoints);
 }
 
-// 按套按月租用 / 扩容补差价 / 续期纯规划（零溢出、向上取整防拆单套利、防溢买、180 天封顶）：
-// - 租期内不可缩减已租套数（若轻享卡生效导致可租上限降至 3，允许按上限 3 续期不白花冤枉钱）；
-// - 未在租期时 addPeriods 必须 >= 1；在租期内 addPeriods == 0 仅允许扩容加套（按剩余租期向上取整补差价）；
-// - 新剩余租期不得超过 180 天（含边界等于 180 天允许）。
-inline RentPlan PlanRent(bool lightCardActive, uint32_t storedRentedSlots, uint64_t currentExpiresAtSec,
-                         uint64_t nowUnixSec, uint32_t targetRentedSlots, uint32_t addPeriods,
+// 单套永久买断纯规划（时间保值：60 真实灵石/套永久拥有，永不过期、永不锁槽，仅按新增席位差额一次性扣费）：
+// - 不允许缩减已永久买断席位，不允许超出当前 7 套总上限（含免费席 + 轻享卡附赠席）重复购买；
+// - addPeriods 仅接受 0（永久买断）或 1（兼容旧客户端入参），>1 拒回 StackLimit；
+// - newExpiresAtSec 恒为 0（永久有效）。
+inline RentPlan PlanRent(bool lightCardActive, uint32_t storedRentedSlots, uint64_t /*currentExpiresAtSec*/,
+                         uint64_t /*nowUnixSec*/, uint32_t targetRentedSlots, uint32_t addPeriods,
                          uint32_t freeSchemes = kBaseFreeSchemes) {
     RentPlan plan;
-    const uint32_t maxRentable = MaxRentableExtraSlots(freeSchemes, lightCardActive);
-    const uint32_t activeRented = ActiveRentedSlots(storedRentedSlots, currentExpiresAtSec, nowUnixSec);
-    const bool rentActive = activeRented > 0u && currentExpiresAtSec > nowUnixSec;
-    const uint64_t remainingSec = rentActive ? (currentExpiresAtSec - nowUnixSec) : 0u;
+    const uint32_t maxBuyable = MaxRentableExtraSlots(freeSchemes, lightCardActive);
+    const uint32_t currentOwned =
+        storedRentedSlots > kMaxRentedExtraSlots ? kMaxRentedExtraSlots : storedRentedSlots;
 
-    if (targetRentedSlots < 1u || targetRentedSlots > maxRentable) {
-        plan.error = RentError::SlotsInvalid;
-        return plan;
-    }
-    const uint32_t minAllowedInTerm = std::min(activeRented, maxRentable);
-    if (rentActive && targetRentedSlots < minAllowedInTerm) {
-        plan.error = RentError::SlotsInvalid;
-        return plan;
-    }
     if (addPeriods > kRentMaxPeriodsPerCall) {
         plan.error = RentError::StackLimit;
         return plan;
     }
-    if (!rentActive && addPeriods == 0u) {
-        plan.error = RentError::InvalidParam;
-        return plan;
-    }
-    if (rentActive && addPeriods == 0u && targetRentedSlots <= activeRented) {
-        plan.error = RentError::InvalidParam;
+    if (targetRentedSlots < 1u || targetRentedSlots > maxBuyable || targetRentedSlots <= currentOwned) {
+        plan.error = RentError::SlotsInvalid;
         return plan;
     }
 
-    const uint64_t addSec = static_cast<uint64_t>(addPeriods) * kRentPeriodSeconds;
-    if (addPeriods > 0u) {
-        if (remainingSec > kRentMaxRemainingSeconds || kRentMaxRemainingSeconds - remainingSec < addSec) {
-            plan.error = RentError::StackLimit;
-            return plan;
-        }
-        if (nowUnixSec > std::numeric_limits<uint64_t>::max() - remainingSec - addSec) {
-            plan.error = RentError::StackLimit;
-            return plan;
-        }
-    }
-
-    const uint32_t addedSlots = (rentActive && targetRentedSlots > activeRented) ? (targetRentedSlots - activeRented) : 0u;
-    uint64_t prorateCost = 0u;
-    if (addedSlots > 0u && remainingSec > 0u) {
-        const uint64_t perPeriod = static_cast<uint64_t>(addedSlots) * kRentUnitPriceDiamond;
-        const uint64_t fullPeriods = remainingSec / kRentPeriodSeconds;
-        const uint64_t remSec = remainingSec % kRentPeriodSeconds;
-        prorateCost = fullPeriods * perPeriod +
-                      (remSec == 0u ? 0u : (perPeriod * remSec + kRentPeriodSeconds - 1u) / kRentPeriodSeconds);
-        if (prorateCost == 0u) {
-            prorateCost = 1u;
-        }
-    }
-    const uint64_t renewCost = static_cast<uint64_t>(targetRentedSlots) * kRentUnitPriceDiamond *
-                               static_cast<uint64_t>(addPeriods);
+    const uint32_t addedSlots = targetRentedSlots - currentOwned;
+    const uint64_t totalCost = static_cast<uint64_t>(addedSlots) * kRentUnitPriceDiamond;
     plan.newRentedSlots = targetRentedSlots;
-    plan.newExpiresAtSec = addPeriods > 0u ? (nowUnixSec + remainingSec + addSec) : currentExpiresAtSec;
-    plan.prorateCostDiamond = prorateCost;
-    plan.renewCostDiamond = renewCost;
-    plan.totalCostDiamond = prorateCost + renewCost;
+    plan.newExpiresAtSec = 0u;
+    plan.prorateCostDiamond = 0u;
+    plan.renewCostDiamond = totalCost;
+    plan.totalCostDiamond = totalCost;
     return plan;
 }
 

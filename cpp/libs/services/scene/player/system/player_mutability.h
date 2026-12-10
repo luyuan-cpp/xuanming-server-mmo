@@ -7,6 +7,9 @@
 //
 // 新增可改判定只改这里。资产通道 Decide 第 5 步为了按原因回不同的 reason(kAssetFrozen / kAssetPlayerNotHere)
 // 仍逐条内联同样的判定,改这里时那一处要同改(asset_op_system.cpp 有注释指回本文件)。
+// 例外:第 5 步另有一道只属于资产通道的闸 ——「写权行可能是本实例写下的 released=1」时不改(player-save-direct-commit.md
+// §9 第 9 条第三款)。它守的是 Go 资产通道自动放弃的证据(把 released=1 当作没有实体持有他),收件箱没有据 released
+// 的放弃,所以不进这里,收件箱的 reason 取值也不变。
 //
 // 线程:只在 scene loop 线程调用;只读 ECS,不改变实体的组件集合(AGENTS §7.5)。
 

@@ -129,14 +129,14 @@ func (s *DataServiceServer) GetPlayerHomeZone(ctx context.Context, req *data_ser
 // 只读,没有结局未知,都带内回:读失败回 Unavailable 的话,PublicationAdmission 会把排空证明打成 Hold。
 func (s *DataServiceServer) GetPlayerRoute(ctx context.Context, req *data_service.GetPlayerRouteRequest) (*data_service.GetPlayerRouteResponse, error) {
 	if s.svcCtx.PlayerRouteAuth == nil {
-		return nil, status.Error(codes.Unavailable, "玩家落点读取未就绪")
+		return nil, status.Error(codes.Unavailable, "player route reads are not ready")
 	}
 	if _, err := s.svcCtx.PlayerRouteAuth.Verify(ctx, accountdirectory.MethodPrefix+"GetPlayerRoute", req); err != nil {
 		// Verify 先看 ctx。调用方已放弃不等于证明无效,和读失败一样带内回 retry。
 		if ctx.Err() != nil {
 			return &data_service.GetPlayerRouteResponse{Retry: true}, nil
 		}
-		return nil, status.Error(codes.PermissionDenied, "玩家落点调用证明无效")
+		return nil, status.Error(codes.PermissionDenied, "invalid caller proof for player route reads")
 	}
 	row, err := s.svcCtx.Router.GetPlayerRoute(ctx, req.GetPlayerId())
 	if err != nil {
@@ -746,7 +746,7 @@ func playerNameStatus(ctx context.Context, rpcName string, playerID uint64, err 
 	case errors.Is(err, logic.ErrPlayerNameConflict):
 		// 这个 player_id 名下已经有**另一个**名字 = 发号器把一个在役角色的 id 又发了一次。
 		// 这是 ID 安全事件,不是普通业务失败,必须有人看:留 ERROR 并带上调用方身份。
-		logx.Errorf("[player-name] %s conflict: player_id=%d already holds a different name (id reuse — check id_segment watermark) %s: %v",
+		logx.Errorf("[player-name] %s conflict: player_id=%d already holds a different name (id reuse — check the id issuer reservation records, docs/ops/id-issuer-runbook.md) %s: %v",
 			rpcName, playerID, callerIdentity(ctx), err)
 		return status.Errorf(codes.FailedPrecondition, "error_code=%d: %v", constants.ErrCodePlayerNameConflict, err)
 

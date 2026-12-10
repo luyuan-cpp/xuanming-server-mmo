@@ -10,7 +10,7 @@ import (
 	"shared/roleidentity"
 )
 
-var ErrOriginalRole = errors.New("好友原会话角色归属已失效或被冻结")
+var ErrOriginalRole = errors.New("friend: the original session's role ownership is no longer valid or is frozen")
 
 // ConfigureRoleFence 仅在启动装配调用(docs/design/horizontal-scale-logical-db.md §3)。
 // 未配置构造器只供显式系统/旧独立仓储夹具；带原会话的请求绝不回落到该路径。

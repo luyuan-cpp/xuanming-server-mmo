@@ -33,11 +33,24 @@ type fakeStore struct {
 	// replaySetNX 为 true 时下一次 SetNX 写入成功却回 false(一次性):模拟首发已写入、回包丢失后客户端自动重发,
 	// 重发看到「已存在」。
 	replaySetNX bool
+	// lostReplySetNX 为 true 时下一次 SetNX 写入成功却回错误(一次性):模拟回包丢了、客户端重试耗尽,结局不明。
+	lostReplySetNX bool
+	// onSetNX 非空时在 SetNX 落定之后、返回之前调用(不持锁):让取消或 Stop 恰好落在 SETNX 在途。
+	onSetNX func()
 }
 
 func (s *fakeStore) SetNX(_ context.Context, _ string, value string, ttl time.Duration) (bool, error) {
 	s.mu.Lock()
-	defer s.mu.Unlock()
+	ok, err := s.setNXLocked(value, ttl)
+	hook := s.onSetNX
+	s.mu.Unlock()
+	if hook != nil {
+		hook()
+	}
+	return ok, err
+}
+
+func (s *fakeStore) setNXLocked(value string, ttl time.Duration) (bool, error) {
 	if s.failEval {
 		return false, context.DeadlineExceeded
 	}
@@ -46,6 +59,12 @@ func (s *fakeStore) SetNX(_ context.Context, _ string, value string, ttl time.Du
 		s.val = value
 		s.expireAt = time.Now().Add(ttl)
 		return false, nil
+	}
+	if s.lostReplySetNX {
+		s.lostReplySetNX = false
+		s.val = value
+		s.expireAt = time.Now().Add(ttl)
+		return false, context.DeadlineExceeded
 	}
 	if s.val != "" && time.Now().Before(s.expireAt) {
 		return false, nil
@@ -255,7 +274,7 @@ func TestTokenChangesAcrossTenures(t *testing.T) {
 
 // 竞选的 SETNX 首发已经写入、回包丢了,客户端自动重发时回「已存在」。锁里其实是自己这一次的值,
 // 必须认出来并当选,不能让锁空占到 TTL 过期(docs/design/infra-reconnect-overview.md §4 R8)。
-// TTL 取 1 小时:没修时要等一个竞选间隔(20 分钟)才再试,这里 3s 内当不上就失败。
+// TTL 取 1 小时:没修时这把锁要空占到 TTL 过期(之后每次竞选都换新值,认不出它),这里 3s 内当不上就失败。
 func TestCampaignRecognizesOwnWriteAfterReplayedSetNX(t *testing.T) {
 	store := &fakeStore{replaySetNX: true}
 	e := New(store, "test:lock", Options{TTL: time.Hour, ID: "a"})
@@ -286,6 +305,70 @@ func TestCampaignDoesNotAdoptSomeoneElsesLock(t *testing.T) {
 	}
 	cancel()
 	<-done
+}
+
+// waitRunExit 等 Run 退出,最多 3s。
+func waitRunExit(t *testing.T, done <-chan struct{}, what string) {
+	t.Helper()
+	select {
+	case <-done:
+	case <-time.After(3 * time.Second):
+		t.Fatalf("等待超时: %s", what)
+	}
+}
+
+// 2026-12-07(docs/design/cross-zone-scene-travel.md §11.8 独立复核提示 3):取消恰落在 SETNX 在途,值写进去了、
+// 回包没拿到。退出前要按属主校验放掉这次的值,锁不能空占到 TTL。变异:去掉 Run 里 outcomeUnknown 那段释放,这条红。
+func TestCampaignWithUnknownOutcomeReleasesItsValueOnExit(t *testing.T) {
+	store := &fakeStore{lostReplySetNX: true}
+	e := New(store, "test:lock", Options{TTL: time.Hour, ID: "a"})
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	store.onSetNX = cancel
+	done := make(chan struct{})
+	go func() { e.Run(ctx, nil); close(done) }()
+
+	waitRunExit(t, done, "取消之后 Run 应当退出")
+	if e.IsLeader() {
+		t.Fatal("没当选就不是领导者")
+	}
+	if h := store.holder(); h != "" {
+		t.Fatalf("结局不明的那次写入应已放掉,实际属主 %q", h)
+	}
+}
+
+// 结局不明但还在参选:下一次竞选之前先放掉上一次的值,不用等 TTL 才能当选。变异同上,这条 3s 内当不上就红。
+func TestCampaignWithUnknownOutcomeReleasesItsValueBeforeRetrying(t *testing.T) {
+	store := &fakeStore{lostReplySetNX: true}
+	e := New(store, "test:lock", Options{TTL: time.Hour, RetryPeriod: 20 * time.Millisecond, ID: "a"})
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { e.Run(ctx, nil); close(done) }()
+
+	eventually(t, "放掉结局不明的那次写入之后再竞选当选", e.IsLeader)
+	cancel()
+	<-done
+}
+
+// Stop 落在 SETNX 在途、这次 SETNX 又拿到了锁:不上任,放掉锁再退出。修复前 Stop 取消不到还没登记的这一任,
+// 进程在退出途中当领导者(whileLeader 为 nil 时一直当到 ctx 结束),退出后锁空占到 TTL。
+// 变异:去掉 Run 里登记领导者上下文时对 stopped 的检查,这条红(Run 不退出)。
+func TestStopDuringCampaignDoesNotServeAndReleasesTheLock(t *testing.T) {
+	store := &fakeStore{}
+	e := New(store, "test:lock", Options{TTL: time.Hour, ID: "a"})
+	store.onSetNX = e.Stop
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan struct{})
+	go func() { e.Run(ctx, nil); close(done) }()
+
+	waitRunExit(t, done, "Stop 之后 Run 应当退出,不得在退出途中当领导者")
+	if e.IsLeader() {
+		t.Fatal("Stop 之后拿到的锁不得上任")
+	}
+	if h := store.holder(); h != "" {
+		t.Fatalf("Stop 之后拿到的锁应已放掉,实际属主 %q", h)
+	}
 }
 
 func TestMutualExclusionAndTakeover(t *testing.T) {

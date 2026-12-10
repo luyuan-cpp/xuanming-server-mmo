@@ -167,8 +167,9 @@ namespace travel_freeze_cap
 
 	// handoff 标记的 SET 是否"已发出"(骨架第一刀的判据)。只看 requestedAtMs:
 	// BeginTravelHandoff 在 command() **之前**写 requestedAtMs;命令发不出去、或 SET 收到 ERROR 应答(确定没生效)
-	// 时,都在同一个调用 / 同一个回调里同步 AbortTravelHandoff 摘掉组件。扫描与发送点都跑在 scene 逻辑线程上,
-	// 不会与回调交错,所以只要观察到非 0,SET 一定已进了 hiredis 缓冲、已执行,或结果未知。
+	// 时,同一个调用 / 回调里转 AbortTravelHandoff:先经 kRevokeFenceLua 撤销资格,回 1 才摘组件。撤销确认之前
+	// requestedAtMs 仍非 0,到上限按"已发出"一侧收口(fail-closed;之前由 1s 扫描重放撤销,见 ShouldReplayRevocation)。
+	// 扫描与发送点都跑在 scene 逻辑线程上,不会与回调交错,所以只要观察到非 0,SET 可能已进了 hiredis 缓冲、已执行,或结果未知。
 	// 不看 markEpoch:以后哪条路径漏写了 markEpoch,也只会落进"销毁"一侧,不会落进"解冻"一侧(fail-closed)。
 	constexpr bool IsHandoffMarkSent(uint64_t requestedAtMs)
 	{
@@ -183,6 +184,15 @@ namespace travel_freeze_cap
 			return FreezeCapAction::kNone;
 		}
 		return markSent ? FreezeCapAction::kConcludeAfterMarkSent : FreezeCapAction::kDestroyMarkNeverSent;
+	}
+
+	// 冻结上限之前,1s 扫描(EnforceTravelFreezeCaps)要不要按已固定的同一撤销候选(cancelFence)重放 kRevokeFenceLua:
+	// AbortTravelHandoff 已经起过撤销(hasRevocationCandidate),结果未知(Redis 未连接 / 命令没发出 / 空应答或 ERROR)、
+	// 眼下没有在途的撤销或恢复(revocationInFlight),也没被明确拒绝(revocationRefused,脚本回 0)。脚本对已落地的同一候选
+	// 幂等回 1,重放没有副作用;终局仍归冻结硬上限(cross-zone-scene-travel.md「2026-12-07 撤销结果未知重放」)。
+	constexpr bool ShouldReplayRevocation(bool hasRevocationCandidate, bool revocationInFlight, bool revocationRefused)
+	{
+		return hasRevocationCandidate && !revocationInFlight && !revocationRefused;
 	}
 
 	// 晚发窗口是否还开着:开着才允许发出 handoff SET / EnterScene。

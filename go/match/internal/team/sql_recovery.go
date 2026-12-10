@@ -59,7 +59,7 @@ func (s *sqlTeamStore) endMatchOnce(ctx context.Context, teamID uint64, token st
 		return 0, nil, err
 	}
 	if code != 0 {
-		return 0, nil, errors.New("team: 清原launch锁提交冲突")
+		return 0, nil, errors.New("team: clearing the original launch lock hit a commit conflict")
 	}
 	if err = s.authority.FinishTeamLaunchTx(ctx, tx, current, state); err != nil {
 		return 0, nil, err
@@ -231,7 +231,7 @@ func (s *sqlTeamStore) expireIdleOnce(ctx context.Context, teamID uint64) (*Comm
 		return nil, err
 	}
 	if code != 0 {
-		return nil, errors.New("team: 过期解散提交冲突")
+		return nil, errors.New("team: expired disband commit conflict")
 	}
 	return commit, tx.Commit()
 }

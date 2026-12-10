@@ -18,6 +18,7 @@ import (
 	kafkapb "proto/contracts/kafka"
 	pb "proto/match"
 	inboxpb "proto/player_inbox"
+	"shared/generated/pb/table"
 	"shared/inboxcontract"
 	"shared/serviceauth"
 )
@@ -34,11 +35,11 @@ const terminalOutcomeNoRetryMs uint64 = 1<<63 - 1
 const terminalOutcomeGraceMs uint64 = 60 * 1000
 
 // 只标记原请求或永久原件冲突；SQL/传输错误及提交未知不能据错误文本推成永久拒绝。
-var ErrBattleOutcomeOriginal = errors.New("战斗终局原件冲突")
+var ErrBattleOutcomeOriginal = errors.New("battle outcome original conflict")
 
 // ErrCompletionOriginalConflict:同一 battle_id 已归档的完整结算来源与这次的原字节不同。永久错误:原件已在库里,
 // 重试永远不会成功。消费方据此记录后跳过,不能原地重试卡住整个分区(docs/design/infra-reconnect-overview.md §4 R11)。
-var ErrCompletionOriginalConflict = errors.New("同对局完整结算来源原字节冲突")
+var ErrCompletionOriginalConflict = errors.New("completion source original bytes conflict with the archived source of the same battle")
 
 func terminalAbortDue(deadline, stamp uint64) bool {
 	return deadline != 0 && stamp >= deadline && stamp-deadline >= terminalOutcomeGraceMs
@@ -63,10 +64,10 @@ func (s *Store) ArchiveCompletion(ctx context.Context, event *kafkapb.BattleResu
 		return nil
 	}
 	if topic == "" || partition < 0 || int64(partition) > int64(1<<31-1) || offset < 0 {
-		return errors.New("完整结算来源缺少有效Kafka位点")
+		return errors.New("completion source has no valid Kafka offset")
 	}
 	if s == nil || s.DB == nil {
-		return errors.New("完整结算来源数据库未配置")
+		return errors.New("completion source database not configured")
 	}
 	// 与既有SQL评级相同的单次8秒预算；消费者停机取消仍沿父ctx传播。
 	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
@@ -116,63 +117,63 @@ func (s *Store) ArchiveCompletion(ctx context.Context, event *kafkapb.BattleResu
 		}
 	}
 	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("完整结算来源提交结果未知，必须按原消息重放: %w", err)
+		return fmt.Errorf("completion source commit outcome unknown, must replay the original message: %w", err)
 	}
 	return nil
 }
 
 func validateCompletion(event *kafkapb.BattleResultEvent, raw []byte) error {
 	if len(raw) > maxCompletionBytes {
-		return errors.New("完整结算来源超过960KiB")
+		return errors.New("completion source exceeds 960KiB")
 	}
 	if event == nil {
-		return errors.New("对局结果缺失")
+		return errors.New("battle result missing")
 	}
 	if len(raw) == 0 {
-		return errors.New("对局结果原字节缺失")
+		return errors.New("battle result raw bytes missing")
 	}
 	decoded := &kafkapb.BattleResultEvent{}
 	if err := proto.Unmarshal(raw, decoded); err != nil || !proto.Equal(decoded, event) {
-		return errors.New("结算来源原字节与解析结果不符")
+		return errors.New("settlement source raw bytes do not match the decoded result")
 	}
 	switch event.SettlementFormatVersion {
 	case 0:
 		if len(event.Settlements) != 0 {
-			return errors.New("旧版结果不能携带未声明完整性的个人结算")
+			return errors.New("legacy result cannot carry personal settlements of undeclared completeness")
 		}
 		return nil
 	case 1:
 	default:
-		return errors.New("不支持的完整结算来源版本")
+		return errors.New("unsupported completion source version")
 	}
 	if event.BattleId == 0 || event.Outcome < battlepb.EBattleOutcome_BATTLE_OUTCOME_SIDE_A_WIN || event.Outcome > battlepb.EBattleOutcome_BATTLE_OUTCOME_DRAW {
-		return errors.New("完整结算来源缺少有效对局或终局")
+		return errors.New("completion source has no valid battle or outcome")
 	}
 	members := make(map[uint64]uint32)
 	teams := make(map[uint32]bool)
 	for _, team := range event.Teams {
 		if team == nil || teams[team.TeamIndex] || len(team.PlayerIds) == 0 {
-			return errors.New("完整结算来源队伍为空或重复")
+			return errors.New("completion source team is empty or duplicated")
 		}
 		teams[team.TeamIndex] = true
 		for _, player := range team.PlayerIds {
 			if _, exists := members[player]; player == 0 || exists {
-				return errors.New("完整结算来源玩家为空或重复")
+				return errors.New("completion source player is empty or duplicated")
 			}
 			members[player] = team.TeamIndex
 		}
 	}
 	if len(members) == 0 || len(event.Settlements) != len(members) {
-		return errors.New("完整结算来源缺少全部参战玩家")
+		return errors.New("completion source does not cover every participating player")
 	}
 	seen := make(map[uint64]bool, len(members))
 	for _, settlement := range event.Settlements {
 		if settlement == nil || settlement.PlayerId == 0 || seen[settlement.PlayerId] {
-			return errors.New("个人结算缺失或玩家重复")
+			return errors.New("personal settlement missing or player duplicated")
 		}
 		team, exists := members[settlement.PlayerId]
 		if !exists || settlement.BattleId != event.BattleId || settlement.Outcome != event.Outcome || settlement.PlayerTeamIndex != team || settlement.TotalRounds != event.TotalRounds {
-			return errors.New("个人结算与对局、终局、队伍或总回合数不符")
+			return errors.New("personal settlement does not match the battle, outcome, team or total rounds")
 		}
 		seen[settlement.PlayerId] = true
 	}
@@ -213,11 +214,11 @@ func completionHasUnknown(m protoreflect.Message) bool {
 // 放行与拒绝的条件、两类错误的分界与拆分前逐字相同。
 func supportedOutcomeOriginal(f *pb.MatchFormationRecord) (*battlepb.CreateBattleRequest, error) {
 	if check := originalCapabilityCheck(f); check != "" {
-		return nil, fmt.Errorf("旧局或原能力证据不完整，终局保持UNKNOWN(%s)", check)
+		return nil, fmt.Errorf("legacy formation or incomplete original capability evidence, outcome stays UNKNOWN(%s)", check)
 	}
 	r, check := decodeOutcomeOriginal(f)
 	if check != "" {
-		return nil, fmt.Errorf("持久创建原件与终局身份冲突(%s)", check)
+		return nil, fmt.Errorf("persisted Create original conflicts with the outcome identity(%s)", check)
 	}
 	return r, nil
 }
@@ -299,10 +300,10 @@ func originalMemberTeams(f *pb.MatchFormationRecord, r *battlepb.CreateBattleReq
 	teams := make(map[uint64]uint32, len(f.Members))
 	for _, p := range r.Players {
 		if p == nil || p.PlayerId == 0 {
-			return nil, errors.New("创建成员为空")
+			return nil, errors.New("Create member is empty")
 		}
 		if _, exists := allIds[p.PlayerId]; exists {
-			return nil, errors.New("创建成员重复")
+			return nil, errors.New("Create member is duplicated")
 		}
 		allIds[p.PlayerId] = struct{}{}
 		if !p.GetAiControlled() {
@@ -310,12 +311,12 @@ func originalMemberTeams(f *pb.MatchFormationRecord, r *battlepb.CreateBattleReq
 		}
 	}
 	if len(f.Members) != len(teams) {
-		return nil, errors.New("创建成员与原成局成员人数不符")
+		return nil, errors.New("Create member count does not match the original formation member count")
 	}
 	seen := make(map[uint64]bool, len(f.Members))
 	for _, m := range f.Members {
 		if _, ok := teams[m.PlayerId]; !ok || seen[m.PlayerId] {
-			return nil, errors.New("终局缺原成局成员")
+			return nil, errors.New("terminal outcome is missing an original formation member")
 		}
 		seen[m.PlayerId] = true
 	}
@@ -340,7 +341,7 @@ func completableOriginal(f *pb.MatchFormationRecord) (*battlepb.CreateBattleRequ
 // ErrUnterminableOriginal:这份 v1 Create 原件一旦持久,COMPLETE 就裁决不了它(completableOriginal 不过;其中身份、版本、
 // 时刻不过时到期 ABORT 也裁决不了),全员只能白打一局或永久卡住,所以拒绝落库、也不发 Create;gather 按发房前失败
 // 干净收尾、全员回队,并单独计 match_gather_total{outcome="original_unterminable"}(2026-11-05 修复)。用 errors.Is 判断。
-var ErrUnterminableOriginal = errors.New("Create原件落库后终局无法裁决，拒绝持久")
+var ErrUnterminableOriginal = errors.New("Create original could never reach a terminal outcome once persisted, refusing to persist")
 
 // validateSupportedIntent 在 saveIntent 的 formation 行锁内、落库之前调用:用锁内原行加上即将写入的四个字段
 // (create_request、outcome_protocol_version、preflight_supported_version、preflight_instance_id)拼出落库后的成局行,
@@ -366,12 +367,12 @@ func validateTerminalPayload(event *kafkapb.BattleResultEvent, raw []byte) error
 		return err
 	}
 	if event.SettlementFormatVersion != 1 || completionHasUnknown(event.ProtoReflect()) {
-		return errors.New("终局执行要求完整已知语义的版本1原件")
+		return errors.New("terminal execution requires a version 1 original with fully known semantics")
 	}
 	// 个人原件要整份入 Inbox:上限只读 proto 类型规格(shared/inboxcontract,与收件箱校验同一来源),读不到按未知拒绝。
 	limit, limited := inboxcontract.MaxPayloadBytes(inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_BATTLE_SETTLEMENT)
 	if !limited {
-		return errors.New("Inbox载荷上限未知，整局不能提交COMPLETE")
+		return errors.New("Inbox payload limit unknown, the battle cannot commit COMPLETE")
 	}
 	for _, s := range event.Settlements {
 		body, err := proto.MarshalOptions{Deterministic: true}.Marshal(s)
@@ -379,7 +380,7 @@ func validateTerminalPayload(event *kafkapb.BattleResultEvent, raw []byte) error
 			return err
 		}
 		if len(body) > limit {
-			return fmt.Errorf("个人结算%d字节超过Inbox载荷上限%d字节，整局不能提交COMPLETE", len(body), limit)
+			return fmt.Errorf("personal settlement of %d bytes exceeds the Inbox payload limit of %d bytes, the battle cannot commit COMPLETE", len(body), limit)
 		}
 	}
 	// Guild等全局消费者读取这两份索引，必须与同一原个人结果一致。
@@ -399,12 +400,12 @@ func validateTerminalPayload(event *kafkapb.BattleResultEvent, raw []byte) error
 		seen := map[uint64]bool{}
 		for _, id := range kind.ids {
 			if !want[id] || seen[id] {
-				return errors.New("终局逃跑或阵亡索引与原个人事实不符")
+				return errors.New("terminal fled or dead index does not match the original personal facts")
 			}
 			seen[id] = true
 		}
 		if len(seen) != len(want) {
-			return errors.New("终局缺逃跑或阵亡原成员")
+			return errors.New("terminal fled or dead index is missing an original member")
 		}
 	}
 	return nil
@@ -424,15 +425,15 @@ func validateTerminalResult(f *pb.MatchFormationRecord, event *kafkapb.BattleRes
 	// 它只给 scene 的近期战绩与帮会补登记作展示时刻、给帮会结算延迟作指标,不参与任何裁决;终局属于哪一局由
 	// placement_operation_id + target_instance_id 与持久原件逐项核对,不靠时间先后。帮会侧同样只要求非 0。
 	if event.BattleId != r.BattleId || event.BattleConfigId != r.BattleConfigId || event.MatchMode != r.MatchMode || event.FinishedAtMs == 0 || !proto.Equal(event.ActivityContext, r.ActivityContext) || !proto.Equal(event.RankedContext, r.RankedContext) {
-		return errors.New("终局配置、活动或排位上下文不符或缺结束时刻")
+		return errors.New("terminal config, activity or ranked context mismatch, or missing finish time")
 	}
 	if len(event.Settlements) != len(members) {
-		return errors.New("终局个人原件全集与持久创建成员不符")
+		return errors.New("terminal personal originals do not match the persisted Create members")
 	}
 	for _, s := range event.Settlements {
 		team, ok := members[s.PlayerId]
 		if !ok || team != s.PlayerTeamIndex {
-			return errors.New("终局成员或队伍与创建原件不符")
+			return errors.New("terminal member or team does not match the Create original")
 		}
 	}
 	return nil
@@ -478,7 +479,7 @@ func (s *Store) terminalFormationOnce(ctx context.Context, id uint64) (*sql.Tx, 
 		return nil, nil, nil, err
 	}
 	if !sameFormationIgnoringSchedule(locked, f) {
-		return nil, nil, nil, errors.New("终局原成局并发变化，需重放原请求")
+		return nil, nil, nil, errors.New("original formation changed concurrently during terminal commit, replay the original request")
 	}
 	for _, t := range originals {
 		actual, err := scanTicket(tx.QueryRowContext(ctx, "SELECT "+ticketColumns+" FROM match_authority_ticket WHERE player_id=? FOR UPDATE", t.PlayerId))
@@ -520,15 +521,16 @@ func replayTerminal(r *pb.MatchBattleCompletionRecord, req *pb.CommitBattleOutco
 		return pb.BattleOutcomeDecision_BATTLE_OUTCOME_DECISION_UNKNOWN, nil
 	}
 	if r.OutcomeProtocolVersion != 1 || r.PlacementOperationId != req.PlacementOperationId || r.TargetInstanceId != req.TargetInstanceId {
-		return 0, fmt.Errorf("%w: 原终局身份冲突", ErrBattleOutcomeOriginal)
+		return 0, fmt.Errorf("%w: original outcome identity conflict", ErrBattleOutcomeOriginal)
 	}
 	if r.Decision == pb.BattleOutcomeDecision_BATTLE_OUTCOME_DECISION_COMPLETE {
+		// 只核摘要:原件过了保留期会被清空(completion_payload_purge.go),摘要是原字节的 SHA-256,核它与核原字节等价。
 		d := sha256.Sum256(req.RawResultPayload)
-		if !bytes.Equal(r.RawPayload, req.RawResultPayload) || !bytes.Equal(r.PayloadDigest, d[:]) {
-			return 0, fmt.Errorf("%w: 同局COMPLETE原字节冲突", ErrBattleOutcomeOriginal)
+		if !bytes.Equal(r.PayloadDigest, d[:]) {
+			return 0, fmt.Errorf("%w: COMPLETE raw bytes conflict for the same battle", ErrBattleOutcomeOriginal)
 		}
 	} else if r.Decision != pb.BattleOutcomeDecision_BATTLE_OUTCOME_DECISION_ABORT {
-		return 0, fmt.Errorf("%w: 非法持久终局", ErrBattleOutcomeOriginal)
+		return 0, fmt.Errorf("%w: invalid persisted outcome", ErrBattleOutcomeOriginal)
 	}
 	return r.Decision, nil
 }
@@ -537,11 +539,11 @@ func replayTerminal(r *pb.MatchBattleCompletionRecord, req *pb.CommitBattleOutco
 // 返回的错误都已包成 ErrBattleOutcomeOriginal:这些毛病与库里状态无关,重放同一份原件结果不变。
 func decodeTerminalRequest(req *pb.CommitBattleOutcomeRequest) (*kafkapb.BattleResultEvent, error) {
 	if len(req.RawResultPayload) == 0 || len(req.RawResultPayload) > maxCompletionBytes || completionHasUnknown(req.ProtoReflect()) {
-		return nil, fmt.Errorf("%w: 终局请求原件不完整", ErrBattleOutcomeOriginal)
+		return nil, fmt.Errorf("%w: terminal request original incomplete", ErrBattleOutcomeOriginal)
 	}
 	event := &kafkapb.BattleResultEvent{}
 	if err := proto.Unmarshal(req.RawResultPayload, event); err != nil {
-		return nil, fmt.Errorf("%w: 终局原字节不能解码", ErrBattleOutcomeOriginal)
+		return nil, fmt.Errorf("%w: terminal raw bytes cannot be decoded", ErrBattleOutcomeOriginal)
 	}
 	if err := validateTerminalPayload(event, req.RawResultPayload); err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrBattleOutcomeOriginal, err)
@@ -558,11 +560,11 @@ func decodeTerminalRequest(req *pb.CommitBattleOutcomeRequest) (*kafkapb.BattleR
 // (rejected_original_abort.go),不再等截止作废取证到硬上限;截止之前与版本错位类拒收照旧回原件冲突。
 func (s *Store) CommitBattleOutcome(ctx context.Context, req *pb.CommitBattleOutcomeRequest) (pb.BattleOutcomeDecision, error) {
 	if s == nil || s.DB == nil {
-		return 0, errors.New("终局权威未装配")
+		return 0, errors.New("terminal outcome authority not wired")
 	}
 	// 身份不全就查不到属于哪一局,不碰 SQL,直接按原件冲突拒绝。
 	if req == nil || req.BattleId == 0 || req.PlacementOperationId == "" || req.TargetInstanceId == "" {
-		return 0, fmt.Errorf("%w: 终局请求原件不完整", ErrBattleOutcomeOriginal)
+		return 0, fmt.Errorf("%w: terminal request original incomplete", ErrBattleOutcomeOriginal)
 	}
 	event, originalErr := decodeTerminalRequest(req)
 	old, err := readTerminal(ctx, s.DB, req.BattleId)
@@ -603,7 +605,7 @@ func (s *Store) commitBattleOutcomeLocked(ctx context.Context, req *pb.CommitBat
 			return replayTerminal(old, req)
 		}
 		if errors.Is(err, ErrOriginalPlayer) {
-			return 0, fmt.Errorf("%w: 原成员或归属失效", ErrBattleOutcomeOriginal)
+			return 0, fmt.Errorf("%w: original member or ownership no longer valid", ErrBattleOutcomeOriginal)
 		}
 		return 0, err
 	}
@@ -617,7 +619,7 @@ func (s *Store) commitBattleOutcomeLocked(ctx context.Context, req *pb.CommitBat
 		return replayTerminal(old, req)
 	}
 	if f.OperationId != req.PlacementOperationId || f.TargetInstanceId != req.TargetInstanceId || f.State == 5 {
-		return 0, fmt.Errorf("%w: 终局原操作、实例或成局状态不符", ErrBattleOutcomeOriginal)
+		return 0, fmt.Errorf("%w: terminal original operation, instance or formation state mismatch", ErrBattleOutcomeOriginal)
 	}
 	if err = validateTerminalResult(f, event, req.RawResultPayload); err != nil {
 		// 原执行实例的原件内容不合格:过了截止加宽限就在这把锁里作废(rejected_original_abort.go),否则照旧回原件冲突。
@@ -667,7 +669,7 @@ func (s *Store) commitBattleOutcomeLocked(ctx context.Context, req *pb.CommitBat
 		}
 	}
 	if err = tx.Commit(); err != nil {
-		return 0, fmt.Errorf("终局提交未知，必须重放原字节: %w", err)
+		return 0, fmt.Errorf("terminal commit outcome unknown, must replay the original bytes: %w", err)
 	}
 	reportWrite.observe()
 	return pb.BattleOutcomeDecision_BATTLE_OUTCOME_DECISION_COMPLETE, nil
@@ -748,7 +750,7 @@ func (s *Store) RefreshBattleSettlementReceipt(ctx context.Context, ticket *pb.M
 	}
 	digest := sha256.Sum256(r.SettlementProto)
 	if !bytes.Equal(digest[:], r.PayloadDigest) {
-		return errors.New("个人outbox原摘要损坏")
+		return errors.New("personal outbox original digest corrupted")
 	}
 	call, cancel := context.WithTimeout(ctx, 2*time.Second)
 	defer cancel()
@@ -756,10 +758,19 @@ func (s *Store) RefreshBattleSettlementReceipt(ctx context.Context, ticket *pb.M
 	if err != nil || state != inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_APPLIED {
 		return err
 	}
-	_, err = s.DB.ExecContext(ctx, "UPDATE match_battle_settlement_source SET inbox_state=2,dispatch_state=2,next_retry_ms=0 WHERE battle_id=? AND player_id=? AND owner_account=? AND owner_revision=? AND inbox_seq=? AND payload_digest=? AND dispatch_state=1", r.BattleId, r.PlayerId, r.OwnerAccount, r.OwnerRevision, seq, r.PayloadDigest)
+	// 销账同一条语句清空个人原件,只留摘要作收据:读原件的路径都限 dispatch_state=1(见 outcome_outbox.go 投递结局处)。
+	_, err = s.DB.ExecContext(ctx, "UPDATE match_battle_settlement_source SET settlement_proto='',inbox_state=2,dispatch_state=2,next_retry_ms=0 WHERE battle_id=? AND player_id=? AND owner_account=? AND owner_revision=? AND inbox_seq=? AND payload_digest=? AND dispatch_state=1", r.BattleId, r.PlayerId, r.OwnerAccount, r.OwnerRevision, seq, r.PayloadDigest)
 	return err
 }
 
+// settlementVoidedWithRole 报告 Inbox 的已验签结局是否表示这一局他本人的结算已随角色删除作废(docs/design/account-deletion.md §6.2):
+// 收据被删角收尾作废(VOIDED),或角色已删除而收件箱从没收过这一局(deliverBattleOriginal 回 seq 0、UNSPECIFIED)。两者都永远不会 APPLIED。
+func settlementVoidedWithRole(state inboxpb.PlayerInboxItemState) bool {
+	return state == inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_VOIDED || state == inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_UNSPECIFIED
+}
+
+// deliverBattleOriginal 首投(inbox_seq=0)Enqueue、已入箱 Lookup,回已验签的结局:收据的 seq 与状态(PENDING / APPLIED / VOIDED),
+// 或角色已删除且从没入箱时的 (0, UNSPECIFIED)。别的都是错误,调用方留待重投。
 func deliverBattleOriginal(ctx context.Context, r *pb.MatchBattleSettlementSourceRecord, resolve func(context.Context) (inboxpb.PlayerInboxClient, error), secret string) (uint64, inboxpb.PlayerInboxItemState, error) {
 	client, err := resolve(ctx)
 	if err != nil {
@@ -778,11 +789,22 @@ func deliverBattleOriginal(ctx context.Context, r *pb.MatchBattleSettlementSourc
 	content := inboxcontract.ContentSHA256(uint32(inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_BATTLE_SETTLEMENT), req.IssuedAtMs, req.SettlementPayload)
 	validate := func(method string, resp *inboxpb.BattleSettlementInboxResponse) error {
 		if resp == nil {
-			return errors.New("Inbox原收据缺失")
+			return errors.New("Inbox original receipt missing")
 		}
 		caller, err := v.Verify(ctx, method+"/reply", resp)
-		if err != nil || caller != "inbox" || completionHasUnknown(resp.ProtoReflect()) || resp.RequestDigest != digest || resp.PlayerId != r.PlayerId || resp.BattleId != r.BattleId || resp.GetErrorMessage().GetId() != 0 || resp.Seq == 0 || (r.InboxSeq != 0 && r.InboxSeq != resp.Seq) || !bytes.Equal(content, resp.ContentSha256) || (resp.State != inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_PENDING && resp.State != inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_APPLIED) {
-			return errors.New("Inbox签名原收据冲突或未得合法结局")
+		if err != nil || caller != "inbox" || completionHasUnknown(resp.ProtoReflect()) || resp.RequestDigest != digest || resp.PlayerId != r.PlayerId || resp.BattleId != r.BattleId || !bytes.Equal(content, resp.ContentSha256) {
+			return errors.New("Inbox signed original receipt conflicts or has no valid outcome")
+		}
+		// 角色已删除、收件箱从没收过这一局(player_inbox resultForRemovedRole)。收据永久保留,已入箱的行(inbox_seq≠0)不可能得到这个答复。
+		if resp.GetErrorMessage().GetId() == uint32(table.PlayerInboxError_kPlayerInboxRoleRemoved) {
+			if r.InboxSeq != 0 || resp.Seq != 0 || resp.State != inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_UNSPECIFIED {
+				return errors.New("Inbox answered role removed but the receipt does not match")
+			}
+			return nil
+		}
+		// VOIDED 只来自删角收尾作废(Battle 域不许运维作废,player_inbox store_admin.go)。
+		if resp.GetErrorMessage().GetId() != 0 || resp.Seq == 0 || (r.InboxSeq != 0 && r.InboxSeq != resp.Seq) || (resp.State != inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_PENDING && resp.State != inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_APPLIED && resp.State != inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_VOIDED) {
+			return errors.New("Inbox signed original receipt conflicts or has no valid outcome")
 		}
 		return nil
 	}

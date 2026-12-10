@@ -154,7 +154,7 @@
 
 ## 7. 验证清单(第 1、2 步已执行,见 §8;第 3–6 步按用户指示跳过)
 
-工作目录除特别说明外均为仓库根 `E:\work\xuanming-server-mmo`。**动手前先 `git status --porcelain --ignore-submodules=all`**:本轮工作区里还有并行会话的改动(帮会二期、发布打包、merge_zone、go/guild、go/friend),不要把它们混进同一次验证结论。
+工作目录除特别说明外均为仓库根 `E:\work\xuanming-server-mmo`〔2026-12-08 更正:指本仓 `luyuan-cpp/xuanming-server-mmo` 当时的本机检出,本节 `E:\work\mmorpg-client` 指客户端仓 `luhailong-cpp/mmorpg-client`(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕。**动手前先 `git status --porcelain --ignore-submodules=all`**:本轮工作区里还有并行会话的改动(帮会二期、发布打包、merge_zone、go/guild、go/friend),不要把它们混进同一次验证结论。
 
 1. **导表**(改了 `data/schema/*.proto` 与两张 xlsx,必须先于一切 C++ 编译):
    前置 `PATH` 里要有 `protoc-gen-go` / `protoc-gen-go-grpc`,仓内 protoc 必须是 `libprotoc 35.1`(`third_party\protobuf\install_vs2026_dbg\bin\protoc.exe`，2026-10-26 起为独立安装);先关掉 Excel(避免 `~$` 锁文件)。

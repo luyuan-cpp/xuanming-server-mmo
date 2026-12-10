@@ -15,11 +15,11 @@ import (
 
 func (s *DataServiceServer) admitRoleTrade(ctx context.Context, method string, in proto.Message) error {
 	if s.svcCtx.AccountRoleTrades == nil || s.svcCtx.AccountRoleTradeAuth == nil {
-		return status.Error(codes.Unavailable, "角色交易目录未就绪")
+		return status.Error(codes.Unavailable, "the role trade directory is not ready")
 	}
 	caller, err := s.svcCtx.AccountRoleTradeAuth.Verify(ctx, accountdirectory.MethodPrefix+method, in)
 	if err != nil || caller != "trade" {
-		return status.Error(codes.PermissionDenied, "角色交易调用证明无效")
+		return status.Error(codes.PermissionDenied, "invalid caller proof for role trade")
 	}
 	return nil
 }

@@ -232,7 +232,7 @@ matcher 侧新增的只有 §3.2 的两处:成员校验核对 `queue_key`,以及
 
 ## 7. 给 Gemini 的验证清单
 
-工作树 `E:\work\xuanming-server-mmo-wt-pvematch`,分支 `feat/pve-team-size-match`。
+工作树 `E:\work\xuanming-server-mmo-wt-pvematch`〔2026-12-08 更正:本文 `E:\work\xuanming-server-mmo` 开头的路径指本仓 `luyuan-cpp/xuanming-server-mmo`,`E:\work\mmorpg-client` 指客户端仓 `luhailong-cpp/mmorpg-client`,都是当时的本机检出或工作树(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕,分支 `feat/pve-team-size-match`。
 这棵工作树的 `third_party` 子模块是空的:C++ 要么先 `git submodule update --init --recursive`,要么合进主仓后在主仓编。
 以下命令都在 **PowerShell(pwsh)** 下执行。
 

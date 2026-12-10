@@ -25,11 +25,11 @@ import (
 // errGlobalSpectatePending 标记原观战操作尚未拿到 battle 的终局证明：取消回执未确认、准入查询非终态，
 // 或状态 CAS 没有推进。不是服务端故障：同 request_id 重试或后台恢复会沿原件继续推进。
 // 包装 ErrSpectatorBusy，沿用既有 errors.Is 判断。
-var errGlobalSpectatePending = fmt.Errorf("%w: 原观战操作尚未获得终局证明", authority.ErrSpectatorBusy)
+var errGlobalSpectatePending = fmt.Errorf("%w: original spectate operation has no terminal proof yet", authority.ErrSpectatorBusy)
 
 // errBattleInstanceUnconfirmed 标记注册表里确认不到成局指向的 battle 实例(没有登记,或登记歧义),L0 原件因此没有落库。
 // 不是服务端故障,也不关闭意图:同 request_id 稍后重试即可(见 prepareGlobalWatch 的 L0 分支)。
-var errBattleInstanceUnconfirmed = errors.New("观战目标的 battle 实例未在注册表中确认")
+var errBattleInstanceUnconfirmed = errors.New("spectate target battle instance not confirmed in the registry")
 
 // globalWatchVerdict 是全局观战一个出口回给客户端的结论。tip=0 表示准入成功；
 // fault 只标服务端故障（存储、传输、原件损坏），只有它打 Error 日志。
@@ -166,7 +166,7 @@ func (l *WatchBattleLogic) globalWatch(in *pb.WatchBattleRequest, player uint64)
 		return globalWatchFailure(err)
 	}
 	if current == nil || current.OperationId != original.OperationId {
-		return globalWatchFailure(errors.New("当前观战占用与原件不符"))
+		return globalWatchFailure(errors.New("current spectate occupancy does not match the original"))
 	}
 	switch current.State {
 	case 2:
@@ -306,12 +306,12 @@ func (l *WatchBattleLogic) locateGlobalWatch(battle, player uint64) (target glob
 	}
 	detail, present := ctxkeys.GetSessionDetails(l.ctx)
 	if !present || detail == nil {
-		return target, 0, errors.New("观战请求缺少会话元数据")
+		return target, 0, errors.New("spectate request is missing session metadata")
 	}
 	gate, err := strconv.ParseUint(session.GateId, 10, 32)
 	if err != nil || gate == 0 {
 		// gate_id 是数字节点 id 的字符串形态；解析不了是会话数据损坏，不关闭意图。
-		return target, 0, fmt.Errorf("会话 gate_id 无效 %q", session.GateId)
+		return target, 0, fmt.Errorf("invalid session gate_id %q", session.GateId)
 	}
 	if detail.SessionId != session.SessionId || detail.GateInstanceId != session.GateInstanceId || uint32(gate) != detail.GateNodeId {
 		return target, constants.ErrSpectateOffline, nil

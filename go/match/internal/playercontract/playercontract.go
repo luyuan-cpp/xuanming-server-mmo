@@ -59,7 +59,7 @@ func BattleLockKey(playerId uint64) string {
 
 // ErrPlayerOffline 表示推送目标没有 ONLINE 会话(键不存在,或处于断线 / 离线态)。
 // 调用方用 errors.Is 区分"不在线"(至多一次投递下的正常情况)与 Redis / Kafka 故障。
-var ErrPlayerOffline = errors.New("玩家不在线")
+var ErrPlayerOffline = errors.New("player is offline")
 
 // ParseSession 解析一条 player:session:{id} 的原始值。raw 为空串(键不存在,
 // 包括 MGET 的缺失项)返回 (nil, nil);反序列化失败返回错误。
@@ -70,7 +70,7 @@ func ParseSession(raw string) (*plpb.PlayerSession, error) {
 	}
 	session := &plpb.PlayerSession{}
 	if err := proto.Unmarshal([]byte(raw), session); err != nil {
-		return nil, fmt.Errorf("PlayerSession 反序列化失败: %w", err)
+		return nil, fmt.Errorf("unmarshal PlayerSession: %w", err)
 	}
 	return session, nil
 }
@@ -107,14 +107,14 @@ func IsSessionOnline(session *plpb.PlayerSession) bool {
 func LoadLocation(ctx context.Context, svcCtx *svc.ServiceContext, playerId uint64) (*smpb.PlayerLocation, error) {
 	raw, err := getContractKey(ctx, svcCtx, LocationKey(playerId))
 	if err != nil {
-		return nil, fmt.Errorf("读玩家位置失败: %w", err)
+		return nil, fmt.Errorf("read player location: %w", err)
 	}
 	if raw == "" {
 		return nil, nil
 	}
 	loc := &smpb.PlayerLocation{}
 	if err := proto.Unmarshal([]byte(raw), loc); err != nil {
-		return nil, fmt.Errorf("玩家位置反序列化失败: %w", err)
+		return nil, fmt.Errorf("unmarshal player location: %w", err)
 	}
 	return loc, nil
 }
@@ -125,7 +125,7 @@ func LoadLocation(ctx context.Context, svcCtx *svc.ServiceContext, playerId uint
 func IsBattleLocked(ctx context.Context, svcCtx *svc.ServiceContext, playerId uint64) (bool, error) {
 	n, err := svcCtx.PlayerRedis.Exists(ctx, BattleLockKey(playerId)).Result()
 	if err != nil {
-		return true, fmt.Errorf("查询 battle:lock 失败: %w", err)
+		return true, fmt.Errorf("check battle:lock: %w", err)
 	}
 	return n == 1, nil
 }
@@ -138,7 +138,7 @@ func BattleLockBattleID(ctx context.Context, svcCtx *svc.ServiceContext, playerI
 		return 0, false, nil
 	}
 	if err != nil {
-		return 0, true, fmt.Errorf("读取 battle:lock 失败: %w", err)
+		return 0, true, fmt.Errorf("read battle:lock: %w", err)
 	}
 	id, _ := strconv.ParseUint(strings.TrimSpace(raw), 10, 64)
 	return id, true, nil
@@ -159,7 +159,7 @@ func BattleLockBattleID(ctx context.Context, svcCtx *svc.ServiceContext, playerI
 func PushToPlayer(ctx context.Context, svcCtx *svc.ServiceContext, playerId uint64, messageId uint32, msg proto.Message) error {
 	session, err := LoadSession(ctx, svcCtx, playerId)
 	if err != nil {
-		return fmt.Errorf("读玩家会话失败: %w", err)
+		return fmt.Errorf("read player session: %w", err)
 	}
 	if !IsSessionOnline(session) {
 		return ErrPlayerOffline
@@ -167,7 +167,7 @@ func PushToPlayer(ctx context.Context, svcCtx *svc.ServiceContext, playerId uint
 
 	body, err := proto.Marshal(msg)
 	if err != nil {
-		return fmt.Errorf("序列化 S2C 失败: %w", err)
+		return fmt.Errorf("marshal S2C message: %w", err)
 	}
 
 	err = kafkautil.PushToPlayer(ctx, svcCtx.Kafka, svcCtx.GateCommandBuilder, kafkautil.PlayerGateInfo{

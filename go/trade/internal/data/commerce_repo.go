@@ -82,7 +82,7 @@ func (r *CommerceRepo) Save(ctx context.Context, tx *sql.Tx, v *tradepb.TradeCom
 		return err
 	}
 	if n != 1 {
-		return errors.New("交易版本已变化")
+		return errors.New("trade contract version changed")
 	}
 	v.Version++
 	v.WorkflowProto = raw
@@ -102,7 +102,7 @@ func (r *CommerceRepo) SaveStatus(ctx context.Context, tx *sql.Tx, v *tradepb.Tr
 		return err
 	}
 	if n != 1 {
-		return errors.New("交易版本已变化")
+		return errors.New("trade contract version changed")
 	}
 	v.Status = status
 	v.Version++
@@ -224,7 +224,8 @@ func (r *CommerceRepo) Due(ctx context.Context, nowMs uint64, limit int, owned w
 	return r.Query(ctx, "SELECT "+CommerceColumns+" FROM trade_commerce WHERE status IN ("+dueStatuses+") AND updated_ms<=? AND "+owned.SQL()+" ORDER BY updated_ms,commerce_id LIMIT ?", append(args, limit)...)
 }
 
-// dueStatuses 是还在推进中的合同状态(Waiting、Escrowing、Delivering、CancelPending,以及官方退款与人民币寄售用的 8)。
+// dueStatuses 是还在推进中的合同状态(Waiting、Escrowing、Delivering、CancelPending,以及人民币寄售退款阶段用的 8)。
+// 官方订单的 official_refund 记 Cancelled 终局,不在其中(jubaozhai-market.md §15.7.4)。
 // Due 与 Wake 共用,不能各写一份:Wake 只唤醒 Due 会取的行。
 const dueStatuses = "1,3,4,6,8"
 // ListManual 列转人工的合同(status=10),最早转人工的在前,给人工处置入口用。按 (updated_ms, commerce_id) 翻页,
@@ -318,7 +319,7 @@ func (r *CommerceRepo) LegResult(ctx context.Context, q rowQuerier, id uint64) (
 func Workflow(v *tradepb.TradeCommerceRecord) (*tradepb.TradeCommerceWorkflow, error) {
 	w := &tradepb.TradeCommerceWorkflow{}
 	if err := proto.Unmarshal(v.WorkflowProto, w); err != nil {
-		return nil, fmt.Errorf("交易合同损坏: %w", err)
+		return nil, fmt.Errorf("trade contract is corrupt: %w", err)
 	}
 	return w, nil
 }

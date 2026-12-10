@@ -105,7 +105,8 @@ func TestBattleProducerDistinguishesOriginalConflictFromUnknownFailure(t *testin
 	}{
 		{"原件永久冲突", inbox.ErrBattleSettlementOriginal, codes.FailedPrecondition},
 		{"角色冻结仍可恢复", inbox.ErrOriginalRole, codes.Unavailable},
-		{"角色已删除照旧按核不过处理(Match 自有原件核对)", inbox.ErrRoleRemoved, codes.Unavailable},
+		// 存储层对已删除角色按收据答或回 kPlayerInboxRoleRemoved(resultForRemovedRole),不再漏出这个错误;万一漏出也不当终局。
+		{"漏出的角色已删除错误不当终局", inbox.ErrRoleRemoved, codes.Unavailable},
 		{"未知SQL错误", errors.New("fixture DB error"), codes.Unavailable},
 		{"提交取消仍未知", context.DeadlineExceeded, codes.Unavailable},
 	} {

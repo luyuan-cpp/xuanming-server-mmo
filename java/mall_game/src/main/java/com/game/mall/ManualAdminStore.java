@@ -42,7 +42,9 @@ public class ManualAdminStore {
     private static final int MAX_LIMIT = 100;
     private static final String CHANNEL_PATTERN = "[a-z][a-z0-9_-]{1,31}";
     private static final String TXN_PATTERN = "[A-Za-z0-9_-]{1,128}";
-    private static final Set<String> ORDER_ACTIONS = Set.of("RETRY_DELIVERY", "RETRY_REVERSAL", "MARK_REVERSED", "MARK_DELIVERED");
+    // 官方订单没有「标已交付」:发放到没到账只有 trade 的合同知道,商城只把待办交还 trade 收敛;付款被撤销是商城自己收到的渠道事实,
+    // 所以留 MARK_REVERSED(jubaozhai-market.md §15.7.3「复核更正」,数据覆写审计 r2 第 5 轮复核删掉 MARK_DELIVERED)。
+    private static final Set<String> ORDER_ACTIONS = Set.of("RETRY_DELIVERY", "RETRY_REVERSAL", "MARK_REVERSED");
     private static final Set<String> REFUND_ACTIONS = Set.of("RETRY_REFUND", "MARK_REFUNDED", "MARK_REVOKED");
     private static final Set<String> CONSIGNMENT_ACTIONS = Set.of("RETRY_DELIVERY", "RETURN_TO_SELLER", "UNFREEZE_INCOME", "FORFEIT_INCOME");
     private static final Set<String> DISPUTE_ACTIONS = Set.of("FREEZE_DISPUTE", "RELEASE_DISPUTE");
@@ -198,28 +200,6 @@ public class ManualAdminStore {
                         throw new CommerceException(409, "order state changed concurrently");
                     }
                     resultingState = CommerceStore.stateName(9);
-                }
-                case "MARK_DELIVERED" -> {
-                    // 只核销「撤销又被撤回」(偶数修订号)的扣回人工单。没有扣回待办的交付人工单不在这里标已交付:
-                    // 发放到没到账只有 trade 的合同知道,用 RETRY_DELIVERY 让它按合同现状回执(数据覆写审计 r2 第 5 轮)。
-                    if (reversals.size() != 1) {
-                        throw new CommerceException(409, "delivery outcome is decided by trade; use RETRY_DELIVERY");
-                    }
-                    if (!"MANUAL".equals(reversals.getFirst().get("status"))) {
-                        throw new CommerceException(409, "order reversal intent is not in MANUAL state");
-                    }
-                    int rev = ((Number) reversals.getFirst().get("revision")).intValue();
-                    if (rev % 2 != 0) {
-                        throw new CommerceException(409, "odd payment revision is revoked and cannot be marked DELIVERED");
-                    }
-                    if (jdbc.update("UPDATE commerce_reversal_intent SET status='DELIVERED',updated_ms=? WHERE order_sn=? AND revision=? AND status='MANUAL'",
-                            now, in.orderId(), rev) != 1) {
-                        throw new CommerceException(409, "reversal intent state changed concurrently");
-                    }
-                    if (jdbc.update("UPDATE oms_order SET status=2 WHERE order_sn=? AND status=7", in.orderId()) != 1) {
-                        throw new CommerceException(409, "order state changed concurrently");
-                    }
-                    resultingState = CommerceStore.stateName(2);
                 }
                 case "RETRY_DELIVERY" -> {
                     // 收敛交付:交付有没有到账只有 trade 的合同知道,商城不自己下「已交付」或「退款」的结论,只把交付待办放回 PENDING,

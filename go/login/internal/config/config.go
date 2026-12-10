@@ -83,8 +83,8 @@ type Config struct {
 	DevSkipAuth     bool                `json:"DevSkipAuth,optional"`
 	PasswordAuth    PasswordAuthConf    `json:"PasswordAuth,optional"`
 	DevPasswordAuth DevPasswordAuthConf `json:"DevPasswordAuth,optional"`
-	TokenConfig     TokenConf           `json:"TokenConfig"`          // Access/refresh token settings; see TokenConf (whole block may be omitted)
-	PreloadPool     PreloadPoolConf     `json:"PreloadPool,optional"` // Background goroutine pool for player data preload
+	TokenConfig     TokenConf           `json:"TokenConfig"`             // Access/refresh token settings; see TokenConf (whole block may be omitted)
+	EnterChainPool  EnterChainPoolConf  `json:"EnterChainPool,optional"` // EnterGame 异步入场链的 goroutine 池,见 EnterChainPoolConf
 
 	// LegacyGateLoginEnabled controls whether the deprecated path
 	// "Client → cpp gate (TCP) → ClientPlayerLogin.Login with password /
@@ -327,13 +327,13 @@ func (c *Config) ValidateGlobalAuthority(getenv func(string) string) error {
 		}
 	}
 	if !target {
-		return fmt.Errorf("全球Login必须配置DataServiceRpc明确目标，不能回落旧Redis账号或归属目录")
+		return fmt.Errorf("global login must configure an explicit DataServiceRpc target and must not fall back to the legacy Redis account store or home directory")
 	}
 	if getenv == nil {
-		return fmt.Errorf("全球Login缺少账号目录密钥环境读取器")
+		return fmt.Errorf("global login is missing the environment reader for the account directory secret")
 	}
 	if _, err := serviceauth.New(map[string]string{"login": getenv(accountdirectory.SecretEnv)}); err != nil {
-		return fmt.Errorf("全球Login的%s无效: %w", accountdirectory.SecretEnv, err)
+		return fmt.Errorf("global login has an invalid %s: %w", accountdirectory.SecretEnv, err)
 	}
 	return nil
 }
@@ -491,13 +491,13 @@ type KillSwitchConf struct {
 	ResyncBackoff time.Duration `json:"ResyncBackoff,optional"`
 }
 
-// PreloadPoolConf controls the bounded goroutine pool used to fan out
-// fire-and-forget player data preload tasks (Kafka -> DB -> Redis warm).
-// Defaults are tuned for ~256 concurrent in-flight preloads, which is far
-// more than the Kafka SyncProducer can drain (it is mutex-serialized), so
-// the pool acts as a bounded queue + backpressure / overload shield.
-type PreloadPoolConf struct {
-	Size          int           `json:"Size,default=256"`          // Worker count
+// EnterChainPoolConf 配 EnterGame 异步入场链的并发准入:一个 goroutine 池,每条在跑的入场链占一个 worker。
+// 池是并发准入上限,不是队列:Submit 非阻塞,池满时链不启动,EnterGame 回 kLoginEnterGameBusy。
+// Size 缺省 512 按 Little 定律定(2026-12-07):开新区时单个 login 峰值 2,500 个新号/s × 整段 apply 100 ms
+// = 250 条链同时在跑,留一倍余量吸收 apply 的长尾(docs/design/capacity-model-hok-scale.md §4.4)。
+// 整块不配时 go-zero 不填内层缺省,Size 为 0,由 svc.NewServiceContext 退回同一个 512。
+type EnterChainPoolConf struct {
+	Size          int           `json:"Size,default=512"`          // 同时在跑的入场链上限
 	StatsInterval time.Duration `json:"StatsInterval,default=30s"` // Periodic snapshot log interval (0 = disabled)
 }
 

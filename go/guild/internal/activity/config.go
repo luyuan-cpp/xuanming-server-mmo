@@ -96,7 +96,7 @@ func ValidateTablesIn(ts *table.TableSet) error {
 func validateRows(t activityTables) error {
 	if t.levelExists == nil || t.rewardOf == nil || t.itemExists == nil || t.dungeonExists == nil {
 		// 只可能是接线错误;缺了哪张表都判不了对应的引用,不能放行。
-		return errors.New("GuildActivity 校验缺少 GuildLevel / Reward / Item / Dungeon 表查询")
+		return errors.New("GuildActivity validation is missing the GuildLevel / Reward / Item / Dungeon table lookups")
 	}
 	if err := validateRule(t.rule); err != nil {
 		return err
@@ -104,15 +104,15 @@ func validateRows(t activityTables) error {
 	seen := make(map[uint32]struct{}, len(t.rows))
 	for i, row := range t.rows {
 		if row == nil {
-			return fmt.Errorf("GuildActivity 表第 %d 行为空", i+1)
+			return fmt.Errorf("GuildActivity table row %d is empty", i+1)
 		}
 		id := row.GetId()
 		// 0 是请求里 activity_id 的 proto 缺省值:客户端漏填字段时不能恰好命中一个真实活动。
 		if id == 0 {
-			return fmt.Errorf("GuildActivity 第 %d 行 id=0:0 是请求缺省值,不能对应真实活动", i+1)
+			return fmt.Errorf("GuildActivity row %d has id=0: 0 is the request default and cannot map to a real activity", i+1)
 		}
 		if _, dup := seen[id]; dup {
-			return fmt.Errorf("GuildActivity.id=%d 重复", id)
+			return fmt.Errorf("GuildActivity.id=%d is duplicated", id)
 		}
 		seen[id] = struct{}{}
 		if err := validateRow(row, t); err != nil {
@@ -125,23 +125,23 @@ func validateRows(t activityTables) error {
 // validateRule:06 §6.2.4 第 1 条 + GuildRule 第 7 列(团圆兜底阈值,B6a 读取,B2 未设区间)。
 func validateRule(rule *tablepb.GuildRuleTable) error {
 	if rule == nil {
-		return fmt.Errorf("GuildRule 表缺少 id=%d 的规则行", RuleRowID)
+		return fmt.Errorf("GuildRule table is missing the rule row id=%d", RuleRowID)
 	}
 	if v := rule.GetActivityJoinMinHours(); v > maxActivityJoinMinHours {
-		return fmt.Errorf("GuildRule[%d].activity_join_min_hours=%d 越界,应在 [0,%d]",
+		return fmt.Errorf("GuildRule[%d].activity_join_min_hours=%d is out of range, must be in [0,%d]",
 			RuleRowID, v, maxActivityJoinMinHours)
 	}
 	if v := rule.GetTrialInviteTtlSeconds(); v < minTrialInviteTTLSeconds || v > maxTrialInviteTTLSeconds {
-		return fmt.Errorf("GuildRule[%d].trial_invite_ttl_seconds=%d 越界,应在 [%d,%d]",
+		return fmt.Errorf("GuildRule[%d].trial_invite_ttl_seconds=%d is out of range, must be in [%d,%d]",
 			RuleRowID, v, minTrialInviteTTLSeconds, maxTrialInviteTTLSeconds)
 	}
 	if v := rule.GetTrialInviteCooldownSeconds(); v > maxTrialInviteCooldownSeconds {
-		return fmt.Errorf("GuildRule[%d].trial_invite_cooldown_seconds=%d 越界,应在 [0,%d]",
+		return fmt.Errorf("GuildRule[%d].trial_invite_cooldown_seconds=%d is out of range, must be in [0,%d]",
 			RuleRowID, v, maxTrialInviteCooldownSeconds)
 	}
 	// 超过成员上限的在线阈值永远凑不齐:团圆整期领不了,且没有任何报错。
 	if v := rule.GetReunionMinOnlineMembers(); v > constants.MaxGuildMembersCap {
-		return fmt.Errorf("GuildRule[%d].reunion_min_online_members=%d 越界,应在 [0,%d](帮会成员上限)",
+		return fmt.Errorf("GuildRule[%d].reunion_min_online_members=%d is out of range, must be in [0,%d] (guild member cap)",
 			RuleRowID, v, constants.MaxGuildMembersCap)
 	}
 	return nil
@@ -151,27 +151,27 @@ func validateRule(rule *tablepb.GuildRuleTable) error {
 func validateRow(row *tablepb.GuildActivityTable, t activityTables) error {
 	id := row.GetId()
 	if strings.TrimSpace(row.GetName()) == "" {
-		return fmt.Errorf("GuildActivity[%d].name 为空:界面没有可显示的活动名", id)
+		return fmt.Errorf("GuildActivity[%d].name is empty: the UI has no activity name to show", id)
 	}
 	typ := row.GetType()
 	if typ != TypeLantern && typ != TypeReunion && typ != TypeTrial {
-		return fmt.Errorf("GuildActivity[%d].type=%d 非法,只允许 %d(元宵灯会)/ %d(中秋团圆)/ %d(同道历练)",
+		return fmt.Errorf("GuildActivity[%d].type=%d is invalid, only %d (lantern) / %d (reunion) / %d (trial) are allowed",
 			id, typ, TypeLantern, TypeReunion, TypeTrial)
 	}
 	if row.GetDailyLimit() < 1 {
-		return fmt.Errorf("GuildActivity[%d].daily_limit=0:每人每游戏日至少可参与 1 次", id)
+		return fmt.Errorf("GuildActivity[%d].daily_limit=0: each player must be able to join at least once per game day", id)
 	}
 	if err := validateWindow(row); err != nil {
 		return err
 	}
 	if v := row.GetMinGuildLevel(); v < 1 || !t.levelExists(v) {
-		return fmt.Errorf("GuildActivity[%d].min_guild_level=%d 非法:必须 >= 1 且是 GuildLevel 表里存在的等级", id, v)
+		return fmt.Errorf("GuildActivity[%d].min_guild_level=%d is invalid: must be >= 1 and a level that exists in the GuildLevel table", id, v)
 	}
 	if v := row.GetPersonalContribution(); v > maxPersonalContribution {
-		return fmt.Errorf("GuildActivity[%d].personal_contribution=%d 超过上限 %d(防误填超大值)", id, v, maxPersonalContribution)
+		return fmt.Errorf("GuildActivity[%d].personal_contribution=%d exceeds the cap %d (guards against a mistyped huge value)", id, v, maxPersonalContribution)
 	}
 	if v := row.GetGuildFunds(); v > maxActivityGuildFunds {
-		return fmt.Errorf("GuildActivity[%d].guild_funds=%d 超过上限 %d(防误填超大值)", id, v, maxActivityGuildFunds)
+		return fmt.Errorf("GuildActivity[%d].guild_funds=%d exceeds the cap %d (guards against a mistyped huge value)", id, v, maxActivityGuildFunds)
 	}
 	if err := validateReward(row, t); err != nil {
 		return err
@@ -181,7 +181,7 @@ func validateRow(row *tablepb.GuildActivityTable, t activityTables) error {
 	case TypeLantern, TypeReunion:
 		// 副本与人数只对历练有意义;灯会 / 团圆填了非 0 多半是把历练那一行复制过来没清干净。
 		if row.GetDungeonId() != 0 || row.GetTeamSizeMin() != 0 || row.GetTeamSizeMax() != 0 {
-			return fmt.Errorf("GuildActivity[%d]:type=%d 的 dungeon_id / team_size_min / team_size_max 必须为 0(实际 %d / %d / %d)",
+			return fmt.Errorf("GuildActivity[%d]: type=%d must have dungeon_id / team_size_min / team_size_max set to 0 (got %d / %d / %d)",
 				id, typ, row.GetDungeonId(), row.GetTeamSizeMin(), row.GetTeamSizeMax())
 		}
 	}
@@ -189,28 +189,28 @@ func validateRow(row *tablepb.GuildActivityTable, t activityTables) error {
 	case TypeLantern:
 		// 阈值 0 = 第 0 个人就达标,资金在无人点灯时也"已达成",等于白送。
 		if row.GetGuildThreshold() < 1 {
-			return fmt.Errorf("GuildActivity[%d].guild_threshold=0:灯会点灯人次阈值至少为 1", id)
+			return fmt.Errorf("GuildActivity[%d].guild_threshold=0: the lantern lighting count threshold must be at least 1", id)
 		}
 	case TypeReunion:
 		if row.GetGuildThreshold() < 1 && t.rule.GetReunionMinOnlineMembers() < 1 {
-			return fmt.Errorf("GuildActivity[%d].guild_threshold 与 GuildRule[%d].reunion_min_online_members 不能同时为 0:"+
-				"团圆会变成 0 人在线也能领", id, RuleRowID)
+			return fmt.Errorf("GuildActivity[%d].guild_threshold and GuildRule[%d].reunion_min_online_members must not both be 0: "+
+				"the reunion reward could then be claimed with nobody online", id, RuleRowID)
 		}
 		if v := row.GetGuildThreshold(); v > constants.MaxGuildMembersCap {
-			return fmt.Errorf("GuildActivity[%d].guild_threshold=%d 超过帮会成员上限 %d:团圆在线人数永远凑不齐",
+			return fmt.Errorf("GuildActivity[%d].guild_threshold=%d exceeds the guild member cap %d: the reunion online count can never be reached",
 				id, v, constants.MaxGuildMembersCap)
 		}
 	case TypeTrial:
 		if d := row.GetDungeonId(); d == 0 || !t.dungeonExists(d) {
-			return fmt.Errorf("GuildActivity[%d].dungeon_id=%d 非法:历练必须填 Dungeon 表里存在的副本", id, d)
+			return fmt.Errorf("GuildActivity[%d].dungeon_id=%d is invalid: a trial must reference a dungeon that exists in the Dungeon table", id, d)
 		}
 		lo, hi := row.GetTeamSizeMin(), row.GetTeamSizeMax()
 		if lo < minTrialTeamSize || lo > hi || hi > maxTrialTeamSize {
-			return fmt.Errorf("GuildActivity[%d]:team_size_min=%d / team_size_max=%d 非法,须满足 %d <= min <= max <= %d",
+			return fmt.Errorf("GuildActivity[%d]: team_size_min=%d / team_size_max=%d is invalid, must satisfy %d <= min <= max <= %d",
 				id, lo, hi, minTrialTeamSize, maxTrialTeamSize)
 		}
 		if row.GetGuildThreshold() < 1 {
-			return fmt.Errorf("GuildActivity[%d].guild_threshold=0:历练每游戏日计资金胜场上限至少为 1", id)
+			return fmt.Errorf("GuildActivity[%d].guild_threshold=0: the per-game-day cap of trial wins that count toward guild funds must be at least 1", id)
 		}
 	}
 	return nil
@@ -229,10 +229,10 @@ func validateWindow(row *tablepb.GuildActivityTable) error {
 		return nil
 	}
 	if start > math.MaxInt64 || end > math.MaxInt64 {
-		return fmt.Errorf("GuildActivity[%d]:start_at_ms=%d / end_at_ms=%d 超过 int64 上限", id, start, end)
+		return fmt.Errorf("GuildActivity[%d]: start_at_ms=%d / end_at_ms=%d exceeds the int64 limit", id, start, end)
 	}
 	if start == 0 || end <= start {
-		return fmt.Errorf("GuildActivity[%d]:start_at_ms=%d / end_at_ms=%d 非法,须同为 0(常开)或 0 < start < end",
+		return fmt.Errorf("GuildActivity[%d]: start_at_ms=%d / end_at_ms=%d is invalid, must both be 0 (always open) or satisfy 0 < start < end",
 			id, start, end)
 	}
 	return nil
@@ -246,25 +246,25 @@ func validateReward(row *tablepb.GuildActivityTable, t activityTables) error {
 	}
 	bundle, err := buildRewardBundle(rewardID, t.rewardOf)
 	if err != nil {
-		return fmt.Errorf("GuildActivity[%d].reward_id=%d 非法:%w", id, rewardID, err)
+		return fmt.Errorf("GuildActivity[%d].reward_id=%d is invalid: %w", id, rewardID, err)
 	}
 	// 引用了奖励却一件都不发:玩家看到奖励栏是空的,策划本意多半不是这样;不发物品请填 0。
 	if bundle == nil {
-		return fmt.Errorf("GuildActivity[%d].reward_id=%d 的奖励包为空(各槽数量全为 0);不发物品请填 0", id, rewardID)
+		return fmt.Errorf("GuildActivity[%d].reward_id=%d has an empty reward pack (every slot count is 0); set it to 0 to grant no items", id, rewardID)
 	}
 	items := bundle.GetItems()
 	if len(items) > maxRewardItemKinds {
-		return fmt.Errorf("GuildActivity[%d].reward_id=%d 合并后有 %d 种物品,超过资产通道单次发放上限 %d",
+		return fmt.Errorf("GuildActivity[%d].reward_id=%d has %d item kinds after merging, exceeding the asset channel per-grant cap %d",
 			id, rewardID, len(items), maxRewardItemKinds)
 	}
 	for _, it := range items {
 		// buildRewardBundle 已跳过数量 0 的槽;仍显式判一次,防它的规则日后改动后悄悄放进 0 数量项
 		// (scene 会把整包判成非法、永久拒收)。
 		if it.GetCount() < 1 {
-			return fmt.Errorf("GuildActivity[%d].reward_id=%d 物品 %d 数量为 0", id, rewardID, it.GetConfigId())
+			return fmt.Errorf("GuildActivity[%d].reward_id=%d item %d has count 0", id, rewardID, it.GetConfigId())
 		}
 		if !t.itemExists(it.GetConfigId()) {
-			return fmt.Errorf("GuildActivity[%d].reward_id=%d 引用的物品 %d 在 Item 表里不存在(scene 会永久拒收)",
+			return fmt.Errorf("GuildActivity[%d].reward_id=%d references item %d, which does not exist in the Item table (scene would reject it permanently)",
 				id, rewardID, it.GetConfigId())
 		}
 	}
@@ -291,8 +291,8 @@ func validateNoOverlap(rows []*tablepb.GuildActivityTable) error {
 		for i := 0; i < len(group); i++ {
 			for j := i + 1; j < len(group); j++ {
 				if windowsOverlap(group[i], group[j]) {
-					return fmt.Errorf("GuildActivity[%d] 与 GuildActivity[%d](type=%d)同时启用且时间窗重叠"+
-						"(0/0 常开行与同类型任何启用行都算重叠):同一时刻两行都能计进度,资金可能发两次",
+					return fmt.Errorf("GuildActivity[%d] and GuildActivity[%d] (type=%d) are both enabled with overlapping time windows"+
+						" (an always-open 0/0 row overlaps every enabled row of the same type): both rows could count progress at the same moment and funds could be granted twice",
 						group[i].GetId(), group[j].GetId(), typ)
 				}
 			}

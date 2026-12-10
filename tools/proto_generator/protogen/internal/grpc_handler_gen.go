@@ -21,13 +21,13 @@ var grpcServiceHandlerHeadTemplate string
 var grpcServiceHandlerCppTemplate string
 
 // legacyGrpcPreDispatchSectionName 是旧模板包装函数里无名投递前段在报错清单里的名字。
-const legacyGrpcPreDispatchSectionName = "无名投递前段"
+const legacyGrpcPreDispatchSectionName = "unnamed pre-dispatch section"
 
 // strayGrpcUnnamedSectionName 是新骨架里本来没有无名段位置的函数(构造函数、<M>()、RegisterMethods 等)中出现的无名段在报错清单里的名字。
-const strayGrpcUnnamedSectionName = "无名段"
+const strayGrpcUnnamedSectionName = "unnamed section"
 
 // outsideGrpcFunctionLabel 是函数外、又不是文件第一个段(FirstCode)的无名段在报错清单里代替方法名的标签。
-const outsideGrpcFunctionLabel = "(函数外)"
+const outsideGrpcFunctionLabel = "(outside any function)"
 
 // legacyGrpcWrapperPattern 匹配旧模板 grpc::Status 包装函数的签名(第 2 组是方法名):"<Svc>Impl::<M>(" 之后允许任意空白与换行,
 // 紧跟 grpc::ServerContext(可带前导 ::)。不依赖当前 proto 的方法列表,已从 proto 删掉的方法与折行签名同样命中。
@@ -117,8 +117,8 @@ func checkGrpcHeaderUnnamedSections(headerPath string, unnamed []grpcUnnamedSect
 	if len(found) == 0 {
 		return nil
 	}
-	return fmt.Errorf("头文件有 %d 个无名守护段非空，但骨架只保留 grpc.header.includes / grpc.header.public / grpc.header.private 三个命名段，拒绝生成(宁可拒绝也不吞代码)："+
-		"请把代码移进对应命名段或删除后再生成(行号为开始标记所在行)：\n  %s",
+	return fmt.Errorf("the header has %d non-empty unnamed code sections, but the skeleton keeps only the three named sections grpc.header.includes / grpc.header.public / grpc.header.private; refusing to generate (refuse rather than swallow code): "+
+		"move the code into the matching named section or delete it, then regenerate (line numbers are those of the begin markers):\n  %s",
 		len(found), strings.Join(found, "\n  "))
 }
 
@@ -226,7 +226,7 @@ func grpcGuardSectionName(info *MethodInfo) string {
 
 // orphanGrpcHandleSectionName 是新生成带不走的 Handle* 体(proto 已删除该方法,或签名里找不到查找键)在报错清单里的名字。
 func orphanGrpcHandleSectionName(method string) string {
-	return "Handle" + method + " 体"
+	return "Handle" + method + " body"
 }
 
 // grpcServerMethodPath 返回 gRPC :path(线上契约):有 package 时为 "/pkg.Svc/Method",否则 "/Svc/Method"。
@@ -252,7 +252,7 @@ func grpcHandlerCppPathForHeader(headerPath string) (string, error) {
 	headerExt := _config.Global.FileExtensions.GrpcHandlerH
 	cppExt := _config.Global.FileExtensions.GrpcHandlerCpp
 	if headerExt == "" || cppExt == "" || !strings.HasSuffix(headerPath, headerExt) {
-		return "", fmt.Errorf("%s：无法推出同名 gRPC handler cpp(grpc_handler_h=%q grpc_handler_cpp=%q)，拒绝在未预检旧守护段时生成头文件",
+		return "", fmt.Errorf("%s: cannot derive the gRPC handler cpp of the same name (grpc_handler_h=%q grpc_handler_cpp=%q); refusing to generate the header without prechecking the legacy code sections of the cpp",
 			headerPath, headerExt, cppExt)
 	}
 	dir, base := filepath.Split(strings.TrimSuffix(headerPath, headerExt))
@@ -270,7 +270,7 @@ func rejectStreamingGrpcMethods(methods RPCMethods) error {
 	if len(streaming) == 0 {
 		return nil
 	}
-	return fmt.Errorf("gRPC 服务端骨架只支持 unary 方法，拒绝生成流式方法：%s", strings.Join(streaming, ", "))
+	return fmt.Errorf("the gRPC server skeleton supports only unary methods; refusing to generate streaming methods: %s", strings.Join(streaming, ", "))
 }
 
 // grpcHandlerCppSections 是 validateGrpcHandlerCppSections 通过之后交回的 cpp 守护段:
@@ -334,15 +334,15 @@ func refuseNamedSectionsTakenAsUnnamed(cppPath string, parsed CodeSections, meth
 	}
 	for _, method := range methods {
 		if name := leadingNamedSectionName(parsed.CodeMap[GenerateGrpcHandlerNameWrapper(method, "")]); name != "" {
-			found = append(found, cppPath+":Handle"+method.Method()+" 体:"+name)
+			found = append(found, cppPath+":Handle"+method.Method()+" body:"+name)
 		}
 	}
 	if len(found) == 0 {
 		return nil
 	}
-	return fmt.Errorf("%d 个命名守护段被当成 FirstCode / Handle* 体取走(其前签名命中的 Handle* 没有自己的守护段、结束括号又不是顶格的 \"}\" / \"};\"，"+
-		"或文件缺 FirstCode)，重生成会把它复制到错误的位置，拒绝生成(宁可拒绝也不吞代码)：请给该 Handle* 补回守护段、把结束括号改成顶格的 \"}\"，"+
-		"或补回文件开头的 FirstCode，再生成：\n  %s", len(found), strings.Join(found, "\n  "))
+	return fmt.Errorf("%d named code sections were taken as FirstCode / a Handle* body (the Handle* whose signature matched before them has no code section of its own and its closing brace is not an unindented \"}\" / \"};\", "+
+		"or the file has no FirstCode); regenerating would copy them to the wrong place, refusing to generate (refuse rather than swallow code): give that Handle* its code section back and make its closing brace an unindented \"}\", "+
+		"or restore the FirstCode at the top of the file, then regenerate:\n  %s", len(found), strings.Join(found, "\n  "))
 }
 
 // leadingNamedSectionName:code(codeParser 取到的段,含首尾标记)以命名开始标记起头时返回段名,否则为空。
@@ -383,13 +383,13 @@ func refuseUnexpectedGrpcCodeSectionProblems(cppPath string, parsed CodeSections
 // 逐行列出「文件:方法:段名」;全部为空才由生成静默丢弃 —— 宁可拒绝生成,也不吞代码(commit 6c4021ae5 事故)。
 // 检测不依赖当前 proto 的方法列表,已从 proto 删掉的方法、折行的签名同样覆盖:
 //   - 旧模板(官方 grpc::Server + runInLoop/promise)的 grpc::Status 包装函数按签名形状识别(legacyGrpcWrapperPattern),
-//     其中的无名段记为「无名投递前段」;
+//     其中的无名段记为「unnamed pre-dispatch section」;
 //   - 旧命名段 grpc.<M>.in_loop / grpc.<M>.post_dispatch 不论位置、不论方法是否还在 proto 里,按名字识别;
 //   - 新生成只带走当前方法 Handle* 里的第一个段(codeParser 按 GenerateGrpcHandlerNameWrapper 取段,签名起始行必须逐字含该键):
-//     proto 已删除的方法、签名起始行里找不到查找键的 Handle*、以及 Handle* 里第一个段之后的无名段,记为「Handle<M> 体」;
-//   - 其余函数(构造函数、<M>()、RegisterMethods)里本来没有无名段的位置,出现即记为「无名段」;
+//     proto 已删除的方法、签名起始行里找不到查找键的 Handle*、以及 Handle* 里第一个段之后的无名段,记为「Handle<M> body」;
+//   - 其余函数(构造函数、<M>()、RegisterMethods)里本来没有无名段的位置,出现即记为「unnamed section」;
 //   - 函数外的无名段只有文件里的第一个段会被 codeParser 当作 FirstCode 带走;其后的(手工插在函数之间的段,
-//     或扫描器没认出所在函数、归到函数外的段)记为「(函数外):无名段」。
+//     或扫描器没认出所在函数、归到函数外的段)记为「(outside any function):unnamed section」。
 //
 // 报错开头的数目按段计;同一「文件:方法:段名」下有多个段时只列一行,行尾注明段数。
 // 其余命名段由 validateNamedGrpcCodeSections 按名字判定,不在此列。文件不存在视为没有旧段。
@@ -446,12 +446,12 @@ func checkLegacyGrpcSections(cppPath string, methods RPCMethods) error {
 	found := make([]string, 0, len(entries))
 	for _, entry := range entries {
 		if count := counts[entry]; count > 1 {
-			entry += fmt.Sprintf("(%d 段)", count)
+			entry += fmt.Sprintf("(%d sections)", count)
 		}
 		found = append(found, entry)
 	}
-	return fmt.Errorf("%d 个守护段非空但新骨架没有它们的位置，拒绝生成(宁可拒绝也不吞代码)：旧模板的投递前 / in_loop / post_dispatch 段请按 docs/design/grpc-muduo-transport.md §15.8.4 手工迁到 grpc.<M>.guard；"+
-		"proto 已删除方法的 Handle* 体与其余位置的无名段请先手工移走或删除，再生成：\n  %s",
+	return fmt.Errorf("%d code sections are not empty but the new skeleton has no place for them; refusing to generate (refuse rather than swallow code): migrate the pre-dispatch / in_loop / post_dispatch sections of the legacy template by hand to grpc.<M>.guard per docs/design/grpc-muduo-transport.md §15.8.4; "+
+		"move away or delete by hand the Handle* bodies of methods deleted from proto and the unnamed sections elsewhere, then regenerate:\n  %s",
 		lostSections, strings.Join(found, "\n  "))
 }
 

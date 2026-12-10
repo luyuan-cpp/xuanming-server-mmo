@@ -153,17 +153,17 @@ func (l *EnterSceneLogic) EnterScene(in *scene_manager.EnterSceneRequest) (respo
 	// 授权修订必须来自 login/原 scene 链，不能从新目录反查后替迟到请求补权。
 	// 在任何去重缓存、Redis 预占或落点变更前拒绝，旧请求不能借缓存绕过此闸。
 	if in == nil || in.OwnerRevision == 0 {
-		return nil, status.Error(codes.InvalidArgument, "原账号角色归属修订缺失")
+		return nil, status.Error(codes.InvalidArgument, "the owner_revision of the original account role is missing")
 	}
 	currentRole, roleErr := lookupCurrentRole(l.ctx, l.svcCtx, in.PlayerId)
 	if roleErr != nil {
 		return nil, roleErr
 	}
 	if currentRole.OwnerRevision != in.OwnerRevision {
-		return nil, status.Error(codes.FailedPrecondition, "原角色归属修订已失效")
+		return nil, status.Error(codes.FailedPrecondition, "the owner_revision of the original role is no longer current")
 	}
 	if err := observeCurrentRevision(l.svcCtx, in.PlayerId, in.OwnerRevision); err != nil {
-		return nil, status.Error(codes.Unavailable, "角色修订投影更新失败")
+		return nil, status.Error(codes.Unavailable, "updating the role revision projection failed")
 	}
 	// 回显 player_id:scene 节点的异步应答回调靠它把结果对回发起玩家(传送 / 疏散要据此
 	// 收尾)。放在 defer 里覆盖所有返回路径,包括去重缓存的重放。
@@ -289,25 +289,25 @@ func (l *EnterSceneLogic) EnterScene(in *scene_manager.EnterSceneRequest) (respo
 				if len(parts) == 2 && parts[0] != dedupeFingerprint {
 					metrics.ObserveEnterSceneStage(in.GateZoneId, metrics.EnterSceneStageDedup, time.Since(dedupStart))
 					return errResp(constants.ErrEnterSceneIdempotencyConflict,
-						"同一 request_id 已用于不同的 EnterScene 请求"), nil
+						"request_id already used by a different EnterScene request"), nil
 				}
 				metrics.ObserveEnterSceneStage(in.GateZoneId, metrics.EnterSceneStageDedup, time.Since(dedupStart))
 				return errResp(constants.ErrEnterSceneInProgress,
-					"相同 request_id 的 EnterScene 仍在执行，请稍后重试"), nil
+					"EnterScene with the same request_id is still running, retry later"), nil
 			}
 			if strings.HasPrefix(existing, enterSceneDedupeDonePrefix) {
 				parts := strings.SplitN(strings.TrimPrefix(existing, enterSceneDedupeDonePrefix), ":", 4)
 				if len(parts) == 4 && parts[0] == "v2" && (parts[1] != revisionText(in.OwnerRevision) || parts[2] != dedupeFingerprint) {
 					metrics.ObserveEnterSceneStage(in.GateZoneId, metrics.EnterSceneStageDedup, time.Since(dedupStart))
 					return errResp(constants.ErrEnterSceneIdempotencyConflict,
-						"同一 request_id 已用于不同的 EnterScene 请求"), nil
+						"request_id already used by a different EnterScene request"), nil
 				}
 				var decodeErr error
 				var payload []byte
 				if len(parts) == 4 && parts[0] == "v2" && parts[1] == revisionText(in.OwnerRevision) {
 					payload, decodeErr = base64.StdEncoding.DecodeString(parts[3])
 				} else {
-					decodeErr = fmt.Errorf("旧done缺少原修订绑定，不能直接重放")
+					decodeErr = fmt.Errorf("legacy done entry is not bound to the original revision and cannot be replayed directly")
 				}
 				cached := &scene_manager.EnterSceneResponse{}
 				if decodeErr == nil {
@@ -331,7 +331,7 @@ func (l *EnterSceneLogic) EnterScene(in *scene_manager.EnterSceneRequest) (respo
 		metrics.ObserveEnterSceneStage(in.GateZoneId, metrics.EnterSceneStageDedup, time.Since(dedupStart))
 		if !dedupeOwned {
 			return errResp(constants.ErrEnterSceneInProgress,
-				"相同 request_id 的 EnterScene 状态正在变化，请稍后重试"), nil
+				"EnterScene state for the same request_id is changing, retry later"), nil
 		}
 	}
 
@@ -348,14 +348,14 @@ func (l *EnterSceneLogic) EnterScene(in *scene_manager.EnterSceneRequest) (respo
 	}
 	currentLoc, currentLocRaw, currentLocTag, locErr := locationForRevision(l.svcCtx, in.PlayerId, in.OwnerRevision)
 	if locErr != nil {
-		return errResp(constants.ErrRedis, fmt.Sprintf("读取玩家当前位置失败，已拒绝进入场景: %v", locErr)), nil
+		return errResp(constants.ErrRedis, fmt.Sprintf("read player location failed, EnterScene rejected: %v", locErr)), nil
 	}
 	// 本次请求对归属 epoch 的**唯一一次**观察。换手门的标记比对、落点 Lua 的 CAS
 	// 期望值、同落点重连下发的值,全部用它 —— 决策与提交锚在同一个 epoch 上,
 	// 观察之后任何并发 EnterScene 的推进都会让本次落点 CAS 失败(见 placePlayerLocation)。
 	observedEpoch, epochErr := currentOwnerEpoch(l.svcCtx, in.PlayerId)
 	if epochErr != nil {
-		return errResp(constants.ErrRedis, fmt.Sprintf("读取玩家归属 epoch 失败，已拒绝进入场景: %v", epochErr)), nil
+		return errResp(constants.ErrRedis, fmt.Sprintf("read player owner epoch failed, EnterScene rejected: %v", epochErr)), nil
 	}
 	// 落点会话身份裁决(scene-enter-chain-residuals.md §5.2 ①)。用**观察到的原始** location —— 下面
 	// Gone / Dead 过滤只决定换手门放不放过,会把 currentLoc / currentLocRaw 清空,这里先留一份:
@@ -984,7 +984,7 @@ func (l *EnterSceneLogic) EnterScene(in *scene_manager.EnterSceneRequest) (respo
 			metrics.ObserveEnterSceneRejected(targetZoneId, rejectReasonHandoffWithdrawn)
 			l.Logger.Errorf("[Handoff] Source scene withdrew handoff marker during arrival; no route sent for this request: player=%d target_scene=%d target_node=%s",
 				in.PlayerId, sceneId, nodeId)
-			return errResp(constants.ErrHandoffPending, "源场景已撤回交接，请稍后重试；未修改玩家状态"), nil
+			return errResp(constants.ErrHandoffPending, "source scene withdrew the handoff marker, retry later; player state untouched"), nil
 		}
 		if errors.Is(updateErr, errOwnerEpochConflict) {
 			metrics.ObserveEnterSceneRejected(targetZoneId, "epoch_conflict")
@@ -1152,7 +1152,7 @@ func (l *EnterSceneLogic) requireHandoffCommitted(in *scene_manager.EnterSceneRe
 	verdict, err := checkHandoffCommitted(l.svcCtx, in.PlayerId, observedEpoch)
 	if err != nil {
 		l.Logger.Errorf("[Handoff] %s failed to read handoff state; rejecting fail-closed: player=%d err=%v", site, in.PlayerId, err)
-		return errResp(constants.ErrRedis, fmt.Sprintf("读取玩家交接状态失败，已拒绝: %v", err)), handoffVerdict{}
+		return errResp(constants.ErrRedis, fmt.Sprintf("read player handoff state failed, rejected: %v", err)), handoffVerdict{}
 	}
 	if verdict.committed {
 		return nil, verdict
@@ -1177,7 +1177,7 @@ func (l *EnterSceneLogic) requireHandoffCommitted(in *scene_manager.EnterSceneRe
 		site, in.PlayerId, verdict.epoch, verdict.marker, currentLoc.GetSceneId(), currentLoc.GetNodeId(),
 		currentZoneID, in.GateZoneId, targetZoneId)
 	return errResp(constants.ErrHandoffPending,
-		fmt.Sprintf("源场景尚未落盘(owner_epoch=%d 的交接标记未就绪)，请稍后重试；未修改玩家状态", verdict.epoch)), handoffVerdict{}
+		fmt.Sprintf("source scene has not persisted yet (handoff marker for owner_epoch=%d is not ready), retry later; player state untouched", verdict.epoch)), handoffVerdict{}
 }
 
 // rejectSupersededPlacement 组装落点会话身份裁决的拒绝应答(私有码 25,scene-enter-chain-residuals.md §5.2 ①)。
@@ -1200,7 +1200,7 @@ func (l *EnterSceneLogic) rejectSupersededPlacement(in *scene_manager.EnterScene
 	l.Logger.Infof("[PlacementIdentity] EnterScene rejected before any placement write: player=%d verdict=%s request_session=%d request_generation=%d location_session=%d location_generation=%d corr=%d",
 		in.PlayerId, verdict, in.SessionId, in.LoginGeneration, current.sessionID, current.loginGeneration, in.CorrelationId)
 	return errResp(constants.ErrPlacementSessionSuperseded,
-		fmt.Sprintf("落点会话已被更新的登录取代(%s)，未修改玩家状态；请勿以同一会话重试", verdict))
+		fmt.Sprintf("placement session superseded by a newer login (%s), player state untouched; do not retry with the same session", verdict))
 }
 
 // enterSceneDedupeCompleteKeys 是 luaCompleteEnterSceneDedupe 的 KEYS,全部在玩家自己的 slot 上(scene_keys_contract_test.go)。
@@ -1516,7 +1516,7 @@ func (l *EnterSceneLogic) handleCrossZoneRedirect(in *scene_manager.EnterSceneRe
 				metrics.ObserveEnterSceneRejected(targetZoneId, rejectReasonHandoffWithdrawn)
 				l.Logger.Errorf("[Handoff] Source scene withdrew handoff marker during cross-zone admission; no redirect sent for this request: player=%d target_zone=%d",
 					in.PlayerId, targetZoneId)
-				return errResp(constants.ErrHandoffPending, "源场景已撤回交接，请稍后重试；未修改玩家状态"), nil
+				return errResp(constants.ErrHandoffPending, "source scene withdrew the handoff marker, retry later; player state untouched"), nil
 			}
 			if errors.Is(placeErr, errOwnerEpochConflict) {
 				metrics.ObserveEnterSceneRejected(targetZoneId, "epoch_conflict")
@@ -1838,7 +1838,7 @@ func (l *EnterSceneLogic) reassignSceneOffDeadNode(sceneId, sceneConfId uint64, 
 	// 屏障没走完时**一个字节都不改**,返回可重试错误让上游带着同样的
 	// scene_conf_id 退避重试。见 docs/design/scene-owner-reentry-barrier.md §3.2。
 	if reentryBarrierBlocks(l.svcCtx, zoneId, deadNode, barrierSiteResolveScene) {
-		return 0, "", fmt.Errorf("scene %d 的属主节点 %s 刚判死,再入屏障未到: %w",
+		return 0, "", fmt.Errorf("scene %d owner node %s was just declared dead and its reentry barrier has not elapsed: %w",
 			sceneId, deadNode, ErrReentryBarrierPending)
 	}
 	// 「已摘出负载集」不是死亡的正面证据:负载集由领导者按自己的注册表镜像增删,镜像停住时一个失租后重新注册的活节点
@@ -1959,7 +1959,7 @@ func (l *EnterSceneLogic) adoptOwnerAfterLostReassign(sceneId, sceneConfId uint6
 	case owner == deadNode:
 		// 只取判定、不走 reentryBarrierBlocks:第二道屏障拦下时 reassignWorldChannelNode 已经记过日志与指标。
 		if allowed, _ := CanReclaimDeadNode(l.svcCtx, zoneId, deadNode); !allowed {
-			return 0, "", fmt.Errorf("scene %d 的属主节点 %s 刚判死,再入屏障未到: %w",
+			return 0, "", fmt.Errorf("scene %d owner node %s was just declared dead and its reentry barrier has not elapsed: %w",
 				sceneId, deadNode, ErrReentryBarrierPending)
 		}
 		return 0, "", fmt.Errorf("scene %d: reassign off dead node %s to %s did not apply (channel left service, stale placement generation, or script error); ownership unchanged",

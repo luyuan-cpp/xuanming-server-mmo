@@ -25,38 +25,38 @@ func NewCancelActivityBattleLogic(ctx context.Context, sc *svc.ServiceContext) *
 }
 func (l *CancelActivityBattleLogic) CancelActivityBattle(in *pb.CancelActivityBattleRequest) (*pb.CancelActivityBattleResponse, error) {
 	if details, client := ctxkeys.GetSessionDetails(l.ctx); client && details != nil {
-		return nil, status.Error(codes.PermissionDenied, "客户端不能取消内部活动开战原件")
+		return nil, status.Error(codes.PermissionDenied, "clients cannot cancel an internal activity battle launch original")
 	}
 	if l.svcCtx == nil || l.svcCtx.GuildCallAuth == nil || len(l.svcCtx.GuildCallSecret) < 32 {
-		return nil, status.Error(codes.Unavailable, "活动取消独立签名依赖未就绪")
+		return nil, status.Error(codes.Unavailable, "activity cancel dedicated signing dependency not ready")
 	}
 	method := pb.MatchInternal_CancelActivityBattle_FullMethodName
 	caller, err := l.svcCtx.GuildCallAuth.Verify(l.ctx, method, in)
 	if err != nil || caller != "guild" {
-		return nil, status.Error(codes.PermissionDenied, "活动取消调用证明无效")
+		return nil, status.Error(codes.PermissionDenied, "activity cancel caller proof invalid")
 	}
 	original := in.GetOriginal()
 	if validateStartActivityBattle(original) != "" || original.GetRequestId() == 0 || original.GetActivityContext().GetLaunchRequestId() != original.RequestId {
-		return nil, status.Error(codes.InvalidArgument, "活动取消缺完整原开战身份")
+		return nil, status.Error(codes.InvalidArgument, "activity cancel is missing the complete original launch identity")
 	}
 	payload, err := activityStartPayload(original)
 	if err != nil {
-		return nil, status.Error(codes.InvalidArgument, "原开战正文无效")
+		return nil, status.Error(codes.InvalidArgument, "original launch payload invalid")
 	}
 	digest, err := serviceauth.Digest(in)
 	if err != nil {
-		return nil, status.Error(codes.InvalidArgument, "原取消摘要无效")
+		return nil, status.Error(codes.InvalidArgument, "original cancel digest invalid")
 	}
 	out, err := l.svcCtx.Authority.CancelActivity(l.ctx, &pb.MatchDirectIntentRecord{Kind: 2, OwnerId: original.ActivityContext.GuildId, RequestLow: original.RequestId}, payload)
 	if err != nil {
 		if errors.Is(err, authority.ErrDirectConflict) {
-			return nil, status.Error(codes.FailedPrecondition, "原开战正文与持久意图冲突")
+			return nil, status.Error(codes.FailedPrecondition, "original launch payload conflicts with the persisted intent")
 		}
-		return nil, status.Error(codes.Unavailable, "原活动取消提交结果尚未确认")
+		return nil, status.Error(codes.Unavailable, "original activity cancel commit outcome not yet confirmed")
 	}
 	out.RequestDigest = digest
 	if err = serviceauth.Sign(method+"/reply", out, "match", l.svcCtx.GuildCallSecret, uint64(time.Now().UnixMilli())); err != nil {
-		return nil, status.Error(codes.Unavailable, "活动取消回执签名失败")
+		return nil, status.Error(codes.Unavailable, "failed to sign the activity cancel receipt")
 	}
 	return out, nil
 }

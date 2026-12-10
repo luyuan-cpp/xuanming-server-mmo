@@ -117,7 +117,7 @@ func newEnterWiringHarness(t *testing.T, players []*pbbase.AccountSimplePlayer, 
 	}
 	pool, err := ants.NewPool(1)
 	if err != nil {
-		t.Fatalf("preload pool: %v", err)
+		t.Fatalf("enter chain pool: %v", err)
 	}
 	t.Cleanup(pool.Release)
 
@@ -131,7 +131,7 @@ func newEnterWiringHarness(t *testing.T, players []*pbbase.AccountSimplePlayer, 
 		ControlRedis: rdb, PlayerRedis: rdb, LoginRedis: rdb, AccountDirectory: fixtureDirectory(t, rdb),
 		PlayerNames:         playernamereg.New(h.registry),
 		PlayerLocatorClient: h.locator,
-		PreloadPool:         pool,
+		EnterChainPool:      pool,
 	})
 	return h
 }

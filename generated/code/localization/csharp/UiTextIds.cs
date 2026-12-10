@@ -689,10 +689,10 @@ namespace MmorpgClient.Localization
         /// <summary>活动所需玩法或当前状态暂不满足参与条件</summary>
         public const uint SERVER_ACTIVITY_CONDITION_NOT_MET = 202144u;
 
-        /// <summary>完成主要战斗可获得精进材料自选份数（每周一补充150份，最多滚存4周/600份，仙途轻享卡生效中：胜局含1份可交易）。</summary>
+        /// <summary>完成主要战斗可获得精进材料自选份数（每周一补充150份，最多滚存4周/600份，全绑定自用，时间保值不淘汰）。</summary>
         public const uint SERVER_MATERIAL_REWARD_WEEKLY_LIGHT_CARD = 202145u;
 
-        /// <summary>完成主要战斗可获得精进材料自选份数（每周一补充150份，最多滚存4周/600份，全绑定；开通仙途轻享卡可解锁胜局可交易产出）。</summary>
+        /// <summary>完成主要战斗可获得精进材料自选份数（每周一补充150份，最多滚存4周/600份，全绑定自用，时间保值不淘汰）。</summary>
         public const uint SERVER_MATERIAL_REWARD_WEEKLY_BOUND = 202146u;
 
         /// <summary>完成主要战斗可获得首套材料自选份数（首套总池660份，无每日限制）。</summary>
@@ -914,10 +914,10 @@ namespace MmorpgClient.Localization
         /// <summary>开通后，断线时角色不会在 25 秒后下线：留在原地离线托管，组队时照常跟着队长走，直到重新登录或月卡到期。</summary>
         public const uint GAME_AFKPASS_0005 = 300005u;
 
-        /// <summary>轻享卡生效：离线托管 · 共享流派席位 {0}/7 · 集市挂单 {1} 位 · 离线摆摊 {2}h · 本周衣柜随心试穿余 {3}/{4} 次 · 阶段二胜局可交易已激活（零战力）</summary>
+        /// <summary>轻享卡生效：离线托管 · 共享流派席位 {0}/7 · 集市挂单 {1} 位 · 离线摆摊 {2}h · 本周衣柜随心试穿余 {3}/{4} 次（零打卡、零战力）</summary>
         public const uint GAME_AFKPASS_0006 = 300006u;
 
-        /// <summary>开通「仙途轻享卡」解锁：离线托管 · 共享流派席位 +2 · 集市挂单 10→20 位 · 摆摊 48h→96h · 每周 3 次衣柜随心试穿 · 阶段二胜局可交易（零每日打卡、零战力）</summary>
+        /// <summary>开通「仙途轻享卡」解锁：离线托管 · 共享流派席位 +2 · 集市挂单 10→20 位 · 摆摊 48h→96h · 每周 3 次衣柜随心试穿（零每日打卡、零战力）</summary>
         public const uint GAME_AFKPASS_0007 = 300007u;
 
         /// <summary>{0}×{1}(绑定)</summary>
@@ -1307,25 +1307,25 @@ namespace MmorpgClient.Localization
         /// <summary>真实充值灵石不足，无法补齐（绑定灵石不可抵扣系列补齐包）。</summary>
         public const uint GAME_APPEARANCE_0095 = 300135u;
 
-        /// <summary>仅可在天墉城或归元城安全区内施放全城同乐庆典。</summary>
+        /// <summary>仅可在归元城或青岚镇和平分线施放主城庆典道具。</summary>
         public const uint GAME_APPEARANCE_0096 = 300136u;
 
         /// <summary>当前分线同时进行的庆典已达 5 场上限，请稍后再放。</summary>
         public const uint GAME_APPEARANCE_0097 = 300137u;
 
-        /// <summary>背包缺少对应的全城同乐庆典道具，请先前往百宝阁选购。</summary>
+        /// <summary>背包缺少对应的主城庆典道具，可前往百宝阁获取。</summary>
         public const uint GAME_APPEARANCE_0098 = 300138u;
 
-        /// <summary>该全城庆典已结束或不存在。</summary>
+        /// <summary>该场主城庆典已结束或不存在。</summary>
         public const uint GAME_APPEARANCE_0099 = 300139u;
 
-        /// <summary>您已领取过该场庆典的绑银红包。</summary>
+        /// <summary>您已向本场庆典抱拳贺岁过，每场限贺岁一次。</summary>
         public const uint GAME_APPEARANCE_0100 = 300140u;
 
-        /// <summary>角色需达到 10 级方可领取全城同乐绑银红包。</summary>
+        /// <summary>当前暂不可参与本场庆典互动。</summary>
         public const uint GAME_APPEARANCE_0101 = 300141u;
 
-        /// <summary>本周领取全城同乐绑银已达 3000 上限。</summary>
+        /// <summary>当前已达互动上限，可继续观赏主城庆典特效。</summary>
         public const uint GAME_APPEARANCE_0102 = 300142u;
 
         /// <summary>需成为好友满 7 天且未互拉黑，方可互赠纯外观或游历手记。</summary>
@@ -1487,16 +1487,16 @@ namespace MmorpgClient.Localization
         /// <summary>正在施放全城同乐庆典…</summary>
         public const uint GAME_APPEARANCE_0155 = 300195u;
 
-        /// <summary>全城同乐庆典已绽放！城中道友均可沾喜领绑银。</summary>
+        /// <summary>主城庆典已绽放！永久福气 +{0}，全城道友均可围观贺岁。</summary>
         public const uint GAME_APPEARANCE_0156 = 300196u;
 
         /// <summary>该庆典已结束。</summary>
         public const uint GAME_APPEARANCE_0157 = 300197u;
 
-        /// <summary>正在领取全城同乐绑银…</summary>
+        /// <summary>正在抱拳贺岁沾喜气…</summary>
         public const uint GAME_APPEARANCE_0158 = 300198u;
 
-        /// <summary>已领取 {0} 绑定银两（本周 {1}/{2}）。</summary>
+        /// <summary>抱拳贺岁成功！获得「{0}」纯外观装扮（本场已获 {1} 次贺岁）。</summary>
         public const uint GAME_APPEARANCE_0159 = 300199u;
 
         /// <summary>当前服务器暂未开放好友外观赠礼。</summary>
@@ -1511,7 +1511,7 @@ namespace MmorpgClient.Localization
         /// <summary>道友 {0}</summary>
         public const uint GAME_APPEARANCE_0163 = 300203u;
 
-        /// <summary>{0} 正在主城施放全城同乐庆典，可沾喜领绑银！</summary>
+        /// <summary>{0} 正在主城施放「{1}」：{2}</summary>
         public const uint GAME_APPEARANCE_0164 = 300204u;
 
         /// <summary>{0}折</summary>
@@ -1711,6 +1711,57 @@ namespace MmorpgClient.Localization
 
         /// <summary>启用排面</summary>
         public const uint GAME_APPEARANCE_0230 = 300270u;
+
+        /// <summary>迎春小爆竹</summary>
+        public const uint GAME_CELEBRATION_0001 = 303890u;
+
+        /// <summary>祥狮献瑞</summary>
+        public const uint GAME_CELEBRATION_0002 = 303891u;
+
+        /// <summary>满城烟火 · 天官赐福</summary>
+        public const uint GAME_CELEBRATION_0003 = 303892u;
+
+        /// <summary>头顶小福字</summary>
+        public const uint GAME_CELEBRATION_0004 = 303893u;
+
+        /// <summary>随身小红灯笼</summary>
+        public const uint GAME_CELEBRATION_0005 = 303894u;
+
+        /// <summary>小醒狮头饰</summary>
+        public const uint GAME_CELEBRATION_0006 = 303895u;
+
+        /// <summary>金红福星光环</summary>
+        public const uint GAME_CELEBRATION_0007 = 303896u;
+
+        /// <summary>恭贺新春，万事胜意！</summary>
+        public const uint GAME_CELEBRATION_0008 = 303897u;
+
+        /// <summary>金狮献瑞，招财进宝！</summary>
+        public const uint GAME_CELEBRATION_0009 = 303898u;
+
+        /// <summary>万家灯火，天官赐福！</summary>
+        public const uint GAME_CELEBRATION_0010 = 303899u;
+
+        /// <summary>归元灯明，道途顺遂！</summary>
+        public const uint GAME_CELEBRATION_0011 = 303900u;
+
+        /// <summary>今朝同欢，捷报频传！</summary>
+        public const uint GAME_CELEBRATION_0012 = 303901u;
+
+        /// <summary>以茶会友，岁岁常安！</summary>
+        public const uint GAME_CELEBRATION_0013 = 303902u;
+
+        /// <summary>帮会同心，旗开得胜！</summary>
+        public const uint GAME_CELEBRATION_0014 = 303903u;
+
+        /// <summary>福星高照，喜乐长安！</summary>
+        public const uint GAME_CELEBRATION_0015 = 303904u;
+
+        /// <summary>{0} 向你的主城庆典抱拳致谢！（累计获赞 {1}）</summary>
+        public const uint GAME_CELEBRATION_0016 = 303905u;
+
+        /// <summary>永久福气达标！已自动解锁纯外观并存入衣柜「排面装饰」。</summary>
+        public const uint GAME_CELEBRATION_0017 = 303906u;
 
 
         // ── Game_Attribute ──
@@ -3002,7 +3053,7 @@ namespace MmorpgClient.Localization
         /// <summary>南门通衢</summary>
         public const uint GAME_CITYNPC_0130 = 303538u;
 
-        /// <summary>归元城通八景岛、月汐湾与碧渊水宫，灵潮每时辰轮换不催人。你若正好要出海寻宠打本，顺路替街坊捎个信物也挺有意思。</summary>
+        /// <summary>归元城通八景岛、月汐湾与青岚镇，灵潮每时辰轮换不催人。你若正好要出海寻宠打本，顺路替街坊捎个信物也挺有意思。</summary>
         public const uint GAME_CITYNPC_0131 = 303539u;
 
         /// <summary>三图灵潮轮转直传，不限时顺路捎物随时可接！</summary>
@@ -3017,13 +3068,13 @@ namespace MmorpgClient.Localization
         /// <summary>阿禾，真打算补好瓦就提着包出门当一回客人？渡口随时给你留头舱。</summary>
         public const uint GAME_CITYNPC_0135 = 303543u;
 
-        /// <summary>霜姑娘要往碧渊水宫走一遭吗？水宫石阶湿滑，倒正合你的步法。</summary>
+        /// <summary>霜姑娘要往青岚镇走一遭吗？青岚溪桥石阶湿滑，倒正合你的步法。</summary>
         public const uint GAME_CITYNPC_0136 = 303544u;
 
         /// <summary>小炽上船可收好火符，船板刚刷的桐油，最怕火星子！</summary>
         public const uint GAME_CITYNPC_0137 = 303545u;
 
-        /// <summary>苏大夫寄往碧渊水宫茶亭的安神莲心包我已经装盒，顺路哪位道友都能捎去。</summary>
+        /// <summary>苏大夫寄往青岚镇茶亭的安神莲心包我已经装盒，顺路哪位道友都能捎去。</summary>
         public const uint GAME_CITYNPC_0138 = 303546u;
 
         /// <summary>林姑娘乘舟听潮最惬意，八景岛风清，正宜抚琴。</summary>
@@ -3227,13 +3278,13 @@ namespace MmorpgClient.Localization
         /// <summary>新麻缆系上了旧渡船，船家夫妇连声道谢，还往你袖里塞了一枚海风贝壳。</summary>
         public const uint GAME_CITYNPC_0205 = 303613u;
 
-        /// <summary>碧渊水宫 · 安神莲心</summary>
+        /// <summary>青岚镇 · 安神莲心</summary>
         public const uint GAME_CITYNPC_0206 = 303614u;
 
-        /// <summary>替苏青莲捎一包双结安神莲心去碧渊水宫茶亭，不限时，顺路游历即可送达。</summary>
+        /// <summary>替苏青莲捎一包双结安神莲心去青岚镇茶亭，不限时，顺路游历即可送达。</summary>
         public const uint GAME_CITYNPC_0207 = 303615u;
 
-        /// <summary>莲心清香漫过水宫茶亭，恰逢钟鼓微鸣，远近道友皆感神清气爽。</summary>
+        /// <summary>莲心清香漫过青岚镇茶亭，恰逢钟鼓微鸣，远近道友皆感神清气爽。</summary>
         public const uint GAME_CITYNPC_0208 = 303616u;
 
         /// <summary>留灯院旧友</summary>
@@ -3629,10 +3680,10 @@ namespace MmorpgClient.Localization
         /// <summary>风眼蓄风点名时使用一键化劲防御或套盾，可点亮「御风」战法印</summary>
         public const uint GAME_CORELOOP_0084 = 300658u;
 
-        /// <summary>碧渊水宫 · 阳钟期（物理直伤 +20%，阴鼓期换法术点亮「和鸣」）</summary>
+        /// <summary>青岚镇 · 阳钟期（物理直伤 +20%，阴鼓期换法术点亮「和鸣」）</summary>
         public const uint GAME_CORELOOP_0085 = 300659u;
 
-        /// <summary>碧渊水宫 · 阴鼓期（法术直伤 +20%，阳钟期换物理点亮「和鸣」）</summary>
+        /// <summary>青岚镇 · 阴鼓期（法术直伤 +20%，阳钟期换物理点亮「和鸣」）</summary>
         public const uint GAME_CORELOOP_0086 = 300660u;
 
         /// <summary>当前阳钟（物理直伤 +20% · 每 2 回合切换阴鼓）</summary>
@@ -3839,7 +3890,7 @@ namespace MmorpgClient.Localization
         /// <summary>卷四明雷 · 八景岛</summary>
         public const uint GAME_CORELOOP_0154 = 300728u;
 
-        /// <summary>卷四明雷 · 碧渊水宫</summary>
+        /// <summary>卷四明雷 · 青岚镇</summary>
         public const uint GAME_CORELOOP_0155 = 300729u;
 
         /// <summary>卷四明雷 · 月汐湾</summary>
@@ -3854,7 +3905,7 @@ namespace MmorpgClient.Localization
         /// <summary>阳钟物理与阴鼓法术双系应律破阵</summary>
         public const uint GAME_CORELOOP_0159 = 300733u;
 
-        /// <summary>历时 {0} 回合攻克碧渊水宫明雷</summary>
+        /// <summary>历时 {0} 回合攻克青岚镇明雷</summary>
         public const uint GAME_CORELOOP_0160 = 300734u;
 
         /// <summary>精准把握退潮窗口完成终结收官</summary>
@@ -4118,7 +4169,7 @@ namespace MmorpgClient.Localization
         /// <summary>{0}/{1}（待领 {2}）</summary>
         public const uint GAME_CORELOOP_0247 = 300821u;
 
-        /// <summary>永久首套材料 · 账号可交易</summary>
+        /// <summary>永久首套材料 · 全绑定自用</summary>
         public const uint GAME_CORELOOP_0248 = 300822u;
 
         /// <summary>{0} · {1} 分</summary>
@@ -4166,10 +4217,10 @@ namespace MmorpgClient.Localization
         /// <summary>已生效</summary>
         public const uint GAME_CORELOOP_0263 = 300837u;
 
-        /// <summary>万象阁 · 材料次要来源</summary>
+        /// <summary>万象阁 · 银两自由集市</summary>
         public const uint GAME_CORELOOP_0264 = 300838u;
 
-        /// <summary>玩家间自由交易可交易打造材料与百炼石，不扣减永久 660 免费奖励</summary>
+        /// <summary>玩家间自由交易野生灵宠、宗师原子代工与常规技能书，首套与精进材料全绑定自用</summary>
         public const uint GAME_CORELOOP_0265 = 300839u;
 
         /// <summary>玩家流通</summary>
@@ -4552,6 +4603,36 @@ namespace MmorpgClient.Localization
 
         /// <summary> · 公平3×3</summary>
         public const uint GAME_CORELOOP_0392 = 300966u;
+
+        /// <summary>重劈</summary>
+        public const uint GAME_CORELOOP_0393 = 303931u;
+
+        /// <summary>回春</summary>
+        public const uint GAME_CORELOOP_0394 = 303932u;
+
+        /// <summary>物防</summary>
+        public const uint GAME_CORELOOP_0395 = 303933u;
+
+        /// <summary>法防</summary>
+        public const uint GAME_CORELOOP_0396 = 303934u;
+
+        /// <summary>蓄盾</summary>
+        public const uint GAME_CORELOOP_0397 = 303935u;
+
+        /// <summary>封灵</summary>
+        public const uint GAME_CORELOOP_0398 = 303936u;
+
+        /// <summary>法击</summary>
+        public const uint GAME_CORELOOP_0399 = 303937u;
+
+        /// <summary>群毒</summary>
+        public const uint GAME_CORELOOP_0400 = 303938u;
+
+        /// <summary>重击</summary>
+        public const uint GAME_CORELOOP_0401 = 303939u;
+
+        /// <summary>强袭</summary>
+        public const uint GAME_CORELOOP_0402 = 303940u;
 
 
         // ── Game_FestivalBeast ──
@@ -6029,7 +6110,7 @@ namespace MmorpgClient.Localization
         /// <summary>八景岛 · 灵脉</summary>
         public const uint GAME_GUILD_0246 = 301451u;
 
-        /// <summary>碧渊水宫 · 灵脉</summary>
+        /// <summary>青岚镇 · 灵脉</summary>
         public const uint GAME_GUILD_0247 = 301452u;
 
         /// <summary>月汐湾 · 灵脉</summary>
@@ -6047,7 +6128,7 @@ namespace MmorpgClient.Localization
         /// <summary>月汐湾</summary>
         public const uint GAME_GUILD_0252 = 301457u;
 
-        /// <summary>碧渊水宫</summary>
+        /// <summary>青岚镇</summary>
         public const uint GAME_GUILD_0253 = 301458u;
 
         /// <summary>行踪不明</summary>
@@ -7165,6 +7246,78 @@ namespace MmorpgClient.Localization
 
         /// <summary>读取应用商店商品失败，请稍后再试。</summary>
         public const uint GAME_JUBAOZHAI_0224 = 301827u;
+
+        /// <summary>公示中</summary>
+        public const uint GAME_JUBAOZHAI_0225 = 303907u;
+
+        /// <summary>在售</summary>
+        public const uint GAME_JUBAOZHAI_0226 = 303908u;
+
+        /// <summary>已到期</summary>
+        public const uint GAME_JUBAOZHAI_0227 = 303909u;
+
+        /// <summary>交易中</summary>
+        public const uint GAME_JUBAOZHAI_0228 = 303910u;
+
+        /// <summary>已售出</summary>
+        public const uint GAME_JUBAOZHAI_0229 = 303911u;
+
+        /// <summary>退回中</summary>
+        public const uint GAME_JUBAOZHAI_0230 = 303912u;
+
+        /// <summary>已退回</summary>
+        public const uint GAME_JUBAOZHAI_0231 = 303913u;
+
+        /// <summary>人工处理中</summary>
+        public const uint GAME_JUBAOZHAI_0232 = 303914u;
+
+        /// <summary>人工处理已结案</summary>
+        public const uint GAME_JUBAOZHAI_0233 = 303915u;
+
+        /// <summary>撤回中</summary>
+        public const uint GAME_JUBAOZHAI_0234 = 303916u;
+
+        /// <summary>上架中</summary>
+        public const uint GAME_JUBAOZHAI_0235 = 303917u;
+
+        /// <summary>已上架</summary>
+        public const uint GAME_JUBAOZHAI_0236 = 303918u;
+
+        /// <summary>交付中</summary>
+        public const uint GAME_JUBAOZHAI_0237 = 303919u;
+
+        /// <summary>退款中</summary>
+        public const uint GAME_JUBAOZHAI_0238 = 303920u;
+
+        /// <summary>处理中</summary>
+        public const uint GAME_JUBAOZHAI_0239 = 303921u;
+
+        /// <summary>待出款</summary>
+        public const uint GAME_JUBAOZHAI_0240 = 303922u;
+
+        /// <summary>已到账</summary>
+        public const uint GAME_JUBAOZHAI_0241 = 303923u;
+
+        /// <summary>出款失败</summary>
+        public const uint GAME_JUBAOZHAI_0242 = 303924u;
+
+        /// <summary>托管中</summary>
+        public const uint GAME_JUBAOZHAI_0243 = 303925u;
+
+        /// <summary>挂单中</summary>
+        public const uint GAME_JUBAOZHAI_0244 = 303926u;
+
+        /// <summary>竞拍中</summary>
+        public const uint GAME_JUBAOZHAI_0245 = 303927u;
+
+        /// <summary>结算中</summary>
+        public const uint GAME_JUBAOZHAI_0246 = 303928u;
+
+        /// <summary>已结束</summary>
+        public const uint GAME_JUBAOZHAI_0247 = 303929u;
+
+        /// <summary>已成交</summary>
+        public const uint GAME_JUBAOZHAI_0248 = 303930u;
 
 
         // ── Game_Mail ──
@@ -10148,7 +10301,7 @@ namespace MmorpgClient.Localization
         /// <summary>排面装饰券</summary>
         public const uint GAME_SPIRITSHOP_0045 = 302741u;
 
-        /// <summary>天墉灵灯</summary>
+        /// <summary>归元灵灯</summary>
         public const uint GAME_SPIRITSHOP_0046 = 302742u;
 
         /// <summary>庆功烟花</summary>
@@ -12284,7 +12437,7 @@ namespace MmorpgClient.Localization
         /// <summary>需前往八景岛挑战明雷首领（1–5人）</summary>
         public const uint GAME_TRIALJOURNAL_0065 = 303324u;
 
-        /// <summary>需前往碧渊水宫挑战明雷首领（1–5人）</summary>
+        /// <summary>需前往青岚镇挑战明雷首领（1–5人）</summary>
         public const uint GAME_TRIALJOURNAL_0066 = 303325u;
 
         /// <summary>需前往月汐湾挑战明雷首领（1–5人）</summary>
@@ -12629,7 +12782,7 @@ namespace MmorpgClient.Localization
         /// <summary>苍嶂麟（珍稀）、绛铃、桂灯童</summary>
         public const uint GAME_WORLDTRAVEL_0055 = 303878u;
 
-        /// <summary>碧渊水宫 · 灵宠栖息地</summary>
+        /// <summary>青岚镇 · 灵宠栖息地</summary>
         public const uint GAME_WORLDTRAVEL_0056 = 303879u;
 
         /// <summary>玄水水灵</summary>
@@ -14705,6 +14858,30 @@ namespace MmorpgClient.Localization
         /// <summary>亡</summary>
         public const uint UI_BATTLE_0514 = 405131u;
 
+        /// <summary>被沉默不可施放</summary>
+        public const uint UI_BATTLE_0515 = 405349u;
+
+        /// <summary>气血不足</summary>
+        public const uint UI_BATTLE_0516 = 405350u;
+
+        /// <summary>本场次数已用完</summary>
+        public const uint UI_BATTLE_0517 = 405351u;
+
+        /// <summary>蓄力中</summary>
+        public const uint UI_BATTLE_0518 = 405352u;
+
+        /// <summary>切磋禁控</summary>
+        public const uint UI_BATTLE_0519 = 405353u;
+
+        /// <summary>无可选目标</summary>
+        public const uint UI_BATTLE_0520 = 405354u;
+
+        /// <summary>当前不可施放</summary>
+        public const uint UI_BATTLE_0521 = 405355u;
+
+        /// <summary>护卫</summary>
+        public const uint UI_BATTLE_0522 = 405356u;
+
 
         // ── Ui_CoreLoop ──
 
@@ -14738,7 +14915,7 @@ namespace MmorpgClient.Localization
         /// <summary>八景岛 · 明雷</summary>
         public const uint UI_CORELOOP_0010 = 400625u;
 
-        /// <summary>碧渊水宫 · 明雷</summary>
+        /// <summary>青岚镇 · 明雷</summary>
         public const uint UI_CORELOOP_0011 = 400626u;
 
         /// <summary>月汐湾 · 明雷</summary>
@@ -14909,7 +15086,7 @@ namespace MmorpgClient.Localization
         /// <summary>省心便利</summary>
         public const uint UI_CORELOOP_0067 = 400682u;
 
-        /// <summary>离线托管便利与装备/战法/加点 7 套三合一共享流派席位（2 套永久免费 + 85 级赠 1 套 + 轻享卡 +2 套 + 按套租用，到期只锁不删、零战力加成）。</summary>
+        /// <summary>离线托管便利与装备/战法/加点 7 套三合一共享流派席位（2 套永久免费 + 85 级赠 1 套 + 轻享卡 +2 套 + 60 真实灵石单套永久买断，永不过期、零战力加成）。</summary>
         public const uint UI_CORELOOP_0068 = 400683u;
 
         /// <summary>材料市集</summary>
@@ -14993,10 +15170,10 @@ namespace MmorpgClient.Localization
         /// <summary>绑定</summary>
         public const uint UI_CORELOOP_0095 = 400710u;
 
-        /// <summary>托管生效 · 共享流派 {0}/7 套 · 阶段二{1}</summary>
+        /// <summary>托管生效 · 共享流派 {0}/7 套（零战力纯便利）</summary>
         public const uint UI_CORELOOP_0096 = 400711u;
 
-        /// <summary>离线托管 + 流派 +2 套（{0}/7 套）+ 阶段二可交易</summary>
+        /// <summary>离线托管 + 共享流派 +2 套（{0}/7 套 · 纯便利零数值）</summary>
         public const uint UI_CORELOOP_0097 = 400712u;
 
         /// <summary>轻享卡状态同步中 · 共享 7 套流派</summary>
@@ -15020,7 +15197,7 @@ namespace MmorpgClient.Localization
         /// <summary>精进滚存池 {0}/{1}</summary>
         public const uint UI_CORELOOP_0104 = 400719u;
 
-        /// <summary>永久首套 {0}/{1} · 账号可交易 {2}/{3}</summary>
+        /// <summary>永久首套 {0}/{1} · 全绑定自用（时间保值）</summary>
         public const uint UI_CORELOOP_0105 = 400720u;
 
         /// <summary>自选领取 </summary>
@@ -16037,28 +16214,28 @@ namespace MmorpgClient.Localization
         /// <summary>系列印章</summary>
         public const uint UI_GAMEPLAY_0047 = 401056u;
 
-        /// <summary>全城同乐</summary>
+        /// <summary>主城庆典</summary>
         public const uint UI_GAMEPLAY_0048 = 401057u;
 
-        /// <summary>点击领取绑定银两红包（本周上限 3000）</summary>
+        /// <summary>纯视觉年味演出 · 0 概率 0 经济掉落 · 点击抱拳贺岁</summary>
         public const uint UI_GAMEPLAY_0049 = 401058u;
 
-        /// <summary>领同乐绑银</summary>
+        /// <summary>抱拳贺岁</summary>
         public const uint UI_GAMEPLAY_0050 = 401059u;
 
         /// <summary>赠礼</summary>
         public const uint UI_GAMEPLAY_0051 = 401060u;
 
-        /// <summary>主城全城同乐：</summary>
+        /// <summary>主城庆典：</summary>
         public const uint UI_GAMEPLAY_0052 = 401061u;
 
-        /// <summary>放天墉灵灯</summary>
+        /// <summary>放迎春爆竹</summary>
         public const uint UI_GAMEPLAY_0053 = 401062u;
 
-        /// <summary>燃庆功烟花</summary>
+        /// <summary>放祥狮献瑞</summary>
         public const uint UI_GAMEPLAY_0054 = 401063u;
 
-        /// <summary>摆仙茶同乐席</summary>
+        /// <summary>放满城烟火</summary>
         public const uint UI_GAMEPLAY_0055 = 401064u;
 
         /// <summary>赠好友</summary>
@@ -16076,16 +16253,16 @@ namespace MmorpgClient.Localization
         /// <summary>确认赠礼</summary>
         public const uint UI_GAMEPLAY_0060 = 401069u;
 
-        /// <summary>{0} 在城中施放「{1}」</summary>
+        /// <summary>{0} 施放「{1}」· {2}</summary>
         public const uint UI_GAMEPLAY_0061 = 401070u;
 
-        /// <summary>已领取本场绑定银两（本周 {0}/{1}）</summary>
+        /// <summary>已抱拳贺岁 · 本场共获 {0} 次贺岁（纯视觉 0 经济）</summary>
         public const uint UI_GAMEPLAY_0062 = 401071u;
 
-        /// <summary>单场可领 {0} 绑定银两（本周 {1}/{2}）</summary>
+        /// <summary>点击领纯外观装扮 · 本场已获 {0} 次贺岁（剩余 {1} 秒）</summary>
         public const uint UI_GAMEPLAY_0063 = 401072u;
 
-        /// <summary>本场已领</summary>
+        /// <summary>已贺岁</summary>
         public const uint UI_GAMEPLAY_0064 = 401073u;
 
         /// <summary>赠予好友 · {0}</summary>
@@ -17003,7 +17180,7 @@ namespace MmorpgClient.Localization
         /// <summary>卡</summary>
         public const uint UI_GAMEPLAY_0369 = 401378u;
 
-        /// <summary>租</summary>
+        /// <summary>永</summary>
         public const uint UI_GAMEPLAY_0370 = 401379u;
 
         /// <summary>·锁</summary>
@@ -17072,7 +17249,7 @@ namespace MmorpgClient.Localization
         /// <summary>达 85 级自动永久免费 +1 套、</summary>
         public const uint UI_GAMEPLAY_0392 = 401401u;
 
-        /// <summary>【{0}】未解锁或已到期锁定（已存配置永久保留）：{1}开仙途轻享卡 +2 套，或前往「装备 → 流派方案」按套租用（{2} 灵石/套/{3}天，装备+战法+加点三合一共享）</summary>
+        /// <summary>【{0}】未解锁或已锁定（已存配置永久保留）：{1}开仙途轻享卡 +2 套，或前往「装备 → 流派方案」永久买断（{2} 真实灵石/套永久买断，装备+战法+加点三合一共享）</summary>
         public const uint UI_GAMEPLAY_0393 = 401402u;
 
         /// <summary>{0}·缺{1}</summary>
@@ -17852,7 +18029,7 @@ namespace MmorpgClient.Localization
         /// <summary>已锁定 · 只读</summary>
         public const uint UI_GAMEPLAY_0652 = 401661u;
 
-        /// <summary>流派席位租用管理（装备+战法+加点三合一 · 7套封顶）</summary>
+        /// <summary>流派席位永久买断（装备+战法+加点三合一 · 7套封顶）</summary>
         public const uint UI_GAMEPLAY_0653 = 401662u;
 
         /// <summary>永久免费 {0} 套（基础2+满级85赠1）</summary>
@@ -17861,19 +18038,19 @@ namespace MmorpgClient.Localization
         /// <summary>永久免费 {0} 套（达85级再免费+1套）</summary>
         public const uint UI_GAMEPLAY_0655 = 401664u;
 
-        /// <summary>{0}  ·  轻享卡 +{1} 套  ·  已租 {2} 套  ·  共解锁 {3}/7 套</summary>
+        /// <summary>{0}  ·  轻享卡 +{1} 套  ·  已永久买断 {2} 套  ·  共解锁 {3}/7 套</summary>
         public const uint UI_GAMEPLAY_0656 = 401665u;
 
-        /// <summary>当前额外席位租期：{0}   |   当前真实灵石余额：{1}   |   三合一共享不重复收费</summary>
+        /// <summary>额外席位状态：{0}   |   当前真实灵石余额：{1}   |   三合一共享永久有效</summary>
         public const uint UI_GAMEPLAY_0657 = 401666u;
 
-        /// <summary>1. 选择额外租用席位数（单价 {0} 真实灵石/套/{1}天，租期内可补差价扩容）</summary>
+        /// <summary>选择永久买断席位总数（单套 {0} 真实灵石永久买断 · 永不过期 · 仅补新增套数差额）</summary>
         public const uint UI_GAMEPLAY_0658 = 401667u;
 
         /// <summary>已达7套上限</summary>
         public const uint UI_GAMEPLAY_0659 = 401668u;
 
-        /// <summary>租期不可减</summary>
+        /// <summary>已永久拥有</summary>
         public const uint UI_GAMEPLAY_0660 = 401669u;
 
         /// <summary>共 {0} 套</summary>
@@ -17891,16 +18068,16 @@ namespace MmorpgClient.Localization
         /// <summary>+{0} 天</summary>
         public const uint UI_GAMEPLAY_0665 = 401674u;
 
-        /// <summary>本次应付：{0} 真实灵石（补差价 {1} + 续期 {2}，仅扣非绑真实灵石）</summary>
+        /// <summary>本次应付：{0} 真实灵石（单套永久买断，仅扣非绑真实灵石，永不二次续费）</summary>
         public const uint UI_GAMEPLAY_0666 = 401675u;
 
-        /// <summary>生效后总计解锁 {0}/7 套（装备+战法+加点同步生效）   |   新租期：{1}</summary>
+        /// <summary>生效后总计解锁 {0}/7 套（装备+战法+加点同步生效）   |   有效期：{1}</summary>
         public const uint UI_GAMEPLAY_0667 = 401676u;
 
         /// <summary>请选择有效的席位与时长组合。</summary>
         public const uint UI_GAMEPLAY_0668 = 401677u;
 
-        /// <summary>零战力保障：仅提供更多流派席位，无任何属性/伤害加成；到期只锁不删，已保存配装与防误卖保护永久保留，续期后立即恢复。</summary>
+        /// <summary>时间保值保障：仅提供更多流派席位，零战力加成；永久买断席位永不过期永不锁槽，轻享卡到期仅收回附赠 +2 席，已保存配装与防误卖保护永久保留。</summary>
         public const uint UI_GAMEPLAY_0669 = 401678u;
 
         /// <summary>真实灵石不足（需 {0}，当前 {1}）</summary>
@@ -17969,7 +18146,7 @@ namespace MmorpgClient.Localization
         /// <summary>本次可分配 {0} 份 · 待领取共 {1} 份</summary>
         public const uint UI_GAMEPLAY_0691 = 401700u;
 
-        /// <summary>本批可交易 {0} 份、绑定 {1} 份（可交易优先给打造材料）</summary>
+        /// <summary>本批共 {1} 份全绑定自用（时间保值 · 永不淘汰）</summary>
         public const uint UI_GAMEPLAY_0692 = 401701u;
 
         /// <summary>周一 05:00 +150 · 最多存4周</summary>
@@ -17978,13 +18155,13 @@ namespace MmorpgClient.Localization
         /// <summary>周一 +150(存4周) · </summary>
         public const uint UI_GAMEPLAY_0694 = 401703u;
 
-        /// <summary>精进材料滚存池 {0}/{1} 份 · 仙途轻享卡可解锁胜局可交易产出 </summary>
+        /// <summary>精进材料滚存池 {0}/{1} 份 · 每周滚存最多4周/600份全绑定自用 </summary>
         public const uint UI_GAMEPLAY_0695 = 401704u;
 
         /// <summary>无每日打卡 · 随时可续</summary>
         public const uint UI_GAMEPLAY_0696 = 401705u;
 
-        /// <summary>首套永久总池 {0}/{1} · 账号共享可交易 {2}/{3} </summary>
+        /// <summary>首套永久总池 {0}/{1} 份 · 全绑定自用 · 隔月回来照样续打 </summary>
         public const uint UI_GAMEPLAY_0697 = 401706u;
 
         /// <summary>已提交材料分配，正在确认结果</summary>
@@ -17996,7 +18173,7 @@ namespace MmorpgClient.Localization
         /// <summary>领取结果确认前，分配已锁定；重新打开仍会恢复原领取。</summary>
         public const uint UI_GAMEPLAY_0700 = 401709u;
 
-        /// <summary>按需要分配打造材料与强化石（绑定与可交易分堆存放，消耗优先扣绑定）。</summary>
+        /// <summary>按需要分配打造材料、百炼石与天工淬灵符（全绑定自用，时间保值永不过期）。</summary>
         public const uint UI_GAMEPLAY_0701 = 401710u;
 
         /// <summary>未领取份额保留，可分批自选。</summary>
@@ -19592,6 +19769,42 @@ namespace MmorpgClient.Localization
         /// <summary>临时格已满。新的战斗掉落若人物背包也放不下，将改由邮件发放；邮件暂时无法发出时，那一局的结算会延后，取回物品腾出空间后自动补发。</summary>
         public const uint UI_GAMEPLAY_1232 = 405271u;
 
+        /// <summary>庆典</summary>
+        public const uint UI_CELEBRATION_0001 = 405337u;
+
+        /// <summary>主城烟花与醒狮庆典</summary>
+        public const uint UI_CELEBRATION_0002 = 405338u;
+
+        /// <summary>永久福气：{0}   |   累计获赞：{1}   |   0 概率 · 0 经济蹭包</summary>
+        public const uint UI_CELEBRATION_0003 = 405339u;
+
+        /// <summary>静默观礼（屏蔽特效音效）</summary>
+        public const uint UI_CELEBRATION_0004 = 405340u;
+
+        /// <summary>静默中</summary>
+        public const uint UI_CELEBRATION_0005 = 405341u;
+
+        /// <summary>吉利话：{0}</summary>
+        public const uint UI_CELEBRATION_0006 = 405342u;
+
+        /// <summary>背包余量：{0}  |  持续 {1} 秒  |  永久福气 +{2}</summary>
+        public const uint UI_CELEBRATION_0007 = 405343u;
+
+        /// <summary>立即施放</summary>
+        public const uint UI_CELEBRATION_0008 = 405344u;
+
+        /// <summary>去百宝阁</summary>
+        public const uint UI_CELEBRATION_0009 = 405345u;
+
+        /// <summary>摸狮头贺岁</summary>
+        public const uint UI_CELEBRATION_0010 = 405346u;
+
+        /// <summary>福气里程碑（永久不清零）：10 迎春气泡 · 100 祥狮战报帖 · 300 万家灯火阵纹</summary>
+        public const uint UI_CELEBRATION_0011 = 405347u;
+
+        /// <summary>点击摸狮头</summary>
+        public const uint UI_CELEBRATION_0012 = 405348u;
+
 
         // ── Ui_Guild ──
 
@@ -19799,7 +20012,7 @@ namespace MmorpgClient.Localization
         /// <summary>暂无帮战战况快照</summary>
         public const uint UI_GUILD_0068 = 402182u;
 
-        /// <summary>无匹配池 0 秒直打 · 八景岛 / 碧渊水宫 / 月汐湾三灵脉争夺 · 四档周战功宝箱与江湖追杀令。</summary>
+        /// <summary>无匹配池 0 秒直打 · 八景岛 / 青岚镇 / 月汐湾三灵脉争夺 · 四档周战功宝箱与江湖追杀令。</summary>
         public const uint UI_GUILD_0069 = 402183u;
 
         /// <summary>重新同步战况</summary>
@@ -20054,16 +20267,16 @@ namespace MmorpgClient.Localization
         /// <summary>终结敌方高连胜！额外悬赏 +{0} 帮贡 / +{1} 银两</summary>
         public const uint UI_GUILD_0153 = 402267u;
 
-        /// <summary>追杀成功，替帮雪耻！领走托管赏金 +{0} 银两</summary>
+        /// <summary>追杀成功，替帮雪耻！领走托管赏金，本局额外奖励 +{0} 银两</summary>
         public const uint UI_GUILD_0154 = 402268u;
 
-        /// <summary>反杀追兵成功！获得反杀赏金 +{0} 银两</summary>
+        /// <summary>反杀追兵成功！获得反杀赏金，本局额外奖励 +{0} 银两</summary>
         public const uint UI_GUILD_0155 = 402269u;
 
-        /// <summary>连退追兵，撕毁追杀令！没收赏金 +{0} 银两</summary>
+        /// <summary>连退追兵，撕毁追杀令！没收一半托管赏金，本局额外奖励 +{0} 银两</summary>
         public const uint UI_GUILD_0156 = 402270u;
 
-        /// <summary>破旗首功！击溃敌方灵脉战旗 +{0} 帮贡 / +{1} 银两</summary>
+        /// <summary>破旗首功！击溃敌方灵脉战旗，本局额外奖励 +{0} 帮贡 / +{1} 银两</summary>
         public const uint UI_GUILD_0157 = 402271u;
 
         /// <summary>660 首套装备材料：+0（未达 3 回合 / 2 手动 / 有效贡献防挂机门槛，不扣 660 额度）</summary>
@@ -20111,10 +20324,10 @@ namespace MmorpgClient.Localization
         /// <summary>帮战限定</summary>
         public const uint UI_GUILD_0172 = 402286u;
 
-        /// <summary>野外三图（八景岛 / 碧渊水宫 / 月汐湾）路上任意异帮点选直打；归元城永久安全区；第 12 回合起触发「决胜煞气」防拖局。</summary>
+        /// <summary>野外三图（八景岛 / 青岚镇 / 月汐湾）路上任意异帮点选直打；归元城永久安全区；第 12 回合起触发「决胜煞气」防拖局。</summary>
         public const uint UI_GUILD_0173 = 402287u;
 
-        /// <summary>当前视野内暂无扫描到的异帮玩家（进入八景岛 / 碧渊水宫 / 月汐湾后由场景自动巡检同步）。</summary>
+        /// <summary>当前视野内暂无扫描到的异帮玩家（进入八景岛 / 青岚镇 / 月汐湾后由场景自动巡检同步）。</summary>
         public const uint UI_GUILD_0174 = 402288u;
 
         /// <summary> · 和平免战</summary>
@@ -21224,7 +21437,7 @@ namespace MmorpgClient.Localization
         /// <summary>确认申请官方提现 {0}？争议冻结中的金额不可提现，到账以服务端打款状态为准。</summary>
         public const uint UI_JUBAOZHAI_0030 = 402655u;
 
-        /// <summary>珍宝阁单 #{0} 状态已更新：{1} / {2}</summary>
+        /// <summary>珍宝阁单 #{0} 状态已更新：{1}</summary>
         public const uint UI_JUBAOZHAI_0031 = 402656u;
 
         /// <summary>提现申请已提交 提现单号：{0} 申请金额：{1} 状态：{2}</summary>
@@ -21662,7 +21875,7 @@ namespace MmorpgClient.Localization
         /// <summary>正在确认</summary>
         public const uint UI_JUBAOZHAI_0176 = 402801u;
 
-        /// <summary>官方 7:3 小额直售 · </summary>
+        /// <summary>官方 95:5 小额直售 · </summary>
         public const uint UI_JUBAOZHAI_0177 = 402802u;
 
         /// <summary>仙途轻享卡  ·  ¥18 / 30 天</summary>
@@ -24644,22 +24857,22 @@ namespace MmorpgClient.Localization
         /// <summary>私服</summary>
         public const uint UI_SKILLS_0028 = 403718u;
 
-        /// <summary>当前已有 {0} 套免租方案位，最多可额外租用 {1} 套（总计 7 套封顶）。</summary>
+        /// <summary>当前已有 {0} 套免费/轻享卡方案位，最多可永久买断 {1} 套（总计 7 套封顶）。</summary>
         public const uint UI_SKILLS_0029 = 403719u;
 
-        /// <summary>租期内不可缩减已租套数，可扩容或到期后再按更少套数续租。</summary>
+        /// <summary>已永久买断的方案位不可缩减，请选择更高套数扩容。</summary>
         public const uint UI_SKILLS_0030 = 403720u;
 
-        /// <summary>单次最多叠加 {0} 天租期。</summary>
+        /// <summary>永久买断无需叠加租期，单次仅按新增套数一次性计费。</summary>
         public const uint UI_SKILLS_0031 = 403721u;
 
-        /// <summary>请至少选择 30 天租期。</summary>
+        /// <summary>请选择要新增的永久买断槽位套数。</summary>
         public const uint UI_SKILLS_0032 = 403722u;
 
-        /// <summary>请选择增加槽位套数，或选择续期天数。</summary>
+        /// <summary>请选择高于当前已买断套数的目标席位。</summary>
         public const uint UI_SKILLS_0033 = 403723u;
 
-        /// <summary>续期后剩余时长将超过 {0} 天上限，请选择更短续期。</summary>
+        /// <summary>当前方案席位已达上限，无需重复购买。</summary>
         public const uint UI_SKILLS_0034 = 403724u;
 
         /// <summary>未开通 / 已到期</summary>
@@ -25361,7 +25574,7 @@ namespace MmorpgClient.Localization
         /// <summary>方案{0}当前未解锁：已存装备/战法/加点配置均永久保留（只读预览），达85级免费+1套、续租或开轻享卡即恢复，也可复制到已解锁方案。</summary>
         public const uint UI_SKILLS_0267 = 403957u;
 
-        /// <summary>方案{0}未解锁（装备+战法+加点三合一共享）：达 85 级满级自动永久免费 +1 套（共 3 套），也可开轻享卡 +2 套或点右侧「管理槽位」按套租用（30灵钻/套/30天，到期只锁不删）。</summary>
+        /// <summary>方案{0}未解锁（装备+战法+加点三合一共享）：达 85 级满级自动永久免费 +1 套（共 3 套），也可开轻享卡 +2 套或点右侧「管理槽位」永久买断（60 真实灵石/套永久拥有，永不过期）。</summary>
         public const uint UI_SKILLS_0268 = 403958u;
 
         /// <summary>已开{0}/{1} · {2}</summary>
@@ -25505,19 +25718,19 @@ namespace MmorpgClient.Localization
         /// <summary>已将「{0}」的战法与加点复制到当前草稿，保存后生效。</summary>
         public const uint UI_SKILLS_0315 = 404005u;
 
-        /// <summary>方案槽位租用管理（装备+战法+加点三合一 · 7套封顶）</summary>
+        /// <summary>方案槽位永久买断（装备+战法+加点三合一 · 7套封顶）</summary>
         public const uint UI_SKILLS_0316 = 404006u;
 
-        /// <summary>当前额外槽位租期：{0}   |   当前真实灵钻余额：{1}</summary>
+        /// <summary>额外槽位状态：{0}   |   当前真实灵石余额：{1}</summary>
         public const uint UI_SKILLS_0317 = 404007u;
 
-        /// <summary>1. 选择额外租用槽位数（单价 {0} 真实灵钻/套/{1}天，租期内可补差价扩容）</summary>
+        /// <summary>选择永久买断槽位总数（单套 {0} 真实灵石永久买断 · 永不过期 · 仅补新增套数差额）</summary>
         public const uint UI_SKILLS_0318 = 404008u;
 
         /// <summary>(已达7套上限)</summary>
         public const uint UI_SKILLS_0319 = 404009u;
 
-        /// <summary>(租期不可减)</summary>
+        /// <summary>(已拥有)</summary>
         public const uint UI_SKILLS_0320 = 404010u;
 
         /// <summary>(共{0}套)</summary>
@@ -25529,16 +25742,16 @@ namespace MmorpgClient.Localization
         /// <summary>2. 选择续期时长（统一到期日，剩余最长可叠至 {0} 天，无自动续费）</summary>
         public const uint UI_SKILLS_0323 = 404013u;
 
-        /// <summary>本次应付：{0} 真实灵钻（补差价 {1} + 续期 {2}，仅扣真实灵钻）</summary>
+        /// <summary>本次应付：{0} 真实灵石（单套永久买断，仅扣真实灵石，永不二次收费）</summary>
         public const uint UI_SKILLS_0324 = 404014u;
 
-        /// <summary>生效后总计解锁 {0}/7 套方案   |   新租期：{1}</summary>
+        /// <summary>生效后总计解锁 {0}/7 套方案   |   有效期：{1}</summary>
         public const uint UI_SKILLS_0325 = 404015u;
 
         /// <summary>请选择有效的租用方案。</summary>
         public const uint UI_SKILLS_0326 = 404016u;
 
-        /// <summary>零战力保障：装备+战法+加点三合一共享席位、一次开通绝不重复收费，无任何属性加成；到期只锁不删，续租立即可恢复。</summary>
+        /// <summary>时间保值保障：装备+战法+加点三合一共享席位、单套永久买断永不过期永不锁槽；无任何战力加成；轻享卡到期仅收回附赠 +2 席且数据永久保留。</summary>
         public const uint UI_SKILLS_0327 = 404017u;
 
         /// <summary>真实灵钻不足（需 {0}，当前 {1}）</summary>
@@ -25550,7 +25763,7 @@ namespace MmorpgClient.Localization
         /// <summary>请在主城聚宝斋官方商城获取真实灵钻。</summary>
         public const uint UI_SKILLS_0330 = 404020u;
 
-        /// <summary>确认租用（{0} 真实灵钻）</summary>
+        /// <summary>确认永久买断（{0} 真实灵石）</summary>
         public const uint UI_SKILLS_0331 = 404021u;
 
         /// <summary>请调整选项</summary>
@@ -26390,7 +26603,7 @@ namespace MmorpgClient.Localization
         /// <summary>仙途轻享卡（挂机月卡） · 300 灵石</summary>
         public const uint UI_SPIRITSHOP_0012 = 404298u;
 
-        /// <summary>断线原地离线托管不掉线 + 阶段二每场胜局额外解锁 1 份可交易精进材料（沿用 180 天上限）</summary>
+        /// <summary>断线原地离线托管不掉线 + 共享流派席位 +2 套 + 集市挂单/摆摊与衣柜随心试穿便利（沿用 180 天上限，零战力纯便利）</summary>
         public const uint UI_SPIRITSHOP_0013 = 404299u;
 
         /// <summary>前往月卡详情</summary>

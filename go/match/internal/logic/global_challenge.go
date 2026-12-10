@@ -233,22 +233,29 @@ func buildCustomDuelFreePresetContext(s *svc.ServiceContext, challengerID, respo
 		fingerprint = cat.Fingerprint()
 		defChar, defPet = cat.DefaultPresets()
 	}
+	cloneRule := rules.GetSkillCloneRule()
 	chChar := rules.GetChallengerCharacterPresetId()
-	if chChar == 0 {
+	if chChar == 0 || cloneRule != battlepb.SkillCloneRuleKind_SKILL_CLONE_NONE {
 		chChar = defChar
 	}
 	chPet := rules.GetChallengerPetPresetId()
-	if chPet == 0 {
-		chPet = defPet
-	}
-	if respChar == 0 {
+	if cloneRule != battlepb.SkillCloneRuleKind_SKILL_CLONE_NONE {
+		chPet = 0
 		respChar = defChar
-	}
-	if respPet == 0 {
-		respPet = defPet
-	}
-	if cat != nil && (!cat.IsValidPair(chChar, chPet) || !cat.IsValidPair(respChar, respPet)) {
-		return nil, authority.ErrRankedPresetInvalid
+		respPet = 0
+	} else {
+		if chPet == 0 {
+			chPet = defPet
+		}
+		if respChar == 0 {
+			respChar = defChar
+		}
+		if respPet == 0 {
+			respPet = defPet
+		}
+		if cat != nil && (!cat.IsValidPair(chChar, chPet) || !cat.IsValidPair(respChar, respPet)) {
+			return nil, authority.ErrRankedPresetInvalid
+		}
 	}
 	return &battlepb.RankedMatchContext{
 		SeasonId:          0,
@@ -256,6 +263,7 @@ func buildCustomDuelFreePresetContext(s *svc.ServiceContext, challengerID, respo
 		TeamSize:          1,
 		ConfigFingerprint: fingerprint,
 		UseFreePreset:     true,
+		SkillCloneRule:    cloneRule,
 		Members: []*battlepb.RankedMemberLoadout{
 			{
 				PlayerId: challengerID,

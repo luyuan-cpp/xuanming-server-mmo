@@ -49,17 +49,17 @@ func readNamedGrpcCodeSections(path string) (map[string]string, []grpcUnnamedSec
 		trimmed := strings.TrimSpace(line)
 		if isCodeSectionBeginMarker(trimmed) {
 			if inSection {
-				return nil, nil, fmt.Errorf("%s：守护段内不能嵌套守护段", path)
+				return nil, nil, fmt.Errorf("%s: code sections must not be nested", path)
 			}
 			inSection = true
 			beginLine = lineNumber
 			if strings.HasPrefix(trimmed, prefix) {
 				name = strings.TrimSpace(strings.TrimPrefix(trimmed, prefix))
 				if name == "" {
-					return nil, nil, fmt.Errorf("%s：命名守护段缺少名称", path)
+					return nil, nil, fmt.Errorf("%s: named code section has no name", path)
 				}
 				if _, exists := sections[name]; exists {
-					return nil, nil, fmt.Errorf("%s：守护段 %s 重复", path, name)
+					return nil, nil, fmt.Errorf("%s: code section %s appears twice", path, name)
 				}
 			}
 			code.WriteString(line + "\n")
@@ -67,7 +67,7 @@ func readNamedGrpcCodeSections(path string) (map[string]string, []grpcUnnamedSec
 		}
 		if trimmed == _config.Global.Naming.YourCodeEnd {
 			if !inSection {
-				return nil, nil, fmt.Errorf("%s：守护段结束标记没有对应开始标记", path)
+				return nil, nil, fmt.Errorf("%s: code section end marker has no matching begin marker", path)
 			}
 			code.WriteString(line + "\n")
 			if name != "" {
@@ -88,7 +88,7 @@ func readNamedGrpcCodeSections(path string) (map[string]string, []grpcUnnamedSec
 		return nil, nil, err
 	}
 	if inSection {
-		return nil, nil, fmt.Errorf("%s：守护段尚未闭合", path)
+		return nil, nil, fmt.Errorf("%s: code section is not closed", path)
 	}
 	return sections, unnamed, nil
 }
@@ -118,14 +118,14 @@ func validateNamedGrpcCodeSections(sections map[string]string, allowedNames []st
 	}
 	if len(nonEmptyLegacy) > 0 {
 		sort.Strings(nonEmptyLegacy)
-		return fmt.Errorf("旧守护段非空，拒绝覆盖自定义代码(按 docs/design/grpc-muduo-transport.md §15.8.4 手工迁到 grpc.<M>.guard)：%s",
+		return fmt.Errorf("legacy code sections are not empty, refusing to overwrite custom code (migrate them by hand to grpc.<M>.guard per docs/design/grpc-muduo-transport.md §15.8.4): %s",
 			strings.Join(nonEmptyLegacy, ", "))
 	}
 	if len(unknown) == 0 {
 		return nil
 	}
 	sort.Strings(unknown)
-	return fmt.Errorf("存在未识别的守护段，拒绝覆盖自定义代码：%s", strings.Join(unknown, ", "))
+	return fmt.Errorf("unrecognized code sections, refusing to overwrite custom code: %s", strings.Join(unknown, ", "))
 }
 
 func namedGrpcCodeSection(sections map[string]string, name string, indent string) string {
@@ -181,7 +181,7 @@ func scanGrpcCppSections(path string) ([]string, []grpcCppSection, error) {
 		isBegin := isCodeSectionBeginMarker(trimmed)
 		switch {
 		case inSection && isBegin:
-			return nil, nil, fmt.Errorf("%s：守护段内不能嵌套守护段", path)
+			return nil, nil, fmt.Errorf("%s: code sections must not be nested", path)
 		case inSection:
 			code.WriteString(line + "\n")
 			if trimmed == end {
@@ -195,7 +195,7 @@ func scanGrpcCppSections(path string) ([]string, []grpcCppSection, error) {
 			section = grpcCppSection{Name: codeSectionName(trimmed), Function: function}
 			code.WriteString(line + "\n")
 		case trimmed == end:
-			return nil, nil, fmt.Errorf("%s：守护段结束标记没有对应开始标记", path)
+			return nil, nil, fmt.Errorf("%s: code section end marker has no matching begin marker", path)
 		case inBody:
 			if isFunctionBodyEnd(line) {
 				function, inBody = -1, false
@@ -212,7 +212,7 @@ func scanGrpcCppSections(path string) ([]string, []grpcCppSection, error) {
 		return nil, nil, err
 	}
 	if inSection {
-		return nil, nil, fmt.Errorf("%s：守护段尚未闭合", path)
+		return nil, nil, fmt.Errorf("%s: code section is not closed", path)
 	}
 	return signatures, sections, nil
 }

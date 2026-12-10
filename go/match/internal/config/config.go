@@ -347,7 +347,7 @@ func (g GlobalMatchConf) validateSubPools() error {
 	split := false
 	for _, entry := range g.SubPools {
 		switch matchpb.MatchMode(entry.Mode) {
-		case matchpb.MatchMode_MATCH_MODE_PVE_TEAM, matchpb.MatchMode_MATCH_MODE_1V1, matchpb.MatchMode_MATCH_MODE_5V5, matchpb.MatchMode_MATCH_MODE_PVP_TEAM, matchpb.MatchMode_MATCH_MODE_POLARITY_5V5:
+		case matchpb.MatchMode_MATCH_MODE_PVE_TEAM, matchpb.MatchMode_MATCH_MODE_1V1, matchpb.MatchMode_MATCH_MODE_5V5, matchpb.MatchMode_MATCH_MODE_PVP_TEAM, matchpb.MatchMode_MATCH_MODE_POLARITY_5V5, matchpb.MatchMode_MATCH_MODE_SKILL_CLONE:
 		default:
 			return fmt.Errorf("GlobalMatch.SubPools: mode %d has no multi-player pools to split (allowed: PVE_TEAM, 1V1, 5V5, PVP_TEAM, POLARITY_5V5)", entry.Mode)
 		}
@@ -441,6 +441,100 @@ type TeamConf struct {
 	// 直接开战(不带目标人数或等于当前人数)也不受影响。用「Disabled」而不是「Enabled」是为了让
 	// 直接构造 Config 的测试取到的零值与缺省一致。
 	FillQueueDisabled bool `json:",default=false"`
+
+	// Voice:组队实时语音多端签发与撤权配置(docs/design/team-voice-channel.md)。
+	// 首审默认 Enabled=false(fail-closed,TeamView.voice_supported=false),开启后按端分流签发。
+	Voice TeamVoiceConf
+}
+
+const (
+	defaultTeamVoiceTokenTTLSeconds int64 = 600
+	minTeamVoiceTokenTTLSeconds     int64 = 60
+	maxTeamVoiceTokenTTLSeconds     int64 = 3600
+	defaultTeamVoiceRoomPrefix            = "tv"
+	teamVoiceSaltMinBytes                 = 16
+	volcRtcAppIDLength                    = 24
+)
+
+// TeamVoiceConf 组队实时语音配置(零值安全,默认关闭)。
+type TeamVoiceConf struct {
+	Enabled         bool                 `json:",default=false"`
+	TokenTTLSeconds int64                `json:",default=600"`
+	RoomPrefix      string               `json:",default=tv"`
+	RoomSalt        string               `json:",optional"`
+	RoomSaltEnv     string               `json:",optional"`
+	LiveKit         TeamVoiceLiveKitConf `json:",optional"`
+	Wechat          TeamVoiceWechatConf  `json:",optional"`
+	Douyin          TeamVoiceDouyinConf  `json:",optional"`
+}
+
+// TeamVoiceLiveKitConf PC / iOS / Android / 标准 WebGL 互通语音(LiveKit SFU)。
+type TeamVoiceLiveKitConf struct {
+	ServerURL    string `json:",optional"` // wss://... (dev/test 允许 ws://...)
+	HttpURL      string `json:",optional"` // 可选 Twirp 管理地址;空则由 ServerURL 派生 https/http
+	ApiKey       string `json:",optional"`
+	ApiSecret    string `json:",optional"`
+	ApiSecretEnv string `json:",optional"`
+}
+
+// TeamVoiceWechatConf 微信小游戏 wx.joinVoIPChat 语音签名配置。
+type TeamVoiceWechatConf struct {
+	AppID        string `json:",optional"`
+	AppSecret    string `json:",optional"`
+	AppSecretEnv string `json:",optional"`
+	APIBase      string `json:",optional"` // 默认 https://api.weixin.qq.com
+}
+
+// TeamVoiceDouyinConf 抖音小游戏 tt.getRtcEngine()（火山引擎 RTC）语音令牌配置。
+type TeamVoiceDouyinConf struct {
+	AppID     string `json:",optional"` // 火山 RTC AppID(固定 24 字符)
+	AppKey    string `json:",optional"`
+	AppKeyEnv string `json:",optional"`
+}
+
+func (c TeamVoiceConf) TokenTTL() time.Duration {
+	ttl := c.TokenTTLSeconds
+	if ttl <= 0 {
+		ttl = defaultTeamVoiceTokenTTLSeconds
+	}
+	return time.Duration(ttl) * time.Second
+}
+
+func (c TeamVoiceConf) EffectiveRoomPrefix() string {
+	p := strings.TrimSpace(c.RoomPrefix)
+	if p == "" {
+		return defaultTeamVoiceRoomPrefix
+	}
+	return p
+}
+
+func (c TeamVoiceLiveKitConf) Configured() bool {
+	return strings.TrimSpace(c.ServerURL) != "" || strings.TrimSpace(c.ApiKey) != "" ||
+		strings.TrimSpace(c.ApiSecret) != "" || strings.TrimSpace(c.ApiSecretEnv) != ""
+}
+
+func (c TeamVoiceLiveKitConf) Usable() bool {
+	return strings.TrimSpace(c.ServerURL) != "" && strings.TrimSpace(c.ApiKey) != "" && strings.TrimSpace(c.ApiSecret) != ""
+}
+
+func (c TeamVoiceWechatConf) Configured() bool {
+	return strings.TrimSpace(c.AppID) != "" || strings.TrimSpace(c.AppSecret) != "" || strings.TrimSpace(c.AppSecretEnv) != ""
+}
+
+func (c TeamVoiceWechatConf) Usable() bool {
+	return strings.TrimSpace(c.AppID) != "" && strings.TrimSpace(c.AppSecret) != ""
+}
+
+func (c TeamVoiceDouyinConf) Configured() bool {
+	return strings.TrimSpace(c.AppID) != "" || strings.TrimSpace(c.AppKey) != "" || strings.TrimSpace(c.AppKeyEnv) != ""
+}
+
+func (c TeamVoiceDouyinConf) Usable() bool {
+	return len(strings.TrimSpace(c.AppID)) == volcRtcAppIDLength && strings.TrimSpace(c.AppKey) != ""
+}
+
+func (c TeamVoiceConf) AnyProviderUsable() bool {
+	return c.Enabled && (c.LiveKit.Usable() || c.Wechat.Usable() || c.Douyin.Usable())
 }
 
 // spectateSecretMinBytes 观战凭证与运营入口密钥去除首尾空白后的最小长度,口径同 battle 令牌(§15.7)。
@@ -565,20 +659,20 @@ func (c SpectateChatConf) EffectiveRoomRateLimitPerSec() int {
 func (c *Config) validateSpectate() error {
 	spectate := c.Spectate
 	if spectate.BroadcastMaxConcurrent < 0 {
-		return fmt.Errorf("Spectate.BroadcastMaxConcurrent 不能为负数,得到 %d(0 = 不开 L2)", spectate.BroadcastMaxConcurrent)
+		return fmt.Errorf("Spectate.BroadcastMaxConcurrent must not be negative, got %d (0 = L2 disabled)", spectate.BroadcastMaxConcurrent)
 	}
 	if spectate.BroadcastAutoGateThreshold < 0 {
-		return fmt.Errorf("Spectate.BroadcastAutoGateThreshold 不能为负数,得到 %d(0 = 只认运营标记)", spectate.BroadcastAutoGateThreshold)
+		return fmt.Errorf("Spectate.BroadcastAutoGateThreshold must not be negative, got %d (0 = ops-featured battles only)", spectate.BroadcastAutoGateThreshold)
 	}
 	// 指名了环境变量而还没填的密钥(conf.MustLoad 调 Validate 时),长度留到 ResolveSpectateSecrets 填完再判。
 	ticketPending := spectate.TicketSecretEnv != "" && spectate.TicketSecret == ""
 	opsPending := spectate.OpsCallerSecretEnv != "" && spectate.OpsCallerSecret == ""
 	if !ticketPending && spectate.RelayEnabled && c.Mode != "dev" && c.Mode != "test" &&
 		len(strings.TrimSpace(spectate.TicketSecret)) < spectateSecretMinBytes {
-		return fmt.Errorf("Spectate.RelayEnabled=true 时 Spectate.TicketSecret 去除首尾空白后必须至少 %d 字节", spectateSecretMinBytes)
+		return fmt.Errorf("Spectate.TicketSecret must be at least %d bytes after trimming surrounding whitespace when Spectate.RelayEnabled=true", spectateSecretMinBytes)
 	}
 	if !opsPending && spectate.OpsEntryEnabled() && len(strings.TrimSpace(spectate.OpsCallerSecret)) < spectateSecretMinBytes {
-		return fmt.Errorf("Spectate.OpsCallerSecret 去除首尾空白后必须至少 %d 字节(留空 = 关闭运营入口)", spectateSecretMinBytes)
+		return fmt.Errorf("Spectate.OpsCallerSecret must be at least %d bytes after trimming surrounding whitespace (empty = ops entry disabled)", spectateSecretMinBytes)
 	}
 	return nil
 }
@@ -615,7 +709,7 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("GlobalMatch.Backend: %w", err)
 	}
 	if strings.TrimSpace(c.GlobalMatch.Host) == "" || strings.TrimSpace(c.GlobalMatch.User) == "" {
-		return errors.New("GlobalMatch.Host 与 GlobalMatch.User 必须显式配置:匹配只有 SQL 权威一条路径")
+		return errors.New("GlobalMatch.Host and GlobalMatch.User must be configured explicitly: matching only has the SQL authority path")
 	}
 	if err := c.PlayerRedis.ValidateSection(); err != nil {
 		return fmt.Errorf("PlayerRedis: %w", err)
@@ -624,7 +718,7 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("MatchRedis: %w", err)
 	}
 	if c.GlobalMatch.ScopeGroupAfterSeconds > c.GlobalMatch.ScopeGlobalAfterSeconds {
-		return fmt.Errorf("GlobalMatch.ScopeGroupAfterSeconds(%d) 不能大于 ScopeGlobalAfterSeconds(%d):先放宽到大区,再放宽到全服",
+		return fmt.Errorf("GlobalMatch.ScopeGroupAfterSeconds(%d) must not exceed ScopeGlobalAfterSeconds(%d): widen to the zone group first, then to all servers",
 			c.GlobalMatch.ScopeGroupAfterSeconds, c.GlobalMatch.ScopeGlobalAfterSeconds)
 	}
 	if err := c.GlobalMatch.validateSubPools(); err != nil {
@@ -634,5 +728,87 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("BattleScript.ReviewRetentionDays must be in [%d, %d] (0 = default %d), got %d",
 			MinBattleScriptReviewRetentionDays, MaxBattleScriptReviewRetentionDays, DefaultBattleScriptReviewRetentionDays, days)
 	}
-	return c.validateSpectate()
+	if err := c.validateSpectate(); err != nil {
+		return err
+	}
+	return c.validateTeamVoice()
+}
+
+// validateTeamVoice 校验组队语音配置:关闭时放行;开启时逐个核对已配置渠道与 TTL 边界,杜绝半套凭证带病起服。
+func (c *Config) validateTeamVoice() error {
+	v := c.Team.Voice
+	if !v.Enabled {
+		return nil
+	}
+	if v.TokenTTLSeconds != 0 && (v.TokenTTLSeconds < minTeamVoiceTokenTTLSeconds || v.TokenTTLSeconds > maxTeamVoiceTokenTTLSeconds) {
+		return fmt.Errorf("Team.Voice.TokenTTLSeconds must be in [%d, %d] (0 = default %d), got %d",
+			minTeamVoiceTokenTTLSeconds, maxTeamVoiceTokenTTLSeconds, defaultTeamVoiceTokenTTLSeconds, v.TokenTTLSeconds)
+	}
+	nonDev := c.Mode != service.DevMode && c.Mode != service.TestMode
+	saltPending := strings.TrimSpace(v.RoomSaltEnv) != "" && strings.TrimSpace(v.RoomSalt) == ""
+	if nonDev && !saltPending && len(strings.TrimSpace(v.RoomSalt)) < teamVoiceSaltMinBytes {
+		return fmt.Errorf("Team.Voice.RoomSalt must be at least %d bytes when Team.Voice.Enabled=true in non-dev mode", teamVoiceSaltMinBytes)
+	}
+	if v.LiveKit.Configured() {
+		serverURL := strings.TrimSpace(v.LiveKit.ServerURL)
+		if serverURL == "" {
+			return errors.New("Team.Voice.LiveKit.ServerURL is required when LiveKit is configured")
+		}
+		if nonDev && !strings.HasPrefix(serverURL, "wss://") {
+			return errors.New("Team.Voice.LiveKit.ServerURL must use wss:// in non-dev mode")
+		}
+		if !nonDev && !strings.HasPrefix(serverURL, "wss://") && !strings.HasPrefix(serverURL, "ws://") {
+			return errors.New("Team.Voice.LiveKit.ServerURL must start with ws:// or wss://")
+		}
+		if strings.TrimSpace(v.LiveKit.ApiKey) == "" {
+			return errors.New("Team.Voice.LiveKit.ApiKey is required when LiveKit is configured")
+		}
+		lkPending := strings.TrimSpace(v.LiveKit.ApiSecretEnv) != "" && strings.TrimSpace(v.LiveKit.ApiSecret) == ""
+		if !lkPending && strings.TrimSpace(v.LiveKit.ApiSecret) == "" {
+			return errors.New("Team.Voice.LiveKit.ApiSecret is required when LiveKit is configured")
+		}
+	}
+	if v.Wechat.Configured() {
+		if strings.TrimSpace(v.Wechat.AppID) == "" {
+			return errors.New("Team.Voice.Wechat.AppID is required when Wechat voice is configured")
+		}
+		wxPending := strings.TrimSpace(v.Wechat.AppSecretEnv) != "" && strings.TrimSpace(v.Wechat.AppSecret) == ""
+		if !wxPending && strings.TrimSpace(v.Wechat.AppSecret) == "" {
+			return errors.New("Team.Voice.Wechat.AppSecret is required when Wechat voice is configured")
+		}
+	}
+	if v.Douyin.Configured() {
+		if len(strings.TrimSpace(v.Douyin.AppID)) != volcRtcAppIDLength {
+			return fmt.Errorf("Team.Voice.Douyin.AppID must be %d characters (Volcengine RTC AppID)", volcRtcAppIDLength)
+		}
+		dyPending := strings.TrimSpace(v.Douyin.AppKeyEnv) != "" && strings.TrimSpace(v.Douyin.AppKey) == ""
+		if !dyPending && strings.TrimSpace(v.Douyin.AppKey) == "" {
+			return errors.New("Team.Voice.Douyin.AppKey is required when Douyin voice is configured")
+		}
+	}
+	if nonDev && !v.LiveKit.Configured() && !v.Wechat.Configured() && !v.Douyin.Configured() {
+		return errors.New("Team.Voice.Enabled=true requires at least one configured voice provider in non-dev mode")
+	}
+	return nil
+}
+
+// ResolveTeamVoiceSecrets 从环境变量填充组队语音各渠道密钥(K8s Secret 注入),填完复核校验。
+func (c *Config) ResolveTeamVoiceSecrets(lookup func(string) (string, bool)) error {
+	if err := secretenv.Fill("Team.Voice.RoomSaltEnv", c.Team.Voice.RoomSaltEnv, lookup,
+		secretenv.Target{Field: "Team.Voice.RoomSalt", Value: &c.Team.Voice.RoomSalt}); err != nil {
+		return err
+	}
+	if err := secretenv.Fill("Team.Voice.LiveKit.ApiSecretEnv", c.Team.Voice.LiveKit.ApiSecretEnv, lookup,
+		secretenv.Target{Field: "Team.Voice.LiveKit.ApiSecret", Value: &c.Team.Voice.LiveKit.ApiSecret}); err != nil {
+		return err
+	}
+	if err := secretenv.Fill("Team.Voice.Wechat.AppSecretEnv", c.Team.Voice.Wechat.AppSecretEnv, lookup,
+		secretenv.Target{Field: "Team.Voice.Wechat.AppSecret", Value: &c.Team.Voice.Wechat.AppSecret}); err != nil {
+		return err
+	}
+	if err := secretenv.Fill("Team.Voice.Douyin.AppKeyEnv", c.Team.Voice.Douyin.AppKeyEnv, lookup,
+		secretenv.Target{Field: "Team.Voice.Douyin.AppKey", Value: &c.Team.Voice.Douyin.AppKey}); err != nil {
+		return err
+	}
+	return c.validateTeamVoice()
 }

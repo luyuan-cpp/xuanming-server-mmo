@@ -311,8 +311,8 @@ LoadNavBins、NavQuery、入场预检和统一瞬移入口，实际 **15/15 通�
 
 ### 隔离配置与本机测试栈
 
-以下命令在 `D:\luyuan\xuanming-server-mmo-cpp` 运行。客户端是同级目录
-`D:\luyuan\mmorpg-client`；同级 `xuanming-server-mmo` 是 Java 仓库，不是本节 C++ 栈目录。
+以下命令在本仓根目录运行。客户端是同级目录
+下的客户端仓 `luhailong-cpp/mmorpg-client`；同级 `xuanming-server-mmo` 是 Java 仓库（`luyuan-java/xuanming-server-mmo`），不是本节 C++ 栈目录。
 本轮使用 `build/festival-maps-20261109/` 保存私有配置、编译证据和运行快照：
 
 | 产物 | 本轮路径 |
@@ -388,7 +388,7 @@ docker compose -p festival-maps-20261109 `
 隔离服务器就绪后，在客户端仓库通过 Editor 打开正式 Bootstrap 并进入 Play，无需打包：
 
 ```powershell
-Set-Location D:/luyuan/mmorpg-client
+Set-Location <客户端仓根>
 # 手动登录本机测试账号。
 pwsh -File tools/run_festival_maps_local.ps1 -Editor -Gateway http://127.0.0.1:18185
 

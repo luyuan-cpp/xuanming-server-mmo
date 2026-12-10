@@ -129,7 +129,11 @@ func (l *LoginLogic) Login(in *login_proto.LoginRequest) (*login_proto.LoginResp
 		return resp, nil
 	}
 	defer func() {
-		if _, err := accountLock.Release(l.ctx); err != nil {
+		// 释放不跟请求 ctx 走:走到这里时它可能已经超时或被客户端取消,go-redis 取连接之前先看 ctx,拿它去释放命令根本发不出去,
+		// 锁要等 AccountLockTTL 过期,期间同账号重登一律 kLoginInProgress。与建角锁同一处理(2026-12-07)。
+		releaseCtx, cancel := context.WithTimeout(context.WithoutCancel(l.ctx), accountLockReleaseTimeout)
+		defer cancel()
+		if _, err := accountLock.Release(releaseCtx); err != nil {
 			logx.Errorf("Login lock release failed for account=%s: %v", account, err)
 		}
 	}()
@@ -298,7 +302,7 @@ func (l *LoginLogic) Login(in *login_proto.LoginRequest) (*login_proto.LoginResp
 // 约束,所以核心 Redis 变慢时最坏会超过三段之和。调用之前 Login 已做完一次不能失败的账号目录读
 // (readAccountDirectory,最长 2.5s),整个 Login 受服务端 Timeout 约束:调大任一段之前先核总和。
 //
-// 这几段之前还有一步只在极少数账号上才发生的对账:有角色的外观副本落在下架名单里时,先请 data_service 按存档投影、
+// 这几段之前还有一步只在极少数账号上才发生的对账:有角色的外观副本落在删除名单里时,先请 data_service 按存档投影、
 // 副本被改写了就重读目录(rolesAfterRemovedAppearanceRecheck,预算 removedAppearanceRecheckBudget),再交给 buildRoleList 过滤。
 // 没有这样的角色时一次调用都不多;它与上面几段一样失败放行,核总和时要把它算进去。
 func (l *LoginLogic) roleListWithCurrentHomeZone(userAccount *login_proto_data_base.UserAccounts) []*login_proto.AccountSimplePlayerWrapper {

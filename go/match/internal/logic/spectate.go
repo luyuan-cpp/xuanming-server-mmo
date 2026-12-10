@@ -116,7 +116,7 @@ func loadSpectateBattle(ctx context.Context, svcCtx *svc.ServiceContext, battleI
 // 实例与期限也取成局原件:L2 观众不调 battle RPC,观战凭证的这两个字段全靠这里(§15.6)。
 func spectateRecordFromFormation(f *matchpb.MatchFormationRecord) (*matchpb.SpectateBattleRecord, error) {
 	if len(f.CreateRequest) == 0 {
-		return nil, errors.New("成局备战尚未完成")
+		return nil, errors.New("formation preparation not finished yet")
 	}
 	create := &battlepb.CreateBattleRequest{}
 	if err := proto.Unmarshal(f.CreateRequest, create); err != nil {
@@ -289,10 +289,10 @@ func spectateTarget(ctx context.Context, s *svc.ServiceContext, node uint32, bat
 		return "", "", e
 	}
 	if f.State != 4 {
-		return "", "", errors.New("成局尚未确认或已经中止")
+		return "", "", errors.New("formation not confirmed yet or already aborted")
 	}
 	if f.TargetInstanceId == "" {
-		return "", "", fmt.Errorf("battle 节点未登记实例 uuid(node=%d)", node)
+		return "", "", fmt.Errorf("battle node has no registered instance uuid (node=%d)", node)
 	}
 	return f.TargetEndpoint, f.TargetInstanceId, nil
 }

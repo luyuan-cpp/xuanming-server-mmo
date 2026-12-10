@@ -295,7 +295,7 @@ func (p *GroupLagProber) CaptureDrainCatalog(ctx context.Context) ([]byte, error
 	request.AllowAutoTopicCreation = false
 	metadata, err := controller.GetMetadata(request)
 	if err != nil || metadata == nil || metadata.ClusterID == nil || *metadata.ClusterID == "" {
-		return nil, errors.New("Kafka cluster身份未知")
+		return nil, errors.New("Kafka cluster identity unknown")
 	}
 	out := DrainKafkaCatalog{Schema: "SQL_DRAIN_KAFKA_CATALOG_V2", ObservedStartMS: observedStart, ClusterID: []byte(*metadata.ClusterID), TopicIDs: map[string][]byte{}, TopicPartitions: map[string]int{}, BrokerConfigs: map[string]map[string]string{}, TopicConfigs: map[string]map[string]string{}}
 	readConfig := func(resource sarama.ConfigResource, required []string) (map[string]string, error) {
@@ -311,17 +311,17 @@ func (p *GroupLagProber) CaptureDrainCatalog(ctx context.Context) ([]byte, error
 			for _, name := range required {
 				if entry.Name == name {
 					if entry.Sensitive || entry.Value == "" {
-						return nil, errors.New("Kafka保留策略不可读")
+						return nil, errors.New("Kafka retention policy config unreadable")
 					}
 					if _, exists := result[name]; exists {
-						return nil, errors.New("Kafka配置重复")
+						return nil, errors.New("Kafka config entry duplicated")
 					}
 					result[name] = entry.Value
 				}
 			}
 		}
 		if len(result) != len(required) {
-			return nil, errors.New("Kafka有效保留配置缺项")
+			return nil, errors.New("Kafka effective retention config incomplete")
 		}
 		return result, nil
 	}
@@ -331,13 +331,13 @@ func (p *GroupLagProber) CaptureDrainCatalog(ctx context.Context) ([]byte, error
 			return nil, err
 		}
 		if topic == nil || topic.Err != sarama.ErrNoError || topic.Name == "" {
-			return nil, errors.New("Kafka topic目录未知")
+			return nil, errors.New("Kafka topic catalog unknown")
 		}
 		if _, exists := out.TopicIDs[topic.Name]; exists {
-			return nil, errors.New("Kafka topic目录重复")
+			return nil, errors.New("Kafka topic catalog duplicated")
 		}
 		if bytes.Equal(topic.Uuid[:], make([]byte, 16)) {
-			return nil, errors.New("Kafka topic物理UUID不可读")
+			return nil, errors.New("Kafka topic physical UUID unreadable")
 		}
 		out.TopicNames = append(out.TopicNames, topic.Name)
 		out.TopicIDs[topic.Name] = bytes.Clone(topic.Uuid[:])
@@ -345,7 +345,7 @@ func (p *GroupLagProber) CaptureDrainCatalog(ctx context.Context) ([]byte, error
 		seenPartitions := map[int32]bool{}
 		for _, partition := range topic.Partitions {
 			if partition == nil || partition.Err != sarama.ErrNoError || partition.ID < 0 || int(partition.ID) >= len(topic.Partitions) || seenPartitions[partition.ID] {
-				return nil, errors.New("Kafka实际partition目录不完整")
+				return nil, errors.New("Kafka actual partition catalog incomplete")
 			}
 			seenPartitions[partition.ID] = true
 		}
@@ -357,11 +357,11 @@ func (p *GroupLagProber) CaptureDrainCatalog(ctx context.Context) ([]byte, error
 	}
 	for _, broker := range metadata.Brokers {
 		if broker == nil {
-			return nil, errors.New("Kafka broker目录未知")
+			return nil, errors.New("Kafka broker catalog unknown")
 		}
 		name := strconv.FormatInt(int64(broker.ID()), 10)
 		if _, exists := out.BrokerConfigs[name]; exists {
-			return nil, errors.New("Kafka broker目录重复")
+			return nil, errors.New("Kafka broker catalog duplicated")
 		}
 		config, err := readConfig(sarama.ConfigResource{Type: sarama.BrokerResource, Name: name}, []string{"log.retention.ms", "log.retention.bytes", "log.segment.bytes", "log.retention.check.interval.ms", "unclean.leader.election.enable"})
 		if err != nil {
@@ -380,11 +380,11 @@ func (p *GroupLagProber) CaptureDrainCatalog(ctx context.Context) ([]byte, error
 	sort.Strings(out.TopicNames)
 	sort.Strings(out.GroupNames)
 	if len(out.TopicNames) == 0 || len(out.TopicNames) > 129 || len(out.GroupNames) > 1024 || len(out.BrokerConfigs) == 0 || len(out.BrokerConfigs) > 128 {
-		return nil, errors.New("Kafka目录超过预算")
+		return nil, errors.New("Kafka catalog exceeds budget")
 	}
 	out.ObservedEndMS = uint64(time.Now().UnixMilli())
 	if out.ObservedEndMS < out.ObservedStartMS || out.ObservedEndMS-out.ObservedStartMS > 60000 {
-		return nil, errors.New("Kafka目录采集超过60秒")
+		return nil, errors.New("Kafka catalog capture exceeded 60 seconds")
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
@@ -398,7 +398,7 @@ func (p *GroupLagProber) DrainPartitions(ctx context.Context, expected []*pb.Sql
 	budget, cancel := context.WithTimeout(ctx, 60*time.Second)
 	defer cancel()
 	if len(expected) == 0 || len(expected) > 16384 {
-		return nil, nil, nil, errors.New("Kafka历史分区全集缺失或超限")
+		return nil, nil, nil, errors.New("Kafka historical partition set missing or over limit")
 	}
 	first, err := p.CaptureDrainCatalog(budget)
 	if err != nil {
@@ -406,7 +406,7 @@ func (p *GroupLagProber) DrainPartitions(ctx context.Context, expected []*pb.Sql
 	}
 	var catalog DrainKafkaCatalog
 	if json.Unmarshal(first, &catalog) != nil {
-		return nil, nil, nil, errors.New("Kafka目录编码错误")
+		return nil, nil, nil, errors.New("Kafka catalog encoding invalid")
 	}
 	rows := make([]*pb.SqlWriterMaintenanceReceipt_KafkaPartitionClosure, 0, len(expected))
 	seen := map[string]bool{}
@@ -415,11 +415,11 @@ func (p *GroupLagProber) DrainPartitions(ctx context.Context, expected []*pb.Sql
 			return nil, nil, nil, err
 		}
 		if base == nil || base.Group == "" || base.TopicName == "" || base.InitialEarliest < 0 || base.ProtectedCommittedFloor < base.InitialEarliest || !bytes.Equal(base.ClusterId, catalog.ClusterID) || !bytes.Equal(base.TopicId, catalog.TopicIDs[base.TopicName]) {
-			return nil, nil, nil, errors.New("Kafka历史物理身份/floor不符")
+			return nil, nil, nil, errors.New("Kafka historical physical identity/floor mismatch")
 		}
 		key := fmt.Sprintf("%s/%s/%d", base.Group, base.TopicName, base.Partition)
 		if seen[key] {
-			return nil, nil, nil, errors.New("Kafka历史订阅重复")
+			return nil, nil, nil, errors.New("Kafka historical subscription duplicated")
 		}
 		seen[key] = true
 		committed, err := CommittedOffsets(p, base.Group, base.TopicName, []int32{int32(base.Partition)})
@@ -439,7 +439,7 @@ func (p *GroupLagProber) DrainPartitions(ctx context.Context, expected []*pb.Sql
 			current = 0
 		}
 		if earliest < base.InitialEarliest || earliest > base.ProtectedCommittedFloor || current != end || end < base.ProtectedCommittedFloor {
-			return nil, nil, nil, errors.New("Kafka未排空或保护范围被retention越过")
+			return nil, nil, nil, errors.New("Kafka not drained or protected range overtaken by retention")
 		}
 		row := proto.Clone(base).(*pb.SqlWriterMaintenanceReceipt_KafkaPartitionClosure)
 		row.FinalEarliest = earliest
@@ -453,12 +453,12 @@ func (p *GroupLagProber) DrainPartitions(ctx context.Context, expected []*pb.Sql
 		}
 		end, e := p.GetOffset(row.TopicName, int32(row.Partition), sarama.OffsetNewest)
 		if e != nil || end != row.FinalExclusiveEnd {
-			return nil, nil, nil, errors.New("Kafka已关闭relay后end仍漂移")
+			return nil, nil, nil, errors.New("Kafka end offset still drifting after relay closed")
 		}
 		offsets, e := CommittedOffsets(p, row.Group, row.TopicName, []int32{int32(row.Partition)})
 		earliest, eStart := p.GetOffset(row.TopicName, int32(row.Partition), sarama.OffsetOldest)
 		if eStart != nil || earliest < row.FinalEarliest || earliest > row.ProtectedCommittedFloor {
-			return nil, nil, nil, errors.New("Kafka最终earliest越过保护floor")
+			return nil, nil, nil, errors.New("Kafka final earliest offset passed protected floor")
 		}
 		row.FinalEarliest = earliest
 		current := offsets[int32(row.Partition)]
@@ -466,7 +466,7 @@ func (p *GroupLagProber) DrainPartitions(ctx context.Context, expected []*pb.Sql
 			current = 0
 		}
 		if e != nil || current != end {
-			return nil, nil, nil, errors.New("Kafka最终提交水位漂移")
+			return nil, nil, nil, errors.New("Kafka final committed offset drifted")
 		}
 	}
 	last, err := p.CaptureDrainCatalog(budget)
@@ -476,7 +476,7 @@ func (p *GroupLagProber) DrainPartitions(ctx context.Context, expected []*pb.Sql
 	a, aErr := StableDrainCatalogDigest(first)
 	b, bErr := StableDrainCatalogDigest(last)
 	if aErr != nil || bErr != nil || !bytes.Equal(a, b) {
-		return nil, nil, nil, errors.New("Kafka历史目录/broker/有效retention配置漂移")
+		return nil, nil, nil, errors.New("Kafka historical catalog/broker/effective retention config drifted")
 	}
 	if err = budget.Err(); err != nil {
 		return nil, nil, nil, err
@@ -495,7 +495,7 @@ type DrainKafkaBaseline struct {
 func (p *GroupLagProber) CaptureDrainBaseline(ctx context.Context, expected []*pb.SqlWriterMaintenanceReceipt_KafkaPartitionClosure) ([]*pb.SqlWriterMaintenanceReceipt_KafkaPartitionClosure, []byte, []byte, error) {
 	began := time.Now()
 	if len(expected) == 0 || len(expected) > 16384 {
-		return nil, nil, nil, errors.New("P0历史订阅预算非法")
+		return nil, nil, nil, errors.New("P0 historical subscription budget invalid")
 	}
 	catalogRaw, err := p.CaptureDrainCatalog(ctx)
 	if err != nil {
@@ -503,7 +503,7 @@ func (p *GroupLagProber) CaptureDrainBaseline(ctx context.Context, expected []*p
 	}
 	var catalog DrainKafkaCatalog
 	if json.Unmarshal(catalogRaw, &catalog) != nil {
-		return nil, nil, nil, errors.New("P0目录无法解码")
+		return nil, nil, nil, errors.New("P0 catalog cannot be decoded")
 	}
 	result := &DrainKafkaBaseline{Schema: "SQL_DRAIN_KAFKA_BASELINE_V2", ObservedMS: uint64(time.Now().UnixMilli())}
 	sum := sha256.Sum256(catalogRaw)
@@ -514,11 +514,11 @@ func (p *GroupLagProber) CaptureDrainBaseline(ctx context.Context, expected []*p
 			return nil, nil, nil, err
 		}
 		if seed == nil || seed.Group == "" || seed.TopicName == "" || int(seed.Partition) >= catalog.TopicPartitions[seed.TopicName] || !bytes.Equal(seed.ClusterId, catalog.ClusterID) || !bytes.Equal(seed.TopicId, catalog.TopicIDs[seed.TopicName]) {
-			return nil, nil, nil, errors.New("P0订阅物理身份不符")
+			return nil, nil, nil, errors.New("P0 subscription physical identity mismatch")
 		}
 		key := fmt.Sprintf("%s/%s/%d", seed.Group, seed.TopicName, seed.Partition)
 		if seen[key] {
-			return nil, nil, nil, errors.New("P0订阅重复")
+			return nil, nil, nil, errors.New("P0 subscription duplicated")
 		}
 		seen[key] = true
 		committed, err := CommittedOffsets(p, seed.Group, seed.TopicName, []int32{int32(seed.Partition)})
@@ -538,7 +538,7 @@ func (p *GroupLagProber) CaptureDrainBaseline(ctx context.Context, expected []*p
 			floor = 0
 		} // 确知从未含记录的空分区；不是以未提交推断历史已处理。
 		if start < 0 || floor < start || floor > end {
-			return nil, nil, nil, errors.New("P0保护范围未知或已被retention越过")
+			return nil, nil, nil, errors.New("P0 protected range unknown or overtaken by retention")
 		}
 		row := proto.Clone(seed).(*pb.SqlWriterMaintenanceReceipt_KafkaPartitionClosure)
 		row.InitialEarliest = start
@@ -552,7 +552,7 @@ func (p *GroupLagProber) CaptureDrainBaseline(ctx context.Context, expected []*p
 		return nil, nil, nil, err
 	}
 	if time.Since(began) > 60*time.Second {
-		return nil, nil, nil, errors.New("P0水位采集超过60秒")
+		return nil, nil, nil, errors.New("P0 offset capture exceeded 60 seconds")
 	}
 	result.ObservedMS = uint64(time.Now().UnixMilli())
 	raw, err := json.Marshal(result)
@@ -564,7 +564,7 @@ func StableDrainCatalogDigest(raw []byte) ([]byte, error) {
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.DisallowUnknownFields()
 	if decoder.Decode(catalog) != nil || catalog.Schema != "SQL_DRAIN_KAFKA_CATALOG_V2" || catalog.ObservedStartMS == 0 || catalog.ObservedEndMS < catalog.ObservedStartMS || catalog.ObservedEndMS-catalog.ObservedStartMS > 60000 {
-		return nil, errors.New("Kafka实际目录窗口缺失")
+		return nil, errors.New("Kafka actual catalog observation window missing")
 	}
 	catalog.ObservedStartMS = 0
 	catalog.ObservedEndMS = 0
@@ -627,7 +627,7 @@ func (p *GroupLagProber) CaptureManualBaseline(ctx context.Context, expected []*
 	budget, cancel := context.WithTimeout(ctx, 60*time.Second)
 	defer cancel()
 	if len(expected) == 0 || len(expected) > 16384 {
-		return nil, nil, nil, errors.New("manual P0 assignment 全集缺失或超限")
+		return nil, nil, nil, errors.New("manual P0 assignment set missing or over limit")
 	}
 	began := uint64(time.Now().UnixMilli())
 	catalogRaw, err := p.CaptureDrainCatalog(budget)
@@ -636,7 +636,7 @@ func (p *GroupLagProber) CaptureManualBaseline(ctx context.Context, expected []*
 	}
 	var catalog DrainKafkaCatalog
 	if json.Unmarshal(catalogRaw, &catalog) != nil {
-		return nil, nil, nil, errors.New("manual P0 目录不能解码")
+		return nil, nil, nil, errors.New("manual P0 catalog cannot be decoded")
 	}
 	sum := sha256.Sum256(catalogRaw)
 	report := DrainManualKafkaBaseline{Schema: "SQL_DRAIN_MANUAL_KAFKA_BASELINE_V1", CatalogSHA256: sum[:], ObservedStartMS: began}
@@ -647,11 +647,11 @@ func (p *GroupLagProber) CaptureManualBaseline(ctx context.Context, expected []*
 			return nil, nil, nil, err
 		}
 		if !manualCatalogMatches(base, &catalog) {
-			return nil, nil, nil, errors.New("manual P0 实际物理目录不符")
+			return nil, nil, nil, errors.New("manual P0 actual physical catalog mismatch")
 		}
 		key := manualAssignmentKey(base)
 		if seen[key] {
-			return nil, nil, nil, errors.New("manual P0 assignment 重复")
+			return nil, nil, nil, errors.New("manual P0 assignment duplicated")
 		}
 		seen[key] = true
 		end, e := p.GetOffset(base.TopicName, int32(base.Partition), sarama.OffsetNewest)
@@ -663,7 +663,7 @@ func (p *GroupLagProber) CaptureManualBaseline(ctx context.Context, expected []*
 			return nil, nil, nil, e
 		}
 		if earliest < base.Earliest || earliest > base.Position || end < base.ExclusiveEnd || end < base.Position {
-			return nil, nil, nil, errors.New("manual P0 leader 保护范围已丢失或回退")
+			return nil, nil, nil, errors.New("manual P0 leader protected range lost or rewound")
 		}
 		row := proto.Clone(base).(*pb.SqlWriterMaintenanceReceipt_ManualConsumerAssignment)
 		row.Earliest = earliest
@@ -683,7 +683,7 @@ func (p *GroupLagProber) CaptureManualBaseline(ctx context.Context, expected []*
 	firstDigest, e1 := StableDrainCatalogDigest(catalogRaw)
 	lastDigest, e2 := StableDrainCatalogDigest(last)
 	if e1 != nil || e2 != nil || !bytes.Equal(firstDigest, lastDigest) {
-		return nil, nil, nil, errors.New("manual P0 物理目录或有效配置漂移")
+		return nil, nil, nil, errors.New("manual P0 physical catalog or effective config drifted")
 	}
 	if err = budget.Err(); err != nil {
 		return nil, nil, nil, err
@@ -695,16 +695,16 @@ func (p *GroupLagProber) CaptureManualBaseline(ctx context.Context, expected []*
 
 func readManualClosures(expected []*pb.SqlWriterMaintenanceReceipt_ManualConsumerAssignment, pins []*pb.SqlWriterMaintenanceReceipt_SourcePin) ([]*pb.SqlWriterMaintenanceReceipt_ManualConsumerEvidence, error) {
 	if len(expected) == 0 || len(expected) > 16384 || len(pins) == 0 || len(pins) > 1024 {
-		return nil, errors.New("manual P3 全集或原件数量非法")
+		return nil, errors.New("manual P3 assignment set or report count invalid")
 	}
 	bases := map[string]*pb.SqlWriterMaintenanceReceipt_ManualConsumerAssignment{}
 	for _, base := range expected {
 		if !validManualAssignment(base) {
-			return nil, errors.New("manual P0 assignment 非法")
+			return nil, errors.New("manual P0 assignment invalid")
 		}
 		key := manualAssignmentKey(base)
 		if bases[key] != nil {
-			return nil, errors.New("manual P0 assignment 重复")
+			return nil, errors.New("manual P0 assignment duplicated")
 		}
 		bases[key] = base
 	}
@@ -715,7 +715,7 @@ func readManualClosures(expected []*pb.SqlWriterMaintenanceReceipt_ManualConsume
 	result := make([]*pb.SqlWriterMaintenanceReceipt_ManualConsumerEvidence, 0, len(pins))
 	for _, pin := range pins {
 		if pin == nil || filepath.Base(pin.AbsolutePath) != "manual-closure.report.json" || seenPins[pin.AbsolutePath] {
-			return nil, errors.New("manual P3 原件必须是唯一固定文件")
+			return nil, errors.New("manual P3 report must be a unique manual-closure.report.json")
 		}
 		seenPins[pin.AbsolutePath] = true
 		raw, err := drainproof.ReadPin(pin, 16<<20)
@@ -729,41 +729,41 @@ func readManualClosures(expected []*pb.SqlWriterMaintenanceReceipt_ManualConsume
 			err = proto.Unmarshal(raw, receipt)
 		}
 		if err != nil || len(receipt.ProtoReflect().GetUnknown()) != 0 || len(receipt.OperationId) == 0 || len(receipt.ManifestDigest) != 32 || !receipt.AcceptingClosed || !receipt.CallbacksJoined || receipt.Accepted != receipt.Settled || receipt.UnresolvedPublications != 0 || len(receipt.Assignments) == 0 {
-			return nil, errors.New("manual P3 原件没有真实关闭结局")
+			return nil, errors.New("manual P3 report has no real closure outcome")
 		}
 		if operation == nil {
 			operation = bytes.Clone(receipt.OperationId)
 			manifest = bytes.Clone(receipt.ManifestDigest)
 		} else if !bytes.Equal(operation, receipt.OperationId) || !bytes.Equal(manifest, receipt.ManifestDigest) {
-			return nil, errors.New("manual P3 原件 run/manifest 不一致")
+			return nil, errors.New("manual P3 reports disagree on run/manifest")
 		}
 		owner := ""
 		for _, row := range receipt.Assignments {
 			if !validManualAssignment(row) {
-				return nil, errors.New("manual P3 assignment 非法")
+				return nil, errors.New("manual P3 assignment invalid")
 			}
 			currentOwner := fmt.Sprintf("%x/%x", row.IssuerId, row.InstanceId)
 			if owner == "" {
 				owner = currentOwner
 			} else if owner != currentOwner {
-				return nil, errors.New("manual P3 文件混入多个 boot")
+				return nil, errors.New("manual P3 report mixes multiple boots")
 			}
 			key := manualAssignmentKey(row)
 			base := bases[key]
 			if seen[key] || !sameManualAssignment(base, row) || row.Position != row.ExclusiveEnd {
-				return nil, errors.New("manual P3 实际配置/位置与 P0 不符")
+				return nil, errors.New("manual P3 actual config/position does not match P0")
 			}
 			seen[key] = true
 		}
 		if seenOwners[owner] {
-			return nil, errors.New("manual P3 同 boot 原件重复")
+			return nil, errors.New("manual P3 report duplicated for the same boot")
 		}
 		seenOwners[owner] = true
 		receipt.SourcePins = []*pb.SqlWriterMaintenanceReceipt_SourcePin{proto.Clone(pin).(*pb.SqlWriterMaintenanceReceipt_SourcePin)}
 		result = append(result, receipt)
 	}
 	if len(seen) != len(bases) {
-		return nil, errors.New("manual P3 没覆盖全部 P0 assignment")
+		return nil, errors.New("manual P3 does not cover all P0 assignments")
 	}
 	return result, nil
 }
@@ -785,7 +785,7 @@ func (p *GroupLagProber) DrainManualConsumers(ctx context.Context, expected []*p
 	}
 	var catalog DrainKafkaCatalog
 	if json.Unmarshal(first, &catalog) != nil {
-		return nil, nil, nil, nil, errors.New("manual P4 目录无法解码")
+		return nil, nil, nil, nil, errors.New("manual P4 catalog cannot be decoded")
 	}
 	bases := map[string]*pb.SqlWriterMaintenanceReceipt_ManualConsumerAssignment{}
 	for _, base := range expected {
@@ -799,7 +799,7 @@ func (p *GroupLagProber) DrainManualConsumers(ctx context.Context, expected []*p
 					return nil, nil, nil, nil, err
 				}
 				if !manualCatalogMatches(row, &catalog) {
-					return nil, nil, nil, nil, errors.New("manual P4 物理目录不符")
+					return nil, nil, nil, nil, errors.New("manual P4 physical catalog mismatch")
 				}
 				end, e := p.GetOffset(row.TopicName, int32(row.Partition), sarama.OffsetNewest)
 				if e != nil {
@@ -811,7 +811,7 @@ func (p *GroupLagProber) DrainManualConsumers(ctx context.Context, expected []*p
 				}
 				base := bases[manualAssignmentKey(row)]
 				if end != row.Position || earliest < row.Earliest || earliest > base.Position {
-					return nil, nil, nil, nil, errors.New("manual P4 未排空、end 漂移或 retention 越过 P0 位置")
+					return nil, nil, nil, nil, errors.New("manual P4 not drained, end offset drifted, or retention passed P0 position")
 				}
 				row.Earliest = earliest
 				row.ExclusiveEnd = end
@@ -826,7 +826,7 @@ func (p *GroupLagProber) DrainManualConsumers(ctx context.Context, expected []*p
 	a, e1 := StableDrainCatalogDigest(first)
 	b, e2 := StableDrainCatalogDigest(last)
 	if e1 != nil || e2 != nil || !bytes.Equal(a, b) {
-		return nil, nil, nil, nil, errors.New("manual P4 首尾物理目录或配置漂移")
+		return nil, nil, nil, nil, errors.New("manual P4 physical catalog or config drifted between first and last capture")
 	}
 	for _, receipt := range receipts {
 		raw, e := protojson.MarshalOptions{UseProtoNames: true}.Marshal(receipt)
@@ -843,7 +843,7 @@ func (p *GroupLagProber) DrainManualConsumers(ctx context.Context, expected []*p
 		return nil, nil, nil, nil, err
 	}
 	if report.ObservedEndMS < report.ObservedStartMS || report.ObservedEndMS-report.ObservedStartMS > 60000 {
-		return nil, nil, nil, nil, errors.New("manual P4 采样超出窗口")
+		return nil, nil, nil, nil, errors.New("manual P4 sampling exceeded 60-second window")
 	}
 	raw, err := json.Marshal(report)
 	return receipts, raw, first, last, err
@@ -971,24 +971,24 @@ type BoundConsumerGroup struct {
 
 func NewBoundConsumerGroup(config BoundConsumerGroupConfig, relay *drainproof.Session, handler func(context.Context, kafkago.Message) error) (*BoundConsumerGroup, error) {
 	if relay == nil || handler == nil || config.HandlerTimeout <= 0 || config.HandlerTimeout > 5*time.Minute {
-		return nil, errors.New("Kafka owner 缺少 relay、处理函数或有界处理预算")
+		return nil, errors.New("Kafka owner missing relay, handler, or bounded handler timeout")
 	}
 	if err := config.Group.Validate(); err != nil {
 		return nil, err
 	}
 	if config.Group.Timeout <= 0 || config.Group.Timeout > 10*time.Second {
-		return nil, errors.New("Kafka owner 组请求预算必须在十秒内")
+		return nil, errors.New("Kafka owner group request timeout must be within 10 seconds")
 	}
 	if config.Group.StartOffset != kafkago.FirstOffset {
-		return nil, errors.New("Kafka owner 不能以 latest 跳过无提交的历史")
+		return nil, errors.New("Kafka owner must not start at latest and skip uncommitted history")
 	}
 	if config.Reader.GroupID != "" || len(config.Reader.GroupTopics) != 0 || config.Reader.Partition != 0 || config.Reader.Topic != "" {
-		return nil, errors.New("Kafka owner 的 reader 模板不能另设组或分区")
+		return nil, errors.New("Kafka owner reader template must not set its own group or partition")
 	}
 	topics := map[string]bool{}
 	for _, topic := range config.Group.Topics {
 		if topic == "" || topics[topic] {
-			return nil, errors.New("Kafka owner 订阅为空或重复")
+			return nil, errors.New("Kafka owner subscription empty or duplicated")
 		}
 		topics[topic] = true
 	}
@@ -1110,15 +1110,15 @@ func sleepWithJitter(ctx context.Context, d time.Duration) bool {
 // boundHandlerPanicPoint 是回调 panic 的 safego 点位名（直接成为 safego_panic_total 的 label，必须是常量）。
 const boundHandlerPanicPoint = "kafkautil.bound_consumer.handle"
 
-var errBoundHandlerPanicked = errors.New("Kafka 已接纳记录的处理回调 panic（栈见 goroutine_panic 日志），本次未结清")
+var errBoundHandlerPanicked = errors.New("Kafka handler panicked on accepted record (stack in goroutine_panic log), not settled this attempt")
 
 // errBoundAssignmentOutOfRange：组内已提交位点早于日志起点（保留期已删掉未消费的消息）或晚于日志终点（topic 重建 / 日志截断）。
 // 不是暂时失败：继续读等于静默跳过或读错数据，只能 HOLD 等人工处理。
-var errBoundAssignmentOutOfRange = errors.New("Kafka assignment 提交点未知或已越过保留范围")
+var errBoundAssignmentOutOfRange = errors.New("Kafka assignment committed offset unknown or outside the retained log range")
 
 // errBoundRetentionSkipped：代次中途取到的记录前面有缺口，而日志起点已越过本组应到的位点 —— 中间那段没被本组处理就被保留期删掉了。
 // kafka-go 的分区 reader 遇 OffsetOutOfRange 会自己跳到日志起点，（重新）初始化时也会静默改到起点；照常接纳等于静默跳过，只能 HOLD。
-var errBoundRetentionSkipped = errors.New("Kafka 保留期删掉了本组还没处理的记录")
+var errBoundRetentionSkipped = errors.New("Kafka retention deleted records this group has not processed")
 
 // StopFetching 永久停止本 owner 取新；已拿到的记录仍要处理、提交并 join。
 func (c *BoundConsumerGroup) StopFetching() {
@@ -1276,7 +1276,7 @@ func (c *BoundConsumerGroup) readPartitionBounds(ctx context.Context, topic stri
 		}
 	}
 	if err != nil || connection == nil {
-		return 0, 0, errors.Join(errors.New("Kafka 分区 leader 不可读"), err)
+		return 0, 0, errors.Join(errors.New("Kafka partition leader unreadable"), err)
 	}
 	deadline, _ := budget.Deadline()
 	err = connection.SetDeadline(deadline)
@@ -1357,12 +1357,12 @@ func (c *BoundConsumerGroup) runGeneration(owner, generationContext context.Cont
 		for _, assignment := range assigned {
 			key := boundPartitionKey(topic, assignment.ID)
 			if assignment.ID < 0 {
-				c.fail(errors.New("Kafka assignment 分区为负"))
+				c.fail(errors.New("Kafka assignment partition is negative"))
 				c.StopFetching()
 				return
 			}
 			if _, exists := partitions[key]; exists {
-				c.fail(errors.New("Kafka 实际 assignment 重复"))
+				c.fail(errors.New("Kafka actual assignment duplicated"))
 				c.StopFetching()
 				return
 			}
@@ -1422,7 +1422,7 @@ func (c *BoundConsumerGroup) runGeneration(owner, generationContext context.Cont
 func (c *BoundConsumerGroup) consumePartition(fetchContext, generationContext context.Context, generation *kafkago.Generation, partition *boundPartition) {
 	defer func() {
 		if recovered := recover(); recovered != nil {
-			c.fail(errors.New("Kafka 已接纳处理 panic，结局未知"))
+			c.fail(errors.New("Kafka accepted-record processing panicked, outcome unknown"))
 			c.StopFetching()
 		}
 	}()
@@ -1439,7 +1439,7 @@ func (c *BoundConsumerGroup) consumePartition(fetchContext, generationContext co
 			}
 			if errors.Is(err, io.EOF) {
 				// reader 只在本代次全部 worker 返回之后才关；worker 还在却读到 EOF，说明所有权被破坏。
-				c.fail(errors.New("Kafka 分区 reader 在 worker 退出前被关闭"))
+				c.fail(errors.New("Kafka partition reader closed before worker exited"))
 				c.StopFetching()
 				return
 			}
@@ -1456,7 +1456,7 @@ func (c *BoundConsumerGroup) consumePartition(fetchContext, generationContext co
 		fetchDelay = 0
 		if message.Offset < expected {
 			// reader 只会顺序前进；回退说明它被别处重新定位过，接纳就会重复处理或把提交位点往回拨。
-			c.fail(fmt.Errorf("Kafka 分区 reader 回退：%s[%d] 应到 %d，取到 %d", partition.topic, partition.partition, expected, message.Offset))
+			c.fail(fmt.Errorf("Kafka partition reader rewound: %s[%d] expected offset %d, fetched %d", partition.topic, partition.partition, expected, message.Offset))
 			c.StopFetching()
 			return
 		}
@@ -1543,7 +1543,7 @@ func (c *BoundConsumerGroup) settleGuarded(fetchContext, generationContext conte
 	}()
 	defer func() {
 		if recovered := recover(); recovered != nil {
-			c.fail(errors.New("Kafka 已接纳记录结清过程 panic，结局未知"))
+			c.fail(errors.New("Kafka accepted-record settlement panicked, outcome unknown"))
 			c.StopFetching()
 			outcome = boundHeld
 		}
@@ -1575,7 +1575,7 @@ func (c *BoundConsumerGroup) settleGuarded(fetchContext, generationContext conte
 // 死信写成功才提交越过它，写失败照样退避重试写，不越过、不跳过。每次调用有 HandlerTimeout，退避封顶 30s 且带抖动。
 func (c *BoundConsumerGroup) settleAccepted(fetchContext, generationContext context.Context, generation *kafkago.Generation, partition *boundPartition, message kafkago.Message) boundOutcome {
 	if message.Topic != partition.topic || message.Partition != partition.partition || message.Offset < partition.committed {
-		c.fail(errors.New("Kafka reader 返回分区或 offset 与代次不符"))
+		c.fail(errors.New("Kafka reader returned partition or offset inconsistent with generation"))
 		c.StopFetching()
 		return boundHeld
 	}
@@ -1784,7 +1784,7 @@ func (c *BoundConsumerGroup) appendHistoryLocked(observation *boundGroupObservat
 		c.history = c.history[:len(c.history)-1]
 		if !c.compacted.fold(oldest) {
 			// 锁序与 FetchMessage 相同（c.mu → relay）。
-			c.failure = errors.Join(c.failure, drainproof.ErrHold, errors.New("Kafka 滚出窗口的代次原件结局不平"))
+			c.failure = errors.Join(c.failure, drainproof.ErrHold, errors.New("Kafka generation observation rolled out of window with unbalanced outcomes"))
 			c.relay.Hold()
 			observeBoundHold(c.config.Group.ID)
 		}
@@ -2125,7 +2125,7 @@ type boundDelivery struct {
 // 不支持死信：坏消息由批处理 owner 自己按业务口径处置（data_service 跳过并提交、记日志与计数）。
 func NewBoundMessageReader(config BoundConsumerGroupConfig, relay *drainproof.Session) (*BoundConsumerGroup, error) {
 	if config.DeadLetter != nil {
-		return nil, errors.New("Kafka reader 模式不支持死信")
+		return nil, errors.New("Kafka reader mode does not support dead letter")
 	}
 	// reader 模式的 SQL/事务预算由现有批处理 owner 负责；此值不改变其事务语义。
 	if config.HandlerTimeout == 0 {
@@ -2140,7 +2140,7 @@ func NewBoundMessageReader(config BoundConsumerGroupConfig, relay *drainproof.Se
 		capacity = 100
 	}
 	if capacity < 1 || capacity > 16384 {
-		return nil, errors.New("Kafka 交付队列超过固定预算")
+		return nil, errors.New("Kafka delivery queue capacity outside fixed budget")
 	}
 	owner.manual = true
 	owner.messages = make(chan *boundDelivery, capacity)
@@ -2150,7 +2150,7 @@ func NewBoundMessageReader(config BoundConsumerGroupConfig, relay *drainproof.Se
 // FetchMessage 不提交 offset。停止取新后缓冲中的未交付消息不计入 accepted，也不会提交。
 func (c *BoundConsumerGroup) FetchMessage(ctx context.Context) (kafkago.Message, error) {
 	if !c.manual {
-		return kafkago.Message{}, errors.New("handler 模式不允许另取消息")
+		return kafkago.Message{}, errors.New("handler mode does not allow fetching messages separately")
 	}
 	for {
 		c.mu.Lock()
@@ -2181,7 +2181,7 @@ func (c *BoundConsumerGroup) FetchMessage(ctx context.Context) (kafkago.Message,
 			partition := delivery.partition
 			if message.Topic != partition.topic || message.Partition != partition.partition || message.Offset < partition.committed || partition.pending[message.Offset] != nil {
 				c.mu.Unlock()
-				c.fail(errors.New("Kafka 实际交付重复或分区不符"))
+				c.fail(errors.New("Kafka actual delivery duplicated or partition mismatch"))
 				c.StopFetching()
 				return kafkago.Message{}, drainproof.ErrHold
 			}
@@ -2190,7 +2190,7 @@ func (c *BoundConsumerGroup) FetchMessage(ctx context.Context) (kafkago.Message,
 			if original := c.replay[key]; original != nil {
 				if original.payloadDigest != digest {
 					c.mu.Unlock()
-					c.fail(errors.New("Kafka 同 T/P/O 重放原件改变"))
+					c.fail(errors.New("Kafka replayed record changed for the same T/P/O"))
 					c.StopFetching()
 					return kafkago.Message{}, drainproof.ErrHold
 				}
@@ -2258,7 +2258,7 @@ func (c *BoundConsumerGroup) CommitMessages(ctx context.Context, messages ...kaf
 		}
 		if delivery == nil || delivery.generation != generation {
 			c.mu.Unlock()
-			c.fail(errors.New("Kafka 批提交不是本代次已交付原件"))
+			c.fail(errors.New("Kafka batch commit includes a record not delivered in this generation"))
 			c.StopFetching()
 			return drainproof.ErrHold
 		}
@@ -2272,7 +2272,7 @@ func (c *BoundConsumerGroup) CommitMessages(ctx context.Context, messages ...kaf
 	for _, replay := range c.replay {
 		if next := offsets[replay.message.Topic][replay.message.Partition]; next > replay.message.Offset {
 			c.mu.Unlock()
-			c.fail(errors.New("Kafka 批提交越过尚未恢复的已交付前缀"))
+			c.fail(errors.New("Kafka batch commit passes a delivered prefix not yet recovered"))
 			c.StopFetching()
 			return drainproof.ErrHold
 		}
@@ -2343,7 +2343,7 @@ func (c *BoundConsumerGroup) commitWithRetry(ctx, generationContext context.Cont
 
 // ErrUncommitted 表示一批已交付记录没有提交、已交还 Kafka 重投（提交失败，常见于再均衡或排空时逐个离组）。
 // 落库幂等的调用方只记日志、继续消费；不能把它当成落库失败，也不能据此 HOLD。
-var ErrUncommitted = errors.New("Kafka 已交付记录没有提交，已交还重投")
+var ErrUncommitted = errors.New("Kafka delivered records not committed, released for redelivery")
 
 // UncommittedError 列出被交还的记录（只含 T/P/O，按 T/P/O 排序）。errors.Is(err, ErrUncommitted) 与 errors.Is(err, 原因) 都成立。
 type UncommittedError struct {
@@ -2352,7 +2352,7 @@ type UncommittedError struct {
 }
 
 func (e *UncommittedError) Error() string {
-	return fmt.Sprintf("%v（%d 条）: %v", ErrUncommitted, len(e.Released), e.Cause)
+	return fmt.Sprintf("%v (%d records): %v", ErrUncommitted, len(e.Released), e.Cause)
 }
 
 func (e *UncommittedError) Unwrap() []error { return []error{ErrUncommitted, e.Cause} }
@@ -2481,7 +2481,7 @@ func (c *BoundConsumerGroup) appendResolvedReplayLocked(observation boundReplayO
 
 // errBoundReplayLost：确定性恢复票据所在分区回到本 owner 时，组在该分区从没提交过，日志起点却已越过票据——
 // 这条没被任何属主提交就被保留期删掉了。按 GROUP_COMMITTED_PAST 结清等于把丢失记成已处理，只能 HOLD。
-var errBoundReplayLost = errors.New("Kafka 确定性恢复票据没有任何提交就被保留期删掉")
+var errBoundReplayLost = errors.New("Kafka deterministic recovery ticket deleted by retention before any commit")
 
 // resolveReplayPassedLocked 结清组内已提交位点越过的确定性恢复票据：本代次分到的分区从 initial 起读，早于它的票据已由组内某个属主提交
 // （位点只在处理之后才推进），不会再交付给本 owner。不结清，它会永久悬着，之后同分区更高位点的提交还会被
@@ -2499,7 +2499,7 @@ func (c *BoundConsumerGroup) resolveReplayPassedLocked(generation *kafkago.Gener
 		delete(c.replay, key)
 		finished = append(finished, delivery.finish)
 		if !partition.groupCommitted {
-			lost = errors.Join(lost, fmt.Errorf("%w: %s[%d]@%d，组在该分区没有已提交位点，日志起点已是 %d", errBoundReplayLost, delivery.message.Topic, delivery.message.Partition, delivery.message.Offset, partition.initial))
+			lost = errors.Join(lost, fmt.Errorf("%w: %s[%d]@%d, group has no committed offset on this partition, log start is already %d", errBoundReplayLost, delivery.message.Topic, delivery.message.Partition, delivery.message.Offset, partition.initial))
 			continue
 		}
 		c.appendResolvedReplayLocked(boundReplayObservation{Topic: delivery.message.Topic, Partition: delivery.message.Partition, Offset: delivery.message.Offset, FirstGeneration: delivery.originGeneration, CommittedGeneration: generation.ID, PayloadDigest: delivery.payloadDigest[:], Resolution: boundReplayGroupCommittedPast})
@@ -2528,7 +2528,7 @@ func (c *BoundConsumerGroup) waitDelivered(_ context.Context, _ *kafkago.Generat
 					delete(partition.pending, offset)
 				}
 			}
-			c.failure = errors.Join(c.failure, errors.New("Kafka 已交付批次没有本代次确认提交"))
+			c.failure = errors.Join(c.failure, errors.New("Kafka delivered batch has no confirmed commit in this generation"))
 			c.signalLocked()
 			c.mu.Unlock()
 			c.relay.Hold()
@@ -2681,7 +2681,7 @@ func (c *BoundConsumerGroup) ReportProcessingFailure(ctx context.Context, outcom
 		key := boundDeliveryKey(message)
 		if delivery == nil || delivery.generation != generation || selected[key] != nil {
 			c.mu.Unlock()
-			c.fail(errors.New("Kafka 失败批次不是本代次实际已交付票据"))
+			c.fail(errors.New("Kafka failed batch includes a ticket not actually delivered in this generation"))
 			c.StopFetching()
 			return drainproof.ErrHold
 		}
@@ -2689,14 +2689,14 @@ func (c *BoundConsumerGroup) ReportProcessingFailure(ctx context.Context, outcom
 	}
 	if outcome == ProcessingOutcomeUnknown {
 		c.mu.Unlock()
-		c.fail(errors.New("SQL 批次提交结局未知，保留 T/P/O 原件并 HOLD"))
+		c.fail(errors.New("SQL batch commit outcome unknown, keeping T/P/O records and holding"))
 		c.StopFetching()
 		return drainproof.ErrHold
 	}
 	// 只限尚未结清的票据；已结清的原件是滚动窗口（appendResolvedReplayLocked），长寿 owner 不会因此 HOLD。
 	if len(c.replay)+len(selected) > 16384 {
 		c.mu.Unlock()
-		c.fail(errors.New("Kafka 确定性恢复票据超过固定预算"))
+		c.fail(errors.New("Kafka deterministic recovery tickets exceed fixed budget"))
 		c.StopFetching()
 		return drainproof.ErrHold
 	}

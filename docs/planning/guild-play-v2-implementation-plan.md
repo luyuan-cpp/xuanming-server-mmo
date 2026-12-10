@@ -38,7 +38,7 @@
 
 | 文件 | 新增类型 / 字段（精确字段号） |
 |---|---|
-| `proto/common/rollback/transaction_log.proto` | `TX_GUILD_BOUNTY_ESCROW = 41;`（`GUILD_DEBIT` 预扣追杀银两）<br>`TX_GUILD_WAR_REWARD = 42;`（`GUILD_CREDIT` 帮战银两/周宝箱/灵脉分红）<br>`TX_GUILD_BOUNTY_PAYOUT = 43;`（`GUILD_CREDIT` 追杀赏金/反杀赏金/过期退款） |
+| `proto/common/rollback/transaction_log.proto` | `TX_GUILD_BOUNTY_ESCROW = 41;`（`GUILD_DEBIT` 预扣追杀银两）<br>`TX_GUILD_WAR_REWARD = 42;`（`GUILD_CREDIT` 帮战银两/周宝箱/灵脉分红）<br>`TX_GUILD_BOUNTY_PAYOUT = 43;`（`GUILD_CREDIT` 追杀赏金/反杀赏金；2026-12-07 起不再含退款）<br>`TX_GUILD_BOUNTY_REFUND = 63;`（`GUILD_CREDIT` 发布人本金退还：到期退回、撕单退发布人那一半；不判获取封禁，2026-12-07 追加，见文末「帮战资产指令终结之后的提示」） |
 | `proto/match/match_service.proto` | `MatchMode`: `MATCH_MODE_GUILD_WAR_PVP = 9;`（真人帮战）、`MATCH_MODE_GUILD_WAR_SIEGE = 10;`（踢守旗阵/灵脉守卫） |
 | `proto/battle/battle_data.proto` | `BattlePlayerSnapshot`: `bool ai_controlled = 25;`（守旗阵托管单位）<br>`eBattleActivityKind`: `BATTLE_ACTIVITY_KIND_GUILD_WAR = 2;`<br>`BattleActivityContext`: `uint64 defender_guild_id = 8;`、`uint32 leyline_id = 9;`、`uint32 war_battle_kind = 10;`（1=界面真人/2=守旗踢馆/3=野外路遇/4=灵脉现场/5=追杀结单）、`uint64 bounty_id = 11;`、`repeated uint64 attacker_player_ids = 12;`、`repeated uint64 defender_player_ids = 13;`、`uint32 week_key = 14;`（仅紧凑 ID，绝不塞快照） |
 | `proto/battle/player_battle.proto` | `BattleStateS2C`: `uint32 guild_war_frenzy_stacks = 12;`（第 12 回合起每回合 +1，每层伤害 +15%、疗盾 -15%，客户端据此展示「决胜煞气」徽标） |
@@ -105,10 +105,10 @@
   Run: `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`（及导表命令 `dev.bat gen` 或 `data_table_exporter`）
   Expected: 退出码 0，无 schema/FK/tip 冲突告警。
 - [ ] **Step 2: 同步同级 Unity 客户端并执行编译体检**
-  Run: `cd D:\luyuan\mmorpg-client && .\gen.bat client`
+  Run: `cd <客户端仓根> && .\gen.bat client`
   Expected: `sync_tables.ps1`、`gen_proto.ps1`、`gen_messageids.ps1`、`client_compile_check.ps1` 全部 0 错误。
 - [ ] **Step 3: 登记 `go/guild/internal/constants/constants.go` 新 tip 常量并跑静态护栏单测**
-  Run: `cd D:\luyuan\xuanming-server-mmo-cpp\go\guild && go test ./internal/constants/...`
+  Run: `cd <本仓根目录>\go\guild && go test ./internal/constants/...`
   Expected: `TestNoHandWrittenTipCodes` PASS。
 
 ---
@@ -149,14 +149,14 @@
 - Test: `cpp/tests/bag_test/player_battle_settlement_test.cpp`
 
 **Interfaces:**
-- Consumes: `MatchMode::{GUILD_WAR_PVP, GUILD_WAR_SIEGE}`、`TransactionType::{TX_GUILD_BOUNTY_ESCROW, TX_GUILD_WAR_REWARD, TX_GUILD_BOUNTY_PAYOUT}`。
-- Produces: `EvaluateBattle` 支持帮战真人（胜 15 / 达门槛负平 10）与守旗踢馆（胜 10 / 负 0）；`GUILD_DEBIT` 放行 `TX_GUILD_BOUNTY_ESCROW`、`GUILD_CREDIT` 放行 `TX_GUILD_WAR_REWARD` 与 `TX_GUILD_BOUNTY_PAYOUT`；`ApplySettlementToEntity` 对帮战模式实行零战损（不扣血蓝、不回写伤亡、不扣背包药，仅结算 660 材料与近况）；只读快照构建函数供守旗阵抓拍复用。
+- Consumes: `MatchMode::{GUILD_WAR_PVP, GUILD_WAR_SIEGE}`、`TransactionType::{TX_GUILD_BOUNTY_ESCROW, TX_GUILD_WAR_REWARD, TX_GUILD_BOUNTY_PAYOUT, TX_GUILD_BOUNTY_REFUND}`（`TX_GUILD_BOUNTY_REFUND` 2026-12-07 追加）。
+- Produces: `EvaluateBattle` 支持帮战真人（胜 15 / 达门槛负平 10）与守旗踢馆（胜 10 / 负 0）；`GUILD_DEBIT` 放行 `TX_GUILD_BOUNTY_ESCROW`、`GUILD_CREDIT` 放行 `TX_GUILD_WAR_REWARD`、`TX_GUILD_BOUNTY_PAYOUT` 与 `TX_GUILD_BOUNTY_REFUND`（后者 `GainBlockService::CountsAsGain` 返回 false，获取封禁不拦）；`ApplySettlementToEntity` 对帮战模式实行零战损（不扣血蓝、不回写伤亡、不扣背包药，仅结算 660 材料与近况）；只读快照构建函数供守旗阵抓拍复用。
 
 - [ ] **Step 1: 写失败单测**
   断言：① `GuildWarPvpWinGives15AndEligibleLossGives10`；② `GuildWarPvpAfkLossGives0`（1 回合速败 `pvpLossIneligible=true`）；③ `GuildWarSiegeWinGives10AndLossGives0`；④ `GuildWarSettlementDoesNotDrainHpMpOrItems`；⑤ `AssetOpAllowsGuildBountyEscrowAndWarRewards`。
 - [ ] **Step 2: 实现 Scene 最小改动**
   - `player_equipment_material_reward.cpp`：`EvaluateBattle` 中 `MATCH_MODE_GUILD_WAR_PVP` 并入 PVP 15/10 分支，`MATCH_MODE_GUILD_WAR_SIEGE` 并入 PVE 胜 10（无困难加奖）分支；
-  - `asset_op_system.cpp`：`kAssetOpStreamRules` 放行 `TX_GUILD_BOUNTY_ESCROW`（`GUILD_DEBIT`）及 `TX_GUILD_WAR_REWARD` / `TX_GUILD_BOUNTY_PAYOUT`（`GUILD_CREDIT`，并允许 `GUILD_CREDIT` 同时发货币+绑定物品，复用现有 `AssetBundle`）；
+  - `asset_op_system.cpp`：`kAssetOpStreamRules` 放行 `TX_GUILD_BOUNTY_ESCROW`（`GUILD_DEBIT`）及 `TX_GUILD_WAR_REWARD` / `TX_GUILD_BOUNTY_PAYOUT` / `TX_GUILD_BOUNTY_REFUND`（`GUILD_CREDIT`；退款 2026-12-07 追加，每流白名单上限随之由 4 改 5，并允许 `GUILD_CREDIT` 同时发货币+绑定物品，复用现有 `AssetBundle`）；
   - `player_battle.cpp`：识别 `MATCH_MODE_GUILD_WAR_PVP/SIEGE` 走无损战后满血满蓝恢复。
 - [ ] **Step 3: 跑 C++ 无裸指针门禁与串行构建单测**
   Run: `python tools/scripts/tests/test_cpp_no_raw_pointer_member.py`
@@ -182,7 +182,7 @@
 - [ ] **Step 2: 实现 `start_guild_war_battle.go` 及 `gather.go` 扩展**
   复用 `StartActivityBattle` 验签、发号、SQL 成局与 `runFormationGather` 补偿链，绝不新造排队池；严禁把快照塞进 `activity_context`。
 - [ ] **Step 3: 跑 `go/match` 测试**
-  Run: `cd D:\luyuan\xuanming-server-mmo-cpp\go\match && go test ./internal/logic/... ./internal/server/...`
+  Run: `cd <本仓根目录>\go\match && go test ./internal/logic/... ./internal/server/...`
   Expected: 全绿 PASS。
 
 ---
@@ -213,7 +213,7 @@
 - [ ] **Step 3: 实现 `war/rules.go`、`data/war_repo.go`、`logic/war_logic.go` 并接线 `guild_server.go` 与 `trial_result_consumer.go`**
   严格守：事务内零 RPC（守旗快照先取后入库、调用 `MatchInternal.StartGuildWarBattle` 在事务外、通过 `guild_asset_op` outbox 异步可靠发银两/物品与预扣追杀银两）。
 - [ ] **Step 4: 跑 `go/guild` 全量单测**
-  Run: `cd D:\luyuan\xuanming-server-mmo-cpp\go\guild && go test ./...`
+  Run: `cd <本仓根目录>\go\guild && go test ./...`
   Expected: 全部单测（含锁序、表数守卫、`TestNoHandWrittenTipCodes` 与新增帮战单测）PASS。
 
 #### Task 7: Unity 客户端纯 C# 非 UI 网络与状态层（`GuildWarClient`）
@@ -233,7 +233,7 @@
 - [ ] **Step 2: 实现 `GuildWarModels.cs` 与 `GuildWarClient.cs`**
   遵守 WebGL2 单线程与 IL2CPP 约束（无 `Task.Run`/`Thread`/`Reflection.Emit`）。
 - [ ] **Step 3: 跑 Unity 客户端编译与测试体检**
-  Run: `cd D:\luyuan\mmorpg-client && pwsh -File tools/client_compile_check.ps1`
+  Run: `cd <客户端仓根> && pwsh -File tools/client_compile_check.ps1`
   Expected: 主程序集与 EditMode 测试程序集 0 错误。
 
 ---
@@ -262,7 +262,7 @@
 #### Task 9: Java 独立服（`xuanming-server-mmo`）双端契约同步与全量对齐
 
 **Files:**
-- Sync (工具生成，禁手改): `java tools/ContractSync.java --mmorpg D:\luyuan\xuanming-server-mmo-cpp`
+- Sync (工具生成，禁手改): `java tools/ContractSync.java --mmorpg <本仓根目录>`
 - Modify: `game-battle-engine`（`TurnBattleEngine.java` / `BattleUnit.java`：`aiControlled` + 第 12 回合决胜煞气 + 平局）
 - Modify: `game-battle`（`BattleRoomServiceImpl.java`）
 - Modify: `game-scene`（`BattleSettlementService.java` / `PlayerBattleService.java` / 资产流白名单 / 阶段 2 野外点战）
@@ -285,7 +285,7 @@
 
 ### 0. 两条事务的完整步骤（读代码前先看这里）
 
-**结算事务 `WarRepo.SettleWarBattle`**（锁序严格单调：护栏副本 → G → M → Q → O → C → 灵脉 → 周进度 → 个人态 → 追杀令 → 对局 → 宿敌 → 待入账；护栏副本与待入账两步是 r2-gw#5 / #6 加的，见本节 §7、§8）：
+**结算事务 `WarRepo.SettleWarBattle`**（锁序严格单调：护栏副本 → G → M → Q → O → C → 灵脉 → 周进度 → 个人态 → 追杀令 → 对局 → 宿敌 → 约战 → 待入账；护栏副本与待入账两步是 r2-gw#5 / #6 加的，见本节 §7、§8；第 6 步的个人态复核与约战一步是 2026-12-07 加的，见末节「帮战奖励数值对齐策划表」）：
 
 | 步 | 做什么 | 关键点 |
 |---|---|---|
@@ -296,8 +296,9 @@
 | 3 | 战后奖励指令与追杀令转账指令（领赏、撕单退发布者）并成**一个按 player_id 升序的序列**插入 | 指令号事务前预发，用不上就丢弃；某人护栏冻结中或本流未决已满 → 他那一笔不插、记待入账（第 10 步），已删除 → 放弃 |
 | 3b | 占领赏人当日领赏次数（`upsertCounterWithLimit`，此时已持他的 GUILD_CREDIT seq 行） | 第 0 步之后被并发占满 → `ErrWarSettleStale` |
 | 4 | 按 leyline_id 升序**逐行点锁本区全部灵脉**，与算 `BannerDelta` 用的快照逐项比对后写新旗势 | 不符 → `ErrWarSettleStale` |
-| 6 | 个人态；追杀成功时给目标 30 分钟免再挂保护 | 目标必在守方名单里，行已在本步锁住 |
+| 6 | 个人态；追杀成功时给目标 30 分钟免再挂保护 | 目标必在守方名单里，行已在本步锁住；两方首人的个人态与事务外读到的 `PlayerStateBasis` 逐项比对，不符 → `ErrWarSettleStale`（2026-12-07） |
 | 7 | **点锁追杀令**，按锁内的行再调一次 `ResolveBounty`，与第 0 步计划逐字段相同才写 | 不同 → `ErrWarSettleStale`，前面按旧计划做的转账一并回滚 |
+| 9b | 本局按宿敌约战结算时（`FeudID` 非 0）点锁约战行（锁序位置 22），复核仍在进行，计入胜场与两方帮本局实际入账的战功（2026-12-07） | 已收官、或本局结束时已过约战结束时刻 → `ErrWarSettleStale`，重算成非约战局 |
 | 10 | 第 3 步没能当场插指令的那几笔插进 `guild_war_credit_owed`（锁序位置 24，全序末尾） | 对局幂等闸门（第 8 步）已保证首次落定；转换时原样用预发的 op_id |
 
 `SettleGuildWarResult` 遇 `ErrWarSettleStale` 从头重读重算（含发号、读灵脉快照、算奖励），进程内最多 3 次，仍冲突就返回错误交 Kafka 退避重投。
@@ -342,7 +343,7 @@
 - 撕单：同事务置 TORN，托管的一半（向下取整）给目标，其余退发布者 —— 银两档退扣税后托管的另一半银两给发布者本人；公费档的赏金池是系统配给的、不是谁出的，退的是**发单帮实付帮会资金的一半**，直接在 SQL 里加 `funds`，帮会已解散就跳过并打日志。
 - 公费档实付资金写进单上的新列 `escrow_guild_funds`（`GuildWarBountyRecord` 字段 18），到期与撕单都按它退，不按退款那一刻的配表。
 - 每日领赏上限在改追杀令之前判：领赏人当日已满就**整笔不转移** —— 追杀令保持 ACTIVE、反杀数不加、托管不动，本局其余结算照常，打一条英文日志（含 bounty_id；player_id 只进日志，不进指标 label）。
-- 到期收尾：status=2 且过期超过 15 分钟的追杀令置 EXPIRED 并原路退回（银两档给发布者插 GUILD_CREDIT，交易类型复用 `TX_GUILD_BOUNTY_PAYOUT` —— 它本来就登记了「过期本金退还」，scene 资产通道白名单已放行；公费档退帮会资金）。每张一个事务，行锁 + 状态复核，多副本并发也只退一次。status=1（扣款尚未终结）的不动，扣款终结成 ACTIVE 之后的下一轮再处理。
+- 到期收尾：status=2 且过期超过 15 分钟的追杀令置 EXPIRED 并原路退回（银两档给发布者插 GUILD_CREDIT，交易类型原先复用 `TX_GUILD_BOUNTY_PAYOUT`，2026-12-07 改为专用的 `TX_GUILD_BOUNTY_REFUND`，撕单退发布人那一半同样改用它：退的是发布人自己托管的本金，不是获取，单玩家获取封禁不该拦它 —— 与拍卖退回、约战退款、赠礼退款同一口径，理由见文末「帮战资产指令终结之后的提示」；公费档退帮会资金）。每张一个事务，行锁 + 状态复核，多副本并发也只退一次。status=1（扣款尚未终结）的不动，扣款终结成 ACTIVE 之后的下一轮再处理。
 - 扣款失败（预扣被拒 / 中止 / 放弃）改置新终态 `GUILD_WAR_BOUNTY_STATUS_ESCROW_FAILED = 6`；`EXPIRED = 5` 只表示「到期且托管已原路退回」。
 - 到期收尾挂在待入队物品循环上（与合服榜折叠同理，借它的节拍与排空接入），按轮数折成约每分钟一轮，每轮至多 100 张，按游标翻页。
 
@@ -400,7 +401,7 @@
 
 ### 6. 给 Gemini 的验证
 
-1. 生成（仓库根目录）：`pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`。`guild.proto` 是客户端可见协议，按 AGENTS §4 在 `D:\luyuan\mmorpg-client` 跑 `tools/gen_proto.ps1`、`tools/gen_messageids.ps1`、`tools/client_compile_check.ps1`。
+1. 生成（仓库根目录）：`pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`。`guild.proto` 是客户端可见协议，按 AGENTS §4 在客户端仓（`luhailong-cpp/mmorpg-client`）跑 `tools/gen_proto.ps1`、`tools/gen_messageids.ps1`、`tools/client_compile_check.ps1`。
 2. 编译与静态检查：`cd go/guild; go build ./...; go vet ./...`；仓库根目录 `python tools/scripts/check_log_text_english.py`。
 3. 纯单测：`cd go/guild; go test ./internal/war/... ./internal/logic/... -count=1`（重点 `TestBountyHuntable*`、`TestResolveBounty*`、`TestBountyExpiryRefund*`、`TestBannerDeltaBasisHolds*`、`TestClientWarTargetHints*`、`TestWarBountyExpiryEveryRounds*`）。
 4. 真库：设 `GUILD_TEST_MYSQL_DSN`（库名 `guild_test`），`cd go/guild; go test ./internal/data -run "GuildWarBounty|SettleWarBattle_|ExpireBounty_" -count=1 -v`，全部 PASS、不得 SKIP；再跑 `go test ./internal/data -count=1` 全包。
@@ -533,3 +534,290 @@
 5. 真库 TiDB（护栏）：设 `GUILD_ROLE_TEST_DSN`（本地独占 TiDB，见 `role_identity_tidb_test.go`），`go test ./internal/data -run 'TestTiDBWarSettle|TestTiDBExpireBountyOwes|TestTiDBPendingGuildBlocksFreezeAndRemoval' -count=1 -v` 全部 PASS、不得 SKIP。
 6. 全包：`go test ./internal/data -count=1`、`go test ./... -count=1`；带 integration 标签的经济端到端：`go test -tags integration ./internal/logic -count=1`（删表清单新增 `guild_war_credit_owed`，`resetEconomyFlowSchema` 按表数守着）。
 7. 已有本地库：重建 `guild_war_bounty`（补索引）；新表由 schemamigrate 补建。
+
+---
+
+## 帮战资产指令终结之后的提示（2026-12-05～07）
+
+> 在 Opus 5.5 上写，建议 2026-12-10 之后用 Fable 5.2 Max 独立复核。技术口径、取舍与没选的做法见 [05-economy.md](../design/guild-phase2/05-economy.md) §5.30.1，资产通道相关的三条见 [fair-monetization-v2-asset-seams.md](../design/fair-monetization-v2-asset-seams.md) §1.7。编译、生成与单测都没有运行记录，交 Gemini（见本节末）。
+
+### 1. 需求
+
+帮战发给玩家的银两（战后奖励、战功宝箱、灵脉分红、追杀赏金、追杀令本金退还）和发追杀令时的托管扣款，都经 scene 资产通道落到角色身上。当场投不进去的（背包满、不在线、scene 忙、预算不够）交给后台重投循环。玩家要能知道后台那一笔的结局，口径与当场到账一致；帮徽买断后台终结而没扣成时，下单人也要有提示。
+
+### 2. 查到的问题
+
+| # | 问题 | 玩家看到的 |
+|---|---|---|
+| 1 | 资产指令终结回调对帮战三种指令走「未知种类」：打 ERROR、不推 | 后台补到账的银两一直显示旧数，直到他自己重拉背包；发追杀令的人看到的一直是「扣款确认中」 |
+| 2 | 帮战结算（Kafka 消费）当场投递时打了「同步投递」标记，终结回调因此不推 | 结算当场到账的那几笔同样一直显示旧数（结算时没人拿着回包） |
+| 3 | 帮战当场投递带 0 作租约令牌 | scene 回「稍后再投」时改期失败，这一笔要干等插行租约过期（缺省 `AssetOp.LeaseMs` = 10 秒）才轮到重投，重投次数也不加 |
+| 4 | 领取回包只要投递不报错就报「已到账」 | 被改期、被拒的也提示「已领取」 |
+| 5 | 发追杀令的回包报发单事务里的「扣款确认中」 | 当场已经扣到账或判拒，界面仍停在「扣款确认中」 |
+| 6 | 托管只扣到一部分时追杀令永远卡在「扣款确认中」 | 发布人的钱被扣了一部分，追杀令既不生效也不作废（扣款包只有银两一种货币，scene 正常路径走不到，只可能来自人工终结；改成作废是防御） |
+| 7 | 追杀令本金退还与赏金同一交易类型，单玩家获取封禁会把退款当获取拦掉 | 被封禁获取期间到期的追杀令，发布人自己的本金退不回来 |
+| 8 | 帮徽买断后台终结而没扣成，下单人没有任何提示 | 下单人不知道要重新买断 |
+| 9 | 帮战窗口关着时来的 `WAR_UPDATED` 被丢掉，打开窗口只在没拉过时才拉 | 关窗期间的变动（追杀令生效、作废、结单）要等重登才看得到 |
+
+### 3. 做法（玩家视角）
+
+- **帮战银两到账**：全部到账推「入账结算」（`DELIVERY_DONE`），客户端重拉背包；被拒、中止、放弃或只到一部分推新类 `WAR_CREDIT_NOT_DELIVERED`（20），客户端重拉背包并提示「奖励发放异常，未能全部到账，请联系客服处理。」—— 与领取回包报异常同一句，帮战窗口重拉总览后提示仍留着。
+- **追杀令托管**：后台扣到账推 `WAR_BOUNTY_ACTIVATED`（18），客户端重拉背包与帮战总览，提示已发布；没扣成（含只扣到一部分，追杀令作废）推 `WAR_BOUNTY_ESCROW_FAILED`（19），提示「追杀令赏金扣款未成功，追杀令已作废。」。只告诉发布人，与发单当场到账时一致。
+- **帮徽买断后台没扣成**：只给下单人推 `EMBLEM_UNLOCK_NOT_CHARGED`（17），提示「帮会徽记买断未成交，灵石未扣除，可重新买断。」，不重拉帮会。
+- **当场投递**：领取、发单这类玩家 RPC 的结局在回包里，不推；回包只在这一次真的终结了才报终态，否则报「已登记 / 正在确认」，到账另有推送。发追杀令的回包回读追杀令的真实状态。帮战结算没人拿着回包，照常推。
+- **追杀令本金退还**（到期退回、撕单退发布人那一半）改用新交易类型 `TX_GUILD_BOUNTY_REFUND = 63`，获取封禁不拦（与拍卖退回、约战退款、赠礼退款同一口径）；赏金仍用 `TX_GUILD_BOUNTY_PAYOUT`，照常判获取封禁。
+- **帮战窗口**：关着时收到 `WAR_UPDATED` 只记「总览已过时」，下次打开重拉；结算按攻守两方各推一次 `WAR_UPDATED`。
+
+**按规则不补的结局**（不是缺陷，提示照常给）：获取封禁期间被拒的帮战奖励与赏金按封禁规则作废；溢出或配置坏导致的被拒由 scene 记 ERROR，转人工；玩家离线超过 180 天的未决指令由全局放弃策略收尾。托管与帮徽买断的扣款包都只有一种货币，scene 扣款在改动之前全部预检、唯一一笔扣不成时什么也没改（回 RETRY），所以「只扣到一部分」在正常路径上走不到，只可能来自人工终结；万一出现，追杀令照样作废并提示发布人，扣掉的部分随人工流程处理。
+
+### 4. 水平扩展
+
+提示只从终结这一行的那个 guild 副本发出：终结是 `status = PENDING` 的条件更新，一行只有一个赢家，推送至多一次；不新增状态、锁或副本间协调。推送走既有的 gate 命令通道，摘要写核心 Redis。客户端提示只看推送类型与 target 是否本人，不依赖推送先后。
+
+### 5. 执行步骤（已完成的代码，待 Gemini 生成、编译、跑测）
+
+1. 协议：`proto/guild/guild.proto` 推送类型 17～20；`proto/common/rollback/transaction_log.proto` 交易类型 63；`proto/guild/guild_db.proto` 注释。
+2. C++：`gain_block_service.h`（63 不算获取）、`asset_op_system.cpp`（`GUILD_CREDIT` 放行 63，每流白名单上限 4 → 5）、`asset_op_system_test.cpp`（`BountyRefundOfOwnEscrowIgnoresCurrencyGainBlock`）。
+3. Go guild：`economy_logic.go`、`war_logic.go`、`guild_emblem_logic.go`、`push.go`、`data/asset_store.go`、`data/war_repo.go` 与对应单测（清单见 05-economy §5.30.1「测试」）。
+4. 客户端：`GuildClient.cs`、`GuildWarClient.cs`、`GuildUiRoot.cs`、`GuildWarWindow.cs`，EditMode `GuildUiTests.cs`、`GuildWarClientAndUiTests.cs`；三句新文案待导表。
+5. Java 版：同口径对齐，记入 Java 仓 `PARITY.md` 待做。
+
+### 6. 给 Gemini 的验证
+
+1. `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`，重编 scene 与 guild。
+2. C++：构建后跑 `asset_op_system_test`（新增用例与全部既有用例）。
+3. Go：`cd go/guild; go build ./...; go vet ./...; go test ./internal/logic/... -count=1`；`go test ./internal/data/... -count=1`（需要 `GUILD_TEST_MYSQL_DSN`，新增 `TestPostBountyEscrowFinalizeSettlesTheBounty`，退款按交易类型断言的既有用例）。
+4. 客户端：`tools/gen_proto.ps1`、`tools/gen_messageids.ps1`、`pwsh -File tools/run_localization_extractor.ps1 --apply` 并补三句英文（「帮会徽记买断未成交，灵石未扣除，可重新买断。」→ "Guild emblem purchase did not go through. No Spirit Stones were deducted; you can buy it again."；「追杀令赏金扣款未成功，追杀令已作废。」→ "The bounty escrow could not be collected; the bounty has been voided."；「奖励发放异常，未能全部到账，请联系客服处理。」→ "Reward delivery failed or was incomplete. Please contact customer support."），再跑 `tools/client_compile_check.ps1` 与 EditMode 两个测试类。
+5. `python tools/scripts/check_log_text_english.py`。
+
+## 灵脉易主与追杀令播报（2026-12-07）
+
+> 在 Opus 5.5 上写（AGENTS §10.3 要求写代码用 Fable 5.2 Max，本次未满足），建议之后用 Fable 5.2 Max 独立复核。编译、生成与单测都没有运行记录，交 Gemini（见本节第 9 步）。
+
+### 1. 需求
+
+- 协议早就有 `GUILD_WAR_ALERT_KIND_LEYLINE_CAPTURED = 2`（灵脉易主）与 `GUILD_WAR_ALERT_KIND_BOUNTY_RESOLVED = 4`（追杀令结案），客户端也有横幅文案，但服务端从来没发过。
+- 策划依据（[guild-play-v2.md](guild-play-v2.md)）：灵脉破旗易主要让攻守两帮第一时间知道；追杀成功「全帮播报雪耻」；被追杀者「成功击退追杀者……并全帮播报」；反杀够撕单数的不同追兵撕单。
+- 完成标准：在对的时间推给对的人；Kafka 重投不重复播；不连库的单测；客户端文案与字段对得上；设计落盘。
+
+### 2. 动手时查到的问题（全部当场修，不留到以后）
+
+| # | 问题 | 后果 | 处理 |
+|---|---|---|---|
+| 1 | 破旗却占不了（攻方帮已占着别座，每帮限占 1 座不兼并）时，灵脉回归无主。原协议只有「易主」一种，客户端文案是「攻占了」 | 照原样发会把「回归无主」说成「被某帮攻占」 | 新增 `LEYLINE_RETURNED_UNOWNED = 9` |
+| 2 | `BOUNTY_RESOLVED` 只有一种，客户端分不清是追兵雪耻还是目标撕单 | 文案只能写含糊的「追杀令已结案」 | 新增 `GuildWarAlertS2C.bounty_status = 17`（COMPLETED / TORN_BY_TARGET） |
+| 3 | 策划写了单次反杀「全帮播报」，代码没有 | 反杀博弈的高光时刻没人知道 | 新增 `BOUNTY_COUNTER_KILL = 10` 与 `counter_kills = 18`、`counter_kill_tear = 19` |
+| 4 | 解散帮会释放灵脉在解散事务**提交之后**另跑两条自动提交语句，错误用 `_ =` 丢弃；结算破旗时也不看攻方帮还在不在 | ①两条语句之间进程崩溃或语句失败，灵脉永远插着一个已不存在的帮的旗；②解散提交、释放跑完之后，一场开战更早的结算才提交，把灵脉判给已解散的帮，同样永久插旗（还会播一条「某帮攻占」） | 释放灵脉、删守旗快照挪进解散事务（锁序 13、14）；结算破旗时第 1 步锁攻方帮会行复核「攻方帮还在不在」，算旗势时攻方帮已解散则破旗回归无主（见第 5 节） |
+| 5 | 发追杀令回包的 `counter_kills_to_tear` 写死默认值，结算与总览用的是配表值 | 配表改了撕单数，发单界面显示的撕单数与实际不符 | 抽出 `war.CounterKillTearOf(rule)`，回包与结算同一口径 |
+| 6 | 客户端横幅同一时刻只显示一条，新的直接顶掉正在显示的；同一局结算会连着到两三条播报（连胜终结 + 易主 + 追杀令结案） | 前面的播报一闪而过，等于漏看 | 横幅改为有界队列逐条显示（第 3 节末） |
+| 7 | 客户端收到改变帮战局面的播报不刷新总览；服务端的 `WAR_UPDATED` 只发给本局参战人，播报却发给整帮 | 没参战的帮众看到「灵脉易主」横幅，帮战页还是旧主人；宿敌战书、开战、收官本来就只有播报、没有 `WAR_UPDATED`，目标帮缓存的总览里看不到战书，要手动点刷新 | 收到这几类播报与 `WAR_UPDATED` 同样处理（第 3 节末） |
+| 8 | `proto/guild/guild.proto` 里 `TORN_BY_TARGET` 的注释写死「反杀 2 人」 | 撕单数其实是配表 `GuildWarRule.bounty_counter_kill_tear`（未填默认 2），读协议的人会被误导 | 注释改为指向配表 |
+
+### 3. 收件人、时点与字段
+
+| 种类 | 什么时候发 | 推给谁 | 字段 |
+|---|---|---|---|
+| `LEYLINE_CAPTURED = 2` | 结算提交后，本局把灵脉判给攻方帮（原属别帮或无主） | 攻方帮、原占领帮此刻的全体成员（原来无主就只有攻方帮） | `leyline_id`、`scene_config_id`、`attacker_guild_name`、`defender_guild_name`（原来无主不填：守方是灵脉守卫，不是帮）、`battle_id` |
+| `LEYLINE_RETURNED_UNOWNED = 9` | 结算提交后，本局破旗但攻方帮占不了（已占别座，或开战后已解散），灵脉回归无主 | 攻方帮、原占领帮 | 同上（原来一定有主，`defender_guild_name` 一定有） |
+| `BOUNTY_RESOLVED = 4` | 结算提交后，本局把追杀令结了案：追杀成功销单（COMPLETED）或目标反杀够数撕单（TORN_BY_TARGET） | 发单帮、本局追兵帮、目标帮 | `bounty_id`、`battle_id`、`bounty_status`、`actor_name` = 本局追兵、`target_name` = 追杀目标、`attacker_guild_name` / `defender_guild_name` = 两人所在帮、`reward_silver`（COMPLETED：追兵领走的赏金；TORN：目标拿走的那一半，另一半退发布方） |
+| `BOUNTY_COUNTER_KILL = 10` | 结算提交后，目标反杀了一名（与上一名不同的）追兵、还没到撕单数，追杀令仍挂单 | 同上 | 同上（不填 `bounty_status` 与 `reward_silver`），加 `counter_kills`（含本局的累计数）、`counter_kill_tear`（撕单所需数，与本局判定用的是同一个配表值） |
+
+不播的情形：只扣 / 回旗势、护盾期内、灵脉守卫被已占别座的帮打破（仍是无主，主人没变）、本局没挂追杀令、同一名追兵再被反杀（反杀数不加）、领赏人当日领满而整笔不转移。
+
+旗势只在本局防守帮就是灵脉此刻的主人时才变（r2-gw#1），锁内再按 `BasisHolds` 复核，所以「原占领帮」就是本局防守帮，`defender_guild_name` 取对局摘要里的守方帮名不会张冠李戴。
+
+收件以帮为单位：帮号去重、0 跳过，成员表读帮会缓存（Redis，miss 回源 MySQL），在线才推（推送层统一处理）。播报只是提示，事实以库为准：离线的人、推送丢了的人，打开帮战页拉总览就看到结果。
+
+**客户端（`mmorpg-client`）**：
+
+- 快照 `GuildWarAlertSnapshot` 带上 `BountyStatus`、`CounterKills`、`CounterKillTear`。
+- 文案（`GuildWarText.FormatAlert`）：种类 2 沿用原句「【攻方帮】攻占了【灵脉】！」；种类 9「【攻方帮】击溃了【原占领帮】镇守的【灵脉】大旗，灵脉回归无主！」；种类 4 按 `BountyStatus` 分两句——COMPLETED「【追兵帮】追兵 追杀【目标帮】目标 得手，追杀令销单，赏金 N 银两归追兵！」、TORN_BY_TARGET「【目标帮】目标 连续反杀追兵，撕毁追杀令，夺走一半赏金 N 银两！」，没带结局退回原来的笼统句；种类 10「【目标帮】目标 反杀了【追兵帮】的追兵 追兵名！不同追兵反杀 k/n，满数即撕毁追杀令。」。种类 9、10 用追杀 / 攻城同一套横幅底图，种类 10 与追杀类一样带「查看追杀」。
+- 横幅队列（`GuildWarWindow`）：一条在展示、至多 4 条排队，后到的不顶掉正在展示的；点「忽略」、点横幅上的动作或 6 秒到时都收起当前这条并接着展示下一条；积压超限丢最早排队的那条（横幅只是提醒，总览与状态栏照样刷到最新局面）；换角色、窗口销毁时连排队的一起清掉（`ClearAlerts`），旧角色的播报不留给新角色看。
+- 总览刷新（`GuildUiRoot`）：种类 2、9、4、10、5、6、7、8 说明局面变了（`GuildWarAlertSnapshot.ChangesWarOverview`），与 `WAR_UPDATED` 走同一处理——记「总览已过时」，帮战窗口开着或身在野外帮战图时立即重拉，否则下次打开时重拉；正在拉的那次不重复发。种类 1（踢馆预警，开战时发）与 3（追兵逼近）只是提醒，局面没变，不重拉。同一局的几条播报加 `WAR_UPDATED` 最多触发一次在途请求。
+
+### 4. 判据与幂等：只看「这一次提交的结果」
+
+- 灵脉：用结算事务第 4 步在行锁内复核过、原样写回的那份 `BannerDelta`（`OwnerAfter != OwnerBefore` 才播；`CapturedByWinner` 决定是攻占还是回归无主）。
+- 追杀令：用第 7 步锁内重算、与第 0 步计划相等之后写回的去向（`SettleWarBattleOutput.BountyResolution`，连同发单帮 `BountyIssuerGuildID`）。不在提交之后再读一次追杀令：那时读到的可能是之后别的事务（到期收尾、另一局）改过的状态，不等于这一次提交的结果。
+- 重复：`guild_war_battle` 主键是一局一行的幂等闸门。Kafka 重投在结算入口的「已结算」预查处返回，走不到提交后的播报；两个副本在再均衡期间同时消费同一局时，后提交的那个在第 4 / 7 步复核不符（`ErrWarSettleStale`）或第 8 步插对局行撞主键，整笔回滚，同样不播。所以同一局的每种播报至多发一次。
+- 1213 死锁重跑：`out` 在事务闭包开头整体重置，重跑不会带着上一轮的去向。
+- 至多一次：提交成功、推送之前进程崩溃，这条播报就没了——与全部帮会推送同一纪律（推送只在提交之后、至多一次、异步、不影响 RPC 结果）。没有做成至少一次，理由见第 7 节。
+
+### 5. 解散与破旗占灵脉（问题 4）的修法
+
+不变量：**把灵脉判给某帮（`owner_guild_id` 写成 G）的写者，都先持有 G 的 `guild` 行锁。** 写者只有帮战结算破旗。
+
+- 结算 `SettleWarBattle` 第 1 步：本局破旗（`BannerDelta.BrokeBanner`）时，攻方帮会行即便不加资金也入锁集（锁序位置 1，主键点锁，与别的帮会行一起按 guild_id 升序）。锁内读到的「帮会行在不在」与算旗势时的 `BannerDelta.AttackerGuildGone` 不一致 → `ErrWarSettleStale`，整笔重读重算。
+- 算旗势（logic）：`WarRepo.GuildRowExists` 普通读 MySQL 的帮会行（不读缓存：解散提交后的缓存失效可能落后），作为 `war.ApplyBannerImpact` 的新参数 `attackerGuildGone`；攻方帮已解散时破旗与「已占别座」同样回归无主。破旗首功的银两照发给攻方首人（个人奖励，人还在）；首功帮会资金因帮会行已不在，第 1 步不入账。帮会行删了不会复活（永久 ID 不复用），所以重算必然收敛，不会在 3 次有界重试里来回打转。
+- 解散事务（`DisbandGuild` 与删角收尾共用的 `disbandLockedGuild`）：在删历练对局之后、删 `guild` 行之前调用 `releaseGuildWarHoldingsTx`——普通读本帮占着的灵脉候选 → 按主键 `(zone_id, leyline_id)` 升序逐行点锁 → 锁内复核主人仍是本帮再点改（主人、护盾清零）；守旗快照普通读本帮槽位 → 按主键 `(guild_id, slot_index)` 升序逐行点删。候选集完整：本事务一直持有本帮 `guild` 行锁，按不变量不会有新的灵脉判给本帮；事务是 READ COMMITTED，拿锁之后的普通读看得见此前已提交的全部占领。守旗快照的写者第一把锁是本帮成员行，本事务已锁住并删了全体成员行。
+- 两边在攻方帮会行上串行：结算先拿到锁 → 结算先提交，解散随后在同一事务里把这座灵脉释放；解散先拿到锁 → 解散提交后结算第 1 步读到帮会行没了，重算为回归无主。
+- 无死锁：两类事务都按全序升序取锁（结算 G → M → Q → O → 灵脉 13 → …；解散 G → S → M → A → O → P → T → 灵脉 13 → 守旗 14 → 删同一行 G），解散等灵脉行时持锁的结算不会回头要解散持有的任何锁。
+- 原先提交之后的两处 `CleanupGuildWarOnDisband` 调用（`guild_logic.go` 解散、`role_fence_purge.go` 删角收尾）连同该方法一起删除。
+
+### 6. 水平扩展
+
+- 播报只由提交成功的那个副本、在提交之后发出。谁是那个副本由 MySQL / TiDB 里的 `guild_war_battle` 主键唯一决定，副本之间不需要任何协调：不加分布式锁、不在 Redis 放去重键、不选主。
+- guild 服务副本无状态：结算消费按 Kafka 分区（key = battle_id，业务实体 ID）分摊到各副本，帮会成员表读现有的 Redis Cluster 帮会缓存（按帮会 id 分槽），按 CPU 加减副本即可；再均衡期间的重复消费由主键闸门挡住。
+- 推送走现有的 Kafka gate 定向命令（按玩家投递到其所在 gate），每条播报的扇出 = 至多 3 个帮的成员数，有帮会人数上限兜底，与副本数无关；不新建全区扇出通道。
+- 客户端重拉总览的请求量：一次播报最多让收件帮的在线成员各拉一次总览，且只有窗口开着或身在野外帮战图的人当场拉，其余人记过时、打开窗口时才拉；同一局的几条推送在客户端合并成至多一次在途请求。
+- 数据库成本：破旗那一局多锁一行攻方帮会行（主键点锁）；解散事务多点锁至多 1 座灵脉（每帮限占 1 座）与守旗槽位行。不新增表、不新增索引。
+- 不新增指标；`player_id` 只进日志，不进指标 label。
+
+### 7. 没选的做法
+
+- **灵脉易主全区广播**（世界频道 / 全服广播）：策划只要求攻守两帮第一时间知道；全区广播要新建按区在线名单的扇出通道，还会刷屏。只推相关帮，不设计新扇出。
+- **只推 `WAR_UPDATED` 让客户端拉总览自己比对**：客户端分不清易主、回归无主还是结案原因，横幅文案做不出来；仍保留 `WAR_UPDATED` 给参战人刷新数据。
+- **把 `WAR_UPDATED` 扩到整帮来解决问题 7**：`WAR_UPDATED` 的口径是「本局参战人的数据变了」，改成整帮会让每一局普通对局都让两帮全员重拉；客户端收到「局面变了」的播报才重拉，请求量只跟着这些少见的事件走。
+- **提交之后再读一次追杀令决定播什么**：读到的不一定是这一次提交的结果（第 4 节）。
+- **「回归无主」用一个布尔字段挂在 `LEYLINE_CAPTURED` 上**：同一种类两种语义，客户端分支更容易写错；新枚举值向后兼容（旧客户端忽略未知种类）。
+- **单次反杀复用 `BOUNTY_RESOLVED` + ACTIVE 状态**：名不副实，「结案」播报里出现「仍在悬赏」。
+- **播报做成至少一次**（outbox 表 + 投递者，或在幂等行上记「已播」再补发）：播报是非关键提示，事实在库里、客户端拉总览可见；为它加一张 outbox 表与一个投递循环，成本与收益不匹配，补发还会在玩家已经看过总览之后再弹一次过时横幅。
+- **解散竞态用「提交后重试释放」或「后台巡检扫孤儿灵脉」**：仍有窗口、只是最终一致；同事务释放 + 破旗锁攻方帮会行是强一致、最标准的做法。
+- **客户端横幅叠成多条同时显示，或按种类排优先级插队**：屏幕顶部一次只放得下一条；有界先进先出加「忽略即下一条」已经够用，优先级规则要另定、还会让顺序难以预期。
+- **客户端轮询总览**：浪费且有延迟；收到局面类播报时标记过时再重拉即可。
+
+### 8. 执行步骤（已完成的代码，待 Gemini 生成、编译、跑测）
+
+1. `proto/guild/guild.proto`：种类 9、10，字段 17、18、19，`TORN_BY_TARGET` 注释（客户端可见，跑 `proto-gen-run` 并同步客户端生成）。
+2. `go/guild/internal/war/rules.go`：`BannerDelta.AttackerGuildGone`、`ApplyBannerImpact` 新参数 `attackerGuildGone`、`CounterKillTearOf`。
+3. `go/guild/internal/data/war_repo.go`：`SettleWarBattleOutput.BountyResolution / BountyIssuerGuildID`（第 7 步写回）；第 1 步破旗锁攻方帮会行复核；`GuildRowExists`；`releaseGuildWarHoldingsTx`；删 `CleanupGuildWarOnDisband`。`guild_manage_repo.go` 解散事务调用释放；`tables.go` 锁序注释写明灵脉不变量。
+4. `go/guild/internal/logic/war_logic.go`：算旗势前读攻方帮会行；提交后 `leylineOwnerChangeAlert` / `bountyOutcomeAlert` / `notifyWarAlertToGuilds`；发单回包撕单数取配表。`guild_logic.go`、`role_fence_purge.go` 删提交后的清理调用。
+5. 服务端单测：`internal/logic/war_alert_test.go`（不连库：两个播报构造函数按 `war.ApplyBannerImpact` / `war.ResolveBounty` 真算、帮号去重推一次）；`internal/war/rules_test.go`（攻方帮已解散破旗回归无主）；`internal/data/war_repo_test.go`（连库：结算写回的追杀令去向、解散后的结算回冲突并重算为回归无主、解散同事务释放灵脉与守旗）。
+6. 客户端：`Assets/Scripts/Game/Guild/GuildWarModels.cs`（快照三字段、`ChangesWarOverview`、四句新文案）、`Assets/Scripts/UI/Ugui/Guild/GuildWarWindow.cs`（横幅队列、`ClearAlerts`、追杀类横幅含种类 10）、`Assets/Scripts/UI/Ugui/Guild/GuildUiRoot.cs`（订阅 `AlertReceived`，绑定 / 解绑三处成对；换角色改调 `ClearAlerts`）；EditMode `Assets/Tests/EditMode/Guild/GuildWarClientAndUiTests.cs`（既有「新的顶掉旧的」断言改为排队；新增文案与字段、局面类判定、队列三条用例）。
+7. 文档：本节、`guild-play-v2.md` 对应条目旁注、`docs/PROGRESS.md`、Java 仓 `PARITY.md` 待做。
+
+### 9. 给 Gemini 的验证
+
+1. `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`，重编 guild。
+2. Go：`cd go/guild; gofmt -l ./internal; go build ./...; go vet ./...; go test ./internal/war/... ./internal/logic/... -count=1`；连库 `go test ./internal/data/... -count=1`（需要 `GUILD_TEST_MYSQL_DSN`；解散事务改了，`TestDisband*` 全部要过，结算与到期收尾看 `TestSettleWarBattle*`、`TestExpireBounty*`）。`gofmt -l` 列出的若只是本次之前就有的对齐差异，不在本任务范围。
+3. 客户端：`tools/gen_proto.ps1`、`tools/gen_messageids.ps1`、`pwsh -File tools/run_localization_extractor.ps1 -Apply`（脚本参数是 PowerShell 开关 `-Apply`），四句新文案的英文（占位符序号按提取后模板里的顺序）：
+   - 「【{0}】击溃了【{1}】镇守的【{2}】大旗，灵脉回归无主！」→ "[{0}] broke [{1}]'s banner at [{2}]. The leyline is unowned again!"
+   - 「【{0}】{1} 追杀【{2}】{3} 得手，追杀令销单，赏金 {4} 银两归追兵！」→ "[{0}] {1} hunted down [{2}] {3}! Bounty Order closed; the hunter claims {4} Silver!"
+   - 「【{0}】{1} 连续反杀追兵，撕毁追杀令，夺走一半赏金 {2} 银两！」→ "[{0}] {1} fought off the hunters and tore up the Bounty Order, taking half the bounty: {2} Silver!"
+   - 「【{0}】{1} 反杀了【{2}】的追兵 {3}！不同追兵反杀 {4}/{5}，满数即撕毁追杀令。」→ "[{0}] {1} struck down [{2}]'s hunter {3}! Different hunters defeated: {4}/{5}. Reach the total to tear up the Bounty Order."
+   
+   再跑 `tools/client_compile_check.ps1` 与 EditMode `GuildWarClientAndUiTests`。
+4. `python tools/scripts/check_log_text_english.py`。
+
+## 帮战奖励数值对齐策划表（2026-12-07）
+
+> 在 Opus 5.5 上写（AGENTS §10.3 要求写代码用 Fable 5.2 Max，本次未满足），建议之后用 Fable 5.2 Max 独立复核。只跑过 `gofmt`；协议生成、编译、单测都没有运行记录，交 Gemini（见第 9 节）。
+
+### 1. 需求与取舍依据
+
+- 数值依据是 [guild-play-v2.md](guild-play-v2.md)「第 2 层：每场即时战利品 + 连胜悬赏暴击」奖励表。代码原先的数值与口径和表对不上：终结连胜悬赏写成 5 / 8 连胜两档、数额翻倍；负 / 平不看防挂机门槛；破旗首功、追杀成功与反杀的帮贡 / 资金 / 战功没有发；守旗阵打输也给钱。
+- 表在先、代码写偏了，所以按表改代码，不改表。表里没写清、代码必须定的口径（谁拿额外奖励、帮会资金按人还是按方、平局归哪档、逃跑怎么算）按「最不容易被刷、玩家最容易理解」定，写在第 2 节。
+- 完成标准：数值与口径和表一致；并发结算、Kafka 重投、宕机重跑都不多发、不漏发；结算页按查看者本人展示；无库与连库单测；文档落盘。
+
+### 2. 对齐后的数值与口径
+
+| 情景 | 每人帮贡 / 银两 / 周战功 | 帮会资金（每方一份） | 谁拿 | 防刷 |
+|---|---|---|---|---|
+| 真人帮战胜 | 80 / 3,000 / 30 | 400 | 胜方每名没逃跑的参战者 | 同对手递减 |
+| 真人帮战负或平 | 35 / 1,200 / 12 | 150 | 负 / 平方过了防挂机门槛、没逃跑的参战者 | 防挂机门槛 + 同对手递减 |
+| 踢守旗阵 / 灵脉守卫胜 | 40 / 1,500 / 12 | 150 | 攻方每名没逃跑的参战者 | 同一座守旗阵 30 分钟内前 6 场全额，之后 50% / 20% / 0% |
+| 踢守旗阵 / 灵脉守卫负 | 0 | 0 | — | 打 AI 输了不给，免得挂机送分 |
+| 终结敌方连胜悬赏（3 / 5 / 8+） | 100 / 200 / 350 帮贡，3,000 / 6,000 / 10,000 银两，20 战功 | 200 | 胜方首人 | 被终结的连胜要来自 ≥ 2 名不同对手；AI 局不计连胜 |
+| 破旗首功 | 120 / 5,000 / 50 | 800 | 胜方首人（打空的是**敌帮**战旗） | 每帮限占 1 座；无主灵脉的守卫旗不算 |
+| 执行追杀成功 | 100 帮贡 + 全部托管银两 + 25 战功 | 200 | 猎手（攻方首人） | 每人每日领赏 5 次 |
+| 反杀追兵（每一次计数的反杀，撕单那一次也算） | 80 / 3,000 / 20（撕单再加一半托管） | 150 | 追杀目标（守方首人） | 同上；同一名追兵连续输给目标只算一次反杀 |
+
+- **基础奖励每人一份，帮会资金每方一份**：这一方至少有一人拿到基础奖励，才给这一方的帮入账基础资金；帮会周战功 = 这一方每人实际入账的战功之和（含额外奖励）。
+- **逃跑的什么都不拿**（`BattleResultEvent.fled_player_ids`）；赢的一方照拿；**负 / 平要过防挂机门槛**：≥ 3 回合、本人或本人宝宝 ≥ 2 个手动回合、整场有非零有效战斗贡献，与 scene 的 660 材料、PVP 战斗银两同源（`war.EarnsBaseReward`，读战斗服终局前冻结的本人结算原件）。没有原件时负 / 平一律不给（判不了就不发）。
+- **额外奖励只给胜方首人，而且他本人没逃跑**：终结连胜、破旗首功、追杀成功都是他打下来的；反杀奖励给目标（守方首人），同样要求本人没逃跑。额外奖励不吃同对手递减与金脉 / 宿敌倍率，各自另有防刷规则（上表最后一列）。
+- **平局归「负 / 平」一档**：`BattleRewardInput` 去掉 `Draw` 字段，负与平同一档。
+- **同对手递减**按本局两名首人在近 30 分钟里交过手的场数（谁攻谁守都算）：100% / 50% / 20% / 0%；宿敌约战期间前 3 场 100%、第 4 场 20%、之后 0%。数的是两帮之间双向的近期对局（见第 4 节）。
+- **守旗阵递减**按「同一座守旗阵」计：同攻方帮、同守方帮（无主灵脉为 0）、同灵脉，且本局攻方首人打过的场次。
+- **AI 局不碰连胜**（`PlayerSettlementCredit.ExcludedFromStreak`）：赢了不叠、输了不断。否则先踢 AI 把连胜刷高，再让熟人终结，就能套走最高档悬赏。
+- **AI 守住了不给守旗帮任何东西**：守旗阵的守方是 AI 快照，结果里没有守方真人（battle 的 `BuildResult` 只遍历有路由的真人），守方没人拿基础奖励，所以不入资金；也不记「建帮首胜史记」（原先会记一条没有名字的史记）。
+- **660 装备材料由 scene 发**（`EvaluateBattle`），guild 拿不到，`GetGuildWarBattleResultResponse` 的三项材料字段从来没填过：删除并 `reserved 7, 8, 9`；结算页改取客户端本局 `BattleEndS2C`（同一 `battle_id`）里的同名事实，没有就不显示这一行。
+- **结局标记**（`bounty_outcome_tag`）：1 终结连胜、2 追杀成功、3 反杀、4 撕单、5 破旗首功。同局几项都有时后写的盖前面（破旗盖连胜，结算事务第 7 步写的追杀令去向盖前两项）；横幅数额（`jackpot_*`）是胜方首人这一局全部额外奖励的合计，新增 `jackpot_merit = 27` 记其中的战功。
+
+### 3. 动手时查到的问题（全部当场修，不留到以后）
+
+| # | 问题 | 后果 | 处理 |
+|---|---|---|---|
+| 1 | 数值与表不一致（悬赏档位与数额、各情景基础值） | 产出比策划多或少 | 按表改（第 2 节） |
+| 2 | 负 / 平不看防挂机门槛，逃跑的人也拿 | 挂机送分、开局就逃也有钱 | `EarnsBaseReward` |
+| 3 | 守旗阵打输也给钱；守旗阵没有递减 | 对着 AI 挂机刷 | 输了 0；同一座守旗阵 6 场后递减 |
+| 4 | AI 局计连胜 | 刷连胜套悬赏 | `ExcludedFromStreak` |
+| 5 | 追杀成功、反杀的帮贡 / 资金 / 战功没发，反杀 3,000 银两也没发 | 与表不符，反杀博弈没有回报 | `BountyHuntBonus` / `BountyCounterKillBonus`，在结算事务里随追杀令去向一起入账；反杀银两与托管份额合成一条领赏指令，占一次当日领赏次数 |
+| 6 | 帮会资金每方照发，不看这一方有没有人真拿到基础奖励 | 挂机的一方也给帮里送资金 | 这一方有人拿到基础奖励才发 |
+| 7 | 打空**无主灵脉的守卫旗**也给破旗首功 | 已占别座的帮对着同一座无主灵脉反复打空刷首功（打空后灵脉仍无主、旗势重置） | 只有打空敌帮战旗才给 |
+| 8 | 终结连胜悬赏按事务外读到的连胜算，结算事务不复核 | 同一段连胜被并发的两局各终结一次，悬赏发两份 | `PlayerStateBasis`（第 4 节） |
+| 9 | 同一对人的两局并发结算，谁也看不见对方 | 两局都按 100% 发，递减被绕过 | 同上 |
+| 10 | 同对手递减只看攻方帮最近 20 场 | 帮里打得多时同一对人更早的交手被挤出去，递减失效 | 两帮之间双向的 30 分钟窗口查询 + 精确索引 |
+| 11 | 约战比分在结算提交之后另记，错误被丢弃 | 宕机或出错时这一局不进比分，约战胜负算错 | 挪进结算事务第 9b 步，锁约战行复核仍在进行 |
+| 12 | 约战惰性收官按事务外读到的比分定胜负 | 读完到写之间有一局计入了比分，胜负按旧比分定 | 收官的 UPDATE 以读到的比分为条件 |
+| 13 | 约战一到点，打开帮战面板就立刻收官 | 约战结束前打完、结果还在 Kafka 路上的对局查不到进行中的约战，被当成非约战局：不进比分、不给 +25%，势均力敌时能翻转胜负 | 结算宽限 `FeudSettleGraceSec = 600`（第 4 节） |
+| 14 | 加了宽限后，宽限内面板不显示约战，发战书按钮却还能点 | 点了被「已有约战」拒（库里的约战还没收官） | `feudPanelOf`：宽限内不展示约战条，发战书按钮冷却到收官时刻 |
+| 15 | 查进行中约战出错时被忽略 | 数据库抖一下，这一局就按非约战局结算 | 返回错误，交 Kafka 重投 |
+| 16 | AI 守住守旗阵时，给守旗帮发资金、记一条没有名字的建帮首胜史记 | 守旗帮躺着拿钱 | 守方没有真人入账就不给、不记 |
+| 17 | 结算页把一方的数值与横幅给这一方所有人看 | 挂机的人看到自己「拿了」80 帮贡；不是首人的人看到破旗赏金 | 按查看者本人算（第 5 节） |
+| 18 | `streak_after` 从来没填 | 结算页连胜层数永远是 0 | 填查看者此刻的连胜 |
+| 19 | 结算页的材料三项从来没填 | 永远显示「+0 份」 | 删字段、改取 `BattleEndS2C`（第 2 节） |
+| 20 | 破旗 / 追杀 / 反杀横幅文案写的数额与实际不符 | 玩家对不上账 | 改 5 条 `UiText`（第 5 节） |
+| 21 | 结算后的帮贡变化同步漏了追杀令领赏人 | 领赏人帮贡显示是旧数 | `bumpSync` 带上他 |
+| 22 | 作废（VOID）或未知终局会被当成平局结算 | 按约定到不了 match-results（Match 只发布 COMPLETE），万一到了就按平局发奖、记交锋与约战比分 | 只结算胜 / 负 / 平三种终局，其余打 ERROR 日志后跳过（与江湖恩怨、同道历练两个结果消费者同一口径） |
+| 23 | 动到的几个 Go 文件原本就有 `gofmt` 对齐差异 | CI 的格式检查红 | 一并格式化 |
+
+### 4. 一致性设计
+
+**结算事务**（`WarRepo.SettleWarBattle`，步骤表见「帮战追杀令与灵脉结算的数据一致性定案」§0）在原有基础上：
+
+- 第 0 步的追杀令计划多出 `Bonus`（追杀成功 / 反杀奖励）。第 1 步把奖励资金加给领赏人这一局所在的帮（成局时冻结的帮会号）；第 2 步把奖励帮贡并进领赏人这一局的入账；第 3 / 3b 步的领赏指令银两 = 托管份额 + 反杀银两（`PayoutSilver`），占一次当日领赏次数；第 5 / 6 步加奖励战功；第 7 步在锁内重算一遍，与计划逐字段相同才写。日上限已满的人这一局整笔不转移：追杀令原样保留、反杀数不加、奖励不发。
+- **第 6 步复核首人个人态（`PlayerStateBasis`）**：事务外算奖励时读两方首人的个人态（保护截止、连胜数、连胜内不同对手数、上一名对手），再读近期对局算递减、按输方首人的连胜算悬赏。第 6 步锁住每人的个人态时逐项比对，不符回 `ErrWarSettleStale`、整笔重算。依据：每一局结算都会改参战者的保护截止（本局结束时刻 + 保护秒数）与连胜；比对不符就说明期间另一局涉及同一人的结算先提交了，它的对局行也已经提交，重算时一定看得见。这样同一段连胜不会被两局各终结一次，同一对人的两局也不会都按 100% 发。这几列只有结算写（其余写者都是「锁住 → 读 → 原样写回」），没有个人态行时两边都按全 0 记，跨周归零只动周战功与里程碑、不动这几列，所以不会误判。
+- **第 9b 步计约战比分**（锁序位置 22，在对局 18、宿敌 19 之后，待入账 24 之前，全序单调）：点锁约战行，复核仍在进行、本局结束时刻没过约战结束时刻、交战的正是约战两帮，然后加胜场与两方帮本局实际入账的周战功（含追杀令奖励）。复核不过回冲突：结算按「约战进行中」给了 +25% 与免递减，约战已结束就该重算成非约战局。
+- **约战收官**：`GetActiveOrPendingFeud` 惰性收官，收官的 UPDATE 带上读到的比分作条件，读后有结算计入了比分就不收、下次读再收。**到点后先留 10 分钟结算宽限**（`war.FeudSettleGraceSec`，流处理里的 allowed lateness）：宽限内库里的约战还没收官，约战结束前打完、宽限内结算到的对局照常计分；过了宽限才收官，更晚到的查不到进行中的约战，按非约战局结算。10 分钟的依据：结果消费者对同一条结果失败重试的退避 1 秒起翻倍、30 秒封顶，第 20 次失败（约 4–7.5 分钟）转死信；再加一次重平衡（kafka-go 默认会话超时 30 秒）。宽限盖住整条重试链，代价只是战报晚到几分钟。转了死信的结果已经不在正常路径上，人工重放时按非约战局结算；guild 全部副本停摆超过宽限、恢复后积压的约战期内对局可能晚于收官，也按非约战局结算 —— 这是固定宽限的语义边界，接受。
+- **宽限内的面板**（`feudPanelOf`）：不再展示为进行中（新开的局不算约战，免得玩家以为还在计分），发战书按钮冷却到收官时刻（收官前 `IssueFeud` 认库里没结束的约战，会拒）。
+- **有界重试必然收敛**：`ErrWarSettleStale` 表示期间另一笔涉及同一行的结算或解散已提交。进程内最多重算 3 次，仍冲突就把错误交给 Kafka 退避重投，不在进程里无限转。
+- **1213 死锁重跑**：事务闭包每次开头把对局记录恢复成进事务时的原值（`baseRec`），重跑不会重复累加额外奖励。
+- **幂等**：`guild_war_battle` 主键是一局一行的闸门，Kafka 重投在入口「已结算」处返回。
+
+**同对手递减的查询**：`ListRecentBattlesBetweenGuilds` 用 `UNION ALL` 两个方向各查一次（攻 = A 守 = B，攻 = B 守 = A），每个方向至多 200 场，摘要里解析两名首人有没有分处两方；守旗阵递减用 `ListRecentSiegesOnGarrison`。新加组合索引 `(attacker_guild_id, defender_guild_id, finished_at_ms)`（`idx_guild_war_battle_2`），两帮之间的对局与同一座守旗阵的对局都只读这两帮之间的行；原来两个索引继续服务「本帮近期对局」。
+
+### 5. 结算页（玩家视角）
+
+- `viewWarBattleResult` 按查看者本人给数：参战者按参战名单定一方（战后换了帮也不变），没参战的按所在帮定一方、只看得到本帮这一局入账的资金；基础奖励只给参战且拿到了的人（没拿到的记在对局摘要 `nr` 里，显示 0）；额外奖励与横幅只给胜方首人，数额是他这一局全部额外奖励的合计；与这一局无关的人什么都看不到。
+- `streak_after` 是查看者此刻的连胜层数。
+- 材料一行取客户端本局 `BattleEndS2C`（只认同一 `battle_id` 的那份），没有就不显示。
+- `UiText` 改 5 条（脚本 `tools/scripts/guild_war_reward_text_xlsx_patch.py`，先核旧文再写、写完回读）：0154 追杀成功、0155 反杀、0156 撕单、0157 破旗首功（帮贡与银两两个数）、0159 材料行（「含可交易」）；中英两列一起改。
+
+### 6. 水平扩展
+
+- guild 副本无状态，按 CPU 加减。结算消费按 Kafka 分区（key = battle_id）分摊到各副本；事实全部在 MySQL / TiDB：不加分布式锁、不在 Redis 放计数、不选主。
+- 并发正确性只靠三样：行锁、锁内对事务外基准的逐项复核（灵脉快照、追杀令计划、首人个人态、约战状态）、冲突时整笔重算。两个副本同时结算涉及同一人 / 同一座灵脉 / 同一张追杀令 / 同一场约战的两局，后提交的那局一定复核不过、重算，不会多发。
+- 每局结算多出的数据库成本：两名首人的个人态主键普通读；递减查询走新索引的两段范围读（守旗阵一段）；约战进行中时多一次约战行主键点锁。不新增表，不新增指标。
+
+### 7. 没选的做法
+
+- **按「每对玩家」建计数表做递减**：每局要写 n×m 行、要清理、多一个锁序位置；两帮窗口查询 + 精确索引已经够用。换帮重开递减与多开小号等价（递减本来就只管同一对人），真正兜底的是防挂机门槛与各额外奖励的防刷规则。每个方向至多读 200 场：要把同一对人更早的交手挤出窗口，得在 30 分钟里先打 200 场，而那些场本身也吃递减，不划算。
+- **对近期对局做 `SELECT ... FOR UPDATE` 范围锁来串行同一对人的结算**：MySQL 会加间隙锁，与对局行的插入互相阻塞、容易死锁；TiDB 悲观事务的范围锁同样重。锁两名首人的个人态行再复核，已经把涉及同一人的结算串行化。
+- **在 Redis 里做滑动窗口计数**：与结算事务不在同一个提交里，提交之后、写 Redis 之前宕机就少记一次；也多一处要扩容的状态。
+- **结算页横幅把每一项额外奖励分行列出**（协议加 repeated 明细）：横幅只放得下一句话；给合计数加「后写的结局」标记已经够用，不加协议。
+- **guild 自己填 660 材料三项**：要么结算时同步调 scene（事务内禁止 RPC，事务外调又多一条失败路径），要么在 guild 复制一份 660 规则（两处口径必然漂移）。客户端本来就收到同一局的 `BattleEndS2C`。
+- **把宽限之后才到的约战期内对局也计入已收官的约战**：会改动已经播报过的胜负；宽限内收齐、宽限之后不改，结果只公布一次。
+- **按结果消费水位收官**（确认约战结束前的结果都已消费完再收）：要跨 Kafka 分区汇总消费位点与事件时间，guild 没有这套设施；固定宽限已经盖住单条结果的整条重试链。
+- **宽限内把约战照旧展示为进行中**（倒计时停在 0）：面板上的「立即开战」还在，玩家会以为新开的局也计分。
+- **约战收官改成后台定时扫描**：惰性收官加宽限已经保证结果正确；收官播报跟着宽限过后第一个打开帮战面板的人发出，与原先一致。
+- **按全体参战者两两计递减**（不只首人）：策划表按「对手对」计、奖励按方结算；首人对首人已经覆盖单挑与带队互刷，再细分会让同一方的人拿到不同倍率、结算页解释不清。
+- **两帮串通循环刷破旗首功**（接受，不另加限制）：一轮要守方帮先占下灵脉（无主守卫旗势 600，踢阵胜每场扣 80，要 8 场），占下后 15 分钟护盾，攻方再用 5 场真人胜（每场扣 120）或 8 场踢阵胜打空；一轮只多出一份首功（120 帮贡 / 5,000 银两 / 800 资金 / 50 战功，约 1.5 场真人胜），十几场战斗换一份，不划算。数字是默认配置、非金脉时的值。
+
+### 8. 执行步骤（已完成的代码，待 Gemini 生成、编译、跑测）
+
+1. 协议：`proto/guild/guild_db.proto` 加 `GuildWarBattleRecord.jackpot_merit = 27`、组合索引 `attacker_guild_id,defender_guild_id,finished_at_ms`、字段语义注释；`proto/guild/guild.proto` 的 `GetGuildWarBattleResultResponse` 删材料三项并 `reserved 7, 8, 9`（客户端可见）。
+2. `go/guild/internal/war/rules.go`：`BonusReward`、三项额外奖励常量、`EarnsBaseReward`、`SiegeDiminishPercent`、`StreakBountyJackpot` 三档、`ComputeSideReward` 新数值、`BattleRewardInput` 去掉 `Draw`、破旗首功只给敌帮战旗、`BountyResolution.Bonus` / `PayoutSilver`、`FeudSettleGraceSec` 与 `FeudSettleAtMs`。
+3. `go/guild/internal/data/war_repo.go`：结算事务各步的追杀令奖励、`PlayerStateBasis` 复核、第 9b 步 `recordFeudBattleTx`（取代提交后另记的约战比分）、`jackpot_merit` 读写、`ListRecentBattlesBetweenGuilds` / `ListRecentSiegesOnGarrison`、AI 守住不记首胜史记、约战收官的比分条件与结算宽限（宽限内照实按进行中返回）。`tables.go` 锁序注释补约战一步。
+4. `go/guild/internal/logic/war_logic.go`：`settleGuildWarResultOnce` 按第 2 节重写奖励计算（先读首人个人态，再读递减，再算奖励）；只结算三种终局；`viewWarBattleResult` 与结算页；`bumpSync` 带上领赏人；帮战面板的约战条与发战书冷却（`feudPanelOf`）。
+5. 服务端单测：`internal/war/rules_test.go`（奖励表、防挂机门槛、守旗阵递减、悬赏三档、无主守卫旗不给首功、追杀 / 反杀奖励与 `PayoutSilver`）；`internal/logic/war_reward_view_test.go`（新文件，不连库：按查看者取值、递减计数）；`internal/logic/war_feud_panel_test.go`（新文件，不连库：宽限内的约战条与发战书冷却）；`internal/data/war_repo_test.go`（连库：追杀成功与撕单的奖励入账、反杀发奖并占领赏次数、领赏满额时反杀不计、AI 局不碰连胜与不记首胜、首人个人态冲突、约战比分同事务与复核、约战结算宽限、递减查询）。
+6. 客户端（`mmorpg-client`）：`GuildWarModels.cs`（`HasMaterialFacts`、结算快照只取同一局的 `BattleEndS2C`）、`GuildWarClient.cs`（注入 `lastBattleEnd`）、`GuildUiRoot.cs`（接 `game.Battle?.LastBattleEnd`）、`GuildWarWindow.cs`（没有材料事实不显示材料行）、EditMode `GuildWarClientAndUiTests.cs`（同一局才取材料事实）。
+7. 配表文案：`data/localization/UiText_Ui.xlsx` 5 行（第 5 节），脚本 `tools/scripts/guild_war_reward_text_xlsx_patch.py`。
+8. 文档：本节；§0 结算事务步骤表的第 6 步与第 9b 步；[guild-play-v2.md](guild-play-v2.md) 第 2 层奖励表下的「代码口径」；`docs/PROGRESS.md`；Java 仓 `PARITY.md`（待做）。
+
+### 9. 给 Gemini 的验证
+
+1. `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`（`guild_db.proto` 字段 27 与新索引、`guild.proto` 的 reserved），重编 guild。开发库的 `guild_war_battle` 缺新索引时 schemamigrate 只报 Warning 不自动建：游戏未上线，清库重建，或手动 `ALTER TABLE guild_war_battle ADD INDEX idx_guild_war_battle_2 (attacker_guild_id, defender_guild_id, finished_at_ms)`；`jackpot_merit` 列由 schemamigrate 补。
+2. Go：`cd go/guild; gofmt -l internal/war internal/data/war_repo.go internal/data/war_repo_test.go internal/data/tables.go internal/logic/war_logic.go internal/logic/war_reward_view_test.go internal/logic/war_feud_panel_test.go`（应无输出；`./internal` 下另有 14 个别的文件本来就没格式化，不在本次范围）；`go build ./...; go vet ./...; go test ./internal/war/... ./internal/logic/... -count=1`；连库 `go test ./internal/data/... -count=1 -run 'TestSettleWarBattle|TestExpireBounty|TestGetActiveOrPendingFeud|TestListRecentWarBattles|TestDisband'`（需要 `GUILD_TEST_MYSQL_DSN`），再全量跑一次 `./internal/data/...`。
+3. 配表：`dev.bat gen`（`UiText_Ui.xlsx` 5 行）。
+4. 客户端：`tools/gen_proto.ps1`、`tools/gen_messageids.ps1`、`tools/client_compile_check.ps1`，EditMode `GuildWarClientAndUiTests`。
+5. `python tools/scripts/check_log_text_english.py`。

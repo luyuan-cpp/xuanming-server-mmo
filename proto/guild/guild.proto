@@ -250,6 +250,11 @@ enum GuildChangeKind {
   GUILD_CHANGE_KIND_EMBLEM_UNLOCK_NOT_CHARGED = 17;  // 帮徽买断没扣成(被拒 / 中止 / 放弃),灵石未扣,徽记未解锁
   GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVATED      = 18;  // 追杀令的托管银两已扣到账,追杀令生效(扣款确认中 → 追杀中)
   GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED  = 19;  // 追杀令的托管银两没有足额扣到,追杀令作废(扣款确认中 → 扣款未成)
+  // 20 是收款人自己那一笔帮战入账(帮战奖励 WAR_REWARD;追杀令赏金与本金退还 BOUNTY_PAYOUT)没有全部到账的结局。
+  // 同样只发给收款人本人(target = 本人),只在他手上没有回包时发:后台重投循环终结的,以及帮战结算当场投递终结的
+  // (结算由 Kafka 消费触发,没有人拿着回包)。到账照旧发 DELIVERY_DONE。帮战没有经济页那样的"最近结果"可拉,
+  // 只发 DELIVERY_DONE 的话客户端重拉背包什么也没多,玩家不知道这笔没到。
+  GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED  = 20;  // 帮战奖励 / 追杀令赏金或退款没有全部到账(被拒 / 中止 / 放弃 / 只到一部分)
 }
 
 message GuildChangedS2C {
@@ -693,7 +698,7 @@ enum GuildWarBountyStatus {
   GUILD_WAR_BOUNTY_STATUS_ESCROW_PENDING = 1; // 扣款确认中
   GUILD_WAR_BOUNTY_STATUS_ACTIVE = 2;         // 追杀中
   GUILD_WAR_BOUNTY_STATUS_COMPLETED = 3;      // 追杀成功已销单
-  GUILD_WAR_BOUNTY_STATUS_TORN_BY_TARGET = 4; // 目标反杀 2 人撕单
+  GUILD_WAR_BOUNTY_STATUS_TORN_BY_TARGET = 4; // 目标反杀够撕单数的不同追兵撕单(撕单数见配表 GuildWarRule.bounty_counter_kill_tear,未填默认 2)
   GUILD_WAR_BOUNTY_STATUS_EXPIRED = 5;        // 24h 到期,托管原路退回:银两档退发布者、公费档退发单帮;发布者暂时收不了时退款排队晚到,发布者角色已注销时银两退款作废
   GUILD_WAR_BOUNTY_STATUS_ESCROW_FAILED = 6;  // 预扣银两没扣成(被拒 / 中止 / 放弃),追杀令作废,没有托管可退;只扣到一部分(转人工补偿)也落在这里
 }
@@ -701,13 +706,15 @@ enum GuildWarBountyStatus {
 enum GuildWarAlertKind {
   GUILD_WAR_ALERT_KIND_UNSPECIFIED = 0;
   GUILD_WAR_ALERT_KIND_LEYLINE_UNDER_SIEGE = 1; // 本帮灵脉正被踢馆
-  GUILD_WAR_ALERT_KIND_LEYLINE_CAPTURED = 2;    // 灵脉易主广播
+  GUILD_WAR_ALERT_KIND_LEYLINE_CAPTURED = 2;    // 灵脉易主:攻方帮破旗占领(原属别帮或无主),推攻方帮与原占领帮
   GUILD_WAR_ALERT_KIND_PURSUER_ENTERED_MAP = 3; // 追兵踏入目标所在野外图
-  GUILD_WAR_ALERT_KIND_BOUNTY_RESOLVED = 4;     // 追杀雪耻或反杀撕单播报
+  GUILD_WAR_ALERT_KIND_BOUNTY_RESOLVED = 4;     // 追杀令结案:追杀成功销单(雪耻)或目标反杀撕单,结局见 bounty_status;推发单帮与本局攻守两帮
   GUILD_WAR_ALERT_KIND_STREAK_BOUNTY = 5;       // 连胜悬赏挂牌或终结播报
   GUILD_WAR_ALERT_KIND_FEUD_CHALLENGE = 6;      // 收到异帮宿敌约战战书
   GUILD_WAR_ALERT_KIND_FEUD_STARTED = 7;        // 2 小时宿敌约战正式打响
   GUILD_WAR_ALERT_KIND_FEUD_ENDED = 8;          // 宿敌约战收官捷报
+  GUILD_WAR_ALERT_KIND_LEYLINE_RETURNED_UNOWNED = 9; // 灵脉回归无主:攻方帮击溃占领帮大旗却占不了(已占别座,每帮限占 1 座不兼并;或开战后已解散),推攻方帮与原占领帮
+  GUILD_WAR_ALERT_KIND_BOUNTY_COUNTER_KILL = 10;      // 追杀令目标反杀一名追兵、还没到撕单数(追杀令仍挂单),带 counter_kills / counter_kill_tear;推发单帮与本局攻守两帮
 }
 
 enum GuildWarFeudStatus {
@@ -1006,17 +1013,21 @@ message GetGuildWarBattleResultResponse {
   GuildWarBattleKind war_battle_kind = 4;
   uint32 outcome = 5;
   uint32 rounds = 6;
-  uint32 material_units_added = 7;
-  uint32 material_tradable_added = 8;
-  bool   material_pvp_loss_ineligible = 9;
+  // 7 / 8 / 9 原为 660 装备材料三项(material_units_added / material_tradable_added / material_pvp_loss_ineligible)。
+  // 材料由 scene 结算(EvaluateBattle),guild 拿不到,这三项从来没填过;结算页改取本局 BattleEndS2C 的同名事实。
+  reserved 7, 8, 9;
+  reserved "material_units_added", "material_tradable_added", "material_pvp_loss_ineligible";
+  // 以下是查看者本人这一局的实得:帮贡 / 银两 / 周战功 = 基础奖励(参战且没逃跑、负 / 平过了防挂机门槛才有)
+  // + 额外奖励(只有胜方首人有);帮会资金是查看者那一方的帮这一局入账的合计。
   uint64 contribution_gain = 10;
   uint64 silver_gain = 11;
   uint64 guild_funds_gain = 12;
   uint64 merit_gain = 13;
-  uint32 streak_after = 14;
+  uint32 streak_after = 14;        // 查看者此刻的连胜层数
+  // 额外奖励横幅:只发给胜方首人(终结连胜、破旗首功、追杀令领赏人都是他),数额是他这一局全部额外奖励的合计。
   uint64 bounty_jackpot_contribution = 15;
   uint64 bounty_jackpot_silver = 16;
-  uint32 bounty_outcome_tag = 17;  // 0无/1终结连胜/2追杀成功/3反杀成功/4反杀撕单/5破旗首功
+  uint32 bounty_outcome_tag = 17;  // 0无/1终结连胜/2追杀成功/3反杀成功/4反杀撕单/5破旗首功;同局几项都有时报后写的那项
   uint32 diminish_percent = 18;    // 100/50/20/0
   uint32 leyline_id = 19;
   uint32 banner_hp_before = 20;
@@ -1047,6 +1058,14 @@ message GuildWarAlertS2C {
   uint64 feud_id = 14;
   uint32 issuer_wins = 15;
   uint32 target_wins = 16;
+  // BOUNTY_RESOLVED 的结局,其余种类不填。两种结局里 actor_name 都是本局追兵、target_name 都是追杀目标,
+  // attacker_guild_name / defender_guild_name 是两人所在帮:COMPLETED = 追杀成功销单,reward_silver 是追兵领走的赏金;
+  // TORN_BY_TARGET = 目标反杀够数撕单,reward_silver 是目标拿走的那一半托管(另一半退发布方)。
+  GuildWarBountyStatus bounty_status = 17;
+  // BOUNTY_COUNTER_KILL:这张追杀令累计被反杀的不同追兵数(含本局)与撕单所需数,其余种类不填。actor_name 是本局被反杀的追兵、
+  // target_name 是反杀的追杀目标,attacker_guild_name / defender_guild_name 是两人所在帮(与 BOUNTY_RESOLVED 同一口径)。
+  uint32 counter_kills = 18;
+  uint32 counter_kill_tear = 19;
 }
 
 message IssueGuildWarFeudRequest {

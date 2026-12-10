@@ -67,11 +67,12 @@ BagSnapshot CaptureParityBag(const Bag &bag)
 ItemEntry *AddParityEntry(BagAllData &state, Guid guid, uint32_t size, uint32_t slot, uint64_t seq)
 {
     auto *entry = state.add_items();
-    entry->set_item_uuid(guid);
-    entry->set_config_id(10);
-    entry->set_stack_size(size);
+    auto *item = entry->mutable_instance();
+    item->set_item_id(guid);
+    item->set_config_id(10);
+    item->set_size(size);
+    item->set_acquire_seq(seq);
     entry->set_pos(slot);
-    entry->set_acquire_seq(seq);
     entry->set_bag_type(kInventory);
     return entry;
 }
@@ -319,9 +320,9 @@ TEST_F(BagJavaParityTest, LegacyZeroSequencesFollowEveryExistingStampInTheirOwnB
     dynamic->set_capacity(3);
     dynamic->add_items()->CopyFrom(input.items(0));
     dynamic->add_items()->CopyFrom(input.items(1));
-    dynamic->mutable_items(0)->set_item_uuid(kOldStack + 20);
-    dynamic->mutable_items(1)->set_item_uuid(kOldOther + 20);
-    dynamic->mutable_items(1)->set_acquire_seq(100);
+    dynamic->mutable_items(0)->mutable_instance()->set_item_id(kOldStack + 20);
+    dynamic->mutable_items(1)->mutable_instance()->set_item_id(kOldOther + 20);
+    dynamic->mutable_items(1)->mutable_instance()->set_acquire_seq(100);
     bag_marshal::Unmarshal(player, input);
     auto &bags = tlsEcs.actorRegistry.get<PlayerBagsComp>(player);
     EXPECT_EQ(71u, bags.bags[kInventory].GetItemCompByGuid(kOldStack)->acquire_seq());
@@ -349,7 +350,7 @@ TEST_F(BagJavaParityTest, RestoreDropsZeroStacksWithoutOccupyingSlotsOrConsuming
     BagAllData output;
     bag_marshal::Marshal(player, output);
     ASSERT_EQ(1, output.items_size());
-    EXPECT_EQ(kOldOther, output.items(0).item_uuid());
+    EXPECT_EQ(kOldOther, output.items(0).instance().item_id());
 }
 
 TEST_F(BagJavaParityTest, MarshalUsesBagThenSlotOrderForFixedAndDynamicBags)
@@ -366,9 +367,9 @@ TEST_F(BagJavaParityTest, MarshalUsesBagThenSlotOrderForFixedAndDynamicBags)
     BagAllData first;
     bag_marshal::Marshal(player, first);
     ASSERT_EQ(2, first.items_size());
-    EXPECT_EQ(kOldOther, first.items(0).item_uuid());
+    EXPECT_EQ(kOldOther, first.items(0).instance().item_id());
     EXPECT_EQ(0u, first.items(0).pos());
-    EXPECT_EQ(kOldStack, first.items(1).item_uuid());
+    EXPECT_EQ(kOldStack, first.items(1).instance().item_id());
     ASSERT_EQ(2, first.dynamic_bags_size());
     EXPECT_EQ(10u, first.dynamic_bags(0).bag_id());
     EXPECT_EQ(90u, first.dynamic_bags(1).bag_id());

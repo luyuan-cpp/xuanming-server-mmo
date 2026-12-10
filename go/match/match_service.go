@@ -118,6 +118,8 @@ func main() {
 	logx.Must(c.ResolveSharedRedisPassword(os.LookupEnv))
 	// 观战两把密钥(Spectate.TicketSecretEnv / OpsCallerSecretEnv,K8s 上经 Secret 注入):迁移入口已在上面返回,这里只管常驻启动。
 	logx.Must(c.ResolveSpectateSecrets(os.LookupEnv))
+	// 组队实时语音密钥(Team.Voice.*Env,默认关闭时为空操作):只管常驻启动。
+	logx.Must(c.ResolveTeamVoiceSecrets(os.LookupEnv))
 	// 发布轨道(docs/design/release-track-gray-canary.md §2.5):canary 副本只处理路由服转来的客户端请求,不跑全局作用域的后台:
 	// 排名发布、终局发件箱、结果消费组、team 的 SQL 维护、观战恢复、撮合与恢复循环,也不登记为匹配池成员。取值非法就拒启。
 	// 前提:线上 stable 已经是「match 镜像只收 stable」的版本(discovery.NodeWatcher.StableOnly),否则落到 canary 名下的池会停摆。
@@ -444,7 +446,7 @@ func main() {
 
 func validateMigrationFlags(migrateOnly, allowModify bool) error {
 	if allowModify && !migrateOnly {
-		return fmt.Errorf("-allow-modify只能与-migrate同时使用，常驻进程不执行DDL")
+		return fmt.Errorf("-allow-modify can only be used with -migrate, the long-running process does not execute DDL")
 	}
 	return nil
 }
@@ -545,7 +547,7 @@ func registerNodes(etcd *clientv3.Client, c config.Config, advertiseHost string,
 			LogPrefix: "[match.team]",
 		})
 	if err != nil {
-		return nil, fmt.Errorf("TeamNodeService 注册失败: %w", err)
+		return nil, fmt.Errorf("register TeamNodeService: %w", err)
 	}
 	teamReg.KeepAlive()
 
@@ -558,7 +560,7 @@ func registerNodes(etcd *clientv3.Client, c config.Config, advertiseHost string,
 	)
 	if err != nil {
 		teamReg.Close()
-		return nil, fmt.Errorf("MatchNodeService 注册失败: %w", err)
+		return nil, fmt.Errorf("register MatchNodeService: %w", err)
 	}
 	matchReg.KeepAlive()
 	return &nodeRegistrations{team: teamReg, match: matchReg}, nil

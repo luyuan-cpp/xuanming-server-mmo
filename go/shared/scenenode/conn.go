@@ -38,7 +38,7 @@ func NewConnCache() *ConnCache {
 func (c *ConnCache) Dial(endpoint string) (*grpc.ClientConn, error) {
 	if endpoint == "" {
 		// 空 endpoint 拨得出连接但永远连不上,当场报错比让 RPC 超时更省事。
-		return nil, fmt.Errorf("scenenode: 空 endpoint")
+		return nil, fmt.Errorf("scenenode: empty endpoint")
 	}
 	c.mu.RLock()
 	conn, ok := c.conns[endpoint]

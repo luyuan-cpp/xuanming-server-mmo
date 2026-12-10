@@ -144,7 +144,7 @@
 - **设计稿**：`docs/planning/guild-play-v2-implementation-plan.md` 末尾定案一节（四个问题各五项、两条事务的完整步骤）；`docs/planning/guild-play-v2.md` 正文同步。两份文档未提交。
 - **验证（Gemini，仓库根，串行，保留首错）**：
   1. `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`（生成之前 Go 编不过）。
-  2. guild.proto 客户端可见：在 `D:\luyuan\mmorpg-client` 依次跑 `tools/gen_proto.ps1`、`tools/gen_messageids.ps1`、`tools/client_compile_check.ps1`，0 错误。
+  2. guild.proto 客户端可见：在客户端仓（`luhailong-cpp/mmorpg-client`）依次跑 `tools/gen_proto.ps1`、`tools/gen_messageids.ps1`、`tools/client_compile_check.ps1`，0 错误。
   3. `cd go/guild; go build ./...; go vet ./...`；仓库根 `python tools/scripts/check_log_text_english.py`。
   4. `cd go/guild; go test ./internal/war/... ./internal/logic/... -count=1` 全 PASS。
   5. 真库：设 `GUILD_TEST_MYSQL_DSN`（库名 guild_test），`go test ./internal/data -run "GuildWarBounty|SettleWarBattle_|ExpireBounty_" -count=1 -v` 全 PASS、不得 SKIP；再跑 `go test ./internal/data -count=1` 与 `go test ./... -count=1`。

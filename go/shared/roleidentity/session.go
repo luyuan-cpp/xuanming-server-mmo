@@ -22,7 +22,7 @@ import (
 
 // ErrUnverifiedSession 表示在线请求没有可用的 gate 签名原身份。调用方按各自入口语义拒绝,
 // 不得退回读登录 Redis,也不得按 player_id 反查当前归属替旧请求补权。
-var ErrUnverifiedSession = errors.New("在线请求缺少 gate 签名的原角色身份")
+var ErrUnverifiedSession = errors.New("online request missing the gate-signed original role identity")
 
 // 入口拒绝原因,作 label 用(低基数,不放方法名与玩家标识)。入口准入用下面四个;归属预检另有两个,见 ownership.go。
 const (
@@ -105,12 +105,12 @@ func CaptureSession(ctx context.Context) (context.Context, error) {
 // 否则返回错误,调用方拒启。
 func EntryInterceptor(callable func(fullMethod string) bool, anonymousReads ...string) (grpc.UnaryServerInterceptor, error) {
 	if callable == nil {
-		return nil, errors.New("在线入口准入缺客户端方法判定")
+		return nil, errors.New("online entry admission missing client method check")
 	}
 	anonymous := make(map[string]struct{}, len(anonymousReads))
 	for _, method := range anonymousReads {
 		if !callable(method) {
-			return nil, fmt.Errorf("在线入口准入的匿名只读例外 %s 不是客户端方法", method)
+			return nil, fmt.Errorf("online entry admission anonymous read-only exception %s is not a client method", method)
 		}
 		anonymous[method] = struct{}{}
 	}

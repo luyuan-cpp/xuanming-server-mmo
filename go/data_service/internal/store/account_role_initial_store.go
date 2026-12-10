@@ -39,7 +39,7 @@ func initialPlayerStoreRows(role *base.AccountSimplePlayer) ([]initialStoreRow, 
 		},
 	})
 	if err != nil {
-		return nil, fmt.Errorf("序列化玩家初始资料行: %w", err)
+		return nil, fmt.Errorf("marshal the initial player profile row: %w", err)
 	}
 	return []initialStoreRow{
 		{kind: storepb.PlayerStoreKind_PLAYER_STORE_KIND_OWNER, released: 1, payload: []byte{}},

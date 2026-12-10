@@ -58,11 +58,11 @@ func loadBuffIDs(path string, want int) (rows []buffRow, pad int, tableNote stri
 		for i := 1; i <= want; i++ {
 			rows = append(rows, buffRow{ID: i, BuffType: i})
 		}
-		return rows, want, fmt.Sprintf("未能读取 %s(%v),id 退化为 1..%d", path, rerr, want), nil
+		return rows, want, fmt.Sprintf("cannot read %s (%v), ids fall back to 1..%d", path, rerr, want), nil
 	}
 	var tf buffTableFile
 	if err = json.Unmarshal(data, &tf); err != nil {
-		return nil, 0, "", fmt.Errorf("解析 %s 失败: %w", path, err)
+		return nil, 0, "", fmt.Errorf("parse %s: %w", path, err)
 	}
 	n := len(tf.Data)
 	if n > want {
@@ -80,7 +80,7 @@ func loadBuffIDs(path string, want int) (rows []buffRow, pad int, tableNote stri
 		rows = append(rows, buffRow{ID: maxID, BuffType: 0})
 		pad++
 	}
-	tableNote = fmt.Sprintf("Buff.json 共 %d 行,取前 %d 行 id;不足 %d 个,用连续 id 补齐 %d 个占位图标",
+	tableNote = fmt.Sprintf("Buff.json has %d rows, took the ids of the first %d rows; fewer than %d, so padded %d placeholder icons with consecutive ids",
 		len(tf.Data), n, want, pad)
 	return rows, pad, tableNote, nil
 }

@@ -12,6 +12,7 @@ import (
 
 	"db/internal/dbtest"
 
+	rollbackpb "proto/common/rollback"
 	storepb "proto/player_store"
 )
 
@@ -231,6 +232,106 @@ func TestSave_EmptyRowsStillWritesOwner(t *testing.T) {
 	}
 	if !rec.Contains("INSERT") || !rec.Contains(dbtest.StatementCommit) {
 		t.Fatalf("statements = %v", rec.Statements())
+	}
+}
+
+// detachedRelease 是会话结束凭证发的空行释放:不带落点、数据行和审计记录,代次比库里新。
+func detachedRelease(saveSeq uint64) *storepb.SavePlayerRequest {
+	return &storepb.SavePlayerRequest{PlayerId: 7, OwnerEpoch: 11, SaveSeq: saveSeq, SchemaGen: 1, InstanceId: instanceA, Release: true}
+}
+
+// 实体已经没了的空行释放代次比写权行新、持有者不是请求方(判定是 UNCLAIMED):围住并释放。代次抬到请求的、持有者清空、released=1、
+// 序号取大,世代和数据行不动;回 COMMITTED,应答带围住之后的值(规格 §4、§9 第 8 条第二款)。
+func TestSave_DetachedReleaseWithANewerEpochFencesAndReleases(t *testing.T) {
+	cases := []struct {
+		name            string
+		rowSeq, reqSeq  uint64
+		wantResponseSeq uint64
+	}{
+		{"请求的序号比库里大", 5, 9, 9},
+		{"请求的序号比库里小:不回退", 50, 9, 50},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var fenceQuery string
+			var fenceArgs []driver.NamedValue
+			store, rec := openStore(t, func(_ context.Context, query string, args []driver.NamedValue) (*dbtest.Rows, error) {
+				switch {
+				case strings.Contains(query, "FOR UPDATE"):
+					return ownerValues(10, tc.rowSeq, 1, instanceB), nil
+				case strings.HasPrefix(query, "UPDATE"):
+					fenceQuery, fenceArgs = query, args
+				}
+				return nil, nil
+			})
+			resp, err := store.Save(context.Background(), detachedRelease(tc.reqSeq))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if resp.GetResult() != storepb.SavePlayerResult_SAVE_PLAYER_COMMITTED {
+				t.Fatalf("result = %v", resp.GetResult())
+			}
+			if resp.GetRowOwnerEpoch() != 11 || resp.GetRowSaveSeq() != tc.wantResponseSeq {
+				t.Fatalf("response = %+v, want the values after the fence", resp)
+			}
+			got := rec.Statements()
+			if len(got) != 4 || got[0] != dbtest.StatementBegin || !strings.Contains(got[1], "FOR UPDATE") ||
+				!strings.HasPrefix(got[2], "UPDATE") || got[3] != dbtest.StatementCommit {
+				t.Fatalf("statements = %v", got)
+			}
+			if !strings.Contains(fenceQuery, "released=1") || !strings.Contains(fenceQuery, "save_seq=GREATEST(save_seq,?)") ||
+				strings.Contains(fenceQuery, "schema_gen") || strings.Contains(fenceQuery, "payload") {
+				t.Fatalf("the fence must release, raise save_seq with GREATEST and leave schema_gen and payloads alone: %s", fenceQuery)
+			}
+			// 参数顺序:代次、持有者、序号、玩家。持有者是非 nil 的空切片(不写请求方;nil 会被写成 NULL)。
+			if len(fenceArgs) != 4 || fenceArgs[0].Value != int64(11) || fenceArgs[2].Value != int64(tc.reqSeq) || fenceArgs[3].Value != int64(7) {
+				t.Fatalf("fence args = %v", fenceArgs)
+			}
+			if holder, ok := fenceArgs[1].Value.([]byte); !ok || holder == nil || len(holder) != 0 {
+				t.Fatalf("fence holder = %#v, want a non-nil empty slice", fenceArgs[1].Value)
+			}
+		})
+	}
+}
+
+// 只有实体已经没了的空行释放才围。有状态的释放(带落点,不带数据行也算)、带数据行的存盘、带审计记录的请求在同一格照旧 UNCLAIMED、不写:发它们的实体没认领过这一代,
+// 库里另有持有者,围住可能挤掉正在用写权行的合法持有者。同代次换了持有者是 NOT_HOLDER,也不围。
+func TestSave_OnlyADetachedReleaseFencesAnUnclaimedRow(t *testing.T) {
+	cases := []struct {
+		name string
+		mut  func(*storepb.SavePlayerRequest)
+		want storepb.SavePlayerResult
+	}{
+		{"有状态的释放(带落点)", func(r *storepb.SavePlayerRequest) { r.StorageId = 1 }, storepb.SavePlayerResult_SAVE_PLAYER_UNCLAIMED},
+		{"带数据行的存盘", func(r *storepb.SavePlayerRequest) {
+			r.StorageId, r.Release = 1, false
+			r.Rows = []*storepb.PlayerStoreRow{{Kind: storepb.PlayerStoreKind_PLAYER_STORE_KIND_CHARACTER, Payload: []byte("hot")}}
+		}, storepb.SavePlayerResult_SAVE_PLAYER_UNCLAIMED},
+		{"带审计记录", func(r *storepb.SavePlayerRequest) { r.TransactionLogs = []*rollbackpb.TransactionLogEntry{txlog(501)} }, storepb.SavePlayerResult_SAVE_PLAYER_UNCLAIMED},
+		{"同代次换了持有者", func(r *storepb.SavePlayerRequest) { r.OwnerEpoch = 10 }, storepb.SavePlayerResult_SAVE_PLAYER_NOT_HOLDER},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			store, rec := openStore(t, func(context.Context, string, []driver.NamedValue) (*dbtest.Rows, error) {
+				return ownerValues(10, 5, 1, instanceB), nil
+			})
+			req := detachedRelease(9)
+			tc.mut(req)
+			resp, err := store.Save(context.Background(), req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if resp.GetResult() != tc.want {
+				t.Fatalf("result = %v, want %v", resp.GetResult(), tc.want)
+			}
+			if resp.GetRowOwnerEpoch() != 10 || resp.GetRowSaveSeq() != 5 {
+				t.Fatalf("response must carry the row values: %+v", resp)
+			}
+			// 读写权行的语句以 FOR UPDATE 结尾,所以按「UPDATE player_store」认写语句。
+			if rec.Contains("UPDATE player_store") || rec.Contains("INSERT") || rec.Contains(dbtest.StatementCommit) {
+				t.Fatalf("must not write: %v", rec.Statements())
+			}
+		})
 	}
 }
 

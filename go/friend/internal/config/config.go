@@ -270,8 +270,8 @@ type FriendConf struct {
 // 刻意不为它新增配置键(KISS):两段是同一个后台任务、同一个"先观察再真删"的开关,分成两套键
 // 只会出现"一段 delete、一段忘了改"的半开状态;而且 K8s ConfigMap 的 22 个契约值也不用跟着改。
 type SweepConf struct {
-	// Mode:report_only 只出指标不删数据;delete 真删。默认 report_only ——
-	// 清理的是权威数据,新环境先跑观察模式确认"待清理行数"符合预期,再改 delete。
+	// Mode:report_only 只出指标不删数据;delete 真删。代码默认 report_only,只在段里漏写 Mode 时兜底(删的是权威数据,
+	// 漏配宁可不删);出厂配置 etc/friend.yaml 是 delete(2026-12-09,report_only 下表只增不减)。
 	// 对 friend_capacity 零好友行的回收同样生效(指标 friend_sweep_idle_capacity_rows)。
 	Mode string `json:",default=report_only,options=report_only|delete"`
 
@@ -308,11 +308,11 @@ func (c Config) ShouldAutoMigrate() bool {
 func (c *Config) ListenHostPort() (string, uint32, error) {
 	host, portStr, err := net.SplitHostPort(c.ListenOn)
 	if err != nil {
-		return "", 0, fmt.Errorf("ListenOn 必须是 host:port,得到 %q: %w", c.ListenOn, err)
+		return "", 0, fmt.Errorf("ListenOn must be host:port, got %q: %w", c.ListenOn, err)
 	}
 	port, err := strconv.ParseUint(portStr, 10, 16)
 	if err != nil || port == 0 {
-		return "", 0, fmt.Errorf("ListenOn 端口非法: %q", c.ListenOn)
+		return "", 0, fmt.Errorf("ListenOn port is invalid: %q", c.ListenOn)
 	}
 	return host, uint32(port), nil
 }
@@ -335,11 +335,11 @@ func (c *Config) Validate() error {
 	// ZoneId=0:注册路径变成 <Prefix>/zone/0/...,路由服按 zone 过滤时看不见本节点,
 	// 表现为"服务起来了、客户端却说好友功能不可用",日志里一个错都没有。
 	if c.ZoneId == 0 {
-		return errors.New("ZoneId 必须非 0(K8s 全局服务用 ConfigMap 注入的 CurrentZoneId)")
+		return errors.New("ZoneId must be non-zero (global services on K8s use CurrentZoneId injected by the ConfigMap)")
 	}
 	// ListenOn 为空 / 非 host:port:注册进 etcd 的 Endpoint 拨不通,路由服每次转发都失败。
 	if c.ListenOn == "" {
-		return errors.New("ListenOn 不能为空")
+		return errors.New("ListenOn must not be empty")
 	}
 	if _, _, err := c.ListenHostPort(); err != nil {
 		return err
@@ -348,13 +348,13 @@ func (c *Config) Validate() error {
 	// 下限见 MinRpcTimeoutMs(RequestBudget 非正 = 所有 I/O 一进 handler 就过期)。
 	// 注意 go-zero 里 Timeout=0 表示"不限时",在这里同样是错的,所以用 < 下限一并拒掉。
 	if c.Timeout < MinRpcTimeoutMs || c.Timeout > MaxRpcTimeoutMs {
-		return fmt.Errorf("Timeout(%d ms)必须在 [%d, %d] 内:上限是路由服 ForwardTimeoutMs − 1000(契约 §3),"+
-			"下限保证扣掉 %v 回包余量后仍有 I/O 预算", c.Timeout, MinRpcTimeoutMs, MaxRpcTimeoutMs, InBandReplyReserve)
+		return fmt.Errorf("Timeout (%d ms) must be within [%d, %d]: the upper bound is the router's ForwardTimeoutMs - 1000 (contract §3), "+
+			"the lower bound keeps an I/O budget after reserving %v for the reply", c.Timeout, MinRpcTimeoutMs, MaxRpcTimeoutMs, InBandReplyReserve)
 	}
 	// Etcd.Hosts 为空:节点注册与 killswitch 都没有 etcd 可用。killswitch 是 fail-open 的,
 	// 所以这种情况下"热关停开关全部失效"也不会报错。
 	if len(c.Etcd.Hosts) == 0 {
-		return errors.New("Etcd.Hosts 不能为空(节点注册与 killswitch 都依赖 etcd)")
+		return errors.New("Etcd.Hosts must not be empty (node registration and the killswitch both depend on etcd)")
 	}
 	// Etcd.Key 非空:go-zero 会**额外**把本服务注册成 friend.rpc 这个 key,并被
 	// go_services.ps1 -Zone 按 .z<N> 切分 —— 全局服务被切成每 zone 一套负载均衡集,
@@ -362,28 +362,28 @@ func (c *Config) Validate() error {
 	// ⚠ yaml 里必须显式写 `Key: ""` 而不是整行省略:go-zero 的 discov.EtcdConf.Key 不是
 	// optional,Etcd 段存在而缺 Key 会在 conf 加载期直接 Fatal、K8s Pod CrashLoop。
 	if c.Etcd.Key != "" {
-		return fmt.Errorf("Etcd.Key 必须留空(得到 %q):全局服务不注册 go-zero key,契约 D-13", c.Etcd.Key)
+		return fmt.Errorf("Etcd.Key must be empty (got %q): global services do not register a go-zero key, contract D-13", c.Etcd.Key)
 	}
 	// LeaseTTL ≤ 0:租约建不出来(etcd 拒绝非正 TTL),注册直接失败;友好地在加载期报出来。
 	if c.LeaseTTL <= 0 {
-		return fmt.Errorf("LeaseTTL 必须为正数,得到 %d", c.LeaseTTL)
+		return fmt.Errorf("LeaseTTL must be positive, got %d", c.LeaseTTL)
 	}
 
 	// MySQL 缺 Host/User/DBName:sql.Open 不做连接,错误要到第一次 Ping / 查询才出现。
 	if c.MySQL.Host == "" || c.MySQL.User == "" || c.MySQL.DBName == "" {
-		return errors.New("MySQL.Host / MySQL.User / MySQL.DBName 都不能为空")
+		return errors.New("MySQL.Host / MySQL.User / MySQL.DBName must all be non-empty")
 	}
 	// DBName 不是 mmorpg_friend:schemamigrate 会把 friend 的四张表建进别的服务的库,
 	// 而建表本身会成功 —— 这是"每服务一库"(D-14 第 3 条)的第一道防线。
 	// 常量取自 internal/data,单向依赖:data 包**不能**反向 import config,否则循环依赖。
 	if c.MySQL.DBName != data.DatabaseName {
-		return fmt.Errorf("MySQL.DBName 必须是 %q(得到 %q):friend 独占该库,表不许建进别的库(D-14)",
+		return fmt.Errorf("MySQL.DBName must be %q (got %q): friend owns this database exclusively and its tables must not be created in another database (D-14)",
 			data.DatabaseName, c.MySQL.DBName)
 	}
 	// 连接池上限 ≤ 0:database/sql 里 MaxOpenConn=0 是"不限连接数",高并发下能把 MySQL
 	// 的 max_connections 打满,把同一实例上其它服务一起拖死;MaxIdleConn=0 则每次查询都新建连接。
 	if c.MySQL.MaxOpenConn <= 0 || c.MySQL.MaxIdleConn <= 0 {
-		return fmt.Errorf("MySQL.MaxOpenConn(%d)与 MySQL.MaxIdleConn(%d)必须为正数",
+		return fmt.Errorf("MySQL.MaxOpenConn (%d) and MySQL.MaxIdleConn (%d) must be positive",
 			c.MySQL.MaxOpenConn, c.MySQL.MaxIdleConn)
 	}
 
@@ -392,7 +392,7 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("ControlRedis: %w", err)
 	}
 	if c.ControlRedis.PasswordEnv != "" {
-		return errors.New("ControlRedis.PasswordEnv 不用:口令变量名写在 SharedRedisPasswordEnv(变量缺失时拒启)")
+		return errors.New("ControlRedis.PasswordEnv is not used: set the password variable name in SharedRedisPasswordEnv (startup is refused when the variable is missing)")
 	}
 	if err := c.PlayerRedis.ValidateSection(); err != nil {
 		return fmt.Errorf("PlayerRedis: %w", err)
@@ -417,31 +417,31 @@ func (c *Config) Validate() error {
 	}
 	for _, p := range positives {
 		if p.value == 0 {
-			return fmt.Errorf("%s 必须为正数", p.name)
+			return fmt.Errorf("%s must be positive", p.name)
 		}
 	}
 	// 默认值大于上限:limit=0 的请求会拿到一个超过上限的页长,钳制逻辑形同虚设。
 	if c.Friend.RecommendDefaultLimit > c.Friend.RecommendMaxLimit {
-		return fmt.Errorf("Friend.RecommendDefaultLimit(%d)不能大于 Friend.RecommendMaxLimit(%d)",
+		return fmt.Errorf("Friend.RecommendDefaultLimit (%d) must not exceed Friend.RecommendMaxLimit (%d)",
 			c.Friend.RecommendDefaultLimit, c.Friend.RecommendMaxLimit)
 	}
 	// 推荐上限本身还有一层硬天花板(契约 F1 §3.1),理由见 recommendMaxLimitCeiling。
 	// 它封的是返回条数;二度关系的开销由下一条 MaxFriends 的天花板封。
 	if c.Friend.RecommendMaxLimit > recommendMaxLimitCeiling {
-		return fmt.Errorf("Friend.RecommendMaxLimit(%d)不能大于 %d:单次推荐返回条数的硬天花板(契约 F1 §3.1)",
+		return fmt.Errorf("Friend.RecommendMaxLimit (%d) must not exceed %d: the hard ceiling on rows returned by one recommendation (contract F1 §3.1)",
 			c.Friend.RecommendMaxLimit, recommendMaxLimitCeiling)
 	}
 	// 好友数上限的硬天花板:RecommendFriends 每次都先跑 mutual(好友的好友)召回,它的内层约读 3×MaxFriends² 行、
 	// 分组数也按平方增长。配大了不会报错,只会让好友满员的玩家每次推荐都付一次平方级的聚合(分组多到装不进内存
 	// 临时表时还要落盘),所以在这里封死;依据与实测见 maxFriendsCeiling。
 	if c.Friend.MaxFriends > maxFriendsCeiling {
-		return fmt.Errorf("Friend.MaxFriends(%d)不能大于 %d:好友推荐的二度关系查询约读 3×MaxFriends² 行、分组数按平方增长,"+
-			"超过它之后分组临时表的内存余量与冷缓存开销都没有复核过(要调大先按 maxFriendsCeiling 的注释重测)", c.Friend.MaxFriends, maxFriendsCeiling)
+		return fmt.Errorf("Friend.MaxFriends (%d) must not exceed %d: the friend-of-friend query in recommendations reads about 3×MaxFriends² rows and its group count grows quadratically, "+
+			"and the in-memory temp table headroom and cold cache cost above it have not been re-verified (to raise it, re-measure as the maxFriendsCeiling comment describes)", c.Friend.MaxFriends, maxFriendsCeiling)
 	}
 	// CacheTTL ≤ 0 在 Redis 的 setex 语义下等于"永不过期":缓存与 MySQL 一旦不一致
 	// 就再也不会自愈(删了的好友一直留在列表里),只能靠清 Redis 修。
 	if c.Friend.CacheTTL <= 0 {
-		return fmt.Errorf("Friend.CacheTTL 必须为正数,得到 %v:TTL≤0 等于缓存永不过期,不一致无法自愈",
+		return fmt.Errorf("Friend.CacheTTL must be positive, got %v: a TTL ≤ 0 means the cache never expires, so an inconsistency can never heal",
 			c.Friend.CacheTTL)
 	}
 
@@ -449,22 +449,22 @@ func (c *Config) Validate() error {
 	// (见 SweepConf 的包内说明),此时 Interval / RetentionDays / BatchLimit 也全是 0。
 	// 把它当配置错误拒掉,比让 sweep 循环按 0 参数跑(每 0 秒删 0 行)安全得多。
 	if c.Friend.Sweep.Mode != SweepModeReportOnly && c.Friend.Sweep.Mode != SweepModeDelete {
-		return fmt.Errorf("Friend.Sweep.Mode 必须是 %q 或 %q,得到 %q(整段 Sweep 未写时 go-zero 不回填 default)",
+		return fmt.Errorf("Friend.Sweep.Mode must be %q or %q, got %q (go-zero does not fill in defaults when the whole Sweep section is missing)",
 			SweepModeReportOnly, SweepModeDelete, c.Friend.Sweep.Mode)
 	}
 	// Interval ≤ 0:time.NewTicker 会 panic;就算改成 select 轮询也变成忙循环烧 CPU。
 	if c.Friend.Sweep.Interval <= 0 {
-		return fmt.Errorf("Friend.Sweep.Interval 必须为正数,得到 %v", c.Friend.Sweep.Interval)
+		return fmt.Errorf("Friend.Sweep.Interval must be positive, got %v", c.Friend.Sweep.Interval)
 	}
 	// RetentionDays ≤ 0:delete 模式下会把**刚刚**被拒 / 被接受的申请立刻删掉,
 	// 玩家再也看不到"谁拒了我",且可能与正在进行的接受流程竞争同一行。
 	if c.Friend.Sweep.RetentionDays <= 0 {
-		return fmt.Errorf("Friend.Sweep.RetentionDays 必须为正数,得到 %d", c.Friend.Sweep.RetentionDays)
+		return fmt.Errorf("Friend.Sweep.RetentionDays must be positive, got %d", c.Friend.Sweep.RetentionDays)
 	}
 	// BatchLimit ≤ 0:DELETE 不带 LIMIT,一条长事务锁住整张 friend_request,
 	// 把好友申请写路径一起卡住。
 	if c.Friend.Sweep.BatchLimit <= 0 {
-		return fmt.Errorf("Friend.Sweep.BatchLimit 必须为正数,得到 %d", c.Friend.Sweep.BatchLimit)
+		return fmt.Errorf("Friend.Sweep.BatchLimit must be positive, got %d", c.Friend.Sweep.BatchLimit)
 	}
 	return nil
 }

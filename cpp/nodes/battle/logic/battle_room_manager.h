@@ -21,6 +21,7 @@
 
 #include "battle_room_table.h"
 #include "battle_spectate_relay.h"
+#include "pve_llm_director.h"
 
 // 回合引擎(cpp/libs/services/battle,纯逻辑库,API 见设计文档 §5.1)
 #include "system/turn_battle_engine.h"
@@ -124,6 +125,11 @@ public:
 
     // 只在 Node 构造完成、EventLoop 开始 loop() 之前调用一次(main 的 configure 回调)。
     void SetRoomLifecycleHooks(RoomLifecycleHooks hooks) { rooms.SetHooks(std::move(hooks)); }
+
+    // 常规 PvE 房间自动装配类玩家怪物 AI 开关(默认开启;可通过 MMORPG_PVE_MONSTER_AI_ENABLED=0 关闭)。
+    void SetAutoHumanLikePveAiEnabled(bool enabled) { autoHumanLikePveAiEnabled = enabled; }
+    // 注入节点级可选异步 LLM 慢脑导演(默认空 = 纯本地快脑;只在 EventLoop 线程调用)。
+    void SetPveLlmDirector(std::shared_ptr<battle_ai::PveLlmDirector> director);
 
     // ---- 客户端直连面(main.cpp 装配;BattleClientEdge 生命周期由 main 的运行时上下文持有) ----
 
@@ -531,6 +537,9 @@ private:
         // 只挂「还没到点的人里最早的直连服务截止时刻」的一次性定时器。回调只捕获 WeakSelf() 与 battleId
         // (AGENTS.md §11.7),随房间析构取消。没有未成年人的房间不挂。
         TimerTaskComp minorPlayDeadlineTimer;
+        // 异步慢脑导演的房间级频控水位(仅在 EventLoop 读写)。
+        uint32_t lastSlowBrainRound = 0;
+        std::optional<turnbattle::BossPhaseId> lastSlowBrainPhase;
     };
 
     struct RetainedProvider
@@ -578,6 +587,9 @@ private:
 
     // 装填下一回合行动收集窗口并记录截止时间。
     void ArmRoundTimer(BattleRoom &room);
+
+    // 若节点启用了异步 LLM 慢脑导演且房间满足频控条件,则异步发起一次不阻塞回合循环的战术建议。
+    void MaybeRequestSlowBrainAdvice(BattleRoom &room);
 
     // 结算当前回合:全员就绪或回合超时触发。广播 TurnResult,
     // 胜负已分则走 FinishBattle。按 battle_id 重查房间,防 timer 迟到打到已销毁房间。
@@ -858,6 +870,9 @@ private:
     std::function<SqlOutcomeSend()> sqlOutcomeRoute;
     // 滞留房间提醒(EnsureStuckRoomReporter);装填后常驻。
     TimerTaskComp stuckRoomReportTimer;
+    // 常规 PvE 房间自动装配类玩家怪物 AI 开关与可选异步慢脑导演(默认关闭)。
+    bool autoHumanLikePveAiEnabled = true;
+    std::shared_ptr<battle_ai::PveLlmDirector> pveLlmDirector;
     // 事件累计(EventCounters)。mutable:战斗帧出口(PushBattleFrame / BattleFrameConnOf)是 const 方法,丢帧也要计数。
     mutable EventCounters eventCounters;
 

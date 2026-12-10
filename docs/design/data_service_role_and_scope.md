@@ -128,8 +128,9 @@ proto2mysql 的 `syncTableSchema` 只在表**不存在**时执行完整的 `CREA
 Schema:
   AutoMigrate: true            # 没配 = true;生产显式设 false,改跑 data_service -f <yaml> -migrate
 IdSegment:
-  AllowAutoSeed: true          # 没配 = false(生产必须 false):运行期遇到缺行是否自动种一行从 1 起
-  BootstrapTags: [player, guild, item, txlog, snapshot, trade_listing, guild_asset_op, friend_request, mail]   # 没配 = 这份默认清单;迁移 INSERT IGNORE 预建,绝不降位
+  AllowAutoSeed: true          # 没配 = false(生产必须 false):dev、test 下预留记录缺失时第一次预留自动补齐
+  Tags: [player, guild, item, txlog, snapshot, trade_listing, guild_asset_op, friend_request, trade_asset_op, mail, mail_asset_op, rank_board, rank_settlement, rank_reward, battle, snapshot_row, rollback_audit, gm_recall_op]   # 没配 = config.DefaultIdSegmentTags;共用一个计数器,只拦拼错的 tag,新增三处同加
+  # Issuer(地域码、两套本地 etcd、全局号源登记处)见 etc/data_service.yaml 与 docs/ops/id-issuer-runbook.md
 Kafka:
   Brokers: [127.0.0.1:9092]    # 留空 = 不消费(本地无 Kafka 合法)
   TopicGeneration: 1           # 有效 topic 名 = <基名>_g<N>;减分区才 +1,加分区直接改下面的 *Partitions(原地加)
@@ -261,3 +262,63 @@ Kafka:
 - redis 模式下映射写入没有 WAITAOF,节点级崩溃可能丢掉合服最后一批映射改写,续跑时不复核。
 - 回档里 SavePlayerData 回 LockConflict(2) 也是零写入,但仍记成 writeAttempted=true,可能误触发写后复查、误报 29(本批只修了 22)。
 - `GetPlayerField` 的参数错误(保留名)被 server 折成 1,业务拒绝被多报成故障(既有口径)。
+
+## 错误文案英文化与 gRPC 状态的文本契约(2026-12-07)
+
+负责人 2026-12-07 定:Go 的错误值文案(`errors.New`、`fmt.Errorf`、`status.Error(f)` 等)和日志一样用英文(AGENTS.md §2),守卫是 `tools/scripts/check_log_text_english.py`。本服务这一轮改了 35 个文件里的 222 条,另改了 2 处守卫看不到的间接字面量;2026-12-08 复跑守卫,`go/data_service/` 为 0 条,没有登记例外(没有一条会原样给玩家看)。编译与测试交 Gemini,尚无运行证据。Java 版:这条规定只覆盖 Go 错误值(守卫对 Java 只查日志,不查 throw),Java 版没有对应改动。
+
+### 改一条文案前要核对的四种引用
+先在全仓(go、robot、tools、cpp、java、deploy、docs)反查原文片段,命中的按四类处理:
+1. 测试按文本断言:同步改断言,写法见下文「测试断言的写法」。
+2. 跨进程按原文匹配:两边同改,或两边都不改。
+3. 玩家可见:不改,登记到 `tools/scripts/log_text_english_allowlist.txt` 并写明原因。
+4. 文档引用原文:同步改文档。`docs/PROGRESS.md` 是只追加的流水账,旧条目不改。
+
+改的时候只动字面量,不动构造方式、`%w` 包装、哨兵变量名、返回值和控制流。原有的英文前缀、格式动词和参数顺序保持不变,集成测试按 guid、列名、索引名断言的错误内容因此不受影响。措辞:小写开头(专有名词与缩写除外),不带句末标点;写清是哪个对象、处在什么状态,不只写 failed。原文里已经是英文的标识(roster、publication、Catalog、Request、I3 等)照原样保留,中文术语按下表译。
+
+### gRPC 状态消息不是契约,只有一处历史例外
+- 调用方不读消息:
+  - `go/shared/accountdirectory` 的 `classify` 按 code 翻成哨兵错误:NotFound→`ErrMissing`,AlreadyExists / FailedPrecondition→`ErrConflict`,Aborted→`ErrRetryLater`,ResourceExhausted→`ErrFull`,InvalidArgument→`ErrInvalid`,其余并进 `ErrUnavailable`。建角专用的 `classifyCreate` 把 Aborted 解读为 `ErrNotCommitted`。
+  - `go/shared/rolefence` 的目录读者把任何 RPC 错误都并进 `ErrUnavailable`,连 code 都不细分。
+  - login 调 `ReservePlayerName` 只看 code:FailedPrecondition 就是「这个 player_id 名下已有另一个名字」。
+  - C++ 的 `GrpcCallOutcome.message` 只进日志;gate 的 `NotifyCallFailure` 发给客户端的是 tip `kServiceUnavailable`,不是消息文本。
+- message 里的 `error_code=<n>` 前缀只给运维排障用,全仓没有生产代码解析它。
+- 唯一的文本契约:`GetPlayerHomeZone` 的 NotFound 消息必须含 `no home zone mapping`。login、guild、scene_manager、player_inbox 为兼容老版本 data_service 按这段文案识别「无映射」(见 `dataserviceserver.go` 的注释)。它来自 `routing.ErrHomeZoneNotMapped`,本来就是英文,这一轮没碰。2026-12-08 全仓核过 Go 生产代码按消息文本分支的点和 C++ 按 message 分支的点,和本服务有关的只有这一处。
+- 以后新增或修改本服务的 RPC 错误照此执行:语义用 gRPC code 表达;同一 code 下调用方还要细分的,用不同的 RPC 或响应字段区分,不新增按文案匹配的契约。这样文案可以随时改写,不会悄悄打断调用方。
+
+### 术语对照(本服务的错误文案沿用)
+| 中文 | 英文 |
+|---|---|
+| 原件 | original |
+| 写权行 | player_store owner row |
+| 闸门行 | writer gate row route_meta(id=1) |
+| 调用证明 | caller proof |
+| 白名单 | allowlist |
+| 世代 | schema_gen |
+| 票据 | ticket、ticket ID |
+| 角色护栏 | role fence |
+| (全局)账号目录 | (global) account directory |
+| 入场登记 | admission registration |
+| 收据 | receipt |
+| 资格 | qualification |
+| 证据 | evidence |
+| 持有者 | holder |
+| 生命周期 | lifecycle |
+| 冻结 / 解冻 | freeze / unfreeze |
+| 启动能力 | boot grant |
+| 表名守卫 | table name guard |
+| 去重 | dedupe |
+| 损坏 | is corrupt |
+| 未就绪 / 未装配 | is not ready / is not assembled |
+| 结果未知 | the outcome is unknown |
+
+### 测试断言的写法
+- 断言稳定的英文片段,片段要点名对象和状态,不断言整句。例如 `schema_gen is ahead`、`storage_id is invalid`、`maintenance operations need an absolute -maintenance-request path`。
+- 反向断言要确认片段只出现在目标错误里。`TestRuntimeEnvironmentRejectsControlNamesAndOversizedRosterBeforeReading` 断言「白名单内的变量不被白名单门禁拒绝」:两条白名单拒绝都含 `allowlist`,同一路径上的其他错误都不含。
+- 断言片段不能同时出现在 usage 文本里。原来的 `票据` 断言因为 usage 含 `<票据ID>`,不管报的是什么错都能通过;改成 `ticket ID` 后只匹配错误本身。
+
+### 守卫看不到的间接字面量
+守卫只查直接写在构造调用里的字面量。作为参数传进去、再经 `%s` 拼进错误的字面量它看不到,例如 `lookupSnapshotIDByGuid` 的 reason(原文「退路形态撞 1062」「写入语句判定这个 guid 已存在」,已改成英文)。核对方法:用分词把非测试、非生成代码里所有含中文的字符串字面量列出来(跳过注释和 rune 字面量),逐条看它流向哪里。2026-12-08 列出 62 条,只剩 flag 帮助、`用法:` 常量、`schema.go` 的两处 DDL 列注释和 storetest 的 `t.Fatal`,都在守卫划定的范围外。
+
+### 验证时别把「跳过」当成「通过」
+`TestTiDBRoleAdmissionSQLProofRejectsRouteAndSchemaFailures` 等 TiDB 用例读 `ACCOUNT_DIRECTORY_TEST_DSN`,没配就跳过;设 `ACCOUNT_DIRECTORY_REQUIRE_TIDB=1` 后,缺 DSN 才会判失败。TiDB GUID 用例同理:读 `DATA_SERVICE_GUID_TIDB_DSN`,要求 `DATA_SERVICE_GUID_MODE=dev`、`DATA_SERVICE_GUID_DEDICATED=1`,设 `DATA_SERVICE_GUID_REQUIRE_TIDB=1` 后缺 DSN 判失败。验收这类改动要带上 REQUIRE 变量,否则一次 PASS 可能只是全部跳过。

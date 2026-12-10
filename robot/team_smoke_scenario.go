@@ -113,7 +113,7 @@ var (
 	tipTeamServiceUnavailable = uint32(tiptable.CommonError_kServiceUnavailable)
 )
 
-var errTeamSmokeTimeout = errors.New("等待超时")
+var errTeamSmokeTimeout = errors.New("timed out waiting")
 
 // teamSmokeResponse 是组队响应的共同形状:业务拒绝码在响应体 error_message 里。
 type teamSmokeResponse interface {
@@ -707,8 +707,8 @@ func (b *teamSmokeBot) rpc(messageId uint32, request proto.Message, response tea
 		return 0, err
 	}
 	if envelopeTip != 0 {
-		return 0, fmt.Errorf("gate/路由服信封拒绝 message_id=%d account=%s tip=%d(请求未到达 team 业务逻辑:tip=%d 多为路由服没有 "+
-			"TeamNodeService 实例或 match 返回了 gRPC 错误;其它常见为 gate 限流(MessageLimiter 未导出 team 额度)或 gate 不认识该消息号)",
+		return 0, fmt.Errorf("rejected by the gate/router envelope message_id=%d account=%s tip=%d (the request never reached the team business logic: tip=%d usually means the router has no "+
+			"TeamNodeService instance or match returned a gRPC error; other common causes are gate rate limiting (MessageLimiter has no exported team quota) or gate not recognizing the message id)",
 			messageId, b.account, envelopeTip, tipTeamServiceUnavailable)
 	}
 	return response.GetErrorMessage().GetId(), nil
@@ -726,7 +726,7 @@ func (b *teamSmokeBot) matchCall(messageId uint32, request, response proto.Messa
 		return err
 	}
 	if envelopeTip != 0 {
-		return fmt.Errorf("message_id=%d account=%s 信封拒绝 tip=%d", messageId, b.account, envelopeTip)
+		return fmt.Errorf("message_id=%d account=%s rejected by the envelope tip=%d", messageId, b.account, envelopeTip)
 	}
 	return nil
 }
@@ -741,10 +741,10 @@ func (b *teamSmokeBot) expect(messageId uint32, request proto.Message, response 
 		return nil
 	}
 	if got == tipTeamHomeZoneUnknown {
-		return fmt.Errorf("message_id=%d account=%s 被拒:tip=%d(data_service 里没有该角色的 home zone 映射;"+
-			"老账号请跑 tools/merge_zone -backfill-home-zone,或换一个首次登录的 robot_ 账号)", messageId, b.account, got)
+		return fmt.Errorf("message_id=%d account=%s rejected: tip=%d (data_service has no home zone mapping for this character; "+
+			"for an old account run tools/merge_zone -backfill-home-zone, or switch to a robot_ account that logs in for the first time)", messageId, b.account, got)
 	}
-	return fmt.Errorf("message_id=%d account=%s 期望 tip=%d,实得 tip=%d parameters=%v",
+	return fmt.Errorf("message_id=%d account=%s want tip=%d, got tip=%d parameters=%v",
 		messageId, b.account, want, got, response.GetErrorMessage().GetParameters())
 }
 
@@ -779,13 +779,13 @@ func (b *teamSmokeBot) leaveAnyTeam() error {
 			return fmt.Errorf("leave leftover team %d: %w", tid, err)
 		}
 		if tip == tipTeamInMatch {
-			return fmt.Errorf("残留队伍 %d 的开战锁仍有效(tip=%d,上一轮死在开战途中;锁最长约 101s 自然过期),稍后重跑", tid, tip)
+			return fmt.Errorf("the battle-start lock of leftover team %d is still held (tip=%d: the previous run died while starting a battle; the lock expires on its own within about 101s), rerun later", tid, tip)
 		}
 		if tip != 0 {
 			return fmt.Errorf("leave leftover team %d: tip=%d parameters=%v", tid, tip, resp.GetErrorMessage().GetParameters())
 		}
 	}
-	return errors.New("连续 3 次离队 / 解散后仍在队伍里")
+	return errors.New("still in a team after 3 consecutive leave / disband attempts")
 }
 
 // switchScene 请求换到 configId 对应的地图,返回新场景的 scene_id。
@@ -807,9 +807,9 @@ func (b *teamSmokeBot) switchScene(configId uint32) (uint64, error) {
 	})
 	if err != nil {
 		if tip := b.enterSceneRejection(since); tip != 0 {
-			return 0, fmt.Errorf("%s 换图到 scene_config_id=%d 被拒 tip=%d(战斗在途 / 参数错误 / 找不到 SceneManager)", b.name, configId, tip)
+			return 0, fmt.Errorf("%s switching map to scene_config_id=%d rejected tip=%d (battle in progress / bad parameters / SceneManager not found)", b.name, configId, tip)
 		}
-		return 0, fmt.Errorf("%s 换图到 scene_config_id=%d: %w", b.name, configId, err)
+		return 0, fmt.Errorf("%s switching map to scene_config_id=%d: %w", b.name, configId, err)
 	}
 	return entered.GetSceneInfo().GetSceneId(), nil
 }
@@ -881,7 +881,7 @@ func (b *teamSmokeBot) startSoloBattle(battleConfigId, zoneId uint32) (int, uint
 			return since, start.GetBattleId(), nil
 		}
 		if !time.Now().Before(deadline) {
-			return 0, 0, fmt.Errorf("%s JoinQueue(PVE_SOLO) 在 %s 内一直被拒 error_code=%d tip=%d",
+			return 0, 0, fmt.Errorf("%s JoinQueue(PVE_SOLO) kept being rejected for %s error_code=%d tip=%d",
 				b.name, teamSmokeSettleTimeout, resp.GetErrorCode(), resp.GetErrorMessage().GetId())
 		}
 		zap.L().Info("[team-smoke] solo JoinQueue rejected, retrying (previous battle may still be settling)",
@@ -902,15 +902,15 @@ func (b *teamSmokeBot) connectBattle(since int, battleId uint64) (*battleDirectC
 		func() *battle.BattleAssignedS2C { return &battle.BattleAssignedS2C{} },
 		func(a *battle.BattleAssignedS2C) bool { return a.GetBattleId() == battleId })
 	if err != nil {
-		return nil, fmt.Errorf("%s 等 battle_id=%d 的 BattleAssigned: %w", b.name, battleId, err)
+		return nil, fmt.Errorf("%s waiting for BattleAssigned of battle_id=%d: %w", b.name, battleId, err)
 	}
 	if assigned.GetRole() != battle.EBattleTicketRole_BATTLE_TICKET_ROLE_PARTICIPANT {
-		return nil, fmt.Errorf("%s battle_id=%d 的 BattleAssigned role=%s,期望参战票据", b.name, battleId, assigned.GetRole())
+		return nil, fmt.Errorf("%s BattleAssigned of battle_id=%d has role=%s, want a participant ticket", b.name, battleId, assigned.GetRole())
 	}
 	// stats 传 nil:onMessage 自己计 MsgRecv,避免重复计数。直连推送经 onMessage 并入同一份 pushes。
 	direct, err := dialBattleDirect(b.account, b.gc.PlayerId, assigned, nil, b.onMessage)
 	if err != nil {
-		return nil, fmt.Errorf("%s 直连 battle_id=%d: %w", b.name, battleId, err)
+		return nil, fmt.Errorf("%s direct connection to battle_id=%d: %w", b.name, battleId, err)
 	}
 	return direct, nil
 }
@@ -926,20 +926,20 @@ func (b *teamSmokeBot) finishBattleOn(direct *battleDirectConn, since int, battl
 		BattleId: battleId,
 		Enabled:  true,
 	}); err != nil {
-		return 0, fmt.Errorf("%s 经直连发 SetAutoBattle(battle_id=%d): %w", b.name, battleId, err)
+		return 0, fmt.Errorf("%s sending SetAutoBattle(battle_id=%d) over the direct connection: %w", b.name, battleId, err)
 	}
 	b.stats.MsgSent()
 	if _, err := teamSmokeWaitPush(b, since, game.BattleClientPlayerNotifyBattleEndMessageId, teamSmokeBattleEndTimeout,
 		func() *battle.BattleEndS2C { return &battle.BattleEndS2C{} },
 		// 按 battle_id 过滤:登录补推的上一局结算、上一场的终局都不算(同 Player.SignalBattleEnd 的口径)。
 		func(e *battle.BattleEndS2C) bool { return e.GetBattleId() == battleId }); err != nil {
-		return 0, fmt.Errorf("%s 等 battle_id=%d 的 BattleEnd: %w", b.name, battleId, err)
+		return 0, fmt.Errorf("%s waiting for BattleEnd of battle_id=%d: %w", b.name, battleId, err)
 	}
 	turns := b.countTurnResults(since, battleId)
 	zap.L().Info("[team-smoke] battle direct-connect delivery",
 		zap.String("bot", b.name), zap.Uint64("battle_id", battleId), zap.String("counts", direct.summary()))
 	if turns < 1 {
-		return turns, fmt.Errorf("%s 在 battle_id=%d 里收到 %d 条回合结算,期望 >= 1", b.name, battleId, turns)
+		return turns, fmt.Errorf("%s in battle_id=%d received %d turn results, want >= 1", b.name, battleId, turns)
 	}
 	return turns, nil
 }
@@ -966,7 +966,7 @@ func (b *teamSmokeBot) waitSnapshot(since int, timeout time.Duration, what strin
 	snapshot, err := teamSmokeWaitPush(b, since, game.ClientPlayerTeamNotifyTeamSnapshotMessageId, timeout,
 		func() *teampb.TeamSnapshotS2C { return &teampb.TeamSnapshotS2C{} }, pred)
 	if err != nil {
-		return nil, fmt.Errorf("等 NotifyTeamSnapshot(%s): %w", what, err)
+		return nil, fmt.Errorf("waiting for NotifyTeamSnapshot (%s): %w", what, err)
 	}
 	return snapshot, nil
 }
@@ -975,7 +975,7 @@ func (b *teamSmokeBot) waitTeamEvent(since int, what string, pred func(*teampb.T
 	event, err := teamSmokeWaitPush(b, since, game.ClientPlayerTeamNotifyTeamEventMessageId, teamSmokePushTimeout,
 		func() *teampb.TeamEventS2C { return &teampb.TeamEventS2C{} }, pred)
 	if err != nil {
-		return nil, fmt.Errorf("等 NotifyTeamEvent(%s): %w", what, err)
+		return nil, fmt.Errorf("waiting for NotifyTeamEvent (%s): %w", what, err)
 	}
 	return event, nil
 }
@@ -990,7 +990,7 @@ func (b *teamSmokeBot) waitBattleStart(since int) (*battle.BattleStartS2C, error
 		func() *battle.BattleStartS2C { return &battle.BattleStartS2C{} },
 		func(s *battle.BattleStartS2C) bool { return s.GetBattleId() != 0 })
 	if err != nil {
-		return nil, fmt.Errorf("%s 等 BattleStart: %w", b.name, err)
+		return nil, fmt.Errorf("%s waiting for BattleStart: %w", b.name, err)
 	}
 	return start, nil
 }
@@ -1017,7 +1017,7 @@ func teamSmokeWaitPush[T proto.Message](bot *teamSmokeBot, since int, messageId 
 				continue
 			}
 			if p.envelopeTip != 0 {
-				return zero, fmt.Errorf("message_id=%d account=%s 信封拒绝 tip=%d", messageId, bot.account, p.envelopeTip)
+				return zero, fmt.Errorf("message_id=%d account=%s rejected by the envelope tip=%d", messageId, bot.account, p.envelopeTip)
 			}
 			msg := newMsg()
 			if err := proto.Unmarshal(p.body, msg); err != nil {
@@ -1052,7 +1052,7 @@ func teamSmokeStartTeamMatch(leader *teamSmokeBot, tid uint64, battleConfigId ui
 		}
 		transient := tip == tipTeamMemberInBattle || tip == tipTeamMemberNotReady
 		if !transient || !time.Now().Before(deadline) {
-			return nil, fmt.Errorf("StartTeamMatch(battle_config_id=%d) 被拒 tip=%d parameters=%v",
+			return nil, fmt.Errorf("StartTeamMatch(battle_config_id=%d) rejected tip=%d parameters=%v",
 				battleConfigId, tip, resp.GetErrorMessage().GetParameters())
 		}
 		zap.L().Info("[team-smoke] StartTeamMatch hit a settling member, retrying",
@@ -1075,14 +1075,14 @@ func teamSmokeExpectMemberInBattle(leader *teamSmokeBot, tid uint64, battleConfi
 		}
 		params := resp.GetErrorMessage().GetParameters()
 		if tip == 0 {
-			return fmt.Errorf("玩家 %s 正在战斗中,StartTeamMatch 却被受理(match_state=%s)", want, resp.GetTeam().GetMatchState())
+			return fmt.Errorf("player %s is in battle, yet StartTeamMatch was accepted (match_state=%s)", want, resp.GetTeam().GetMatchState())
 		}
 		if tip == tipTeamMemberInBattle && len(params) > 0 && params[0] == want {
 			return nil
 		}
 		settling := tip == tipTeamMemberInBattle || tip == tipTeamMemberNotReady
 		if !settling || !time.Now().Before(deadline) {
-			return fmt.Errorf("期望 tip=%d parameters[0]=%s,实得 tip=%d parameters=%v", tipTeamMemberInBattle, want, tip, params)
+			return fmt.Errorf("want tip=%d parameters[0]=%s, got tip=%d parameters=%v", tipTeamMemberInBattle, want, tip, params)
 		}
 		time.Sleep(teamSmokeSettleRetryInterval)
 	}
@@ -1103,7 +1103,7 @@ func teamSmokeTeamBattle(leader *teamSmokeBot, tid uint64, battleConfigId uint32
 		return 0, err
 	}
 	if view.GetMatchState() != teampb.TeamMatchState_TEAM_MATCH_STATE_STARTING {
-		return 0, fmt.Errorf("StartTeamMatch 受理但 match_state=%s,期望 STARTING", view.GetMatchState())
+		return 0, fmt.Errorf("StartTeamMatch accepted but match_state=%s, want STARTING", view.GetMatchState())
 	}
 	for i, fighter := range fighters {
 		// 发起人不收 MATCH_STARTED:服务端不给 RPC 调用者推快照(go/match/internal/team/notify.go pushCommit),
@@ -1157,7 +1157,7 @@ func teamSmokeTeamBattle(leader *teamSmokeBot, tid uint64, battleConfigId uint32
 			continue
 		}
 		if result.battleId != battleId {
-			return 0, fmt.Errorf("%s battle_id=%d 与 %s battle_id=%d 不同,整队没有进同一场", fighters[i].name, result.battleId, fighters[0].name, battleId)
+			return 0, fmt.Errorf("%s battle_id=%d differs from %s battle_id=%d: the team did not enter the same battle", fighters[i].name, result.battleId, fighters[0].name, battleId)
 		}
 	}
 
@@ -1171,7 +1171,7 @@ func teamSmokeTeamBattle(leader *teamSmokeBot, tid uint64, battleConfigId uint32
 			return 0, err
 		}
 		if ended.GetReason() != teampb.TeamChangeReason_TEAM_CHANGE_REASON_MATCH_ENDED {
-			return 0, fmt.Errorf("%s 收到 %s tip=%d parameters=%v,期望 MATCH_ENDED", fighter.name, ended.GetReason(),
+			return 0, fmt.Errorf("%s received %s tip=%d parameters=%v, want MATCH_ENDED", fighter.name, ended.GetReason(),
 				ended.GetTip().GetId(), ended.GetTip().GetParameters())
 		}
 	}

@@ -277,7 +277,7 @@ func TestLoopConstantsSatisfyAssetopValidation(t *testing.T) {
 }
 
 // TestManualResolverIsWiredIn:§4.38 的人工终结通道必须挂上 —— Loop.Manual 为 nil 时
-// ResolveManually 只会回"未配置人工终结通道",卡死的行(UNKNOWN 无限重排、玩家长期离线)
+// ResolveManually 只会回"manual resolver not configured",卡死的行(UNKNOWN 无限重排、玩家长期离线)
 // 就没有任何受控的处置手段。这里用非法状态触发 assetop 的入参校验:能走到状态校验,
 // 就说明没有在 Manual == nil 那一步被挡掉。
 func TestManualResolverIsWiredIn(t *testing.T) {
@@ -288,7 +288,7 @@ func TestManualResolverIsWiredIn(t *testing.T) {
 	if err == nil {
 		t.Fatal("PENDING 不是终结状态,应被拒绝")
 	}
-	if strings.Contains(err.Error(), "未配置人工终结通道") {
+	if strings.Contains(err.Error(), "manual resolver not configured") {
 		t.Errorf("Loop.Manual 没挂上:%v", err)
 	}
 }

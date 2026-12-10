@@ -47,6 +47,7 @@ location 不在,scene_manager 按"首次落点"处理 —— 铸造新 epoch、�
 | 永久卡死的兜底 | 等待超过 `LeaveSceneHolderReleaseWaitSeconds`(默认 600s)仍拿不到证据 → 按旧行为删除并计 `forced`、打 ERROR(有记录的 fail-open,§3.6)。*2026-10-23 批注:已被 §15(10-21)取消,等待超时不再授权删除;"持有节点活着而不持有"只能靠上一行的凭证收口,所以凭证不能拒发(§3.3 第 2 项的更正)* |
 | gate 同节点新 epoch | `ApplyRoute` 加第 4 条:路由 epoch 大于上次实际转发给 scene 的 epoch 时,以 0 再转发一次 |
 | 回档证据 | scene `[OwnerEpoch]` 行新增 `stale_owner_rejected_exiting`(退出中的实体被 owner CAS 拒 = 退出存盘从未落地);scene_manager `scene_manager_leave_holder_release_total{verdict}`。都不以 player_id 作 label |
+| 判死释放遇到在别的节点上仍在册的上一任(交接源,2026-12-07) | 等这份 location 的等待走过宽限,再同一条 MGET 读到 location 没变、比它旧的交接标记已经没了,才按读到的写权行围到 location 这一代 + 1(§18) |
 
 ## 3. 不变量与方案
 
@@ -385,7 +386,7 @@ Redis 7)。脚本出错时按"刚开始等"返回 0,只会多等。
 
 ## 11. Java 版(AGENTS §12)
 
-Java 版(`D:\luyuan\xuanming-server-mmo`)按其 `PARITY.md`(本次只读核对,未读代码)结构上不存在同类问题:
+Java 版(`luyuan-java/xuanming-server-mmo`)按其 `PARITY.md`(本次只读核对,未读代码)结构上不存在同类问题:
 
 - 位置记录 `game:location:{player_id}` 由持有归属的 scene 唯一写入,没有"会话服务删位置、持有者还在写"这条路径,也没有
   scene_manager 侧的首次落点铸造(PARITY「场景分配」「短线重连与落点」行)。
@@ -868,7 +869,7 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
 
 1. **不会回档**：由 I-1，撤销时没有 E 下的实体，也就没有 E 下未落盘的进度；E 之前各代已落盘的数据在父快照与 SQL 里，受提交屏障保护，新铸造照常加载。
 2. **与在途登记的竞态**：X 上一次在途入场登记的 `kRegisterFenceLua` 若先执行，fence 原件变成 E 下的 H，撤销 Lua 的第 1 步判 fence 已变，返回 0，不撤销；若撤销先执行，owner 已是 E+1，登记脚本比 owner 失败，那次入场失败，客户端重登走新铸造。两种顺序都不会出现两个持有者。迟到帧（旧连接重传）同理，都被 owner CAS 拒绝。
-3. **"采纳 E+2"窗口**：scene_manager 回滚把 location 推到 E+2 并写 "E+2:t" 标记期间，条件 2 不满足（标记在），不撤销。标记过期之后，源节点若还没取证采纳，fence 仍在 E。此时撤销会让采纳的 `kResumeFenceLua` 因 owner 不等失败，源实体按废黜处理；但它处于交接冻结中，冻结存盘已两表落地（`kPublishMarkLua` 的前置），没有未落盘进度。宽限期大于冻结上限，正常路径下采纳早已完成。
+3. **"采纳 E+2"窗口**：scene_manager 回滚把 location 推到 E+2 并写 "E+2:t" 标记期间，条件 2 不满足（标记在），不撤销。标记过期之后，源节点若还没取证采纳，fence 仍在 E。此时撤销会让采纳的 `kResumeFenceLua` 因 owner 不等失败，源实体按废黜处理；但它处于交接冻结中，冻结存盘已两表落地（`kPublishMarkLua` 的前置；*2026-12-07 更正：现为 `kPublishMarkDirectLua`，前置是最终存盘明确成功，不再比两表 ACK*），没有未落盘进度。宽限期大于冻结上限，正常路径下采纳早已完成。
 4. **与 GO-3 互不重叠**：GO-3 处理原件 E == location E、实例已从注册表消失；本机制只处理原件 E < location E（或缺失）。两者都以推进 epoch 收尾。
 5. **多副本**：判定与动作在一段 Lua 里，以 Redis 状态为准；计时键用 Redis `TIME`，各副本口径一致。两个副本同时撤销时，后到者第 1 步判 location 已变，返回 0。
 6. **不扩大 §15 的放权**：撤销靠正证（§17.3）加围栏（§17.5 第 2 步），不靠超时；超时只决定"什么时候去检查正证"。
@@ -892,7 +893,7 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
 3. 落码：Lua 与 Go 判定、LeaveScene 与 EnterScene 释放门两个调用点、宽限配置键（`scene_manager` config，缺省 120s，启动时校验必须大于 85s）、指标、上面的回归用例。
 4. 文档：本节改为"已落码"，§3.3 残余 1 与 `cross-zone-scene-travel.md` 残余 2 改为指向本节，`docs/ops/cross-zone-failure-test-runbook.md` 补 `revoked_unqualified` 的观测与演练项。
 5. 交 Gemini：`go/scene_manager` 的 gofmt、`go vet ./internal/logic`、定向与全量 `go test ./internal/logic`；没有 C++ 或 proto 变更。
-6. Java 版：不适用。Java 的交接是一笔 MySQL 交出事务（PARITY 有意差异 D1），没有 location 标记链与 owner_epoch 铸造。按约定不登记 PARITY。
+6. Java 版：不适用。Java 的交接是一笔 MySQL 交出事务（PARITY「跨节点换图与归属交接」行有意差异 D1），没有 location 标记链与 owner_epoch 铸造。按约定不登记 PARITY。
 
 ### 17.9 落码记录（2026-10-30 落码，11-05 按存档直写与玩家域 Redis 补一轮；11-06 Gemini 复验通过）
 
@@ -980,14 +981,16 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
 4. location 已删而摘场景成员没做成：控制域出错，或撤销 EVAL 已执行而应答丢了（玩家域句柄不自动重发）。后一种这次按没撤销处理，LeaveScene 回 FailedPrecondition、登录照回 18，日志是 `check failed; treating as not revoked`。之后 player_locator 看到没有 location 就收工，下一次登录按无持有者落点；旧场景与节点的成员由成员集合对账摘掉（见实现「收尾」），这段时间旧场景多算一人，选线可能少放一个人进去，无害；指标少计一次。写权行此前已围好，不受影响。不在这里加「应答丢了就重发」：重发同一条 CAS 脚本本身安全（已执行就回 0），但收益只是早一两分钟摘成员、指标准一次，删除路径同样靠对账兜底，保持一个口径。
 5. 写权行围好、撤销 Lua 随后落空时，写权行停在「E、无持有者、released=1」，直到有人以 ≥ E 的代次认领。这段时间待放弃的资产操作可能把这名玩家当作已离线处理；它们以写权行为准提交，之后的认领与载入读到的就是处理之后的状态，与「下线后立刻重登」同一种先后。
 6. data_service 在旧存档路径上对 `ReleaseDeadPlayerStoreHolder` 回 Unavailable（两边开关不一致），这时围写权行一直失败、撤销一直不发生，location 照旧等释放证据；与判死释放同一个前提，靠发布时七份开关一致的核对（player-save-direct-commit.md §5.4）保证。
-7. 复用实体与围写权行的竞态（11-10 补）。要同时满足下面几条才会出事：
+7. 复用实体与围写权行的竞态（11-10 补；2026-12-09 已闭合，见本条末）。闭合之前，要同时满足下面几条才会出事：
    - 宽限走完时 X 上还留着这名玩家 E−1 下的实体：存档库长时间不可用，退出存盘一直在重试。
    - 玩家恰好在本服务读资格原件与调 data_service 之间重登落回 X，并在 E 下登记成功。
    - E 正好是 E−1+1。墙钟落后时才会铸出 +1，否则 ≥ +2 会废黜重载、按 E 认领。
 
    这时 X 复用实体，不调认领（`player_lifecycle.cpp` 第 3 步「恰好 +1 照旧复用」）。写权行原本停在 (E−1, X)，它按 E 存盘本会被放行并抬代次；这一步先把写权行抬成 (E、无持有者)，它的存盘就回 NOT_HOLDER，按被废黜销毁，没落盘的进度丢失。撤销 Lua 随后因资格原件已变而落空，location 不动。
 
-   这几条要同时成立：存档库恰在这一刻恢复，墙钟落后，重登又落在一次 RPC 的窗口里。它与判死释放的同类残余同根（`dead_holder_release.go` 文件头残余第 2 条：复用实体不调认领，claim_seq 不变，比较并写也挡不住）。读写权行再比较并写同样闭合不了。完全闭合要让复用实体也在写权行上留痕，属 handover-single-writer-v#1 的「失租冻结」，不在这一处做。
+   这几条要同时成立：存档库恰在这一刻恢复，墙钟落后，重登又落在一次 RPC 的窗口里。它与判死释放的在途窗口同根：复用实体不调认领，claim_seq 不变，比较并写也挡不住（`dead_holder_release.go` 文件头）。判死释放那一处 2026-12-08 由持有节点的恢复尾段收口（存档直写 §9 第 13 条），这里用不上：X 的身份一直是确认的，没有尾段可跑。读写权行再比较并写同样闭合不了。
+
+   **2026-12-09 已闭合（未编译、未测试）**：换了客户端来复用实体时，复用之前以 E 认领一次（存档直写 §9 第 13 条「补全」，同一个改动也让判死释放那一处零丢失）。认领先于围写权行落地：写权行已是 (E, X)，围写权行按「库里已比 E−1 新就不动」落空。认领后于它落地：写权行是 (E、无持有者)，按 `LoadAndClaim`「E = Er、其余」认领成功。两种都不丢。等认领期间 X 那笔 E−1 的存盘被拒，不再当场按被废黜销毁，留给认领的结论；认领在途时提交的存盘压到认领之后，按 E 发出。12-08 时这块正有别的窗口在改存盘与认领的状态机，只作为后续任务提出。原文说这属于 handover-single-writer-v#1 的「失租冻结」，不对：X 没有失租，负责人 11-26 也已定「失租不冻结」。
 
 **用例**（`go/scene_manager/internal/logic/unqualified_holder_revoke_test.go`；miniredis，钉死 Redis 服务端时钟，按 Redis 实际执行顺序重放）：
 
@@ -1014,3 +1017,101 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
 - 命令见 `docs/PROGRESS.md` 2026-11-05「§17 无资格撤销订正」条目。它取代同日「location 无资格持有者带围栏撤销（§17）落码收尾」条目里的发件箱描述与验证命令。
 - 11-06 的 scene_manager 全量复验已覆盖这些用例，结果见本节开头。
 - 11-10 之后只改了注释与文档（`svc/role_directory.go`、`svc/servicecontext.go` 两处注释，外加后者一行 gofmt 对齐），改动文件 `gofmt -l` 无输出。运维观测与演练见 `docs/ops/cross-zone-failure-test-runbook.md` v3.2 / v3.3（§2.3、§2.4、场景 UQ）。
+
+## 18. 2026-12-07 判死释放放开「在别的节点上仍在册的上一任」（存档直写 §9 第 8 条第六款）
+
+- 状态：2026-12-07 落码，**未编译、未测试，待 Gemini 验证**（命令见 §18.9）。没有 C++、proto 改动。
+- 代码：`go/scene_manager/internal/logic/{dead_holder_release.go, owner_replaced.go, leavescenelogic.go}`、`internal/metrics/metrics.go`；用例在 `dead_holder_release_test.go`、`owner_replaced_test.go`。
+
+### 18.1 问题
+
+`LeaveScene` 判出 `owner_dead` 时先释放判死持有者的存档写权，再删 location（[player-save-direct-commit.md](player-save-direct-commit.md) §5.5）：读写权行 (E_r, H, claim_seq) → 向 etcd 线性一致读复核 H → data_service `ReleaseDeadPlayerStoreHolder` 带 `seen` 比较并写，抬到 location 这一代 E + 1、清持有者、`released=1`。
+
+改之前复核看到 H 在册就不释放，不管 H 在哪个节点上。典型情形是交接：源 A 冻结、存盘、发布交接标记，scene_manager 凭标记给目标 N 铸出 E、写 location (N, E)；N 在认领之前就死了。交接不 release，写权行停在 A 上一代的认领 (E_A, A, released=0) 上，A 活着、在自己的节点上在册。于是判死释放一直不放，location 一直留着；自动放弃要看 `released`，也一直等。要等玩家下次进场（新认领抬代次挡住 A），或 A 下线。只影响活性，不丢不复制。
+
+难点：A 有可能通过交接回滚采纳了更新的代次。采纳之后 A 不再认领，直接按回滚代次 R（≥ E+1）存盘；写权行这时若已被围到 E+1、持有者清空，go/db 判 `NOT_HOLDER` 或 `UNCLAIMED`，A 被废黜、玩家被踢。
+
+### 18.2 做法
+
+1. etcd 复核从「在不在册」改成「在册占着哪个节点号」：`freshRegistryInstances` 返回实例 → 节点号（分配键 `SceneNodeService.rpc/allocated/node_type/<T>/node_id/<N>`，值是进程 UUID；`ReRegisterExistingNode` 沿用原节点号与 UUID）。同一实例出现在两个节点号下，或节点号解析不出十进制 uint32，记成「认不出」。GO-3 顶替判定只看在不在册，不受影响。
+2. 判死释放带上判死的 location：代次 E、节点号、原文，以及读这份 location 等待计时的闭包（`judgedDeadLocation`）。
+3. H 在册时分三种：
+   - 占着判死的节点号，或认不出：判死已过时，不释放（`holder_on_judged_node`），与改之前相同。
+   - 占着别的节点号：这份 location 的等待计时（`luaNoteLeaveReleaseWait`，Redis `TIME`，与 §17 同一个计时键与宽限 `UnqualifiedHolderRevokeGraceSeconds`）没走过宽限，不释放（`holder_elsewhere_waiting`）。走过之后用一条 MGET 同时读 location 与交接标记 `player:{id}:handoff`：location 原文变了不释放（`location_changed`）；有比 E 旧的标记，或标记写坏，也不释放（`handoff_marker_present`）；都不是才走比较并写。
+   - H 不在册、H 为空：与改之前相同。
+4. 比较并写与删 location 的动作不变：写权行还是读到的那一份，才抬到 E+1、清持有者、`released=1`；之后删 location，删除 Lua 顺带删等待计时键。
+
+### 18.3 触发条件（全部满足才释放在别的节点上的 H）
+
+1. 本次 `LeaveScene` 判出 `owner_dead`，location 为 (n, E)，E ≠ 0。
+2. 写权行 (E_r, H, claim_seq)，E_r ≤ E，H 非空。
+3. etcd 线性一致读：H 在册，占着唯一、可解析、不等于 n 的节点号。
+4. 这份 location 的等待计时已走过宽限。
+5. 同一条 MGET 里：location 字节等于判死时读到的原文；`handoff` 键不存在，或其中标记的代次 ≥ E。
+6. data_service 比较并写成功（写权行三列没变）。
+
+### 18.4 与 §17、GO-3 的分工
+
+三条收口互不重叠：
+
+- 本节：location 指向的节点已判死，写权行停在别的节点上仍在册的进程上。
+- §17：location 指向的节点活着，却拿不出 E 下的资格。
+- GO-3：location 指向的节点上的实例已被同号新进程顶替。
+
+本节只动存档写权行，不碰 `owner_epoch`、交接标记和资格原件。
+
+### 18.5 安全论证
+
+1. **围的是谁**：铸出 E 时，scene_manager 已凭交接标记、会话结束凭证或判死，判 E 之前的持有者出局；本该由 n 上的进程在 E 下认领，把写权行抬过 H。n 没认领就死了，这次释放就是那次延后的认领。H 若是判死之后又回来的旧持有者，本来就该被围住。
+2. **会被误伤的只有采纳了回滚的交接源**：不经认领、按比写权行新的代次存盘的路径只有一条，即 C++ `ResumeTravelAfterRevocation`。它在 `kResumeFenceLua` 成功之后解冻，并立刻按回滚代次 `SavePlayerImpl`。按原代次采纳（判定表 B4）要求 `owner_epoch` 仍是 E_A，E 铸出之后做不到（`owner_epoch` 只进不退）。认领一律改 `claim_seq`：落在第 6 步之前，比较并写失败；落在之后，走认领协议，与 H 不在册时的释放同一处理。
+3. **采纳要凭回滚，回滚要凭标记**：交接源只采纳凭标记的 bump 回滚，因为只有它把回执写进恢复出的 location（`planRouteRollbackWith`：不凭标记的回滚与 keep 回滚没有回执，不会被采纳）。`luaRollbackPlayerPlacement` 执行时，铸出 E 时所凭的那份标记必须原样还在（ARGV[5]），否则回 `marker_gone`，什么都不动。那份标记是交接源在 E_A 下发布的，代次 E_A < E。
+4. **比 E 旧的标记不会再出现**：写标记的脚本都要求 `owner_epoch` 等于标记自己的代次，即 C++ 的 `kPublishMarkDirectLua` 与 `kCredentialMarkLua`。回滚转写出的标记代次是 R > E。E 铸出之后 `owner_epoch` ≥ E，只进不退。所以 `handoff` 键里一旦没有比 E 旧的标记，那份所凭标记就不会再回来。
+5. **同一刻两项成立就再也采纳不到**：设 MGET 执行于时刻 t。location 还是原文，说明 t 之前没有回滚：回滚会把 location 改成交接源的位置，代次是 R；而 (n, E) 这份字节只有铸出 E 的那次请求写过，不会再写回来。t 时没有比 E 旧的标记，由第 3、4 条，t 之后的回滚都回 `marker_gone`。交接源因此再也采纳不到这次交接的回滚，第 6 步不会踢掉一个采纳了回滚的现任。两项必须同一刻读：先读 location、后读标记时，中间若来一次回滚，会把标记转写成 `{R}:…`（代次 ≥ E），后一次读就误判通过。所以用一条 MGET，两个键都在玩家自己的 slot 上。
+6. **与 §17.4 条件 2、§17.6 第 3 条同一口径**：交接标记还在，回滚就可能还来，不动；标记没了，回滚做不成。宽限只管节奏，让在途交接先落定，正确性不依赖它。论证只用到 Redis 单条命令的原子性和 `owner_epoch` 单调，不依赖任何一方的时钟、请求截止或冻结上限。
+7. **活性**：所凭标记要么被交接源取证时删掉（`kJudgeOutcomeLua` 删本族标记），要么到 300 秒过期（C++ 发布固定 `EX 300`，Go `ownerepoch.HandoffTTL`）。所以最晚在标记发布后约 5 分钟、且走过宽限时释放，再加一次清理重试的间隔。不凭标记的铸造遇到残留的旧标记，同样等它过期，只多等，不误放。
+8. **失败都不放**：H 在判死节点上，或认不出节点号；etcd 复核、MGET 或比较并写出错；标记写坏。这些情况都不释放，保留 location 重试。
+
+### 18.6 不采纳的方案
+
+1. **宽限走完就放，不分节点**：H 可能以原节点号、原 UUID 在判死节点上重注册回来，玩家同节点重连复用实体，放了会把在线玩家踢掉。
+2. **只靠宽限加复核 location（本轮初稿）**：初稿依赖两条时限。一是回滚只发生在铸出 E 的那次 `EnterScene` 请求里；二是交接源冻结满 70 秒就销毁。但回滚的 Redis 调用走 `playerRedisEval`（`context.Background()`），不受请求截止约束；采纳应答里也没有核冻结上限。要成立就得假设两个进程都不长时间停顿，所以改用第 5 条的标记条件。
+3. **先 INCR `owner_epoch`、改写或删 location 再围写权行**（§17 撤销的做法）：`owner_epoch` 跑到 location 前面，会和「铸造结果未知」的作废、下一次铸造相互作用。先删 location 则丢了清理重试的锚点：写权行那一步一旦失败，再也没有人重试。
+4. **围写权行时保留 H**：要改 data_service、proto 与 go/db 的判定语义，而且会出现 `released=1` 而 H 还在玩的状态。
+5. **C++ 采纳路径补冻结上限检查**：只收紧交接源一侧，仍要另一条时限兜底。
+6. **新加一个屏障键，由回滚 Lua 检查**：能成立，但要多一个键，还要改共享的回滚 Lua。所凭标记本来就起这个作用。
+
+### 18.7 可观测性与测试
+
+- 指标 `scene_manager_dead_holder_release_total{result}` 新增 `released_holder_elsewhere`、`holder_elsewhere_waiting`、`handoff_marker_present`、`location_changed`；`holder_registered` 改名为 `holder_on_judged_node`（未上线，不留旧名）。只按 result 分，player_id 只进日志。不释放的几种都以 `holderReleasePendingMessage` 开头，回 FailedPrecondition；调用方按 Info 记，保留 location。
+
+| 场景 | 用例 |
+|---|---|
+| H 在判死节点上在册：不释放，不登记计时 | `TestLeaveScene_OwnerDeadHolderBackInEtcdKeepsLocation` |
+| 交接源在别的节点上：宽限内、差 1 毫秒不放，走完宽限才放（miniredis `SetTime` 钉死 Redis 时钟） | `TestLeaveScene_OwnerDeadHandoverSourceReleasedOnlyAfterGrace` |
+| 读计时那一刻 location 被改写：`location_changed`；没改写：放 | `TestReleaseDeadPlayerStoreHolder_HandoverSourceRereadsLocationAfterTheGrace` |
+| 比 E 旧的标记还在或写坏：`handoff_marker_present`，删掉之后放；E 及更新一代的标记不挡 | `TestReleaseDeadPlayerStoreHolder_HandoverSourceWaitsForOlderHandoffMarker` |
+| 宽限跟配置走（配成 600 秒时，等 120 秒不放） | `TestReleaseDeadPlayerStoreHolder_HandoverSourceGraceFollowsConfig` |
+| 每条路径的结果标签与读计时次数 | `TestReleaseDeadPlayerStoreHolder_ResultLabelPerPath` |
+| 分配键 → 实例与节点号；两个节点号、坏后缀记成认不出 | `TestAllocationInstancesReadsRawUUIDs`、`TestAllocationInstancesUnknownNodeIsEmpty` |
+
+### 18.8 残余
+
+没有新增。判死节点上「复核之后、提交之前 H 重注册并复用实体」的窗口是 §5.5 原有的，本节不改它。2026-12-08 补齐了它的收口：持有者存活租约让这种判死走不到释放；租约也续不上时，由持有节点的恢复尾段在一个补存间隔内发现，丢失上限 5 秒（存档直写 §9 第 13 条，`dead_holder_release.go` 文件头）。
+
+### 18.9 验证（Gemini）与 Java
+
+- 在 `go/scene_manager` 下执行：
+  - `gofmt -l ./internal/logic ./internal/metrics`，应无输出；
+  - `go vet ./internal/...`；
+  - `go test ./internal/logic/ -run 'DeadHolder|OwnerDead|AllocationInstances|RegistryRecheck|OwnerReplaced|ReleaseDeadPlayerStoreHolder' -count=1`；
+  - 再全量跑 `go test ./internal/... -count=1`。
+- Java 版：不适用。Java 的交接是一笔 MySQL 交出事务（PARITY「跨节点换图与归属交接」行有意差异 D1），没有 location 标记链与判死释放，不登记 PARITY。
+
+### 18.10 值得记的做法
+
+负责人要求把不显然的方案记下来。本节用到的四处：
+
+1. **证明「旧的东西再也写不出来」，不去「等够时间」**：要说明交接源再也采纳不到回滚，不估它最长会停顿多久（那要假设两个进程都不长时间停顿），而是证明回滚所凭的那份旧标记一旦消失就不会再被写出来：写标记的脚本要求 `owner_epoch` 等于标记自己的代次，`owner_epoch` 只进不退。正确性只靠一个单调计数器，与时钟、请求截止、冻结上限都无关；宽限退化成只管节奏的参数（§18.5 第 4～6 条）。
+2. **同 slot 的两个键用一条 MGET 读成同一刻的快照**：location 与交接标记挂在玩家自己的 hash tag 上，一条 MGET 在 Redis Cluster 里由一个分片一次执行完，天然是同一刻的读，不用 Lua、也不用 WATCH。分两次读的话，中间来一次回滚就会让后一次读误判通过（§18.5 第 5 条）。
+3. **认不出就按最坏处理**：etcd 里同一实例出现在两个节点号下，或节点号解析不出，一律按「在判死节点上」处理、不释放。注册表出异常只会拖慢释放，不会误踢在线玩家（§18.2 第 1 条）。
+4. **复用已有的计时键与宽限**：直接用 §17 的等待计时（`luaNoteLeaveReleaseWait`，取 Redis 服务端 `TIME`）和 `UnqualifiedHolderRevokeGraceSeconds`，不加新键、新配置；计时取 Redis 服务端时钟，scene_manager 多副本之间不用比各自的墙钟。

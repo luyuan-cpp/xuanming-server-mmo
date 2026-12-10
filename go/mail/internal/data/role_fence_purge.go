@@ -25,7 +25,7 @@ var rolePurgeSteps = []struct{ table, list, remove string }{
 
 // RolePurge 是 mail 的删角收尾清理(docs/design/account-deletion.md §6.2),在 PurgeRemovedRole 的事务里跑:调用方已持这名玩家的
 // 护栏副本行锁、核过是墓碑。删他的邮箱行、收件人是他的个人邮件、他的邮件状态与 seq 行、已封存名单里的他;终态 mail_asset_op 是资产审计,
-// 保留(删角前挂起判定已挡住未终态的指令)。满箱、共享邮件上限都是锁内 COUNT,没有计数列要改。
+// 这里不删(删角前挂起判定已挡住未终态的指令),终结满保留期后由过期清理统一删(SweepTerminalAssetOps)。满箱、共享邮件上限都是锁内 COUNT,没有计数列要改。
 //
 // seq 行只在领取里建、分配,领取先锁他的副本,所以 assetop「seq 行建出后永不删除」的前提对他不再需要。
 // 先锁 mail_box:发件、物化、领取、终结都先锁它(inbox.go lockBox),我们提交之前它们排在后面。系统发件方(交易、榜单、战斗)

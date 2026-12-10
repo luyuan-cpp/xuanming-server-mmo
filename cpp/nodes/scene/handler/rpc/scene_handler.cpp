@@ -256,11 +256,13 @@ void SceneHandler::ProcessClientPlayerMessage(::google::protobuf::RpcController*
 	tracing::ScopedPlayerId playerContext(it->second != kInvalidGuid ? it->second : 0);
 
 	const auto player = tlsEcs.GetPlayer(it->second);
-	if (player == entt::null)
+	// 换了客户端来复用实体、复用之前的认领还没结论(PlayerLifecycleSystem::IsReuseEntryPendingForSession)与载入中同样处理:
+	// 实体的快照会话还不是这条,交给下面的陈旧会话守卫会擦掉预登记的映射,这次入场就被无声取消了。
+	if (player == entt::null || PlayerLifecycleSystem::IsReuseEntryPendingForSession(it->second, sessionId))
 	{
-		// Player entity not yet created (async Redis load in progress).
+		// Player entity not yet created (async Redis load in progress), or reused after the pending claim.
 		// If this is an ExitGame request, erase the pre-registered session
-		// so HandlePlayerAsyncLoaded knows the load was cancelled.
+		// so HandlePlayerAsyncLoaded / HandlePlayerStoreClaimed knows the entry was cancelled.
 		if (msg.message_id() == ScenePlayerExitGameMessageId)
 		{
 			LOG_INFO << "ProcessClientPlayerMessage: ExitGame during async load, "

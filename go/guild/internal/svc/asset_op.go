@@ -38,7 +38,7 @@ import (
 const (
 	// AssetOpBizTag 是 op_id 的号段业务键(guild_db.proto 的 GuildAssetOpRecord.op_id)。
 	// 与 guild_id 分开:两者值域各自连续,对账时一眼能看出这个 id 是帮会还是资产指令。
-	// data_service 的 BootstrapTags 四处已由 B5a 登记(05-economy.md 顶部 B5a 订正表)。
+	// 已登记在 data_service 的 IdSegment.Tags(config.go DefaultIdSegmentTags、etc/data_service.yaml、k8s_deploy.ps1 三处)。
 	AssetOpBizTag = "guild_asset_op"
 
 	// AssetOpCaller 是本服务在资产 RPC 白名单里的名字。scene 按 (stream, caller) 双向校验:
@@ -76,18 +76,18 @@ func assetShardMembersPrefix(zoneID uint32) string {
 // ErrAssetSecretMissing:没配 AssetOpSecretEnv,或密钥去首尾空白后短于 32 字节。
 // AssetOp.Enabled=true 时它是**启动致命错**(guild.go 里 logx.Must):资产路径 fail-closed,
 // 没有签名器就没有"先写进 outbox、以后再投"的中间态 —— 写进去也永远投不出去。
-var ErrAssetSecretMissing = errors.New("guild: 资产通道密钥未配置")
+var ErrAssetSecretMissing = errors.New("guild: asset channel secret is not configured")
 
 // NewAssetOpSigner 从环境变量取密钥建签名器。密钥值绝不进日志 / 指标 / 错误文本(AGENTS §11.3):
 // 错误里只有变量名与 assetop 给出的"太短",没有值、也没有值的长度。
 func NewAssetOpSigner() (*assetop.Signer, error) {
 	secret := os.Getenv(AssetOpSecretEnv)
 	if secret == "" {
-		return nil, fmt.Errorf("%w: 环境变量 %s 未设置", ErrAssetSecretMissing, AssetOpSecretEnv)
+		return nil, fmt.Errorf("%w: environment variable %s is not set", ErrAssetSecretMissing, AssetOpSecretEnv)
 	}
 	signer, err := assetop.NewSigner(AssetOpCaller, secret)
 	if err != nil {
-		return nil, fmt.Errorf("%w: 环境变量 %s: %w", ErrAssetSecretMissing, AssetOpSecretEnv, err)
+		return nil, fmt.Errorf("%w: environment variable %s: %w", ErrAssetSecretMissing, AssetOpSecretEnv, err)
 	}
 	return signer, nil
 }
@@ -217,13 +217,13 @@ const maintenanceLeaderKey = "guild:assetop:maintenance:leader"
 // 不连任何东西:ConnCache 惰性拨号,watcher 在 Start 里才连 etcd,Redis 在第一次定位 / Start 订阅时才连。
 func NewAssetPipeline(c config.AssetOpConf, retryBase time.Duration, playerRedis, wakeRedis redis.UniversalClient, store assetop.Store) (*AssetPipeline, error) {
 	if store == nil {
-		return nil, errors.New("guild: 资产管线缺 outbox 存储(GuildAssetStore)")
+		return nil, errors.New("guild: asset pipeline is missing the outbox store (GuildAssetStore)")
 	}
 	if playerRedis == nil {
-		return nil, errors.New("guild: 资产管线缺位置键 Redis(player:{id}:location)")
+		return nil, errors.New("guild: asset pipeline is missing the location key Redis (player:{id}:location)")
 	}
 	if wakeRedis == nil {
-		return nil, errors.New("guild: 资产管线缺唤醒频道 Redis(assetop:wake:{aw:N} 分片频道)")
+		return nil, errors.New("guild: asset pipeline is missing the wakeup channel Redis (assetop:wake:{aw:N} sharded channel)")
 	}
 	signer, err := NewAssetOpSigner()
 	if err != nil {
@@ -254,7 +254,7 @@ func NewAssetPipeline(c config.AssetOpConf, retryBase time.Duration, playerRedis
 	loop, err := assetop.NewLoop(loopCfg, store, caller, assetMetrics, time.Now)
 	if err != nil {
 		conns.Close()
-		return nil, fmt.Errorf("guild: 资产重投循环参数非法(AssetOp 段 + GuildRule.asset_op_retry_base_ms): %w", err)
+		return nil, fmt.Errorf("guild: asset retry loop parameters are invalid (AssetOp section + GuildRule.asset_op_retry_base_ms): %w", err)
 	}
 	// Loop.Ledger 在这里先留 nil,由装配方在 Start 之前调 AttachPersistedLedger 接上(B5d-1,Y-06):
 	// 本函数拿不到 data_service 客户端(它挂在 ServiceContext 上),不为此改签名。没有 Ledger 时自动放弃不运行(fail-closed)。
@@ -272,7 +272,7 @@ func NewAssetPipeline(c config.AssetOpConf, retryBase time.Duration, playerRedis
 		}, loop, assetMetrics)
 		if err != nil {
 			conns.Close()
-			return nil, fmt.Errorf("guild: 落地唤醒订阅参数非法(AssetOp.Wake): %w", err)
+			return nil, fmt.Errorf("guild: landing wakeup subscription parameters are invalid (AssetOp.Wake): %w", err)
 		}
 	} else {
 		logx.Info("[guild] AssetOp.Wake.Enabled=false: landing wake not subscribed; pending rows of returning players wait for their own backoff (up to OfflineBackoffMs when parked)")
@@ -593,7 +593,7 @@ func (s *ServiceContext) initAssetOpIDSegment() {
 }
 
 // WarmAssetOpIDSegment 启动时同步领第一段 op_id;失败只告警(之后每次 Next 会自己再试)。
-// 目的同 WarmGuildIDSegment:把"data_service 的 BootstrapTags 漏登记 guild_asset_op"尽早暴露在启动日志里。
+// 目的同 WarmGuildIDSegment:把"data_service 的 IdSegment.Tags 漏登记 guild_asset_op"尽早暴露在启动日志里。
 func (s *ServiceContext) WarmAssetOpIDSegment() {
 	if s.AssetOpIDSegment == nil {
 		return
@@ -603,7 +603,7 @@ func (s *ServiceContext) WarmAssetOpIDSegment() {
 	if err := s.AssetOpIDSegment.Warm(ctx); err != nil {
 		logx.Errorf("[id-segment] %s first segment not available yet (data_service.AllocateIdSegment): %v "+
 			"— donate / shop fail with kGuildIdGenUnavailable until data_service answers; "+
-			"in production also confirm %s is in data_service BootstrapTags", AssetOpBizTag, err, AssetOpBizTag)
+			"also confirm %s is listed in data_service IdSegment.Tags", AssetOpBizTag, err, AssetOpBizTag)
 	}
 }
 

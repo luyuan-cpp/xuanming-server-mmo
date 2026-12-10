@@ -77,6 +77,7 @@ DESIGN_RULES = [
         "reliable-player-inbox-*", "player-inbox-service.md", "landing-recovery-*",
         "player-async-save-loss-windows.md", "player-storage-placement.md",
         "player-route-mapping-*", "player-audit-outbox.md", "player-data-tidb-*",
+        "player-data-capacity-*",
         "player-save-direct-commit.md", "new-player-*", "account-role-authority.md",
         "player_live_data_export_runbook.md", "data_service_role_and_scope.md",
         "data-service-breaker-*", "data-consistency-guarantee-*",

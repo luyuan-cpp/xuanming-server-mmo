@@ -25,7 +25,7 @@ var (
 	}, []string{"kind"})
 	outcomeOutboxDeliveryTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Subsystem: subsystem, Name: "outcome_outbox_delivery_total",
-		Help: "终局发件箱逐行处理结局:published / pending / applied / failed / corrupt / claim_lost / deferred / store_error。",
+		Help: "终局发件箱逐行处理结局:published / pending / applied / role_removed(角色已删除,个人结算随角色作废) / failed / corrupt / claim_lost / deferred / store_error。",
 	}, []string{"kind", "outcome"})
 	globalDeadlineAbortOverdue = prometheus.NewGauge(prometheus.GaugeOpts{
 		Subsystem: subsystem, Name: "global_deadline_abort_overdue_formations",

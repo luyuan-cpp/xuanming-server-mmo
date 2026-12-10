@@ -171,10 +171,11 @@ Schema:
   AutoMigrate: true
 
 # 发号器(AllocateIdSegment),设计见 docs/design/player-data-tidb-scaling-plan.md §6,运维见 docs/ops/id-issuer-runbook.md。
-# 发号器从内存切号段,只在预留新块时写两份记录;任何一份丢失或回退,另一份都盖得住发过的号。
-#   AllowAutoSeed: 两份记录都不存在时是否自动初始化。
-#     **生产必须保持 false / 不写**(整段缺失 = false):拒绝发号、不写任何记录,由部署步骤跑
-#     `data_service -f <yaml> -id-issuer-init` 显式初始化。两份都不存在可能是两套 etcd 同时丢了数据,这个判断要留给人。
+# 发号器从内存切号段,只在预留新块时写三份记录(本地两套 etcd 各一份、全局号源登记处一份);
+# 任何一份或两份丢失、回退,剩下的都盖得住发过的号。
+#   AllowAutoSeed: 记录缺失(登记处没有这个码,或本地记录缺失)时,第一次预留是否自动补齐。
+#     **生产必须保持 false / 不写**(整段缺失 = false):拒绝发号、不写任何记录,新地域由部署步骤跑
+#     `data_service -f <yaml> -id-issuer-init` 显式初始化,事故由 `-id-issuer-recover` 恢复。记录缺失可能是 etcd 丢了数据,这个判断要留给人。
 #     这里 dev 设 true,是为了空环境起了就能建角;k8s ConfigMap 按 profile 镜像(dev 取服务 yaml,staging/prod 固定 false)。
 #   Tags: 允许发号的 biz_tag。没配 = 代码默认清单(config.DefaultIdSegmentTags)。所有种类共用一个计数器,清单只用来拦住拼错的 tag。
 #     新增永久身份 = 在这里、代码默认清单与 k8s_deploy.ps1 data-service ConfigMap 同加。

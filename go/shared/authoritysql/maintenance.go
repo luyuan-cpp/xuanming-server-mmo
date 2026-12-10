@@ -992,7 +992,7 @@ func (c *Catalog) changeWritable(ctx context.Context, ticketID []byte, input *pb
 		return nil, err
 	}
 	if !observedDeadline.IsZero() && !time.Now().Before(observedDeadline) {
-		return nil, unknown("freeze回包跨授权窗", nil)
+		return nil, unknown("freeze reply crossed the grant window", nil)
 	}
 	return result, nil
 }

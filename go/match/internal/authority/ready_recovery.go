@@ -27,7 +27,7 @@ func recoverableOutcomeShape(f *pb.MatchFormationRecord) bool {
 }
 
 // errOutsideRecoveryShape:原件过得了 supportedOutcomeOriginal,成局行却不在到期恢复的候选形状里(只剩 operation_id 为空)。
-var errOutsideRecoveryShape = errors.New("成局不在到期恢复候选形状里(operation_id为空)，终局保持UNKNOWN")
+var errOutsideRecoveryShape = errors.New("formation is outside the expired outcome recovery candidate shape (operation_id empty), outcome stays UNKNOWN")
 
 // outcomeAdjudicable 是「自动路径能裁决这份成局的终局」的全部原件判据(2026-11-06):在到期恢复的候选形状里
 // (recoverableOutcomeShape,即候选 SQL),且持久 Create 原件过得了截止 ABORT 与 COMPLETE 共读的 supportedOutcomeOriginal。
@@ -72,7 +72,7 @@ func autoTerminalOriginal(f *pb.MatchFormationRecord) (*battlepb.CreateBattleReq
 // ErrUnrecoverableFormation:成局满足到期恢复的候选形状(recoverableOutcomeShape),持久 Create 原件却与成局字段对不上
 // (supportedOutcomeOriginal 失败)。到期 ABORT 与 COMPLETE 都裁决不了它,票据永远停在 state 2/3/4,只能人工用
 // formationfix 处置(manual_abort.go,docs/ops/match-formation-manual-abort-runbook.md)。用 errors.Is 判断(2026-10-30,评审 B-4)。
-var ErrUnrecoverableFormation = errors.New("成局形状合格但持久Create原件与成局字段不符，到期终局无法裁决")
+var ErrUnrecoverableFormation = errors.New("formation shape qualifies but the persisted Create original does not match the formation fields, the expired outcome cannot be decided")
 
 // unrecoverableFormationOutcome 是这一类在 global_flow_total{stage="recover"} 下的 outcome 取值(低基数;battle_id 只进日志)。
 const unrecoverableFormationOutcome = "original_mismatch"
@@ -171,7 +171,7 @@ func (s *Store) RecoverExpiredOutcomeLane(ctx context.Context, lanes, lane uint6
 // 空页、出错、ctx 到期时 more 为假。
 func (s *Store) RecoverExpiredOutcomeLanePage(ctx context.Context, lanes, lane uint64, cursor ExpiredOutcomeCursor) (ExpiredOutcomeCursor, bool, error) {
 	if lanes == 0 || lane >= lanes {
-		return cursor, false, fmt.Errorf("到期终局恢复车道无效 lanes=%d lane=%d", lanes, lane)
+		return cursor, false, fmt.Errorf("invalid expired outcome recovery lane lanes=%d lane=%d", lanes, lane)
 	}
 	stamp, err := s.Now(ctx)
 	if err != nil {
@@ -224,7 +224,7 @@ func (s *Store) RecoverExpiredOutcomeLanePage(ctx context.Context, lanes, lane u
 		}
 		original, err := s.Formation(ctx, c.battle)
 		if err != nil {
-			failures = append(failures, fmt.Errorf("到期成局恢复未确认 battle=%d: %w", c.battle, err))
+			failures = append(failures, fmt.Errorf("expired formation recovery not confirmed battle=%d: %w", c.battle, err))
 			continue
 		}
 		if original.RetryAtMs != c.retryMs {
@@ -253,7 +253,7 @@ func (s *Store) RecoverExpiredOutcomeLanePage(ctx context.Context, lanes, lane u
 		cursor = v.at
 		_, rescheduled, err := s.recoverExpiredOutcomeReported(ctx, v.f, evidence[i])
 		if err != nil {
-			failures = append(failures, fmt.Errorf("到期成局恢复未确认 battle=%d: %w", v.f.BattleId, err))
+			failures = append(failures, fmt.Errorf("expired formation recovery not confirmed battle=%d: %w", v.f.BattleId, err))
 		}
 		restart = restart || rescheduled
 	}
@@ -298,7 +298,7 @@ func (s *Store) recoverExpiredOutcomeReported(ctx context.Context, observed *pb.
 // rescheduled 为真表示这次改了排期、或排期的提交结果未知(可能已改),车道页据此把游标回零值(见 RecoverExpiredOutcomeLane)。
 func (s *Store) recoverExpiredOutcome(ctx context.Context, observed *pb.MatchFormationRecord, evidence DeadlineAbortEvidence) (pb.BattleOutcomeDecision, bool, error) {
 	if observed == nil {
-		return 0, false, errors.New("到期恢复缺持久创建原件")
+		return 0, false, errors.New("expired recovery is missing the persisted Create original")
 	}
 	if _, err := outcomeAdjudicable(observed); err != nil {
 		if errors.Is(err, ErrUnrecoverableFormation) {
@@ -362,13 +362,13 @@ func (s *Store) recoverExpiredOutcome(ctx context.Context, observed *pb.MatchFor
 			return 0, false, err
 		}
 		if err = tx.Commit(); err != nil {
-			return 0, true, fmt.Errorf("截止作废取证排期提交未知: %w", err) // 可能已改了排期,按改了处理
+			return 0, true, fmt.Errorf("deadline abort evidence schedule commit outcome unknown: %w", err) // 可能已改了排期,按改了处理
 		}
 		observeDeadlineWait(evidence)
 		return decision, true, nil
 	}
 	if err = tx.Commit(); err != nil {
-		return 0, false, fmt.Errorf("到期ABORT提交未知，必须复用原件重查: %w", err)
+		return 0, false, fmt.Errorf("expired ABORT commit outcome unknown, must recheck with the original: %w", err)
 	}
 	observeDeadlineAbort(f.BattleId, verdict, evidence, terminalAbortDeadline)
 	return decision, false, nil

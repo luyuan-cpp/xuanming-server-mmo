@@ -674,6 +674,13 @@ void BattleRoomManager::HandleCreateBattle(const ::CreateBattleRequest &request,
     room->outcomeProtocol = request.outcome_protocol_version();
     room->placementOperation = request.placement_operation_id();
     room->targetInstance = request.target_instance_id();
+    const bool isStandardPve =
+        request.match_mode() == turnbattle::kMatchModePveSolo ||
+        request.match_mode() == turnbattle::kMatchModePveTeam;
+    if (autoHumanLikePveAiEnabled && isStandardPve)
+    {
+        room->engine.SetAutoHumanLikeMonsterAi(true);
+    }
     if (!room->engine.Initialize(request))
     {
         LOG_ERROR << "CreateBattle engine initialization failed(invalid snapshot/table data): battle_id=" << battleId
@@ -807,6 +814,7 @@ void BattleRoomManager::HandleCreateBattle(const ::CreateBattleRequest &request,
     {
         // 第一回合行动收集窗口
         ArmRoundTimer(*roomPtr);
+        MaybeRequestSlowBrainAdvice(*roomPtr);
     }
 
     ::BattleStartS2C start;
@@ -1558,10 +1566,13 @@ void BattleRoomManager::HandleUpdateBattlePrep(const ::SessionDetails &sessionDe
     ::BattlePrepState selfPrep;
     const std::vector<uint32_t> bannedSkillIds(request.banned_skill_ids().begin(),
                                                request.banned_skill_ids().end());
+    const std::vector<uint32_t> clonedSkillIds(request.cloned_skill_ids().begin(),
+                                               request.cloned_skill_ids().end());
     const uint32_t err = room->engine.UpdateBattlePrep(
         playerId, request.selected_seal_id(), request.selected_pet_id(), request.ready(), &selfPrep,
         request.update_banned_skills(), bannedSkillIds,
-        request.update_protected_skill(), request.protected_skill_id());
+        request.update_protected_skill(), request.protected_skill_id(),
+        request.update_cloned_skills(), clonedSkillIds);
     if (err != 0)
     {
         response.mutable_error_message()->set_id(err);
@@ -1694,6 +1705,8 @@ void BattleRoomManager::FinalizeBattlePrep(const uint64_t battleId)
         return;
     }
 
+    room->engine.RefreshReplayActorBuilds(room->replayActorBuilds);
+
     ArmRoundTimer(*room);
 
     ::BattleStartS2C start;
@@ -1761,6 +1774,54 @@ void BattleRoomManager::ArmRoundTimer(BattleRoom &room)
                              { ResolveRound(battleId); });
 }
 
+void BattleRoomManager::SetPveLlmDirector(std::shared_ptr<battle_ai::PveLlmDirector> director)
+{
+    if (pveLlmDirector && pveLlmDirector != director)
+    {
+        pveLlmDirector->Stop();
+    }
+    pveLlmDirector = std::move(director);
+}
+
+void BattleRoomManager::MaybeRequestSlowBrainAdvice(BattleRoom &room)
+{
+    if (!pveLlmDirector || !pveLlmDirector->IsEnabled() || TerminalPending(room) ||
+        !room.engine.HasMonsterAiControllers())
+    {
+        return;
+    }
+    const auto summary = room.engine.BuildMonsterAiTacticalSummary();
+    if (!summary.has_value())
+    {
+        return;
+    }
+    if (!pveLlmDirector->ShouldTriggerForRound(summary->roundIndex, summary->bossPhase,
+                                               room.lastSlowBrainRound, room.lastSlowBrainPhase))
+    {
+        return;
+    }
+    auto onApply = [weakMgr = WeakSelf()](const uint64_t targetBattleId,
+                                          const turnbattle::MonsterAiDirectorDirective &directive) -> bool
+    {
+        const auto mgr = weakMgr.lock();
+        if (!mgr)
+        {
+            return false;
+        }
+        auto *activeRoom = mgr->FindRoom(targetBattleId);
+        if (activeRoom == nullptr || BattleRoomManager::TerminalPending(*activeRoom))
+        {
+            return false;
+        }
+        return activeRoom->engine.ApplyMonsterAiDirectorDirective(directive);
+    };
+    if (pveLlmDirector->RequestAdvice(*summary, std::move(onApply)))
+    {
+        room.lastSlowBrainRound = summary->roundIndex;
+        room.lastSlowBrainPhase = summary->bossPhase;
+    }
+}
+
 void BattleRoomManager::ResolveRound(const uint64_t battleId)
 {
     auto *room = FindRoom(battleId);
@@ -1782,6 +1843,7 @@ void BattleRoomManager::ResolveRound(const uint64_t battleId)
     {
         // 先装填下一回合,让本次广播携带新的行动截止
         ArmRoundTimer(*room);
+        MaybeRequestSlowBrainAdvice(*room);
         result.mutable_state()->set_action_deadline_ms(room->actionDeadlineMs);
     }
     else
@@ -2236,7 +2298,13 @@ void BattleRoomManager::RedactStateForViewer(::BattleStateS2C &state,
         if (!isOwn)
         {
             actor.clear_skill_cooldown_rounds();
+            // 被动 / 追击 / 开场技能清单只给本人与本人宝宝(技能面板只读展示用)
+            actor.clear_runtime_skills();
+            // 技能生效等级是配装强度,客户端只需要自己的;战报公开配装摘要也只列技能、不列等级
+            actor.clear_skill_ranks();
         }
+        // 逐技能禁用原因一律先清,再由 FillSelfItems 只给本人回填(与 self_items 同口径)
+        actor.clear_skill_block_reasons();
         // 人物装备、被动和临时修正明细只给本人，队友、对手及录像/观战一律不下发。
         if (viewerPlayerId == 0 || actor.actor_id() != viewerPlayerId) actor.clear_support_effects();
     }
@@ -2263,6 +2331,7 @@ void BattleRoomManager::FillSelfItems(const BattleRoom &room, ::BattleStateS2C &
     room.engine.FillPrepStateForViewer(state, viewerPlayerId, room.prepDeadlineMs);
     room.engine.FillTeamPingsForViewer(state, viewerPlayerId);
     room.engine.FillSummonStateForViewer(state, viewerPlayerId);
+    room.engine.FillSkillCastStateForViewer(state, viewerPlayerId);
 }
 
 ::SpectateStateS2C BattleRoomManager::BuildSpectatorState(const BattleRoom &room, const uint32_t observerCount) const
@@ -2571,6 +2640,10 @@ void BattleRoomManager::SetSqlOutcomeSendsPerPump(const std::size_t sends)
 
 void BattleRoomManager::BeginRoomShutdown(const std::string &reason)
 {
+    if (pveLlmDirector)
+    {
+        pveLlmDirector->Stop();
+    }
     // 观战准入先关:下面冻结的房间此后不会再出帧,排空期间到达的 AddObserver / Attach / Promote 一律回 kServiceUnavailable
     spectateAdmissionClosed = true;
     // 终局在这里不停(2026-10-23 修复,审计 r2-battle#2):已经算出、还没拿到 SQL 决定的终局,在停机排空窗口内立即再提交,
@@ -3185,6 +3258,10 @@ void BattleRoomManager::CollectMetrics(prometheus_text::Writer &writer) const
                        "0 means the outcome protocol is disabled on this node and no battle result can be committed.",
                        MetricType::kGauge);
     writer.Sample({}, OutcomeSigningKeyUsable(outcomeSecret != nullptr ? outcomeSecret : "") ? 1 : 0);
+    if (pveLlmDirector)
+    {
+        pveLlmDirector->CollectMetrics(writer);
+    }
 }
 
 void BattleRoomManager::RegisterMetrics()

@@ -124,7 +124,7 @@ func RunTeamBackfillSmoke(cfg *config.Config) {
 			fail("P0-cancel-queue", "account=%s: %v", bot.account, err)
 		}
 		if err := backfillExpectQueueState(bot, match.QueueState_QUEUE_STATE_NOT_QUEUED, 0); err != nil {
-			fail("P0-not-queued", "%v(上一轮可能停在开局途中,票据短 TTL 过期后再跑)", err)
+			fail("P0-not-queued", "%v (the previous run may have stopped mid match start; rerun after the short ticket TTL expires)", err)
 		}
 	}
 

@@ -31,8 +31,8 @@ import (
 	"shared/buildinfo"
 	"shared/clockcheck"
 	"shared/generated/clientrpc"
-	"shared/grpcstats"
 	"shared/grpckeepalive"
+	"shared/grpcstats"
 	"shared/killswitch"
 	"shared/noderegistry"
 	"shared/roleidentity"
@@ -203,7 +203,7 @@ func runChat(c config.Config) (runErr error) {
 		close(serverReady)
 	})
 	if err != nil {
-		return fmt.Errorf("chat RPC 构造失败: %w", err)
+		return fmt.Errorf("create chat RPC server: %w", err)
 	}
 	s.AddOptions(grpckeepalive.ServerOption(0, 0))
 	// go-zero 自带的 trace / recover / stat / prometheus / breaker / shedding / timeout 拦截器
@@ -227,7 +227,7 @@ func runChat(c config.Config) (runErr error) {
 		var startErr error
 		defer func() {
 			if recovered := recover(); recovered != nil {
-				startErr = fmt.Errorf("gRPC Start失败: %v", recovered)
+				startErr = fmt.Errorf("gRPC Start panicked: %v", recovered)
 			}
 			serveErr <- startErr
 			close(serveDone)
@@ -239,7 +239,7 @@ func runChat(c config.Config) (runErr error) {
 	case <-ctx.Done():
 		return nil
 	case err := <-serveErr:
-		return fmt.Errorf("chat监听未就绪: %v", err)
+		return fmt.Errorf("chat listener not ready: %v", err)
 	}
 	advertiseHost := advertisedHost(listenHost)
 	regCtx, regCancel := context.WithTimeout(ctx, registerTimeout)
@@ -263,7 +263,7 @@ func runChat(c config.Config) (runErr error) {
 		if ctx.Err() != nil {
 			return nil
 		}
-		return fmt.Errorf("chat 节点注册 etcd 失败: %w", err)
+		return fmt.Errorf("register chat node in etcd: %w", err)
 	}
 	shutdown.Unregister = nr.Close
 	nr.KeepAlive()
@@ -310,7 +310,7 @@ func runChat(c config.Config) (runErr error) {
 	case <-ctx.Done():
 		logx.Info("[chat] Received shutdown signal; deregistering before draining RPCs")
 	case err := <-serveErr:
-		return fmt.Errorf("chat gRPC服务提前退出: %v", err)
+		return fmt.Errorf("chat gRPC server exited early: %v", err)
 	}
 	return nil
 }

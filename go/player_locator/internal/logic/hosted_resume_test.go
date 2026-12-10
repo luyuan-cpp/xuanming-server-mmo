@@ -206,7 +206,7 @@ func TestResumeHostedIfLost_RevisionRefusedDropsRecord(t *testing.T) {
 	const playerID = uint64(31006)
 	now := time.Now()
 	hostedResumeSeed(t, mr, playerID, now)
-	fake.setEnterReply(nil, status.Error(codes.FailedPrecondition, "原角色归属修订已失效"))
+	fake.setEnterReply(nil, status.Error(codes.FailedPrecondition, "the owner_revision of the original role is no longer current"))
 
 	resumeHostedIfLost(context.Background(), sc, hostedResumeSessionOf(playerID), now)
 

@@ -617,9 +617,9 @@ func TestTravelSmokeJudgeTravelReply(t *testing.T) {
 		// 124 一到 SwapConn 就让旧连接上的在途调用以 ErrRPCDisconnected 收场:正常路径。
 		{"old connection swapped", travelTestSettled(nil, pkg.ErrRPCDisconnected), false, ""},
 		{"no reply within the claim window", travelTestSettled(nil, pkg.ErrRPCTimeout), false, ""},
-		{"rejected in the reply body", travelTestSettled(rejected, nil), true, "scene 同步拒绝 tip=7"},
+		{"rejected in the reply body", travelTestSettled(rejected, nil), true, "rejected synchronously by scene tip=7"},
 		{"envelope rejection", travelTestSettled(envelope, &pkg.ServerTipError{Tip: tipSyncRateLimited}), true,
-			fmt.Sprintf("gate 信封拒绝 tip=%d", tipSyncRateLimited)},
+			fmt.Sprintf("rejected by the gate envelope tip=%d", tipSyncRateLimited)},
 		{"undecodable reply body", travelTestSettled(undecodable, nil), true, "decode TravelToZoneResponse"},
 		{"not sent", travelTestSettled(nil, fmt.Errorf("%w: game client has no connection", pkg.ErrRPCNotSent)), false,
 			"TravelToZone call failed"},
@@ -671,7 +671,7 @@ func TestTravelSmokeScanHopUsesCallOutcome(t *testing.T) {
 	}
 
 	scan, err = travelSmokeScanHop(travelTestSettled(rejected, nil), []travelSmokeRecord{redirect, enter})
-	if err == nil || !strings.Contains(err.Error(), "scene 同步拒绝 tip=7") {
+	if err == nil || !strings.Contains(err.Error(), "rejected synchronously by scene tip=7") {
 		t.Fatalf("rejected reply must fail the hop, got err=%v", err)
 	}
 	if !scan.replySeen {
@@ -681,7 +681,7 @@ func TestTravelSmokeScanHopUsesCallOutcome(t *testing.T) {
 	// 受理之后、124 之前的 SendTipToClient 是异步失败通知,与回包结局无关,照旧立即失败。
 	tip := syncTestRecord(t, game.SceneClientPlayerCommonSendTipToClientMessageId, 0, &base.TipInfoMessage{Id: 9})
 	if _, err := travelSmokeScanHop(travelTestSettled(accepted, nil), []travelSmokeRecord{tip}); err == nil ||
-		!strings.Contains(err.Error(), "受理后失败") {
+		!strings.Contains(err.Error(), "failed after acceptance") {
 		t.Fatalf("a tip before msg 124 must fail the hop, got err=%v", err)
 	}
 }
@@ -711,11 +711,11 @@ func TestTravelSmokeJudgeRejection(t *testing.T) {
 	}{
 		{"accepted", travelTestSettled(accepted, nil), travelSmokeUncorrelatedReplies{}, "tip=0", ""},
 		{"envelope rejection is not a business rejection", travelTestSettled(envelope, &pkg.ServerTipError{Tip: tipSyncRateLimited}),
-			travelSmokeUncorrelatedReplies{}, fmt.Sprintf("被 gate 信封拒绝 tip=%d", tipSyncRateLimited), ""},
-		{"no reply", travelTestSettled(nil, pkg.ErrRPCTimeout), travelSmokeUncorrelatedReplies{}, "内没有回包", "without a request id"},
+			travelSmokeUncorrelatedReplies{}, fmt.Sprintf("rejected by the gate envelope tip=%d", tipSyncRateLimited), ""},
+		{"no reply", travelTestSettled(nil, pkg.ErrRPCTimeout), travelSmokeUncorrelatedReplies{}, "got no reply within", "without a request id"},
 		// 判定不变(仍是失败),只是原因改写:回包到了、带拒绝码,但服务端没回显请求号。
 		{"reply arrived without request id", travelTestSettled(nil, pkg.ErrRPCTimeout), uncorrelated,
-			"received 1 TravelToZone reply(ies) without a request id", "内没有回包"},
+			"received 1 TravelToZone reply(ies) without a request id", "got no reply within"},
 		{"reply without request id carries the body tip", travelTestSettled(nil, pkg.ErrRPCTimeout), uncorrelated, "body tip=7", ""},
 		{"disconnected", travelTestSettled(nil, pkg.ErrRPCDisconnected), uncorrelated, pkg.ErrRPCDisconnected.Error(), "without a request id"},
 		{"not settled", travelSmokeReplyOutcome{}, travelSmokeUncorrelatedReplies{}, "caller bug", ""},
@@ -819,7 +819,7 @@ func TestTravelSmokeUncorrelatedCause(t *testing.T) {
 // 那条回包在窗口之前到的不算;其余分支照旧,只在现场字段里带上计数。
 func TestTravelSmokeDescribeTimeout(t *testing.T) {
 	const gate = "127.0.0.1:7001"
-	const nothingArrived = "回包与 msg 124 都没到"
+	const nothingArrived = "neither the reply nor msg 124 arrived"
 	var noted travelSmokeProgress
 	noted.uncorrelatedTravel.note(travelTestReply(t, &scene.TravelToZoneResponse{ErrorMessage: &base.TipInfoMessage{Id: 7}}))
 	hop := &travelSmokeHop{targetAddr: "127.0.0.2:7002"}
@@ -838,7 +838,7 @@ func TestTravelSmokeDescribeTimeout(t *testing.T) {
 		{"nothing arrived at all", travelSmokeScan{}, travelSmokeProgress{}, travelSmokeProgress{},
 			[]string{"uncorrelated_replies=0", nothingArrived}, "without a request id"},
 		{"redirect seen keeps its own hint", travelSmokeScan{hop: hop}, noted, travelSmokeProgress{},
-			[]string{"uncorrelated_replies=1", "还没开始重登"}, "without a request id"},
+			[]string{"uncorrelated_replies=1", "relogin has not started"}, "without a request id"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -867,7 +867,7 @@ func TestTravelSmokeReplyRejection(t *testing.T) {
 		{"accepted", 0, &scene.GmAddCurrencyResponse{BalanceAfter: 18}, ""},
 		{"gate GM guard", gmGuard, &scene.GmAddCurrencyResponse{}, "gate GM guard rejected it"},
 		{"other envelope rejection", tipSyncRateLimited, &scene.GetCurrencyListResponse{}, "travelSmokeRequestSpacing"},
-		{"business rejection", 0, &scene.GetCurrencyListResponse{ErrorMessage: &base.TipInfoMessage{Id: 9}}, "scene 业务拒绝 tip=9"},
+		{"business rejection", 0, &scene.GetCurrencyListResponse{ErrorMessage: &base.TipInfoMessage{Id: 9}}, "rejected by the scene business logic tip=9"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

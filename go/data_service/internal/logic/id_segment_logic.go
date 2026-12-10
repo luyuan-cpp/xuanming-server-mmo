@@ -36,13 +36,13 @@ func AllocateIdSegment(ctx context.Context, svcCtx *svc.ServiceContext, req *All
 		return &AllocateIdSegmentResp{ErrorCode: constants.ErrCodeInvalidRequest}, nil
 	}
 	tagLabel := bizTagLabel(svcCtx, req.BizTag)
-	if svcCtx == nil || svcCtx.IdSegmentStore == nil {
+	if svcCtx == nil || svcCtx.IdSegmentSource == nil {
 		metrics.ObserveIdSegmentAllocate(tagLabel, "source_error")
 		return &AllocateIdSegmentResp{ErrorCode: constants.ErrCodeIdSegmentSourceError},
 			fmt.Errorf("id issuer is unavailable")
 	}
 
-	lo, hi, err := svcCtx.IdSegmentStore.Allocate(ctx, req.BizTag, req.Step)
+	lo, hi, err := svcCtx.IdSegmentSource.Allocate(ctx, req.BizTag, req.Step)
 	switch {
 	case err == nil:
 		metrics.ObserveIdSegmentAllocate(tagLabel, "ok")

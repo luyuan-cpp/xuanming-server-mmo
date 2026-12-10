@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     本文件钉住:
-      1. 闸:-DirectoryLogicalShards(dev 缺省 1、staging 显式、prod 只能 64)和 -Region(dev 缺省 0、staging / prod 显式且不能用 0、上限 63);
+      1. 闸:-DirectoryLogicalShards(dev 缺省 1、staging 显式、prod 只能 64)、-PlayerStoreShards(dev 缺省 1、staging 显式、prod 的 TiDB 档只能 64)和 -Region(dev 缺省 0、staging / prod 显式且不能用 0、上限 63);
       2. 纯函数:库名、每片池上限、data_service 名册核对、DbPlacement 计划;
       3. DryRun:K=64 渲染(片数、每片池、mysql-init 的片库、地域码)、DbPlacement 段的位置、MMORPG_DB_PLACEMENT 进 registrar init;
       4. 参与者清单和密钥名从 Go 源码核对,manifest 和本机开发密钥库都要对得上;
@@ -967,7 +967,7 @@ Test-Case 'MMORPG_DB_ALLOWED_DATABASES 在写路径入口核:没给、不合规�
     Assert-Equal -Expected 0 -Actual $infra.ExitCode -Because "infra-up 不部署 db、data-service,不要这份清单。输出: $($infra.Output)"
 }
 
-Test-Case '存档库清单:恰好是本地域的 K 个库,zone 库拒绝;K 与地域码 dev 缺省 1 / 0,staging、prod 必须显式' {
+Test-Case '存档库清单:恰好是本地域的 K 个库,zone 库拒绝;K 与地域码 dev 缺省 1 / 0,staging、prod 必须显式;prod 的 TiDB 档 K 只能 64' {
     # 纯函数按 AST 抽出(本节点名单在文件头)。
     Assert-Equal -Expected 'player_store_1007000_db,player_store_1007001_db,player_store_1007002_db' -Actual ((Assert-PlayerStoreAllowlist -DatabaseNames 'player_store_1007002_db,player_store_1007000_db,player_store_1007001_db' -RegionCode 7 -Shards 3) -join ',') -Because '顺序无关,返回按片号排的本地域库名'
     foreach ($case in @(
@@ -980,10 +980,15 @@ Test-Case '存档库清单:恰好是本地域的 K 个库,zone 库拒绝;K 与�
     }
     Assert-Match -Text (Get-ThrownMessage { Assert-PlayerStoreAllowlist -DatabaseNames 'player_store_1000000_db,player_store_1000000_db' -RegionCode 0 -Shards 1 }) -Pattern 'names storage 1000000 twice' -Because '库名形状与重复仍由 Get-RoleProofStorageIds 核'
     Assert-Equal -Expected 1 -Actual (Resolve-PlayerStoreShards -Requested 0 -ReleaseProfileName 'dev') -Because 'dev 缺省 1'
-    Assert-Equal -Expected 64 -Actual (Resolve-PlayerStoreShards -Requested 64 -ReleaseProfileName 'prod') -Because '显式给就用它'
+    Assert-Equal -Expected 64 -Actual (Resolve-PlayerStoreShards -Requested 64 -ReleaseProfileName 'prod' -Backend 'tidb') -Because 'prod 的 TiDB 档是 64'
     foreach ($profileName in @('staging', 'prod')) {
         Assert-Match -Text (Get-ThrownMessage { Resolve-PlayerStoreShards -Requested 0 -ReleaseProfileName $profileName }) -Pattern 'must pass -PlayerStoreShards explicitly' -Because "$profileName 没有回落值"
     }
+    foreach ($backend in @('tidb', '')) {
+        Assert-Match -Text (Get-ThrownMessage { Resolve-PlayerStoreShards -Requested 4 -ReleaseProfileName 'prod' -Backend $backend }) -Pattern 'prod on TiDB must use -PlayerStoreShards 64' -Because "prod 的 TiDB 档只能 64:上线后加不了库也拆不了库;档位为 '$backend' 时按 TiDB 判(fail-closed)"
+    }
+    Assert-Equal -Expected 4 -Actual (Resolve-PlayerStoreShards -Requested 4 -ReleaseProfileName 'prod' -Backend 'mysql') -Because 'MySQL 档不钉,按连接总账取小 K'
+    Assert-Equal -Expected 4 -Actual (Resolve-PlayerStoreShards -Requested 4 -ReleaseProfileName 'staging' -Backend 'tidb') -Because 'staging 显式给什么用什么,和目录片数同一口径'
     Assert-Match -Text (Get-ThrownMessage { Resolve-PlayerStoreShards -Requested 1001 -ReleaseProfileName 'dev' }) -Pattern 'out of range' -Because 'K 上限 1000(placement.RegionStorageStride)'
 }
 
@@ -1013,6 +1018,12 @@ Test-Case 'DryRun:login 的 Placement 按地域码和 K 渲染,存档库池按 K
     Assert-True -Condition ($noShards.ExitCode -ne 0) -Because "prod 没给 -PlayerStoreShards 必须拒绝。输出: $($noShards.Output)"
     Assert-Match -Text $noShards.Output -Pattern 'must pass -PlayerStoreShards explicitly' -Because '点名参数'
     Assert-NotMatch -Text $noShards.Output -Pattern '--- BEGIN MANIFEST ---' -Because '在任何清单之前'
+
+    # prod 的 TiDB 档 K 给小了:同样在任何清单之前拒绝。档位取脚本缺省 tidb,核的是写路径真的把档位带进了判定。
+    $smallShards = Invoke-LogicalDbDryRun -Arguments ($ProdZoneArgs + @('-DirectoryLogicalShards', '64', '-Region', '7', '-PlayerStoreShards', '4')) -Env $ProdEnv
+    Assert-True -Condition ($smallShards.ExitCode -ne 0) -Because "prod 的 TiDB 档给 4 个存档库必须拒绝。输出: $($smallShards.Output)"
+    Assert-Match -Text $smallShards.Output -Pattern 'prod on TiDB must use -PlayerStoreShards 64 \(got 4\)' -Because '点名参数和取值'
+    Assert-NotMatch -Text $smallShards.Output -Pattern '--- BEGIN MANIFEST ---' -Because '在任何清单之前'
 }
 
 Test-Case 'DryRun:-IdIssuerRegion 只换发号器地域码,存档库和 login 的 Placement 仍按 -Region(换码之后老玩家的存档库不动)' {

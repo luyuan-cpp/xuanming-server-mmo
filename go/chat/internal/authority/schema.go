@@ -142,7 +142,7 @@ func Migrate(ctx context.Context, db *sql.DB) error {
 
 func CheckSchema(ctx context.Context, db *sql.DB) error {
 	if db == nil {
-		return errors.New("聊天权威SQL未装配")
+		return errors.New("chat authority SQL is not wired")
 	}
 	for _, query := range []string{
 		"SELECT player_id,request_id,owner_account,owner_revision,request_digest,request_payload,message_payload,stream_key,state,accepted_ms,result_tip,accepted_at FROM chat_send_authority LIMIT 0",
@@ -177,7 +177,7 @@ func CheckSchema(ctx context.Context, db *sql.DB) error {
 			return err
 		}
 		if prefix.Valid || (name == "PRIMARY" && nonUnique != 0) || (strings.HasPrefix(name, "idx_chat_") && nonUnique != 1) {
-			return errors.New("聊天权威SQL索引前缀或唯一性不符")
+			return errors.New("chat authority SQL index has a column prefix or the wrong uniqueness")
 		}
 		indexes[table+"/"+name] = append(indexes[table+"/"+name], column)
 	}
@@ -201,7 +201,7 @@ func CheckSchema(ctx context.Context, db *sql.DB) error {
 		"chat_platform_recheck_done/PRIMARY":        "sender_player_id,accepted_ms",
 	} {
 		if strings.Join(indexes[name], ",") != expected {
-			return errors.New("聊天权威SQL必要索引不符，须显式迁移")
+			return errors.New("chat authority SQL required indexes do not match; an explicit migration is required")
 		}
 	}
 	var nullable int
@@ -209,7 +209,7 @@ func CheckSchema(ctx context.Context, db *sql.DB) error {
 		return err
 	}
 	if nullable != 0 {
-		return errors.New("聊天权威SQL列不可为NULL")
+		return errors.New("chat authority SQL has nullable columns; all columns must be NOT NULL")
 	}
 	// PK必须按原字节区分大小写；修订与时间必须保全uint64，不能等首次写入才发现窄化。
 	columns, err := db.QueryContext(ctx, "SELECT table_name,column_name,data_type,column_type,character_maximum_length FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name IN "+chatTablesInClause)
@@ -251,7 +251,7 @@ func CheckSchema(ctx context.Context, db *sql.DB) error {
 		"chat_platform_recheck_done/sender_player_id": "bigint unsigned", "chat_platform_recheck_done/accepted_ms": "bigint unsigned", "chat_platform_recheck_done/outcome": "tinyint unsigned", "chat_platform_recheck_done/done_ms": "bigint unsigned", "chat_platform_recheck_done/accepted_at": "datetime(3)",
 	} {
 		if shapes[name] != expected {
-			return errors.New("聊天权威SQL字段类型不符，须显式审阅迁移")
+			return errors.New("chat authority SQL column types do not match; review and migrate explicitly")
 		}
 	}
 	return nil

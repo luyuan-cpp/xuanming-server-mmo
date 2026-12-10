@@ -156,8 +156,8 @@ const (
 	// 答复留在行上的 last_reason。这两处不是同一份证据的两份拷贝,而是**接力**:
 	//
 	//   - scene 的只读答复只在 seq 仍留在账本的 partial_seqs 环里时才带 partial
-	//     (规格 §4.9 第 4 步经 IsAssetOpPartial 查名单)。当前实现保留完整1024窗口，
-	//     未决跨度<=512保护在线重查；watermark滑动仍会裁掉旧seq。
+	//     (规格 §4.9 第 4 步经 IsAssetOpPartial 查名单)。当前实现在整个 WindowBits 窗口内保留名单，
+	//     未决跨度 < MaxSpan(<= WindowBits/2)保护在线重查；watermark 滑动仍会裁掉旧 seq。
 	//   - 行上的 last_reason 还要兼容旧scene的64条名单与窗口外恢复，保留
 	//     「这一笔曾经只发了一半」的证据(§4.33)。
 	//     漏掉它就是把半额发放当成全额成功入对侧账,那笔差额没有任何线索可追。
@@ -261,7 +261,7 @@ func (o Op) Request() *assetpb.AssetOpRequest {
 
 // Limits 是发起新操作前的守卫。
 //
-// 它和 scene 端 1024 位的账本窗口是**一条正确性证明**,不是可调业务数值
+// 它和 scene 端 WindowBits 位的账本窗口是**一条正确性证明**,不是可调业务数值
 // (规格 §4.4 的证明与偏差 #6):未决行数 ≤ MaxPending 且 next_seq − 最小未决 seq < MaxSpan,
 // 才能保证任何仍未决的 seq 永远落在 scene 的窗口内、重查时拿得到真实结局。
 // 改这两个数之前先改那份证明。
@@ -270,15 +270,17 @@ type Limits struct {
 	MaxSpan    uint64
 }
 
-// DefaultLimits 是上述证明对应的取值。
-var DefaultLimits = Limits{MaxPending: 16, MaxSpan: 512}
+// DefaultLimits 是上述证明对应的取值。MaxSpan 取 WindowBits/2:未决 seq 留在窗内只要求
+// MaxSpan <= WindowBits;另一半留给「scene 从未见过就被终结」的号(人工终结、180 天自动放弃),
+// 它们会拉开 next_seq 与 scene max_seq 的距离,累计不超过 WindowBits − MaxSpan 时新号仍不撞跳号上限(§4.29)。
+var DefaultLimits = Limits{MaxPending: 16, MaxSpan: WindowBits / 2}
 
 func (l Limits) validate() error {
-	if l.MaxSpan > 512 {
-		return fmt.Errorf("assetop: MaxSpan 不得超过 512，必须保护未决实例收据")
+	if l.MaxSpan > WindowBits/2 {
+		return fmt.Errorf("assetop: MaxSpan must not exceed WindowBits/2 (%d), pending instance receipts must stay protected", WindowBits/2)
 	}
 	if l.MaxPending == 0 || l.MaxSpan == 0 {
-		return fmt.Errorf("assetop: 守卫上限必须为正(MaxPending=%d MaxSpan=%d)", l.MaxPending, l.MaxSpan)
+		return fmt.Errorf("assetop: guard limits must be positive (MaxPending=%d MaxSpan=%d)", l.MaxPending, l.MaxSpan)
 	}
 	return nil
 }

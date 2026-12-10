@@ -14,29 +14,13 @@
 //   of comment that sends someone down the wrong path during an incident,
 //   so: if you change these functions, change this paragraph too.)
 //
-//   Schema (2026-10-07): item_uuid / config_id / stack_size / pos /
-//   bag_type / acquire_seq, plus `equip` (ItemEntry field 14) — the
-//   equipment instance data (random attribute rows and, since the
-//   enhance / inlay phase, the enhance level and the inlaid gems),
-//   mirrored 1:1 from ItemComp.equip.
-//   Its PRESENCE is part of the data: has_equip() means
-//   "this instance has already been rolled" (even with zero rows), so both
-//   directions copy it only when present. See
-//   docs/design/equipment-attributes.md §3.1 / §5 invariant 1.
+//   Schema (2026-12-09): ItemEntry = instance (15) + pos (4) + bag_type (5).
+//   完整实例由 ItemEntry.instance 整份承载(含 equip 的 presence —— 有 equip = 已掷过属性,
+//   见 docs/design/equipment-attributes.md §3.1 / §5 不变量 1 —— 以及新版本加的未知字段)。
+//   旧版的 item_uuid / config_id / stack_size / acquire_seq / equip 投影已删除并 reserved,
+//   新增实例属性加在 ItemComp 上,转换对不用改。
 //   The ItemComp <-> ItemEntry mapping lives in ONE pair of file-local
-//   functions in bag_marshal.cpp shared by fixed and dynamic bags; a new
-//   完整实例由 ItemEntry.instance=15 整份承载（含 unknown fields），旧标量仅为兼容投影；
-//   旧档无 instance 时由该转换对还原。新增实例字段不再增加镜像转换知识。
-//   Enhance level and gem inlay are NOT separate ItemEntry fields: they
-//   live inside `equip` (EquipInstanceData.enhance_level / .gems, see
-//   docs/design/equipment-enhance-inlay.md §3.1), so the whole-section
-//   copy carries them and the conversion pair needs no change. ItemEntry's
-//   old TODO slots 6 (enchant_level) and 8 (gem_uuids) are retired — do
-//   not reuse them.
-//   Remaining game-design extensions (bound state, trade count, expiry)
-//   are still TODO at known field numbers in
-//   proto/common/database/bag_quest_mail_data.proto; proto field numbers
-//   are reserved so the migration path stays forward-compatible.
+//   functions in bag_marshal.cpp shared by fixed and dynamic bags.
 //
 //   ItemEntry.pos is a Bag SlotId. Its meaning is layout-strategy
 //   dependent (flat = index, grid = y*width+x) but its wire type never

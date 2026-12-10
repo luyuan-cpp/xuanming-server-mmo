@@ -155,8 +155,9 @@ Friend:
   # BatchLimit 是单轮回收行数上限。刻意不新增配置键 —— 两段是同一个"先观察再真删"的开关。
   Sweep:
     # report_only 只出指标 friend_sweep_pending_rows{mode} 不删数据;delete 真删。
-    # 新环境先跑观察模式确认"待清理行数"符合预期,再改 delete —— 清的是权威数据。
-    Mode: report_only
+    # 出厂即 delete(2026-12-09,docs/design/player-data-capacity-and-slimming-audit.md「外围表清理」):report_only 下这两张表只增不减。
+    # 删的只是保留期外的已处理申请与零好友容量行,选行由 sweep_repo_test 钉住;要先观察时临时改回 report_only。
+    Mode: delete
     # 两轮 sweep 之间的间隔。
     Interval: 5m
     # 已处理(rejected / accepted)的申请行保留天数。保留期的意义是让玩家还能看到

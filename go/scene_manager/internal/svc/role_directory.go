@@ -44,11 +44,11 @@ const roleDirectoryLookupTimeout = 1500 * time.Millisecond
 func roleDirectorySecret(c config.Config, getenv func(string) string) (string, error) {
 	rpc := c.DataServiceRpc
 	if rpc.Etcd.Key == "" && len(rpc.Endpoints) == 0 && rpc.Target == "" {
-		return "", fmt.Errorf("scene_manager必须配置DataServiceRpc")
+		return "", fmt.Errorf("scene_manager must configure DataServiceRpc")
 	}
 	secret := getenv(RoleDirectorySecretEnv)
 	if _, err := serviceauth.New(map[string]string{"scene_manager": secret}); err != nil {
-		return "", fmt.Errorf("scene_manager独立只读目录密钥缺失或非法")
+		return "", fmt.Errorf("scene_manager's dedicated read-only directory secret is missing or invalid")
 	}
 	return secret, nil
 }
@@ -74,7 +74,7 @@ func (c *roleDirectoryClient) ReleaseDeadPlayerStoreHolder(ctx context.Context, 
 // ReleaseDeadPlayerStoreHolderIfUnchanged 是带 seen 的 ReleaseDeadPlayerStoreHolder:data_service 按读到的写权行比较并写。
 func (c *roleDirectoryClient) ReleaseDeadPlayerStoreHolderIfUnchanged(ctx context.Context, player, ownerEpoch uint64, seen *dspb.PlayerStoreHolder) error {
 	if seen == nil {
-		return fmt.Errorf("判死释放缺少读到的写权行")
+		return fmt.Errorf("dead holder release is missing the write row it read")
 	}
 	return c.releaseDeadPlayerStoreHolder(ctx, &dspb.ReleaseDeadPlayerStoreHolderRequest{PlayerId: player, OwnerEpoch: ownerEpoch, Seen: seen})
 }
@@ -83,7 +83,7 @@ func (c *roleDirectoryClient) releaseDeadPlayerStoreHolder(ctx context.Context, 
 	call, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	if err := serviceauth.Sign(accountdirectory.MethodPrefix+"ReleaseDeadPlayerStoreHolder", in, "scene_manager", c.secret, uint64(time.Now().UnixMilli())); err != nil {
-		return fmt.Errorf("写权释放证明不可用")
+		return fmt.Errorf("cannot sign the write row release proof")
 	}
 	_, err := c.rpc.ReleaseDeadPlayerStoreHolder(call, in)
 	return err
@@ -95,7 +95,7 @@ func (c *roleDirectoryClient) ReadPlayerStoreHolder(ctx context.Context, player 
 	defer cancel()
 	in := &dspb.ReadPlayerStoreHolderRequest{PlayerId: player}
 	if err := serviceauth.Sign(accountdirectory.MethodPrefix+"ReadPlayerStoreHolder", in, "scene_manager", c.secret, uint64(time.Now().UnixMilli())); err != nil {
-		return nil, fmt.Errorf("写权行读取证明不可用")
+		return nil, fmt.Errorf("cannot sign the write row read proof")
 	}
 	return c.rpc.ReadPlayerStoreHolder(call, in)
 }
@@ -105,7 +105,7 @@ func (c *roleDirectoryClient) Lookup(ctx context.Context, player uint64) (*dspb.
 	defer cancel()
 	in := &dspb.LookupAccountRoleRequest{PlayerId: player}
 	if err := serviceauth.Sign(accountdirectory.MethodPrefix+"LookupAccountRole", in, "scene_manager", c.secret, uint64(time.Now().UnixMilli())); err != nil {
-		return nil, fmt.Errorf("角色目录只读证明不可用")
+		return nil, fmt.Errorf("cannot sign the read-only role directory proof")
 	}
 	return c.rpc.LookupAccountRole(call, in)
 }

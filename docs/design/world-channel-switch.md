@@ -3,7 +3,7 @@
 > 状态:2026-10-08 落码 + 8 视角对抗式评审(21 条意见全为 minor,已按区域修复),2026-10-09 并入本机 main(Claude)。
 > 2026-10-09 Codex 已在主干合入版本完成 scene_manager 切线定向测试:106 项(含子用例)通过,0 失败、0 跳过。**完整服务端构建、其余测试与联机验收仍待执行**(清单见 §10);Unity 内测试与截图仍受本机 Editor 许可证阻挡。
 > 分支:服务端 `feat/channel-switch`(隔离工作树 `E:\work\xuanming-server-mmo-wt-channel`,基于 `5f4b968bcb`),
-> 客户端 `feat/channel-switch`(`E:\work\mmorpg-client-wt-channel`,基于 `8280cb13`)。
+> 客户端 `feat/channel-switch`(`E:\work\mmorpg-client-wt-channel`,基于 `8280cb13`)。〔2026-12-08 更正:本文 `E:\work\xuanming-server-mmo` 开头的路径指本仓 `luyuan-cpp/xuanming-server-mmo`,`E:\work\mmorpg-client` 开头的指客户端仓 `luhailong-cpp/mmorpg-client`,都是当时的本机检出或工作树(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕
 > 前置阅读:[world-channel-system.md](world-channel-system.md)(分线是什么)、
 > [world-channel-autoscale.md](world-channel-autoscale.md)(线的扩缩容与排空)。
 

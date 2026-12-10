@@ -23,8 +23,8 @@ import (
 )
 
 // player_snapshot 的 source 列契约(设计 §2.0c 步骤 5)在真实表上的表现:
-//   - snapshot_guid 去重是 check-then-insert,同一 guid 两次只落一行;
-//   - GM 行(source=0,guid=0)可以有任意多条,与 source=1 行同表共存(索引非 UNIQUE);
+//   - snapshot_guid 去重由唯一键 uk_snapshot_guid_nz 兜住(唯一键缺失时 MySQL 退回 NOT EXISTS),同一 guid 两次只落一行;
+//   - GM 行(source=0,guid=0)可以有任意多条,与 source=1 行同表共存(snapshot_guid 索引非 UNIQUE,生成列 snapshot_guid_nz 上 guid=0 是 NULL);
 //   - 现有 GM 读路径一律只看 source=0,source=1 行对它们不可见;
 //   - source=1 行的 data 原样存取(消费者写的是 PlayerSnapshotEntry 原始字节)。
 
@@ -82,7 +82,7 @@ func TestSnapshotStore_GuidDedupAndGmRowsCoexist(t *testing.T) {
 	assert.Equal(t, id1, id2)
 	assert.Equal(t, int64(1), db.Count(t, "player_snapshot", "snapshot_guid = ?", 777))
 
-	// guid=0 不能走 check-then-insert:那是 GM 行的形态,按 0 去重会把所有 GM 行当成重复。
+	// guid=0 不能走按 guid 去重的写入:那是 GM 行的形态,按 0 去重会把所有 GM 行当成重复。
 	_, _, err = ss.InsertSnapshotIfGuidAbsent(ctx, sceneRow(100, 0, 1700000200, raw))
 	require.Error(t, err)
 

@@ -368,32 +368,32 @@ const (
 // 各功能关着(OfflineAfterAttempts / AbandonAfterDays 为 0)时,它的从属参数不校验,与 assetop 的口径一致。
 func (a AssetOpConf) validateRecovery() error {
 	if a.OfflineAfterAttempts < 0 || a.OfflineAfterAttempts > maxOfflineAfterAttempts {
-		return fmt.Errorf("AssetOp.OfflineAfterAttempts(%d)必须在 [0, %d] 内(0 = 关闭停放档)",
+		return fmt.Errorf("AssetOp.OfflineAfterAttempts (%d) must be within [0, %d] (0 = offline parking tier disabled)",
 			a.OfflineAfterAttempts, maxOfflineAfterAttempts)
 	}
 	if a.OfflineAfterAttempts > 0 && (a.OfflineBackoffMs < minOfflineBackoffMs || a.OfflineBackoffMs > maxOfflineBackoffMs) {
-		return fmt.Errorf("AssetOp.OfflineBackoffMs(%d)必须在 [%d, %d] 内:不得小于重投退避封顶,也不得超过 24 小时",
+		return fmt.Errorf("AssetOp.OfflineBackoffMs (%d) must be within [%d, %d]: not below the resend backoff cap and not above 24 hours",
 			a.OfflineBackoffMs, minOfflineBackoffMs, maxOfflineBackoffMs)
 	}
 	if a.AbandonAfterDays != 0 {
 		if a.AbandonAfterDays < minAbandonAfterDays || a.AbandonAfterDays > maxAbandonAfterDays {
-			return fmt.Errorf("AssetOp.AbandonAfterDays(%d)必须为 0(关闭)或在 [%d, %d] 内:放弃不可逆",
+			return fmt.Errorf("AssetOp.AbandonAfterDays (%d) must be 0 (disabled) or within [%d, %d]: abandoning is irreversible",
 				a.AbandonAfterDays, minAbandonAfterDays, maxAbandonAfterDays)
 		}
 		if a.AbandonSafetyGapMs < minAbandonSafetyGapMs || a.AbandonSafetyGapMs > maxAbandonSafetyGapMs {
-			return fmt.Errorf("AssetOp.AbandonSafetyGapMs(%d)必须在 [%d, %d] 内",
+			return fmt.Errorf("AssetOp.AbandonSafetyGapMs (%d) must be within [%d, %d]",
 				a.AbandonSafetyGapMs, minAbandonSafetyGapMs, maxAbandonSafetyGapMs)
 		}
 		if a.AbandonBatch < 1 || a.AbandonBatch > maxAbandonBatch {
-			return fmt.Errorf("AssetOp.AbandonBatch(%d)必须在 [1, %d] 内", a.AbandonBatch, maxAbandonBatch)
+			return fmt.Errorf("AssetOp.AbandonBatch (%d) must be within [1, %d]", a.AbandonBatch, maxAbandonBatch)
 		}
 		if a.AbandonIntervalMs < minAbandonIntervalMs || a.AbandonIntervalMs > maxAbandonIntervalMs {
-			return fmt.Errorf("AssetOp.AbandonIntervalMs(%d)必须在 [%d, %d] 内",
+			return fmt.Errorf("AssetOp.AbandonIntervalMs (%d) must be within [%d, %d]",
 				a.AbandonIntervalMs, minAbandonIntervalMs, maxAbandonIntervalMs)
 		}
 	}
 	if a.AuditIntervalMs != 0 && (a.AuditIntervalMs < minAuditIntervalMs || a.AuditIntervalMs > maxAuditIntervalMs) {
-		return fmt.Errorf("AssetOp.AuditIntervalMs(%d)必须为 0(不跑对账)或在 [%d, %d] 内",
+		return fmt.Errorf("AssetOp.AuditIntervalMs (%d) must be 0 (audit disabled) or within [%d, %d]",
 			a.AuditIntervalMs, minAuditIntervalMs, maxAuditIntervalMs)
 	}
 	w := a.Wake
@@ -401,11 +401,11 @@ func (a AssetOpConf) validateRecovery() error {
 		return nil // 不订阅时其余两项没有消费者,不校验(同 guild)
 	}
 	if w.Concurrency < 0 || w.Concurrency > maxWakeConcurrency {
-		return fmt.Errorf("AssetOp.Wake.Concurrency(%d)必须为 0(默认 %d)或在 [1, %d] 内",
+		return fmt.Errorf("AssetOp.Wake.Concurrency (%d) must be 0 (default %d) or within [1, %d]",
 			w.Concurrency, assetopwake.DefaultConcurrency, maxWakeConcurrency)
 	}
 	if w.TimeoutMs != 0 && (w.TimeoutMs < minWakeTimeoutMs || w.TimeoutMs > maxWakeTimeoutMs) {
-		return fmt.Errorf("AssetOp.Wake.TimeoutMs(%d)必须为 0(默认)或在 [%d, %d] 内:必须大于单行预算 OpBudget",
+		return fmt.Errorf("AssetOp.Wake.TimeoutMs (%d) must be 0 (default) or within [%d, %d]: it must exceed the per-row budget OpBudget",
 			w.TimeoutMs, minWakeTimeoutMs, maxWakeTimeoutMs)
 	}
 	return nil
@@ -414,11 +414,11 @@ func (a AssetOpConf) validateRecovery() error {
 // validateCleanup 校验终态行清理参数;只在 CleanupEnabled 时调用(与 guild 同口径)。
 func (a AssetOpConf) validateCleanup() error {
 	if a.CleanupIntervalMinutes < minCleanupIntervalMinutes || a.CleanupIntervalMinutes > maxCleanupIntervalMinutes {
-		return fmt.Errorf("AssetOp.CleanupIntervalMinutes(%d)必须在 [%d, %d] 内",
+		return fmt.Errorf("AssetOp.CleanupIntervalMinutes (%d) must be within [%d, %d]",
 			a.CleanupIntervalMinutes, minCleanupIntervalMinutes, maxCleanupIntervalMinutes)
 	}
 	if a.TerminalRetentionDays < minRetentionDays || a.TerminalRetentionDays > maxRetentionDays {
-		return fmt.Errorf("AssetOp.TerminalRetentionDays(%d)必须在 [%d, %d] 内",
+		return fmt.Errorf("AssetOp.TerminalRetentionDays (%d) must be within [%d, %d]",
 			a.TerminalRetentionDays, minRetentionDays, maxRetentionDays)
 	}
 	return nil
@@ -547,11 +547,11 @@ func IsRelaxedMode(mode string) bool {
 func (c *Config) ListenHostPort() (string, uint32, error) {
 	host, portStr, err := net.SplitHostPort(c.ListenOn)
 	if err != nil {
-		return "", 0, fmt.Errorf("ListenOn 必须是 host:port,得到 %q: %w", c.ListenOn, err)
+		return "", 0, fmt.Errorf("ListenOn must be host:port, got %q: %w", c.ListenOn, err)
 	}
 	port, err := strconv.ParseUint(portStr, 10, 16)
 	if err != nil || port == 0 {
-		return "", 0, fmt.Errorf("ListenOn 端口非法: %q", c.ListenOn)
+		return "", 0, fmt.Errorf("ListenOn port is invalid: %q", c.ListenOn)
 	}
 	return host, uint32(port), nil
 }
@@ -575,49 +575,49 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("MySQL.Backend: %w", err)
 	}
 	if c.ZoneId == 0 {
-		return errors.New("ZoneId 必须非 0(K8s 全局服务用 ConfigMap 注入的 CurrentZoneId)")
+		return errors.New("ZoneId must be non-zero (global services on K8s use CurrentZoneId injected by the ConfigMap)")
 	}
 	if c.ListenOn == "" {
-		return errors.New("ListenOn 不能为空")
+		return errors.New("ListenOn must not be empty")
 	}
 	if _, _, err := c.ListenHostPort(); err != nil {
 		return err
 	}
 	if c.Timeout < MinRpcTimeoutMs || c.Timeout > MaxRpcTimeoutMs {
-		return fmt.Errorf("Timeout(%d ms)必须在 [%d, %d] 内:上限是路由服 ForwardTimeoutMs − 1000(契约 §3),"+
-			"下限保证扣掉 %v 回包余量后仍有 I/O 预算", c.Timeout, MinRpcTimeoutMs, MaxRpcTimeoutMs, InBandReplyReserve)
+		return fmt.Errorf("Timeout (%d ms) must be within [%d, %d]: the upper bound is the router's ForwardTimeoutMs - 1000 (contract §3), "+
+			"the lower bound keeps an I/O budget after reserving %v for the reply", c.Timeout, MinRpcTimeoutMs, MaxRpcTimeoutMs, InBandReplyReserve)
 	}
 	if len(c.Etcd.Hosts) == 0 {
-		return errors.New("Etcd.Hosts 不能为空(节点注册与 killswitch 都依赖 etcd)")
+		return errors.New("Etcd.Hosts must not be empty (node registration and the killswitch both depend on etcd)")
 	}
 	if c.Etcd.Key != "" {
-		return fmt.Errorf("Etcd.Key 必须留空(得到 %q):全局服务不注册 go-zero key,契约 D-13", c.Etcd.Key)
+		return fmt.Errorf("Etcd.Key must be empty (got %q): global services do not register a go-zero key, contract D-13", c.Etcd.Key)
 	}
 	if c.LeaseTTL <= 0 {
-		return fmt.Errorf("LeaseTTL 必须为正数,得到 %d", c.LeaseTTL)
+		return fmt.Errorf("LeaseTTL must be positive, got %d", c.LeaseTTL)
 	}
 
 	if c.MySQL.Host == "" || c.MySQL.User == "" || c.MySQL.DBName == "" {
-		return errors.New("MySQL.Host / MySQL.User / MySQL.DBName 都不能为空")
+		return errors.New("MySQL.Host / MySQL.User / MySQL.DBName must all be non-empty")
 	}
 	if c.MySQL.DBName != data.DatabaseName {
-		return fmt.Errorf("MySQL.DBName 必须是 %q(得到 %q):trade 独占该库,表不许建进别的库(D-14)",
+		return fmt.Errorf("MySQL.DBName must be %q (got %q): trade owns this database exclusively and its tables must not be created in another database (D-14)",
 			data.DatabaseName, c.MySQL.DBName)
 	}
 	if c.MySQL.MaxOpenConn <= 0 || c.MySQL.MaxIdleConn <= 0 {
-		return fmt.Errorf("MySQL.MaxOpenConn(%d)与 MySQL.MaxIdleConn(%d)必须为正数",
+		return fmt.Errorf("MySQL.MaxOpenConn (%d) and MySQL.MaxIdleConn (%d) must be positive",
 			c.MySQL.MaxOpenConn, c.MySQL.MaxIdleConn)
 	}
 
 	if !HasRpcTarget(c.DataServiceRpc) {
-		return errors.New("DataServiceRpc 必须配置 Etcd.Key / Endpoints / Target 之一:home_zone 查询与 listing_id 发号都依赖 data_service")
+		return errors.New("DataServiceRpc must set one of Etcd.Key / Endpoints / Target: home_zone lookup and listing_id allocation both depend on data_service")
 	}
 	if !c.IdSegment.Enabled {
-		return errors.New("IdSegment.Enabled 必须为 true:listing_id 只由号段发(biz_tag=trade_listing),trade 没有 snowflake 回退")
+		return errors.New("IdSegment.Enabled must be true: listing_id is allocated only from ID segments (biz_tag=trade_listing), trade has no snowflake fallback")
 	}
 
 	if c.Market.Scope != ScopeZone && c.Market.Scope != ScopeGlobal {
-		return fmt.Errorf("Market.Scope 必须是 %q 或 %q,得到 %q", ScopeZone, ScopeGlobal, c.Market.Scope)
+		return fmt.Errorf("Market.Scope must be %q or %q, got %q", ScopeZone, ScopeGlobal, c.Market.Scope)
 	}
 	positives := []struct {
 		name  string
@@ -630,11 +630,11 @@ func (c *Config) Validate() error {
 	}
 	for _, p := range positives {
 		if p.value == 0 {
-			return fmt.Errorf("%s 必须为正数", p.name)
+			return fmt.Errorf("%s must be positive", p.name)
 		}
 	}
 	if c.Market.DefaultPageSize > c.Market.MaxPageSize {
-		return fmt.Errorf("Market.DefaultPageSize(%d)不能大于 Market.MaxPageSize(%d)",
+		return fmt.Errorf("Market.DefaultPageSize (%d) must not exceed Market.MaxPageSize (%d)",
 			c.Market.DefaultPageSize, c.Market.MaxPageSize)
 	}
 
@@ -642,14 +642,14 @@ func (c *Config) Validate() error {
 	// 玩家资产路径 fail-closed(AGENTS §11.3),宁可在启动期点名缺哪一段,也不要起一个"浏览能用、
 	// 一上架就永远卡住"的 trade。
 	if len(c.ControlRedis.Addrs) == 0 {
-		return errors.New("ControlRedis.Addrs 不能为空:资产通道订阅 scene 发布的落地唤醒," +
-			"没写 PlayerRedis.Addrs 时还按 player:{id}:location 定位玩家所在 scene")
+		return errors.New("ControlRedis.Addrs must not be empty: the asset channel subscribes to landing wakeups published by scene, " +
+			"and without PlayerRedis.Addrs it also locates the player's scene by player:{id}:location")
 	}
 	if err := c.ControlRedis.ValidateSection(); err != nil {
 		return fmt.Errorf("ControlRedis: %w", err)
 	}
 	if c.ControlRedis.PasswordEnv != "" {
-		return errors.New("ControlRedis.PasswordEnv 不用:口令变量名写在 SharedRedisPasswordEnv(变量缺失时拒启)")
+		return errors.New("ControlRedis.PasswordEnv is not used: set the password variable name in SharedRedisPasswordEnv (startup is refused when the variable is missing)")
 	}
 	if err := c.PlayerRedis.ValidateSection(); err != nil {
 		return fmt.Errorf("PlayerRedis: %w", err)
@@ -660,39 +660,39 @@ func (c *Config) Validate() error {
 	// Secret 无论开关如何都必须为空:配置文件里的密钥是泄漏,不是配置。
 	// 错误文本只说"必须留空",不回显任何片段。
 	if c.AssetOp.Secret != "" {
-		return fmt.Errorf("AssetOp.Secret 必须留空:签名密钥只从环境变量 %s<CALLER> 读(§4.32),"+
-			"绝不写进 yaml / ConfigMap / 仓库。删掉这一行,改由部署侧注入该环境变量", AssetOpSecretEnvPrefix)
+		return fmt.Errorf("AssetOp.Secret must be empty: the signing secret is read only from the environment variable %s<CALLER> (§4.32), "+
+			"never from yaml / ConfigMap / the repository. Delete this line and have the deployment inject that environment variable", AssetOpSecretEnvPrefix)
 	}
 	if c.AssetOp.Enabled && !assetOpSecretEnvPattern.MatchString(c.AssetOp.SecretEnv) {
 		// **不回显这个值**。这条分支最常见的触发原因恰恰是"手滑把密钥值贴进了 SecretEnv",
 		// 回显就等于把密钥抄进启动日志 —— 上面 Secret 那条特地不回显,这里回显就自相矛盾了
 		// (AGENTS §11.3:真实密钥不得进日志 / 指标 / 错误响应)。只说长度与形状不符,
 		// 足够定位手滑,又不泄漏内容。
-		return fmt.Errorf("AssetOp.Enabled=true 时 AssetOp.SecretEnv 必须是形如 %sTRADE 的环境变量名"+
-			"(得到一个长度 %d 的值,形状不符;此处刻意不回显内容,因为它可能就是被误贴进来的密钥):"+
-			"它是密钥的来源声明,不是密钥值", AssetOpSecretEnvPrefix, len(c.AssetOp.SecretEnv))
+		return fmt.Errorf("AssetOp.SecretEnv must be an environment variable name like %sTRADE when AssetOp.Enabled=true"+
+			" (got a value of length %d with the wrong shape; its content is deliberately not echoed because it may be a secret pasted by mistake): "+
+			"it declares where the secret comes from, it is not the secret value", AssetOpSecretEnvPrefix, len(c.AssetOp.SecretEnv))
 	}
 	// 落地恢复参数只在通道开着时有消费者(停放 / 放弃 / 对账 / 唤醒都挂在重投循环上),关着时一概不查。
 	if c.AssetOp.Enabled {
 		if c.Market.Scope != ScopeGlobal {
-			return errors.New("交易写面必须使用全球市场，禁止按区域独立撮合")
+			return errors.New("the trade write path must use the global market, per-zone matching is forbidden")
 		}
 		for _, id := range c.Commerce.ItemConfigs {
 			if id == 0 || strings.TrimSpace(c.Commerce.ItemTitles[strconv.FormatUint(uint64(id), 10)]) == "" {
-				return errors.New("可交易道具必须配置服务端名称与合法配置号")
+				return errors.New("tradable items must have a server-side title and a valid config ID")
 			}
 		}
 		for _, currency := range c.Commerce.CurrencyTypes {
 			if !IsTradableCurrency(currency) {
-				return errors.New("交易货币只允许金币0与显式启用钻石1，绑定币禁售")
+				return errors.New("trade currencies allow only gold 0 and explicitly enabled diamond 1, bound currencies cannot be traded")
 			}
 		}
 		if mode := c.Commerce.PlayerTrade.Mode; mode != "" {
 			if mode != "strict_consumables" && mode != "acquaintance_locked" {
-				return fmt.Errorf("Commerce.PlayerTrade.Mode(%q) 必须为空、strict_consumables 或 acquaintance_locked", mode)
+				return fmt.Errorf("Commerce.PlayerTrade.Mode (%q) must be empty, strict_consumables or acquaintance_locked", mode)
 			}
 			if c.Commerce.PlayerTrade.MaxReferenceDeviationPct >= 100 {
-				return fmt.Errorf("Commerce.PlayerTrade.MaxReferenceDeviationPct(%d) 必须小于 100", c.Commerce.PlayerTrade.MaxReferenceDeviationPct)
+				return fmt.Errorf("Commerce.PlayerTrade.MaxReferenceDeviationPct (%d) must be less than 100", c.Commerce.PlayerTrade.MaxReferenceDeviationPct)
 			}
 		}
 		if err := c.Commerce.SellerCredit.validate(); err != nil {
@@ -704,19 +704,19 @@ func (c *Config) Validate() error {
 	}
 	if c.Commerce.WantedSkillBook.Enabled {
 		if !c.AssetOp.Enabled {
-			return errors.New("Commerce.WantedSkillBook.Enabled=true 要求 AssetOp.Enabled=true:悬赏银两与技能书都经资产通道托管")
+			return errors.New("Commerce.WantedSkillBook.Enabled=true requires AssetOp.Enabled=true: the reward gold and the skill book are both escrowed through the asset channel")
 		}
 		if strings.TrimSpace(c.TableDir) == "" {
-			return errors.New("Commerce.WantedSkillBook.Enabled=true 要求 TableDir:发榜要按 Skill / SkillScrollCraft 两张表校验技能")
+			return errors.New("Commerce.WantedSkillBook.Enabled=true requires TableDir: posting an order validates the skill against the Skill and SkillScrollCraft tables")
 		}
 	}
 	if c.Rmb.Enabled {
 		if !c.AssetOp.Enabled || c.Mall.URL == "" {
-			return errors.New("人民币寄售必须开启商城与SQL资产通道")
+			return errors.New("RMB consignment requires the mall and the SQL asset channel to be enabled")
 		}
 		for _, currency := range c.Rmb.CurrencyTypes {
 			if !IsTradableCurrency(currency) {
-				return errors.New("人民币寄售不能交易绑定币")
+				return errors.New("RMB consignment cannot trade bound currencies")
 			}
 		}
 	}
@@ -746,16 +746,16 @@ func (sc SellerCreditConf) validate() error {
 	const maxWindowMs uint64 = 90 * 24 * 3600 * 1000
 	const maxCooldownMs uint64 = 30 * 24 * 3600 * 1000
 	if sc.MaxScoredReviewsPerPairInWindow < 0 || sc.MaxScoredReviewsPerPairInWindow > 10 {
-		return fmt.Errorf("Commerce.SellerCredit.MaxScoredReviewsPerPairInWindow(%d) 必须在 [0, 10] 内", sc.MaxScoredReviewsPerPairInWindow)
+		return fmt.Errorf("Commerce.SellerCredit.MaxScoredReviewsPerPairInWindow (%d) must be within [0, 10]", sc.MaxScoredReviewsPerPairInWindow)
 	}
 	if sc.ReviewWindowMs > maxWindowMs {
-		return fmt.Errorf("Commerce.SellerCredit.ReviewWindowMs(%d) 不能超过 90 天", sc.ReviewWindowMs)
+		return fmt.Errorf("Commerce.SellerCredit.ReviewWindowMs (%d) must not exceed 90 days", sc.ReviewWindowMs)
 	}
 	if sc.PairScoreWindowMs > maxWindowMs {
-		return fmt.Errorf("Commerce.SellerCredit.PairScoreWindowMs(%d) 不能超过 90 天", sc.PairScoreWindowMs)
+		return fmt.Errorf("Commerce.SellerCredit.PairScoreWindowMs (%d) must not exceed 90 days", sc.PairScoreWindowMs)
 	}
 	if sc.PostEnvChangeScoreCooldownMs > maxCooldownMs {
-		return fmt.Errorf("Commerce.SellerCredit.PostEnvChangeScoreCooldownMs(%d) 不能超过 30 天", sc.PostEnvChangeScoreCooldownMs)
+		return fmt.Errorf("Commerce.SellerCredit.PostEnvChangeScoreCooldownMs (%d) must not exceed 30 days", sc.PostEnvChangeScoreCooldownMs)
 	}
 	return nil
 }

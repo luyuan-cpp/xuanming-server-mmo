@@ -943,6 +943,80 @@ TEST_F(RpcClientLoopback, RemoveRpcSessionsBoundToDetachesOnlyThatConnection)
 }
 
 // ---------------------------------------------------------------------------
+// 4b. 入站会话接管(docs/design/muduo-rpc-channel.md §22)
+//     同一对端进程在新连接上握手成功时,入站侧关掉它此前还开着的入站连接;别的对端的连接、新连接自己都不动。
+//     不关的话,本端 loop 卡顿时旧连接积压、还没读完的请求会排到新连接的请求之后执行,同一会话的先后被打乱。
+//     三条真实入站连接:c1、c3 记在同一对端名下,c2 记在另一个对端名下;同一连接重复登记(重复握手)什么都不关。
+//     不构造 Node:TakeOverInboundConnection 不碰 gNode,OnNodeHandshake 登记成功后调的就是它。
+// ---------------------------------------------------------------------------
+
+TEST_F(RpcClientLoopback, InboundTakeoverClosesOnlyTheSamePeersOlderConnection)
+{
+    // 服务端连接按建立先后收进来,只存 weak_ptr;只在 loop 线程读写。
+    struct ServerSide
+    {
+        std::vector<std::weak_ptr<muduo::net::TcpConnection>> conns;
+    };
+    const auto serverSide = std::make_shared<ServerSide>();
+    std::vector<RpcClientPtr> clients;
+    RunInLoopAndWait([&] {
+        server->setConnectionCallback([serverSide](const muduo::net::TcpConnectionPtr& conn) {
+            if (conn->connected()) serverSide->conns.push_back(conn);
+        });
+        for (int i = 0; i < 3; ++i)
+        {
+            clients.push_back(
+                std::make_shared<RpcClient>(&Loop(), serverAddr, RpcClient::Readiness::kOnConnect, rpcMaintenance));
+            clients.back()->connect();
+        }
+    });
+    const bool allAccepted = WaitInLoop([&] { return serverSide->conns.size() >= 3; });
+    EXPECT_TRUE(allAccepted) << "server did not accept three connections";
+
+    bool nothingClosedBeforeTakeover = false;
+    bool olderMarkedClosingAtOnce = false;
+    if (allAccepted)
+    {
+        RunInLoopAndWait([&] {
+            const auto c1 = serverSide->conns[0].lock();
+            const auto c2 = serverSide->conns[1].lock();
+            const auto c3 = serverSide->conns[2].lock();
+            if (!c1 || !c2 || !c3) { ADD_FAILURE() << "server connections are gone before the takeover"; return; }
+            NodeHandshakeManager manager;
+            manager.TakeOverInboundConnection("gate-a", c1);
+            manager.TakeOverInboundConnection("gate-b", c2);
+            manager.TakeOverInboundConnection("gate-a", c1);   // 同一连接上的重复握手
+            nothingClosedBeforeTakeover = c1->connected() && c2->connected() && c3->connected();
+            manager.TakeOverInboundConnection("gate-a", c3);
+            // forceClose 当场置关闭中,真正的关闭排在本轮 loop 末尾
+            olderMarkedClosingAtOnce = !c1->connected() && c2->connected() && c3->connected();
+        });
+        PumpLoop(3);
+    }
+    EXPECT_TRUE(nothingClosedBeforeTakeover) << "first registration or a repeated handshake on the same connection closed a connection";
+    EXPECT_TRUE(olderMarkedClosingAtOnce) << "the same peer's older inbound connection was not closed, or another connection was";
+
+    bool olderClosed = false;
+    bool othersOpen = false;
+    if (allAccepted)
+    {
+        RunInLoopAndWait([&] {
+            const auto c1 = serverSide->conns[0].lock();
+            const auto c2 = serverSide->conns[1].lock();
+            const auto c3 = serverSide->conns[2].lock();
+            olderClosed = !c1 || c1->disconnected();
+            othersOpen = c2 && c2->connected() && c3 && c3->connected();
+        });
+    }
+    EXPECT_TRUE(olderClosed) << "the superseded inbound connection is still open after the loop drained";
+    EXPECT_TRUE(othersOpen) << "the takeover closed another peer's connection or the new connection itself";
+
+    // c1 那一端的 RpcClient 会按 enableRetry 重连,无妨。先在 loop 上拆客户端并转空,服务端留给 TearDown。
+    RunInLoopAndWait([&] { clients.clear(); });
+    PumpLoop(3);
+}
+
+// ---------------------------------------------------------------------------
 // 5. 出站 channel 不得钉住已断开的连接
 //    旧写法:RpcClient 终身复用一个 channel 且强持当前连接,DOWN 不清,要等重连成功被新连接覆盖才放 ——
 //    对端没了、重连不成功,死连接和它的 fd 就一直被钉着。现在出站 channel 每次连上新建、只存 weak 连接,

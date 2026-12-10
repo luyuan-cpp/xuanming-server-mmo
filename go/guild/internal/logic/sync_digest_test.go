@@ -496,10 +496,15 @@ func TestMembersPlusAndReviewersIn(t *testing.T) {
 	assert.Empty(t, reviewersIn(nil))
 }
 
-// TestAssetFinalizedSyncDomains:捐献 / 兑换 → 经济页 + 本人 GuildInfo(对侧账记帮贡 / 退帮贡);
-// 活动奖励 → 只有活动页(两个经济页按 kind 过滤掉它,帮贡在入队事务里已记完);
-// 帮徽买断 → 只有 GuildInfo(到账改的是帮会的徽记,两个经济页与活动页都不变);
-// 未知 kind 三个域都 bump —— 多拉一次无害,漏拉才违反 L-1。
+// TestAssetFinalizedSyncDomains:bump 集合 = 拉取结果会变的域(§3.5 规则 4),逐种对着拉取 SQL 定:
+//   - 捐献 → 经济页 + 本人 GuildInfo(对侧账记帮贡 / 资金);
+//   - 兑换 → 经济页 + 活动页 + 本人 GuildInfo(被拒退帮贡;活动页的"最近被拒奖励"扫的是本人整条 GUILD_CREDIT 流,
+//     兑换与奖励同流,一笔兑换终结会把它挤出扫描窗口);
+//   - 活动奖励 / 帮战奖励 / 追杀赏金 / 帮徽买断退款 → 只有活动页(两个经济页按 kind 过滤掉它们,帮贡在入队事务里已记完;
+//     活动页的被拒扫描不分 kind,它们终结同样挪动扫描窗口);
+//   - 追杀令托管 → 没有域(GUILD_DEBIT 流,经济页按 kind 过滤掉;追杀令只在帮战总览里,帮战总览不挂摘要);
+//   - 帮徽买断 → 只有 GuildInfo(到账改的是帮会的徽记,两个经济页与活动页都不变);
+//   - 未知 kind 三个域都 bump —— 多拉一次无害,漏拉才违反 L-1。
 func TestAssetFinalizedSyncDomains(t *testing.T) {
 	cases := []struct {
 		kind pb.GuildAssetOpKind
@@ -510,6 +515,7 @@ func TestAssetFinalizedSyncDomains(t *testing.T) {
 		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_ACTIVITY_REWARD, []scenepb.SyncDomain{syncActivity}},
 		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_WAR_REWARD, []scenepb.SyncDomain{syncActivity}},
 		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT, []scenepb.SyncDomain{syncActivity}},
+		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_REFUND, []scenepb.SyncDomain{syncActivity}},
 		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_ESCROW, nil},
 		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_UNLOCK, []scenepb.SyncDomain{syncGuild}},
 		{pb.GuildAssetOpKind(99), []scenepb.SyncDomain{syncEconomy, syncActivity, syncGuild}},
@@ -528,6 +534,9 @@ func TestOnAssetFinalizedBumpsOwnerOnEveryPath(t *testing.T) {
 		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_DONATE,
 		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_SHOP,
 		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_ACTIVITY_REWARD,
+		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_WAR_REWARD,
+		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT,
+		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_REFUND,
 	}
 	for _, kind := range kinds {
 		for _, syncDelivery := range []bool{false, true} {

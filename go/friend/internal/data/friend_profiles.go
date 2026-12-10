@@ -20,7 +20,7 @@ type playerBrief struct {
 // readBriefs 批量读展示资料,来自 data_service 的 player_store。读不到的玩家不在结果里。
 func (d OnlineDirectory) readBriefs(ctx context.Context, ids []uint64) (map[uint64]playerBrief, error) {
 	if d.DataService == nil {
-		return nil, errors.New("好友展示依赖未配置")
+		return nil, errors.New("friend display dependency (data_service) is not configured")
 	}
 	resp, err := d.DataService.BatchGetPlayerDisplay(ctx, &dspb.BatchGetPlayerDisplayRequest{PlayerIds: ids})
 	if err != nil {
@@ -42,7 +42,7 @@ func (d OnlineDirectory) FillFriendProfiles(ctx context.Context, friends []*pb.F
 		return nil
 	}
 	if d.DataService == nil {
-		return errors.New("好友展示依赖未配置")
+		return errors.New("friend display dependency (data_service) is not configured")
 	}
 	for start := 0; start < len(friends); start += directoryScanCount {
 		end := start + directoryScanCount

@@ -53,7 +53,7 @@
 - **到本机演示**（第 0–11 步，mock 付款跑通"上架 → 下单 → 付款 → 到货 → 卖家看到 ¥11.72 冷静中"）：工作量合计约 **46 人日**。其中约 2 人日由「道具交易系统代码」会话承担，另外还要 Gemini 的编译测试机时；第 0 步不计在内。这是工作量合计，不是日历工期：第 4/5、9/10/11 步可以并行。
 - **到预发环境**：再加约 18 人日（第 12、15 步）。
 - **到真钱上线**：工程上再加约 20–30 人日（第 13、16 步）；资质、商户签约、实名系统、法务意见的周期，工程侧控制不了。
-- **Java 版**：AGENTS §12 要求两版都做，但 Java 仓不在这台机器上（`D:\luyuan` 不存在），工作量估不了（第 14 步）。
+- **Java 版**：AGENTS §12 要求两版都做，但 Java 仓不在这台机器上（`D:\luyuan` 不存在）〔2026-12-08 更正：Java 仓即 `luyuan-java/xuanming-server-mmo`；本文的 `D:\luyuan\xuanming-server-mmo-cpp` 与工作树 `E:/work/xuanming-server-mmo-wt-mallarrival` 都指本仓 `luyuan-cpp/xuanming-server-mmo`（AGENTS §9 按 GitHub 地址定位，不写死盘符）〕，工作量估不了（第 14 步）。
 
 ### 0.5 你现在要做的
 
@@ -113,9 +113,9 @@
 ### 1.2 三份草稿共同踩过的坑（主会话已复核，计划里已改正）
 
 1. **被放弃或人工终结的扣款腿不写 durable，这是有意设计，不能改成写 durable 来让合同继续往下走。**
-   - 人工终结不写托管快照，只有 `Finalize` 写（`asset_op_repo.go:853-860`、`:884-886`）。
-   - `Policy.Snapshot(nil)` 直接返回 true（`engine.go:104-107`）。
-   - 后果：如果把人工判为 APPLIED 的卖家托管腿当成功，商品会照样上架；买家付款后，`Transfer` 因"托管完整快照缺失"失败（`engine.go:149-151`），钱收了、货发不出。
+   - 人工终结不写托管快照（`sqlResolveAssetOp` 不碰 `escrow_snapshot`，`asset_op_repo.go:486-490`），只有 `Finalize` 写（`asset_op_repo.go:734-741`）。
+   - `Policy.Snapshot(nil)` 直接返回 true（`engine.go:120-123`）。
+   - 后果：如果把人工判为 APPLIED 的卖家托管腿当成功，商品会照样上架；买家付款后，`Transfer` 因 `escrow full snapshot is missing` 失败（`engine.go:180-182`），钱收了、货发不出。
 2. **背包满、宠物满在 C++ 里返回"稍后重试"（RETRY），而且不记账**（`asset_op_system.cpp:715-716`、`:727`）。入账腿也不会被自动放弃，所以"背包满 → 自动退款退货"这个用例根本造不出来，真实情况是"付了钱，货一直挂着"。
 3. **物品封禁（GainBlock）对两个方向都可能持久拒绝**（`asset_op_system.cpp` 的 `ApplyCredit`；2026-11-05 起判定是全服封禁 ∨ 收货方本人被 GM 单独封禁，`player-inbox-service.md` §2.2）。全服封禁时，交付被拒之后如果自动退回卖家，退回也会被同一条检查拒掉，原件两头落空；单玩家封禁只拦被封的那一方，但卖家同样可能被封，所以仍按下文保留托管、转人工。
 4. **人民币合同不能走通用的撤单和到期路径。**
@@ -301,7 +301,7 @@ rmb_delivering:
 
 - **单条出错不拖累全局**：`Commerce.Tick` 里某个合同的 `advance` 出错时，只推迟这一条，并新增 `next_check_ms` 列（经 schemamigrate 加列），其余合同照常推进（`engine.go:768-822`）。`Mall.Tick` 同理，单条意图出错只跳过这一条（`mall.go:258-262`）。
 - **被放弃或人工终结的腿**：**不伪造 durable**。在 `LegResult` 里显式识别"放弃"和"人工终局"，按 §2.4 的"腿 × 结局"表推进。需要实例快照的腿遇到 `Snapshot == nil`，**转人工**，不判失败；判失败会走进退回分支，而退回需要的正是同一份快照，结果每个 Tick 都报错重试。
-- **官方单失败后的 `trade_commerce.status` = 8**：把 `official_refund` 收口成终态，或者按 kind 过滤。**不要把 8 从 `Due` 里删掉**，因为第 7 步的 `rmb_refunding` 也用 8，还要靠 `Due` 推进退回腿。
+- **官方单失败后的 `trade_commerce.status` = 8**：把 `official_refund` 收口成终态，或者按 kind 过滤。**不要把 8 从 `Due` 里删掉**，因为第 7 步的 `rmb_refunding` 也用 8，还要靠 `Due` 推进退回腿。（2026-12-07 已按前一种做：`official_refund` 记 Cancelled=7 终局，8 留在 `Due` 只给人民币寄售的退款阶段用，见 [jubaozhai-market.md](jubaozhai-market.md) §15.7.4。）
 - **新增低基数指标** `commerce_tick_row_errors_total{kind,stage}`，不带 player_id。
 - **验收**（每条都要先在旧代码上跑红，再在新代码上跑绿）：
   - `TestTickIsolatesFailingContract`：合同 A 返回 `ErrTooManyPending`，同一轮里合同 B 照常推进；
@@ -502,6 +502,68 @@ rmb_delivering:
   - 背包满待到账、人工处理中：两种状态都要有提示。
   - 我的订单：同一笔交易只显示一条。
   - 卖家收益：冷静中 / 可提现（提现暂未开放）。
+- **状态与阶段文字（2026-12-08 定）**：`RmbConsignmentView.state` / `phase` 都是机器码，客户端按码查本地化表显示，不能把码原样显示出来；服务端也不在这两个字段里写展示文字。
+  - mall 对非 LISTED 状态写 `phase = state`；LISTED 时 phase 为 `PUBLIC_NOTICE` / `ON_SALE` / `ENDED`。客户端按子串 `NOTICE` 判断是否在公示期。
+  - trade 撤单受理的回包两个字段都是 `CANCEL_PENDING`。这里原先写的是中文「等待托管回退」，已改为码，见 [go-error-text-english.md](go-error-text-english.md) §4。
+- **状态文字已落地（2026-12-09）**：交易中心不再把任何服务端状态码原样显示给玩家。
+  - **码表**：以下是服务端会下发的全部码，以本表为准。改码先改这里。
+
+    | 来源 | 码 | 文案 |
+    |---|---|---|
+    | 商城 state = LISTED 时的 phase | `PUBLIC_NOTICE` / `ON_SALE` / `ENDED` | 公示中 / 在售 / 已到期 |
+    | 商城 state（phase = state） | `LOCKED` / `SOLD` / `RETURNING` / `RETURNED` / `MANUAL` / `FORFEITED` | 交易中 / 已售出 / 退回中 / 已退回 / 人工处理中 / 人工处理已结案 |
+    | trade 本地视图 state = ESCROWING 时的 phase（合同阶段） | `rmb_escrow`、`rmb_freezing` / `rmb_ready`、`rmb_registering` / `rmb_listed` / `rmb_delivery` / `rmb_delivered` / `rmb_refund` / `rmb_return` / `rmb_returned` / `manual` | 托管中 / 上架中 / 已上架 / 交付中 / 已售出 / 退款中 / 退回中 / 已退回 / 人工处理中 |
+    | trade 本地视图 state | `CANCEL_PENDING` / `RETURNED` / `SOLD` / `MANUAL` | 撤回中 / 已退回 / 已售出 / 人工处理中 |
+    | 提现单 state | `REQUESTED` / `PAID` / `FAILED` | 待出款 / 已到账 / 出款失败 |
+    | 材料市场挂单 state（kind 4 合同阶段） | `escrow` / `market_open` / `market_wait` / `return` / `manual` | 托管中 / 挂单中 / 结算中 / 退回中 / 人工处理中 |
+    | 材料市场挂单 state = `done` 时的 `order_state` | `SETTLED` / `CANCELLED` / 未填 | 已成交 / 已退回 / 已结束 |
+    | 竞拍拍品 state（kind 5 合同阶段） | `escrow` / `lot_open` / `deliver` / `return` / `manual` | 托管中 / 竞拍中 / 交付中 / 退回中 / 人工处理中 |
+    | 竞拍拍品 state = `done` 时的 `order_state` | `SETTLED` / `CANCELLED` / 未填 | 已售出 / 已退回 / 已结束 |
+    | 以上之外的任何码、空串、空视图 | — | 处理中 |
+
+    trade 本地视图是商城还没有这条寄售时 go/trade 自己拼的视图（`rmb_logic.go` 的 `localRmbView`）。
+  - **state 与 phase 谁说了算**：
+    - LISTED（商城）和 ESCROWING（trade 本地视图）只说明「还在流程里」，由 phase 细分。
+    - 其余 state 本身就是结论，优先于 phase。例如撤单受理后，合同阶段可能还停在 `rmb_registering`；按 phase 会显示「上架中」，和玩家刚点的撤单矛盾，所以显示 state 对应的「撤回中」。
+  - **不认识的码显示「处理中」**：
+    - 服务端先加了新码、客户端还没更新时，既不露原码，也不会误报成某个已知结论（如「已售出」）。
+    - 加新码按这个顺序：先在补丁脚本里加文案并导表，再在客户端映射里加码，最后服务端开始下发。
+  - **实现位置**：
+    - 文案：`tools/scripts/trade_status_text_xlsx_patch.py`。
+      - 写入 `UiText_Game.xlsx` 的 GAME_JUBAOZHAI_0225..0248（ID 303907..303930）。
+      - 把 `UiText_Ui.xlsx` 的 UI_JUBAOZHAI_0031 从「{1} / {2}」两个原码改成一条状态。
+      - 脚本可重复跑：已是目标文案就跳过；常量或 ID 被别的文案占用、旧文案被人改过，都报错退出，不覆盖。
+    - 映射：客户端 `Game/Jubaozhai/EconomyTradeModels.cs` 的 `TradeStatusText`，提供 `RmbConsignmentTextId`、`RmbWithdrawalTextId`、`AuctionLotTextId`、`MarketOrderTextId` 四个方法。界面只调它，不自己判断码。
+    - 文案放 UiText_Game、不放 UiText_Ui，原因是映射在 Game/ 模型层。仓库现有约定是 Game/ 脚本用 GAME_ 文案、UI/ 脚本用 UI_ 文案。
+    - 服务端只下发码：不存展示文字，视图多带的 `order_state` 是合同行上已有的 status，不加查询也不加状态，不影响水平扩展。
+  - **同类问题一并修了**：提现单的 state、竞拍拍品和材料市场挂单的 state（合同阶段名）原先也原样显示，现在都查表。
+  - **顺带修的服务端缺口**：
+    - go/trade 校验商城视图的 `rmbListing.view()`，state 白名单漏了 `FORFEITED`。
+    - Java mall 人工处理没收收入后会把寄售从 MANUAL 改成 FORFEITED，卖家再查这条寄售就会报错。
+    - 已补上。商城列表只返回 LISTED / LOCKED，列表不受影响。
+    - Python 版（`xuanming-server-mmo-python`，平替 C++/Go 服务端）的 `trade/mall_adapter.py` 有同样的漏项，它自己的 `mall_game` 也会写 FORFEITED，同日一并补上。
+  - **`done` 的结局由 `order_state` 区分（2026-12-09）**：
+    - 问题：市场挂单和拍品的 state 是合同阶段名，走到 `done` 时既可能成交，也可能退回；原先一律显示「已结束」，卖家看不出拍品卖没卖掉。
+    - 不能在客户端猜：
+      - 拍品不能看 `highest_bidder`。人工作废拍卖（`manual_plan.go` 改成 return）、交付时买家那条没到账而整单退回（`delivery_order.go`）之后，出价人还留在 workflow 里，拍品却已退回。
+      - 挂单同样以合同行的 status 为准，与订单列表 `CommerceOrderView.state` 同源，不另从成交数量推结局。
+    - 做法：`commerce.proto` 的 `AuctionLotView`、`MarketOrderView` 各加 `CommerceOrderState order_state`（字段 12 / 11），与 `CommerceOrderView.state` 同源，都取合同行的 status。go/trade 的 `lotView` / `marketView` 填上它。
+    - 为什么这个值可靠：引擎（`engine.go` 的 plan、`market.go` 的 marketBarrier）走到 `done` 时只写两种 status：
+      - 从 deliver 结案，或挂单全部成交且没有未收尾子单 → SETTLED；
+      - 从 return / market_wait 结案 → CANCELLED。
+      - 人工处理（恢复、补发、部分发放、改绑、退款、作废拍卖）都回到原阶段或 return，再由引擎按上面两条结案。
+    - 客户端：`done` + SETTLED 显示拍品「已售出」、挂单「已成交」；`done` + CANCELLED 显示「已退回」，挂单行另外显示已成交数量；没带 `order_state` 时（Java 版补上之前）显示中性的「已结束」。没走到 `done` 时仍按阶段显示，`order_state` 不参与。
+    - Python 版同日对齐：协议快照 `proto/trade/commerce.proto` 与本仓一致，`trade/service.py` 的 `_lot_view` / `_market_view` 同样填 `order_state`。
+  - **单测**：
+    - EditMode `EconomyTradeModelsTests.TradeStatusCodesShowLocalizedTextAndUnknownCodesShowProcessing` 覆盖：
+      - 上表全部码都有文案，且已进多语言包（不以 `#` 开头）；
+      - state 优先于 phase；
+      - 未知码显示「处理中」；
+      - 公示期判断不回归。
+    - EditMode 同一用例还覆盖 `done` 的三种结局，以及出价人还在但拍品已退回的情况。
+    - Go `TestRmbListingViewAcceptsEveryMallStateAndRejectsUnknown`、`TestLotAndMarketViewsCarryOrderStateSoDoneShowsItsOutcome`。
+    - Python 版 `tests/test_trade_status_views.py`：商城寄售 state 全集（含 FORFEITED）、未知 state 拒绝、拍品与挂单视图的 `order_state`。
+  - **Java 版 TODO**：两版共享客户端契约。Java 版 trade 下发的寄售 state / phase、提现 state、合同阶段码，必须和上表一致；拍品与挂单视图也要填 `order_state`。Java 加新码同样先加文案和客户端映射。
 - **恢复机制**：客户端"先存原请求再发"的恢复机制要把新方法加进白名单和完整回包判定。**付款参数（链接、签名、令牌）不写进恢复文件**，因为它们有时效，也敏感。
 - **验收**：
   - Roslyn 离线编译 0 错误。

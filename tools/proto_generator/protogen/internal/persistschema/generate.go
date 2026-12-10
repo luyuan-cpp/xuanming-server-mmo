@@ -34,43 +34,43 @@ func Generate(wg *sync.WaitGroup) {
 
 func run(ledgerPath, cppPath, goPath string, files []*descriptorpb.FileDescriptorProto) (uint32, error) {
 	if ledgerPath == "" || cppPath == "" || goPath == "" {
-		return 0, errors.New("生成器配置缺少 persist_schema_ledger_file / persist_schema_cpp_header_file / persist_schema_go_file")
+		return 0, errors.New("generator config is missing persist_schema_ledger_file / persist_schema_cpp_header_file / persist_schema_go_file")
 	}
 	data, err := os.ReadFile(ledgerPath)
 	if err != nil {
 		// 台账不自动新建:缺台账多半是误删,自动重建基线会把所有字段重新记成世代 1,发号历史就没了。
-		return 0, fmt.Errorf("读取台账 %s 失败;台账不会自动新建,请从版本库恢复: %w", ledgerPath, err)
+		return 0, fmt.Errorf("read ledger %s; the ledger is never recreated automatically, restore it from version control: %w", ledgerPath, err)
 	}
 	old, err := ParseLedger(data)
 	if err != nil {
-		return 0, fmt.Errorf("解析台账 %s 失败: %w", ledgerPath, err)
+		return 0, fmt.Errorf("parse ledger %s: %w", ledgerPath, err)
 	}
 	schema := CollectSchema(files)
 	if len(schema.PlayerTables) == 0 {
-		return 0, errors.New("描述符里找不到标了 OptionIsPlayerDatabase 的玩家表;描述符未加载或选项读取有误,拒绝改动台账")
+		return 0, errors.New("no player table marked with OptionIsPlayerDatabase in the descriptors; the descriptors are not loaded or the option was misread, refusing to change the ledger")
 	}
 	result := Apply(old, schema)
 	for _, note := range result.Notes {
 		logger.Global.Warn("Persist schema note", zap.String("note", note))
 	}
 	if len(result.Errors) > 0 {
-		return 0, fmt.Errorf("%d 处违反玩家持久字段规则(docs/design/mixed-version-persist-field-protection.md §3.1 / §3.2):\n%s",
+		return 0, fmt.Errorf("%d violations of the player persist field rules (docs/design/mixed-version-persist-field-protection.md §3.1 / §3.2):\n%s",
 			len(result.Errors), strings.Join(result.Errors, "\n"))
 	}
 	if result.Changed {
 		if err := utils.WriteFileIfChanged(ledgerPath, result.Ledger.Format()); err != nil {
-			return 0, fmt.Errorf("写回台账 %s 失败: %w", ledgerPath, err)
+			return 0, fmt.Errorf("write back ledger %s: %w", ledgerPath, err)
 		}
 	}
 	retired, err := RetiredFieldsOf(result.Ledger.Retired)
 	if err != nil {
-		return 0, fmt.Errorf("台账退役行不合法: %w", err)
+		return 0, fmt.Errorf("invalid retired line in the ledger: %w", err)
 	}
 	if err := utils.WriteFileIfChanged(cppPath, RenderCppHeader(result.Gen, schema, retired)); err != nil {
-		return 0, fmt.Errorf("写 C++ 产物 %s 失败: %w", cppPath, err)
+		return 0, fmt.Errorf("write C++ output %s: %w", cppPath, err)
 	}
 	if err := utils.WriteFileIfChanged(goPath, RenderGo(result.Gen)); err != nil {
-		return 0, fmt.Errorf("写 Go 产物 %s 失败: %w", goPath, err)
+		return 0, fmt.Errorf("write Go output %s: %w", goPath, err)
 	}
 	return result.Gen, nil
 }
@@ -81,23 +81,23 @@ func run(ledgerPath, cppPath, goPath string, files []*descriptorpb.FileDescripto
 // 已封存到最大世代时不写文件,changed 为 false。
 func SealLedgerFile(ledgerPath string) (Seal, bool, error) {
 	if ledgerPath == "" {
-		return Seal{}, false, errors.New("生成器配置缺少 persist_schema_ledger_file")
+		return Seal{}, false, errors.New("generator config is missing persist_schema_ledger_file")
 	}
 	data, err := os.ReadFile(ledgerPath)
 	if err != nil {
-		return Seal{}, false, fmt.Errorf("读取台账 %s 失败: %w", ledgerPath, err)
+		return Seal{}, false, fmt.Errorf("read ledger %s: %w", ledgerPath, err)
 	}
 	ledger, err := ParseLedger(data)
 	if err != nil {
-		return Seal{}, false, fmt.Errorf("解析台账 %s 失败: %w", ledgerPath, err)
+		return Seal{}, false, fmt.Errorf("parse ledger %s: %w", ledgerPath, err)
 	}
 	sealed, seal, changed, err := SealLedger(ledger)
 	if err != nil {
-		return Seal{}, false, fmt.Errorf("封存台账 %s 失败: %w", ledgerPath, err)
+		return Seal{}, false, fmt.Errorf("seal ledger %s: %w", ledgerPath, err)
 	}
 	if changed {
 		if err := utils.WriteFileIfChanged(ledgerPath, sealed.Format()); err != nil {
-			return Seal{}, false, fmt.Errorf("写回台账 %s 失败: %w", ledgerPath, err)
+			return Seal{}, false, fmt.Errorf("write back ledger %s: %w", ledgerPath, err)
 		}
 	}
 	return seal, changed, nil
@@ -109,26 +109,26 @@ func SealLedgerFile(ledgerPath string) (Seal, bool, error) {
 // 不读描述符:台账与 proto 是否一致由生成本身保证,发布前先跑一次生成并确认台账无改动(release-checklist §2.1 ①)。
 func VerifyLedgerFile(ledgerPath string) (Seal, error) {
 	if ledgerPath == "" {
-		return Seal{}, errors.New("生成器配置缺少 persist_schema_ledger_file")
+		return Seal{}, errors.New("generator config is missing persist_schema_ledger_file")
 	}
 	data, err := os.ReadFile(ledgerPath)
 	if err != nil {
-		return Seal{}, fmt.Errorf("读取台账 %s 失败: %w", ledgerPath, err)
+		return Seal{}, fmt.Errorf("read ledger %s: %w", ledgerPath, err)
 	}
 	ledger, err := ParseLedger(data)
 	if err != nil {
-		return Seal{}, fmt.Errorf("解析台账 %s 失败: %w", ledgerPath, err)
+		return Seal{}, fmt.Errorf("parse ledger %s: %w", ledgerPath, err)
 	}
 	if violations := SealViolations(ledger.Entries, ledger.Seals); len(violations) > 0 {
-		return Seal{}, fmt.Errorf("台账 %s 违反封存记录:%s", ledgerPath, strings.Join(violations, ";"))
+		return Seal{}, fmt.Errorf("ledger %s violates its seal records: %s", ledgerPath, strings.Join(violations, ";"))
 	}
 	n := len(ledger.Seals)
 	if n == 0 {
-		return Seal{}, fmt.Errorf("台账 %s 还没有封存过:发布前先运行 dev_tools.ps1 -Command persist-schema-seal", ledgerPath)
+		return Seal{}, fmt.Errorf("ledger %s has never been sealed: run dev_tools.ps1 -Command persist-schema-seal before release", ledgerPath)
 	}
 	last := ledger.Seals[n-1]
 	if last.Gen != ledger.MaxGen() {
-		return last, fmt.Errorf("台账 %s 最大世代 %d 尚未封存(最后封存到世代 %d):发布前先运行 dev_tools.ps1 -Command persist-schema-seal",
+		return last, fmt.Errorf("ledger %s max generation %d is not sealed yet (last sealed generation %d): run dev_tools.ps1 -Command persist-schema-seal before release",
 			ledgerPath, ledger.MaxGen(), last.Gen)
 	}
 	return last, nil

@@ -14,15 +14,15 @@ import (
 	teampb "proto/team"
 )
 
-var ErrMatchEntryOccupied = errors.New("角色已有未终结的队伍或历练原意图")
+var ErrMatchEntryOccupied = errors.New("role already has an unfinished team or trial original intent")
 
 // 匹配票占用按票状态细分，均包装 ErrMatchEntryOccupied：既有 errors.Is 判断不变，
 // 观战入口据此区分「匹配中」与「战斗中」两种客户端结论。
 var (
 	// ErrTicketQueued：票在排队或成局中；空占位以外的 state0 与未知状态同样按此处理。
-	ErrTicketQueued = fmt.Errorf("%w: 匹配票排队或成局中", ErrMatchEntryOccupied)
+	ErrTicketQueued = fmt.Errorf("%w: match ticket is queued or in formation", ErrMatchEntryOccupied)
 	// ErrTicketInBattle：票已建房（state3）。
-	ErrTicketInBattle = fmt.Errorf("%w: 匹配票已建房", ErrMatchEntryOccupied)
+	ErrTicketInBattle = fmt.Errorf("%w: match ticket already has a battle room", ErrMatchEntryOccupied)
 )
 
 // ticketOccupiedErr 只给 TicketOccupied 为真的票选细分原因。

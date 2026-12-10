@@ -17,7 +17,7 @@
 只在 main 上改，不建分支，不用提交；Java 版只登记待做；查出的问题现在修，不留以后。每一项都按第 7 节把分析和取舍写进设计文档。
 
 
-## 1. 客户端（`D:\luyuan\mmorpg-client`）
+## 1. 客户端（`luhailong-cpp/mmorpg-client`）
 
 > **状态（11-26 晚，会话「11-12 残余收口各批的独立评审」）**：本节三项都已落码，未编译。1.1 按含义拆开 2005（没有用 2007，原因见 `client-request-ordering.md` §6.2）；1.2 补了四条真 TCP 用例（`EnterGameRoleSwitchFlowTests`），选角页回选次数上限（`MaxEnterReselects`，第 4 次 3023 拆连接）在完整登录管线里，11-27 负责人定换电脑由 Claude Code 补这条用例，见第 8 节；1.3 三项都改了。命令见 PROGRESS 2026-11-26「交接单第 1 节与第 4 节第 2~4 条」。
 

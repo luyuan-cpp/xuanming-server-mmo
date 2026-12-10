@@ -7,7 +7,7 @@
 
 > **2026-09-20 更新**:换机接手后又落了 **B3a-2** 与 **B3b 的服务端部分**,现状以 §8 为准(含客户端仓与本机 Python 两个阻塞)。
 > **2026-09-20 更新(二)**:**B5a 的 18 个非 xlsx 文件已落码**(4 个 xlsx 的内容与步骤已写成幂等脚本,待依赖装齐后执行),**B5d 详细设计已写**(`07-rollback-fail-closed.md`)。现状以 **§10** 为准;**导表前必须先跑 `guild_b5a_xlsx_patch.py new-tables`**(§10.0)。
-> **2026-09-28 更新**:机器 A(`E:\work\xuanming-server-mmo`)接续落了 **B3b 客户端**与 **B6a-srv**(均**未编译、未导表、未 proto-gen**),表间全序末尾追加了 P(§12.2 第 1 条)。现状与待办以 **§13** 为准。
+> **2026-09-28 更新**:机器 A(`E:\work\xuanming-server-mmo`〔2026-12-08 更正:本文机器 A 的 `E:\work\xuanming-server-mmo` 与机器 B 的 `D:\luyuan\wuxingqitan\mmorpg` 都指本仓 `luyuan-cpp/xuanming-server-mmo`,`E:\work\mmorpg-client` 与 `D:\luyuan\wuxingqitan\mmorpg-client` 都指客户端仓 `luhailong-cpp/mmorpg-client`(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕)接续落了 **B3b 客户端**与 **B6a-srv**(均**未编译、未导表、未 proto-gen**),表间全序末尾追加了 P(§12.2 第 1 条)。现状与待办以 **§13** 为准。
 
 帮会二期 20 个批次里,**6 批已落码**(B1、B1b、B2s、B2c、B3a-1、B4a-client),
 资产通道 **B4a-1 / B4b 由聚宝斋会话按本期设计落码**;**全部未编译、未跑测试、未跑导表器与 proto-gen**。
@@ -421,7 +421,7 @@
   2. `redis-cli DEL account:robot_0000 account:robot_0001 account:robot_0002 account:robot_0003 account:robot_9001 account:robot_9002 account:robot_9201 account:robot_9202 account:robot_9203`。
   3. 按 Y-09 追加 account:robot_9211 到 9219,以及 account:robot_9501。
   4. 本机 dev 也可以直接 `redis-cli FLUSHALL`。
-  5. 不要清 MySQL 的 testdb(id_segment 水位在里面)。全局库 player_name 可以 TRUNCATE。
+  5. 不要清 MySQL 的 testdb(id_segment 水位在里面)。全局库 player_name 可以 TRUNCATE。〔2026-12-08 更正:2026-10-30 起发号水位不在 testdb,在 etcd 的 `/id_issuer/`、`/id_registry/` 两组键里;清 etcd 时保留这两组(`docs/ops/id-issuer-runbook.md` §1、`docs/rules/stress-testing.md` 第 6 条)〕
 - 确认 login 的 TableDir 下有 rolenamerule.json,然后全栈起(新版 go/db、scene、login、data_service、java gateway)。
 - 起服核对:
   - login 日志含 `[player-name] registry client ready: name_len=[2,12] generated_prefix="道友" suffix_len=6 max_generate_attempts=5`;
@@ -442,7 +442,7 @@
   - 清 robot/logs 下的旧 stress-* 目录(留 1 个)、bin/log/*、tools/scripts/.run 的 pid 和 log;
   - Redis FLUSHALL;
   - kafka-offset-reset;
-  - 全局库 player_name 可 TRUNCATE,testdb 的 id_segment 保留。
+  - 全局库 player_name 可 TRUNCATE,testdb 的 id_segment 保留。〔2026-12-08 更正:同上,现在要保留的是 etcd 的 `/id_issuer/`、`/id_registry/`〕
 - 命令:`robot\robot.exe -c etc/robot.stress-200.yaml`。
 - 期间:`pwsh tools/scripts/stress_snap.ps1 -RunDir robot/logs/stress-<name>-<ts> -StartTime '<yyyy-MM-dd HH:mm:ss>' -Stages 2,5,10,15,18`。
 - 跑后:`pwsh tools/scripts/stress_summarize.ps1 -RunDir <同上>`。
@@ -713,7 +713,7 @@ trade 已有 enum 列进索引的先例;**enum 进复合主键(`guild_daily_coun
 8. 开发库(新表由 schemamigrate 自动补建,**不需要** DROP DATABASE):
      cd go\data_service ; go run . -f etc/data_service.yaml -migrate
      cd go\guild        ; go run . -f etc/guild.yaml -migrate
-   通过标准:全局库 SELECT biz_tag FROM id_segment WHERE biz_tag='guild_asset_op' 返回 1 行;
+   通过标准:全局库 SELECT biz_tag FROM id_segment WHERE biz_tag='guild_asset_op' 返回 1 行;〔2026-12-08 更正:表已删,这一项改为 `guild_asset_op` 在 `IdSegment.Tags` 三处清单里(`id_issuer_deploy_contract.tests.ps1` 通过)〕
      SHOW TABLES FROM mmorpg_guild 含 guild_player_op_seq / guild_asset_op / guild_daily_counter;
      guild -migrate 退出码 0(3 = 迁移锁被占,4 = 有需人工项,保留输出)。
 

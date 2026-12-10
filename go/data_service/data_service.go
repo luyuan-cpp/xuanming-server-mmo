@@ -367,7 +367,7 @@ func runDataService(c config.Config) (runErr error) {
 		return err
 	}
 	if missing := svcCtx.MissingStores(); c.Store.Required && len(missing) > 0 {
-		return refuse(errors.Join(fmt.Errorf("Store.Required=true，依赖未就绪: %v", missing), cleanupUnstarted()))
+		return refuse(errors.Join(fmt.Errorf("Store.Required=true but these stores are not ready: %v", missing), cleanupUnstarted()))
 	}
 	if err := svcCtx.MergedZonesUnassembled(); err != nil {
 		return refuse(errors.Join(err, cleanupUnstarted()))
@@ -558,8 +558,9 @@ func runDataService(c config.Config) (runErr error) {
 	//   ErrCodeIdSegmentSourceError(18) —— 发号器读写预留记录失败 / 没配起来,发号源停摆
 	//   ErrCodeIdSegmentExhausted(19)   —— 值域见底的 fail-closed;理论上万年不会发生,
 	//                                      发生即事故,必须当故障告警而不是"业务拒绝"
-	//   ErrCodeIdSegmentUnknownTag(20)  —— 漏配 IdSegment.Tags,或生产(AllowAutoSeed=false)下两份预留记录
-	//                                      都不存在 —— 后者不是首次部署的话就是两套 etcd 同时丢了数据,
+	//   ErrCodeIdSegmentUnknownTag(20)  —— 漏配 IdSegment.Tags,或生产(AllowAutoSeed=false)下预留记录不全或对不上
+	//                                      (登记处没有这个地域码、本地两份都不存在、两套 etcd 不是登记处绑的那一对、码已退役,
+	//                                      见 constants.ErrCodeIdSegmentUnknownTag)—— 除了新地域首次部署都是 ID 安全事件,
 	//                                      从头发号会静默串档,必须告警而不是当参数错
 	// ErrCodeZoneMappingConflict(21)与 ErrCodeAdminAuthRequired(23)刻意不在这份集合里,而且这层拦截器也看不到它们:
 	// RegisterPlayerZone 的响应体是 emptypb.Empty,都没有 in-band 的 error_code 字段可读。它们的可见性由
@@ -632,7 +633,7 @@ func runDataService(c config.Config) (runErr error) {
 		var result error
 		defer func() {
 			if recovered := recover(); recovered != nil {
-				result = fmt.Errorf("data_service gRPC 启动 panic: %v", recovered)
+				result = fmt.Errorf("data_service gRPC serve panicked: %v", recovered)
 			}
 			serveResult <- result
 			close(serveDone)
@@ -704,7 +705,7 @@ func runDataService(c config.Config) (runErr error) {
 		case <-signalCtx.Done():
 			return shutdownRuntime(nil)
 		case err := <-serveResult:
-			return shutdownRuntime(errors.Join(errors.New("gRPC 服务已退出"), err))
+			return shutdownRuntime(errors.Join(errors.New("the gRPC server has exited"), err))
 		}
 	}
 }
@@ -903,7 +904,7 @@ func startKafkaConsumers(ctx context.Context, kc config.KafkaConfig, svcCtx *svc
 		return out
 	}
 	if svcCtx.TxLogStore == nil || svcCtx.SnapshotStore == nil {
-		out.startErr = errors.New("Kafka 未装配：transaction_log / snapshot store 缺失")
+		out.startErr = errors.New("Kafka is not assembled: the transaction_log / snapshot store is missing")
 		close(out.done)
 		return out
 	}
@@ -947,7 +948,7 @@ func startKafkaConsumers(ctx context.Context, kc config.KafkaConfig, svcCtx *svc
 		defer close(out.done)
 		defer func() {
 			if recovered := recover(); recovered != nil {
-				err := errors.New("Kafka 启动 owner panic")
+				err := errors.New("the Kafka start owner panicked")
 				out.mu.Lock()
 				out.startErr = err
 				out.mu.Unlock()
@@ -1173,18 +1174,18 @@ func startNodeRegistration(c config.Config, cli *clientv3.Client, onRegistered f
 		defer close(r.done)
 		defer func() {
 			if recovered := recover(); recovered != nil {
-				r.fail(fmt.Errorf("节点注册 owner panic: %v", recovered))
+				r.fail(fmt.Errorf("the node registration owner panicked: %v", recovered))
 			}
 		}()
 		if err := waitForListeningContext(ctx, dialAddr, nodeRegisterListenWait); err != nil {
 			if ctx.Err() == nil {
-				r.fail(fmt.Errorf("data_service 监听端口未就绪，不能注册: %w", err))
+				r.fail(fmt.Errorf("the data_service listening port is not ready, cannot register: %w", err))
 			}
 			return
 		}
 		nr, err := noderegistry.Register(cli, uint32(base.ENodeType_DataServiceNodeService), c.ZoneId, r.host, port, c.LeaseTTL)
 		if err != nil {
-			r.fail(fmt.Errorf("DataService 节点注册失败: %w", err))
+			r.fail(fmt.Errorf("DataService node registration failed: %w", err))
 			return
 		}
 		nr.KeepAlive()

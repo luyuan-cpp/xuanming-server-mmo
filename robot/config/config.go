@@ -194,37 +194,37 @@ type AssetArrivalPrepareConfig struct {
 func (c *Config) ValidateAssetArrivalPrepare() error {
 	p := c.AssetArrivalPrepare
 	if c.Mode != "asset-arrival-prepare" || p.RunMode != "dev" || !p.Dedicated {
-		return fmt.Errorf("资产准备仅允许显式本机 dev 模式和专用角色")
+		return fmt.Errorf("asset-arrival-prepare only allows an explicit local dev run mode and a dedicated character")
 	}
 	if c.RobotCount != 1 || c.ZoneID == 0 || c.ZoneID > 999999 {
-		return fmt.Errorf("资产准备要求单角色和显式 zone_id（1..999999）")
+		return fmt.Errorf("asset-arrival-prepare requires a single character and an explicit zone_id (1..999999)")
 	}
 	const prefix = "robot_assetarrival_"
 	suffix := strings.TrimPrefix(p.Account, prefix)
 	if !strings.HasPrefix(p.Account, prefix) || len(suffix) == 0 || len(suffix) > 48 {
-		return fmt.Errorf("资产准备账号必须使用 robot_assetarrival_ 专用前缀和 1..48 位小写后缀")
+		return fmt.Errorf("asset-arrival-prepare account must use the dedicated robot_assetarrival_ prefix and a lowercase suffix of 1..48 characters")
 	}
 	for _, character := range suffix {
 		if character != '_' && (character < 'a' || character > 'z') && (character < '0' || character > '9') {
-			return fmt.Errorf("资产准备账号后缀只允许小写字母、数字和下划线")
+			return fmt.Errorf("asset-arrival-prepare account suffix allows only lowercase letters, digits and underscores")
 		}
 	}
 	endpoint, err := url.Parse(c.GatewayAddr)
 	if err != nil || (endpoint.Scheme != "http" && endpoint.Scheme != "https") || endpoint.User != nil ||
 		endpoint.RawQuery != "" || endpoint.Fragment != "" || endpoint.Path != "" {
-		return fmt.Errorf("资产准备网关必须是无凭据的本机 HTTP 地址")
+		return fmt.Errorf("asset-arrival-prepare gateway must be a local HTTP address without credentials")
 	}
 	if ip := net.ParseIP(endpoint.Hostname()); ip == nil || !ip.IsLoopback() {
-		return fmt.Errorf("资产准备网关只允许字面量回环 IP")
+		return fmt.Errorf("asset-arrival-prepare gateway must be a literal loopback IP")
 	}
 	if (c.AuthType != "" && c.AuthType != "password") || c.UseHttpLogin || c.LLM.Enabled || strings.TrimSpace(c.Password) == "" {
-		return fmt.Errorf("资产准备只允许显式本机开发口令认证，不运行 AI")
+		return fmt.Errorf("asset-arrival-prepare only allows explicit local dev password authentication and does not run AI")
 	}
 	if p.GoldTarget < 17 || p.GoldTarget > 100000 || p.HoldSeconds < 120 || p.HoldSeconds > 1800 {
-		return fmt.Errorf("资产准备 gold_target 必须为 17..100000，hold_seconds 必须为 120..1800")
+		return fmt.Errorf("asset-arrival-prepare gold_target must be 17..100000 and hold_seconds must be 120..1800")
 	}
 	if !filepath.IsAbs(p.OutputPath) {
-		return fmt.Errorf("资产准备 output_path 必须是独立结果文件的绝对路径")
+		return fmt.Errorf("asset-arrival-prepare output_path must be an absolute path to a separate result file")
 	}
 	return nil
 }
@@ -802,7 +802,7 @@ func (c *TravelSmokeConfig) validate() error {
 	const maxAccountRunes = 191
 	if !utf8.ValidString(c.Account) || c.Account != strings.TrimSpace(c.Account) ||
 		!strings.HasPrefix(c.Account, "robot_") || utf8.RuneCountInString(c.Account) > maxAccountRunes {
-		return fmt.Errorf("account 必须使用 robot_ 前缀、有效 UTF-8、无首尾空白且不超过 %d 个字符", maxAccountRunes)
+		return fmt.Errorf("account must use the robot_ prefix, be valid UTF-8 without leading or trailing whitespace, and have at most %d characters", maxAccountRunes)
 	}
 	if c.HomeZone == 0 || c.VisitZone == 0 {
 		return fmt.Errorf("home_zone and visit_zone must be set (non-zero)")
@@ -933,13 +933,13 @@ func (c *MallArrivalSmokeConfig) Validate() error {
 		return fmt.Errorf("mall_url must use a literal loopback IP (dev only)")
 	}
 	if port, err := strconv.Atoi(endpoint.Port()); err != nil || port < 1 || port > 65535 {
-		return fmt.Errorf("mall_url必须显式指定1..65535端口")
+		return fmt.Errorf("mall_url must specify an explicit port in 1..65535")
 	}
 	if !mallSubjectPattern.MatchString(c.PaymentSubject) {
 		return fmt.Errorf("payment_subject must match [a-z][a-z0-9-]{2,63} (same as the mall's COMMERCE_PAYMENT_SUBJECT)")
 	}
 	if c.Channel != "mock" {
-		return fmt.Errorf("channel必须是mock，旧mock-dev及任意渠道回执均不能替代本地mock提供方原件")
+		return fmt.Errorf("channel must be mock; neither the old mock-dev nor any channel receipt can stand in for the local mock provider's original payment record")
 	}
 	if c.SkuID == 0 {
 		return fmt.Errorf("sku_id must be set (the one seeded by etc/mall_arrival_smoke_seed.sql)")
@@ -1300,7 +1300,7 @@ type EquipForgeTopupItem struct {
 // Validate 在发任何东西之前把配置错误拦下来(导出,好让 package main 的用例直接测)。
 func (c *EquipForgeTopupConfig) Validate() error {
 	if !strings.HasPrefix(c.Account, "robot_") {
-		return fmt.Errorf("account must start with robot_ (got %q): login 只对这个前缀走开发期密码认证", c.Account)
+		return fmt.Errorf("account must start with robot_ (got %q): login only uses dev password authentication for this prefix", c.Account)
 	}
 	if c.Gold < 0 {
 		return fmt.Errorf("gold must be >= 0 (got %d)", c.Gold)

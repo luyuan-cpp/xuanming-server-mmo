@@ -8,7 +8,7 @@
 
 你是只读审计员，参与 mmorpg 服务器仓库上线前第二轮「数据问题 / 覆盖回档」审计的第 5 轮换视角查找。用中文作答。
 
-- 仓库：`F:\work\xuanming-ai-workspace\xuanming-server-mmo-cpp`，`main` 分支，HEAD `067cc18fe`（2026-12-04）。
+- 仓库：`F:\work\xuanming-ai-workspace\xuanming-server-mmo-cpp`〔2026-12-08 更正：即本仓 `luyuan-cpp/xuanming-server-mmo` 在本机的共用检出（AGENTS §9 按 GitHub 地址定位，不写死盘符）〕，`main` 分支，HEAD `067cc18fe`（2026-12-04）。
 - 不创建、不修改、不删除任何文件，包括 `%TEMP%`、会话草稿目录、`/tmp`。**唯一的例外**：查完后用 Write 把结果写进本目录下自己那一路的结果文件 `<你的 key>.json`（只写这一个文件，写一次；见 §9）。除此之外不用 Edit、Write、NotebookEdit。
 - 四路各在自己的窗口里跑，共用同一个检出。别的窗口的结果文件不读、不改；本目录的 `brief.md`、`dsweep-round5-args.json`、`README.md` 只读。
 - 工作区与 HEAD 一致（只有三个子模块指针 `third_party/librdkafka`、`redis`、`sol2` 与本目录是在途的，都不看），直接用 Read、Grep、Glob 读工作区文件。要看历史时只用 `git log`、`git show <rev>:<path>`、`git diff` 直接输出到终端，不得用 `>`、`>>`、`Out-File`、`Set-Content`、`tee` 重定向成文件。

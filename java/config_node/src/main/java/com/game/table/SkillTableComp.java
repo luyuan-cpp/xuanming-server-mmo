@@ -353,6 +353,12 @@ public final class SkillTableComp {
         }
     }
 
+    public record Clone_pool_mask(int value) {
+        public static Clone_pool_mask from(SkillTable row) {
+            return new Clone_pool_mask(row.getClonePoolMask());
+        }
+    }
+
     public record Skill_type(List<Integer> values) {
         public static Skill_type from(SkillTable row) {
             return new Skill_type(row.getSkillTypeList());

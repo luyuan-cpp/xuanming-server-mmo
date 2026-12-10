@@ -501,10 +501,10 @@ namespace localization
 	// 活动所需玩法或当前状态暂不满足参与条件
 	inline constexpr uint32_t kServerActivityConditionNotMet = 202144u;
 
-	// 完成主要战斗可获得精进材料自选份数（每周一补充150份，最多滚存4周/600份，仙途轻享卡生效中：胜局含1份可交易）。
+	// 完成主要战斗可获得精进材料自选份数（每周一补充150份，最多滚存4周/600份，全绑定自用，时间保值不淘汰）。
 	inline constexpr uint32_t kServerMaterialRewardWeeklyLightCard = 202145u;
 
-	// 完成主要战斗可获得精进材料自选份数（每周一补充150份，最多滚存4周/600份，全绑定；开通仙途轻享卡可解锁胜局可交易产出）。
+	// 完成主要战斗可获得精进材料自选份数（每周一补充150份，最多滚存4周/600份，全绑定自用，时间保值不淘汰）。
 	inline constexpr uint32_t kServerMaterialRewardWeeklyBound = 202146u;
 
 	// 完成主要战斗可获得首套材料自选份数（首套总池660份，无每日限制）。

@@ -48,7 +48,7 @@ func ensureAccountRoleTradeSchema(ctx context.Context, db *sql.DB, name string) 
 			return err
 		}
 		if dataType != "bigint" || !strings.Contains(columnType, "unsigned") || nullable != "NO" {
-			return errors.New("角色交易 SQL 下限列形状不符")
+			return errors.New("an account_role_trade save-floor column has an unexpected shape")
 		}
 	}
 	var exists int
@@ -65,7 +65,7 @@ func ensureAccountRoleTradeSchema(ctx context.Context, db *sql.DB, name string) 
 		return err
 	}
 	if listingDataType != "bigint" || !strings.Contains(listingType, "unsigned") || listingNullable != "NO" {
-		return errors.New("角色交易锁列形状不符")
+		return errors.New("the trade_listing_id lock column of account_role has an unexpected shape")
 	}
 	for _, model := range []proto.Message{&dbpb.AccountRoleTrade{}, &dbpb.AccountRoleTransferReceipt{}} {
 		table, key := AccountRoleTradeTableName, "listing_id"
@@ -80,7 +80,7 @@ func ensureAccountRoleTradeSchema(ctx context.Context, db *sql.DB, name string) 
 			return err
 		}
 		if len(keys) != 1 || keys[0] != key {
-			return errors.New("角色交易收据主键不符")
+			return errors.New("a role trade receipt table has an unexpected primary key")
 		}
 		columns := []string{"seller_account"}
 		if table == AccountRoleTransferTableName {
@@ -93,7 +93,7 @@ func ensureAccountRoleTradeSchema(ctx context.Context, db *sql.DB, name string) 
 				return err
 			}
 			if typ != "varbinary" || !width.Valid || width.Int64 != 191 {
-				return errors.New("角色交易收据账号列必须逐字节比较")
+				return errors.New("the account columns of a role trade receipt table must compare byte by byte (VARBINARY(191))")
 			}
 		}
 		var digestType string
@@ -102,7 +102,7 @@ func ensureAccountRoleTradeSchema(ctx context.Context, db *sql.DB, name string) 
 			return err
 		}
 		if digestType != "binary" || !digestWidth.Valid || digestWidth.Int64 != 32 {
-			return errors.New("角色交易收据摘要列形状不符")
+			return errors.New("the request_digest column of a role trade receipt table has an unexpected shape")
 		}
 	}
 	return ensureRoleAdmissionSchema(ctx, db, name)
@@ -150,7 +150,7 @@ func scanRoleTrade(row interface{ Scan(...any) error }, listing uint64) (*dbpb.A
 		return nil, err
 	}
 	if !roleTradeTupleValid(listing, r.PlayerId, r.SellerAccount, r.SellerOwnerRevision) || len(r.RequestDigest) != 32 || r.State < uint32(dspb.AccountRoleTradeState_ACCOUNT_ROLE_TRADE_STATE_FREEZING) || r.State > uint32(dspb.AccountRoleTradeState_ACCOUNT_ROLE_TRADE_STATE_PREPARING) || !accountdirectory.ValidSaveFloor(r.RequiredOwnerEpoch, r.RequiredSaveSeq) {
-		return nil, errors.New("角色冻结收据损坏")
+		return nil, errors.New("the role freeze receipt is corrupt")
 	}
 	return r, nil
 }
@@ -177,11 +177,11 @@ func tradeReceiptWithHolders(ctx context.Context, tx *sql.Tx, r *dbpb.AccountRol
 	if err == nil {
 		for _, h := range out.Holders {
 			if h.Seal.PlayerId != r.PlayerId || h.Seal.OwnerRevision != r.SellerOwnerRevision || ((out.State == dspb.AccountRoleTradeState_ACCOUNT_ROLE_TRADE_STATE_FROZEN || out.State == dspb.AccountRoleTradeState_ACCOUNT_ROLE_TRADE_STATE_TRANSFERRED || out.State == dspb.AccountRoleTradeState_ACCOUNT_ROLE_TRADE_STATE_CANCELLED) && !h.Drained) {
-				return nil, errors.New("角色交易 holder 与原 listing 身份不符")
+				return nil, errors.New("a role trade holder does not match the identity of the original listing")
 			}
 		}
 		if accountdirectory.NoActorFreezeEvidence(out.FreezeEvidence) && len(out.Holders) > 0 {
-			return nil, errors.New("无入场证据不能带原生holder")
+			return nil, errors.New("freeze evidence without an admission must not come with native holders")
 		}
 	}
 	return out, err
@@ -189,17 +189,17 @@ func tradeReceiptWithHolders(ctx context.Context, tx *sql.Tx, r *dbpb.AccountRol
 func tradeReceipt(r *dbpb.AccountRoleTrade) (*dspb.AccountRoleTradeReceipt, error) {
 	out := &dspb.AccountRoleTradeReceipt{ListingId: r.ListingId, PlayerId: r.PlayerId, SellerAccount: r.SellerAccount, SellerOwnerRevision: r.SellerOwnerRevision, State: dspb.AccountRoleTradeState(r.State)}
 	if len(r.FreezeEvidence) > 1024 {
-		return nil, errors.New("角色冻结证据越界")
+		return nil, errors.New("the role freeze evidence exceeds its size limit")
 	}
 	if len(r.FreezeEvidence) > 0 {
 		e := &dspb.AccountRoleFreezeEvidence{}
 		if err := proto.Unmarshal(r.FreezeEvidence, e); err != nil || !freezeEvidenceValid(e, r) {
-			return nil, errors.New("角色冻结证据损坏")
+			return nil, errors.New("the role freeze evidence is corrupt")
 		}
 		out.FreezeEvidence = e
 	}
 	if (out.State == dspb.AccountRoleTradeState_ACCOUNT_ROLE_TRADE_STATE_FROZEN || out.State == dspb.AccountRoleTradeState_ACCOUNT_ROLE_TRADE_STATE_TRANSFERRED) && out.FreezeEvidence == nil {
-		return nil, errors.New("角色冻结收据缺证据")
+		return nil, errors.New("the role freeze receipt has no evidence")
 	}
 	return out, nil
 }
@@ -323,7 +323,7 @@ func (s *AccountRoleTradeStore) beginPrepare(ctx context.Context, in *dspb.Begin
 		}
 		if !inserted {
 			if owned.PrepareToken != in.ListingId {
-				return errors.New("角色冻结收据与角色行不符")
+				return errors.New("the role freeze receipt does not match the role row")
 			}
 			var now uint64
 			if err := tx.QueryRowContext(ctx, "SELECT "+dbNowMsSQL).Scan(&now); err != nil {
@@ -565,7 +565,7 @@ func (s *AccountDirectoryStore) abortStalePreparing(ctx context.Context, stale s
 			return err
 		}
 		if owned.PrepareToken != stale.listing {
-			return errors.New("角色冻结收据与角色行不符")
+			return errors.New("the role freeze receipt does not match the role row")
 		}
 		thawed, err = clearPreparingTx(ctx, tx, stale.listing, r.PlayerId)
 		return err
@@ -618,7 +618,7 @@ func (s *AccountRoleTradeStore) Confirm(ctx context.Context, in *dspb.ConfirmAcc
 		}
 		if evidence == nil {
 			// 事务外读到的是 FROZEN,这里却还是 FREEZING:收据不会往回走,库被人动过。
-			return errors.New("角色冻结收据状态回退")
+			return errors.New("the role freeze receipt state went backwards")
 		}
 		owned, err := scanOwnership(tx.QueryRowContext(ctx, lockOwnershipSQL, in.PlayerId), in.PlayerId)
 		if err != nil {
@@ -854,7 +854,7 @@ func (st *sqlDirectorySteps) readTransfer(ctx context.Context, player, txID uint
 func transferReceipt(r *dbpb.AccountRoleTransferReceipt) (*dspb.AccountRoleTransferReceipt, error) {
 	role := &base.AccountSimplePlayer{}
 	if len(r.RequestDigest) != 32 || !roleTradeTupleValid(r.ListingId, r.PlayerId, r.SellerAccount, r.SellerOwnerRevision) || !accountdirectory.ValidAccount(r.BuyerAccount) || r.BuyerAccount == r.SellerAccount || r.SellerOwnerRevision == math.MaxUint64 || r.BuyerOwnerRevision != r.SellerOwnerRevision+1 || len(r.RoleProto) > 16384 || proto.Unmarshal(r.RoleProto, role) != nil || role.PlayerId != r.PlayerId {
-		return nil, errors.New("角色过户收据损坏")
+		return nil, errors.New("the role transfer receipt is corrupt")
 	}
 	return &dspb.AccountRoleTransferReceipt{TxId: r.TxId, ListingId: r.ListingId, PlayerId: r.PlayerId, SellerAccount: r.SellerAccount, BuyerAccount: r.BuyerAccount, SellerOwnerRevision: r.SellerOwnerRevision, BuyerOwnerRevision: r.BuyerOwnerRevision, Role: role, CreatedMs: r.CreatedMs}, nil
 }
@@ -1030,7 +1030,7 @@ func (st *sqlDirectorySteps) commitTransfer(ctx context.Context, in *dspb.Transf
 			return accountdirectory.ErrConflict
 		}
 		if owned.OwnerRevision == math.MaxUint64 {
-			return errors.New("角色归属修订号耗尽")
+			return errors.New("the role ownership revision is exhausted")
 		}
 		raw, err := proto.Marshal(owned.Role)
 		if err != nil {

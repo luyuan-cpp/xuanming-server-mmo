@@ -46,7 +46,7 @@ func readPlayerStoreProofRows(ctx context.Context, q directoryQuery, player uint
 		}
 		total += len(row.holderInstance) + len(row.bytes)
 		if total > playerStoreProofMaxBytes {
-			return nil, errors.New("玩家 SQL 证据超过预算")
+			return nil, errors.New("player SQL evidence exceeds its size budget")
 		}
 		out = append(out, row)
 	}
@@ -57,7 +57,7 @@ func readPlayerStoreProofRows(ctx context.Context, q directoryQuery, player uint
 		return nil, accountdirectory.ErrMissing
 	}
 	if out[0].kind != playerStoreOwnerKind {
-		return nil, errors.New("玩家 SQL 证据缺写权行")
+		return nil, errors.New("player SQL evidence has no player_store owner row")
 	}
 	return out, nil
 }
@@ -96,10 +96,10 @@ func isInitialPlayerStore(rows []playerStoreProofRow) bool {
 func decideFrozenEvidence(r *dbpb.AccountRoleTrade, holders int, schema string, rows []playerStoreProofRow) (*dspb.AccountRoleFreezeEvidence, error) {
 	owner := rows[0]
 	if !accountdirectory.ValidSaveFloor(owner.ownerEpoch, owner.saveSeq) {
-		return nil, errors.New("玩家 SQL 证据围栏非法")
+		return nil, errors.New("player SQL evidence carries an invalid owner_epoch / save_seq fence")
 	}
 	if uint64(owner.schemaGen) > uint64(persistschema.Gen) {
-		return nil, fmt.Errorf("玩家 SQL 证据世代超前: %d", owner.schemaGen)
+		return nil, fmt.Errorf("player SQL evidence schema_gen is ahead of this binary: %d", owner.schemaGen)
 	}
 	if saveFloorAfter(r.RequiredOwnerEpoch, r.RequiredSaveSeq, owner.ownerEpoch, owner.saveSeq) {
 		return nil, accountdirectory.ErrConflict

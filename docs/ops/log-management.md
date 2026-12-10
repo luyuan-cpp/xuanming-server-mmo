@@ -6,8 +6,8 @@ Runtime artifacts live under `run/`, separate from build outputs in `bin/`:
 
 | Path | Purpose |
 |------|---------|
-| `run/logs/go_services/` | Go service stdout/stderr logs |
-| `run/logs/cpp_nodes/`   | C++ node stdout/stderr logs |
+| `run/logs/go_services/` | Go service stdout/stderr logs;上一轮的在 `archive/<启动时刻>/`(见下文「上一轮的启动器日志」) |
+| `run/logs/cpp_nodes/`   | C++ node stdout/stderr logs;上一轮的在 `archive/<启动时刻>/` |
 | `run/logs/sa_token.log` | SA-Token (Java) dev server log |
 | `run/logs/robot/`       | Robot load-test client logs |
 | `run/pids/*.pid.json`   | PID files for tracked processes |
@@ -18,13 +18,28 @@ Runtime artifacts live under `run/`, separate from build outputs in `bin/`:
 Use `dev.bat` to manage logs:
 
 ```bash
-dev clean-logs    # Delete all log files under run\logs
+dev clean-logs    # Delete run\logs\go_services and run\logs\cpp_nodes logs, incl. archive\ (其余 run\logs 子目录不动)
 dev logs          # Interactive menu to pick a process to tail
 dev logs <name>   # Tail a specific process (e.g. dev logs login)
 dev logs all      # Dump last 60 lines of every process
 dev obs           # Grafana + Loki + Alloy: 三种语言的日志合在一个网页里看 (http://localhost:3000)
 dev obs-down      # 停掉上面的观测台
 ```
+
+### 上一轮的启动器日志(2026-12-09)
+
+`go_services.ps1` 和 `cpp_nodes.ps1` 用 `Start-Process` 把每个实例的 stdout / stderr 重定向到 `<实例>.stdout.log / .stderr.log`,
+重定向会截断同名文件,上一轮的日志在新进程起来那一刻就没了。[本地重启进场事故](incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md)
+复盘时,上午那一轮的 Go 日志就是这样被之后的启动冲掉的。现在两个脚本起每个实例之前,先把这个实例上一轮的两个文件挪进
+`archive/<本次启动时刻>/`,例如 `run/logs/go_services/archive/20261209-111123-133/login.stdout.log`。
+代码在 `tools/scripts/lib/previous_run_log_archive.ps1`,单测 `tools/scripts/tests/previous_run_log_archive.tests.ps1`。
+
+- 目录名是挪走的时刻,也就是下一轮启动的时刻,不是被挪走那一轮开始的时刻。找某一轮的日志,看名字比它开始时刻晚的第一个目录;文件的修改时间原样保留。
+- 一次 `go_services.ps1` / `cpp_nodes.ps1` 调用用一个目录。`start_game.ps1` 一次启动会调用它们好几次,所以一次重启可能留下几个时间相近的目录。
+- 已在运行、这次被跳过的实例,日志不动。
+- 上一轮的进程没记在 PID 文件里却还开着文件时,文件挪不动:改为复制已有内容并打一条 warning,原文件照旧被新进程截断重写。复制也失败就报错停下,不让这次启动把日志冲掉。
+- 放子目录而不在同目录改名:Alloy 只采日志目录顶层的 `*.stdout.log` / `*.stderr.log`,改了名留在顶层会被当成新文件重送一遍 Loki。观测台(`dev obs`)开着的话,归档里的行在文件还在顶层时已经送过。
+- 不自动删旧归档,与 `run/logs/game-launcher/<时间戳>/`、`bin/logs/cpp_nodes/` 的本机惯例一致;一轮 Go 日志约 1 MB。`dev clean-logs` 连 `archive\` 一起删,`stress_round19.ps1` 的清场也会删到。
 
 ### 本地 Grafana / Loki 日志台(2026-09-13)
 

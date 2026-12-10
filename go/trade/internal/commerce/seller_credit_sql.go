@@ -32,7 +32,7 @@ const sellerCreditColumns = "seller_player_id,owner_revision,owner_account,owner
 
 func (s *SQLSellerCreditStore) GetProfile(ctx context.Context, key SellerCreditKey) (*SellerCreditProfile, bool, error) {
 	if s == nil || s.DB == nil {
-		return nil, false, errors.New("卖家信用 SQL 存储未装配")
+		return nil, false, errors.New("seller credit SQL store is not wired")
 	}
 	rec := &tradepb.TradeSellerCreditRecord{}
 	err := s.DB.QueryRowContext(ctx,
@@ -84,7 +84,7 @@ func (s *SQLSellerCreditStore) GetProfile(ctx context.Context, key SellerCreditK
 
 func (s *SQLSellerCreditStore) HasPriorEpoch(ctx context.Context, sellerPlayerID, currentRevision uint64) (bool, error) {
 	if s == nil || s.DB == nil {
-		return false, errors.New("卖家信用 SQL 存储未装配")
+		return false, errors.New("seller credit SQL store is not wired")
 	}
 	var dummy int
 	err := s.DB.QueryRowContext(ctx,
@@ -102,7 +102,7 @@ func (s *SQLSellerCreditStore) HasPriorEpoch(ctx context.Context, sellerPlayerID
 
 func (s *SQLSellerCreditStore) SaveProfile(ctx context.Context, p SellerCreditProfile) error {
 	if s == nil || s.DB == nil {
-		return errors.New("卖家信用 SQL 存储未装配")
+		return errors.New("seller credit SQL store is not wired")
 	}
 	knownJSON := "[]"
 	if len(p.KnownDevices) > 0 {
@@ -132,7 +132,7 @@ func (s *SQLSellerCreditStore) SaveProfile(ctx context.Context, p SellerCreditPr
 
 func (s *SQLSellerCreditStore) MarkOrderCompleted(ctx context.Context, orderID string, key SellerCreditKey) (bool, error) {
 	if s == nil || s.DB == nil || s.IDs == nil {
-		return false, errors.New("卖家信用 SQL 存储或发号器未装配")
+		return false, errors.New("seller credit SQL store or ID allocator is not wired")
 	}
 	id, err := s.IDs.Next(ctx)
 	if err != nil {
@@ -154,7 +154,7 @@ func (s *SQLSellerCreditStore) MarkOrderCompleted(ctx context.Context, orderID s
 
 func (s *SQLSellerCreditStore) GetReviewByOrder(ctx context.Context, orderID string) (*SellerReviewRecord, bool, error) {
 	if s == nil || s.DB == nil {
-		return nil, false, errors.New("卖家信用 SQL 存储未装配")
+		return nil, false, errors.New("seller credit SQL store is not wired")
 	}
 	rec := &tradepb.TradeSellerReviewRecord{}
 	err := s.DB.QueryRowContext(ctx,
@@ -187,7 +187,7 @@ func (s *SQLSellerCreditStore) GetReviewByOrder(ctx context.Context, orderID str
 
 func (s *SQLSellerCreditStore) CountPairScoredReviews(ctx context.Context, key SellerCreditKey, buyerKey, buyerIP, buyerDeviceID string, sinceMs, nowMs uint64) (int, error) {
 	if s == nil || s.DB == nil {
-		return 0, errors.New("卖家信用 SQL 存储未装配")
+		return 0, errors.New("seller credit SQL store is not wired")
 	}
 	var count int
 	err := s.DB.QueryRowContext(ctx,
@@ -202,7 +202,7 @@ func (s *SQLSellerCreditStore) CountPairScoredReviews(ctx context.Context, key S
 
 func (s *SQLSellerCreditStore) SaveReview(ctx context.Context, rec SellerReviewRecord) error {
 	if s == nil || s.DB == nil || s.IDs == nil {
-		return errors.New("卖家信用 SQL 存储或发号器未装配")
+		return errors.New("seller credit SQL store or ID allocator is not wired")
 	}
 	id, err := s.IDs.Next(ctx)
 	if err != nil {
@@ -219,7 +219,7 @@ func (s *SQLSellerCreditStore) SaveReview(ctx context.Context, rec SellerReviewR
 
 func (s *SQLSellerCreditStore) HasViolation(ctx context.Context, caseID string) (bool, error) {
 	if s == nil || s.DB == nil {
-		return false, errors.New("卖家信用 SQL 存储未装配")
+		return false, errors.New("seller credit SQL store is not wired")
 	}
 	var dummy int
 	err := s.DB.QueryRowContext(ctx, "SELECT 1 FROM trade_seller_violation WHERE case_id=? LIMIT 1", caseID).Scan(&dummy)
@@ -234,7 +234,7 @@ func (s *SQLSellerCreditStore) HasViolation(ctx context.Context, caseID string) 
 
 func (s *SQLSellerCreditStore) SaveViolation(ctx context.Context, rec SellerViolationRecord) error {
 	if s == nil || s.DB == nil || s.IDs == nil {
-		return errors.New("卖家信用 SQL 存储或发号器未装配")
+		return errors.New("seller credit SQL store or ID allocator is not wired")
 	}
 	id, err := s.IDs.Next(ctx)
 	if err != nil {

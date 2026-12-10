@@ -13,7 +13,7 @@ import (
 // MissingStores 是 Store.Required 拒启判定的唯一依据:各个 store 各自独立上报,顺序固定(日志与告警可比对)。
 // 这里只需要"是不是 nil",所以直接用零值结构,不连库。
 func TestMissingStoresReportsEachNilStore(t *testing.T) {
-	all := []string{"account_directory", "snapshot", "transaction_log", "id_segment", "player_name", "player_route", "recall"}
+	all := []string{"account_directory", "snapshot", "transaction_log", "id_issuer", "player_name", "player_route", "recall"}
 	if got := (&ServiceContext{}).MissingStores(); !reflect.DeepEqual(got, all) {
 		t.Fatalf("a context with no stores must report all of them in order, got %v", got)
 	}
@@ -24,7 +24,7 @@ func TestMissingStoresReportsEachNilStore(t *testing.T) {
 type stubAccountDirectory struct{ accountdirectory.Directory }
 type stubSnapshotStore struct{ SnapshotStore }
 type stubTxLogStore struct{ TransactionLogStore }
-type stubIdSegmentStore struct{ IdSegmentStore }
+type stubIdSegmentSource struct{ IdSegmentSource }
 type stubPlayerNameStore struct{ PlayerNameStore }
 type stubRecallStore struct{ RecallStore }
 
@@ -52,7 +52,7 @@ func TestMissingStoresReportsPlayerRoute(t *testing.T) {
 			SnapshotStore:    stubSnapshotStore{},
 			AccountDirectory: stubAccountDirectory{}, AccountDirectoryAuth: &serviceauth.Verifier{},
 			TxLogStore:       stubTxLogStore{},
-			IdSegmentStore:   stubIdSegmentStore{},
+			IdSegmentSource:  stubIdSegmentSource{},
 			PlayerNameStore:  stubPlayerNameStore{},
 			PlayerRouteStore: route,
 			Recall:           stubRecallStore{},

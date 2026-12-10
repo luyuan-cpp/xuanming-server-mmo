@@ -51,7 +51,7 @@ data_service  消费 → 去重 → <基名>_ledger 的 transaction_log / player
 
 | 列 | 类型 | 含义 |
 |---|---|---|
-| `shard` | INT UNSIGNED | `player_id % 16`,转发按片分工、按片扫描 |
+| `shard` | INT UNSIGNED | `Mix64(player_id) % 16`(`playerstore.AuditShardOf`),转发按片分工、按片扫描 |
 | `kind` | INT UNSIGNED | `playerstore.PlayerAuditKind`:1 流水、2 快照 |
 | `created_ms` | BIGINT UNSIGNED | 写入它的 go/db 在提交事务里取的墙钟毫秒 |
 | `player_id` | BIGINT UNSIGNED | Kafka key |
@@ -65,6 +65,16 @@ data_service  消费 → 去重 → <基名>_ledger 的 transaction_log / player
   每轮扫描都要从片头跨过这一片近十几分钟的全部墓碑;按时间排,扫描从「上一轮最老的未投记录」附近开始,墓碑留在扫描起点之前(§7.2)。
 - **16 片。** 每个存档库 16 段追加尾巴、16 个可分工的单位,K=64 个库时全地域 1024 个单位,够几十个 go/db 副本分。
   片数只决定分工和写入分散,改它要清表(项目未上线可以直接改)。
+- **片号为什么先打散(2026-12-08 更正)。** 原来片号是 `player_id % 16`。存档库按 `player_id % K` 落库(K = 64),16 整除 64,
+  同一个库里全部玩家的片号都等于「库号 % 16」:每个库实际只用 1 片,全地域只有 64 个单位在干活,上一条的 1024 不成立。
+  一个库的全部审计写入挤在每种 kind 一条追加尾巴上。王者量级(2000 万在线)每库每秒 2.7k~5.5k 笔存盘,超过单 Region 1k~3k 的写预算假设。
+  转发也只剩一个单位在投这个库([总体方案](./player-data-tidb-scaling-plan.md) §7.2「2026-12-08 按王者量级核 K=64」)。
+  - 改成 `Mix64(player_id) % 16`。`Mix64` 是 splitmix64 的终结函数,和收件箱分片同一个(`shared/inboxshard`)。
+    它的每一位输出都取决于 player_id 的全部位,和落库用的低位无关。
+  - `TestAuditShardOfSpreadsPlayersOfOneStoreDatabase` 钉住「同一个库的玩家摊满 16 片」。
+  - 规则:同一个 id 上叠两级分片,第二级不能直接对 id 取模,要先过 `Mix64` 这类打散函数,或者用一个与第一级无关的哈希。
+    目录是故意对齐的例外:目录片号就是路由行分片号(`dirshard.SlotOfPlayer`),为的是一个库里的行分片连续、可预切。
+  - 已有的行不用清:转发每轮扫一个库的全部 16 片,旧算法写下的行照常投出、删除。
 - **流水和快照分开排。** 快照一行可到几百 KB,流水一行一两百字节,转发按 kind 各读各的批(流水 500 行、快照 8 行)。
 - 同一条记录被交了两次(§8)会是两行,都投出去,由消费端去重;同一笔请求里重复的记录撞主键时 `ON DUPLICATE KEY` 不报错。
 - **TiDB 预切**(`go/db/cmd/migrate/presplit.go`,每次 `-command up` 之后发,幂等;MySQL 上不发):
@@ -180,6 +190,11 @@ message SavePlayerResponse {
   也不再在这里核持久化组件:缺组件的玩家存盘会被拒(`MarshalPlayerForSave`),快照请求随实体一起作废,不会落成一份零值快照。
 - 进场(`SNAPSHOT_LOGIN`):入队之后调 `RequestKeyProgressSave`,让快照在约 1 秒内随一笔存盘提交,内容是进场初始化之后的状态。
 - 下线(`SNAPSHOT_LOGOUT`):随后就是最终存盘(带 release),快照内容就是最终提交的状态。
+- **只在会话边界拍(2026-12-09)**:进场只在 `enter_gs_type` 不是 `LOGIN_NONE`(首登 / 顶号 / 重连)时拍;离场只在退出原因不是
+  `kReleasedByTransfer` / `kSceneDrain` / `kIdentityConflict`(`player_exit::ContinuesSessionElsewhere`)时拍。换图、换线、
+  排空 / 疏散改派、托管落点都以 `LOGIN_NONE` 进场,是同一段会话换了地方,两头都不拍,一段会话仍是首尾各一份。此前每跨一次节点
+  就多一对整档,是快照盘量的大头(审计见 [player-data-capacity-and-slimming-audit.md](player-data-capacity-and-slimming-audit.md) P0-4)。
+  拿不准的退出原因按会话结束处理(宁多拍不漏拍);改派事后作废、会话其实断了的那一次没拍离场,下一次登录的进场快照就是那一刻的状态。
 
 ### 5.6 scene 侧丢弃计数与告警(2026-11-12)
 

@@ -129,12 +129,18 @@ message PlayerProfileComp
 	uint64 cosmetic_gift_week_start_ms = 22;
 	// 本周已送出的外观/手记赠礼笔数（每周至多 5 笔）。
 	uint32 cosmetic_gift_sent_count = 23;
-	// 好友赠礼发件箱（docs/design/fair-monetization-v2-asset-seams.md §2.3）。两份列表都只由 PlayerAppearanceSystem 写，
-	// 条目和它对应的资产变动在同一帧里改、随同一次存盘提交；提交之后 scene 才向对方的收件箱投递，对方确认收下后删掉条目。
-	// 送礼方：灵石已扣、还没被受赠方收件箱确认收下的赠礼。
+	// 好友赠礼发件箱（docs/design/fair-monetization-v2-asset-seams.md §2.3）：送礼方灵石已扣、还没被受赠方收件箱确认收下的赠礼。
+	// 只由 PlayerAppearanceSystem 写，条目和扣款在同一帧里改、随同一次存盘提交；提交之后 scene 才向对方的收件箱投递，
+	// 对方确认收下后删掉条目。
 	repeated CosmeticGiftPendingDelivery cosmetic_gift_pending_deliveries = 24;
-	// 受赠方：入账没做成（已经拥有、授予被拒）、要把灵石退回送礼方而还没被对方收件箱确认收下的赠礼。
-	repeated CosmeticGiftPendingRefund cosmetic_gift_pending_refunds = 25;
+	// 25 cosmetic_gift_pending_refunds（受赠方待退回）已退役（2026-12-07）：受赠方入账做不成时的退款改由收件箱在确认那一条的
+	// 同一个事务里记进退款发件表、投回送礼方（player_inbox_gift_refund），删角时不再被受赠方存档里的欠款卡住；字段号永不复用。
+	reserved 25;
+	reserved "cosmetic_gift_pending_refunds";
+	// 主城庆典（烟花/醒狮/灵灯/仙茶）永久累计福气值（只增不减、永不清零，达 10/100/300 自动解锁纯外观）。
+	uint64 celebration_fortune_points = 26;
+	// 主城庆典累计收获的全城路人「抱拳贺岁/摸狮头」点赞次数（纯荣誉统计）。
+	uint32 celebration_cheer_received = 27;
 }
 
 // 一次进行中的改名(scene 写,随存档落库)。落库之后 scene 才向 data_service 发 RenameRole,所以任何一步断掉都能从存档接着做:
@@ -170,30 +176,6 @@ message CosmeticGiftPendingDelivery
 	string sender_name = 7;
 	// 签发时刻 Unix 毫秒。只在送礼那一刻生成一次,重投原样带回。
 	uint64 issued_at_ms = 8;
-}
-
-// 受赠方为什么把一笔赠礼的灵石退回送礼方。退回消息里的 reason 文本由它确定性映射。
-enum CosmeticGiftRefundReason
-{
-	COSMETIC_GIFT_REFUND_REASON_UNSPECIFIED = 0;
-	// 入账时受赠方已经拥有这件外观 / 这一季手记典藏。
-	COSMETIC_GIFT_REFUND_REASON_RECIPIENT_ALREADY_OWNED = 1;
-	// 入账时授予被确定性拒绝(标的在受赠方这边已下架、配表对不上)。
-	COSMETIC_GIFT_REFUND_REASON_RECIPIENT_GRANT_REJECTED = 2;
-}
-
-// 受赠方发件箱里的一笔退回(scene 写,随存档落库)。入账执行器发现做不成时写下,和收件箱游标的推进同一次存盘提交
-// (这条赠礼的结局与它同一帧记进 inbox_ledger,收件箱要等含结局的存档提交之后才确认);提交之后 scene 才向送礼方的
-// 收件箱投退回消息,重投到对方收下为止。对方角色已不存在 -> 没有人可退,删掉条目。
-message CosmeticGiftPendingRefund
-{
-	uint64 gift_order_id = 1;    // 被退回的那一笔赠礼的礼单号;退回消息按它幂等
-	uint64 sender_player_id = 2; // 退给谁(原送礼方)
-	uint64 refund_diamond = 3;   // 退回的真实灵石 = 入账消息里的 paid_diamond
-	// 这一次签发的时刻 Unix 毫秒,重投原样带回。对方收件箱明确答复「这一次签发已过时间窗、且从没收过」时换成当时的时刻
-	// 重新签发(欠款还在);新值落盘之后才按新值投。
-	uint64 issued_at_ms = 4;
-	CosmeticGiftRefundReason reason = 5;
 }
 
 // Stress-test instrumentation for player-data persistence.

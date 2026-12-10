@@ -47,6 +47,10 @@ func RoleFencePending(ctx context.Context, tx *sql.Tx, state *rfpb.RoleFenceStat
 		{"guild_trial_lobby_slot", "SELECT s.player_id FROM guild_trial_lobby_slot s LEFT JOIN guild_trial_lobby l ON l.lobby_id=s.lobby_id WHERE s.player_id=? AND (s.lobby_id IS NULL OR (s.lobby_id<>0 AND (l.lobby_id IS NULL OR l.state IS NULL OR l.state<>4))) LIMIT 1 FOR UPDATE"},
 		// 帮战待入账行(r2-gw#5 / #6):转换后就是他的一条 GUILD_CREDIT 指令,与历练待入队物品同一口径。
 		{"guild_war_credit_owed", "SELECT op_id FROM guild_war_credit_owed WHERE player_id=? LIMIT 1 FOR UPDATE"},
+		// 帮徽买断待退款行(fair-monetization-v2-asset-seams.md §1.4):转换后就是他的一条 GUILD_CREDIT 退款指令。
+		// 必须排在 guild_asset_op 那一条之后:买断指令离开 PENDING 与插本行是同一次提交,先查指令再查本行,
+		// 冻结与终结怎么交错都至少撞上其中一条(在途的买断指令或刚记下的欠款),不会在两者之间漏过去。
+		{"guild_emblem_refund_owed", "SELECT purchase_op_id FROM guild_emblem_refund_owed WHERE player_id=? LIMIT 1 FOR UPDATE"},
 	} {
 		var found uint64
 		err := tx.QueryRowContext(ctx, pending.query, player).Scan(&found)

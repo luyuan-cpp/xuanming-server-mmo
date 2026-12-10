@@ -66,6 +66,14 @@ extern const ::google::protobuf::internal::ClassDataFull player_inbox_audit_clas
 #else
 extern const player_inbox_auditGlobalsTypeInternal player_inbox_audit_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
+class player_inbox_gift_refund_row;
+struct player_inbox_gift_refund_rowGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern player_inbox_gift_refund_rowGlobalsTypeInternal player_inbox_gift_refund_row_globals_;
+extern const ::google::protobuf::internal::ClassDataFull player_inbox_gift_refund_row_class_data_;
+#else
+extern const player_inbox_gift_refund_rowGlobalsTypeInternal player_inbox_gift_refund_row_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
 class player_inbox_item_row;
 struct player_inbox_item_rowGlobalsTypeInternal;
 #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -953,6 +961,320 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED player_inbox_item_row final : publi
 };
 // -------------------------------------------------------------------
 
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED player_inbox_gift_refund_row final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:player_inbox.player_inbox_gift_refund_row) */ {
+ public:
+  inline player_inbox_gift_refund_row() : player_inbox_gift_refund_row(nullptr) {}
+  ~player_inbox_gift_refund_row() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(player_inbox_gift_refund_row* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(player_inbox_gift_refund_row));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr player_inbox_gift_refund_row(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline player_inbox_gift_refund_row(const player_inbox_gift_refund_row& from) : player_inbox_gift_refund_row(nullptr, from) {}
+  inline player_inbox_gift_refund_row(player_inbox_gift_refund_row&& from) noexcept : player_inbox_gift_refund_row(nullptr, ::std::move(from)) {}
+  inline player_inbox_gift_refund_row& operator=(const player_inbox_gift_refund_row& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline player_inbox_gift_refund_row& operator=(player_inbox_gift_refund_row&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const player_inbox_gift_refund_row& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<player_inbox_gift_refund_row>(&player_inbox_gift_refund_row_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 2;
+  friend void swap(player_inbox_gift_refund_row& a, player_inbox_gift_refund_row& b) { a.Swap(&b); }
+  inline void Swap(player_inbox_gift_refund_row* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(player_inbox_gift_refund_row* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] player_inbox_gift_refund_row* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<player_inbox_gift_refund_row>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const player_inbox_gift_refund_row& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const player_inbox_gift_refund_row& from) { player_inbox_gift_refund_row::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(player_inbox_gift_refund_row* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "player_inbox.player_inbox_gift_refund_row"; }
+
+  explicit player_inbox_gift_refund_row(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  player_inbox_gift_refund_row(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const player_inbox_gift_refund_row& from);
+  player_inbox_gift_refund_row(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, player_inbox_gift_refund_row&& from) noexcept
+      : player_inbox_gift_refund_row(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kReasonFieldNumber = 6,
+    kSenderPlayerIdFieldNumber = 2,
+    kGiftIdFieldNumber = 3,
+    kRecipientPlayerIdFieldNumber = 4,
+    kRefundDiamondFieldNumber = 5,
+    kShardFieldNumber = 1,
+    kAttemptsFieldNumber = 9,
+    kIssuedAtMsFieldNumber = 7,
+    kNextAttemptMsFieldNumber = 8,
+    kCreatedMsFieldNumber = 10,
+  };
+  // string reason = 6;
+  void clear_reason() ;
+  [[nodiscard]] const ::std::string& reason() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_reason(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_reason();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_reason();
+  void set_allocated_reason(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_reason() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_reason(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_reason();
+
+  public:
+  // uint64 sender_player_id = 2;
+  void clear_sender_player_id() ;
+  [[nodiscard]] ::uint64_t sender_player_id() const;
+  void set_sender_player_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_sender_player_id() const;
+  void _internal_set_sender_player_id(::uint64_t value);
+
+  public:
+  // uint64 gift_id = 3;
+  void clear_gift_id() ;
+  [[nodiscard]] ::uint64_t gift_id() const;
+  void set_gift_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_gift_id() const;
+  void _internal_set_gift_id(::uint64_t value);
+
+  public:
+  // uint64 recipient_player_id = 4;
+  void clear_recipient_player_id() ;
+  [[nodiscard]] ::uint64_t recipient_player_id() const;
+  void set_recipient_player_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_recipient_player_id() const;
+  void _internal_set_recipient_player_id(::uint64_t value);
+
+  public:
+  // uint64 refund_diamond = 5;
+  void clear_refund_diamond() ;
+  [[nodiscard]] ::uint64_t refund_diamond() const;
+  void set_refund_diamond(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_refund_diamond() const;
+  void _internal_set_refund_diamond(::uint64_t value);
+
+  public:
+  // uint32 shard = 1;
+  void clear_shard() ;
+  [[nodiscard]] ::uint32_t shard() const;
+  void set_shard(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_shard() const;
+  void _internal_set_shard(::uint32_t value);
+
+  public:
+  // uint32 attempts = 9;
+  void clear_attempts() ;
+  [[nodiscard]] ::uint32_t attempts() const;
+  void set_attempts(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_attempts() const;
+  void _internal_set_attempts(::uint32_t value);
+
+  public:
+  // uint64 issued_at_ms = 7;
+  void clear_issued_at_ms() ;
+  [[nodiscard]] ::uint64_t issued_at_ms() const;
+  void set_issued_at_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_issued_at_ms() const;
+  void _internal_set_issued_at_ms(::uint64_t value);
+
+  public:
+  // uint64 next_attempt_ms = 8;
+  void clear_next_attempt_ms() ;
+  [[nodiscard]] ::uint64_t next_attempt_ms() const;
+  void set_next_attempt_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_next_attempt_ms() const;
+  void _internal_set_next_attempt_ms(::uint64_t value);
+
+  public:
+  // uint64 created_ms = 10;
+  void clear_created_ms() ;
+  [[nodiscard]] ::uint64_t created_ms() const;
+  void set_created_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_created_ms() const;
+  void _internal_set_created_ms(::uint64_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:player_inbox.player_inbox_gift_refund_row)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<4, 10,
+                          0, 64,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const player_inbox_gift_refund_row& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr reason_;
+    ::uint64_t sender_player_id_;
+    ::uint64_t gift_id_;
+    ::uint64_t recipient_player_id_;
+    ::uint64_t refund_diamond_;
+    ::uint32_t shard_;
+    ::uint32_t attempts_;
+    ::uint64_t issued_at_ms_;
+    ::uint64_t next_attempt_ms_;
+    ::uint64_t created_ms_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fplayer_5finbox_2fplayer_5finbox_5ftable_2eproto;
+};
+// -------------------------------------------------------------------
+
 class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED player_inbox_audit final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:player_inbox.player_inbox_audit) */ {
  public:
@@ -1009,7 +1331,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED player_inbox_audit final : public :
   [[nodiscard]] static const player_inbox_audit& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<player_inbox_audit>(&player_inbox_audit_globals_);
   }
-  static constexpr int kIndexInFileMessages = 2;
+  static constexpr int kIndexInFileMessages = 3;
   friend void swap(player_inbox_audit& a, player_inbox_audit& b) { a.Swap(&b); }
   inline void Swap(player_inbox_audit* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -2414,6 +2736,290 @@ inline ::uint64_t player_inbox_item_row::_internal_owner_revision() const {
 inline void player_inbox_item_row::_internal_set_owner_revision(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.owner_revision_ = value;
+}
+
+// -------------------------------------------------------------------
+
+// player_inbox_gift_refund_row
+
+// uint32 shard = 1;
+inline void player_inbox_gift_refund_row::clear_shard() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.shard_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+}
+inline ::uint32_t player_inbox_gift_refund_row::shard() const {
+  // @@protoc_insertion_point(field_get:player_inbox.player_inbox_gift_refund_row.shard)
+  return _internal_shard();
+}
+inline void player_inbox_gift_refund_row::set_shard(::uint32_t value) {
+  _internal_set_shard(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  // @@protoc_insertion_point(field_set:player_inbox.player_inbox_gift_refund_row.shard)
+}
+inline ::uint32_t player_inbox_gift_refund_row::_internal_shard() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.shard_;
+}
+inline void player_inbox_gift_refund_row::_internal_set_shard(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.shard_ = value;
+}
+
+// uint64 sender_player_id = 2;
+inline void player_inbox_gift_refund_row::clear_sender_player_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.sender_player_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::uint64_t player_inbox_gift_refund_row::sender_player_id() const {
+  // @@protoc_insertion_point(field_get:player_inbox.player_inbox_gift_refund_row.sender_player_id)
+  return _internal_sender_player_id();
+}
+inline void player_inbox_gift_refund_row::set_sender_player_id(::uint64_t value) {
+  _internal_set_sender_player_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_set:player_inbox.player_inbox_gift_refund_row.sender_player_id)
+}
+inline ::uint64_t player_inbox_gift_refund_row::_internal_sender_player_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.sender_player_id_;
+}
+inline void player_inbox_gift_refund_row::_internal_set_sender_player_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.sender_player_id_ = value;
+}
+
+// uint64 gift_id = 3;
+inline void player_inbox_gift_refund_row::clear_gift_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gift_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
+inline ::uint64_t player_inbox_gift_refund_row::gift_id() const {
+  // @@protoc_insertion_point(field_get:player_inbox.player_inbox_gift_refund_row.gift_id)
+  return _internal_gift_id();
+}
+inline void player_inbox_gift_refund_row::set_gift_id(::uint64_t value) {
+  _internal_set_gift_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  // @@protoc_insertion_point(field_set:player_inbox.player_inbox_gift_refund_row.gift_id)
+}
+inline ::uint64_t player_inbox_gift_refund_row::_internal_gift_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.gift_id_;
+}
+inline void player_inbox_gift_refund_row::_internal_set_gift_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.gift_id_ = value;
+}
+
+// uint64 recipient_player_id = 4;
+inline void player_inbox_gift_refund_row::clear_recipient_player_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.recipient_player_id_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+}
+inline ::uint64_t player_inbox_gift_refund_row::recipient_player_id() const {
+  // @@protoc_insertion_point(field_get:player_inbox.player_inbox_gift_refund_row.recipient_player_id)
+  return _internal_recipient_player_id();
+}
+inline void player_inbox_gift_refund_row::set_recipient_player_id(::uint64_t value) {
+  _internal_set_recipient_player_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  // @@protoc_insertion_point(field_set:player_inbox.player_inbox_gift_refund_row.recipient_player_id)
+}
+inline ::uint64_t player_inbox_gift_refund_row::_internal_recipient_player_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.recipient_player_id_;
+}
+inline void player_inbox_gift_refund_row::_internal_set_recipient_player_id(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.recipient_player_id_ = value;
+}
+
+// uint64 refund_diamond = 5;
+inline void player_inbox_gift_refund_row::clear_refund_diamond() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.refund_diamond_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline ::uint64_t player_inbox_gift_refund_row::refund_diamond() const {
+  // @@protoc_insertion_point(field_get:player_inbox.player_inbox_gift_refund_row.refund_diamond)
+  return _internal_refund_diamond();
+}
+inline void player_inbox_gift_refund_row::set_refund_diamond(::uint64_t value) {
+  _internal_set_refund_diamond(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  // @@protoc_insertion_point(field_set:player_inbox.player_inbox_gift_refund_row.refund_diamond)
+}
+inline ::uint64_t player_inbox_gift_refund_row::_internal_refund_diamond() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.refund_diamond_;
+}
+inline void player_inbox_gift_refund_row::_internal_set_refund_diamond(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.refund_diamond_ = value;
+}
+
+// string reason = 6;
+inline void player_inbox_gift_refund_row::clear_reason() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.reason_.ClearToEmpty();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline const ::std::string& player_inbox_gift_refund_row::reason() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:player_inbox.player_inbox_gift_refund_row.reason)
+  return _internal_reason();
+}
+template <typename Arg_, typename... Args_>
+PROTOBUF_ALWAYS_INLINE void player_inbox_gift_refund_row::set_reason(Arg_&& arg, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  _impl_.reason_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:player_inbox.player_inbox_gift_refund_row.reason)
+}
+inline ::std::string* PROTOBUF_NONNULL player_inbox_gift_refund_row::mutable_reason()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::std::string* _s = _internal_mutable_reason();
+  // @@protoc_insertion_point(field_mutable:player_inbox.player_inbox_gift_refund_row.reason)
+  return _s;
+}
+inline const ::std::string& player_inbox_gift_refund_row::_internal_reason() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.reason_.Get();
+}
+inline void player_inbox_gift_refund_row::_internal_set_reason(const ::std::string& value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.reason_.Set(value, GetArena());
+}
+inline ::std::string* PROTOBUF_NONNULL player_inbox_gift_refund_row::_internal_mutable_reason() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.reason_.Mutable( GetArena());
+}
+inline ::std::string* PROTOBUF_NULLABLE player_inbox_gift_refund_row::release_reason() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:player_inbox.player_inbox_gift_refund_row.reason)
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
+    return nullptr;
+  }
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  auto* released = _impl_.reason_.Release();
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
+    _impl_.reason_.Set("", GetArena());
+  }
+  return released;
+}
+inline void player_inbox_gift_refund_row::set_allocated_reason(::std::string* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+  _impl_.reason_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.reason_.IsDefault()) {
+    _impl_.reason_.Set("", GetArena());
+  }
+  // @@protoc_insertion_point(field_set_allocated:player_inbox.player_inbox_gift_refund_row.reason)
+}
+
+// uint64 issued_at_ms = 7;
+inline void player_inbox_gift_refund_row::clear_issued_at_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.issued_at_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+}
+inline ::uint64_t player_inbox_gift_refund_row::issued_at_ms() const {
+  // @@protoc_insertion_point(field_get:player_inbox.player_inbox_gift_refund_row.issued_at_ms)
+  return _internal_issued_at_ms();
+}
+inline void player_inbox_gift_refund_row::set_issued_at_ms(::uint64_t value) {
+  _internal_set_issued_at_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  // @@protoc_insertion_point(field_set:player_inbox.player_inbox_gift_refund_row.issued_at_ms)
+}
+inline ::uint64_t player_inbox_gift_refund_row::_internal_issued_at_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.issued_at_ms_;
+}
+inline void player_inbox_gift_refund_row::_internal_set_issued_at_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.issued_at_ms_ = value;
+}
+
+// uint64 next_attempt_ms = 8;
+inline void player_inbox_gift_refund_row::clear_next_attempt_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.next_attempt_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+}
+inline ::uint64_t player_inbox_gift_refund_row::next_attempt_ms() const {
+  // @@protoc_insertion_point(field_get:player_inbox.player_inbox_gift_refund_row.next_attempt_ms)
+  return _internal_next_attempt_ms();
+}
+inline void player_inbox_gift_refund_row::set_next_attempt_ms(::uint64_t value) {
+  _internal_set_next_attempt_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  // @@protoc_insertion_point(field_set:player_inbox.player_inbox_gift_refund_row.next_attempt_ms)
+}
+inline ::uint64_t player_inbox_gift_refund_row::_internal_next_attempt_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.next_attempt_ms_;
+}
+inline void player_inbox_gift_refund_row::_internal_set_next_attempt_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.next_attempt_ms_ = value;
+}
+
+// uint32 attempts = 9;
+inline void player_inbox_gift_refund_row::clear_attempts() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.attempts_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+}
+inline ::uint32_t player_inbox_gift_refund_row::attempts() const {
+  // @@protoc_insertion_point(field_get:player_inbox.player_inbox_gift_refund_row.attempts)
+  return _internal_attempts();
+}
+inline void player_inbox_gift_refund_row::set_attempts(::uint32_t value) {
+  _internal_set_attempts(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  // @@protoc_insertion_point(field_set:player_inbox.player_inbox_gift_refund_row.attempts)
+}
+inline ::uint32_t player_inbox_gift_refund_row::_internal_attempts() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.attempts_;
+}
+inline void player_inbox_gift_refund_row::_internal_set_attempts(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.attempts_ = value;
+}
+
+// uint64 created_ms = 10;
+inline void player_inbox_gift_refund_row::clear_created_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.created_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+}
+inline ::uint64_t player_inbox_gift_refund_row::created_ms() const {
+  // @@protoc_insertion_point(field_get:player_inbox.player_inbox_gift_refund_row.created_ms)
+  return _internal_created_ms();
+}
+inline void player_inbox_gift_refund_row::set_created_ms(::uint64_t value) {
+  _internal_set_created_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  // @@protoc_insertion_point(field_set:player_inbox.player_inbox_gift_refund_row.created_ms)
+}
+inline ::uint64_t player_inbox_gift_refund_row::_internal_created_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.created_ms_;
+}
+inline void player_inbox_gift_refund_row::_internal_set_created_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.created_ms_ = value;
 }
 
 // -------------------------------------------------------------------

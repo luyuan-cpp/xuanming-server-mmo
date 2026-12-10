@@ -35,7 +35,7 @@ const (
 	Delivered     = uint32(5)
 	CancelPending = uint32(6)
 	Cancelled     = uint32(7)
-	RefundPending = uint32(8) // 不再发放、等原款退回:官方订单的 official_refund;人民币寄售的退款阶段也记这个值
+	RefundPending = uint32(8) // 人民币寄售的退款阶段 rmb_refund:靠到期推进,等商城退款后的退回意图;官方订单的 official_refund 记 Cancelled 终局
 	Manual        = uint32(10)
 	Settled       = uint32(11)
 	BidKind       = uint32(100)
@@ -43,7 +43,7 @@ const (
 
 type Rejection uint32
 
-func (e Rejection) Error() string { return "交易请求被拒绝" }
+func (e Rejection) Error() string { return "trade request rejected" }
 
 var (
 	ErrInvalid     = Rejection(table.CommonError_kInvalidParameter)
@@ -174,34 +174,34 @@ func Bundle(v *tradepb.TradeAssetSelection) *assetpb.AssetBundle {
 // 返回或换主时仅补入scene提取的完整实例，不以config重新铸造装备/宝宝。
 func Transfer(b *assetpb.AssetBundle, s *assetpb.AssetSnapshot) (*assetpb.AssetBundle, error) {
 	if b == nil || len(b.ItemInstances) > 0 || b.PetInstance != nil {
-		return nil, errors.New("托管请求包含非扣出字段")
+		return nil, errors.New("escrow request contains non-debit fields")
 	}
 	out := proto.Clone(b).(*assetpb.AssetBundle)
 	if (len(b.ItemUuids) > 0 || b.PetId > 0) && s == nil {
-		return nil, errors.New("托管完整快照缺失")
+		return nil, errors.New("escrow full snapshot is missing")
 	}
 	if s != nil {
 		out.ItemInstances = append(out.ItemInstances, s.Items...)
 		out.PetInstance = s.Pet
 	}
 	if len(out.ItemUuids) != len(out.ItemInstances) || (out.PetId != 0) != (out.PetInstance != nil) {
-		return nil, errors.New("托管快照与合同不符")
+		return nil, errors.New("escrow snapshot does not match the contract")
 	}
 	wanted := make(map[uint64]bool, len(b.ItemUuids))
 	for _, id := range b.ItemUuids {
 		if id == 0 || wanted[id] {
-			return nil, errors.New("托管实例选择损坏")
+			return nil, errors.New("escrow instance selection is corrupt")
 		}
 		wanted[id] = true
 	}
 	for _, item := range out.ItemInstances {
 		if item == nil || !wanted[item.ItemUuid] {
-			return nil, errors.New("托管物品身份与合同不符")
+			return nil, errors.New("escrow item identity does not match the contract")
 		}
 		delete(wanted, item.ItemUuid)
 	}
 	if len(wanted) > 0 || out.PetInstance != nil && out.PetInstance.PetId != b.PetId {
-		return nil, errors.New("托管实例身份与合同不符")
+		return nil, errors.New("escrow instance identity does not match the contract")
 	}
 	// 扣出用GUID选择，入账只用可信完整原件；两种资产命令不能混带字段。
 	out.ItemUuids = nil
@@ -228,7 +228,7 @@ func digest(ctx context.Context, v proto.Message) []byte {
 // priorRequest 只接受同一玩家、同一请求号与完整原载荷的重放；已有合同不再依赖当前拍品等易变状态。
 func (e *Engine) priorRequest(ctx context.Context, player uint64, id string, input proto.Message) (*tradepb.TradeCommerceRecord, error) {
 	if e == nil || e.Repo == nil || e.Repo.Ops == nil {
-		return nil, errors.New("交易资产通道未配置")
+		return nil, errors.New("trade asset channel is not configured")
 	}
 	if player == 0 || len(id) < 8 || len(id) > 80 {
 		return nil, ErrInvalid
@@ -698,7 +698,7 @@ func finalCredits(w *tradepb.TradeCommerceWorkflow) (bool, bool) {
 // 全部成交时回空包;已成交量超过总量是持久数据自相矛盾,回错误,不能用回绕的无符号减法算出一笔巨款。
 func marketRemainder(r *tradepb.TradeCommerceRecord) (*assetpb.AssetBundle, error) {
 	if r.FilledQuantity > r.Quantity {
-		return nil, fmt.Errorf("市场单已成交量 %d 超过总量 %d", r.FilledQuantity, r.Quantity)
+		return nil, fmt.Errorf("market order filled quantity %d exceeds total quantity %d", r.FilledQuantity, r.Quantity)
 	}
 	remaining := r.Quantity - r.FilledQuantity
 	switch {
@@ -706,7 +706,7 @@ func marketRemainder(r *tradepb.TradeCommerceRecord) (*assetpb.AssetBundle, erro
 		return &assetpb.AssetBundle{}, nil
 	case r.Side == 1:
 		if r.UnitPrice > math.MaxInt64/uint64(remaining) {
-			return nil, fmt.Errorf("市场单剩余货币溢出: 单价 %d × 剩余 %d", r.UnitPrice, remaining)
+			return nil, fmt.Errorf("market order remaining currency overflows: unit price %d * remaining %d", r.UnitPrice, remaining)
 		}
 		return &assetpb.AssetBundle{Currencies: []*assetpb.CurrencyAmount{{CurrencyType: r.CurrencyType, Amount: uint64(remaining) * r.UnitPrice}}}, nil
 	default:
@@ -819,7 +819,7 @@ func (e *Engine) plan(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWo
 	if w.Stage == "bid_refund" {
 		b := leg(w, "bid_debit")
 		if !applied(b) {
-			return errors.New("竞价退款缺已提交扣款")
+			return errors.New("bid refund is missing the committed bid debit")
 		}
 		if err := transferLeg(w, "bid_return", r.SellerPlayerId, b); err != nil {
 			return err
@@ -933,7 +933,7 @@ func (e *Engine) plan(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWo
 		ready, ok := finalCredits(w)
 		if ready && !ok {
 			// 有发放腿没到账:转人工(补发或退回见 manual.go)。stage 不是 done,所以 op 行不标业务消费,证据留着。
-			markManual(r, w, manualReasonFinalCredit, "最终发放腿没有全部到账", now)
+			markManual(r, w, manualReasonFinalCredit, "final credit legs did not all arrive", now)
 		} else if ready {
 			w.Stage = "done"
 			if r.Status == CancelPending {
@@ -949,9 +949,9 @@ func (e *Engine) plan(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWo
 // opsConsumedStage 报告合同存成这个阶段时,名下的资产指令行是否算业务已消费(从此可以进清理,MarkCommerceOpsConsumedTx)。
 // 都是引擎不会再为它发新腿、每条腿的结局也都已记进 workflow 的阶段。
 //
-// official_refund 也在其中:它是停靠态,Engine.step 不推进它(parkOfficialRefund),进停靠的那一次存盘不标,此后就没有人再标,
-// 被拒的发放指令行永远留在表里。付款修订把合同拉回推进时发的是新腿、新指令行,结局读的是 workflow 里记下的,不依赖旧行;
-// 已结案的 done / official_reversed / official_written_off 同样会被付款修订拉回,也是这样处理的。
+// 官方合同的几个终局(done / official_reversed / official_refund / official_written_off)都会被付款修订拉回推进,
+// 那时发的是新腿、新指令行,结局读的是 workflow 里记下的,不依赖旧行,所以结案这一次就可以标。
+// 终局存盘之后引擎不再碰它,不在这一次标就再没有人标,被拒的发放指令行会永远留在表里。
 func opsConsumedStage(stage string) bool {
 	switch stage {
 	case "done", stageOfficialReversed, stageOfficialRefund, stageOfficialWrittenOff, "rmb_delivered", "rmb_returned":
@@ -1018,7 +1018,7 @@ func (e *Engine) advance(ctx context.Context, old *tradepb.TradeCommerceRecord) 
 			out, err := e.Repo.LegResult(ctx, tx, l.OpId)
 			if errors.Is(err, sql.ErrNoRows) {
 				// 腿已发出却查不到 outbox 行:结局证据丢了,不能凭空判定。清理只删已业务消费(合同结案)的行,走到这里是数据事故。
-				return corrupt(fmt.Errorf("腿 %s op_id=%d 的资产待办行不存在", l.Role, l.OpId))
+				return corrupt(fmt.Errorf("leg %s op_id=%d: asset op row does not exist", l.Role, l.OpId))
 			}
 			if err != nil {
 				return err
@@ -1027,7 +1027,7 @@ func (e *Engine) advance(ctx context.Context, old *tradepb.TradeCommerceRecord) 
 				continue
 			}
 			if !out.Final() {
-				return corrupt(fmt.Errorf("腿 %s op_id=%d 的资产待办状态非法 (%d)", l.Role, l.OpId, int32(out.Status)))
+				return corrupt(fmt.Errorf("leg %s op_id=%d: asset op status is invalid (%d)", l.Role, l.OpId, int32(out.Status)))
 			}
 			// 终局不分来源一律推进(2026-10-20,第一轮审计 §2.5 go-asset-services#1,见 data.LegOutcome.Final):
 			// 自动放弃(6)与人工判定的 REJECTED / ABORTED 都是"没扣到",由 plan 走与 scene 拒绝同一条补偿路径
@@ -1037,7 +1037,7 @@ func (e *Engine) advance(ctx context.Context, old *tradepb.TradeCommerceRecord) 
 				if err := e.Repo.Ops.ExpireCommerceEscrowDebitsTx(ctx, tx, r.CommerceId, e.now()); err != nil {
 					return err
 				}
-				markManual(r, w, manualReasonAppliedPartial, fmt.Sprintf("腿 %s op_id=%d 部分发放", l.Role, l.OpId), e.now())
+				markManual(r, w, manualReasonAppliedPartial, fmt.Sprintf("leg %s op_id=%d was partially applied", l.Role, l.OpId), e.now())
 				parentsToWake = filledParentsToWake(lockedRecord, r)
 				return e.Repo.Save(ctx, tx, r, w, e.now())
 			}
@@ -1051,7 +1051,7 @@ func (e *Engine) advance(ctx context.Context, old *tradepb.TradeCommerceRecord) 
 			// 一并截止(quarantineLockedTx),已经扣到的留证据、没扣到的不再扣(2026-10-22 起;此前只改合同行,在途扣款照常落地)。
 			if l.Stream == 3 && applied(l) {
 				if _, err := Transfer(l.Bundle, l.Snapshot); err != nil {
-					return corrupt(fmt.Errorf("腿 %s op_id=%d 已扣出但托管原件不可转交(%s 终局): %w", l.Role, l.OpId, out.Source(), err))
+					return corrupt(fmt.Errorf("leg %s op_id=%d was debited but its escrowed original cannot be transferred (%s final outcome): %w", l.Role, l.OpId, out.Source(), err))
 				}
 			}
 			logOffbandLegOutcome(r.CommerceId, l, out)
@@ -1085,7 +1085,7 @@ func (e *Engine) advance(ctx context.Context, old *tradepb.TradeCommerceRecord) 
 		})
 		for i, l := range pending {
 			if i >= len(ids) {
-				return corrupt(errors.New("交易单步腿数超过8"))
+				return corrupt(errors.New("trade step has more than 8 legs"))
 			}
 			a, err := e.Repo.Ops.AllocateSeqsTx(ctx, tx, e.now(), data.SeqKey{PlayerID: l.PlayerId, Stream: assetpb.AssetOpStream(l.Stream)})
 			if err != nil {

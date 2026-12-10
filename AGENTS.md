@@ -7,7 +7,7 @@
 
 **AI 没有可靠的跨会话记忆。** 每次新会话动手前必须按序读完：
 
-0. **新电脑 / 新 AI Agent 环境必先安装必装 Skills**（`mattpocock/skills`、`DietrichGebert/ponytail` 及精选 ≥2 万 Star 代码工程 Skills），清单与安装命令见 → [docs/rules/required-skills.md](docs/rules/required-skills.md)
+0. **新电脑 / 新 AI Agent 环境必先安装必装 Skills**（基础工程 8 仓 80 项 + 游戏开发全量 38 仓 / 96 项核心直装与 `gamedev-skills-hub`，Codex / Claude Code / Antigravity / Copilot 通用），清单与一键脚本见 → [docs/rules/required-skills.md](docs/rules/required-skills.md)
 1. `AGENTS.md`（已通过 `CLAUDE.md` 或 `.github/copilot-instructions.md` 自动导入的无需重复读取）以及任务涉及的 `docs/rules/*.md` 分章细则
 2. `docs/PROGRESS.md` —— 当前进度（最新条目在文末；按任务关键词 grep 标题再读对应条目，不要从头整份读）
 3. `docs/planning/<相关玩法>.md`（玩法策划）与 `docs/design/<相关服务>.md`（技术架构）—— 任务相关设计（2026-11-25 目录分拆旧→新路径映射见 [docs/planning/MIGRATION-MAP.md](docs/planning/MIGRATION-MAP.md)）
@@ -22,7 +22,8 @@
 
 | 章节 | 主题 | 完整规范文档 |
 |---|---|---|
-| 门禁 / §10 | **必装 AI Agent Skills 清单**（新电脑 / 新 Agent 必先安装） | [docs/rules/required-skills.md](docs/rules/required-skills.md) |
+| 门禁 / §10 | **必装 AI Agent Skills 清单**（基础工程 8 仓 80 项 + 游戏开发全量 38 仓，三端通用） | [docs/rules/required-skills.md](docs/rules/required-skills.md) |
+| 门禁 / 成品 | **成品标杆四大品质门禁**（UI/场景/角色手感/Python 万局数值仿真，核心代码已实现冲刺 90 分成品） | [docs/rules/game-production-quality-gates.md](docs/rules/game-production-quality-gates.md) |
 | §3 / §4 | 生成物边界、proto 同步、字段类型、tip 与配置表 schema | [docs/rules/proto-and-tables.md](docs/rules/proto-and-tables.md) |
 | §6 | 压测纪律、基线清场与复盘脚本流程 | [docs/rules/stress-testing.md](docs/rules/stress-testing.md) |
 | §7 | 系统不变量（永久 ID / SnowFlake、Kafka 防僵尸、tip 单轴、ECS、逻辑库自治） | [docs/rules/invariants.md](docs/rules/invariants.md) |
@@ -49,6 +50,7 @@
 
 - 所有 AI 协作产出**用中文**。注释、commit message、文档全中文。
 - 服务和脚本的日志文案（含标准输出和标准错误中的诊断信息）必须使用**英文**。
+- Go 的错误值文案同样用**英文**（负责人 2026-12-07 定）：`errors.New`、`fmt.Errorf`、`status.Error(f)` 等构造的错误会被拼进日志和跨服务的 gRPC 状态。面向玩家的文字只走 tip 码与本地化表，不靠错误文案。守卫与例外登记见 `tools/scripts/check_log_text_english.py`。
 
 ## 3. 生成代码与可编辑边界
 
@@ -80,7 +82,7 @@
 ## 6. 压测纪律（最重要）
 
 - **复盘只读 `stress_summarize.ps1` 输出**，不手 grep raw prom dump；**没有对比表不许声称“性能提升”**。
-- 跑测前必须固化 `prev-summary.txt`、清空日志/Redis/Kafka/MySQL/etcd，压测期间禁止上传日志。
+- 跑测前必须固化 `prev-summary.txt`、清空日志/Redis/Kafka/MySQL/etcd（etcd 保留发号器的 `/id_issuer/`、`/id_registry/` 两组键，理由见分章），压测期间禁止上传日志。
 - 完整压测前后强制流程与脚本命令见 → [docs/rules/stress-testing.md](docs/rules/stress-testing.md)。
 
 ## 7. 不变量（数据一致性 / 安全）

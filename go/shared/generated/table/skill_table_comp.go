@@ -237,6 +237,10 @@ type SkillBan_pool_categoryComp struct {
     Value uint32
 }
 
+type SkillClone_pool_maskComp struct {
+    Value uint32
+}
+
 type SkillSkill_typeComp struct {
     Values []uint32
 }
@@ -480,6 +484,10 @@ func MakeSkillExclusive_groupComp(row *pb.SkillTable) SkillExclusive_groupComp {
 
 func MakeSkillBan_pool_categoryComp(row *pb.SkillTable) SkillBan_pool_categoryComp {
     return SkillBan_pool_categoryComp{Value: row.BanPoolCategory}
+}
+
+func MakeSkillClone_pool_maskComp(row *pb.SkillTable) SkillClone_pool_maskComp {
+    return SkillClone_pool_maskComp{Value: row.ClonePoolMask}
 }
 
 func MakeSkillSkill_typeComp(row *pb.SkillTable) SkillSkill_typeComp {

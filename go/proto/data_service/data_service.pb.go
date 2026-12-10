@@ -3144,8 +3144,12 @@ type CloseRoleAdmissionsRequest struct {
 	RequiredOwnerEpoch uint64                 `protobuf:"varint,5,opt,name=required_owner_epoch,json=requiredOwnerEpoch,proto3" json:"required_owner_epoch,omitempty"`
 	RequiredSaveSeq    uint64                 `protobuf:"varint,6,opt,name=required_save_seq,json=requiredSaveSeq,proto3" json:"required_save_seq,omitempty"`
 	Auth               *base.ServiceCallAuth  `protobuf:"bytes,7,opt,name=auth,proto3" json:"auth,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// 要关的这一代的原件(scene 本地最后一次登记),与上面的 player/instance/revision/through 逐字段一致。
+	// SQL 里没有这一代(登记结局未知、其实没落地)时据它写一行关到这一代的登记:迟到落地的同代登记被 closed_through 挡住,
+	// scene 不用一直重发(account-role-authority.md「scene 入场登记本地原件的回收与关闭栅栏」)。不带只能关 SQL 已有的世代。
+	Identity      *base.RoleAdmissionIdentity `protobuf:"bytes,8,opt,name=identity,proto3" json:"identity,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CloseRoleAdmissionsRequest) Reset() {
@@ -3223,6 +3227,13 @@ func (x *CloseRoleAdmissionsRequest) GetRequiredSaveSeq() uint64 {
 func (x *CloseRoleAdmissionsRequest) GetAuth() *base.ServiceCallAuth {
 	if x != nil {
 		return x.Auth
+	}
+	return nil
+}
+
+func (x *CloseRoleAdmissionsRequest) GetIdentity() *base.RoleAdmissionIdentity {
+	if x != nil {
+		return x.Identity
 	}
 	return nil
 }
@@ -6610,18 +6621,16 @@ func (x *GetPlayerChannelIdentityResponse) GetShareCardSkinId() uint32 {
 	return 0
 }
 
-// ── 角色永久外观同步(docs/design/character-appearance-switch.md)──
+// ── 角色永久外观同步(docs/design/character-appearance-switch.md、role-appearance-directory-projection.md)──
+// 请求只是「这名角色的外观可能变了,请对一下」的触发:data_service 写进目录的是它自己从存档读到的已提交外观,
+// appearance_id 只用于入参校验和日志。
 type UpdateRoleAppearanceRequest struct {
-	state        protoimpl.MessageState `protogen:"open.v1"`
-	PlayerId     uint64                 `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
-	AppearanceId string                 `protobuf:"bytes,2,opt,name=appearance_id,json=appearanceId,proto3" json:"appearance_id,omitempty"`
-	Auth         *base.ServiceCallAuth  `protobuf:"bytes,3,opt,name=auth,proto3" json:"auth,omitempty"`
-	// sync_showcase_skins = true 时同步更新聊天气泡与分享卡底纹（appearance_id 可空）。
-	ChatBubbleSkinId  uint32 `protobuf:"varint,4,opt,name=chat_bubble_skin_id,json=chatBubbleSkinId,proto3" json:"chat_bubble_skin_id,omitempty"`
-	ShareCardSkinId   uint32 `protobuf:"varint,5,opt,name=share_card_skin_id,json=shareCardSkinId,proto3" json:"share_card_skin_id,omitempty"`
-	SyncShowcaseSkins bool   `protobuf:"varint,6,opt,name=sync_showcase_skins,json=syncShowcaseSkins,proto3" json:"sync_showcase_skins,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PlayerId      uint64                 `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
+	AppearanceId  string                 `protobuf:"bytes,2,opt,name=appearance_id,json=appearanceId,proto3" json:"appearance_id,omitempty"`
+	Auth          *base.ServiceCallAuth  `protobuf:"bytes,3,opt,name=auth,proto3" json:"auth,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UpdateRoleAppearanceRequest) Reset() {
@@ -6673,27 +6682,6 @@ func (x *UpdateRoleAppearanceRequest) GetAuth() *base.ServiceCallAuth {
 		return x.Auth
 	}
 	return nil
-}
-
-func (x *UpdateRoleAppearanceRequest) GetChatBubbleSkinId() uint32 {
-	if x != nil {
-		return x.ChatBubbleSkinId
-	}
-	return 0
-}
-
-func (x *UpdateRoleAppearanceRequest) GetShareCardSkinId() uint32 {
-	if x != nil {
-		return x.ShareCardSkinId
-	}
-	return 0
-}
-
-func (x *UpdateRoleAppearanceRequest) GetSyncShowcaseSkins() bool {
-	if x != nil {
-		return x.SyncShowcaseSkins
-	}
-	return false
 }
 
 type UpdateRoleAppearanceResponse struct {
@@ -7057,7 +7045,7 @@ const file_proto_data_service_data_service_proto_rawDesc = "" +
 	"\x04auth\x18\x02 \x01(\v2\x1c.common.base.ServiceCallAuthR\x04auth\"\x86\x01\n" +
 	"\x1dRegisterRoleAdmissionResponse\x12>\n" +
 	"\bidentity\x18\x01 \x01(\v2\".common.base.RoleAdmissionIdentityR\bidentity\x12%\n" +
-	"\x0eclosed_through\x18\x02 \x01(\x04R\rclosedThrough\"\xcb\x02\n" +
+	"\x0eclosed_through\x18\x02 \x01(\x04R\rclosedThrough\"\x8b\x03\n" +
 	"\x1aCloseRoleAdmissionsRequest\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12*\n" +
 	"\x11scene_instance_id\x18\x02 \x01(\tR\x0fsceneInstanceId\x12%\n" +
@@ -7065,7 +7053,8 @@ const file_proto_data_service_data_service_proto_rawDesc = "" +
 	"\x12through_generation\x18\x04 \x01(\x04R\x11throughGeneration\x120\n" +
 	"\x14required_owner_epoch\x18\x05 \x01(\x04R\x12requiredOwnerEpoch\x12*\n" +
 	"\x11required_save_seq\x18\x06 \x01(\x04R\x0frequiredSaveSeq\x120\n" +
-	"\x04auth\x18\a \x01(\v2\x1c.common.base.ServiceCallAuthR\x04auth\"D\n" +
+	"\x04auth\x18\a \x01(\v2\x1c.common.base.ServiceCallAuthR\x04auth\x12>\n" +
+	"\bidentity\x18\b \x01(\v2\".common.base.RoleAdmissionIdentityR\bidentity\"D\n" +
 	"\x1bCloseRoleAdmissionsResponse\x12%\n" +
 	"\x0eclosed_through\x18\x01 \x01(\x04R\rclosedThrough\"\xda\x01\n" +
 	"\x18AckRoleTradeDrainRequest\x12.\n" +
@@ -7363,14 +7352,11 @@ const file_proto_data_service_data_service_proto_rawDesc = "" +
 	"\fplayer_level\x18\x06 \x01(\rR\vplayerLevel\x12\x14\n" +
 	"\x05retry\x18\a \x01(\bR\x05retry\x12-\n" +
 	"\x13chat_bubble_skin_id\x18\b \x01(\rR\x10chatBubbleSkinId\x12+\n" +
-	"\x12share_card_skin_id\x18\t \x01(\rR\x0fshareCardSkinId\"\x9d\x02\n" +
+	"\x12share_card_skin_id\x18\t \x01(\rR\x0fshareCardSkinId\"\xe1\x01\n" +
 	"\x1bUpdateRoleAppearanceRequest\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12#\n" +
 	"\rappearance_id\x18\x02 \x01(\tR\fappearanceId\x120\n" +
-	"\x04auth\x18\x03 \x01(\v2\x1c.common.base.ServiceCallAuthR\x04auth\x12-\n" +
-	"\x13chat_bubble_skin_id\x18\x04 \x01(\rR\x10chatBubbleSkinId\x12+\n" +
-	"\x12share_card_skin_id\x18\x05 \x01(\rR\x0fshareCardSkinId\x12.\n" +
-	"\x13sync_showcase_skins\x18\x06 \x01(\bR\x11syncShowcaseSkins\"8\n" +
+	"\x04auth\x18\x03 \x01(\v2\x1c.common.base.ServiceCallAuthR\x04authJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aR\x13chat_bubble_skin_idR\x12share_card_skin_idR\x13sync_showcase_skins\"8\n" +
 	"\x1cUpdateRoleAppearanceResponse\x12\x18\n" +
 	"\aupdated\x18\x01 \x01(\bR\aupdated\"\x9f\x01\n" +
 	" SyncAccountStage1TradableRequest\x12\x1b\n" +
@@ -7675,143 +7661,144 @@ var file_proto_data_service_data_service_proto_depIdxs = []int32{
 	110, // 43: data_service.RegisterRoleAdmissionRequest.auth:type_name -> common.base.ServiceCallAuth
 	114, // 44: data_service.RegisterRoleAdmissionResponse.identity:type_name -> common.base.RoleAdmissionIdentity
 	110, // 45: data_service.CloseRoleAdmissionsRequest.auth:type_name -> common.base.ServiceCallAuth
-	112, // 46: data_service.AckRoleTradeDrainRequest.seal:type_name -> common.base.RoleTradeSeal
-	110, // 47: data_service.AckRoleTradeDrainRequest.auth:type_name -> common.base.ServiceCallAuth
-	105, // 48: data_service.BatchGetPlayerHomeZoneResponse.player_zone_map:type_name -> data_service.BatchGetPlayerHomeZoneResponse.PlayerZoneMapEntry
-	106, // 49: data_service.GetMergedZonesResponse.merged_into:type_name -> data_service.GetMergedZonesResponse.MergedIntoEntry
-	110, // 50: data_service.GetPlayerRouteRequest.auth:type_name -> common.base.ServiceCallAuth
-	4,   // 51: data_service.SnapshotInfo.type:type_name -> data_service.SnapshotType
-	65,  // 52: data_service.ListPlayerSnapshotsResponse.snapshots:type_name -> data_service.SnapshotInfo
-	5,   // 53: data_service.BatchRecallItemsRequest.recall_kind:type_name -> data_service.RecallKind
-	115, // 54: data_service.BatchRecallItemsRequest.approval:type_name -> common.base.AdminApproval
-	68,  // 55: data_service.BatchRecallItemsResponse.results:type_name -> data_service.RecallResult
-	70,  // 56: data_service.BatchRecallItemsResponse.needs_review:type_name -> data_service.RecallReviewRow
-	6,   // 57: data_service.RecallReviewRow.reason:type_name -> data_service.RecallReviewReason
-	115, // 58: data_service.CancelRecallBatchRequest.approval:type_name -> common.base.AdminApproval
-	115, // 59: data_service.ResolveRecallOpRequest.approval:type_name -> common.base.AdminApproval
-	5,   // 60: data_service.RegisterRecallReviewHandledRequest.recall_kind:type_name -> data_service.RecallKind
-	6,   // 61: data_service.RegisterRecallReviewHandledRequest.review_reason:type_name -> data_service.RecallReviewReason
-	115, // 62: data_service.RegisterRecallReviewHandledRequest.approval:type_name -> common.base.AdminApproval
-	6,   // 63: data_service.RegisterRecallReviewHandledResponse.review_reason:type_name -> data_service.RecallReviewReason
-	78,  // 64: data_service.QueryTransactionLogResponse.rows:type_name -> data_service.TransactionLogRow
-	110, // 65: data_service.ReleasePlayerNameRequest.auth:type_name -> common.base.ServiceCallAuth
-	110, // 66: data_service.RenameRoleRequest.auth:type_name -> common.base.ServiceCallAuth
-	7,   // 67: data_service.RenameRoleResponse.result:type_name -> data_service.RenameRoleResult
-	107, // 68: data_service.BatchGetPlayerNameResponse.names:type_name -> data_service.BatchGetPlayerNameResponse.NamesEntry
-	108, // 69: data_service.BatchGetPlayerDisplayResponse.players:type_name -> data_service.BatchGetPlayerDisplayResponse.PlayersEntry
-	116, // 70: data_service.GetPlayerAssetOpLedgerResponse.ledger:type_name -> PlayerAssetOpLedgerComp
-	117, // 71: data_service.GetPlayerInboxLedgerResponse.ledger:type_name -> PlayerInboxLedgerComp
-	118, // 72: data_service.GetPlayerItemGainBlockResponse.block:type_name -> PlayerItemGainBlockComp
-	110, // 73: data_service.UpsertAccountChannelIdentityRequest.auth:type_name -> common.base.ServiceCallAuth
-	110, // 74: data_service.GetPlayerChannelIdentityRequest.auth:type_name -> common.base.ServiceCallAuth
-	110, // 75: data_service.UpdateRoleAppearanceRequest.auth:type_name -> common.base.ServiceCallAuth
-	110, // 76: data_service.SyncAccountStage1TradableRequest.auth:type_name -> common.base.ServiceCallAuth
-	90,  // 77: data_service.BatchGetPlayerDisplayResponse.PlayersEntry.value:type_name -> data_service.PlayerDisplay
-	26,  // 78: data_service.DataService.ReadAccountDirectory:input_type -> data_service.ReadAccountDirectoryRequest
-	27,  // 79: data_service.DataService.CreateAccountRole:input_type -> data_service.CreateAccountRoleRequest
-	28,  // 80: data_service.DataService.LookupAccountRole:input_type -> data_service.LookupAccountRoleRequest
-	33,  // 81: data_service.DataService.RepairAccountRole:input_type -> data_service.RepairAccountRoleRequest
-	34,  // 82: data_service.DataService.RemoveAccountRoles:input_type -> data_service.RemoveAccountRolesRequest
-	9,   // 83: data_service.DataService.SetAccountRealName:input_type -> data_service.SetAccountRealNameRequest
-	11,  // 84: data_service.DataService.GetAccountRealName:input_type -> data_service.GetAccountRealNameRequest
-	13,  // 85: data_service.DataService.ResetAccountRealName:input_type -> data_service.ResetAccountRealNameRequest
-	98,  // 86: data_service.DataService.UpsertAccountChannelIdentity:input_type -> data_service.UpsertAccountChannelIdentityRequest
-	99,  // 87: data_service.DataService.GetPlayerChannelIdentity:input_type -> data_service.GetPlayerChannelIdentityRequest
-	39,  // 88: data_service.DataService.BeginAccountRoleTrade:input_type -> data_service.BeginAccountRoleTradeRequest
-	40,  // 89: data_service.DataService.ConfirmAccountRoleTradeFreeze:input_type -> data_service.ConfirmAccountRoleTradeFreezeRequest
-	41,  // 90: data_service.DataService.CancelAccountRoleTrade:input_type -> data_service.CancelAccountRoleTradeRequest
-	42,  // 91: data_service.DataService.TransferAccountRole:input_type -> data_service.TransferAccountRoleRequest
-	43,  // 92: data_service.DataService.CheckAccountRoleSlot:input_type -> data_service.CheckAccountRoleSlotRequest
-	45,  // 93: data_service.DataService.GetRoleFenceState:input_type -> data_service.GetRoleFenceStateRequest
-	47,  // 94: data_service.DataService.VerifyRoleAdmission:input_type -> data_service.VerifyRoleAdmissionRequest
-	49,  // 95: data_service.DataService.RegisterRoleAdmission:input_type -> data_service.RegisterRoleAdmissionRequest
-	51,  // 96: data_service.DataService.CloseRoleAdmissions:input_type -> data_service.CloseRoleAdmissionsRequest
-	53,  // 97: data_service.DataService.AckRoleTradeDrain:input_type -> data_service.AckRoleTradeDrainRequest
-	18,  // 98: data_service.DataService.RequestAccountDeletion:input_type -> data_service.RequestAccountDeletionRequest
-	19,  // 99: data_service.DataService.CancelAccountDeletion:input_type -> data_service.CancelAccountDeletionRequest
-	20,  // 100: data_service.DataService.ClaimAccountDeletions:input_type -> data_service.ClaimAccountDeletionsRequest
-	22,  // 101: data_service.DataService.FinishAccountDeletion:input_type -> data_service.FinishAccountDeletionRequest
-	29,  // 102: data_service.DataService.ReleaseDeadPlayerStoreHolder:input_type -> data_service.ReleaseDeadPlayerStoreHolderRequest
-	31,  // 103: data_service.DataService.ReadPlayerStoreHolder:input_type -> data_service.ReadPlayerStoreHolderRequest
-	54,  // 104: data_service.DataService.RegisterPlayerZone:input_type -> data_service.RegisterPlayerZoneRequest
-	55,  // 105: data_service.DataService.GetPlayerHomeZone:input_type -> data_service.GetPlayerHomeZoneRequest
-	57,  // 106: data_service.DataService.BatchGetPlayerHomeZone:input_type -> data_service.BatchGetPlayerHomeZoneRequest
-	119, // 107: data_service.DataService.GetMergedZones:input_type -> google.protobuf.Empty
-	60,  // 108: data_service.DataService.CountZoneRoles:input_type -> data_service.CountZoneRolesRequest
-	62,  // 109: data_service.DataService.GetPlayerRoute:input_type -> data_service.GetPlayerRouteRequest
-	64,  // 110: data_service.DataService.ListPlayerSnapshots:input_type -> data_service.ListPlayerSnapshotsRequest
-	67,  // 111: data_service.DataService.BatchRecallItems:input_type -> data_service.BatchRecallItemsRequest
-	71,  // 112: data_service.DataService.GetRecallBatch:input_type -> data_service.GetRecallBatchRequest
-	72,  // 113: data_service.DataService.CancelRecallBatch:input_type -> data_service.CancelRecallBatchRequest
-	73,  // 114: data_service.DataService.ResolveRecallOp:input_type -> data_service.ResolveRecallOpRequest
-	75,  // 115: data_service.DataService.RegisterRecallReviewHandled:input_type -> data_service.RegisterRecallReviewHandledRequest
-	77,  // 116: data_service.DataService.QueryTransactionLog:input_type -> data_service.QueryTransactionLogRequest
-	80,  // 117: data_service.DataService.AllocateIdSegment:input_type -> data_service.AllocateIdSegmentRequest
-	82,  // 118: data_service.DataService.ReservePlayerName:input_type -> data_service.ReservePlayerNameRequest
-	84,  // 119: data_service.DataService.ReleasePlayerName:input_type -> data_service.ReleasePlayerNameRequest
-	87,  // 120: data_service.DataService.BatchGetPlayerName:input_type -> data_service.BatchGetPlayerNameRequest
-	85,  // 121: data_service.DataService.RenameRole:input_type -> data_service.RenameRoleRequest
-	89,  // 122: data_service.DataService.BatchGetPlayerDisplay:input_type -> data_service.BatchGetPlayerDisplayRequest
-	92,  // 123: data_service.DataService.GetPlayerAssetOpLedger:input_type -> data_service.GetPlayerAssetOpLedgerRequest
-	94,  // 124: data_service.DataService.GetPlayerInboxLedger:input_type -> data_service.GetPlayerInboxLedgerRequest
-	96,  // 125: data_service.DataService.GetPlayerItemGainBlock:input_type -> data_service.GetPlayerItemGainBlockRequest
-	101, // 126: data_service.DataService.UpdateRoleAppearance:input_type -> data_service.UpdateRoleAppearanceRequest
-	103, // 127: data_service.DataService.SyncAccountStage1Tradable:input_type -> data_service.SyncAccountStage1TradableRequest
-	8,   // 128: data_service.DataService.ReadAccountDirectory:output_type -> data_service.AccountDirectoryResponse
-	8,   // 129: data_service.DataService.CreateAccountRole:output_type -> data_service.AccountDirectoryResponse
-	24,  // 130: data_service.DataService.LookupAccountRole:output_type -> data_service.AccountRoleOwnership
-	8,   // 131: data_service.DataService.RepairAccountRole:output_type -> data_service.AccountDirectoryResponse
-	119, // 132: data_service.DataService.RemoveAccountRoles:output_type -> google.protobuf.Empty
-	10,  // 133: data_service.DataService.SetAccountRealName:output_type -> data_service.SetAccountRealNameResponse
-	12,  // 134: data_service.DataService.GetAccountRealName:output_type -> data_service.GetAccountRealNameResponse
-	14,  // 135: data_service.DataService.ResetAccountRealName:output_type -> data_service.ResetAccountRealNameResponse
-	119, // 136: data_service.DataService.UpsertAccountChannelIdentity:output_type -> google.protobuf.Empty
-	100, // 137: data_service.DataService.GetPlayerChannelIdentity:output_type -> data_service.GetPlayerChannelIdentityResponse
-	37,  // 138: data_service.DataService.BeginAccountRoleTrade:output_type -> data_service.AccountRoleTradeReceipt
-	37,  // 139: data_service.DataService.ConfirmAccountRoleTradeFreeze:output_type -> data_service.AccountRoleTradeReceipt
-	37,  // 140: data_service.DataService.CancelAccountRoleTrade:output_type -> data_service.AccountRoleTradeReceipt
-	38,  // 141: data_service.DataService.TransferAccountRole:output_type -> data_service.AccountRoleTransferReceipt
-	44,  // 142: data_service.DataService.CheckAccountRoleSlot:output_type -> data_service.CheckAccountRoleSlotResponse
-	46,  // 143: data_service.DataService.GetRoleFenceState:output_type -> data_service.GetRoleFenceStateResponse
-	48,  // 144: data_service.DataService.VerifyRoleAdmission:output_type -> data_service.VerifyRoleAdmissionResponse
-	50,  // 145: data_service.DataService.RegisterRoleAdmission:output_type -> data_service.RegisterRoleAdmissionResponse
-	52,  // 146: data_service.DataService.CloseRoleAdmissions:output_type -> data_service.CloseRoleAdmissionsResponse
-	119, // 147: data_service.DataService.AckRoleTradeDrain:output_type -> google.protobuf.Empty
-	17,  // 148: data_service.DataService.RequestAccountDeletion:output_type -> data_service.AccountDeletionResponse
-	17,  // 149: data_service.DataService.CancelAccountDeletion:output_type -> data_service.AccountDeletionResponse
-	21,  // 150: data_service.DataService.ClaimAccountDeletions:output_type -> data_service.ClaimAccountDeletionsResponse
-	23,  // 151: data_service.DataService.FinishAccountDeletion:output_type -> data_service.FinishAccountDeletionResponse
-	119, // 152: data_service.DataService.ReleaseDeadPlayerStoreHolder:output_type -> google.protobuf.Empty
-	32,  // 153: data_service.DataService.ReadPlayerStoreHolder:output_type -> data_service.ReadPlayerStoreHolderResponse
-	119, // 154: data_service.DataService.RegisterPlayerZone:output_type -> google.protobuf.Empty
-	56,  // 155: data_service.DataService.GetPlayerHomeZone:output_type -> data_service.GetPlayerHomeZoneResponse
-	58,  // 156: data_service.DataService.BatchGetPlayerHomeZone:output_type -> data_service.BatchGetPlayerHomeZoneResponse
-	59,  // 157: data_service.DataService.GetMergedZones:output_type -> data_service.GetMergedZonesResponse
-	61,  // 158: data_service.DataService.CountZoneRoles:output_type -> data_service.CountZoneRolesResponse
-	63,  // 159: data_service.DataService.GetPlayerRoute:output_type -> data_service.GetPlayerRouteResponse
-	66,  // 160: data_service.DataService.ListPlayerSnapshots:output_type -> data_service.ListPlayerSnapshotsResponse
-	69,  // 161: data_service.DataService.BatchRecallItems:output_type -> data_service.BatchRecallItemsResponse
-	69,  // 162: data_service.DataService.GetRecallBatch:output_type -> data_service.BatchRecallItemsResponse
-	69,  // 163: data_service.DataService.CancelRecallBatch:output_type -> data_service.BatchRecallItemsResponse
-	74,  // 164: data_service.DataService.ResolveRecallOp:output_type -> data_service.ResolveRecallOpResponse
-	76,  // 165: data_service.DataService.RegisterRecallReviewHandled:output_type -> data_service.RegisterRecallReviewHandledResponse
-	79,  // 166: data_service.DataService.QueryTransactionLog:output_type -> data_service.QueryTransactionLogResponse
-	81,  // 167: data_service.DataService.AllocateIdSegment:output_type -> data_service.AllocateIdSegmentResponse
-	83,  // 168: data_service.DataService.ReservePlayerName:output_type -> data_service.ReservePlayerNameResponse
-	119, // 169: data_service.DataService.ReleasePlayerName:output_type -> google.protobuf.Empty
-	88,  // 170: data_service.DataService.BatchGetPlayerName:output_type -> data_service.BatchGetPlayerNameResponse
-	86,  // 171: data_service.DataService.RenameRole:output_type -> data_service.RenameRoleResponse
-	91,  // 172: data_service.DataService.BatchGetPlayerDisplay:output_type -> data_service.BatchGetPlayerDisplayResponse
-	93,  // 173: data_service.DataService.GetPlayerAssetOpLedger:output_type -> data_service.GetPlayerAssetOpLedgerResponse
-	95,  // 174: data_service.DataService.GetPlayerInboxLedger:output_type -> data_service.GetPlayerInboxLedgerResponse
-	97,  // 175: data_service.DataService.GetPlayerItemGainBlock:output_type -> data_service.GetPlayerItemGainBlockResponse
-	102, // 176: data_service.DataService.UpdateRoleAppearance:output_type -> data_service.UpdateRoleAppearanceResponse
-	104, // 177: data_service.DataService.SyncAccountStage1Tradable:output_type -> data_service.SyncAccountStage1TradableResponse
-	128, // [128:178] is the sub-list for method output_type
-	78,  // [78:128] is the sub-list for method input_type
-	78,  // [78:78] is the sub-list for extension type_name
-	78,  // [78:78] is the sub-list for extension extendee
-	0,   // [0:78] is the sub-list for field type_name
+	114, // 46: data_service.CloseRoleAdmissionsRequest.identity:type_name -> common.base.RoleAdmissionIdentity
+	112, // 47: data_service.AckRoleTradeDrainRequest.seal:type_name -> common.base.RoleTradeSeal
+	110, // 48: data_service.AckRoleTradeDrainRequest.auth:type_name -> common.base.ServiceCallAuth
+	105, // 49: data_service.BatchGetPlayerHomeZoneResponse.player_zone_map:type_name -> data_service.BatchGetPlayerHomeZoneResponse.PlayerZoneMapEntry
+	106, // 50: data_service.GetMergedZonesResponse.merged_into:type_name -> data_service.GetMergedZonesResponse.MergedIntoEntry
+	110, // 51: data_service.GetPlayerRouteRequest.auth:type_name -> common.base.ServiceCallAuth
+	4,   // 52: data_service.SnapshotInfo.type:type_name -> data_service.SnapshotType
+	65,  // 53: data_service.ListPlayerSnapshotsResponse.snapshots:type_name -> data_service.SnapshotInfo
+	5,   // 54: data_service.BatchRecallItemsRequest.recall_kind:type_name -> data_service.RecallKind
+	115, // 55: data_service.BatchRecallItemsRequest.approval:type_name -> common.base.AdminApproval
+	68,  // 56: data_service.BatchRecallItemsResponse.results:type_name -> data_service.RecallResult
+	70,  // 57: data_service.BatchRecallItemsResponse.needs_review:type_name -> data_service.RecallReviewRow
+	6,   // 58: data_service.RecallReviewRow.reason:type_name -> data_service.RecallReviewReason
+	115, // 59: data_service.CancelRecallBatchRequest.approval:type_name -> common.base.AdminApproval
+	115, // 60: data_service.ResolveRecallOpRequest.approval:type_name -> common.base.AdminApproval
+	5,   // 61: data_service.RegisterRecallReviewHandledRequest.recall_kind:type_name -> data_service.RecallKind
+	6,   // 62: data_service.RegisterRecallReviewHandledRequest.review_reason:type_name -> data_service.RecallReviewReason
+	115, // 63: data_service.RegisterRecallReviewHandledRequest.approval:type_name -> common.base.AdminApproval
+	6,   // 64: data_service.RegisterRecallReviewHandledResponse.review_reason:type_name -> data_service.RecallReviewReason
+	78,  // 65: data_service.QueryTransactionLogResponse.rows:type_name -> data_service.TransactionLogRow
+	110, // 66: data_service.ReleasePlayerNameRequest.auth:type_name -> common.base.ServiceCallAuth
+	110, // 67: data_service.RenameRoleRequest.auth:type_name -> common.base.ServiceCallAuth
+	7,   // 68: data_service.RenameRoleResponse.result:type_name -> data_service.RenameRoleResult
+	107, // 69: data_service.BatchGetPlayerNameResponse.names:type_name -> data_service.BatchGetPlayerNameResponse.NamesEntry
+	108, // 70: data_service.BatchGetPlayerDisplayResponse.players:type_name -> data_service.BatchGetPlayerDisplayResponse.PlayersEntry
+	116, // 71: data_service.GetPlayerAssetOpLedgerResponse.ledger:type_name -> PlayerAssetOpLedgerComp
+	117, // 72: data_service.GetPlayerInboxLedgerResponse.ledger:type_name -> PlayerInboxLedgerComp
+	118, // 73: data_service.GetPlayerItemGainBlockResponse.block:type_name -> PlayerItemGainBlockComp
+	110, // 74: data_service.UpsertAccountChannelIdentityRequest.auth:type_name -> common.base.ServiceCallAuth
+	110, // 75: data_service.GetPlayerChannelIdentityRequest.auth:type_name -> common.base.ServiceCallAuth
+	110, // 76: data_service.UpdateRoleAppearanceRequest.auth:type_name -> common.base.ServiceCallAuth
+	110, // 77: data_service.SyncAccountStage1TradableRequest.auth:type_name -> common.base.ServiceCallAuth
+	90,  // 78: data_service.BatchGetPlayerDisplayResponse.PlayersEntry.value:type_name -> data_service.PlayerDisplay
+	26,  // 79: data_service.DataService.ReadAccountDirectory:input_type -> data_service.ReadAccountDirectoryRequest
+	27,  // 80: data_service.DataService.CreateAccountRole:input_type -> data_service.CreateAccountRoleRequest
+	28,  // 81: data_service.DataService.LookupAccountRole:input_type -> data_service.LookupAccountRoleRequest
+	33,  // 82: data_service.DataService.RepairAccountRole:input_type -> data_service.RepairAccountRoleRequest
+	34,  // 83: data_service.DataService.RemoveAccountRoles:input_type -> data_service.RemoveAccountRolesRequest
+	9,   // 84: data_service.DataService.SetAccountRealName:input_type -> data_service.SetAccountRealNameRequest
+	11,  // 85: data_service.DataService.GetAccountRealName:input_type -> data_service.GetAccountRealNameRequest
+	13,  // 86: data_service.DataService.ResetAccountRealName:input_type -> data_service.ResetAccountRealNameRequest
+	98,  // 87: data_service.DataService.UpsertAccountChannelIdentity:input_type -> data_service.UpsertAccountChannelIdentityRequest
+	99,  // 88: data_service.DataService.GetPlayerChannelIdentity:input_type -> data_service.GetPlayerChannelIdentityRequest
+	39,  // 89: data_service.DataService.BeginAccountRoleTrade:input_type -> data_service.BeginAccountRoleTradeRequest
+	40,  // 90: data_service.DataService.ConfirmAccountRoleTradeFreeze:input_type -> data_service.ConfirmAccountRoleTradeFreezeRequest
+	41,  // 91: data_service.DataService.CancelAccountRoleTrade:input_type -> data_service.CancelAccountRoleTradeRequest
+	42,  // 92: data_service.DataService.TransferAccountRole:input_type -> data_service.TransferAccountRoleRequest
+	43,  // 93: data_service.DataService.CheckAccountRoleSlot:input_type -> data_service.CheckAccountRoleSlotRequest
+	45,  // 94: data_service.DataService.GetRoleFenceState:input_type -> data_service.GetRoleFenceStateRequest
+	47,  // 95: data_service.DataService.VerifyRoleAdmission:input_type -> data_service.VerifyRoleAdmissionRequest
+	49,  // 96: data_service.DataService.RegisterRoleAdmission:input_type -> data_service.RegisterRoleAdmissionRequest
+	51,  // 97: data_service.DataService.CloseRoleAdmissions:input_type -> data_service.CloseRoleAdmissionsRequest
+	53,  // 98: data_service.DataService.AckRoleTradeDrain:input_type -> data_service.AckRoleTradeDrainRequest
+	18,  // 99: data_service.DataService.RequestAccountDeletion:input_type -> data_service.RequestAccountDeletionRequest
+	19,  // 100: data_service.DataService.CancelAccountDeletion:input_type -> data_service.CancelAccountDeletionRequest
+	20,  // 101: data_service.DataService.ClaimAccountDeletions:input_type -> data_service.ClaimAccountDeletionsRequest
+	22,  // 102: data_service.DataService.FinishAccountDeletion:input_type -> data_service.FinishAccountDeletionRequest
+	29,  // 103: data_service.DataService.ReleaseDeadPlayerStoreHolder:input_type -> data_service.ReleaseDeadPlayerStoreHolderRequest
+	31,  // 104: data_service.DataService.ReadPlayerStoreHolder:input_type -> data_service.ReadPlayerStoreHolderRequest
+	54,  // 105: data_service.DataService.RegisterPlayerZone:input_type -> data_service.RegisterPlayerZoneRequest
+	55,  // 106: data_service.DataService.GetPlayerHomeZone:input_type -> data_service.GetPlayerHomeZoneRequest
+	57,  // 107: data_service.DataService.BatchGetPlayerHomeZone:input_type -> data_service.BatchGetPlayerHomeZoneRequest
+	119, // 108: data_service.DataService.GetMergedZones:input_type -> google.protobuf.Empty
+	60,  // 109: data_service.DataService.CountZoneRoles:input_type -> data_service.CountZoneRolesRequest
+	62,  // 110: data_service.DataService.GetPlayerRoute:input_type -> data_service.GetPlayerRouteRequest
+	64,  // 111: data_service.DataService.ListPlayerSnapshots:input_type -> data_service.ListPlayerSnapshotsRequest
+	67,  // 112: data_service.DataService.BatchRecallItems:input_type -> data_service.BatchRecallItemsRequest
+	71,  // 113: data_service.DataService.GetRecallBatch:input_type -> data_service.GetRecallBatchRequest
+	72,  // 114: data_service.DataService.CancelRecallBatch:input_type -> data_service.CancelRecallBatchRequest
+	73,  // 115: data_service.DataService.ResolveRecallOp:input_type -> data_service.ResolveRecallOpRequest
+	75,  // 116: data_service.DataService.RegisterRecallReviewHandled:input_type -> data_service.RegisterRecallReviewHandledRequest
+	77,  // 117: data_service.DataService.QueryTransactionLog:input_type -> data_service.QueryTransactionLogRequest
+	80,  // 118: data_service.DataService.AllocateIdSegment:input_type -> data_service.AllocateIdSegmentRequest
+	82,  // 119: data_service.DataService.ReservePlayerName:input_type -> data_service.ReservePlayerNameRequest
+	84,  // 120: data_service.DataService.ReleasePlayerName:input_type -> data_service.ReleasePlayerNameRequest
+	87,  // 121: data_service.DataService.BatchGetPlayerName:input_type -> data_service.BatchGetPlayerNameRequest
+	85,  // 122: data_service.DataService.RenameRole:input_type -> data_service.RenameRoleRequest
+	89,  // 123: data_service.DataService.BatchGetPlayerDisplay:input_type -> data_service.BatchGetPlayerDisplayRequest
+	92,  // 124: data_service.DataService.GetPlayerAssetOpLedger:input_type -> data_service.GetPlayerAssetOpLedgerRequest
+	94,  // 125: data_service.DataService.GetPlayerInboxLedger:input_type -> data_service.GetPlayerInboxLedgerRequest
+	96,  // 126: data_service.DataService.GetPlayerItemGainBlock:input_type -> data_service.GetPlayerItemGainBlockRequest
+	101, // 127: data_service.DataService.UpdateRoleAppearance:input_type -> data_service.UpdateRoleAppearanceRequest
+	103, // 128: data_service.DataService.SyncAccountStage1Tradable:input_type -> data_service.SyncAccountStage1TradableRequest
+	8,   // 129: data_service.DataService.ReadAccountDirectory:output_type -> data_service.AccountDirectoryResponse
+	8,   // 130: data_service.DataService.CreateAccountRole:output_type -> data_service.AccountDirectoryResponse
+	24,  // 131: data_service.DataService.LookupAccountRole:output_type -> data_service.AccountRoleOwnership
+	8,   // 132: data_service.DataService.RepairAccountRole:output_type -> data_service.AccountDirectoryResponse
+	119, // 133: data_service.DataService.RemoveAccountRoles:output_type -> google.protobuf.Empty
+	10,  // 134: data_service.DataService.SetAccountRealName:output_type -> data_service.SetAccountRealNameResponse
+	12,  // 135: data_service.DataService.GetAccountRealName:output_type -> data_service.GetAccountRealNameResponse
+	14,  // 136: data_service.DataService.ResetAccountRealName:output_type -> data_service.ResetAccountRealNameResponse
+	119, // 137: data_service.DataService.UpsertAccountChannelIdentity:output_type -> google.protobuf.Empty
+	100, // 138: data_service.DataService.GetPlayerChannelIdentity:output_type -> data_service.GetPlayerChannelIdentityResponse
+	37,  // 139: data_service.DataService.BeginAccountRoleTrade:output_type -> data_service.AccountRoleTradeReceipt
+	37,  // 140: data_service.DataService.ConfirmAccountRoleTradeFreeze:output_type -> data_service.AccountRoleTradeReceipt
+	37,  // 141: data_service.DataService.CancelAccountRoleTrade:output_type -> data_service.AccountRoleTradeReceipt
+	38,  // 142: data_service.DataService.TransferAccountRole:output_type -> data_service.AccountRoleTransferReceipt
+	44,  // 143: data_service.DataService.CheckAccountRoleSlot:output_type -> data_service.CheckAccountRoleSlotResponse
+	46,  // 144: data_service.DataService.GetRoleFenceState:output_type -> data_service.GetRoleFenceStateResponse
+	48,  // 145: data_service.DataService.VerifyRoleAdmission:output_type -> data_service.VerifyRoleAdmissionResponse
+	50,  // 146: data_service.DataService.RegisterRoleAdmission:output_type -> data_service.RegisterRoleAdmissionResponse
+	52,  // 147: data_service.DataService.CloseRoleAdmissions:output_type -> data_service.CloseRoleAdmissionsResponse
+	119, // 148: data_service.DataService.AckRoleTradeDrain:output_type -> google.protobuf.Empty
+	17,  // 149: data_service.DataService.RequestAccountDeletion:output_type -> data_service.AccountDeletionResponse
+	17,  // 150: data_service.DataService.CancelAccountDeletion:output_type -> data_service.AccountDeletionResponse
+	21,  // 151: data_service.DataService.ClaimAccountDeletions:output_type -> data_service.ClaimAccountDeletionsResponse
+	23,  // 152: data_service.DataService.FinishAccountDeletion:output_type -> data_service.FinishAccountDeletionResponse
+	119, // 153: data_service.DataService.ReleaseDeadPlayerStoreHolder:output_type -> google.protobuf.Empty
+	32,  // 154: data_service.DataService.ReadPlayerStoreHolder:output_type -> data_service.ReadPlayerStoreHolderResponse
+	119, // 155: data_service.DataService.RegisterPlayerZone:output_type -> google.protobuf.Empty
+	56,  // 156: data_service.DataService.GetPlayerHomeZone:output_type -> data_service.GetPlayerHomeZoneResponse
+	58,  // 157: data_service.DataService.BatchGetPlayerHomeZone:output_type -> data_service.BatchGetPlayerHomeZoneResponse
+	59,  // 158: data_service.DataService.GetMergedZones:output_type -> data_service.GetMergedZonesResponse
+	61,  // 159: data_service.DataService.CountZoneRoles:output_type -> data_service.CountZoneRolesResponse
+	63,  // 160: data_service.DataService.GetPlayerRoute:output_type -> data_service.GetPlayerRouteResponse
+	66,  // 161: data_service.DataService.ListPlayerSnapshots:output_type -> data_service.ListPlayerSnapshotsResponse
+	69,  // 162: data_service.DataService.BatchRecallItems:output_type -> data_service.BatchRecallItemsResponse
+	69,  // 163: data_service.DataService.GetRecallBatch:output_type -> data_service.BatchRecallItemsResponse
+	69,  // 164: data_service.DataService.CancelRecallBatch:output_type -> data_service.BatchRecallItemsResponse
+	74,  // 165: data_service.DataService.ResolveRecallOp:output_type -> data_service.ResolveRecallOpResponse
+	76,  // 166: data_service.DataService.RegisterRecallReviewHandled:output_type -> data_service.RegisterRecallReviewHandledResponse
+	79,  // 167: data_service.DataService.QueryTransactionLog:output_type -> data_service.QueryTransactionLogResponse
+	81,  // 168: data_service.DataService.AllocateIdSegment:output_type -> data_service.AllocateIdSegmentResponse
+	83,  // 169: data_service.DataService.ReservePlayerName:output_type -> data_service.ReservePlayerNameResponse
+	119, // 170: data_service.DataService.ReleasePlayerName:output_type -> google.protobuf.Empty
+	88,  // 171: data_service.DataService.BatchGetPlayerName:output_type -> data_service.BatchGetPlayerNameResponse
+	86,  // 172: data_service.DataService.RenameRole:output_type -> data_service.RenameRoleResponse
+	91,  // 173: data_service.DataService.BatchGetPlayerDisplay:output_type -> data_service.BatchGetPlayerDisplayResponse
+	93,  // 174: data_service.DataService.GetPlayerAssetOpLedger:output_type -> data_service.GetPlayerAssetOpLedgerResponse
+	95,  // 175: data_service.DataService.GetPlayerInboxLedger:output_type -> data_service.GetPlayerInboxLedgerResponse
+	97,  // 176: data_service.DataService.GetPlayerItemGainBlock:output_type -> data_service.GetPlayerItemGainBlockResponse
+	102, // 177: data_service.DataService.UpdateRoleAppearance:output_type -> data_service.UpdateRoleAppearanceResponse
+	104, // 178: data_service.DataService.SyncAccountStage1Tradable:output_type -> data_service.SyncAccountStage1TradableResponse
+	129, // [129:179] is the sub-list for method output_type
+	79,  // [79:129] is the sub-list for method input_type
+	79,  // [79:79] is the sub-list for extension type_name
+	79,  // [79:79] is the sub-list for extension extendee
+	0,   // [0:79] is the sub-list for field type_name
 }
 
 func init() { file_proto_data_service_data_service_proto_init() }

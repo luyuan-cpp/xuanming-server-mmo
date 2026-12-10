@@ -10,8 +10,8 @@
 //   3) 换了流纪元怎么把整条流重置;
 //   4) 从存档读出来的账本是否自洽(损坏就 fail-closed,由调用方挂标签关闭该玩家的资产通道)。
 //
-// 窗口:每条流一个 1024 位窗口,覆盖 (watermark, watermark + 1024]。
-// 位 i(i ∈ [0, 1024))对应 seq = watermark + 1 + i,存在第 i/64 个 fixed64 的第 i%64 位。
+// 窗口:每条流一个 W = kAssetOpWindowBits 位窗口,覆盖 (watermark, watermark + W]。
+// 位 i(i ∈ [0, W))对应 seq = watermark + 1 + i,存在第 i/64 个 fixed64 的第 i%64 位。
 // 窗口只跟着"本纪元见过的最大 seq"上滑,不做"连续已见前缀压缩":压缩会把 Go 仍未决、
 // scene 已记账的 seq 挤出窗口,Go 重查时就分不清当初是 APPLIED 还是 REJECTED。
 //
@@ -22,11 +22,14 @@
 
 #include "proto/common/component/asset_op_ledger_comp.pb.h"
 
-// 窗口宽度 1024 位 = 16 个 fixed64。
-constexpr uint32_t kAssetOpWindowBits = 1024;
-constexpr int kAssetOpWindowWords = 16;
-static_assert(kAssetOpWindowWords * 64 == static_cast<int>(kAssetOpWindowBits),
-              "窗口位数必须正好由 16 个 fixed64 覆盖");
+// 窗口宽度 W = 256 位 = 4 个 fixed64。窗口内每个已记账 seq 留一条回执(32 字节请求摘要 + 关联号),
+// 所以 W 直接决定账本在玩家存档里的体积上限;从 1024 缩到 256 的取舍与容量换算见
+// docs/design/player-data-capacity-and-slimming-audit.md「资产账本窗口」。
+// W 与 Go 侧 go/shared/assetop/classify.go 的 WindowBits 必须相等;Go 的 MaxSpan 上限按 W/2 卡死
+// (types.go Limits.validate)。改 W 之前先改 04-asset-channel.md §4.4 / §4.29 的证明。
+constexpr uint32_t kAssetOpWindowBits = 256;
+constexpr int kAssetOpWindowWords = static_cast<int>(kAssetOpWindowBits / 64);
+static_assert(kAssetOpWindowBits % 64 == 0, "窗口位数必须正好由整数个 fixed64 覆盖");
 
 // 拒绝原因环的条数上限。它只用于展示:被挤掉的条目让原因退化成 0,不影响"某 seq 是
 // APPLIED 还是 REJECTED"这个正确性判定(那只看位图)。
@@ -44,16 +47,17 @@ constexpr int kAssetOpMaxRejections = 64;
 //      `go/shared/assetop/decide.go:92` 判 `res.Partial || op.LastReason == ReasonPartialApplied`,
 //      所以"曾见 partial"不会因为这里被挤掉而丢失。
 // 真正要丢,得是"首次答复没送到 Go" 且 "同纪元同窗口内又攒了 64 条以上部分发放"同时成立。
-// 全局到账不能依赖首次回包必达：整个窗口保留 partial，未决操作由 MaxSpan<=512 保护。
+// 全局到账不能依赖首次回包必达：整个窗口保留 partial，未决操作由 MaxSpan<=W/2 保护。
 constexpr int kAssetOpMaxPartialSeqs = static_cast<int>(kAssetOpWindowBits);
 constexpr size_t kAssetOpMaxInstanceBytes = 16 * 1024;
 constexpr size_t kAssetOpMaxSnapshotBytes = 64 * 1024;
-// 只计托管 snapshot，总摘要另由每流 1024 位窗口与固定 SHA-256 长度限界。
+// 只计托管 snapshot，总摘要另由每流 W 位窗口与固定 SHA-256 长度限界。
 constexpr size_t kAssetOpMaxPlayerReceiptBytes = 256 * 1024;
 
-// 同纪元内允许的跳号上限:seq <= max_seq + 1024。超过一律 fail-closed(调用方回 UNKNOWN、
+// 同纪元内允许的跳号上限:seq <= max_seq + W。超过一律 fail-closed(调用方回 UNKNOWN、
 // 不记账、打 ERROR),证明见 §4.29。它同时兜住"Redis 回退到旧 blob 让 max_seq 变小"的情况。
-constexpr uint64_t kAssetOpMaxSeqJump = 1024;
+// 与窗口同宽是证明取的值(Go 侧 MaxSeqJump = WindowBits),不单独调。
+constexpr uint64_t kAssetOpMaxSeqJump = kAssetOpWindowBits;
 
 // 某个 (纪元, seq) 落在账本里的状态。最后一项固定为 kCount,同时用作名字表长度(AGENTS §11.2)。
 enum class AssetOpSeqState : uint8_t {
@@ -61,8 +65,8 @@ enum class AssetOpSeqState : uint8_t {
     kStaleEpoch,     // 请求纪元 < 账本纪元:旧流水簿上的号,结局不可采信
     kBehindWindow,   // seq <= watermark:已滑出窗口,结局不可知
     kUnseen,         // 窗口内未见(含"请求纪元更大、按空账本看"的情况)
-    kAheadOfWindow,  // seq > watermark + 1024 但未超跳号上限:必为未见,记账时窗口会上滑
-    kJumpTooFar,     // seq > max_seq + 1024(纪元更大时为 seq > 1024)
+    kAheadOfWindow,  // seq > watermark + W 但未超跳号上限:必为未见,记账时窗口会上滑
+    kJumpTooFar,     // seq > max_seq + W(纪元更大时为 seq > W)
     kApplied,
     kRejected,
     kCount
@@ -79,7 +83,7 @@ const char* AssetOpSeqStateName(AssetOpSeqState state);
 // 流不存在时返回 nullptr。nullptr 在 ClassifyAssetOpSeq 里等价于"纪元 0、watermark 0 的空账本"。
 const AssetOpStreamLedger* FindAssetOpStream(const PlayerAssetOpLedgerComp& comp, AssetOpStream stream);
 
-// 缺则按 stream 升序插入一条空账本(watermark 0、max_seq 0、两组位各 16 个 0、stream_epoch 0)。
+// 缺则按 stream 升序插入一条空账本(watermark 0、max_seq 0、两组位各 W/64 个 0、stream_epoch 0)。
 // **调用约定**:只在确定接下来要 RecordAssetOpOutcome 时调用。新建出来的流 stream_epoch = 0,
 // 要靠 Record 内部的纪元重置写上真实纪元;若建了流却没记账就存盘,下次加载时
 // ValidateAssetOpLedger 会因 "stream_epoch = 0" 判损坏并对该玩家 fail-closed。
@@ -88,11 +92,11 @@ AssetOpStreamLedger& MutableAssetOpStream(PlayerAssetOpLedgerComp& comp, AssetOp
 // 分类顺序固定(§4.29 表格):
 //   1) seq == 0 或 epoch == 0                     → kInvalid
 //   2) epoch < 账本纪元                            → kStaleEpoch
-//      epoch > 账本纪元                            → 按空账本看:seq <= 1024 ? kUnseen : kJumpTooFar
-//   3) watermark > UINT64_MAX - 1024              → kInvalid(防溢出)
+//      epoch > 账本纪元                            → 按空账本看:seq <= W ? kUnseen : kJumpTooFar
+//   3) watermark > UINT64_MAX - W                 → kInvalid(防溢出)
 //   4) seq <= watermark                           → kBehindWindow
-//      seq > max_seq + 1024                       → kJumpTooFar
-//      seq > watermark + 1024                     → kAheadOfWindow
+//      seq > max_seq + W                          → kJumpTooFar
+//      seq > watermark + W                        → kAheadOfWindow
 //   5) 看位:未置位 → kUnseen;applied 位 1 → kApplied;否则 kRejected
 AssetOpSeqState ClassifyAssetOpSeq(const AssetOpStreamLedger* ledger, uint64_t epoch, uint64_t seq);
 
@@ -102,7 +106,7 @@ uint32_t AssetOpRejectionReason(const AssetOpStreamLedger& ledger, uint64_t seq)
 // seq 是否在"部分发放"名单里。前提是该 seq 已判为 kApplied,否则无意义。
 bool IsAssetOpPartial(const AssetOpStreamLedger& ledger, uint64_t seq);
 
-// 整条流重置到新纪元:watermark 0、两组位各 16 个 0、rejections 与 partial_seqs 清空、
+// 整条流重置到新纪元:watermark 0、两组位各 W/64 个 0、rejections 与 partial_seqs 清空、
 // max_seq 0、stream_epoch = epoch。**只应由 RecordAssetOpOutcome 在确定要记账时调用**;
 // 闸门回 RETRY 时不得重置,否则已见结局会凭空消失(违反 I2 结局固定)。
 void ResetAssetOpStreamForEpoch(AssetOpStreamLedger& ledger, uint64_t epoch);

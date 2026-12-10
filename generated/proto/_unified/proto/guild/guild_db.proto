@@ -136,6 +136,9 @@ enum GuildAssetOpKind {
   GUILD_ASSET_OP_KIND_BOUNTY_ESCROW = 6;    // 追杀令预扣:GUILD_DEBIT 流扣发布者银两
   GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT = 7;    // 追杀令结单/反杀/过期退本:GUILD_CREDIT 流
   GUILD_ASSET_OP_KIND_EMBLEM_UNLOCK = 8;    // 帮主自愿个人真实灵石买断帮会徽记:GUILD_DEBIT 流(绝不扣帮会资金)
+  // 帮徽买断原额退回(2026-12-07,docs/design/fair-monetization-v2-asset-seams.md §1.4):买断的灵石扣到账时帮会已解散
+  // 或徽记编号无效,终结事务同一事务记一行 guild_emblem_refund_owed,退款循环把它转成本类指令,GUILD_CREDIT 流把扣款包原样退给下单人。
+  GUILD_ASSET_OP_KIND_EMBLEM_REFUND = 9;
 }
 
 enum GuildDailyCounterKind {
@@ -650,10 +653,12 @@ message GuildWarBountyRecord {
 }
 
 // 锁序位置 18:帮战终局幂等闸门、大事记与本人结算回查。
+// 索引:前两个给「本帮近期对局」(攻 / 守各一路);第三个给每局结算都要查的递减 —— 两帮之间的近期对局(两个方向各查一次)
+// 与同一座守旗阵的近期对局,只读这两帮之间的行(2026-12-07)。
 message GuildWarBattleRecord {
   option(OptionTableName) = "guild_war_battle";
   option(OptionPrimaryKey) = "battle_id";
-  option(OptionIndex) = "attacker_guild_id,finished_at_ms;defender_guild_id,finished_at_ms";
+  option(OptionIndex) = "attacker_guild_id,finished_at_ms;defender_guild_id,finished_at_ms;attacker_guild_id,defender_guild_id,finished_at_ms";
   option(OptionTiDBNonclusteredPK) = true;
   option(OptionTiDBShardRowIDBits) = 4;
   option(OptionTiDBPreSplitRegions) = 4;
@@ -671,9 +676,13 @@ message GuildWarBattleRecord {
   uint32 banner_hp_after = 11;
   uint32 banner_shielded = 12;
   uint32 bounty_outcome_tag = 13;    // 0无/1终结连胜/2追杀成功/3反杀成功/4反杀撕单/5破旗首功
+  // 额外奖励(jackpot_*):本局胜方首人这一局拿到的全部额外奖励之和 —— 连胜终结悬赏、破旗首功、追杀成功 / 反杀追兵,
+  // 银两含追杀令托管份额。额外奖励的帮会资金并进他那一方的 *_funds。
   uint64 jackpot_contribution = 14;
   uint64 jackpot_silver = 15;
   uint32 diminish_percent = 16;      // 100/50/20/0
+  // *_contribution / *_silver / *_merit:这一方每人一份的基础奖励(过了防挂机门槛的人拿,没拿的人记在摘要里);
+  // *_funds:这一方的帮这一局入账的帮会资金(基础 + 额外奖励)。
   uint64 attacker_contribution = 17;
   uint64 attacker_silver = 18;
   uint64 attacker_funds = 19;
@@ -684,6 +693,7 @@ message GuildWarBattleRecord {
   uint64 defender_merit = 24;
   bytes summary_payload = 25;        // 序列化双方成员 ID/名字快照供大事记与结算页展示
   uint64 finished_at_ms = 26;
+  uint64 jackpot_merit = 27;         // 额外奖励里的战功(同 jackpot_contribution 口径)
 }
 
 // 锁序位置 19:两帮本周宿敌计数(每周交手 >= 5 次或互挂追杀自动结为宿敌,+20% 帮贡与战功)。
@@ -807,10 +817,39 @@ message GuildWarCreditOwedRecord {          // 锁序位置 24
   uint64 op_id = 2;                  // 事务前预发的指令号;转换时原样用作 guild_asset_op.op_id(幂等键)
   uint64 guild_id = 3;               // 转入指令行的 guild_id(审计)
   uint32 kind = 4;                   // 转入指令行的 GuildAssetOpKind:WAR_REWARD / BOUNTY_PAYOUT
-  uint32 tx_type = 5;                // 转入指令行的 rollback TransactionType:TX_GUILD_WAR_REWARD / TX_GUILD_BOUNTY_PAYOUT
+  uint32 tx_type = 5;                // 转入指令行的 rollback TransactionType:TX_GUILD_WAR_REWARD / TX_GUILD_BOUNTY_PAYOUT / TX_GUILD_BOUNTY_REFUND(发布人本金退还)
   uint32 ref_id = 6;                 // 转入指令行的 ref_id(灵脉号 / 追杀令档位)
   uint32 period_key = 7;             // 转入指令行的 period_key
   bytes payload = 8;                 // AssetBundle 序列化字节,原样转入指令行
   uint64 source_id = 9;              // 来源:帮战结算记 battle_id,到期收尾记 bounty_id(审计)
   uint64 created_ms = 10;
+}
+
+// 锁序位置 25(全序末尾):帮徽买断的待退款行(2026-12-07,数据覆写审计 r2 第 5 轮复核;设计见
+// docs/design/fair-monetization-v2-asset-seams.md §1.4)。
+// 写者:
+//   - 终结(asset_store.go GuildAssetStore.terminate):买断指令终结成 APPLIED 而帮会已解散(或指令行的徽记编号无效)时,
+//     在 op 行 CAS 之后同一事务插一行 —— 帮主的真实灵石已扣,徽记无处可置,欠他一笔原额退款。与指令离开 PENDING 同一次提交,
+//     所以这笔欠款不会丢(提交后的日志和指标丢了也不影响)。终结事务里不能调发号器,退款指令号由转换另发。
+//   - 转换(emblem_refund_owed.go ConvertEmblemRefundOwed;logic/guild_emblem_refund.go 的循环挂在 trial_background.go 的
+//     待入队循环上,与帮战待入账行同一节拍,每个 stable 副本都跑):锁他的护栏副本 → 墓碑就删本行放弃 →
+//     仍冻结就留着 → 分 seq(仍满就留着)→ 普通读本行还在 → 插 guild_asset_op(GUILD_CREDIT、EMBLEM_REFUND、TX_GUILD_EMBLEM_REFUND,
+//     op_id 是事务前新发的号)→ 点删本行,同一事务。本行的删除者(转换、删角清理)都先持他的护栏副本,持锁后的普通读就是权威的,
+//     同一笔买断因此至多退一次(主键就是买断指令号)。
+// 有本行就挡他的过户与删角冻结(role_fence_pending.go):退款要先落到付款的这名角色身上。
+// idx_guild_emblem_refund_owed_0 (created_ms):循环按先来后到翻页。
+message GuildEmblemRefundOwedRecord {          // 锁序位置 25
+  option(OptionTableName) = "guild_emblem_refund_owed";
+  option(OptionPrimaryKey) = "player_id,purchase_op_id";
+  option(OptionIndex) = "created_ms";
+  option(OptionTiDBNonclusteredPK) = true;
+  option(OptionTiDBShardRowIDBits) = 4;
+  option(OptionTiDBPreSplitRegions) = 4;
+
+  uint64 player_id = 1;              // 下单人(付款的角色)
+  uint64 purchase_op_id = 2;         // 已扣到账的那笔买断指令的 op_id;一笔买断至多一行、至多退一次
+  uint64 guild_id = 3;               // 买断绑定的帮会(审计;多半已解散)
+  uint32 emblem_id = 4;              // 徽记编号(买断指令行的 ref_id,审计)
+  bytes payload = 5;                 // 买断指令的扣款包(AssetBundle 序列化字节)原样,退款按它原额退回
+  uint64 created_ms = 6;
 }

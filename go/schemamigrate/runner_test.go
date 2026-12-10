@@ -840,9 +840,9 @@ func TestOptionsAreValidatedBeforeTouchingTheDatabase(t *testing.T) {
 		opts    Options
 		wantErr string
 	}{
-		{"nil db", nil, testOpts(t, listing), "为 nil"},
-		{"缺库名", db, noDatabase, "Options.Database 必填"},
-		{"空表清单", db, testOpts(t), "不能为空"},
+		{"nil db", nil, testOpts(t, listing), "is nil"},
+		{"缺库名", db, noDatabase, "Options.Database is required"},
+		{"空表清单", db, testOpts(t), "must not be empty"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

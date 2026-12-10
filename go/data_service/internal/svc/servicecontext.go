@@ -68,8 +68,10 @@ const (
 	rowIDSegmentMaxStep = 100000
 )
 
-// IdSegmentStore 是 AllocateIdSegment 的号段发号源,生产实现是 *idissuer.Issuer。
-type IdSegmentStore interface {
+// IdSegmentSource 是号段的发号源:AllocateIdSegment 和本服务自用的行号客户端(快照、回档审计、GM 追回的 op_id)都从它领段。
+// 生产实现是 *idissuer.Issuer(内存切段 + etcd 三份预留记录),不是 SQL 存储:2026-10-30 之前它是全局库 id_segment 表的
+// store,删表后改成现在的名字。
+type IdSegmentSource interface {
 	Close() error
 	Allocate(ctx context.Context, bizTag string, step uint32) (lo, hi uint64, err error)
 }
@@ -197,7 +199,7 @@ type ServiceContext struct {
 	PlayerNameCache        *routing.PlayerNameCache // 只放可丢弃的读缓存;nil 时名字读写直接走库
 	SnapshotStore          SnapshotStore
 	TxLogStore             TransactionLogStore
-	IdSegmentStore         IdSegmentStore
+	IdSegmentSource        IdSegmentSource
 	rowIDSegments          []*idsegment.Client // player_snapshot、rollback_audit_log 的行号来源,Close 时关
 	PlayerNameStore        PlayerNameStore     // nil = 名字注册表不可用,Reserve/Release/BatchGet 全部 fail-closed
 	// PlayerRoleSeals 是释放预留态名字之前的证明(账号目录)。目录没装配起来时为 nil,ReleasePlayerName 一律 fail-closed。
@@ -333,7 +335,7 @@ func requirePlacements(resolver placementResolver, schemas []string) error {
 	return nil
 }
 
-// MissingStores 返回没装配起来的 MySQL store 的名字(固定顺序);全部就绪时返回 nil。
+// MissingStores 返回没装配起来的依赖的名字(固定顺序):各个 MySQL store,外加发号器(id_issuer,不连 MySQL);全部就绪时返回 nil。
 // main 在 Store.Required=true 时据此拒绝启动(见 config.StoreConfig)。
 // 某个逻辑库启动时连不上不算缺:store 照常装配,那个库的池关着,用到时再核对(store.openCheckedPool)。
 // 缺席只剩两种原因:配置非法,或者某个池连上了而核对不过。
@@ -348,8 +350,8 @@ func (s *ServiceContext) MissingStores() []string {
 	if s.TxLogStore == nil {
 		missing = append(missing, "transaction_log")
 	}
-	if s.IdSegmentStore == nil {
-		missing = append(missing, "id_segment")
+	if s.IdSegmentSource == nil {
+		missing = append(missing, "id_issuer")
 	}
 	if s.PlayerNameStore == nil {
 		missing = append(missing, "player_name")
@@ -496,7 +498,7 @@ func NewServiceContextWithAdmission(c config.Config, root, relay *drainproof.Ses
 	var (
 		snapshotStore       SnapshotStore
 		transactionLogStore TransactionLogStore
-		idSegmentStore      IdSegmentStore
+		idSegmentSource     IdSegmentSource
 		rowIDSegments       []*idsegment.Client
 		playerNameStore     PlayerNameStore
 		// nameRegistry 是同一个名字 store 的具体类型:账号目录建角绑定名字、删角释放名字要它(ConfigurePlayerNames)。
@@ -507,7 +509,7 @@ func NewServiceContextWithAdmission(c config.Config, root, relay *drainproof.Ses
 	if issuer, err := NewIdIssuer(c); err != nil {
 		logx.Errorf("[ServiceContext] id issuer init failed (AllocateIdSegment disabled): %v", err)
 	} else {
-		idSegmentStore = issuer
+		idSegmentSource = issuer
 	}
 	if schemaReady {
 		// 流水和快照写入量大,在单独的流水库,不和目录抢闸门和写入。
@@ -518,7 +520,7 @@ func NewServiceContextWithAdmission(c config.Config, root, relay *drainproof.Ses
 				logx.Errorf("[ServiceContext] snapshot store init failed (rollback disabled): %v", err)
 			} else if ss != nil {
 				snapshotStore = ss
-				rowIDSegments = useSnapshotRowIDs(ss, idSegmentStore)
+				rowIDSegments = useSnapshotRowIDs(ss, idSegmentSource)
 			}
 
 			if txLog, err := store.NewTransactionLogStore(ledgerCfg); err != nil {
@@ -623,7 +625,7 @@ func NewServiceContextWithAdmission(c config.Config, root, relay *drainproof.Ses
 		SnapshotStore:        snapshotStore,
 		AccountDirectoryAuth: directoryAuth,
 		TxLogStore:           transactionLogStore,
-		IdSegmentStore:       idSegmentStore,
+		IdSegmentSource:      idSegmentSource,
 		rowIDSegments:        rowIDSegments,
 		PlayerNameStore:      playerNameStore,
 		PlayerRouteStore:     playerRouteStore,
@@ -699,7 +701,7 @@ func NewServiceContextWithAdmission(c config.Config, root, relay *drainproof.Ses
 
 // useSnapshotRowIDs 给 player_snapshot、rollback_audit_log 接上行号来源:直接调本进程的发号器,不走 RPC。
 // 发号器不可用时不接,这两张表的插入返回 ErrNoRowIDSource,快照消费者停在当前 offset,修好重启后接着落。
-func useSnapshotRowIDs(ss *store.SnapshotStore, issuer IdSegmentStore) []*idsegment.Client {
+func useSnapshotRowIDs(ss *store.SnapshotStore, issuer IdSegmentSource) []*idsegment.Client {
 	if issuer == nil {
 		logx.Errorf("[ServiceContext] id issuer unavailable: player_snapshot and rollback_audit_log inserts will fail until it is fixed")
 		return nil
@@ -719,7 +721,7 @@ func useSnapshotRowIDs(ss *store.SnapshotStore, issuer IdSegmentStore) []*idsegm
 	return []*idsegment.Client{snapshots, audits}
 }
 
-func newRowIDSegment(issuer IdSegmentStore, bizTag string) (*idsegment.Client, error) {
+func newRowIDSegment(issuer IdSegmentSource, bizTag string) (*idsegment.Client, error) {
 	return idsegment.New(issuer.Allocate, idsegment.Options{
 		BizTag:  bizTag,
 		Step:    rowIDSegmentStep,
@@ -1045,8 +1047,8 @@ func (s *ServiceContext) CloseAndReport() error {
 		if s.Recall != nil {
 			s.closeErr = errors.Join(s.closeErr, s.Recall.Close())
 		}
-		if s.IdSegmentStore != nil {
-			s.closeErr = errors.Join(s.closeErr, s.IdSegmentStore.Close())
+		if s.IdSegmentSource != nil {
+			s.closeErr = errors.Join(s.closeErr, s.IdSegmentSource.Close())
 		}
 		if s.PlayerNameStore != nil {
 			s.closeErr = errors.Join(s.closeErr, s.PlayerNameStore.Close())

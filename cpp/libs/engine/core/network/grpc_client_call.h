@@ -34,7 +34,10 @@ inline constexpr char kSessionBinMetaKey[] = "x-session-detail-bin";
 // 与 grpc::StatusCode 同值(线上 grpc-status 的数值)。只列调用方需要按名字判断的几个。
 inline constexpr uint32_t kGrpcStatusOk = 0;
 inline constexpr uint32_t kGrpcStatusCancelled = 1;
+inline constexpr uint32_t kGrpcStatusInvalidArgument = 3;
 inline constexpr uint32_t kGrpcStatusDeadlineExceeded = 4;
+inline constexpr uint32_t kGrpcStatusPermissionDenied = 7;
+inline constexpr uint32_t kGrpcStatusAborted = 10;
 inline constexpr uint32_t kGrpcStatusUnimplemented = 12;
 inline constexpr uint32_t kGrpcStatusInternal = 13;
 inline constexpr uint32_t kGrpcStatusUnavailable = 14;

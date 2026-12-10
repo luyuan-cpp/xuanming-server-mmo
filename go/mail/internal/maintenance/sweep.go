@@ -21,6 +21,9 @@ type Config struct {
 	Interval      time.Duration `json:",default=5m"`
 	RetentionDays int           `json:",default=7"`
 	BatchLimit    int           `json:",default=1000"`
+	// AssetOpRetentionDays:终态资产指令(APPLIED / REJECTED / ABANDONED)终结满这么多天后删除,与 guild / trade 的终态
+	// 保留期同为 30 天(2026-12-09,docs/design/player-data-capacity-and-slimming-audit.md「外围表清理」)。同一个 Mode 开关。
+	AssetOpRetentionDays int `json:",default=30"`
 }
 
 func (c Config) Defaults() Config {
@@ -36,11 +39,15 @@ func (c Config) Defaults() Config {
 	if c.BatchLimit == 0 {
 		c.BatchLimit = 1000
 	}
+	if c.AssetOpRetentionDays == 0 {
+		c.AssetOpRetentionDays = 30
+	}
 	return c
 }
 func (c Config) Validate() error {
-	if (c.Mode != config.SweepModeReportOnly && c.Mode != config.SweepModeDelete) || c.Interval < time.Second || c.Interval > 24*time.Hour || c.RetentionDays < 1 || c.RetentionDays > 36500 || c.BatchLimit < 1 || c.BatchLimit > 10000 {
-		return errors.New("Sweep模式/周期/保留期/批次无效")
+	if (c.Mode != config.SweepModeReportOnly && c.Mode != config.SweepModeDelete) || c.Interval < time.Second || c.Interval > 24*time.Hour || c.RetentionDays < 1 || c.RetentionDays > 36500 || c.BatchLimit < 1 || c.BatchLimit > 10000 ||
+		c.AssetOpRetentionDays < 1 || c.AssetOpRetentionDays > 36500 {
+		return errors.New("invalid Sweep mode, interval, retention, asset op retention or batch limit")
 	}
 	return nil
 }
@@ -48,6 +55,7 @@ func (c Config) Validate() error {
 // Sweeper 是过期清理用到的存储能力。*data.Repo 满足它;单测注入假实现,不连库。
 type Sweeper interface {
 	Sweep(ctx context.Context, cutoff uint64, limit int, deleteRows bool, owned workshard.Filter) (data.SweepReport, error)
+	SweepTerminalAssetOps(ctx context.Context, cutoff uint64, limit int, deleteRows bool, owned workshard.Filter) (data.SweepStats, error)
 }
 
 var _ Sweeper = (*data.Repo)(nil)
@@ -118,8 +126,9 @@ func sweepTick(ctx context.Context, repo Sweeper, c Config, owns func(key string
 // 它用自己的 30 秒预算跑完,停机不会把一笔删除截在半路、留下结局未知。
 func sweepRound(ctx context.Context, repo Sweeper, c Config, owns func(key string) bool, root *drainproof.Session) {
 	owned := workshard.SQLFilter(owns, data.SweepWorkKind, data.SweepShardColumn)
+	ownedOps := workshard.SQLFilter(owns, data.SweepWorkKind, data.AssetOpSweepShardColumn)
 	if root == nil {
-		_ = sweepOwned(ctx, repo, c, owned)
+		_ = sweepOwned(ctx, repo, c, owned, ownedOps)
 		return
 	}
 	finish, err := root.Enter()
@@ -133,20 +142,48 @@ func sweepRound(ctx context.Context, repo Sweeper, c Config, owns func(key strin
 			panic(recovered)
 		}
 	}()
-	if err := sweepOwned(context.WithoutCancel(ctx), repo, c, owned); err != nil && c.Mode == config.SweepModeDelete && !authoritysql.IsWriterFrozen(err) {
+	if err := sweepOwned(context.WithoutCancel(ctx), repo, c, owned, ownedOps); err != nil && c.Mode == config.SweepModeDelete && !authoritysql.IsWriterFrozen(err) {
 		root.Hold()
 	}
 }
 
-// sweepOwned 清 owned 那些片里保留期外的邮件,刷新 sweep 指标。单轮预算 30 秒(周期更短时取周期),跑不完下一轮接着清。
-func sweepOwned(ctx context.Context, repo Sweeper, c Config, owned workshard.Filter) error {
-	cutoff, ok, cutErr := dbguard.SweepCutoffMs(c.RetentionDays, c.BatchLimit, time.Now().UnixMilli())
-	if cutErr != nil || !ok {
-		return cutErr
-	}
+// sweepOwned 清 owned 那些片里保留期外的邮件与终态资产指令(ownedOps 是同一份归属、按资产指令表的列生成),刷新 sweep 指标。
+// 两步各自单轮预算 30 秒(周期更短时取周期),跑不完下一轮接着清;前一步失败不挡后一步,两个错误一起回。
+func sweepOwned(ctx context.Context, repo Sweeper, c Config, owned, ownedOps workshard.Filter) error {
 	budget := 30 * time.Second
 	if c.Interval < budget {
 		budget = c.Interval
+	}
+	return errors.Join(sweepExpiredMails(ctx, repo, c, owned, budget), sweepTerminalAssetOps(ctx, repo, c, ownedOps, budget))
+}
+
+// sweepTerminalAssetOps 清终结满 AssetOpRetentionDays 的资产指令(data.Repo.SweepTerminalAssetOps)。
+func sweepTerminalAssetOps(ctx context.Context, repo Sweeper, c Config, owned workshard.Filter, budget time.Duration) error {
+	cutoff, ok, err := dbguard.SweepCutoffMs(c.AssetOpRetentionDays, c.BatchLimit, time.Now().UnixMilli())
+	if err != nil || !ok {
+		return err
+	}
+	call, cancel := context.WithTimeout(ctx, budget)
+	defer cancel()
+	stats, err := repo.SweepTerminalAssetOps(call, cutoff, c.BatchLimit, c.Mode == config.SweepModeDelete, owned)
+	metrics.SetSweepCandidateRows(metrics.TableAssetOp, c.Mode, float64(stats.Candidates))
+	metrics.AddSweepDeleted(metrics.TableAssetOp, float64(stats.Deleted))
+	if c.Mode == config.SweepModeDelete {
+		dbguard.ReportDeleted(call, "mmorpg_mail", metrics.TableAssetOp, "rows", clampInt64(stats.Deleted))
+	} else if err == nil {
+		dbguard.ReportPending(call, "mmorpg_mail", metrics.TableAssetOp, "rows", clampInt64(stats.Candidates))
+	}
+	if err != nil {
+		logx.Errorf("[mail] terminal asset op sweep failed mode=%s reason=%T", c.Mode, err)
+	}
+	return err
+}
+
+// sweepExpiredMails 清 owned 那些片里保留期外的邮件。
+func sweepExpiredMails(ctx context.Context, repo Sweeper, c Config, owned workshard.Filter, budget time.Duration) error {
+	cutoff, ok, cutErr := dbguard.SweepCutoffMs(c.RetentionDays, c.BatchLimit, time.Now().UnixMilli())
+	if cutErr != nil || !ok {
+		return cutErr
 	}
 	call, cancel := context.WithTimeout(ctx, budget)
 	defer cancel()

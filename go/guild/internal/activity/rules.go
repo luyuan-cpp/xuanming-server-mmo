@@ -321,11 +321,11 @@ func buildRewardBundle(rewardID uint32, rewardOf func(uint32) (*tablepb.RewardTa
 		return nil, nil
 	}
 	if rewardOf == nil {
-		return nil, errors.New("奖励包构建缺少 Reward 表查询")
+		return nil, errors.New("reward bundle build is missing the Reward table lookup")
 	}
 	row, ok := rewardOf(rewardID)
 	if !ok || row == nil {
-		return nil, fmt.Errorf("Reward 表缺少 id=%d 的行", rewardID)
+		return nil, fmt.Errorf("Reward table is missing row id=%d", rewardID)
 	}
 	sums := make(map[uint32]uint64, len(row.GetReward()))
 	var total uint64
@@ -337,15 +337,15 @@ func buildRewardBundle(rewardID uint32, rewardOf func(uint32) (*tablepb.RewardTa
 		item := slot.GetRewardItem()
 		// 有数量却没物品:多半是漏填了物品列。当空槽跳过会让玩家少拿一份而没人发现。
 		if item == 0 {
-			return nil, fmt.Errorf("Reward[%d] 第 %d 槽 reward_item=0 而 reward_count=%d", rewardID, i+1, count)
+			return nil, fmt.Errorf("Reward[%d] slot %d has reward_item=0 but reward_count=%d", rewardID, i+1, count)
 		}
 		total += uint64(count)
 		if total > 4096 {
-			return nil, fmt.Errorf("Reward[%d] 总物品数量超过资产通道4096上限", rewardID)
+			return nil, fmt.Errorf("Reward[%d] total item count exceeds the asset channel cap of 4096", rewardID)
 		}
 		sums[item] += uint64(count)
 		if sums[item] > math.MaxUint32 {
-			return nil, fmt.Errorf("Reward[%d] 物品 %d 合并后数量 %d 超过 uint32", rewardID, item, sums[item])
+			return nil, fmt.Errorf("Reward[%d] item %d merged count %d exceeds uint32", rewardID, item, sums[item])
 		}
 	}
 	if len(sums) == 0 {
@@ -413,17 +413,17 @@ func BuildView(row *tablepb.GuildActivityTable, in ViewInput) (*guildpb.GuildAct
 
 func buildView(row *tablepb.GuildActivityTable, in ViewInput, rewardOf func(uint32) (*tablepb.RewardTable, bool)) (*guildpb.GuildActivityView, error) {
 	if row == nil {
-		return nil, errors.New("活动视图:配表行为空")
+		return nil, errors.New("activity view: config row is nil")
 	}
 	if in.Rule == nil {
-		return nil, fmt.Errorf("活动视图:GuildRule 表缺少 id=%d 的规则行", RuleRowID)
+		return nil, fmt.Errorf("activity view: GuildRule table is missing the rule row id=%d", RuleRowID)
 	}
 	if in.Now.IsZero() {
-		return nil, errors.New("活动视图:ViewInput.Now 未设置")
+		return nil, errors.New("activity view: ViewInput.Now is not set")
 	}
 	bundle, err := buildRewardBundle(row.GetRewardId(), rewardOf)
 	if err != nil {
-		return nil, fmt.Errorf("活动视图 GuildActivity[%d]:%w", row.GetId(), err)
+		return nil, fmt.Errorf("activity view GuildActivity[%d]: %w", row.GetId(), err)
 	}
 
 	nowMs := uint64(in.Now.UnixMilli())

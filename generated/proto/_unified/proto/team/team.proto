@@ -51,6 +51,8 @@ service ClientPlayerTeam {
   rpc SetTeamFormation(SetTeamFormationRequest) returns (TeamResponse) {}
   // 队长一键召集队员归队(仅追加在末尾,受团队级服务端冷却约束)。
   rpc RecallTeamMembers(RecallTeamMembersRequest) returns (TeamResponse) {}
+  // 组队实时语音凭证签发(按端分流:LiveKit / 微信小游戏 wx.joinVoIPChat / 抖音小游戏火山 RTC,仅追加在末尾)。
+  rpc RequestTeamVoiceToken(RequestTeamVoiceTokenRequest) returns (RequestTeamVoiceTokenResponse) {}
 }
 
 // ---------------- 请求 ----------------
@@ -162,6 +164,55 @@ message RecallTeamMembersRequest {
   string request_id = 2;
 }
 
+// ---------------- 组队实时语音(docs/design/team-voice-channel.md) ----------------
+
+enum TeamVoicePlatform {
+  TEAM_VOICE_PLATFORM_UNSPECIFIED = 0;
+  TEAM_VOICE_PLATFORM_LIVEKIT = 1;          // PC / iOS / Android / 标准浏览器 WebGL
+  TEAM_VOICE_PLATFORM_WECHAT_MINIGAME = 2;  // 微信小游戏 wx.joinVoIPChat
+  TEAM_VOICE_PLATFORM_DOUYIN_MINIGAME = 3;  // 抖音小游戏 tt.getRtcEngine()(火山引擎 RTC)
+}
+
+message RequestTeamVoiceTokenRequest {
+  uint64 expected_team_id = 1;      // 绑定当前队伍;为 0 或不一致 fail-closed 回 kTeamHasNotTeamId
+  TeamVoicePlatform platform = 2;   // 客户端真实运行形态
+  string minigame_login_code = 3;   // 仅 WECHAT_MINIGAME 必填:当次 wx.login() 一次性 code
+}
+
+message TeamVoiceLiveKitCredentials {
+  string server_url = 1;            // wss://... LiveKit 信令地址
+  string room_name = 2;             // 服务端派生的防猜房间名
+  string participant_identity = 3;  // 服务端权威身份("p_<player_id>")
+  string access_token = 4;          // 短期 HS256 JWT(仅限本房语音)
+}
+
+message TeamVoiceWechatCredentials {
+  string group_id = 1;              // 微信 VoIPChat 房间标识
+  string nonce_str = 2;             // 随机串(<128 字符)
+  int64 time_stamp = 3;             // 秒级 Unix 时间戳
+  string signature = 4;             // HMAC-SHA256(session_key, sort([appId,groupId,nonceStr,timeStamp]).join(""))
+}
+
+message TeamVoiceDouyinCredentials {
+  string app_id = 1;                // 火山 RTC AppID(24 字符)
+  string channel_id = 2;            // 语音房间号
+  string user_id = 3;               // 服务端权威用户标识("p_<player_id>")
+  string token = 4;                 // 火山 RTC 001 AccessToken
+}
+
+message RequestTeamVoiceTokenResponse {
+  TipInfoMessage error_message = 1;
+  TeamVoicePlatform platform = 2;
+  uint64 team_id = 3;
+  uint64 membership_epoch = 4;      // 签发时该队员的成员关系代次;客户端离队/换队立即作废
+  int64 expire_at_ms = 5;           // 凭证到期 Unix 毫秒
+  oneof credentials {
+    TeamVoiceLiveKitCredentials livekit = 6;
+    TeamVoiceWechatCredentials wechat = 7;
+    TeamVoiceDouyinCredentials douyin = 8;
+  }
+}
+
 // ---------------- 回包 / 显示层视图(AGENTS §11.6:在线态只出现在这里) ----------------
 
 message TeamResponse {
@@ -268,6 +319,8 @@ message TeamView {
   uint32 ranked_rule_version = 21;
   // 跑图跟随队形样式(存储于 TeamRecord,跨场景 / 跨节点保持一致)。
   TeamFollowFormationStyle follow_formation = 22;
+  // 服务端已开启并配置组队实时语音时为 true;未开启或旧服务端默认 false,客户端据此整块隐藏入口(防首审空按钮)。
+  bool voice_supported = 23;
 }
 
 enum TeamChangeReason {

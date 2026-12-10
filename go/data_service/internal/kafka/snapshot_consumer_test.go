@@ -73,7 +73,7 @@ func TestSnapshotConsumer_DuplicateGuidStillCommits(t *testing.T) {
 	reader.push(snapMsg(t, 0, 1, validSnap(5)), snapMsg(t, 0, 2, validSnap(5)))
 
 	require.Eventually(t, func() bool { return reader.committedMax()[0] == 2 }, eventually, 10*time.Millisecond)
-	assert.Equal(t, 2, sink.callCount(), "dedup is the sink's check-then-insert; consumer always asks")
+	assert.Equal(t, 2, sink.callCount(), "dedup is the sink's job (unique key on the snapshot guid); consumer always asks")
 
 	cancel()
 	assert.NoError(t, waitDone(t, done))

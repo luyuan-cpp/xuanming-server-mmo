@@ -607,9 +607,9 @@ func econGoods(shop *guildpb.GetGuildShopResponse, goodsID uint32) *guildpb.Guil
 // econTipHint 只给最常见的一种误配写人话:资产通道没开时,经济写 RPC 一律回 kGuildAssetPending。
 func econTipHint(tip uint32) string {
 	if tip == tipGuildAssetPending {
-		return "kGuildAssetPending:资产通道未开(guild.yaml AssetOp.Enabled=false),或还有未结算的单"
+		return "kGuildAssetPending: the asset channel is not open (guild.yaml AssetOp.Enabled=false), or there are unsettled orders"
 	}
-	return "见 data/tip/Tip.xlsx"
+	return "see data/tip/Tip.xlsx"
 }
 
 // guildEconomyIsSceneMessage:经济段自己发的 scene 请求(读背包、GM 加 / 扣货币)。它们的回包经 smokeCaller

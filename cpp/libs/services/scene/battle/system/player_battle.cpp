@@ -1516,8 +1516,8 @@ namespace
 
 bool PlayerBattleSystem::IsWorldTideActiveOnScene(uint64_t nowUnixSec, uint32_t sceneConfigId)
 {
-	// shortcut: uses default tide schedule [2,3,5]/3600s/2400s, read WorldMapOverview snapshot if ops customizes tide schedule
-	constexpr std::array<uint32_t, 3> kTideCandidates = {2u, 3u, 5u};
+	// shortcut: uses default tide schedule [2,3,4]/3600s/2400s, read WorldMapOverview snapshot if ops customizes tide schedule
+	constexpr std::array<uint32_t, 3> kTideCandidates = {2u, 3u, 4u};
 	constexpr uint64_t kTideIntervalSec = 3600ull;
 	constexpr uint64_t kTideDurationSec = 2400ull;
 	if (sceneConfigId == 0u || (nowUnixSec % kTideIntervalSec) >= kTideDurationSec)
@@ -1667,7 +1667,7 @@ void PlayerBattleSystem::PrepareBattle(const ::PrepareBattleRequest& request, ::
 			return;
 		}
 	}
-	// 卷四·三境明雷野外首领试炼（boss_trial_kind 12..14）：玩家必须身处对应野外图（八景岛2 / 碧渊水宫5 / 月汐湾3），防原地跨图偷开。
+	// 卷四·三境明雷野外首领试炼（boss_trial_kind 12..14）：玩家必须身处对应野外图（八景岛2 / 青岚镇4 / 月汐湾3），防原地跨图偷开。
 	if (turnbattle::IsWildBossTrialKind(bossTrialKind) && dungeonRow != nullptr && dungeonRow->scene_id() > 1u)
 	{
 		uint32_t currentSceneConfigId = 0;
@@ -1774,6 +1774,11 @@ void PlayerBattleSystem::PrepareBattle(const ::PrepareBattleRequest& request, ::
 	// 正式人宠会武(season_id != 0 && !use_free_preset)、首领试炼与五行幻境本人流派均使用本人真实装备/词条/法宝/技能/宝宝快照。
 	uint32_t errorTipId = kSuccess;
 	const bool allowEmptyPuzzlePet = bossTrialKind == turnbattle::kBossTrialKindTacticalPuzzle;
+	const bool isSkillClone =
+		request.match_mode() == turnbattle::kMatchModeSkillClone ||
+		turnbattle::IsSkillCloneBossTrialKind(bossTrialKind) ||
+		(request.has_ranked_context() && request.ranked_context().skill_clone_rule() != ::SKILL_CLONE_NONE) ||
+		(request.has_custom_duel_rules() && request.custom_duel_rules().skill_clone_rule() != ::SKILL_CLONE_NONE);
 	const bool towerFairPreset = isWuxingTower && towerCtx.use_free_preset();
 	::RankedMatchContext effectiveRankedCtx;
 	const ::RankedMatchContext* rankedCtxPtr = &request.ranked_context();
@@ -1799,7 +1804,7 @@ void PlayerBattleSystem::PrepareBattle(const ::PrepareBattleRequest& request, ::
 	}
 	const bool effectiveFreePreset = useFreePreset || towerFairPreset;
 	const bool built = effectiveFreePreset
-		? BuildCompetitiveBattleSnapshot(player, *rankedCtxPtr, *response.mutable_snapshot(), errorTipId, allowEmptyPuzzlePet)
+		? BuildCompetitiveBattleSnapshot(player, *rankedCtxPtr, *response.mutable_snapshot(), errorTipId, allowEmptyPuzzlePet || isSkillClone)
 		: BuildBattleSnapshot(player, *response.mutable_snapshot(), errorTipId);
 	if (!built)
 	{

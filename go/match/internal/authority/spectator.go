@@ -15,20 +15,20 @@ import (
 	pb "proto/match"
 )
 
-var ErrSpectatorBusy = errors.New("观战原意图尚未关闭或玩家已有匹配占用")
+var ErrSpectatorBusy = errors.New("original spectate intent not closed yet or player already has a match occupancy")
 
 // 下列拒绝原因都包装 ErrSpectatorBusy：既有 errors.Is(err, ErrSpectatorBusy) 判断不变，
 // logic 层据此给客户端明确结论；没有细分的裸 ErrSpectatorBusy 仍按未确认处理。
 var (
 	// ErrSpectatorSuperseded：玩家已有更新的观战请求头，本请求不能再推进。替代发生时
 	// SpectatorIntent 已在同一事务给本请求的意图记下关闭原因「已在观战中」，首答与重放同结论。
-	ErrSpectatorSuperseded = fmt.Errorf("%w: 已被更新的观战请求替代", ErrSpectatorBusy)
+	ErrSpectatorSuperseded = fmt.Errorf("%w: superseded by a newer spectate request", ErrSpectatorBusy)
 	// ErrSpectatorOccupied：玩家仍有尚未证实关闭的旧观战占用。
-	ErrSpectatorOccupied = fmt.Errorf("%w: 旧观战占用尚未关闭", ErrSpectatorBusy)
+	ErrSpectatorOccupied = fmt.Errorf("%w: previous spectate occupancy not closed yet", ErrSpectatorBusy)
 	// ErrSpectatorFormationClosed：目标成局已不在可观战的已建房状态，或建房端点已变。
-	ErrSpectatorFormationClosed = fmt.Errorf("%w: 目标成局不可观战", ErrSpectatorBusy)
+	ErrSpectatorFormationClosed = fmt.Errorf("%w: target formation is not watchable", ErrSpectatorBusy)
 	// ErrSpectatorIntentClosed：本请求的观战意图已关闭；结论读意图上保存的 close_tip。
-	ErrSpectatorIntentClosed = fmt.Errorf("%w: 原观战请求已关闭", ErrSpectatorBusy)
+	ErrSpectatorIntentClosed = fmt.Errorf("%w: original spectate request already closed", ErrSpectatorBusy)
 )
 
 const spectatorColumns = "player_id,operation_id,battle_id,target_endpoint,target_instance_id,state,request_payload,owner_account,owner_revision,add_request,updated_ms,request_high,request_low"
@@ -554,7 +554,7 @@ func (s *Store) AdvanceSpectatorForHead(ctx context.Context, original *pb.MatchS
 // expectedHead为空表示后台沿原op推进；返回false表示原op已证实关闭，结论以意图上先写的原因为准。
 func (s *Store) RejectSpectator(ctx context.Context, original *pb.MatchSpectatorRecord, closeTip uint32, expectedHead string) (bool, error) {
 	if closeTip == 0 {
-		return false, errors.New("观战拒绝必须携带关闭原因")
+		return false, errors.New("spectate rejection must carry a close reason")
 	}
 	return s.advanceSpectator(ctx, original, 3, expectedHead, spectatorConclusion{closeTip: closeTip})
 }

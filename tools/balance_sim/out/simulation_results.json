@@ -1,0 +1,2896 @@
+{
+  "seed": 20261210,
+  "total_simulated_battles": 12650,
+  "pve": {
+    "total_pve_battles": 6064,
+    "scenarios": [
+      {
+        "label": "D1_Lv1_Solo_Trash(M1,M2)",
+        "dungeon_id": 1,
+        "kind": "trash",
+        "player_level": 1,
+        "party_size": 1,
+        "trials": 288,
+        "win_rate": 1.0,
+        "ttk": {
+          "mean": 3.094,
+          "p50": 3.0,
+          "p95": 4.0,
+          "min": 2.0,
+          "max": 4.0
+        },
+        "mean_party_hp_pct": 0.789,
+        "anomaly": "TRASH_TOO_SLOW_OR_LETHAL (TTK=3.094, win=1.0)"
+      },
+      {
+        "label": "D4_Lv10_Solo_Capture(M1,M2)",
+        "dungeon_id": 4,
+        "kind": "trash",
+        "player_level": 10,
+        "party_size": 1,
+        "trials": 288,
+        "win_rate": 1.0,
+        "ttk": {
+          "mean": 1.0,
+          "p50": 1.0,
+          "p95": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "mean_party_hp_pct": 1.0,
+        "anomaly": "OVERKILL_ONE_ROUND (mean TTK 1.0 < 1.5T target)"
+      },
+      {
+        "label": "D2_Lv25_Solo_Mid(M6,M7)",
+        "dungeon_id": 2,
+        "kind": "trash",
+        "player_level": 25,
+        "party_size": 1,
+        "trials": 288,
+        "win_rate": 1.0,
+        "ttk": {
+          "mean": 2.0,
+          "p50": 2.0,
+          "p95": 2.0,
+          "min": 2.0,
+          "max": 2.0
+        },
+        "mean_party_hp_pct": 0.958,
+        "anomaly": null
+      },
+      {
+        "label": "D3_Lv45_3Man_Boss(M11,12,16)",
+        "dungeon_id": 3,
+        "kind": "elite",
+        "player_level": 45,
+        "party_size": 3,
+        "trials": 288,
+        "win_rate": 1.0,
+        "ttk": {
+          "mean": 1.385,
+          "p50": 1.0,
+          "p95": 2.0,
+          "min": 1.0,
+          "max": 2.0
+        },
+        "mean_party_hp_pct": 0.992,
+        "anomaly": null
+      },
+      {
+        "label": "D3_Lv85_Solo_Overgeared(M11,12,16)",
+        "dungeon_id": 3,
+        "kind": "trash",
+        "player_level": 85,
+        "party_size": 1,
+        "trials": 288,
+        "win_rate": 1.0,
+        "ttk": {
+          "mean": 2.215,
+          "p50": 2.0,
+          "p95": 3.0,
+          "min": 1.0,
+          "max": 3.0
+        },
+        "mean_party_hp_pct": 0.947,
+        "anomaly": null
+      },
+      {
+        "label": "D202_Lv15_Wild_T1(M201-203)",
+        "dungeon_id": 202,
+        "kind": "trash",
+        "player_level": 15,
+        "party_size": 1,
+        "trials": 288,
+        "win_rate": 1.0,
+        "ttk": {
+          "mean": 1.0,
+          "p50": 1.0,
+          "p95": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "mean_party_hp_pct": 1.0,
+        "anomaly": "OVERKILL_ONE_ROUND (mean TTK 1.0 < 1.5T target)"
+      },
+      {
+        "label": "D215_Lv40_Wild_T2(M217-219)",
+        "dungeon_id": 215,
+        "kind": "trash",
+        "player_level": 40,
+        "party_size": 1,
+        "trials": 288,
+        "win_rate": 1.0,
+        "ttk": {
+          "mean": 1.0,
+          "p50": 1.0,
+          "p95": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "mean_party_hp_pct": 1.0,
+        "anomaly": "OVERKILL_ONE_ROUND (mean TTK 1.0 < 1.5T target)"
+      },
+      {
+        "label": "BT101_NormalRejuv_Lv30_Solo",
+        "dungeon_id": 101,
+        "kind": "boss_normal",
+        "player_level": 30,
+        "party_size": 1,
+        "trials": 288,
+        "win_rate": 1.0,
+        "ttk": {
+          "mean": 2.212,
+          "p50": 2.0,
+          "p95": 3.0,
+          "min": 2.0,
+          "max": 3.0
+        },
+        "mean_party_hp_pct": 0.948,
+        "anomaly": null
+      },
+      {
+        "label": "BT101_NormalRejuv_Lv30_3Man",
+        "dungeon_id": 101,
+        "kind": "boss_normal",
+        "player_level": 30,
+        "party_size": 3,
+        "trials": 288,
+        "win_rate": 1.0,
+        "ttk": {
+          "mean": 1.997,
+          "p50": 2.0,
+          "p95": 2.0,
+          "min": 1.0,
+          "max": 2.0
+        },
+        "mean_party_hp_pct": 0.977,
+        "anomaly": "BOSS_TRIVIAL_MELT (mean TTK 1.997 < 2.0T)"
+      },
+      {
+        "label": "BT102_HardRejuv_Lv60_3Man",
+        "dungeon_id": 102,
+        "kind": "boss_hard",
+        "player_level": 60,
+        "party_size": 3,
+        "trials": 288,
+        "win_rate": 1.0,
+        "ttk": {
+          "mean": 1.0,
+          "p50": 1.0,
+          "p95": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "mean_party_hp_pct": 1.0,
+        "anomaly": "BOSS_TRIVIAL_MELT (mean TTK 1.0 < 2.0T)"
+      },
+      {
+        "label": "BT103_NormalStance_Lv45_3Man",
+        "dungeon_id": 103,
+        "kind": "boss_normal",
+        "player_level": 45,
+        "party_size": 3,
+        "trials": 288,
+        "win_rate": 1.0,
+        "ttk": {
+          "mean": 1.0,
+          "p50": 1.0,
+          "p95": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "mean_party_hp_pct": 1.0,
+        "anomaly": "BOSS_TRIVIAL_MELT (mean TTK 1.0 < 2.0T)"
+      },
+      {
+        "label": "BT104_HardStance_Lv85_3Man",
+        "dungeon_id": 104,
+        "kind": "boss_hard",
+        "player_level": 85,
+        "party_size": 3,
+        "trials": 288,
+        "win_rate": 1.0,
+        "ttk": {
+          "mean": 1.0,
+          "p50": 1.0,
+          "p95": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "mean_party_hp_pct": 1.0,
+        "anomaly": "BOSS_TRIVIAL_MELT (mean TTK 1.0 < 2.0T)"
+      },
+      {
+        "label": "BT106_HardBarrier_Lv85_3Man",
+        "dungeon_id": 106,
+        "kind": "boss_hard",
+        "player_level": 85,
+        "party_size": 3,
+        "trials": 288,
+        "win_rate": 1.0,
+        "ttk": {
+          "mean": 1.0,
+          "p50": 1.0,
+          "p95": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "mean_party_hp_pct": 1.0,
+        "anomaly": "BOSS_TRIVIAL_MELT (mean TTK 1.0 < 2.0T)"
+      },
+      {
+        "label": "BT108_HardVenom_Lv85_3Man",
+        "dungeon_id": 108,
+        "kind": "boss_hard",
+        "player_level": 85,
+        "party_size": 3,
+        "trials": 288,
+        "win_rate": 1.0,
+        "ttk": {
+          "mean": 1.0,
+          "p50": 1.0,
+          "p95": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "mean_party_hp_pct": 1.0,
+        "anomaly": "BOSS_TRIVIAL_MELT (mean TTK 1.0 < 2.0T)"
+      },
+      {
+        "label": "BT112_DualGuard_Lv85_5Man",
+        "dungeon_id": 112,
+        "kind": "boss_hard",
+        "player_level": 85,
+        "party_size": 5,
+        "trials": 288,
+        "win_rate": 1.0,
+        "ttk": {
+          "mean": 1.153,
+          "p50": 1.0,
+          "p95": 2.0,
+          "min": 1.0,
+          "max": 2.0
+        },
+        "mean_party_hp_pct": 1.0,
+        "anomaly": "BOSS_TRIVIAL_MELT (mean TTK 1.153 < 2.0T)"
+      },
+      {
+        "label": "BT113_WildWind_Lv60_3Man",
+        "dungeon_id": 113,
+        "kind": "boss_normal",
+        "player_level": 60,
+        "party_size": 3,
+        "trials": 288,
+        "win_rate": 1.0,
+        "ttk": {
+          "mean": 1.0,
+          "p50": 1.0,
+          "p95": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "mean_party_hp_pct": 1.0,
+        "anomaly": "BOSS_TRIVIAL_MELT (mean TTK 1.0 < 2.0T)"
+      },
+      {
+        "label": "BT114_WildBell_Lv60_3Man",
+        "dungeon_id": 114,
+        "kind": "boss_normal",
+        "player_level": 60,
+        "party_size": 3,
+        "trials": 288,
+        "win_rate": 1.0,
+        "ttk": {
+          "mean": 1.0,
+          "p50": 1.0,
+          "p95": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "mean_party_hp_pct": 1.0,
+        "anomaly": "BOSS_TRIVIAL_MELT (mean TTK 1.0 < 2.0T)"
+      },
+      {
+        "label": "BT115_WildTide_Lv60_3Man",
+        "dungeon_id": 115,
+        "kind": "boss_normal",
+        "player_level": 60,
+        "party_size": 3,
+        "trials": 288,
+        "win_rate": 1.0,
+        "ttk": {
+          "mean": 1.0,
+          "p50": 1.0,
+          "p95": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "mean_party_hp_pct": 1.0,
+        "anomaly": "BOSS_TRIVIAL_MELT (mean TTK 1.0 < 2.0T)"
+      }
+    ],
+    "festival_beast_tiers": [
+      {
+        "tier_id": 1,
+        "level_range": "1-9",
+        "tested_player_level": 5,
+        "win_rate": 1.0,
+        "mean_ttk": 2.77
+      },
+      {
+        "tier_id": 2,
+        "level_range": "10-19",
+        "tested_player_level": 14,
+        "win_rate": 0.5167,
+        "mean_ttk": 8.97
+      },
+      {
+        "tier_id": 3,
+        "level_range": "20-34",
+        "tested_player_level": 27,
+        "win_rate": 0.8,
+        "mean_ttk": 7.37
+      },
+      {
+        "tier_id": 4,
+        "level_range": "35-49",
+        "tested_player_level": 42,
+        "win_rate": 0.8333,
+        "mean_ttk": 6.83
+      },
+      {
+        "tier_id": 5,
+        "level_range": "50-64",
+        "tested_player_level": 57,
+        "win_rate": 0.7167,
+        "mean_ttk": 7.47
+      },
+      {
+        "tier_id": 6,
+        "level_range": "65-79",
+        "tested_player_level": 72,
+        "win_rate": 0.7333,
+        "mean_ttk": 8.2
+      },
+      {
+        "tier_id": 7,
+        "level_range": "80-99",
+        "tested_player_level": 85,
+        "win_rate": 0.35,
+        "mean_ttk": 8.03
+      },
+      {
+        "tier_id": 8,
+        "level_range": "100-120",
+        "tested_player_level": 85,
+        "win_rate": 0.0,
+        "mean_ttk": 8.0
+      }
+    ],
+    "class_solo_d2_lv30": {
+      "1": {
+        "win_rate": 1.0,
+        "mean_ttk": 2.0
+      },
+      "2": {
+        "win_rate": 1.0,
+        "mean_ttk": 2.0
+      },
+      "3": {
+        "win_rate": 1.0,
+        "mean_ttk": 2.0
+      },
+      "4": {
+        "win_rate": 1.0,
+        "mean_ttk": 2.0
+      }
+    }
+  },
+  "pvp": {
+    "total_pvp_battles": 6586,
+    "ranked_preset_1v1_lv30": {
+      "battles": 1296,
+      "mean_rounds": 8.89,
+      "matrix": {
+        "101破阵+201破甲": {
+          "101破阵+201破甲": 0.5,
+          "102控场+202灵咒": 1.0,
+          "103守心+203护主": 1.0
+        },
+        "102控场+202灵咒": {
+          "101破阵+201破甲": 0.0,
+          "102控场+202灵咒": 0.5,
+          "103守心+203护主": 1.0
+        },
+        "103守心+203护主": {
+          "101破阵+201破甲": 0.0,
+          "102控场+202灵咒": 0.0,
+          "103守心+203护主": 0.5
+        }
+      },
+      "overall_win_rate": {
+        "101破阵+201破甲": 1.0,
+        "102控场+202灵咒": 0.5,
+        "103守心+203护主": 0.0
+      },
+      "win_rate_spread": 1.0,
+      "exceeds_8pct_gate": true
+    },
+    "class_arena_1v1_lv60": {
+      "battles": 1728,
+      "mean_rounds": 8.59,
+      "matrix": {
+        "破军(物理/金)": {
+          "破军(物理/金)": 0.5,
+          "玄霄(法群/火)": 1.0,
+          "丹心(治疗/木)": 1.0,
+          "逐风(高速/风)": 0.8681
+        },
+        "玄霄(法群/火)": {
+          "破军(物理/金)": 0.0,
+          "玄霄(法群/火)": 0.5,
+          "丹心(治疗/木)": 0.7014,
+          "逐风(高速/风)": 0.0
+        },
+        "丹心(治疗/木)": {
+          "破军(物理/金)": 0.0,
+          "玄霄(法群/火)": 0.2847,
+          "丹心(治疗/木)": 0.5,
+          "逐风(高速/风)": 0.0069
+        },
+        "逐风(高速/风)": {
+          "破军(物理/金)": 0.1319,
+          "玄霄(法群/火)": 1.0,
+          "丹心(治疗/木)": 0.9722,
+          "逐风(高速/风)": 0.5
+        }
+      },
+      "overall_win_rate": {
+        "破军(物理/金)": 0.956,
+        "玄霄(法群/火)": 0.2338,
+        "丹心(治疗/木)": 0.0972,
+        "逐风(高速/风)": 0.7014
+      },
+      "win_rate_spread": 0.8588,
+      "exceeds_8pct_gate": true
+    },
+    "class_squad_3v3_lv60": {
+      "battles": 1440,
+      "mean_rounds": 10.59,
+      "matrix": {
+        "双破军+丹心": {
+          "双破军+丹心": 0.5,
+          "破军+玄霄+丹心": 0.6944,
+          "双玄霄+丹心": 0.4722,
+          "逐风+破军+丹心": 0.5972,
+          "纯攻速三核(破+玄+风)": 0.4028
+        },
+        "破军+玄霄+丹心": {
+          "双破军+丹心": 0.2778,
+          "破军+玄霄+丹心": 0.5,
+          "双玄霄+丹心": 0.4306,
+          "逐风+破军+丹心": 0.2778,
+          "纯攻速三核(破+玄+风)": 0.7083
+        },
+        "双玄霄+丹心": {
+          "双破军+丹心": 0.4722,
+          "破军+玄霄+丹心": 0.7222,
+          "双玄霄+丹心": 0.5,
+          "逐风+破军+丹心": 0.3889,
+          "纯攻速三核(破+玄+风)": 0.6528
+        },
+        "逐风+破军+丹心": {
+          "双破军+丹心": 0.4444,
+          "破军+玄霄+丹心": 0.6111,
+          "双玄霄+丹心": 0.4722,
+          "逐风+破军+丹心": 0.5,
+          "纯攻速三核(破+玄+风)": 0.6806
+        },
+        "纯攻速三核(破+玄+风)": {
+          "双破军+丹心": 0.3889,
+          "破军+玄霄+丹心": 0.3611,
+          "双玄霄+丹心": 0.375,
+          "逐风+破军+丹心": 0.4444,
+          "纯攻速三核(破+玄+风)": 0.5
+        }
+      },
+      "overall_win_rate": {
+        "双破军+丹心": 0.5417,
+        "破军+玄霄+丹心": 0.4236,
+        "双玄霄+丹心": 0.559,
+        "逐风+破军+丹心": 0.5521,
+        "纯攻速三核(破+玄+风)": 0.3924
+      },
+      "win_rate_spread": 0.1666,
+      "exceeds_8pct_gate": true
+    },
+    "scroll_meta_3v3_lv85": {
+      "battles": 1722,
+      "mean_rounds": 5.59,
+      "matrix": {
+        "物理爆发核(天崩+断盾+愈战)": {
+          "物理爆发核(天崩+断盾+愈战)": 0.5,
+          "法术群爆核(归墟+紫霄+深谋)": 0.561,
+          "极致蓄力核(蓄锋+寻隙+断盾)": 1.0,
+          "全封控场队(封灵+混乱+冰封)": 1.0,
+          "毒火引爆队(蚀骨+焚心+毒火)": 0.6341,
+          "守心净阵队(净心+青莲+生生+映法)": 0.7073,
+          "季节免费印(合纵+玄脉4技)": 0.9512
+        },
+        "法术群爆核(归墟+紫霄+深谋)": {
+          "物理爆发核(天崩+断盾+愈战)": 0.4878,
+          "法术群爆核(归墟+紫霄+深谋)": 0.5,
+          "极致蓄力核(蓄锋+寻隙+断盾)": 0.9268,
+          "全封控场队(封灵+混乱+冰封)": 0.9512,
+          "毒火引爆队(蚀骨+焚心+毒火)": 0.7073,
+          "守心净阵队(净心+青莲+生生+映法)": 0.3659,
+          "季节免费印(合纵+玄脉4技)": 0.8293
+        },
+        "极致蓄力核(蓄锋+寻隙+断盾)": {
+          "物理爆发核(天崩+断盾+愈战)": 0.0,
+          "法术群爆核(归墟+紫霄+深谋)": 0.0976,
+          "极致蓄力核(蓄锋+寻隙+断盾)": 0.5,
+          "全封控场队(封灵+混乱+冰封)": 0.7561,
+          "毒火引爆队(蚀骨+焚心+毒火)": 0.0488,
+          "守心净阵队(净心+青莲+生生+映法)": 0.122,
+          "季节免费印(合纵+玄脉4技)": 0.4146
+        },
+        "全封控场队(封灵+混乱+冰封)": {
+          "物理爆发核(天崩+断盾+愈战)": 0.0,
+          "法术群爆核(归墟+紫霄+深谋)": 0.0732,
+          "极致蓄力核(蓄锋+寻隙+断盾)": 0.122,
+          "全封控场队(封灵+混乱+冰封)": 0.5,
+          "毒火引爆队(蚀骨+焚心+毒火)": 0.1463,
+          "守心净阵队(净心+青莲+生生+映法)": 0.0244,
+          "季节免费印(合纵+玄脉4技)": 0.122
+        },
+        "毒火引爆队(蚀骨+焚心+毒火)": {
+          "物理爆发核(天崩+断盾+愈战)": 0.1951,
+          "法术群爆核(归墟+紫霄+深谋)": 0.3171,
+          "极致蓄力核(蓄锋+寻隙+断盾)": 0.9512,
+          "全封控场队(封灵+混乱+冰封)": 0.9268,
+          "毒火引爆队(蚀骨+焚心+毒火)": 0.5,
+          "守心净阵队(净心+青莲+生生+映法)": 0.122,
+          "季节免费印(合纵+玄脉4技)": 0.7073
+        },
+        "守心净阵队(净心+青莲+生生+映法)": {
+          "物理爆发核(天崩+断盾+愈战)": 0.2927,
+          "法术群爆核(归墟+紫霄+深谋)": 0.6341,
+          "极致蓄力核(蓄锋+寻隙+断盾)": 0.8049,
+          "全封控场队(封灵+混乱+冰封)": 1.0,
+          "毒火引爆队(蚀骨+焚心+毒火)": 0.9756,
+          "守心净阵队(净心+青莲+生生+映法)": 0.5,
+          "季节免费印(合纵+玄脉4技)": 0.7317
+        },
+        "季节免费印(合纵+玄脉4技)": {
+          "物理爆发核(天崩+断盾+愈战)": 0.0488,
+          "法术群爆核(归墟+紫霄+深谋)": 0.122,
+          "极致蓄力核(蓄锋+寻隙+断盾)": 0.6341,
+          "全封控场队(封灵+混乱+冰封)": 0.9024,
+          "毒火引爆队(蚀骨+焚心+毒火)": 0.439,
+          "守心净阵队(净心+青莲+生生+映法)": 0.3902,
+          "季节免费印(合纵+玄脉4技)": 0.5
+        }
+      },
+      "overall_win_rate": {
+        "物理爆发核(天崩+断盾+愈战)": 0.8089,
+        "法术群爆核(归墟+紫霄+深谋)": 0.7114,
+        "极致蓄力核(蓄锋+寻隙+断盾)": 0.2398,
+        "全封控场队(封灵+混乱+冰封)": 0.0813,
+        "毒火引爆队(蚀骨+焚心+毒火)": 0.5366,
+        "守心净阵队(净心+青莲+生生+映法)": 0.7398,
+        "季节免费印(合纵+玄脉4技)": 0.4228
+      },
+      "win_rate_spread": 0.7276,
+      "exceeds_8pct_gate": true
+    },
+    "fairness_plus15_vs_plus10_lv85": {
+      "trials": 200,
+      "plus15_win_rate": 0.55,
+      "win_advantage_over_50pct": 0.05
+    },
+    "degenerate_spam_10039_vs_tactician": {
+      "trials": 200,
+      "spammer_win_rate": 0.94
+    }
+  },
+  "progression": {
+    "max_table_level": 85,
+    "level_86_to_100_status": "ABSENT_FROM_PLAYERLEVELEXP",
+    "level_86_to_100_cross_refs": {
+      "FestivalBeastTier_max_level": 120,
+      "Pet_max_level_cap": 120,
+      "PlayerLevelExp_total_to_85": 300000,
+      "est_battles_1_to_85_at_1050xp": 285.7
+    },
+    "exp_checkpoints": [
+      {
+        "level": 1,
+        "total_exp": 0,
+        "delta_exp": 0,
+        "delta_pct_change": 0.0,
+        "battles_at_1050xp": 0.0
+      },
+      {
+        "level": 10,
+        "total_exp": 4500,
+        "delta_exp": 650,
+        "delta_pct_change": 0.0,
+        "battles_at_1050xp": 0.62
+      },
+      {
+        "level": 20,
+        "total_exp": 11350,
+        "delta_exp": 766,
+        "delta_pct_change": 0.0241,
+        "battles_at_1050xp": 0.73
+      },
+      {
+        "level": 30,
+        "total_exp": 20000,
+        "delta_exp": 946,
+        "delta_pct_change": 0.0194,
+        "battles_at_1050xp": 0.9
+      },
+      {
+        "level": 40,
+        "total_exp": 32060,
+        "delta_exp": 1413,
+        "delta_pct_change": 0.0337,
+        "battles_at_1050xp": 1.35
+      },
+      {
+        "level": 50,
+        "total_exp": 48720,
+        "delta_exp": 1873,
+        "delta_pct_change": 0.0252,
+        "battles_at_1050xp": 1.78
+      },
+      {
+        "level": 60,
+        "total_exp": 70000,
+        "delta_exp": 2335,
+        "delta_pct_change": 0.0201,
+        "battles_at_1050xp": 2.22
+      },
+      {
+        "level": 70,
+        "total_exp": 120000,
+        "delta_exp": 6800,
+        "delta_pct_change": 0.0625,
+        "battles_at_1050xp": 6.48
+      },
+      {
+        "level": 80,
+        "total_exp": 210000,
+        "delta_exp": 10800,
+        "delta_pct_change": 0.0385,
+        "battles_at_1050xp": 10.29
+      },
+      {
+        "level": 85,
+        "total_exp": 300000,
+        "delta_exp": 22000,
+        "delta_pct_change": 0.1,
+        "battles_at_1050xp": 20.95
+      }
+    ],
+    "exp_slope_discontinuities": [
+      {
+        "level": 3,
+        "total_exp": 500,
+        "delta_exp": 300,
+        "delta_pct_change": 0.5,
+        "battles_at_1050xp": 0.29
+      },
+      {
+        "level": 4,
+        "total_exp": 900,
+        "delta_exp": 400,
+        "delta_pct_change": 0.3333,
+        "battles_at_1050xp": 0.38
+      },
+      {
+        "level": 61,
+        "total_exp": 73200,
+        "delta_exp": 3200,
+        "delta_pct_change": 0.3704,
+        "battles_at_1050xp": 3.05
+      },
+      {
+        "level": 81,
+        "total_exp": 224000,
+        "delta_exp": 14000,
+        "delta_pct_change": 0.2963,
+        "battles_at_1050xp": 13.33
+      }
+    ],
+    "class_power_curve": {
+      "1": [
+        {
+          "level": 1,
+          "equip_tier": 1,
+          "enhance": 0,
+          "hp": 572,
+          "mp": 840,
+          "atk": 140,
+          "def": 127,
+          "spd": 288,
+          "ehp": 911.9
+        },
+        {
+          "level": 10,
+          "equip_tier": 10,
+          "enhance": 4,
+          "hp": 1223,
+          "mp": 1200,
+          "atk": 1533,
+          "def": 1074,
+          "spd": 648,
+          "ehp": 2425.9
+        },
+        {
+          "level": 20,
+          "equip_tier": 20,
+          "enhance": 4,
+          "hp": 2067,
+          "mp": 1600,
+          "atk": 3266,
+          "def": 2173,
+          "spd": 1060,
+          "ehp": 4252.0
+        },
+        {
+          "level": 30,
+          "equip_tier": 30,
+          "enhance": 8,
+          "hp": 2790,
+          "mp": 2000,
+          "atk": 4969,
+          "def": 3304,
+          "spd": 1460,
+          "ehp": 5845.4
+        },
+        {
+          "level": 40,
+          "equip_tier": 40,
+          "enhance": 8,
+          "hp": 3924,
+          "mp": 2400,
+          "atk": 6729,
+          "def": 4405,
+          "spd": 1872,
+          "ehp": 8275.4
+        },
+        {
+          "level": 50,
+          "equip_tier": 50,
+          "enhance": 8,
+          "hp": 4793,
+          "mp": 2800,
+          "atk": 8364,
+          "def": 5491,
+          "spd": 2272,
+          "ehp": 10136.6
+        },
+        {
+          "level": 60,
+          "equip_tier": 60,
+          "enhance": 10,
+          "hp": 5670,
+          "mp": 3200,
+          "atk": 10063,
+          "def": 6646,
+          "spd": 2672,
+          "ehp": 12072.5
+        },
+        {
+          "level": 70,
+          "equip_tier": 70,
+          "enhance": 10,
+          "hp": 6656,
+          "mp": 3600,
+          "atk": 11815,
+          "def": 7762,
+          "spd": 3088,
+          "ehp": 14207.7
+        },
+        {
+          "level": 80,
+          "equip_tier": 80,
+          "enhance": 10,
+          "hp": 7464,
+          "mp": 4000,
+          "atk": 13461,
+          "def": 8861,
+          "spd": 3488,
+          "ehp": 15948.7
+        },
+        {
+          "level": 85,
+          "equip_tier": 80,
+          "enhance": 10,
+          "hp": 7867,
+          "mp": 4200,
+          "atk": 14124,
+          "def": 9249,
+          "spd": 3668,
+          "ehp": 16681.7
+        }
+      ],
+      "2": [
+        {
+          "level": 1,
+          "equip_tier": 1,
+          "enhance": 0,
+          "hp": 572,
+          "mp": 859,
+          "atk": 127,
+          "def": 117,
+          "spd": 288,
+          "ehp": 899.4
+        },
+        {
+          "level": 10,
+          "equip_tier": 10,
+          "enhance": 4,
+          "hp": 1223,
+          "mp": 1397,
+          "atk": 1360,
+          "def": 980,
+          "spd": 648,
+          "ehp": 2343.1
+        },
+        {
+          "level": 20,
+          "equip_tier": 20,
+          "enhance": 4,
+          "hp": 2067,
+          "mp": 2194,
+          "atk": 2803,
+          "def": 1948,
+          "spd": 1060,
+          "ehp": 4062.6
+        },
+        {
+          "level": 30,
+          "equip_tier": 30,
+          "enhance": 8,
+          "hp": 2790,
+          "mp": 2917,
+          "atk": 4218,
+          "def": 2961,
+          "spd": 1460,
+          "ehp": 5573.8
+        },
+        {
+          "level": 40,
+          "equip_tier": 40,
+          "enhance": 8,
+          "hp": 3634,
+          "mp": 3653,
+          "atk": 5667,
+          "def": 4184,
+          "spd": 1872,
+          "ehp": 7488.9
+        },
+        {
+          "level": 50,
+          "equip_tier": 50,
+          "enhance": 8,
+          "hp": 4357,
+          "mp": 4337,
+          "atk": 7037,
+          "def": 5290,
+          "spd": 2272,
+          "ehp": 9059.8
+        },
+        {
+          "level": 60,
+          "equip_tier": 60,
+          "enhance": 10,
+          "hp": 5081,
+          "mp": 5021,
+          "atk": 8471,
+          "def": 6474,
+          "spd": 2672,
+          "ehp": 10688.5
+        },
+        {
+          "level": 70,
+          "equip_tier": 70,
+          "enhance": 10,
+          "hp": 5964,
+          "mp": 5706,
+          "atk": 9957,
+          "def": 7561,
+          "spd": 3088,
+          "ehp": 12576.8
+        },
+        {
+          "level": 80,
+          "equip_tier": 80,
+          "enhance": 10,
+          "hp": 6688,
+          "mp": 6390,
+          "atk": 11337,
+          "def": 8630,
+          "spd": 3488,
+          "ehp": 14116.3
+        },
+        {
+          "level": 85,
+          "equip_tier": 80,
+          "enhance": 10,
+          "hp": 7050,
+          "mp": 6732,
+          "atk": 11868,
+          "def": 9009,
+          "spd": 3668,
+          "ehp": 14769.3
+        }
+      ],
+      "3": [
+        {
+          "level": 1,
+          "equip_tier": 1,
+          "enhance": 0,
+          "hp": 605,
+          "mp": 849,
+          "atk": 96,
+          "def": 132,
+          "spd": 295,
+          "ehp": 971.2
+        },
+        {
+          "level": 10,
+          "equip_tier": 10,
+          "enhance": 4,
+          "hp": 1683,
+          "mp": 1298,
+          "atk": 797,
+          "def": 1124,
+          "spd": 725,
+          "ehp": 3399.0
+        },
+        {
+          "level": 20,
+          "equip_tier": 20,
+          "enhance": 4,
+          "hp": 3175,
+          "mp": 1797,
+          "atk": 1633,
+          "def": 2236,
+          "spd": 1215,
+          "ehp": 6612.6
+        },
+        {
+          "level": 30,
+          "equip_tier": 30,
+          "enhance": 8,
+          "hp": 4479,
+          "mp": 2296,
+          "atk": 2459,
+          "def": 3393,
+          "spd": 1692,
+          "ehp": 9497.1
+        },
+        {
+          "level": 40,
+          "equip_tier": 40,
+          "enhance": 8,
+          "hp": 5950,
+          "mp": 3074,
+          "atk": 3311,
+          "def": 4524,
+          "spd": 2182,
+          "ehp": 12702.2
+        },
+        {
+          "level": 50,
+          "equip_tier": 50,
+          "enhance": 8,
+          "hp": 7216,
+          "mp": 3705,
+          "atk": 4103,
+          "def": 5641,
+          "spd": 2660,
+          "ehp": 15452.1
+        },
+        {
+          "level": 60,
+          "equip_tier": 60,
+          "enhance": 10,
+          "hp": 8483,
+          "mp": 4342,
+          "atk": 4944,
+          "def": 6820,
+          "spd": 3137,
+          "ehp": 18281.2
+        },
+        {
+          "level": 70,
+          "equip_tier": 70,
+          "enhance": 10,
+          "hp": 9940,
+          "mp": 4914,
+          "atk": 5824,
+          "def": 7964,
+          "spd": 3631,
+          "ehp": 21475.2
+        },
+        {
+          "level": 80,
+          "equip_tier": 80,
+          "enhance": 10,
+          "hp": 11207,
+          "mp": 5485,
+          "atk": 6624,
+          "def": 9092,
+          "spd": 4109,
+          "ehp": 24238.6
+        },
+        {
+          "level": 85,
+          "equip_tier": 80,
+          "enhance": 10,
+          "hp": 11840,
+          "mp": 5770,
+          "atk": 6904,
+          "def": 9512,
+          "spd": 4328,
+          "ehp": 25437.7
+        }
+      ],
+      "4": [
+        {
+          "level": 1,
+          "equip_tier": 1,
+          "enhance": 0,
+          "hp": 572,
+          "mp": 840,
+          "atk": 100,
+          "def": 117,
+          "spd": 317,
+          "ehp": 899.4
+        },
+        {
+          "level": 10,
+          "equip_tier": 10,
+          "enhance": 4,
+          "hp": 1223,
+          "mp": 1200,
+          "atk": 1037,
+          "def": 980,
+          "spd": 939,
+          "ehp": 2343.1
+        },
+        {
+          "level": 20,
+          "equip_tier": 20,
+          "enhance": 4,
+          "hp": 2067,
+          "mp": 1600,
+          "atk": 2124,
+          "def": 1948,
+          "spd": 1773,
+          "ehp": 4062.6
+        },
+        {
+          "level": 30,
+          "equip_tier": 30,
+          "enhance": 8,
+          "hp": 2790,
+          "mp": 2000,
+          "atk": 3197,
+          "def": 2961,
+          "spd": 2566,
+          "ehp": 5573.8
+        },
+        {
+          "level": 40,
+          "equip_tier": 40,
+          "enhance": 8,
+          "hp": 3634,
+          "mp": 2400,
+          "atk": 4477,
+          "def": 3948,
+          "spd": 3388,
+          "ehp": 7302.2
+        },
+        {
+          "level": 50,
+          "equip_tier": 50,
+          "enhance": 8,
+          "hp": 4357,
+          "mp": 2800,
+          "atk": 5604,
+          "def": 4921,
+          "spd": 4160,
+          "ehp": 8775.7
+        },
+        {
+          "level": 60,
+          "equip_tier": 60,
+          "enhance": 10,
+          "hp": 5081,
+          "mp": 3200,
+          "atk": 6804,
+          "def": 5956,
+          "spd": 4931,
+          "ehp": 10297.3
+        },
+        {
+          "level": 70,
+          "equip_tier": 70,
+          "enhance": 10,
+          "hp": 5964,
+          "mp": 3600,
+          "atk": 8011,
+          "def": 6956,
+          "spd": 5720,
+          "ehp": 12114.0
+        },
+        {
+          "level": 80,
+          "equip_tier": 80,
+          "enhance": 10,
+          "hp": 6688,
+          "mp": 4000,
+          "atk": 9114,
+          "def": 7940,
+          "spd": 6492,
+          "ehp": 13595.7
+        },
+        {
+          "level": 85,
+          "equip_tier": 80,
+          "enhance": 10,
+          "hp": 7050,
+          "mp": 4200,
+          "atk": 9507,
+          "def": 8288,
+          "spd": 6855,
+          "ehp": 14228.4
+        }
+      ]
+    },
+    "power_spikes_gt_120pct": [
+      {
+        "class_id": 1,
+        "to_level": 10,
+        "atk_jump_ratio": 9.95
+      }
+    ],
+    "monster_anomalies": [
+      {
+        "monster_id": 2,
+        "prev_id": 1,
+        "issue": "NON_MONOTONIC_STAT_REGRESSION",
+        "health": "370 -> 360",
+        "strength": "30 -> 32"
+      },
+      {
+        "monster_id": 11,
+        "prev_id": 10,
+        "issue": "NON_MONOTONIC_STAT_REGRESSION",
+        "health": "4000 -> 4600",
+        "strength": "280 -> 190"
+      },
+      {
+        "monster_id": 16,
+        "prev_id": 15,
+        "issue": "NON_MONOTONIC_STAT_REGRESSION",
+        "health": "8500 -> 10500",
+        "strength": "600 -> 320"
+      }
+    ],
+    "lv85_player_vs_max_classic_mob": {
+      "p85_phys_atk": 14124,
+      "p85_max_hp": 7867,
+      "m15_hp": 8500,
+      "m16_boss_hp": 10500,
+      "p85_basic_skill1101_est_dmg_on_m15": 11697.2,
+      "note": "Monster table peaks at M15/16 (~Lv45 stat scale); Lv60-85 players one-shot classic M11-16"
+    },
+    "class_skill_max_upgrade_gold": {
+      "1": 321780,
+      "2": 321780,
+      "3": 321780,
+      "4": 321780
+    },
+    "equip_enhance_monte_carlo": {
+      "trials": 2000,
+      "plus1_to_10_per_item_guaranteed_3002": 75,
+      "plus1_to_10_set4_guaranteed_3002": 300,
+      "per_level_11_to_15": {
+        "+11": {
+          "rate": 0.1,
+          "pity": 20,
+          "expected_attempts": 8.7842,
+          "single_attempt_cost": {
+            "3002": 1,
+            "3421": 29,
+            "total": 30
+          },
+          "expected_cost_1_item": {
+            "3002": 8.8,
+            "3421": 254.7
+          },
+          "worst_pity_cost_1_item": {
+            "3002": 20,
+            "3421": 580
+          }
+        },
+        "+12": {
+          "rate": 0.1,
+          "pity": 20,
+          "expected_attempts": 8.7842,
+          "single_attempt_cost": {
+            "3002": 2,
+            "3421": 43,
+            "total": 45
+          },
+          "expected_cost_1_item": {
+            "3002": 17.6,
+            "3421": 377.7
+          },
+          "worst_pity_cost_1_item": {
+            "3002": 40,
+            "3421": 860
+          }
+        },
+        "+13": {
+          "rate": 0.1,
+          "pity": 20,
+          "expected_attempts": 8.7842,
+          "single_attempt_cost": {
+            "3002": 3,
+            "3421": 65,
+            "total": 68
+          },
+          "expected_cost_1_item": {
+            "3002": 26.4,
+            "3421": 571.0
+          },
+          "worst_pity_cost_1_item": {
+            "3002": 60,
+            "3421": 1300
+          }
+        },
+        "+14": {
+          "rate": 0.1,
+          "pity": 20,
+          "expected_attempts": 8.7842,
+          "single_attempt_cost": {
+            "3002": 5,
+            "3421": 96,
+            "total": 101
+          },
+          "expected_cost_1_item": {
+            "3002": 43.9,
+            "3421": 843.3
+          },
+          "worst_pity_cost_1_item": {
+            "3002": 100,
+            "3421": 1920
+          }
+        },
+        "+15": {
+          "rate": 0.1,
+          "pity": 20,
+          "expected_attempts": 8.7842,
+          "single_attempt_cost": {
+            "3002": 8,
+            "3421": 144,
+            "total": 152
+          },
+          "expected_cost_1_item": {
+            "3002": 70.3,
+            "3421": 1264.9
+          },
+          "worst_pity_cost_1_item": {
+            "3002": 160,
+            "3421": 2880
+          }
+        }
+      },
+      "plus11_to_15_single_item_mc": {
+        "3002": {
+          "mean": 165.4,
+          "p50": 162,
+          "p95": 273,
+          "min": 36,
+          "max": 346
+        },
+        "3421": {
+          "mean": 3286.2,
+          "p50": 3238,
+          "p95": 5292,
+          "min": 750,
+          "max": 6848
+        }
+      },
+      "plus11_to_15_set4_mc": {
+        "attempts": {
+          "mean": 177.2,
+          "p50": 177,
+          "p95": 226,
+          "min": 94,
+          "max": 294
+        },
+        "3002": {
+          "mean": 671.6,
+          "p50": 671,
+          "p95": 880,
+          "min": 287,
+          "max": 1109
+        },
+        "3421": {
+          "mean": 13331.0,
+          "p50": 13331,
+          "p95": 17235,
+          "min": 6011,
+          "max": 21926
+        },
+        "total_materials_mean": 14002.6,
+        "f2p_weeks_at_150_per_week": 93.4
+      }
+    }
+  },
+  "economy": {
+    "days": 30,
+    "trials_per_persona": 400,
+    "silver_soft_cap_weekly": 30000,
+    "silver_hard_cap_weekly": 45000,
+    "avg_class_skills_rank10_silver": 321780,
+    "first_v1_set_craft_3001": 180,
+    "first_v1_set_plus10_3002": 300,
+    "personas": [
+      {
+        "persona": "Casual_Weekend(有空就玩零氪)",
+        "rmb_spent_30d_cny": 0.0,
+        "silver_in_30d_mean": 54782.0,
+        "silver_out_30d_mean": 53438.0,
+        "silver_net_30d_mean": 1344.0,
+        "silver_sink_to_faucet_ratio": 0.975,
+        "equip_4pc_plus10_rate_30d": 0.94,
+        "equip_total_enhance_levels_mean": 39.8,
+        "class_skills_rank10_rate_30d": 0.0,
+        "reforge_sand_3403_earned": 6.0,
+        "enlightenment_pages_3406_earned": 25.0,
+        "rare_scrolls_3407_earned": 0.0,
+        "scroll_random_crafts_possible": 1.25
+      },
+      {
+        "persona": "Moderate_Regular(正常零氪主力)",
+        "rmb_spent_30d_cny": 0.0,
+        "silver_in_30d_mean": 155627.8,
+        "silver_out_30d_mean": 142554.8,
+        "silver_net_30d_mean": 13073.0,
+        "silver_sink_to_faucet_ratio": 0.916,
+        "equip_4pc_plus10_rate_30d": 1.0,
+        "equip_total_enhance_levels_mean": 41.7,
+        "class_skills_rank10_rate_30d": 0.0,
+        "reforge_sand_3403_earned": 36.0,
+        "enlightenment_pages_3406_earned": 45.2,
+        "rare_scrolls_3407_earned": 0.0,
+        "scroll_random_crafts_possible": 2.26
+      },
+      {
+        "persona": "Heavy_Committed(活跃肝帝零氪)",
+        "rmb_spent_30d_cny": 0.0,
+        "silver_in_30d_mean": 363840.2,
+        "silver_out_30d_mean": 342686.9,
+        "silver_net_30d_mean": 21153.2,
+        "silver_sink_to_faucet_ratio": 0.942,
+        "equip_4pc_plus10_rate_30d": 1.0,
+        "equip_total_enhance_levels_mean": 42.5,
+        "class_skills_rank10_rate_30d": 0.1675,
+        "reforge_sand_3403_earned": 52.0,
+        "enlightenment_pages_3406_earned": 106.0,
+        "rare_scrolls_3407_earned": 5.0,
+        "scroll_random_crafts_possible": 5.3
+      },
+      {
+        "persona": "Light_Spender(微氪通行证+轻享卡)",
+        "rmb_spent_30d_cny": 78.0,
+        "silver_in_30d_mean": 165609.2,
+        "silver_out_30d_mean": 152532.5,
+        "silver_net_30d_mean": 13076.8,
+        "silver_sink_to_faucet_ratio": 0.921,
+        "equip_4pc_plus10_rate_30d": 1.0,
+        "equip_total_enhance_levels_mean": 41.7,
+        "class_skills_rank10_rate_30d": 0.0,
+        "reforge_sand_3403_earned": 43.0,
+        "enlightenment_pages_3406_earned": 45.2,
+        "rare_scrolls_3407_earned": 1.0,
+        "scroll_random_crafts_possible": 2.26
+      }
+    ],
+    "economic_findings": [
+      {
+        "id": "ECON_GUILD_DONATE_VS_BATTLE_CAP",
+        "severity": "HIGH",
+        "detail": "3次/周随缘银两添香耗费 30,000 银两，已占满周战斗银两软上限 30,000 的 100%！零氪主力玩家前30天将陷入【技能升级(321,780) vs 帮会捐献】抢银两僵局。"
+      },
+      {
+        "id": "ECON_PLUS15_STAGE2_WALL",
+        "severity": "CRITICAL",
+        "detail": "EquipEnhance 1011..1015 (10%概率/20保底) 每级期望需 8.784 次尝试：单件+10→+15期望耗材 3,479 份（4件共 13,914 份，最差保底 31,680 份），而阶段二每周仅产出 150 份绑定材料，零氪需 92.8 周（约1.8年）才满4件+15，且+11~+15与商城205/206/207直购存在巨大时间落差。"
+      },
+      {
+        "id": "ECON_TOURNAMENT_SILVER_INJECTION",
+        "severity": "MEDIUM",
+        "detail": "TournamentReward 第1~4名一次性注入 50,000~120,000 银两，相当于常规 1.7~4 周战斗软上限；配合 30 天后技能升满、精炼石/银两集市缺少高耗散消耗口，老区易产生头部银两淤积。"
+      }
+    ]
+  },
+  "compliance": {
+    "verdict_counts": {
+      "total_tables": 84,
+      "pass": 72,
+      "warn": 7,
+      "action_required": 5
+    },
+    "findings": [
+      {
+        "table": "GuildDonate",
+        "row_id": 1,
+        "category": "ANTI_CHORE_NAMING",
+        "severity": "MEDIUM",
+        "field": "column:daily_limit",
+        "current": "daily_limit=3 (实际服务端按每周3次解释)",
+        "suggestion": "列名建议重命名为 weekly_limit（同步三服/schema），防止后续误改回每日限次或引起客户端显示歧义"
+      },
+      {
+        "table": "GuildActivity",
+        "row_id": 1,
+        "category": "ANTI_CHORE_DORMANT",
+        "severity": "LOW",
+        "field": "daily_limit / reward_id",
+        "current": "enabled=False, daily_limit=1, reward_id=0",
+        "suggestion": "虽然 enabled=false，仍保留 daily_limit>0 且 reward_id 指向占位 Reward 表，建议清零 daily_limit=0 或改为 weekly_pool_limit，并修复 reward_id"
+      },
+      {
+        "table": "GuildActivity",
+        "row_id": 2,
+        "category": "ANTI_CHORE_DORMANT",
+        "severity": "LOW",
+        "field": "daily_limit / reward_id",
+        "current": "enabled=False, daily_limit=1, reward_id=1",
+        "suggestion": "虽然 enabled=false，仍保留 daily_limit>0 且 reward_id 指向占位 Reward 表，建议清零 daily_limit=0 或改为 weekly_pool_limit，并修复 reward_id"
+      },
+      {
+        "table": "GuildActivity",
+        "row_id": 3,
+        "category": "ANTI_CHORE_DORMANT",
+        "severity": "LOW",
+        "field": "daily_limit / reward_id",
+        "current": "enabled=False, daily_limit=2, reward_id=2",
+        "suggestion": "虽然 enabled=false，仍保留 daily_limit>0 且 reward_id 指向占位 Reward 表，建议清零 daily_limit=0 或改为 weekly_pool_limit，并修复 reward_id"
+      },
+      {
+        "table": "RewardedAdSlot",
+        "row_id": 2,
+        "category": "DATA_HYGIENE_AD",
+        "severity": "LOW",
+        "field": "reward_amount / daily_limit",
+        "current": "reward_amount=0, daily_limit=7, reward_kind=2",
+        "suggestion": "槽位 2/3/4 reward_amount=0 且列名仍叫 daily_limit；建议补实额或清理冗余行并将列名语义对齐周池 weekly_limit"
+      },
+      {
+        "table": "RewardedAdSlot",
+        "row_id": 3,
+        "category": "DATA_HYGIENE_AD",
+        "severity": "LOW",
+        "field": "reward_amount / daily_limit",
+        "current": "reward_amount=0, daily_limit=7, reward_kind=3",
+        "suggestion": "槽位 2/3/4 reward_amount=0 且列名仍叫 daily_limit；建议补实额或清理冗余行并将列名语义对齐周池 weekly_limit"
+      },
+      {
+        "table": "RewardedAdSlot",
+        "row_id": 4,
+        "category": "DATA_HYGIENE_AD",
+        "severity": "LOW",
+        "field": "reward_amount / daily_limit",
+        "current": "reward_amount=0, daily_limit=5, reward_kind=4",
+        "suggestion": "槽位 2/3/4 reward_amount=0 且列名仍叫 daily_limit；建议补实额或清理冗余行并将列名语义对齐周池 weekly_limit"
+      },
+      {
+        "table": "SpiritShopGoods",
+        "row_id": 401,
+        "category": "ZERO_P2W_LIMIT_BYPASS",
+        "severity": "HIGH",
+        "field": "limit_group_id / limit_group_weight",
+        "current": "limit_group_id=0, 含 3001×60 + 3002×60 = 120 份",
+        "suggestion": "新春四喜大礼盒含 120 份打造/百炼材料但未纳入 limit_group_id=1（首套300份共享限额），可使微氪绕过首套限额多买 120 份（建议纳入 limit_group_id=1, weight=120 或将材料换为定星保底符/纯外观）"
+      },
+      {
+        "table": "Reward",
+        "row_id": "1..7",
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "reward",
+        "current": "全7行均指向 test item id=1 (equip_kind=1) x2",
+        "suggestion": "Mission(1..17) 与 GuildActivity(2..3) 仍引用 Reward 1..7，需替换为真实绑定银两/经验/悟道残页等正式掉落条目"
+      },
+      {
+        "table": "Class",
+        "row_id": 5,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "skill",
+        "current": "[1, 1, 1]",
+        "suggestion": "职业 5 仍配置测试技能 [1,1,1]（Skill#1 为 100*level 调试技能）；若暂未开放第5~9职业，建议禁用/移除或改为占位 0"
+      },
+      {
+        "table": "Class",
+        "row_id": 6,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "skill",
+        "current": "[1, 1, 1]",
+        "suggestion": "职业 6 仍配置测试技能 [1,1,1]（Skill#1 为 100*level 调试技能）；若暂未开放第5~9职业，建议禁用/移除或改为占位 0"
+      },
+      {
+        "table": "Class",
+        "row_id": 7,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "skill",
+        "current": "[1, 1, 1]",
+        "suggestion": "职业 7 仍配置测试技能 [1,1,1]（Skill#1 为 100*level 调试技能）；若暂未开放第5~9职业，建议禁用/移除或改为占位 0"
+      },
+      {
+        "table": "Class",
+        "row_id": 8,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "skill",
+        "current": "[1, 1, 1]",
+        "suggestion": "职业 8 仍配置测试技能 [1,1,1]（Skill#1 为 100*level 调试技能）；若暂未开放第5~9职业，建议禁用/移除或改为占位 0"
+      },
+      {
+        "table": "Class",
+        "row_id": 9,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "skill",
+        "current": "[1, 1, 1]",
+        "suggestion": "职业 9 仍配置测试技能 [1,1,1]（Skill#1 为 100*level 调试技能）；若暂未开放第5~9职业，建议禁用/移除或改为占位 0"
+      },
+      {
+        "table": "Skill",
+        "row_id": 1,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "damage",
+        "current": "damage=100*level",
+        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
+      },
+      {
+        "table": "Skill",
+        "row_id": 2,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "damage",
+        "current": "damage=100*level",
+        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
+      },
+      {
+        "table": "Skill",
+        "row_id": 3,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "damage",
+        "current": "damage=1000*level",
+        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
+      },
+      {
+        "table": "Skill",
+        "row_id": 4,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "damage",
+        "current": "damage=10000*level",
+        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
+      },
+      {
+        "table": "Skill",
+        "row_id": 5,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "damage",
+        "current": "damage=10000*level",
+        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
+      },
+      {
+        "table": "Skill",
+        "row_id": 6,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "damage",
+        "current": "damage=100*level",
+        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
+      },
+      {
+        "table": "Skill",
+        "row_id": 7,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "damage",
+        "current": "damage=1000*level",
+        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
+      },
+      {
+        "table": "Skill",
+        "row_id": 8,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "damage",
+        "current": "damage=10000*level",
+        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
+      },
+      {
+        "table": "Skill",
+        "row_id": 9,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "damage",
+        "current": "damage=100*level",
+        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
+      },
+      {
+        "table": "Skill",
+        "row_id": 10,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "damage",
+        "current": "damage=1000*level",
+        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
+      },
+      {
+        "table": "Skill",
+        "row_id": 11,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "damage",
+        "current": "damage=10000*level",
+        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
+      },
+      {
+        "table": "Skill",
+        "row_id": 12,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "damage",
+        "current": "damage=10000*level",
+        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
+      },
+      {
+        "table": "Skill",
+        "row_id": 13,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "damage",
+        "current": "damage=10000*level",
+        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
+      },
+      {
+        "table": "Skill",
+        "row_id": 14,
+        "category": "PLACEHOLDER_DATA",
+        "severity": "HIGH",
+        "field": "damage",
+        "current": "damage=10*level",
+        "suggestion": "首测前调试占位技能（100*level~10000*level），且无消耗限制，上线前必须隔离或删除（防被异常引用/作弊调用）"
+      },
+      {
+        "table": "EquipEnhance",
+        "row_id": "1..12",
+        "category": "LEGACY_DATA",
+        "severity": "MEDIUM",
+        "field": "profile_id=0 / material_id=2001",
+        "current": "存在 12 条旧版高额耗银(1,000~100,000)强化行与 V1 行(1001..1015)混表",
+        "suggestion": "建议标注废弃或校验运行时不会向玩家掉落/开放 equip_profile=0 装备强化入口"
+      },
+      {
+        "table": "Monster",
+        "row_id": "11..12, 16",
+        "category": "CURVE_REGRESSION",
+        "severity": "HIGH",
+        "field": "strength",
+        "current": "M10 str=280 -> M11 str=190, M12 str=210, M15 str=600 -> M16 boss str=320",
+        "suggestion": "Dungeon 3 (M11,12,16) 怪物攻击力/强度出现倒挂断崖，且 M15/16 封顶仅约 Lv45 水平，导致 Lv60-85 玩家进经典本一刀秒"
+      },
+      {
+        "table": "Test",
+        "row_id": "1..6",
+        "category": "TEST_TABLE_IN_PROD",
+        "severity": "LOW",
+        "field": "all",
+        "current": "6 rows",
+        "suggestion": "自动化测试夹具表与正式配表混放于 data/ 目录，建议打包发布管线排除或移至 test_data/"
+      },
+      {
+        "table": "TestMultiKey",
+        "row_id": "1..6",
+        "category": "TEST_TABLE_IN_PROD",
+        "severity": "LOW",
+        "field": "all",
+        "current": "6 rows",
+        "suggestion": "自动化测试夹具表与正式配表混放于 data/ 目录，建议打包发布管线排除或移至 test_data/"
+      },
+      {
+        "table": "GlobalVariable",
+        "row_id": "header/2..16",
+        "category": "SCHEMA_WARNING",
+        "severity": "MEDIUM",
+        "field": "owner_row",
+        "current": "5 value columns have empty owner & rows 2..16 all None",
+        "suggestion": "GlobalVariable.xlsx 第3行 owner 留空导致导出时整列数值被丢弃并刷出 5 条告警，应按规则补齐 `server`/`all` 并清理空行 2..16"
+      }
+    ],
+    "keyword_hits": [],
+    "table_inventory": [
+      {
+        "table": "ActivitySchedule",
+        "file": "ActivitySchedule.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 3,
+        "columns": 11,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "ActivityVitalityReward",
+        "file": "ActivityVitalityReward.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 0,
+        "columns": 4,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "ActivityVitalityRule",
+        "file": "ActivityVitalityRule.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 0,
+        "columns": 6,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "ActorActionCombatState",
+        "file": "ActorActionCombatState.xlsx",
+        "category": "COMBAT",
+        "data_rows": 8,
+        "columns": 5,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "ActorActionState",
+        "file": "ActorActionState.xlsx",
+        "category": "COMBAT",
+        "data_rows": 12,
+        "columns": 5,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "AfkPassRule",
+        "file": "AfkPassRule.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 2,
+        "columns": 12,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "AppearanceRule",
+        "file": "AppearanceRule.xlsx",
+        "category": "WORLD_/_COSMETIC",
+        "data_rows": 1,
+        "columns": 7,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "AppearanceSeries",
+        "file": "AppearanceSeries.xlsx",
+        "category": "WORLD_/_COSMETIC",
+        "data_rows": 5,
+        "columns": 11,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "AttributeAllocRatio",
+        "file": "AttributeAllocRatio.xlsx",
+        "category": "PROGRESSION",
+        "data_rows": 8,
+        "columns": 10,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "AttributeAutoPlan",
+        "file": "AttributeAutoPlan.xlsx",
+        "category": "PROGRESSION",
+        "data_rows": 6,
+        "columns": 14,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "AttributeDimension",
+        "file": "AttributeDimension.xlsx",
+        "category": "PROGRESSION",
+        "data_rows": 8,
+        "columns": 12,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "AttributePool",
+        "file": "AttributePool.xlsx",
+        "category": "PROGRESSION",
+        "data_rows": 2,
+        "columns": 10,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "AttributeRule",
+        "file": "AttributeRule.xlsx",
+        "category": "PROGRESSION",
+        "data_rows": 1,
+        "columns": 7,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "BaseScene",
+        "file": "BaseScene.xlsx",
+        "category": "WORLD_/_COSMETIC",
+        "data_rows": 57,
+        "columns": 5,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "BattleProgressionReward",
+        "file": "BattleProgressionReward.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 20,
+        "columns": 6,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "BattleProgressionRule",
+        "file": "BattleProgressionRule.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 1,
+        "columns": 4,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "Buff",
+        "file": "Buff.xlsx",
+        "category": "COMBAT",
+        "data_rows": 216,
+        "columns": 64,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "CharacterAppearance",
+        "file": "CharacterAppearance.xlsx",
+        "category": "WORLD_/_COSMETIC",
+        "data_rows": 41,
+        "columns": 14,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "Class",
+        "file": "Class.xlsx",
+        "category": "COMBAT",
+        "data_rows": 9,
+        "columns": 11,
+        "verdict": "FAIL_OR_ACTION_REQUIRED",
+        "finding_count": 5
+      },
+      {
+        "table": "Condition",
+        "file": "Condition.xlsx",
+        "category": "COMBAT",
+        "data_rows": 29,
+        "columns": 20,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "Cooldown",
+        "file": "Cooldown.xlsx",
+        "category": "WORLD_/_COSMETIC",
+        "data_rows": 9,
+        "columns": 2,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "CosmeticShowcase",
+        "file": "CosmeticShowcase.xlsx",
+        "category": "WORLD_/_COSMETIC",
+        "data_rows": 16,
+        "columns": 13,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "Dungeon",
+        "file": "Dungeon.xlsx",
+        "category": "COMBAT",
+        "data_rows": 38,
+        "columns": 11,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "EquipAffixPool",
+        "file": "EquipAffixPool.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 29,
+        "columns": 4,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "EquipAffixQuality",
+        "file": "EquipAffixQuality.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 5,
+        "columns": 6,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "EquipAffixRule",
+        "file": "EquipAffixRule.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 1,
+        "columns": 5,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "EquipArtifact",
+        "file": "EquipArtifact.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 8,
+        "columns": 9,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "EquipAttribute",
+        "file": "EquipAttribute.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 26,
+        "columns": 6,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "EquipAttributeCap",
+        "file": "EquipAttributeCap.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 125,
+        "columns": 5,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "EquipEnhance",
+        "file": "EquipEnhance.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 27,
+        "columns": 12,
+        "verdict": "WARN",
+        "finding_count": 1
+      },
+      {
+        "table": "EquipGem",
+        "file": "EquipGem.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 12,
+        "columns": 4,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "EquipGemSocket",
+        "file": "EquipGemSocket.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 6,
+        "columns": 5,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "EquipSlot",
+        "file": "EquipSlot.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 11,
+        "columns": 3,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "EquipV1Affix",
+        "file": "EquipV1Affix.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 36,
+        "columns": 10,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "FestivalBeastActivity",
+        "file": "FestivalBeastActivity.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 1,
+        "columns": 20,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "FestivalBeastTier",
+        "file": "FestivalBeastTier.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 8,
+        "columns": 8,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "GlobalVariable",
+        "file": "GlobalVariable.xlsx",
+        "category": "SYSTEM_/_LEGACY",
+        "data_rows": 16,
+        "columns": 8,
+        "verdict": "WARN",
+        "finding_count": 1
+      },
+      {
+        "table": "GuildActivity",
+        "file": "GuildActivity.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 3,
+        "columns": 15,
+        "verdict": "WARN",
+        "finding_count": 3
+      },
+      {
+        "table": "GuildDonate",
+        "file": "GuildDonate.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 1,
+        "columns": 8,
+        "verdict": "WARN",
+        "finding_count": 1
+      },
+      {
+        "table": "GuildLevel",
+        "file": "GuildLevel.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 10,
+        "columns": 4,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "GuildRule",
+        "file": "GuildRule.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 1,
+        "columns": 13,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "GuildShop",
+        "file": "GuildShop.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 17,
+        "columns": 9,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "GuildWarMilestone",
+        "file": "GuildWarMilestone.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 4,
+        "columns": 9,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "GuildWarRule",
+        "file": "GuildWarRule.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 1,
+        "columns": 31,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "Item",
+        "file": "Item.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 156,
+        "columns": 23,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "JianghuRule",
+        "file": "JianghuRule.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 1,
+        "columns": 18,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "MessageLimiter",
+        "file": "MessageLimiter.xlsx",
+        "category": "WORLD_/_COSMETIC",
+        "data_rows": 149,
+        "columns": 4,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "Mirror",
+        "file": "Mirror.xlsx",
+        "category": "WORLD_/_COSMETIC",
+        "data_rows": 2,
+        "columns": 3,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "Mission",
+        "file": "Mission.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 17,
+        "columns": 15,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "Monster",
+        "file": "Monster.xlsx",
+        "category": "COMBAT",
+        "data_rows": 63,
+        "columns": 19,
+        "verdict": "FAIL_OR_ACTION_REQUIRED",
+        "finding_count": 1
+      },
+      {
+        "table": "MysteryMerchantGoods",
+        "file": "MysteryMerchantGoods.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 12,
+        "columns": 8,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "MysteryMerchantRule",
+        "file": "MysteryMerchantRule.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 1,
+        "columns": 9,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "MysteryMerchantSpot",
+        "file": "MysteryMerchantSpot.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 15,
+        "columns": 6,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "Pet",
+        "file": "Pet.xlsx",
+        "category": "PROGRESSION",
+        "data_rows": 31,
+        "columns": 28,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "PetCosmetic",
+        "file": "PetCosmetic.xlsx",
+        "category": "WORLD_/_COSMETIC",
+        "data_rows": 47,
+        "columns": 14,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "PetEntry",
+        "file": "PetEntry.xlsx",
+        "category": "PROGRESSION",
+        "data_rows": 21,
+        "columns": 10,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "PetRule",
+        "file": "PetRule.xlsx",
+        "category": "PROGRESSION",
+        "data_rows": 1,
+        "columns": 9,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "PetTier",
+        "file": "PetTier.xlsx",
+        "category": "PROGRESSION",
+        "data_rows": 5,
+        "columns": 9,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "PlayerLevelExp",
+        "file": "PlayerLevelExp.xlsx",
+        "category": "PROGRESSION",
+        "data_rows": 85,
+        "columns": 2,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "PlayMode",
+        "file": "PlayMode.xlsx",
+        "category": "COMBAT",
+        "data_rows": 53,
+        "columns": 10,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "RankedPreset",
+        "file": "RankedPreset.xlsx",
+        "category": "COMBAT",
+        "data_rows": 6,
+        "columns": 20,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "RankedRule",
+        "file": "RankedRule.xlsx",
+        "category": "COMBAT",
+        "data_rows": 1,
+        "columns": 25,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "Reward",
+        "file": "Reward.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 7,
+        "columns": 5,
+        "verdict": "FAIL_OR_ACTION_REQUIRED",
+        "finding_count": 1
+      },
+      {
+        "table": "RewardedAdSlot",
+        "file": "RewardedAdSlot.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 4,
+        "columns": 12,
+        "verdict": "WARN",
+        "finding_count": 3
+      },
+      {
+        "table": "RoleNameRule",
+        "file": "RoleNameRule.xlsx",
+        "category": "WORLD_/_COSMETIC",
+        "data_rows": 1,
+        "columns": 11,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "SeasonRule",
+        "file": "SeasonRule.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 10,
+        "columns": 19,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "SeasonSeal",
+        "file": "SeasonSeal.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 40,
+        "columns": 16,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "Skill",
+        "file": "Skill.xlsx",
+        "category": "COMBAT",
+        "data_rows": 192,
+        "columns": 89,
+        "verdict": "FAIL_OR_ACTION_REQUIRED",
+        "finding_count": 14
+      },
+      {
+        "table": "SkillPermission",
+        "file": "SkillPermission.xlsx",
+        "category": "WORLD_/_COSMETIC",
+        "data_rows": 3,
+        "columns": 7,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "SkillScrollCraft",
+        "file": "SkillScrollCraft.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 9,
+        "columns": 16,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "SkillVfxCosmetic",
+        "file": "SkillVfxCosmetic.xlsx",
+        "category": "WORLD_/_COSMETIC",
+        "data_rows": 3,
+        "columns": 16,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "SpiritShopGoods",
+        "file": "SpiritShopGoods.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 25,
+        "columns": 33,
+        "verdict": "FAIL_OR_ACTION_REQUIRED",
+        "finding_count": 1
+      },
+      {
+        "table": "SpiritShopLimitGroup",
+        "file": "SpiritShopLimitGroup.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 1,
+        "columns": 4,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "Test",
+        "file": "Test.xlsx",
+        "category": "SYSTEM_/_LEGACY",
+        "data_rows": 6,
+        "columns": 24,
+        "verdict": "WARN",
+        "finding_count": 1
+      },
+      {
+        "table": "TestMultiKey",
+        "file": "TestMultiKey.xlsx",
+        "category": "SYSTEM_/_LEGACY",
+        "data_rows": 6,
+        "columns": 33,
+        "verdict": "WARN",
+        "finding_count": 1
+      },
+      {
+        "table": "TournamentReward",
+        "file": "TournamentReward.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 9,
+        "columns": 18,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "TournamentRule",
+        "file": "TournamentRule.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 1,
+        "columns": 29,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "TravelPassSeason",
+        "file": "TravelPassSeason.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 6,
+        "columns": 17,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "TravelPassTier",
+        "file": "TravelPassTier.xlsx",
+        "category": "ECONOMY_&_SHOP",
+        "data_rows": 60,
+        "columns": 14,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "TrialJournalEntry",
+        "file": "TrialJournalEntry.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 42,
+        "columns": 16,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "TrialJournalMilestone",
+        "file": "TrialJournalMilestone.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 31,
+        "columns": 17,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "TrialJournalSeal",
+        "file": "TrialJournalSeal.xlsx",
+        "category": "ACTIVITY_&_COMPLIANCE",
+        "data_rows": 96,
+        "columns": 8,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "World",
+        "file": "World.xlsx",
+        "category": "WORLD_/_COSMETIC",
+        "data_rows": 52,
+        "columns": 2,
+        "verdict": "PASS",
+        "finding_count": 0
+      },
+      {
+        "table": "ZoneGroup",
+        "file": "ZoneGroup.xlsx",
+        "category": "WORLD_/_COSMETIC",
+        "data_rows": 2,
+        "columns": 5,
+        "verdict": "PASS",
+        "finding_count": 0
+      }
+    ]
+  },
+  "counterfactual": {
+    "patches": [
+      {
+        "table": "Monster",
+        "id": 1,
+        "field": "health",
+        "proposed": "620 (was 370)"
+      },
+      {
+        "table": "Monster",
+        "id": 2,
+        "field": "health/strength",
+        "proposed": "650 / 34 (was 360 / 32)"
+      },
+      {
+        "table": "Monster",
+        "id": 11,
+        "field": "strength/health",
+        "proposed": "330 / 6200 (was 190 / 4600)"
+      },
+      {
+        "table": "Monster",
+        "id": 12,
+        "field": "strength/health",
+        "proposed": "370 / 6800 (was 210 / 5000)"
+      },
+      {
+        "table": "Monster",
+        "id": 16,
+        "field": "strength/health",
+        "proposed": "580 / 24000 (was 320 / 10500)"
+      },
+      {
+        "table": "Monster",
+        "id": "201..219",
+        "field": "health",
+        "proposed": "3.2x (fix 1.0T wild overkill -> 1.8~2.5T)"
+      },
+      {
+        "table": "Monster",
+        "id": "101..116",
+        "field": "health/strength",
+        "proposed": "3.8x HP / 2.2x strength (or add BossTrial Lv60/85 tier scaling so mechanics survive past R1)"
+      },
+      {
+        "table": "AttributeDimension",
+        "id": 102,
+        "field": "magic_attack",
+        "proposed": "42.5 (was 40.0)"
+      },
+      {
+        "table": "Buff",
+        "id": 100200,
+        "field": "duration_rounds",
+        "proposed": "2 (was 1; fix RoundEnd immediate removal)"
+      },
+      {
+        "table": "Buff",
+        "id": 100230,
+        "field": "duration_rounds",
+        "proposed": "2 (was 1; fix RoundEnd immediate removal)"
+      },
+      {
+        "table": "Buff",
+        "id": 100380,
+        "field": "duration_rounds",
+        "proposed": "2 (was 1; fix RoundEnd immediate removal)"
+      },
+      {
+        "table": "Skill",
+        "id": 1105,
+        "field": "attack_multiplier",
+        "proposed": "1.72 (was 1.80)"
+      },
+      {
+        "table": "Skill",
+        "id": 1205,
+        "field": "attack_multiplier",
+        "proposed": "1.10 (was 1.05)"
+      },
+      {
+        "table": "Skill",
+        "id": 10008,
+        "field": "attack_multiplier",
+        "proposed": "1.10 (was 1.60)"
+      },
+      {
+        "table": "Skill",
+        "id": 10020,
+        "field": "cooldown_rounds",
+        "proposed": "2 (was 3)"
+      },
+      {
+        "table": "Skill",
+        "id": 10023,
+        "field": "cooldown_rounds",
+        "proposed": "2 (was 3)"
+      },
+      {
+        "table": "Skill",
+        "id": 10039,
+        "field": "attack_multiplier",
+        "proposed": "1.10 (was 1.60)"
+      },
+      {
+        "table": "Skill",
+        "id": 10115,
+        "field": "attack_multiplier",
+        "proposed": "2.95 (was 2.15)"
+      },
+      {
+        "table": "Skill",
+        "id": 10116,
+        "field": "attack_multiplier",
+        "proposed": "2.95 (was 2.15)"
+      },
+      {
+        "table": "RankedPreset",
+        "id": 101,
+        "field": "skill_ids",
+        "proposed": "[10002, 10003, 10025, 10035] (replace 10039 1.6x nuke)"
+      },
+      {
+        "table": "RankedPreset",
+        "id": 103,
+        "field": "skill_ids",
+        "proposed": "[10010, 10033, 10040, 10006] (give healer 1 offensive cast in 1v1)"
+      },
+      {
+        "table": "EquipEnhance",
+        "id": "1011..1015",
+        "field": "success_rate/pity_limit/costs",
+        "proposed": "rate=2500(25%), pity=8, total_per_attempt=12/18/25/35/50 (keeps 95:5 ratio)"
+      },
+      {
+        "table": "SpiritShopGoods",
+        "id": 401,
+        "field": "limit_group_id/weight",
+        "proposed": "1 / 120"
+      }
+    ],
+    "pve_scenarios": [
+      {
+        "label": "D1_Lv1_Solo_Trash(M1,M2)",
+        "win_rate": 1.0,
+        "mean_ttk": 5.08,
+        "anomaly": "TRASH_TOO_SLOW_OR_LETHAL (TTK=5.08, win=1.0)"
+      },
+      {
+        "label": "D4_Lv10_Solo_Capture(M1,M2)",
+        "win_rate": 1.0,
+        "mean_ttk": 2.0,
+        "anomaly": null
+      },
+      {
+        "label": "D2_Lv25_Solo_Mid(M6,M7)",
+        "win_rate": 1.0,
+        "mean_ttk": 2.0,
+        "anomaly": null
+      },
+      {
+        "label": "D3_Lv45_3Man_Boss(M11,12,16)",
+        "win_rate": 1.0,
+        "mean_ttk": 2.0,
+        "anomaly": null
+      },
+      {
+        "label": "D3_Lv85_Solo_Overgeared(M11,12,16)",
+        "win_rate": 1.0,
+        "mean_ttk": 3.76,
+        "anomaly": "TRASH_TOO_SLOW_OR_LETHAL (TTK=3.76, win=1.0)"
+      },
+      {
+        "label": "D202_Lv15_Wild_T1(M201-203)",
+        "win_rate": 1.0,
+        "mean_ttk": 1.24,
+        "anomaly": "OVERKILL_ONE_ROUND (mean TTK 1.24 < 1.5T target)"
+      },
+      {
+        "label": "D215_Lv40_Wild_T2(M217-219)",
+        "win_rate": 1.0,
+        "mean_ttk": 1.5,
+        "anomaly": null
+      },
+      {
+        "label": "BT101_NormalRejuv_Lv30_Solo",
+        "win_rate": 0.07,
+        "mean_ttk": 5.24,
+        "anomaly": "NORMAL_BOSS_TOO_HARD (win=0.07)"
+      },
+      {
+        "label": "BT101_NormalRejuv_Lv30_3Man",
+        "win_rate": 0.94,
+        "mean_ttk": 8.16,
+        "anomaly": null
+      },
+      {
+        "label": "BT102_HardRejuv_Lv60_3Man",
+        "win_rate": 1.0,
+        "mean_ttk": 2.56,
+        "anomaly": null
+      },
+      {
+        "label": "BT103_NormalStance_Lv45_3Man",
+        "win_rate": 1.0,
+        "mean_ttk": 3.96,
+        "anomaly": null
+      },
+      {
+        "label": "BT104_HardStance_Lv85_3Man",
+        "win_rate": 1.0,
+        "mean_ttk": 2.0,
+        "anomaly": null
+      },
+      {
+        "label": "BT106_HardBarrier_Lv85_3Man",
+        "win_rate": 1.0,
+        "mean_ttk": 2.47,
+        "anomaly": null
+      },
+      {
+        "label": "BT108_HardVenom_Lv85_3Man",
+        "win_rate": 1.0,
+        "mean_ttk": 2.0,
+        "anomaly": null
+      },
+      {
+        "label": "BT112_DualGuard_Lv85_5Man",
+        "win_rate": 1.0,
+        "mean_ttk": 2.17,
+        "anomaly": null
+      },
+      {
+        "label": "BT113_WildWind_Lv60_3Man",
+        "win_rate": 1.0,
+        "mean_ttk": 2.6,
+        "anomaly": null
+      },
+      {
+        "label": "BT114_WildBell_Lv60_3Man",
+        "win_rate": 1.0,
+        "mean_ttk": 2.94,
+        "anomaly": null
+      },
+      {
+        "label": "BT115_WildTide_Lv60_3Man",
+        "win_rate": 1.0,
+        "mean_ttk": 2.75,
+        "anomaly": null
+      }
+    ],
+    "pvp_summary": {
+      "ranked_preset_1v1_lv30": {
+        "overall_win_rate": {
+          "101破阵+201破甲": 0.9625,
+          "102控场+202灵咒": 0.5417,
+          "103守心+203护主": 0.0
+        },
+        "spread": 0.9625
+      },
+      "class_squad_3v3_lv60": {
+        "overall_win_rate": {
+          "双破军+丹心": 0.455,
+          "破军+玄霄+丹心": 0.395,
+          "双玄霄+丹心": 0.6,
+          "逐风+破军+丹心": 0.515,
+          "纯攻速三核(破+玄+风)": 0.395
+        },
+        "spread": 0.205
+      },
+      "scroll_meta_3v3_lv85": {
+        "overall_win_rate": {
+          "物理爆发核(天崩+断盾+愈战)": 0.6542,
+          "法术群爆核(归墟+紫霄+深谋)": 0.5708,
+          "极致蓄力核(蓄锋+寻隙+断盾)": 0.3125,
+          "全封控场队(封灵+混乱+冰封)": 0.4333,
+          "毒火引爆队(蚀骨+焚心+毒火)": 0.525,
+          "守心净阵队(净心+青莲+生生+映法)": 0.7125,
+          "季节免费印(合纵+玄脉4技)": 0.3542
+        },
+        "spread": 0.4
+      },
+      "degenerate_spam_10039_vs_tactician": {
+        "trials": 200,
+        "spammer_win_rate": 0.86
+      }
+    },
+    "plus11_to_15_set4_mc": {
+      "attempts": {
+        "mean": 72.0,
+        "p50": 72,
+        "p95": 90,
+        "min": 35,
+        "max": 112
+      },
+      "3002": {
+        "mean": 158.5,
+        "p50": 157,
+        "p95": 205,
+        "min": 83,
+        "max": 256
+      },
+      "3421": {
+        "mean": 1858.7,
+        "p50": 1848,
+        "p95": 2400,
+        "min": 957,
+        "max": 2977
+      },
+      "total_materials_mean": 2017.2,
+      "f2p_weeks_at_150_per_week": 13.4
+    },
+    "economy_personas": [
+      {
+        "persona": "Casual_Weekend(有空就玩零氪)",
+        "rmb_spent_30d_cny": 0.0,
+        "silver_in_30d_mean": 54544.5,
+        "silver_out_30d_mean": 53156.2,
+        "silver_net_30d_mean": 1388.2,
+        "silver_sink_to_faucet_ratio": 0.975,
+        "equip_4pc_plus10_rate_30d": 0.9025,
+        "equip_total_enhance_levels_mean": 39.6,
+        "class_skills_rank10_rate_30d": 0.0,
+        "reforge_sand_3403_earned": 6.0,
+        "enlightenment_pages_3406_earned": 25.0,
+        "rare_scrolls_3407_earned": 0.0,
+        "scroll_random_crafts_possible": 1.25
+      },
+      {
+        "persona": "Moderate_Regular(正常零氪主力)",
+        "rmb_spent_30d_cny": 0.0,
+        "silver_in_30d_mean": 155585.2,
+        "silver_out_30d_mean": 142482.5,
+        "silver_net_30d_mean": 13102.8,
+        "silver_sink_to_faucet_ratio": 0.916,
+        "equip_4pc_plus10_rate_30d": 1.0,
+        "equip_total_enhance_levels_mean": 48.7,
+        "class_skills_rank10_rate_30d": 0.0,
+        "reforge_sand_3403_earned": 36.0,
+        "enlightenment_pages_3406_earned": 45.2,
+        "rare_scrolls_3407_earned": 0.0,
+        "scroll_random_crafts_possible": 2.26
+      },
+      {
+        "persona": "Heavy_Committed(活跃肝帝零氪)",
+        "rmb_spent_30d_cny": 0.0,
+        "silver_in_30d_mean": 363838.1,
+        "silver_out_30d_mean": 342683.8,
+        "silver_net_30d_mean": 21154.2,
+        "silver_sink_to_faucet_ratio": 0.942,
+        "equip_4pc_plus10_rate_30d": 1.0,
+        "equip_total_enhance_levels_mean": 51.2,
+        "class_skills_rank10_rate_30d": 0.145,
+        "reforge_sand_3403_earned": 52.0,
+        "enlightenment_pages_3406_earned": 106.0,
+        "rare_scrolls_3407_earned": 5.0,
+        "scroll_random_crafts_possible": 5.3
+      },
+      {
+        "persona": "Light_Spender(微氪通行证+轻享卡)",
+        "rmb_spent_30d_cny": 78.0,
+        "silver_in_30d_mean": 165530.0,
+        "silver_out_30d_mean": 152444.8,
+        "silver_net_30d_mean": 13085.2,
+        "silver_sink_to_faucet_ratio": 0.921,
+        "equip_4pc_plus10_rate_30d": 1.0,
+        "equip_total_enhance_levels_mean": 48.7,
+        "class_skills_rank10_rate_30d": 0.0,
+        "reforge_sand_3403_earned": 43.0,
+        "enlightenment_pages_3406_earned": 45.2,
+        "rare_scrolls_3407_earned": 1.0,
+        "scroll_random_crafts_possible": 2.26
+      }
+    ],
+    "compliance_verdicts": {
+      "total_tables": 84,
+      "pass": 74,
+      "warn": 7,
+      "action_required": 3
+    }
+  }
+}

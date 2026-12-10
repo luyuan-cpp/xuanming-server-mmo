@@ -13,6 +13,7 @@
 // handler/grpc/scene_node_service.h:全部在节点 EventLoop 线程上执行,不创建线程)。
 #include "handler/grpc/battle_node.h"
 #include "logic/battle_room_manager.h"
+#include "logic/pve_llm_director.h"
 #include "client/battle_client_edge.h"
 #include "client/network_probe_security.h"
 #include "battle_admission_advertise.h"
@@ -150,6 +151,8 @@ namespace
         std::shared_ptr<battle_admission::AdvertisePolicy> admissionAdvertise =
             std::make_shared<battle_admission::AdvertisePolicy>();
         TimerTaskComp admissionAdvertiseTimer;
+        // 可选异步 PvE LLM 慢脑导演(默认关闭;寿命绑定 Node 主 EventLoop,停机前显式 Stop 并解绑)。
+        std::shared_ptr<battle_ai::PveLlmDirector> pveLlmDirector;
     };
 
     // 启动门禁:空 battle_token_secret 在生产模式下**拒绝启动**(照 gate 的
@@ -443,6 +446,23 @@ int main(int argc, char *argv[])
             // node.cpp 的 StartMetricsExporter;2026-11-27 起,原来只有日志)。
             BattleRoomManager::Instance().RegisterMetrics();
             {
+                const char *rawAutoAi = std::getenv("MMORPG_PVE_MONSTER_AI_ENABLED");
+                const bool autoAiEnabled =
+                    rawAutoAi == nullptr ||
+                    (std::string_view(rawAutoAi) != "0" && std::string_view(rawAutoAi) != "false");
+                BattleRoomManager::Instance().SetAutoHumanLikePveAiEnabled(autoAiEnabled);
+                if (!autoAiEnabled)
+                {
+                    LOG_INFO << "MMORPG_PVE_MONSTER_AI_ENABLED=0; automatic human-like PvE monster AI disabled";
+                }
+                const auto llmConfig = battle_ai::LoadPveLlmConfigFromEnv();
+                if (llmConfig.enabled)
+                {
+                    context.pveLlmDirector = battle_ai::PveLlmDirector::Create(*node.GetLoop(), llmConfig);
+                    BattleRoomManager::Instance().SetPveLlmDirector(context.pveLlmDirector);
+                }
+            }
+            {
                 bool sendsValid = true;
                 const char *rawSends = std::getenv(BattleRoomManager::kSqlOutcomeSendsPerPumpEnv.data());
                 const std::size_t sendsPerPump = BattleRoomManager::ResolveSqlOutcomeSendsPerPump(
@@ -591,8 +611,16 @@ int main(int argc, char *argv[])
             // 拆除前钩子:出站通道已关,但停止闸之后仍可能有在途调用的失败回调到达(FinalizeTeardownInLoop 先调本钩子、后等
             // 本地完成排空),由 outcomeStopping_ 吞掉,不产生副作用(2026-11-05 更正)。停止闸在这里才装,
             // 并把排空预算内仍没落定的终局逐局打进日志(match 在权威截止后判 ABORT)。
-            node.SetBeforeTeardown([](Node &)
-                                   { BattleRoomManager::Instance().StopSqlOutcomes(); });
+            node.SetBeforeTeardown([&context](Node &)
+                                   {
+                                       BattleRoomManager::Instance().SetPveLlmDirector(nullptr);
+                                       if (context.pveLlmDirector)
+                                       {
+                                           context.pveLlmDirector->Stop();
+                                           context.pveLlmDirector.reset();
+                                       }
+                                       BattleRoomManager::Instance().StopSqlOutcomes();
+                                   });
 
             // 计划排空(docs/design/scene-node-planned-drain.md §4.1、§9):SIGTERM 先只关建房准入、不作废在打的房间,
             // 等它们自然打完、终局拿到 SQL 决定(房间离表)再进普通停机;到预算还没打完的照旧走上面的停机收尾

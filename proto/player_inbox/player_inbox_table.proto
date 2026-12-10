@@ -88,6 +88,30 @@ message player_inbox_item_row {
   uint64 owner_revision = 25;         // 与owner_account组成原归属，不以当前目录修补历史
 }
 
+// 好友赠礼退款发件表(事务发件箱,docs/design/fair-monetization-v2-asset-seams.md §2.3 第 4 条)。
+// 到账条目被受赠方拒收(Ack 终结成 REJECTED / VOIDED)或受赠方删角(收尾作废还没终结的到账)时,与终结那一条同一个事务
+// INSERT IGNORE 一行;维护领导者的退款循环把它入送礼方的收件箱(生产方 INBOX_GIFT_REFUND,请求号 = 礼单号),
+// 收下(新建或 DUPLICATE)或送礼方已删除就删行,其余按退避重投。退款义务落在本库,不依赖受赠方的存档还在
+// (受赠方注销时存档整份删除,docs/design/account-deletion.md §6.2)。
+message player_inbox_gift_refund_row {
+  option(OptionTableName) = "player_inbox_gift_refund";
+  option(OptionPrimaryKey) = "shard,sender_player_id,gift_id";
+  option(OptionIndex) = "shard,next_attempt_ms";      // 退款循环按分片扫到期行
+  option(OptionTiDBNonclusteredPK) = true;
+  option(OptionTiDBShardRowIDBits) = 4;
+
+  uint32 shard = 1;                   // RowShard(sender_player_id)
+  uint64 sender_player_id = 2;        // 退给谁:到账载荷的 sender_player_id
+  uint64 gift_id = 3;                 // 礼单号(发号器永久 ID),也是入箱请求号
+  uint64 recipient_player_id = 4;     // 拒收或已删角的受赠方
+  uint64 refund_diamond = 5;          // 到账载荷的 paid_diamond,> 0
+  string reason = 6;                  // 进退款载荷与内容摘要:已用过的取值不改,新原因只追加
+  uint64 issued_at_ms = 7;            // 入箱签发时刻;签发过期时先改这一列、再按新值投
+  uint64 next_attempt_ms = 8;         // 下一次投递时刻;到期才被退款循环读到
+  uint32 attempts = 9;                // 没落定的次数,只用来算退避
+  uint64 created_ms = 10;
+}
+
 // 运维审计,与入箱 / 作废同库同事务(设计 §6.1)。每条目每种动作一行;重复调用 INSERT IGNORE。
 // 审计与条目的原唯一收据均永久保留；审计的「做了什么」(10–14)仍须自足，便于独立核对(评审 L9)。
 // 10–14 一律由 inbox.InsertAudit 从**同一事务里的条目行**原样复制,调用方传入的同名字段被忽略(条目内容入箱后不再改)。

@@ -70,7 +70,7 @@ echo     12. Build       (compile C++ + Go, no launch)
 echo     13. Proto       (regenerate proto code)
 echo     14. Export      (Excel data table export)
 echo     15. Gen         (Export tables + regenerate proto)
-echo     16. Clean logs  (delete all log files)
+echo     16. Clean logs  (Go / C++ launcher logs, incl. archive)
 echo     17. UI          (mprocs TUI dashboard)
 echo     18. Start SA-Token  (local Spring Boot auth app)
 echo     19. Stop SA-Token
@@ -641,10 +641,12 @@ endlocal & exit /b 0
 echo Cleaning log files...
 if exist "%GO_LOG%" (
     del /q "%GO_LOG%\*" 2>nul
+    if exist "%GO_LOG%\archive" rmdir /s /q "%GO_LOG%\archive"
     echo   Cleared: %GO_LOG%
 ) else ( echo   No Go logs to clean. )
 if exist "%CPP_LOG%" (
     del /q "%CPP_LOG%\*" 2>nul
+    if exist "%CPP_LOG%\archive" rmdir /s /q "%CPP_LOG%\archive"
     echo   Cleared: %CPP_LOG%
 ) else ( echo   No C++ logs to clean. )
 echo Done.
@@ -712,7 +714,7 @@ echo     export         Run Excel data table exporter (Python)
 echo     export ^<cfg^>   Use custom config (default: exporter_config.yaml)
 echo                    Optional Python override: set PYTHON_EXE=C:\path\to\python.exe
 echo     gen            Export tables + regenerate proto (both)
-echo     clean-logs     Delete all log files under run\logs
+echo     clean-logs     Delete Go / C++ launcher logs in run\logs\go_services and run\logs\cpp_nodes (incl. archive)
 echo     ui             mprocs TUI dashboard (all processes)
 echo     ui-cpp         mprocs TUI (C++ nodes only)
 echo     ui-go          mprocs TUI (Go services only)

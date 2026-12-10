@@ -156,7 +156,7 @@ var (
 	tipGuildApplicationNotFound = uint32(tiptable.GuildError_kGuildApplicationNotFound)
 )
 
-var errGuildSmokeTimeout = errors.New("等回包超时")
+var errGuildSmokeTimeout = errors.New("timed out waiting for the reply")
 
 // guildResponse 是所有公会响应的共同形状:业务拒绝码在响应体 error_message 里。
 type guildResponse interface {
@@ -885,8 +885,8 @@ func (b *guildSmokeBot) rpc(messageId uint32, request proto.Message, response gu
 		return 0, err
 	}
 	if envelopeTip != 0 {
-		return 0, fmt.Errorf("gate/路由服信封拒绝 message_id=%d tip=%d(请求未到达 guild 业务逻辑:tip=%d 多为路由服没有 guild 实例,"+
-			"或 guild 返回了 gRPC 错误,如 data_service 不可达;其它常见为 gate 限流)", messageId, envelopeTip, tipGuildServiceUnavailable)
+		return 0, fmt.Errorf("rejected by the gate/router envelope message_id=%d tip=%d (the request never reached the guild business logic: tip=%d usually means the router has no guild instance, "+
+			"or guild returned a gRPC error such as data_service being unreachable; another common cause is gate rate limiting)", messageId, envelopeTip, tipGuildServiceUnavailable)
 	}
 	return response.GetErrorMessage().GetId(), nil
 }
@@ -901,10 +901,10 @@ func (b *guildSmokeBot) expect(messageId uint32, request proto.Message, response
 		return nil
 	}
 	if got == tipGuildHomeZoneUnknown {
-		return fmt.Errorf("message_id=%d account=%s 被拒:tip=%d(data_service 里没有该角色的归属区映射;"+
-			"老账号请跑 tools/merge_zone -backfill-home-zone,或换一个首次登录的 robot_ 账号)", messageId, b.account, got)
+		return fmt.Errorf("message_id=%d account=%s rejected: tip=%d (data_service has no home zone mapping for this character; "+
+			"for an old account run tools/merge_zone -backfill-home-zone, or switch to a robot_ account that logs in for the first time)", messageId, b.account, got)
 	}
-	return fmt.Errorf("message_id=%d account=%s 期望 tip=%d,实得 tip=%d", messageId, b.account, want, got)
+	return fmt.Errorf("message_id=%d account=%s want tip=%d, got tip=%d", messageId, b.account, want, got)
 }
 
 // clearPushes 丢掉已经留底的推送。必须在**触发推送的那个动作之前**调用:
@@ -958,7 +958,7 @@ func (b *guildSmokeBot) waitPushMatching(what string, timeout time.Duration, mat
 		b.mu.Unlock()
 
 		if timedOut {
-			return fmt.Errorf("account=%s 等 %s推送超时(%s),此刻留底的推送:[%s]",
+			return fmt.Errorf("account=%s timed out waiting for the %s push (%s); pushes recorded so far: [%s]",
 				b.account, what, timeout, pending)
 		}
 		time.Sleep(50 * time.Millisecond)
@@ -987,7 +987,7 @@ func (b *guildSmokeBot) cancelAllApplications() error {
 		if err := b.expect(game.GuildServiceCancelGuildApplicationMessageId,
 			&guildpb.CancelGuildApplicationRequest{GuildId: application.GetGuildId()},
 			&guildpb.CancelGuildApplicationResponse{}, 0); err != nil {
-			return fmt.Errorf("撤回遗留申请(帮会 %d): %w", application.GetGuildId(), err)
+			return fmt.Errorf("withdraw leftover application (guild %d): %w", application.GetGuildId(), err)
 		}
 	}
 	return nil
@@ -1015,7 +1015,7 @@ func (b *guildSmokeBot) leaveAnyGuild() error {
 			return fmt.Errorf("leave leftover guild %d: %w", resp.GetGuild().GetGuildId(), err)
 		}
 	}
-	return errors.New("连续 3 次退出 / 解散后仍在帮会里")
+	return errors.New("still in a guild after 3 consecutive leave / disband attempts")
 }
 
 // ---------------------------------------------------------------------------
@@ -1086,7 +1086,7 @@ func guildSmokeHasApplicant(applicants []*guildpb.GuildApplicantView, playerID u
 // 调用方必须持有 b.mu(它直接读切片)。
 func guildSmokeDescribePushes(pushes []*guildpb.GuildChangedS2C) string {
 	if len(pushes) == 0 {
-		return "空"
+		return "none"
 	}
 	parts := make([]string, 0, len(pushes))
 	for _, push := range pushes {
@@ -1101,13 +1101,13 @@ func guildSmokeDescribePushes(pushes []*guildpb.GuildChangedS2C) string {
 func guildSmokeCheckOfficer(guild *guildpb.GuildInfo, target uint64) error {
 	role, ok := guildSmokeRoleOf(guild, target)
 	if !ok || role != guildSmokeRoleOfficer {
-		return fmt.Errorf("快照里 %d 的 role=%d(在册=%v),期望长老(%d)", target, role, ok, guildSmokeRoleOfficer)
+		return fmt.Errorf("in the snapshot %d has role=%d (on roster=%v), want officer (%d)", target, role, ok, guildSmokeRoleOfficer)
 	}
 	if guild.GetOfficerCount() != 1 {
-		return fmt.Errorf("officer_count=%d,期望 1", guild.GetOfficerCount())
+		return fmt.Errorf("officer_count=%d, want 1", guild.GetOfficerCount())
 	}
 	if guild.GetMaxOfficers() != guildSmokeLevel1MaxOfficers {
-		return fmt.Errorf("max_officers=%d,期望 %d(GuildLevel 第 1 级)", guild.GetMaxOfficers(), guildSmokeLevel1MaxOfficers)
+		return fmt.Errorf("max_officers=%d, want %d (GuildLevel level 1)", guild.GetMaxOfficers(), guildSmokeLevel1MaxOfficers)
 	}
 	return nil
 }
@@ -1117,13 +1117,13 @@ func guildSmokeCheckOfficer(guild *guildpb.GuildInfo, target uint64) error {
 // 降为长老而不是成员,是因为转让时长老位还有余量(第 1 级 2 个,受让人腾出了自己那个)。
 func guildSmokeCheckLeadership(guild *guildpb.GuildInfo, newLeader, demoted uint64) error {
 	if guild.GetLeaderId() != newLeader {
-		return fmt.Errorf("leader_id=%d,期望 %d", guild.GetLeaderId(), newLeader)
+		return fmt.Errorf("leader_id=%d, want %d", guild.GetLeaderId(), newLeader)
 	}
 	if role, ok := guildSmokeRoleOf(guild, newLeader); !ok || role != guildSmokeRoleLeader {
-		return fmt.Errorf("新帮主 %d 在册 role=%d(在册=%v),期望 %d", newLeader, role, ok, guildSmokeRoleLeader)
+		return fmt.Errorf("new leader %d has roster role=%d (on roster=%v), want %d", newLeader, role, ok, guildSmokeRoleLeader)
 	}
 	if role, ok := guildSmokeRoleOf(guild, demoted); !ok || role != guildSmokeRoleOfficer {
-		return fmt.Errorf("原帮主 %d 在册 role=%d(在册=%v),期望降为长老(%d)", demoted, role, ok, guildSmokeRoleOfficer)
+		return fmt.Errorf("former leader %d has roster role=%d (on roster=%v), want demoted to officer (%d)", demoted, role, ok, guildSmokeRoleOfficer)
 	}
 	return nil
 }

@@ -541,7 +541,7 @@ func TestValidateRowsRejects(t *testing.T) {
 		{"团圆兜底阈值超过成员上限", func(e *activityTables) { e.rule.ReunionMinOnlineMembers = 101 }, []string{"reunion_min_online_members"}},
 
 		// 行结构。
-		{"空行", func(e *activityTables) { e.rows = append(e.rows, nil) }, []string{"GuildActivity", "第 4 行"}},
+		{"空行", func(e *activityTables) { e.rows = append(e.rows, nil) }, []string{"GuildActivity", "row 4"}},
 		{"id 为 0", func(e *activityTables) { e.rows[0].Id = 0 }, []string{"GuildActivity", "id=0"}},
 		{"id 重复", func(e *activityTables) { e.rows[1].Id = 1 }, []string{"GuildActivity.id=1"}},
 		{"名字为空", func(e *activityTables) { e.rows[0].Name = "  " }, []string{"GuildActivity[1].name"}},
@@ -568,8 +568,8 @@ func TestValidateRowsRejects(t *testing.T) {
 		{"奖励不存在", func(e *activityTables) { e.rows[1].RewardId = 99 }, []string{"GuildActivity[2].reward_id=99"}},
 		{"奖励包全空", func(e *activityTables) {
 			e.rewardOf = rewardLookup(map[uint32]*tablepb.RewardTable{1: twoSlotReward(1, 1, 0), 2: twoSlotReward(2, 1, 2)})
-		}, []string{"GuildActivity[2].reward_id=1", "奖励包为空"}},
-		{"奖励物品不在 Item 表", func(e *activityTables) { e.itemExists = setOf() }, []string{"GuildActivity[2].reward_id=1", "物品 1"}},
+		}, []string{"GuildActivity[2].reward_id=1", "empty reward pack"}},
+		{"奖励物品不在 Item 表", func(e *activityTables) { e.itemExists = setOf() }, []string{"GuildActivity[2].reward_id=1", "item 1"}},
 		{"奖励超过 16 种", func(e *activityTables) {
 			slots := make([]*tablepb.Rewardreward, 0, 17)
 			for item := uint32(1); item <= 17; item++ {
@@ -598,10 +598,10 @@ func TestValidateRowsRejects(t *testing.T) {
 		{"两行灯会时间窗重叠", func(e *activityTables) {
 			e.rows[0] = lanternRow(1, true, t0, t0+10*msPerDay)
 			e.rows = append(e.rows, lanternRow(4, true, t0+5*msPerDay, t0+15*msPerDay))
-		}, []string{"GuildActivity[1]", "GuildActivity[4]", "重叠"}},
+		}, []string{"GuildActivity[1]", "GuildActivity[4]", "overlapping"}},
 		{"常开灯会与另一启用灯会并存", func(e *activityTables) {
 			e.rows = append(e.rows, lanternRow(4, true, t0, t0+msPerDay))
-		}, []string{"GuildActivity[1]", "GuildActivity[4]", "重叠"}},
+		}, []string{"GuildActivity[1]", "GuildActivity[4]", "overlapping"}},
 
 		// 接线错误。
 		{"缺 Item 表查询", func(e *activityTables) { e.itemExists = nil }, []string{"Item"}},

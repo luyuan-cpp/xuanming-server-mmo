@@ -1,7 +1,7 @@
 // Package ownerepoch 是玩家「归属 epoch」与「跨 zone 交接落盘标记」在 Redis 里的
 // 键名 / 值格式契约:
 //
-//   - scene_manager:EnterScene 是唯一的归属变更闸口,负责铸造 epoch(取 max(当前值 + 1, 当前毫秒))、
+//   - scene_manager:EnterScene 是唯一的归属变更闸口,负责铸造 epoch(取 max(当前值 + 1, 存档观察值 + 1, 当前毫秒),见 StoreObservedKey)、
 //     用 Lua CAS 写 player:{id}:location,并在放行跨节点 / 跨 zone 交接前比对
 //     handoff 标记(docs/design/cross-zone-scene-travel.md CZ-4);
 //   - go/db 不读这些键:写权判定在提交事务里按 player_store 写权行做
@@ -14,7 +14,7 @@
 // 键与值(与 C++ 一字不差):
 //
 //	player:{player_id}:owner_epoch   纯十进制整数字符串(< 2^53)。只经 scene_manager 前进,
-//	                                  只升不降:铸造取 max(当前值 + 1, 当前毫秒墙钟)(墙钟地板,
+//	                                  只升不降:铸造取 max(当前值 + 1, 存档观察值 + 1, 当前毫秒墙钟)(墙钟地板,
 //	                                  zone-redis-regression-guard-20261022.md §4.3.1),不保证
 //	                                  恰好 +1;路由失败的回滚用 INCR(再进一格,从不退回旧值,
 //	                                  cross-zone-scene-travel.md §12.8);
@@ -34,6 +34,9 @@
 //	                                  键还在就不按判死处理。见 HolderLeaseKey。
 //	player:{player_id}:owner_epoch_confirmed  已确认落盘的 epoch(十进制),EX 7 天。只有 scene_manager 读写,
 //	                                  C++ 不碰。不铸造就下发 epoch 之前必须等于要下发的值,见 ConfirmedKey。
+//	player:{player_id}:owner_epoch_store_observed  存档写权行上见过的最大 owner_epoch(规范十进制),EX 7 天。
+//	                                  C++ scene 在认领被 go/db 以 STALE_OWNER / NOT_HOLDER 拒绝时按应答里的写权行代次
+//	                                  单调写入(只升不降);scene_manager 只读,铸造的新 epoch 必须大于它。见 StoreObservedKey。
 //
 // 回滚回执(player:{id}:location 里的 PlayerLocation.rollback_receipt,scene_manager 写、C++ 源 scene 读)有两种形态
 // (zone-redis-regression-guard-20261022.md §4.3.4 两段回执):
@@ -105,6 +108,22 @@ const ConfirmedTTL = 7 * 24 * time.Hour
 // 只有 scene_manager 读写;C++ 不读不写,持有节点手里的 epoch 只来自路由事件。
 func ConfirmedKey(playerID uint64) string {
 	return "player:" + redisslot.PlayerTag(playerID) + ":owner_epoch_confirmed"
+}
+
+// StoreObservedKey 返回 player:{<id>}:owner_epoch_store_observed:存档写权行(TiDB player_store)上见过的最大归属 epoch。
+//
+// owner_epoch 键是代次计数,写权行是它的持久结果:每个持有者都按路由给的代次去 go/db 认领,写权行只升不降。zone Redis
+// 回退时计数可能退到写权行后面;墙钟地板(G3a)在 scene_manager 时钟正常时让下一次铸造越过回退前的一切铸造,时钟落后时
+// 铸出的值仍在写权行之下,新持有者的认领被拒(STALE_OWNER,同代次时 NOT_HOLDER)。被拒的 scene 把应答里写权行的代次
+// 单调写进这把键(C++ player_ownership::kRecordStoreObservedOwnerEpochLua),scene_manager 下一次铸造取
+// max(观察值 + 1, 本键 + 1, 当前毫秒),越过写权行(docs/design/player-save-direct-commit.md §9 第 8 条第三款)。
+// 这是 Lamport / HLC 的接收规则:代次仍然只由 scene_manager 推进,scene 只报告它见到的值。
+//
+// 它只是活性提示,不参与任何围栏判定:丢了、过期了、被 Redis 回退吞掉,下一次认领被拒时会再报一次。C++ 写、scene_manager
+// 只读;键形与 C++ player_ownership::OwnerEpochStoreObservedRedisKey 逐字一致,金样见 cpp/tests/currency_test 的
+// PlayerDomainRedisKeysMatchGoContract。
+func StoreObservedKey(playerID uint64) string {
+	return "player:" + redisslot.PlayerTag(playerID) + ":owner_epoch_store_observed"
 }
 
 // ErrMalformedHandoff 表示 handoff 标记的值不是 "{epoch}:{saved_at_ms}"。

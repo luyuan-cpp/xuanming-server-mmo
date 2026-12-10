@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <unordered_map>
 #include <muduo/net/TcpConnection.h>
 
 class NodeInfo;
@@ -30,6 +31,16 @@ public:
 	static bool IsAddressedTo(const NodeHandshakeRequest& request, const std::string& selfUuid);
 
 	// ctx:本次 RPC 调用的上下文(所在连接等),由派发层按次构造、显式传入;勿存储。
-	void OnNodeHandshake(const RpcController& ctx, const NodeHandshakeRequest& request, NodeHandshakeResponse& response) const;
+	// 登记成功时经 TakeOverInboundConnection 关掉同一对端进程此前的入站连接,所以不是 const。
+	void OnNodeHandshake(const RpcController& ctx, const NodeHandshakeRequest& request, NodeHandshakeResponse& response);
 
+	// 会话接管(muduo-rpc-channel.md §22):把 conn 记为对端进程 peerUuid 当前的入站连接;同一进程此前握手成功、
+	// 还没断开的另一条入站连接当场 forceClose。旧连接上还没读完的请求随它丢弃,不会排到新连接上的请求之后执行。
+	// 由 OnNodeHandshake 在登记成功后调用;公开只为单测不构造 Node 也能驱动。
+	void TakeOverInboundConnection(const std::string& peerUuid, const muduo::net::TcpConnectionPtr& conn);
+
+private:
+	// 对端进程 node_uuid → 它当前握手成功的那条入站连接。只存 weak_ptr(AGENTS.md §11.7);与节点实体分开记:
+	// 对端从 etcd 摘除时实体随之销毁,旧连接却可能还开着,重新握手时照样要认得出、关得掉。
+	std::unordered_map<std::string, std::weak_ptr<muduo::net::TcpConnection>> inboundConnectionByPeer;
 };

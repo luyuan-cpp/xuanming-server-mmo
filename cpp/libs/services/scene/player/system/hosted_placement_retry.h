@@ -23,7 +23,7 @@
 // 这条落点的那一次登录,owner_epoch 仍是落点时的值,场景在本节点上也还在 —— 全部成立才重试;任何一项变了都说明别人已经
 // 做了决定(新登录、别的落点、租约清理),结清不动。
 // 重试走与第一次完全相同的入场链,既有栅栏照常把关:交接栅栏登记要求 owner_epoch 等于落点的代次(kRegisterFenceLua),
-// 继承标记清理按代次核对(A2′),TiDB 写权行按代次认领,入场会话栅栏按登录代次挡陈旧入场。读完之后才变的过期重试被它们拒掉;
+// 载入前交接资格按代次核对(A2′),TiDB 写权行按代次认领,入场会话栅栏按登录代次挡陈旧入场。读完之后才变的过期重试被它们拒掉;
 // 先读一次是为了不在已经过时的落点上白白登记一份全局 SQL 角色原件。
 //
 // ── 契约(粘合代码必须守住,改任何一条都要重过一遍单测与设计)──
@@ -50,7 +50,7 @@ namespace hosted_placement_retry
 															std::chrono::seconds{60}};
 	inline constexpr uint32_t kMaxRetries = static_cast<uint32_t>(std::size(kRetryDelays));
 
-	// 一次尝试的入场链最长多久(角色登记 15 秒,交接栅栏随它;认领 30 秒;继承标记清理 5 秒;取整 90 秒)。只用来推总预算。
+	// 一次尝试的入场链最长多久(角色登记 15 秒,交接栅栏随它;认领 30 秒;载入前资格核对(A2′)5 秒;取整 90 秒)。只用来推总预算。
 	inline constexpr std::chrono::seconds kAttemptBudget{90};
 
 	constexpr std::chrono::seconds TotalRetryDelay()

@@ -89,7 +89,7 @@ func (r *Repo) Remove(ctx context.Context, caller string, in *rankpb.RemoveRankE
 
 // errEntriesDrift:删掉了一行,本代各片行的计数却都已是 0。计数与 rank_score 对不上只可能是数据被绕过本服务改过,
 // 回错误让整笔事务回滚(fail-closed),不把计数夹到 0 了事。
-var errEntriesDrift = errors.New("排行榜条目计数与数据不符")
+var errEntriesDrift = errors.New("rank entry count does not match the data")
 
 // deleteScoreAndCount 删掉 entity 在本代的分数行;真的删到一行时,从片号最小、计数大于 0 的片行上减一
 // (shardToDecrement:只有各片之和有意义)。调用方持榜行锁与全部片行锁,shards 是锁住时读到的片行。

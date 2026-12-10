@@ -72,16 +72,16 @@ func TestBuildSchemaRejectsInvalidTableLists(t *testing.T) {
 		tables  []proto.Message
 		wantErr string
 	}{
-		{"空清单", nil, "不能为空"},
-		{"nil 元素", []proto.Message{listingTable().build(t), nil}, "Tables[1] 为 nil"},
-		{"缺 OptionTableName", []proto.Message{noName.build(t)}, "未声明 OptionTableName"},
-		{"表名重复", []proto.Message{listingTable().build(t), dupName.build(t)}, "重复"},
-		{"与台账重名", []proto.Message{reserved.build(t)}, "台账表重名"},
-		{"表名含非法字符", []proto.Message{badName.build(t)}, "非法"},
-		{"string 主键", []proto.Message{stringPK.build(t)}, "只允许整数或枚举列"},
-		{"缺主键", []proto.Message{noPK.build(t)}, "未声明 OptionPrimaryKey"},
+		{"空清单", nil, "must not be empty"},
+		{"nil 元素", []proto.Message{listingTable().build(t), nil}, "Tables[1] is nil"},
+		{"缺 OptionTableName", []proto.Message{noName.build(t)}, "does not declare OptionTableName"},
+		{"表名重复", []proto.Message{listingTable().build(t), dupName.build(t)}, "duplicate table name"},
+		{"与台账重名", []proto.Message{reserved.build(t)}, "reserved for the migration ledger table"},
+		{"表名含非法字符", []proto.Message{badName.build(t)}, "invalid table name"},
+		{"string 主键", []proto.Message{stringPK.build(t)}, "only allows integer or enum columns"},
+		{"缺主键", []proto.Message{noPK.build(t)}, "does not declare OptionPrimaryKey"},
 		{"主键不是字段", []proto.Message{unknownPK.build(t)}, "引用了不存在的字段"},
-		{"字段类型没有列映射", []proto.Message{sint.build(t)}, "没有 MySQL 列类型映射"},
+		{"字段类型没有列映射", []proto.Message{sint.build(t)}, "has no MySQL column type mapping"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

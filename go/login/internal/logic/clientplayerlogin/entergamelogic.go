@@ -209,8 +209,11 @@ func (l *EnterGameLogic) EnterGame(in *login_proto.EnterGameRequest) (*login_pro
 		return resp, nil
 	}
 	ownership, err := l.lookupEnteringRole(ctx, in.PlayerId)
-	// 目录里的外观只是存档的副本。副本说「已下架」时,拒绝之前先向存档对一次账、重读归属(removed_appearance_recheck.go):
+	// 目录里的外观只是存档的副本。副本说外观在删除名单里时,拒绝之前先向存档对一次账、重读归属(removed_appearance_recheck.go):
 	// 下面的检查都落在重读到的这一份上。别人账号的角色不替它对账,直接走下面的归属检查。
+	// 预算:不单设。只有副本落在删除名单里才走,一次投影(目录客户端每次调用封顶 2.5 秒)加一次归属强读,都在这次请求的
+	// ctx 里,与上面的防沉迷账本读、归属读共用服务端请求超时;调小请求超时或在这之前再加步骤时,要把这两次调用算进总和
+	// (loginlogic.go 的 roleListWithCurrentHomeZone 对角色列表那一步有同样的说明)。
 	if err == nil && ownership.Account == account && removedCharacterAppearance(ownership.GetRole().GetAppearanceId()) {
 		ownership, err = l.recheckRemovedAppearance(ctx, ownership)
 	}
@@ -349,13 +352,13 @@ func (l *EnterGameLogic) EnterGame(in *login_proto.EnterGameRequest) (*login_pro
 		observeTotal(chainStart, ResultSuccess)
 	}
 
-	ok := l.svcCtx.SubmitPreload(runEnterChain)
+	ok := l.svcCtx.SubmitEnterChain(runEnterChain)
 
 	if !ok {
 		// Pool saturated — outer defer will release the lock since the
 		// goroutine never ran. Surface back-pressure to the client.
 		// 只记计数、不进 total_seconds 直方图:链没有启动,没有耗时可记(见 metrics.go 的 ResultPoolSaturated)。
-		// 这是池掉单唯一进 Prometheus 的信号;svc.SubmitPreload 的进程内计数只进 [preload-pool] 日志。
+		// 这是池掉单唯一进 Prometheus 的信号;svc.SubmitEnterChain 的进程内计数只进 [enter-chain-pool] 日志。
 		totalCounter.Inc(ResultPoolSaturated)
 		chainCancel()
 		stopHeartbeat()
@@ -418,7 +421,7 @@ func (l *EnterGameLogic) sessionBinder() sessionBindSender {
 }
 
 // notifyEnterGameFailed 是 EnterGame 异步链**唯一**的面向客户端的失败出口
-// (只覆盖链上显式返回的失败;panic 路径不经过这里,见 onPreloadComplete 里 failedStage 的注释)。
+// (只覆盖链上显式返回的失败;panic 路径不经过这里,见 EnterGame 里 runEnterChain 的 failedStage 注释)。
 //
 // 契约(cross-zone-scene-travel.md §12.5.2 / §12.5.4 CL-1):EnterGame 的 gRPC 应答无错 = 已受理;
 // 之后进场没成,服务端经 gate 推 SendTipToClient,tip 固定为 scene_error 的 kEnterSceneFailed。
@@ -429,9 +432,10 @@ func (l *EnterGameLogic) sessionBinder() sessionBindSender {
 // 这是 best-effort 的**通知**,不是状态变更:
 //   - 不清登录会话、不踢线、不动玩家锁,既有处置一概不变。链失败后保留登录会话是刻意的(供客户端
 //     在同一连接上重试);踢线会逼客户端回选服走全新登录,而带着旧 location 的全新登录多半又被
-//     换手门以 18 拒绝,比留在原连接上更糟。实情:当前 Unity 客户端收到该 tip 后直接拆连接
-//     回选服,同连接重试只对 robot / 将来的客户端实现有意义(见 §12.5.4 CL-1);本函数按
-//     "通知不改处置"不去动这份保留。
+//     换手门以 18 拒绝,比留在原连接上更糟。客户端实情(2026-11-12 起,mmorpg-client GameClient.cs
+//     EnterGameAndWaitScene 的 onReselect):有选角界面且连接还在时不拆连接、回到选角,在同一连接上
+//     再进或换角;没有选角界面或连接已断时才拆连接回选服。robot 在同一连接上重发(见 §12.5.4 CL-1)。
+//     本函数按"通知不改处置"不去动这份保留。
 //   - 推送失败只记 ERROR + 计数,不向上传播、不重试:目标会话可能已经断开,重发没有意义;
 //     客户端自己的 60s 超时仍是兜底。
 //   - 已知的重复通知:EnterScene RPC 超时但 scene_manager 其实已放行时,客户端会先后收到
@@ -912,7 +916,7 @@ func (l *EnterGameLogic) persistEnterGameSession(
 
 // mintEnterLoginGeneration 为本条 EnterGame 链铸登录代次:下限取锁内读到的会话记录代次
 // (没有记录为 0),now 由调用方给出(生产 time.Now(),测试可注入)。
-// 错误不在这里打日志:调用方作为链失败返回,由 onPreloadComplete 统一记 ERROR 并推 3023。
+// 错误不在这里打日志:调用方作为链失败返回,由 runEnterChain 统一记 ERROR 并推 3023。
 func mintEnterLoginGeneration(ctx context.Context, rdb redis.UniversalClient, playerID uint64,
 	existing *sessionmanager.PlayerSession, now time.Time,
 ) (uint64, error) {

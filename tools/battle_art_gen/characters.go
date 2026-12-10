@@ -112,17 +112,17 @@ type charKeyed struct {
 func keyCharImage(path string, opt charOptions) (*charKeyed, error) {
 	f, err := os.Open(path)
 	if err != nil {
-		return nil, fmt.Errorf("打开失败: %w", err)
+		return nil, fmt.Errorf("open portrait: %w", err)
 	}
 	src, _, err := image.Decode(f)
 	f.Close()
 	if err != nil {
-		return nil, fmt.Errorf("解码失败: %w", err)
+		return nil, fmt.Errorf("decode portrait: %w", err)
 	}
 	b := src.Bounds()
 	w, h := b.Dx(), b.Dy()
 	if w <= 0 || h <= 0 {
-		return nil, fmt.Errorf("尺寸非法 %dx%d", w, h)
+		return nil, fmt.Errorf("invalid size %dx%d", w, h)
 	}
 
 	// 直通 alpha 的 RGBA8 缓冲
@@ -432,7 +432,7 @@ func charBBox(aa []float64, w, h int, thres, minPct float64) (int, int, int, int
 		comps = append(comps, ci)
 	}
 	if len(comps) == 0 {
-		return 0, 0, 0, 0, 0, fmt.Errorf("抠图后全透明(alpha 阈值 %.3f 太高?)", thres)
+		return 0, 0, 0, 0, 0, fmt.Errorf("fully transparent after keying (alpha threshold %.3f too high?)", thres)
 	}
 	maxArea := 0
 	for _, c := range comps {
@@ -464,7 +464,7 @@ func charBBox(aa []float64, w, h int, thres, minPct float64) (int, int, int, int
 		}
 	}
 	if x1 <= x0 || y1 <= y0 {
-		return 0, 0, 0, 0, dropped, fmt.Errorf("包围盒为空(连通域全部被丢弃)")
+		return 0, 0, 0, 0, dropped, fmt.Errorf("bounding box is empty (all connected components were dropped)")
 	}
 	return x0, y0, x1, y1, dropped, nil
 }
@@ -1160,14 +1160,14 @@ type charResult struct {
 func runCharacters(opt charOptions) error {
 	files, err := filepath.Glob(filepath.Join(opt.SrcDir, "*.png"))
 	if err != nil {
-		return fmt.Errorf("扫描 %s 失败: %w", opt.SrcDir, err)
+		return fmt.Errorf("scan %s: %w", opt.SrcDir, err)
 	}
 	sort.Strings(files)
 	if len(files) == 0 {
-		return fmt.Errorf("%s 下没有 png 立绘", opt.SrcDir)
+		return fmt.Errorf("no png portraits under %s", opt.SrcDir)
 	}
 	if err := os.MkdirAll(opt.OutDir, 0o755); err != nil {
-		return fmt.Errorf("创建 %s 失败: %w", opt.OutDir, err)
+		return fmt.Errorf("create %s: %w", opt.OutDir, err)
 	}
 
 	allActions := buildCharActions()
@@ -1175,7 +1175,7 @@ func runCharacters(opt charOptions) error {
 	for _, name := range opt.Actions {
 		a, ok := allActions[name]
 		if !ok {
-			return fmt.Errorf("未知动作 %q(可选:idle,attack,cast,hit,die,win)", name)
+			return fmt.Errorf("unknown action %q (options: idle,attack,cast,hit,die,win)", name)
 		}
 		order = append(order, a)
 	}
@@ -1184,11 +1184,11 @@ func runCharacters(opt charOptions) error {
 		opt.Dirs = []string{"E"}
 	}
 	if !charWantsDir(opt, "E") {
-		return fmt.Errorf("-char-dirs 必须包含 E(W 只是 E 的镜像,单独出 W 没有意义)")
+		return fmt.Errorf("-char-dirs must include E (W is only a mirror of E; generating W alone is pointless)")
 	}
 	for _, d := range opt.Dirs {
 		if !strings.EqualFold(d, "E") && !strings.EqualFold(d, "W") {
-			return fmt.Errorf("未知朝向 %q(可选 E,W)", d)
+			return fmt.Errorf("unknown direction %q (options: E,W)", d)
 		}
 	}
 
@@ -1227,7 +1227,7 @@ func runCharacters(opt charOptions) error {
 		}
 	}
 	if fitted <= 0 {
-		return fmt.Errorf("动作位移幅度过大,任何缩放都会被 %d 画布裁到", charCell)
+		return fmt.Errorf("action displacement is too large: any scale gets clipped by the %d canvas", charCell)
 	}
 	opt.FittedHeight = fitted
 	if fitted < opt.MaxHeight {
@@ -1354,7 +1354,7 @@ func runCharacters(opt charOptions) error {
 	if okCount > 0 && spread > charTopRowTolerance {
 		mf.Skipped = append(mf.Skipped, CharSkipEntry{
 			File:   "(全体)",
-			Reason: fmt.Sprintf("统一身高失败:idle 首帧头顶行离差 %dpx(%d..%d)> 容差 %d", spread, topMin, topMax, charTopRowTolerance),
+			Reason: fmt.Sprintf("uniform height check failed: idle first-frame top rows spread %dpx (%d..%d) > tolerance %d", spread, topMin, topMax, charTopRowTolerance),
 		})
 	}
 
@@ -1369,7 +1369,7 @@ func runCharacters(opt charOptions) error {
 	fmt.Printf("Uniform height check: idle first-frame top rows %d..%d (spread %dpx, tolerance %d)\n", topMin, topMax, spread, charTopRowTolerance)
 	fmt.Printf("Total output bytes: %d (%.1f MB)\n", mf.TotalBytes, float64(mf.TotalBytes)/1024/1024)
 	if len(mf.Skipped) > 0 {
-		return fmt.Errorf("有 %d 项未通过,详见 CHARACTER_MANIFEST.json 的 skipped", len(mf.Skipped))
+		return fmt.Errorf("%d items failed; see skipped in CHARACTER_MANIFEST.json", len(mf.Skipped))
 	}
 	return nil
 }
@@ -1392,7 +1392,7 @@ func genOneCharacter(index int, path string, actions []charAction, opt charOptio
 	}
 	dir := filepath.Join(opt.OutDir, cs.ID)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		res.Err = fmt.Errorf("创建目录失败: %w", err)
+		res.Err = fmt.Errorf("create directory: %w", err)
 		return res
 	}
 
@@ -1439,7 +1439,7 @@ func genOneCharacter(index int, path string, actions []charAction, opt charOptio
 				filepath.Join(dir, act.Name+"_W_strip.png.meta"),
 			} {
 				if err := os.Remove(stale); err == nil {
-					res.Checks = append(res.Checks, fmt.Sprintf("%s:已删除陈旧的 %s", cs.ID, filepath.Base(stale)))
+					res.Checks = append(res.Checks, fmt.Sprintf("%s: removed stale %s", cs.ID, filepath.Base(stale)))
 				}
 			}
 		}
@@ -1512,12 +1512,12 @@ func genOneCharacter(index int, path string, actions []charAction, opt charOptio
 func saveCharPNG(path string, img image.Image) error {
 	f, err := os.Create(path)
 	if err != nil {
-		return fmt.Errorf("创建 %s 失败: %w", path, err)
+		return fmt.Errorf("create %s: %w", path, err)
 	}
 	defer f.Close()
 	enc := png.Encoder{CompressionLevel: png.BestCompression}
 	if err := enc.Encode(f, img); err != nil {
-		return fmt.Errorf("写入 %s 失败: %w", path, err)
+		return fmt.Errorf("write %s: %w", path, err)
 	}
 	return nil
 }
@@ -1527,23 +1527,23 @@ func saveCharPNG(path string, img image.Image) error {
 func verifyCharStrip(path, action, dir, id string) ([]string, int, error) {
 	f, err := os.Open(path)
 	if err != nil {
-		return nil, 0, fmt.Errorf("自检打开 %s 失败: %w", path, err)
+		return nil, 0, fmt.Errorf("self-check: open %s: %w", path, err)
 	}
 	img, _, err := image.Decode(f)
 	f.Close()
 	if err != nil {
-		return nil, 0, fmt.Errorf("自检解码 %s 失败: %w", path, err)
+		return nil, 0, fmt.Errorf("self-check: decode %s: %w", path, err)
 	}
 	nrgba, ok := img.(*image.NRGBA)
 	if !ok {
-		return nil, 0, fmt.Errorf("%s 不是 NRGBA(直通 alpha),实际 %T", path, img)
+		return nil, 0, fmt.Errorf("%s is not NRGBA (straight alpha), got %T", path, img)
 	}
 	b := nrgba.Bounds()
 	if b.Dx() != charCell*charFrames || b.Dy() != charCell {
-		return nil, 0, fmt.Errorf("%s 尺寸 %dx%d,期望 %dx%d", path, b.Dx(), b.Dy(), charCell*charFrames, charCell)
+		return nil, 0, fmt.Errorf("%s size is %dx%d, want %dx%d", path, b.Dx(), b.Dy(), charCell*charFrames, charCell)
 	}
 	if b.Dx()/b.Dy() != charFrames {
-		return nil, 0, fmt.Errorf("%s 切格后帧数 %d,期望 %d", path, b.Dx()/b.Dy(), charFrames)
+		return nil, 0, fmt.Errorf("%s has %d frames after slicing, want %d", path, b.Dx()/b.Dy(), charFrames)
 	}
 	var warns []string
 	top0 := charCell
@@ -1565,10 +1565,10 @@ func verifyCharStrip(path, action, dir, id string) ([]string, int, error) {
 			}
 		}
 		if opaque == 0 {
-			return nil, 0, fmt.Errorf("%s 第 %d 帧全透明", path, f)
+			return nil, 0, fmt.Errorf("%s frame %d is fully transparent", path, f)
 		}
 		if action == "idle" && f == 0 && bottom != charBaselineRow {
-			return nil, 0, fmt.Errorf("%s idle 首帧脚底在第 %d 行,期望第 %d 行", path, bottom, charBaselineRow)
+			return nil, 0, fmt.Errorf("%s idle first frame has its feet on row %d, want row %d", path, bottom, charBaselineRow)
 		}
 	}
 	// 溢出告警:左右/上边缘有实体像素说明变换把角色推出了画布
@@ -1588,7 +1588,7 @@ func verifyCharStrip(path, action, dir, id string) ([]string, int, error) {
 		}
 	}
 	if edge > 0 {
-		warns = append(warns, fmt.Sprintf("%s/%s_%s:画布边缘有 %d 个实体像素(角色被裁到边)", id, action, dir, edge))
+		warns = append(warns, fmt.Sprintf("%s/%s_%s: %d solid pixels on the canvas edge (the character is clipped)", id, action, dir, edge))
 	}
 	return warns, top0, nil
 }

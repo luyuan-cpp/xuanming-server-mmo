@@ -17,7 +17,7 @@
 //   - 在碰 etcd 之前读发布轨道,取值非法就返回带环境变量名的错误。
 //
 // 失租后原 node_id 已归别的实例时换新号继续服务(ReallocateNewID):data_service 没有「我必须是
-// node N」的持久化语义(号段水位在 id_segment 表里,与 node_id 无关),换号只让发现键路径变一下。
+// node N」的持久化语义(发号器的预留记录在 etcd 里按地域码记,与 node_id 无关),换号只让发现键路径变一下。
 // shared 拒绝 ZoneId 为 0:配置缺省 0(config.go 里 ZoneId 是 optional)时注册失败、进程拒启,
 // 仓库 yaml 写 1,K8s 写 ${CurrentZoneId}。
 //

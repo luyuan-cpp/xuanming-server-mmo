@@ -564,7 +564,9 @@ TEST(CurrencyTest, PlayerLoadFailureNeverCreatesEmptyPlayerSourceContract)
     EXPECT_NE(std::string::npos, failure.find("SendTipToPendingSession("));
     EXPECT_NE(std::string::npos, failure.find("EraseSessionMappingIfOwned("));
     EXPECT_NE(std::string::npos, failure.find("tlsPendingEnterMap.erase("));
-    EXPECT_NE(std::string::npos, failure.find("AbandonInheritClear("));
+    // 载入放弃不补写释放标记(M7 2026-12-07 退役,cross-zone-scene-travel.md「2026-12-07 A2′ 结果码收口与 M7 退役」),
+    // 只回收本次认领播种的状态。
+    EXPECT_NE(std::string::npos, failure.find("ForgetPlayerStoreIfNotHeld("));
 }
 
 TEST(CurrencyTest, PlayerLoadRejectsMissingOrForeignSubTableIdentitySourceContract)
@@ -581,14 +583,14 @@ TEST(CurrencyTest, PlayerLoadRejectsMissingOrForeignSubTableIdentitySourceContra
     ASSERT_NE(std::string::npos, reject);
     const auto fail = load.find("HandlePlayerAsyncLoadFailed(playerId, PlayerLoadFailureReason::kStoreError);", reject);
     ASSERT_NE(std::string::npos, fail);
-    const auto gate = load.find("exit_release_mark::DecideInheritGate(");
+    const auto gate = load.find("exit_release_mark::DecideFenceConfirmGate(");
     const auto consume = load.find("PlayerEnterContext ctx = std::move(pendingIt->second);");
     const auto initialize = load.find("InitPlayerFromAllData(message, ctx);");
     ASSERT_NE(std::string::npos, gate);
     ASSERT_NE(std::string::npos, consume);
     ASSERT_NE(std::string::npos, initialize);
     EXPECT_LT(fail, gate) << "损坏存档不能暂存为可恢复的 A2′ 载入结果";
-    EXPECT_LT(fail, consume) << "失败处理必须还能取得待入场上下文并补写继承围栏";
+    EXPECT_LT(fail, consume) << "the load-failure path must still find the pending enter context (tip and session-mapping cleanup)";
     EXPECT_LT(consume, initialize);
     EXPECT_EQ(std::string::npos, load.find("set_player_id("));
     EXPECT_EQ(std::string::npos, load.find("patchedMessage"));
@@ -677,6 +679,9 @@ TEST(CurrencyTest, PlayerDomainRedisKeysMatchGoContract)
     EXPECT_EQ("player:{42}:handoff_fence", player_ownership::HandoffFenceRedisKey(42));
     EXPECT_EQ("player:{42}:holder_lease", player_ownership::HolderLeaseRedisKey(42));
     EXPECT_EQ("15000", player_ownership::kHolderLeaseTtlMs) << "与 Go shared/ownerepoch.HolderLeaseTTL(15 秒)同值";
+    EXPECT_EQ("player:{12345}:owner_epoch_store_observed", player_ownership::OwnerEpochStoreObservedRedisKey(12345))
+        << "与 Go shared/ownerepoch.StoreObservedKey 逐字一致";
+    EXPECT_EQ("604800", player_ownership::kOwnerEpochStoreObservedTtlSec);
     EXPECT_EQ("player:{42}:hosted_presence", player_ownership::HostedPresenceRedisKey(42));
     EXPECT_EQ("player:{42}:hosted_return", player_ownership::HostedReturnRedisKey(42));
     EXPECT_EQ("player:afk_pass:{42}", player_ownership::AfkPassRedisKey(42)) << "与 Go shared/redisslot.AfkPassKey 逐字一致";
@@ -696,6 +701,7 @@ TEST(CurrencyTest, PlayerDomainRedisKeysMatchGoContract)
         EXPECT_EQ(slot, redis_slot::HashSlot(player_ownership::HandoffFenceRedisKey(playerId)));
         EXPECT_EQ(slot, redis_slot::HashSlot(player_ownership::LocationRedisKey(playerId)));
         EXPECT_EQ(slot, redis_slot::HashSlot(player_ownership::HolderLeaseRedisKey(playerId)));
+        EXPECT_EQ(slot, redis_slot::HashSlot(player_ownership::OwnerEpochStoreObservedRedisKey(playerId)));
         EXPECT_EQ(slot, redis_slot::HashSlot(player_ownership::HostedPresenceRedisKey(playerId)));
         EXPECT_EQ(slot, redis_slot::HashSlot(player_ownership::HostedReturnRedisKey(playerId)));
         EXPECT_EQ(slot, redis_slot::HashSlot(player_ownership::AfkPassRedisKey(playerId)));
@@ -1299,8 +1305,8 @@ TEST(CurrencyTest, HandoffMarkFramesDelayedOnReplacedConnectionCannotReviveCrede
         EXPECT_EQ("5:2000", live.Get(k.mark));
     }
 
-    // r2-lc#2:A1′ 的条件写帧晚于同节点短重连的登记与确认(同节点不铸新 epoch)。A2′ 放弃补写、改派与改派踢线前补写
-    // 走同一段 kReleaseMarkLua、只消费各自缓存的原 H,迟到时同样被拒。
+    // r2-lc#2:A1′ 的条件写帧晚于同节点短重连的登记与确认(同节点不铸新 epoch)。疏散 / 排空改派与改派踢线前补写
+    // 走同一段 kReleaseMarkLua、只消费各自缓存的原 H,迟到时同样被拒(A2′ 放弃补写 2026-12-07 随 M7 退役)。
     {
         const Keys k = isolatedKeys();
         ASSERT_EQ(0LL, live.Exists(k.owner)); ASSERT_EQ(0LL, live.Exists(k.handoff)); ASSERT_EQ(0LL, live.Exists(k.mark));

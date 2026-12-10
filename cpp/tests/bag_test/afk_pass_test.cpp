@@ -555,7 +555,8 @@ TEST_F(AfkPassSystemTest, LightCardPopulatesLoadoutSlotsAndStage2TradableFlag)
 	::BuyAfkPassResponse bought;
 	ASSERT_EQ(AfkPassSystem::Buy(player, Request(7801), kNow, bought), kSuccess);
 	EXPECT_EQ(bought.info().unlocked_loadout_slots(), 4u);
-	EXPECT_TRUE(bought.info().stage2_tradable_enabled());
+	// 2026-12-07 官方 95:5 收口：轻享卡仅提供纯便利（+2 席/托管/摆摊/试穿），永不解锁阶段二可交易搬砖。
+	EXPECT_FALSE(bought.info().stage2_tradable_enabled());
 
 	ASSERT_EQ(AfkPassSystem::GmSet(player, 0, kNow + 5, info), kSuccess);
 	EXPECT_EQ(info.unlocked_loadout_slots(), 2u);

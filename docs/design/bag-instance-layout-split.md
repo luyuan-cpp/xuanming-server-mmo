@@ -284,7 +284,7 @@ W×H 二维格,实例按 `Footprint` 的宽高占据一块矩形,`SlotId = y * w
 
 - `ItemEntry.pos`(uint32)仍然是槽位号。扁平 = 下标,具名槽 = 槽位枚举值,格子 = `y*width+x`。
 - `BagAllData.capacities`(repeated uint32)仍然是每个 `BagType` 的格子数,来自 `IContainerLayout::Capacity()`。
-- `ItemEntry.item_uuid` 仍然是实例身份,跨堆叠拆合稳定。
+- 实例身份(`ItemComp.item_id`,存盘在 `ItemEntry.instance` 里)跨堆叠拆合稳定。(2026-12-09 起 `ItemEntry` 只剩 `instance` / `pos` / `bag_type`,投影字段 1–3、13、14 已删除并 reserved,见 [player-data-capacity-and-slimming-audit.md](./player-data-capacity-and-slimming-audit.md)「背包条目去投影」。)
 
 `cpp/libs/services/scene/player/system/bag_marshal.{h,cpp}` 一行没改:它只用 `Capacity()` / `ForEachItem()` / `GetItemPosByGuid()` / `ResetFromSnapshot()` / `SetCapacityForRestore()` / `InsertItemForRestore()`,全部签名与语义不变。
 

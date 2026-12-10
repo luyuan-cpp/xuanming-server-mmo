@@ -59,18 +59,23 @@ func ledgerOf(streams ...*componentpb.AssetOpStreamLedger) PlayerStoreLedger {
 	return PlayerStoreLedger{Found: true, Released: true, Ledger: &componentpb.PlayerAssetOpLedgerComp{Streams: streams}}
 }
 
-// committedCredits 是一份已提交账本:每个指令号在发放流上各有一张已应用的收据。一条流的窗口只有 1024 位,
-// 指令多时每 1000 张摊到下一条发放流上(最多三条流,3000 张)。
+// committedCredits 是一份已提交账本:每个指令号在发放流上各有一张已应用的收据。一条流的窗口只有
+// assetop.WindowBits 位,指令多时每满一窗摊到下一条发放流上(最多三条发放流,即 3×WindowBits 张,
+// 这也是真实玩家同一时刻能被证实的指令数上限)。
 func committedCredits(correlationIDs ...uint64) PlayerStoreLedger {
 	creditStreams := []assetpb.AssetOpStream{
 		assetpb.AssetOpStream_ASSET_OP_STREAM_SYSTEM_CREDIT,
 		assetpb.AssetOpStream_ASSET_OP_STREAM_GUILD_CREDIT,
 		assetpb.AssetOpStream_ASSET_OP_STREAM_TRADE_CREDIT,
 	}
+	const perStream = assetop.WindowBits
+	if len(correlationIDs) > perStream*len(creditStreams) {
+		panic("committedCredits: more instructions than three credit windows can hold")
+	}
 	var streams []*componentpb.AssetOpStreamLedger
-	for start := 0; start < len(correlationIDs); start += 1000 {
-		stream := newTestStream(creditStreams[start/1000])
-		for i, id := range correlationIDs[start:min(start+1000, len(correlationIDs))] {
+	for start := 0; start < len(correlationIDs); start += perStream {
+		stream := newTestStream(creditStreams[start/perStream])
+		for i, id := range correlationIDs[start:min(start+perStream, len(correlationIDs))] {
 			seq := uint64(i + 1)
 			markSeq(stream, seq, true)
 			stream.Receipts = append(stream.Receipts, &componentpb.AssetOpReceipt{Seq: seq, CorrelationId: id})
@@ -188,8 +193,15 @@ func TestBuildRecallPlan_SplitsWhenHintsOverflow(t *testing.T) {
 }
 
 // 一名玩家的行数超过一条流能同时未决的上限:派不出去,冻结之前就拒绝。
+//
+// 按实例号线索拆行触不到这条守卫:窗口 256 位时一名玩家至多 3 条发放流 × 256 张收据可证实,
+// 768 条线索只拆得出 12 行。按 uint32 数量拆行仍触得到:每条指令都是满额 uint32,一条一行。
 func TestBuildRecallPlan_TooManyOpsForOnePlayerIsRejected(t *testing.T) {
-	_, err := buildRecallPlan(itemFilter(), proven(manyInstanceRows(maxRecallHintsPerOp*maxRecallOpsPerPlayer+1)...))
+	rows := make([]*store.TransactionLogRow, 0, maxRecallOpsPerPlayer+1)
+	for i := range maxRecallOpsPerPlayer + 1 {
+		rows = append(rows, &store.TransactionLogRow{TxID: uint64(i + 1), ToPlayer: 1, ItemConfigID: 10, ItemQuantity: math.MaxUint32})
+	}
+	_, err := buildRecallPlan(itemFilter(), proven(rows...))
 	require.ErrorIs(t, err, errRecallPlanTooLarge)
 }
 

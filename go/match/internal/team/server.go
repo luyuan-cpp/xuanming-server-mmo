@@ -40,8 +40,9 @@ const (
 	methodDisbandTeam         = "DisbandTeam"
 	methodStartTeamMatch      = "StartTeamMatch"
 	methodConfirmRankedPreset = "ConfirmRankedPreset"
-	methodSetTeamFormation    = "SetTeamFormation"
-	methodRecallTeamMembers   = "RecallTeamMembers"
+	methodSetTeamFormation      = "SetTeamFormation"
+	methodRecallTeamMembers     = "RecallTeamMembers"
+	methodRequestTeamVoiceToken = "RequestTeamVoiceToken"
 )
 
 // team_rpc_total{outcome} 的固定取值。
@@ -174,6 +175,20 @@ func (s *Server) ListMyInvites(ctx context.Context, in *teampb.ListMyInvitesRequ
 	}
 	resp := s.service.ListMyInvites(ctx, caller, in)
 	metrics.ObserveTeamRPC(methodListMyInvites, rpcOutcome(resp.GetErrorMessage().GetId()))
+	return resp, nil
+}
+
+// RequestTeamVoiceToken 组队实时语音凭证签发入口(语义与 serveTeam 相同,身份只取 session)。
+func (s *Server) RequestTeamVoiceToken(ctx context.Context, in *teampb.RequestTeamVoiceTokenRequest) (*teampb.RequestTeamVoiceTokenResponse, error) {
+	ctx, cancel := context.WithTimeout(ctx, teamRPCBudget)
+	defer cancel()
+	caller, ok := callerOf(ctx)
+	if !ok {
+		metrics.ObserveTeamRPC(methodRequestTeamVoiceToken, rpcOutcomeNoSession)
+		return &teampb.RequestTeamVoiceTokenResponse{ErrorMessage: tipOf(ErrPlayerId, 0)}, nil
+	}
+	resp := s.service.RequestTeamVoiceToken(ctx, caller, in)
+	metrics.ObserveTeamRPC(methodRequestTeamVoiceToken, rpcOutcome(resp.GetErrorMessage().GetId()))
 	return resp, nil
 }
 

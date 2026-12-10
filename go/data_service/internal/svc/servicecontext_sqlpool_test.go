@@ -50,11 +50,12 @@ func TestSQLPoolSamplesSkipsUnassembledStores(t *testing.T) {
 }
 
 // 五个 store 各报成自己的类别(一个 store 一个池),类别名与告警 / 面板约定的取值一致。
+// 发号器不连 MySQL,装配了也不出池样本;这里没装 Recall,所以只期望四个池。
 func TestSQLPoolSamplesNamesPoolsByStore(t *testing.T) {
 	sc := &ServiceContext{
 		SnapshotStore:    stubSnapshotStore{},
 		TxLogStore:       stubTxLogStore{},
-		IdSegmentStore:   stubIdSegmentStore{},
+		IdSegmentSource:  stubIdSegmentSource{},
 		PlayerNameStore:  stubPlayerNameStore{},
 		PlayerRouteStore: stubPlayerRouteStore{},
 	}

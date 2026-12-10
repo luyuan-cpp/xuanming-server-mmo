@@ -119,8 +119,8 @@ func TestAssetOpIDBizTagIsDistinct(t *testing.T) {
 		t.Fatalf("op_id 与 listing_id 共用了 biz_tag %q", AssetOpIDBizTag)
 	}
 	if AssetOpIDBizTag != "trade_asset_op" {
-		t.Errorf("AssetOpIDBizTag = %q:改名必须同步 data_service 的 BootstrapTags 四处登记"+
-			"(config.go / store/id_segment_store.go / etc/data_service.yaml / k8s_deploy.ps1)", AssetOpIDBizTag)
+		t.Errorf("AssetOpIDBizTag = %q: a rename must also update data_service IdSegment.Tags in all three places "+
+			"(config.go DefaultIdSegmentTags / etc/data_service.yaml / tools/scripts/k8s_deploy.ps1)", AssetOpIDBizTag)
 	}
 }
 

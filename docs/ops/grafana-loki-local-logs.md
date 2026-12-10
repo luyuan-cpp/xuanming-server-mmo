@@ -63,6 +63,9 @@ run/logs/java/*.log、run/logs/sa_token.log              Java 手工重定向的
    Loki:存 7 天  ──▶  Grafana:查询 / 看板
 ```
 
+启动脚本起实例前会把上一轮的 stdout / stderr 挪进同目录的 `archive/<启动时刻>/`([log-management.md](log-management.md)「上一轮的启动器日志」)。
+Alloy 不采那里,免得重送:观测台开着的话,那些行在文件还在顶层时已经送过;没开就只在文件里。
+
 | 组件 | 镜像(钉死版本) | 容器名 | 端口 | 配置文件 |
 |---|---|---|---|---|
 | Loki | `grafana/loki:3.5.8` | `xm-loki` | 3100 | `deploy/observability/loki/loki.yaml` |

@@ -302,6 +302,7 @@ enum PlayerInboxProducerKind : int {
   PLAYER_INBOX_PRODUCER_GM = 1,
   PLAYER_INBOX_PRODUCER_MATCH = 2,
   PLAYER_INBOX_PRODUCER_SCENE = 3,
+  PLAYER_INBOX_PRODUCER_INBOX_GIFT_REFUND = 4,
   PlayerInboxProducerKind_INT_MIN_SENTINEL_DO_NOT_USE_ =
       ::std::numeric_limits<::int32_t>::min(),
   PlayerInboxProducerKind_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -312,11 +313,11 @@ extern const uint32_t PlayerInboxProducerKind_internal_data_[];
 inline constexpr PlayerInboxProducerKind PlayerInboxProducerKind_MIN =
     static_cast<PlayerInboxProducerKind>(0);
 inline constexpr PlayerInboxProducerKind PlayerInboxProducerKind_MAX =
-    static_cast<PlayerInboxProducerKind>(3);
+    static_cast<PlayerInboxProducerKind>(4);
 [[nodiscard]] inline bool PlayerInboxProducerKind_IsValid(int value) {
-  return 0 <= value && value <= 3;
+  return 0 <= value && value <= 4;
 }
-inline constexpr int PlayerInboxProducerKind_ARRAYSIZE = 3 + 1;
+inline constexpr int PlayerInboxProducerKind_ARRAYSIZE = 4 + 1;
 [[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
 PlayerInboxProducerKind_descriptor();
 [[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(PlayerInboxProducerKind) {
@@ -331,7 +332,7 @@ template <typename T>
 }
 template <>
 [[nodiscard]] inline const ::std::string& PlayerInboxProducerKind_Name(PlayerInboxProducerKind value) {
-  return ::google::protobuf::internal::NameOfDenseEnum<PlayerInboxProducerKind_descriptor, 0, 3>(
+  return ::google::protobuf::internal::NameOfDenseEnum<PlayerInboxProducerKind_descriptor, 0, 4>(
       static_cast<int>(value));
 }
 [[nodiscard]] inline bool PlayerInboxProducerKind_Parse(
@@ -558,6 +559,7 @@ enum PlayerInboxFinalizer : int {
   PLAYER_INBOX_FINALIZER_UNSPECIFIED = 0,
   PLAYER_INBOX_FINALIZER_CONSUMER = 1,
   PLAYER_INBOX_FINALIZER_ADMIN = 2,
+  PLAYER_INBOX_FINALIZER_ROLE_REMOVAL = 3,
   PlayerInboxFinalizer_INT_MIN_SENTINEL_DO_NOT_USE_ =
       ::std::numeric_limits<::int32_t>::min(),
   PlayerInboxFinalizer_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -568,11 +570,11 @@ extern const uint32_t PlayerInboxFinalizer_internal_data_[];
 inline constexpr PlayerInboxFinalizer PlayerInboxFinalizer_MIN =
     static_cast<PlayerInboxFinalizer>(0);
 inline constexpr PlayerInboxFinalizer PlayerInboxFinalizer_MAX =
-    static_cast<PlayerInboxFinalizer>(2);
+    static_cast<PlayerInboxFinalizer>(3);
 [[nodiscard]] inline bool PlayerInboxFinalizer_IsValid(int value) {
-  return 0 <= value && value <= 2;
+  return 0 <= value && value <= 3;
 }
-inline constexpr int PlayerInboxFinalizer_ARRAYSIZE = 2 + 1;
+inline constexpr int PlayerInboxFinalizer_ARRAYSIZE = 3 + 1;
 [[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
 PlayerInboxFinalizer_descriptor();
 [[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(PlayerInboxFinalizer) {
@@ -587,7 +589,7 @@ template <typename T>
 }
 template <>
 [[nodiscard]] inline const ::std::string& PlayerInboxFinalizer_Name(PlayerInboxFinalizer value) {
-  return ::google::protobuf::internal::NameOfDenseEnum<PlayerInboxFinalizer_descriptor, 0, 2>(
+  return ::google::protobuf::internal::NameOfDenseEnum<PlayerInboxFinalizer_descriptor, 0, 3>(
       static_cast<int>(value));
 }
 [[nodiscard]] inline bool PlayerInboxFinalizer_Parse(

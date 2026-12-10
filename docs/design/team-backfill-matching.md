@@ -373,7 +373,7 @@ matcher 在校验(票据缺失 → 单不完整)或推进 matched(CAS 失败 →
 
 Java 版在实现之前**不要**置 `match_fill_supported`:客户端据此不给出目标人数选项,行为退回到「只能直接开战」,不会出错。
 内部实现(票据字段、选人算法)不照抄。**`PARITY.md` 尚未登记**:落码这台机器上没有 Java 仓库
-(AGENTS §12 写的 `D:/luyuan/xuanming-server-mmo` 在这台机器上不存在),需要在有该仓库的机器上补登一行。
+(AGENTS §12 写的 `D:/luyuan/xuanming-server-mmo` 在这台机器上不存在)〔2026-12-08 更正:AGENTS 现按 GitHub 地址记 Java 仓 `luyuan-java/xuanming-server-mmo`,不再写本机路径(AGENTS §9)〕,需要在有该仓库的机器上补登一行。
 
 ### 7.5 Codex 隔离复验与撤单修复(2026-10-16)
 

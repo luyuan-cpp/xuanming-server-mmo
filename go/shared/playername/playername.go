@@ -79,10 +79,10 @@ var StructuralRules = Rules{MinRunes: 1, MaxRunes: StructuralMaxRunes}
 // 调用方应在配表加载时调用一次并让进程启动失败,而不是等到玩家建角才发现。
 func (r Rules) Validate() error {
 	if r.MinRunes < 1 {
-		return fmt.Errorf("%w: MinRunes=%d, 必须 ≥ 1", ErrInvalidRules, r.MinRunes)
+		return fmt.Errorf("%w: MinRunes=%d, must be ≥ 1", ErrInvalidRules, r.MinRunes)
 	}
 	if r.MaxRunes > StructuralMaxRunes {
-		return fmt.Errorf("%w: MaxRunes=%d, 超过结构上限 %d", ErrInvalidRules, r.MaxRunes, StructuralMaxRunes)
+		return fmt.Errorf("%w: MaxRunes=%d, exceeds structural limit %d", ErrInvalidRules, r.MaxRunes, StructuralMaxRunes)
 	}
 	if r.MinRunes > r.MaxRunes {
 		return fmt.Errorf("%w: MinRunes=%d > MaxRunes=%d", ErrInvalidRules, r.MinRunes, r.MaxRunes)
@@ -225,22 +225,22 @@ func (g GenerateSpec) Validate(rules Rules) error {
 		return err
 	}
 	if g.Prefix == "" {
-		return fmt.Errorf("%w: Prefix 为空", ErrInvalidGenerateSpec)
+		return fmt.Errorf("%w: Prefix is empty", ErrInvalidGenerateSpec)
 	}
 	for _, r := range g.Prefix {
 		if !IsAllowedRune(r) {
-			return fmt.Errorf("%w: Prefix %q 含不允许的字符 U+%04X", ErrInvalidGenerateSpec, g.Prefix, r)
+			return fmt.Errorf("%w: Prefix %q contains disallowed character U+%04X", ErrInvalidGenerateSpec, g.Prefix, r)
 		}
 	}
 	if DefaultSensitive != nil && DefaultSensitive.Contains(strings.ToLower(g.Prefix)) {
-		return fmt.Errorf("%w: Prefix %q 命中敏感词", ErrInvalidGenerateSpec, g.Prefix)
+		return fmt.Errorf("%w: Prefix %q hits a sensitive word", ErrInvalidGenerateSpec, g.Prefix)
 	}
 	if g.SuffixLen < 1 || g.SuffixLen > MaxGeneratedSuffixLen {
-		return fmt.Errorf("%w: SuffixLen=%d, 必须在 [1, %d]", ErrInvalidGenerateSpec, g.SuffixLen, MaxGeneratedSuffixLen)
+		return fmt.Errorf("%w: SuffixLen=%d, must be in [1, %d]", ErrInvalidGenerateSpec, g.SuffixLen, MaxGeneratedSuffixLen)
 	}
 	total := utf8.RuneCountInString(g.Prefix) + g.SuffixLen
 	if total < rules.MinRunes || total > rules.MaxRunes {
-		return fmt.Errorf("%w: 前缀 %d 字 + 后缀 %d 位 = %d 字, 不在 [%d, %d]",
+		return fmt.Errorf("%w: prefix %d runes + suffix %d chars = %d runes, not in [%d, %d]",
 			ErrInvalidGenerateSpec, utf8.RuneCountInString(g.Prefix), g.SuffixLen, total, rules.MinRunes, rules.MaxRunes)
 	}
 	return nil
@@ -266,10 +266,10 @@ const generateRejectFrom = 252
 // 一致性属于启动期的 GenerateSpec.Validate,不在每次生成时重复跑。
 func Generate(r io.Reader, spec GenerateSpec) (string, error) {
 	if r == nil {
-		return "", fmt.Errorf("%w: reader 为 nil", ErrInvalidGenerateSpec)
+		return "", fmt.Errorf("%w: reader is nil", ErrInvalidGenerateSpec)
 	}
 	if spec.SuffixLen < 1 || spec.SuffixLen > MaxGeneratedSuffixLen {
-		return "", fmt.Errorf("%w: SuffixLen=%d, 必须在 [1, %d]", ErrInvalidGenerateSpec, spec.SuffixLen, MaxGeneratedSuffixLen)
+		return "", fmt.Errorf("%w: SuffixLen=%d, must be in [1, %d]", ErrInvalidGenerateSpec, spec.SuffixLen, MaxGeneratedSuffixLen)
 	}
 
 	var b strings.Builder
@@ -282,7 +282,7 @@ func Generate(r io.Reader, spec GenerateSpec) (string, error) {
 	var buf [1]byte
 	for got, attempts := 0, 0; got < spec.SuffixLen; {
 		if attempts >= maxAttempts {
-			return "", fmt.Errorf("%w: 取 %d 位后缀试了 %d 次", ErrGenerateExhausted, spec.SuffixLen, attempts)
+			return "", fmt.Errorf("%w: drawing a %d-char suffix gave up after %d attempts", ErrGenerateExhausted, spec.SuffixLen, attempts)
 		}
 		attempts++
 		if _, err := io.ReadFull(r, buf[:]); err != nil {

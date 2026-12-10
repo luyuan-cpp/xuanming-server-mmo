@@ -21,7 +21,7 @@ ListenOn: 127.0.0.1:53000
 #   前置步骤与跳间都在余量之内时每一跳拿满自己的上限;超出时先截短发号,截到放不下后面的下限就在发号前放弃。
 #   login 启动时核对「本地余量 + 各跳上限 + 跳间间隙 ≤ Timeout」,不满足拒绝启动:调大 RegisterTimeout 或调小本值之前先按上式重算;
 #   本值也不能再大(上面的 I1)。
-# EnterGame 的预加载链在 RPC 返回之后后台跑(chainBudget 5min),不受本值约束。
+# EnterGame 的入场链在 RPC 返回之后后台跑(chainBudget 5min),不受本值约束。
 # 上限约束(上游比下游宽):gate 直连 login 的 C++ deadline = bin/etc/base_deploy_config.yaml 的
 # GrpcClient.CallDeadlineMs.LoginNodeService(12000),必须 >= 本值 + 2000,由 Assert-GrpcClientDeadlineBudget 核对。
 # K8s ConfigMap 从这里镜像;deploy/login-stack.linux/login.yaml 另有一份,同步改。
@@ -369,13 +369,16 @@ Prometheus:
   Port: 9101
   Path: /metrics
 
-# EnterGame 异步入场链的 goroutine 池(名字是预加载时代留下的)。
-# Size: 同时在跑的入场链上限。Submit 非阻塞,池满时不启动这条链,EnterGame 回 kLoginInProgress,客户端重试。
-#       看 entergame_total{result="pool_saturated"},[preload-pool] 日志的 dropped_delta 是次要信号。
+# EnterChainPool:EnterGame 异步入场链的并发准入(goroutine 池,每条在跑的链占一个 worker)。
+# Size: 同时在跑的入场链上限。Submit 非阻塞,池满时不启动这条链,EnterGame 回 kLoginEnterGameBusy(确定没受理,
+#       玩家稍后再进)。看 entergame_total{result="pool_saturated"},[enter-chain-pool] 日志的 dropped_delta 是次要信号。
+#       512 按 Little 定律定(2026-12-07):开新区时单个 login 峰值 2,500 个新号/s × 整段 apply 100 ms = 250 条链
+#       同时在跑,留一倍余量吸收 apply 的长尾(docs/design/capacity-model-hok-scale.md §4.4)。池是准入上限不是队列:
+#       下游变慢时多出来的请求立即回繁忙,不在 login 里堆积。
 # StatsInterval: periodic pool snapshot log (running/free/cap, drop counter).
 #       Set to 0 to disable.
-PreloadPool:
-  Size: 256
+EnterChainPool:
+  Size: 512
   StatsInterval: 30s
 
 # Production password auth is opt-in and reads Argon2id PHC hashes from the

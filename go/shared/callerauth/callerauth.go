@@ -107,15 +107,15 @@ const (
 // 校验失败的原因。全部导出是为了让拦截器能按原因打不同的日志/指标,
 // 也让测试能精确断言到底是哪一步拒的。
 var (
-	ErrMissingCaller    = errors.New("缺少调用方标识 x-caller-id")
-	ErrCallerNotAllowed = errors.New("调用方不在 AllowedCallers 白名单内")
-	ErrMissingSignature = errors.New("身份声明未附签名")
-	ErrBadSignature     = errors.New("签名校验不通过")
-	ErrBadTimestamp     = errors.New("时间戳格式非法")
-	ErrClockSkew        = errors.New("时间戳超出允许的偏移窗口")
-	ErrBadNonce         = errors.New("nonce 缺失或长度非法")
-	ErrReplay           = errors.New("nonce 已被使用过(重放)")
-	ErrBadPayload       = errors.New("身份声明无法解码")
+	ErrMissingCaller    = errors.New("missing caller identity x-caller-id")
+	ErrCallerNotAllowed = errors.New("caller not in the AllowedCallers allowlist")
+	ErrMissingSignature = errors.New("identity claim has no signature")
+	ErrBadSignature     = errors.New("signature verification failed")
+	ErrBadTimestamp     = errors.New("timestamp format invalid")
+	ErrClockSkew        = errors.New("timestamp outside the allowed skew window")
+	ErrBadNonce         = errors.New("nonce missing or length invalid")
+	ErrReplay           = errors.New("nonce already used (replay)")
+	ErrBadPayload       = errors.New("identity claim cannot be decoded")
 )
 
 // Reason 把一个错误压成**低基数**的指标 label。
@@ -184,11 +184,11 @@ func Canonical(caller, fullMethod string, subject []byte, timestampMs int64, non
 // SignCanonical 算出可以直接放进 x-caller-sig 的十六进制小写签名。
 func SignCanonical(s Signer, caller, fullMethod string, subject []byte, timestampMs int64, nonce string) (string, error) {
 	if s == nil {
-		return "", fmt.Errorf("callerauth: 没有可用于签名的密钥")
+		return "", fmt.Errorf("callerauth: no key available for signing")
 	}
 	mac := s.Sign(Canonical(caller, fullMethod, subject, timestampMs, nonce))
 	if len(mac) == 0 {
-		return "", fmt.Errorf("callerauth: 密钥未配置,拒绝用空密钥签名")
+		return "", fmt.Errorf("callerauth: key not configured, refusing to sign with an empty key")
 	}
 	return hex.EncodeToString(mac), nil
 }
@@ -198,7 +198,7 @@ func SignCanonical(s Signer, caller, fullMethod string, subject []byte, timestam
 func NewNonce() (string, error) {
 	buf := make([]byte, 16)
 	if _, err := rand.Read(buf); err != nil {
-		return "", fmt.Errorf("callerauth: 生成 nonce 失败: %w", err)
+		return "", fmt.Errorf("callerauth: generate nonce failed: %w", err)
 	}
 	return hex.EncodeToString(buf), nil
 }

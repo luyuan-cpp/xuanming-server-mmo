@@ -133,6 +133,8 @@ $GoRoot     = Join-Path $RepoRoot "go"
 $RunDir     = Join-Path $RepoRoot "run"
 $PidFile    = Join-Path $RunDir   "pids\go_services.pid.json"
 $LogDir     = Join-Path $RunDir   "logs\go_services"
+# 本次启动前,同一实例上一轮的日志挪到这里(lib/previous_run_log_archive.ps1);真有文件要挪时才建目录。
+$LogArchiveDir = Join-Path $LogDir ("archive\" + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
 # Legacy fallback (older pid files written under bin/ before the run/ split).
 $LegacyPidFile = Join-Path $RepoRoot "bin\go_services.pid.json"
 # Built Go binaries still ship under bin/go_services\ alongside the C++ exes
@@ -156,6 +158,7 @@ $GoBinDir   = Join-Path $RepoRoot "bin\go_services"
 # 角色护栏(docs/design/horizontal-scale-logical-db.md §3.3)的本机开发密钥,按服务只给各自那几把;用法见 Start-ServiceInstance。
 . (Join-Path $ScriptDir "lib\role_fence_dev_secret.ps1")
 . (Join-Path $ScriptDir "lib\gate_identity_environment.ps1")
+. (Join-Path $ScriptDir "lib\previous_run_log_archive.ps1")
 
 # ── Service catalogue ────────────────────────────────────────────────
 # Order matters: infrastructure-layer services first, then domain services.
@@ -1118,6 +1121,8 @@ function Start-ServiceInstance {
     }else{Assert-PublicationStartAllowed -RepoRoot $RepoRoot}
     $logOut  = Join-Path $LogDir "$instanceKey.stdout.log"
     $logErr  = Join-Path $LogDir "$instanceKey.stderr.log"
+    # 下面 Start-Process 的重定向会截断同名文件,先把上一轮的挪走。
+    Move-PreviousRunLog -LogFile $logOut, $logErr -ArchiveDir $LogArchiveDir
 
     $configFlag = $Info.ConfigFlag
     $configArg  = $cfg.Path

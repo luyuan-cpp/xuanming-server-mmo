@@ -247,11 +247,11 @@ func (k FindingKind) needsManual() bool {
 
 var (
 	// ErrLockBusy 表示迁移锁被其他实例持有(等待 AdvisoryLockWait 后仍拿不到)。
-	ErrLockBusy error = errors.New("schemamigrate: 迁移锁被其他实例持有")
+	ErrLockBusy error = errors.New("schemamigrate: migration lock is held by another instance")
 	// ErrDatabaseMismatch 表示连接实际选中的库与 Options.Database 不一致(或未选库)。
-	ErrDatabaseMismatch error = errors.New("schemamigrate: 连接的库与期望库名不一致")
+	ErrDatabaseMismatch error = errors.New("schemamigrate: connected database does not match the expected database name")
 	// ErrDirty 表示台账存在 dirty 行:上一次迁移中途失败,库结构处于未知状态。
-	ErrDirty error = errors.New("schemamigrate: schema_migrations 存在 dirty 行,拒绝继续")
+	ErrDirty error = errors.New("schemamigrate: schema_migrations has a dirty row; refusing to continue")
 )
 
 // Plan 只读地计算把库对齐到 Tables 需要执行的语句与需人工项。
@@ -291,11 +291,11 @@ func ExitCode(r Report, err error) int {
 func run(ctx context.Context, db *sql.DB, opts Options, apply bool) (Report, error) {
 	var report Report
 	if db == nil {
-		return report, errors.New("schemamigrate: *sql.DB 为 nil")
+		return report, errors.New("schemamigrate: *sql.DB is nil")
 	}
 	opts = opts.withDefaults()
 	if opts.Database == "" {
-		return report, errors.New("schemamigrate: Options.Database 必填")
+		return report, errors.New("schemamigrate: Options.Database is required")
 	}
 	// 表清单校验是纯内存动作,放在碰库之前:清单写错不应该先拿锁、建台账。
 	sch, err := buildSchema(opts.Tables)
@@ -305,7 +305,7 @@ func run(ctx context.Context, db *sql.DB, opts Options, apply bool) (Report, err
 	// 连接池只允许 1 条连接时,超时后的 KILL QUERY 拿不到旁路连接,只能等到 killTimeout 放弃,
 	// 而服务端那条 DDL 仍在锁表 —— 硬超时形同虚设,所以直接拒绝。
 	if apply && db.Stats().MaxOpenConnections == 1 {
-		return report, fmt.Errorf("schemamigrate: 库 %q 的连接池 MaxOpenConns=1,至少需要 2(1 条执行 DDL,1 条留给超时后的 KILL QUERY)", opts.Database)
+		return report, fmt.Errorf("schemamigrate: the connection pool of database %q has MaxOpenConns=1; at least 2 are required (1 runs DDL, 1 is reserved for KILL QUERY after a timeout)", opts.Database)
 	}
 
 	mode := "plan"
@@ -377,7 +377,7 @@ func run(ctx context.Context, db *sql.DB, opts Options, apply bool) (Report, err
 			return report, err
 		}
 		if !reflect.DeepEqual(applied, afterLedger) || !reflect.DeepEqual(live, afterSchema) {
-			return report, errors.New("schemamigrate: 只读核对期间台账或表结构改变，拒绝启动")
+			return report, errors.New("schemamigrate: the ledger or table schema changed during the read-only check; refusing to start")
 		}
 	}
 	d := sch.drift(live, driftOptions{

@@ -83,10 +83,13 @@ message PlayerAppearanceInfo
 	bytes showcase_cosmetic_owned_bits = 26;          // 已永久拥有的排面外观位图（CosmeticShowcase bit_index）
 	repeated ShowcaseCosmeticEntry showcase_cosmetics = 27; // 当前开放的排面装饰目录（阵纹/入场/气泡/分享卡，纯视觉零数值）
 	map<uint32, uint32> equipped_showcase_cosmetics = 28;   // 当前穿戴的排面装饰（slot_kind -> CosmeticShowcase.id）
-	uint32 celebration_bind_gold_claimed = 29;        // 本周全城同乐已领绑定银两（上限 3000）
-	uint32 celebration_bind_gold_weekly_cap = 30;     // 本周全城同乐绑定银两周上限（3000）
+	uint32 celebration_bind_gold_claimed = 29;        // 历史字段保留兼容（主城庆典已切换 0 经济蹭包，恒为 0）
+	uint32 celebration_bind_gold_weekly_cap = 30;     // 历史字段保留兼容（恒为 0）
 	uint32 cosmetic_gift_sent_this_week = 31;         // 本周已送出的好友纯外观/手记赠礼笔数
 	uint32 cosmetic_gift_weekly_limit = 32;           // 每周好友赠礼上限（5）
+	uint64 celebration_fortune_points = 33;           // 主城庆典永久累计福气值（只增不减、永不清零）
+	uint32 celebration_cheer_received = 34;           // 主城庆典累计收获的全城路人「抱拳贺岁」次数
+	repeated CityCelebrationView active_city_celebrations = 35; // 当前所在安全主城分线正在进行的庆典快照（后进城补同步）
 }
 
 // 战斗排面与社交外观目录项（阵纹/入场横幅/聊天气泡/分享卡底纹，纯视觉零数值）。
@@ -292,11 +295,13 @@ message EquipShowcaseCosmeticResponse
 	bool replayed = 5;
 }
 
-// 主城和平分线施放「全城同乐」社交气氛耗材（3418 天墉灵灯 / 3419 庆功烟花 / 3420 仙茶同乐席）。
+// 主城和平分线施放庆典道具（3418 归元灵灯 / 3419 庆功烟花 / 3420 仙茶同乐席 / 3422 迎春小爆竹 / 3423 祥狮献瑞 / 3424 满城烟火）。
+// 严格双零红线：0 随机概率、0 经济蹭包（不发绑银/银两/道具），仅提供全城实景特效音效 + 永久福气值纯外观回馈 + 路人纯视觉贺岁。
 message CastCityCelebrationRequest
 {
 	uint64 client_request_id = 1; // 必须非 0
-	uint32 item_config_id = 2;    // 3418 / 3419 / 3420
+	uint32 item_config_id = 2;    // 3418 / 3419 / 3420 / 3422 / 3423 / 3424
+	uint32 blessing_template_id = 3; // 预设吉利话模板 ID（0 = 道具默认；1..8 = 白名单模板，零自由文本 UGC 风险）
 }
 
 message CityCelebrationView
@@ -305,11 +310,15 @@ message CityCelebrationView
 	uint64 caster_player_id = 2;
 	string caster_name = 3;
 	uint32 item_config_id = 4;
-	uint32 bind_gold_reward = 5;
+	uint32 bind_gold_reward = 5;        // 历史字段保留兼容（恒为 0）
 	uint64 started_at_sec = 6;
 	uint64 expires_at_sec = 7;
 	uint32 scene_config_id = 8;
-	bool claimed_by_me = 9;
+	bool claimed_by_me = 9;             // true = 本人已向本场庆典抱拳贺岁/摸狮头
+	uint32 blessing_template_id = 10;   // 实际生效的预设吉利话模板 ID（1..8）
+	uint32 celebration_kind = 11;       // 1=爆竹/烟花 2=灵灯 3=醒狮巡游 4=仙茶席 5=满城烟火
+	uint32 cheer_count = 12;            // 本场累计获路人抱拳贺岁次数
+	uint32 fortune_points_awarded = 13; // 本次施放计入的永久福气值
 }
 
 message CastCityCelebrationResponse
@@ -317,9 +326,11 @@ message CastCityCelebrationResponse
 	TipInfoMessage error_message = 1;
 	CityCelebrationView celebration = 2;
 	bool replayed = 3;
+	uint64 total_fortune_points = 4;              // 施放后最新永久累计福气值
+	repeated uint32 newly_unlocked_showcase_ids = 5; // 本次达标自动永久解锁的 CosmeticShowcase.id 列表
 }
 
-// 同分线 >= 10 级玩家点击正在进行的全城同乐演出领取绑定银两（CURRENCY_TYPE_BIND_GOLD=3，每场限 1 次，周上限 3000）。
+// 同分线玩家点击庆典/巡游醒狮进行「抱拳贺岁/摸狮头」（1 级可参与、每场限 1 次、0 概率、0 经济/绑银掉落，仅得纯视觉趣味装扮）。
 message ClaimCityCelebrationGiftRequest
 {
 	uint64 client_request_id = 1; // 必须非 0
@@ -330,17 +341,21 @@ message ClaimCityCelebrationGiftResponse
 {
 	TipInfoMessage error_message = 1;
 	uint64 celebration_id = 2;
-	uint32 granted_bind_gold = 3;
-	uint32 weekly_claimed_total = 4;
-	uint32 weekly_cap = 5;
+	uint32 granted_bind_gold = 3;         // 历史字段保留兼容（恒为 0）
+	uint32 weekly_claimed_total = 4;      // 历史字段保留兼容（恒为 0）
+	uint32 weekly_cap = 5;                // 历史字段保留兼容（恒为 0）
 	bool replayed = 6;
+	uint32 visual_buff_id = 7;            // 纯视觉趣味装扮 ID（1=小福字 2=小红灯笼 3=小醒狮头饰 4=金红福星光环，0 数值）
+	uint64 visual_buff_expires_at_sec = 8;// 纯视觉趣味装扮到期 Unix 秒
+	uint32 cheer_count = 9;               // 本场最新累计抱拳贺岁次数
 }
 
-// 全城同乐分线内广播（纯演出与路人领礼入口，绝不阻塞战斗）。
+// 全城庆典分线内广播（纯演出特效、醒狮巡游与路人贺岁刷新，绝不阻塞战斗）。
 message CityCelebrationNotify
 {
 	CityCelebrationView celebration = 1;
 	uint32 active_count_in_scene = 2;
+	string latest_cheerer_name = 3; // 非空表示路人抱拳贺岁刷新（施放者端飘致谢提示）
 }
 
 // 好友赠礼目标类别白名单（严格仅限永久绑定纯外观与手记典藏，永久禁止材料/银两/月卡）。

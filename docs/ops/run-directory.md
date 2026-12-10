@@ -14,7 +14,9 @@ development: logs, PID files, and scratch dumps. It is separate from `bin/`
 run/
 ├── logs/
 │   ├── go_services/          # Go service stdout/stderr (per service)
+│   │   └── archive/<ts>/     # Previous run's stdout/stderr, moved aside before each start
 │   ├── cpp_nodes/            # C++ node stdout/stderr (per instance)
+│   │   └── archive/<ts>/     # Same, for C++ nodes
 │   ├── robot/                # Robot load-test client logs
 │   └── sa_token.log          # SA-Token (Java) dev server log
 ├── pids/

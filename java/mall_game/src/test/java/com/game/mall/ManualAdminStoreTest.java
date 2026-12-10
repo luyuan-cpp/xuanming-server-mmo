@@ -35,8 +35,8 @@ class ManualAdminStoreTest {
             assertEquals(1, row.reversalRevision());
             assertEquals("MANUAL", row.reversalStatus());
 
-            // 奇数修订号(已撤销)不能直接标 DELIVERED。
-            refuses(409, () -> manual.resolveOrder(ACTOR,
+            // 商城没有「标已交付」:MARK_DELIVERED 已不是合法动作(数据覆写审计 r2 第 5 轮复核),请求在入口就被拒。
+            refuses(400, () -> manual.resolveOrder(ACTOR,
                 new ManualAdminApi.ResolveOrder("ord-wrong-001", order.orderId(), "MARK_DELIVERED", "ticket-1")));
 
             // RETRY_REVERSAL: 清掉 MANUAL 回执、重置 PENDING、订单回 REVERSING(8)，trade 重试后可正常回执 REVERSED。
@@ -50,7 +50,8 @@ class ManualAdminStoreTest {
             delivery.reversalReceipt(new DeliveryApi.ReversalReceipt(order.orderId(), 1, "1001", "REVERSED", PROOF));
             assertEquals("REVERSED", f.store.paymentOrderView(order.orderId()).state());
 
-            // 第二单：偶数修订号(撤销被撤回)人工转 DELIVERED；第一类奇数修订号人工转 REVERSED。
+            // 第二单：偶数修订号(撤销被撤回)的扣回人工单不能人工标已交付(补发到没到账只有 trade 知道),也不能标 REVERSED;
+            // 只能交还 trade 收敛,trade 补发到账后回 DELIVERED。
             var order2 = f.store.create("2", new CommerceApi.CreateOrder("manual-rev-002", 1, 1, "buyer-acct-2", "1"));
             f.store.recordTrustedPayment(new CommerceApi.Payment(order2.orderId(), "test", "pay-rev-002", 125, "CNY"));
             delivery.receipt(new DeliveryApi.Receipt(order2.orderId(), "1002", "DELIVERED", PROOF));
@@ -59,9 +60,12 @@ class ManualAdminStoreTest {
             delivery.reversalReceipt(new DeliveryApi.ReversalReceipt(order2.orderId(), 2, "1002", "MANUAL", PROOF));
             refuses(409, () -> manual.resolveOrder(ACTOR,
                 new ManualAdminApi.ResolveOrder("ord-bad-rev-002", order2.orderId(), "MARK_REVERSED", "ticket-3")));
-            var delivered = manual.resolveOrder(ACTOR,
-                new ManualAdminApi.ResolveOrder("ord-mark-deliv-002", order2.orderId(), "MARK_DELIVERED", "ticket-4"));
-            assertEquals("DELIVERED", delivered.resultingState());
+            refuses(400, () -> manual.resolveOrder(ACTOR,
+                new ManualAdminApi.ResolveOrder("ord-mark-deliv-002", order2.orderId(), "MARK_DELIVERED", "ticket-4")));
+            assertEquals("MANUAL", f.store.paymentOrderView(order2.orderId()).state(), "拒绝时什么也不改");
+            assertEquals("REVERSING", manual.resolveOrder(ACTOR,
+                new ManualAdminApi.ResolveOrder("ord-retry-002", order2.orderId(), "RETRY_REVERSAL", "ticket-4")).resultingState());
+            delivery.reversalReceipt(new DeliveryApi.ReversalReceipt(order2.orderId(), 2, "1002", "DELIVERED", PROOF));
             assertEquals("DELIVERED", f.store.paymentOrderView(order2.orderId()).state());
         }
     }
@@ -77,13 +81,13 @@ class ManualAdminStoreTest {
             var revision = revision(f);
             f.sku(1, 10, 125);
 
-            // 场景 1: trade 转人工。商城自己不能下结论:CREATE_REFUND 已不是合法动作,MARK_DELIVERED 只核销扣回人工单;两者都什么也不改。
+            // 场景 1: trade 转人工。商城自己不能下结论:CREATE_REFUND、MARK_DELIVERED 都已不是合法动作;两者都什么也不改。
             var o1 = f.store.create("1", new CommerceApi.CreateOrder("manual-deliv-001", 1, 1, "acct-1", "1"));
             f.store.recordTrustedPayment(new CommerceApi.Payment(o1.orderId(), "test", "pay-deliv-001", 125, "CNY"));
             delivery.receipt(new DeliveryApi.Receipt(o1.orderId(), "2001", "MANUAL", PROOF));
             refuses(400, () -> manual.resolveOrder(ACTOR,
                 new ManualAdminApi.ResolveOrder("ord-refund-001", o1.orderId(), "CREATE_REFUND", "ticket-delivery-fail")));
-            refuses(409, () -> manual.resolveOrder(ACTOR,
+            refuses(400, () -> manual.resolveOrder(ACTOR,
                 new ManualAdminApi.ResolveOrder("ord-mark-001", o1.orderId(), "MARK_DELIVERED", "ticket-delivery-ok")));
             assertEquals("MANUAL", f.store.paymentOrderView(o1.orderId()).state());
             assertEquals(0, f.count("commerce_refund_intent"));
@@ -202,7 +206,7 @@ class ManualAdminStoreTest {
             revision.record(new CommerceApi.Revision(o1.orderId(), "test", "cpay-001", 1, "REVOKED"));
             // 官方订单接口拒绝直接改寄售订单
             refuses(409, () -> manual.resolveOrder(ACTOR,
-                new ManualAdminApi.ResolveOrder("wrong-entry-001", o1.orderId(), "MARK_DELIVERED", "ticket")));
+                new ManualAdminApi.ResolveOrder("wrong-entry-001", o1.orderId(), "MARK_REVERSED", "ticket")));
             var ret = manual.resolveConsignment(ACTOR,
                 new ManualAdminApi.ResolveConsignment("consign-ret-001", "9001", "RETURN_TO_SELLER", "ticket-revoked-before-delivery"));
             assertEquals("RETURNING", ret.resultingState());

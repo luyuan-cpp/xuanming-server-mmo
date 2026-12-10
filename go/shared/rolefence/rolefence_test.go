@@ -218,6 +218,9 @@ func TestCheck(t *testing.T) {
 		{name: "墓碑挡住旧会话", fence: tombstone, expect: session, want: errDenied},
 		{name: "墓碑挡住对端", fence: tombstone, expect: peer, want: errDenied},
 		{name: "没填 Reject 也不能放行", fence: tombstone, expect: Expect{PlayerID: 11}, want: ErrRejected},
+		{name: "收尾认墓碑放行", fence: tombstone, expect: Expect{PlayerID: 11, Account: "seller", OwnerRevision: 5, AllowRemoved: true, Reject: errDenied}},
+		{name: "认墓碑不放过冻结", fence: frozen, expect: Expect{PlayerID: 11, Account: "seller", OwnerRevision: 5, AllowRemoved: true, Reject: errDenied}, want: errStale},
+		{name: "认墓碑不放过旧主", fence: Fence{PlayerID: 11, Account: "buyer", OwnerRevision: 6, Version: 10, HomeZone: 1}, expect: Expect{PlayerID: 11, Account: "seller", OwnerRevision: 5, AllowRemoved: true, Reject: errDenied}, want: errDenied},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			err := Check(tc.fence, tc.lockErr, tc.expect)

@@ -105,7 +105,7 @@ func TestAuthorityTiDBConflictingInitialPoliciesHaveOnePermanentWinner(t *testin
 				require.Equal(t, -1, winner)
 				winner = result.index
 			} else {
-				require.ErrorContains(t, result.err, "策略不一致")
+				require.ErrorContains(t, result.err, "policy mismatch")
 			}
 		case <-ctx.Done():
 			t.Fatal("策略首次准入并发超预算")

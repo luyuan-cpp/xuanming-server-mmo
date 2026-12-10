@@ -43,10 +43,12 @@ type VoidParams struct {
 // 强制模式(mode=FORCE_MISMATCH)见 forceVoid;ledgers 只有它用,普通模式可传 nil。
 func (s *Store) Void(ctx context.Context, p VoidParams, ledgers LedgerReader) (*inboxpb.VoidPlayerInboxItemResponse, error) {
 	resp := &inboxpb.VoidPlayerInboxItemResponse{}
-	// Battle永久来源不能由通用运维VOID绕过到账；该域只允许真实APPLIED终结。
-	// 好友赠礼域同理(2026-12-05):到账与退回条目带着送礼方已扣的灵石,生产方见收件箱收下就删了自己的待投递/待退回记录,
-	// 作废之后东西没送到、钱也没人退(docs/design/fair-monetization-v2-asset-seams.md §2.3)。只能由消费方真实终结:
-	// 受赠方执行器拒收时自己落退回记录。撤回条目在 GM 处置域,作废它只是不撤,不丢钱,不在此列。
+	// Battle永久来源不能由通用运维VOID绕过到账；该域只允许真实APPLIED终结,唯一例外是删角收尾(RolePurge,角色已是墓碑)。
+	// Match 发件箱据此把 VOIDED 读成「随角色作废」(docs/design/account-deletion.md §6.2),这里放开就会把活角色的结算误销账。
+	// 好友赠礼域也不许运维作废(2026-12-05):退款条目作废了,送礼方的灵石就回不来;到账条目的退款只在消费方确认拒收 / 跳过
+	// 和删角收尾两处产出(退款发件表,gift_refund.go),运维作废不走那两处,礼没送到也没人退(docs/design/fair-monetization-v2-asset-seams.md §2.3)。
+	// 删角不再被赠礼与 Battle 条目挡住(RolePending 删角时不看这两个域,2026-12-07),所以拒绝作废的代价只剩毒消息要修代码。
+	// 撤回条目在 GM 处置域,作废它只是不撤,不丢钱,不在此列。
 	if p.Domain == inboxpb.PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_BATTLE_SETTLEMENT ||
 		p.Domain == inboxpb.PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_COSMETIC_GIFT {
 		resp.ErrorMessage = tipOf(constants.ErrItemStateConflict)

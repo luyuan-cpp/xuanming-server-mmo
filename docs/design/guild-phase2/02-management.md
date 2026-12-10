@@ -658,7 +658,7 @@ const LockWaitTimeoutSeconds = 1
 // 该变量为会话级可写,appuser 有权设置)。已有同名参数时覆盖。解析失败返回不含原文的错误(DSN 含口令)。
 func WithLockWaitTimeout(dsn string) (string, error) {
 	cfg, err := mysqlDriver.ParseDSN(dsn)
-	if err != nil { return "", errors.New("MySQL.DataSource 无法解析(原文含口令,不打印)") }
+	if err != nil { return "", errors.New("MySQL.DataSource cannot be parsed (not printed because it contains the password)") }
 	if cfg.Params == nil { cfg.Params = map[string]string{} }
 	cfg.Params["innodb_lock_wait_timeout"] = strconv.Itoa(LockWaitTimeoutSeconds)
 	return cfg.FormatDSN(), nil
@@ -1503,6 +1503,8 @@ import 增 `time`。
 <!-- s2_management_part7.md -->
 
 # S2 管理与审批 + 推送(B2)— 第 7 部分:客户端(`E:\work\mmorpg-client`,批次 B2c)
+
+> 〔2026-12-08 更正:本文的 `E:\work\mmorpg-client` 指客户端仓 `luhailong-cpp/mmorpg-client` 当时的本机检出(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕
 
 客户端全部 UGUI 代码构建(不用 FairyGUI)。坐标沿用 `QdaoUguiFactory.CreateRect` 左上角、y 向下的约定;帮会正文区 `GuildContent` 为 1508×610。
 

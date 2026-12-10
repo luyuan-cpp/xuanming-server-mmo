@@ -58,7 +58,7 @@ struct FCfgPlayModeRow : public FTableRowBase
 	UPROPERTY(BlueprintReadOnly, Category = "Config|PlayMode")
 	int32 id = 0;
 
-	/** MatchMode 枚举值（proto/match/match_service.proto）：1=5V5 3=1V1 4=PVE_SOLO 5=PVE_TEAM 6=PVP_CHALLENGE 7=PVP_TEAM */
+	/** MatchMode 枚举值（proto/match/match_service.proto）：1=5V5 3=1V1 4=PVE_SOLO 5=PVE_TEAM 6=PVP_CHALLENGE 7=PVP_TEAM 8=POLARITY_5V5 12=JIANGHU_DUEL 13=SKILL_CLONE */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|PlayMode")
 	int32 match_mode = 0;
 

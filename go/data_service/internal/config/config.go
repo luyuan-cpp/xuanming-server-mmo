@@ -363,7 +363,8 @@ type IdSegmentConfig struct {
 	AllowAutoSeed bool `json:",optional"`
 
 	// Tags 是允许发号的 biz_tag 清单。为空 = DefaultIdSegmentTags(原因同上:块缺失时
-	// default 标签不生效,只能在 EffectiveTags 里兜)。新增一种永久身份 = 在这里加一个 tag。
+	// default 标签不生效,只能在 EffectiveTags 里兜)。新增一种永久身份 = DefaultIdSegmentTags、etc/data_service.yaml、
+	// k8s_deploy.ps1 的 data-service ConfigMap 三处同加一个 tag(id_issuer_deploy_contract.tests.ps1 核三处相同)。
 	// 所有种类共用一个计数器,清单只用来拦住拼错的 tag。
 	Tags []string `json:",optional"`
 
@@ -895,9 +896,13 @@ func (p PlayerNameConfig) Validate() error {
 	return nil
 }
 
-// 审计表清理的默认值:快照是整档,保留期和 Kafka 的 RetentionMs 对齐;流水查刷物和追责要回溯得更久。
+// 审计表清理的默认值。
+//   - 快照是整档,只用来回档:14 天盖住客服受理与回档窗口(2026-12-09 由 30 天下调,
+//     docs/design/player-data-capacity-and-slimming-audit.md「审计保留期」)。比 Kafka 的 RetentionMs(30 天)短无妨:
+//     那是消费者停摆时的积压缓冲,补消费进来的过期快照下一轮清理照删。
+//   - 流水是货币 / 物品消费记录,查刷物、追责、客诉都要回溯,保持 180 天,不随快照下调。
 const (
-	defaultAuditSnapshotDays       = 30
+	defaultAuditSnapshotDays       = 14
 	defaultAuditTransactionLogDays = 180
 	defaultAuditBatchSize          = 2000
 	defaultAuditIntervalSeconds    = 3600

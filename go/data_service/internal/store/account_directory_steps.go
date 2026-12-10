@@ -267,7 +267,7 @@ func (st *sqlDirectorySteps) writeInitialRows(ctx context.Context, storage uint3
 		if errors.Is(err, accountdirectory.ErrConflict) {
 			return err
 		}
-		return fmt.Errorf("提交玩家初始存档行: %w", err)
+		return fmt.Errorf("commit the initial player_store rows: %w", err)
 	}
 	return nil
 }

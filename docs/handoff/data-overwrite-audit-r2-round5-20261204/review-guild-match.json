@@ -1,0 +1,175 @@
+{
+  "piece": "guild-match",
+  "reviewed_at": "2026-12-07",
+  "verdicts": [
+    {
+      "finding_title": "帮徽买断：同一枚徽记第一笔扣款还没有结局时可以再下一单，两笔都扣真实灵石、解锁位只置一次，第二笔没有退回路径",
+      "holds": true,
+      "severity": "medium",
+      "notes": "成立，同意 medium。修法（预留事务在 guild 行 FOR UPDATE 之后普通读本帮这枚徽记的 PENDING 买断，有就回 kGuildAssetPending）正确：同帮预留在 guild 行上串行，READ COMMITTED 下锁后的普通读看得见前一笔已提交的 PENDING 行；不加锁读是对的（加锁读经二级索引取锁，与终结的主键 CAS 反序成环）。代价：在途那一笔有结局之前这一枚谁都买不了，帮主下线时最长等到他上线或 180 天自动放弃 / assetopfix 人工终结，已写进设计文档 §1.2「代价与边界」。复核补了一条护栏：TestEconomyCandidateReadsTakeNoLocks 把 sqlPendingEmblemUnlock 钉成普通读。"
+    },
+    {
+      "finding_title": "线索 2 成立：生死状个人恩怨录入账用结果到达时刻的归属修订号，取自只在探测时刷新的网络画像行，查不到按 0 记进没人读的桶",
+      "holds": true,
+      "severity": "low",
+      "notes": "成立，同意 low。修法（buildGlobalDirect 成局时 freezeJianghuCaptainOwners 冻结双方队长归属修订号，写进成局原件，建房时原样放进 CreateBattleRequest）正确，入账不再依赖结果到达时刻的画像行。复核补了两处：错误文案改成英文（AGENTS §2）；新增 AST 接线测试 TestBuildGlobalDirectFreezesJianghuCaptainOwners，钉住序列化进 JianghuDuelContext 的是冻结后的那个变量而不是 opts.jianghuDuelContext（原先没有任何测试守这条接线，改回去也不会红）。"
+    },
+    {
+      "finding_title": "帮徽买断扣款到账时帮会已解散：真实灵石已扣，解锁位无处可置，也没有记 orphan",
+      "holds": true,
+      "severity": "low",
+      "notes": "成立，同意 low。窗口不只是毫秒级：guild 在 scene 扣款之后、终结之前宕机或回包丢失时拉长到重投成功为止，下单人这期间下线还要等他上线。12-05 的修法（解散时提前截止在途买断 + 中止没赶上时记 orphan、打 ERROR、人工补偿）第 1 层正确；第 2 层有缺口：计数与 ERROR 日志都在提交之后才发，进程在提交与打日志之间退出就只剩一条已应用的买断指令（终态 30 天后清理），且无法与正常到账、日后才解散的买断区分；告警规则也没有部署；补偿要靠人。按负责人 12-07「查出的问题现在修、按最标准的做法、数据强一致」的口径，本窗口把第 2 层改成同一事务记欠款、自动原额退回（事务性发件箱，见 fix_review 第 1 条与设计文档 §1.4）。"
+    }
+  ],
+  "fix_review": [
+    {
+      "level": "必修",
+      "location": "go/guild/internal/data/asset_store.go terminate / applyCounterparty（EMBLEM_UNLOCK 到账而帮会已解散或编号越界）",
+      "problem": "帮主的真实灵石已扣、徽记无处可置时只记 orphan 与提交后的 ERROR 日志，靠人工补偿；提交与打日志之间进程退出则只剩已应用的买断指令，30 天后清理，无法对账；告警规则未部署。",
+      "trigger": "买断扣款在途时帮会解散（帮主解散、交接后新帮主解散、删角收尾自动解散），解散时的提前截止没赶上 scene 扣款。",
+      "suggested_fix": "终结事务同一事务插 guild_emblem_refund_owed（主键 = 下单人 + 买断指令号，原扣款包原样），guild 待入队循环在事务外发号、事务内持下单人护栏副本 → 分 seq → 复核行在 → 插 GUILD_CREDIT 退款指令（EMBLEM_REFUND / TX_GUILD_EMBLEM_REFUND = 64）→ 删行；scene 白名单放行、单币种契约、获取封禁豁免；挂起判定挡过户与删角；退款没送到才转人工；配告警。",
+      "fixed_here": true
+    },
+    {
+      "level": "建议",
+      "location": "go/match/internal/logic/global_match.go（freezeJianghuCaptainOwners 的错误返回）",
+      "problem": "新错误文案是中文，违反 AGENTS §2（日志与诊断文案用英文）。",
+      "trigger": "成局时队长不在阵容里或没有归属修订号。",
+      "suggested_fix": "改成英文：jianghu duel captain is missing from the formation or has no owner revision。",
+      "fixed_here": true
+    },
+    {
+      "level": "建议",
+      "location": "go/match/internal/logic/global_match.go buildGlobalDirect",
+      "problem": "没有任何测试钉住「写进成局原件的是冻结后的上下文」，有人把 Marshal 的参数改回 opts.jianghuDuelContext 不会红。",
+      "trigger": "后续改动 buildGlobalDirect。",
+      "suggested_fix": "新增 jianghu_duel_freeze_wiring_test.go：解析源码 AST，断言 f.JianghuDuelContext 的 Marshal 参数就是 freezeJianghuCaptainOwners 的返回变量。",
+      "fixed_here": true
+    },
+    {
+      "level": "建议",
+      "location": "go/guild/internal/data/economy_repo_test.go TestEconomyCandidateReadsTakeNoLocks",
+      "problem": "预留时的在途检查 sqlPendingEmblemUnlock 必须是普通读（理由见设计 §1.2），原先只有注释，补一个 FOR UPDATE 不会红。",
+      "trigger": "后续有人给这条读加锁定子句。",
+      "suggested_fix": "加进候选读清单。",
+      "fixed_here": true
+    },
+    {
+      "level": "提示",
+      "location": "docs/design/fair-monetization-v2-asset-seams.md §1.2 / §1.4",
+      "problem": "§1.2 缺「代价与边界」；§1.4 五项（问题、方案、为什么这样选、被否决的做法、代价与边界）不全，窗口描述成毫秒级不准确。",
+      "trigger": "文档复核。",
+      "suggested_fix": "补齐；§1.4 随自动退款整体重写（流程表、恰好一次论证、锁序、水平扩展、告警、人工补偿只剩退款没送到一种、没选的做法六条）。",
+      "fixed_here": true
+    }
+  ],
+  "new_findings": [
+    {
+      "title": "全仓 Go 代码的错误值文案大多是中文：守卫扩到错误值后报出 2675 条（go/ 下 2068 条，另有 robot/ 447、tools/ 160；最多的是 go/match 402、go/shared 353、go/trade 265）",
+      "severity": "提示",
+      "status": "已改完（12-08）：负责人 12-07 定改成英文，8 个窗口按服务分组改完，全仓守卫通过，没有例外登记",
+      "detail": "起初只在 go/match/internal/logic 看到 48 处 errors.New，以为是 match 的问题；全仓一数是既有的普遍写法，而且守卫 tools/scripts/check_log_text_english.py 的文件头原来明确把错误值列为「可以是中文」（沿用 946ffd216 与 11-10 的口径）。AGENTS §2 只写了日志文案要英文。负责人 12-07 定错误值也要英文：错误会被拼进日志和跨服务的 gRPC 状态，面向玩家的文字只走 tip 码与本地化表。守卫已扩到 errors.New / fmt.Errorf / status.Error / Errorf / New / Newf，单测已改并通过；扩完后守卫判红，直到各窗口改完。本块新写的错误与日志文案都是英文。12-08 各窗口改完后，守卫又补了三类盲区：实现 error 接口的 Error() string 方法体、同包的格式化包装函数（判据参照 go vet 的 printf 检查，如 trade 的 notAllowed）、赋给变量的函数字面量（如 robot 的 fail := func(step, format string, args ...any)）。口径、改法、改前核查、守卫盲区与各模块术语表写在 docs/design/go-error-text-english.md。"
+    },
+    {
+      "title": "第 6 条的 12-05 修法只做到人工补偿、证据可能只剩指令行、告警未部署",
+      "severity": "low",
+      "status": "已修（自动原额退回）",
+      "detail": "见 fix_review 第 1 条。"
+    }
+  ],
+  "leftovers": [
+    {
+      "item": "设计文档 §1.4 五项齐全（问题、方案、为什么这样选、被否决的做法、代价与边界）",
+      "status": "已补",
+      "detail": "§1.2 的「代价与边界」此前已有。"
+    },
+    {
+      "item": "自动原额退回（原 §1.4「以后再补」）",
+      "status": "已补",
+      "detail": "代码、测试、告警、文档都在 F: 上。F: 01:53 掉线、02:18 重启；主会话核对无损坏后，按共享笔记目录 review-guild-match-dropout-handover-20261207.md 写回并逐个比对：22 个文件与 C: 副本逐字节一致；asset_op_system.cpp、asset_op_system_test.cpp 在我的版本之上多了别的窗口重启后加的行（只增不删，我的改动都在）；guild_db.proto、告警规则整份写回（F: 与复制那一刻一致）；设计文档在 02:43 被别的窗口改过，把我的 7 处编辑重放到新版本上再写回，逐处核对只多了我的改动；新测试 guild_emblem_refund_flow_test.go 与本 JSON 新建。"
+    },
+    {
+      "item": "告警规则",
+      "status": "已补",
+      "detail": "deploy/k8s/asset-channel-alerts.yaml 新组 guild-asset.emblem-refund（三条）。"
+    },
+    {
+      "item": "协议生成、编译、单测与真库测试",
+      "status": "没补",
+      "detail": "按 AGENTS §10.1 交 Gemini，见 for_gemini。"
+    },
+    {
+      "item": "Java 版",
+      "status": "没补",
+      "detail": "负责人 12-07 定「java 留到 todo」，设计文档 §1.5 已登记 TODO。"
+    },
+    {
+      "item": "全仓 Go 错误值文案改英文",
+      "status": "已补",
+      "detail": "8 个窗口全部改完：robot、match、shared、trade、data_service、db 与 guild、scene_manager / player_inbox / friend、小服务与 tools。12-08 复跑：守卫全仓通过（exit 0），守卫单测 25 项全过，例外清单没有新增。各窗口还改了守卫看不到的间接中文（先存进常量再构造错误、Error() 方法、包装函数、写进 RPC 应答由对端打日志的诊断字段等），并同步了按文本断言的测试与引用原文的文档（含两份交接文档）。各组结果在共享笔记目录 error-text-english-<组>-20261207.md。AGENTS.md §2 的那一句经负责人批准后已写入（第 52 行）。只改了字面量，没有编译，也没有跑 Go 测试，交 Gemini，见 for_gemini。"
+    },
+    {
+      "item": "flag 帮助与指标 Help 是否也改英文",
+      "status": "待负责人定",
+      "detail": "现行口径（守卫文件头与 go-error-text-english.md §4）把 flag 帮助、用法说明、指标 Help 列为不在范围。scene_manager / player_inbox / friend 窗口按 AGENTS §2「标准输出与标准错误的诊断」顺手改了这三个服务的 12 条 flag 帮助，其它服务仍是中文。要不要全仓推开，由负责人定（§10.1）。"
+    },
+    {
+      "item": "客户端「买断退款已到账」专门提示",
+      "status": "没补",
+      "detail": "设计取舍：复用 DELIVERY_DONE 重拉背包，不加客户端可见协议值，理由写在 §1.4「代价与边界」。"
+    }
+  ],
+  "changes_made": [
+    "proto/guild/guild_db.proto：GUILD_ASSET_OP_KIND_EMBLEM_REFUND = 9；新表 GuildEmblemRefundOwedRecord（guild_emblem_refund_owed，锁序位置 25）",
+    "proto/common/rollback/transaction_log.proto：TX_GUILD_EMBLEM_REFUND = 64",
+    "cpp/libs/services/scene/player/system/asset_op_system.cpp：kAssetOpMaxTxPerStream 5 → 6，GUILD_CREDIT 放行 TX_GUILD_EMBLEM_REFUND，退款包单币种契约",
+    "cpp/libs/modules/gain_block/gain_block_service.h：CountsAsGain 豁免 TX_GUILD_EMBLEM_REFUND",
+    "cpp/tests/currency_test/asset_op_system_test.cpp：EmblemRefundIgnoresGainBlockAndCarriesOnlyOneCurrency",
+    "go/guild/internal/data/emblem_refund_owed.go（新）：待退款行的插入、翻页、计数、转换",
+    "go/guild/internal/data/asset_store.go：不可变列读 payload；emblemRefundOwed 同一事务插行；EMBLEM_REFUND 对侧账分支；compensationOwed 改指退款没送到；日志与指标说明",
+    "go/guild/internal/data/tables.go：登记锁序位置 25",
+    "go/guild/internal/data/role_fence_pending.go：有待退款行挡过户与删角冻结（排在未决指令之后）",
+    "go/guild/internal/data/role_fence_purge.go：删角收尾兜底点删",
+    "go/guild/internal/logic/guild_emblem_refund.go（新）：转换循环与积压 gauge guild_asset_emblem_refund_owed_rows",
+    "go/guild/internal/logic/trial_background.go：挂进待入队循环",
+    "go/guild/internal/logic/economy_logic.go：OnAssetFinalized 的 EMBLEM_REFUND 分支（到账推 DELIVERY_DONE，没送到不推）",
+    "go/guild/internal/logic/push.go：assetFinalizedSyncDomains 加 EMBLEM_REFUND → GUILD_ACTIVITY",
+    "测试：guild_emblem_repo_test.go、economy_repo_test.go、asset_tables_shape_test.go、role_fence_tidb_test.go、guild_repo_test.go、economy_flow_integration_test.go、economy_logic_test.go、sync_digest_test.go、guild_emblem_refund_flow_test.go（新）",
+    "go/guild/internal/data/economy_repo_test.go：另跑 gofmt -w，补了 4 行空的 // 注释行（既有文档注释的列表后接正文，gofmt 要求隔开），只动格式",
+    "go/match/internal/logic/global_match.go：错误文案英文、directOptions 注释",
+    "go/match/internal/logic/jianghu_duel_freeze_wiring_test.go（新）",
+    "deploy/k8s/asset-channel-alerts.yaml：guild-asset.emblem-refund 组",
+    "docs/design/fair-monetization-v2-asset-seams.md：状态行、§1.4 重写、§1.5 改动与测试、§1.6 表中一格",
+    "docs/handoff/data-overwrite-audit-r2-round5-20261204/review-guild-match.json（新，本文件）",
+    "tools/scripts/check_log_text_english.py：Go 错误值（errors.New、fmt.Errorf、status.Error / Errorf / New / Newf）纳入守卫范围，文件头改口径",
+    "tools/scripts/tests/test_log_text_english.py：错误值改成该报；嵌套用例改用日志调用里的 fmt.Sprintf（本窗口改时 21 项全过；之后其它窗口补盲区加到 25 项，12-08 复跑全过）",
+    "AGENTS.md §2：加一句「Go 的错误值文案同样用英文」（负责人 12-07 定，批准后写入）"
+  ],
+  "own_new_code_unreviewed": [
+    "go/guild/internal/data/emblem_refund_owed.go 全文（照帮战待入账行 war_credit_owed.go 写，未经第二人复核）",
+    "go/guild/internal/data/asset_store.go 的 terminate 插行与 applyCounterparty 的 EMBLEM_REFUND 分支",
+    "go/guild/internal/data/role_fence_pending.go 新一条（检查顺序论证）与 role_fence_purge.go 兜底删",
+    "go/guild/internal/logic/guild_emblem_refund.go 全文、trial_background.go 挂点、economy_logic.go 与 push.go 的分支",
+    "cpp asset_op_system.cpp 白名单与单币种校验、gain_block_service.h 豁免",
+    "deploy/k8s/asset-channel-alerts.yaml 新组",
+    "go/match/internal/logic/jianghu_duel_freeze_wiring_test.go",
+    "上面所有新测试"
+  ],
+  "for_gemini": [
+    "协议生成：dev_tools.ps1 -Command proto-gen-run（guild_db.proto、transaction_log.proto 有新值与新表）；按 docs/rules/proto-and-tables.md 判断两份 proto 是否客户端可见，可见则在 mmorpg-client 跑 tools/gen_proto.ps1、tools/gen_messageids.ps1、tools/client_compile_check.ps1。",
+    "C++：编译 scene 与 currency_test，跑 asset_op_system_test 全部用例（流白名单每行多了一位，既有用例也要过），重点 EmblemRefundIgnoresGainBlockAndCarriesOnlyOneCurrency。只读预检 test_cpp_no_raw_pointer_member.py 与 test_cpp_async_callback_capture.py 本窗口写回后已跑，各 13 项全过。",
+    "Go guild：go build ./... 与 go vet ./...；设好 GUILD_TEST_MYSQL_DSN（MySQL 与 TiDB 各一遍）与 GUILD_ROLE_TEST_DSN（TiDB）后跑 go test ./internal/data/... ./internal/logic/...，结果里这些用例必须是 PASS 不是 SKIP：TestFinalizeEmblemUnlock_ChargedAfterGuildDisbanded、TestApplyCounterparty_EmblemUnlockWithNowhereToLand、TestApplyCounterparty_EmblemRefund、TestAssetTablesShape、TestEconomyCandidateReadsTakeNoLocks、TestTiDBPendingGuildBlocksFreezeAndRemoval、TestDropListCoversTables、TestEconomyFlowEmblemRefundOwedIsRefundedOnce、TestOnAssetFinalizedPushKinds、TestOnAssetFinalizedSkipsSyncDelivery、TestOnAssetFinalizedEmblemRefundNotDeliveredDoesNotPush、TestAssetFinalizedSyncDomains、TestOnAssetFinalizedBumpsOwnerOnEveryPath。",
+    "Go match：go test ./internal/logic/...（含 TestBuildGlobalDirectFreezesJianghuCaptainOwners）。",
+    "库：新表 guild_emblem_refund_owed 由 schemamigrate 补建；游戏未上线，本地库可清空重建。",
+    "全仓 Go 错误值英文化（只改了字面量与按文本断言的测试）：在这些模块下各跑 go build ./...、go vet ./...、go test ./...：go/match、go/shared、go/trade、go/data_service、go/db、go/guild、go/scene_manager、go/player_inbox、go/friend、go/schemamigrate、go/chat、go/login、go/mail、go/rank、go/client_rpc_router、tools/proto_generator/protogen、tools/battle_art_gen；go/player_locator 跑 go test ./internal/logic/；go/payment 跑 go build ./...（schemamigrate 的使用方）；robot 先 go mod vendor（go/shared/serviceauth 的文案改了，vendor 副本已过期），再 build / vet / test；pwsh -File tools/scripts/tests/k8s_migrate_gate.tests.ps1。真库用例 SKIP 不算过：match 设 MATCH_IT_TIDB 与 MATCH_IT_REQUIRE_TIDB=1；data_service 设 ACCOUNT_DIRECTORY_TEST_DSN 与 ACCOUNT_DIRECTORY_REQUIRE_TIDB=1；guild 设 GUILD_TEST_MYSQL_DSN；friend 设 FRIEND_TEST_MYSQL_DSN；chat 设 CHAT_IT_TIDB 与 CHAT_IT_REQUIRE_TIDB=1。各组重点用例见共享笔记目录 error-text-english-<组>-20261207.md 的验证命令一节。"
+  ],
+  "unread": [
+    "go/guild/internal/data/war_repo.go 里帮战三种指令（WAR_REWARD / BOUNTY_PAYOUT / BOUNTY_ESCROW）的插行与终结细节：本轮只按设计文档 §1.7 与 OnAssetFinalized / assetFinalizedSyncDomains 的代码核对了终结之后的推送与摘要口径；war_logic.go 属帮战预警窗口（重启后 02:40 还在改），本轮没读。",
+    "go/guild/internal/logic/guild_emblem_logic.go 只读了 afterEmblemUnlockFinalized / fanOutEmblemChanged 一段。",
+    "cpp asset_op_system.cpp 只读了流白名单、版本错位与拒绝路径相关段落。",
+    "Java 仓（luyuan-java/xuanming-server-mmo）未读。"
+  ],
+  "coverage": "复核了三条发现涉及的 guild 预留 / 解散 / 终结代码与 match 成局冻结代码、它们的测试与设计文档 §1.1–§1.7；§1.6 的推送口径与帮战三种指令终结之后的推送 / 摘要口径核对了代码（economy_logic.go OnAssetFinalized、push.go、guild_emblem_logic.go 一段）与客户端 GuildClient.HandleGuildChanged 对 DELIVERY_DONE 的处理，没有发现问题；§1.6 表里「到账、帮会已解散」一格随自动退款改了说法。自动退款的锁序、挂起判定顺序、恰好一次与水平扩展论证写在设计文档 §1.4。F: 盘 2026-12-07 01:53 掉线，02:18 重启后已把 C: 上的改动写回并逐个比对（见 leftovers 第 2 条）。没有编译、没有运行任何 Go / C++ 测试；写回后跑了 C++ 两项只读预检（全过）与 gofmt（本块 20 个 Go 文件去掉 CR 后全部干净）。全仓错误值英文化：读了 8 个窗口的结果笔记，抽查了守卫脚本的全部改动；12-08 复跑守卫全仓通过、守卫单测 25 项全过；match 测试读错 TiDB 环境变量、交接文档引用旧中文报错这两处遗留，已由对应窗口改好，本窗口核对过。",
+  "window_can_close": true,
+  "window_close_blocker": ""
+}

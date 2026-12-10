@@ -279,7 +279,7 @@ func TestRuntimeEnvironmentRejectsControlNamesAndOversizedRosterBeforeReading(t 
 	for _, allowed := range []string{"CHAT_AUTHORITY_DSN", "MMORPG_GUILD_SQL_DSN", "MMORPG_MAIL_SQL_DSN", "MMORPG_RANK_SQL_DSN", "MMORPG_PAYMENT_SQL_DSN", "MATCH_MYSQL_PASSWORD"} {
 		entry.RuntimeEnvironment = []*dbpb.SqlWriterBootRoster_RuntimeEnvironment{{Name: allowed,
 			ValuePath: "missing-private-file", ValueSha256: bytes.Repeat([]byte{7}, 32)}}
-		if _, err := readRuntimeEnvironment(context.Background(), entry, root); err == nil || strings.Contains(err.Error(), "白名单") {
+		if _, err := readRuntimeEnvironment(context.Background(), entry, root); err == nil || strings.Contains(err.Error(), "allowlist") {
 			t.Fatalf("白名单变量 %s 不得被白名单门禁拒绝: %v", allowed, err)
 		}
 	}

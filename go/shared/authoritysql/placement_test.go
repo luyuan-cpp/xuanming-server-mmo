@@ -148,7 +148,7 @@ func TestPlacedPoolResolverErrorFailsClosed(t *testing.T) {
 	resolver.set("", 0, errors.New("mapping is broken"))
 	var one string
 	err := db.QueryRowContext(context.Background(), placementQuery).Scan(&one)
-	if err == nil || !strings.Contains(err.Error(), "落点未知") {
+	if err == nil || !strings.Contains(err.Error(), "placement unknown") {
 		t.Fatalf("落点未知时不能建连: %v", err)
 	}
 	if !dial.conns[0].closed {

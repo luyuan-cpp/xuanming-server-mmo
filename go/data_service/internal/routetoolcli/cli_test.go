@@ -134,7 +134,7 @@ func TestRunSubcommandFlagsAreScoped(t *testing.T) {
 		{"acknowledged is gone", []string{"-f", "x.yaml", "unfreeze", "-cache-was-not-verified-acknowledged"}, "cache-was-not-verified-acknowledged"},
 		{"freeze-timeout below the floor", []string{"-f", "x.yaml", "freeze", maint, sha, ticket, "-freeze-timeout=4s"}, "-freeze-timeout=4s"},
 		{"unfreeze freeze-timeout below the floor", []string{"-f", "x.yaml", "unfreeze", maint, sha, ticket, "-freeze-timeout=1s"}, "-freeze-timeout=1s"},
-		{"freeze ticket is not hex", []string{"-f", "x.yaml", "freeze", maint, sha, "-ticket-id=zz"}, "票据"},
+		{"freeze ticket is not hex", []string{"-f", "x.yaml", "freeze", maint, sha, "-ticket-id=zz"}, "ticket ID"},
 		{"extra positional after freeze", []string{"-f", "x.yaml", "freeze", "now"}, "unexpected arguments"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -404,7 +404,7 @@ func TestRunProductionMaintenanceRequiresOriginalBeforeConnecting(t *testing.T) 
 		code, stdout, stderr := runCLI("-f", path, sub)
 		assert.Equal(t, routetool.ExitFailed, code, sub)
 		assert.Empty(t, stdout, sub)
-		assert.Contains(t, stderr, "维护操作必须指定原件", sub)
+		assert.Contains(t, stderr, "maintenance operations need an absolute -maintenance-request path", sub)
 	}
 }
 
@@ -420,7 +420,7 @@ func TestRunProductionMaintenanceRejectsWrongDigestBeforeConnecting(t *testing.T
 			"-maintenance-sha256="+strings.Repeat("a", 64), "-ticket-id="+strings.Repeat("01", 16))
 		assert.Equal(t, routetool.ExitFailed, code, sub)
 		assert.Empty(t, stdout, sub)
-		assert.Contains(t, stderr, "维护原件、部署身份或当前目录状态不匹配", sub)
+		assert.Contains(t, stderr, "the maintenance original, the deployment identity or the current catalog state does not match", sub)
 	}
 }
 

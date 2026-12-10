@@ -74,6 +74,58 @@ func (TeamFollowFormationStyle) EnumDescriptor() ([]byte, []int) {
 	return file_proto_team_team_proto_rawDescGZIP(), []int{0}
 }
 
+type TeamVoicePlatform int32
+
+const (
+	TeamVoicePlatform_TEAM_VOICE_PLATFORM_UNSPECIFIED     TeamVoicePlatform = 0
+	TeamVoicePlatform_TEAM_VOICE_PLATFORM_LIVEKIT         TeamVoicePlatform = 1 // PC / iOS / Android / 标准浏览器 WebGL
+	TeamVoicePlatform_TEAM_VOICE_PLATFORM_WECHAT_MINIGAME TeamVoicePlatform = 2 // 微信小游戏 wx.joinVoIPChat
+	TeamVoicePlatform_TEAM_VOICE_PLATFORM_DOUYIN_MINIGAME TeamVoicePlatform = 3 // 抖音小游戏 tt.getRtcEngine()(火山引擎 RTC)
+)
+
+// Enum value maps for TeamVoicePlatform.
+var (
+	TeamVoicePlatform_name = map[int32]string{
+		0: "TEAM_VOICE_PLATFORM_UNSPECIFIED",
+		1: "TEAM_VOICE_PLATFORM_LIVEKIT",
+		2: "TEAM_VOICE_PLATFORM_WECHAT_MINIGAME",
+		3: "TEAM_VOICE_PLATFORM_DOUYIN_MINIGAME",
+	}
+	TeamVoicePlatform_value = map[string]int32{
+		"TEAM_VOICE_PLATFORM_UNSPECIFIED":     0,
+		"TEAM_VOICE_PLATFORM_LIVEKIT":         1,
+		"TEAM_VOICE_PLATFORM_WECHAT_MINIGAME": 2,
+		"TEAM_VOICE_PLATFORM_DOUYIN_MINIGAME": 3,
+	}
+)
+
+func (x TeamVoicePlatform) Enum() *TeamVoicePlatform {
+	p := new(TeamVoicePlatform)
+	*p = x
+	return p
+}
+
+func (x TeamVoicePlatform) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (TeamVoicePlatform) Descriptor() protoreflect.EnumDescriptor {
+	return file_proto_team_team_proto_enumTypes[1].Descriptor()
+}
+
+func (TeamVoicePlatform) Type() protoreflect.EnumType {
+	return &file_proto_team_team_proto_enumTypes[1]
+}
+
+func (x TeamVoicePlatform) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use TeamVoicePlatform.Descriptor instead.
+func (TeamVoicePlatform) EnumDescriptor() ([]byte, []int) {
+	return file_proto_team_team_proto_rawDescGZIP(), []int{1}
+}
+
 type TeamMatchState int32
 
 const (
@@ -109,11 +161,11 @@ func (x TeamMatchState) String() string {
 }
 
 func (TeamMatchState) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_team_team_proto_enumTypes[1].Descriptor()
+	return file_proto_team_team_proto_enumTypes[2].Descriptor()
 }
 
 func (TeamMatchState) Type() protoreflect.EnumType {
-	return &file_proto_team_team_proto_enumTypes[1]
+	return &file_proto_team_team_proto_enumTypes[2]
 }
 
 func (x TeamMatchState) Number() protoreflect.EnumNumber {
@@ -122,7 +174,7 @@ func (x TeamMatchState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TeamMatchState.Descriptor instead.
 func (TeamMatchState) EnumDescriptor() ([]byte, []int) {
-	return file_proto_team_team_proto_rawDescGZIP(), []int{1}
+	return file_proto_team_team_proto_rawDescGZIP(), []int{2}
 }
 
 type TeamChangeReason int32
@@ -206,11 +258,11 @@ func (x TeamChangeReason) String() string {
 }
 
 func (TeamChangeReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_team_team_proto_enumTypes[2].Descriptor()
+	return file_proto_team_team_proto_enumTypes[3].Descriptor()
 }
 
 func (TeamChangeReason) Type() protoreflect.EnumType {
-	return &file_proto_team_team_proto_enumTypes[2]
+	return &file_proto_team_team_proto_enumTypes[3]
 }
 
 func (x TeamChangeReason) Number() protoreflect.EnumNumber {
@@ -219,7 +271,7 @@ func (x TeamChangeReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TeamChangeReason.Descriptor instead.
 func (TeamChangeReason) EnumDescriptor() ([]byte, []int) {
-	return file_proto_team_team_proto_rawDescGZIP(), []int{2}
+	return file_proto_team_team_proto_rawDescGZIP(), []int{3}
 }
 
 type TeamEventType int32
@@ -258,11 +310,11 @@ func (x TeamEventType) String() string {
 }
 
 func (TeamEventType) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_team_team_proto_enumTypes[3].Descriptor()
+	return file_proto_team_team_proto_enumTypes[4].Descriptor()
 }
 
 func (TeamEventType) Type() protoreflect.EnumType {
-	return &file_proto_team_team_proto_enumTypes[3]
+	return &file_proto_team_team_proto_enumTypes[4]
 }
 
 func (x TeamEventType) Number() protoreflect.EnumNumber {
@@ -271,7 +323,7 @@ func (x TeamEventType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TeamEventType.Descriptor instead.
 func (TeamEventType) EnumDescriptor() ([]byte, []int) {
-	return file_proto_team_team_proto_rawDescGZIP(), []int{3}
+	return file_proto_team_team_proto_rawDescGZIP(), []int{4}
 }
 
 // 写请求的 UUID 代表原业务意图；传输重试必须复用，新操作另发，回执绑定原角色归属。
@@ -1169,6 +1221,408 @@ func (x *RecallTeamMembersRequest) GetRequestId() string {
 	return ""
 }
 
+type RequestTeamVoiceTokenRequest struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	ExpectedTeamId    uint64                 `protobuf:"varint,1,opt,name=expected_team_id,json=expectedTeamId,proto3" json:"expected_team_id,omitempty"`         // 绑定当前队伍;为 0 或不一致 fail-closed 回 kTeamHasNotTeamId
+	Platform          TeamVoicePlatform      `protobuf:"varint,2,opt,name=platform,proto3,enum=teampb.TeamVoicePlatform" json:"platform,omitempty"`               // 客户端真实运行形态
+	MinigameLoginCode string                 `protobuf:"bytes,3,opt,name=minigame_login_code,json=minigameLoginCode,proto3" json:"minigame_login_code,omitempty"` // 仅 WECHAT_MINIGAME 必填:当次 wx.login() 一次性 code
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *RequestTeamVoiceTokenRequest) Reset() {
+	*x = RequestTeamVoiceTokenRequest{}
+	mi := &file_proto_team_team_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RequestTeamVoiceTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RequestTeamVoiceTokenRequest) ProtoMessage() {}
+
+func (x *RequestTeamVoiceTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_team_team_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RequestTeamVoiceTokenRequest.ProtoReflect.Descriptor instead.
+func (*RequestTeamVoiceTokenRequest) Descriptor() ([]byte, []int) {
+	return file_proto_team_team_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *RequestTeamVoiceTokenRequest) GetExpectedTeamId() uint64 {
+	if x != nil {
+		return x.ExpectedTeamId
+	}
+	return 0
+}
+
+func (x *RequestTeamVoiceTokenRequest) GetPlatform() TeamVoicePlatform {
+	if x != nil {
+		return x.Platform
+	}
+	return TeamVoicePlatform_TEAM_VOICE_PLATFORM_UNSPECIFIED
+}
+
+func (x *RequestTeamVoiceTokenRequest) GetMinigameLoginCode() string {
+	if x != nil {
+		return x.MinigameLoginCode
+	}
+	return ""
+}
+
+type TeamVoiceLiveKitCredentials struct {
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	ServerUrl           string                 `protobuf:"bytes,1,opt,name=server_url,json=serverUrl,proto3" json:"server_url,omitempty"`                               // wss://... LiveKit 信令地址
+	RoomName            string                 `protobuf:"bytes,2,opt,name=room_name,json=roomName,proto3" json:"room_name,omitempty"`                                  // 服务端派生的防猜房间名
+	ParticipantIdentity string                 `protobuf:"bytes,3,opt,name=participant_identity,json=participantIdentity,proto3" json:"participant_identity,omitempty"` // 服务端权威身份("p_<player_id>")
+	AccessToken         string                 `protobuf:"bytes,4,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`                         // 短期 HS256 JWT(仅限本房语音)
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *TeamVoiceLiveKitCredentials) Reset() {
+	*x = TeamVoiceLiveKitCredentials{}
+	mi := &file_proto_team_team_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TeamVoiceLiveKitCredentials) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TeamVoiceLiveKitCredentials) ProtoMessage() {}
+
+func (x *TeamVoiceLiveKitCredentials) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_team_team_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TeamVoiceLiveKitCredentials.ProtoReflect.Descriptor instead.
+func (*TeamVoiceLiveKitCredentials) Descriptor() ([]byte, []int) {
+	return file_proto_team_team_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *TeamVoiceLiveKitCredentials) GetServerUrl() string {
+	if x != nil {
+		return x.ServerUrl
+	}
+	return ""
+}
+
+func (x *TeamVoiceLiveKitCredentials) GetRoomName() string {
+	if x != nil {
+		return x.RoomName
+	}
+	return ""
+}
+
+func (x *TeamVoiceLiveKitCredentials) GetParticipantIdentity() string {
+	if x != nil {
+		return x.ParticipantIdentity
+	}
+	return ""
+}
+
+func (x *TeamVoiceLiveKitCredentials) GetAccessToken() string {
+	if x != nil {
+		return x.AccessToken
+	}
+	return ""
+}
+
+type TeamVoiceWechatCredentials struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	GroupId       string                 `protobuf:"bytes,1,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`        // 微信 VoIPChat 房间标识
+	NonceStr      string                 `protobuf:"bytes,2,opt,name=nonce_str,json=nonceStr,proto3" json:"nonce_str,omitempty"`     // 随机串(<128 字符)
+	TimeStamp     int64                  `protobuf:"varint,3,opt,name=time_stamp,json=timeStamp,proto3" json:"time_stamp,omitempty"` // 秒级 Unix 时间戳
+	Signature     string                 `protobuf:"bytes,4,opt,name=signature,proto3" json:"signature,omitempty"`                   // HMAC-SHA256(session_key, sort([appId,groupId,nonceStr,timeStamp]).join(""))
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TeamVoiceWechatCredentials) Reset() {
+	*x = TeamVoiceWechatCredentials{}
+	mi := &file_proto_team_team_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TeamVoiceWechatCredentials) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TeamVoiceWechatCredentials) ProtoMessage() {}
+
+func (x *TeamVoiceWechatCredentials) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_team_team_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TeamVoiceWechatCredentials.ProtoReflect.Descriptor instead.
+func (*TeamVoiceWechatCredentials) Descriptor() ([]byte, []int) {
+	return file_proto_team_team_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *TeamVoiceWechatCredentials) GetGroupId() string {
+	if x != nil {
+		return x.GroupId
+	}
+	return ""
+}
+
+func (x *TeamVoiceWechatCredentials) GetNonceStr() string {
+	if x != nil {
+		return x.NonceStr
+	}
+	return ""
+}
+
+func (x *TeamVoiceWechatCredentials) GetTimeStamp() int64 {
+	if x != nil {
+		return x.TimeStamp
+	}
+	return 0
+}
+
+func (x *TeamVoiceWechatCredentials) GetSignature() string {
+	if x != nil {
+		return x.Signature
+	}
+	return ""
+}
+
+type TeamVoiceDouyinCredentials struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AppId         string                 `protobuf:"bytes,1,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`             // 火山 RTC AppID(24 字符)
+	ChannelId     string                 `protobuf:"bytes,2,opt,name=channel_id,json=channelId,proto3" json:"channel_id,omitempty"` // 语音房间号
+	UserId        string                 `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`          // 服务端权威用户标识("p_<player_id>")
+	Token         string                 `protobuf:"bytes,4,opt,name=token,proto3" json:"token,omitempty"`                          // 火山 RTC 001 AccessToken
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TeamVoiceDouyinCredentials) Reset() {
+	*x = TeamVoiceDouyinCredentials{}
+	mi := &file_proto_team_team_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TeamVoiceDouyinCredentials) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TeamVoiceDouyinCredentials) ProtoMessage() {}
+
+func (x *TeamVoiceDouyinCredentials) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_team_team_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TeamVoiceDouyinCredentials.ProtoReflect.Descriptor instead.
+func (*TeamVoiceDouyinCredentials) Descriptor() ([]byte, []int) {
+	return file_proto_team_team_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *TeamVoiceDouyinCredentials) GetAppId() string {
+	if x != nil {
+		return x.AppId
+	}
+	return ""
+}
+
+func (x *TeamVoiceDouyinCredentials) GetChannelId() string {
+	if x != nil {
+		return x.ChannelId
+	}
+	return ""
+}
+
+func (x *TeamVoiceDouyinCredentials) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *TeamVoiceDouyinCredentials) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+type RequestTeamVoiceTokenResponse struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	ErrorMessage    *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	Platform        TeamVoicePlatform      `protobuf:"varint,2,opt,name=platform,proto3,enum=teampb.TeamVoicePlatform" json:"platform,omitempty"`
+	TeamId          uint64                 `protobuf:"varint,3,opt,name=team_id,json=teamId,proto3" json:"team_id,omitempty"`
+	MembershipEpoch uint64                 `protobuf:"varint,4,opt,name=membership_epoch,json=membershipEpoch,proto3" json:"membership_epoch,omitempty"` // 签发时该队员的成员关系代次;客户端离队/换队立即作废
+	ExpireAtMs      int64                  `protobuf:"varint,5,opt,name=expire_at_ms,json=expireAtMs,proto3" json:"expire_at_ms,omitempty"`              // 凭证到期 Unix 毫秒
+	// Types that are valid to be assigned to Credentials:
+	//
+	//	*RequestTeamVoiceTokenResponse_Livekit
+	//	*RequestTeamVoiceTokenResponse_Wechat
+	//	*RequestTeamVoiceTokenResponse_Douyin
+	Credentials   isRequestTeamVoiceTokenResponse_Credentials `protobuf_oneof:"credentials"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RequestTeamVoiceTokenResponse) Reset() {
+	*x = RequestTeamVoiceTokenResponse{}
+	mi := &file_proto_team_team_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RequestTeamVoiceTokenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RequestTeamVoiceTokenResponse) ProtoMessage() {}
+
+func (x *RequestTeamVoiceTokenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_team_team_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RequestTeamVoiceTokenResponse.ProtoReflect.Descriptor instead.
+func (*RequestTeamVoiceTokenResponse) Descriptor() ([]byte, []int) {
+	return file_proto_team_team_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *RequestTeamVoiceTokenResponse) GetErrorMessage() *base.TipInfoMessage {
+	if x != nil {
+		return x.ErrorMessage
+	}
+	return nil
+}
+
+func (x *RequestTeamVoiceTokenResponse) GetPlatform() TeamVoicePlatform {
+	if x != nil {
+		return x.Platform
+	}
+	return TeamVoicePlatform_TEAM_VOICE_PLATFORM_UNSPECIFIED
+}
+
+func (x *RequestTeamVoiceTokenResponse) GetTeamId() uint64 {
+	if x != nil {
+		return x.TeamId
+	}
+	return 0
+}
+
+func (x *RequestTeamVoiceTokenResponse) GetMembershipEpoch() uint64 {
+	if x != nil {
+		return x.MembershipEpoch
+	}
+	return 0
+}
+
+func (x *RequestTeamVoiceTokenResponse) GetExpireAtMs() int64 {
+	if x != nil {
+		return x.ExpireAtMs
+	}
+	return 0
+}
+
+func (x *RequestTeamVoiceTokenResponse) GetCredentials() isRequestTeamVoiceTokenResponse_Credentials {
+	if x != nil {
+		return x.Credentials
+	}
+	return nil
+}
+
+func (x *RequestTeamVoiceTokenResponse) GetLivekit() *TeamVoiceLiveKitCredentials {
+	if x != nil {
+		if x, ok := x.Credentials.(*RequestTeamVoiceTokenResponse_Livekit); ok {
+			return x.Livekit
+		}
+	}
+	return nil
+}
+
+func (x *RequestTeamVoiceTokenResponse) GetWechat() *TeamVoiceWechatCredentials {
+	if x != nil {
+		if x, ok := x.Credentials.(*RequestTeamVoiceTokenResponse_Wechat); ok {
+			return x.Wechat
+		}
+	}
+	return nil
+}
+
+func (x *RequestTeamVoiceTokenResponse) GetDouyin() *TeamVoiceDouyinCredentials {
+	if x != nil {
+		if x, ok := x.Credentials.(*RequestTeamVoiceTokenResponse_Douyin); ok {
+			return x.Douyin
+		}
+	}
+	return nil
+}
+
+type isRequestTeamVoiceTokenResponse_Credentials interface {
+	isRequestTeamVoiceTokenResponse_Credentials()
+}
+
+type RequestTeamVoiceTokenResponse_Livekit struct {
+	Livekit *TeamVoiceLiveKitCredentials `protobuf:"bytes,6,opt,name=livekit,proto3,oneof"`
+}
+
+type RequestTeamVoiceTokenResponse_Wechat struct {
+	Wechat *TeamVoiceWechatCredentials `protobuf:"bytes,7,opt,name=wechat,proto3,oneof"`
+}
+
+type RequestTeamVoiceTokenResponse_Douyin struct {
+	Douyin *TeamVoiceDouyinCredentials `protobuf:"bytes,8,opt,name=douyin,proto3,oneof"`
+}
+
+func (*RequestTeamVoiceTokenResponse_Livekit) isRequestTeamVoiceTokenResponse_Credentials() {}
+
+func (*RequestTeamVoiceTokenResponse_Wechat) isRequestTeamVoiceTokenResponse_Credentials() {}
+
+func (*RequestTeamVoiceTokenResponse_Douyin) isRequestTeamVoiceTokenResponse_Credentials() {}
+
 type TeamResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ErrorMessage  *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"` // id=0 成功;非 0 时 team 仍可能携带调用者当前视图(取自同一次 S_READ,照常按 §H.3 应用)
@@ -1180,7 +1634,7 @@ type TeamResponse struct {
 
 func (x *TeamResponse) Reset() {
 	*x = TeamResponse{}
-	mi := &file_proto_team_team_proto_msgTypes[15]
+	mi := &file_proto_team_team_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1192,7 +1646,7 @@ func (x *TeamResponse) String() string {
 func (*TeamResponse) ProtoMessage() {}
 
 func (x *TeamResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_team_team_proto_msgTypes[15]
+	mi := &file_proto_team_team_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1205,7 +1659,7 @@ func (x *TeamResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TeamResponse.ProtoReflect.Descriptor instead.
 func (*TeamResponse) Descriptor() ([]byte, []int) {
-	return file_proto_team_team_proto_rawDescGZIP(), []int{15}
+	return file_proto_team_team_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *TeamResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -1245,7 +1699,7 @@ type TeamMatchIntent struct {
 
 func (x *TeamMatchIntent) Reset() {
 	*x = TeamMatchIntent{}
-	mi := &file_proto_team_team_proto_msgTypes[16]
+	mi := &file_proto_team_team_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1257,7 +1711,7 @@ func (x *TeamMatchIntent) String() string {
 func (*TeamMatchIntent) ProtoMessage() {}
 
 func (x *TeamMatchIntent) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_team_team_proto_msgTypes[16]
+	mi := &file_proto_team_team_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1270,7 +1724,7 @@ func (x *TeamMatchIntent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TeamMatchIntent.ProtoReflect.Descriptor instead.
 func (*TeamMatchIntent) Descriptor() ([]byte, []int) {
-	return file_proto_team_team_proto_rawDescGZIP(), []int{16}
+	return file_proto_team_team_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *TeamMatchIntent) GetRequestId() string {
@@ -1305,7 +1759,7 @@ type ListMyInvitesResponse struct {
 
 func (x *ListMyInvitesResponse) Reset() {
 	*x = ListMyInvitesResponse{}
-	mi := &file_proto_team_team_proto_msgTypes[17]
+	mi := &file_proto_team_team_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1317,7 +1771,7 @@ func (x *ListMyInvitesResponse) String() string {
 func (*ListMyInvitesResponse) ProtoMessage() {}
 
 func (x *ListMyInvitesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_team_team_proto_msgTypes[17]
+	mi := &file_proto_team_team_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1330,7 +1784,7 @@ func (x *ListMyInvitesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMyInvitesResponse.ProtoReflect.Descriptor instead.
 func (*ListMyInvitesResponse) Descriptor() ([]byte, []int) {
-	return file_proto_team_team_proto_rawDescGZIP(), []int{17}
+	return file_proto_team_team_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListMyInvitesResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -1378,7 +1832,7 @@ type TeamMemberView struct {
 
 func (x *TeamMemberView) Reset() {
 	*x = TeamMemberView{}
-	mi := &file_proto_team_team_proto_msgTypes[18]
+	mi := &file_proto_team_team_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1390,7 +1844,7 @@ func (x *TeamMemberView) String() string {
 func (*TeamMemberView) ProtoMessage() {}
 
 func (x *TeamMemberView) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_team_team_proto_msgTypes[18]
+	mi := &file_proto_team_team_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1403,7 +1857,7 @@ func (x *TeamMemberView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TeamMemberView.ProtoReflect.Descriptor instead.
 func (*TeamMemberView) Descriptor() ([]byte, []int) {
-	return file_proto_team_team_proto_rawDescGZIP(), []int{18}
+	return file_proto_team_team_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *TeamMemberView) GetPlayerId() uint64 {
@@ -1529,7 +1983,7 @@ type TeamApplicationView struct {
 
 func (x *TeamApplicationView) Reset() {
 	*x = TeamApplicationView{}
-	mi := &file_proto_team_team_proto_msgTypes[19]
+	mi := &file_proto_team_team_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1541,7 +1995,7 @@ func (x *TeamApplicationView) String() string {
 func (*TeamApplicationView) ProtoMessage() {}
 
 func (x *TeamApplicationView) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_team_team_proto_msgTypes[19]
+	mi := &file_proto_team_team_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1554,7 +2008,7 @@ func (x *TeamApplicationView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TeamApplicationView.ProtoReflect.Descriptor instead.
 func (*TeamApplicationView) Descriptor() ([]byte, []int) {
-	return file_proto_team_team_proto_rawDescGZIP(), []int{19}
+	return file_proto_team_team_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *TeamApplicationView) GetPlayer() *TeamMemberView {
@@ -1589,7 +2043,7 @@ type TeamOutgoingInviteView struct {
 
 func (x *TeamOutgoingInviteView) Reset() {
 	*x = TeamOutgoingInviteView{}
-	mi := &file_proto_team_team_proto_msgTypes[20]
+	mi := &file_proto_team_team_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1601,7 +2055,7 @@ func (x *TeamOutgoingInviteView) String() string {
 func (*TeamOutgoingInviteView) ProtoMessage() {}
 
 func (x *TeamOutgoingInviteView) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_team_team_proto_msgTypes[20]
+	mi := &file_proto_team_team_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1614,7 +2068,7 @@ func (x *TeamOutgoingInviteView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TeamOutgoingInviteView.ProtoReflect.Descriptor instead.
 func (*TeamOutgoingInviteView) Descriptor() ([]byte, []int) {
-	return file_proto_team_team_proto_rawDescGZIP(), []int{20}
+	return file_proto_team_team_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *TeamOutgoingInviteView) GetInvitee() *TeamMemberView {
@@ -1646,7 +2100,7 @@ type TeamIncomingInviteView struct {
 
 func (x *TeamIncomingInviteView) Reset() {
 	*x = TeamIncomingInviteView{}
-	mi := &file_proto_team_team_proto_msgTypes[21]
+	mi := &file_proto_team_team_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1658,7 +2112,7 @@ func (x *TeamIncomingInviteView) String() string {
 func (*TeamIncomingInviteView) ProtoMessage() {}
 
 func (x *TeamIncomingInviteView) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_team_team_proto_msgTypes[21]
+	mi := &file_proto_team_team_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1671,7 +2125,7 @@ func (x *TeamIncomingInviteView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TeamIncomingInviteView.ProtoReflect.Descriptor instead.
 func (*TeamIncomingInviteView) Descriptor() ([]byte, []int) {
-	return file_proto_team_team_proto_rawDescGZIP(), []int{21}
+	return file_proto_team_team_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *TeamIncomingInviteView) GetTeamId() uint64 {
@@ -1749,13 +2203,15 @@ type TeamView struct {
 	RankedRuleVersion         uint32 `protobuf:"varint,21,opt,name=ranked_rule_version,json=rankedRuleVersion,proto3" json:"ranked_rule_version,omitempty"`
 	// 跑图跟随队形样式(存储于 TeamRecord,跨场景 / 跨节点保持一致)。
 	FollowFormation TeamFollowFormationStyle `protobuf:"varint,22,opt,name=follow_formation,json=followFormation,proto3,enum=teampb.TeamFollowFormationStyle" json:"follow_formation,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// 服务端已开启并配置组队实时语音时为 true;未开启或旧服务端默认 false,客户端据此整块隐藏入口(防首审空按钮)。
+	VoiceSupported bool `protobuf:"varint,23,opt,name=voice_supported,json=voiceSupported,proto3" json:"voice_supported,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *TeamView) Reset() {
 	*x = TeamView{}
-	mi := &file_proto_team_team_proto_msgTypes[22]
+	mi := &file_proto_team_team_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1767,7 +2223,7 @@ func (x *TeamView) String() string {
 func (*TeamView) ProtoMessage() {}
 
 func (x *TeamView) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_team_team_proto_msgTypes[22]
+	mi := &file_proto_team_team_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1780,7 +2236,7 @@ func (x *TeamView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TeamView.ProtoReflect.Descriptor instead.
 func (*TeamView) Descriptor() ([]byte, []int) {
-	return file_proto_team_team_proto_rawDescGZIP(), []int{22}
+	return file_proto_team_team_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *TeamView) GetTeamId() uint64 {
@@ -1937,6 +2393,13 @@ func (x *TeamView) GetFollowFormation() TeamFollowFormationStyle {
 	return TeamFollowFormationStyle_TEAM_FOLLOW_FORMATION_COLUMN
 }
 
+func (x *TeamView) GetVoiceSupported() bool {
+	if x != nil {
+		return x.VoiceSupported
+	}
+	return false
+}
+
 type TeamSnapshotS2C struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Team          *TeamView              `protobuf:"bytes,1,opt,name=team,proto3" json:"team,omitempty"`
@@ -1949,7 +2412,7 @@ type TeamSnapshotS2C struct {
 
 func (x *TeamSnapshotS2C) Reset() {
 	*x = TeamSnapshotS2C{}
-	mi := &file_proto_team_team_proto_msgTypes[23]
+	mi := &file_proto_team_team_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1961,7 +2424,7 @@ func (x *TeamSnapshotS2C) String() string {
 func (*TeamSnapshotS2C) ProtoMessage() {}
 
 func (x *TeamSnapshotS2C) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_team_team_proto_msgTypes[23]
+	mi := &file_proto_team_team_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1974,7 +2437,7 @@ func (x *TeamSnapshotS2C) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TeamSnapshotS2C.ProtoReflect.Descriptor instead.
 func (*TeamSnapshotS2C) Descriptor() ([]byte, []int) {
-	return file_proto_team_team_proto_rawDescGZIP(), []int{23}
+	return file_proto_team_team_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *TeamSnapshotS2C) GetTeam() *TeamView {
@@ -2015,7 +2478,7 @@ type TeamInviteS2C struct {
 
 func (x *TeamInviteS2C) Reset() {
 	*x = TeamInviteS2C{}
-	mi := &file_proto_team_team_proto_msgTypes[24]
+	mi := &file_proto_team_team_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2027,7 +2490,7 @@ func (x *TeamInviteS2C) String() string {
 func (*TeamInviteS2C) ProtoMessage() {}
 
 func (x *TeamInviteS2C) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_team_team_proto_msgTypes[24]
+	mi := &file_proto_team_team_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2040,7 +2503,7 @@ func (x *TeamInviteS2C) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TeamInviteS2C.ProtoReflect.Descriptor instead.
 func (*TeamInviteS2C) Descriptor() ([]byte, []int) {
-	return file_proto_team_team_proto_rawDescGZIP(), []int{24}
+	return file_proto_team_team_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *TeamInviteS2C) GetInvite() *TeamIncomingInviteView {
@@ -2069,7 +2532,7 @@ type TeamEventS2C struct {
 
 func (x *TeamEventS2C) Reset() {
 	*x = TeamEventS2C{}
-	mi := &file_proto_team_team_proto_msgTypes[25]
+	mi := &file_proto_team_team_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2081,7 +2544,7 @@ func (x *TeamEventS2C) String() string {
 func (*TeamEventS2C) ProtoMessage() {}
 
 func (x *TeamEventS2C) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_team_team_proto_msgTypes[25]
+	mi := &file_proto_team_team_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2094,7 +2557,7 @@ func (x *TeamEventS2C) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TeamEventS2C.ProtoReflect.Descriptor instead.
 func (*TeamEventS2C) Descriptor() ([]byte, []int) {
-	return file_proto_team_team_proto_rawDescGZIP(), []int{25}
+	return file_proto_team_team_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *TeamEventS2C) GetType() TeamEventType {
@@ -2139,7 +2602,7 @@ type TeamRecord struct {
 
 func (x *TeamRecord) Reset() {
 	*x = TeamRecord{}
-	mi := &file_proto_team_team_proto_msgTypes[26]
+	mi := &file_proto_team_team_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2151,7 +2614,7 @@ func (x *TeamRecord) String() string {
 func (*TeamRecord) ProtoMessage() {}
 
 func (x *TeamRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_team_team_proto_msgTypes[26]
+	mi := &file_proto_team_team_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2164,7 +2627,7 @@ func (x *TeamRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TeamRecord.ProtoReflect.Descriptor instead.
 func (*TeamRecord) Descriptor() ([]byte, []int) {
-	return file_proto_team_team_proto_rawDescGZIP(), []int{26}
+	return file_proto_team_team_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *TeamRecord) GetTeamId() uint64 {
@@ -2274,7 +2737,7 @@ type TeamMemberRecord struct {
 
 func (x *TeamMemberRecord) Reset() {
 	*x = TeamMemberRecord{}
-	mi := &file_proto_team_team_proto_msgTypes[27]
+	mi := &file_proto_team_team_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2286,7 +2749,7 @@ func (x *TeamMemberRecord) String() string {
 func (*TeamMemberRecord) ProtoMessage() {}
 
 func (x *TeamMemberRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_team_team_proto_msgTypes[27]
+	mi := &file_proto_team_team_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2299,7 +2762,7 @@ func (x *TeamMemberRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TeamMemberRecord.ProtoReflect.Descriptor instead.
 func (*TeamMemberRecord) Descriptor() ([]byte, []int) {
-	return file_proto_team_team_proto_rawDescGZIP(), []int{27}
+	return file_proto_team_team_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *TeamMemberRecord) GetPlayerId() uint64 {
@@ -2370,7 +2833,7 @@ type TeamApplicationRecord struct {
 
 func (x *TeamApplicationRecord) Reset() {
 	*x = TeamApplicationRecord{}
-	mi := &file_proto_team_team_proto_msgTypes[28]
+	mi := &file_proto_team_team_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2382,7 +2845,7 @@ func (x *TeamApplicationRecord) String() string {
 func (*TeamApplicationRecord) ProtoMessage() {}
 
 func (x *TeamApplicationRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_team_team_proto_msgTypes[28]
+	mi := &file_proto_team_team_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2395,7 +2858,7 @@ func (x *TeamApplicationRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TeamApplicationRecord.ProtoReflect.Descriptor instead.
 func (*TeamApplicationRecord) Descriptor() ([]byte, []int) {
-	return file_proto_team_team_proto_rawDescGZIP(), []int{28}
+	return file_proto_team_team_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *TeamApplicationRecord) GetPlayerId() uint64 {
@@ -2439,7 +2902,7 @@ type TeamInviteRecord struct {
 
 func (x *TeamInviteRecord) Reset() {
 	*x = TeamInviteRecord{}
-	mi := &file_proto_team_team_proto_msgTypes[29]
+	mi := &file_proto_team_team_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2451,7 +2914,7 @@ func (x *TeamInviteRecord) String() string {
 func (*TeamInviteRecord) ProtoMessage() {}
 
 func (x *TeamInviteRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_team_team_proto_msgTypes[29]
+	mi := &file_proto_team_team_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2464,7 +2927,7 @@ func (x *TeamInviteRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TeamInviteRecord.ProtoReflect.Descriptor instead.
 func (*TeamInviteRecord) Descriptor() ([]byte, []int) {
-	return file_proto_team_team_proto_rawDescGZIP(), []int{29}
+	return file_proto_team_team_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *TeamInviteRecord) GetInviteeId() uint64 {
@@ -2578,7 +3041,40 @@ const file_proto_team_team_proto_rawDesc = "" +
 	"\x18RecallTeamMembersRequest\x12(\n" +
 	"\x10expected_team_id\x18\x01 \x01(\x04R\x0eexpectedTeamId\x12\x1d\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tR\trequestId\"\xa6\x01\n" +
+	"request_id\x18\x02 \x01(\tR\trequestId\"\xaf\x01\n" +
+	"\x1cRequestTeamVoiceTokenRequest\x12(\n" +
+	"\x10expected_team_id\x18\x01 \x01(\x04R\x0eexpectedTeamId\x125\n" +
+	"\bplatform\x18\x02 \x01(\x0e2\x19.teampb.TeamVoicePlatformR\bplatform\x12.\n" +
+	"\x13minigame_login_code\x18\x03 \x01(\tR\x11minigameLoginCode\"\xaf\x01\n" +
+	"\x1bTeamVoiceLiveKitCredentials\x12\x1d\n" +
+	"\n" +
+	"server_url\x18\x01 \x01(\tR\tserverUrl\x12\x1b\n" +
+	"\troom_name\x18\x02 \x01(\tR\broomName\x121\n" +
+	"\x14participant_identity\x18\x03 \x01(\tR\x13participantIdentity\x12!\n" +
+	"\faccess_token\x18\x04 \x01(\tR\vaccessToken\"\x91\x01\n" +
+	"\x1aTeamVoiceWechatCredentials\x12\x19\n" +
+	"\bgroup_id\x18\x01 \x01(\tR\agroupId\x12\x1b\n" +
+	"\tnonce_str\x18\x02 \x01(\tR\bnonceStr\x12\x1d\n" +
+	"\n" +
+	"time_stamp\x18\x03 \x01(\x03R\ttimeStamp\x12\x1c\n" +
+	"\tsignature\x18\x04 \x01(\tR\tsignature\"\x81\x01\n" +
+	"\x1aTeamVoiceDouyinCredentials\x12\x15\n" +
+	"\x06app_id\x18\x01 \x01(\tR\x05appId\x12\x1d\n" +
+	"\n" +
+	"channel_id\x18\x02 \x01(\tR\tchannelId\x12\x17\n" +
+	"\auser_id\x18\x03 \x01(\tR\x06userId\x12\x14\n" +
+	"\x05token\x18\x04 \x01(\tR\x05token\"\xbe\x03\n" +
+	"\x1dRequestTeamVoiceTokenResponse\x124\n" +
+	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x125\n" +
+	"\bplatform\x18\x02 \x01(\x0e2\x19.teampb.TeamVoicePlatformR\bplatform\x12\x17\n" +
+	"\ateam_id\x18\x03 \x01(\x04R\x06teamId\x12)\n" +
+	"\x10membership_epoch\x18\x04 \x01(\x04R\x0fmembershipEpoch\x12 \n" +
+	"\fexpire_at_ms\x18\x05 \x01(\x03R\n" +
+	"expireAtMs\x12?\n" +
+	"\alivekit\x18\x06 \x01(\v2#.teampb.TeamVoiceLiveKitCredentialsH\x00R\alivekit\x12<\n" +
+	"\x06wechat\x18\a \x01(\v2\".teampb.TeamVoiceWechatCredentialsH\x00R\x06wechat\x12<\n" +
+	"\x06douyin\x18\b \x01(\v2\".teampb.TeamVoiceDouyinCredentialsH\x00R\x06douyinB\r\n" +
+	"\vcredentials\"\xa6\x01\n" +
 	"\fTeamResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12$\n" +
 	"\x04team\x18\x02 \x01(\v2\x10.teampb.TeamViewR\x04team\x12:\n" +
@@ -2626,7 +3122,7 @@ const file_proto_team_team_proto_rawDesc = "" +
 	"\fmember_count\x18\x04 \x01(\rR\vmemberCount\x12\x17\n" +
 	"\azone_id\x18\x05 \x01(\rR\x06zoneId\x12 \n" +
 	"\fexpire_at_ms\x18\x06 \x01(\x04R\n" +
-	"expireAtMs\"\x8b\b\n" +
+	"expireAtMs\"\xb4\b\n" +
 	"\bTeamView\x12\x17\n" +
 	"\ateam_id\x18\x01 \x01(\x04R\x06teamId\x12\x1b\n" +
 	"\tleader_id\x18\x02 \x01(\x04R\bleaderId\x12\x1a\n" +
@@ -2652,7 +3148,8 @@ const file_proto_team_team_proto_rawDesc = "" +
 	"\x1cranked_presets_all_confirmed\x18\x13 \x01(\bR\x19rankedPresetsAllConfirmed\x12(\n" +
 	"\x10ranked_season_id\x18\x14 \x01(\rR\x0erankedSeasonId\x12.\n" +
 	"\x13ranked_rule_version\x18\x15 \x01(\rR\x11rankedRuleVersion\x12K\n" +
-	"\x10follow_formation\x18\x16 \x01(\x0e2 .teampb.TeamFollowFormationStyleR\x0ffollowFormation\"\xa7\x01\n" +
+	"\x10follow_formation\x18\x16 \x01(\x0e2 .teampb.TeamFollowFormationStyleR\x0ffollowFormation\x12'\n" +
+	"\x0fvoice_supported\x18\x17 \x01(\bR\x0evoiceSupported\"\xa7\x01\n" +
 	"\x0fTeamSnapshotS2C\x12$\n" +
 	"\x04team\x18\x01 \x01(\v2\x10.teampb.TeamViewR\x04team\x120\n" +
 	"\x06reason\x18\x02 \x01(\x0e2\x18.teampb.TeamChangeReasonR\x06reason\x12\x19\n" +
@@ -2709,7 +3206,12 @@ const file_proto_team_team_proto_rawDesc = "" +
 	"\x18TeamFollowFormationStyle\x12 \n" +
 	"\x1cTEAM_FOLLOW_FORMATION_COLUMN\x10\x00\x12!\n" +
 	"\x1dTEAM_FOLLOW_FORMATION_ECHELON\x10\x01\x12 \n" +
-	"\x1cTEAM_FOLLOW_FORMATION_WUXING\x10\x02*g\n" +
+	"\x1cTEAM_FOLLOW_FORMATION_WUXING\x10\x02*\xab\x01\n" +
+	"\x11TeamVoicePlatform\x12#\n" +
+	"\x1fTEAM_VOICE_PLATFORM_UNSPECIFIED\x10\x00\x12\x1f\n" +
+	"\x1bTEAM_VOICE_PLATFORM_LIVEKIT\x10\x01\x12'\n" +
+	"#TEAM_VOICE_PLATFORM_WECHAT_MINIGAME\x10\x02\x12'\n" +
+	"#TEAM_VOICE_PLATFORM_DOUYIN_MINIGAME\x10\x03*g\n" +
 	"\x0eTeamMatchState\x12\x19\n" +
 	"\x15TEAM_MATCH_STATE_IDLE\x10\x00\x12\x1d\n" +
 	"\x19TEAM_MATCH_STATE_STARTING\x10\x01\x12\x1b\n" +
@@ -2739,7 +3241,8 @@ const file_proto_team_team_proto_rawDesc = "" +
 	"\x1bTEAM_EVENT_TYPE_UNSPECIFIED\x10\x00\x12(\n" +
 	"$TEAM_EVENT_TYPE_APPLICATION_REJECTED\x10\x01\x12\"\n" +
 	"\x1eTEAM_EVENT_TYPE_INVITE_REVOKED\x10\x02\x12!\n" +
-	"\x1dTEAM_EVENT_TYPE_LEADER_RECALL\x10\x032\xff\t\n" +
+	"\x1dTEAM_EVENT_TYPE_LEADER_RECALL\x10\x032\xe7\n" +
+	"\n" +
 	"\x10ClientPlayerTeam\x12?\n" +
 	"\n" +
 	"CreateTeam\x12\x19.teampb.CreateTeamRequest\x1a\x14.teampb.TeamResponse\"\x00\x12=\n" +
@@ -2760,7 +3263,8 @@ const file_proto_team_team_proto_rawDesc = "" +
 	"\x0fNotifyTeamEvent\x12\x14.teampb.TeamEventS2C\x1a\x06.Empty\"\x05\x88\x99\xc8\x01\x02\x12Q\n" +
 	"\x13ConfirmRankedPreset\x12\".teampb.ConfirmRankedPresetRequest\x1a\x14.teampb.TeamResponse\"\x00\x12K\n" +
 	"\x10SetTeamFormation\x12\x1f.teampb.SetTeamFormationRequest\x1a\x14.teampb.TeamResponse\"\x00\x12M\n" +
-	"\x11RecallTeamMembers\x12 .teampb.RecallTeamMembersRequest\x1a\x14.teampb.TeamResponse\"\x00\x1a\x05\x88\xa8\xc3\x01\x01B\x13\x98\xd4a\x0fZ\n" +
+	"\x11RecallTeamMembers\x12 .teampb.RecallTeamMembersRequest\x1a\x14.teampb.TeamResponse\"\x00\x12f\n" +
+	"\x15RequestTeamVoiceToken\x12$.teampb.RequestTeamVoiceTokenRequest\x1a%.teampb.RequestTeamVoiceTokenResponse\"\x00\x1a\x05\x88\xa8\xc3\x01\x01B\x13\x98\xd4a\x0fZ\n" +
 	"proto/team\x80\x01\x00b\x06proto3"
 
 var (
@@ -2775,114 +3279,128 @@ func file_proto_team_team_proto_rawDescGZIP() []byte {
 	return file_proto_team_team_proto_rawDescData
 }
 
-var file_proto_team_team_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_proto_team_team_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
+var file_proto_team_team_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_proto_team_team_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
 var file_proto_team_team_proto_goTypes = []any{
-	(TeamFollowFormationStyle)(0),      // 0: teampb.TeamFollowFormationStyle
-	(TeamMatchState)(0),                // 1: teampb.TeamMatchState
-	(TeamChangeReason)(0),              // 2: teampb.TeamChangeReason
-	(TeamEventType)(0),                 // 3: teampb.TeamEventType
-	(*CreateTeamRequest)(nil),          // 4: teampb.CreateTeamRequest
-	(*GetMyTeamRequest)(nil),           // 5: teampb.GetMyTeamRequest
-	(*ApplyJoinTeamRequest)(nil),       // 6: teampb.ApplyJoinTeamRequest
-	(*HandleApplicationRequest)(nil),   // 7: teampb.HandleApplicationRequest
-	(*InviteToTeamRequest)(nil),        // 8: teampb.InviteToTeamRequest
-	(*RespondInviteRequest)(nil),       // 9: teampb.RespondInviteRequest
-	(*ListMyInvitesRequest)(nil),       // 10: teampb.ListMyInvitesRequest
-	(*LeaveTeamRequest)(nil),           // 11: teampb.LeaveTeamRequest
-	(*KickMemberRequest)(nil),          // 12: teampb.KickMemberRequest
-	(*TransferLeaderRequest)(nil),      // 13: teampb.TransferLeaderRequest
-	(*DisbandTeamRequest)(nil),         // 14: teampb.DisbandTeamRequest
-	(*StartTeamMatchRequest)(nil),      // 15: teampb.StartTeamMatchRequest
-	(*ConfirmRankedPresetRequest)(nil), // 16: teampb.ConfirmRankedPresetRequest
-	(*SetTeamFormationRequest)(nil),    // 17: teampb.SetTeamFormationRequest
-	(*RecallTeamMembersRequest)(nil),   // 18: teampb.RecallTeamMembersRequest
-	(*TeamResponse)(nil),               // 19: teampb.TeamResponse
-	(*TeamMatchIntent)(nil),            // 20: teampb.TeamMatchIntent
-	(*ListMyInvitesResponse)(nil),      // 21: teampb.ListMyInvitesResponse
-	(*TeamMemberView)(nil),             // 22: teampb.TeamMemberView
-	(*TeamApplicationView)(nil),        // 23: teampb.TeamApplicationView
-	(*TeamOutgoingInviteView)(nil),     // 24: teampb.TeamOutgoingInviteView
-	(*TeamIncomingInviteView)(nil),     // 25: teampb.TeamIncomingInviteView
-	(*TeamView)(nil),                   // 26: teampb.TeamView
-	(*TeamSnapshotS2C)(nil),            // 27: teampb.TeamSnapshotS2C
-	(*TeamInviteS2C)(nil),              // 28: teampb.TeamInviteS2C
-	(*TeamEventS2C)(nil),               // 29: teampb.TeamEventS2C
-	(*TeamRecord)(nil),                 // 30: teampb.TeamRecord
-	(*TeamMemberRecord)(nil),           // 31: teampb.TeamMemberRecord
-	(*TeamApplicationRecord)(nil),      // 32: teampb.TeamApplicationRecord
-	(*TeamInviteRecord)(nil),           // 33: teampb.TeamInviteRecord
-	(match.MatchMode)(0),               // 34: match.MatchMode
-	(*base.TipInfoMessage)(nil),        // 35: TipInfoMessage
-	(*base.Empty)(nil),                 // 36: Empty
+	(TeamFollowFormationStyle)(0),         // 0: teampb.TeamFollowFormationStyle
+	(TeamVoicePlatform)(0),                // 1: teampb.TeamVoicePlatform
+	(TeamMatchState)(0),                   // 2: teampb.TeamMatchState
+	(TeamChangeReason)(0),                 // 3: teampb.TeamChangeReason
+	(TeamEventType)(0),                    // 4: teampb.TeamEventType
+	(*CreateTeamRequest)(nil),             // 5: teampb.CreateTeamRequest
+	(*GetMyTeamRequest)(nil),              // 6: teampb.GetMyTeamRequest
+	(*ApplyJoinTeamRequest)(nil),          // 7: teampb.ApplyJoinTeamRequest
+	(*HandleApplicationRequest)(nil),      // 8: teampb.HandleApplicationRequest
+	(*InviteToTeamRequest)(nil),           // 9: teampb.InviteToTeamRequest
+	(*RespondInviteRequest)(nil),          // 10: teampb.RespondInviteRequest
+	(*ListMyInvitesRequest)(nil),          // 11: teampb.ListMyInvitesRequest
+	(*LeaveTeamRequest)(nil),              // 12: teampb.LeaveTeamRequest
+	(*KickMemberRequest)(nil),             // 13: teampb.KickMemberRequest
+	(*TransferLeaderRequest)(nil),         // 14: teampb.TransferLeaderRequest
+	(*DisbandTeamRequest)(nil),            // 15: teampb.DisbandTeamRequest
+	(*StartTeamMatchRequest)(nil),         // 16: teampb.StartTeamMatchRequest
+	(*ConfirmRankedPresetRequest)(nil),    // 17: teampb.ConfirmRankedPresetRequest
+	(*SetTeamFormationRequest)(nil),       // 18: teampb.SetTeamFormationRequest
+	(*RecallTeamMembersRequest)(nil),      // 19: teampb.RecallTeamMembersRequest
+	(*RequestTeamVoiceTokenRequest)(nil),  // 20: teampb.RequestTeamVoiceTokenRequest
+	(*TeamVoiceLiveKitCredentials)(nil),   // 21: teampb.TeamVoiceLiveKitCredentials
+	(*TeamVoiceWechatCredentials)(nil),    // 22: teampb.TeamVoiceWechatCredentials
+	(*TeamVoiceDouyinCredentials)(nil),    // 23: teampb.TeamVoiceDouyinCredentials
+	(*RequestTeamVoiceTokenResponse)(nil), // 24: teampb.RequestTeamVoiceTokenResponse
+	(*TeamResponse)(nil),                  // 25: teampb.TeamResponse
+	(*TeamMatchIntent)(nil),               // 26: teampb.TeamMatchIntent
+	(*ListMyInvitesResponse)(nil),         // 27: teampb.ListMyInvitesResponse
+	(*TeamMemberView)(nil),                // 28: teampb.TeamMemberView
+	(*TeamApplicationView)(nil),           // 29: teampb.TeamApplicationView
+	(*TeamOutgoingInviteView)(nil),        // 30: teampb.TeamOutgoingInviteView
+	(*TeamIncomingInviteView)(nil),        // 31: teampb.TeamIncomingInviteView
+	(*TeamView)(nil),                      // 32: teampb.TeamView
+	(*TeamSnapshotS2C)(nil),               // 33: teampb.TeamSnapshotS2C
+	(*TeamInviteS2C)(nil),                 // 34: teampb.TeamInviteS2C
+	(*TeamEventS2C)(nil),                  // 35: teampb.TeamEventS2C
+	(*TeamRecord)(nil),                    // 36: teampb.TeamRecord
+	(*TeamMemberRecord)(nil),              // 37: teampb.TeamMemberRecord
+	(*TeamApplicationRecord)(nil),         // 38: teampb.TeamApplicationRecord
+	(*TeamInviteRecord)(nil),              // 39: teampb.TeamInviteRecord
+	(match.MatchMode)(0),                  // 40: match.MatchMode
+	(*base.TipInfoMessage)(nil),           // 41: TipInfoMessage
+	(*base.Empty)(nil),                    // 42: Empty
 }
 var file_proto_team_team_proto_depIdxs = []int32{
-	34, // 0: teampb.StartTeamMatchRequest.match_mode:type_name -> match.MatchMode
+	40, // 0: teampb.StartTeamMatchRequest.match_mode:type_name -> match.MatchMode
 	0,  // 1: teampb.SetTeamFormationRequest.formation:type_name -> teampb.TeamFollowFormationStyle
-	35, // 2: teampb.TeamResponse.error_message:type_name -> TipInfoMessage
-	26, // 3: teampb.TeamResponse.team:type_name -> teampb.TeamView
-	20, // 4: teampb.TeamResponse.match_intent:type_name -> teampb.TeamMatchIntent
-	35, // 5: teampb.ListMyInvitesResponse.error_message:type_name -> TipInfoMessage
-	25, // 6: teampb.ListMyInvitesResponse.invites:type_name -> teampb.TeamIncomingInviteView
-	22, // 7: teampb.TeamApplicationView.player:type_name -> teampb.TeamMemberView
-	22, // 8: teampb.TeamOutgoingInviteView.invitee:type_name -> teampb.TeamMemberView
-	22, // 9: teampb.TeamIncomingInviteView.inviter:type_name -> teampb.TeamMemberView
-	1,  // 10: teampb.TeamView.match_state:type_name -> teampb.TeamMatchState
-	22, // 11: teampb.TeamView.members:type_name -> teampb.TeamMemberView
-	23, // 12: teampb.TeamView.applications:type_name -> teampb.TeamApplicationView
-	24, // 13: teampb.TeamView.pending_invites:type_name -> teampb.TeamOutgoingInviteView
-	34, // 14: teampb.TeamView.match_mode:type_name -> match.MatchMode
-	0,  // 15: teampb.TeamView.follow_formation:type_name -> teampb.TeamFollowFormationStyle
-	26, // 16: teampb.TeamSnapshotS2C.team:type_name -> teampb.TeamView
-	2,  // 17: teampb.TeamSnapshotS2C.reason:type_name -> teampb.TeamChangeReason
-	35, // 18: teampb.TeamSnapshotS2C.tip:type_name -> TipInfoMessage
-	25, // 19: teampb.TeamInviteS2C.invite:type_name -> teampb.TeamIncomingInviteView
-	3,  // 20: teampb.TeamEventS2C.type:type_name -> teampb.TeamEventType
-	31, // 21: teampb.TeamRecord.members:type_name -> teampb.TeamMemberRecord
-	32, // 22: teampb.TeamRecord.applications:type_name -> teampb.TeamApplicationRecord
-	33, // 23: teampb.TeamRecord.invites:type_name -> teampb.TeamInviteRecord
-	0,  // 24: teampb.TeamRecord.follow_formation:type_name -> teampb.TeamFollowFormationStyle
-	4,  // 25: teampb.ClientPlayerTeam.CreateTeam:input_type -> teampb.CreateTeamRequest
-	5,  // 26: teampb.ClientPlayerTeam.GetMyTeam:input_type -> teampb.GetMyTeamRequest
-	6,  // 27: teampb.ClientPlayerTeam.ApplyJoinTeam:input_type -> teampb.ApplyJoinTeamRequest
-	7,  // 28: teampb.ClientPlayerTeam.HandleApplication:input_type -> teampb.HandleApplicationRequest
-	8,  // 29: teampb.ClientPlayerTeam.InviteToTeam:input_type -> teampb.InviteToTeamRequest
-	9,  // 30: teampb.ClientPlayerTeam.RespondInvite:input_type -> teampb.RespondInviteRequest
-	10, // 31: teampb.ClientPlayerTeam.ListMyInvites:input_type -> teampb.ListMyInvitesRequest
-	11, // 32: teampb.ClientPlayerTeam.LeaveTeam:input_type -> teampb.LeaveTeamRequest
-	12, // 33: teampb.ClientPlayerTeam.KickMember:input_type -> teampb.KickMemberRequest
-	13, // 34: teampb.ClientPlayerTeam.TransferLeader:input_type -> teampb.TransferLeaderRequest
-	14, // 35: teampb.ClientPlayerTeam.DisbandTeam:input_type -> teampb.DisbandTeamRequest
-	15, // 36: teampb.ClientPlayerTeam.StartTeamMatch:input_type -> teampb.StartTeamMatchRequest
-	27, // 37: teampb.ClientPlayerTeam.NotifyTeamSnapshot:input_type -> teampb.TeamSnapshotS2C
-	28, // 38: teampb.ClientPlayerTeam.NotifyTeamInvite:input_type -> teampb.TeamInviteS2C
-	29, // 39: teampb.ClientPlayerTeam.NotifyTeamEvent:input_type -> teampb.TeamEventS2C
-	16, // 40: teampb.ClientPlayerTeam.ConfirmRankedPreset:input_type -> teampb.ConfirmRankedPresetRequest
-	17, // 41: teampb.ClientPlayerTeam.SetTeamFormation:input_type -> teampb.SetTeamFormationRequest
-	18, // 42: teampb.ClientPlayerTeam.RecallTeamMembers:input_type -> teampb.RecallTeamMembersRequest
-	19, // 43: teampb.ClientPlayerTeam.CreateTeam:output_type -> teampb.TeamResponse
-	19, // 44: teampb.ClientPlayerTeam.GetMyTeam:output_type -> teampb.TeamResponse
-	19, // 45: teampb.ClientPlayerTeam.ApplyJoinTeam:output_type -> teampb.TeamResponse
-	19, // 46: teampb.ClientPlayerTeam.HandleApplication:output_type -> teampb.TeamResponse
-	19, // 47: teampb.ClientPlayerTeam.InviteToTeam:output_type -> teampb.TeamResponse
-	19, // 48: teampb.ClientPlayerTeam.RespondInvite:output_type -> teampb.TeamResponse
-	21, // 49: teampb.ClientPlayerTeam.ListMyInvites:output_type -> teampb.ListMyInvitesResponse
-	19, // 50: teampb.ClientPlayerTeam.LeaveTeam:output_type -> teampb.TeamResponse
-	19, // 51: teampb.ClientPlayerTeam.KickMember:output_type -> teampb.TeamResponse
-	19, // 52: teampb.ClientPlayerTeam.TransferLeader:output_type -> teampb.TeamResponse
-	19, // 53: teampb.ClientPlayerTeam.DisbandTeam:output_type -> teampb.TeamResponse
-	19, // 54: teampb.ClientPlayerTeam.StartTeamMatch:output_type -> teampb.TeamResponse
-	36, // 55: teampb.ClientPlayerTeam.NotifyTeamSnapshot:output_type -> Empty
-	36, // 56: teampb.ClientPlayerTeam.NotifyTeamInvite:output_type -> Empty
-	36, // 57: teampb.ClientPlayerTeam.NotifyTeamEvent:output_type -> Empty
-	19, // 58: teampb.ClientPlayerTeam.ConfirmRankedPreset:output_type -> teampb.TeamResponse
-	19, // 59: teampb.ClientPlayerTeam.SetTeamFormation:output_type -> teampb.TeamResponse
-	19, // 60: teampb.ClientPlayerTeam.RecallTeamMembers:output_type -> teampb.TeamResponse
-	43, // [43:61] is the sub-list for method output_type
-	25, // [25:43] is the sub-list for method input_type
-	25, // [25:25] is the sub-list for extension type_name
-	25, // [25:25] is the sub-list for extension extendee
-	0,  // [0:25] is the sub-list for field type_name
+	1,  // 2: teampb.RequestTeamVoiceTokenRequest.platform:type_name -> teampb.TeamVoicePlatform
+	41, // 3: teampb.RequestTeamVoiceTokenResponse.error_message:type_name -> TipInfoMessage
+	1,  // 4: teampb.RequestTeamVoiceTokenResponse.platform:type_name -> teampb.TeamVoicePlatform
+	21, // 5: teampb.RequestTeamVoiceTokenResponse.livekit:type_name -> teampb.TeamVoiceLiveKitCredentials
+	22, // 6: teampb.RequestTeamVoiceTokenResponse.wechat:type_name -> teampb.TeamVoiceWechatCredentials
+	23, // 7: teampb.RequestTeamVoiceTokenResponse.douyin:type_name -> teampb.TeamVoiceDouyinCredentials
+	41, // 8: teampb.TeamResponse.error_message:type_name -> TipInfoMessage
+	32, // 9: teampb.TeamResponse.team:type_name -> teampb.TeamView
+	26, // 10: teampb.TeamResponse.match_intent:type_name -> teampb.TeamMatchIntent
+	41, // 11: teampb.ListMyInvitesResponse.error_message:type_name -> TipInfoMessage
+	31, // 12: teampb.ListMyInvitesResponse.invites:type_name -> teampb.TeamIncomingInviteView
+	28, // 13: teampb.TeamApplicationView.player:type_name -> teampb.TeamMemberView
+	28, // 14: teampb.TeamOutgoingInviteView.invitee:type_name -> teampb.TeamMemberView
+	28, // 15: teampb.TeamIncomingInviteView.inviter:type_name -> teampb.TeamMemberView
+	2,  // 16: teampb.TeamView.match_state:type_name -> teampb.TeamMatchState
+	28, // 17: teampb.TeamView.members:type_name -> teampb.TeamMemberView
+	29, // 18: teampb.TeamView.applications:type_name -> teampb.TeamApplicationView
+	30, // 19: teampb.TeamView.pending_invites:type_name -> teampb.TeamOutgoingInviteView
+	40, // 20: teampb.TeamView.match_mode:type_name -> match.MatchMode
+	0,  // 21: teampb.TeamView.follow_formation:type_name -> teampb.TeamFollowFormationStyle
+	32, // 22: teampb.TeamSnapshotS2C.team:type_name -> teampb.TeamView
+	3,  // 23: teampb.TeamSnapshotS2C.reason:type_name -> teampb.TeamChangeReason
+	41, // 24: teampb.TeamSnapshotS2C.tip:type_name -> TipInfoMessage
+	31, // 25: teampb.TeamInviteS2C.invite:type_name -> teampb.TeamIncomingInviteView
+	4,  // 26: teampb.TeamEventS2C.type:type_name -> teampb.TeamEventType
+	37, // 27: teampb.TeamRecord.members:type_name -> teampb.TeamMemberRecord
+	38, // 28: teampb.TeamRecord.applications:type_name -> teampb.TeamApplicationRecord
+	39, // 29: teampb.TeamRecord.invites:type_name -> teampb.TeamInviteRecord
+	0,  // 30: teampb.TeamRecord.follow_formation:type_name -> teampb.TeamFollowFormationStyle
+	5,  // 31: teampb.ClientPlayerTeam.CreateTeam:input_type -> teampb.CreateTeamRequest
+	6,  // 32: teampb.ClientPlayerTeam.GetMyTeam:input_type -> teampb.GetMyTeamRequest
+	7,  // 33: teampb.ClientPlayerTeam.ApplyJoinTeam:input_type -> teampb.ApplyJoinTeamRequest
+	8,  // 34: teampb.ClientPlayerTeam.HandleApplication:input_type -> teampb.HandleApplicationRequest
+	9,  // 35: teampb.ClientPlayerTeam.InviteToTeam:input_type -> teampb.InviteToTeamRequest
+	10, // 36: teampb.ClientPlayerTeam.RespondInvite:input_type -> teampb.RespondInviteRequest
+	11, // 37: teampb.ClientPlayerTeam.ListMyInvites:input_type -> teampb.ListMyInvitesRequest
+	12, // 38: teampb.ClientPlayerTeam.LeaveTeam:input_type -> teampb.LeaveTeamRequest
+	13, // 39: teampb.ClientPlayerTeam.KickMember:input_type -> teampb.KickMemberRequest
+	14, // 40: teampb.ClientPlayerTeam.TransferLeader:input_type -> teampb.TransferLeaderRequest
+	15, // 41: teampb.ClientPlayerTeam.DisbandTeam:input_type -> teampb.DisbandTeamRequest
+	16, // 42: teampb.ClientPlayerTeam.StartTeamMatch:input_type -> teampb.StartTeamMatchRequest
+	33, // 43: teampb.ClientPlayerTeam.NotifyTeamSnapshot:input_type -> teampb.TeamSnapshotS2C
+	34, // 44: teampb.ClientPlayerTeam.NotifyTeamInvite:input_type -> teampb.TeamInviteS2C
+	35, // 45: teampb.ClientPlayerTeam.NotifyTeamEvent:input_type -> teampb.TeamEventS2C
+	17, // 46: teampb.ClientPlayerTeam.ConfirmRankedPreset:input_type -> teampb.ConfirmRankedPresetRequest
+	18, // 47: teampb.ClientPlayerTeam.SetTeamFormation:input_type -> teampb.SetTeamFormationRequest
+	19, // 48: teampb.ClientPlayerTeam.RecallTeamMembers:input_type -> teampb.RecallTeamMembersRequest
+	20, // 49: teampb.ClientPlayerTeam.RequestTeamVoiceToken:input_type -> teampb.RequestTeamVoiceTokenRequest
+	25, // 50: teampb.ClientPlayerTeam.CreateTeam:output_type -> teampb.TeamResponse
+	25, // 51: teampb.ClientPlayerTeam.GetMyTeam:output_type -> teampb.TeamResponse
+	25, // 52: teampb.ClientPlayerTeam.ApplyJoinTeam:output_type -> teampb.TeamResponse
+	25, // 53: teampb.ClientPlayerTeam.HandleApplication:output_type -> teampb.TeamResponse
+	25, // 54: teampb.ClientPlayerTeam.InviteToTeam:output_type -> teampb.TeamResponse
+	25, // 55: teampb.ClientPlayerTeam.RespondInvite:output_type -> teampb.TeamResponse
+	27, // 56: teampb.ClientPlayerTeam.ListMyInvites:output_type -> teampb.ListMyInvitesResponse
+	25, // 57: teampb.ClientPlayerTeam.LeaveTeam:output_type -> teampb.TeamResponse
+	25, // 58: teampb.ClientPlayerTeam.KickMember:output_type -> teampb.TeamResponse
+	25, // 59: teampb.ClientPlayerTeam.TransferLeader:output_type -> teampb.TeamResponse
+	25, // 60: teampb.ClientPlayerTeam.DisbandTeam:output_type -> teampb.TeamResponse
+	25, // 61: teampb.ClientPlayerTeam.StartTeamMatch:output_type -> teampb.TeamResponse
+	42, // 62: teampb.ClientPlayerTeam.NotifyTeamSnapshot:output_type -> Empty
+	42, // 63: teampb.ClientPlayerTeam.NotifyTeamInvite:output_type -> Empty
+	42, // 64: teampb.ClientPlayerTeam.NotifyTeamEvent:output_type -> Empty
+	25, // 65: teampb.ClientPlayerTeam.ConfirmRankedPreset:output_type -> teampb.TeamResponse
+	25, // 66: teampb.ClientPlayerTeam.SetTeamFormation:output_type -> teampb.TeamResponse
+	25, // 67: teampb.ClientPlayerTeam.RecallTeamMembers:output_type -> teampb.TeamResponse
+	24, // 68: teampb.ClientPlayerTeam.RequestTeamVoiceToken:output_type -> teampb.RequestTeamVoiceTokenResponse
+	50, // [50:69] is the sub-list for method output_type
+	31, // [31:50] is the sub-list for method input_type
+	31, // [31:31] is the sub-list for extension type_name
+	31, // [31:31] is the sub-list for extension extendee
+	0,  // [0:31] is the sub-list for field type_name
 }
 
 func init() { file_proto_team_team_proto_init() }
@@ -2890,13 +3408,18 @@ func file_proto_team_team_proto_init() {
 	if File_proto_team_team_proto != nil {
 		return
 	}
+	file_proto_team_team_proto_msgTypes[19].OneofWrappers = []any{
+		(*RequestTeamVoiceTokenResponse_Livekit)(nil),
+		(*RequestTeamVoiceTokenResponse_Wechat)(nil),
+		(*RequestTeamVoiceTokenResponse_Douyin)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_team_team_proto_rawDesc), len(file_proto_team_team_proto_rawDesc)),
-			NumEnums:      4,
-			NumMessages:   30,
+			NumEnums:      5,
+			NumMessages:   35,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

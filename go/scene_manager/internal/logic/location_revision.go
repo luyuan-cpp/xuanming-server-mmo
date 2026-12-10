@@ -20,10 +20,10 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-var errLocationProjectionCorrupt = errors.New("场景位置投影损坏")
+var errLocationProjectionCorrupt = errors.New("scene location projection is corrupt")
 
 // 原PB毒数据沿既有清理契约处理；新sidecar损坏不能被当成清理成功，调用方必须保留原任务。
-var errLocationRevisionProjectionCorrupt = errors.New("场景位置原修订标签损坏")
+var errLocationRevisionProjectionCorrupt = errors.New("scene location original revision tag is corrupt")
 
 func locationRevisionKey(player uint64) string {
 	return redisslot.LocationRevisionKey(player)
@@ -56,11 +56,11 @@ func taggedLocationRevision(tag, raw string) (uint64, error) {
 		return 0, nil
 	}
 	if len(tag) != 85 || tag[20] != ':' {
-		return 0, fmt.Errorf("位置原修订标签损坏")
+		return 0, fmt.Errorf("location original revision tag is corrupt")
 	}
 	revision, err := strconv.ParseUint(tag[:20], 10, 64)
 	if err != nil || revision == 0 || tag != locationRevisionTag(revision, raw) {
-		return 0, fmt.Errorf("位置原修订与原文不匹配")
+		return 0, fmt.Errorf("location original revision does not match the raw location")
 	}
 	return revision, nil
 }
@@ -76,17 +76,17 @@ return 1
 
 func lookupCurrentRole(ctx context.Context, sc *svc.ServiceContext, player uint64) (*dspb.AccountRoleOwnership, error) {
 	if sc.RoleDirectory == nil {
-		return nil, status.Error(codes.Unavailable, "角色目录只读依赖未就绪")
+		return nil, status.Error(codes.Unavailable, "the read-only role directory dependency is not ready")
 	}
 	// enter_scene_stage_seconds{stage="role_lookup"} 只量这一次 RPC(不论结局);口径(zone_id 恒为 0、含 LeaveScene)见 EnterSceneStageRoleLookup。
 	lookupStart := time.Now()
 	role, err := sc.RoleDirectory.Lookup(ctx, player)
 	metrics.ObserveEnterSceneStage(0, metrics.EnterSceneStageRoleLookup, time.Since(lookupStart))
 	if err != nil {
-		return nil, status.Error(codes.Unavailable, "角色目录强读失败")
+		return nil, status.Error(codes.Unavailable, "role directory strong read failed")
 	}
 	if role == nil || role.Role == nil || role.Role.PlayerId != player || role.Account == "" || role.OwnerRevision == 0 || role.TradeListingId != 0 {
-		return nil, status.Error(codes.FailedPrecondition, "角色当前归属不可用于场景调度")
+		return nil, status.Error(codes.FailedPrecondition, "the role's current ownership cannot be used for scene placement")
 	}
 	return role, nil
 }
@@ -97,7 +97,7 @@ func observeCurrentRevision(sc *svc.ServiceContext, player, revision uint64) err
 		return err
 	}
 	if fmt.Sprint(result) != "1" {
-		return status.Error(codes.FailedPrecondition, "场景投影已观察更新的归属修订或floor损坏")
+		return status.Error(codes.FailedPrecondition, "the scene projection has already observed a newer owner revision, or its floor is corrupt")
 	}
 	return nil
 }
@@ -111,7 +111,7 @@ func getPlayerLocationSnapshot(sc *svc.ServiceContext, player uint64) (*smpb.Pla
 	}
 	items, ok := out.([]interface{})
 	if !ok || len(items) != 2 {
-		return nil, "", "", fmt.Errorf("位置快照结果非法")
+		return nil, "", "", fmt.Errorf("location snapshot result is invalid")
 	}
 	raw, tag := fmt.Sprint(items[0]), fmt.Sprint(items[1])
 	if raw == "" {

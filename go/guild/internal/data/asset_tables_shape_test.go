@@ -54,6 +54,12 @@ func TestAssetTablesShape(t *testing.T) {
 			"PRIMARY":                     {[]string{"player_id", "op_id"}, true},
 			"idx_guild_war_credit_owed_0": {[]string{"created_ms"}, false},
 		},
+		// 帮徽买断待退款行(fair-monetization-v2-asset-seams.md §1.4):主键 (player_id, purchase_op_id) 是"一笔买断至多退一次"的
+		// 幂等键,也是挂起判定按玩家查的前缀;循环按 created_ms 翻页。后加的表,第一次建就必须对。
+		"guild_emblem_refund_owed": {
+			"PRIMARY":                        {[]string{"player_id", "purchase_op_id"}, true},
+			"idx_guild_emblem_refund_owed_0": {[]string{"created_ms"}, false},
+		},
 		// 追杀令(r2-gw#7):_4 给预扣指令终结按 escrow_op_id 定位,_3 给到期收尾与终态清理按到期时刻取候选。
 		"guild_war_bounty": {
 			"PRIMARY":                {[]string{"bounty_id"}, true},

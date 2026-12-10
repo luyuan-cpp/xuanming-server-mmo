@@ -212,7 +212,7 @@ func TestTargetGrpcHandlerRefusesLegacySectionsBeforeWriting(t *testing.T) {
 		}
 	}
 	err = generateGrpcHandlerFromDescriptor("proto/battle/battle_node.proto", data)
-	if err == nil || !strings.Contains(err.Error(), "CreateBattle:无名投递前段") || !strings.Contains(err.Error(), "§15.8.4") {
+	if err == nil || !strings.Contains(err.Error(), "CreateBattle:unnamed pre-dispatch section") || !strings.Contains(err.Error(), "§15.8.4") {
 		t.Fatalf("旧段非空时定向生成必须拒绝并列出旧段: %v", err)
 	}
 	for path, want := range map[string]string{headerPath: header, cppPath: cpp} {

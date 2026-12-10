@@ -188,6 +188,28 @@ RatingToleranceMaxWaitSeconds: 90
 Team:
   AllowCrossZone: false
   FillQueueDisabled: false
+  # 组队实时语音分端签发（docs/design/team-voice-channel.md）：首审与默认构建严格关闭（Enabled: false）。
+  # 开启时按目标端配置对应密钥环境变量，密钥绝不写进本文件：
+  #   Voice:
+  #     Enabled: true
+  #     TokenTTLSeconds: 600
+  #     RoomPrefix: tv
+  #     RoomSaltEnv: TEAM_VOICE_ROOM_SALT
+  #     LiveKit:
+  #       ServerURL: ws://127.0.0.1:7880        # 生产必须 wss://，本地可配合 deploy/docker-compose.livekit.yml
+  #       HttpURL: http://127.0.0.1:7880
+  #       ApiKey: devkey
+  #       ApiSecretEnv: TEAM_VOICE_LIVEKIT_API_SECRET
+  #     Wechat:
+  #       AppID: ""
+  #       AppSecretEnv: TEAM_VOICE_WECHAT_APP_SECRET
+  #     Douyin:
+  #       AppID: ""                             # 火山引擎 RTC 24 字符 AppID
+  #       AppKeyEnv: TEAM_VOICE_DOUYIN_RTC_APP_KEY
+  Voice:
+    Enabled: false
+    TokenTTLSeconds: 600
+    RoomPrefix: tv
 
 # ---- 观战分级扩容(docs/design/battle-spectate-tiered-fanout.md §15.6 / §15.7)----
 # RelayEnabled:L1 中继 / L2 广播的部署级开关(Q6)。只在全部 battle 与 gate 共用一个 Kafka 集群时打开:帧经 gate-spectate_g<N> /

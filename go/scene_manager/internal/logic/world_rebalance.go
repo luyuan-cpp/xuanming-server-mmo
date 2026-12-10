@@ -97,17 +97,17 @@ func RebalanceWorldChannelsForZone(ctx context.Context, svcCtx *svc.ServiceConte
 				return
 			}
 			if !nodeGoneMoveConfirmed(ctx, svcCtx, zoneId, c, ownerGone) {
-				// 老节点在 etcd 里还在册(或读不到):不搬,一个字节不改,下一拍重新规划。
+				// 老节点在 etcd 里还在册(或读不到):不搬,一个字节不改,下一拍重新规划。有意不动,不记失败。
 				skipped++
-				metrics.ObserveRebalanceMigration(zoneId, string(c.Reason), "failed")
+				metrics.ObserveRebalanceMigration(zoneId, string(c.Reason), metrics.RebalanceMigrationWithheld)
 				continue
 			}
 			if migrateWorldChannel(ctx, svcCtx, zoneId, c.ConfId, c.SceneId, c.OldNode, c.NewNode, c.Reason) {
 				migrated++
-				metrics.ObserveRebalanceMigration(zoneId, string(c.Reason), "migrated")
+				metrics.ObserveRebalanceMigration(zoneId, string(c.Reason), metrics.RebalanceMigrationMigrated)
 			} else {
 				skipped++
-				metrics.ObserveRebalanceMigration(zoneId, string(c.Reason), "failed")
+				metrics.ObserveRebalanceMigration(zoneId, string(c.Reason), metrics.RebalanceMigrationFailed)
 			}
 		}
 	}

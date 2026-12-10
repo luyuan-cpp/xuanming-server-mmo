@@ -345,7 +345,7 @@ const sessionIsolation = "'READ-COMMITTED'"
 func WithLockWaitTimeout(dsn string) (string, error) {
 	cfg, err := mysqlDriver.ParseDSN(dsn)
 	if err != nil {
-		return "", errors.New("MySQL.DataSource 无法解析(原文含口令,不打印)")
+		return "", errors.New("MySQL.DataSource cannot be parsed (not printed because it contains the password)")
 	}
 	if cfg.Params == nil {
 		cfg.Params = map[string]string{}
@@ -2125,7 +2125,8 @@ func (r *GuildRepo) ReviewApplication(ctx context.Context, guildID, actorID, app
 // guild → guild_player_state(全体成员,player_id 升序)→ guild_member(全体成员,主键升序逐行点锁,随即逐行删)→
 // guild_application(本帮的 + 成员们在别帮的,合并后主键升序逐行点删)→ guild_asset_op(提前截止)→
 // guild_activity_progress(B6a,本帮全部进度行主键升序逐行点删)→ guild_trial_battle(B6b,本帮 STARTED 行主键升序逐行点删)
-// → guild(删行)。
+// → guild_war_leyline(本帮占着的灵脉,主键升序逐行点锁、复核主人后释放)→ guild_war_garrison(本帮守旗快照,主键升序逐行点删)
+// → guild(删行)。帮战两表原先在解散提交之后自动提交、错误被丢弃,见 war_repo.go 的 releaseGuildWarHoldingsTx。
 //   - 删成员行紧跟在锁成员行之后、排在删申请之前(与踢人 / 退帮同一顺序;原先是"删申请 → 提前截止 → 删成员"):
 //     删成员行要对 uk_guild_member 的项取 X,那是 guild_member 表上的新锁,放在申请表之后就违反表间全序(契约 P1)。
 //     具体的环:审批通过 / 建帮给玩家 p 插成员行时,若 p 刚离过帮(uk 上留着删除标记项),查重会对"它后面的第一条 uk 项"
@@ -2194,7 +2195,8 @@ func (r *GuildRepo) DisbandGuild(ctx context.Context, guildID, actorID, now uint
 }
 
 // disbandLockedGuild 是解散事务在锁住 guild 行、核完授权之后的全部写:锁全体成员并逐行删成员行 → 申请 →
-// 提前截止(未决捐献 + 在途徽记买断)→ 活动进度 → 在途历练对局 →(releaseLaunches 时)历练开局原件 → 删 guild 行。
+// 提前截止(未决捐献 + 在途徽记买断)→ 活动进度 → 在途历练对局 →(releaseLaunches 时)历练开局原件 → 帮战(释放灵脉、
+// 删守旗快照)→ 删 guild 行。
 // 锁序与每一步的理由见 DisbandGuild 函数头。
 // DisbandGuild 与删角收尾(帮主是帮里最后一个人,role_fence_purge.go)共用这一段。
 //
@@ -2247,6 +2249,10 @@ func disbandLockedGuild(ctx context.Context, tx *sql.Tx, guildID, now uint64, re
 		if err := releaseGuildTrialLaunches(ctx, tx, guildID, now); err != nil {
 			return nil, err
 		}
+	}
+	// 帮战(锁序位置 13 灵脉 → 14 守旗快照):释放本帮灵脉、删守旗快照,与删 guild 行同一事务(候选集完整性见函数注释)。
+	if err := releaseGuildWarHoldingsTx(ctx, tx, guildID, now); err != nil {
+		return nil, err
 	}
 	// 0 行 = 这一瞬间帮会已经被别的事务解散了(我们持有的行锁本该挡住,
 	// 但库层面真发生时要给出**业务**答复而不是内部错误):回 ErrGuildGone,

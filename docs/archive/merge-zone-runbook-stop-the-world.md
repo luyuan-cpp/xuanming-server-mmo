@@ -322,10 +322,10 @@ go run ./cmd/migrate -f <该 zone 的 db.yaml> -command up
 
 漏跑迁移的兜底(2026-09-28 起):启动期 DDL 关闭时,go/db 在 `InitDB` 里对本 zone 库做一次**只读**核对(`proto_sql.assertSchemaUpToDate`,复用 `internal/migrate` 的 LoadColumns / Drift,不下发任何 DDL)。
 - **直接拒启的两种情况**,照提示对**同一份配置**跑上面的 `-command up` 后重启即可:
-  - 缺 proto 声明的列,panic 信息形如 `库 zone_<id>_db 缺 N 个 proto 声明的列 ... : player_database.settlement_ledger`;
-  - 缺表且台账 `schema_migrations` 里没有干净的基线(预建的**空库**就是这种),信息形如 `库 zone_<id>_db 缺 N 张 proto 声明的表 ...`。
+  - 缺 proto 声明的列,panic 信息形如 `database zone_<id>_db is missing N proto-declared columns ... : player_database.settlement_ledger`;
+  - 缺表且台账 `schema_migrations` 里没有干净的基线(预建的**空库**就是这种),信息形如 `database zone_<id>_db is missing N proto-declared tables ...`。
 - **只打错误日志、不阻断的情况**:
-  - 基线已应用后才缺的表,up 建不出来,打 `SCHEMA-DRIFT: ... 缺表`,需人工建表;
+  - 基线已应用后才缺的表,up 建不出来,打 `SCHEMA-DRIFT: database zone_<id>_db missing table ...`,需人工建表;
   - 类型漂移 / 多余列 / 缺主键,同样打 `SCHEMA-DRIFT:`。本地已知的 `user_oauth.provider_id`、`user_phone.phone` 每次启动各打一行。
 - 按需打开别的落点库时复用同一道只读闸;库不对或缺列会被拒,错误提示里会给出要加的 `-storage-id`。
 

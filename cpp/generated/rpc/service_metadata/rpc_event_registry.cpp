@@ -443,6 +443,7 @@ namespace teampb{void SendClientPlayerTeamNotifyTeamEventErased(entt::registry& 
 namespace teampb{void SendClientPlayerTeamConfirmRankedPresetErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace teampb{void SendClientPlayerTeamSetTeamFormationErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace teampb{void SendClientPlayerTeamRecallTeamMembersErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
+namespace teampb{void SendClientPlayerTeamRequestTeamVoiceTokenErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace teampb{void SendTeamAuthorityReadMembershipErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace trade{void SendClientPlayerJubaozhaiBrowseListingsErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace trade{void SendClientPlayerJubaozhaiGetListingDetailErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
@@ -495,7 +496,7 @@ namespace trade{void SendTradeAdminRecordSellerViolationErased(entt::registry& ,
 // 容量以 rpc_event_registry.h 的 kMaxRpcMethodCount 为准;static_assert 把
 // "半途 regen 导致头文件容量落后于本轮 message id 数"的事故(2026-09-01,
 // InitMessageInfo 越界写导致节点启动断言)变成编译错误而不是运行期崩溃。
-static_assert(kMaxRpcMethodCount == 604,
+static_assert(kMaxRpcMethodCount == 605,
     "kMaxRpcMethodCount out of sync with this generation run - rerun the full proto generator");
 std::array<RpcMethodMeta, kMaxRpcMethodCount> gRpcMethodRegistry;
 
@@ -3185,6 +3186,11 @@ void InitMessageInfo()
         std::make_unique<::teampb::RecallTeamMembersRequest>(),
         std::make_unique<::teampb::TeamResponse>(),
         1, common::base::eNodeType::TeamNodeService, teampb::SendClientPlayerTeamRecallTeamMembersErased, "/teampb.ClientPlayerTeam/RecallTeamMembers"};
+    gRpcMethodRegistry[ClientPlayerTeamRequestTeamVoiceTokenMessageId] = RpcMethodMeta{
+        "ClientPlayerTeam", "RequestTeamVoiceToken",
+        std::make_unique<::teampb::RequestTeamVoiceTokenRequest>(),
+        std::make_unique<::teampb::RequestTeamVoiceTokenResponse>(),
+        1, common::base::eNodeType::TeamNodeService, teampb::SendClientPlayerTeamRequestTeamVoiceTokenErased, "/teampb.ClientPlayerTeam/RequestTeamVoiceToken"};
 
     // --- TeamAuthority ---
     gRpcMethodRegistry[TeamAuthorityReadMembershipMessageId] = RpcMethodMeta{
@@ -3723,6 +3729,7 @@ bool IsClientMessageId(uint32_t messageId)
 	case ClientPlayerTeamConfirmRankedPresetMessageId:
 	case ClientPlayerTeamSetTeamFormationMessageId:
 	case ClientPlayerTeamRecallTeamMembersMessageId:
+	case ClientPlayerTeamRequestTeamVoiceTokenMessageId:
 	case ClientPlayerJubaozhaiBrowseListingsMessageId:
 	case ClientPlayerJubaozhaiGetListingDetailMessageId:
 	case ClientPlayerJubaozhaiSetFavoriteMessageId:

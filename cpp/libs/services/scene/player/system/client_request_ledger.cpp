@@ -1,6 +1,7 @@
 #include "client_request_ledger.h"
 #include "player_equipment_material_reward.h"
 
+#include <algorithm>
 #include <unordered_set>
 #include <utility>
 
@@ -249,7 +250,8 @@ std::string Validate(const ClientRequestLedgerComp &ledger)
 			: material.stage2_pool_cap();
 		if (material.lifetime_earned() > PlayerEquipmentMaterialRewardSystem::kLifetimeLimit ||
 			material.lifetime_earned() % PlayerEquipmentMaterialRewardSystem::kMinClaimStepUnits != 0 ||
-			material.tradable_earned_total() > PlayerEquipmentMaterialRewardSystem::kTradableLifetimeLimit ||
+			material.tradable_earned_total() > std::max(PlayerEquipmentMaterialRewardSystem::kTradableLifetimeLimit,
+				PlayerEquipmentMaterialRewardSystem::kLegacyTradableLifetimeLimit) ||
 			material.tradable_earned_total() > material.lifetime_earned() / PlayerEquipmentMaterialRewardSystem::kBattleUnits ||
 			material.stage1_tradable_confirmed() > material.tradable_earned_total() ||
 			material.available_units() % PlayerEquipmentMaterialRewardSystem::kMinClaimStepUnits != 0 ||

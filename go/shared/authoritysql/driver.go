@@ -16,12 +16,12 @@ import (
 // 本文件是权威 SQL 守卫的驱动层，pool.go 的 Open / PinCurrentSession / PinPlacedSession 都经它建连。
 // 生产writerGate必须使用正规生成的catalog proto；本批不造同义持久化struct。
 var (
-	ErrOutcomeUnknown    = errors.New("权威SQL执行结果未定，禁止自动重放")
-	errGuardClosed       = errors.New("权威SQL连接已关闭或隔离")
-	errGuardBusy         = errors.New("权威SQL连接仍持有未关闭的Rows")
-	errGuardTxDone       = errors.New("权威SQL事务已结束")
-	errConnectorOnly     = errors.New("权威SQL仅允许通过具名connector建立物理连接")
-	errUnsupportedDriver = errors.New("权威SQL驱动不支持要求的能力")
+	ErrOutcomeUnknown    = errors.New("authority SQL execution outcome unknown, automatic replay forbidden")
+	errGuardClosed       = errors.New("authority SQL connection closed or quarantined")
+	errGuardBusy         = errors.New("authority SQL connection still holds unclosed Rows")
+	errGuardTxDone       = errors.New("authority SQL transaction already finished")
+	errConnectorOnly     = errors.New("authority SQL physical connections must be created through the named connector")
+	errUnsupportedDriver = errors.New("authority SQL driver lacks a required capability")
 )
 
 // unknownError故意没有Unwrap/As；底层ErrBadConn及其Join链均不可达。
@@ -33,7 +33,7 @@ type unknownError struct {
 }
 
 func (e *unknownError) Error() string {
-	return "权威SQL结果未定（" + e.phase + "），禁止重放"
+	return "authority SQL outcome unknown (" + e.phase + "), replay forbidden"
 }
 func (e *unknownError) Is(target error) bool {
 	// 取消/超时仅留诊断flags；不能让泛context重试分支把UNKNOWN降类。
@@ -41,7 +41,7 @@ func (e *unknownError) Is(target error) bool {
 }
 
 // phaseCommit:COMMIT 发出去之后没拿到结果,这笔事务可能已经提交。
-const phaseCommit = "事务提交"
+const phaseCommit = "transaction commit"
 
 // IsCommitOutcomeUnknown 报告错误是不是 COMMIT 结局未知。其他结局未知多半是事务中途语句被取消,事务回滚了,
 // 只想知道「有没有一笔可能已经写进去」的调用方(后台循环的排空 Hold)看这个。
@@ -147,7 +147,7 @@ func (*guardedConnector) Driver() driver.Driver       { return opaqueDriver{} }
 func (c *guardedConnector) Connect(ctx context.Context) (driver.Conn, error) {
 	raw, err := c.inner.Connect(ctx)
 	if err != nil {
-		return nil, errors.New("权威SQL物理连接建立失败")
+		return nil, errors.New("authority SQL physical connection failed")
 	}
 	if raw == nil {
 		return nil, errUnsupportedDriver
@@ -158,7 +158,7 @@ func (c *guardedConnector) Connect(ctx context.Context) (driver.Conn, error) {
 		if errors.Is(err, ErrBackendMismatch) {
 			return nil, err
 		}
-		return nil, errors.New("权威SQL物理会话或boot身份核验失败")
+		return nil, errors.New("authority SQL physical session or boot identity verification failed")
 	}
 	return &guardedConn{raw: raw, gate: c.gate, session: c.session, outcomes: c.outcomes, permission: c.permission, stale: c.stale}, nil
 }
@@ -272,7 +272,7 @@ func (c *guardedConn) beginLocked(ctx context.Context, opts driver.TxOptions, au
 	}
 	if rawTx == nil {
 		c.quarantined = true
-		return nil, unknown("BEGIN缺失事务", nil)
+		return nil, unknown("BEGIN returned no transaction", nil)
 	}
 	tx := &guardedTx{owner: c, raw: rawTx, ctx: ctx, automatic: automatic}
 	c.tx = tx
@@ -324,7 +324,7 @@ func (c *guardedConn) failLocked(tx *guardedTx, cause error) error {
 		result = ErrTxAbortedBeforeCommit
 	case outcome == outcomeUnknown:
 		c.quarantined = true
-		result = unknown("业务发送后", cause)
+		result = unknown("after business send", cause)
 		if tx != nil {
 			NoteWriterOutcomeUnknown(tx.ctx, result)
 		}
@@ -344,7 +344,7 @@ func (c *guardedConn) failLocked(tx *guardedTx, cause error) error {
 func (c *guardedConn) preBusinessErrorLocked(cause error) error {
 	if errors.Is(cause, driver.ErrBadConn) {
 		c.quarantined = true
-		return unknown("业务发送前连接失效", cause)
+		return unknown("connection lost before business send", cause)
 	}
 	return cause
 }
@@ -379,7 +379,7 @@ func (c *guardedConn) endLocked(tx *guardedTx, commit bool) error {
 			tx.failure = ErrTxAbortedBeforeCommit
 			return tx.failure
 		}
-		phase := "事务结束"
+		phase := "transaction end"
 		if committing {
 			phase = phaseCommit
 		}
@@ -454,7 +454,7 @@ func (c *guardedConn) Close() error {
 	c.closed = true
 	if err := c.raw.Close(); err != nil {
 		c.quarantined = true
-		result = unknown("关闭连接", err)
+		result = unknown("close connection", err)
 	}
 	return result
 }
@@ -581,10 +581,10 @@ func (c *guardedConn) execLocked(ctx context.Context, query string, call func() 
 	}
 	result, err := call()
 	if ctx.Err() != nil {
-		err = unknown("业务发送后取消", ctx.Err())
+		err = unknown("canceled after business send", ctx.Err())
 	}
 	if tx != nil && tx.ctx.Err() != nil {
-		err = unknown("事务期间取消", tx.ctx.Err())
+		err = unknown("canceled during transaction", tx.ctx.Err())
 	}
 	if err != nil {
 		return nil, c.failLocked(tx, err)
@@ -658,29 +658,29 @@ func (c *guardedConn) queryLocked(ctx context.Context, query string, call func()
 	}
 	raw, closeStmt, err := call()
 	if ctx.Err() != nil {
-		err = unknown("Query发送后取消", ctx.Err())
+		err = unknown("canceled after Query send", ctx.Err())
 	}
 	if tx != nil && tx.ctx.Err() != nil {
-		err = unknown("事务期间取消", tx.ctx.Err())
+		err = unknown("canceled during transaction", tx.ctx.Err())
 	}
 	if err != nil {
 		if raw != nil {
 			if closeErr := raw.Close(); closeErr != nil {
-				err = unknown("关闭失败Rows", closeErr)
+				err = unknown("close Rows of failed Query", closeErr)
 			}
 		}
 		if closeStmt != nil {
 			if closeErr := closeStmt(); closeErr != nil {
-				err = unknown("关闭失败Stmt", closeErr)
+				err = unknown("close Stmt of failed Query", closeErr)
 			}
 		}
 		return nil, c.failLocked(tx, err)
 	}
 	if raw == nil {
-		failure := unknown("Query缺失Rows", errUnsupportedDriver)
+		failure := unknown("Query returned no Rows", errUnsupportedDriver)
 		if closeStmt != nil {
 			if closeErr := closeStmt(); closeErr != nil {
-				failure = unknown("关闭缺失Rows的Stmt", closeErr)
+				failure = unknown("close Stmt of Query without Rows", closeErr)
 			}
 		}
 		return nil, c.failLocked(tx, failure)
@@ -787,7 +787,7 @@ func rawExec(ctx context.Context, conn driver.Conn, query string, args []driver.
 	}
 	result, err := rawStmtExec(ctx, stmt, args)
 	if closeErr := stmt.Close(); closeErr != nil {
-		err = unknown("关闭临时Stmt", closeErr)
+		err = unknown("close temporary Stmt", closeErr)
 	}
 	return result, err
 }
@@ -882,7 +882,7 @@ func (s *guardedStmt) Close() error {
 	}
 	s.closed = true
 	if err := s.raw.Close(); err != nil {
-		return s.owner.failLocked(s.owner.tx, unknown("关闭Stmt", err))
+		return s.owner.failLocked(s.owner.tx, unknown("close Stmt", err))
 	}
 	return nil
 }
@@ -957,14 +957,14 @@ type guardedResult struct{ inner driver.Result }
 func (r guardedResult) LastInsertId() (int64, error) {
 	value, err := r.inner.LastInsertId()
 	if errors.Is(err, driver.ErrBadConn) {
-		return 0, unknown("读取结果元数据", err)
+		return 0, unknown("read result metadata", err)
 	}
 	return value, err
 }
 func (r guardedResult) RowsAffected() (int64, error) {
 	value, err := r.inner.RowsAffected()
 	if errors.Is(err, driver.ErrBadConn) {
-		return 0, unknown("读取结果元数据", err)
+		return 0, unknown("read result metadata", err)
 	}
 	return value, err
 }
@@ -1056,19 +1056,19 @@ func (r *guardedRows) finishLocked(commit bool, cause error) error {
 	r.done = true
 	// 清理失败不能被此前确定1062遮住；任何额外失败都升级为opaque UNKNOWN。
 	if err := r.raw.Close(); err != nil {
-		cause = unknown("关闭Rows", err)
+		cause = unknown("close Rows", err)
 	}
 	if r.closeStmt != nil {
 		if err := r.closeStmt(); err != nil {
-			cause = unknown("关闭Rows临时Stmt", err)
+			cause = unknown("close temporary Stmt of Rows", err)
 		}
 	}
 	r.owner.rows = nil
 	if r.ctx.Err() != nil {
-		cause = unknown("Rows期间取消", r.ctx.Err())
+		cause = unknown("canceled during Rows", r.ctx.Err())
 	}
 	if r.tx != nil && r.tx.ctx.Err() != nil {
-		cause = unknown("事务期间取消", r.tx.ctx.Err())
+		cause = unknown("canceled during transaction", r.tx.ctx.Err())
 	}
 	if cause != nil {
 		r.terminal = r.owner.failLocked(r.tx, cause)

@@ -48,11 +48,11 @@ const (
 	warStartThird     uint64 = 8103
 )
 
-// 灵脉号与所在地图取自 war.AllLeylines:1 八仙岛(图 2)、2 碧渊水宫(图 5)。
+// 灵脉号与所在地图取自 war.AllLeylines:1 八仙岛(图 2)、2 青岚镇(图 4)。
 const (
 	warStartLeylineBaxian    uint32 = 1
 	warStartLeylineBiyuan    uint32 = 2
-	warStartBiyuanSceneConf  uint32 = 5
+	warStartBiyuanSceneConf  uint32 = 4
 	warStartForgedBountyID   uint64 = 990001
 	warStartHookedBountyID   uint64 = 990002
 	warStartClientRequestID  uint64 = 31001

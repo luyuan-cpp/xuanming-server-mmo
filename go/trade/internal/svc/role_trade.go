@@ -64,14 +64,14 @@ type nativeRoleSealer struct {
 
 func (a *nativeRoleSealer) Seal(ctx context.Context, seal *base.RoleTradeSeal) error {
 	if a == nil || a.Watcher == nil || a.Conns == nil || !accountdirectory.ValidTradeSeal(seal) {
-		return errors.New("角色原生封存依赖不可用")
+		return errors.New("native role seal dependencies are unavailable")
 	}
 	entry, err := a.Watcher.EntryOf(seal.ZoneId, seal.SceneNodeId)
 	if err != nil {
 		return err
 	}
 	if entry.NodeUuid != seal.SceneInstanceId {
-		return errors.New("原角色holder进程未注册，不能替换成新实例")
+		return errors.New("original role holder process is not registered, it cannot be replaced by a new instance")
 	}
 	conn, err := a.Conns.Dial(entry.Endpoint)
 	if err != nil {
@@ -90,18 +90,18 @@ func (sc *ServiceContext) initRmb() error {
 		return nil
 	}
 	if sc.Assets == nil {
-		return errors.New("交易必须显式装配资产通道")
+		return errors.New("trade requires the asset channel to be wired explicitly")
 	}
 	// 与配置校验同一份白名单;配置校验只在人民币寄售开启时查,这里不论开关都查。
 	for _, c := range sc.Config.Rmb.CurrencyTypes {
 		if !config.IsTradableCurrency(c) {
-			return errors.New("人民币寄售货币只允许金币或显式开启钻石，绑定币禁售")
+			return errors.New("RMB consignment currencies allow only gold or explicitly enabled diamond, bound currencies cannot be traded")
 		}
 	}
 	secret := os.Getenv(accountdirectory.TradeSecretEnv)
 	probe := &dspb.LookupAccountRoleRequest{PlayerId: 1}
 	if err := serviceauth.Sign(accountdirectory.MethodPrefix+"LookupAccountRole", probe, "trade", secret, uint64(time.Now().UnixMilli())); err != nil {
-		return errors.New("角色交易独立签名密钥未就绪")
+		return errors.New("dedicated role trade signing secret is not ready")
 	}
 	directory := accountdirectory.NewTradeClient(sc.DataServiceClient, secret)
 	sc.RmbIdentity = &RmbIdentity{Directory: directory}
@@ -125,7 +125,7 @@ func (sc *ServiceContext) initRmb() error {
 		return nil
 	}
 	if sc.Mall == nil {
-		return errors.New("人民币寄售必须装配商城")
+		return errors.New("RMB consignment requires the mall to be wired")
 	}
 	sc.Rmb = &commerce.RmbConsignments{Engine: sc.Commerce, Mall: sc.Mall, Directory: directory, Sealer: &nativeRoleSealer{Watcher: sc.Assets.Watcher, Conns: sc.Assets.Conns, Secret: secret}, Credits: sc.Credits, CurrencyTypes: sc.Config.Rmb.CurrencyTypes}
 	sc.Commerce.Rmb = sc.Rmb

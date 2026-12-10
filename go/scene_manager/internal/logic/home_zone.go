@@ -116,7 +116,7 @@ func (l *EnterSceneLogic) resolveHomeZone(in *scene_manager.EnterSceneRequest, u
 			})
 			metrics.ObserveEnterSceneRejected(in.GateZoneId, "home_zone_unavailable")
 			return 0, errResp(constants.ErrHomeZoneUnavailable,
-				"scene_manager 未配置 DataServiceRpc,无法确定玩家归属 zone;已拒绝且未修改玩家状态")
+				"scene_manager has no DataServiceRpc configured, cannot determine the player's home zone; rejected, player state untouched")
 		}
 		homeZoneUnconfiguredWarnOnce.Do(func() {
 			l.Logger.Errorf("[home-zone] WARN: DataServiceRpc not configured; using gate zone as home zone under AllowGateZoneAsHomeZone=true "+

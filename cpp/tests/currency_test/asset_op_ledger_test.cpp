@@ -3,17 +3,19 @@
 //
 // 这里只测纯函数:不建实体、不碰 ECS、不读表、不用墙钟,随机用例固定种子(AGENTS §11.4)。
 //
+// 下文 W = kAssetOpWindowBits(窗口宽度,当前 256)。用例一律按常量写,不写死窗口数字。
+//
 // 与 §4.14.1 原表的偏差(第二轮评审的跳号上限 §4.29 优先级更高,前文冲突处以它为准):
-//   - 原 `LedgerEmptyClassify` 期望空流 seq 1025 → kAheadOfWindow;加了跳号上限之后,
-//     空流 max_seq = 0,1025 > 0 + 1024,正确结果是 kJumpTooFar。kAheadOfWindow 只有在
+//   - 原 `LedgerEmptyClassify` 期望空流 seq W+1 → kAheadOfWindow;加了跳号上限之后,
+//     空流 max_seq = 0,W+1 > 0 + W,正确结果是 kJumpTooFar。kAheadOfWindow 只有在
 //     "max_seq 已经被推高、但 watermark 还没跟上"时才出现,由 `JumpCapSameEpoch` 覆盖。
-//   - 原 `LedgerSlideExactly1024`(记 1 后记 2048)、`LedgerSlideBeyondWindowClears`
-//     (记 1 后记 5000)、`LedgerRejectionsPrunedOnSlide`(记 2 后记 1030)写的 seq 都超了
+//   - 原 `LedgerSlideExactlyOneWindow`(记 1 后记 2W)、`LedgerSlideBeyondWindowClears`
+//     (记 1 后记 5000)、`LedgerRejectionsPrunedOnSlide`(记 2 后记 W+6)写的 seq 都超了
 //     跳号上限,会被判 kJumpTooFar 而记不进去。改为先把 max_seq 推到允许的位置再跳,
 //     断言的 watermark / 位图结果与原表一致。
-//   - 顺带记录一条结论:因为 max_seq <= watermark + 1024 恒成立,跳号上限使得
-//     "shift > 1024" 在真实流里不可达,shift == 1024 是能达到的最大滑动。
-//     `LedgerSlideBeyondWindowClears` 手工抬高 max_seq 来覆盖 shift > 1024 这条防御分支。
+//   - 顺带记录一条结论:因为 max_seq <= watermark + W 恒成立,跳号上限使得
+//     "shift > W" 在真实流里不可达,shift == W 是能达到的最大滑动。
+//     `LedgerSlideBeyondWindowClears` 手工抬高 max_seq 来覆盖 shift > W 这条防御分支。
 
 #include <gtest/gtest.h>
 
@@ -82,7 +84,7 @@ TEST(AssetOpLedgerTest, LedgerEmptyClassify) {
     EXPECT_EQ(ClassifyAssetOpSeq(nullptr, 0, 1), AssetOpSeqState::kInvalid);
     EXPECT_EQ(ClassifyAssetOpSeq(nullptr, kEpoch, 1), AssetOpSeqState::kUnseen);
     EXPECT_EQ(ClassifyAssetOpSeq(nullptr, kEpoch, kAssetOpWindowBits), AssetOpSeqState::kUnseen);
-    // §4.29 跳号上限:空账本 max_seq = 0,1025 超过 0 + 1024(原 §4.14.1 写的 kAheadOfWindow 已作废)。
+    // §4.29 跳号上限:空账本 max_seq = 0,W+1 超过 0 + W(原 §4.14.1 写的 kAheadOfWindow 已作废)。
     EXPECT_EQ(ClassifyAssetOpSeq(nullptr, kEpoch, kAssetOpWindowBits + 1), AssetOpSeqState::kJumpTooFar);
 
     // 刚建出来、还没记过账的流(stream_epoch = 0)与"流不存在"等价。
@@ -137,18 +139,19 @@ TEST(AssetOpLedgerTest, LedgerAppliedSubsetOfSeen) {
 TEST(AssetOpLedgerTest, LedgerBitIndexBoundaries) {
     PlayerAssetOpLedgerComp comp;
     auto& ledger = MutableAssetOpStream(comp, kStream);
-    // 位 0 = watermark + 1 = seq 1;位 1023 = watermark + 1024 = seq 1024。
+    // 位 0 = watermark + 1 = seq 1;位 W-1 = watermark + W = seq W。
+    constexpr int kLastWord = kAssetOpWindowWords - 1;
     ASSERT_NO_FATAL_FAILURE(RecordOrFail(ledger, 1, AssetOpRecordKind::kApplied));
     EXPECT_EQ(SeenWord(ledger, 0), 1ULL);
     ASSERT_NO_FATAL_FAILURE(RecordOrFail(ledger, kAssetOpWindowBits, AssetOpRecordKind::kRejected, kRejectReason));
-    EXPECT_EQ(SeenWord(ledger, 15), 1ULL << 63);
-    EXPECT_EQ(ledger.applied_bits(15), 0ULL);
+    EXPECT_EQ(SeenWord(ledger, kLastWord), 1ULL << 63);
+    EXPECT_EQ(ledger.applied_bits(kLastWord), 0ULL);
 
     EXPECT_EQ(Classify(ledger, 1), AssetOpSeqState::kApplied);
     EXPECT_EQ(Classify(ledger, kAssetOpWindowBits), AssetOpSeqState::kRejected);
     EXPECT_EQ(Classify(ledger, 2), AssetOpSeqState::kUnseen);
     EXPECT_EQ(Classify(ledger, kAssetOpWindowBits - 1), AssetOpSeqState::kUnseen);
-    for (int word = 1; word < 15; ++word) EXPECT_EQ(SeenWord(ledger, word), 0ULL) << "word=" << word;
+    for (int word = 1; word < kLastWord; ++word) EXPECT_EQ(SeenWord(ledger, word), 0ULL) << "word=" << word;
 }
 
 // ---------------------------------------------------------------------------
@@ -173,10 +176,10 @@ TEST(AssetOpLedgerTest, LedgerSlideByOne) {
     EXPECT_TRUE(ValidateAssetOpLedger(comp).empty()) << ValidateAssetOpLedger(comp);
 }
 
-TEST(AssetOpLedgerTest, LedgerSlideExactly1024) {
+TEST(AssetOpLedgerTest, LedgerSlideExactlyOneWindow) {
     PlayerAssetOpLedgerComp comp;
     auto& ledger = MutableAssetOpStream(comp, kStream);
-    // 先记 1024 把 max_seq 抬到窗口上沿,跳号上限才允许下一步直接跳到 2048。
+    // 先记 W 把 max_seq 抬到窗口上沿,跳号上限才允许下一步直接跳到 2W。
     ASSERT_NO_FATAL_FAILURE(RecordOrFail(ledger, kAssetOpWindowBits, AssetOpRecordKind::kApplied));
     EXPECT_EQ(Classify(ledger, 2 * kAssetOpWindowBits), AssetOpSeqState::kAheadOfWindow);
     ASSERT_NO_FATAL_FAILURE(RecordOrFail(ledger, 2 * kAssetOpWindowBits, AssetOpRecordKind::kApplied));
@@ -185,26 +188,26 @@ TEST(AssetOpLedgerTest, LedgerSlideExactly1024) {
     EXPECT_EQ(Classify(ledger, 1), AssetOpSeqState::kBehindWindow);
     EXPECT_EQ(Classify(ledger, kAssetOpWindowBits), AssetOpSeqState::kBehindWindow);
     EXPECT_EQ(Classify(ledger, 2 * kAssetOpWindowBits), AssetOpSeqState::kApplied);
-    // 滑动正好 1024 位:旧位全部丢弃,只剩新记的最高位。
-    EXPECT_EQ(SeenWord(ledger, 15), 1ULL << 63);
-    for (int word = 0; word < 15; ++word) EXPECT_EQ(SeenWord(ledger, word), 0ULL) << "word=" << word;
+    // 滑动正好 W 位:旧位全部丢弃,只剩新记的最高位。
+    EXPECT_EQ(SeenWord(ledger, kAssetOpWindowWords - 1), 1ULL << 63);
+    for (int word = 0; word < kAssetOpWindowWords - 1; ++word) EXPECT_EQ(SeenWord(ledger, word), 0ULL) << "word=" << word;
 }
 
 TEST(AssetOpLedgerTest, LedgerSlideBeyondWindowClears) {
     PlayerAssetOpLedgerComp comp;
     auto& ledger = MutableAssetOpStream(comp, kStream);
     ASSERT_NO_FATAL_FAILURE(RecordOrFail(ledger, 1, AssetOpRecordKind::kApplied));
-    // 真实流里 max_seq <= watermark + 1024 恒成立,跳号上限让 shift > 1024 不可达;
-    // 这里手工抬高 max_seq,专门覆盖"整窗清空"这条防御分支。
-    ledger.set_max_seq(4000);
+    // 真实流里 max_seq <= watermark + W 恒成立,跳号上限让 shift > W 不可达;
+    // 这里手工抬高 max_seq(5000 恰在跳号上限内),专门覆盖"整窗清空"这条防御分支。
+    ledger.set_max_seq(5000 - kAssetOpMaxSeqJump);
     EXPECT_EQ(Classify(ledger, 5000), AssetOpSeqState::kAheadOfWindow);
     ASSERT_NO_FATAL_FAILURE(RecordOrFail(ledger, 5000, AssetOpRecordKind::kApplied));
 
-    EXPECT_EQ(ledger.watermark(), 3976u);  // 5000 - 1024
+    EXPECT_EQ(ledger.watermark(), 5000u - kAssetOpWindowBits);
     EXPECT_EQ(Classify(ledger, 1), AssetOpSeqState::kBehindWindow);
     EXPECT_EQ(Classify(ledger, 5000), AssetOpSeqState::kApplied);
-    EXPECT_EQ(SeenWord(ledger, 15), 1ULL << 63);
-    for (int word = 0; word < 15; ++word) EXPECT_EQ(SeenWord(ledger, word), 0ULL) << "word=" << word;
+    EXPECT_EQ(SeenWord(ledger, kAssetOpWindowWords - 1), 1ULL << 63);
+    for (int word = 0; word < kAssetOpWindowWords - 1; ++word) EXPECT_EQ(SeenWord(ledger, word), 0ULL) << "word=" << word;
 }
 
 TEST(AssetOpLedgerTest, LedgerRejectionsPrunedOnSlide) {
@@ -214,7 +217,7 @@ TEST(AssetOpLedgerTest, LedgerRejectionsPrunedOnSlide) {
     ASSERT_NO_FATAL_FAILURE(RecordOrFail(ledger, kAssetOpWindowBits, AssetOpRecordKind::kApplied));
     ASSERT_EQ(ledger.rejections_size(), 1);
 
-    // 滑 6 位:seq 2 的拒绝原因滑出窗口被删,seq 1024 的位跟着搬到新下标 1017。
+    // 滑 6 位:seq 2 的拒绝原因滑出窗口被删,seq W 的位跟着搬到新下标 W-7。
     ASSERT_NO_FATAL_FAILURE(RecordOrFail(ledger, kAssetOpWindowBits + 6, AssetOpRecordKind::kApplied));
     EXPECT_EQ(ledger.watermark(), 6u);
     EXPECT_EQ(ledger.rejections_size(), 0);
@@ -399,19 +402,21 @@ TEST(AssetOpLedgerTest, LedgerRecordPreconditionFails) {
 TEST(AssetOpLedgerTest, LedgerWatermarkOverflowInvalid) {
     PlayerAssetOpLedgerComp comp;
     auto* raw = AddRawStream(comp, kStream, kEpoch);
-    raw->set_watermark(kUint64Max - 1000);
-    raw->set_max_seq(kUint64Max - 1000);
+    // watermark 落在 uint64 最后 W 个值里:watermark + W 不可表示。
+    constexpr uint64_t kNearOverflow = kUint64Max - kAssetOpWindowBits / 2;
+    raw->set_watermark(kNearOverflow);
+    raw->set_max_seq(kNearOverflow);
 
     // 注意:这里 watermark 和 max_seq 一起抬高,先被 watermark 守卫判 kInvalid,
     // 走不到 ExceedsJumpCap 的溢出分支;那条分支由 LedgerJumpCapNearUint64Max 单独压。
-    EXPECT_EQ(Classify(*raw, kUint64Max - 999), AssetOpSeqState::kInvalid);
+    EXPECT_EQ(Classify(*raw, kNearOverflow + 1), AssetOpSeqState::kInvalid);
     EXPECT_EQ(Classify(*raw, 1), AssetOpSeqState::kInvalid);
-    EXPECT_FALSE(RecordAssetOpOutcome(*raw, kEpoch, kUint64Max - 999, AssetOpRecordKind::kApplied, 0));
+    EXPECT_FALSE(RecordAssetOpOutcome(*raw, kEpoch, kNearOverflow + 1, AssetOpRecordKind::kApplied, 0));
     EXPECT_FALSE(ValidateAssetOpLedger(comp).empty());
 }
 
 // 与 go/shared/assetop/classify_test.go 的用例 "max_seq 接近溢出时上限不可表示,不算跳号"
-// (classify_test.go:70 的 nearOverflow)成对:max_seq + 1024 不可表示时,C++ ExceedsJumpCap
+// (classify_test.go 的 nearOverflow)成对:max_seq + W 不可表示时,C++ ExceedsJumpCap
 // 与 Go ClassifySeq 必须站同一侧(都不判跳号)。两边结论相反的话,同一份账本会出现
 // "Go 判 JumpTooFar 回 UNKNOWN、scene 判 AheadOfWindow 照常记账"的撕裂,资产操作永久卡住。
 TEST(AssetOpLedgerTest, LedgerJumpCapNearUint64Max) {
@@ -422,16 +427,16 @@ TEST(AssetOpLedgerTest, LedgerJumpCapNearUint64Max) {
 
     // 这本账本按 ValidateAssetOpLedger 的判据是**合法**的(watermark 没接近溢出、
     // max_seq >= watermark),不会在加载时被 fail-closed,所以溢出分支确实可达。
-    // 真实流里到不了这个状态(max_seq <= watermark + 1024),只可能来自改库或存档损坏。
+    // 真实流里到不了这个状态(max_seq <= watermark + W),只可能来自改库或存档损坏。
     ASSERT_TRUE(ValidateAssetOpLedger(comp).empty()) << ValidateAssetOpLedger(comp);
 
-    // 上限 max_seq + 1024 不可表示 → 一律不判跳号,退回按窗口分类。
+    // 上限 max_seq + W 不可表示 → 一律不判跳号,退回按窗口分类。
     EXPECT_EQ(Classify(*raw, 2000), AssetOpSeqState::kAheadOfWindow);
     EXPECT_EQ(Classify(*raw, kUint64Max), AssetOpSeqState::kAheadOfWindow);
-    // 窗口内的 seq 仍按位图答,不受 max_seq 影响(这里顺带压到第 1023 位)。
+    // 窗口内的 seq 仍按位图答,不受 max_seq 影响(这里顺带压到第 W-1 位)。
     EXPECT_EQ(Classify(*raw, kAssetOpWindowBits), AssetOpSeqState::kUnseen);
 
-    // 守卫边界:max_seq 正好是 kUint64Max - 1024 时上限可表示(恰为 kUint64Max),
+    // 守卫边界:max_seq 正好是 kUint64Max - W 时上限可表示(恰为 kUint64Max),
     // 走的是非溢出分支,任何 seq 都不超上限 —— 若加法绕回会错判成 kJumpTooFar。
     raw->set_max_seq(kUint64Max - kAssetOpMaxSeqJump);
     EXPECT_EQ(Classify(*raw, kUint64Max), AssetOpSeqState::kAheadOfWindow);
@@ -440,12 +445,12 @@ TEST(AssetOpLedgerTest, LedgerJumpCapNearUint64Max) {
 
 // 上一条用例从 Go↔C++ 对齐的角度压 ExceedsJumpCap;这一条只压守卫那一行自己的边界,
 // 把 max_seq 三个相邻取值排成一张表。为什么值得单列:那行守卫写错了也不会有人发现 ——
-// 少了它,max_seq + 1024 会静默绕回成一个很小的数,于是一个**巨大的** seq 反而被判成
+// 少了它,max_seq + W 会静默绕回成一个很小的数,于是一个**巨大的** seq 反而被判成
 // "没超跳号上限"而被受理;账本随后按它滑窗,结局张冠李戴且全程零报错。
 //
-// 读表时注意一个反直觉点:max_seq == kUint64Max - 1024 时上限恰为 kUint64Max,
+// 读表时注意一个反直觉点:max_seq == kUint64Max - W 时上限恰为 kUint64Max,
 // **没有任何 uint64 能超过它**,所以想在"上限仍可表示"这一侧断言 kJumpTooFar,
-// 必须再往下挪一格取 kUint64Max - 1025(上限 = kUint64Max - 1)。
+// 必须再往下挪一格取 kUint64Max - W - 1(上限 = kUint64Max - 1)。
 TEST(AssetOpLedgerTest, LedgerJumpCapOverflowGuardBoundary) {
     PlayerAssetOpLedgerComp comp;
     auto* raw = AddRawStream(comp, kStream, kEpoch);
@@ -470,7 +475,7 @@ TEST(AssetOpLedgerTest, LedgerJumpCapOverflowGuardBoundary) {
 }
 
 // 钉 asset_op_ledger.cpp 里"Classify 已排除 watermark 接近溢出的账本,下面的
-// watermark + 1024 不会绕回"这句被断言成立、却没人守着的前提。它有**两条腿**:
+// watermark + W 不会绕回"这句被断言成立、却没人守着的前提。它有**两条腿**:
 //   - 同纪元:Classify 的 watermark 守卫判 kInvalid,记账被前置挡住(LedgerWatermarkOverflowInvalid);
 //   - 纪元更大:Classify **不看** watermark(直接按空账本答 kUnseen),前提改由记账内部的
 //     整条流重置兜住 —— 重置把 watermark 归 0,之后那句加法才安全。这条腿就是本用例。
@@ -479,15 +484,15 @@ TEST(AssetOpLedgerTest, LedgerJumpCapOverflowGuardBoundary) {
 TEST(AssetOpLedgerTest, LedgerHigherEpochResetsWatermarkNearOverflow) {
     PlayerAssetOpLedgerComp comp;
     auto* raw = AddRawStream(comp, kStream, kEpoch);
-    raw->set_watermark(kUint64Max - 1000);  // 已接近溢出:同纪元下 Classify 判 kInvalid
-    raw->set_max_seq(kUint64Max - 1000);
+    raw->set_watermark(kUint64Max - kAssetOpWindowBits / 2);  // 已接近溢出:同纪元下 Classify 判 kInvalid
+    raw->set_max_seq(kUint64Max - kAssetOpWindowBits / 2);
     ASSERT_EQ(Classify(*raw, 1), AssetOpSeqState::kInvalid);
 
     // 纪元更大:绕过 watermark 守卫,按空账本判 kUnseen,于是前置通过、真的会去记账。
     ASSERT_EQ(Classify(*raw, kAssetOpWindowBits, 200), AssetOpSeqState::kUnseen);
     ASSERT_TRUE(RecordAssetOpOutcome(*raw, 200, kAssetOpWindowBits, AssetOpRecordKind::kApplied, 0));
 
-    // 记账前先整条流重置,所以那句加法看到的是 watermark = 0,不是 kUint64Max - 1000。
+    // 记账前先整条流重置,所以那句加法看到的是 watermark = 0,不是接近溢出的旧值。
     EXPECT_EQ(raw->watermark(), 0u);
     EXPECT_EQ(raw->max_seq(), kAssetOpWindowBits);
     EXPECT_EQ(raw->stream_epoch(), 200u);
@@ -512,7 +517,7 @@ TEST(AssetOpLedgerTest, LedgerStreamsSortedUnique) {
     ASSERT_NE(FindAssetOpStream(comp, ASSET_OP_STREAM_SYSTEM_CREDIT), nullptr);
     EXPECT_EQ(FindAssetOpStream(comp, ASSET_OP_STREAM_SYSTEM_CREDIT)->max_seq(), 42u);
 
-    // 新建的流位图是 16 + 16 个 0、纪元 0(纪元由首次 Record 写上)。
+    // 新建的流位图是两组各 W/64 个 0、纪元 0(纪元由首次 Record 写上)。
     const auto& fresh = comp.streams(1);
     EXPECT_EQ(fresh.seen_bits_size(), kAssetOpWindowWords);
     EXPECT_EQ(fresh.applied_bits_size(), kAssetOpWindowWords);
@@ -557,7 +562,7 @@ TEST(AssetOpLedgerTest, EpochHigherFarSeqJump) {
     ASSERT_NO_FATAL_FAILURE(RecordOrFail(ledger, 1, AssetOpRecordKind::kApplied));
     const std::string before = ledger.SerializeAsString();
 
-    // 新纪元按空账本看,1025 超过 0 + 1024:拒绝且**不得**先把账本重置掉。
+    // 新纪元按空账本看,W+1 超过 0 + W:拒绝且**不得**先把账本重置掉。
     EXPECT_EQ(Classify(ledger, kAssetOpWindowBits + 1, 200), AssetOpSeqState::kJumpTooFar);
     EXPECT_FALSE(RecordAssetOpOutcome(ledger, 200, kAssetOpWindowBits + 1, AssetOpRecordKind::kApplied, 0));
     EXPECT_EQ(ledger.SerializeAsString(), before);
@@ -582,10 +587,10 @@ TEST(AssetOpLedgerTest, JumpCapSameEpoch) {
     ASSERT_EQ(ledger.watermark(), 0u);
     ASSERT_EQ(ledger.max_seq(), 10u);
 
-    EXPECT_EQ(Classify(ledger, 1024), AssetOpSeqState::kUnseen);          // 仍在窗口内
-    EXPECT_EQ(Classify(ledger, 1034), AssetOpSeqState::kAheadOfWindow);   // 10 + 1024
-    EXPECT_EQ(Classify(ledger, 1035), AssetOpSeqState::kJumpTooFar);
-    EXPECT_FALSE(RecordAssetOpOutcome(ledger, kEpoch, 1035, AssetOpRecordKind::kApplied, 0));
+    EXPECT_EQ(Classify(ledger, kAssetOpWindowBits), AssetOpSeqState::kUnseen);              // 仍在窗口内
+    EXPECT_EQ(Classify(ledger, 10 + kAssetOpMaxSeqJump), AssetOpSeqState::kAheadOfWindow);  // 恰在跳号上限
+    EXPECT_EQ(Classify(ledger, 10 + kAssetOpMaxSeqJump + 1), AssetOpSeqState::kJumpTooFar);
+    EXPECT_FALSE(RecordAssetOpOutcome(ledger, kEpoch, 10 + kAssetOpMaxSeqJump + 1, AssetOpRecordKind::kApplied, 0));
     EXPECT_EQ(ledger.max_seq(), 10u);
 }
 
@@ -601,11 +606,11 @@ TEST(AssetOpLedgerTest, LedgerValidateOk) {
 
 TEST(AssetOpLedgerTest, LedgerValidateBitWordCount) {
     PlayerAssetOpLedgerComp comp = BuildValidComp();
-    comp.mutable_streams(0)->mutable_seen_bits()->RemoveLast();  // 只剩 15 个
+    comp.mutable_streams(0)->mutable_seen_bits()->RemoveLast();  // 少一个字
     EXPECT_FALSE(ValidateAssetOpLedger(comp).empty());
 
     PlayerAssetOpLedgerComp extra = BuildValidComp();
-    extra.mutable_streams(0)->add_applied_bits(0);  // 17 个
+    extra.mutable_streams(0)->add_applied_bits(0);  // 多一个字
     EXPECT_FALSE(ValidateAssetOpLedger(extra).empty());
 }
 
@@ -751,8 +756,8 @@ TEST(AssetOpLedgerTest, LedgerResetForEpochDropsUnknownFieldsAndReceipts) {
 
 TEST(AssetOpLedgerTest, LedgerGapGuardProof) {
     constexpr int kSteps = 10000;
-    constexpr size_t kMaxPending = 16;   // I5:每流未决 <= 16 行
-    constexpr uint64_t kMaxSpan = 512;   // I5:next_seq - 最小未决 seq < 512
+    constexpr size_t kMaxPending = 16;                         // I5:每流未决 <= 16 行
+    constexpr uint64_t kMaxSpan = kAssetOpWindowBits / 2;      // I5:next_seq - 最小未决 seq < W/2(Go DefaultLimits.MaxSpan)
 
     PlayerAssetOpLedgerComp comp;
     auto& ledger = MutableAssetOpStream(comp, kStream);

@@ -215,7 +215,7 @@ scene 却没执行,三方分叉且之后的同图换图被 gate 判重复吞掉�
 3. 1.5 / 1.6 的 owner_epoch 废黜判定(不变)。
 4. 实体在 → `EnterScene` → `kEnteredExisting`。
 5. 预登记会话;覆盖 pending(规则见 5.5)。
-6. `BeginInheritedMarkClear` → `kLoadRequired`。
+6. `BeginFenceConfirm`(A2′ 只读核对交接资格;2026-12-07 前名 `BeginInheritedMarkClear`,见 cross-zone-scene-travel.md「2026-12-07 A2′ 改名」)→ `kLoadRequired`。
 
 ### 5.4 复核点
 
@@ -382,7 +382,7 @@ P 随后经新会话重登通过栅栏时,按 P 快照里的旧号无条件擦,�
 
 ## 12. Java 版
 
-Java 版(`D:\luyuan\xuanming-server-mmo`)结构上不存在同类问题:每次进游戏都在库行上自增 `owner_epoch`
+Java 版(`luyuan-java/xuanming-server-mmo`)结构上不存在同类问题:每次进游戏都在库行上自增 `owner_epoch`
 (夺权 SQL),它本身就是登录代次、永不清零;scene 的加载回调先比 pending 对象身份、再比库里与内存里的 epoch,
 才摘旧实例。已有回归用例(`SceneWorldTest` 的"旧 epoch 不能顶替更新实例")。`PARITY.md` 登记为
 「不适用(结构上不存在)」,需要本仓 commit 号,待提交后补。本次改的 proto 都是服务端内部消息,

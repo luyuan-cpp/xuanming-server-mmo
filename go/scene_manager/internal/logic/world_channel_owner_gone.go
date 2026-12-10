@@ -53,8 +53,10 @@ import (
 // 没有接这道复核的判活点:拆除副本 / 孤儿频道 / 建场景回滚时「属主不在负载集就不发 DestroyScene」
 // (instance_lifecycle.go、orphan_cleanup.go、createscenelogic.go),以及 rebalance 迁走之后拆老实体(world_rebalance.go)。
 // 那里拆不拆由别的依据定(空闲、显式销毁、图已下架、建场景失败),判活只决定要不要对一个多半已死的节点白等一次拨号。
-// 误判的后果是活节点上留下一份没有映射的实体(强制销毁时里面可能还有人,要等他们自己离开),不产生第二份归属。
-// 根因是领导者的视图停住而它仍在任,见设计文档 §11.7 的后续项。
+// 误判的后果是活节点上留下一份没有映射的实体,不产生第二份归属。它由 C++ 场景节点的归属对账收掉
+// (docs/design/scene-node-ownership-reconcile.md):连续两次读到「映射不存在 / 已是别的节点」就走与 DestroyScene
+// 相同的排空,住户先存盘再改派,约 20 秒内开始(刚建不满 60 秒的实体等满 60 秒)。
+// 根因是领导者的视图停住而它仍在任,§11.7 的后续项已在 §11.8 做掉(读不到本 zone 注册表的副本让位)。
 
 // worldChannelOwnerGoneConfirmedByEtcd 在负载集已判 (zoneID, nodeID) 不在、再入屏障也已过之后调用:只有 etcd 此刻
 // 确实没有这个 node_id 的注册才返回 true,调用方才能把它名下的世界频道按「属主已死」处理(搬走,或排空收尾直接拆)。
@@ -69,10 +71,12 @@ func worldChannelOwnerGoneConfirmedByEtcd(ctx context.Context, svcCtx *svc.Servi
 	return nodeGoneConfirmedByEtcd(ctx, svcCtx, nodeID, nodeGoneForChannelOwner)
 }
 
-// channelOwnerGoneRound 是一轮世界频道编排(一次 init、一次 rebalance,或一拍排空收尾)里对老属主的 etcd 复核。
+// channelOwnerGoneRound 是一轮世界频道编排(一次 init、一次 rebalance、一拍排空收尾,或一次进场请求的懒改派)
+// 里对老属主的 etcd 复核。
 //
 // 一轮里同一个死节点名下可能有几十个频道。「不放行」的结论(还在册、读不到)本轮记住:再问一次多半还是同一个
-// 答案,而每问一次最多等 freshRegistryReadTimeout,init 又跑在 zone 锁里。记住之后一个节点一轮最多白等一次。
+// 答案,而每问一次最多等 freshRegistryReadTimeout,init 又跑在 zone 锁里,进场请求还要赶调用方的期限。
+// 记住之后一个节点一轮最多白等一次。
 // 「不在册」不记:它是破坏性一侧的证据,每次动手各读各的,读到动手之间的窗口不因为这一轮做得久而变宽。
 // 只在一个 goroutine 里用,不加锁。
 type channelOwnerGoneRound struct {

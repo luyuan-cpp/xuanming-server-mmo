@@ -126,42 +126,42 @@ func ValidateGuildTables() error {
 // B5 的 ValidateEconomyTables 先调用它,再补自己那几列;B6 只校验自己追加的列。
 func validateGuildTables(rule *tablepb.GuildRuleTable, levels []*tablepb.GuildLevelTable) error {
 	if rule == nil {
-		return fmt.Errorf("GuildRule 表缺少 id=%d 的规则行", guildRuleRowID)
+		return fmt.Errorf("GuildRule table is missing the rule row id=%d", guildRuleRowID)
 	}
 	if v := rule.GetApplicationExpireHours(); v < minApplicationExpireHours || v > maxApplicationExpireHours {
-		return fmt.Errorf("GuildRule[%d].application_expire_hours=%d 越界,应在 [%d,%d]",
+		return fmt.Errorf("GuildRule[%d].application_expire_hours=%d is out of range, must be in [%d,%d]",
 			guildRuleRowID, v, minApplicationExpireHours, maxApplicationExpireHours)
 	}
 	if v := rule.GetMaxPendingApplicationsPerPlayer(); v < minPendingPerPlayer || v > maxPendingPerPlayer {
-		return fmt.Errorf("GuildRule[%d].max_pending_applications_per_player=%d 越界,应在 [%d,%d]",
+		return fmt.Errorf("GuildRule[%d].max_pending_applications_per_player=%d is out of range, must be in [%d,%d]",
 			guildRuleRowID, v, minPendingPerPlayer, maxPendingPerPlayer)
 	}
 	if v := rule.GetMaxPendingApplicationsPerGuild(); v < minPendingPerGuild || v > maxPendingPerGuild {
-		return fmt.Errorf("GuildRule[%d].max_pending_applications_per_guild=%d 越界,应在 [%d,%d]",
+		return fmt.Errorf("GuildRule[%d].max_pending_applications_per_guild=%d is out of range, must be in [%d,%d]",
 			guildRuleRowID, v, minPendingPerGuild, maxPendingPerGuild)
 	}
 	if v := rule.GetRenameCooldownSeconds(); v > maxGuildRenameDurationSeconds {
-		return fmt.Errorf("GuildRule[%d].rename_cooldown_seconds=%d 越界,应在 [0,%d]",
+		return fmt.Errorf("GuildRule[%d].rename_cooldown_seconds=%d is out of range, must be in [0,%d]",
 			guildRuleRowID, v, maxGuildRenameDurationSeconds)
 	}
 	if v := rule.GetNameHoldSeconds(); v > maxGuildRenameDurationSeconds {
-		return fmt.Errorf("GuildRule[%d].name_hold_seconds=%d 越界,应在 [0,%d]",
+		return fmt.Errorf("GuildRule[%d].name_hold_seconds=%d is out of range, must be in [0,%d]",
 			guildRuleRowID, v, maxGuildRenameDurationSeconds)
 	}
 	if v := rule.GetRenameCostFunds(); v > maxGuildRenameCostFunds {
-		return fmt.Errorf("GuildRule[%d].rename_cost_funds=%d 越界,应在 [0,%d]",
+		return fmt.Errorf("GuildRule[%d].rename_cost_funds=%d is out of range, must be in [0,%d]",
 			guildRuleRowID, v, maxGuildRenameCostFunds)
 	}
 
 	if len(levels) == 0 {
-		return errors.New("GuildLevel 表为空:建帮要读第 1 级的 max_members")
+		return errors.New("GuildLevel table is empty: creating a guild reads max_members of level 1")
 	}
 	// FindAll 的顺序不作假设(导表器与热更都可能改变它),这里自己排一次。
 	// 复制一份再排:FindAll 返回的是快照内部切片,原地排序等于改别人的数据。
 	sorted := make([]*tablepb.GuildLevelTable, 0, len(levels))
 	for i, row := range levels {
 		if row == nil {
-			return fmt.Errorf("GuildLevel 表第 %d 行为空", i+1)
+			return fmt.Errorf("GuildLevel table row %d is empty", i+1)
 		}
 		sorted = append(sorted, row)
 	}
@@ -173,24 +173,24 @@ func validateGuildTables(rule *tablepb.GuildRuleTable, levels []*tablepb.GuildLe
 		// id 必须从 1 连续:guild.level 直接当 id 查表,缺一级就等于那一级的帮会全部读不到配表。
 		// 重复 id 也会在这里被抓住(排序后必然出现 id != 期望值)。
 		if row.GetId() != level {
-			return fmt.Errorf("GuildLevel.id 必须从 1 连续递增:第 %d 行 id=%d,期望 %d", i+1, row.GetId(), level)
+			return fmt.Errorf("GuildLevel.id must increase contiguously from 1: row %d has id=%d, expected %d", i+1, row.GetId(), level)
 		}
 		maxMembers, maxOfficers := row.GetMaxMembers(), row.GetMaxOfficers()
 		if maxMembers < minGuildMaxMembers || maxMembers > constants.MaxGuildMembersCap {
-			return fmt.Errorf("GuildLevel[%d].max_members=%d 越界,应在 [%d,%d]",
+			return fmt.Errorf("GuildLevel[%d].max_members=%d is out of range, must be in [%d,%d]",
 				level, maxMembers, minGuildMaxMembers, constants.MaxGuildMembersCap)
 		}
 		// 长老上限必须严格小于成员上限:相等就意味着可以把全帮任命成长老,帮主失去唯一性之外的全部区分度。
 		if maxOfficers >= maxMembers {
-			return fmt.Errorf("GuildLevel[%d].max_officers=%d 必须小于 max_members=%d", level, maxOfficers, maxMembers)
+			return fmt.Errorf("GuildLevel[%d].max_officers=%d must be less than max_members=%d", level, maxOfficers, maxMembers)
 		}
 		// 升级只该让帮会变强。递减会让"升级后现有成员超编"成为常态,而本设计不做强制踢人。
 		if maxMembers < prevMaxMembers {
-			return fmt.Errorf("GuildLevel[%d].max_members=%d 小于上一级的 %d,成员上限不得随等级递减",
+			return fmt.Errorf("GuildLevel[%d].max_members=%d is less than %d of the previous level, the member cap must not decrease with level",
 				level, maxMembers, prevMaxMembers)
 		}
 		if maxOfficers < prevMaxOfficers {
-			return fmt.Errorf("GuildLevel[%d].max_officers=%d 小于上一级的 %d,长老上限不得随等级递减",
+			return fmt.Errorf("GuildLevel[%d].max_officers=%d is less than %d of the previous level, the officer cap must not decrease with level",
 				level, maxOfficers, prevMaxOfficers)
 		}
 		// upgrade_cost_funds == 0 的语义是"满级",所以只允许出现在最后一行。
@@ -198,9 +198,9 @@ func validateGuildTables(rule *tablepb.GuildRuleTable, levels []*tablepb.GuildLe
 		last := i == len(sorted)-1
 		if cost := row.GetUpgradeCostFunds(); (cost == 0) != last {
 			if last {
-				return fmt.Errorf("GuildLevel[%d].upgrade_cost_funds=%d:最后一级必须为 0(满级)", level, cost)
+				return fmt.Errorf("GuildLevel[%d].upgrade_cost_funds=%d: the last level must be 0 (max level)", level, cost)
 			}
-			return fmt.Errorf("GuildLevel[%d].upgrade_cost_funds=0:只有最后一级允许为 0(满级)", level)
+			return fmt.Errorf("GuildLevel[%d].upgrade_cost_funds=0: only the last level may be 0 (max level)", level)
 		}
 		prevMaxMembers, prevMaxOfficers = maxMembers, maxOfficers
 	}

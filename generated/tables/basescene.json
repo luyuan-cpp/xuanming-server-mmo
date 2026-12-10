@@ -29,13 +29,6 @@
    "spawn_z": 0.0
   },
   {
-   "id": 5,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/biyuan-water-palace/biyuan-body-20261127-v2/scene.bin",
-   "spawn_x": 58.5,
-   "spawn_y": 222.5,
-   "spawn_z": 0.0
-  },
-  {
    "id": 6,
    "nav_bin_file": "data/scene_nav_bin/current_maps/canglan-harbor/canglan-harbor-20261128-v001/scene.bin",
    "spawn_x": 129.4218017965555,
@@ -47,20 +40,6 @@
    "nav_bin_file": "data/scene_nav_bin/current_maps/linghe-ferry/linghe-ferry-20261128-v001/scene.bin",
    "spawn_x": 134.8682403564453,
    "spawn_y": 56.66732788085938,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 8,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/yunxiao-palace/yunxiao-palace-20261128-v001/scene.bin",
-   "spawn_x": 73.0,
-   "spawn_y": 80.0,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 9,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/guideng-market/guideng-market-20261128-v001/scene.bin",
-   "spawn_x": 62.96875,
-   "spawn_y": 85.15625,
    "spawn_z": 0.0
   },
   {
@@ -260,13 +239,6 @@
    "spawn_z": 0.0
   },
   {
-   "id": 26,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/yunqi-island/yunqi-island-hd8x-20261127/scene.bin",
-   "spawn_x": 191.0,
-   "spawn_y": 137.5,
-   "spawn_z": 0.0
-  },
-  {
    "id": 27,
    "nav_bin_file": "data/scene_nav_bin/current_maps/taixuan-temple/taixuan-temple-dual-20261127-v001/scene.bin",
    "spawn_x": 76.25,
@@ -292,13 +264,6 @@
    "nav_bin_file": "data/scene_nav_bin/current_maps/map06000/pc06000-lindi-hd4x-nearfix-20261205/scene.bin",
    "spawn_x": 56.0,
    "spawn_y": 60.0,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 11005,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map11005/pc11005-full-density-20261204-v001/scene.bin",
-   "spawn_x": 80.0,
-   "spawn_y": 23.5,
    "spawn_z": 0.0
   },
   {
@@ -386,13 +351,6 @@
    "spawn_z": 0.0
   },
   {
-   "id": 8001,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map08001/pc08001-hd4x-20261124-v001/scene.bin",
-   "spawn_x": 50.0,
-   "spawn_y": 134.0,
-   "spawn_z": 0.0
-  },
-  {
    "id": 33009,
    "nav_bin_file": "data/scene_nav_bin/current_maps/map33009/pc33009-festivals-20261123-v001/scene.bin",
    "spawn_x": 81.0,
@@ -418,13 +376,6 @@
    "nav_bin_file": "data/scene_nav_bin/current_maps/map07000/pc07000-hd4x-20261202/scene.bin",
    "spawn_x": 123.75,
    "spawn_y": 110.25,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 32,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/luting-ferry/luting-ferry-v003-20261204/scene.bin",
-   "spawn_x": 16.5625,
-   "spawn_y": 7.875,
    "spawn_z": 0.0
   },
   {

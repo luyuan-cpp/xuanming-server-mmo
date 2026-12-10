@@ -541,7 +541,6 @@ func (s *Store) rolloverOpenNextSeason(ctx context.Context, cur *pb.MatchRankedS
 	next := &pb.MatchRankedSeasonRecord{
 		SeasonId:       nextID,
 		SeasonKey:      fmt.Sprintf("s%d", nextID),
-		SeasonName:     seasonNameFor(nextID),
 		RankGeneration: uint64(nextID),
 		SourceEpoch:    uint64(nextID),
 		RuleVersion:    cat.RuleVersion(),
@@ -551,8 +550,8 @@ func (s *Store) rolloverOpenNextSeason(ctx context.Context, cur *pb.MatchRankedS
 		EndMs:          endMs,
 		UpdatedMs:      stamp,
 	}
-	if _, err = tx.ExecContext(ctx, "INSERT IGNORE INTO match_ranked_season("+seasonColumns+") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-		next.SeasonId, next.SeasonKey, next.SeasonName, next.RankGeneration, next.SourceEpoch, next.RuleVersion, next.State, next.RolloverStage,
+	if _, err = tx.ExecContext(ctx, "INSERT IGNORE INTO match_ranked_season("+seasonColumns+") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+		next.SeasonId, next.SeasonKey, next.RankGeneration, next.SourceEpoch, next.RuleVersion, next.State, next.RolloverStage,
 		next.StartMs, next.EndMs, next.RankBoardId, next.ExpectedRankCursor, next.ChampionPlayerId, next.ChampionName, next.ChampionRatingCenti, next.UpdatedMs); err != nil {
 		return err
 	}

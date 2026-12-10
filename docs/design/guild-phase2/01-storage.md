@@ -59,7 +59,7 @@ B1 只做存储地基,不改客户端协议。手改文件 23 个(第 6 部分 �
 | 1 | 已提交的 schemamigrate 钉 `github.com/luyuancpp/proto2mysql v0.1.1 h1:s5du1n…`;模块缓存中该版本 `.info` 时间 2026-07-29,内容无 `TextIndexPrefixLength`/`SHARD_ROW_ID_BITS`,自带 go.mod 写 `retract ([v0.1.0, v0.1.1] …)`。在它上面给 MEDIUMTEXT 建唯一键会报 MySQL 1170 | `git show HEAD:go/schemamigrate/go.sum`;`%GOMODCACHE%/github.com/luyuancpp/proto2mysql@v0.1.1/go.mod:5-8` |
 | 2 | trade 会话的未提交改动:schemamigrate 与 go/trade 两个 go.mod 都加了 `replace github.com/luyuancpp/proto2mysql v0.1.1 => github.com/luyuan-cpp/proto2mysql v0.1.1`,go.sum 换为 `h1:GsmiAK…`。该替换源 = commit `e90a5f0`(2026-08-26),含 `TextIndexPrefixLength = 191`(`proto2mysql.go:485`)、`uk_<表>`(`:582`)、`idx_<表>_<n>` 从 0 起(`:560-566`) | `git diff go/schemamigrate/go.mod go/trade/go.mod`;`%GOMODCACHE%/github.com/luyuan-cpp/proto2mysql@v0.1.1/` |
 | 3 | replace 只在主模块生效:go/guild 作为主模块时继承不到 schemamigrate 的 replace,必须自己写同一行 | Go modules 规则;go/trade 的未提交 go.mod 即如此处理 |
-| 4 | 上游分支 `feat/string-key-columns`(7dbda68,未打 tag)把键列里的 string 改成 `VARCHAR(N) … COLLATE utf8mb4_0900_bin`,对旧 MEDIUMTEXT 键列报 `ErrLegacyKeyColumn` | `E:/work/proto2mysql` `git log -1 7dbda68` |
+| 4 | 上游分支 `feat/string-key-columns`(7dbda68,未打 tag)把键列里的 string 改成 `VARCHAR(N) … COLLATE utf8mb4_0900_bin`,对旧 MEDIUMTEXT 键列报 `ErrLegacyKeyColumn` | `E:/work/proto2mysql`〔2026-12-08 更正:指 `luyuan-cpp/proto2mysql` 当时的本机检出(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕 `git log -1 7dbda68` |
 | 5 | guild/guild_member/guild_schema_migration 手写 DDL 在 `mmorpg`;遗留迁移过程在同文件 | `deploy/mysql-init/guild_friend_tables.sql:6-40`、`:69-210` |
 | 6 | guild 启动先跑 `MigrateLegacyRankScores`,失败 panic;随后 `RebuildRanks` | `go/guild/guild.go:137-145` |
 | 7 | friend 启动与写事务都读 `guild_schema_migration` 的 `friend_capacity_backfill_v1` | `go/friend/friend.go:45`;`friend_repo.go:26,59-93,202,341,412` |
@@ -421,26 +421,26 @@ func (c *Config) Validate() error {
 		return err
 	}
 	if c.Timeout <= 0 || c.Timeout > MaxRpcTimeoutMs {
-		return fmt.Errorf("Timeout(%d ms)必须在 (0, %d] 内:上限 = 路由服 ForwardTimeoutMs(5000)− 1000",
+		return fmt.Errorf("Timeout (%d ms) must be within (0, %d]: the upper bound is the router's ForwardTimeoutMs(5000) - 1000",
 			c.Timeout, MaxRpcTimeoutMs)
 	}
 	ds := c.DataServiceRpc.Timeout
 	if ds < MinDataServiceRpcTimeoutMs || ds > MaxDataServiceRpcTimeoutMs {
-		return fmt.Errorf("DataServiceRpc.Timeout(%d ms)必须在 [%d, %d] 内:0 = 不设客户端超时,上限见帮会二期契约 §2",
+		return fmt.Errorf("DataServiceRpc.Timeout (%d ms) must be within [%d, %d]: 0 = no client timeout, see guild phase-2 contract §2 for the upper bound",
 			ds, MinDataServiceRpcTimeoutMs, MaxDataServiceRpcTimeoutMs)
 	}
 	reserveMs := InBandReplyReserve.Milliseconds()
 	if ds+HomeZoneLookupBudgetMs+reserveMs > c.Timeout {
-		return fmt.Errorf("超时预算不足:DataServiceRpc.Timeout(%d)+ 归属区查询(%d)+ 回包余量(%d)= %d ms > Timeout(%d ms);"+
-			"建帮最坏要串行做归属区查询和同步领号段,超出会变成 DeadlineExceeded 而不是业务 tip",
+		return fmt.Errorf("timeout budget too small: DataServiceRpc.Timeout(%d) + home zone lookup(%d) + reply reserve(%d) = %d ms > Timeout(%d ms); "+
+			"creating a guild may have to run the home zone lookup and a synchronous ID segment fetch back to back, and overrunning surfaces as DeadlineExceeded instead of a business tip",
 			ds, HomeZoneLookupBudgetMs, reserveMs, ds+HomeZoneLookupBudgetMs+reserveMs, c.Timeout)
 	}
 	dsn, err := mysqldriver.ParseDSN(c.MySQL.DataSource)
 	if err != nil {
-		return errors.New("MySQL.DataSource 无法解析(原文含口令,不打印)")
+		return errors.New("MySQL.DataSource cannot be parsed (not printed because it contains the password)")
 	}
 	if dsn.DBName != data.DatabaseName {
-		return fmt.Errorf("MySQL.DataSource 的库名必须是 %q(得到 %q):帮会表只建在独占库(D-14)",
+		return fmt.Errorf("MySQL.DataSource database name must be %q (got %q): guild tables live only in their dedicated database (port-decisions D-14)",
 			data.DatabaseName, dsn.DBName)
 	}
 	return nil
@@ -500,6 +500,8 @@ const lockBusyAttempts = 3
 var lockBusyRetryDelay = 2 * time.Second
 ```
 
+> **现状更正(2026-12-08)**:常驻入口已拒绝 `Schema.AutoMigrate=true`(报 `resident service must not run automatic DDL, disable AutoMigrate and run -migrate explicitly`,与 trade / friend / player_inbox 同文),启动期只跑只读 `schemamigrate.Plan`。Plan 不取迁移锁(`go/schemamigrate/schemamigrate.go` 的 Plan 注释;`ErrLockBusy` 只由 Up 取锁时产生),常驻实例之间不会互等,所以 `lockBusyAttempts`、`lockBusyRetryDelay` 与下文的 `runWithLockRetry` 已删除,`ensureSchema` 直接调用 `plan`。建表只走 `guild -f etc/guild.yaml -migrate`:本机由 `go_services.ps1 -Command migrate -Services match,guild -LocalMySQL` 执行(`start_game.ps1` 已接线),K8s 由 `guild-migrate` Job 执行;锁忙以退出码 3 交给 Job 的 backoff。下文 §7.4、§13、§15、§16 中 AutoMigrate=true 走 Up、进程内锁忙重试的描述是 B1 当时的方案,以本条为准。
+
 **启动顺序(新)**:
 1. `flag.Parse()` → `conf.MustLoad(*configFile, &config.AppConfig)`(Validate 自动执行,不合法直接 Fatal)。
 2. `if *migrateOnly { os.Exit(runMigration(config.AppConfig)) }`。
@@ -525,11 +527,11 @@ func requestBudgetInterceptor(budget time.Duration) grpc.UnaryServerInterceptor 
 **新增函数**(形状与 `go/trade/trade.go:322-427` 相同,名字与文案换成 guild):
 - `type schemaRunner func(ctx context.Context, db *sql.DB, opts schemamigrate.Options) (schemamigrate.Report, error)`
 - `schemaOptions()`:返回 `{Database: data.DatabaseName, Tables: data.Tables(), Logf: logx.Infof}`。
-- `runWithLockRetry(ctx, runner, db, opts) (schemamigrate.Report, error)`:最多 `lockBusyAttempts` 次。`errors.Is(err, schemamigrate.ErrLockBusy)` 且未到最后一次时,打 `logx.Infof("[guild] 迁移锁忙,%v 后重试(%d/%d)", …)`,再 `select { case <-time.After(lockBusyRetryDelay): case <-ctx.Done(): return report, ctx.Err() }`;其余情况直接返回。
+- 〔2026-12-08 已删,见本节代码块后的现状更正〕`runWithLockRetry(ctx, runner, db, opts) (schemamigrate.Report, error)`:最多 `lockBusyAttempts` 次。`errors.Is(err, schemamigrate.ErrLockBusy)` 且未到最后一次时,打 `logx.Infof("[guild] 迁移锁忙,%v 后重试(%d/%d)", …)`,再 `select { case <-time.After(lockBusyRetryDelay): case <-ctx.Done(): return report, ctx.Err() }`;其余情况直接返回。
 - `ensureSchema(ctx, db, c config.Config, up, plan schemaRunner) error`:
-  - `ShouldAutoMigrate` 为真:`report, err := runWithLockRetry(ctx, up, …)`,然后 `logReport("schemamigrate.Up", report)`。`err != nil` 时返回 `[guild] 启动期建表失败(库 mmorpg_guild),拒绝启动: %w`;`len(Manual)>0` 时返回"发现 N 项需人工处理"。
-  - 否则:`runWithLockRetry(ctx, plan, …)`。`err != nil` 或 `!report.Clean()` 时返回错误,附上 `migrateRemedyCommand`。
-  - **两种模式都要做**:`missing := missingIndexWarnings(report)`,非空时返回 `[guild] 库 mmorpg_guild 缺 %d 个 proto 声明的普通索引,拒绝启动(schemamigrate 不自动补建;开发期按 guild-phase2 §6.4 删库重建): %s`。
+  - 〔2026-12-08 更正:现在直接拒启,不跑 Up,两个 runner 都不调用〕`ShouldAutoMigrate` 为真:`report, err := runWithLockRetry(ctx, up, …)`,然后 `logReport("schemamigrate.Up", report)`。`err != nil` 时返回 `[guild] 启动期建表失败(库 mmorpg_guild),拒绝启动: %w`;`len(Manual)>0` 时返回"发现 N 项需人工处理"。
+  - 否则:`runWithLockRetry(ctx, plan, …)`〔2026-12-08 起直接 `plan(ctx, db, opts)`〕。`err != nil` 或 `!report.Clean()` 时返回错误,附上 `migrateRemedyCommand`。
+  - **两种模式都要做**:`missing := missingIndexWarnings(report)`,非空时返回 `[guild] database mmorpg_guild is missing %d proto-declared non-unique indexes, refusing to start (schemamigrate does not create them automatically; during development drop and recreate the database per docs/design/guild-phase2/01-storage.md §6.4): %s`。
 - `missingIndexWarnings(r schemamigrate.Report) []string`:返回 `r.MissingIndexes()` 各项的 `Message`(英文告警原文)。判断只看结构化类别 `FindingMissingIndex`,不匹配文案;2026-11-11 之前按 `缺索引` 前缀匹配,告警改英文后会静默失效,所以先改成按类别判断再译文案。
 - `runMigration(c config.Config) int`:`sql.Open("mysql", c.MySQL.DataSource)` → 10s 超时 `PingContext`。失败返回 `schemamigrate.ExitCode(schemamigrate.Report{}, err)`(即 1)。成功则执行 `schemamigrate.Up(context.Background(), db, schemaOptions())` → `printReport` → 返回 `ExitCode`。`-migrate` 模式**不做**锁忙重试(退出码 3 交给 Job 的 backoff),但缺索引时同样返回 4 并打印 MANUAL 行。只打印库名,不打印 DSN。
   - stdout / stderr 固定文案:开头 `guild schema migration: database=mmorpg_guild`;连接失败 `schema migration FAILED (exit 1): <err>`;Up 出错 `schema migration FAILED (exit <code>): <err>`;需人工 `schema migration needs manual action (exit 4): <n> item(s) listed above`;成功 `schema migration OK: mmorpg_guild synced from proto/guild/guild_db.proto (<n> statement(s) executed)`。
@@ -739,7 +741,7 @@ func assertGuildTablesReady(ctx context.Context, db *sql.DB, schema string) erro
 ## 13. 本地脚本(B1)
 
 - `tools/scripts/start_game.ps1`:在 trade 预检块(403-430)之后照同样形状加帮会块,条件为 `if ('guild' -notin $skippedServices)`;查询 `SCHEMA_NAME = ''mmorpg_guild''`;不就绪时 `$skippedServices += 'guild'` 并输出 `Write-Warning "帮会库 mmorpg_guild 未就绪($guildDbProblem),本次跳过 guild(帮会请求会回「服务不可用」),其余服务照常启动。"`;补建命令与 trade 块相同,库名换成 `mmorpg_guild`。第 472 行已过滤 `$skippedServices`,不用再改。脚本顶部第 34 行附近的说明补一条"MySQL 独占库 mmorpg_guild 未就绪"。trade 块是他人未提交的改动,不抽公共函数,避免冲突。
-- `tools/scripts/go_services.ps1`:**不改**。dev 档建表走 yaml 的 `Schema.AutoMigrate: true`;多开时首次建表的锁竞争由 ensureSchema 在进程内重试(§7.4)。
+- `tools/scripts/go_services.ps1`:**不改**。dev 档建表走 yaml 的 `Schema.AutoMigrate: true`;多开时首次建表的锁竞争由 ensureSchema 在进程内重试(§7.4)。〔2026-12-08 更正:`go/guild/etc/guild.yaml` 现为 `AutoMigrate: false`,常驻入口拒绝 true;本机先跑 `go_services.ps1 -Command migrate -Services match,guild -LocalMySQL` 建表,常驻实例只读核对、不取锁,没有进程内重试,见 §7.4 现状更正〕
 
 ## 14. K8s(记录,不在 B1 落地)
 
@@ -756,7 +758,7 @@ guild 目前没有 ConfigMap 和 manifest。部署 guild 时一次补齐:
 | guild 实际解析到旧版 proto2mysql(h1:s5du1n) | Up 报 1170(BLOB/TEXT 列建键未给长度),guild 拒绝启动 | §7.1:补上与 schemamigrate 相同的 replace;§18 第 0 步事先拦住 |
 | 库不存在或 appuser 无权限 | `NewServiceContext` 的 `db.Ping` 报 Unknown database 并 panic;`-migrate` 退出码 1;start_game 预检跳过 guild | root 执行 §3 两句 |
 | DDL 执行中进程被杀 | 台账留下 dirty,下次 Up/Plan 返回 `ErrDirty`,拒绝启动 | 未上线:删库重建(§6.4);上线后人工核对 `mmorpg_guild.schema_migrations` |
-| 本地多开首次同时建表 | 等锁超过 10s 的一方拿到 `ErrLockBusy`,进程内间隔 2s 重试,最多 3 次;仍忙则拒绝启动 | 再启动一次(这时表已建好,Up 为 0 条语句) |
+| 本地多开首次同时建表 | 等锁超过 10s 的一方拿到 `ErrLockBusy`,进程内间隔 2s 重试,最多 3 次;仍忙则拒绝启动 | 再启动一次(这时表已建好,Up 为 0 条语句)〔2026-12-08 起不再出现:常驻实例不建表,只读核对不取锁;两个 `-migrate` 同时跑时后到的一方退出码 3,重跑即可,见 §7.4 现状更正〕 |
 | 类型漂移、缺唯一键 | Report.Manual 非空,拒绝启动 | 开发期删库重建;上线后单独设计 |
 | 后续批次加了 OptionIndex 组,库是旧的 | 报告里出现缺普通索引项(`FindingMissingIndex`,文案以 `missing index` 开头),ensureSchema 拒绝启动 | 开发期删库重建(§6.4 规则 5) |
 | 请求内 I/O 超预算 | 预算 ctx 到期,logic 回 `kGuildIdGenUnavailable` 或内部错误,整个请求 ≤ 4000ms | 查 data_service / MySQL 延迟 |
@@ -783,7 +785,7 @@ B1 不涉及 C++ gtest 和 Unity EditMode:C++ 只登记生成物,没有 C++ 逻�
 - `TestValidateTimeoutBudget`(表驱动,都基于 minimalGuildYaml 反序列化后改字段,再直接调 `c.Validate()`):
   - 通过:(Timeout 4000, DS 2000)、(3500, 1500)、(4000, 500)。
   - 报错:(4001, 2000)、(10000, 2000)、(0, 2000)、(3999, 2000)(预算不足)、(4000, 3000)(预算不足)、(4000, 0)、(4000, 499)、(4000, 3001)。
-  - 断言预算不足时的错误文案含 `超时预算不足`。
+  - 断言预算不足时的错误文案含 `timeout budget too small`。
 - `TestValidateCallsEmbeddedRpcServerConfValidate`:`Auth: true` 且 `Redis` 为零值 → 报错;`Auth: false` → 不因 Redis 报错。
 - `TestValidateRequiresGuildDatabase`:库名 `/mmorpg` 报错;`/mmorpg_guild` 通过;`"u:p4ss@tcp(::bad"` 报错,且错误文案不含 `p4ss`。
 - `TestEtcYamlPassesValidate`:`conf.Load("../../etc/guild.yaml")` 成功,`Timeout==4000`,`DataServiceRpc.Timeout==2000`,`ShouldAutoMigrate()==true`,`RequestBudget()==3500*time.Millisecond`。
@@ -794,10 +796,10 @@ B1 不涉及 C++ gtest 和 Unity EditMode:C++ 只登记生成物,没有 C++ 逻�
 - 第 65、121、147 行的 `buildUnaryInterceptors(ks)` 改为 `buildUnaryInterceptors(ks, time.Second)`。
 - `TestRequestBudgetInterceptorSetsDeadline`:经 `chainUnary(buildUnaryInterceptors(killswitch.New(killswitch.Config{}), 300*time.Millisecond), …)` 调一个不被关停的方法(`GuildService_GetGuild_FullMethodName`,`context.Background()`,不带会话 metadata;`internal/session/session.go:14` 规定无会话即内部调用,放行)。handler 里取 `ctx.Deadline()`,断言存在且距 now 在 (200ms, 300ms] 内。再单独对 `requestBudgetInterceptor(50*time.Millisecond)` 断言:handler 内 `<-ctx.Done()` 在 200ms 内返回 `context.DeadlineExceeded`。
 - `TestHomeZoneBudgetMirrorsLogic`:`time.Duration(config.HomeZoneLookupBudgetMs)*time.Millisecond == logic.DefaultHomeZoneLookupTimeout`。
-- `TestEnsureSchemaStrategy`:照 `trade_test.go:308-345` 的 fakeSchemaRunner 和 7 个用例改名复制,再加 5 个用例(`lockBusyRetryDelay` 在用例里置 0,`t.Cleanup` 还原):
+- `TestEnsureSchemaStrategy`:照 `trade_test.go:308-345` 的 fakeSchemaRunner 和 7 个用例改名复制,再加 5 个用例(`lockBusyRetryDelay` 在用例里置 0,`t.Cleanup` 还原)。〔2026-12-08 更正:AutoMigrate=true 的 7 条用例改名为「AutoMigrate=true 拒启(Up 本会…)」,只断言错误含 `must not run automatic DDL` 且 up / plan 两个 runner 都是 0 次调用,不再看 wantErr / wantCalls;`lockBusyRetryDelay` 随 `runWithLockRetry` 删除。下面第 1～3、5 条现在都是这种拒启断言,第 4 条照旧〕
   1. Up 前两次返回 `ErrLockBusy`、第三次成功 → nil,调用 3 次。
   2. Up 三次都 `ErrLockBusy` → 返回错误,`errors.Is(err, schemamigrate.ErrLockBusy)`,调用 3 次。
-  3. Up 成功,但报告含一条缺索引项(`Findings` 里 `FindingMissingIndex`、表 `guild`、索引 `idx_guild_1`,`Warnings` 里是同一条英文原文)→ 返回错误,文案含 `缺 1 个`。
+  3. Up 成功,但报告含一条缺索引项(`Findings` 里 `FindingMissingIndex`、表 `guild`、索引 `idx_guild_1`,`Warnings` 里是同一条英文原文)→ 返回错误,文案含 `missing 1 proto-declared`。
   4. AutoMigrate=false,Plan 返回 Clean,但报告含同样的缺索引项 → 返回错误。
   5. 报告只有多余列项(`FindingExtraColumn`)→ nil。
 - `TestSchemaOptionsTargetsGuildDatabase`:`Database=="mmorpg_guild"`;`len(Tables)==len(data.Tables())==4`。
@@ -1073,7 +1075,7 @@ func resetGuildSchemaViaMigrate(t *testing.T, ctx context.Context, db *sql.DB) {
 | 8 | minor | 新增的 C++ 生成物没登记,文件清单超 30 | **已采纳**(采用方案 A,但算数另行修正) | 复核属实:`cpp/generated/proto/guild/guild.pb.cc` 存在;trade_table 在 CMakeLists:122、vcxproj:122,233、filters:294,611 都有登记。落点:§17.1 第 21–23 项登记 `guild_db.pb.cc/.h`;§18 第 3 步串行跑 MSBuild。评审说"把 D-14 移到文档批就能 ≤30",这个算数不对:原 29 − 1(D-14)+ 3(C++)= 31,再加上为清理 `uk_name` 注释必须改的 `constants.go`,共 32。所以拆成 B1(23)+ B1b(9,merge_zone 与 data_consistency_check),并规定 B1 与 B1b 之间不得跑真实合服(§0、§15、§21 偏差 2)。D-14 修订是文档,不占名额,随 B1 提交 |
 | 9 | minor | `Validate` 遮蔽了嵌入的 `RpcServerConf.Validate` | **已采纳** | 复核属实(go-zero v1.9.2 `zrpc/config.go:82-88`)。落点:§7.3 第一行先调 `c.RpcServerConf.Validate()`;§16 加 Auth=true 且缺 Redis 必须报错的用例 |
 | 10 | minor | 测试助手只挡正式库名,DSN 指错会误删别的库 | **已采纳** | 复核属实:appuser 对 testdb、zone_N_db、mmorpg_trade 都有 ALL 权限。落点:§16.1 改为白名单 `^(guild_test|guild_it_\d+_\d+)$`,不匹配就 `t.Fatalf`,并加 `TestGuildTestDBNamePattern` |
-| 11 | minor | 本地多开时首次建表互相等锁 | **已采纳** | 复核属实:`go_services.ps1:155` 允许多开,`schemamigrate.go:98` 等锁 10s。落点:§7.4 `runWithLockRetry` 最多试 3 次、间隔 2s,且感知 ctx;`-migrate` 模式不在进程内重试(退出码 3 交给 Job 的 backoff);§16 加"锁忙两次后成功"和"三次都忙"的用例;§15 更新恢复方式 |
+| 11 | minor | 本地多开时首次建表互相等锁 | **已采纳** | 复核属实:`go_services.ps1:155` 允许多开,`schemamigrate.go:98` 等锁 10s。落点:§7.4 `runWithLockRetry` 最多试 3 次、间隔 2s,且感知 ctx;`-migrate` 模式不在进程内重试(退出码 3 交给 Job 的 backoff);§16 加"锁忙两次后成功"和"三次都忙"的用例;§15 更新恢复方式〔2026-12-08 作废:常驻入口只跑只读 Plan、不取锁,重试已删,见 §7.4 现状更正〕 |
 | 12 | minor | §18 第 9 步的静态检查会失败 | **已采纳** | 复核属实,而且比评审列的还多:`guild_repo.go:30,32,596,600-601`、`constants.go:44`、`guild_logic.go:60`、`guild_repo_zone_test.go:27-33,100`、`guild_repo_test.go:159,169`、`rank_zone_integration_test.go:116,126`;B1b 另有 `guild_step.go:7-8,12,82-83`、`integration_test.go:133,137`、`audit_resources.go:445`。落点:§1 第 17 行列全;§8、§10、§16 逐条给出改写;§18 的 rg 规则按 B1 / B1b 拆开,都包含 `uk_player` 和 `guild_friend_tables` |
 | 13 | minor | 并行会话状态的描述已过时 | **已采纳** | 复核属实(2026-09-16 的 git status)。落点:§1 第 24 行、§17.4 如实记录,并要求落码前重跑;§18 第 0 步要求 schemamigrate 的 go.mod/go.sum 已提交且 h1 一致;另外发现 `cpp/generated/proto/guild/guild.grpc.pb.h` 有他人改动,§18 第 1 步要求核对 |
 | 14 | minor | 时间戳类型与 AGENTS 规定不一致 | **已采纳**(只改 repo 层) | 复核属实(`guild_repo.go:50,62-63`)。落点:§8.1 `GuildData/MemberData` 改为 uint64;§8.2 logic 用 `uint64(time.Now().UnixMilli())`,在 proto 边界转回 int64。`guild.proto` 的三个字段 B1 不动(客户端协议归 B2),建议 B2 一并改成 uint64(§21 偏差 6);§18 加 rg 检查 |

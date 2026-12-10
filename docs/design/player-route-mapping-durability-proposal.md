@@ -61,7 +61,7 @@
 
 ### 3.1 位置
 
-- **库**：data_service 的 `SnapshotMySQL.DBName`。data_service 已在这里存 `id_segment`、`player_name`（`go/data_service/internal/store/schema.go:20-30`）。
+- **库**：data_service 的 `SnapshotMySQL.DBName`。data_service 已在这里存 `id_segment`、`player_name`（`go/data_service/internal/store/schema.go:20-30`）。（2026-12-08：`id_segment` 已于 2026-10-30 删除）
 - **建表方式**：
   - 照 `id_segment`、`player_name` 的先例，走手写 DDL，放进 `bootstrapTables`（`schema.go:47-68`、`:153-161`）。原因是需要 VARCHAR 的 run_id、可空列、二级索引和 CHECK，而 proto2mysql 会把 string 渲染成 MEDIUMTEXT（`schema.go:47-49`）。
   - 同时在 `proto/common/database/rollback_database_table.proto` 追加对应 message，加进 `TableMessages()`（`schema.go:1195-1206`），只用来做列漂移守卫。

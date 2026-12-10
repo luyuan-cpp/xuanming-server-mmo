@@ -457,6 +457,12 @@ public interface SkillTableOrBuilder extends
   int getBanPoolCategory();
 
   /**
+   * <code>uint32 clone_pool_mask = 64;</code>
+   * @return The clonePoolMask.
+   */
+  int getClonePoolMask();
+
+  /**
    * <code>repeated .Skillrequired_item required_item = 21;</code>
    */
   java.util.List<com.game.table.Skillrequired_item> 

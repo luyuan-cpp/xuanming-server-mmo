@@ -70,7 +70,7 @@ func (w *Worker) Run(ctx context.Context) {
 }
 func (w *Worker) Tick(ctx context.Context) error {
 	if w.Repo == nil || w.Mail == nil {
-		return errors.New("排行榜奖励工作器未装配")
+		return errors.New("rank reward worker is not wired")
 	}
 	now := uint64(w.now().UnixMilli())
 	scan, cancel := context.WithTimeout(ctx, time.Second)

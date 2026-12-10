@@ -183,10 +183,10 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 		case 0, tipEquipNotEquipped:
 			// 卸下了,或者它已经不在装备栏里 —— 两种都是目标状态
 		case tipEquipBagFull:
-			fail("prep-bag-full", "人物背包已满,卸不下上一轮留在身上的装备 item_id=%d。%s",
+			fail("prep-bag-full", "the inventory is full, so equipment item_id=%d left worn by the previous run cannot be unequipped. %s",
 				worn.GetItemId(), equipForgeResetHint())
 		default:
-			fail("prep-unequip", "卸下 item_id=%d 被拒: tip=%s", worn.GetItemId(), equipTipText(change.tip))
+			fail("prep-unequip", "unequipping item_id=%d was rejected: tip=%s", worn.GetItemId(), equipTipText(change.tip))
 		}
 	}
 	bags, err = equipForgeReadBags(session)
@@ -194,11 +194,11 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 		fail("prep-bags", "%v", err)
 	}
 	if len(bags.equipment.GetItems()) != 0 {
-		fail("prep-equipment-not-empty", "全部卸下之后装备栏仍有 %d 件", len(bags.equipment.GetItems()))
+		fail("prep-equipment-not-empty", "the equipment bag still holds %d items after unequipping everything", len(bags.equipment.GetItems()))
 	}
 	// kEquipGemNotOwned 靠「从不发放 2103」来造。包里真有的话,第 2 步那条请求会把它嵌上去 —— 在动手之前就拦住。
 	if owned := equipForgeConfigCount(bags.inventory, equipForgeGemNeverGranted); owned != 0 {
-		fail("prep-unexpected-gem", "人物背包里有 %d 颗 config_id=%d:本冒烟从不发放它,靠它造 kEquipGemNotOwned。%s",
+		fail("prep-unexpected-gem", "the inventory holds %d of config_id=%d: this smoke never grants it and relies on that to provoke kEquipGemNotOwned. %s",
 			owned, equipForgeGemNeverGranted, equipForgeResetHint())
 	}
 	grantedWeapon := false
@@ -207,12 +207,12 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 		// 包里已有 1101 却一把都挑不中,而且强化上限是 0:强化没开放(EquipEnhance 表没导,或 scene 不是同批产物)。
 		// 这时再发一把新的同样挑不中,只会让这个删不掉东西的账号每重跑一次多一把 —— 直接判红,不发。
 		if weapons := equipBagItemsOfConfig(bags.inventory, equipForgeWeapon); len(weapons) > 0 && weapons[0].GetEnhanceMaxLevel() == 0 {
-			fail("prep-target", "人物背包里已有 %d 把 config_id=%d,但 enhance_max_level = 0(强化未开放:EquipEnhance 表没导,"+
-				"或 scene 不是用同批产物重启的),不再发新装备", len(weapons), equipForgeWeapon)
+			fail("prep-target", "the inventory already holds %d of config_id=%d, but enhance_max_level = 0 (enhancement is not open: the EquipEnhance table was not exported, "+
+				"or scene was not restarted with the same build output), so no new equipment is granted", len(weapons), equipForgeWeapon)
 		}
 		// 没有还能强化的 1101(新账号,或者上一把已经 +12):发一把新的。先看放不放得下,发不进去的失败信息不如这条直白
 		if free := equipBagFreeSlots(bags.inventory); free < 1 {
-			fail("prep-bag-space", "人物背包没有空位再发一把 config_id=%d(容量 %d;强化到上限的旧装备删不掉,会越攒越多)。%s",
+			fail("prep-bag-space", "the inventory has no free slot for another config_id=%d (capacity %d; old equipment enhanced to the cap cannot be deleted, so it keeps piling up). %s",
 				equipForgeWeapon, bags.inventory.GetLayout().GetCapacity(), equipForgeResetHint())
 		}
 		bag, err := equipForgeGrant(session, equipForgeWeapon, 1)
@@ -221,8 +221,8 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 		}
 		grantedWeapon = true
 		if target = equipForgePickTarget(bag); target == nil {
-			fail("prep-target", "新发了一把 config_id=%d,人物背包里仍没有 enhance_level < enhance_max_level 的:"+
-				"多半是 enhance_max_level = 0(EquipEnhance 表没导,或 scene 不是用同批产物重启的)", equipForgeWeapon)
+			fail("prep-target", "granted a new config_id=%d, but the inventory still has none with enhance_level < enhance_max_level: "+
+				"most likely enhance_max_level = 0 (the EquipEnhance table was not exported, or scene was not restarted with the same build output)", equipForgeWeapon)
 		}
 	}
 	targetId := target.GetItemId()
@@ -240,10 +240,10 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 		case 0:
 			removedGems++
 		case equipForgeTipGemBagFull:
-			fail("prep-bag-full", "人物背包已满,取不下上一轮留在 %d 号孔里的宝石 config_id=%d。%s",
+			fail("prep-bag-full", "the inventory is full, so the gem the previous run left in socket %d (config_id=%d) cannot be removed. %s",
 				socket.GetSocket(), socket.GetGemConfigId(), equipForgeResetHint())
 		default:
-			fail("prep-remove-gem", "取下 %d 号孔的宝石被拒: tip=%s", socket.GetSocket(), equipTipText(change.tip))
+			fail("prep-remove-gem", "removing the gem from socket %d was rejected: tip=%s", socket.GetSocket(), equipTipText(change.tip))
 		}
 	}
 	if removedGems > 0 || grantedWeapon {
@@ -263,7 +263,7 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 	}
 	target, worn := bags.item(targetId)
 	if target == nil || worn {
-		fail("prep-target", "预备后目标 item_id=%d 应在人物背包里(找到=%t,穿着=%t)", targetId, target != nil, worn)
+		fail("prep-target", "after preparation the target item_id=%d should be in the inventory (found=%t, worn=%t)", targetId, target != nil, worn)
 	}
 	startLevel := target.GetEnhanceLevel()
 	zap.L().Info("[equip-forge-smoke] step 0: prepared",
@@ -275,17 +275,17 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 
 	// ---- 步骤 1:显示(强化预览 / 孔位 / 宝石物品) ----
 	if err := checkEquipForgeTargetDisplay(target); err != nil {
-		fail("display-target", "config_id=%d item_id=%d: %v。%s", target.GetConfigId(), targetId, err, equipForgeDisplayHint())
+		fail("display-target", "config_id=%d item_id=%d: %v. %s", target.GetConfigId(), targetId, err, equipForgeDisplayHint())
 	}
 	for _, socket := range target.GetGemSockets() {
 		if socket.GetGemConfigId() != 0 {
-			fail("display-sockets-not-empty", "预备段取下全部宝石之后,%d 号孔仍显示 gem_config_id=%d",
+			fail("display-sockets-not-empty", "after the preparation step removed every gem, socket %d still shows gem_config_id=%d",
 				socket.GetSocket(), socket.GetGemConfigId())
 		}
 	}
 	gems := equipBagItemsOfConfig(bags.inventory, equipForgeGemAttackL1)
 	if len(gems) == 0 {
-		fail("display-gem", "预备后人物背包里没有 config_id=%d", equipForgeGemAttackL1)
+		fail("display-gem", "after preparation the inventory has no config_id=%d", equipForgeGemAttackL1)
 	}
 	for _, gem := range gems {
 		if err := checkEquipForgeGemItem(gem, equipForgeGemTypeAttack); err != nil {
@@ -294,7 +294,7 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 	}
 	// 第 4 步要断言「物伤 / 法伤各 + 宝石值」:只有「伤害」这个属性是两项攻击各加 N(一期设计文档 §2.1)
 	if attrId := gems[0].GetGemAttr().GetAttrId(); attrId != equipAttrDamage {
-		fail("display-gem-attr", "config_id=%d 的 gem_attr.attr_id=%d,应为 %d(伤害)。EquipGem 表改了的话要同步改本文件顶部的常量",
+		fail("display-gem-attr", "config_id=%d has gem_attr.attr_id=%d, want %d (damage). If the EquipGem table changed, update the constants at the top of this file to match",
 			equipForgeGemAttackL1, attrId, equipAttrDamage)
 	}
 	gemValue := gems[0].GetGemAttr().GetValue()
@@ -314,24 +314,24 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 		want uint32
 		send func() (equipForgeChange, error)
 	}{
-		{"reject-not-gem", "InlayGem(强化石)", equipForgeTipGemNotGem, func() (equipForgeChange, error) {
+		{"reject-not-gem", "InlayGem(enhancement stone)", equipForgeTipGemNotGem, func() (equipForgeChange, error) {
 			return equipForgeInlay(session, targetId, equipForgeSocketAttack, equipForgeStone)
 		}},
-		{"reject-socket-invalid", "InlayGem(武器没有的孔)", equipForgeTipGemSocketInvalid, func() (equipForgeChange, error) {
+		{"reject-socket-invalid", "InlayGem(socket the weapon does not have)", equipForgeTipGemSocketInvalid, func() (equipForgeChange, error) {
 			return equipForgeInlay(session, targetId, equipForgeAbsentSocket, equipForgeGemAttackL1)
 		}},
-		{"reject-type-mismatch", "InlayGem(攻击孔嵌防御宝石)", equipForgeTipGemTypeMismatch, func() (equipForgeChange, error) {
+		{"reject-type-mismatch", "InlayGem(defense gem in an attack socket)", equipForgeTipGemTypeMismatch, func() (equipForgeChange, error) {
 			return equipForgeInlay(session, targetId, equipForgeSocketAttack, equipForgeGemDefenseL1)
 		}},
-		{"reject-not-owned", "InlayGem(背包里没有的宝石)", equipForgeTipGemNotOwned, func() (equipForgeChange, error) {
+		{"reject-not-owned", "InlayGem(gem not in the bag)", equipForgeTipGemNotOwned, func() (equipForgeChange, error) {
 			return equipForgeInlay(session, targetId, equipForgeSocketAttack, equipForgeGemNeverGranted)
 		}},
-		{"reject-socket-empty", "RemoveGem(空孔)", equipForgeTipGemSocketEmpty, func() (equipForgeChange, error) {
+		{"reject-socket-empty", "RemoveGem(empty socket)", equipForgeTipGemSocketEmpty, func() (equipForgeChange, error) {
 			return equipForgeRemove(session, targetId, equipForgeSocketAttack)
 		}},
 		// expected_level 与服务器的有效等级对不上(旧请求重发 / 快照过期):整笔拒绝,金币、材料、等级都不动。
 		// 判在「强化开放」之后、满级 / 金币 / 材料之前,所以这一条不必先补金币与材料。
-		{"reject-enhance-stale-level", "EnhanceEquip(expected_level 对不上)", equipForgeTipEnhanceLevelChanged, func() (equipForgeChange, error) {
+		{"reject-enhance-stale-level", "EnhanceEquip(expected_level mismatch)", equipForgeTipEnhanceLevelChanged, func() (equipForgeChange, error) {
 			return equipForgeEnhance(session, targetId, startLevel+1)
 		}},
 		// 下面两条是 handler 守护段的参数粗检(§4.4),到不了 PlayerEquipSystem
@@ -348,11 +348,11 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 			fail(rejection.step, "%v", err)
 		}
 		if change.tip != rejection.want {
-			fail(rejection.step, "%s 应回 %s,实际 tip=%s(0 = 没有被拒,账号状态已被改动;下一轮的预备段会收拾)",
+			fail(rejection.step, "%s should return %s, got tip=%s (0 = not rejected, so the account state was changed; the next run's preparation step will clean up)",
 				rejection.what, equipTipText(rejection.want), equipTipText(change.tip))
 		}
 		if err := session.expectBagsUnchanged(bags.inventory, bags.equipment); err != nil {
-			fail(rejection.step+"-unchanged", "%s 被拒之后: %v", rejection.what, err)
+			fail(rejection.step+"-unchanged", "after %s was rejected: %v", rejection.what, err)
 		}
 	}
 	zap.L().Info("[equip-forge-smoke] step 2: rejections ok", zap.Int("cases", len(rejections)))
@@ -370,7 +370,7 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 		fail("enhance-bag", "%v", err)
 	}
 	if forged.tip != 0 {
-		fail("enhance-bag", "强化背包里的装备被拒: tip=%s(强化前 +%d)", equipTipText(forged.tip), startLevel)
+		fail("enhance-bag", "enhancing the equipment in the inventory was rejected: tip=%s (+%d before enhancing)", equipTipText(forged.tip), startLevel)
 	}
 	if forged.replayed {
 		fail("enhance-bag", "the first enhance with a fresh client_request_id=%d came back replayed = true",
@@ -382,11 +382,11 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 	}
 	target, _ = after.item(targetId)
 	if err := checkEquipForgeTargetDisplay(target); err != nil {
-		fail("enhance-bag-display", "强化后 item_id=%d: %v", targetId, err)
+		fail("enhance-bag-display", "after enhancing item_id=%d: %v", targetId, err)
 	}
 	// 响应里的两个包是客户端直接拿来覆盖本地缓存的,必须就是 GetBag 读到的全量真相
 	if err := session.expectBagsUnchanged(after.inventory, after.equipment); err != nil {
-		fail("enhance-bag-snapshot", "强化响应里的快照与随后 GetBag 读到的不一致: %v", err)
+		fail("enhance-bag-snapshot", "the snapshots in the enhance response differ from what GetBag read right after: %v", err)
 	}
 	// 结果不明之后的重发(docs/design/client-request-idempotency.md §2.1):同一个请求对象原样再发一次,键与 expected_level
 	// 都不变。服务器先查键、后比等级,所以不论首次成败、等级变没变,都必须回首次的成败与等级并标 replayed,
@@ -433,13 +433,13 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 		fail("equip-target", "%v", err)
 	}
 	if wear.tip != 0 {
-		fail("equip-target", "穿上目标被拒: tip=%s", equipTipText(wear.tip))
+		fail("equip-target", "equipping the target was rejected: tip=%s", equipTipText(wear.tip))
 	}
 	if err := checkEquipSameItem(wear.equipment, target); err != nil {
-		fail("equip-target-kept", "穿上后强化等级 / 孔位不该变: %v", err)
+		fail("equip-target-kept", "equipping must not change the enhance level / sockets: %v", err)
 	}
 	if equipBagItem(wear.bag, targetId) != nil {
-		fail("equip-target-kept", "item_id=%d 已穿上,却还留在人物背包里(实例被复制)", targetId)
+		fail("equip-target-kept", "item_id=%d is equipped but still left in the inventory (the instance was duplicated)", targetId)
 	}
 	panel, err := session.panelAfter(wear)
 	if err != nil {
@@ -459,7 +459,7 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 			fail("enhance-worn-max", "%v", err)
 		}
 		if forged.tip != equipForgeTipEnhanceMaxLevel {
-			fail("enhance-worn-max", "目标已是 +%d(上限 %d),再强化应回 %s,实际 tip=%s",
+			fail("enhance-worn-max", "the target is already +%d (cap %d), so enhancing again should return %s, got tip=%s",
 				target.GetEnhanceLevel(), target.GetEnhanceMaxLevel(),
 				equipTipText(equipForgeTipEnhanceMaxLevel), equipTipText(forged.tip))
 		}
@@ -475,7 +475,7 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 			fail("enhance-worn", "%v", err)
 		}
 		if forged.tip != 0 {
-			fail("enhance-worn", "强化穿着的装备被拒: tip=%s(强化前 +%d)", equipTipText(forged.tip), target.GetEnhanceLevel())
+			fail("enhance-worn", "enhancing the worn equipment was rejected: tip=%s (+%d before enhancing)", equipTipText(forged.tip), target.GetEnhanceLevel())
 		}
 		after = equipForgeBags{inventory: forged.bag, equipment: forged.equipment}
 		if err := checkEquipForgeEnhance(bags, after, targetId, forged.success, forged.level); err != nil {
@@ -483,14 +483,14 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 		}
 		enhanced, _ := after.item(targetId)
 		if err := checkEquipForgeTargetDisplay(enhanced); err != nil {
-			fail("enhance-worn-display", "强化后 item_id=%d: %v", targetId, err)
+			fail("enhance-worn-display", "after enhancing item_id=%d: %v", targetId, err)
 		}
 		if forged.level != target.GetEnhanceLevel() {
 			// 穿着且等级变了:服务器重算并推面板。武器的基础属性是「伤害」,物伤 / 法伤恰好各变这一行的差值
 			delta := int64(equipForgeBaseValue(enhanced, equipAttrDamage)) - int64(equipForgeBaseValue(target, equipAttrDamage))
 			now, err := session.panelAfter(forged.equipChange)
 			if err != nil {
-				fail("enhance-worn-panel", "强化穿着的装备且等级变了(+%d -> +%d): %v", target.GetEnhanceLevel(), forged.level, err)
+				fail("enhance-worn-panel", "enhanced the worn equipment and its level changed (+%d -> +%d): %v", target.GetEnhanceLevel(), forged.level, err)
 			}
 			if err := checkEquipForgePanelShift(panel, now, delta); err != nil {
 				fail("enhance-worn-panel-shift", "%v", err)
@@ -503,7 +503,7 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 				fail("enhance-worn-panel", "%v", err)
 			}
 			if diff := equipPanelDiff(panel, now); len(diff) != 0 {
-				fail("enhance-worn-panel-changed", "强化失败且等级没变,面板却变了: %s", strings.Join(diff, "; "))
+				fail("enhance-worn-panel-changed", "the enhance failed and the level did not change, yet the panel changed: %s", strings.Join(diff, "; "))
 			}
 		}
 		target = enhanced
@@ -522,7 +522,7 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 		fail("inlay", "%v", err)
 	}
 	if forged.tip != 0 {
-		fail("inlay", "%d 号孔嵌 config_id=%d 被拒: tip=%s", equipForgeSocketAttack, equipForgeGemAttackL1, equipTipText(forged.tip))
+		fail("inlay", "inlaying config_id=%d into socket %d was rejected: tip=%s", equipForgeGemAttackL1, equipForgeSocketAttack, equipTipText(forged.tip))
 	}
 	after = equipForgeBags{inventory: forged.bag, equipment: forged.equipment}
 	if err := checkEquipForgeInlay(bags, after, targetId, equipForgeSocketAttack, equipForgeGemAttackL1); err != nil {
@@ -531,7 +531,7 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 	// 镶嵌 / 取下穿着的装备一定重算并推面板
 	inlaidPanel, err := session.panelAfter(forged.equipChange)
 	if err != nil {
-		fail("inlay-panel", "镶嵌穿着的装备之后: %v", err)
+		fail("inlay-panel", "after inlaying the worn equipment: %v", err)
 	}
 	if err := checkEquipForgePanelShift(panel, inlaidPanel, int64(gemValue)); err != nil {
 		fail("inlay-panel-shift", "%v", err)
@@ -542,7 +542,7 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 		fail("inlay-occupied", "%v", err)
 	}
 	if forged.tip != equipForgeTipGemSocketOccupied {
-		fail("inlay-occupied", "已镶的孔再嵌应回 %s,实际 tip=%s",
+		fail("inlay-occupied", "inlaying an occupied socket again should return %s, got tip=%s",
 			equipTipText(equipForgeTipGemSocketOccupied), equipTipText(forged.tip))
 	}
 	// 同时核对「镶嵌响应里的两个包」就是 GetBag 读到的全量
@@ -575,7 +575,7 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 		fail("relogin-panel", "%v", err)
 	}
 	if diff := equipPanelDiff(inlaidPanel, restoredPanel); len(diff) != 0 {
-		fail("relogin-panel-mismatch", "重登后面板与下线前不一致(强化与宝石的加成应在加载时重算出同样的值): %s",
+		fail("relogin-panel-mismatch", "the panel after relogin differs from the one before logout (loading should recompute the same enhance and gem bonuses): %s",
 			strings.Join(diff, "; "))
 	}
 	bags = restored
@@ -589,22 +589,22 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 		fail("remove", "%v", err)
 	}
 	if forged.tip != 0 {
-		fail("remove", "取下 %d 号孔的宝石被拒: tip=%s", equipForgeSocketAttack, equipTipText(forged.tip))
+		fail("remove", "removing the gem from socket %d was rejected: tip=%s", equipForgeSocketAttack, equipTipText(forged.tip))
 	}
 	after = equipForgeBags{inventory: forged.bag, equipment: forged.equipment}
 	if err := checkEquipForgeRemove(bags, after, targetId, equipForgeSocketAttack); err != nil {
 		fail("remove-reconcile", "%v", err)
 	}
 	if got := equipForgeConfigCount(after.inventory, equipForgeGemAttackL1); got != gemsBeforeInlay {
-		fail("remove-gem-count", "取下后人物背包里 config_id=%d 应回到镶嵌前的 %d 颗,实际 %d 颗",
+		fail("remove-gem-count", "after removal the inventory should hold config_id=%d back at the pre-inlay count %d, got %d",
 			equipForgeGemAttackL1, gemsBeforeInlay, got)
 	}
 	finalPanel, err := session.panelAfter(forged.equipChange)
 	if err != nil {
-		fail("remove-panel", "取下穿着的装备上的宝石之后: %v", err)
+		fail("remove-panel", "after removing the gem from the worn equipment: %v", err)
 	}
 	if diff := equipPanelDiff(panel, finalPanel); len(diff) != 0 {
-		fail("remove-not-reversible", "取下后面板应恰好回到镶嵌前(镶嵌前 -> 现在): %s", strings.Join(diff, "; "))
+		fail("remove-not-reversible", "after removal the panel should be exactly back to the pre-inlay one (pre-inlay -> now): %s", strings.Join(diff, "; "))
 	}
 	zap.L().Info("[equip-forge-smoke] step 6: gem removed, panel back to before inlay")
 
@@ -671,7 +671,7 @@ func equipForgeRequest(s *equipSmokeSession, messageId uint32, request proto.Mes
 	}
 	response, ok := body.(equipBagsResponse)
 	if !ok {
-		return equipForgeChange{}, fmt.Errorf("message_id=%d 的响应类型不符: %T", messageId, body)
+		return equipForgeChange{}, fmt.Errorf("message_id=%d response has an unexpected type: %T", messageId, body)
 	}
 	for _, snapshot := range []struct {
 		bag     *scene.BagInfo
@@ -681,7 +681,7 @@ func equipForgeRequest(s *equipSmokeSession, messageId uint32, request proto.Mes
 		{response.GetEquipment(), equipSmokeBagEquipment},
 	} {
 		if err := checkEquipForgeNoEmptyStacks(snapshot.bag); err != nil {
-			return equipForgeChange{}, fmt.Errorf("message_id=%d 响应里 bag_type=%d 的快照: %w", messageId, snapshot.bagType, err)
+			return equipForgeChange{}, fmt.Errorf("message_id=%d response snapshot of bag_type=%d: %w", messageId, snapshot.bagType, err)
 		}
 		if err := checkEquipBagSnapshot(snapshot.bag, snapshot.bagType); err != nil {
 			return equipForgeChange{}, err
@@ -722,7 +722,7 @@ func equipForgeRemove(s *equipSmokeSession, itemId uint64, socket uint32) (equip
 // 返回发完之后的人物背包全量。任何拒绝都翻成带处置建议的 error。
 func equipForgeGrant(s *equipSmokeSession, configId uint32, count uint64) (*scene.BagInfo, error) {
 	if count == 0 || count > equipForgeGrantMaxCount {
-		return nil, fmt.Errorf("GmGrantItem(config_id=%d) 要发 %d 个,超出单次上限 %d(表里这一级的材料数量改大了?)",
+		return nil, fmt.Errorf("GmGrantItem(config_id=%d) needs to grant %d, above the per-call limit %d (did the table raise this level's material count?)",
 			configId, count, equipForgeGrantMaxCount)
 	}
 	bag, tip, err := s.gmGrant(configId, uint32(count))
@@ -730,11 +730,11 @@ func equipForgeGrant(s *equipSmokeSession, configId uint32, count uint64) (*scen
 		return nil, fmt.Errorf("GmGrantItem(config_id=%d, count=%d): %w", configId, count, err)
 	}
 	if tip == tipEquipGrantInvalid {
-		return nil, fmt.Errorf("GmGrantItem(config_id=%d) 回 kEquipGrantInvalid:Item 表里没有这一行,"+
-			"需先导表(Item 表 2000 段的强化石 / 宝石新行 + 导表器)并重启 scene", configId)
+		return nil, fmt.Errorf("GmGrantItem(config_id=%d) returned kEquipGrantInvalid: the Item table has no such row, "+
+			"export the tables first (the new enhancement stone / gem rows in the Item table's 2000 range + the table exporter) and restart scene", configId)
 	}
 	if tip != 0 {
-		return nil, fmt.Errorf("GmGrantItem(config_id=%d, count=%d) 被拒: tip=%s(若是背包放不下:%s)",
+		return nil, fmt.Errorf("GmGrantItem(config_id=%d, count=%d) rejected: tip=%s (if the bag is full: %s)",
 			configId, count, equipTipText(tip), equipForgeResetHint())
 	}
 	return bag, nil
@@ -759,14 +759,14 @@ func equipForgeFund(s *equipSmokeSession, bags equipForgeBags, itemId uint64) (e
 	target, _ := bags.item(itemId)
 	next := target.GetEnhanceNext()
 	if target == nil || next == nil {
-		return equipForgeBags{}, fmt.Errorf("item_id=%d 不在两个包里,或不带 enhance_next(没有下一级可强化)", itemId)
+		return equipForgeBags{}, fmt.Errorf("item_id=%d is in neither bag, or carries no enhance_next (no next level to enhance)", itemId)
 	}
 	gold, material := equipForgeShortfall(bags.inventory, next)
 	if gold == 0 && material == 0 {
 		return bags, nil
 	}
 	if gold > math.MaxInt64 {
-		return equipForgeBags{}, fmt.Errorf("enhance_next.cost_gold=%d 超出 GmAddCurrency 的 int64 金额", next.GetCostGold())
+		return equipForgeBags{}, fmt.Errorf("enhance_next.cost_gold=%d exceeds the int64 amount of GmAddCurrency", next.GetCostGold())
 	}
 	if gold > 0 {
 		if err := equipForgeAddGold(s, int64(gold)); err != nil {
@@ -784,15 +784,15 @@ func equipForgeFund(s *equipSmokeSession, bags equipForgeBags, itemId uint64) (e
 	}
 	// GM 指令被拒(gate / scene 的 GM 闸)在上面就已经是 error;走到这里是两条指令都回了成功,背包快照却没补够
 	if gold, material := equipForgeShortfall(funded.inventory, next); gold != 0 || material != 0 {
-		return equipForgeBags{}, fmt.Errorf("补完之后仍缺 金币 %d / 材料(config_id=%d)%d 个:GM 指令回了成功,"+
-			"背包快照里却没补够(scene 发物 / 加金币没落到人物背包?)", gold, next.GetMaterialConfigId(), material)
+		return equipForgeBags{}, fmt.Errorf("still short of gold %d / material (config_id=%d) x%d after funding: the GM commands returned success, "+
+			"but the bag snapshot is not topped up (scene item grant / gold add did not land in the inventory?)", gold, next.GetMaterialConfigId(), material)
 	}
 	return funded, nil
 }
 
 // equipForgeResetHint 是「账号被占满 / 被污染,脚本自己收拾不了」时的统一处置建议。
 func equipForgeResetHint() string {
-	return fmt.Sprintf("请清号后重跑:清掉 %s 的背包存档,或把 equipForgeAccount 换成一个新账号", equipForgeAccount)
+	return fmt.Sprintf("reset the account and rerun: clear the bag save of %s, or switch equipForgeAccount to a new account", equipForgeAccount)
 }
 
 // equipForgeDisplayHint 给第 1 步(display-target)的失败信息补一句怎么修。
@@ -800,9 +800,9 @@ func equipForgeResetHint() string {
 // 但「实例未初始化」(一期掷值挂点没装上的 scene 铸出来的,服务器对它不下发 enhance_next 与 gem_sockets)
 // 不会自己变好,而预备段又是「已有就复用」,所以那种情况修好服务端之后还得换号。
 func equipForgeDisplayHint() string {
-	return fmt.Sprintf("红在 enhance_max_level / enhance_next / 孔位的话,先确认 EquipEnhance / EquipGem / EquipGemSocket 三张表已导、"+
-		"scene 是用同批产物重启的;若这把装备是在掷值挂点没生效的 scene 上铸的(实例未初始化:不带 enhance_next 与 gem_sockets),"+
-		"修好之后还要把 equipForgeAccount(现为 %s)换成新账号、或清掉该账号的背包存档再重跑", equipForgeAccount)
+	return fmt.Sprintf("if it fails on enhance_max_level / enhance_next / sockets, first confirm the EquipEnhance / EquipGem / EquipGemSocket tables are exported and "+
+		"scene was restarted with the same build output; if this equipment was forged on a scene whose roll hook was not active (instance not initialized: no enhance_next and gem_sockets), "+
+		"then after the fix also switch equipForgeAccount (now %s) to a new account, or clear that account's bag save, and rerun", equipForgeAccount)
 }
 
 func equipForgeOutcomeText(success bool) string {
@@ -855,7 +855,7 @@ func equipForgeCountsDiff(want, got map[uint32]uint64) []string {
 	var diff []string
 	for _, id := range ids {
 		if want[id] != got[id] {
-			diff = append(diff, fmt.Sprintf("config_id=%d 应有 %d 实际 %d", id, want[id], got[id]))
+			diff = append(diff, fmt.Sprintf("config_id=%d want %d got %d", id, want[id], got[id]))
 		}
 	}
 	return diff
@@ -1008,7 +1008,7 @@ func equipForgeSocketBlind(item *scene.BagItemInfo, socket uint32) *scene.BagIte
 func checkEquipForgeNoEmptyStacks(bag *scene.BagInfo) error {
 	for _, item := range bag.GetItems() {
 		if item.GetCount() == 0 {
-			return fmt.Errorf("item_id=%d config_id=%d 的 count = 0:扣到 0 的空堆没有回收", item.GetItemId(), item.GetConfigId())
+			return fmt.Errorf("item_id=%d config_id=%d has count = 0: a stack deducted to 0 was not reclaimed", item.GetItemId(), item.GetConfigId())
 		}
 	}
 	return nil
@@ -1018,13 +1018,13 @@ func checkEquipForgeNoEmptyStacks(bag *scene.BagInfo) error {
 // 有属性 id 与名称、value > 0;tier / cap / seq 恒 0(宝石不分颜色档、没有上限、不排序)。
 func checkEquipForgeGemAttr(attr *scene.EquipAttrLineInfo) error {
 	if attr.GetAttrId() == 0 || attr.GetName() == "" {
-		return fmt.Errorf("attr_id=%d name=%q:id 与名称都不能为空", attr.GetAttrId(), attr.GetName())
+		return fmt.Errorf("attr_id=%d name=%q: neither the id nor the name may be empty", attr.GetAttrId(), attr.GetName())
 	}
 	if attr.GetValue() == 0 {
-		return fmt.Errorf("attr_id=%d 的 value = 0", attr.GetAttrId())
+		return fmt.Errorf("attr_id=%d has value = 0", attr.GetAttrId())
 	}
 	if attr.GetTier() != 0 || attr.GetCap() != 0 || attr.GetSeq() != 0 {
-		return fmt.Errorf("attr_id=%d tier=%d cap=%d seq=%d,宝石属性行这三项应恒为 0",
+		return fmt.Errorf("attr_id=%d tier=%d cap=%d seq=%d, these three fields of a gem attribute line must always be 0",
 			attr.GetAttrId(), attr.GetTier(), attr.GetCap(), attr.GetSeq())
 	}
 	return nil
@@ -1034,23 +1034,23 @@ func checkEquipForgeGemAttr(attr *scene.EquipAttrLineInfo) error {
 // 且不带任何装备才有的强化 / 孔位字段。
 func checkEquipForgeGemItem(item *scene.BagItemInfo, wantType uint32) error {
 	if item.GetEquipKind() != 0 || item.GetMaxStack() <= 1 {
-		return fmt.Errorf("宝石应是可叠加的非装备物品: equip_kind=%d max_stack=%d", item.GetEquipKind(), item.GetMaxStack())
+		return fmt.Errorf("a gem must be a stackable non-equipment item: equip_kind=%d max_stack=%d", item.GetEquipKind(), item.GetMaxStack())
 	}
 	if item.GetName() == "" {
-		return fmt.Errorf("name 为空(Item 表的宝石行没有数据,需先导表)")
+		return fmt.Errorf("name is empty (the gem row of the Item table has no data; export the tables first)")
 	}
 	if item.GetGemType() != wantType {
-		return fmt.Errorf("gem_type=%d,应为 %d(0 = 服务器不认为它是宝石:EquipGem 表没导?)", item.GetGemType(), wantType)
+		return fmt.Errorf("gem_type=%d, want %d (0 = the server does not treat it as a gem: EquipGem table not exported?)", item.GetGemType(), wantType)
 	}
 	if item.GetGemAttr() == nil {
-		return fmt.Errorf("不带 gem_attr(EquipGem 表这一行的属性不存在或不被规则层接受)")
+		return fmt.Errorf("carries no gem_attr (the attribute of this EquipGem row does not exist or is not accepted by the rule layer)")
 	}
 	if err := checkEquipForgeGemAttr(item.GetGemAttr()); err != nil {
 		return fmt.Errorf("gem_attr: %w", err)
 	}
 	if item.GetEnhanceLevel() != 0 || item.GetEnhanceMaxLevel() != 0 || item.GetEnhanceBonusPermyriad() != 0 ||
 		item.GetEnhanceNext() != nil || len(item.GetGemSockets()) != 0 {
-		return fmt.Errorf("非装备物品却带着强化 / 孔位字段: enhance_level=%d enhance_max_level=%d 孔位 %d 个",
+		return fmt.Errorf("a non-equipment item carries enhancement / socket fields: enhance_level=%d enhance_max_level=%d sockets=%d",
 			item.GetEnhanceLevel(), item.GetEnhanceMaxLevel(), len(item.GetGemSockets()))
 	}
 	return nil
@@ -1061,26 +1061,26 @@ func checkEquipForgeGemItem(item *scene.BagItemInfo, wantType uint32) error {
 // 「已镶但不带 attr」是合法状态(已镶但当前不生效),生效与否由镶嵌那一步的对账另行断言。
 func checkEquipForgeSockets(sockets []*scene.EquipGemSocketInfo, want []equipForgeSocketDef) error {
 	if len(sockets) != len(want) {
-		return fmt.Errorf("应恰有 %d 个孔,实际 %d 个(0 个 = 实例未初始化,或 EquipGemSocket 表没导)", len(want), len(sockets))
+		return fmt.Errorf("want exactly %d sockets, got %d (0 = instance not initialized, or EquipGemSocket table not exported)", len(want), len(sockets))
 	}
 	for index, socket := range sockets {
 		def := want[index]
 		if socket.GetSocket() != def.socket || socket.GetGemType() != def.gemType {
-			return fmt.Errorf("第 %d 个孔是 socket=%d gem_type=%d,应为 socket=%d gem_type=%d(按 socket 升序下发)",
+			return fmt.Errorf("socket index %d is socket=%d gem_type=%d, want socket=%d gem_type=%d (sent in ascending socket order)",
 				index, socket.GetSocket(), socket.GetGemType(), def.socket, def.gemType)
 		}
 		if socket.GetName() == "" {
-			return fmt.Errorf("%d 号孔的名称为空(EquipGemSocket 表的 name 列没有数据?)", socket.GetSocket())
+			return fmt.Errorf("socket %d has an empty name (the name column of the EquipGemSocket table has no data?)", socket.GetSocket())
 		}
 		if socket.GetGemConfigId() == 0 {
 			if socket.GetAttr() != nil || socket.GetGemName() != "" {
-				return fmt.Errorf("%d 号孔是空孔(gem_config_id = 0),却带着宝石名 %q 或属性", socket.GetSocket(), socket.GetGemName())
+				return fmt.Errorf("socket %d is empty (gem_config_id = 0) but carries gem name %q or an attribute", socket.GetSocket(), socket.GetGemName())
 			}
 			continue
 		}
 		if socket.GetAttr() != nil {
 			if err := checkEquipForgeGemAttr(socket.GetAttr()); err != nil {
-				return fmt.Errorf("%d 号孔的 attr: %w", socket.GetSocket(), err)
+				return fmt.Errorf("socket %d attr: %w", socket.GetSocket(), err)
 			}
 		}
 	}
@@ -1096,24 +1096,24 @@ func checkEquipForgeSockets(sockets []*scene.EquipGemSocketInfo, want []equipFor
 func checkEquipForgeBaseLines(item *scene.BagItemInfo, want []equipBaseAttr) error {
 	lines := item.GetBaseAttrs()
 	if len(lines) != len(want) {
-		return fmt.Errorf("应恰有 %d 行,实际 %d 行", len(want), len(lines))
+		return fmt.Errorf("want exactly %d lines, got %d", len(want), len(lines))
 	}
 	next := item.GetEnhanceNext()
 	for index, line := range lines {
 		expected := want[index]
 		if line.GetAttrId() != expected.attrId {
-			return fmt.Errorf("第 %d 行应是 attr_id=%d,实际 attr_id=%d", index, expected.attrId, line.GetAttrId())
+			return fmt.Errorf("line %d should be attr_id=%d, got attr_id=%d", index, expected.attrId, line.GetAttrId())
 		}
 		if line.GetTier() != equipTierBase || line.GetCap() != 0 || line.GetSeq() != uint32(index) || line.GetName() == "" {
-			return fmt.Errorf("第 %d 行 tier=%d cap=%d seq=%d name=%q,基础属性应为 tier=0 cap=0、seq 从 0 递增、名称非空",
+			return fmt.Errorf("line %d tier=%d cap=%d seq=%d name=%q, a base attribute must have tier=0 cap=0, seq increasing from 0 and a non-empty name",
 				index, line.GetTier(), line.GetCap(), line.GetSeq(), line.GetName())
 		}
 		if line.GetValue() < line.GetEnhanceBonus() || line.GetValue()-line.GetEnhanceBonus() != expected.value {
-			return fmt.Errorf("第 %d 行 value=%d enhance_bonus=%d,value − enhance_bonus 应等于表值 %d",
+			return fmt.Errorf("line %d value=%d enhance_bonus=%d, value - enhance_bonus should equal the table value %d",
 				index, line.GetValue(), line.GetEnhanceBonus(), expected.value)
 		}
 		if bonus := equipForgeScale(expected.value, item.GetEnhanceBonusPermyriad()) - expected.value; line.GetEnhanceBonus() != bonus {
-			return fmt.Errorf("第 %d 行 enhance_bonus=%d,应为 表值 %d × %d / 10000(向下取整)= %d",
+			return fmt.Errorf("line %d enhance_bonus=%d, want table value %d * %d / 10000 (rounded down) = %d",
 				index, line.GetEnhanceBonus(), expected.value, item.GetEnhanceBonusPermyriad(), bonus)
 		}
 		preview := uint64(0)
@@ -1121,7 +1121,7 @@ func checkEquipForgeBaseLines(item *scene.BagItemInfo, want []equipBaseAttr) err
 			preview = equipForgeScale(expected.value, next.GetBonusPermyriad())
 		}
 		if line.GetEnhanceNextValue() != preview {
-			return fmt.Errorf("第 %d 行 enhance_next_value=%d,应为 %d(带 enhance_next 时 = 表值按下一级万分比放大,不带时为 0)",
+			return fmt.Errorf("line %d enhance_next_value=%d, want %d (with enhance_next = the table value scaled by the next level's permyriad, otherwise 0)",
 				index, line.GetEnhanceNextValue(), preview)
 		}
 	}
@@ -1136,37 +1136,37 @@ func checkEquipForgeBaseLines(item *scene.BagItemInfo, want []equipBaseAttr) err
 //	两个孔:0 号只收类型 1、1 号任意,名称非空(checkEquipForgeSockets)。
 func checkEquipForgeTargetDisplay(item *scene.BagItemInfo) error {
 	if item.GetConfigId() != equipForgeWeapon || item.GetEquipKind() == 0 || item.GetCount() != 1 {
-		return fmt.Errorf("目标应是一件 config_id=%d 的装备: config_id=%d equip_kind=%d count=%d",
+		return fmt.Errorf("the target should be a single equipment item with config_id=%d: config_id=%d equip_kind=%d count=%d",
 			equipForgeWeapon, item.GetConfigId(), item.GetEquipKind(), item.GetCount())
 	}
 	level, limit := item.GetEnhanceLevel(), item.GetEnhanceMaxLevel()
 	if limit != equipForgeMaxEnhanceLevel {
-		return fmt.Errorf("enhance_max_level=%d,应为 %d(0 = 强化未开放;EquipEnhance 表的行数改了的话要同步改本文件顶部的常量)",
+		return fmt.Errorf("enhance_max_level=%d, want %d (0 = enhancement not open; if the EquipEnhance table's row count changed, update the constant at the top of this file too)",
 			limit, equipForgeMaxEnhanceLevel)
 	}
 	if level > limit {
-		return fmt.Errorf("enhance_level=%d 超过 enhance_max_level=%d(下发的等级应已按表上限夹取)", level, limit)
+		return fmt.Errorf("enhance_level=%d exceeds enhance_max_level=%d (the sent level should already be clamped to the table limit)", level, limit)
 	}
 	if level == 0 && item.GetEnhanceBonusPermyriad() != 0 {
-		return fmt.Errorf("未强化的装备 enhance_bonus_permyriad=%d,应为 0", item.GetEnhanceBonusPermyriad())
+		return fmt.Errorf("unenhanced equipment has enhance_bonus_permyriad=%d, want 0", item.GetEnhanceBonusPermyriad())
 	}
 	next := item.GetEnhanceNext()
 	if level >= limit {
 		if next != nil {
-			return fmt.Errorf("已满级(+%d)却带着 enhance_next(next_level=%d)", level, next.GetNextLevel())
+			return fmt.Errorf("at max level (+%d) but carries enhance_next (next_level=%d)", level, next.GetNextLevel())
 		}
 	} else {
 		if next == nil {
-			return fmt.Errorf("+%d 未满级却不带 enhance_next(实例未初始化,或 EquipEnhance 第 %d 行缺失 / success_rate = 0)", level, level+1)
+			return fmt.Errorf("+%d is below max level but carries no enhance_next (instance not initialized, or EquipEnhance row %d missing / success_rate = 0)", level, level+1)
 		}
 		if next.GetNextLevel() != level+1 {
-			return fmt.Errorf("enhance_next.next_level=%d,应为 enhance_level + 1 = %d", next.GetNextLevel(), level+1)
+			return fmt.Errorf("enhance_next.next_level=%d, want enhance_level + 1 = %d", next.GetNextLevel(), level+1)
 		}
 		if next.GetSuccessRate() < 1 || next.GetSuccessRate() > equipForgePermyriadBase {
-			return fmt.Errorf("enhance_next.success_rate=%d 不在 1..%d 之内", next.GetSuccessRate(), equipForgePermyriadBase)
+			return fmt.Errorf("enhance_next.success_rate=%d is not within 1..%d", next.GetSuccessRate(), equipForgePermyriadBase)
 		}
 		if next.GetBonusPermyriad() < item.GetEnhanceBonusPermyriad() {
-			return fmt.Errorf("enhance_next.bonus_permyriad=%d 比当前的 %d 还小(总加成应随等级单调不减)",
+			return fmt.Errorf("enhance_next.bonus_permyriad=%d is below the current %d (the total bonus must not decrease as the level rises)",
 				next.GetBonusPermyriad(), item.GetEnhanceBonusPermyriad())
 		}
 	}
@@ -1187,35 +1187,35 @@ func checkEquipForgeTargetDisplay(item *scene.BagItemInfo) error {
 //	装备栏里目标之外的实例、全部槽位与槽位定义逐字段不变。
 func checkEquipForgeLedger(before, after equipForgeBags, itemId uint64, wantCounts map[uint32]uint64, goldSpent uint64) error {
 	if equipBagItem(after.inventory, itemId) != nil && equipBagItem(after.equipment, itemId) != nil {
-		return fmt.Errorf("item_id=%d 同时出现在人物背包与装备栏(实例被复制)", itemId)
+		return fmt.Errorf("item_id=%d appears in both the inventory and the equipment bag (instance duplicated)", itemId)
 	}
 	was, wornBefore := before.item(itemId)
 	now, wornNow := after.item(itemId)
 	if was == nil || now == nil {
-		return fmt.Errorf("item_id=%d 操作前后必须都在(操作前找到=%t,操作后找到=%t)", itemId, was != nil, now != nil)
+		return fmt.Errorf("item_id=%d must exist both before and after the operation (found_before=%t, found_after=%t)", itemId, was != nil, now != nil)
 	}
 	if wornBefore != wornNow {
-		return fmt.Errorf("item_id=%d 换了包(操作前穿着=%t,操作后穿着=%t)", itemId, wornBefore, wornNow)
+		return fmt.Errorf("item_id=%d changed bags (worn_before=%t, worn_after=%t)", itemId, wornBefore, wornNow)
 	}
 	homeBefore, homeAfter := before.inventory, after.inventory
 	if wornBefore {
 		homeBefore, homeAfter = before.equipment, after.equipment
 	}
 	if slotBefore, slotAfter := equipForgeItemSlot(homeBefore, itemId), equipForgeItemSlot(homeAfter, itemId); slotBefore != slotAfter {
-		return fmt.Errorf("item_id=%d 从 %d 号格挪到了 %d 号格(-1 = 没摆放)", itemId, slotBefore, slotAfter)
+		return fmt.Errorf("item_id=%d moved from slot %d to slot %d (-1 = not placed)", itemId, slotBefore, slotAfter)
 	}
 	goldBefore, goldAfter := equipForgeGold(before.inventory), equipForgeGold(after.inventory)
 	if goldBefore < goldSpent || goldBefore-goldSpent != goldAfter {
-		return fmt.Errorf("金币应恰好少 %d:操作前 %d,操作后 %d", goldSpent, goldBefore, goldAfter)
+		return fmt.Errorf("gold should drop by exactly %d: before %d, after %d", goldSpent, goldBefore, goldAfter)
 	}
 	if other := equipForgeGold(after.equipment); other != goldAfter {
-		return fmt.Errorf("同一次响应里两份快照的金币不一致:人物背包 %d,装备栏 %d", goldAfter, other)
+		return fmt.Errorf("the two snapshots in the same response disagree on gold: inventory %d, equipment bag %d", goldAfter, other)
 	}
 	if diff := equipForgeCountsDiff(wantCounts, equipForgeConfigCounts(after.inventory)); len(diff) != 0 {
-		return fmt.Errorf("人物背包按 config 汇总的数量不对: %s", strings.Join(diff, "; "))
+		return fmt.Errorf("inventory counts per config are wrong: %s", strings.Join(diff, "; "))
 	}
 	if !featureBagsEqual(equipForgeWithoutItem(before.equipment, itemId), equipForgeWithoutItem(after.equipment, itemId)) {
-		return fmt.Errorf("装备栏里目标之外的内容变了(其它装备 / 槽位 / 槽位定义): 操作前 %d 件,操作后 %d 件",
+		return fmt.Errorf("equipment bag contents other than the target changed (other equipment / slots / slot definitions): %d items before, %d after",
 			len(before.equipment.GetItems()), len(after.equipment.GetItems()))
 	}
 	return nil
@@ -1233,31 +1233,31 @@ func checkEquipForgeLedger(before, after equipForgeBags, itemId uint64, wantCoun
 func checkEquipForgeEnhance(before, after equipForgeBags, itemId uint64, success bool, level uint32) error {
 	was, _ := before.item(itemId)
 	if was == nil {
-		return fmt.Errorf("强化前的快照里没有 item_id=%d", itemId)
+		return fmt.Errorf("the pre-enhance snapshot has no item_id=%d", itemId)
 	}
 	next := was.GetEnhanceNext()
 	if next == nil {
-		return fmt.Errorf("强化前的快照里 item_id=%d 不带 enhance_next(满级 / 未开放),这次强化不该被受理", itemId)
+		return fmt.Errorf("in the pre-enhance snapshot item_id=%d carries no enhance_next (max level / not open), so this enhance should not have been accepted", itemId)
 	}
 	current := was.GetEnhanceLevel()
 	if next.GetNextLevel() != current+1 {
-		return fmt.Errorf("强化前 enhance_next.next_level=%d,应为 enhance_level + 1 = %d", next.GetNextLevel(), current+1)
+		return fmt.Errorf("before enhancing enhance_next.next_level=%d, want enhance_level + 1 = %d", next.GetNextLevel(), current+1)
 	}
 	if !success && next.GetSuccessRate() >= equipForgePermyriadBase {
-		return fmt.Errorf("enhance_next.success_rate=%d(必成)却回了 success=false", next.GetSuccessRate())
+		return fmt.Errorf("enhance_next.success_rate=%d (guaranteed success) but the reply has success=false", next.GetSuccessRate())
 	}
 	want := current + 1
 	if !success {
 		want = equipForgeLevelAfterFailure(current, next.GetFailLevelLoss())
 	}
 	if level != want {
-		return fmt.Errorf("响应的 enhance_level=%d,应为 %d(强化前 +%d,success=%t,fail_level_loss=%d)",
+		return fmt.Errorf("response enhance_level=%d, want %d (before enhancing +%d, success=%t, fail_level_loss=%d)",
 			level, want, current, success, next.GetFailLevelLoss())
 	}
 	wantCounts := equipForgeConfigCounts(before.inventory)
 	if materialId, count := next.GetMaterialConfigId(), uint64(next.GetMaterialCount()); materialId != 0 && count > 0 {
 		if wantCounts[materialId] < count {
-			return fmt.Errorf("强化前人物背包里 config_id=%d 只有 %d 个,不够 enhance_next 要的 %d 个,这次强化不该被受理",
+			return fmt.Errorf("before enhancing the inventory holds config_id=%d x%d, fewer than the %d enhance_next needs, so this enhance should not have been accepted",
 				materialId, wantCounts[materialId], count)
 		}
 		wantCounts[materialId] -= count
@@ -1267,44 +1267,44 @@ func checkEquipForgeEnhance(before, after equipForgeBags, itemId uint64, success
 	}
 	now, _ := after.item(itemId)
 	if now.GetEnhanceLevel() != want {
-		return fmt.Errorf("快照里 item_id=%d 的 enhance_level=%d,应为 %d(与响应的 enhance_level 不一致)",
+		return fmt.Errorf("snapshot item_id=%d has enhance_level=%d, want %d (disagrees with the response enhance_level)",
 			itemId, now.GetEnhanceLevel(), want)
 	}
 	if want == current {
 		if !proto.Equal(was, now) {
-			return fmt.Errorf("强化失败且等级没变(+%d),item_id=%d 的显示数据却变了: base_attrs 之前 %s,现在 %s",
+			return fmt.Errorf("enhance failed and the level stayed (+%d), yet item_id=%d display data changed: base_attrs before %s, now %s",
 				current, itemId, equipLinesText(was.GetBaseAttrs()), equipLinesText(now.GetBaseAttrs()))
 		}
 		return nil
 	}
 	if !proto.Equal(equipForgeEnhanceBlind(was), equipForgeEnhanceBlind(now)) {
-		return fmt.Errorf("强化改了等级之外的字段(随机属性 / 孔位 / 名称 / 上限 …): affixes 之前 %s,现在 %s;孔位 之前 %s,现在 %s",
+		return fmt.Errorf("enhance changed fields other than the level (affixes / sockets / name / limit ...): affixes before %s, now %s; sockets before %s, now %s",
 			equipLinesText(was.GetAffixes()), equipLinesText(now.GetAffixes()), equipForgeSocketsText(was), equipForgeSocketsText(now))
 	}
 	if len(now.GetBaseAttrs()) != len(was.GetBaseAttrs()) {
-		return fmt.Errorf("基础属性行数变了: %d -> %d", len(was.GetBaseAttrs()), len(now.GetBaseAttrs()))
+		return fmt.Errorf("base attribute line count changed: %d -> %d", len(was.GetBaseAttrs()), len(now.GetBaseAttrs()))
 	}
 	for index, line := range now.GetBaseAttrs() {
 		previous := was.GetBaseAttrs()[index]
 		if line.GetAttrId() != previous.GetAttrId() ||
 			line.GetValue() < line.GetEnhanceBonus() || previous.GetValue() < previous.GetEnhanceBonus() ||
 			line.GetValue()-line.GetEnhanceBonus() != previous.GetValue()-previous.GetEnhanceBonus() {
-			return fmt.Errorf("基础属性第 %d 行的表值(value − enhance_bonus)变了: 之前 attr_id=%d %d − %d,现在 attr_id=%d %d − %d",
+			return fmt.Errorf("base attribute line %d table value (value - enhance_bonus) changed: before attr_id=%d %d - %d, now attr_id=%d %d - %d",
 				index, previous.GetAttrId(), previous.GetValue(), previous.GetEnhanceBonus(),
 				line.GetAttrId(), line.GetValue(), line.GetEnhanceBonus())
 		}
 		base := line.GetValue() - line.GetEnhanceBonus()
 		if bonus := equipForgeScale(base, now.GetEnhanceBonusPermyriad()) - base; line.GetEnhanceBonus() != bonus {
-			return fmt.Errorf("基础属性第 %d 行 enhance_bonus=%d,应为 表值 %d × %d / 10000(向下取整)= %d",
+			return fmt.Errorf("base attribute line %d enhance_bonus=%d, want table value %d * %d / 10000 (rounded down) = %d",
 				index, line.GetEnhanceBonus(), base, now.GetEnhanceBonusPermyriad(), bonus)
 		}
 		if success && line.GetValue() != previous.GetEnhanceNextValue() {
-			return fmt.Errorf("基础属性第 %d 行强化成功后 value=%d,而强化前预览的 enhance_next_value=%d",
+			return fmt.Errorf("base attribute line %d has value=%d after a successful enhance, but the pre-enhance preview enhance_next_value=%d",
 				index, line.GetValue(), previous.GetEnhanceNextValue())
 		}
 	}
 	if success && now.GetEnhanceBonusPermyriad() != next.GetBonusPermyriad() {
-		return fmt.Errorf("强化成功后 enhance_bonus_permyriad=%d,而强化前预览的 bonus_permyriad=%d",
+		return fmt.Errorf("after a successful enhance enhance_bonus_permyriad=%d, but the pre-enhance preview bonus_permyriad=%d",
 			now.GetEnhanceBonusPermyriad(), next.GetBonusPermyriad())
 	}
 	return nil
@@ -1348,18 +1348,18 @@ func checkEquipForgeReplay(first, replay equipForgeChange) error {
 func checkEquipForgeInlay(before, after equipForgeBags, itemId uint64, socket, gemConfigId uint32) error {
 	was, _ := before.item(itemId)
 	if was == nil {
-		return fmt.Errorf("镶嵌前的快照里没有 item_id=%d", itemId)
+		return fmt.Errorf("the pre-inlay snapshot has no item_id=%d", itemId)
 	}
 	hole := equipForgeSocketOf(was, socket)
 	if hole == nil {
-		return fmt.Errorf("镶嵌前 item_id=%d 没有 %d 号孔,这次镶嵌不该被受理", itemId, socket)
+		return fmt.Errorf("before inlaying item_id=%d has no socket %d, so this inlay should not have been accepted", itemId, socket)
 	}
 	if hole.GetGemConfigId() != 0 {
-		return fmt.Errorf("镶嵌前 %d 号孔里已有 config_id=%d,这次镶嵌不该被受理", socket, hole.GetGemConfigId())
+		return fmt.Errorf("before inlaying socket %d already holds config_id=%d, so this inlay should not have been accepted", socket, hole.GetGemConfigId())
 	}
 	wantCounts := equipForgeConfigCounts(before.inventory)
 	if wantCounts[gemConfigId] == 0 {
-		return fmt.Errorf("镶嵌前人物背包里没有 config_id=%d,这次镶嵌不该被受理", gemConfigId)
+		return fmt.Errorf("before inlaying the inventory has no config_id=%d, so this inlay should not have been accepted", gemConfigId)
 	}
 	wantCounts[gemConfigId]--
 	if err := checkEquipForgeLedger(before, after, itemId, wantCounts, 0); err != nil {
@@ -1368,30 +1368,30 @@ func checkEquipForgeInlay(before, after equipForgeBags, itemId uint64, socket, g
 	now, _ := after.item(itemId)
 	filled := equipForgeSocketOf(now, socket)
 	if filled == nil || filled.GetGemConfigId() != gemConfigId {
-		return fmt.Errorf("镶嵌后 %d 号孔应是 gem_config_id=%d,实际孔位 %s", socket, gemConfigId, equipForgeSocketsText(now))
+		return fmt.Errorf("after inlaying socket %d should be gem_config_id=%d, actual sockets %s", socket, gemConfigId, equipForgeSocketsText(now))
 	}
 	if filled.GetGemType() != hole.GetGemType() || filled.GetName() != hole.GetName() {
-		return fmt.Errorf("镶嵌改了 %d 号孔的定义: gem_type %d -> %d,name %q -> %q",
+		return fmt.Errorf("inlay changed the definition of socket %d: gem_type %d -> %d, name %q -> %q",
 			socket, hole.GetGemType(), filled.GetGemType(), hole.GetName(), filled.GetName())
 	}
 	if filled.GetGemName() == "" {
-		return fmt.Errorf("镶嵌后 %d 号孔的 gem_name 为空(宝石的 Item 行查不到?)", socket)
+		return fmt.Errorf("after inlaying socket %d has an empty gem_name (the gem's Item row not found?)", socket)
 	}
 	attr := filled.GetAttr()
 	if attr == nil {
-		return fmt.Errorf("镶嵌后 %d 号孔不带 attr:宝石嵌上了但不计入加成(EquipGem 行 / 属性行不可用?)", socket)
+		return fmt.Errorf("after inlaying socket %d carries no attr: the gem is inlaid but does not count toward the bonus (EquipGem row / attribute row unavailable?)", socket)
 	}
 	if err := checkEquipForgeGemAttr(attr); err != nil {
-		return fmt.Errorf("镶嵌后 %d 号孔的 attr: %w", socket, err)
+		return fmt.Errorf("after inlaying socket %d attr: %w", socket, err)
 	}
 	// wantCounts 判过数量非 0,所以这种宝石在镶嵌前的背包里至少有一堆
 	source := equipBagItemsOfConfig(before.inventory, gemConfigId)[0].GetGemAttr()
 	if attr.GetAttrId() != source.GetAttrId() || attr.GetValue() != source.GetValue() {
-		return fmt.Errorf("镶嵌后 %d 号孔的 attr 是 attr_id=%d value=%d,而背包里这颗宝石自报的 gem_attr 是 attr_id=%d value=%d",
+		return fmt.Errorf("after inlaying socket %d attr is attr_id=%d value=%d, but the gem in the inventory reports gem_attr attr_id=%d value=%d",
 			socket, attr.GetAttrId(), attr.GetValue(), source.GetAttrId(), source.GetValue())
 	}
 	if !proto.Equal(equipForgeSocketBlind(was, socket), equipForgeSocketBlind(now, socket)) {
-		return fmt.Errorf("镶嵌改了 %d 号孔之外的字段(强化等级 / 基础属性 / 随机属性 / 别的孔): 孔位 之前 %s,现在 %s;base_attrs 之前 %s,现在 %s",
+		return fmt.Errorf("inlay changed fields outside socket %d (enhance level / base attributes / affixes / other sockets): sockets before %s, now %s; base_attrs before %s, now %s",
 			socket, equipForgeSocketsText(was), equipForgeSocketsText(now),
 			equipLinesText(was.GetBaseAttrs()), equipLinesText(now.GetBaseAttrs()))
 	}
@@ -1406,11 +1406,11 @@ func checkEquipForgeInlay(before, after equipForgeBags, itemId uint64, socket, g
 func checkEquipForgeRemove(before, after equipForgeBags, itemId uint64, socket uint32) error {
 	was, _ := before.item(itemId)
 	if was == nil {
-		return fmt.Errorf("取下前的快照里没有 item_id=%d", itemId)
+		return fmt.Errorf("the pre-removal snapshot has no item_id=%d", itemId)
 	}
 	hole := equipForgeSocketOf(was, socket)
 	if hole == nil || hole.GetGemConfigId() == 0 {
-		return fmt.Errorf("取下前 item_id=%d 的 %d 号孔里没有宝石(孔位 %s),这次取下不该被受理", itemId, socket, equipForgeSocketsText(was))
+		return fmt.Errorf("before removal item_id=%d socket %d holds no gem (sockets %s), so this removal should not have been accepted", itemId, socket, equipForgeSocketsText(was))
 	}
 	wantCounts := equipForgeConfigCounts(before.inventory)
 	wantCounts[hole.GetGemConfigId()]++
@@ -1420,18 +1420,18 @@ func checkEquipForgeRemove(before, after equipForgeBags, itemId uint64, socket u
 	now, _ := after.item(itemId)
 	emptied := equipForgeSocketOf(now, socket)
 	if emptied == nil {
-		return fmt.Errorf("取下后 %d 号孔不见了(它仍在孔位定义里,应作为空孔继续下发): 孔位 %s", socket, equipForgeSocketsText(now))
+		return fmt.Errorf("after removal socket %d is gone (it is still in the socket definitions and must keep being sent as an empty socket): sockets %s", socket, equipForgeSocketsText(now))
 	}
 	if emptied.GetGemConfigId() != 0 || emptied.GetAttr() != nil || emptied.GetGemName() != "" {
-		return fmt.Errorf("取下后 %d 号孔应是空孔,实际 gem_config_id=%d gem_name=%q 带属性=%t",
+		return fmt.Errorf("after removal socket %d should be empty, got gem_config_id=%d gem_name=%q has_attr=%t",
 			socket, emptied.GetGemConfigId(), emptied.GetGemName(), emptied.GetAttr() != nil)
 	}
 	if emptied.GetGemType() != hole.GetGemType() || emptied.GetName() != hole.GetName() {
-		return fmt.Errorf("取下改了 %d 号孔的定义: gem_type %d -> %d,name %q -> %q",
+		return fmt.Errorf("removal changed the definition of socket %d: gem_type %d -> %d, name %q -> %q",
 			socket, hole.GetGemType(), emptied.GetGemType(), hole.GetName(), emptied.GetName())
 	}
 	if !proto.Equal(equipForgeSocketBlind(was, socket), equipForgeSocketBlind(now, socket)) {
-		return fmt.Errorf("取下改了 %d 号孔之外的字段(强化等级 / 基础属性 / 随机属性 / 别的孔): 孔位 之前 %s,现在 %s;base_attrs 之前 %s,现在 %s",
+		return fmt.Errorf("removal changed fields outside socket %d (enhance level / base attributes / affixes / other sockets): sockets before %s, now %s; base_attrs before %s, now %s",
 			socket, equipForgeSocketsText(was), equipForgeSocketsText(now),
 			equipLinesText(was.GetBaseAttrs()), equipLinesText(now.GetBaseAttrs()))
 	}
@@ -1444,30 +1444,30 @@ func checkEquipForgeRemove(before, after equipForgeBags, itemId uint64, socket u
 func checkEquipForgeRestored(before, after equipForgeBags, itemId uint64) error {
 	was, worn := before.item(itemId)
 	if was == nil || !worn {
-		return fmt.Errorf("下线前 item_id=%d 应穿在身上(找到=%t,穿着=%t)", itemId, was != nil, worn)
+		return fmt.Errorf("before logout item_id=%d should be worn (found=%t, worn=%t)", itemId, was != nil, worn)
 	}
 	now := equipBagItem(after.equipment, itemId)
 	if now == nil {
-		return fmt.Errorf("重登后 item_id=%d 不在装备栏里(人物背包里有=%t)", itemId, equipBagItem(after.inventory, itemId) != nil)
+		return fmt.Errorf("after relogin item_id=%d is not in the equipment bag (in_inventory=%t)", itemId, equipBagItem(after.inventory, itemId) != nil)
 	}
 	if equipBagItem(after.inventory, itemId) != nil {
-		return fmt.Errorf("重登后 item_id=%d 同时出现在人物背包与装备栏(实例被复制)", itemId)
+		return fmt.Errorf("after relogin item_id=%d appears in both the inventory and the equipment bag (instance duplicated)", itemId)
 	}
 	if !proto.Equal(was, now) {
-		return fmt.Errorf("重登后 item_id=%d 的显示数据变了: 强化 +%d -> +%d;孔位 %s -> %s;base_attrs %s -> %s",
+		return fmt.Errorf("after relogin item_id=%d display data changed: enhance +%d -> +%d; sockets %s -> %s; base_attrs %s -> %s",
 			itemId, was.GetEnhanceLevel(), now.GetEnhanceLevel(), equipForgeSocketsText(was), equipForgeSocketsText(now),
 			equipLinesText(was.GetBaseAttrs()), equipLinesText(now.GetBaseAttrs()))
 	}
 	if goldBefore, goldAfter := equipForgeGold(before.inventory), equipForgeGold(after.inventory); goldBefore != goldAfter {
-		return fmt.Errorf("重登后金币变了: %d -> %d", goldBefore, goldAfter)
+		return fmt.Errorf("after relogin gold changed: %d -> %d", goldBefore, goldAfter)
 	}
 	if diff := equipForgeCountsDiff(equipForgeConfigCounts(before.inventory), equipForgeConfigCounts(after.inventory)); len(diff) != 0 {
-		return fmt.Errorf("重登后人物背包按 config 汇总的数量变了: %s", strings.Join(diff, "; "))
+		return fmt.Errorf("after relogin inventory counts per config changed: %s", strings.Join(diff, "; "))
 	}
 	// 目标自己上面逐字段比过了,这里比装备栏的其余部分:别的装备、目标所在的槽、槽位定义。
 	// currency 不整份比(只比上面的金币数值):读盘后 values 的长度是否与下线前逐位相同不属于本冒烟的断言范围。
 	if !featureBagsEqual(equipForgeWithoutItem(before.equipment, itemId), equipForgeWithoutItem(after.equipment, itemId)) {
-		return fmt.Errorf("重登后装备栏与下线前不一致(别的装备 / 目标所在的槽 / 槽位定义): 下线前 %d 件 / %d 个槽位定义,现在 %d 件 / %d 个槽位定义",
+		return fmt.Errorf("after relogin the equipment bag differs from before logout (other equipment / the target's slot / slot definitions): before logout %d items / %d slot definitions, now %d items / %d slot definitions",
 			len(before.equipment.GetItems()), len(before.equipment.GetLayout().GetEquipSlots()),
 			len(after.equipment.GetItems()), len(after.equipment.GetLayout().GetEquipSlots()))
 	}
@@ -1481,17 +1481,17 @@ func checkEquipForgeRestored(before, after equipForgeBags, itemId uint64) error 
 // (武器基础属性的强化增量,或一颗伤害宝石),它在取整之前以整数加进物伤 / 法伤,别的输入都没动。
 func checkEquipForgePanelShift(before, after *scene.AttributePanelInfo, delta int64) error {
 	if before.GetDerived() == nil || after.GetDerived() == nil {
-		return fmt.Errorf("面板缺二级属性(before 有=%t,after 有=%t)", before.GetDerived() != nil, after.GetDerived() != nil)
+		return fmt.Errorf("panel lacks derived attributes (before_has=%t, after_has=%t)", before.GetDerived() != nil, after.GetDerived() != nil)
 	}
 	want := proto.Clone(before).(*scene.AttributePanelInfo)
 	for _, attack := range []*uint64{&want.Derived.PhysicalAttack, &want.Derived.MagicAttack} {
 		if delta < 0 && *attack < uint64(-delta) {
-			return fmt.Errorf("变化量 %d 比变化前的攻击 %d 还大", delta, *attack)
+			return fmt.Errorf("delta %d is larger than the attack %d before the change", delta, *attack)
 		}
 		*attack = uint64(int64(*attack) + delta)
 	}
 	if diff := equipPanelDiff(want, after); len(diff) != 0 {
-		return fmt.Errorf("面板应只有物伤 / 法伤各变 %+d、其余不变(预期 -> 实际): %s", delta, strings.Join(diff, "; "))
+		return fmt.Errorf("the panel should change only physical / magic attack by %+d each, everything else unchanged (expected -> actual): %s", delta, strings.Join(diff, "; "))
 	}
 	return nil
 }

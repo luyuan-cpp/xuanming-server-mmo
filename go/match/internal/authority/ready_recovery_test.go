@@ -267,7 +267,7 @@ func TestReadyTiDBRuntimeAbortCannotReleasePersistedCreateBeforeSQLDecision(t *t
 			}
 			f, err := s.Formation(ctx, f.BattleId)
 			require.NoError(t, err)
-			require.ErrorContains(t, s.Finish(ctx, f, false), "唯一SQL终局", "runtime ABORTED不能替代持久终局")
+			require.ErrorContains(t, s.Finish(ctx, f, false), "single SQL terminal outcome", "runtime ABORTED不能替代持久终局")
 			after, err := s.Formation(ctx, f.BattleId)
 			require.NoError(t, err)
 			require.True(t, proto.Equal(f, after))

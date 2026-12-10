@@ -42,6 +42,9 @@ enum class ExitCause : uint8_t
 	kIdentityConflict,    // 节点身份失效后的整节点疏散(BeginEmergencyRelocateAll)
 	kReleasedByTransfer,  // scene_manager 通知释放(ReleasePlayer:玩家要去别的节点)
 	kRoleTradeFrozen,     // 账号角色交易封存；不发handoff/断线释放凭证，不按超时复活
+	kAdmissionSuperseded, // 本节点更新世代的入场在 SQL 确认之后没能激活,更早世代的实体资格已被取代
+	                      // (RoleAdmissionSystem 判定,PlayerLifecycleSystem::RetireSupersededHolder 发起;
+	                      // scene-enter-chain-residuals.md §16)
 
 	kCount
 };
@@ -93,6 +96,7 @@ namespace player_exit
 		"identity_conflict",
 		"released_by_transfer",
 		"role_trade_frozen",
+		"admission_superseded",
 	};
 	static_assert(std::size(kExitCauseNames) == kExitCauseCount, "kExitCauseNames 必须与 ExitCause 一一对应");
 
@@ -135,6 +139,9 @@ namespace player_exit
 	//   kReleasedByTransfer              → 只在 scene 侧 dev 旁路开关(与 scene_manager 的
 	//                                     AllowUnsafeCrossNodeHandoff 同步)打开时压制;生产口径不压制,
 	//                                     由 A1′ 的 owner_epoch 条件把关(§12.6.4 M6);
+	//   kRoleTradeFrozen                 → 压制:交易冻结的角色不发释放凭证;
+	//   kAdmissionSuperseded             → 不压制:标记只消费实体缓存的原 H,原 H 已被撤销脚本轮换时 CAS 回 -2、
+	//                                     一个字节都不写;原 H 还在就说明没有别的持有接手,照写是对的;
 	//   其余                             → 不压制,保持原原因。
 	// 越界值按 kUnspecified 处理(fail-closed)。
 	constexpr bool ShouldSuppressReleaseMarkOnMerge(ExitCause incoming, bool devBypassSuppressesTransfer)
@@ -172,6 +179,26 @@ namespace player_exit
 		if (incoming == ExitCause::kClientDisconnect)
 		{
 			intent.clientDisconnected = true;
+		}
+	}
+
+	// 这次退出之后,玩家是不是在别的场景 / 节点接着同一段会话(审计离场快照只在会话真正结束时拍,
+	// docs/design/player-audit-outbox.md §5.5):
+	//   kReleasedByTransfer / kSceneDrain / kIdentityConflict → 是:跨节点换图、排空改派、疏散改派,落点按 LOGIN_NONE 进场,
+	//                                                          那边也不拍进场快照,一段会话仍是首尾各一份;
+	//   其余(断线 / 主动退出、停机、交易封存、入场资格被取代、来源不明)→ 不是。
+	// 拿不准的一律按"不是"(会话结束)处理:多拍一份只多占盘,漏拍丢回档证据。越界值同样按"不是"。
+	// 排空 / 疏散的改派事后作废(会话其实断了)时这里已经没拍:下一次登录的进场快照就是这一刻的状态,证据不断档。
+	constexpr bool ContinuesSessionElsewhere(ExitCause cause)
+	{
+		switch (cause)
+		{
+		case ExitCause::kReleasedByTransfer:
+		case ExitCause::kSceneDrain:
+		case ExitCause::kIdentityConflict:
+			return true;
+		default:
+			return false;
 		}
 	}
 

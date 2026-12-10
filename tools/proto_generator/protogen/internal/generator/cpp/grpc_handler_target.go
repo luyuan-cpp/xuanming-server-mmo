@@ -25,10 +25,10 @@ func GenerateGrpcHandler(protoPath string) error {
 	}
 	relativePath, err := filepath.Rel(_config.Global.Paths.OutputRoot, sourcePath)
 	if err != nil || relativePath == ".." || strings.HasPrefix(relativePath, ".."+string(filepath.Separator)) || filepath.Ext(relativePath) != ".proto" {
-		return fmt.Errorf("gRPC handler 源契约必须是当前仓库内的 proto 文件: %s", protoPath)
+		return fmt.Errorf("the gRPC handler source contract must be a proto file inside the current repository: %s", protoPath)
 	}
 	if _, err := os.Stat(sourcePath); err != nil {
-		return fmt.Errorf("读取 gRPC handler 源契约失败: %w", err)
+		return fmt.Errorf("read gRPC handler source contract: %w", err)
 	}
 	resolvedRoot, err := filepath.EvalSymlinks(_config.Global.Paths.OutputRoot)
 	if err != nil {
@@ -40,12 +40,12 @@ func GenerateGrpcHandler(protoPath string) error {
 	}
 	resolvedRelative, err := filepath.Rel(resolvedRoot, resolvedSource)
 	if err != nil || resolvedRelative == ".." || strings.HasPrefix(resolvedRelative, ".."+string(filepath.Separator)) {
-		return fmt.Errorf("gRPC handler 源契约解析到了当前仓库之外: %s", protoPath)
+		return fmt.Errorf("the gRPC handler source contract resolves outside the current repository: %s", protoPath)
 	}
 	protoPath = filepath.ToSlash(relativePath)
 	tempDir, err := os.MkdirTemp("", "proto-gen-grpc-handler-")
 	if err != nil {
-		return fmt.Errorf("创建临时描述目录失败: %w", err)
+		return fmt.Errorf("create temporary descriptor directory: %w", err)
 	}
 	defer func() {
 		if err := removeGrpcHandlerTempDir(tempDir); err != nil {
@@ -60,12 +60,12 @@ func GenerateGrpcHandler(protoPath string) error {
 		}
 	}
 	args = append(args, protoPath)
-	if err := utils.RunProtoc(args, "生成单个 gRPC handler 的描述"); err != nil {
+	if err := utils.RunProtoc(args, "generate the descriptor set for a single gRPC handler"); err != nil {
 		return err
 	}
 	data, err := os.ReadFile(descriptorPath)
 	if err != nil {
-		return fmt.Errorf("读取新生成的 gRPC 描述失败: %w", err)
+		return fmt.Errorf("read the newly generated gRPC descriptor set: %w", err)
 	}
 	return generateGrpcHandlerFromDescriptor(protoPath, data)
 }
@@ -73,7 +73,7 @@ func GenerateGrpcHandler(protoPath string) error {
 func generateGrpcHandlerFromDescriptor(protoPath string, data []byte) error {
 	var descriptorSet descriptorpb.FileDescriptorSet
 	if err := proto.Unmarshal(data, &descriptorSet); err != nil {
-		return fmt.Errorf("解析 gRPC 描述失败: %w", err)
+		return fmt.Errorf("parse gRPC descriptor set: %w", err)
 	}
 	var targetMethods internal.RPCMethods
 	for _, file := range descriptorSet.GetFile() {
@@ -95,20 +95,20 @@ func generateGrpcHandlerFromDescriptor(protoPath string, data []byte) error {
 				continue
 			}
 			if targetMethods != nil {
-				return fmt.Errorf("同一文件包含多个可生成的 gRPC 服务，handler 输出会冲突: %s", protoPath)
+				return fmt.Errorf("the file has more than one gRPC service to generate, so the handler outputs would collide: %s", protoPath)
 			}
 			targetMethods = methods
 		}
 	}
 	if len(targetMethods) == 0 {
-		return fmt.Errorf("源契约没有配置可生成的内部 gRPC handler: %s", protoPath)
+		return fmt.Errorf("the source contract has no internal gRPC handler configured for generation: %s", protoPath)
 	}
 	directory := _config.Global.PathLists.MethodHandlerDirectories.SceneNodeGrpc
 	if IsBattleNodeGrpcHandler(&targetMethods) {
 		directory = _config.Global.PathLists.MethodHandlerDirectories.BattleNodeGrpc
 	}
 	if directory == "" {
-		return fmt.Errorf("内部 gRPC handler 输出目录未配置: %s", protoPath)
+		return fmt.Errorf("the internal gRPC handler output directory is not configured: %s", protoPath)
 	}
 	// 并行写入之前先完整渲染两份输入；任一守护段非法时不能先覆盖另一份文件。
 	first := targetMethods[0]
@@ -143,7 +143,7 @@ func removeGrpcHandlerTempDir(tempDir string) error {
 	}
 	relativePath, err := filepath.Rel(tempRoot, target)
 	if err != nil || filepath.Dir(relativePath) != "." || !strings.HasPrefix(relativePath, "proto-gen-grpc-handler-") {
-		return fmt.Errorf("拒绝清理临时目录之外的路径: %s", tempDir)
+		return fmt.Errorf("refusing to clean up a path outside the temporary directory: %s", tempDir)
 	}
 	return os.RemoveAll(target)
 }

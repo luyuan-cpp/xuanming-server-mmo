@@ -291,6 +291,7 @@ dbmove cutover -db mmorpg_guild -run-id <run-id> -sync ticdc:cdc-a:8300:dbmove-m
 - 维护账号能控制两侧闸门;
 - 全部账号(ACTIVE、名册、`prepare` 记下的、注册、schema、维护)在目标上存在,写者账号都经过了 `prepare`,两侧 `SHOW GRANTS` 没有缺的;
 - `-metrics-targets` 列出的每个进程都上报目标集群的 `db_placement_known_cluster`。**把用这个库的进程都列上**,Java 进程没有这个指标,不要列(§9)。
+- TiDB 档(2026-12-07 起):上面各条都核过之后,工具给目标上这个库的闸门表 `writer_slot` 补设 `merge_option=deny`。BR 与 TiCDC 都不带表属性;已经设过就不发 DDL。补不上(权限不够、目标上没有这张表)就拒绝,什么都没变。不补的话,目标上闸门表的 16 个分区过一小时就被 PD 合回一个 Region,全库写事务又压到一处(docs/design/db-write-fencing-mysql.md「2026-12-07 闸门表按槽号哈希分区」)。
 
 预期输出:
 
@@ -328,6 +329,14 @@ dbmove audit -db mmorpg_guild -run-id <run-id> -metrics-targets guild-0:<metrics
 - audit 通过之后在目标集群执行 `ALTER TABLE mmorpg_chat.chat_send_authority TTL_ENABLE='ON';`。忘了这一步,表从此只增不减;chat 每次启动会打一行 ERROR(`chat_send_authority has no enabled TTL attribute`),看到它就回来补这条。
 - 源集群那张表保持 `OFF`(第 5 步关的),不要跟着打开:`cleanup` 之前冻结的源库是退路,要留着翻转那一刻的原样。
 - 别的逻辑库以后有带 TTL 的表,同样处理。
+
+**同一步重放表属性与预切**(TiDB 档,2026-12-07 起)。BR 恢复与 TiCDC 复制都不带 `ALTER TABLE … ATTRIBUTES`,目标上的表没有 `merge_option=deny`;预切出的空 Region 也不跟过去(BR 只按备份里的数据切)。复制撤掉、audit 通过、映射已经是 `ACTIVE` 之后再做:`MOVING` 期间迁移拒绝 DDL(§6「MOVING 拒绝 DDL」)。
+
+- 闸门表 `writer_slot`:不用手工做,`cutover` 冻结之前已在目标上补设(第 5 步)。
+- 存档库 `player_store_<id>_db`:对这个库重跑一次 go/db 的 `db-migrate` Job(或手工 `cmd/migrate -command up`),它是幂等的,会给 `player_store` 补 `merge_option=deny` 并重切。输出里有 `NEEDS-REVIEW pre-split …` 就照着处理。审计发件箱 `player_audit_outbox` 故意不设(先插后删的队列,禁止合并会让删空的 Region 越积越多,见 `go/db/cmd/migrate/presplit.go` 文件头)。
+- 目录库 `mmorpg_global_*`:`route_tool -f <yaml> tidb-prepare -zones=<全部 zone> [-storages=…] -dry-run=false`(docs/design/tidb-phase1-and-launch-readiness.md §5.2 第 7 条)。
+- 别的库手册里有预切或表属性的,照各自手册重放,例如 `mmorpg_player_inbox`(docs/ops/player-inbox-runbook.md「TiDB 索引预切」)。
+- 核对:`SELECT id, attributes FROM information_schema.attributes WHERE id LIKE 'schema/<库名>/%';` 能看到上面这些表的 `merge_option=deny`。
 
 **第 9 步:cleanup。** 保留期默认 7 天。冻结的源库是目标出问题时唯一的退路,不要急着删。
 
@@ -422,7 +431,7 @@ dbmove cleanup -db mmorpg_guild -run-id <run-id> -sync ticdc:cdc-a:8300:dbmove-m
 | `WriterGateFrozenTooLong` 告警 | 有写者被冻结的闸门挡了 2 分钟以上 | 先看 `dbmove cutover` 是不是还在跑:大库的窗口里要做一次全量比对,本身就可能超过 2 分钟,在跑就等它(输出里逐表打 `rows match`),不要抢着 rollback。工具已经不在了,再查这个库 `SELECT writable,HEX(freeze_run_id) FROM route_meta`。等于映射的 `move.run_id`:是搬迁留下的,按上一行。不等:是排空 run,按排空的流程。`writable=1` 而某个进程还在报:它的 Watch 没跟上,按下一行 |
 | 工具进程收到 Ctrl-C | 等于超预算 | 走回滚,退出码 2 |
 | 翻转之后个别进程一直报 `ErrWriterFrozen` | 它的 Watch 没跟上 | 写不进去,不丢数据。看它的 `db_placement_sync_fail_total` 和到 etcd 的网络,必要时重启 |
-| 进程报「权威SQL逻辑库落点未知」 | 它的 `SqlClusters` 里没有目标集群,而且没列进 `-metrics-targets` | 改配置滚动重启。`db_placement_version` 停在旧版本,audit 也会报 |
+| 进程报「authority SQL logical database placement unknown」 | 它的 `SqlClusters` 里没有目标集群,而且没列进 `-metrics-targets` | 改配置滚动重启。`db_placement_version` 停在旧版本,audit 也会报 |
 | 进程起不来,报 `db placement: initial read` | 启动时读不到 etcd | 有意的:分不清「没有映射」和「读不到」的进程可能连到已搬走的库 |
 | 进程起不来,报 `DefaultCluster differs from the one recorded in etcd` | 配置的默认集群和 `/mmorpg/db_placement_default` 不一致 | 有意的:没有映射键的库都在记下的集群上。改回配置。要把这些库搬走用 `tools/dbmove` |
 | `-migrate` 报 `state=MOVING` | 搬迁期间不做 DDL | 搬完再发。发布不能等就 rollback |
@@ -571,7 +580,7 @@ $env:DBPLACEMENT_IT_ETCD='127.0.0.1:2379'; go test -count=1 -run '^TestStoreAgai
 | **窗口崩溃的每个点** | 在记目标位置之后、解锁之后、打开目标闸门之后、翻转之后各 `kill -9` 一次 | 重跑 cutover 都能做完,`target_point` 复用,`audit` 退出码 0;换成 rollback 时账号锁回去、源库解冻,不分叉 |
 | **etcd 回档** | 翻转之后从翻转之前的快照恢复 etcd,带 `--bump-revision`;再做一次不带的 | `rollback` 读到翻转标记拒绝;带的计 `version_regress`,不带的计 `revision_regress`;全程没有两边都写的时刻;`etcdctl put` 写回后恢复 |
 | **旧名册注册** | 一次 cutover 和一次回滚之后,用部署时渲染的名册起新 Pod;多库 entry 注册到一半杀 init、再杀 Pod | 注册成功,收据记实际 epoch;杀 init 后接着注册剩下的库;杀 Pod 后换下一条 entry,已注册的按非 run RETIRE 退休 |
-| **窗口里起 Pod** | 窗口内滚动重启 data_service、go/db、chat、match,窗口人为拉长 | 不用掉名册 entry;进程启动期的核对不报「实际库不匹配」;`writer_frozen_seconds` 上报,解冻后归零;后台循环不打 HOLD |
+| **窗口里起 Pod** | 窗口内滚动重启 data_service、go/db、chat、match,窗口人为拉长 | 不用掉名册 entry;进程启动期的核对不报「authority SQL actual database mismatch」;`writer_frozen_seconds` 上报,解冻后归零;后台循环不打 HOLD |
 | **共享账号** | 搬一个 `player_store_<id>_db`,目标上已有别的存档库 | 不加开关拒绝;加了之后不锁,目标上别的库写入不受影响 |
 | **工具被杀不重跑** | 窗口内 `kill -9`,放着不管 3 分钟 | `WriterGateFrozenTooLong` 响;重跑 cutover 或 rollback 后归零 |
 | **进程不认识目标** | 只改 ConfigMap、不改 `runtimeConfigSecret`,跑 cutover | 退出码 1,点名进程和集群,什么都没变 |

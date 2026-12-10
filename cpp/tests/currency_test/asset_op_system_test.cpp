@@ -121,6 +121,13 @@ uint32_t FakeAddCurrency(entt::entity player, CurrencyType type, int64_t amount,
 	return CurrencySystem::AddCurrency(player, type, amount, txType, correlationId);
 }
 
+// 假的「写权行可能是本实例写下的 released=1」查询:默认假,用例按需置真。夹具不碰本线程的存盘状态机。
+bool g_mayBeMarkedReleased = false;
+bool FakeMayBeMarkedReleased(Guid /*playerId*/)
+{
+	return g_mayBeMarkedReleased;
+}
+
 // Item 表随 currency_test 部署与否不确定(该工程原本不碰配表)。没有就跳过物品用例,
 // 而不是让它们以"表为空"的假象通过。
 //
@@ -157,10 +164,12 @@ protected:
 		g_addCurrencyCalls = 0;
 		g_addCurrencyFailAfter = -1;
 		g_addCurrencyFailCode = kAssetBlocked;
+		g_mayBeMarkedReleased = false;
 
 		PlayerAssetOpSystem::SetNowFnForTest(&FakeNowMs);
 		PlayerAssetOpSystem::SetPersistFnForTest(&FakePersist);
 		PlayerAssetOpSystem::SetSecretLookupForTest(&FakeSecretLookup);
+		PlayerAssetOpSystem::SetMayBeMarkedReleasedFnForTest(&FakeMayBeMarkedReleased);
 
 		player = tlsEcs.actorRegistry.create();
 		tlsEcs.actorRegistry.emplace<PlayerGuidComp>(player, kTestPlayerId);
@@ -188,6 +197,7 @@ protected:
 		PlayerAssetOpSystem::SetPersistFnForTest(nullptr);
 		PlayerAssetOpSystem::SetSecretLookupForTest(nullptr);
 		PlayerAssetOpSystem::SetAddCurrencyFnForTest(nullptr);
+		PlayerAssetOpSystem::SetMayBeMarkedReleasedFnForTest(nullptr);
 	}
 
 	// 给 item 号段塞一段够用的号:Credit 的 guid 余量预检要求 Available() >= BagService::MaxNewInstancesFor
@@ -507,6 +517,34 @@ TEST_F(AssetOpSystemTest, UnregisterRetryButReadOnlyAnswers)
 	EXPECT_EQ(persistAfterApply, g_persistCalls) << "退出存盘在途,不再触发存盘";
 }
 
+// 写权行可能还是本实例写下的 released=1(断线重连取消了退出,清掉它的那一笔还没提交):新 seq 不记账、不改资产,
+// 请求一笔存盘把它清掉,回 RETRY + kAssetPlayerNotHere;中止占位同样挡。已见 seq 照常只读答复。清掉之后按原 seq 重投照常应用
+// (player-save-direct-commit.md §9 第 9 条第三款)。
+TEST_F(AssetOpSystemTest, MaybeReleasedStoreRowRetriesAndRequestsAClearingSave)
+{
+	ASSERT_EQ(kSuccess, CurrencySystem::AddCurrency(player, kCurrencyGold, 100));
+	ASSERT_EQ(ASSET_OP_OUTCOME_APPLIED, CallDebit(1, 30).outcome());
+	const int persistAfterApply = g_persistCalls;
+
+	g_mayBeMarkedReleased = true;
+	const auto blocked = CallDebit(2, 10);
+	EXPECT_EQ(ASSET_OP_OUTCOME_RETRY, blocked.outcome());
+	EXPECT_EQ(static_cast<uint32_t>(kAssetPlayerNotHere), blocked.reason().id());
+	EXPECT_FALSE(blocked.durable());
+	EXPECT_EQ(70u, Gold());
+	EXPECT_EQ(persistAfterApply + 1, g_persistCalls) << "请求一笔存盘把 released 清回 0";
+
+	const auto abort = CallAbort(2);
+	EXPECT_EQ(ASSET_OP_OUTCOME_RETRY, abort.outcome()) << "中止占位也是一笔账本改动";
+	EXPECT_EQ(static_cast<uint32_t>(kAssetPlayerNotHere), abort.reason().id());
+
+	EXPECT_EQ(ASSET_OP_OUTCOME_APPLIED, CallDebit(1, 30).outcome()) << "已见 seq 不经闸门";
+
+	g_mayBeMarkedReleased = false;
+	EXPECT_EQ(ASSET_OP_OUTCOME_APPLIED, CallDebit(2, 10).outcome()) << "清掉之后按原 seq 重投";
+	EXPECT_EQ(60u, Gold());
+}
+
 TEST_F(AssetOpSystemTest, LedgerInvalidTagRetry)
 {
 	tlsEcs.actorRegistry.emplace<PlayerAssetOpLedgerInvalidComp>(player);
@@ -587,10 +625,10 @@ TEST_F(AssetOpSystemTest, BehindWindowUnknown)
 	ASSERT_EQ(kSuccess, CurrencySystem::AddCurrency(player, kCurrencyGold, 1000));
 
 	EXPECT_EQ(ASSET_OP_OUTCOME_APPLIED, CallDebit(1, 1).outcome());
-	// 每步都在跳号上限(max_seq + 1024)之内,一步步把窗口推上去:
-	// 1024 仍在窗内;2048 触发整窗右移,watermark 变成 1024。
-	EXPECT_EQ(ASSET_OP_OUTCOME_APPLIED, CallDebit(1024, 1).outcome());
-	EXPECT_EQ(ASSET_OP_OUTCOME_APPLIED, CallDebit(2048, 1).outcome());
+	// 每步都在跳号上限(max_seq + W)之内,一步步把窗口推上去(W = kAssetOpWindowBits):
+	// W 仍在窗内;2W 触发整窗右移,watermark 变成 W。
+	EXPECT_EQ(ASSET_OP_OUTCOME_APPLIED, CallDebit(kAssetOpWindowBits, 1).outcome());
+	EXPECT_EQ(ASSET_OP_OUTCOME_APPLIED, CallDebit(2 * kAssetOpWindowBits, 1).outcome());
 
 	const auto slidOut = CallDebit(1, 1);
 	EXPECT_EQ(ASSET_OP_OUTCOME_UNKNOWN, slidOut.outcome()) << "已滑出窗口,结局不可知";
@@ -967,6 +1005,49 @@ TEST_F(AssetOpSystemTest, CreditBlockedRejected)
 	ASSERT_EQ(kSuccess, CurrencySystem::UnblockCurrency(player, kCurrencyGold));
 	EXPECT_EQ(ASSET_OP_OUTCOME_REJECTED, CallCredit(request).outcome());
 	EXPECT_EQ(0u, Gold());
+}
+
+// 追杀令本金退还发布人(TX_GUILD_BOUNTY_REFUND:到期原路退回、撕单退发布人的那一半)退的是他本人托管的银两,不是新增获得:
+// 发布人被封禁获取金币,退款照常入账。同一流上的赏金(TX_GUILD_BOUNTY_PAYOUT)仍是新增获得,照常记终局拒绝。
+// 2026-12-07 之前退款复用 TX_GUILD_BOUNTY_PAYOUT,被封禁的发布人这笔退款被判终局拒绝,本金就此消失。
+TEST_F(AssetOpSystemTest, BountyRefundOfOwnEscrowIgnoresCurrencyGainBlock)
+{
+	EXPECT_FALSE(GainBlockService::CountsAsGain(TX_GUILD_BOUNTY_REFUND));
+	EXPECT_TRUE(GainBlockService::CountsAsGain(TX_GUILD_BOUNTY_PAYOUT));
+	ASSERT_EQ(kSuccess, CurrencySystem::BlockCurrency(player, kCurrencyGold));
+
+	const auto payout = CallCredit(MakeCurrencyRequest(ASSET_OP_STREAM_GUILD_CREDIT, 1, 30, TX_GUILD_BOUNTY_PAYOUT));
+	EXPECT_EQ(ASSET_OP_OUTCOME_REJECTED, payout.outcome()) << "赏金是新增获得,照常判封禁";
+	EXPECT_EQ(static_cast<uint32_t>(kAssetBlocked), payout.reason().id());
+	EXPECT_EQ(0u, Gold());
+
+	const auto refund = CallCredit(MakeCurrencyRequest(ASSET_OP_STREAM_GUILD_CREDIT, 2, 30, TX_GUILD_BOUNTY_REFUND));
+	EXPECT_EQ(ASSET_OP_OUTCOME_APPLIED, refund.outcome()) << "退回本人托管的本金不受封禁约束";
+	EXPECT_FALSE(refund.partial());
+	EXPECT_EQ(30u, Gold());
+}
+
+// 帮徽买断原额退回(TX_GUILD_EMBLEM_REFUND:扣款到账时帮会已解散 / 徽记编号无效)退的是下单人自己付出的灵石,不是新增获得:
+// 被封禁获取该货币照常入账。退款只许原扣款包的形状 —— 恰好 1 条货币、不带物品;夹带物品整包记终局拒绝、一分不发
+// (fair-monetization-v2-asset-seams.md §1.4)。
+TEST_F(AssetOpSystemTest, EmblemRefundIgnoresGainBlockAndCarriesOnlyOneCurrency)
+{
+	EXPECT_FALSE(GainBlockService::CountsAsGain(TX_GUILD_EMBLEM_REFUND));
+	ASSERT_EQ(kSuccess, CurrencySystem::BlockCurrency(player, kCurrencyGold));
+
+	const auto refund = CallCredit(MakeCurrencyRequest(ASSET_OP_STREAM_GUILD_CREDIT, 1, 30, TX_GUILD_EMBLEM_REFUND));
+	EXPECT_EQ(ASSET_OP_OUTCOME_APPLIED, refund.outcome()) << "退回本人付出的灵石不受封禁约束";
+	EXPECT_FALSE(refund.partial());
+	EXPECT_EQ(30u, Gold());
+
+	auto withItem = MakeCurrencyRequest(ASSET_OP_STREAM_GUILD_CREDIT, 2, 30, TX_GUILD_EMBLEM_REFUND);
+	auto* item = withItem.mutable_bundle()->add_items();
+	item->set_config_id(10);
+	item->set_count(1);
+	const auto rejected = CallCredit(withItem);
+	EXPECT_EQ(ASSET_OP_OUTCOME_REJECTED, rejected.outcome()) << "退款只退原扣款包,夹带物品是坏包";
+	EXPECT_EQ(static_cast<uint32_t>(kAssetInvalidBundle), rejected.reason().id());
+	EXPECT_EQ(30u, Gold()) << "坏包整包拒绝,一分不发";
 }
 
 // ── 单玩家物品获取封禁(收件箱设计 §2.2)──────────────────────────────────
@@ -1630,7 +1711,7 @@ TEST_F(AssetOpSystemTest, CompleteItemEscrowReplayAndCreditKeepIdentityGrowthAnd
 
 // 携带着的本版本不认识的包类型记录(PlayerBagsComp::unsupportedBagTypes,混版本设计 §12 第 5 批)同样参与入账的
 // guid 唯一性检查。漏查会让同一实例在新包与背包里各落一份,存盘原样写回,升回新版本后两份都还原(物品复制)。
-// 携带记录的两种形状各验一次:只有 item_uuid 的旧档条目、只有整份实例的条目。
+// 携带记录的身份只在整份实例里(ItemEntry 只有 instance 一处实例数据)。
 TEST_F(AssetOpSystemTest, CreditRejectsAnInstanceAlreadyCarriedInAnUnsupportedBagType)
 {
 	ASSERT_TRUE(ItemTableAvailable()) << "真实物品配置是本用例的前置";
@@ -1640,35 +1721,24 @@ TEST_F(AssetOpSystemTest, CreditRejectsAnInstanceAlreadyCarriedInAnUnsupportedBa
 	ItemComp carried;
 	carried.set_item_id(950199997); carried.set_config_id(1); carried.set_size(1);
 
-	for (uint64_t shape = 0; shape < 2; ++shape)
-	{
-		bags.unsupportedBagTypes = {};
-		ItemEntry entry;
-		entry.set_bag_type(static_cast<uint32_t>(kBagTypeCount));
-		if (shape == 0)
-		{
-			entry.set_item_uuid(carried.item_id()); entry.set_config_id(1); entry.set_stack_size(1);
-		}
-		else
-		{
-			*entry.mutable_instance() = carried;
-		}
-		bags.unsupportedBagTypes.items.push_back(entry);
-		ASSERT_TRUE(bags.ContainsGuid(carried.item_id())) << "shape=" << shape;
+	ItemEntry entry;
+	entry.set_bag_type(static_cast<uint32_t>(kBagTypeCount));
+	*entry.mutable_instance() = carried;
+	bags.unsupportedBagTypes.items.push_back(entry);
+	ASSERT_TRUE(bags.ContainsGuid(carried.item_id()));
 
-		::AssetOpRequest credit = MakeCurrencyRequest(ASSET_OP_STREAM_TRADE_CREDIT, 1 + shape, 1, TX_TRADE);
-		credit.clear_bundle();
-		auto* transfer = credit.mutable_bundle()->add_item_instances();
-		transfer->set_item_uuid(carried.item_id()); transfer->set_config_id(1); transfer->set_stack_size(1);
-		transfer->set_instance_proto(carried.SerializeAsString());
-		SignForTest("credit", credit, "trade");
-		::AssetOpResponse response;
-		PlayerAssetOpSystem::Credit(credit, response);
-		EXPECT_EQ(ASSET_OP_OUTCOME_REJECTED, response.outcome()) << "shape=" << shape;
-		EXPECT_EQ(static_cast<uint32_t>(kAssetInvalidBundle), response.reason().id()) << "shape=" << shape;
-		EXPECT_EQ(nullptr, bags.bags[kInventory].GetItemCompByGuid(carried.item_id())) << "背包零改动 shape=" << shape;
-		EXPECT_EQ(1u, bags.unsupportedBagTypes.items.size()) << "携带记录不动 shape=" << shape;
-	}
+	::AssetOpRequest credit = MakeCurrencyRequest(ASSET_OP_STREAM_TRADE_CREDIT, 1, 1, TX_TRADE);
+	credit.clear_bundle();
+	auto* transfer = credit.mutable_bundle()->add_item_instances();
+	transfer->set_item_uuid(carried.item_id()); transfer->set_config_id(1); transfer->set_stack_size(1);
+	transfer->set_instance_proto(carried.SerializeAsString());
+	SignForTest("credit", credit, "trade");
+	::AssetOpResponse response;
+	PlayerAssetOpSystem::Credit(credit, response);
+	EXPECT_EQ(ASSET_OP_OUTCOME_REJECTED, response.outcome());
+	EXPECT_EQ(static_cast<uint32_t>(kAssetInvalidBundle), response.reason().id());
+	EXPECT_EQ(nullptr, bags.bags[kInventory].GetItemCompByGuid(carried.item_id())) << "背包零改动";
+	EXPECT_EQ(1u, bags.unsupportedBagTypes.items.size()) << "携带记录不动";
 }
 
 // 整件物品过户时配置在本节点表里查不到:版本错位(混版本设计 §13 第 10 条,2026-11-11),回 RETRY、不记账、不入包。

@@ -7,6 +7,7 @@ import (
 	pbbase "proto/common/base"
 	loginpb "proto/login"
 	"shared/generated/pb/table"
+	gametable "shared/generated/table"
 )
 
 func TestCharacterAppearanceRejectsRemovedAndMalformedIDs(t *testing.T) {
@@ -121,5 +122,29 @@ func TestCreatePlayerAppearanceIsSavedInAccountAndResponse(t *testing.T) {
 	}
 	if len(response.GetPlayers()) != 1 || response.GetPlayers()[0].GetPlayer().GetAppearanceId() != players[0].GetAppearanceId() {
 		t.Fatal("选角响应与已保存人物身份不一致")
+	}
+}
+
+// 删除名单(removedCharacterAppearance)里只能是 CharacterAppearance 表里已经没有的外观。名单里四个外观的表行上线前就删了,
+// 建角白名单不收,scene 切换外观按表校验也不收,所以上线清档之后不会有存档落在名单里,按名单隐藏角色、拒绝进游戏挡不住
+// 任何正常角色(docs/design/role-appearance-directory-projection.md §1、§5 残余 5)。表里还在的外观要停用是「下架」:
+// enabled 置 0,已经持有的照常展示,不进这个名单。把现役外观加进名单会挡住它的全部持有者,那是新的玩法决定,
+// 要先按设计文档给这些角色定迁移;这条断言让这种改动不会悄悄发生。
+// 前置:导表器已跑过(generated/tables/characterappearance.json 存在)。
+func TestDeletedCharacterAppearancesHaveNoTableRow(t *testing.T) {
+	const tableDir = "../../../../../generated/tables"
+	appearances := gametable.NewCharacterAppearanceTableManager()
+	if err := appearances.Load(tableDir, false); err != nil {
+		t.Fatalf("load CharacterAppearance from %s (run the table exporter first): %v", tableDir, err)
+	}
+	rows := appearances.FindAll()
+	if len(rows) == 0 {
+		t.Fatalf("CharacterAppearance 表是空的: %s", tableDir)
+	}
+	for _, row := range rows {
+		if removedCharacterAppearance(row.GetAppearanceId()) {
+			t.Fatalf("删除名单里出现了表里还在的外观 %q(id=%d):停用现役外观请把 enabled 置 0,不要加进删除名单",
+				row.GetAppearanceId(), row.GetId())
+		}
 	}
 }

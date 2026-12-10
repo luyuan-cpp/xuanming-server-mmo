@@ -11,7 +11,7 @@
 设计参考取自[问道官方属性职责说明](https://wd.gyyx.cn/GameHelp/GameHelpDetail.aspx?CurrentParentId=119&GameHelpTypeID=122&ParentId=10&level=2)
 （页面注明为早期版本）与[幻唐志端游官方门派定位](https://htz.duoyi.com/)，仅借鉴输出、治疗、速度等职责；本作系数由本仓配表与验证确定，不声称复现原作精确公式。
 本批调整七张数值表及验证、文档，未改协议；协议库与战斗测试工程已重新构建，完整战斗回归 282/282 通过，尚无本批联机验收。
-Java 独立仓 `D:/luyuan/xuanming-server-mmo` 在本机不存在，本批配表待同步，不能声明双版本完成。
+Java 独立仓 `D:/luyuan/xuanming-server-mmo`〔2026-12-08 更正：指 Java 仓 `luyuan-java/xuanming-server-mmo`（AGENTS §9 按 GitHub 地址定位，不写死盘符）〕在本机不存在，本批配表待同步，不能声明双版本完成。
 
 ## 1. 目标与非目标
 

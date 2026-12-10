@@ -41,7 +41,7 @@ func prepareOriginalTrialLaunch(ctx context.Context, d *ActivityDeps, lobby *dat
 		return err
 	}
 	if original == nil {
-		return errors.New("历练原身份合同未提交")
+		return errors.New("trial launch original identity contract was not committed")
 	}
 	battle.LaunchRequestID = original.RequestId
 	return nil
@@ -214,10 +214,10 @@ func (r *trialLaunchRecovery) recoverOne(ctx context.Context, store trialLaunchS
 		return true, nil
 	}
 	if receipt.BattleId == 0 {
-		return false, errors.New("原match开战请求尚无终局证明，保留原件")
+		return false, errors.New("the original match start request has no terminal proof yet, keeping the original")
 	}
 	if receipt.FormationState == 5 {
-		return false, errors.New("取消回执自相矛盾(formation=5 却是 COMPLETE)，保留原件等结果事件")
+		return false, errors.New("cancel receipt is self-contradictory (formation=5 but COMPLETE), keeping the original and waiting for the result event")
 	}
 	battle.BattleID = receipt.BattleId
 	err = r.d.trials.RegisterTrialBattle(ctx, battle, original.CreatedMs)

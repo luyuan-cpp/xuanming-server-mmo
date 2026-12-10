@@ -967,7 +967,7 @@ func TestBoundConsumerGroupHoldsWhenReaderRewinds(t *testing.T) {
 	h.start()
 	h.deliver(1, 10)
 	reader.push(9, "rewound")
-	if err := h.waitRun(); err == nil || !strings.Contains(err.Error(), "回退") {
+	if err := h.waitRun(); err == nil || !strings.Contains(err.Error(), "reader rewound") {
 		t.Fatalf("reader 回退必须 HOLD: %v", err)
 	}
 }

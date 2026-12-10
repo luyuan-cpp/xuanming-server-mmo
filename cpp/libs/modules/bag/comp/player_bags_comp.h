@@ -115,7 +115,7 @@ struct PlayerBagsComp
     // 这名玩家名下是否已有这个实例身份:固定包、动态包,以及携带着的本版本不认识的包类型记录都算。
     // 跨包的 guid 唯一性检查(例如资产通道入账)必须用它,不能只扫运行时包 —— 携带记录虽然本版本的玩法不碰,
     // 存盘时仍原样写回;漏查会让同一实例在新包与旧包里各落一份,升回新版本后两份都还原(物品复制)。
-    // 携带记录按 item_uuid 或整份实例的 item_id 任一命中算存在(Unmarshal 以 instance 为准,旧档只有 item_uuid)。
+    // 携带记录按整份实例的 item_id 判(ItemEntry 只有 instance 一处身份)。
     [[nodiscard]] bool ContainsGuid(Guid guid) const
     {
         for (const auto &bag : bags)
@@ -134,7 +134,7 @@ struct PlayerBagsComp
         }
         for (const auto &entry : unsupportedBagTypes.items)
         {
-            if (entry.item_uuid() == guid || (entry.has_instance() && entry.instance().item_id() == guid))
+            if (entry.instance().item_id() == guid)
             {
                 return true;
             }

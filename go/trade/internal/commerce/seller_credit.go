@@ -300,7 +300,7 @@ func (s *SellerCreditService) ensureEpochProfile(ctx context.Context, playerID u
 // OnCharacterTransferred 在角色完成官方过户/换账号时主动清空新持有周期的信用档案（含环境基线与扣分计数）并标记换人重算。
 func (s *SellerCreditService) OnCharacterTransferred(ctx context.Context, playerID uint64, newAccount string, newOwnerRevision uint64, nowMs uint64) (SellerCreditProfile, error) {
 	if s == nil || s.Store == nil {
-		return SellerCreditProfile{}, errors.New("卖家信用存储未装配")
+		return SellerCreditProfile{}, errors.New("seller credit store is not wired")
 	}
 	if playerID == 0 || newAccount == "" || newOwnerRevision == 0 {
 		return SellerCreditProfile{}, ErrInvalid
@@ -321,7 +321,7 @@ func (s *SellerCreditService) OnCharacterTransferred(ctx context.Context, player
 //   并将常用设备表重置为仅当前新设备；但保留原有 NegativeReviews 与 ViolationCount，严禁借异地换机洗白黑历史！
 func (s *SellerCreditService) RecordSellerEnvironment(ctx context.Context, ev SellerEnvironmentEvent) (profile SellerCreditProfile, cleared bool, err error) {
 	if s == nil || s.Store == nil {
-		return SellerCreditProfile{}, false, errors.New("卖家信用服务未装配")
+		return SellerCreditProfile{}, false, errors.New("seller credit service is not wired")
 	}
 	ip := normalizeEnvToken(ev.IP)
 	device := normalizeEnvToken(ev.DeviceID)
@@ -377,7 +377,7 @@ func (s *SellerCreditService) RecordSellerEnvironment(ctx context.Context, ev Se
 // 每次查询均校验 RoleOwnershipLookup，角色一旦换人立即自动切换到全新清空档案。
 func (s *SellerCreditService) GetProfile(ctx context.Context, sellerPlayerID uint64, nowMs uint64) (SellerCreditProfile, error) {
 	if s == nil || s.Store == nil || s.Ownership == nil {
-		return SellerCreditProfile{}, errors.New("卖家信用服务未装配")
+		return SellerCreditProfile{}, errors.New("seller credit service is not wired")
 	}
 	if sellerPlayerID == 0 {
 		return SellerCreditProfile{}, ErrInvalid
@@ -395,7 +395,7 @@ func (s *SellerCreditService) GetProfile(ctx context.Context, sellerPlayerID uin
 // RecordCompletedTrade 在一笔官方托管交易最终到账完成后累计卖家的真实成交笔数（按 OrderID 幂等，拒绝对敲自买）。
 func (s *SellerCreditService) RecordCompletedTrade(ctx context.Context, fact CompletedTradeFact) (SellerCreditProfile, error) {
 	if s == nil || s.Store == nil {
-		return SellerCreditProfile{}, errors.New("卖家信用服务未装配")
+		return SellerCreditProfile{}, errors.New("seller credit service is not wired")
 	}
 	if fact.OrderID == "" || fact.SellerPlayerID == 0 || fact.BuyerPlayerID == 0 || fact.SellerOwnerRevision == 0 || fact.SellerAccount == "" {
 		return SellerCreditProfile{}, ErrInvalid
@@ -428,7 +428,7 @@ func (s *SellerCreditService) RecordCompletedTrade(ctx context.Context, fact Com
 // - 防刷分：买卖双方同 IP/同设备、或同一买家账号/IP/设备在 7 天窗口内超限、或低于最低计分金额、或处于换环境后好评冷静期时，一律留痕但不计分。
 func (s *SellerCreditService) SubmitReview(ctx context.Context, in SellerReviewRequest, nowMs uint64) (SellerReviewRecord, SellerCreditProfile, bool, error) {
 	if s == nil || s.Store == nil {
-		return SellerReviewRecord{}, SellerCreditProfile{}, false, errors.New("卖家信用服务未装配")
+		return SellerReviewRecord{}, SellerCreditProfile{}, false, errors.New("seller credit service is not wired")
 	}
 	t := in.Trade
 	if t.OrderID == "" || t.SellerPlayerID == 0 || t.BuyerPlayerID == 0 || t.SellerOwnerRevision == 0 || t.SellerAccount == "" ||
@@ -541,7 +541,7 @@ func (s *SellerCreditService) SubmitReview(ctx context.Context, in SellerReviewR
 // RecordViolation 记入一条经人工/渠道核实的违约、欺诈或恶意拒付，按 CaseID 幂等扣减当任持有者信用并降级风控档。
 func (s *SellerCreditService) RecordViolation(ctx context.Context, rec SellerViolationRecord) (SellerCreditProfile, error) {
 	if s == nil || s.Store == nil {
-		return SellerCreditProfile{}, errors.New("卖家信用服务未装配")
+		return SellerCreditProfile{}, errors.New("seller credit service is not wired")
 	}
 	if rec.CaseID == "" || rec.SellerPlayerID == 0 || rec.SellerOwnerRevision == 0 || rec.SellerAccount == "" {
 		return SellerCreditProfile{}, ErrInvalid

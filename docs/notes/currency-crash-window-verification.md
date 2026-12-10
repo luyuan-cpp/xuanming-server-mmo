@@ -40,7 +40,7 @@
 1. **数据全清**(CLAUDE.md §9.6 强制):
    - `redis-cli FLUSHALL`
    - 清 MySQL `player_database` / `user_accounts` / `account_share_database` 等表
-   - `etcdctl del --prefix /` 清 etcd 注册数据
+   - ~~`etcdctl del --prefix /` 清 etcd 注册数据~~〔2026-12-08 更正:这条会连发号器的预留记录一起删,只清记录、不清库会把发过的号再发一次。清 etcd 时保留 `/id_issuer/`、`/id_registry/`,照 `tools/scripts/stress_round19.ps1` 的 `Remove-EtcdKeysExceptIssuer` 分段删(`docs/ops/id-issuer-runbook.md` §1)〕
    - kafka offset reset: `pwsh tools/scripts/dev_tools.ps1 -Command kafka-offset-reset`
 2. **服务启停**:
    - go services: `pwsh tools/scripts/go_services.ps1 -Command start`

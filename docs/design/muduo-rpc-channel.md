@@ -407,7 +407,7 @@ lambda 捕获 `{sessionId, incarnation, clientRequestId, innerMessageId}`:
   - 重试持续多久由权威发现决定：对端实例从 etcd 摘除时 `RpcClient` 随节点实体销毁，延迟闭包 lock 失败即止。不加抖动：每轮只有一次轻量握手，打到同一 scene 的链路数就是 gate 数。
   - 延迟闭包只持 weak client / weak connection，晚到的关闭不影响替代连接。每条连接最多一次握手 RPC，不重放结果未知的业务请求。
 - 删除 `SetHandshakeSucceededHook`、Gate 的 `SceneLinkHandshakeComp` 和 `OnSceneLinkHandshaken`。进场待办仍按自身 250ms 扫描、期限与次数预算推进；握手成功不遍历玩家，不调整业务待办。
-- 同 UUID 的出站 client / 节点实体稳定复用。入站握手只把同 UUID 的 `RpcSession` 绑定到当前通信连接；旧连接 DOWN 只摘匹配连接的会话。TCP DOWN 不发布节点删除，不清理玩家内存；权威发现删除仍走既有节点移除流程。UUID 变化是新进程，不能冒充同实例重连。
+- 同 UUID 的出站 client / 节点实体稳定复用。入站握手只把同 UUID 的 `RpcSession` 绑定到当前通信连接；旧连接 DOWN 只摘匹配连接的会话。同一对端进程此前还开着的入站连接，在新握手登记成功时一并关掉(会话接管，2026-12-07，§22)，旧连接上的积压不会排到新连接的请求之后执行。TCP DOWN 不发布节点删除，不清理玩家内存；权威发现删除仍走既有节点移除流程。UUID 变化是新进程，不能冒充同实例重连。
 - Gate 的 Kick 来源继续按本次 RPC 的连接查已确认实例，使用 `IsReadyOn(conn)`；不以端点或另一条当前连接代替来源确认，既有会话代次栅栏保持不变。
 
 **为什么入站侧必须核对目标实例(2026-11-05 第二轮审阅)**。只靠出站侧比对回包时，入站侧在出站侧验完之前就已经登记了。scene 崩溃后在同一地址原地重启(K8s 容器重启保留 Pod IP 与预设端口)，旧实例的 etcd 键要等租约过期(本地 `NodeTTLSeconds` 180s)才消失，这段时间里：
@@ -434,6 +434,7 @@ lambda 捕获 `{sessionId, incarnation, clientRequestId, innerMessageId}`:
 | `Node link ready: type=<t> uuid=<u> node_id=<n> zone=<z>, peer=<ip:port>` | INFO | 出站链路在当前连接上握手成功、已 Ready。每条链路每次建连一行，gate 启动后每个 scene 各一行 |
 | `Node handshake failed: <原因>, peer=<ip:port>, consecutive_failures=<k>, close_in_seconds=<s>` | WARN | 握手失败，`s` 秒后关闭这条连接重连。原因是 `status=<RpcStatus>` / `rejected by peer error_id=<id>` / `identity mismatch expected … got …` / `invalid expected peer …` 之一 |
 | `Reject node handshake addressed to another instance: … expected_peer_uuid=<旧> self_uuid=<新> …` | WARN | 入站侧拒绝发给别的实例的握手。scene 原地重启后到旧实例租约过期前会周期出现，间隔按退避拉长到 8s |
+| `Node handshake on a new connection while the same peer's older inbound connection is still open; closing the older connection (session takeover): …` | WARN | 入站侧会话接管：同一对端进程换了新连接握手成功，旧入站连接还开着，当场关掉(§22) |
 
 ### 8.4 B 的下游是 gRPC(本轮的过渡写法)
 
@@ -595,7 +596,7 @@ Prometheus 出口导出(`cpp_node_rpc_*`,`rpc_channel_stats.cpp` 的 `WriteRpcCh
 
 ## 16. 给 Gemini 的验证步骤(每批交付时按批裁剪)
 
-工作目录 `D:\luyuan\xuanming-server-mmo-cpp`,PowerShell,证据放仓库外 `$ev = "$env:TEMP\codex-rpc-channel-<ts>"`。
+工作目录为本仓根目录,PowerShell,证据放仓库外 `$ev = "$env:TEMP\codex-rpc-channel-<ts>"`。
 
 0. 前置与基线:`git status --short > $ev\status-before.txt`;`Test-Path` 检查 `third_party\boost\boost\any.hpp`、
    独立 `third_party\protobuf\install_vs2026_dbg\bin\protoc.exe` 与同目录 SDK 的 `lib\libprotobufd.lib`、
@@ -1003,6 +1004,91 @@ Java 侧不需要改代码,只剩一项待做:同步 `game-proto` 里 `rpc_messa
 - **编译**:已通过。2026-11-08 Codex 主仓整解 `msbuild game.sln /m:1` exit 0,所在 HEAD `c17837c9c` 含本节全部代码;gate、scene、battle 的 Linux Debug 镜像 11-06 已构建通过。
 - **单测**:已通过。2026-11-08 Gemini 在快照 `f6fddb466` 上全量运行 `rpc_controller_test`,328 PASS、0 FAIL,另有 2 个既有的 DISABLED 基准;本节 17 个用例全部 OK。原始日志在 `build/verification/muduo-minimal-linux-interop-20261022/resume-20261106T025137191Z/windows-tests-current/rpc_controller_test.stdout.log`。该快照与 main `e0790ad40` 的心跳相关源码逐文件零差异。
 - **未做**:冒烟(`[RpcChannel] summary` 的 `link_idle_closed` / `link_idle_deferred` 为 0)与可选的进程挂起演练,即上述条目的第 4、5 步。
+
+## 22. 入站会话接管:同一对端进程重连时关掉它的旧入站连接(2026-12-07 落码,未编译)
+
+> 来源:数据问题 / 覆盖回档 r2 审计第 5 轮,partition-core 尾巴「连接与会话层」(结果文件 `docs/handoff/data-overwrite-audit-r2-round5-20261204/partition-core-tail-conn-session.json`)。本节由 Claude Code **Opus 5.5 Max** 编写:本周 Fable 额度用尽(12-10 重置),负责人改用 Opus 5.5 Max(AGENTS §10.3)。
+
+### 22.1 问题
+
+入站侧(scene)握手成功时只把同 UUID 的 `RpcSession` 换绑到新连接(§8.3),同一 gate 进程此前的入站连接不关,上面没读完的数据照样逐批读出、派发。于是 gate 上同一客户端会话的消息分在新旧两条连接上交错执行:旧连接上更早发出的请求排到新连接上更晚发出的请求之后执行。这推翻了 [client-request-ordering.md](client-request-ordering.md) O2 / §7.1 与 `scene_lane.h` 文件头「单连接 FIFO,scene 按连接顺序执行」的前提:单连接内确实有序,换连接时没有。
+
+时间线(默认配置可达,但要先有特定故障:scene 的 loop 卡顿 ≥ 15s,或 gate 出站缓冲积到 64MB 高水位):
+
+1. scene 的 loop 卡顿(长循环、慢存盘之类)。gate 照常往 scene 写客户端消息:请求按会话单飞,单向消息(移动)直接发。数据堆在 gate 的内核发送缓冲和 scene 的内核接收缓冲里,Linux 默认自动调优下两边加起来可达十 MB 级。
+2. gate 侧链路心跳读空闲 15s 判死(§21),或出站缓冲超过 64MB 高水位,forceClose 旧连接 C1。C1 上的在途调用以 `kDisconnected` 失败,gate 给客户端回 1003(结果未知),场景 lane 放行这个会话的下一条消息。已写进内核的数据仍按序送达,最后跟一个 FIN;只有 gate 这一端还有没读的数据时才发 RST(§21.4)。scene 卡着、不往 gate 推东西,所以通常是 FIN。
+3. gate 的 `TcpClient` 当场重连出 C2(`removeConnection → Connector::restart`)。scene 的内核在监听队列里完成三次握手,不需要应用层参与。
+4. scene 恢复。C1 的积压每轮 loop 只读一段(`Buffer::readFd` 一次约「缓冲可写空间 + 64KB」),要很多轮才读完。scene 自己对 C1 的读空闲判死:检查迟到时只推迟(§21.9),之后 C1 一直有数据进来,判不死;C1 的 FIN 排在积压之后。与此同时,C2 上的握手被处理、成功,gate 收到成功应答就 Ready,把这个会话更新的请求和移动发到 C2。
+5. 之后每一轮 loop,C1 的旧积压与 C2 的新消息交替派发。
+
+影响(定为 low,见结果文件):
+
+- **资产不会复制**。乱序不制造第二次执行:旧请求本来就只执行一次。带幂等键的请求(强化、神秘商人购买、创建属性方案、锻造、材料领取、挂机通行证)按存档里的 32 条账本去重;其余写请求靠前置条件挡第二次([client-request-idempotency.md](client-request-idempotency.md))。
+- **会被旧值覆盖的是「目标值 / 设置」类请求与位置**。加点与宠物加点传的是目标值,方案切换、各类设置也是设置值:较早发出的旧值后执行,盖掉玩家后来设的新值。C1 上的旧移动在 C2 的新移动之后执行,位置被拉回。这就是「旧 payload 覆盖新」。
+- **跨会话、跨进程的迟到不受影响**。`ProcessClientPlayerMessage` 的会话快照(`gate_session_id`)、`login_generation`、`IsStaleGateInstance`(按握手认出的 gate 进程)已经挡住;只有同一会话、同一 gate 进程的消息会被打乱。
+
+还有一个更少见的变体:gate 被 etcd 摘除,节点实体和 `RpcSession` 随之销毁,C1 却还开着(§8.3 第 4 条已说明这种情形);之后同一进程重新握手时建的是新实体,按实体找不到旧连接。所以接管用的表必须与节点实体分开记。
+
+### 22.2 做法:按对端进程接管
+
+`NodeHandshakeManager` 持有一张表:对端进程 `node_uuid` → 它当前握手成功的那条入站连接,只存 `weak_ptr`(AGENTS §11.7)。`OnNodeHandshake` 登记成功之后、回成功之前,调 `TakeOverInboundConnection(peerUuid, conn)`:
+
+- 表里同一 uuid 记着另一条还没断开的连接(`!disconnected()`;只关了写端、还在读的也算),就 `forceClose` 它并记一行 WARN,再把新连接记上;
+- 同一连接上的重复握手不关任何连接;不同 uuid 互不影响;
+- 每次先摘掉已释放的旧登记(`std::erase_if` + `expired()`),表的大小不超过活着的入站节点连接数;对端每次重启都换新 uuid(`node.cpp` 随机生成),也不会越攒越多;
+- 只在登记成功后接管:类型不在白名单、点名的不是本实例(`IsAddressedTo`)、跨 zone 被拒的握手都不碰旧连接。
+
+这就是 MQTT 3.1.1 §3.1.4 的会话接管规则([MQTT-3.1.4-2]:同一 ClientId 的新连接到来时,服务端断开已有的那条)。本仓 battle 直连边对客户端重连也是同一做法(`BattleRoomManager::AttachDirectConnection` 关旧连接)。uuid 每个进程随机生成,不存在两个进程共用 uuid、互相踢的乒乓。
+
+**为什么这样就保证了顺序**。forceClose 把关闭排在本轮 loop 末尾(`queueInLoop(forceCloseInLoop)`),之后旧连接不再读。gate 只在收到握手成功之后才 Ready、才在新连接上发业务(§8.3),成功应答就在本轮写出,所以新连接上的业务请求最早下一轮才会被读到,那时旧连接已经关了。本轮里旧连接如果还读出一段,也全是 gate 更早发出、而且 gate 已经按「结果未知」回过 1003 的消息,执行它们不违反 RPC0 契约,也排不到新连接的业务之后。因此派发处不必再核对「这条连接是否已被取代」。battle 直连那道 `OwnsDirectConnection` 核对另有用途:防被替换的旧连接借玩家身份操作新槽位。
+
+### 22.3 丢掉旧积压的后果
+
+接管关闭旧连接时,它还没读完的数据随连接丢弃(本端还有未读数据,close 发 RST)。这些消息 gate 都已经按「结果未知」处理过:
+
+- 请求-响应消息:gate 在 C1 断开时已回 1003,客户端按幂等键重发,或由前置条件兜底;丢掉它与「在路上丢了」等价。
+- 单向消息(移动):后来的移动覆盖,丢了不补(§8.3「推送类消息丢了不补」同一口径)。
+- 断线代发的 ExitGame(单向,§8.2):丢了由 Login 断线租约 → player_locator → scene_manager 定向释放收口(§8.3「重连为什么不需要业务逻辑」)。现有两种情形本来就是同一个兜底:gate 在 C1 上还没写进内核的 ExitGame 随 forceClose 丢弃;链路未就绪时 `SendRequest` 返回 false、根本没发出。玩家若随后重连,新会话按 `login_generation` 接回实体;迟到的旧会话 ExitGame 本来也会被会话快照栅栏丢掉。
+
+所以接管不引入新的丢失类别,只是把「旧积压排在新连接之后执行」变成「旧积压在新连接握手成功时丢弃」。
+
+### 22.4 良性竞态
+
+旧握手可能晚于新握手被处理:gate 在 C_old 上握手超时、关掉它、重连出 C_new,scene 却先处理 C_new 的握手。这要求 accept 顺序与建连顺序相反;muduo 每次可读事件只 accept 一条,监听队列先进先出,实际走不到。即便发生:后到的旧握手会关掉活着的 C_new,把 `RpcSession` 绑到 gate 早已关掉的 C_old。gate 看到 C_new 断开就重连、重新握手,接管再关 C_old,多一轮重连后恢复。
+
+不接管时,这个竞态反而更糟:C_old 读到 FIN 后 DOWN,把会话一起摘掉;C_new 仍 Ready,不会再握手。于是 scene 对这个 gate 的推送一直找不到 `RpcSession`,直到 C_new 因别的原因断开。接管让它自愈。
+
+### 22.5 否决的方案
+
+- **等旧连接排空再回新握手**:旧连接半开时(对端的 FIN 丢了)要等 15s 读空闲判死,链路恢复被拖长。排空期间客户端一直收 1003,而积压的请求 gate 早已按结果未知处理过,保住它们换不来正确性。
+- **每条消息带链路代次**(握手时发号,scene 丢弃旧代次的消息):效果与关连接相同,都是丢旧积压。但要改 `rpc_message.proto` 信封、跑协议生成、两端派发都要改;关连接还能一并释放旧连接的 fd 与缓冲。
+- **只按节点实体上的旧 `RpcSession` 找旧连接**:实体可能先于连接销毁(22.1 的变体),漏掉。
+- **在派发处核对连接是否已被取代**:22.2 已说明,节点链路上同一轮里旧连接读出的都是更早的消息,不需要。
+- **对端从 etcd 摘除时关它的入站连接**:与 §8.3 / [scene-enter-chain-residuals.md](scene-enter-chain-residuals.md) §14 的设计相反(那时连接上的消息仍要按连接认来源),也解决不了「同一进程重连」这个主情形。
+
+### 22.6 可观测性
+
+| 日志 | 级别 | 含义 |
+|---|---|---|
+| `Node handshake on a new connection while the same peer's older inbound connection is still open; closing the older connection (session takeover): peer_uuid=<u>, old_conn=<ip:port>, new_conn=<ip:port>` | WARN | 入站侧接管。正常重连时旧连接早已 DOWN,不会出现;出现说明本端 loop 卡顿过,或对端因高水位断开过链路。与 `[RpcChannel] summary` 的 `link_idle_*` 对照着看 |
+
+### 22.7 测试
+
+`cpp/tests/rpc_controller_test/rpc_client_lifecycle_test.cpp` 的 `RpcClientLoopback.InboundTakeoverClosesOnlyTheSamePeersOlderConnection`。用三条真实入站连接:c1、c3 记在同一对端名下,c2 在另一个对端名下。判据:
+
+- 首次登记、同一连接重复登记都不关任何连接;
+- c3 登记时,c1 当场置为关闭中;loop 转空后 c1 已断开;
+- c2、c3 始终保持连接。
+
+### 22.8 双版本(AGENTS §12)
+
+Java 版节点链路走 Netty:gate 的 `SceneLink` 出站,scene 的 `NodeLinkHandler` 入站。是否同样「同一 gate 重连后旧入站 channel 不关」待核对;有就按同一规则补上(新链路就绪时关同一 gate 的旧入站 channel)。已在 Java 仓 `PARITY.md` 末尾登记。
+
+### 22.9 验证状态
+
+- **未编译、未跑单测**:AGENTS §10.1,Claude 不跑编译与测试。
+- **只跑了两个只读预检**:`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py`,均通过。
+- **交给 Gemini**:串行编译 core 与 `rpc_controller_test`,再跑 `rpc_controller_test --gtest_filter=RpcClientLoopback.*:RpcClientHandshakeLoopback.*`。
 
 ## 附录 A:主要事实证据
 

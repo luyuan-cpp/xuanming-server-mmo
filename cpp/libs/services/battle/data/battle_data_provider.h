@@ -40,6 +40,12 @@ public:
         (void)activeSeasonId;
         return {};
     }
+    // 返回允许进入技能克隆投票池的 SkillTable ID（升序，按 requiredPoolMask 筛选综合池/极限单技池）。
+    virtual std::vector<uint32_t> GetCloneEligibleSkillIds(uint32_t activeSeasonId, uint32_t requiredPoolMask) const {
+        (void)activeSeasonId;
+        (void)requiredPoolMask;
+        return {};
+    }
 
     // 按副本与服务端识别的战斗策略选档；返回值复制进引擎，整场不受后续配置变化影响。
     virtual const BattleRewardProfile* FindBattleReward(uint32_t battleConfigId,

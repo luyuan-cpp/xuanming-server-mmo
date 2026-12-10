@@ -394,7 +394,7 @@ func OpenPlacementStore(ctx context.Context, dbName string, pool StorePoolOption
 func preparePlacementStore(ctx context.Context, handle *sql.DB, dbName string, tables []proto.Message) (*GameDB, error) {
 	if err := handle.PingContext(ctx); err != nil {
 		if isUnknownDatabaseError(err) {
-			return nil, fmt.Errorf("placement store %s does not exist; on-demand open never creates databases, create it in the deploy stage with `go run ./cmd/migrate -f <db 配置> -storage-id <id> -command up -create-database`: %w",
+			return nil, fmt.Errorf("placement store %s does not exist; on-demand open never creates databases, create it in the deploy stage with `go run ./cmd/migrate -f <db config> -storage-id <id> -command up -create-database`: %w",
 				dbName, err)
 		}
 		return nil, fmt.Errorf("ping placement store %s: %w", dbName, err)

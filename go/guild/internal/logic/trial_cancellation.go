@@ -21,7 +21,7 @@ type signedTrialStarter struct {
 // NewSignedTrialStarter 装配。secret 和取消用同一把:guild 调 MatchInternal 只有这一把密钥。
 func NewSignedTrialStarter(client TrialBattleStarter, secret string) (TrialBattleStarter, error) {
 	if client == nil {
-		return nil, errors.New("历练开局客户端未装配")
+		return nil, errors.New("trial start client is not wired")
 	}
 	if _, err := serviceauth.New(map[string]string{"guild": secret}); err != nil {
 		return nil, err
@@ -50,7 +50,7 @@ type signedTrialCancellation struct {
 
 func NewTrialCancellation(client TrialBattleCanceller, secret string) (TrialCancellation, error) {
 	if client == nil {
-		return nil, errors.New("历练取消客户端未装配")
+		return nil, errors.New("trial cancel client is not wired")
 	}
 	verifier, err := serviceauth.New(map[string]string{"match": secret})
 	if err != nil {
@@ -60,7 +60,7 @@ func NewTrialCancellation(client TrialBattleCanceller, secret string) (TrialCanc
 }
 func (c *signedTrialCancellation) CancelOriginal(ctx context.Context, original *matchpb.StartActivityBattleRequest) (*matchpb.CancelActivityBattleResponse, error) {
 	if original == nil {
-		return nil, errors.New("历练取消缺原开战正文")
+		return nil, errors.New("trial cancel is missing the original start request body")
 	}
 	in := &matchpb.CancelActivityBattleRequest{Original: proto.Clone(original).(*matchpb.StartActivityBattleRequest)}
 	digest, err := serviceauth.Digest(in)

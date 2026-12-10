@@ -434,9 +434,9 @@ TEST_F(PlayerEquipV1Test, TopLevelElevenUsesProbabilityWithHardPityNoDowngradeAn
     weapon.set_bound(false);
     ASSERT_EQ(kSuccess, Inventory().PutInstance(weapon));
     ASSERT_EQ(kSuccess, PlayerEquipSystem::Equip(player, kEquipmentGuid, 3u));
-    // +11 每手 9×3002（百炼石）+ 21×3421（永久绑定天工淬灵符），20 次保底共需 180×3002 + 420×3421。
-    ASSERT_NO_FATAL_FAILURE(StockStones(180));
-    ASSERT_NO_FATAL_FAILURE(StockBoundItems(420, kV1RefineTalisman));
+    // +11 每手 1×3002（百炼石）+ 29×3421（永久绑定天工淬灵符），20 次保底共需 20×3002 + 580×3421。
+    ASSERT_NO_FATAL_FAILURE(StockStones(20));
+    ASSERT_NO_FATAL_FAILURE(StockBoundItems(580, kV1RefineTalisman));
     // 让随机源总是返回 9999（10% 概率不中）。
     PlayerEquipSystem::SetRandomSourceForTest([](uint64_t bound) { return bound - 1; });
 
@@ -451,14 +451,14 @@ TEST_F(PlayerEquipV1Test, TopLevelElevenUsesProbabilityWithHardPityNoDowngradeAn
         ASSERT_NE(nullptr, snapWeapon);
         ASSERT_TRUE(snapWeapon->has_enhance_next());
         EXPECT_TRUE(snapWeapon->enhance_next().will_bind_on_enhance());
-        EXPECT_EQ(180u, snapWeapon->enhance_next().tradable_material_available());
+        EXPECT_EQ(20u, snapWeapon->enhance_next().tradable_material_available());
         EXPECT_EQ(0u, snapWeapon->enhance_next().tradable_extra_material_available());
 
         PlayerEquipSystem::EnhanceOutcome blocked;
         EXPECT_EQ(kEquipBindConfirmRequired,
             PlayerEquipSystem::Enhance(player, kEquipmentGuid, 10, blocked, 0u, /*allowBoundMaterials=*/false));
-        EXPECT_EQ(180u, Inventory().GetTotalItemCount(kV1Stone));
-        EXPECT_EQ(420u, Inventory().GetTotalItemCount(kV1RefineTalisman));
+        EXPECT_EQ(20u, Inventory().GetTotalItemCount(kV1Stone));
+        EXPECT_EQ(580u, Inventory().GetTotalItemCount(kV1RefineTalisman));
         EXPECT_FALSE(Equipment().GetItemCompByGuid(kEquipmentGuid)->bound());
     }
 
@@ -472,9 +472,9 @@ TEST_F(PlayerEquipV1Test, TopLevelElevenUsesProbabilityWithHardPityNoDowngradeAn
         EXPECT_EQ(11u, info.enhance_next().next_level());
         EXPECT_EQ(1000u, info.enhance_next().success_rate());
         EXPECT_EQ(2100u, info.enhance_next().bonus_permyriad());
-        EXPECT_EQ(9u, info.enhance_next().material_count());
+        EXPECT_EQ(1u, info.enhance_next().material_count());
         EXPECT_EQ(kV1RefineTalisman, info.enhance_next().extra_material_config_id());
-        EXPECT_EQ(21u, info.enhance_next().extra_material_count());
+        EXPECT_EQ(29u, info.enhance_next().extra_material_count());
         EXPECT_EQ(20u, info.enhance_next().pity_limit());
         EXPECT_EQ(attempt, info.enhance_next().current_pity_count());
         EXPECT_FALSE(info.enhance_next().pity_guaranteed_next());
@@ -533,15 +533,15 @@ TEST_F(PlayerEquipV1Test, TopLevelElevenCanSucceedEarlyAndResetPity)
     auto item = V1Instance(kEquipmentGuid, kV1Weapon, 10);
     item.mutable_equip()->set_enhance_pity_count(5);
     ASSERT_EQ(kSuccess, Inventory().PutInstance(item));
-    ASSERT_NO_FATAL_FAILURE(StockStones(9));
+    ASSERT_NO_FATAL_FAILURE(StockStones(1));
     // 缺少绑定天工淬灵符（3421）时必须整批拒绝，一颗百炼石也不扣。
     {
         PlayerEquipSystem::EnhanceOutcome missingExtra;
         EXPECT_EQ(kEquipEnhanceMaterialNotEnough,
             PlayerEquipSystem::Enhance(player, kEquipmentGuid, 10, missingExtra, 5u, true));
-        EXPECT_EQ(9u, Inventory().GetTotalItemCount(kV1Stone));
+        EXPECT_EQ(1u, Inventory().GetTotalItemCount(kV1Stone));
     }
-    ASSERT_NO_FATAL_FAILURE(StockBoundItems(21, kV1RefineTalisman));
+    ASSERT_NO_FATAL_FAILURE(StockBoundItems(29, kV1RefineTalisman));
     // 随机源返回 0 (< 1000)，10% 直接提前成功。
     PlayerEquipSystem::SetRandomSourceForTest([](uint64_t) { return uint64_t{0}; });
     PlayerEquipSystem::EnhanceOutcome outcome;
@@ -554,17 +554,17 @@ TEST_F(PlayerEquipV1Test, TopLevelElevenCanSucceedEarlyAndResetPity)
     EXPECT_EQ(0u, Inventory().GetTotalItemCount(kV1RefineTalisman));
 }
 
-TEST_F(PlayerEquipV1Test, HighLevelsElevenToFifteenUseOnePointFiveScale7to3DualMaterialsAndCapAt25Percent)
+TEST_F(PlayerEquipV1Test, HighLevelsElevenToFifteenUseOnePointFiveScale95to5DualMaterialsAndCapAt25Percent)
 {
     ASSERT_EQ(kSuccess, Inventory().PutInstance(V1Instance(kEquipmentGuid, kV1Weapon, 10)));
     ASSERT_EQ(kSuccess, PlayerEquipSystem::Equip(player, kEquipmentGuid, 3u));
-    // +11..+15 单手总计：3002 = 9+14+20+30+46 = 119；3421 = 21+31+48+71+106 = 277。
-    ASSERT_NO_FATAL_FAILURE(StockStones(119));
-    ASSERT_NO_FATAL_FAILURE(StockBoundItems(277, kV1RefineTalisman));
+    // +11..+15 单手总计（95:5 双材）：3002 = 1+2+3+5+8 = 19；3421 = 29+43+65+96+144 = 377。
+    ASSERT_NO_FATAL_FAILURE(StockStones(19));
+    ASSERT_NO_FATAL_FAILURE(StockBoundItems(377, kV1RefineTalisman));
     PlayerEquipSystem::SetRandomSourceForTest([](uint64_t) { return uint64_t{0}; });
 
-    constexpr std::array<uint32_t, 5> kPrimary{9, 14, 20, 30, 46};
-    constexpr std::array<uint32_t, 5> kExtra{21, 31, 48, 71, 106};
+    constexpr std::array<uint32_t, 5> kPrimary{1, 2, 3, 5, 8};
+    constexpr std::array<uint32_t, 5> kExtra{29, 43, 65, 96, 144};
     constexpr std::array<uint32_t, 5> kBonuses{2100, 2200, 2300, 2400, 2500};
     for (std::size_t i = 0; i < kPrimary.size(); ++i)
     {

@@ -212,7 +212,7 @@ scene `PlayerSkillSystem::FillBattleSnapshot`:`skill_table_ids` 放能施放的(
 
 - **宠物技能**(交接文档 §6):协议未定义,客户端宠物上下文只显示"服务端尚未开放",不伪造数据。
 - **截图新机制**(五阶毒、法术吸收、友方普攻二连):不在本批,需另立技能表方案。
-- **Java 版**：本机没有 `D:/luyuan/xuanming-server-mmo`，无法读取或登记 `PARITY.md`，2026-10-23 当前共享数值表待同步。
+- **Java 版**：本机没有 `D:/luyuan/xuanming-server-mmo`〔2026-12-08 更正：指 Java 仓 `luyuan-java/xuanming-server-mmo`（AGENTS §9 按 GitHub 地址定位，不写死盘符）〕，无法读取或登记 `PARITY.md`，2026-10-23 当前共享数值表待同步。
   本批未改协议；既有客户端契约、消息号 317、tip 7007..7013 与 Skill/Buff/Class 表仍须由两版保持一致，不能声明 Java 已完成。
   2026-11-01 核对：`D:/luyuan/xuanming-server-mmo` 现已存在，上面「本机没有」不再成立；§6.5 挂机选技 Java 版待做（`fillDefaultActions` 玩家仍普攻），已登记 `PARITY.md`。
 - 职业玩家挂机自动选技已按 §6.5 落码，未编译、未运行；非自动玩家超时仍普攻，宝宝沿用原有选技且不收职业技能。残留见 §6.5 末尾。

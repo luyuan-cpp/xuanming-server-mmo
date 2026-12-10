@@ -63,7 +63,7 @@ func (s *Store) cancelTeamLaunchForActorOnce(ctx context.Context, actor uint64, 
 		}
 	} else {
 		if version == math.MaxUint64 {
-			return nil, errors.New("team: 版本耗尽")
+			return nil, errors.New("team: version exhausted")
 		}
 		team.Record.MatchLockToken = ""
 		team.Record.MatchLockExpireAtMs = 0

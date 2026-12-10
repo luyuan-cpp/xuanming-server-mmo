@@ -63,7 +63,7 @@ public:
     // 挂机玩家选职业主动技能见 SelectAutoClassSkill),确定性不受影响
     uint32_t SetActorAuto(uint64_t actorId, bool enabled);
 
-    // 全体存活玩家是否已就绪(挂机单位视为已就绪,D12)。
+    // 全体存活玩家是否已就绪(挂机单位、受无法行动类控制的单位视为已就绪,D12)。
     // 公开给 battle 节点:SetAutoBattle 后立即结算、全自动房间快节奏 timer(D13)都要查
     bool AllPlayersReady() const;
 
@@ -99,15 +99,37 @@ public:
     bool IsJianghuDuelBattle() const {
         return createRequest.match_mode() == kMatchModeJianghuDuel;
     }
+    // 万法同源 · 技能克隆（13=MATCH_MODE_SKILL_CLONE 或切磋坊开启技能克隆）：纯公平镜像娱乐模式。
+    bool IsSkillCloneBattle() const {
+        return skillCloneRule != SKILL_CLONE_NONE;
+    }
+    SkillCloneRuleKind ActiveSkillCloneRule() const {
+        return skillCloneRule;
+    }
+    bool IsSingleSkillCloneBattle() const {
+        return skillCloneRule == SKILL_CLONE_SINGLE_SKILL;
+    }
+    bool IsEffectiveSingleClonedSkill(uint32_t skillId) const {
+        return skillCloneRule == SKILL_CLONE_SINGLE_SKILL &&
+               !clonedSkillIds.empty() && clonedSkillIds.front() == skillId;
+    }
+    uint32_t EffectiveConfiguredCooldownRounds(const SkillTable& row) const {
+        const uint32_t raw = row.cooldown_rounds();
+        if (raw > 0u && IsEffectiveSingleClonedSkill(row.id())) {
+            return std::min<uint32_t>(raw, kSkillCloneSingleMaxCooldownStore);
+        }
+        return raw;
+    }
     bool IsAiControlledPlayer(uint64_t playerId) const {
         return aiControlledPlayers.contains(playerId);
     }
-    // 竞技 PVP（正式会武 / 物法易势 5V5 / 赛季锦标赛 / 帮会帮战 / 天墉生死状）：启用主目标凝锋与后期战意渐盛，绝不影响 PVE。
+    // 竞技 PVP（正式会武 / 物法易势 5V5 / 技能克隆 / 赛季锦标赛 / 帮会帮战 / 天墉生死状）：启用主目标凝锋与后期战意渐盛，绝不影响 PVE。
     bool IsCompetitivePvpBattle() const {
         return !IsPveMatch() &&
                (IsRankedBattle() ||
                 bossTrialKind == kBossTrialKindPolarity5v5 ||
                 createRequest.match_mode() == kMatchModePolarity5v5 ||
+                IsSkillCloneBattle() ||
                 createRequest.match_mode() == kMatchModeSeasonTournament ||
                 IsGuildWarBattle() ||
                 IsJianghuDuelBattle());
@@ -179,13 +201,23 @@ public:
     uint32_t SubmitSurrenderVote(uint64_t playerId, bool agree, BattleSurrenderVoteState* outVoteState = nullptr);
     // 仅向同队参战者回填本队投降投票或冷却态（对手与观众视角由节点清空，绝不泄密）。
     void FillSurrenderVoteForViewer(BattleStateS2C& state, uint64_t viewerPlayerId) const;
-    // 论剑 V3 战前明牌变阵（换赛季印 / 换首发宠 / 3 Ban 禁选 / 锁定出战）。
+    // 论剑 V3 战前明牌变阵（换赛季印 / 换首发宠 / 3 Ban 禁选 / 技能克隆投票 / 锁定出战）。
     bool IsInPrepPhase() const { return prepActive; }
     uint32_t PrepDurationSeconds() const {
-        return prepSkillBanSlotsPerTeam > 0u ? kTacticalPrepWithBanDurationSeconds : kTacticalPrepDurationSeconds;
+        if (skillCloneRule == SKILL_CLONE_SINGLE_SKILL) {
+            return kTacticalPrepCloneSingleDurationSeconds;
+        }
+        return (prepSkillBanSlotsPerTeam > 0u || skillCloneRule != SKILL_CLONE_NONE)
+            ? kTacticalPrepWithBanDurationSeconds
+            : kTacticalPrepDurationSeconds;
     }
     uint64_t PrepTimeoutMs() const {
-        return prepSkillBanSlotsPerTeam > 0u ? kTacticalPrepWithBanTimeoutMs : kTacticalPrepTimeoutMs;
+        if (skillCloneRule == SKILL_CLONE_SINGLE_SKILL) {
+            return kTacticalPrepCloneSingleTimeoutMs;
+        }
+        return (prepSkillBanSlotsPerTeam > 0u || skillCloneRule != SKILL_CLONE_NONE)
+            ? kTacticalPrepWithBanTimeoutMs
+            : kTacticalPrepTimeoutMs;
     }
     bool IsSkillBanned(uint32_t skillTableId) const {
         return bannedSkillSet.contains(skillTableId);
@@ -196,8 +228,11 @@ public:
                               bool updateBannedSkills = false,
                               const std::vector<uint32_t>& bannedSkillIds = {},
                               bool updateProtectedSkill = false,
-                              uint32_t protectedSkillId = 0u);
+                              uint32_t protectedSkillId = 0u,
+                              bool updateClonedSkills = false,
+                              const std::vector<uint32_t>& clonedSkillIdsInput = {});
     bool FinalizePrepPhase();
+    void RefreshReplayActorBuilds(std::vector<::BattleActorBuildSummary>& builds) const;
     void FillPrepStateForViewer(BattleStateS2C& state, uint64_t viewerPlayerId, uint64_t deadlineMs) const;
     // 论剑 V4 队内一键战术标点：每名玩家每回合（含变阵期独立计 1 轮）至多 2 次，仅同队可见。
     uint32_t SubmitBattlePing(uint64_t playerId, uint64_t targetActorId, BattlePingKind kind,
@@ -213,6 +248,9 @@ public:
     }
     uint32_t SummonPetRemaining(uint64_t playerId) const;
     void FillSummonStateForViewer(BattleStateS2C& state, uint64_t viewerPlayerId) const;
+    // 给本人与本人宝宝回填 skill_block_reasons(此刻不可施放的主动技能及原因),其他单位清空。
+    // 原因与提交校验同出 CheckSkillCastable,客户端照着显示即可(docs/design/battle-skill-cast-verdict.md)。
+    void FillSkillCastStateForViewer(BattleStateS2C& state, uint64_t viewerPlayerId) const;
     // 查询指定参战者的阵营（0/1），不存在返回 std::nullopt。
     std::optional<uint32_t> TeamIndexOfPlayer(uint64_t playerId) const;
     void MarkPlayerEntered(uint64_t playerId);
@@ -258,10 +296,21 @@ public:
     const std::vector<std::string>& ScriptRejections() const { return scriptRejections; }
 
     // 副本怪物智能决策配置(key = monster_table_id, 0 为缺省兜底配置;须在 Initialize 前设置)。
-    // 不设置时不启用,保持存量无 AI 对局的逐字节确定性回放完全不变。
+    // 不设置且未开启自动性格装配时不启用,保持存量无 AI 对局的逐字节确定性回放完全不变。
     void SetMonsterAiProfiles(std::map<uint32_t, DungeonMonsterAiProfile> profiles);
+    // 开启后对未在 monsterAiProfiles 中显式覆盖的常规 PvE 怪物按 monster_table_id 与 is_boss
+    // 确定性装配 5 种玩家打法性格(须在 Initialize 前设置;孤立演武/残局/奇谈/瑞兽/显式剧本队自动豁免)。
+    void SetAutoHumanLikeMonsterAi(bool enabled);
     // 只读查询指定怪物当前的 Boss HFSM 阶段(未绑定 AI 时返回 std::nullopt)。
     std::optional<BossPhaseId> MonsterAiPhaseOf(uint64_t actorId) const;
+    bool HasMonsterAiControllers() const { return !monsterAiControllers.empty(); }
+    uint32_t CurrentRoundIndex() const { return roundIndex; }
+    // 注入节点层异步慢脑导演产出的纯值策略指令(epoch/阶段校验 + 硬限幅 + 喊话清洗;返回 false 表示过期或无效已丢弃)。
+    bool ApplyMonsterAiDirectorDirective(const MonsterAiDirectorDirective& directive);
+    // 构造脱敏的公开战术摘要供节点层慢脑导演异步读取(纯只读、零隐藏属性)。
+    std::optional<MonsterAiTacticalSummary> BuildMonsterAiTacticalSummary() const;
+    const std::optional<MonsterAiDirectorDirective>& ActiveMonsterAiDirective() const { return activeDirectorDirective; }
+    const std::string& LastMonsterAiCallout() const { return lastMonsterAiCallout; }
 
     // 回合制可施放的技能类型**黑名单**:拒绝 Passive(被动) / Toggle(开关) /
     // Channel(持续施法,引擎已删相位概念);skill_type 为空或只含其它位号一律放行
@@ -400,6 +449,19 @@ private:
     // ---- 行动校验链(镜像 SkillSystem::CheckSkillPrerequisites,去掉相位校验) ----
 
     uint32_t CheckActionPrerequisites(const BattleActorState& actor, const BattleAction& action) const;
+    // 主动技能此刻能否施放(不含目标)。提交校验、出手前复核、回填给本人的逐技能禁用原因都走这一条链,
+    // 三处不会分叉(docs/design/battle-skill-cast-verdict.md)。
+    // reason 给客户端技能面板显示;tip 是提交被拒时回给客户端的错误码(可施放时为 kSuccess)。
+    struct SkillCastVerdict {
+        eBattleSkillBlockReason reason;
+        uint32_t tip;
+        bool Castable() const { return reason == BATTLE_SKILL_BLOCK_NONE; }
+    };
+    SkillCastVerdict CheckSkillCastable(const BattleActorState& actor, const SkillTable& skillRow) const;
+    // 施放目标校验:配置技能看指定目标(0 = 场上有合法目标即可),职业技能 / 旧技能沿用各自的目标规则
+    uint32_t ValidateSkillCastTarget(const BattleActorState& actor, const SkillTable& skillRow, uint64_t targetId) const;
+    // 无法行动类控制(眩晕 / 冰冻 / 昏睡 / 混乱):本回合没有指令权 —— 不进待提交名单、不拖住回合、不计挂机
+    bool IsActionLocked(const BattleActorState& actor) const;
     uint32_t ValidateSkillTarget(const BattleActorState& actor, const SkillTable& skillRow, uint64_t targetId) const;
     uint32_t CheckCooldown(const BattleActorState& actor, const SkillTable& skillRow) const;
     uint32_t CheckPlayerLevel(const BattleActorState& actor, const SkillTable& skillRow) const;
@@ -689,11 +751,22 @@ private:
     std::map<uint64_t, uint32_t> scriptRoleOf;            // actor_id → 认领的 role_id(有序容器保确定性)
     std::vector<std::string> scriptRejections;            // 开局被忽略的剧本及原因(见 ScriptRejections)
     // 副本怪物 HFSM + 行为树 + 整数效用 AI(有序容器保确定性,不消耗 RNG)
+    bool autoHumanLikeMonsterAi = false;
     std::map<uint32_t, DungeonMonsterAiProfile> monsterAiProfiles;
     std::map<uint64_t, DungeonMonsterAiController> monsterAiControllers;
+    struct MonsterTargetMemory {
+        uint64_t recentHealingDone = 0;
+        uint64_t recentDamageDone = 0;
+        uint32_t defendStreak = 0;
+    };
+    std::map<uint64_t, MonsterTargetMemory> monsterMemoryByTarget;
+    std::optional<MonsterAiDirectorDirective> activeDirectorDirective;
+    uint32_t activeDirectorExpireRound = 0;
+    std::string lastMonsterAiCallout;
 
     void BindDungeonMonsterAis();
     void FillDungeonMonsterAiActions();
+    void UpdateMonsterAiMemoryAfterRound(const TurnResultS2C& result);
     void RecordTrialDirectDamage(const BattleActorState& source, const BattleActorState& target,
                                  uint32_t damageType, uint64_t dealtOrAbsorbed);
     void RecordTrialMonsterHeal(const BattleActorState& source, const BattleActorState& target,
@@ -825,10 +898,18 @@ private:
         std::vector<BattlePetSnapshot> availablePets;
         std::vector<uint32_t> nominatedBanSkillIds;
         uint32_t nominatedProtectSkillId = 0;
+        std::vector<uint32_t> nominatedCloneSkillIds;
     };
     bool prepActive = false;
     uint32_t prepSkillBanSlotsPerTeam = 0;
     uint32_t prepSkillProtectSlotsPerTeam = 0;
+    SkillCloneRuleKind skillCloneRule = SKILL_CLONE_NONE;
+    uint32_t prepCloneVoteSlotsPerPlayer = 0;
+    std::vector<uint32_t> cloneCandidateSkillIds;
+    std::set<uint32_t> cloneCandidateSkillSet;
+    std::vector<uint32_t> teamAClonedSkillIds;
+    std::vector<uint32_t> teamBClonedSkillIds;
+    std::vector<uint32_t> clonedSkillIds;
     std::vector<uint32_t> banCandidateSkillIds;
     std::set<uint32_t> banCandidateSkillSet;
     std::vector<uint32_t> teamABannedSkillIds;
@@ -842,6 +923,11 @@ private:
     std::map<uint64_t, PrepPlayerOptions> prepOptionsByPlayer;
     std::vector<uint32_t> AggregateTeamBans(uint32_t teamIndex) const;
     uint32_t AggregateTeamProtect(uint32_t teamIndex) const;
+    std::vector<uint32_t> AggregateTeamCloneVotes(uint32_t teamIndex, uint32_t maxSlots) const;
+    std::vector<uint32_t> AggregateGlobalCloneVotes(uint32_t maxSlots, uint64_t hashSalt) const;
+    std::vector<uint32_t> PickDeterministicCloneFallback(uint32_t count, uint64_t extraSalt, bool ensureDamage) const;
+    bool IsDamageCloneSkill(const SkillTable& row) const;
+    void ApplyClonedSkillsToPlayers();
     // 论剑 V5 临阵唤灵状态：validatedPetsByPlayer 冻结开局合规全量宠，standbyPetPoolByPlayer 冻结开打后剩余可唤宠。
     std::map<uint64_t, std::vector<BattlePetSnapshot>> validatedPetsByPlayer;
     std::map<uint64_t, std::vector<BattlePetSnapshot>> standbyPetPoolByPlayer;

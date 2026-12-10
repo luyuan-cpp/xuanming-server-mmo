@@ -1,0 +1,130 @@
+{
+  "piece": "丁（key = appearance）：选角目录外观副本投影 —— scene 的待同步表与载入对账（player_appearance.cpp）、data_service 按存档投影与写后复核（store/account_role_appearance.go、server/account_role_appearance.go）、login 按「外观已下架」挡人之前先对账（removed_appearance_recheck.go、entergamelogic.go、loginlogic.go）。复核时只读；2026-12-07 负责人要求查出的问题当场修，之后存盘链窗口（r5-save）改了 Go 与设计文档，本窗口在它掉线期间接手、按它的改动单改了 C++、用例与 proto 一处，各条结局见 fix_review 的 fix_status 与 changes_made；同文件的好友赠礼不在本块。注意：简报写的 HEAD 是 067cc18fe，这批改动已随 680740dda 提交，现 HEAD 921f7e89c，git diff HEAD 看不到，本复核一律用 git diff 067cc18fe HEAD。",
+  "verdicts": [
+    {
+      "finding_title": "永久外观的选角目录副本丢了同步不自愈：改外观后同步失败再下线或进程退出，目录停在旧外观上；迟到的旧同步还能把新外观盖回去",
+      "holds": "成立",
+      "severity": "同意 low。存档与资产不受影响；锁角色那一支要等今后下架一个有人在用的外观，当前下架名单是上线前定死的四个、上线前清档，现在撞不上。",
+      "notes": "推翻尝试：① 用 git show 067cc18fe 对了修复前代码：OnPlayerDestroyed 里有 tlsDirectorySyncs.erase(playerId)（旧文件 2354 行）；OnPlayerLoaded 只设 PlayerAppearanceCommittedComp、不发同步；store.UpdateRoleAppearance 锁行后把请求带来的 appearanceID 直接写进 role_proto，没有版本或权威比对。② 时序甲每一步都可达：外观提交钩子在 OnPlayerStoreSaveDone 里排在可能销毁实体的退出收尾之前（player_lifecycle.cpp:6008），调用失败进 2 秒退避，实体销毁即删条目，此后只有外观再变才会发。③ 时序乙：表是 thread_local 内存，进程退出整张丢。④ 时序丙：目录写没有先后判断。⑤ 找它没看到的保护：role_proto 的写者只有三处 —— Repair（account_directory_store.go:561，遇不同的非空外观回冲突，且 login 不调用）、改名（account_role_rename.go:420，克隆锁住的行只改名字）、外观同步本身，都不会把副本改回存档值；go/login 按副本挡人只有 removedCharacterAppearance 的几个调用点（loginlogic.go:323、entergamelogic.go:234、createplayerlogic.go:366）。没有推翻。可达性与级别定得对。"
+    }
+  ],
+  "fix_review": [
+    {
+      "level": "必修",
+      "location": "go/data_service/internal/store/account_role_appearance.go:45（每轮直接调 writeRoleAppearance）、:76-112（writeRoleAppearance 经 lockFencedOwnership 开悲观事务）；cpp/libs/services/scene/player/system/player_appearance.cpp:2953-2956（每次载入发一次）；docs/design/role-appearance-directory-projection.md:161（残余 3）",
+      "problem": "容量回归，不是数据问题。载入对账让每一次载入（登录、跨节点换图、排空改派）都在 data_service 的目录分片连接池上开一笔悲观事务（BEGIN、SELECT … FOR UPDATE、COMMIT），而绝大多数时候副本本来就等于存档、一个字节不写。这笔事务不受读名额约束：player_store_access.go:65-74 写明读名额就是为了让展示、账本这类读最多占池的一半，不挤掉目录分片池上登录的悲观事务，K8s 档每片每实例的池只有约 2 条连接。设计文档 §5 残余 3 只写了「一次目录行加锁读，通常不写」，没交代登录洪峰时它和 Login、EnterGame、入场登记抢同一个池；§4「不同时占两样资源」只说明了不同时占两个池。",
+      "trigger": "开服、维护后或大规模换图的载入洪峰：每次载入多一笔目录悲观事务，和登录关键路径的事务在同一片同一个池里排队。对账本身是尽力而为（失败不重试），却占用了不受名额限制的写事务连接。",
+      "suggested_fix": "store.UpdateRoleAppearance 每一轮在调 writeRoleAppearance 之前，先做一次不加锁的读：在 s.acquireDirectoryRead(ctx, playerID) 拿到的读名额内，对 s.shards.forPlayer(playerID) 执行 SELECT role_proto FROM account_role WHERE player_id=?（与 readFenceState 同一种普通强读），解出 appearance_id；等于 committed、或行不存在、或 account 为空，就按「没写」break，不进事务。只有不等才走现有的 writeRoleAppearance（锁内再比一次，语义不变）。正确性不变：「没写」这一支本来就不需要复核，加锁比和不加锁比在这一支上等价；写的那一支照旧锁行、写后复核。同时在设计文档 §3.3 与 §5 残余 3 写清每次载入的成本（一次路由读、一次存档读、一次目录读，全在读名额内；只有副本与存档不同才开写事务）和读名额耗尽时的表现（对账失败、不重试、等下次载入）。单测随下一条一起加：断言副本等于存档时不调用写。",
+      "fixed_here": false,
+      "fix_status": "已修（2026-12-07）。store 由 r5-save 改：开写事务之前先占目录分片的一个读名额，不加锁读一次（roleAppearanceReplicaDiffers），副本已等于存档就结束，不开写事务；锁内再比一次才写。设计文档 §3.1、§3.3「每次载入的成本」「读名额被占满时」、§5 残余 3 已写清。真库用例 TestTiDBUpdateRoleAppearanceEqualReplicaTakesNoLock 由本窗口按它的改动单补上：另一个事务锁着这一行，副本已相等时对账不等锁。本窗口核过：预检只占一个读名额，readOwner 内部不再占名额，不会叠占；缺行与墓碑都按「不用写」回 false。"
+    },
+    {
+      "level": "建议",
+      "location": "go/data_service/internal/store/account_role_appearance.go:37-56；go/data_service/internal/store/account_role_appearance_tidb_test.go:47-76；docs/design/role-appearance-directory-projection.md:220（§6.3 第 2 条命令）",
+      "problem": "写后复核（最多三轮）是洞三在并发提交下的那一半修复，没有任何单测覆盖：把循环删成只投一轮，不会有用例变红。现有真库用例只证明「写的是存档值、不是触发值」。另外真库用例在没配 ACCOUNT_DIRECTORY_TEST_DSN 时走 t.Skip，§6.3 给 Gemini 的命令没带 ACCOUNT_DIRECTORY_REQUIRE_TIDB=1，会被 Skip 混过去。",
+      "trigger": "日后有人把循环简化成一轮、或把「没写不复核」改错，测试照样全绿。",
+      "suggested_fix": "把循环抽成包内函数，例如 projectCommittedAppearance(ctx, readCommitted func(context.Context) (string, error), writeIfDifferent func(context.Context, string) (bool, error)) (bool, error)，UpdateRoleAppearance 只做入参校验、调用它、打 Info 日志。加不需要真库的表驱动单测：a) 读到 B → 写 B → 复核读到 C → 写 C → 复核 C，结束时写过的值是 C；b) 三轮都撞上新值 → ErrRetryLater；c) 第一轮没写 → readCommitted 只调一次；d) 写后复核读失败 → 回错误；e) 存档没有外观 → 不写。给 Gemini 的真库命令加 ACCOUNT_DIRECTORY_REQUIRE_TIDB=1。",
+      "fixed_here": false,
+      "fix_status": "已修（r5-save）。读写循环抽成 roleAppearanceProjection.run，三步以函数注入；新增不连库的 account_role_appearance_test.go：TestRoleAppearanceProjectionLoop 12 条表驱动，加 TestRoleAppearanceProjectionLockedCompareWins，覆盖建议里 a～e 五种情形和另外几种。§6.3 的真库命令带上了 ACCOUNT_DIRECTORY_REQUIRE_TIDB=1。"
+    },
+    {
+      "level": "建议",
+      "location": "go/data_service/internal/store/account_role_appearance.go:53-55（第三轮写完直接回 ErrRetryLater）、:38-41（写后复核读失败直接回错误）；docs/design/role-appearance-directory-projection.md:160（残余 2）",
+      "problem": "这两种出口都发生在「刚写过、还没复核成」之后，刚写进去的可能是旧值（读到之后、写之前又提交了一次，而那次提交自己的投影已经先做完了）。scene 的变更提交触发会重试、能改正；载入对账（只发一次）和 login 的两处对账不重试，旧值留到下一次触发。残余 2 只写了「进程死在写回旧值与复核之间」，没覆盖这两种。",
+      "trigger": "极少见：一次投影期间存档连着变两次以上，或写成功后复核那一次存档库读失败。后果只是选角界面显示旧外观到下一次载入；副本若停在已下架外观，下次登录的对账会再改。",
+      "suggested_fix": "最后一轮写了之后再读一次存档：等于刚写的值就回成功，不等才回 ErrRetryLater。残余 2 的措辞扩成「写回之后复核没做成（进程退出、复核读失败、三轮用尽）」，并写明由谁兜住（下次载入对账、下次改外观、login 对账）。",
+      "fixed_here": false,
+      "fix_status": "已修，范围比建议宽（r5-save 改 Go 与文档，C++ 那一半由本窗口按它的改动单套用）。最后一次写完也复核；开过写事务之后的任何失败（写本身失败、复核读失败、下一轮目录读失败、写满三次）都回 ErrRetryLater（gRPC Aborted），scene 收到 Aborted 连载入对账的条目也升级为重试到确认。§5 残余 2 改写成只剩「调用方先超时、或 data_service 恰好退出」一支，并写了收不全的三条原因：超时时 scene 拿到的是 DeadlineExceeded 而非 Aborted；要收干净就得让载入对账在结局不明时也重试，正是要避开的重试风暴；按版本号条件写接不进回档，锁着目录行读存档又同时占两样资源。login 两处调用方对任何错误都按「这次对账没成」处理，Aborted 不用另改（本窗口核过 classify 与两处调用方）。"
+    },
+    {
+      "level": "建议",
+      "location": "cpp/libs/services/scene/player/system/player_appearance.cpp:380-384（回调只交 outcome.ok()，丢了状态码）、:390-409（retryUntilAcked 的条目对任何失败都退避重试）；docs/design/role-appearance-directory-projection.md:135（§4 水平扩展）",
+      "problem": "条目不随实体销毁而删之后，确定性拒绝（PermissionDenied：scene 的 MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE 漏配或与 data_service 不一致；InvalidArgument；NotFound：目录里没有这一行）也按瞬时故障无限重试，条目到进程重启都不结清，每 30 秒每条一次 RPC 加一行 WARN（签名失败是 ERROR）。表不会无界增长 —— 按玩家去重，上界是进程生命周期内在本节点改过永久外观而没被确认的不同玩家数 —— 但 data_service 长时间不通或密钥配错时，条目数与日志量随这段时间里改过外观的玩家数线性上涨，设计文档只描述了正常情况。玩家换到别的节点后旧节点继续重试本身无害（data_service 只投影存档值，每次至多一读一锁）。回调只按值捕获玩家 id 与字符串，回到 scene loop 线程，守捕获规则与线程归属。",
+      "trigger": "scene 密钥漏配或轮换不一致，或 data_service 长时间不可用、期间大量玩家改外观后下线。",
+      "suggested_fix": "SendUpdateRoleAppearanceRpc 把 outcome.code 一并交给 DirectorySyncDone（或交一个「是否确定性拒绝」的布尔）；OnDirectorySyncAttemptFailed 对 InvalidArgument、PermissionDenied、NotFound 直接结清条目，打一行 ERROR 带 metric=directory_appearance_sync_abandoned（有载入对账与 login 对账兜底，不必重试到底）；瞬时故障照旧退避。重试日志改成每条目首次与每 N 次打一行。设计文档 §3.2 / §4 写明条目上界与长时间不通时的表现。单测：传输钩子回确定性拒绝时条目结清、Tick 不再发。",
+      "fixed_here": true,
+      "fix_status": "已修（本窗口按 r5-save 的改动单改，之后 r5-save 又收窄了一处）。grpc_client_call.h 加 InvalidArgument、PermissionDenied、Aborted 三个状态码常量；DirectorySyncDone 改带 GrpcCallOutcome（与生成客户端的 GrpcDone 同一约定）；SendUpdateRoleAppearanceRpc 回 DirectorySyncSend（发出 / 没有就绪节点 / 签不了名）；InvalidArgument、PermissionDenied 与签不了名打 ERROR metric=directory_appearance_sync_abandoned 结清条目，在途期间目标换了就改发新目标；Aborted 把条目升级为重试到确认；重试日志按条目第 1 次与此后每 20 次打一行。bag_test 夹具改成按状态码回掉（CompleteDirectorySync），新增 DirectorySyncRejectedByDataServiceIsAbandoned、LoadReconcileAbortedByDataServiceIsRetriedUntilAcked、RejectedInFlightSyncStillSendsTheNewerTarget。建议里的 NotFound 没有列进确定性拒绝：r5-save 把 store 锁内发现行已不在也改成「没写、回成功」，这个 RPC 不再回 NotFound，C++ 常量与用例随之去掉，本窗口核过一致。设计文档 §3.2 写了条目上界与 data_service 长时间不通时的表现。"
+    },
+    {
+      "level": "提示",
+      "location": "go/data_service/internal/store/account_role_appearance.go:67-73；go/data_service/internal/store/player_store_access.go:21-22；docs/design/horizontal-scale-logical-db.md:28",
+      "problem": "（简报问的逻辑库自治）data_service 强读存档资料行走的是已有的 ReadPlayerStoreProfile：按 player_route 选库、走 data_service 自己的存档库连接池、占读名额，读的是 ReadPlayerDisplays 本来就在读的同一行同一字段（player_store_access.go:354）；不写存档，读与写目录不在一个事务里，事务里不调 RPC；CrossDatabase 契约只拦跨库限定名 SQL，不受影响。属于仓库已允许的访问路径，不违反一库一服务。只是例外清单没跟上：horizontal-scale-logical-db.md:28 的归属表里 data_service 对 player_store 只列了「建角初始行、证明与判死」，player_store_access.go 文件头列的用途里也没有这一条。",
+      "trigger": "不是运行时问题；以后有人按归属表判断 data_service 能不能读存档时会误判。",
+      "suggested_fix": "两处各补一句「选角目录外观投影：只读资料行，取已提交的 appearance_id」（展示读 ReadPlayerDisplays 可一并补上）。",
+      "fixed_here": false,
+      "fix_status": "已补（r5-save）：player_store_access.go 文件头「data_service 读存档做什么」加上外观投影与展示资料读；horizontal-scale-logical-db.md 逻辑库清单里 data_service 那一格加了同样两项。"
+    },
+    {
+      "level": "提示",
+      "location": "go/login/internal/logic/clientplayerlogin/removed_appearance_recheck.go:85-107；go/data_service/internal/store/player_store_access.go:118-130；docs/design/role-appearance-directory-projection.md:121（§3.5 失败怎么回）",
+      "problem": "login 的对账要求 login 连到的 data_service 能读这名角色的存档库（AllowedStorageIDs 白名单）。读不了时 playerStorage 回 ErrUnavailable，EnterGame 每次都按目录故障拒绝，这名角色永远进不去，和「玩家重试即可」不符。单地域部署里这与建角是同一个前提（建角也要同一个 data_service 写初始行），现在成立；只是这个依赖没写进 §3.5。",
+      "trigger": "今后若出现 login 与角色存档不在同一套 data_service 白名单的部署（例如跨地域登录）。",
+      "suggested_fix": "§3.5「失败怎么回」补一句这个前提和它不成立时的表现；真出现那种部署时，这里要改成路由到能读该存档库的 data_service。",
+      "fixed_here": false,
+      "fix_status": "已补（r5-save）：§3.5 写了前提（投影只读 AccountDirectory.RoleTradeSQLProof.AllowedStorageIDs 白名单里的存档库，与 go/db 的 DB_ALLOWED_DATABASES 同源）和不成立时的表现（回 Unavailable，login 对账每次失败、scene 变更提交条目一直重试，data_service 每次打 ERROR）。§5 漏洞表也加了这一行。"
+    },
+    {
+      "level": "提示",
+      "location": "go/login/internal/logic/clientplayerlogin/entergamelogic.go:211-216",
+      "problem": "EnterGame 在回应答之前，冷路径上最多多两次各 2.5 秒上限的目录调用（投影、重读）。loginlogic.go 给 Login 写了各段预算之和的说明并把对账算了进去，EnterGame 没有。玩家锁 TTL 120 秒，不会因此丢锁；不是数据问题。",
+      "trigger": "副本说已下架、data_service 又慢的时候，EnterGame 应答变慢。",
+      "suggested_fix": "entergamelogic.go:211 附近注释补一句这段的预算，与 Login 的写法对齐。",
+      "fixed_here": false,
+      "fix_status": "已补（r5-save）：entergamelogic.go 对账那一步加了预算注释（不单设，一次投影加一次归属强读，都在请求 ctx 之内），§3.5「进游戏这一次的预算」与之对应。"
+    },
+    {
+      "level": "提示",
+      "location": "proto/data_service/data_service.proto（UpdateRoleAppearanceRequest 的 4–6 号字段）",
+      "problem": "4–6 号 chat_bubble_skin_id、share_card_skin_id、sync_showcase_skins 是 a56d40ff1（公平商业化 V2）加的，注释说 sync_showcase_skins = true 时同步更新聊天气泡与分享卡底纹、appearance_id 可空。实际上全仓没有调用方设置它们，处理函数遇到空 appearance_id 直接拒、三个字段也不读；气泡和底纹由 GetPlayerChannelIdentity 直接读存档资料行（ReadPlayerChatShowcaseSkins），不经目录。协议契约与实现不符（AGENTS §8 误导性历史名）。复核结果文件写完之后才查出，02:0x 随补充清单发给 r5-save。",
+      "trigger": "以后有人照注释设 sync_showcase_skins、只带皮肤不带外观，请求被拒或皮肤被静默丢掉。",
+      "suggested_fix": "三个字段改成 reserved（号与名都留着，AGENTS §7.3 字段号不复用），注释写明曾是什么、现在气泡与底纹从哪读。内部协议，客户端不用同步。",
+      "fixed_here": true,
+      "fix_status": "已改（本窗口，2026-12-07 重启后重做；01:56 那次因 F: 掉盘没有落盘）。要 Gemini 跑 proto-gen-run 重新生成，再重编受影响的服务。设计文档 §6.1 与 §6.3 已记。"
+    }
+  ],
+  "new_findings": [],
+  "leftovers": [
+    {
+      "item": "设计文档 §5 残余 1（进程死在存盘提交与目录确认之间，旧外观随后被下架，角色从选角列表消失且进不去）——评估「登录侧先请 data_service 按存档投影、重读目录再判下架」",
+      "status": "已补",
+      "detail": "查找窗口 12-05 已落码（未编译），本窗口复核结论：做法成立，没有找到会丢数据或把角色永久锁在外面的洞（前提见 fix_review 第 6 条白名单那一条）。逐项：① 只在副本落在下架名单时走，正常流量零开销；② data_service 写进目录的值只取自存档，放开 login 的调用证明不扩大写权限，login 密钥泄露最多让副本等于存档；serviceauth 校验无状态，两把密钥依次验没有副作用；③ EnterGame 先核归属账号、不替别人账号对账，对不上账按目录故障拒绝（ErrMissing 只在 account_role 行物理不存在时出现，那时说「没有这名角色」也对）；④ EnterGame 投影后一律强读归属，后续检查都落在重读值上，与另一条连接并发对账、或旧节点的迟到触发交错时，最坏这一次被拒、下次放行，只伤活性；⑤ 角色列表是展示路径，失败不拦登录。更标准的做法：这正是「派生副本用于拒绝决策时，在拒绝路径上读修复」的常规做法。可选的改进是让投影 RPC 的应答带回存档里的已提交外观，login 直接按它判、省掉重读（要加 proto 字段，不必须）；每次进游戏都读存档、或下架前全量迁移，设计文档已比较过，不采用的理由成立。剩下的两个小口子见 fix_review 第 3 条（复核没做成的旧值）与第 6 条（白名单前提），都只影响一次展示或依赖部署前提。"
+    },
+    {
+      "item": "设计文档 §6.4 Java 版对齐（含 §3.5 登录侧对账）",
+      "status": "没补",
+      "detail": "负责人 12-07 定 Java 留作 TODO。设计文档 §6.4 已列出要对齐的几处，含 12-07 新增的四处：先不加锁比、写过之后失败回 Aborted 且调用方据此升级重放、确定性失败不重试、重试日志节流。Java 仓与 PARITY.md 本窗口没有看。"
+    },
+    {
+      "item": "设计文档 §5 残余 2–5",
+      "status": "已补",
+      "detail": "2026-12-07 已收：残余 2 用 Aborted 收掉 data_service 自己察觉得到的部分，剩下「调用方先超时、或 data_service 恰好退出」一支，写了收不全的三条原因和由谁兜住（下次载入的对账、下次改外观、login 的对账）；残余 3 的成本降成三次读、全在读名额内，只有副本与存档不同才开写事务，并写了读名额被占满时的表现。残余 4、5 是异步投影固有的边界，理由成立，不再修。"
+    }
+  ],
+  "changes_made": [
+    "docs/handoff/data-overwrite-audit-r2-round5-20261204/review-appearance.json（本文件；12-07 按修复结果更新 fix_review、leftovers、changes_made、for_gemini、coverage）",
+    "C:/Users/luyua/AppData/Roaming/Claude/side-session-notes/local_d31c9002-70c1-474c-ae5c-e7e953446882/review-appearance.json（同名副本）",
+    "proto/data_service/data_service.proto：UpdateRoleAppearanceRequest 的 4–6 号字段改成 reserved（fix_review 第 8 条）",
+    "cpp/libs/engine/core/network/grpc_client_call.h：加状态码常量（之后 r5-save 去掉了其中的 NotFound）",
+    "cpp/libs/services/scene/player/system/player_appearance.h：文件头说明；DirectorySyncDone 改带 GrpcCallOutcome；前置声明 GrpcCallOutcome",
+    "cpp/libs/services/scene/player/system/player_appearance.cpp：只动目录同步段（DirectorySyncSend、IsDirectorySyncRejected、OnDirectorySyncRejected、OnDirectorySyncAttemptFailed 的 Aborted 升级、日志节流、DispatchDirectorySync 按结局分流）；同文件的好友赠礼不是本窗口改的",
+    "cpp/tests/bag_test/player_appearance_test.cpp：夹具 CompleteDirectorySync、旧调用点改签名、新增三条用例（之后 r5-save 去掉了循环里的 NotFound）",
+    "go/data_service/internal/store/account_role_appearance_tidb_test.go：追加 TestTiDBUpdateRoleAppearanceEqualReplicaTakesNoLock",
+    "go/data_service/internal/store/account_role_appearance.go、account_role_appearance_test.go：F: 掉线期间 r5-save 在 C: 上改好的版本，本窗口在 fsck 结论出来后按比对规则写回 F:（内容是 r5-save 的，之后它又更新过一次 account_role_appearance.go）"
+  ],
+  "for_gemini": [
+    "先在仓库根重新生成协议：pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run（UpdateRoleAppearanceRequest 的 4–6 号改成了 reserved；内部协议，客户端不用同步）。",
+    "C++：仓库根 msbuild game.sln /m:1 /p:Configuration=Debug /p:Platform=x64（必须串行），然后 build\\cpp\\tests\\bag_test.exe --gtest_filter=PlayerAppearanceSystemTest.*；12-07 新增 DirectorySyncRejectedByDataServiceIsAbandoned、LoadReconcileAbortedByDataServiceIsRetriedUntilAcked、RejectedInFlightSyncStillSendsTheNewerTarget，原有的 LoadReconcilesDirectoryOnceWithoutRetry、CommittedSwitchKeepsSyncingDirectoryAfterPlayerDestroyed、SwitchCommittedDuringLoadReconcileIsRetriedUntilAcked 也要过。DirectorySyncDone 的签名改了，别处若直接调它编不过，照 CompleteDirectorySync 的写法改。",
+    "go/data_service 下：go build ./... ；go test ./internal/store/ -run RoleAppearanceProjection -v（不连库）；go test ./internal/server/ -run TestUpdateRoleAppearance -v；真库：设好 ACCOUNT_DIRECTORY_TEST_DSN=<专用 TiDB DSN> 与 ACCOUNT_DIRECTORY_REQUIRE_TIDB=1 后 go test ./internal/store/ -run \"TestTiDBUpdateRoleAppearance|TestTiDBReadPlayerStoreProfile\" -v，输出里不能有 SKIP（12-07 新增 TestTiDBUpdateRoleAppearanceEqualReplicaTakesNoLock）。",
+    "go/shared 下：go test ./accountdirectory/ -run TestProjectRoleAppearance -v",
+    "go/login 下：go build ./... ；go test ./internal/logic/clientplayerlogin/ -run \"RemovedAppearance|RoleListRechecks\" -v ；再跑 go test ./internal/logic/clientplayerlogin/ 全包。",
+    "冒烟（设计文档 §6.3 第 4、6 条）：改外观后立刻下线并停掉再拉起 data_service，确认目录副本最终变成新外观；把 scene 的 MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE 配成与 data_service 不一致，改一次外观，确认只打一行 directory_appearance_sync_abandoned 的 ERROR、之后不再重试。"
+  ],
+  "unread": [
+    "Java 仓的 AppearanceService 与 PARITY.md 没看。",
+    "scene 载入链上已有的 data_service 调用（入场登记等）各自占目录池的成本没读；fix_review 第 1 条的压力判断是按读名额的设计意图推的，没有压测数据。",
+    "player_appearance.cpp 的好友赠礼部分（按简报不归本块）；player_lifecycle.cpp 只读了 OnPlayerStoreSaveDone 的提交钩子顺序（5996-6034）。",
+    "go/shared/accountdirectory/role_appearance_test.go 没逐行读；login 的 Login 主流程其余部分、buildRoleList 的 home zone 刷新没读。",
+    "muduo_grpc 客户端「回调恰好一次、从不在 Send 栈内同步调用」只读了 grpc_client_call.h 的契约注释，没读实现。"
+  ],
+  "coverage": "读了 AGENTS.md 门禁要求的五份规则文档与 review-brief.md 全文；结果原件 fresh-eyes-save.json 的那一条；设计文档 role-appearance-directory-projection.md 全文。代码按 git diff 067cc18fe HEAD 逐处读，并读了周围代码：player_appearance.cpp 的 DirectorySyncState、SendUpdateRoleAppearanceRpc、OnDirectorySyncAttemptFailed、DispatchDirectorySync、RequestDirectorySync、OnPlayerLoaded、OnSaveCommitted、OnPlayerDestroyed、Tick 第 2 段与 player_appearance.h 的改动；player_lifecycle.cpp 5996-6034；go/data_service 的 store/account_role_appearance.go 全文、player_store_access.go 全文、lockFencedOwnership 与 scanFencedOwnership、playerTx、account_role_initial_store.go 的初始资料行、account_role_rename.go 的 role_proto 写点、server/account_role_appearance.go 全文与 directoryError、svc 两处接口注释；go/shared/accountdirectory/client.go（prepare、classify、错误哨兵）与新增 role_appearance.go；serviceauth.Verifier.Verify；go/login 的 removed_appearance_recheck.go 全文、entergamelogic.go 150-320、loginlogic.go 与 createplayerlogic.go 的改动、lookupEnteringRole、PlayerLockTTL 配置；单测 player_appearance_test.go 的夹具与三条新用例、account_role_appearance_tidb_test.go 全文、server 与 login 两处新增用例；horizontal-scale-logical-db.md 的归属表与 crossdb_contract_test.go 的判据。用 git show 067cc18fe 核对了修复前的代码。只读预检两项在仓库根跑过：test_cpp_no_raw_pointer_member.py、test_cpp_async_callback_capture.py 各 13 项全部 OK。没跑构建与测试。\n2026-12-07 修复阶段：逐行读了 r5-save 最后一版 store/account_role_appearance.go（run、roleAppearanceReplicaDiffers、writeRoleAppearance、committedRoleAppearance）与 account_role_appearance_test.go，核了 readOwner 不占读名额（预检里只占一次）、readOwnerAndRow 缺路由回空、server/account_role_appearance.go 与 directoryError、account_directory.go 两处注释；login 侧 shared/accountdirectory 的 classify（Aborted → ErrRetryLater）与 removed_appearance_recheck.go 两处调用方；C++ player_appearance.cpp 目录同步段与 .h、bag_test 三条新用例与夹具、grpc_client_call.h 常量与 GrpcCallOutcome；设计文档 §3～§6 全文。只读预检两项各 13 项 OK；本次相关 Go 文件 gofmt -l 无输出；相关文件 git diff --check 无输出。没跑构建与测试。"
+}

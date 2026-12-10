@@ -57,7 +57,7 @@ Go 各模块编译测试全绿,真 etcd 48 例、真 MySQL 12 例;部署侧离�
 | 1 | 翻 `DisableLegacyPerNodeTopic` → true | 新版本 gate/scene 滚更完成、旧主题写入与积压归零 | 旧的消费路径一直挂着(**生产者侧前置条件已满足**,全仓无旧主题生产者) |
 | 2 | R13 兼容位转必填 | 灰度一个版本 | 空 `player_id` 一直放行,栅栏等于没加。代码注释已写明「删掉 `kDeliverUnfenced`,0 直接归 kDrop」 |
 | 3 | 首次切 Kafka 到 PVC 后重跑 `infra-kafka-topics` | 选无人时段 | 生产者自动建成 1 分区,gate/scene 的分区契约校验拒绝启动 |
-| 4 | 恢复全局库前核对 `id_segment.max_id ≥ 消费侧最大号 + 1` | 每次恢复备份 | 号段计数器回退 → 重发已用的号 → `ON DUPLICATE KEY UPDATE` 静默串档 |
+| 4 | 恢复全局库前核对 `id_segment.max_id ≥ 消费侧最大号 + 1` | 每次恢复备份 | 号段计数器回退 → 重发已用的号 → `ON DUPLICATE KEY UPDATE` 静默串档〔2026-12-08 更正:作废。2026-10-30 起发号器不用全局库,恢复 `mmorpg_global` 不影响发号([发号器运维手册](../ops/id-issuer-runbook.md) §1)〕 |
 
 ---
 

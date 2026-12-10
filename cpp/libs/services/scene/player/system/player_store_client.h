@@ -60,6 +60,11 @@ struct PlayerStoreSaveResult
 // 前提:本进程用这个实例标识发 SavePlayer 的只有这一个状态机(PlayerLifecycleSystem::PlayerStore,一个进程一个)。
 // 绕开它另发存盘,或者同一个实例标识下再建一个状态机,那边发出的序号不在这张表里,认领带出去的下限就盖不住。
 //
+// 认领和存盘互相排队:认领先等这名玩家在途的存盘落定(RequestClaim);认领在途期间(已发出,或在两次重试之间)
+// 新提交的快照压在 pending 里不发(pendingHeldForClaim),认领结束之后才发:成功就按认领播种的状态发,被拒就不发、
+// 按被取代收掉。载入时没有实体,不会有快照进来;换了客户端复用实体时实体还活着,它的存盘就排在认领后面
+// (docs/design/player-save-direct-commit.md §9 第 13 条)。和认领并发的存盘会让认领带出去的序号下限盖不住它、认领只能作废重来。
+//
 // 传输、定时器、发号都是注入的,单测用假实现。单线程语义:所有入口都在 scene 逻辑线程上。
 // 回包与定时器只借用实例身份。持久任务由所属 Scene loop 持有，排空前仍处理真实回包。
 class PlayerStoreClient
@@ -160,7 +165,7 @@ public:
     PlayerStoreClient &operator=(const PlayerStoreClient &) = delete;
 
     // 认领成功后调用。confirmed 必须是库里的原字节,不能是加载后重新序列化的结果:否则加载时改过的字段
-    // 不会被写回。存盘未落定时返回 false,调用方要等落定再加载。
+    // 不会被写回。存盘未落定时返回 false,调用方要等落定再加载;为认领压着的快照不算(类注释),它等的就是这次播种。
     // committedSaveSeq 是响应里的 save_seq,新号是 0。
     // carried 是每一行里本二进制不认识的顶层字段(Options::carriedBytes 的结果),confirmed 里已经含着它们;
     // 之后 Submit、DeferPeriodicSave 收到的投影结果都先接上它们。缺省为空 = 行里没有要带回的内容。
@@ -181,15 +186,28 @@ public:
     using ReleaseDone = std::function<void(bool ok, playerstore::SavePlayerResult result)>;
     void ReleaseDetached(Guid playerId, uint64_t ownerEpoch, uint32_t schemaGen, ReleaseDone done);
 
+    // 认领成功了,这次载入却放弃了(本节点没有实体,也没有待入场条目):写权行还停在「本次代次、本实例、released=0」,
+    // 给它发一笔不带数据行的释放(规格 §5.4、§9 第 8 条第一款)。走有状态的路径:结果未知按同一序号重试,
+    // 在途期间 HasUnsettled 为真(认领与停机排空都等它),落定后由 onSettled 回收状态。
+    // 不发时返回 false,调用方照旧 Forget:没有状态、有未落定的存盘(落定后 onSettled 回收)、上一笔确认提交的就是释放、
+    // 持久任务已停收。有认领在途或在等时由调用方先判(HasPendingClaim),认领结束时会再来一次。
+    bool ReleaseUnusedClaim(Guid playerId, uint32_t schemaGen);
+
     // 认领写权并读出存档(规格 §3)。已有在途的不重发,完成时调用方用最新的待入场上下文。
     // 存盘未落定时先等它落定,每次重试之前也一样:同代次销毁重载时,晚到的那一笔会让库和内存分叉。结果未知就重试,认领是幂等的。
     // 落定只说明本进程不再等它;发出去却没确认提交的,每次发送都把最大序号作为 save_seq_floor 带上(类注释)。
+    // 认领在途期间提交的快照压着,onClaimed 返回之后才放行(类注释)。
     void RequestClaim(Guid playerId);
 
     // 这次认领还没有结果(含等待存盘落定)。
     [[nodiscard]] bool HasPendingClaim(Guid playerId) const;
 
     [[nodiscard]] bool HasUnsettled(Guid playerId) const;
+
+    // 写权行此刻可能是本实例写下的 released=1:最近一笔确认提交的是释放,或者有一笔释放在途、在排队。
+    // 断线重连取消退出之后,清掉它的那一笔提交之前一直为真。资产通道据它不应用新操作(规格 §9 第 9 条第三款):
+    // 自动放弃把 released=1 当作「不在线」,这时应用的改动不在那笔释放的快照里。没有状态时为假:这样的实体存不了盘。
+    [[nodiscard]] bool MayBeMarkedReleased(Guid playerId) const;
 
     // 这个玩家的存盘都落定之后调用一次(提交或被拒都算);此刻没有未落定的存盘就立刻调用。
     // 取代旧路径同一条连接上的 PING 快路径。闭包不捕获实体句柄,用 Guid 重新查。
@@ -259,6 +277,8 @@ private:
         uint64_t committedSaveSeq{0};
         std::optional<InFlight> inflight;
         std::optional<Pending> pending;
+        // pending 是认领在途时提交、压着等认领结束的快照(类注释)。认领的落定等待与播种都不等它;它仍算未落定(HasUnsettled)。
+        bool pendingHeldForClaim{false};
         double backoffSec{0};
         // 每次发送 +1;回包和定时器带着当时的值,只对当次生效。
         uint64_t attemptGen{0};
@@ -314,6 +334,12 @@ private:
     void AttemptClaim(Guid playerId, Claim &claim);
     void ScheduleClaimRetry(Guid playerId, Claim &claim);
     void FinishClaim(Guid playerId, const playerstore::LoadAndClaimResponse *response);
+    // 认领已过了落定等待、发出去了或在两次重试之间:这时提交的快照要压着。
+    [[nodiscard]] bool ClaimInFlight(Guid playerId) const;
+    // 认领要等它落定的存盘:在途的、空行释放、排在在途后面的快照。为认领压着的快照不算,它等的是认领。
+    [[nodiscard]] bool HasSavesAheadOfClaim(Guid playerId) const;
+    // 认领结束、没有新的认领在途时放行压着的快照。被拒时不发,按被取代收掉:写权已不在本实例,发出去也只会被拒。
+    void ReleaseHeldForClaim(Guid playerId, bool claimRefused);
 
     // 一次已接纳的发送有了回包。不是 COMMITTED / EQUAL 的先记下这一笔;再按回包说明的写权行序号清记录:提交了是这一笔的序号,
     // 被拒时是应答带回的 row_save_seq。要在处理回包之前调:处理里会回调,回调里可能立刻发起认领。

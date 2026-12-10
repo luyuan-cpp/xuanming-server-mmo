@@ -10,7 +10,7 @@
   - Unity 客户端加了 WebSocket 传输与小游戏登录。
   - robot 可以走 WebSocket(`transport.kind: websocket`)。
 - **代码已全部写完并已提交;2026-11-26 Gemini 按 §3.0–3.8 跑过,本线用例全过**(`docs/PROGRESS.md` 2026-11-26「Gemini:小游戏 WebSocket 验证」,日志在 `build/verification/minigame-ws-20261126/`):
-  - 服务端在 `9824368eb`、`55eae6be3`、`c441ce75e`、`b6a08148c` 等批量提交里;客户端 `D:\luyuan\mmorpg-client` 在 `02e0ec54`;Java 仓 `PARITY.md` 的待做登记也已提交。
+  - 服务端在 `9824368eb`、`55eae6be3`、`c441ce75e`、`b6a08148c` 等批量提交里;客户端 `luhailong-cpp/mmorpg-client` 在 `02e0ec54`;Java 仓 `PARITY.md` 的待做登记也已提交。
   - 没跑成或没跑的:3.8 的 `battle_smoke`(WebSocket 与 TCP 两轮都没跑成:`match -migrate` 被别的会话改的 `proto/match/match_authority.proto` 触发 D-14 拒迁,本线没改它);3.9 kind 经边缘(本机没装 kind);3.7 末尾只在小游戏里编译的分支(本机没装 WebGL 构建支持);3.4 的 `-race`(本机没有 cgo)。
 - **2026-11-26 按当前 HEAD 复核过,没有要补的代码**:
   - 客户端这几天新加的代码里没有绕过 `ClientTransport` 直接建连的,也没有小游戏里会卡死的写法(`Task.Run`、`Task.Delay`、线程池等);新文件按客户端仓 `AGENTS.md`「小游戏(WebGL)兼容约束」写。
@@ -53,7 +53,7 @@
 
 ## 3. 一遍跑完的顺序
 
-每步通过了再走下一步。所有命令在服务端仓根 `D:\luyuan\xuanming-server-mmo-cpp` 执行,另注明的除外。
+每步通过了再走下一步。所有命令在本仓(服务端仓)根目录执行,另注明的除外。
 
 ### 3.0 协议生成
 
@@ -62,7 +62,7 @@
 ```
 pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-build
 pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run
-cd D:\luyuan\mmorpg-client
+cd <客户端仓根>
 .\gen.bat client
 ```
 
@@ -163,11 +163,11 @@ docker run --rm -v "${out}:/work:ro" nginx:1.28.0 sh -c "mkdir -p /etc/nginx/tls
 - 报 `unknown "ws_target_ip" variable` 或 `unknown "ws_source_24" variable`,就是静态核对漏了、这两处写法不成立。**不要自己改**:把 nginx 的完整输出与两份 `nginx-*.conf` 留在 `build/verification/` 下,交回 Claude 改 `New-WsEdgeYaml` 的模板和 `k8s_client_entry_contract.tests.ps1` 里钉住的那几行,改完再跑 3.5 与本步。
 - 镜像里没有 `openssl` 命令时,换成在宿主机生成一对自签证书,挂进 `/etc/nginx/tls`。
 
-### 3.7 客户端(仓根 `D:\luyuan\mmorpg-client`,先关掉占着工程的 Unity)
+### 3.7 客户端(客户端仓 `luhailong-cpp/mmorpg-client` 根目录,先关掉占着工程的 Unity)
 
 ```
 pwsh -File tools/client_compile_check.ps1 -ShowErrors 40
-D:\luyuan\tools\Unity\6000.6.0f1\Editor\Unity.exe -batchmode -nographics -projectPath D:\luyuan\mmorpg-client -runTests -testPlatform EditMode -testFilter "MmorpgClient.Tests.EditMode.Net" -testResults D:\luyuan\mmorpg-client\.codex-artifacts\minigame-ws\editmode-net.xml -logFile D:\luyuan\mmorpg-client\.codex-artifacts\minigame-ws\editmode-net.log
+D:\luyuan\tools\Unity\6000.6.0f1\Editor\Unity.exe -batchmode -nographics -projectPath <客户端仓根> -runTests -testPlatform EditMode -testFilter "MmorpgClient.Tests.EditMode.Net" -testResults <客户端仓根>\.codex-artifacts\minigame-ws\editmode-net.xml -logFile <客户端仓根>\.codex-artifacts\minigame-ws\editmode-net.log
 ```
 
 通过标准:

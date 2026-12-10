@@ -12,7 +12,7 @@
 
 | 信号 | 含义 |
 |---|---|
-| `sum(increase(match_global_flow_total{stage="recover",outcome="original_mismatch"}[10m])) > 0`，ERROR `global formation can never reach a terminal outcome battle_id=… (持久创建原件与终局身份冲突(<原因码>))` | 到期恢复候选形状合格，但持久 Create 正文与成局字段不符。COMPLETE 与截止 ABORT 都裁决不了它 |
+| `sum(increase(match_global_flow_total{stage="recover",outcome="original_mismatch"}[10m])) > 0`，ERROR `global formation can never reach a terminal outcome battle_id=… (persisted Create original conflicts with the outcome identity(<原因码>))` | 到期恢复候选形状合格，但持久 Create 正文与成局字段不符。COMPLETE 与截止 ABORT 都裁决不了它 |
 | `sum(increase(match_global_flow_total{stage="recover",outcome="expired_unrecoverable"}[10m])) > 0`，ERROR `global formations past deadline cannot reach expired-outcome recovery: count=…` | 形状不合格（能力证据缺失、预检实例与目标不符、battle 明确采用旧协议等），进不了到期恢复候选。这个巡检只数 state 2/3，state 4 的同类局只能用 `formationfix list` 看到 |
 | 玩家长期停在「已成局 / 战斗中」，帮会历练大厅不释放，guild 反复打 `[GuildTrial] launch original … recovery failed` | 可能是上面两类之一，用 `formationfix list` 确认 |
 

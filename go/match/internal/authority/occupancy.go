@@ -33,7 +33,7 @@ const (
 )
 
 // ErrOccupancyInvalid 表示占用请求的参数不合法。请求是 guild 拼的,走到这里是缺陷,不是业务拒绝。
-var ErrOccupancyInvalid = errors.New("历练占用请求参数无效")
+var ErrOccupancyInvalid = errors.New("invalid trial occupancy request parameters")
 
 func readOccupancyTx(ctx context.Context, tx *sql.Tx, player uint64) (*pb.MatchRoleOccupancyRecord, error) {
 	row := &pb.MatchRoleOccupancyRecord{}

@@ -69,6 +69,8 @@ const (
 	TablePersonal    = "mail_personal"
 	TableSystem      = "mail_system"
 	TableSystemState = "mail_system_state"
+	// TableAssetOp 是终态资产指令清理(2026-12-09),label 即物理表名。
+	TableAssetOp = "mail_asset_op"
 )
 
 // sweep 的 mode label。与 config.SweepMode* 同值(本包保持叶子包,不 import config;三份字面量由测试钉一致)。
@@ -202,7 +204,7 @@ func Register() {
 		for _, outcome := range []string{PushOK, PushOffline, PushSessionError, PushError} {
 			pushTotal.WithLabelValues(outcome)
 		}
-		for _, table := range []string{TablePersonal, TableSystem, TableSystemState} {
+		for _, table := range []string{TablePersonal, TableSystem, TableSystemState, TableAssetOp} {
 			for _, mode := range []string{SweepModeReportOnly, SweepModeDelete} {
 				sweepCandidateRows.WithLabelValues(table, mode)
 			}

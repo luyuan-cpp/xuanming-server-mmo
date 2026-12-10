@@ -105,7 +105,7 @@ func TestCommitOutcomeUnknownIsTellable(t *testing.T) {
 	if !IsAbortedBeforeCommit(err) || errors.Is(err, ErrOutcomeUnknown) || IsCommitOutcomeUnknown(err) {
 		t.Fatalf("statement failure before COMMIT must be aborted-before-commit, not a commit outcome: %v", err)
 	}
-	if IsCommitOutcomeUnknown(unknown("业务发送后", driver.ErrBadConn)) {
+	if IsCommitOutcomeUnknown(unknown("after business send", driver.ErrBadConn)) {
 		t.Fatal("non-commit unknown outcome must not be reported as a commit outcome")
 	}
 	if IsCommitOutcomeUnknown(errors.New("other")) || IsCommitOutcomeUnknown(nil) {

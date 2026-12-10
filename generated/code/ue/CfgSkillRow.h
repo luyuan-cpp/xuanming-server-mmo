@@ -335,6 +335,10 @@ struct FCfgSkillRow : public FTableRowBase
 	UPROPERTY(BlueprintReadOnly, Category = "Config|Skill")
 	int32 ban_pool_category = 0;
 
+	/** 技能克隆玩法候选池位图（docs/planning/battle-skill-clone-mode-v1.md）：0=不入池，bit0(1)=综合克隆池(镜像百法/暗弈共池)，bit1(2)=极限单技克隆池(万法归一)。 */
+	UPROPERTY(BlueprintReadOnly, Category = "Config|Skill")
+	int32 clone_pool_mask = 0;
+
 	UPROPERTY(BlueprintReadOnly, Category = "Config|Skill")
 	TArray<FCfgSkillRequiredItem> required_item;
 

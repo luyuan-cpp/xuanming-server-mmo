@@ -363,7 +363,7 @@
   {
    "condition_param": 0,
    "condition_type": 1,
-   "desc": "有效通关碧渊水宫·水镜钟鸣（1～5人皆可点亮）",
+   "desc": "有效通关青岚镇·水镜钟鸣（1～5人皆可点亮）",
    "enabled": true,
    "entry_id": 402,
    "id": 4021,
@@ -373,7 +373,7 @@
   {
    "condition_param": 0,
    "condition_type": 3,
-   "desc": "碧渊水宫·水镜钟鸣中本人及本人出战宝宝全程未曾倒地并通关",
+   "desc": "青岚镇·水镜钟鸣中本人及本人出战宝宝全程未曾倒地并通关",
    "enabled": true,
    "entry_id": 402,
    "id": 4022,

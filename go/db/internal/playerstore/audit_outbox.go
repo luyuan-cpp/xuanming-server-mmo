@@ -11,6 +11,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"db/internal/metrics"
+	"shared/inboxshard"
 
 	dbpb "proto/common/database"
 	rollbackpb "proto/common/rollback"
@@ -26,8 +27,8 @@ import (
 const (
 	// AuditOutboxTable 是发件箱表名。
 	AuditOutboxTable = "player_audit_outbox"
-	// AuditOutboxShards 是每个存档库发件箱的片数,片号 = player_id % AuditOutboxShards(设计 §3)。
-	// 转发循环按 (存档库, 片) 分工、按片扫描。片号写在主键里,改它要清表(项目未上线可以直接改)。
+	// AuditOutboxShards 是每个存档库发件箱的片数,片号见 AuditShardOf(设计 §3)。
+	// 转发循环按 (存档库, 片) 分工、按片扫描。片号写在主键里,改片数或片号算法要清表(项目未上线可以直接改)。
 	AuditOutboxShards = 16
 
 	// MaxAuditBytesPerSave:scene 一笔存盘最多带这么多审计记录。scene 把一名玩家排着的记录一笔全部带上,所以它等于每名玩家
@@ -73,8 +74,11 @@ const (
 // AuditSkipReasons 是全部跳过原因,指标预置用。
 var AuditSkipReasons = []string{AuditSkipInvalid, AuditSkipUnknownRowKind, AuditSkipTooLarge, AuditSkipUndecodable}
 
-// AuditShardOf 返回玩家在发件箱里的片号。
-func AuditShardOf(playerID uint64) uint32 { return uint32(playerID % AuditOutboxShards) }
+// AuditShardOf 返回玩家在发件箱里的片号。先过 Mix64 再取模:存档库按 player_id % K 落库(K = 64,placement.RegionStorageIDForPlayer),
+// 直接 player_id % 16 的话,同一个库里全部玩家的片号都是「库号 % 16」,16 片只用到 1 片(设计 §3「片号为什么先打散」)。
+func AuditShardOf(playerID uint64) uint32 {
+	return uint32(inboxshard.Mix64(playerID) % AuditOutboxShards)
+}
 
 // AuditKindName 是 kind 在指标与日志里的名字。
 func AuditKindName(kind storepb.PlayerAuditKind) string {

@@ -58,7 +58,7 @@ type scoreWrite struct {
 
 // errScoreInsertRace:这一批要新插入的实体,刚被别的片的批次抢先插入了(唯一键冲突)。整笔事务回滚重试即可:
 // 重试时那一行已经存在,会被 loadScores 锁住、按它的现值合并,不会拿旧值盖掉对方的分数。
-var errScoreInsertRace = errors.New("排行榜实体被并发插入")
+var errScoreInsertRace = errors.New("rank entity was inserted concurrently")
 
 // loadScores 一次读出这一批里(没被移除的)实体在本代的现有行,并锁住它们(FOR UPDATE,按 entity_id 升序)。
 // 同榜不同片的批次可以并行(缺口清单第 17 条),同一实体的合并靠这把行锁串行:锁住之后读到的就是提交点的值。

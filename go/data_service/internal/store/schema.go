@@ -37,10 +37,11 @@ import (
 //
 // 本包**不再**手写任何 CREATE TABLE。历史上 snapshot_store / transaction_log_store
 // 各自手写 DDL,已经与 proto 漂移过三次(rollback_audit_log 多一列、transaction_log
-// 列名不同、player_snapshot 在 zone 库与全局库各有一份)。手写 DDL 的例外共三处,
+// 列名不同、player_snapshot 在 zone 库与全局库各有一份)。手写 DDL 的例外有两类,
 // 各自的理由写在对应的常量注释里:
 //   - bootstrapTables 清单里的表:整表预建,之后不再交给 proto2mysql 同步,只做形状守卫,守卫的事实源都是 proto。
-//     id_segment、player_name:proto 字段都有同名列 + 单列唯一键;
+//     写者闸门表、账号与目录分片表的理由见 bootstrapTables 和各自建表常量的注释;
+//     player_name、player_name_owner:proto 字段都有同名列 + 单列唯一键;
 //     路由表 player_route / zone_merged_into / zone_merge_history / route_meta
 //     (docs/design/player-route-mapping-durability-proposal.md §3.2、§15、§16;2026-10-19 补 proto,取代原手写的 routeTableShapes):
 //     proto 字段都有同名列 + 主键列序等于 proto 的 OptionPrimaryKey(assertRouteTableShapes)。
@@ -59,7 +60,7 @@ const PlayerNameTableName = "player_name"
 // 两边不一致时以 player_name 为准(docs/design/horizontal-scale-logical-db.md §5.5)。
 const PlayerNameOwnerTableName = "player_name_owner"
 
-// playerNameBootstrapDDL 是第二段手写 DDL,成因与 id_segment 同源,但后果更硬。
+// playerNameBootstrapDDL 必须手写,而且后果是硬约束。
 //
 // proto2mysql 把 proto string 一律渲染成 MEDIUMTEXT,而 player_name 的主键恰好建在
 // string 列 name_norm 上 —— TEXT 列上建无前缀主键 / UNIQUE KEY 会被 MySQL 以 1170 拒掉。
@@ -109,7 +110,7 @@ const PlayerNameOwnerTableName = "player_name_owner"
 // 两者都远超规则包的结构上限 playername.StructuralMaxRunes(32 个码点)。191 是 utf8mb4 时代
 // 767 字节索引上限留下的安全长度,唯一键直接覆盖整列,不需要写前缀索引。
 //
-// 与 id_segment 同理:预建之后**不能**再对本表跑 CreateOrUpdateTable(proto2mysql 会把
+// 预建之后**不能**再对本表跑 CreateOrUpdateTable(proto2mysql 会把
 // VARCHAR 判成与 MEDIUMTEXT 不兼容而 MODIFY COLUMN,重新撞 1170),所以迁移
 // 对它只做"proto 每个字段都有同名列"的漂移检查。列注释 pb:N 与 proto2mysql 生成列同格式,
 // 日后的迁移工具仍能按字段号识别列。
@@ -456,10 +457,6 @@ func isBootstrapTable(tableName string) bool {
 // **组合**唯一 —— 每个 player_id 都能再占一次同一个名字,不变量照样是破的。
 // PRIMARY KEY 同样满足(NON_UNIQUE=0),单列主键建在 name_norm 上一样能兜住唯一性,故一并接受。
 //
-// id_segment 刻意没进这张表:它的唯一性由主键 biz_tag 承担,而主键缺失会让**写入**直接出错
-// (不是静默),不存在 player_name 这种"坏了也没人知道"的形态;给它加一条只会让一批存量 dev 库
-// 在启动期 fail-closed,代价大于收益。真要加时在这里加一行即可。
-//
 // player_name_owner.player_id 是"一个角色只登记一个名字"的全部实现:没有它,Reserve 的 ID 复用检测会静默失效。
 var bootstrapUniqueColumns = map[string][]string{
 	PlayerNameTableName:      {"name_norm"},
@@ -540,19 +537,16 @@ const (
 //   - assertColumnsPresent / assertUniqueColumns 只作用于 bootstrapTables 里的表,
 //     player_snapshot 不在其中,不会因为"proto 里没有 snapshot_guid_nz"而报错。
 //
-// # 反向耦合:这条生成列**钉死了** snapshot_guid(改 proto 的人得不到任何提示)
+// # 反向耦合:这条生成列**钉死了** snapshot_guid
 //
 // 上面论证的是"proto2mysql 不会碰这一列";反过来的一条同样成立,而且更容易踩:
 // snapshot_guid_nz 依赖 snapshot_guid,MySQL 从此会拒绝对 snapshot_guid 的 DROP / RENAME
 // (ER_DEPENDENT_BY_GENERATED_COLUMN),对它的 MODIFY 也不再能走 INPLACE(退化成拷表)。
-// 也就是说本步骤给 proto 侧的 snapshot_guid 字段加了一条新的不可改约束,
-// 而 proto/common/database/rollback_database_table.proto **不归本服务所有** ——
-// 改那个字段的人不会读到这里,症状是某一次 `-migrate` 硬失败。
+// 也就是说本步骤给 proto 侧的 snapshot_guid 字段加了一条新的不可改约束,不处理的症状是某一次 `-migrate` 硬失败。
 // 真要改 snapshot_guid 的名字 / 类型时,顺序是:先 DROP INDEX uk_snapshot_guid_nz、
 // 再 DROP COLUMN snapshot_guid_nz(即下面的回滚方案两条),改完再跑一次 -migrate 重建。
-//
-// 另:同一个 proto 文件里 snapshot_guid 字段那几行注释仍写着"刻意用普通 INDEX 而不是 UNIQUE……
-// 先查后插(check-then-insert)",已被本次改动作废,需由该目录负责人更新(本组只提出,不改 proto)。
+// 改那个字段的人从 proto 那边也能看到这条约束:proto/common/database/rollback_database_table.proto 的
+// player_snapshot 注释(2026-12-07 数据覆写审计 r2 第 5 轮补上)写明了去重靠 uk_snapshot_guid_nz、改列前先删键删列。
 //
 // # 回滚方案
 //
@@ -652,7 +646,7 @@ func nullableUniqueKeyForServer(ctx context.Context, db *sql.DB, k nullableUniqu
 	}
 	if isTiDB {
 		if k.table != PlayerSnapshotTableName || k.column != SnapshotGuidNzColumn {
-			return k, true, fmt.Errorf("table %s: 未定义 TiDB 可空唯一列契约", k.table)
+			return k, true, fmt.Errorf("table %s: no TiDB nullable unique column contract is defined", k.table)
 		}
 		k.columnExpr = snapshotGuidNzTiDBExpr
 		k.columnDDL = snapshotGuidNzTiDBColumnDDL
@@ -724,9 +718,9 @@ func ensureNullableUniqueKey(ctx context.Context, db *sql.DB, dbName string, k n
 			return err
 		}
 		if !hasCol {
-			return fmt.Errorf("table %s: 唯一键 %s 在,但它约束的列 %s 不存在 —— 这是一个「键在、列坏」的中间态"+
-				"(上一次迁移建完键之后复核失败留下的),唯一键约束不到任何行,拒绝继续。"+
-				"处置:`ALTER TABLE %s DROP INDEX %s`,再按 hasGeneratedColumn 的提示处理那一列,然后重跑 -migrate",
+			return fmt.Errorf("table %s: unique key %s exists but the column %s it constrains does not; this is a key-present, column-broken intermediate state"+
+				" (left behind when the previous migration failed its recheck after creating the key), the unique key constrains no row, refusing to continue; "+
+				"fix: `ALTER TABLE %s DROP INDEX %s`, handle that column as hasGeneratedColumn reports, then re-run -migrate",
 				k.table, k.indexName, k.column, k.table, k.indexName)
 		}
 		logx.Infof("[schema] table %s: nullable unique key %s(%s) already present (column shape verified)",
@@ -835,10 +829,10 @@ func dedupeBySourceColumn(ctx context.Context, db *sql.DB, k nullableUniqueKey, 
 	// 这个分支在删任何一行**之前**返回,而 extraRows 每次都从当前库重算 —— 重跑只会拿到同一个错误、
 	// 删 0 行,永远没有"断点"。(循环里那条同类提示在那里成立,因为那时确实已经删掉了一部分。)
 	if extraRows > maxRows {
-		return fmt.Errorf("table %s: %d 行重复的 %s 超过本次迁移上限 %d,拒绝自动删除(一行都没删)。"+
-			"先停掉所有写者并人工确认这些重复行的来源(最可能是多个 data_service 实例或两套环境写了同一个库)。"+
-			"确认无误后二选一:(1) 把 MigrateOptions.SnapshotGuidDedupeMaxRows 调到 >= %d 再跑一次 -migrate;"+
-			"(2) 停写后人工分批执行:"+
+		return fmt.Errorf("table %s: %d duplicate rows of %s exceed the limit %d of this migration, refusing to delete them automatically (no row was deleted); "+
+			"stop all writers first and confirm by hand where these duplicates came from (most likely several data_service instances or two environments writing the same database); "+
+			"once confirmed, either (1) raise MigrateOptions.SnapshotGuidDedupeMaxRows to >= %d and run -migrate again, or "+
+			"(2) with writes stopped, run by hand in batches: "+
 			"DELETE t FROM %s t JOIN (SELECT %s AS v, MIN(id) AS keep FROM %s WHERE %s <> %d GROUP BY %s"+
 			" HAVING COUNT(*) > 1) d ON t.%s = d.v AND t.id > d.keep",
 			k.table, extraRows, k.sourceColumn, maxRows, extraRows,
@@ -863,9 +857,9 @@ func dedupeBySourceColumn(ctx context.Context, db *sql.DB, k nullableUniqueKey, 
 					k.table, k.sourceColumn, d.value, d.keepID, deleted, err)
 			}
 			if deleted >= maxRows {
-				return fmt.Errorf("table %s: 已删 %d 行仍未去重干净,达到本次迁移上限 %d(执行期间有人在写?)。"+
-					"迁移幂等:停掉写者后再跑一次 `data_service -f <yaml> -migrate` 会从断点继续;"+
-					"确属正常存量则调高 MigrateOptions.SnapshotGuidDedupeMaxRows",
+				return fmt.Errorf("table %s: deleted %d rows and duplicates remain, reaching the limit %d of this migration (is someone writing during the run?); "+
+					"the migration is idempotent: stop the writers and run `data_service -f <yaml> -migrate` again to continue from where it stopped; "+
+					"if these are genuine existing rows, raise MigrateOptions.SnapshotGuidDedupeMaxRows",
 					k.table, deleted, maxRows)
 			}
 			cursor = d.value
@@ -1033,18 +1027,18 @@ func hasGeneratedColumn(ctx context.Context, db *sql.DB, dbName, tableName, colu
 	// uint64 GUID 不能经有符号或更窄的列折叠；零值必须可映射为 NULL，供多个 GM 快照共存。
 	typ := strings.ToLower(strings.Join(strings.Fields(columnType), " "))
 	if (typ != "bigint unsigned" && typ != "bigint(20) unsigned") || nullable != "YES" {
-		return false, fmt.Errorf("table %s: 生成列 %s 必须是可空 BIGINT UNSIGNED，实际 COLUMN_TYPE=%q IS_NULLABLE=%q，拒绝继续",
+		return false, fmt.Errorf("table %s: generated column %s must be a nullable BIGINT UNSIGNED, got COLUMN_TYPE=%q IS_NULLABLE=%q, refusing to continue",
 			tableName, column, columnType, nullable)
 	}
 	if !strings.Contains(strings.ToUpper(extra.String), wantStorage) {
-		return false, fmt.Errorf("table %s: 列 %s 已存在但不是要求的 %s 生成列(EXTRA=%q):"+
-			"唯一键建在它上面约束不到任何东西,拒绝继续。先人工确认这一列是谁加的,"+
-			"确认可丢弃后 `ALTER TABLE %s DROP COLUMN %s` 再重跑迁移",
+		return false, fmt.Errorf("table %s: column %s exists but is not the required %s generated column (EXTRA=%q): "+
+			"a unique key on it constrains nothing, refusing to continue; confirm by hand who added this column, "+
+			"and once it is confirmed disposable run `ALTER TABLE %s DROP COLUMN %s` and re-run the migration",
 			tableName, column, wantStorage, extra.String, tableName, column)
 	}
 	if got, want := normalizeSQLExpr(genExpr.String), normalizeSQLExpr(wantExpr); got != want {
-		return false, fmt.Errorf("table %s: 生成列 %s 的表达式是 %q,与本迁移要求的 %q 不一致:"+
-			"表达式不同意味着唯一键约束的根本不是同一个事实(例如把 NULLIF 写成了 IFNULL,GM 行会挤在同一个值上),拒绝继续",
+		return false, fmt.Errorf("table %s: the expression of generated column %s is %q, not the %q this migration requires: "+
+			"a different expression means the unique key constrains a different fact altogether (for example IFNULL instead of NULLIF piles the GM rows onto one value), refusing to continue",
 			tableName, column, genExpr.String, wantExpr)
 	}
 	return true, nil
@@ -1069,10 +1063,10 @@ func hasNullableUniqueIndex(ctx context.Context, db *sql.DB, dbName string, k nu
 		if !index.prefixed && len(index.cols) == 1 && strings.EqualFold(index.cols[0], k.column) {
 			return true, nil
 		}
-		return false, fmt.Errorf("table %s: 唯一索引 %s 必须仅覆盖完整列 %s，实际 columns=%v prefixed=%t，拒绝继续",
+		return false, fmt.Errorf("table %s: unique index %s must cover exactly the full column %s, got columns=%v prefixed=%t, refusing to continue",
 			k.table, k.indexName, k.column, index.cols, index.prefixed)
 	}
-	return false, fmt.Errorf("table %s: 唯一索引 %s 元数据在探测期间变化，拒绝继续", k.table, k.indexName)
+	return false, fmt.Errorf("table %s: the metadata of unique index %s changed during the probe, refusing to continue", k.table, k.indexName)
 }
 
 // normalizeSQLExpr 把 MySQL 回读的表达式与我们写下的 DDL 片段拉到同一形态再比:
@@ -1108,9 +1102,9 @@ func hasUniqueIndex(ctx context.Context, db *sql.DB, dbName, tableName, indexNam
 		return false, nil
 	}
 	if nonUnique > 0 {
-		return false, fmt.Errorf("table %s: 索引 %s 已存在但**不是唯一索引**(NON_UNIQUE=1):"+
-			"它约束不到任何重复,而写路径会因为探到这个名字就以为唯一约束在,把同一个 guid 静默落成多行。"+
-			"拒绝继续 —— 先人工确认这条索引是谁建的,确认可丢弃后 `ALTER TABLE %s DROP INDEX %s` 再重跑迁移",
+		return false, fmt.Errorf("table %s: index %s exists but is **not unique** (NON_UNIQUE=1): "+
+			"it constrains no duplicate, yet the write path would see the name, assume the unique constraint is in place and silently store one guid as several rows; "+
+			"refusing to continue: confirm by hand who created this index, and once it is confirmed disposable run `ALTER TABLE %s DROP INDEX %s` and re-run the migration",
 			tableName, indexName, tableName, indexName)
 	}
 	return true, nil
@@ -1198,15 +1192,15 @@ func assertTableNameLocked(model *proto2mysql.DB, table proto.Message) error {
 	md := table.ProtoReflect().Descriptor()
 	declared, ok := proto2mysql.TableNameFromDescriptor(md)
 	if !ok || declared == "" {
-		return fmt.Errorf("表名守卫: 消息 %s 未声明 OptionTableName,拒绝按默认表名建表", md.FullName())
+		return fmt.Errorf("table name guard: message %s declares no OptionTableName, refusing to create a table under the default name", md.FullName())
 	}
 	ddl := model.GetCreateTableSQL(table)
 	m := ddlTableNameRegex.FindStringSubmatch(ddl)
 	if m == nil {
-		return fmt.Errorf("表名守卫: 无法从 %s 的建表语句中解析表名: %s", md.FullName(), ddl)
+		return fmt.Errorf("table name guard: cannot parse the table name from the CREATE TABLE statement of %s: %s", md.FullName(), ddl)
 	}
 	if m[1] != declared {
-		return fmt.Errorf("表名守卫: 消息 %s 生成的表名 %q 与 proto 声明 %q 不一致,拒绝迁移", md.FullName(), m[1], declared)
+		return fmt.Errorf("table name guard: message %s generates table name %q, which differs from its proto declaration %q, refusing to migrate", md.FullName(), m[1], declared)
 	}
 	return nil
 }
@@ -1520,6 +1514,10 @@ func migrateLogicalDB(ctx context.Context, db *sql.DB, dbName string, tables []p
 		if _, err := db.ExecContext(ctx, bootstrapTables[name]); err != nil {
 			return fmt.Errorf("bootstrap table %s: %w", name, err)
 		}
+	}
+	// TiDB 上 writer_slot 按槽号分区,这里不让 PD 把分区的 Region 合回一个;与 EnsureCatalogSchema 同一步。MySQL 上不发语句。
+	if err := authoritysql.DenyWriterSlotRegionMerge(ctx, db, dbName); err != nil {
+		return err
 	}
 
 	// 路由表在这里单独守形状(列名 + 主键,事实源是各自的 proto),再种单行表的行;下面的循环跳过它们。

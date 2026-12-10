@@ -406,3 +406,51 @@ spec:
               行里是帮战结算、追杀令到期退款当场插不进的 GUILD_CREDIT:领赏人本流未决已满(16 条),或角色护栏冻结中(过户、寄售、删角投票)。
               冻结的那部分可能合法地留几天(寄售),所以只看总量;长期不降先查 guild 日志里 owed war credit round 的 still_full / frozen,
               再查这些玩家的 PENDING 行是否卡在离线停放档。设计见 docs/planning/guild-play-v2-implementation-plan.md §7、§8。
+
+    # 帮徽买断原额自动退回(2026-12-07,docs/design/fair-monetization-v2-asset-seams.md §1.4)。
+    # 帮主的真实灵石扣到账时帮会已解散:终结同一事务记 guild_emblem_refund_owed,guild 的待入队循环把它转成 GUILD_CREDIT 退款指令。
+    # 正常情况下三个信号都近乎恒为 0(解散会把在途买断提前截止),出现就要看。
+    - name: guild-asset.emblem-refund
+      interval: 60s
+      rules:
+        # 退款指令本身被拒 / 中止 / 放弃:欠玩家的灵石只剩人工补发,每一次都要处理。
+        - alert: GuildEmblemRefundNotDelivered
+          expr: |
+            sum(increase(guild_asset_orphan_total{kind="emblem_refund"}[1h])) > 0
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: "帮徽买断的原额退款没有送到,要人工补发灵石"
+            description: >-
+              过去 1 小时有 {{ $value | printf "%.0f" }} 笔帮徽买断退款以 REJECTED / ABORTED / ABANDONED 终结。
+              按 guild ERROR 日志「Refund was not delivered; manual compensation required」里的 op_id 查 guild_asset_op:
+              player_id 是收款人,payload 是原扣款包(AssetBundle,灵石 currency_type=1),按 fair-monetization-v2-asset-seams.md §1.4
+              「人工补偿」的步骤补发并留审计记录。不要把这条指令改回 PENDING 重投(终态不可逆,会与人工补发叠加)。
+
+        # 待退款行长期不降:循环没在跑、发号器不可用、写库失败,或下单人的护栏一直冻结(寄售,合法地等几天)。
+        - alert: GuildEmblemRefundOwedStuck
+          expr: |
+            max(guild_asset_emblem_refund_owed_rows) > 0
+          for: 6h
+          labels:
+            severity: warning
+          annotations:
+            summary: "帮徽买断待退款行 6 小时没有清空"
+            description: >-
+              guild_emblem_refund_owed 有 {{ $value | printf "%.0f" }} 行(计到 10000 封顶)。正常一轮(约 10 秒)就会转成退款指令。
+              先看 guild 日志「Owed emblem refund round」的 still_full / frozen / failed:frozen 是下单人的角色在寄售 / 过户 / 删角投票中,
+              解冻后自动退,无需处理;failed 查发号器(biz_tag guild_asset_op)与库;日志里一轮都没有说明待入队循环没在跑(stable 副本)。
+
+        # 帮主的灵石扣到账而帮会已解散(已自动记待退款,不需要人工):说明解散时的提前截止没赶上 scene 扣款,看趋势。
+        - alert: GuildEmblemUnlockChargedWithoutGuild
+          expr: |
+            sum(increase(guild_asset_orphan_total{kind="emblem_unlock"}[1d])) > 0
+          for: 0m
+          labels:
+            severity: info
+          annotations:
+            summary: "有帮徽买断扣到账时帮会已解散(已自动退款)"
+            description: >-
+              过去 1 天有 {{ $value | printf "%.0f" }} 笔。每一笔都已在终结事务里记了待退款行,会自动原额退回,
+              这里只看趋势:持续出现说明解散时把在途买断提前截止的那一步(accelerateDeadlinesOnDisband)没有生效。

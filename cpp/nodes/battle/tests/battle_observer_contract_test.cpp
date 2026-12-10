@@ -2457,6 +2457,41 @@ TEST_F(BattleObserverContract, SupportSourcesArePrivateForOwnerAndRemovedFromObs
     for (const auto& actor : observer.actors()) EXPECT_FALSE(actor.has_support_effects());
 }
 
+// 被动 / 追击 / 开场技能清单与技能等级只留给本人与本人宝宝;逐技能禁用原因脱敏时一律清掉,
+// 再由 FillSelfItems 只给本人回填(docs/design/battle-skill-cast-verdict.md)。
+TEST_F(BattleObserverContract, RuntimeSkillsAndRanksStayWithOwnUnitsAndBlockReasonsAreAlwaysRedacted) {
+    BattleStateS2C original;
+    for (const uint64_t id : {101u, 102u}) {
+        auto* actor = original.add_actors(); actor->set_actor_id(id);
+        actor->add_skill_table_ids(10002);
+        actor->add_runtime_skills(13005);
+        (*actor->mutable_skill_ranks())[10002] = 3;
+        (*actor->mutable_skill_block_reasons())[10002] = BATTLE_SKILL_BLOCK_MANA;
+    }
+    auto* pet = original.add_actors(); pet->set_actor_id(1001); pet->set_owner_player_id(101);
+    pet->add_runtime_skills(13006);
+    (*pet->mutable_skill_ranks())[13006] = 2;
+    (*pet->mutable_skill_block_reasons())[13001] = BATTLE_SKILL_BLOCK_SEALED_MAGIC;
+
+    auto self = original; BattleRoomManagerTestAccess::RedactSupport(self, 101);
+    EXPECT_EQ(self.actors(0).runtime_skills_size(), 1);
+    EXPECT_EQ(self.actors(1).runtime_skills_size(), 0);
+    EXPECT_EQ(self.actors(2).runtime_skills_size(), 1);
+    EXPECT_EQ(self.actors(0).skill_ranks_size(), 1);
+    EXPECT_EQ(self.actors(1).skill_ranks_size(), 0);
+    EXPECT_EQ(self.actors(2).skill_ranks_size(), 1);
+    // 技能清单本身是公开信息(战报公开配装摘要同样列出),不随脱敏清掉
+    EXPECT_EQ(self.actors(1).skill_table_ids_size(), 1);
+    for (const auto& actor : self.actors()) EXPECT_EQ(actor.skill_block_reasons_size(), 0) << actor.actor_id();
+
+    auto observer = original; BattleRoomManagerTestAccess::RedactSupport(observer, 0);
+    for (const auto& actor : observer.actors()) {
+        EXPECT_EQ(actor.runtime_skills_size(), 0) << actor.actor_id();
+        EXPECT_EQ(actor.skill_ranks_size(), 0) << actor.actor_id();
+        EXPECT_EQ(actor.skill_block_reasons_size(), 0) << actor.actor_id();
+    }
+}
+
 // ---- 按战斗表指纹选 provider(docs/design/config-table-hot-reload.md §8.4)----
 // 指纹用自造的字符串:这里只验「按指纹找哪一套」和保留期,不关心表里有什么。
 // warn / enforce 的判定模式每个进程只读一次配置,单测里切不了,不在这里覆盖。

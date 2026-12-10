@@ -21,7 +21,7 @@ func (c Config) ResolveGlobalAuthority(getenv func(string) string) (Config, erro
 	}
 	c.RouteStore = c.RouteStore.Normalize()
 	if !c.Store.Required || !c.AccountDirectory.RoleTradeSQLProof.Enabled {
-		return c, fmt.Errorf("必须启用Store.Required与RoleTradeSQLProof")
+		return c, fmt.Errorf("Store.Required and RoleTradeSQLProof.Enabled must both be true")
 	}
 	if err := c.RouteStore.Validate(); err != nil {
 		return c, err
@@ -36,7 +36,7 @@ func (c Config) ResolveGlobalAuthority(getenv func(string) string) (Config, erro
 	}
 	for n, ch := range envName {
 		if !(ch >= 'A' && ch <= 'Z' || ch == '_' || n > 0 && ch >= '0' && ch <= '9') {
-			return c, fmt.Errorf("角色SQL证明库白名单环境变量名非法")
+			return c, fmt.Errorf("RoleTradeSQLProof.AllowedDatabasesEnv is not a valid environment variable name")
 		}
 	}
 	ids := append([]uint32(nil), proof.AllowedStorageIDs...)
@@ -48,11 +48,11 @@ func (c Config) ResolveGlobalAuthority(getenv func(string) string) (Config, erro
 		if len(ids) > 0 {
 			original, err := checkedStorageIDs(ids)
 			if err != nil || len(original) != len(fromEnv) {
-				return c, fmt.Errorf("角色证明与玩家数据库白名单不一致")
+				return c, fmt.Errorf("RoleTradeSQLProof.AllowedStorageIDs does not match the player database allowlist")
 			}
 			for n := range original {
 				if original[n] != fromEnv[n] {
-					return c, fmt.Errorf("角色证明与玩家数据库白名单不一致")
+					return c, fmt.Errorf("RoleTradeSQLProof.AllowedStorageIDs does not match the player database allowlist")
 				}
 			}
 		}
@@ -79,7 +79,7 @@ func (c Config) WriterSchemas() ([]string, error) {
 	for _, id := range c.AccountDirectory.RoleTradeSQLProof.AllowedStorageIDs {
 		schema, ok := placement.StoreDBName(id)
 		if !ok {
-			return nil, fmt.Errorf("角色SQL证明storage_id非法: %d", id)
+			return nil, fmt.Errorf("role SQL proof storage_id is invalid: %d", id)
 		}
 		schemas = append(schemas, schema)
 	}
@@ -89,7 +89,7 @@ func (c Config) WriterSchemas() ([]string, error) {
 func StorageIDsFromDatabases(value string) ([]uint32, error) {
 	parts := strings.Split(value, ",")
 	if len(parts) == 0 || len(parts) > MaxRoleProofStorageIDs {
-		return nil, fmt.Errorf("玩家库白名单必须包含1..1024个正规落点库")
+		return nil, fmt.Errorf("the player database allowlist must name 1..1024 canonical player store databases")
 	}
 	ids := make([]uint32, 0, len(parts))
 	for _, part := range parts {
@@ -97,7 +97,7 @@ func StorageIDsFromDatabases(value string) ([]uint32, error) {
 		id, ok := placement.StorageIDFromDBName(name)
 		canonical, valid := placement.StoreDBName(id)
 		if !ok || !valid || canonical != name {
-			return nil, fmt.Errorf("玩家库白名单含非正规落点库名")
+			return nil, fmt.Errorf("the player database allowlist contains a non-canonical player store database name")
 		}
 		ids = append(ids, id)
 	}
@@ -106,13 +106,13 @@ func StorageIDsFromDatabases(value string) ([]uint32, error) {
 
 func checkedStorageIDs(ids []uint32) ([]uint32, error) {
 	if len(ids) < 1 || len(ids) > MaxRoleProofStorageIDs {
-		return nil, fmt.Errorf("角色SQL证明须从已配置玩家库提供1..1024个storage_id")
+		return nil, fmt.Errorf("the role SQL proof needs 1..1024 storage_ids of configured player databases")
 	}
 	out := append([]uint32(nil), ids...)
 	sort.Slice(out, func(i, j int) bool { return out[i] < out[j] })
 	for n, id := range out {
 		if _, ok := placement.StoreDBName(id); !ok || n > 0 && out[n-1] == id {
-			return nil, fmt.Errorf("角色SQL证明storage_id非法或重复")
+			return nil, fmt.Errorf("role SQL proof storage_id is invalid or duplicated")
 		}
 	}
 	return out, nil

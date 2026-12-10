@@ -8,7 +8,7 @@ import (
 	"shared/rolefence"
 )
 
-var ErrTeamRoute = errors.New("team: 角色归属区未允许原队伍事务")
+var ErrTeamRoute = errors.New("team: role's home zone does not allow the original team transaction")
 
 // teamHomeZoneTx 读护栏副本上的原始 home。调用方已在本事务锁住这一行（lockOriginalPlayers），home_zone 建角后不变，读到的就是提交时刻的值。
 func (s *Store) teamHomeZoneTx(ctx context.Context, tx *sql.Tx, player uint64) (uint32, error) {

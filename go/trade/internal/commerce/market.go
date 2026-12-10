@@ -143,7 +143,7 @@ func (e *Engine) matchMarket(ctx context.Context, id uint64) error {
 			buyWorkflow, sellWorkflow = bw, aw
 		}
 		if buyWorkflow.SellerIdentity == nil || sellWorkflow.SellerIdentity == nil {
-			return corrupt(errors.New("撮合父合同缺少原角色身份"))
+			return corrupt(errors.New("matched parent contract is missing the original role identity"))
 		}
 		mw.SellerIdentity = proto.Clone(sellWorkflow.SellerIdentity).(*tradepb.TradeRoleIdentity)
 		mw.BuyerIdentity = proto.Clone(buyWorkflow.SellerIdentity).(*tradepb.TradeRoleIdentity)
@@ -186,7 +186,7 @@ func addFillLegs(mw *tradepb.TradeCommerceWorkflow, buy, sell *tradepb.TradeComm
 	buyWorkflow, sellWorkflow *tradepb.TradeCommerceWorkflow, qty uint32, price uint64) error {
 	sellDebit, buyDebit := leg(sellWorkflow, "seller_debit"), leg(buyWorkflow, "seller_debit")
 	if sellDebit == nil || buyDebit == nil {
-		return corrupt(errors.New("撮合父合同缺少托管扣出腿"))
+		return corrupt(errors.New("matched parent contract is missing the escrow debit leg"))
 	}
 	addEscrowLeg(mw, "buyer_receive", buy.SellerPlayerId, sellDebit.GetPlayerId(), &assetpb.AssetBundle{Items: []*assetpb.ItemGrant{{ConfigId: buy.ItemConfigId, Count: qty}}})
 	addEscrowLeg(mw, "seller_receive", sell.SellerPlayerId, buyDebit.GetPlayerId(), &assetpb.AssetBundle{Currencies: []*assetpb.CurrencyAmount{{CurrencyType: buy.CurrencyType, Amount: uint64(qty) * price}}})

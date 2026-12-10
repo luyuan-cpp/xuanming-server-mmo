@@ -21,9 +21,9 @@ const (
 	challengeSafelyClosed    uint32 = 5
 )
 
-var ErrChallengePending = errors.New("目标已有未到期切磋邀请")
-var ErrChallengeExpired = errors.New("切磋邀请不存在或已到期")
-var ErrChallengeNotTarget = errors.New("切磋邀请不属于原应战者")
+var ErrChallengePending = errors.New("target already has an unexpired challenge invite")
+var ErrChallengeExpired = errors.New("challenge invite not found or expired")
+var ErrChallengeNotTarget = errors.New("challenge invite does not belong to the original challenged player")
 
 func scanChallenge(row scanner) (*pb.MatchChallengeInvitationRecord, error) {
 	invitation := &pb.MatchChallengeInvitationRecord{}
@@ -60,7 +60,7 @@ func (s *Store) createChallengeOnce(ctx context.Context, id, challenger, target 
 		customRulesPayload = []byte{}
 	}
 	if id == 0 || challenger == 0 || target == 0 || challenger == target || ttlMs == 0 {
-		return nil, errors.New("切磋邀请参数无效")
+		return nil, errors.New("invalid challenge invite parameters")
 	}
 	tx, err := s.DB.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
 	if err != nil {
@@ -106,7 +106,7 @@ func (s *Store) createChallengeOnce(ctx context.Context, id, challenger, target 
 		return nil, err
 	}
 	if ttlMs > math.MaxUint64-n {
-		return nil, errors.New("切磋有效期溢出")
+		return nil, errors.New("challenge invite TTL overflows")
 	}
 	old, err := scanChallenge(tx.QueryRowContext(ctx, "SELECT "+challengeColumns+" FROM match_challenge_invitation WHERE target_player_id=? AND state=? AND expires_ms>? ORDER BY expires_ms,challenge_id LIMIT 1 FOR UPDATE", target, challengePending, n))
 	if err == nil {
@@ -175,7 +175,7 @@ func (s *Store) challengeForActorOnce(ctx context.Context, id, responder uint64)
 		return nil, ErrDirectConflict
 	}
 	if current.State < challengePending || current.State > challengeSafelyClosed {
-		return nil, errors.New("切磋邀请状态损坏")
+		return nil, errors.New("challenge invite state corrupted")
 	}
 	if current.State == challengePending {
 		n, err := now(ctx, tx)
@@ -267,14 +267,14 @@ func (s *Store) decideChallengeOnce(ctx context.Context, observed *pb.MatchChall
 		var result *pb.MatchFormationRecord
 		if accept {
 			if battle == 0 {
-				return nil, false, errors.New("已接受切磋缺固定成局")
+				return nil, false, errors.New("accepted challenge is missing its fixed formation")
 			}
 			result, err = scanFormation(tx.QueryRowContext(ctx, "SELECT "+formationColumns+" FROM match_formation WHERE battle_id=?", battle))
 			if err != nil {
 				return nil, false, err
 			}
 		} else if battle != 0 {
-			return nil, false, errors.New("拒战原件带有成局")
+			return nil, false, errors.New("decline-battle original carries a formation")
 		}
 		if err = tx.Commit(); err != nil {
 			return nil, false, err

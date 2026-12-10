@@ -108,7 +108,7 @@ func RunAfkPassFollowSmoke(cfg *config.Config) {
 		}
 	}
 	if _, err := afkPassSmokeGmSet(b, 0); err != nil {
-		fail("P0-clear-pass", "%v(scene 要以 SCENE_RUN_MODE=dev 启动,GM 指令才放行)", err)
+		fail("P0-clear-pass", "%v (scene must be started with SCENE_RUN_MODE=dev before GM commands are allowed)", err)
 	}
 	bId := b.gc.PlayerId
 
@@ -118,7 +118,7 @@ func RunAfkPassFollowSmoke(cfg *config.Config) {
 		fail("P1-get", "%v", err)
 	}
 	if info.GetPrice() == 0 || info.GetPeriodDays() == 0 {
-		fail("P1-get", "AfkPassInfo 不带售价(price=%d period_days=%d):AfkPassRule 表没导出或取值不合法,scene 日志搜 [AfkPass]",
+		fail("P1-get", "AfkPassInfo carries no price (price=%d period_days=%d): the AfkPassRule table was not exported or holds invalid values; search the scene log for [AfkPass]",
 			info.GetPrice(), info.GetPeriodDays())
 	}
 	if err := b.expect(game.SceneCurrencyClientPlayerGmAddCurrencyMessageId, &scene.GmAddCurrencyRequest{
@@ -137,10 +137,10 @@ func RunAfkPassFollowSmoke(cfg *config.Config) {
 	period := uint64(info.GetPeriodDays()) * 86400
 	bought := first.GetInfo()
 	if first.GetReplayed() {
-		fail("P1-buy", "第一次开通就回了 replayed = true(键 %d 撞了旧账本?)", key)
+		fail("P1-buy", "the first purchase already returned replayed = true (did key %d collide with an old ledger entry?)", key)
 	}
 	if got, want := bought.GetExpiresAt(), bought.GetServerNow()+period; got+afkPassSmokeExpiryTolerance < want || got > want+afkPassSmokeExpiryTolerance {
-		fail("P1-buy", "开通后到期 %d,期望约为服务器此刻 %d + %d 天 = %d(P0 已把月卡清零,应从现在起算)",
+		fail("P1-buy", "after the purchase the pass expires at %d, want about the server's current time %d + %d days = %d (P0 cleared the AFK pass, so it should count from now)",
 			got, bought.GetServerNow(), info.GetPeriodDays(), want)
 	}
 	replay := &scene.BuyAfkPassResponse{}
@@ -148,7 +148,7 @@ func RunAfkPassFollowSmoke(cfg *config.Config) {
 		fail("P1-replay", "%v", err)
 	}
 	if !replay.GetReplayed() || replay.GetInfo().GetExpiresAt() != bought.GetExpiresAt() || replay.GetInfo().GetBalance() != bought.GetBalance() {
-		fail("P1-replay", "同一个键重发:replayed=%v 到期 %d→%d 余额 %d→%d,期望 replayed=true 且到期、余额都不变",
+		fail("P1-replay", "resent with the same key: replayed=%v expiry %d->%d balance %d->%d, want replayed=true with expiry and balance unchanged",
 			replay.GetReplayed(), bought.GetExpiresAt(), replay.GetInfo().GetExpiresAt(), bought.GetBalance(), replay.GetInfo().GetBalance())
 	}
 	shortened, err := afkPassSmokeGmSet(b, afkPassSmokeGmRemainingSeconds)
@@ -179,8 +179,8 @@ func RunAfkPassFollowSmoke(cfg *config.Config) {
 	bots = []*teamFollowSmokeBot{a}
 	time.Sleep(afkPassSmokeHoldWatch)
 	if afkPassSmokeDestroyedSince(a, holdMark, entityB) {
-		fail("P3-hosting", "B 断线后 %s 内从 A 的视野里消失了:没有离线托管(scene 日志搜 metric=afk_hosting_started 与 [AfkPass];"+
-			"玩家域 Redis 的 player:afk_pass:{%d} 是不是在提交之后写出来了)", afkPassSmokeHoldWatch, bId)
+		fail("P3-hosting", "B vanished from A's view within %s of disconnecting: no offline hosting (search the scene log for metric=afk_hosting_started and [AfkPass];"+
+			" was player:afk_pass:{%d} in the player-domain Redis written out after the commit?)", afkPassSmokeHoldWatch, bId)
 	}
 
 	// ---- P4:同一场景里,服务器替离线的 B 跟着队长走 ----
@@ -196,7 +196,7 @@ func RunAfkPassFollowSmoke(cfg *config.Config) {
 		fail("P5-directory", "%v", err)
 	}
 	if !dir.GetSwitchEnabled() {
-		fail("P5-directory", "服务端关闭了玩家主动切线(switch_enabled=false),换不了线")
+		fail("P5-directory", "the server has disabled player-initiated channel switching (switch_enabled=false), so the channel cannot be switched")
 	}
 	current := a.lastEnterScene()
 	nodeA := selfA.GetEntity() >> 32
@@ -216,12 +216,12 @@ func RunAfkPassFollowSmoke(cfg *config.Config) {
 			}
 			mark := a.recordMark()
 			if err := afkPassSmokeSwitch(a, current.GetSceneConfigId(), channel.GetSceneId()); err != nil {
-				fail("P5-switch", "切到 %d线(scene_id=%d):%v", channel.GetChannelNo(), channel.GetSceneId(), err)
+				fail("P5-switch", "switch to channel %d (scene_id=%d): %v", channel.GetChannelNo(), channel.GetSceneId(), err)
 			}
 			lastSwitch = time.Now()
 			self, err := a.waitActorCreate(mark, a.gc.PlayerId, teamFollowSmokeSelfTimeout)
 			if err != nil {
-				fail("P5-self", "切到 %d线后:%v", channel.GetChannelNo(), err)
+				fail("P5-self", "after switching to channel %d: %v", channel.GetChannelNo(), err)
 			}
 			node := self.GetEntity() >> 32
 			kind := "same_node"
@@ -230,16 +230,16 @@ func RunAfkPassFollowSmoke(cfg *config.Config) {
 			}
 			member, err := a.waitActorCreate(mark, bId, afkPassSmokeFollowAppearTimeout)
 			if err != nil {
-				fail("P5-"+kind, "A 切到 %d线(node %d → %d)之后托管的 B 没有跟过来:%v(scene 日志搜 [HostedPlacement] 与 hosted_placement)",
+				fail("P5-"+kind, "after A switched to channel %d (node %d -> %d) the hosted B did not follow: %v (search the scene log for [HostedPlacement] and hosted_placement)",
 					channel.GetChannelNo(), nodeA, node, err)
 			}
 			posA = teamFollowSmokeFromVector(self.GetTransform().GetLocation())
 			posA, leg, err = afkPassSmokeLegFollowed(a, posA, member.GetEntity())
 			if err != nil {
-				fail("P5-"+kind+"-follow", "切到 %d线之后:%v", channel.GetChannelNo(), err)
+				fail("P5-"+kind+"-follow", "after switching to channel %d: %v", channel.GetChannelNo(), err)
 			}
-			summary := fmt.Sprintf("%d线(node %d→%d,%s)", channel.GetChannelNo(), nodeA, node, leg)
-			zap.L().Info("[afk-pass-follow-smoke] P5: the hosted member followed the leader to another line",
+			summary := fmt.Sprintf("channel %d (node %d->%d, %s)", channel.GetChannelNo(), nodeA, node, leg)
+			zap.L().Info("[afk-pass-follow-smoke] P5: the hosted member followed the leader to another channel",
 				zap.String("kind", kind), zap.String("detail", summary))
 			if kind == "cross_node" && crossNode == "" {
 				crossNode = summary
@@ -252,9 +252,9 @@ func RunAfkPassFollowSmoke(cfg *config.Config) {
 		}
 	}
 	if sameNode == "" || crossNode == "" {
-		fail("P5-coverage", "过了 %d 轮分线仍没有同时覆盖同节点与跨节点(same_node=%q cross_node=%q,目录:%s)。"+
-			"要起两个 scene 节点,并给这张地图配至少 3 条分线(scene_manager WorldChannelCountByConfId),"+
-			"让两个节点上都有它的线", afkPassSmokeMaxRounds, sameNode, crossNode, channelSmokeDescribe(dir))
+		fail("P5-coverage", "after %d rounds of channel switches, same-node and cross-node are still not both covered (same_node=%q cross_node=%q, directory: %s). "+
+			"Start two scene nodes and configure at least 3 channels for this map (scene_manager WorldChannelCountByConfId), "+
+			"so that both nodes host channels of it", afkPassSmokeMaxRounds, sameNode, crossNode, channelSmokeDescribe(dir))
 	}
 
 	// ---- P6:B 重登,接回托管中的实体;月卡随存档走 ----
@@ -264,14 +264,14 @@ func RunAfkPassFollowSmoke(cfg *config.Config) {
 	}
 	bots = append(bots, b)
 	if got, want := b.lastEnterScene().GetSceneId(), current.GetSceneId(); got != want {
-		fail("P6-relogin", "B 重登进了 scene_id=%d,期望回到托管时所在的队长那条线 scene_id=%d", got, want)
+		fail("P6-relogin", "B relogged into scene_id=%d, want the leader's channel it was hosted on, scene_id=%d", got, want)
 	}
 	_, posB, err := b.waitSelfActor()
 	if err != nil {
 		fail("P6-relogin", "%v", err)
 	}
 	if d := teamFollowSmokeDistance(posB, posA); d > afkPassSmokeRejoinReach {
-		fail("P6-relogin", "B 重登后在 %s,离 A(%s)%.2f,期望 <= %.1f(接回的应是跟在 A 身后的托管实体)",
+		fail("P6-relogin", "after relogin B is at %s, distance to A (%s) is %.2f, want <= %.1f (B should take back the hosted entity following A)",
 			teamFollowSmokeFormat(posB), teamFollowSmokeFormat(posA), d, afkPassSmokeRejoinReach)
 	}
 	after, err := afkPassSmokeGet(b)
@@ -279,7 +279,7 @@ func RunAfkPassFollowSmoke(cfg *config.Config) {
 		fail("P6-pass", "%v", err)
 	}
 	if after.GetExpiresAt() != shortened.GetExpiresAt() {
-		fail("P6-pass", "重登后月卡到期 %d,期望与 P1 设定的 %d 相同(权益随存档提交,托管与换节点都不该改它)",
+		fail("P6-pass", "after relogin the AFK pass expires at %d, want the %d set in P1 (the entitlement is committed with the save; neither hosting nor a node change should alter it)",
 			after.GetExpiresAt(), shortened.GetExpiresAt())
 	}
 
@@ -303,7 +303,7 @@ func afkPassSmokeGet(bot *teamFollowSmokeBot) (*scene.AfkPassInfo, error) {
 		return nil, fmt.Errorf("GetAfkPass: %w", err)
 	}
 	if resp.GetInfo() == nil {
-		return nil, fmt.Errorf("GetAfkPass 应答不带 info")
+		return nil, fmt.Errorf("GetAfkPass reply carries no info")
 	}
 	return resp.GetInfo(), nil
 }
@@ -356,7 +356,7 @@ func afkPassSmokeWaitTogether(leader, member *teamFollowSmokeBot, timeout time.D
 			return self, seen, nil
 		}
 		if !time.Now().Before(deadline) {
-			return nil, nil, fmt.Errorf("组队后 %s 内两人没到一起:同线=%v A 看到自己=%v A 看到 B=%v(scene 日志搜 team_regroup)",
+			return nil, nil, fmt.Errorf("the two bots were not together within %s after teaming up: same_line=%v A_sees_self=%v A_sees_B=%v (search the scene log for team_regroup)",
 				timeout, sameLine, self != nil, seen != nil)
 		}
 		time.Sleep(teamSmokePollInterval)
@@ -405,23 +405,23 @@ func afkPassSmokeLegFollowed(leader *teamFollowSmokeBot, from *component.Locatio
 		time.Sleep(teamFollowSmokeLegSettle)
 		walking, _, last := leader.followerMoves(mark, follower)
 		if walking == 0 || last == nil {
-			return nil, "", fmt.Errorf("A 走了 %.1f,没收到托管队员(entity=%d)的起步广播:%s",
+			return nil, "", fmt.Errorf("A walked %.1f but received no start-moving broadcast from the hosted member (entity=%d): %s",
 				walked, follower, leader.followerTrace(mark, follower))
 		}
 		if last.GetMoveState() != 0 {
-			return nil, "", fmt.Errorf("A 停下 %s 之后,托管队员最后一条移动广播仍是 move_state=%d:%s",
+			return nil, "", fmt.Errorf("A stopped %s ago, yet the hosted member's last move broadcast still has move_state=%d: %s",
 				teamFollowSmokeLegSettle, last.GetMoveState(), leader.followerTrace(mark, follower))
 		}
 		stop := teamFollowSmokeFromVector(last.GetTransform().GetLocation())
 		gap := teamFollowSmokeDistance(stop, pos)
 		if gap < teamFollowSmokeGapMin || gap > teamFollowSmokeGapMax {
-			return nil, "", fmt.Errorf("托管队员停在 %s,离 A(%s)%.2f,期望 %.1f~%.1f(跟随间距 3):%s",
+			return nil, "", fmt.Errorf("the hosted member stopped at %s, distance to A (%s) is %.2f, want %.1f~%.1f (follow spacing 3): %s",
 				teamFollowSmokeFormat(stop), teamFollowSmokeFormat(pos), gap, teamFollowSmokeGapMin, teamFollowSmokeGapMax,
 				leader.followerTrace(mark, follower))
 		}
 		return pos, fmt.Sprintf("walked=%.1f gap=%.2f moves=%d", walked, gap, walking), nil
 	}
-	return nil, "", fmt.Errorf("A 在 %s 四个方向都走不出 %.1f(四周被导航阻挡?)", teamFollowSmokeFormat(from), teamFollowSmokeMinLeg)
+	return nil, "", fmt.Errorf("A at %s cannot walk %.1f in any of the four directions (blocked by the navmesh all around?)", teamFollowSmokeFormat(from), teamFollowSmokeMinLeg)
 }
 
 // afkPassSmokeDirectory 列线:发 SceneInfoC2S{with_channel_directory},等带目录的 NotifySceneInfo。
@@ -440,8 +440,8 @@ func afkPassSmokeDirectory(bot *teamFollowSmokeBot) (*scene.SceneChannelDirector
 			return push.GetChannelDirectory(), nil
 		}
 		if !time.Now().Before(deadline) {
-			return nil, fmt.Errorf("%s 内 NotifySceneInfo 始终不带 channel_directory(本冒烟要求在大世界地图上;"+
-				"scene_manager 是否有领导者在发布目录):%w", afkPassSmokeDirectoryBudget, err)
+			return nil, fmt.Errorf("within %s NotifySceneInfo never carried channel_directory (this smoke test needs the bot on an open-world map; "+
+				"check whether a scene_manager leader is publishing the directory): %w", afkPassSmokeDirectoryBudget, err)
 		}
 	}
 }
@@ -453,16 +453,16 @@ func afkPassSmokeSwitch(bot *teamFollowSmokeBot, sceneConfigId uint32, target ui
 	if err := bot.expect(game.SceneSceneClientPlayerEnterSceneMessageId, &scene.EnterSceneC2SRequest{
 		SceneInfo: &scene.SceneInfoComp{SceneConfigId: sceneConfigId, SceneId: target},
 	}, &scene.EnterSceneC2SResponse{}, 0); err != nil {
-		return fmt.Errorf("EnterScene 没被受理:%w", err)
+		return fmt.Errorf("EnterScene was not accepted: %w", err)
 	}
 	entered, err := teamFollowSmokeWait(bot, mark, game.SceneSceneClientPlayerNotifyEnterSceneMessageId, afkPassSmokeArriveTimeout,
 		func() *scene.EnterSceneS2C { return &scene.EnterSceneS2C{} }, nil)
 	if err != nil {
 		tips := bot.countSince(mark, game.SceneClientPlayerCommonSendTipToClientMessageId)
-		return fmt.Errorf("已受理但没有到达:%w(期间收到 SendTipToClient %d 条:受理后被拒时玩家留在原线)", err, tips)
+		return fmt.Errorf("accepted but never arrived: %w (received %d SendTipToClient meanwhile; a rejection after acceptance keeps the player on the original channel)", err, tips)
 	}
 	if got := entered.GetSceneInfo().GetSceneId(); got != target {
-		return fmt.Errorf("请求切到 scene_id=%d,却进了 scene_id=%d", target, got)
+		return fmt.Errorf("requested a switch to scene_id=%d but entered scene_id=%d", target, got)
 	}
 	return nil
 }

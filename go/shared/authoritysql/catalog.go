@@ -8,6 +8,7 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"math"
 	"slices"
 	"sort"
@@ -102,7 +103,7 @@ func (c *Catalog) transaction(ctx context.Context, call func(*sql.Tx) error) err
 			return cause
 		}
 		if errors.Is(cause, ErrOutcomeUnknown) || errors.Is(rollbackErr, ErrOutcomeUnknown) {
-			return unknown("catalog回滚未确认", errors.Join(cause, rollbackErr))
+			return unknown("catalog rollback unconfirmed", errors.Join(cause, rollbackErr))
 		}
 		// guardedConn.failLocked 可能在语句报错时就已经把物理事务回滚掉、并把该原因记进 tx.failure；
 		// 此时 tx.Rollback() 会把同一原因(或 errGuardTxDone / sql.ErrTxDone)交回来，事务已确定回滚，不能升成结局未知。
@@ -114,7 +115,7 @@ func (c *Catalog) transaction(ctx context.Context, call func(*sql.Tx) error) err
 		if errors.Is(rollbackErr, ErrTxAbortedBeforeCommit) {
 			return errors.Join(cause, ErrTxAbortedBeforeCommit)
 		}
-		return unknown("catalog回滚未确认", errors.Join(cause, rollbackErr))
+		return unknown("catalog rollback unconfirmed", errors.Join(cause, rollbackErr))
 	}
 	var principal string
 	if err = tx.QueryRowContext(ctx, "SELECT CURRENT_USER()").Scan(&principal); err != nil {
@@ -127,7 +128,7 @@ func (c *Catalog) transaction(ctx context.Context, call func(*sql.Tx) error) err
 		return abort(err)
 	}
 	if err = tx.Commit(); err != nil {
-		return unknown("catalog提交", err)
+		return unknown("catalog commit", err)
 	}
 	return nil
 }
@@ -990,7 +991,7 @@ func PrepareCatalogSchema(ctx context.Context, db *sql.DB, schema, generation st
 			return err
 		}
 		if count != 0 {
-			return errors.New("fresh schema准备拒绝接管已有authority表")
+			return errors.New("fresh schema preparation refuses to take over existing authority tables")
 		}
 	}
 	for _, name := range names {
@@ -999,6 +1000,9 @@ func PrepareCatalogSchema(ctx context.Context, db *sql.DB, schema, generation st
 		}
 	}
 	if _, err := db.ExecContext(ctx, "INSERT INTO route_meta(id,generation,writable,writer_epoch,catalog_revision,freeze_run_id) VALUES(1,?,1,1,1,?)", generation, []byte{}); err != nil {
+		return err
+	}
+	if err := DenyWriterSlotRegionMerge(ctx, db, schema); err != nil {
 		return err
 	}
 	return VerifyCatalogSchema(ctx, db, schema)
@@ -1044,7 +1048,53 @@ func EnsureCatalogSchema(ctx context.Context, db *sql.DB, schema string) error {
 			return err
 		}
 	}
+	// 表属性是 PD 的放置元数据,不动表结构和任何一行;重复设是同一个值。
+	if err := DenyWriterSlotRegionMerge(ctx, db, schema); err != nil {
+		return err
+	}
 	return VerifyCatalogSchema(ctx, db, schema)
+}
+
+// DenyWriterSlotRegionMerge 在 TiDB 上给 schema 库的 writer_slot 设 merge_option=deny,MySQL 上什么都不做。可重复执行。
+//
+// writer_slot 在 TiDB 上按槽号哈希分成 WriterSlotPartitions 个分区,建表时每个分区一个 Region;可这几个 Region 都很小,
+// 不设这条,PD 过了 split-merge-interval 就把它们合回一个,全库写事务又压到同一个 Region 上
+// (docs/design/db-write-fencing-mysql.md「2026-12-07 闸门表按槽号哈希分区」)。表级属性对全部分区生效。
+//
+// 建表之后由迁移调:EnsureCatalogSchema、PrepareCatalogSchema 与 data_service 的 migrateLogicalDB。
+// BR 恢复与 TiCDC 复制都跳过设表属性的 DDL,整库搬迁之后由 dbmove 在目标库上再调一次(cutoverPreflight)。
+// 要表的 ALTER 权限:schema 账号有库级 ALTER(maintenance_drain.ps1 的 ConvertTo-AuthoritySchemaRoleSql)。
+func DenyWriterSlotRegionMerge(ctx context.Context, db *sql.DB, schema string) error {
+	return DenyRegionMerge(ctx, db, schema, "writer_slot")
+}
+
+// DenyRegionMerge 在 TiDB 上给 schema 库的 table 设 merge_option=deny,MySQL 上什么都不做。可重复执行。
+//
+// 只给数据常驻的表设:先插后删的队列表设了之后,删空的旧 Region 再也合不掉,越积越多。
+// 已经设过就不再发:ALTER … ATTRIBUTES 是 DDL,每次部署每个库都发一遍,就是每个库多一次 schema 版本变更;
+// 先读 information_schema.attributes,读到 0(没设,或这一版的 ID 写法对不上)才发,两种情况结果都对。
+// 权限:ALTER … ATTRIBUTES 走 ALTER TABLE,要表的 ALTER 权限;SPLIT TABLE 在 TiDB 计划构建里不登记权限(planbuilder.go)。
+func DenyRegionMerge(ctx context.Context, db *sql.DB, schema, table string) error {
+	if db == nil || !validIdentifier(schema) || !validIdentifier(table) {
+		return ErrWriterDenied
+	}
+	tidb, err := serverIsTiDB(ctx, db)
+	if err != nil || !tidb {
+		return err
+	}
+	var denied int
+	// TiDB 给表级属性记的 ID 是 schema/<库名>/<表名>,名字是小写。
+	if err := db.QueryRowContext(ctx, "SELECT COUNT(*) FROM information_schema.attributes WHERE id=? AND attributes LIKE '%merge_option=deny%'",
+		strings.ToLower("schema/"+schema+"/"+table)).Scan(&denied); err != nil {
+		return fmt.Errorf("read the attributes of %s.%s: %w", schema, table, err)
+	}
+	if denied > 0 {
+		return nil
+	}
+	if _, err := db.ExecContext(ctx, "ALTER TABLE "+qualified(schema, table)+" ATTRIBUTES 'merge_option=deny'"); err != nil {
+		return fmt.Errorf("set merge_option=deny on %s.%s: %w", schema, table, err)
+	}
+	return nil
 }
 
 // VerifyCatalogSchema 只读核正式proto字段、完整主键及防复用唯一键，normal不得修补。
@@ -1123,12 +1173,12 @@ func VerifyCatalogSchema(ctx context.Context, db *sql.DB, schema string) error {
 	for _, table := range tables {
 		for i := 0; i < table.fields.Len(); i++ {
 			if !columns[table.name][string(table.fields.Get(i).Name())] {
-				return errors.New("authority表缺少正式proto列，拒绝自动迁移")
+				return errors.New("authority table missing canonical proto columns, refusing automatic migration")
 			}
 		}
 		primary := indexes[table.name]["PRIMARY"]
 		if primary == nil || strings.Join(primary.columns, ",") != table.primary {
-			return errors.New("authority表主键与正式proto不一致")
+			return errors.New("authority table primary key does not match canonical proto")
 		}
 	}
 	for _, check := range checks {
@@ -1140,8 +1190,46 @@ func VerifyCatalogSchema(ctx context.Context, db *sql.DB, schema string) error {
 			}
 		}
 		if !found {
-			return errors.New("authority表缺少完整防复用索引")
+			return errors.New("authority table missing complete anti-reuse indexes")
 		}
+	}
+	tidb, err := serverIsTiDB(ctx, conn)
+	if err != nil {
+		return err
+	}
+	if tidb {
+		return verifyWriterSlotPartitions(ctx, conn, schema)
+	}
+	return nil
+}
+
+var errWriterSlotNotPartitioned = fmt.Errorf("writer_slot on TiDB must be hash-partitioned by slot into %d partitions; this table was created by an older DDL and CREATE TABLE IF NOT EXISTS cannot change it: drop and recreate the database (docs/design/db-write-fencing-mysql.md, 2026-12-07)", WriterSlotPartitions)
+
+// verifyWriterSlotPartitions 核 TiDB 上的 writer_slot 按 slot 哈希分成了 WriterSlotPartitions 个分区。
+// 不是就拒绝:那是旧 DDL 建的表,全库写事务的锁都落在一个 Region 上。项目没上线,这种库删了重建。
+func verifyWriterSlotPartitions(ctx context.Context, conn *sql.Conn, schema string) error {
+	rows, err := conn.QueryContext(ctx, "SELECT partition_method,partition_expression FROM information_schema.partitions WHERE table_schema=? AND table_name='writer_slot'", schema)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	partitions := 0
+	for rows.Next() {
+		var method, expression sql.NullString
+		if err := rows.Scan(&method, &expression); err != nil {
+			return err
+		}
+		// 没分区的表也有一行,方法是 NULL;TiDB 读回的表达式带反引号。
+		if !strings.EqualFold(method.String, "HASH") || strings.ReplaceAll(expression.String, "`", "") != "slot" {
+			return errWriterSlotNotPartitioned
+		}
+		partitions++
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	if partitions != WriterSlotPartitions {
+		return errWriterSlotNotPartitioned
 	}
 	return nil
 }
@@ -1241,6 +1329,11 @@ const catalogWriterRegistryBootstrapDDL = `CREATE TABLE IF NOT EXISTS writer_reg
  CONSTRAINT chk_writer_boot_seq CHECK(boot_seq>0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='writer_registry';`
 
+// catalogWriterSlotBootstrapDDL:每个写者 WriterSlotCount 行,每笔写事务锁其中一行(writer.go 的 lockSlot)。
+// 末尾的 /*T! */ 子句只在 TiDB 上执行:按 slot 哈希分 WriterSlotPartitions 个分区,一个写者的 64 行散在全部分区里,
+// 全库写事务的锁与提交分摊到这么多个 Region;防合并由 DenyWriterSlotRegionMerge 设。MySQL 把它当注释。
+// 主键与全部查询不变:按 (writer_key, slot) 的点查只落一个分区,按 writer_key 的查询扫全部分区。
+// 迁移池只放行审过的可执行注释,改这个子句要同步改 statement.go 的 schemaTiDBAnnotation。
 const catalogWriterSlotBootstrapDDL = `CREATE TABLE IF NOT EXISTS writer_slot (
  writer_key BINARY(16) NOT NULL COMMENT 'pb:1',
  slot TINYINT UNSIGNED NOT NULL COMMENT 'pb:2',
@@ -1253,7 +1346,7 @@ const catalogWriterSlotBootstrapDDL = `CREATE TABLE IF NOT EXISTS writer_slot (
  CONSTRAINT chk_writer_slot_state CHECK(state IN (1,2)),
  CONSTRAINT chk_writer_slot_epoch CHECK(writer_epoch>0),
  CONSTRAINT chk_writer_slot_touch CHECK(lock_touch IN (0,1))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='writer_slot';`
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='writer_slot' /*T! PARTITION BY HASH(slot) PARTITIONS 16 */;`
 
 const catalogWriterLifecycleReceiptBootstrapDDL = `CREATE TABLE IF NOT EXISTS writer_lifecycle_receipt (
  request_id BINARY(16) NOT NULL COMMENT 'pb:1',

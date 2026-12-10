@@ -17,12 +17,12 @@ import (
 	"shared/rolefence"
 )
 
-var ErrOriginalRole = errors.New("inbox: 原角色身份缺失、已换主或冻结")
+var ErrOriginalRole = errors.New("inbox: the original role identity is missing, has changed owner, or is frozen")
 
 // ErrRoleRemoved:角色已删除,本库护栏副本是墓碑(docs/design/account-deletion.md §6.1)。墓碑不可逆,是终局;
 // 冻结、换主只是「这一次核不过」,两者要分开(同 mail 的 ErrRecipientDeleted、trade 的 RoleAuthority.Ownership)。
 // 它包着 ErrOriginalRole:只认后者的调用方(消费、运维、Battle 结算)照旧按「角色核不过」处理,行为不变;入箱单独认它(Store.resultForRemovedRole)。
-var ErrRoleRemoved = fmt.Errorf("%w: 角色已删除", ErrOriginalRole)
+var ErrRoleRemoved = fmt.Errorf("%w: the role has been deleted", ErrOriginalRole)
 
 // RoleAuthority 隔离角色护栏依赖(docs/design/horizontal-scale-logical-db.md §3)。原件由首次新入箱捕获，历史条目只核验、不补写。
 type RoleAuthority interface {
@@ -42,7 +42,7 @@ type FenceRoleAuthority struct {
 
 func NewFenceRoleAuthority(db *sql.DB, states rolefence.StateReader, admissions rolefence.AdmissionVerifier) (*FenceRoleAuthority, error) {
 	if db == nil || states == nil || admissions == nil {
-		return nil, errors.New("inbox: 角色护栏缺连接、权威状态读取或入场登记校验")
+		return nil, errors.New("inbox: the role fence is missing the database connection, the authority state reader or the admission verifier")
 	}
 	return &FenceRoleAuthority{guard: rolefence.NewGuard(db, states), admissions: admissions}, nil
 }
@@ -70,7 +70,7 @@ func CheckAuthorityIndexes(ctx context.Context, db *sql.DB) error {
 			return nil
 		}
 	}
-	return errors.New("inbox: 缺(shard,player_id,state)挂起索引，先执行迁移计划再接流")
+	return errors.New("inbox: the (shard,player_id,state) pending index is missing; run the migration plan before accepting traffic")
 }
 
 func (s *FenceRoleAuthority) RunTx(ctx context.Context, action func() error) error {
@@ -165,19 +165,61 @@ func requirePendingOriginalsTx(ctx context.Context, tx *sql.Tx, original *dspb.A
 	return ErrOriginalRole
 }
 
-// roleBlockerItem 是低基数枚举,进协调者的指标 label。
-const roleBlockerItem = "player_inbox_item"
+// removalVoidedItemSQL 圈出删角准备放行(RolePending)、删角收尾作废(voidOpenItemsOfRemovedRole)的条目:赠礼域与 Battle 结算域里
+// 还在 PENDING 的。两处只认这一份:一处放行、另一处不收尾,条目就会在墓碑之后永远挂着。
+// 这两个域里 NULL、未知状态的行不在里面,照旧挡住删角(未知状态一律阻塞,收尾也不知道怎么终结它)。
+var removalVoidedItemSQL = fmt.Sprintf("(`state`=%d AND `domain` IN (%d,%d))",
+	int32(inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_PENDING),
+	int32(inboxpb.PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_BATTLE_SETTLEMENT),
+	int32(inboxpb.PlayerInboxDomain_PLAYER_INBOX_DOMAIN_SCENE_COSMETIC_GIFT))
+
+// roleBlockerItem、roleBlockerGiftRefund 是低基数枚举,进协调者的指标 label。
+const (
+	roleBlockerItem       = "player_inbox_item"
+	roleBlockerGiftRefund = "player_inbox_gift_refund"
+)
 
 // RolePending 是收件箱的挂起全集,在 PrepareRoleFreeze 的事务里跑,此时已持有副本行锁。
-// 未知/未终局条目属于原主,不能在维护或交易中换主。
+// 未知/未终局条目属于原主,不能在维护或交易中换主。欠这名玩家的赠礼退款还在退款发件表里时也不换主:补投可能已入箱、
+// 只是行还没删,换主之后再补投,收件箱查到的收据属于原主人,新归属核不过,这一行就永远删不掉。
+// (送出去、还在对方收件箱里的赠礼不在这里挡:赠礼在途时过户不拦,之后的退款跟着角色走,见 fair-monetization-v2-asset-seams.md §2.4。)
+//
+// 删角(删角令牌,含申请注销时的试探)不看赠礼域与 Battle 结算域里还在 PENDING 的条目(removalVoidedItemSQL;NULL、未知状态照旧挡住),
+// 也不看欠他的退款。冷静期里他进不了游戏,这两个域的条目永远等不到消费:
+//   - 赠礼(docs/design/fair-monetization-v2-asset-seams.md §2.5 第 2 条):好友照样能送礼,挡住就等于好友能无限拖住注销;
+//   - Battle 结算(docs/design/account-deletion.md §6.2):Match 已提交的这一局他本人的结算,只改他自己的存档。打完一局就申请注销,
+//     结算就永远挂着。match 侧这一局的票与整队同样放行(match RoleFencePending)。
+//
+// 删角收尾在墓碑之后把这些条目作废(RolePurge):赠礼到账同一事务写退款发件行退回送礼方,Battle 结算随角色作废、不退给任何人;
+// 欠他的退款随账号作废,退款循环见墓碑即删行。GM 处置域照旧挡住。
+// 删角不改归属,挂着的条目在删角被撤销时原样还给他。
 func RolePending(ctx context.Context, tx *sql.Tx, state *rfpb.RoleFenceState) (string, error) {
+	shard, player := RowShard(state.PlayerId), state.PlayerId
+	removal := rolefence.IsRemovalToken(state.FreezeToken)
+	query := "SELECT player_id FROM " + itemTable + " WHERE shard=? AND player_id=? AND (state IS NULL OR state NOT IN " + terminalStatesSQL + ")"
+	args := []any{shard, player}
+	if removal {
+		// state、domain 有一个是 NULL,removalVoidedItemSQL 就没有确定的真假,这样的行照旧挡住。
+		query += " AND (state IS NULL OR domain IS NULL OR NOT " + removalVoidedItemSQL + ")"
+	}
 	var pending uint64
-	err := tx.QueryRowContext(ctx, "SELECT player_id FROM "+itemTable+" WHERE shard=? AND player_id=? AND (state IS NULL OR state NOT IN "+terminalStatesSQL+") LIMIT 1 FOR UPDATE", RowShard(state.PlayerId), state.PlayerId).Scan(&pending)
+	err := tx.QueryRowContext(ctx, query+" LIMIT 1 FOR UPDATE", args...).Scan(&pending)
+	if err == nil {
+		return roleBlockerItem, nil
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return "", err
+	}
+	if removal {
+		return "", nil
+	}
+	err = tx.QueryRowContext(ctx, "SELECT sender_player_id FROM "+giftRefundTable+" WHERE shard=? AND sender_player_id=? LIMIT 1 FOR UPDATE",
+		shard, player).Scan(&pending)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", nil
 	}
 	if err != nil {
 		return "", err
 	}
-	return roleBlockerItem, nil
+	return roleBlockerGiftRefund, nil
 }

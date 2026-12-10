@@ -182,7 +182,10 @@ c�c:	改名卡BQ使用后可修改一次角色名（冷却 7 天，旧名保�
 ��c:金帖生死状B�仅自用绑定江湖战书：在天墉生死擂下帖成局后触发金色横幅全服播报、公开围观与战报金框留痕（0 战力加成，拒战或作废不扣消耗）。J)UI/Ugui/JianghuDuelV1/item_gold_duel_writ
 ��c:清风洗尘符B�仅自用绑定江湖符箓：立即消除天墉生死状战败社交印记，并附赠 30 分钟「清风拂尘」洒脱徽记（纯社交外观，0 战力加成）。J+UI/Ugui/JianghuDuelV1/item_clear_dust_charm
 ��c:排面装饰券B�仅自用绑定外观券：可在衣柜「排面装饰」页永久解锁一款阵纹、入场横幅、聊天气泡或分享卡底纹（纯视觉零数值）。J5UI/Ugui/ShowcaseCosmeticsV1/icon_friend_cosmetic_gift
-��c:天墉灵灯B�仅自用绑定主城同乐气氛道具：在归元城/天墉城和平分线施放，全图赏灯并邀≥10级道友沾喜气领150绑定银两（周封顶3000绑银）。J-UI/Ugui/ShowcaseCosmeticsV1/icon_city_lantern
-��c:庆功烟花B�仅自用绑定主城同乐气氛道具：在归元城/天墉城和平分线燃放烟花，全图欢庆并邀≥10级道友领300绑定银两（周封顶3000绑银）。J.UI/Ugui/ShowcaseCosmeticsV1/icon_city_firework
-��c:仙茶同乐席B�仅自用绑定主城同乐气氛道具：在归元城/天墉城和平分线摆开仙茶席，全图共饮并邀≥10级道友领400绑定银两（周封顶3000绑银）。J/UI/Ugui/ShowcaseCosmeticsV1/icon_city_tea_table
-���N:天工淬灵符B�仅自用绑定高阶强化配套符箓：用于 V1 基础装备 +11 至 +15 强化（与市场百炼石 3:7 配套），免费二阶段蓄水池每周可同步自选领取，也可于灵石百宝阁直接补齐提速，不突破免费同战力上限。J9UI/Ugui/CraftQualitySkill/Icons/item_star_guarantee_charm
+��c:归元灵灯B�仅自用绑定主城庆典道具：在归元城/青岚镇和平分线放飞祈福灵灯（持续90秒，伴轻铃音效），施放必得+20永久福气值，路人可免费抱拳领纯视觉小红灯笼（0概率、0经济掉落）。J-UI/Ugui/ShowcaseCosmeticsV1/icon_city_lantern
+��c:庆功烟花B�仅自用绑定主城庆典道具：在归元城/青岚镇和平分线燃放庆功烟花（持续120秒，伴烟花绽放音效），施放必得+50永久福气值，路人可免费抱拳领纯视觉小福字（0概率、0经济掉落）。J.UI/Ugui/ShowcaseCosmeticsV1/icon_city_firework
+��c:仙茶同乐席B�仅自用绑定主城庆典道具：在归元城/青岚镇和平分线摆开仙茶席（持续150秒，伴清雅丝竹音效），施放必得+60永久福气值，路人可免费抱拳领纯视觉小红灯笼（0概率、0经济掉落）。J/UI/Ugui/ShowcaseCosmeticsV1/icon_city_tea_table
+���N:天工淬灵符B�仅自用绑定高阶强化配套符箓：用于 V1 基础装备 +11 至 +15 精进（与百炼石 95:5 配套），免费二阶段蓄水池每周可同步自选领取，也可于灵石百宝阁直接补齐提速，时间保值不突破免费同战力上限。J9UI/Ugui/CraftQualitySkill/Icons/item_star_guarantee_charm
+��c:迎春小爆竹B�仅自用绑定主城春节庆典道具：在归元城/青岚镇和平分线燃放迎春小爆竹与红金火花（持续45秒，伴爆竹脆响音效），施放必得+10永久福气值（累计10福气解锁迎春气泡），路人可免费抱拳领纯视觉小福字（0概率、0经济掉落）。J1UI/Ugui/ShowcaseCosmeticsV1/icon_city_firecracker
+��c:祥狮献瑞B�仅自用绑定主城春节庆典道具：召唤Q版醒狮绕归元城主干道敲锣打鼓巡游150秒并抛洒红金彩纸，施放必得+60永久福气值，路人可点击摸狮头领纯视觉小醒狮头饰并致谢（0概率、0经济掉落）。J0UI/Ugui/ShowcaseCosmeticsV1/icon_city_lion_dance
+��c:满城烟火 · 天官赐福B�仅自用绑定主城春节庆典道具：在归元城/青岚镇和平分线绽放240秒全城多层礼花并奏响喜庆大鼓与走马灯祝福，施放必得+300永久福气值，路人可免费抱拳领纯视觉金红福星光环（0概率、0经济掉落）。J4UI/Ugui/ShowcaseCosmeticsV1/icon_city_grand_firework

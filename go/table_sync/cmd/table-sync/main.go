@@ -229,7 +229,14 @@ func main() {
 		_, _ = w.Write([]byte("ok\n"))
 	})
 	mux.Handle("/metrics", promhttp.Handler())
-	httpSrv := &http.Server{Addr: cfg.ListenAddr, Handler: mux}
+	httpSrv := &http.Server{
+		Addr:              cfg.ListenAddr,
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
 	go func() {
 		log.Printf("[table-sync] HTTP listening on %s track=%s pod=%s", cfg.ListenAddr, cfg.Track, cfg.statusIdentity())
 		if err := httpSrv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
@@ -273,15 +280,33 @@ func (s *syncer) runWatchAndResyncLoop(ctx context.Context) {
 	resyncTicker := time.NewTicker(resyncInterval)
 	defer resyncTicker.Stop()
 
-	watchCtx, watchCancel := context.WithCancel(ctx)
-	watchCh := s.etcd.Watch(watchCtx, prefix, clientv3.WithPrefix())
-	defer watchCancel()
-
 	for {
+		if ctx.Err() != nil {
+			return
+		}
+		if !s.watchOnce(ctx, prefix, resyncTicker.C) {
+			return
+		}
 		select {
 		case <-ctx.Done():
 			return
-		case <-resyncTicker.C:
+		case <-time.After(2 * time.Second):
+		}
+		if err := s.syncFull(ctx); err != nil {
+			log.Printf("[table-sync] post-reconnect resync failed: %v", err)
+		}
+	}
+}
+
+func (s *syncer) watchOnce(ctx context.Context, prefix string, resyncTick <-chan time.Time) bool {
+	watchCtx, watchCancel := context.WithCancel(ctx)
+	defer watchCancel()
+	watchCh := s.etcd.Watch(watchCtx, prefix, clientv3.WithPrefix())
+	for {
+		select {
+		case <-ctx.Done():
+			return false
+		case <-resyncTick:
 			if err := s.syncFull(ctx); err != nil {
 				log.Printf("[table-sync] periodic resync failed: %v", err)
 			}
@@ -290,18 +315,7 @@ func (s *syncer) runWatchAndResyncLoop(ctx context.Context) {
 				if resp.Err() != nil {
 					log.Printf("[table-sync] etcd watch error (re-establishing): %v", resp.Err())
 				}
-				watchCancel()
-				select {
-				case <-ctx.Done():
-					return
-				case <-time.After(2 * time.Second):
-				}
-				watchCtx, watchCancel = context.WithCancel(ctx)
-				watchCh = s.etcd.Watch(watchCtx, prefix, clientv3.WithPrefix())
-				if err := s.syncFull(ctx); err != nil {
-					log.Printf("[table-sync] post-reconnect resync failed: %v", err)
-				}
-				continue
+				return true
 			}
 			if len(resp.Events) > 0 {
 				if err := s.syncFull(ctx); err != nil {

@@ -63,15 +63,15 @@ const applySQL = "INSERT INTO role_fence(player_id,account,owner_revision,freeze
 
 var (
 	// ErrMissing 表示本库没有这名角色的副本行。
-	ErrMissing = errors.New("角色护栏副本不存在")
+	ErrMissing = errors.New("role fence replica missing")
 	// ErrRoleNotFound 表示目录里没有这名角色。Heal 不写副本,交给调用方判断。
-	ErrRoleNotFound = errors.New("目录里没有这名角色")
+	ErrRoleNotFound = errors.New("role not found in directory")
 	// ErrUnavailable 表示权威状态这一次读不到,可以重试。
-	ErrUnavailable = errors.New("角色护栏权威状态暂不可读")
+	ErrUnavailable = errors.New("role fence authoritative state temporarily unreadable")
 	// ErrInvalidState 表示护栏状态的字段不合法,不写副本。
-	ErrInvalidState = errors.New("角色护栏状态非法")
+	ErrInvalidState = errors.New("role fence state invalid")
 	// ErrRejected 是 Expect 没填 Reject 时的拒绝错误。
-	ErrRejected = errors.New("角色护栏拒绝")
+	ErrRejected = errors.New("role fence rejected")
 )
 
 // removalTokenBit 是删角令牌的最高位。发号器只发 63 位,listing id 不会撞上。
@@ -133,7 +133,7 @@ func scanFence(row *sql.Row, player uint64) (Fence, error) {
 	}
 	fence.Account = string(account)
 	if !ValidState(&rfpb.RoleFenceState{PlayerId: player, Account: fence.Account, OwnerRevision: fence.OwnerRevision, FreezeToken: fence.FreezeToken, FreezeFinal: fence.FreezeFinal, Version: fence.Version, HomeZone: fence.HomeZone}) {
-		return fence, fmt.Errorf("角色护栏副本损坏: player=%d", player)
+		return fence, fmt.Errorf("role fence replica corrupt: player=%d", player)
 	}
 	return fence, nil
 }
@@ -167,7 +167,7 @@ type StaleError struct {
 }
 
 func (e *StaleError) Error() string {
-	return fmt.Sprintf("角色护栏副本要自愈: %d 名角色", len(e.Players))
+	return fmt.Sprintf("role fence replicas need healing: %d roles", len(e.Players))
 }
 
 func (e *StaleError) rejection() error {
@@ -185,6 +185,10 @@ type Expect struct {
 	OwnerRevision uint64
 	// AllowToken 是这笔业务自己持有的冻结令牌(trade 的人民币寄售),令牌等于它时不算冻结。
 	AllowToken uint64
+	// AllowRemoved:删角墓碑(账号已清空,不可逆)算放行。只给「他已退出、只需与他串行」的收尾用,如 match 关闭已完赛的整队:
+	// 删角成员的票由他自己的删角收尾释放,关单不能永远等他(docs/design/account-deletion.md §6.2)。业务写入不能设它。
+	// 放行后锁到的副本 Account 为空,调用方据此认出他已删除。
+	AllowRemoved bool
 	// Reject 是服务原来的拒绝错误:确定拒绝、自愈后还不过都回它。
 	Reject error
 }
@@ -216,6 +220,10 @@ func Check(fence Fence, lockErr error, expect Expect) error {
 	}
 	if lockErr != nil {
 		return lockErr
+	}
+	// 墓碑不可逆,副本见到它就是终局:不必自愈,也不必比修订号。
+	if expect.AllowRemoved && fence.Account == "" {
+		return nil
 	}
 	if expect.OwnerRevision != 0 {
 		if fence.OwnerRevision > expect.OwnerRevision {
@@ -308,7 +316,7 @@ func LockAll(ctx context.Context, tx *sql.Tx, expects ...Expect) (map[uint64]Fen
 // EnsureSchema 建副本表并核形状,可重复执行。给各服务的迁移入口用,db 要有建表权限。
 func EnsureSchema(ctx context.Context, db *sql.DB) error {
 	if db == nil {
-		return errors.New("角色护栏连接未配置")
+		return errors.New("role fence db not configured")
 	}
 	if _, err := db.ExecContext(ctx, DDL); err != nil {
 		return err
@@ -319,7 +327,7 @@ func EnsureSchema(ctx context.Context, db *sql.DB) error {
 // VerifySchema 只读核本库 role_fence 的形状,不建表、不补列。给启动自检用,写者账号也能跑。
 func VerifySchema(ctx context.Context, db *sql.DB) error {
 	if db == nil {
-		return errors.New("角色护栏连接未配置")
+		return errors.New("role fence db not configured")
 	}
 	columns, err := db.QueryContext(ctx, "SELECT player_id,account,owner_revision,freeze_token,freeze_final,version,home_zone,updated_ms FROM role_fence LIMIT 0")
 	if err != nil {
@@ -334,7 +342,7 @@ func VerifySchema(ctx context.Context, db *sql.DB) error {
 		return err
 	}
 	if dataType != "varbinary" || !width.Valid || width.Int64 != 191 {
-		return errors.New("角色护栏账号列必须逐字节比较")
+		return errors.New("role fence account column must be varbinary(191) for byte-wise comparison")
 	}
 	keys, err := db.QueryContext(ctx, "SELECT COLUMN_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='role_fence' AND INDEX_NAME='PRIMARY' ORDER BY SEQ_IN_INDEX")
 	if err != nil {
@@ -353,7 +361,7 @@ func VerifySchema(ctx context.Context, db *sql.DB) error {
 		return err
 	}
 	if len(primaryKey) != 1 || primaryKey[0] != "player_id" {
-		return errors.New("角色护栏主键必须是 player_id")
+		return errors.New("role fence primary key must be player_id")
 	}
 	return nil
 }

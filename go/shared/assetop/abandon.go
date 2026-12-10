@@ -38,7 +38,10 @@ import (
 //
 // 以上三条保证 scene 不可能再收到这条 seq。再加上:
 //
-//   - 写权行已释放(条件 3):持有者已最终存盘,没有任何 scene 实体持有他,也就没有内存里尚未落盘的账本;
+//   - 写权行已释放(条件 3):要么持有者自己最终存盘并释放了 —— 释放的快照里有它此前应用过的全部账本,此后到下一笔存盘
+//     提交之前 scene 资产通道不再应用新操作(asset_op_system.cpp 第 5 步,player-save-direct-commit.md §9 第 9 条第三款);
+//     要么是别人代为释放(判死释放、无资格撤销、会话结束凭证的空行释放围住旧持有者),原持有者此后的存盘全被拒,内存里的应用永远落不了库。
+//     两种都不会有之后才落库的账本;
 //   - 已落盘账本确定未见(条件 5)。「确定」= 有写权行,且这条流的账本是同纪元或更旧纪元(按空账本看),
 //     seq 在窗内未见或超出窗口上沿。纪元比请求新(stale)、滑出窗口、跳号过远、账本损坏、根本没有写权行,
 //     都给不出「确定未见」,一律不放弃。
@@ -47,8 +50,9 @@ import (
 // 还租约并计数,绝不猜(AGENTS §11.3,玩家资产路径 fail-closed)。
 //
 // seq 窗口的后果:放弃一条 scene 从未见过的 seq 与人工终结相同,会拉开 next_seq 与 scene max_seq 的
-// 距离(04 §4.29:累计超过 511 时新 seq 判 kJumpTooFar,按 §4.31 抬纪元)。每个 (玩家, 流) 的未决上限
-// 是 16(I5),一次放弃最多拉开 16,远低于 511。
+// 距离(04 §4.29:累计超过 WindowBits − MaxSpan − 1 = 127 时新 seq 判 kJumpTooFar,按 §4.31 抬纪元)。
+// 每个 (玩家, 流) 的未决上限是 16(I5),一次放弃最多拉开 16;放弃要求行挂满 180 天,攒够 127 至少要连续
+// 8 轮、玩家期间从未上线让 scene 记过新号,远超实际离线时长。
 //
 // # LastSendMs 契约(条件 4 的依据)
 //
@@ -92,17 +96,17 @@ func (c LoopConfig) validateAbandon() error {
 		return nil
 	}
 	if c.AbandonAfter < minAbandonAfter {
-		return fmt.Errorf("assetop: AbandonAfter(%v)必须为 0(关闭)或不小于 %v:放弃不可逆", c.AbandonAfter, minAbandonAfter)
+		return fmt.Errorf("assetop: AbandonAfter (%v) must be 0 (disabled) or at least %v: abandoning is irreversible", c.AbandonAfter, minAbandonAfter)
 	}
 	if c.AbandonSafetyGap < minAbandonSafetyGap || c.AbandonSafetyGap < c.Lease {
-		return fmt.Errorf("assetop: AbandonSafetyGap(%v)必须不小于 %v 且不小于 Lease(%v)",
+		return fmt.Errorf("assetop: AbandonSafetyGap (%v) must be at least %v and at least Lease (%v)",
 			c.AbandonSafetyGap, minAbandonSafetyGap, c.Lease)
 	}
 	if c.AbandonBatch < 1 || c.AbandonBatch > maxAbandonBatch {
-		return fmt.Errorf("assetop: AbandonBatch 必须在 [1, %d](当前 %d)", maxAbandonBatch, c.AbandonBatch)
+		return fmt.Errorf("assetop: AbandonBatch must be in [1, %d] (got %d)", maxAbandonBatch, c.AbandonBatch)
 	}
 	if c.AbandonInterval <= 0 {
-		return fmt.Errorf("assetop: 开启自动放弃时 AbandonInterval 必须为正(当前 %v)", c.AbandonInterval)
+		return fmt.Errorf("assetop: AbandonInterval must be positive when auto-abandon is enabled (got %v)", c.AbandonInterval)
 	}
 	return nil
 }
@@ -213,7 +217,7 @@ func (l *Loop) AbandonOnce(ctx context.Context, nowMs uint64) (int, error) {
 	if err != nil {
 		l.metrics.incStoreError("abandon_list")
 		logx.Errorf("[AssetOp] Failed to list abandon candidates: %v", err)
-		return 0, fmt.Errorf("assetop: 列出放弃候选失败: %w", err)
+		return 0, fmt.Errorf("assetop: list abandon candidates failed: %w", err)
 	}
 	l.abandonCursor = nextAbandonCursor(ids, l.cfg.AbandonBatch)
 
@@ -345,7 +349,9 @@ func (l *Loop) judgeAbandon(ctx context.Context, op Op, cutoffMs, nowMs uint64) 
 // judgeWithPlayerStore 是条件 3、4、5(docs/design/player-save-direct-commit.md §6):
 // 写权行 released=1 代替「没有位置」,和账本出自同一条语句,判「不在线」和判「账本未见」看的是同一个时刻;
 // 只有一个来源,不需要副本核验,也不会出现证据落后于父键。
-// released=0 且持有者活着却没有实体时要等到进程退出或下次登录(规格 §9.8):不丢不复制。持有节点死了由 scene_manager 判死后释放。
+// released=0 而没有实体时,释放由这几条路补上(规格 §9 第 8 条):载入放弃时 scene 发一笔不带数据行的释放(§5.4);会话结束凭证的
+// 空行释放代次更新时 go/db 围住旧持有者并释放(§4);持有节点死了由 scene_manager 判死后释放(§5.5)。交接源在册、交接目标在认领
+// 之前死掉时,判死释放等过宽限、确认交接已不可能回滚之后再释放(§9 第 8 条第六款)。释放之前这里一律不放弃:不丢不复制。
 func (l *Loop) judgeWithPlayerStore(op Op, snapshot StoreLedger, nowMs uint64) (abandonSkip, Result) {
 	if !snapshot.Found {
 		logx.Infof("[AssetOp] Abandon skipped: player has no owner row op_id=%d stream=%d seq=%d", op.OpID, op.Stream, op.Seq)

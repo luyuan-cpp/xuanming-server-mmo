@@ -150,6 +150,7 @@ enum MatchMode {
   MATCH_MODE_GUILD_WAR_SIEGE = 10; // 帮会全天帮战 V2·守旗阵踢馆/灵脉守卫(docs/design/guild-play-v2.md):无匹配池,守方 AI 快照托管,公开观战,胜10/负0。
   MATCH_MODE_SEASON_TOURNAMENT = 11; // 全服赛季战队锦标赛《群仙问道赛》:本人真实养成、公开 L2 观战、强制录回放、不进常规 Elo 榜。
   MATCH_MODE_JIANGHU_DUEL = 12; // 江湖恩怨·天墉生死状(docs/design/battle-jianghu-grudge-duel-bounty-v1.md):1V1-5V5 真实养成,公开观战,录回放,0 材料,0 Elo。
+  MATCH_MODE_SKILL_CLONE = 13; // 万法同源·技能克隆(docs/planning/battle-skill-clone-mode-v1.md):纯公平娱乐模式,免费镜像底板,开局投票克隆技能,不计正式 Elo。
 }
 
 // ----- Join queue -----

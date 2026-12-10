@@ -121,7 +121,7 @@ func TestTerminalResultRejectsLegacyAndNestedUnknownBeforeSQL(t *testing.T) {
 		e.Settlements[0].ItemsGained = append(e.Settlements[0].ItemsGained, &battlepb.BattleItemEntry{ItemTableId: uint32(i + 1), Count: 1})
 	}
 	// 全部字段均已知，证明单人16KiB限制本身，而非借未知字段拒绝。
-	require.ErrorContains(t, validateTerminalResult(f, e, resultBytes(t, e)), "Inbox载荷上限")
+	require.ErrorContains(t, validateTerminalResult(f, e, resultBytes(t, e)), "Inbox payload limit")
 }
 
 // padSettlementTo 把个人结算补到确定性序列化恰好 size 字节:{item_table_id:1,count:1} 的掉落每项 6 字节,
@@ -160,7 +160,7 @@ func TestTerminalPersonalSettlementLimitIsInboxProtoLimit(t *testing.T) {
 			require.NoError(t, err, "恰好 %d 字节可以整份入 Inbox", size)
 			continue
 		}
-		require.ErrorContains(t, err, "Inbox载荷上限")
+		require.ErrorContains(t, err, "Inbox payload limit")
 	}
 }
 
@@ -275,7 +275,7 @@ func TestTerminalTiDBCancelledFormationDistinguishesUnissuedAndPersistedCreate(t
 			if kind == "发房前" {
 				require.NoError(t, s.Finish(ctx, work, false))
 			} else {
-				require.ErrorContains(t, s.Finish(ctx, work, false), "唯一SQL终局", "新流程不能再生成缺终局的state5")
+				require.ErrorContains(t, s.Finish(ctx, work, false), "single SQL terminal outcome", "新流程不能再生成缺终局的state5")
 				// 仅此历史兼容夹具显式重放旧版已经写出的5；不经新入口制造该危险状态。
 				_, err = s.DB.ExecContext(ctx, "UPDATE match_formation SET state=5 WHERE battle_id=?", f.BattleId)
 				require.NoError(t, err)
@@ -431,6 +431,7 @@ type terminalInboxFixture struct {
 	enqueues   int
 	lookups    int
 	onLookup   func()
+	mutate     func(*inboxpb.BattleSettlementInboxResponse) // 签名前改答复,摆「角色已删除」等结局
 }
 
 func (c *terminalInboxFixture) response(method string, r *inboxpb.BattleSettlementInboxRequest) (*inboxpb.BattleSettlementInboxResponse, error) {
@@ -445,6 +446,9 @@ func (c *terminalInboxFixture) response(method string, r *inboxpb.BattleSettleme
 	// 与收件箱写库同一份摘要实现(字节布局由 shared/inboxcontract 的 golden 用例钉住)。
 	content := inboxcontract.ContentSHA256(uint32(inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_BATTLE_SETTLEMENT), r.IssuedAtMs, r.SettlementPayload)
 	out := &inboxpb.BattleSettlementInboxResponse{PlayerId: r.PlayerId, BattleId: r.BattleId, Seq: r.PlayerId + 100, State: c.state, ContentSha256: content, RequestDigest: digest}
+	if c.mutate != nil {
+		c.mutate(out)
+	}
 	err = serviceauth.Sign(method+"/reply", out, "inbox", terminalFixtureSecret, uint64(time.Now().UnixMilli()))
 	return out, err
 }
@@ -575,6 +579,9 @@ func TestTerminalTiDBOfflineRecipientDoesNotBlockLaterAndAppliedOnly(t *testing.
 	var count int
 	require.NoError(t, s.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM match_battle_settlement_source WHERE dispatch_state=2 AND inbox_state=2 AND inbox_seq>0").Scan(&count))
 	require.Equal(t, 2, count)
+	// 销账即清空个人原件,摘要留作收据(2026-12-09 容量审计「外围表清理」)。
+	require.NoError(t, s.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM match_battle_settlement_source WHERE dispatch_state=2 AND settlement_proto='' AND LENGTH(payload_digest)=32").Scan(&count))
+	require.Equal(t, 2, count, "已入账的个人原件应清空、摘要保留")
 }
 
 func TestCompletionValidationRejectsIncompleteOrInconsistentSources(t *testing.T) {
@@ -717,4 +724,42 @@ func TestCompletionTiDBConcurrentSameBattleArchivesOnce(t *testing.T) {
 	changed := proto.Clone(e).(*kafkapb.BattleResultEvent)
 	changed.Settlements[0].GoldGain++
 	require.Error(t, s.ArchiveCompletion(ctx, changed, resultBytes(t, changed), "match-results-g1", 0, 2))
+}
+
+// 已发布的 COMPLETE 原件过了保留期清空、next_retry_ms 归零,摘要留作收据;清空之后同一局原件重放仍认作同一终局(只核摘要);
+// 还在保留期内的不清,清过的行不再被扫到(2026-12-09 容量审计「外围表清理」)。
+func TestTerminalTiDBPublishedCompletionPayloadClearedAfterRetention(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	_, r := terminalResultFixture(t, s, false)
+	_, err := s.CommitBattleOutcome(ctx, r)
+	require.NoError(t, err)
+	client := &terminalInboxFixture{state: inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_APPLIED}
+	resolve := func(context.Context) (inboxpb.PlayerInboxClient, error) { return client, nil }
+	publish := func(context.Context, uint64, []byte) error { return nil }
+	require.NoError(t, s.PublishBattleOutcomesOnce(ctx, resolve, terminalFixtureSecret, publish))
+	const retention = 30 * 24 * time.Hour
+	clearPage := func() int64 {
+		t.Helper()
+		_, cleared, err := s.ClearPublishedCompletionPayloads(ctx, retention, CompletionPayloadCursor{}, 100)
+		require.NoError(t, err)
+		return cleared
+	}
+	require.Zero(t, clearPage(), "刚发布的原件还在保留期内")
+
+	_, err = s.DB.ExecContext(ctx, "UPDATE match_battle_completion SET next_retry_ms=1000 WHERE battle_id=?", r.BattleId)
+	require.NoError(t, err)
+	require.EqualValues(t, 1, clearPage())
+	var raw, digest []byte
+	var retry uint64
+	require.NoError(t, s.DB.QueryRowContext(ctx, "SELECT raw_payload,payload_digest,next_retry_ms FROM match_battle_completion WHERE battle_id=?", r.BattleId).Scan(&raw, &digest, &retry))
+	require.Empty(t, raw)
+	sum := sha256.Sum256(r.RawResultPayload)
+	require.Equal(t, sum[:], digest, "摘要留作收据")
+	require.Zero(t, retry, "清过的行落在扫描区间之外")
+
+	decision, err := s.CommitBattleOutcome(ctx, r)
+	require.NoError(t, err, "原件清空之后同一局原件重放仍认作同一终局")
+	require.Equal(t, pb.BattleOutcomeDecision_BATTLE_OUTCOME_DECISION_COMPLETE, decision)
+	require.Zero(t, clearPage(), "清过的行不再被扫到")
 }

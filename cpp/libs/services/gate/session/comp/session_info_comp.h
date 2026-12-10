@@ -165,14 +165,10 @@ struct SessionInfo
 	// 不撤销已成功的那次,本连接登录态是否仍有效由 login 判定。
 	bool loginSucceeded{false};
 
-	// Illegal-packet counter (todo.md #236). Increment whenever a packet is
-	// rejected by the gate's incoming validation chain (rate-limit exceeded,
-	// unknown messageId, malformed body, unauthenticated send, HMAC mismatch
-	// once #76 lands). Hits the threshold → forceClose. Resets to 0 on a
-	// fresh ClientTokenVerify so a transient burst doesn't poison the next
-	// reconnect; otherwise monotonically increasing for the connection's
-	// lifetime. Thresholds tuned per deployment via env / config (see
-	// IllegalPacketCounter::ThresholdFromEnv).
+	// 非法包计数(todo.md #236):收包校验链每拒一包加一(超长、限流、白名单外的消息号、生产环境的 GM 号、同一连接重复验签等;
+	// 逐包签名校验接上之后签名不符也算),到阈值 forceClose。阈值按部署经 env / 配置调(IllegalPacketCounter::ThresholdFromEnv)。
+	// 从不清零:会话在验签成功时才建,计数随新会话从 0 开始(重连是新连接、新会话);同一连接再发验签请求是协议违例,照样加一
+	// (GateClientSessionHandler::DispatchTokenVerify)。还没验签的连接没有会话,违规帧直接断开,不计数。
 	uint32_t illegalPacketCount{0};
 
 	// 应用层心跳的存活状态(docs/design/gate-client-heartbeat.md,纯逻辑在 core 的 network/client_liveness.h)。发过心跳的连接
@@ -186,18 +182,10 @@ struct SessionInfo
 	// 不保留、不进离线托管,docs/design/real-name-anti-addiction.md §5.4)。不置位的关闭(断网、gate 停机、顶号踢旧连接、高水位)按断线处理。
 	bool exitSceneImmediatelyOnClose{false};
 
-	// Per-session HMAC key for message signing (todo.md #76 slice A).
-	//
-	// Populated by client_session_handler.cpp::HandleClientTokenVerify
-	// AFTER the gate token signature is verified, by unmarshalling the
-	// inner GateTokenPayload and copying its `hmac_session_key` field
-	// here. Empty bytes mean "client/server pair hasn't rolled out the
-	// signed-message path yet" — the gate falls back to adler32-only
-	// validation in codec.cpp, which is the backward-compatible default.
-	//
-	// Wire-up of the unmarshal site is deferred until after the
-	// in-flight #102 codegen lands — see hmac-message-signing.md slice A
-	// for the exact lines that activate this field.
+	// 逐消息签名的会话密钥(todo.md #76 slice A,docs/design/hmac-message-signing.md)。票据验签与各项校验都通过、会话建好之后,
+	// 由 GateClientSessionHandler::DispatchTokenVerify(client_session_handler.cpp)从 GateTokenPayload.hmac_session_key 拷进来。
+	// 空 = 这对客户端 / 服务端还没启用签名消息,按 codec.cpp 只校验 adler32 的老路径走(向后兼容的默认值)。
+	// 逐包校验签名(slice B)还没接上:目前除了验签成功那行调试日志,没有地方读它。
 	std::string hmacSessionKey;
 
 	// gate 排空迁移与重定向(docs/design/gate-drain-session-migration.md §4.3)。只由 nodes/gate 的

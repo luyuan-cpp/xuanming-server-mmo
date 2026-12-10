@@ -1585,6 +1585,102 @@ TEST(PlayerStoreClientTest, ClaimKeepsWaitingWhenASettledCallbackSavesAgain)
     EXPECT_EQ(1u, f.sentClaims.size());
 }
 
+// ── 复用实体之前的认领(docs/design/player-save-direct-commit.md §9 第 13 条):认领在途时提交的快照压着 ──────
+
+// 压到认领结束,按认领播种的内容比脏、按认领的代次发出。压着的快照不挡认领自己的播种。
+TEST(PlayerStoreClientTest, SnapshotSubmittedWhileAClaimIsInFlightWaitsForTheClaim)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    ASSERT_TRUE(client.Seed(kPlayer, 1, kEpoch, 5, Rows("h0")));
+    f.claimEpoch = kEpoch + 1;
+    client.RequestClaim(kPlayer);
+    ASSERT_EQ(1u, f.sentClaims.size());
+
+    int calls = 0;
+    EXPECT_EQ(PlayerStoreClient::SubmitResult::kAccepted,
+              client.Submit(kPlayer, Rows("h1"), {}, [&calls](const PlayerStoreClient::SaveResult &) { ++calls; }));
+    EXPECT_TRUE(f.sent.empty()) << "认领在途:压着不发";
+    EXPECT_TRUE(client.HasUnsettled(kPlayer)) << "压着的快照照样算未落定";
+
+    f.ReplyClaimed(1, kEpoch + 1, 5, Rows("h0"));
+    ASSERT_EQ(1u, f.claimed.size());
+    EXPECT_EQ(playerstore::LOAD_AND_CLAIM_CLAIMED, f.claimed.front().second) << "压着的快照不挡播种";
+    ASSERT_EQ(1u, f.sent.size()) << "认领结束后放行";
+    EXPECT_EQ(kEpoch + 1, f.sent.front().request.owner_epoch()) << "按认领的代次写";
+    EXPECT_EQ("h1", PayloadOf(f.sent.front().request, kCharacter));
+    f.Reply(playerstore::SAVE_PLAYER_COMMITTED);
+    EXPECT_EQ(1, calls);
+}
+
+// 认领被拒:写权已不在本实例,压着的快照作废、不写,回调按「被取代」结清,落定照常通知(调用方据此回收状态)。
+TEST(PlayerStoreClientTest, HeldSnapshotIsDroppedWhenTheClaimIsRefused)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    ASSERT_TRUE(client.Seed(kPlayer, 1, kEpoch, 5, Rows("h0")));
+    client.RequestClaim(kPlayer);
+    std::optional<PlayerStoreClient::SaveResult> outcome;
+    client.Submit(kPlayer, Rows("h1"), {}, [&outcome](const PlayerStoreClient::SaveResult &result) { outcome = result; });
+
+    f.ReplyClaim(playerstore::LOAD_AND_CLAIM_STALE_OWNER);
+
+    EXPECT_TRUE(f.sent.empty());
+    ASSERT_TRUE(outcome.has_value());
+    EXPECT_TRUE(outcome->superseded);
+    EXPECT_FALSE(client.HasUnsettled(kPlayer));
+    ASSERT_FALSE(f.settled.empty());
+    EXPECT_EQ(kPlayer, f.settled.back());
+}
+
+// 认领没有结论:压着的快照照常发,代次仍是播种时的,由它的结局核对写权。
+TEST(PlayerStoreClientTest, HeldSnapshotIsSentWhenTheClaimEndsWithoutAConclusion)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    ASSERT_TRUE(client.Seed(kPlayer, 1, kEpoch, 5, Rows("h0")));
+    f.claimEpoch = kEpoch + 1;
+    client.RequestClaim(kPlayer);
+    client.Submit(kPlayer, Rows("h1"), {}, nullptr);
+
+    f.clock += std::chrono::seconds(31);
+    f.ReplyClaimUnknown();
+
+    ASSERT_EQ(1u, f.claimed.size());
+    EXPECT_FALSE(f.claimed.front().second.has_value());
+    ASSERT_EQ(1u, f.sent.size());
+    EXPECT_EQ(kEpoch, f.sent.front().request.owner_epoch());
+    EXPECT_EQ("h1", PayloadOf(f.sent.front().request, kCharacter));
+}
+
+// 认领回调里又发起了认领(复用时路由把代次推高了):压着的快照接着等那一次。
+TEST(PlayerStoreClientTest, HeldSnapshotWaitsForAClaimStartedFromTheClaimCallback)
+{
+    Fixture f;
+    std::optional<PlayerStoreClient> client;
+    int claimCallbacks = 0;
+    f.options.onClaimed = [&client, &claimCallbacks](Guid player, const playerstore::LoadAndClaimResponse *)
+    {
+        if (++claimCallbacks == 1)
+        {
+            client->RequestClaim(player);
+        }
+    };
+    client.emplace(f.options);
+    ASSERT_TRUE(client->Seed(kPlayer, 1, kEpoch, 5, Rows("h0")));
+    client->RequestClaim(kPlayer);
+    client->Submit(kPlayer, Rows("h1"), {}, nullptr);
+
+    f.ReplyClaimed(1, kEpoch, 5, Rows("h0"));
+    EXPECT_TRUE(f.sent.empty());
+    ASSERT_EQ(1u, f.sentClaims.size());
+
+    f.ReplyClaimed(1, kEpoch, 5, Rows("h0"));
+    EXPECT_EQ(2, claimCallbacks);
+    ASSERT_EQ(1u, f.sent.size());
+    EXPECT_EQ("h1", PayloadOf(f.sent.front().request, kCharacter));
+}
+
 // 回调里回收了状态(被废黜时销毁实体):等着落定的调用方照样要通知。
 TEST(PlayerStoreClientTest, RunWhenSettledFiresEvenIfTheCallbackForgotThePlayer)
 {
@@ -2297,4 +2393,196 @@ TEST(PlayerStoreClientTest, DefaultRequestLimitHoldsAFullAuditQueue)
     const PlayerStoreClient::Options defaults{};
     EXPECT_GT(defaults.maxRequestBytes, AuditOutbox::kMaxBytesPerPlayer);
     EXPECT_LT(defaults.maxRequestBytes, player_store_path::kMaxSaveRequestBytes) << "要给签名留余量";
+}
+
+// ── 载入放弃后的释放(规格 §5.4、§9 第 8 条第一款)─────────────────────────────────
+
+// 认领成功、这次载入却放弃了:发一笔只带 release 的请求,没有数据行,落点和代次用认领带回的。结果未知按同一个请求重试,
+// 在途期间算未落定(新的认领等它),落定后通知 onSettled(生产接线由它回收状态)。确认提交之后不再发第二笔。
+TEST(PlayerStoreClientTest, UnusedClaimIsReleasedWithoutDataRows)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    client.RequestClaim(kPlayer);
+    f.ReplyClaimed(9, kEpoch, 55, Rows("h0", "a0"));
+    ASSERT_EQ(1u, f.claimed.size());
+
+    ASSERT_TRUE(client.ReleaseUnusedClaim(kPlayer, 3));
+    ASSERT_EQ(1u, f.sent.size());
+    const playerstore::SavePlayerRequest original = f.sent.front().request;
+    EXPECT_TRUE(original.release());
+    EXPECT_EQ(0, original.rows_size()) << "库里的行就是认领时读到的,不重写";
+    EXPECT_EQ(9u, original.storage_id());
+    EXPECT_EQ(kEpoch, original.owner_epoch());
+    EXPECT_EQ(3u, original.schema_gen());
+    EXPECT_EQ(1001u, original.save_seq());
+    EXPECT_TRUE(client.HasUnsettled(kPlayer));
+    EXPECT_TRUE(client.MayBeMarkedReleased(kPlayer));
+
+    client.RequestClaim(kPlayer);
+    EXPECT_TRUE(f.sentClaims.empty()) << "释放在途时新的认领要等:它提交时会把 released 置 1";
+
+    f.ReplyUnknown();
+    f.FireTimers();
+    ASSERT_EQ(1u, f.sent.size());
+    EXPECT_EQ(original.SerializeAsString(), f.sent.front().request.SerializeAsString()) << "重试不换序号";
+    EXPECT_TRUE(f.settled.empty());
+
+    f.Reply(playerstore::SAVE_PLAYER_COMMITTED, kEpoch, 1001);
+    EXPECT_FALSE(client.HasUnsettled(kPlayer));
+    EXPECT_EQ((std::vector<Guid>{kPlayer}), f.settled);
+    EXPECT_TRUE(client.MayBeMarkedReleased(kPlayer));
+    EXPECT_FALSE(client.ReleaseUnusedClaim(kPlayer, 3)) << "上一笔确认提交的就是释放";
+    EXPECT_TRUE(f.sent.empty());
+    EXPECT_EQ(1u, f.sentClaims.size()) << "落定之后,等着的认领接着发";
+}
+
+// 不发的情况都返回 false,调用方照旧 Forget:没有状态(没认领成功过)、有未落定的存盘(落定后由 onSettled 回收)、
+// 上一笔确认提交的就是释放、持久任务已停收。
+TEST(PlayerStoreClientTest, UnusedClaimIsNotReleasedWhenThereIsNothingToRelease)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    EXPECT_FALSE(client.ReleaseUnusedClaim(kPlayer, 3)) << "没有状态";
+    EXPECT_TRUE(f.sent.empty());
+
+    ASSERT_TRUE(client.Seed(kPlayer, 1, kEpoch, 0, Rows("h0")));
+    client.Submit(kPlayer, Rows("h1"), {}, nullptr);
+    EXPECT_FALSE(client.ReleaseUnusedClaim(kPlayer, 3)) << "有未落定的存盘";
+    ASSERT_EQ(1u, f.sent.size());
+    EXPECT_FALSE(f.sent.front().request.release()) << "在途的仍是那笔存盘";
+    f.Reply(playerstore::SAVE_PLAYER_COMMITTED);
+
+    client.Submit(kPlayer, Rows("h1"), Released(), nullptr);
+    f.Reply(playerstore::SAVE_PLAYER_COMMITTED);
+    EXPECT_FALSE(client.ReleaseUnusedClaim(kPlayer, 3)) << "上一笔确认提交的就是释放";
+    EXPECT_TRUE(f.sent.empty());
+
+    const Guid other = kPlayer + 1;
+    ASSERT_TRUE(client.Seed(other, 1, kEpoch, 0, Rows("h0")));
+    f.tasks.StopAll();
+    EXPECT_FALSE(client.ReleaseUnusedClaim(other, 3)) << "持久任务已停收";
+    EXPECT_TRUE(f.sent.empty());
+}
+
+// 没有实体时进程发号器可能没见过认领带回的序号(别的节点墙钟快,或者那名玩家挂着超界的个人下限):序号不低于库里
+// 已确认的序号 + 1。不然 go/db 判 OLDER_SEQ,恰好相等还会判 EQUAL、当成释放了而实际没写。有状态的存盘同一把尺子。
+TEST(PlayerStoreClientTest, SaveSeqStaysAboveTheCommittedSeqWhenTheGeneratorLags)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    client.RequestClaim(kPlayer);
+    f.ReplyClaimed(1, kEpoch, 5000, Rows("h0"));
+    ASSERT_TRUE(client.ReleaseUnusedClaim(kPlayer, 3));
+    ASSERT_EQ(1u, f.sent.size());
+    EXPECT_EQ(5001u, f.sent.front().request.save_seq()) << "发号器给的是 1001";
+    f.Reply(playerstore::SAVE_PLAYER_COMMITTED, kEpoch, 5001);
+
+    const Guid other = kPlayer + 1;
+    ASSERT_TRUE(client.Seed(other, 1, kEpoch, 7000, Rows("h0")));
+    client.Submit(other, Rows("h1"), {}, nullptr);
+    ASSERT_EQ(1u, f.sent.size());
+    EXPECT_EQ(7001u, f.sent.front().request.save_seq());
+    f.Reply(playerstore::SAVE_PLAYER_COMMITTED, kEpoch, 7001);
+    client.Submit(other, Rows("h2"), {}, nullptr);
+    ASSERT_EQ(1u, f.sent.size());
+    EXPECT_EQ(7002u, f.sent.front().request.save_seq()) << "下一笔接着往上";
+}
+
+// ── 认领带去的代次被拒、路由已经给了更新的代次(规格 §9 第 9 条第二款)────────────────────
+
+// 认领在途时待入场条目被新路由覆盖:旧代次被拒(库里已越过它,或者同代次归了别人)不报结论,立刻用新代次再认领一次。
+TEST(PlayerStoreClientTest, RefusedClaimIsRetriedAtOnceWithTheNewerRoutedEpoch)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    client.RequestClaim(kPlayer);
+    ASSERT_EQ(1u, f.sentClaims.size());
+
+    f.claimEpoch = kEpoch + 5;
+    playerstore::LoadAndClaimResponse refused;
+    refused.set_result(playerstore::LOAD_AND_CLAIM_STALE_OWNER);
+    refused.set_owner_epoch(kEpoch + 3);
+    refused.set_save_seq(40);
+    f.ReplyClaimWith(refused);
+    EXPECT_TRUE(f.claimed.empty()) << "不报结论";
+    EXPECT_TRUE(client.HasPendingClaim(kPlayer));
+    ASSERT_EQ(1u, f.sentClaims.size());
+    EXPECT_EQ(kEpoch + 5, f.sentClaims.front().request.owner_epoch());
+    EXPECT_TRUE(f.timers.empty()) << "不退避";
+
+    f.claimEpoch = kEpoch + 6;
+    f.ReplyClaim(playerstore::LOAD_AND_CLAIM_NOT_HOLDER);
+    EXPECT_TRUE(f.claimed.empty());
+    ASSERT_EQ(1u, f.sentClaims.size());
+    EXPECT_EQ(kEpoch + 6, f.sentClaims.front().request.owner_epoch()) << "同代次归了别人,同样换新代次";
+
+    f.ReplyClaimed(1, kEpoch + 6, 41, Rows("h0"));
+    ASSERT_EQ(1u, f.claimed.size());
+    EXPECT_EQ(playerstore::LOAD_AND_CLAIM_CLAIMED, f.claimed.front().second);
+    EXPECT_FALSE(client.HasPendingClaim(kPlayer));
+}
+
+// 路由没给更新的代次(没变、载入已放弃),或者拒绝与代次无关:照常报被拒,不再认领。
+TEST(PlayerStoreClientTest, RefusedClaimWithoutANewerRoutedEpochIsReported)
+{
+    {
+        Fixture f;
+        PlayerStoreClient client(f.options);
+        client.RequestClaim(kPlayer);
+        f.ReplyClaim(playerstore::LOAD_AND_CLAIM_STALE_OWNER);
+        ASSERT_EQ(1u, f.claimed.size());
+        EXPECT_EQ(playerstore::LOAD_AND_CLAIM_STALE_OWNER, f.claimed.front().second) << "代次没变";
+        EXPECT_TRUE(f.sentClaims.empty());
+    }
+    {
+        Fixture f;
+        PlayerStoreClient client(f.options);
+        client.RequestClaim(kPlayer);
+        f.loadAbandoned = true;
+        f.ReplyClaim(playerstore::LOAD_AND_CLAIM_NOT_HOLDER);
+        ASSERT_EQ(1u, f.claimed.size());
+        EXPECT_EQ(playerstore::LOAD_AND_CLAIM_NOT_HOLDER, f.claimed.front().second) << "载入已放弃";
+        EXPECT_TRUE(f.sentClaims.empty());
+    }
+    {
+        Fixture f;
+        PlayerStoreClient client(f.options);
+        client.RequestClaim(kPlayer);
+        f.claimEpoch = kEpoch + 5;
+        f.ReplyClaim(playerstore::LOAD_AND_CLAIM_NO_OWNER);
+        ASSERT_EQ(1u, f.claimed.size());
+        EXPECT_EQ(playerstore::LOAD_AND_CLAIM_NO_OWNER, f.claimed.front().second) << "写权行不存在,换代次也没用";
+        EXPECT_TRUE(f.sentClaims.empty());
+    }
+}
+
+// ── 写权行可能是本实例写下的 released=1(资产通道的闸门,规格 §9 第 9 条第三款)────────────────
+
+// 释放在排队、在途、确认提交过都算;断线重连取消退出之后,清掉它的那一笔提交了才不算。
+TEST(PlayerStoreClientTest, MayBeMarkedReleasedHoldsUntilALaterSaveCommits)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    EXPECT_FALSE(client.MayBeMarkedReleased(kPlayer)) << "没有状态";
+    ASSERT_TRUE(client.Seed(kPlayer, 1, kEpoch, 0, Rows("h0")));
+    EXPECT_FALSE(client.MayBeMarkedReleased(kPlayer));
+
+    client.Submit(kPlayer, Rows("h1"), {}, nullptr);
+    EXPECT_FALSE(client.MayBeMarkedReleased(kPlayer)) << "在途的是普通存盘";
+    client.Submit(kPlayer, Rows("h1"), Released(), nullptr);
+    EXPECT_TRUE(client.MayBeMarkedReleased(kPlayer)) << "释放在排队";
+    f.Reply(playerstore::SAVE_PLAYER_COMMITTED);
+    ASSERT_EQ(1u, f.sent.size());
+    ASSERT_TRUE(f.sent.front().request.release());
+    EXPECT_TRUE(client.MayBeMarkedReleased(kPlayer)) << "释放在途";
+    f.Reply(playerstore::SAVE_PLAYER_COMMITTED);
+    EXPECT_TRUE(client.MayBeMarkedReleased(kPlayer)) << "确认提交的是释放";
+
+    client.Submit(kPlayer, Rows("h2"), {}, nullptr);
+    ASSERT_EQ(1u, f.sent.size());
+    EXPECT_FALSE(f.sent.front().request.release());
+    EXPECT_TRUE(client.MayBeMarkedReleased(kPlayer)) << "清掉它的那一笔还没提交";
+    f.Reply(playerstore::SAVE_PLAYER_COMMITTED);
+    EXPECT_FALSE(client.MayBeMarkedReleased(kPlayer));
 }

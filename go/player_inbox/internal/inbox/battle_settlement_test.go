@@ -100,3 +100,28 @@ func TestContentSHA256UsesSharedContract(t *testing.T) {
 		t.Fatalf("ContentSHA256 = %s, want %s", got, want)
 	}
 }
+
+// TestRemovedRoleBattleOriginalUsesReceiptRevision:已删除角色的 Battle 收据核原归属(docs/design/account-deletion.md §6.2)。
+// 墓碑上没有原账号可比,改核收据记下的原修订号;收尾去标识清空了原账号时不再比账号,收尾之前账号还在照常比。
+func TestRemovedRoleBattleOriginalUsesReceiptRevision(t *testing.T) {
+	req := &inboxpb.BattleSettlementInboxRequest{PlayerId: 11, BattleId: 21, ExpectedOwnerAccount: "original", ExpectedOwnerRevision: 3}
+	for _, tc := range []struct {
+		name     string
+		row      *inboxpb.PlayerInboxItemRow
+		conflict bool
+	}{
+		{"收尾之前账号与修订号都相符", &inboxpb.PlayerInboxItemRow{PlayerId: 11, OwnerAccount: "original", OwnerRevision: 3}, false},
+		{"收尾去标识之后只比修订号", &inboxpb.PlayerInboxItemRow{PlayerId: 11, OwnerRevision: 3}, false},
+		{"账号不符", &inboxpb.PlayerInboxItemRow{PlayerId: 11, OwnerAccount: "other", OwnerRevision: 3}, true},
+		{"修订号不符", &inboxpb.PlayerInboxItemRow{PlayerId: 11, OwnerRevision: 4}, true},
+		{"收据没有原归属", &inboxpb.PlayerInboxItemRow{PlayerId: 11}, true},
+		{"别人的收据", &inboxpb.PlayerInboxItemRow{PlayerId: 12, OwnerRevision: 3}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			err := requireRemovedRoleBattleOriginal(tc.row, req)
+			if tc.conflict != errors.Is(err, ErrBattleSettlementOriginal) || (!tc.conflict && err != nil) {
+				t.Fatalf("err = %v, 期望冲突 = %t", err, tc.conflict)
+			}
+		})
+	}
+}

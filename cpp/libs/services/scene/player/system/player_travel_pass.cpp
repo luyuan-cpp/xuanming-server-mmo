@@ -667,6 +667,7 @@ namespace
 		case match::MATCH_MODE_5V5:
 		case match::MATCH_MODE_PVP_TEAM:
 		case match::MATCH_MODE_POLARITY_5V5:
+		case match::MATCH_MODE_SKILL_CLONE:
 		case match::MATCH_MODE_GUILD_WAR_PVP:
 		case match::MATCH_MODE_GUILD_WAR_SIEGE:
 			return playerWon ? season.hardOrPvpWinPoints : season.pvpQualifiedOtherPoints;
@@ -742,6 +743,7 @@ bool PlayerTravelPassSystem::IsEligibleBattle(const BattleSettlementData &settle
 	case match::MATCH_MODE_5V5:
 	case match::MATCH_MODE_PVP_TEAM:
 	case match::MATCH_MODE_POLARITY_5V5:
+	case match::MATCH_MODE_SKILL_CLONE:
 	case match::MATCH_MODE_GUILD_WAR_PVP:
 	case match::MATCH_MODE_GUILD_WAR_SIEGE:
 		if (!settlement.participated())

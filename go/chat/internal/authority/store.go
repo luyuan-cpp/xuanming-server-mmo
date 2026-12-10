@@ -26,10 +26,10 @@ import (
 )
 
 var (
-	ErrOriginal = errors.New("聊天原会话角色归属已变化或被冻结")
-	ErrConflict = errors.New("聊天原请求号已用于不同请求")
-	ErrInvalid  = errors.New("聊天参数非法")
-	ErrPolicy   = errors.New("聊天全局规则与已登记原件不一致")
+	ErrOriginal = errors.New("chat role ownership of the original session changed or is frozen")
+	ErrConflict = errors.New("chat request ID was already used for a different request")
+	ErrInvalid  = errors.New("invalid chat argument")
+	ErrPolicy   = errors.New("chat global rules do not match the registered policy record")
 )
 
 const acceptedState uint32 = 1
@@ -268,7 +268,7 @@ func scanReceipt(row *sql.Row) (*receipt, error) {
 		return nil, err
 	}
 	if !accountdirectory.ValidAccount(string(r.account)) || r.revision == 0 || len(r.digest) != sha256.Size || len(r.request) == 0 || r.state != acceptedState || r.acceptedMs == 0 || r.acceptedMs > math.MaxInt64 || r.tip != 0 || len(r.message) == 0 || len(r.stream) == 0 {
-		return nil, errors.New("聊天永久原件损坏")
+		return nil, errors.New("chat permanent original record is corrupt")
 	}
 	return r, nil
 }
@@ -311,7 +311,7 @@ func (s *Store) Send(ctx context.Context, in *chatpb.SendChatRequest) (SendResul
 		message := &chatpb.ChatMessage{}
 		// 重放只信首次已接受的显示原件，不重新送检或刷新时间。
 		if !bytes.Equal(r.stream, []byte(streamKey(actor, peer))) || proto.Unmarshal(r.message, message) != nil || message.SenderPlayerId != actor || message.TargetPlayerId != peer || message.Channel != in.Message.Channel || message.SendTimeMs != int64(r.acceptedMs) || strings.TrimSpace(message.Content) == "" {
-			return SendResult{}, errors.New("聊天永久显示原件与原接受决定不符")
+			return SendResult{}, errors.New("chat permanent display original does not match the original acceptance decision")
 		}
 		return SendResult{Tip: r.tip, Duplicate: true}, nil
 	}
@@ -356,7 +356,7 @@ func (s *Store) Send(ctx context.Context, in *chatpb.SendChatRequest) (SendResul
 		return SendResult{}, err
 	}
 	if now == 0 || now > math.MaxInt64 {
-		return SendResult{}, errors.New("聊天SQL时间非法")
+		return SendResult{}, errors.New("chat SQL clock returned an invalid time")
 	}
 	// 计数和下面的插入之间没有锁,并发在途时可能略超:近似限流,理由见 actor_verify.go。
 	var count uint64
@@ -517,7 +517,7 @@ func (s *Store) Pull(ctx context.Context, in *chatpb.PullChatHistoryRequest, lim
 		return nil, err
 	}
 	if now == 0 || now > math.MaxInt64 {
-		return nil, errors.New("聊天SQL时间非法")
+		return nil, errors.New("chat SQL clock returned an invalid time")
 	}
 	var rows []historyRow
 	if peer == 0 {
@@ -548,7 +548,7 @@ func (s *Store) loadWorldSnapshot(ctx context.Context) (*worldSnapshot, error) {
 		return nil, err
 	}
 	if now == 0 || now > math.MaxInt64 {
-		return nil, errors.New("聊天SQL时间非法")
+		return nil, errors.New("chat SQL clock returned an invalid time")
 	}
 	rows, err := readWorldRows(ctx, tx, s.maxPullRows())
 	if err != nil {
@@ -639,7 +639,7 @@ func visibleHistory(rows []historyRow, now, window uint64, channel chatpb.ChatCh
 	var newer uint64
 	for _, row := range rows {
 		if row.acceptedMs == 0 || len(row.requestID) == 0 || row.acceptedMs > math.MaxInt64 {
-			return nil, errors.New("聊天已提交历史原件损坏")
+			return nil, errors.New("chat committed history original is corrupt")
 		}
 		if newer == 0 {
 			if now >= row.acceptedMs && now-row.acceptedMs >= window {
@@ -651,13 +651,13 @@ func visibleHistory(rows []historyRow, now, window uint64, channel chatpb.ChatCh
 		newer = row.acceptedMs
 		message := &chatpb.ChatMessage{}
 		if proto.Unmarshal(row.payload, message) != nil || message.SenderPlayerId != row.sender || message.SendTimeMs != int64(row.acceptedMs) || message.Channel != channel || strings.TrimSpace(message.Content) == "" {
-			return nil, errors.New("聊天显示正文与SQL原决定不符")
+			return nil, errors.New("chat display body does not match the original SQL decision")
 		}
 		if peer != 0 && !((row.sender == actor && message.TargetPlayerId == peer) || (row.sender == peer && message.TargetPlayerId == actor)) {
-			return nil, errors.New("聊天私聊原件不属于已授权分区")
+			return nil, errors.New("chat private message original does not belong to the authorized partition")
 		}
 		if peer == 0 && message.TargetPlayerId != 0 {
-			return nil, errors.New("聊天世界频道原件损坏")
+			return nil, errors.New("chat world channel original is corrupt")
 		}
 		result = append(result, message)
 	}

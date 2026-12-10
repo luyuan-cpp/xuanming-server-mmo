@@ -1,6 +1,7 @@
 # ID 与寻址身份改造 —— 逐文件改动说明(2026-09-08 最终版)
 
 > **本文是当天全部改动的落地清单,以最终状态为准**(05:11 的初版写于晚间修订之前,已整体重写)。
+> **2026-12-08 注**:本文的号段表方案(`id_segment` 表、`id_segment_store.go`、`BootstrapTags`、迁移种行、「恢复全局库前核对 max_id」)2026-10-30 已由发号器取代并删除,现状见 [snowflake-id-allocation.md](./snowflake-id-allocation.md) 和[发号器运维手册](../ops/id-issuer-runbook.md)。本文保留为当时的记录,冲突时以它们为准。
 > 配套文档:
 > - [node-id-overhaul-plan-20260908.md](./node-id-overhaul-plan-20260908.md) —— 发号改造方案(§7.5 是用户晚间拍板的修订,覆盖前文冲突处)
 > - [routing-identity-audit-20260908.md](./routing-identity-audit-20260908.md) —— 寻址身份对抗审计与八条缺陷的修复
@@ -133,14 +134,14 @@
 1. **`DisableLegacyPerNodeTopic` 待翻**(`bin/etc/base_deploy_config.yaml`):生产者侧前置条件已全部满足(全仓无旧主题生产者),但翻它只关掉旧的**消费**路径,必须等新版本 gate/scene 滚更完成、旧主题写入与积压归零后由运维显式翻。
 2. **R13 的兼容位有到期日**:`target_player_id` / `player_id` / `player_list` 为空时收方放行并只记一次 INFO;**灰度一个版本后必须改为丢弃**,否则栅栏等于没加。
 3. **首次切换 Kafka 到 PVC 会丢弃现有 topic 数据**,之后必须重跑 `infra-kafka-topics`,否则生产者自动建成 1 分区、gate/scene 的分区契约校验会拒绝启动。选无人时段。
-4. **恢复全局库前**须核对每个 tag 的 `id_segment.max_id ≥ 消费侧最大号 + 1`;迁移里的自动地板校验只在同库查得到时兜底。
+4. **恢复全局库前**须核对每个 tag 的 `id_segment.max_id ≥ 消费侧最大号 + 1`;迁移里的自动地板校验只在同库查得到时兜底。〔2026-12-08 更正:作废,发号器不用全局库,见文首注〕
 5. **未做**:真集群故障注入(冻结进程、拔 lease、杀 broker);Kafka 与 Redis 的实际投递链路只有决策函数被单测覆盖。
 
 ---
 
 ## 8. 顺带发现、未处理
 
-- 协议生成器会往 `D:\luyuan\wuxingqitan\mmorpg-client`(Unity)写代码,那边有既存的行尾漂移与未提交的 handler 桩,与本轮无关。
+- 协议生成器会往 `D:\luyuan\wuxingqitan\mmorpg-client`〔2026-12-08 更正:指客户端仓 `luhailong-cpp/mmorpg-client` 当时的本机检出(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕(Unity)写代码,那边有既存的行尾漂移与未提交的 handler 桩,与本轮无关。
 - `tools/scripts/dev_tools.ps1` 的 k8s 包装器不转发 `-ClusterId` 与 `infra-kafka-topics`。
 - guild / friend / chat 没有 k8s ConfigMap 与清单(既有缺口)。
 - `image: apache/kafka:latest` 是浮动 tag 且无 `imagePullPolicy`,配持久化日志目录后是版本漂移风险,生产应钉版本。

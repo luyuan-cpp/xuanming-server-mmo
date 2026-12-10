@@ -290,4 +290,4 @@ AGENTS.md §10.2 规定预计改动 30 个以上文件要先停下请示，本�
 ## 9. 参考
 
 - Kubernetes 的 [金丝雀部署](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#canary-deployments)：不同版本用不同的 Deployment 和标签区分。本文的 `<svc>-canary` 与 Pod 标签沿用这一做法，再补上业务归属、调用隔离和后台工作的作用域。
-- 独立 Go 仓 `D:\luyuan\xuanming-server` 的 `pkg/releasetrack` 与 `docs/design/zero-downtime-update.md` §6.3 也用 stable／canary 两条轨道和「canary 没容量退回 stable、stable 不进 canary」的规则。那边按玩家哈希百分比分配 Hub DS，这里按 zone 和会话分配，原因见 §2.2；两仓代码不共用。
+- 独立 Go 仓（Pandora 仓 `luyuan-go/xuanming-server`）的 `pkg/releasetrack` 与 `docs/design/zero-downtime-update.md` §6.3 也用 stable／canary 两条轨道和「canary 没容量退回 stable、stable 不进 canary」的规则。那边按玩家哈希百分比分配 Hub DS，这里按 zone 和会话分配，原因见 §2.2；两仓代码不共用。

@@ -225,49 +225,49 @@ func (s *Store) loadSessions(ctx context.Context, rec *teampb.TeamRecord) Sessio
 // 返回 error(服务层回 ErrInternal),绝不带着错的集合去写。
 func validateCommitSets(teamId uint64, d Decision) error {
 	if teamId == 0 {
-		return errors.New("team: 提交的 team_id 为 0")
+		return errors.New("team: committed team_id is 0")
 	}
 	seen := map[uint64]string{}
 	for name, group := range map[string][]uint64{"Joined": d.Joined, "Kept": d.Kept, "Left": d.Left} {
 		for _, pid := range group {
 			if pid == 0 {
-				return fmt.Errorf("team: %s 含 player_id 0", name)
+				return fmt.Errorf("team: %s contains player_id 0", name)
 			}
 			if prev, dup := seen[pid]; dup {
-				return fmt.Errorf("team: player %d 同时出现在 %s 与 %s", pid, prev, name)
+				return fmt.Errorf("team: player %d appears in both %s and %s", pid, prev, name)
 			}
 			seen[pid] = name
 		}
 	}
 	if d.Record == nil {
 		if len(d.Joined)+len(d.Kept) != 0 {
-			return errors.New("team: 解散提交不能有 Joined / Kept")
+			return errors.New("team: disband commit must not have Joined / Kept")
 		}
 	} else {
 		if d.Record.GetTeamId() != teamId {
-			return fmt.Errorf("team: 记录 team_id %d 与绑定 %d 不一致", d.Record.GetTeamId(), teamId)
+			return fmt.Errorf("team: record team_id %d does not match the bound team_id %d", d.Record.GetTeamId(), teamId)
 		}
 		if !sameIdSet(MemberIds(d.Record), append(append([]uint64(nil), d.Joined...), d.Kept...)) {
-			return errors.New("team: Joined ∪ Kept 与新记录成员集合不一致")
+			return errors.New("team: Joined ∪ Kept does not match the new record's member set")
 		}
 		if FindMember(d.Record, d.Record.GetLeaderId()) == nil {
-			return fmt.Errorf("team: 队长 %d 不在成员里", d.Record.GetLeaderId())
+			return fmt.Errorf("team: leader %d is not a member", d.Record.GetLeaderId())
 		}
 		if len(d.Record.GetMembers()) > Capacity {
-			return fmt.Errorf("team: 成员数 %d 超过容量", len(d.Record.GetMembers()))
+			return fmt.Errorf("team: member count %d exceeds capacity", len(d.Record.GetMembers()))
 		}
 	}
 	added := map[uint64]bool{}
 	for _, a := range d.InvitesAdded {
 		if a.InviteeId == 0 || added[a.InviteeId] {
-			return fmt.Errorf("team: InvitesAdded 含非法或重复项 %d", a.InviteeId)
+			return fmt.Errorf("team: InvitesAdded contains an invalid or duplicate entry %d", a.InviteeId)
 		}
 		added[a.InviteeId] = true
 	}
 	removed := map[uint64]bool{}
 	for _, pid := range d.InvitesRemoved {
 		if pid == 0 || added[pid] || removed[pid] {
-			return fmt.Errorf("team: InvitesRemoved 含非法、重复或与 InvitesAdded 重叠的项 %d", pid)
+			return fmt.Errorf("team: InvitesRemoved contains an invalid, duplicate or InvitesAdded-overlapping entry %d", pid)
 		}
 		removed[pid] = true
 	}

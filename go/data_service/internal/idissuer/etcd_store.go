@@ -18,7 +18,8 @@ import (
 //
 // 值是 JSON:{"counter":<计数器>,"authority":"<发号世系>","deployment":"<写下它的部署环境身份>"}。
 // deployment 在 dev 写的记录里缺省。没上线,不认旧的纯数字格式:读到就当记录损坏,
-// dev 清掉 /id_issuer/ 和 /id_registry/ 下的键重来。
+// dev 连同各库一起清空后,再清掉 /id_issuer/ 和 /id_registry/ 下的键重来。只清这两组键、留着库,旧号可能被再发一次
+// (docs/ops/id-issuer-runbook.md §1)。
 type EtcdStore struct {
 	cli *clientv3.Client
 	key string

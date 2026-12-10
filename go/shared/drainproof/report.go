@@ -23,8 +23,8 @@ import (
 	"shared/authoritysql"
 )
 
-var ErrClosed = errors.New("排空入口已永久关闭")
-var ErrHold = errors.New("排空结局未知，保持维护")
+var ErrClosed = errors.New("drain admission permanently closed")
+var ErrHold = errors.New("drain outcome unknown, keep maintenance")
 
 // Session分别拥有一个逻辑角色。SOURCE关闭不关闭同boot的RELAY或物理SQL句柄。
 // Enter/CloseAdmission/Finish由同一锁线性化；未知结局永久保留到人工处理，不能重新开闸。

@@ -133,7 +133,7 @@ func main() {
 		monsterDirs = splitCSV(*monDirs)
 		_, err = runMonsterStage(*out)
 	default:
-		err = fmt.Errorf("未知 -mode %q(可选 battle / characters / monsters)", *mode)
+		err = fmt.Errorf("unknown -mode %q (options: battle / characters / monsters)", *mode)
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "Error:", err)
@@ -160,7 +160,7 @@ func run(outRoot, buffTablePath, fontPath string, seed uint64, buffCount int) er
 	}
 	for _, d := range dirs {
 		if err := os.MkdirAll(d, 0o755); err != nil {
-			return fmt.Errorf("创建目录 %s 失败: %w", d, err)
+			return fmt.Errorf("create directory %s: %w", d, err)
 		}
 	}
 
@@ -374,12 +374,12 @@ func genBuffs(outRoot, tablePath string, want int, mf *Manifest) (int, string, s
 func savePNG(path string, img image.Image) error {
 	f, err := os.Create(path)
 	if err != nil {
-		return fmt.Errorf("创建 %s 失败: %w", path, err)
+		return fmt.Errorf("create %s: %w", path, err)
 	}
 	defer f.Close()
 	enc := png.Encoder{CompressionLevel: png.DefaultCompression}
 	if err := enc.Encode(f, img); err != nil {
-		return fmt.Errorf("写入 %s 失败: %w", path, err)
+		return fmt.Errorf("write %s: %w", path, err)
 	}
 	return nil
 }

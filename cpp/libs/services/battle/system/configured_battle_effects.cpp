@@ -113,37 +113,9 @@ std::optional<uint32_t> TurnBattleEngine::SelectCopiedSkillId(const BattleActorS
 }
 uint32_t TurnBattleEngine::CheckConfiguredSkill(const BattleActorState& actor, const BattleAction& action,
                                                 const SkillTable& row) const {
-    if (IsSkillBanned(row.id())) return kSkillBannedInBattle;
-    if (!ConfiguredSubjectAllowed(actor, row) || ConfiguredRank(actor, row) == 0 || row.ability_kind() != 1)
-        return kSkillCannotBeCastInCurrentState;
-    if (const auto blocked = CheckBuff(actor, row); blocked != kSuccess) return blocked;
-    if (HasConfiguredState(actor, BattleStateKind::SealActive) ||
-        ((HasConfiguredState(actor, BattleStateKind::SealPhysical) || IsPhysicalForbidden(actor)) &&
-         (row.action_tags() & kActionTagPhysical)) ||
-        ((HasConfiguredState(actor, BattleStateKind::SealMagic) || IsMagicForbidden(actor)) &&
-         (row.action_tags() & kActionTagMagic)))
-        return kSkillCannotBeCastInCurrentState;
-    if (actor.charging_skill_id() != 0) {
-        for (const auto effectId : row.effect()) {
-            const auto* effect = dataProvider->FindBuff(effectId);
-            if (effect != nullptr && effect->battle_op() == static_cast<uint32_t>(BattleEffectOp::PrepareCast)) {
-                return kSkillCannotBeCastInCurrentState;
-            }
-        }
-    }
-    const auto cooling = actor.skill_cooldown_rounds().find(row.id());
-    if (cooling != actor.skill_cooldown_rounds().end() && cooling->second > 0) return kSkillCooldownNotReady;
-    const auto used = actor.ability_use_counts().find(row.id());
-    if (row.max_battle_uses() > 0 && used != actor.ability_use_counts().end() && used->second >= row.max_battle_uses())
-        return kSkillCannotBeCastInCurrentState;
-    if ((row.health_cost_mode() == 1 && actor.attributes().health() <= 1) ||
-        SkillManaCost(actor, row) > actor.attributes().mana()) return kSkillCannotBeCastInCurrentState;
-    if (action.target_id() != 0) {
-        const auto* target = FindActor(action.target_id());
-        return target != nullptr && ConfiguredTargetAllowed(actor, *target, row) ? kSuccess : kSkillInvalidTarget;
-    }
-    for (const auto& candidate : actors) if (ConfiguredTargetAllowed(actor, candidate, row)) return kSuccess;
-    return kSkillInvalidTarget;
+    // 与提交校验同一条判定链(CheckSkillCastable + ValidateSkillCastTarget),混乱选技也不另立口径
+    if (const auto verdict = CheckSkillCastable(actor, row); !verdict.Castable()) return verdict.tip;
+    return ValidateSkillCastTarget(actor, row, action.target_id());
 }
 std::vector<uint64_t> TurnBattleEngine::SelectConfiguredTargets(const BattleActorState& actor,
                                                                 const SkillTable& row, uint64_t primaryId) {
@@ -371,7 +343,9 @@ void TurnBattleEngine::ExecuteConfiguredSkill(BattleActorState& actor, const Bat
                                          seasonrules::kResonanceEventBreathHalfMana, saved, result);
             }
         }
-        if (row.cooldown_rounds() > 0) (*actor.mutable_skill_cooldown_rounds())[row.id()] = row.cooldown_rounds();
+        if (const uint32_t effectiveCd = EffectiveConfiguredCooldownRounds(row); effectiveCd > 0) {
+            (*actor.mutable_skill_cooldown_rounds())[row.id()] = effectiveCd;
+        }
         ++(*actor.mutable_ability_use_counts())[row.id()];
         if (row.health_cost_mode() > 0) {
             const uint64_t after = row.health_cost_mode() == 1 ? 1 : 0;

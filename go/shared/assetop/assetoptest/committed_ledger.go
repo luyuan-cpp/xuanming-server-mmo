@@ -40,7 +40,7 @@ func (l *CommittedLedger) Commit(req *assetpb.AssetOpRequest, res assetop.Result
 		Bundle:        req.GetBundle(),
 	})
 	if !ok || req.GetSeq() > assetop.WindowBits {
-		return fmt.Errorf("assetoptest: 请求身份不全或 seq 超出账本窗口 player_id=%d stream=%d seq=%d", req.GetPlayerId(), req.GetStream(), req.GetSeq())
+		return fmt.Errorf("assetoptest: request identity incomplete or seq beyond ledger window player_id=%d stream=%d seq=%d", req.GetPlayerId(), req.GetStream(), req.GetSeq())
 	}
 
 	l.mu.Lock()

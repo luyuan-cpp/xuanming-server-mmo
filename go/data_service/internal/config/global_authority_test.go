@@ -107,7 +107,7 @@ func TestWriterSchemasListsEveryLogicalDatabase(t *testing.T) {
 	c.Directory.LogicalShards = 1
 	c.AccountDirectory.RoleTradeSQLProof.AllowedStorageIDs = []uint32{1, 1000000}
 	_, err = c.WriterSchemas()
-	require.ErrorContains(t, err, "storage_id非法", "区号不派生库名,不能拿到一份写资格")
+	require.ErrorContains(t, err, "storage_id is invalid", "区号不派生库名,不能拿到一份写资格")
 }
 
 func TestDirectoryConfigFromYaml(t *testing.T) {

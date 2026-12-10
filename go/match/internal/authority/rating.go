@@ -64,7 +64,7 @@ func ratingCenti(ctx context.Context, q rowQuerier, player uint64, mode uint32) 
 // 不计分的模式没有评分轨道,直接报错:调用方先按 ratingrule.Rated 分流,读到这里是接线错误,不能静默给缺省分。
 func (s *Store) Rating(ctx context.Context, pid uint64, mode uint32) (int64, error) {
 	if _, rated := RankBoardType(mode); !rated {
-		return 0, fmt.Errorf("模式 %d 不计分,没有评分", mode)
+		return 0, fmt.Errorf("mode %d is unrated and has no rating", mode)
 	}
 	return ratingCenti(ctx, s.DB, pid, mode)
 }
@@ -91,10 +91,10 @@ func rankSourceShard(battle uint64) uint32 { return uint32(battle % rankSourceSh
 // achieved_ms 也在这里定(分数最后一次变化的时刻),同分决胜不看到达顺序。
 func (s *Store) ApplyRating(ctx context.Context, battle uint64, payload proto.Message, mode uint32, teamA, teamB []uint64, scoreA float64) (bool, error) {
 	if battle == 0 || len(teamA) == 0 || len(teamB) == 0 {
-		return false, errors.New("评级结果缺少对局/队伍")
+		return false, errors.New("rating result is missing the battle/teams")
 	}
 	if _, rated := RankBoardType(mode); !rated {
-		return false, fmt.Errorf("模式 %d 不计分,没有评分轨道与榜", mode)
+		return false, fmt.Errorf("mode %d is unrated and has no rating track or board", mode)
 	}
 	encoded, e := proto.MarshalOptions{Deterministic: true}.Marshal(payload)
 	if e != nil {
@@ -121,7 +121,7 @@ func (s *Store) ApplyRating(ctx context.Context, battle uint64, payload proto.Me
 			return false, e
 		}
 		if !bytes.Equal(prior, digest[:]) {
-			return false, errors.New("同对局重复结果内容不一致")
+			return false, errors.New("duplicate result for the same battle has different content")
 		}
 		return false, nil
 	}
@@ -141,7 +141,7 @@ func (s *Store) ApplyRating(ctx context.Context, battle uint64, payload proto.Me
 	changedAt := map[uint64]uint64{}
 	for i, pid := range members {
 		if pid == 0 || i > 0 && members[i-1] == pid {
-			return false, errors.New("评级名单为空或重复")
+			return false, errors.New("rating roster has empty or duplicate members")
 		}
 		if _, e = tx.ExecContext(ctx, "INSERT INTO match_rating(player_id,mode,rating_centi,games,updated_ms,score_changed_ms) VALUES(?,?,?,0,?,?) ON DUPLICATE KEY UPDATE player_id=player_id", pid, mode, ratingrule.DefaultCenti, stamp, stamp); e != nil {
 			return false, e
@@ -197,7 +197,7 @@ func (s *Store) ApplyRating(ctx context.Context, battle uint64, payload proto.Me
 		}
 	}
 	if e = tx.Commit(); e != nil {
-		return false, fmt.Errorf("评级提交结果未知，按原局重放: %w", e)
+		return false, fmt.Errorf("rating commit outcome unknown, replay the original battle: %w", e)
 	}
 	if stopped {
 		metrics.ObserveRatingUnpublished(pb.MatchMode(mode).String())
@@ -214,7 +214,7 @@ func (s *Store) ApplyRating(ctx context.Context, battle uint64, payload proto.Me
 // 评级只持本模式的一片,所以这里按序持多片不会和它成环;不同模式的来源行互不相干。
 func (s *Store) StopRankSource(ctx context.Context, epoch uint64, mode uint32) (uint64, error) {
 	if _, rated := RankBoardType(mode); !rated {
-		return 0, fmt.Errorf("模式 %d 不计分,没有投榜来源", mode)
+		return 0, fmt.Errorf("mode %d is unrated and has no rank source", mode)
 	}
 	tx, e := s.DB.BeginTx(ctx, nil)
 	if e != nil {

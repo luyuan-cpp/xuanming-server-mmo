@@ -15,6 +15,7 @@ $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/../lib/role_fence_dev_secret.ps1"
 . "$PSScriptRoot/../lib/gate_identity_environment.ps1"
 . "$PSScriptRoot/../lib/release_common.ps1"
+. "$PSScriptRoot/../lib/previous_run_log_archive.ps1"
 $parseErrors = $null
 $launcherAst = [System.Management.Automation.Language.Parser]::ParseFile($LauncherPath, [ref]$null, [ref]$parseErrors)
 if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
@@ -27,6 +28,7 @@ $GoRoot = Join-Path $testRoot 'go'
 $GoBinDir = Join-Path $testRoot 'bin'
 $DerivedEtcDir = Join-Path $testRoot 'run/etc/go_services'
 $LogDir = Join-Path $testRoot 'run/logs'
+$LogArchiveDir = Join-Path $LogDir 'archive/test-run'
 $PidFile = Join-Path $testRoot 'run/pids/go_services.pid.json'
 $LegacyPidFile = Join-Path $testRoot 'absent-legacy.json'
 $Zone = 0

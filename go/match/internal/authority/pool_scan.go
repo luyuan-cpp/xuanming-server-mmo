@@ -105,7 +105,7 @@ func (s *Store) PoolTeamLaunches(ctx context.Context, pool catalog.Pool, limit i
 // 项目未上线、清库重建，库里没有 mode=0 的原件。
 func (s *Store) SliceTeamLaunches(ctx context.Context, slice PoolSlice, limit int) ([]*teampb.TeamLaunchRecord, error) {
 	pool := slice.Pool
-	if pool.Mode != pb.MatchMode_MATCH_MODE_PVE_TEAM && pool.Mode != pb.MatchMode_MATCH_MODE_PVP_TEAM {
+	if pool.Mode != pb.MatchMode_MATCH_MODE_PVE_TEAM && pool.Mode != pb.MatchMode_MATCH_MODE_PVP_TEAM && pool.Mode != pb.MatchMode_MATCH_MODE_SKILL_CLONE {
 		return nil, nil
 	}
 	extra, extraArgs := slice.filter("actor_id")

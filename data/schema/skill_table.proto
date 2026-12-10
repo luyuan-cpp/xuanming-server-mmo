@@ -156,4 +156,6 @@ message SkillTable {
   uint32 exclusive_group = 62;
   // 竞技战前技能禁选池分类（docs/planning/battle-prep-skill-ban-v1.md）：0=不可禁（豁免），1=控场障碍，2=爆发与毒火，3=辅助/护盾/绝学，4=灵宠策略。
   uint32 ban_pool_category = 63;
+  // 技能克隆玩法候选池位图（docs/planning/battle-skill-clone-mode-v1.md）：0=不入池，bit0(1)=综合克隆池(镜像百法/暗弈共池)，bit1(2)=极限单技克隆池(万法归一)。
+  uint32 clone_pool_mask = 64;
 }

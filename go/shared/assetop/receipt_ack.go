@@ -19,11 +19,11 @@ func AcknowledgeReceipt(ctx context.Context, applier Applier, reader LedgerReade
 		return false, err
 	}
 	if applier == nil || reader == nil || req == nil || req.GetSeq() == 0 || req.GetCorrelationId() == 0 {
-		return false, errors.New("资产收据 ACK 依赖或身份不完整")
+		return false, errors.New("asset receipt ACK dependencies or identity incomplete")
 	}
 	sqlReader, ok := reader.(SQLCommitLedgerReader)
 	if !ok {
-		return false, errors.New("资产收据 ACK 需要能读 SQL 提交证据的账本读取器")
+		return false, errors.New("asset receipt ACK requires a ledger reader that reads SQL commit evidence (SQLCommitLedgerReader)")
 	}
 	res, err := applier.Do(ctx, RPCAckReceipt, req)
 	if err != nil {

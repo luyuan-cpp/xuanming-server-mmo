@@ -45,8 +45,9 @@ import (
 	clientv3 "go.etcd.io/etcd/client/v3"
 )
 
-// ListingIDBizTag 是发号器里 listing_id 的业务键。必须登记进 data_service 的 Tags
-// (代码默认清单、etc/data_service.yaml、K8s ConfigMap 三处),否则生产 AllowAutoSeed=false 下发号被拒。
+// ListingIDBizTag 是发号器里 listing_id 的业务键。必须登记进 data_service 的 IdSegment.Tags
+// (代码默认清单、etc/data_service.yaml、K8s ConfigMap 三处),没登记的 tag 在任何模式下发号都被拒
+// (ErrCodeIdSegmentUnknownTag;AllowAutoSeed 只管预留记录缺失时补不补,不放行未登记的 tag)。
 const ListingIDBizTag = "trade_listing"
 
 // RoleFenceCaller 是 trade 读角色护栏权威状态时的调用方身份,密钥在 rolefence.SecretEnv(RoleFenceCaller)。
@@ -495,7 +496,7 @@ func (sc *ServiceContext) WarmListingIDSegment() {
 	if err := sc.ListingIDSegment.Warm(ctx); err != nil {
 		logx.Errorf("[trade] listing_id first segment not available yet (data_service.AllocateIdSegment biz_tag=%s): %v "+
 			"— SeedListing fails closed with kServiceUnavailable until data_service answers; "+
-			"in production also check that %s is in data_service Tags", ListingIDBizTag, err, ListingIDBizTag)
+			"also check that %s is listed in data_service IdSegment.Tags", ListingIDBizTag, err, ListingIDBizTag)
 	}
 }
 

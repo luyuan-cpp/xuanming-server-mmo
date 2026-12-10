@@ -80,7 +80,7 @@ var (
 	rebalanceMigrationsTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Subsystem: subsystem,
 		Name:      "rebalance_migrations_total",
-		Help:      "World channel migrations by outcome (migrated|failed) and reason.",
+		Help:      "World channel migrations by outcome (migrated|failed|withheld) and reason.",
 	}, []string{"zone_id", "reason", "outcome"})
 
 	rebalancePending = prometheus.NewGaugeVec(prometheus.GaugeOpts{
@@ -183,18 +183,22 @@ var (
 
 	// deadHolderReleaseTotal 统计 LeaveScene 判出 owner_dead 之后、删 location 之前,释放判死持有者存档写权的结果
 	// (logic/dead_holder_release.go,docs/design/player-save-direct-commit.md §5.5)。result 取下面的 DeadHolderRelease* 常量:
-	//   released               比较并写成功,写权已释放
-	//   no_row / newer_owner   没有东西要释放:没有写权行 / 代次已比 location 新(新持有者认领过了)
-	//   holder_registered      持有实例在 etcd 在册,不释放。交接源仍在册时会长期停在这里(规格 §9 第 8 条已接受的残余),
-	//                          持续增长就按 LeaveScene 的 Info 日志 holder_release_pending 逐条看
-	//   row_changed            写权行在复核之后变了,不释放,下一次重试重读
-	//   registry_unavailable   etcd 复核做不成,不释放
-	//   error                  读写权行或比较并写失败(data_service 不可用等),持续非 0 要查
-	// 除 released / no_row / newer_owner 外都保留 location,由 player_locator 重试。只按 result 分,player_id 只进日志。
+	//   released                   比较并写成功,写权已释放
+	//   released_holder_elsewhere  同上,释放的是在别的节点上仍在册的上一任(典型是交接源):这份 location 的等待走过宽限,
+	//                              location 复核没变,也没有比它旧的交接标记(规格 §9 第 8 条第六款,location-release-binding.md §18)
+	//   no_row / newer_owner       没有东西要释放:没有写权行 / 代次已比 location 新(新持有者认领过了)
+	//   holder_on_judged_node      持有实例在 etcd 在册,占着判死的节点号(判死已过时)或认不出节点号,不释放
+	//   holder_elsewhere_waiting   持有实例在别的节点上在册,这份 location 的等待还没走过宽限,不释放
+	//   handoff_marker_present     宽限走完了,但比 location 这一代旧的交接标记还在(或写坏):那次交接还可能回滚、被交接源采纳,不释放
+	//   location_changed           宽限走完之后复核 location 已变(交接回滚、新登录接手),不释放,下一次重试按新 location 判
+	//   row_changed                写权行在复核之后变了,不释放,下一次重试重读
+	//   registry_unavailable       etcd 复核做不成,不释放
+	//   error                      读写权行、复核 location 或比较并写失败(data_service / Redis 不可用等),持续非 0 要查
+	// released* / no_row / newer_owner 之外都保留 location,由 player_locator 重试。只按 result 分,player_id 只进日志。
 	deadHolderReleaseTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Subsystem: subsystem,
 		Name:      "dead_holder_release_total",
-		Help:      "Player store claim releases for dead holders during LeaveScene, by result (released|no_row|newer_owner|holder_registered|row_changed|registry_unavailable|error).",
+		Help:      "Player store claim releases for dead holders during LeaveScene, by result (released|released_holder_elsewhere|no_row|newer_owner|holder_on_judged_node|holder_elsewhere_waiting|handoff_marker_present|location_changed|row_changed|registry_unavailable|error).",
 	}, []string{"result"})
 
 	// enterHolderReleaseTotal 统计 EnterScene 同 zone 跨节点换手门以 18 拒绝之后,要不要替这次登录请持有节点释放
@@ -409,6 +413,17 @@ var (
 		Subsystem: subsystem,
 		Name:      "owner_epoch_mint_clock_behind_total",
 		Help:      "owner_epoch mints whose wall-clock floor did not apply (current ms <= stored epoch), so the mint fell back to stored+1; a host clock skew signal.",
+	})
+
+	// ownerEpochMintStoreAheadTotal 统计 Redis 代次计数落在存档写权行后面的铸造(docs/design/player-save-direct-commit.md
+	// §9 第 8 条第三款):scene 认领被 go/db 拒绝时报回来的写权行代次(ownerepoch.StoreObservedKey)大于本次观察到的
+	// owner_epoch,铸造越过了写权行。说明 zone Redis 回退过;判死释放把写权行抬到 location 这一代 + 1 之后、下一次铸造
+	// 之前,恰好有旧代次的认领被拒也会偶发一次(无资格撤销只围到当前计数,触发不了)。
+	// 只对真的写进 Redis 的铸造计(logic changesceneutil.go placePlayerLocationCtx)。正常为 0,不带任何 label。
+	ownerEpochMintStoreAheadTotal = prometheus.NewCounter(prometheus.CounterOpts{
+		Subsystem: subsystem,
+		Name:      "owner_epoch_mint_store_ahead_total",
+		Help:      "owner_epoch mints where the player_store write row reported by a refused claim was ahead of the Redis owner_epoch counter; the mint jumped above the row (zone Redis regression signal).",
 	})
 
 	// ownerEpochMintDurableTotal / Seconds 是铸造之后 WAITAOF 落盘确认的结果与耗时(§4.3.2 G3b)。只对真的写进 Redis 的
@@ -809,7 +824,7 @@ func register() {
 			agonesCounterRollbackTotal, agonesMappingFailureTotal,
 			agonesCounterDrift, agonesRoomsReconciledTotal, worldAutoscaleTotal,
 			kafkaDeliveryTotal, enterSceneRollbackTotal, enterSceneMintReplayRecognizedTotal,
-			ownerEpochMintClockBehindTotal, ownerEpochMintDurableTotal, ownerEpochMintDurableSeconds,
+			ownerEpochMintClockBehindTotal, ownerEpochMintStoreAheadTotal, ownerEpochMintDurableTotal, ownerEpochMintDurableSeconds,
 			ownerEpochRollbackReceiptTotal,
 			reentryBarrierBlockedTotal, deadNodeReconcilePending, deadNodeReconcileTotal,
 			holderLeaseBlockedTotal,
@@ -876,6 +891,12 @@ var ownerEpochMintDurableResults = [...]string{
 func ObserveOwnerEpochMintClockBehind() {
 	register()
 	ownerEpochMintClockBehindTotal.Inc()
+}
+
+// ObserveOwnerEpochMintStoreAhead 记一次越过存档写权行的铸造,见 ownerEpochMintStoreAheadTotal。
+func ObserveOwnerEpochMintStoreAhead() {
+	register()
+	ownerEpochMintStoreAheadTotal.Inc()
 }
 
 // ObserveOwnerEpochMintDurable 记一次铸造之后的落盘确认结果(result 取 OwnerEpochMintDurable*)与 pipeline 往返耗时。
@@ -1263,21 +1284,29 @@ func ObserveLeaveHolderRelease(verdict string) {
 
 // dead_holder_release_total 的 result 标签取值。**必须是常量**:它们直接变成 Prometheus label。
 const (
-	DeadHolderReleaseReleased            = "released"
-	DeadHolderReleaseNoRow               = "no_row"
-	DeadHolderReleaseNewerOwner          = "newer_owner"
-	DeadHolderReleaseHolderRegistered    = "holder_registered"
-	DeadHolderReleaseRowChanged          = "row_changed"
-	DeadHolderReleaseRegistryUnavailable = "registry_unavailable"
-	DeadHolderReleaseError               = "error"
+	DeadHolderReleaseReleased                = "released"
+	DeadHolderReleaseReleasedHolderElsewhere = "released_holder_elsewhere"
+	DeadHolderReleaseNoRow                   = "no_row"
+	DeadHolderReleaseNewerOwner              = "newer_owner"
+	DeadHolderReleaseHolderOnJudgedNode      = "holder_on_judged_node"
+	DeadHolderReleaseHolderElsewhereWaiting  = "holder_elsewhere_waiting"
+	DeadHolderReleaseHandoffMarkerPresent    = "handoff_marker_present"
+	DeadHolderReleaseLocationChanged         = "location_changed"
+	DeadHolderReleaseRowChanged              = "row_changed"
+	DeadHolderReleaseRegistryUnavailable     = "registry_unavailable"
+	DeadHolderReleaseError                   = "error"
 )
 
 // deadHolderReleaseResults 是注册时预置为 0 的全部 result,新增取值时同步加在这里。
 var deadHolderReleaseResults = [...]string{
 	DeadHolderReleaseReleased,
+	DeadHolderReleaseReleasedHolderElsewhere,
 	DeadHolderReleaseNoRow,
 	DeadHolderReleaseNewerOwner,
-	DeadHolderReleaseHolderRegistered,
+	DeadHolderReleaseHolderOnJudgedNode,
+	DeadHolderReleaseHolderElsewhereWaiting,
+	DeadHolderReleaseHandoffMarkerPresent,
+	DeadHolderReleaseLocationChanged,
 	DeadHolderReleaseRowChanged,
 	DeadHolderReleaseRegistryUnavailable,
 	DeadHolderReleaseError,
@@ -1500,9 +1529,19 @@ func ObserveReleasePlayer(zoneID uint32, outcome string) {
 	).Inc()
 }
 
-// ObserveRebalanceMigration records one completed migration attempt.
-// outcome is either "migrated" or "failed". reason echoes rebalanceReason
-// ("node_gone" | "better_home").
+// rebalance_migrations_total 的 outcome 取值。
+const (
+	RebalanceMigrationMigrated = "migrated"
+	RebalanceMigrationFailed   = "failed"
+	// RebalanceMigrationWithheld:老节点按已死要搬(node_gone),但 etcd 没确认它不在册(在册或读不到),
+	// 或负载集读不到、分不清它死没死:本拍有意不动,不是迁移失败。不计入失败率告警的分母
+	// (docs/design/cross-zone-scene-travel.md §11.7「观测」)。
+	RebalanceMigrationWithheld = "withheld"
+)
+
+// ObserveRebalanceMigration records one migration decision. outcome is one of
+// RebalanceMigrationMigrated / RebalanceMigrationFailed / RebalanceMigrationWithheld.
+// reason echoes rebalanceReason ("node_gone" | "better_home" | "node_draining").
 func ObserveRebalanceMigration(zoneID uint32, reason, outcome string) {
 	register()
 	rebalanceMigrationsTotal.WithLabelValues(

@@ -376,3 +376,26 @@ func (clientPlayerTeamRpc) decodeRecallTeamMembers(reply *base.MessageContent, e
 	}
 	return resp, nil
 }
+
+// RequestTeamVoiceToken 异步调用 ClientPlayerTeam.RequestTeamVoiceToken(REQUEST),done 的契约见 ClientPlayerTeam。
+func (r clientPlayerTeamRpc) RequestTeamVoiceToken(c *pkg.GameClient, req *team.RequestTeamVoiceTokenRequest, timeout time.Duration, done func(*team.RequestTeamVoiceTokenResponse, error)) {
+	c.Call(game.ClientPlayerTeamRequestTeamVoiceTokenMessageId, req, timeout, func(reply *base.MessageContent, err error) {
+		done(r.decodeRequestTeamVoiceToken(reply, err))
+	})
+}
+
+// RequestTeamVoiceTokenSync 同步调用 ClientPlayerTeam.RequestTeamVoiceToken(REQUEST);禁止在 RecvLoop goroutine 上调用。
+func (r clientPlayerTeamRpc) RequestTeamVoiceTokenSync(ctx context.Context, c *pkg.GameClient, req *team.RequestTeamVoiceTokenRequest, timeout time.Duration) (*team.RequestTeamVoiceTokenResponse, error) {
+	return r.decodeRequestTeamVoiceToken(c.CallSync(ctx, game.ClientPlayerTeamRequestTeamVoiceTokenMessageId, req, timeout))
+}
+
+func (clientPlayerTeamRpc) decodeRequestTeamVoiceToken(reply *base.MessageContent, err error) (*team.RequestTeamVoiceTokenResponse, error) {
+	if err != nil {
+		return nil, err
+	}
+	resp := &team.RequestTeamVoiceTokenResponse{}
+	if err = proto.Unmarshal(reply.GetSerializedMessage(), resp); err != nil {
+		return nil, fmt.Errorf("rpc: decode ClientPlayerTeam.RequestTeamVoiceToken reply: %w", err)
+	}
+	return resp, nil
+}

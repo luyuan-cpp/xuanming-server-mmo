@@ -73,10 +73,10 @@ const (
 // 必须在启动 matcher 与开放任何成局 RPC 之前同步通过此门禁。
 func EnsureResultTopic(cfg ResultConsumerConfig) error {
 	if len(cfg.Brokers) == 0 {
-		return fmt.Errorf("Kafka.Brokers 为空,无法消费对局结果")
+		return fmt.Errorf("Kafka.Brokers is empty, cannot consume battle results")
 	}
 	if cfg.Topic == "" {
-		return fmt.Errorf("ResultTopic 不能为空")
+		return fmt.Errorf("ResultTopic must not be empty")
 	}
 	partitions := resultTopicPartitions(cfg)
 	// 启动时确保 topic 存在(照 login / db 的 kafkautil.EnsureTopics):分区数是
@@ -92,7 +92,7 @@ func EnsureResultTopic(cfg ResultConsumerConfig) error {
 		topic.RequireDurability = true
 	}
 	if err := kafkautil.EnsureTopics(cfg.Brokers, []kafkautil.TopicSpec{topic}); err != nil {
-		return fmt.Errorf("确保对局结果 topic %s 存在失败: %w", cfg.Topic, err)
+		return fmt.Errorf("ensure battle result topic %s exists: %w", cfg.Topic, err)
 	}
 	return nil
 }
@@ -106,16 +106,16 @@ func EnsureResultTopic(cfg ResultConsumerConfig) error {
 // owner 的 goroutine 由 BindOwner 登记的 owner 收口:StopAndReport 调 CloseAndReport,它要等 owner.Run 返回(Kafka 组已关)才回。
 func StartResultConsumer(ctx context.Context, cfg ResultConsumerConfig, handle ResultHandler, record ResultRecordHandler) error {
 	if handle == nil || record == nil {
-		return fmt.Errorf("结果消费者必须装配完整来源归档，处理器不能缺失")
+		return fmt.Errorf("result consumer must wire the completion source archive, handlers must not be nil")
 	}
 	if cfg.GroupID == "" {
-		return fmt.Errorf("ResultConsumerGroup 不能为空")
+		return fmt.Errorf("ResultConsumerGroup must not be empty")
 	}
 	if cfg.BindLagProbe == nil {
-		return fmt.Errorf("结果消费者缺少 lag 探针的关停 join")
+		return fmt.Errorf("result consumer is missing the lag probe shutdown join")
 	}
 	if cfg.RelayAdmission == nil || cfg.BindOwner == nil {
-		return fmt.Errorf("结果消费者缺少排空 relay 或实际生命周期 owner")
+		return fmt.Errorf("result consumer is missing the drain relay or the actual lifecycle owner")
 	}
 	if err := EnsureResultTopic(cfg); err != nil {
 		return err
@@ -175,7 +175,7 @@ func startResultLagProbe(ctx context.Context, cfg ResultConsumerConfig) error {
 	targets := []kafkautil.GroupLagTarget{{Group: cfg.GroupID, Topic: cfg.Topic, Partitions: resultTopicPartitions(cfg)}}
 	done := make(chan struct{})
 	if err := cfg.BindLagProbe(done); err != nil {
-		return fmt.Errorf("结果消费组 lag 探针登记关停 join 失败: %w", err)
+		return fmt.Errorf("register lag probe shutdown join for the result consumer group: %w", err)
 	}
 	safego.Go(resultLagProbePoint, func() {
 		defer close(done)
@@ -212,7 +212,7 @@ func processResultRecord(ctx context.Context, msg kafkago.Message, handle Result
 		// 单轮处理立即返回错误；由 consumer owner 保留原消息并退避恢复，不消耗业务重试次数。
 		metrics.ObserveRatingUpdate("unknown", "decode_error")
 		logx.WithContext(ctx).Errorf("[rating] failed to decode result original; keeping offset for manual handling topic=%s partition=%d offset=%d: %v", msg.Topic, msg.Partition, msg.Offset, err)
-		return fmt.Errorf("结果原件解码失败: %w", err)
+		return fmt.Errorf("decode result original: %w", err)
 	}
 	if key := string(msg.Key); key != "" && key != strconv.FormatUint(event.GetBattleId(), 10) {
 		logx.WithContext(ctx).Errorf("[rating] result key does not match battle_id partition=%d offset=%d", msg.Partition, msg.Offset)

@@ -47,18 +47,18 @@ func validateServerVersion(version string) error {
 	if strings.Contains(lower, "tidb") {
 		return nil
 	}
-	const why = "审批通过重新插入删除标记的成员行时要做 S → X 升级,不成环依赖 InnoDB Bug #11745929 的修复" +
-		"(8.0.29 起,已持 S|REC_NOT_GAP 的事务申请 X 可越过他人排队中的 X)"
+	const why = "approving an application reinserts a delete-marked member row with an S -> X upgrade, and staying free of lock cycles relies on the fix for InnoDB Bug #11745929" +
+		" (since 8.0.29 a transaction already holding S|REC_NOT_GAP that requests X can bypass X requests queued by others)"
 	if strings.Contains(lower, "mariadb") {
-		return fmt.Errorf("数据库版本 %q 是 MariaDB,帮会服务的取锁推演只对 MySQL 8.0.29+ 与 TiDB 成立,拒绝启动", version)
+		return fmt.Errorf("database version %q is MariaDB, the guild service lock analysis holds only for MySQL 8.0.29+ and TiDB, refusing to start", version)
 	}
 	got, ok := parseMySQLVersion(trimmed)
 	if !ok {
-		return fmt.Errorf("无法从数据库版本 %q 解析出 MySQL 的主.次.修订号,按低于 %d.%d.%d 处理并拒绝启动(fail-closed):%s",
+		return fmt.Errorf("cannot parse a MySQL major.minor.patch version from database version %q, treating it as lower than %d.%d.%d and refusing to start (fail-closed): %s",
 			version, minMySQLVersion[0], minMySQLVersion[1], minMySQLVersion[2], why)
 	}
 	if slices.Compare(got[:], minMySQLVersion[:]) < 0 {
-		return fmt.Errorf("MySQL 版本 %q 低于 %d.%d.%d,拒绝启动:%s",
+		return fmt.Errorf("MySQL version %q is lower than %d.%d.%d, refusing to start: %s",
 			version, minMySQLVersion[0], minMySQLVersion[1], minMySQLVersion[2], why)
 	}
 	return nil

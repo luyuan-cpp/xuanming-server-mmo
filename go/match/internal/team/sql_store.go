@@ -53,10 +53,10 @@ func loadSQLTeam(ctx context.Context, reader teamSQLReader, teamID uint64, lock 
 		return nil, err
 	}
 	if err = proto.Unmarshal(payload, row.data); err != nil {
-		return nil, fmt.Errorf("team: SQL原记录损坏: %w", err)
+		return nil, fmt.Errorf("team: SQL original record corrupted: %w", err)
 	}
 	if row.version == 0 || row.state < 1 || row.state > 2 || (row.state == 1 && row.data.GetRecord().GetTeamId() != teamID) {
-		return nil, errors.New("team: SQL原记录版本/身份不一致")
+		return nil, errors.New("team: SQL original record version/identity inconsistent")
 	}
 	if row.state == 2 {
 		row.data = &teampb.TeamAuthorityData{}
@@ -99,7 +99,7 @@ func (s *sqlTeamStore) peerTeamID(ctx context.Context, caller, peer uint64) (tea
 				return err
 			}
 			if row.state != 1 || FindMember(row.data.Record, peer) == nil {
-				return errors.New("team: SQL成员索引与原记录不一致，拒绝缓存修复")
+				return errors.New("team: SQL member index does not match the original record, refusing cache repair")
 			}
 		}
 		teamID = index.TeamId
@@ -155,7 +155,7 @@ func (s *sqlTeamStore) readOnce(ctx context.Context, player, teamID uint64, free
 	}
 	snap := sqlTeamSnapshot(player, teamID, stamp, index, row)
 	if index.TeamId == teamID && teamID != 0 && (snap.Record == nil || FindMember(snap.Record, player) == nil) {
-		return nil, errors.New("team: SQL成员索引与原记录不一致，拒绝缓存修复")
+		return nil, errors.New("team: SQL member index does not match the original record, refusing cache repair")
 	}
 	if free && teamID != 0 {
 		actor, actorErr := teamActor(ctx, player)
@@ -163,7 +163,7 @@ func (s *sqlTeamStore) readOnce(ctx context.Context, player, teamID uint64, free
 			return nil, actorErr
 		}
 		if !proto.Equal(originalByPlayer(row.data.Members, player), actor) {
-			return nil, errors.New("team: SQL原成员身份与自由读actor不一致")
+			return nil, errors.New("team: SQL original member identity does not match the free-read actor")
 		}
 	}
 	return snap, tx.Commit()
@@ -193,7 +193,7 @@ func (s *sqlTeamStore) readMembers(ctx context.Context, teamID uint64) (*Members
 				return nil, err
 			}
 			if index.TeamId != teamID {
-				return nil, errors.New("team: SQL成员索引与原记录不一致")
+				return nil, errors.New("team: SQL member index does not match the original record")
 			}
 			out.Indexes[player] = index
 		}

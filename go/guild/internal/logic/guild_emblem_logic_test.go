@@ -113,10 +113,10 @@ func TestFanOutEmblemChanged_GuildGone(t *testing.T) {
 	assert.Zero(t, n.total())
 }
 
-// TestOnAssetFinalizedEmblemUnlock_NotChargedTellsNobody:没扣成的买断,帮会没有变 —— 不扇出、不推 EMBLEM_CHANGED;
+// TestOnAssetFinalizedEmblemUnlock_NotChargedTellsOnlyTheBuyer:没扣成的买断,帮会没有变 —— 不扇出、不推 EMBLEM_CHANGED;
 // 异步(后台循环)终结时只给下单人推 EMBLEM_UNLOCK_NOT_CHARGED,同步投递不推(回包里已有结局);只 bump 下单人自己的 GUILD。
 // 这几条也不读帮会:repo 是 nil,读了就会 panic。
-func TestOnAssetFinalizedEmblemUnlock_NotChargedTellsNobody(t *testing.T) {
+func TestOnAssetFinalizedEmblemUnlock_NotChargedTellsOnlyTheBuyer(t *testing.T) {
 	for _, status := range []assetop.Status{assetop.StatusRejected, assetop.StatusAborted, assetop.StatusAbandoned} {
 		for _, syncDelivery := range []bool{false, true} {
 			n, rec := &recordingNotifier{}, &recordingSyncBumper{}
@@ -142,6 +142,20 @@ func TestOnAssetFinalizedEmblemUnlock_NotChargedTellsNobody(t *testing.T) {
 			}
 		}
 	}
+}
+
+// TestOnAssetFinalizedEmblemUnlock_PartialChargeIsLeftToManualCompensation:只扣到一部分灵石 —— 徽记没解锁
+// (对侧账不做),这一笔转人工补偿(assetop 记 ERROR)。不推"没扣成":灵石确实扣了一部分,那句话是错的;
+// 也不推"已解锁"。下单人自己的 GUILD 照常 bump;不读帮会(repo 是 nil)。
+func TestOnAssetFinalizedEmblemUnlock_PartialChargeIsLeftToManualCompensation(t *testing.T) {
+	n, rec := &recordingNotifier{}, &recordingSyncBumper{}
+	l := NewGuildLogic(nil, nil, nil, nil, WithNotifier(n), WithSyncBumper(rec))
+
+	l.OnAssetFinalized(context.Background(), emblemFinalized(assetop.StatusAppliedPartial))
+
+	require.Equal(t, 1, rec.count())
+	assert.Equal(t, []uint64{42}, rec.calls[0].players)
+	assert.Zero(t, n.total())
 }
 
 // TestOnAssetFinalizedEmblemUnlock_AppliedWithoutRepoDoesNotPanic:提交之后的回调不能 panic。

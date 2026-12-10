@@ -185,19 +185,19 @@ func ValidateRulesIn(ts *gametable.TableSet) error {
 func rulesFromRow(row *pbtable.RoleNameRuleTable) (playername.Rules, playername.GenerateSpec, int, error) {
 	if row == nil {
 		return playername.Rules{}, playername.GenerateSpec{}, 0,
-			fmt.Errorf("playernamereg: RoleNameRule 表缺少 id=%d 的规则行", roleNameRuleRowID)
+			fmt.Errorf("playernamereg: RoleNameRule table is missing the rule row id=%d", roleNameRuleRowID)
 	}
 
 	// 先在 uint32 上挡住越界值再转 int:表里填一个超大数时,直接 int() 在 32 位平台上会
 	// 变成负数,恰好绕过 Rules.Validate 里「MaxRunes > 上限」那条判断。
 	if row.GetMinChars() > playername.StructuralMaxRunes || row.GetMaxChars() > playername.StructuralMaxRunes {
 		return playername.Rules{}, playername.GenerateSpec{}, 0,
-			fmt.Errorf("%w: RoleNameRule min_chars=%d max_chars=%d, 超过结构上限 %d",
+			fmt.Errorf("%w: RoleNameRule min_chars=%d max_chars=%d, exceeds the structural limit %d",
 				playername.ErrInvalidRules, row.GetMinChars(), row.GetMaxChars(), playername.StructuralMaxRunes)
 	}
 	if row.GetGeneratedSuffixLen() > playername.MaxGeneratedSuffixLen {
 		return playername.Rules{}, playername.GenerateSpec{}, 0,
-			fmt.Errorf("%w: RoleNameRule generated_suffix_len=%d, 超过上限 %d",
+			fmt.Errorf("%w: RoleNameRule generated_suffix_len=%d, exceeds the limit %d",
 				playername.ErrInvalidGenerateSpec, row.GetGeneratedSuffixLen(), playername.MaxGeneratedSuffixLen)
 	}
 
@@ -205,13 +205,13 @@ func rulesFromRow(row *pbtable.RoleNameRuleTable) (playername.Rules, playername.
 	spec := playername.GenerateSpec{Prefix: row.GetGeneratedPrefix(), SuffixLen: int(row.GetGeneratedSuffixLen())}
 	// GenerateSpec.Validate 内部会先跑 rules.Validate,一次调用覆盖两者。
 	if err := spec.Validate(rules); err != nil {
-		return playername.Rules{}, playername.GenerateSpec{}, 0, fmt.Errorf("playernamereg: RoleNameRule 不合法: %w", err)
+		return playername.Rules{}, playername.GenerateSpec{}, 0, fmt.Errorf("playernamereg: invalid RoleNameRule: %w", err)
 	}
 
 	attempts := row.GetMaxGenerateAttempts()
 	if attempts < minGenerateAttempts || attempts > maxGenerateAttempts {
 		return playername.Rules{}, playername.GenerateSpec{}, 0,
-			fmt.Errorf("playernamereg: RoleNameRule max_generate_attempts=%d, 必须在 [%d, %d]",
+			fmt.Errorf("playernamereg: RoleNameRule max_generate_attempts=%d, must be within [%d, %d]",
 				attempts, minGenerateAttempts, maxGenerateAttempts)
 	}
 	return rules, spec, int(attempts), nil

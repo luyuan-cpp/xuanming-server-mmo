@@ -36,7 +36,7 @@ type RoleAuthority struct{ guard *rolefence.Guard }
 
 func NewRoleAuthority(db *sql.DB, reader rolefence.StateReader) (*RoleAuthority, error) {
 	if db == nil || reader == nil {
-		return nil, errors.New("交易角色护栏缺连接或权威状态读取")
+		return nil, errors.New("trade role fence is missing the database connection or the authority state reader")
 	}
 	return &RoleAuthority{guard: rolefence.NewGuard(db, reader)}, nil
 }
@@ -103,7 +103,7 @@ func staleRole(player uint64) error {
 // roleTx 是带角色锁的合同事务入口。副本判不了时事务已回滚,读完权威状态整笔重跑一次。
 func (e *Engine) roleTx(ctx context.Context, body func(*sql.Tx) error) error {
 	if e.Roles == nil {
-		return errors.New("交易角色提交互锁未配置")
+		return errors.New("trade role commit interlock is not configured")
 	}
 	return rolledBack(e.Roles.RunTx(ctx, func() error { return e.Repo.Tx(ctx, body) }))
 }
@@ -135,7 +135,7 @@ func (e *Engine) checkContractIdentities(ctx context.Context, tx *sql.Tx, r *tra
 			continue
 		}
 		if party.identity == nil || !accountdirectory.ValidAccount(party.identity.Account) || party.identity.OwnerRevision == 0 {
-			return corrupt(errors.New("交易合同缺少原归属身份"))
+			return corrupt(errors.New("trade contract is missing the original ownership identity"))
 		}
 		owned, err := e.Roles.Ownership(ctx, tx, party.player)
 		if err != nil {
@@ -358,9 +358,9 @@ const maxRolePendingCommerce = 256
 // RolePending 是 trade 的挂起全集,在 PrepareRoleFreeze 的事务里跑,此时已持有副本行锁。
 // 在途资产属于原账号,不能随角色过户给新主;撮合/竞价子单由未终局父合同在同事务派生,故所有资产合同类型均检查,不只人民币寄售。
 //
-// 三条例外,判据一条都不能松:官方退款合同已确定零新增资产腿,商城仍完成原款退款,不阻止后续出售;
-// 官方合同的买家身份已不可逆地不是这名角色现在的主人时,它对这名角色不会再有资产动作(officialContractOfFormerOwner);
-// 角色寄售自己的 rmb_freezing 只放行令牌等于本 listing、原账号和修订都对得上的那一条。
+// 两条例外,判据一条都不能松:官方合同的买家身份已不可逆地不是这名角色现在的主人时,它对这名角色不会再有资产动作
+// (officialContractOfFormerOwner);角色寄售自己的 rmb_freezing 只放行令牌等于本 listing、原账号和修订都对得上的那一条。
+// 等商城退款的官方合同(official_refund)记 Cancelled 终局,本来就不在未终局集合里(2026-12-07 以前是状态 8 的第三条例外)。
 func RolePending(ctx context.Context, tx *sql.Tx, state *rfpb.RoleFenceState) (string, error) {
 	blocker, err := rolePendingCommerce(ctx, tx, state)
 	if err != nil || blocker != "" {
@@ -399,9 +399,6 @@ func rolePendingCommerce(ctx context.Context, tx *sql.Tx, state *rfpb.RoleFenceS
 		w := &tradepb.TradeCommerceWorkflow{}
 		if len(raw) > 1<<20 || proto.Unmarshal(raw, w) != nil {
 			return roleBlockerCommerce, nil
-		}
-		if kind == 1 && status == RefundPending && w.Stage == stageOfficialRefund {
-			continue
 		}
 		if kind == 1 && buyer == state.PlayerId && officialContractOfFormerOwner(w, state) {
 			continue

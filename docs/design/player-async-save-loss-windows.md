@@ -97,7 +97,7 @@
 
 ### 4.3 已实现：跨节点交接的保存与 SQL 屏障
 
-旧文“仅靠开关拒绝，能力尚未实现”已过期。当前源 scene 冻结输入、提交完整快照；[handoff_sql_barrier.h](../../cpp/libs/services/scene/player/system/handoff_sql_barrier.h) 的 `kPublishMarkLua` 要求两张 SQL ACK 均等于 pending，再在同一原子步骤转换交接资格并写标记。随后才请求 SceneManager 改派；迟到写受 owner / save_seq 围栏约束。
+旧文“仅靠开关拒绝，能力尚未实现”已过期。当前源 scene 冻结输入、提交完整快照；[handoff_sql_barrier.h](../../cpp/libs/services/scene/player/system/handoff_sql_barrier.h) 的 `kPublishMarkLua` 要求两张 SQL ACK 均等于 pending，再在同一原子步骤转换交接资格并写标记。*2026-12-07 更正：现为 `kPublishMarkDirectLua`，调用方在最终存盘明确成功之后才发，脚本只核 owner_epoch 并把原 H CAS 成本轮 F，不再比 ACK（`player_database_1` 已于 2026-11-05 删除，见 player-save-direct-commit.md §6）。*随后才请求 SceneManager 改派；迟到写受 owner / save_seq 围栏约束。
 
 完整准入、撤销、回滚与目标加载协议见[跨 zone 传送](cross-zone-scene-travel.md)及当前交接源码；本轮未运行联机验收。`ReleasePlayer` 受理、Kafka offset 和路由命令 broker ACK 均不能代替玩家 SQL 双表屏障。
 

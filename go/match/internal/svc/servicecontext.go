@@ -541,7 +541,7 @@ func NewServiceContextWithAdmission(c config.Config, writer authoritysql.WriterC
 		}
 		node, ok := inboxNodes.PickRandom()
 		if !ok {
-			return nil, fmt.Errorf("收件箱尚无正式发现端点")
+			return nil, fmt.Errorf("player inbox has no discovered endpoint yet")
 		}
 		conn, err := discovery.DialEndpoint(node.Endpoint)
 		if err != nil {

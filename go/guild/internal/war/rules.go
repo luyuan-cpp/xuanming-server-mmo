@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"sort"
 
+	battlepb "proto/battle"
 	pb "proto/guild"
 	tablepb "shared/generated/pb/table"
 	"shared/generated/table"
@@ -58,18 +59,92 @@ const (
 	DefaultFeudAcceptWindowSec     uint32 = 900  // 战书应战窗 15 分钟
 	DefaultFeudDurationSec         uint32 = 7200 // 宿敌约战持续 2 小时
 	DefaultFeudCooldownSec         uint32 = 86400
+	// FeudSettleGraceSec 约战到点后的结算宽限(流处理的 allowed lateness):约战结束前打完、结果还在 Kafka 路上的对局,
+	// 宽限内结算到照常计分;宽限过后才收官定胜负,更晚到的按非约战局结算。10 分钟盖住结果消费者对同一条结果的整条重试链
+	// (失败退避 1 秒起翻倍、30 秒封顶,第 20 次失败约 4–7.5 分钟后转死信)再加一次重平衡(kafka-go 默认会话超时 30 秒)。
+	// 收官晚几分钟只是战报晚到,漏计一局却可能翻转胜负。
+	FeudSettleGraceSec             uint32 = 600
 	FeudFreeDiminishFights         uint32 = 3 // 约战对手 30 分钟内前 3 场保持 100% 收益
 	StreakBroadcastMin             uint32 = 5 // 达成 5/8 连胜或终结 >=5 连胜触发全帮/战区捷报
 	DefaultDividendSilverPerShare  uint64 = 1500
 	DefaultDividendContribPerShare uint64 = 40
 )
 
-// guild_war_battle.bounty_outcome_tag 里追杀令的三种去向(0 无 / 1 终结连胜 / 5 破旗首功由结算其余步骤写)。
+// guild_war_battle.bounty_outcome_tag:结算页横幅报哪一项额外奖励(0 无)。同局几项都有时后写的盖前面:破旗首功盖终结连胜,
+// 追杀令去向(结算事务第 7 步写)盖前两项;横幅数额是胜方首人这一局全部额外奖励的合计。
 const (
+	BountyTagStreakEnded uint32 = 1 // 终结敌方连胜悬赏
 	BountyTagHunted      uint32 = 2 // 追杀成功销单
 	BountyTagCounterKill uint32 = 3 // 目标反杀一名追兵(未到撕单数)
 	BountyTagTorn        uint32 = 4 // 目标反杀够数撕单
+	BountyTagBannerBreak uint32 = 5 // 破旗首功
 )
+
+// ── 第 2 层每场奖励:数值以 docs/planning/guild-play-v2.md「第 2 层:每场即时战利品 + 连胜悬赏暴击」奖励表为准 ──────────
+// (2026-12-07 代码按策划表对齐,取舍与理由见 docs/planning/guild-play-v2-implementation-plan.md「帮战奖励数值对齐策划表」)
+
+// BonusReward 是一局里另发给某一个人的额外奖励:帮贡、银两、战功给本人,帮会资金给他这一局所在的帮(成局时冻结的帮会号)。
+// 连胜终结悬赏、破旗首功、追杀成功、反杀追兵都用它,同一个人一局拿到几种就相加。额外奖励不吃同对手递减与金脉 / 宿敌倍率,
+// 各自另有防刷规则:连胜须来自 >= 2 名不同对手、每帮限占 1 座灵脉、追杀 / 反杀银两每人每日限领 5 次。
+type BonusReward struct {
+	Contribution uint64
+	Silver       uint64
+	GuildFunds   uint64
+	Merit        uint64
+}
+
+// Plus 逐项相加。
+func (b BonusReward) Plus(o BonusReward) BonusReward {
+	return BonusReward{
+		Contribution: b.Contribution + o.Contribution,
+		Silver:       b.Silver + o.Silver,
+		GuildFunds:   b.GuildFunds + o.GuildFunds,
+		Merit:        b.Merit + o.Merit,
+	}
+}
+
+var (
+	// BannerBreakBonus 破旗首功(最后一击把敌帮灵脉旗势打空):+120 帮贡 / +5,000 银两 / +800 帮会资金 / +50 战功。
+	BannerBreakBonus = BonusReward{Contribution: 120, Silver: 5000, GuildFunds: 800, Merit: 50}
+	// BountyHuntBonus 执行追杀成功:+100 帮贡 / +200 帮会资金 / +25 战功。银两是托管赏金(BountyResolution.RewardSilver),不在这里。
+	BountyHuntBonus = BonusReward{Contribution: 100, GuildFunds: 200, Merit: 25}
+	// BountyCounterKillBonus 反杀追兵(每一次计数的反杀,撕单的那一次也算):+80 帮贡 / +3,000 银两 / +150 帮会资金 / +20 战功。
+	// 撕单另拿托管的一半(BountyResolution.RewardSilver)。
+	BountyCounterKillBonus = BonusReward{Contribution: 80, Silver: 3000, GuildFunds: 150, Merit: 20}
+)
+
+// 防挂机门槛(与 scene 的 660 材料、PVP 战斗银两及论剑排位同源):真人帮战负 / 平须 >= 3 回合、本人或本人宝宝 >= 2 个手动回合、
+// 整场有非零有效战斗贡献,才拿当局基础奖励。
+const (
+	MinRoundsForNonWinReward       uint32 = 3
+	MinManualRoundsForNonWinReward uint32 = 2
+)
+
+// EarnsBaseReward 报告一名参战者能不能拿这一局的基础奖励(帮贡 / 银两 / 战功,以及他那一方的帮会资金):
+// 中途逃跑的什么都不拿;赢的一方照拿;负 / 平要过防挂机门槛。s 是战斗服终局前冻结的本人结算原件,
+// 没有原件(旧格式结果)时负 / 平一律不给 —— 判不了就不发,不能把挂机送分当成有效对抗。
+func EarnsBaseReward(won, fled bool, s *battlepb.BattleSettlementData) bool {
+	if fled {
+		return false
+	}
+	if won {
+		return true
+	}
+	return s != nil && s.GetTotalRounds() >= MinRoundsForNonWinReward &&
+		s.GetManualActionRounds() >= MinManualRoundsForNonWinReward && s.GetEffectiveCombatContribution()
+}
+
+// SiegeFreeRepeats 30 分钟内打同一座守旗阵(同一帮的同一座灵脉;无主灵脉的守卫也算一座)前 6 场全额,
+// 第 7 场起按同对手递减的同一档走:50% / 20% / 0%,鼓励换目标或找活人打。
+const SiegeFreeRepeats uint32 = 6
+
+// SiegeDiminishPercent 按 30 分钟内已经打过同一座守旗阵的场数给本局收益百分比。
+func SiegeDiminishPercent(recentSieges uint32) uint32 {
+	if recentSieges < SiegeFreeRepeats {
+		return 100
+	}
+	return DiminishPercent(recentSieges - SiegeFreeRepeats + 1)
+}
 
 // LeylineInfo 灵脉静态元数据。
 type LeylineInfo struct {
@@ -80,7 +155,7 @@ type LeylineInfo struct {
 
 var AllLeylines = []LeylineInfo{
 	{ID: 1, Name: "八仙岛", SceneConfigID: 2},
-	{ID: 2, Name: "碧渊水宫", SceneConfigID: 5},
+	{ID: 2, Name: "青岚镇", SceneConfigID: 4},
 	{ID: 3, Name: "月汐湾", SceneConfigID: 3},
 }
 
@@ -162,6 +237,11 @@ func ResolveFeudWinner(issuerGuildID, targetGuildID uint64, issuerWins, targetWi
 	return 0
 }
 
+// FeudSettleAtMs 约战可以收官的时刻:到点(endsAtMs)后再等结算宽限 FeudSettleGraceSec。
+func FeudSettleAtMs(endsAtMs uint64) uint64 {
+	return endsAtMs + uint64(FeudSettleGraceSec)*1000
+}
+
 // FormatFeudSummary 生成约战收官战报碑摘要（纯服务端拼接，零玩家自由文本）。
 func FormatFeudSummary(rec *pb.GuildWarFeudRecord) string {
 	if rec == nil || rec.GetStatus() != uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_FINISHED) {
@@ -201,19 +281,22 @@ func ScaleReward(base uint64, diminishPct uint32, goldLeyline bool, goldBps uint
 	return v
 }
 
-// StreakBountyJackpot 终结连胜额外赏金：要求被终结者连胜 >= 3 且连胜期内击败过 >= 2 名不同对手。
-func StreakBountyJackpot(endedStreak uint32, distinctOpponents uint32) (contribution uint64, silver uint64) {
+// StreakBountyJackpot 终结连胜悬赏:被终结者连胜 >= 3 且连胜期内击败过 >= 2 名不同对手才发。按被终结的连胜数分 3 / 5 / 8+ 三档:
+// +100 / +200 / +350 帮贡、+3,000 / +6,000 / +10,000 银两;三档同为 +200 帮会资金、+20 战功。
+func StreakBountyJackpot(endedStreak uint32, distinctOpponents uint32) BonusReward {
 	if endedStreak < 3 || distinctOpponents < 2 {
-		return 0, 0
+		return BonusReward{}
 	}
+	bonus := BonusReward{GuildFunds: 200, Merit: 20}
 	switch {
 	case endedStreak >= 8:
-		return 400, 12000
+		bonus.Contribution, bonus.Silver = 350, 10000
 	case endedStreak >= 5:
-		return 200, 6000
+		bonus.Contribution, bonus.Silver = 200, 6000
 	default:
-		return 80, 2500
+		bonus.Contribution, bonus.Silver = 100, 3000
 	}
+	return bonus
 }
 
 // BountyTierSpec 追杀令三档固定费用、10% 销毁税与入池赏金（严禁自由填金额）。
@@ -291,22 +374,41 @@ type BountyResolution struct {
 	HunterPlayerID        uint64
 	ResolvedAtMs          uint64
 	OutcomeTag            uint32
-	// RewardSilver 给 RewardRecipientID(追杀成功 = 猎手,撕单 = 目标),受每日领赏上限约束。
+	// RewardRecipientID 是这一局从追杀令拿奖励的人:追杀成功 = 猎手,反杀(含撕单那一次)= 目标。
+	// RewardSilver 是他从托管里分到的银两(追杀成功 = 全部托管,撕单 = 一半,只反杀不撕单 = 0);
+	// Bonus 是追杀成功 / 反杀追兵的额外奖励(BountyHuntBonus / BountyCounterKillBonus),帮会资金给他这一局所在的帮。
+	// 托管份额与 Bonus.Silver 合成一条领赏指令(PayoutSilver),占一次当日领赏次数。
 	RewardRecipientID uint64
 	RewardSilver      uint64
+	Bonus             BonusReward
 	// 撕单时退给发布者的另一半:银两档退银两给发布者本人,公费档退帮会资金给发单帮(只会有一项非 0)。
 	IssuerRefundSilver     uint64
 	IssuerRefundGuildFunds uint64
+}
+
+// PayoutSilver 是这一局付给领赏人的全部银两:托管份额加反杀赏金。合成一条领赏指令,受每日领赏上限约束。
+func (r BountyResolution) PayoutSilver() uint64 {
+	return r.RewardSilver + r.Bonus.Silver
+}
+
+// CounterKillTearOf 撕单所需的不同追兵反杀数:配表填了用配表,否则用默认值(rule 为 nil 同样回默认值)。
+func CounterKillTearOf(rule *tablepb.GuildWarRuleTable) uint32 {
+	if rule.GetBountyCounterKillTear() > 0 {
+		return rule.GetBountyCounterKillTear()
+	}
+	return DefaultBountyCounterKillTear
 }
 
 // ResolveBounty 按追杀令行与本局事实给出去向(r2-gw#1 / r2-gw#2)。结算事务先按普通读调一次定计划、在锁序末尾锁住追杀令行
 // 再调一次,两次结果不同就说明中间被别的结算或到期收尾改过,整笔重算。
 //
 // 只有「追杀局 + 同区 + 有接单资格 + ACTIVE 未过期 + 防守方就是目标」才动追杀令:
-//   - 猎手胜:销单,托管全给猎手;
-//   - 目标胜且这名追兵与上一名反杀的不是同一人:反杀数 +1,到撕单数则撕单 —— 托管的一半(向下取整)给目标,
-//     其余退发布者:银两档退扣税后托管的另一半银两;公费档的赏金池是系统配给的、不是谁出的,退的是发单帮实付资金的一半
-//     (按实付比例退,与销单时「资金换赏金」的比例一致,撕单不会让发单帮倒赚)。
+//   - 猎手胜:销单,托管全给猎手,另发追杀成功奖励(BountyHuntBonus);
+//   - 目标胜且这名追兵与上一名反杀的不是同一人:反杀数 +1,目标拿反杀奖励(BountyCounterKillBonus);到撕单数则撕单 ——
+//     托管的一半(向下取整)也给目标,其余退发布者:银两档退扣税后托管的另一半银两;公费档的赏金池是系统配给的、不是谁出的,
+//     退的是发单帮实付资金的一半(按实付比例退,与销单时「资金换赏金」的比例一致,撕单不会让发单帮倒赚)。
+//
+// HunterWon / TargetWon 由调用方按「本方赢且本人没逃跑」给:追杀与反杀都得是本人打下来的。
 func ResolveBounty(b *pb.GuildWarBountyRecord, f BountyFacts) BountyResolution {
 	if f.WarBattleKind != pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_BOUNTY_HUNT || f.HunterID == 0 ||
 		!BountyHuntable(b, f.ZoneID, f.HunterGuildID, f.NowMs) || b.GetTargetPlayerId() != f.TargetID {
@@ -328,10 +430,13 @@ func ResolveBounty(b *pb.GuildWarBountyRecord, f BountyFacts) BountyResolution {
 		res.OutcomeTag = BountyTagHunted
 		res.RewardRecipientID = f.HunterID
 		res.RewardSilver = b.GetEscrowSilver()
+		res.Bonus = BountyHuntBonus
 		return res
 	case f.TargetWon && f.HunterID != b.GetLastCounterAttackerId():
 		res.CounterKills++
 		res.LastCounterAttackerID = f.HunterID
+		res.RewardRecipientID = b.GetTargetPlayerId()
+		res.Bonus = BountyCounterKillBonus
 		if res.CounterKills < f.CounterKillTear {
 			res.OutcomeTag = BountyTagCounterKill
 			return res
@@ -339,7 +444,6 @@ func ResolveBounty(b *pb.GuildWarBountyRecord, f BountyFacts) BountyResolution {
 		res.Status = uint32(pb.GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_TORN_BY_TARGET)
 		res.ResolvedAtMs = f.NowMs
 		res.OutcomeTag = BountyTagTorn
-		res.RewardRecipientID = b.GetTargetPlayerId()
 		res.RewardSilver = b.GetEscrowSilver() / 2
 		if b.GetTier() == uint32(pb.GuildWarBountyTier_GUILD_WAR_BOUNTY_TIER_GUILD_PUBLIC) {
 			res.IssuerRefundGuildFunds = b.GetEscrowGuildFunds() - b.GetEscrowGuildFunds()/2
@@ -360,18 +464,17 @@ func BountyExpiryRefund(b *pb.GuildWarBountyRecord) (silver, guildFunds uint64) 
 	return b.GetEscrowSilver(), 0
 }
 
-// BattleRewardInput 单局帮战结算输入（每方按胜负分别求单人基础奖励）。
+// BattleRewardInput 单局帮战结算输入（每方按胜负分别求单人基础奖励）。负与平同一档,所以不区分平局。
 type BattleRewardInput struct {
-	BattleKind        pb.GuildWarBattleKind
-	Won               bool
-	Draw              bool
-	DiminishPercent   uint32
-	IsGoldLeyline     bool
-	IsRivalGuild      bool
-	IsFeudActive      bool
-	GoldLeylineBps    uint32
-	RivalryBonusBps   uint32
-	Rule              *tablepb.GuildWarRuleTable
+	BattleKind      pb.GuildWarBattleKind
+	Won             bool
+	DiminishPercent uint32
+	IsGoldLeyline   bool
+	IsRivalGuild    bool
+	IsFeudActive    bool
+	GoldLeylineBps  uint32
+	RivalryBonusBps uint32
+	Rule            *tablepb.GuildWarRuleTable
 }
 
 type SideReward struct {
@@ -381,7 +484,11 @@ type SideReward struct {
 	Merit        uint64
 }
 
-// ComputeSideReward 计算进攻方或防守方单人基础帮战收益（不含连胜终结、破旗首功、追杀赏金）。
+// ComputeSideReward 计算进攻方或防守方单人基础帮战收益（不含连胜终结、破旗首功、追杀赏金）。基础档(帮贡 / 银两 / 帮会资金 / 战功):
+//   - 真人帮战胜 80 / 3,000 / 400 / 30;真人帮战负或平 35 / 1,200 / 150 / 12(每人还要过防挂机门槛,见 EarnsBaseReward);
+//   - 踢守旗阵 / 灵脉守卫胜 40 / 1,500 / 150 / 12;负全 0(打 AI 输了不给,免得挂机送分)。
+//
+// 帮贡、银两、战功是每人一份;帮会资金是这一方的帮这一局拿一份(调用方只在这一方有人拿到基础奖励时入账)。
 func ComputeSideReward(in BattleRewardInput) SideReward {
 	goldBps := in.GoldLeylineBps
 	if goldBps == 0 {
@@ -399,13 +506,11 @@ func ComputeSideReward(in BattleRewardInput) SideReward {
 	var baseContrib, baseSilver, baseFunds, baseMerit uint64
 	switch {
 	case isSiege && in.Won:
-		baseContrib, baseSilver, baseFunds, baseMerit = 55, 2000, 260, 20
+		baseContrib, baseSilver, baseFunds, baseMerit = 40, 1500, 150, 12
 	case isSiege:
-		baseContrib, baseSilver, baseFunds, baseMerit = 15, 500, 60, 5
+		return SideReward{}
 	case in.Won:
 		baseContrib, baseSilver, baseFunds, baseMerit = 80, 3000, 400, 30
-	case in.Draw:
-		baseContrib, baseSilver, baseFunds, baseMerit = 45, 1600, 200, 18
 	default:
 		baseContrib, baseSilver, baseFunds, baseMerit = 35, 1200, 150, 12
 	}
@@ -418,19 +523,24 @@ func ComputeSideReward(in BattleRewardInput) SideReward {
 }
 
 // BannerDelta 灵脉旗势变化与易主判定（每帮最多占领 1 座灵脉，已占 1 座破旗只发赏金不兼并）。
-// …Before 与 AttackerOwnsOther 是算它时用的那份事务外快照,结算事务在行锁内逐项比对(BasisHolds,r2-gw#3)。
+// …Before、AttackerOwnsOther 与 AttackerGuildGone 是算它时用的那份事务外快照,结算事务在行锁内逐项比对
+// (前三项与 AttackerOwnsOther 在第 4 步 BasisHolds,r2-gw#3;AttackerGuildGone 在第 1 步锁攻方帮会行时)。
 type BannerDelta struct {
 	HPBefore          uint32
 	OwnerBefore       uint64
 	ShieldUntilBefore uint64
 	AttackerOwnsOther bool
+	// AttackerGuildGone:算它时攻方帮已解散(帮会行不在)。开战之后才解散的帮占不了灵脉,破旗与「已占别座」一样回归无主;
+	// 否则解散事务释放完本帮灵脉之后,这一局又把灵脉判给一个不存在的帮,旗就永远插在一个查不到的帮会名下。
+	AttackerGuildGone bool
 	HPAfter           uint32
 	OwnerAfter        uint64
 	ShieldUntilAfter  uint64
 	BrokeBanner       bool
 	CapturedByWinner  bool
-	BreakBonusFunds   uint64
-	BreakBonusSilver  uint64
+	// BreakBonus 破旗首功(BannerBreakBonus),给攻方首人与攻方帮;没破旗、或打空的是无主灵脉的守卫旗时为零值。
+	// 攻方帮已解散时帮会资金那一项入不了账(帮会行不在)。
+	BreakBonus BonusReward
 }
 
 // BasisHolds 报告结算事务里锁住的本区灵脉行是否仍是算出 d 的那份快照(r2-gw#3):目标灵脉的主人、旗势、护盾到期都没变,
@@ -461,6 +571,7 @@ func ApplyBannerImpact(
 	currentShieldUntil uint64,
 	attackerGuildID uint64,
 	attackerAlreadyOwnsOther bool,
+	attackerGuildGone bool,
 	attackerWon bool,
 	isLivePvp bool,
 	isGoldLeyline bool,
@@ -501,6 +612,7 @@ func ApplyBannerImpact(
 		OwnerBefore:       currentOwner,
 		ShieldUntilBefore: currentShieldUntil,
 		AttackerOwnsOther: attackerAlreadyOwnsOther,
+		AttackerGuildGone: attackerGuildGone,
 		HPAfter:           currentHP,
 		OwnerAfter:        currentOwner,
 		ShieldUntilAfter:  currentShieldUntil,
@@ -529,10 +641,13 @@ func ApplyBannerImpact(
 	}
 	if dmg >= currentHP {
 		out.BrokeBanner = true
-		out.BreakBonusFunds = 1500
-		out.BreakBonusSilver = 5000
-		if attackerAlreadyOwnsOther {
-			// 已占 1 座：破旗只清敌旗并享破旗首功赏金，不兼并第 2 座。
+		if currentOwner != 0 {
+			// 破旗首功只给打空敌帮战旗的一击。无主灵脉的守卫旗不算:未占领帮打空它拿到的是灵脉本身;已占别座的帮打空它,
+			// 灵脉照旧无主、旗势重置 —— 若也发首功,就能对着同一座无主灵脉反复打空刷首功。
+			out.BreakBonus = BannerBreakBonus
+		}
+		if attackerAlreadyOwnsOther || attackerGuildGone {
+			// 已占 1 座：破旗只清敌旗并享破旗首功赏金，不兼并第 2 座。攻方帮已解散同样占不了，灵脉回归无主。
 			out.OwnerAfter = 0
 			out.HPAfter = initHP
 			out.ShieldUntilAfter = 0
@@ -579,42 +694,42 @@ func validateWarTables(
 	dungeonExists func(uint32) bool,
 ) error {
 	if rule == nil {
-		return fmt.Errorf("GuildWarRule 缺少规则行 id=%d", RuleRowID)
+		return fmt.Errorf("GuildWarRule is missing the rule row id=%d", RuleRowID)
 	}
 	if rule.GetLeylineMaxBannerHp() == 0 || rule.GetLeylineCaptureInitHp() == 0 || rule.GetLeylineCaptureInitHp() > rule.GetLeylineMaxBannerHp() {
-		return fmt.Errorf("GuildWarRule id=%d 灵脉旗势范围无效(init=%d, max=%d)", RuleRowID, rule.GetLeylineCaptureInitHp(), rule.GetLeylineMaxBannerHp())
+		return fmt.Errorf("GuildWarRule id=%d has an invalid leyline banner HP range (init=%d, max=%d)", RuleRowID, rule.GetLeylineCaptureInitHp(), rule.GetLeylineMaxBannerHp())
 	}
 	if rule.GetGarrisonMaxSlots() == 0 || rule.GetGarrisonMaxSlots() > 5 {
-		return fmt.Errorf("GuildWarRule id=%d garrison_max_slots=%d 越界(1..5)", RuleRowID, rule.GetGarrisonMaxSlots())
+		return fmt.Errorf("GuildWarRule id=%d garrison_max_slots=%d is out of range (1..5)", RuleRowID, rule.GetGarrisonMaxSlots())
 	}
 	if rule.GetBountyTaxBps() >= 10000 {
-		return fmt.Errorf("GuildWarRule id=%d bounty_tax_bps=%d 必须小于 10000", RuleRowID, rule.GetBountyTaxBps())
+		return fmt.Errorf("GuildWarRule id=%d bounty_tax_bps=%d must be less than 10000", RuleRowID, rule.GetBountyTaxBps())
 	}
 	if rule.GetBountyCounterKillTear() == 0 {
-		return fmt.Errorf("GuildWarRule id=%d bounty_counter_kill_tear 必须大于 0", RuleRowID)
+		return fmt.Errorf("GuildWarRule id=%d bounty_counter_kill_tear must be greater than 0", RuleRowID)
 	}
 	if rule.GetBattleConfigId() == 0 || !dungeonExists(rule.GetBattleConfigId()) {
-		return fmt.Errorf("GuildWarRule id=%d battle_config_id=%d 在 Dungeon 表中不存在", RuleRowID, rule.GetBattleConfigId())
+		return fmt.Errorf("GuildWarRule id=%d battle_config_id=%d does not exist in the Dungeon table", RuleRowID, rule.GetBattleConfigId())
 	}
 	if len(milestones) == 0 || len(milestones) > 8 {
-		return fmt.Errorf("GuildWarMilestone 行数=%d 越界(1..8)", len(milestones))
+		return fmt.Errorf("GuildWarMilestone row count=%d is out of range (1..8)", len(milestones))
 	}
 	ordered := append([]*tablepb.GuildWarMilestoneTable(nil), milestones...)
 	sort.Slice(ordered, func(i, j int) bool { return ordered[i].GetId() < ordered[j].GetId() })
 	var prevMerit uint64
 	for idx, row := range ordered {
 		if row == nil || row.GetId() != uint32(idx+1) {
-			return fmt.Errorf("GuildWarMilestone id 必须从 1 连续递增")
+			return fmt.Errorf("GuildWarMilestone id must increase contiguously from 1")
 		}
 		if row.GetRequiredGuildMerit() <= prevMerit {
-			return fmt.Errorf("GuildWarMilestone id=%d required_guild_merit=%d 必须严格递增", row.GetId(), row.GetRequiredGuildMerit())
+			return fmt.Errorf("GuildWarMilestone id=%d required_guild_merit=%d must be strictly increasing", row.GetId(), row.GetRequiredGuildMerit())
 		}
 		prevMerit = row.GetRequiredGuildMerit()
 		if row.GetRewardItem1Id() != 0 && (!itemExists(row.GetRewardItem1Id()) || row.GetRewardItem1Count() == 0) {
-			return fmt.Errorf("GuildWarMilestone id=%d reward_item1 无效", row.GetId())
+			return fmt.Errorf("GuildWarMilestone id=%d reward_item1 is invalid", row.GetId())
 		}
 		if row.GetRewardItem2Id() != 0 && (!itemExists(row.GetRewardItem2Id()) || row.GetRewardItem2Count() == 0) {
-			return fmt.Errorf("GuildWarMilestone id=%d reward_item2 无效", row.GetId())
+			return fmt.Errorf("GuildWarMilestone id=%d reward_item2 is invalid", row.GetId())
 		}
 	}
 	return nil

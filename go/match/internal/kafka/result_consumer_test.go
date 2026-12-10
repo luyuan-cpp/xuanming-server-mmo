@@ -175,11 +175,11 @@ func TestGlobalResultStartupRequiresCompletionRecorderBeforeKafka(t *testing.T) 
 	handle := func(context.Context, *kafkapb.BattleResultEvent) error { return nil }
 	recorder := func(context.Context, *kafkapb.BattleResultEvent, []byte, string, int, int64) error { return nil }
 	config := ResultConsumerConfig{RequireDurability: true}
-	require.ErrorContains(t, StartResultConsumer(context.Background(), config, handle, nil), "完整来源归档")
-	require.ErrorContains(t, StartResultConsumer(context.Background(), config, nil, recorder), "完整来源归档")
+	require.ErrorContains(t, StartResultConsumer(context.Background(), config, handle, nil), "completion source archive")
+	require.ErrorContains(t, StartResultConsumer(context.Background(), config, nil, recorder), "completion source archive")
 	// lag 探针的关停 join 缺失同样在碰 Kafka 之前拒绝(没配 broker,走到 EnsureResultTopic 会报另一条错)。
 	config.GroupID = "match-rating"
-	require.ErrorContains(t, StartResultConsumer(context.Background(), config, handle, recorder), "lag 探针")
+	require.ErrorContains(t, StartResultConsumer(context.Background(), config, handle, recorder), "lag probe")
 }
 
 // 第 6 条:消费 goroutine 只能是排空 owner 的 Run,它由 BindOwner 登记、StopAndReport 经 CloseAndReport 等它返回。
@@ -189,12 +189,12 @@ func TestGlobalResultStartupRequiresJoinedOwnerBeforeKafka(t *testing.T) {
 	recorder := func(context.Context, *kafkapb.BattleResultEvent, []byte, string, int, int64) error { return nil }
 	bindProbe := func(<-chan struct{}) error { return nil }
 	config := ResultConsumerConfig{GroupID: "match-rating", BindLagProbe: bindProbe}
-	require.ErrorContains(t, StartResultConsumer(context.Background(), config, handle, recorder), "排空 relay")
+	require.ErrorContains(t, StartResultConsumer(context.Background(), config, handle, recorder), "drain relay")
 	config.RelayAdmission = drainproof.New()
-	require.ErrorContains(t, StartResultConsumer(context.Background(), config, handle, recorder), "生命周期 owner",
+	require.ErrorContains(t, StartResultConsumer(context.Background(), config, handle, recorder), "lifecycle owner",
 		"有 relay 没 BindOwner 也不能起:owner 的 goroutine 没人收口")
 	config.RelayAdmission, config.BindOwner = nil, func(*kafkautil.BoundConsumerGroup) error { return nil }
-	require.ErrorContains(t, StartResultConsumer(context.Background(), config, handle, recorder), "排空 relay")
+	require.ErrorContains(t, StartResultConsumer(context.Background(), config, handle, recorder), "drain relay")
 }
 
 // lag 探针纳入关停 join:起 goroutine 之前把退出信号交给 BindLagProbe;ctx 结束后探针退出、信号关闭(svc 的 StopAndReport 等的就是它)。

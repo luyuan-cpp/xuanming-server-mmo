@@ -14,7 +14,7 @@ ranked_pvp8B首测规则HPZ人宠会武b卷三 · 季游奇谈jUI/TrialJo
 �i (2
 dual_guard8B首测规则HPZ困难·双卫同阵b卷一 · 破阵试炼jUI/TrialJournal/guard_dualpzboss_trial:hard:dual_guard��困难破阵终极合阵：回春护卫与护势护卫同场联防错峰，驱散崩势、断疗反噬与化劲破绽环环相扣。
 �� (2	wild_wind8B首测规则HPZ八景岛·风眼引风b卷四 · 三境明雷jUI/TrialJournal/wild_windzboss_trial:wild:wind�l八景岛明雷首领：每 3 回合蓄风点名，次拍未借防御或护盾化解风击将折损阵脚。
-�� (2	wild_bell8B首测规则HPZ碧渊水宫·水镜钟鸣b卷四 · 三境明雷jUI/TrialJournal/wild_bellzboss_trial:wild:bell��碧渊水宫明雷首领：每 2 回合交替「阳钟（物理增伤）」与「阴鼓（法术增伤）」，双系应律破阵。
+�� (2	wild_bell8B首测规则HPZ青岚镇·水镜钟鸣b卷四 · 三境明雷jUI/TrialJournal/wild_bellzboss_trial:wild:bell��青岚镇明雷首领：每 2 回合交替「阳钟（物理增伤）」与「阴鼓（法术增伤）」，双系应律破阵。
 �� (2	wild_tide8B首测规则HPZ月汐湾·涨退潮b卷四 · 三境明雷jUI/TrialJournal/wild_tidezboss_trial:wild:tide��月汐湾明雷首领：每 2 回合交替「涨潮（首领承伤 -25%）」与「退潮（首领承伤 +20%）」，蓄势抢退潮收官。
 �� (2rescue8B首测规则HPZ护卫救援 · 玄脉b卷三 · 季游奇谈jUI/TrialJournal/season_rescuezboss_trial:normal:rescue��玄脉之季限时护卫救援：8 回合内击败破阵首领并保住己方回春护卫，可带公平 3×3 免费预设直接挑战。
 �� 2polarity_5v58B首测规则HPZ物法易势 5V5 · 玄脉b卷三 · 季游奇谈jUI/TrialJournal/season_polarityzpolarity_5v5:110�v玄脉之季 5V5 物法易势娱乐团战：每 2 回合交替物势/法势增伤 15%，免费 3×3 预设零掉分。

@@ -31,7 +31,7 @@
 
 - **复核方式：** 全部 medium 加 2 条同根因的 low，按根因分 5 组，每组一名复核员，任务是逐条尝试推翻。
 - **不在范围内：**
-  - Java 版服务器仓库（`D:\luyuan\xuanming-server-mmo`）。
+  - Java 版服务器仓库（`luyuan-java/xuanming-server-mmo`）。
   - Unity 客户端。
 - **各区域未逐行读完的部分：**
   - `player_lifecycle.cpp` 的若干段：交接取证、改派待确认表、EnterScene 应答分派。
@@ -144,7 +144,7 @@
   - `bag_test`：`ItemGuidShortageDefersWholeSettlementBeforeGold`、`ExactItemGuidCapacityCoversTemporaryFallback`、`BagServiceNewInstanceBound.*`、`GmCurrencyBlockSkipsGoldButAppliesRestOfSettlement`、`GlobalCurrencyGainBlockSkipsGoldButAppliesRestOfSettlement`。
   - `turn_battle_engine_test`：`ResultIsNeverSentBeforePersonalSettlementsAreDurable`、`FailedStagingUsesMonotonicBoundedBackoff`、`PersonalSettlementPayloadsAreTheFrozenSourceBytes`、`PersonalSettlementPayloadsRejectIncompleteSource`。既有 3 个 `BattleResultCommit` 用例补了落库前置步骤，断言没有改。
   - battle 节点的 Redis / Kafka 编排没有单测接缝，`BattleRoomManager` 绑在两个单例上，停机丢结算无法在单测里稳定复现。替代验证见 `docs/PROGRESS.md` 同日条目的可选冒烟。
-- **Java 版**（`D:\luyuan\xuanming-server-mmo`，0.1.0-SNAPSHOT）：只读核实，三条都有同样问题，**待做**。
+- **Java 版**（`luyuan-java/xuanming-server-mmo`，0.1.0-SNAPSHOT）：只读核实，三条都有同样问题，**待做**。
   - 第 1 条：`BattleSettlementService.applyGained` 不区分发号失败与包满，照常 `ledger.record`。
   - 第 2 条：金币 `!change.ok()` 一律整笔 DEFERRED。PARITY 第 134 行把它登记为照搬的基线怪癖 B7。
   - 第 3 条：`BattleRoomServiceImpl` 回执后才落 pending，`abortAll` 不派发。

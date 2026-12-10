@@ -41,6 +41,9 @@ public:
         std::function<void(Guid, PlayerEnterContext)> activate;
         std::function<void(Guid)> freeze;
         std::function<void(Guid, uint32_t)> reject;
+        // 更新世代在 SQL 确认之后没能激活,更早世代的持有已被取代(参数是被拒的那个世代)。默认
+        // PlayerLifecycleSystem::RetireSupersededHolder:本节点还活着的更早世代实体按资格被取代退出。
+        std::function<void(Guid, uint64_t)> retireSuperseded;
         std::function<bool(Guid)> hasPendingLoad;
         std::function<bool(Guid)> hasUnsettledSave;
         // 直接测生命周期的宿主显式提供 SQL 已确认原件；默认空，不能覆盖授权判定。
@@ -57,6 +60,7 @@ public:
         std::shared_ptr<RoleAdmissionState> previous;
     };
     static void RequestEnter(Guid playerId, PlayerEnterContext context);
+    // 这个世代现在还能不能持有:是当前授权的世代、没被封存或关闭、没被 SQL 确认过却没能激活的更新世代取代,修订一致。
     static bool Allows(Guid playerId, uint64_t generation, uint64_t ownerRevision);
     static bool IsSealed(Guid playerId);
     static std::optional<common::base::RoleAdmissionIdentity> ConfirmedIdentity(Guid playerId);
@@ -71,6 +75,7 @@ public:
     // 这份快照是不是本实体当前入场、当前代次的提交。快照只在提交之后才替换(规格 §6),核对身份就够,不需要再读证据。
     // 输入必须是本实体当前快照,两子表player相同;E/q来自原不可变提交钩子且非零。只在scene loop线程调用。
     static bool IsSnapshotCommitted(entt::entity player, const PlayerAllData& snapshot);
+    // 没有本进程原件(没登记过,或关到当前世代后已被 Tick 回收)回 false,不声称排空。
     static bool Seal(const common::base::RoleTradeSeal& seal);
     static bool AcceptSeal(const SealAccountRoleTradeRequest& request);
     static void ObserveSave(Guid playerId, uint64_t ownerEpoch, uint64_t saveSeq);
@@ -82,6 +87,7 @@ public:
     static void OnDestroyed(Guid playerId);
     static void BeginCallback(Guid playerId);
     static void EndCallback(Guid playerId);
+    // 重发在途的登记、栅栏与撤销;实体与存盘都结清后发 Close 或排空 ACK;回收关到当前世代、没有在途步骤的原件。
     static void Tick();
     // 本线程对该玩家还有没结清的入场登记:SQL 登记 / handoff_fence 登记在途或待重发、登记撤销在途或待发、或登记相关回调未到。
     // 会话结束凭证(PlayerLifecycleSystem::HandleSessionEndedRelease)据此判"本节点可能正在建立持有":这段时间里

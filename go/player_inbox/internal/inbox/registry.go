@@ -99,7 +99,7 @@ var payloadRules = map[inboxpb.PlayerInboxMessageType]payloadRule{
 func validateBattlePayload(m proto.Message) error {
 	p, ok := m.(*battlepb.BattleSettlementData)
 	if !ok || p.GetPlayerId() == 0 || p.GetBattleId() == 0 || battlePayloadHasUnknown(p.ProtoReflect()) {
-		return fmt.Errorf("%w: Battle原件身份或终局无效", errPayloadRule)
+		return fmt.Errorf("%w: the Battle original has an invalid identity or outcome", errPayloadRule)
 	}
 	switch outcome := p.GetOutcome(); {
 	case outcome >= battlepb.EBattleOutcome_BATTLE_OUTCOME_SIDE_A_WIN && outcome <= battlepb.EBattleOutcome_BATTLE_OUTCOME_DRAW:
@@ -107,7 +107,7 @@ func validateBattlePayload(m proto.Message) error {
 	case outcome == battlepb.EBattleOutcome_BATTLE_OUTCOME_VOID && voidSettlementHasNoEffects(p):
 		return nil
 	}
-	return fmt.Errorf("%w: Battle原件身份或终局无效", errPayloadRule)
+	return fmt.Errorf("%w: the Battle original has an invalid identity or outcome", errPayloadRule)
 }
 
 // voidSettlementFields 是作废结算允许带的字段:身份、作废结局与只供展示的字段。与 Match 写作废结算的字段

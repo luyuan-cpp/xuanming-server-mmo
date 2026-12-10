@@ -72,7 +72,7 @@ func (r *TrialLobbyRepo) LoadConsents(ctx context.Context, lobby *TrialLobby) ([
 		}
 		value := &pb.GuildTrialLobbyConsent{}
 		if proto.Unmarshal(raw, value) != nil || value.LobbyId != lobby.LobbyID || value.Identity.GetPlayerId() != player || !accountdirectory.ValidAccount(value.Identity.GetAccount()) || value.Identity.GetOwnerRevision() == 0 {
-			return nil, errors.New("历练邀请原同意身份缺失或非法")
+			return nil, errors.New("trial invite original consent identity is missing or invalid")
 		}
 		out = append(out, value.Identity)
 	}

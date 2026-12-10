@@ -353,7 +353,7 @@ TEST_F(PlayerMissionSystemTest, ClaimedRewardAndStableItemIdsSurviveReloadWithou
     mission_marshal::Marshal(player, quest);
     bag_marshal::Marshal(player, bag);
     std::set<uint64_t> before;
-    for (const auto& item : bag.items()) before.insert(item.item_uuid());
+    for (const auto& item : bag.items()) before.insert(item.instance().item_id());
     bag_marshal::Unmarshal(player, bag);
     mission_marshal::Unmarshal(player, quest);
     EXPECT_EQ(kRewardAlreadyClaimed, PlayerMissionSystem::ClaimReward(player, 0, 12));
@@ -361,7 +361,7 @@ TEST_F(PlayerMissionSystemTest, ClaimedRewardAndStableItemIdsSurviveReloadWithou
     BagAllData after;
     bag_marshal::Marshal(player, after);
     std::set<uint64_t> afterIds;
-    for (const auto& item : after.items()) afterIds.insert(item.item_uuid());
+    for (const auto& item : after.items()) afterIds.insert(item.instance().item_id());
     EXPECT_EQ(before, afterIds);
 }
 

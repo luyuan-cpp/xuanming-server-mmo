@@ -68,6 +68,8 @@ enum BattleHighlightKind : int;
 extern const uint32_t BattleHighlightKind_internal_data_[];
 enum BattlePingKind : int;
 extern const uint32_t BattlePingKind_internal_data_[];
+enum SkillCloneRuleKind : int;
+extern const uint32_t SkillCloneRuleKind_internal_data_[];
 enum TournamentLeylineElement : int;
 extern const uint32_t TournamentLeylineElement_internal_data_[];
 enum eBattleActionType : int;
@@ -495,6 +497,9 @@ template <>
 internal::EnumTraitsT<::BattlePingKind_internal_data_>
     internal::EnumTraitsImpl::value<::BattlePingKind>;
 template <>
+internal::EnumTraitsT<::SkillCloneRuleKind_internal_data_>
+    internal::EnumTraitsImpl::value<::SkillCloneRuleKind>;
+template <>
 internal::EnumTraitsT<::TournamentLeylineElement_internal_data_>
     internal::EnumTraitsImpl::value<::TournamentLeylineElement>;
 template <>
@@ -718,6 +723,48 @@ template <>
 [[nodiscard]] inline bool eBattleHitKind_Parse(
     ::absl::string_view name, eBattleHitKind* PROTOBUF_NONNULL value) {
   return ::google::protobuf::internal::ParseNamedEnum<eBattleHitKind>(eBattleHitKind_descriptor(), name,
+                                           value);
+}
+enum SkillCloneRuleKind : int {
+  SKILL_CLONE_NONE = 0,
+  SKILL_CLONE_GLOBAL_SET = 1,
+  SKILL_CLONE_TEAM_SPLIT = 2,
+  SKILL_CLONE_SINGLE_SKILL = 3,
+  SkillCloneRuleKind_INT_MIN_SENTINEL_DO_NOT_USE_ =
+      ::std::numeric_limits<::int32_t>::min(),
+  SkillCloneRuleKind_INT_MAX_SENTINEL_DO_NOT_USE_ =
+      ::std::numeric_limits<::int32_t>::max(),
+};
+
+extern const uint32_t SkillCloneRuleKind_internal_data_[];
+inline constexpr SkillCloneRuleKind SkillCloneRuleKind_MIN =
+    static_cast<SkillCloneRuleKind>(0);
+inline constexpr SkillCloneRuleKind SkillCloneRuleKind_MAX =
+    static_cast<SkillCloneRuleKind>(3);
+[[nodiscard]] inline bool SkillCloneRuleKind_IsValid(int value) {
+  return 0 <= value && value <= 3;
+}
+inline constexpr int SkillCloneRuleKind_ARRAYSIZE = 3 + 1;
+[[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
+SkillCloneRuleKind_descriptor();
+[[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(SkillCloneRuleKind) {
+  return SkillCloneRuleKind_descriptor();
+}
+template <typename T>
+[[nodiscard]] const ::std::string& SkillCloneRuleKind_Name(T value) {
+  static_assert(::std::is_same<T, SkillCloneRuleKind>::value ||
+                    ::std::is_integral<T>::value,
+                "Incorrect type passed to SkillCloneRuleKind_Name().");
+  return SkillCloneRuleKind_Name(static_cast<SkillCloneRuleKind>(value));
+}
+template <>
+[[nodiscard]] inline const ::std::string& SkillCloneRuleKind_Name(SkillCloneRuleKind value) {
+  return ::google::protobuf::internal::NameOfDenseEnum<SkillCloneRuleKind_descriptor, 0, 3>(
+      static_cast<int>(value));
+}
+[[nodiscard]] inline bool SkillCloneRuleKind_Parse(
+    ::absl::string_view name, SkillCloneRuleKind* PROTOBUF_NONNULL value) {
+  return ::google::protobuf::internal::ParseNamedEnum<SkillCloneRuleKind>(SkillCloneRuleKind_descriptor(), name,
                                            value);
 }
 enum BattlePingKind : int {
@@ -4405,6 +4452,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CustomDuelRules final : public ::go
     kChallengerPetPresetIdFieldNumber = 7,
     kRematchSourceBattleIdFieldNumber = 9,
     kSkillBanSlotsPerTeamFieldNumber = 8,
+    kSkillCloneRuleFieldNumber = 10,
   };
   // uint32 round_limit_override = 3;
   void clear_round_limit_override() ;
@@ -4496,11 +4544,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CustomDuelRules final : public ::go
   void _internal_set_skill_ban_slots_per_team(::uint32_t value);
 
   public:
+  // .SkillCloneRuleKind skill_clone_rule = 10;
+  void clear_skill_clone_rule() ;
+  [[nodiscard]] ::SkillCloneRuleKind skill_clone_rule() const;
+  void set_skill_clone_rule(::SkillCloneRuleKind value);
+
+  private:
+  ::SkillCloneRuleKind _internal_skill_clone_rule() const;
+  void _internal_set_skill_clone_rule(::SkillCloneRuleKind value);
+
+  public:
   // @@protoc_insertion_point(class_scope:CustomDuelRules)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 9,
+      ::google::protobuf::internal::TcParseTable<4, 10,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -4538,6 +4596,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CustomDuelRules final : public ::go
     ::uint32_t challenger_pet_preset_id_;
     ::uint64_t rematch_source_battle_id_;
     ::uint32_t skill_ban_slots_per_team_;
+    int skill_clone_rule_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -6530,6 +6589,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePrepPlayerState final : publi
   // accessors -------------------------------------------------------
   enum : int {
     kNominatedBanSkillIdsFieldNumber = 8,
+    kNominatedCloneSkillIdsFieldNumber = 10,
     kSelectedPetNameFieldNumber = 6,
     kPlayerIdFieldNumber = 1,
     kTeamIndexFieldNumber = 2,
@@ -6557,6 +6617,26 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePrepPlayerState final : publi
   private:
   const ::google::protobuf::RepeatedField<::uint32_t>& _internal_nominated_ban_skill_ids() const;
   ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_nominated_ban_skill_ids();
+
+  public:
+  // repeated uint32 nominated_clone_skill_ids = 10;
+  [[nodiscard]] int nominated_clone_skill_ids_size()
+      const;
+  private:
+  int _internal_nominated_clone_skill_ids_size() const;
+
+  public:
+  void clear_nominated_clone_skill_ids() ;
+  [[nodiscard]] ::uint32_t nominated_clone_skill_ids(int index) const;
+  void set_nominated_clone_skill_ids(int index, ::uint32_t value);
+  void add_nominated_clone_skill_ids(::uint32_t value);
+  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint32_t>& nominated_clone_skill_ids()
+      const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL mutable_nominated_clone_skill_ids();
+
+  private:
+  const ::google::protobuf::RepeatedField<::uint32_t>& _internal_nominated_clone_skill_ids() const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_nominated_clone_skill_ids();
 
   public:
   // string selected_pet_name = 6;
@@ -6648,7 +6728,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePrepPlayerState final : publi
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 9,
+      ::google::protobuf::internal::TcParseTable<4, 10,
                           0, 55,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -6679,6 +6759,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePrepPlayerState final : publi
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::RepeatedField<::uint32_t> nominated_ban_skill_ids_;
     ::google::protobuf::internal::CachedSize _nominated_ban_skill_ids_cached_byte_size_;
+    ::google::protobuf::RepeatedField<::uint32_t> nominated_clone_skill_ids_;
+    ::google::protobuf::internal::CachedSize _nominated_clone_skill_ids_cached_byte_size_;
     ::google::protobuf::internal::ArenaStringPtr selected_pet_name_;
     ::uint64_t player_id_;
     ::uint32_t team_index_;
@@ -11375,12 +11457,16 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePrepState final : public ::go
     kTeamEffectiveBanSkillIdsFieldNumber = 9,
     kSelfRivalriesFieldNumber = 10,
     kTeammateEquippedSkillIdsFieldNumber = 13,
+    kCloneCandidateSkillIdsFieldNumber = 16,
+    kTeamEffectiveCloneSkillIdsFieldNumber = 17,
     kDeadlineMsFieldNumber = 2,
     kActiveFieldNumber = 1,
     kDurationSecondsFieldNumber = 3,
     kSkillBanSlotsPerTeamFieldNumber = 7,
     kSkillProtectSlotsPerTeamFieldNumber = 11,
     kTeamEffectiveProtectedSkillIdFieldNumber = 12,
+    kSkillCloneRuleFieldNumber = 14,
+    kCloneVoteSlotsPerPlayerFieldNumber = 15,
   };
   // repeated .BattlePrepSealOption self_available_seals = 4;
   [[nodiscard]] int self_available_seals_size()
@@ -11526,6 +11612,46 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePrepState final : public ::go
   ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_teammate_equipped_skill_ids();
 
   public:
+  // repeated uint32 clone_candidate_skill_ids = 16;
+  [[nodiscard]] int clone_candidate_skill_ids_size()
+      const;
+  private:
+  int _internal_clone_candidate_skill_ids_size() const;
+
+  public:
+  void clear_clone_candidate_skill_ids() ;
+  [[nodiscard]] ::uint32_t clone_candidate_skill_ids(int index) const;
+  void set_clone_candidate_skill_ids(int index, ::uint32_t value);
+  void add_clone_candidate_skill_ids(::uint32_t value);
+  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint32_t>& clone_candidate_skill_ids()
+      const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL mutable_clone_candidate_skill_ids();
+
+  private:
+  const ::google::protobuf::RepeatedField<::uint32_t>& _internal_clone_candidate_skill_ids() const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_clone_candidate_skill_ids();
+
+  public:
+  // repeated uint32 team_effective_clone_skill_ids = 17;
+  [[nodiscard]] int team_effective_clone_skill_ids_size()
+      const;
+  private:
+  int _internal_team_effective_clone_skill_ids_size() const;
+
+  public:
+  void clear_team_effective_clone_skill_ids() ;
+  [[nodiscard]] ::uint32_t team_effective_clone_skill_ids(int index) const;
+  void set_team_effective_clone_skill_ids(int index, ::uint32_t value);
+  void add_team_effective_clone_skill_ids(::uint32_t value);
+  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint32_t>& team_effective_clone_skill_ids()
+      const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL mutable_team_effective_clone_skill_ids();
+
+  private:
+  const ::google::protobuf::RepeatedField<::uint32_t>& _internal_team_effective_clone_skill_ids() const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_team_effective_clone_skill_ids();
+
+  public:
   // uint64 deadline_ms = 2;
   void clear_deadline_ms() ;
   [[nodiscard]] ::uint64_t deadline_ms() const;
@@ -11586,11 +11712,31 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePrepState final : public ::go
   void _internal_set_team_effective_protected_skill_id(::uint32_t value);
 
   public:
+  // .SkillCloneRuleKind skill_clone_rule = 14;
+  void clear_skill_clone_rule() ;
+  [[nodiscard]] ::SkillCloneRuleKind skill_clone_rule() const;
+  void set_skill_clone_rule(::SkillCloneRuleKind value);
+
+  private:
+  ::SkillCloneRuleKind _internal_skill_clone_rule() const;
+  void _internal_set_skill_clone_rule(::SkillCloneRuleKind value);
+
+  public:
+  // uint32 clone_vote_slots_per_player = 15;
+  void clear_clone_vote_slots_per_player() ;
+  [[nodiscard]] ::uint32_t clone_vote_slots_per_player() const;
+  void set_clone_vote_slots_per_player(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_clone_vote_slots_per_player() const;
+  void _internal_set_clone_vote_slots_per_player(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:BattlePrepState)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 13,
+      ::google::protobuf::internal::TcParseTable<5, 17,
                           4, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -11629,12 +11775,18 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePrepState final : public ::go
     ::google::protobuf::RepeatedPtrField< ::RankedRivalryEncounter > self_rivalries_;
     ::google::protobuf::RepeatedField<::uint32_t> teammate_equipped_skill_ids_;
     ::google::protobuf::internal::CachedSize _teammate_equipped_skill_ids_cached_byte_size_;
+    ::google::protobuf::RepeatedField<::uint32_t> clone_candidate_skill_ids_;
+    ::google::protobuf::internal::CachedSize _clone_candidate_skill_ids_cached_byte_size_;
+    ::google::protobuf::RepeatedField<::uint32_t> team_effective_clone_skill_ids_;
+    ::google::protobuf::internal::CachedSize _team_effective_clone_skill_ids_cached_byte_size_;
     ::uint64_t deadline_ms_;
     bool active_;
     ::uint32_t duration_seconds_;
     ::uint32_t skill_ban_slots_per_team_;
     ::uint32_t skill_protect_slots_per_team_;
     ::uint32_t team_effective_protected_skill_id_;
+    int skill_clone_rule_;
+    ::uint32_t clone_vote_slots_per_player_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -12397,9 +12549,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RankedMatchContext final : public :
     kRankGenerationFieldNumber = 3,
     kTeamSizeFieldNumber = 5,
     kSkillBanSlotsPerTeamFieldNumber = 10,
-    kPeakRatingCentiFieldNumber = 13,
     kUseFreePresetFieldNumber = 8,
     kAllowPublicSpectateFieldNumber = 12,
+    kSkillCloneRuleFieldNumber = 14,
+    kPeakRatingCentiFieldNumber = 13,
     kMemberWinStreaksFieldNumber = 9,
   };
   // repeated .RankedMemberLoadout members = 7;
@@ -12524,16 +12677,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RankedMatchContext final : public :
   void _internal_set_skill_ban_slots_per_team(::uint32_t value);
 
   public:
-  // int64 peak_rating_centi = 13;
-  void clear_peak_rating_centi() ;
-  [[nodiscard]] ::int64_t peak_rating_centi() const;
-  void set_peak_rating_centi(::int64_t value);
-
-  private:
-  ::int64_t _internal_peak_rating_centi() const;
-  void _internal_set_peak_rating_centi(::int64_t value);
-
-  public:
   // bool use_free_preset = 8;
   void clear_use_free_preset() ;
   [[nodiscard]] bool use_free_preset() const;
@@ -12552,6 +12695,26 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RankedMatchContext final : public :
   private:
   bool _internal_allow_public_spectate() const;
   void _internal_set_allow_public_spectate(bool value);
+
+  public:
+  // .SkillCloneRuleKind skill_clone_rule = 14;
+  void clear_skill_clone_rule() ;
+  [[nodiscard]] ::SkillCloneRuleKind skill_clone_rule() const;
+  void set_skill_clone_rule(::SkillCloneRuleKind value);
+
+  private:
+  ::SkillCloneRuleKind _internal_skill_clone_rule() const;
+  void _internal_set_skill_clone_rule(::SkillCloneRuleKind value);
+
+  public:
+  // int64 peak_rating_centi = 13;
+  void clear_peak_rating_centi() ;
+  [[nodiscard]] ::int64_t peak_rating_centi() const;
+  void set_peak_rating_centi(::int64_t value);
+
+  private:
+  ::int64_t _internal_peak_rating_centi() const;
+  void _internal_set_peak_rating_centi(::int64_t value);
 
   public:
   // map<uint64, uint32> member_win_streaks = 9;
@@ -12574,7 +12737,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RankedMatchContext final : public :
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 13,
+      ::google::protobuf::internal::TcParseTable<4, 14,
                           3, 63,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -12612,9 +12775,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RankedMatchContext final : public :
     ::uint64_t rank_generation_;
     ::uint32_t team_size_;
     ::uint32_t skill_ban_slots_per_team_;
-    ::int64_t peak_rating_centi_;
     bool use_free_preset_;
     bool allow_public_spectate_;
+    int skill_clone_rule_;
+    ::int64_t peak_rating_centi_;
     ::google::protobuf::internal::MapField<RankedMatchContext_MemberWinStreaksEntry_DoNotUse, ::uint64_t, ::uint32_t> member_win_streaks_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -22453,7 +22617,7 @@ BattlePrepPetOption::_internal_mutable_skill_table_ids() {
 inline void BattlePrepPlayerState::clear_player_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint64_t BattlePrepPlayerState::player_id() const {
   // @@protoc_insertion_point(field_get:BattlePrepPlayerState.player_id)
@@ -22461,7 +22625,7 @@ inline ::uint64_t BattlePrepPlayerState::player_id() const {
 }
 inline void BattlePrepPlayerState::set_player_id(::uint64_t value) {
   _internal_set_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:BattlePrepPlayerState.player_id)
 }
 inline ::uint64_t BattlePrepPlayerState::_internal_player_id() const {
@@ -22477,7 +22641,7 @@ inline void BattlePrepPlayerState::_internal_set_player_id(::uint64_t value) {
 inline void BattlePrepPlayerState::clear_team_index() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.team_index_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t BattlePrepPlayerState::team_index() const {
   // @@protoc_insertion_point(field_get:BattlePrepPlayerState.team_index)
@@ -22485,7 +22649,7 @@ inline ::uint32_t BattlePrepPlayerState::team_index() const {
 }
 inline void BattlePrepPlayerState::set_team_index(::uint32_t value) {
   _internal_set_team_index(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:BattlePrepPlayerState.team_index)
 }
 inline ::uint32_t BattlePrepPlayerState::_internal_team_index() const {
@@ -22501,7 +22665,7 @@ inline void BattlePrepPlayerState::_internal_set_team_index(::uint32_t value) {
 inline void BattlePrepPlayerState::clear_selected_seal_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.selected_seal_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t BattlePrepPlayerState::selected_seal_id() const {
   // @@protoc_insertion_point(field_get:BattlePrepPlayerState.selected_seal_id)
@@ -22509,7 +22673,7 @@ inline ::uint32_t BattlePrepPlayerState::selected_seal_id() const {
 }
 inline void BattlePrepPlayerState::set_selected_seal_id(::uint32_t value) {
   _internal_set_selected_seal_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:BattlePrepPlayerState.selected_seal_id)
 }
 inline ::uint32_t BattlePrepPlayerState::_internal_selected_seal_id() const {
@@ -22525,7 +22689,7 @@ inline void BattlePrepPlayerState::_internal_set_selected_seal_id(::uint32_t val
 inline void BattlePrepPlayerState::clear_selected_pet_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.selected_pet_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint64_t BattlePrepPlayerState::selected_pet_id() const {
   // @@protoc_insertion_point(field_get:BattlePrepPlayerState.selected_pet_id)
@@ -22533,7 +22697,7 @@ inline ::uint64_t BattlePrepPlayerState::selected_pet_id() const {
 }
 inline void BattlePrepPlayerState::set_selected_pet_id(::uint64_t value) {
   _internal_set_selected_pet_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:BattlePrepPlayerState.selected_pet_id)
 }
 inline ::uint64_t BattlePrepPlayerState::_internal_selected_pet_id() const {
@@ -22549,7 +22713,7 @@ inline void BattlePrepPlayerState::_internal_set_selected_pet_id(::uint64_t valu
 inline void BattlePrepPlayerState::clear_selected_pet_table_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.selected_pet_table_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t BattlePrepPlayerState::selected_pet_table_id() const {
   // @@protoc_insertion_point(field_get:BattlePrepPlayerState.selected_pet_table_id)
@@ -22557,7 +22721,7 @@ inline ::uint32_t BattlePrepPlayerState::selected_pet_table_id() const {
 }
 inline void BattlePrepPlayerState::set_selected_pet_table_id(::uint32_t value) {
   _internal_set_selected_pet_table_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:BattlePrepPlayerState.selected_pet_table_id)
 }
 inline ::uint32_t BattlePrepPlayerState::_internal_selected_pet_table_id() const {
@@ -22573,7 +22737,7 @@ inline void BattlePrepPlayerState::_internal_set_selected_pet_table_id(::uint32_
 inline void BattlePrepPlayerState::clear_selected_pet_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.selected_pet_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline const ::std::string& BattlePrepPlayerState::selected_pet_name() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -22583,13 +22747,13 @@ inline const ::std::string& BattlePrepPlayerState::selected_pet_name() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void BattlePrepPlayerState::set_selected_pet_name(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   _impl_.selected_pet_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:BattlePrepPlayerState.selected_pet_name)
 }
 inline ::std::string* PROTOBUF_NONNULL BattlePrepPlayerState::mutable_selected_pet_name()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   ::std::string* _s = _internal_mutable_selected_pet_name();
   // @@protoc_insertion_point(field_mutable:BattlePrepPlayerState.selected_pet_name)
   return _s;
@@ -22609,10 +22773,10 @@ inline ::std::string* PROTOBUF_NONNULL BattlePrepPlayerState::_internal_mutable_
 inline ::std::string* PROTOBUF_NULLABLE BattlePrepPlayerState::release_selected_pet_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:BattlePrepPlayerState.selected_pet_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   auto* released = _impl_.selected_pet_name_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.selected_pet_name_.Set("", GetArena());
@@ -22622,9 +22786,9 @@ inline ::std::string* PROTOBUF_NULLABLE BattlePrepPlayerState::release_selected_
 inline void BattlePrepPlayerState::set_allocated_selected_pet_name(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   }
   _impl_.selected_pet_name_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.selected_pet_name_.IsDefault()) {
@@ -22637,7 +22801,7 @@ inline void BattlePrepPlayerState::set_allocated_selected_pet_name(::std::string
 inline void BattlePrepPlayerState::clear_ready() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ready_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline bool BattlePrepPlayerState::ready() const {
   // @@protoc_insertion_point(field_get:BattlePrepPlayerState.ready)
@@ -22645,7 +22809,7 @@ inline bool BattlePrepPlayerState::ready() const {
 }
 inline void BattlePrepPlayerState::set_ready(bool value) {
   _internal_set_ready(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:BattlePrepPlayerState.ready)
 }
 inline bool BattlePrepPlayerState::_internal_ready() const {
@@ -22712,7 +22876,7 @@ BattlePrepPlayerState::_internal_mutable_nominated_ban_skill_ids() {
 inline void BattlePrepPlayerState::clear_nominated_protect_skill_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.nominated_protect_skill_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t BattlePrepPlayerState::nominated_protect_skill_id() const {
   // @@protoc_insertion_point(field_get:BattlePrepPlayerState.nominated_protect_skill_id)
@@ -22720,7 +22884,7 @@ inline ::uint32_t BattlePrepPlayerState::nominated_protect_skill_id() const {
 }
 inline void BattlePrepPlayerState::set_nominated_protect_skill_id(::uint32_t value) {
   _internal_set_nominated_protect_skill_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:BattlePrepPlayerState.nominated_protect_skill_id)
 }
 inline ::uint32_t BattlePrepPlayerState::_internal_nominated_protect_skill_id() const {
@@ -22730,6 +22894,57 @@ inline ::uint32_t BattlePrepPlayerState::_internal_nominated_protect_skill_id() 
 inline void BattlePrepPlayerState::_internal_set_nominated_protect_skill_id(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.nominated_protect_skill_id_ = value;
+}
+
+// repeated uint32 nominated_clone_skill_ids = 10;
+inline int BattlePrepPlayerState::_internal_nominated_clone_skill_ids_size() const {
+  return _internal_nominated_clone_skill_ids().size();
+}
+inline int BattlePrepPlayerState::nominated_clone_skill_ids_size() const {
+  return _internal_nominated_clone_skill_ids_size();
+}
+inline void BattlePrepPlayerState::clear_nominated_clone_skill_ids() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.nominated_clone_skill_ids_.Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::uint32_t BattlePrepPlayerState::nominated_clone_skill_ids(int index) const {
+  // @@protoc_insertion_point(field_get:BattlePrepPlayerState.nominated_clone_skill_ids)
+  return _internal_nominated_clone_skill_ids().Get(index);
+}
+inline void BattlePrepPlayerState::set_nominated_clone_skill_ids(int index, ::uint32_t value) {
+  _internal_mutable_nominated_clone_skill_ids()->Set(index, value);
+  // @@protoc_insertion_point(field_set:BattlePrepPlayerState.nominated_clone_skill_ids)
+}
+inline void BattlePrepPlayerState::add_nominated_clone_skill_ids(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _internal_mutable_nominated_clone_skill_ids()
+      ->InternalAddWithArena<const ::google::protobuf::MessageLite*>(
+          internal_visibility(), this, value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_add:BattlePrepPlayerState.nominated_clone_skill_ids)
+}
+inline const ::google::protobuf::RepeatedField<::uint32_t>& BattlePrepPlayerState::nominated_clone_skill_ids() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:BattlePrepPlayerState.nominated_clone_skill_ids)
+  return _internal_nominated_clone_skill_ids();
+}
+inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL BattlePrepPlayerState::mutable_nominated_clone_skill_ids()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_mutable_list:BattlePrepPlayerState.nominated_clone_skill_ids)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_nominated_clone_skill_ids();
+}
+inline const ::google::protobuf::RepeatedField<::uint32_t>&
+BattlePrepPlayerState::_internal_nominated_clone_skill_ids() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.nominated_clone_skill_ids_;
+}
+inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL
+BattlePrepPlayerState::_internal_mutable_nominated_clone_skill_ids() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.nominated_clone_skill_ids_;
 }
 
 // -------------------------------------------------------------------
@@ -22928,7 +23143,7 @@ inline void RankedRivalryEncounter::_internal_set_revenge_target(bool value) {
 inline void BattlePrepState::clear_active() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.active_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline bool BattlePrepState::active() const {
   // @@protoc_insertion_point(field_get:BattlePrepState.active)
@@ -22936,7 +23151,7 @@ inline bool BattlePrepState::active() const {
 }
 inline void BattlePrepState::set_active(bool value) {
   _internal_set_active(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:BattlePrepState.active)
 }
 inline bool BattlePrepState::_internal_active() const {
@@ -22952,7 +23167,7 @@ inline void BattlePrepState::_internal_set_active(bool value) {
 inline void BattlePrepState::clear_deadline_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.deadline_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint64_t BattlePrepState::deadline_ms() const {
   // @@protoc_insertion_point(field_get:BattlePrepState.deadline_ms)
@@ -22960,7 +23175,7 @@ inline ::uint64_t BattlePrepState::deadline_ms() const {
 }
 inline void BattlePrepState::set_deadline_ms(::uint64_t value) {
   _internal_set_deadline_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:BattlePrepState.deadline_ms)
 }
 inline ::uint64_t BattlePrepState::_internal_deadline_ms() const {
@@ -22976,7 +23191,7 @@ inline void BattlePrepState::_internal_set_deadline_ms(::uint64_t value) {
 inline void BattlePrepState::clear_duration_seconds() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.duration_seconds_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint32_t BattlePrepState::duration_seconds() const {
   // @@protoc_insertion_point(field_get:BattlePrepState.duration_seconds)
@@ -22984,7 +23199,7 @@ inline ::uint32_t BattlePrepState::duration_seconds() const {
 }
 inline void BattlePrepState::set_duration_seconds(::uint32_t value) {
   _internal_set_duration_seconds(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:BattlePrepState.duration_seconds)
 }
 inline ::uint32_t BattlePrepState::_internal_duration_seconds() const {
@@ -23165,7 +23380,7 @@ BattlePrepState::_internal_mutable_team_states() {
 inline void BattlePrepState::clear_skill_ban_slots_per_team() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.skill_ban_slots_per_team_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint32_t BattlePrepState::skill_ban_slots_per_team() const {
   // @@protoc_insertion_point(field_get:BattlePrepState.skill_ban_slots_per_team)
@@ -23173,7 +23388,7 @@ inline ::uint32_t BattlePrepState::skill_ban_slots_per_team() const {
 }
 inline void BattlePrepState::set_skill_ban_slots_per_team(::uint32_t value) {
   _internal_set_skill_ban_slots_per_team(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:BattlePrepState.skill_ban_slots_per_team)
 }
 inline ::uint32_t BattlePrepState::_internal_skill_ban_slots_per_team() const {
@@ -23346,7 +23561,7 @@ BattlePrepState::_internal_mutable_self_rivalries() {
 inline void BattlePrepState::clear_skill_protect_slots_per_team() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.skill_protect_slots_per_team_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline ::uint32_t BattlePrepState::skill_protect_slots_per_team() const {
   // @@protoc_insertion_point(field_get:BattlePrepState.skill_protect_slots_per_team)
@@ -23354,7 +23569,7 @@ inline ::uint32_t BattlePrepState::skill_protect_slots_per_team() const {
 }
 inline void BattlePrepState::set_skill_protect_slots_per_team(::uint32_t value) {
   _internal_set_skill_protect_slots_per_team(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:BattlePrepState.skill_protect_slots_per_team)
 }
 inline ::uint32_t BattlePrepState::_internal_skill_protect_slots_per_team() const {
@@ -23370,7 +23585,7 @@ inline void BattlePrepState::_internal_set_skill_protect_slots_per_team(::uint32
 inline void BattlePrepState::clear_team_effective_protected_skill_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.team_effective_protected_skill_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::uint32_t BattlePrepState::team_effective_protected_skill_id() const {
   // @@protoc_insertion_point(field_get:BattlePrepState.team_effective_protected_skill_id)
@@ -23378,7 +23593,7 @@ inline ::uint32_t BattlePrepState::team_effective_protected_skill_id() const {
 }
 inline void BattlePrepState::set_team_effective_protected_skill_id(::uint32_t value) {
   _internal_set_team_effective_protected_skill_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:BattlePrepState.team_effective_protected_skill_id)
 }
 inline ::uint32_t BattlePrepState::_internal_team_effective_protected_skill_id() const {
@@ -23439,6 +23654,156 @@ inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL
 BattlePrepState::_internal_mutable_teammate_equipped_skill_ids() {
   ::google::protobuf::internal::TSanRead(&_impl_);
   return &_impl_.teammate_equipped_skill_ids_;
+}
+
+// .SkillCloneRuleKind skill_clone_rule = 14;
+inline void BattlePrepState::clear_skill_clone_rule() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.skill_clone_rule_ = 0;
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+}
+inline ::SkillCloneRuleKind BattlePrepState::skill_clone_rule() const {
+  // @@protoc_insertion_point(field_get:BattlePrepState.skill_clone_rule)
+  return _internal_skill_clone_rule();
+}
+inline void BattlePrepState::set_skill_clone_rule(::SkillCloneRuleKind value) {
+  _internal_set_skill_clone_rule(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  // @@protoc_insertion_point(field_set:BattlePrepState.skill_clone_rule)
+}
+inline ::SkillCloneRuleKind BattlePrepState::_internal_skill_clone_rule() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::SkillCloneRuleKind>(_impl_.skill_clone_rule_);
+}
+inline void BattlePrepState::_internal_set_skill_clone_rule(::SkillCloneRuleKind value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.skill_clone_rule_ = value;
+}
+
+// uint32 clone_vote_slots_per_player = 15;
+inline void BattlePrepState::clear_clone_vote_slots_per_player() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.clone_vote_slots_per_player_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+}
+inline ::uint32_t BattlePrepState::clone_vote_slots_per_player() const {
+  // @@protoc_insertion_point(field_get:BattlePrepState.clone_vote_slots_per_player)
+  return _internal_clone_vote_slots_per_player();
+}
+inline void BattlePrepState::set_clone_vote_slots_per_player(::uint32_t value) {
+  _internal_set_clone_vote_slots_per_player(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  // @@protoc_insertion_point(field_set:BattlePrepState.clone_vote_slots_per_player)
+}
+inline ::uint32_t BattlePrepState::_internal_clone_vote_slots_per_player() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.clone_vote_slots_per_player_;
+}
+inline void BattlePrepState::_internal_set_clone_vote_slots_per_player(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.clone_vote_slots_per_player_ = value;
+}
+
+// repeated uint32 clone_candidate_skill_ids = 16;
+inline int BattlePrepState::_internal_clone_candidate_skill_ids_size() const {
+  return _internal_clone_candidate_skill_ids().size();
+}
+inline int BattlePrepState::clone_candidate_skill_ids_size() const {
+  return _internal_clone_candidate_skill_ids_size();
+}
+inline void BattlePrepState::clear_clone_candidate_skill_ids() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.clone_candidate_skill_ids_.Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+}
+inline ::uint32_t BattlePrepState::clone_candidate_skill_ids(int index) const {
+  // @@protoc_insertion_point(field_get:BattlePrepState.clone_candidate_skill_ids)
+  return _internal_clone_candidate_skill_ids().Get(index);
+}
+inline void BattlePrepState::set_clone_candidate_skill_ids(int index, ::uint32_t value) {
+  _internal_mutable_clone_candidate_skill_ids()->Set(index, value);
+  // @@protoc_insertion_point(field_set:BattlePrepState.clone_candidate_skill_ids)
+}
+inline void BattlePrepState::add_clone_candidate_skill_ids(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _internal_mutable_clone_candidate_skill_ids()
+      ->InternalAddWithArena<const ::google::protobuf::MessageLite*>(
+          internal_visibility(), this, value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  // @@protoc_insertion_point(field_add:BattlePrepState.clone_candidate_skill_ids)
+}
+inline const ::google::protobuf::RepeatedField<::uint32_t>& BattlePrepState::clone_candidate_skill_ids() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:BattlePrepState.clone_candidate_skill_ids)
+  return _internal_clone_candidate_skill_ids();
+}
+inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL BattlePrepState::mutable_clone_candidate_skill_ids()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  // @@protoc_insertion_point(field_mutable_list:BattlePrepState.clone_candidate_skill_ids)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_clone_candidate_skill_ids();
+}
+inline const ::google::protobuf::RepeatedField<::uint32_t>&
+BattlePrepState::_internal_clone_candidate_skill_ids() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.clone_candidate_skill_ids_;
+}
+inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL
+BattlePrepState::_internal_mutable_clone_candidate_skill_ids() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.clone_candidate_skill_ids_;
+}
+
+// repeated uint32 team_effective_clone_skill_ids = 17;
+inline int BattlePrepState::_internal_team_effective_clone_skill_ids_size() const {
+  return _internal_team_effective_clone_skill_ids().size();
+}
+inline int BattlePrepState::team_effective_clone_skill_ids_size() const {
+  return _internal_team_effective_clone_skill_ids_size();
+}
+inline void BattlePrepState::clear_team_effective_clone_skill_ids() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.team_effective_clone_skill_ids_.Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+}
+inline ::uint32_t BattlePrepState::team_effective_clone_skill_ids(int index) const {
+  // @@protoc_insertion_point(field_get:BattlePrepState.team_effective_clone_skill_ids)
+  return _internal_team_effective_clone_skill_ids().Get(index);
+}
+inline void BattlePrepState::set_team_effective_clone_skill_ids(int index, ::uint32_t value) {
+  _internal_mutable_team_effective_clone_skill_ids()->Set(index, value);
+  // @@protoc_insertion_point(field_set:BattlePrepState.team_effective_clone_skill_ids)
+}
+inline void BattlePrepState::add_team_effective_clone_skill_ids(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _internal_mutable_team_effective_clone_skill_ids()
+      ->InternalAddWithArena<const ::google::protobuf::MessageLite*>(
+          internal_visibility(), this, value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  // @@protoc_insertion_point(field_add:BattlePrepState.team_effective_clone_skill_ids)
+}
+inline const ::google::protobuf::RepeatedField<::uint32_t>& BattlePrepState::team_effective_clone_skill_ids() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:BattlePrepState.team_effective_clone_skill_ids)
+  return _internal_team_effective_clone_skill_ids();
+}
+inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL BattlePrepState::mutable_team_effective_clone_skill_ids()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  // @@protoc_insertion_point(field_mutable_list:BattlePrepState.team_effective_clone_skill_ids)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_team_effective_clone_skill_ids();
+}
+inline const ::google::protobuf::RepeatedField<::uint32_t>&
+BattlePrepState::_internal_team_effective_clone_skill_ids() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.team_effective_clone_skill_ids_;
+}
+inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL
+BattlePrepState::_internal_mutable_team_effective_clone_skill_ids() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.team_effective_clone_skill_ids_;
 }
 
 // -------------------------------------------------------------------
@@ -28058,7 +28423,7 @@ RankedMatchContext::_internal_mutable_members() {
 inline void RankedMatchContext::clear_use_free_preset() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.use_free_preset_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline bool RankedMatchContext::use_free_preset() const {
   // @@protoc_insertion_point(field_get:RankedMatchContext.use_free_preset)
@@ -28066,7 +28431,7 @@ inline bool RankedMatchContext::use_free_preset() const {
 }
 inline void RankedMatchContext::set_use_free_preset(bool value) {
   _internal_set_use_free_preset(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:RankedMatchContext.use_free_preset)
 }
 inline bool RankedMatchContext::_internal_use_free_preset() const {
@@ -28088,7 +28453,7 @@ inline int RankedMatchContext::member_win_streaks_size() const {
 inline void RankedMatchContext::clear_member_win_streaks() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.member_win_streaks_.Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline const ::google::protobuf::Map<::uint64_t, ::uint32_t>& RankedMatchContext::_internal_member_win_streaks() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -28104,7 +28469,7 @@ inline ::google::protobuf::Map<::uint64_t, ::uint32_t>* PROTOBUF_NONNULL RankedM
 }
 inline ::google::protobuf::Map<::uint64_t, ::uint32_t>* PROTOBUF_NONNULL RankedMatchContext::mutable_member_win_streaks()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_mutable_map:RankedMatchContext.member_win_streaks)
   return _internal_mutable_member_win_streaks();
 }
@@ -28192,7 +28557,7 @@ RankedMatchContext::_internal_mutable_rivalry_encounters() {
 inline void RankedMatchContext::clear_allow_public_spectate() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.allow_public_spectate_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline bool RankedMatchContext::allow_public_spectate() const {
   // @@protoc_insertion_point(field_get:RankedMatchContext.allow_public_spectate)
@@ -28200,7 +28565,7 @@ inline bool RankedMatchContext::allow_public_spectate() const {
 }
 inline void RankedMatchContext::set_allow_public_spectate(bool value) {
   _internal_set_allow_public_spectate(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:RankedMatchContext.allow_public_spectate)
 }
 inline bool RankedMatchContext::_internal_allow_public_spectate() const {
@@ -28216,7 +28581,7 @@ inline void RankedMatchContext::_internal_set_allow_public_spectate(bool value) 
 inline void RankedMatchContext::clear_peak_rating_centi() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.peak_rating_centi_ = ::int64_t{0};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::int64_t RankedMatchContext::peak_rating_centi() const {
   // @@protoc_insertion_point(field_get:RankedMatchContext.peak_rating_centi)
@@ -28224,7 +28589,7 @@ inline ::int64_t RankedMatchContext::peak_rating_centi() const {
 }
 inline void RankedMatchContext::set_peak_rating_centi(::int64_t value) {
   _internal_set_peak_rating_centi(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:RankedMatchContext.peak_rating_centi)
 }
 inline ::int64_t RankedMatchContext::_internal_peak_rating_centi() const {
@@ -28234,6 +28599,30 @@ inline ::int64_t RankedMatchContext::_internal_peak_rating_centi() const {
 inline void RankedMatchContext::_internal_set_peak_rating_centi(::int64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.peak_rating_centi_ = value;
+}
+
+// .SkillCloneRuleKind skill_clone_rule = 14;
+inline void RankedMatchContext::clear_skill_clone_rule() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.skill_clone_rule_ = 0;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+}
+inline ::SkillCloneRuleKind RankedMatchContext::skill_clone_rule() const {
+  // @@protoc_insertion_point(field_get:RankedMatchContext.skill_clone_rule)
+  return _internal_skill_clone_rule();
+}
+inline void RankedMatchContext::set_skill_clone_rule(::SkillCloneRuleKind value) {
+  _internal_set_skill_clone_rule(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  // @@protoc_insertion_point(field_set:RankedMatchContext.skill_clone_rule)
+}
+inline ::SkillCloneRuleKind RankedMatchContext::_internal_skill_clone_rule() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::SkillCloneRuleKind>(_impl_.skill_clone_rule_);
+}
+inline void RankedMatchContext::_internal_set_skill_clone_rule(::SkillCloneRuleKind value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.skill_clone_rule_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -30390,6 +30779,30 @@ inline void CustomDuelRules::_internal_set_rematch_source_battle_id(::uint64_t v
   _impl_.rematch_source_battle_id_ = value;
 }
 
+// .SkillCloneRuleKind skill_clone_rule = 10;
+inline void CustomDuelRules::clear_skill_clone_rule() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.skill_clone_rule_ = 0;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+}
+inline ::SkillCloneRuleKind CustomDuelRules::skill_clone_rule() const {
+  // @@protoc_insertion_point(field_get:CustomDuelRules.skill_clone_rule)
+  return _internal_skill_clone_rule();
+}
+inline void CustomDuelRules::set_skill_clone_rule(::SkillCloneRuleKind value) {
+  _internal_set_skill_clone_rule(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  // @@protoc_insertion_point(field_set:CustomDuelRules.skill_clone_rule)
+}
+inline ::SkillCloneRuleKind CustomDuelRules::_internal_skill_clone_rule() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::SkillCloneRuleKind>(_impl_.skill_clone_rule_);
+}
+inline void CustomDuelRules::_internal_set_skill_clone_rule(::SkillCloneRuleKind value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.skill_clone_rule_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // BattleActorBuildSummary
@@ -32146,6 +32559,12 @@ struct is_proto_enum<::eBattleHitKind> : std::true_type {};
 template <>
 inline const EnumDescriptor* PROTOBUF_NONNULL GetEnumDescriptor<::eBattleHitKind>() {
   return ::eBattleHitKind_descriptor();
+}
+template <>
+struct is_proto_enum<::SkillCloneRuleKind> : std::true_type {};
+template <>
+inline const EnumDescriptor* PROTOBUF_NONNULL GetEnumDescriptor<::SkillCloneRuleKind>() {
+  return ::SkillCloneRuleKind_descriptor();
 }
 template <>
 struct is_proto_enum<::BattlePingKind> : std::true_type {};

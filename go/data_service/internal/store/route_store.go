@@ -1061,8 +1061,8 @@ func (s *RouteStore) registerHomeTx(ctx context.Context, req RouteRegisterReques
 	case 0:
 		// 撞键:行已在,落到 R5 用加锁读判定。
 	default:
-		return RouteRegisterResult{}, fmt.Errorf("insert player_route player_id=%d: 受影响行数 %d 不在 {1=插入, 0=撞键 no-op} 之内,"+
-			"routeInsertNewSQL 的 ON DUPLICATE KEY UPDATE 必须保持 no-op、连接不得带 CLIENT_FOUND_ROWS", req.PlayerID, n)
+		return RouteRegisterResult{}, fmt.Errorf("insert player_route player_id=%d: rows affected %d is outside {1=insert, 0=duplicate-key no-op}; "+
+			"the ON DUPLICATE KEY UPDATE of routeInsertNewSQL must stay a no-op and the connection must not set CLIENT_FOUND_ROWS", req.PlayerID, n)
 	}
 
 	// R5
@@ -1105,8 +1105,8 @@ func (s *RouteStore) registerHomeTx(ctx context.Context, req RouteRegisterReques
 	return RouteRegisterResult{Outcome: outcome}, nil
 }
 
-// requireOneRowAffected 是「行已被加锁读锁住」之后那条 CAS UPDATE 的判据:必须恰好 1 行
-// (口径同 id_segment_store.go 的 CAS)。不是 1 就说明锁语义被破坏(有人绕过本 store 改了行),fail-closed。
+// requireOneRowAffected 是「行已被加锁读锁住」之后那条 CAS UPDATE 的判据:必须恰好 1 行。
+// 不是 1 就说明锁语义被破坏(有人绕过本 store 改了行),fail-closed。
 func requireOneRowAffected(res sql.Result, what string) error {
 	n, err := res.RowsAffected()
 	if err != nil {

@@ -33,11 +33,11 @@ func originalByPlayer(originals []*teampb.TeamOriginalRole, player uint64) *team
 func mutationOriginals(data *teampb.TeamAuthorityData, op Op) ([]*teampb.TeamOriginalRole, error) {
 	originals := append([]*teampb.TeamOriginalRole(nil), data.GetMembers()...)
 	if len(originals) != len(data.GetRecord().GetMembers()) {
-		return nil, errors.New("team: 原成员身份缺失")
+		return nil, errors.New("team: original member identities missing")
 	}
 	for _, member := range data.GetRecord().GetMembers() {
 		if originalByPlayer(originals, member.GetPlayerId()) == nil {
-			return nil, errors.New("team: 原成员身份与名册不一致")
+			return nil, errors.New("team: original member identities do not match the roster")
 		}
 	}
 	var consent *teampb.TeamConsentOriginal
@@ -66,7 +66,7 @@ func (s *sqlTeamStore) mutateOnce(ctx context.Context, store *Store, bind Bindin
 	if op.Kind != OpRefresh {
 		action, ok := ctx.Value(sqlActionKey{}).(*sqlAction)
 		if !ok || action.method != uint32(op.Kind) || action.actor.GetPlayerId() != op.Caller {
-			return nil, errors.New("team: 名册写缺少稳定原操作意图")
+			return nil, errors.New("team: roster write is missing a stable original operation intent")
 		}
 	}
 	for attempt := 0; attempt < CommitRetries; attempt++ {
@@ -203,7 +203,7 @@ func nextSQLTeamData(old *teampb.TeamAuthorityData, decision Decision, op Op, or
 	for _, member := range decision.Record.Members {
 		original := originalByPlayer(originals, member.PlayerId)
 		if original == nil {
-			return nil, errors.New("team: 新成员缺少原身份授权")
+			return nil, errors.New("team: new member is missing original identity authorization")
 		}
 		data.Members = append(data.Members, original)
 	}
@@ -213,7 +213,7 @@ func nextSQLTeamData(old *teampb.TeamAuthorityData, decision Decision, op Op, or
 			consent = &teampb.TeamConsentOriginal{PlayerId: op.Caller, Initiator: originalByPlayer(originals, op.Caller), Recipient: originalByPlayer(originals, decision.Record.LeaderId)}
 		}
 		if consent == nil || consent.Initiator == nil || consent.Recipient == nil {
-			return nil, errors.New("team: 申请原身份缺失")
+			return nil, errors.New("team: application original identity missing")
 		}
 		data.Applications = append(data.Applications, consent)
 	}
@@ -223,7 +223,7 @@ func nextSQLTeamData(old *teampb.TeamAuthorityData, decision Decision, op Op, or
 			consent = &teampb.TeamConsentOriginal{PlayerId: op.Target, Initiator: originalByPlayer(originals, op.Caller), Recipient: originalByPlayer(originals, op.Target)}
 		}
 		if consent == nil || consent.Initiator == nil || consent.Recipient == nil {
-			return nil, errors.New("team: 邀请原身份缺失")
+			return nil, errors.New("team: invite original identity missing")
 		}
 		data.Invites = append(data.Invites, consent)
 	}
@@ -255,7 +255,7 @@ func (s *sqlTeamStore) commitDecision(ctx context.Context, tx *sql.Tx, teamID ui
 		return nil, 0, 0, err
 	}
 	if old.version == math.MaxUint64 {
-		return nil, 0, 0, errors.New("team: 队伍版本耗尽")
+		return nil, 0, 0, errors.New("team: team version exhausted")
 	}
 	people := append(append(append([]uint64(nil), decision.Joined...), decision.Kept...), decision.Left...)
 	sort.Slice(people, func(i, j int) bool { return people[i] < people[j] })
@@ -276,11 +276,11 @@ func (s *sqlTeamStore) commitDecision(ctx context.Context, tx *sql.Tx, teamID ui
 			return nil, ErrMemberInTeam, player, nil
 		}
 		if !joined[player] && index.TeamId != teamID {
-			return nil, 0, 0, errors.New("team: SQL成员原索引不一致")
+			return nil, 0, 0, errors.New("team: SQL member original index inconsistent")
 		}
 		if joined[player] || left[player] {
 			if index.Epoch == math.MaxUint64 {
-				return nil, 0, 0, errors.New("team: 成员代次耗尽")
+				return nil, 0, 0, errors.New("team: member epoch exhausted")
 			}
 			index.Epoch++
 			if index.Epoch < stamp {

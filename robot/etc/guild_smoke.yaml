@@ -58,7 +58,7 @@
 # 今日计资金胜场 1、物品 1 各 +4;阵亡也得奖,只有逃跑者不得)→ D 拒绝邀请 → 邀请已下线的 D / 名单只有自己 / 名单不含自己 被拒。
 #   额外前置:
 #   e. guild 的历练是开着的:guild.yaml 配了 MatchRpc,且 Activity.TrialResult.Enabled: true、Kafka.Brokers 非空
-#      (缺哪样 guild 启动日志里有一行原因;没开时 S1 会报"历练=DISABLED")。
+#      (缺哪样 guild 启动日志里有一行原因;没开时 S1 会报"trial=GUILD_ACTIVITY_STATE_DISABLED")。
 #   f. proto 已按 B6b 重生成(guild_db 的两张历练表、match_internal),MySQL 已建出 guild_trial_battle / guild_trial_reward_owed;
 #      match(带 MatchInternal.StartActivityBattle)与 battle 节点(带活动结果回显)已换上新二进制,Kafka topic match-results 可用。
 #   g. 默认配表:GuildActivity 历练行(帮贡 50 / 资金 300 / 每日计资金胜场 3 / 每人每日 2 次 / 2–5 人 / 副本 1 / 物品 1 ×4),

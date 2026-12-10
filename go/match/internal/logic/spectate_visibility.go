@@ -81,6 +81,8 @@ func spectateVisibilityOfMode(mode matchpb.MatchMode) (visibility battlepb.ESpec
 		return private, true // 真人人数档 PVP:没有公开依据,默认拒绝
 	case matchpb.MatchMode_MATCH_MODE_POLARITY_5V5:
 		return private, true // 轮换娱乐物法易势 5V5:非公开观战模式,默认私密
+	case matchpb.MatchMode_MATCH_MODE_SKILL_CLONE:
+		return public, true // 万法同源·技能克隆:纯公平娱乐 PVP,支持公开围观与复用观战体系
 	case matchpb.MatchMode_MATCH_MODE_GUILD_WAR_PVP:
 		return public, true // 帮会全天帮战真人对局:支持公开观战与并发抢点转观战
 	case matchpb.MatchMode_MATCH_MODE_GUILD_WAR_SIEGE:

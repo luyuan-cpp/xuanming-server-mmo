@@ -234,7 +234,7 @@ Deleted、Absent 之后按名字删 owner 行;Bound、OutsideWindow 两边都不
 
 代码:`go/data_service/internal/store/player_name_store.go`(Bind、NameRowState、Release、ReleaseRemoved)、`account_role_name.go`(绑定、证明、删角释放)、`account_role_removal.go`(收尾)、`logic/player_name_logic.go`、`server/dataserviceserver.go`(核调用方);login `pkg/playernamereg`(`NewSigned` 签名)。
 
-**Java 版**(2026-11-06 只读核对 `D:\luyuan\xuanming-server-mmo`):不适用。Java 的名字唯一键 `uk_player_name_key` 建在角色表 `player` 上,`PlayerStore.createPlayerWithinCap` 在同一个事务里锁账号行、插角色行(名字随角色行一起插),没有独立的名字登记表,也没有释放名字的接口和删角流程,一名两角在结构上到不了。`PARITY.md` 不登记。
+**Java 版**(2026-11-06 只读核对 `D:\luyuan\xuanming-server-mmo`〔2026-12-08 更正:指 Java 仓 `luyuan-java/xuanming-server-mmo`(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕):不适用。Java 的名字唯一键 `uk_player_name_key` 建在角色表 `player` 上,`PlayerStore.createPlayerWithinCap` 在同一个事务里锁账号行、插角色行(名字随角色行一起插),没有独立的名字登记表,也没有释放名字的接口和删角流程,一名两角在结构上到不了。`PARITY.md` 不登记。
 
 ## 3.5 缓存:新文件 `go/data_service/internal/routing/player_name_cache.go`
 
@@ -654,7 +654,7 @@ battle `turn_battle_engine.cpp:130` 已抄进 `BattleActorState.name`;match 观�
 
 ## 3.15a zone 库加列(阻断项,随 B3a-1 上线)
 
-go/db 启动期 DDL 默认关闭:`go/db/etc/db.yaml:62 AutoMigrateSchema: false`(本机 `run/etc/go_services/z2_db.yaml:62` 同),`proto_sql/db.go:308-311` 直接返回不建列;而 go/db 存盘的 INSERT 列清单来自完整 descriptor。proto-gen 一旦带上新字段,**未加列的 zone 库所有玩家存盘都会 unknown column 失败**。所以 B3a-1 的生成物落地后、任何新 go/db 或 scene 启动前,逐个 zone 执行:
+go/db 启动期 DDL 默认关闭:`go/db/etc/db.yaml:62 AutoMigrateSchema: false`(本机 `run/etc/go_services/z2_db.yaml:62` 同),`proto_sql/db.go:308-311` 直接返回不建列;而 go/db 存盘的 INSERT 列清单来自完整 descriptor。proto-gen 一旦带上新字段,**未加列的 zone 库所有玩家存盘都会 unknown column 失败**。所以 B3a-1 的生成物落地后、任何新 go/db 或 scene 启动前,逐个 zone 执行〔2026-12-08 更正:本文 `E:\work\xuanming-server-mmo` 开头的路径指本仓 `luyuan-cpp/xuanming-server-mmo` 当时的本机检出(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕:
 
 ```powershell
 cd E:\work\xuanming-server-mmo\go\db
@@ -763,7 +763,7 @@ C++:3.15 两个用例。Java:3.14。
 ## 3.20 B3a Gemini 验证(按序串行)
 
 > **2026-09-20**:B3a-2 的现行验证序列在 [`92-handoff.md`](./92-handoff.md) §8.3(14 步,含 B3a-1 补验证、§3.15a 加列、gofmt 存量基线与失败归因)。
-> 下面的原始块保留供对照,三处已过时:路径 `E:\work\xuanming-server-mmo` 是另一台机器(本机 `D:\luyuan\wuxingqitan\mmorpg`);
+> 下面的原始块保留供对照,三处已过时:路径 `E:\work\xuanming-server-mmo` 是另一台机器(本机 `D:\luyuan\wuxingqitan\mmorpg`)〔2026-12-08 更正:两处都指本仓 `luyuan-cpp/xuanming-server-mmo` 的检出,本文的 `E:\work\mmorpg-client` 指客户端仓 `luhailong-cpp/mmorpg-client`(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕;
 > 端到端的 `DEL account:*` 清单要按 90 清单 Y-09 追加 `robot_9211`–`robot_9219` 与 `robot_9501`;vet / test 要带上 `go/login` 根包(`login.go` 已入清单)。
 
 ```powershell
@@ -793,7 +793,7 @@ cd ../../java/gateway_node; mvn -q test -Dtest=LoginRpcClientParseTest,LoginRpcC
 #   MySQL 全局库:SELECT COUNT(*) FROM player_name WHERE name LIKE '道友%';  ≥ 本次新建角色数
 #   Redis:GET player:name:<新角色 id>  与库一致
 #   robot\robot.exe -c etc/battle_smoke.yaml → 观战摘要 player_names 非空
-# 负载:按 AGENTS §6.2 流程跑 robot\robot.exe -c etc/robot.stress-200.yaml(清 Redis;testdb 的 id_segment 保留,player_name 可 TRUNCATE),
+# 负载:按 AGENTS §6.2 流程跑 robot\robot.exe -c etc/robot.stress-200.yaml(清 Redis;testdb 的 id_segment 保留〔2026-12-08:现为保留 etcd 的 /id_issuer/、/id_registry/,见 docs/ops/id-issuer-runbook.md §1〕,player_name 可 TRUNCATE),
 #   stress_summarize.ps1 对比基线:"CreatePlayer stages" name 段均值 < 50ms、orphan=0,EnterGame fail% 不劣于基线
 ```
 通过标准:全部退出码 0;集成测试 Skip 不算通过(改 root 重跑);负载项有对比表才算完成。失败保留 `go test -v` 输出与 data_service / login 日志 `[player-name]` 行。

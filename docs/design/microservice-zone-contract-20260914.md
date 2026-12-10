@@ -479,7 +479,7 @@ func AllocationKey(prefix string, nodeType, nodeId uint32) string
 ## §12 Gemini 验证清单(按序执行)
 
 > 约定:
-> - 仓库根 = `E:\work\xuanming-server-mmo`;命令在 PowerShell 7 下执行。
+> - 仓库根 = 本仓(`luyuan-cpp/xuanming-server-mmo`)的检出根目录;命令在 PowerShell 7 下执行。
 > - 本机 `CGO_ENABLED=0`,不加 `-race`。
 > - 依赖下载失败时设 `$env:GOPROXY='https://goproxy.cn,direct'` 再试,不要改 go.mod 版本。
 > - 任何一步失败,先按 ⑨ 保留现场,再停下报告;不连续重试。

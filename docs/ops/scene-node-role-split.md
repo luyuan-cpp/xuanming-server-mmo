@@ -291,6 +291,10 @@ $ curl -s localhost:9150/debug/rebalance-plan | jq '.zones[].urgent | length'
 Pair with the Prometheus gauges `scene_manager_rebalance_pending{reason}`
 and counter `scene_manager_rebalance_migrations_total{reason,outcome}`
 for dashboards and alerting (see `deploy/k8s/scene-manager-alerts.yaml`).
+`outcome` is `migrated`, `failed`, or `withheld`. `withheld` (2026-12-07) means
+a `node_gone` move was deliberately held back because etcd did not confirm the
+old node is gone. It is not a failure and `SceneManagerRebalanceFailureRate`
+excludes it; see `SceneManagerRegistryViewStale` / `SceneManagerRegistryRecheckFailing`.
 
 ## 6. Orphan cleanup
 

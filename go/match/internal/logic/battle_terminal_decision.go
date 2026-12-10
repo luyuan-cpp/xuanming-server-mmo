@@ -55,12 +55,12 @@ type BattleTerminalDecisionQuery struct {
 // 未装配的入口一律 PermissionDenied(fail-closed),scene 那边按「未知」续冻,到上限照现行规则解冻并告警。
 func NewBattleTerminalDecisionQuery(store battleTerminalReader, sceneSecret string) (*BattleTerminalDecisionQuery, error) {
 	if store == nil {
-		return nil, errors.New("match: 终局只读查询缺少成局权威")
+		return nil, errors.New("match: terminal outcome read-only query is missing the formation authority")
 	}
 	secret := strings.TrimSpace(sceneSecret)
 	verifier, err := serviceauth.New(map[string]string{sceneTerminalCaller: secret})
 	if err != nil {
-		return nil, errors.New("match: 场景终局查询签名密钥缺失或不足32字节")
+		return nil, errors.New("match: scene terminal outcome query signing secret missing or shorter than 32 bytes")
 	}
 	return &BattleTerminalDecisionQuery{store: store, verifier: verifier, secret: secret, now: time.Now}, nil
 }
@@ -68,29 +68,29 @@ func NewBattleTerminalDecisionQuery(store battleTerminalReader, sceneSecret stri
 // GetBattleTerminalDecision 回 battle_id 这一局的 SQL 终局。q 为 nil(未装配)时拒绝。
 func (q *BattleTerminalDecisionQuery) GetBattleTerminalDecision(ctx context.Context, in *pb.GetBattleTerminalDecisionRequest) (*pb.GetBattleTerminalDecisionResponse, error) {
 	if details, client := ctxkeys.GetSessionDetails(ctx); client && details != nil {
-		return nil, status.Error(codes.PermissionDenied, "客户端不能查询内部战斗终局")
+		return nil, status.Error(codes.PermissionDenied, "clients cannot query an internal battle outcome")
 	}
 	if q == nil || q.verifier == nil {
 		logx.WithContext(ctx).Error("[match] Rejecting GetBattleTerminalDecision: scene call secret is not configured")
-		return nil, status.Error(codes.PermissionDenied, "场景终局查询签名未装配")
+		return nil, status.Error(codes.PermissionDenied, "scene terminal outcome query signer not wired")
 	}
 	method := pb.MatchInternal_GetBattleTerminalDecision_FullMethodName
 	caller, err := q.verifier.Verify(ctx, method, in)
 	if err != nil || caller != sceneTerminalCaller {
 		logx.WithContext(ctx).Errorf("[match] Rejecting GetBattleTerminalDecision: scene call proof is invalid battle_id=%d", in.GetBattleId())
-		return nil, status.Error(codes.PermissionDenied, "场景终局查询证明无效")
+		return nil, status.Error(codes.PermissionDenied, "scene terminal outcome query proof invalid")
 	}
 	if in.GetBattleId() == 0 {
-		return nil, status.Error(codes.InvalidArgument, "终局查询缺少对局编号")
+		return nil, status.Error(codes.InvalidArgument, "terminal outcome query is missing battle_id")
 	}
 	digest, err := serviceauth.Digest(in)
 	if err != nil {
-		return nil, status.Error(codes.InvalidArgument, "终局查询原件无效")
+		return nil, status.Error(codes.InvalidArgument, "terminal outcome query original invalid")
 	}
 	out := &pb.GetBattleTerminalDecisionResponse{RequestDigest: digest}
 	out.Decision, out.TerminalExpected, out.Retry = q.readDecision(ctx, in.GetBattleId())
 	if err = serviceauth.Sign(method+"/reply", out, "match", q.secret, uint64(q.now().UnixMilli())); err != nil {
-		return nil, status.Error(codes.Internal, "终局查询回包无法签名")
+		return nil, status.Error(codes.Internal, "terminal outcome query reply cannot be signed")
 	}
 	return out, nil
 }

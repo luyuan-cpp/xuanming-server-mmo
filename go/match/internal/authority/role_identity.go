@@ -12,18 +12,18 @@ import (
 	"shared/roleidentity"
 )
 
-var ErrOriginalPlayer = errors.New("匹配原会话角色归属已失效")
+var ErrOriginalPlayer = errors.New("original match session role ownership no longer valid")
 
 // ErrForeignOriginal:会话已按护栏核对为角色现主人,但查到的持久原件记的是此前的主人(角色过户前留下的)。
 // 包着 ErrOriginalPlayer,按它判断的调用方行为不变;恢复查询据此给确定结论(TeamMatchIntentForeign),不当故障。
-var ErrForeignOriginal = fmt.Errorf("%w: 原件属于角色此前的归属", ErrOriginalPlayer)
+var ErrForeignOriginal = fmt.Errorf("%w: original belongs to the role's previous owner", ErrOriginalPlayer)
 
 // ConfigureRoleFence 只在装配时调用。角色归属锁本库的护栏副本(docs/design/horizontal-scale-logical-db.md §3),
 // 目录只有 data_service 连,这里不跨库读。副本表由 -migrate 建,这里只读核形状。
 // states 是目录的权威状态:副本判不了时经它自愈,事务外读 home_zone 也走它。admissions 校验入场登记。
 func (s *Store) ConfigureRoleFence(ctx context.Context, states rolefence.StateReader, admissions rolefence.AdmissionVerifier) error {
 	if states == nil || admissions == nil {
-		return errors.New("匹配角色护栏缺目录客户端")
+		return errors.New("match role fence is missing the directory client")
 	}
 	if err := rolefence.VerifySchema(ctx, s.DB); err != nil {
 		return err
@@ -73,12 +73,18 @@ func OwnerRejected(err error) bool { return errors.Is(err, ErrOriginalPlayer) }
 // lockOriginalFences 按 player_id 升序锁全部原件的副本行,先于所有匹配票、成局、意图行。
 // 原件必须带完整身份:修订号 0 在 Expect 里的意思是「没有原身份」,这里不能放进去。
 func lockOriginalFences(ctx context.Context, tx *sql.Tx, originals []*pb.MatchAuthorityTicketRecord) error {
+	return lockFencesOf(ctx, tx, originals, false)
+}
+
+// lockFencesOf 是 lockOriginalFences 的实现。allowRemoved 让删角墓碑算放行(rolefence.Expect.AllowRemoved),
+// 只给关闭已完赛整队用(lockClosingTeamOriginals);别的入口都要求全员仍是原主人。
+func lockFencesOf(ctx context.Context, tx *sql.Tx, originals []*pb.MatchAuthorityTicketRecord, allowRemoved bool) error {
 	expects := make([]rolefence.Expect, 0, len(originals))
 	for _, original := range originals {
 		if original == nil || original.PlayerId == 0 || !accountdirectory.ValidAccount(original.OwnerAccount) || original.OwnerRevision == 0 {
 			return ErrOriginalPlayer
 		}
-		expects = append(expects, rolefence.Expect{PlayerID: original.PlayerId, Account: original.OwnerAccount, OwnerRevision: original.OwnerRevision, Reject: ErrOriginalPlayer})
+		expects = append(expects, rolefence.Expect{PlayerID: original.PlayerId, Account: original.OwnerAccount, OwnerRevision: original.OwnerRevision, AllowRemoved: allowRemoved, Reject: ErrOriginalPlayer})
 	}
 	_, err := rolefence.LockAll(ctx, tx, expects...)
 	return err

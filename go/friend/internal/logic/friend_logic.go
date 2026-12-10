@@ -295,7 +295,7 @@ func (l *FriendLogic) onlineStatuses(ctx context.Context, playerIDs []uint64) (m
 		return nil, nil
 	}
 	if l.deps.Sessions == nil {
-		return nil, errors.New("好友在线状态读取器未配置")
+		return nil, errors.New("friend online status reader is not configured")
 	}
 	return l.deps.Sessions.BatchOnlineStatus(ctx, playerIDs)
 }

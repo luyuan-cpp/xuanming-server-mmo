@@ -29,7 +29,7 @@ type RouteClient struct {
 // NewRouteClient 校验密钥。密钥不合格就回错误,调用方拒绝启动:存盘接口选不了库,起来也没用。
 func NewRouteClient(rpc dspb.DataServiceClient, secret string) (*RouteClient, error) {
 	if rpc == nil {
-		return nil, errors.New("落点读取缺 data_service 客户端")
+		return nil, errors.New("route reader missing data_service client")
 	}
 	if _, err := serviceauth.New(map[string]string{RouteCaller: secret}); err != nil {
 		return nil, err

@@ -52,7 +52,7 @@ type ApplicationQuota struct {
 
 func NewApplicationQuota(rdb redis.UniversalClient, limit uint32) (*ApplicationQuota, error) {
 	if rdb == nil || limit < 1 || limit > config.MaxApplicationQuotaPerMinute {
-		return nil, fmt.Errorf("申请配额要求 Redis 客户端和 [1, 600] 内的阈值")
+		return nil, fmt.Errorf("application quota requires a Redis client and a threshold in [1, 600]")
 	}
 	return &ApplicationQuota{
 		limit: int64(limit),

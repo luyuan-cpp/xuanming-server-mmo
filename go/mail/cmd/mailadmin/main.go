@@ -322,7 +322,7 @@ func shellQuote(word string) string {
 func pair(value string, bits int) (uint64, uint64, error) {
 	parts := strings.Split(value, ":")
 	if len(parts) != 2 {
-		return 0, 0, errors.New("需要type:amount")
+		return 0, 0, errors.New("expected type:amount")
 	}
 	a, err := strconv.ParseUint(parts[0], 10, 32)
 	if err != nil {
@@ -330,7 +330,7 @@ func pair(value string, bits int) (uint64, uint64, error) {
 	}
 	b, err := strconv.ParseUint(parts[1], 10, bits)
 	if err != nil || b == 0 {
-		return 0, 0, errors.New("数量必须为正")
+		return 0, 0, errors.New("amount must be positive")
 	}
 	return a, b, nil
 }

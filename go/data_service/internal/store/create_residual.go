@@ -284,10 +284,10 @@ type CreateResidualAuditor struct {
 // 名字修复借目录的池锁闸门行、用名字库的池写(withGatesHeld),两边是同一个库,锁才有意义。cache 可以是 nil:只报告、不修名字时用不上它。
 func NewCreateResidualAuditor(directory *AccountDirectoryStore, names *PlayerNameStore, cache NameCacheInvalidator, now func() time.Time) (*CreateResidualAuditor, error) {
 	if directory == nil || directory.shards == nil || directory.stores == nil || names == nil || names.pools == nil || now == nil {
-		return nil, errors.New("建角残留核账缺少目录、存档库或名字库")
+		return nil, errors.New("the create-residual audit is missing the directory, the player store databases or the name registry")
 	}
 	if !slices.Equal(directory.shards.names, names.pools.names) {
-		return nil, errors.New("名字库和账号目录不是同一组逻辑库")
+		return nil, errors.New("the name registry and the account directory are not the same logical databases")
 	}
 	return &CreateResidualAuditor{
 		steps:    &sqlResidualSteps{shards: directory.shards, stores: directory.stores, names: names},

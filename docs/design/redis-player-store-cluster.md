@@ -53,7 +53,8 @@
 ### 3.2 玩家态的多键原子操作
 
 - C++ 存盘屏障四键：`PlayerAllData:<pid>`、`player:<pid>:owner_epoch`、`player:{<pid>}:save_barrier`、`player:save_pending:<home_zone>:<pid%64>`；Lua 逐字校验键形与桶号（`redis_client.h:85-220`）[C]。
-- C++ 归属与交接 8 段脚本、战斗 lock/ctx 5 段、`kReadSqlAck`、`kPublishMarkLua`：都只碰同一玩家的键，但键大多没有 tag [C]。
+- C++ 归属与交接 8 段脚本、战斗 lock/ctx 5 段、`kReadSqlAck`、`kPublishMarkLua`：都只碰同一玩家的键，但键大多没有 tag [C]。*2026-12-08 更正（本条与上一条是 10-22 的盘点，C++ 一侧已变）：`redis_client.h` 的存盘屏障脚本随存盘直提删除；`kReadSqlAck` 已删；`kPublishMarkLua` 现为 `kPublishMarkDirectLua`，只碰 owner_epoch、`handoff_fence`、handoff 三键，不读 `save_barrier`；交接资格从 `save_barrier.handoff_fence` 搬到独立的 `player:{tag}:handoff_fence`。C++ 归属与交接用到的玩家键（owner_epoch、handoff、handoff_fence、location 等）现都带 `redis_slot::PlayerTag` 的 hash tag，键形以 `player_ownership_comp.h` 为准。*
+  *（2026-12-07 补注，原文保留）`kReadSqlAck` 已随旧存盘路径删除，归属切换改看冻结快照存盘明确提交（go/db Save 回 COMMITTED / EQUAL，[player-save-direct-commit.md](player-save-direct-commit.md) §6）；`kPublishMarkLua` 改名 `kPublishMarkDirectLua`，由 `PublishAndEnterTravel` 发出。交接资格脚本现集中在 `handoff_sql_barrier.h`，共 9 段：登记、撤销登记、载入前核对（A2′，只读）、资格撤销、条件写标记、凭证标记、发布、取证、恢复；碰的键是 `player:{<pid>}:owner_epoch`、`player:{<pid>}:handoff_fence`、`player:{<pid>}:handoff`（取证、恢复两段还读 `player:{<pid>}:location`），都带 `{player_id}` tag（§5.2）。*
 - 跨玩家或含全局键：战斗结算 6 段脚本（全局 `battle:settlement:pending:index`，stage 还带每局的 `staged:<battle_id>`）、`player_team` 的跨玩家 MGET [C]。
 - go/db：令牌发布脚本（排序锁 + 子表缓存 + 资产证据 + 屏障）、游标脚本（锁 + 游标 + epoch）只有证据与屏障带 tag；saveoutbox 认领 / 迁移脚本跨 zone 桶；屏障恢复工具一段脚本 72–75 键（含 zone 维护键与 64 桶）[C]。
 - login：冷加载 begin / publish、新号种子、身份补齐（父快照 + `player_locker` + 会话 + 位置）都按玩家，未带 tag；外观补齐对同账号多名玩家的父快照 MGET [C]。冷加载的快路径要求屏障里的**实例身份戳**（INFO 的 `run_id:master_replid`）等于当前执行节点，不等时读两张 SQL 行核验并按需采纳（`parent_commit_barrier.go:20-30`、`shared/savebarrier/instance_identity.go`）[C]。
@@ -136,7 +137,7 @@
 
 控制域里与玩家相关、但**不进**玩家域的键（不带玩家 tag）：`player_to_account:<id>`（login 账号反查）、`assetop:wake:<svc>:<pid>`（guild / trade 的唤醒去重）、`instance:<scene>:members`、`node:zone:<z>:<node>:members`（场景与节点成员，§5.10）。它们不与玩家域键出现在同一条命令里，`scene_keys_contract_test.go` 钉住 scene_manager 这一侧。
 
-**data_service 命名空间**：`player:{<id>}:<字段>` 是 data_service 的字段命名空间，新进入该前缀的后缀（owner_epoch、owner_epoch_confirmed、handoff、handoff_fence、location、location_revision、location_revision_floor、leave_release_wait、channel_switch_cooldown、leave_tomb、login_generation、sync_digest，加上已有的 save_barrier、asset_sql_commit）统一由 Go 共享包 `shared/redisslot` 的保留后缀表登记（第 1 批已落），`isReservedPlayerField` 改为查这张表，不再逐个比键名。今后任何模块新增 `player:{<id>}:` 键，必须登记到这张表（契约测试枚举核对）。
+**data_service 命名空间**：`player:{<id>}:<字段>` 是 data_service 的字段命名空间，新进入该前缀的后缀（owner_epoch、owner_epoch_confirmed、handoff、handoff_fence、location、location_revision、location_revision_floor、leave_release_wait、channel_switch_cooldown、leave_tomb、login_generation、sync_digest，加上已有的 save_barrier、asset_sql_commit）统一由 Go 共享包 `shared/redisslot` 的保留后缀表登记（第 1 批已落），`isReservedPlayerField` 改为查这张表，不再逐个比键名。今后任何模块新增 `player:{<id>}:` 键，必须登记到这张表（契约测试枚举核对）。2026-12-09 补登记 `owner_epoch_store_observed`（[存盘直接提交](player-save-direct-commit.md) §9 第 8 条第三款），以及此前漏登的 `holder_lease`、`hosted_presence`、`hosted_return`。
 
 **slot 与 slot-tag**（两种语言逐字一致，金样向量钉住；第 1 批已落 `go/shared/redisslot` 与 `cpp/libs/engine/infra/storage/redis_cluster/redis_slot.h`）：
 
@@ -242,7 +243,7 @@
 |---|---|
 | 条件删锁先于跟随链读锁；reaper 删锁先于登录复查读锁；`SET battle:lock` 先于 `SET battle:ctx` | 同玩家同 slot，路由层停等，仍成立 |
 | A2′ 先于载入 | 载入已是 go/db 的 gRPC，本来就没有连接顺序。`HandlePlayerAsyncLoaded` 的闸门在 A2′ 确认前暂存载入结果 |
-| 放弃补写、凭证补写、取证 | 靠 `handoff_fence` 的 CAS 或一段 Lua，不靠顺序（r2-lc#2） |
+| 放弃补写、凭证补写、取证 | 靠 `handoff_fence` 的 CAS 或一段 Lua，不靠顺序（r2-lc#2）。*2026-12-07：其中载入放弃补写已随 M7 退役（[跨区场景切换](cross-zone-scene-travel.md)「2026-12-07 A2′ 结果码收口与 M7 退役」）* |
 | 跟随链：读本人锁 → 读队长位置 | 跨玩家、跨 slot，回调链已是显式的（第 3 批） |
 | 存盘后紧跟 PING、battle 节点孤儿清理三步 | 代码已删 |
 | 条件删锁（玩家域）→ `PUBLISH assetop:wake`（控制域） | 原来同连接，现在没有顺序。不依赖：消费端重投的指令到 scene 只看 `InBattleComp`（发布时已摘），不读锁 |

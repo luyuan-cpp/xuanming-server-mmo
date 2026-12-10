@@ -365,6 +365,8 @@ func changeKindLabel(kind pb.GuildChangeKind) string {
 		return "war_bounty_activated"
 	case pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED:
 		return "war_bounty_escrow_failed"
+	case pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED:
+		return "war_credit_not_delivered"
 	default:
 		return "other"
 	}
@@ -622,6 +624,8 @@ func reviewersIn(g *data.GuildData) []uint64 {
 //     不改两个经济页:待结算窗口取满守卫上限(pendingViewLimit = MaxPending),这一行占不掉别人的位置;
 //     最近结果按位置倒序扫、按 kind 过滤,这一行占的扫描位从建行起就占着,终结不改变它。
 //     不改 GuildInfo:对侧账只 CAS,帮贡在建指令的那个事务里已记完(那里另行 bump GUILD)。
+//   - EMBLEM_REFUND(帮徽买断原额退回,2026-12-07)→ 只有 GUILD_ACTIVITY,与帮战入账同理:它在本人 GUILD_CREDIT 流上,
+//     终结为 REJECTED 同样挪动活动页的被拒扫描窗口;两个经济页按 kind 过滤掉它;没有对侧账,不改 GuildInfo。
 //   - BOUNTY_ESCROW(追杀令托管)→ 没有域。它在 GUILD_DEBIT 流上,捐献页的两个窗口同理不受影响;
 //     变的是追杀令自己的状态,而它只在帮战总览(GetGuildWarOverview)里,帮战总览不挂摘要
 //     (GuildWarClient 换连接即清空缓存,落地后第一次打开帮战窗口整页重拉)。返回 nil,bumpSync 什么都不做。
@@ -645,7 +649,8 @@ func assetFinalizedSyncDomains(kind pb.GuildAssetOpKind) []scenepb.SyncDomain {
 		}
 	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_ACTIVITY_REWARD,
 		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_WAR_REWARD,
-		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT:
+		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT,
+		pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_REFUND:
 		return []scenepb.SyncDomain{scenepb.SyncDomain_SYNC_DOMAIN_GUILD_ACTIVITY}
 	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_ESCROW:
 		return nil

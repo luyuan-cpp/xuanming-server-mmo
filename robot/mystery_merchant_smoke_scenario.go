@@ -109,14 +109,14 @@ func merchantSmokeIsRecorded(messageId uint32) bool {
 func (b *channelSmokeBot) merchantCall(messageId uint32, request, response proto.Message) error {
 	envelopeTip, err := b.call(messageId, request, response)
 	if errors.Is(err, errChannelSmokeRpcTimeout) {
-		return fmt.Errorf("message_id=%d 发出后 %s 内没有应答(scene 没换上带神秘商人的新版?gate 的客户端消息白名单没重新生成?)",
+		return fmt.Errorf("message_id=%d got no reply within %s after sending (scene not running the build with the mystery merchant? gate client message whitelist not regenerated?)",
 			messageId, channelSmokeRpcTimeout)
 	}
 	if err != nil {
 		return err
 	}
 	if envelopeTip != 0 {
-		return fmt.Errorf("message_id=%d 被 gate 信封拒绝 tip=%d%s:请求没到 scene",
+		return fmt.Errorf("message_id=%d rejected by the gate envelope tip=%d%s: the request never reached scene",
 			messageId, envelopeTip, channelSmokeTipHint(envelopeTip))
 	}
 	return nil
@@ -129,10 +129,10 @@ func (b *channelSmokeBot) merchantInfo() (*scene.MysteryMerchantInfo, error) {
 		return nil, err
 	}
 	if tip := response.GetErrorMessage().GetId(); tip != 0 {
-		return nil, fmt.Errorf("GetMysteryMerchantInfo 应答带 tip=%d%s,查询不该有业务拒绝", tip, channelSmokeTipHint(tip))
+		return nil, fmt.Errorf("GetMysteryMerchantInfo reply carries tip=%d%s; a query should never get a business rejection", tip, channelSmokeTipHint(tip))
 	}
 	if response.GetInfo() == nil {
-		return nil, fmt.Errorf("GetMysteryMerchantInfo 应答没有 info")
+		return nil, fmt.Errorf("GetMysteryMerchantInfo reply has no info")
 	}
 	return response.GetInfo(), nil
 }
@@ -256,23 +256,23 @@ func merchantSmokeFindGoods(info *scene.MysteryMerchantInfo, goodsId uint32) *sc
 func merchantSmokeCheckActive(info *scene.MysteryMerchantInfo) error {
 	switch {
 	case info.GetRoundId() == 0:
-		return fmt.Errorf("active 的应答 round_id 为 0")
+		return fmt.Errorf("active reply has round_id 0")
 	case info.GetRoundId()*1000 != info.GetAppearAtMs():
 		// 契约:轮次号 = 这一轮出现时刻的 Unix 秒(proto/scene/player_mystery_merchant.proto)。
-		return fmt.Errorf("round_id=%d 不等于出现时刻的秒数(appear_at_ms=%d)", info.GetRoundId(), info.GetAppearAtMs())
+		return fmt.Errorf("round_id=%d does not equal the appearance time in seconds (appear_at_ms=%d)", info.GetRoundId(), info.GetAppearAtMs())
 	case info.GetSceneId() == 0 || info.GetSceneConfigId() == 0:
-		return fmt.Errorf("active 的应答 scene_id=%d scene_config_id=%d,两者都必须非 0", info.GetSceneId(), info.GetSceneConfigId())
+		return fmt.Errorf("active reply has scene_id=%d scene_config_id=%d, both must be non-zero", info.GetSceneId(), info.GetSceneConfigId())
 	case info.GetChannelNo() == 0:
-		return fmt.Errorf("active 的应答 channel_no 为 0(线号从 1 起)")
+		return fmt.Errorf("active reply has channel_no 0 (channel numbers start at 1)")
 	case info.GetPosition() == nil:
-		return fmt.Errorf("active 的应答没有 position")
+		return fmt.Errorf("active reply has no position")
 	case info.GetInteractRange() == 0:
-		return fmt.Errorf("active 的应答 interact_range 为 0")
+		return fmt.Errorf("active reply has interact_range 0")
 	case info.GetServerTimeMs() < info.GetAppearAtMs() || info.GetServerTimeMs() >= info.GetExpireAtMs():
-		return fmt.Errorf("active 的应答里 server_time_ms=%d 不在 [appear_at_ms=%d, expire_at_ms=%d) 内",
+		return fmt.Errorf("active reply has server_time_ms=%d outside [appear_at_ms=%d, expire_at_ms=%d)",
 			info.GetServerTimeMs(), info.GetAppearAtMs(), info.GetExpireAtMs())
 	case info.GetNextAppearAtMs() <= info.GetServerTimeMs():
-		return fmt.Errorf("next_appear_at_ms=%d 不晚于 server_time_ms=%d", info.GetNextAppearAtMs(), info.GetServerTimeMs())
+		return fmt.Errorf("next_appear_at_ms=%d is not later than server_time_ms=%d", info.GetNextAppearAtMs(), info.GetServerTimeMs())
 	}
 	return nil
 }
@@ -280,30 +280,30 @@ func merchantSmokeCheckActive(info *scene.MysteryMerchantInfo) error {
 // merchantSmokeCheckShelf 校验货架:非空、每件的折后价与折扣自洽、限购合法、同一 goods_id 不重复。
 func merchantSmokeCheckShelf(info *scene.MysteryMerchantInfo) error {
 	if len(info.GetGoods()) == 0 {
-		return fmt.Errorf("here == true 但货架为空(MysteryMerchantGoods 表没导出 / scene 与 scene_manager 的表版本不一致?)")
+		return fmt.Errorf("here == true but the shelf is empty (MysteryMerchantGoods table not exported / scene and scene_manager run different table versions?)")
 	}
 	seen := map[uint32]bool{}
 	for _, goods := range info.GetGoods() {
 		id := goods.GetGoodsId()
 		if id == 0 || seen[id] {
-			return fmt.Errorf("货架上 goods_id=%d 为 0 或重复", id)
+			return fmt.Errorf("shelf goods_id=%d is 0 or duplicated", id)
 		}
 		seen[id] = true
 		percent := uint64(goods.GetDiscountPercent())
 		if percent < 1 || percent > 100 {
-			return fmt.Errorf("goods_id=%d 的 discount_percent=%d 不在 1..100", id, percent)
+			return fmt.Errorf("goods_id=%d discount_percent=%d is not within 1..100", id, percent)
 		}
 		// 与 cpp mystery_merchant_rules.h DiscountedPrice 同一个公式:向上取整。
 		if want := (goods.GetOriginalPrice()*percent + 99) / 100; goods.GetPrice() != want {
-			return fmt.Errorf("goods_id=%d 的 price=%d != ceil(original_price=%d × %d%%)=%d",
+			return fmt.Errorf("goods_id=%d price=%d != ceil(original_price=%d * %d%%)=%d",
 				id, goods.GetPrice(), goods.GetOriginalPrice(), percent, want)
 		}
 		if goods.GetLimitCount() == 0 || goods.GetItemCount() == 0 || goods.GetItemConfigId() == 0 {
-			return fmt.Errorf("goods_id=%d 的 limit_count=%d item_count=%d item_config_id=%d,都必须非 0",
+			return fmt.Errorf("goods_id=%d limit_count=%d item_count=%d item_config_id=%d, all must be non-zero",
 				id, goods.GetLimitCount(), goods.GetItemCount(), goods.GetItemConfigId())
 		}
 		if goods.GetBoughtCount() > goods.GetLimitCount() {
-			return fmt.Errorf("goods_id=%d 的 bought_count=%d 超过 limit_count=%d", id, goods.GetBoughtCount(), goods.GetLimitCount())
+			return fmt.Errorf("goods_id=%d bought_count=%d exceeds limit_count=%d", id, goods.GetBoughtCount(), goods.GetLimitCount())
 		}
 	}
 	return nil

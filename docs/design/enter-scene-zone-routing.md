@@ -112,8 +112,10 @@ SceneManager 正常启动已要求 `DataServiceRpc` 和角色目录签名能力�
 
 | 标记来源 | 当前执行路径与确认边界 |
 |----------|------------------------|
-| 主动跨区旅行、同区跨节点旅行交接 | `BeginTravelHandoff` 调用 `handoff_sql_barrier::kPublishMarkLua`：同一个 Lua 核对旧 epoch，并要求 `save_barrier` 中 `player_database`、`player_database_1` 两张表的 ACK 都等于 `pending` 后才写标记；未齐则在原冻结代次和截止预算内等待 |
-| 正常断线退出、关机或排空的 A1′，A2′清理后放弃载入时的标记补写，以及相关凭证补写 | 共用 `SendConditionalMarkWrite` / `exit_release_mark::kLuaWriteIfOwnerEpoch`，原子核 epoch 后写标记；不能概括成与主动旅行相同的双 SQL ACK 屏障 |
+| 主动跨区旅行、同区跨节点旅行交接 | 冻结后的最终存盘明确落地之后，`PublishAndEnterTravel` 发 `handoff_sql_barrier::kPublishMarkDirectLua`：同一个 Lua 核对 owner_epoch，把交接组件缓存的原 H CAS 成本轮 F 并写标记（发布与资格转换是同一提交点，[存盘直提](player-save-direct-commit.md) §6）；结果未知保持冻结、转取证 |
+| 正常断线退出、关机或排空的 A1′，疏散 / 排空改派，改派踢线前补写，会话结束凭证 | A1′、踢线前补写与会话结束凭证经 `SendConditionalMarkWrite`：前两者发 `handoff_sql_barrier::kReleaseMarkLua`，消费实体 / 待确认条目缓存的原 H；凭证发 `kCredentialMarkLua`，消费读到并核对过的本节点资格原件（[location-release-binding.md](location-release-binding.md) §3.3）。疏散 / 排空改派经 `DispatchEmergencyRelocate` 发 `kReleaseMarkLua`。都是原子核 owner_epoch 并 CAS 资格原件后才写标记 |
+
+*2026-12-07 更正（r2 第五轮审计 partition-core 尾段）：上表按代码改写。原表写的 `kPublishMarkLua` 与 `save_barrier` 双表 ACK（`player_database_1` 已于 2026-11-05 删除）、"A2′ 清理后放弃载入时的标记补写"（M7，2026-12-07 退役，见 [cross-zone-scene-travel.md](cross-zone-scene-travel.md)「2026-12-07 A2′ 结果码收口与 M7 退役」）与别名 `exit_release_mark::kLuaWriteIfOwnerEpoch`（同日删除，直接用 `kReleaseMarkLua`）都已不在代码里。下一段原文说的 `FinishExitOrAwaitDbTaskAck` 与 DBTask Kafka 存盘路径也已随存盘直提删除：A1′ 由 `FinishExitAfterPersist` 在退出存盘落地（SQL 已提交）之后才发，拒存分支按已废黜不存盘销毁（`DestroyDeposedPlayer`，不写标记）。下一段保留为历史原文。*
 
 退出链的 `FinishExitOrAwaitDbTaskAck` 等待的是 DBTask 的 Kafka broker 回执，不是 go/db 的 SQL 提交 ACK；部分永久拒绝处理分支仍可能在 SQL 落后时完成退出释放。此实现边界须保留，不能把所有 handoff 标记解释为“两表 SQL 已提交”。代码依据：[handoff_sql_barrier.h](../../cpp/libs/services/scene/player/system/handoff_sql_barrier.h)、[exit_release_mark.h](../../cpp/libs/services/scene/player/system/exit_release_mark.h)、[player_lifecycle.cpp](../../cpp/libs/services/scene/player/system/player_lifecycle.cpp)。
 
@@ -174,6 +176,7 @@ SceneManager 正常启动已要求 `DataServiceRpc` 和角色目录签名能力�
 | `player:{<id>}:location` | `PlayerLocation`：scene_id、node_id、update_time、zone_id、owner_epoch、pending_scene_conf_id、rollback_receipt、session_id、login_generation |
 | `player:{<id>}:owner_epoch` | 持有归属代次；不随离场删除，不能通过删键重置 |
 | `player:{<id>}:owner_epoch_confirmed` | 已确认落盘的归属代次，TTL 7 天；只有 SceneManager 读写。不铸造就下发 owner_epoch 之前必须等于要下发的值，否则先确认落盘（[Redis 回退防护](zone-redis-regression-guard-20261022.md) §4.3.5） |
+| `player:{<id>}:owner_epoch_store_observed` | 存档写权行上见过的最大归属代次，TTL 7 天；Scene 在认领被拒时只升不降地写入，SceneManager 铸造时越过它。只管 Redis 回退之后多快恢复，不参与围栏（[存盘直接提交](player-save-direct-commit.md) §9 第 8 条第三款） |
 | `player:{<id>}:handoff` | `<epoch>:<saved_at_ms>`；源 Scene 条件写入，特定失败回滚可由 SceneManager 转写，TTL 300 秒 |
 | `player:{<id>}:location_revision` | SQL 角色修订与位置原文摘要的绑定标签 |
 | `player:{<id>}:location_revision_floor` | 已观察角色修订下界，不是授权真源 |

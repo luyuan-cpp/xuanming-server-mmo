@@ -65,7 +65,7 @@ func (c config) Validate() error {
 	return err
 }
 
-var errManualSchema = errors.New("领域结构需人工处理")
+var errManualSchema = errors.New("rank schema needs manual action")
 
 var maintenancePlan = flag.String("maintenance-drain-plan", "", "正式 typed 排空 runtime 原件")
 var maintenanceDir = flag.String("maintenance-drain-dir", "", "私有排空原件目录")
@@ -114,13 +114,13 @@ func schemaGate(report schemamigrate.Report, migrate bool) error {
 		return fmt.Errorf("%w: %s", errManualSchema, strings.Join(report.Manual, ";"))
 	}
 	if !migrate && !report.Clean() {
-		return errors.New("排行榜结构未部署，请先运行rank -migrate")
+		return errors.New("rank schema is not deployed; run rank -migrate first")
 	}
 	for _, warning := range report.Warnings {
 		logx.Info(warning)
 	}
 	if missing := report.MissingIndexes(); len(missing) > 0 {
-		return fmt.Errorf("%w: 排行榜必要索引缺失: %s", errManualSchema, strings.Join(schemamigrate.Messages(missing), ";"))
+		return fmt.Errorf("%w: rank indexes are missing: %s", errManualSchema, strings.Join(schemamigrate.Messages(missing), ";"))
 	}
 	return nil
 }
@@ -139,7 +139,7 @@ func run(c config, migrate bool) (runErr error) {
 	defer stop()
 	defer logx.Close()
 	if !migrate && c.AutoMigrate {
-		return errors.New("常驻服务禁止自动DDL，请显式运行 -migrate")
+		return errors.New("the resident service refuses automatic DDL; run rank -migrate explicitly")
 	}
 	var permission authoritysql.Permission
 	var sqlWriter authoritysql.WriterConfig
@@ -213,7 +213,7 @@ func run(c config, migrate bool) (runErr error) {
 	}
 	mailSecret := os.Getenv(c.MailSecretEnv)
 	if len(strings.TrimSpace(mailSecret)) < 32 {
-		return errors.New("排行榜邮件密钥未注入")
+		return errors.New("rank mail secret is not injected")
 	}
 	tableMgr, err := tablebundle.LoadAtStartup(tablebundle.Options{
 		ServiceName:   "rank",

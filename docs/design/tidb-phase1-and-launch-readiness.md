@@ -1,6 +1,7 @@
 # TiDB Phase 1 设计与实施清单（含开服准备）
 
 > **文档状态**：v0.2 提案。2026-10-12 起草，同日吸收了两份对抗评审（一份从运维看，一份从正确性看），处理记录在文末。等负责人按 §9.3 拍板。
+> **2026-12-08 发号口径更正（原文不删）**：2026-10-30 起发号器不用数据库。`id_segment` 表、`id_segment_store.go` 和 `-migrate` 预种号段行都已删除，预留记录在两套本地 etcd 和全局号源登记处（[发号器运维手册](../ops/id-issuer-runbook.md) §1）。下文凡写到 `id_segment` 的地方都作废，包括：§1.3 和 §5.1 的号段单行热点、§2.5 依赖 CHECK 的 `max_id < 2^55`、§2.7 全局库的表清单、§3.2 第 7 步的预种行、§3.3 的号段水位核对、§3.4 R1 第 5 步和「为什么 R1 必须有反向通道」的号段一条、§4 第 9、14 项的号段部分、§6.2「恢复后必做」第 ④ 步、§9.1 第 8、9、17 项的号段部分。迁库、回退、恢复 `mmorpg_global` 都不用处理发号：计数在 etcd 里，不随数据库迁移或回档，只增不减（[MySQL 备份与 PITR 手册](../ops/mysql-backup-pitr-runbook.md) §4.0）。etcd 和登记处自己的备份恢复规矩见发号器手册 §1、§4（登记处不许从备份恢复）。
 > **依据**：只读核对。读了代码、配置、文档和 git，也查了 docs.pingcap.com 的官方文档（TiDB v8.5 / TiDB Operator v1.6，2026-10-12 抓取，页面清单在文末）。**本文不含代码。没有编译、测试、压测，也没有改部署**。按 AGENTS.md §10.1，所有验证交给 Gemini。文中的容量数字都由「公式 + 参数出处」推出，不是运行结果。
 > **范围**：TiDB Phase 1，即把数据层从 K8s 上的单副本 `mysql:8.0` 换成 TiDB 集群。包括目标形态、部署脚本改造、迁移与回退、兼容阻塞、写热点、备份恢复和验收。另附开服首日的准备清单（§7）和全球同服的地理形态建议（§8）。
 > **拍板背景**：负责人 2026-10-12 定了「两条都做，D1 先行」。D1 指 [player-route-mapping-durability-proposal.md](./player-route-mapping-durability-proposal.md)，正在落码。这等于对 `docs/handoff/handoff-backlog-2026-09-05.md`（已清理，见 `ccf2840b2`） 的 D-02（:87）和 P1-D2（:789-826）选了 **B，即继续 Phase 1**。决策落档有两处：决策文档 §6 首段，以及 PROGRESS.md 一条（P1-D2 验收标准 :810）。
@@ -403,7 +404,7 @@ login 只在 `PasswordAuth` 开启时连库，连的是 `mmorpg`。它原来的�
 
    | 表 | 谁写的 | 处理 |
    |---|---|---|
-   | `id_segment` | `data_service -migrate` 用 `INSERT IGNORE` 预种 7 个 biz_tag，`max_id=1`（`id_segment_store.go:253-265`；种子清单 `k8s_deploy.ps1:3533`） | 导入前 `DELETE`，然后导入 MySQL 的行 |
+   | `id_segment` | `data_service -migrate` 用 `INSERT IGNORE` 预种 7 个 biz_tag，`max_id=1`（`id_segment_store.go:253-265`；种子清单 `k8s_deploy.ps1:3533`） | 导入前 `DELETE`，然后导入 MySQL 的行（2026-12-08 更正：表已删，这一行作废，见文首） |
    | `route_meta`（D1） | migrate 写入 `id=1`（提案 :299） | 同上。导入源库的行，保留源库的 `generation` |
    | `route_reconcile`（D1，2026-10-12 G1a 从 `route_meta` 拆出） | migrate 写入 `id=1` | 同上。导入源库的行（水位、租约随之过来） |
    | `zone_config` | `gateway_tables.sql:37-39` 的 `INSERT IGNORE` 种子 | 同上 |
@@ -411,7 +412,7 @@ login 只在 `PasswordAuth` 开启时连库，连的是 `mmorpg`。它原来的�
 
    - 清行用 `DELETE`，不用 `TRUNCATE`。TRUNCATE 会换表 ID，预切的 Region 和 table attributes 不会跟过去（§3.5，推断）。
    - P1-3 的脚本在导入前断言目标表全部为空（`schema_migrations` 除外），不空就停。
-   - **不允许为了让导入通过而把冲突策略改成 `ignore` 或 `replace`。** 以 `id_segment` 为例：它会停在 `max_id=1`，号段倒回，下一次领段就重发旧号，静默覆盖已有的角色行（runbook :138-148）。
+   - **不允许为了让导入通过而把冲突策略改成 `ignore` 或 `replace`。** 以 `id_segment` 为例：它会停在 `max_id=1`，号段倒回，下一次领段就重发旧号，静默覆盖已有的角色行（runbook :138-148）。（2026-12-08 更正：`id_segment` 已删，这个例子作废；不许改冲突策略的规矩对其余表照旧）
 
 #### 窗口内
 
@@ -482,7 +483,7 @@ login 只在 `PasswordAuth` 开启时连库，连的是 `mmorpg`。它原来的�
 | 导入自检 | 物理导入时设 Lightning `post-restore.checksum = "required"` | 逻辑导入模式下，checksum 与 ANALYZE 都会**被跳过**【文】 |
 | 统计信息 | **导入后对全部表手动 `ANALYZE TABLE`** | 逻辑导入不做 ANALYZE；而统计信息低估，正是 friend 推荐查询退化成全表扫描的触发条件（§4 #3） |
 | 种子行与台账 | 导入前目标表为空（§3.2 第 7 步）；两侧 `schema_migrations` 的 version 与 checksum 一致 | §4 #14 |
-| 号段 | `id_segment` 各 biz_tag 的 `max_id` 两边完全相同 | runbook :138-148 |
+| 号段 | `id_segment` 各 biz_tag 的 `max_id` 两边完全相同（2026-12-08 更正：表已删，这一行作废，见文首） | runbook :138-148 |
 | D1 | `route_meta` 与源库一致；`-route-audit` 为 0 | 提案 §5.4、§6 |
 | 应用级 | `tools/data_consistency_check`，L1–L4 抽样 | 决策 D5 |
 
@@ -499,7 +500,7 @@ login 只在 `PasswordAuth` 开启时连库，连的是 `mmorpg`。它原来的�
 2. 等 changefeed 的 checkpoint 晚于停写时刻（口径见【文 migrate-from-tidb-to-mysql】第 4 步）。
 3. 停掉 changefeed。
 4. sync-diff 干净。
-5. 核对 `id_segment` 水位和 D1 的 `route_meta`。
+5. 核对 `id_segment` 水位和 D1 的 `route_meta`。（2026-12-08 更正：`id_segment` 已删，只核对 `route_meta`）
 6. MySQL 设 `read_only=OFF`。
 7. 用 `-Database mysql` 重新生成 ConfigMap，改回集群标记。
 8. 放流量。
@@ -512,7 +513,7 @@ login 只在 `PasswordAuth` 开启时连库，连的是 `mmorpg`。它原来的�
 
 **为什么 R1 必须有反向通道：**
 - go/db 的已落库游标、applied epoch 都在 Redis 里（决策 D5）。切到 TiDB 之后发生的写，如果没有同步回 MySQL，改回 MySQL 后 Redis 游标会认为这些写「已落库」，实际 MySQL 里没有，形成静默回档。
-- `id_segment` 也一样：MySQL 的水位落后，会导致重发号码（runbook :138-148）。
+- `id_segment` 也一样：MySQL 的水位落后，会导致重发号码（runbook :138-148）。（2026-12-08 更正：表已删，这一条作废；发号器的计数在 etcd 里，切回 MySQL 不影响发号）
 
 **生成列：**
 - MySQL 侧的 `snapshot_guid_nz` 是 STORED 生成列，TiCDC 写入时由 MySQL 自己计算。
@@ -828,7 +829,7 @@ Redis `FLUSHALL`、etcd、Kafka offset reset 照旧执行。AGENTS §6.2 第 6 �
 | 执行载体 | Operator 的 Restore CR 有 `restoreMode: pitr`，但文档没写 PITR 模式下能否带表过滤（评审轮查过 restore-from-aws-s3-using-br）【未核实】。runbook 先按「临时 Pod 跑 br 二进制（版本 ≥ v8.5.5）」写，实测 CR 可用后再换 | — |
 | 性能参考 | 快照恢复约 2TiB/h/TiKV，日志恢复约 30GiB/h/TiKV，日志截断约 600GB/h | 【文】，数字来自 6–21 个 TiKV 的测试集群 |
 | 影子集群 | 沿用 MySQL runbook「先恢复到影子库」的做法：另起一个 TidbCluster 做恢复，核对之后再决定是整库切换，还是只抽数据（用 Dumpling 加 `--where` 抽单个玩家的行再回灌） | runbook §4.2 |
-| 恢复后必做 | ① 重跑幂等初始化 Job（全局变量，§2.6；BR 会不会恢复它们【未核实】）；② 重放 table attributes 和预切（§5.2）；③ `ANALYZE`；④ 恢复范围包含 `mmorpg_global` 时，按「核对 `id_segment.max_id`」三步做完（runbook :138-148）；⑤ D1 的 `route_meta.watermark_ms` 回退会把映射写者置为只读，按 D1 §6 反向修库。（2026-10-12 G1a）② 含 `route_tool tidb-prepare`；若 `route_meta` 设过 CACHE，一并重放；⑤ 的 `watermark_ms` 现在在 `route_reconcile`。（2026-10-18 更正，D1 第 1b-1 批，原文不删）⑤ 读起来像有自动回档检测，其实在 D1 第 1b-2 批（对账 leader）落地之前**没有**：恢复范围包含 `mmorpg_global` 且 `RouteStore.Mode=db_first` 时，要由运维按 `docs/ops/merge-zone-runbook.md` §9.4 手工 `freeze` → `reconcile-from-cache` → `audit -frozen-recovery` → `unfreeze`（`data_service -f <yaml> -route-tool <子命令>`）；② 里 `route_meta` 的 CACHE 由 Phase 1 部署步骤重放，`tidb-prepare` 不发这条语句（见 §9.3 第 21 项的 2026-10-18 更正） | 【文 table-attributes】；D1 提案 :274、:286 |
+| 恢复后必做 | ① 重跑幂等初始化 Job（全局变量，§2.6；BR 会不会恢复它们【未核实】）；② 重放 table attributes 和预切（§5.2）；③ `ANALYZE`；④ 恢复范围包含 `mmorpg_global` 时，按「核对 `id_segment.max_id`」三步做完（runbook :138-148）（2026-12-08 更正：④ 作废，发号器不用 `mmorpg_global`，见文首）；⑤ D1 的 `route_meta.watermark_ms` 回退会把映射写者置为只读，按 D1 §6 反向修库。（2026-10-12 G1a）② 含 `route_tool tidb-prepare`；若 `route_meta` 设过 CACHE，一并重放；⑤ 的 `watermark_ms` 现在在 `route_reconcile`。（2026-10-18 更正，D1 第 1b-1 批，原文不删）⑤ 读起来像有自动回档检测，其实在 D1 第 1b-2 批（对账 leader）落地之前**没有**：恢复范围包含 `mmorpg_global` 且 `RouteStore.Mode=db_first` 时，要由运维按 `docs/ops/merge-zone-runbook.md` §9.4 手工 `freeze` → `reconcile-from-cache` → `audit -frozen-recovery` → `unfreeze`（`data_service -f <yaml> -route-tool <子命令>`）；② 里 `route_meta` 的 CACHE 由 Phase 1 部署步骤重放，`tidb-prepare` 不发这条语句（见 §9.3 第 21 项的 2026-10-18 更正） | 【文 table-attributes】；D1 提案 :274、:286 |
 | namespace 删除 | 先删 `Backup` / `BackupSchedule` CR，再删 namespace，否则 namespace 会卡在 Terminating | 【文 backup-restore-overview】 |
 | 演练与告警 | 每月一次自动恢复到影子集群，核对行数和校验和。告警项：日志备份 checkpoint 延迟、BackupSchedule 失败 | 承接 runbook §7 未做项 |
 
@@ -973,8 +974,8 @@ Phase 1 的逻辑库仍按 zone 分开，用按库过滤恢复就能表达「只
 | 5 | 迁移工具在 TiDB 上跑通 | 先验证 `SET SESSION lock_wait_timeout` 的行为（§4 #2）。<br>再跑通：go/db `cmd/migrate`（每个 zone 加 `-storage-id`）、P1-1 之后的 `data_service -migrate`（`AllowMissingGuidUniqueKey` 没接线，不存在「打开开关」这条路）、schemamigrate（friend / trade / guild）。<br>还要验证三件事：两个副本并发迁移会被 `GET_LOCK` 串行化；持锁连接断开、或 tidb-server 被杀后锁会释放；经 LB 的跨实例 `KILL QUERY` 能终止语句和 DDL |
 | 6 | 快照去重 | 同一个 guid 并发重放，只落一行。在 TiDB 上，缺键的表会让 `NewSnapshotStore` 拒绝装配（§4 #1） |
 | 7 | friend 推荐查询 | 用 `LOCK STATS` 模拟统计信息低估后，EXPLAIN ANALYZE 中没有全表扫描（§4 #3 的 12 种库与统计状态） |
-| 8 | CHECK 生效 | 插入 `id_segment.max_id ≥ 2^55` 被拒；D1 的 CHECK 同样会拒绝 |
-| 9 | BR + PITR 演练 | 全量备份 + 日志备份 → 恢复到影子集群的 T 时刻 → 按库过滤恢复一个 zone 库 → 走完 `id_segment` 水位流程和孤儿对账（§6.3 第 8 步）。记录耗时。kind 上用 MinIO |
+| 8 | CHECK 生效 | 插入 `id_segment.max_id ≥ 2^55` 被拒；D1 的 CHECK 同样会拒绝（2026-12-08 更正：`id_segment` 已删，只验 D1 的 CHECK） |
+| 9 | BR + PITR 演练 | 全量备份 + 日志备份 → 恢复到影子集群的 T 时刻 → 按库过滤恢复一个 zone 库 → 走完 `id_segment` 水位流程和孤儿对账（§6.3 第 8 步）（2026-12-08 更正：`id_segment` 水位流程作废，只走孤儿对账）。记录耗时。kind 上用 MinIO |
 | 10 | 回退通道演练 | TiCDC TiDB → MySQL，按 §3.4 的「R1 切回步骤」走完，sync-diff 干净 |
 | 11 | 连接 | 导出 DBStats。记录 tidb-server 达到 `max_connections` 时客户端的行为（1040 链路，§2.4） |
 | 12 | D1 | 提案 :381 要求的 TiDB 悲观 RC 用例全绿 |
@@ -982,7 +983,7 @@ Phase 1 的逻辑库仍按 zone 分开，用按库过滤恢复就能表达「只
 | 14 | 新增：affected rows 与 ODKU 语义 | §4 #12 表中的每一处各一条用例。其中 player_name 的 `TestReserveOutcomeContract` 要在 TiDB 上跑 |
 | 15 | 新增：RC + 悲观事务 | guild 全连接 RC 下的锁序用例（`guild_lock_order_mysql_test.go` 在 TiDB 上的对应版本，范围由 Gemini 评估） |
 | 16 | 新增：部署契约 | §2.8 第 6 条全部满足；`-Database` 与集群标记不一致时拒绝部署 |
-| 17 | 新增：导入断言 | 目标表非空就停；两侧 `schema_migrations` 一致；`id_segment` 水位相等 |
+| 17 | 新增：导入断言 | 目标表非空就停；两侧 `schema_migrations` 一致；`id_segment` 水位相等（2026-12-08 更正：表已删，水位一项作废） |
 | 18 | 新增：P1-D2 原验收的替换口径 | TiDB 集群（kind 或压测环境）中 pd / tikv / tidb 全部 Ready。<br>`SHOW CONFIG` 核对 `performance.txn-entry-size-limit=33554432` 与 TiKV `raftstore.raft-entry-max-size=32MB`；`SHOW GLOBAL VARIABLES` 核对 §2.5 的全局变量。<br>runbook 存在且被 D8 引用；备份 CR 在目标环境中运行（§6.1） |
 
 ### 9.2 实施分批与工作量（量级估计，不是承诺）
@@ -1218,4 +1219,4 @@ v0.1 草稿收到两份评审：A（运维视角）和 B（正确性视角）。
 - **现有 zone 回档脚本的排空顺序有问题。** `k8s_zone_rollback.ps1` 是先 zone-down、再等 lag，被删 zone 的 lag 排不掉（推断，§6.3 第 2 步）。
 - **D1 新增连接池。** D1 的 route store 会单独开一个连接池（提案 :155），要计入连接总账（§2.4）。
 - **两批改动有文件重叠。** D1 第 1 批同样要改 `k8s_deploy.ps1`（提案 :373），所以 P1-2 要排在它之后（§0、§9.2）。
-- **Java 仓库路径**:AGENTS §12 记的本机路径已于 2026-10-12 更正为 `D:\luyuan\xuanming-server-mmo`,本条不再是未决项。
+- **Java 仓库路径**:AGENTS §12 记的本机路径已于 2026-10-12 更正为 `D:\luyuan\xuanming-server-mmo`〔2026-12-08 更正:指 Java 仓 `luyuan-java/xuanming-server-mmo`;AGENTS 现按 GitHub 地址记 Java 仓,不再记本机路径(AGENTS §9)〕,本条不再是未决项。

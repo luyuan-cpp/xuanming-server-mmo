@@ -152,7 +152,7 @@ type RedisPasswordFailureQuota struct {
 
 func NewRedisPasswordFailureQuota(rdb redis.UniversalClient, limit int, window, lock time.Duration) (*RedisPasswordFailureQuota, error) {
 	if nilPasswordDependency(rdb) || limit < 1 || limit > 100 || window < time.Second || window > time.Hour || lock < time.Second || lock > time.Hour || window%time.Millisecond != 0 || lock%time.Millisecond != 0 {
-		return nil, errors.New("口令配额要求Redis、1..100阈值及1s..1h的整毫秒窗口和锁窗")
+		return nil, errors.New("password failure quota requires Redis, a threshold in 1..100, and window and lock durations in 1s..1h with whole milliseconds")
 	}
 	return &RedisPasswordFailureQuota{
 		limit: limit, window: window, lock: lock,

@@ -47,11 +47,11 @@ func (l *CancelQueueLogic) CancelQueue(in *matchpb.CancelQueueRequest) (*base.Em
 	}
 	if in.RequestId != "" {
 		if parsed, e := uuid.Parse(in.RequestId); e != nil || parsed == uuid.Nil || parsed.String() != in.RequestId {
-			return nil, status.Error(codes.InvalidArgument, "匹配请求编号无效")
+			return nil, status.Error(codes.InvalidArgument, "invalid match request id")
 		}
 	}
 	if in.RequestId == "" && in.QueueTicket == "" {
-		return nil, status.Error(codes.InvalidArgument, "撤销需要原请求编号或票据")
+		return nil, status.Error(codes.InvalidArgument, "cancel requires the original request id or queue ticket")
 	}
 	if in.RequestId != "" {
 		launch, e := l.svcCtx.Authority.TeamLaunch(l.ctx, playerId, in.RequestId)

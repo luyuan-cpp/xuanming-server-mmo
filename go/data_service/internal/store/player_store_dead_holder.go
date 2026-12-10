@@ -75,7 +75,7 @@ func (s *AccountDirectoryStore) ReleaseDeadPlayerStoreHolderIfUnchanged(ctx cont
 		}
 		if _, err := tx.ExecContext(ctx, "UPDATE player_store SET owner_epoch=?,holder_instance=?,released=1 WHERE player_id=? AND kind=?",
 			ownerEpoch+1, []byte{}, playerID, playerStoreOwnerKind); err != nil {
-			return fmt.Errorf("释放玩家写权行: %w", err)
+			return fmt.Errorf("release the player_store owner row: %w", err)
 		}
 		return nil
 	})

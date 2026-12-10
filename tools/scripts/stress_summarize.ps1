@@ -13,7 +13,7 @@
 
       [entergame_total snapshot at each prom-snapshot point]
           when | success | apply_failed | lock_lost | fail % | total{ok} avg | apply avg | pool_saturated
-          (pool_saturated = PreloadPool 满、入场链没启动的次数;不计入 fail %;缺序列打印 n/a)
+          (pool_saturated = EnterChainPool 满、入场链没启动的次数;不计入 fail %;缺序列打印 n/a)
 
       [CreatePlayer stages:每个快照点的建角分阶段均值 + 名字孤儿计数;缺指标打印 n/a,
        name_orphan 在「有 stage 序列但无孤儿序列」时打印 0(规则见该段注释)]
@@ -836,10 +836,10 @@ if ($snapshots.Count -eq 0) {
         $total = $success + $applyFail + $lockLost
         $failPct = if ($total -gt 0) { [math]::Round(($applyFail + $lockLost) / $total * 100, 1) } else { 0.0 }
 
-        # pool_saturated = PreloadPool 满、入场链根本没启动(EnterGame 当场回 kLoginEnterGameBusy,2026-11-26 之前回 kLoginInProgress)的次数。
+        # pool_saturated = EnterChainPool 满、入场链根本没启动(EnterGame 当场回 kLoginEnterGameBusy,2026-11-26 之前回 kLoginInProgress)的次数。
         # 它**不是**链的终态:只在 entergame_total 里计数,不进任何耗时直方图,所以不计入上面的
-        # $total 与 fail%,单列一列放在最后。入场链整段跑在 PreloadPool 的 worker 上(配置键名是预加载时代留下的),
-        # 这一列有数就该调大 login 的 PreloadPool.Size。
+        # $total 与 fail%,单列一列放在最后。入场链整段跑在 EnterChainPool 的 worker 上,
+        # 这一列有数就该调大 login 的 EnterChainPool.Size。
         # 缺序列打印 n/a 而不是 0:login 起服时由 PrimeEnterGameMetrics(clientplayerlogin/metrics.go)
         # 把这条序列预置成 0,所以带这个取值的 login 的快照里它恒存在,健康压测读到的就是 0;
         # 读到 n/a = 这个 login 不导出该取值(2026-10-13 之前的版本 / 预置没跑 / 采集没开),不是「测到 0」。

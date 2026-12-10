@@ -18,10 +18,10 @@ func run(args []string, input io.Reader, output io.Writer) error {
 	path := flags.String("path", "", "绝对目标路径")
 	maxBytes := flags.Int64("max-bytes", 0, "正文上限")
 	if err := flags.Parse(args); err != nil {
-		return errors.New("参数无效")
+		return errors.New("invalid arguments")
 	}
 	if flags.NArg() != 0 || !filepath.IsAbs(*path) || *maxBytes < 1 || *maxBytes > 16<<20 {
-		return errors.New("参数无效")
+		return errors.New("invalid arguments")
 	}
 	switch *command {
 	case "read-file":
@@ -40,13 +40,13 @@ func run(args []string, input io.Reader, output io.Writer) error {
 			return err
 		}
 		if len(raw) < 1 || int64(len(raw)) > *maxBytes {
-			return errors.New("正文大小无效")
+			return errors.New("invalid body size")
 		}
 		return authoritysql.WritePrivateControlFile(*path, raw)
 	case "validate-directory":
 		return authoritysql.CheckPrivateControlDirectory(*path)
 	default:
-		return errors.New("操作无效")
+		return errors.New("invalid command")
 	}
 }
 func main() {

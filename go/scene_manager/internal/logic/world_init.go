@@ -535,10 +535,11 @@ func SelectOrRecoverWorldChannel(ctx context.Context, svcCtx *svc.ServiceContext
 	logx.Infof("[World] All %d channels for conf %d (zone %d) are stale, lazy-reassigning to %d live nodes",
 		len(staleSceneIds), confId, zoneId, len(liveNodes))
 
+	ownerGone := newChannelOwnerGoneRound(svcCtx, zoneId)
 	for i, sceneId := range staleSceneIds {
 		targetNode := assignNodeByHash(confId*1000+uint64(i), liveNodes)
 		// 哈希目标满了时落点可能换成回落分配挑的节点,应答按实际落点给。
-		movedTo, ok := lazyReassignStaleWorldChannel(ctx, svcCtx, zoneId, confId, sceneId, targetNode)
+		movedTo, ok := lazyReassignStaleWorldChannel(ctx, svcCtx, zoneId, confId, sceneId, targetNode, ownerGone)
 		if !ok {
 			continue
 		}
@@ -555,8 +556,10 @@ func SelectOrRecoverWorldChannel(ctx context.Context, svcCtx *svc.ServiceContext
 // resolveScene 的死节点自愈一致:先占名额再搬(2026-11-11)、先建后改(2026-10-23)。
 //  1. staleWorldChannelOwner:重读属主并复核存活、身份歧义与再入屏障,廉价的判断都在发 RPC 之前做完 ——
 //     刚判死的节点在屏障窗口里会挡住每一个进场请求,不能让每个请求都白建白拆一次。
-//     属主有值时再向 etcd 复核它确实不在册(worldChannelOwnerGoneConfirmedByEtcd,2026-12-05):「存活」看的是负载集,
+//     属主有值时再向 etcd 复核它确实不在册(ownerGone.confirmed,2026-12-05):「存活」看的是负载集,
 //     领导者的镜像停住时它会把一个在册的活节点当成死的。在册或读不到就不搬,调用方换下一个陈旧频道试。
+//     ownerGone 由调用方每个请求建一份:同一个请求里同一个属主「没放行」只问一次,etcd 慢时请求至多为每个属主
+//     等一次 500ms,而不是按陈旧频道数累加(2026-12-07,独立复核 review-own-zone 建议 1)。
 //     映射不存在(空串)时没有节点可复核,照旧交给 CAS。
 //  2. 先占 Agones 名额(reserveAgonesRoomForWorldChannel,docs/design/agones-scene-node-high-density.md §13.10):
 //     属主已死、频道必须搬走,targetNode 满了就交给 GSA 在本 zone 另挑一台有空位的;哪台都占不到就不搬,调用方换下一个
@@ -570,17 +573,17 @@ func SelectOrRecoverWorldChannel(ctx context.Context, svcCtx *svc.ServiceContext
 //  5. 提交名额:把第 2 步占的条目写进记录,删老 GameServer 上的旧条目(以前懒改派漏了转名额 —— agones_gs 仍指向
 //     老 GameServer,新节点的 rooms 列表不记账)。
 //
-// 第 1 步每个请求自己做;第 2~5 步(moveStaleWorldChannel)在本进程里按频道合并(joinChannelMove,2026-11-11):
+// 第 1 步每个请求自己做(复核按请求记住「没放行」的属主,见上);第 2~5 步(moveStaleWorldChannel)在本进程里按频道合并(joinChannelMove,2026-11-11):
 // 同时到的进场请求、以及同一频道上的 EnterScene 死节点自愈只跑一次,其余的等它的结果,落点可能与自己算的 targetNode
 // 不同,一律以回的落点为准。第 4、5 步与 init 的死节点改派共用 commitPreCreatedWorldChannel(2026-11-05 抽出),
 // 落空回收与提交名额的 ctx 见该函数。
 func lazyReassignStaleWorldChannel(ctx context.Context, svcCtx *svc.ServiceContext, zoneId uint32, confId, sceneId uint64,
-	targetNode string) (string, bool) {
+	targetNode string, ownerGone *channelOwnerGoneRound) (string, bool) {
 	oldNode, ok := staleWorldChannelOwner(svcCtx, zoneId, sceneId)
 	if !ok || oldNode == targetNode {
 		return "", false
 	}
-	if oldNode != "" && !worldChannelOwnerGoneConfirmedByEtcd(ctx, svcCtx, zoneId, oldNode) {
+	if oldNode != "" && !ownerGone.confirmed(ctx, oldNode) {
 		return "", false
 	}
 	movedTo, err := joinChannelMove(ctx, sceneId, func() (string, error) {
@@ -801,11 +804,12 @@ func reserveWorldChannelForEnter(ctx context.Context, svcCtx *svc.ServiceContext
 		logx.Infof("[World] All %d channels for conf %d (zone %d) are stale, lazy-reassigning to %d live nodes",
 			len(staleSceneIds), confId, zoneId, len(liveNodes))
 
+		ownerGone := newChannelOwnerGoneRound(svcCtx, zoneId)
 		for i, sceneId := range staleSceneIds {
 			targetNode := assignNodeByHash(confId*1000+uint64(i), liveNodes)
 			// 同 SelectOrRecoverWorldChannel:重读属主并复核、先占名额、CreateScene、CAS(落空回收预建实体)、提交名额。
 			// 候选按实际落点记:哈希目标满了时落点是回落分配挑的节点。
-			movedTo, ok := lazyReassignStaleWorldChannel(ctx, svcCtx, zoneId, confId, sceneId, targetNode)
+			movedTo, ok := lazyReassignStaleWorldChannel(ctx, svcCtx, zoneId, confId, sceneId, targetNode, ownerGone)
 			if !ok {
 				continue
 			}

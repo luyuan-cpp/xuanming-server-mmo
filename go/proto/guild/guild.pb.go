@@ -54,6 +54,11 @@ const (
 	GuildChangeKind_GUILD_CHANGE_KIND_EMBLEM_UNLOCK_NOT_CHARGED GuildChangeKind = 17 // 帮徽买断没扣成(被拒 / 中止 / 放弃),灵石未扣,徽记未解锁
 	GuildChangeKind_GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVATED      GuildChangeKind = 18 // 追杀令的托管银两已扣到账,追杀令生效(扣款确认中 → 追杀中)
 	GuildChangeKind_GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED  GuildChangeKind = 19 // 追杀令的托管银两没有足额扣到,追杀令作废(扣款确认中 → 扣款未成)
+	// 20 是收款人自己那一笔帮战入账(帮战奖励 WAR_REWARD;追杀令赏金与本金退还 BOUNTY_PAYOUT)没有全部到账的结局。
+	// 同样只发给收款人本人(target = 本人),只在他手上没有回包时发:后台重投循环终结的,以及帮战结算当场投递终结的
+	// (结算由 Kafka 消费触发,没有人拿着回包)。到账照旧发 DELIVERY_DONE。帮战没有经济页那样的"最近结果"可拉,
+	// 只发 DELIVERY_DONE 的话客户端重拉背包什么也没多,玩家不知道这笔没到。
+	GuildChangeKind_GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED GuildChangeKind = 20 // 帮战奖励 / 追杀令赏金或退款没有全部到账(被拒 / 中止 / 放弃 / 只到一部分)
 )
 
 // Enum value maps for GuildChangeKind.
@@ -79,6 +84,7 @@ var (
 		17: "GUILD_CHANGE_KIND_EMBLEM_UNLOCK_NOT_CHARGED",
 		18: "GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVATED",
 		19: "GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED",
+		20: "GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED",
 	}
 	GuildChangeKind_value = map[string]int32{
 		"GUILD_CHANGE_KIND_UNSPECIFIED":               0,
@@ -101,6 +107,7 @@ var (
 		"GUILD_CHANGE_KIND_EMBLEM_UNLOCK_NOT_CHARGED": 17,
 		"GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVATED":      18,
 		"GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED":  19,
+		"GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED":  20,
 	}
 )
 
@@ -530,7 +537,7 @@ const (
 	GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_ESCROW_PENDING GuildWarBountyStatus = 1 // 扣款确认中
 	GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_ACTIVE         GuildWarBountyStatus = 2 // 追杀中
 	GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_COMPLETED      GuildWarBountyStatus = 3 // 追杀成功已销单
-	GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_TORN_BY_TARGET GuildWarBountyStatus = 4 // 目标反杀 2 人撕单
+	GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_TORN_BY_TARGET GuildWarBountyStatus = 4 // 目标反杀够撕单数的不同追兵撕单(撕单数见配表 GuildWarRule.bounty_counter_kill_tear,未填默认 2)
 	GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_EXPIRED        GuildWarBountyStatus = 5 // 24h 到期,托管原路退回:银两档退发布者、公费档退发单帮;发布者暂时收不了时退款排队晚到,发布者角色已注销时银两退款作废
 	GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_ESCROW_FAILED  GuildWarBountyStatus = 6 // 预扣银两没扣成(被拒 / 中止 / 放弃),追杀令作废,没有托管可退;只扣到一部分(转人工补偿)也落在这里
 )
@@ -587,40 +594,46 @@ func (GuildWarBountyStatus) EnumDescriptor() ([]byte, []int) {
 type GuildWarAlertKind int32
 
 const (
-	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_UNSPECIFIED         GuildWarAlertKind = 0
-	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_LEYLINE_UNDER_SIEGE GuildWarAlertKind = 1 // 本帮灵脉正被踢馆
-	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_LEYLINE_CAPTURED    GuildWarAlertKind = 2 // 灵脉易主广播
-	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_PURSUER_ENTERED_MAP GuildWarAlertKind = 3 // 追兵踏入目标所在野外图
-	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_BOUNTY_RESOLVED     GuildWarAlertKind = 4 // 追杀雪耻或反杀撕单播报
-	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_STREAK_BOUNTY       GuildWarAlertKind = 5 // 连胜悬赏挂牌或终结播报
-	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_FEUD_CHALLENGE      GuildWarAlertKind = 6 // 收到异帮宿敌约战战书
-	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_FEUD_STARTED        GuildWarAlertKind = 7 // 2 小时宿敌约战正式打响
-	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_FEUD_ENDED          GuildWarAlertKind = 8 // 宿敌约战收官捷报
+	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_UNSPECIFIED              GuildWarAlertKind = 0
+	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_LEYLINE_UNDER_SIEGE      GuildWarAlertKind = 1  // 本帮灵脉正被踢馆
+	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_LEYLINE_CAPTURED         GuildWarAlertKind = 2  // 灵脉易主:攻方帮破旗占领(原属别帮或无主),推攻方帮与原占领帮
+	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_PURSUER_ENTERED_MAP      GuildWarAlertKind = 3  // 追兵踏入目标所在野外图
+	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_BOUNTY_RESOLVED          GuildWarAlertKind = 4  // 追杀令结案:追杀成功销单(雪耻)或目标反杀撕单,结局见 bounty_status;推发单帮与本局攻守两帮
+	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_STREAK_BOUNTY            GuildWarAlertKind = 5  // 连胜悬赏挂牌或终结播报
+	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_FEUD_CHALLENGE           GuildWarAlertKind = 6  // 收到异帮宿敌约战战书
+	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_FEUD_STARTED             GuildWarAlertKind = 7  // 2 小时宿敌约战正式打响
+	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_FEUD_ENDED               GuildWarAlertKind = 8  // 宿敌约战收官捷报
+	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_LEYLINE_RETURNED_UNOWNED GuildWarAlertKind = 9  // 灵脉回归无主:攻方帮击溃占领帮大旗却占不了(已占别座,每帮限占 1 座不兼并;或开战后已解散),推攻方帮与原占领帮
+	GuildWarAlertKind_GUILD_WAR_ALERT_KIND_BOUNTY_COUNTER_KILL      GuildWarAlertKind = 10 // 追杀令目标反杀一名追兵、还没到撕单数(追杀令仍挂单),带 counter_kills / counter_kill_tear;推发单帮与本局攻守两帮
 )
 
 // Enum value maps for GuildWarAlertKind.
 var (
 	GuildWarAlertKind_name = map[int32]string{
-		0: "GUILD_WAR_ALERT_KIND_UNSPECIFIED",
-		1: "GUILD_WAR_ALERT_KIND_LEYLINE_UNDER_SIEGE",
-		2: "GUILD_WAR_ALERT_KIND_LEYLINE_CAPTURED",
-		3: "GUILD_WAR_ALERT_KIND_PURSUER_ENTERED_MAP",
-		4: "GUILD_WAR_ALERT_KIND_BOUNTY_RESOLVED",
-		5: "GUILD_WAR_ALERT_KIND_STREAK_BOUNTY",
-		6: "GUILD_WAR_ALERT_KIND_FEUD_CHALLENGE",
-		7: "GUILD_WAR_ALERT_KIND_FEUD_STARTED",
-		8: "GUILD_WAR_ALERT_KIND_FEUD_ENDED",
+		0:  "GUILD_WAR_ALERT_KIND_UNSPECIFIED",
+		1:  "GUILD_WAR_ALERT_KIND_LEYLINE_UNDER_SIEGE",
+		2:  "GUILD_WAR_ALERT_KIND_LEYLINE_CAPTURED",
+		3:  "GUILD_WAR_ALERT_KIND_PURSUER_ENTERED_MAP",
+		4:  "GUILD_WAR_ALERT_KIND_BOUNTY_RESOLVED",
+		5:  "GUILD_WAR_ALERT_KIND_STREAK_BOUNTY",
+		6:  "GUILD_WAR_ALERT_KIND_FEUD_CHALLENGE",
+		7:  "GUILD_WAR_ALERT_KIND_FEUD_STARTED",
+		8:  "GUILD_WAR_ALERT_KIND_FEUD_ENDED",
+		9:  "GUILD_WAR_ALERT_KIND_LEYLINE_RETURNED_UNOWNED",
+		10: "GUILD_WAR_ALERT_KIND_BOUNTY_COUNTER_KILL",
 	}
 	GuildWarAlertKind_value = map[string]int32{
-		"GUILD_WAR_ALERT_KIND_UNSPECIFIED":         0,
-		"GUILD_WAR_ALERT_KIND_LEYLINE_UNDER_SIEGE": 1,
-		"GUILD_WAR_ALERT_KIND_LEYLINE_CAPTURED":    2,
-		"GUILD_WAR_ALERT_KIND_PURSUER_ENTERED_MAP": 3,
-		"GUILD_WAR_ALERT_KIND_BOUNTY_RESOLVED":     4,
-		"GUILD_WAR_ALERT_KIND_STREAK_BOUNTY":       5,
-		"GUILD_WAR_ALERT_KIND_FEUD_CHALLENGE":      6,
-		"GUILD_WAR_ALERT_KIND_FEUD_STARTED":        7,
-		"GUILD_WAR_ALERT_KIND_FEUD_ENDED":          8,
+		"GUILD_WAR_ALERT_KIND_UNSPECIFIED":              0,
+		"GUILD_WAR_ALERT_KIND_LEYLINE_UNDER_SIEGE":      1,
+		"GUILD_WAR_ALERT_KIND_LEYLINE_CAPTURED":         2,
+		"GUILD_WAR_ALERT_KIND_PURSUER_ENTERED_MAP":      3,
+		"GUILD_WAR_ALERT_KIND_BOUNTY_RESOLVED":          4,
+		"GUILD_WAR_ALERT_KIND_STREAK_BOUNTY":            5,
+		"GUILD_WAR_ALERT_KIND_FEUD_CHALLENGE":           6,
+		"GUILD_WAR_ALERT_KIND_FEUD_STARTED":             7,
+		"GUILD_WAR_ALERT_KIND_FEUD_ENDED":               8,
+		"GUILD_WAR_ALERT_KIND_LEYLINE_RETURNED_UNOWNED": 9,
+		"GUILD_WAR_ALERT_KIND_BOUNTY_COUNTER_KILL":      10,
 	}
 )
 
@@ -7791,35 +7804,35 @@ func (x *GetGuildWarBattleResultRequest) GetBattleId() uint64 {
 }
 
 type GetGuildWarBattleResultResponse struct {
-	state                     protoimpl.MessageState `protogen:"open.v1"`
-	ErrorMessage              *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
-	Settled                   bool                   `protobuf:"varint,2,opt,name=settled,proto3" json:"settled,omitempty"`
-	BattleId                  uint64                 `protobuf:"varint,3,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
-	WarBattleKind             GuildWarBattleKind     `protobuf:"varint,4,opt,name=war_battle_kind,json=warBattleKind,proto3,enum=guildpb.GuildWarBattleKind" json:"war_battle_kind,omitempty"`
-	Outcome                   uint32                 `protobuf:"varint,5,opt,name=outcome,proto3" json:"outcome,omitempty"`
-	Rounds                    uint32                 `protobuf:"varint,6,opt,name=rounds,proto3" json:"rounds,omitempty"`
-	MaterialUnitsAdded        uint32                 `protobuf:"varint,7,opt,name=material_units_added,json=materialUnitsAdded,proto3" json:"material_units_added,omitempty"`
-	MaterialTradableAdded     uint32                 `protobuf:"varint,8,opt,name=material_tradable_added,json=materialTradableAdded,proto3" json:"material_tradable_added,omitempty"`
-	MaterialPvpLossIneligible bool                   `protobuf:"varint,9,opt,name=material_pvp_loss_ineligible,json=materialPvpLossIneligible,proto3" json:"material_pvp_loss_ineligible,omitempty"`
-	ContributionGain          uint64                 `protobuf:"varint,10,opt,name=contribution_gain,json=contributionGain,proto3" json:"contribution_gain,omitempty"`
-	SilverGain                uint64                 `protobuf:"varint,11,opt,name=silver_gain,json=silverGain,proto3" json:"silver_gain,omitempty"`
-	GuildFundsGain            uint64                 `protobuf:"varint,12,opt,name=guild_funds_gain,json=guildFundsGain,proto3" json:"guild_funds_gain,omitempty"`
-	MeritGain                 uint64                 `protobuf:"varint,13,opt,name=merit_gain,json=meritGain,proto3" json:"merit_gain,omitempty"`
-	StreakAfter               uint32                 `protobuf:"varint,14,opt,name=streak_after,json=streakAfter,proto3" json:"streak_after,omitempty"`
-	BountyJackpotContribution uint64                 `protobuf:"varint,15,opt,name=bounty_jackpot_contribution,json=bountyJackpotContribution,proto3" json:"bounty_jackpot_contribution,omitempty"`
-	BountyJackpotSilver       uint64                 `protobuf:"varint,16,opt,name=bounty_jackpot_silver,json=bountyJackpotSilver,proto3" json:"bounty_jackpot_silver,omitempty"`
-	BountyOutcomeTag          uint32                 `protobuf:"varint,17,opt,name=bounty_outcome_tag,json=bountyOutcomeTag,proto3" json:"bounty_outcome_tag,omitempty"` // 0无/1终结连胜/2追杀成功/3反杀成功/4反杀撕单/5破旗首功
-	DiminishPercent           uint32                 `protobuf:"varint,18,opt,name=diminish_percent,json=diminishPercent,proto3" json:"diminish_percent,omitempty"`      // 100/50/20/0
-	LeylineId                 uint32                 `protobuf:"varint,19,opt,name=leyline_id,json=leylineId,proto3" json:"leyline_id,omitempty"`
-	BannerHpBefore            uint32                 `protobuf:"varint,20,opt,name=banner_hp_before,json=bannerHpBefore,proto3" json:"banner_hp_before,omitempty"`
-	BannerHpAfter             uint32                 `protobuf:"varint,21,opt,name=banner_hp_after,json=bannerHpAfter,proto3" json:"banner_hp_after,omitempty"`
-	BannerShielded            bool                   `protobuf:"varint,22,opt,name=banner_shielded,json=bannerShielded,proto3" json:"banner_shielded,omitempty"`
-	CanPostBounty             bool                   `protobuf:"varint,23,opt,name=can_post_bounty,json=canPostBounty,proto3" json:"can_post_bounty,omitempty"`
-	BountyCandidatePlayerId   uint64                 `protobuf:"varint,24,opt,name=bounty_candidate_player_id,json=bountyCandidatePlayerId,proto3" json:"bounty_candidate_player_id,omitempty"`
-	BountyCandidateName       string                 `protobuf:"bytes,25,opt,name=bounty_candidate_name,json=bountyCandidateName,proto3" json:"bounty_candidate_name,omitempty"`
-	GoldLeylineBonus          bool                   `protobuf:"varint,26,opt,name=gold_leyline_bonus,json=goldLeylineBonus,proto3" json:"gold_leyline_bonus,omitempty"`
-	RivalryBonus              bool                   `protobuf:"varint,27,opt,name=rivalry_bonus,json=rivalryBonus,proto3" json:"rivalry_bonus,omitempty"`
-	FeudBonus                 bool                   `protobuf:"varint,28,opt,name=feud_bonus,json=feudBonus,proto3" json:"feud_bonus,omitempty"` // 2 小时宿敌约战期间享 +25% 收益与前 3 场免递减
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ErrorMessage  *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	Settled       bool                   `protobuf:"varint,2,opt,name=settled,proto3" json:"settled,omitempty"`
+	BattleId      uint64                 `protobuf:"varint,3,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
+	WarBattleKind GuildWarBattleKind     `protobuf:"varint,4,opt,name=war_battle_kind,json=warBattleKind,proto3,enum=guildpb.GuildWarBattleKind" json:"war_battle_kind,omitempty"`
+	Outcome       uint32                 `protobuf:"varint,5,opt,name=outcome,proto3" json:"outcome,omitempty"`
+	Rounds        uint32                 `protobuf:"varint,6,opt,name=rounds,proto3" json:"rounds,omitempty"`
+	// 以下是查看者本人这一局的实得:帮贡 / 银两 / 周战功 = 基础奖励(参战且没逃跑、负 / 平过了防挂机门槛才有)
+	// + 额外奖励(只有胜方首人有);帮会资金是查看者那一方的帮这一局入账的合计。
+	ContributionGain uint64 `protobuf:"varint,10,opt,name=contribution_gain,json=contributionGain,proto3" json:"contribution_gain,omitempty"`
+	SilverGain       uint64 `protobuf:"varint,11,opt,name=silver_gain,json=silverGain,proto3" json:"silver_gain,omitempty"`
+	GuildFundsGain   uint64 `protobuf:"varint,12,opt,name=guild_funds_gain,json=guildFundsGain,proto3" json:"guild_funds_gain,omitempty"`
+	MeritGain        uint64 `protobuf:"varint,13,opt,name=merit_gain,json=meritGain,proto3" json:"merit_gain,omitempty"`
+	StreakAfter      uint32 `protobuf:"varint,14,opt,name=streak_after,json=streakAfter,proto3" json:"streak_after,omitempty"` // 查看者此刻的连胜层数
+	// 额外奖励横幅:只发给胜方首人(终结连胜、破旗首功、追杀令领赏人都是他),数额是他这一局全部额外奖励的合计。
+	BountyJackpotContribution uint64 `protobuf:"varint,15,opt,name=bounty_jackpot_contribution,json=bountyJackpotContribution,proto3" json:"bounty_jackpot_contribution,omitempty"`
+	BountyJackpotSilver       uint64 `protobuf:"varint,16,opt,name=bounty_jackpot_silver,json=bountyJackpotSilver,proto3" json:"bounty_jackpot_silver,omitempty"`
+	BountyOutcomeTag          uint32 `protobuf:"varint,17,opt,name=bounty_outcome_tag,json=bountyOutcomeTag,proto3" json:"bounty_outcome_tag,omitempty"` // 0无/1终结连胜/2追杀成功/3反杀成功/4反杀撕单/5破旗首功;同局几项都有时报后写的那项
+	DiminishPercent           uint32 `protobuf:"varint,18,opt,name=diminish_percent,json=diminishPercent,proto3" json:"diminish_percent,omitempty"`      // 100/50/20/0
+	LeylineId                 uint32 `protobuf:"varint,19,opt,name=leyline_id,json=leylineId,proto3" json:"leyline_id,omitempty"`
+	BannerHpBefore            uint32 `protobuf:"varint,20,opt,name=banner_hp_before,json=bannerHpBefore,proto3" json:"banner_hp_before,omitempty"`
+	BannerHpAfter             uint32 `protobuf:"varint,21,opt,name=banner_hp_after,json=bannerHpAfter,proto3" json:"banner_hp_after,omitempty"`
+	BannerShielded            bool   `protobuf:"varint,22,opt,name=banner_shielded,json=bannerShielded,proto3" json:"banner_shielded,omitempty"`
+	CanPostBounty             bool   `protobuf:"varint,23,opt,name=can_post_bounty,json=canPostBounty,proto3" json:"can_post_bounty,omitempty"`
+	BountyCandidatePlayerId   uint64 `protobuf:"varint,24,opt,name=bounty_candidate_player_id,json=bountyCandidatePlayerId,proto3" json:"bounty_candidate_player_id,omitempty"`
+	BountyCandidateName       string `protobuf:"bytes,25,opt,name=bounty_candidate_name,json=bountyCandidateName,proto3" json:"bounty_candidate_name,omitempty"`
+	GoldLeylineBonus          bool   `protobuf:"varint,26,opt,name=gold_leyline_bonus,json=goldLeylineBonus,proto3" json:"gold_leyline_bonus,omitempty"`
+	RivalryBonus              bool   `protobuf:"varint,27,opt,name=rivalry_bonus,json=rivalryBonus,proto3" json:"rivalry_bonus,omitempty"`
+	FeudBonus                 bool   `protobuf:"varint,28,opt,name=feud_bonus,json=feudBonus,proto3" json:"feud_bonus,omitempty"` // 2 小时宿敌约战期间享 +25% 收益与前 3 场免递减
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
@@ -7894,27 +7907,6 @@ func (x *GetGuildWarBattleResultResponse) GetRounds() uint32 {
 		return x.Rounds
 	}
 	return 0
-}
-
-func (x *GetGuildWarBattleResultResponse) GetMaterialUnitsAdded() uint32 {
-	if x != nil {
-		return x.MaterialUnitsAdded
-	}
-	return 0
-}
-
-func (x *GetGuildWarBattleResultResponse) GetMaterialTradableAdded() uint32 {
-	if x != nil {
-		return x.MaterialTradableAdded
-	}
-	return 0
-}
-
-func (x *GetGuildWarBattleResultResponse) GetMaterialPvpLossIneligible() bool {
-	if x != nil {
-		return x.MaterialPvpLossIneligible
-	}
-	return false
 }
 
 func (x *GetGuildWarBattleResultResponse) GetContributionGain() uint64 {
@@ -8068,8 +8060,16 @@ type GuildWarAlertS2C struct {
 	FeudId            uint64                 `protobuf:"varint,14,opt,name=feud_id,json=feudId,proto3" json:"feud_id,omitempty"`
 	IssuerWins        uint32                 `protobuf:"varint,15,opt,name=issuer_wins,json=issuerWins,proto3" json:"issuer_wins,omitempty"`
 	TargetWins        uint32                 `protobuf:"varint,16,opt,name=target_wins,json=targetWins,proto3" json:"target_wins,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// BOUNTY_RESOLVED 的结局,其余种类不填。两种结局里 actor_name 都是本局追兵、target_name 都是追杀目标,
+	// attacker_guild_name / defender_guild_name 是两人所在帮:COMPLETED = 追杀成功销单,reward_silver 是追兵领走的赏金;
+	// TORN_BY_TARGET = 目标反杀够数撕单,reward_silver 是目标拿走的那一半托管(另一半退发布方)。
+	BountyStatus GuildWarBountyStatus `protobuf:"varint,17,opt,name=bounty_status,json=bountyStatus,proto3,enum=guildpb.GuildWarBountyStatus" json:"bounty_status,omitempty"`
+	// BOUNTY_COUNTER_KILL:这张追杀令累计被反杀的不同追兵数(含本局)与撕单所需数,其余种类不填。actor_name 是本局被反杀的追兵、
+	// target_name 是反杀的追杀目标,attacker_guild_name / defender_guild_name 是两人所在帮(与 BOUNTY_RESOLVED 同一口径)。
+	CounterKills    uint32 `protobuf:"varint,18,opt,name=counter_kills,json=counterKills,proto3" json:"counter_kills,omitempty"`
+	CounterKillTear uint32 `protobuf:"varint,19,opt,name=counter_kill_tear,json=counterKillTear,proto3" json:"counter_kill_tear,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *GuildWarAlertS2C) Reset() {
@@ -8210,6 +8210,27 @@ func (x *GuildWarAlertS2C) GetIssuerWins() uint32 {
 func (x *GuildWarAlertS2C) GetTargetWins() uint32 {
 	if x != nil {
 		return x.TargetWins
+	}
+	return 0
+}
+
+func (x *GuildWarAlertS2C) GetBountyStatus() GuildWarBountyStatus {
+	if x != nil {
+		return x.BountyStatus
+	}
+	return GuildWarBountyStatus_GUILD_WAR_BOUNTY_STATUS_UNSPECIFIED
+}
+
+func (x *GuildWarAlertS2C) GetCounterKills() uint32 {
+	if x != nil {
+		return x.CounterKills
+	}
+	return 0
+}
+
+func (x *GuildWarAlertS2C) GetCounterKillTear() uint32 {
+	if x != nil {
+		return x.CounterKillTear
 	}
 	return 0
 }
@@ -9860,17 +9881,14 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"\x10next_track_at_ms\x18\x06 \x01(\x04R\rnextTrackAtMs\x12\x19\n" +
 	"\bscene_id\x18\a \x01(\x04R\asceneId\"=\n" +
 	"\x1eGetGuildWarBattleResultRequest\x12\x1b\n" +
-	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\"\xdc\t\n" +
+	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\"\x90\t\n" +
 	"\x1fGetGuildWarBattleResultResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12\x18\n" +
 	"\asettled\x18\x02 \x01(\bR\asettled\x12\x1b\n" +
 	"\tbattle_id\x18\x03 \x01(\x04R\bbattleId\x12C\n" +
 	"\x0fwar_battle_kind\x18\x04 \x01(\x0e2\x1b.guildpb.GuildWarBattleKindR\rwarBattleKind\x12\x18\n" +
 	"\aoutcome\x18\x05 \x01(\rR\aoutcome\x12\x16\n" +
-	"\x06rounds\x18\x06 \x01(\rR\x06rounds\x120\n" +
-	"\x14material_units_added\x18\a \x01(\rR\x12materialUnitsAdded\x126\n" +
-	"\x17material_tradable_added\x18\b \x01(\rR\x15materialTradableAdded\x12?\n" +
-	"\x1cmaterial_pvp_loss_ineligible\x18\t \x01(\bR\x19materialPvpLossIneligible\x12+\n" +
+	"\x06rounds\x18\x06 \x01(\rR\x06rounds\x12+\n" +
 	"\x11contribution_gain\x18\n" +
 	" \x01(\x04R\x10contributionGain\x12\x1f\n" +
 	"\vsilver_gain\x18\v \x01(\x04R\n" +
@@ -9894,7 +9912,8 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"\x12gold_leyline_bonus\x18\x1a \x01(\bR\x10goldLeylineBonus\x12#\n" +
 	"\rrivalry_bonus\x18\x1b \x01(\bR\frivalryBonus\x12\x1d\n" +
 	"\n" +
-	"feud_bonus\x18\x1c \x01(\bR\tfeudBonus\"\xd1\x04\n" +
+	"feud_bonus\x18\x1c \x01(\bR\tfeudBonusJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
+	"R\x14material_units_addedR\x17material_tradable_addedR\x1cmaterial_pvp_loss_ineligible\"\xe6\x05\n" +
 	"\x10GuildWarAlertS2C\x12.\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x1a.guildpb.GuildWarAlertKindR\x04kind\x12\x1d\n" +
 	"\n" +
@@ -9918,7 +9937,10 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"\vissuer_wins\x18\x0f \x01(\rR\n" +
 	"issuerWins\x12\x1f\n" +
 	"\vtarget_wins\x18\x10 \x01(\rR\n" +
-	"targetWins\"n\n" +
+	"targetWins\x12B\n" +
+	"\rbounty_status\x18\x11 \x01(\x0e2\x1d.guildpb.GuildWarBountyStatusR\fbountyStatus\x12#\n" +
+	"\rcounter_kills\x18\x12 \x01(\rR\fcounterKills\x12*\n" +
+	"\x11counter_kill_tear\x18\x13 \x01(\rR\x0fcounterKillTear\"n\n" +
 	"\x18IssueGuildWarFeudRequest\x12&\n" +
 	"\x0ftarget_guild_id\x18\x01 \x01(\x04R\rtargetGuildId\x12*\n" +
 	"\x11client_request_id\x18\x02 \x01(\x04R\x0fclientRequestId\"\xa9\x01\n" +
@@ -10000,7 +10022,7 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"\temblem_id\x18\x01 \x01(\rR\bemblemId\"z\n" +
 	"\x18EquipGuildEmblemResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12(\n" +
-	"\x05guild\x18\x02 \x01(\v2\x12.guildpb.GuildInfoR\x05guild*\x9b\x06\n" +
+	"\x05guild\x18\x02 \x01(\v2\x12.guildpb.GuildInfoR\x05guild*\xcb\x06\n" +
 	"\x0fGuildChangeKind\x12!\n" +
 	"\x1dGUILD_CHANGE_KIND_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1fGUILD_CHANGE_KIND_MEMBER_JOINED\x10\x01\x12!\n" +
@@ -10022,7 +10044,8 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	" GUILD_CHANGE_KIND_EMBLEM_CHANGED\x10\x10\x12/\n" +
 	"+GUILD_CHANGE_KIND_EMBLEM_UNLOCK_NOT_CHARGED\x10\x11\x12*\n" +
 	"&GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVATED\x10\x12\x12.\n" +
-	"*GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED\x10\x13*\x88\x02\n" +
+	"*GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED\x10\x13\x12.\n" +
+	"*GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED\x10\x14*\x88\x02\n" +
 	"\x15GuildAssetOrderStatus\x12(\n" +
 	"$GUILD_ASSET_ORDER_STATUS_UNSPECIFIED\x10\x00\x12$\n" +
 	" GUILD_ASSET_ORDER_STATUS_PENDING\x10\x01\x12$\n" +
@@ -10073,7 +10096,7 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"!GUILD_WAR_BOUNTY_STATUS_COMPLETED\x10\x03\x12*\n" +
 	"&GUILD_WAR_BOUNTY_STATUS_TORN_BY_TARGET\x10\x04\x12#\n" +
 	"\x1fGUILD_WAR_BOUNTY_STATUS_EXPIRED\x10\x05\x12)\n" +
-	"%GUILD_WAR_BOUNTY_STATUS_ESCROW_FAILED\x10\x06*\x87\x03\n" +
+	"%GUILD_WAR_BOUNTY_STATUS_ESCROW_FAILED\x10\x06*\xe8\x03\n" +
 	"\x11GuildWarAlertKind\x12$\n" +
 	" GUILD_WAR_ALERT_KIND_UNSPECIFIED\x10\x00\x12,\n" +
 	"(GUILD_WAR_ALERT_KIND_LEYLINE_UNDER_SIEGE\x10\x01\x12)\n" +
@@ -10083,7 +10106,10 @@ const file_proto_guild_guild_proto_rawDesc = "" +
 	"\"GUILD_WAR_ALERT_KIND_STREAK_BOUNTY\x10\x05\x12'\n" +
 	"#GUILD_WAR_ALERT_KIND_FEUD_CHALLENGE\x10\x06\x12%\n" +
 	"!GUILD_WAR_ALERT_KIND_FEUD_STARTED\x10\a\x12#\n" +
-	"\x1fGUILD_WAR_ALERT_KIND_FEUD_ENDED\x10\b*\xeb\x01\n" +
+	"\x1fGUILD_WAR_ALERT_KIND_FEUD_ENDED\x10\b\x121\n" +
+	"-GUILD_WAR_ALERT_KIND_LEYLINE_RETURNED_UNOWNED\x10\t\x12,\n" +
+	"(GUILD_WAR_ALERT_KIND_BOUNTY_COUNTER_KILL\x10\n" +
+	"*\xeb\x01\n" +
 	"\x12GuildWarFeudStatus\x12%\n" +
 	"!GUILD_WAR_FEUD_STATUS_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dGUILD_WAR_FEUD_STATUS_PENDING\x10\x01\x12 \n" +
@@ -10388,116 +10414,117 @@ var file_proto_guild_guild_proto_depIdxs = []int32{
 	126, // 101: guildpb.GetGuildWarBattleResultResponse.error_message:type_name -> TipInfoMessage
 	6,   // 102: guildpb.GetGuildWarBattleResultResponse.war_battle_kind:type_name -> guildpb.GuildWarBattleKind
 	9,   // 103: guildpb.GuildWarAlertS2C.kind:type_name -> guildpb.GuildWarAlertKind
-	126, // 104: guildpb.IssueGuildWarFeudResponse.error_message:type_name -> TipInfoMessage
-	80,  // 105: guildpb.IssueGuildWarFeudResponse.feud:type_name -> guildpb.GuildWarFeudView
-	126, // 106: guildpb.RespondGuildWarFeudResponse.error_message:type_name -> TipInfoMessage
-	80,  // 107: guildpb.RespondGuildWarFeudResponse.feud:type_name -> guildpb.GuildWarFeudView
-	7,   // 108: guildpb.FieldWarTargetBrief.active_bounty_tier:type_name -> guildpb.GuildWarBountyTier
-	126, // 109: guildpb.InspectFieldWarTargetsResponse.error_message:type_name -> TipInfoMessage
-	115, // 110: guildpb.InspectFieldWarTargetsResponse.targets:type_name -> guildpb.FieldWarTargetBrief
-	126, // 111: guildpb.GetGuildJianghuGrudgeWallResponse.error_message:type_name -> TipInfoMessage
-	118, // 112: guildpb.GetGuildJianghuGrudgeWallResponse.rivals:type_name -> guildpb.GuildJianghuRivalSummaryView
-	119, // 113: guildpb.GetGuildJianghuGrudgeWallResponse.recent_records:type_name -> guildpb.GuildJianghuGrudgeRecordView
-	126, // 114: guildpb.UnlockGuildEmblemResponse.error_message:type_name -> TipInfoMessage
-	1,   // 115: guildpb.UnlockGuildEmblemResponse.status:type_name -> guildpb.GuildAssetOrderStatus
-	12,  // 116: guildpb.UnlockGuildEmblemResponse.guild:type_name -> guildpb.GuildInfo
-	126, // 117: guildpb.EquipGuildEmblemResponse.error_message:type_name -> TipInfoMessage
-	12,  // 118: guildpb.EquipGuildEmblemResponse.guild:type_name -> guildpb.GuildInfo
-	13,  // 119: guildpb.GuildService.CreateGuild:input_type -> guildpb.CreateGuildRequest
-	15,  // 120: guildpb.GuildService.GetGuild:input_type -> guildpb.GetGuildRequest
-	17,  // 121: guildpb.GuildService.GetPlayerGuild:input_type -> guildpb.GetPlayerGuildRequest
-	19,  // 122: guildpb.GuildService.LeaveGuild:input_type -> guildpb.LeaveGuildRequest
-	21,  // 123: guildpb.GuildService.DisbandGuild:input_type -> guildpb.DisbandGuildRequest
-	23,  // 124: guildpb.GuildService.SetAnnouncement:input_type -> guildpb.SetAnnouncementRequest
-	25,  // 125: guildpb.GuildService.RenameGuild:input_type -> guildpb.RenameGuildRequest
-	27,  // 126: guildpb.GuildService.SetGuildMemberRole:input_type -> guildpb.SetGuildMemberRoleRequest
-	29,  // 127: guildpb.GuildService.KickGuildMember:input_type -> guildpb.KickGuildMemberRequest
-	31,  // 128: guildpb.GuildService.TransferGuildLeader:input_type -> guildpb.TransferGuildLeaderRequest
-	33,  // 129: guildpb.GuildService.ApplyJoinGuild:input_type -> guildpb.ApplyJoinGuildRequest
-	35,  // 130: guildpb.GuildService.CancelGuildApplication:input_type -> guildpb.CancelGuildApplicationRequest
-	38,  // 131: guildpb.GuildService.ListMyGuildApplications:input_type -> guildpb.ListMyGuildApplicationsRequest
-	41,  // 132: guildpb.GuildService.ListGuildApplications:input_type -> guildpb.ListGuildApplicationsRequest
-	43,  // 133: guildpb.GuildService.ReviewGuildApplication:input_type -> guildpb.ReviewGuildApplicationRequest
-	45,  // 134: guildpb.GuildService.NotifyGuildChanged:input_type -> guildpb.GuildChangedS2C
-	74,  // 135: guildpb.GuildService.UpdateGuildScore:input_type -> guildpb.UpdateGuildScoreRequest
-	76,  // 136: guildpb.GuildService.GetGuildRank:input_type -> guildpb.GetGuildRankRequest
-	78,  // 137: guildpb.GuildService.GetGuildRankByGuild:input_type -> guildpb.GetGuildRankByGuildRequest
-	50,  // 138: guildpb.GuildService.GetGuildDonateOptions:input_type -> guildpb.GetGuildDonateOptionsRequest
-	52,  // 139: guildpb.GuildService.DonateToGuild:input_type -> guildpb.DonateToGuildRequest
-	54,  // 140: guildpb.GuildService.UpgradeGuild:input_type -> guildpb.UpgradeGuildRequest
-	56,  // 141: guildpb.GuildService.GetGuildShop:input_type -> guildpb.GetGuildShopRequest
-	58,  // 142: guildpb.GuildService.BuyGuildShopGoods:input_type -> guildpb.BuyGuildShopGoodsRequest
-	63,  // 143: guildpb.GuildService.GetGuildActivities:input_type -> guildpb.GetGuildActivitiesRequest
-	65,  // 144: guildpb.GuildService.LightGuildLantern:input_type -> guildpb.LightGuildLanternRequest
-	67,  // 145: guildpb.GuildService.ClaimGuildReunion:input_type -> guildpb.ClaimGuildReunionRequest
-	69,  // 146: guildpb.GuildService.StartGuildTrial:input_type -> guildpb.StartGuildTrialRequest
-	71,  // 147: guildpb.GuildService.RespondGuildTrialInvite:input_type -> guildpb.RespondGuildTrialInviteRequest
-	92,  // 148: guildpb.GuildService.GetGuildWarOverview:input_type -> guildpb.GetGuildWarOverviewRequest
-	94,  // 149: guildpb.GuildService.SetGuildWarStance:input_type -> guildpb.SetGuildWarStanceRequest
-	96,  // 150: guildpb.GuildService.RegisterGuildWarGarrison:input_type -> guildpb.RegisterGuildWarGarrisonRequest
-	98,  // 151: guildpb.GuildService.StartGuildWarBattle:input_type -> guildpb.StartGuildWarBattleRequest
-	100, // 152: guildpb.GuildService.ClaimGuildWarMilestone:input_type -> guildpb.ClaimGuildWarMilestoneRequest
-	102, // 153: guildpb.GuildService.ClaimGuildWarDividend:input_type -> guildpb.ClaimGuildWarDividendRequest
-	104, // 154: guildpb.GuildService.PostGuildWarBounty:input_type -> guildpb.PostGuildWarBountyRequest
-	106, // 155: guildpb.GuildService.TrackGuildWarBounty:input_type -> guildpb.TrackGuildWarBountyRequest
-	108, // 156: guildpb.GuildService.GetGuildWarBattleResult:input_type -> guildpb.GetGuildWarBattleResultRequest
-	110, // 157: guildpb.GuildService.NotifyGuildWarAlert:input_type -> guildpb.GuildWarAlertS2C
-	116, // 158: guildpb.GuildService.InspectFieldWarTargets:input_type -> guildpb.InspectFieldWarTargetsRequest
-	111, // 159: guildpb.GuildService.IssueGuildWarFeud:input_type -> guildpb.IssueGuildWarFeudRequest
-	113, // 160: guildpb.GuildService.RespondGuildWarFeud:input_type -> guildpb.RespondGuildWarFeudRequest
-	120, // 161: guildpb.GuildService.GetGuildJianghuGrudgeWall:input_type -> guildpb.GetGuildJianghuGrudgeWallRequest
-	122, // 162: guildpb.GuildService.UnlockGuildEmblem:input_type -> guildpb.UnlockGuildEmblemRequest
-	124, // 163: guildpb.GuildService.EquipGuildEmblem:input_type -> guildpb.EquipGuildEmblemRequest
-	14,  // 164: guildpb.GuildService.CreateGuild:output_type -> guildpb.CreateGuildResponse
-	16,  // 165: guildpb.GuildService.GetGuild:output_type -> guildpb.GetGuildResponse
-	18,  // 166: guildpb.GuildService.GetPlayerGuild:output_type -> guildpb.GetPlayerGuildResponse
-	20,  // 167: guildpb.GuildService.LeaveGuild:output_type -> guildpb.LeaveGuildResponse
-	22,  // 168: guildpb.GuildService.DisbandGuild:output_type -> guildpb.DisbandGuildResponse
-	24,  // 169: guildpb.GuildService.SetAnnouncement:output_type -> guildpb.SetAnnouncementResponse
-	26,  // 170: guildpb.GuildService.RenameGuild:output_type -> guildpb.RenameGuildResponse
-	28,  // 171: guildpb.GuildService.SetGuildMemberRole:output_type -> guildpb.SetGuildMemberRoleResponse
-	30,  // 172: guildpb.GuildService.KickGuildMember:output_type -> guildpb.KickGuildMemberResponse
-	32,  // 173: guildpb.GuildService.TransferGuildLeader:output_type -> guildpb.TransferGuildLeaderResponse
-	34,  // 174: guildpb.GuildService.ApplyJoinGuild:output_type -> guildpb.ApplyJoinGuildResponse
-	36,  // 175: guildpb.GuildService.CancelGuildApplication:output_type -> guildpb.CancelGuildApplicationResponse
-	39,  // 176: guildpb.GuildService.ListMyGuildApplications:output_type -> guildpb.ListMyGuildApplicationsResponse
-	42,  // 177: guildpb.GuildService.ListGuildApplications:output_type -> guildpb.ListGuildApplicationsResponse
-	44,  // 178: guildpb.GuildService.ReviewGuildApplication:output_type -> guildpb.ReviewGuildApplicationResponse
-	127, // 179: guildpb.GuildService.NotifyGuildChanged:output_type -> Empty
-	75,  // 180: guildpb.GuildService.UpdateGuildScore:output_type -> guildpb.UpdateGuildScoreResponse
-	77,  // 181: guildpb.GuildService.GetGuildRank:output_type -> guildpb.GetGuildRankResponse
-	79,  // 182: guildpb.GuildService.GetGuildRankByGuild:output_type -> guildpb.GetGuildRankByGuildResponse
-	51,  // 183: guildpb.GuildService.GetGuildDonateOptions:output_type -> guildpb.GetGuildDonateOptionsResponse
-	53,  // 184: guildpb.GuildService.DonateToGuild:output_type -> guildpb.DonateToGuildResponse
-	55,  // 185: guildpb.GuildService.UpgradeGuild:output_type -> guildpb.UpgradeGuildResponse
-	57,  // 186: guildpb.GuildService.GetGuildShop:output_type -> guildpb.GetGuildShopResponse
-	59,  // 187: guildpb.GuildService.BuyGuildShopGoods:output_type -> guildpb.BuyGuildShopGoodsResponse
-	64,  // 188: guildpb.GuildService.GetGuildActivities:output_type -> guildpb.GetGuildActivitiesResponse
-	66,  // 189: guildpb.GuildService.LightGuildLantern:output_type -> guildpb.LightGuildLanternResponse
-	68,  // 190: guildpb.GuildService.ClaimGuildReunion:output_type -> guildpb.ClaimGuildReunionResponse
-	70,  // 191: guildpb.GuildService.StartGuildTrial:output_type -> guildpb.StartGuildTrialResponse
-	72,  // 192: guildpb.GuildService.RespondGuildTrialInvite:output_type -> guildpb.RespondGuildTrialInviteResponse
-	93,  // 193: guildpb.GuildService.GetGuildWarOverview:output_type -> guildpb.GetGuildWarOverviewResponse
-	95,  // 194: guildpb.GuildService.SetGuildWarStance:output_type -> guildpb.SetGuildWarStanceResponse
-	97,  // 195: guildpb.GuildService.RegisterGuildWarGarrison:output_type -> guildpb.RegisterGuildWarGarrisonResponse
-	99,  // 196: guildpb.GuildService.StartGuildWarBattle:output_type -> guildpb.StartGuildWarBattleResponse
-	101, // 197: guildpb.GuildService.ClaimGuildWarMilestone:output_type -> guildpb.ClaimGuildWarMilestoneResponse
-	103, // 198: guildpb.GuildService.ClaimGuildWarDividend:output_type -> guildpb.ClaimGuildWarDividendResponse
-	105, // 199: guildpb.GuildService.PostGuildWarBounty:output_type -> guildpb.PostGuildWarBountyResponse
-	107, // 200: guildpb.GuildService.TrackGuildWarBounty:output_type -> guildpb.TrackGuildWarBountyResponse
-	109, // 201: guildpb.GuildService.GetGuildWarBattleResult:output_type -> guildpb.GetGuildWarBattleResultResponse
-	127, // 202: guildpb.GuildService.NotifyGuildWarAlert:output_type -> Empty
-	117, // 203: guildpb.GuildService.InspectFieldWarTargets:output_type -> guildpb.InspectFieldWarTargetsResponse
-	112, // 204: guildpb.GuildService.IssueGuildWarFeud:output_type -> guildpb.IssueGuildWarFeudResponse
-	114, // 205: guildpb.GuildService.RespondGuildWarFeud:output_type -> guildpb.RespondGuildWarFeudResponse
-	121, // 206: guildpb.GuildService.GetGuildJianghuGrudgeWall:output_type -> guildpb.GetGuildJianghuGrudgeWallResponse
-	123, // 207: guildpb.GuildService.UnlockGuildEmblem:output_type -> guildpb.UnlockGuildEmblemResponse
-	125, // 208: guildpb.GuildService.EquipGuildEmblem:output_type -> guildpb.EquipGuildEmblemResponse
-	164, // [164:209] is the sub-list for method output_type
-	119, // [119:164] is the sub-list for method input_type
-	119, // [119:119] is the sub-list for extension type_name
-	119, // [119:119] is the sub-list for extension extendee
-	0,   // [0:119] is the sub-list for field type_name
+	8,   // 104: guildpb.GuildWarAlertS2C.bounty_status:type_name -> guildpb.GuildWarBountyStatus
+	126, // 105: guildpb.IssueGuildWarFeudResponse.error_message:type_name -> TipInfoMessage
+	80,  // 106: guildpb.IssueGuildWarFeudResponse.feud:type_name -> guildpb.GuildWarFeudView
+	126, // 107: guildpb.RespondGuildWarFeudResponse.error_message:type_name -> TipInfoMessage
+	80,  // 108: guildpb.RespondGuildWarFeudResponse.feud:type_name -> guildpb.GuildWarFeudView
+	7,   // 109: guildpb.FieldWarTargetBrief.active_bounty_tier:type_name -> guildpb.GuildWarBountyTier
+	126, // 110: guildpb.InspectFieldWarTargetsResponse.error_message:type_name -> TipInfoMessage
+	115, // 111: guildpb.InspectFieldWarTargetsResponse.targets:type_name -> guildpb.FieldWarTargetBrief
+	126, // 112: guildpb.GetGuildJianghuGrudgeWallResponse.error_message:type_name -> TipInfoMessage
+	118, // 113: guildpb.GetGuildJianghuGrudgeWallResponse.rivals:type_name -> guildpb.GuildJianghuRivalSummaryView
+	119, // 114: guildpb.GetGuildJianghuGrudgeWallResponse.recent_records:type_name -> guildpb.GuildJianghuGrudgeRecordView
+	126, // 115: guildpb.UnlockGuildEmblemResponse.error_message:type_name -> TipInfoMessage
+	1,   // 116: guildpb.UnlockGuildEmblemResponse.status:type_name -> guildpb.GuildAssetOrderStatus
+	12,  // 117: guildpb.UnlockGuildEmblemResponse.guild:type_name -> guildpb.GuildInfo
+	126, // 118: guildpb.EquipGuildEmblemResponse.error_message:type_name -> TipInfoMessage
+	12,  // 119: guildpb.EquipGuildEmblemResponse.guild:type_name -> guildpb.GuildInfo
+	13,  // 120: guildpb.GuildService.CreateGuild:input_type -> guildpb.CreateGuildRequest
+	15,  // 121: guildpb.GuildService.GetGuild:input_type -> guildpb.GetGuildRequest
+	17,  // 122: guildpb.GuildService.GetPlayerGuild:input_type -> guildpb.GetPlayerGuildRequest
+	19,  // 123: guildpb.GuildService.LeaveGuild:input_type -> guildpb.LeaveGuildRequest
+	21,  // 124: guildpb.GuildService.DisbandGuild:input_type -> guildpb.DisbandGuildRequest
+	23,  // 125: guildpb.GuildService.SetAnnouncement:input_type -> guildpb.SetAnnouncementRequest
+	25,  // 126: guildpb.GuildService.RenameGuild:input_type -> guildpb.RenameGuildRequest
+	27,  // 127: guildpb.GuildService.SetGuildMemberRole:input_type -> guildpb.SetGuildMemberRoleRequest
+	29,  // 128: guildpb.GuildService.KickGuildMember:input_type -> guildpb.KickGuildMemberRequest
+	31,  // 129: guildpb.GuildService.TransferGuildLeader:input_type -> guildpb.TransferGuildLeaderRequest
+	33,  // 130: guildpb.GuildService.ApplyJoinGuild:input_type -> guildpb.ApplyJoinGuildRequest
+	35,  // 131: guildpb.GuildService.CancelGuildApplication:input_type -> guildpb.CancelGuildApplicationRequest
+	38,  // 132: guildpb.GuildService.ListMyGuildApplications:input_type -> guildpb.ListMyGuildApplicationsRequest
+	41,  // 133: guildpb.GuildService.ListGuildApplications:input_type -> guildpb.ListGuildApplicationsRequest
+	43,  // 134: guildpb.GuildService.ReviewGuildApplication:input_type -> guildpb.ReviewGuildApplicationRequest
+	45,  // 135: guildpb.GuildService.NotifyGuildChanged:input_type -> guildpb.GuildChangedS2C
+	74,  // 136: guildpb.GuildService.UpdateGuildScore:input_type -> guildpb.UpdateGuildScoreRequest
+	76,  // 137: guildpb.GuildService.GetGuildRank:input_type -> guildpb.GetGuildRankRequest
+	78,  // 138: guildpb.GuildService.GetGuildRankByGuild:input_type -> guildpb.GetGuildRankByGuildRequest
+	50,  // 139: guildpb.GuildService.GetGuildDonateOptions:input_type -> guildpb.GetGuildDonateOptionsRequest
+	52,  // 140: guildpb.GuildService.DonateToGuild:input_type -> guildpb.DonateToGuildRequest
+	54,  // 141: guildpb.GuildService.UpgradeGuild:input_type -> guildpb.UpgradeGuildRequest
+	56,  // 142: guildpb.GuildService.GetGuildShop:input_type -> guildpb.GetGuildShopRequest
+	58,  // 143: guildpb.GuildService.BuyGuildShopGoods:input_type -> guildpb.BuyGuildShopGoodsRequest
+	63,  // 144: guildpb.GuildService.GetGuildActivities:input_type -> guildpb.GetGuildActivitiesRequest
+	65,  // 145: guildpb.GuildService.LightGuildLantern:input_type -> guildpb.LightGuildLanternRequest
+	67,  // 146: guildpb.GuildService.ClaimGuildReunion:input_type -> guildpb.ClaimGuildReunionRequest
+	69,  // 147: guildpb.GuildService.StartGuildTrial:input_type -> guildpb.StartGuildTrialRequest
+	71,  // 148: guildpb.GuildService.RespondGuildTrialInvite:input_type -> guildpb.RespondGuildTrialInviteRequest
+	92,  // 149: guildpb.GuildService.GetGuildWarOverview:input_type -> guildpb.GetGuildWarOverviewRequest
+	94,  // 150: guildpb.GuildService.SetGuildWarStance:input_type -> guildpb.SetGuildWarStanceRequest
+	96,  // 151: guildpb.GuildService.RegisterGuildWarGarrison:input_type -> guildpb.RegisterGuildWarGarrisonRequest
+	98,  // 152: guildpb.GuildService.StartGuildWarBattle:input_type -> guildpb.StartGuildWarBattleRequest
+	100, // 153: guildpb.GuildService.ClaimGuildWarMilestone:input_type -> guildpb.ClaimGuildWarMilestoneRequest
+	102, // 154: guildpb.GuildService.ClaimGuildWarDividend:input_type -> guildpb.ClaimGuildWarDividendRequest
+	104, // 155: guildpb.GuildService.PostGuildWarBounty:input_type -> guildpb.PostGuildWarBountyRequest
+	106, // 156: guildpb.GuildService.TrackGuildWarBounty:input_type -> guildpb.TrackGuildWarBountyRequest
+	108, // 157: guildpb.GuildService.GetGuildWarBattleResult:input_type -> guildpb.GetGuildWarBattleResultRequest
+	110, // 158: guildpb.GuildService.NotifyGuildWarAlert:input_type -> guildpb.GuildWarAlertS2C
+	116, // 159: guildpb.GuildService.InspectFieldWarTargets:input_type -> guildpb.InspectFieldWarTargetsRequest
+	111, // 160: guildpb.GuildService.IssueGuildWarFeud:input_type -> guildpb.IssueGuildWarFeudRequest
+	113, // 161: guildpb.GuildService.RespondGuildWarFeud:input_type -> guildpb.RespondGuildWarFeudRequest
+	120, // 162: guildpb.GuildService.GetGuildJianghuGrudgeWall:input_type -> guildpb.GetGuildJianghuGrudgeWallRequest
+	122, // 163: guildpb.GuildService.UnlockGuildEmblem:input_type -> guildpb.UnlockGuildEmblemRequest
+	124, // 164: guildpb.GuildService.EquipGuildEmblem:input_type -> guildpb.EquipGuildEmblemRequest
+	14,  // 165: guildpb.GuildService.CreateGuild:output_type -> guildpb.CreateGuildResponse
+	16,  // 166: guildpb.GuildService.GetGuild:output_type -> guildpb.GetGuildResponse
+	18,  // 167: guildpb.GuildService.GetPlayerGuild:output_type -> guildpb.GetPlayerGuildResponse
+	20,  // 168: guildpb.GuildService.LeaveGuild:output_type -> guildpb.LeaveGuildResponse
+	22,  // 169: guildpb.GuildService.DisbandGuild:output_type -> guildpb.DisbandGuildResponse
+	24,  // 170: guildpb.GuildService.SetAnnouncement:output_type -> guildpb.SetAnnouncementResponse
+	26,  // 171: guildpb.GuildService.RenameGuild:output_type -> guildpb.RenameGuildResponse
+	28,  // 172: guildpb.GuildService.SetGuildMemberRole:output_type -> guildpb.SetGuildMemberRoleResponse
+	30,  // 173: guildpb.GuildService.KickGuildMember:output_type -> guildpb.KickGuildMemberResponse
+	32,  // 174: guildpb.GuildService.TransferGuildLeader:output_type -> guildpb.TransferGuildLeaderResponse
+	34,  // 175: guildpb.GuildService.ApplyJoinGuild:output_type -> guildpb.ApplyJoinGuildResponse
+	36,  // 176: guildpb.GuildService.CancelGuildApplication:output_type -> guildpb.CancelGuildApplicationResponse
+	39,  // 177: guildpb.GuildService.ListMyGuildApplications:output_type -> guildpb.ListMyGuildApplicationsResponse
+	42,  // 178: guildpb.GuildService.ListGuildApplications:output_type -> guildpb.ListGuildApplicationsResponse
+	44,  // 179: guildpb.GuildService.ReviewGuildApplication:output_type -> guildpb.ReviewGuildApplicationResponse
+	127, // 180: guildpb.GuildService.NotifyGuildChanged:output_type -> Empty
+	75,  // 181: guildpb.GuildService.UpdateGuildScore:output_type -> guildpb.UpdateGuildScoreResponse
+	77,  // 182: guildpb.GuildService.GetGuildRank:output_type -> guildpb.GetGuildRankResponse
+	79,  // 183: guildpb.GuildService.GetGuildRankByGuild:output_type -> guildpb.GetGuildRankByGuildResponse
+	51,  // 184: guildpb.GuildService.GetGuildDonateOptions:output_type -> guildpb.GetGuildDonateOptionsResponse
+	53,  // 185: guildpb.GuildService.DonateToGuild:output_type -> guildpb.DonateToGuildResponse
+	55,  // 186: guildpb.GuildService.UpgradeGuild:output_type -> guildpb.UpgradeGuildResponse
+	57,  // 187: guildpb.GuildService.GetGuildShop:output_type -> guildpb.GetGuildShopResponse
+	59,  // 188: guildpb.GuildService.BuyGuildShopGoods:output_type -> guildpb.BuyGuildShopGoodsResponse
+	64,  // 189: guildpb.GuildService.GetGuildActivities:output_type -> guildpb.GetGuildActivitiesResponse
+	66,  // 190: guildpb.GuildService.LightGuildLantern:output_type -> guildpb.LightGuildLanternResponse
+	68,  // 191: guildpb.GuildService.ClaimGuildReunion:output_type -> guildpb.ClaimGuildReunionResponse
+	70,  // 192: guildpb.GuildService.StartGuildTrial:output_type -> guildpb.StartGuildTrialResponse
+	72,  // 193: guildpb.GuildService.RespondGuildTrialInvite:output_type -> guildpb.RespondGuildTrialInviteResponse
+	93,  // 194: guildpb.GuildService.GetGuildWarOverview:output_type -> guildpb.GetGuildWarOverviewResponse
+	95,  // 195: guildpb.GuildService.SetGuildWarStance:output_type -> guildpb.SetGuildWarStanceResponse
+	97,  // 196: guildpb.GuildService.RegisterGuildWarGarrison:output_type -> guildpb.RegisterGuildWarGarrisonResponse
+	99,  // 197: guildpb.GuildService.StartGuildWarBattle:output_type -> guildpb.StartGuildWarBattleResponse
+	101, // 198: guildpb.GuildService.ClaimGuildWarMilestone:output_type -> guildpb.ClaimGuildWarMilestoneResponse
+	103, // 199: guildpb.GuildService.ClaimGuildWarDividend:output_type -> guildpb.ClaimGuildWarDividendResponse
+	105, // 200: guildpb.GuildService.PostGuildWarBounty:output_type -> guildpb.PostGuildWarBountyResponse
+	107, // 201: guildpb.GuildService.TrackGuildWarBounty:output_type -> guildpb.TrackGuildWarBountyResponse
+	109, // 202: guildpb.GuildService.GetGuildWarBattleResult:output_type -> guildpb.GetGuildWarBattleResultResponse
+	127, // 203: guildpb.GuildService.NotifyGuildWarAlert:output_type -> Empty
+	117, // 204: guildpb.GuildService.InspectFieldWarTargets:output_type -> guildpb.InspectFieldWarTargetsResponse
+	112, // 205: guildpb.GuildService.IssueGuildWarFeud:output_type -> guildpb.IssueGuildWarFeudResponse
+	114, // 206: guildpb.GuildService.RespondGuildWarFeud:output_type -> guildpb.RespondGuildWarFeudResponse
+	121, // 207: guildpb.GuildService.GetGuildJianghuGrudgeWall:output_type -> guildpb.GetGuildJianghuGrudgeWallResponse
+	123, // 208: guildpb.GuildService.UnlockGuildEmblem:output_type -> guildpb.UnlockGuildEmblemResponse
+	125, // 209: guildpb.GuildService.EquipGuildEmblem:output_type -> guildpb.EquipGuildEmblemResponse
+	165, // [165:210] is the sub-list for method output_type
+	120, // [120:165] is the sub-list for method input_type
+	120, // [120:120] is the sub-list for extension type_name
+	120, // [120:120] is the sub-list for extension extendee
+	0,   // [0:120] is the sub-list for field type_name
 }
 
 func init() { file_proto_guild_guild_proto_init() }

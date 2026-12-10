@@ -35,7 +35,7 @@ type GoRedisReader struct {
 // GetLocation 读键;键不存在返回 (nil, nil),其余错误原样返回(不吞、不降级)。
 func (r GoRedisReader) GetLocation(ctx context.Context, key string) ([]byte, error) {
 	if r.Client == nil {
-		return nil, errors.New("scenenode: GoRedisReader.Client 未设置")
+		return nil, errors.New("scenenode: GoRedisReader.Client not set")
 	}
 	raw, err := r.Client.Get(ctx, key).Bytes()
 	if errors.Is(err, redis.Nil) {
@@ -57,7 +57,7 @@ var (
 	// 被安全选中。**包着 ErrNodeUnknown**,所以 errors.Is(err, ErrNodeUnknown) 与
 	// IsNoHolder 的语义都不变,调用方不必跟着改;单独立一个哨兵只为把指标与日志
 	// 分开 —— 这一档是部署/租约事故(两个进程抢同一个身份),不是普通的节点掉线。
-	ErrNodeAmbiguous = fmt.Errorf("%w: 节点身份歧义", ErrNodeUnknown)
+	ErrNodeAmbiguous = fmt.Errorf("%w: node identity ambiguous", ErrNodeUnknown)
 	// ErrAwaitingPlacement:跨 zone 交接已放行、目标 zone 还没落点
 	// (node_id 为空且 owner_epoch != 0,见 proto/scene_manager/storage.proto:24-26
 	// 与 scene_manager enterscenelogic.go 的 awaitingPlacement)。
@@ -122,13 +122,13 @@ type Locator struct {
 func (l *Locator) Resolve(ctx context.Context, playerID uint64) (Target, error) {
 	if l.Reader == nil || l.Watcher == nil {
 		l.Metrics.ObserveResolve(ResolveError)
-		return Target{}, errors.New("scenenode: Locator 未装配 Reader / Watcher")
+		return Target{}, errors.New("scenenode: Locator missing Reader / Watcher")
 	}
 
 	raw, err := l.Reader.GetLocation(ctx, redisslot.LocationKey(playerID))
 	if err != nil {
 		l.Metrics.ObserveResolve(ResolveError)
-		return Target{}, fmt.Errorf("scenenode: 读玩家位置失败 player=%d: %w", playerID, err)
+		return Target{}, fmt.Errorf("scenenode: read player location failed player=%d: %w", playerID, err)
 	}
 	// 键不存在(raw == nil)与空值(读到零长字节)都算不在线:位置记录是
 	// scene_manager 整体写的 protobuf,空值只可能是残留或写坏的半成品。
@@ -140,7 +140,7 @@ func (l *Locator) Resolve(ctx context.Context, playerID uint64) (Target, error) 
 	loc := &smpb.PlayerLocation{}
 	if err := proto.Unmarshal(raw, loc); err != nil {
 		l.Metrics.ObserveResolve(ResolveError)
-		return Target{}, fmt.Errorf("scenenode: 玩家位置反序列化失败 player=%d: %w", playerID, err)
+		return Target{}, fmt.Errorf("scenenode: unmarshal player location failed player=%d: %w", playerID, err)
 	}
 
 	if loc.GetNodeId() == "" {
@@ -154,14 +154,14 @@ func (l *Locator) Resolve(ctx context.Context, playerID uint64) (Target, error) 
 				ErrAwaitingPlacement, playerID, loc.GetZoneId(), loc.GetOwnerEpoch())
 		}
 		l.Metrics.ObserveResolve(ResolveNodeUnknown)
-		return Target{}, fmt.Errorf("%w: player=%d 位置记录无持有节点且无 owner_epoch", ErrNodeUnknown, playerID)
+		return Target{}, fmt.Errorf("%w: player=%d location record has no holder node and no owner_epoch", ErrNodeUnknown, playerID)
 	}
 
 	if !l.Watcher.Synced() {
 		// 镜像还没建起来,查什么都是"未注册"。明确说出真实原因,别让运维把
 		// 启动窗口里的正常现象当成节点掉线。
 		l.Metrics.ObserveResolve(ResolveMirrorUnsynced)
-		return Target{}, fmt.Errorf("%w: 节点镜像尚未完成首次全量同步", ErrNodeUnknown)
+		return Target{}, fmt.Errorf("%w: node mirror has not finished its first full sync", ErrNodeUnknown)
 	}
 
 	endpoint, err := l.Watcher.EndpointOf(loc.GetZoneId(), loc.GetNodeId())
@@ -180,7 +180,7 @@ func (l *Locator) Resolve(ctx context.Context, playerID uint64) (Target, error) 
 	client, err := l.dial(endpoint)
 	if err != nil {
 		l.Metrics.ObserveResolve(ResolveError)
-		return Target{}, fmt.Errorf("scenenode: 拨号失败 player=%d endpoint=%s: %w", playerID, endpoint, err)
+		return Target{}, fmt.Errorf("scenenode: dial failed player=%d endpoint=%s: %w", playerID, endpoint, err)
 	}
 
 	l.Metrics.ObserveResolve(ResolveFound)
@@ -192,7 +192,7 @@ func (l *Locator) dial(endpoint string) (smpb.SceneNodeGrpcClient, error) {
 		return l.Dial(endpoint)
 	}
 	if l.Conns == nil {
-		return nil, errors.New("scenenode: Locator 既没有 Dial 也没有 Conns")
+		return nil, errors.New("scenenode: Locator has neither Dial nor Conns")
 	}
 	conn, err := l.Conns.Dial(endpoint)
 	if err != nil {

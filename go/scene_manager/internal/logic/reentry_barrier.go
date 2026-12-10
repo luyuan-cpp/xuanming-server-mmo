@@ -99,7 +99,7 @@ func markNodeDeath(svcCtx *svc.ServiceContext, zoneID uint32, nodeID string) err
 	key := nodeDeathAtKey(zoneID, nodeID)
 	ttl := int(constants.NodeDeathMarkTTL / time.Second)
 	if err := svcCtx.Redis.Setex(key, strconv.FormatInt(time.Now().UnixMilli(), 10), ttl); err != nil {
-		return fmt.Errorf("写 death_at 失败: zone=%d node=%s: %w", zoneID, nodeID, err)
+		return fmt.Errorf("write death_at: zone=%d node=%s: %w", zoneID, nodeID, err)
 	}
 	logx.Infof("[ReentryBarrier] Recording node death time: zone=%d node=%s barrier=%v",
 		zoneID, nodeID, sceneReentryBarrier(svcCtx))
@@ -478,7 +478,7 @@ func enqueueDeadNodeReconcile(svcCtx *svc.ServiceContext, entry nodeEntry, detac
 		nodeReconcileInstanceKey(zoneID, nodeID)}
 	raw, err := svcCtx.Redis.Eval(luaEnqueueDeadNodeReconcile, keys, args...)
 	if err != nil {
-		return 0, fmt.Errorf("写死节点收尾任务失败: zone=%d node=%s: %w", zoneID, nodeID, err)
+		return 0, fmt.Errorf("enqueue dead node cleanup task: zone=%d node=%s: %w", zoneID, nodeID, err)
 	}
 	scope := toInt64(raw)
 	logx.Infof("[ReentryBarrier] Dead node cleanup queued in Redis (awaiting barrier): zone=%d node=%s instance=%q scenes=%d captured=%v detached=%v",
@@ -815,7 +815,7 @@ func finishDeadNodeReconcile(svcCtx *svc.ServiceContext, task deadNodeReconcileT
 	raw, err := svcCtx.Redis.Eval(luaFinishDeadNodeReconcile, keys, task.member, abandonFlag,
 		strconv.FormatInt(task.fence().queuedAtMs, 10))
 	if err != nil {
-		return false, fmt.Errorf("结束死节点收尾任务失败: zone=%d node=%s: %w", task.zoneID, task.nodeID, err)
+		return false, fmt.Errorf("finish dead node cleanup task: zone=%d node=%s: %w", task.zoneID, task.nodeID, err)
 	}
 	return toInt64(raw) == 1, nil
 }

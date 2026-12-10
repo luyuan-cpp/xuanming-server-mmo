@@ -327,7 +327,7 @@ K8s 集群外使用 Gate StatefulSet 与每序号 Service `gate-<i>`，保持每
 ## Gate Enforcement
 
 - `SessionInfo.verified` 默认 false；token 校验通过后置 true，未验证会话不能发送游戏请求。
-- `HandleClientTokenVerify` 使用常数时间 HMAC 比较，检查目标 Gate 和到期时间；重定向票据的
+- `GateClientSessionHandler::DispatchTokenVerify`（`cpp/nodes/gate/handler/rpc/client_session_handler.cpp`；旧名 `HandleClientTokenVerify`）使用常数时间 HMAC 比较，检查目标 Gate 和到期时间；重定向票据的
   `target_zone_id` 非零时还检查本 zone。玩家/目标绑定继续交给 login 入场链验证。
 - **空密钥不默认放行**：`GATE_RUN_MODE` 未设置按 prod；prod 缺密钥拒绝启动，并在连接/握手
   入口再次拒绝。只有显式 dev/test 模式允许空密钥降级，且记录警告。

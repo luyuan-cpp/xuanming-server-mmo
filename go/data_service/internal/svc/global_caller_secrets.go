@@ -14,10 +14,10 @@ func validateGlobalCallerSecrets(getenv func(string) string) error {
 	for _, entry := range []struct{ caller, env string }{{"login", accountdirectory.SecretEnv}, {"trade", accountdirectory.TradeSecretEnv}, {"scene", accountdirectory.SceneSecretEnv}, {"scene_manager", "MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE_MANAGER"}} {
 		secret := strings.TrimSpace(getenv(entry.env))
 		if _, err := serviceauth.New(map[string]string{entry.caller: secret}); err != nil {
-			return fmt.Errorf("全球目录caller %s独立密钥缺失或非法", entry.caller)
+			return fmt.Errorf("global account directory caller %s: its dedicated secret is missing or invalid", entry.caller)
 		}
 		if seen[secret] {
-			return fmt.Errorf("全球目录caller密钥不能跨用途复用")
+			return fmt.Errorf("global account directory caller secrets must not be reused across purposes")
 		}
 		seen[secret] = true
 	}
@@ -34,10 +34,10 @@ func validateGlobalCallerSecrets(getenv func(string) string) error {
 			continue
 		}
 		if _, err := serviceauth.New(map[string]string{caller: secret}); err != nil {
-			return fmt.Errorf("角色护栏caller %s密钥非法", caller)
+			return fmt.Errorf("role fence caller %s: invalid secret", caller)
 		}
 		if seen[secret] {
-			return fmt.Errorf("角色护栏caller %s的密钥不能跨用途复用", caller)
+			return fmt.Errorf("role fence caller %s: its secret must not be reused across purposes", caller)
 		}
 		seen[secret] = true
 	}

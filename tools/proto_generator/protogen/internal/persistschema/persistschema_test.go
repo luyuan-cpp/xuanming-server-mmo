@@ -455,7 +455,7 @@ func TestApplyRemovalNeedsReservedAndNumberNeverReused(t *testing.T) {
 	debt2 := findMsg(t, f2, "CurrencyDebtEntry")
 	debt2.Field[1] = scalar("paid", 2, u32)
 	r = Apply(retiredLedger, CollectSchema(files(f2)))
-	if !hasError(r, "复用") {
+	if !hasError(r, "reuses a retired field number") {
 		t.Fatalf("复用已退役字段号应报错: %v", r.Errors)
 	}
 }
@@ -481,7 +481,7 @@ func TestApplyRejectsBrokenLedgerStates(t *testing.T) {
 	}
 	high := baselineLedger(t, StateBootstrap)
 	high.Entries[0].Gen = 3
-	if r := Apply(high, s); !hasError(r, "改回 bootstrap") {
+	if r := Apply(high, s); !hasError(r, "back from active to bootstrap") {
 		t.Fatalf("bootstrap 状态下出现世代 3 应报错: %v", r.Errors)
 	}
 }
@@ -577,7 +577,7 @@ func TestApplyRejectsStorageGroupChange(t *testing.T) {
 	table := findMsg(t, f, "player_database")
 	table.Field[1] = grouped(msgField("currency", 2, "CurrencyComp", false), 3)
 	r := Apply(old, CollectSchema(files(f)))
-	if !hasError(r, "存储分组由 2 改成了 3") || !hasError(r, "expand / contract") {
+	if !hasError(r, "storage group changed from 2 to 3") || !hasError(r, "expand / contract") {
 		t.Fatalf("换组应失败并指明走 R4: %v", r.Errors)
 	}
 	if r.Changed {
@@ -590,7 +590,7 @@ func TestApplyRejectsRemovedStorageGroup(t *testing.T) {
 	f := fixture()
 	table := findMsg(t, f, "player_database")
 	table.Field[1] = msgField("currency", 2, "CurrencyComp", false)
-	if r := Apply(old, CollectSchema(files(f))); !hasError(r, "OptionPersistGroup 被删掉了") {
+	if r := Apply(old, CollectSchema(files(f))); !hasError(r, "OptionPersistGroup was removed") {
 		t.Fatalf("删掉分组选项应失败: %v", r.Errors)
 	}
 }
@@ -612,7 +612,7 @@ func TestApplyBackfillsStorageGroupOnce(t *testing.T) {
 	}
 	noted := false
 	for _, note := range r.Notes {
-		if strings.Contains(note, "首次记录") && strings.Contains(note, "player_database#2") {
+		if strings.Contains(note, "for the first time") && strings.Contains(note, "player_database#2") {
 			noted = true
 		}
 	}
@@ -681,7 +681,7 @@ func TestApplyRejectsFieldAddedToASealedGenerationInBootstrap(t *testing.T) {
 	debt := findMsg(t, f, "CurrencyDebtEntry")
 	debt.Field = append(debt.Field, scalar("interest", 3, u64))
 	r := Apply(sealed, CollectSchema(files(f)))
-	if !hasError(r, "引导期不能再加字段") || !hasError(r, "state 改为 active") {
+	if !hasError(r, "bootstrap can no longer add fields") || !hasError(r, "change state to active") {
 		t.Fatalf("引导期往已封存的世代 1 加字段应失败并指明切 active: %v", r.Errors)
 	}
 	if r.Changed {
@@ -721,10 +721,10 @@ func TestApplyRejectsRowMergedIntoASealedGeneration(t *testing.T) {
 	merged.Entries = append(append([]Entry(nil), released.Entries...), bRow) // git 自动合并带进来的那一行
 
 	r := Apply(merged, CollectSchema(files(withAB)))
-	if !hasError(r, "世代 ≤ 2 的字段集合与封存记录不一致") || !hasError(r, "丢弃本分支在台账里新增的行") {
+	if !hasError(r, "the field set of generations ≤ 2 does not match the seal record") || !hasError(r, "discard the lines this branch added to the ledger") {
 		t.Fatalf("合并带进已发布世代的行应失败并给出处置: %v", r.Errors)
 	}
-	if _, _, _, err := SealLedger(merged); err == nil || !strings.Contains(err.Error(), "已有封存记录被违反") {
+	if _, _, _, err := SealLedger(merged); err == nil || !strings.Contains(err.Error(), "existing seal records are violated") {
 		t.Fatalf("封存被违反时不能用新封存盖过去: %v", err)
 	}
 
@@ -751,7 +751,7 @@ func TestVerifyLedgerFileRequiresAnIntactSealAtTheMaxGeneration(t *testing.T) {
 	}
 	base := baselineLedger(t, StateActive)
 	write(base)
-	if _, err := VerifyLedgerFile(ledgerPath); err == nil || !strings.Contains(err.Error(), "还没有封存过") {
+	if _, err := VerifyLedgerFile(ledgerPath); err == nil || !strings.Contains(err.Error(), "has never been sealed") {
 		t.Fatalf("未封存应失败: %v", err)
 	}
 	sealed := mustSeal(t, base)
@@ -764,7 +764,7 @@ func TestVerifyLedgerFileRequiresAnIntactSealAtTheMaxGeneration(t *testing.T) {
 	grown.Entries = append(append([]Entry(nil), sealed.Entries...),
 		Entry{Gen: 2, Field: Field{Message: "CurrencyDebtEntry", Number: 3, Label: LabelOptional, Type: "uint64", Name: "interest"}})
 	write(grown)
-	if _, err := VerifyLedgerFile(ledgerPath); err == nil || !strings.Contains(err.Error(), "尚未封存") {
+	if _, err := VerifyLedgerFile(ledgerPath); err == nil || !strings.Contains(err.Error(), "is not sealed yet") {
 		t.Fatalf("最大世代未封存应失败: %v", err)
 	}
 
@@ -772,7 +772,7 @@ func TestVerifyLedgerFileRequiresAnIntactSealAtTheMaxGeneration(t *testing.T) {
 	merged.Entries = append(append([]Entry(nil), sealed.Entries...),
 		Entry{Gen: 1, Field: Field{Message: "CurrencyDebtEntry", Number: 3, Label: LabelOptional, Type: "uint64", Name: "interest"}})
 	write(merged)
-	if _, err := VerifyLedgerFile(ledgerPath); err == nil || !strings.Contains(err.Error(), "违反封存记录") {
+	if _, err := VerifyLedgerFile(ledgerPath); err == nil || !strings.Contains(err.Error(), "violates its seal records") {
 		t.Fatalf("已封存世代多出一行应失败(只比世代号会误判通过): %v", err)
 	}
 }
@@ -858,7 +858,7 @@ func TestRunWritesLedgerAndOutputs(t *testing.T) {
 	cppPath := filepath.Join(dir, "cpp", "persist_schema_gen.h")
 	goPath := filepath.Join(dir, "go", "persistschema.go")
 
-	if _, err := run(ledgerPath, cppPath, goPath, files(fixture())); err == nil || !strings.Contains(err.Error(), "不会自动新建") {
+	if _, err := run(ledgerPath, cppPath, goPath, files(fixture())); err == nil || !strings.Contains(err.Error(), "never recreated automatically") {
 		t.Fatalf("台账缺失应拒绝: %v", err)
 	}
 	if err := os.WriteFile(ledgerPath, Ledger{State: StateBootstrap}.Format(), 0o644); err != nil {

@@ -16,7 +16,7 @@
 #      - trade.yaml 为 Mode: dev(或 test),否则 SeedListing 回 PermissionDenied;
 #      - mmorpg_trade 库已建(deploy/mysql-init;存量卷手工补建),表已迁移
 #        (dev 下 Schema.AutoMigrate 启动即建;或手工 `trade -f etc/trade.yaml -migrate`);
-#      - data_service 的号段 BootstrapTags 含 trade_listing;
+#      - data_service 的 IdSegment.Tags 含 trade_listing(仓库默认清单已含);
 #      - trade 的 gRPC 地址与下面 admin_addr 一致(本地 127.0.0.1:50800)。
 #   4. Tip 表已导出 trade_error(robot 编译依赖生成枚举);MessageLimiter 若没加聚宝斋行,保持 request_interval_ms=1100。
 #   5. robot 已 `go mod tidy && go mod vendor` 并以 -mod=vendor 重编(vendor 要有 proto/trade 与新的 tip 枚举)。

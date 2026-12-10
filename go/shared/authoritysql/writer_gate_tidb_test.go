@@ -321,6 +321,35 @@ func TestGatewayTablesCarryWriterGate(t *testing.T) {
 	}
 }
 
+// 真库上 writer_slot 的布局:TiDB 执行建表语句里的 /*T! */ 分区子句,迁移还设了 merge_option=deny;MySQL 把子句当注释,不分区。
+func TestWriterSlotLayoutOnRealDatabase(t *testing.T) {
+	ctx, fixture, first, _ := twoLogicalDBFixture(t)
+	db, err := fixture.OpenSchema(ctx, first) // 夹具记着这个池,Close 时一起关
+	if err != nil {
+		t.Fatal(err)
+	}
+	var partitions int
+	if err = db.QueryRowContext(ctx, "SELECT COUNT(*) FROM information_schema.partitions WHERE table_schema=? AND table_name='writer_slot' AND partition_method='HASH'", first).Scan(&partitions); err != nil {
+		t.Fatal(err)
+	}
+	if fixture.Backend() == authoritysql.BackendMySQL {
+		if partitions != 0 {
+			t.Fatalf("MySQL 上 writer_slot 不该分区,实际 %d 个", partitions)
+		}
+		return
+	}
+	if partitions != authoritysql.WriterSlotPartitions {
+		t.Fatalf("TiDB 上 writer_slot 应按 slot 哈希分 %d 区,实际 %d 个", authoritysql.WriterSlotPartitions, partitions)
+	}
+	var attributes string
+	if err = db.QueryRowContext(ctx, "SELECT attributes FROM information_schema.attributes WHERE id LIKE ?", "%/"+first+"/writer_slot").Scan(&attributes); err != nil {
+		t.Fatalf("读不到 writer_slot 的表属性: %v", err)
+	}
+	if !strings.Contains(attributes, "merge_option=deny") {
+		t.Fatalf("writer_slot 没设 merge_option=deny: %q", attributes)
+	}
+}
+
 // 集合文件的合法形状之外一律拒绝,而且不写消费标记(同一份改好之后还能用)。
 func TestLoadWriterConfigsRejectsBadSetBeforeConsuming(t *testing.T) {
 	directory := t.TempDir()

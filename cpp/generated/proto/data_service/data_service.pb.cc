@@ -7871,11 +7871,11 @@ constexpr UpdateRoleAppearanceRequest::ParseTableT_ UpdateRoleAppearanceRequest:
     {
       PROTOBUF_FIELD_OFFSET(UpdateRoleAppearanceRequest, _impl_._has_bits_),
       0, // no _extensions_
-      6, 56,  // max_field_number, fast_idx_mask
+      3, 24,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967232,  // skipmap
+      4294967288,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      6,  // num_field_entries
+      3,  // num_field_entries
       1,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -7898,19 +7898,6 @@ constexpr UpdateRoleAppearanceRequest::ParseTableT_ UpdateRoleAppearanceRequest:
       {::_pbi::TcParser::FastMtS1,
        {26, 1, 0,
         PROTOBUF_FIELD_OFFSET(UpdateRoleAppearanceRequest, _impl_.auth_)}},
-      // uint32 chat_bubble_skin_id = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(UpdateRoleAppearanceRequest, _impl_.chat_bubble_skin_id_), 3>(),
-       {32, 3, 0,
-        PROTOBUF_FIELD_OFFSET(UpdateRoleAppearanceRequest, _impl_.chat_bubble_skin_id_)}},
-      // uint32 share_card_skin_id = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(UpdateRoleAppearanceRequest, _impl_.share_card_skin_id_), 4>(),
-       {40, 4, 0,
-        PROTOBUF_FIELD_OFFSET(UpdateRoleAppearanceRequest, _impl_.share_card_skin_id_)}},
-      // bool sync_showcase_skins = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(UpdateRoleAppearanceRequest, _impl_.sync_showcase_skins_), 5>(),
-       {48, 5, 0,
-        PROTOBUF_FIELD_OFFSET(UpdateRoleAppearanceRequest, _impl_.sync_showcase_skins_)}},
-      {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
@@ -7920,12 +7907,6 @@ constexpr UpdateRoleAppearanceRequest::ParseTableT_ UpdateRoleAppearanceRequest:
       {PROTOBUF_FIELD_OFFSET(UpdateRoleAppearanceRequest, _impl_.appearance_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // .common.base.ServiceCallAuth auth = 3;
       {PROTOBUF_FIELD_OFFSET(UpdateRoleAppearanceRequest, _impl_.auth_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
-      // uint32 chat_bubble_skin_id = 4;
-      {PROTOBUF_FIELD_OFFSET(UpdateRoleAppearanceRequest, _impl_.chat_bubble_skin_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // uint32 share_card_skin_id = 5;
-      {PROTOBUF_FIELD_OFFSET(UpdateRoleAppearanceRequest, _impl_.share_card_skin_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // bool sync_showcase_skins = 6;
-      {PROTOBUF_FIELD_OFFSET(UpdateRoleAppearanceRequest, _impl_.sync_showcase_skins_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -7951,10 +7932,7 @@ inline constexpr UpdateRoleAppearanceRequest::Impl_::Impl_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         auth_{nullptr},
-        player_id_{::uint64_t{0u}},
-        chat_bubble_skin_id_{0u},
-        share_card_skin_id_{0u},
-        sync_showcase_skins_{false} {}
+        player_id_{::uint64_t{0u}} {}
 
 template <typename>
 constexpr UpdateRoleAppearanceRequest::UpdateRoleAppearanceRequest(::_pbi::ConstantInitialized,
@@ -13104,12 +13082,12 @@ constexpr CloseRoleAdmissionsRequest::ParseTableT_ CloseRoleAdmissionsRequest::I
     {
       PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_._has_bits_),
       0, // no _extensions_
-      7, 56,  // max_field_number, fast_idx_mask
+      8, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967168,  // skipmap
+      4294967040,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      7,  // num_field_entries
-      1,  // num_aux_entries
+      8,  // num_field_entries
+      2,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
       nullptr,  // post_loop_handler
@@ -13118,30 +13096,33 @@ constexpr CloseRoleAdmissionsRequest::ParseTableT_ CloseRoleAdmissionsRequest::I
       ::_pbi::TcParser::GetTable<::data_service::CloseRoleAdmissionsRequest>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      {::_pbi::TcParser::MiniParse, {}},
+      // .common.base.RoleAdmissionIdentity identity = 8;
+      {::_pbi::TcParser::FastMtS1,
+       {66, 2, 1,
+        PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.identity_)}},
       // uint64 player_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CloseRoleAdmissionsRequest, _impl_.player_id_), 2>(),
-       {8, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CloseRoleAdmissionsRequest, _impl_.player_id_), 3>(),
+       {8, 3, 0,
         PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.player_id_)}},
       // string scene_instance_id = 2;
       {::_pbi::TcParser::FastUS1,
        {18, 0, 0,
         PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.scene_instance_id_)}},
       // uint64 owner_revision = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CloseRoleAdmissionsRequest, _impl_.owner_revision_), 3>(),
-       {24, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CloseRoleAdmissionsRequest, _impl_.owner_revision_), 4>(),
+       {24, 4, 0,
         PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.owner_revision_)}},
       // uint64 through_generation = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CloseRoleAdmissionsRequest, _impl_.through_generation_), 4>(),
-       {32, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CloseRoleAdmissionsRequest, _impl_.through_generation_), 5>(),
+       {32, 5, 0,
         PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.through_generation_)}},
       // uint64 required_owner_epoch = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CloseRoleAdmissionsRequest, _impl_.required_owner_epoch_), 5>(),
-       {40, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CloseRoleAdmissionsRequest, _impl_.required_owner_epoch_), 6>(),
+       {40, 6, 0,
         PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.required_owner_epoch_)}},
       // uint64 required_save_seq = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CloseRoleAdmissionsRequest, _impl_.required_save_seq_), 6>(),
-       {48, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CloseRoleAdmissionsRequest, _impl_.required_save_seq_), 7>(),
+       {48, 7, 0,
         PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.required_save_seq_)}},
       // .common.base.ServiceCallAuth auth = 7;
       {::_pbi::TcParser::FastMtS1,
@@ -13151,19 +13132,21 @@ constexpr CloseRoleAdmissionsRequest::ParseTableT_ CloseRoleAdmissionsRequest::I
       65535, 65535
     }}, {{
       // uint64 player_id = 1;
-      {PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.player_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.player_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // string scene_instance_id = 2;
       {PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.scene_instance_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 owner_revision = 3;
-      {PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.owner_revision_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.owner_revision_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 through_generation = 4;
-      {PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.through_generation_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.through_generation_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 required_owner_epoch = 5;
-      {PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.required_owner_epoch_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.required_owner_epoch_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 required_save_seq = 6;
-      {PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.required_save_seq_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.required_save_seq_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // .common.base.ServiceCallAuth auth = 7;
       {PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.auth_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      // .common.base.RoleAdmissionIdentity identity = 8;
+      {PROTOBUF_FIELD_OFFSET(CloseRoleAdmissionsRequest, _impl_.identity_), _Internal::kHasBitsOffset + 2, 1, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -13171,9 +13154,14 @@ constexpr CloseRoleAdmissionsRequest::ParseTableT_ CloseRoleAdmissionsRequest::I
         #else
         {::_pbi::FieldAuxMessageGlobals(), &::common::base::ServiceCallAuth_globals_},
         #endif
+        #ifndef PROTOBUF_MESSAGE_GLOBALS
+        {::_pbi::TcParser::GetTable<::common::base::RoleAdmissionIdentity>()},
+        #else
+        {::_pbi::FieldAuxMessageGlobals(), &::common::base::RoleAdmissionIdentity_globals_},
+        #endif
     }},
     {{
-      "\47\0\21\0\0\0\0\0"
+      "\47\0\21\0\0\0\0\0\0\0\0\0\0\0\0\0"
       "data_service.CloseRoleAdmissionsRequest"
       "scene_instance_id"
     }},
@@ -13189,6 +13177,7 @@ inline constexpr CloseRoleAdmissionsRequest::Impl_::Impl_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         auth_{nullptr},
+        identity_{nullptr},
         player_id_{::uint64_t{0u}},
         owner_revision_{::uint64_t{0u}},
         through_generation_{::uint64_t{0u}},
@@ -17412,7 +17401,7 @@ const ::uint32_t
         1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::data_service::CloseRoleAdmissionsRequest, _impl_._has_bits_),
-        10, // hasbit index offset
+        11, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::data_service::CloseRoleAdmissionsRequest, _impl_.player_id_),
         PROTOBUF_FIELD_OFFSET(::data_service::CloseRoleAdmissionsRequest, _impl_.scene_instance_id_),
         PROTOBUF_FIELD_OFFSET(::data_service::CloseRoleAdmissionsRequest, _impl_.owner_revision_),
@@ -17420,13 +17409,15 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::data_service::CloseRoleAdmissionsRequest, _impl_.required_owner_epoch_),
         PROTOBUF_FIELD_OFFSET(::data_service::CloseRoleAdmissionsRequest, _impl_.required_save_seq_),
         PROTOBUF_FIELD_OFFSET(::data_service::CloseRoleAdmissionsRequest, _impl_.auth_),
-        2,
-        0,
+        PROTOBUF_FIELD_OFFSET(::data_service::CloseRoleAdmissionsRequest, _impl_.identity_),
         3,
+        0,
         4,
         5,
         6,
+        7,
         1,
+        2,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::data_service::CloseRoleAdmissionsResponse, _impl_._has_bits_),
         4, // hasbit index offset
@@ -17994,19 +17985,13 @@ const ::uint32_t
         8,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::data_service::UpdateRoleAppearanceRequest, _impl_._has_bits_),
-        9, // hasbit index offset
+        6, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::data_service::UpdateRoleAppearanceRequest, _impl_.player_id_),
         PROTOBUF_FIELD_OFFSET(::data_service::UpdateRoleAppearanceRequest, _impl_.appearance_id_),
         PROTOBUF_FIELD_OFFSET(::data_service::UpdateRoleAppearanceRequest, _impl_.auth_),
-        PROTOBUF_FIELD_OFFSET(::data_service::UpdateRoleAppearanceRequest, _impl_.chat_bubble_skin_id_),
-        PROTOBUF_FIELD_OFFSET(::data_service::UpdateRoleAppearanceRequest, _impl_.share_card_skin_id_),
-        PROTOBUF_FIELD_OFFSET(::data_service::UpdateRoleAppearanceRequest, _impl_.sync_showcase_skins_),
         2,
         0,
         1,
-        3,
-        4,
-        5,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::data_service::UpdateRoleAppearanceResponse, _impl_._has_bits_),
         4, // hasbit index offset
@@ -18078,63 +18063,63 @@ static const ::_pbi::MigrationSchema
         {383, sizeof(::data_service::RegisterRoleAdmissionRequest)},
         {390, sizeof(::data_service::RegisterRoleAdmissionResponse)},
         {397, sizeof(::data_service::CloseRoleAdmissionsRequest)},
-        {414, sizeof(::data_service::CloseRoleAdmissionsResponse)},
-        {419, sizeof(::data_service::AckRoleTradeDrainRequest)},
-        {430, sizeof(::data_service::RegisterPlayerZoneRequest)},
-        {439, sizeof(::data_service::GetPlayerHomeZoneRequest)},
-        {444, sizeof(::data_service::GetPlayerHomeZoneResponse)},
-        {449, sizeof(::data_service::BatchGetPlayerHomeZoneRequest)},
-        {454, sizeof(::data_service::BatchGetPlayerHomeZoneResponse_PlayerZoneMapEntry_DoNotUse)},
-        {461, sizeof(::data_service::BatchGetPlayerHomeZoneResponse)},
-        {466, sizeof(::data_service::GetMergedZonesResponse_MergedIntoEntry_DoNotUse)},
-        {473, sizeof(::data_service::GetMergedZonesResponse)},
-        {478, sizeof(::data_service::CountZoneRolesRequest)},
-        {483, sizeof(::data_service::CountZoneRolesResponse)},
-        {488, sizeof(::data_service::GetPlayerRouteRequest)},
-        {495, sizeof(::data_service::GetPlayerRouteResponse)},
-        {506, sizeof(::data_service::ListPlayerSnapshotsRequest)},
-        {515, sizeof(::data_service::SnapshotInfo)},
-        {536, sizeof(::data_service::ListPlayerSnapshotsResponse)},
-        {543, sizeof(::data_service::BatchRecallItemsRequest)},
-        {572, sizeof(::data_service::RecallResult)},
-        {597, sizeof(::data_service::BatchRecallItemsResponse)},
-        {630, sizeof(::data_service::RecallReviewRow)},
-        {649, sizeof(::data_service::GetRecallBatchRequest)},
-        {654, sizeof(::data_service::CancelRecallBatchRequest)},
-        {665, sizeof(::data_service::ResolveRecallOpRequest)},
-        {678, sizeof(::data_service::ResolveRecallOpResponse)},
-        {689, sizeof(::data_service::RegisterRecallReviewHandledRequest)},
-        {712, sizeof(::data_service::RegisterRecallReviewHandledResponse)},
-        {723, sizeof(::data_service::QueryTransactionLogRequest)},
-        {742, sizeof(::data_service::TransactionLogRow)},
-        {773, sizeof(::data_service::QueryTransactionLogResponse)},
-        {782, sizeof(::data_service::AllocateIdSegmentRequest)},
-        {789, sizeof(::data_service::AllocateIdSegmentResponse)},
-        {798, sizeof(::data_service::ReservePlayerNameRequest)},
-        {805, sizeof(::data_service::ReservePlayerNameResponse)},
-        {812, sizeof(::data_service::ReleasePlayerNameRequest)},
-        {821, sizeof(::data_service::RenameRoleRequest)},
-        {840, sizeof(::data_service::RenameRoleResponse)},
-        {853, sizeof(::data_service::BatchGetPlayerNameRequest)},
-        {858, sizeof(::data_service::BatchGetPlayerNameResponse_NamesEntry_DoNotUse)},
-        {865, sizeof(::data_service::BatchGetPlayerNameResponse)},
-        {870, sizeof(::data_service::BatchGetPlayerDisplayRequest)},
-        {875, sizeof(::data_service::PlayerDisplay)},
-        {888, sizeof(::data_service::BatchGetPlayerDisplayResponse_PlayersEntry_DoNotUse)},
-        {895, sizeof(::data_service::BatchGetPlayerDisplayResponse)},
-        {900, sizeof(::data_service::GetPlayerAssetOpLedgerRequest)},
-        {905, sizeof(::data_service::GetPlayerAssetOpLedgerResponse)},
-        {914, sizeof(::data_service::GetPlayerInboxLedgerRequest)},
-        {919, sizeof(::data_service::GetPlayerInboxLedgerResponse)},
-        {926, sizeof(::data_service::GetPlayerItemGainBlockRequest)},
-        {931, sizeof(::data_service::GetPlayerItemGainBlockResponse)},
-        {938, sizeof(::data_service::UpsertAccountChannelIdentityRequest)},
-        {949, sizeof(::data_service::GetPlayerChannelIdentityRequest)},
-        {958, sizeof(::data_service::GetPlayerChannelIdentityResponse)},
-        {979, sizeof(::data_service::UpdateRoleAppearanceRequest)},
-        {994, sizeof(::data_service::UpdateRoleAppearanceResponse)},
-        {999, sizeof(::data_service::SyncAccountStage1TradableRequest)},
-        {1008, sizeof(::data_service::SyncAccountStage1TradableResponse)},
+        {416, sizeof(::data_service::CloseRoleAdmissionsResponse)},
+        {421, sizeof(::data_service::AckRoleTradeDrainRequest)},
+        {432, sizeof(::data_service::RegisterPlayerZoneRequest)},
+        {441, sizeof(::data_service::GetPlayerHomeZoneRequest)},
+        {446, sizeof(::data_service::GetPlayerHomeZoneResponse)},
+        {451, sizeof(::data_service::BatchGetPlayerHomeZoneRequest)},
+        {456, sizeof(::data_service::BatchGetPlayerHomeZoneResponse_PlayerZoneMapEntry_DoNotUse)},
+        {463, sizeof(::data_service::BatchGetPlayerHomeZoneResponse)},
+        {468, sizeof(::data_service::GetMergedZonesResponse_MergedIntoEntry_DoNotUse)},
+        {475, sizeof(::data_service::GetMergedZonesResponse)},
+        {480, sizeof(::data_service::CountZoneRolesRequest)},
+        {485, sizeof(::data_service::CountZoneRolesResponse)},
+        {490, sizeof(::data_service::GetPlayerRouteRequest)},
+        {497, sizeof(::data_service::GetPlayerRouteResponse)},
+        {508, sizeof(::data_service::ListPlayerSnapshotsRequest)},
+        {517, sizeof(::data_service::SnapshotInfo)},
+        {538, sizeof(::data_service::ListPlayerSnapshotsResponse)},
+        {545, sizeof(::data_service::BatchRecallItemsRequest)},
+        {574, sizeof(::data_service::RecallResult)},
+        {599, sizeof(::data_service::BatchRecallItemsResponse)},
+        {632, sizeof(::data_service::RecallReviewRow)},
+        {651, sizeof(::data_service::GetRecallBatchRequest)},
+        {656, sizeof(::data_service::CancelRecallBatchRequest)},
+        {667, sizeof(::data_service::ResolveRecallOpRequest)},
+        {680, sizeof(::data_service::ResolveRecallOpResponse)},
+        {691, sizeof(::data_service::RegisterRecallReviewHandledRequest)},
+        {714, sizeof(::data_service::RegisterRecallReviewHandledResponse)},
+        {725, sizeof(::data_service::QueryTransactionLogRequest)},
+        {744, sizeof(::data_service::TransactionLogRow)},
+        {775, sizeof(::data_service::QueryTransactionLogResponse)},
+        {784, sizeof(::data_service::AllocateIdSegmentRequest)},
+        {791, sizeof(::data_service::AllocateIdSegmentResponse)},
+        {800, sizeof(::data_service::ReservePlayerNameRequest)},
+        {807, sizeof(::data_service::ReservePlayerNameResponse)},
+        {814, sizeof(::data_service::ReleasePlayerNameRequest)},
+        {823, sizeof(::data_service::RenameRoleRequest)},
+        {842, sizeof(::data_service::RenameRoleResponse)},
+        {855, sizeof(::data_service::BatchGetPlayerNameRequest)},
+        {860, sizeof(::data_service::BatchGetPlayerNameResponse_NamesEntry_DoNotUse)},
+        {867, sizeof(::data_service::BatchGetPlayerNameResponse)},
+        {872, sizeof(::data_service::BatchGetPlayerDisplayRequest)},
+        {877, sizeof(::data_service::PlayerDisplay)},
+        {890, sizeof(::data_service::BatchGetPlayerDisplayResponse_PlayersEntry_DoNotUse)},
+        {897, sizeof(::data_service::BatchGetPlayerDisplayResponse)},
+        {902, sizeof(::data_service::GetPlayerAssetOpLedgerRequest)},
+        {907, sizeof(::data_service::GetPlayerAssetOpLedgerResponse)},
+        {916, sizeof(::data_service::GetPlayerInboxLedgerRequest)},
+        {921, sizeof(::data_service::GetPlayerInboxLedgerResponse)},
+        {928, sizeof(::data_service::GetPlayerItemGainBlockRequest)},
+        {933, sizeof(::data_service::GetPlayerItemGainBlockResponse)},
+        {940, sizeof(::data_service::UpsertAccountChannelIdentityRequest)},
+        {951, sizeof(::data_service::GetPlayerChannelIdentityRequest)},
+        {960, sizeof(::data_service::GetPlayerChannelIdentityResponse)},
+        {981, sizeof(::data_service::UpdateRoleAppearanceRequest)},
+        {990, sizeof(::data_service::UpdateRoleAppearanceResponse)},
+        {995, sizeof(::data_service::SyncAccountStage1TradableRequest)},
+        {1004, sizeof(::data_service::SyncAccountStage1TradableResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -18385,365 +18370,366 @@ const char descriptor_table_protodef_proto_2fdata_5fservice_2fdata_5fservice_2ep
     "\004auth\030\002 \001(\0132\034.common.base.ServiceCallAut"
     "h\"m\n\035RegisterRoleAdmissionResponse\0224\n\010id"
     "entity\030\001 \001(\0132\".common.base.RoleAdmission"
-    "Identity\022\026\n\016closed_through\030\002 \001(\004\"\343\001\n\032Clo"
+    "Identity\022\026\n\016closed_through\030\002 \001(\004\"\231\002\n\032Clo"
     "seRoleAdmissionsRequest\022\021\n\tplayer_id\030\001 \001"
     "(\004\022\031\n\021scene_instance_id\030\002 \001(\t\022\026\n\016owner_r"
     "evision\030\003 \001(\004\022\032\n\022through_generation\030\004 \001("
     "\004\022\034\n\024required_owner_epoch\030\005 \001(\004\022\031\n\021requi"
     "red_save_seq\030\006 \001(\004\022*\n\004auth\030\007 \001(\0132\034.commo"
-    "n.base.ServiceCallAuth\"5\n\033CloseRoleAdmis"
-    "sionsResponse\022\026\n\016closed_through\030\001 \001(\004\"\251\001"
-    "\n\030AckRoleTradeDrainRequest\022(\n\004seal\030\001 \001(\013"
-    "2\032.common.base.RoleTradeSeal\022\034\n\024required"
-    "_owner_epoch\030\002 \001(\004\022\031\n\021required_save_seq\030"
-    "\003 \001(\004\022*\n\004auth\030\004 \001(\0132\034.common.base.Servic"
-    "eCallAuth\"X\n\031RegisterPlayerZoneRequest\022\021"
-    "\n\tplayer_id\030\001 \001(\004\022\024\n\014home_zone_id\030\002 \001(\r\022"
-    "\022\n\nstorage_id\030\003 \001(\r\"-\n\030GetPlayerHomeZone"
-    "Request\022\021\n\tplayer_id\030\001 \001(\004\"7\n\031GetPlayerH"
-    "omeZoneResponse\022\024\n\014home_zone_id\030\001 \001(\rJ\004\010"
-    "\002\020\003\"3\n\035BatchGetPlayerHomeZoneRequest\022\022\n\n"
-    "player_ids\030\001 \003(\004\"\260\001\n\036BatchGetPlayerHomeZ"
-    "oneResponse\022X\n\017player_zone_map\030\002 \003(\0132\?.d"
-    "ata_service.BatchGetPlayerHomeZoneRespon"
-    "se.PlayerZoneMapEntry\0324\n\022PlayerZoneMapEn"
-    "try\022\013\n\003key\030\001 \001(\004\022\r\n\005value\030\002 \001(\r:\0028\001\"\226\001\n\026"
-    "GetMergedZonesResponse\022I\n\013merged_into\030\001 "
-    "\003(\01324.data_service.GetMergedZonesRespons"
-    "e.MergedIntoEntry\0321\n\017MergedIntoEntry\022\013\n\003"
-    "key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\"(\n\025CountZon"
-    "eRolesRequest\022\017\n\007zone_id\030\001 \001(\r\"\'\n\026CountZ"
-    "oneRolesResponse\022\r\n\005roles\030\001 \001(\004\"V\n\025GetPl"
-    "ayerRouteRequest\022\021\n\tplayer_id\030\001 \001(\004\022*\n\004a"
-    "uth\030\002 \001(\0132\034.common.base.ServiceCallAuth\""
-    "]\n\026GetPlayerRouteResponse\022\022\n\nstorage_id\030"
-    "\001 \001(\r\022\021\n\thome_zone\030\002 \001(\r\022\r\n\005found\030\003 \001(\010\022"
-    "\r\n\005retry\030\004 \001(\010\"S\n\032ListPlayerSnapshotsReq"
-    "uest\022\021\n\tplayer_id\030\001 \001(\004\022\023\n\013before_time\030\002"
-    " \001(\004\022\r\n\005limit\030\003 \001(\r\"\320\001\n\014SnapshotInfo\022\023\n\013"
-    "snapshot_id\030\001 \001(\004\022\021\n\tplayer_id\030\002 \001(\004\022\017\n\007"
-    "zone_id\030\003 \001(\r\022(\n\004type\030\004 \001(\0162\032.data_servi"
-    "ce.SnapshotType\022\022\n\ncreated_at\030\005 \001(\004\022\016\n\006r"
-    "eason\030\006 \001(\t\022\020\n\010operator\030\007 \001(\t\022\027\n\017data_si"
-    "ze_bytes\030\010 \001(\r\022\016\n\006fields\030\t \003(\t\"`\n\033ListPl"
-    "ayerSnapshotsResponse\022\022\n\nerror_code\030\001 \001("
-    "\r\022-\n\tsnapshots\030\002 \003(\0132\032.data_service.Snap"
-    "shotInfo\"\326\002\n\027BatchRecallItemsRequest\022\022\n\n"
-    "player_ids\030\001 \003(\004\022\026\n\016item_config_id\030\002 \001(\r"
-    "\022\025\n\rcurrency_type\030\003 \001(\r\022\022\n\ntime_start\030\004 "
-    "\001(\004\022\020\n\010time_end\030\005 \001(\004\022\020\n\010tx_types\030\006 \003(\r\022"
-    "\016\n\006reason\030\007 \001(\t\022\020\n\010operator\030\010 \001(\t\022\017\n\007dry"
-    "_run\030\t \001(\010\022-\n\013recall_kind\030\n \001(\0162\030.data_s"
-    "ervice.RecallKind\022\022\n\nrequest_id\030\013 \001(\004\022\034\n"
-    "\024expected_plan_digest\030\014 \001(\t\022,\n\010approval\030"
-    "\r \001(\0132\032.common.base.AdminApproval\"\334\001\n\014Re"
-    "callResult\022\021\n\tplayer_id\030\001 \001(\004\022\026\n\016item_co"
-    "nfig_id\030\003 \001(\r\022\016\n\006amount\030\004 \001(\004\022\017\n\007success"
-    "\030\005 \001(\010\022\024\n\014error_detail\030\006 \001(\t\022\r\n\005op_id\030\007 "
-    "\001(\004\022\025\n\rcurrency_type\030\010 \001(\r\022\016\n\006status\030\t \001"
-    "(\r\022\r\n\005taken\030\n \001(\004\022\014\n\004debt\030\013 \001(\004\022\021\n\tshort"
-    "fall\030\014 \001(\004J\004\010\002\020\003\"\237\003\n\030BatchRecallItemsRes"
-    "ponse\022\022\n\nerror_code\030\001 \001(\r\022\025\n\rtotal_match"
-    "ed\030\002 \001(\r\022\026\n\016total_recalled\030\003 \001(\r\022\024\n\014tota"
-    "l_failed\030\004 \001(\r\022+\n\007results\030\005 \003(\0132\032.data_s"
-    "ervice.RecallResult\022\023\n\013plan_digest\030\006 \001(\t"
-    "\022\025\n\rtotal_pending\030\007 \001(\r\022\022\n\nrequest_id\030\010 "
-    "\001(\004\022\023\n\013batch_state\030\t \001(\r\022\030\n\020amount_reque"
-    "sted\030\n \001(\004\022\024\n\014amount_taken\030\013 \001(\004\022\023\n\013amou"
-    "nt_debt\030\014 \001(\004\022\030\n\020amount_shortfall\030\r \001(\004\022"
-    "\024\n\014cancelled_ms\030\016 \001(\004\0223\n\014needs_review\030\017 "
-    "\003(\0132\035.data_service.RecallReviewRow\"\304\001\n\017R"
-    "ecallReviewRow\022\021\n\tplayer_id\030\001 \001(\004\022\r\n\005tx_"
-    "id\030\002 \001(\004\022\026\n\016correlation_id\030\003 \001(\004\022\017\n\007tx_t"
-    "ype\030\004 \001(\r\022\016\n\006amount\030\005 \001(\004\022\021\n\titem_uuid\030\006"
-    " \001(\004\022\021\n\ttimestamp\030\007 \001(\004\0220\n\006reason\030\010 \001(\0162"
-    " .data_service.RecallReviewReason\"+\n\025Get"
-    "RecallBatchRequest\022\022\n\nrequest_id\030\001 \001(\004\"~"
-    "\n\030CancelRecallBatchRequest\022\022\n\nrequest_id"
-    "\030\001 \001(\004\022\020\n\010operator\030\002 \001(\t\022\016\n\006reason\030\003 \001(\t"
-    "\022,\n\010approval\030\004 \001(\0132\032.common.base.AdminAp"
-    "proval\"\215\001\n\026ResolveRecallOpRequest\022\r\n\005op_"
-    "id\030\001 \001(\004\022\024\n\014final_status\030\002 \001(\r\022\020\n\010operat"
-    "or\030\003 \001(\t\022\016\n\006reason\030\004 \001(\t\022,\n\010approval\030\005 \001"
-    "(\0132\032.common.base.AdminApproval\"a\n\027Resolv"
-    "eRecallOpResponse\022\022\n\nerror_code\030\001 \001(\r\022\020\n"
-    "\010resolved\030\002 \001(\010\022\016\n\006status\030\003 \001(\r\022\020\n\010evide"
-    "nce\030\004 \001(\t\"\306\002\n\"RegisterRecallReviewHandle"
-    "dRequest\022-\n\013recall_kind\030\001 \001(\0162\030.data_ser"
-    "vice.RecallKind\022\026\n\016item_config_id\030\002 \001(\r\022"
-    "\025\n\rcurrency_type\030\003 \001(\r\022\021\n\tplayer_id\030\004 \001("
-    "\004\022\026\n\016correlation_id\030\005 \001(\004\022\016\n\006tx_ids\030\006 \003("
-    "\004\0227\n\rreview_reason\030\007 \001(\0162 .data_service."
-    "RecallReviewReason\022\020\n\010operator\030\010 \001(\t\022\016\n\006"
-    "reason\030\t \001(\t\022,\n\010approval\030\n \001(\0132\032.common."
-    "base.AdminApproval\"\233\001\n#RegisterRecallRev"
-    "iewHandledResponse\022\022\n\nerror_code\030\001 \001(\r\022\022"
-    "\n\nregistered\030\002 \001(\010\022\023\n\013source_rows\030\003 \001(\r\022"
-    "7\n\rreview_reason\030\004 \001(\0162 .data_service.Re"
-    "callReviewReason\"\265\001\n\032QueryTransactionLog"
-    "Request\022\021\n\tplayer_id\030\001 \001(\004\022\022\n\ntime_start"
-    "\030\002 \001(\004\022\020\n\010time_end\030\003 \001(\004\022\020\n\010tx_types\030\004 \003"
-    "(\r\022\026\n\016item_config_id\030\005 \001(\r\022\025\n\rcurrency_t"
-    "ype\030\006 \001(\r\022\r\n\005limit\030\007 \001(\r\022\016\n\006offset\030\010 \001(\004"
-    "\"\265\002\n\021TransactionLogRow\022\r\n\005tx_id\030\001 \001(\004\022\021\n"
-    "\ttimestamp\030\002 \001(\004\022\017\n\007tx_type\030\003 \001(\r\022\023\n\013fro"
-    "m_player\030\004 \001(\004\022\021\n\tto_player\030\005 \001(\004\022\021\n\tite"
-    "m_uuid\030\006 \001(\004\022\026\n\016item_config_id\030\007 \001(\r\022\025\n\r"
-    "item_quantity\030\010 \001(\r\022\025\n\rcurrency_type\030\t \001"
-    "(\r\022\026\n\016currency_delta\030\n \001(\003\022\026\n\016balance_be"
-    "fore\030\013 \001(\004\022\025\n\rbalance_after\030\014 \001(\004\022\026\n\016cor"
-    "relation_id\030\r \001(\004\022\r\n\005extra\030\016 \001(\t\"u\n\033Quer"
-    "yTransactionLogResponse\022\022\n\nerror_code\030\001 "
-    "\001(\r\022-\n\004rows\030\002 \003(\0132\037.data_service.Transac"
-    "tionLogRow\022\023\n\013total_count\030\003 \001(\r\"9\n\030Alloc"
-    "ateIdSegmentRequest\022\017\n\007biz_tag\030\001 \001(\t\022\014\n\004"
-    "step\030\002 \001(\r\"G\n\031AllocateIdSegmentResponse\022"
-    "\022\n\nerror_code\030\001 \001(\r\022\n\n\002lo\030\002 \001(\004\022\n\n\002hi\030\003 "
-    "\001(\004\";\n\030ReservePlayerNameRequest\022\021\n\tplaye"
-    "r_id\030\001 \001(\004\022\014\n\004name\030\002 \001(\t\"D\n\031ReservePlaye"
-    "rNameResponse\022\016\n\006result\030\001 \001(\r\022\027\n\017owner_p"
-    "layer_id\030\002 \001(\004\"g\n\030ReleasePlayerNameReque"
-    "st\022\021\n\tplayer_id\030\001 \001(\004\022\014\n\004name\030\002 \001(\t\022*\n\004a"
-    "uth\030\003 \001(\0132\034.common.base.ServiceCallAuth\""
-    "\303\001\n\021RenameRoleRequest\022\021\n\tplayer_id\030\001 \001(\004"
-    "\022\013\n\003seq\030\002 \001(\004\022\014\n\004name\030\003 \001(\t\022\030\n\020cooldown_"
-    "seconds\030\004 \001(\r\022\024\n\014hold_seconds\030\005 \001(\r\022*\n\004a"
-    "uth\030\006 \001(\0132\034.common.base.ServiceCallAuth\022"
-    "\021\n\tmin_chars\030\007 \001(\r\022\021\n\tmax_chars\030\010 \001(\r\"\224\001"
-    "\n\022RenameRoleResponse\022.\n\006result\030\001 \001(\0162\036.d"
-    "ata_service.RenameRoleResult\022\023\n\013current_"
-    "seq\030\002 \001(\004\022\014\n\004name\030\003 \001(\t\022\022\n\nrenamed_ms\030\004 "
-    "\001(\004\022\027\n\017next_allowed_ms\030\005 \001(\004\"/\n\031BatchGet"
-    "PlayerNameRequest\022\022\n\nplayer_ids\030\001 \003(\004\"\216\001"
-    "\n\032BatchGetPlayerNameResponse\022B\n\005names\030\001 "
-    "\003(\01323.data_service.BatchGetPlayerNameRes"
-    "ponse.NamesEntry\032,\n\nNamesEntry\022\013\n\003key\030\001 "
-    "\001(\004\022\r\n\005value\030\002 \001(\t:\0028\001\"2\n\034BatchGetPlayer"
-    "DisplayRequest\022\022\n\nplayer_ids\030\001 \003(\004\"e\n\rPl"
-    "ayerDisplay\022\014\n\004name\030\001 \001(\t\022\r\n\005level\030\002 \001(\r"
-    "\022\020\n\010class_id\030\003 \001(\r\022\016\n\006gender\030\004 \001(\r\022\025\n\rap"
-    "pearance_id\030\005 \001(\t\"\267\001\n\035BatchGetPlayerDisp"
-    "layResponse\022I\n\007players\030\001 \003(\01328.data_serv"
-    "ice.BatchGetPlayerDisplayResponse.Player"
-    "sEntry\032K\n\014PlayersEntry\022\013\n\003key\030\001 \001(\004\022*\n\005v"
-    "alue\030\002 \001(\0132\033.data_service.PlayerDisplay:"
-    "\0028\001\"2\n\035GetPlayerAssetOpLedgerRequest\022\021\n\t"
-    "player_id\030\001 \001(\004\"r\n\036GetPlayerAssetOpLedge"
-    "rResponse\022\r\n\005found\030\001 \001(\010\022(\n\006ledger\030\002 \001(\013"
-    "2\030.PlayerAssetOpLedgerComp\022\027\n\017player_rel"
-    "eased\030\003 \001(\010\"0\n\033GetPlayerInboxLedgerReque"
-    "st\022\021\n\tplayer_id\030\001 \001(\004\"U\n\034GetPlayerInboxL"
-    "edgerResponse\022\r\n\005found\030\001 \001(\010\022&\n\006ledger\030\002"
-    " \001(\0132\026.PlayerInboxLedgerComp\"2\n\035GetPlaye"
-    "rItemGainBlockRequest\022\021\n\tplayer_id\030\001 \001(\004"
-    "\"X\n\036GetPlayerItemGainBlockResponse\022\r\n\005fo"
-    "und\030\001 \001(\010\022\'\n\005block\030\002 \001(\0132\030.PlayerItemGai"
-    "nBlockComp\"\204\001\n#UpsertAccountChannelIdent"
-    "ityRequest\022*\n\004auth\030\001 \001(\0132\034.common.base.S"
-    "erviceCallAuth\022\017\n\007account\030\002 \001(\t\022\017\n\007chann"
-    "el\030\003 \001(\t\022\017\n\007open_id\030\004 \001(\t\"q\n\037GetPlayerCh"
-    "annelIdentityRequest\022\021\n\tplayer_id\030\001 \001(\004\022"
-    "\017\n\007account\030\002 \001(\t\022*\n\004auth\030\003 \001(\0132\034.common."
-    "base.ServiceCallAuth\"\336\001\n GetPlayerChanne"
-    "lIdentityResponse\022\r\n\005found\030\001 \001(\010\022\017\n\007acco"
-    "unt\030\002 \001(\t\022\017\n\007channel\030\003 \001(\t\022\017\n\007open_id\030\004 "
-    "\001(\t\022\032\n\022account_created_ms\030\005 \001(\004\022\024\n\014playe"
-    "r_level\030\006 \001(\r\022\r\n\005retry\030\007 \001(\010\022\033\n\023chat_bub"
-    "ble_skin_id\030\010 \001(\r\022\032\n\022share_card_skin_id\030"
-    "\t \001(\r\"\311\001\n\033UpdateRoleAppearanceRequest\022\021\n"
-    "\tplayer_id\030\001 \001(\004\022\025\n\rappearance_id\030\002 \001(\t\022"
-    "*\n\004auth\030\003 \001(\0132\034.common.base.ServiceCallA"
-    "uth\022\033\n\023chat_bubble_skin_id\030\004 \001(\r\022\032\n\022shar"
-    "e_card_skin_id\030\005 \001(\r\022\033\n\023sync_showcase_sk"
-    "ins\030\006 \001(\010\"/\n\034UpdateRoleAppearanceRespons"
-    "e\022\017\n\007updated\030\001 \001(\010\"}\n SyncAccountStage1T"
-    "radableRequest\022\021\n\tplayer_id\030\001 \001(\004\022\032\n\022des"
-    "ired_char_total\030\002 \001(\r\022*\n\004auth\030\003 \001(\0132\034.co"
-    "mmon.base.ServiceCallAuth\"l\n!SyncAccount"
-    "Stage1TradableResponse\022\r\n\005found\030\001 \001(\010\022\034\n"
-    "\024confirmed_char_total\030\002 \001(\r\022\032\n\022account_u"
-    "sed_total\030\003 \001(\r*\200\001\n\024AccountDeletionState"
-    "\022\037\n\033ACCOUNT_DELETION_STATE_NONE\020\000\022\"\n\036ACC"
-    "OUNT_DELETION_STATE_PENDING\020\001\022#\n\037ACCOUNT"
-    "_DELETION_STATE_DELETING\020\002*\374\001\n\026AccountDe"
-    "letionOutcome\022(\n$ACCOUNT_DELETION_OUTCOM"
-    "E_UNSPECIFIED\020\000\022\037\n\033ACCOUNT_DELETION_OUTC"
-    "OME_OK\020\001\022&\n\"ACCOUNT_DELETION_OUTCOME_NOT"
-    "_FOUND\020\002\022$\n ACCOUNT_DELETION_OUTCOME_BLO"
-    "CKED\020\003\022\"\n\036ACCOUNT_DELETION_OUTCOME_RETRY"
-    "\020\004\022%\n!ACCOUNT_DELETION_OUTCOME_TOO_LATE\020"
-    "\005*\264\002\n\025AccountRoleTradeState\022(\n$ACCOUNT_R"
-    "OLE_TRADE_STATE_UNSPECIFIED\020\000\022%\n!ACCOUNT"
-    "_ROLE_TRADE_STATE_FREEZING\020\001\022#\n\037ACCOUNT_"
-    "ROLE_TRADE_STATE_FROZEN\020\002\022&\n\"ACCOUNT_ROL"
-    "E_TRADE_STATE_CANCELLED\020\003\022(\n$ACCOUNT_ROL"
-    "E_TRADE_STATE_TRANSFERRED\020\004\022+\n\'ACCOUNT_R"
-    "OLE_TRADE_STATE_CANCEL_PENDING\020\005\022&\n\"ACCO"
-    "UNT_ROLE_TRADE_STATE_PREPARING\020\006*\351\001\n\035Acc"
-    "ountRoleFreezeEvidenceKind\0221\n-ACCOUNT_RO"
-    "LE_FREEZE_EVIDENCE_KIND_UNSPECIFIED\020\000\0222\n"
-    ".ACCOUNT_ROLE_FREEZE_EVIDENCE_KIND_NO_AD"
-    "MISSION\020\001\022+\n\'ACCOUNT_ROLE_FREEZE_EVIDENC"
-    "E_KIND_SCENE\020\002\0224\n0ACCOUNT_ROLE_FREEZE_EV"
-    "IDENCE_KIND_INITIAL_COMMIT\020\003*\207\001\n\014Snapsho"
-    "tType\022\023\n\017SNAPSHOT_MANUAL\020\000\022\025\n\021SNAPSHOT_P"
-    "ERIODIC\020\001\022\034\n\030SNAPSHOT_PRE_MAINTENANCE\020\002\022"
-    "\031\n\025SNAPSHOT_PRE_ROLLBACK\020\003\022\022\n\016SNAPSHOT_L"
-    "OGIN\020\004*Y\n\nRecallKind\022\033\n\027RECALL_KIND_UNSP"
-    "ECIFIED\020\000\022\030\n\024RECALL_KIND_CURRENCY\020\001\022\024\n\020R"
-    "ECALL_KIND_ITEM\020\002*\320\002\n\022RecallReviewReason"
-    "\022$\n RECALL_REVIEW_REASON_UNSPECIFIED\020\000\022 "
-    "\n\034RECALL_REVIEW_NO_CORRELATION\020\001\022!\n\035RECA"
-    "LL_REVIEW_NO_PLAYER_STORE\020\002\022\037\n\033RECALL_RE"
-    "VIEW_NOT_IN_LEDGER\020\003\022\"\n\036RECALL_REVIEW_LE"
-    "DGER_AMBIGUOUS\020\004\022!\n\035RECALL_REVIEW_LEDGER"
-    "_REJECTED\020\005\022 \n\034RECALL_REVIEW_LEDGER_PART"
-    "IAL\020\006\022$\n RECALL_REVIEW_LEDGER_NOT_APPLIE"
-    "D\020\007\022\037\n\033RECALL_REVIEW_ROWS_DISAGREE\020\010*\254\002\n"
-    "\020RenameRoleResult\022\"\n\036RENAME_ROLE_RESULT_"
-    "UNSPECIFIED\020\000\022\022\n\016RENAME_ROLE_OK\020\001\022\025\n\021REN"
-    "AME_ROLE_TAKEN\020\002\022\027\n\023RENAME_ROLE_INVALID\020"
-    "\003\022\030\n\024RENAME_ROLE_COOLDOWN\020\004\022\026\n\022RENAME_RO"
-    "LE_FROZEN\020\005\022\031\n\025RENAME_ROLE_STALE_SEQ\020\006\022\031"
-    "\n\025RENAME_ROLE_SAME_NAME\020\007\022\031\n\025RENAME_ROLE"
-    "_NOT_FOUND\020\010\022\027\n\023RENAME_ROLE_EXPIRED\020\t\022\024\n"
-    "\020RENAME_ROLE_BUSY\020\n2\210*\n\013DataService\022k\n\024R"
-    "eadAccountDirectory\022).data_service.ReadA"
-    "ccountDirectoryRequest\032&.data_service.Ac"
-    "countDirectoryResponse\"\000\022e\n\021CreateAccoun"
-    "tRole\022&.data_service.CreateAccountRoleRe"
-    "quest\032&.data_service.AccountDirectoryRes"
-    "ponse\"\000\022a\n\021LookupAccountRole\022&.data_serv"
-    "ice.LookupAccountRoleRequest\032\".data_serv"
-    "ice.AccountRoleOwnership\"\000\022e\n\021RepairAcco"
-    "untRole\022&.data_service.RepairAccountRole"
-    "Request\032&.data_service.AccountDirectoryR"
-    "esponse\"\000\022W\n\022RemoveAccountRoles\022\'.data_s"
-    "ervice.RemoveAccountRolesRequest\032\026.googl"
-    "e.protobuf.Empty\"\000\022i\n\022SetAccountRealName"
-    "\022\'.data_service.SetAccountRealNameReques"
-    "t\032(.data_service.SetAccountRealNameRespo"
-    "nse\"\000\022i\n\022GetAccountRealName\022\'.data_servi"
-    "ce.GetAccountRealNameRequest\032(.data_serv"
-    "ice.GetAccountRealNameResponse\"\000\022o\n\024Rese"
-    "tAccountRealName\022).data_service.ResetAcc"
-    "ountRealNameRequest\032*.data_service.Reset"
-    "AccountRealNameResponse\"\000\022k\n\034UpsertAccou"
-    "ntChannelIdentity\0221.data_service.UpsertA"
-    "ccountChannelIdentityRequest\032\026.google.pr"
-    "otobuf.Empty\"\000\022{\n\030GetPlayerChannelIdenti"
-    "ty\022-.data_service.GetPlayerChannelIdenti"
-    "tyRequest\032..data_service.GetPlayerChanne"
-    "lIdentityResponse\"\000\022l\n\025BeginAccountRoleT"
-    "rade\022*.data_service.BeginAccountRoleTrad"
-    "eRequest\032%.data_service.AccountRoleTrade"
-    "Receipt\"\000\022|\n\035ConfirmAccountRoleTradeFree"
-    "ze\0222.data_service.ConfirmAccountRoleTrad"
-    "eFreezeRequest\032%.data_service.AccountRol"
-    "eTradeReceipt\"\000\022n\n\026CancelAccountRoleTrad"
-    "e\022+.data_service.CancelAccountRoleTradeR"
-    "equest\032%.data_service.AccountRoleTradeRe"
-    "ceipt\"\000\022k\n\023TransferAccountRole\022(.data_se"
-    "rvice.TransferAccountRoleRequest\032(.data_"
-    "service.AccountRoleTransferReceipt\"\000\022o\n\024"
-    "CheckAccountRoleSlot\022).data_service.Chec"
-    "kAccountRoleSlotRequest\032*.data_service.C"
-    "heckAccountRoleSlotResponse\"\000\022f\n\021GetRole"
-    "FenceState\022&.data_service.GetRoleFenceSt"
-    "ateRequest\032\'.data_service.GetRoleFenceSt"
-    "ateResponse\"\000\022l\n\023VerifyRoleAdmission\022(.d"
-    "ata_service.VerifyRoleAdmissionRequest\032)"
-    ".data_service.VerifyRoleAdmissionRespons"
-    "e\"\000\022r\n\025RegisterRoleAdmission\022*.data_serv"
-    "ice.RegisterRoleAdmissionRequest\032+.data_"
-    "service.RegisterRoleAdmissionResponse\"\000\022"
-    "l\n\023CloseRoleAdmissions\022(.data_service.Cl"
-    "oseRoleAdmissionsRequest\032).data_service."
-    "CloseRoleAdmissionsResponse\"\000\022U\n\021AckRole"
-    "TradeDrain\022&.data_service.AckRoleTradeDr"
-    "ainRequest\032\026.google.protobuf.Empty\"\000\022n\n\026"
-    "RequestAccountDeletion\022+.data_service.Re"
-    "questAccountDeletionRequest\032%.data_servi"
-    "ce.AccountDeletionResponse\"\000\022l\n\025CancelAc"
-    "countDeletion\022*.data_service.CancelAccou"
-    "ntDeletionRequest\032%.data_service.Account"
-    "DeletionResponse\"\000\022r\n\025ClaimAccountDeleti"
-    "ons\022*.data_service.ClaimAccountDeletions"
-    "Request\032+.data_service.ClaimAccountDelet"
-    "ionsResponse\"\000\022r\n\025FinishAccountDeletion\022"
-    "*.data_service.FinishAccountDeletionRequ"
-    "est\032+.data_service.FinishAccountDeletion"
-    "Response\"\000\022k\n\034ReleaseDeadPlayerStoreHold"
-    "er\0221.data_service.ReleaseDeadPlayerStore"
-    "HolderRequest\032\026.google.protobuf.Empty\"\000\022"
-    "r\n\025ReadPlayerStoreHolder\022*.data_service."
-    "ReadPlayerStoreHolderRequest\032+.data_serv"
-    "ice.ReadPlayerStoreHolderResponse\"\000\022W\n\022R"
-    "egisterPlayerZone\022\'.data_service.Registe"
-    "rPlayerZoneRequest\032\026.google.protobuf.Emp"
-    "ty\"\000\022f\n\021GetPlayerHomeZone\022&.data_service"
-    ".GetPlayerHomeZoneRequest\032\'.data_service"
-    ".GetPlayerHomeZoneResponse\"\000\022u\n\026BatchGet"
-    "PlayerHomeZone\022+.data_service.BatchGetPl"
-    "ayerHomeZoneRequest\032,.data_service.Batch"
-    "GetPlayerHomeZoneResponse\"\000\022P\n\016GetMerged"
-    "Zones\022\026.google.protobuf.Empty\032$.data_ser"
-    "vice.GetMergedZonesResponse\"\000\022]\n\016CountZo"
-    "neRoles\022#.data_service.CountZoneRolesReq"
-    "uest\032$.data_service.CountZoneRolesRespon"
-    "se\"\000\022]\n\016GetPlayerRoute\022#.data_service.Ge"
-    "tPlayerRouteRequest\032$.data_service.GetPl"
-    "ayerRouteResponse\"\000\022l\n\023ListPlayerSnapsho"
-    "ts\022(.data_service.ListPlayerSnapshotsReq"
-    "uest\032).data_service.ListPlayerSnapshotsR"
-    "esponse\"\000\022c\n\020BatchRecallItems\022%.data_ser"
-    "vice.BatchRecallItemsRequest\032&.data_serv"
-    "ice.BatchRecallItemsResponse\"\000\022_\n\016GetRec"
-    "allBatch\022#.data_service.GetRecallBatchRe"
-    "quest\032&.data_service.BatchRecallItemsRes"
-    "ponse\"\000\022e\n\021CancelRecallBatch\022&.data_serv"
-    "ice.CancelRecallBatchRequest\032&.data_serv"
-    "ice.BatchRecallItemsResponse\"\000\022`\n\017Resolv"
-    "eRecallOp\022$.data_service.ResolveRecallOp"
-    "Request\032%.data_service.ResolveRecallOpRe"
-    "sponse\"\000\022\204\001\n\033RegisterRecallReviewHandled"
-    "\0220.data_service.RegisterRecallReviewHand"
-    "ledRequest\0321.data_service.RegisterRecall"
-    "ReviewHandledResponse\"\000\022l\n\023QueryTransact"
-    "ionLog\022(.data_service.QueryTransactionLo"
-    "gRequest\032).data_service.QueryTransaction"
-    "LogResponse\"\000\022f\n\021AllocateIdSegment\022&.dat"
-    "a_service.AllocateIdSegmentRequest\032\'.dat"
-    "a_service.AllocateIdSegmentResponse\"\000\022f\n"
-    "\021ReservePlayerName\022&.data_service.Reserv"
-    "ePlayerNameRequest\032\'.data_service.Reserv"
-    "ePlayerNameResponse\"\000\022U\n\021ReleasePlayerNa"
-    "me\022&.data_service.ReleasePlayerNameReque"
-    "st\032\026.google.protobuf.Empty\"\000\022i\n\022BatchGet"
-    "PlayerName\022\'.data_service.BatchGetPlayer"
-    "NameRequest\032(.data_service.BatchGetPlaye"
-    "rNameResponse\"\000\022Q\n\nRenameRole\022\037.data_ser"
-    "vice.RenameRoleRequest\032 .data_service.Re"
-    "nameRoleResponse\"\000\022r\n\025BatchGetPlayerDisp"
-    "lay\022*.data_service.BatchGetPlayerDisplay"
-    "Request\032+.data_service.BatchGetPlayerDis"
-    "playResponse\"\000\022u\n\026GetPlayerAssetOpLedger"
-    "\022+.data_service.GetPlayerAssetOpLedgerRe"
-    "quest\032,.data_service.GetPlayerAssetOpLed"
-    "gerResponse\"\000\022o\n\024GetPlayerInboxLedger\022)."
-    "data_service.GetPlayerInboxLedgerRequest"
-    "\032*.data_service.GetPlayerInboxLedgerResp"
-    "onse\"\000\022u\n\026GetPlayerItemGainBlock\022+.data_"
-    "service.GetPlayerItemGainBlockRequest\032,."
-    "data_service.GetPlayerItemGainBlockRespo"
-    "nse\"\000\022o\n\024UpdateRoleAppearance\022).data_ser"
-    "vice.UpdateRoleAppearanceRequest\032*.data_"
-    "service.UpdateRoleAppearanceResponse\"\000\022~"
-    "\n\031SyncAccountStage1Tradable\022..data_servi"
-    "ce.SyncAccountStage1TradableRequest\032/.da"
-    "ta_service.SyncAccountStage1TradableResp"
-    "onse\"\000B\033Z\031data_service/data_serviceb\006pro"
-    "to3"
+    "n.base.ServiceCallAuth\0224\n\010identity\030\010 \001(\013"
+    "2\".common.base.RoleAdmissionIdentity\"5\n\033"
+    "CloseRoleAdmissionsResponse\022\026\n\016closed_th"
+    "rough\030\001 \001(\004\"\251\001\n\030AckRoleTradeDrainRequest"
+    "\022(\n\004seal\030\001 \001(\0132\032.common.base.RoleTradeSe"
+    "al\022\034\n\024required_owner_epoch\030\002 \001(\004\022\031\n\021requ"
+    "ired_save_seq\030\003 \001(\004\022*\n\004auth\030\004 \001(\0132\034.comm"
+    "on.base.ServiceCallAuth\"X\n\031RegisterPlaye"
+    "rZoneRequest\022\021\n\tplayer_id\030\001 \001(\004\022\024\n\014home_"
+    "zone_id\030\002 \001(\r\022\022\n\nstorage_id\030\003 \001(\r\"-\n\030Get"
+    "PlayerHomeZoneRequest\022\021\n\tplayer_id\030\001 \001(\004"
+    "\"7\n\031GetPlayerHomeZoneResponse\022\024\n\014home_zo"
+    "ne_id\030\001 \001(\rJ\004\010\002\020\003\"3\n\035BatchGetPlayerHomeZ"
+    "oneRequest\022\022\n\nplayer_ids\030\001 \003(\004\"\260\001\n\036Batch"
+    "GetPlayerHomeZoneResponse\022X\n\017player_zone"
+    "_map\030\002 \003(\0132\?.data_service.BatchGetPlayer"
+    "HomeZoneResponse.PlayerZoneMapEntry\0324\n\022P"
+    "layerZoneMapEntry\022\013\n\003key\030\001 \001(\004\022\r\n\005value\030"
+    "\002 \001(\r:\0028\001\"\226\001\n\026GetMergedZonesResponse\022I\n\013"
+    "merged_into\030\001 \003(\01324.data_service.GetMerg"
+    "edZonesResponse.MergedIntoEntry\0321\n\017Merge"
+    "dIntoEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\002"
+    "8\001\"(\n\025CountZoneRolesRequest\022\017\n\007zone_id\030\001"
+    " \001(\r\"\'\n\026CountZoneRolesResponse\022\r\n\005roles\030"
+    "\001 \001(\004\"V\n\025GetPlayerRouteRequest\022\021\n\tplayer"
+    "_id\030\001 \001(\004\022*\n\004auth\030\002 \001(\0132\034.common.base.Se"
+    "rviceCallAuth\"]\n\026GetPlayerRouteResponse\022"
+    "\022\n\nstorage_id\030\001 \001(\r\022\021\n\thome_zone\030\002 \001(\r\022\r"
+    "\n\005found\030\003 \001(\010\022\r\n\005retry\030\004 \001(\010\"S\n\032ListPlay"
+    "erSnapshotsRequest\022\021\n\tplayer_id\030\001 \001(\004\022\023\n"
+    "\013before_time\030\002 \001(\004\022\r\n\005limit\030\003 \001(\r\"\320\001\n\014Sn"
+    "apshotInfo\022\023\n\013snapshot_id\030\001 \001(\004\022\021\n\tplaye"
+    "r_id\030\002 \001(\004\022\017\n\007zone_id\030\003 \001(\r\022(\n\004type\030\004 \001("
+    "\0162\032.data_service.SnapshotType\022\022\n\ncreated"
+    "_at\030\005 \001(\004\022\016\n\006reason\030\006 \001(\t\022\020\n\010operator\030\007 "
+    "\001(\t\022\027\n\017data_size_bytes\030\010 \001(\r\022\016\n\006fields\030\t"
+    " \003(\t\"`\n\033ListPlayerSnapshotsResponse\022\022\n\ne"
+    "rror_code\030\001 \001(\r\022-\n\tsnapshots\030\002 \003(\0132\032.dat"
+    "a_service.SnapshotInfo\"\326\002\n\027BatchRecallIt"
+    "emsRequest\022\022\n\nplayer_ids\030\001 \003(\004\022\026\n\016item_c"
+    "onfig_id\030\002 \001(\r\022\025\n\rcurrency_type\030\003 \001(\r\022\022\n"
+    "\ntime_start\030\004 \001(\004\022\020\n\010time_end\030\005 \001(\004\022\020\n\010t"
+    "x_types\030\006 \003(\r\022\016\n\006reason\030\007 \001(\t\022\020\n\010operato"
+    "r\030\010 \001(\t\022\017\n\007dry_run\030\t \001(\010\022-\n\013recall_kind\030"
+    "\n \001(\0162\030.data_service.RecallKind\022\022\n\nreque"
+    "st_id\030\013 \001(\004\022\034\n\024expected_plan_digest\030\014 \001("
+    "\t\022,\n\010approval\030\r \001(\0132\032.common.base.AdminA"
+    "pproval\"\334\001\n\014RecallResult\022\021\n\tplayer_id\030\001 "
+    "\001(\004\022\026\n\016item_config_id\030\003 \001(\r\022\016\n\006amount\030\004 "
+    "\001(\004\022\017\n\007success\030\005 \001(\010\022\024\n\014error_detail\030\006 \001"
+    "(\t\022\r\n\005op_id\030\007 \001(\004\022\025\n\rcurrency_type\030\010 \001(\r"
+    "\022\016\n\006status\030\t \001(\r\022\r\n\005taken\030\n \001(\004\022\014\n\004debt\030"
+    "\013 \001(\004\022\021\n\tshortfall\030\014 \001(\004J\004\010\002\020\003\"\237\003\n\030Batch"
+    "RecallItemsResponse\022\022\n\nerror_code\030\001 \001(\r\022"
+    "\025\n\rtotal_matched\030\002 \001(\r\022\026\n\016total_recalled"
+    "\030\003 \001(\r\022\024\n\014total_failed\030\004 \001(\r\022+\n\007results\030"
+    "\005 \003(\0132\032.data_service.RecallResult\022\023\n\013pla"
+    "n_digest\030\006 \001(\t\022\025\n\rtotal_pending\030\007 \001(\r\022\022\n"
+    "\nrequest_id\030\010 \001(\004\022\023\n\013batch_state\030\t \001(\r\022\030"
+    "\n\020amount_requested\030\n \001(\004\022\024\n\014amount_taken"
+    "\030\013 \001(\004\022\023\n\013amount_debt\030\014 \001(\004\022\030\n\020amount_sh"
+    "ortfall\030\r \001(\004\022\024\n\014cancelled_ms\030\016 \001(\004\0223\n\014n"
+    "eeds_review\030\017 \003(\0132\035.data_service.RecallR"
+    "eviewRow\"\304\001\n\017RecallReviewRow\022\021\n\tplayer_i"
+    "d\030\001 \001(\004\022\r\n\005tx_id\030\002 \001(\004\022\026\n\016correlation_id"
+    "\030\003 \001(\004\022\017\n\007tx_type\030\004 \001(\r\022\016\n\006amount\030\005 \001(\004\022"
+    "\021\n\titem_uuid\030\006 \001(\004\022\021\n\ttimestamp\030\007 \001(\004\0220\n"
+    "\006reason\030\010 \001(\0162 .data_service.RecallRevie"
+    "wReason\"+\n\025GetRecallBatchRequest\022\022\n\nrequ"
+    "est_id\030\001 \001(\004\"~\n\030CancelRecallBatchRequest"
+    "\022\022\n\nrequest_id\030\001 \001(\004\022\020\n\010operator\030\002 \001(\t\022\016"
+    "\n\006reason\030\003 \001(\t\022,\n\010approval\030\004 \001(\0132\032.commo"
+    "n.base.AdminApproval\"\215\001\n\026ResolveRecallOp"
+    "Request\022\r\n\005op_id\030\001 \001(\004\022\024\n\014final_status\030\002"
+    " \001(\r\022\020\n\010operator\030\003 \001(\t\022\016\n\006reason\030\004 \001(\t\022,"
+    "\n\010approval\030\005 \001(\0132\032.common.base.AdminAppr"
+    "oval\"a\n\027ResolveRecallOpResponse\022\022\n\nerror"
+    "_code\030\001 \001(\r\022\020\n\010resolved\030\002 \001(\010\022\016\n\006status\030"
+    "\003 \001(\r\022\020\n\010evidence\030\004 \001(\t\"\306\002\n\"RegisterReca"
+    "llReviewHandledRequest\022-\n\013recall_kind\030\001 "
+    "\001(\0162\030.data_service.RecallKind\022\026\n\016item_co"
+    "nfig_id\030\002 \001(\r\022\025\n\rcurrency_type\030\003 \001(\r\022\021\n\t"
+    "player_id\030\004 \001(\004\022\026\n\016correlation_id\030\005 \001(\004\022"
+    "\016\n\006tx_ids\030\006 \003(\004\0227\n\rreview_reason\030\007 \001(\0162 "
+    ".data_service.RecallReviewReason\022\020\n\010oper"
+    "ator\030\010 \001(\t\022\016\n\006reason\030\t \001(\t\022,\n\010approval\030\n"
+    " \001(\0132\032.common.base.AdminApproval\"\233\001\n#Reg"
+    "isterRecallReviewHandledResponse\022\022\n\nerro"
+    "r_code\030\001 \001(\r\022\022\n\nregistered\030\002 \001(\010\022\023\n\013sour"
+    "ce_rows\030\003 \001(\r\0227\n\rreview_reason\030\004 \001(\0162 .d"
+    "ata_service.RecallReviewReason\"\265\001\n\032Query"
+    "TransactionLogRequest\022\021\n\tplayer_id\030\001 \001(\004"
+    "\022\022\n\ntime_start\030\002 \001(\004\022\020\n\010time_end\030\003 \001(\004\022\020"
+    "\n\010tx_types\030\004 \003(\r\022\026\n\016item_config_id\030\005 \001(\r"
+    "\022\025\n\rcurrency_type\030\006 \001(\r\022\r\n\005limit\030\007 \001(\r\022\016"
+    "\n\006offset\030\010 \001(\004\"\265\002\n\021TransactionLogRow\022\r\n\005"
+    "tx_id\030\001 \001(\004\022\021\n\ttimestamp\030\002 \001(\004\022\017\n\007tx_typ"
+    "e\030\003 \001(\r\022\023\n\013from_player\030\004 \001(\004\022\021\n\tto_playe"
+    "r\030\005 \001(\004\022\021\n\titem_uuid\030\006 \001(\004\022\026\n\016item_confi"
+    "g_id\030\007 \001(\r\022\025\n\ritem_quantity\030\010 \001(\r\022\025\n\rcur"
+    "rency_type\030\t \001(\r\022\026\n\016currency_delta\030\n \001(\003"
+    "\022\026\n\016balance_before\030\013 \001(\004\022\025\n\rbalance_afte"
+    "r\030\014 \001(\004\022\026\n\016correlation_id\030\r \001(\004\022\r\n\005extra"
+    "\030\016 \001(\t\"u\n\033QueryTransactionLogResponse\022\022\n"
+    "\nerror_code\030\001 \001(\r\022-\n\004rows\030\002 \003(\0132\037.data_s"
+    "ervice.TransactionLogRow\022\023\n\013total_count\030"
+    "\003 \001(\r\"9\n\030AllocateIdSegmentRequest\022\017\n\007biz"
+    "_tag\030\001 \001(\t\022\014\n\004step\030\002 \001(\r\"G\n\031AllocateIdSe"
+    "gmentResponse\022\022\n\nerror_code\030\001 \001(\r\022\n\n\002lo\030"
+    "\002 \001(\004\022\n\n\002hi\030\003 \001(\004\";\n\030ReservePlayerNameRe"
+    "quest\022\021\n\tplayer_id\030\001 \001(\004\022\014\n\004name\030\002 \001(\t\"D"
+    "\n\031ReservePlayerNameResponse\022\016\n\006result\030\001 "
+    "\001(\r\022\027\n\017owner_player_id\030\002 \001(\004\"g\n\030ReleaseP"
+    "layerNameRequest\022\021\n\tplayer_id\030\001 \001(\004\022\014\n\004n"
+    "ame\030\002 \001(\t\022*\n\004auth\030\003 \001(\0132\034.common.base.Se"
+    "rviceCallAuth\"\303\001\n\021RenameRoleRequest\022\021\n\tp"
+    "layer_id\030\001 \001(\004\022\013\n\003seq\030\002 \001(\004\022\014\n\004name\030\003 \001("
+    "\t\022\030\n\020cooldown_seconds\030\004 \001(\r\022\024\n\014hold_seco"
+    "nds\030\005 \001(\r\022*\n\004auth\030\006 \001(\0132\034.common.base.Se"
+    "rviceCallAuth\022\021\n\tmin_chars\030\007 \001(\r\022\021\n\tmax_"
+    "chars\030\010 \001(\r\"\224\001\n\022RenameRoleResponse\022.\n\006re"
+    "sult\030\001 \001(\0162\036.data_service.RenameRoleResu"
+    "lt\022\023\n\013current_seq\030\002 \001(\004\022\014\n\004name\030\003 \001(\t\022\022\n"
+    "\nrenamed_ms\030\004 \001(\004\022\027\n\017next_allowed_ms\030\005 \001"
+    "(\004\"/\n\031BatchGetPlayerNameRequest\022\022\n\nplaye"
+    "r_ids\030\001 \003(\004\"\216\001\n\032BatchGetPlayerNameRespon"
+    "se\022B\n\005names\030\001 \003(\01323.data_service.BatchGe"
+    "tPlayerNameResponse.NamesEntry\032,\n\nNamesE"
+    "ntry\022\013\n\003key\030\001 \001(\004\022\r\n\005value\030\002 \001(\t:\0028\001\"2\n\034"
+    "BatchGetPlayerDisplayRequest\022\022\n\nplayer_i"
+    "ds\030\001 \003(\004\"e\n\rPlayerDisplay\022\014\n\004name\030\001 \001(\t\022"
+    "\r\n\005level\030\002 \001(\r\022\020\n\010class_id\030\003 \001(\r\022\016\n\006gend"
+    "er\030\004 \001(\r\022\025\n\rappearance_id\030\005 \001(\t\"\267\001\n\035Batc"
+    "hGetPlayerDisplayResponse\022I\n\007players\030\001 \003"
+    "(\01328.data_service.BatchGetPlayerDisplayR"
+    "esponse.PlayersEntry\032K\n\014PlayersEntry\022\013\n\003"
+    "key\030\001 \001(\004\022*\n\005value\030\002 \001(\0132\033.data_service."
+    "PlayerDisplay:\0028\001\"2\n\035GetPlayerAssetOpLed"
+    "gerRequest\022\021\n\tplayer_id\030\001 \001(\004\"r\n\036GetPlay"
+    "erAssetOpLedgerResponse\022\r\n\005found\030\001 \001(\010\022("
+    "\n\006ledger\030\002 \001(\0132\030.PlayerAssetOpLedgerComp"
+    "\022\027\n\017player_released\030\003 \001(\010\"0\n\033GetPlayerIn"
+    "boxLedgerRequest\022\021\n\tplayer_id\030\001 \001(\004\"U\n\034G"
+    "etPlayerInboxLedgerResponse\022\r\n\005found\030\001 \001"
+    "(\010\022&\n\006ledger\030\002 \001(\0132\026.PlayerInboxLedgerCo"
+    "mp\"2\n\035GetPlayerItemGainBlockRequest\022\021\n\tp"
+    "layer_id\030\001 \001(\004\"X\n\036GetPlayerItemGainBlock"
+    "Response\022\r\n\005found\030\001 \001(\010\022\'\n\005block\030\002 \001(\0132\030"
+    ".PlayerItemGainBlockComp\"\204\001\n#UpsertAccou"
+    "ntChannelIdentityRequest\022*\n\004auth\030\001 \001(\0132\034"
+    ".common.base.ServiceCallAuth\022\017\n\007account\030"
+    "\002 \001(\t\022\017\n\007channel\030\003 \001(\t\022\017\n\007open_id\030\004 \001(\t\""
+    "q\n\037GetPlayerChannelIdentityRequest\022\021\n\tpl"
+    "ayer_id\030\001 \001(\004\022\017\n\007account\030\002 \001(\t\022*\n\004auth\030\003"
+    " \001(\0132\034.common.base.ServiceCallAuth\"\336\001\n G"
+    "etPlayerChannelIdentityResponse\022\r\n\005found"
+    "\030\001 \001(\010\022\017\n\007account\030\002 \001(\t\022\017\n\007channel\030\003 \001(\t"
+    "\022\017\n\007open_id\030\004 \001(\t\022\032\n\022account_created_ms\030"
+    "\005 \001(\004\022\024\n\014player_level\030\006 \001(\r\022\r\n\005retry\030\007 \001"
+    "(\010\022\033\n\023chat_bubble_skin_id\030\010 \001(\r\022\032\n\022share"
+    "_card_skin_id\030\t \001(\r\"\303\001\n\033UpdateRoleAppear"
+    "anceRequest\022\021\n\tplayer_id\030\001 \001(\004\022\025\n\rappear"
+    "ance_id\030\002 \001(\t\022*\n\004auth\030\003 \001(\0132\034.common.bas"
+    "e.ServiceCallAuthJ\004\010\004\020\005J\004\010\005\020\006J\004\010\006\020\007R\023cha"
+    "t_bubble_skin_idR\022share_card_skin_idR\023sy"
+    "nc_showcase_skins\"/\n\034UpdateRoleAppearanc"
+    "eResponse\022\017\n\007updated\030\001 \001(\010\"}\n SyncAccoun"
+    "tStage1TradableRequest\022\021\n\tplayer_id\030\001 \001("
+    "\004\022\032\n\022desired_char_total\030\002 \001(\r\022*\n\004auth\030\003 "
+    "\001(\0132\034.common.base.ServiceCallAuth\"l\n!Syn"
+    "cAccountStage1TradableResponse\022\r\n\005found\030"
+    "\001 \001(\010\022\034\n\024confirmed_char_total\030\002 \001(\r\022\032\n\022a"
+    "ccount_used_total\030\003 \001(\r*\200\001\n\024AccountDelet"
+    "ionState\022\037\n\033ACCOUNT_DELETION_STATE_NONE\020"
+    "\000\022\"\n\036ACCOUNT_DELETION_STATE_PENDING\020\001\022#\n"
+    "\037ACCOUNT_DELETION_STATE_DELETING\020\002*\374\001\n\026A"
+    "ccountDeletionOutcome\022(\n$ACCOUNT_DELETIO"
+    "N_OUTCOME_UNSPECIFIED\020\000\022\037\n\033ACCOUNT_DELET"
+    "ION_OUTCOME_OK\020\001\022&\n\"ACCOUNT_DELETION_OUT"
+    "COME_NOT_FOUND\020\002\022$\n ACCOUNT_DELETION_OUT"
+    "COME_BLOCKED\020\003\022\"\n\036ACCOUNT_DELETION_OUTCO"
+    "ME_RETRY\020\004\022%\n!ACCOUNT_DELETION_OUTCOME_T"
+    "OO_LATE\020\005*\264\002\n\025AccountRoleTradeState\022(\n$A"
+    "CCOUNT_ROLE_TRADE_STATE_UNSPECIFIED\020\000\022%\n"
+    "!ACCOUNT_ROLE_TRADE_STATE_FREEZING\020\001\022#\n\037"
+    "ACCOUNT_ROLE_TRADE_STATE_FROZEN\020\002\022&\n\"ACC"
+    "OUNT_ROLE_TRADE_STATE_CANCELLED\020\003\022(\n$ACC"
+    "OUNT_ROLE_TRADE_STATE_TRANSFERRED\020\004\022+\n\'A"
+    "CCOUNT_ROLE_TRADE_STATE_CANCEL_PENDING\020\005"
+    "\022&\n\"ACCOUNT_ROLE_TRADE_STATE_PREPARING\020\006"
+    "*\351\001\n\035AccountRoleFreezeEvidenceKind\0221\n-AC"
+    "COUNT_ROLE_FREEZE_EVIDENCE_KIND_UNSPECIF"
+    "IED\020\000\0222\n.ACCOUNT_ROLE_FREEZE_EVIDENCE_KI"
+    "ND_NO_ADMISSION\020\001\022+\n\'ACCOUNT_ROLE_FREEZE"
+    "_EVIDENCE_KIND_SCENE\020\002\0224\n0ACCOUNT_ROLE_F"
+    "REEZE_EVIDENCE_KIND_INITIAL_COMMIT\020\003*\207\001\n"
+    "\014SnapshotType\022\023\n\017SNAPSHOT_MANUAL\020\000\022\025\n\021SN"
+    "APSHOT_PERIODIC\020\001\022\034\n\030SNAPSHOT_PRE_MAINTE"
+    "NANCE\020\002\022\031\n\025SNAPSHOT_PRE_ROLLBACK\020\003\022\022\n\016SN"
+    "APSHOT_LOGIN\020\004*Y\n\nRecallKind\022\033\n\027RECALL_K"
+    "IND_UNSPECIFIED\020\000\022\030\n\024RECALL_KIND_CURRENC"
+    "Y\020\001\022\024\n\020RECALL_KIND_ITEM\020\002*\320\002\n\022RecallRevi"
+    "ewReason\022$\n RECALL_REVIEW_REASON_UNSPECI"
+    "FIED\020\000\022 \n\034RECALL_REVIEW_NO_CORRELATION\020\001"
+    "\022!\n\035RECALL_REVIEW_NO_PLAYER_STORE\020\002\022\037\n\033R"
+    "ECALL_REVIEW_NOT_IN_LEDGER\020\003\022\"\n\036RECALL_R"
+    "EVIEW_LEDGER_AMBIGUOUS\020\004\022!\n\035RECALL_REVIE"
+    "W_LEDGER_REJECTED\020\005\022 \n\034RECALL_REVIEW_LED"
+    "GER_PARTIAL\020\006\022$\n RECALL_REVIEW_LEDGER_NO"
+    "T_APPLIED\020\007\022\037\n\033RECALL_REVIEW_ROWS_DISAGR"
+    "EE\020\010*\254\002\n\020RenameRoleResult\022\"\n\036RENAME_ROLE"
+    "_RESULT_UNSPECIFIED\020\000\022\022\n\016RENAME_ROLE_OK\020"
+    "\001\022\025\n\021RENAME_ROLE_TAKEN\020\002\022\027\n\023RENAME_ROLE_"
+    "INVALID\020\003\022\030\n\024RENAME_ROLE_COOLDOWN\020\004\022\026\n\022R"
+    "ENAME_ROLE_FROZEN\020\005\022\031\n\025RENAME_ROLE_STALE"
+    "_SEQ\020\006\022\031\n\025RENAME_ROLE_SAME_NAME\020\007\022\031\n\025REN"
+    "AME_ROLE_NOT_FOUND\020\010\022\027\n\023RENAME_ROLE_EXPI"
+    "RED\020\t\022\024\n\020RENAME_ROLE_BUSY\020\n2\210*\n\013DataServ"
+    "ice\022k\n\024ReadAccountDirectory\022).data_servi"
+    "ce.ReadAccountDirectoryRequest\032&.data_se"
+    "rvice.AccountDirectoryResponse\"\000\022e\n\021Crea"
+    "teAccountRole\022&.data_service.CreateAccou"
+    "ntRoleRequest\032&.data_service.AccountDire"
+    "ctoryResponse\"\000\022a\n\021LookupAccountRole\022&.d"
+    "ata_service.LookupAccountRoleRequest\032\".d"
+    "ata_service.AccountRoleOwnership\"\000\022e\n\021Re"
+    "pairAccountRole\022&.data_service.RepairAcc"
+    "ountRoleRequest\032&.data_service.AccountDi"
+    "rectoryResponse\"\000\022W\n\022RemoveAccountRoles\022"
+    "\'.data_service.RemoveAccountRolesRequest"
+    "\032\026.google.protobuf.Empty\"\000\022i\n\022SetAccount"
+    "RealName\022\'.data_service.SetAccountRealNa"
+    "meRequest\032(.data_service.SetAccountRealN"
+    "ameResponse\"\000\022i\n\022GetAccountRealName\022\'.da"
+    "ta_service.GetAccountRealNameRequest\032(.d"
+    "ata_service.GetAccountRealNameResponse\"\000"
+    "\022o\n\024ResetAccountRealName\022).data_service."
+    "ResetAccountRealNameRequest\032*.data_servi"
+    "ce.ResetAccountRealNameResponse\"\000\022k\n\034Ups"
+    "ertAccountChannelIdentity\0221.data_service"
+    ".UpsertAccountChannelIdentityRequest\032\026.g"
+    "oogle.protobuf.Empty\"\000\022{\n\030GetPlayerChann"
+    "elIdentity\022-.data_service.GetPlayerChann"
+    "elIdentityRequest\032..data_service.GetPlay"
+    "erChannelIdentityResponse\"\000\022l\n\025BeginAcco"
+    "untRoleTrade\022*.data_service.BeginAccount"
+    "RoleTradeRequest\032%.data_service.AccountR"
+    "oleTradeReceipt\"\000\022|\n\035ConfirmAccountRoleT"
+    "radeFreeze\0222.data_service.ConfirmAccount"
+    "RoleTradeFreezeRequest\032%.data_service.Ac"
+    "countRoleTradeReceipt\"\000\022n\n\026CancelAccount"
+    "RoleTrade\022+.data_service.CancelAccountRo"
+    "leTradeRequest\032%.data_service.AccountRol"
+    "eTradeReceipt\"\000\022k\n\023TransferAccountRole\022("
+    ".data_service.TransferAccountRoleRequest"
+    "\032(.data_service.AccountRoleTransferRecei"
+    "pt\"\000\022o\n\024CheckAccountRoleSlot\022).data_serv"
+    "ice.CheckAccountRoleSlotRequest\032*.data_s"
+    "ervice.CheckAccountRoleSlotResponse\"\000\022f\n"
+    "\021GetRoleFenceState\022&.data_service.GetRol"
+    "eFenceStateRequest\032\'.data_service.GetRol"
+    "eFenceStateResponse\"\000\022l\n\023VerifyRoleAdmis"
+    "sion\022(.data_service.VerifyRoleAdmissionR"
+    "equest\032).data_service.VerifyRoleAdmissio"
+    "nResponse\"\000\022r\n\025RegisterRoleAdmission\022*.d"
+    "ata_service.RegisterRoleAdmissionRequest"
+    "\032+.data_service.RegisterRoleAdmissionRes"
+    "ponse\"\000\022l\n\023CloseRoleAdmissions\022(.data_se"
+    "rvice.CloseRoleAdmissionsRequest\032).data_"
+    "service.CloseRoleAdmissionsResponse\"\000\022U\n"
+    "\021AckRoleTradeDrain\022&.data_service.AckRol"
+    "eTradeDrainRequest\032\026.google.protobuf.Emp"
+    "ty\"\000\022n\n\026RequestAccountDeletion\022+.data_se"
+    "rvice.RequestAccountDeletionRequest\032%.da"
+    "ta_service.AccountDeletionResponse\"\000\022l\n\025"
+    "CancelAccountDeletion\022*.data_service.Can"
+    "celAccountDeletionRequest\032%.data_service"
+    ".AccountDeletionResponse\"\000\022r\n\025ClaimAccou"
+    "ntDeletions\022*.data_service.ClaimAccountD"
+    "eletionsRequest\032+.data_service.ClaimAcco"
+    "untDeletionsResponse\"\000\022r\n\025FinishAccountD"
+    "eletion\022*.data_service.FinishAccountDele"
+    "tionRequest\032+.data_service.FinishAccount"
+    "DeletionResponse\"\000\022k\n\034ReleaseDeadPlayerS"
+    "toreHolder\0221.data_service.ReleaseDeadPla"
+    "yerStoreHolderRequest\032\026.google.protobuf."
+    "Empty\"\000\022r\n\025ReadPlayerStoreHolder\022*.data_"
+    "service.ReadPlayerStoreHolderRequest\032+.d"
+    "ata_service.ReadPlayerStoreHolderRespons"
+    "e\"\000\022W\n\022RegisterPlayerZone\022\'.data_service"
+    ".RegisterPlayerZoneRequest\032\026.google.prot"
+    "obuf.Empty\"\000\022f\n\021GetPlayerHomeZone\022&.data"
+    "_service.GetPlayerHomeZoneRequest\032\'.data"
+    "_service.GetPlayerHomeZoneResponse\"\000\022u\n\026"
+    "BatchGetPlayerHomeZone\022+.data_service.Ba"
+    "tchGetPlayerHomeZoneRequest\032,.data_servi"
+    "ce.BatchGetPlayerHomeZoneResponse\"\000\022P\n\016G"
+    "etMergedZones\022\026.google.protobuf.Empty\032$."
+    "data_service.GetMergedZonesResponse\"\000\022]\n"
+    "\016CountZoneRoles\022#.data_service.CountZone"
+    "RolesRequest\032$.data_service.CountZoneRol"
+    "esResponse\"\000\022]\n\016GetPlayerRoute\022#.data_se"
+    "rvice.GetPlayerRouteRequest\032$.data_servi"
+    "ce.GetPlayerRouteResponse\"\000\022l\n\023ListPlaye"
+    "rSnapshots\022(.data_service.ListPlayerSnap"
+    "shotsRequest\032).data_service.ListPlayerSn"
+    "apshotsResponse\"\000\022c\n\020BatchRecallItems\022%."
+    "data_service.BatchRecallItemsRequest\032&.d"
+    "ata_service.BatchRecallItemsResponse\"\000\022_"
+    "\n\016GetRecallBatch\022#.data_service.GetRecal"
+    "lBatchRequest\032&.data_service.BatchRecall"
+    "ItemsResponse\"\000\022e\n\021CancelRecallBatch\022&.d"
+    "ata_service.CancelRecallBatchRequest\032&.d"
+    "ata_service.BatchRecallItemsResponse\"\000\022`"
+    "\n\017ResolveRecallOp\022$.data_service.Resolve"
+    "RecallOpRequest\032%.data_service.ResolveRe"
+    "callOpResponse\"\000\022\204\001\n\033RegisterRecallRevie"
+    "wHandled\0220.data_service.RegisterRecallRe"
+    "viewHandledRequest\0321.data_service.Regist"
+    "erRecallReviewHandledResponse\"\000\022l\n\023Query"
+    "TransactionLog\022(.data_service.QueryTrans"
+    "actionLogRequest\032).data_service.QueryTra"
+    "nsactionLogResponse\"\000\022f\n\021AllocateIdSegme"
+    "nt\022&.data_service.AllocateIdSegmentReque"
+    "st\032\'.data_service.AllocateIdSegmentRespo"
+    "nse\"\000\022f\n\021ReservePlayerName\022&.data_servic"
+    "e.ReservePlayerNameRequest\032\'.data_servic"
+    "e.ReservePlayerNameResponse\"\000\022U\n\021Release"
+    "PlayerName\022&.data_service.ReleasePlayerN"
+    "ameRequest\032\026.google.protobuf.Empty\"\000\022i\n\022"
+    "BatchGetPlayerName\022\'.data_service.BatchG"
+    "etPlayerNameRequest\032(.data_service.Batch"
+    "GetPlayerNameResponse\"\000\022Q\n\nRenameRole\022\037."
+    "data_service.RenameRoleRequest\032 .data_se"
+    "rvice.RenameRoleResponse\"\000\022r\n\025BatchGetPl"
+    "ayerDisplay\022*.data_service.BatchGetPlaye"
+    "rDisplayRequest\032+.data_service.BatchGetP"
+    "layerDisplayResponse\"\000\022u\n\026GetPlayerAsset"
+    "OpLedger\022+.data_service.GetPlayerAssetOp"
+    "LedgerRequest\032,.data_service.GetPlayerAs"
+    "setOpLedgerResponse\"\000\022o\n\024GetPlayerInboxL"
+    "edger\022).data_service.GetPlayerInboxLedge"
+    "rRequest\032*.data_service.GetPlayerInboxLe"
+    "dgerResponse\"\000\022u\n\026GetPlayerItemGainBlock"
+    "\022+.data_service.GetPlayerItemGainBlockRe"
+    "quest\032,.data_service.GetPlayerItemGainBl"
+    "ockResponse\"\000\022o\n\024UpdateRoleAppearance\022)."
+    "data_service.UpdateRoleAppearanceRequest"
+    "\032*.data_service.UpdateRoleAppearanceResp"
+    "onse\"\000\022~\n\031SyncAccountStage1Tradable\022..da"
+    "ta_service.SyncAccountStage1TradableRequ"
+    "est\032/.data_service.SyncAccountStage1Trad"
+    "ableResponse\"\000B\033Z\031data_service/data_serv"
+    "iceb\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fdata_5fservice_2fdata_5fservice_2eproto_deps[9] = {
@@ -18761,7 +18747,7 @@ static ::absl::once_flag descriptor_table_proto_2fdata_5fservice_2fdata_5fservic
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fdata_5fservice_2fdata_5fservice_2eproto = {
     false,
     false,
-    20043,
+    20091,
     descriptor_table_protodef_proto_2fdata_5fservice_2fdata_5fservice_2eproto,
     "proto/data_service/data_service.proto",
     &descriptor_table_proto_2fdata_5fservice_2fdata_5fservice_2eproto_once,
@@ -30929,6 +30915,11 @@ void CloseRoleAdmissionsRequest::clear_auth() {
   if (_impl_.auth_ != nullptr) _impl_.auth_->Clear();
   ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
+void CloseRoleAdmissionsRequest::clear_identity() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.identity_ != nullptr) _impl_.identity_->Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+}
 CloseRoleAdmissionsRequest::CloseRoleAdmissionsRequest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
     : ::google::protobuf::Message(arena, CloseRoleAdmissionsRequest_get_class_data()) {
@@ -30963,6 +30954,9 @@ CloseRoleAdmissionsRequest::CloseRoleAdmissionsRequest(
   ::uint32_t cached_has_bits = _impl_._has_bits_[0];
   _impl_.auth_ = (CheckHasBit(cached_has_bits, 0x00000002U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.auth_)
+                : nullptr;
+  _impl_.identity_ = (CheckHasBit(cached_has_bits, 0x00000004U))
+                ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.identity_)
                 : nullptr;
   ::memcpy(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, player_id_),
@@ -31002,6 +30996,7 @@ inline void CloseRoleAdmissionsRequest::SharedDtor(MessageLite& self) {
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.scene_instance_id_.Destroy();
   delete this_._impl_.auth_;
+  delete this_._impl_.identity_;
   this_._impl_.~Impl_();
 }
 
@@ -31039,7 +31034,7 @@ PROTOBUF_NOINLINE void CloseRoleAdmissionsRequest::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _impl_.scene_instance_id_.ClearNonDefaultToEmpty();
     }
@@ -31047,8 +31042,12 @@ PROTOBUF_NOINLINE void CloseRoleAdmissionsRequest::Clear() {
       ABSL_DCHECK(_impl_.auth_ != nullptr);
       _impl_.auth_->Clear();
     }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      ABSL_DCHECK(_impl_.identity_ != nullptr);
+      _impl_.identity_->Clear();
+    }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007cU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000f8U)) {
     ::memset(&_impl_.player_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.required_save_seq_) -
         reinterpret_cast<char*>(&_impl_.player_id_)) + sizeof(_impl_.required_save_seq_));
@@ -31077,7 +31076,7 @@ PROTOBUF_NOINLINE void CloseRoleAdmissionsRequest::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint64 player_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_player_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -31096,7 +31095,7 @@ PROTOBUF_NOINLINE void CloseRoleAdmissionsRequest::Clear() {
   }
 
   // uint64 owner_revision = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_owner_revision() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -31105,7 +31104,7 @@ PROTOBUF_NOINLINE void CloseRoleAdmissionsRequest::Clear() {
   }
 
   // uint64 through_generation = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_through_generation() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -31114,7 +31113,7 @@ PROTOBUF_NOINLINE void CloseRoleAdmissionsRequest::Clear() {
   }
 
   // uint64 required_owner_epoch = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_required_owner_epoch() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -31123,7 +31122,7 @@ PROTOBUF_NOINLINE void CloseRoleAdmissionsRequest::Clear() {
   }
 
   // uint64 required_save_seq = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_required_save_seq() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -31135,6 +31134,13 @@ PROTOBUF_NOINLINE void CloseRoleAdmissionsRequest::Clear() {
   if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         7, *this_._impl_.auth_, this_._impl_.auth_->GetCachedSize(), target,
+        stream);
+  }
+
+  // .common.base.RoleAdmissionIdentity identity = 8;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+        8, *this_._impl_.identity_, this_._impl_.identity_->GetCachedSize(), target,
         stream);
   }
 
@@ -31163,7 +31169,7 @@ PROTOBUF_NOINLINE void CloseRoleAdmissionsRequest::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     // string scene_instance_id = 2;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_scene_instance_id().empty()) {
@@ -31176,36 +31182,41 @@ PROTOBUF_NOINLINE void CloseRoleAdmissionsRequest::Clear() {
       total_size += 1 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.auth_);
     }
-    // uint64 player_id = 1;
+    // .common.base.RoleAdmissionIdentity identity = 8;
     if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      total_size += 1 +
+                    ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.identity_);
+    }
+    // uint64 player_id = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_player_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_player_id());
       }
     }
     // uint64 owner_revision = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_owner_revision() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_owner_revision());
       }
     }
     // uint64 through_generation = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_through_generation() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_through_generation());
       }
     }
     // uint64 required_owner_epoch = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_required_owner_epoch() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_required_owner_epoch());
       }
     }
     // uint64 required_save_seq = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_required_save_seq() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_required_save_seq());
@@ -31230,7 +31241,7 @@ void CloseRoleAdmissionsRequest::MergeImpl(::google::protobuf::MessageLite& to_m
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!from._internal_scene_instance_id().empty()) {
         _this->_internal_set_scene_instance_id(from._internal_scene_instance_id());
@@ -31249,26 +31260,34 @@ void CloseRoleAdmissionsRequest::MergeImpl(::google::protobuf::MessageLite& to_m
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      ABSL_DCHECK(from._impl_.identity_ != nullptr);
+      if (_this->_impl_.identity_ == nullptr) {
+        _this->_impl_.identity_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.identity_);
+      } else {
+        _this->_impl_.identity_->MergeFrom(*from._impl_.identity_);
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_player_id() != 0) {
         _this->_impl_.player_id_ = from._impl_.player_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_owner_revision() != 0) {
         _this->_impl_.owner_revision_ = from._impl_.owner_revision_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_through_generation() != 0) {
         _this->_impl_.through_generation_ = from._impl_.through_generation_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_required_owner_epoch() != 0) {
         _this->_impl_.required_owner_epoch_ = from._impl_.required_owner_epoch_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_required_save_seq() != 0) {
         _this->_impl_.required_save_seq_ = from._impl_.required_save_seq_;
       }
@@ -45882,13 +45901,7 @@ UpdateRoleAppearanceRequest::UpdateRoleAppearanceRequest(
   _impl_.auth_ = (CheckHasBit(cached_has_bits, 0x00000002U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.auth_)
                 : nullptr;
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, player_id_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, player_id_),
-           offsetof(Impl_, sync_showcase_skins_) -
-               offsetof(Impl_, player_id_) +
-               sizeof(Impl_::sync_showcase_skins_));
+  _impl_.player_id_ = from._impl_.player_id_;
 
   // @@protoc_insertion_point(copy_constructor:data_service.UpdateRoleAppearanceRequest)
 }
@@ -45903,9 +45916,9 @@ inline void UpdateRoleAppearanceRequest::SharedCtor(::_pb::Arena* PROTOBUF_NULLA
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, auth_),
            0,
-           offsetof(Impl_, sync_showcase_skins_) -
+           offsetof(Impl_, player_id_) -
                offsetof(Impl_, auth_) +
-               sizeof(Impl_::sync_showcase_skins_));
+               sizeof(Impl_::player_id_));
 }
 UpdateRoleAppearanceRequest::~UpdateRoleAppearanceRequest() {
   // @@protoc_insertion_point(destructor:data_service.UpdateRoleAppearanceRequest)
@@ -45966,11 +45979,7 @@ PROTOBUF_NOINLINE void UpdateRoleAppearanceRequest::Clear() {
       _impl_.auth_->Clear();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003cU)) {
-    ::memset(&_impl_.player_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.sync_showcase_skins_) -
-        reinterpret_cast<char*>(&_impl_.player_id_)) + sizeof(_impl_.sync_showcase_skins_));
-  }
+  _impl_.player_id_ = ::uint64_t{0u};
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -46020,33 +46029,6 @@ PROTOBUF_NOINLINE void UpdateRoleAppearanceRequest::Clear() {
         stream);
   }
 
-  // uint32 chat_bubble_skin_id = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (this_._internal_chat_bubble_skin_id() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
-          4, this_._internal_chat_bubble_skin_id(), target);
-    }
-  }
-
-  // uint32 share_card_skin_id = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-    if (this_._internal_share_card_skin_id() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
-          5, this_._internal_share_card_skin_id(), target);
-    }
-  }
-
-  // bool sync_showcase_skins = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-    if (this_._internal_sync_showcase_skins() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteBoolToArray(
-          6, this_._internal_sync_showcase_skins(), target);
-    }
-  }
-
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -46072,7 +46054,7 @@ PROTOBUF_NOINLINE void UpdateRoleAppearanceRequest::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     // string appearance_id = 2;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_appearance_id().empty()) {
@@ -46090,26 +46072,6 @@ PROTOBUF_NOINLINE void UpdateRoleAppearanceRequest::Clear() {
       if (this_._internal_player_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_player_id());
-      }
-    }
-    // uint32 chat_bubble_skin_id = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (this_._internal_chat_bubble_skin_id() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
-            this_._internal_chat_bubble_skin_id());
-      }
-    }
-    // uint32 share_card_skin_id = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (this_._internal_share_card_skin_id() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
-            this_._internal_share_card_skin_id());
-      }
-    }
-    // bool sync_showcase_skins = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (this_._internal_sync_showcase_skins() != 0) {
-        total_size += 2;
       }
     }
   }
@@ -46131,7 +46093,7 @@ void UpdateRoleAppearanceRequest::MergeImpl(::google::protobuf::MessageLite& to_
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!from._internal_appearance_id().empty()) {
         _this->_internal_set_appearance_id(from._internal_appearance_id());
@@ -46152,21 +46114,6 @@ void UpdateRoleAppearanceRequest::MergeImpl(::google::protobuf::MessageLite& to_
     if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_player_id() != 0) {
         _this->_impl_.player_id_ = from._impl_.player_id_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (from._internal_chat_bubble_skin_id() != 0) {
-        _this->_impl_.chat_bubble_skin_id_ = from._impl_.chat_bubble_skin_id_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (from._internal_share_card_skin_id() != 0) {
-        _this->_impl_.share_card_skin_id_ = from._impl_.share_card_skin_id_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (from._internal_sync_showcase_skins() != 0) {
-        _this->_impl_.sync_showcase_skins_ = from._impl_.sync_showcase_skins_;
       }
     }
   }
@@ -46191,8 +46138,8 @@ void UpdateRoleAppearanceRequest::InternalSwap(UpdateRoleAppearanceRequest* PROT
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.appearance_id_, &other->_impl_.appearance_id_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(UpdateRoleAppearanceRequest, _impl_.sync_showcase_skins_)
-      + sizeof(UpdateRoleAppearanceRequest::_impl_.sync_showcase_skins_)
+      PROTOBUF_FIELD_OFFSET(UpdateRoleAppearanceRequest, _impl_.player_id_)
+      + sizeof(UpdateRoleAppearanceRequest::_impl_.player_id_)
       - PROTOBUF_FIELD_OFFSET(UpdateRoleAppearanceRequest, _impl_.auth_)>(
           reinterpret_cast<char*>(&_impl_.auth_),
           reinterpret_cast<char*>(&other->_impl_.auth_));

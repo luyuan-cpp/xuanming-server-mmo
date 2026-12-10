@@ -355,6 +355,14 @@ message BattlePrepPetOption {
   repeated uint32 skill_table_ids = 10;
 }
 
+// 万法同源 · 技能克隆投票子规则（docs/planning/battle-skill-clone-mode-v1.md）。
+enum SkillCloneRuleKind {
+  SKILL_CLONE_NONE = 0;         // 未开启技能克隆
+  SKILL_CLONE_GLOBAL_SET = 1;   // 镜像百法：全场共投 4 招，敌我全员完全一致
+  SKILL_CLONE_TEAM_SPLIT = 2;   // 暗弈共池：两队各暗投 2 招，亮牌去重合并为全场共享池
+  SKILL_CLONE_SINGLE_SKILL = 3; // 万法归一：全场共投唯一 1 招主打技能（急律：冷却<=1、蓝耗减半）
+}
+
 // 论剑 V3 同队成员当前变阵与锁定状态（仅向同队成员下发，绝不向对手或观众暴露）。
 message BattlePrepPlayerState {
   uint64 player_id = 1;
@@ -368,6 +376,8 @@ message BattlePrepPlayerState {
   repeated uint32 nominated_ban_skill_ids = 8;
   // 本人当前提名的本局护招技能 ID（0=未提名；须在候选池内且不与本人禁招列表冲突；仅向同队下发）。
   uint32 nominated_protect_skill_id = 9;
+  // 技能克隆模式本人当前提名的技能有序列表（下标 0 为最高顺位；仅向同队下发）。
+  repeated uint32 nominated_clone_skill_ids = 10;
 }
 
 // 论剑 V6 宿敌交手上下文（开局由 match 权威冻结，战前 15 秒仅向本人脱敏展示，纯荣誉零数值加成）。
@@ -395,6 +405,10 @@ message BattlePrepState {
   uint32 skill_protect_slots_per_team = 11;           // 战前禁选 V2：本局每队可用护招槽数（0=未启用，1=每队保 1 招）
   uint32 team_effective_protected_skill_id = 12;      // 战前禁选 V2：按当前同队提名确定性聚合的本队生效护招 ID（0=未提名；仅同队可见）
   repeated uint32 teammate_equipped_skill_ids = 13;   // 战前禁选 V2：本队其他队友已携带且在候选池内的技能 ID（升序去重；仅同队可见，防误禁）
+  SkillCloneRuleKind skill_clone_rule = 14;           // 技能克隆投票子规则（0=未开启；1镜像百法/2暗弈共池/3万法归一）
+  uint32 clone_vote_slots_per_player = 15;            // 技能克隆每人可提名槽数（子模式1=4，子模式2=2，子模式3=1）
+  repeated uint32 clone_candidate_skill_ids = 16;     // 技能克隆本局白名单候选技能 ID 列表（升序；仅参战者可见）
+  repeated uint32 team_effective_clone_skill_ids = 17;// 技能克隆本队当前实时聚合意向技能（仅同队可见，对手与观众清空）
 }
 
 // 论剑 V4 队内一键战术标点类型（零文字沟通，严格仅同队可见）。
@@ -679,6 +693,8 @@ message RankedMatchContext {
   bool allow_public_spectate = 12;
   // 论剑 V7：成局时本场参战者最高赛季积分（centi，随建房原件冻结供实时围观列表排序展示）。
   int64 peak_rating_centi = 13;
+  // 万法同源·技能克隆投票子规则（0=非克隆；1镜像百法/2暗弈共池/3万法归一，须伴随 use_free_preset=true）。
+  SkillCloneRuleKind skill_clone_rule = 14;
 }
 
 // 玩家本局有效参与事实(battle 房间在终局前冻结进 BattleResultEvent,重放不重算)。
@@ -795,6 +811,7 @@ message CustomDuelRules {
   uint32 challenger_pet_preset_id = 7;             // 公平模板切磋时发起者所选灵宠预设（0=默认 203）
   uint32 skill_ban_slots_per_team = 8;             // 战前纯禁招每队槽数（白名单 0 或 3；禁止与 use_free_preset=true 同开）
   uint64 rematch_source_battle_id = 9;             // 论剑 V7 战后不服再战来源局 ID（0=普通自定义切磋；非 0 时服务端缩短应答 TTL 至 15s）
+  SkillCloneRuleKind skill_clone_rule = 10;        // 道友切磋坊技能克隆规则（非 0 时须 use_free_preset=true 且 skill_ban_slots_per_team=0）
 }
 
 // ---- 战报一键看配装·脱敏公开构筑摘要(严禁含私密概率/背包/冷却) ----

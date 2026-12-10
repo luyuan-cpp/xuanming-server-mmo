@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <string>
@@ -245,6 +246,15 @@ TEST_F(TableBattleDataProviderTest, EveryConfiguredMonsterHasCombatStatsAndRewar
             EXPECT_EQ(dungeon.round_limit(), turnbattle::kPolarityDefaultMaxRounds);
             continue;
         }
+        if (turnbattle::IsSkillCloneBossTrialKind(dungeon.boss_trial_kind())) {
+            EXPECT_TRUE(group.empty()) << "纯 PVP 技能克隆模板不应配怪物组 dungeon " << dungeon.id();
+            const uint32_t expectedRounds =
+                dungeon.boss_trial_kind() == turnbattle::kBossTrialKindSkillCloneSingle
+                    ? turnbattle::kSkillCloneSingleDefaultMaxRounds
+                    : turnbattle::kSkillCloneDefaultMaxRounds;
+            EXPECT_EQ(dungeon.round_limit(), expectedRounds) << "dungeon " << dungeon.id();
+            continue;
+        }
         if (dungeon.id() == 5u) {
             EXPECT_TRUE(group.empty()) << "纯 PVP 正式会武模板不应配怪物组 dungeon " << dungeon.id();
             EXPECT_EQ(dungeon.round_limit(), 20u);
@@ -268,7 +278,9 @@ TEST_F(TableBattleDataProviderTest, EveryConfiguredMonsterHasCombatStatsAndRewar
 TEST_F(TableBattleDataProviderTest, EveryPlayerFacesOneWholeMonsterGroup) {
     turnbattle::TableBattleDataProvider provider;
     for (const auto& dungeon : DungeonTableManager::Instance().FindAll().data()) {
-        if (dungeon.boss_trial_kind() == turnbattle::kBossTrialKindPolarity5v5 || dungeon.id() == 5u) {
+        if (dungeon.boss_trial_kind() == turnbattle::kBossTrialKindPolarity5v5 ||
+            turnbattle::IsSkillCloneBossTrialKind(dungeon.boss_trial_kind()) ||
+            dungeon.id() == 5u) {
             continue;
         }
         const auto group = provider.GetDungeonMonsterIds(dungeon.id());
@@ -376,5 +388,22 @@ TEST_F(TableBattleDataProviderTest, ClassSkillCatalogMatchesContentBaseline) {
             ASSERT_NE(skill, nullptr) << "seed " << skillId;
             EXPECT_EQ(skill->unlock_level(), 1u) << "初始技能必须 1 级可学 seed " << skillId;
         }
+    }
+}
+
+TEST_F(TableBattleDataProviderTest, SkillClonePoolsLoadGeneralAndSingleSkillCandidatesFromSkillTable) {
+    turnbattle::TableBattleDataProvider provider;
+    const auto generalPool = provider.GetCloneEligibleSkillIds(0u, turnbattle::kClonePoolMaskGeneral);
+    const auto singlePool = provider.GetCloneEligibleSkillIds(0u, turnbattle::kClonePoolMaskSingle);
+
+    EXPECT_GE(generalPool.size(), 50u);
+    EXPECT_GE(singlePool.size(), 20u);
+    EXPECT_EQ(std::count(generalPool.begin(), generalPool.end(), turnbattle::kSkillCloneBaseManaRestoreSkillId), 0);
+    EXPECT_EQ(std::count(generalPool.begin(), generalPool.end(), 10041u), 0);
+    EXPECT_EQ(std::count(singlePool.begin(), singlePool.end(), turnbattle::kSkillCloneBaseManaRestoreSkillId), 0);
+    EXPECT_EQ(std::count(singlePool.begin(), singlePool.end(), 10041u), 0);
+    for (const uint32_t skillId : singlePool) {
+        EXPECT_NE(std::find(generalPool.begin(), generalPool.end(), skillId), generalPool.end())
+            << "single-skill pool entry must also be in general clone pool: " << skillId;
     }
 }

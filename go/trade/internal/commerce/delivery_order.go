@@ -79,11 +79,11 @@ func settleBuyerFirstDelivery(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCo
 	if !unwindable(w) {
 		// 卖家所得继续压着;人工补齐买家那份之后,currentLeg 沿补发找到最新一条,闸自动放行。
 		// advance 读到部分发放时已先转人工(manualReasonAppliedPartial),这里兜的是人工处置之后补发腿又没到账一类。
-		markManual(r, w, manualReasonFinalCredit, "买家交付腿没有全部到账,卖家所得暂缓发出", nowMs)
+		markManual(r, w, manualReasonFinalCredit, "buyer delivery legs did not all arrive, seller proceeds are held back", nowMs)
 		return nil
 	}
 	if leg(w, "seller_return") != nil || leg(w, "buyer_return") != nil {
-		return errors.New("买家交付腿被拒要整单退回,合同里却已经有退回腿")
+		return errors.New("buyer delivery leg was rejected and the whole order must be returned, but the contract already has a return leg")
 	}
 	refund := proto.Clone(seller.GetBundle()).(*assetpb.AssetBundle)
 	if r.GetKind() == KindWantedSkillBook {
@@ -91,7 +91,7 @@ func settleBuyerFirstDelivery(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCo
 		// (skill-book-wanted-order-trade-escrow.md §3.6)。
 		escrow := leg(w, "buyer_debit")
 		if !applied(escrow) {
-			return errors.New("求购单整单退回,发榜人的悬赏托管却没有扣到")
+			return errors.New("wanted order is being returned in full, but the poster's reward escrow was never debited")
 		}
 		var err error
 		if refund, err = Transfer(escrow.GetBundle(), escrow.GetSnapshot()); err != nil {

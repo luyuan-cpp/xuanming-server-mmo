@@ -363,6 +363,51 @@ func TestIT_ReleaseIsNotTerminal(t *testing.T) {
 	wantSave(t, save(t, ctx, store, 7, 100, 4, instanceA, false, hot("late")), storepb.SavePlayerResult_SAVE_PLAYER_STALE_OWNER)
 }
 
+// 会话结束凭证的空行释放:代次比写权行新、持有者是别人(判定 UNCLAIMED)时围住并释放(规格 §9 第 8 条第二款)。
+// 有状态的释放在同一格照旧 UNCLAIMED、不写;围住之后原持有者的存盘被拒,同一笔重放是 NOT_HOLDER,更新代次的认领照常。
+func TestIT_DetachedReleaseFencesAnUnclaimedRow(t *testing.T) {
+	store, db, ctx := itStore(t)
+	seedOwner(t, ctx, db, 7)
+	claim(t, ctx, store, 7, 100, instanceB)
+	wantSave(t, save(t, ctx, store, 7, 100, 40, instanceB, false, hot("b")), storepb.SavePlayerResult_SAVE_PLAYER_COMMITTED)
+	ownerColumns := func() (epoch, seq uint64, holder []byte, released int) {
+		t.Helper()
+		if err := db.QueryRowContext(ctx, "SELECT owner_epoch,save_seq,holder_instance,released FROM player_store WHERE player_id=7 AND kind=0").
+			Scan(&epoch, &seq, &holder, &released); err != nil {
+			t.Fatal(err)
+		}
+		return epoch, seq, holder, released
+	}
+
+	stateful, err := store.Save(ctx, &storepb.SavePlayerRequest{PlayerId: 7, StorageId: 1, OwnerEpoch: 150, SaveSeq: 9, SchemaGen: 1, InstanceId: instanceA, Release: true})
+	if err != nil || stateful.GetResult() != storepb.SavePlayerResult_SAVE_PLAYER_UNCLAIMED {
+		t.Fatalf("a stateful release must not fence: resp=%+v err=%v", stateful, err)
+	}
+	if epoch, _, holder, _ := ownerColumns(); epoch != 100 || string(holder) != string(instanceB) {
+		t.Fatalf("owner row changed by a refused request: epoch=%d holder=%q", epoch, holder)
+	}
+
+	detached := &storepb.SavePlayerRequest{PlayerId: 7, OwnerEpoch: 150, SaveSeq: 9, SchemaGen: 1, InstanceId: instanceA, Release: true}
+	resp, err := store.Save(ctx, detached)
+	if err != nil || resp.GetResult() != storepb.SavePlayerResult_SAVE_PLAYER_COMMITTED || resp.GetRowOwnerEpoch() != 150 || resp.GetRowSaveSeq() != 40 {
+		t.Fatalf("resp=%+v err=%v", resp, err)
+	}
+	if epoch, seq, holder, released := ownerColumns(); epoch != 150 || seq != 40 || len(holder) != 0 || released != 1 {
+		t.Fatalf("owner row = (%d, %d, %q, %d), want (150, 40, empty, 1)", epoch, seq, holder, released)
+	}
+	var payload string
+	if err := db.QueryRowContext(ctx, "SELECT payload FROM player_store WHERE player_id=7 AND kind=?", int32(storepb.PlayerStoreKind_PLAYER_STORE_KIND_CHARACTER)).Scan(&payload); err != nil || payload != "b" {
+		t.Fatalf("data rows must stay: payload=%q err=%v", payload, err)
+	}
+
+	replay, err := store.Save(ctx, detached)
+	if err != nil || replay.GetResult() != storepb.SavePlayerResult_SAVE_PLAYER_NOT_HOLDER {
+		t.Fatalf("replay: resp=%+v err=%v", replay, err)
+	}
+	wantSave(t, save(t, ctx, store, 7, 100, 41, instanceB, false, hot("late")), storepb.SavePlayerResult_SAVE_PLAYER_STALE_OWNER)
+	wantClaim(t, claim(t, ctx, store, 7, 200, instanceB), storepb.LoadAndClaimResult_LOAD_AND_CLAIM_CLAIMED)
+}
+
 func TestIT_NoOwnerAndSchemaChecks(t *testing.T) {
 	store, db, ctx := itStore(t)
 	wantClaim(t, claim(t, ctx, store, 8, 100, instanceA), storepb.LoadAndClaimResult_LOAD_AND_CLAIM_NO_OWNER)

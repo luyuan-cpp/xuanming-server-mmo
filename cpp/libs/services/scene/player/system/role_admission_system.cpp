@@ -43,6 +43,8 @@ struct RoleAdmissionState {
     common::base::RoleAdmissionIdentity confirmedIdentity;
     PlayerEnterContext context;
     uint64_t authorized{0}, sealedThrough{0}, closedThrough{0};
+    // 世代 ≤ 它的持有已被取代:那个更新世代 SQL 已确认、本节点却没能激活它(RetireSupersededHolders)。只增不减。
+    uint64_t supersededThrough{0};
     uint64_t requiredEpoch{0}, requiredSeq{0};
     uint32_t registerCalls{0}, callbacks{0}, attempts{0};
     bool waitingFence{false}, fenceInFlight{false};
@@ -58,6 +60,7 @@ struct RoleAdmissionState {
     RoleAdmissionSystem::Clock::time_point registerDeadline{};
     };
     RoleAdmissionSystem::Dependencies dependencies;
+    // 只放还有事要做的玩家:关到当前世代、没有在途步骤的原件由 Tick 回收(IsSettled)。
     std::map<Guid, Role> roles;
     uint64_t nextGeneration{0};
     bool timerArmed{false};
@@ -88,6 +91,21 @@ void Activate(Guid player, PlayerEnterContext context) {
 void Freeze(Guid player) {
     if (state->dependencies.freeze) state->dependencies.freeze(player);
     else PlayerLifecycleSystem::FreezeRoleForTrade(player);
+}
+// 更新世代 SQL 已确认(confirmedIdentity 已换成它),本节点却在栅栏登记阶段把它拒了:更早世代的持有从此不合法 ——
+// ConfirmedIdentity 不再认它,SQL 里它已不是最高世代,撤销脚本还会把它缓存的原 H 轮换成新世代的 R。
+// 到这个世代为止的持有一律判为已取代:Allows 不再放行,迟到的更早载入建不出实体,待入场条目由 Tick 排空;
+// 本节点还活着的更早实体按资格被取代退出。交易封存另有冻结与排空路径,这里不插手(scene-enter-chain-residuals.md §16)。
+void RetireSupersededHolders(Guid player) {
+    const auto found = state->roles.find(player);
+    if (found == state->roles.end()) return;
+    auto& role = found->second;
+    const auto generation = role.identity.generation();
+    if (role.confirmedIdentity.generation() != generation || role.seal || generation <= role.sealedThrough
+        || generation <= role.supersededThrough) return;
+    role.supersededThrough = generation;
+    if (state->dependencies.retireSuperseded) state->dependencies.retireSuperseded(player, generation);
+    else PlayerLifecycleSystem::RetireSupersededHolder(player, generation);
 }
 bool Owns(const std::weak_ptr<RoleAdmissionState>& original) { return original.lock() == state; }
 
@@ -225,6 +243,7 @@ cobalt::task<void> RegisterFenceAttempt(Guid playerId) {
             role.waitingFence = false;
             CancelPendingFence(playerId);
             Reject(playerId, session, gateInstance);
+            RetireSupersededHolders(playerId);
             co_return;
         }
         generation = role.identity.generation();
@@ -325,6 +344,7 @@ cobalt::task<void> RegisterFenceAttempt(Guid playerId) {
         role.waitingFence = false;
         CancelPendingFence(playerId);
         Reject(playerId, session, gateInstance);
+        RetireSupersededHolders(playerId);
         co_return;
     }
     if (!result.registered) {
@@ -478,13 +498,15 @@ void CloseOrAck(Guid playerId, Role& role) {
         if (!sent) role.controlInFlight = false;
         return;
     }
-    if (role.seal) return; // 本轮 holder 已 ACK；未被 SQL 受理的新候选不再补 Close。
+    // 封存排空之后本地还有 SQL 没受理过的新候选世代时也要关。带上原件:SQL 没有这一代就写关到这一代的栅栏,
+    // 迟到落地的同代登记被挡住,本地原件才能回收(account-role-authority.md「scene 入场登记本地原件的回收与关闭栅栏」)。
     const uint64_t through = role.identity.generation();
     if (through == 0 || role.closedThrough >= through) return;
     data_service::CloseRoleAdmissionsRequest request;
     request.set_player_id(playerId); request.set_scene_instance_id(role.identity.scene_instance_id());
     request.set_owner_revision(role.identity.owner_revision()); request.set_through_generation(through);
     request.set_required_owner_epoch(role.requiredEpoch); request.set_required_save_seq(role.requiredSeq);
+    *request.mutable_identity() = role.identity;
     role.controlInFlight = true;
     const std::weak_ptr<RoleAdmissionState> original = state;
     auto completed = [original, playerId, through](bool ok, const data_service::CloseRoleAdmissionsResponse* reply) {
@@ -503,6 +525,15 @@ void CloseOrAck(Guid playerId, Role& role) {
         sent = true;
     }
     if (!sent) role.controlInFlight = false;
+}
+// 本地原件已经没事可做:登记关到当前世代(交易封存已排空),没有在途的登记、栅栏、撤销、控制 RPC 与回调。
+// SQL 里的关闭水位和存盘下限是终态,玩家再进来按新世代重建(nextGeneration 单调,不复用)。
+// 回收之后迟到的封存找不到原件回 false 是安全的:本实例还是没排空的持有者时 SQL 拒绝 Close,
+// 所以关到当前世代的原件不会再有合法的待排空封存;重复的封存由 trade 重读收据看到已排空后停发。
+bool IsSettled(const Role& role) {
+    return !role.waitingRegister && !role.waitingFence && !role.fenceInFlight && !role.pendingFenceRevoke
+        && !role.fenceRevokeInFlight && !role.controlInFlight && role.registerCalls == 0 && role.callbacks == 0
+        && (!role.seal || role.drained) && role.closedThrough >= role.identity.generation();
 }
 } // namespace
 
@@ -576,6 +607,7 @@ bool RoleAdmissionSystem::Allows(Guid playerId, uint64_t generation, uint64_t re
     auto it = state->roles.find(playerId);
     return it != state->roles.end() && it->second.authorized == generation
         && generation > it->second.sealedThrough && generation > it->second.closedThrough
+        && generation > it->second.supersededThrough
         && it->second.confirmedIdentity.owner_revision() == revision;
 }
 bool RoleAdmissionSystem::IsSealed(Guid playerId) {
@@ -727,6 +759,8 @@ std::string RoleAdmissionSystem::LocalInstanceId() { return ReadLocalNode().inst
 void RoleAdmissionSystem::OnDestroyed(Guid) { ArmTimer(); }
 void RoleAdmissionSystem::Tick() {
     if (state->hasDurableAdmissions && !SceneTaskScope::IsDurableAccepting()) return;
+    // 不回收的话这张表是进过本进程的全部玩家,只增不减,每次 Tick 整表走一遍。
+    std::vector<Guid> settled;
     for (auto& [playerId, role] : state->roles) {
         if (role.retryAt > Now()) continue;
         role.retryAt = Now() + std::chrono::seconds(1);
@@ -736,9 +770,16 @@ void RoleAdmissionSystem::Tick() {
         if (role.registerCalls != 0 || role.callbacks != 0 || tlsEcs.GetPlayer(playerId) != entt::null) continue;
         if (state->dependencies.hasPendingLoad ? state->dependencies.hasPendingLoad(playerId)
             : PlayerLifecycleSystem::HasPendingPlayerLoad(playerId)) continue;
-        if (!PlayerLifecycleSystem::DrainSealedPendingEntry(playerId)) continue;
+        if (!PlayerLifecycleSystem::DrainInadmissiblePendingEntry(playerId)) continue;
         // 存盘下限在提交后才抬高:实体没了、存盘还未落定时就关闭,下限不含这一笔,它会在冻结之后落地改行(规格 §6)。
         if (HasUnsettledSave(playerId)) continue;
         CloseOrAck(playerId, role);
+        if (IsSettled(role)) settled.push_back(playerId);
+    }
+    // 遍历完再删:上面的步骤可能同步回调进本表。删之前按当前状态再核一次。
+    for (const auto playerId : settled) {
+        if (const auto found = state->roles.find(playerId); found != state->roles.end() && IsSettled(found->second)) {
+            state->roles.erase(found);
+        }
     }
 }

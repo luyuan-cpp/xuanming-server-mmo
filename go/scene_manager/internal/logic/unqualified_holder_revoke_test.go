@@ -168,7 +168,7 @@ func TestNoteLeaveReleaseWait_TTLCoversRevokeGrace(t *testing.T) {
 // ── 跨语言口径 ──────────────────────────────────────────────────────────────
 
 // 撤销 Lua 判「资格原件属于哪一代、写没写坏」用的是 C++ kFenceLuaHelpers 的逐字副本,与 C++ 登记 / 释放 / 凭证脚本同一口径。
-// 金样 cppHandoffFenceHelpers 由 TestSourceJudgeScriptAndInheritClearCopiesMatchCpp 钉住 C++ 源码;这里再直接比一次源码,
+// 金样 cppHandoffFenceHelpers 由 TestHandoffFenceScriptCopiesMatchCpp 钉住 C++ 源码;这里再直接比一次源码,
 // 只拷了 go/ 的构建环境里找不到 C++ 源码时只比金样。
 func TestUnqualifiedRevokeFenceParsingMatchesCpp(t *testing.T) {
 	require.Equal(t, cppHandoffFenceHelpers, luaCppHandoffFenceHelpers)

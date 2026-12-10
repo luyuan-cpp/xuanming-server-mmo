@@ -104,7 +104,7 @@ login 与在线域都没有「验签失败告警放行」的宽松档：2026-11-
 ## 8. 两版状态
 
 - C++/Go 版：本文全部内容。
-- Java 版（`D:\luyuan\xuanming-server-mmo`）：入场时 `SessionContext` 使用 `ownerAccount` 已修（Java 83d57c8f）；在线域是否只认 gateway 绑定的原账号、gate 重启后新连接只能重新登录，**待核对**，已在 Java 仓 `PARITY.md` 记 TODO。Java 内部走既有 Dubbo 认证，不要求与本文签名格式相同。
+- Java 版（`luyuan-java/xuanming-server-mmo`）：入场时 `SessionContext` 使用 `ownerAccount` 已修（Java 83d57c8f）；在线域是否只认 gateway 绑定的原账号、gate 重启后新连接只能重新登录，**待核对**，已在 Java 仓 `PARITY.md` 记 TODO。Java 内部走既有 Dubbo 认证，不要求与本文签名格式相同。
 - §9 第 1～3 批只改本仓服务端内部接缝，不改客户端契约；Java 版内部认证机制不同，不适用，不往 `PARITY.md` 加行。Java 在线域那条 TODO 核对时，一并查有没有「不带会话就按请求体身份执行」的入口（§7.5 的同类问题）。
 - §10.1 批 1（Ed25519）只改服务端内部接缝，不改客户端契约。Java 内部走 Dubbo 认证，不照抄；已在 Java 仓 `PARITY.md` 登记待核对项：Java 的网关身份传递是否也是「验证方持有能签名的同一把钥」。
 - §9.6 第 2 条删了 guild 六个客户端请求里的字段，是**客户端契约变更**：Java 版本轮不改代码，已在 Java 仓 `PARITY.md` 记 TODO（同步 `game-proto` 里的 `guild.proto`，并确认 Java 版不依赖这些请求体字段）。§9.6 第 3 条删全服帮会榜后两版一致（Java 本来就不提供）。

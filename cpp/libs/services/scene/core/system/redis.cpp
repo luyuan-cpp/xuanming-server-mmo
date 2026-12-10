@@ -238,13 +238,13 @@ void RedisSystem::Initialize(muduo::net::EventLoop* loop)
 		tlsControlRedis.Connect(loop, std::move(controlRedisOptions));
 	}
 
-    // 协调用途的 Redis 写(继承标记清理、handoff 标记撤回、改派核实)的 1s 重试节拍。
+    // 协调用途的 Redis 调用(载入前交接资格核对 A2′、handoff 标记撤回、改派核实)的 1s 重试节拍。
     static constexpr double kRetryIntervalSec = 1.0;
     retryTimerId = loop->runEvery(kRetryIntervalSec, []()
                                    {
         // A2′ 的有上限重发与截止拒绝(单调时钟,见 exit_release_mark.h)搭这个 1s 节拍,时刻在这里取、显式传入。
         // 待入场表为空时直接返回。静态函数,不引入新的绑定。
-        PlayerLifecycleSystem::RetryInheritedMarkClears(exit_release_mark::Clock::now());
+        PlayerLifecycleSystem::RetryFenceConfirms(exit_release_mark::Clock::now());
         // 没确认的 handoff 标记撤回也搭这个 1s 节拍重试(表为空时直接返回;条目自带 5s 重试间隔,没有截止,
         // 重试到确认为止,见 handoff_mark_withdraw.h)。静态函数,不引入新的绑定。
         PlayerLifecycleSystem::RetryPendingHandoffWithdrawals();

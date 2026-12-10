@@ -14,6 +14,10 @@ func TestPresplitStatements(t *testing.T) {
 	if len(tables) != 2 || tables[0].name != "player_store" || tables[1].name != playerstore.AuditOutboxTable {
 		t.Fatalf("tables = %+v", tables)
 	}
+	// 只有行常驻的 player_store 禁止合并;发件箱先插后删,禁止合并会让删空的 Region 越积越多。
+	if !tables[0].denyMerge || tables[1].denyMerge {
+		t.Fatalf("denyMerge = %v/%v, want player_store only", tables[0].denyMerge, tables[1].denyMerge)
+	}
 
 	outbox := tables[1].stmt
 	if !strings.HasPrefix(outbox, "SPLIT TABLE `player_audit_outbox` BY (1, 0, 0, 0, 0), (2, 0, 0, 0, 0), ") ||

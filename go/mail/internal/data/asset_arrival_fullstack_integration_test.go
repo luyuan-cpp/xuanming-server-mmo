@@ -474,17 +474,18 @@ func (r *mailFullstackRig) awaitClaimed(t *testing.T, mailID uint64, op assetop.
 func mailFullstackItems(t *testing.T, bag *playerpb.BagAllData, config uint32) (uint64, map[uint64]bool) {
 	t.Helper()
 	count, ids := uint64(0), map[uint64]bool{}
-	visit := func(items []*playerpb.ItemEntry) {
-		for _, item := range items {
-			if item.GetItemUuid() == 0 {
+	visit := func(entries []*playerpb.ItemEntry) {
+		for _, entry := range entries {
+			item := entry.GetInstance() // ItemEntry 的实例数据只在 instance 里
+			if item.GetItemId() == 0 {
 				t.Fatal("实际SQL背包含零GUID")
 			}
 			if item.GetConfigId() == config {
-				if ids[item.ItemUuid] {
+				if ids[item.GetItemId()] {
 					t.Fatal("实际SQL重复物品GUID")
 				}
-				ids[item.ItemUuid] = true
-				count += uint64(item.StackSize)
+				ids[item.GetItemId()] = true
+				count += uint64(item.GetSize())
 			}
 		}
 	}

@@ -16,7 +16,7 @@ import (
 // 不调用就是现有独立仓储夹具,不加护栏;在线进程必须经本函数启用提交互锁。
 func (r *GuildRepo) ConfigureRoleFence(reader rolefence.StateReader, backend authoritysql.Backend) error {
 	if reader == nil {
-		return errors.New("帮会角色护栏缺目录客户端")
+		return errors.New("guild role fence is missing the directory client")
 	}
 	probe, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()

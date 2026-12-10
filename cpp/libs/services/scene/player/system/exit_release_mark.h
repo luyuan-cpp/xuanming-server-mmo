@@ -8,13 +8,13 @@
 
 #include "services/scene/player/system/player_exit_intent.h" // ExitCause
 
-// 断线释放标记(A1′)与载入时清标记(A2′)的纯判定 —— 不含 entt / redis / muduo,可单测
+// 断线释放标记(A1′)与载入时核对交接资格(A2′,继承标记由入场登记删除)的纯判定 —— 不含 entt / redis / muduo,可单测
 // (cpp/tests/cross_zone_test 的 ExitRelease*)。风格同 handoff_mark_withdraw.h。
 //
 // 设计:docs/design/cross-zone-scene-travel.md §12.6.3 第二步 / 第三步、§12.6.4 M2 / M3 / M6 / M7 / M10 / M11 / M14。
-// 粘合代码在 player_lifecycle.cpp(WriteExitReleaseMark / BeginInheritedMarkClear / RetryInheritedMarkClears)。
+// 粘合代码在 player_lifecycle.cpp(WriteExitReleaseMarkIfEligible / BeginFenceConfirm / RetryFenceConfirms)。
 //
-// A1、弃载补写、疏散与改派凭证都必须消费实体/原载入缓存的 H 资格，不从新 Redis owner 读值补权。
+// A1、疏散与改派凭证都必须消费实体/原记录缓存的 H 资格，不从新 Redis owner 读值补权(弃载补写 2026-12-07 退役)。
 // SQL 入场登记在 Activate 前原子核 owner、原 scene instance、原 admission generation 并清继承标记；
 // 后续 A2 只核原 H，不再次 DEL。旧加载读到新 prior 仍因 generation floor 被拒。
 // 撤销即使 mark 缺席也轮换资格；未确认前保持冻结。未知 owner 的旧入口不再有清标记资格。
@@ -23,14 +23,19 @@ namespace exit_release_mark
 {
 	// ── A1′:退出收尾时写不写 ─────────────────────────────────────────────────
 
-	// 能写标记的退出原因:客户端断线 / 本节点停机 / 单场景排空。
+	// 能写标记的退出原因:客户端断线 / 本节点停机 / 单场景排空 / 入场资格被更新世代取代。
+	//   kAdmissionSuperseded 本节点更新世代的入场在 SQL 确认之后被拒,旧实体退出后玩家重登可能落到任何节点。写标记只消费
+	//                        实体缓存的原 H:新世代的 CAS 已落地(同一连接、先于标记执行)或撤销脚本已把它轮换成 R,
+	//                        CAS 都回 -2、不写;原 H 还在就说明没有别的持有接手,被拒之后也不会再发新世代的 CAS
+	//                        (scene-enter-chain-residuals.md §16);
 	//   kIdentityConflict   身份冲突期间写标记可能给接手的新进程开放行口(M3);
 	//   kReleasedByTransfer scene_manager 要把玩家交给别的节点,落点自己会铸造,不需要本节点的标记;
+	//   kRoleTradeFrozen    交易冻结的角色不发释放凭证;
 	//   kUnspecified        来源不明,漏标只会少写。
 	constexpr bool IsReleaseCause(ExitCause cause)
 	{
 		return cause == ExitCause::kClientDisconnect || cause == ExitCause::kNodeShutdown ||
-			   cause == ExitCause::kSceneDrain;
+			   cause == ExitCause::kSceneDrain || cause == ExitCause::kAdmissionSuperseded;
 	}
 
 	// 判定的输入。全部由调用方在 FinishExitAfterPersist 里采集好传入,本文件不读任何全局状态。
@@ -58,7 +63,7 @@ namespace exit_release_mark
 		kSkipDisabled,			   // 运行期开关关闭
 		kSkipEntityInvalid,		   // 实体已无效
 		kSkipIntentMissing,		   // 没有意图组件(成对约定被破坏,fail-closed 不写)
-		kSkipCause,				   // 原因不在可写集合里(released_by_transfer / identity_conflict / unspecified)
+		kSkipCause,				   // 原因不在可写集合里(released_by_transfer / identity_conflict / role_trade_frozen / unspecified)
 		kSkipSuppressedRelease,	   // 退出中又收到 ReleasePlayer 且 dev 旁路开关开着(M6)
 		kSkipSuppressedIdentity,   // 退出中又遇到整节点疏散(身份冲突)
 		kSkipSuppressedUnspecified, // 退出中又收到来源不明的退出请求
@@ -146,10 +151,11 @@ namespace exit_release_mark
 		return ExitReleaseDecision::kWrite;
 	}
 
+    // 条件写标记(A1′、疏散 / 排空改派、改派踢线前补写)直接发 handoff_sql_barrier::kReleaseMarkLua:
     // KEYS=owner/交接资格hash/已落盘标记，ARGV=E/原mark/300/原H/本轮F。
     // owner与原H同时成立才HSET资格+SET标记；完全相同F只认幂等，不延长TTL。
     // 返回 1 写成 / 0 owner 已不是 E / -2 原 H 已被轮换。会话结束凭证改用 kCredentialMarkLua(同一组返回码)。
-	inline const std::string& kLuaWriteIfOwnerEpoch = handoff_sql_barrier::kReleaseMarkLua;
+    // 2026-12-07 删掉旧名别名 kLuaWriteIfOwnerEpoch:脚本自 r2-lc#2 起不止核 owner_epoch,还 CAS 资格原件(名字跟实际脚本走)。
 
 	// 条件写的应答分类。一律不重试(R7):写不成的后果只是玩家这一次重登可能回 18、下一次重试放行,
 	// 而重试会把"这一刻已落盘"的凭证推迟到一个不再成立的时刻。
@@ -229,140 +235,94 @@ namespace exit_release_mark
 	//
 	// 2026-10-23 起(r2-lc#1 / r2-lc#2,交接资格改为 H / F / R 原件)继承来的标记由入场登记原子删掉
 	// (handoff_sql_barrier::kRegisterFenceLua,owner_epoch 等于 E 且原件 CAS 成功才登记、登记时一并 DEL 标记);
-	// A2′ 改为只核对、不删任何键的 kConfirmFenceLua。名字里的 InheritClear 与下面的五种「核对通过」结果码是改版之前
-	// "先核归属再删"那一版留下的:结果码照旧分类、照旧计数,确认脚本实际只回 0 / -1。
+	// A2′ 只读核对,直接用 handoff_sql_barrier::kConfirmFenceLua,不删任何键;结果码只按确认脚本的实际返回分类。
+	// 2026-12-07 删掉那一版遗留的别名 kLuaInheritClear、四种"删了 / 留了"结果码(1..4,确认脚本回不出来,却被判成
+	// 核对通过)和按"应答丢失 = 可能删了当前代际"记账的放弃补写(M7),见 cross-zone-scene-travel.md
+	// 「2026-12-07 A2′ 结果码收口与 M7 退役」。同日步骤名也按实际契约改掉:原 InheritClear* / 日志 [ExitRelease][InheritClear] /
+	// 计数前缀 inherit_ 一律改为 FenceConfirm* / [ExitRelease][FenceConfirm] / fence_confirm*("清继承标记"的旧名让人以为
+	// A2′ 会删标记,M7 就是这样误判的),对照表见 cross-zone-scene-travel.md「2026-12-07 A2′ 改名」。
 
-    // KEYS=owner/交接资格hash/已落盘标记；ARGV=E/原ctx的H。
-    // 返回 0 = owner_epoch 仍是 E 且资格仍是本轮登记的原 H;-1 = 原路由 / 资格已过时。
-    inline const std::string& kLuaInheritClear = handoff_sql_barrier::kConfirmFenceLua;
-
-	// A2′ 一次 EVAL 的结果。前五种是"核对通过"(闸门可放行),kEpochMismatch 是"核对不过"(拒建实体、不补发),
-	// 最后两种是失败(有上限重发)。
-	enum class InheritClearResult : uint8_t
+	// A2′ 一次 EVAL(kConfirmFenceLua;KEYS = owner_epoch / handoff_fence / handoff 标记,ARGV = E / 本轮登记的原 H)的结果。
+	// 确认脚本只回 0 / -1 / ERROR。只有 0 算核对通过;脚本契约之外的整数一律按 kReplyError(未确认、有上限重发)。
+	enum class FenceConfirmResult : uint8_t
 	{
-		kAbsent,		   // 0
-		kDeletedOlder,	   // 1
-		kDeletedCurrent,   // 2
-		kKeptNewer,		   // 3
-		kDeletedMalformed, // 4
-		kEpochMismatch,	   // -1
-		kReplyError,	   // ERROR 应答 / 非整数 / 不认识的整数
-		kReplyLost,		   // 空应答:结果未知(可能已经删了)
+		kConfirmed,	 // 0:owner_epoch 仍是 E,且资格仍是本轮登记的原 H。闸门据此放行
+		kStale,		 // -1:owner_epoch 已不是 E,或原 H 已被更新的登记 / 撤销 / 发布轮换。拒建实体、不重发
+		kReplyError, // ERROR 应答 / 非整数 / 脚本契约之外的整数:未确认,有上限重发
+		kReplyLost,	 // 空应答:结果未知,未确认,有上限重发(脚本只读,重发没有副作用)
 
 		kCount
 	};
 
-	constexpr std::size_t kInheritClearResultCount = static_cast<std::size_t>(InheritClearResult::kCount);
+	constexpr std::size_t kFenceConfirmResultCount = static_cast<std::size_t>(FenceConfirmResult::kCount);
 
-	inline constexpr const char *kInheritClearResultNames[] = {
-		"inherit_absent",
-		"inherit_deleted_older",
-		"inherit_deleted_exact",  // 与 §12.6.3 配套清单 / 验证步骤 6 的名字一致
-		"inherit_kept_newer",
-		"inherit_deleted_malformed",
-		"inherit_epoch_mismatch",
-		"inherit_reply_error",
-		"inherit_reply_lost",
+	inline constexpr const char *kFenceConfirmResultNames[] = {
+		"fence_confirmed",
+		"fence_confirm_stale",
+		"fence_confirm_reply_error",
+		"fence_confirm_reply_lost",
 	};
-	static_assert(std::size(kInheritClearResultNames) == kInheritClearResultCount,
-				  "kInheritClearResultNames 必须与 InheritClearResult 一一对应");
+	static_assert(std::size(kFenceConfirmResultNames) == kFenceConfirmResultCount,
+				  "kFenceConfirmResultNames 必须与 FenceConfirmResult 一一对应");
 
-	constexpr const char *InheritClearResultName(InheritClearResult result)
+	constexpr const char *FenceConfirmResultName(FenceConfirmResult result)
 	{
 		const auto index = static_cast<std::size_t>(result);
-		return index < kInheritClearResultCount ? kInheritClearResultNames[index] : "?";
+		return index < kFenceConfirmResultCount ? kFenceConfirmResultNames[index] : "?";
 	}
 
-	constexpr InheritClearResult ClassifyInheritClearReply(ReplyShape shape, int64_t value)
+	constexpr FenceConfirmResult ClassifyFenceConfirmReply(ReplyShape shape, int64_t value)
 	{
 		if (shape == ReplyShape::kNone)
 		{
-			return InheritClearResult::kReplyLost;
+			return FenceConfirmResult::kReplyLost;
 		}
 		if (shape != ReplyShape::kInteger)
 		{
-			return InheritClearResult::kReplyError;
+			return FenceConfirmResult::kReplyError;
 		}
 		switch (value)
 		{
-		case -1:
-			return InheritClearResult::kEpochMismatch;
 		case 0:
-			return InheritClearResult::kAbsent;
-		case 1:
-			return InheritClearResult::kDeletedOlder;
-		case 2:
-			return InheritClearResult::kDeletedCurrent;
-		case 3:
-			return InheritClearResult::kKeptNewer;
-		case 4:
-			return InheritClearResult::kDeletedMalformed;
+			return FenceConfirmResult::kConfirmed;
+		case -1:
+			return FenceConfirmResult::kStale;
 		default:
-			return InheritClearResult::kReplyError;
+			return FenceConfirmResult::kReplyError; // 脚本契约之外的整数(含改版前的 1..4):不认,按未确认处理
 		}
 	}
 
-	// 核对通过(本 epoch 的这一次 A2′ 返回了非 -1 的整数):闸门据此放行。
-	constexpr bool IsInheritClearConfirmed(InheritClearResult result)
+	// 核对通过只有 kConfirmed(本 epoch 的这一次 A2′ 回了 0):闸门据此放行。
+	constexpr bool IsFenceConfirmed(FenceConfirmResult result)
 	{
-		return result == InheritClearResult::kAbsent || result == InheritClearResult::kDeletedOlder ||
-			   result == InheritClearResult::kDeletedCurrent || result == InheritClearResult::kKeptNewer ||
-			   result == InheritClearResult::kDeletedMalformed;
+		return result == FenceConfirmResult::kConfirmed;
 	}
 
-	constexpr bool IsInheritClearFailure(InheritClearResult result)
+	constexpr bool IsFenceConfirmFailure(FenceConfirmResult result)
 	{
-		return result == InheritClearResult::kReplyError || result == InheritClearResult::kReplyLost;
+		return result == FenceConfirmResult::kReplyError || result == FenceConfirmResult::kReplyLost;
 	}
 
-	// 这次 EVAL 按"可能删掉了 epoch == N 的那一份"记账(M7 补写的依据):确定删了,或应答丢失、结果未知。
-	// ERROR 应答 = Redis 明确没执行,不算。
-	// 改版之后确认脚本不删任何键,kDeletedCurrent 不会再出现,实际只剩应答丢失这一种会记账;补写是消费本轮原 H 的 CAS
-	// (kReleaseMarkLua),原 H 已被更新的登记轮换时必然回 -2、不写,所以多记一次账也不会给任何持有者发放行证。
-	// 登记(kRegisterFenceLua)删掉的继承标记在载入放弃后通常不补写:少一枚标记只影响活性 —— 一次跨节点落点回 18,
-	// scene_manager 随之请持有节点按会话结束释放、补写凭证(location-release-binding.md §12),下一次重试放行。
-	constexpr bool MayHaveDeletedCurrent(InheritClearResult result)
-	{
-		return result == InheritClearResult::kDeletedCurrent || result == InheritClearResult::kReplyLost;
-	}
-
-	// 已放弃那一轮载入的 A2′ 晚到、按"可能删掉了 epoch == N 的标记"记账时,补不补写(M7 + 复审 ownership-major)。
-	// 同节点重登不铸造,更新的一轮与已放弃的那一轮同为 epoch N,只靠 owner_epoch == N 条件拦不住;当场补写可能给
-	// 更新一轮的活持有者发放行证(回档)。资格改成 H / F / R 原件之后,补写只消费已放弃那一轮登记的原 H,
-	// 更新一轮登记时已把它轮换掉,脚本必然回 -2;这里的判定是在发命令之前就把这两种情形挡掉(纵深防御),并分开计数。
-	// 两种情形都**不**把补写转交给更新的一轮(InheritClearState::holderFence:"补写不得转交给更新的载入"):
-	// 更新一轮放弃时只按它自己的记账、用它自己登记的原 H 补写。
-	enum class AbandonedRewriteDecision : uint8_t
-	{
-		kRewriteNow,		   // 本节点既没有该玩家实体、也没有更新一轮的载入:当场条件补写
-		kDropNewerLoadPending, // 有更新一轮的待入场条目:它的登记已换掉原 H,丢弃补写(计 inherit_rewrite_dropped_newer_load)
-		kDropNodeHolds,		   // 本节点已有该玩家实体 = 本节点就是持有者:丢弃补写(少一枚标记只会让一次重登回 18)
-
-		kCount
-	};
-
-	constexpr AbandonedRewriteDecision DecideAbandonedRewrite(bool nodeHoldsPlayer, bool newerLoadPending)
-	{
-		if (nodeHoldsPlayer)
-		{
-			return AbandonedRewriteDecision::kDropNodeHolds;
-		}
-		return newerLoadPending ? AbandonedRewriteDecision::kDropNewerLoadPending : AbandonedRewriteDecision::kRewriteNow;
-	}
+	// 载入被放弃(会话在载入期间取消 / 载入失败 / 闸门拒绝 / 入场资格被更新世代取代)时**不补写**标记(M7,2026-12-07 退役)。
+	// 继承来的标记是入场登记删掉的,不是 A2′:原来按"A2′ 应答丢失 = 可能删了当前代际"记账、放弃时补写,确认脚本只读之后
+	// 这个前提不成立,记账与补写都已删除。少一枚标记只影响活性:一次跨节点落点回 18,scene_manager 随即请持有节点按会话结束
+	// 释放、补写凭证(location-release-binding.md §12),下一次重试放行;不回档、不盖档。也不改成"放弃时一律补写":
+	// 入场登记只在首次读到时抓一次 prior(RoleAdmissionSystem 的 fencePrior)并按它重放 CAS,放弃时把原 H 轮换成 F,
+	// 可能让同节点更新世代在途的登记一直回 -2、到截止被拒(cross-zone-scene-travel.md「2026-12-07 A2′ 结果码收口与 M7 退役」)。
 
 	// 一次载入生命周期里 A2′ 的进度(只描述"针对 targetEpoch 的那一次",targetEpoch 变了就重新开始)。
-	enum class InheritClearPhase : uint8_t
+	enum class FenceConfirmPhase : uint8_t
 	{
 		kNone,		// 没发过(还没来得及发)
 		kInFlight,	// EVAL 已发出、应答未到
 		kRetryWait, // 上一次失败,等下一次重发
-		kConfirmed, // 本 targetEpoch 的这一次返回了非 -1
+		kConfirmed, // 本 targetEpoch 的这一次回了 0(FenceConfirmResult::kConfirmed)
 
 		kCount
 	};
 
 	// 载入完成(HandlePlayerAsyncLoaded)时建不建实体(M10 三态)。
-	enum class InheritGateDecision : uint8_t
+	enum class FenceConfirmGateDecision : uint8_t
 	{
 		kProceed, // 建实体
 		kWait,	  // 暂存载入结果,等 A2′ 应答 / 重发
@@ -377,41 +337,41 @@ namespace exit_release_mark
 	// 只认"本 ctx.ownerEpoch 的那一次":targetEpoch ≠ ctxEpoch 时不能拿别的 epoch 的确认冒充(M2 / M10)。
 	// ctxEpoch == 0 不直接放行(复审 ownership-major):没有针对它确认过就拒,fail-closed。
 	// 核对不过(-1)与重发耗尽不在这里判:它们在应答 / 定时器里当场拒绝,待入场条目随之擦除,走不到闸门。
-	constexpr InheritGateDecision DecideInheritGate(uint64_t ctxEpoch, uint64_t targetEpoch, InheritClearPhase phase)
+	constexpr FenceConfirmGateDecision DecideFenceConfirmGate(uint64_t ctxEpoch, uint64_t targetEpoch, FenceConfirmPhase phase)
 	{
 		if (targetEpoch != ctxEpoch)
 		{
-			return InheritGateDecision::kRefuse; // 没有针对这个 epoch 发过 A2′:fail-closed
+			return FenceConfirmGateDecision::kRefuse; // 没有针对这个 epoch 发过 A2′:fail-closed
 		}
 		switch (phase)
 		{
-		case InheritClearPhase::kConfirmed:
-			return InheritGateDecision::kProceed;
-		case InheritClearPhase::kInFlight:
-		case InheritClearPhase::kRetryWait:
-			return InheritGateDecision::kWait;
+		case FenceConfirmPhase::kConfirmed:
+			return FenceConfirmGateDecision::kProceed;
+		case FenceConfirmPhase::kInFlight:
+		case FenceConfirmPhase::kRetryWait:
+			return FenceConfirmGateDecision::kWait;
 		default:
-			return InheritGateDecision::kRefuse;
+			return FenceConfirmGateDecision::kRefuse;
 		}
 	}
 
-	// 失败重发的上限(M10):总共最多 kInheritClearMaxAttempts 次(首发 + 3 次重发),且从首发起不超过
-	// kInheritClearDeadline(单调时钟)。在途超过截止时刻同样放弃(黑洞连接不会回空应答)。
+	// 失败重发的上限(M10):总共最多 kFenceConfirmMaxAttempts 次(首发 + 3 次重发),且从首发起不超过
+	// kFenceConfirmDeadline(单调时钟)。在途超过截止时刻同样放弃(黑洞连接不会回空应答)。
 	// 重发只由 RedisSystem 的 1s 定时器驱动,实际间隔按 1s 取整。Redis 重连成功时不提前补发:负责人 2026-11-05 定
 	// 「重连成功不做业务逻辑」(docs/design/infra-reconnect-overview.md R14)。
 	using Clock = std::chrono::steady_clock;
-	inline constexpr uint32_t kInheritClearMaxAttempts = 4;
-	inline constexpr std::chrono::milliseconds kInheritClearDeadline{5000};
+	inline constexpr uint32_t kFenceConfirmMaxAttempts = 4;
+	inline constexpr std::chrono::milliseconds kFenceConfirmDeadline{5000};
 
 	// 第 attemptsSent 次失败后到下一次重发的最短间隔:250ms → 500ms → 1000ms(封顶)。
-	constexpr std::chrono::milliseconds InheritClearRetryDelay(uint32_t attemptsSent)
+	constexpr std::chrono::milliseconds FenceConfirmRetryDelay(uint32_t attemptsSent)
 	{
 		const uint32_t shift = attemptsSent == 0 ? 0 : (attemptsSent - 1 > 2 ? 2 : attemptsSent - 1);
 		return std::chrono::milliseconds(250 << shift);
 	}
 
-	constexpr bool IsInheritClearExhausted(uint32_t attemptsSent, Clock::duration elapsedSinceFirstSend)
+	constexpr bool IsFenceConfirmExhausted(uint32_t attemptsSent, Clock::duration elapsedSinceFirstSend)
 	{
-		return attemptsSent >= kInheritClearMaxAttempts || elapsedSinceFirstSend >= kInheritClearDeadline;
+		return attemptsSent >= kFenceConfirmMaxAttempts || elapsedSinceFirstSend >= kFenceConfirmDeadline;
 	}
 } // namespace exit_release_mark

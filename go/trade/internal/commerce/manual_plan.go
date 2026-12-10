@@ -41,11 +41,11 @@ type manualContext struct {
 // planManualAction 按动作改合同(r、w 原地改),回结果。调用前腿的结局都已补记(settleLegOutcomes)。
 func planManualAction(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow, c manualContext) (ManualResult, error) {
 	if r.Status != Manual || w.Stage != "manual" {
-		return ManualResult{}, notAllowed("合同不在人工状态(status=%d stage=%q)", r.Status, w.Stage)
+		return ManualResult{}, notAllowed("contract is not in manual state (status=%d stage=%q)", r.Status, w.Stage)
 	}
 	q := w.GetQuarantine()
 	if q == nil || q.Stage == "" {
-		return ManualResult{}, notAllowed("合同没有转人工记录,只能取证后手工处理")
+		return ManualResult{}, notAllowed("contract has no quarantine record; collect evidence and handle it by hand")
 	}
 	if err := roleChangeBlocker(r, c); err != nil {
 		return ManualResult{}, err
@@ -73,13 +73,13 @@ func planManualAction(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWo
 	case ManualCloseAsIs:
 		err = planOfficialCloseAsIs(r, w, &result)
 	default:
-		err = notAllowed("未知动作 %q", c.req.Action)
+		err = notAllowed("unknown action %q", c.req.Action)
 	}
 	if err != nil {
 		return ManualResult{}, err
 	}
 	if len(result.NewLegs) > maxNewLegsPerStep {
-		return ManualResult{}, notAllowed("要新建 %d 条腿,超过引擎单步上限 %d", len(result.NewLegs), maxNewLegsPerStep)
+		return ManualResult{}, notAllowed("plan would create %d legs, exceeding the engine per-step limit %d", len(result.NewLegs), maxNewLegsPerStep)
 	}
 	result.Stage, result.Status = w.Stage, r.Status
 	return result, nil
@@ -98,15 +98,15 @@ func roleChangeBlocker(r *tradepb.TradeCommerceRecord, c manualContext) error {
 	case r.Kind == 1 && (c.req.Action == ManualRefund || c.req.Action == ManualCloseAsIs):
 		return nil
 	case r.Kind == 1:
-		return notAllowed("买家角色已不归原身份(%s),官方合同不改绑:付款没被修订、发放也没到账的用 refund 转退款,其余用 close-as-is 就地结案", describeRoleChanges(c.changes))
+		return notAllowed("buyer role no longer belongs to the original identity (%s) and official contracts are not redirected: use refund when the payment is valid and the credit never arrived, otherwise close it in place with close-as-is", describeRoleChanges(c.changes))
 	}
-	return notAllowed("参与方已不归原身份(%s),先用 redirect 改绑", describeRoleChanges(c.changes))
+	return notAllowed("participant no longer belongs to the original identity (%s), redirect it first", describeRoleChanges(c.changes))
 }
 
 // planResume 回到转人工之前的阶段,由引擎重新判定。
 func planResume(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow, q *tradepb.TradeCommerceQuarantine) error {
 	if reissuable(q) {
-		return notAllowed("发放没到账,重新判定还是转人工,用 reissue 或 refund")
+		return notAllowed("credit never arrived and re-evaluation would quarantine it again, use reissue or refund")
 	}
 	w.Stage, r.Status = q.Stage, q.Status
 	return nil
@@ -116,7 +116,7 @@ func planResume(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow
 // 原腿标被它取代;回到原阶段,原阶段的判定(finalCredits / officialHeld)只看没被取代的腿。
 func planReissue(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow, q *tradepb.TradeCommerceQuarantine, result *ManualResult) error {
 	if !reissuable(q) {
-		return notAllowed("reissue 只处理发放或付款修订扣回没到账的合同(原因 %s,原阶段 %s)", q.Reason, q.Stage)
+		return notAllowed("reissue only handles contracts whose credit or payment-revision reversal never arrived (reason %s, original stage %s)", q.Reason, q.Stage)
 	}
 	var failed []*tradepb.TradeCommerceLeg
 	if q.GetReason() == manualReasonPaymentReversal {
@@ -125,7 +125,7 @@ func planReissue(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflo
 		failed = failedCredits(w)
 	}
 	if len(failed) == 0 {
-		return notAllowed("没有没到账的发放或扣回腿")
+		return notAllowed("no credit or reversal leg failed to arrive")
 	}
 	for _, l := range failed {
 		role := reissueRole(w, l.Role)
@@ -251,31 +251,31 @@ func refundBlockers(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWork
 	switch r.Kind {
 	case 1:
 		// 官方合同的 refund 不走托管退回(planManualAction 分给 planOfficialRefund);别的路径走到这里一律拒绝。
-		return notAllowed("官方合同没有托管可退,退的是人民币原款,由商城订单完成")
+		return notAllowed("official contracts have no escrow to return; the RMB payment is refunded through the mall order")
 	case 6:
-		return notAllowed("人民币寄售有自己的退回流程")
+		return notAllowed("RMB consignment has its own return flow")
 	case BidKind:
 		// 被拍品引用的出价,冻结款归拍品结算(结拍时铸给卖家的货款就是它);没被引用的只属于出价人自己。
 		// 转人工的出价不会再被拍品接受(acceptBid 只接 bid_ready),所以「不引用」确认之后不会再变。
 		switch {
 		case c.lot == nil:
 		case c.lotW == nil:
-			return notAllowed("拍品 %d 的 workflow 解不开,判不了它是否引用这条出价", c.lot.CommerceId)
+			return notAllowed("workflow of auction lot %d cannot be decoded, so it is unknown whether the lot references this bid", c.lot.CommerceId)
 		case c.lotW.WinningBidId == r.CommerceId:
-			return notAllowed("拍品 %d 引用这条出价,冻结款归拍品结算:拍品已结案用 resume,拍品转人工用 void-auction", c.lot.CommerceId)
+			return notAllowed("auction lot %d references this bid and its frozen funds settle with the lot: use resume if the lot is closed, void-auction if the lot is in manual", c.lot.CommerceId)
 		}
 	case 4:
 		switch {
 		case r.Side == 0:
-			return notAllowed("成交子单的资产来自两张母单,不能单独退回;没到账的用 reissue 或 partial")
+			return notAllowed("a matched child contract takes its assets from two parent orders and cannot be returned on its own; use reissue or partial for what never arrived")
 		case r.FilledQuantity > r.Quantity:
-			return notAllowed("市场单已成交量 %d 超过总量 %d,数据自相矛盾,只能取证后手工处理", r.FilledQuantity, r.Quantity)
+			return notAllowed("market order filled quantity %d exceeds total quantity %d, the data contradicts itself; collect evidence and handle it by hand", r.FilledQuantity, r.Quantity)
 		case r.FilledQuantity > 0 && r.FilledQuantity == r.Quantity:
-			return notAllowed("市场单已全部成交,托管里没有剩余可退;用 resume 等成交子单收尾")
+			return notAllowed("market order is fully filled and the escrow has nothing left to return; use resume and let the matched child contracts finish")
 		}
 	case 5:
 		if w.HighestBidder != 0 {
-			return notAllowed("拍品已有出价,托管与竞价合同互相引用,用 void-auction")
+			return notAllowed("auction lot already has a bid and the escrow and bid contracts reference each other, use void-auction")
 		}
 	}
 	return refundCommon(w)
@@ -289,16 +289,16 @@ func refundBlockers(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWork
 func refundCommon(w *tradepb.TradeCommerceWorkflow) error {
 	for _, l := range w.Legs {
 		if l.Stream == 4 && l.Outcome == partialOutcome {
-			return notAllowed("发放腿 %s 部分到账过,不能整单退回;缺口没到账的用 reissue", l.Role)
+			return notAllowed("credit leg %s was partially credited, the order cannot be returned in full; use reissue if the shortfall never arrived", l.Role)
 		}
 		if l.Stream != 4 || l.SupersededBy != "" {
 			continue
 		}
 		if applied(l) {
-			return notAllowed("发放腿 %s 已经到账,不能整单退回;没到账的用 reissue", l.Role)
+			return notAllowed("credit leg %s already arrived, the order cannot be returned in full; use reissue for what never arrived", l.Role)
 		}
 		if isRefundLeg(l.Role) {
-			return notAllowed("合同已经整单退回过(腿 %s);退回没到账用 reissue", l.Role)
+			return notAllowed("contract was already returned in full (leg %s); use reissue if the return never arrived", l.Role)
 		}
 	}
 	return nil
@@ -317,7 +317,7 @@ func refundReturns(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkf
 		case applied(l):
 			var err error
 			if b, err = Transfer(l.Bundle, l.Snapshot); err != nil {
-				return nil, notAllowed("腿 %s 已扣出但托管原件转不动,要按 player_snapshot 人工补发: %v", l.Role, err)
+				return nil, notAllowed("leg %s was debited but its escrowed original cannot be transferred, reissue it by hand from player_snapshot: %v", l.Role, err)
 			}
 			if r.Kind == 4 && r.Side != 0 && l.Role == "seller_debit" {
 				if b, err = marketRemainder(r); err != nil {
@@ -326,7 +326,7 @@ func refundReturns(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkf
 			}
 		case l.Outcome == partialOutcome:
 			if b = taken[l.Role]; b == nil {
-				return nil, notAllowed("腿 %s 部分扣出,用 partial 给出它的缺口", l.Role)
+				return nil, notAllowed("leg %s was partially debited, give its shortfall with partial", l.Role)
 			}
 		default:
 			continue // 没扣到,资产还在玩家身上
@@ -367,7 +367,7 @@ func applyRefund(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflo
 //   - 托管扣款腿:交易没有托管齐,按整单退回结案,这条腿只退实际扣到的部分。
 func planPartial(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow, q *tradepb.TradeCommerceQuarantine, c manualContext, result *ManualResult) error {
 	if r.Kind == 1 {
-		return notAllowed("官方商城的部分发放要和商城订单一起处理,不在这里")
+		return notAllowed("partial credit of an official mall order must be handled together with the mall order, not here")
 	}
 	type shortfall struct {
 		leg     *tradepb.TradeCommerceLeg
@@ -381,17 +381,17 @@ func planPartial(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflo
 		l := leg(w, part.Leg)
 		switch {
 		case l == nil:
-			return notAllowed("合同里没有腿 %s", part.Leg)
+			return notAllowed("contract has no leg %s", part.Leg)
 		case l.SupersededBy != "":
-			return notAllowed("腿 %s 已被 %s 取代", l.Role, l.SupersededBy)
+			return notAllowed("leg %s is superseded by %s", l.Role, l.SupersededBy)
 		case l.Outcome != partialOutcome:
-			return notAllowed("腿 %s 不是部分发放(结局 %d)", l.Role, l.Outcome)
+			return notAllowed("leg %s is not partially applied (outcome %d)", l.Role, l.Outcome)
 		}
 		named[l.Role] = true
 		if l.Stream == 4 {
 			missing, err := creditShortfall(l.Bundle, part.Missing)
 			if err != nil {
-				return notAllowed("腿 %s: %v", l.Role, err)
+				return notAllowed("leg %s: %v", l.Role, err)
 			}
 			credits = append(credits, shortfall{leg: l, missing: missing})
 			parts = append(parts, &tradepb.TradeCommercePartialPart{Leg: l.Role, Missing: missing})
@@ -399,22 +399,22 @@ func planPartial(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflo
 		}
 		got, missing, err := debitTaken(l.Bundle, part.Missing)
 		if err != nil {
-			return notAllowed("腿 %s: %v", l.Role, err)
+			return notAllowed("leg %s: %v", l.Role, err)
 		}
 		taken[l.Role] = got
 		parts = append(parts, &tradepb.TradeCommercePartialPart{Leg: l.Role, Missing: missing})
 	}
 	for _, l := range w.Legs {
 		if l.SupersededBy == "" && l.Outcome == partialOutcome && !named[l.Role] {
-			return notAllowed("腿 %s 也是部分发放,要在同一次 partial 里一起给出缺口", l.Role)
+			return notAllowed("leg %s is also partially applied, give its shortfall in the same partial", l.Role)
 		}
 	}
 	if len(credits) > 0 && len(taken) > 0 {
-		return notAllowed("发放腿与托管扣款腿不能在一次 partial 里混着处理")
+		return notAllowed("credit legs and escrow debit legs cannot be mixed in one partial")
 	}
 	if r.Kind == 6 && len(taken) > 0 {
 		// 人民币寄售只放开交付腿的缺口补发(jubaozhai-market.md §16.1):托管没扣齐要退,钱在商城,得和商城订单一起处理。
-		return notAllowed("人民币寄售的托管部分扣出要和商城订单一起处理,不在这里")
+		return notAllowed("partial escrow debit of an RMB consignment must be handled together with the mall order, not here")
 	}
 	if len(taken) > 0 {
 		if err := planRefund(r, w, c, taken, result); err != nil {
@@ -470,10 +470,10 @@ func missingUnits(m PartialMissing) map[assetUnit]bool {
 // 那说明证据读错了,照它补就会把已到账的再发一遍。
 func creditShortfall(b *assetpb.AssetBundle, m PartialMissing) (*assetpb.AssetBundle, error) {
 	if m.empty() {
-		return nil, errors.New("缺口为空")
+		return nil, errors.New("shortfall is empty")
 	}
 	if len(b.GetItemUuids()) > 0 || b.GetPetId() != 0 {
-		return nil, errors.New("发放腿带着扣出用的选择字段,数据不对,只能取证后手工处理")
+		return nil, errors.New("credit leg carries debit-only selection fields, the data is wrong; collect evidence and fix it by hand")
 	}
 	var order []assetUnit
 	for _, it := range b.GetItemInstances() {
@@ -488,7 +488,7 @@ func creditShortfall(b *assetpb.AssetBundle, m PartialMissing) (*assetpb.AssetBu
 	positions := make(map[assetUnit]int, len(order))
 	for i, u := range order {
 		if _, dup := positions[u]; dup {
-			return nil, fmt.Errorf("包里 %s 不止一条,缺口点名不清,只能取证后手工处理", u)
+			return nil, fmt.Errorf("bundle has more than one %s, the shortfall is ambiguous; collect evidence and fix it by hand", u)
 		}
 		positions[u] = i
 	}
@@ -497,17 +497,17 @@ func creditShortfall(b *assetpb.AssetBundle, m PartialMissing) (*assetpb.AssetBu
 	for u := range missing {
 		i, ok := positions[u]
 		if !ok {
-			return nil, fmt.Errorf("包里没有 %s", u)
+			return nil, fmt.Errorf("bundle has no %s", u)
 		}
 		first = min(first, i)
 	}
 	for i := first; i < len(order); i++ {
 		if !missing[order[i]] {
-			return nil, fmt.Errorf("缺口不符合 scene 的发放顺序:%s 没到账,排在它后面的 %s 却算到账了(资产通道 §4.33)", order[first], order[i])
+			return nil, fmt.Errorf("shortfall does not follow the scene credit order: %s was not credited but %s after it counts as credited (asset channel §4.33)", order[first], order[i])
 		}
 	}
 	if first == 0 && len(b.GetItems()) == 0 {
-		return nil, errors.New("缺口是整条腿:一件都没到账就不是部分发放,用 reissue")
+		return nil, errors.New("shortfall covers the whole leg: nothing was credited, so this is not a partial credit; use reissue")
 	}
 	out := &assetpb.AssetBundle{}
 	for _, it := range b.GetItemInstances() {
@@ -535,7 +535,7 @@ func creditShortfall(b *assetpb.AssetBundle, m PartialMissing) (*assetpb.AssetBu
 //     要按 player_snapshot 人工补发。
 func debitTaken(b *assetpb.AssetBundle, m PartialMissing) (taken, missing *assetpb.AssetBundle, err error) {
 	if m.empty() {
-		return nil, nil, errors.New("缺口为空")
+		return nil, nil, errors.New("shortfall is empty")
 	}
 	selected := make(map[uint64]bool, len(b.GetItemUuids()))
 	for _, id := range b.GetItemUuids() {
@@ -543,16 +543,16 @@ func debitTaken(b *assetpb.AssetBundle, m PartialMissing) (taken, missing *asset
 	}
 	for _, id := range m.Instances {
 		if !selected[id] {
-			return nil, nil, fmt.Errorf("包里没有实例 %d", id)
+			return nil, nil, fmt.Errorf("bundle has no instance %d", id)
 		}
 	}
 	if m.Pet && b.GetPetId() == 0 {
-		return nil, nil, errors.New("包里没有宝宝")
+		return nil, nil, errors.New("bundle has no pet")
 	}
 	positions := make(map[uint32]int, len(b.GetCurrencies()))
 	for i, cur := range b.GetCurrencies() {
 		if _, dup := positions[cur.GetCurrencyType()]; dup {
-			return nil, nil, fmt.Errorf("包里货币 %d 不止一条,缺口点名不清,只能取证后手工处理", cur.GetCurrencyType())
+			return nil, nil, fmt.Errorf("bundle has more than one entry for currency %d, the shortfall is ambiguous; collect evidence and fix it by hand", cur.GetCurrencyType())
 		}
 		positions[cur.GetCurrencyType()] = i
 	}
@@ -561,7 +561,7 @@ func debitTaken(b *assetpb.AssetBundle, m PartialMissing) (taken, missing *asset
 	for _, t := range m.Currencies {
 		i, ok := positions[t]
 		if !ok {
-			return nil, nil, fmt.Errorf("包里没有货币 %d", t)
+			return nil, nil, fmt.Errorf("bundle has no currency %d", t)
 		}
 		missingCurrency[t] = true
 		firstCurrency = min(firstCurrency, i)
@@ -569,13 +569,13 @@ func debitTaken(b *assetpb.AssetBundle, m PartialMissing) (taken, missing *asset
 	allCurrencyMissing := len(m.Currencies) == len(b.GetCurrencies())
 	switch {
 	case len(m.Currencies) > 0 && len(m.Currencies) != len(b.GetCurrencies())-firstCurrency:
-		return nil, nil, errors.New("缺口不符合 scene 的扣款顺序:货币缺的必须是包里的最后几条")
+		return nil, nil, errors.New("shortfall does not follow the scene debit order: missing currencies must be the last entries of the bundle")
 	case len(m.Instances) > 0 && (b.GetPetId() != 0 && !m.Pet || !allCurrencyMissing):
-		return nil, nil, errors.New("缺口不符合 scene 的扣款顺序:有实例没扣到时,宝宝和全部货币也不会扣")
+		return nil, nil, errors.New("shortfall does not follow the scene debit order: when an instance was not debited, the pet and all currencies are not debited either")
 	case m.Pet && !allCurrencyMissing:
-		return nil, nil, errors.New("缺口不符合 scene 的扣款顺序:宝宝没扣到时,全部货币也不会扣")
+		return nil, nil, errors.New("shortfall does not follow the scene debit order: when the pet was not debited, no currency is debited either")
 	case len(m.Instances) < len(b.GetItemUuids()) || b.GetPetId() != 0 && !m.Pet:
-		return nil, nil, errors.New("扣到的部分里有实例或宝宝:部分扣出不留托管原件,退不了,要按 player_snapshot 人工补发")
+		return nil, nil, errors.New("the debited part includes an instance or a pet: a partial debit keeps no escrowed original and cannot be returned; reissue it by hand from player_snapshot")
 	}
 	taken = &assetpb.AssetBundle{}
 	for _, item := range b.GetItems() {
@@ -593,7 +593,7 @@ func debitTaken(b *assetpb.AssetBundle, m PartialMissing) (taken, missing *asset
 		}
 	}
 	if emptyBundle(taken) {
-		return nil, nil, errors.New("缺口是整条腿:一件都没扣到就不是部分扣出")
+		return nil, nil, errors.New("shortfall covers the whole leg: nothing was debited, so this is not a partial debit")
 	}
 	return taken, missing, nil
 }
@@ -608,7 +608,7 @@ func debitTaken(b *assetpb.AssetBundle, m PartialMissing) (taken, missing *asset
 //   - 回到转人工之前的阶段;另一方也已不归原身份时保持人工,等它也改绑。
 func planRedirect(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow, q *tradepb.TradeCommerceQuarantine, c manualContext, result *ManualResult) error {
 	if r.Kind == 1 || r.Kind == 6 {
-		return notAllowed("官方商城与人民币寄售不改绑:它们的归属核对在商城订单与角色过户流程里")
+		return notAllowed("official mall and RMB consignment contracts are not redirected: their ownership checks live in the mall order and role transfer flows")
 	}
 	var p *contractParty
 	parties := contractParties(r, w)
@@ -619,9 +619,9 @@ func planRedirect(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkfl
 	}
 	switch {
 	case p == nil:
-		return notAllowed("合同没有 %s 一方", c.req.Party)
+		return notAllowed("contract has no %s party", c.req.Party)
 	case p.identity == nil:
-		return notAllowed("合同缺 %s 的原归属身份,只能取证后手工修数据", p.name)
+		return notAllowed("contract is missing the original ownership identity of %s; collect evidence and fix the data by hand", p.name)
 	}
 	var change *partyRoleChange
 	for i := range c.changes {
@@ -631,15 +631,15 @@ func planRedirect(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkfl
 	}
 	switch {
 	case change == nil:
-		return notAllowed("%s 的角色 %d 仍归原身份(或副本判不了),不能改绑", p.name, p.player)
+		return notAllowed("%s role %d still belongs to the original identity (or the replica cannot tell), it cannot be redirected", p.name, p.player)
 	case c.target == nil:
-		return notAllowed("读不到目标角色 %d 的归属", c.req.To)
+		return notAllowed("cannot read the ownership of target role %d", c.req.To)
 	case c.target.GetAccount() != p.identity.GetAccount():
-		return notAllowed("目标角色 %d 不属于这一方的原账号", c.req.To)
+		return notAllowed("target role %d does not belong to this party's original account", c.req.To)
 	}
 	for _, other := range parties {
 		if other.name != p.name && other.player == c.req.To {
-			return notAllowed("目标角色 %d 是合同的另一方", c.req.To)
+			return notAllowed("target role %d is the other party of the contract", c.req.To)
 		}
 	}
 	after := &tradepb.TradeRoleIdentity{Account: p.identity.GetAccount(), OwnerRevision: c.target.GetOwnerRevision()}
@@ -687,32 +687,32 @@ func planRedirect(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkfl
 // bid_refund(与被超价同一条路),由引擎退回冻结款。两张合同是一笔交易的两半,要么一起成交、要么一起退回。
 func planVoidAuction(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow, c manualContext, result *ManualResult) error {
 	if r.Kind != 5 {
-		return notAllowed("void-auction 只用于拍品(这是 kind=%d)", r.Kind)
+		return notAllowed("void-auction only applies to auction lots (this is kind=%d)", r.Kind)
 	}
 	if w.HighestBidder == 0 || w.WinningBidId == 0 {
-		return notAllowed("拍品没有出价,用 refund")
+		return notAllowed("auction lot has no bid, use refund")
 	}
 	bid, bw := c.bid, c.bidW
 	switch {
 	case bid == nil || bw == nil:
-		return notAllowed("读不到拍品引用的出价 %d", w.WinningBidId)
+		return notAllowed("cannot read bid %d referenced by the auction lot", w.WinningBidId)
 	case w.WinningBidId != bid.CommerceId:
-		return notAllowed("拍品引用的是出价 %d,不是 %d", w.WinningBidId, bid.CommerceId)
+		return notAllowed("auction lot references bid %d, not %d", w.WinningBidId, bid.CommerceId)
 	case bid.Kind != BidKind || bid.ParentId != r.CommerceId:
-		return notAllowed("合同 %d 不是这件拍品的出价", bid.CommerceId)
+		return notAllowed("contract %d is not a bid on this auction lot", bid.CommerceId)
 	case len(c.bidChanges) > 0:
-		return notAllowed("出价人已不归原身份(%s),先对出价 redirect", describeRoleChanges(c.bidChanges))
+		return notAllowed("bidder no longer belongs to the original identity (%s), redirect the bid first", describeRoleChanges(c.bidChanges))
 	}
 	held := bw.Stage == "bid_held" || bid.Status == Manual && bw.Stage == "manual" && bw.GetQuarantine().GetStage() == "bid_held"
 	if !held {
-		return notAllowed("出价 %d 不在 bid_held(stage=%q),拍品与它的引用对不上,只能取证后手工处理", bid.CommerceId, bw.Stage)
+		return notAllowed("bid %d is not in bid_held (stage=%q), the auction lot and its reference disagree; collect evidence and handle it by hand", bid.CommerceId, bw.Stage)
 	}
 	if !applied(leg(bw, "bid_debit")) {
-		return notAllowed("出价 %d 的冻结款没扣到", bid.CommerceId)
+		return notAllowed("frozen funds of bid %d were not debited", bid.CommerceId)
 	}
 	for _, l := range bw.Legs {
 		if l.Stream == 4 && l.SupersededBy == "" && done(l) {
-			return notAllowed("出价 %d 已有发放腿 %s,对不上 bid_held", bid.CommerceId, l.Role)
+			return notAllowed("bid %d already has credit leg %s, which contradicts bid_held", bid.CommerceId, l.Role)
 		}
 	}
 	if err := refundCommon(w); err != nil {
@@ -720,11 +720,11 @@ func planVoidAuction(r *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWor
 	}
 	debit := leg(w, "seller_debit")
 	if !applied(debit) {
-		return notAllowed("拍品托管没扣到,对不上已有出价")
+		return notAllowed("auction lot escrow was not debited, which contradicts the existing bid")
 	}
 	back, err := Transfer(debit.Bundle, debit.Snapshot)
 	if err != nil {
-		return notAllowed("拍品托管原件转不动,要按 player_snapshot 人工补发: %v", err)
+		return notAllowed("escrowed original of the auction lot cannot be transferred, reissue it by hand from player_snapshot: %v", err)
 	}
 	applyRefund(r, w, []plannedLeg{{role: refundLegRole(debit.Role), player: refundRecipient(r, debit), owner: debit.PlayerId, bundle: back}}, result)
 	var bidQuarantine *tradepb.TradeCommerceQuarantine

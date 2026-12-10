@@ -149,10 +149,10 @@ type Config struct {
 
 func (c Config) withDefaults() (Config, error) {
 	if c.Service == "" {
-		return c, errors.New("assetopwake: Service 必填(进去重键)")
+		return c, errors.New("assetopwake: Service is required (part of the dedup key)")
 	}
 	if c.Concurrency < 0 || c.DedupTTL < 0 || c.WakeTimeout < 0 {
-		return c, fmt.Errorf("assetopwake: 参数不得为负(Concurrency=%d DedupTTL=%v WakeTimeout=%v)",
+		return c, fmt.Errorf("assetopwake: parameters must not be negative (Concurrency=%d DedupTTL=%v WakeTimeout=%v)",
 			c.Concurrency, c.DedupTTL, c.WakeTimeout)
 	}
 	if c.Concurrency == 0 {
@@ -265,14 +265,14 @@ type Subscriber struct {
 // counter 可为 nil(不计数)。
 func New(client redis.UniversalClient, cfg Config, waker Waker, counter Counter) (*Subscriber, error) {
 	if client == nil {
-		return nil, errors.New("assetopwake: 缺少 Redis 客户端")
+		return nil, errors.New("assetopwake: missing Redis client")
 	}
 	return newSubscriber(goRedisBus{c: client}, cfg, waker, counter)
 }
 
 func newSubscriber(b bus, cfg Config, waker Waker, counter Counter) (*Subscriber, error) {
 	if waker == nil {
-		return nil, errors.New("assetopwake: 缺少 Waker(assetop.Loop)")
+		return nil, errors.New("assetopwake: missing Waker (assetop.Loop)")
 	}
 	cfg, err := cfg.withDefaults()
 	if err != nil {
@@ -607,10 +607,10 @@ func (s *Subscriber) wake(ctx context.Context, playerID uint64) {
 func ParsePlayerID(payload string) (uint64, error) {
 	id, err := strconv.ParseUint(payload, 10, 64)
 	if err != nil {
-		return 0, fmt.Errorf("assetopwake: player_id 不是十进制无符号整数: %w", err)
+		return 0, fmt.Errorf("assetopwake: player_id is not a decimal unsigned integer: %w", err)
 	}
 	if id == 0 {
-		return 0, errors.New("assetopwake: player_id 为 0")
+		return 0, errors.New("assetopwake: player_id is 0")
 	}
 	return id, nil
 }

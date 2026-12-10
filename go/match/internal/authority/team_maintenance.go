@@ -212,7 +212,7 @@ func (s *Store) FinishTeamLaunchTx(ctx context.Context, tx *sql.Tx, launch *team
 	if state != 4 && state != 5 {
 		return ErrDirectConflict
 	}
-	if state == 5 && (launch.TargetSize > launch.MemberCount || TeamLaunchMode(launch) == uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM)) {
+	if state == 5 && (launch.TargetSize > launch.MemberCount || isPvpTeamSideMode(TeamLaunchMode(launch))) {
 		return s.requeueFailedTeamLaunchTx(ctx, tx, launch)
 	}
 	if _, err := tx.ExecContext(ctx, "UPDATE team_launch SET state=? WHERE actor_id=? AND request_high=? AND request_low=? AND state=3", state, launch.ActorId, launch.RequestHigh, launch.RequestLow); err != nil {
@@ -279,6 +279,7 @@ func (s *Store) requeueFailedTeamLaunchTx(ctx context.Context, tx *sql.Tx, launc
 
 // 建房成功只能解名册锁；原成员全部由ready终态CAS释放后，才关闭挂起域原件。
 // 队伍可以已经解散，恢复仍沿原launch/P，不把当前名单当成旧对局的成员。
+// 删角成员的票由他的删角收尾释放(RoleFencePurge),他的副本墓碑在这里算放行(lockClosingTeamOriginals),同队其他人照常关单。
 func (s *Store) CloseCompletedTeamLaunch(ctx context.Context, observed *teampb.TeamLaunchRecord) error {
 	return s.Fenced(ctx, func() error { return s.closeCompletedTeamLaunchOnce(ctx, observed) })
 }
@@ -293,7 +294,7 @@ func (s *Store) closeCompletedTeamLaunchOnce(ctx context.Context, observed *team
 		return err
 	}
 	defer tx.Rollback()
-	if err = s.LockTeamOriginals(ctx, tx, teamLaunchOriginals(data)); err != nil {
+	if err = s.lockClosingTeamOriginals(ctx, tx, teamLaunchOriginals(data)); err != nil {
 		return err
 	}
 	var version uint64

@@ -94,7 +94,10 @@ CREATE TABLE IF NOT EXISTS writer_slot (
  CONSTRAINT chk_writer_slot_state CHECK(state IN (1,2)),
  CONSTRAINT chk_writer_slot_epoch CHECK(writer_epoch>0),
  CONSTRAINT chk_writer_slot_touch CHECK(lock_touch IN (0,1))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='writer_slot';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='writer_slot' /*T! PARTITION BY HASH(slot) PARTITIONS 16 */;
+-- 上面的 /*T! */ 子句只在 TiDB 上执行(按槽号分区,docs/design/db-write-fencing-mysql.md 2026-12-07),这份脚本只给 dev 的单实例 MySQL,
+-- 在那里它只是注释;留着是因为 TestGatewayTablesCarryWriterGate 要求与 catalog.go 逐字相同。TiDB 上的 mmorpg 由 gateway-schema Job
+-- 经 EnsureCatalogSchema 建,那一步同时设 merge_option=deny。
 
 CREATE TABLE IF NOT EXISTS writer_lifecycle_receipt (
  request_id BINARY(16) NOT NULL COMMENT 'pb:1',

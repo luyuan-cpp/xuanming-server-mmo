@@ -130,9 +130,9 @@ func RefuseLostCodeSections(cppFileName string, sections CodeSections) error {
 	for _, problem := range sections.Problems {
 		messages = append(messages, problem.Message)
 	}
-	return fmt.Errorf("%s：%d 处守护段结构损坏或非空却在新生成里没有位置，拒绝生成(宁可拒绝也不吞代码)："+
-		"请先补齐 / 删掉孤立的标记(结束标记须独占一行，段内不要夹带它的文本)，或把代码移进对应方法的第一个守护段 / "+
-		"文件开头的 FirstCode(或删除)，再生成：\n  %s",
+	return fmt.Errorf("%s: %d code section problems (broken structure, or non-empty with no place in the new output); refusing to generate (refuse rather than swallow code): "+
+		"first complete or delete the stray markers (an end marker must be on its own line, and section text must not contain it), or move the code into the first code section of the matching method / "+
+		"the FirstCode at the top of the file (or delete it), then regenerate:\n  %s",
 		cppFileName, len(sections.Problems), strings.Join(messages, "\n  "))
 }
 
@@ -227,9 +227,9 @@ func (p *codeParser) parse(scanner *bufio.Scanner) CodeSections {
 
 	switch {
 	case p.inFirstCode || p.inMethodCode:
-		p.problemf(CodeSectionBroken, p.sectionBeginLine, "守护段尚未闭合")
+		p.problemf(CodeSectionBroken, p.sectionBeginLine, "code section is not closed")
 	case p.inSkippedSection:
-		p.problemf(CodeSectionBroken, p.skippedBegin.number, "守护段尚未闭合")
+		p.problemf(CodeSectionBroken, p.skippedBegin.number, "code section is not closed")
 	}
 
 	if p.firstCode == "" {
@@ -253,7 +253,7 @@ func (p *codeParser) sectionProblemf(kind CodeSectionProblemKind, line int, sect
 		Kind:        kind,
 		Line:        line,
 		SectionName: sectionName,
-		Message:     fmt.Sprintf("第 %d 行：", line) + fmt.Sprintf(format, args...),
+		Message:     fmt.Sprintf("line %d: ", line) + fmt.Sprintf(format, args...),
 	})
 }
 
@@ -272,13 +272,13 @@ func (p *codeParser) handleGlobalCode(line string) bool {
 			// 缺 FirstCode 的文件里,第一个段落在签名不对应当前方法的函数体内:宽松解析照旧把它当 FirstCode,
 			// 但重生成会把它从那个函数里搬到文件开头(函数本身随之消失),语义已经变了,生成器应拒绝。
 			p.problemf(CodeSectionUnplaced, p.sectionBeginLine,
-				"%s 里的守护段是文件的第一个段,会被当成 FirstCode 搬到文件开头(该函数的签名不对应当前任何方法)", p.firstCodeFunction)
+				"the code section in %s is the first section of the file and would be moved to the top of the file as FirstCode (the function's signature matches no current method)", p.firstCodeFunction)
 		}
 		return true
 	}
 	if p.inFirstCode {
 		if isCodeSectionBeginMarker(strings.TrimSpace(line)) {
-			p.problemf(CodeSectionBroken, p.lineNumber, "守护段内不能嵌套守护段(第 %d 行的开始标记没有结束标记)", p.sectionBeginLine)
+			p.problemf(CodeSectionBroken, p.lineNumber, "code sections must not be nested (the begin marker on line %d has no end marker)", p.sectionBeginLine)
 		}
 		p.firstCode += line
 		return true
@@ -308,7 +308,7 @@ func (p *codeParser) handleMethodCode(line string) {
 	trimmed := strings.TrimSpace(line)
 	if p.inMethodCode {
 		if isCodeSectionBeginMarker(trimmed) {
-			p.problemf(CodeSectionBroken, p.lineNumber, "守护段内不能嵌套守护段(第 %d 行的开始标记没有结束标记)", p.sectionBeginLine)
+			p.problemf(CodeSectionBroken, p.lineNumber, "code sections must not be nested (the begin marker on line %d has no end marker)", p.sectionBeginLine)
 		}
 		p.currentCode += line
 		if strings.Contains(line, _config.Global.Naming.YourCodeEnd) {
@@ -342,7 +342,7 @@ func (p *codeParser) handleMethodCode(line string) {
 	}
 	if strings.Contains(line, _config.Global.Naming.YourCodeEnd) {
 		// 孤立的结束标记:只记问题、不当成任何段,等段的方法照旧等它的段。
-		p.problemf(CodeSectionBroken, p.lineNumber, "守护段结束标记没有对应开始标记")
+		p.problemf(CodeSectionBroken, p.lineNumber, "code section end marker has no matching begin marker")
 		return
 	}
 	p.trackFunctionBoundary(bare, trimmed)
@@ -351,7 +351,7 @@ func (p *codeParser) handleMethodCode(line string) {
 // finishMethodCode:当前方法段闭合,归入 codeMap。同一方法第二次取到段(签名重复出现)时,先取到的非空段会被覆盖,记进 Problems。
 func (p *codeParser) finishMethodCode() {
 	if previous, exists := p.codeMap[p.currentKey]; exists && !isEmptyGrpcCodeSection(previous) {
-		p.problemf(CodeSectionOverwritten, p.sectionBeginLine, "%s 再次取到守护段,先取到的非空段会被覆盖(签名重复出现)", p.currentKey)
+		p.problemf(CodeSectionOverwritten, p.sectionBeginLine, "%s takes a code section again, overwriting the non-empty section taken first (the signature appears twice)", p.currentKey)
 	}
 	p.codeMap[p.currentKey] = p.currentCode
 	p.currentKey = ""
@@ -425,7 +425,7 @@ func (p *codeParser) handleSkippedSection(line string) {
 		p.skippedLines = append(p.skippedLines, numberedLine{number: p.lineNumber, text: line})
 		return
 	}
-	p.problemf(CodeSectionBroken, p.lineNumber, "守护段内不能嵌套守护段(第 %d 行的开始标记没有结束标记)", p.skippedBegin.number)
+	p.problemf(CodeSectionBroken, p.lineNumber, "code sections must not be nested (the begin marker on line %d has no end marker)", p.skippedBegin.number)
 	replay := p.skippedLines
 	current := p.lineNumber
 	p.inSkippedSection = false
@@ -449,20 +449,20 @@ func (p *codeParser) reportSkippedSection(endLine string) {
 	if isEmptyGrpcCodeSection(code.String()) {
 		return
 	}
-	label := "非空守护段"
+	label := "non-empty code section"
 	if p.skippedName != "" {
-		label = "非空守护段(" + p.skippedName + ")"
+		label = "non-empty code section (" + p.skippedName + ")"
 	}
 	switch {
 	case !p.inSignature && !p.inBody:
 		p.sectionProblemf(CodeSectionUnplaced, p.skippedBegin.number, p.skippedName,
-			"函数外的%s没有去处(只有文件里、任何方法之前的第一个段是 FirstCode)", label)
+			"%s outside any function has no place to go (only the first section of the file, before any method, is FirstCode)", label)
 	case p.functionKey == "":
 		p.sectionProblemf(CodeSectionUnplaced, p.skippedBegin.number, p.skippedName,
-			"%s 的签名不对应当前任何方法(proto 已删除的方法或手写函数),其中的%s没有去处", p.functionName, label)
+			"the signature of %s matches no current method (a method deleted from proto, or a handwritten function); the %s in it has no place to go", p.functionName, label)
 	default:
 		p.sectionProblemf(CodeSectionUnplaced, p.skippedBegin.number, p.skippedName,
-			"%s 体里第一个守护段之后的%s没有去处", p.functionName, label)
+			"in the body of %s, the %s after the first code section has no place to go", p.functionName, label)
 	}
 }
 

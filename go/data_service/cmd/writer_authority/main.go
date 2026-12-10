@@ -225,21 +225,21 @@ func checkBusinessDDLStatement(statement string) error {
 // 之后在同一条 Schema 连接上逐句执行 businessDDL(已由 loadBusinessDDL 校验过)。
 func prepareSchemaWithDDL(ctx context.Context, schema string, getenv func(string) string, businessDDL []string) error {
 	if getenv == nil || schema == "" || strings.TrimSpace(schema) != schema {
-		return errors.New("prepare-schema缺少显式目标逻辑库或Schema装配")
+		return errors.New("prepare-schema is missing an explicit target logical database or the Schema wiring")
 	}
 	for _, key := range []string{"MMORPG_SQL_WRITER_GRANT_FILE", "MMORPG_SQL_REGISTRAR_DSN", "MMORPG_SQL_MAINTENANCE_DSN"} {
 		if getenv(key) != "" {
-			return errors.New("prepare-schema拒绝继承NORMAL或其他控制身份")
+			return errors.New("prepare-schema refuses to inherit the NORMAL identity or another control identity")
 		}
 	}
 	dsn := getenv("MMORPG_SQL_SCHEMA_DSN")
 	permission, err := authoritysql.LoadSchemaPermission(getenv)
 	if err != nil || dsn == "" {
-		return errors.New("prepare-schema必须显式提供独立Schema连接和主体")
+		return errors.New("prepare-schema needs an explicit dedicated Schema connection and principal")
 	}
 	parsed, err := mysqldriver.ParseDSN(dsn)
 	if err != nil || parsed.DBName != schema {
-		return errors.New("prepare-schema的连接必须明确指向同一目标逻辑库")
+		return errors.New("the prepare-schema connection must point explicitly at the same target logical database")
 	}
 	// 同时复用共享标识符校验，不把任意字符串拼进SQL。
 	if _, err := authoritysql.DSNForSchema(dsn, schema); err != nil {
@@ -327,17 +327,17 @@ func run(parent context.Context, args []string, getenv func(string) string, out 
 	}
 	if *command == "verify-publication-prestart" || *command == "verify-publication-runtime" {
 		if flags.NArg() != 0 || *timeout <= 0 || *timeout > 60*time.Second || *rosterPath != "" || *rosterSHA != "" || *podName != "" || *runtimeOutput != "" || *runtimeEnvironmentOutput != "" || *qualificationPath != "" || *bootOutput != "" || *receiptOutput != "" || *deploymentID != "" || *statefulSet != "" {
-			return errors.New("publication只读资格不接受生命周期写入/输出参数")
+			return errors.New("the read-only publication qualification takes no lifecycle write / output flags")
 		}
 		ctx, cancel := context.WithTimeout(parent, *timeout)
 		defer cancel()
 		return runPublicationValidation(ctx, *command, *requestPath, *requestSHA, *preparedPath, *preparedSHA, *inputRoot, getenv, out)
 	}
 	if *requestSHA != "" || *preparedPath != "" || *preparedSHA != "" {
-		return errors.New("publication原件参数不能混入生命周期命令")
+		return errors.New("publication original flags must not be mixed into a lifecycle command")
 	}
 	if flags.NArg() != 0 || *timeout <= 0 || *timeout > 60*time.Second {
-		return errors.New("必须显式选择命令、唯一正式输入和不超过60秒的正截止")
+		return errors.New("pick an explicit command, exactly one formal input and a positive timeout of at most 60s")
 	}
 	switch *command {
 	case "register":
@@ -354,7 +354,7 @@ func run(parent context.Context, args []string, getenv func(string) string, out 
 		return runRegister(ctx, options, getenv, out)
 	case "retire", "status":
 		if *rosterPath != "" || *rosterSHA != "" || *podName != "" || *bootOutput != "" || *deploymentID != "" || *runtimeOutput != "" || *qualificationPath != "" || *runtimeEnvironmentOutput != "" || *statefulSet != "" {
-			return errors.New("只有register可以输出启动能力/完整配置/I3资格")
+			return errors.New("only register may output the boot grant / full config / I3 qualification")
 		}
 		ctx, cancel := context.WithTimeout(parent, *timeout)
 		defer cancel()
@@ -371,7 +371,7 @@ func run(parent context.Context, args []string, getenv func(string) string, out 
 		defer cancel()
 		return runRetireRemovedSlots(ctx, options, getenv, out)
 	default:
-		return errors.New("必须显式选择命令、唯一正式输入和不超过60秒的正截止")
+		return errors.New("pick an explicit command, exactly one formal input and a positive timeout of at most 60s")
 	}
 }
 
@@ -453,7 +453,7 @@ func runRegister(ctx context.Context, o registerOptions, getenv func(string) str
 	qualificationSum := sha256.Sum256(qualification)
 	for _, request := range template.Requests {
 		if !bytes.Equal(request.LockQualificationSha256, qualificationSum[:]) {
-			return errors.New("真实I3原件SHA与Request12不符，不发启动能力")
+			return errors.New("the SHA of the real I3 original does not match Request12; no boot grant is issued")
 		}
 	}
 	if err = checkOutputPaths(o.bootOutput, o.runtimeOutput); err != nil {
@@ -463,7 +463,7 @@ func runRegister(ctx context.Context, o registerOptions, getenv func(string) str
 		return err
 	}
 	if len(template.RuntimeEnvironment) > 0 && o.runtimeEnvironmentOutput == "" {
-		return errors.New("正式roster环境输入没有固定私有输出目录")
+		return errors.New("the formal roster has environment inputs but no fixed private output directory")
 	}
 	if _, err = readRuntimeEnvironment(ctx, template, root); err != nil {
 		return err
@@ -502,7 +502,7 @@ func runRegister(ctx context.Context, o registerOptions, getenv func(string) str
 	}
 	config, err := selectedRuntimeConfig(ctx, template, root)
 	if err != nil {
-		return errors.New("选中配置在提交前变化")
+		return errors.New("the selected config changed before the commit")
 	}
 	environment, err := readRuntimeEnvironment(ctx, template, root)
 	if err != nil {
@@ -532,7 +532,7 @@ func runRegister(ctx context.Context, o registerOptions, getenv func(string) str
 func physicalAuthoritySHA(getenv func(string) string) ([]byte, error) {
 	physical, err := hex.DecodeString(getenv("MMORPG_SQL_PHYSICAL_AUTHORITY_SHA256"))
 	if err != nil || len(physical) != 32 {
-		return nil, errors.New("缺独立物理authority原件SHA")
+		return nil, errors.New("the dedicated physical authority original SHA is missing")
 	}
 	return physical, nil
 }
@@ -566,7 +566,7 @@ func selectedRuntimeConfig(ctx context.Context, entry *dbpb.SqlWriterBootRoster_
 	}
 	sum := sha256.Sum256(body)
 	if !bytes.Equal(sum[:], entry.RuntimeConfigSha256) {
-		return nil, errors.New("roster完整运行配置原bytes SHA不符")
+		return nil, errors.New("the raw-byte SHA of the full runtime config does not match the roster")
 	}
 	return body, nil
 }
@@ -574,14 +574,14 @@ func selectedRuntimeConfig(ctx context.Context, entry *dbpb.SqlWriterBootRoster_
 // runLifecycle 是 retire 与 status:只有单 Request 形态,逐逻辑库做。
 func runLifecycle(ctx context.Context, command, requestPath, inputRoot, receiptOutput string, getenv func(string) string, out io.Writer) error {
 	if !filepath.IsAbs(requestPath) {
-		return errors.New("Request输入必须绝对路径")
+		return errors.New("the Request input must be an absolute path")
 	}
 	if command == "retire" && receiptOutput == "" {
-		return errors.New("RETIRE必须指定原请求尝试及正式结局的私有receipt-output")
+		return errors.New("RETIRE needs a private receipt-output for the original request attempt and its formal outcome")
 	}
 	if receiptOutput != "" {
 		if !filepath.IsAbs(receiptOutput) {
-			return errors.New("收据输出必须绝对路径")
+			return errors.New("the receipt output must be an absolute path")
 		}
 		if err := checkOutputPaths(receiptOutput, ""); err != nil {
 			return err
@@ -600,11 +600,11 @@ func runLifecycle(ctx context.Context, command, requestPath, inputRoot, receiptO
 	}
 	request := &dbpb.SqlWriterLifecycleReceipt_Request{}
 	if err = (protojson.UnmarshalOptions{DiscardUnknown: false}).Unmarshal(raw, request); err != nil {
-		return errors.New("输入不是当前正式Request protojson")
+		return errors.New("the input is not a current formal Request protojson")
 	}
 	physical, err := hex.DecodeString(getenv("MMORPG_SQL_PHYSICAL_AUTHORITY_SHA256"))
 	if err != nil || len(physical) != 32 {
-		return errors.New("缺独立物理authority原件SHA")
+		return errors.New("the dedicated physical authority original SHA is missing")
 	}
 	if err = validateRequestIdentity(request, command, physical); err != nil {
 		return err
@@ -633,7 +633,7 @@ func runLifecycle(ctx context.Context, command, requestPath, inputRoot, receiptO
 		} else {
 			receipt, err = catalog.LifecycleReceipt(ctx, request.RequestId)
 			if err != nil {
-				return errors.New("原RETIRE结局未定；只按原request做status，不重发或换ID")
+				return errors.New("the outcome of the original RETIRE is undecided; run status with the original request, do not resend it or change its ID")
 			}
 		}
 	} else {
@@ -675,7 +675,7 @@ func newCatalogOpener(ctx context.Context, dsnName string, physical []byte, gete
 	}
 	dsn := getenv(dsnName)
 	if dsn == "" {
-		return nil, errors.New("缺本命令独立控制DSN")
+		return nil, errors.New("the dedicated control DSN of this command is not set")
 	}
 	backend, err := authoritysql.LoadBackend(getenv)
 	if err != nil {
@@ -1184,7 +1184,7 @@ func validateSlotEntry(entry *dbpb.SqlWriterBootRoster_Entry, physical []byte) e
 		return err
 	}
 	if entry.RuntimeConfigPath == "" || len(entry.RuntimeConfigSha256) != 32 {
-		return errors.New("roster entry缺normal完整配置路径/SHA")
+		return errors.New("the roster entry is missing the path / SHA of the full normal config")
 	}
 	return nil
 }
@@ -1203,18 +1203,18 @@ func validateSlotTemplate(request *dbpb.SqlWriterLifecycleReceipt_Request, physi
 		return errors.New("a REGISTER template carries epoch, catalog revision, successor or retirement fields")
 	}
 	if len(request.DeploymentDigest) != 32 || !bytes.Equal(request.DeploymentDigest, physical) {
-		return errors.New("生命周期原件缺固定身份或独立物理authority摘要")
+		return errors.New("the lifecycle original lacks its fixed identity or the dedicated physical authority digest")
 	}
 	// 闸门只保护它所在的逻辑库。
 	if len(request.ProtectedSchemas) != 1 || request.ProtectedSchemas[0] != request.AuthoritySchema {
-		return errors.New("生命周期原件的受保护库必须恰好是闸门所在的逻辑库")
+		return errors.New("the protected database of a lifecycle original must be exactly the logical database that holds its gate")
 	}
 	principal := string(writer.SqlPrincipal)
 	if principal == "" || len(principal) > 288 || strings.ContainsAny(principal, "\x00\r\n") || writer.Generation == "" {
 		return errors.New("a REGISTER template needs the SQL account of the slot and the generation of the logical database")
 	}
 	if request.LockPrimitive != dbpb.SqlWriterBootGrant_SELECT_ONLY && request.LockPrimitive != dbpb.SqlWriterBootGrant_LOCK_TOUCH {
-		return errors.New("未选定已资格锁原语")
+		return errors.New("no qualified lock primitive is selected")
 	}
 	if len(request.LockQualificationSha256) != 32 || len(request.MaintenanceRunId) != 0 && len(request.MaintenanceRunId) != 16 {
 		return errors.New("a REGISTER template needs the lock qualification SHA-256 and at most one 16-byte maintenance run")
@@ -1239,11 +1239,11 @@ func validateRosterEntry(entry *dbpb.SqlWriterBootRoster_Entry) error {
 	schemas := make(map[string]bool, len(entry.Requests))
 	for _, request := range entry.Requests {
 		if schemas[request.AuthoritySchema] {
-			return errors.New("同一boot的Request逻辑库重复")
+			return errors.New("a logical database repeats among the Requests of one boot")
 		}
 		schemas[request.AuthoritySchema] = true
 		if !bytes.Equal(request.Writer.WriterKey, first.Writer.WriterKey) || !bytes.Equal(request.Writer.InstanceId, first.Writer.InstanceId) || !bytes.Equal(request.Writer.SqlPrincipal, first.Writer.SqlPrincipal) {
-			return errors.New("同一boot在各逻辑库的writer身份和账号必须相同")
+			return errors.New("one boot must carry the same writer identity and SQL account in every logical database")
 		}
 	}
 	return nil
@@ -1262,7 +1262,7 @@ func rosterEntryShape(entry *dbpb.SqlWriterBootRoster_Entry) string {
 // validateRequestIdentity 是 retire 与 status 的单 Request 输入核对:身份、物理 authority、epoch 与命令相符。注册只走槽位名册。
 func validateRequestIdentity(request *dbpb.SqlWriterLifecycleReceipt_Request, command string, physical []byte) error {
 	if request == nil || request.Writer == nil || len(request.RequestId) != 16 || len(request.Writer.WriterKey) != 16 || len(request.Writer.InstanceId) != 16 || request.Writer.RegisteredMs == 0 || request.Writer.BootSeq == 0 || len(request.DeploymentDigest) != 32 || !bytes.Equal(request.DeploymentDigest, physical) {
-		return errors.New("生命周期原件缺固定身份或独立物理authority摘要")
+		return errors.New("the lifecycle original lacks its fixed identity or the dedicated physical authority digest")
 	}
 	// 名册是预先渲染的,cutover 和回滚都会推进 epoch,所以 REGISTER 不带(规格 §2)。RETIRE 带,它要和同 epoch 的维护 run 对账。
 	if (request.Kind == dbpb.SqlWriterLifecycleReceipt_REGISTER) != (request.ExpectedEpoch == 0) {
@@ -1270,16 +1270,16 @@ func validateRequestIdentity(request *dbpb.SqlWriterLifecycleReceipt_Request, co
 	}
 	// 闸门只保护它所在的逻辑库。
 	if len(request.ProtectedSchemas) != 1 || request.ProtectedSchemas[0] != request.AuthoritySchema {
-		return errors.New("生命周期原件的受保护库必须恰好是闸门所在的逻辑库")
+		return errors.New("the protected database of a lifecycle original must be exactly the logical database that holds its gate")
 	}
 	if command == "retire" && request.Kind != dbpb.SqlWriterLifecycleReceipt_RETIRE {
-		return errors.New("命令与原件kind不符")
+		return errors.New("the command does not match the kind of the original")
 	}
 	if len(request.Writer.RegistrationDigest) != 32 {
-		return errors.New("查询/退休须绑定原REGISTER摘要")
+		return errors.New("status / retire must bind the digest of the original REGISTER")
 	}
 	if command == "retire" && request.ExpectedCatalogRevision == 0 {
-		return errors.New("RETIRE须绑定非零current catalog revision")
+		return errors.New("RETIRE must bind a non-zero current catalog revision")
 	}
 	// 换代退休只由新一代的注册事务写,不从命令行发起。
 	if command == "retire" && len(request.SuccessorRequestId) != 0 {
@@ -1289,7 +1289,7 @@ func validateRequestIdentity(request *dbpb.SqlWriterLifecycleReceipt_Request, co
 }
 func confirmLifecycle(receipt *dbpb.SqlWriterLifecycleReceipt, request *dbpb.SqlWriterLifecycleReceipt_Request) error {
 	if receipt == nil || receipt.Kind != request.Kind || !bytes.Equal(receipt.RequestId, request.RequestId) {
-		return errors.New("永久生命周期结局与原请求身份不符")
+		return errors.New("the permanent lifecycle outcome does not match the identity of the original request")
 	}
 	raw, err := (proto.MarshalOptions{Deterministic: true}).Marshal(request)
 	if err != nil {
@@ -1301,14 +1301,14 @@ func confirmLifecycle(receipt *dbpb.SqlWriterLifecycleReceipt, request *dbpb.Sql
 		expectedDigest = request.Writer.RegistrationDigest
 	}
 	if !bytes.Equal(receipt.RequestProto, raw) || !bytes.Equal(receipt.RequestDigest, expectedDigest) || receipt.Generation != request.Writer.Generation || receipt.PreviousEpoch == 0 || receipt.ResultingEpoch != receipt.PreviousEpoch || receipt.CatalogRevision == 0 {
-		return errors.New("永久生命周期结局与完整原件/摘要/epoch不一致")
+		return errors.New("the permanent lifecycle outcome disagrees with the full original / digest / epoch")
 	}
 	// REGISTER 的收据记落地时的实际 epoch,请求里没有可比的。
 	if request.Kind == dbpb.SqlWriterLifecycleReceipt_RETIRE && receipt.PreviousEpoch != request.ExpectedEpoch {
-		return errors.New("永久生命周期结局与完整原件/摘要/epoch不一致")
+		return errors.New("the permanent lifecycle outcome disagrees with the full original / digest / epoch")
 	}
 	if request.ExpectedCatalogRevision != 0 && (request.ExpectedCatalogRevision == ^uint64(0) || receipt.CatalogRevision != request.ExpectedCatalogRevision+1) {
-		return errors.New("永久生命周期目录版本不是原请求的单步后继")
+		return errors.New("the catalog revision of the permanent lifecycle outcome is not the single-step successor of the original request")
 	}
 	return nil
 }
@@ -1316,12 +1316,12 @@ func confirmLifecycle(receipt *dbpb.SqlWriterLifecycleReceipt, request *dbpb.Sql
 // 只承载仓库实际SQL调用者读取的变量，既不解释shell文本，也不允许控制凭据进入normal。
 func readRuntimeEnvironment(ctx context.Context, entry *dbpb.SqlWriterBootRoster_Entry, root string) (map[string][]byte, error) {
 	if len(entry.RuntimeEnvironment) > 6 {
-		return nil, errors.New("roster SQL环境超过实际六变量白名单")
+		return nil, errors.New("the roster SQL environment exceeds the six-variable allowlist")
 	}
 	values := make(map[string][]byte, len(entry.RuntimeEnvironment))
 	for _, variable := range entry.RuntimeEnvironment {
 		if variable == nil || len(variable.ValueSha256) != 32 || variable.ValuePath == "" {
-			return nil, errors.New("roster环境缺正式私有文件路径/SHA")
+			return nil, errors.New("a roster environment variable is missing its formal private file path / SHA")
 		}
 		isDSN := false
 		switch variable.Name {
@@ -1329,10 +1329,10 @@ func readRuntimeEnvironment(ctx context.Context, entry *dbpb.SqlWriterBootRoster
 			isDSN = true
 		case "MATCH_MYSQL_PASSWORD":
 		default:
-			return nil, errors.New("roster环境不是实际SQL白名单，禁止解释任意变量")
+			return nil, errors.New("the roster environment variable is not on the SQL allowlist; arbitrary variables are not interpreted")
 		}
 		if _, duplicate := values[variable.Name]; duplicate {
-			return nil, errors.New("roster SQL环境名重复")
+			return nil, errors.New("a roster SQL environment variable name repeats")
 		}
 		value, err := readBoundedInput(ctx, variable.ValuePath, root, 64<<10, true)
 		if err != nil {
@@ -1340,17 +1340,17 @@ func readRuntimeEnvironment(ctx context.Context, entry *dbpb.SqlWriterBootRoster
 		}
 		sum := sha256.Sum256(value)
 		if !bytes.Equal(sum[:], variable.ValueSha256) || !utf8.Valid(value) || bytes.IndexAny(value, "\x00\r\n") >= 0 {
-			return nil, errors.New("SQL环境原字节SHA或文本边界不符")
+			return nil, errors.New("the raw-byte SHA or the text boundary of the SQL environment value does not match")
 		}
 		if isDSN {
 			dsn, parseErr := mysqldriver.ParseDSN(string(value))
 			if parseErr != nil {
-				return nil, errors.New("SQL环境不是有效DSN")
+				return nil, errors.New("the SQL environment value is not a valid DSN")
 			}
 			principal := string(entry.Requests[0].Writer.SqlPrincipal)
 			at := strings.LastIndexByte(principal, '@')
 			if at < 1 || dsn.User != principal[:at] {
-				return nil, errors.New("选中SQL环境用户名与同entry永久principal不符")
+				return nil, errors.New("the user of the selected SQL environment DSN does not match the permanent principal of the same entry")
 			}
 			protected := false
 			for _, request := range entry.Requests {
@@ -1360,7 +1360,7 @@ func readRuntimeEnvironment(ctx context.Context, entry *dbpb.SqlWriterBootRoster
 				}
 			}
 			if !protected {
-				return nil, errors.New("选中DSN库不是这个boot要写的逻辑库")
+				return nil, errors.New("the database of the selected DSN is not a logical database this boot writes")
 			}
 		}
 		values[variable.Name] = value
@@ -1380,7 +1380,7 @@ func equalStrings(a, b []string) bool {
 }
 func resolveInputRoot(root string) (string, error) {
 	if !filepath.IsAbs(root) {
-		return "", errors.New("input-root必须为绝对受限目录")
+		return "", errors.New("input-root must be an absolute, restricted directory")
 	}
 	resolved, err := filepath.EvalSymlinks(root)
 	if err != nil {
@@ -1388,7 +1388,7 @@ func resolveInputRoot(root string) (string, error) {
 	}
 	info, err := os.Stat(resolved)
 	if err != nil || !info.IsDir() {
-		return "", errors.New("input-root不是已有目录")
+		return "", errors.New("input-root is not an existing directory")
 	}
 	return filepath.Clean(resolved), nil
 }
@@ -1402,7 +1402,7 @@ func readBoundedInput(ctx context.Context, path, root string, limit int64, priva
 	if runtime.GOOS == "windows" {
 		rel, err := filepath.Rel(root, filepath.Clean(path))
 		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-			return nil, errors.New("init输入逃出固定input-root")
+			return nil, errors.New("an init input escapes the fixed input-root")
 		}
 		return authoritysql.ReadPrivateControlFile(path, limit)
 	}
@@ -1412,14 +1412,14 @@ func readBoundedInput(ctx context.Context, path, root string, limit int64, priva
 	}
 	rel, err := filepath.Rel(root, resolved)
 	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-		return nil, errors.New("init输入软链/路径逃出固定input-root")
+		return nil, errors.New("an init input escapes the fixed input-root through a symlink or its path")
 	}
 	info, err := os.Stat(resolved)
 	if err != nil || !info.Mode().IsRegular() || info.Size() < 1 || info.Size() > limit {
-		return nil, errors.New("init原件不是预算内普通文件")
+		return nil, errors.New("an init original is not a regular file within its size budget")
 	}
 	if private && info.Mode().Perm()&0007 != 0 {
-		return nil, errors.New("normal秘密配置禁止world可读，Secret须0440/0600且仅挂init")
+		return nil, errors.New("a normal secret config must not be world-readable; the Secret must be 0440/0600 and mounted only into init")
 	}
 	file, err := os.Open(resolved)
 	if err != nil {
@@ -1434,7 +1434,7 @@ func readBoundedInput(ctx context.Context, path, root string, limit int64, priva
 		return nil, closeErr
 	}
 	if int64(len(body)) > limit {
-		return nil, errors.New("init读取期间原件超预算")
+		return nil, errors.New("an init original grew past its size budget while being read")
 	}
 	if err = ctx.Err(); err != nil {
 		return nil, err
@@ -1443,14 +1443,14 @@ func readBoundedInput(ctx context.Context, path, root string, limit int64, priva
 }
 func checkOutputPaths(boot, runtime string) error {
 	if !filepath.IsAbs(boot) || (runtime != "" && !filepath.IsAbs(runtime)) || runtime == boot || runtime == boot+".sha256" {
-		return errors.New("grant/选中配置输出须不同绝对路径")
+		return errors.New("the grant output and the selected config output must be different absolute paths")
 	}
 	for _, path := range []string{boot, runtime} {
 		if path == "" {
 			continue
 		}
 		if err := authoritysql.CheckPrivateControlDirectory(filepath.Dir(path)); err != nil {
-			return errors.New("启动输出不是已有私有非软链目录")
+			return errors.New("a boot output is not in an existing private non-symlink directory")
 		}
 	}
 	return nil
@@ -1460,7 +1460,7 @@ func recordAttempt(path string, request *dbpb.SqlWriterLifecycleReceipt_Request)
 	if err == nil {
 		old := &dbpb.SqlWriterLifecycleReceipt_Request{}
 		if (protojson.UnmarshalOptions{DiscardUnknown: false}).Unmarshal(raw, old) != nil || !proto.Equal(old, request) {
-			return false, errors.New("私有attempt与本原请求冲突，不能重放/换部署")
+			return false, errors.New("the private attempt conflicts with this original request; it cannot be replayed or moved to another deployment")
 		}
 		return false, nil
 	}
@@ -1481,7 +1481,7 @@ func writeConfirmedBytes(path string, body []byte) error {
 	old, err := authoritysql.ReadPrivateControlFile(path, int64(len(body)))
 	if err == nil {
 		if !bytes.Equal(old, body) {
-			return errors.New("已存在私有输出与原确认结局冲突")
+			return errors.New("an existing private output conflicts with the originally confirmed outcome")
 		}
 		return nil
 	}
@@ -1496,7 +1496,7 @@ func writeConfirmedGrantSet(path string, set *dbpb.SqlWriterBootGrantSet) error 
 	if err == nil {
 		old := &dbpb.SqlWriterBootGrantSet{}
 		if (protojson.UnmarshalOptions{DiscardUnknown: false}).Unmarshal(body, old) != nil || !proto.Equal(old, set) {
-			return errors.New("原grant不是同一正式确认结局")
+			return errors.New("the existing grant is not the same formally confirmed outcome")
 		}
 	} else if errors.Is(err, os.ErrNotExist) {
 		body, err = (protojson.MarshalOptions{UseProtoNames: false}).Marshal(set)
@@ -1522,10 +1522,10 @@ func decodePinnedPublication(raw []byte, want string, target proto.Message) erro
 	expected, err := hex.DecodeString(want)
 	sum := sha256.Sum256(raw)
 	if err != nil || len(expected) != 32 || len(raw) == 0 || len(raw) > rosterLimit || !bytes.Equal(sum[:], expected) {
-		return errors.New("publication原件大小/SHA不符")
+		return errors.New("the size / SHA of the publication original does not match")
 	}
 	if err = (protojson.UnmarshalOptions{DiscardUnknown: false}).Unmarshal(raw, target); err != nil {
-		return errors.New("publication原件不是正式protojson")
+		return errors.New("the publication original is not a formal protojson")
 	}
 	return nil
 }
@@ -1534,11 +1534,11 @@ func readPublicationInput(ctx context.Context, path, root, want string, target p
 		return err
 	}
 	if !filepath.IsAbs(path) {
-		return errors.New("publication输入必须绝对路径")
+		return errors.New("a publication input must be an absolute path")
 	}
 	rel, err := filepath.Rel(root, filepath.Clean(path))
 	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-		return errors.New("publication输入逃出固定私有根")
+		return errors.New("a publication input escapes the fixed private root")
 	}
 	raw, err := authoritysql.ReadPrivateControlFile(path, rosterLimit)
 	if err != nil {
@@ -1551,17 +1551,17 @@ func readPublicationInput(ctx context.Context, path, root, want string, target p
 }
 func runPublicationValidation(ctx context.Context, command, requestPath, requestSHA, preparedPath, preparedSHA, inputRoot string, getenv func(string) string, out io.Writer) error {
 	if !filepath.IsAbs(inputRoot) || !filepath.IsAbs(requestPath) {
-		return errors.New("publication必须固定绝对input-root与request")
+		return errors.New("publication needs absolute input-root and request paths")
 	}
 	if err := authoritysql.CheckPrivateControlDirectory(inputRoot); err != nil {
 		return err
 	}
 	if command == "verify-publication-runtime" {
 		if !filepath.IsAbs(preparedPath) || preparedSHA == "" {
-			return errors.New("开放资格必须绑定实际prepared原件及SHA")
+			return errors.New("the open qualification must bind the actual prepared original and its SHA")
 		}
 	} else if preparedPath != "" || preparedSHA != "" {
-		return errors.New("prestart不接受伪造prepared")
+		return errors.New("prestart does not accept a forged prepared original")
 	}
 	request := &dbpb.SqlWriterMaintenanceReceipt{}
 	if err := readPublicationInput(ctx, requestPath, inputRoot, requestSHA, request); err != nil {
@@ -1569,7 +1569,7 @@ func runPublicationValidation(ctx context.Context, command, requestPath, request
 	}
 	plan := &dbpb.SqlWriterMaintenanceReceipt_Plan{}
 	if err := proto.Unmarshal(request.PlanProto, plan); err != nil {
-		return errors.New("publication原件Plan无效")
+		return errors.New("the Plan of the publication original is invalid")
 	}
 	var ready *dbpb.SqlWriterMaintenanceReceipt_IssuerReadiness
 	if command == "verify-publication-runtime" {
@@ -1580,7 +1580,7 @@ func runPublicationValidation(ctx context.Context, command, requestPath, request
 	}
 	physical, err := hex.DecodeString(getenv("MMORPG_SQL_PHYSICAL_AUTHORITY_SHA256"))
 	if err != nil || len(physical) != 32 {
-		return errors.New("publication缺独立物理authority原件SHA")
+		return errors.New("publication is missing the dedicated physical authority original SHA")
 	}
 	permission, err := authoritysql.LoadOperatorPermission(getenv)
 	if err != nil {
@@ -1588,7 +1588,7 @@ func runPublicationValidation(ctx context.Context, command, requestPath, request
 	}
 	dsn := getenv("MMORPG_SQL_MAINTENANCE_DSN")
 	if dsn == "" {
-		return errors.New("publication缺独立维护控制DSN")
+		return errors.New("publication is missing the dedicated maintenance control DSN")
 	}
 	backend, err := authoritysql.LoadBackend(getenv)
 	if err != nil {

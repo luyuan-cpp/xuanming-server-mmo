@@ -110,7 +110,7 @@ var (
 	tipFriendServiceUnavailable = uint32(tiptable.CommonError_kServiceUnavailable)
 )
 
-var errFriendSmokeTimeout = errors.New("等回包超时")
+var errFriendSmokeTimeout = errors.New("timed out waiting for the reply")
 
 // friendResponse 是所有好友客户端响应的共同形状:业务拒绝码在响应体 error_message 里。
 type friendResponse interface {
@@ -255,7 +255,7 @@ func RunFriendSmoke(cfg *config.Config) {
 		fail("add-friend", "%v", err)
 	}
 	if added.GetRequestId() == 0 {
-		fail("add-friend", "申请成功却未返回非零 request_id")
+		fail("add-friend", "AddFriend succeeded but returned no non-zero request_id")
 	}
 	evt, err := b.waitPush(friendpb.FriendEventReason_FRIEND_EVENT_REASON_REQUEST_RECEIVED, a.gc.PlayerId)
 	if err != nil {
@@ -285,7 +285,7 @@ func RunFriendSmoke(cfg *config.Config) {
 					a.gc.PlayerId, req.GetStatus())
 			}
 			if req.GetRequestId() != added.GetRequestId() {
-				fail("pending-list", "待审列表代次=%d，与申请响应=%d 不一致", req.GetRequestId(), added.GetRequestId())
+				fail("pending-list", "pending list request_id=%d does not match the AddFriend response request_id=%d", req.GetRequestId(), added.GetRequestId())
 			}
 			requestTime = req.GetRequestTimeMs()
 			found = true
@@ -302,7 +302,7 @@ func RunFriendSmoke(cfg *config.Config) {
 		fail("add-friend-duplicate", "%v", err)
 	}
 	if duplicate.GetRequestId() != added.GetRequestId() {
-		fail("add-friend-duplicate", "重复 pending 更换了申请代次")
+		fail("add-friend-duplicate", "a duplicate AddFriend while pending changed the request_id")
 	}
 	replayed := &friendpb.GetPendingRequestsResponse{}
 	if err := b.expect(game.ClientPlayerFriendGetPendingRequestsMessageId,
@@ -314,12 +314,12 @@ func RunFriendSmoke(cfg *config.Config) {
 		if request.GetFromPlayerId() == a.gc.PlayerId {
 			matches++
 			if request.GetRequestId() != added.GetRequestId() || request.GetRequestTimeMs() != requestTime {
-				fail("pending-replay", "重复 pending 改变了申请代次或原始时间")
+				fail("pending-replay", "a duplicate AddFriend while pending changed the request_id or the original request time")
 			}
 		}
 	}
 	if matches != 1 {
-		fail("pending-replay", "同一玩家对的待审申请数量=%d，期望1", matches)
+		fail("pending-replay", "pending requests for the same player pair=%d, want 1", matches)
 	}
 	zap.L().Info("[friend-smoke] step 2: authoritative pending list + stable request id",
 		zap.Int("pending_count", len(pending.GetRequests())))
@@ -614,7 +614,7 @@ func (b *friendSmokeBot) waitPush(reason friendpb.FriendEventReason, byPlayerID 
 		seen := len(b.pushes)
 		b.mu.Unlock()
 		if !time.Now().Before(deadline) {
-			return nil, fmt.Errorf("account=%s 在 %s 内没等到 NotifyFriendEvent{reason=%s, by=%d}(期间收到 %d 条其它好友事件)",
+			return nil, fmt.Errorf("account=%s waited %s without receiving NotifyFriendEvent{reason=%s, by=%d} (received %d other friend events meanwhile)",
 				b.account, b.pushTimeout, reason, byPlayerID, seen)
 		}
 		time.Sleep(50 * time.Millisecond)
@@ -641,8 +641,8 @@ func (b *friendSmokeBot) rpc(messageId uint32, request proto.Message, response f
 		return 0, err
 	}
 	if envelopeTip != 0 {
-		return 0, fmt.Errorf("gate/路由服信封拒绝 message_id=%d tip=%d(请求未到达 friend 业务逻辑:tip=%d 多为路由服没有 friend 实例、"+
-			"路由表未更新,或 friend 返回了 gRPC 错误(会话拦截器拒绝等);其它常见为 gate 限流,可调大 request_interval_ms)",
+		return 0, fmt.Errorf("rejected by the gate/router envelope message_id=%d tip=%d (the request never reached the friend business logic: tip=%d usually means the router has no friend instance, "+
+			"the routing table is stale, or friend returned a gRPC error (rejected by the session interceptor, etc.); another common cause is gate rate limiting, raise request_interval_ms)",
 			messageId, envelopeTip, tipFriendServiceUnavailable)
 	}
 	return response.GetErrorMessage().GetId(), nil
@@ -659,21 +659,21 @@ func (b *friendSmokeBot) expect(messageId uint32, request proto.Message, respons
 	}
 	switch got {
 	case tipFriendInvalidParameter:
-		return fmt.Errorf("message_id=%d account=%s 被拒:tip=%d(请求校验不通过,或 friend 在逻辑层拿不到会话身份 —— "+
-			"D-9 下 \"我是谁\" 只从 gate 注入的会话 metadata 取,检查路由服是否透传 x-session-detail-bin),期望 tip=%d",
+		return fmt.Errorf("message_id=%d account=%s rejected: tip=%d (request validation failed, or friend cannot get the session identity in its logic layer - "+
+			"under D-9 \"who am I\" comes only from the session metadata injected by gate; check that the router passes x-session-detail-bin through), want tip=%d",
 			messageId, b.account, got, want)
 	case tipFriendRateLimited:
-		return fmt.Errorf("message_id=%d account=%s 被拒:tip=%d(撞上 Friend.RequestQuotaPerMinute,默认 10 次/分钟。"+
-			"一轮冒烟里 A 要发 3~4 次好友申请,同一分钟内连跑多轮会撞 —— 等一分钟再跑,或调大该配置),期望 tip=%d",
+		return fmt.Errorf("message_id=%d account=%s rejected: tip=%d (hit Friend.RequestQuotaPerMinute, 10 per minute by default; "+
+			"one smoke round has A send 3~4 friend requests, so several rounds within one minute hit it - wait a minute before rerunning, or raise that setting), want tip=%d",
 			messageId, b.account, got, want)
 	case tipFriendServiceUnavailable:
-		return fmt.Errorf("message_id=%d account=%s 被拒:tip=%d(friend 侧 MySQL / Redis 真故障,看 friend 错误日志;"+
-			"常见为 mmorpg_friend 库没建或表没迁移)", messageId, b.account, got)
+		return fmt.Errorf("message_id=%d account=%s rejected: tip=%d (a real MySQL / Redis failure on the friend side; check the friend error log; "+
+			"usually the mmorpg_friend database is missing or its tables are not migrated)", messageId, b.account, got)
 	case tipFriendNoPendingRequest:
-		return fmt.Errorf("message_id=%d account=%s 被拒:tip=%d(没有待处理的申请 —— 上一步的申请没落库,"+
-			"或被别的会话抢先处理了),期望 tip=%d", messageId, b.account, got, want)
+		return fmt.Errorf("message_id=%d account=%s rejected: tip=%d (no pending request - the request from the previous step was not persisted, "+
+			"or another session handled it first), want tip=%d", messageId, b.account, got, want)
 	}
-	return fmt.Errorf("message_id=%d account=%s 期望 tip=%d,实得 tip=%d", messageId, b.account, want, got)
+	return fmt.Errorf("message_id=%d account=%s want tip=%d, got tip=%d", messageId, b.account, want, got)
 }
 
 // ---------------------------------------------------------------------------

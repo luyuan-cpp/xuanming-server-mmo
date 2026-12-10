@@ -144,6 +144,8 @@ enum TransactionType : int {
   TX_PET_SQUAD_SLOT_UNLOCK = 60,
   TX_BUILD_BOOKMARK_EXPAND = 61,
   TX_GUILD_EMBLEM_UNLOCK = 62,
+  TX_GUILD_BOUNTY_REFUND = 63,
+  TX_GUILD_EMBLEM_REFUND = 64,
   TransactionType_INT_MIN_SENTINEL_DO_NOT_USE_ =
       ::std::numeric_limits<::int32_t>::min(),
   TransactionType_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -154,11 +156,11 @@ extern const uint32_t TransactionType_internal_data_[];
 inline constexpr TransactionType TransactionType_MIN =
     static_cast<TransactionType>(0);
 inline constexpr TransactionType TransactionType_MAX =
-    static_cast<TransactionType>(62);
+    static_cast<TransactionType>(64);
 [[nodiscard]] inline bool TransactionType_IsValid(int value) {
-  return 0 <= value && value <= 62;
+  return 0 <= value && value <= 64;
 }
-inline constexpr int TransactionType_ARRAYSIZE = 62 + 1;
+inline constexpr int TransactionType_ARRAYSIZE = 64 + 1;
 [[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
 TransactionType_descriptor();
 [[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(TransactionType) {
@@ -173,7 +175,7 @@ template <typename T>
 }
 template <>
 [[nodiscard]] inline const ::std::string& TransactionType_Name(TransactionType value) {
-  return ::google::protobuf::internal::NameOfDenseEnum<TransactionType_descriptor, 0, 62>(
+  return ::google::protobuf::internal::NameOfDenseEnum<TransactionType_descriptor, 0, 64>(
       static_cast<int>(value));
 }
 [[nodiscard]] inline bool TransactionType_Parse(

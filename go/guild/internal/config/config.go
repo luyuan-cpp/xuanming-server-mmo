@@ -218,31 +218,31 @@ func (a ActivityConf) OwedLoopInterval() time.Duration {
 func (a ActivityConf) validate() error {
 	overdue, abandon := a.TrialResultOverdue(), a.TrialAbandon()
 	if overdue < time.Duration(minTrialResultOverdueSeconds)*time.Second {
-		return fmt.Errorf("Activity.TrialResultOverdueSeconds(%d)必须 ≥ %d:更短会把正常进行中的对局当成结果超时",
+		return fmt.Errorf("Activity.TrialResultOverdueSeconds (%d) must be >= %d: anything shorter treats a battle still in progress as a result timeout",
 			a.TrialResultOverdueSeconds, minTrialResultOverdueSeconds)
 	}
 	headroom := time.Duration(trialAbandonHeadroomSeconds) * time.Second
 	if abandon < overdue+headroom || abandon > time.Duration(maxTrialAbandonSeconds)*time.Second {
-		return fmt.Errorf("Activity.TrialAbandonSeconds(生效值 %d)必须在 [TrialResultOverdueSeconds + %d = %d, %d] 内:"+
-			"下限留出终局提交与发件箱重投的余量,上限是 Kafka 的 7 天保留期",
+		return fmt.Errorf("Activity.TrialAbandonSeconds (effective %d) must be within [TrialResultOverdueSeconds + %d = %d, %d]: "+
+			"the lower bound leaves room for the final commit and outbox redelivery, the upper bound is Kafka's 7-day retention",
 			int64(abandon/time.Second), trialAbandonHeadroomSeconds, int64((overdue+headroom)/time.Second), maxTrialAbandonSeconds)
 	}
 	if v := a.TrialSweepInterval(); v < time.Duration(minTrialSweepIntervalSeconds)*time.Second ||
 		v > time.Duration(maxTrialSweepIntervalSeconds)*time.Second {
-		return fmt.Errorf("Activity.TrialSweepIntervalSeconds(%d)必须在 [%d, %d] 内",
+		return fmt.Errorf("Activity.TrialSweepIntervalSeconds (%d) must be within [%d, %d]",
 			a.TrialSweepIntervalSeconds, minTrialSweepIntervalSeconds, maxTrialSweepIntervalSeconds)
 	}
 	if v := a.OwedLoopInterval(); v < time.Duration(minOwedLoopIntervalSeconds)*time.Second ||
 		v > time.Duration(maxOwedLoopIntervalSeconds)*time.Second {
-		return fmt.Errorf("Activity.OwedLoopIntervalSeconds(%d)必须在 [%d, %d] 内",
+		return fmt.Errorf("Activity.OwedLoopIntervalSeconds (%d) must be within [%d, %d]",
 			a.OwedLoopIntervalSeconds, minOwedLoopIntervalSeconds, maxOwedLoopIntervalSeconds)
 	}
 	if a.TrialResult.Enabled {
 		if a.TrialResult.Topic == "" || a.TrialResult.GroupID == "" {
-			return errors.New("Activity.TrialResult.Enabled=true 要求 Topic 与 GroupID 非空")
+			return errors.New("Activity.TrialResult.Enabled=true requires non-empty Topic and GroupID")
 		}
 		if a.TrialResult.Partitions < 1 {
-			return fmt.Errorf("Activity.TrialResult.Partitions(%d)必须 ≥ 1,且与 match 的 ResultTopicPartitions 相同",
+			return fmt.Errorf("Activity.TrialResult.Partitions (%d) must be >= 1 and equal match's ResultTopicPartitions",
 				a.TrialResult.Partitions)
 		}
 	}
@@ -446,35 +446,35 @@ const (
 // validateLoop 校验重投循环参数;只在 Enabled 时调用。
 func (a AssetOpConf) validateLoop() error {
 	if a.ReconcileIntervalMs < minReconcileIntervalMs || a.ReconcileIntervalMs > maxReconcileIntervalMs {
-		return fmt.Errorf("AssetOp.ReconcileIntervalMs(%d)必须在 [%d, %d] 内",
+		return fmt.Errorf("AssetOp.ReconcileIntervalMs (%d) must be within [%d, %d]",
 			a.ReconcileIntervalMs, minReconcileIntervalMs, maxReconcileIntervalMs)
 	}
 	if a.Workers < 1 || a.Workers > maxAssetOpWorkers {
-		return fmt.Errorf("AssetOp.Workers(%d)必须在 [1, %d] 内:它是每个副本同时压向 scene 的资产 RPC 上限",
+		return fmt.Errorf("AssetOp.Workers (%d) must be within [1, %d]: it caps the concurrent asset RPCs each replica sends to scene",
 			a.Workers, maxAssetOpWorkers)
 	}
 	if a.ReconcileBatch < a.Workers || a.ReconcileBatch > maxReconcileBatch {
-		return fmt.Errorf("AssetOp.ReconcileBatch(%d)必须在 [Workers(%d), %d] 内",
+		return fmt.Errorf("AssetOp.ReconcileBatch (%d) must be within [Workers(%d), %d]",
 			a.ReconcileBatch, a.Workers, maxReconcileBatch)
 	}
 	if a.OpBudgetMs < minOpBudgetMs || a.OpBudgetMs > maxOpBudgetMs {
-		return fmt.Errorf("AssetOp.OpBudgetMs(%d)必须在 [%d, %d] 内:其中 700ms 固定留给落库",
+		return fmt.Errorf("AssetOp.OpBudgetMs (%d) must be within [%d, %d]: 700ms of it is reserved for the database write",
 			a.OpBudgetMs, minOpBudgetMs, maxOpBudgetMs)
 	}
 	if a.LeaseMs < a.OpBudgetMs+assetOpLeaseHeadroomMs || a.LeaseMs > maxLeaseMs {
-		return fmt.Errorf("AssetOp.LeaseMs(%d)必须在 [OpBudgetMs + %d = %d, %d] 内:租约短于单行预算会让同一行被两个副本同时投递",
+		return fmt.Errorf("AssetOp.LeaseMs (%d) must be within [OpBudgetMs + %d = %d, %d]: a lease shorter than the per-row budget lets two replicas deliver the same row at once",
 			a.LeaseMs, assetOpLeaseHeadroomMs, a.OpBudgetMs+assetOpLeaseHeadroomMs, maxLeaseMs)
 	}
 	if a.MaxBackoffMs < minMaxBackoffMs || a.MaxBackoffMs > maxMaxBackoffMs {
-		return fmt.Errorf("AssetOp.MaxBackoffMs(%d)必须在 [%d, %d] 内",
+		return fmt.Errorf("AssetOp.MaxBackoffMs (%d) must be within [%d, %d]",
 			a.MaxBackoffMs, minMaxBackoffMs, maxMaxBackoffMs)
 	}
 	if a.PoisonDelayMs < minPoisonDelayMs || a.PoisonDelayMs > maxPoisonDelayMs {
-		return fmt.Errorf("AssetOp.PoisonDelayMs(%d)必须在 [%d, %d] 内",
+		return fmt.Errorf("AssetOp.PoisonDelayMs (%d) must be within [%d, %d]",
 			a.PoisonDelayMs, minPoisonDelayMs, maxPoisonDelayMs)
 	}
 	if a.LedgerReadMinAttempts < 1 {
-		return fmt.Errorf("AssetOp.LedgerReadMinAttempts(%d)必须 ≥ 1", a.LedgerReadMinAttempts)
+		return fmt.Errorf("AssetOp.LedgerReadMinAttempts (%d) must be >= 1", a.LedgerReadMinAttempts)
 	}
 	return a.validateLanding()
 }
@@ -483,36 +483,36 @@ func (a AssetOpConf) validateLoop() error {
 // 每一项都是"0 = 关闭"时其余从属参数不校验,与 assetop 的口径一致。
 func (a AssetOpConf) validateLanding() error {
 	if a.OfflineAfterAttempts < 0 || a.OfflineAfterAttempts > maxOfflineAfterAttempts {
-		return fmt.Errorf("AssetOp.OfflineAfterAttempts(%d)必须在 [0, %d] 内(0 = 关闭停放档)",
+		return fmt.Errorf("AssetOp.OfflineAfterAttempts (%d) must be within [0, %d] (0 = offline parking tier disabled)",
 			a.OfflineAfterAttempts, maxOfflineAfterAttempts)
 	}
 	if a.OfflineAfterAttempts > 0 && (a.OfflineBackoffMs < a.MaxBackoffMs || a.OfflineBackoffMs > maxOfflineBackoffMs) {
-		return fmt.Errorf("AssetOp.OfflineBackoffMs(%d)必须在 [MaxBackoffMs(%d), %d] 内:停放比普通退避还勤等于没有停放,"+
-			"超过 24 小时则唤醒丢失时玩家要等太久", a.OfflineBackoffMs, a.MaxBackoffMs, maxOfflineBackoffMs)
+		return fmt.Errorf("AssetOp.OfflineBackoffMs (%d) must be within [MaxBackoffMs(%d), %d]: parking more often than the normal backoff is no parking at all, "+
+			"and beyond 24 hours a player waits too long when a wake-up is lost", a.OfflineBackoffMs, a.MaxBackoffMs, maxOfflineBackoffMs)
 	}
 
 	if a.AbandonAfterDays != 0 {
 		if a.AbandonAfterDays < minAbandonAfterDays || a.AbandonAfterDays > maxAbandonAfterDays {
-			return fmt.Errorf("AssetOp.AbandonAfterDays(%d)必须为 0(关闭)或在 [%d, %d] 内:放弃不可逆",
+			return fmt.Errorf("AssetOp.AbandonAfterDays (%d) must be 0 (disabled) or within [%d, %d]: abandoning is irreversible",
 				a.AbandonAfterDays, minAbandonAfterDays, maxAbandonAfterDays)
 		}
 		if a.AbandonSafetyGapMs < minAbandonSafetyGapMs || a.AbandonSafetyGapMs < a.LeaseMs {
-			return fmt.Errorf("AssetOp.AbandonSafetyGapMs(%d)必须 ≥ %d 且 ≥ LeaseMs(%d):间隔不足会让放弃撞上仍在途的请求",
+			return fmt.Errorf("AssetOp.AbandonSafetyGapMs (%d) must be >= %d and >= LeaseMs(%d): a shorter gap lets an abandon collide with a request still in flight",
 				a.AbandonSafetyGapMs, minAbandonSafetyGapMs, a.LeaseMs)
 		}
 		if a.AbandonBatch < 1 || a.AbandonBatch > maxAbandonBatch {
-			return fmt.Errorf("AssetOp.AbandonBatch(%d)必须在 [1, %d] 内", a.AbandonBatch, maxAbandonBatch)
+			return fmt.Errorf("AssetOp.AbandonBatch (%d) must be within [1, %d]", a.AbandonBatch, maxAbandonBatch)
 		}
 		if a.AbandonIntervalMs < minMaintenanceTickMs || a.AbandonIntervalMs > maxAbandonIntervalMs {
-			return fmt.Errorf("AssetOp.AbandonIntervalMs(%d)必须在 [%d, %d] 内",
+			return fmt.Errorf("AssetOp.AbandonIntervalMs (%d) must be within [%d, %d]",
 				a.AbandonIntervalMs, minMaintenanceTickMs, maxAbandonIntervalMs)
 		}
 	} else if a.AbandonAfterDays < 0 {
-		return fmt.Errorf("AssetOp.AbandonAfterDays(%d)不得为负(0 = 关闭)", a.AbandonAfterDays)
+		return fmt.Errorf("AssetOp.AbandonAfterDays (%d) must not be negative (0 = disabled)", a.AbandonAfterDays)
 	}
 
 	if a.AuditIntervalMs != 0 && (a.AuditIntervalMs < minMaintenanceTickMs || a.AuditIntervalMs > maxAuditIntervalMs) {
-		return fmt.Errorf("AssetOp.AuditIntervalMs(%d)必须为 0(不跑对账)或在 [%d, %d] 内",
+		return fmt.Errorf("AssetOp.AuditIntervalMs (%d) must be 0 (audit disabled) or within [%d, %d]",
 			a.AuditIntervalMs, minMaintenanceTickMs, maxAuditIntervalMs)
 	}
 
@@ -520,7 +520,7 @@ func (a AssetOpConf) validateLanding() error {
 		return nil
 	}
 	if c := a.Wake.EffectiveConcurrency(); c < 1 || c > maxWakeConcurrency {
-		return fmt.Errorf("AssetOp.Wake.Concurrency(%d)必须为 0(默认 %d)或在 [1, %d] 内",
+		return fmt.Errorf("AssetOp.Wake.Concurrency (%d) must be 0 (default %d) or within [1, %d]",
 			a.Wake.Concurrency, assetopwake.DefaultConcurrency, maxWakeConcurrency)
 	}
 	// 唤醒超时下界取 2 × OpBudgetMs。Loop.WakePlayer 先用一次 Store 读列出该玩家的 PENDING 行
@@ -532,8 +532,8 @@ func (a AssetOpConf) validateLanding() error {
 	timeout := a.Wake.EffectiveTimeout()
 	minTimeout := minWakeTimeoutOpBudgets * time.Duration(a.OpBudgetMs) * time.Millisecond
 	if timeout < minTimeout || timeout > time.Duration(maxWakeTimeoutMs)*time.Millisecond {
-		return fmt.Errorf("AssetOp.Wake.TimeoutMs(生效值 %d)必须在 [%d × OpBudgetMs = %d, %d] 内:"+
-			"唤醒先列出该玩家的未决行,剩余预算不够一整个 OpBudget 时一行也不领,唤醒静默退化",
+		return fmt.Errorf("AssetOp.Wake.TimeoutMs (effective %d) must be within [%d × OpBudgetMs = %d, %d]: "+
+			"a wake-up first lists the player's pending rows and claims none once the remaining budget is short of a full OpBudget, so wake-ups silently degrade",
 			timeout.Milliseconds(), minWakeTimeoutOpBudgets, minTimeout.Milliseconds(), maxWakeTimeoutMs)
 	}
 	return nil
@@ -542,15 +542,15 @@ func (a AssetOpConf) validateLanding() error {
 // validateCleanup 校验清理参数;只在 CleanupEnabled 时调用。
 func (a AssetOpConf) validateCleanup() error {
 	if a.CleanupIntervalMinutes < minCleanupIntervalMinutes || a.CleanupIntervalMinutes > maxCleanupIntervalMinutes {
-		return fmt.Errorf("AssetOp.CleanupIntervalMinutes(%d)必须在 [%d, %d] 内",
+		return fmt.Errorf("AssetOp.CleanupIntervalMinutes (%d) must be within [%d, %d]",
 			a.CleanupIntervalMinutes, minCleanupIntervalMinutes, maxCleanupIntervalMinutes)
 	}
 	if a.TerminalRetentionDays < minRetentionDays || a.TerminalRetentionDays > maxRetentionDays {
-		return fmt.Errorf("AssetOp.TerminalRetentionDays(%d)必须在 [%d, %d] 内",
+		return fmt.Errorf("AssetOp.TerminalRetentionDays (%d) must be within [%d, %d]",
 			a.TerminalRetentionDays, minRetentionDays, maxRetentionDays)
 	}
 	if a.CounterRetentionDays < minRetentionDays || a.CounterRetentionDays > maxRetentionDays {
-		return fmt.Errorf("AssetOp.CounterRetentionDays(%d)必须在 [%d, %d] 内",
+		return fmt.Errorf("AssetOp.CounterRetentionDays (%d) must be within [%d, %d]",
 			a.CounterRetentionDays, minRetentionDays, maxRetentionDays)
 	}
 	return nil
@@ -584,7 +584,7 @@ func (c *Config) Validate() error {
 	if c.MySQL.DataSourceEnv != "" {
 		value, present := os.LookupEnv(c.MySQL.DataSourceEnv)
 		if !present || strings.TrimSpace(value) == "" {
-			return errors.New("MySQL.DataSourceEnv 指定的SQL连接串未注入")
+			return errors.New("the SQL connection string named by MySQL.DataSourceEnv is not set")
 		}
 		// 环境变量配置代表唯一来源；缺失时禁止退回本地样例连接串。
 		c.MySQL.DataSource = value
@@ -593,42 +593,42 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("MySQL.Backend: %w", err)
 	}
 	if maxOpen, _ := c.MySQL.EffectivePool(); maxOpen < 1 || maxOpen > 128 {
-		return errors.New("MySQL.MaxOpenConn 必须在 [1, 128] 内")
+		return errors.New("MySQL.MaxOpenConn must be within [1, 128]")
 	}
 	if err := c.ControlRedis.ValidateSection(); err != nil {
 		return fmt.Errorf("ControlRedis: %w", err)
 	}
 	if c.ControlRedis.PasswordEnv != "" {
-		return errors.New("ControlRedis.PasswordEnv 不用:口令变量名写在 SharedRedisPasswordEnv(变量缺失时拒启)")
+		return errors.New("ControlRedis.PasswordEnv is not used: set the password variable name in SharedRedisPasswordEnv (startup is refused when the variable is missing)")
 	}
 	if err := c.PlayerRedis.ValidateSection(); err != nil {
 		return fmt.Errorf("PlayerRedis: %w", err)
 	}
 	if c.ApplicationQuotaPerMinute < 1 || c.ApplicationQuotaPerMinute > MaxApplicationQuotaPerMinute {
-		return fmt.Errorf("ApplicationQuotaPerMinute(%d)必须在 [1, %d] 内", c.ApplicationQuotaPerMinute, MaxApplicationQuotaPerMinute)
+		return fmt.Errorf("ApplicationQuotaPerMinute (%d) must be within [1, %d]", c.ApplicationQuotaPerMinute, MaxApplicationQuotaPerMinute)
 	}
 	if c.Timeout <= 0 || c.Timeout > MaxRpcTimeoutMs {
-		return fmt.Errorf("Timeout(%d ms)必须在 (0, %d] 内:上限 = 路由服 ForwardTimeoutMs(5000)− 1000",
+		return fmt.Errorf("Timeout (%d ms) must be within (0, %d]: the upper bound is the router's ForwardTimeoutMs(5000) - 1000",
 			c.Timeout, MaxRpcTimeoutMs)
 	}
 	ds := c.DataServiceRpc.Timeout
 	if ds < MinDataServiceRpcTimeoutMs || ds > MaxDataServiceRpcTimeoutMs {
-		return fmt.Errorf("DataServiceRpc.Timeout(%d ms)必须在 [%d, %d] 内:0 = 不设客户端超时,上限见帮会二期契约 §2",
+		return fmt.Errorf("DataServiceRpc.Timeout (%d ms) must be within [%d, %d]: 0 = no client timeout, see guild phase-2 contract §2 for the upper bound",
 			ds, MinDataServiceRpcTimeoutMs, MaxDataServiceRpcTimeoutMs)
 	}
 	reserveMs := InBandReplyReserve.Milliseconds()
 	if ds+HomeZoneLookupBudgetMs+reserveMs > c.Timeout {
-		return fmt.Errorf("超时预算不足:DataServiceRpc.Timeout(%d)+ 归属区查询(%d)+ 回包余量(%d)= %d ms > Timeout(%d ms);"+
-			"建帮最坏要串行做归属区查询和同步领号段,超出会变成 DeadlineExceeded 而不是业务 tip",
+		return fmt.Errorf("timeout budget too small: DataServiceRpc.Timeout(%d) + home zone lookup(%d) + reply reserve(%d) = %d ms > Timeout(%d ms); "+
+			"creating a guild may have to run the home zone lookup and a synchronous ID segment fetch back to back, and overrunning surfaces as DeadlineExceeded instead of a business tip",
 			ds, HomeZoneLookupBudgetMs, reserveMs, ds+HomeZoneLookupBudgetMs+reserveMs, c.Timeout)
 	}
 	// ParseDSN 的错误里可能带 DSN 片段(含口令),所以不 %w 包装原错误。
 	dsn, err := mysqldriver.ParseDSN(c.MySQL.DataSource)
 	if err != nil {
-		return errors.New("MySQL.DataSource 无法解析(原文含口令,不打印)")
+		return errors.New("MySQL.DataSource cannot be parsed (not printed because it contains the password)")
 	}
 	if dsn.DBName != data.DatabaseName {
-		return fmt.Errorf("MySQL.DataSource 的库名必须是 %q(得到 %q):帮会表只建在独占库(port-decisions D-14)",
+		return fmt.Errorf("MySQL.DataSource database name must be %q (got %q): guild tables live only in their dedicated database (port-decisions D-14)",
 			data.DatabaseName, dsn.DBName)
 	}
 	// 帮会活动(B6a)与经济的每日计数都是"带上限的 upsert",靠 RowsAffected 区分新插(1)/ 累加(2)/ 已达上限(0)。
@@ -636,14 +636,14 @@ func (c *Config) Validate() error {
 	// data.WithLockWaitTimeout 建池时已强制关掉它(90-consistency Y-20 的防御);这里仍在启动期拒绝显式打开的配置,
 	// 让"配置写的"与"实际生效的"不一致暴露在部署时,而不是被静默改写、日后有人照着配置去排障。
 	if dsn.ClientFoundRows {
-		return errors.New("MySQL.DataSource 不得设置 clientFoundRows=true:帮会计数 upsert 以 RowsAffected=0 判定已达上限,开启后会多发奖励(原文含口令,不打印)")
+		return errors.New("MySQL.DataSource must not set clientFoundRows=true: guild counter upserts treat RowsAffected=0 as the cap being reached, so enabling it grants extra rewards (not printed because it contains the password)")
 	}
 	if c.MySQL.MaxOpenConn < 0 || c.MySQL.MaxIdleConn < 0 {
-		return fmt.Errorf("MySQL.MaxOpenConn(%d)/ MaxIdleConn(%d)不得为负(0 = 取缺省值 %d / %d)",
+		return fmt.Errorf("MySQL.MaxOpenConn (%d) / MaxIdleConn (%d) must not be negative (0 = default %d / %d)",
 			c.MySQL.MaxOpenConn, c.MySQL.MaxIdleConn, DefaultMySQLMaxOpenConn, DefaultMySQLMaxIdleConn)
 	}
 	if maxOpen, maxIdle := c.MySQL.EffectivePool(); maxIdle > maxOpen {
-		return fmt.Errorf("MySQL.MaxIdleConn(生效值 %d)不得大于 MaxOpenConn(生效值 %d)", maxIdle, maxOpen)
+		return fmt.Errorf("MySQL.MaxIdleConn (effective %d) must not exceed MaxOpenConn (effective %d)", maxIdle, maxOpen)
 	}
 
 	// 资产通道(B5b)。关着时一概不查,见 AssetOpConf 的说明。
@@ -654,10 +654,10 @@ func (c *Config) Validate() error {
 		// op_id 只由号段发(biz_tag=guild_asset_op,不设 snowflake 回退)。开着通道却没有号段,
 		// 进程能起来、每一次捐献 / 兑换都回 kGuildIdGenUnavailable —— 这种"半开"必须炸在启动期。
 		if !c.IdSegment.Enabled {
-			return errors.New("AssetOp.Enabled=true 要求 IdSegment.Enabled=true:资产指令的 op_id 只由号段发(biz_tag=guild_asset_op)")
+			return errors.New("AssetOp.Enabled=true requires IdSegment.Enabled=true: asset op op_id values come only from ID segments (biz_tag=guild_asset_op)")
 		}
 		if !hasRpcTarget(c.DataServiceRpc) {
-			return errors.New("AssetOp.Enabled=true 要求配置 DataServiceRpc(Etcd.Key / Endpoints / Target 之一):op_id 号段由 data_service.AllocateIdSegment 发")
+			return errors.New("AssetOp.Enabled=true requires DataServiceRpc to be configured (one of Etcd.Key / Endpoints / Target): op_id segments are issued by data_service.AllocateIdSegment")
 		}
 	}
 	if c.AssetOp.CleanupEnabled {
@@ -670,8 +670,8 @@ func (c *Config) Validate() error {
 	// 无条件校验会让所有还没配这段的环境起不来,而那时根本不会建客户端。
 	// 下限不是"大于 0"而是 MinMatchRpcTimeoutMs:比它小的值能过"非 0"这一关,却让每一次开战都判预算不足(见该常量)。
 	if c.MatchRpcConfigured() && (c.MatchRpc.Timeout < MinMatchRpcTimeoutMs || c.MatchRpc.Timeout > MaxMatchRpcTimeoutMs) {
-		return fmt.Errorf("MatchRpc.Timeout(%d ms)必须在 [%d, %d] 内:低于下限时给 match 的预算恒不够,logic 一次都不会调它"+
-			"(每次开战必回服务繁忙;0 = 不设客户端超时,同样不允许);上限见 MaxMatchRpcTimeoutMs 的说明",
+		return fmt.Errorf("MatchRpc.Timeout (%d ms) must be within [%d, %d]: below the lower bound the budget for match is never enough and logic never calls it"+
+			" (every battle start would reply service busy; 0 = no client timeout, also not allowed); see MaxMatchRpcTimeoutMs for the upper bound",
 			c.MatchRpc.Timeout, MinMatchRpcTimeoutMs, MaxMatchRpcTimeoutMs)
 	}
 	return c.Activity.validate()

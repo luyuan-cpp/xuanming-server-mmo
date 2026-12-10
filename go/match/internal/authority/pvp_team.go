@@ -15,13 +15,17 @@ func TeamLaunchMode(launch *teampb.TeamLaunchRecord) uint32 {
 	return launch.Mode
 }
 
+func isPvpTeamSideMode(mode uint32) bool {
+	return mode == uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM) || mode == uint32(pb.MatchMode_MATCH_MODE_SKILL_CLONE)
+}
+
 func validTeamQueueMode(mode uint32) bool {
-	return mode == uint32(pb.MatchMode_MATCH_MODE_PVE_TEAM) || mode == uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM)
+	return mode == uint32(pb.MatchMode_MATCH_MODE_PVE_TEAM) || isPvpTeamSideMode(mode)
 }
 
 // 提交点只信显式分边：人数、原票和整队同边一起复核，恢复也读取同一份原件。
 func validatePvpTeamFormation(formation *pb.MatchFormationRecord, group []*pb.MatchAuthorityTicketRecord) error {
-	if formation.Mode != uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM) {
+	if !isPvpTeamSideMode(formation.Mode) {
 		return nil
 	}
 	if len(group) < 2 || len(group) > 2*config.TeamCapacity || len(formation.Members) != len(group) {

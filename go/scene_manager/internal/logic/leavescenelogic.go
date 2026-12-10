@@ -38,8 +38,9 @@ import (
 //     首发已删、应答丢失,或 go-redis 重试耗尽后 player_locator 再次调用时 GET 为空,都照样能把人摘掉。
 //   - 释放模式为什么在脚本里再比一次:Go 侧预读到标记之后、删除之前,标记可能被撤回(交接取消)、owner_epoch
 //     可能被推进。判定与提交锚在同一次原子执行上,中间没有窗口。owner_epoch 缺键视作未变:标记只能在键为 E
-//     时写出(exit_release_mark::kLuaWriteIfOwnerEpoch),已有的 "E:t" 仍是有效证据。代际比较不用 tonumber
-//     (uint64 超过 2^53 会丢精度):去掉前导零后按字符串比,与 C++ A2′ 同法。
+//     时写出(C++ handoff_sql_barrier.h 的 kReleaseMarkLua / kCredentialMarkLua / kPublishMarkDirectLua),已有的 "E:t"
+//     仍是有效证据。代际比较不用 tonumber(uint64 超过 2^53 会丢精度):去掉前导零后按字符串判等;C++ 交接资格脚本同样
+//     按字符串比代际(handoff_sql_barrier.h kFenceLuaHelpers)。
 //   - 键全部由 Go 构造、经 KEYS 声明,与 scene_atomic.go 同一约定(脚本从不用数据拼键)。
 const luaDeletePlayerLocationIfUnchanged = `
 local cur = redis.call('GET', KEYS[1])
@@ -131,7 +132,7 @@ func deletePlayerLocationGuardedWithTag(svcCtx *svc.ServiceContext, playerID uin
 	result, err := playerRedisEval(svcCtx, luaDeletePlayerLocationIfUnchanged, leaveDeleteKeys(playerID), expectedRaw, mode,
 		strconv.FormatUint(epoch, 10), expectedTag, optionalRevisionText(revision))
 	if err != nil {
-		return "", fmt.Errorf("比对删除 location 失败: player=%d scene=%d mode=%s: %w", playerID, sceneID, mode, err)
+		return "", fmt.Errorf("compare-and-delete location: player=%d scene=%d mode=%s: %w", playerID, sceneID, mode, err)
 	}
 	var outcome string
 	switch fmt.Sprint(result) {
@@ -144,10 +145,10 @@ func deletePlayerLocationGuardedWithTag(svcCtx *svc.ServiceContext, playerID uin
 	case "-2":
 		return leaveOutcomeNotReleased, nil
 	default:
-		return "", fmt.Errorf("比对删除 location 返回值非法: player=%d scene=%d mode=%s result=%v", playerID, sceneID, mode, result)
+		return "", fmt.Errorf("compare-and-delete location returned an invalid value: player=%d scene=%d mode=%s result=%v", playerID, sceneID, mode, result)
 	}
 	if err := removeScenePlayer(svcCtx, playerID, sceneID, zoneID); err != nil {
-		return "", fmt.Errorf("摘场景成员失败: player=%d scene=%d outcome=%s: %w", playerID, sceneID, outcome, err)
+		return "", fmt.Errorf("remove scene member: player=%d scene=%d outcome=%s: %w", playerID, sceneID, outcome, err)
 	}
 	return outcome, nil
 }
@@ -289,10 +290,20 @@ func (l *LeaveSceneLogic) LeaveScene(in *scene_manager.LeaveSceneRequest) (*base
 	// 不释放的话 released 一直是 0,这名玩家的待放弃资产操作永远卡着。
 	// 代次用 location 记的这一代,不用 release.epoch:那是之后才读的 owner_epoch 键,这期间另一路 EnterScene 可能已经接手、铸了新代次
 	// (判死看的还是旧 location),拿它释放会把刚接手的新持有者围掉。location 没记代次时不释放:下一次认领照样抬代次把旧持有者挡住。
-	// 释放前向 etcd 复核持有实例仍不在册,按读到的写权行比较并写(dead_holder_release.go)。
+	// 释放前向 etcd 复核持有实例:不在册才按读到的写权行比较并写;在判死节点上在册不释放;在别的节点上在册(交接源)
+	// 要等这份 location 的等待走过宽限,再同一刻读到 location 没变、比它旧的交接标记已经没了才释放(dead_holder_release.go)。
 	if release.verdict == leaveReleaseOwnerDead && l.svcCtx.PlayerStoreHolders != nil && currentLoc.GetOwnerEpoch() != 0 {
-		if err := releaseDeadPlayerStoreHolder(l.ctx, l.svcCtx, in.PlayerId, currentLoc.GetOwnerEpoch()); err != nil {
-			// 持有实例在册 / 写权行已变是正常等待,每次重试都会再来一遍,记 Info(按 dead_holder_release_total 看量);其余才是故障。
+		judged := judgedDeadLocation{
+			epoch:  currentLoc.GetOwnerEpoch(),
+			nodeID: currentLoc.GetNodeId(),
+			raw:    raw,
+			waited: func() time.Duration {
+				return noteLeaveReleaseWait(l.svcCtx, in.PlayerId, leaveReleaseWaitScope(release.epoch, currentLoc), release.budget)
+			},
+		}
+		if err := releaseDeadPlayerStoreHolder(l.ctx, l.svcCtx, in.PlayerId, judged); err != nil {
+			// 持有实例在册 / 写权行已变 / location 已变是正常等待,每次重试都会再来一遍,记 Info(按 dead_holder_release_total 看量);
+			// 其余才是故障。
 			if deadHolderReleaseKeepsLocation(err) {
 				l.Logger.Infof("Player %d leave scene %d: the dead holder's player store claim cannot be released yet, keeping the location for retry: %v",
 					in.PlayerId, in.SceneId, err)

@@ -98,20 +98,20 @@ type schema struct {
 // 缺主键或主键不是整数 / 枚举列(D-14 第 2 条)。
 func buildSchema(messages []proto.Message) (*schema, error) {
 	if len(messages) == 0 {
-		return nil, errors.New("schemamigrate: Options.Tables 必填且不能为空")
+		return nil, errors.New("schemamigrate: Options.Tables is required and must not be empty")
 	}
 	sch := &schema{tables: make([]tableSpec, 0, len(messages))}
 	owners := make(map[string]protoreflect.FullName, len(messages))
 	for i, msg := range messages {
 		if msg == nil {
-			return nil, fmt.Errorf("schemamigrate: Options.Tables[%d] 为 nil", i)
+			return nil, fmt.Errorf("schemamigrate: Options.Tables[%d] is nil", i)
 		}
 		spec, err := buildTable(msg)
 		if err != nil {
 			return nil, err
 		}
 		if prev, dup := owners[spec.name]; dup {
-			return nil, fmt.Errorf("schemamigrate: 表名 %q 重复:%s 与 %s 声明了同一个 OptionTableName", spec.name, prev, spec.message)
+			return nil, fmt.Errorf("schemamigrate: duplicate table name %q: %s and %s declare the same OptionTableName", spec.name, prev, spec.message)
 		}
 		owners[spec.name] = spec.message
 		sch.tables = append(sch.tables, spec)
@@ -128,13 +128,13 @@ func buildTable(msg proto.Message) (tableSpec, error) {
 	// 迁移会静默建出一张新空表,存量数据对业务「消失」。所以必须显式声明。
 	name, ok := proto2mysql.TableNameFromDescriptor(md)
 	if !ok {
-		return spec, fmt.Errorf("schemamigrate: 表名守卫:消息 %s 未声明 OptionTableName,拒绝按 proto full name 建表", md.FullName())
+		return spec, fmt.Errorf("schemamigrate: table name guard: message %s does not declare OptionTableName; refusing to create a table named after the proto full name", md.FullName())
 	}
 	if !tableNameRe.MatchString(name) {
-		return spec, fmt.Errorf("schemamigrate: 消息 %s 的表名 %q 非法(只允许字母、数字、下划线,1-64 字符)", md.FullName(), name)
+		return spec, fmt.Errorf("schemamigrate: message %s has invalid table name %q (only letters, digits and underscores, 1-64 characters)", md.FullName(), name)
 	}
 	if name == SchemaMigrationsTable {
-		return spec, fmt.Errorf("schemamigrate: 消息 %s 的表名 %q 与迁移台账表重名", md.FullName(), name)
+		return spec, fmt.Errorf("schemamigrate: message %s uses table name %q, which is reserved for the migration ledger table", md.FullName(), name)
 	}
 	if err := checkFieldKinds(md, name); err != nil {
 		return spec, err
@@ -143,15 +143,15 @@ func buildTable(msg proto.Message) (tableSpec, error) {
 	// 表选项不合法(如主键引用不存在的字段)时 proto2mysql 不产出 DDL,Checked 版本带回原因。
 	ddl, err := proto2mysql.GenerateCreateTableSQLChecked(msg)
 	if err != nil {
-		return spec, fmt.Errorf("schemamigrate: 消息 %s 无法映射成表 %s: %w", md.FullName(), name, err)
+		return spec, fmt.Errorf("schemamigrate: cannot map message %s to table %s: %w", md.FullName(), name, err)
 	}
 	ddl = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(ddl), ";"))
 	m := createTableNameRe.FindStringSubmatch(ddl)
 	if m == nil {
-		return spec, fmt.Errorf("schemamigrate: 表名守卫:无法从消息 %s 的建表语句中解析表名: %s", md.FullName(), collapse(ddl))
+		return spec, fmt.Errorf("schemamigrate: table name guard: cannot parse the table name from the CREATE TABLE statement of message %s: %s", md.FullName(), collapse(ddl))
 	}
 	if m[1] != name {
-		return spec, fmt.Errorf("schemamigrate: 表名守卫:消息 %s 生成的表名 %q 与 OptionTableName %q 不一致", md.FullName(), m[1], name)
+		return spec, fmt.Errorf("schemamigrate: table name guard: message %s generated table name %q, which does not match OptionTableName %q", md.FullName(), m[1], name)
 	}
 	spec.name = name
 	spec.createSQL = ddl
@@ -163,7 +163,7 @@ func buildTable(msg proto.Message) (tableSpec, error) {
 		def, ok := columnDefinition(lines, col)
 		if !ok {
 			// proto2mysql 输出格式变了而本包没跟上:宁可拒绝,也不带着「查不到列定义」去比对漂移。
-			return spec, fmt.Errorf("schemamigrate: 无法从表 %s 的建表语句中解析列 %s 的定义(proto2mysql 输出格式与本包解析不符): %s",
+			return spec, fmt.Errorf("schemamigrate: table %s: cannot parse the definition of column %s from the CREATE TABLE statement (proto2mysql output format does not match this package's parser): %s",
 				name, col, collapse(ddl))
 		}
 		spec.columns = append(spec.columns, columnSpec{name: col, definition: def})
@@ -171,15 +171,15 @@ func buildTable(msg proto.Message) (tableSpec, error) {
 	spec.primaryKey, spec.indexes, spec.uniqueKey = parseKeys(lines)
 
 	if len(spec.primaryKey) == 0 {
-		return spec, fmt.Errorf("schemamigrate: 表 %s(消息 %s)未声明 OptionPrimaryKey;D-14 要求新服务的表显式声明整数主键", name, md.FullName())
+		return spec, fmt.Errorf("schemamigrate: table %s (message %s) does not declare OptionPrimaryKey; D-14 requires tables of new services to declare an integer primary key explicitly", name, md.FullName())
 	}
 	for _, col := range spec.primaryKey {
 		fd := fields.ByName(protoreflect.Name(col))
 		if fd == nil {
-			return spec, fmt.Errorf("schemamigrate: 表 %s 的主键列 %s 不是消息 %s 的字段", name, col, md.FullName())
+			return spec, fmt.Errorf("schemamigrate: table %s: primary key column %s is not a field of message %s", name, col, md.FullName())
 		}
 		if !isIntegerKeyField(fd) {
-			return spec, fmt.Errorf("schemamigrate: 表 %s 的主键列 %s 类型为 %s;D-14 第 2 条只允许整数或枚举列作主键(禁止 string / bytes 主键)",
+			return spec, fmt.Errorf("schemamigrate: table %s: primary key column %s has type %s; D-14 rule 2 only allows integer or enum columns as primary keys (no string / bytes primary keys)",
 				name, col, fieldKindLabel(fd))
 		}
 	}
@@ -189,7 +189,7 @@ func buildTable(msg proto.Message) (tableSpec, error) {
 // checkFieldKinds 拒绝没有 MySQL 列类型映射的字段(sint* / fixed* / sfixed*)。
 //
 // proto2mysql 的 GetCreateTableSQL 对这些类型静默回落成 TEXT,建表一路成功,第一次写入才失败,
-// 那时列已经建出来了。v0.2.0 的 GenerateCreateTableSQLChecked 也会拒绝,这里先按同一张映射表拦一次,给出带字段名的中文报错。
+// 那时列已经建出来了。v0.2.0 的 GenerateCreateTableSQLChecked 也会拒绝,这里先按同一张映射表拦一次,给出带字段名的报错。
 func checkFieldKinds(md protoreflect.MessageDescriptor, table string) error {
 	fields := md.Fields()
 	for i := 0; i < fields.Len(); i++ {
@@ -198,7 +198,7 @@ func checkFieldKinds(md protoreflect.MessageDescriptor, table string) error {
 			continue // 这三类统一落 MEDIUMBLOB / DATETIME(6),不查映射表
 		}
 		if _, ok := proto2mysql.MySQLFieldTypes[fd.Kind()]; !ok {
-			return fmt.Errorf("schemamigrate: 表 %s 的字段 %s 类型 %s 没有 MySQL 列类型映射;改用 int32 / int64 / uint32 / uint64",
+			return fmt.Errorf("schemamigrate: table %s: field %s of type %s has no MySQL column type mapping; use int32 / int64 / uint32 / uint64 instead",
 				table, fd.Name(), fd.Kind())
 		}
 	}
@@ -469,37 +469,37 @@ func loadLiveSchema(ctx context.Context, q queryer, database string) (liveSchema
 		"SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? ORDER BY TABLE_NAME, ORDINAL_POSITION",
 		database)
 	if err != nil {
-		return nil, fmt.Errorf("schemamigrate: 读取库 %q 的 information_schema.COLUMNS 失败: %w", database, err)
+		return nil, fmt.Errorf("schemamigrate: query information_schema.COLUMNS of database %q: %w", database, err)
 	}
 	for rows.Next() {
 		var table, column, columnType string
 		if err := rows.Scan(&table, &column, &columnType); err != nil {
 			_ = rows.Close()
-			return nil, fmt.Errorf("schemamigrate: 解析库 %q 的 information_schema.COLUMNS 失败: %w", database, err)
+			return nil, fmt.Errorf("schemamigrate: scan information_schema.COLUMNS row of database %q: %w", database, err)
 		}
 		live.addColumn(table, column, columnType)
 	}
 	if err := closeRows(rows); err != nil {
-		return nil, fmt.Errorf("schemamigrate: 遍历库 %q 的 information_schema.COLUMNS 失败: %w", database, err)
+		return nil, fmt.Errorf("schemamigrate: iterate information_schema.COLUMNS of database %q: %w", database, err)
 	}
 
 	rows, err = q.QueryContext(ctx,
 		"SELECT TABLE_NAME, INDEX_NAME, COLUMN_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = ? ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX",
 		database)
 	if err != nil {
-		return nil, fmt.Errorf("schemamigrate: 读取库 %q 的 information_schema.STATISTICS 失败: %w", database, err)
+		return nil, fmt.Errorf("schemamigrate: query information_schema.STATISTICS of database %q: %w", database, err)
 	}
 	for rows.Next() {
 		var table, index string
 		var column sql.NullString // MySQL 8 的函数索引没有列名
 		if err := rows.Scan(&table, &index, &column); err != nil {
 			_ = rows.Close()
-			return nil, fmt.Errorf("schemamigrate: 解析库 %q 的 information_schema.STATISTICS 失败: %w", database, err)
+			return nil, fmt.Errorf("schemamigrate: scan information_schema.STATISTICS row of database %q: %w", database, err)
 		}
 		live.addIndexColumn(table, index, column.String)
 	}
 	if err := closeRows(rows); err != nil {
-		return nil, fmt.Errorf("schemamigrate: 遍历库 %q 的 information_schema.STATISTICS 失败: %w", database, err)
+		return nil, fmt.Errorf("schemamigrate: iterate information_schema.STATISTICS of database %q: %w", database, err)
 	}
 	return live, nil
 }

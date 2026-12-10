@@ -291,6 +291,7 @@ func (s *Store) countScannedRows(ctx context.Context, shard uint32, playerID uin
 
 // Ack先在事务外向目录核完整原入场，再在副本行锁内核归属修订与条目owner，登记消费方已落盘结局。
 // 按seq逐项判定并条件终结，open_count与SQL fence_epoch同事务提交。
+// 好友赠礼到账终结为 REJECTED / VOIDED 时,同一事务写退款发件行(giftRefundOwedTx),由退款循环退回送礼方。
 func (s *Store) Ack(ctx context.Context, req *inboxpb.AckPlayerInboxRequest) (*inboxpb.AckPlayerInboxResponse, error) {
 	resp := &inboxpb.AckPlayerInboxResponse{
 		PlayerId: req.GetPlayerId(), Domain: req.GetDomain(), CorrelationId: req.GetCorrelationId(),
@@ -385,6 +386,13 @@ func (s *Store) Ack(ctx context.Context, req *inboxpb.AckPlayerInboxRequest) (*i
 				}
 				if err := requireOneRow(upd, "finalize item"); err != nil {
 					return err
+				}
+				// 好友赠礼到账没落到受赠方身上:退款义务和这次终结同一事务提交(事务发件箱,gift_refund.go)。
+				if refundsGiftCredit(d.newState) {
+					reason := giftRefundReasonForAck(d.newState, ackOutcomeReason(report))
+					if err := giftRefundOwedTx(ctx, tx, rows[report.GetSeq()], reason, nowMs); err != nil {
+						return err
+					}
 				}
 				finalized++
 			}

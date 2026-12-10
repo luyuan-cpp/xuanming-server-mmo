@@ -34,11 +34,11 @@ func (Codec) Marshal(v any) ([]byte, error) {
 		return body, nil
 	case *[]byte:
 		if body == nil {
-			return nil, errors.New("rawcodec: Marshal 收到 nil *[]byte")
+			return nil, errors.New("rawcodec: Marshal got a nil *[]byte")
 		}
 		return *body, nil
 	default:
-		return nil, fmt.Errorf("rawcodec: Marshal 只接受 []byte / *[]byte,收到 %T", v)
+		return nil, fmt.Errorf("rawcodec: Marshal only accepts []byte / *[]byte, got %T", v)
 	}
 }
 
@@ -46,7 +46,7 @@ func (Codec) Marshal(v any) ([]byte, error) {
 func (Codec) Unmarshal(data []byte, v any) error {
 	out, ok := v.(*[]byte)
 	if !ok || out == nil {
-		return fmt.Errorf("rawcodec: Unmarshal 只接受非 nil *[]byte,收到 %T", v)
+		return fmt.Errorf("rawcodec: Unmarshal only accepts a non-nil *[]byte, got %T", v)
 	}
 	copied := make([]byte, len(data))
 	copy(copied, data)

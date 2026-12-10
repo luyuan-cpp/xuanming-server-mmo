@@ -4087,12 +4087,16 @@ TEST(TurnBattleEngineTest, StripEngineOnlyStateClearsCombatWithoutTouchingEngine
 
 namespace {
 
-// 与 battle 节点 RedactStateForViewer(state, 0) 同口径的观众版:清装备概率、全员冷却与道具余量。
+// 与 battle 节点 RedactStateForViewer(state, 0) 同口径的观众版:清装备概率、全员冷却、
+// 被动技能清单、逐技能禁用原因与道具余量。
 void ToSpectatorView(BattleStateS2C& state) {
     TurnBattleEngine::StripEngineOnlyState(state);
     state.clear_self_items();
     for (auto& actor : *state.mutable_actors()) {
         actor.clear_skill_cooldown_rounds();
+        actor.clear_runtime_skills();
+        actor.clear_skill_ranks();
+        actor.clear_skill_block_reasons();
     }
 }
 
@@ -4428,4 +4432,243 @@ TEST(TurnBattleEngineTest, TournamentV3SettlementMvpMetricsAccumulateDamageHealA
     EXPECT_EQ(snap.tournament_context().squad_a_emblem_id(), 2u);
     EXPECT_EQ(snap.tournament_context().squad_b_emblem_id(), 5u);
     EXPECT_TRUE(snap.tournament_context().is_third_place());
+}
+
+namespace {
+
+std::shared_ptr<MemoryBattleDataProvider> MakeSkillCloneProvider() {
+    auto provider = MakeProvider();
+
+    auto addConfigured = [&](uint32_t id, uint32_t actionTags, uint32_t cloneMask, uint32_t cd, double manaPct,
+                             uint32_t targetTeam = 1u, uint32_t effectId = 0u) {
+        auto& s = provider->AddSkill(id);
+        s.set_battle_model(1);
+        s.set_caster_mask(1);
+        s.set_ability_kind(1);
+        s.set_action_tags(actionTags);
+        s.set_clone_pool_mask(cloneMask);
+        s.set_cooldown_rounds(cd);
+        s.set_mana_percent(manaPct);
+        s.set_target_team(targetTeam);
+        s.set_max_targets(1);
+        if (effectId != 0u) {
+            s.add_effect(effectId);
+        }
+        return &s;
+    };
+
+    // 简单事件效果 Buff，用于验证单技能冷却压缩与半蓝耗实打实执行。
+    auto& dmgBuff = provider->AddBuff(88001);
+    dmgBuff.set_battle_op(1);    // PhysicalDamage
+    dmgBuff.set_value_basis(1);  // PhysicalAttack
+    dmgBuff.set_ratio(1.0);
+
+    addConfigured(10002, 1, 3, 0, 0.05, 1, 88001); // 横戈裂岳（综合+单技，直伤兜底）
+    addConfigured(10006, 2, 3, 0, 0.05, 1, 88001); // 紫霄雷阵（综合+单技）
+    addConfigured(10039, 1, 3, 4, 0.20, 1, 88001); // 天崩裂岳（CD=4，20%蓝，综合+单技）
+    addConfigured(10008, 2, 3, 4, 0.16, 1, 88001); // 九霄归墟（综合+单技）
+    addConfigured(10010, 4, 1, 0, 0.06, 2, 0);     // 青莲润生（仅综合池，非伤害）
+    addConfigured(10040, 8, 1, 3, 0.08, 2, 0);     // 太清灵盾（仅综合池，非伤害）
+    addConfigured(10015, 8, 0, 2, 0.00, 3, 0);     // 太虚澄心（保底回蓝，不入投票池）
+    return provider;
+}
+
+}  // namespace
+
+TEST(TurnBattleEngineTest, SkillCloneGlobalSetMirrorsStatsVotesAndRefreshesReplayBuilds) {
+    auto provider = MakeSkillCloneProvider();
+    auto& d = provider->AddDungeon(116);
+    d.set_boss_trial_kind(turnbattle::kBossTrialKindSkillCloneGlobal);
+    d.set_round_limit(16);
+    d.set_max_team_size(5);
+
+    TurnBattleEngine engine(provider);
+    auto req = MakeRequest(9980, turnbattle::kMatchModeSkillClone, 116);
+    req.mutable_ranked_context()->set_use_free_preset(true);
+    req.mutable_ranked_context()->set_skill_clone_rule(SKILL_CLONE_GLOBAL_SET);
+
+    auto* pA = AddPlayer(req, kPlayerA, 0, 1000, 1000, 0, 0, 0, 100);
+    pA->set_physical_attack(500);
+    pA->set_magic_attack(100);
+    pA->set_formation_id(1);
+    pA->add_skill_table_ids(10002);
+
+    auto* pB = AddPlayer(req, kPlayerB, 1, 1000, 1000, 0, 0, 0, 100);
+    pB->set_physical_attack(120);
+    pB->set_magic_attack(500);
+    pB->set_formation_id(2);
+    pB->add_skill_table_ids(10006);
+
+    ASSERT_TRUE(engine.Initialize(req));
+    EXPECT_TRUE(engine.IsSkillCloneBattle());
+    EXPECT_TRUE(engine.IsInPrepPhase());
+    EXPECT_EQ(engine.PrepDurationSeconds(), turnbattle::kTacticalPrepWithBanDurationSeconds);
+    EXPECT_EQ(engine.MaxRounds(), 16u);
+
+    // 验证镜像均一化：双攻等强、阵法清 0
+    const auto prepSnap = engine.BuildStateSnapshot();
+    EXPECT_EQ(prepSnap.team_a_formation_id(), 0u);
+    EXPECT_EQ(prepSnap.team_b_formation_id(), 0u);
+    const auto* a0 = FindStateActor(prepSnap, kPlayerA);
+    const auto* b0 = FindStateActor(prepSnap, kPlayerB);
+    ASSERT_NE(a0, nullptr);
+    ASSERT_NE(b0, nullptr);
+    EXPECT_EQ(a0->physical_attack(), 500u);
+    EXPECT_EQ(a0->magic_attack(), 500u);
+    EXPECT_EQ(b0->physical_attack(), 500u);
+    EXPECT_EQ(b0->magic_attack(), 500u);
+
+    // 非法提名（非池内 10015 / 重复项 / 超 4 槽）均被拒
+    EXPECT_NE(engine.UpdateBattlePrep(kPlayerA, 0, 0, false, nullptr, false, {}, false, 0, true, {10015}), 0u);
+    EXPECT_NE(engine.UpdateBattlePrep(kPlayerA, 0, 0, false, nullptr, false, {}, false, 0, true, {10006, 10006}), 0u);
+    EXPECT_NE(engine.UpdateBattlePrep(kPlayerA, 0, 0, false, nullptr, false, {}, false, 0, true, {10002, 10006, 10008, 10039, 10010}), 0u);
+
+    // 双方故意只投纯治疗/护盾（0 伤害技），验证亮牌自动补保底输出 10002 + 保底回蓝 10015
+    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerA, 0, 0, true, nullptr, false, {}, false, 0, true, {10010}), 0u);
+    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerB, 0, 0, true, nullptr, false, {}, false, 0, true, {10040}), 0u);
+    EXPECT_TRUE(engine.AllPrepPlayersReady());
+    ASSERT_TRUE(engine.FinalizePrepPhase());
+
+    const auto afterSnap = engine.BuildStateSnapshot();
+    EXPECT_EQ(afterSnap.skill_clone_rule(), SKILL_CLONE_GLOBAL_SET);
+    std::vector<uint32_t> cloned(afterSnap.cloned_skill_ids().begin(), afterSnap.cloned_skill_ids().end());
+    EXPECT_EQ(cloned, (std::vector<uint32_t>{10002u, 10010u, 10040u}));
+
+    const auto* aAfter = FindStateActor(afterSnap, kPlayerA);
+    const auto* bAfter = FindStateActor(afterSnap, kPlayerB);
+    ASSERT_NE(aAfter, nullptr);
+    ASSERT_NE(bAfter, nullptr);
+    std::vector<uint32_t> skillsA(aAfter->skill_table_ids().begin(), aAfter->skill_table_ids().end());
+    std::vector<uint32_t> skillsB(bAfter->skill_table_ids().begin(), bAfter->skill_table_ids().end());
+    EXPECT_EQ(skillsA, skillsB);
+    EXPECT_NE(std::find(skillsA.begin(), skillsA.end(), 10015u), skillsA.end());
+
+    // 验证战报「看配装」刷新为亮牌后的最终克隆技能
+    std::vector<BattleActorBuildSummary> builds(2);
+    builds[0].set_player_id(kPlayerA);
+    builds[0].set_formation_id(1);
+    builds[0].add_skill_table_ids(99999);
+    builds[1].set_player_id(kPlayerB);
+    engine.RefreshReplayActorBuilds(builds);
+    EXPECT_EQ(builds[0].formation_id(), 0u);
+    std::vector<uint32_t> buildSkills(builds[0].skill_table_ids().begin(), builds[0].skill_table_ids().end());
+    EXPECT_EQ(buildSkills, skillsA);
+}
+
+TEST(TurnBattleEngineTest, SkillCloneTeamSplitHidesEnemyVotesAndMergesBothTeams) {
+    auto provider = MakeSkillCloneProvider();
+    TurnBattleEngine engine(provider);
+    auto req = MakeRequest(9981, 6 /* MATCH_MODE_PVP_CHALLENGE */, 0);
+    req.mutable_ranked_context()->set_use_free_preset(true);
+    req.mutable_custom_duel_rules()->set_use_free_preset(true);
+    req.mutable_custom_duel_rules()->set_skill_clone_rule(SKILL_CLONE_TEAM_SPLIT);
+    AddPlayer(req, kPlayerA, 0, 1000, 1000, 0, 0, 0, 100);
+    AddPlayer(req, kPlayerB, 1, 1000, 1000, 0, 0, 0, 100);
+
+    ASSERT_TRUE(engine.Initialize(req));
+    EXPECT_TRUE(engine.IsInPrepPhase());
+
+    // A 队暗投 [10039, 10010]，B 队视角绝不可看到 A 队提名
+    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerA, 0, 0, false, nullptr, false, {}, false, 0, true, {10039, 10010}), 0u);
+    BattleStateS2C bView;
+    engine.FillPrepStateForViewer(bView, kPlayerB, 123456);
+    EXPECT_EQ(bView.prep_state().skill_clone_rule(), SKILL_CLONE_TEAM_SPLIT);
+    EXPECT_EQ(bView.prep_state().clone_vote_slots_per_player(), 2u);
+    EXPECT_EQ(bView.prep_state().team_states_size(), 1);
+    EXPECT_EQ(bView.prep_state().team_states(0).player_id(), kPlayerB);
+    EXPECT_TRUE(bView.prep_state().team_effective_clone_skill_ids().empty());
+
+    // B 队暗投 [10008, 10010]（与 A 队 10010 撞车），亮牌去重合并为 3 招
+    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerB, 0, 0, true, nullptr, false, {}, false, 0, true, {10008, 10010}), 0u);
+    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerA, 0, 0, true), 0u);
+    ASSERT_TRUE(engine.FinalizePrepPhase());
+
+    const auto state = engine.BuildStateSnapshot();
+    std::vector<uint32_t> merged(state.cloned_skill_ids().begin(), state.cloned_skill_ids().end());
+    EXPECT_EQ(merged, (std::vector<uint32_t>{10008u, 10010u, 10039u}));
+    EXPECT_EQ(state.team_a_cloned_skill_ids_size(), 2);
+    EXPECT_EQ(state.team_b_cloned_skill_ids_size(), 2);
+}
+
+TEST(TurnBattleEngineTest, SkillCloneSingleSkillFiltersPoolCompressesCooldownAndHalvesMana) {
+    auto provider = MakeSkillCloneProvider();
+    auto& d = provider->AddDungeon(118);
+    d.set_boss_trial_kind(turnbattle::kBossTrialKindSkillCloneSingle);
+    d.set_round_limit(12);
+    d.set_max_team_size(5);
+
+    TurnBattleEngine engine(provider);
+    auto req = MakeRequest(9982, turnbattle::kMatchModeSkillClone, 118);
+    req.mutable_ranked_context()->set_use_free_preset(true);
+    req.mutable_ranked_context()->set_skill_clone_rule(SKILL_CLONE_SINGLE_SKILL);
+
+    auto* pA = AddPlayer(req, kPlayerA, 0, 1000, 1000, 0, 0, 0, 100);
+    pA->set_max_mana(1000);
+    pA->mutable_base_attributes()->set_mana(1000);
+    pA->set_physical_attack(300);
+    auto* pB = AddPlayer(req, kPlayerB, 1, 1000, 1000, 0, 0, 0, 100);
+    pB->set_max_mana(1000);
+    pB->mutable_base_attributes()->set_mana(1000);
+    pB->set_physical_attack(300);
+
+    ASSERT_TRUE(engine.Initialize(req));
+    EXPECT_EQ(engine.PrepDurationSeconds(), turnbattle::kTacticalPrepCloneSingleDurationSeconds);
+    EXPECT_EQ(engine.MaxRounds(), 12u);
+
+    // 纯治疗 10010 不在极限单技池，提名必须被拒
+    EXPECT_NE(engine.UpdateBattlePrep(kPlayerA, 0, 0, false, nullptr, false, {}, false, 0, true, {10010}), 0u);
+    // 双方均投 10039 天崩裂岳（原 CD=4、原蓝耗 20% = 200）
+    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerA, 0, 0, true, nullptr, false, {}, false, 0, true, {10039}), 0u);
+    EXPECT_EQ(engine.UpdateBattlePrep(kPlayerB, 0, 0, true, nullptr, false, {}, false, 0, true, {10039}), 0u);
+    ASSERT_TRUE(engine.FinalizePrepPhase());
+
+    // 第 1 回合双方放 10039：验证半蓝耗（200 -> 100）与急律冷却（存 2 -> 回合末减 1 剩 1，而非 3）
+    engine.SubmitAction(kPlayerA, MakeAction(BATTLE_ACTION_SKILL, kPlayerB, 10039));
+    engine.SubmitAction(kPlayerB, MakeAction(BATTLE_ACTION_DEFEND));
+    const auto r1 = engine.ResolveCurrentRound();
+    const auto* aR1 = FindStateActor(r1.state(), kPlayerA);
+    ASSERT_NE(aR1, nullptr);
+    EXPECT_EQ(aR1->attributes().mana(), 900u);
+    const auto cdIt = aR1->skill_cooldown_rounds().find(10039u);
+    ASSERT_NE(cdIt, aR1->skill_cooldown_rounds().end());
+    EXPECT_EQ(cdIt->second, 1u);
+}
+
+TEST(TurnBattleEngineTest, SkillCloneRejectsInvalidPreconditionsFailClosed) {
+    auto provider = MakeSkillCloneProvider();
+    // 1. 切磋关闭免费模板却开克隆 -> 拒绝
+    {
+        TurnBattleEngine engine(provider);
+        auto req = MakeRequest(9983, 6, 0);
+        req.mutable_custom_duel_rules()->set_use_free_preset(false);
+        req.mutable_custom_duel_rules()->set_skill_clone_rule(SKILL_CLONE_GLOBAL_SET);
+        AddPlayer(req, kPlayerA, 0, 1000, 1000, 0, 0, 0, 100);
+        AddPlayer(req, kPlayerB, 1, 1000, 1000, 0, 0, 0, 100);
+        EXPECT_FALSE(engine.Initialize(req));
+    }
+    // 2. 克隆与 3 Ban 同开 -> 拒绝
+    {
+        TurnBattleEngine engine(provider);
+        auto req = MakeRequest(9984, 6, 0);
+        req.mutable_ranked_context()->set_use_free_preset(true);
+        req.mutable_custom_duel_rules()->set_use_free_preset(true);
+        req.mutable_custom_duel_rules()->set_skill_ban_slots_per_team(3);
+        req.mutable_custom_duel_rules()->set_skill_clone_rule(SKILL_CLONE_GLOBAL_SET);
+        AddPlayer(req, kPlayerA, 0, 1000, 1000, 0, 0, 0, 100);
+        AddPlayer(req, kPlayerB, 1, 1000, 1000, 0, 0, 0, 100);
+        EXPECT_FALSE(engine.Initialize(req));
+    }
+    // 3. 克隆模式携带宠物 -> 拒绝
+    {
+        TurnBattleEngine engine(provider);
+        auto req = MakeRequest(9985, turnbattle::kMatchModeSkillClone, 116);
+        req.mutable_ranked_context()->set_use_free_preset(true);
+        req.mutable_ranked_context()->set_skill_clone_rule(SKILL_CLONE_GLOBAL_SET);
+        auto* pA = AddPlayer(req, kPlayerA, 0, 1000, 1000, 0, 0, 0, 100);
+        auto* pet = pA->add_pets();
+        pet->set_pet_id(777);
+        pet->set_pet_table_id(1);
+        AddPlayer(req, kPlayerB, 1, 1000, 1000, 0, 0, 0, 100);
+        EXPECT_FALSE(engine.Initialize(req));
+    }
 }

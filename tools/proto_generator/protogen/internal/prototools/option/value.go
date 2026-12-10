@@ -26,7 +26,7 @@ func ReadBoolExtension(
 		}
 		if field.FullName() != expectedName {
 			err = fmt.Errorf(
-				"扩展编号 %d 已被 %s 占用，期望 %s",
+				"extension number %d is taken by %s, expected %s",
 				expectedNumber,
 				field.FullName(),
 				expectedName,
@@ -35,7 +35,7 @@ func ReadBoolExtension(
 		}
 		if field.Kind() != protoreflect.BoolKind {
 			err = fmt.Errorf(
-				"扩展 %s 类型为 %s，期望 bool",
+				"extension %s has type %s, expected bool",
 				expectedName,
 				field.Kind(),
 			)
@@ -60,7 +60,7 @@ func ReadBoolExtension(
 		if protoreflect.FieldNumber(number) == expectedNumber {
 			if wireType != protowire.VarintType {
 				return false, false, fmt.Errorf(
-					"扩展 %s 的 wire type 为 %d，期望 varint",
+					"extension %s has wire type %d, expected varint",
 					expectedName,
 					wireType,
 				)

@@ -106,7 +106,7 @@ const (
 	// ManualCloseAsIs 不再发任何腿,按腿的结局把官方订单(kind 1)就地结案。用在引擎收敛不下去、别的动作也走不通的官方合同上:
 	// 买家角色已换主或已删(官方合同不改绑),或付款被渠道撤销而发放已经用掉、扣不回。结案成哪个终局只看事实:
 	// 买家持有的发放与付款结论对得上按正常终局(done / official_reversed),对不上按核销终局(official_written_off),
-	// 后者交易不再给结论,由商城的扣回人工单定(planOfficialCloseAsIs,§15.7.2)。
+	// 后者交易不再给结论,由商城的扣回人工单定(planOfficialCloseAsIs,§15.7.3)。
 	ManualCloseAsIs ManualAction = "close-as-is"
 )
 
@@ -161,7 +161,7 @@ func ParsePartialPart(s string) (PartialPart, error) {
 	leg, spec, ok := strings.Cut(s, "=")
 	leg = strings.TrimSpace(leg)
 	if !ok || leg == "" || strings.TrimSpace(spec) == "" {
-		return PartialPart{}, notAllowed("部分发放写成 <腿名>=<缺口>,缺口是逗号分隔的 instance:<guid>、pet、currency:<类型>(收到 %q)", s)
+		return PartialPart{}, notAllowed("partial credit must be written as <leg>=<shortfall>, where the shortfall is a comma-separated list of instance:<guid>, pet, currency:<type> (got %q)", s)
 	}
 	missing, err := ParsePartialMissing(spec)
 	if err != nil {
@@ -181,31 +181,31 @@ func ParsePartialMissing(spec string) (PartialMissing, error) {
 		switch {
 		case token == "pet":
 			if m.Pet {
-				return PartialMissing{}, notAllowed("缺口里 pet 写了两次")
+				return PartialMissing{}, notAllowed("shortfall lists pet twice")
 			}
 			m.Pet = true
 		case kind == "instance" && hasValue:
 			id, err := strconv.ParseUint(value, 10, 64)
 			if err != nil || id == 0 {
-				return PartialMissing{}, notAllowed("实例 guid 不合法: %q", token)
+				return PartialMissing{}, notAllowed("instance guid is invalid: %q", token)
 			}
 			if instances[id] {
-				return PartialMissing{}, notAllowed("缺口里实例 %d 写了两次", id)
+				return PartialMissing{}, notAllowed("shortfall lists instance %d twice", id)
 			}
 			instances[id] = true
 			m.Instances = append(m.Instances, id)
 		case kind == "currency" && hasValue:
 			t, err := strconv.ParseUint(value, 10, 32)
 			if err != nil {
-				return PartialMissing{}, notAllowed("货币类型不合法: %q", token)
+				return PartialMissing{}, notAllowed("currency type is invalid: %q", token)
 			}
 			if currencies[uint32(t)] {
-				return PartialMissing{}, notAllowed("缺口里货币 %d 写了两次", t)
+				return PartialMissing{}, notAllowed("shortfall lists currency %d twice", t)
 			}
 			currencies[uint32(t)] = true
 			m.Currencies = append(m.Currencies, uint32(t))
 		default:
-			return PartialMissing{}, notAllowed("不认识 %q:缺口只能是 instance:<guid>、pet、currency:<类型>(按数量的物品是一整批,不会只缺一部分)", token)
+			return PartialMissing{}, notAllowed("unknown entry %q: a shortfall entry can only be instance:<guid>, pet or currency:<type> (stackable items move as one batch and are never partially missing)", token)
 		}
 	}
 	return m, nil
@@ -236,10 +236,10 @@ type ManualRequest struct {
 
 func (q ManualRequest) validate() error {
 	if q.CommerceID == 0 || q.ExpectVersion == 0 {
-		return notAllowed("commerce_id 和 expect_version 都必须给")
+		return notAllowed("commerce_id and expect_version are both required")
 	}
 	if _, ok := ParseManualAction(string(q.Action)); !ok {
-		return notAllowed("未知动作 %q", q.Action)
+		return notAllowed("unknown action %q", q.Action)
 	}
 	for _, field := range []struct {
 		name  string
@@ -247,49 +247,49 @@ func (q ManualRequest) validate() error {
 		limit int
 	}{{"operator", q.Operator, manualOperatorMaxBytes}, {"reason", q.Reason, manualReasonMaxBytes}} {
 		if strings.TrimSpace(field.value) == "" || len(field.value) > field.limit {
-			return notAllowed("%s 必须非空且不超过 %d 字节", field.name, field.limit)
+			return notAllowed("%s must be non-empty and at most %d bytes", field.name, field.limit)
 		}
 		if strings.IndexFunc(field.value, unicode.IsControl) >= 0 {
-			return notAllowed("%s 不能带换行或控制字符", field.name)
+			return notAllowed("%s must not contain newlines or control characters", field.name)
 		}
 	}
 	if (q.ApprovalID == "") != (q.Approver == "") {
-		return notAllowed("批准号与批准人要么都给,要么都不给")
+		return notAllowed("approval ID and approver must be given together or not at all")
 	}
 	// 每个动作只收自己的参数:多给的参数说明操作人想的和要执行的不是一回事。
 	if q.Action == ManualPartial {
 		if len(q.Parts) == 0 || len(q.Parts) > maxNewLegsPerStep {
-			return notAllowed("partial 要给出 1~%d 条 <腿名>=<缺口>", maxNewLegsPerStep)
+			return notAllowed("partial requires 1 to %d entries of <leg>=<shortfall>", maxNewLegsPerStep)
 		}
 		seen := map[string]bool{}
 		for _, p := range q.Parts {
 			if p.Leg == "" || p.Missing.empty() {
-				return notAllowed("partial 的每条都要有腿名和缺口")
+				return notAllowed("every partial entry needs a leg name and a shortfall")
 			}
 			if seen[p.Leg] {
-				return notAllowed("腿 %s 给了两次", p.Leg)
+				return notAllowed("leg %s is given twice", p.Leg)
 			}
 			seen[p.Leg] = true
 		}
 	} else if len(q.Parts) > 0 {
-		return notAllowed("缺口只用于 partial")
+		return notAllowed("shortfall is only used by partial")
 	}
 	if q.Action == ManualRedirect {
 		if q.Party != partySeller && q.Party != partyBuyer {
-			return notAllowed("redirect 的 party 只能是 %s 或 %s", partySeller, partyBuyer)
+			return notAllowed("redirect party must be %s or %s", partySeller, partyBuyer)
 		}
 		if q.To == 0 {
-			return notAllowed("redirect 要给目标角色")
+			return notAllowed("redirect requires a target role")
 		}
 	} else if q.Party != "" || q.To != 0 {
-		return notAllowed("party、目标角色只用于 redirect")
+		return notAllowed("party and target role are only used by redirect")
 	}
 	if q.Action == ManualVoidAuction {
 		if q.LinkedID == 0 || q.LinkedVersion == 0 || q.LinkedID == q.CommerceID {
-			return notAllowed("void-auction 要给拍品引用的出价号和出价版本")
+			return notAllowed("void-auction requires the bid ID referenced by the lot and the bid version")
 		}
 	} else if q.LinkedID != 0 || q.LinkedVersion != 0 {
-		return notAllowed("联动的出价只用于 void-auction")
+		return notAllowed("linked bid is only used by void-auction")
 	}
 	return nil
 }
@@ -322,11 +322,11 @@ type ManualResult struct {
 
 var (
 	// ErrManualNotAllowed 包装前置条件不满足的原因,入口按「拒绝,未改动」回。
-	ErrManualNotAllowed = errors.New("人工处置前置条件不满足")
+	ErrManualNotAllowed = errors.New("manual resolution precondition not met")
 	// ErrManualVersionChanged:合同(或联动的出价)已不是操作人看过的那一版,未改动。
-	ErrManualVersionChanged = errors.New("合同版本已变化,先重新查看再决定")
+	ErrManualVersionChanged = errors.New("contract version changed, review it again before deciding")
 	// ErrManualNotFound:合同不存在。
-	ErrManualNotFound = errors.New("合同不存在")
+	ErrManualNotFound = errors.New("contract not found")
 )
 
 func notAllowed(format string, args ...any) error {
@@ -334,7 +334,7 @@ func notAllowed(format string, args ...any) error {
 }
 
 func versionChanged(id, current, expected uint64) error {
-	return fmt.Errorf("%w(合同 %d 现在是 %d,操作人看的是 %d)", ErrManualVersionChanged, id, current, expected)
+	return fmt.Errorf("%w (contract %d is now at version %d, the operator reviewed version %d)", ErrManualVersionChanged, id, current, expected)
 }
 
 // ManualDeps 是人工处置的依赖:交易库,与读参与方归属、锁改绑目标用的角色护栏(生产是 Engine 的 Repo 与 Roles)。
@@ -345,7 +345,7 @@ type ManualDeps struct {
 
 func (d ManualDeps) ready() error {
 	if d.Repo == nil || d.Roles == nil {
-		return errors.New("人工处置缺交易库或角色护栏")
+		return errors.New("manual resolution is missing the trade repository or the role fence")
 	}
 	return nil
 }
@@ -390,9 +390,9 @@ func manualError(err error) error {
 	case errors.Is(err, ErrManualNotAllowed), errors.Is(err, ErrManualVersionChanged), errors.Is(err, ErrManualNotFound):
 		return err
 	case errors.Is(err, rolefence.ErrRoleNotFound):
-		return notAllowed("目录里没有这名角色: %v", err)
+		return notAllowed("role is not in the directory: %v", err)
 	case errors.Is(err, errRoleConflict):
-		return notAllowed("参与方角色的归属判不了(副本自愈之后仍缺): %v", err)
+		return notAllowed("participant role ownership cannot be determined (still missing after replica self-healing): %v", err)
 	}
 	return err
 }
@@ -430,7 +430,7 @@ func manualLockSet(ctx context.Context, repo *data.CommerceRepo, req ManualReque
 		locks.lotID = pre.CommerceId
 		bid, err := repo.Get(ctx, req.LinkedID)
 		if errors.Is(err, sql.ErrNoRows) {
-			return manualLocks{}, notAllowed("出价 %d 不存在", req.LinkedID)
+			return manualLocks{}, notAllowed("bid %d does not exist", req.LinkedID)
 		}
 		if err != nil {
 			return manualLocks{}, err
@@ -497,7 +497,7 @@ func resolveManualTx(ctx context.Context, deps ManualDeps, tx *sql.Tx, req Manua
 	}
 	w, err := data.Workflow(r)
 	if err != nil {
-		return ManualResult{}, notAllowed("workflow 解不开,只能取证后手工修数据: %v", err)
+		return ManualResult{}, notAllowed("workflow cannot be decoded; collect evidence and fix the data by hand: %v", err)
 	}
 	if r.Kind == BidKind && lot != nil {
 		c.lot = lot
@@ -510,7 +510,7 @@ func resolveManualTx(ctx context.Context, deps ManualDeps, tx *sql.Tx, req Manua
 	if req.Action == ManualVoidAuction && r.Kind == 5 {
 		bid, err := repo.Lock(ctx, tx, req.LinkedID)
 		if errors.Is(err, sql.ErrNoRows) {
-			return ManualResult{}, notAllowed("出价 %d 不存在", req.LinkedID)
+			return ManualResult{}, notAllowed("bid %d does not exist", req.LinkedID)
 		}
 		if err != nil {
 			return ManualResult{}, err
@@ -520,7 +520,7 @@ func resolveManualTx(ctx context.Context, deps ManualDeps, tx *sql.Tx, req Manua
 		}
 		bw, err := data.Workflow(bid)
 		if err != nil {
-			return ManualResult{}, notAllowed("出价 %d 的 workflow 解不开: %v", bid.CommerceId, err)
+			return ManualResult{}, notAllowed("workflow of bid %d cannot be decoded: %v", bid.CommerceId, err)
 		}
 		if err := settleLegOutcomes(ctx, bw, read, legSettling{}); err != nil {
 			return ManualResult{}, err
@@ -552,7 +552,7 @@ func resolveManualTx(ctx context.Context, deps ManualDeps, tx *sql.Tx, req Manua
 	}
 	w.ManualActions = append(w.ManualActions, result.Audit)
 	if opsConsumedStage(w.Stage) {
-		// 人工动作把合同直接带到引擎不再推进的阶段(官方合同的 refund 进 official_refund 停靠、close-as-is 就地结案):
+		// 人工动作把合同直接带到终局(官方合同的 refund 进 official_refund、close-as-is 就地结案):
 		// 此后没有 advance 替它标,名下的指令行在这里标成业务已消费,否则永远不进清理。
 		if err := repo.Ops.MarkCommerceOpsConsumedTx(ctx, tx, r.CommerceId); err != nil {
 			return ManualResult{}, err
@@ -575,11 +575,11 @@ func resolveManualTx(ctx context.Context, deps ManualDeps, tx *sql.Tx, req Manua
 func redirectTarget(player uint64, fact roleFact) (*dspb.AccountRoleOwnership, error) {
 	switch {
 	case fact.deleted:
-		return nil, notAllowed("目标角色 %d 已删除", player)
+		return nil, notAllowed("target role %d is deleted", player)
 	case fact.unknown || fact.owned == nil:
-		return nil, notAllowed("读不到目标角色 %d 的归属", player)
+		return nil, notAllowed("cannot read the ownership of target role %d", player)
 	case fact.owned.GetTradeListingId() != 0 || fact.owned.GetPrepareToken() != 0:
-		return nil, &rolefence.StaleError{Players: []uint64{player}, Reject: notAllowed("目标角色 %d 被冻结或正在投票(出售、删除),等它结束再改绑", player)}
+		return nil, &rolefence.StaleError{Players: []uint64{player}, Reject: notAllowed("target role %d is frozen or in a vote (sale, deletion); redirect after it ends", player)}
 	}
 	return fact.owned, nil
 }
@@ -663,20 +663,20 @@ func settleLegOutcomes(ctx context.Context, w *tradepb.TradeCommerceWorkflow, re
 			if opt.unissuedOK || isSellerProceeds(l) {
 				continue
 			}
-			return notAllowed("腿 %s 还没发出", l.Role)
+			return notAllowed("leg %s has not been sent yet", l.Role)
 		}
 		out, err := read(ctx, l.OpId)
 		if errors.Is(err, sql.ErrNoRows) {
-			return notAllowed("腿 %s op_id=%d 的资产待办行不存在,先取证", l.Role, l.OpId)
+			return notAllowed("leg %s op_id=%d: asset op row does not exist, collect evidence first", l.Role, l.OpId)
 		}
 		if err != nil {
 			return err
 		}
 		if out.Pending() {
-			return notAllowed("腿 %s op_id=%d 还在途,等它有结局(卡死的用 assetopfix 终结)", l.Role, l.OpId)
+			return notAllowed("leg %s op_id=%d is still in flight, wait for its outcome (finalize a stuck one with assetopfix)", l.Role, l.OpId)
 		}
 		if out.Status == tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_APPLIED_PARTIAL && !opt.partialLegs[l.Role] {
-			return notAllowed("腿 %s op_id=%d 部分发放,用 partial 给出它的缺口(资产通道 §4.33)", l.Role, l.OpId)
+			return notAllowed("leg %s op_id=%d was partially applied, give its shortfall with partial (asset channel §4.33)", l.Role, l.OpId)
 		}
 		if err := recordLegOutcome(l, out); err != nil {
 			return notAllowed("%v", err)
@@ -688,13 +688,13 @@ func settleLegOutcomes(ctx context.Context, w *tradepb.TradeCommerceWorkflow, re
 // recordLegOutcome 把一条终局记进腿:结局和托管快照。advance 与人工处置共用。
 func recordLegOutcome(l *tradepb.TradeCommerceLeg, out data.LegOutcome) error {
 	if !out.Final() {
-		return fmt.Errorf("腿 %s op_id=%d 的资产待办状态非法 (%d)", l.Role, l.OpId, int32(out.Status))
+		return fmt.Errorf("leg %s op_id=%d: asset op status is invalid (%d)", l.Role, l.OpId, int32(out.Status))
 	}
 	l.Outcome = uint32(out.Status)
 	if len(out.Snapshot) > 0 {
 		snapshot := &assetpb.AssetSnapshot{}
 		if err := proto.Unmarshal(out.Snapshot, snapshot); err != nil {
-			return fmt.Errorf("腿 %s op_id=%d 的托管快照损坏: %w", l.Role, l.OpId, err)
+			return fmt.Errorf("leg %s op_id=%d: escrow snapshot is corrupt: %w", l.Role, l.OpId, err)
 		}
 		l.Snapshot = snapshot
 	}
@@ -836,11 +836,11 @@ func showVerdicts(ctx context.Context, deps ManualDeps, report ManualReport, now
 				}
 			}
 			if len(legs) == 0 {
-				verdicts = append(verdicts, ManualVerdict{Action: action, Detail: "没有部分发放的腿"})
+				verdicts = append(verdicts, ManualVerdict{Action: action, Detail: "no partially applied leg"})
 				continue
 			}
 			verdicts = append(verdicts, ManualVerdict{Action: action, Allowed: true,
-				Detail: "部分发放的腿 " + strings.Join(legs, ", ") + ":按 scene 的 [AssetOp] partial 日志与流水给出每条的缺口"})
+				Detail: "partially applied legs " + strings.Join(legs, ", ") + ": give each shortfall from the scene [AssetOp] partial log and the transaction log"})
 			continue
 		case ManualRedirect:
 			var changed []string
@@ -850,15 +850,15 @@ func showVerdicts(ctx context.Context, deps ManualDeps, report ManualReport, now
 				}
 			}
 			if len(changed) == 0 {
-				verdicts = append(verdicts, ManualVerdict{Action: action, Detail: "两方的角色都还归原身份(或副本判不了)"})
+				verdicts = append(verdicts, ManualVerdict{Action: action, Detail: "both parties' roles still belong to their original identities (or the replica cannot tell)"})
 				continue
 			}
 			verdicts = append(verdicts, ManualVerdict{Action: action, Allowed: true,
-				Detail: "已不归原身份: " + strings.Join(changed, ", ") + ";按原账号的申请给出它名下的目标角色"})
+				Detail: "no longer owned by the original identity: " + strings.Join(changed, ", ") + "; give the target role under the original account, as that account requests"})
 			continue
 		case ManualVoidAuction:
 			if r.Kind != 5 || w.WinningBidId == 0 || report.Linked == nil {
-				verdicts = append(verdicts, ManualVerdict{Action: action, Detail: "不是有出价的拍品"})
+				verdicts = append(verdicts, ManualVerdict{Action: action, Detail: "not an auction lot with a bid"})
 				continue
 			}
 			req.LinkedID, req.LinkedVersion = report.Linked.CommerceId, report.Linked.Version

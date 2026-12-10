@@ -13,7 +13,7 @@ import (
 // 开头「计分组排」第 7 条）。撮合（poolgroup）已经按锚点容差挑过人，这里用加锁读出的原票和数据库时钟再判一次。
 
 // ErrRatingSpread：计分排队局里，不可拆单位的队伍分最高与最低之差超过组内最长等待者的容差。
-var ErrRatingSpread = errors.New("成局成员的评分差距超过容差")
+var ErrRatingSpread = errors.New("formation member rating spread exceeds the tolerance")
 
 // requireRatedSpread 复核计分排队局：按 queueUnits 分出不可拆单位，每个单位用 ratingrule.UnitCenti 算队伍分
 // （成员票上的 rating_centi 快照 + 组队加成），极差不得超过组内最长等待者的容差。

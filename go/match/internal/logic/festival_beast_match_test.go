@@ -111,5 +111,5 @@ func TestCatalogRejectsFestivalBeastDungeonInPlayMode(t *testing.T) {
 		ZoneGroups: []scope.Range{{GroupID: 1, ZoneBegin: 1, ZoneEnd: 100}},
 	})
 	require.Error(t, err)
-	require.Contains(t, err.Error(), "瑞兽迎春")
+	require.Contains(t, err.Error(), "festival beast")
 }

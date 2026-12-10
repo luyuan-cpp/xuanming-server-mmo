@@ -12,7 +12,7 @@ import (
 
 // ErrPartyRatingGap：计分模式整队开战时，队员在本模式的评分最高与最低之差超过 GlobalMatch.PartyRatingGapMax
 // （docs/design/global-match-hierarchical-pools.md 开头第 10 条）。是业务拒绝，team 包把它换成 TeamRatingGapTooLarge。
-var ErrPartyRatingGap = errors.New("组队成员的评分差距超过上限")
+var ErrPartyRatingGap = errors.New("party member rating gap exceeds the limit")
 
 // queueRatingCentiTx 读整队成员入队时的评分快照（×100），写进成员票的 rating_centi
 // （docs/design/global-match-hierarchical-pools.md 开头「计分组排」第 1 条）。撮合算队伍分、提交点复核组内极差

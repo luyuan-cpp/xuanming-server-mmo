@@ -101,12 +101,12 @@ const NodeDeathMarkTTL = 10 * time.Minute
 func ValidateSceneReentryBarrier() error {
 	if SceneReentryBarrier < CppNodeDrainBudget {
 		return fmt.Errorf(
-			"再入屏障 %v 小于 C++ drain 预算 %v:老节点停笔前新节点就能接管,双写窗口是敞开的",
+			"reentry barrier %v is shorter than the C++ drain budget %v: a new node could take over before the old node stops writing, leaving a double-write window open",
 			SceneReentryBarrier, CppNodeDrainBudget)
 	}
 	if NodeDeathMarkTTL <= SceneReentryBarrier {
 		return fmt.Errorf(
-			"death_at 标记 TTL %v 不大于再入屏障 %v:标记会在屏障走完前过期,等于屏障失效",
+			"death_at mark TTL %v is not longer than the reentry barrier %v: the mark would expire before the barrier elapses, which defeats the barrier",
 			NodeDeathMarkTTL, SceneReentryBarrier)
 	}
 	return nil
@@ -125,7 +125,7 @@ func ResolveSceneReentryBarrier(configuredSeconds int64) (time.Duration, error) 
 	d := time.Duration(configuredSeconds) * time.Second
 	if d < SceneReentryBarrier {
 		return SceneReentryBarrier, fmt.Errorf(
-			"SceneReentryBarrierSeconds=%d(%v)低于安全下限 %v(= C++ drain %v + 时钟余量 %v),已钳回下限",
+			"SceneReentryBarrierSeconds=%d (%v) is below the safe minimum %v (= C++ drain %v + clock skew margin %v), clamped to the minimum",
 			configuredSeconds, d, SceneReentryBarrier, CppNodeDrainBudget, ReentryBarrierClockSkewMargin)
 	}
 	return d, nil

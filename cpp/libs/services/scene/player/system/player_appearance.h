@@ -8,15 +8,17 @@
 //   - 永久已拥有位图: PlayerProfileComp.appearance_owned_bits(按 CharacterAppearance 主键 bit_index 存位)
 //   - 试用位图与试用态: PlayerProfileComp.appearance_trial_used_bits / trial_appearance_id / trial_expires_at
 //   - 幂等防重: ClientRequestLedgerComp(kSwitchAppearance = 7, kStartAppearanceTrial = 8),随同一次存盘提交
-//   - 选角目录同步: 目录(account_role)里的外观是存档的派生副本,登录侧拿它展示选角列表、判断形象是否已下架。
-//       存盘提交后 OnSaveCommitted 异步调用 DataService.UpdateRoleAppearance,失败由 Tick 退避重试到确认为止,
-//       实体销毁(下线、换节点)也不丢;每次载入 OnPlayerLoaded 再拿已提交值对一次(只发一次),补进程退出丢掉的那一次。
+//   - 选角目录同步: 目录(account_role)里的外观是存档的派生副本,登录侧拿它展示选角列表、判断外观是否在删除名单里。
+//       存盘提交后 OnSaveCommitted 异步调用 DataService.UpdateRoleAppearance,瞬时失败由 Tick 退避重试到确认为止,
+//       实体销毁(下线、换节点)也不丢;确定性失败(参数非法、调用证明不符、scene 签不了名)不重试,
+//       打 ERROR 结清。每次载入 OnPlayerLoaded 再拿已提交值对一次(只发一次;data_service 回 Aborted 才升级为重试到确认),
+//       补进程退出丢掉的那一次。
 //       data_service 只把它自己从存档读到的已提交外观写进目录,请求带的值只是触发,所以重发、迟到、乱序都无害
 //       (docs/design/role-appearance-directory-projection.md)。
-//   - 好友赠礼发件箱: PlayerProfileComp.cosmetic_gift_pending_deliveries(送礼方:灵石已扣、还没被收下的赠礼)与
-//       cosmetic_gift_pending_refunds(受赠方:入账没做成、要退回送礼方的灵石)。记录和对应的资产变动同一帧写、
-//       随同一次存盘提交;提交之后才向对方的收件箱投递,对方收下才删。投递状态(在途、退避)只在内存里,实体销毁即丢,
-//       下次载入按存档里还在的记录重投,收件箱按礼单号幂等(docs/design/fair-monetization-v2-asset-seams.md §2.3)。
+//   - 好友赠礼发件箱: PlayerProfileComp.cosmetic_gift_pending_deliveries(送礼方:灵石已扣、还没被收下的赠礼)。
+//       记录和扣款同一帧写、随同一次存盘提交;提交之后才向受赠方的收件箱投递,对方收下才删。投递状态(在途、退避)
+//       只在内存里,实体销毁即丢,下次载入按存档里还在的记录重投,收件箱按礼单号幂等。受赠方入账做不成时的退款
+//       由收件箱在确认那一条的同一个事务里记下并投回送礼方,不经受赠方存档(docs/design/fair-monetization-v2-asset-seams.md §2.3)。
 //
 // 线程模型: 只在 scene EventLoop 线程调用;不新起线程、不持有裸指针成员。
 
@@ -58,7 +60,6 @@ class SwitchAppearanceResponse;
 namespace player_inbox
 {
 	class CosmeticGiftCreditPayload;
-	class CosmeticGiftRefundPayload;
 }
 
 namespace data_service
@@ -66,6 +67,8 @@ namespace data_service
 	class UpdateRoleAppearanceRequest;
 	class UpdateRoleAppearanceResponse;
 }
+
+struct GrpcCallOutcome; // core/network/grpc_client_call.h
 
 // 派生运行时组件(不入库、不序列化):记录最近一次已提交落盘的永久外观,用于 OnSaveCommitted 判变。
 struct PlayerAppearanceCommittedComp
@@ -168,8 +171,8 @@ public:
 									 SendCosmeticGiftResponse &response);
 
 	// 批次 B2-3 PlayerInbox 执行器（登记在 player_inbox_registry.cpp kExecutors[7..9]）。执行器不发请求、不触发存盘：
-	// 入账做不成（受赠方已经拥有、授予被确定性拒绝）时只往存档里写一条「待退回」记录，它和收件箱记下的这条赠礼的结局
-	// 在同一帧、随同一次存盘提交；提交之后才向送礼方的收件箱投退回消息，重投到对方收下为止。
+	// 入账做不成（受赠方已经拥有、授予被确定性拒绝）时只回 kRejected（已拥有的原因码是 kCosmeticGiftTargetAlreadyOwned），
+	// 收件箱确认这条为 REJECTED 的同一个事务里记下欠送礼方的退款，由它的退款循环投回送礼方，重投到对方收下为止。
 	static PlayerInboxExecResult ApplyCosmeticGiftCredit(entt::entity player, const std::string &payload);
 	static PlayerInboxExecResult ApplyCosmeticGiftRefund(entt::entity player, const std::string &payload);
 	static PlayerInboxExecResult ApplyCosmeticGiftRevoke(entt::entity player, const std::string &payload);
@@ -211,7 +214,10 @@ public:
 		bool friendsFor7Days{false};
 		bool targetAlreadyOwned{false};
 	};
-	using DirectorySyncDone = std::function<void(bool callOk, const data_service::UpdateRoleAppearanceResponse *reply)>;
+	// 目录外观同步一次调用的结局,与 gRPC 完成回调同一约定(grpc_client_call.h 的 GrpcDone):outcome.code 与
+	// grpc::StatusCode 同值;reply 只在 outcome.ok() 时非空,只在回调期间有效。
+	using DirectorySyncDone = std::function<void(const GrpcCallOutcome &outcome, const data_service::UpdateRoleAppearanceResponse *reply)>;
+	// 回 true = 发出去了,之后 done 在 scene loop 线程恰好调用一次;回 false = 没发出去(按瞬时失败处理),done 不会被调用。
 	using DirectorySyncTransport = std::function<bool(const data_service::UpdateRoleAppearanceRequest &request, DirectorySyncDone done)>;
 	using AppearanceBroadcastSender = std::function<void(entt::entity player, const ActorAppearanceChangedS2C &msg)>;
 	using StateNotifySender = std::function<void(entt::entity player, const AppearanceStateNotify &notify)>;
@@ -219,7 +225,7 @@ public:
 	using CelebrationBroadcastSender = std::function<void(uint64_t sceneId, const CityCelebrationNotify &notify)>;
 	using GiftSocialChecker = std::function<GiftSocialVerdict(Guid senderId, Guid targetId, uint32_t targetKind, uint32_t targetIdU32, std::string_view targetIdStr)>;
 
-	// 一次赠礼入账 / 退回投递的结局,由投递注入点经 GiftDispatchDone 回报。
+	// 一次赠礼入账投递的结局,由投递注入点经 GiftDispatchDone 回报。
 	// 两种终局拒绝都要求对方收件箱**证明它没有、也不会再有这张礼单的收据**;说不清的一律回 kOutcomeUnknown ——
 	// 结局未知时这边不退款、不删记录,只重投。接线时怎样把收件箱的答复映射成这四种,见设计文档 §2.3「结局映射」。
 	enum class GiftDispatchOutcome : uint8_t
@@ -236,7 +242,6 @@ public:
 	// 重投时两者与载荷都原样带回(收件箱把签发时刻和载荷一起算进内容摘要,变了会被判冲突)。
 	// 调用时这条记录已经随存档提交;注入点不要捕获实体或组件,结局只经 done 回报。
 	using GiftCreditDispatcher = std::function<void(Guid targetPlayerId, const player_inbox::CosmeticGiftCreditPayload &payload, uint64_t issuedAtMs, GiftDispatchDone done)>;
-	using GiftRefundDispatcher = std::function<void(Guid senderPlayerId, const player_inbox::CosmeticGiftRefundPayload &payload, uint64_t issuedAtMs, GiftDispatchDone done)>;
 
 	struct TestHooks
 	{
@@ -247,7 +252,6 @@ public:
 		CelebrationBroadcastSender celebrationBroadcast;
 		GiftSocialChecker giftSocialCheck;
 		GiftCreditDispatcher giftCreditDispatch;
-		GiftRefundDispatcher giftRefundDispatch;
 		uint32_t overrideSceneConfigId{0};
 		uint64_t overrideSceneId{0};
 	};

@@ -2,6 +2,7 @@ package locker
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 	"time"
@@ -16,7 +17,7 @@ import (
 
 // RedisLocker 不关心锁键在哪个域:玩家锁用玩家域句柄(PlayerRedis),账号锁与建角锁用登录域句柄(LoginRedis),
 // 排队 dispatcher 选主用控制集群句柄(锁键带本 zone 的 tag {q:<zone>},loginqueue.ZoneDispatcherLockKey)。
-// 三条命令(SET NX、续期与释放两段单键脚本)都只碰一个键,在两种句柄的守卫下都能发。
+// 用到的命令(SET NX、回「已存在」后核对属主的 GET、续期与释放两段单键脚本)都只碰一个键,在两种句柄的守卫下都能发。
 type RedisLocker struct {
 	client redis.UniversalClient
 }
@@ -55,22 +56,34 @@ type Lock struct {
 	acquiredAt time.Time
 }
 
+// unknownOutcomeReleaseTimeout 是放掉「结局不明」那次写入的期限。不跟调用方的 ctx 走:走到这里往往正是因为它已经取消或超时。
+// 取 1 秒,与释放账号锁、建角锁的预算相同(clientplayerlogin 的 accountLockReleaseTimeout)。
+const unknownOutcomeReleaseTimeout = time.Second
+
 // TryLock tries to acquire the lock
 func (l *RedisLocker) TryLock(ctx context.Context, key string, ttl time.Duration) (*Lock, error) {
 	lockValue := uuid.NewString()
 	sentAt := time.Now()
 	ok, err := l.client.SetNX(ctx, key, lockValue, ttl).Result()
 	if err != nil {
+		// 结局不明:值可能已经写进去、回包没拿到(取消或超时恰落在 SETNX 在途,或回包丢了、客户端重试用完)。
+		// 先按属主校验放掉这次的值再报错,不然这把锁没人持有、空占到 TTL(2026-12-07,与 shared/leader 同一做法)。
+		l.releaseUnknownOutcome(ctx, key, lockValue)
 		return nil, err
 	}
 	if !ok {
 		// 回「已存在」不一定是别人持有:控制域句柄的 MaxRetries 缺省 3,首发 SETNX 已经写入、回包丢了时,客户端会原样重发,
 		// 重发看到的正是自己这一次的值。不核对的话这把锁空占到 TTL 过期,TryLockWithRetry 每次换新值重试都失败,
 		// 选主也空着(docs/design/infra-reconnect-overview.md §4 R8,与 shared/leader 同一做法)。
-		// 写入发生在 sentAt 之后,acquiredAt 取 sentAt 仍是安全的起算点。核对失败按「别人持有」处理。
-		if cur, getErr := l.client.Get(ctx, key).Result(); getErr == nil && cur == lockValue {
+		// 写入发生在 sentAt 之后,acquiredAt 取 sentAt 仍是安全的起算点。
+		cur, getErr := l.client.Get(ctx, key).Result()
+		switch {
+		case getErr == nil && cur == lockValue:
 			logx.Infof("lock setnx key=%s was replayed after its first attempt won; the lock is ours", key)
 			ok = true
+		case getErr != nil && !errors.Is(getErr, redis.Nil):
+			// 核对本身失败:锁里可能正是自己这一次的值。同样放掉,再按没拿到返回。
+			l.releaseUnknownOutcome(ctx, key, lockValue)
 		}
 	}
 
@@ -82,6 +95,17 @@ func (l *RedisLocker) TryLock(ctx context.Context, key string, ttl time.Duration
 		client:     l.client,
 		acquiredAt: sentAt,
 	}, nil
+}
+
+// releaseUnknownOutcome 按属主校验删掉 key 里的 value(锁值不是它就不动),删不到别人的锁。放不掉(Redis 仍不通,
+// 或释放走另一条连接、赶在还没执行的 SETNX 之前)就只能等 TTL:只多一段没人持锁的窗口,不会两人同时持锁。
+func (l *RedisLocker) releaseUnknownOutcome(ctx context.Context, key, value string) {
+	relCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), unknownOutcomeReleaseTimeout)
+	defer cancel()
+	unknown := &Lock{Key: key, Value: value, client: l.client}
+	if _, err := unknown.Release(relCtx); err != nil {
+		logx.Errorf("lock setnx key=%s had an unknown outcome and the cleanup release failed; the lock may stay until its TTL: %v", key, err)
+	}
 }
 
 // IsLocked returns whether the lock was successfully acquired

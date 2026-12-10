@@ -166,7 +166,7 @@ func precheckHandlerCppForHeader(headerPath string, methods RPCMethods, methodFu
 	headerExt := _config.Global.FileExtensions.HandlerH
 	cppExt := _config.Global.FileExtensions.HandlerCpp
 	if headerExt == "" || cppExt == "" || !strings.HasSuffix(headerPath, headerExt) {
-		return fmt.Errorf("%s：无法推出同名 handler cpp(handler_h=%q handler_cpp=%q)，拒绝在未预检守护段时生成头文件",
+		return fmt.Errorf("%s: cannot derive the handler cpp of the same name (handler_h=%q handler_cpp=%q); refusing to generate the header without prechecking the code sections of the cpp",
 			headerPath, headerExt, cppExt)
 	}
 	dir, base := filepath.Split(strings.TrimSuffix(headerPath, headerExt))

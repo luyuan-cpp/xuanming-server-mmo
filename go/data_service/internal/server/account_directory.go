@@ -23,11 +23,11 @@ type accountLifecycleReader interface {
 
 func (s *DataServiceServer) admitDirectory(ctx context.Context, method string, req proto.Message) error {
 	if s.svcCtx.AccountDirectoryAuth == nil || s.svcCtx.AccountDirectory == nil {
-		return status.Error(codes.Unavailable, "全局账号目录未就绪")
+		return status.Error(codes.Unavailable, "the global account directory is not ready")
 	}
 	caller, err := s.svcCtx.AccountDirectoryAuth.Verify(ctx, accountdirectory.MethodPrefix+method, req)
 	if err != nil || caller != "login" {
-		return status.Error(codes.PermissionDenied, "账号目录调用证明无效")
+		return status.Error(codes.PermissionDenied, "invalid caller proof for the account directory")
 	}
 	return nil
 }
@@ -41,22 +41,24 @@ func directoryError(err error) error {
 	case errors.Is(err, accountdirectory.ErrNotCommitted):
 		// 排在最前:它包着原因,原因可能也是别的哨兵。login 收到这个码才释放名字,所以提交结局未知的错误绝不能走到这里。
 		logx.Errorf("[account-directory] create failed before the commit point: %v", err)
-		return status.Error(codes.Aborted, "账号角色未提交")
+		return status.Error(codes.Aborted, "the account role was not committed")
 	case errors.Is(err, accountdirectory.ErrRetryLater):
-		// 排在哨兵前面:它可能包着读失败的原因。这次调用没有结局未知的写,回 Aborted 不打成 Hold(规格 §3.6)。客户端按方法解读这个码,只有建角才算确定没提交。
+		// 排在哨兵前面:它可能包着读失败的原因。回 Aborted 不打成 Hold(规格 §3.6):重放同一请求是安全的。多数方法回它时
+		// 这次调用没有结局未知的写;外观投影(UpdateRoleAppearance)写过之后失败也回它,那次写结局可能未知,但投影写的是
+		// 存档里的已提交值,重放只会把副本再对成那个值。客户端按方法解读这个码,只有建角才算确定没提交。
 		logx.Infof("[account-directory] unfinished, the caller replays the same request: %v", err)
 		return status.Error(codes.Aborted, "account directory operation unfinished, replay the same request")
 	case errors.Is(err, accountdirectory.ErrInvalid):
-		return status.Error(codes.InvalidArgument, "账号目录参数非法")
+		return status.Error(codes.InvalidArgument, "invalid account directory argument")
 	case errors.Is(err, accountdirectory.ErrMissing):
-		return status.Error(codes.NotFound, "账号角色目录不存在")
+		return status.Error(codes.NotFound, "the account or role is not in the directory")
 	case errors.Is(err, accountdirectory.ErrFull):
-		return status.Error(codes.ResourceExhausted, "账号角色数量已达全局上限")
+		return status.Error(codes.ResourceExhausted, "the account has reached the global role limit")
 	case errors.Is(err, accountdirectory.ErrConflict):
-		return status.Error(codes.FailedPrecondition, "账号角色归属或身份已变化")
+		return status.Error(codes.FailedPrecondition, "the ownership or identity of the account role has changed")
 	default:
 		logx.Errorf("[account-directory] SQL dependency failed: %v", err)
-		return status.Error(codes.Unavailable, "全局账号目录暂不可用")
+		return status.Error(codes.Unavailable, "the global account directory is temporarily unavailable")
 	}
 }
 
@@ -69,7 +71,8 @@ func observeDirectoryRPC(rpc string, start time.Time, err *error) {
 // directoryRPCResult 按 handler 实际回给调用方的 gRPC code 归类,与 admitDirectory / admitRoleTrade / directoryError 的映射一一对应:
 // NotFound(ErrMissing)→ not_found;PermissionDenied(调用证明无效)、InvalidArgument(ErrInvalid)、ResourceExhausted(ErrFull)、
 // FailedPrecondition(ErrConflict)是明确拒绝 → rejected;Unavailable(目录未就绪、SQL 依赖失败)、
-// Aborted(ErrNotCommitted 是提交点之前的依赖失败,ErrRetryLater 是投票问不齐、收尾没做完)与其余一切(调用方取消 / 超时等)→ error。
+// Aborted(ErrNotCommitted 是提交点之前的依赖失败,ErrRetryLater 是投票问不齐、收尾没做完、外观投影没复核上)与其余一切
+// (调用方取消 / 超时等)→ error。
 func directoryRPCResult(err error) string {
 	switch status.Code(err) {
 	case codes.OK:
@@ -119,7 +122,7 @@ func (s *DataServiceServer) CreateAccountRole(ctx context.Context, in *dspb.Crea
 func (s *DataServiceServer) LookupAccountRole(ctx context.Context, in *dspb.LookupAccountRoleRequest) (_ *dspb.AccountRoleOwnership, err error) {
 	defer observeDirectoryRPC(metrics.AccountDirectoryRPCLookup, time.Now(), &err)
 	if s.svcCtx.AccountDirectory == nil {
-		return nil, status.Error(codes.Unavailable, "全局账号目录未就绪")
+		return nil, status.Error(codes.Unavailable, "the global account directory is not ready")
 	}
 	if err := s.admitDirectory(ctx, "LookupAccountRole", in); err != nil {
 		// 仅此只读方法允许trade独立密钥。Create/Repair/Remove仍只认login，不扩大写权限。
@@ -205,7 +208,7 @@ func (s *DataServiceServer) ReadPlayerStoreHolder(ctx context.Context, in *dspb.
 // admitPlayerStoreHolders:写权释放的两个 RPC 只认 scene_manager 的签名(释放会把持有者踢掉);新路径没打开时回 Unavailable。
 func (s *DataServiceServer) admitPlayerStoreHolders(ctx context.Context, method string, req proto.Message) error {
 	if s.svcCtx.PlayerStoreHolders == nil || s.svcCtx.SceneManagerDirectoryAuth == nil {
-		return status.Error(codes.Unavailable, "玩家存盘写权释放未就绪")
+		return status.Error(codes.Unavailable, "player store holder release is not ready")
 	}
 	caller, err := s.svcCtx.SceneManagerDirectoryAuth.Verify(ctx, accountdirectory.MethodPrefix+method, req)
 	if err != nil || caller != "scene_manager" {

@@ -200,7 +200,7 @@ func TestValidateSupportedIntentRejectsOriginalNoTerminalCouldAdjudicate(t *test
 	_, err := supportedOutcomeOriginal(persisted)
 	require.NoError(t, err, "截止 ABORT 的判据不变")
 	_, _, err = completableOriginal(persisted)
-	require.ErrorContains(t, err, "终局缺原成局成员")
+	require.ErrorContains(t, err, "terminal outcome is missing an original formation member")
 }
 
 // 结束时刻取 battle 主机时钟,创建时刻取 match 侧:battle 时钟稍慢、几秒就分出胜负的一局,结束时刻会早于创建时刻。
@@ -215,7 +215,7 @@ func TestTerminalResultDoesNotCompareCrossHostFinishTime(t *testing.T) {
 	e.FinishedAtMs = request.CreatedAtMs - 5_000
 	require.NoError(t, validateTerminalResult(f, e, resultBytes(t, e)))
 	e.FinishedAtMs = 0
-	require.ErrorContains(t, validateTerminalResult(f, e, resultBytes(t, e)), "缺结束时刻")
+	require.ErrorContains(t, validateTerminalResult(f, e, resultBytes(t, e)), "missing finish time")
 }
 
 // ---- 真 TiDB:落库前判据 ----
@@ -307,7 +307,7 @@ func TestCommitBattleOutcomeTiDBReplaysAbortForPermanentlyInvalidOriginal(t *tes
 	event := terminalEventFor(t, f)
 	padSettlementTo(t, event.Settlements[0], limit+1)
 	raw := resultBytes(t, event)
-	require.ErrorContains(t, validateTerminalPayload(event, raw), "Inbox载荷上限", "夹具确实是永久不合格的原件")
+	require.ErrorContains(t, validateTerminalPayload(event, raw), "Inbox payload limit", "夹具确实是永久不合格的原件")
 	decision, err := s.CommitBattleOutcome(ctx, &pb.CommitBattleOutcomeRequest{BattleId: f.BattleId, PlacementOperationId: f.OperationId, TargetInstanceId: f.TargetInstanceId, RawResultPayload: raw})
 	require.NoError(t, err)
 	require.Equal(t, pb.BattleOutcomeDecision_BATTLE_OUTCOME_DECISION_ABORT, decision)

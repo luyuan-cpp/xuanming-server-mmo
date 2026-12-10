@@ -10,23 +10,28 @@ import (
 
 	"player_inbox/internal/metrics"
 
+	inboxpb "proto/player_inbox"
+	"shared/authoritysql"
 	"shared/dbguard"
 	"shared/safego"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
 
-// 后台循环(设计 §6.3、§9.3、§9.4、§10):提醒补发、扫描型 gauge、对账。
-// 没有清理循环:终态行是永久收据,不删(设计 §9.1)。原来空转的清理循环、SweepTerminal 与它的两个配置项
-// 2026-11-12 删除(数据覆写审计 r2-doc#2);将来要归档按设计 §9.1 的约束另行设计。
+// 后台循环(设计 §6.3、§9.3、§9.4、§10):提醒补发、好友赠礼退款补投、扫描型 gauge、对账、终态载荷置空。
+// 终态行是永久收据,不删(设计 §9.1);原来空转的清理循环、SweepTerminal 与它的两个配置项 2026-11-12 删除
+// (数据覆写审计 r2-doc#2)。过了保留期只把终态行的载荷置空(payloadClearRound,2026-12-09),收据照留。
 //
-// 补发、扫描型 gauge **只在领导者上跑**:领导者由 go/shared/leader 选举(核心 Redis 上的
+// 补发、退款补投、扫描型 gauge **只在领导者上跑**:领导者由 go/shared/leader 选举(核心 Redis 上的
 // player_inbox:maintenance:leader)。它们的活只随异常增长(正常时近乎为零),单领导者加快速接任就够。
 //   - 补发的每一步都是 next_seq CAS,重叠执行最多多发一次提醒。
+//   - 退款补投每笔都按礼单号幂等入箱,落定是带 issued_at_ms 条件的单行写,换届前后两个副本重叠执行也只退一次。
+//     每片每轮最多 giftRefundPerShardLimit 笔,吞吐上限 64 × 100 笔 / NotifyInterval,远高于被拒赠礼的量;
+//     真要扩时照对账按 HRW 分片归属分给每个副本即可,行已按送礼方分片,不用改表。
 //   - gauge 只由领导者产出,卸任时归零,避免 max() 聚合里留着卸任副本的旧值。
 //
 // 对账**按分片分给每个 stable 副本**(2026-11-06,docs/design/no-single-node-horizontal-scaling-20261001.md §9):
-// 它的活随业务量增长,只在领导者上跑时加副本扩不了吞吐。每个副本只对账自己负责的分片(ReconcileOwnership,
+// 它的活随业务量增长,只在领导者上跑时加副本扩不了吞吐。每个副本只对账自己负责的分片(Ownership,
 // HRW 归属见 internal/shardowner),各有一份每轮预算。
 //   - 对账只读;成员表短暂不一致时两个副本可能同时读同一片、或一片这一轮没人读,都不影响结论。
 //   - 不一致行数是每个副本按自己负责的分片产出的 gauge,告警取 max() > 0。
@@ -42,6 +47,8 @@ type LoopConfig struct {
 	// ReconcileInterval 为 0 = 不跑对账。开着时 ReconcileWindow 必须 ≥ 2 × ReconcileInterval(同 config.Validate)。
 	ReconcileInterval time.Duration
 	ReconcileWindow   time.Duration
+	// TerminalPayloadRetention 为 0 = 不置空;否则终结满这么久的终态行载荷置空(payloadClearRound)。
+	TerminalPayloadRetention time.Duration
 	// Jitter 返回 [0, n) 内的随机时长,只用来错开当选后第一轮对账(reconcileFirstDelay)。
 	// nil = math/rand/v2;单测注入确定值。
 	Jitter func(n time.Duration) time.Duration
@@ -67,6 +74,21 @@ const (
 	// 也不当选即跑:启动风暴期不抢库,随机量把接连几次易主后的首轮错开。
 	reconcileFirstDelayMin    = time.Minute
 	reconcileFirstDelaySpread = 4 * time.Minute
+
+	// 终态载荷置空(payloadClearRound):终态行按 updated_ms 单调越过保留期,10 分钟一轮跟得上。
+	payloadClearInterval = 10 * time.Minute
+	// payloadClearWindow:一条 UPDATE 只碰 updated_ms 落在一天之内的行,单条语句的扫描量只看一天的终结量,与历史总长无关。
+	payloadClearWindow = 24 * time.Hour
+	// payloadClearBatch:一条 UPDATE 至多改 500 行(载荷 ≤ 16 KiB,一条 ≤ 8 MiB 改动)。
+	payloadClearBatch = 500
+	// payloadClearStatementsPerShard:每片每轮至多 100 条 UPDATE。进程刚起时游标从最早的终态行重走(已置空的行只读不改),
+	// 一年历史约 365 窗,几轮就追上。
+	payloadClearStatementsPerShard = 100
+	// payloadClearStatementBudget:离轮次截止不足 30 秒就不再发新语句 —— 一条被轮次超时截断的 UPDATE 结局未知,
+	// 要打 HOLD 拦住排空证明;不发就没有截断。
+	payloadClearStatementBudget = 30 * time.Second
+	// payloadClearDBLabel:dbguard 保留期指标的库名标签(置空量计在 db_retention_deleted{db, table},单位 payloads)。
+	payloadClearDBLabel = "mmorpg_player_inbox"
 )
 
 // reconcile_rounds_total{result} 的取值;"" = 不计数(领导权丢失 / 关停造成的取消)。
@@ -87,23 +109,30 @@ type MaintenanceStore interface {
 	ResendNotify(ctx context.Context, d NotifyDue) NotifyResult
 	ScanGauges(ctx context.Context, nowMs uint64, cut GaugeCutoffs) (metrics.ScanGauges, error)
 	ReconcileShards(ctx context.Context, sinceMs uint64, order []uint32, ledgers LedgerReader) (ReconcileRoundResult, error)
+	// DueGiftRefunds / RelayGiftRefund 是好友赠礼退款发件表的补投(gift_refund.go)。
+	// RelayGiftRefund 自己落定这一行(删、推迟或换签发时刻),回 gift_refund_relay_total 的 result。
+	DueGiftRefunds(ctx context.Context, shard uint32, nowMs uint64, limit int) ([]*inboxpb.PlayerInboxGiftRefundRow, error)
+	RelayGiftRefund(ctx context.Context, row *inboxpb.PlayerInboxGiftRefundRow) string
+	// OldestTerminalUpdatedMs / ClearTerminalPayloads 是终态载荷置空(store_maintenance.go)。
+	OldestTerminalUpdatedMs(ctx context.Context, shard uint32) (oldest uint64, found bool, err error)
+	ClearTerminalPayloads(ctx context.Context, shard uint32, fromMs, toMs uint64, limit int) (int64, error)
 }
 
-// ShardOwnership 给出本副本此刻负责对账的分片(升序,值在 [0, 64) 内)。ready 为 false:成员表还没同步好,
-// 或本进程还没注册,本轮不对账。生产为 *shardowner.Tracker。
+// ShardOwnership 给出本副本此刻负责的分片(升序,值在 [0, 64) 内),对账与终态载荷置空都按它分工。ready 为 false:
+// 成员表还没同步好,或本进程还没注册,本轮不对账、不置空。生产为 *shardowner.Tracker。
 type ShardOwnership interface {
 	OwnedShards() (shards []uint32, ready bool)
 }
 
 // Loops 持有后台循环的依赖。构造后只读。
 type Loops struct {
-	// 启动前显式绑定;通知与对账承接历史工作,归 RELAY。后台循环里没有 SOURCE 类的写(原来的清理循环已删除)。
+	// 启动前显式绑定;通知、对账与终态载荷置空承接历史工作,归 RELAY。后台循环里没有 SOURCE 类的写。
 	RelayAdmission *drainproof.Session
 	// CapacityGuard 可选：仅在维护领导者任期内每小时巡检一次 information_schema 容量与行宽预算（只读告警，不删数据）。
 	CapacityGuard *dbguard.Guard
-	// ReconcileOwnership 在 Run 之前绑定。nil = 本副本负责全部分片,只用于单副本部署与单测;
-	// 多副本部署时必须绑定,否则每个副本都会对账全部分片(只读,结论不错,但读量随副本数翻倍)。
-	ReconcileOwnership ShardOwnership
+	// Ownership 在 Run 之前绑定,对账与终态载荷置空共用。nil = 本副本负责全部分片,只用于单副本部署与单测;
+	// 多副本部署时必须绑定,否则每个副本都会对账、置空全部分片(都幂等,结论不错,但读写量随副本数翻倍)。
+	Ownership ShardOwnership
 	store              MaintenanceStore
 	ledgers            LedgerReader
 	cfg                LoopConfig
@@ -121,8 +150,8 @@ func NewLoops(store MaintenanceStore, ledgers LedgerReader, cfg LoopConfig, camp
 	if now == nil {
 		now = time.Now
 	}
-	if cfg.NotifyInterval <= 0 || cfg.GaugeInterval <= 0 || cfg.ReconcileInterval < 0 {
-		return nil, errors.New("inbox: loop intervals must be positive (reconcile may be 0 = disabled)")
+	if cfg.NotifyInterval <= 0 || cfg.GaugeInterval <= 0 || cfg.ReconcileInterval < 0 || cfg.TerminalPayloadRetention < 0 {
+		return nil, errors.New("inbox: loop intervals must be positive (reconcile and terminal payload retention may be 0 = disabled)")
 	}
 	if cfg.ReconcileInterval > 0 && (ledgers == nil || cfg.ReconcileWindow <= 0) {
 		return nil, errors.New("inbox: reconcile enabled but ledger reader or window missing")
@@ -145,7 +174,7 @@ func randomJitter(n time.Duration) time.Duration {
 	return mathrand.N(n)
 }
 
-// Run 阻塞运行直到 ctx 结束:对账循环在每个副本上按分片归属跑(不看领导权);候选者循环当选后起补发、
+// Run 阻塞运行直到 ctx 结束:对账与终态载荷置空在每个副本上按分片归属跑(不看领导权);候选者循环当选后起补发、
 // gauge 两个循环,丢失领导权即等它们退出。ctx 结束后等全部轮次退出才返回。
 func (l *Loops) Run(ctx context.Context) {
 	var wg sync.WaitGroup
@@ -156,6 +185,13 @@ func (l *Loops) Run(ctx context.Context) {
 		tally := &reconcileTally{} // 本副本的分片读数,只由对账这一个 goroutine 读写
 		everyAfter(ctx, &wg, "player_inbox.reconcile", first, l.cfg.ReconcileInterval,
 			func(rctx context.Context) { l.reconcileRound(rctx, tally) })
+	}
+	if l.cfg.TerminalPayloadRetention > 0 {
+		logx.Infof("[player_inbox] Terminal payloads are cleared %v after finalization, every %v (only the shards this replica owns)",
+			l.cfg.TerminalPayloadRetention, payloadClearInterval)
+		cursors := &payloadClearCursors{} // 只由置空这一个 goroutine 读写
+		every(ctx, &wg, "player_inbox.terminal_payload_clear", payloadClearInterval,
+			func(rctx context.Context) { l.payloadClearRound(rctx, cursors) })
 	}
 	l.campaign(ctx, l.whileLeader)
 	wg.Wait()
@@ -168,15 +204,19 @@ func TableBudgets() []dbguard.TableBudget {
 		{Table: streamTable, MaxRows: 5_000_000, MaxBytes: 2 << 30, MaxAvgRowBytes: 2048},
 		{Table: itemTable, MaxRows: 50_000_000, MaxBytes: 40 << 30, MaxAvgRowBytes: 8192},
 		{Table: auditTable, MaxRows: 50_000_000, MaxBytes: 20 << 30, MaxAvgRowBytes: 4096},
+		// 退款发件表只装还没投进送礼方收件箱的退款,正常时近乎为空;行数上来说明退款循环卡住了。
+		{Table: giftRefundTable, MaxRows: 1_000_000, MaxBytes: 1 << 30, MaxAvgRowBytes: 1024},
 	}
 }
 
 // whileLeader 在任期内跑补发、gauge;lctx 取消(丢锁 / 关停)后等它们全部退出再返回,
 // 这样选主器释放锁、装配层关库时不会有在途轮次。
 func (l *Loops) whileLeader(lctx context.Context) {
-	logx.Info("[player_inbox] Maintenance leader acquired: notify resend / gauges run on this replica")
+	logx.Info("[player_inbox] Maintenance leader acquired: notify resend / gift refund relay / gauges run on this replica")
 	var wg sync.WaitGroup
 	every(lctx, &wg, "player_inbox.notify_resend", l.cfg.NotifyInterval, l.notifyRound)
+	// 退款补投和提醒补发同节拍:都是领导者上补投积压,活只随异常增长。
+	every(lctx, &wg, "player_inbox.gift_refund_relay", l.cfg.NotifyInterval, l.giftRefundRound)
 	every(lctx, &wg, "player_inbox.gauges", l.cfg.GaugeInterval, l.gaugeRound)
 	if l.CapacityGuard != nil {
 		every(lctx, &wg, "player_inbox.db_capacity_guard", time.Hour, func(rctx context.Context) {
@@ -268,12 +308,107 @@ func rotateShards(owned []uint32, start int) []uint32 {
 	return append(order, owned[:start]...)
 }
 
-// reconcileOwnedShards 返回本副本此刻负责的分片。没有绑定 ReconcileOwnership 时负责全部 64 片。
-func (l *Loops) reconcileOwnedShards() ([]uint32, bool) {
-	if l.ReconcileOwnership == nil {
+// ownedShards 返回本副本此刻负责的分片(对账与终态载荷置空共用)。没有绑定 Ownership 时负责全部 64 片。
+func (l *Loops) ownedShards() ([]uint32, bool) {
+	if l.Ownership == nil {
 		return ringOrder(0), true
 	}
-	return l.ReconcileOwnership.OwnedShards()
+	return l.Ownership.OwnedShards()
+}
+
+// payloadClearCursors 记每一片清到了哪儿:游标之下(updated_ms < 游标)的终态行载荷都已置空,0 = 还没定起点。
+// 一片改归别的副本后游标照留:游标之下的行已清过,再归回来时接着清,不必重走。next 是下一轮起跑的位置,
+// 每轮前移一片,预算不够清完全部负责的分片时各片轮流排头,不会总饿着排在后面的分片。
+// 只由置空 goroutine 读写(everyAfter 串行跑各轮),不加锁。
+type payloadClearCursors struct {
+	byShard [ShardCount]uint64
+	next    int
+}
+
+// payloadClearRound 把本副本负责的各分片里终结满保留期的终态行载荷置空(ClearTerminalPayloads)。
+// 每片从游标起按 payloadClearWindow 一窗一窗清到截止点(now − 保留期);一窗改满一批就原窗再来,没改满才前移游标。
+// 游标为 0(进程刚起,或这片头一回归本副本)时从这片最早的终态行起:更早的行之前可能已清过,重走一遍只读不改,但不漏行。
+// 写失败打 HOLD(结局未知,与邮件过期清理同口径);写者冻结是确定没写,不打。
+func (l *Loops) payloadClearRound(ctx context.Context, cursors *payloadClearCursors) {
+	if l.RelayAdmission != nil {
+		finish, err := l.RelayAdmission.Enter()
+		if err != nil {
+			return
+		}
+		defer finish()
+		defer func() {
+			if recovered := recover(); recovered != nil {
+				l.RelayAdmission.Hold()
+				panic(recovered)
+			}
+		}()
+	}
+	owned, ready := l.ownedShards()
+	if !ready || len(owned) == 0 {
+		return
+	}
+	retentionMs := uint64(l.cfg.TerminalPayloadRetention.Milliseconds())
+	nowMs := l.nowMs()
+	if nowMs <= retentionMs {
+		return
+	}
+	cutoffMs := nowMs - retentionMs
+	start := cursors.next % len(owned)
+	cursors.next = start + 1
+	var cleared int64
+	for i := range owned {
+		shard := owned[(start+i)%len(owned)]
+		n, err := l.clearShardPayloads(ctx, cursors, shard, cutoffMs)
+		cleared += n
+		if err != nil {
+			if l.RelayAdmission != nil && !authoritysql.IsWriterFrozen(err) {
+				l.RelayAdmission.Hold()
+			}
+			logx.WithContext(ctx).Errorf("[player_inbox] Terminal payload clear stopped at shard %d: %v", shard, err)
+			break
+		}
+		if !hasStatementBudget(ctx) {
+			break
+		}
+	}
+	dbguard.ReportDeleted(ctx, payloadClearDBLabel, itemTable, "payloads", cleared)
+}
+
+// clearShardPayloads 清一片:从游标起一窗一窗清到 cutoffMs,至多 payloadClearStatementsPerShard 条 UPDATE,回本片改了几行。
+func (l *Loops) clearShardPayloads(ctx context.Context, cursors *payloadClearCursors, shard uint32, cutoffMs uint64) (int64, error) {
+	from := cursors.byShard[shard]
+	if from == 0 {
+		oldest, found, err := l.store.OldestTerminalUpdatedMs(ctx, shard)
+		if err != nil || !found {
+			return 0, err // 读失败是只读的错,不碰 HOLD 的判断也无妨;这片还没有终态行就下一轮再定起点
+		}
+		from = oldest
+	}
+	window := uint64(payloadClearWindow.Milliseconds())
+	var cleared int64
+	for statements := 0; from < cutoffMs && statements < payloadClearStatementsPerShard && hasStatementBudget(ctx); statements++ {
+		to := min(from+window, cutoffMs)
+		n, err := l.store.ClearTerminalPayloads(ctx, shard, from, to, payloadClearBatch)
+		cleared += n
+		if err != nil {
+			cursors.byShard[shard] = from
+			return cleared, err
+		}
+		if n < payloadClearBatch {
+			from = to // 这一窗清完了
+		}
+	}
+	cursors.byShard[shard] = from
+	return cleared, nil
+}
+
+// hasStatementBudget:离轮次截止至少还有 payloadClearStatementBudget,才发下一条写。
+func hasStatementBudget(ctx context.Context) bool {
+	if ctx.Err() != nil {
+		return false
+	}
+	deadline, ok := ctx.Deadline()
+	return !ok || time.Until(deadline) >= payloadClearStatementBudget
 }
 
 // reconcileTally 是本副本负责的各分片最近一次对账读数(评审 R1),player_inbox_reconcile_inconsistent_rows 取它们的和。
@@ -390,6 +525,42 @@ func (l *Loops) notifyRound(ctx context.Context) {
 	}
 }
 
+// giftRefundRound 按分片把到期的好友赠礼退款投进送礼方的收件箱(gift_refund.go)。
+// 每笔的结局(删行、推迟、换签发时刻)由 RelayGiftRefund 自己落定;投不进的行已推迟,下一轮不会又排在队头。
+// 投递结局未知的行留在表里,下一轮按礼单号幂等重投,不需要 Hold;只有本轮自己 panic 才 Hold(同 notifyRound)。
+func (l *Loops) giftRefundRound(ctx context.Context) {
+	if l.RelayAdmission != nil {
+		finish, err := l.RelayAdmission.Enter()
+		if err != nil {
+			return
+		}
+		defer finish()
+		defer func() {
+			if recovered := recover(); recovered != nil {
+				l.RelayAdmission.Hold()
+				panic(recovered)
+			}
+		}()
+	}
+	nowMs := l.nowMs()
+	for shard := uint32(0); shard < ShardCount; shard++ {
+		if ctx.Err() != nil {
+			return
+		}
+		due, err := l.store.DueGiftRefunds(ctx, shard, nowMs, giftRefundPerShardLimit)
+		if err != nil {
+			logx.Errorf("[player_inbox] Gift refund relay scan failed shard=%d: %v", shard, err)
+			continue
+		}
+		for _, row := range due {
+			if ctx.Err() != nil {
+				return
+			}
+			l.store.RelayGiftRefund(ctx, row)
+		}
+	}
+}
+
 // gaugeCutoffs 按 now 算出一次扫描型 gauge 的截止:提醒积压 = 悬了 notifyOverdue 以上;
 // 已投递未确认的陈旧截止 = now − deliveredStaleAfter(评审 M4)。now 早于对应时长时截止取 0。
 func gaugeCutoffs(nowMs uint64) GaugeCutoffs {
@@ -437,7 +608,7 @@ func (l *Loops) reconcileRound(ctx context.Context, tally *reconcileTally) {
 			}
 		}()
 	}
-	owned, ready := l.reconcileOwnedShards()
+	owned, ready := l.ownedShards()
 	if !ready {
 		return // 成员表还没同步好或本进程还没注册:不知道该读哪几片,本轮不读
 	}

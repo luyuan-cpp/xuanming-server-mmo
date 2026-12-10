@@ -35,7 +35,10 @@ enum PlayerInboxProducerKind {
   PLAYER_INBOX_PRODUCER_UNSPECIFIED = 0;
   PLAYER_INBOX_PRODUCER_GM = 1;       // PlayerInboxAdmin.GmSanctionPlayer
   PLAYER_INBOX_PRODUCER_MATCH = 2;    // Match SQL 永久终局来源，独立内部签名
-  PLAYER_INBOX_PRODUCER_SCENE = 3;    // Scene 跨角色纯外观赠礼/退还内部投递
+  PLAYER_INBOX_PRODUCER_SCENE = 3;    // Scene 跨角色纯外观赠礼到账内部投递
+  // 收件箱自己产出的好友赠礼退款:到账被受赠方拒收、或受赠方删角时,由退款发件表(player_inbox_gift_refund)投给送礼方;
+  // request_id = 礼单号(docs/design/fair-monetization-v2-asset-seams.md §2.3 第 4 条)。
+  PLAYER_INBOX_PRODUCER_INBOX_GIFT_REFUND = 4;
 }
 
 // 域规格:挂在 PlayerInboxDomain 的枚举值上。
@@ -123,14 +126,15 @@ enum PlayerInboxMessageType {
     payload_message: "player_inbox.GmItemGainPayload"
     max_payload_bytes: 64
   }];
-  // 好友赠送的纯绑定外观/游历手记典藏到账（受赠方已拥有时自动生成退还单原路退给送礼方）。
+  // 好友赠送的纯绑定外观/游历手记典藏到账。受赠方拒收(已拥有、授予不了)或删角时,收件箱在终结这一条的同一事务里
+  // 写退款发件行,退回送礼方付的真实灵石。
   PLAYER_INBOX_MSG_COSMETIC_GIFT_CREDIT = 7 [(OptionPlayerInboxType) = {
     domain: PLAYER_INBOX_DOMAIN_SCENE_COSMETIC_GIFT
     klass: PLAYER_INBOX_CLASS_DURABLE
     payload_message: "player_inbox.CosmeticGiftCreditPayload"
     max_payload_bytes: 512
   }];
-  // 好友赠礼因并发已拥有自动退还送礼方真实灵石（按 gift_id 幂等防双退）。
+  // 好友赠礼退款,只由收件箱的退款发件表产出(生产方 INBOX_GIFT_REFUND,按礼单号幂等防双退)。
   PLAYER_INBOX_MSG_COSMETIC_GIFT_REFUND = 8 [(OptionPlayerInboxType) = {
     domain: PLAYER_INBOX_DOMAIN_SCENE_COSMETIC_GIFT
     klass: PLAYER_INBOX_CLASS_DURABLE
@@ -173,6 +177,9 @@ enum PlayerInboxFinalizer {
   PLAYER_INBOX_FINALIZER_UNSPECIFIED = 0;
   PLAYER_INBOX_FINALIZER_CONSUMER = 1;
   PLAYER_INBOX_FINALIZER_ADMIN = 2;       // 只用于从未投递过的条目被作废
+  // 删角收尾作废这名玩家还没终结的赠礼与 Battle 结算条目(墓碑之后,不可逆):赠礼到账同一事务写退款发件行退回送礼方,
+  // 退给他的款随账号作废;Battle 结算只改他自己的存档,随角色作废,Match 查到 VOIDED 即销账。
+  PLAYER_INBOX_FINALIZER_ROLE_REMOVAL = 3;
 }
 
 // 消费方报告的结局。
@@ -242,7 +249,7 @@ message CosmeticGiftCreditPayload {
   uint64 paid_diamond = 7;
 }
 
-// 好友赠礼因并发已拥有原路退还载荷。
+// 好友赠礼退款载荷,由收件箱按退款发件行逐字段确定性重建(重投字节不变)。
 message CosmeticGiftRefundPayload {
   uint64 gift_id = 1;
   uint64 recipient_player_id = 2;

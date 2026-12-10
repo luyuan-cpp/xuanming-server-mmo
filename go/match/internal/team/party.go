@@ -113,6 +113,7 @@ func (s *Service) markFillSupported(view *teampb.TeamView) {
 	}
 	view.MatchFillSupported = !s.svcCtx.Config.Team.FillQueueDisabled
 	view.PvpMatchSupported = true
+	view.VoiceSupported = s.voiceSupported()
 	cat := s.svcCtx.ActiveRanked()
 	ruleVer := cat.RuleVersion()
 	view.RankedRuleVersion = ruleVer

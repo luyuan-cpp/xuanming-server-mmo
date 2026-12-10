@@ -28,7 +28,7 @@ func assertInitialPlayerCommitShape(ctx context.Context, db schemaReader, schema
 		return err
 	}
 	if dataType != "bigint" || !strings.Contains(columnType, "unsigned") || nullable != "NO" || !defaultValue.Valid || defaultValue.String != "0" {
-		return errors.New("角色初始持久提交标记列形状不符")
+		return errors.New("the initial_player_commit column of account_role has an unexpected shape")
 	}
 	return nil
 }
@@ -37,7 +37,7 @@ func assertInitialPlayerCommitShape(ctx context.Context, db schemaReader, schema
 // 不配的话建角、证据、判死、账本和展示读都拒绝。
 func (s *AccountDirectoryStore) ConfigurePlayerStores(storageIDs []uint32, options PlayerStorePoolOptions) error {
 	if s == nil {
-		return errors.New("账号目录未装配")
+		return errors.New("the account directory is not assembled")
 	}
 	stores, err := newPlayerStorePools(s.cfg, s.backend, storageIDs, options)
 	if err != nil {

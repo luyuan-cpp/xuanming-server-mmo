@@ -74,3 +74,7 @@ constexpr uint32_t ClientPlayerTeamSetTeamFormationIndex = 16;
 constexpr uint32_t ClientPlayerTeamRecallTeamMembersMessageId = 525;
 constexpr uint32_t ClientPlayerTeamRecallTeamMembersIndex = 17;
 #define ClientPlayerTeamRecallTeamMembersMethod  ::ClientPlayerTeam_Stub::descriptor()->method(17)
+
+constexpr uint32_t ClientPlayerTeamRequestTeamVoiceTokenMessageId = 604;
+constexpr uint32_t ClientPlayerTeamRequestTeamVoiceTokenIndex = 18;
+#define ClientPlayerTeamRequestTeamVoiceTokenMethod  ::ClientPlayerTeam_Stub::descriptor()->method(18)

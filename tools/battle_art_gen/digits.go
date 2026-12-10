@@ -110,9 +110,9 @@ func loadFont(explicit string) (*opentype.Font, string, error) {
 		return f, p, nil
 	}
 	if lastErr == nil {
-		lastErr = fmt.Errorf("没有可用字体候选")
+		lastErr = fmt.Errorf("no usable font candidates")
 	}
-	return nil, "", fmt.Errorf("加载字体失败: %w", lastErr)
+	return nil, "", fmt.Errorf("load font: %w", lastErr)
 }
 
 type glyphMetric struct {
@@ -182,7 +182,7 @@ func buildDigitLayout(f *opentype.Font, runes []rune, fitW, fitH float64) (*digi
 	_, pw, pa, pd := measureGlyphs(pf, runes)
 	_ = pf.Close()
 	if pw <= 0 || pa+pd <= 0 {
-		return nil, fmt.Errorf("字体度量失败(缺字形?)")
+		return nil, fmt.Errorf("cannot measure font glyphs (missing glyphs?)")
 	}
 	size := probe * math.Min(fitW/pw, fitH/(pa+pd))
 	face, err := opentype.NewFace(f, &opentype.FaceOptions{Size: size, DPI: 72, Hinting: font.HintingFull})

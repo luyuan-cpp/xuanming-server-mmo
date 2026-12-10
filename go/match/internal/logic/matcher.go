@@ -35,4 +35,6 @@ func StartMatcherLoop(ctx context.Context, svcCtx *svc.ServiceContext) {
 	startGlobalSpectateMaintenance(ctx, svcCtx, globalSpectateCleanupInterval, globalSpectatorIntentPurgeInterval)
 	// 剧本审核流水的保留期清理(battle_script_review_purge.go)。
 	startBattleScriptReviewPurge(ctx, svcCtx)
+	// 已发布终局原件的保留期清空(completion_payload_purge.go)。
+	startCompletionPayloadPurge(ctx, svcCtx)
 }

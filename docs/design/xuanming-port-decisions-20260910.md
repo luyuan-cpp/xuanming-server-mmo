@@ -423,11 +423,11 @@ A 的 `pkg/` 里有四件**文件头自陈「抽自 mmorpg」**,它们是 B 的�
      tools/merge_zone 与 data_consistency_check 经 `-guild-schema`(默认 `mmorpg_guild`)限定库名(B1b)。
    - 开发期改表纪律(只追加;索引组只追加到末尾;缺普通索引即拒启)见 `docs/design/guild-phase2/01-storage.md` §6.4。
    - §9 清单对 `mmorpg_guild` 的结论:带 zone 的行只有 `guild.zone_id`(合服不改写它:merge_zone 只登记映射 `zone_merged_into`,读的时候解析到最终区,见 `player-data-tidb-scaling-plan.md` §7.1);
-     biz_tag `guild` 已在 BootstrapTags,`guild_asset_op` 已于 B5a(2026-09-20)加入四处清单(config / store / 服务 yaml / k8s_deploy.ps1);TiDB BR 按库恢复清单加入 `mmorpg_guild`。
+     biz_tag `guild` 已在 BootstrapTags,`guild_asset_op` 已于 B5a(2026-09-20)加入四处清单(config / store / 服务 yaml / k8s_deploy.ps1;2026-10-30 发号器迁到 etcd 之后清单改叫 `IdSegment.Tags`,`store` 那一处随 `id_segment` 表删除,只剩三处);TiDB BR 按库恢复清单加入 `mmorpg_guild`。
    - TiDB Phase 1 是逻辑库对逻辑库迁移,库名不改。
    - data_service 和 go/db 本轮不改迁移路径(见遗留)。
 9. **每个新库的上线清单**
-   - 新 biz_tag 进 data_service 的 `BootstrapTags`;
+   - 新 biz_tag 进 data_service 的 `IdSegment.Tags`(`DefaultIdSegmentTags`、`etc/data_service.yaml`、`k8s_deploy.ps1` 三处同加;2026-10-30 起发号不用数据库,不建行、不播种,见 [总体方案](./player-data-tidb-scaling-plan.md) §6.4);
    - 在设计文档里声明行是否带 `zone_id` / `home_zone`,决定是否需要 merge_zone 步骤;
    - 补 audit auditor 和 data_consistency_check;
    - 进 TiDB BR 按库恢复清单。
@@ -455,7 +455,7 @@ A 的 `pkg/` 里有四件**文件头自陈「抽自 mmorpg」**,它们是 B 的�
    - 「互拒台账」是同时养两套迁移器才有的代价。
    - D-10 规定「按 B 的形状重写」,A 的关系表改写成 proto message。
 6. **为什么每服务一库。**
-   - `mmorpg_global` 装着 `id_segment`,恢复它是一次 ID 安全事件。业务表混进去,会把业务库的恢复和发号水位绑在一起。
+   - `mmorpg_global` 装着 `id_segment`,恢复它是一次 ID 安全事件。业务表混进去,会把业务库的恢复和发号水位绑在一起。(2026-12-08 更正:这条理由已不成立,2026-10-30 起发号器不用 `mmorpg_global`。每服务一库仍按下面两条和 AGENTS §7 第 6 条「一库一服务」成立)
    - `mmorpg` 是 merge_zone DSN 的默认库,里面还有 mysql-init 手写的存量表。
    - `zone_{N}_db` 不能装跨 zone 的行(D-2)。
    - 单独成库后,按库备份和恢复(TiDB BR)、日后按库授权,都有自然边界。
@@ -512,7 +512,7 @@ A 的 `pkg/` 里有四件**文件头自陈「抽自 mmorpg」**,它们是 B 的�
 | initdb 只对空卷执行;存量 PVC 手工补建先例 | `deploy/mysql-init/00_init_zone_dbs.sql:18-23`;`deploy/k8s/README.md:339-341` |
 | MYSQL_USER 只自动授权 `mmorpg`,其余库要显式 GRANT | `00_init_zone_dbs.sql:1-3` |
 | mysql-init 现有业务表(存量豁免) | `deploy/mysql-init/guild_friend_tables.sql:6-67` |
-| data_service require `v0.1.0`,go.sum 与缓存为 `9ad991c`;仓库里 `v0.1.0^{}` = `2aca007`(tag 被移动) | `go/data_service/go.mod:3`、`:9`;`go.sum:131`;模块缓存 `proto2mysql/@v/v0.1.0.info`;`E:/work/proto2mysql` `git rev-parse v0.1.0^{}` |
+| data_service require `v0.1.0`,go.sum 与缓存为 `9ad991c`;仓库里 `v0.1.0^{}` = `2aca007`(tag 被移动) | `go/data_service/go.mod:3`、`:9`;`go.sum:131`;模块缓存 `proto2mysql/@v/v0.1.0.info`;`E:/work/proto2mysql`〔2026-12-08 更正:指 `luyuan-cpp/proto2mysql` 当时的本机检出(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕 `git rev-parse v0.1.0^{}` |
 | go/db replace 到仓库外;镜像靠命名构建上下文带入 | `go/db/go.mod:10`、`:132`;`tools/scripts/go_svc_image.ps1:110-118` |
 | TiDB 选项 500021-24 在 B 的 proto 已声明;`9ad991c` 的 options.go 无 TiDB | `proto/db/proto_option.proto:93-100`;`git grep -i tidb 9ad991c -- options.go` 零命中 |
 | string 非主键列一律 MEDIUMTEXT;191 索引前缀从 v0.1.1 起 | proto2mysql `83fed85` `proto2mysql.go:403`、`:599`;`e90a5f0`(v0.1.1)`proto2mysql.go:485` |
@@ -537,7 +537,7 @@ A 的 `pkg/` 里有四件**文件头自陈「抽自 mmorpg」**,它们是 B 的�
 
 **本条不改的 / 遗留**
 
-- **data_service**:`-migrate` 仍然无锁,且随 zone 多实例。后续迁到 `go/schemamigrate`(`id_segment` 手写例外保留)。本轮不动。
+- **data_service**:`-migrate` 仍然无锁,且随 zone 多实例。后续迁到 `go/schemamigrate`(`id_segment` 手写例外保留)。本轮不动。(2026-12-08:`id_segment` 已删,手写预建的例外现在是 `go/data_service/internal/store/schema.go` 的 `bootstrapTables` 清单,如 `player_name`、`player_route`)
 - **go/db**:仍用 internal 的 runner,replace 到仓库外。抽取落地后改为 import `go/schemamigrate`,并与 P1-03 的 Job 同批处理。
 - **proto2mysql 版本**:data_service(`9ad991c`)和 go/db(本地分支 `f3b308f`)要对齐到同一个不可变 tag。主键修复需要进 tag,由人执行。
 - **guild 没有 K8s ConfigMap 和 manifest**(`deploy/k8s/README.md:357`),mail 经 guild gRPC 这条路在 K8s 上暂不可达。
@@ -666,7 +666,7 @@ A 的 `pkg/` 里有四件**文件头自陈「抽自 mmorpg」**,它们是 B 的�
 
 ### D-15.1 八域范围与源码基线
 
-用户最终明确本轮对比 `D:/luyuan/xuanming-server` 与本仓的范围为以下八域：
+用户最终明确本轮对比 `D:/luyuan/xuanming-server`〔2026-12-08 更正：指 Pandora 仓 `luyuan-go/xuanming-server` 当时的本机检出（照 AGENTS §9 按 GitHub 地址定位，不写死盘符）〕与本仓的范围为以下八域：
 
 | 本轮域 | 源仓目录 | 本仓对应入口 |
 |---|---|---|

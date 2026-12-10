@@ -531,11 +531,11 @@ TEST_F(PlayerBattleSettlementTest, QualifyingBattleCreditsMaterialAllowanceWithA
     const auto& allowance = tlsEcs.actorRegistry.get<ClientRequestLedgerComp>(player).material_reward();
     EXPECT_EQ(10u, allowance.available_units());
     EXPECT_EQ(10u, allowance.lifetime_earned());
-    EXPECT_EQ(1u, allowance.available_tradable_units());
+    EXPECT_EQ(0u, allowance.available_tradable_units());
     EXPECT_EQ(12u, CurrencySystem::GetBalance(player, kCurrencyGold));
     ASSERT_EQ(1, Results().entries_size());
     EXPECT_EQ(10u, Results().entries(0).material_credit_units_added());
-    EXPECT_EQ(1u, Results().entries(0).material_tradable_units_added());
+    EXPECT_EQ(0u, Results().entries(0).material_tradable_units_added());
     EXPECT_FALSE(Results().entries(0).material_pvp_loss_ineligible());
 }
 
@@ -3152,7 +3152,7 @@ TEST_F(PlayerBattleSettlementTest, PrepareWildPetHabitatRequiresMatchingWildScen
         EXPECT_EQ(resp.error_message().id(), kRefusedAtSnapshot);
     }
 
-    // 灵潮珍兽潮副本表项与确定性灵潮窗口判定([2,3,5], 3600s 周期 / 2400s 激活)。
+    // 灵潮珍兽潮副本表项与确定性灵潮窗口判定([2,3,4], 3600s 周期 / 2400s 激活)。
     const auto* tideHabitat = DungeonTableManager::Instance().FindByIdSilent(212).first;
     ASSERT_NE(tideHabitat, nullptr);
     EXPECT_EQ(tideHabitat->allow_pet_capture(), 1u);
@@ -3162,7 +3162,7 @@ TEST_F(PlayerBattleSettlementTest, PrepareWildPetHabitatRequiresMatchingWildScen
     EXPECT_FALSE(PlayerBattleSystem::IsWorldTideActiveOnScene(2400ull, 2u));
     EXPECT_FALSE(PlayerBattleSystem::IsWorldTideActiveOnScene(100ull, 3u));
     EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(3600ull, 3u));
-    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(7200ull, 5u));
+    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(7200ull, 4u));
     EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(10800ull, 2u));
 
     tlsEcs.actorRegistry.remove<SceneEntityComp>(player);

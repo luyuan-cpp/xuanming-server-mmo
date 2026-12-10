@@ -79,9 +79,9 @@ var (
 	// 退出码按 schemamigrate.ExitCode:0 成功 / 1 错误 / 3 锁被占(K8s Job 按 backoff 重试)/ 4 需人工。
 	migrateOnly = flag.Bool("migrate", false, "run schemamigrate.Up on mmorpg_friend and exit (0 ok / 1 error / 3 lock busy / 4 manual)")
 	// 改列授权只属于显式迁移,不得被常驻服务启动期的 AutoMigrate 继承。
-	allowModify = flag.Bool("allow-modify", false, "仅与 -migrate 一起使用:人工确认影响后允许 MODIFY COLUMN;常驻启动禁止使用")
+	allowModify = flag.Bool("allow-modify", false, "only with -migrate: allow MODIFY COLUMN after manual review; never for resident startup")
 
-	showVersion = flag.Bool("version", false, "打印版本信息并退出")
+	showVersion = flag.Bool("version", false, "print version and exit")
 )
 
 // nodeType 本服务的节点类型。FriendNodeService=27 早已在 node.proto 里,proto 不改。
@@ -98,10 +98,10 @@ const (
 // migrateRemedyCommand 是 Schema.AutoMigrate=false 且库与 proto 不一致时打印给运维的补救命令。
 const migrateRemedyCommand = "friend -f etc/friend.yaml -migrate"
 
-var maintenancePlan = flag.String("maintenance-drain-plan", "", "正式 typed 排空 runtime 原件")
-var maintenanceDir = flag.String("maintenance-drain-dir", "", "私有排空原件目录")
-var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "runtime 原文件 SHA256")
-var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "同一 boot 接收排空请求的私有目录")
+var maintenancePlan = flag.String("maintenance-drain-plan", "", "path to the formal typed maintenance drain runtime manifest")
+var maintenanceDir = flag.String("maintenance-drain-dir", "", "private directory holding the drain originals")
+var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "SHA256 of the runtime manifest file")
+var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "private directory where this boot receives drain requests")
 
 func main() {
 	flag.Parse()
@@ -142,7 +142,7 @@ func main() {
 // validateMigrationFlags 在读配置、连接数据库之前拒绝意外的常驻改列授权。
 func validateMigrationFlags(migrateOnly, allowModify bool) error {
 	if allowModify && !migrateOnly {
-		return errors.New("-allow-modify 必须与 -migrate 一起使用;常驻启动不允许 MODIFY COLUMN")
+		return errors.New("-allow-modify must be used together with -migrate; a resident start does not allow MODIFY COLUMN")
 	}
 	return nil
 }
@@ -231,7 +231,7 @@ func runFriend(c config.Config) (runErr error) {
 	// 好友没有挂起全集,只冻结;删角收尾清两侧的关系行(data.RolePurge)。没配协调者密钥拒启:参与者不可达时过户和删角会一直被拒,不如在启动时暴露。
 	participant, err := rolefence.NewParticipantServer(svcCtx.DB, rolefence.NoPending, data.RolePurge, os.Getenv(rolefence.CoordinatorSecretEnv))
 	if err != nil {
-		return fmt.Errorf("[friend] 角色护栏参与者装配失败: %w", err)
+		return fmt.Errorf("[friend] role fence participant setup failed: %w", err)
 	}
 	if exitRequested(ctx) {
 		return nil
@@ -250,8 +250,8 @@ func runFriend(c config.Config) (runErr error) {
 	// `deps := logic.NewDeps(svcCtx)` 之后、metrics.Start 附近 —— 放在 metrics.Start 之后,
 	// 是为了让第一轮刷出的 friend_sweep_pending_rows / friend_sweep_idle_capacity_rows 一开始就能被抓到。
 	//
-	// ⚠ 默认 Sweep.Mode = report_only:接上之后**不会删任何数据**,只 COUNT + 打 WARN + 刷 gauge。
-	// 真删必须显式把配置改成 delete;当前模式与间隔在下面的启动横幅 "sweep:" 那一行,运维一眼可见。
+	// Sweep.Mode 出厂配置是 delete(etc/friend.yaml,2026-12-09);代码默认 report_only 只在段里漏写 Mode 时兜底,
+	// 那时只 COUNT + 打 WARN + 刷 gauge、不删数据。当前模式与间隔在下面的启动横幅 "sweep:" 那一行,运维一眼可见。
 	//
 	// ctx 就是本函数顶部 signal.NotifyContext 的那个:收到 SIGTERM 即 cancel,循环自行退出。
 	// **不新建 context.Background()** —— 那样的循环在停机时根本不会退,只能等 24s 硬截止强杀。
@@ -297,7 +297,7 @@ func runFriend(c config.Config) (runErr error) {
 		close(serverReady)
 	})
 	if err != nil {
-		return fmt.Errorf("friend RPC 构造失败: %w", err)
+		return fmt.Errorf("friend RPC server construction failed: %w", err)
 	}
 	s.AddOptions(grpckeepalive.ServerOption(0, 0))
 	// go-zero 自带拦截器在 NewServer 里已先加入,位于下面这条链的外层。
@@ -321,7 +321,7 @@ func runFriend(c config.Config) (runErr error) {
 		var startErr error
 		defer func() {
 			if recovered := recover(); recovered != nil {
-				startErr = fmt.Errorf("gRPC Start 失败: %v", recovered)
+				startErr = fmt.Errorf("gRPC Start failed: %v", recovered)
 			}
 			serveErr <- startErr
 			close(serveDone)
@@ -333,7 +333,7 @@ func runFriend(c config.Config) (runErr error) {
 	case <-ctx.Done():
 		return nil
 	case err := <-serveErr:
-		return fmt.Errorf("friend gRPC 监听未就绪: %v", err)
+		return fmt.Errorf("friend gRPC listener is not ready: %v", err)
 	}
 
 	advertiseHost := advertisedHost(listenHost)
@@ -359,7 +359,7 @@ func runFriend(c config.Config) (runErr error) {
 		if ctx.Err() != nil {
 			return nil // 注册期间收到退出信号:按正常退出收尾
 		}
-		return fmt.Errorf("friend 节点注册 etcd 失败: %w", err)
+		return fmt.Errorf("friend node registration in etcd failed: %w", err)
 	}
 	shutdown.Unregister = nr.Close
 	nr.KeepAlive()
@@ -419,7 +419,7 @@ func runFriend(c config.Config) (runErr error) {
 	case <-ctx.Done():
 		logx.Info("[friend] Received shutdown signal; deregistering before draining RPCs")
 	case err := <-serveErr:
-		return fmt.Errorf("friend gRPC 服务提前退出: %v", err)
+		return fmt.Errorf("friend gRPC server exited early: %v", err)
 	}
 	return nil // 收尾在 defer 里按 注销 → 排空 → 关资源 → 框架收尾 执行
 }
@@ -525,9 +525,9 @@ func missingIndexError(r schemamigrate.Report) error {
 	if len(missing) == 0 {
 		return nil
 	}
-	return fmt.Errorf("[friend] 库 %s 缺 %d 个 proto 声明的普通索引,拒绝启动"+
-		"(schemamigrate 对已存在的表不自动补建;按告警里的表名与索引列手工 "+
-		"`ALTER TABLE <表> ADD INDEX <索引名> (<列...>);`,或在开发期直接删库重建): %s",
+	return fmt.Errorf("[friend] database %s is missing %d plain indexes declared in proto, refusing to start"+
+		" (schemamigrate does not create them on existing tables; using the table and index names from the warnings, run "+
+		"`ALTER TABLE <table> ADD INDEX <index> (<columns...>);` by hand, or drop and recreate the database during development): %s",
 		data.DatabaseName, len(missing), strings.Join(missing, "; "))
 }
 
@@ -539,18 +539,18 @@ func missingIndexError(r schemamigrate.Report) error {
 func ensureSchema(ctx context.Context, db *sql.DB, c config.Config, up, plan schemaRunner) error {
 	opts := schemaOptions()
 	if c.ShouldAutoMigrate() {
-		return errors.New("常驻服务禁止自动DDL，请关闭AutoMigrate并显式运行 -migrate")
+		return errors.New("resident service must not run automatic DDL, disable AutoMigrate and run -migrate explicitly")
 	}
 
 	report, err := plan(ctx, db, opts)
 	logReport("schemamigrate.Plan", report)
 	if err != nil {
-		return fmt.Errorf("[friend] Schema.AutoMigrate=false,启动期检查表结构失败(库 %s),拒绝启动;确认库可达后执行 %s: %w",
+		return fmt.Errorf("[friend] Schema.AutoMigrate=false, startup schema check failed (database %s), refusing to start; once the database is reachable run %s: %w",
 			data.DatabaseName, migrateRemedyCommand, err)
 	}
 	if !report.Clean() {
-		return fmt.Errorf("[friend] Schema.AutoMigrate=false 且库 %s 与 proto/friend/friend_table.proto 不一致"+
-			"(待执行 %d 条、需人工 %d 项),拒绝启动;先执行 %s",
+		return fmt.Errorf("[friend] Schema.AutoMigrate=false and database %s does not match proto/friend/friend_table.proto"+
+			" (%d pending statements, %d manual items), refusing to start; run %s first",
 			data.DatabaseName, len(report.Statements), len(report.Manual), migrateRemedyCommand)
 	}
 	// Report.Clean() 只看 Statements 与 Manual,不看 Warnings —— 缺索引落在 Warnings 里,

@@ -33,11 +33,18 @@ var rolePurgeDeletes = []struct{ table, query string }{
 // purgeJianghuGrudgesTx);评级榜上的条目经待摘榜表异步摘掉(queueRankRemovalsTx)。
 // 对局、结算、匹配票原件、切磋邀请、整队与活动意图是多名玩家共有的,保留;
 // match_rating_applied、match_grudge_applied 按对局 id 记「这一局只入账一次」,不按玩家,删了重放的结果会给同局其他人再算一次,也保留。
+// 他已完赛、只等结算的票在这里释放(state 3 → 4,行保留):这一局他本人的结算随角色作废,不再等 APPLIED(见下)。
 //
 // 墓碑之后写这些行的入口(入队、观战、组队、占用、终局)都先锁他的副本,在我们之后被拒;剩下的只有观战意图的保留期清理与占用释放,
 // 一次只碰他的行、不等别的锁。唯一与别人共有的是战报正文:本人列表行删掉后给正文减引用数,减到 0 删正文,与终局挤出同一段
 // (releaseBattleReportsTx,battle_id 升序加锁)。
 func RoleFencePurge(ctx context.Context, tx *sql.Tx, player uint64) error {
+	// 已完赛、只等结算执行的票(删角准备只放行这一种 state=3,removalPendingTicketSQL)释放成 4。这一局他本人的结算随角色作废:
+	// 收件箱收尾作废他的条目,发件箱查到作废或「角色已删除」就销账(outcome_outbox.go)。冻结之后没有入口能改他的票,
+	// 走到这里的 state=3 只会是放行的那一种;同局别人的票、结算发件行与整局原件都不动。整队关单认他的墓碑(closeCompletedTeamLaunchOnce)。
+	if _, err := tx.ExecContext(ctx, "UPDATE match_authority_ticket SET state=4 WHERE player_id=? AND state=3", player); err != nil {
+		return fmt.Errorf("release completed ticket of removed player %d: %w", player, err)
+	}
 	released, err := purgeBattleReportListTx(ctx, tx, player)
 	if err != nil {
 		return fmt.Errorf("purge match_player_battle_report of removed player %d: %w", player, err)

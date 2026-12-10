@@ -2,6 +2,8 @@ package inbox
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"time"
 
@@ -14,8 +16,9 @@ import (
 )
 
 // 后台只读扫描仍不持锁；提醒CAS是纯簿记,只比 next_seq,不过角色护栏(见 ClearNotifyDue)。
-// 条目行永久保存原唯一收据,没有清理:删了它,旧 GM request_id 就能换主后再次入箱,时间窗替代不了原 owner(设计 §9.1)。
-// 原来空转的 SweepTerminal 与清理循环 2026-11-12 删除(数据覆写审计 r2-doc#2)。
+// 条目行永久保存原唯一收据,不删:删了它,旧 GM request_id 就能换主后再次入箱,时间窗替代不了原 owner(设计 §9.1)。
+// 原来空转的 SweepTerminal 与清理循环 2026-11-12 删除(数据覆写审计 r2-doc#2)。终态行过了保留期只把载荷置空
+// (ClearTerminalPayloads,2026-12-09),收据本身照留。
 
 // NotifyDue 是一条待补发的提醒:读出当时的 next_seq 作 CAS 令牌,流行的 updated_ms 作退避起算点。
 type NotifyDue struct {
@@ -102,6 +105,57 @@ func (s *Store) DeferNotifyDue(ctx context.Context, playerID uint64, domain inbo
 	}
 	n, err := res.RowsAffected()
 	return n == 1 && err == nil, err
+}
+
+// ── 终态载荷置空(2026-12-09,docs/design/player-data-capacity-and-slimming-audit.md「收件箱终态载荷」)──
+//
+// 终态行(APPLIED / REJECTED / VOIDED)不会再被投递,也不会被改回 PENDING(运维写入只动 PENDING,对账只读),载荷只剩
+// 客诉与排查用;过了保留期就置空。行、唯一收据、content_sha256、原归属都留着(IB-2 / IB-9 照旧):重投判重与 Battle 收据
+// 查询只核内容摘要(它覆盖类型、签发时刻与载荷),不读载荷,与删角收尾去标识之后同一口径(RolePurge)。
+
+// terminalItemStateArgs 是三个终态,作 `state IN (?, ?, ?)` 的参数。
+var terminalItemStateArgs = []any{
+	uint32(inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_APPLIED),
+	uint32(inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_REJECTED),
+	uint32(inboxpb.PlayerInboxItemState_PLAYER_INBOX_ITEM_VOIDED),
+}
+
+// OldestTerminalUpdatedMs 回一个分片里终态行最早的 updated_ms;这片没有终态行时 found 为 false。
+// 每个终态各一条 ORDER BY updated_ms LIMIT 1,只读 (shard, state, updated_ms) 索引的头一项。
+func (s *Store) OldestTerminalUpdatedMs(ctx context.Context, shard uint32) (oldest uint64, found bool, err error) {
+	for _, state := range terminalItemStateArgs {
+		var ms uint64
+		err := s.db.QueryRowContext(ctx, "SELECT `updated_ms` FROM "+itemTable+
+			" WHERE `shard` = ? AND `state` = ? ORDER BY `updated_ms` ASC LIMIT 1", shard, state).Scan(&ms)
+		if errors.Is(err, sql.ErrNoRows) {
+			continue
+		}
+		if err != nil {
+			return 0, false, fmt.Errorf("inbox: read oldest terminal row shard=%d: %w", shard, err)
+		}
+		if !found || ms < oldest {
+			oldest, found = ms, true
+		}
+	}
+	return oldest, found, nil
+}
+
+// ClearTerminalPayloads 把一个分片里 updated_ms ∈ [fromMs, toMs) 的终态行载荷置空,最多 limit 行,回实际改了几行。
+// 已置空的行由 `payload` <> '' 跳过:幂等,成员表短暂不一致时两个副本清同一片只是各改各的行。
+// 不改 updated_ms(对账按它取「最近终结」的行);不过角色护栏:删角收尾早已清空那名玩家的载荷,这里碰不到他的行。
+func (s *Store) ClearTerminalPayloads(ctx context.Context, shard uint32, fromMs, toMs uint64, limit int) (int64, error) {
+	args := append([]any{[]byte{}, shard}, terminalItemStateArgs...)
+	args = append(args, fromMs, toMs, limit)
+	res, err := s.db.ExecContext(ctx, "UPDATE "+itemTable+" SET `payload` = ? WHERE `shard` = ? AND `state` IN (?, ?, ?)"+
+		" AND `updated_ms` >= ? AND `updated_ms` < ? AND `payload` <> '' LIMIT ?", args...)
+	if err != nil {
+		return 0, fmt.Errorf("inbox: clear terminal payloads shard=%d [%d, %d): %w", shard, fromMs, toMs, err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return 0, fmt.Errorf("inbox: clear terminal payloads shard=%d: rows affected: %w", shard, err)
+	}
+	return n, nil
 }
 
 // GaugeCutoffs 是一次扫描型 gauge 用到的时间截止(Unix 毫秒,由后台循环按 now 算出,见 gaugeCutoffs)。

@@ -302,7 +302,7 @@ merge_zone 合服与撤销时会按玩家删缓存（`playerCacheKeys`）；清�
 > | go/db 令牌发布脚本 `playerCachePublishLua` | `go/db/internal/kafka/player_cache_publish.go:26`;调用方 `publishDBWriteResult`(:75) | 排序锁(控制面)+ 子表缓存 + `player:{id}:asset_sql_commit` + `player:{id}:save_barrier`(核心闭包) | 控制面、缓存与核心在同一段 Lua 里;拆到不同实例后无法原子执行(§18.7) |
 > | go/db 推进脚本 `appliedAdvanceLua` | 同文件 :57;调用方 `advanceApplied`(:129) | 排序锁 + 游标 + 已落库 epoch | 控制面内部;分片时三键须同 tag(db-write-fencing-mysql.md §5.5) |
 > | C++ `kSaveWithCommitBarrierLuaScript` | `cpp/libs/engine/infra/storage/redis_client/redis_client.h:66`;调用方 `SaveWithCommitBarrier`(:344),由 `player_lifecycle.cpp` 的 `SavePlayerToRedisImpl`(:4443 一带)发起 | 父键 + 旧格式 `player:<id>:owner_epoch` + `player:{<id>}:save_barrier` + `player:save_pending:<home_zone>:<bucket>` | 父键、归属、屏障与按 zone 分桶的待投索引同一段 Lua;取代 `kSaveIfGuardLuaScript` 成为 owner_epoch≠0 的主路径 |
-> | C++ `BeginTravelHandoff` 三键 Lua | `player_lifecycle.cpp:5330` 起(`handoff_sql_barrier::kPublishMarkLua`,:5475 一带) | 旧 owner 键 + `save_barrier` + 旧 handoff 键 | 交接标记以两表 SQL ACK 为前置 |
+> | C++ `BeginTravelHandoff` 三键 Lua | `player_lifecycle.cpp:5330` 起(`handoff_sql_barrier::kPublishMarkLua`,:5475 一带) | 旧 owner 键 + `save_barrier` + 旧 handoff 键 | 交接标记以两表 SQL ACK 为前置。*2026-12-08 更正:上一行的存盘屏障脚本已随存盘直提删除;本行现为 `PublishAndEnterTravel` 发 `kPublishMarkDirectLua`,碰 owner_epoch、`handoff_fence`、handoff 三键(都带玩家 hash tag),不读 `save_barrier`、不比 SQL ACK,前置改为最终存盘明确成功(player-save-direct-commit.md §6)* |
 > | login 冷加载 `beginParentLoadScript` / `publishParentLoadScript` | `go/login/internal/logic/pkg/dataloader/parent_commit_barrier.go`,键表 `parentBarrierKeys`(:67-68) | 父键 + 旧格式 owner_epoch + `save_barrier` | 核心闭包内部 |
 > | go/db 补投 `claimScript` / `migrateScript` 等 | `go/db/internal/saveoutbox/scripts.go`(:22 起、:104 起) | `save_barrier` + 一个或两个 `player:save_pending:*` 桶 | 屏障与按 zone 分桶的索引同一段 Lua |
 > | go/db 消费侧终态 / 延后标记 | `go/db/internal/kafka/save_outbox_note.go` :56、:73 → `saveoutbox.MarkTerminal` / `NoteRetryDeferred` | 单键写 `save_barrier`,但走 go/db 的 `RedisClient` | go/db `RedisClient` 必须是核心实例(§18.7) |
@@ -311,6 +311,8 @@ merge_zone 合服与撤销时会按玩家删缓存（`playerCacheKeys`）；清�
 > 结论改为:**排队、映射可以独立成实例;控制面与子表缓存今天经令牌发布脚本与核心闭包相连,要先解决 §18.7 的二选一才能拆。**
 >
 > 例外:`save_barrier_restore` 的 `restoreScript`(`go/db/internal/barrierrestore/scripts.go`,键表由 `restore.go` 的 `recoveryKeys` 拼出;已支持 `-routing-mode redis-split -mapping-redis`,拆 mapping 时映射改走 mapping 句柄(`inspectMapping`),脚本只带前 72 把键,不会拒绝;但子表缓存 EXISTS 在父实例上执行,缓存拆走后恒为 0,「缓存不存在」前置被空过,即 fail-open。第 3 批前要加缓存句柄,在缓存实例上核验。Cluster:`-redis` 参数说明写明不支持,代码里没有显式的 cluster 探测,靠 72~75 键的 Lua 跨槽被 Redis 以 CROSSSLOT 拒绝),以及 `zone_rollback_discard` 契约(`tools/scripts/k8s_zone_rollback.ps1` 头注的契约段与第 0 步核对:每玩家一段 Lua 跨映射、核心、缓存,并要求 `cluster_enabled=0`、单一 run_id,OwnerEpochRedis / Placement.Redis / MappingRedis 与 RedisClient 同实例同 DB;1c 之后回档 -Apply 必然拒绝)。
+>
+> *(2026-12-07 补注,上表原文保留)「C++ `BeginTravelHandoff` 三键 Lua」一行:脚本现名 `handoff_sql_barrier::kPublishMarkDirectLua`,由 `PublishAndEnterTravel`(`player_lifecycle.cpp:7316` 起,EVAL 在 :7357 一带)发出。三键是 `player:{<pid>}:owner_epoch`、交接资格 hash `player:{<pid>}:handoff_fence`、已落盘标记 `player:{<pid>}:handoff`,都带 `{player_id}` tag。前置条件不再是两表 SQL ACK,而是冻结快照存盘明确提交(go/db Save 回 COMMITTED / EQUAL,[player-save-direct-commit.md](player-save-direct-commit.md) §6)。*
 
 ### 2.4 Lua 之外的跨族约束
 
@@ -1355,7 +1357,7 @@ kind 上两个 zone 按 §5.5 逐个 zone 迁移。zone 号要选成一个是另
 ## 14. Java 版(AGENTS §12)
 
 - **现状**:
-  - Java 版只有一个 `game.redis.*`,用 Redisson,缺省 DB 12(`D:\luyuan\xuanming-server-mmo\game-discovery\src\main\java\com\game\discovery\RedisProperties.java`)。
+  - Java 版只有一个 `game.redis.*`,用 Redisson,缺省 DB 12(`D:\luyuan\xuanming-server-mmo\game-discovery\src\main\java\com\game\discovery\RedisProperties.java`〔2026-12-08 更正:本文的 `D:\luyuan\xuanming-server-mmo` 指 Java 仓 `luyuan-java/xuanming-server-mmo`(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕)。
   - 排队与限流在 game-gateway 里(`queue/LoginQueue.java`、`queue/QueueDispatcherRunner.java`、`ratelimit/RedisRateLimitStore.java`)。
   - 账号与角色在 MySQL(`PARITY.md:41`)。
   - 没有 K8s 部署,只有 compose,单个 Redis(`deploy/compose/infra.yaml:59-64`)。
@@ -1731,10 +1733,10 @@ Cluster 下:跨 slot 的 MGET / MULTI 报 CROSSSLOT;SCAN 只扫当前连接的�
 | `cpp/libs/services/scene/core/system/redis.cpp` :35-51 | 重连后先补发 handoff 撤回与 A2′,再重发玩家加载;改派核实读与随后的凭证补写「必须走这条不重放的连接」 | 撤回与 A2′ 的注释写明正确性不靠这条顺序(靠 `IsSceneChangeBusy` 与 A2′ 应答闸);改派核实读一项依赖。*2026-10-23 起改派核实读一项也不依赖(见下方 :1751-1757 行)* |
 | `player_inbox_system.cpp` :454-483 | 收件箱压写后,同连接紧跟一条 PING 走快路径 | 快路径,tick 每秒复查兜底 |
 | `player_lifecycle.cpp` :1044-1046(`SendConditionalMarkWrite`) | 条件写 handoff 标记必然排在退出存盘落地之后 | 依赖。*2026-10-23 更正(r2-lc#2):"排在存盘之后"是回调链因果(落地回调之后才发),不靠 FIFO;防"晚于下一任持有者"改由 `handoff_fence` 原 H→F 的 CAS,不依赖顺序* |
-| `player_lifecycle.cpp` :1283 | 放弃补写排在任何更后一轮的 A2′ 之前 | 依赖;注释称两者都是 owner_epoch 条件写、取哪个都只在归属未变时生效,待复核。*2026-10-23 复核:只比 owner_epoch 不够(同节点重载同 E),已改为只消费被放弃那一轮的原 H,更后一轮登记之后迟到即拒,不再依赖顺序* |
+| `player_lifecycle.cpp` :1283 | 放弃补写排在任何更后一轮的 A2′ 之前 | 依赖;注释称两者都是 owner_epoch 条件写、取哪个都只在归属未变时生效,待复核。*2026-10-23 复核:只比 owner_epoch 不够(同节点重载同 E),已改为只消费被放弃那一轮的原 H,更后一轮登记之后迟到即拒,不再依赖顺序。2026-12-07:载入放弃补写已随 M7 退役(cross-zone-scene-travel.md「2026-12-07 A2′ 结果码收口与 M7 退役」),本行不再适用* |
 | `player_lifecycle.cpp` :1751-1757(核实读) | 核实读与随后的凭证补写必须走不重放的同一 FIFO 连接 | 依赖。*2026-10-23 更正:补写在 Lua 里原子复核 owner_epoch 与条目缓存的原 H,核实读与补写之间的顺序不再影响正确性* |
-| `player_lifecycle.cpp` :2606-2610;`cpp/nodes/scene/handler/rpc/scene_handler.cpp:145` | A2′ 的 EVAL 必须排在随后的 AsyncLoad GET 之前 | 依赖 |
-| `player_lifecycle.cpp` :5704-5706;`player_lifecycle.h` :740-746 | 交接取证原为「同一不重放连接上先 DEL 后 MGET」 | **已被 Lua 取代**(`kLuaJudgeTravelOutcome`);注释要求以后若拆回两条命令,必须走同一连接 |
+| `player_lifecycle.cpp` :2606-2610;`cpp/nodes/scene/handler/rpc/scene_handler.cpp:145` | A2′ 的 EVAL 必须排在随后的 AsyncLoad GET 之前 | 依赖。*2026-12-07 补注:A2′ 现为只读的载入前资格核对(代码名 FenceConfirm);载入已是 go/db 的 gRPC,闸门在核对通过前暂存载入结果,不依赖连接顺序(redis-player-store-cluster.md「同一连接 FIFO 依赖的逐处结论」)* |
+| `player_lifecycle.cpp` :5704-5706;`player_lifecycle.h` :740-746 | 交接取证原为「同一不重放连接上先 DEL 后 MGET」 | **已被 Lua 取代**(`kLuaJudgeTravelOutcome`);注释要求以后若拆回两条命令,必须走同一连接。*2026-12-08 更正:别名已删,脚本是 `handoff_sql_barrier::kJudgeOutcomeLua`,集群化后要求改为同 slot 且不重放(`player_lifecycle.h` 的 `travel_outcome` 段)* |
 | `player_lifecycle.h` :1294-1299 | 旧一代 SET 的 ERROR 应答先于新实体的 A2′ 应答到达 | 注释写明这「不是可以依赖的契约」,已改由代际比较 |
 | `cpp/nodes/battle/logic/battle_room_manager.cpp` :264-270 | 孤儿清理三步发在同一连接,第 3 步的回调晚于全部清理回调 | 依赖;只影响计数是否准确,待核实 |
 | `SaveWithCommitBarrier` 与提交钩子(`player_lifecycle.cpp` :4443 一带;围栏 10-17「C++ 父快照提交屏障与 SQL 任务准入」) | 每份实际写入 Redis 的快照,回调之后才投递 SQL 任务、再发下一份 | 依赖 `redis_client.h` 按键的在途合并与回调顺序,不直接依赖连接 FIFO;换集群客户端时要保住「同一玩家同一时刻只有一份在途」 |

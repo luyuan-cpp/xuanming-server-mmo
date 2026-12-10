@@ -60,7 +60,7 @@ func (s *Shutdown) Stop() error {
 			select {
 			case <-drained:
 			case <-timer.C:
-				s.err = fmt.Errorf("RPC 未在 %v 内排空,已请求强制关闭连接", s.DrainTimeout)
+				s.err = fmt.Errorf("RPCs did not drain within %v, forced connection close requested", s.DrainTimeout)
 				// grpc 的 GracefulStop 可能持锁等待不响应取消的 handler;Stop 也可能
 				// 因此卡住。必须异步发起,最终由进程硬截止兜底,不能把退出线程锁死。
 				go s.Server.Stop()
@@ -91,7 +91,7 @@ func (s *Shutdown) Stop() error {
 		select {
 		case <-finished:
 		case <-timer.C:
-			s.err = errors.Join(s.err, fmt.Errorf("框架收尾或 Start 未在 %v 内退出", s.FinishTimeout))
+			s.err = errors.Join(s.err, fmt.Errorf("framework shutdown or Start did not exit within %v", s.FinishTimeout))
 		}
 	})
 	return s.err

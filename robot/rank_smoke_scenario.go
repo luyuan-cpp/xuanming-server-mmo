@@ -79,7 +79,7 @@ var (
 	tipRankRateLimited        = uint32(tiptable.CommonError_kRateLimitExceeded)
 )
 
-var errRankSmokeTimeout = errors.New("等回包超时")
+var errRankSmokeTimeout = errors.New("timed out waiting for the reply")
 
 // rankSmokeBot 是一个已登录进场的机器人会话。battle 是同一会话的 battle-smoke 视图(runCrossZoneFighter 要它)。
 type rankSmokeBot struct {

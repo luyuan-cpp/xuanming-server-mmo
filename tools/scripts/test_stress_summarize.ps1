@@ -56,7 +56,7 @@ Set-Content -Path (Join-Path $runDir "robot.stderr") -Value $fakeStderr -Encodin
 $snapDirForTest = Join-Path $runDir "prom-snapshots"
 
 # 1a. login 快照(2026-10-13,G3 评审修复):后加的指标造「有序列」与「缺序列」两种快照。
-#     entergame_total{result="pool_saturated"}:PreloadPool 满、入场链没启动的次数。它不是链的终态,
+#     entergame_total{result="pool_saturated"}:EnterChainPool 满、入场链没启动的次数。它不是链的终态,
 #     不计入 fail% 的分母;序列缺失(不导出该取值的旧 login)必须打印 n/a,不能折成 0。
 #     t18m = 新版 login;t5m = 不导出 pool_saturated 的旧 login。
 #     数值都取小于 1000 的整数:Format-Number 用 N0,千分位分隔符随区域设置变。

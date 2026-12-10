@@ -150,9 +150,24 @@ func TestDisbandGuild_AcceleratesPendingEmblemUnlocks(t *testing.T) {
 	assert.Empty(t, orphans())
 }
 
+// econEmblemRefundOwedRows 普通读一名玩家的帮徽买断待退款行(买断指令号升序)。
+func econEmblemRefundOwedRows(t *testing.T, f econFixture, playerID uint64) []EmblemRefundOwed {
+	t.Helper()
+	var out []EmblemRefundOwed
+	all, err := f.econ.ListEmblemRefundOwed(f.ctx, EmblemRefundOwedCursor{}, 100)
+	require.NoError(t, err)
+	for _, o := range all {
+		if o.PlayerID == playerID {
+			out = append(out, o)
+		}
+	}
+	return out
+}
+
 // TestFinalizeEmblemUnlock_ChargedAfterGuildDisbanded:中止没赶上 —— scene 已经把灵石扣到账,终结时帮会行却不在了。
-// 指令必须照常终结(报错只会让它永远停在 PENDING 反复重投,灵石也回不来),并且记到 orphan{emblem_unlock,guild_gone}:
-// 修复前这条分支什么都不做,真实灵石白扣且不留任何痕迹(r2-guild#3)。提交后的 ERROR 日志是人工补偿的入口。
+// 指令必须照常终结(报错只会让它永远停在 PENDING 反复重投,灵石也回不来),记到 orphan{emblem_unlock,guild_gone},
+// 并在同一事务里记一行待退款(2026-12-07 起;修复前这条分支什么都不做,真实灵石白扣且不留任何痕迹,r2-guild#3)。
+// 转换把待退款行变成恰好一条 GUILD_CREDIT 退款指令,扣款包原样退回;同一笔再转、终结重放都不会退第二次。
 func TestFinalizeEmblemUnlock_ChargedAfterGuildDisbanded(t *testing.T) {
 	f := openEconomyFixture(t)
 	orphans := econCaptureOrphans(t)
@@ -160,9 +175,15 @@ func TestFinalizeEmblemUnlock_ChargedAfterGuildDisbanded(t *testing.T) {
 		guildID uint64 = 7592
 		leader  uint64 = 8592
 		zone    uint32 = 3
+		emblem  uint32 = 3
+
+		refundOpID      uint64 = 9_592_101
+		lateRefundOpID  uint64 = 9_592_102
+		convertAtMs            = testNowMs + 1_000
+		lateConvertAtMs        = testNowMs + 2_000
 	)
 	seedManagedGuild(t, f.ctx, f.db, guildID, zone, 1, 50, leader, nil)
-	unlock := econEmblemUnlock(t, 9_592_001, leader, guildID, 3, 521, testNowMs)
+	unlock := econEmblemUnlock(t, 9_592_001, leader, guildID, emblem, 521, testNowMs)
 	_, err := f.econ.ReserveGuildEmblemUnlock(f.ctx, unlock)
 	require.NoError(t, err)
 
@@ -175,17 +196,59 @@ func TestFinalizeEmblemUnlock_ChargedAfterGuildDisbanded(t *testing.T) {
 	require.True(t, finalized, "指令照常终结")
 	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_APPLIED, econRecord(t, f, unlock.OpID).GetStatus())
 	assert.Equal(t, []string{"emblem_unlock/guild_gone"}, orphans())
+	owed := econEmblemRefundOwedRows(t, f, leader)
+	require.Len(t, owed, 1, "欠款与终结同一事务落库")
+	assert.Equal(t, EmblemRefundOwed{
+		PlayerID: leader, PurchaseOpID: unlock.OpID, GuildID: guildID, EmblemID: emblem,
+		Payload: unlock.Payload, CreatedMs: testNowMs + 101,
+	}, owed[0], "原扣款包原样记下")
 
-	// 同一个结局重放:CAS 落空,不再计第二次(否则一笔扣款会被当成两笔去补偿)。
+	// 同一个结局重放:CAS 落空,不再计第二次,也不再记第二行欠款(否则一笔扣款会被退两次)。
 	finalized, err = f.store.Finalize(f.ctx, assetop.Op{OpID: unlock.OpID, PlayerID: leader},
 		assetop.StatusApplied, econAppliedResult(), testNowMs+102)
 	require.NoError(t, err)
 	assert.False(t, finalized)
 	assert.Len(t, orphans(), 1, "同一笔只计一次")
+	assert.Len(t, econEmblemRefundOwedRows(t, f, leader), 1)
+
+	// 转换:插恰好一条退款指令(GUILD_CREDIT、PENDING、立刻可领、不设截止),同一事务删掉待退款行。
+	status, err := f.econ.ConvertEmblemRefundOwed(f.ctx, owed[0], refundOpID, convertAtMs)
+	require.NoError(t, err)
+	require.Equal(t, EmblemRefundConverted, status)
+	refund := econRecord(t, f, refundOpID)
+	assert.Equal(t, leader, refund.GetPlayerId())
+	assert.Equal(t, uint32(assetpb.AssetOpStream_ASSET_OP_STREAM_GUILD_CREDIT), refund.GetStream())
+	assert.Equal(t, pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_REFUND, refund.GetKind())
+	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_PENDING, refund.GetStatus())
+	assert.Equal(t, uint32(rollbackpb.TransactionType_TX_GUILD_EMBLEM_REFUND), refund.GetTxType())
+	assert.Equal(t, unlock.Payload, refund.GetPayload(), "原额退回")
+	assert.Equal(t, guildID, refund.GetGuildId())
+	assert.Equal(t, emblem, refund.GetRefId())
+	assert.Equal(t, uint64(convertAtMs), refund.GetNextAttemptMs(), "立刻可领")
+	assert.Zero(t, refund.GetDeadlineMs(), "退的是玩家自己的钱:不设截止,离线、背包满都只是等")
+	assert.Zero(t, refund.GetLeaseUntilMs())
+	assert.Equal(t, uint64(2), econNextSeq(t, f, leader, assetpb.AssetOpStream_ASSET_OP_STREAM_GUILD_CREDIT), "分到他 GUILD_CREDIT 流的第一个 seq")
+	assert.Empty(t, econEmblemRefundOwedRows(t, f, leader), "待退款行与插指令同一事务删掉")
+
+	// 另一个副本拿着读到的旧行再转一次:行已不在,什么都不写,拿来的号作废。
+	status, err = f.econ.ConvertEmblemRefundOwed(f.ctx, owed[0], lateRefundOpID, lateConvertAtMs)
+	require.NoError(t, err)
+	assert.Equal(t, EmblemRefundGone, status)
+	assert.Zero(t, econOpCountInRange(t, f, lateRefundOpID, lateRefundOpID), "同一笔买断至多一条退款指令")
+	assert.Equal(t, uint64(2), econNextSeq(t, f, leader, assetpb.AssetOpStream_ASSET_OP_STREAM_GUILD_CREDIT), "没转成不前进 seq")
+
+	// 退款到账:没有对侧账,不再计 orphan。
+	finalized, err = f.store.Finalize(f.ctx, assetop.Op{OpID: refundOpID, PlayerID: leader},
+		assetop.StatusApplied, econAppliedResult(), lateConvertAtMs+1)
+	require.NoError(t, err)
+	require.True(t, finalized)
+	assert.Equal(t, pb.GuildAssetOpStatus_GUILD_ASSET_OP_STATUS_APPLIED, econRecord(t, f, refundOpID).GetStatus())
+	assert.Len(t, orphans(), 1, "退款到账不是 orphan")
 }
 
-// TestApplyCounterparty_EmblemUnlockWithNowhereToLand:灵石扣到账而解锁位置不上的情形都记 orphan 并标要人工补偿;
-// 没扣成的结局不欠任何人。不连库:tx 为 nil,走到任何一条 SQL 都会 panic,顺带钉住这些分支一条语句都不发。
+// TestApplyCounterparty_EmblemUnlockWithNowhereToLand:灵石扣到账而解锁位置不上的情形都记 orphan 并标待退款
+// (由 terminate 在同一事务里记待退款行,不再标人工补偿);没扣成的结局不欠任何人。
+// 不连库:tx 为 nil,走到任何一条 SQL 都会 panic,顺带钉住这些分支一条语句都不发。
 func TestApplyCounterparty_EmblemUnlockWithNowhereToLand(t *testing.T) {
 	unlock := assetOpImmutable{
 		OpID: 1, PlayerID: 2, GuildID: 3, RefID: 2, RefCount: 1,
@@ -207,7 +270,7 @@ func TestApplyCounterparty_EmblemUnlockWithNowhereToLand(t *testing.T) {
 			row.RefID = tc.emblemID
 			out, err := applyCounterparty(context.Background(), nil, row, assetop.StatusApplied, tc.locks, testNowMs)
 			require.NoError(t, err)
-			assert.Equal(t, counterpartyOutcome{orphanKind: orphanKindEmblemUnlock, orphanWhat: tc.what, compensationOwed: true}, out)
+			assert.Equal(t, counterpartyOutcome{orphanKind: orphanKindEmblemUnlock, orphanWhat: tc.what, emblemRefundOwed: true}, out)
 		})
 	}
 
@@ -217,5 +280,27 @@ func TestApplyCounterparty_EmblemUnlockWithNowhereToLand(t *testing.T) {
 		out, err := applyCounterparty(context.Background(), nil, unlock, status, counterpartyLocks{}, testNowMs)
 		require.NoError(t, err)
 		assert.Equal(t, counterpartyOutcome{}, out, "%s:灵石没扣成(或部分到账另走人工),不记 orphan", status)
+	}
+}
+
+// TestApplyCounterparty_EmblemRefund:退款到账没有对侧账;退款本身被拒 / 中止 / 放弃时这笔灵石只剩人工补偿,
+// 记 orphan{emblem_refund,not_delivered} 并标 compensationOwed(提交后打 ERROR),不再记待退款(不会无限循环退)。
+// 不连库,理由同上。
+func TestApplyCounterparty_EmblemRefund(t *testing.T) {
+	refund := assetOpImmutable{
+		OpID: 11, PlayerID: 2, GuildID: 3, RefID: 2, RefCount: 1, Stream: uint32(assetpb.AssetOpStream_ASSET_OP_STREAM_GUILD_CREDIT),
+		Kind: pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_REFUND,
+	}
+	for _, status := range []assetop.Status{assetop.StatusApplied, assetop.StatusAppliedPartial} {
+		out, err := applyCounterparty(context.Background(), nil, refund, status, counterpartyLocks{}, testNowMs)
+		require.NoError(t, err)
+		assert.Equal(t, counterpartyOutcome{}, out, "%s:退款(至少部分)到账,不记 orphan", status)
+	}
+	for _, status := range []assetop.Status{assetop.StatusRejected, assetop.StatusAborted, assetop.StatusAbandoned} {
+		out, err := applyCounterparty(context.Background(), nil, refund, status, counterpartyLocks{}, testNowMs)
+		require.NoError(t, err)
+		assert.Equal(t, counterpartyOutcome{
+			orphanKind: orphanKindEmblemRefund, orphanWhat: orphanWhatNotDelivered, compensationOwed: true,
+		}, out, "%s:退款没送到,只剩人工补偿", status)
 	}
 }

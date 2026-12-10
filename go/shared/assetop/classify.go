@@ -17,13 +17,15 @@ import (
 // 本文件**只读**账本,不写:写只发生在 scene 的 loop 线程里(不变量 I1 单写者)。
 
 const (
-	// WindowBits 是每条流的账本窗口位数,覆盖 (watermark, watermark+1024]。
-	WindowBits = 1024
-	// WindowWords 是位图的字数,16 × 64 == 1024。
-	WindowWords = 16
-	// MaxSeqJump 是同一纪元内允许的跳号上限:seq <= max_seq + 1024,超过即判 JumpTooFar。
+	// WindowBits 是每条流的账本窗口位数 W,覆盖 (watermark, watermark+W]。
+	// 必须与 C++ kAssetOpWindowBits(asset_op_ledger.h)相等;从 1024 缩到 256 的取舍见
+	// docs/design/player-data-capacity-and-slimming-audit.md「资产账本窗口」。
+	WindowBits = 256
+	// WindowWords 是位图的字数,WindowWords × 64 == WindowBits。
+	WindowWords = WindowBits / 64
+	// MaxSeqJump 是同一纪元内允许的跳号上限:seq <= max_seq + W,超过即判 JumpTooFar。
 	// 证明见规格 §4.29;它同时能检出 Redis 回退到旧 blob 导致 max_seq 变小的情况。
-	MaxSeqJump = 1024
+	MaxSeqJump = WindowBits
 )
 
 // SeqState 是一个 (stream, epoch, seq) 在账本里的状态,与 C++ AssetOpSeqState 逐项对应。
@@ -109,9 +111,9 @@ func ClassifySeq(l *componentpb.AssetOpStreamLedger, epoch, seq uint64) SeqState
 		return SeqBehindWindow
 	}
 	// 跳号上限,与 C++ ExceedsJumpCap(asset_op_ledger.cpp)逐字同义:max_seq 接近
-	// uint64 上限时 max_seq+1024 不可表示,此时**任何** seq 都不算超,继续往下走
+	// uint64 上限时 max_seq+W 不可表示,此时**任何** seq 都不算超,继续往下走
 	// 窗口与位判定。这不是"放宽",而是两边必须站同一侧 —— 站反了,同一份账本
-	// (max_seq > 2^64-1024 只可能来自数据损坏或人工改库)在 Go 眼里永远 UNKNOWN、
+	// (max_seq > 2^64-W 只可能来自数据损坏或人工改库)在 Go 眼里永远 UNKNOWN、
 	// 行卡死终结不了,在 scene 眼里却照常给 APPLIED/REJECTED,而这种分叉线上是静默的。
 	if maxSeq := l.GetMaxSeq(); maxSeq <= math.MaxUint64-MaxSeqJump && seq > maxSeq+MaxSeqJump {
 		return SeqJumpTooFar

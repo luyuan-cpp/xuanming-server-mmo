@@ -66,7 +66,7 @@ func NewAdmissionVerifier(rpc dspb.DataServiceClient, caller, secret string) (Ad
 
 func newDirectoryClient(rpc dspb.DataServiceClient, caller, secret string) (*directoryReader, error) {
 	if rpc == nil {
-		return nil, errors.New("角色护栏缺 data_service 客户端")
+		return nil, errors.New("role fence missing data_service client")
 	}
 	if _, err := serviceauth.New(map[string]string{caller: secret}); err != nil {
 		return nil, err
@@ -122,7 +122,7 @@ type RoleNotFoundError struct {
 }
 
 func (e *RoleNotFoundError) Error() string {
-	return fmt.Sprintf("目录里没有这些角色: %v", e.Players)
+	return fmt.Sprintf("roles not found in directory: %v", e.Players)
 }
 
 // Is 让 errors.Is(err, ErrRoleNotFound) 成立。

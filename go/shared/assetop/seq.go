@@ -47,10 +47,10 @@ func NewSeqTables(seq, op string, pendingStatus uint32) (SeqTables, error) {
 
 func (t SeqTables) validate() error {
 	if !tableNameRe.MatchString(t.SeqTable) {
-		return fmt.Errorf("assetop: 非法的 seq 表名 %q", t.SeqTable)
+		return fmt.Errorf("assetop: invalid seq table name %q", t.SeqTable)
 	}
 	if !tableNameRe.MatchString(t.OpTable) {
-		return fmt.Errorf("assetop: 非法的 op 表名 %q", t.OpTable)
+		return fmt.Errorf("assetop: invalid op table name %q", t.OpTable)
 	}
 	return nil
 }
@@ -103,10 +103,10 @@ func ensureSeqRow(ctx context.Context, ex seqRowExecer, t SeqTables, playerID ui
 		return err
 	}
 	if nowMs == 0 {
-		return errors.New("assetop: 纪元必须为正(nowMs=0)")
+		return errors.New("assetop: epoch must be positive (nowMs=0)")
 	}
 	if _, err := ex.ExecContext(ctx, fmt.Sprintf(ensureSeqRowFormat, t.SeqTable), playerID, uint32(s), nowMs, nowMs); err != nil {
-		return fmt.Errorf("assetop: 建 seq 行失败(player=%d stream=%d): %w", playerID, s, err)
+		return fmt.Errorf("assetop: create seq row failed (player=%d stream=%d): %w", playerID, s, err)
 	}
 	return nil
 }
@@ -129,7 +129,7 @@ func ensureSeqRow(ctx context.Context, ex seqRowExecer, t SeqTables, playerID ui
 func EnsureSeqRowRetry(ctx context.Context, db *sql.DB, t SeqTables, playerID uint64, s assetpb.AssetOpStream, nowMs uint64, isRetryable func(error) bool) error {
 	cfg := DefaultTxRetryConfig()
 	cfg.IsRetryable = isRetryable
-	return retryWithBackoff(ctx, cfg, "建 seq 行", func() error {
+	return retryWithBackoff(ctx, cfg, "create seq row", func() error {
 		return EnsureSeqRow(ctx, db, t, playerID, s, nowMs)
 	})
 }
@@ -184,7 +184,7 @@ func AllocateSeq(ctx context.Context, tx *sql.Tx, t SeqTables, playerID uint64, 
 		if errors.Is(err, sql.ErrNoRows) {
 			return Alloc{}, ErrSeqRowMissing
 		}
-		return Alloc{}, fmt.Errorf("assetop: 读 seq 行失败(player=%d stream=%d): %w", playerID, s, err)
+		return Alloc{}, fmt.Errorf("assetop: read seq row failed (player=%d stream=%d): %w", playerID, s, err)
 	}
 	if epoch == 0 {
 		return Alloc{}, ErrSeqRowCorrupt
@@ -194,23 +194,23 @@ func AllocateSeq(ctx context.Context, tx *sql.Tx, t SeqTables, playerID uint64, 
 	// 或 UNKNOWN,走人工处置(规格 §4.29)。多取一行是为了区分「刚好到上限」和「超了」。
 	rows, err := tx.QueryContext(ctx, fmt.Sprintf(pendingSeqQueryFormat, t.OpTable), playerID, uint32(s), epoch, t.PendingStatus, int(lim.MaxPending)+1)
 	if err != nil {
-		return Alloc{}, fmt.Errorf("assetop: 读未决行失败(player=%d stream=%d): %w", playerID, s, err)
+		return Alloc{}, fmt.Errorf("assetop: query pending rows failed (player=%d stream=%d): %w", playerID, s, err)
 	}
 	pending := make([]uint64, 0, int(lim.MaxPending)+1)
 	for rows.Next() {
 		var seq uint64
 		if err := rows.Scan(&seq); err != nil {
 			rows.Close()
-			return Alloc{}, fmt.Errorf("assetop: 解未决行失败(player=%d stream=%d): %w", playerID, s, err)
+			return Alloc{}, fmt.Errorf("assetop: scan pending row failed (player=%d stream=%d): %w", playerID, s, err)
 		}
 		pending = append(pending, seq)
 	}
 	if err := rows.Err(); err != nil {
 		rows.Close()
-		return Alloc{}, fmt.Errorf("assetop: 遍历未决行失败(player=%d stream=%d): %w", playerID, s, err)
+		return Alloc{}, fmt.Errorf("assetop: iterate pending rows failed (player=%d stream=%d): %w", playerID, s, err)
 	}
 	if err := rows.Close(); err != nil {
-		return Alloc{}, fmt.Errorf("assetop: 关闭未决行游标失败(player=%d stream=%d): %w", playerID, s, err)
+		return Alloc{}, fmt.Errorf("assetop: close pending rows cursor failed (player=%d stream=%d): %w", playerID, s, err)
 	}
 
 	if uint32(len(pending)) >= lim.MaxPending {
@@ -223,16 +223,16 @@ func AllocateSeq(ctx context.Context, tx *sql.Tx, t SeqTables, playerID uint64, 
 	bumpQuery := fmt.Sprintf("UPDATE %s SET next_seq = next_seq + 1, updated_ms = ? WHERE player_id = ? AND stream = ?", t.SeqTable)
 	res, err := tx.ExecContext(ctx, bumpQuery, nowMs, playerID, uint32(s))
 	if err != nil {
-		return Alloc{}, fmt.Errorf("assetop: 推进 next_seq 失败(player=%d stream=%d): %w", playerID, s, err)
+		return Alloc{}, fmt.Errorf("assetop: advance next_seq failed (player=%d stream=%d): %w", playerID, s, err)
 	}
 	affected, err := res.RowsAffected()
 	if err != nil {
-		return Alloc{}, fmt.Errorf("assetop: 读 next_seq 更新行数失败(player=%d stream=%d): %w", playerID, s, err)
+		return Alloc{}, fmt.Errorf("assetop: read affected rows of next_seq update failed (player=%d stream=%d): %w", playerID, s, err)
 	}
 	// 行刚刚被 FOR UPDATE 锁住,更新不到只可能是有人在事务外删了它。
 	// 这时继续下去会把同一个 seq 发第二次,必须失败(fail-closed)。
 	if affected != 1 {
-		return Alloc{}, fmt.Errorf("assetop: 推进 next_seq 影响 %d 行(player=%d stream=%d)", affected, playerID, s)
+		return Alloc{}, fmt.Errorf("assetop: advance next_seq affected %d rows, expected 1 (player=%d stream=%d)", affected, playerID, s)
 	}
 
 	return Alloc{Epoch: epoch, Seq: nextSeq}, nil
@@ -326,17 +326,17 @@ func DefaultTxRetryConfig() TxRetryConfig {
 
 func (c TxRetryConfig) validate() error {
 	if c.Attempts < 1 {
-		return fmt.Errorf("assetop: WithTxRetry 的 attempts 必须 >= 1(当前 %d)", c.Attempts)
+		return fmt.Errorf("assetop: WithTxRetry attempts must be >= 1 (got %d)", c.Attempts)
 	}
 	// 阈值是 2ms 不是 1ms:抖动是 ±20%,base=1ms 时下界 0.8ms 按毫秒取整就是 0,
 	// 约一半的重试实际等 0 —— 那道"必须 >= 1ms"的守卫兑现不了它自己承诺的东西。
 	// 2ms 时下界 1.6ms 仍取整到 1ms,每一次重试都真的退避。
 	if c.BaseBackoff < minTxBaseBackoff {
-		return fmt.Errorf("assetop: BaseBackoff 必须 >= %v(当前 %v):退避按毫秒取整,"+
-			"再小的话 ±20%% 抖动的下界会被抹成 0,等于部分重试根本不退避", minTxBaseBackoff, c.BaseBackoff)
+		return fmt.Errorf("assetop: BaseBackoff must be >= %v (got %v): backoff is rounded to milliseconds, "+
+			"anything smaller rounds the lower bound of the ±20%% jitter down to 0, so some retries would not back off at all", minTxBaseBackoff, c.BaseBackoff)
 	}
 	if c.MaxBackoff < c.BaseBackoff {
-		return fmt.Errorf("assetop: 退避区间非法(base=%v max=%v)", c.BaseBackoff, c.MaxBackoff)
+		return fmt.Errorf("assetop: backoff range invalid (base=%v max=%v)", c.BaseBackoff, c.MaxBackoff)
 	}
 	return nil
 }
@@ -372,18 +372,18 @@ func WithTxRetry(ctx context.Context, db *sql.DB, attempts int, isRetryable func
 // 注意退避花的是调用方 ctx 的预算,调大 Attempts 时要连带复核子预算够不够。
 func WithTxRetryConfig(ctx context.Context, db *sql.DB, cfg TxRetryConfig, fn func(*sql.Tx) error) error {
 	if db == nil || fn == nil {
-		return errors.New("assetop: WithTxRetry 缺少 db 或 fn")
+		return errors.New("assetop: WithTxRetry missing db or fn")
 	}
 	if err := cfg.validate(); err != nil {
 		return err
 	}
 	opts := &sql.TxOptions{Isolation: cfg.Isolation}
-	return retryWithBackoff(ctx, cfg, "事务", func() error { return runTx(ctx, db, opts, fn) })
+	return retryWithBackoff(ctx, cfg, "transaction", func() error { return runTx(ctx, db, opts, fn) })
 }
 
 // retryWithBackoff 是 WithTxRetryConfig 与 EnsureSeqRowRetry 共用的有界重试骨架:
 // 每次尝试前先看 ctx;只有 cfg.IsRetryable 认可的错误才重跑;两次尝试之间按 txBackoff 可取消地退避。
-// op 必须可整体重跑(自己不留半截副作用)。what 只进最终错误文案("<what>重试 N 次仍失败")。
+// op 必须可整体重跑(自己不留半截副作用)。what 只进最终错误文案("<what> still failed after N attempts")。
 // cfg 由调用方先 validate —— 这里不重复校验,免得两处校验口径漂移。
 func retryWithBackoff(ctx context.Context, cfg TxRetryConfig, what string, op func() error) error {
 	sleep := cfg.sleep
@@ -415,7 +415,7 @@ func retryWithBackoff(ctx context.Context, cfg TxRetryConfig, what string, op fu
 			return errors.Join(lastErr, waitErr)
 		}
 	}
-	return fmt.Errorf("assetop: %s重试 %d 次仍失败: %w", what, cfg.Attempts, lastErr)
+	return fmt.Errorf("assetop: %s still failed after %d attempts: %w", what, cfg.Attempts, lastErr)
 }
 
 // txBackoff 复用 NextAttemptMs 的退避形状(指数 + ±20% 抖动),不另起一套参数:
@@ -435,16 +435,16 @@ func txBackoff(attempt uint32, base, max time.Duration, rnd func() float64) time
 func runTx(ctx context.Context, db *sql.DB, opts *sql.TxOptions, fn func(*sql.Tx) error) error {
 	tx, err := db.BeginTx(ctx, opts)
 	if err != nil {
-		return fmt.Errorf("assetop: 开启事务失败: %w", err)
+		return fmt.Errorf("assetop: begin transaction failed: %w", err)
 	}
 	if err := fn(tx); err != nil {
 		if rbErr := tx.Rollback(); rbErr != nil && !errors.Is(rbErr, sql.ErrTxDone) {
-			return errors.Join(err, fmt.Errorf("assetop: 回滚失败: %w", rbErr))
+			return errors.Join(err, fmt.Errorf("assetop: rollback failed: %w", rbErr))
 		}
 		return err
 	}
 	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("assetop: 提交失败: %w", err)
+		return fmt.Errorf("assetop: commit failed: %w", err)
 	}
 	return nil
 }

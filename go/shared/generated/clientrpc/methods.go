@@ -152,6 +152,7 @@ var callable = map[string]struct{}{
 	"/teampb.ClientPlayerTeam/LeaveTeam":                       {},
 	"/teampb.ClientPlayerTeam/ListMyInvites":                   {},
 	"/teampb.ClientPlayerTeam/RecallTeamMembers":               {},
+	"/teampb.ClientPlayerTeam/RequestTeamVoiceToken":           {},
 	"/teampb.ClientPlayerTeam/RespondInvite":                   {},
 	"/teampb.ClientPlayerTeam/SetTeamFormation":                {},
 	"/teampb.ClientPlayerTeam/StartTeamMatch":                  {},

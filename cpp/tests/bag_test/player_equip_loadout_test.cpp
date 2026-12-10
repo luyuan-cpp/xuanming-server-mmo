@@ -508,9 +508,9 @@ TEST_F(PlayerEquipLoadoutTest, UnifiedSevenSeatsWithMaxLevelLightCardRentAndExpi
 		EXPECT_EQ(2u, resp.snapshot().free_schemes());
 		EXPECT_EQ(0u, resp.snapshot().light_card_bonus_schemes());
 		EXPECT_EQ(0u, resp.snapshot().rented_extra_slots());
-		EXPECT_EQ(30u, resp.snapshot().rent_unit_price_diamond());
-		EXPECT_EQ(30u, resp.snapshot().rent_period_days());
-		EXPECT_EQ(180u, resp.snapshot().rent_max_remaining_days());
+		EXPECT_EQ(60u, resp.snapshot().rent_unit_price_diamond());
+		EXPECT_EQ(0u, resp.snapshot().rent_period_days());
+		EXPECT_EQ(0u, resp.snapshot().rent_max_remaining_days());
 		EXPECT_TRUE(resp.snapshot().schemes(0).unlocked());
 		EXPECT_TRUE(resp.snapshot().schemes(1).unlocked());
 		EXPECT_FALSE(resp.snapshot().schemes(2).unlocked());
@@ -545,26 +545,27 @@ TEST_F(PlayerEquipLoadoutTest, UnifiedSevenSeatsWithMaxLevelLightCardRentAndExpi
 		EXPECT_EQ(5u, resp.snapshot().unlocked_scheme_count());
 	}
 
-	// 4. 经统一战法·加点租用接口租 +2 套（60 灵石 / 30 天）：装备侧同步立开至 7 套，零二次收费！
-	GrantCurrency(kCurrencyDiamond, 60);
+	// 4. 经统一战法·加点接口永久买断 +2 套（120 灵石永久拥有）：装备侧同步立开至 7 套，零二次收费！
+	GrantCurrency(kCurrencyDiamond, 120);
 	{
 		RentSkillLoadoutSlotsRequest rentReq;
 		rentReq.set_client_request_id(555001);
 		rentReq.set_target_rented_slots(2);
-		rentReq.set_add_periods(1);
-		rentReq.set_expected_cost_diamond(60);
+		rentReq.set_add_periods(0);
+		rentReq.set_expected_cost_diamond(120);
 		RentSkillLoadoutSlotsResponse rentResp;
 		PlayerSkillSystem::RentLoadoutSlotsAt(player_, rentReq, kNow, rentResp);
 		ASSERT_FALSE(rentResp.has_error_message()) << rentResp.error_message().id();
 		EXPECT_EQ(2u, rentResp.rented_extra_slots());
-		EXPECT_EQ(60u, rentResp.spent_diamond());
+		EXPECT_EQ(0u, rentResp.rent_expires_at_sec());
+		EXPECT_EQ(120u, rentResp.spent_diamond());
 	}
 	{
 		GetEquipLoadoutsResponse resp;
 		ASSERT_EQ(kSuccess, PlayerEquipLoadoutSystem::GetAt(player_, kNow, resp));
 		EXPECT_EQ(7u, resp.snapshot().unlocked_scheme_count());
 		EXPECT_EQ(2u, resp.snapshot().rented_extra_slots());
-		EXPECT_EQ(kNow + skillloadout::kRentPeriodSeconds, resp.snapshot().rent_expires_at_sec());
+		EXPECT_EQ(0u, resp.snapshot().rent_expires_at_sec());
 		EXPECT_TRUE(resp.snapshot().schemes(6).unlocked());
 	}
 
@@ -595,17 +596,18 @@ TEST_F(PlayerEquipLoadoutTest, UnifiedSevenSeatsWithMaxLevelLightCardRentAndExpi
 		EXPECT_EQ(7002u, Equipment().Layout().At(3));
 	}
 
-	// 6. 到期后（轻享卡与月租均过 31 天）：只锁不删、保留已存 7 套与当前激活态、禁止再切入锁定套，允许切回 1..3
+	// 6. 轻享卡到期后（过 31 天）：已永久买断的 2 套永不过期（3免费 + 2永久 = 5 套继续开放），仅轻享卡附赠的 6..7 席只锁不删
 	const uint64_t afterExpiry = kNow + 31ULL * 86400ULL;
 	{
 		GetEquipLoadoutsResponse resp;
 		ASSERT_EQ(kSuccess, PlayerEquipLoadoutSystem::GetAt(player_, afterExpiry, resp));
-		EXPECT_EQ(3u, resp.snapshot().unlocked_scheme_count());
+		EXPECT_EQ(5u, resp.snapshot().unlocked_scheme_count());
 		EXPECT_EQ(0u, resp.snapshot().light_card_bonus_schemes());
-		EXPECT_EQ(0u, resp.snapshot().rented_extra_slots());
+		EXPECT_EQ(2u, resp.snapshot().rented_extra_slots());
 		EXPECT_EQ(0u, resp.snapshot().rent_expires_at_sec());
 		// 保留当前激活态 7（不半夜强切）且完整保留方案 7 名称与装备槽位供只读预览
 		EXPECT_EQ(7u, resp.snapshot().active_scheme_id());
+		EXPECT_TRUE(resp.snapshot().schemes(4).unlocked());
 		EXPECT_FALSE(resp.snapshot().schemes(6).unlocked());
 		EXPECT_EQ("帮战抗控套", resp.snapshot().schemes(6).name());
 		EXPECT_EQ(7002u, resp.snapshot().schemes(6).slots(0).item_guid());
@@ -620,7 +622,7 @@ TEST_F(PlayerEquipLoadoutTest, UnifiedSevenSeatsWithMaxLevelLightCardRentAndExpi
 		ASSERT_FALSE(sw1Resp.has_error_message()) << sw1Resp.error_message().id();
 		EXPECT_EQ(1u, sw1Resp.snapshot().active_scheme_id());
 
-		// 切走后再试图切回锁定方案 7 被拒
+		// 切走后再试图切回轻享卡锁定方案 7 被拒
 		SwitchEquipLoadoutRequest sw7;
 		sw7.set_scheme_id(7);
 		sw7.set_state_version(sw1Resp.snapshot().state_version());
@@ -630,17 +632,20 @@ TEST_F(PlayerEquipLoadoutTest, UnifiedSevenSeatsWithMaxLevelLightCardRentAndExpi
 		EXPECT_EQ(static_cast<uint32_t>(kEquipLoadoutSchemeInvalid), sw7Resp.error_message().id());
 	}
 
-	// 7. 续期 4 套（120 灵石）后，方案 7 原样复活并可再次切换
+	// 7. 补差永久买断剩余 2 套（2 → 4 套，仅补差额 2×60 = 120 灵石）后，无轻享卡亦永久全开 7 套、方案 7 原样复活
 	GrantCurrency(kCurrencyDiamond, 120);
 	{
-		RentSkillLoadoutSlotsRequest renewReq;
-		renewReq.set_client_request_id(555002);
-		renewReq.set_target_rented_slots(4);
-		renewReq.set_add_periods(1);
-		renewReq.set_expected_cost_diamond(120);
-		RentSkillLoadoutSlotsResponse renewResp;
-		PlayerSkillSystem::RentLoadoutSlotsAt(player_, renewReq, afterExpiry, renewResp);
-		ASSERT_FALSE(renewResp.has_error_message()) << renewResp.error_message().id();
+		RentSkillLoadoutSlotsRequest buyMoreReq;
+		buyMoreReq.set_client_request_id(555002);
+		buyMoreReq.set_target_rented_slots(4);
+		buyMoreReq.set_add_periods(0);
+		buyMoreReq.set_expected_cost_diamond(120);
+		RentSkillLoadoutSlotsResponse buyMoreResp;
+		PlayerSkillSystem::RentLoadoutSlotsAt(player_, buyMoreReq, afterExpiry, buyMoreResp);
+		ASSERT_FALSE(buyMoreResp.has_error_message()) << buyMoreResp.error_message().id();
+		EXPECT_EQ(4u, buyMoreResp.rented_extra_slots());
+		EXPECT_EQ(0u, buyMoreResp.rent_expires_at_sec());
+		EXPECT_EQ(120u, buyMoreResp.spent_diamond());
 
 		SwitchEquipLoadoutRequest sw7;
 		sw7.set_scheme_id(7);

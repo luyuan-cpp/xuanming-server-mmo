@@ -69,7 +69,7 @@ func (s *Store) readTeamMembership(ctx context.Context, admission *base.RoleAdmi
 		}
 		data := &teampb.TeamAuthorityData{}
 		if record.State != 1 || record.Version == 0 || proto.Unmarshal(record.Payload, data) != nil || data.GetRecord().GetTeamId() != member.TeamId {
-			return nil, nil, errors.New("team: SQL队伍原件损坏")
+			return nil, nil, errors.New("team: SQL team original corrupted")
 		}
 		found := false
 		for _, original := range data.Members {
@@ -84,7 +84,7 @@ func (s *Store) readTeamMembership(ctx context.Context, admission *base.RoleAdmi
 			}
 		}
 		if !found || !memberFound {
-			return nil, nil, errors.New("team: SQL名册与原成员索引不一致")
+			return nil, nil, errors.New("team: SQL roster does not match the original member index")
 		}
 	}
 	return member, record, tx.Commit()

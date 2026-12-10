@@ -33,7 +33,7 @@ func (s spectateSource) known() bool {
 // 那样的凭证 gate 必然拒绝,不如当场让调用方回失败。
 func issueSpectateTicket(conf config.SpectateConf, battleId, playerId uint64, source spectateSource, nowMs uint64) ([]byte, error) {
 	if !source.known() {
-		return nil, fmt.Errorf("观战帧来源未知 battle=%d", battleId)
+		return nil, fmt.Errorf("spectate frame source unknown battle=%d", battleId)
 	}
 	return signSpectateTicket(conf.TicketSecret, &gatepb.SpectateTicketPayload{
 		BattleId:         battleId,
@@ -48,17 +48,17 @@ func issueSpectateTicket(conf config.SpectateConf, battleId, playerId uint64, so
 // gate 登录令牌同口径。验签对象是 payload 的序列化字节本身,gate 验过再反序列化,所以两边不必对 pb 的编码达成一致。
 func signSpectateTicket(secret string, payload *gatepb.SpectateTicketPayload) ([]byte, error) {
 	if secret == "" {
-		return nil, errors.New("观战凭证密钥未配置")
+		return nil, errors.New("spectate ticket secret not configured")
 	}
 	raw, err := proto.MarshalOptions{Deterministic: true}.Marshal(payload)
 	if err != nil {
-		return nil, fmt.Errorf("序列化观战凭证失败: %w", err)
+		return nil, fmt.Errorf("marshal spectate ticket: %w", err)
 	}
 	mac := hmac.New(sha256.New, []byte(secret))
 	mac.Write(raw)
 	ticket, err := proto.Marshal(&gatepb.SpectateTicket{Payload: raw, Signature: []byte(hex.EncodeToString(mac.Sum(nil)))})
 	if err != nil {
-		return nil, fmt.Errorf("序列化观战凭证失败: %w", err)
+		return nil, fmt.Errorf("marshal spectate ticket: %w", err)
 	}
 	return ticket, nil
 }

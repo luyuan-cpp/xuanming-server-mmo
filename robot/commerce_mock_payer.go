@@ -87,7 +87,7 @@ type commerceHTTPError struct {
 }
 
 func (e *commerceHTTPError) Error() string {
-	return fmt.Sprintf("商城回 HTTP %d: %s", e.Status, e.Message)
+	return fmt.Sprintf("mall returned HTTP %d: %s", e.Status, e.Message)
 }
 
 // commerceMockPayer 见文件头。一个实例可被串行或并发复用(无可变状态;now / nonce 只供测试替换)。
@@ -106,14 +106,14 @@ func validateCommerceMockMallURL(raw string) error {
 	endpoint, err := url.Parse(raw)
 	if err != nil || endpoint.Scheme != "http" || endpoint.User != nil || endpoint.RawQuery != "" ||
 		endpoint.Fragment != "" || endpoint.Opaque != "" || (endpoint.Path != "" && endpoint.Path != "/") {
-		return fmt.Errorf("模拟付款器的商城地址必须是 http://<回环IP>:<端口>,不带凭据、路径或查询")
+		return fmt.Errorf("the mock payer's mall URL must be http://<loopback IP>:<port> without credentials, path or query")
 	}
 	port, portErr := strconv.Atoi(endpoint.Port())
 	if portErr != nil || port < 1 || port > 65535 {
-		return fmt.Errorf("模拟付款器的商城地址必须显式带端口")
+		return fmt.Errorf("the mock payer's mall URL must specify an explicit port")
 	}
 	if ip := net.ParseIP(endpoint.Hostname()); ip == nil || !ip.IsLoopback() {
-		return fmt.Errorf("模拟付款器只允许连字面量回环 IP 的商城(仅限本机 dev 冒烟)")
+		return fmt.Errorf("the mock payer only connects to a mall on a literal loopback IP (local dev smoke tests only)")
 	}
 	return nil
 }
@@ -123,11 +123,11 @@ func newCommerceMockPayer(baseURL, subject, secret string) (*commerceMockPayer, 
 		return nil, err
 	}
 	if !commerceSubjectPattern.MatchString(subject) {
-		return nil, fmt.Errorf("payment subject 必须匹配 [a-z][a-z0-9-]{2,63}(与商城 COMMERCE_PAYMENT_SUBJECT 一致)")
+		return nil, fmt.Errorf("payment subject must match [a-z][a-z0-9-]{2,63} (same as the mall's COMMERCE_PAYMENT_SUBJECT)")
 	}
 	// 只报长度与形状,不回显内容(AGENTS §11.3)。
 	if len(secret) < commerceMinSecretLen || strings.TrimSpace(secret) != secret || strings.ContainsAny(secret, " \t\r\n") {
-		return nil, fmt.Errorf("环境变量 %s 必须是至少 %d 字节、不含空白的商城 payment 密钥(当前长度 %d)",
+		return nil, fmt.Errorf("environment variable %s must be a mall payment secret of at least %d bytes without whitespace (current length %d)",
 			commercePaymentSecretEnv, commerceMinSecretLen, len(secret))
 	}
 	return &commerceMockPayer{
@@ -159,9 +159,9 @@ func commerceRandomNonce() (string, error) {
 func validateCommercePayment(p commerceMockPay) error {
 	switch {
 	case !commerceOrderIDPattern.MatchString(p.OrderID):
-		return fmt.Errorf("订单号 %q 不是商城的小写 UUID", p.OrderID)
+		return fmt.Errorf("order id %q is not a lowercase mall UUID", p.OrderID)
 	case !commerceMockRequestPattern.MatchString(p.RequestID):
-		return fmt.Errorf("mock请求号必须匹配[A-Za-z0-9_-]{8,128}")
+		return fmt.Errorf("mock request id must match [A-Za-z0-9_-]{8,128}")
 	}
 	return nil
 }
@@ -198,7 +198,7 @@ func (p *commerceMockPayer) ProbeAmountOverride(ctx context.Context, payment com
 func (p *commerceMockPayer) post(ctx context.Context, orderID string, body []byte) (commerceMallOrder, error) {
 	nonce, err := p.nonce()
 	if err != nil {
-		return commerceMallOrder{}, fmt.Errorf("生成 nonce 失败: %w", err)
+		return commerceMallOrder{}, fmt.Errorf("failed to generate the mall request nonce: %w", err)
 	}
 	timestamp := strconv.FormatInt(p.now().UnixMilli(), 10)
 	request, err := http.NewRequestWithContext(ctx, http.MethodPost, p.baseURL+commercePaymentPath, bytes.NewReader(body))
@@ -213,15 +213,15 @@ func (p *commerceMockPayer) post(ctx context.Context, orderID string, body []byt
 		commerceSign(p.secret, "payment", p.subject, timestamp, nonce, http.MethodPost, commercePaymentPath, body))
 	response, err := p.client.Do(request)
 	if err != nil {
-		return commerceMallOrder{}, fmt.Errorf("连不上商城: %w", err)
+		return commerceMallOrder{}, fmt.Errorf("cannot reach the mall: %w", err)
 	}
 	defer response.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(response.Body, commerceMaxResponseBytes+1))
 	if err != nil {
-		return commerceMallOrder{}, fmt.Errorf("读商城应答失败: %w", err)
+		return commerceMallOrder{}, fmt.Errorf("failed to read the mall response: %w", err)
 	}
 	if len(raw) > commerceMaxResponseBytes {
-		return commerceMallOrder{}, errors.New("商城应答超过 64KiB")
+		return commerceMallOrder{}, errors.New("mall response exceeds 64KiB")
 	}
 	if response.StatusCode != http.StatusOK {
 		var reason struct {
@@ -236,10 +236,10 @@ func (p *commerceMockPayer) post(ctx context.Context, orderID string, body []byt
 	}
 	var order commerceMallOrder
 	if err := json.Unmarshal(raw, &order); err != nil {
-		return commerceMallOrder{}, fmt.Errorf("解析商城订单应答失败: %w", err)
+		return commerceMallOrder{}, fmt.Errorf("failed to decode the mall order response: %w", err)
 	}
 	if order.OrderID != orderID {
-		return commerceMallOrder{}, fmt.Errorf("商城应答的订单号 %q 不是本次付款的 %q", order.OrderID, orderID)
+		return commerceMallOrder{}, fmt.Errorf("mall response order id %q is not this payment's %q", order.OrderID, orderID)
 	}
 	return order, nil
 }

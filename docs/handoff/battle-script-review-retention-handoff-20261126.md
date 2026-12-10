@@ -169,7 +169,7 @@
 
 ## 4. 红了先看这里
 
-- **match 起不来,报 `match_battle_script_review` 缺候选索引**:第 2 步没做。
+- **match 起不来,报 `match_battle_script_review is missing candidate index (...)`(缺候选索引)**:第 2 步没做。
 - **第 5 步某个名字没出现**:以本单的名字为准。PROGRESS 旧条目里的旧名不要再用。
 - **logic 用例里的指标断言**:这些指标是进程级全局量,用例先读基线再断言增量。不要在用例里重置全局指标,也不要给这几条加 `t.Parallel`。
 - **`TestBattleScriptReviewRetention` 加载失败**:它读仓内 `etc/match_service.yaml`。yaml 本身有问题时 `TestMatchServiceYamlLoads` 会先红,那是 yaml 的问题,不是本线。

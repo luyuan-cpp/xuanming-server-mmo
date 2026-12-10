@@ -491,7 +491,7 @@ type Channel interface {
    - `refunded()` 按被退付款的 `(channel, transaction_id)` 幂等,回执体须带 `paymentTransactionId`(2026-11-05 已落码)。只有订单本身的退款(`CANCELLED_LATE`,以及物品 SKU 的 `DELIVERY_REJECTED`)才推进订单 5 → 6,异常付款不碰订单状态,也不碰已绑定的交易。退款流水已了结别的付款时回 409(2026-11-10 起;之前撞唯一键以 500 冒出,适配器会一直重试);
    - 新增关闭回执"渠道不支持退款,已转发货";
    - 只自动执行白名单里的来源;
-   - 充值 SKU 拒收 trade 的 `REFUND_PENDING` 回执。
+   - 充值 SKU 拒收 trade 的 `REFUND_PENDING` 回执。(2026-12-07 复核定为不做,数据覆写审计 r2 第 5 轮甲块。这是第 5 版里充值单独成一套流程时的防御:§8.3 的充值单被拒转人工,回执只有 DELIVERED / VOIDED / MANUAL,收到 REFUND_PENDING 只能是出错。落地没有单独的充值类型,充值包就是发货币的官方 SKU(§22.7),发不出去与物品一样由 trade 结成 `official_refund` 终局、回 `REFUND_PENDING`,商城建退款待办退回原款(§22.6)。在这里拒收的话,trade 的合同已是终局,商城的订单却落不下结论:钱收了、货没发、也不退,正是这一轮要消灭的「没有出口」。发不出去就退款是标准做法;渠道退不了的照 §22.7 转人工。)
 10. **路由 → 角色**:
     - payment:`payments`、`payments/unbound|order-view|skus|held|release-held|deny-held`、`refunds/*`、`payments/close-poll|close-receipt`;
     - delivery:`deliveries/poll|ack|nack|quarantine|receipt`;
@@ -1019,7 +1019,7 @@ trade(`go/trade/internal/commerce/official_reversal.go`)把修订号记在合同
 | 情形 | 动作 | 结局 |
 |---|---|---|
 | 持有却已撤销 | 扣回腿 `official_reverse_<修订号>`,交易扣出流,`TX_PAYMENT_REVERSAL = 31` | 扣到:合同 `official_reversed`,回执 `REVERSED`,订单 `REVERSED`。扣不到(已用掉):转人工,回执 `MANUAL`,**不透支** |
-| 未持有却该持有 | 没发过走 `official_credit`,发过又扣回走 `official_regrant_<修订号>` | 到账:回执 `DELIVERED`。没到账:转人工 |
+| 未持有却该持有 | 没发过走 `official_credit`,发过又扣回走 `official_regrant_<修订号>` | 到账:回执 `DELIVERED`。没到账(scene 判拒):这一单不交付,合同进 `official_refund` 终局,回执 `REFUND_PENDING`(修订号 0 由交付回执、偶数由扣回回执带回),商城建退款待办退回原款(2026-12-07 起;以前补发被拒转人工) |
 | 没发过就被撤销 | 不发任何腿 | 交付回执 `VOIDED`,扣回回执 `REVERSED` |
 
 腿名带修订号,同一个修订号至多一条腿,重放不会重复扣或重复发。扣回腿没有截止时刻:玩家离线时等到他上线再扣。
@@ -1028,12 +1028,13 @@ trade(`go/trade/internal/commerce/official_reversal.go`)把修订号记在合同
 
 官方订单人工单的处置(2026-12-04,数据覆写审计 r2 第 5 轮,未编译;完整分析见 [jubaozhai-market.md](jubaozhai-market.md) §15.7.2):
 
-- 交付结局只由 trade 的合同定。商城的人工动作只剩 `RETRY_DELIVERY`(把交付待办交还 trade 重新回执)、`RETRY_REVERSAL`、`MARK_REVERSED`、`MARK_DELIVERED`(只核销偶数修订号的扣回人工单);原来不问 trade 就建退款的 `CREATE_REFUND` 已删。退款待办只在 trade 回执 REFUND_PENDING 时建。
-- trade 对官方合同放开人工 `refund`:修订号为 0、没有腿部分到账、全部腿已有结局且发放没到账时,合同进 `official_refund`,不加腿。修订号大于 0 的不走退款,按上表的扣回或补发处置。
-- 等退款的 `official_refund` 合同是引擎不推进的停靠态,只有付款修订能把它拉回(上表「没发过就被撤销」那一行照旧成立)。
+- 交付结局只由 trade 的合同定。商城的人工动作只剩 `RETRY_DELIVERY`(把交付待办交还 trade 重新回执)、`RETRY_REVERSAL`、`MARK_REVERSED`(只结奇数修订号的扣回人工单:付款被撤销是商城收到的渠道事实);原来不问 trade 就建退款的 `CREATE_REFUND`、不问 trade 就标已交付的 `MARK_DELIVERED`(2026-12-07 复核删)都已删。退款待办只在 trade 回执 REFUND_PENDING 时建。
+- trade 对官方合同放开人工 `refund`:付款有效(修订号为 0 或偶数)、没有腿部分到账、全部腿已有结局且买家没持有发放时,合同进 `official_refund`,不加腿。付款已撤销(奇数修订号)的不走退款,按上表的扣回处置。(2026-12-07 起包含偶数修订号;以前只认修订号 0。)
+- 等退款的 `official_refund` 合同是终局(状态 Cancelled):不在到期集合里、不算角色的挂起,引擎不再推进,也不定时复查;只有付款修订能把它拉回(上表「没发过就被撤销」那一行照旧成立)。2026-12-07 以前它是状态 8、每小时复查一次的停靠态,写量随存量无上界增长,见 [jubaozhai-market.md](jubaozhai-market.md) §15.7.4。
+- 扣回回执的结论:奇数修订号只能是 `REVERSED` / `MANUAL`;偶数修订号只能是 `DELIVERED` / `REFUND_PENDING` / `MANUAL`。`REFUND_PENDING`(2026-12-07 加)时商城在同一事务按订单绑定的付款建退款待办(来源 `DELIVERY_REJECTED`,与交付被拒同一句 SQL),订单 8 → 5;之后这笔付款再被渠道修订,按退款待办处理,不再写扣回待办。存储契约印记随之改成 `mall-game-official-sku-v6-reversal-refund`。
 - 已交付之后买家角色换主、渠道再撤销付款,合同按身份核对不过转人工。trade 不会向新主人扣回(资产随角色卖给了新主人,扣回会扣到无关的人),也不再算新主人的挂起。
-- 扣不回、发不了的官方合同用人工动作 `close-as-is` 就地结案(2026-12-05,未编译;[jubaozhai-market.md](jubaozhai-market.md) §15.7.3):不发任何腿,按腿已有的结局结案。买家持有与付款结论对得上的结成正常终局(回执 `DELIVERED` / `REVERSED`);对不上的结成核销终局 `official_written_off`,trade 对这张订单的回执一律 `MANUAL`,商城在扣回人工单上用 `MARK_REVERSED`(付款已撤销)或 `MARK_DELIVERED`(撤销已撤回且买家持有发放)结单,并按渠道拒付流程处置原账号。「扣不到(已用掉)转人工」的合同也走这条出口,否则买家的角色永远卖不掉、删不掉。核销只是当前修订号下的结论,付款再被修订时照常重开。
-- 商城还缺的一个动作(Java TODO):撤销已撤回、买家却没拿到发放也发不了的订单,核销后应当退款,商城的扣回人工单现在只有 `MARK_DELIVERED`;补上「转退款」动作之前按线下退款处理,不要标已交付。
+- 扣不回、发不了的官方合同用人工动作 `close-as-is` 就地结案(2026-12-05,未编译;[jubaozhai-market.md](jubaozhai-market.md) §15.7.3):不发任何腿,按腿已有的结局结案。买家持有与付款结论对得上的结成正常终局(回执 `DELIVERED` / `REVERSED`;商城的待办在合同转人工时已因 MANUAL 回执挂起,要在商城做一次 `RETRY_REVERSAL`,没有扣回待办的做 `RETRY_DELIVERY`,商城才来取);买家没持有而付款有效的结成 `official_refund`(与人工 `refund` 同一个终局,回执 `REFUND_PENDING`);只有买家持有而付款已撤销(奇数修订号、扣不回)才结成核销终局 `official_written_off`,trade 对这张订单的回执一律 `MANUAL`,商城在扣回人工单上用 `MARK_REVERSED` 结单,并按渠道拒付流程处置原账号。(2026-12-07 以前偶数修订号且买家没拿到发放的也核销,商城无动作可结。)(2026-12-07 复核更正:原文写结成正常终局后商城自动收敛、偶数修订号且买家持有发放的用 `MARK_DELIVERED`,两句都不对,见 jubaozhai-market.md §15.7.3「复核更正」。)「扣不到(已用掉)转人工」的合同也走这条出口,否则买家的角色永远卖不掉、删不掉。核销只是当前修订号下的结论,付款再被修订时照常重开。
+- 原来商城还缺的一个动作(撤销已撤回、买家却没拿到发放也发不了的订单该退款,扣回人工单却没有能结它的动作)2026-12-07 已补:trade 结成 `official_refund`、扣回回执回 `REFUND_PENDING`,商城在回执事务里建退款待办,见上面「扣回回执的结论」一条与 [jubaozhai-market.md](jubaozhai-market.md) §15.7.4。
 
 为什么扣不到就转人工而不是记欠款:游戏里没有货币欠款这个概念,加一个会牵动所有扣费路径;撤销本身罕见,先让人处理。
 
@@ -1094,6 +1095,10 @@ trade 收货时用 `currencytype.IsKnown` 核对种类。管理接口 `CatalogAd
 商店桥的做法:购买前把服务端给的订单标记交给商店(苹果 `appAccountToken`、谷歌混淆账号),买到之后只交交易号(苹果)或购买凭证(谷歌),服务端向商店核验并回 `finish_transaction` 之后才结束交易。进程被杀时没结束的交易由商店在下次连接时补交,客户端空闲时不带订单号提交,服务端按商店里的绑定认订单。
 
 iOS 上的微信支付与支付宝不做:苹果审核规则 3.1.1 要求虚拟商品只走 IAP,服务端的平台白名单也不给 iOS 开这两个渠道。
+
+拉起失败的文字(2026-12-09):桥放进 `PayLaunch.Error` 的文字由 `PaymentClient` 原样显示在交易窗口状态栏,所以一律从本地化表取(`UiText_Game.xlsx` 的 `GAME_JUBAOZHAI_0220` 与 `0249`–`0256`,写表脚本 `tools/scripts/jubaozhai_pay_launch_text_xlsx_patch.py`),不写死中文。
+安卓与小游戏的四个桥只在真机编译(`#if UNITY_ANDROID` / `UNITY_WEBGL` 且 `!UNITY_EDITOR`),编辑器里的编译体检 `client_compile_check.ps1` 和 EditMode 测试都编不到它们,先前的本地化因此漏了这两个文件,英文语种下显示中文;改这两个文件后要按安卓与 WebGL 目标各编一次。
+支付宝桥在工作线程里调 `UiText.Get`:`UiLocalizationStore` 的读路径是 volatile 快照,文档写明线程安全,不用切回主线程取文字。
 
 ### 22.11 未做与风险
 

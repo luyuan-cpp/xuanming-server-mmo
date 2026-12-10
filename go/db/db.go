@@ -211,7 +211,7 @@ func main() {
 	s.AddUnaryInterceptors(func(callCtx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (interface{}, error) {
 		done, err := rootAdmission.Enter()
 		if err != nil {
-			return nil, status.Error(codes.Unavailable, "维护入口关闭")
+			return nil, status.Error(codes.Unavailable, "maintenance drain admission closed")
 		}
 		defer done()
 		return handler(callCtx, req)

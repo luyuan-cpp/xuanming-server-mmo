@@ -13,10 +13,13 @@
 //   1. 下面的 GuidKind 加一个枚举项,并在 kGuidKindNames(.cpp)里加对应的一行名字
 //      —— 两者数量不一致会被 static_assert 当场拦下,漏改编译不过;
 //   2. bin/etc/base_deploy_config.yaml 的 IdSegments 里加一块(Kind: pet + step 三元组),
-//      以及 go 侧 id_segment 表的一行种子(迁移显式创建,生产不自动补种,§7.5 第 7 条)。
+//      以及 data_service 的 IdSegment.Tags 加一项(config.go DefaultIdSegmentTags、etc/data_service.yaml、
+//      k8s_deploy.ps1 三处同加;没登记 data_service 拒发,这种 guid 一直领不到段)。
 // 业务侧用 tlsGuidSegmentRegistry.Get(GuidKind::kPet).TryNext(out) 取号即可。
 //
-// 名字既是注册表里的种类名,也是 id_segment.biz_tag —— 两边同一个字符串,免得配置里再对一遍表。
+// 名字既是注册表里的种类名,也是发号请求的 biz_tag —— 两边同一个字符串,免得配置里再对一遍表。
+// 所有种类共用 data_service 发号器的一个计数器(docs/design/player-data-tidb-scaling-plan.md §6.1),
+// biz_tag 只用来拦没登记的种类和记指标,不对应任何存储行。
 //
 // 底层类型 uint8_t 数的是**种类个数**(现在 3 种),不是 guid 的位宽 ——
 // guid 的值是 Guid(uint64),见 guid_segment_client.h,二者无关。

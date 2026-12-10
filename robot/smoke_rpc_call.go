@@ -119,7 +119,7 @@ func (c *smokeCaller) exchange(messageId uint32, request, response proto.Message
 	case errors.Is(err, pkg.ErrRPCTimeout):
 		return 0, fmt.Errorf("message_id=%d account=%s %w(%s)", messageId, c.account, c.timeoutErr, timeout)
 	case errors.Is(err, errSmokeGateUnavailable):
-		return 0, fmt.Errorf("gate SendTipToClient tip=%d(gate 选不到路由服实例,或未以 GATE_CLIENT_RPC_ROUTER=1 启动)",
+		return 0, fmt.Errorf("gate SendTipToClient tip=%d (gate cannot pick a router instance, or was not started with GATE_CLIENT_RPC_ROUTER=1)",
 			smokeTipServiceUnavailable)
 	default:
 		return 0, fmt.Errorf("message_id=%d account=%s: %w", messageId, c.account, err)

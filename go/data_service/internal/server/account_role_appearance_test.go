@@ -78,7 +78,7 @@ func TestUpdateRoleAppearanceAuthValidationAndDelegation(t *testing.T) {
 		})
 	}
 
-	// login 的对账触发(因「外观已下架」隐藏角色或拒绝进游戏之前)走账号目录那一把密钥。scene 的密钥签成 login 不算,
+	// login 的对账触发(因外观在删除名单里隐藏角色或拒绝进游戏之前)走账号目录那一把密钥。scene 的密钥签成 login 不算,
 	// login 的密钥没装配、签错、签成 scene 也不算:两种调用方各验各的密钥。
 	t.Run("login-admitted-by-directory-key", func(t *testing.T) {
 		const loginSecret = "account-directory-login-only-secret-0002"

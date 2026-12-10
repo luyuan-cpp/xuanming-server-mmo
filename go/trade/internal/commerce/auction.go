@@ -142,7 +142,7 @@ func (e *Engine) acceptBid(ctx context.Context, bidID uint64) error {
 				return err
 			}
 			if ow.Stage != "bid_held" {
-				return errors.New("最高竞价托管状态损坏")
+				return errors.New("highest bid escrow state is corrupt")
 			}
 			ow.Stage = "bid_refund"
 			old.Status = CancelPending
@@ -156,7 +156,7 @@ func (e *Engine) acceptBid(ctx context.Context, bidID uint64) error {
 		lw.BuyerAssets = bw.SellerAssets
 		lot.BuyerPlayerId = bid.SellerPlayerId
 		if bw.SellerIdentity == nil {
-			return corrupt(errors.New("原竞价合同缺少买家归属"))
+			return corrupt(errors.New("original bid contract is missing the buyer role identity"))
 		}
 		lw.BuyerIdentity = bw.SellerIdentity
 		bw.Stage = "bid_held"

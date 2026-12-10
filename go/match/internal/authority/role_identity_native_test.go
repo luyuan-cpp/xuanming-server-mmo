@@ -279,7 +279,7 @@ func TestAuthorityTiDBOriginalPlayerLocksRemainUnsignedOrderedUnderOppositeClaim
 					if errors.As(err, &sqlErr) {
 						require.NotContains(t, []uint16{1205, 1213, 9007}, sqlErr.Number, "反向名单不能形成P锁死锁或写冲突")
 					}
-					require.ErrorContains(t, err, "成局成员代次或地域条件已经变化")
+					require.ErrorContains(t, err, "formation member epoch or region condition has changed")
 				}
 			case <-ctx.Done():
 				t.Fatal("全员P锁并发超出统一预算")

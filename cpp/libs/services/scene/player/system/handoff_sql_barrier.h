@@ -276,7 +276,7 @@ if mark and ARGV[4]~='' and stamp==ARGV[4] then redis.call('DEL',KEYS[3]) end
 return 1
 )";
 
-    // A1、疏散和放弃载入补写只消费原 H；不读当前 holder 给旧调用补授权。
+    // A1′、疏散 / 排空改派和改派踢线前补写只消费缓存的原 H；不读当前 holder 给旧调用补授权(放弃载入补写 2026-12-07 退役)。
     // 返回 1 写成(同一 F 已在也算,幂等);0 owner_epoch 已不是 E;-2 原 H 已被轮换(更新的登记 / 撤销 / 发布),
     // 与 kPublishMarkDirectLua 同码,调用方据此区分"归属已推进"与"资格已被取代"(2026-10-23,r2-lc 评审)。
     inline const std::string kReleaseMarkLua = std::string(kFenceLuaHelpers) + R"(
@@ -331,7 +331,9 @@ redis.call('SET',KEYS[3],ARGV[2],'EX',ARGV[3])
 return 1
 )";
 
-    // outcome 原子撤资格再读证据。owner 已前进时保存旧 E 的 R floor，绝不凭读值铸造新资格。
+    // 源端取证（调用方 ResolveTravelOutcome；KEYS / ARGV、两种成功应答与「为什么」见 player_lifecycle.h 的 travel_outcome 段）。
+    // 原件仍是本次的 H / F / R：撤成 R、删本族标记，回 {owner_epoch, location}；原件已被别人取代：一个字节不写，只回同形读数。
+    // owner 已前进时写下的 R 仍是旧 E 的 floor，绝不凭读值铸造新资格。
     inline const std::string kJudgeOutcomeLua = std::string(kFenceLuaHelpers) + R"(
 if #KEYS~=4 or #ARGV~=4 then return redis.error_reply('HANDOFF outcome shape') end
 -- 将前三键映射为 owner/barrier/mark，第四键是只读 location。
@@ -345,9 +347,9 @@ if not held or not published or not next or raw==nil or not sameholder(held,publ
     or not sameholder(held,next) or held.k~='H' or next.k~='R'
     or (published.k~='F' and ARGV[2]~=ARGV[1]) or (published.k=='F' and published.t==held.t)
     or next.t==held.t or next.t==published.t then return redis.error_reply('HANDOFF outcome record') end
-if raw~=ARGV[1] and raw~=ARGV[2] and raw~=ARGV[3] then return redis.error_reply('HANDOFF outcome superseded') end
 local owner=redis.call('GET',KEYS[1])
 if not uint(owner) then return redis.error_reply('HANDOFF outcome owner') end
+if raw~=ARGV[1] and raw~=ARGV[2] and raw~=ARGV[3] then return {owner,redis.call('GET',location)} end
 local mark=redis.call('GET',KEYS[3])
 if mark then
     local e,t=string.match(mark,'^(%d+):(%d+)$')

@@ -6,6 +6,8 @@ import (
 	"database/sql/driver"
 	"errors"
 	"io"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -34,8 +36,20 @@ func (r *catalogFakeRows) Next(dest []driver.Value) error {
 type catalogFakeConn struct {
 	colRows [][]driver.Value
 	idxRows [][]driver.Value
-	queries []string
-	argLens []int
+	// version 是 SELECT VERSION(),@@version_comment 回的一行,nil 时回 MySQL;partitionRows 是 writer_slot 的分区行。
+	version       []driver.Value
+	partitionRows [][]driver.Value
+	// mergeDenied 是 information_schema.attributes 回的 COUNT(*);attributeIDs、execs 记下查过的属性 ID 和执行过的语句。
+	mergeDenied  int64
+	attributeIDs []string
+	execs        []string
+	queries      []string
+	argLens      []int
+}
+
+func (c *catalogFakeConn) ExecContext(_ context.Context, query string, _ []driver.NamedValue) (driver.Result, error) {
+	c.execs = append(c.execs, query)
+	return driver.RowsAffected(0), nil
 }
 
 func (*catalogFakeConn) Prepare(string) (driver.Stmt, error) { return nil, errors.New("unexpected prepare") }
@@ -49,6 +63,22 @@ func (c *catalogFakeConn) QueryContext(_ context.Context, query string, args []d
 	}
 	if strings.Contains(query, "information_schema.statistics") {
 		return &catalogFakeRows{cols: []string{"table_name", "index_name", "column_name", "non_unique", "sub_part"}, rows: c.idxRows}, nil
+	}
+	if query == "SELECT VERSION(),@@version_comment" {
+		version := c.version
+		if version == nil {
+			version = []driver.Value{"8.0.36", "MySQL Community Server - GPL"}
+		}
+		return &catalogFakeRows{cols: []string{"VERSION()", "@@version_comment"}, rows: [][]driver.Value{version}}, nil
+	}
+	if strings.Contains(query, "information_schema.partitions") {
+		return &catalogFakeRows{cols: []string{"partition_method", "partition_expression"}, rows: c.partitionRows}, nil
+	}
+	if strings.Contains(query, "information_schema.attributes") {
+		for _, arg := range args {
+			c.attributeIDs = append(c.attributeIDs, stringValue(arg.Value))
+		}
+		return &catalogFakeRows{cols: []string{"COUNT(*)"}, rows: [][]driver.Value{{c.mergeDenied}}}, nil
 	}
 	return nil, errors.New("unexpected query: " + query)
 }
@@ -114,8 +144,9 @@ func TestVerifyCatalogSchemaBatchesOnSingleConnectionAndEnforcesShape(t *testing
 	if connector.connects != 1 {
 		t.Fatalf("expected 1 physical connection, got %d", connector.connects)
 	}
-	if len(conn.queries) != 2 {
-		t.Fatalf("expected 2 batched metadata queries, got %d: %v", len(conn.queries), conn.queries)
+	// 两条批读元数据,加一条读对端版本;MySQL 上不查分区。
+	if len(conn.queries) != 3 {
+		t.Fatalf("expected 2 batched metadata queries plus the server version, got %d: %v", len(conn.queries), conn.queries)
 	}
 
 	// 1. 缺正式 proto 列必须拒绝。
@@ -160,5 +191,109 @@ func TestVerifyCatalogSchemaBatchesOnSingleConnectionAndEnforcesShape(t *testing
 	defer badPrefixDB.Close()
 	if err := VerifyCatalogSchema(context.Background(), badPrefixDB, "game"); err == nil {
 		t.Fatal("prefix index must be rejected")
+	}
+}
+
+// DenyRegionMerge:MySQL 上一条都不发;TiDB 上没设才发 ALTER … ATTRIBUTES,设过就不再发 DDL;查属性用小写的 schema/<库>/<表>。
+func TestDenyRegionMergeAltersOnlyWhenMissing(t *testing.T) {
+	tidb := []driver.Value{"8.0.11-TiDB-v8.5.2", "TiDB Server"}
+	const id = "schema/game_1/writer_slot"
+	for _, tc := range []struct {
+		name      string
+		version   []driver.Value
+		denied    int64
+		wantExecs []string
+		wantIDs   []string
+	}{
+		{"MySQL", nil, 0, nil, nil},
+		{"TiDB 没设", tidb, 0, []string{"ALTER TABLE `Game_1`.`writer_slot` ATTRIBUTES 'merge_option=deny'"}, []string{id}},
+		{"TiDB 已设", tidb, 1, nil, []string{id}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			conn := &catalogFakeConn{version: tc.version, mergeDenied: tc.denied}
+			db := sql.OpenDB(&catalogFakeConnector{conn: conn})
+			defer db.Close()
+			if err := DenyWriterSlotRegionMerge(context.Background(), db, "Game_1"); err != nil {
+				t.Fatalf("DenyWriterSlotRegionMerge: %v", err)
+			}
+			if !slices.Equal(conn.execs, tc.wantExecs) || !slices.Equal(conn.attributeIDs, tc.wantIDs) {
+				t.Fatalf("execs = %q, attribute ids = %q; want %q, %q", conn.execs, conn.attributeIDs, tc.wantExecs, tc.wantIDs)
+			}
+		})
+	}
+}
+
+// TiDB 上 writer_slot 必须按 slot 哈希分成 WriterSlotPartitions 个分区,不是就拒绝(旧 DDL 建的表,全库写事务压在一个 Region 上)。
+func TestVerifyCatalogSchemaRequiresWriterSlotPartitionsOnTiDB(t *testing.T) {
+	colRows, idxRows := healthyCatalogRows(t)
+	tidb := []driver.Value{"8.0.11-TiDB-v8.5.2", "TiDB Server (Apache License 2.0) Community Edition, MySQL 8.0 compatible"}
+	partitions := func(n int, method, expression driver.Value) [][]driver.Value {
+		rows := make([][]driver.Value, n)
+		for i := range rows {
+			rows[i] = []driver.Value{method, expression}
+		}
+		return rows
+	}
+	for _, tc := range []struct {
+		name string
+		rows [][]driver.Value
+		ok   bool
+	}{
+		{"按 slot 哈希分 16 区", partitions(WriterSlotPartitions, "HASH", "`slot`"), true},
+		{"表达式不带反引号也认", partitions(WriterSlotPartitions, "HASH", "slot"), true},
+		{"没分区:一行、方法为 NULL", partitions(1, nil, nil), false},
+		{"分区数不对", partitions(WriterSlotPartitions-1, "HASH", "`slot`"), false},
+		{"KEY 分区", partitions(WriterSlotPartitions, "KEY", "`slot`"), false},
+		{"按别的列分区", partitions(WriterSlotPartitions, "HASH", "`writer_epoch`"), false},
+		{"读不到这张表", nil, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			conn := &catalogFakeConn{colRows: colRows, idxRows: idxRows, version: tidb, partitionRows: tc.rows}
+			db := sql.OpenDB(&catalogFakeConnector{conn: conn})
+			defer db.Close()
+			err := VerifyCatalogSchema(context.Background(), db, "game")
+			if tc.ok {
+				if err != nil {
+					t.Fatalf("合格的分区被拒绝: %v", err)
+				}
+				if len(conn.queries) != 4 {
+					t.Fatalf("TiDB 上应多查一次分区,共 4 条: %v", conn.queries)
+				}
+				return
+			}
+			if !errors.Is(err, errWriterSlotNotPartitioned) {
+				t.Fatalf("应报分区不符,实际: %v", err)
+			}
+		})
+	}
+}
+
+// 建表 DDL 的分区子句与 WriterSlotPartitions 是同一个数,64 个槽能均分到各分区;迁移池只放行审过的这一种写法。
+func TestWriterSlotPartitionClause(t *testing.T) {
+	ddl := CatalogBootstrapStatements()["writer_slot"]
+	reviewed := "/*T! PARTITION BY HASH(slot) PARTITIONS " + strconv.Itoa(WriterSlotPartitions) + " */"
+	if !strings.Contains(ddl, reviewed) {
+		t.Fatalf("writer_slot 的建表语句缺分区子句 %q", reviewed)
+	}
+	if WriterSlotCount%WriterSlotPartitions != 0 {
+		t.Fatalf("%d 个槽不能均分到 %d 个分区", WriterSlotCount, WriterSlotPartitions)
+	}
+	if err := validatePermissionStatement(ddl, permissionSchema); err != nil {
+		t.Fatalf("迁移池拒绝了 writer_slot 的建表语句: %v", err)
+	}
+	for _, kind := range []permissionKind{permissionReader, permissionWriter, permissionOperator} {
+		if validatePermissionStatement(ddl, kind) == nil {
+			t.Fatal("非 Schema 能力越界接受了建表语句")
+		}
+	}
+	for _, clause := range []string{
+		"/*T! PARTITION BY HASH(slot) PARTITIONS 15 */",
+		"/*T! PARTITION BY HASH(writer_key) PARTITIONS 16 */",
+		"/*T! PARTITION BY KEY(slot) PARTITIONS 16 */",
+		"/*T! PARTITION BY HASH(slot) PARTITIONS 16; DROP TABLE route_meta */",
+	} {
+		if validatePermissionStatement(strings.Replace(ddl, reviewed, clause, 1), permissionSchema) == nil {
+			t.Fatalf("迁移池接受了未审的分区子句 %q", clause)
+		}
 	}
 }

@@ -152,6 +152,9 @@ type adminSide interface {
 	CheckSeesAllConnections(ctx context.Context) error
 	// HasFlipMarker 读翻转标记。这个库还不在目标上回 false,不是错误。
 	HasFlipMarker(ctx context.Context, schema string, nonce []byte) (bool, error)
+	// DenyWriterSlotRegionMerge 在这一侧给这个库的 writer_slot 设 merge_option=deny(authoritysql 的同名函数):
+	// TiDB 上不让 PD 把它的分区合回一个 Region,MySQL 上什么都不发。幂等。
+	DenyWriterSlotRegionMerge(ctx context.Context, schema string) error
 }
 
 type moverOptions struct {
@@ -1024,7 +1027,16 @@ func (m *mover) cutoverPreflight(ctx context.Context, move *dbplacement.Move) er
 	if err := m.checkAccountsBeforeFlip(ctx, move); err != nil {
 		return err
 	}
-	return m.checkProcessesKnowCluster(ctx, move.TargetCluster)
+	if err := m.checkProcessesKnowCluster(ctx, move.TargetCluster); err != nil {
+		return err
+	}
+	// 核完才动目标,前面任何一条拒绝时目标都原样。BR 恢复与 TiCDC 复制都跳过设表属性的 DDL,目标上的 writer_slot 没有
+	// merge_option=deny:PD 会把它按槽号分出的几个分区合回一个 Region,翻转之后这个库的写事务又全压在一个 Region 上
+	// (docs/design/db-write-fencing-mysql.md 2026-12-07)。已经设过就不发 DDL。
+	if err := m.targetAdmin.DenyWriterSlotRegionMerge(ctx, m.o.db); err != nil {
+		return refusedf("cannot set merge_option=deny on writer_slot of %s on the target, nothing was changed: %v", m.o.db, err)
+	}
+	return nil
 }
 
 // runWindow 是切换窗口。-budget 管窗口里静止比对以外的全部时间:冻结、等复制追平、解锁、开闸门、翻转。

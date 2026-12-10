@@ -369,10 +369,13 @@ type PlayerAppearanceInfo struct {
 	ShowcaseCosmeticOwnedBits    []byte                               `protobuf:"bytes,26,opt,name=showcase_cosmetic_owned_bits,json=showcaseCosmeticOwnedBits,proto3" json:"showcase_cosmetic_owned_bits,omitempty"`                                                                           // 已永久拥有的排面外观位图（CosmeticShowcase bit_index）
 	ShowcaseCosmetics            []*ShowcaseCosmeticEntry             `protobuf:"bytes,27,rep,name=showcase_cosmetics,json=showcaseCosmetics,proto3" json:"showcase_cosmetics,omitempty"`                                                                                                       // 当前开放的排面装饰目录（阵纹/入场/气泡/分享卡，纯视觉零数值）
 	EquippedShowcaseCosmetics    map[uint32]uint32                    `protobuf:"bytes,28,rep,name=equipped_showcase_cosmetics,json=equippedShowcaseCosmetics,proto3" json:"equipped_showcase_cosmetics,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"` // 当前穿戴的排面装饰（slot_kind -> CosmeticShowcase.id）
-	CelebrationBindGoldClaimed   uint32                               `protobuf:"varint,29,opt,name=celebration_bind_gold_claimed,json=celebrationBindGoldClaimed,proto3" json:"celebration_bind_gold_claimed,omitempty"`                                                                       // 本周全城同乐已领绑定银两（上限 3000）
-	CelebrationBindGoldWeeklyCap uint32                               `protobuf:"varint,30,opt,name=celebration_bind_gold_weekly_cap,json=celebrationBindGoldWeeklyCap,proto3" json:"celebration_bind_gold_weekly_cap,omitempty"`                                                               // 本周全城同乐绑定银两周上限（3000）
+	CelebrationBindGoldClaimed   uint32                               `protobuf:"varint,29,opt,name=celebration_bind_gold_claimed,json=celebrationBindGoldClaimed,proto3" json:"celebration_bind_gold_claimed,omitempty"`                                                                       // 历史字段保留兼容（主城庆典已切换 0 经济蹭包，恒为 0）
+	CelebrationBindGoldWeeklyCap uint32                               `protobuf:"varint,30,opt,name=celebration_bind_gold_weekly_cap,json=celebrationBindGoldWeeklyCap,proto3" json:"celebration_bind_gold_weekly_cap,omitempty"`                                                               // 历史字段保留兼容（恒为 0）
 	CosmeticGiftSentThisWeek     uint32                               `protobuf:"varint,31,opt,name=cosmetic_gift_sent_this_week,json=cosmeticGiftSentThisWeek,proto3" json:"cosmetic_gift_sent_this_week,omitempty"`                                                                           // 本周已送出的好友纯外观/手记赠礼笔数
 	CosmeticGiftWeeklyLimit      uint32                               `protobuf:"varint,32,opt,name=cosmetic_gift_weekly_limit,json=cosmeticGiftWeeklyLimit,proto3" json:"cosmetic_gift_weekly_limit,omitempty"`                                                                                // 每周好友赠礼上限（5）
+	CelebrationFortunePoints     uint64                               `protobuf:"varint,33,opt,name=celebration_fortune_points,json=celebrationFortunePoints,proto3" json:"celebration_fortune_points,omitempty"`                                                                               // 主城庆典永久累计福气值（只增不减、永不清零）
+	CelebrationCheerReceived     uint32                               `protobuf:"varint,34,opt,name=celebration_cheer_received,json=celebrationCheerReceived,proto3" json:"celebration_cheer_received,omitempty"`                                                                               // 主城庆典累计收获的全城路人「抱拳贺岁」次数
+	ActiveCityCelebrations       []*CityCelebrationView               `protobuf:"bytes,35,rep,name=active_city_celebrations,json=activeCityCelebrations,proto3" json:"active_city_celebrations,omitempty"`                                                                                      // 当前所在安全主城分线正在进行的庆典快照（后进城补同步）
 	unknownFields                protoimpl.UnknownFields
 	sizeCache                    protoimpl.SizeCache
 }
@@ -629,6 +632,27 @@ func (x *PlayerAppearanceInfo) GetCosmeticGiftWeeklyLimit() uint32 {
 		return x.CosmeticGiftWeeklyLimit
 	}
 	return 0
+}
+
+func (x *PlayerAppearanceInfo) GetCelebrationFortunePoints() uint64 {
+	if x != nil {
+		return x.CelebrationFortunePoints
+	}
+	return 0
+}
+
+func (x *PlayerAppearanceInfo) GetCelebrationCheerReceived() uint32 {
+	if x != nil {
+		return x.CelebrationCheerReceived
+	}
+	return 0
+}
+
+func (x *PlayerAppearanceInfo) GetActiveCityCelebrations() []*CityCelebrationView {
+	if x != nil {
+		return x.ActiveCityCelebrations
+	}
+	return nil
 }
 
 // 战斗排面与社交外观目录项（阵纹/入场横幅/聊天气泡/分享卡底纹，纯视觉零数值）。
@@ -2284,13 +2308,15 @@ func (x *EquipShowcaseCosmeticResponse) GetReplayed() bool {
 	return false
 }
 
-// 主城和平分线施放「全城同乐」社交气氛耗材（3418 天墉灵灯 / 3419 庆功烟花 / 3420 仙茶同乐席）。
+// 主城和平分线施放庆典道具（3418 归元灵灯 / 3419 庆功烟花 / 3420 仙茶同乐席 / 3422 迎春小爆竹 / 3423 祥狮献瑞 / 3424 满城烟火）。
+// 严格双零红线：0 随机概率、0 经济蹭包（不发绑银/银两/道具），仅提供全城实景特效音效 + 永久福气值纯外观回馈 + 路人纯视觉贺岁。
 type CastCityCelebrationRequest struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	ClientRequestId uint64                 `protobuf:"varint,1,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"` // 必须非 0
-	ItemConfigId    uint32                 `protobuf:"varint,2,opt,name=item_config_id,json=itemConfigId,proto3" json:"item_config_id,omitempty"`          // 3418 / 3419 / 3420
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	ClientRequestId    uint64                 `protobuf:"varint,1,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"`          // 必须非 0
+	ItemConfigId       uint32                 `protobuf:"varint,2,opt,name=item_config_id,json=itemConfigId,proto3" json:"item_config_id,omitempty"`                   // 3418 / 3419 / 3420 / 3422 / 3423 / 3424
+	BlessingTemplateId uint32                 `protobuf:"varint,3,opt,name=blessing_template_id,json=blessingTemplateId,proto3" json:"blessing_template_id,omitempty"` // 预设吉利话模板 ID（0 = 道具默认；1..8 = 白名单模板，零自由文本 UGC 风险）
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *CastCityCelebrationRequest) Reset() {
@@ -2337,19 +2363,30 @@ func (x *CastCityCelebrationRequest) GetItemConfigId() uint32 {
 	return 0
 }
 
+func (x *CastCityCelebrationRequest) GetBlessingTemplateId() uint32 {
+	if x != nil {
+		return x.BlessingTemplateId
+	}
+	return 0
+}
+
 type CityCelebrationView struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	CelebrationId  uint64                 `protobuf:"varint,1,opt,name=celebration_id,json=celebrationId,proto3" json:"celebration_id,omitempty"`
-	CasterPlayerId uint64                 `protobuf:"varint,2,opt,name=caster_player_id,json=casterPlayerId,proto3" json:"caster_player_id,omitempty"`
-	CasterName     string                 `protobuf:"bytes,3,opt,name=caster_name,json=casterName,proto3" json:"caster_name,omitempty"`
-	ItemConfigId   uint32                 `protobuf:"varint,4,opt,name=item_config_id,json=itemConfigId,proto3" json:"item_config_id,omitempty"`
-	BindGoldReward uint32                 `protobuf:"varint,5,opt,name=bind_gold_reward,json=bindGoldReward,proto3" json:"bind_gold_reward,omitempty"`
-	StartedAtSec   uint64                 `protobuf:"varint,6,opt,name=started_at_sec,json=startedAtSec,proto3" json:"started_at_sec,omitempty"`
-	ExpiresAtSec   uint64                 `protobuf:"varint,7,opt,name=expires_at_sec,json=expiresAtSec,proto3" json:"expires_at_sec,omitempty"`
-	SceneConfigId  uint32                 `protobuf:"varint,8,opt,name=scene_config_id,json=sceneConfigId,proto3" json:"scene_config_id,omitempty"`
-	ClaimedByMe    bool                   `protobuf:"varint,9,opt,name=claimed_by_me,json=claimedByMe,proto3" json:"claimed_by_me,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	CelebrationId        uint64                 `protobuf:"varint,1,opt,name=celebration_id,json=celebrationId,proto3" json:"celebration_id,omitempty"`
+	CasterPlayerId       uint64                 `protobuf:"varint,2,opt,name=caster_player_id,json=casterPlayerId,proto3" json:"caster_player_id,omitempty"`
+	CasterName           string                 `protobuf:"bytes,3,opt,name=caster_name,json=casterName,proto3" json:"caster_name,omitempty"`
+	ItemConfigId         uint32                 `protobuf:"varint,4,opt,name=item_config_id,json=itemConfigId,proto3" json:"item_config_id,omitempty"`
+	BindGoldReward       uint32                 `protobuf:"varint,5,opt,name=bind_gold_reward,json=bindGoldReward,proto3" json:"bind_gold_reward,omitempty"` // 历史字段保留兼容（恒为 0）
+	StartedAtSec         uint64                 `protobuf:"varint,6,opt,name=started_at_sec,json=startedAtSec,proto3" json:"started_at_sec,omitempty"`
+	ExpiresAtSec         uint64                 `protobuf:"varint,7,opt,name=expires_at_sec,json=expiresAtSec,proto3" json:"expires_at_sec,omitempty"`
+	SceneConfigId        uint32                 `protobuf:"varint,8,opt,name=scene_config_id,json=sceneConfigId,proto3" json:"scene_config_id,omitempty"`
+	ClaimedByMe          bool                   `protobuf:"varint,9,opt,name=claimed_by_me,json=claimedByMe,proto3" json:"claimed_by_me,omitempty"`                             // true = 本人已向本场庆典抱拳贺岁/摸狮头
+	BlessingTemplateId   uint32                 `protobuf:"varint,10,opt,name=blessing_template_id,json=blessingTemplateId,proto3" json:"blessing_template_id,omitempty"`       // 实际生效的预设吉利话模板 ID（1..8）
+	CelebrationKind      uint32                 `protobuf:"varint,11,opt,name=celebration_kind,json=celebrationKind,proto3" json:"celebration_kind,omitempty"`                  // 1=爆竹/烟花 2=灵灯 3=醒狮巡游 4=仙茶席 5=满城烟火
+	CheerCount           uint32                 `protobuf:"varint,12,opt,name=cheer_count,json=cheerCount,proto3" json:"cheer_count,omitempty"`                                 // 本场累计获路人抱拳贺岁次数
+	FortunePointsAwarded uint32                 `protobuf:"varint,13,opt,name=fortune_points_awarded,json=fortunePointsAwarded,proto3" json:"fortune_points_awarded,omitempty"` // 本次施放计入的永久福气值
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *CityCelebrationView) Reset() {
@@ -2445,13 +2482,43 @@ func (x *CityCelebrationView) GetClaimedByMe() bool {
 	return false
 }
 
+func (x *CityCelebrationView) GetBlessingTemplateId() uint32 {
+	if x != nil {
+		return x.BlessingTemplateId
+	}
+	return 0
+}
+
+func (x *CityCelebrationView) GetCelebrationKind() uint32 {
+	if x != nil {
+		return x.CelebrationKind
+	}
+	return 0
+}
+
+func (x *CityCelebrationView) GetCheerCount() uint32 {
+	if x != nil {
+		return x.CheerCount
+	}
+	return 0
+}
+
+func (x *CityCelebrationView) GetFortunePointsAwarded() uint32 {
+	if x != nil {
+		return x.FortunePointsAwarded
+	}
+	return 0
+}
+
 type CastCityCelebrationResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ErrorMessage  *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
-	Celebration   *CityCelebrationView   `protobuf:"bytes,2,opt,name=celebration,proto3" json:"celebration,omitempty"`
-	Replayed      bool                   `protobuf:"varint,3,opt,name=replayed,proto3" json:"replayed,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state                    protoimpl.MessageState `protogen:"open.v1"`
+	ErrorMessage             *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	Celebration              *CityCelebrationView   `protobuf:"bytes,2,opt,name=celebration,proto3" json:"celebration,omitempty"`
+	Replayed                 bool                   `protobuf:"varint,3,opt,name=replayed,proto3" json:"replayed,omitempty"`
+	TotalFortunePoints       uint64                 `protobuf:"varint,4,opt,name=total_fortune_points,json=totalFortunePoints,proto3" json:"total_fortune_points,omitempty"`                            // 施放后最新永久累计福气值
+	NewlyUnlockedShowcaseIds []uint32               `protobuf:"varint,5,rep,packed,name=newly_unlocked_showcase_ids,json=newlyUnlockedShowcaseIds,proto3" json:"newly_unlocked_showcase_ids,omitempty"` // 本次达标自动永久解锁的 CosmeticShowcase.id 列表
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
 }
 
 func (x *CastCityCelebrationResponse) Reset() {
@@ -2505,7 +2572,21 @@ func (x *CastCityCelebrationResponse) GetReplayed() bool {
 	return false
 }
 
-// 同分线 >= 10 级玩家点击正在进行的全城同乐演出领取绑定银两（CURRENCY_TYPE_BIND_GOLD=3，每场限 1 次，周上限 3000）。
+func (x *CastCityCelebrationResponse) GetTotalFortunePoints() uint64 {
+	if x != nil {
+		return x.TotalFortunePoints
+	}
+	return 0
+}
+
+func (x *CastCityCelebrationResponse) GetNewlyUnlockedShowcaseIds() []uint32 {
+	if x != nil {
+		return x.NewlyUnlockedShowcaseIds
+	}
+	return nil
+}
+
+// 同分线玩家点击庆典/巡游醒狮进行「抱拳贺岁/摸狮头」（1 级可参与、每场限 1 次、0 概率、0 经济/绑银掉落，仅得纯视觉趣味装扮）。
 type ClaimCityCelebrationGiftRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	ClientRequestId uint64                 `protobuf:"varint,1,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"` // 必须非 0
@@ -2559,15 +2640,18 @@ func (x *ClaimCityCelebrationGiftRequest) GetCelebrationId() uint64 {
 }
 
 type ClaimCityCelebrationGiftResponse struct {
-	state              protoimpl.MessageState `protogen:"open.v1"`
-	ErrorMessage       *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
-	CelebrationId      uint64                 `protobuf:"varint,2,opt,name=celebration_id,json=celebrationId,proto3" json:"celebration_id,omitempty"`
-	GrantedBindGold    uint32                 `protobuf:"varint,3,opt,name=granted_bind_gold,json=grantedBindGold,proto3" json:"granted_bind_gold,omitempty"`
-	WeeklyClaimedTotal uint32                 `protobuf:"varint,4,opt,name=weekly_claimed_total,json=weeklyClaimedTotal,proto3" json:"weekly_claimed_total,omitempty"`
-	WeeklyCap          uint32                 `protobuf:"varint,5,opt,name=weekly_cap,json=weeklyCap,proto3" json:"weekly_cap,omitempty"`
-	Replayed           bool                   `protobuf:"varint,6,opt,name=replayed,proto3" json:"replayed,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	state                  protoimpl.MessageState `protogen:"open.v1"`
+	ErrorMessage           *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	CelebrationId          uint64                 `protobuf:"varint,2,opt,name=celebration_id,json=celebrationId,proto3" json:"celebration_id,omitempty"`
+	GrantedBindGold        uint32                 `protobuf:"varint,3,opt,name=granted_bind_gold,json=grantedBindGold,proto3" json:"granted_bind_gold,omitempty"`          // 历史字段保留兼容（恒为 0）
+	WeeklyClaimedTotal     uint32                 `protobuf:"varint,4,opt,name=weekly_claimed_total,json=weeklyClaimedTotal,proto3" json:"weekly_claimed_total,omitempty"` // 历史字段保留兼容（恒为 0）
+	WeeklyCap              uint32                 `protobuf:"varint,5,opt,name=weekly_cap,json=weeklyCap,proto3" json:"weekly_cap,omitempty"`                              // 历史字段保留兼容（恒为 0）
+	Replayed               bool                   `protobuf:"varint,6,opt,name=replayed,proto3" json:"replayed,omitempty"`
+	VisualBuffId           uint32                 `protobuf:"varint,7,opt,name=visual_buff_id,json=visualBuffId,proto3" json:"visual_buff_id,omitempty"`                                   // 纯视觉趣味装扮 ID（1=小福字 2=小红灯笼 3=小醒狮头饰 4=金红福星光环，0 数值）
+	VisualBuffExpiresAtSec uint64                 `protobuf:"varint,8,opt,name=visual_buff_expires_at_sec,json=visualBuffExpiresAtSec,proto3" json:"visual_buff_expires_at_sec,omitempty"` // 纯视觉趣味装扮到期 Unix 秒
+	CheerCount             uint32                 `protobuf:"varint,9,opt,name=cheer_count,json=cheerCount,proto3" json:"cheer_count,omitempty"`                                           // 本场最新累计抱拳贺岁次数
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *ClaimCityCelebrationGiftResponse) Reset() {
@@ -2642,11 +2726,33 @@ func (x *ClaimCityCelebrationGiftResponse) GetReplayed() bool {
 	return false
 }
 
-// 全城同乐分线内广播（纯演出与路人领礼入口，绝不阻塞战斗）。
+func (x *ClaimCityCelebrationGiftResponse) GetVisualBuffId() uint32 {
+	if x != nil {
+		return x.VisualBuffId
+	}
+	return 0
+}
+
+func (x *ClaimCityCelebrationGiftResponse) GetVisualBuffExpiresAtSec() uint64 {
+	if x != nil {
+		return x.VisualBuffExpiresAtSec
+	}
+	return 0
+}
+
+func (x *ClaimCityCelebrationGiftResponse) GetCheerCount() uint32 {
+	if x != nil {
+		return x.CheerCount
+	}
+	return 0
+}
+
+// 全城庆典分线内广播（纯演出特效、醒狮巡游与路人贺岁刷新，绝不阻塞战斗）。
 type CityCelebrationNotify struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	Celebration        *CityCelebrationView   `protobuf:"bytes,1,opt,name=celebration,proto3" json:"celebration,omitempty"`
 	ActiveCountInScene uint32                 `protobuf:"varint,2,opt,name=active_count_in_scene,json=activeCountInScene,proto3" json:"active_count_in_scene,omitempty"`
+	LatestCheererName  string                 `protobuf:"bytes,3,opt,name=latest_cheerer_name,json=latestCheererName,proto3" json:"latest_cheerer_name,omitempty"` // 非空表示路人抱拳贺岁刷新（施放者端飘致谢提示）
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -2693,6 +2799,13 @@ func (x *CityCelebrationNotify) GetActiveCountInScene() uint32 {
 		return x.ActiveCountInScene
 	}
 	return 0
+}
+
+func (x *CityCelebrationNotify) GetLatestCheererName() string {
+	if x != nil {
+		return x.LatestCheererName
+	}
+	return ""
 }
 
 // 好友间真实灵石纯外观/手记典藏赠礼（仅扣真实充值灵石，强制 7 天好友无拉黑、周上限 5 笔与报价防呆）。
@@ -2908,7 +3021,7 @@ const file_proto_scene_player_appearance_proto_rawDesc = "" +
 	"\x17bundle_original_diamond\x18\f \x01(\x04R\x15bundleOriginalDiamond\x126\n" +
 	"\x17bundle_discount_diamond\x18\r \x01(\x04R\x15bundleDiscountDiamond\x12.\n" +
 	"\x13bundle_discount_bps\x18\x0e \x01(\rR\x11bundleDiscountBps\x124\n" +
-	"\x16missing_appearance_ids\x18\x0f \x03(\tR\x14missingAppearanceIds\"\xa5\x0f\n" +
+	"\x16missing_appearance_ids\x18\x0f \x03(\tR\x14missingAppearanceIds\"\xf1\x10\n" +
 	"\x14PlayerAppearanceInfo\x126\n" +
 	"\x17permanent_appearance_id\x18\x01 \x01(\tR\x15permanentAppearanceId\x120\n" +
 	"\x14active_appearance_id\x18\x02 \x01(\tR\x12activeAppearanceId\x12.\n" +
@@ -2945,7 +3058,10 @@ const file_proto_scene_player_appearance_proto_rawDesc = "" +
 	"\x1dcelebration_bind_gold_claimed\x18\x1d \x01(\rR\x1acelebrationBindGoldClaimed\x12F\n" +
 	" celebration_bind_gold_weekly_cap\x18\x1e \x01(\rR\x1ccelebrationBindGoldWeeklyCap\x12>\n" +
 	"\x1ccosmetic_gift_sent_this_week\x18\x1f \x01(\rR\x18cosmeticGiftSentThisWeek\x12;\n" +
-	"\x1acosmetic_gift_weekly_limit\x18  \x01(\rR\x17cosmeticGiftWeeklyLimit\x1aC\n" +
+	"\x1acosmetic_gift_weekly_limit\x18  \x01(\rR\x17cosmeticGiftWeeklyLimit\x12<\n" +
+	"\x1acelebration_fortune_points\x18! \x01(\x04R\x18celebrationFortunePoints\x12<\n" +
+	"\x1acelebration_cheer_received\x18\" \x01(\rR\x18celebrationCheerReceived\x12N\n" +
+	"\x18active_city_celebrations\x18# \x03(\v2\x14.CityCelebrationViewR\x16activeCityCelebrations\x1aC\n" +
 	"\x15EquippedSkillVfxEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\rR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\x1aL\n" +
@@ -3092,10 +3208,11 @@ const file_proto_scene_player_appearance_proto_rawDesc = "" +
 	"\x04info\x18\x02 \x01(\v2\x15.PlayerAppearanceInfoR\x04info\x12\x1b\n" +
 	"\tslot_kind\x18\x03 \x01(\rR\bslotKind\x120\n" +
 	"\x14equipped_cosmetic_id\x18\x04 \x01(\rR\x12equippedCosmeticId\x12\x1a\n" +
-	"\breplayed\x18\x05 \x01(\bR\breplayed\"n\n" +
+	"\breplayed\x18\x05 \x01(\bR\breplayed\"\xa0\x01\n" +
 	"\x1aCastCityCelebrationRequest\x12*\n" +
 	"\x11client_request_id\x18\x01 \x01(\x04R\x0fclientRequestId\x12$\n" +
-	"\x0eitem_config_id\x18\x02 \x01(\rR\fitemConfigId\"\xef\x02\n" +
+	"\x0eitem_config_id\x18\x02 \x01(\rR\fitemConfigId\x120\n" +
+	"\x14blessing_template_id\x18\x03 \x01(\rR\x12blessingTemplateId\"\xa3\x04\n" +
 	"\x13CityCelebrationView\x12%\n" +
 	"\x0ecelebration_id\x18\x01 \x01(\x04R\rcelebrationId\x12(\n" +
 	"\x10caster_player_id\x18\x02 \x01(\x04R\x0ecasterPlayerId\x12\x1f\n" +
@@ -3106,14 +3223,22 @@ const file_proto_scene_player_appearance_proto_rawDesc = "" +
 	"\x0estarted_at_sec\x18\x06 \x01(\x04R\fstartedAtSec\x12$\n" +
 	"\x0eexpires_at_sec\x18\a \x01(\x04R\fexpiresAtSec\x12&\n" +
 	"\x0fscene_config_id\x18\b \x01(\rR\rsceneConfigId\x12\"\n" +
-	"\rclaimed_by_me\x18\t \x01(\bR\vclaimedByMe\"\xa7\x01\n" +
+	"\rclaimed_by_me\x18\t \x01(\bR\vclaimedByMe\x120\n" +
+	"\x14blessing_template_id\x18\n" +
+	" \x01(\rR\x12blessingTemplateId\x12)\n" +
+	"\x10celebration_kind\x18\v \x01(\rR\x0fcelebrationKind\x12\x1f\n" +
+	"\vcheer_count\x18\f \x01(\rR\n" +
+	"cheerCount\x124\n" +
+	"\x16fortune_points_awarded\x18\r \x01(\rR\x14fortunePointsAwarded\"\x98\x02\n" +
 	"\x1bCastCityCelebrationResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x126\n" +
 	"\vcelebration\x18\x02 \x01(\v2\x14.CityCelebrationViewR\vcelebration\x12\x1a\n" +
-	"\breplayed\x18\x03 \x01(\bR\breplayed\"t\n" +
+	"\breplayed\x18\x03 \x01(\bR\breplayed\x120\n" +
+	"\x14total_fortune_points\x18\x04 \x01(\x04R\x12totalFortunePoints\x12=\n" +
+	"\x1bnewly_unlocked_showcase_ids\x18\x05 \x03(\rR\x18newlyUnlockedShowcaseIds\"t\n" +
 	"\x1fClaimCityCelebrationGiftRequest\x12*\n" +
 	"\x11client_request_id\x18\x01 \x01(\x04R\x0fclientRequestId\x12%\n" +
-	"\x0ecelebration_id\x18\x02 \x01(\x04R\rcelebrationId\"\x98\x02\n" +
+	"\x0ecelebration_id\x18\x02 \x01(\x04R\rcelebrationId\"\x9b\x03\n" +
 	" ClaimCityCelebrationGiftResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12%\n" +
 	"\x0ecelebration_id\x18\x02 \x01(\x04R\rcelebrationId\x12*\n" +
@@ -3121,10 +3246,15 @@ const file_proto_scene_player_appearance_proto_rawDesc = "" +
 	"\x14weekly_claimed_total\x18\x04 \x01(\rR\x12weeklyClaimedTotal\x12\x1d\n" +
 	"\n" +
 	"weekly_cap\x18\x05 \x01(\rR\tweeklyCap\x12\x1a\n" +
-	"\breplayed\x18\x06 \x01(\bR\breplayed\"\x82\x01\n" +
+	"\breplayed\x18\x06 \x01(\bR\breplayed\x12$\n" +
+	"\x0evisual_buff_id\x18\a \x01(\rR\fvisualBuffId\x12:\n" +
+	"\x1avisual_buff_expires_at_sec\x18\b \x01(\x04R\x16visualBuffExpiresAtSec\x12\x1f\n" +
+	"\vcheer_count\x18\t \x01(\rR\n" +
+	"cheerCount\"\xb2\x01\n" +
 	"\x15CityCelebrationNotify\x126\n" +
 	"\vcelebration\x18\x01 \x01(\v2\x14.CityCelebrationViewR\vcelebration\x121\n" +
-	"\x15active_count_in_scene\x18\x02 \x01(\rR\x12activeCountInScene\"\xa7\x02\n" +
+	"\x15active_count_in_scene\x18\x02 \x01(\rR\x12activeCountInScene\x12.\n" +
+	"\x13latest_cheerer_name\x18\x03 \x01(\tR\x11latestCheererName\"\xa7\x02\n" +
 	"\x17SendCosmeticGiftRequest\x12*\n" +
 	"\x11client_request_id\x18\x01 \x01(\x04R\x0fclientRequestId\x12(\n" +
 	"\x10target_player_id\x18\x02 \x01(\x04R\x0etargetPlayerId\x128\n" +
@@ -3228,62 +3358,63 @@ var file_proto_scene_player_appearance_proto_depIdxs = []int32{
 	34, // 5: PlayerAppearanceInfo.equipped_skill_vfx:type_name -> PlayerAppearanceInfo.EquippedSkillVfxEntry
 	4,  // 6: PlayerAppearanceInfo.showcase_cosmetics:type_name -> ShowcaseCosmeticEntry
 	35, // 7: PlayerAppearanceInfo.equipped_showcase_cosmetics:type_name -> PlayerAppearanceInfo.EquippedShowcaseCosmeticsEntry
-	36, // 8: EquipPetCosmeticResponse.error_message:type_name -> TipInfoMessage
-	3,  // 9: EquipPetCosmeticResponse.info:type_name -> PlayerAppearanceInfo
-	36, // 10: EquipSkillVfxResponse.error_message:type_name -> TipInfoMessage
-	3,  // 11: EquipSkillVfxResponse.info:type_name -> PlayerAppearanceInfo
-	36, // 12: GetAppearanceInfoResponse.error_message:type_name -> TipInfoMessage
-	3,  // 13: GetAppearanceInfoResponse.info:type_name -> PlayerAppearanceInfo
-	36, // 14: SwitchAppearanceResponse.error_message:type_name -> TipInfoMessage
-	3,  // 15: SwitchAppearanceResponse.info:type_name -> PlayerAppearanceInfo
-	36, // 16: StartAppearanceTrialResponse.error_message:type_name -> TipInfoMessage
-	3,  // 17: StartAppearanceTrialResponse.info:type_name -> PlayerAppearanceInfo
-	36, // 18: CancelAppearanceTrialResponse.error_message:type_name -> TipInfoMessage
-	3,  // 19: CancelAppearanceTrialResponse.info:type_name -> PlayerAppearanceInfo
-	3,  // 20: AppearanceStateNotify.info:type_name -> PlayerAppearanceInfo
-	36, // 21: BuyAppearanceSeriesBundleResponse.error_message:type_name -> TipInfoMessage
-	3,  // 22: BuyAppearanceSeriesBundleResponse.info:type_name -> PlayerAppearanceInfo
-	36, // 23: EquipShowcaseCosmeticResponse.error_message:type_name -> TipInfoMessage
-	3,  // 24: EquipShowcaseCosmeticResponse.info:type_name -> PlayerAppearanceInfo
-	36, // 25: CastCityCelebrationResponse.error_message:type_name -> TipInfoMessage
-	27, // 26: CastCityCelebrationResponse.celebration:type_name -> CityCelebrationView
-	36, // 27: ClaimCityCelebrationGiftResponse.error_message:type_name -> TipInfoMessage
-	27, // 28: CityCelebrationNotify.celebration:type_name -> CityCelebrationView
-	0,  // 29: SendCosmeticGiftRequest.target_kind:type_name -> CosmeticGiftTargetKind
-	36, // 30: SendCosmeticGiftResponse.error_message:type_name -> TipInfoMessage
-	12, // 31: SceneAppearanceClientPlayer.GetAppearanceInfo:input_type -> GetAppearanceInfoRequest
-	14, // 32: SceneAppearanceClientPlayer.SwitchAppearance:input_type -> SwitchAppearanceRequest
-	16, // 33: SceneAppearanceClientPlayer.StartAppearanceTrial:input_type -> StartAppearanceTrialRequest
-	18, // 34: SceneAppearanceClientPlayer.CancelAppearanceTrial:input_type -> CancelAppearanceTrialRequest
-	20, // 35: SceneAppearanceClientPlayer.NotifyActorAppearanceChanged:input_type -> ActorAppearanceChangedS2C
-	21, // 36: SceneAppearanceClientPlayer.NotifyAppearanceState:input_type -> AppearanceStateNotify
-	8,  // 37: SceneAppearanceClientPlayer.EquipPetCosmetic:input_type -> EquipPetCosmeticRequest
-	10, // 38: SceneAppearanceClientPlayer.EquipSkillVfx:input_type -> EquipSkillVfxRequest
-	22, // 39: SceneAppearanceClientPlayer.BuyAppearanceSeriesBundle:input_type -> BuyAppearanceSeriesBundleRequest
-	24, // 40: SceneAppearanceClientPlayer.EquipShowcaseCosmetic:input_type -> EquipShowcaseCosmeticRequest
-	26, // 41: SceneAppearanceClientPlayer.CastCityCelebration:input_type -> CastCityCelebrationRequest
-	29, // 42: SceneAppearanceClientPlayer.ClaimCityCelebrationGift:input_type -> ClaimCityCelebrationGiftRequest
-	31, // 43: SceneAppearanceClientPlayer.NotifyCityCelebration:input_type -> CityCelebrationNotify
-	32, // 44: SceneAppearanceClientPlayer.SendCosmeticGift:input_type -> SendCosmeticGiftRequest
-	13, // 45: SceneAppearanceClientPlayer.GetAppearanceInfo:output_type -> GetAppearanceInfoResponse
-	15, // 46: SceneAppearanceClientPlayer.SwitchAppearance:output_type -> SwitchAppearanceResponse
-	17, // 47: SceneAppearanceClientPlayer.StartAppearanceTrial:output_type -> StartAppearanceTrialResponse
-	19, // 48: SceneAppearanceClientPlayer.CancelAppearanceTrial:output_type -> CancelAppearanceTrialResponse
-	37, // 49: SceneAppearanceClientPlayer.NotifyActorAppearanceChanged:output_type -> Empty
-	37, // 50: SceneAppearanceClientPlayer.NotifyAppearanceState:output_type -> Empty
-	9,  // 51: SceneAppearanceClientPlayer.EquipPetCosmetic:output_type -> EquipPetCosmeticResponse
-	11, // 52: SceneAppearanceClientPlayer.EquipSkillVfx:output_type -> EquipSkillVfxResponse
-	23, // 53: SceneAppearanceClientPlayer.BuyAppearanceSeriesBundle:output_type -> BuyAppearanceSeriesBundleResponse
-	25, // 54: SceneAppearanceClientPlayer.EquipShowcaseCosmetic:output_type -> EquipShowcaseCosmeticResponse
-	28, // 55: SceneAppearanceClientPlayer.CastCityCelebration:output_type -> CastCityCelebrationResponse
-	30, // 56: SceneAppearanceClientPlayer.ClaimCityCelebrationGift:output_type -> ClaimCityCelebrationGiftResponse
-	37, // 57: SceneAppearanceClientPlayer.NotifyCityCelebration:output_type -> Empty
-	33, // 58: SceneAppearanceClientPlayer.SendCosmeticGift:output_type -> SendCosmeticGiftResponse
-	45, // [45:59] is the sub-list for method output_type
-	31, // [31:45] is the sub-list for method input_type
-	31, // [31:31] is the sub-list for extension type_name
-	31, // [31:31] is the sub-list for extension extendee
-	0,  // [0:31] is the sub-list for field type_name
+	27, // 8: PlayerAppearanceInfo.active_city_celebrations:type_name -> CityCelebrationView
+	36, // 9: EquipPetCosmeticResponse.error_message:type_name -> TipInfoMessage
+	3,  // 10: EquipPetCosmeticResponse.info:type_name -> PlayerAppearanceInfo
+	36, // 11: EquipSkillVfxResponse.error_message:type_name -> TipInfoMessage
+	3,  // 12: EquipSkillVfxResponse.info:type_name -> PlayerAppearanceInfo
+	36, // 13: GetAppearanceInfoResponse.error_message:type_name -> TipInfoMessage
+	3,  // 14: GetAppearanceInfoResponse.info:type_name -> PlayerAppearanceInfo
+	36, // 15: SwitchAppearanceResponse.error_message:type_name -> TipInfoMessage
+	3,  // 16: SwitchAppearanceResponse.info:type_name -> PlayerAppearanceInfo
+	36, // 17: StartAppearanceTrialResponse.error_message:type_name -> TipInfoMessage
+	3,  // 18: StartAppearanceTrialResponse.info:type_name -> PlayerAppearanceInfo
+	36, // 19: CancelAppearanceTrialResponse.error_message:type_name -> TipInfoMessage
+	3,  // 20: CancelAppearanceTrialResponse.info:type_name -> PlayerAppearanceInfo
+	3,  // 21: AppearanceStateNotify.info:type_name -> PlayerAppearanceInfo
+	36, // 22: BuyAppearanceSeriesBundleResponse.error_message:type_name -> TipInfoMessage
+	3,  // 23: BuyAppearanceSeriesBundleResponse.info:type_name -> PlayerAppearanceInfo
+	36, // 24: EquipShowcaseCosmeticResponse.error_message:type_name -> TipInfoMessage
+	3,  // 25: EquipShowcaseCosmeticResponse.info:type_name -> PlayerAppearanceInfo
+	36, // 26: CastCityCelebrationResponse.error_message:type_name -> TipInfoMessage
+	27, // 27: CastCityCelebrationResponse.celebration:type_name -> CityCelebrationView
+	36, // 28: ClaimCityCelebrationGiftResponse.error_message:type_name -> TipInfoMessage
+	27, // 29: CityCelebrationNotify.celebration:type_name -> CityCelebrationView
+	0,  // 30: SendCosmeticGiftRequest.target_kind:type_name -> CosmeticGiftTargetKind
+	36, // 31: SendCosmeticGiftResponse.error_message:type_name -> TipInfoMessage
+	12, // 32: SceneAppearanceClientPlayer.GetAppearanceInfo:input_type -> GetAppearanceInfoRequest
+	14, // 33: SceneAppearanceClientPlayer.SwitchAppearance:input_type -> SwitchAppearanceRequest
+	16, // 34: SceneAppearanceClientPlayer.StartAppearanceTrial:input_type -> StartAppearanceTrialRequest
+	18, // 35: SceneAppearanceClientPlayer.CancelAppearanceTrial:input_type -> CancelAppearanceTrialRequest
+	20, // 36: SceneAppearanceClientPlayer.NotifyActorAppearanceChanged:input_type -> ActorAppearanceChangedS2C
+	21, // 37: SceneAppearanceClientPlayer.NotifyAppearanceState:input_type -> AppearanceStateNotify
+	8,  // 38: SceneAppearanceClientPlayer.EquipPetCosmetic:input_type -> EquipPetCosmeticRequest
+	10, // 39: SceneAppearanceClientPlayer.EquipSkillVfx:input_type -> EquipSkillVfxRequest
+	22, // 40: SceneAppearanceClientPlayer.BuyAppearanceSeriesBundle:input_type -> BuyAppearanceSeriesBundleRequest
+	24, // 41: SceneAppearanceClientPlayer.EquipShowcaseCosmetic:input_type -> EquipShowcaseCosmeticRequest
+	26, // 42: SceneAppearanceClientPlayer.CastCityCelebration:input_type -> CastCityCelebrationRequest
+	29, // 43: SceneAppearanceClientPlayer.ClaimCityCelebrationGift:input_type -> ClaimCityCelebrationGiftRequest
+	31, // 44: SceneAppearanceClientPlayer.NotifyCityCelebration:input_type -> CityCelebrationNotify
+	32, // 45: SceneAppearanceClientPlayer.SendCosmeticGift:input_type -> SendCosmeticGiftRequest
+	13, // 46: SceneAppearanceClientPlayer.GetAppearanceInfo:output_type -> GetAppearanceInfoResponse
+	15, // 47: SceneAppearanceClientPlayer.SwitchAppearance:output_type -> SwitchAppearanceResponse
+	17, // 48: SceneAppearanceClientPlayer.StartAppearanceTrial:output_type -> StartAppearanceTrialResponse
+	19, // 49: SceneAppearanceClientPlayer.CancelAppearanceTrial:output_type -> CancelAppearanceTrialResponse
+	37, // 50: SceneAppearanceClientPlayer.NotifyActorAppearanceChanged:output_type -> Empty
+	37, // 51: SceneAppearanceClientPlayer.NotifyAppearanceState:output_type -> Empty
+	9,  // 52: SceneAppearanceClientPlayer.EquipPetCosmetic:output_type -> EquipPetCosmeticResponse
+	11, // 53: SceneAppearanceClientPlayer.EquipSkillVfx:output_type -> EquipSkillVfxResponse
+	23, // 54: SceneAppearanceClientPlayer.BuyAppearanceSeriesBundle:output_type -> BuyAppearanceSeriesBundleResponse
+	25, // 55: SceneAppearanceClientPlayer.EquipShowcaseCosmetic:output_type -> EquipShowcaseCosmeticResponse
+	28, // 56: SceneAppearanceClientPlayer.CastCityCelebration:output_type -> CastCityCelebrationResponse
+	30, // 57: SceneAppearanceClientPlayer.ClaimCityCelebrationGift:output_type -> ClaimCityCelebrationGiftResponse
+	37, // 58: SceneAppearanceClientPlayer.NotifyCityCelebration:output_type -> Empty
+	33, // 59: SceneAppearanceClientPlayer.SendCosmeticGift:output_type -> SendCosmeticGiftResponse
+	46, // [46:60] is the sub-list for method output_type
+	32, // [32:46] is the sub-list for method input_type
+	32, // [32:32] is the sub-list for extension type_name
+	32, // [32:32] is the sub-list for extension extendee
+	0,  // [0:32] is the sub-list for field type_name
 }
 
 func init() { file_proto_scene_player_appearance_proto_init() }

@@ -237,6 +237,7 @@ Kafka:
   ReadTimeout: 30s
   WriteTimeout: 30s
 
-PreloadPool:
-  Size: 256
+# Size 的依据见 go/login/etc/login.yaml 的 EnterChainPool 注释,两处保持一致。
+EnterChainPool:
+  Size: 512
   StatsInterval: 30s

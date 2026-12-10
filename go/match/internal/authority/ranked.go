@@ -44,7 +44,7 @@ const (
 )
 
 const (
-	seasonColumns        = "season_id,season_key,season_name,rank_generation,source_epoch,rule_version,state,rollover_stage,start_ms,end_ms,rank_board_id,expected_rank_cursor,champion_player_id,champion_name,champion_rating_centi,updated_ms"
+	seasonColumns        = "season_id,season_key,rank_generation,source_epoch,rule_version,state,rollover_stage,start_ms,end_ms,rank_board_id,expected_rank_cursor,champion_player_id,champion_name,champion_rating_centi,updated_ms"
 	playerSeasonColumns  = "season_id,player_id,qualified,qualified_at_ms,rating_centi,peak_rating_centi,peak_tier,valid_matches,wins,losses,draws,milestone_bits,honor_bits,final_rank,updated_ms,current_win_streak,best_win_streak"
 	rivalryColumns       = "season_id,player_id,opponent_id,opponent_name,wins,losses,draws,last_outcome,last_battle_id,updated_ms"
 	featuredBuildColumns = "season_id,build_key_high,build_key_low,build_key,season_seal_id,starter_pet_table_id,core_skill_ids,appearances,wins,high_tier_wins,featured_battle_id,featured_player_id,featured_player_name,featured_rating_centi,featured_team_size,featured_total_rounds,updated_ms"
@@ -178,7 +178,7 @@ func (s *Store) RankedCatalog() *ranked.Catalog {
 
 func scanSeason(row scanner) (*pb.MatchRankedSeasonRecord, error) {
 	r := &pb.MatchRankedSeasonRecord{}
-	err := row.Scan(&r.SeasonId, &r.SeasonKey, &r.SeasonName, &r.RankGeneration, &r.SourceEpoch, &r.RuleVersion, &r.State, &r.RolloverStage, &r.StartMs, &r.EndMs, &r.RankBoardId, &r.ExpectedRankCursor, &r.ChampionPlayerId, &r.ChampionName, &r.ChampionRatingCenti, &r.UpdatedMs)
+	err := row.Scan(&r.SeasonId, &r.SeasonKey, &r.RankGeneration, &r.SourceEpoch, &r.RuleVersion, &r.State, &r.RolloverStage, &r.StartMs, &r.EndMs, &r.RankBoardId, &r.ExpectedRankCursor, &r.ChampionPlayerId, &r.ChampionName, &r.ChampionRatingCenti, &r.UpdatedMs)
 	return r, err
 }
 
@@ -186,10 +186,6 @@ func scanPlayerSeason(row scanner) (*pb.MatchRankedPlayerSeasonRecord, error) {
 	r := &pb.MatchRankedPlayerSeasonRecord{}
 	err := row.Scan(&r.SeasonId, &r.PlayerId, &r.Qualified, &r.QualifiedAtMs, &r.RatingCenti, &r.PeakRatingCenti, &r.PeakTier, &r.ValidMatches, &r.Wins, &r.Losses, &r.Draws, &r.MilestoneBits, &r.HonorBits, &r.FinalRank, &r.UpdatedMs, &r.CurrentWinStreak, &r.BestWinStreak)
 	return r, err
-}
-
-func seasonNameFor(id uint32) string {
-	return fmt.Sprintf("第%d赛季", id)
 }
 
 func (s *Store) ensureActiveSeasonTx(ctx context.Context, tx *sql.Tx, stamp uint64) (*pb.MatchRankedSeasonRecord, error) {
@@ -206,7 +202,6 @@ func (s *Store) ensureActiveSeasonTx(ctx context.Context, tx *sql.Tx, stamp uint
 	s1 := &pb.MatchRankedSeasonRecord{
 		SeasonId:       1,
 		SeasonKey:      "s1",
-		SeasonName:     "第一赛季",
 		RankGeneration: 1,
 		SourceEpoch:    1,
 		RuleVersion:    cat.RuleVersion(),
@@ -216,8 +211,8 @@ func (s *Store) ensureActiveSeasonTx(ctx context.Context, tx *sql.Tx, stamp uint
 		EndMs:          endMs,
 		UpdatedMs:      stamp,
 	}
-	_, err = tx.ExecContext(ctx, "INSERT INTO match_ranked_season("+seasonColumns+") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-		s1.SeasonId, s1.SeasonKey, s1.SeasonName, s1.RankGeneration, s1.SourceEpoch, s1.RuleVersion, s1.State, s1.RolloverStage,
+	_, err = tx.ExecContext(ctx, "INSERT INTO match_ranked_season("+seasonColumns+") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+		s1.SeasonId, s1.SeasonKey, s1.RankGeneration, s1.SourceEpoch, s1.RuleVersion, s1.State, s1.RolloverStage,
 		s1.StartMs, s1.EndMs, s1.RankBoardId, s1.ExpectedRankCursor, s1.ChampionPlayerId, s1.ChampionName, s1.ChampionRatingCenti, s1.UpdatedMs)
 	if err != nil {
 		var dup *mysql.MySQLError
@@ -387,49 +382,62 @@ func (s *Store) freezeRankedFormationContextTx(ctx context.Context, tx *sql.Tx, 
 	return nil
 }
 
-// freezeFreePresetFormationContextTx 为轮换娱乐场（物法易势 5V5 / 护卫救援 PVE）冻结免费 3×3 预设上下文：
-// SeasonId 恒为 0（不计正式排位分），UseFreePreset 恒为 true；成员未在票中显式传预设时读已保存偏好或默认(101/203)。
+// freezeFreePresetFormationContextTx 为轮换娱乐场（物法易势 5V5 / 护卫救援 PVE / 技能克隆）冻结免费预设上下文：
+// SeasonId 恒为 0（不计正式排位分），UseFreePreset 恒为 true；技能克隆统一全员同底板无宠并冻结 SkillCloneRule。
 func (s *Store) freezeFreePresetFormationContextTx(ctx context.Context, tx *sql.Tx, f *pb.MatchFormationRecord, current []*pb.MatchAuthorityTicketRecord) error {
 	cat := s.RankedCatalog()
 	defChar, defPet := cat.DefaultPresets()
+	isSkillClone := f.Mode == uint32(pb.MatchMode_MATCH_MODE_SKILL_CLONE)
+	var cloneRule battlepb.SkillCloneRuleKind
+	if isSkillClone {
+		cloneRule = s.Catalog().SkillCloneRuleForDungeon(f.ConfigId)
+		if cloneRule == battlepb.SkillCloneRuleKind_SKILL_CLONE_NONE {
+			return ErrRankedPresetInvalid
+		}
+	}
 	members := make([]*battlepb.RankedMemberLoadout, 0, len(current))
 	for _, t := range current {
 		var chID, petID uint32
-		if len(t.RankedContext) > 0 {
-			var tkCtx battlepb.RankedMatchContext
-			if err := proto.Unmarshal(t.RankedContext, &tkCtx); err != nil {
+		if isSkillClone {
+			chID = defChar
+			petID = 0
+		} else {
+			if len(t.RankedContext) > 0 {
+				var tkCtx battlepb.RankedMatchContext
+				if err := proto.Unmarshal(t.RankedContext, &tkCtx); err != nil {
+					return ErrRankedPresetInvalid
+				}
+				if tkCtx.GetRuleVersion() != 0 && tkCtx.GetRuleVersion() != cat.RuleVersion() {
+					return ErrRankedRuleVersionMismatch
+				}
+				for _, m := range tkCtx.GetMembers() {
+					if m.GetPlayerId() == t.PlayerId {
+						chID = m.GetPresets().GetCharacterPresetId()
+						petID = m.GetPresets().GetPetPresetId()
+						break
+					}
+				}
+			}
+			if chID == 0 || petID == 0 {
+				prefs, err := s.readPlayerPrefsTx(ctx, tx, t.PlayerId)
+				if err == nil {
+					if chID == 0 {
+						chID = prefs.CharacterPresetId
+					}
+					if petID == 0 {
+						petID = prefs.PetPresetId
+					}
+				}
+			}
+			if chID == 0 {
+				chID = defChar
+			}
+			if petID == 0 {
+				petID = defPet
+			}
+			if !cat.IsValidPair(chID, petID) {
 				return ErrRankedPresetInvalid
 			}
-			if tkCtx.GetRuleVersion() != 0 && tkCtx.GetRuleVersion() != cat.RuleVersion() {
-				return ErrRankedRuleVersionMismatch
-			}
-			for _, m := range tkCtx.GetMembers() {
-				if m.GetPlayerId() == t.PlayerId {
-					chID = m.GetPresets().GetCharacterPresetId()
-					petID = m.GetPresets().GetPetPresetId()
-					break
-				}
-			}
-		}
-		if chID == 0 || petID == 0 {
-			prefs, err := s.readPlayerPrefsTx(ctx, tx, t.PlayerId)
-			if err == nil {
-				if chID == 0 {
-					chID = prefs.CharacterPresetId
-				}
-				if petID == 0 {
-					petID = prefs.PetPresetId
-				}
-			}
-		}
-		if chID == 0 {
-			chID = defChar
-		}
-		if petID == 0 {
-			petID = defPet
-		}
-		if !cat.IsValidPair(chID, petID) {
-			return ErrRankedPresetInvalid
 		}
 		members = append(members, &battlepb.RankedMemberLoadout{
 			PlayerId: t.PlayerId,
@@ -441,7 +449,7 @@ func (s *Store) freezeFreePresetFormationContextTx(ctx context.Context, tx *sql.
 	}
 	sort.Slice(members, func(i, j int) bool { return members[i].PlayerId < members[j].PlayerId })
 	teamSize := uint32(len(current))
-	if f.Mode == uint32(pb.MatchMode_MATCH_MODE_POLARITY_5V5) {
+	if f.Mode == uint32(pb.MatchMode_MATCH_MODE_POLARITY_5V5) || isSkillClone {
 		teamSize = uint32(len(current) / 2)
 	}
 	frozen := &battlepb.RankedMatchContext{
@@ -451,6 +459,7 @@ func (s *Store) freezeFreePresetFormationContextTx(ctx context.Context, tx *sql.
 		ConfigFingerprint: cat.Fingerprint(),
 		Members:           members,
 		UseFreePreset:     true,
+		SkillCloneRule:    cloneRule,
 	}
 	raw, err := (proto.MarshalOptions{Deterministic: true}).Marshal(frozen)
 	if err != nil {
@@ -682,7 +691,6 @@ func (s *Store) toSeasonInfo(r *pb.MatchRankedSeasonRecord) *pb.RankedSeasonInfo
 	return &pb.RankedSeasonInfo{
 		SeasonId:            r.SeasonId,
 		SeasonKey:           r.SeasonKey,
-		SeasonName:          r.SeasonName,
 		RankGeneration:      r.RankGeneration,
 		RuleVersion:         r.RuleVersion,
 		State:               pb.RankedSeasonState(r.State),
@@ -1079,7 +1087,6 @@ func (s *Store) ApplyRankedRating(ctx context.Context, event *kafkapb.BattleResu
 		season = &pb.MatchRankedSeasonRecord{
 			SeasonId:       rctx.GetSeasonId(),
 			SeasonKey:      rctx.GetSeasonKey(),
-			SeasonName:     seasonNameFor(rctx.GetSeasonId()),
 			RankGeneration: rctx.GetRankGeneration(),
 			SourceEpoch:    uint64(rctx.GetSeasonId()),
 			RuleVersion:    rctx.GetRuleVersion(),

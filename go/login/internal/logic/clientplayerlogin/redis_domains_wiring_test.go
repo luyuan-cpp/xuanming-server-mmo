@@ -61,7 +61,7 @@ func TestRedisDomainsKeepTheirOwnKeys(t *testing.T) {
 		ControlRedis: control, PlayerRedis: player, LoginRedis: login, AccountDirectory: directory,
 		TokenManager:        token.NewManager(login, token.Config{AccessTokenTTL: time.Hour, RefreshTokenTTL: 24 * time.Hour, RefreshReuseGrace: 30 * time.Second}),
 		PlayerLocatorClient: locator,
-		PreloadPool:         pool,
+		EnterChainPool:      pool,
 	}
 	authType := fmt.Sprintf("domain-wiring-%d", accountPersistenceAuthSequence.Add(1))
 	auth.Register(authType, accountPersistenceAuth{account: account})

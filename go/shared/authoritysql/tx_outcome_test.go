@@ -79,7 +79,7 @@ func TestTxAbortedBeforeCommitExcludesOutcomeUnknown(t *testing.T) {
 	if errors.Is(ErrTxAbortedBeforeCommit, driver.ErrBadConn) {
 		t.Fatal("database/sql must not replay an aborted-before-commit error as a bad connection")
 	}
-	unknownErr := unknown("业务发送后", driver.ErrBadConn)
+	unknownErr := unknown("after business send", driver.ErrBadConn)
 	if errors.Is(unknownErr, ErrTxAbortedBeforeCommit) || IsAbortedBeforeCommit(unknownErr) {
 		t.Fatal("an unknown outcome must not read as aborted-before-commit")
 	}

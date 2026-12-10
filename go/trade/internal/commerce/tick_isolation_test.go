@@ -76,7 +76,7 @@ func TestOutcomeKnown(t *testing.T) {
 		"包了一层":         {fmt.Errorf("商城交付意图 %q: %w", "o", rolledBack(heal)), true},
 		"几条都确定":        {errors.Join(rolledBack(errRolePreparing), fmt.Errorf("商城交付意图 %q: %w", "o", rolledBack(roleConflict()))), true},
 		"没标过的自愈错误":     {heal, false},
-		"提交失败":         {rolledBack(errors.New("assetop: 提交失败: broken pipe")), false},
+		"提交失败":         {rolledBack(errors.New("assetop: commit failed: broken pipe")), false},
 		"结局未知":         {rolledBack(unknown), false},
 		"结局未知优先于拒绝":    {rolledBack(errors.Join(roleConflict(), unknown)), false},
 		"只读语句传输失败":     {noWrite(unknown), true},

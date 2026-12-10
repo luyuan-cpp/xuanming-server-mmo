@@ -110,11 +110,11 @@ constexpr UpdateBattlePrepRequest::ParseTableT_ UpdateBattlePrepRequest::Interna
     {
       PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_._has_bits_),
       0, // no _extensions_
-      8, 56,  // max_field_number, fast_idx_mask
+      10, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967040,  // skipmap
+      4294966272,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      8,  // num_field_entries
+      10,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -124,57 +124,75 @@ constexpr UpdateBattlePrepRequest::ParseTableT_ UpdateBattlePrepRequest::Interna
       ::_pbi::TcParser::GetTable<::UpdateBattlePrepRequest>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      // uint32 protected_skill_id = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(UpdateBattlePrepRequest, _impl_.protected_skill_id_), 7>(),
-       {64, 7, 0,
-        PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.protected_skill_id_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint64 battle_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(UpdateBattlePrepRequest, _impl_.battle_id_), 1>(),
-       {8, 1, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(UpdateBattlePrepRequest, _impl_.battle_id_), 2>(),
+       {8, 2, 0,
         PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.battle_id_)}},
       // uint32 selected_seal_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(UpdateBattlePrepRequest, _impl_.selected_seal_id_), 3>(),
-       {16, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(UpdateBattlePrepRequest, _impl_.selected_seal_id_), 4>(),
+       {16, 4, 0,
         PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.selected_seal_id_)}},
       // uint64 selected_pet_id = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(UpdateBattlePrepRequest, _impl_.selected_pet_id_), 2>(),
-       {24, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(UpdateBattlePrepRequest, _impl_.selected_pet_id_), 3>(),
+       {24, 3, 0,
         PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.selected_pet_id_)}},
       // bool ready = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(UpdateBattlePrepRequest, _impl_.ready_), 4>(),
-       {32, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(UpdateBattlePrepRequest, _impl_.ready_), 5>(),
+       {32, 5, 0,
         PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.ready_)}},
       // bool update_banned_skills = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(UpdateBattlePrepRequest, _impl_.update_banned_skills_), 5>(),
-       {40, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(UpdateBattlePrepRequest, _impl_.update_banned_skills_), 6>(),
+       {40, 6, 0,
         PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.update_banned_skills_)}},
       // repeated uint32 banned_skill_ids = 6;
       {::_pbi::TcParser::FastV32P1,
        {50, 0, 0,
         PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.banned_skill_ids_)}},
       // bool update_protected_skill = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(UpdateBattlePrepRequest, _impl_.update_protected_skill_), 6>(),
-       {56, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(UpdateBattlePrepRequest, _impl_.update_protected_skill_), 7>(),
+       {56, 7, 0,
         PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.update_protected_skill_)}},
+      // uint32 protected_skill_id = 8;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(UpdateBattlePrepRequest, _impl_.protected_skill_id_), 9>(),
+       {64, 9, 0,
+        PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.protected_skill_id_)}},
+      // bool update_cloned_skills = 9;
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(UpdateBattlePrepRequest, _impl_.update_cloned_skills_), 8>(),
+       {72, 8, 0,
+        PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.update_cloned_skills_)}},
+      // repeated uint32 cloned_skill_ids = 10;
+      {::_pbi::TcParser::FastV32P1,
+       {82, 1, 0,
+        PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.cloned_skill_ids_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint64 battle_id = 1;
-      {PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.battle_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.battle_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 selected_seal_id = 2;
-      {PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.selected_seal_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.selected_seal_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 selected_pet_id = 3;
-      {PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.selected_pet_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.selected_pet_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // bool ready = 4;
-      {PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.ready_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.ready_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool update_banned_skills = 5;
-      {PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.update_banned_skills_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.update_banned_skills_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // repeated uint32 banned_skill_ids = 6;
       {PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.banned_skill_ids_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
       // bool update_protected_skill = 7;
-      {PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.update_protected_skill_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.update_protected_skill_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 protected_skill_id = 8;
-      {PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.protected_skill_id_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.protected_skill_id_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // bool update_cloned_skills = 9;
+      {PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.update_cloned_skills_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      // repeated uint32 cloned_skill_ids = 10;
+      {PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.cloned_skill_ids_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
     }},
     // no aux_entries
     {{
@@ -193,12 +211,19 @@ inline constexpr UpdateBattlePrepRequest::Impl_::Impl_(
          }
         ,
         _banned_skill_ids_cached_byte_size_{0},
+        cloned_skill_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::UpdateBattlePrepRequest,
+            PROTOBUF_FIELD_OFFSET(::UpdateBattlePrepRequest, _impl_.cloned_skill_ids_)>()
+         }
+        ,
+        _cloned_skill_ids_cached_byte_size_{0},
         battle_id_{::uint64_t{0u}},
         selected_pet_id_{::uint64_t{0u}},
         selected_seal_id_{0u},
         ready_{false},
         update_banned_skills_{false},
         update_protected_skill_{false},
+        update_cloned_skills_{false},
         protected_skill_id_{0u} {}
 
 template <typename>
@@ -4500,11 +4525,11 @@ constexpr BattleStateS2C::ParseTableT_ BattleStateS2C::InternalGenerateParseTabl
     {
       PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_._has_bits_),
       0, // no _extensions_
-      47, 248,  // max_field_number, fast_idx_mask
+      51, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
       0,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      47,  // num_field_entries
+      51,  // num_field_entries
       12,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -4640,8 +4665,9 @@ constexpr BattleStateS2C::ParseTableT_ BattleStateS2C::InternalGenerateParseTabl
        {506, 9, 8,
         PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.custom_duel_rules_)}},
     }}, {{
-      33, 0, 1,
-      32768, 32,
+      33, 0, 2,
+      0, 32,
+      65528, 48,
       65535, 65535
     }}, {{
       // uint64 battle_id = 1;
@@ -4707,19 +4733,19 @@ constexpr BattleStateS2C::ParseTableT_ BattleStateS2C::InternalGenerateParseTabl
       // .CustomDuelRules custom_duel_rules = 31;
       {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.custom_duel_rules_), _Internal::kHasBitsOffset + 9, 8, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // bool wuxing_synergy_active_this_round = 32;
-      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.wuxing_synergy_active_this_round_), _Internal::kHasBitsOffset + 42, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.wuxing_synergy_active_this_round_), _Internal::kHasBitsOffset + 45, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 season_weekly_affix_id = 33;
-      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.season_weekly_affix_id_), _Internal::kHasBitsOffset + 38, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.season_weekly_affix_id_), _Internal::kHasBitsOffset + 41, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 boss_weekly_affix_id = 34;
-      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.boss_weekly_affix_id_), _Internal::kHasBitsOffset + 39, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.boss_weekly_affix_id_), _Internal::kHasBitsOffset + 42, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated .BattleTacticalPing team_pings = 35;
       {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.team_pings_), _Internal::kHasBitsOffset + 31, 9, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // repeated .BattlePrepPetOption self_standby_pets = 36;
       {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.self_standby_pets_), _Internal::kHasBitsOffset + 32, 10, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // uint32 self_summon_pet_remaining = 37;
-      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.self_summon_pet_remaining_), _Internal::kHasBitsOffset + 40, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.self_summon_pet_remaining_), _Internal::kHasBitsOffset + 43, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 summon_pet_unlock_round = 38;
-      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.summon_pet_unlock_round_), _Internal::kHasBitsOffset + 41, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.summon_pet_unlock_round_), _Internal::kHasBitsOffset + 44, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated uint32 banned_skill_ids = 39;
       {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.banned_skill_ids_), _Internal::kHasBitsOffset + 33, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
       // repeated uint32 team_a_banned_skill_ids = 40;
@@ -4727,17 +4753,25 @@ constexpr BattleStateS2C::ParseTableT_ BattleStateS2C::InternalGenerateParseTabl
       // repeated uint32 team_b_banned_skill_ids = 41;
       {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.team_b_banned_skill_ids_), _Internal::kHasBitsOffset + 35, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
       // uint32 trial_vow_mask = 42;
-      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.trial_vow_mask_), _Internal::kHasBitsOffset + 44, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.trial_vow_mask_), _Internal::kHasBitsOffset + 47, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // .TacticalPuzzleBattleContext tactical_puzzle_context = 43;
-      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.tactical_puzzle_context_), _Internal::kHasBitsOffset + 37, 11, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.tactical_puzzle_context_), _Internal::kHasBitsOffset + 40, 11, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // uint32 team_a_protected_skill_id = 44;
-      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.team_a_protected_skill_id_), _Internal::kHasBitsOffset + 45, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.team_a_protected_skill_id_), _Internal::kHasBitsOffset + 48, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 team_b_protected_skill_id = 45;
-      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.team_b_protected_skill_id_), _Internal::kHasBitsOffset + 46, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.team_b_protected_skill_id_), _Internal::kHasBitsOffset + 49, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated uint32 countered_ban_skill_ids = 46;
       {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.countered_ban_skill_ids_), _Internal::kHasBitsOffset + 36, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
       // bool spectate_chat_enabled = 47;
-      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.spectate_chat_enabled_), _Internal::kHasBitsOffset + 43, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.spectate_chat_enabled_), _Internal::kHasBitsOffset + 46, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      // .SkillCloneRuleKind skill_clone_rule = 48;
+      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.skill_clone_rule_), _Internal::kHasBitsOffset + 50, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
+      // repeated uint32 cloned_skill_ids = 49;
+      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.cloned_skill_ids_), _Internal::kHasBitsOffset + 37, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
+      // repeated uint32 team_a_cloned_skill_ids = 50;
+      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.team_a_cloned_skill_ids_), _Internal::kHasBitsOffset + 38, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
+      // repeated uint32 team_b_cloned_skill_ids = 51;
+      {PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.team_b_cloned_skill_ids_), _Internal::kHasBitsOffset + 39, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -4897,6 +4931,24 @@ inline constexpr BattleStateS2C::Impl_::Impl_(
          }
         ,
         _countered_ban_skill_ids_cached_byte_size_{0},
+        cloned_skill_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::BattleStateS2C,
+            PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.cloned_skill_ids_)>()
+         }
+        ,
+        _cloned_skill_ids_cached_byte_size_{0},
+        team_a_cloned_skill_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::BattleStateS2C,
+            PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.team_a_cloned_skill_ids_)>()
+         }
+        ,
+        _team_a_cloned_skill_ids_cached_byte_size_{0},
+        team_b_cloned_skill_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::BattleStateS2C,
+            PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.team_b_cloned_skill_ids_)>()
+         }
+        ,
+        _team_b_cloned_skill_ids_cached_byte_size_{0},
         tactical_puzzle_context_{nullptr},
         season_weekly_affix_id_{0u},
         boss_weekly_affix_id_{0u},
@@ -4906,7 +4958,8 @@ inline constexpr BattleStateS2C::Impl_::Impl_(
         spectate_chat_enabled_{false},
         trial_vow_mask_{0u},
         team_a_protected_skill_id_{0u},
-        team_b_protected_skill_id_{0u} {}
+        team_b_protected_skill_id_{0u},
+        skill_clone_rule_{static_cast< ::SkillCloneRuleKind >(0)} {}
 
 template <typename>
 constexpr BattleStateS2C::BattleStateS2C(::_pbi::ConstantInitialized,
@@ -6140,7 +6193,7 @@ const ::uint32_t
         0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_._has_bits_),
-        50, // hasbit index offset
+        54, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.battle_id_),
         PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.round_index_),
         PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.actors_),
@@ -6188,6 +6241,10 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.team_b_protected_skill_id_),
         PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.countered_ban_skill_ids_),
         PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.spectate_chat_enabled_),
+        PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.skill_clone_rule_),
+        PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.cloned_skill_ids_),
+        PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.team_a_cloned_skill_ids_),
+        PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.team_b_cloned_skill_ids_),
         10,
         11,
         0,
@@ -6219,22 +6276,26 @@ const ::uint32_t
         30,
         8,
         9,
+        45,
+        41,
         42,
-        38,
-        39,
         31,
         32,
-        40,
-        41,
+        43,
+        44,
         33,
         34,
         35,
-        44,
-        37,
-        45,
-        46,
+        47,
+        40,
+        48,
+        49,
         36,
-        43,
+        46,
+        50,
+        37,
+        38,
+        39,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::BattleStartS2C, _impl_._has_bits_),
         5, // hasbit index offset
@@ -6420,7 +6481,7 @@ const ::uint32_t
         0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::UpdateBattlePrepRequest, _impl_._has_bits_),
-        11, // hasbit index offset
+        13, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::UpdateBattlePrepRequest, _impl_.battle_id_),
         PROTOBUF_FIELD_OFFSET(::UpdateBattlePrepRequest, _impl_.selected_seal_id_),
         PROTOBUF_FIELD_OFFSET(::UpdateBattlePrepRequest, _impl_.selected_pet_id_),
@@ -6429,14 +6490,18 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::UpdateBattlePrepRequest, _impl_.banned_skill_ids_),
         PROTOBUF_FIELD_OFFSET(::UpdateBattlePrepRequest, _impl_.update_protected_skill_),
         PROTOBUF_FIELD_OFFSET(::UpdateBattlePrepRequest, _impl_.protected_skill_id_),
-        1,
-        3,
+        PROTOBUF_FIELD_OFFSET(::UpdateBattlePrepRequest, _impl_.update_cloned_skills_),
+        PROTOBUF_FIELD_OFFSET(::UpdateBattlePrepRequest, _impl_.cloned_skill_ids_),
         2,
         4,
+        3,
         5,
-        0,
         6,
+        0,
         7,
+        9,
+        8,
+        1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::UpdateBattlePrepResponse, _impl_._has_bits_),
         5, // hasbit index offset
@@ -6590,37 +6655,37 @@ static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::BattleTelegraphEntry)},
         {21, sizeof(::BattleStateS2C)},
-        {118, sizeof(::BattleStartS2C)},
-        {125, sizeof(::TurnResultS2C)},
-        {140, sizeof(::FestivalBeastSettlementSummary)},
-        {163, sizeof(::BattleEndS2C)},
-        {216, sizeof(::BattleReconnectS2C)},
-        {221, sizeof(::SpectateStateS2C)},
-        {228, sizeof(::SpectateEndS2C)},
-        {237, sizeof(::SubmitBattleActionRequest)},
-        {248, sizeof(::SubmitBattleActionResponse)},
-        {253, sizeof(::GetBattleStateRequest)},
-        {258, sizeof(::StopWatchBattleRequest)},
-        {263, sizeof(::StopWatchBattleResponse)},
-        {268, sizeof(::SetAutoBattleRequest)},
-        {275, sizeof(::SetAutoBattleResponse)},
-        {280, sizeof(::SurrenderBattleRequest)},
-        {287, sizeof(::SurrenderBattleResponse)},
-        {294, sizeof(::SurrenderVoteS2C)},
-        {301, sizeof(::UpdateBattlePrepRequest)},
-        {320, sizeof(::UpdateBattlePrepResponse)},
-        {327, sizeof(::BattlePrepUpdateS2C)},
-        {334, sizeof(::SendBattlePingRequest)},
-        {343, sizeof(::SendBattlePingResponse)},
-        {350, sizeof(::BattlePingS2C)},
-        {357, sizeof(::BattleTicketPayload)},
-        {374, sizeof(::BattleTokenVerifyRequest)},
-        {381, sizeof(::BattleTokenVerifyResponse)},
-        {394, sizeof(::BattleAssignedS2C)},
-        {413, sizeof(::RequestBattleTicketRequest)},
-        {418, sizeof(::RequestBattleTicketResponse)},
-        {425, sizeof(::BattleReplay)},
-        {456, sizeof(::BattleReplayEnvelope)},
+        {126, sizeof(::BattleStartS2C)},
+        {133, sizeof(::TurnResultS2C)},
+        {148, sizeof(::FestivalBeastSettlementSummary)},
+        {171, sizeof(::BattleEndS2C)},
+        {224, sizeof(::BattleReconnectS2C)},
+        {229, sizeof(::SpectateStateS2C)},
+        {236, sizeof(::SpectateEndS2C)},
+        {245, sizeof(::SubmitBattleActionRequest)},
+        {256, sizeof(::SubmitBattleActionResponse)},
+        {261, sizeof(::GetBattleStateRequest)},
+        {266, sizeof(::StopWatchBattleRequest)},
+        {271, sizeof(::StopWatchBattleResponse)},
+        {276, sizeof(::SetAutoBattleRequest)},
+        {283, sizeof(::SetAutoBattleResponse)},
+        {288, sizeof(::SurrenderBattleRequest)},
+        {295, sizeof(::SurrenderBattleResponse)},
+        {302, sizeof(::SurrenderVoteS2C)},
+        {309, sizeof(::UpdateBattlePrepRequest)},
+        {332, sizeof(::UpdateBattlePrepResponse)},
+        {339, sizeof(::BattlePrepUpdateS2C)},
+        {346, sizeof(::SendBattlePingRequest)},
+        {355, sizeof(::SendBattlePingResponse)},
+        {362, sizeof(::BattlePingS2C)},
+        {369, sizeof(::BattleTicketPayload)},
+        {386, sizeof(::BattleTokenVerifyRequest)},
+        {393, sizeof(::BattleTokenVerifyResponse)},
+        {406, sizeof(::BattleAssignedS2C)},
+        {425, sizeof(::RequestBattleTicketRequest)},
+        {430, sizeof(::RequestBattleTicketResponse)},
+        {437, sizeof(::BattleReplay)},
+        {468, sizeof(::BattleReplayEnvelope)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -6669,7 +6734,7 @@ const char descriptor_table_protodef_proto_2fbattle_2fplayer_5fbattle_2eproto[] 
     "e_round\030\003 \001(\r\022\023\n\013intent_kind\030\004 \001(\r\022\016\n\006st"
     "atus\030\005 \001(\r\022\r\n\005label\030\006 \001(\t\022\027\n\017telegraph_r"
     "ound\030\007 \001(\r\022\025\n\rstate_version\030\010 \001(\004\022\030\n\020tar"
-    "get_actor_ids\030\t \003(\004\"\323\014\n\016BattleStateS2C\022\021"
+    "get_actor_ids\030\t \003(\004\"\336\r\n\016BattleStateS2C\022\021"
     "\n\tbattle_id\030\001 \001(\004\022\023\n\013round_index\030\002 \001(\r\022!"
     "\n\006actors\030\003 \003(\0132\021.BattleActorState\022\032\n\022act"
     "ion_deadline_ms\030\004 \001(\004\022 \n\007outcome\030\005 \001(\0162\017"
@@ -6710,157 +6775,162 @@ const char descriptor_table_protodef_proto_2fbattle_2fplayer_5fbattle_2eproto[] 
     "otected_skill_id\030, \001(\r\022!\n\031team_b_protect"
     "ed_skill_id\030- \001(\r\022\037\n\027countered_ban_skill"
     "_ids\030. \003(\r\022\035\n\025spectate_chat_enabled\030/ \001("
-    "\010\"C\n\016BattleStartS2C\022\021\n\tbattle_id\030\001 \001(\004\022\036"
-    "\n\005state\030\002 \001(\0132\017.BattleStateS2C\"\303\001\n\rTurnR"
-    "esultS2C\022\021\n\tbattle_id\030\001 \001(\004\022\023\n\013round_ind"
-    "ex\030\002 \001(\r\022 \n\006events\030\003 \003(\0132\020.BattleEventIt"
-    "em\022\036\n\005state\030\004 \001(\0132\017.BattleStateS2C\022\024\n\014ac"
-    "tion_order\030\005 \003(\004\0222\n\023resolved_telegraphs\030"
-    "\006 \003(\0132\025.BattleTelegraphEntry\"\307\002\n\036Festiva"
-    "lBeastSettlementSummary\022\034\n\024activity_inst"
-    "ance_id\030\001 \001(\r\022\027\n\017reward_identity\030\002 \001(\t\022\023"
-    "\n\013wins_before\030\003 \001(\r\022\022\n\nwins_after\030\004 \001(\r\022"
-    "\025\n\rrequired_wins\030\005 \001(\r\022\026\n\016newly_eligible"
-    "\030\006 \001(\010\022\034\n\024material_units_added\030\007 \001(\r\022%\n\035"
-    "material_tradable_units_added\030\010 \001(\r\022&\n\036m"
-    "aterial_available_units_after\030\t \001(\004\022)\n!m"
-    "aterial_earnable_remaining_after\030\n \001(\r\"\254"
-    "\006\n\014BattleEndS2C\022\021\n\tbattle_id\030\001 \001(\004\022 \n\007ou"
-    "tcome\030\002 \001(\0162\017.eBattleOutcome\022)\n\nsettleme"
-    "nt\030\003 \001(\0132\025.BattleSettlementData\022\024\n\014items"
-    "_mailed\030\004 \001(\010\022#\n\033material_credit_units_a"
-    "dded\030\005 \001(\r\022\021\n\tseason_id\030\006 \001(\r\022%\n\035materia"
-    "l_tradable_units_added\030\007 \001(\r\022$\n\034material"
-    "_pvp_loss_ineligible\030\010 \001(\010\022B\n\031festival_b"
-    "east_settlement\030\t \001(\0132\037.FestivalBeastSet"
-    "tlementSummary\022 \n\030season_seal_points_add"
-    "ed\030\n \001(\r\022\"\n\032season_seal_progress_after\030\013"
-    " \001(\r\022\036\n\026season_seal_max_points\030\014 \001(\r\022#\n\033"
-    "season_honor_newly_unlocked\030\r \001(\010\022\024\n\014lev"
-    "el_before\030\016 \001(\r\022\023\n\013level_after\030\017 \001(\r\022\020\n\010"
-    "exp_gain\030\020 \001(\004\022\023\n\013silver_gain\030\021 \001(\004\022\027\n\017t"
-    "otal_exp_after\030\022 \001(\004\022\034\n\024next_level_total"
-    "_exp\030\023 \001(\004\022 \n\030battle_silver_diminished\030\024"
-    " \001(\010\022\035\n\025retro_honor_season_id\030\025 \001(\r\022 \n\030r"
-    "etro_honor_points_added\030\026 \001(\r\022\"\n\032retro_h"
-    "onor_progress_after\030\027 \001(\r\022\036\n\026retro_honor"
-    "_max_points\030\030 \001(\r\022\"\n\032retro_honor_newly_u"
-    "nlocked\030\031 \001(\010\"\'\n\022BattleReconnectS2C\022\021\n\tb"
-    "attle_id\030\001 \001(\004\"J\n\020SpectateStateS2C\022\036\n\005st"
-    "ate\030\001 \001(\0132\017.BattleStateS2C\022\026\n\016observer_c"
-    "ount\030\002 \001(\r\"j\n\016SpectateEndS2C\022\021\n\tbattle_i"
-    "d\030\001 \001(\004\022 \n\007outcome\030\002 \001(\0162\017.eBattleOutcom"
-    "e\022#\n\006reason\030\003 \001(\0162\023.eSpectateEndReason\"t"
-    "\n\031SubmitBattleActionRequest\022\021\n\tbattle_id"
-    "\030\001 \001(\004\022\035\n\006action\030\002 \001(\0132\r.BattleAction\022\020\n"
-    "\010actor_id\030\003 \001(\004\022\023\n\013round_index\030\004 \001(\r\"D\n\032"
-    "SubmitBattleActionResponse\022&\n\rerror_mess"
-    "age\030\001 \001(\0132\017.TipInfoMessage\"*\n\025GetBattleS"
-    "tateRequest\022\021\n\tbattle_id\030\001 \001(\004\"+\n\026StopWa"
-    "tchBattleRequest\022\021\n\tbattle_id\030\001 \001(\004\"A\n\027S"
-    "topWatchBattleResponse\022&\n\rerror_message\030"
-    "\001 \001(\0132\017.TipInfoMessage\":\n\024SetAutoBattleR"
-    "equest\022\021\n\tbattle_id\030\001 \001(\004\022\017\n\007enabled\030\002 \001"
-    "(\010\"\?\n\025SetAutoBattleResponse\022&\n\rerror_mes"
-    "sage\030\001 \001(\0132\017.TipInfoMessage\":\n\026Surrender"
-    "BattleRequest\022\021\n\tbattle_id\030\001 \001(\004\022\r\n\005agre"
-    "e\030\002 \001(\010\"p\n\027SurrenderBattleResponse\022&\n\rer"
-    "ror_message\030\001 \001(\0132\017.TipInfoMessage\022-\n\nvo"
-    "te_state\030\002 \001(\0132\031.BattleSurrenderVoteStat"
-    "e\"T\n\020SurrenderVoteS2C\022\021\n\tbattle_id\030\001 \001(\004"
-    "\022-\n\nvote_state\030\002 \001(\0132\031.BattleSurrenderVo"
-    "teState\"\342\001\n\027UpdateBattlePrepRequest\022\021\n\tb"
-    "attle_id\030\001 \001(\004\022\030\n\020selected_seal_id\030\002 \001(\r"
-    "\022\027\n\017selected_pet_id\030\003 \001(\004\022\r\n\005ready\030\004 \001(\010"
-    "\022\034\n\024update_banned_skills\030\005 \001(\010\022\030\n\020banned"
-    "_skill_ids\030\006 \003(\r\022\036\n\026update_protected_ski"
-    "ll\030\007 \001(\010\022\032\n\022protected_skill_id\030\010 \001(\r\"h\n\030"
-    "UpdateBattlePrepResponse\022&\n\rerror_messag"
-    "e\030\001 \001(\0132\017.TipInfoMessage\022$\n\nprep_state\030\002"
-    " \001(\0132\020.BattlePrepState\"N\n\023BattlePrepUpda"
-    "teS2C\022\021\n\tbattle_id\030\001 \001(\004\022$\n\nprep_state\030\002"
-    " \001(\0132\020.BattlePrepState\"b\n\025SendBattlePing"
-    "Request\022\021\n\tbattle_id\030\001 \001(\004\022\027\n\017target_act"
-    "or_id\030\002 \001(\004\022\035\n\004kind\030\003 \001(\0162\017.BattlePingKi"
-    "nd\"c\n\026SendBattlePingResponse\022&\n\rerror_me"
-    "ssage\030\001 \001(\0132\017.TipInfoMessage\022!\n\004ping\030\002 \001"
-    "(\0132\023.BattleTacticalPing\"E\n\rBattlePingS2C"
-    "\022\021\n\tbattle_id\030\001 \001(\004\022!\n\004ping\030\002 \001(\0132\023.Batt"
-    "leTacticalPing\"\307\001\n\023BattleTicketPayload\022\021"
-    "\n\tbattle_id\030\001 \001(\004\022\021\n\tplayer_id\030\002 \001(\004\022\026\n\016"
-    "battle_node_id\030\003 \001(\r\022\032\n\022battle_instance_"
-    "id\030\004 \001(\t\022\024\n\014expire_at_ms\030\005 \001(\004\022 \n\004role\030\006"
-    " \001(\0162\022.eBattleTicketRole\022\036\n\026spectator_op"
-    "eration_id\030\007 \001(\t\">\n\030BattleTokenVerifyReq"
-    "uest\022\017\n\007payload\030\001 \001(\014\022\021\n\tsignature\030\002 \001(\014"
-    "\"\213\001\n\031BattleTokenVerifyResponse\022\017\n\007succes"
-    "s\030\001 \001(\010\022\r\n\005error\030\002 \001(\t\022\021\n\tbattle_id\030\003 \001("
-    "\004\022\035\n\025heartbeat_interval_ms\030\004 \001(\r\022\034\n\024hear"
-    "tbeat_timeout_ms\030\005 \001(\r\"\272\001\n\021BattleAssigne"
-    "dS2C\022\021\n\tbattle_id\030\001 \001(\004\022\014\n\004host\030\002 \001(\t\022\014\n"
-    "\004port\030\003 \001(\r\022\025\n\rtoken_payload\030\004 \001(\014\022\027\n\017to"
-    "ken_signature\030\005 \001(\014\022\024\n\014expire_at_ms\030\006 \001("
-    "\004\022 \n\004role\030\007 \001(\0162\022.eBattleTicketRole\022\016\n\006w"
-    "s_url\030\010 \001(\t\"/\n\032RequestBattleTicketReques"
-    "t\022\021\n\tbattle_id\030\001 \001(\004\"m\n\033RequestBattleTic"
-    "ketResponse\022&\n\rerror_message\030\001 \001(\0132\017.Tip"
-    "InfoMessage\022&\n\nassignment\030\002 \001(\0132\022.Battle"
-    "AssignedS2C\"\255\003\n\014BattleReplay\022\021\n\tbattle_i"
-    "d\030\001 \001(\004\022\022\n\nmatch_mode\030\002 \001(\r\022\030\n\020battle_co"
-    "nfig_id\030\003 \001(\r\022\025\n\rstarted_at_ms\030\004 \001(\004\022\026\n\016"
-    "finished_at_ms\030\005 \001(\004\022 \n\007outcome\030\006 \001(\0162\017."
-    "eBattleOutcome\022+\n\nend_reason\030\007 \001(\0162\027.eBa"
-    "ttleReplayEndReason\022\024\n\014total_rounds\030\010 \001("
-    "\r\022\031\n\021table_fingerprint\030\t \001(\t\022$\n\013start_st"
-    "ate\030\n \001(\0132\017.BattleStateS2C\022\036\n\006rounds\030\013 \003"
-    "(\0132\016.TurnResultS2C\022$\n\013final_state\030\014 \001(\0132"
-    "\017.BattleStateS2C\022\021\n\ttruncated\030\r \001(\010\022.\n\014a"
-    "ctor_builds\030\016 \003(\0132\030.BattleActorBuildSumm"
-    "ary\"v\n\024BattleReplayEnvelope\022\026\n\016format_ve"
-    "rsion\030\001 \001(\r\022\"\n\005codec\030\002 \001(\0162\023.eBattleRepl"
-    "ayCodec\022\021\n\traw_bytes\030\003 \001(\r\022\017\n\007payload\030\004 "
-    "\001(\014*\246\001\n\022eSpectateEndReason\022\025\n\021SPECTATE_E"
-    "ND_NONE\020\000\022 \n\034SPECTATE_END_BATTLE_FINISHE"
-    "D\020\001\022\037\n\033SPECTATE_END_BATTLE_ABORTED\020\002\022\030\n\024"
-    "SPECTATE_END_REMOVED\020\003\022\034\n\030SPECTATE_END_S"
-    "OURCE_LOST\020\004*u\n\021eBattleTicketRole\022\033\n\027BAT"
-    "TLE_TICKET_ROLE_NONE\020\000\022\"\n\036BATTLE_TICKET_"
-    "ROLE_PARTICIPANT\020\001\022\037\n\033BATTLE_TICKET_ROLE"
-    "_OBSERVER\020\002*P\n\022eBattleReplayCodec\022\034\n\030BAT"
-    "TLE_REPLAY_CODEC_NONE\020\000\022\034\n\030BATTLE_REPLAY"
-    "_CODEC_GZIP\020\001*\200\001\n\026eBattleReplayEndReason"
-    "\022!\n\035BATTLE_REPLAY_END_UNSPECIFIED\020\000\022\036\n\032B"
-    "ATTLE_REPLAY_END_FINISHED\020\001\022#\n\037BATTLE_RE"
-    "PLAY_END_DEADLINE_DRAW\020\0022\342\010\n\022BattleClien"
-    "tPlayer\022M\n\022SubmitBattleAction\022\032.SubmitBa"
-    "ttleActionRequest\032\033.SubmitBattleActionRe"
-    "sponse\0229\n\016GetBattleState\022\026.GetBattleStat"
-    "eRequest\032\017.BattleStateS2C\0223\n\021NotifyBattl"
-    "eStart\022\017.BattleStartS2C\032\006.Empty\"\005\210\231\310\001\002\0221"
-    "\n\020NotifyTurnResult\022\016.TurnResultS2C\032\006.Emp"
-    "ty\"\005\210\231\310\001\002\022/\n\017NotifyBattleEnd\022\r.BattleEnd"
-    "S2C\032\006.Empty\"\005\210\231\310\001\002\022;\n\025NotifyBattleReconn"
-    "ect\022\023.BattleReconnectS2C\032\006.Empty\"\005\210\231\310\001\002\022"
-    "D\n\017StopWatchBattle\022\027.StopWatchBattleRequ"
-    "est\032\030.StopWatchBattleResponse\022>\n\rSetAuto"
-    "Battle\022\025.SetAutoBattleRequest\032\026.SetAutoB"
-    "attleResponse\0227\n\023NotifySpectateState\022\021.S"
-    "pectateStateS2C\032\006.Empty\"\005\210\231\310\001\002\0229\n\030Notify"
-    "SpectateTurnResult\022\016.TurnResultS2C\032\006.Emp"
-    "ty\"\005\210\231\310\001\002\0223\n\021NotifySpectateEnd\022\017.Spectat"
-    "eEndS2C\032\006.Empty\"\005\210\231\310\001\002\0229\n\024NotifyBattleAs"
-    "signed\022\022.BattleAssignedS2C\032\006.Empty\"\005\210\231\310\001"
-    "\002\022D\n\017SurrenderBattle\022\027.SurrenderBattleRe"
-    "quest\032\030.SurrenderBattleResponse\0227\n\023Notif"
-    "ySurrenderVote\022\021.SurrenderVoteS2C\032\006.Empt"
-    "y\"\005\210\231\310\001\002\022G\n\020UpdateBattlePrep\022\030.UpdateBat"
-    "tlePrepRequest\032\031.UpdateBattlePrepRespons"
-    "e\022=\n\026NotifyBattlePrepUpdate\022\024.BattlePrep"
-    "UpdateS2C\032\006.Empty\"\005\210\231\310\001\002\022A\n\016SendBattlePi"
-    "ng\022\026.SendBattlePingRequest\032\027.SendBattleP"
-    "ingResponse\0221\n\020NotifyBattlePing\022\016.Battle"
-    "PingS2C\032\006.Empty\"\005\210\231\310\001\002\032\005\210\250\303\001\001B\014Z\006battle\230"
-    "\324a\036b\006proto3"
+    "\010\022-\n\020skill_clone_rule\0300 \001(\0162\023.SkillClone"
+    "RuleKind\022\030\n\020cloned_skill_ids\0301 \003(\r\022\037\n\027te"
+    "am_a_cloned_skill_ids\0302 \003(\r\022\037\n\027team_b_cl"
+    "oned_skill_ids\0303 \003(\r\"C\n\016BattleStartS2C\022\021"
+    "\n\tbattle_id\030\001 \001(\004\022\036\n\005state\030\002 \001(\0132\017.Battl"
+    "eStateS2C\"\303\001\n\rTurnResultS2C\022\021\n\tbattle_id"
+    "\030\001 \001(\004\022\023\n\013round_index\030\002 \001(\r\022 \n\006events\030\003 "
+    "\003(\0132\020.BattleEventItem\022\036\n\005state\030\004 \001(\0132\017.B"
+    "attleStateS2C\022\024\n\014action_order\030\005 \003(\004\0222\n\023r"
+    "esolved_telegraphs\030\006 \003(\0132\025.BattleTelegra"
+    "phEntry\"\307\002\n\036FestivalBeastSettlementSumma"
+    "ry\022\034\n\024activity_instance_id\030\001 \001(\r\022\027\n\017rewa"
+    "rd_identity\030\002 \001(\t\022\023\n\013wins_before\030\003 \001(\r\022\022"
+    "\n\nwins_after\030\004 \001(\r\022\025\n\rrequired_wins\030\005 \001("
+    "\r\022\026\n\016newly_eligible\030\006 \001(\010\022\034\n\024material_un"
+    "its_added\030\007 \001(\r\022%\n\035material_tradable_uni"
+    "ts_added\030\010 \001(\r\022&\n\036material_available_uni"
+    "ts_after\030\t \001(\004\022)\n!material_earnable_rema"
+    "ining_after\030\n \001(\r\"\254\006\n\014BattleEndS2C\022\021\n\tba"
+    "ttle_id\030\001 \001(\004\022 \n\007outcome\030\002 \001(\0162\017.eBattle"
+    "Outcome\022)\n\nsettlement\030\003 \001(\0132\025.BattleSett"
+    "lementData\022\024\n\014items_mailed\030\004 \001(\010\022#\n\033mate"
+    "rial_credit_units_added\030\005 \001(\r\022\021\n\tseason_"
+    "id\030\006 \001(\r\022%\n\035material_tradable_units_adde"
+    "d\030\007 \001(\r\022$\n\034material_pvp_loss_ineligible\030"
+    "\010 \001(\010\022B\n\031festival_beast_settlement\030\t \001(\013"
+    "2\037.FestivalBeastSettlementSummary\022 \n\030sea"
+    "son_seal_points_added\030\n \001(\r\022\"\n\032season_se"
+    "al_progress_after\030\013 \001(\r\022\036\n\026season_seal_m"
+    "ax_points\030\014 \001(\r\022#\n\033season_honor_newly_un"
+    "locked\030\r \001(\010\022\024\n\014level_before\030\016 \001(\r\022\023\n\013le"
+    "vel_after\030\017 \001(\r\022\020\n\010exp_gain\030\020 \001(\004\022\023\n\013sil"
+    "ver_gain\030\021 \001(\004\022\027\n\017total_exp_after\030\022 \001(\004\022"
+    "\034\n\024next_level_total_exp\030\023 \001(\004\022 \n\030battle_"
+    "silver_diminished\030\024 \001(\010\022\035\n\025retro_honor_s"
+    "eason_id\030\025 \001(\r\022 \n\030retro_honor_points_add"
+    "ed\030\026 \001(\r\022\"\n\032retro_honor_progress_after\030\027"
+    " \001(\r\022\036\n\026retro_honor_max_points\030\030 \001(\r\022\"\n\032"
+    "retro_honor_newly_unlocked\030\031 \001(\010\"\'\n\022Batt"
+    "leReconnectS2C\022\021\n\tbattle_id\030\001 \001(\004\"J\n\020Spe"
+    "ctateStateS2C\022\036\n\005state\030\001 \001(\0132\017.BattleSta"
+    "teS2C\022\026\n\016observer_count\030\002 \001(\r\"j\n\016Spectat"
+    "eEndS2C\022\021\n\tbattle_id\030\001 \001(\004\022 \n\007outcome\030\002 "
+    "\001(\0162\017.eBattleOutcome\022#\n\006reason\030\003 \001(\0162\023.e"
+    "SpectateEndReason\"t\n\031SubmitBattleActionR"
+    "equest\022\021\n\tbattle_id\030\001 \001(\004\022\035\n\006action\030\002 \001("
+    "\0132\r.BattleAction\022\020\n\010actor_id\030\003 \001(\004\022\023\n\013ro"
+    "und_index\030\004 \001(\r\"D\n\032SubmitBattleActionRes"
+    "ponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMe"
+    "ssage\"*\n\025GetBattleStateRequest\022\021\n\tbattle"
+    "_id\030\001 \001(\004\"+\n\026StopWatchBattleRequest\022\021\n\tb"
+    "attle_id\030\001 \001(\004\"A\n\027StopWatchBattleRespons"
+    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
+    "e\":\n\024SetAutoBattleRequest\022\021\n\tbattle_id\030\001"
+    " \001(\004\022\017\n\007enabled\030\002 \001(\010\"\?\n\025SetAutoBattleRe"
+    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
+    "essage\":\n\026SurrenderBattleRequest\022\021\n\tbatt"
+    "le_id\030\001 \001(\004\022\r\n\005agree\030\002 \001(\010\"p\n\027SurrenderB"
+    "attleResponse\022&\n\rerror_message\030\001 \001(\0132\017.T"
+    "ipInfoMessage\022-\n\nvote_state\030\002 \001(\0132\031.Batt"
+    "leSurrenderVoteState\"T\n\020SurrenderVoteS2C"
+    "\022\021\n\tbattle_id\030\001 \001(\004\022-\n\nvote_state\030\002 \001(\0132"
+    "\031.BattleSurrenderVoteState\"\232\002\n\027UpdateBat"
+    "tlePrepRequest\022\021\n\tbattle_id\030\001 \001(\004\022\030\n\020sel"
+    "ected_seal_id\030\002 \001(\r\022\027\n\017selected_pet_id\030\003"
+    " \001(\004\022\r\n\005ready\030\004 \001(\010\022\034\n\024update_banned_ski"
+    "lls\030\005 \001(\010\022\030\n\020banned_skill_ids\030\006 \003(\r\022\036\n\026u"
+    "pdate_protected_skill\030\007 \001(\010\022\032\n\022protected"
+    "_skill_id\030\010 \001(\r\022\034\n\024update_cloned_skills\030"
+    "\t \001(\010\022\030\n\020cloned_skill_ids\030\n \003(\r\"h\n\030Updat"
+    "eBattlePrepResponse\022&\n\rerror_message\030\001 \001"
+    "(\0132\017.TipInfoMessage\022$\n\nprep_state\030\002 \001(\0132"
+    "\020.BattlePrepState\"N\n\023BattlePrepUpdateS2C"
+    "\022\021\n\tbattle_id\030\001 \001(\004\022$\n\nprep_state\030\002 \001(\0132"
+    "\020.BattlePrepState\"b\n\025SendBattlePingReque"
+    "st\022\021\n\tbattle_id\030\001 \001(\004\022\027\n\017target_actor_id"
+    "\030\002 \001(\004\022\035\n\004kind\030\003 \001(\0162\017.BattlePingKind\"c\n"
+    "\026SendBattlePingResponse\022&\n\rerror_message"
+    "\030\001 \001(\0132\017.TipInfoMessage\022!\n\004ping\030\002 \001(\0132\023."
+    "BattleTacticalPing\"E\n\rBattlePingS2C\022\021\n\tb"
+    "attle_id\030\001 \001(\004\022!\n\004ping\030\002 \001(\0132\023.BattleTac"
+    "ticalPing\"\307\001\n\023BattleTicketPayload\022\021\n\tbat"
+    "tle_id\030\001 \001(\004\022\021\n\tplayer_id\030\002 \001(\004\022\026\n\016battl"
+    "e_node_id\030\003 \001(\r\022\032\n\022battle_instance_id\030\004 "
+    "\001(\t\022\024\n\014expire_at_ms\030\005 \001(\004\022 \n\004role\030\006 \001(\0162"
+    "\022.eBattleTicketRole\022\036\n\026spectator_operati"
+    "on_id\030\007 \001(\t\">\n\030BattleTokenVerifyRequest\022"
+    "\017\n\007payload\030\001 \001(\014\022\021\n\tsignature\030\002 \001(\014\"\213\001\n\031"
+    "BattleTokenVerifyResponse\022\017\n\007success\030\001 \001"
+    "(\010\022\r\n\005error\030\002 \001(\t\022\021\n\tbattle_id\030\003 \001(\004\022\035\n\025"
+    "heartbeat_interval_ms\030\004 \001(\r\022\034\n\024heartbeat"
+    "_timeout_ms\030\005 \001(\r\"\272\001\n\021BattleAssignedS2C\022"
+    "\021\n\tbattle_id\030\001 \001(\004\022\014\n\004host\030\002 \001(\t\022\014\n\004port"
+    "\030\003 \001(\r\022\025\n\rtoken_payload\030\004 \001(\014\022\027\n\017token_s"
+    "ignature\030\005 \001(\014\022\024\n\014expire_at_ms\030\006 \001(\004\022 \n\004"
+    "role\030\007 \001(\0162\022.eBattleTicketRole\022\016\n\006ws_url"
+    "\030\010 \001(\t\"/\n\032RequestBattleTicketRequest\022\021\n\t"
+    "battle_id\030\001 \001(\004\"m\n\033RequestBattleTicketRe"
+    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
+    "essage\022&\n\nassignment\030\002 \001(\0132\022.BattleAssig"
+    "nedS2C\"\255\003\n\014BattleReplay\022\021\n\tbattle_id\030\001 \001"
+    "(\004\022\022\n\nmatch_mode\030\002 \001(\r\022\030\n\020battle_config_"
+    "id\030\003 \001(\r\022\025\n\rstarted_at_ms\030\004 \001(\004\022\026\n\016finis"
+    "hed_at_ms\030\005 \001(\004\022 \n\007outcome\030\006 \001(\0162\017.eBatt"
+    "leOutcome\022+\n\nend_reason\030\007 \001(\0162\027.eBattleR"
+    "eplayEndReason\022\024\n\014total_rounds\030\010 \001(\r\022\031\n\021"
+    "table_fingerprint\030\t \001(\t\022$\n\013start_state\030\n"
+    " \001(\0132\017.BattleStateS2C\022\036\n\006rounds\030\013 \003(\0132\016."
+    "TurnResultS2C\022$\n\013final_state\030\014 \001(\0132\017.Bat"
+    "tleStateS2C\022\021\n\ttruncated\030\r \001(\010\022.\n\014actor_"
+    "builds\030\016 \003(\0132\030.BattleActorBuildSummary\"v"
+    "\n\024BattleReplayEnvelope\022\026\n\016format_version"
+    "\030\001 \001(\r\022\"\n\005codec\030\002 \001(\0162\023.eBattleReplayCod"
+    "ec\022\021\n\traw_bytes\030\003 \001(\r\022\017\n\007payload\030\004 \001(\014*\246"
+    "\001\n\022eSpectateEndReason\022\025\n\021SPECTATE_END_NO"
+    "NE\020\000\022 \n\034SPECTATE_END_BATTLE_FINISHED\020\001\022\037"
+    "\n\033SPECTATE_END_BATTLE_ABORTED\020\002\022\030\n\024SPECT"
+    "ATE_END_REMOVED\020\003\022\034\n\030SPECTATE_END_SOURCE"
+    "_LOST\020\004*u\n\021eBattleTicketRole\022\033\n\027BATTLE_T"
+    "ICKET_ROLE_NONE\020\000\022\"\n\036BATTLE_TICKET_ROLE_"
+    "PARTICIPANT\020\001\022\037\n\033BATTLE_TICKET_ROLE_OBSE"
+    "RVER\020\002*P\n\022eBattleReplayCodec\022\034\n\030BATTLE_R"
+    "EPLAY_CODEC_NONE\020\000\022\034\n\030BATTLE_REPLAY_CODE"
+    "C_GZIP\020\001*\200\001\n\026eBattleReplayEndReason\022!\n\035B"
+    "ATTLE_REPLAY_END_UNSPECIFIED\020\000\022\036\n\032BATTLE"
+    "_REPLAY_END_FINISHED\020\001\022#\n\037BATTLE_REPLAY_"
+    "END_DEADLINE_DRAW\020\0022\342\010\n\022BattleClientPlay"
+    "er\022M\n\022SubmitBattleAction\022\032.SubmitBattleA"
+    "ctionRequest\032\033.SubmitBattleActionRespons"
+    "e\0229\n\016GetBattleState\022\026.GetBattleStateRequ"
+    "est\032\017.BattleStateS2C\0223\n\021NotifyBattleStar"
+    "t\022\017.BattleStartS2C\032\006.Empty\"\005\210\231\310\001\002\0221\n\020Not"
+    "ifyTurnResult\022\016.TurnResultS2C\032\006.Empty\"\005\210"
+    "\231\310\001\002\022/\n\017NotifyBattleEnd\022\r.BattleEndS2C\032\006"
+    ".Empty\"\005\210\231\310\001\002\022;\n\025NotifyBattleReconnect\022\023"
+    ".BattleReconnectS2C\032\006.Empty\"\005\210\231\310\001\002\022D\n\017St"
+    "opWatchBattle\022\027.StopWatchBattleRequest\032\030"
+    ".StopWatchBattleResponse\022>\n\rSetAutoBattl"
+    "e\022\025.SetAutoBattleRequest\032\026.SetAutoBattle"
+    "Response\0227\n\023NotifySpectateState\022\021.Specta"
+    "teStateS2C\032\006.Empty\"\005\210\231\310\001\002\0229\n\030NotifySpect"
+    "ateTurnResult\022\016.TurnResultS2C\032\006.Empty\"\005\210"
+    "\231\310\001\002\0223\n\021NotifySpectateEnd\022\017.SpectateEndS"
+    "2C\032\006.Empty\"\005\210\231\310\001\002\0229\n\024NotifyBattleAssigne"
+    "d\022\022.BattleAssignedS2C\032\006.Empty\"\005\210\231\310\001\002\022D\n\017"
+    "SurrenderBattle\022\027.SurrenderBattleRequest"
+    "\032\030.SurrenderBattleResponse\0227\n\023NotifySurr"
+    "enderVote\022\021.SurrenderVoteS2C\032\006.Empty\"\005\210\231"
+    "\310\001\002\022G\n\020UpdateBattlePrep\022\030.UpdateBattlePr"
+    "epRequest\032\031.UpdateBattlePrepResponse\022=\n\026"
+    "NotifyBattlePrepUpdate\022\024.BattlePrepUpdat"
+    "eS2C\032\006.Empty\"\005\210\231\310\001\002\022A\n\016SendBattlePing\022\026."
+    "SendBattlePingRequest\032\027.SendBattlePingRe"
+    "sponse\0221\n\020NotifyBattlePing\022\016.BattlePingS"
+    "2C\032\006.Empty\"\005\210\231\310\001\002\032\005\210\250\303\001\001B\014Z\006battle\230\324a\036b\006"
+    "proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fbattle_2fplayer_5fbattle_2eproto_deps[4] = {
@@ -6873,7 +6943,7 @@ static ::absl::once_flag descriptor_table_proto_2fbattle_2fplayer_5fbattle_2epro
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fbattle_2fplayer_5fbattle_2eproto = {
     false,
     false,
-    8011,
+    8206,
     descriptor_table_protodef_proto_2fbattle_2fplayer_5fbattle_2eproto,
     "proto/battle/player_battle.proto",
     &descriptor_table_proto_2fbattle_2fplayer_5fbattle_2eproto_once,
@@ -7396,7 +7466,7 @@ void BattleStateS2C::clear_self_standby_pets() {
 void BattleStateS2C::clear_tactical_puzzle_context() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (_impl_.tactical_puzzle_context_ != nullptr) _impl_.tactical_puzzle_context_->Clear();
-  ClearHasBit(_impl_._has_bits_[1], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000100U);
 }
 BattleStateS2C::BattleStateS2C(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
@@ -7494,7 +7564,31 @@ PROTOBUF_NDEBUG_INLINE BattleStateS2C::Impl_::Impl_(
           , from.countered_ban_skill_ids_
         }
         ,
-        _countered_ban_skill_ids_cached_byte_size_{0} {}
+        _countered_ban_skill_ids_cached_byte_size_{0},
+        cloned_skill_ids_ {
+          visibility, ::_pbi::InternalMetadataOffset::Build<
+              ::BattleStateS2C,
+              PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.cloned_skill_ids_)>()
+          , from.cloned_skill_ids_
+        }
+        ,
+        _cloned_skill_ids_cached_byte_size_{0},
+        team_a_cloned_skill_ids_ {
+          visibility, ::_pbi::InternalMetadataOffset::Build<
+              ::BattleStateS2C,
+              PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.team_a_cloned_skill_ids_)>()
+          , from.team_a_cloned_skill_ids_
+        }
+        ,
+        _team_a_cloned_skill_ids_cached_byte_size_{0},
+        team_b_cloned_skill_ids_ {
+          visibility, ::_pbi::InternalMetadataOffset::Build<
+              ::BattleStateS2C,
+              PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.team_b_cloned_skill_ids_)>()
+          , from.team_b_cloned_skill_ids_
+        }
+        ,
+        _team_b_cloned_skill_ids_cached_byte_size_{0} {}
 
 BattleStateS2C::BattleStateS2C(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -7534,16 +7628,16 @@ BattleStateS2C::BattleStateS2C(
                offsetof(Impl_, battle_id_) +
                sizeof(Impl_::team_b_formation_id_));
   cached_has_bits = _impl_._has_bits_[1];
-  _impl_.tactical_puzzle_context_ = (CheckHasBit(cached_has_bits, 0x00000020U))
+  _impl_.tactical_puzzle_context_ = (CheckHasBit(cached_has_bits, 0x00000100U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.tactical_puzzle_context_)
                 : nullptr;
   ::memcpy(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, season_weekly_affix_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, season_weekly_affix_id_),
-           offsetof(Impl_, team_b_protected_skill_id_) -
+           offsetof(Impl_, skill_clone_rule_) -
                offsetof(Impl_, season_weekly_affix_id_) +
-               sizeof(Impl_::team_b_protected_skill_id_));
+               sizeof(Impl_::skill_clone_rule_));
 
   // @@protoc_insertion_point(copy_constructor:BattleStateS2C)
 }
@@ -7610,7 +7704,25 @@ PROTOBUF_NDEBUG_INLINE BattleStateS2C::Impl_::Impl_(
             PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.countered_ban_skill_ids_)>()
          }
         ,
-        _countered_ban_skill_ids_cached_byte_size_{0} {}
+        _countered_ban_skill_ids_cached_byte_size_{0},
+        cloned_skill_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::BattleStateS2C,
+            PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.cloned_skill_ids_)>()
+         }
+        ,
+        _cloned_skill_ids_cached_byte_size_{0},
+        team_a_cloned_skill_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::BattleStateS2C,
+            PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.team_a_cloned_skill_ids_)>()
+         }
+        ,
+        _team_a_cloned_skill_ids_cached_byte_size_{0},
+        team_b_cloned_skill_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::BattleStateS2C,
+            PROTOBUF_FIELD_OFFSET(::BattleStateS2C, _impl_.team_b_cloned_skill_ids_)>()
+         }
+        ,
+        _team_b_cloned_skill_ids_cached_byte_size_{0} {}
 
 inline void BattleStateS2C::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -7623,9 +7735,9 @@ inline void BattleStateS2C::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, tactical_puzzle_context_),
            0,
-           offsetof(Impl_, team_b_protected_skill_id_) -
+           offsetof(Impl_, skill_clone_rule_) -
                offsetof(Impl_, tactical_puzzle_context_) +
-               sizeof(Impl_::team_b_protected_skill_id_));
+               sizeof(Impl_::skill_clone_rule_));
 }
 BattleStateS2C::~BattleStateS2C() {
   // @@protoc_insertion_point(destructor:BattleStateS2C)
@@ -7739,7 +7851,7 @@ PROTOBUF_NOINLINE void BattleStateS2C::Clear() {
     }
   }
   cached_has_bits = _impl_._has_bits_[1];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _impl_.self_standby_pets_.Clear();
     }
@@ -7756,19 +7868,28 @@ PROTOBUF_NOINLINE void BattleStateS2C::Clear() {
       _impl_.countered_ban_skill_ids_.Clear();
     }
     if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      ABSL_DCHECK(_impl_.tactical_puzzle_context_ != nullptr);
-      _impl_.tactical_puzzle_context_->Clear();
+      _impl_.cloned_skill_ids_.Clear();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      _impl_.team_a_cloned_skill_ids_.Clear();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      _impl_.team_b_cloned_skill_ids_.Clear();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000c0U)) {
-    ::memset(&_impl_.season_weekly_affix_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.boss_weekly_affix_id_) -
-        reinterpret_cast<char*>(&_impl_.season_weekly_affix_id_)) + sizeof(_impl_.boss_weekly_affix_id_));
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    ABSL_DCHECK(_impl_.tactical_puzzle_context_ != nullptr);
+    _impl_.tactical_puzzle_context_->Clear();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
-    ::memset(&_impl_.self_summon_pet_remaining_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.team_b_protected_skill_id_) -
-        reinterpret_cast<char*>(&_impl_.self_summon_pet_remaining_)) + sizeof(_impl_.team_b_protected_skill_id_));
+  if (BatchCheckHasBit(cached_has_bits, 0x0000fe00U)) {
+    ::memset(&_impl_.season_weekly_affix_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.trial_vow_mask_) -
+        reinterpret_cast<char*>(&_impl_.season_weekly_affix_id_)) + sizeof(_impl_.trial_vow_mask_));
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
+    ::memset(&_impl_.team_a_protected_skill_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.skill_clone_rule_) -
+        reinterpret_cast<char*>(&_impl_.team_a_protected_skill_id_)) + sizeof(_impl_.skill_clone_rule_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -8082,7 +8203,7 @@ PROTOBUF_NOINLINE void BattleStateS2C::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[1];
   // bool wuxing_synergy_active_this_round = 32;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_wuxing_synergy_active_this_round() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -8091,7 +8212,7 @@ PROTOBUF_NOINLINE void BattleStateS2C::Clear() {
   }
 
   // uint32 season_weekly_affix_id = 33;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_season_weekly_affix_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8100,7 +8221,7 @@ PROTOBUF_NOINLINE void BattleStateS2C::Clear() {
   }
 
   // uint32 boss_weekly_affix_id = 34;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_boss_weekly_affix_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8137,7 +8258,7 @@ PROTOBUF_NOINLINE void BattleStateS2C::Clear() {
   }
 
   // uint32 self_summon_pet_remaining = 37;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_self_summon_pet_remaining() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8146,7 +8267,7 @@ PROTOBUF_NOINLINE void BattleStateS2C::Clear() {
   }
 
   // uint32 summon_pet_unlock_round = 38;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_summon_pet_unlock_round() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8188,7 +8309,7 @@ PROTOBUF_NOINLINE void BattleStateS2C::Clear() {
   }
 
   // uint32 trial_vow_mask = 42;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
     if (this_._internal_trial_vow_mask() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8197,14 +8318,14 @@ PROTOBUF_NOINLINE void BattleStateS2C::Clear() {
   }
 
   // .TacticalPuzzleBattleContext tactical_puzzle_context = 43;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         43, *this_._impl_.tactical_puzzle_context_, this_._impl_.tactical_puzzle_context_->GetCachedSize(), target,
         stream);
   }
 
   // uint32 team_a_protected_skill_id = 44;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
     if (this_._internal_team_a_protected_skill_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8213,7 +8334,7 @@ PROTOBUF_NOINLINE void BattleStateS2C::Clear() {
   }
 
   // uint32 team_b_protected_skill_id = 45;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
     if (this_._internal_team_b_protected_skill_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8233,11 +8354,53 @@ PROTOBUF_NOINLINE void BattleStateS2C::Clear() {
   }
 
   // bool spectate_chat_enabled = 47;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
     if (this_._internal_spectate_chat_enabled() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
           47, this_._internal_spectate_chat_enabled(), target);
+    }
+  }
+
+  // .SkillCloneRuleKind skill_clone_rule = 48;
+  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (this_._internal_skill_clone_rule() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteEnumToArray(
+          48, this_._internal_skill_clone_rule(), target);
+    }
+  }
+
+  // repeated uint32 cloned_skill_ids = 49;
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    {
+      int byte_size = this_._impl_._cloned_skill_ids_cached_byte_size_.Get();
+      if (byte_size > 0) {
+        target = stream->WriteUInt32Packed(
+            49, this_._internal_cloned_skill_ids(), byte_size, target);
+      }
+    }
+  }
+
+  // repeated uint32 team_a_cloned_skill_ids = 50;
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    {
+      int byte_size = this_._impl_._team_a_cloned_skill_ids_cached_byte_size_.Get();
+      if (byte_size > 0) {
+        target = stream->WriteUInt32Packed(
+            50, this_._internal_team_a_cloned_skill_ids(), byte_size, target);
+      }
+    }
+  }
+
+  // repeated uint32 team_b_cloned_skill_ids = 51;
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    {
+      int byte_size = this_._impl_._team_b_cloned_skill_ids_cached_byte_size_.Get();
+      if (byte_size > 0) {
+        target = stream->WriteUInt32Packed(
+            51, this_._internal_team_b_cloned_skill_ids(), byte_size, target);
+      }
     }
   }
 
@@ -8525,72 +8688,102 @@ PROTOBUF_NOINLINE void BattleStateS2C::Clear() {
               this_._internal_countered_ban_skill_ids(), 2,
               this_._impl_._countered_ban_skill_ids_cached_byte_size_);
     }
-    // .TacticalPuzzleBattleContext tactical_puzzle_context = 43;
+    // repeated uint32 cloned_skill_ids = 49;
     if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      total_size +=
+          ::_pbi::WireFormatLite::UInt32SizeWithPackedTagSize(
+              this_._internal_cloned_skill_ids(), 2,
+              this_._impl_._cloned_skill_ids_cached_byte_size_);
+    }
+    // repeated uint32 team_a_cloned_skill_ids = 50;
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      total_size +=
+          ::_pbi::WireFormatLite::UInt32SizeWithPackedTagSize(
+              this_._internal_team_a_cloned_skill_ids(), 2,
+              this_._impl_._team_a_cloned_skill_ids_cached_byte_size_);
+    }
+    // repeated uint32 team_b_cloned_skill_ids = 51;
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      total_size +=
+          ::_pbi::WireFormatLite::UInt32SizeWithPackedTagSize(
+              this_._internal_team_b_cloned_skill_ids(), 2,
+              this_._impl_._team_b_cloned_skill_ids_cached_byte_size_);
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
+    // .TacticalPuzzleBattleContext tactical_puzzle_context = 43;
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       total_size += 2 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.tactical_puzzle_context_);
     }
     // uint32 season_weekly_affix_id = 33;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_season_weekly_affix_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_season_weekly_affix_id());
       }
     }
     // uint32 boss_weekly_affix_id = 34;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_boss_weekly_affix_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_boss_weekly_affix_id());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
     // uint32 self_summon_pet_remaining = 37;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_self_summon_pet_remaining() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_self_summon_pet_remaining());
       }
     }
     // uint32 summon_pet_unlock_round = 38;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_summon_pet_unlock_round() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_summon_pet_unlock_round());
       }
     }
     // bool wuxing_synergy_active_this_round = 32;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_wuxing_synergy_active_this_round() != 0) {
         total_size += 3;
       }
     }
     // bool spectate_chat_enabled = 47;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (this_._internal_spectate_chat_enabled() != 0) {
         total_size += 3;
       }
     }
     // uint32 trial_vow_mask = 42;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (this_._internal_trial_vow_mask() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_trial_vow_mask());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
     // uint32 team_a_protected_skill_id = 44;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_team_a_protected_skill_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_team_a_protected_skill_id());
       }
     }
     // uint32 team_b_protected_skill_id = 45;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (this_._internal_team_b_protected_skill_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_team_b_protected_skill_id());
+      }
+    }
+    // .SkillCloneRuleKind skill_clone_rule = 48;
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+      if (this_._internal_skill_clone_rule() != 0) {
+        total_size += 2 +
+                      ::_pbi::WireFormatLite::EnumSize(this_._internal_skill_clone_rule());
       }
     }
   }
@@ -8813,6 +9006,17 @@ void BattleStateS2C::MergeImpl(::google::protobuf::MessageLite& to_msg,
       _this->_internal_mutable_countered_ban_skill_ids()->MergeFrom(from._internal_countered_ban_skill_ids());
     }
     if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      _this->_internal_mutable_cloned_skill_ids()->MergeFrom(from._internal_cloned_skill_ids());
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      _this->_internal_mutable_team_a_cloned_skill_ids()->MergeFrom(from._internal_team_a_cloned_skill_ids());
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      _this->_internal_mutable_team_b_cloned_skill_ids()->MergeFrom(from._internal_team_b_cloned_skill_ids());
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       ABSL_DCHECK(from._impl_.tactical_puzzle_context_ != nullptr);
       if (_this->_impl_.tactical_puzzle_context_ == nullptr) {
         _this->_impl_.tactical_puzzle_context_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.tactical_puzzle_context_);
@@ -8820,51 +9024,56 @@ void BattleStateS2C::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.tactical_puzzle_context_->MergeFrom(*from._impl_.tactical_puzzle_context_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_season_weekly_affix_id() != 0) {
         _this->_impl_.season_weekly_affix_id_ = from._impl_.season_weekly_affix_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_boss_weekly_affix_id() != 0) {
         _this->_impl_.boss_weekly_affix_id_ = from._impl_.boss_weekly_affix_id_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_self_summon_pet_remaining() != 0) {
         _this->_impl_.self_summon_pet_remaining_ = from._impl_.self_summon_pet_remaining_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_summon_pet_unlock_round() != 0) {
         _this->_impl_.summon_pet_unlock_round_ = from._impl_.summon_pet_unlock_round_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (from._internal_wuxing_synergy_active_this_round() != 0) {
         _this->_impl_.wuxing_synergy_active_this_round_ = from._impl_.wuxing_synergy_active_this_round_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (from._internal_spectate_chat_enabled() != 0) {
         _this->_impl_.spectate_chat_enabled_ = from._impl_.spectate_chat_enabled_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (from._internal_trial_vow_mask() != 0) {
         _this->_impl_.trial_vow_mask_ = from._impl_.trial_vow_mask_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (from._internal_team_a_protected_skill_id() != 0) {
         _this->_impl_.team_a_protected_skill_id_ = from._impl_.team_a_protected_skill_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (from._internal_team_b_protected_skill_id() != 0) {
         _this->_impl_.team_b_protected_skill_id_ = from._impl_.team_b_protected_skill_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+      if (from._internal_skill_clone_rule() != 0) {
+        _this->_impl_.skill_clone_rule_ = from._impl_.skill_clone_rule_;
       }
     }
   }
@@ -8903,9 +9112,12 @@ void BattleStateS2C::InternalSwap(BattleStateS2C* PROTOBUF_RESTRICT PROTOBUF_NON
   _impl_.team_a_banned_skill_ids_.InternalSwap(&other->_impl_.team_a_banned_skill_ids_);
   _impl_.team_b_banned_skill_ids_.InternalSwap(&other->_impl_.team_b_banned_skill_ids_);
   _impl_.countered_ban_skill_ids_.InternalSwap(&other->_impl_.countered_ban_skill_ids_);
+  _impl_.cloned_skill_ids_.InternalSwap(&other->_impl_.cloned_skill_ids_);
+  _impl_.team_a_cloned_skill_ids_.InternalSwap(&other->_impl_.team_a_cloned_skill_ids_);
+  _impl_.team_b_cloned_skill_ids_.InternalSwap(&other->_impl_.team_b_cloned_skill_ids_);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.team_b_protected_skill_id_)
-      + sizeof(BattleStateS2C::_impl_.team_b_protected_skill_id_)
+      PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.skill_clone_rule_)
+      + sizeof(BattleStateS2C::_impl_.skill_clone_rule_)
       - PROTOBUF_FIELD_OFFSET(BattleStateS2C, _impl_.tactical_puzzle_context_)>(
           reinterpret_cast<char*>(&_impl_.tactical_puzzle_context_),
           reinterpret_cast<char*>(&other->_impl_.tactical_puzzle_context_));
@@ -13784,7 +13996,15 @@ PROTOBUF_NDEBUG_INLINE UpdateBattlePrepRequest::Impl_::Impl_(
           , from.banned_skill_ids_
         }
         ,
-        _banned_skill_ids_cached_byte_size_{0} {}
+        _banned_skill_ids_cached_byte_size_{0},
+        cloned_skill_ids_ {
+          visibility, ::_pbi::InternalMetadataOffset::Build<
+              ::UpdateBattlePrepRequest,
+              PROTOBUF_FIELD_OFFSET(::UpdateBattlePrepRequest, _impl_.cloned_skill_ids_)>()
+          , from.cloned_skill_ids_
+        }
+        ,
+        _cloned_skill_ids_cached_byte_size_{0} {}
 
 UpdateBattlePrepRequest::UpdateBattlePrepRequest(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -13819,7 +14039,13 @@ PROTOBUF_NDEBUG_INLINE UpdateBattlePrepRequest::Impl_::Impl_(
             PROTOBUF_FIELD_OFFSET(::UpdateBattlePrepRequest, _impl_.banned_skill_ids_)>()
          }
         ,
-        _banned_skill_ids_cached_byte_size_{0} {}
+        _banned_skill_ids_cached_byte_size_{0},
+        cloned_skill_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::UpdateBattlePrepRequest,
+            PROTOBUF_FIELD_OFFSET(::UpdateBattlePrepRequest, _impl_.cloned_skill_ids_)>()
+         }
+        ,
+        _cloned_skill_ids_cached_byte_size_{0} {}
 
 inline void UpdateBattlePrepRequest::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -13878,13 +14104,23 @@ PROTOBUF_NOINLINE void UpdateBattlePrepRequest::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    _impl_.banned_skill_ids_.Clear();
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      _impl_.banned_skill_ids_.Clear();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      _impl_.cloned_skill_ids_.Clear();
+    }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000fcU)) {
     ::memset(&_impl_.battle_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.update_protected_skill_) -
+        reinterpret_cast<char*>(&_impl_.battle_id_)) + sizeof(_impl_.update_protected_skill_));
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    ::memset(&_impl_.update_cloned_skills_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.protected_skill_id_) -
-        reinterpret_cast<char*>(&_impl_.battle_id_)) + sizeof(_impl_.protected_skill_id_));
+        reinterpret_cast<char*>(&_impl_.update_cloned_skills_)) + sizeof(_impl_.protected_skill_id_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -13910,7 +14146,7 @@ PROTOBUF_NOINLINE void UpdateBattlePrepRequest::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint64 battle_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_battle_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -13919,7 +14155,7 @@ PROTOBUF_NOINLINE void UpdateBattlePrepRequest::Clear() {
   }
 
   // uint32 selected_seal_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_selected_seal_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -13928,7 +14164,7 @@ PROTOBUF_NOINLINE void UpdateBattlePrepRequest::Clear() {
   }
 
   // uint64 selected_pet_id = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_selected_pet_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -13937,7 +14173,7 @@ PROTOBUF_NOINLINE void UpdateBattlePrepRequest::Clear() {
   }
 
   // bool ready = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_ready() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -13946,7 +14182,7 @@ PROTOBUF_NOINLINE void UpdateBattlePrepRequest::Clear() {
   }
 
   // bool update_banned_skills = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_update_banned_skills() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -13966,7 +14202,7 @@ PROTOBUF_NOINLINE void UpdateBattlePrepRequest::Clear() {
   }
 
   // bool update_protected_skill = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_update_protected_skill() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -13975,11 +14211,31 @@ PROTOBUF_NOINLINE void UpdateBattlePrepRequest::Clear() {
   }
 
   // uint32 protected_skill_id = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_protected_skill_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
           8, this_._internal_protected_skill_id(), target);
+    }
+  }
+
+  // bool update_cloned_skills = 9;
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (this_._internal_update_cloned_skills() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteBoolToArray(
+          9, this_._internal_update_cloned_skills(), target);
+    }
+  }
+
+  // repeated uint32 cloned_skill_ids = 10;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    {
+      int byte_size = this_._impl_._cloned_skill_ids_cached_byte_size_.Get();
+      if (byte_size > 0) {
+        target = stream->WriteUInt32Packed(
+            10, this_._internal_cloned_skill_ids(), byte_size, target);
+      }
     }
   }
 
@@ -14016,47 +14272,62 @@ PROTOBUF_NOINLINE void UpdateBattlePrepRequest::Clear() {
               this_._internal_banned_skill_ids(), 1,
               this_._impl_._banned_skill_ids_cached_byte_size_);
     }
-    // uint64 battle_id = 1;
+    // repeated uint32 cloned_skill_ids = 10;
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      total_size +=
+          ::_pbi::WireFormatLite::UInt32SizeWithPackedTagSize(
+              this_._internal_cloned_skill_ids(), 1,
+              this_._impl_._cloned_skill_ids_cached_byte_size_);
+    }
+    // uint64 battle_id = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_battle_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_battle_id());
       }
     }
     // uint64 selected_pet_id = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_selected_pet_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_selected_pet_id());
       }
     }
     // uint32 selected_seal_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_selected_seal_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_selected_seal_id());
       }
     }
     // bool ready = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_ready() != 0) {
         total_size += 2;
       }
     }
     // bool update_banned_skills = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_update_banned_skills() != 0) {
         total_size += 2;
       }
     }
     // bool update_protected_skill = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_update_protected_skill() != 0) {
         total_size += 2;
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    // bool update_cloned_skills = 9;
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (this_._internal_update_cloned_skills() != 0) {
+        total_size += 2;
+      }
+    }
     // uint32 protected_skill_id = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_protected_skill_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_protected_skill_id());
@@ -14085,36 +14356,46 @@ void UpdateBattlePrepRequest::MergeImpl(::google::protobuf::MessageLite& to_msg,
       _this->_internal_mutable_banned_skill_ids()->MergeFrom(from._internal_banned_skill_ids());
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      _this->_internal_mutable_cloned_skill_ids()->MergeFrom(from._internal_cloned_skill_ids());
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_battle_id() != 0) {
         _this->_impl_.battle_id_ = from._impl_.battle_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_selected_pet_id() != 0) {
         _this->_impl_.selected_pet_id_ = from._impl_.selected_pet_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_selected_seal_id() != 0) {
         _this->_impl_.selected_seal_id_ = from._impl_.selected_seal_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_ready() != 0) {
         _this->_impl_.ready_ = from._impl_.ready_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_update_banned_skills() != 0) {
         _this->_impl_.update_banned_skills_ = from._impl_.update_banned_skills_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_update_protected_skill() != 0) {
         _this->_impl_.update_protected_skill_ = from._impl_.update_protected_skill_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (from._internal_update_cloned_skills() != 0) {
+        _this->_impl_.update_cloned_skills_ = from._impl_.update_cloned_skills_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_protected_skill_id() != 0) {
         _this->_impl_.protected_skill_id_ = from._impl_.protected_skill_id_;
       }
@@ -14138,6 +14419,7 @@ void UpdateBattlePrepRequest::InternalSwap(UpdateBattlePrepRequest* PROTOBUF_RES
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   _impl_.banned_skill_ids_.InternalSwap(&other->_impl_.banned_skill_ids_);
+  _impl_.cloned_skill_ids_.InternalSwap(&other->_impl_.cloned_skill_ids_);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(UpdateBattlePrepRequest, _impl_.protected_skill_id_)
       + sizeof(UpdateBattlePrepRequest::_impl_.protected_skill_id_)

@@ -169,7 +169,7 @@ type merchantTables struct {
 func loadMerchantTables(cfg config.MysteryMerchantConfig) (merchantTables, error) {
 	rows := table.MysteryMerchantRuleTableManagerInstance.FindAll()
 	if len(rows) == 0 {
-		return merchantTables{}, errors.New("MysteryMerchantRule 表为空")
+		return merchantTables{}, errors.New("MysteryMerchantRule table is empty")
 	}
 	row := rows[0]
 	rule := merchantRule{
@@ -199,23 +199,23 @@ func loadMerchantTables(cfg config.MysteryMerchantConfig) (merchantTables, error
 		// 上架的行必须整行合法:scene 节点结算时用同一张表,这里放过一行坏数据,货架上就多一件买不了的东西。
 		item, ok := table.ItemTableManagerInstance.FindById(g.GetItemId())
 		if !ok {
-			return merchantTables{}, fmt.Errorf("MysteryMerchantGoods id=%d 的 item_id=%d 不在 Item 表里", g.GetId(), g.GetItemId())
+			return merchantTables{}, fmt.Errorf("MysteryMerchantGoods id=%d has item_id=%d, which is not in the Item table", g.GetId(), g.GetItemId())
 		}
 		// 每份数量不得超过物品的堆叠上限(堆叠上限为 1 的物品必须填 1):一份东西应当正好是一组。
 		if g.GetItemCount() > item.GetMaxStackSize() {
-			return merchantTables{}, fmt.Errorf("MysteryMerchantGoods id=%d 的 item_count=%d 超过物品 %d 的堆叠上限 %d",
+			return merchantTables{}, fmt.Errorf("MysteryMerchantGoods id=%d has item_count=%d, which exceeds the max stack size of item %d (%d)",
 				g.GetId(), g.GetItemCount(), g.GetItemId(), item.GetMaxStackSize())
 		}
 		if g.GetItemCount() == 0 || g.GetPrice() == 0 || g.GetPrice() > merchantMaxGoodsPrice ||
 			g.GetLimitCount() == 0 || g.GetLimitCount() > merchantMaxLimitCount ||
 			!currencytype.IsKnown(g.GetCurrencyType()) {
-			return merchantTables{}, fmt.Errorf("MysteryMerchantGoods id=%d 取值越界(item_count=%d price=%d limit_count=%d currency_type=%d)",
+			return merchantTables{}, fmt.Errorf("MysteryMerchantGoods id=%d has out-of-range values (item_count=%d price=%d limit_count=%d currency_type=%d)",
 				g.GetId(), g.GetItemCount(), g.GetPrice(), g.GetLimitCount(), g.GetCurrencyType())
 		}
 		goods = append(goods, merchantGoods{id: g.GetId(), weight: uint64(g.GetWeight())})
 	}
 	if len(goods) == 0 {
-		return merchantTables{}, errors.New("MysteryMerchantGoods 表里没有可上架的商品(weight 全为 0 或表为空)")
+		return merchantTables{}, errors.New("MysteryMerchantGoods has no goods to list (every weight is 0 or the table is empty)")
 	}
 
 	// 站位只能落在大世界地图上:只有大世界地图才有分线目录,填了别的地图商人永远没有线可落。
@@ -226,14 +226,14 @@ func loadMerchantTables(cfg config.MysteryMerchantConfig) (merchantTables, error
 	spotsByConf := make(map[uint32][]merchantSpot)
 	for _, s := range table.MysteryMerchantSpotTableManagerInstance.FindAll() {
 		if _, isWorld := worldConfs[uint64(s.GetSceneConfigId())]; !isWorld {
-			return merchantTables{}, fmt.Errorf("MysteryMerchantSpot id=%d 的 scene_config_id=%d 不是大世界地图(World 表里没有)",
+			return merchantTables{}, fmt.Errorf("MysteryMerchantSpot id=%d has scene_config_id=%d, which is not a world map (not in the World table)",
 				s.GetId(), s.GetSceneConfigId())
 		}
 		spotsByConf[s.GetSceneConfigId()] = append(spotsByConf[s.GetSceneConfigId()],
 			merchantSpot{id: s.GetId(), x: s.GetX(), y: s.GetY(), z: s.GetZ()})
 	}
 	if len(spotsByConf) == 0 {
-		return merchantTables{}, errors.New("MysteryMerchantSpot 表为空:商人没有可去的地图")
+		return merchantTables{}, errors.New("MysteryMerchantSpot table is empty: the merchant has no map to go to")
 	}
 	if cfg.SpotIdOverride != 0 {
 		pinned, err := pinMerchantSpot(spotsByConf, cfg.SpotIdOverride)
@@ -255,21 +255,21 @@ func pinMerchantSpot(spotsByConf map[uint32][]merchantSpot, spotID uint32) (map[
 			}
 		}
 	}
-	return nil, fmt.Errorf("MysteryMerchant.SpotIdOverride=%d 不在 MysteryMerchantSpot 表里", spotID)
+	return nil, fmt.Errorf("MysteryMerchant.SpotIdOverride=%d is not in the MysteryMerchantSpot table", spotID)
 }
 
 func validateMerchantRule(rule merchantRule) error {
 	if rule.intervalSeconds < merchantMinIntervalSeconds || rule.intervalSeconds > merchantMaxIntervalSeconds {
-		return fmt.Errorf("神秘商人间隔 %d 秒不在 [%d, %d]", rule.intervalSeconds, merchantMinIntervalSeconds, merchantMaxIntervalSeconds)
+		return fmt.Errorf("mystery merchant interval %d seconds is outside [%d, %d]", rule.intervalSeconds, merchantMinIntervalSeconds, merchantMaxIntervalSeconds)
 	}
 	if rule.staySeconds < merchantMinStaySeconds || rule.staySeconds > rule.intervalSeconds {
-		return fmt.Errorf("神秘商人停留 %d 秒不在 [%d, 间隔 %d]", rule.staySeconds, merchantMinStaySeconds, rule.intervalSeconds)
+		return fmt.Errorf("mystery merchant stay %d seconds is outside [%d, interval %d]", rule.staySeconds, merchantMinStaySeconds, rule.intervalSeconds)
 	}
 	if rule.shelfSize < 1 || rule.shelfSize > int(merchantMaxShelfSize) {
-		return fmt.Errorf("神秘商人货架件数 %d 不在 [1, %d]", rule.shelfSize, merchantMaxShelfSize)
+		return fmt.Errorf("mystery merchant shelf size %d is outside [1, %d]", rule.shelfSize, merchantMaxShelfSize)
 	}
 	if rule.discountWeights[0]+rule.discountWeights[1]+rule.discountWeights[2] == 0 {
-		return errors.New("神秘商人三档折扣权重之和为 0")
+		return errors.New("mystery merchant discount weights of the three tiers sum to 0")
 	}
 	return nil
 }
@@ -421,7 +421,7 @@ func rollMerchantShelf(pool []merchantGoods, shelfSize int, discountWeights [3]u
 func readMysteryMerchantState(svcCtx *svc.ServiceContext, zoneID uint32) (state *scenepb.MysteryMerchantState, corrupt bool, err error) {
 	values, err := svcCtx.Redis.Hmget(mysteryMerchantKey(zoneID), MysteryMerchantStateField)
 	if err != nil {
-		return nil, false, fmt.Errorf("读神秘商人记录失败: %w", err)
+		return nil, false, fmt.Errorf("read mystery merchant record: %w", err)
 	}
 	if len(values) == 0 || values[0] == "" {
 		return nil, false, nil
@@ -438,7 +438,7 @@ func readMysteryMerchantState(svcCtx *svc.ServiceContext, zoneID uint32) (state 
 func writeMysteryMerchantState(svcCtx *svc.ServiceContext, state *scenepb.MysteryMerchantState, force bool) (bool, error) {
 	payload, err := proto.Marshal(state)
 	if err != nil {
-		return false, fmt.Errorf("序列化神秘商人记录失败: %w", err)
+		return false, fmt.Errorf("marshal mystery merchant record: %w", err)
 	}
 	version := state.GetRoundId()*mysteryMerchantVersionRoundFactor + uint64(state.GetRevision())
 	ttlSeconds := max(int64(state.GetIntervalSeconds())*mysteryMerchantStateTTLRounds, merchantMaxIntervalSeconds)
@@ -450,11 +450,11 @@ func writeMysteryMerchantState(svcCtx *svc.ServiceContext, state *scenepb.Myster
 	raw, err := svcCtx.Redis.Eval(luaWriteMysteryMerchantState, []string{mysteryMerchantKey(state.GetZoneId())},
 		strconv.FormatUint(version, 10), string(payload), strconv.FormatInt(ttlSeconds, 10), forceArg)
 	if err != nil {
-		return false, fmt.Errorf("写神秘商人记录失败: %w", err)
+		return false, fmt.Errorf("write mystery merchant record: %w", err)
 	}
 	written, ok := raw.(int64)
 	if !ok {
-		return false, fmt.Errorf("神秘商人写入脚本返回值类型非法: %T", raw)
+		return false, fmt.Errorf("mystery merchant write script returned an invalid type: %T", raw)
 	}
 	return written == 1, nil
 }
@@ -463,14 +463,14 @@ func writeMysteryMerchantState(svcCtx *svc.ServiceContext, state *scenepb.Myster
 func readMerchantChannelDirectory(svcCtx *svc.ServiceContext, zoneID, confID uint32) (*scenepb.SceneChannelDirectory, error) {
 	raw, err := svcCtx.Redis.Get(worldChannelDirectoryKey(zoneID, uint64(confID)))
 	if err != nil {
-		return nil, fmt.Errorf("读地图 %d 的分线目录失败: %w", confID, err)
+		return nil, fmt.Errorf("read channel directory of map %d: %w", confID, err)
 	}
 	if raw == "" {
 		return nil, nil
 	}
 	directory := &scenepb.SceneChannelDirectory{}
 	if err := proto.Unmarshal([]byte(raw), directory); err != nil {
-		return nil, fmt.Errorf("地图 %d 的分线目录解析失败: %w", confID, err)
+		return nil, fmt.Errorf("parse channel directory of map %d: %w", confID, err)
 	}
 	return directory, nil
 }
@@ -496,7 +496,7 @@ func collectMerchantChannels(svcCtx *svc.ServiceContext, zoneID uint32, spotsByC
 		// 目录写的不是这张图(键与内容对不上,只可能是数据被写坏):整份不用。
 		// 候选线带的地图 id 取自目录内容,随后要用它去 spotsByConf 里找站位,对不上会取到空表。
 		if directory.GetSceneConfigId() != confID {
-			return nil, fmt.Errorf("地图 %d 的分线目录里写的是地图 %d", confID, directory.GetSceneConfigId())
+			return nil, fmt.Errorf("channel directory of map %d names map %d", confID, directory.GetSceneConfigId())
 		}
 		channels = append(channels, eligibleMerchantChannels(directory)...)
 	}
@@ -671,7 +671,7 @@ func keepOrRelocateMerchant(svcCtx *svc.ServiceContext, zoneID uint32, now time.
 	// 走到这里只有两种情形:这条线明确在回收(CLOSING),或者已经连续多拍不在目录里。
 
 	if current.GetRevision() >= mysteryMerchantMaxRevision {
-		return metrics.MerchantScheduleError, fmt.Errorf("round=%d 已换线 %d 次,达到上限,本轮不再换线", current.GetRoundId(), current.GetRevision())
+		return metrics.MerchantScheduleError, fmt.Errorf("round=%d has already switched channels %d times, reaching the limit; no more switches this round", current.GetRoundId(), current.GetRevision())
 	}
 	channels, err := collectMerchantChannels(svcCtx, zoneID, tables.spotsByConf)
 	if err != nil {

@@ -144,7 +144,7 @@ func (s *ServiceContext) configureRecall(c config.Config, mysqlCfg store.MySQLCo
 		logx.Errorf("[BatchRecall] audit row ids unavailable; recall store not assembled")
 		return
 	}
-	opIDs, err := newRowIDSegment(s.IdSegmentStore, recallOpBizTag)
+	opIDs, err := newRowIDSegment(s.IdSegmentSource, recallOpBizTag)
 	if err != nil {
 		logx.Errorf("[BatchRecall] op id segment init failed; recall store not assembled: %v", err)
 		return

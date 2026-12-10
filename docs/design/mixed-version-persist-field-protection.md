@@ -173,7 +173,7 @@ TiDB player_store（主键 (player_id, kind)；kind 0 是写权行，其余每�
 | `PlayerAllData` | 冻结 | 不经过 SQL，冷加载由骨架组装 |
 | `PlayerAllData.bag_data` / `quest_data` / `mail_data` | 未携带 | 前两个是由数据库记录重算的兼容副本，`mail_data` 没有写入方；`MailAllData` / `MailEntry` 因此只经未携带字段可达，不再单独冻结 |
 | `BagAllData`、`BagAllData.DynamicBagData`、`ItemEntry` | 冻结 | 布局层由 `bag_marshal` 重建。`ItemEntry.instance`（ItemComp）是载体，**不冻结** |
-| `ItemEntry.equip` | 未携带（投影） | 由 `ItemComp.equip` 重新算出；`EquipInstanceData` 经 `ItemComp.equip` 可达，保持可携带 |
+| `ItemEntry.equip` | 已删除（2026-12-09，reserved 14） | 原为投影，由 `ItemComp.equip` 重新算出；`EquipInstanceData` 经 `ItemEntry.instance.equip` 可达，保持可携带。2026-12-09 起 `ItemEntry` 只剩 `instance` / `pos` / `bag_type`,投影字段 1–3、13、14 已删除并 reserved,见 [player-data-capacity-and-slimming-audit.md](./player-data-capacity-and-slimming-audit.md)「背包条目去投影」 |
 | `QuestAllData`、`QuestScopeData` | 冻结 | 由 `mission_marshal` 重建。`QuestScopeData.mission_list`（MissionListComp）是载体，不冻结 |
 | `player_database.stress_test_probe`、`player_database.merge_state`、`player_database_1.stress_test_probe` | 未携带 | 探针每次写盘重新生成；合服标记 scene 不处理、整行写会清空（是否有意见 §12）。改为标注引用字段，而不是冻结 `PlayerStressTestProbe` / `PlayerMergeStateComp` 类型：这两个类型定义在组件 proto 里 |
 | map 的 entry 类型 | 不纳入注入，也不纳入覆盖率统计 | 由生成器自动识别（`map_entry` 选项） |
@@ -832,7 +832,7 @@ go/db 仍然要求自己「不比对方旧」。原因不在字段，在它和 s
 - **生成器与台账**：`tools/proto_generator/protogen/internal/persistschema/`、`proto/persist_schema_gen.txt`、`proto/db/proto_option.proto`。
 - **proto**：`proto/player_store/player_store.proto`、`proto/common/database/{player_cache,mysql_database_table,bag_quest_mail_data}.proto`。
 - **部署与运维**：`deploy/k8s/player-store-alerts.yaml`、`deploy/k8s/persist-version-skew-alerts.yaml`、`deploy/k8s/README.md`「玩家持久 schema 世代」、`docs/ops/release-checklist.md` §2.1、§6.2。
-- **Java**：`D:\luyuan\xuanming-server-mmo\game-player-store\src\main\java\com\game\player\store\{PlayerStore,PlayerMapper,PlayerStateRow}.java`。
+- **Java**：`D:\luyuan\xuanming-server-mmo\game-player-store\src\main\java\com\game\player\store\{PlayerStore,PlayerMapper,PlayerStateRow}.java`〔2026-12-08 更正：`D:\luyuan\xuanming-server-mmo` 指 Java 仓 `luyuan-java/xuanming-server-mmo`（AGENTS §9 按 GitHub 地址定位，不写死盘符）〕。
 - **关联文档**：`player-save-direct-commit.md`、`release-track-gray-canary.md`、`ecs-component-access-rules.md`、`bag-instance-layout-split.md`、`data-overwrite-rollback-audit-r2-20261019.md`、`published-contract-compatibility-20261017.md`。旧存盘链的 `db-write-fencing-mysql.md`、`db-task-delivery-and-retention.md` 只作历史参考。
 
 ---

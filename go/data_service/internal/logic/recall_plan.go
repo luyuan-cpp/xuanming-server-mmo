@@ -265,7 +265,8 @@ func distinctGains(filter recallFilter, rows []*store.TransactionLogRow) []*stor
 
 // instructionVerdict 拿玩家已提交的资产账本核一条指令,回 recallProven 或待核对的原因。
 //
-// 资产通道每记一个 seq 的结局,都在同一次提交里留一张收据(seq、correlation_id、请求摘要),收据只留在 1024 位窗口内。
+// 资产通道每记一个 seq 的结局,都在同一次提交里留一张收据(seq、correlation_id、请求摘要),收据只留在
+// assetop.WindowBits(256)位窗口内:同一发放流上之后又记了 256 笔,较早的指令就证实不了,进 needs_review。
 // 只认发放流(*_CREDIT)上的收据:收益只会来自发放。收据唯一、位图说已应用、不是部分应用,才算证实这条指令恰好应用了一次。
 // 原始请求不在手上,摘要核不了;靠的是指令号 = 发起方的 op_id,全局唯一。
 func instructionVerdict(snapshot PlayerStoreLedger, correlationID uint64) dspb.RecallReviewReason {

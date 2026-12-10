@@ -43,8 +43,13 @@ Mail:
   MaxPersonalMailTtlDays: 30
   MaxSystemMailTtlDays: 30
   MaxActiveGuildMailsPerGuild: 20
+# 过期邮件清理:report_only 只出指标不删;delete 删保留期外的过期邮件。出厂即 delete(2026-12-09,
+# docs/design/player-data-capacity-and-slimming-audit.md「外围表清理」):report_only 下邮件表只增不减。分片幂等,多副本同时跑只是各删各的片。
 Sweep:
-  Mode: report_only
+  Mode: delete
   Interval: 5m
   RetentionDays: 7
   BatchLimit: 1000
+  # 终态附件资产指令(APPLIED / REJECTED / ABANDONED)终结满这么多天后删除,同一个 Mode 开关;PENDING、MANUAL 永不删。
+  # 与 guild / trade 的终态保留期同为 30 天;更早的资产流水查 transaction_log(保留 180 天)。
+  AssetOpRetentionDays: 30

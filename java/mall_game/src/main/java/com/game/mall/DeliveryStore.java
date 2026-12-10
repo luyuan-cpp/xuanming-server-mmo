@@ -405,18 +405,21 @@ public final class DeliveryStore {
 
     /**
      * 扣回回执(delivery 角色,/internal/reversals/receipt):trade 已把这张订单的发放收敛到 revision。按 (订单, 修订号) 幂等,
-     * 同一修订号换一种结论回 409。只有最新修订号的回执改待办与订单:REVERSED → 9、DELIVERED → 2、MANUAL → 7;
-     * 旧修订号的回执(之后又来了新修订号)只留档。结论必须与修订号相符:撤销(奇数)只能 REVERSED / MANUAL,
-     * 恢复(偶数)只能 DELIVERED / MANUAL。
+     * 同一修订号换一种结论回 409。只有最新修订号的回执改待办与订单:REVERSED → 9、DELIVERED → 2、MANUAL → 7、
+     * REFUND_PENDING → 5;旧修订号的回执(之后又来了新修订号)只留档。结论必须与修订号相符:撤销(奇数)只能 REVERSED / MANUAL,
+     * 恢复(偶数)只能 DELIVERED / REFUND_PENDING / MANUAL。
+     * <p>REFUND_PENDING:撤销被撤回、付款又有效,而 trade 补不了发放(补发被拒、买家角色已换主),判定这一单不交付。
+     * 与交付被拒同一种退款:同一事务按订单绑定的那笔付款建退款待办(jubaozhai-market.md §15.7.4)。之后渠道再修订这笔付款,
+     * PaymentRevisionStore 按退款待办处理,不再写扣回待办。
      */
     public void reversalReceipt(DeliveryApi.ReversalReceipt in) {
         if (in == null || in.orderId() == null || !in.orderId().matches(PaymentPolicy.ORDER) || in.revision() < 1
             || in.tradeOrderId() == null || !in.tradeOrderId().matches("[1-9][0-9]{0,19}")
             || in.proof() == null || !in.proof().matches("[0-9a-f]{64}")
-            || !Set.of("REVERSED", "DELIVERED", "MANUAL").contains(in.state()))
+            || !Set.of("REVERSED", "DELIVERED", "REFUND_PENDING", "MANUAL").contains(in.state()))
             throw new CommerceException(400, "扣回回执非法");
         boolean entitled = in.revision() % 2 == 0;
-        if (in.state().equals(entitled ? "REVERSED" : "DELIVERED"))
+        if (!(entitled ? Set.of("DELIVERED", "REFUND_PENDING", "MANUAL") : Set.of("REVERSED", "MANUAL")).contains(in.state()))
             throw new CommerceException(400, "扣回回执的结论与修订号不符");
         tx.executeWithoutResult(status -> {
             var orders = jdbc.queryForList("SELECT status FROM oms_order WHERE order_sn=? FOR UPDATE", in.orderId());
@@ -445,7 +448,14 @@ public final class DeliveryStore {
                 throw new CommerceException(503, "扣回待办已终结但缺这个修订号的回执");
             jdbc.update("UPDATE commerce_reversal_intent SET status=?,updated_ms=? WHERE order_sn=? AND revision=? AND status='PENDING'",
                 in.state(), clock.millis(), in.orderId(), in.revision());
-            int next = switch (in.state()) { case "REVERSED" -> 9; case "DELIVERED" -> 2; default -> 7; };
+            if (in.state().equals("REFUND_PENDING")) {
+                // 与交付被拒同一句 SQL。写退款待办、付款修订(PaymentRevisionStore)、退款回执都先锁订单行,在订单行上串行,之后的行锁先后不成环。
+                int refunds = jdbc.update("INSERT INTO commerce_refund_intent(channel,transaction_id,order_sn,source,status) "
+                    + "SELECT channel,transaction_id,order_sn,'" + CommerceApi.RefundReason.DELIVERY_REJECTED.name() + "','PENDING' "
+                    + "FROM commerce_payment_receipt WHERE order_sn=?", in.orderId());
+                if (refunds != 1) { throw new CommerceException(503, "扣回退款缺订单付款回执"); }
+            }
+            int next = switch (in.state()) { case "REVERSED" -> 9; case "DELIVERED" -> 2; case "REFUND_PENDING" -> 5; default -> 7; };
             if (jdbc.update("UPDATE oms_order SET status=? WHERE order_sn=? AND status=8", next, in.orderId()) != 1)
                 throw new CommerceException(503, "扣回中的订单状态不一致");
         });

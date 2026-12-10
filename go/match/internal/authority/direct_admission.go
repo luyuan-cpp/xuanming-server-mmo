@@ -15,7 +15,7 @@ import (
 	pb "proto/match"
 )
 
-var ErrOutsideActivityWindow = errors.New("活动开局不在有效开放时间窗内")
+var ErrOutsideActivityWindow = errors.New("activity battle launch is outside the open time window")
 
 const directColumns = "kind,owner_id,request_high,request_low,payload,battle_id,cancelled,owner_account,owner_revision,spectator_exits,exit_prepared,start_original"
 

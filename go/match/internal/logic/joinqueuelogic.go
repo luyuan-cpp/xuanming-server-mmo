@@ -98,7 +98,7 @@ func (l *JoinQueueLogic) JoinQueue(in *matchpb.JoinQueueRequest) (*matchpb.JoinQ
 		required = 2
 	case matchpb.MatchMode_MATCH_MODE_5V5, matchpb.MatchMode_MATCH_MODE_POLARITY_5V5:
 		required = required5v5Players
-	case matchpb.MatchMode_MATCH_MODE_PVP_TEAM:
+	case matchpb.MatchMode_MATCH_MODE_PVP_TEAM, matchpb.MatchMode_MATCH_MODE_SKILL_CLONE:
 		sideSize := in.TeamSize
 		if sideSize == 0 {
 			sideSize = 1

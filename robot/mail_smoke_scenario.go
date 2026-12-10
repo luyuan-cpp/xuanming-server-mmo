@@ -118,7 +118,7 @@ var (
 	tipMailServiceUnavailable = uint32(tiptable.CommonError_kServiceUnavailable)
 )
 
-var errMailSmokeTimeout = errors.New("等回包超时")
+var errMailSmokeTimeout = errors.New("timed out waiting for the reply")
 
 // mailResponse 是所有邮件客户端响应的共同形状:业务拒绝码在响应体 error_message 里。
 type mailResponse interface {
@@ -773,8 +773,8 @@ func (b *mailSmokeBot) rpc(messageId uint32, request proto.Message, response mai
 		return 0, err
 	}
 	if envelopeTip != 0 {
-		return 0, fmt.Errorf("gate/路由服信封拒绝 message_id=%d tip=%d(请求未到达 mail 业务逻辑:tip=%d 多为路由服没有 mail 实例、"+
-			"路由表未更新,或 mail 返回了 gRPC 错误(会话拦截器拒绝等);其它常见为 gate 限流,可调大 request_interval_ms)",
+		return 0, fmt.Errorf("rejected by the gate/router envelope message_id=%d tip=%d (the request never reached the mail business logic: tip=%d usually means the router has no mail instance, "+
+			"the routing table is stale, or mail returned a gRPC error (rejected by the session interceptor, etc.); another common cause is gate rate limiting, raise request_interval_ms)",
 			messageId, envelopeTip, tipMailServiceUnavailable)
 	}
 	return response.GetErrorMessage().GetId(), nil
@@ -791,17 +791,17 @@ func (b *mailSmokeBot) expect(messageId uint32, request proto.Message, response 
 	}
 	switch got {
 	case tipMailInvalidParameter:
-		return fmt.Errorf("message_id=%d account=%s 被拒:tip=%d(请求校验不通过,或 mail 在逻辑层拿不到会话身份 —— "+
-			"\"我是谁\" 只从 gate 注入的会话 metadata 取,检查路由服是否透传 x-session-detail-bin),期望 tip=%d",
+		return fmt.Errorf("message_id=%d account=%s rejected: tip=%d (request validation failed, or mail cannot get the session identity in its logic layer - "+
+			"\"who am I\" comes only from the session metadata injected by gate; check that the router passes x-session-detail-bin through), want tip=%d",
 			messageId, b.account, got, want)
 	case tipMailRateLimited:
-		return fmt.Errorf("message_id=%d account=%s 被拒:tip=%d(gate 限流:MessageLimiter 没按 mail 导表时吃默认档,调大 request_interval_ms),期望 tip=%d",
+		return fmt.Errorf("message_id=%d account=%s rejected: tip=%d (gate rate limiting: MessageLimiter falls back to the default tier when the mail quota is not exported; raise request_interval_ms), want tip=%d",
 			messageId, b.account, got, want)
 	case tipMailServiceUnavailable:
-		return fmt.Errorf("message_id=%d account=%s 被拒:tip=%d(mail 侧 MySQL / Redis 真故障,看 mail 错误日志;"+
-			"常见为 mmorpg_mail 库没建或表没迁移)", messageId, b.account, got)
+		return fmt.Errorf("message_id=%d account=%s rejected: tip=%d (a real MySQL / Redis failure on the mail side; check the mail error log; "+
+			"usually the mmorpg_mail database is missing or its tables are not migrated)", messageId, b.account, got)
 	}
-	return fmt.Errorf("message_id=%d account=%s 期望 tip=%d,实得 tip=%d", messageId, b.account, want, got)
+	return fmt.Errorf("message_id=%d account=%s want tip=%d, got tip=%d", messageId, b.account, want, got)
 }
 
 // mailSmokeAdminContext 给直连 MailAdmin 的调用加上令牌与操作人 metadata(与 go/mail/cmd/mailadmin 同一写法)。
@@ -820,9 +820,9 @@ func mailSmokeAdminGrpcHint(err error) string {
 	case codes.PermissionDenied:
 		return " (mail refused the dual-control approval record, or the call carried session metadata)"
 	case codes.Unavailable, codes.DeadlineExceeded:
-		return "(mail 未起或 mail_smoke.admin_addr 不可达)"
+		return " (mail is not running, or mail_smoke.admin_addr is unreachable)"
 	case codes.Unimplemented:
-		return "(mail 没有注册 MailAdmin 服务,二进制是否过旧)"
+		return " (mail has not registered the MailAdmin service; is the binary too old?)"
 	}
 	return ""
 }
@@ -831,15 +831,15 @@ func mailSmokeAdminGrpcHint(err error) string {
 func mailSmokeAdminTipHint(tip uint32) string {
 	switch tip {
 	case tipMailInvalidParameter:
-		return "(参数没通过校验;Mode 不是 dev / test 时 sender_kind=ROBOT 也回这个码)"
+		return " (the parameters failed validation; when Mode is not dev / test, sender_kind=ROBOT also gets this code)"
 	case tipMailAttachmentNotOpen:
-		return "(Mode=pro 不允许发带附件的邮件:mail-smoke 要求 mail.yaml 的 Mode 为 dev 或 test)"
+		return " (Mode=pro does not allow mail with attachments: mail-smoke needs Mode dev or test in mail.yaml)"
 	case tipMailRecipientBoxFull:
-		return "(收件人邮箱满:15 分钟内连跑太多轮,等本轮的信过期再跑)"
+		return " (the recipient's mailbox is full: too many runs within 15 minutes; wait for this run's mail to expire and rerun)"
 	case tipMailRequestConflict:
-		return "(同一 request_id 带了不同内容:重放必须原样带回首次的请求,含 expire_ms)"
+		return " (the same request_id carried different content: a replay must resend the first request exactly, including expire_ms)"
 	case tipMailServiceUnavailable:
-		return "(mail 侧存储 / data_service / 号段故障:检查 mmorpg_mail 迁移、data_service BootstrapTags 含 mail 且 id_segment 有 mail 行)"
+		return " (mail storage / data_service / id issuer failure: check the mmorpg_mail migration and that mail is listed in data_service IdSegment.Tags)"
 	}
 	return ""
 }
@@ -866,13 +866,13 @@ func mailSmokeSendSystem(client mailpb.MailAdminClient, token string, req *mailp
 	}
 	resp, err := client.SendSystemMail(ctx, req)
 	if err != nil {
-		return 0, false, fmt.Errorf("SendSystemMail request_id=%d gRPC 错误 %v%s", req.GetRequestId(), err, mailSmokeAdminGrpcHint(err))
+		return 0, false, fmt.Errorf("SendSystemMail request_id=%d gRPC error %v%s", req.GetRequestId(), err, mailSmokeAdminGrpcHint(err))
 	}
 	if tip := resp.GetErrorMessage().GetId(); tip != 0 {
-		return 0, false, fmt.Errorf("SendSystemMail request_id=%d 业务拒绝 tip=%d%s", req.GetRequestId(), tip, mailSmokeAdminTipHint(tip))
+		return 0, false, fmt.Errorf("SendSystemMail request_id=%d rejected by the business logic tip=%d%s", req.GetRequestId(), tip, mailSmokeAdminTipHint(tip))
 	}
 	if resp.GetMailId() == 0 {
-		return 0, false, fmt.Errorf("SendSystemMail request_id=%d 受理但 sys_mail_id=0", req.GetRequestId())
+		return 0, false, fmt.Errorf("SendSystemMail request_id=%d accepted but sys_mail_id=0", req.GetRequestId())
 	}
 	return resp.GetMailId(), resp.GetDuplicated(), nil
 }
@@ -886,15 +886,15 @@ func mailSmokeSendPersonal(client mailpb.MailAdminClient, token string, req *mai
 	}
 	resp, err := client.SendPersonalMail(ctx, req)
 	if err != nil {
-		return 0, false, fmt.Errorf("SendPersonalMail request_id=%d recipient=%d gRPC 错误 %v%s",
+		return 0, false, fmt.Errorf("SendPersonalMail request_id=%d recipient=%d gRPC error %v%s",
 			req.GetRequestId(), req.GetRecipientPlayerId(), err, mailSmokeAdminGrpcHint(err))
 	}
 	if tip := resp.GetErrorMessage().GetId(); tip != 0 {
-		return 0, false, fmt.Errorf("SendPersonalMail request_id=%d recipient=%d 业务拒绝 tip=%d%s",
+		return 0, false, fmt.Errorf("SendPersonalMail request_id=%d recipient=%d rejected by the business logic tip=%d%s",
 			req.GetRequestId(), req.GetRecipientPlayerId(), tip, mailSmokeAdminTipHint(tip))
 	}
 	if resp.GetMailId() == 0 {
-		return 0, false, fmt.Errorf("SendPersonalMail request_id=%d 受理但 mail_id=0", req.GetRequestId())
+		return 0, false, fmt.Errorf("SendPersonalMail request_id=%d accepted but mail_id=0", req.GetRequestId())
 	}
 	return resp.GetMailId(), resp.GetDuplicated(), nil
 }

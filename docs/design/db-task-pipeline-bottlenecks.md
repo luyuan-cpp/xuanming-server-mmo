@@ -388,7 +388,7 @@
 - **go/db 映射**(设计评审定稿):class-1 严格模式、栅栏 `[fence_owner_epoch, fence_save_seq]`;class-2 用 AllowEqual,dual 模式遇到 Stored=(E, s>0) 时再发一次 `Fence=[epoch] + AllowEqual + Preserve=[seq]`;class-3 在 dual 与 sql 都用 AllowEqual(消息栅栏 (0,0));off 只带 `PreserveFields`(不清零栅栏)。不可能出现的分支报错、不 ack。
 - **关键性质**:状态查询与整行比较一律 FOR UPDATE(读写分离层留在主库,防止从库滞后把旧属主重放误判成已生效);最多两轮,`ErrConditionalSaveRace` 可重试、`ErrSaveMatchMismatch` 指向表结构问题;栅栏参数一律 uint64 绑定;Save 的语句一字未改。
 - **评审与复核**:设计经三视角对抗评审(去掉任意上界 FenceBelow、改先读状态再 INSERT 等),实现经两轮代码复核(无编译错误、无必然失败用例)。本机没有 Go 工具链,**未编译、未运行**。
-- **Gemini 验证**(在 `D:\luyuan\proto2mysql`、分支 `feat/conditional-save`):`go vet ./...`;`go test -count=1 ./...`;`cd tools/proto2sql && go test -count=1 ./...`;`PROTO2MYSQL_INTEGRATION=1 go test -count=1 -run SaveConditional -v .` 分别对 MySQL 8.x 与 TiDB 8.5;`go test -race -count=1 -run SaveConditional .`。通过标准:全绿、真库用例零 SKIP。通过后合入 main、打 v0.3.0(打 tag 需负责人确认),再改 go/db 的 go.mod 与 replace。
+- **Gemini 验证**(在 `luyuan-cpp/proto2mysql` 仓、分支 `feat/conditional-save`):`go vet ./...`;`go test -count=1 ./...`;`cd tools/proto2sql && go test -count=1 ./...`;`PROTO2MYSQL_INTEGRATION=1 go test -count=1 -run SaveConditional -v .` 分别对 MySQL 8.x 与 TiDB 8.5;`go test -race -count=1 -run SaveConditional .`。通过标准:全绿、真库用例零 SKIP。通过后合入 main、打 v0.3.0(打 tag 需负责人确认),再改 go/db 的 go.mod 与 replace。
 
 ---
 

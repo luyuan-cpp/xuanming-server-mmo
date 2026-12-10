@@ -13,7 +13,7 @@
 - **类比**:像银行柜台办业务要"流水号 + 回执"。流水号(seq)由 Go 发;柜台(scene)见过的流水号直接把原回执再给你一遍,绝不重办;回执要"盖了入库章"(durable,已进入 TiDB 提交成功的玩家存档)才算数。
 - **不在 gRPC 线程上等存盘**:生成器模板在 `future.get()` 之后没有守护段(`tools/proto_generator/protogen/internal/grpc_handler_gen.go:130-141`),硬塞等待会被重生成吞掉。改为:scene 应用后立刻 `SavePlayerToRedis`,响应里如实报 `durable`;Go 用**同一 seq** 按 100/200/400ms 重查,重查时 scene 只读答复(不会重办)。实测 Redis SET 为毫秒级,一般第二次就拿到 `durable=true`。(**2026-10-16 更正**,grpc-muduo-transport 第 4 批,未编译:上面的理由已过时 —— 节点上没有 gRPC 线程,也没有 `future.get()`,资产 RPC 在 scene 的 EventLoop 上同步执行。结论不变,理由换成:handler 不得阻塞 loop,在调用里等存盘会卡住整个逻辑帧,所以仍是「应用后立刻存盘、如实报 `durable`、Go 同 seq 重查」。见 grpc-muduo-transport.md §15.6 / §15.8。)
 - **durable 的判定只看"确实落盘的字节"**:`PlayerLastPersistedSnapshotComp.snapshot` 是 go/db `Save` 回 COMMITTED / EQUAL(这一笔 `player_store` 的 TiDB 事务已提交)之后,由 `HandlePlayerAsyncSaved` 或 `OnPlayerStoreSaveDone` 换上的整份 `PlayerAllData`(2026-10-31 起玩家存档只存 TiDB,Redis 不再存档;`last_persisted_snapshot_comp.h`)。某 seq 的结局出现在这份快照的账本里 = durable。不另建"已持久化水位"状态,不存在两份真相。
-- **账本窗口**:每条流一个 1024 位窗口,窗口上沿始终跟着"见过的最大 seq"滑动;Go 端用"每流未决 ≤16 行、未决跨度 <512"守卫,保证任何仍未决的 seq 永远在窗口内(证明见第 2 部分)。
+- **账本窗口**:每条流一个 256 位窗口(W),窗口上沿始终跟着"见过的最大 seq"滑动;Go 端用"每流未决 ≤16 行、未决跨度 <128(W/2)"守卫,保证任何仍未决的 seq 永远在窗口内(证明见第 2 部分)。2026-12-09 起由 1024/512 缩为 256/128:窗口内每个已记账 seq 留一条约 49 字节的请求回执,W 决定账本在玩家存档里的体积上限,取舍与换算见 [player-data-capacity-and-slimming-audit.md](../player-data-capacity-and-slimming-audit.md)「资产账本窗口」;下文所有窗口相关数字已按 256/128 改写,证明结构不变。
 - **第二轮评审补强**(第 8–11 部分,优先于前文):seq 空间加"流纪元" `stream_epoch`,帮会库重建/恢复后旧 seq 不会被误认,另有跳号上限;请求体带 HMAC 签名,每条流只认对应服务;Credit 部分发放如实报 `partial`;客户端 `Gm*` 指令在分发入口统一闸住;单写者只在重连租约内成立,根治放新批次 B4c(**2026-09-21 订正**:已被 [08-save-owner-fence.md](./08-save-owner-fence.md) 取代,不造 token 围栏;共享环境门禁见 08 §8.3)。
 
 ## 4.1 已核验的现状(本节依赖的事实)
@@ -45,12 +45,12 @@
 - **I2 结局固定**:某 (player, stream, seq) 一旦记为 APPLIED 或 REJECTED,之后任何 RPC 都回同一结局。RETRY / NOT_HERE / UNKNOWN 永不记账。
 - **I3 同记录**:账本组件和 `currency`、`bag_component` 同在 `player_database`,由同一次 Marshal、同一次 Redis SET 写出,不存在"资产落了账本没落"的中间态。
 - **I4 Go 终结须 durable**:Go 只有拿到 `(APPLIED|REJECTED) && durable` 才把行从 PENDING 改走(比契约 §3.3 更严:REJECTED 也要 durable,理由见第 2 部分 C9)。
-- **I5 未决在窗**:Go 分配新 seq 前检查该 (player, stream) 未决行数 <16 且 `next_seq − 最小未决 seq < 512`,否则拒绝发起(帮会回 `GuildAssetPending`)。
+- **I5 未决在窗**:Go 分配新 seq 前检查该 (player, stream) 未决行数 <16 且 `next_seq − 最小未决 seq < 128`(W/2),否则拒绝发起(帮会回 `GuildAssetPending`)。
 - **I6 流独占**:每条流只有一个服务分配 seq(GUILD_* 归 guild,TRADE_* 归 trade,SYSTEM_CREDIT 归将来的邮件/GM 发物服务)。
 - **I7 只在线应用**:scene 不在线就 NOT_HERE;Go 不写离线玩家 blob。
 - **I8 GM 默认拒绝**:客户端发来的**全部** `Gm*` 消息默认拒绝,仅在运行模式为 dev/test 时受理。判据是 `GATE_RUN_MODE` / `SCENE_RUN_MODE`(**未设置 = prod = 拒绝**),gate 按消息号闸、scene 再拦一次防直连。落码形状见 `cpp/nodes/gate/SECURITY.md` §3;本文件第 3 部分 4.12 与第 9 部分 4.34 的原设计(`client_gm_gate.h` + `MMORPG_ALLOW_CLIENT_GM`)**已被实际实现取代**,只作留痕。
 - **I9 资产 RPC 须签名**:`AssetOpRequest.auth` 用调用方独有密钥做 HMAC;每条流只认对应调用方;验签失败回 UNKNOWN、不记账(第 8 部分 4.32)。
-- **I10 纪元单调**:同一 (player, stream) 的纪元只增不减;请求纪元小于账本纪元回 UNKNOWN;同纪元内 `seq > max_seq + 1024` 回 UNKNOWN(第 8 部分 4.29)。
+- **I10 纪元单调**:同一 (player, stream) 的纪元只增不减;请求纪元小于账本纪元回 UNKNOWN;同纪元内 `seq > max_seq + 256` 回 UNKNOWN(第 8 部分 4.29)。
 
 ## 4.3 协议
 
@@ -128,15 +128,15 @@ message AssetOpRejection {
   uint32 reason_tip_id = 2;   // 0 = 中止占位
 }
 
-// 单条流的账本。窗口覆盖 (watermark, watermark + 1024]。
-// 位 i(i∈[0,1024))对应 seq = watermark + 1 + i;第 i/64 个字、第 i%64 位。
+// 单条流的账本。窗口覆盖 (watermark, watermark + 256]。
+// 位 i(i∈[0,256))对应 seq = watermark + 1 + i;第 i/64 个字、第 i%64 位。
 message AssetOpStreamLedger {
   AssetOpStream stream = 1;
   uint64 watermark = 2;               // 窗口下沿;<= watermark 的 seq 结局不可知
-  repeated fixed64 seen_bits = 3;     // 恰好 16 个
-  repeated fixed64 applied_bits = 4;  // 恰好 16 个;applied ⊆ seen
+  repeated fixed64 seen_bits = 3;     // 恰好 4 个
+  repeated fixed64 applied_bits = 4;  // 恰好 4 个;applied ⊆ seen
   repeated AssetOpRejection rejections = 5;  // 按 seq 升序,<= 64 条,只收窗口内的 REJECTED
-  uint64 max_seq = 6;                 // 本纪元见过的最大 seq;跳号上限 seq <= max_seq + 1024
+  uint64 max_seq = 6;                 // 本纪元见过的最大 seq;跳号上限 seq <= max_seq + 256
   uint64 stream_epoch = 7;            // 本账本所属纪元;请求纪元更大时整条流重置(第 8 部分 4.29)
   repeated uint64 partial_seqs = 8;   // 升序,<= 64 条,只收窗口内"部分发放"的 APPLIED seq
 }
@@ -210,19 +210,19 @@ proto 里也记了归属与作废说明,后续不要再按"查下一个空闲号
 新文件 `cpp/libs/services/scene/player/system/asset_op_ledger.{h,cpp}`,只依赖 `asset_op_ledger_comp.pb.h`。
 
 ```cpp
-constexpr uint32_t kAssetOpWindowBits = 1024;
-constexpr int kAssetOpWindowWords = 16;           // static_assert(16 * 64 == 1024)
+constexpr uint32_t kAssetOpWindowBits = 256;
+constexpr int kAssetOpWindowWords = kAssetOpWindowBits / 64;  // 4;static_assert(W % 64 == 0)
 constexpr int kAssetOpMaxRejections = 64;
 
-constexpr uint64_t kAssetOpMaxSeqJump = 1024;     // 同纪元内 seq <= max_seq + 1024
+constexpr uint64_t kAssetOpMaxSeqJump = kAssetOpWindowBits;  // 同纪元内 seq <= max_seq + 256
 
 enum class AssetOpSeqState : uint8_t {
     kInvalid,        // seq == 0、epoch == 0,或 watermark 溢出
     kStaleEpoch,     // 请求纪元 < 账本纪元
     kBehindWindow,   // seq <= watermark:结局不可知
     kUnseen,         // 窗口内未见(含"请求纪元更大、按空账本看"的情况)
-    kAheadOfWindow,  // seq > watermark + 1024:必为未见
-    kJumpTooFar,     // seq > max_seq + 1024(新纪元时 seq > 1024)
+    kAheadOfWindow,  // seq > watermark + 256:必为未见
+    kJumpTooFar,     // seq > max_seq + 256(新纪元时 seq > 256)
     kApplied,
     kRejected,
     kCount
@@ -231,7 +231,7 @@ enum class AssetOpRecordKind : uint8_t { kApplied, kAppliedPartial, kRejected, k
 
 // 流不存在时返回 nullptr(视作 epoch=0、watermark=0 的空账本)
 const AssetOpStreamLedger* FindAssetOpStream(const PlayerAssetOpLedgerComp&, AssetOpStream);
-AssetOpStreamLedger& MutableAssetOpStream(PlayerAssetOpLedgerComp&, AssetOpStream); // 缺则按序插入并补 16+16 个 0,epoch=0
+AssetOpStreamLedger& MutableAssetOpStream(PlayerAssetOpLedgerComp&, AssetOpStream); // 缺则按序插入并补 4+4 个 0,epoch=0
 AssetOpSeqState ClassifyAssetOpSeq(const AssetOpStreamLedger* ledger, uint64_t epoch, uint64_t seq);
 uint32_t AssetOpRejectionReason(const AssetOpStreamLedger& ledger, uint64_t seq); // 查不到回 0
 bool IsAssetOpPartial(const AssetOpStreamLedger& ledger, uint64_t seq);            // seq 在 partial_seqs 内
@@ -245,14 +245,14 @@ std::string ValidateAssetOpLedger(const PlayerAssetOpLedgerComp&);
 
 **Classify(ledger, epoch, seq)**:
 1. `seq == 0 || epoch == 0` → kInvalid。
-2. E = ledger ? stream_epoch : 0。`epoch < E` → kStaleEpoch。`epoch > E` → `seq <= 1024 ? kUnseen : kJumpTooFar`(按空账本看,到此返回)。
-3. W = watermark;`W > UINT64_MAX − 1024` → kInvalid(防溢出)。
-4. `seq <= W` → kBehindWindow;`seq > max_seq + 1024` → kJumpTooFar;`seq > W + 1024` → kAheadOfWindow。
+2. E = ledger ? stream_epoch : 0。`epoch < E` → kStaleEpoch。`epoch > E` → `seq <= 256 ? kUnseen : kJumpTooFar`(按空账本看,到此返回)。
+3. W = watermark;`W > UINT64_MAX − 256` → kInvalid(防溢出)。
+4. `seq <= W` → kBehindWindow;`seq > max_seq + 256` → kJumpTooFar;`seq > W + 256` → kAheadOfWindow。
 5. i = seq − W − 1;seen 位为 0 → kUnseen;applied 位为 1 → kApplied;否则 kRejected。
 
 **Record(ledger, epoch, seq, kind, reason)**:
 0. **先**对原账本做前置检查 `Classify(&ledger, epoch, seq) ∈ {kUnseen, kAheadOfWindow}`,不满足返回 false 且不改任何状态;满足后,若 `epoch > ledger.stream_epoch` 再 `ResetAssetOpStreamForEpoch(ledger, epoch)`(顺序不能反,否则前置失败时账本已被清空)。
-1. 若 `seq > W + 1024`:`shift = seq − (W + 1024)`。`shift >= 1024` → 两组位全清;否则两组位整体右移 `shift` 位(低位丢弃,16 个字作为 1024 位大整数右移)。`watermark += shift`,删除 `rejections` 与 `partial_seqs` 中 `seq <= 新 watermark` 的条目。
+1. 若 `seq > W + 256`:`shift = seq − (W + 256)`。`shift >= 256` → 两组位全清;否则两组位整体右移 `shift` 位(低位丢弃,4 个字作为 256 位大整数右移)。`watermark += shift`,删除 `rejections` 与 `partial_seqs` 中 `seq <= 新 watermark` 的条目。
 2. 置 seen 位;kind 为 kApplied / kAppliedPartial 再置 applied 位,kAppliedPartial 另把 seq 升序插入 `partial_seqs`(超过 64 条删最小);kRejected **且 reason != 0** 才把 `{seq, reason}` 按升序插入 `rejections`,超过 64 条删最小 seq。
 
    > **中止占位(reason == 0)刻意不进 `rejections` 环**(2026-09-19 落码):它没有业务原因可看,进环只会挤掉 64 个名额里的一格真原因。
@@ -265,19 +265,20 @@ std::string ValidateAssetOpLedger(const PlayerAssetOpLedgerComp&);
 3. `max_seq = max(max_seq, seq)`。
 
 **为什么窗口只"跟着最大 seq 滑",不做"连续已见前缀压缩"**:压缩会把仍未决、但 scene 已记账的 seq 挤出窗口,Go 重查时就分不清当初是 APPLIED 还是 REJECTED。只按最大 seq 滑,再加上 Go 端的 I5 守卫,可以证明**同一纪元内**未决 seq 永远在窗内(帮会库重置/恢复会破坏 `max_seq <= next_seq − 1`,所以才需要纪元,见第 8 部分 4.29;跳号上限的证明也在那里):
-- 设窗口下沿 W,则 `W <= max(0, max_seq − 1024)`,且 `max_seq <= next_seq − 1`。
-- 未决 s 满足 `s >= min_pending > next_seq − 512`,所以 `s > max_seq + 1 − 512 >= W + 513 > W`。
+- 设窗口下沿 W,则 `W <= max(0, max_seq − 256)`,且 `max_seq <= next_seq − 1`。
+- 未决 s 满足 `s >= min_pending > next_seq − 128`,所以 `s > max_seq + 1 − 128 >= W + 129 > W`。
+- 一般式:窗口宽 N、跨度上限 S,只要 `S <= N` 未决就在窗内;取 `S = N/2` 是为第 8 部分 4.29 的跳号上限留出 `N − S` 的余量(见那里)。
 
 **拒绝原因**只是展示用。超过 64 条被挤掉时 `reason=0`,Go 按"通用拒绝"映射,不影响正确性。
 
-**体积**:每条流 256 字节位图 + 至多 64×约 6 字节原因 ≈ 0.7KB;5 条流最坏约 3.5KB,常见玩家 0–2 条流。
+**体积**(2026-12-09 按现行字段重算,原"每流 0.7KB"漏算了后加的 `receipts`):每条流 64 字节位图 + 至多 64×约 6 字节原因 + 至多 256 条请求回执×约 49 字节(seq + 32 字节摘要 + 关联号)+ partial 名单 ≈ 13KB;6 条流最坏约 78KB(窗口 1024 时约 310KB)。托管 snapshot 另按每玩家 256KiB 预算计。
 
 **加载校验** `ValidateAssetOpLedger`,任一不满足即判损坏:
 - stream ∈ [1,5],升序且不重复;
-- 两组位各恰好 16 个;applied ⊆ seen;
-- `watermark <= UINT64_MAX − 1024`;
+- 两组位各恰好 4 个;applied ⊆ seen;
+- `watermark <= UINT64_MAX − 256`;
 - rejections 升序、都在窗口内,且对应位为"seen 且非 applied";
-- partial_seqs 升序、≤64、都在窗口内,且对应位为 applied;
+- partial_seqs 升序、≤ 窗口宽度、都在窗口内,且对应位为 applied;
 - `stream_epoch != 0`;
 - `max_seq >= watermark`。
 
@@ -567,11 +568,11 @@ if (!IsClientGmAllowed()) {
 
 | 用例 | 断言 |
 |---|---|
-| `LedgerEmptyClassify` | 空流:seq 0 → kInvalid;1、1024 → kUnseen;1025 → kAheadOfWindow |
+| `LedgerEmptyClassify` | 空流:seq 0 → kInvalid;1、W → kUnseen;W+1 → kJumpTooFar(按 4.29 跳号上限,原写 kAheadOfWindow 已作废) |
 | `LedgerRecordApplyReject` | 记 3=APPLIED、5=REJECTED(27000) → 3 kApplied、5 kRejected、4 kUnseen;原因(5)=27000,原因(3)=0 |
 | `LedgerAppliedSubsetOfSeen` | 每次 Record 后 `(applied & ~seen) == 0` |
-| `LedgerSlideByOne` | 记 1..1024 全 APPLIED 后记 1025 → watermark=1;1 → kBehindWindow;2 → kApplied;1025 → kApplied |
-| `LedgerSlideExactly1024` | 记 1 后记 2048 → watermark=1024;1 → kBehindWindow;2048 → kApplied |
+| `LedgerSlideByOne` | 记 1..W 全 APPLIED 后记 W+1 → watermark=1;1 → kBehindWindow;2 → kApplied;W+1 → kApplied |
+| `LedgerSlideExactlyOneWindow` | 记 W 后记 2W → watermark=W;1 → kBehindWindow;2W → kApplied |
 | `LedgerSlideBeyondWindowClears` | 记 1 后记 5000 → watermark=3976,位只剩最高位 |
 | `LedgerRejectionsPrunedOnSlide` | 记 2=REJECTED 后记 1030 → rejections 为空 |
 | `LedgerAbortPlaceholderNotInRejectionRing` | 中止占位(reason 0)不占环:63 个占位夹在中间,仍能攒满 64 条真原因且最早一条不被挤掉 |
@@ -583,7 +584,7 @@ if (!IsClientGmAllowed()) {
 | `LedgerWatermarkOverflowInvalid` | `watermark = UINT64_MAX − 1000` → kInvalid |
 | `LedgerStreamsSortedUnique` | 先 Mutable(5) 再 Mutable(1) → streams 顺序为 1、5;重复 Mutable 不新增 |
 | `LedgerValidate*`(6 个) | 位数组 15 个、applied 非 seen 子集、流重复、流=0、rejection 在窗外、rejection 对应位为 applied → 均返回非空原因 |
-| `LedgerGapGuardProof` | 模拟 Go 守卫:随机 10000 步,每步分配 seq 并随机终结,始终保证未决 ≤16、跨度 <512;scene 随机记账。断言任一未决 seq 的分类都 ≠ kBehindWindow,且每次新分配的 seq 分类都 ≠ kJumpTooFar(固定随机种子,纪元固定 100) |
+| `LedgerGapGuardProof` | 模拟 Go 守卫:随机 10000 步,每步分配 seq 并随机终结,始终保证未决 ≤16、跨度 <W/2;scene 随机记账。断言任一未决 seq 的分类都 ≠ kBehindWindow,且每次新分配的 seq 分类都 ≠ kJumpTooFar(固定随机种子,纪元固定 100) |
 
 ### 4.14.2 `asset_op_system_test.cpp`(ECS 级)
 
@@ -656,6 +657,8 @@ if (!IsClientGmAllowed()) {
 - 生成物(proto 输出、Handle 桩、tip 生成文件)不计入。
 
 ## 4.16 B4a Gemini 验证步骤(串行,工作目录 `E:\work\xuanming-server-mmo`)
+
+> 〔2026-12-08 更正:本文的 `E:\work\xuanming-server-mmo` 指本仓 `luyuan-cpp/xuanming-server-mmo` 当时的本机检出(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕
 
 > 第二轮评审增补(第 0 步目录与 message_id 对比、第 1 步路由表检查、新第 1b 步 go/db 迁移、第 4 步过滤器、第 6 步字段号检查、B4a-2 与 B4a-client 的验证)见第 11 部分 4.42,与下文冲突时以 4.42 为准。
 
@@ -807,7 +810,7 @@ type Op struct {
 func (o Op) Request() *assetpb.AssetOpRequest
 
 type Limits struct{ MaxPending uint32; MaxSpan uint64 }
-var DefaultLimits = Limits{MaxPending: 16, MaxSpan: 512} // 与 scene 窗口 1024 的证明绑定,改前先改证明
+var DefaultLimits = Limits{MaxPending: 16, MaxSpan: WindowBits / 2} // 与 scene 窗口 256 的证明绑定,改前先改证明
 
 var (
     ErrTooManyPending = errors.New("assetop: too many pending ops for player stream")
@@ -969,7 +972,7 @@ func (l *Loop) ProcessOne(ctx context.Context, op Op) (Processed, error)   // �
 1. **§6.1 第 3 条第 1 小点**(约 :124),原文"两条独立 seq 流:`DEBIT`(托管扣出)与 `CREDIT`(发放)。满足 D1 硬边界"扣减不进同一条 seq 流"。"替换为:
    > 两条独立 seq 流:`ASSET_OP_STREAM_TRADE_DEBIT`(托管扣出)与 `ASSET_OP_STREAM_TRADE_CREDIT`(发放)。枚举 `AssetOpStream` 定义在 `proto/common/asset/asset_op.proto`,与帮会的 `GUILD_DEBIT/GUILD_CREDIT`、预留的 `SYSTEM_CREDIT` 并列;**每个服务独占自己的流,各自分配 seq**。满足 D1 硬边界"扣减不进同一条 seq 流"。
 2. **§6.1 第 3 条第 3 小点**(约 :126)句末追加:
-   > 窗口语义与 Go 端守卫(每流未决 ≤16、跨度 <512)见 `guild-phase2.md` §S4;seq 分配与重投循环复用 `go/shared/assetop`。
+   > 窗口语义与 Go 端守卫(每流未决 ≤16、跨度 <128)见 `guild-phase2.md` §S4;seq 分配与重投循环复用 `go/shared/assetop`。
 3. **§6.1 第 3 条第 4 小点**(约 :127)"DEBIT 另存最近 8 条结果环(含资产快照)……":**原文不动**,句末追加:
    > (开放项 J-A1:帮会 B4a 落地的通用通道 v1 没有结果环与资产快照,是否在 P2 以追加字段实现,待交易会话确认。)
 4. **§6.1 第 4 条**(约 :128)**不改**。durable 语义写进开放项 J-A2(见第 8 条末尾)。
@@ -1062,7 +1065,7 @@ B4a 的 proto 生成必须先完成,`go/proto/common/asset` 要已存在。
 3. **`AssetAbortDebit` 接受所有流**,包括 CREDIT,供商店超时退帮贡使用;RPC 名不改。
 4. **"watermark"是窗口下沿**,不是 D1 原意的"连续已应用水位"。原因:压缩会丢失未决 seq 的结局。
 5. **Debit v1 只支持恰好 1 个货币条目**(帮会捐献够用)。多币种原子扣除在 AddCurrency 带补缴语义下无法干净回滚,等真实需求再说。
-6. **Go 守卫常量** `MaxPending=16 / MaxSpan=512` 放在 assetop,不进 GuildRule。它和 scene 窗口 1024 是一条正确性证明,不是可调业务数值。
+6. **Go 守卫常量** `MaxPending=16 / MaxSpan=128(WindowBits/2)` 放在 assetop,不进 GuildRule。它和 scene 窗口 256 是一条正确性证明,不是可调业务数值。
 7. **`guild_asset_op` 要比契约 §3.2 多出若干列和索引**:`lease_until_ms`、`lease_token`、`tx_type`、`last_outcome`、`last_reason`、`created_ms`、`updated_ms`;普通索引 `(status,next_attempt_ms)`、`(player_id,stream,status,seq)`。status 数值固定 0 PENDING / 1 APPLIED / 2 REJECTED / 3 ABORTED。交 B1/B5 写进表 proto。**(status 数值部分已作废:见第 7 部分 E1 与第 11 部分偏差 #23;列与索引以第 7 部分 E2 修订版为准)**
 8. **`asset_op_deadline_seconds` 语义**应为"到期后改发中止",不是"到期即关闭"。离线玩家的中止拿不到结局,行会一直 PENDING 到玩家上线;帮会侧须持续显示"资产结算中",并靠 I5 限制新发起。**(第二轮:已见结局可经 LedgerReader 离线终结,见偏差 #30)**
 9. **B4a 手改正好 30 个**。若 `dev_mprocs_proc.ps1` 与 `currency_crash_window.ps1` 都要改,把 GM 闸门的脚本改动拆成 B4a-2(≤4 个文件)。
@@ -1192,15 +1195,15 @@ const (
 |---|---|---|---|
 | seq==0 或 epoch==0 | kInvalid | UNKNOWN + kAssetInvalidBundle | 否 |
 | epoch < E_L | kStaleEpoch | UNKNOWN,reason 0,ERROR 日志 | 否 |
-| epoch > E_L | 按空账本分类:seq ≤ 1024 → kUnseen;否则 kJumpTooFar | 过全部闸门后,Record 先重置该流再记账 | 是/否 |
-| epoch == E_L | 原算法(4.4),另加跳号上限:`seq > max_seq + 1024` → kJumpTooFar | kJumpTooFar → UNKNOWN,reason 0,ERROR 日志 | 否 |
+| epoch > E_L | 按空账本分类:seq ≤ 256 → kUnseen;否则 kJumpTooFar | 过全部闸门后,Record 先重置该流再记账 | 是/否 |
+| epoch == E_L | 原算法(4.4),另加跳号上限:`seq > max_seq + 256` → kJumpTooFar | kJumpTooFar → UNKNOWN,reason 0,ERROR 日志 | 否 |
 
-**重置** `ResetAssetOpStreamForEpoch(ledger, epoch)`:watermark=0、两组位各 16 个 0、`rejections` 与 `partial_seqs` 清空、max_seq=0、stream_epoch=epoch。**只在 Record 内部**、确定要记账时调用;闸门回 RETRY 时不重置,已见结局保持不变(I2)。
+**重置** `ResetAssetOpStreamForEpoch(ledger, epoch)`:watermark=0、两组位各 4 个 0、`rejections` 与 `partial_seqs` 清空、max_seq=0、stream_epoch=epoch。**只在 Record 内部**、确定要记账时调用;闸门回 RETRY 时不重置,已见结局保持不变(I2)。
 
 **跳号上限的证明**(同一纪元内):设新分配的 seq 为 n。
 - 无未决行:n−1 已终结;终结要求 scene 答复过,于是 n−1 ≤ max_seq,n ≤ max_seq+1。
-- 有未决行:I5 保证 `n − min_pending < 512`;min_pending−1 已终结(或 min_pending=1),所以 max_seq ≥ min_pending−1 > n−513,即 n < max_seq+513 ≤ max_seq+1024。
-- 例外:人工终结(第 10 部分 4.38)一个 scene 从未见过的 seq,会让差距变大;累计超过 511 时新 seq 被判 kJumpTooFar。这是 fail-closed,按 4.31 抬纪元。整库 PITR 回到更早的存档(C5)使 max_seq 变小时,也会命中此上限并告警,这正是想要的。
+- 有未决行:I5 保证 `n − min_pending < 128`;min_pending−1 已终结(或 min_pending=1),所以 max_seq ≥ min_pending−1 > n−129,即 n < max_seq+129 ≤ max_seq+256。
+- 例外:人工终结(第 10 部分 4.38)一个 scene 从未见过的 seq,会让差距变大;累计超过 127 时新 seq 被判 kJumpTooFar。这是 fail-closed,按 4.31 抬纪元。整库 PITR 回到更早的存档(C5)使 max_seq 变小时,也会命中此上限并告警,这正是想要的。
 
 **Go 侧改动**(表 message 属 S1/S5,列为契约偏差 #20):
 - `guild_player_op_seq` 追加 `uint64 epoch = 5;`(S1 追加区从 5 起)。
@@ -1215,7 +1218,7 @@ C++ 纯函数(`asset_op_ledger_test.cpp`,`TEST(AssetOpLedgerTest, …)`):
 |---|---|
 | `EpochZeroInvalid` | epoch=0 → kInvalid |
 | `EpochHigherResets` | 纪元 100 下记 1..3;以纪元 200 Record seq 1 → watermark 0、max_seq 1、stream_epoch 200,seq 2 → kUnseen |
-| `EpochHigherFarSeqJump` | 纪元 100 已有记录;纪元 200、seq 1025 → kJumpTooFar,账本不变 |
+| `EpochHigherFarSeqJump` | 纪元 100 已有记录;纪元 200、seq W+1 → kJumpTooFar,账本不变 |
 | `EpochStale` | 纪元 200 的账本,纪元 100 查 seq 1 → kStaleEpoch |
 | `JumpCapSameEpoch` | 纪元 100、只记过 seq 10(watermark 0):seq 1034 → kAheadOfWindow;seq 1035 → kJumpTooFar |
 | `ValidateEpochZero` | 已存在的流 stream_epoch=0 → Validate 返回非空 |
@@ -1560,7 +1563,7 @@ func ClassifyPersisted(l *componentpb.PlayerAssetOpLedgerComp, s assetpb.AssetOp
 
 **会卡住的行**:UNKNOWN(配置不一致、纪元过期、跳号、鉴权失败)每 60s 重排;离线且未见的行一直 PENDING;玩家从不上线。前者修好配置会自动恢复;其余要人工路径。
 
-**版本错位的行不走人工路径**(2026-10-30,混版本持久字段保护第 6 批):`last_reason = 1006`(kFeatureUnavailable)的 PENDING 行是 scene 遇到本版本解释不了的币种或物品字段(4.9 第 8b 步与按数量扣出)。首选出口是把 scene 升级走完,行会自动终结。必须人工终结时:先停掉对应服务的重投循环,或等这一行的租约过期,确认没有在途 RPC(入账没有 Abort 栅栏,在途 RPC 随后落地会出现 Go 判拒绝、scene 已入账的分叉);并预告之后要抬纪元(人工终结的 seq 在流上留下永久的洞,累计超过 511 判 kJumpTooFar)。聚宝斋托管卡在这里时,卖家可以撤单收口(托管阶段可撤)。
+**版本错位的行不走人工路径**(2026-10-30,混版本持久字段保护第 6 批):`last_reason = 1006`(kFeatureUnavailable)的 PENDING 行是 scene 遇到本版本解释不了的币种或物品字段(4.9 第 8b 步与按数量扣出)。首选出口是把 scene 升级走完,行会自动终结。必须人工终结时:先停掉对应服务的重投循环,或等这一行的租约过期,确认没有在途 RPC(入账没有 Abort 栅栏,在途 RPC 随后落地会出现 Go 判拒绝、scene 已入账的分叉);并预告之后要抬纪元(人工终结的 seq 在流上留下永久的洞,累计超过 127 判 kJumpTooFar)。聚宝斋托管卡在这里时,卖家可以撤单收口(托管阶段可撤)。
 
 **assetop 提供**(可选接口):
 ```go
@@ -1745,7 +1748,7 @@ type ManualResolver interface {
 - **日对账**：`Auditor` 按 online_retry / offline / alert / abandon_candidate 分类计数，只读不改。本部分第 4.38 节的「最老年龄」告警改为只看 online_retry 类，规则见 `deploy/k8s/asset-channel-alerts.yaml`。
 - **自动放弃（ABANDONED）**：PENDING 超过 `AbandonAfter`（默认 180 天）、持租约、无位置、距最后一次发送超过 1 小时、已落盘账本确认未见时，终结为 `ABANDONED`；对侧账同 REJECTED / ABORTED（退回限购、帮贡、捐献次数），活动奖励作废并留审计行。
   - 这是 **I7「Go 不得自判中止」的窄例外**：上述条件保证 scene 不可能再收到这条 seq。证明见设计 §6.3。
-  - 每个 (玩家, 流) 一次最多放弃 16 条（I5），对第 8 部分 4.29 的跳号上限（累计 511）影响可忽略。人工终结与放弃的累计仍按 4.31 抬纪元处置。
+  - 每个 (玩家, 流) 一次最多放弃 16 条（I5），对第 8 部分 4.29 的跳号上限（累计 127）影响可忽略：放弃要求行挂满 180 天，攒满 127 至少要连续 8 轮且玩家期间从未上线。人工终结与放弃的累计仍按 4.31 抬纪元处置。
 - **状态值**：`assetop.Status` 追加 `StatusAbandoned`；`GuildAssetOpStatus` / `TradeAssetOpStatus` 追加 `ABANDONED = 6`（库内状态）；客户端视图映射为已有的 `GUILD_ASSET_ORDER_STATUS_ABORTED`，不改客户端契约。
 # 2026-10-15 全域到账续批：SQL 提交与实例托管（实施中）
 
@@ -1755,7 +1758,7 @@ type ManualResolver interface {
 - C++ 存盘为同一玩家生成并继承 `save_seq`。go/db 在同一 SQL 行锁事务中比较 `(owner_epoch, save_seq)`，旧写不能覆盖新行；同版本不同载荷必须失败。资产、背包、资产账本和托管收据同属 `player_database`，不得分开提交。
 - SQL 成功后才发布 `PlayerAssetSQLCommit` 证据缓存。证据丢失或 SQL 未确认时继续等待；Go 终结 outbox 必须核验该证据里的同纪元同 seq 结局，不能用 scene 的 Redis `durable` 代替 SQL 确认。旧读取接口保留兼容，强一致调用显式 `require_sql_commit=true`。
 - 已有装备以完整 `ItemComp`、宠物以完整 `PetInstance` 序列化字节过户，保留属性 presence 与未知字段，不按模板重铸。实例身份与摘要展示字段交叉校验，目标布局与入包序号重新分配。叶子资产协议使用原 proto 字节，避免 asset/component Go 包循环。
-- 扣出结果记入原资产账本的 `receipts`，与资产同次保存，丢回包后重取原结果。收据按既有 1024 位窗口淘汰，生产侧 `MaxSpan=512` 与 `MaxPending=16` 保护未决项；新载荷进入签名，旧空字段 canonical 保持兼容。
+- 扣出结果记入原资产账本的 `receipts`，与资产同次保存，丢回包后重取原结果。收据按 256 位窗口淘汰，生产侧 `MaxSpan=128` 与 `MaxPending=16` 保护未决项；新载荷进入签名，旧空字段 canonical 保持兼容。
 
 运行验收必须覆盖 SQL 失败不到账、旧版本迟到、同版本冲突、提交后回包丢失、实例属性不变、离线重查、重复领取/结算、背包满重试和退款恢复。单区测试不构成全球部署或两千万并发容量证据。
 

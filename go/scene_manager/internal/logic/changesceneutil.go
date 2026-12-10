@@ -80,7 +80,7 @@ type placedLocation struct {
 	tag         string
 	previousTag string
 	// epoch 是写进 location、并随 RoutePlayerEvent 下发的 owner_epoch:
-	// 铸造时 = max(观察值 + 1, 当前毫秒)(mintTargetEpoch),不铸造时 = 观察值本身。
+	// 铸造时 = max(观察值 + 1, 存档观察值 + 1, 当前毫秒)(mintTargetEpoch),不铸造时 = 观察值本身。
 	epoch uint64
 	// minted 记录本次是否推进了 epoch,回滚据此选择 bump(再 INCR 一格,epoch 只进不退)或 keep
 	// (epoch 键不动,只退 location);见 planRouteRollback。
@@ -176,7 +176,7 @@ func expectObservedLocation(observedRaw string) locationExpectation {
 // location 不动 epoch,只有原文期望挡得住。写入的 location 带 guard.identity。
 //
 // mint=true(持有者换了:首次落点 / 过了标记门的交接 / 跨 zone 放行 / 等待落点
-// 的第二条腿)→ luaMintEpochAndSetLocation,location 里记 max(observedEpoch+1, 当前毫秒)(G3a 墙钟地板)。
+// 的第二条腿)→ luaMintEpochAndSetLocation,location 里记 max(observedEpoch+1, 存档观察值+1, 当前毫秒)(G3a 墙钟地板 + 存档观察值,见 mintTargetEpoch)。
 // mint=false(持有者没换:同节点换图;或 dev 旁路下无标记的跨节点交接,保持旧的
 // 竞态语义让旧节点的释放存盘照常落地)→ luaSetLocationIfEpoch,epoch 不动。
 //
@@ -214,14 +214,22 @@ func placePlayerLocationCtx(ctx context.Context, svcCtx *svc.ServiceContext, pla
 	placedEpoch := observedEpoch
 	script := luaSetLocationIfEpoch
 	clockBehind := false
+	storeObserved := uint64(0)
 	if mint {
 		if svcCtx.OwnerEpochMint == nil {
 			return placedLocation{}, errOwnerEpochMinterMissing
 		}
+		// 存档观察值只在铸造时读(多一次 GET,与玩家其余键同槽):不铸造的落点下发的是观察值,与它无关。
+		// 它和本次观察之间不要求原子:读完之后才写进来的值这次没越过,认领再被拒一次、再报一次,下一次铸造就越过了。
+		var storeErr error
+		storeObserved, storeErr = storeObservedOwnerEpoch(svcCtx, playerId)
+		if storeErr != nil {
+			return placedLocation{}, storeErr
+		}
 		// 墙钟只在这里取一次:目标值写进 location 字节,也作为 ARGV[9] 随 EVAL 发出;铸造通道重发时带的是同一份
 		// ARGV,重放识别才比得上(见 luaMintEpochAndSetLocation)。
 		var targetErr error
-		placedEpoch, clockBehind, targetErr = mintTargetEpoch(observedEpoch, svcCtx.OwnerEpochMint.NowMs())
+		placedEpoch, clockBehind, targetErr = mintTargetEpoch(observedEpoch, storeObserved, svcCtx.OwnerEpochMint.NowMs())
 		if targetErr != nil {
 			return placedLocation{}, targetErr
 		}
@@ -275,7 +283,7 @@ func placePlayerLocationCtx(ctx context.Context, svcCtx *svc.ServiceContext, pla
 	}
 	signed, parseErr := strconv.ParseInt(fmt.Sprint(result), 10, 64)
 	if parseErr != nil {
-		return placedLocation{}, fmt.Errorf("owner_epoch CAS 返回值非法: %v: %w", result, parseErr)
+		return placedLocation{}, fmt.Errorf("owner_epoch CAS returned an invalid value: %v: %w", result, parseErr)
 	}
 	replayed := false
 	if mint {
@@ -300,11 +308,19 @@ func placePlayerLocationCtx(ctx context.Context, svcCtx *svc.ServiceContext, pla
 	if mint && returned != placedEpoch {
 		// 脚本铸出的值与我们序列化进 location 的值不一致,只可能是 Lua 与这里的
 		// 约定被改劈叉了。location 里的 epoch 已经是错的,必须当失败处理。
-		return placedLocation{}, fmt.Errorf("owner_epoch 铸造结果 %d 与预期 %d 不一致", returned, placedEpoch)
+		return placedLocation{}, fmt.Errorf("owner_epoch mint result %d does not match the expected %d", returned, placedEpoch)
 	}
 	if clockBehind {
 		// 只对真的写进 Redis 的铸造计(含重放识别命中);CAS 落败 / 标记撤回已在上面返回。
 		metrics.ObserveOwnerEpochMintClockBehind()
+	}
+	if storeObserved > observedEpoch {
+		// Redis 里的代次计数落在了存档写权行后面:zone Redis 回退过。判死释放把写权行抬到 location 这一代 + 1,计数要等
+		// 下一次铸造才越过它,这期间恰好有旧代次的认领被拒也会偶发一次;无资格撤销只把写权行围到当前计数,触发不了。
+		// 这次铸造已经越过写权行;持续出现按 zone-redis-regression-guard-20261022.md 排查 Redis 回退。
+		metrics.ObserveOwnerEpochMintStoreAhead()
+		logx.Errorf("[OwnerEpochMint] player=%d owner_epoch counter %d was behind the player_store write row (%d, reported by a refused claim); minted %d above it (zone Redis regression?)",
+			playerId, observedEpoch, storeObserved, placedEpoch)
 	}
 	if replayed {
 		// 铸造 EVAL 首发已生效、应答丢了,铸造通道在新连接上原样重发,被脚本认成「本请求已生效」(脚本在这一支把 epoch
@@ -349,7 +365,7 @@ func decodeMintReply(signed int64) (int64, bool) {
 func setLocationIdentityIfUnchanged(svcCtx *svc.ServiceContext, playerId uint64, observed *smpb.PlayerLocation,
 	observedRaw string, identity placementIdentity, observedEpoch, ownerRevision uint64, observedTag string) error {
 	if observed == nil || observedRaw == "" {
-		return fmt.Errorf("同落点身份写缺少观察到的 location: observed_nil=%v raw_len=%d", observed == nil, len(observedRaw))
+		return fmt.Errorf("same-placement identity write is missing the observed location: observed_nil=%v raw_len=%d", observed == nil, len(observedRaw))
 	}
 	updated := proto.Clone(observed).(*smpb.PlayerLocation)
 	updated.SessionId = identity.sessionID
@@ -372,7 +388,7 @@ func setLocationIdentityIfUnchanged(svcCtx *svc.ServiceContext, playerId uint64,
 	}
 	signed, parseErr := strconv.ParseInt(fmt.Sprint(result), 10, 64)
 	if parseErr != nil {
-		return fmt.Errorf("同落点身份写返回值非法: %v: %w", result, parseErr)
+		return fmt.Errorf("same-placement identity write returned an invalid value: %v: %w", result, parseErr)
 	}
 	if signed <= 0 {
 		return errOwnerEpochConflict

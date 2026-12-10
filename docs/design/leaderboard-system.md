@@ -416,7 +416,7 @@ message GetRankPageResponse {
 | gate 直连白名单 | **不补**(D-12);客户端只承诺路由服模式 | `cpp/nodes/gate/main.cpp` |
 | **K8s 可达性** | **K8s 上 rank 默认对客户端不可达**:`k8s_deploy.ps1 -GateRouterMode` 默认 `"0"`(直连),翻成 1 的前置(D-12:K8s 上以路由模式跑通一次 battle-smoke、路由服 manifest 落地、POD_IP 通告)尚未满足。在那之前 rank 在 K8s 上只能消费写榜,Pod Ready、指标正常但玩家请求一个都到不了 —— 与 chat / trade / friend 同一已知缺口,是设计内行为。上线公告与验收**不能**拿 K8s 当可达环境。**〔2026-09-29 更正原因,结论不变〕** K8s 的 `-GateRouterMode` 默认已翻为 `"1"`(turn-based §22 D75,`tools/scripts/k8s_deploy.ps1:163-164`;battle-smoke 改为事后补验),路由模式不再是障碍。rank 在 K8s 上仍**不可达**,原因改为 **rank 尚未登记进 K8s 部署**:2026-09-29 按磁盘核对,`$GoSvcCatalogue` 里没有 `rank` 条目、`deploy/k8s/manifests/go-svc/rank.yaml` 不存在(§5.2 五处登记第 3、4 行 —— `k8s_deploy.ps1` 目录条目、`manifests/go-svc/rank.yaml` —— 尚未落地),部署脚本根本不会拉起它。仍然不能拿 K8s 当验收环境 | D-12;`k8s_deploy.ps1` 目录注释 |
 | 库归属(D-14) | **不触发**:D-14 适用于"要建表的新全局服务";v1 零 MySQL,照 chat v1 先例。因此**不需要** `mmorpg_rank` 库、`00_init_zone_dbs.sql`、`start_game.ps1` 库预检、`rank-migrate` Job、`MigrateJob` 字段。私有 Redis 按契约 §4 走独立句柄 `RankRedis` | 契约 §4 "chat v1 零 MySQL" |
-| 号段 biz_tag | **不开**:榜条目的身份就是 player_id,没有需要永久 guid 的新实体 | 四处 tag 清单(`DefaultIdSegmentBootstrapTags` 等)不动 |
+| 号段 biz_tag | **不开**:榜条目的身份就是 player_id,没有需要永久 guid 的新实体 | tag 清单(`IdSegment.Tags` 三处:`DefaultIdSegmentTags`、`etc/data_service.yaml`、`k8s_deploy.ps1`)不动(这是 v1 的结论;现行清单里榜单实例、结算批次与发奖记录另有 `rank_board` / `rank_settlement` / `rank_reward`,见 [总体方案](./player-data-tidb-scaling-plan.md) §6.4) |
 | `Etcd.Key`(D-13) | 顶层 `Etcd.Key: ""`(显式空串,不能省略整行,否则 go-zero `conf.MustLoad` Fatal);`config.Validate` 拒绝非空;唯一的 `RpcClient` 是 `DataServiceRpc`(`Key: dataservice.rpc`,按 zone 部署,D-13 允许) | `go/chat/etc/chat.yaml` |
 | 失租(D-11) | `shared/noderegistry`,`OnReclaimFailed = noderegistry.ReallocateNewID`,`LeaseTTL: 60`;`RegisterAfterListening → KeepAlive`,退出先 `Close` 再停 gRPC。rank 无发号器、无 `{type}-{id}` topic,**不适用** `ExitProcess` | chat / friend / trade 同形 |
 | K8s 私有 Redis | **已拍板(用户 2026-09-20 拍板):独立实例、noeviction**(§3.5)。不暂借 `redis-match-cluster` | 契约 §4 |
@@ -693,7 +693,7 @@ Go使用mail、rank实际仓储和服务的独立gRPC测试进程，由match的�
 R2b(部署登记、`rank-smoke`、告警文件、MessageLimiter)与 R3(客户端)在各自的分支上(见 §12.5),**不随本批进 main**,所以合入后 rank 不在任何服务目录里,
 `dev.bat` 的一键起服与 K8s 部署都不会碰它;`go/rank` 在 CI 排除清单里(要等 proto-gen 产物 `go/proto/rank` 入库)。
 
-**Java 版(AGENTS §12)**:待做。`rank.proto` 是客户端可见契约,两版要同批对齐;本机没有 Java 仓(`D:\luyuan\xuanming-server-mmo` 不存在),
+**Java 版(AGENTS §12)**:待做。`rank.proto` 是客户端可见契约,两版要同批对齐;本机没有 Java 仓(`D:\luyuan\xuanming-server-mmo` 不存在)〔2026-12-08 更正:Java 仓即 `luyuan-java/xuanming-server-mmo`(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕,
 `PARITY.md` 未登记,交由 Java 版负责人按本节与 §4 的协议对齐。
 
 ### 12.1 R1p 契约批

@@ -114,7 +114,7 @@ func rejection(err error) *base.TipInfoMessage {
 func (s *Server) caller(ctx context.Context, method string, in proto.Message) (string, error) {
 	caller, err := s.auth.Verify(ctx, method, in)
 	if err != nil {
-		return "", status.Error(codes.Unauthenticated, "内部调用无权访问")
+		return "", status.Error(codes.Unauthenticated, "internal call is not authorized")
 	}
 	return caller, nil
 }

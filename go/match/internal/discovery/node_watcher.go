@@ -344,15 +344,15 @@ func (w *NodeWatcher) EntryOf(zoneId uint32, nodeId string) (NodeEntry, error) {
 		}
 		matches++
 		if matches > 1 && found.Endpoint != entry.Endpoint {
-			return NodeEntry{}, fmt.Errorf("节点身份歧义 zone=%d node=%s: 多个 endpoint 注册", zoneId, nodeId)
+			return NodeEntry{}, fmt.Errorf("ambiguous node identity zone=%d node=%s: multiple endpoints registered", zoneId, nodeId)
 		}
 		found = entry
 	}
 	if matches > 1 {
-		return NodeEntry{}, fmt.Errorf("节点身份歧义 zone=%d node=%s: %d 条注册", zoneId, nodeId, matches)
+		return NodeEntry{}, fmt.Errorf("ambiguous node identity zone=%d node=%s: %d registrations", zoneId, nodeId, matches)
 	}
 	if matches == 0 {
-		return NodeEntry{}, fmt.Errorf("节点未注册 zone=%d node=%s", zoneId, nodeId)
+		return NodeEntry{}, fmt.Errorf("node not registered zone=%d node=%s", zoneId, nodeId)
 	}
 	return found, nil
 }
@@ -381,15 +381,15 @@ func (w *NodeWatcher) EntryOfNode(nodeId uint32) (NodeEntry, error) {
 		}
 		matches++
 		if matches > 1 && found.Endpoint != entry.Endpoint {
-			return NodeEntry{}, fmt.Errorf("节点身份歧义 node=%d: 多个 endpoint 注册", nodeId)
+			return NodeEntry{}, fmt.Errorf("ambiguous node identity node=%d: multiple endpoints registered", nodeId)
 		}
 		found = entry
 	}
 	if matches > 1 {
-		return NodeEntry{}, fmt.Errorf("节点身份歧义 node=%d: %d 条注册", nodeId, matches)
+		return NodeEntry{}, fmt.Errorf("ambiguous node identity node=%d: %d registrations", nodeId, matches)
 	}
 	if matches == 0 {
-		return NodeEntry{}, fmt.Errorf("节点未注册 node=%d", nodeId)
+		return NodeEntry{}, fmt.Errorf("node not registered node=%d", nodeId)
 	}
 	return found, nil
 }

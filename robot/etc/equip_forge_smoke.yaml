@@ -16,7 +16,7 @@
 # 旧的删不掉(机器人没有删物手段),背包因此每十几轮多一件。
 # 若报 step=prep-bag-space / prep-bag-full / prep-unexpected-gem(背包被占满,或包里有本冒烟从不发放的 2103):
 # 清掉该账号的背包存档,或把 equip_forge_smoke_scenario.go 里的 equipForgeAccount 换成一个新账号。
-# 若报 step=display-target 且失败信息提到「实例未初始化」:那把装备是在一期掷值挂点没生效的 scene 上铸的,
+# 若报 step=display-target 且失败信息提到「instance not initialized」:那把装备是在一期掷值挂点没生效的 scene 上铸的,
 # 修好服务端之后同样要换号或清档(预备段是「已有就复用」,坏实例不会自己变好)。
 #
 # 第 3 步另验客户端幂等键(docs/design/client-request-idempotency.md):背包里那次强化之后,同一个请求原样重发

@@ -25,12 +25,12 @@ type sqlAction struct {
 	replayed          bool
 }
 
-var errTeamIntentConflict = errors.New("team: 原请求号已绑定其它操作/载荷")
+var errTeamIntentConflict = errors.New("team: original request id is already bound to another operation/payload")
 
 func teamActor(ctx context.Context, caller uint64) (*teampb.TeamOriginalRole, error) {
 	original, ok := roleidentity.Original(ctx)
 	if !ok || original.Role.GetPlayerId() != caller {
-		return nil, errors.New("team: 原会话角色身份缺失")
+		return nil, errors.New("team: original session role identity missing")
 	}
 	return &teampb.TeamOriginalRole{PlayerId: caller, OwnerAccount: original.Account, OwnerRevision: original.OwnerRevision}, nil
 }

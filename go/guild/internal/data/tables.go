@@ -60,7 +60,8 @@ func Tables() []proto.Message {
 		//     这条例外才不成环。落码时改成先锁完全部 Q 再插 O,多的只是每人一次已持有行的重复点锁,换来的是不依赖任何例外:
 		//     以后有人给 guild_asset_op 加锁定范围扫描、或按 (player_id, stream) 前缀锁行,结算也不会因此成环。
 		//   - 解散(guild_manage_repo.go 的 DisbandGuild,X-14):G → S(全员↑)→ M(全员↑,锁后即删)→ A↑
-		//     → O↑(提前截止)→ **删 P** → **删 T(只删本帮 STARTED 行,主键升序逐行点删)** → 删 G。
+		//     → O↑(提前截止)→ **删 P** → **删 T(只删本帮 STARTED 行,主键升序逐行点删)**
+		//     → 释放本帮灵脉(位置 13,点锁复核)→ 删本帮守旗快照(位置 14,点删)→ 删 G。
 		//     删 P / 删 T 必须插在提前截止之后、删 guild 行之前;只做到"删 guild_member 之后"不够 ——
 		//     排到删申请 / 提前截止前面,就是持着 P / T 回头取 A / O,违反全序。
 		//
@@ -120,6 +121,8 @@ func Tables() []proto.Message {
 		// 与其它表永不成环。
 		&pb.GuildNameHoldRecord{},
 		// 帮会全天帮战 V2(docs/design/guild-play-v2.md):锁序位置 13..19(单调追加在 guild_name_hold 之后)。
+		// 灵脉(13)的不变量:**把灵脉判给某帮(owner_guild_id 写成 G)的写者都先持 G 的 guild 行锁** —— 写者只有帮战结算破旗,
+		// 它第 1 步锁攻方帮会行。解散事务据此在持 G 期间普通读出的本帮灵脉就是全集(war_repo.go 的 releaseGuildWarHoldingsTx)。
 		&pb.GuildWarLeylineRecord{},
 		&pb.GuildWarGarrisonRecord{},
 		&pb.GuildWarWeeklyProgressRecord{},
@@ -130,14 +133,20 @@ func Tables() []proto.Message {
 		// 江湖恩怨·帮派生死状恩怨墙(docs/design/battle-jianghu-grudge-duel-bounty-v1.md §2.2):锁序位置 20..21(单调追加在全序末尾)。
 		&pb.GuildJianghuRivalSummaryRecord{},
 		&pb.GuildJianghuGrudgeRecord{},
-		// 帮会全天帮战 V2.5 · 宿敌约战战书:锁序位置 22(单调追加在全序末尾)。
+		// 帮会全天帮战 V2.5 · 宿敌约战战书:锁序位置 22(单调追加在全序末尾)。写者三类:发起 / 应答各是独立短事务;帮战结算第 9b 步
+		// 在写完对局与宿敌(18、19)之后点锁本行、复核仍在进行再计比分;惰性收官是以读到的比分为条件的单行 UPDATE(不取别的锁)。
 		&pb.GuildWarFeudRecord{},
 		// 帮派恩怨墙入账闸门:锁序位置 23(单调追加在全序末尾)。入账事务写完 20、21 之后最后插本表,不回头取靠前的表;
 		// 一局一行、不裁剪,是恩怨墙唯一的去重键(数据覆写审计 r2 第 4 轮 r2-jh#3)。
 		&pb.GuildJianghuGrudgeAppliedRecord{},
-		// 帮战入账的待入账行:锁序位置 24(单调追加在全序末尾,r2-gw#5 / #6)。写者三类:帮战结算在写完对局与宿敌(18、19)之后插新行;
+		// 帮战入账的待入账行:锁序位置 24(单调追加在全序末尾,r2-gw#5 / #6)。写者三类:帮战结算在写完对局、宿敌与约战(18、19、22)之后插新行;
 		// 到期收尾在点改追杀令(17)之后插新行;转换(ConvertWarCreditOwed)护栏副本 → Q(p) → 插 O → 点删本行。
 		// 三类都先持这名玩家的护栏副本行锁,同一 (p, op_id) 的写者因此串行。解散不碰本表(钱属于玩家)。读路径一律普通读。
 		&pb.GuildWarCreditOwedRecord{},
+		// 帮徽买断的待退款行:锁序位置 25(单调追加在全序末尾,docs/design/fair-monetization-v2-asset-seams.md §1.4)。
+		// 写者三类:买断终结在 CAS 完 O 与写完对侧账之后插新行(主键是刚终结的买断指令号,不撞已提交的行);
+		// 转换(ConvertEmblemRefundOwed)护栏副本 → Q(p) → 插 O → 点删本行;删角清理持护栏副本点删。
+		// 后两类都先持这名玩家的护栏副本行锁,转换因此可以在持锁之后普通读本行判还在不在。解散不碰本表(钱属于玩家)。
+		&pb.GuildEmblemRefundOwedRecord{},
 	}
 }

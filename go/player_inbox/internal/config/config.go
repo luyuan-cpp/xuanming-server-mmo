@@ -59,6 +59,9 @@ const (
 	maxReconcileIntervalMins = 7 * 24 * 60
 	minReconcileWindowHours  = 1
 	maxReconcileWindowHours  = 7 * 24
+	// 终态载荷保留天数的合法区间(0 = 不置空,单独判)。
+	minTerminalPayloadRetentionDays = 1
+	maxTerminalPayloadRetentionDays = 3650
 )
 
 // Config 是 player_inbox 服务的全部配置。
@@ -142,7 +145,7 @@ type PlayerInboxConf struct {
 	EnqueueTypes []string `json:",optional"`
 
 	// 原来的 TerminalRetentionDays、SweepIntervalSeconds 两项已删除(2026-11-12,数据覆写审计 r2-doc#2):终态行是永久收据,
-	// 没有清理循环(设计 §9.1)。旧配置里还写着这两个键也能启动,go-zero 把它们当未知键忽略。
+	// 不删(设计 §9.1)。旧配置里还写着这两个键也能启动,go-zero 把它们当未知键忽略。
 	// NotifyResendIntervalSeconds:提醒补发循环的间隔(设计 §6.3:30 秒一轮)。
 	NotifyResendIntervalSeconds int `json:",default=30"`
 	// GaugeIntervalSeconds:扫描型 gauge 的刷新间隔(设计 §9.4,只由领导者产出)。
@@ -155,6 +158,11 @@ type PlayerInboxConf struct {
 	// 轮次持续被截断时,每片至多隔 16 轮才读完一次(inbox.reconcileFullCycleRounds,评审 R1):窗口不足 16 个间隔时
 	// 有的分片可能整个窗口都轮不到(此时每轮截断都打 ERROR)。默认 24 小时 / 60 分钟 = 24 轮。
 	ReconcileWindowHours int `json:",default=24"`
+	// TerminalPayloadRetentionDays:终态条目(APPLIED / REJECTED / VOIDED)终结满这么多天后把载荷置空,0 = 不置空
+	// (2026-12-09,docs/design/player-data-capacity-and-slimming-audit.md「收件箱终态载荷」)。行、唯一收据、content_sha256、原归属永久保留(设计 §9.1,IB-2 / IB-9),
+	// 重投与 Battle 收据查询只核内容摘要。14 天盖住客服受理窗口,更早的掉落明细查 transaction_log。
+	// 按分片分给每个副本跑(与对账同一份归属),每 10 分钟一轮。
+	TerminalPayloadRetentionDays int `json:",default=14"`
 }
 
 // redisIOTimeoutMs:ControlRedis 没写读写超时、玩家域回落时的取值,与换句柄之前显式写的 1s 同口径(评审 L7)。
@@ -253,7 +261,7 @@ func (p PlayerInboxConf) ResolveAdminToken(getenv func(string) string) (string, 
 		return "", nil
 	}
 	if len(token) < MinAdminTokenBytes {
-		return "", fmt.Errorf("环境变量 %s 里的运维口令至少 %d 字节(得到长度 %d,此处刻意不回显内容);不打算开运维面就不要设置该变量",
+		return "", fmt.Errorf("the admin token in environment variable %s must be at least %d bytes (got length %d; its content is deliberately not echoed); leave the variable unset if the admin surface is not wanted",
 			p.AdminTokenEnv, MinAdminTokenBytes, len(token))
 	}
 	return token, nil
@@ -268,11 +276,11 @@ func IsRelaxedMode(mode string) bool {
 func (c *Config) ListenHostPort() (string, uint32, error) {
 	host, portStr, err := net.SplitHostPort(c.ListenOn)
 	if err != nil {
-		return "", 0, fmt.Errorf("ListenOn 必须是 host:port,得到 %q: %w", c.ListenOn, err)
+		return "", 0, fmt.Errorf("ListenOn must be host:port, got %q: %w", c.ListenOn, err)
 	}
 	port, err := strconv.ParseUint(portStr, 10, 16)
 	if err != nil || port == 0 {
-		return "", 0, fmt.Errorf("ListenOn 端口非法: %q", c.ListenOn)
+		return "", 0, fmt.Errorf("ListenOn port is invalid: %q", c.ListenOn)
 	}
 	return host, uint32(port), nil
 }
@@ -284,7 +292,7 @@ func (c *Config) ListenHostPort() (string, uint32, error) {
 // 撤销类型(按金额减少)与单笔上限一起做完之前,白名单里出现它就拒启。GmSanctionPlayer 对它照常回
 // kPlayerInboxDisabled(不在白名单里);类型注册与 scene 执行器不动,解禁时删掉这一项即可。
 var v1DisabledEnqueueTypes = map[inboxpb.PlayerInboxMessageType]string{
-	inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_GM_ATTACH_CURRENCY_DEBT: "欠款合并语义与撤销路径未就绪(交接 §6 M2 / M3)",
+	inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_GM_ATTACH_CURRENCY_DEBT: "debt merge semantics and the revocation path are not ready (handoff §6 M2 / M3)",
 }
 
 // ParseEnqueueTypes 把白名单里的枚举名解析成类型集合。未知名、UNSPECIFIED、重复、v1 未开放的类型都报错:
@@ -295,17 +303,17 @@ func ParseEnqueueTypes(names []string) (map[inboxpb.PlayerInboxMessageType]struc
 	for _, name := range names {
 		v, ok := inboxpb.PlayerInboxMessageType_value[name]
 		if !ok {
-			return nil, fmt.Errorf("PlayerInbox.EnqueueTypes 含未知类型名 %q(须是 PlayerInboxMessageType 的枚举名)", name)
+			return nil, fmt.Errorf("PlayerInbox.EnqueueTypes contains unknown type name %q (must be a PlayerInboxMessageType enum name)", name)
 		}
 		t := inboxpb.PlayerInboxMessageType(v)
 		if t == inboxpb.PlayerInboxMessageType_PLAYER_INBOX_MSG_UNSPECIFIED {
-			return nil, errors.New("PlayerInbox.EnqueueTypes 不能含 PLAYER_INBOX_MSG_UNSPECIFIED")
+			return nil, errors.New("PlayerInbox.EnqueueTypes must not contain PLAYER_INBOX_MSG_UNSPECIFIED")
 		}
 		if why, disabled := v1DisabledEnqueueTypes[t]; disabled {
-			return nil, fmt.Errorf("PlayerInbox.EnqueueTypes 不能含 %s:v1 不开放,%s;GM 域只放货币与物品的封锁 / 解封", name, why)
+			return nil, fmt.Errorf("PlayerInbox.EnqueueTypes must not contain %s: not open in v1, %s; the GM domain only allows blocking / unblocking currency and item gains", name, why)
 		}
 		if _, dup := out[t]; dup {
-			return nil, fmt.Errorf("PlayerInbox.EnqueueTypes 重复列出 %q", name)
+			return nil, fmt.Errorf("PlayerInbox.EnqueueTypes lists %q more than once", name)
 		}
 		out[t] = struct{}{}
 	}
@@ -316,115 +324,119 @@ func ParseEnqueueTypes(names []string) (map[inboxpb.PlayerInboxMessageType]struc
 // 每一条拒绝的都是"进程能起来、但行为静默出错"的配置。
 func (c *Config) Validate() error {
 	if c.ZoneId == 0 {
-		return errors.New("ZoneId 必须非 0(K8s 全局服务用 ConfigMap 注入的 CurrentZoneId)")
+		return errors.New("ZoneId must be non-zero (global services on K8s use CurrentZoneId injected by the ConfigMap)")
 	}
 	if c.ListenOn == "" {
-		return errors.New("ListenOn 不能为空")
+		return errors.New("ListenOn must not be empty")
 	}
 	if _, _, err := c.ListenHostPort(); err != nil {
 		return err
 	}
 	if c.Timeout < MinRpcTimeoutMs || c.Timeout > MaxRpcTimeoutMs {
-		return fmt.Errorf("Timeout(%d ms)必须在 [%d, %d] 内:scene 的 CallDeadlineMs 按 Timeout+2000 核对,"+
-			"下限保证扣掉 %v 回包余量后仍有 I/O 预算", c.Timeout, MinRpcTimeoutMs, MaxRpcTimeoutMs, InBandReplyReserve)
+		return fmt.Errorf("Timeout (%d ms) must be within [%d, %d]: scene checks its CallDeadlineMs against Timeout+2000, "+
+			"the lower bound keeps an I/O budget after reserving %v for the reply", c.Timeout, MinRpcTimeoutMs, MaxRpcTimeoutMs, InBandReplyReserve)
 	}
 	if len(c.Etcd.Hosts) == 0 {
-		return errors.New("Etcd.Hosts 不能为空(节点注册、scene 节点镜像与 killswitch 都依赖 etcd)")
+		return errors.New("Etcd.Hosts must not be empty (node registration, the scene node mirror and the killswitch all depend on etcd)")
 	}
 	if c.Etcd.Key != "" {
-		return fmt.Errorf("Etcd.Key 必须留空(得到 %q):全局服务不注册 go-zero key,契约 D-13", c.Etcd.Key)
+		return fmt.Errorf("Etcd.Key must be empty (got %q): global services do not register a go-zero key, contract D-13", c.Etcd.Key)
 	}
 	if c.LeaseTTL <= 0 {
-		return fmt.Errorf("LeaseTTL 必须为正数,得到 %d", c.LeaseTTL)
+		return fmt.Errorf("LeaseTTL must be positive, got %d", c.LeaseTTL)
 	}
 	if err := c.validateStatContentSuppressed(); err != nil {
 		return err
 	}
 
 	if c.MySQL.Host == "" || c.MySQL.User == "" || c.MySQL.DBName == "" {
-		return errors.New("MySQL.Host / MySQL.User / MySQL.DBName 都不能为空")
+		return errors.New("MySQL.Host / MySQL.User / MySQL.DBName must all be non-empty")
 	}
 	if _, err := authoritysql.ParseBackend(c.MySQL.Backend); err != nil {
 		return fmt.Errorf("MySQL.Backend: %w", err)
 	}
 	if c.MySQL.DBName != data.DatabaseName {
-		return fmt.Errorf("MySQL.DBName 必须是 %q(得到 %q):收件箱独占该库,表不许建进别的库(D-14)",
+		return fmt.Errorf("MySQL.DBName must be %q (got %q): the inbox owns this database exclusively and its tables must not be created in another database (D-14)",
 			data.DatabaseName, c.MySQL.DBName)
 	}
 	if c.MySQL.MaxOpenConn <= 0 || c.MySQL.MaxIdleConn <= 0 {
-		return fmt.Errorf("MySQL.MaxOpenConn(%d)与 MySQL.MaxIdleConn(%d)必须为正数",
+		return fmt.Errorf("MySQL.MaxOpenConn (%d) and MySQL.MaxIdleConn (%d) must be positive",
 			c.MySQL.MaxOpenConn, c.MySQL.MaxIdleConn)
 	}
 
 	if len(c.ControlRedis.Addrs) == 0 {
-		return errors.New("ControlRedis.Addrs 不能为空:选主锁在这里,没写 PlayerRedis.Addrs 时围栏上界读 player:{id}:owner_epoch、" +
-			"在线提醒读 player:{id}:location 也在这里(与 C++ scene 相同的实例)")
+		return errors.New("ControlRedis.Addrs must not be empty: the leader lock lives there, and without PlayerRedis.Addrs the fence upper bound read of player:{id}:owner_epoch " +
+			"and the online notification read of player:{id}:location go there too (the same instance as C++ scene)")
 	}
 	if err := c.ControlRedis.ValidateSection(); err != nil {
 		return fmt.Errorf("ControlRedis: %w", err)
 	}
 	if c.ControlRedis.PasswordEnv != "" {
-		return errors.New("ControlRedis.PasswordEnv 不用:口令变量名写在 SharedRedisPasswordEnv(变量缺失时拒启)")
+		return errors.New("ControlRedis.PasswordEnv is not used: set the password variable name in SharedRedisPasswordEnv (startup is refused when the variable is missing)")
 	}
 	if c.ControlRedis.PoolSizePerNode <= 0 {
-		return fmt.Errorf("ControlRedis.PoolSizePerNode(%d)必须显式写正整数:0 = 客户端缺省值,"+
-			"随版本漂移,Redis 连接总账(k8s_deploy.ps1 镜像同一个键)就对不上", c.ControlRedis.PoolSizePerNode)
+		return fmt.Errorf("ControlRedis.PoolSizePerNode (%d) must be set explicitly to a positive integer: 0 = the client default, "+
+			"which drifts across versions, and the Redis connection ledger (k8s_deploy.ps1 mirrors the same key) would no longer add up", c.ControlRedis.PoolSizePerNode)
 	}
 	if err := c.PlayerRedis.ValidateSection(); err != nil {
 		return fmt.Errorf("PlayerRedis: %w", err)
 	}
 	if len(c.Kafka.Brokers) == 0 {
-		return errors.New("Kafka.Brokers 不能为空:在线提醒经 scene-cmd 写 Kafka")
+		return errors.New("Kafka.Brokers must not be empty: online notifications are written to Kafka through scene-cmd")
 	}
 	if c.Kafka.WriteTimeoutMs <= 0 {
-		return fmt.Errorf("Kafka.WriteTimeoutMs 必须为正数,得到 %d", c.Kafka.WriteTimeoutMs)
+		return fmt.Errorf("Kafka.WriteTimeoutMs must be positive, got %d", c.Kafka.WriteTimeoutMs)
 	}
 	if !HasRpcTarget(c.DataServiceRpc) {
-		return errors.New("DataServiceRpc 必须配置 Etcd.Key / Endpoints / Target 之一:玩家存在校验与对账都依赖 data_service")
+		return errors.New("DataServiceRpc must set one of Etcd.Key / Endpoints / Target: player existence checks and reconciliation both depend on data_service")
 	}
 
 	p := c.PlayerInbox
 	if p.AdminToken != "" && p.AdminTokenEnv != "" {
-		return errors.New("PlayerInbox.AdminToken 与 PlayerInbox.AdminTokenEnv 只能二选一:两个口令来源说不清以哪个为准" +
-			"(K8s 只用 AdminTokenEnv,字面 AdminToken 只给不经部署脚本的临时环境)")
+		return errors.New("PlayerInbox.AdminToken and PlayerInbox.AdminTokenEnv are mutually exclusive: with two token sources it is unclear which one wins" +
+			" (K8s uses only AdminTokenEnv; the literal AdminToken is only for temporary environments not deployed by the scripts)")
 	}
 	if p.AdminTokenEnv != "" && !adminTokenEnvPattern.MatchString(p.AdminTokenEnv) {
 		// 不回显:这条分支最常见的成因是把口令本身贴进了 AdminTokenEnv(AGENTS §11.3)。
-		return fmt.Errorf("PlayerInbox.AdminTokenEnv 必须是形如 PLAYER_INBOX_ADMIN_TOKEN 的环境变量名"+
-			"(得到一个长度 %d 的值,形状不符;此处刻意不回显内容)", len(p.AdminTokenEnv))
+		return fmt.Errorf("PlayerInbox.AdminTokenEnv must be an environment variable name like PLAYER_INBOX_ADMIN_TOKEN"+
+			" (got a value of length %d with the wrong shape; its content is deliberately not echoed)", len(p.AdminTokenEnv))
 	}
 	if p.AdminToken != "" && len(p.AdminToken) < MinAdminTokenBytes {
 		// 不回显口令内容(AGENTS §11.3)。
-		return fmt.Errorf("PlayerInbox.AdminToken 非空时至少 %d 字节(得到长度 %d,此处刻意不回显内容);"+
-			"不打算开运维面就留空", MinAdminTokenBytes, len(p.AdminToken))
+		return fmt.Errorf("PlayerInbox.AdminToken must be at least %d bytes when set (got length %d; its content is deliberately not echoed); "+
+			"leave it empty if the admin surface is not wanted", MinAdminTokenBytes, len(p.AdminToken))
 	}
 	if _, err := ParseEnqueueTypes(p.EnqueueTypes); err != nil {
 		return err
 	}
 	if p.NotifyResendIntervalSeconds < minNotifyResendSeconds || p.NotifyResendIntervalSeconds > maxNotifyResendSeconds {
-		return fmt.Errorf("PlayerInbox.NotifyResendIntervalSeconds(%d)必须在 [%d, %d] 内",
+		return fmt.Errorf("PlayerInbox.NotifyResendIntervalSeconds (%d) must be within [%d, %d]",
 			p.NotifyResendIntervalSeconds, minNotifyResendSeconds, maxNotifyResendSeconds)
 	}
 	if p.GaugeIntervalSeconds < minGaugeIntervalSeconds || p.GaugeIntervalSeconds > maxGaugeIntervalSeconds {
-		return fmt.Errorf("PlayerInbox.GaugeIntervalSeconds(%d)必须在 [%d, %d] 内",
+		return fmt.Errorf("PlayerInbox.GaugeIntervalSeconds (%d) must be within [%d, %d]",
 			p.GaugeIntervalSeconds, minGaugeIntervalSeconds, maxGaugeIntervalSeconds)
 	}
 	if p.ReconcileIntervalMinutes != 0 {
 		if p.ReconcileIntervalMinutes < minReconcileIntervalMins || p.ReconcileIntervalMinutes > maxReconcileIntervalMins {
-			return fmt.Errorf("PlayerInbox.ReconcileIntervalMinutes(%d)必须为 0(不跑)或在 [%d, %d] 内",
+			return fmt.Errorf("PlayerInbox.ReconcileIntervalMinutes (%d) must be 0 (disabled) or within [%d, %d]",
 				p.ReconcileIntervalMinutes, minReconcileIntervalMins, maxReconcileIntervalMins)
 		}
 		if p.ReconcileWindowHours < minReconcileWindowHours || p.ReconcileWindowHours > maxReconcileWindowHours {
-			return fmt.Errorf("PlayerInbox.ReconcileWindowHours(%d)必须在 [%d, %d] 内",
+			return fmt.Errorf("PlayerInbox.ReconcileWindowHours (%d) must be within [%d, %d]",
 				p.ReconcileWindowHours, minReconcileWindowHours, maxReconcileWindowHours)
 		}
 		if p.ReconcileWindowHours*60 < 2*p.ReconcileIntervalMinutes {
 			// 窗口短于一个间隔时,两轮之间终结的行可能一轮都没被核对就滑出窗口;要求两倍,
 			// 是给一轮失败 / 超时 / 易主留余量 —— 每一行至少有两次被核对的机会(评审 L4)。
-			return fmt.Errorf("PlayerInbox.ReconcileWindowHours(%d 小时)必须至少覆盖两轮对账间隔"+
-				"(%d×60 ≥ 2×%d 分钟):否则一轮失败或易主就会有终结的行一次都没被核对就滑出窗口",
+			return fmt.Errorf("PlayerInbox.ReconcileWindowHours (%d hours) must cover at least two reconcile intervals"+
+				" (%d×60 ≥ 2×%d minutes): otherwise one failed round or a leader change lets terminal rows slide out of the window without ever being checked",
 				p.ReconcileWindowHours, p.ReconcileWindowHours, p.ReconcileIntervalMinutes)
 		}
+	}
+	if d := p.TerminalPayloadRetentionDays; d != 0 && (d < minTerminalPayloadRetentionDays || d > maxTerminalPayloadRetentionDays) {
+		return fmt.Errorf("PlayerInbox.TerminalPayloadRetentionDays (%d) must be 0 (disabled) or within [%d, %d]",
+			d, minTerminalPayloadRetentionDays, maxTerminalPayloadRetentionDays)
 	}
 	return nil
 }
@@ -453,8 +465,8 @@ func (c *Config) validateStatContentSuppressed() error {
 	}
 	for _, m := range statContentSuppressedMethods {
 		if !listed[m] {
-			return fmt.Errorf("Middlewares.StatConf.IgnoreContentMethods 必须包含 %q(全部应列:%v):否则 go-zero Stat 拦截器"+
-				"会把每次落地 / 确认的请求体整包按 INFO 打进日志;或显式设 Middlewares.Stat=false", m, statContentSuppressedMethods)
+			return fmt.Errorf("Middlewares.StatConf.IgnoreContentMethods must contain %q (all of these must be listed: %v): otherwise the go-zero Stat interceptor"+
+				" logs the whole request body of every fetch / ack at INFO; or set Middlewares.Stat=false explicitly", m, statContentSuppressedMethods)
 		}
 	}
 	return nil

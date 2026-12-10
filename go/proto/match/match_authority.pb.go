@@ -2331,6 +2331,7 @@ func (x *MatchBattleCompletionRecord) GetNextRetryMs() uint64 {
 }
 
 // 与整局原件同一事务登记；稳定身份为battle_id+player_id，保留到显式迁移/恢复流程接管。
+// 第二条索引给过户的挂起判定按玩家找在途的个人结算(match RoleFencePending,2026-12-07);缺了就在冻结事务里全表扫描。
 type MatchBattleSettlementSourceRecord struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	BattleId        uint64                 `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
@@ -2343,7 +2344,7 @@ type MatchBattleSettlementSourceRecord struct {
 	IssuedAtMs      uint64                 `protobuf:"varint,8,opt,name=issued_at_ms,json=issuedAtMs,proto3" json:"issued_at_ms,omitempty"`
 	InboxSeq        uint64                 `protobuf:"varint,9,opt,name=inbox_seq,json=inboxSeq,proto3" json:"inbox_seq,omitempty"`
 	InboxState      uint32                 `protobuf:"varint,10,opt,name=inbox_state,json=inboxState,proto3" json:"inbox_state,omitempty"`
-	DispatchState   uint32                 `protobuf:"varint,11,opt,name=dispatch_state,json=dispatchState,proto3" json:"dispatch_state,omitempty"` // 0旧归档、1待入箱/核原收据、2已确认APPLIED。
+	DispatchState   uint32                 `protobuf:"varint,11,opt,name=dispatch_state,json=dispatchState,proto3" json:"dispatch_state,omitempty"` // 0旧归档、1待入箱/核原收据、2已确认APPLIED、3角色已删除(收据被删角收尾作废或从没入箱),随角色作废、不再投。
 	NextRetryMs     uint64                 `protobuf:"varint,12,opt,name=next_retry_ms,json=nextRetryMs,proto3" json:"next_retry_ms,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -6706,7 +6707,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x12target_instance_id\x18\f \x01(\tR\x10targetInstanceId\x128\n" +
 	"\x18outcome_protocol_version\x18\r \x01(\rR\x16outcomeProtocolVersion\x12)\n" +
 	"\x10result_published\x18\x0e \x01(\bR\x0fresultPublished\x12\"\n" +
-	"\rnext_retry_ms\x18\x0f \x01(\x04R\vnextRetryMs:`\x8a\x92\xf4\x01\x17match_battle_completion\x92\x92\xf4\x01\tbattle_idڒ\xf4\x011decision,result_published,next_retry_ms,battle_id\"\xb9\x04\n" +
+	"\rnext_retry_ms\x18\x0f \x01(\x04R\vnextRetryMs:`\x8a\x92\xf4\x01\x17match_battle_completion\x92\x92\xf4\x01\tbattle_idڒ\xf4\x011decision,result_published,next_retry_ms,battle_id\"\xdd\x04\n" +
 	"!MatchBattleSettlementSourceRecord\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12)\n" +
@@ -6723,7 +6724,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	" \x01(\rR\n" +
 	"inboxState\x12%\n" +
 	"\x0edispatch_state\x18\v \x01(\rR\rdispatchState\x12\"\n" +
-	"\rnext_retry_ms\x18\f \x01(\x04R\vnextRetryMs:p\x8a\x92\xf4\x01\x1ematch_battle_settlement_source\x92\x92\xf4\x01\x13battle_id,player_idڒ\xf4\x010dispatch_state,next_retry_ms,battle_id,player_id\"\xae\x05\n" +
+	"\rnext_retry_ms\x18\f \x01(\x04R\vnextRetryMs:\x93\x01\x8a\x92\xf4\x01\x1ematch_battle_settlement_source\x92\x92\xf4\x01\x13battle_id,player_idڒ\xf4\x01Sdispatch_state,next_retry_ms,battle_id,player_id;player_id,dispatch_state,battle_id\"\xae\x05\n" +
 	"\x1bMatchManualResolutionRecord\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x124\n" +
 	"\x06action\x18\x02 \x01(\x0e2\x1c.match.StrandedFormationModeR\x06action\x12F\n" +

@@ -314,17 +314,17 @@ func (w *Watcher) EntryOf(zoneId uint32, nodeId string) (NodeEntry, error) {
 			// 唯一能让人看见脑裂的信号。频率由调用方的指数退避约束。
 			logx.Errorf("[scenenode] Ambiguous node identity zone=%d node=%s: endpoints %s and %s both registered; refusing selection",
 				zoneId, nodeId, found.Endpoint, entry.Endpoint)
-			return NodeEntry{}, fmt.Errorf("%w zone=%d node=%s: 多个 endpoint 注册", ErrNodeAmbiguous, zoneId, nodeId)
+			return NodeEntry{}, fmt.Errorf("%w zone=%d node=%s: multiple endpoints registered", ErrNodeAmbiguous, zoneId, nodeId)
 		}
 		found = entry
 	}
 	if matches > 1 {
 		logx.Errorf("[scenenode] Ambiguous node identity zone=%d node=%s: %d registrations point to the same endpoint %s; refusing selection",
 			zoneId, nodeId, matches, found.Endpoint)
-		return NodeEntry{}, fmt.Errorf("%w zone=%d node=%s: %d 条注册", ErrNodeAmbiguous, zoneId, nodeId, matches)
+		return NodeEntry{}, fmt.Errorf("%w zone=%d node=%s: %d registrations", ErrNodeAmbiguous, zoneId, nodeId, matches)
 	}
 	if matches == 0 {
-		return NodeEntry{}, fmt.Errorf("节点未注册 zone=%d node=%s", zoneId, nodeId)
+		return NodeEntry{}, fmt.Errorf("node not registered zone=%d node=%s", zoneId, nodeId)
 	}
 	return found, nil
 }

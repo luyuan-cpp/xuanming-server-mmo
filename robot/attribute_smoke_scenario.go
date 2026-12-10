@@ -606,12 +606,12 @@ func (s *attributeSmokeSession) switchSchemeWaitingCooldown(panel *scene.Attribu
 			wait = time.Second
 		}
 		if wait > 90*time.Second {
-			return nil, fmt.Errorf("切换冷却过长: %s", wait)
+			return nil, fmt.Errorf("attribute scheme switch cooldown too long: %s", wait)
 		}
 		zap.L().Info("[attribute-smoke] switch cooldown, waiting", zap.Duration("wait", wait))
 		time.Sleep(wait)
 	}
-	return nil, fmt.Errorf("切换方案 %d 两次都撞冷却", schemeId)
+	return nil, fmt.Errorf("switching to attribute scheme %d hit the cooldown twice", schemeId)
 }
 
 // autoAllocate 发 AutoAllocateAttributePoints 并直接解析本次回包,返回 poolId 的建议目标已分配值(只算不落)。

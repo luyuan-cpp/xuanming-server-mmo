@@ -76,7 +76,7 @@ func RunEquipForgeTopup(cfg *config.Config) {
 	// GM 闸拒绝(gate 信封 / scene 响应体)与 Item 表缺行(kEquipGrantInvalid)在 grant / gold 两步就已判红;
 	// 走到这里是指令都回了成功,背包却没多出这么多
 	if problems := equipForgeTopupShortfalls(before, after, topup); len(problems) != 0 {
-		fail("verify", "GM 指令回了成功,人物背包却没有全部到账(scene 发物 / 加银两没落到背包?): %s",
+		fail("verify", "the GM commands succeeded, but not everything arrived in the inventory (did the scene item grant / gold top-up not land in the bag?): %s",
 			strings.Join(problems, "; "))
 	}
 
@@ -122,13 +122,13 @@ func equipForgeTopupShortfalls(before, after *scene.BagInfo, topup config.EquipF
 	for _, id := range ids {
 		had, has := equipForgeConfigCount(before, id), equipForgeConfigCount(after, id)
 		if has < had || has-had < want[id] {
-			problems = append(problems, fmt.Sprintf("config_id=%d 应多 %d 个,实际 %d → %d", id, want[id], had, has))
+			problems = append(problems, fmt.Sprintf("config_id=%d should have gained %d, actual %d -> %d", id, want[id], had, has))
 		}
 	}
 	if topup.Gold > 0 {
 		had, has := equipForgeGold(before), equipForgeGold(after)
 		if has < had || has-had < uint64(topup.Gold) {
-			problems = append(problems, fmt.Sprintf("银两应多 %d,实际 %d → %d", topup.Gold, had, has))
+			problems = append(problems, fmt.Sprintf("gold should have gained %d, actual %d -> %d", topup.Gold, had, has))
 		}
 	}
 	return problems

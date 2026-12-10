@@ -77,7 +77,7 @@ func openReadSession(ctx context.Context, db *sql.DB, opts Options) (*session, e
 func openSessionMode(ctx context.Context, db *sql.DB, opts Options, readOnly bool) (*session, error) {
 	conn, err := db.Conn(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("schemamigrate: 连接库 %q 失败(库不存在时先按 deploy/mysql-init/00_init_zone_dbs.sql 建库,本包不建库): %w",
+		return nil, fmt.Errorf("schemamigrate: connect to database %q (if it does not exist, create it with deploy/mysql-init/00_init_zone_dbs.sql first; this package does not create databases): %w",
 			opts.Database, err)
 	}
 	s := &session{db: db, conn: conn, opts: opts, readOnly: readOnly}
@@ -92,20 +92,20 @@ func (s *session) prepare(ctx context.Context) error {
 	// 库名断言放在任何写动作之前:DSN 指错库时连锁都不拿、台账都不建。
 	var current sql.NullString
 	if err := s.conn.QueryRowContext(ctx, "SELECT DATABASE()").Scan(&current); err != nil {
-		return fmt.Errorf("schemamigrate: 读取库 %q 连接的 DATABASE() 失败: %w", s.opts.Database, err)
+		return fmt.Errorf("schemamigrate: read DATABASE() of the connection to database %q: %w", s.opts.Database, err)
 	}
 	if !current.Valid || current.String == "" {
-		return fmt.Errorf("%w: 连接未选中任何库,期望 %q(DSN 必须带库名)", ErrDatabaseMismatch, s.opts.Database)
+		return fmt.Errorf("%w: the connection has no database selected, expected %q (the DSN must include the database name)", ErrDatabaseMismatch, s.opts.Database)
 	}
 	if current.String != s.opts.Database {
-		return fmt.Errorf("%w: 连接实际选中 %q,期望 %q", ErrDatabaseMismatch, current.String, s.opts.Database)
+		return fmt.Errorf("%w: the connection selected %q, expected %q", ErrDatabaseMismatch, current.String, s.opts.Database)
 	}
 
 	if s.readOnly {
 		return nil
 	}
 	if err := s.conn.QueryRowContext(ctx, "SELECT CONNECTION_ID()").Scan(&s.connID); err != nil {
-		return fmt.Errorf("schemamigrate: 读取库 %q 迁移连接的 CONNECTION_ID() 失败: %w", s.opts.Database, err)
+		return fmt.Errorf("schemamigrate: read CONNECTION_ID() of the migration connection to database %q: %w", s.opts.Database, err)
 	}
 
 	// 这是「DDL 撞上长事务时快速失败」的开关:默认 lock_wait_timeout 是一年,一条 ALTER 排在
@@ -114,7 +114,7 @@ func (s *session) prepare(ctx context.Context) error {
 	innodbWait := ceilSeconds(s.opts.SessionLockWait, maxInnodbLockWaitTimeoutSeconds)
 	stmt := fmt.Sprintf("SET SESSION lock_wait_timeout = %d, innodb_lock_wait_timeout = %d", lockWait, innodbWait)
 	if _, err := s.conn.ExecContext(ctx, stmt); err != nil {
-		return fmt.Errorf("schemamigrate: 设置库 %q 迁移会话的锁等待超时失败: %w", s.opts.Database, err)
+		return fmt.Errorf("schemamigrate: set lock wait timeouts on the migration session of database %q: %w", s.opts.Database, err)
 	}
 	s.opts.logf("schemamigrate session: database=%s connection_id=%d lock_wait_timeout=%ds innodb_lock_wait_timeout=%ds statement_timeout=%s",
 		s.opts.Database, s.connID, lockWait, innodbWait, s.opts.StatementTimeout)
@@ -158,14 +158,14 @@ func (s *session) acquireLock(ctx context.Context) (func(), error) {
 	wait := ceilSeconds(s.opts.AdvisoryLockWait, maxLockWaitTimeoutSeconds)
 	var got sql.NullInt64
 	if err := s.conn.QueryRowContext(ctx, "SELECT GET_LOCK(?, ?)", name, wait).Scan(&got); err != nil {
-		return nil, fmt.Errorf("schemamigrate: 获取库 %q 的迁移锁 %q 失败: %w", s.opts.Database, name, err)
+		return nil, fmt.Errorf("schemamigrate: database %q: acquire migration lock %q: %w", s.opts.Database, name, err)
 	}
 	if !got.Valid {
 		// NULL 表示服务端出错(如被 KILL),不是「别人持有」,不按可重试的锁忙处理。
-		return nil, fmt.Errorf("schemamigrate: 获取库 %q 的迁移锁 %q 时 GET_LOCK 返回 NULL(服务端出错或会话被 KILL)", s.opts.Database, name)
+		return nil, fmt.Errorf("schemamigrate: database %q: GET_LOCK returned NULL while acquiring migration lock %q (server error or the session was killed)", s.opts.Database, name)
 	}
 	if got.Int64 != 1 {
-		return nil, fmt.Errorf("%w: 库 %q 锁 %q 等待 %ds 后仍被持有", ErrLockBusy, s.opts.Database, name, wait)
+		return nil, fmt.Errorf("%w: database %q lock %q is still held after waiting %ds", ErrLockBusy, s.opts.Database, name, wait)
 	}
 	s.opts.logf("schemamigrate migration lock held: %s", name)
 
@@ -186,7 +186,7 @@ func (s *session) acquireLock(ctx context.Context) (func(), error) {
 func (s *session) loadLedger(ctx context.Context, apply bool) (map[int64]appliedMigration, error) {
 	if apply {
 		if err := s.exec(ctx, ledgerDDL); err != nil {
-			return nil, fmt.Errorf("schemamigrate: 在库 %q 建台账表 %s 失败: %w", s.opts.Database, SchemaMigrationsTable, err)
+			return nil, fmt.Errorf("schemamigrate: database %q: create ledger table %s: %w", s.opts.Database, SchemaMigrationsTable, err)
 		}
 	} else {
 		var count int64
@@ -194,7 +194,7 @@ func (s *session) loadLedger(ctx context.Context, apply bool) (map[int64]applied
 			"SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?",
 			s.opts.Database, SchemaMigrationsTable).Scan(&count)
 		if err != nil {
-			return nil, fmt.Errorf("schemamigrate: 探测库 %q 的台账表 %s 失败: %w", s.opts.Database, SchemaMigrationsTable, err)
+			return nil, fmt.Errorf("schemamigrate: database %q: check whether ledger table %s exists: %w", s.opts.Database, SchemaMigrationsTable, err)
 		}
 		if count == 0 {
 			return map[int64]appliedMigration{}, nil
@@ -205,19 +205,19 @@ func (s *session) loadLedger(ctx context.Context, apply bool) (map[int64]applied
 		"SELECT version, name, checksum, dirty, started_at, finished_at FROM %s ORDER BY version",
 		quoteIdent(SchemaMigrationsTable)))
 	if err != nil {
-		return nil, fmt.Errorf("schemamigrate: 读取库 %q 的台账失败: %w", s.opts.Database, err)
+		return nil, fmt.Errorf("schemamigrate: query the ledger of database %q: %w", s.opts.Database, err)
 	}
 	applied := make(map[int64]appliedMigration)
 	for rows.Next() {
 		var a appliedMigration
 		if err := rows.Scan(&a.Version, &a.Name, &a.Checksum, &a.Dirty, &a.StartedAt, &a.FinishedAt); err != nil {
 			_ = rows.Close()
-			return nil, fmt.Errorf("schemamigrate: 解析库 %q 的台账行失败: %w", s.opts.Database, err)
+			return nil, fmt.Errorf("schemamigrate: scan a ledger row of database %q: %w", s.opts.Database, err)
 		}
 		applied[a.Version] = a
 	}
 	if err := closeRows(rows); err != nil {
-		return nil, fmt.Errorf("schemamigrate: 遍历库 %q 的台账失败: %w", s.opts.Database, err)
+		return nil, fmt.Errorf("schemamigrate: iterate the ledger of database %q: %w", s.opts.Database, err)
 	}
 	return applied, nil
 }
@@ -229,17 +229,17 @@ func (s *session) apply(ctx context.Context, m migration, applied map[int64]appl
 		return nil, nil
 	}
 	if m.Version <= 0 {
-		return nil, fmt.Errorf("schemamigrate: 内部错误:迁移 %s 未分配版本号", m.Name)
+		return nil, fmt.Errorf("schemamigrate: internal error: migration %s has no version assigned", m.Name)
 	}
 	if prev, ok := applied[m.Version]; ok {
-		return nil, fmt.Errorf("schemamigrate: 台账 version=%d 已被 %s 占用,拒绝覆盖", m.Version, prev.Name)
+		return nil, fmt.Errorf("schemamigrate: ledger version=%d is already taken by %s; refusing to overwrite", m.Version, prev.Name)
 	}
 
 	s.opts.logf("schemamigrate migration started: version=%d name=%s statements=%d", m.Version, m.Name, len(m.Statements))
 	claim := fmt.Sprintf("INSERT INTO %s (version, name, checksum, dirty, started_at) VALUES (?, ?, ?, 1, NOW())",
 		quoteIdent(SchemaMigrationsTable))
 	if err := s.exec(ctx, claim, m.Version, m.Name, m.Checksum); err != nil {
-		return nil, fmt.Errorf("schemamigrate: 在库 %q 写入台账 version=%d 失败: %w", s.opts.Database, m.Version, err)
+		return nil, fmt.Errorf("schemamigrate: database %q: insert ledger row version=%d: %w", s.opts.Database, m.Version, err)
 	}
 
 	executed := make([]string, 0, len(m.Statements))
@@ -247,7 +247,7 @@ func (s *session) apply(ctx context.Context, m migration, applied map[int64]appl
 		s.opts.logf("  version=%d executing: %s", m.Version, collapse(stmt))
 		if err := s.exec(ctx, stmt); err != nil {
 			// 刻意保留 dirty=1:下一次 Plan / Up 直接拒绝,逼人工核对,而不是在未知结构上继续叠加 DDL。
-			return executed, fmt.Errorf("schemamigrate: 库 %q 迁移 version=%d name=%s 失败,台账保留 dirty=1;人工核对已生效的语句后修正台账再重跑: %w",
+			return executed, fmt.Errorf("schemamigrate: database %q: migration version=%d name=%s failed; the ledger row stays dirty=1; manually check which statements took effect, fix the ledger, then rerun: %w",
 				s.opts.Database, m.Version, m.Name, err)
 		}
 		executed = append(executed, stmt)
@@ -255,7 +255,7 @@ func (s *session) apply(ctx context.Context, m migration, applied map[int64]appl
 
 	finish := fmt.Sprintf("UPDATE %s SET dirty = 0, finished_at = NOW() WHERE version = ?", quoteIdent(SchemaMigrationsTable))
 	if err := s.exec(ctx, finish, m.Version); err != nil {
-		return executed, fmt.Errorf("schemamigrate: 库 %q 迁移 version=%d 的语句已全部执行,但清除 dirty 失败(台账仍为 dirty=1,人工确认后 UPDATE): %w",
+		return executed, fmt.Errorf("schemamigrate: database %q: all statements of migration version=%d ran, but clearing dirty failed (the ledger row is still dirty=1; UPDATE it after manual confirmation): %w",
 			s.opts.Database, m.Version, err)
 	}
 	applied[m.Version] = appliedMigration{Version: m.Version, Name: m.Name, Checksum: m.Checksum}
@@ -311,10 +311,10 @@ func (s *session) exec(ctx context.Context, stmt string, args ...any) error {
 		if ctxErr := execCtx.Err(); ctxErr != nil {
 			// 同步补杀:守卫可能因为 done 与 ctx 同时就绪而选中 done,这里保证一定发出过 KILL。
 			kill()
-			return fmt.Errorf("语句未在 %s 硬超时内完成或调用方已取消(%v),已尝试旁路 KILL QUERY %d: %s: %w",
+			return fmt.Errorf("statement did not finish within the %s hard timeout or the caller canceled (%v); attempted out-of-band KILL QUERY %d: %s: %w",
 				s.opts.StatementTimeout, ctxErr, s.connID, collapse(stmt), err)
 		}
-		return fmt.Errorf("执行 %s: %w", collapse(stmt), err)
+		return fmt.Errorf("execute %s: %w", collapse(stmt), err)
 	}
 	return nil
 }
@@ -345,7 +345,7 @@ func sortedApplied(applied map[int64]appliedMigration) []appliedMigration {
 func refuseDirty(applied map[int64]appliedMigration) error {
 	for _, a := range sortedApplied(applied) {
 		if a.Dirty {
-			return fmt.Errorf("%w: version=%d name=%s started_at=%s;先人工核对该版本的语句是否已生效,确认后再修正或删除这一行台账",
+			return fmt.Errorf("%w: version=%d name=%s started_at=%s; manually check whether this version's statements took effect, then fix or delete this ledger row",
 				ErrDirty, a.Version, a.Name, a.StartedAt)
 		}
 	}

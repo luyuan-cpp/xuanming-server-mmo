@@ -86,7 +86,7 @@ return wanted
 func raiseSpectateTier(ctx context.Context, s *svc.ServiceContext, battleId uint64, wanted battlepb.ESpectateTier) (battlepb.ESpectateTier, error) {
 	res, err := s.MatchRedis.Eval(ctx, raiseSpectateTierScript, []string{spectateTierKey(battleId)}, int(wanted), spectateTTLSeconds).Result()
 	if err != nil {
-		return battlepb.ESpectateTier_SPECTATE_TIER_DIRECT, fmt.Errorf("升观战档位失败: %w", err)
+		return battlepb.ESpectateTier_SPECTATE_TIER_DIRECT, fmt.Errorf("raise spectate tier: %w", err)
 	}
 	tier, _ := res.(int64)
 	return battlepb.ESpectateTier(tier), nil
@@ -100,14 +100,14 @@ func readSpectateTier(ctx context.Context, s *svc.ServiceContext, battleId uint6
 		return battlepb.ESpectateTier_SPECTATE_TIER_DIRECT, nil
 	}
 	if err != nil {
-		return battlepb.ESpectateTier_SPECTATE_TIER_DIRECT, fmt.Errorf("读观战档位失败: %w", err)
+		return battlepb.ESpectateTier_SPECTATE_TIER_DIRECT, fmt.Errorf("read spectate tier: %w", err)
 	}
 	value, err := strconv.ParseInt(raw, 10, 32)
 	if err != nil {
-		return battlepb.ESpectateTier_SPECTATE_TIER_DIRECT, fmt.Errorf("观战档位值非法 %q: %w", raw, err)
+		return battlepb.ESpectateTier_SPECTATE_TIER_DIRECT, fmt.Errorf("invalid spectate tier value %q: %w", raw, err)
 	}
 	if _, known := battlepb.ESpectateTier_name[int32(value)]; !known {
-		return battlepb.ESpectateTier_SPECTATE_TIER_DIRECT, fmt.Errorf("观战档位值非法 %q", raw)
+		return battlepb.ESpectateTier_SPECTATE_TIER_DIRECT, fmt.Errorf("invalid spectate tier value %q", raw)
 	}
 	return battlepb.ESpectateTier(value), nil
 }
@@ -151,7 +151,7 @@ var (
 func attachRelayGateRPC(ctx context.Context, endpoint string, req *battlepb.AttachRelayGateRequest) (*battlepb.AttachRelayGateResponse, error) {
 	conn, err := discovery.DialEndpoint(endpoint)
 	if err != nil {
-		return nil, fmt.Errorf("连接 battle 节点失败: %w", err)
+		return nil, fmt.Errorf("dial battle node: %w", err)
 	}
 	callCtx, cancel := context.WithTimeout(ctx, addObserverTimeout)
 	defer cancel()
@@ -161,7 +161,7 @@ func attachRelayGateRPC(ctx context.Context, endpoint string, req *battlepb.Atta
 func promoteSpectateBroadcastRPC(ctx context.Context, endpoint string, req *battlepb.PromoteSpectateBroadcastRequest) (*battlepb.PromoteSpectateBroadcastResponse, error) {
 	conn, err := discovery.DialEndpoint(endpoint)
 	if err != nil {
-		return nil, fmt.Errorf("连接 battle 节点失败: %w", err)
+		return nil, fmt.Errorf("dial battle node: %w", err)
 	}
 	callCtx, cancel := context.WithTimeout(ctx, spectatePromoteTimeout)
 	defer cancel()
@@ -172,7 +172,7 @@ func promoteSpectateBroadcastRPC(ctx context.Context, endpoint string, req *batt
 func checkedBattleSource(instance string, replyInstance string, deadlineMs uint64) (spectateSource, error) {
 	source := spectateSource{battleInstanceId: replyInstance, deadlineMs: deadlineMs}
 	if replyInstance != instance || !source.known() {
-		return spectateSource{}, fmt.Errorf("battle 回包的实例或期限不符 want_instance=%s instance=%s deadline_ms=%d", instance, replyInstance, deadlineMs)
+		return spectateSource{}, fmt.Errorf("battle reply instance or deadline mismatch want_instance=%s instance=%s deadline_ms=%d", instance, replyInstance, deadlineMs)
 	}
 	return source, nil
 }
@@ -195,7 +195,7 @@ func relayGateAttached(ctx context.Context, s *svc.ServiceContext, battleId uint
 		return false, nil
 	}
 	if err != nil {
-		return false, fmt.Errorf("读中继 gate 集合失败: %w", err)
+		return false, fmt.Errorf("read relay gate set: %w", err)
 	}
 	return instance == viewer.gateInstanceId, nil
 }
@@ -216,15 +216,15 @@ func recordRelayGate(ctx context.Context, s *svc.ServiceContext, battleId uint64
 func attachRelayGate(ctx context.Context, s *svc.ServiceContext, record *matchpb.SpectateBattleRecord, viewer spectateLobbyViewer) (source spectateSource, broadcast bool, rejectTip uint32, err error) {
 	battleId := record.GetSummary().GetBattleId()
 	if err = ctx.Err(); err != nil {
-		return spectateSource{}, false, 0, fmt.Errorf("请求已截止,不再挂接中继: %w", err)
+		return spectateSource{}, false, 0, fmt.Errorf("request deadline passed, not attaching the relay: %w", err)
 	}
 	if viewer.gateNodeId == 0 || viewer.gateInstanceId == "" {
 		// 中继帧必须带 target_gate_id 与 target_instance_id(AGENTS §7.2),缺了 gate 收不到。
-		return spectateSource{}, false, 0, fmt.Errorf("观众会话缺 gate 路由 gate=%d", viewer.gateNodeId)
+		return spectateSource{}, false, 0, fmt.Errorf("viewer session missing gate route gate=%d", viewer.gateNodeId)
 	}
 	endpoint, instance, err := spectateTargetFn(ctx, s, record.GetBattleNodeId(), battleId)
 	if err != nil {
-		return spectateSource{}, false, 0, fmt.Errorf("定位 battle 节点失败: %w", err)
+		return spectateSource{}, false, 0, fmt.Errorf("locate battle node: %w", err)
 	}
 	reply, err := attachRelayGateFn(ctx, endpoint, &battlepb.AttachRelayGateRequest{
 		BattleId:         battleId,
@@ -233,10 +233,10 @@ func attachRelayGate(ctx context.Context, s *svc.ServiceContext, record *matchpb
 		TargetInstanceId: instance,
 	})
 	if err != nil {
-		return spectateSource{}, false, 0, fmt.Errorf("AttachRelayGate RPC 失败: %w", err)
+		return spectateSource{}, false, 0, fmt.Errorf("AttachRelayGate RPC failed: %w", err)
 	}
 	if tip := reply.GetErrorMessage().GetId(); tip != 0 {
-		return spectateSource{}, false, tip, fmt.Errorf("battle 节点拒绝挂接中继 tip_id=%d", tip)
+		return spectateSource{}, false, tip, fmt.Errorf("battle node refused to attach the relay tip_id=%d", tip)
 	}
 	source, err = checkedBattleSource(instance, reply.GetBattleInstanceId(), reply.GetDeadlineMs())
 	if err != nil {
@@ -332,17 +332,17 @@ func requestSpectateBroadcast(ctx context.Context, s *svc.ServiceContext, record
 	battleId := record.GetSummary().GetBattleId()
 	endpoint, instance, err := spectateTargetFn(ctx, s, record.GetBattleNodeId(), battleId)
 	if err != nil {
-		return spectateSource{}, 0, fmt.Errorf("定位 battle 节点失败: %w", err)
+		return spectateSource{}, 0, fmt.Errorf("locate battle node: %w", err)
 	}
 	reply, err := promoteSpectateBroadcastFn(ctx, endpoint, &battlepb.PromoteSpectateBroadcastRequest{
 		BattleId:         battleId,
 		TargetInstanceId: instance,
 	})
 	if err != nil {
-		return spectateSource{}, 0, fmt.Errorf("PromoteSpectateBroadcast RPC 失败: %w", err)
+		return spectateSource{}, 0, fmt.Errorf("PromoteSpectateBroadcast RPC failed: %w", err)
 	}
 	if tip := reply.GetErrorMessage().GetId(); tip != 0 {
-		return spectateSource{}, tip, fmt.Errorf("battle 节点拒绝升广播 tip_id=%d", tip)
+		return spectateSource{}, tip, fmt.Errorf("battle node refused to promote to broadcast tip_id=%d", tip)
 	}
 	source, err := checkedBattleSource(instance, reply.GetBattleInstanceId(), reply.GetDeadlineMs())
 	return source, 0, err
@@ -510,19 +510,19 @@ func admitSpectateLobby(ctx context.Context, s *svc.ServiceContext, record *matc
 				tier, source = battlepb.ESpectateTier_SPECTATE_TIER_BROADCAST, promoted
 			} else if _, _, roomMissing := spectateRejectVerdict(rejectTip); roomMissing {
 				// 已挂接 gate 的观众不调 Attach,这是 match 在这条路径上唯一能知道场已结束的机会;其它升档失败不影响这名观众。
-				return spectateLobbyAdmission{rejectTip: rejectTip}, fmt.Errorf("battle 节点回房间不存在 tip_id=%d", rejectTip)
+				return spectateLobbyAdmission{rejectTip: rejectTip}, fmt.Errorf("battle node reported the room does not exist tip_id=%d", rejectTip)
 			}
 		}
 	case battlepb.ESpectateTier_SPECTATE_TIER_BROADCAST:
 		// 只签凭证。来源取自成局原件;缺失是原件损坏,由 issueSpectateTicket 报错(fail-closed),不再去问 battle。
 	default:
-		return spectateLobbyAdmission{}, fmt.Errorf("档位 %s 不走 L1 / L2 准入", tier.String())
+		return spectateLobbyAdmission{}, fmt.Errorf("tier %s does not go through L1 / L2 admission", tier.String())
 	}
 	// 已挂接的 gate 与 L2 观众不调 battle,来源可能是已经崩溃或被替换的实例。凭证签给它,观众只会空等 gate 30 秒后收尾,
 	// 再请求又拿到同一个死实例。只查内存注册表,不增加 RPC;按房间不存在回给调用方,走现有的懒剔除与 16018。
 	if battleInstanceReplaced(s, record.GetBattleNodeId(), source.battleInstanceId) {
 		return spectateLobbyAdmission{rejectTip: uint32(table.CommonError_kEntityIsNull)},
-			fmt.Errorf("battle 节点 %d 已换实例,来源实例 %s 已不存在", record.GetBattleNodeId(), source.battleInstanceId)
+			fmt.Errorf("battle node %d has a new instance, source instance %s no longer exists", record.GetBattleNodeId(), source.battleInstanceId)
 	}
 	ticket, err := issueSpectateTicket(s.Config.Spectate, battleId, viewer.playerId, source, nowMs())
 	if err != nil {
@@ -538,11 +538,11 @@ func admitSpectateLobby(ctx context.Context, s *svc.ServiceContext, record *matc
 // 列表不必逐个核对标记。
 func markSpectateFeatured(ctx context.Context, s *svc.ServiceContext, battleId uint64) error {
 	if err := s.MatchRedis.Set(ctx, spectateFeaturedKey(battleId), "1", time.Duration(spectateTTLSeconds)*time.Second).Err(); err != nil {
-		return fmt.Errorf("写赛事局标记失败: %w", err)
+		return fmt.Errorf("set featured battle marker: %w", err)
 	}
 	expiryMs := int64(nowMs()) + int64(spectateTTLSeconds)*1000
 	if err := spectateFeaturedIndex.add(ctx, s.MatchRedis, battleId, expiryMs); err != nil {
-		return fmt.Errorf("写赛事局索引失败: %w", err)
+		return fmt.Errorf("add featured battle index entry: %w", err)
 	}
 	return nil
 }
@@ -550,10 +550,10 @@ func markSpectateFeatured(ctx context.Context, s *svc.ServiceContext, battleId u
 // unmarkSpectateFeatured 取消赛事局标记,只删标记与索引,不降档(§15.6:一场只升不降)。
 func unmarkSpectateFeatured(ctx context.Context, s *svc.ServiceContext, battleId uint64) error {
 	if err := spectateFeaturedIndex.remove(ctx, s.MatchRedis, battleId); err != nil {
-		return fmt.Errorf("删赛事局索引失败: %w", err)
+		return fmt.Errorf("remove featured battle index entry: %w", err)
 	}
 	if err := s.MatchRedis.Del(ctx, spectateFeaturedKey(battleId)).Err(); err != nil {
-		return fmt.Errorf("删赛事局标记失败: %w", err)
+		return fmt.Errorf("delete featured battle marker: %w", err)
 	}
 	return nil
 }

@@ -33,7 +33,7 @@ func RunAssetArrivalPrepare(cfg *config.Config, stats *metrics.Stats) error {
 	}
 	output, err := os.OpenFile(cfg.AssetArrivalPrepare.OutputPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if err != nil {
-		return fmt.Errorf("结果文件必须独立且尚不存在: %w", err)
+		return fmt.Errorf("the result file must be a separate file that does not exist yet: %w", err)
 	}
 	written := false
 	defer func() {
@@ -92,19 +92,19 @@ func RunAssetArrivalPrepare(cfg *config.Config, stats *metrics.Stats) error {
 		return err
 	}
 	if session.gc.PlayerId == 0 || session.gc.PlayerId != playerID {
-		return fmt.Errorf("重登没有恢复同一专用角色")
+		return fmt.Errorf("relogin did not restore the same dedicated character")
 	}
 	bags, err = equipForgeReadBags(session)
 	if err != nil {
 		return err
 	}
 	if equipForgeGold(bags.inventory) < goal || equipBagFreeSlots(bags.inventory) < 1 {
-		return fmt.Errorf("重登后金币不足目标或主背包没有空位")
+		return fmt.Errorf("after relogin the gold is below the target or the main bag has no free slot")
 	}
 	if itemGUID != 0 {
 		item, worn, err := assetArrivalTarget(bags)
 		if err != nil || item == nil || worn || item.GetItemId() != itemGUID || item.GetEnhanceLevel() == 0 {
-			return fmt.Errorf("重登后成长原件未完整恢复到主背包")
+			return fmt.Errorf("after relogin the enhanced original item was not fully restored to the main bag")
 		}
 	}
 	prepared := assetArrivalPrepared{PlayerID: playerID, ItemGUID: itemGUID, ZoneID: cfg.ZoneID}
@@ -135,7 +135,7 @@ func RunAssetArrivalPrepare(cfg *config.Config, stats *metrics.Stats) error {
 		case <-tick.C:
 			// 成交会移走原件，保活只验证连接和只读包响应，不重发、不补资产。
 			if _, err := session.getBag(equipSmokeBagInventory); err != nil {
-				return fmt.Errorf("专用角色保活失败: %w", err)
+				return fmt.Errorf("dedicated character keep-alive failed: %w", err)
 			}
 		}
 	}
@@ -143,10 +143,10 @@ func RunAssetArrivalPrepare(cfg *config.Config, stats *metrics.Stats) error {
 
 func validateAssetArrivalAssignment(reply *httpAssignGateResponse) error {
 	if reply == nil || reply.Code != 0 || reply.GatePort <= 0 || reply.GatePort > 65535 {
-		return fmt.Errorf("本机专用栈未直接分配可用 gate；不进入排队或自动换区")
+		return fmt.Errorf("the dedicated local stack did not directly assign a usable gate; not entering the queue or switching zones automatically")
 	}
 	if ip := net.ParseIP(reply.GateIP); ip == nil || !ip.IsLoopback() {
-		return fmt.Errorf("专用 gate 只允许字面量回环 IP")
+		return fmt.Errorf("the dedicated gate must be a literal loopback IP")
 	}
 	return nil
 }
@@ -207,7 +207,7 @@ func assetArrivalTarget(bags equipForgeBags) (*scene.BagItemInfo, bool, error) {
 				continue
 			}
 			if target != nil || item.GetItemId() == 0 || item.GetCount() != 1 || item.GetMaxStack() != 1 || item.GetEquipKind() == 0 {
-				return nil, false, fmt.Errorf("专用角色必须只有一件有效的 1101 装备原件")
+				return nil, false, fmt.Errorf("the dedicated character must have exactly one valid original 1101 equipment item")
 			}
 			target, worn = item, candidate.worn
 		}
@@ -225,7 +225,7 @@ func prepareAssetArrivalEquipment(ctx context.Context, session *equipSmokeSessio
 	}
 	if target == nil {
 		if equipBagFreeSlots(bags.inventory) < 2 {
-			return 0, fmt.Errorf("主背包至少需要两个空位准备原件与强化材料")
+			return 0, fmt.Errorf("the main bag needs at least two free slots for the original item and the enhancement materials")
 		}
 		if _, err := equipForgeGrant(session, equipForgeWeapon, 1); err != nil {
 			return 0, err
@@ -233,7 +233,7 @@ func prepareAssetArrivalEquipment(ctx context.Context, session *equipSmokeSessio
 	} else if worn {
 		change, err := session.unequip(target.GetItemId())
 		if err != nil || change.tip != 0 {
-			return 0, fmt.Errorf("正式卸装失败: tip=%d err=%v", change.tip, err)
+			return 0, fmt.Errorf("unequip through the real RPC failed: tip=%d err=%v", change.tip, err)
 		}
 	}
 	bags, err = equipForgeReadBags(session)
@@ -242,13 +242,13 @@ func prepareAssetArrivalEquipment(ctx context.Context, session *equipSmokeSessio
 	}
 	target, worn, err = assetArrivalTarget(bags)
 	if err != nil || target == nil || worn {
-		return 0, fmt.Errorf("正式发放/卸装后主背包缺少唯一原件")
+		return 0, fmt.Errorf("after the real grant/unequip the main bag lacks the unique original item")
 	}
 	if target.GetEnhanceLevel() == 0 {
 		next := target.GetEnhanceNext()
 		if next == nil || next.GetNextLevel() != 1 || next.GetSuccessRate() != 10000 || next.GetCostGold() > 100000 ||
 			next.GetMaterialCount() > 99 || (next.GetMaterialConfigId() != 0 && next.GetMaterialConfigId() != equipForgeStone) {
-			return 0, fmt.Errorf("1101 首次强化预览不满足确定成功与受限 GM 预算")
+			return 0, fmt.Errorf("the first-enhancement preview of 1101 does not meet guaranteed success within the bounded GM budget")
 		}
 		if _, err := equipForgeFund(session, bags, target.GetItemId()); err != nil {
 			return 0, err
@@ -258,7 +258,7 @@ func prepareAssetArrivalEquipment(ctx context.Context, session *equipSmokeSessio
 		}
 		change, err := equipForgeEnhance(session, target.GetItemId(), target.GetEnhanceLevel())
 		if err != nil || change.tip != 0 || !change.success || change.level == 0 {
-			return 0, fmt.Errorf("正式首次强化未成功: tip=%d err=%v", change.tip, err)
+			return 0, fmt.Errorf("the real first enhancement did not succeed: tip=%d err=%v", change.tip, err)
 		}
 	}
 	return target.GetItemId(), nil

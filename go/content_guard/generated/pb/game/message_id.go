@@ -567,3 +567,4 @@ const SceneBagClientPlayerExpandBagCapacityMessageId = 600
 const ScenePetClientPlayerSavePetSquadPresetMessageId = 601
 const ScenePetClientPlayerUnlockPetSquadPresetSlotMessageId = 602
 const SceneSeasonClientPlayerExpandSavedBuildSlotsMessageId = 603
+const ClientPlayerTeamRequestTeamVoiceTokenMessageId = 604

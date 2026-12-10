@@ -84,7 +84,7 @@ var (
 	tipOrderingMatchInternal = uint32(tiptable.MatchError_kMatchInternal)
 )
 
-var errOrderingSmokeTimeout = errors.New("在等待窗口内没有收到回包")
+var errOrderingSmokeTimeout = errors.New("no reply received within the wait window")
 
 // orderingSmokeRecord 是 callAll 认领到的一条回包。gate / 路由服级拒绝(限流 / lane 满 / 排队超时 / 无路由服 /
 // 后端失败)走带请求号的信封 error_message:envelopeTip 非 0,body 为空。
@@ -165,10 +165,10 @@ func RunOrderingSmoke(cfg *config.Config) {
 	// ---- O2:清场 ----
 	state, err := bot.queueState()
 	if err != nil {
-		fail("O2-precheck", "GetQueueStatus: %v(需要路由模式 GATE_CLIENT_RPC_ROUTER=1,见文件头)", err)
+		fail("O2-precheck", "GetQueueStatus: %v (needs router mode GATE_CLIENT_RPC_ROUTER=1, see the file header)", err)
 	}
 	if state != match.QueueState_QUEUE_STATE_NOT_QUEUED && state != match.QueueState_QUEUE_STATE_UNSPECIFIED {
-		fail("O2-precheck", "进场后队列状态是 %s,需要先清掉上一轮残留(QUEUED 时等票据 TTL 或手工取消;MATCHED / READY 时等那一局收尾)", state)
+		fail("O2-precheck", "the queue state after entering the scene is %s; clear the previous run's leftovers first (QUEUED: wait for the ticket TTL or cancel by hand; MATCHED / READY: wait for that match to finish)", state)
 	}
 	pass("O2-precheck", "queue_state=%s", state)
 
@@ -206,19 +206,19 @@ func RunOrderingSmoke(cfg *config.Config) {
 			zap.L().Warn("[ordering-smoke] Player is still queued after Join and Cancel both replied",
 				zap.Int("round", round), zap.String("ticket", pipeline.ticket))
 			if err := bot.cancelWithTicket(pipeline.ticket); err != nil {
-				fail("O3-cleanup", "round=%d/%d 乱序后收尾取消失败 ticket=%s: %v", round, orderingSmokeRounds, pipeline.ticket, err)
+				fail("O3-cleanup", "round=%d/%d cleanup cancel after the reordering failed ticket=%s: %v", round, orderingSmokeRounds, pipeline.ticket, err)
 			}
 		default:
-			fail("O3-status", "round=%d/%d 队列状态 %s:环境里有别的玩家在排 1V1,本机器人在 Join 与 Cancel 之间被凑走(前置条件不满足,见文件头)",
+			fail("O3-status", "round=%d/%d queue state %s: another player in the environment is queuing for 1V1 and this robot was matched between Join and Cancel (precondition not met, see the file header)",
 				round, orderingSmokeRounds, status.GetState())
 		}
 	}
 	if len(reordered) > 0 {
-		reorderFailures = append(reorderFailures, orderingReorderFail("O3-order", "%d/%d 轮执行顺序被颠倒(先发的 JoinQueue 晚于后发的 CancelQueue 执行),乱序轮次=%v。"+
-			"gate 路由 lane(client-request-ordering.md 批次 C)上线之前这是预期结果;上线之后出现即为缺陷",
+		reorderFailures = append(reorderFailures, orderingReorderFail("O3-order", "%d/%d rounds ran in reversed order (the earlier JoinQueue ran after the later CancelQueue), reordered_rounds=%v. "+
+			"This is expected until the gate routing lane (client-request-ordering.md batch C) ships; once it ships, this is a defect",
 			len(reordered), orderingSmokeRounds, reordered))
 	} else {
-		pass("O3-order", "rounds=%d 全部按发送顺序执行", orderingSmokeRounds)
+		pass("O3-order", "rounds=%d all ran in sending order", orderingSmokeRounds)
 	}
 	// O5–O7 与 O3 的乱序在这里汇总成一行 FAIL:一次运行就能看到每组各自是否抓到乱序。
 	if len(reorderFailures) > 0 {
@@ -334,7 +334,7 @@ func (b *orderingSmokeBot) onGateTip(msg *base.MessageContent) {
 	abort := b.abort
 	b.mu.Unlock()
 	if abort != nil {
-		abort(fmt.Errorf("收到 gate 的失败回执 SendTipToClient tip=%d(没有请求 id,分不清是哪一条)", tip))
+		abort(fmt.Errorf("received a gate failure receipt SendTipToClient tip=%d (no request id, cannot tell which request it belongs to)", tip))
 	}
 }
 
@@ -416,7 +416,7 @@ func (b *orderingSmokeBot) callAll(requests ...orderingSmokeRequest) ([]ordering
 		for i, r := range requests {
 			wantIds[i] = r.messageId
 		}
-		return nil, fmt.Errorf("%w(等待 message_id=%v,已收到 %v)", errOrderingSmokeTimeout, wantIds, received)
+		return nil, fmt.Errorf("%w (waiting for message_id=%v, received %v)", errOrderingSmokeTimeout, wantIds, received)
 	}
 	return records, nil
 }
@@ -453,18 +453,18 @@ func (b *orderingSmokeBot) pipelineJoinThenCancel() (orderingPipelineResult, err
 	}
 	join, cancel := replies[0], replies[1]
 	if join.envelopeTip != 0 || cancel.envelopeTip != 0 {
-		return orderingPipelineResult{}, fmt.Errorf("gate / 路由服拒绝:JoinQueue 信封 tip=%d,CancelQueue 信封 tip=%d", join.envelopeTip, cancel.envelopeTip)
+		return orderingPipelineResult{}, fmt.Errorf("rejected by gate / router: JoinQueue envelope tip=%d, CancelQueue envelope tip=%d", join.envelopeTip, cancel.envelopeTip)
 	}
 	resp := &match.JoinQueueResponse{}
 	if err := proto.Unmarshal(join.body, resp); err != nil {
-		return orderingPipelineResult{}, fmt.Errorf("解析 JoinQueueResponse: %w", err)
+		return orderingPipelineResult{}, fmt.Errorf("decode JoinQueueResponse: %w", err)
 	}
 	if code := resp.GetErrorCode(); code != 0 && code != tipOrderingMatchInternal {
 		hint := ""
 		if code == tipOrderingAlreadyQueued {
-			hint = "(已在队列中:上一轮残留未清,见 O2)"
+			hint = " (already in the queue: the previous run's leftovers were not cleared, see O2)"
 		}
-		return orderingPipelineResult{}, fmt.Errorf("JoinQueue 业务拒绝 error_code=%d%s", code, hint)
+		return orderingPipelineResult{}, fmt.Errorf("JoinQueue rejected by the business logic error_code=%d%s", code, hint)
 	}
 	return orderingPipelineResult{requestId: requestId, ticket: resp.GetQueueTicket(), joinErrorCode: resp.GetErrorCode()}, nil
 }
@@ -476,11 +476,11 @@ func (b *orderingSmokeBot) queueStatus(requestId string) (*match.GetQueueStatusR
 		return nil, err
 	}
 	if replies[0].envelopeTip != 0 {
-		return nil, fmt.Errorf("gate / 路由服拒绝 GetQueueStatus:信封 tip=%d", replies[0].envelopeTip)
+		return nil, fmt.Errorf("gate / router rejected GetQueueStatus: envelope tip=%d", replies[0].envelopeTip)
 	}
 	resp := &match.GetQueueStatusResponse{}
 	if err := proto.Unmarshal(replies[0].body, resp); err != nil {
-		return nil, fmt.Errorf("解析 GetQueueStatusResponse: %w", err)
+		return nil, fmt.Errorf("decode GetQueueStatusResponse: %w", err)
 	}
 	return resp, nil
 }
@@ -501,14 +501,14 @@ func (b *orderingSmokeBot) cancelWithTicket(ticket string) error {
 		return err
 	}
 	if replies[0].envelopeTip != 0 {
-		return fmt.Errorf("信封 tip=%d", replies[0].envelopeTip)
+		return fmt.Errorf("envelope tip=%d", replies[0].envelopeTip)
 	}
 	state, err := b.queueState()
 	if err != nil {
 		return err
 	}
 	if state == match.QueueState_QUEUE_STATE_QUEUED {
-		return fmt.Errorf("带票号取消之后仍在排队")
+		return fmt.Errorf("still queued after cancelling with the ticket id")
 	}
 	return nil
 }

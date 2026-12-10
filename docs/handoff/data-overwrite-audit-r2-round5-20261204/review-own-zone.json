@@ -1,0 +1,115 @@
+{
+  "piece": "戊（key = own-zone）：go/scene_manager 本区判死接管放行前的 etcd 复核（partition-core#1 的修复），以及同族改派路径。结论：复核通过（没有必修项，建议 2 条、提示 1 条）。复核基线说明：简报让用「git diff HEAD」看工作区改动，但这批改动已随 680740dda（以及 921f7e89c）提交，HEAD 现为 921f7e89c，go/scene_manager 工作区是干净的。本次以简报基线 067cc18fe 对 HEAD 取 diff（git diff 067cc18fe HEAD -- go/scene_manager …），新增文件直接读。全程只读，没有改任何代码与设计文档。（2026-12-07：三条都已由分区推演窗口 r5-partition 改完，本窗口逐条核过代码与文档，见各条 fix_status。）",
+  "verdicts": [
+    {
+      "finding_title": "本区判死接管只看本副本的注册表镜像:镜像停住期间重新注册的活节点被判死,名下玩家被接走",
+      "holds": "成立",
+      "severity": "low（同意原判，不建议上调为 medium）",
+      "notes": "对修复前代码（067cc18fe）逐条核对：playerLocationOwnerDead 的本 zone 分支依次看 isKnownNodeIdentityAmbiguous、isNodeGoneFromRegistry（本副本镜像 knownNodes）、localGoneBarrierBlocks（本副本观察时刻）、IsNodeAlive（负载集）、reentryBarrierBlocks（death_at）。镜像是本副本的，负载集与 death_at 只由领导者按自己的镜像写，没有一处读 etcd。load_reporter.go 里 knownNodesSynced 的旧注释说「旧条目只会让节点看起来还在」，这只对还留在镜像里的节点成立，对已被 watch DELETE 摘掉的节点不成立。\n反驳尝试：\n① 持有者存活租约盖不盖得住？盖不住。C++ 只在身份未确认期间续租，重注册确认后就停续，最后一次至多再留 15 秒；而触发条件是镜像停住超过再入屏障（默认 20 秒）。\n② 跟随者镜像滞后时，健康的领导者会把 A 放回负载集，IsNodeAlive 为真，不接管。所以暴露面只剩领导者或单副本，与原发现写的一致，不构成反驳。\n③ 领导者够不着 etcd 会不会自己下台？修复前不会。选主锁在控制域 Redis（shared/leader 的 SETNX 加续期），与 etcd 无关，12-05 的 leader_candidacy.go 才补上。存活集闸门压住 fullSync 的情形，换谁当领导者都一样。\n④ 写权行挡不挡得住？挡得住覆盖：新代次之后，A 的存盘回 STALE_OWNER。挡不住丢失：A 上次提交之后的进度没了。所以后果是只丢不盖。\n严重度：要「节点失租又按原号重注册」与「领导者镜像停住超过约 20 秒」叠在一起，默认不可达。普通进度最多丢一个周期存盘间隔（约 60 秒），资产类关键进度约 1 秒内就已提交。按简报口径 low。\nkind 写「已登记变种」，registered 却写「未登记」，两者不矛盾：同族已登记（一致性保证图 §6.2 第 4 条单边失联、§6.3 第 6 条持有者存活租约），「镜像停住」这一形态之前没登记。\nLeaveScene 一侧：原发现说 dead_holder_release 的按实例复核挡得住，属实。修复后 judgeHolderRelease 复用的 playerLocationOwnerDead 自带复核，等于多加一层。"
+    }
+  ],
+  "fix_review": [
+    {
+      "level": "建议",
+      "location": "go/scene_manager/internal/logic/world_init.go:583（lazyReassignStaleWorldChannel 每次直接调 worldChannelOwnerGoneConfirmedByEtcd）；world_init.go:538-547（SelectOrRecoverWorldChannel 对每个陈旧频道逐个调用）；world_init.go:804-813（ReserveBestWorldChannelForEnter 逐个调用，成功一个后也不停）；docs/design/cross-zone-scene-travel.md:301（§11.6「一次请求最坏 1 秒」的预算）；:382（§11.7 路径 3、4「每个请求自己复核」）",
+      "problem": "只伤活性，不是数据问题：复核读不到一律不放行，不会判错。\n路径 3（进场懒改派）的复核没有在一次请求里记住「没放行」的结论。只有这张图的频道全部陈旧时才进懒改派循环，而这些频道多半挂在同一个属主名下，单节点或少节点的 zone 尤其如此。\netcd 读得慢或读不到时，每个陈旧频道各等一次 await，每次至多 freshRegistryReadTimeout = 500ms。合并读只合并并发的请求，同一个请求里先后的几次调用每次都开新的一轮。所以一次 EnterScene 至多等 K×500ms，直到请求 ctx 截止。\n§11.6 写的「一次请求最坏 1 秒，在 zrpc Timeout 末项 1500ms 的余量内」是 §11.7 之前的口径，没把路径 3、4 算进去，现在不成立。",
+      "trigger": "zone 里某个节点被摘出负载集且屏障已过（真死，或领导者视图滞后），这张世界地图的 K 个频道都挂在它名下；随后本副本到 etcd 的读变慢或读不通。\n这时每个不带 scene_id 的进场请求（SelectOrRecoverWorldChannel）或预占请求（ReserveBestWorldChannelForEnter），都会对 K 个频道依次各等一次复核。K=4 时约 2 秒，超过调用方的 1500ms：请求以超时告终，而不是很快回「暂无可用频道」。上游按超时重试，又同样等一遍。",
+      "suggested_fix": "① lazyReassignStaleWorldChannel 加参数 ownerGone *channelOwnerGoneRound，把第 583 行改成 `if oldNode != \"\" && !ownerGone.confirmed(ctx, oldNode) { return \"\", false }`。\n② SelectOrRecoverWorldChannel 与 ReserveBestWorldChannelForEnter 在各自的懒改派循环之前建 `ownerGone := newChannelOwnerGoneRound(svcCtx, zoneId)` 并传进去。channelOwnerGoneRound 只记「没放行」，不记「不在册」，破坏性一侧的证据仍是每次动手各读各的，语义不变；一次请求对同一个属主至多白等一次。\n③ 单测：在 world_channel_owner_gone_test.go 加一条。两个陈旧频道挂同一个属主、etcd 里它在册，用 countingEtcdForTest 断言 SelectOrRecoverWorldChannel 一次调用只读 1 次、ReserveBestWorldChannelForEnter 一次调用也只读 1 次。变异：去掉传入的 round、改回直接调用，这条就红。\n④ 文档：§11.7「各路径的落点」第 4 条，把「每个请求自己复核」补成「每个请求自己复核，同一请求里对同一个属主的『没放行』只问一次」。§11.6「读的次数与时间预算」第 3 条按请求列全：整区一次加单节点一次，再加路径 4 至多一次、路径 3 每个不同属主至多一次。并写明超出调用方期限时请求以超时告终、不改任何状态（fail-closed）。",
+      "fixed_here": false,
+      "fix_status": "已修（r5-partition）。world_init.go 里 SelectOrRecoverWorldChannel、ReserveBestWorldChannelForEnter 与第三处调用点各在懒改派循环之前建一份 newChannelOwnerGoneRound(svcCtx, zoneId) 传给 lazyReassignStaleWorldChannel，一次请求对同一个属主至多读一次 etcd；world_channel_owner_gone_test.go 新增 TestLazyReassign_OneRequestAsksEtcdOncePerOwner。本窗口核过：round 只记「没放行」，破坏性一侧的证据仍各读各的。"
+    },
+    {
+      "level": "建议",
+      "location": "go/scene_manager/internal/logic/world_rebalance.go:99-104（复核没放行时记 ObserveRebalanceMigration(..., \"failed\")）；go/scene_manager/internal/metrics/metrics.go:1503-1506（注释写 outcome 只有 migrated / failed）；deploy/k8s/scene-manager-alerts.yaml:401-418（SceneManagerRebalanceFailureRate 的说明只写目标节点拒绝 CreateScene、拨号挂住）；docs/design/cross-zone-scene-travel.md:395（§11.7「观测」写计入 failed）",
+      "problem": "node_gone 迁移被 etcd 复核挡下（老属主在册、读不到 etcd、或负载集读不到）时计成 failed。这不是迁移失败，是有意不迁，与 AGENTS §8 名实一致的要求不符。\n实际后果在运维一侧。领导者视图滞后或注册表有坏值持续 10 分钟以上时，SceneManagerRebalanceFailureRate（失败率 > 50%，for 10m）会和 SceneManagerRegistryViewStale、SceneManagerRegistryRecheckFailing 一起响。它的说明把人引去查目标节点的 CreateScene 与拨号，方向错了。",
+      "trigger": "注册表里有一条解析不了的值（复核整份读失败），或领导者的 watch 静默停住（etcd 读得到，但还没到 5 分钟一次的全量同步）。这段时间里每一拍 rebalance 的 node_gone 迁移都被挡下，failed 占比 100%。",
+      "suggested_fix": "取最小且名实一致的做法：\n① metrics.go 加常量 RebalanceMigrationWithheld = \"withheld\"（顺手把 migrated、failed 也提成常量）。ObserveRebalanceMigration 的注释改成三种取值，写明 withheld 的意思：老节点按已死要搬，但 etcd 没确认它不在册（或负载集读不到），本拍不动。\n② world_rebalance.go:101 改记 withheld。\n③ SceneManagerRebalanceFailureRate 的分子只数 failed，不用改。分母现在是全部取值，含 withheld 会把失败率稀释，要保持原口径就改成 `rate(scene_manager_rebalance_migrations_total{outcome!=\"withheld\"}[5m])`。\n④ §11.7「观测」第 3 条改成计入 withheld。\n不想新增取值的话，最低限度给 SceneManagerRebalanceFailureRate 的 description 补一句：「也可能是 node_gone 迁移被 etcd 复核挡下：先看 SceneManagerRegistryViewStale / SceneManagerRegistryRecheckFailing」。",
+      "fixed_here": false,
+      "fix_status": "已修（r5-partition），按建议的标准做法：metrics.go 加 RebalanceMigrationWithheld = \"withheld\"，注释写明三种取值；world_rebalance.go 复核没放行时记 withheld；deploy/k8s/scene-manager-alerts.yaml 的 SceneManagerRebalanceFailureRate 分母改成 outcome!=\"withheld\"，保持原口径；§11.7「观测」已改。"
+    },
+    {
+      "level": "提示",
+      "location": "go/shared/leader/leader.go:385、:396-417（SETNX 用的是参选 ctx；ctx 取消时走出错分支直接返回，不放锁）；go/scene_manager/internal/logic/leader_candidacy.go:147-156（withdraw 靠取消参选 ctx 让位）；docs/design/cross-zone-scene-travel.md:445（「锁是主动放的，接任者不用等锁 TTL」）",
+      "problem": "只影响接任速度，不影响正确性：写围栏仍在。\n让位是靠取消参选 ctx 实现的。取消若恰好落在一次 SETNX 在途时，服务端可能已经写入了锁，客户端却拿到 context canceled。Run 走出错分支直接返回，既不续期也不放锁，这把锁空占到 TTL（30 秒）过期，期间本 zone 没有领导者。\n只有锁本来空着（没有在任领导者）时 SETNX 才会写入成功，例如 etcd 整体不可用、各副本先后让位的时候。\nshared/leader 在进程退出时本来就有同样的窗口，参选循环让它在每次让位时都可能出现。窗口只有一次 SETNX 往返（毫秒级），后果最多是 30 秒没有领导者。",
+      "trigger": "etcd 整体不可用：领导者先让位并放了锁；另一个副本还在每 2 秒一次的竞选重试里，尚未到 10 秒上限。它的 SETNX 发出、锁已写入、回包未到时，它也到了上限而取消参选。",
+      "suggested_fix": "不必为此改共用组件（另外四个服务也在用）。在 §11.8「取值」后的时序段补一句：取消恰落在 SETNX 在途时，锁可能空占到 TTL（30 秒），只影响接任速度，不影响正确性。以后要收的话，改 shared/leader 的 Run：SETNX 出错且 ctx.Err() != nil 时，用 Background 带 2 秒超时、经属主校验的 releaseScript 释放一次 val，与在任让位时的收尾一样。",
+      "fixed_here": false,
+      "fix_status": "已修，比建议更进一步（r5-partition 改在 go/shared/leader 的 Run 里，五个使用方一起生效）：竞选结局不明（SETNX 报错，或回「已存在」后的属主核对报错）时，先按属主校验放掉这次的值，释放用独立的 2 秒期限、不跟已取消的 ctx 走；另修了 Stop 落在竞选途中仍上任的竞态（领导者上下文先登记再宣告当选，登记与查 stopped 在同一把锁里）。login 的 pkg/locker 同批修了同类问题，登录账号锁的释放改用 WithoutCancel。设计写在 cross-zone-scene-travel.md §11.8「竞选途中被叫停时放锁」（问题、改法、三条没采用的做法、单测、残余），infra-reconnect-overview.md §4.1 R8 有 12-07 补记。本窗口核过 leader.go 的登记与放锁、三条新单测在位；leader.go 写于掉盘前一分钟，查过没有 NUL、gofmt 无输出。"
+    }
+  ],
+  "new_findings": [],
+  "leftovers": [
+    {
+      "item": "同族改派路径 1：世界频道死节点改派（init 的 moveWorldChannelOffDeadNode，两个调用点：发 RPC 前已知不可达、RPC 失败后重试）——要不要加复核",
+      "status": "已补",
+      "detail": "结论：要加，12-05 已加，实现正确。\n理由：init 在任意副本上跑（zone 锁内），它的前提「本副本镜像里已经没有它」（isNodeGoneFromRegistry）加上「不在负载集」（领导者按镜像写的派生物），两份视图都可能停住。按它动手是在活节点上再建一份同 scene_id 的实体并改走归属，频道会裂成两份。\n实现核对：复核在 world_init.go:409，排在重读属主与 reentryBarrierBlocks 之后、占 Agones 名额之前，没放行时一个字节不改、不发 RPC。channelOwnerGoneRound 在一轮内记住没放行的节点，zone 锁内对同一个节点至多等一次 500ms。"
+    },
+    {
+      "item": "同族改派路径 2：均衡搬迁（RebalanceWorldChannelsForZone 的 node_gone 迁移）——要不要加复核",
+      "status": "已补",
+      "detail": "结论：只对「老节点不在负载集」的 node_gone 要加，12-05 已加，实现正确。\n理由：这条只在领导者上跑，而领导者自己的视图正是可能停住的那一份，负载集也跟着它停住。\n实现核对：nodeGoneMoveConfirmed（world_channel_owner_gone.go:110-125）放在执行阶段。老节点还在负载集（角色改了、不再托主世界）时是活节点上的普通迁出，不判死、不读 etcd，正确；better_home 同理不涉及判死。负载集读不到则本轮不搬，fail-closed。唯一的问题是挡下的迁移计成 failed，见 fix_review 第 2 条。"
+    },
+    {
+      "item": "同族改派路径 3：resolveScene 死节点自愈（EnterScene 指定场景时的 reassignSceneOffDeadNode）——要不要加复核",
+      "status": "已补",
+      "detail": "结论：要加，12-05 已加，实现正确。\n理由：任意副本都会走到这里，判死只凭「不在负载集、屏障已过」。\n实现核对：复核在 enterscenelogic.go:1848，排在频道成员资格与再入屏障之后、joinChannelMove 之前，没放行时一个字节不改。回的是普通错误，落到 ErrNoAvailableNode(1)，不是 17：这不是等一个屏障就会过去的状态。1 本来就在 C++ 的 SmRejectedBeforeAnyPlacementWrite 与 SmRejectionRetryableForHostedRelocate 两张表里，不用新增 tip。"
+    },
+    {
+      "item": "同族改派路径 4：懒改派（SelectOrRecoverWorldChannel / ReserveBestWorldChannelForEnter → lazyReassignStaleWorldChannel）——要不要加复核",
+      "status": "已补",
+      "detail": "结论：要加，12-05 已加，判定正确。\n理由同路径 3：任意副本，判死只凭负载集。\n实现核对：复核在 world_init.go:583，排在 staleWorldChannelOwner（重读属主、存活、身份歧义、屏障）之后、joinChannelMove 之前。属主为空串时没有节点可复核，交给期望空串的 CAS，正确。没放行时与「频道在、只是一个都用不了」走同一个出口。\n差一处：一次请求里没有记住没放行的结论，etcd 慢时按陈旧频道数放大等待，见 fix_review 第 1 条（建议）。"
+    },
+    {
+      "item": "第五处（简报没列）：缩容排空的死属主收尾（sweepDrainingWorldChannels / beginDrainWorldChannel → drainOrDestroyChannel 的属主已死一支）",
+      "status": "已补",
+      "detail": "查找窗口自己找出来、12-05 已加，后果在五处里最重：不发 DestroyScene、不等人走光，直接删映射与成员集合。\n实现核对：复核在 world_autoscale.go:626，排在屏障之后、finishDrainedChannel 之前。没放行时本拍什么都不做，频道留在排空集合里，视图恢复后按活属主那一支继续。正确。"
+    },
+    {
+      "item": "有意不接复核的判活点：拆副本、孤儿频道、建场景回滚时是否发 DestroyScene；rebalance 迁走后拆老实体；node_drain 排空迁移；按负载集挑候选频道",
+      "status": "已补",
+      "detail": "同意不接。\n① 前几处拆不拆由别的依据定（空闲、显式销毁、图已下架、建场景失败），判活只决定要不要对一个多半已死的节点白等一次拨号。误判只会在活节点上留下一份没有映射的实体，不会产生第二份归属，由 C++ 场景节点的归属对账在约 20 秒内排空，住户先存盘再改派。\n② node_drain 搬的是自报排空的活节点，不是判死。\n③ 按负载集挑候选只影响新玩家往哪里派，不改任何归属。\n简报说这四条路径「还没写」，这一说法已过时：12-05 已全部补上，并多找出第五处。"
+    },
+    {
+      "item": "§11.6 残余 1：复核之后、落点提交之前节点才重新注册",
+      "status": "没补",
+      "detail": "修不了（证据在 etcd、落点在 Redis，没有跨两个存储的事务），同意。\n核对了兜底成立：存活租约在 etcd 复核之后才读。见 enterscenelogic.go:404 与 :422 的 `&& !liveHolderBlocks(...)` 次序，以及 leavescenelogic.go:405-406。复核那一刻还没注册回来的节点，只要够得着玩家 Redis 就在续租，租约一读到就不接管。剩下的只有「节点连玩家 Redis 也够不着」这一种已登记的双重故障。"
+    },
+    {
+      "item": "§11.6 残余 2（etcd 本身回档、重建或连错集群）、§11.7 残余 2（跟随者纠正不了领导者的负载集）",
+      "status": "没补",
+      "detail": "都是修不了的边界，同意。\n前者由修订号倒退检测与存活集闸门兜住。\n后者的收敛：够不着 etcd 的领导者最迟约 14 秒让位（§11.8）；闸门最长压 60 秒；watch 静默停住时最迟靠 5 分钟一次的全量同步。另外，复核发现「在册」时请重同步与日志共用 30 秒限频，跟随者上请的重同步只修得了它自己的镜像。这些在 §11.7 残余 2 里已写明。"
+    },
+    {
+      "item": "Java 版（AGENTS §12）",
+      "status": "没补",
+      "detail": "设计文档说已在 Java 仓 PARITY.md 第 6、7 条登记待做；本窗口没有核对 Java 仓。负责人 12-07 定 Java 留作 TODO。"
+    },
+    {
+      "item": "新增与改动的单测全部未运行",
+      "status": "没补",
+      "detail": "本窗口不跑测试（AGENTS §10.1），命令见 for_gemini。"
+    }
+  ],
+  "changes_made": [
+    "没有改代码，也没有改设计文档（三条都由 r5-partition 改）。只新增并在 12-07 更新本结果文件 docs/handoff/data-overwrite-audit-r2-round5-20261204/review-own-zone.json，并在 C:\\Users\\luyua\\AppData\\Roaming\\Claude\\side-session-notes\\local_d31c9002-70c1-474c-ae5c-e7e953446882\\ 留了一份相同的副本。"
+  ],
+  "for_gemini": [
+    "go/scene_manager 下：go build ./... ；go vet ./internal/logic/ ./internal/metrics/",
+    "go/scene_manager 下：go test ./internal/logic/ -run \"OwnZone|PlayerLocationOwnerDead|PlayerLocationOwnerGone|DeadOwnerNotTakenOver|OwnerRegisteredInEtcd|WorldChannelOwnerGone|ChannelOwnerGoneRound|LazyReassign|ResolveScene_DeadOwner|Rebalance_|InitWorldScenes_NodeGone|DrainDeadOwner|RegistryRecheck|FullSync_Unreachable|LeaderCandidacy\" -v",
+    "go/scene_manager 下再跑全包：go test ./internal/logic/ 与 go test ./internal/metrics/。knownNodes 是包级全局量，设计文档 §11.7 提醒：若有「死属主的频道没被搬走 / 没被收尾」的既有用例变红，先看死属主是否还留在镜像里，需要 etcdWithoutNodeForTest。",
+    "go/scene_manager 下：go test -race ./internal/logic/ -run \"RegistryRecheck|LeaderCandidacy|OwnZone|FullSync_Unreachable\"（合并读与参选循环里有 goroutine）",
+    "go/shared 下：go test ./leader/ -run TestElectorBecomesLeaderAndReleasesOnCtxCancel -v（§11.8 依赖 Run 在 ctx 取消后可以再次调用）",
+    "仓库根：pwsh -NoProfile -File tools/scripts/tests/scene_manager_leader_candidacy_alerts_contract.tests.ps1；规则语法另用 promtool check rules deploy/k8s/scene-manager-alerts.yaml",
+    "go/shared 下：go test ./leader/ -v（12-07 新增 TestCampaignWithUnknownOutcomeReleasesItsValueOnExit、TestCampaignWithUnknownOutcomeReleasesItsValueBeforeRetrying、TestStopDuringCampaignDoesNotServeAndReleasesTheLock）；shared/leader 的 Run 改了，五个使用方 scene_manager、trade、guild、player_locator、player_inbox 各自 go build ./... 与 go test ./...",
+    "go/login 下：go test ./internal/logic/pkg/locker/ -v；go test ./internal/logic/clientplayerlogin/ -run TestLoginReleasesTheAccountLockAfterTheRequestIsCanceled -v"
+  ],
+  "unread": [
+    "world_channel_owner_gone_test.go 第 220 行之后的用例（resolveScene、rebalance、init、drain 各路径）：只按文件头的变异清单 A~H 与设计文档的单测清单核对，没有逐行读。",
+    "leader_candidacy_test.go、internal/metrics/leader_candidacy.go、告警契约测试 .ps1 的正文，以及 alerts.yaml 里 §11.8 的两条参选告警，没有细读。",
+    "node_view_gate.go、load_refresh.go、dead_holder_release.go 没有重读（按简报「不重查整条链路」），其行为按设计文档与原发现的描述采信。",
+    "docs/design/world-channel-autoscale.md 的改动与 docs/ops/scene-node-role-split.md §7 没有读。",
+    "同一提交里与本修复无关的改动没有审：enterscenelogic.go 的 placementOrRouteAttempted / placeLocation（属另一条修复）、enter_rejection_attestation_test.go 等。",
+    "Java 仓没有核对。"
+  ],
+  "coverage": "复核通过（必修 0、建议 2、提示 1）。\n全文读过：own_zone_gone_recheck.go、own_zone_gone_recheck_test.go（变异 P、Q、R 逐条对过断言，修复前会红；无 t.Skip；用 miniredis 与 zoneRegistryFetchOverride，不依赖真 etcd）、world_channel_owner_gone.go、leader_candidacy.go、load_reporter_full_sync_test.go（等待上限为期限加 3 秒余量）；world_channel_owner_gone_test.go 读了文件头与前 220 行；owner_replaced.go 读了 registryRecheck 泛型与 await（合并读只复用调用者到达之后发出的那一轮，读用 Background 加 500ms，不受调用方 ctx 取消影响；GO-3 行为与改前一致）。\n读了 067cc18fe..HEAD 的 diff：enterscenelogic.go、load_reporter.go、leader_gate.go、foreign_zone_registry.go（fetchZoneRegistry 用 clientv3 缺省的线性一致 Get，期限 2 秒，与 500ms 取小）、world_init.go、world_rebalance.go、world_autoscale.go、metrics.go（own_zone_gone_recheck_total 的标签是 zone_id × scope(3) × result(3)，每进程至多 9 条序列，启动时预建，没有 player_id）、scene_manager_service.go、owner_replaced_test.go、read_unknown_fail_closed_test.go。\n读了直接调用方：playerLocationOwnerDead 与 playerLocationOwnerGone 全函数及调用点（enterscenelogic.go:384-432）、judgeHolderRelease（leavescenelogic.go:361-414）、reassignSceneOffDeadNode（:1790-1862）、SelectOrRecoverWorldChannel 与 ReserveBestWorldChannelForEnter 的懒改派循环、shared/leader 的 Run 与 Stop。\n读了设计文档 cross-zone-scene-travel.md §11.5~§11.8 与 scene-owner-reentry-barrier.md §3.5：问题、方案、为什么选它、没采用的做法、代价与残余五项齐全，只有 §11.6 的时间预算（建议 1）与 §11.7 观测里的 failed（建议 2）需要改。\n还读了 alerts.yaml 的 RegistryViewStale、RegistryRecheckFailing、RebalanceFailureRate，原发现 partition-core.json，兄弟笔记 PROGRESS-entry-partition-core-followups-20261207.md。\n仓库规则：日志英文；没有新 tip 码（沿用 1、17、18）；不动 proto、Redis 键、配置；不涉及数据库事务；本块没有 C++ 改动，只读预检 test_cpp_no_raw_pointer_member.py 与 test_cpp_async_callback_capture.py 各 13/13 OK。新增数据问题：没有。复核只增加「不动」这一种结果，外加一次限频的重同步请求，重同步本身是既有的 fullSync，仍受存活集闸门约束。\n2026-12-07 修复核对：world_init.go 三处 newChannelOwnerGoneRound 与 TestLazyReassign_OneRequestAsksEtcdOncePerOwner；metrics.go、world_rebalance.go 的 withheld 与告警分母；go/shared/leader/leader.go 的竞选放锁与 Stop 登记、leader_test.go 三条新用例；login pkg/locker 的两条放锁用例与 accountLockReleaseTimeout；cross-zone-scene-travel.md §11.8「竞选途中被叫停时放锁」与 infra-reconnect-overview.md R8 的 12-07 补记。没跑构建与测试。"
+}

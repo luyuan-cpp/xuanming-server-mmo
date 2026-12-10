@@ -15,7 +15,7 @@ type RequestChange struct {
 	Changed      bool
 }
 
-var errRequestIDRequired = errors.New("好友申请需要新代次")
+var errRequestIDRequired = errors.New("friend request needs a new generation")
 
 // runRequestWrite 先在守卫内确定是否需要新号；需要时回滚纯判定，事务外领号，再完整复核。
 // 号段续领可能调用 data_service，不能持双方容量锁等待网络。已存在非零 pending 重放不领号。
@@ -30,17 +30,17 @@ func (r *FriendRepo) runRequestWrite(ctx context.Context, from, to uint64,
 			return err
 		}
 		if r.nextRequestID == nil {
-			return errors.New("好友申请号段未装配")
+			return errors.New("friend request ID segment allocator is not wired")
 		}
 		candidate, err = r.nextRequestID(ctx)
 		if err != nil {
-			return fmt.Errorf("领取好友申请代次失败: %w", err)
+			return fmt.Errorf("allocate friend request generation: %w", err)
 		}
 		if candidate == 0 {
-			return errors.New("好友申请号源返回零代次")
+			return errors.New("friend request ID source returned generation 0")
 		}
 	}
-	return errors.New("已领取好友申请代次但事务仍要求领号")
+	return errors.New("a friend request generation was allocated but the transaction still asks for a new one")
 }
 
 // findRequest 只用索引定位完整主键，不提前取锁。普通索引允许历史0共存；非零重复
@@ -64,7 +64,7 @@ func (r *FriendRepo) findRequest(ctx context.Context, requestID, accepterID uint
 	found := false
 	for rows.Next() {
 		if found {
-			return RequestChange{}, fmt.Errorf("好友申请代次 %d 对应多条记录，拒绝处理", requestID)
+			return RequestChange{}, fmt.Errorf("friend request generation %d maps to multiple rows, refusing to process", requestID)
 		}
 		if err := rows.Scan(&change.FromPlayerID, &change.ToPlayerID); err != nil {
 			return RequestChange{}, err
@@ -92,7 +92,7 @@ func backfillPendingRequestID(ctx context.Context, tx *sql.Tx, from, to, request
 		return err
 	}
 	if n != 1 {
-		return errors.New("好友申请历史代次回填未命中锁定记录")
+		return errors.New("backfilling the generation of a legacy friend request did not hit the locked row")
 	}
 	return nil
 }
@@ -138,10 +138,10 @@ func CheckRequestIDLookupIndex(ctx context.Context, db *sql.DB) error {
 	var indexes int
 	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM information_schema.statistics
 		WHERE table_schema=DATABASE() AND table_name='friend_request' AND column_name='request_id' AND seq_in_index=1`).Scan(&indexes); err != nil {
-		return fmt.Errorf("检查好友申请代次索引失败: %w", err)
+		return fmt.Errorf("check friend request generation index: %w", err)
 	}
 	if indexes == 0 {
-		return errors.New("friend_request 缺 request_id 首列普通索引；先按 friend -migrate 输出的 schema 计划补齐索引，再启动接流")
+		return errors.New("friend_request lacks a plain index with request_id as its first column; add it following the schema plan printed by friend -migrate, then start accepting traffic")
 	}
 	return nil
 }

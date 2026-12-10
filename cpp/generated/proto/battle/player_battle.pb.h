@@ -669,12 +669,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED UpdateBattlePrepRequest final : pub
   // accessors -------------------------------------------------------
   enum : int {
     kBannedSkillIdsFieldNumber = 6,
+    kClonedSkillIdsFieldNumber = 10,
     kBattleIdFieldNumber = 1,
     kSelectedPetIdFieldNumber = 3,
     kSelectedSealIdFieldNumber = 2,
     kReadyFieldNumber = 4,
     kUpdateBannedSkillsFieldNumber = 5,
     kUpdateProtectedSkillFieldNumber = 7,
+    kUpdateClonedSkillsFieldNumber = 9,
     kProtectedSkillIdFieldNumber = 8,
   };
   // repeated uint32 banned_skill_ids = 6;
@@ -695,6 +697,26 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED UpdateBattlePrepRequest final : pub
   private:
   const ::google::protobuf::RepeatedField<::uint32_t>& _internal_banned_skill_ids() const;
   ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_banned_skill_ids();
+
+  public:
+  // repeated uint32 cloned_skill_ids = 10;
+  [[nodiscard]] int cloned_skill_ids_size()
+      const;
+  private:
+  int _internal_cloned_skill_ids_size() const;
+
+  public:
+  void clear_cloned_skill_ids() ;
+  [[nodiscard]] ::uint32_t cloned_skill_ids(int index) const;
+  void set_cloned_skill_ids(int index, ::uint32_t value);
+  void add_cloned_skill_ids(::uint32_t value);
+  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint32_t>& cloned_skill_ids()
+      const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL mutable_cloned_skill_ids();
+
+  private:
+  const ::google::protobuf::RepeatedField<::uint32_t>& _internal_cloned_skill_ids() const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_cloned_skill_ids();
 
   public:
   // uint64 battle_id = 1;
@@ -757,6 +779,16 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED UpdateBattlePrepRequest final : pub
   void _internal_set_update_protected_skill(bool value);
 
   public:
+  // bool update_cloned_skills = 9;
+  void clear_update_cloned_skills() ;
+  [[nodiscard]] bool update_cloned_skills() const;
+  void set_update_cloned_skills(bool value);
+
+  private:
+  bool _internal_update_cloned_skills() const;
+  void _internal_set_update_cloned_skills(bool value);
+
+  public:
   // uint32 protected_skill_id = 8;
   void clear_protected_skill_id() ;
   [[nodiscard]] ::uint32_t protected_skill_id() const;
@@ -771,7 +803,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED UpdateBattlePrepRequest final : pub
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 8,
+      ::google::protobuf::internal::TcParseTable<4, 10,
                           0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -802,12 +834,15 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED UpdateBattlePrepRequest final : pub
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::RepeatedField<::uint32_t> banned_skill_ids_;
     ::google::protobuf::internal::CachedSize _banned_skill_ids_cached_byte_size_;
+    ::google::protobuf::RepeatedField<::uint32_t> cloned_skill_ids_;
+    ::google::protobuf::internal::CachedSize _cloned_skill_ids_cached_byte_size_;
     ::uint64_t battle_id_;
     ::uint64_t selected_pet_id_;
     ::uint32_t selected_seal_id_;
     bool ready_;
     bool update_banned_skills_;
     bool update_protected_skill_;
+    bool update_cloned_skills_;
     ::uint32_t protected_skill_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -7036,6 +7071,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleStateS2C final : public ::goo
     kTeamABannedSkillIdsFieldNumber = 40,
     kTeamBBannedSkillIdsFieldNumber = 41,
     kCounteredBanSkillIdsFieldNumber = 46,
+    kClonedSkillIdsFieldNumber = 49,
+    kTeamAClonedSkillIdsFieldNumber = 50,
+    kTeamBClonedSkillIdsFieldNumber = 51,
     kTacticalPuzzleContextFieldNumber = 43,
     kSeasonWeeklyAffixIdFieldNumber = 33,
     kBossWeeklyAffixIdFieldNumber = 34,
@@ -7046,6 +7084,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleStateS2C final : public ::goo
     kTrialVowMaskFieldNumber = 42,
     kTeamAProtectedSkillIdFieldNumber = 44,
     kTeamBProtectedSkillIdFieldNumber = 45,
+    kSkillCloneRuleFieldNumber = 48,
   };
   // repeated .BattleActorState actors = 3;
   [[nodiscard]] int actors_size()
@@ -7563,6 +7602,66 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleStateS2C final : public ::goo
   ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_countered_ban_skill_ids();
 
   public:
+  // repeated uint32 cloned_skill_ids = 49;
+  [[nodiscard]] int cloned_skill_ids_size()
+      const;
+  private:
+  int _internal_cloned_skill_ids_size() const;
+
+  public:
+  void clear_cloned_skill_ids() ;
+  [[nodiscard]] ::uint32_t cloned_skill_ids(int index) const;
+  void set_cloned_skill_ids(int index, ::uint32_t value);
+  void add_cloned_skill_ids(::uint32_t value);
+  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint32_t>& cloned_skill_ids()
+      const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL mutable_cloned_skill_ids();
+
+  private:
+  const ::google::protobuf::RepeatedField<::uint32_t>& _internal_cloned_skill_ids() const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_cloned_skill_ids();
+
+  public:
+  // repeated uint32 team_a_cloned_skill_ids = 50;
+  [[nodiscard]] int team_a_cloned_skill_ids_size()
+      const;
+  private:
+  int _internal_team_a_cloned_skill_ids_size() const;
+
+  public:
+  void clear_team_a_cloned_skill_ids() ;
+  [[nodiscard]] ::uint32_t team_a_cloned_skill_ids(int index) const;
+  void set_team_a_cloned_skill_ids(int index, ::uint32_t value);
+  void add_team_a_cloned_skill_ids(::uint32_t value);
+  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint32_t>& team_a_cloned_skill_ids()
+      const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL mutable_team_a_cloned_skill_ids();
+
+  private:
+  const ::google::protobuf::RepeatedField<::uint32_t>& _internal_team_a_cloned_skill_ids() const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_team_a_cloned_skill_ids();
+
+  public:
+  // repeated uint32 team_b_cloned_skill_ids = 51;
+  [[nodiscard]] int team_b_cloned_skill_ids_size()
+      const;
+  private:
+  int _internal_team_b_cloned_skill_ids_size() const;
+
+  public:
+  void clear_team_b_cloned_skill_ids() ;
+  [[nodiscard]] ::uint32_t team_b_cloned_skill_ids(int index) const;
+  void set_team_b_cloned_skill_ids(int index, ::uint32_t value);
+  void add_team_b_cloned_skill_ids(::uint32_t value);
+  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint32_t>& team_b_cloned_skill_ids()
+      const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL mutable_team_b_cloned_skill_ids();
+
+  private:
+  const ::google::protobuf::RepeatedField<::uint32_t>& _internal_team_b_cloned_skill_ids() const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_team_b_cloned_skill_ids();
+
+  public:
   // .TacticalPuzzleBattleContext tactical_puzzle_context = 43;
   [[nodiscard]] bool has_tactical_puzzle_context()
       const;
@@ -7669,13 +7768,23 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleStateS2C final : public ::goo
   void _internal_set_team_b_protected_skill_id(::uint32_t value);
 
   public:
+  // .SkillCloneRuleKind skill_clone_rule = 48;
+  void clear_skill_clone_rule() ;
+  [[nodiscard]] ::SkillCloneRuleKind skill_clone_rule() const;
+  void set_skill_clone_rule(::SkillCloneRuleKind value);
+
+  private:
+  ::SkillCloneRuleKind _internal_skill_clone_rule() const;
+  void _internal_set_skill_clone_rule(::SkillCloneRuleKind value);
+
+  public:
   // @@protoc_insertion_point(class_scope:BattleStateS2C)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 47,
+      ::google::protobuf::internal::TcParseTable<5, 51,
                           12, 0,
-                          7>;
+                          9>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
   friend class ::google::protobuf::internal::TcParser;
@@ -7744,6 +7853,12 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleStateS2C final : public ::goo
     ::google::protobuf::internal::CachedSize _team_b_banned_skill_ids_cached_byte_size_;
     ::google::protobuf::RepeatedField<::uint32_t> countered_ban_skill_ids_;
     ::google::protobuf::internal::CachedSize _countered_ban_skill_ids_cached_byte_size_;
+    ::google::protobuf::RepeatedField<::uint32_t> cloned_skill_ids_;
+    ::google::protobuf::internal::CachedSize _cloned_skill_ids_cached_byte_size_;
+    ::google::protobuf::RepeatedField<::uint32_t> team_a_cloned_skill_ids_;
+    ::google::protobuf::internal::CachedSize _team_a_cloned_skill_ids_cached_byte_size_;
+    ::google::protobuf::RepeatedField<::uint32_t> team_b_cloned_skill_ids_;
+    ::google::protobuf::internal::CachedSize _team_b_cloned_skill_ids_cached_byte_size_;
     ::TacticalPuzzleBattleContext* PROTOBUF_NULLABLE tactical_puzzle_context_;
     ::uint32_t season_weekly_affix_id_;
     ::uint32_t boss_weekly_affix_id_;
@@ -7754,6 +7869,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleStateS2C final : public ::goo
     ::uint32_t trial_vow_mask_;
     ::uint32_t team_a_protected_skill_id_;
     ::uint32_t team_b_protected_skill_id_;
+    int skill_clone_rule_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -10932,7 +11048,7 @@ inline void BattleStateS2C::set_allocated_custom_duel_rules(::CustomDuelRules* P
 inline void BattleStateS2C::clear_wuxing_synergy_active_this_round() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.wuxing_synergy_active_this_round_ = false;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00002000U);
 }
 inline bool BattleStateS2C::wuxing_synergy_active_this_round() const {
   // @@protoc_insertion_point(field_get:BattleStateS2C.wuxing_synergy_active_this_round)
@@ -10940,7 +11056,7 @@ inline bool BattleStateS2C::wuxing_synergy_active_this_round() const {
 }
 inline void BattleStateS2C::set_wuxing_synergy_active_this_round(bool value) {
   _internal_set_wuxing_synergy_active_this_round(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[1], 0x00002000U);
   // @@protoc_insertion_point(field_set:BattleStateS2C.wuxing_synergy_active_this_round)
 }
 inline bool BattleStateS2C::_internal_wuxing_synergy_active_this_round() const {
@@ -10956,7 +11072,7 @@ inline void BattleStateS2C::_internal_set_wuxing_synergy_active_this_round(bool 
 inline void BattleStateS2C::clear_season_weekly_affix_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.season_weekly_affix_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000200U);
 }
 inline ::uint32_t BattleStateS2C::season_weekly_affix_id() const {
   // @@protoc_insertion_point(field_get:BattleStateS2C.season_weekly_affix_id)
@@ -10964,7 +11080,7 @@ inline ::uint32_t BattleStateS2C::season_weekly_affix_id() const {
 }
 inline void BattleStateS2C::set_season_weekly_affix_id(::uint32_t value) {
   _internal_set_season_weekly_affix_id(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000200U);
   // @@protoc_insertion_point(field_set:BattleStateS2C.season_weekly_affix_id)
 }
 inline ::uint32_t BattleStateS2C::_internal_season_weekly_affix_id() const {
@@ -10980,7 +11096,7 @@ inline void BattleStateS2C::_internal_set_season_weekly_affix_id(::uint32_t valu
 inline void BattleStateS2C::clear_boss_weekly_affix_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.boss_weekly_affix_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000400U);
 }
 inline ::uint32_t BattleStateS2C::boss_weekly_affix_id() const {
   // @@protoc_insertion_point(field_get:BattleStateS2C.boss_weekly_affix_id)
@@ -10988,7 +11104,7 @@ inline ::uint32_t BattleStateS2C::boss_weekly_affix_id() const {
 }
 inline void BattleStateS2C::set_boss_weekly_affix_id(::uint32_t value) {
   _internal_set_boss_weekly_affix_id(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000400U);
   // @@protoc_insertion_point(field_set:BattleStateS2C.boss_weekly_affix_id)
 }
 inline ::uint32_t BattleStateS2C::_internal_boss_weekly_affix_id() const {
@@ -11104,7 +11220,7 @@ BattleStateS2C::_internal_mutable_self_standby_pets() {
 inline void BattleStateS2C::clear_self_summon_pet_remaining() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.self_summon_pet_remaining_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000800U);
 }
 inline ::uint32_t BattleStateS2C::self_summon_pet_remaining() const {
   // @@protoc_insertion_point(field_get:BattleStateS2C.self_summon_pet_remaining)
@@ -11112,7 +11228,7 @@ inline ::uint32_t BattleStateS2C::self_summon_pet_remaining() const {
 }
 inline void BattleStateS2C::set_self_summon_pet_remaining(::uint32_t value) {
   _internal_set_self_summon_pet_remaining(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000800U);
   // @@protoc_insertion_point(field_set:BattleStateS2C.self_summon_pet_remaining)
 }
 inline ::uint32_t BattleStateS2C::_internal_self_summon_pet_remaining() const {
@@ -11128,7 +11244,7 @@ inline void BattleStateS2C::_internal_set_self_summon_pet_remaining(::uint32_t v
 inline void BattleStateS2C::clear_summon_pet_unlock_round() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.summon_pet_unlock_round_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00001000U);
 }
 inline ::uint32_t BattleStateS2C::summon_pet_unlock_round() const {
   // @@protoc_insertion_point(field_get:BattleStateS2C.summon_pet_unlock_round)
@@ -11136,7 +11252,7 @@ inline ::uint32_t BattleStateS2C::summon_pet_unlock_round() const {
 }
 inline void BattleStateS2C::set_summon_pet_unlock_round(::uint32_t value) {
   _internal_set_summon_pet_unlock_round(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[1], 0x00001000U);
   // @@protoc_insertion_point(field_set:BattleStateS2C.summon_pet_unlock_round)
 }
 inline ::uint32_t BattleStateS2C::_internal_summon_pet_unlock_round() const {
@@ -11305,7 +11421,7 @@ BattleStateS2C::_internal_mutable_team_b_banned_skill_ids() {
 inline void BattleStateS2C::clear_trial_vow_mask() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.trial_vow_mask_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00008000U);
 }
 inline ::uint32_t BattleStateS2C::trial_vow_mask() const {
   // @@protoc_insertion_point(field_get:BattleStateS2C.trial_vow_mask)
@@ -11313,7 +11429,7 @@ inline ::uint32_t BattleStateS2C::trial_vow_mask() const {
 }
 inline void BattleStateS2C::set_trial_vow_mask(::uint32_t value) {
   _internal_set_trial_vow_mask(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00008000U);
   // @@protoc_insertion_point(field_set:BattleStateS2C.trial_vow_mask)
 }
 inline ::uint32_t BattleStateS2C::_internal_trial_vow_mask() const {
@@ -11327,7 +11443,7 @@ inline void BattleStateS2C::_internal_set_trial_vow_mask(::uint32_t value) {
 
 // .TacticalPuzzleBattleContext tactical_puzzle_context = 43;
 inline bool BattleStateS2C::has_tactical_puzzle_context() const {
-  bool value = CheckHasBit(_impl_._has_bits_[1], 0x00000020U);
+  bool value = CheckHasBit(_impl_._has_bits_[1], 0x00000100U);
   PROTOBUF_ASSUME(!value || _impl_.tactical_puzzle_context_ != nullptr);
   return value;
 }
@@ -11348,16 +11464,16 @@ inline void BattleStateS2C::unsafe_arena_set_allocated_tactical_puzzle_context(
   }
   _impl_.tactical_puzzle_context_ = reinterpret_cast<::TacticalPuzzleBattleContext*>(value);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[1], 0x00000020U);
+    SetHasBit(_impl_._has_bits_[1], 0x00000100U);
   } else {
-    ClearHasBit(_impl_._has_bits_[1], 0x00000020U);
+    ClearHasBit(_impl_._has_bits_[1], 0x00000100U);
   }
   // @@protoc_insertion_point(field_unsafe_arena_set_allocated:BattleStateS2C.tactical_puzzle_context)
 }
 inline ::TacticalPuzzleBattleContext* PROTOBUF_NULLABLE BattleStateS2C::release_tactical_puzzle_context() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
 
-  ClearHasBit(_impl_._has_bits_[1], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000100U);
   ::TacticalPuzzleBattleContext* released = _impl_.tactical_puzzle_context_;
   _impl_.tactical_puzzle_context_ = nullptr;
   if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
@@ -11377,7 +11493,7 @@ inline ::TacticalPuzzleBattleContext* PROTOBUF_NULLABLE BattleStateS2C::unsafe_a
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:BattleStateS2C.tactical_puzzle_context)
 
-  ClearHasBit(_impl_._has_bits_[1], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000100U);
   ::TacticalPuzzleBattleContext* temp = _impl_.tactical_puzzle_context_;
   _impl_.tactical_puzzle_context_ = nullptr;
   return temp;
@@ -11392,7 +11508,7 @@ inline ::TacticalPuzzleBattleContext* PROTOBUF_NONNULL BattleStateS2C::_internal
 }
 inline ::TacticalPuzzleBattleContext* PROTOBUF_NONNULL BattleStateS2C::mutable_tactical_puzzle_context()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[1], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000100U);
   ::TacticalPuzzleBattleContext* _msg = _internal_mutable_tactical_puzzle_context();
   // @@protoc_insertion_point(field_mutable:BattleStateS2C.tactical_puzzle_context)
   return _msg;
@@ -11409,9 +11525,9 @@ inline void BattleStateS2C::set_allocated_tactical_puzzle_context(::TacticalPuzz
     if (message_arena != submessage_arena) {
       value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
     }
-    SetHasBit(_impl_._has_bits_[1], 0x00000020U);
+    SetHasBit(_impl_._has_bits_[1], 0x00000100U);
   } else {
-    ClearHasBit(_impl_._has_bits_[1], 0x00000020U);
+    ClearHasBit(_impl_._has_bits_[1], 0x00000100U);
   }
 
   _impl_.tactical_puzzle_context_ = reinterpret_cast<::TacticalPuzzleBattleContext*>(value);
@@ -11422,7 +11538,7 @@ inline void BattleStateS2C::set_allocated_tactical_puzzle_context(::TacticalPuzz
 inline void BattleStateS2C::clear_team_a_protected_skill_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.team_a_protected_skill_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00010000U);
 }
 inline ::uint32_t BattleStateS2C::team_a_protected_skill_id() const {
   // @@protoc_insertion_point(field_get:BattleStateS2C.team_a_protected_skill_id)
@@ -11430,7 +11546,7 @@ inline ::uint32_t BattleStateS2C::team_a_protected_skill_id() const {
 }
 inline void BattleStateS2C::set_team_a_protected_skill_id(::uint32_t value) {
   _internal_set_team_a_protected_skill_id(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00010000U);
   // @@protoc_insertion_point(field_set:BattleStateS2C.team_a_protected_skill_id)
 }
 inline ::uint32_t BattleStateS2C::_internal_team_a_protected_skill_id() const {
@@ -11446,7 +11562,7 @@ inline void BattleStateS2C::_internal_set_team_a_protected_skill_id(::uint32_t v
 inline void BattleStateS2C::clear_team_b_protected_skill_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.team_b_protected_skill_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00020000U);
 }
 inline ::uint32_t BattleStateS2C::team_b_protected_skill_id() const {
   // @@protoc_insertion_point(field_get:BattleStateS2C.team_b_protected_skill_id)
@@ -11454,7 +11570,7 @@ inline ::uint32_t BattleStateS2C::team_b_protected_skill_id() const {
 }
 inline void BattleStateS2C::set_team_b_protected_skill_id(::uint32_t value) {
   _internal_set_team_b_protected_skill_id(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00020000U);
   // @@protoc_insertion_point(field_set:BattleStateS2C.team_b_protected_skill_id)
 }
 inline ::uint32_t BattleStateS2C::_internal_team_b_protected_skill_id() const {
@@ -11521,7 +11637,7 @@ BattleStateS2C::_internal_mutable_countered_ban_skill_ids() {
 inline void BattleStateS2C::clear_spectate_chat_enabled() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.spectate_chat_enabled_ = false;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00004000U);
 }
 inline bool BattleStateS2C::spectate_chat_enabled() const {
   // @@protoc_insertion_point(field_get:BattleStateS2C.spectate_chat_enabled)
@@ -11529,7 +11645,7 @@ inline bool BattleStateS2C::spectate_chat_enabled() const {
 }
 inline void BattleStateS2C::set_spectate_chat_enabled(bool value) {
   _internal_set_spectate_chat_enabled(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[1], 0x00004000U);
   // @@protoc_insertion_point(field_set:BattleStateS2C.spectate_chat_enabled)
 }
 inline bool BattleStateS2C::_internal_spectate_chat_enabled() const {
@@ -11539,6 +11655,183 @@ inline bool BattleStateS2C::_internal_spectate_chat_enabled() const {
 inline void BattleStateS2C::_internal_set_spectate_chat_enabled(bool value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.spectate_chat_enabled_ = value;
+}
+
+// .SkillCloneRuleKind skill_clone_rule = 48;
+inline void BattleStateS2C::clear_skill_clone_rule() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.skill_clone_rule_ = 0;
+  ClearHasBit(_impl_._has_bits_[1], 0x00040000U);
+}
+inline ::SkillCloneRuleKind BattleStateS2C::skill_clone_rule() const {
+  // @@protoc_insertion_point(field_get:BattleStateS2C.skill_clone_rule)
+  return _internal_skill_clone_rule();
+}
+inline void BattleStateS2C::set_skill_clone_rule(::SkillCloneRuleKind value) {
+  _internal_set_skill_clone_rule(value);
+  SetHasBit(_impl_._has_bits_[1], 0x00040000U);
+  // @@protoc_insertion_point(field_set:BattleStateS2C.skill_clone_rule)
+}
+inline ::SkillCloneRuleKind BattleStateS2C::_internal_skill_clone_rule() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::SkillCloneRuleKind>(_impl_.skill_clone_rule_);
+}
+inline void BattleStateS2C::_internal_set_skill_clone_rule(::SkillCloneRuleKind value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.skill_clone_rule_ = value;
+}
+
+// repeated uint32 cloned_skill_ids = 49;
+inline int BattleStateS2C::_internal_cloned_skill_ids_size() const {
+  return _internal_cloned_skill_ids().size();
+}
+inline int BattleStateS2C::cloned_skill_ids_size() const {
+  return _internal_cloned_skill_ids_size();
+}
+inline void BattleStateS2C::clear_cloned_skill_ids() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.cloned_skill_ids_.Clear();
+  ClearHasBit(_impl_._has_bits_[1], 0x00000020U);
+}
+inline ::uint32_t BattleStateS2C::cloned_skill_ids(int index) const {
+  // @@protoc_insertion_point(field_get:BattleStateS2C.cloned_skill_ids)
+  return _internal_cloned_skill_ids().Get(index);
+}
+inline void BattleStateS2C::set_cloned_skill_ids(int index, ::uint32_t value) {
+  _internal_mutable_cloned_skill_ids()->Set(index, value);
+  // @@protoc_insertion_point(field_set:BattleStateS2C.cloned_skill_ids)
+}
+inline void BattleStateS2C::add_cloned_skill_ids(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _internal_mutable_cloned_skill_ids()
+      ->InternalAddWithArena<const ::google::protobuf::MessageLite*>(
+          internal_visibility(), this, value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000020U);
+  // @@protoc_insertion_point(field_add:BattleStateS2C.cloned_skill_ids)
+}
+inline const ::google::protobuf::RepeatedField<::uint32_t>& BattleStateS2C::cloned_skill_ids() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:BattleStateS2C.cloned_skill_ids)
+  return _internal_cloned_skill_ids();
+}
+inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL BattleStateS2C::mutable_cloned_skill_ids()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[1], 0x00000020U);
+  // @@protoc_insertion_point(field_mutable_list:BattleStateS2C.cloned_skill_ids)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_cloned_skill_ids();
+}
+inline const ::google::protobuf::RepeatedField<::uint32_t>&
+BattleStateS2C::_internal_cloned_skill_ids() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.cloned_skill_ids_;
+}
+inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL
+BattleStateS2C::_internal_mutable_cloned_skill_ids() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.cloned_skill_ids_;
+}
+
+// repeated uint32 team_a_cloned_skill_ids = 50;
+inline int BattleStateS2C::_internal_team_a_cloned_skill_ids_size() const {
+  return _internal_team_a_cloned_skill_ids().size();
+}
+inline int BattleStateS2C::team_a_cloned_skill_ids_size() const {
+  return _internal_team_a_cloned_skill_ids_size();
+}
+inline void BattleStateS2C::clear_team_a_cloned_skill_ids() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.team_a_cloned_skill_ids_.Clear();
+  ClearHasBit(_impl_._has_bits_[1], 0x00000040U);
+}
+inline ::uint32_t BattleStateS2C::team_a_cloned_skill_ids(int index) const {
+  // @@protoc_insertion_point(field_get:BattleStateS2C.team_a_cloned_skill_ids)
+  return _internal_team_a_cloned_skill_ids().Get(index);
+}
+inline void BattleStateS2C::set_team_a_cloned_skill_ids(int index, ::uint32_t value) {
+  _internal_mutable_team_a_cloned_skill_ids()->Set(index, value);
+  // @@protoc_insertion_point(field_set:BattleStateS2C.team_a_cloned_skill_ids)
+}
+inline void BattleStateS2C::add_team_a_cloned_skill_ids(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _internal_mutable_team_a_cloned_skill_ids()
+      ->InternalAddWithArena<const ::google::protobuf::MessageLite*>(
+          internal_visibility(), this, value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000040U);
+  // @@protoc_insertion_point(field_add:BattleStateS2C.team_a_cloned_skill_ids)
+}
+inline const ::google::protobuf::RepeatedField<::uint32_t>& BattleStateS2C::team_a_cloned_skill_ids() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:BattleStateS2C.team_a_cloned_skill_ids)
+  return _internal_team_a_cloned_skill_ids();
+}
+inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL BattleStateS2C::mutable_team_a_cloned_skill_ids()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[1], 0x00000040U);
+  // @@protoc_insertion_point(field_mutable_list:BattleStateS2C.team_a_cloned_skill_ids)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_team_a_cloned_skill_ids();
+}
+inline const ::google::protobuf::RepeatedField<::uint32_t>&
+BattleStateS2C::_internal_team_a_cloned_skill_ids() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.team_a_cloned_skill_ids_;
+}
+inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL
+BattleStateS2C::_internal_mutable_team_a_cloned_skill_ids() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.team_a_cloned_skill_ids_;
+}
+
+// repeated uint32 team_b_cloned_skill_ids = 51;
+inline int BattleStateS2C::_internal_team_b_cloned_skill_ids_size() const {
+  return _internal_team_b_cloned_skill_ids().size();
+}
+inline int BattleStateS2C::team_b_cloned_skill_ids_size() const {
+  return _internal_team_b_cloned_skill_ids_size();
+}
+inline void BattleStateS2C::clear_team_b_cloned_skill_ids() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.team_b_cloned_skill_ids_.Clear();
+  ClearHasBit(_impl_._has_bits_[1], 0x00000080U);
+}
+inline ::uint32_t BattleStateS2C::team_b_cloned_skill_ids(int index) const {
+  // @@protoc_insertion_point(field_get:BattleStateS2C.team_b_cloned_skill_ids)
+  return _internal_team_b_cloned_skill_ids().Get(index);
+}
+inline void BattleStateS2C::set_team_b_cloned_skill_ids(int index, ::uint32_t value) {
+  _internal_mutable_team_b_cloned_skill_ids()->Set(index, value);
+  // @@protoc_insertion_point(field_set:BattleStateS2C.team_b_cloned_skill_ids)
+}
+inline void BattleStateS2C::add_team_b_cloned_skill_ids(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _internal_mutable_team_b_cloned_skill_ids()
+      ->InternalAddWithArena<const ::google::protobuf::MessageLite*>(
+          internal_visibility(), this, value);
+  SetHasBit(_impl_._has_bits_[1], 0x00000080U);
+  // @@protoc_insertion_point(field_add:BattleStateS2C.team_b_cloned_skill_ids)
+}
+inline const ::google::protobuf::RepeatedField<::uint32_t>& BattleStateS2C::team_b_cloned_skill_ids() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:BattleStateS2C.team_b_cloned_skill_ids)
+  return _internal_team_b_cloned_skill_ids();
+}
+inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL BattleStateS2C::mutable_team_b_cloned_skill_ids()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[1], 0x00000080U);
+  // @@protoc_insertion_point(field_mutable_list:BattleStateS2C.team_b_cloned_skill_ids)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_team_b_cloned_skill_ids();
+}
+inline const ::google::protobuf::RepeatedField<::uint32_t>&
+BattleStateS2C::_internal_team_b_cloned_skill_ids() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.team_b_cloned_skill_ids_;
+}
+inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL
+BattleStateS2C::_internal_mutable_team_b_cloned_skill_ids() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.team_b_cloned_skill_ids_;
 }
 
 // -------------------------------------------------------------------
@@ -14173,7 +14466,7 @@ inline void SurrenderVoteS2C::set_allocated_vote_state(::BattleSurrenderVoteStat
 inline void UpdateBattlePrepRequest::clear_battle_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.battle_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint64_t UpdateBattlePrepRequest::battle_id() const {
   // @@protoc_insertion_point(field_get:UpdateBattlePrepRequest.battle_id)
@@ -14181,7 +14474,7 @@ inline ::uint64_t UpdateBattlePrepRequest::battle_id() const {
 }
 inline void UpdateBattlePrepRequest::set_battle_id(::uint64_t value) {
   _internal_set_battle_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:UpdateBattlePrepRequest.battle_id)
 }
 inline ::uint64_t UpdateBattlePrepRequest::_internal_battle_id() const {
@@ -14197,7 +14490,7 @@ inline void UpdateBattlePrepRequest::_internal_set_battle_id(::uint64_t value) {
 inline void UpdateBattlePrepRequest::clear_selected_seal_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.selected_seal_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t UpdateBattlePrepRequest::selected_seal_id() const {
   // @@protoc_insertion_point(field_get:UpdateBattlePrepRequest.selected_seal_id)
@@ -14205,7 +14498,7 @@ inline ::uint32_t UpdateBattlePrepRequest::selected_seal_id() const {
 }
 inline void UpdateBattlePrepRequest::set_selected_seal_id(::uint32_t value) {
   _internal_set_selected_seal_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:UpdateBattlePrepRequest.selected_seal_id)
 }
 inline ::uint32_t UpdateBattlePrepRequest::_internal_selected_seal_id() const {
@@ -14221,7 +14514,7 @@ inline void UpdateBattlePrepRequest::_internal_set_selected_seal_id(::uint32_t v
 inline void UpdateBattlePrepRequest::clear_selected_pet_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.selected_pet_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint64_t UpdateBattlePrepRequest::selected_pet_id() const {
   // @@protoc_insertion_point(field_get:UpdateBattlePrepRequest.selected_pet_id)
@@ -14229,7 +14522,7 @@ inline ::uint64_t UpdateBattlePrepRequest::selected_pet_id() const {
 }
 inline void UpdateBattlePrepRequest::set_selected_pet_id(::uint64_t value) {
   _internal_set_selected_pet_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:UpdateBattlePrepRequest.selected_pet_id)
 }
 inline ::uint64_t UpdateBattlePrepRequest::_internal_selected_pet_id() const {
@@ -14245,7 +14538,7 @@ inline void UpdateBattlePrepRequest::_internal_set_selected_pet_id(::uint64_t va
 inline void UpdateBattlePrepRequest::clear_ready() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ready_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline bool UpdateBattlePrepRequest::ready() const {
   // @@protoc_insertion_point(field_get:UpdateBattlePrepRequest.ready)
@@ -14253,7 +14546,7 @@ inline bool UpdateBattlePrepRequest::ready() const {
 }
 inline void UpdateBattlePrepRequest::set_ready(bool value) {
   _internal_set_ready(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:UpdateBattlePrepRequest.ready)
 }
 inline bool UpdateBattlePrepRequest::_internal_ready() const {
@@ -14269,7 +14562,7 @@ inline void UpdateBattlePrepRequest::_internal_set_ready(bool value) {
 inline void UpdateBattlePrepRequest::clear_update_banned_skills() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.update_banned_skills_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline bool UpdateBattlePrepRequest::update_banned_skills() const {
   // @@protoc_insertion_point(field_get:UpdateBattlePrepRequest.update_banned_skills)
@@ -14277,7 +14570,7 @@ inline bool UpdateBattlePrepRequest::update_banned_skills() const {
 }
 inline void UpdateBattlePrepRequest::set_update_banned_skills(bool value) {
   _internal_set_update_banned_skills(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:UpdateBattlePrepRequest.update_banned_skills)
 }
 inline bool UpdateBattlePrepRequest::_internal_update_banned_skills() const {
@@ -14344,7 +14637,7 @@ UpdateBattlePrepRequest::_internal_mutable_banned_skill_ids() {
 inline void UpdateBattlePrepRequest::clear_update_protected_skill() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.update_protected_skill_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline bool UpdateBattlePrepRequest::update_protected_skill() const {
   // @@protoc_insertion_point(field_get:UpdateBattlePrepRequest.update_protected_skill)
@@ -14352,7 +14645,7 @@ inline bool UpdateBattlePrepRequest::update_protected_skill() const {
 }
 inline void UpdateBattlePrepRequest::set_update_protected_skill(bool value) {
   _internal_set_update_protected_skill(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:UpdateBattlePrepRequest.update_protected_skill)
 }
 inline bool UpdateBattlePrepRequest::_internal_update_protected_skill() const {
@@ -14368,7 +14661,7 @@ inline void UpdateBattlePrepRequest::_internal_set_update_protected_skill(bool v
 inline void UpdateBattlePrepRequest::clear_protected_skill_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.protected_skill_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t UpdateBattlePrepRequest::protected_skill_id() const {
   // @@protoc_insertion_point(field_get:UpdateBattlePrepRequest.protected_skill_id)
@@ -14376,7 +14669,7 @@ inline ::uint32_t UpdateBattlePrepRequest::protected_skill_id() const {
 }
 inline void UpdateBattlePrepRequest::set_protected_skill_id(::uint32_t value) {
   _internal_set_protected_skill_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:UpdateBattlePrepRequest.protected_skill_id)
 }
 inline ::uint32_t UpdateBattlePrepRequest::_internal_protected_skill_id() const {
@@ -14386,6 +14679,81 @@ inline ::uint32_t UpdateBattlePrepRequest::_internal_protected_skill_id() const 
 inline void UpdateBattlePrepRequest::_internal_set_protected_skill_id(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.protected_skill_id_ = value;
+}
+
+// bool update_cloned_skills = 9;
+inline void UpdateBattlePrepRequest::clear_update_cloned_skills() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.update_cloned_skills_ = false;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+}
+inline bool UpdateBattlePrepRequest::update_cloned_skills() const {
+  // @@protoc_insertion_point(field_get:UpdateBattlePrepRequest.update_cloned_skills)
+  return _internal_update_cloned_skills();
+}
+inline void UpdateBattlePrepRequest::set_update_cloned_skills(bool value) {
+  _internal_set_update_cloned_skills(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  // @@protoc_insertion_point(field_set:UpdateBattlePrepRequest.update_cloned_skills)
+}
+inline bool UpdateBattlePrepRequest::_internal_update_cloned_skills() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.update_cloned_skills_;
+}
+inline void UpdateBattlePrepRequest::_internal_set_update_cloned_skills(bool value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.update_cloned_skills_ = value;
+}
+
+// repeated uint32 cloned_skill_ids = 10;
+inline int UpdateBattlePrepRequest::_internal_cloned_skill_ids_size() const {
+  return _internal_cloned_skill_ids().size();
+}
+inline int UpdateBattlePrepRequest::cloned_skill_ids_size() const {
+  return _internal_cloned_skill_ids_size();
+}
+inline void UpdateBattlePrepRequest::clear_cloned_skill_ids() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.cloned_skill_ids_.Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::uint32_t UpdateBattlePrepRequest::cloned_skill_ids(int index) const {
+  // @@protoc_insertion_point(field_get:UpdateBattlePrepRequest.cloned_skill_ids)
+  return _internal_cloned_skill_ids().Get(index);
+}
+inline void UpdateBattlePrepRequest::set_cloned_skill_ids(int index, ::uint32_t value) {
+  _internal_mutable_cloned_skill_ids()->Set(index, value);
+  // @@protoc_insertion_point(field_set:UpdateBattlePrepRequest.cloned_skill_ids)
+}
+inline void UpdateBattlePrepRequest::add_cloned_skill_ids(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _internal_mutable_cloned_skill_ids()
+      ->InternalAddWithArena<const ::google::protobuf::MessageLite*>(
+          internal_visibility(), this, value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_add:UpdateBattlePrepRequest.cloned_skill_ids)
+}
+inline const ::google::protobuf::RepeatedField<::uint32_t>& UpdateBattlePrepRequest::cloned_skill_ids() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:UpdateBattlePrepRequest.cloned_skill_ids)
+  return _internal_cloned_skill_ids();
+}
+inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL UpdateBattlePrepRequest::mutable_cloned_skill_ids()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_mutable_list:UpdateBattlePrepRequest.cloned_skill_ids)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_cloned_skill_ids();
+}
+inline const ::google::protobuf::RepeatedField<::uint32_t>&
+UpdateBattlePrepRequest::_internal_cloned_skill_ids() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.cloned_skill_ids_;
+}
+inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL
+UpdateBattlePrepRequest::_internal_mutable_cloned_skill_ids() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.cloned_skill_ids_;
 }
 
 // -------------------------------------------------------------------

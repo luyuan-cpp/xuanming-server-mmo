@@ -1177,7 +1177,7 @@ func (r *FriendRepo) ensureFriendCapacityRows(ctx context.Context, playerIDs ...
 			// 把真正的原因(上一遍的 1213)盖掉。
 			if ctxErr := ctx.Err(); ctxErr != nil {
 				if err != nil {
-					return fmt.Errorf("%w(重试前 ctx 已结束: %v)", err, ctxErr)
+					return fmt.Errorf("%w (ctx ended before the retry: %v)", err, ctxErr)
 				}
 				return ctxErr
 			}
@@ -1401,7 +1401,7 @@ func (r *FriendRepo) loadPendingRequestsFromMySQL(ctx context.Context, playerID 
 	}
 	for _, request := range requests {
 		if request.RequestID == 0 {
-			return nil, errors.New("补号后仍出现零代次pending；检查旧写者是否已全部停写，拒绝返回混版申请")
+			return nil, errors.New("a pending request still has generation 0 after backfill; check that every old writer has stopped writing, refusing to return mixed-version requests")
 		}
 	}
 	return requests, nil

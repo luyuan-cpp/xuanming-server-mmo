@@ -459,7 +459,7 @@ message player_inbox_item_row {
   uint64 last_delivered_epoch = 14;
   uint64 last_delivered_ms    = 15;
   uint32 outcome_reason       = 16;  // 消费方给的 tip id;APPLIED 时为 0
-  uint32 finalized_by         = 17;  // PlayerInboxFinalizer: CONSUMER / ADMIN
+  uint32 finalized_by         = 17;  // PlayerInboxFinalizer: CONSUMER / ADMIN / ROLE_REMOVAL（删角收尾，2026-12-07）
   uint64 decided_epoch        = 18;  // 终结时的 owner_epoch
   uint64 issued_at_ms         = 19;  // 生产方签发时刻
   uint64 created_ms           = 20;
@@ -536,6 +536,7 @@ message player_inbox_audit {
 | PENDING 且 `delivery_count>0` | 管理员作废 / 隔离（普通模式） | 仍是 PENDING，挂上 `directive=VOID`（IB-5） |
 | PENDING 且 `delivery_count>0` | 管理员强制作废（`mode=FORCE_MISMATCH`），且已落盘账本证明成立（`force_verdict=PROVEN`） | VOIDED（`finalized_by=ADMIN`，`void_reason` 取请求，审计 `FORCE_VOID`）；证明不成立时**不变**（§7.9） |
 | PENDING | Ack 结果为 MISMATCH / NOT_DELIVERED / SKIP_NOT_REQUESTED | **不变**，告警，消费方停用这名玩家的这个域（§7.7） |
+| PENDING（好友赠礼域、Battle 结算域） | 删角收尾（墓碑之后，`RolePurge`） | VOIDED（`finalized_by=ROLE_REMOVAL`；赠礼到账同一事务记退款发件行，Battle 结算不退，2026-12-07，§6.2） |
 | 任一终态 | — | 不再变化；行永久保留，作为这个 request 的收据（§9.1） |
 
 ### 4.4 消费端账本
@@ -778,7 +779,7 @@ v0.1 里的三个接口删掉了：
 | `kPlayerInboxStaleOwner` / `kPlayerInboxEpochRequired` / `kPlayerInboxEpochAhead` | 空 | 围栏（后两个同时告警） |
 | `kPlayerInboxItemNotFound` / `kPlayerInboxItemStateConflict` | 空 | 运维接口 |
 | `kPlayerInboxStoreUnavailable` | **1** | 服务端故障：库或核心 Redis 不可用 |
-| `kPlayerInboxRoleRemoved`（2026-12-05 追加，29015） | 空 | 入箱：角色已删除，而且没收过这条请求，永远进不来（§6.2「已删除的角色」） |
+| `kPlayerInboxRoleRemoved`（2026-12-05 追加，29015） | 空 | 入箱与 Battle 结算查询：角色已删除，而且没收过这条请求，永远进不来（§6.2「已删除的角色」；Battle 结算 2026-12-07 起） |
 
 ---
 
@@ -842,8 +843,25 @@ func (s *Store) Enqueue(ctx context.Context, p EnqueueParams, inTx func(*sql.Tx,
 - 问题：原先角色护栏把「冻结、换主」和「已删除（墓碑）」都回成同一个错误 `ErrOriginalRole`，生产方只能当成「这一次没核过」一直重试。好友赠礼的送礼方因此永远拿不到终局：灵石扣了退不回，待投递名额（5 个）也被占死；受赠方给已删除的送礼方退款同样卡住。
 - 做法：`LockCurrent` 改成 `rolefence.Lock` + `rolefence.Check`（单名角色的 `LockAll` 就是这两步），在 Check 之前认出墓碑（账号为空），回 `ErrRoleRemoved`。墓碑之后不会再有版本更大的非墓碑状态，本库副本见到就是终局，不必自愈；缺行、冻结照旧自愈后重跑，重跑时再认墓碑。与 mail 的 `ErrRecipientDeleted`、trade 的 `Ownership` 同一判法。`ErrRoleRemoved` 包着 `ErrOriginalRole`，消费、运维、Battle 结算这些只认后者的路径行为不变。
 - 入箱（非 Battle）遇到 `ErrRoleRemoved` 先按唯一键查收据：收过就照常回 DUPLICATE（正文不同回冲突），没收过才回 `kPlayerInboxRoleRemoved`。必须先查收据：删角之前已入箱、回包丢了的请求，重投时若直接回「已删除」，生产方会把已送达的东西再退一次。墓碑之后收据集合不再变（护栏拒绝一切新条目，删角收尾只去标识、不删收据，§9.1），所以这次读是事务外的普通读。
-- Battle 结算不走这条：Match 自带原件核对，照旧回错误。GM 处置已删除的角色现在回 `kPlayerInboxRoleRemoved`（原来是让人一直重试的 `kPlayerInboxStaleOwner`）。
+- Battle 结算（2026-12-07 起）同样先查收据，只是核原件的口径不同，见下文「已完赛、只等结算的 Battle 条目不挡删角」。GM 处置已删除的角色现在回 `kPlayerInboxRoleRemoved`（原来是让人一直重试的 `kPlayerInboxStaleOwner`）。
 - 冻结（包括删角准备期的删角令牌）仍是可重试的错误，不是「已删除」：删角可能被撤销，角色还会回来。
+- 2026-12-07 查出的两处（冷静期里新到的赠礼条目一直挡住删角准备，赠礼域又不许运维作废，注销会卡住；受赠方存档里没投出去的待退回随注销一起删掉）当天已改，见下一段「好友赠礼退款发件表」与 [fair-monetization-v2-asset-seams.md](fair-monetization-v2-asset-seams.md) §2.5 第 2 条。
+
+**好友赠礼退款发件表**（2026-12-07，[fair-monetization-v2-asset-seams.md](fair-monetization-v2-asset-seams.md) §2.3 第 4 条；未生成、未编译、未运行）：
+- 收件箱自己是退款的生产方（`PLAYER_INBOX_PRODUCER_INBOX_GIFT_REFUND = 4`）。退款义务只在两处产生，都和「这条到账终结」同一个事务：`Ack` 把好友赠礼到账终结成 REJECTED（受赠方拒收：已拥有、授予不了）或 VOIDED（作废指令下跳过）；删角收尾作废受赠方还没终结的到账（`finalized_by = ROLE_REMOVAL`）。SETTLED_UNKNOWN 不记：结局未知不退款。
+- 发件表 `player_inbox_gift_refund`：主键 `(shard, sender_player_id, gift_id)`，按送礼方分片（同一个 `RowShard`）；索引 `(shard, next_attempt_ms)`。一张礼单最多一行（`INSERT IGNORE`，撞上打 ERROR）。
+- 维护领导者上的退款循环 `player_inbox.gift_refund_relay`（`NotifyInterval` 节拍，64 片 × 每片最多 100 行）把行入送礼方收件箱：请求号 = 礼单号，签发时刻取行里的，载荷确定性序列化。新建、DUPLICATE、送礼方已删除时删行；同号冲突删行并打 ERROR；过了时间窗且签发早于 7 天时，先把行的签发时刻换成现在、下一轮再投；其余按 2s→5min 退避，不限次数。三种落定写都以读出的 `issued_at_ms` 为条件（推迟另带 `next_attempt_ms`），换届前后两个领导者同时处理同一行也只有一方生效，入箱又按永久收据只收一份。
+- `RolePending`：删角令牌（含申请注销时的试探）不看赠礼域里还在 PENDING 的条目（2026-12-07 起连同 Battle 结算域，同一份判据 `removalVoidedItemSQL`；NULL、未知状态照旧挡），也不看欠他的退款行。其余冻结照旧看全部未终结条目，另外看欠这名玩家的退款行（blocker `player_inbox_gift_refund`）：换主之后才到的退款会落进新主人手里。
+- 删角收尾 `RolePurge` 先调 `voidOpenItemsOfRemovedRole`（排在去标识之前，要读载荷算款；同时作废 Battle 结算域，见下一段），再删流、去标识。锁序：副本 → 流行 → 条目 → 退款发件行。指标 `player_inbox_gift_refund_relay_total{result}`（§9.4）。
+- 一并查出的 Battle 结算卡注销（离线玩家的结算只认 APPLIED、Battle 条目不许作废）当天另一窗口按同一口径修了，见下一段。
+
+**已完赛、只等结算的 Battle 条目不挡删角**（2026-12-07，[account-deletion.md](account-deletion.md) §6.2「已完赛、只等结算的一局」；未生成、未编译、未运行）：
+- 问题：Match 已提交的这一局，他本人的结算条目要等 scene 执行（APPLIED）才终结。冷静期和执行期他进不了游戏，条目永远 PENDING，`RolePending` 一直挡删角；Battle 域又不许运维作废，注销卡死，只剩 24 小时逾期告警。
+- `RolePending`：删角令牌不看 Battle 结算域里还在 PENDING 的条目，与赠礼域同一份判据 `removalVoidedItemSQL`（`role_authority.go`）。这份判据同时是删角收尾作废的范围：一处放行、另一处不收尾，条目就会在墓碑之后永远挂着。NULL、未知状态照旧挡：收尾不知道怎么终结它们。过户照旧挡：结算属于原主人，要先执行。
+- 删角收尾 `voidOpenItemsOfRemovedRole`：改 VOIDED、`finalized_by = ROLE_REMOVAL`，不退给任何人（结算只改他自己的存档，存档随角色删除），然后照常去标识，原修订号、摘要与终态留下。这是 Battle 域唯一不经 APPLIED 的终局：运维作废对 Battle 域照旧两种模式都拒，Match 读到 VOIDED 就认作「随角色作废」。
+- 墓碑之后 Match 重投原件，`EnqueueBattleSettlement` 与 `LookupBattleSettlement` 同答（`store_enqueue.go` 的 `resultForRemovedRole` / `lookupBattleForRemovedRole`）：有收据就按收据答 seq 与状态（收尾之前 PENDING、之后 VOIDED）；核原件只核玩家、原修订号与内容（去标识后原账号为空，原账号还在时照核，`requireRemovedRoleBattleOriginal`），同局不同正文或修订号不符照旧是永久冲突 `ErrBattleSettlementOriginal`；没有收据回 `kPlayerInboxRoleRemoved`、seq 0、状态 UNSPECIFIED，不建条目。冻结期（删角准备与提交之间）照旧回可重试的错误。墓碑之后收据集合不再变，所以「没有收据」是终局。
+- Match 把这两种答复都销成 `dispatch_state = 3`，不再投；他的匹配票由 match 自己的删角收尾释放（[cross-zone-matchmaking.md](cross-zone-matchmaking.md) §13.6）。两边各看墓碑收尾，谁先谁后结论一样。
+- 用例：`battle_removal_integration_test.go`（挂起全集含 NULL / 未知状态、墓碑之后两种答复、收尾幂等）、`battle_settlement_test.go` 的 `TestRemovedRoleBattleOriginalUsesReceiptRevision`。
 
 **分配公式的说明**：`now_ms << 12` 约为 2^53，每毫秒可以容纳 4096 个号，远大于 `max_pending`。
 - 同一条流内，单调性由 `next_seq` 保证，不受时钟回拨影响。
@@ -1268,7 +1286,24 @@ v1 不接版本摘要（D4 已拍板）。只有当落地拉取的负载超出�
   - 战斗结算：每局全球对局给每名成员一行，这是增长的大头。
   - Fetch、挂起护栏都走 `(shard, player_id, state)` 索引，行数增长不影响它们的正确性。单玩家对账 `ReconcilePlayer` 按 (domain, seq) 主键键集翻页读完这名玩家的全部行（每页 1000 行，`store_maintenance.go` 的 `forEachPlayerItemsPage`），结果完整；耗时随行数线性增长，读不完回错误，不回部分结果（2026-11-12 起；原先一次最多读 5000 行，老玩家超过这个数时只做部分核对）。
 - 将来要归档，必须保留同一唯一键、原摘要和原 owner 墓碑，不能恢复有限 TTL 的去重（§1 第 48 行）。
-- **删角之后也不删收据**（2026-12-05）：删角收尾 `RolePurge` 原来连条目行一起删，生产方在墓碑之后重投就分不清「收过」与「没收过」。现在只删流行，条目行去标识后保留：清空载荷、操作者、备注与原账号，留唯一键、seq、摘要与终态；`updated_ms` 不改，对账不会把旧行重新读进窗口。依据与 match 的 `match_rating_applied`、guild 的 `guild_jianghu_grudge_applied` 相同：按请求记「只入账一次」的收据不随删角删除（[account-deletion.md](account-deletion.md) §6.2）。走到收尾时条目都已终结（删角准备阶段被未终结条目挡住），运维视图里这些行的载荷为空。
+- **终态行过了保留期只把载荷置空**（2026-12-09，[容量审计](player-data-capacity-and-slimming-audit.md)「收件箱终态载荷」）：
+  - **为什么**：战斗结算每局给每名成员一行、载荷 1.5~16 KiB，终态之后载荷只剩客诉与排查用，却永久占盘，是本库增长的大头。
+  - **做什么**：终态（APPLIED / REJECTED / VOIDED）且 `updated_ms` 早于 `now − TerminalPayloadRetentionDays`（默认 14 天，0 = 不置空）
+    的行，`payload` 置成空串。行、唯一键、seq、`content_sha256`、终态、原归属、`updated_ms` 都不动，仍是永久收据。
+  - **为什么安全**：终态行不会再被投递，也不会改回 PENDING（运维写入只动 PENDING，对账只读、只读收据列）；赠礼退款在终结那一笔
+    事务里就读完了载荷。重投判重本来就只核摘要（`resultForExisting`）；Battle 收据查询原来对活角色还比载荷原文，现在与
+    已删除角色同一口径只核摘要（摘要覆盖类型、签发时刻与载荷，SHA-256 抗碰撞，比原文等价）。运维视图看到的载荷是空的，
+    更早的掉落明细查 `transaction_log`（保留 180 天）。
+  - **怎么跑（可水平扩展）**：按分片分给每个 stable 副本，与对账共用同一份 HRW 归属（`Loops.Ownership`），每 10 分钟一轮，
+    写归 RELAY 排空入口。每片在内存里记一个游标（之下的终态行都已置空），从游标起按 `updated_ms` 一天一窗
+    `UPDATE … SET payload = '' WHERE shard = ? AND state IN (终态) AND updated_ms ∈ [窗) AND payload <> '' LIMIT 500`
+    清到截止点：一窗改满一批就原窗重来，没改满才前移游标。单条语句只碰一天的终结量，与历史总长无关；幂等，
+    成员表短暂不一致时两个副本清同一片只是各改各的行。
+  - **重启之后**：游标为 0 时从这片最早的终态行起（每个终态一条 `ORDER BY updated_ms LIMIT 1`，只读索引头），
+    已置空的行重走一遍只读不改、不漏行；每片每轮至多 100 窗，一年的历史几轮追上。
+  - **结局未知**：离轮次截止不足 30 秒不发新语句（不会被轮次超时截断）；写失败打 HOLD（与邮件过期清理同口径），
+    写者冻结是确定没写，不打。置空量计在 `db_retention_deleted{db="mmorpg_player_inbox", table="player_inbox_item"}`（单位 payloads）。
+- **删角之后也不删收据**（2026-12-05）：删角收尾 `RolePurge` 原来连条目行一起删，生产方在墓碑之后重投就分不清「收过」与「没收过」。现在只删流行，条目行去标识后保留：清空载荷、操作者、备注与原账号，留唯一键、seq、摘要与终态；`updated_ms` 不改，对账不会把旧行重新读进窗口。依据与 match 的 `match_rating_applied`、guild 的 `guild_jianghu_grudge_applied` 相同：按请求记「只入账一次」的收据不随删角删除（[account-deletion.md](account-deletion.md) §6.2）。走到收尾时赠礼域与 Battle 结算域之外的条目都已终结（删角准备阶段被它们挡住）；这两个域还在 PENDING 的由收尾先作废（`finalized_by = ROLE_REMOVAL`），赠礼到账记退款，再去标识（§6.2「好友赠礼退款发件表」「已完赛、只等结算的 Battle 条目不挡删角」，2026-12-07）。运维视图里这些行的载荷为空。
 
 ### 9.2 过期
 
@@ -1338,9 +1373,10 @@ v1 的类型都不允许过期，也没有过期列，这里不做任何处理�
   - `player_inbox_reconcile_truncated_total`：对账轮次没覆盖完整个窗口（§9.3）
   - `player_inbox_reconcile_rounds_total{result}`：ok / error / timeout
   - `player_inbox_reconcile_ledger_read_total{result}`：found / absent / error / invalid
+  - `player_inbox_gift_refund_relay_total{result}`：好友赠礼退款循环投一笔的结果。删行的 delivered / duplicate / sender_removed / conflict，换签发时刻的 reissued，按退避重试的 role_unverified / full / error / rejected（§6.2「好友赠礼退款发件表」，2026-12-07）
   - ~~`player_inbox_sweep_deleted_total`~~：已删（2026-11-12），没有清理循环（§9.1）。
   - ~~`player_inbox_reconcile_mismatch_total`~~：已删（评审 L11），由下面的 gauge 取代。
-  - 启动时按封闭集合预置零值序列的只有 notify_total、reconcile_rounds_total、reconcile_ledger_read_total 三组；enqueue / fetch / ack / void 没有预置，引用它们的告警另带一支 `X unless X offset <窗口>`，接住「从无到 1」。
+  - 启动时按封闭集合预置零值序列的只有 notify_total、reconcile_rounds_total、reconcile_ledger_read_total、gift_refund_relay_total 四组；enqueue / fetch / ack / void 没有预置，引用它们的告警另带一支 `X unless X offset <窗口>`，接住「从无到 1」。
 - **扫描型 gauge**（只由领导者产出，避免多个副本重复上报后被放大；告警和看板一律用 `max()` 聚合）：
   - `player_inbox_reconcile_inconsistent_rows`：对账的当前不一致数，本任期各分片最近读数之和（§9.3）
   - `player_inbox_delivered_unacked`、`player_inbox_delivered_unacked_oldest_seconds`、`player_inbox_max_delivery_count`：**只算最后一次投递在最近 24 小时内的行**（评审 M4，`loops.go` 的 `deliveredStaleAfter`，代码常量不是配置键）
@@ -1374,7 +1410,8 @@ v1 的类型都不允许过期，也没有过期列，这里不做任何处理�
   - `fence_regressed`、`epoch_ahead` 速率 > 0；
   - Ack 结果出现 MISMATCH / CONFLICT / NOT_DELIVERED / SKIP_NOT_REQUESTED / UNKNOWN_SEQ；
   - 对账出现不一致：`max(max_over_time(player_inbox_reconcile_inconsistent_rows[2h])) > 0`，`max_over_time` 跨过易主空档；
-  - 出现 CursorAhead。
+  - 出现 CursorAhead；
+  - 好友赠礼退款同号冲突（`PlayerInboxGiftRefundConflict`，2026-12-07）：`gift_refund_relay_total{result="conflict"}` 增量 > 0，行已删，要人工核对两边记录。
 - **warning**：
   - **消费可能被关**（评审 H1）：6 小时内有新入箱（`enqueue_total{result="created"}`），而锁路径 Fetch（`fetch_total{path="locked"}`）一次都没有，持续 30 分钟。没写成「Fetch 增量 == 0」：fetch_total 没有预置，开关一直关着时这条序列根本不存在，`== 0` 得到空集、规则永远不触发。局限：目标玩家全部离线时也会亮；指标不分 zone，别的 zone 有投递会盖住，逐 zone 看 scene 侧的 `ScenePlayerInboxConsumerDisabled`；主防线是部署脚本的写前门禁（§3.3）。
   - 已投递未确认最老超过 1 小时（`delivered_unacked_oldest_seconds`，只算近 24 小时的投递），这是真正的「卡住」信号；
@@ -1383,6 +1420,7 @@ v1 的类型都不允许过期，也没有过期列，这里不做任何处理�
   - 出现 SETTLED_UNKNOWN；
   - 对账存活：对账跑过、但最近 3 小时没有一轮 ok（3h = 3 × 默认间隔，写死在规则里，改间隔要同步改）；对账轮次 error / timeout；对账截断；对账读到不合法账本；
   - SQL 连接池饱和；
+  - 好友赠礼退款持续被拒收（`PlayerInboxGiftRefundRejected`，2026-12-07）：`gift_refund_relay_total{result="rejected"}` 15 分钟有增量并持续 15 分钟，多半是 `EnqueueTypes` 没开 `COSMETIC_GIFT_REFUND` 或两边时钟差；行留着重试，钱不丢；
   - scene 侧（scene.player-inbox 组，2026-11-27 起由原来的 LogQL 值班查询改来，§9.4.1）：未知类型 `ScenePlayerInboxUnknownType`、域停用 `ScenePlayerInboxDomainHalted`（按 reason 分）、Ack 异常 `ScenePlayerInboxAckAnomaly`、账本无效 `ScenePlayerInboxLedgerInvalid`、注册表自检失败 `ScenePlayerInboxRegistryBroken`、消费开关关着 `ScenePlayerInboxConsumerDisabled`（按 namespace，一个 zone 一个 namespace）。回放不一致 `ScenePlayerInboxReplayMismatch` 按 critical。
 - **只进 info，不告警**：未决条目数、最老未决时长、`delivered_unacked_stale`、强制终结（`void_total{path="force"}`）、离开时补发 Ack 的残留结果（`scene_player_inbox_leave_ack_total`）、延后原因分布（`scene_player_inbox_deferral_starts_total`），后两条是告警文件头的 PromQL 看板查询。流失玩家的条目永远不会被消费，按它告警会一直亮着，淹没真正的卡住信号。
 - **守卫**：
@@ -1866,7 +1904,7 @@ Gemini 跑 `pwsh -File tools/scripts/tests/*.tests.ps1` 里受影响的几个文
 | 2 | 追加 SyncDomain 就是改客户端契约，没有客户端和 Java 同批 | **采纳** | 核实 `player_scene.proto:136` 和 `player_landing.h:57-58`。D4 推荐不接摘要；乙（内部字段）和丙（SyncDomain）的代价写在 §7.14；Java 的 ContractSync 写进第 1 批 |
 | 3 | 独立进程的代价被高估，且没有分批清单 | **采纳（部分）** | 「不需要发件箱」「不触发 D-13」成立，已修正对比表并补两套清单，推荐也改为独立进程。「可以沿用全局库」不成立：D-14 要求新服务独占库、不借 `mmorpg_global`（`xuanming-port-decisions-20260910.md:340-345`） |
 | 4 | playersync 已落码，接口和 Redis 句柄口径都不符 | **采纳** | 已按 `digest.go:20-22,111,133` 更正事实。D4 甲方案不用 Bumper；乙方案需要新增内部入口（C2）。核心 Redis 句柄在两种形态下都要新增配置 |
-| 5 | `DefaultTxRetryConfig` 不注入判定就一次都不重试 | **采纳** | 核实 `seq.go:266-267`，以及 data_service 现有判定不含 9007（`id_segment_store.go:243-249`）。改为显式注入并加单测 |
+| 5 | `DefaultTxRetryConfig` 不注入判定就一次都不重试 | **采纳** | 核实 `seq.go:266-267`，以及 data_service 现有判定不含 9007（`id_segment_store.go:243-249`，该文件 2026-10-30 已删）。改为显式注入并加单测 |
 | 6 | `notify_due_ms` 做 CAS 令牌有 ABA | **采纳** | 同 consistency #4 |
 | 7 | 「不会悄悄发生」没有机制撑住 | **采纳** | 新增每小时对账作业（领导者执行）和告警，失败矩阵 #15 的结论改为「可发现」 |
 | 8 | 没有覆盖玩家不存在和删号 | **采纳（部分）** | 入箱前做存在校验，新增 `kPlayerInboxPlayerNotFound`。删号部分未落码：核实 `DeletePlayerData` 只删 data_service 的遗留键、没有生产调用方，仓库目前没有删号流程；已写入后续候选，届时同批作废 |

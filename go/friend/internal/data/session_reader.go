@@ -99,7 +99,7 @@ func (s *SessionReader) BatchOnlineStatus(ctx context.Context, playerIDs []uint6
 		return nil, nil
 	}
 	if s == nil || s.rdb == nil {
-		return nil, fmt.Errorf("好友在线状态 Redis 句柄未配置")
+		return nil, fmt.Errorf("friend online status Redis client is not configured")
 	}
 
 	// 去重:好友列表里不会有重复 id,但推荐候选 / 调用方拼出来的批次可能有。
@@ -195,7 +195,7 @@ func (s *SessionReader) readChunk(ctx context.Context, ids []uint64, states map[
 			// 继续读完健康条目，但把故障交给需要可靠在线状态的调用者。
 			// 普通推荐使用 FillOnlineStatus，仍保留按条目降级的原语义。
 			metrics.ObserveOnlineLookup(metrics.OutcomeError)
-			decodeErr := fmt.Errorf("玩家 %d 的 PlayerSession 解码失败: %w", playerID, err)
+			decodeErr := fmt.Errorf("decode PlayerSession of player %d: %w", playerID, err)
 			s.logLookupFailure(ctx, 1, decodeErr)
 			if firstErr == nil {
 				firstErr = decodeErr
@@ -203,7 +203,7 @@ func (s *SessionReader) readChunk(ctx context.Context, ids []uint64, states map[
 			continue
 		}
 		if session.GetPlayerId() != playerID {
-			identityErr := fmt.Errorf("玩家 %d 的 PlayerSession 身份不符", playerID)
+			identityErr := fmt.Errorf("PlayerSession of player %d carries a different player_id", playerID)
 			metrics.ObserveOnlineLookup(metrics.OutcomeError)
 			s.logLookupFailure(ctx, 1, identityErr)
 			if firstErr == nil {

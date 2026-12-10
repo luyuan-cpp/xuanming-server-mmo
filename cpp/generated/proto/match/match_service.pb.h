@@ -1354,6 +1354,7 @@ enum MatchMode : int {
   MATCH_MODE_GUILD_WAR_SIEGE = 10,
   MATCH_MODE_SEASON_TOURNAMENT = 11,
   MATCH_MODE_JIANGHU_DUEL = 12,
+  MATCH_MODE_SKILL_CLONE = 13,
   MatchMode_INT_MIN_SENTINEL_DO_NOT_USE_ =
       ::std::numeric_limits<::int32_t>::min(),
   MatchMode_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -1364,11 +1365,11 @@ extern const uint32_t MatchMode_internal_data_[];
 inline constexpr MatchMode MatchMode_MIN =
     static_cast<MatchMode>(0);
 inline constexpr MatchMode MatchMode_MAX =
-    static_cast<MatchMode>(12);
+    static_cast<MatchMode>(13);
 [[nodiscard]] inline bool MatchMode_IsValid(int value) {
-  return 0 <= value && value <= 12;
+  return 0 <= value && value <= 13;
 }
-inline constexpr int MatchMode_ARRAYSIZE = 12 + 1;
+inline constexpr int MatchMode_ARRAYSIZE = 13 + 1;
 [[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
 MatchMode_descriptor();
 [[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(MatchMode) {
@@ -1383,7 +1384,7 @@ template <typename T>
 }
 template <>
 [[nodiscard]] inline const ::std::string& MatchMode_Name(MatchMode value) {
-  return ::google::protobuf::internal::NameOfDenseEnum<MatchMode_descriptor, 0, 12>(
+  return ::google::protobuf::internal::NameOfDenseEnum<MatchMode_descriptor, 0, 13>(
       static_cast<int>(value));
 }
 [[nodiscard]] inline bool MatchMode_Parse(

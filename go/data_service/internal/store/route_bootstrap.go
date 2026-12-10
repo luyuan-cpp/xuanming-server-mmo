@@ -31,7 +31,7 @@ func (s *RouteStore) HasAnyRoute(ctx context.Context) (bool, error) {
 // 每个落点走自己的连接池发一条查询;缺库 / 表 / 列与超时同样不能证明为空。
 func (s *AccountDirectoryStore) HasHistoricalPlayers(ctx context.Context, storageIDs []uint32) (bool, error) {
 	if len(storageIDs) == 0 || len(storageIDs) > 1024 {
-		return false, fmt.Errorf("玩家存储白名单缺失或越界")
+		return false, fmt.Errorf("the player storage allowlist is missing or longer than 1024 entries")
 	}
 	for _, db := range s.shards.pools {
 		found, err := anyRow(ctx, db, "SELECT 1 FROM account_role LIMIT 1")

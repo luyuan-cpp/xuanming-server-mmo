@@ -452,7 +452,7 @@ func TestVerifyPoolSessionSurvivesFrozenGate(t *testing.T) {
 	if err = verifyPoolSession(startupProbe(context.Background()), db, "fixture", BackendMySQL); err != nil {
 		t.Fatalf("开池核对要过: %v", err)
 	}
-	if err = verifyPoolSession(startupProbe(context.Background()), db, "other", BackendMySQL); err == nil || !strings.Contains(err.Error(), "实际库不匹配") {
+	if err = verifyPoolSession(startupProbe(context.Background()), db, "other", BackendMySQL); err == nil || !strings.Contains(err.Error(), "actual database mismatch") {
 		t.Fatalf("连错库照样拒绝: %v", err)
 	}
 	if err = verifyPoolSession(context.Background(), db, "fixture", BackendMySQL); !IsWriterFrozen(err) {

@@ -181,7 +181,8 @@ func TestLazyReassignStaleWorldChannel_RechecksOwnerBeforeWrite(t *testing.T) {
 	}
 	// 没开 Agones:落点就是目标 "20",成功时一并核对回的落点。
 	reassign := func(sc *svc.ServiceContext) bool {
-		movedTo, ok := lazyReassignStaleWorldChannel(context.Background(), sc, testZoneId, readUnknownWorldConf, 502, "20")
+		movedTo, ok := lazyReassignStaleWorldChannel(context.Background(), sc, testZoneId, readUnknownWorldConf, 502, "20",
+			newChannelOwnerGoneRound(sc, testZoneId))
 		if ok {
 			assert.Equal(t, "20", movedTo, "成功时回实际落点")
 		} else {

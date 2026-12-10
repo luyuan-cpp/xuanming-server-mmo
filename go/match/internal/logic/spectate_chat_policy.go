@@ -37,6 +37,8 @@ func spectateChatRuleOfMode(mode matchpb.MatchMode) (rule spectateChatModeRule, 
 		return spectateChatModePvpAllHumans, true
 	case matchpb.MatchMode_MATCH_MODE_PVP_TEAM:
 		return spectateChatModePvpTeam, true
+	case matchpb.MatchMode_MATCH_MODE_SKILL_CLONE:
+		return spectateChatModePvpTeam, true
 	case matchpb.MatchMode_MATCH_MODE_GUILD_WAR_PVP:
 		return spectateChatModePvpTeam, true
 	case matchpb.MatchMode_MATCH_MODE_GUILD_WAR_SIEGE:

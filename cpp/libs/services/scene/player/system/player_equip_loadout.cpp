@@ -271,7 +271,7 @@ UnifiedSeatState ResolveUnifiedSeatState(entt::entity player, uint64_t nowUnixSe
 		storedExpiresAt = skillComp->rent_expires_at_sec();
 	}
 	state.rentedExtraSlots = skillloadout::ActiveRentedSlots(storedRented, storedExpiresAt, nowUnixSec);
-	state.rentExpiresAtSec = state.rentedExtraSlots > 0u ? storedExpiresAt : 0u;
+	state.rentExpiresAtSec = 0u;
 	state.unlockedSchemes = skillloadout::UnlockedSchemes(state.freeSchemes, lightCardActive, storedRented,
 														  storedExpiresAt, nowUnixSec);
 	return state;

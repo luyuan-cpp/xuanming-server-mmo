@@ -31,7 +31,7 @@ const (
 // check 与 rejected 缺一即返回错误,调用方拒启:少了哪一个预检都不成立,不能带着半截预检运行。
 func OwnershipInterceptor(check func(context.Context) error, rejected func(error) bool) (grpc.UnaryServerInterceptor, error) {
 	if check == nil || rejected == nil {
-		return nil, errors.New("原角色归属预检缺判定函数")
+		return nil, errors.New("original role ownership precheck missing check or rejected function")
 	}
 	return func(ctx context.Context, request any, info *grpc.UnaryServerInfo, next grpc.UnaryHandler) (any, error) {
 		if _, ok := Original(ctx); !ok {

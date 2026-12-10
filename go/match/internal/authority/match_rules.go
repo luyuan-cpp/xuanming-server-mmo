@@ -18,17 +18,17 @@ import (
 
 var (
 	// ErrScopeWait：组里有单位还没等到允许这一组跨到的范围层级（zone → 大区 → 全服）。
-	ErrScopeWait = errors.New("成局成员尚未等到允许的匹配范围")
+	ErrScopeWait = errors.New("formation member has not waited long enough for the allowed match scope")
 	// ErrTemplateClosed：(模式, 模板) 不在开放的 PlayMode 入口里。
-	ErrTemplateClosed = errors.New("匹配入口未开放")
+	ErrTemplateClosed = errors.New("match entry not open")
 	// ErrProbeRequired：没有有效的地域探测（未探测、计划不符或已过期），客户端应重新探测。
-	ErrProbeRequired = errors.New("缺少有效地域探测")
+	ErrProbeRequired = errors.New("missing a valid region probe")
 	// ErrNoRegionWithinLatency：探测有效，但没有任何机房在硬延迟以内。
-	ErrNoRegionWithinLatency = errors.New("没有机房满足硬延迟")
+	ErrNoRegionWithinLatency = errors.New("no data center meets the hard latency limit")
 	// ErrClaimStale：提交点加锁读出的票与撮合读页时不一样了（已被别的撮合段或副本认领、撤单、回队退避、过期、探测原件刷新），
 	// 或放置机房已不在这名成员的硬延迟内。事务在提交之前回滚、什么都没写，结局已知：撮合侧把它当正常冲突计数，
 	// 不记排空 HOLD。拆写者之后跨机房段与机房段争同一批老票是常态（docs/design/global-match-hierarchical-pools.md §5.2.1 第 7 条）。
-	ErrClaimStale = errors.New("成局成员代次或地域条件已经变化")
+	ErrClaimStale = errors.New("formation member epoch or region condition has changed")
 )
 
 // ConfigureMatchCatalog 在启动时装配模板目录与逐级放宽阈值，之后只读。
@@ -36,7 +36,7 @@ var (
 // 未装配的 Store（单测）：没有白名单，大区全视为未分组，阈值为 0 即入队就允许全服，期限取默认值。
 func (s *Store) ConfigureMatchCatalog(c *catalog.Catalog, schedule scope.Schedule) error {
 	if c == nil {
-		return errors.New("匹配模板目录未加载")
+		return errors.New("match template catalog not loaded")
 	}
 	if err := schedule.Validate(); err != nil {
 		return err

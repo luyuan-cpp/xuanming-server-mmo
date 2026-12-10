@@ -156,10 +156,10 @@ func TestLoadBackendForCommandLineTools(t *testing.T) {
 func TestIllegalBackendRefusedBeforeTouchingServer(t *testing.T) {
 	const illegal = Backend("oracle")
 	ctx := context.Background()
-	if _, err := Open(ctx, "root@tcp(127.0.0.1:1)/expected", "expected", illegal, 4, Reader()); err == nil || !strings.Contains(err.Error(), "档位") {
+	if _, err := Open(ctx, "root@tcp(127.0.0.1:1)/expected", "expected", illegal, 4, Reader()); err == nil || !strings.Contains(err.Error(), "backend invalid") {
 		t.Fatalf("Open 必须先拒非法档位: %v", err)
 	}
-	if _, err := OpenForMigration(ctx, "root@tcp(127.0.0.1:1)/expected", "expected", illegal, Schema("schema_fixture@%")); err == nil || !strings.Contains(err.Error(), "档位") {
+	if _, err := OpenForMigration(ctx, "root@tcp(127.0.0.1:1)/expected", "expected", illegal, Schema("schema_fixture@%")); err == nil || !strings.Contains(err.Error(), "backend invalid") {
 		t.Fatalf("OpenForMigration 必须先拒非法档位: %v", err)
 	}
 	inner := &backendFakeConnector{conn: &backendFakeConn{answer: healthyMySQL().answer}}
@@ -275,7 +275,7 @@ func TestConnectKeepsMismatchReasonAndClosesConnection(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, err = guarded.Connect(context.Background())
-	if !errors.Is(err, ErrBackendMismatch) || !strings.Contains(err.Error(), "主库") {
+	if !errors.Is(err, ErrBackendMismatch) || !strings.Contains(err.Error(), "primary") {
 		t.Fatalf("启动错误必须说清连到了从库: %v", err)
 	}
 	if !conn.closed {

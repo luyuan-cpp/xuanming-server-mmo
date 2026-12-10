@@ -186,7 +186,7 @@ func (l *Loop) AuditOnce(ctx context.Context, nowMs uint64) error {
 	if err != nil {
 		l.metrics.incStoreError("audit")
 		logx.Errorf("[AssetOp] Failed to count pending rows by class: %v", err)
-		return fmt.Errorf("assetop: 日对账计数失败: %w", err)
+		return fmt.Errorf("assetop: daily audit count failed: %w", err)
 	}
 
 	merged := make(map[pendingKey]ClassCount, len(counts))

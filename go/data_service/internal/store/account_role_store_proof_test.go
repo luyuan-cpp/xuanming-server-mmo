@@ -114,7 +114,7 @@ func TestDecideFrozenEvidence(t *testing.T) {
 		rows := savedRows(17, 3)
 		rows[0].schemaGen = uint32(persistschema.Gen) + 1
 		_, err := decideFrozenEvidence(trade(17, 3), 1, "player_store_1000000_db", rows)
-		require.ErrorContains(t, err, "世代")
+		require.ErrorContains(t, err, "schema_gen is ahead")
 	})
 	t.Run("写权行围栏非法_拒绝", func(t *testing.T) {
 		_, err := decideFrozenEvidence(trade(0, 0), 0, "player_store_1000000_db", savedRows(0, 3))

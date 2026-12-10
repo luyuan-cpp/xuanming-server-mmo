@@ -27,6 +27,7 @@ foreach ($definition in $ast.FindAll({ param($node) $node -is [System.Management
 . (Join-Path $PSScriptRoot '../lib/gate_identity_environment.ps1')
 . (Join-Path $PSScriptRoot '../lib/release_common.ps1')
 . (Join-Path $PSScriptRoot '../lib/tcp_listeners.ps1')
+. (Join-Path $PSScriptRoot '../lib/previous_run_log_archive.ps1')
 
 $testRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('mmorpg-go-ports-tests-' + [guid]::NewGuid().ToString('N'))
 $RepoRoot = $testRoot
@@ -34,6 +35,7 @@ $GoRoot = Join-Path $testRoot 'go'
 $GoBinDir = Join-Path $testRoot 'bin'
 $DerivedEtcDir = Join-Path $testRoot 'run/etc/go_services'
 $LogDir = Join-Path $testRoot 'run/logs'
+$LogArchiveDir = Join-Path $LogDir 'archive/test-run'
 $PidFile = Join-Path $testRoot 'run/pids.json'
 $LegacyPidFile = Join-Path $testRoot 'absent-legacy-pids.json'
 $Zone = 0
@@ -148,6 +150,19 @@ try {
         Assert-Equal 2 $script:Starts.Count '恰好启动两次进程桩'
         Assert-True $script:Starts[0].ChatDsnPresent 'chat取得自己的SQL账号'
         Assert-Equal $false $script:Starts[1].ChatDsnPresent 'trade不得继承chat SQL账号'
+    }
+    Test-Case '起进程前把同一实例上一轮的 stdout/stderr 挪进本次归档目录,重定向截断不到它们' {
+        Reset-TestState
+        $Services = @('chat')
+        New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $LogDir 'chat.stdout.log') -Value 'previous run stdout'
+        Set-Content -LiteralPath (Join-Path $LogDir 'chat.stderr.log') -Value 'previous run stderr'
+        Invoke-Start -UseExe
+        Assert-Equal 1 $script:Starts.Count '照常启动一次进程桩'
+        Assert-Equal $false (Test-Path -LiteralPath (Join-Path $LogDir 'chat.stdout.log')) '顶层不再留上一轮的 stdout'
+        Assert-Equal $false (Test-Path -LiteralPath (Join-Path $LogDir 'chat.stderr.log')) '顶层不再留上一轮的 stderr'
+        Assert-Equal 'previous run stdout' (Get-Content -LiteralPath (Join-Path $LogArchiveDir 'chat.stdout.log') -Raw).Trim() 'stdout 原样进了归档'
+        Assert-Equal 'previous run stderr' (Get-Content -LiteralPath (Join-Path $LogArchiveDir 'chat.stderr.log') -Raw).Trim() 'stderr 原样进了归档'
     }
     Test-Case '双区及同区多副本为嵌套Prometheus分配不同端口且不改其他Port' {
         Reset-TestState

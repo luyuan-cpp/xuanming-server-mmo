@@ -11,7 +11,7 @@ import (
 // 会话固定 STRICT_TRANS_TABLES，禁用 multiStatements、NO_BACKSLASH_ESCAPES、ANSI_QUOTES。
 // 数据库账号同时禁止 DDL、EXECUTE、FILE、TRIGGER 与 authority catalog 的写权限。
 // 本函数不是通用 MySQL parser；超出封闭语句族、提示族或词法的输入一律拒绝。
-var errUnsupportedStatement = errors.New("权威运行池只接受受支持的单条数据语句")
+var errUnsupportedStatement = errors.New("authority runtime pool only accepts supported single data statements")
 
 func validateRuntimeStatement(query string) error { return validateStatementEnvelope(query, false) }
 
@@ -202,7 +202,9 @@ func schemaTiDBAnnotation(body string) bool {
 	normalized := strings.Join(strings.Fields(strings.ToUpper(body)), " ")
 	switch normalized {
 	case "T![CLUSTERED_INDEX] CLUSTERED", "T![CLUSTERED_INDEX] NONCLUSTERED",
-		"T! SHARD_ROW_ID_BITS=4", "T! SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4":
+		"T! SHARD_ROW_ID_BITS=4", "T! SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4",
+		// writer_slot 按槽号哈希分区(catalog.go 的 catalogWriterSlotBootstrapDDL,分区数即 WriterSlotPartitions)。
+		"T! PARTITION BY HASH(SLOT) PARTITIONS 16":
 		return true
 	default:
 		return false

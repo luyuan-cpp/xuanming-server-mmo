@@ -205,13 +205,13 @@ func NewTrialResultConsumer(cfg TrialResultConsumerConfig, handle TrialResultHan
 		}
 	}
 	if len(brokers) == 0 {
-		return nil, errors.New("guild trial result consumer: Kafka.Brokers 为空,无法消费对局结果")
+		return nil, errors.New("guild trial result consumer: Kafka.Brokers is empty, cannot consume battle results")
 	}
 	if strings.TrimSpace(cfg.Topic) == "" || strings.TrimSpace(cfg.GroupID) == "" {
-		return nil, errors.New("guild trial result consumer: Topic / GroupID 不能为空")
+		return nil, errors.New("guild trial result consumer: Topic / GroupID must not be empty")
 	}
 	if cfg.Partitions < 1 {
-		return nil, fmt.Errorf("guild trial result consumer: Partitions(%d)必须 ≥ 1,且与 match 的 ResultTopicPartitions 相同", cfg.Partitions)
+		return nil, fmt.Errorf("guild trial result consumer: Partitions (%d) must be >= 1 and equal match's ResultTopicPartitions", cfg.Partitions)
 	}
 	cfg.Brokers = brokers
 	consumer := &TrialResultConsumer{

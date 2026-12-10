@@ -98,6 +98,7 @@ func TestEconomyFlowReplayCannotChangeExpectedGuild(t *testing.T) {
 // economyFlowDropTables:本服务全部表 + schemamigrate 台账,逆锁序。新增表时同步追加
 // (resetEconomyFlowSchema 按 len(data.Tables())+1 守数量,漏加即红)。
 var economyFlowDropTables = []string{
+	"guild_emblem_refund_owed",                                   // 帮徽买断的待退款行(位置 25)
 	"guild_war_credit_owed",                                      // 帮战入账的待入账行(位置 24)
 	"guild_jianghu_grudge_applied",                               // 帮派恩怨墙入账闸门(位置 23)
 	"guild_war_feud",                                             // 帮战 V2.5 宿敌约战战书(位置 22)

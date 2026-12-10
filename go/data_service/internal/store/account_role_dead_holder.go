@@ -163,7 +163,7 @@ func lockStoreOwner(ctx context.Context, tx *sql.Tx, player uint64) (*lockedPlay
 		return nil, nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("锁玩家写权行: %w", err)
+		return nil, fmt.Errorf("lock the player_store owner row: %w", err)
 	}
 	return &row, nil
 }
@@ -180,7 +180,7 @@ func (st *sqlDirectorySteps) readStoreOwner(ctx context.Context, storage uint32,
 		return nil, nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("读玩家写权行: %w", err)
+		return nil, fmt.Errorf("read the player_store owner row: %w", err)
 	}
 	return &row, nil
 }
@@ -201,7 +201,7 @@ func (st *sqlDirectorySteps) raiseStoreEpoch(ctx context.Context, storage uint32
 			return nil
 		}
 		if _, err := tx.ExecContext(ctx, "UPDATE player_store SET owner_epoch=?,holder_instance=?,released=1 WHERE player_id=? AND kind=?", epoch, []byte{}, player, playerStoreOwnerKind); err != nil {
-			return fmt.Errorf("挡住已死的持有者: %w", err)
+			return fmt.Errorf("fence off the dead holder: %w", err)
 		}
 		raised = true
 		return nil
@@ -306,7 +306,7 @@ func (st *sqlDirectorySteps) markHoldersDrained(ctx context.Context, plan *deadH
 func requireGateOpenTx(ctx context.Context, tx *sql.Tx) error {
 	var writable uint64
 	if err := tx.QueryRowContext(ctx, "SELECT writable FROM route_meta WHERE id=1 FOR UPDATE").Scan(&writable); err != nil {
-		return fmt.Errorf("锁闸门行: %w", err)
+		return fmt.Errorf("lock the writer gate row route_meta(id=1): %w", err)
 	}
 	if writable != 1 {
 		return authoritysql.ErrWriterFrozen

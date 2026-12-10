@@ -176,6 +176,7 @@ inline bool IsPvpProgressionMode(uint32_t matchMode) {
 		   matchMode == match::MATCH_MODE_1V1 ||
 		   matchMode == match::MATCH_MODE_PVP_TEAM ||
 		   matchMode == match::MATCH_MODE_POLARITY_5V5 ||
+		   matchMode == match::MATCH_MODE_SKILL_CLONE ||
 		   matchMode == match::MATCH_MODE_GUILD_WAR_PVP ||
 		   matchMode == match::MATCH_MODE_SEASON_TOURNAMENT;
 }

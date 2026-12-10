@@ -139,7 +139,7 @@ func (s *Store) PublishSystemWorldNotice(ctx context.Context, in *chatpb.Publish
 		return SendResult{}, err
 	}
 	if now == 0 || now > math.MaxInt64 {
-		return SendResult{}, errors.New("聊天SQL时间非法")
+		return SendResult{}, errors.New("chat SQL clock returned an invalid time")
 	}
 	message := &chatpb.ChatMessage{
 		SenderPlayerId: 0,

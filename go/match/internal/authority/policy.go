@@ -18,7 +18,7 @@ import (
 // 全局运行配置已由go-zero补齐默认值；独立旧状态机的零值配置不能冒充生产策略。
 func (s *Store) EnsureGlobalPolicy(ctx context.Context, c config.Config) error {
 	if len(s.Secret) < 32 || c.GlobalMatch.CrossRegionWaitSeconds == 0 || c.GlobalMatch.HardLatencyMs == 0 || c.GlobalMatch.ProbeTTLSeconds == 0 || c.RatingToleranceBase <= 0 || c.RatingToleranceStepSeconds <= 0 || c.RatingToleranceStepDelta <= 0 || c.RatingToleranceMax <= 0 || c.RatingToleranceMaxWaitSeconds <= 0 || c.ChallengeTTLSeconds <= 0 {
-		return errors.New("全局撮合策略未规范化")
+		return errors.New("global matchmaking policy not normalized")
 	}
 	parts := []string{"match-global-policy/v1", strconv.FormatUint(uint64(c.GlobalMatch.CrossRegionWaitSeconds), 10), strconv.FormatUint(uint64(c.GlobalMatch.HardLatencyMs), 10), strconv.FormatUint(uint64(c.GlobalMatch.ProbeTTLSeconds), 10), strconv.FormatBool(c.RatingEnabled), strconv.FormatInt(c.RatingToleranceBase, 10), strconv.FormatInt(c.RatingToleranceStepSeconds, 10), strconv.FormatInt(c.RatingToleranceStepDelta, 10), strconv.FormatInt(c.RatingToleranceMax, 10), strconv.FormatInt(c.RatingToleranceMaxWaitSeconds, 10), strconv.FormatInt(c.ChallengeTTLSeconds, 10)}
 	parts = append(parts, "team-atomic-unit-home/v2", strconv.FormatBool(c.Team.AllowCrossZone), strconv.FormatBool(c.Team.FillQueueDisabled),
@@ -38,7 +38,7 @@ func (s *Store) EnsureGlobalPolicy(ctx context.Context, c config.Config) error {
 	mac := hmac.New(sha256.New, s.Secret)
 	_, _ = mac.Write([]byte(strings.Join(parts, "\n")))
 	digest := mac.Sum(nil)
-	const policyMismatch = "同一全局匹配事务域的策略不一致；须停全部副本后受控调整，禁止进程自动覆盖"
+	const policyMismatch = "global match transaction domain policy mismatch; stop all replicas before a controlled adjustment, the process must not overwrite it automatically"
 	// 策略行写过一次就不再变,重启只读。启动撞上闸门冻结时读能过、写不能,写资格是一次性的,不能因为搬库窗口让进程起不来。
 	var current []byte
 	err := s.DB.QueryRowContext(ctx, "SELECT contract_digest FROM match_global_policy WHERE policy_id=1").Scan(&current)

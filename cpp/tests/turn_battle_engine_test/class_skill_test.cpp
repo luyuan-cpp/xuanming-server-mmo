@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "constants/battle_effect_constants.h"
 #include "constants/turn_battle_constants.h"
 #include "memory_battle_data_provider.h"
 #include "system/class_skill_rules.h"
@@ -822,6 +823,43 @@ TEST(ClassSkillEngineTest, SilencedAllySkillFizzlesWhileEnemySkillFallsBackToAtt
     EXPECT_TRUE(EventsOf(enemyResult, BATTLE_EVENT_SKILL, kCaster).empty());
 }
 
+// 回合中途被封物:物理技能复核不过,而普攻同样被封,不能再降级成普攻(docs/design/battle-skill-cast-verdict.md)
+TEST(ClassSkillEngineTest, PhysicalSealLandingMidRoundVoidsTheSkillInsteadOfFallingBackToAttack) {
+    constexpr uint32_t kSealOnHit = 9302;  // 被打后给自己挂封物:自己施加不是敌对控制,不掷命中,结果确定
+    constexpr uint32_t kSealChild = 9303;
+    auto provider = MakeClassProvider();
+    auto& listener = provider->AddSkill(kSealOnHit);
+    listener.set_battle_model(1); listener.set_caster_mask(1); listener.set_ability_kind(2);
+    listener.set_target_team(3); listener.set_unlock_level(1); listener.set_max_rank(10);
+    listener.add_init_effect(kSealOnHit);
+    auto& onHit = provider->AddBuff(kSealOnHit);
+    onHit.set_battle_op(static_cast<uint32_t>(turnbattle::BattleEffectOp::ApplyChildren));
+    onHit.set_trigger_event(static_cast<uint32_t>(turnbattle::BattleTrigger::AfterTake));
+    onHit.set_infinite_duration(1); onHit.set_per_round_limit(1); onHit.set_max_layer(1);
+    onHit.add_sub_buff(kSealChild);
+    auto& seal = provider->AddBuff(kSealChild);
+    seal.set_battle_op(static_cast<uint32_t>(turnbattle::BattleEffectOp::Control));
+    seal.set_state_kind(static_cast<uint32_t>(turnbattle::BattleStateKind::SealPhysical));
+    seal.set_duration_rounds(2); seal.set_max_layer(1);
+
+    TurnBattleEngine engine(provider);
+    auto request = MakeRequest(9796, kPvpMode);
+    auto* caster = AddClassPlayer(request, kCaster, 0, 100);
+    Learn(caster, kStrike, 1);
+    Learn(caster, kSealOnHit, 1, false);
+    AddClassPlayer(request, kFoe, 1, 300);
+    ASSERT_TRUE(engine.Initialize(request));
+    ASSERT_EQ(engine.ValidateAction(kCaster, Skill(kStrike, kFoe)), kSuccess);  // 提交时还没被封
+    engine.SubmitAction(kCaster, Skill(kStrike, kFoe));
+    engine.SubmitAction(kFoe, Plain(BATTLE_ACTION_ATTACK, kCaster));  // 先手打中施法者,触发封物
+    const auto result = engine.ResolveCurrentRound();
+
+    ASSERT_FALSE(EventsOf(result, BATTLE_EVENT_ATTACK, kFoe).empty());
+    EXPECT_TRUE(EventsOf(result, BATTLE_EVENT_SKILL, kCaster).empty());
+    EXPECT_TRUE(EventsOf(result, BATTLE_EVENT_ATTACK, kCaster).empty());
+    EXPECT_TRUE(EventsOf(result, BATTLE_EVENT_DAMAGE, kCaster).empty());
+}
+
 TEST(ClassSkillEngineTest, SameSeedClassSkillBattleIsDeterministic) {
     const auto run = []() {
         TurnBattleEngine engine(MakeClassProvider());
@@ -1428,6 +1466,74 @@ TEST_F(AutoClassSkillEngineTest, PveAutoPlayerCastsOnMonsterWhileMonsterKeepsBas
     ExpectSkill(result, kStrike, turnbattle::kMonsterActorIdBase);
     EXPECT_TRUE(EventsOf(result, BATTLE_EVENT_SKILL, turnbattle::kMonsterActorIdBase).empty());
     EXPECT_EQ(EventsOf(result, BATTLE_EVENT_ATTACK, turnbattle::kMonsterActorIdBase).size(), 1u);
+}
+
+// 封印对职业技能同样生效(docs/design/battle-skill-cast-verdict.md):对敌技能按伤害类型折算物攻 / 法攻,
+// 治疗与自身增益只受封灵。提交校验与回填给本人的禁用原因出自同一条判定链。
+TEST(ClassSkillEngineTest, SealsBlockClassSkillsByDamageTypeAndVerdictMatchesSubmission) {
+    constexpr uint32_t kSealPassive = 9301;  // 配置被动:开场给自己挂一个永久封印,只为造出受封状态
+    struct Case {
+        uint32_t stateKind;
+        eBattleSkillBlockReason strike, sweep, mend, guard;  // 敌方物理 / 敌方法术 / 友方治疗 / 自身增益
+    };
+    const std::vector<Case> cases = {
+        {1u, BATTLE_SKILL_BLOCK_SEALED_ACTIVE, BATTLE_SKILL_BLOCK_SEALED_ACTIVE, BATTLE_SKILL_BLOCK_SEALED_ACTIVE,
+         BATTLE_SKILL_BLOCK_SEALED_ACTIVE},
+        {2u, BATTLE_SKILL_BLOCK_NONE, BATTLE_SKILL_BLOCK_SEALED_MAGIC, BATTLE_SKILL_BLOCK_NONE, BATTLE_SKILL_BLOCK_NONE},
+        {3u, BATTLE_SKILL_BLOCK_SEALED_PHYSICAL, BATTLE_SKILL_BLOCK_NONE, BATTLE_SKILL_BLOCK_NONE,
+         BATTLE_SKILL_BLOCK_NONE},
+    };
+    for (const auto& c : cases) {
+        SCOPED_TRACE(c.stateKind);
+        auto provider = MakeClassProvider();
+        auto& passive = provider->AddSkill(kSealPassive);
+        passive.set_battle_model(1);
+        passive.set_caster_mask(1);
+        passive.set_ability_kind(2);
+        passive.set_target_team(3);
+        passive.set_unlock_level(1);
+        passive.set_max_rank(10);
+        passive.add_init_effect(kSealPassive);
+        auto& seal = provider->AddBuff(kSealPassive);
+        seal.set_battle_op(static_cast<uint32_t>(turnbattle::BattleEffectOp::Control));
+        seal.set_state_kind(c.stateKind);
+        seal.set_infinite_duration(1);
+        seal.set_max_layer(1);
+
+        TurnBattleEngine engine(provider);
+        auto request = MakeRequest(9790 + c.stateKind, kPvpMode);
+        auto* caster = AddClassPlayer(request, kCaster, 0, 120);
+        for (const auto skillId : {kStrike, kSweep, kMend, kGuard}) {
+            Learn(caster, skillId, 1);
+        }
+        Learn(caster, kSealPassive, 1, false);
+        AddClassPlayer(request, kAlly, 0, 110);
+        AddClassPlayer(request, kFoe, 1, 100);
+        ASSERT_TRUE(engine.Initialize(request));
+
+        auto state = engine.BuildStateSnapshot();
+        engine.FillSkillCastStateForViewer(state, kCaster);
+        const auto* self = FindActorIn(state, kCaster);
+        ASSERT_NE(self, nullptr);
+        struct Expect {
+            uint32_t skillId;
+            uint64_t targetId;
+            eBattleSkillBlockReason reason;
+        };
+        for (const auto& expect : std::vector<Expect>{{kStrike, kFoe, c.strike},
+                                                      {kSweep, kFoe, c.sweep},
+                                                      {kMend, kAlly, c.mend},
+                                                      {kGuard, kCaster, c.guard}}) {
+            SCOPED_TRACE(expect.skillId);
+            const auto found = self->skill_block_reasons().find(expect.skillId);
+            EXPECT_EQ(found == self->skill_block_reasons().end() ? BATTLE_SKILL_BLOCK_NONE : found->second,
+                      expect.reason);
+            const uint32_t wanted = expect.reason == BATTLE_SKILL_BLOCK_NONE
+                                        ? static_cast<uint32_t>(kSuccess)
+                                        : static_cast<uint32_t>(kSkillCannotBeCastInCurrentState);
+            EXPECT_EQ(engine.ValidateAction(kCaster, Skill(expect.skillId, expect.targetId)), wanted);
+        }
+    }
 }
 
 }  // namespace

@@ -332,7 +332,7 @@ docs/**                         运维手册重写、设计文档标注、缺口
 
 两个“清单固定后出现迟到商品/公会”的原端到端案例改为持有清单内原行，观察TiDB等待图确认真实合区二进制已在主键FOR UPDATE排队，再插入清单外对象并放锁；不使用TiDB不支持的触发器，不靠sleep猜时序。中止后核SQL全部64片仍属于原run；直接重跑和只删Redis镜像均拒绝；恢复使用原`take-over-fence`，两区SQL围栏没有解封空窗。执行计划使用TiDB原生brief计划，要求完整主键Point_Get且无扫描算子；锁图缺PROCESS权限直接失败，不降为概率并发或跳过。
 
-集中验收的工作目录为`D:/luyuan/xuanming-server-mmo-cpp/tools/merge_zone`。前置为已受控配置的本机TiDB（CHECK已启用）与Redis >=7.2（AOF已启用、DB9/10/11原本为空），不由夹具启动服务或修改GLOBAL配置。凭据仅经`MERGE_ZONE_IT_TIDB_DSN`传入无库名/无参数的数字loopback TCP基址；缺省为无口令的本机4000端口。旧`MERGE_ZONE_IT_MYSQL_DSN`只保留参数别名，也必须通过真TiDB探针；旧`MERGE_ZONE_IT_ROUTE_DB_DSN`仅允许同入口、同凭据的独占`merge_zone_it_route`，不触碰任意外置库。TestMain会创建并清理源码列明的固定一次性库，不能指向承载真实数据的实例。
+集中验收的工作目录为本仓`tools/merge_zone`。前置为已受控配置的本机TiDB（CHECK已启用）与Redis >=7.2（AOF已启用、DB9/10/11原本为空），不由夹具启动服务或修改GLOBAL配置。凭据仅经`MERGE_ZONE_IT_TIDB_DSN`传入无库名/无参数的数字loopback TCP基址；缺省为无口令的本机4000端口。旧`MERGE_ZONE_IT_MYSQL_DSN`只保留参数别名，也必须通过真TiDB探针；旧`MERGE_ZONE_IT_ROUTE_DB_DSN`仅允许同入口、同凭据的独占`merge_zone_it_route`，不触碰任意外置库。TestMain会创建并清理源码列明的固定一次性库，不能指向承载真实数据的实例。
 
 集中执行顺序：先普通`go test -count=1 ./...`，再设置`MERGE_ZONE_IT_REQUIRE=1`后执行`go test -tags merge_integration -count=1 -v ./...`，保存完整stdout/stderr与退出码。通过标准为原有与新增用例均实际运行通过、无SKIP；新增覆盖P7原SQL与Redis历史相反时的判定、旧Redis/分裂SQL域拒绝、参与者非63号片与全64片围栏互斥、三个连接池覆盖污染DSN并读回当前策略。失败保留首错、失败用例名与完整输出，不删除断言或跳过用例。
 

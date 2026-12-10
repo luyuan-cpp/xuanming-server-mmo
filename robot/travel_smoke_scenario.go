@@ -680,9 +680,9 @@ func travelSmokeStrictRelogin(gc *pkg.GameClient, password string, stats *metric
 		}
 	}
 	if !found {
-		return fmt.Errorf("目标 zone 的 login 角色列表(%d 个)里没有 player_id=%d:账号 blob 没有跨 zone 共享"+
-			"(CZ-2 契约:两个 zone 的 login 必须指向同一个 Redis),或 Login 被 gate 信封拒绝(回包体为空)。"+
-			"拒绝自动建角 —— 建了就是假绿加脏数据", len(lr.GetPlayers()), want)
+		return fmt.Errorf("the target zone's login character list (%d characters) has no player_id=%d: the account blob is not shared across zones"+
+			" (CZ-2 contract: the login services of both zones must point to the same Redis), or Login was rejected by the gate envelope (empty reply body); "+
+			"refusing to auto-create a character - creating one would mean a false green plus dirty data", len(lr.GetPlayers()), want)
 	}
 
 	var er login.EnterGameResponse
@@ -691,11 +691,11 @@ func travelSmokeStrictRelogin(gc *pkg.GameClient, password string, stats *metric
 		return fmt.Errorf("enter game: %w", err)
 	}
 	if tip := er.GetErrorMessage().GetId(); tip != 0 {
-		return fmt.Errorf("enter game: server tip=%d(票据持票者不符 / 换手门未放行 / 目标 zone 无可用 scene,"+
-			"看目标 zone 的 login 与 scene_manager 日志)", tip)
+		return fmt.Errorf("enter game: server tip=%d (ticket holder mismatch / handoff gate not passed / no usable scene in the target zone; "+
+			"check the login and scene_manager logs of the target zone)", tip)
 	}
 	if er.GetPlayerId() != want {
-		return fmt.Errorf("enter game: 回的 player_id=%d,期望 %d", er.GetPlayerId(), want)
+		return fmt.Errorf("enter game: reply has player_id=%d, want %d", er.GetPlayerId(), want)
 	}
 	gc.PlayerId = er.GetPlayerId()
 	return nil
@@ -790,10 +790,10 @@ func travelSmokeEnvelopeHint(tip uint32) string {
 // reply 是已解码的回包体。被拒返回 error,受理返回 nil。信封拒绝的原因(含 GM 闸)见 travelSmokeEnvelopeHint。
 func travelSmokeReplyRejection(envelopeTip uint32, reply travelSmokeTipReply) error {
 	if envelopeTip != 0 {
-		return fmt.Errorf("被 gate 信封拒绝 tip=%d%s", envelopeTip, travelSmokeEnvelopeHint(envelopeTip))
+		return fmt.Errorf("rejected by the gate envelope tip=%d%s", envelopeTip, travelSmokeEnvelopeHint(envelopeTip))
 	}
 	if tip := reply.GetErrorMessage().GetId(); tip != 0 {
-		return fmt.Errorf("scene 业务拒绝 tip=%d(常见:跨 zone 冻结闸 / 货币封禁;GmAddCurrency 还可能是 scene 的 GM 闸 —— SCENE_RUN_MODE 不是 dev)", tip)
+		return fmt.Errorf("rejected by the scene business logic tip=%d (common causes: cross-zone freeze gate / currency ban; GmAddCurrency may also hit the scene GM gate - SCENE_RUN_MODE is not dev)", tip)
 	}
 	return nil
 }
@@ -858,13 +858,14 @@ func (b *travelSmokeBot) travelTo(targetZone, sceneConfigId uint32) (*travelSmok
 		reloginDone := progress.reloginFinished > before.reloginFinished
 		if scan.hop != nil {
 			if reloginDone && progress.reloginErr != nil {
-				return nil, fmt.Errorf("TravelToZone{zone=%d}: 已跟随 msg 124 到 %s,但严格重登失败(旧连接已关,本会话作废): %w",
+				return nil, fmt.Errorf("TravelToZone{zone=%d}: followed msg 124 to %s, but the strict relogin failed (old connection closed, this session is void): %w",
 					targetZone, scan.hop.targetAddr, progress.reloginErr)
 			}
 			if progress.redirectsHandled > before.redirectsHandled && progress.reloginStarted == before.reloginStarted {
-				return nil, fmt.Errorf("TravelToZone{zone=%d}: msg 124(目标 %s)的处理已返回,但没走到重登:"+
-					"地址非法 / 票据已过期 / 目标 gate 探测不通 / 验签被拒 / 环路熔断,原因见上方日志 follow gate redirect failed;"+
-					"若日志是 redirect ignored: no live connection,则是 pkg.Clients 没登记", targetZone, scan.hop.targetAddr)
+				return nil, fmt.Errorf("TravelToZone{zone=%d}: handling of msg 124 (target %s) returned without reaching relogin: "+
+					"invalid address / ticket expired / target gate unreachable by probe / signature rejected / redirect loop breaker tripped; "+
+					"the cause is in the earlier log follow gate redirect failed; "+
+					"if that log says redirect ignored: no live connection, the client is not registered in pkg.Clients", targetZone, scan.hop.targetAddr)
 			}
 			if scan.arrived && reloginDone {
 				return scan.hop, nil
@@ -893,19 +894,19 @@ func travelSmokeDescribeTimeout(scan travelSmokeScan, progress, before travelSmo
 	case uncorrelatedCause != "":
 		hint = uncorrelatedCause
 	case !redirectSeen && !scan.replySeen:
-		hint = "回包与 msg 124 都没到:gate / scene 没换上带 TravelToZone 的新二进制,或请求在 scene 被静默丢弃"
+		hint = "neither the reply nor msg 124 arrived: gate / scene is not running a new binary with TravelToZone, or scene silently dropped the request"
 	case !redirectSeen:
-		hint = "已受理但没等到 msg 124:源端存盘没落地 / handoff 标记没写出 / scene_manager 换手门没放行 / 目标 zone 没有可用 gate" +
-			"(看 scene 与 scene_manager 日志;受理后失败本该有 SendTipToClient,连它也没有就是源端超时看门狗也没触发)"
+		hint = "accepted but msg 124 never came: the source-side save did not land / the handoff marker was not written / the scene_manager handoff gate did not open / the target zone has no usable gate" +
+			" (check the scene and scene_manager logs; a failure after acceptance should have pushed SendTipToClient, and if even that is missing, the source-side timeout watchdog did not fire either)"
 	case !reloginStarted:
-		hint = "msg 124 已到但还没开始重登:卡在目标 gate 探测(5s)/ 换连接 / 票据验签(10s)"
+		hint = "msg 124 arrived but relogin has not started: stuck in probing the target gate (5s) / switching connections / verifying the ticket signature (10s)"
 	case !reloginDone:
-		hint = "重登进行中:卡在目标 zone 的 Login 或 EnterGame(各 15s 上限)"
+		hint = "relogin in progress: stuck in Login or EnterGame on the target zone (15s limit each)"
 	default:
-		hint = "重登成功但没等到目标 zone 的 NotifyEnterScene:第二条腿的 EnterScene / RoutePlayerEvent 没把人送进场景" +
-			"(看目标 zone 的 scene_manager 与 scene 日志)"
+		hint = "relogin succeeded but NotifyEnterScene from the target zone never came: the second leg's EnterScene / RoutePlayerEvent did not put the player into the scene" +
+			" (check the scene_manager and scene logs on the target zone)"
 	}
-	return fmt.Sprintf("等待超时(%s):reply_seen=%t uncorrelated_replies=%d redirect_seen=%t relogin_started=%t relogin_done=%t arrived=%t 当前 gate=%s late_tips=%v。%s",
+	return fmt.Sprintf("timed out waiting (%s): reply_seen=%t uncorrelated_replies=%d redirect_seen=%t relogin_started=%t relogin_done=%t arrived=%t current gate=%s late_tips=%v. %s",
 		hopTimeout, scan.replySeen, uncorrelated.count, redirectSeen, reloginStarted, reloginDone, scan.arrived, gate, scan.lateTips, hint)
 }
 
@@ -927,12 +928,12 @@ func travelSmokeScanHop(reply travelSmokeReplyOutcome, records []travelSmokeReco
 			}
 			if scan.hop == nil {
 				// 受理之后、124 之前的 tip = 异步失败通知:scene 已解冻,玩家留在原地。
-				return scan, fmt.Errorf("受理后失败 SendTipToClient tip=%d(目标 zone 不存在 / 无可用 gate / 繁忙,scene 已解冻)", tip.GetId())
+				return scan, fmt.Errorf("failed after acceptance: SendTipToClient tip=%d (target zone missing / no usable gate / busy; scene has unfrozen the player)", tip.GetId())
 			}
 			scan.lateTips = append(scan.lateTips, tip.GetId())
 
 		case game.SceneClientPlayerCommonKickPlayerMessageId:
-			return scan, errors.New("传送途中收到 KickPlayer(目标 zone 的顶号 / 旧会话清理踢到了新会话?)")
+			return scan, errors.New("received KickPlayer during travel (logged in elsewhere on the target zone / old-session cleanup kicked the new session?)")
 
 		case game.SceneClientPlayerCommonRedirectToGateMessageId:
 			hop, err := travelSmokeDecodeRedirect(r.body)
@@ -940,8 +941,8 @@ func travelSmokeScanHop(reply travelSmokeReplyOutcome, records []travelSmokeReco
 				return scan, err
 			}
 			if scan.hop != nil {
-				return scan, fmt.Errorf("一次传送收到第二条 msg 124(第一条去 %s 票据 zone=%d,第二条去 %s 票据 zone=%d):"+
-					"目标 zone 的 login 又把人弹走了,CZ-8(认票据 target_zone_id、不按 home_zone 弹回)没生效?",
+				return scan, fmt.Errorf("one travel received a second msg 124 (first to %s ticket zone=%d, second to %s ticket zone=%d): "+
+					"the target zone's login bounced the player away again; is CZ-8 (honor the ticket target_zone_id, never bounce back by home_zone) not in effect?",
 					scan.hop.targetAddr, scan.hop.tokenZone, hop.targetAddr, hop.tokenZone)
 			}
 			scan.hop = hop
@@ -981,11 +982,11 @@ func travelSmokeJudgeTravelReply(reply travelSmokeReplyOutcome) (seen bool, err 
 			return true, fmt.Errorf("decode TravelToZoneResponse: %w", decodeErr)
 		}
 		if tip != 0 {
-			return true, fmt.Errorf("scene 同步拒绝 tip=%d(战斗 / 组队在途、已有传送在途、目标 zone 非法等 CZ-6 校验)", tip)
+			return true, fmt.Errorf("rejected synchronously by scene tip=%d (CZ-6 checks: combat / team change in flight, a travel already in flight, invalid target zone, etc.)", tip)
 		}
 		return true, nil
 	case errors.As(reply.err, &tipErr):
-		return true, fmt.Errorf("gate 信封拒绝 tip=%d%s", tipErr.Tip, travelSmokeEnvelopeHint(tipErr.Tip))
+		return true, fmt.Errorf("rejected by the gate envelope tip=%d%s", tipErr.Tip, travelSmokeEnvelopeHint(tipErr.Tip))
 	case errors.Is(reply.err, pkg.ErrRPCDisconnected), errors.Is(reply.err, pkg.ErrRPCTimeout):
 		return false, nil
 	default:
@@ -1010,7 +1011,7 @@ func travelSmokeDecodeRedirect(body []byte) (*travelSmokeHop, error) {
 	}
 	var payload base.GateTokenPayload
 	if err := proto.Unmarshal(notify.GetTokenPayload(), &payload); err != nil {
-		return nil, fmt.Errorf("decode GateTokenPayload(msg 124 目标 %s): %w", hop.targetAddr, err)
+		return nil, fmt.Errorf("decode GateTokenPayload (msg 124 target %s): %w", hop.targetAddr, err)
 	}
 	hop.tokenZone = payload.GetZoneId()
 	hop.ticketPlayer, hop.ticketTargetZone = travelSmokeTicketBinding(&payload)
@@ -1023,32 +1024,32 @@ func (b *travelSmokeBot) verifyArrival(hop *travelSmokeHop, wantZone, wantSceneC
 	// 读 gc.PlayerId 是安全的:travelTo 是在锁下看到 124 之后的 NotifyEnterScene 才返回的,
 	// 那条留底由 RecvLoop goroutine 在重登(写 PlayerId)返回之后才追加。
 	if b.gc.PlayerId != b.homePlayer {
-		return "identity", fmt.Errorf("player_id 变了 %d → %d(重登进了别的角色)", b.homePlayer, b.gc.PlayerId)
+		return "identity", fmt.Errorf("player_id changed %d -> %d (relogin entered a different character)", b.homePlayer, b.gc.PlayerId)
 	}
 	if hop.tokenZone == 0 {
-		return "zone", fmt.Errorf("msg 124(目标 %s)没带票据或票据 zone_id=0,无法证明落区"+
-			"(scene_manager 的 GateTokenSecret 为空时本该直接拒绝签发)", hop.targetAddr)
+		return "zone", fmt.Errorf("msg 124 (target %s) carries no ticket or the ticket has zone_id=0, so the landing zone cannot be proven"+
+			" (scene_manager should refuse to issue tickets at all when its GateTokenSecret is empty)", hop.targetAddr)
 	}
 	if hop.tokenZone != wantZone {
-		return "zone", fmt.Errorf("票据 zone=%d,期望 %d(目标 %s):被送到了别的 zone", hop.tokenZone, wantZone, hop.targetAddr)
+		return "zone", fmt.Errorf("ticket zone=%d, want %d (target %s): sent to a different zone", hop.tokenZone, wantZone, hop.targetAddr)
 	}
 	// CZ-8 的两条:票据必须绑定到本人、且指明本跳的目标 zone。这两条无条件执行 ——
 	// 曾经它们挂在一个"取不到字段就跳过"的开关后面,开关长期为 false,整场冒烟照样报 OK。
 	if hop.ticketPlayer != b.homePlayer {
-		return "ticket", fmt.Errorf("票据 player_id=%d,期望持票者 %d(CZ-8:票据必须绑定本人)", hop.ticketPlayer, b.homePlayer)
+		return "ticket", fmt.Errorf("ticket player_id=%d, want holder %d (CZ-8: the ticket must be bound to this player)", hop.ticketPlayer, b.homePlayer)
 	}
 	if hop.ticketTargetZone != wantZone {
-		return "ticket", fmt.Errorf("票据 target_zone_id=%d,期望 %d(CZ-8:目标 zone 的 login 靠它决定不弹回)", hop.ticketTargetZone, wantZone)
+		return "ticket", fmt.Errorf("ticket target_zone_id=%d, want %d (CZ-8: the target zone's login relies on it to decide not to bounce the player back)", hop.ticketTargetZone, wantZone)
 	}
 	gate := b.gateAddr()
 	if gate == prevGate {
-		return "gate", fmt.Errorf("gate 地址没变(%s):没有真正换到另一个 zone 的 gate", gate)
+		return "gate", fmt.Errorf("gate address unchanged (%s): did not actually switch to a gate of another zone", gate)
 	}
 	if gate != hop.targetAddr {
-		return "gate", fmt.Errorf("当前连着 %s,但 msg 124 指向的是 %s(落地之后又被重定向走了?)", gate, hop.targetAddr)
+		return "gate", fmt.Errorf("connected to %s, but msg 124 pointed to %s (redirected away again after landing?)", gate, hop.targetAddr)
 	}
 	if wantSceneConfigId != 0 && hop.sceneConfigId != wantSceneConfigId {
-		return "scene", fmt.Errorf("落地地图 scene_config_id=%d,期望 %d(目标地图没有随「等待落点」传到第二条腿,或该图在 zone %d 不存在)",
+		return "scene", fmt.Errorf("landed on scene_config_id=%d, want %d (the target map was not carried to the second leg with the pending landing point, or the map does not exist in zone %d)",
 			hop.sceneConfigId, wantSceneConfigId, wantZone)
 	}
 	return "", nil
@@ -1061,13 +1062,13 @@ func (b *travelSmokeBot) verifyUndisturbed(since int, wantGate string) error {
 	for _, r := range records {
 		switch r.messageId {
 		case game.SceneClientPlayerCommonKickPlayerMessageId:
-			return errors.New("收到 KickPlayer(源 zone 断线租约到期的清理 / 顶号踢到了已经搬走的会话?)")
+			return errors.New("received KickPlayer (cleanup after the source zone's disconnect lease expired / a login elsewhere kicked the session that already moved?)")
 		case game.SceneClientPlayerCommonRedirectToGateMessageId:
-			return errors.New("落地之后又收到一条 msg 124:被二次重定向了")
+			return errors.New("received another msg 124 after landing: redirected a second time")
 		}
 	}
 	if gate := b.gateAddr(); gate != wantGate {
-		return fmt.Errorf("当前连着 %s,期望仍在 %s", gate, wantGate)
+		return fmt.Errorf("connected to %s, want to still be on %s", gate, wantGate)
 	}
 	return nil
 }
@@ -1093,7 +1094,7 @@ func (b *travelSmokeBot) expectTravelRejected(targetZone, sceneConfigId uint32) 
 	for {
 		reply := call.snapshot()
 		if b.countSince(since, game.SceneClientPlayerCommonRedirectToGateMessageId) > 0 {
-			return 0, fmt.Errorf("TravelToZone{zone=%d} 本该被拒,却触发了 msg 124 重定向", targetZone)
+			return 0, fmt.Errorf("TravelToZone{zone=%d} should have been rejected but triggered a msg 124 redirect", targetZone)
 		}
 		if reply.settled {
 			_, progress := b.snapshot(since)
@@ -1118,18 +1119,18 @@ func travelSmokeJudgeRejection(targetZone uint32, reply travelSmokeReplyOutcome,
 			return 0, fmt.Errorf("decode TravelToZoneResponse: %w", err)
 		}
 		if tip == 0 {
-			return 0, fmt.Errorf("TravelToZone{zone=%d} 回包 tip=0（被受理了）：scene 没校验目标 zone，"+
-				"或 handler 没把拒绝码写进 response->error_message", targetZone)
+			return 0, fmt.Errorf("TravelToZone{zone=%d} reply tip=0 (accepted): scene did not validate the target zone, "+
+				"or the handler did not write the rejection code into response->error_message", targetZone)
 		}
 		return tip, nil
 	case errors.As(reply.err, &tipErr):
-		return 0, fmt.Errorf("TravelToZone{zone=%d} 被 gate 信封拒绝 tip=%d%s:不是 scene 业务逻辑给的拒绝码,不能算业务拒绝",
+		return 0, fmt.Errorf("TravelToZone{zone=%d} rejected by the gate envelope tip=%d%s: not a rejection code from the scene business logic, so it does not count as a business rejection",
 			targetZone, tipErr.Tip, travelSmokeEnvelopeHint(tipErr.Tip))
 	case errors.Is(reply.err, pkg.ErrRPCTimeout):
 		if cause := uncorrelated.describe(); cause != "" {
 			return 0, fmt.Errorf("TravelToZone{zone=%d}: no claimable reply within %s: %s", targetZone, travelSmokeRpcTimeout, cause)
 		}
-		return 0, fmt.Errorf("TravelToZone{zone=%d} %s 内没有回包(同步拒绝必须有回包;gate / scene 没换新二进制?)",
+		return 0, fmt.Errorf("TravelToZone{zone=%d} got no reply within %s (a synchronous rejection must come with a reply; gate / scene not running the new binaries?)",
 			targetZone, travelSmokeRpcTimeout)
 	default:
 		return 0, fmt.Errorf("TravelToZone{zone=%d}: %w", targetZone, reply.err)

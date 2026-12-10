@@ -80,7 +80,7 @@ var (
 func NewAssetOpRepo(db *sql.DB, opTimeout time.Duration) (*AssetOpRepo, error) {
 	tables, err := assetop.NewSeqTables(AssetOpSeqTableName, AssetOpTableName, PendingStatus())
 	if err != nil {
-		return nil, fmt.Errorf("trade: 资产 outbox 表名非法: %w", err)
+		return nil, fmt.Errorf("trade: asset outbox table name is invalid: %w", err)
 	}
 	return &AssetOpRepo{db: db, opTimeout: opTimeout, tables: tables}, nil
 }
@@ -186,7 +186,7 @@ const (
 // 按"拆开之后为什么仍然正确"一节第 3 条的论证这不可能发生,能走到这里只剩两种解释:有人在库上手工删了行,
 // 或者将来有人给这张表加了清理路径(那种情况下整套锁分析都要重做,见 TestSeqTableRowsAreNeverDeleted)。
 // 所以这里**不就地补行**,直接 fail-closed。
-var ErrSeqRowMissingInTx = errors.New("trade: 业务事务里确认 trade_player_op_seq 行时行不存在")
+var ErrSeqRowMissingInTx = errors.New("trade: trade_player_op_seq row does not exist when confirmed inside the business transaction")
 
 // SeqKey 是一条 seq 行的键。取名不叫 SeqRow 是因为它只是键,不含 next_seq / epoch。
 //
@@ -226,7 +226,7 @@ func normalizeSeqKeys(keys []SeqKey) ([]SeqKey, error) {
 	out := make([]SeqKey, 0, len(keys))
 	for _, k := range keys {
 		if k.PlayerID == 0 || k.Stream == assetpb.AssetOpStream_ASSET_OP_STREAM_UNSPECIFIED {
-			return nil, fmt.Errorf("trade: 非法的 seq 行键 (player=%d stream=%d)", k.PlayerID, int32(k.Stream))
+			return nil, fmt.Errorf("trade: invalid seq row key (player=%d stream=%d)", k.PlayerID, int32(k.Stream))
 		}
 		out = append(out, k)
 	}
@@ -256,7 +256,7 @@ func (r *AssetOpRepo) missingSeqRows(ctx context.Context, q rowQuerier, keys []S
 		case errors.Is(err, sql.ErrNoRows):
 			missing = append(missing, k)
 		default:
-			return nil, fmt.Errorf("读 %s 行 (player=%d stream=%d): %w",
+			return nil, fmt.Errorf("read %s row (player=%d stream=%d): %w",
 				AssetOpSeqTableName, k.PlayerID, int32(k.Stream), err)
 		}
 	}
@@ -311,14 +311,14 @@ func (r *AssetOpRepo) EnsureSeqRows(ctx context.Context, nowMs uint64, keys ...S
 // keys 必须已经过 normalizeSeqKeys(升序、去重、无非法键)。
 func (r *AssetOpRepo) ensureSeqRowsTx(ctx context.Context, tx *sql.Tx, nowMs uint64, keys []SeqKey) error {
 	if tx == nil {
-		return errors.New("trade: ensureSeqRowsTx 必须在一个事务里执行(tx 为 nil)")
+		return errors.New("trade: ensureSeqRowsTx must run inside a transaction (tx is nil)")
 	}
 	for _, k := range keys {
 		// 语句与纪元语义由 assetop 独占(ensureSeqRowFormat):INSERT IGNORE、next_seq 从 1 起、
 		// 已存在是空操作且不改纪元。这里不抄第二份 —— 两份迟早分叉,而分叉的表现是纪元对不上、
 		// scene 把整条流当成需要重置。
 		if err := assetop.EnsureSeqRowTx(ctx, tx, r.tables, k.PlayerID, k.Stream, nowMs); err != nil {
-			return fmt.Errorf("建 %s 行 (player=%d stream=%d): %w", AssetOpSeqTableName, k.PlayerID, int32(k.Stream), err)
+			return fmt.Errorf("create %s row (player=%d stream=%d): %w", AssetOpSeqTableName, k.PlayerID, int32(k.Stream), err)
 		}
 	}
 	return nil
@@ -341,7 +341,7 @@ func (r *AssetOpRepo) ensureSeqRowsTx(ctx context.Context, tx *sql.Tx, nowMs uin
 // 确认全部做完才开始取第一把 X:这样"行没了"能在一把锁都没拿之前就失败。
 func (r *AssetOpRepo) AllocateSeqsTx(ctx context.Context, tx *sql.Tx, nowMs uint64, keys ...SeqKey) (map[SeqKey]assetop.Alloc, error) {
 	if tx == nil {
-		return nil, errors.New("trade: AllocateSeqsTx 必须在调用方的业务事务里执行(tx 为 nil)")
+		return nil, errors.New("trade: AllocateSeqsTx must run inside the caller's business transaction (tx is nil)")
 	}
 	ordered, err := normalizeSeqKeys(keys)
 	if err != nil {
@@ -357,9 +357,9 @@ func (r *AssetOpRepo) AllocateSeqsTx(ctx context.Context, tx *sql.Tx, nowMs uint
 	}
 	if len(missing) > 0 {
 		seqRowMissingInTxTotal.Inc()
-		return nil, fmt.Errorf("%w (player=%d stream=%d):EnsureSeqRows 的短事务刚刚提交过它。"+
-			"只可能是有人删了 seq 行或新加了清理路径 —— 本次不就地补行,"+
-			"先查 %s 的数据与近期变更",
+		return nil, fmt.Errorf("%w (player=%d stream=%d): the short EnsureSeqRows transaction has just committed it. "+
+			"Only a deleted seq row or a newly added cleanup path can explain this, so the row is not recreated in place; "+
+			"check the data and recent changes of %s first",
 			ErrSeqRowMissingInTx, missing[0].PlayerID, int32(missing[0].Stream), AssetOpSeqTableName)
 	}
 
@@ -694,11 +694,11 @@ func (r *AssetOpRepo) markPoison(ctx context.Context, opID, token, nowMs, poison
 // 同写 next_attempt_ms = 终结时刻(sqlFinalizeAssetOp),终态行清理按它判龄。
 func (r *AssetOpRepo) Finalize(ctx context.Context, op assetop.Op, status assetop.Status, res assetop.Result, nowMs uint64) (bool, error) {
 	if status == assetop.StatusApplied && res.Partial {
-		return false, errors.New("部分到账不得终结为完整交易成功")
+		return false, errors.New("a partial credit must not be finalized as a complete trade success")
 	}
 	final := StatusToRecord(status)
 	if !isFinalizableRecord(final) {
-		return false, fmt.Errorf("finalize %s %d: 终结状态非法 (%s)", AssetOpTableName, op.OpID, status)
+		return false, fmt.Errorf("finalize %s %d: invalid final status (%s)", AssetOpTableName, op.OpID, status)
 	}
 	ctx, cancel := r.bounded(ctx)
 	defer cancel()
@@ -717,7 +717,7 @@ func (r *AssetOpRepo) Finalize(ctx context.Context, op assetop.Op, status asseto
 			return err
 		}
 		if refKind == uint32(tradepb.TradeAssetOpRefKind_TRADE_ASSET_OP_REF_KIND_ORDER) && (!res.SQLCommitted || !res.Durable) {
-			return errors.New("交易合同终结缺少玩家SQL提交证据")
+			return errors.New("trade contract finalization is missing the player SQL commit evidence")
 		}
 		result, err := tx.ExecContext(ctx, sqlFinalizeAssetOp,
 			int32(final), uint32(res.Outcome), res.Reason, nowMs, nowMs, op.OpID, PendingStatus())
@@ -820,7 +820,7 @@ func (r *AssetOpRepo) resolveManually(ctx context.Context, m assetop.ManualResol
 	// (与 assetop.ManualResolution.validate 同一口径;那道校验在包级函数里,直接调本方法会绕过它)。
 	final := StatusToRecord(m.Final)
 	if !isFinalizableRecord(final) {
-		return false, fmt.Errorf("manual resolve %s %d: 终结状态非法 (%s)", AssetOpTableName, m.OpID, m.Final)
+		return false, fmt.Errorf("manual resolve %s %d: invalid final status (%s)", AssetOpTableName, m.OpID, m.Final)
 	}
 	args := append([]any{int32(final), m.Operator, m.Reason, nowMs, nowMs, m.OpID, PendingStatus()}, extraArgs...)
 	ctx, cancel := r.bounded(ctx)
@@ -884,7 +884,7 @@ func (r *AssetOpRepo) Reschedule(ctx context.Context, op assetop.Op, nextAttempt
 			return fmt.Errorf("reschedule %s %d: %w", AssetOpTableName, op.OpID, err)
 		}
 		if !found {
-			return fmt.Errorf("%w: op_id=%d(行已不存在)", assetop.ErrLeaseLost, op.OpID)
+			return fmt.Errorf("%w: op_id=%d (row no longer exists)", assetop.ErrLeaseLost, op.OpID)
 		}
 		execRes, err := tx.ExecContext(ctx, sqlRescheduleAssetOp,
 			nextAttemptMs, res.Durable, uint32(res.Outcome), res.Reason, nowMs,
@@ -1085,14 +1085,14 @@ func (r *AssetOpRepo) ListAbandonCandidates(ctx context.Context, createdBeforeMs
 // (见"op 行的写者:先主键点锁再 CAS")。点锁读不到行(已被清理,只删终态行)同样回 ErrLeaseLost。
 func (r *AssetOpRepo) Abandon(ctx context.Context, op assetop.Op, nowMs uint64) error {
 	if op.LeaseToken == 0 {
-		return fmt.Errorf("abandon %s %d: 缺领取令牌,不放弃", AssetOpTableName, op.OpID)
+		return fmt.Errorf("abandon %s %d: lease token is missing, not abandoning", AssetOpTableName, op.OpID)
 	}
 	if op.Stream != abandonableStream {
-		return fmt.Errorf("abandon %s %d: 流 %d 不允许自动放弃(对侧账未落地之前只放弃 TRADE_DEBIT)",
+		return fmt.Errorf("abandon %s %d: stream %d may not be abandoned automatically (only TRADE_DEBIT is abandoned before the counterpart ledger lands)",
 			AssetOpTableName, op.OpID, int32(op.Stream))
 	}
 	if op.TxType == nonAbandonableTxType {
-		return fmt.Errorf("abandon %s %d: 付款撤销扣回(TX_PAYMENT_REVERSAL)不允许自动放弃",
+		return fmt.Errorf("abandon %s %d: payment reversal clawback (TX_PAYMENT_REVERSAL) may not be abandoned automatically",
 			AssetOpTableName, op.OpID)
 	}
 	ctx, cancel := r.bounded(ctx)
@@ -1103,7 +1103,7 @@ func (r *AssetOpRepo) Abandon(ctx context.Context, op assetop.Op, nowMs uint64) 
 			return fmt.Errorf("abandon %s %d: %w", AssetOpTableName, op.OpID, err)
 		}
 		if !found {
-			return fmt.Errorf("%w: abandon op_id=%d(行已不存在)", assetop.ErrLeaseLost, op.OpID)
+			return fmt.Errorf("%w: abandon op_id=%d (row no longer exists)", assetop.ErrLeaseLost, op.OpID)
 		}
 		result, err := tx.ExecContext(ctx, sqlAbandonAssetOp,
 			int32(tradepb.TradeAssetOpStatus_TRADE_ASSET_OP_STATUS_ABANDONED), nowMs, nowMs,
@@ -1324,7 +1324,7 @@ func (r *AssetOpRepo) CleanupTerminalOps(ctx context.Context, now time.Time, ret
 // 某一片暂时没人清(成员表变化、登记着却没开清理的副本)只是终态行多留一轮;trade 没有回档检查消费本表、不写清理水位(见上)。
 func (r *AssetOpRepo) CleanupTerminalOpsOwned(ctx context.Context, now time.Time, retention time.Duration, owned workshard.Filter) (int64, error) {
 	if retention <= 0 {
-		return 0, fmt.Errorf("trade asset cleanup: 保留期必须为正(当前 %v)", retention)
+		return 0, fmt.Errorf("trade asset cleanup: retention must be positive (got %v)", retention)
 	}
 	nowMs := now.UnixMilli()
 	retentionMs := retention.Milliseconds()
@@ -1550,7 +1550,7 @@ func (r *AssetOpRepo) getOp(ctx context.Context, opID uint64) (*tradepb.TradeAss
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			// 刚 CAS 成功又查不到:只可能是被并发删了(清理只删保留期外的终态行,刚领到的未决行不在其列),按故障返回。
-			return nil, fmt.Errorf("select %s %d: 行在领取后消失", AssetOpTableName, opID)
+			return nil, fmt.Errorf("select %s %d: row disappeared after it was claimed", AssetOpTableName, opID)
 		}
 		return nil, fmt.Errorf("select %s %d: %w", AssetOpTableName, opID, err)
 	}

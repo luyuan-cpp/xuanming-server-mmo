@@ -466,7 +466,8 @@ std::size_t ItemStore::StacksNeededFor(std::size_t totalSize, std::size_t maxSta
 // ── guid 发号(实例身份)───────────────────────────────────────────────
 //
 // 唯一的发号源是 item 种类的号段客户端(docs/design/node-id-overhaul-plan-20260908.md §6 / §7.5):
-// scene 经 DataService.AllocateIdSegment 从全局库 id_segment 表领 [lo, hi),这里只从手里的段发号。
+// scene 经 DataService.AllocateIdSegment 从 data_service 的发号器领 [lo, hi)(player-data-tidb-scaling-plan.md §6),
+// 这里只从手里的段发号。
 // **没有回退**(§7.5 第 1 条:scene 已退出 snowflake 槽位协议,没有槽就没有可回退的发号器):
 // 两段都空且续段未到 → kInvalidGuid,调用方 fail-closed(背包整批拒绝、零写入)。
 // tx_id / snapshot_id 各自有自己的实例(GuidKind::kTxLog / kSnapshot),互不影响。

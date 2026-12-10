@@ -801,7 +801,7 @@ func (s *PlayerNameStore) Bind(ctx context.Context, playerID uint64, name, norm 
 			// 没改到,落到下面看这一行现在是什么样。
 		default:
 			// 按主键的 UPDATE 改不到多行;出现即说明语句被改过,fail-closed,不猜。
-			return 0, 0, fmt.Errorf("player_name bind player_id=%d: 受影响行数 %d,按主键的 UPDATE 只能改到 0 或 1 行", playerID, n)
+			return 0, 0, fmt.Errorf("player_name bind player_id=%d: rows affected %d, a primary-key UPDATE can change only 0 or 1 row", playerID, n)
 		}
 
 		holder, boundMs, found, err := s.nameHoldingOf(ctx, norm)
@@ -1090,8 +1090,8 @@ func reserveInserted(res sql.Result, playerID uint64) (bool, error) {
 	case 0:
 		return false, nil
 	default:
-		return false, fmt.Errorf("player_name reserve player_id=%d: 受影响行数 %d 不在 {1=插入, 0=撞键 no-op} 之内,"+
-			"ON DUPLICATE KEY UPDATE 必须保持 no-op", playerID, n)
+		return false, fmt.Errorf("player_name reserve player_id=%d: rows affected %d is outside {1=insert, 0=duplicate-key no-op}; "+
+			"the ON DUPLICATE KEY UPDATE must stay a no-op", playerID, n)
 	}
 }
 

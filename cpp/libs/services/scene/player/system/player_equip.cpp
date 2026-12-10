@@ -114,7 +114,7 @@ const EquipEnhanceTable* EnhanceRow(uint32_t profile, uint32_t level) {
 }
 
 // V1 的保证是 profile 契约：+1..+10 全程 100% 必成（每级 +2%，零金币，无保底，单材 3002）；
-// +11..+15 满配追梦段走概率提前成 + 20 次硬保底必成（每级 +1% 至 +25%，不掉级，零金币，7:3 双材 3002+3421）。
+// +11..+15 满配追梦段走概率提前成 + 20 次硬保底必成（每级 +1% 至 +25%，不掉级，零金币，95:5 双材 3002+3421）。
 bool IsEnhanceRowAvailable(const EquipEnhanceTable& row) {
 	if (row.profile_id() == equiprules::ToRaw(equiprules::EquipmentProfile::kLegacy))
 		return row.success_rate() > 0;

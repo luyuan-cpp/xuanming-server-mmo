@@ -1,0 +1,166 @@
+{
+  "piece": "甲 trade-mall：官方订单合同（trade kind 1）与商城官方订单人工单",
+  "verdicts": [
+    {
+      "finding_title": "官方订单合同（trade kind 1）因原归属身份核对不过转人工后没有任何出口：永久卡住现任主人的角色，等退款的原款也退不出去",
+      "holds": "成立",
+      "severity": "medium",
+      "notes": "按 067cc18fe 的代码逐条核过：official_refund 记状态 8、在到期集合里，advance 先做原归属身份核对，买家换主/删角就按 owner_changed 转人工；官方合同不能改绑，当时对 kind 1 没有任何人工动作；它又按 buyer_player_id 算进挂起全集，现任主人的角色卖不掉、删不掉，商城拿到 MANUAL 后原款退不出去。级别同意 medium。发现者的修复（680740dda：停靠、前主人例外、官方 refund；12-05 close-as-is）把「卡角色」堵住了，但复核查出两处不完整，本窗口已修：停靠永远不结束（见 fix_review 第 5 条），付款有效而偶数修订号发不了的订单仍没有系统出口（见 new_findings 第 1 条）。"
+    },
+    {
+      "finding_title": "线索 1 成立：商城给官方订单人工单留了两个不问 trade 的结论（CREATE_REFUND 直接建退款、无扣回待办时 MARK_DELIVERED 直接标已交付），与 trade 合同的人工动作之间没有互锁",
+      "holds": "成立",
+      "severity": "low",
+      "notes": "同意 low（都要人工误操作）。发现者删了 CREATE_REFUND，把 MARK_DELIVERED 限到偶数修订号的扣回人工单。复核认为限过之后它仍是不问 trade 的「已交付」：撤销被撤回之后补发被拒、合同在人工时点它，就是收了钱没发货，原文写的用途「撤销被撤回、应当重新发放」恰好是这一种。本窗口把 MARK_DELIVERED 删了，入口回 400；偶数修订号的出口改成 trade 在扣回回执里回 REFUND_PENDING、商城建退款待办（jubaozhai-market.md §15.7.3「复核更正」、§15.7.4）。"
+    }
+  ],
+  "fix_review": [
+    {
+      "level": "必修",
+      "location": "docs/ops/trade-commerce-quarantine-runbook.md §4.2；docs/design/jubaozhai-market.md §15.7.3 运维顺序；docs/design/payment-recharge.md §22.6；go/trade/internal/commerce/official_reversal.go planOfficialCloseAsIs 注释",
+      "problem": "文档写「close-as-is 结成正常终局（done / official_reversed）后商城自动收敛」。实际上商城收到 MANUAL 回执就把交付或扣回待办挂起，只轮询 PENDING，交易结案之后不会再来取。",
+      "trigger": "合同转人工 → 商城待办变 MANUAL → 交易 close-as-is 结成 done → 运维按文档不在商城做动作 → 订单永远停在商城人工单。",
+      "suggested_fix": "运维顺序改成「先交易结案，再在商城收敛」：有扣回待办用 RETRY_REVERSAL，没有用 RETRY_DELIVERY；商城的订单还不是人工单的不用做。",
+      "fixed_here": true
+    },
+    {
+      "level": "必修",
+      "location": "docs/design/jubaozhai-market.md §15.7.2 运维顺序；runbook §4.2",
+      "problem": "文档写「reissue 之后在商城做 RETRY_DELIVERY」。官方合同的 reissue 只用在付款修订之后，这时订单一定有扣回待办，商城对它拒绝 RETRY_DELIVERY（409）。",
+      "trigger": "扣回被拒 → 交易 reissue → 运维按文档做 RETRY_DELIVERY → 409，订单停在人工单。",
+      "suggested_fix": "有扣回待办的一律 RETRY_REVERSAL。",
+      "fixed_here": true
+    },
+    {
+      "level": "必修",
+      "location": "runbook §4.2 第 4 步；payment-recharge.md §22.6",
+      "problem": "文档写「偶数修订号且买家持有发放的核销用 MARK_DELIVERED」：这一格不会结成核销（持有且付款有效会结成 done），MARK_DELIVERED 本身也是不问交易的已交付结论。",
+      "trigger": "运维对一张偶数修订号的扣回人工单照文档标已交付，而补发其实被拒。",
+      "suggested_fix": "删掉这句，核销只剩奇数修订号用 MARK_REVERSED。",
+      "fixed_here": true
+    },
+    {
+      "level": "必修",
+      "location": "java/mall_game/src/main/java/com/game/mall/ManualAdminStore.java ORDER_ACTIONS；ManualAdminApi.java；java/gm_admin/frontend/src/api/gm/ops.ts",
+      "problem": "限到偶数修订号之后的 MARK_DELIVERED 仍让商城不问 trade 就把订单标已交付，与 §15.7.2「交付结局只由交易的合同定」的原则相反。",
+      "trigger": "修订号 2 补发被拒（680740dda 时代合同转人工）→ 商城扣回待办 MANUAL → 运维 MARK_DELIVERED → 订单 DELIVERED，买家其实什么也没拿到。",
+      "suggested_fix": "删掉 MARK_DELIVERED，入口回 400；偶数修订号的扣回人工单只能 RETRY_REVERSAL 交还交易。",
+      "fixed_here": true
+    },
+    {
+      "level": "必修",
+      "location": "go/trade/internal/commerce/tick_isolation.go step 的停靠分支、official_reversal.go parkOfficialRefund、schedule.go waitsForTimeOrPlayers、role_authority.go 状态 8 例外",
+      "problem": "680740dda 让 official_refund 停在状态 8、每小时复查一次。商城的退款结果不回到 trade，没有任何事件能让它离开到期集合：每张等退款的官方合同每小时一次行写，存量只增不减，写量无上界（100 万张约每秒 280 次），还占每轮 Due 的预算。付款修订本来就由 applyPaymentRevision 按事件拉回，定时复查不兜任何东西。",
+      "trigger": "修订号 0 首次发放被拒、受理时买家已换主、人工 refund，都会让合同进停靠并永远停在那里。",
+      "suggested_fix": "official_refund 改记 Cancelled 终局（不新增状态码）：不在到期集合、不算挂起，删掉停靠分支与状态 8 的挂起例外；人民币寄售 rmb_refund 继续用状态 8。",
+      "fixed_here": true
+    },
+    {
+      "level": "必修",
+      "location": "go/trade/internal/commerce/official_reversal.go planOfficial / planOfficialRefund / planOfficialCloseAsIs；mall.go acceptRevised；java/mall_game DeliveryStore.reversalReceipt",
+      "problem": "付款有效、发放却到不了位，结局随修订号不同：修订号 0 自动转退款，偶数修订号（撤销又被撤回）补发被拒或受理时已换主则转人工，人工 refund 只认修订号 0，close-as-is 只能核销回 MANUAL，删掉 MARK_DELIVERED 后商城无动作可结，只能线下退款。详见 new_findings 第 1 条。",
+      "trigger": "见 new_findings 第 1 条。",
+      "suggested_fix": "一个事实一种结局：付款有效且买家不持有、全部腿有结局 → official_refund（Cancelled）；偶数修订号由扣回回执带回 REFUND_PENDING，商城同一事务按订单绑定的付款建退款待办（来源 DELIVERY_REJECTED），订单 8 → 5。",
+      "fixed_here": true
+    },
+    {
+      "level": "提示",
+      "location": "go/trade/internal/commerce/official_reversal.go planOfficialCloseAsIs（持有而付款已撤销 → official_written_off）",
+      "problem": "原主仍持有发放、付款已撤销又扣不回时，close-as-is 核销之后对原账号的追缴（封禁、拒付处置）只靠双人复核与手册第 2 步，没有代码约束。",
+      "trigger": "运维跳过手册第 2 步直接核销。",
+      "suggested_fix": "不改代码：这是运营处置，留在手册；核销留痕里有操作人、批准人与原因。",
+      "fixed_here": false
+    },
+    {
+      "level": "提示",
+      "location": "planOfficialRefund / planOfficialCloseAsIs 对部分到账腿的拒绝",
+      "problem": "有腿部分到账过的官方合同，refund 与 close-as-is 都拒绝，除了取证后修数据没有出口。",
+      "trigger": "官方发放包是单条物品或单条货币，正常走不到部分到账；只有数据坏了才会出现。",
+      "suggested_fix": "保持 fail-closed，不加出口。",
+      "fixed_here": false
+    },
+    {
+      "level": "提示",
+      "location": "存量数据与商城存储契约",
+      "problem": "旧的状态 8 官方合同不迁移；商城存储契约印记改成 mall-game-official-sku-v6-reversal-refund，旧库启动校验不过。",
+      "trigger": "拿改动之前的库直接启动。",
+      "suggested_fix": "项目未上线，按负责人 12-07 的口径清库重装；挂起全集遇到旧状态 8 行按挂起处理，fail-closed。",
+      "fixed_here": false
+    },
+    {
+      "level": "提示",
+      "location": "680740dda 里人民币寄售 rmb_delivery 改成可 reissue",
+      "problem": "发现者没在审计里交代这一处。本窗口 12-07 第二遍逐行复核过（rmb.go planRmb 的 rmb_delivery 分支、checkAssetIdentity、交付回执按状态取结论；manual_plan.go reissuable、planReissue、failedCredits），没有问题：只有补发或补缺口的腿被拒才在 rmb_delivery 转人工（原腿被拒走 rmb_refund 退款，两条路不会同时出现）；failedCredits 在这个阶段只挑得出买家收货腿，重发原样的资产、原样的收件人、原样的托管来源；补发后回到 rmb_delivery、状态 Delivering，在到期集合里，推进前先核两方原身份，换主由 roleChangeBlocker 挡住；角色寄售在这个阶段不加腿，reissue 找不到腿会拒绝；转人工期间交付回执报 MANUAL，从没报过 REFUND_PENDING，补发不会与商城退款撞上。单测 TestPartialRmbDeliveryReissuesTheShortfallAndNeverRefunds 覆盖补发被拒、再补发、到账结案。人民币寄售目前被另一个窗口在 go/trade/etc/trade.yaml 里关掉。",
+      "trigger": "无（复核未发现问题）。",
+      "suggested_fix": "不改。",
+      "fixed_here": false
+    }
+  ],
+  "new_findings": [
+    {
+      "title": "撤销又被撤回（偶数修订号）后补发被拒、或受理时买家已换主的官方订单没有任何系统出口：交易转人工，人工 refund 只认修订号 0，close-as-is 只能核销回 MANUAL，商城扣回人工单无动作可结，有效付款只能线下退",
+      "severity": "medium",
+      "kind": "已登记变种",
+      "related": "fresh-eyes-asset.json #1（r2-mall#2）；jubaozhai-market.md §15.7.3「已知边界与 TODO」只登记了商城侧缺「转退款」动作",
+      "locations": [
+        "go/trade/internal/commerce/official_reversal.go planOfficial（补发被拒 → markManual payment_reversal_failed）",
+        "go/trade/internal/commerce/official_reversal.go planOfficialRefund（PaymentRevision > 0 一律拒绝）",
+        "go/trade/internal/commerce/official_reversal.go planOfficialCloseAsIs（不持有而付款有效、修订号 > 0 → official_written_off）",
+        "go/trade/internal/commerce/mall.go acceptRevised（修订号 > 0 且已换主 → markManual owner_changed）",
+        "java/mall_game/src/main/java/com/game/mall/DeliveryStore.java reversalReceipt（只认 REVERSED / DELIVERED / MANUAL）"
+      ],
+      "trigger": "官方订单已交付 → 渠道撤销（修订号 1）→ 扣回到账 → 渠道撤回撤销（修订号 2）→ 补发腿被 scene 判拒（或此时买家角色已换主）→ 合同转人工 → 唯一可用的 close-as-is 结成核销、回 MANUAL → 商城扣回人工单没有能结它的动作。",
+      "reachability": "需要渠道撤销后又撤回（如 App Store REFUND_REVERSED）且补发被判拒或角色已过户，罕见但真实；一旦发生，有效付款既不交付也不退款，只能线下处理。",
+      "registered": "部分登记：§15.7.3 写了商城缺「转退款」动作（Java TODO），没写交易侧补发被拒与 acceptRevised 换主这两个入口，也没把它与修订号 0 的同一事实对齐。",
+      "fix": "已修（本窗口）：付款有效、买家不持有、全部腿有结局 → official_refund（Cancelled 终局），四条入口同一判据；扣回回执新增 REFUND_PENDING（只限偶数修订号），商城同一事务建退款待办、订单 8 → 5；之后这笔付款再修订按退款待办处理。jubaozhai-market.md §15.7.4。",
+      "confidence": "高",
+      "refute_attempt": "试着驳倒过：偶数修订号下买家持有发放的会结成 done，落不到这里；奇数修订号不存在 official_refund（进入的四条路都要求付款有效，已在里面的会先被 applyPaymentRevision 拉回）；交付回执与扣回回执不会各建一次退款待办（订单有扣回待办时交付回执只了结待办，退款待办建好后修订走 refundEffect 不再写扣回待办，退款待办按 channel+transaction_id 唯一）。驳不倒。"
+    }
+  ],
+  "leftovers": [
+    {
+      "item": "发现者 12-05 残余 1：扣不回、发不了、换主后又被修订的官方合同用 close-as-is 就地结案（核销）",
+      "status": "已补",
+      "detail": "12-05 已落码。复核改成四格都有终局：原表第 4 行（不持有而付款有效、修订号 > 0）由核销改结 official_refund、回 REFUND_PENDING；原第 5 行（修订号 0 拒绝、提示用 refund）改为同一终局；核销只剩「持有而付款已撤销」一种，商城用 MARK_REVERSED 结单。运维顺序同时更正。"
+    },
+    {
+      "item": "发现者 12-05 残余 2：停靠的 official_refund 名下被拒的发放指令行没标业务已消费（存储慢泄漏）",
+      "status": "已补",
+      "detail": "12-05 落了 opsConsumedStage，引擎存盘与人工事务都按它标。12-07 official_refund 改成终局之后，进入那一次照样标（engine.go 存盘处、manual.go resolveManualTx）；真库用例 TestRealDBPaymentRevisionReopensOfficialRefund、TestRealDBOfficialManualRefundForChangedBuyer、TestTiDBMallReversalRefundsWhenTheRegrantIsRejected 断言已消费数等于总数。"
+    },
+    {
+      "item": "§15.7.3 的 Java TODO：商城偶数修订号扣回人工单「转退款」",
+      "status": "已补",
+      "detail": "不是加商城单方面动作，而是 trade 判定后在扣回回执里回 REFUND_PENDING，商城 DeliveryStore.reversalReceipt 同一事务建退款待办；存储契约印记 v6，schema.sql 检查约束加值。"
+    },
+    {
+      "item": "Java 版仓库（另一套服务端）对齐",
+      "status": "没补",
+      "detail": "按负责人「java 留到 todo」，Java 版仓库本窗口没动，也没往它的 PARITY.md 写；对齐时要核三件（Java 版现状没读）：官方订单 official_refund 记取消终局、扣回回执 REFUND_PENDING 在回执事务里建退款待办、商城官方订单人工单只留 RETRY_DELIVERY、RETRY_REVERSAL、MARK_REVERSED（不再有 CREATE_REFUND、MARK_DELIVERED），见 jubaozhai-market.md §15.7.4。本仓的 java/mall_game、java/gm_admin 已改。"
+    }
+  ],
+  "changes_made": [
+    "交易（Go）：go/trade/internal/commerce/official_reversal.go（official_refund 改 Cancelled 终局；planOfficial 发放与补发被拒都转退款；planOfficialRefund 放宽到付款有效；planOfficialCloseAsIs 四格都有终局；两个回执函数）、tick_isolation.go（删停靠分支）、schedule.go（删停靠排期）、role_authority.go（删状态 8 挂起例外）、mall.go（acceptRevised 换主一律转退款）、engine.go、manual.go、manual_plan.go（注释与提示语）；go/trade/internal/data/commerce_repo.go（dueStatuses 注释）。",
+    "交易单测：official_reversal_test.go、manual_test.go、manual_db_test.go、rmb_test.go、schedule_test.go、role_fence_tidb_test.go；official_reversal_tidb_test.go 抽出假商城夹具并新增 TestTiDBMallReversalRefundsWhenTheRegrantIsRejected。",
+    "商城（Java）：java/mall_game ManualAdminStore.java（删 MARK_DELIVERED）、ManualAdminApi.java、DeliveryStore.java（扣回回执 REFUND_PENDING 建退款待办）、SchemaVerifier.java（存储契约印记 v6）、src/main/resources/db/schema.sql；单测 ManualAdminStoreTest.java、PaymentRevisionStoreTest.java（新用例）。",
+    "后台：java/gm_admin/frontend/src/api/gm/ops.ts（动作下拉去掉 MARK_DELIVERED）；后端单测 GameMallAdminTest.java、GmDualControlJournalTest.java 的示例动作改成 RETRY_DELIVERY。",
+    "文档：docs/design/jubaozhai-market.md（新增 §15.7.4，标注 §15.7.2、§15.7.3）、docs/ops/trade-commerce-quarantine-runbook.md（§4.2、§6）、docs/design/payment-recharge.md（§22.6）、docs/design/horizontal-scale-logical-db.md（挂起全集一行）、docs/design/account-role-authority.md（挂起例外的说明，三处）、docs/design/jubaozhai-rmb-consignment-plan.md（第 2 步「官方单失败后 status=8」一条标注已做）。",
+    "12-07 第二遍（负责人重发「查出的问题现在修、不留到以后」后补的三处）：rmb_delivery 可补发、close-as-is 白名单（commercefix、GmTradeController、trade 的 ResolveManualContract 入口）逐行复核，都没有问题；payment-recharge.md §8.2 第 9 条「充值 SKU 拒收 trade 的 REFUND_PENDING 回执」定为不做并写进该条（第 5 版里充值单独成一套流程时的防御；落地的充值包就是货币发放的官方 SKU，发不出去与物品一样转退款，拒收会让已是终局的合同对应的订单钱收了、货没发、也不退）；java/mall_game PaymentRevisionStoreTest 新增「货币发放的SKU发不出去_交付回执照样转退款」把这个决定钉住。另核对了 official_refund 离开到期集合之后回执不会丢：回执由交易的 Mall.Tick 轮询商城仍是 PENDING 的交付 / 扣回待办驱动（游标绕回、每轮对终局合同重报），商城只在记下回执的同一事务里把待办移出 PENDING；旧的停靠复查本来也不发回执。代码无缺口，这条论证补进 jubaozhai-market.md §15.7.4「漏洞分析」第 9 条。",
+    "2026-12-07 01:53 F: 盘掉线：代码与单测在掉线前（最后 01:51）已写入，02:18 重启后与掉线时的备份（C: backup-20261207-trade-mall/，哈希表见 dropout-20261207-0153-trade-mall.md）逐个比对，29 个文件全部一致、没有全零块。六份文档的改动当时没写进去，先落在 C: 共享笔记目录（staged-20261207-trade-mall/ 与 trade-mall-writeback-20261207.py）；主会话重启核对（fsck-after-reboot-20261207.txt）结论无损坏后，02:53 写回 F:。写前核对 F: 上的文件仍是掉线时的内容（定点改的三份核对原文恰好出现一次），写后逐字节比对一致。",
+    "本结果文件写在 docs/handoff/data-overwrite-audit-r2-round5-20261204/review-trade-mall.json，C: 共享笔记目录留一份相同的副本。"
+  ],
+  "for_gemini": [
+    "F: 盘 12-07 01:53 掉线、02:18 重启；主会话已跑过 git status、git fsck --full 与全零扫描，结论见 C: 共享笔记目录 fsck-after-reboot-20261207.txt。开工前先看 Get-Disk 里 KIOXIA 在线。",
+    "go/trade 下：gofmt -l ./internal/ 应无输出（测试里的表格是手工对齐的，有输出就 gofmt -w 对应文件）；go build ./...；go vet ./internal/commerce/ ./internal/data/。",
+    "go/trade 下：go test ./internal/commerce/ ./internal/data/（不连库的单测全部要过）。",
+    "真库 MySQL：设 COMMERCE_TEST_MYSQL_DSN 与 COMMERCE_REQUIRE_MYSQL=1，go test ./internal/commerce/ -run 'TestRealDB' -v，不得 Skip；重点 TestRealDBOfficialRefundOfFormerOwnerIsTerminalAtAcceptance、TestRealDBPaymentRevisionReopensOfficialRefund、TestRealDBOfficialManualRefundForChangedBuyer、TestRealDBOfficialCloseAsIs*。",
+    "真库 TiDB：设 COMMERCE_TEST_DSN 与 COMMERCE_REQUIRE_TIDB=1，go test ./internal/commerce/ -run 'TestTiDB' -v，不得 Skip；重点 TestTiDBMallReversalClawsBackThenRegrants、TestTiDBMallReversalRefundsWhenTheRegrantIsRejected、TestTiDBOfficialIntentForOldOwnerCreatesDurableRefundWithoutAssetOp、TestTiDBRoleOfficialRefundStageIsNotAnException、TestTiDBRolePendingTooManyContractsIsABlocker、TestTiDBOfficialRefundContractDoesNotBlockFreeze、TestTiDBOfficialContractOfFormerOwnerDoesNotBlockFreeze。",
+    "java/mall_game 下：mvn test，重点 ManualAdminStoreTest、PaymentRevisionStoreTest（含 12-07 新加的「货币发放的SKU发不出去_交付回执照样转退款」）、StorageAndAuthTest。存储契约印记改成 v6，测试库按 SchemaVerifier 的规则清库重装。",
+    "java/gm_admin：后端 mvn test（GameMallAdminTest、GmDualControlJournalTest）；前端先 python java/gm_admin/prepare.py 把 frontend/src 同步进 build/gm-admin-upstream（那份是忽略目录里的副本，里面还是旧的 ops.ts），再按 java/gm_admin/README.md 跑 pnpm 的 vite build 做类型检查与构建。"
+  ],
+  "unread": [
+    "docs/design/account-role-authority.md 只读了第 106–133 行（挂起全集与合同例外），horizontal-scale-logical-db.md 只读了第 224–245 行（各服务挂起全集），jubaozhai-rmb-consignment-plan.md 只读了第 296–309 行；其余段落没读。全仓 docs 按 official_refund、停靠、status=8 搜过，剩下的旧说法只在 PROGRESS.md、data-overwrite-rollback-audit-r2-20261019.md 与本轮交接目录里，按分工不由本窗口改。",
+    "Java 版仓库（另一套服务端）：没读，对齐记 TODO。"
+  ],
+  "coverage": "复核结论：两条发现都成立，级别同意（#1 medium、#4 low）。必修 6 条，全部在本窗口修掉：4 条是发现者修复里的文档与商城动作错误（close-as-is 后商城不会自动收敛、reissue 后该做 RETRY_REVERSAL、偶数修订号 MARK_DELIVERED 的不可能格、MARK_DELIVERED 本身仍是单方面已交付）；2 条是按负责人 12-07「查出的问题现在修」顺着修的设计缺口（official_refund 停靠永远不结束、写量无上界；付款有效而偶数修订号发不了的订单没有系统出口）。提示 4 条不改代码：3 条是有意的取舍（核销后追缴归运营、部分到账保持 fail-closed、旧库清库重装），1 条（rmb_delivery 可补发）12-07 第二遍逐行复核无问题。发现者 12-05 的两条残余已补，另把 §15.7.3 的 Java TODO 一并补完；payment-recharge.md §8.2 第 9 条（充值 SKU 拒收 REFUND_PENDING）定为不做，理由写进该条，并补了单测；只剩 Java 版仓库对齐记 TODO。\n全文读过：go/trade/internal/commerce/official_reversal.go、mall.go 的 acceptRevised 与 tickReversals、manual.go（含 validate 与 settleLegOutcomes）、manual_plan.go 的官方分流与 reissuable / planReissue / failedCredits、rmb.go 的 planRmb、checkAssetIdentity、角色过户与交付回执、role_authority.go 的 RolePending 与前主人例外、engine.go 的 opsConsumedStage、data/commerce_repo.go 的 Due 与 dueStatuses、cmd/commercefix 的参数校验、logic/manual_contract_ops.go 的动作解析；java/mall_game 的 DeliveryStore.java、PaymentRevisionStore.java、ManualAdminStore.java、SchemaVerifier.java 与 schema.sql 相关段；java/gm_admin GmTradeController 的 prepare；对应的 Go、Java 单测。\n新代码都没编译、没运行（按分工交 Gemini）。本窗口新写或改动的代码，包括 official_refund 终局、扣回回执 REFUND_PENDING、全部单测改动，还没有经过第二个人复核。\nF: 盘 2026-12-07 01:53 掉线：代码与单测已在掉线前写入，重启后与备份哈希逐个一致；文档改动先落 C:，主会话核对无损坏后 02:53 写回，并逐字节比对一致。\n12-08 复核：机器 00:42 又重启过一次，本窗口改过的代码、单测、文档与本文件都没有 NUL 或全零。12-07 07:15–07:38 err-en-trade 窗口把 go/trade 的报错文案改成英文，动了本窗口改过的 8 个 Go 文件（engine.go、mall.go、manual.go、manual_plan.go、official_reversal.go、role_authority.go、tick_isolation.go、data/commerce_repo.go）；与掉线备份逐行比对，抹掉字符串内容后代码完全一致，本窗口的逻辑改动都在。本窗口的单测没有按中文报错断言（唯一按文本断言的是 manual_db_test.go 的 seller player=131，生成它的格式串本来就是英文），不受影响。"
+}

@@ -102,7 +102,7 @@ type Pool struct {
 
 // Players 返回这个池一局的总人数。
 func (p Pool) Players() int {
-	if p.Mode == matchpb.MatchMode_MATCH_MODE_PVP_TEAM {
+	if p.Mode == matchpb.MatchMode_MATCH_MODE_PVP_TEAM || p.Mode == matchpb.MatchMode_MATCH_MODE_SKILL_CLONE {
 		return int(p.TeamSize) * 2
 	}
 	return int(p.TeamSize)
@@ -130,22 +130,22 @@ type Catalog struct {
 // Load 从导表产物目录读匹配目录依赖的配置表并建目录。
 func Load(tableDir string) (*Catalog, error) {
 	if err := table.DungeonTableManagerInstance.Load(tableDir, false); err != nil {
-		return nil, fmt.Errorf("catalog: 读取 Dungeon 表失败: %w", err)
+		return nil, fmt.Errorf("catalog: load Dungeon table: %w", err)
 	}
 	if err := table.PlayModeTableManagerInstance.Load(tableDir, false); err != nil {
-		return nil, fmt.Errorf("catalog: 读取 PlayMode 表失败: %w", err)
+		return nil, fmt.Errorf("catalog: load PlayMode table: %w", err)
 	}
 	if err := table.ZoneGroupTableManagerInstance.Load(tableDir, false); err != nil {
-		return nil, fmt.Errorf("catalog: 读取 ZoneGroup 表失败: %w", err)
+		return nil, fmt.Errorf("catalog: load ZoneGroup table: %w", err)
 	}
 	if err := table.MonsterTableManagerInstance.Load(tableDir, false); err != nil {
-		return nil, fmt.Errorf("catalog: 读取 Monster 表失败: %w", err)
+		return nil, fmt.Errorf("catalog: load Monster table: %w", err)
 	}
 	if err := table.TrialJournalEntryTableManagerInstance.Load(tableDir, false); err != nil {
-		return nil, fmt.Errorf("catalog: 读取 TrialJournalEntry 表失败: %w", err)
+		return nil, fmt.Errorf("catalog: load TrialJournalEntry table: %w", err)
 	}
 	if err := table.SeasonRuleTableManagerInstance.Load(tableDir, false); err != nil {
-		return nil, fmt.Errorf("catalog: 读取 SeasonRule 表失败: %w", err)
+		return nil, fmt.Errorf("catalog: load SeasonRule table: %w", err)
 	}
 	return buildFromManagers(
 		table.DungeonTableManagerInstance,
@@ -259,7 +259,7 @@ func New(rows Rows) (*Catalog, error) {
 	}
 	for _, d := range rows.Dungeons {
 		if _, dup := c.dungeons[d.Id]; dup || d.Id == 0 {
-			return nil, fmt.Errorf("catalog: Dungeon 行 id=%d 重复或为 0", d.Id)
+			return nil, fmt.Errorf("catalog: Dungeon row id=%d is duplicated or 0", d.Id)
 		}
 		c.dungeons[d.Id] = d
 	}
@@ -274,11 +274,11 @@ func New(rows Rows) (*Catalog, error) {
 	for _, row := range rows.PlayModes {
 		key := templateKey{mode: row.Mode, configId: row.ConfigId}
 		if prev, dup := seen[key]; dup {
-			return nil, fmt.Errorf("catalog: PlayMode 行 %d 与 %d 的 (模式, 模板) 重复", prev, row.Id)
+			return nil, fmt.Errorf("catalog: PlayMode rows %d and %d have a duplicate (mode, template)", prev, row.Id)
 		}
 		seen[key] = row.Id
 		if err := c.validate(row); err != nil {
-			return nil, fmt.Errorf("catalog: PlayMode 行 %d: %w", row.Id, err)
+			return nil, fmt.Errorf("catalog: PlayMode row %d: %w", row.Id, err)
 		}
 		if row.Enabled {
 			c.maxSize[key] = row.TeamSizeMax
@@ -303,50 +303,57 @@ func New(rows Rows) (*Catalog, error) {
 func (c *Catalog) validate(row PlayModeRow) error {
 	dungeon, hasDungeon := c.dungeons[row.ConfigId]
 	if row.ConfigId != 0 && !hasDungeon {
-		return fmt.Errorf("模板 %d 不在 Dungeon 表", row.ConfigId)
+		return fmt.Errorf("template %d is not in the Dungeon table", row.ConfigId)
 	}
 	// 瑞兽迎春(boss_trial_kind=7)仅允许经 scene -> MatchInternal.StartActivityBattle 准入，禁止进普通 PlayMode 队列。
 	if hasDungeon && dungeon.BossTrialKind == 7 {
-		return fmt.Errorf("瑞兽迎春模板 %d 禁止加入普通 PlayMode 白名单", row.ConfigId)
+		return fmt.Errorf("festival beast template %d must not join the regular PlayMode whitelist", row.ConfigId)
 	}
 	switch row.Mode {
 	case matchpb.MatchMode_MATCH_MODE_PVE_SOLO, matchpb.MatchMode_MATCH_MODE_PVE_TEAM:
 		if !hasDungeon || dungeon.MonsterCount == 0 {
-			return errors.New("PVE 入口必须引用有怪物组的 Dungeon 行")
+			return errors.New("PVE entry must reference a Dungeon row with a monster group")
 		}
 		if row.Mode == matchpb.MatchMode_MATCH_MODE_PVE_SOLO {
 			if row.TeamSizeMax != 1 {
-				return errors.New("PVE_SOLO 的 team_size_max 必须为 1")
+				return errors.New("PVE_SOLO team_size_max must be 1")
 			}
 			if len(row.AllowedTeamSizes) > 0 {
-				return errors.New("PVE_SOLO 不允许配置 allowed_team_sizes")
+				return errors.New("PVE_SOLO must not configure allowed_team_sizes")
 			}
 		}
 		if row.Mode == matchpb.MatchMode_MATCH_MODE_PVE_TEAM && (row.TeamSizeMax == 0 || row.TeamSizeMax > min(dungeon.MaxTeamSize, config.TeamCapacity)) {
-			return fmt.Errorf("PVE_TEAM 人数上限 %d 须在 1..min(Dungeon.max_team_size=%d, %d)", row.TeamSizeMax, dungeon.MaxTeamSize, config.TeamCapacity)
+			return fmt.Errorf("PVE_TEAM team size limit %d must be in 1..min(Dungeon.max_team_size=%d, %d)", row.TeamSizeMax, dungeon.MaxTeamSize, config.TeamCapacity)
 		}
 	case matchpb.MatchMode_MATCH_MODE_PVP_TEAM:
 		if row.TeamSizeMax == 0 || row.TeamSizeMax > config.TeamCapacity {
-			return fmt.Errorf("PVP_TEAM 每侧人数上限 %d 须在 1..%d", row.TeamSizeMax, config.TeamCapacity)
+			return fmt.Errorf("PVP_TEAM per-side team size limit %d must be in 1..%d", row.TeamSizeMax, config.TeamCapacity)
+		}
+	case matchpb.MatchMode_MATCH_MODE_SKILL_CLONE:
+		if !hasDungeon || dungeon.MonsterCount != 0 || dungeon.BossTrialKind < 15 || dungeon.BossTrialKind > 17 {
+			return fmt.Errorf("SKILL_CLONE template %d must reference a monster-free skill clone Dungeon row (boss_trial_kind=15..17)", row.ConfigId)
+		}
+		if row.TeamSizeMax == 0 || row.TeamSizeMax > config.TeamCapacity {
+			return fmt.Errorf("SKILL_CLONE per-side team size limit %d must be in 1..%d", row.TeamSizeMax, config.TeamCapacity)
 		}
 	case matchpb.MatchMode_MATCH_MODE_1V1, matchpb.MatchMode_MATCH_MODE_5V5, matchpb.MatchMode_MATCH_MODE_PVP_CHALLENGE, matchpb.MatchMode_MATCH_MODE_POLARITY_5V5, matchpb.MatchMode_MATCH_MODE_JIANGHU_DUEL:
 		if row.TeamSizeMax != 0 {
-			return errors.New("1V1 / 5V5 / 切磋 / 物法易势 / 天墉生死状的人数由模式决定，team_size_max 必须为 0")
+			return errors.New("1V1 / 5V5 / PVP_CHALLENGE / POLARITY_5V5 / JIANGHU_DUEL team size is fixed by the mode, team_size_max must be 0")
 		}
 		if len(row.AllowedTeamSizes) > 0 {
-			return errors.New("固定人数模式不允许配置 allowed_team_sizes")
+			return errors.New("fixed-size modes must not configure allowed_team_sizes")
 		}
 	default:
-		return fmt.Errorf("不支持的匹配模式 %d", uint32(row.Mode))
+		return fmt.Errorf("unsupported match mode %d", uint32(row.Mode))
 	}
 	if len(row.AllowedTeamSizes) > 0 {
 		seenSizes := make(map[uint32]bool, len(row.AllowedTeamSizes))
 		for _, size := range row.AllowedTeamSizes {
 			if size == 0 || size > row.TeamSizeMax {
-				return fmt.Errorf("allowed_team_sizes 项 %d 超出 1..team_size_max(%d)", size, row.TeamSizeMax)
+				return fmt.Errorf("allowed_team_sizes entry %d is outside 1..team_size_max(%d)", size, row.TeamSizeMax)
 			}
 			if seenSizes[size] {
-				return fmt.Errorf("allowed_team_sizes 含重复人数档 %d", size)
+				return fmt.Errorf("allowed_team_sizes contains duplicate team size %d", size)
 			}
 			seenSizes[size] = true
 		}
@@ -361,7 +368,7 @@ func buildPools(maxSize map[templateKey]uint32, allowedSizes map[templateKey]map
 		switch key.mode {
 		case matchpb.MatchMode_MATCH_MODE_PVE_SOLO:
 			pools = append(pools, Pool{Mode: key.mode, ConfigId: key.configId, TeamSize: 1})
-		case matchpb.MatchMode_MATCH_MODE_PVE_TEAM, matchpb.MatchMode_MATCH_MODE_PVP_TEAM:
+		case matchpb.MatchMode_MATCH_MODE_PVE_TEAM, matchpb.MatchMode_MATCH_MODE_PVP_TEAM, matchpb.MatchMode_MATCH_MODE_SKILL_CLONE:
 			allowed := allowedSizes[key]
 			for size := uint32(1); size <= limit; size++ {
 				if len(allowed) > 0 && !allowed[size] {
@@ -513,6 +520,20 @@ func (c *Catalog) BattleSeconds(configId uint32) uint32 {
 	return min(dungeon.TimeLimitSeconds, MaxBattleSeconds)
 }
 
+// SkillCloneRuleForDungeon 返回模板对应的技能克隆规则枚举（15→1镜像百法，16→2暗弈共池，17→3万法归一，其余→0）。
+func (c *Catalog) SkillCloneRuleForDungeon(configId uint32) battlepb.SkillCloneRuleKind {
+	switch c.BossTrialKind(configId) {
+	case 15:
+		return battlepb.SkillCloneRuleKind_SKILL_CLONE_GLOBAL_SET
+	case 16:
+		return battlepb.SkillCloneRuleKind_SKILL_CLONE_TEAM_SPLIT
+	case 17:
+		return battlepb.SkillCloneRuleKind_SKILL_CLONE_SINGLE_SKILL
+	default:
+		return battlepb.SkillCloneRuleKind_SKILL_CLONE_NONE
+	}
+}
+
 // RoundLimit 返回引擎给这个模板定的回合上限，与引擎同一换算（见 EngineRoundDurationMs）。回合打满时引擎判
 // 进攻方（0 队）负，计分局把它改判平局（logic.ratedScoreA）。
 // 它和 BattleSeconds 是两个量：BattleSeconds 是 match 给的整场期限（缺省 180 秒、截断到 MaxBattleSeconds），
@@ -582,7 +603,7 @@ func buildTrialContexts(
 			continue
 		}
 		if entry.Id == 0 || entry.RuleVersion == 0 {
-			return nil, nil, nil, fmt.Errorf("catalog: TrialJournalEntry 行 id=%d 缺少有效 id 或 rule_version", entry.Id)
+			return nil, nil, nil, fmt.Errorf("catalog: TrialJournalEntry row id=%d is missing a valid id or rule_version", entry.Id)
 		}
 		key := trialVariantKey{
 			seasonId:   entry.SeasonId,
@@ -591,7 +612,7 @@ func buildTrialContexts(
 			variantKey: entry.VariantKey,
 		}
 		if prev, dup := byVariant[key]; dup {
-			return nil, nil, nil, fmt.Errorf("catalog: TrialJournalEntry 行 %d 与 %d 的 (season_id=%d, source_kind=%d, difficulty=%d, variant_key=%q) 重复",
+			return nil, nil, nil, fmt.Errorf("catalog: TrialJournalEntry rows %d and %d have a duplicate (season_id=%d, source_kind=%d, difficulty=%d, variant_key=%q)",
 				prev.Id, entry.Id, entry.SeasonId, entry.SourceKind, entry.Difficulty, entry.VariantKey)
 		}
 		byVariant[key] = entry

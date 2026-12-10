@@ -175,7 +175,7 @@ func allocateWorldChannelLineNumbers(svcCtx *svc.ServiceContext, zoneID uint32, 
 	raw, err := svcCtx.Redis.Eval(luaAllocWorldChannelLineNumbers,
 		[]string{worldChannelLineNoKey(zoneID, confID)}, args...)
 	if err != nil {
-		return nil, fmt.Errorf("线号分配脚本执行失败: %w", err)
+		return nil, fmt.Errorf("run channel number allocation script: %w", err)
 	}
 	return parseWorldChannelLineNumbers(raw, ids)
 }
@@ -204,10 +204,10 @@ func sortedUniqueSceneIDs(sceneIDs []uint64) []uint64 {
 func parseWorldChannelLineNumbers(raw any, ids []uint64) (map[uint64]uint32, error) {
 	parts, ok := raw.([]any)
 	if !ok {
-		return nil, fmt.Errorf("线号分配脚本返回值类型非法: %T", raw)
+		return nil, fmt.Errorf("channel number allocation script returned an invalid type: %T", raw)
 	}
 	if len(parts) != 2*len(ids) {
-		return nil, fmt.Errorf("线号分配脚本返回 %d 个元素,期望 %d 个", len(parts), 2*len(ids))
+		return nil, fmt.Errorf("channel number allocation script returned %d elements, want %d", len(parts), 2*len(ids))
 	}
 
 	expected := make(map[uint64]struct{}, len(ids))
@@ -220,21 +220,21 @@ func parseWorldChannelLineNumbers(raw any, ids []uint64) (map[uint64]uint32, err
 		sceneRaw, lineRaw := toString(parts[i]), toString(parts[i+1])
 		sceneID, err := strconv.ParseUint(sceneRaw, 10, 64)
 		if err != nil {
-			return nil, fmt.Errorf("线号分配脚本返回的 scene_id 非法 %q: %w", sceneRaw, err)
+			return nil, fmt.Errorf("channel number allocation script returned an invalid scene_id %q: %w", sceneRaw, err)
 		}
 		if _, wanted := expected[sceneID]; !wanted {
-			return nil, fmt.Errorf("线号分配脚本返回了输入之外的 scene_id %d", sceneID)
+			return nil, fmt.Errorf("channel number allocation script returned scene_id %d that was not in its input", sceneID)
 		}
 		if _, dup := lineNos[sceneID]; dup {
-			return nil, fmt.Errorf("线号分配脚本重复返回 scene_id %d", sceneID)
+			return nil, fmt.Errorf("channel number allocation script returned scene_id %d more than once", sceneID)
 		}
 		lineNo64, err := strconv.ParseUint(lineRaw, 10, 32)
 		if err != nil || lineNo64 == 0 {
-			return nil, fmt.Errorf("线号分配脚本给 scene_id %d 返回的线号非法 %q", sceneID, lineRaw)
+			return nil, fmt.Errorf("channel number allocation script gave scene_id %d an invalid channel number %q", sceneID, lineRaw)
 		}
 		lineNo := uint32(lineNo64)
 		if other, clash := owners[lineNo]; clash {
-			return nil, fmt.Errorf("线号分配脚本把线号 %d 同时给了 scene_id %d 与 %d", lineNo, other, sceneID)
+			return nil, fmt.Errorf("channel number allocation script assigned channel number %d to both scene_id %d and %d", lineNo, other, sceneID)
 		}
 		lineNos[sceneID] = lineNo
 		owners[lineNo] = sceneID
@@ -344,11 +344,11 @@ func publishWorldChannelDirectory(svcCtx *svc.ServiceContext, zoneID uint32, con
 	// 最多让它两边都读到,下面按回收中处理。
 	activeMembers, err := svcCtx.Redis.Smembers(worldChannelsKey(zoneID, confID))
 	if err != nil {
-		return nil, metrics.ChannelDirectoryPublishError, fmt.Errorf("读在役线集合失败: %w", err)
+		return nil, metrics.ChannelDirectoryPublishError, fmt.Errorf("read active world channel set: %w", err)
 	}
 	drainingMembers, err := svcCtx.Redis.Smembers(worldDrainingSetKey(zoneID, confID))
 	if err != nil {
-		return nil, metrics.ChannelDirectoryPublishError, fmt.Errorf("读回收中线集合失败: %w", err)
+		return nil, metrics.ChannelDirectoryPublishError, fmt.Errorf("read draining world channel set: %w", err)
 	}
 	activeIDs := parseWorldChannelMembers(activeMembers)
 	drainingIDs := parseWorldChannelMembers(drainingMembers)
@@ -384,7 +384,7 @@ func publishWorldChannelDirectory(svcCtx *svc.ServiceContext, zoneID uint32, con
 			// 回收中的线状态已定,不必再读节点映射(排空收尾时它的映射本来就会先被删)。
 			nodeID, nodeErr := svcCtx.Redis.Get(sceneNodeKey(zoneID, sceneID))
 			if nodeErr != nil {
-				return nil, metrics.ChannelDirectoryPublishError, fmt.Errorf("读 scene %d 的节点映射失败: %w", sceneID, nodeErr)
+				return nil, metrics.ChannelDirectoryPublishError, fmt.Errorf("read node mapping of scene %d: %w", sceneID, nodeErr)
 			}
 			nodeUsable = worldChannelNodeUsable(svcCtx, zoneID, nodeID)
 		}
@@ -414,13 +414,13 @@ func publishWorldChannelDirectory(svcCtx *svc.ServiceContext, zoneID uint32, con
 	}
 	payload, err := proto.Marshal(directory)
 	if err != nil {
-		return nil, metrics.ChannelDirectoryPublishError, fmt.Errorf("序列化目录失败: %w", err)
+		return nil, metrics.ChannelDirectoryPublishError, fmt.Errorf("marshal channel directory: %w", err)
 	}
 	// 值是 protobuf 字节,直接当 Go string 写(Redis 字符串二进制安全;player:{id}:location 同款)。
 	ttlSeconds := worldChannelDirectoryTTLSeconds(cfg.EffectiveDirectoryRefreshSeconds(),
 		svcCtx.Config.EffectiveLeaderLockTTLSeconds())
 	if err := svcCtx.Redis.Setex(worldChannelDirectoryKey(zoneID, confID), string(payload), ttlSeconds); err != nil {
-		return nil, metrics.ChannelDirectoryPublishError, fmt.Errorf("写目录失败: %w", err)
+		return nil, metrics.ChannelDirectoryPublishError, fmt.Errorf("write channel directory: %w", err)
 	}
 	return directory, metrics.ChannelDirectoryPublishOK, nil
 }

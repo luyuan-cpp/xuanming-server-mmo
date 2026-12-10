@@ -154,7 +154,7 @@ func migrateUp(ctx context.Context, db *sql.DB, opts schemamigrate.Options) (sch
 
 func validateMigrationFlags(migrateOnly, allowModify bool) error {
 	if allowModify && !migrateOnly {
-		return errors.New("-allow-modify 必须与 -migrate 一起使用;常驻启动不允许 MODIFY COLUMN")
+		return errors.New("-allow-modify must be used together with -migrate; a resident start does not allow MODIFY COLUMN")
 	}
 	return nil
 }
@@ -250,12 +250,12 @@ func runTrade(c config.Config) (runErr error) {
 	fenceErr := rolefence.VerifySchema(fenceCtx, svcCtx.DB)
 	fenceCancel()
 	if fenceErr != nil {
-		return fmt.Errorf("[trade] role_fence 表不可用,先执行 %s: %w", migrateRemedyCommand, fenceErr)
+		return fmt.Errorf("[trade] role_fence table is unavailable, run %s first: %w", migrateRemedyCommand, fenceErr)
 	}
 	// 没配协调者密钥拒启:参与者不可达时过户和删角会一直被拒,不如在启动时暴露。
 	participant, err := rolefence.NewParticipantServer(svcCtx.DB, commerce.RolePending, commerce.RolePurge, os.Getenv(rolefence.CoordinatorSecretEnv))
 	if err != nil {
-		return fmt.Errorf("[trade] 角色护栏参与者装配失败: %w", err)
+		return fmt.Errorf("[trade] role fence participant setup failed: %w", err)
 	}
 	if exitRequested(ctx) {
 		return nil
@@ -270,7 +270,7 @@ func runTrade(c config.Config) (runErr error) {
 		return err
 	}
 
-	// 启动时领第一段 listing_id / op_id:只为尽早暴露"BootstrapTags 漏登记 / data_service 不通",失败只告警。
+	// 启动时领第一段 listing_id / op_id:只为尽早暴露"IdSegment.Tags 漏登记 / data_service 不通",失败只告警。
 	if finish, err := root.Enter(); err == nil {
 		func() { defer finish(); svcCtx.WarmListingIDSegment() }()
 	} else if !errors.Is(err, drainproof.ErrClosed) {
@@ -329,7 +329,7 @@ func runTrade(c config.Config) (runErr error) {
 		close(serverReady)
 	})
 	if err != nil {
-		return fmt.Errorf("trade RPC 构造失败: %w", err)
+		return fmt.Errorf("trade RPC server construction failed: %w", err)
 	}
 	s.AddOptions(grpckeepalive.ServerOption(0, 0))
 	// go-zero 自带拦截器在 NewServer 里已先加入,位于下面这条链的外层。
@@ -357,7 +357,7 @@ func runTrade(c config.Config) (runErr error) {
 		var startErr error
 		defer func() {
 			if recovered := recover(); recovered != nil {
-				startErr = fmt.Errorf("gRPC Start 失败: %v", recovered)
+				startErr = fmt.Errorf("gRPC Start failed: %v", recovered)
 			}
 			serveErr <- startErr
 			close(serveDone)
@@ -369,7 +369,7 @@ func runTrade(c config.Config) (runErr error) {
 	case <-ctx.Done():
 		return nil
 	case err := <-serveErr:
-		return fmt.Errorf("trade gRPC 监听未就绪: %v", err)
+		return fmt.Errorf("trade gRPC listener is not ready: %v", err)
 	}
 
 	advertiseHost := advertisedHost(listenHost)
@@ -394,7 +394,7 @@ func runTrade(c config.Config) (runErr error) {
 		if ctx.Err() != nil {
 			return nil // 注册期间收到退出信号:按正常退出收尾
 		}
-		return fmt.Errorf("trade 节点注册 etcd 失败: %w", err)
+		return fmt.Errorf("trade node registration in etcd failed: %w", err)
 	}
 	shutdown.Unregister = nr.Close
 	nr.KeepAlive()
@@ -446,7 +446,7 @@ func runTrade(c config.Config) (runErr error) {
 	case <-ctx.Done():
 		logx.Info("[trade] Received shutdown signal; deregistering before draining RPCs")
 	case err := <-serveErr:
-		return fmt.Errorf("trade gRPC 服务提前退出: %v", err)
+		return fmt.Errorf("trade gRPC server exited early: %v", err)
 	}
 	return nil // 收尾在 defer 里按 注销 → 排空 → 关资源 → 框架收尾 执行
 }
@@ -537,18 +537,18 @@ func schemaOptions() schemamigrate.Options {
 func ensureSchema(ctx context.Context, db *sql.DB, c config.Config, up, plan schemaRunner) error {
 	opts := schemaOptions()
 	if c.ShouldAutoMigrate() {
-		return errors.New("常驻服务禁止自动DDL，请关闭AutoMigrate并显式运行 -migrate")
+		return errors.New("resident service must not run automatic DDL, disable AutoMigrate and run -migrate explicitly")
 	}
 
 	report, err := plan(ctx, db, opts)
 	logReport("schemamigrate.Plan", report)
 	if err != nil {
-		return fmt.Errorf("[trade] Schema.AutoMigrate=false,启动期检查表结构失败(库 %s),拒绝启动;确认库可达后执行 %s: %w",
+		return fmt.Errorf("[trade] Schema.AutoMigrate=false, startup schema check failed (database %s), refusing to start; once the database is reachable run %s: %w",
 			data.DatabaseName, migrateRemedyCommand, err)
 	}
 	if !report.Clean() {
-		return fmt.Errorf("[trade] Schema.AutoMigrate=false 且库 %s 与 proto/trade/trade_table.proto 不一致"+
-			"(待执行 %d 条、需人工 %d 项),拒绝启动;先执行 %s",
+		return fmt.Errorf("[trade] Schema.AutoMigrate=false and database %s does not match proto/trade/trade_table.proto"+
+			" (%d pending statements, %d manual items), refusing to start; run %s first",
 			data.DatabaseName, len(report.Statements), len(report.Manual), migrateRemedyCommand)
 	}
 	// Report.Clean() 只看 Statements 与 Manual,缺索引落在 Warnings 里,所以单独判。
@@ -567,9 +567,9 @@ func missingIndexError(r schemamigrate.Report) error {
 	if len(missing) == 0 {
 		return nil
 	}
-	return fmt.Errorf("[trade] 库 %s 缺 %d 个 proto 声明的普通索引,拒绝启动"+
-		"(schemamigrate 对已存在的表不自动补建;按告警里的表名与索引名手工 "+
-		"`ALTER TABLE <表> ADD INDEX <索引名> (<列...>);`,或在开发期直接删库重建): %s",
+	return fmt.Errorf("[trade] database %s is missing %d plain indexes declared in proto, refusing to start"+
+		" (schemamigrate does not create them on existing tables; using the table and index names from the warnings, run "+
+		"`ALTER TABLE <table> ADD INDEX <index> (<columns...>);` by hand, or drop and recreate the database during development): %s",
 		data.DatabaseName, len(missing), strings.Join(missing, "; "))
 }
 

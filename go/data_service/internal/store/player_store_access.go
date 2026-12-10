@@ -19,7 +19,9 @@ import (
 )
 
 // player_store 的访问(docs/design/player-save-direct-commit.md §6)。
-// 存盘本身在 go/db;data_service 只做建角初始行、账本与物品获取封禁表只读、交易冻结证据、判死释放,按 player_route 选库,走存档库连接池。
+// 存盘本身在 go/db;data_service 只做建角初始行、账本与物品获取封禁表只读、展示资料只读(选角目录外观投影取已提交的
+// appearance_id,docs/design/role-appearance-directory-projection.md;聊天展示皮肤;批量展示资料)、交易冻结证据、判死释放,
+// 按 player_route 选库,走存档库连接池。
 
 const (
 	playerStoreOwnerKind = int32(storepb.PlayerStoreKind_PLAYER_STORE_KIND_OWNER)
@@ -324,7 +326,7 @@ func readPlayerDisplaysIn(ctx context.Context, db *sql.DB, players []uint64) (ma
 		strings.Repeat(",?", len(players)-1) + ") AND kind IN (?,?)"
 	rows, err := db.QueryContext(ctx, query, args...)
 	if err != nil {
-		return nil, fmt.Errorf("读玩家展示资料: %w", err)
+		return nil, fmt.Errorf("read player display profiles: %w", err)
 	}
 	defer rows.Close()
 	out := make(map[uint64]*dspb.PlayerDisplay, len(players))
@@ -333,7 +335,7 @@ func readPlayerDisplaysIn(ctx context.Context, db *sql.DB, players []uint64) (ma
 		var kind int32
 		var payload []byte
 		if err := rows.Scan(&player, &kind, &payload); err != nil {
-			return nil, fmt.Errorf("读玩家展示资料: %w", err)
+			return nil, fmt.Errorf("read player display profiles: %w", err)
 		}
 		var row dbpb.PlayerDatabase
 		if err := proto.Unmarshal(payload, &row); err != nil {
@@ -356,7 +358,7 @@ func readPlayerDisplaysIn(ctx context.Context, db *sql.DB, players []uint64) (ma
 		}
 	}
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("读玩家展示资料: %w", err)
+		return nil, fmt.Errorf("read player display profiles: %w", err)
 	}
 	return out, nil
 }
@@ -434,7 +436,7 @@ func (s *AccountDirectoryStore) ReleaseDeadPlayerStoreHolder(ctx context.Context
 		}
 		if _, err := tx.ExecContext(ctx, "UPDATE player_store SET owner_epoch=?,holder_instance=?,released=1 WHERE player_id=? AND kind=?",
 			ownerEpoch+1, []byte{}, playerID, playerStoreOwnerKind); err != nil {
-			return fmt.Errorf("释放玩家写权行: %w", err)
+			return fmt.Errorf("release the player_store owner row: %w", err)
 		}
 		return nil
 	})

@@ -1208,7 +1208,9 @@ func TestDeliverNowSkipsWhenBudgetTooSmall(t *testing.T) {
 // ── 推送 ──────────────────────────────────────────────────────
 
 // TestOnAssetFinalizedPushKinds:异步终结只推本人;DONATE → FUNDS_CHANGED,
-// SHOP / ACTIVITY_REWARD → DELIVERY_DONE(X-08:生成常量带前缀)。
+// SHOP / ACTIVITY_REWARD / WAR_REWARD / BOUNTY_PAYOUT → DELIVERY_DONE(X-08:生成常量带前缀)。
+// 帮战两种入账与活动奖励同一口径:客户端收到 DELIVERY_DONE 只重拉背包,不去拉经济页;
+// 不推 WAR_UPDATED —— 那一类发给全帮、意思是"帮战总览变了",而入账只改了本人的背包。
 func TestOnAssetFinalizedPushKinds(t *testing.T) {
 	cases := []struct {
 		name string
@@ -1218,6 +1220,9 @@ func TestOnAssetFinalizedPushKinds(t *testing.T) {
 		{"捐献", pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_DONATE, pb.GuildChangeKind_GUILD_CHANGE_KIND_FUNDS_CHANGED},
 		{"兑换", pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_SHOP, pb.GuildChangeKind_GUILD_CHANGE_KIND_DELIVERY_DONE},
 		{"活动奖励", pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_ACTIVITY_REWARD, pb.GuildChangeKind_GUILD_CHANGE_KIND_DELIVERY_DONE},
+		{"帮战奖励", pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_WAR_REWARD, pb.GuildChangeKind_GUILD_CHANGE_KIND_DELIVERY_DONE},
+		{"追杀赏金", pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT, pb.GuildChangeKind_GUILD_CHANGE_KIND_DELIVERY_DONE},
+		{"帮徽买断退款", pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_REFUND, pb.GuildChangeKind_GUILD_CHANGE_KIND_DELIVERY_DONE},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -1239,21 +1244,129 @@ func TestOnAssetFinalizedPushKinds(t *testing.T) {
 	}
 }
 
-// TestOnAssetFinalizedSkipsSyncDelivery:同步投递里终结的不推 —— 调用方手上就是回包。
+// TestOnAssetFinalizedSkipsSyncDelivery:同步投递里终结的不推 —— 调用方手上就是回包。覆盖每一种会推本人的指令:
+// 经济三种、帮战两种入账、追杀令托管(两种结局),以及帮徽买断没扣成(扣到账那一支要读帮会,见 guild_emblem_logic_test.go)。
 // 标记必须穿过 assetop 的 settleContext(context.WithoutCancel 只丢取消、保留值)。
 func TestOnAssetFinalizedSkipsSyncDelivery(t *testing.T) {
+	cases := []struct {
+		kind   pb.GuildAssetOpKind
+		status assetop.Status
+	}{
+		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_DONATE, assetop.StatusApplied},
+		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_SHOP, assetop.StatusApplied},
+		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_ACTIVITY_REWARD, assetop.StatusApplied},
+		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_WAR_REWARD, assetop.StatusApplied},
+		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT, assetop.StatusApplied},
+		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_ESCROW, assetop.StatusApplied},
+		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_ESCROW, assetop.StatusRejected},
+		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_UNLOCK, assetop.StatusRejected},
+		{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_REFUND, assetop.StatusApplied},
+	}
+	for _, tc := range cases {
+		n := &recordingNotifier{}
+		l := NewGuildLogic(nil, nil, nil, nil, WithNotifier(n))
+		op := data.FinalizedOp{OpID: 1, PlayerID: 42, GuildID: 9, Kind: tc.kind, Status: tc.status}
+
+		l.OnAssetFinalized(withSyncDelivery(context.Background()), op)
+		settle, cancel := context.WithTimeout(context.WithoutCancel(withSyncDelivery(context.Background())), time.Second)
+		l.OnAssetFinalized(settle, op)
+		cancel()
+
+		assert.Zero(t, n.total(), "kind=%s status=%s", tc.kind, tc.status)
+	}
+	assert.False(t, isSyncDelivery(context.Background()))
+}
+
+// TestOnAssetFinalizedWarCreditNotDeliveredTellsTheRecipient:帮战入账(WAR_REWARD / BOUNTY_PAYOUT)没有全部到账
+// (被拒、中止、放弃、只到一部分)时推 WAR_CREDIT_NOT_DELIVERED,只推收款人本人;到账照旧 DELIVERY_DONE(TestOnAssetFinalizedPushKinds)。
+// 帮战没有"最近结果"页可拉,只推 DELIVERY_DONE 的话玩家重拉背包什么也没多,不知道这笔没到。同步投递路径不推(回包里有结局)。
+func TestOnAssetFinalizedWarCreditNotDeliveredTellsTheRecipient(t *testing.T) {
+	kinds := []pb.GuildAssetOpKind{pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_WAR_REWARD, pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_PAYOUT}
+	statuses := []assetop.Status{assetop.StatusRejected, assetop.StatusAborted, assetop.StatusAbandoned, assetop.StatusAppliedPartial}
+	for _, kind := range kinds {
+		for _, status := range statuses {
+			n := &recordingNotifier{}
+			l := NewGuildLogic(nil, nil, nil, nil, WithNotifier(n))
+			op := data.FinalizedOp{OpID: 1, PlayerID: 42, GuildID: 9, Kind: kind, Status: status}
+
+			l.OnAssetFinalized(context.Background(), op)
+
+			pushes := n.pushesOf(pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_CREDIT_NOT_DELIVERED)
+			require.Len(t, pushes, 1, "kind=%s status=%s", kind, status)
+			assert.Equal(t, 1, n.total(), "kind=%s status=%s:不再另推 DELIVERY_DONE", kind, status)
+			assert.Zero(t, pushes[0].change.GetActorPlayerId())
+			assert.Equal(t, uint64(42), pushes[0].change.GetTargetPlayerId())
+			assert.Equal(t, []uint64{42}, pushes[0].recipients, "只推收款人本人")
+
+			l.OnAssetFinalized(withSyncDelivery(context.Background()), op)
+			assert.Equal(t, 1, n.total(), "kind=%s status=%s:同步投递路径不推", kind, status)
+		}
+	}
+}
+
+// TestOnAssetFinalizedBountyEscrowTellsOnlyTheIssuer:追杀令托管在后台循环里终结,只把结局告诉发布人本人 ——
+// 扣到账(追杀令生效)→ WAR_BOUNTY_ACTIVATED;其余终态一律作废 → WAR_BOUNTY_ESCROW_FAILED,包括只扣到一部分
+// (data.applyCounterparty 同一口径;扣到的那部分转人工补偿)。与发单当场到账时一致:那条路也只回发布人自己,不推本帮、不推目标。
+// 摘要不 bump:追杀令只在帮战总览里,帮战总览不挂摘要(assetFinalizedSyncDomains)。
+func TestOnAssetFinalizedBountyEscrowTellsOnlyTheIssuer(t *testing.T) {
+	activated := pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_BOUNTY_ACTIVATED
+	failed := pb.GuildChangeKind_GUILD_CHANGE_KIND_WAR_BOUNTY_ESCROW_FAILED
+	cases := []struct {
+		status assetop.Status
+		want   pb.GuildChangeKind
+	}{
+		{assetop.StatusApplied, activated},
+		{assetop.StatusAppliedPartial, failed},
+		{assetop.StatusRejected, failed},
+		{assetop.StatusAborted, failed},
+		{assetop.StatusAbandoned, failed},
+	}
+	for _, tc := range cases {
+		t.Run(tc.status.String(), func(t *testing.T) {
+			n := &recordingNotifier{}
+			rec := &recordingSyncBumper{}
+			l := NewGuildLogic(nil, nil, nil, nil, WithNotifier(n), WithSyncBumper(rec))
+
+			l.OnAssetFinalized(context.Background(), data.FinalizedOp{
+				OpID: 1, PlayerID: 42, GuildID: 9, Kind: pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_BOUNTY_ESCROW, Status: tc.status,
+			})
+
+			pushes := n.pushesOf(tc.want)
+			require.Len(t, pushes, 1)
+			assert.Equal(t, 1, n.total(), "只推一条,不再落到未知种类")
+			assert.Equal(t, uint64(9), pushes[0].change.GetGuildId(), "guild_id 填发单帮会")
+			assert.Zero(t, pushes[0].change.GetActorPlayerId(), "后台终结没有操作者")
+			assert.Equal(t, uint64(42), pushes[0].change.GetTargetPlayerId(), "客户端按 target 认领结局")
+			assert.Equal(t, []uint64{42}, pushes[0].recipients, "只告诉发布人")
+			assert.Empty(t, rec.domainsOf(42), "帮战总览不挂摘要")
+		})
+	}
+}
+
+// TestOnAssetFinalizedEmblemRefundNotDeliveredDoesNotPush:帮徽买断退款被拒 / 中止 / 放弃时背包没变,推 DELIVERY_DONE
+// 等于告诉客户端"到账了";这一笔只剩人工补偿(数据层打 ERROR)。部分到账背包确有变化,照推 DELIVERY_DONE。
+// 摘要照常只 bump 本人的活动页(assetFinalizedSyncDomains)。
+func TestOnAssetFinalizedEmblemRefundNotDeliveredDoesNotPush(t *testing.T) {
+	for _, status := range []assetop.Status{assetop.StatusRejected, assetop.StatusAborted, assetop.StatusAbandoned} {
+		n := &recordingNotifier{}
+		rec := &recordingSyncBumper{}
+		l := NewGuildLogic(nil, nil, nil, nil, WithNotifier(n), WithSyncBumper(rec))
+
+		l.OnAssetFinalized(context.Background(), data.FinalizedOp{
+			OpID: 1, PlayerID: 42, GuildID: 9, Kind: pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_REFUND, Status: status,
+		})
+
+		assert.Zero(t, n.total(), "status=%s", status)
+		require.Equal(t, 1, rec.count(), "status=%s", status)
+		assert.Equal(t, []uint64{42}, rec.calls[0].players)
+	}
+
 	n := &recordingNotifier{}
 	l := NewGuildLogic(nil, nil, nil, nil, WithNotifier(n))
-	op := data.FinalizedOp{OpID: 1, PlayerID: 42, GuildID: 9,
-		Kind: pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_DONATE, Status: assetop.StatusApplied}
-
-	l.OnAssetFinalized(withSyncDelivery(context.Background()), op)
-	settle, cancel := context.WithTimeout(context.WithoutCancel(withSyncDelivery(context.Background())), time.Second)
-	defer cancel()
-	l.OnAssetFinalized(settle, op)
-
-	assert.Zero(t, n.total())
-	assert.False(t, isSyncDelivery(context.Background()))
+	l.OnAssetFinalized(context.Background(), data.FinalizedOp{
+		OpID: 1, PlayerID: 42, GuildID: 9, Kind: pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_REFUND, Status: assetop.StatusAppliedPartial,
+	})
+	assert.Len(t, n.pushesOf(pb.GuildChangeKind_GUILD_CHANGE_KIND_DELIVERY_DONE), 1, "部分到账:背包有变化,重拉")
 }
 
 // TestOnAssetFinalizedUnknownKindDoesNotPush:推一个猜出来的类型,客户端会去拉错的页面。

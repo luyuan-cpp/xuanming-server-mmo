@@ -9,6 +9,7 @@
 
 **Created:** 2026-09-17
 **状态:** 设计完成,**未落码、未编译、未验证**。20 个批次每批开工前单独取得用户授权(AGENTS.md §10.2)。
+**2026-12-08 发号口径注:** 各篇写到的 `id_segment` 表、`id_segment_store.go`、`BootstrapTags`「四处登记」、`-migrate` 种号段行、`SELECT biz_tag FROM id_segment` 验收,以及「清库保留 testdb 的 id_segment」,都是 2026-10-30 发号器迁到 etcd 之前的做法,已经作废。现在新增种类在 `IdSegment.Tags` 三处登记([player-data-tidb-scaling-plan.md](../player-data-tidb-scaling-plan.md) §6.4);dev 清 etcd 时保留 `/id_issuer/`、`/id_registry/`([发号器运维手册](../../ops/id-issuer-runbook.md) §1)。
 **上一期:** [guild-zone-client-access.md](../guild-zone-client-access.md)(帮会按 zone 隔离接入,2026-09-14 已由 Codex 全链验证)
 
 ## 0. 一句话

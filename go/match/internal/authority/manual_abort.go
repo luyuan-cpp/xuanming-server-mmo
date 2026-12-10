@@ -45,15 +45,15 @@ import (
 
 var (
 	// ErrManualNotFound:没有这一局成局。
-	ErrManualNotFound = errors.New("人工处置：没有这一局成局")
+	ErrManualNotFound = errors.New("manual resolution: no formation for this battle")
 	// ErrManualNotAllowed:前置条件不满足,具体原因码见 *ManualRefusal。未改动任何行。
-	ErrManualNotAllowed = errors.New("人工处置：前置条件不满足")
+	ErrManualNotAllowed = errors.New("manual resolution: precondition not met")
 	// ErrManualChanged:锁内成局摘要与操作员核对过的不符(成局在 SHOW 之后变化)。未改动,重新 SHOW。
-	ErrManualChanged = errors.New("人工处置：成局在核对之后已变化")
+	ErrManualChanged = errors.New("manual resolution: formation changed after it was checked")
 	// ErrManualAlreadyResolved:这一局已有终局决定(另一位操作员或自动路径已处理)。未改动。
-	ErrManualAlreadyResolved = errors.New("人工处置：这一局已有终局决定")
+	ErrManualAlreadyResolved = errors.New("manual resolution: this battle already has an outcome decision")
 	// ErrManualCommitUnknown:ABORT 事务提交结果未知。绝不报成功,先 SHOW 重查:有 source=MANUAL_ABORT 的终局与审计行即已完成。
-	ErrManualCommitUnknown = errors.New("人工处置：ABORT 提交结果未知")
+	ErrManualCommitUnknown = errors.New("manual resolution: ABORT commit outcome unknown")
 )
 
 // 人工处置不可放行的原因码(ASCII,低基数,运维工具原样打印;含义见 docs/ops/match-formation-manual-abort-runbook.md §3)。
@@ -115,13 +115,13 @@ func ValidateManualAudit(operator, reason string) error {
 func validateManualText(name, value string, maxBytes int) error {
 	switch {
 	case strings.TrimSpace(value) == "":
-		return fmt.Errorf("%s 不能为空", name)
+		return fmt.Errorf("%s must not be empty", name)
 	case len(value) > maxBytes:
-		return fmt.Errorf("%s 超过 %d 字节", name, maxBytes)
+		return fmt.Errorf("%s exceeds %d bytes", name, maxBytes)
 	case !utf8.ValidString(value):
-		return fmt.Errorf("%s 不是合法 UTF-8", name)
+		return fmt.Errorf("%s is not valid UTF-8", name)
 	case strings.IndexFunc(value, unicode.IsControl) >= 0:
-		return fmt.Errorf("%s 不能含控制字符", name)
+		return fmt.Errorf("%s must not contain control characters", name)
 	}
 	return nil
 }
@@ -303,10 +303,10 @@ const StrandedFormationPageMax = 100
 // original_mismatch 要解原件才判得出,只在这里列出。
 func (s *Store) ListStrandedFormations(ctx context.Context, after ExpiredOutcomeCursor, limit int) ([]*pb.StrandedFormation, ExpiredOutcomeCursor, uint64, error) {
 	if s == nil || s.DB == nil {
-		return nil, after, 0, errors.New("人工处置权威未装配")
+		return nil, after, 0, errors.New("manual resolution authority not wired")
 	}
 	if limit < 1 || limit > StrandedFormationPageMax {
-		return nil, after, 0, fmt.Errorf("每页条数必须在 1..%d", StrandedFormationPageMax)
+		return nil, after, 0, fmt.Errorf("page size must be in 1..%d", StrandedFormationPageMax)
 	}
 	stamp, err := s.Now(ctx)
 	if err != nil {
@@ -377,7 +377,7 @@ func (s *Store) listedFormation(ctx context.Context, battle, stamp uint64) (*pb.
 // 成局行本身解不开(formationUnreadable)时投影为 nil、回 formation_unreadable 拒绝:换一次读也不会好,不当成可重试的读库失败。
 func (s *Store) ShowStrandedFormation(ctx context.Context, battle uint64) (*pb.StrandedFormation, uint64, error) {
 	if s == nil || s.DB == nil {
-		return nil, 0, errors.New("人工处置权威未装配")
+		return nil, 0, errors.New("manual resolution authority not wired")
 	}
 	f, err := s.Formation(ctx, battle)
 	switch {
@@ -420,7 +420,7 @@ type ManualAbortRequest struct {
 // ErrManualAlreadyResolved 都没有改动任何行;ErrManualCommitUnknown 是提交结果未知;其余是读写失败(事务已回滚,未改动)。
 func (s *Store) ManualAbortFormation(ctx context.Context, req ManualAbortRequest) (*pb.StrandedFormation, uint64, error) {
 	if s == nil || s.DB == nil {
-		return nil, 0, errors.New("人工处置权威未装配")
+		return nil, 0, errors.New("manual resolution authority not wired")
 	}
 	if req.BattleID == 0 || req.ExpectDigest == "" || ValidateManualAudit(req.Operator, req.Reason) != nil {
 		return nil, 0, refuseManual(manualRefuseInvalidRequest)
@@ -455,7 +455,7 @@ func (s *Store) ManualAbortFormation(ctx context.Context, req ManualAbortRequest
 		return view, stamp, verdict
 	}
 	if digest != req.ExpectDigest {
-		return view, stamp, fmt.Errorf("%w: 锁内摘要 %s,核对过的是 %s", ErrManualChanged, digest, req.ExpectDigest)
+		return view, stamp, fmt.Errorf("%w: digest under lock %s, checked digest %s", ErrManualChanged, digest, req.ExpectDigest)
 	}
 	if verdict != nil {
 		return view, stamp, verdict

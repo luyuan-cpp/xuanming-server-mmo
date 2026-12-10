@@ -40,7 +40,7 @@ func TestGrpcServiceHandler_RefusesShapesTheScannerAcceptsButCodeParserDrops(t *
 				return replaceGrpcFixtureOnce(t, code, createDefinition,
 					withoutSection+begin+"\n#include \"infra/agones/agones_gameserver_lifecycle.h\"\n"+end+"\n")
 			},
-			want: "函数外的非空守护段没有去处",
+			want: "non-empty code section outside any function has no place to go",
 		},
 		{
 			// 同一 Handle* 定义两次(#if / #else):扫描器认为两处各是自己函数的第一个段;codeParser 后段覆盖前段。
@@ -51,7 +51,7 @@ func TestGrpcServiceHandler_RefusesShapesTheScannerAcceptsButCodeParserDrops(t *
 				return replaceGrpcFixtureOnce(t, skeleton, createDefinition,
 					"#if defined(MMORPG_NEW_PERMIT)\n"+newer+"#else\n"+older+"#endif\n")
 			},
-			want: createKey + " 再次取到守护段",
+			want: createKey + " takes a code section again",
 		},
 		{
 			// 段内某行夹带结束标记文本:扫描器只认整行结束标记,整段照常;codeParser 按行内含结束标记提前闭合,
@@ -61,7 +61,7 @@ func TestGrpcServiceHandler_RefusesShapesTheScannerAcceptsButCodeParserDrops(t *
 				return fillGrpcPreservationSection(t, skeleton, "void "+createKey, "",
 					"    // 段尾用 "+end+" 收口\n    create_scene_impl(*request, *response);")
 			},
-			want: "守护段结束标记没有对应开始标记",
+			want: "code section end marker has no matching begin marker",
 		},
 		{
 			// 最后一个 Handle* 的段被删、结束括号带注释(不是函数体结束行):codeParser 停在它的函数体里,
@@ -76,7 +76,7 @@ func TestGrpcServiceHandler_RefusesShapesTheScannerAcceptsButCodeParserDrops(t *
 				return fillGrpcPreservationSection(t, code, "", "grpc.CreateScene.guard",
 					"    if (!ready_impl())\n    {\n        call->Reject(muduo_grpc::Status(muduo_grpc::StatusCode::kUnavailable, \"not_ready\"));\n        return;\n    }")
 			},
-			want: "HandleAssetAckReceipt 体:grpc.CreateScene.guard",
+			want: "HandleAssetAckReceipt body:grpc.CreateScene.guard",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -90,7 +90,7 @@ func TestGrpcServiceHandler_RefusesShapesTheScannerAcceptsButCodeParserDrops(t *
 			}
 
 			message := recoverGrpcGenerationPanic(t, func() { GetGrpcServiceHandlerCppStr(cppPath, methods, "", "") })
-			for _, want := range []string{cppPath, tc.want, "拒绝生成"} {
+			for _, want := range []string{cppPath, tc.want, "refusing to generate"} {
 				if !strings.Contains(message, want) {
 					t.Fatalf(".cpp 拒绝信息缺少 %q:\n%s", want, message)
 				}

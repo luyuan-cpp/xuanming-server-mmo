@@ -85,6 +85,7 @@ func (s *Service) publish(ctx context.Context, caller uint64, commits []*CommitR
 				continue
 			}
 			s.pushCommit(ctx, caller, c)
+			s.revokeVoiceAfterCommit(ctx, c)
 			// tid 发生变化的人:新加入者与移出者(解散时移出者即全员,§F.3)。
 			refresh = append(refresh, c.Decision.Joined...)
 			refresh = append(refresh, c.Decision.Left...)
@@ -323,7 +324,7 @@ func (s *Service) refreshScene(ctx context.Context, playerId uint64) {
 // key = player_id(AGENTS §7 #3)。复用 match 的 Kafka writer(CommandPartitionBalancer 遵守显式分区)。
 func writeSceneCommand(ctx context.Context, svcCtx *svc.ServiceContext, cmd *kafkapb.SceneCommand) error {
 	if svcCtx.Kafka == nil {
-		return errors.New("team: Kafka writer 未初始化")
+		return errors.New("team: Kafka writer not initialized")
 	}
 	value, err := proto.Marshal(cmd)
 	if err != nil {

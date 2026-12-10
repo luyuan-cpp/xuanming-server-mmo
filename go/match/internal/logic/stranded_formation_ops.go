@@ -64,7 +64,7 @@ var manualResolutionEnvironmentRe = regexp.MustCompile(`^[A-Za-z0-9._-]{1,64}$`)
 // 运维按工单上写明的环境名填 -expect-target,不从 show 的输出照抄。缺了或不合规回错误,入口随之关闭(fail-closed)。
 func ManualResolutionTarget(c config.GlobalMatchConf) (string, error) {
 	if !manualResolutionEnvironmentRe.MatchString(c.ManualResolutionEnvironment) {
-		return "", errors.New("match: 人工处置入口缺少有效的 GlobalMatch.ManualResolutionEnvironment(本部署的环境名,1~64 个 ASCII 字母、数字或 . _ -)")
+		return "", errors.New("match: manual resolution entry requires a valid GlobalMatch.ManualResolutionEnvironment (this deployment's environment name, 1~64 ASCII letters, digits or . _ -)")
 	}
 	return c.ManualResolutionEnvironment, nil
 }
@@ -72,11 +72,11 @@ func ManualResolutionTarget(c config.GlobalMatchConf) (string, error) {
 // NewStrandedFormationOps 装配人工处置入口。密钥缺失或不足 32 字节返回错误,调用方据此保持未装配(入口关闭,fail-closed)。
 func NewStrandedFormationOps(store strandedFormationStore, secret, target, replica string) (*StrandedFormationOps, error) {
 	if store == nil || target == "" {
-		return nil, errors.New("match: 人工处置入口缺少成局权威或目标标识")
+		return nil, errors.New("match: manual resolution entry is missing the formation authority or target name")
 	}
 	verifier, err := serviceauth.New(map[string]string{config.ManualResolutionCaller: secret})
 	if err != nil {
-		return nil, errors.New("match: 人工处置调用方密钥缺失或不足32字节")
+		return nil, errors.New("match: manual resolution caller secret missing or shorter than 32 bytes")
 	}
 	if replica == "" {
 		replica = "unknown"
@@ -111,16 +111,16 @@ func NewStrandedFormationOpsFromConfig(store *authority.Store, c config.GlobalMa
 // 调用方不是 ops-formation 一律 PermissionDenied(确定的拒绝,不拖住排空证明)。
 func (o *StrandedFormationOps) verify(ctx context.Context, method string, in proto.Message) error {
 	if details, client := ctxkeys.GetSessionDetails(ctx); client && details != nil {
-		return status.Error(codes.PermissionDenied, "客户端不能调用人工处置入口")
+		return status.Error(codes.PermissionDenied, "clients cannot call the manual resolution entry")
 	}
 	if o == nil || o.verifier == nil {
 		logx.WithContext(ctx).Errorf("[FormationManual] Rejecting %s: entry is disabled (GlobalMatch.ManualResolutionSecretEnv not configured or its secret is invalid)", method)
-		return status.Error(codes.PermissionDenied, "人工处置入口未开启")
+		return status.Error(codes.PermissionDenied, "manual resolution entry is disabled")
 	}
 	caller, err := o.verifier.Verify(ctx, method, in)
 	if err != nil || caller != config.ManualResolutionCaller {
 		logx.WithContext(ctx).Errorf("[FormationManual] Rejecting %s: caller proof is invalid", method)
-		return status.Error(codes.PermissionDenied, "人工处置调用方证明无效")
+		return status.Error(codes.PermissionDenied, "manual resolution caller proof invalid")
 	}
 	return nil
 }
@@ -131,7 +131,7 @@ func (o *StrandedFormationOps) ListStrandedFormations(ctx context.Context, in *p
 		return nil, err
 	}
 	if in.GetLimit() < 1 || in.GetLimit() > authority.StrandedFormationPageMax {
-		return nil, status.Errorf(codes.InvalidArgument, "limit 必须在 1..%d", authority.StrandedFormationPageMax)
+		return nil, status.Errorf(codes.InvalidArgument, "limit must be in 1..%d", authority.StrandedFormationPageMax)
 	}
 	formations, next, stamp, err := o.store.ListStrandedFormations(ctx, authority.ExpiredOutcomeCursor{AfterRetryMs: in.GetAfterRetryAtMs(), AfterBattle: in.GetAfterBattleId()}, int(in.GetLimit()))
 	if err != nil {
@@ -147,7 +147,7 @@ func (o *StrandedFormationOps) ResolveStrandedFormation(ctx context.Context, in 
 		return nil, err
 	}
 	if in.GetBattleId() == 0 {
-		return nil, status.Error(codes.InvalidArgument, "缺少 battle_id")
+		return nil, status.Error(codes.InvalidArgument, "missing battle_id")
 	}
 	out := &pb.ResolveStrandedFormationResponse{Target: o.target, Replica: o.replica}
 	switch in.GetMode() {
@@ -161,14 +161,14 @@ func (o *StrandedFormationOps) ResolveStrandedFormation(ctx context.Context, in 
 	case pb.StrandedFormationMode_STRANDED_FORMATION_MODE_DRY_RUN, pb.StrandedFormationMode_STRANDED_FORMATION_MODE_ABORT:
 		return o.manualAbort(ctx, in, out)
 	default:
-		return nil, status.Error(codes.InvalidArgument, "mode 必须是 SHOW、DRY_RUN 或 ABORT")
+		return nil, status.Error(codes.InvalidArgument, "mode must be SHOW, DRY_RUN or ABORT")
 	}
 }
 
 // manualAbort 是 DRY_RUN / ABORT:校验参数、核对目标环境,再交给 Store 在锁内复核(DRY_RUN 回滚、ABORT 提交)。
 func (o *StrandedFormationOps) manualAbort(ctx context.Context, in *pb.ResolveStrandedFormationRequest, out *pb.ResolveStrandedFormationResponse) (*pb.ResolveStrandedFormationResponse, error) {
 	if in.GetExpectDigest() == "" {
-		return nil, status.Error(codes.InvalidArgument, "缺少 expect_digest:先 SHOW")
+		return nil, status.Error(codes.InvalidArgument, "missing expect_digest: run SHOW first")
 	}
 	if err := authority.ValidateManualAudit(in.GetOperatorName(), in.GetReason()); err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
@@ -191,7 +191,7 @@ func (o *StrandedFormationOps) manualAbort(ctx context.Context, in *pb.ResolveSt
 	if errors.Is(err, authority.ErrManualCommitUnknown) {
 		// 结局未知:回 Unavailable,发布准入据此 Hold 本副本的排空证明;绝不报成功。
 		logx.WithContext(ctx).Errorf("[FormationManual] ABORT commit outcome unknown battle_id=%d operator=%q: %v; rerun show before anything else", in.GetBattleId(), in.GetOperatorName(), err)
-		return nil, status.Error(codes.Unavailable, "ABORT 提交结果未知:先 show 重查,看到 source=MANUAL_ABORT 的终局即已完成")
+		return nil, status.Error(codes.Unavailable, "ABORT commit outcome unknown: rerun show first, an outcome with source=MANUAL_ABORT means it is already done")
 	}
 	o.reply(ctx, in.GetBattleId(), out, formation, stamp, err)
 	o.audit(ctx, in, out)

@@ -104,7 +104,7 @@ type SQLReferencePriceReader struct {
 
 func (r *SQLReferencePriceReader) ReferencePrice(ctx context.Context, itemConfigID, currencyType uint32, nowMs uint64) (ReferencePrice, error) {
 	if r == nil || r.DB == nil {
-		return ReferencePrice{ItemConfigID: itemConfigID, CurrencyType: currencyType, InsufficientSample: true}, errors.New("参考价存储未装配")
+		return ReferencePrice{ItemConfigID: itemConfigID, CurrencyType: currencyType, InsufficientSample: true}, errors.New("reference price store is not wired")
 	}
 	windowMs := r.WindowMs
 	if windowMs == 0 {

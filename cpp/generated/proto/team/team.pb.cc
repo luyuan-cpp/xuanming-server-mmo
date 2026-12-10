@@ -59,6 +59,16 @@ PROTOBUF_CONSTINIT ::google::protobuf::internal::ReflectionData
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fteam_2fteam_2eproto, /* tracker*/ nullptr,},
         // ::teampb::RecallTeamMembersRequest
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fteam_2fteam_2eproto, /* tracker*/ nullptr,},
+        // ::teampb::RequestTeamVoiceTokenRequest
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fteam_2fteam_2eproto, /* tracker*/ nullptr,},
+        // ::teampb::TeamVoiceLiveKitCredentials
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fteam_2fteam_2eproto, /* tracker*/ nullptr,},
+        // ::teampb::TeamVoiceWechatCredentials
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fteam_2fteam_2eproto, /* tracker*/ nullptr,},
+        // ::teampb::TeamVoiceDouyinCredentials
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fteam_2fteam_2eproto, /* tracker*/ nullptr,},
+        // ::teampb::RequestTeamVoiceTokenResponse
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fteam_2fteam_2eproto, /* tracker*/ nullptr,},
         // ::teampb::TeamResponse
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fteam_2fteam_2eproto, /* tracker*/ nullptr,},
         // ::teampb::TeamMatchIntent
@@ -250,6 +260,531 @@ const ::_pbi::ClassData* TransferLeaderRequest_get_class_data() {
   return TransferLeaderRequest_globals_.GetClassData();
 #else
   return TransferLeaderRequest_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
+class TeamVoiceWechatCredentials::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<TeamVoiceWechatCredentials>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(TeamVoiceWechatCredentials, _impl_._has_bits_);
+};
+
+constexpr TeamVoiceWechatCredentials::ParseTableT_ TeamVoiceWechatCredentials::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(TeamVoiceWechatCredentials, _impl_._has_bits_),
+      0, // no _extensions_
+      4, 24,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967280,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      4,  // num_field_entries
+      0,  // num_aux_entries
+      offsetof(ParseTableT_, field_names),  // no aux_entries
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::teampb::TeamVoiceWechatCredentials>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      // string signature = 4;
+      {::_pbi::TcParser::FastUS1,
+       {34, 2, 0,
+        PROTOBUF_FIELD_OFFSET(TeamVoiceWechatCredentials, _impl_.signature_)}},
+      // string group_id = 1;
+      {::_pbi::TcParser::FastUS1,
+       {10, 0, 0,
+        PROTOBUF_FIELD_OFFSET(TeamVoiceWechatCredentials, _impl_.group_id_)}},
+      // string nonce_str = 2;
+      {::_pbi::TcParser::FastUS1,
+       {18, 1, 0,
+        PROTOBUF_FIELD_OFFSET(TeamVoiceWechatCredentials, _impl_.nonce_str_)}},
+      // int64 time_stamp = 3;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TeamVoiceWechatCredentials, _impl_.time_stamp_), 3>(),
+       {24, 3, 0,
+        PROTOBUF_FIELD_OFFSET(TeamVoiceWechatCredentials, _impl_.time_stamp_)}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // string group_id = 1;
+      {PROTOBUF_FIELD_OFFSET(TeamVoiceWechatCredentials, _impl_.group_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string nonce_str = 2;
+      {PROTOBUF_FIELD_OFFSET(TeamVoiceWechatCredentials, _impl_.nonce_str_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // int64 time_stamp = 3;
+      {PROTOBUF_FIELD_OFFSET(TeamVoiceWechatCredentials, _impl_.time_stamp_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kInt64)},
+      // string signature = 4;
+      {PROTOBUF_FIELD_OFFSET(TeamVoiceWechatCredentials, _impl_.signature_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    }},
+    // no aux_entries
+    {{
+      "\41\10\11\0\11\0\0\0"
+      "teampb.TeamVoiceWechatCredentials"
+      "group_id"
+      "nonce_str"
+      "signature"
+    }},
+  };
+}
+
+
+inline constexpr TeamVoiceWechatCredentials::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        group_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        nonce_str_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        signature_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        time_stamp_{::int64_t{0}} {}
+
+template <typename>
+constexpr TeamVoiceWechatCredentials::TeamVoiceWechatCredentials(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL TeamVoiceWechatCredentials::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) TeamVoiceWechatCredentials(arena);
+}
+constexpr auto TeamVoiceWechatCredentials::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(TeamVoiceWechatCredentials), alignof(TeamVoiceWechatCredentials));
+}
+constexpr auto TeamVoiceWechatCredentials::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &TeamVoiceWechatCredentials::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<TeamVoiceWechatCredentials>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &TeamVoiceWechatCredentials::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<TeamVoiceWechatCredentials>(), &TeamVoiceWechatCredentials::ByteSizeLong,
+              &TeamVoiceWechatCredentials::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(TeamVoiceWechatCredentials, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[17],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fteam_2fteam_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct TeamVoiceWechatCredentialsGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr TeamVoiceWechatCredentialsGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 TeamVoiceWechatCredentials_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(TeamVoiceWechatCredentials::InternalGenerateClassData_(
+            _default, &TeamVoiceWechatCredentials_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<TeamVoiceWechatCredentials>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~TeamVoiceWechatCredentialsGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) TeamVoiceWechatCredentials _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<TeamVoiceWechatCredentials>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(TeamVoiceWechatCredentialsGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST TeamVoiceWechatCredentialsGlobalsTypeInternal TeamVoiceWechatCredentials_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* TeamVoiceWechatCredentials_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return TeamVoiceWechatCredentials_globals_.GetClassData();
+#else
+  return TeamVoiceWechatCredentials_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
+class TeamVoiceLiveKitCredentials::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<TeamVoiceLiveKitCredentials>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(TeamVoiceLiveKitCredentials, _impl_._has_bits_);
+};
+
+constexpr TeamVoiceLiveKitCredentials::ParseTableT_ TeamVoiceLiveKitCredentials::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(TeamVoiceLiveKitCredentials, _impl_._has_bits_),
+      0, // no _extensions_
+      4, 24,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967280,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      4,  // num_field_entries
+      0,  // num_aux_entries
+      offsetof(ParseTableT_, field_names),  // no aux_entries
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::teampb::TeamVoiceLiveKitCredentials>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      // string access_token = 4;
+      {::_pbi::TcParser::FastUS1,
+       {34, 3, 0,
+        PROTOBUF_FIELD_OFFSET(TeamVoiceLiveKitCredentials, _impl_.access_token_)}},
+      // string server_url = 1;
+      {::_pbi::TcParser::FastUS1,
+       {10, 0, 0,
+        PROTOBUF_FIELD_OFFSET(TeamVoiceLiveKitCredentials, _impl_.server_url_)}},
+      // string room_name = 2;
+      {::_pbi::TcParser::FastUS1,
+       {18, 1, 0,
+        PROTOBUF_FIELD_OFFSET(TeamVoiceLiveKitCredentials, _impl_.room_name_)}},
+      // string participant_identity = 3;
+      {::_pbi::TcParser::FastUS1,
+       {26, 2, 0,
+        PROTOBUF_FIELD_OFFSET(TeamVoiceLiveKitCredentials, _impl_.participant_identity_)}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // string server_url = 1;
+      {PROTOBUF_FIELD_OFFSET(TeamVoiceLiveKitCredentials, _impl_.server_url_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string room_name = 2;
+      {PROTOBUF_FIELD_OFFSET(TeamVoiceLiveKitCredentials, _impl_.room_name_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string participant_identity = 3;
+      {PROTOBUF_FIELD_OFFSET(TeamVoiceLiveKitCredentials, _impl_.participant_identity_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string access_token = 4;
+      {PROTOBUF_FIELD_OFFSET(TeamVoiceLiveKitCredentials, _impl_.access_token_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    }},
+    // no aux_entries
+    {{
+      "\42\12\11\24\14\0\0\0"
+      "teampb.TeamVoiceLiveKitCredentials"
+      "server_url"
+      "room_name"
+      "participant_identity"
+      "access_token"
+    }},
+  };
+}
+
+
+inline constexpr TeamVoiceLiveKitCredentials::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        server_url_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        room_name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        participant_identity_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        access_token_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()) {}
+
+template <typename>
+constexpr TeamVoiceLiveKitCredentials::TeamVoiceLiveKitCredentials(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL TeamVoiceLiveKitCredentials::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) TeamVoiceLiveKitCredentials(arena);
+}
+constexpr auto TeamVoiceLiveKitCredentials::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(TeamVoiceLiveKitCredentials), alignof(TeamVoiceLiveKitCredentials));
+}
+constexpr auto TeamVoiceLiveKitCredentials::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &TeamVoiceLiveKitCredentials::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<TeamVoiceLiveKitCredentials>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &TeamVoiceLiveKitCredentials::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<TeamVoiceLiveKitCredentials>(), &TeamVoiceLiveKitCredentials::ByteSizeLong,
+              &TeamVoiceLiveKitCredentials::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(TeamVoiceLiveKitCredentials, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[16],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fteam_2fteam_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct TeamVoiceLiveKitCredentialsGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr TeamVoiceLiveKitCredentialsGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 TeamVoiceLiveKitCredentials_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(TeamVoiceLiveKitCredentials::InternalGenerateClassData_(
+            _default, &TeamVoiceLiveKitCredentials_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<TeamVoiceLiveKitCredentials>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~TeamVoiceLiveKitCredentialsGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) TeamVoiceLiveKitCredentials _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<TeamVoiceLiveKitCredentials>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(TeamVoiceLiveKitCredentialsGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST TeamVoiceLiveKitCredentialsGlobalsTypeInternal TeamVoiceLiveKitCredentials_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* TeamVoiceLiveKitCredentials_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return TeamVoiceLiveKitCredentials_globals_.GetClassData();
+#else
+  return TeamVoiceLiveKitCredentials_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
+class TeamVoiceDouyinCredentials::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<TeamVoiceDouyinCredentials>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(TeamVoiceDouyinCredentials, _impl_._has_bits_);
+};
+
+constexpr TeamVoiceDouyinCredentials::ParseTableT_ TeamVoiceDouyinCredentials::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(TeamVoiceDouyinCredentials, _impl_._has_bits_),
+      0, // no _extensions_
+      4, 24,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967280,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      4,  // num_field_entries
+      0,  // num_aux_entries
+      offsetof(ParseTableT_, field_names),  // no aux_entries
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::teampb::TeamVoiceDouyinCredentials>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      // string token = 4;
+      {::_pbi::TcParser::FastUS1,
+       {34, 3, 0,
+        PROTOBUF_FIELD_OFFSET(TeamVoiceDouyinCredentials, _impl_.token_)}},
+      // string app_id = 1;
+      {::_pbi::TcParser::FastUS1,
+       {10, 0, 0,
+        PROTOBUF_FIELD_OFFSET(TeamVoiceDouyinCredentials, _impl_.app_id_)}},
+      // string channel_id = 2;
+      {::_pbi::TcParser::FastUS1,
+       {18, 1, 0,
+        PROTOBUF_FIELD_OFFSET(TeamVoiceDouyinCredentials, _impl_.channel_id_)}},
+      // string user_id = 3;
+      {::_pbi::TcParser::FastUS1,
+       {26, 2, 0,
+        PROTOBUF_FIELD_OFFSET(TeamVoiceDouyinCredentials, _impl_.user_id_)}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // string app_id = 1;
+      {PROTOBUF_FIELD_OFFSET(TeamVoiceDouyinCredentials, _impl_.app_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string channel_id = 2;
+      {PROTOBUF_FIELD_OFFSET(TeamVoiceDouyinCredentials, _impl_.channel_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string user_id = 3;
+      {PROTOBUF_FIELD_OFFSET(TeamVoiceDouyinCredentials, _impl_.user_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string token = 4;
+      {PROTOBUF_FIELD_OFFSET(TeamVoiceDouyinCredentials, _impl_.token_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    }},
+    // no aux_entries
+    {{
+      "\41\6\12\7\5\0\0\0"
+      "teampb.TeamVoiceDouyinCredentials"
+      "app_id"
+      "channel_id"
+      "user_id"
+      "token"
+    }},
+  };
+}
+
+
+inline constexpr TeamVoiceDouyinCredentials::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        app_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        channel_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        user_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        token_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()) {}
+
+template <typename>
+constexpr TeamVoiceDouyinCredentials::TeamVoiceDouyinCredentials(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL TeamVoiceDouyinCredentials::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) TeamVoiceDouyinCredentials(arena);
+}
+constexpr auto TeamVoiceDouyinCredentials::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(TeamVoiceDouyinCredentials), alignof(TeamVoiceDouyinCredentials));
+}
+constexpr auto TeamVoiceDouyinCredentials::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &TeamVoiceDouyinCredentials::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<TeamVoiceDouyinCredentials>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &TeamVoiceDouyinCredentials::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<TeamVoiceDouyinCredentials>(), &TeamVoiceDouyinCredentials::ByteSizeLong,
+              &TeamVoiceDouyinCredentials::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(TeamVoiceDouyinCredentials, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[18],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fteam_2fteam_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct TeamVoiceDouyinCredentialsGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr TeamVoiceDouyinCredentialsGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 TeamVoiceDouyinCredentials_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(TeamVoiceDouyinCredentials::InternalGenerateClassData_(
+            _default, &TeamVoiceDouyinCredentials_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<TeamVoiceDouyinCredentials>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~TeamVoiceDouyinCredentialsGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) TeamVoiceDouyinCredentials _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<TeamVoiceDouyinCredentials>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(TeamVoiceDouyinCredentialsGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST TeamVoiceDouyinCredentialsGlobalsTypeInternal TeamVoiceDouyinCredentials_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* TeamVoiceDouyinCredentials_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return TeamVoiceDouyinCredentials_globals_.GetClassData();
+#else
+  return TeamVoiceDouyinCredentials_class_data_.base();
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 }
 }  // namespace
@@ -457,7 +992,7 @@ constexpr auto TeamMemberView::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[18],
+      &file_reflection_data[23],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fteam_2fteam_2eproto,
@@ -647,7 +1182,7 @@ constexpr auto TeamMemberRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[27],
+      &file_reflection_data[32],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fteam_2fteam_2eproto,
@@ -808,7 +1343,7 @@ constexpr auto TeamMatchIntent::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[16],
+      &file_reflection_data[21],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fteam_2fteam_2eproto,
@@ -980,7 +1515,7 @@ constexpr auto TeamInviteRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[29],
+      &file_reflection_data[34],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fteam_2fteam_2eproto,
@@ -1136,7 +1671,7 @@ constexpr auto TeamEventS2C::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[25],
+      &file_reflection_data[30],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fteam_2fteam_2eproto,
@@ -1298,7 +1833,7 @@ constexpr auto TeamApplicationRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[28],
+      &file_reflection_data[33],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fteam_2fteam_2eproto,
@@ -1856,6 +2391,167 @@ const ::_pbi::ClassData* RespondInviteRequest_get_class_data() {
   return RespondInviteRequest_globals_.GetClassData();
 #else
   return RespondInviteRequest_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
+class RequestTeamVoiceTokenRequest::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<RequestTeamVoiceTokenRequest>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenRequest, _impl_._has_bits_);
+};
+
+constexpr RequestTeamVoiceTokenRequest::ParseTableT_ RequestTeamVoiceTokenRequest::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenRequest, _impl_._has_bits_),
+      0, // no _extensions_
+      3, 24,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967288,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      3,  // num_field_entries
+      0,  // num_aux_entries
+      offsetof(ParseTableT_, field_names),  // no aux_entries
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::teampb::RequestTeamVoiceTokenRequest>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      {::_pbi::TcParser::MiniParse, {}},
+      // uint64 expected_team_id = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(RequestTeamVoiceTokenRequest, _impl_.expected_team_id_), 1>(),
+       {8, 1, 0,
+        PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenRequest, _impl_.expected_team_id_)}},
+      // .teampb.TeamVoicePlatform platform = 2;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RequestTeamVoiceTokenRequest, _impl_.platform_), 2>(),
+       {16, 2, 0,
+        PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenRequest, _impl_.platform_)}},
+      // string minigame_login_code = 3;
+      {::_pbi::TcParser::FastUS1,
+       {26, 0, 0,
+        PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenRequest, _impl_.minigame_login_code_)}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // uint64 expected_team_id = 1;
+      {PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenRequest, _impl_.expected_team_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // .teampb.TeamVoicePlatform platform = 2;
+      {PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenRequest, _impl_.platform_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
+      // string minigame_login_code = 3;
+      {PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenRequest, _impl_.minigame_login_code_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    }},
+    // no aux_entries
+    {{
+      "\43\0\0\23\0\0\0\0"
+      "teampb.RequestTeamVoiceTokenRequest"
+      "minigame_login_code"
+    }},
+  };
+}
+
+
+inline constexpr RequestTeamVoiceTokenRequest::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        minigame_login_code_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        expected_team_id_{::uint64_t{0u}},
+        platform_{static_cast< ::teampb::TeamVoicePlatform >(0)} {}
+
+template <typename>
+constexpr RequestTeamVoiceTokenRequest::RequestTeamVoiceTokenRequest(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL RequestTeamVoiceTokenRequest::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) RequestTeamVoiceTokenRequest(arena);
+}
+constexpr auto RequestTeamVoiceTokenRequest::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(RequestTeamVoiceTokenRequest), alignof(RequestTeamVoiceTokenRequest));
+}
+constexpr auto RequestTeamVoiceTokenRequest::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &RequestTeamVoiceTokenRequest::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<RequestTeamVoiceTokenRequest>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &RequestTeamVoiceTokenRequest::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<RequestTeamVoiceTokenRequest>(), &RequestTeamVoiceTokenRequest::ByteSizeLong,
+              &RequestTeamVoiceTokenRequest::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenRequest, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[15],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fteam_2fteam_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct RequestTeamVoiceTokenRequestGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr RequestTeamVoiceTokenRequestGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 RequestTeamVoiceTokenRequest_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(RequestTeamVoiceTokenRequest::InternalGenerateClassData_(
+            _default, &RequestTeamVoiceTokenRequest_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<RequestTeamVoiceTokenRequest>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~RequestTeamVoiceTokenRequestGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) RequestTeamVoiceTokenRequest _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<RequestTeamVoiceTokenRequest>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenRequestGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST RequestTeamVoiceTokenRequestGlobalsTypeInternal RequestTeamVoiceTokenRequest_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* RequestTeamVoiceTokenRequest_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return RequestTeamVoiceTokenRequest_globals_.GetClassData();
+#else
+  return RequestTeamVoiceTokenRequest_class_data_.base();
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 }
 }  // namespace
@@ -3784,7 +4480,7 @@ constexpr auto TeamRecord::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[26],
+      &file_reflection_data[31],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fteam_2fteam_2eproto,
@@ -3938,7 +4634,7 @@ constexpr auto TeamOutgoingInviteView::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[20],
+      &file_reflection_data[25],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fteam_2fteam_2eproto,
@@ -4122,7 +4818,7 @@ constexpr auto TeamIncomingInviteView::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[21],
+      &file_reflection_data[26],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fteam_2fteam_2eproto,
@@ -4284,7 +4980,7 @@ constexpr auto TeamApplicationView::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[19],
+      &file_reflection_data[24],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fteam_2fteam_2eproto,
@@ -4335,6 +5031,209 @@ const ::_pbi::ClassData* TeamApplicationView_get_class_data() {
 }
 }  // namespace
 #endif  // PROTOBUF_CUSTOM_VTABLE
+class RequestTeamVoiceTokenResponse::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<RequestTeamVoiceTokenResponse>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponse, _impl_._has_bits_);
+  static constexpr ::int32_t kOneofCaseOffset =
+      PROTOBUF_FIELD_OFFSET(::teampb::RequestTeamVoiceTokenResponse, _impl_._oneof_case_);
+};
+
+constexpr RequestTeamVoiceTokenResponse::ParseTableT_ RequestTeamVoiceTokenResponse::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponse, _impl_._has_bits_),
+      0, // no _extensions_
+      8, 56,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967040,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      8,  // num_field_entries
+      4,  // num_aux_entries
+      offsetof(ParseTableT_, aux_entries),
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::teampb::RequestTeamVoiceTokenResponse>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      {::_pbi::TcParser::MiniParse, {}},
+      // .TipInfoMessage error_message = 1;
+      {::_pbi::TcParser::FastMtS1,
+       {10, 0, 0,
+        PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponse, _impl_.error_message_)}},
+      // .teampb.TeamVoicePlatform platform = 2;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RequestTeamVoiceTokenResponse, _impl_.platform_), 4>(),
+       {16, 4, 0,
+        PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponse, _impl_.platform_)}},
+      // uint64 team_id = 3;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(RequestTeamVoiceTokenResponse, _impl_.team_id_), 1>(),
+       {24, 1, 0,
+        PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponse, _impl_.team_id_)}},
+      // uint64 membership_epoch = 4;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(RequestTeamVoiceTokenResponse, _impl_.membership_epoch_), 2>(),
+       {32, 2, 0,
+        PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponse, _impl_.membership_epoch_)}},
+      // int64 expire_at_ms = 5;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(RequestTeamVoiceTokenResponse, _impl_.expire_at_ms_), 3>(),
+       {40, 3, 0,
+        PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponse, _impl_.expire_at_ms_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // .TipInfoMessage error_message = 1;
+      {PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponse, _impl_.error_message_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      // .teampb.TeamVoicePlatform platform = 2;
+      {PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponse, _impl_.platform_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
+      // uint64 team_id = 3;
+      {PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponse, _impl_.team_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint64 membership_epoch = 4;
+      {PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponse, _impl_.membership_epoch_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // int64 expire_at_ms = 5;
+      {PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponse, _impl_.expire_at_ms_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kInt64)},
+      // .teampb.TeamVoiceLiveKitCredentials livekit = 6;
+      {PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponse, _impl_.credentials_.livekit_), _Internal::kOneofCaseOffset + 0, 1, (0 | ::_fl::kFcOneof | ::_fl::kMessage | ::_fl::kTvTable)},
+      // .teampb.TeamVoiceWechatCredentials wechat = 7;
+      {PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponse, _impl_.credentials_.wechat_), _Internal::kOneofCaseOffset + 0, 2, (0 | ::_fl::kFcOneof | ::_fl::kMessage | ::_fl::kTvTable)},
+      // .teampb.TeamVoiceDouyinCredentials douyin = 8;
+      {PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponse, _impl_.credentials_.douyin_), _Internal::kOneofCaseOffset + 0, 3, (0 | ::_fl::kFcOneof | ::_fl::kMessage | ::_fl::kTvTable)},
+    }},
+    {{
+        #ifndef PROTOBUF_MESSAGE_GLOBALS
+        {::_pbi::TcParser::GetTable<::TipInfoMessage>()},
+        #else
+        {::_pbi::FieldAuxMessageGlobals(), &::TipInfoMessage_globals_},
+        #endif
+        #ifndef PROTOBUF_MESSAGE_GLOBALS
+        {::_pbi::TcParser::GetTable<::teampb::TeamVoiceLiveKitCredentials>()},
+        #else
+        {::_pbi::FieldAuxMessageGlobals(), &::teampb::TeamVoiceLiveKitCredentials_globals_},
+        #endif
+        #ifndef PROTOBUF_MESSAGE_GLOBALS
+        {::_pbi::TcParser::GetTable<::teampb::TeamVoiceWechatCredentials>()},
+        #else
+        {::_pbi::FieldAuxMessageGlobals(), &::teampb::TeamVoiceWechatCredentials_globals_},
+        #endif
+        #ifndef PROTOBUF_MESSAGE_GLOBALS
+        {::_pbi::TcParser::GetTable<::teampb::TeamVoiceDouyinCredentials>()},
+        #else
+        {::_pbi::FieldAuxMessageGlobals(), &::teampb::TeamVoiceDouyinCredentials_globals_},
+        #endif
+    }},
+    {{
+    }},
+  };
+}
+
+
+inline constexpr RequestTeamVoiceTokenResponse::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        error_message_{nullptr},
+        team_id_{::uint64_t{0u}},
+        membership_epoch_{::uint64_t{0u}},
+        expire_at_ms_{::int64_t{0}},
+        platform_{static_cast< ::teampb::TeamVoicePlatform >(0)},
+        credentials_{},
+        _oneof_case_{} {}
+
+template <typename>
+constexpr RequestTeamVoiceTokenResponse::RequestTeamVoiceTokenResponse(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL RequestTeamVoiceTokenResponse::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) RequestTeamVoiceTokenResponse(arena);
+}
+constexpr auto RequestTeamVoiceTokenResponse::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(RequestTeamVoiceTokenResponse), alignof(RequestTeamVoiceTokenResponse));
+}
+constexpr auto RequestTeamVoiceTokenResponse::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &RequestTeamVoiceTokenResponse::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<RequestTeamVoiceTokenResponse>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &RequestTeamVoiceTokenResponse::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<RequestTeamVoiceTokenResponse>(), &RequestTeamVoiceTokenResponse::ByteSizeLong,
+              &RequestTeamVoiceTokenResponse::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponse, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[19],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fteam_2fteam_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct RequestTeamVoiceTokenResponseGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr RequestTeamVoiceTokenResponseGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 RequestTeamVoiceTokenResponse_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(RequestTeamVoiceTokenResponse::InternalGenerateClassData_(
+            _default, &RequestTeamVoiceTokenResponse_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<RequestTeamVoiceTokenResponse>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~RequestTeamVoiceTokenResponseGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) RequestTeamVoiceTokenResponse _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<RequestTeamVoiceTokenResponse>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponseGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST RequestTeamVoiceTokenResponseGlobalsTypeInternal RequestTeamVoiceTokenResponse_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* RequestTeamVoiceTokenResponse_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return RequestTeamVoiceTokenResponse_globals_.GetClassData();
+#else
+  return RequestTeamVoiceTokenResponse_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
 class TeamView::_Internal {
  public:
   using HasBits = decltype(::std::declval<TeamView>()._impl_._has_bits_);
@@ -4347,11 +5246,11 @@ constexpr TeamView::ParseTableT_ TeamView::InternalGenerateParseTable_(const ::_
     {
       PROTOBUF_FIELD_OFFSET(TeamView, _impl_._has_bits_),
       0, // no _extensions_
-      22, 248,  // max_field_number, fast_idx_mask
+      23, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4290772992,  // skipmap
+      4286578688,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      22,  // num_field_entries
+      23,  // num_field_entries
       3,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -4440,17 +5339,20 @@ constexpr TeamView::ParseTableT_ TeamView::InternalGenerateParseTable_(const ::_
         PROTOBUF_FIELD_OFFSET(TeamView, _impl_.ranked_presets_all_confirmed_)}},
       // uint32 ranked_season_id = 20;
       {::_pbi::TcParser::FastV32S2,
-       {416, 19, 0,
+       {416, 20, 0,
         PROTOBUF_FIELD_OFFSET(TeamView, _impl_.ranked_season_id_)}},
       // uint32 ranked_rule_version = 21;
       {::_pbi::TcParser::FastV32S2,
-       {424, 20, 0,
+       {424, 21, 0,
         PROTOBUF_FIELD_OFFSET(TeamView, _impl_.ranked_rule_version_)}},
       // .teampb.TeamFollowFormationStyle follow_formation = 22;
       {::_pbi::TcParser::FastV32S2,
-       {432, 21, 0,
+       {432, 22, 0,
         PROTOBUF_FIELD_OFFSET(TeamView, _impl_.follow_formation_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // bool voice_supported = 23;
+      {::_pbi::TcParser::FastV8S2,
+       {440, 19, 0,
+        PROTOBUF_FIELD_OFFSET(TeamView, _impl_.voice_supported_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -4501,11 +5403,13 @@ constexpr TeamView::ParseTableT_ TeamView::InternalGenerateParseTable_(const ::_
       // bool ranked_presets_all_confirmed = 19;
       {PROTOBUF_FIELD_OFFSET(TeamView, _impl_.ranked_presets_all_confirmed_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 ranked_season_id = 20;
-      {PROTOBUF_FIELD_OFFSET(TeamView, _impl_.ranked_season_id_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TeamView, _impl_.ranked_season_id_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 ranked_rule_version = 21;
-      {PROTOBUF_FIELD_OFFSET(TeamView, _impl_.ranked_rule_version_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TeamView, _impl_.ranked_rule_version_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // .teampb.TeamFollowFormationStyle follow_formation = 22;
-      {PROTOBUF_FIELD_OFFSET(TeamView, _impl_.follow_formation_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
+      {PROTOBUF_FIELD_OFFSET(TeamView, _impl_.follow_formation_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
+      // bool voice_supported = 23;
+      {PROTOBUF_FIELD_OFFSET(TeamView, _impl_.voice_supported_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -4565,6 +5469,7 @@ inline constexpr TeamView::Impl_::Impl_(
         match_fill_supported_{false},
         pvp_match_supported_{false},
         ranked_presets_all_confirmed_{false},
+        voice_supported_{false},
         ranked_season_id_{0u},
         ranked_rule_version_{0u},
         follow_formation_{static_cast< ::teampb::TeamFollowFormationStyle >(0)} {}
@@ -4610,7 +5515,7 @@ constexpr auto TeamView::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[22],
+      &file_reflection_data[27],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fteam_2fteam_2eproto,
@@ -4764,7 +5669,7 @@ constexpr auto TeamInviteS2C::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[24],
+      &file_reflection_data[29],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fteam_2fteam_2eproto,
@@ -4935,7 +5840,7 @@ constexpr auto ListMyInvitesResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[17],
+      &file_reflection_data[22],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fteam_2fteam_2eproto,
@@ -5108,7 +6013,7 @@ constexpr auto TeamSnapshotS2C::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[23],
+      &file_reflection_data[28],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fteam_2fteam_2eproto,
@@ -5280,7 +6185,7 @@ constexpr auto TeamResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[15],
+      &file_reflection_data[20],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fteam_2fteam_2eproto,
@@ -5333,7 +6238,7 @@ const ::_pbi::ClassData* TeamResponse_get_class_data() {
 #endif  // PROTOBUF_CUSTOM_VTABLE
 }  // namespace teampb
 static const ::_pb::EnumDescriptor* PROTOBUF_NONNULL
-    file_level_enum_descriptors_proto_2fteam_2fteam_2eproto[4];
+    file_level_enum_descriptors_proto_2fteam_2fteam_2eproto[5];
 static constexpr const ::_pb::ServiceDescriptor* PROTOBUF_NONNULL* PROTOBUF_NULLABLE
     file_level_service_descriptors_proto_2fteam_2fteam_2eproto = nullptr;
 const ::uint32_t
@@ -5469,6 +6374,69 @@ const ::uint32_t
         1,
         0,
         0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::teampb::RequestTeamVoiceTokenRequest, _impl_._has_bits_),
+        6, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::teampb::RequestTeamVoiceTokenRequest, _impl_.expected_team_id_),
+        PROTOBUF_FIELD_OFFSET(::teampb::RequestTeamVoiceTokenRequest, _impl_.platform_),
+        PROTOBUF_FIELD_OFFSET(::teampb::RequestTeamVoiceTokenRequest, _impl_.minigame_login_code_),
+        1,
+        2,
+        0,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::teampb::TeamVoiceLiveKitCredentials, _impl_._has_bits_),
+        7, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::teampb::TeamVoiceLiveKitCredentials, _impl_.server_url_),
+        PROTOBUF_FIELD_OFFSET(::teampb::TeamVoiceLiveKitCredentials, _impl_.room_name_),
+        PROTOBUF_FIELD_OFFSET(::teampb::TeamVoiceLiveKitCredentials, _impl_.participant_identity_),
+        PROTOBUF_FIELD_OFFSET(::teampb::TeamVoiceLiveKitCredentials, _impl_.access_token_),
+        0,
+        1,
+        2,
+        3,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::teampb::TeamVoiceWechatCredentials, _impl_._has_bits_),
+        7, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::teampb::TeamVoiceWechatCredentials, _impl_.group_id_),
+        PROTOBUF_FIELD_OFFSET(::teampb::TeamVoiceWechatCredentials, _impl_.nonce_str_),
+        PROTOBUF_FIELD_OFFSET(::teampb::TeamVoiceWechatCredentials, _impl_.time_stamp_),
+        PROTOBUF_FIELD_OFFSET(::teampb::TeamVoiceWechatCredentials, _impl_.signature_),
+        0,
+        1,
+        3,
+        2,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::teampb::TeamVoiceDouyinCredentials, _impl_._has_bits_),
+        7, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::teampb::TeamVoiceDouyinCredentials, _impl_.app_id_),
+        PROTOBUF_FIELD_OFFSET(::teampb::TeamVoiceDouyinCredentials, _impl_.channel_id_),
+        PROTOBUF_FIELD_OFFSET(::teampb::TeamVoiceDouyinCredentials, _impl_.user_id_),
+        PROTOBUF_FIELD_OFFSET(::teampb::TeamVoiceDouyinCredentials, _impl_.token_),
+        0,
+        1,
+        2,
+        3,
+        0x085, // bitmap
+        PROTOBUF_FIELD_OFFSET(::teampb::RequestTeamVoiceTokenResponse, _impl_._has_bits_),
+        PROTOBUF_FIELD_OFFSET(::teampb::RequestTeamVoiceTokenResponse, _impl_._oneof_case_[0]),
+        13, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::teampb::RequestTeamVoiceTokenResponse, _impl_.error_message_),
+        PROTOBUF_FIELD_OFFSET(::teampb::RequestTeamVoiceTokenResponse, _impl_.platform_),
+        PROTOBUF_FIELD_OFFSET(::teampb::RequestTeamVoiceTokenResponse, _impl_.team_id_),
+        PROTOBUF_FIELD_OFFSET(::teampb::RequestTeamVoiceTokenResponse, _impl_.membership_epoch_),
+        PROTOBUF_FIELD_OFFSET(::teampb::RequestTeamVoiceTokenResponse, _impl_.expire_at_ms_),
+        PROTOBUF_FIELD_OFFSET(::teampb::RequestTeamVoiceTokenResponse, _impl_.credentials_),
+        PROTOBUF_FIELD_OFFSET(::teampb::RequestTeamVoiceTokenResponse, _impl_.credentials_),
+        PROTOBUF_FIELD_OFFSET(::teampb::RequestTeamVoiceTokenResponse, _impl_.credentials_),
+        PROTOBUF_FIELD_OFFSET(::teampb::RequestTeamVoiceTokenResponse, _impl_.credentials_),
+        0,
+        4,
+        1,
+        2,
+        3,
+        ~0u,
+        ~0u,
+        ~0u,
+        0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::teampb::TeamResponse, _impl_._has_bits_),
         6, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::teampb::TeamResponse, _impl_.error_message_),
@@ -5563,7 +6531,7 @@ const ::uint32_t
         5,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::teampb::TeamView, _impl_._has_bits_),
-        25, // hasbit index offset
+        26, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::teampb::TeamView, _impl_.team_id_),
         PROTOBUF_FIELD_OFFSET(::teampb::TeamView, _impl_.leader_id_),
         PROTOBUF_FIELD_OFFSET(::teampb::TeamView, _impl_.capacity_),
@@ -5586,6 +6554,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::teampb::TeamView, _impl_.ranked_season_id_),
         PROTOBUF_FIELD_OFFSET(::teampb::TeamView, _impl_.ranked_rule_version_),
         PROTOBUF_FIELD_OFFSET(::teampb::TeamView, _impl_.follow_formation_),
+        PROTOBUF_FIELD_OFFSET(::teampb::TeamView, _impl_.voice_supported_),
         3,
         4,
         5,
@@ -5605,9 +6574,10 @@ const ::uint32_t
         15,
         17,
         18,
-        19,
         20,
         21,
+        22,
+        19,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::teampb::TeamSnapshotS2C, _impl_._has_bits_),
         7, // hasbit index offset
@@ -5726,21 +6696,26 @@ static const ::_pbi::MigrationSchema
         {100, sizeof(::teampb::ConfirmRankedPresetRequest)},
         {113, sizeof(::teampb::SetTeamFormationRequest)},
         {122, sizeof(::teampb::RecallTeamMembersRequest)},
-        {129, sizeof(::teampb::TeamResponse)},
-        {138, sizeof(::teampb::TeamMatchIntent)},
-        {147, sizeof(::teampb::ListMyInvitesResponse)},
-        {156, sizeof(::teampb::TeamMemberView)},
-        {191, sizeof(::teampb::TeamApplicationView)},
-        {200, sizeof(::teampb::TeamOutgoingInviteView)},
-        {207, sizeof(::teampb::TeamIncomingInviteView)},
-        {222, sizeof(::teampb::TeamView)},
-        {269, sizeof(::teampb::TeamSnapshotS2C)},
-        {280, sizeof(::teampb::TeamInviteS2C)},
-        {287, sizeof(::teampb::TeamEventS2C)},
-        {296, sizeof(::teampb::TeamRecord)},
-        {325, sizeof(::teampb::TeamMemberRecord)},
-        {344, sizeof(::teampb::TeamApplicationRecord)},
-        {355, sizeof(::teampb::TeamInviteRecord)},
+        {129, sizeof(::teampb::RequestTeamVoiceTokenRequest)},
+        {138, sizeof(::teampb::TeamVoiceLiveKitCredentials)},
+        {149, sizeof(::teampb::TeamVoiceWechatCredentials)},
+        {160, sizeof(::teampb::TeamVoiceDouyinCredentials)},
+        {171, sizeof(::teampb::RequestTeamVoiceTokenResponse)},
+        {192, sizeof(::teampb::TeamResponse)},
+        {201, sizeof(::teampb::TeamMatchIntent)},
+        {210, sizeof(::teampb::ListMyInvitesResponse)},
+        {219, sizeof(::teampb::TeamMemberView)},
+        {254, sizeof(::teampb::TeamApplicationView)},
+        {263, sizeof(::teampb::TeamOutgoingInviteView)},
+        {270, sizeof(::teampb::TeamIncomingInviteView)},
+        {285, sizeof(::teampb::TeamView)},
+        {334, sizeof(::teampb::TeamSnapshotS2C)},
+        {345, sizeof(::teampb::TeamInviteS2C)},
+        {352, sizeof(::teampb::TeamEventS2C)},
+        {361, sizeof(::teampb::TeamRecord)},
+        {390, sizeof(::teampb::TeamMemberRecord)},
+        {409, sizeof(::teampb::TeamApplicationRecord)},
+        {420, sizeof(::teampb::TeamInviteRecord)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -5759,6 +6734,11 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
         &::teampb::ConfirmRankedPresetRequest_globals_,
         &::teampb::SetTeamFormationRequest_globals_,
         &::teampb::RecallTeamMembersRequest_globals_,
+        &::teampb::RequestTeamVoiceTokenRequest_globals_,
+        &::teampb::TeamVoiceLiveKitCredentials_globals_,
+        &::teampb::TeamVoiceWechatCredentials_globals_,
+        &::teampb::TeamVoiceDouyinCredentials_globals_,
+        &::teampb::RequestTeamVoiceTokenResponse_globals_,
         &::teampb::TeamResponse_globals_,
         &::teampb::TeamMatchIntent_globals_,
         &::teampb::ListMyInvitesResponse_globals_,
@@ -5815,143 +6795,172 @@ const char descriptor_table_protodef_proto_2fteam_2fteam_2eproto[] ABSL_ATTRIBUT
     "(\004\0223\n\tformation\030\002 \001(\0162 .teampb.TeamFollo"
     "wFormationStyle\022\022\n\nrequest_id\030\003 \001(\t\"H\n\030R"
     "ecallTeamMembersRequest\022\030\n\020expected_team"
-    "_id\030\001 \001(\004\022\022\n\nrequest_id\030\002 \001(\t\"\205\001\n\014TeamRe"
+    "_id\030\001 \001(\004\022\022\n\nrequest_id\030\002 \001(\t\"\202\001\n\034Reques"
+    "tTeamVoiceTokenRequest\022\030\n\020expected_team_"
+    "id\030\001 \001(\004\022+\n\010platform\030\002 \001(\0162\031.teampb.Team"
+    "VoicePlatform\022\033\n\023minigame_login_code\030\003 \001"
+    "(\t\"x\n\033TeamVoiceLiveKitCredentials\022\022\n\nser"
+    "ver_url\030\001 \001(\t\022\021\n\troom_name\030\002 \001(\t\022\034\n\024part"
+    "icipant_identity\030\003 \001(\t\022\024\n\014access_token\030\004"
+    " \001(\t\"h\n\032TeamVoiceWechatCredentials\022\020\n\010gr"
+    "oup_id\030\001 \001(\t\022\021\n\tnonce_str\030\002 \001(\t\022\022\n\ntime_"
+    "stamp\030\003 \001(\003\022\021\n\tsignature\030\004 \001(\t\"`\n\032TeamVo"
+    "iceDouyinCredentials\022\016\n\006app_id\030\001 \001(\t\022\022\n\n"
+    "channel_id\030\002 \001(\t\022\017\n\007user_id\030\003 \001(\t\022\r\n\005tok"
+    "en\030\004 \001(\t\"\350\002\n\035RequestTeamVoiceTokenRespon"
+    "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
+    "ge\022+\n\010platform\030\002 \001(\0162\031.teampb.TeamVoiceP"
+    "latform\022\017\n\007team_id\030\003 \001(\004\022\030\n\020membership_e"
+    "poch\030\004 \001(\004\022\024\n\014expire_at_ms\030\005 \001(\003\0226\n\007live"
+    "kit\030\006 \001(\0132#.teampb.TeamVoiceLiveKitCrede"
+    "ntialsH\000\0224\n\006wechat\030\007 \001(\0132\".teampb.TeamVo"
+    "iceWechatCredentialsH\000\0224\n\006douyin\030\010 \001(\0132\""
+    ".teampb.TeamVoiceDouyinCredentialsH\000B\r\n\013"
+    "credentials\"\205\001\n\014TeamResponse\022&\n\rerror_me"
+    "ssage\030\001 \001(\0132\017.TipInfoMessage\022\036\n\004team\030\002 \001"
+    "(\0132\020.teampb.TeamView\022-\n\014match_intent\030\003 \001"
+    "(\0132\027.teampb.TeamMatchIntent\"G\n\017TeamMatch"
+    "Intent\022\022\n\nrequest_id\030\001 \001(\t\022\021\n\tbattle_id\030"
+    "\002 \001(\004\022\r\n\005state\030\003 \001(\r\"\210\001\n\025ListMyInvitesRe"
     "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
-    "essage\022\036\n\004team\030\002 \001(\0132\020.teampb.TeamView\022-"
-    "\n\014match_intent\030\003 \001(\0132\027.teampb.TeamMatchI"
-    "ntent\"G\n\017TeamMatchIntent\022\022\n\nrequest_id\030\001"
-    " \001(\t\022\021\n\tbattle_id\030\002 \001(\004\022\r\n\005state\030\003 \001(\r\"\210"
-    "\001\n\025ListMyInvitesResponse\022&\n\rerror_messag"
-    "e\030\001 \001(\0132\017.TipInfoMessage\022/\n\007invites\030\002 \003("
-    "\0132\036.teampb.TeamIncomingInviteView\022\026\n\016ser"
-    "ver_time_ms\030\003 \001(\004\"\350\002\n\016TeamMemberView\022\021\n\t"
-    "player_id\030\001 \001(\004\022\014\n\004name\030\002 \001(\t\022\r\n\005level\030\003"
-    " \001(\r\022\020\n\010class_id\030\004 \001(\r\022\016\n\006gender\030\005 \001(\r\022\021"
-    "\n\tis_leader\030\006 \001(\010\022\021\n\tis_online\030\007 \001(\010\022\021\n\t"
-    "in_battle\030\010 \001(\010\022\017\n\007zone_id\030\t \001(\r\022\020\n\010join"
-    "_seq\030\n \001(\r\022\025\n\rappearance_id\030\013 \001(\t\022\"\n\032ran"
-    "ked_character_preset_id\030\014 \001(\r\022\034\n\024ranked_"
-    "pet_preset_id\030\r \001(\r\022\033\n\023ranked_rule_versi"
-    "on\030\016 \001(\r\022\037\n\027ranked_preset_confirmed\030\017 \001("
-    "\010\022\021\n\tis_hosted\030\020 \001(\010\"j\n\023TeamApplicationV"
-    "iew\022&\n\006player\030\001 \001(\0132\026.teampb.TeamMemberV"
-    "iew\022\025\n\rapplied_at_ms\030\002 \001(\004\022\024\n\014expire_at_"
-    "ms\030\003 \001(\004\"W\n\026TeamOutgoingInviteView\022\'\n\007in"
-    "vitee\030\001 \001(\0132\026.teampb.TeamMemberView\022\024\n\014e"
-    "xpire_at_ms\030\002 \001(\004\"\242\001\n\026TeamIncomingInvite"
-    "View\022\017\n\007team_id\030\001 \001(\004\022\'\n\007inviter\030\002 \001(\0132\026"
-    ".teampb.TeamMemberView\022\021\n\tleader_id\030\003 \001("
-    "\004\022\024\n\014member_count\030\004 \001(\r\022\017\n\007zone_id\030\005 \001(\r"
-    "\022\024\n\014expire_at_ms\030\006 \001(\004\"\302\005\n\010TeamView\022\017\n\007t"
-    "eam_id\030\001 \001(\004\022\021\n\tleader_id\030\002 \001(\004\022\020\n\010capac"
-    "ity\030\003 \001(\r\022\017\n\007zone_id\030\004 \001(\r\022\017\n\007version\030\005 "
-    "\001(\004\022\030\n\020membership_epoch\030\006 \001(\004\022+\n\013match_s"
-    "tate\030\007 \001(\0162\026.teampb.TeamMatchState\022\'\n\007me"
-    "mbers\030\010 \003(\0132\026.teampb.TeamMemberView\0221\n\014a"
-    "pplications\030\t \003(\0132\033.teampb.TeamApplicati"
-    "onView\0227\n\017pending_invites\030\n \003(\0132\036.teampb"
-    ".TeamOutgoingInviteView\022\031\n\021application_c"
-    "ount\030\013 \001(\r\022\026\n\016server_time_ms\030\014 \001(\004\022\031\n\021ma"
-    "tch_target_size\030\r \001(\r\022\032\n\022match_queued_at"
-    "_ms\030\016 \001(\004\022\036\n\026match_battle_config_id\030\017 \001("
-    "\r\022\034\n\024match_fill_supported\030\020 \001(\010\022$\n\nmatch"
-    "_mode\030\021 \001(\0162\020.match.MatchMode\022\033\n\023pvp_mat"
-    "ch_supported\030\022 \001(\010\022$\n\034ranked_presets_all"
-    "_confirmed\030\023 \001(\010\022\030\n\020ranked_season_id\030\024 \001"
-    "(\r\022\033\n\023ranked_rule_version\030\025 \001(\r\022:\n\020follo"
-    "w_formation\030\026 \001(\0162 .teampb.TeamFollowFor"
-    "mationStyle\"\213\001\n\017TeamSnapshotS2C\022\036\n\004team\030"
-    "\001 \001(\0132\020.teampb.TeamView\022(\n\006reason\030\002 \001(\0162"
-    "\030.teampb.TeamChangeReason\022\020\n\010actor_id\030\003 "
-    "\001(\004\022\034\n\003tip\030\004 \001(\0132\017.TipInfoMessage\"W\n\rTea"
-    "mInviteS2C\022.\n\006invite\030\001 \001(\0132\036.teampb.Team"
-    "IncomingInviteView\022\026\n\016server_time_ms\030\002 \001"
-    "(\004\"V\n\014TeamEventS2C\022#\n\004type\030\001 \001(\0162\025.teamp"
-    "b.TeamEventType\022\017\n\007team_id\030\002 \001(\004\022\020\n\010acto"
-    "r_id\030\003 \001(\004\"\247\003\n\nTeamRecord\022\017\n\007team_id\030\001 \001"
-    "(\004\022\021\n\tleader_id\030\002 \001(\004\022\017\n\007zone_id\030\003 \001(\r\022\025"
-    "\n\rcreated_at_ms\030\004 \001(\004\022)\n\007members\030\005 \003(\0132\030"
-    ".teampb.TeamMemberRecord\0223\n\014applications"
-    "\030\006 \003(\0132\035.teampb.TeamApplicationRecord\022)\n"
-    "\007invites\030\007 \003(\0132\030.teampb.TeamInviteRecord"
-    "\022\025\n\rnext_join_seq\030\010 \001(\r\022\030\n\020match_lock_to"
-    "ken\030\t \001(\t\022\037\n\027match_lock_expire_at_ms\030\n \001"
-    "(\004\022\031\n\021match_lock_roster\030\013 \003(\004\022:\n\020follow_"
-    "formation\030\014 \001(\0162 .teampb.TeamFollowForma"
-    "tionStyle\022\031\n\021last_recall_at_ms\030\r \001(\004\"\336\001\n"
-    "\020TeamMemberRecord\022\021\n\tplayer_id\030\001 \001(\004\022\017\n\007"
-    "zone_id\030\002 \001(\r\022\024\n\014joined_at_ms\030\003 \001(\004\022\020\n\010j"
-    "oin_seq\030\004 \001(\r\022\"\n\032ranked_character_preset"
-    "_id\030\005 \001(\r\022\034\n\024ranked_pet_preset_id\030\006 \001(\r\022"
-    "\033\n\023ranked_rule_version\030\007 \001(\r\022\037\n\027ranked_p"
-    "reset_confirmed\030\010 \001(\010\"h\n\025TeamApplication"
-    "Record\022\021\n\tplayer_id\030\001 \001(\004\022\017\n\007zone_id\030\002 \001"
-    "(\r\022\025\n\rapplied_at_ms\030\003 \001(\004\022\024\n\014expire_at_m"
-    "s\030\004 \001(\004\"x\n\020TeamInviteRecord\022\022\n\ninvitee_i"
-    "d\030\001 \001(\004\022\022\n\ninviter_id\030\002 \001(\004\022\017\n\007zone_id\030\003"
-    " \001(\r\022\025\n\rinvited_at_ms\030\004 \001(\004\022\024\n\014expire_at"
-    "_ms\030\005 \001(\004*\201\001\n\030TeamFollowFormationStyle\022 "
-    "\n\034TEAM_FOLLOW_FORMATION_COLUMN\020\000\022!\n\035TEAM"
-    "_FOLLOW_FORMATION_ECHELON\020\001\022 \n\034TEAM_FOLL"
-    "OW_FORMATION_WUXING\020\002*g\n\016TeamMatchState\022"
-    "\031\n\025TEAM_MATCH_STATE_IDLE\020\000\022\035\n\031TEAM_MATCH"
-    "_STATE_STARTING\020\001\022\033\n\027TEAM_MATCH_STATE_QU"
-    "EUED\020\002*\371\005\n\020TeamChangeReason\022\"\n\036TEAM_CHAN"
-    "GE_REASON_UNSPECIFIED\020\000\022\036\n\032TEAM_CHANGE_R"
-    "EASON_CREATED\020\001\022$\n TEAM_CHANGE_REASON_ME"
-    "MBER_JOINED\020\002\022\"\n\036TEAM_CHANGE_REASON_MEMB"
-    "ER_LEFT\020\003\022$\n TEAM_CHANGE_REASON_MEMBER_K"
-    "ICKED\020\004\022)\n%TEAM_CHANGE_REASON_LEADER_TRA"
-    "NSFERRED\020\005\0221\n-TEAM_CHANGE_REASON_LEADER_"
-    "OFFLINE_TRANSFERRED\020\006\022 \n\034TEAM_CHANGE_REA"
-    "SON_DISBANDED\020\007\022*\n&TEAM_CHANGE_REASON_AP"
-    "PLICATION_CHANGED\020\010\022%\n!TEAM_CHANGE_REASO"
-    "N_INVITE_CHANGED\020\t\022$\n TEAM_CHANGE_REASON"
-    "_MEMBER_ONLINE\020\n\022$\n TEAM_CHANGE_REASON_M"
-    "ATCH_STARTED\020\013\022\"\n\036TEAM_CHANGE_REASON_MAT"
-    "CH_ENDED\020\014\022#\n\037TEAM_CHANGE_REASON_MATCH_F"
-    "AILED\020\r\022\035\n\031TEAM_CHANGE_REASON_HEALED\020\016\022#"
-    "\n\037TEAM_CHANGE_REASON_MATCH_QUEUED\020\017\022+\n\'T"
-    "EAM_CHANGE_REASON_MATCH_QUEUE_CANCELED\020\020"
-    "\022.\n*TEAM_CHANGE_REASON_RANKED_PRESET_CON"
-    "FIRMED\020\021\022(\n$TEAM_CHANGE_REASON_FORMATION"
-    "_CHANGED\020\022*\241\001\n\rTeamEventType\022\037\n\033TEAM_EVE"
-    "NT_TYPE_UNSPECIFIED\020\000\022(\n$TEAM_EVENT_TYPE"
-    "_APPLICATION_REJECTED\020\001\022\"\n\036TEAM_EVENT_TY"
-    "PE_INVITE_REVOKED\020\002\022!\n\035TEAM_EVENT_TYPE_L"
-    "EADER_RECALL\020\0032\377\t\n\020ClientPlayerTeam\022\?\n\nC"
-    "reateTeam\022\031.teampb.CreateTeamRequest\032\024.t"
-    "eampb.TeamResponse\"\000\022=\n\tGetMyTeam\022\030.team"
-    "pb.GetMyTeamRequest\032\024.teampb.TeamRespons"
-    "e\"\000\022E\n\rApplyJoinTeam\022\034.teampb.ApplyJoinT"
-    "eamRequest\032\024.teampb.TeamResponse\"\000\022M\n\021Ha"
-    "ndleApplication\022 .teampb.HandleApplicati"
-    "onRequest\032\024.teampb.TeamResponse\"\000\022C\n\014Inv"
-    "iteToTeam\022\033.teampb.InviteToTeamRequest\032\024"
-    ".teampb.TeamResponse\"\000\022E\n\rRespondInvite\022"
-    "\034.teampb.RespondInviteRequest\032\024.teampb.T"
-    "eamResponse\"\000\022N\n\rListMyInvites\022\034.teampb."
-    "ListMyInvitesRequest\032\035.teampb.ListMyInvi"
-    "tesResponse\"\000\022=\n\tLeaveTeam\022\030.teampb.Leav"
-    "eTeamRequest\032\024.teampb.TeamResponse\"\000\022\?\n\n"
-    "KickMember\022\031.teampb.KickMemberRequest\032\024."
-    "teampb.TeamResponse\"\000\022G\n\016TransferLeader\022"
-    "\035.teampb.TransferLeaderRequest\032\024.teampb."
-    "TeamResponse\"\000\022A\n\013DisbandTeam\022\032.teampb.D"
-    "isbandTeamRequest\032\024.teampb.TeamResponse\""
-    "\000\022G\n\016StartTeamMatch\022\035.teampb.StartTeamMa"
-    "tchRequest\032\024.teampb.TeamResponse\"\000\022<\n\022No"
-    "tifyTeamSnapshot\022\027.teampb.TeamSnapshotS2"
-    "C\032\006.Empty\"\005\210\231\310\001\002\0228\n\020NotifyTeamInvite\022\025.t"
-    "eampb.TeamInviteS2C\032\006.Empty\"\005\210\231\310\001\002\0226\n\017No"
-    "tifyTeamEvent\022\024.teampb.TeamEventS2C\032\006.Em"
-    "pty\"\005\210\231\310\001\002\022Q\n\023ConfirmRankedPreset\022\".team"
-    "pb.ConfirmRankedPresetRequest\032\024.teampb.T"
-    "eamResponse\"\000\022K\n\020SetTeamFormation\022\037.team"
-    "pb.SetTeamFormationRequest\032\024.teampb.Team"
-    "Response\"\000\022M\n\021RecallTeamMembers\022 .teampb"
-    ".RecallTeamMembersRequest\032\024.teampb.TeamR"
-    "esponse\"\000\032\005\210\250\303\001\001B\rZ\004team\200\001\000\230\324a\017b\006proto3"
+    "essage\022/\n\007invites\030\002 \003(\0132\036.teampb.TeamInc"
+    "omingInviteView\022\026\n\016server_time_ms\030\003 \001(\004\""
+    "\350\002\n\016TeamMemberView\022\021\n\tplayer_id\030\001 \001(\004\022\014\n"
+    "\004name\030\002 \001(\t\022\r\n\005level\030\003 \001(\r\022\020\n\010class_id\030\004"
+    " \001(\r\022\016\n\006gender\030\005 \001(\r\022\021\n\tis_leader\030\006 \001(\010\022"
+    "\021\n\tis_online\030\007 \001(\010\022\021\n\tin_battle\030\010 \001(\010\022\017\n"
+    "\007zone_id\030\t \001(\r\022\020\n\010join_seq\030\n \001(\r\022\025\n\rappe"
+    "arance_id\030\013 \001(\t\022\"\n\032ranked_character_pres"
+    "et_id\030\014 \001(\r\022\034\n\024ranked_pet_preset_id\030\r \001("
+    "\r\022\033\n\023ranked_rule_version\030\016 \001(\r\022\037\n\027ranked"
+    "_preset_confirmed\030\017 \001(\010\022\021\n\tis_hosted\030\020 \001"
+    "(\010\"j\n\023TeamApplicationView\022&\n\006player\030\001 \001("
+    "\0132\026.teampb.TeamMemberView\022\025\n\rapplied_at_"
+    "ms\030\002 \001(\004\022\024\n\014expire_at_ms\030\003 \001(\004\"W\n\026TeamOu"
+    "tgoingInviteView\022\'\n\007invitee\030\001 \001(\0132\026.team"
+    "pb.TeamMemberView\022\024\n\014expire_at_ms\030\002 \001(\004\""
+    "\242\001\n\026TeamIncomingInviteView\022\017\n\007team_id\030\001 "
+    "\001(\004\022\'\n\007inviter\030\002 \001(\0132\026.teampb.TeamMember"
+    "View\022\021\n\tleader_id\030\003 \001(\004\022\024\n\014member_count\030"
+    "\004 \001(\r\022\017\n\007zone_id\030\005 \001(\r\022\024\n\014expire_at_ms\030\006"
+    " \001(\004\"\333\005\n\010TeamView\022\017\n\007team_id\030\001 \001(\004\022\021\n\tle"
+    "ader_id\030\002 \001(\004\022\020\n\010capacity\030\003 \001(\r\022\017\n\007zone_"
+    "id\030\004 \001(\r\022\017\n\007version\030\005 \001(\004\022\030\n\020membership_"
+    "epoch\030\006 \001(\004\022+\n\013match_state\030\007 \001(\0162\026.teamp"
+    "b.TeamMatchState\022\'\n\007members\030\010 \003(\0132\026.team"
+    "pb.TeamMemberView\0221\n\014applications\030\t \003(\0132"
+    "\033.teampb.TeamApplicationView\0227\n\017pending_"
+    "invites\030\n \003(\0132\036.teampb.TeamOutgoingInvit"
+    "eView\022\031\n\021application_count\030\013 \001(\r\022\026\n\016serv"
+    "er_time_ms\030\014 \001(\004\022\031\n\021match_target_size\030\r "
+    "\001(\r\022\032\n\022match_queued_at_ms\030\016 \001(\004\022\036\n\026match"
+    "_battle_config_id\030\017 \001(\r\022\034\n\024match_fill_su"
+    "pported\030\020 \001(\010\022$\n\nmatch_mode\030\021 \001(\0162\020.matc"
+    "h.MatchMode\022\033\n\023pvp_match_supported\030\022 \001(\010"
+    "\022$\n\034ranked_presets_all_confirmed\030\023 \001(\010\022\030"
+    "\n\020ranked_season_id\030\024 \001(\r\022\033\n\023ranked_rule_"
+    "version\030\025 \001(\r\022:\n\020follow_formation\030\026 \001(\0162"
+    " .teampb.TeamFollowFormationStyle\022\027\n\017voi"
+    "ce_supported\030\027 \001(\010\"\213\001\n\017TeamSnapshotS2C\022\036"
+    "\n\004team\030\001 \001(\0132\020.teampb.TeamView\022(\n\006reason"
+    "\030\002 \001(\0162\030.teampb.TeamChangeReason\022\020\n\010acto"
+    "r_id\030\003 \001(\004\022\034\n\003tip\030\004 \001(\0132\017.TipInfoMessage"
+    "\"W\n\rTeamInviteS2C\022.\n\006invite\030\001 \001(\0132\036.team"
+    "pb.TeamIncomingInviteView\022\026\n\016server_time"
+    "_ms\030\002 \001(\004\"V\n\014TeamEventS2C\022#\n\004type\030\001 \001(\0162"
+    "\025.teampb.TeamEventType\022\017\n\007team_id\030\002 \001(\004\022"
+    "\020\n\010actor_id\030\003 \001(\004\"\247\003\n\nTeamRecord\022\017\n\007team"
+    "_id\030\001 \001(\004\022\021\n\tleader_id\030\002 \001(\004\022\017\n\007zone_id\030"
+    "\003 \001(\r\022\025\n\rcreated_at_ms\030\004 \001(\004\022)\n\007members\030"
+    "\005 \003(\0132\030.teampb.TeamMemberRecord\0223\n\014appli"
+    "cations\030\006 \003(\0132\035.teampb.TeamApplicationRe"
+    "cord\022)\n\007invites\030\007 \003(\0132\030.teampb.TeamInvit"
+    "eRecord\022\025\n\rnext_join_seq\030\010 \001(\r\022\030\n\020match_"
+    "lock_token\030\t \001(\t\022\037\n\027match_lock_expire_at"
+    "_ms\030\n \001(\004\022\031\n\021match_lock_roster\030\013 \003(\004\022:\n\020"
+    "follow_formation\030\014 \001(\0162 .teampb.TeamFoll"
+    "owFormationStyle\022\031\n\021last_recall_at_ms\030\r "
+    "\001(\004\"\336\001\n\020TeamMemberRecord\022\021\n\tplayer_id\030\001 "
+    "\001(\004\022\017\n\007zone_id\030\002 \001(\r\022\024\n\014joined_at_ms\030\003 \001"
+    "(\004\022\020\n\010join_seq\030\004 \001(\r\022\"\n\032ranked_character"
+    "_preset_id\030\005 \001(\r\022\034\n\024ranked_pet_preset_id"
+    "\030\006 \001(\r\022\033\n\023ranked_rule_version\030\007 \001(\r\022\037\n\027r"
+    "anked_preset_confirmed\030\010 \001(\010\"h\n\025TeamAppl"
+    "icationRecord\022\021\n\tplayer_id\030\001 \001(\004\022\017\n\007zone"
+    "_id\030\002 \001(\r\022\025\n\rapplied_at_ms\030\003 \001(\004\022\024\n\014expi"
+    "re_at_ms\030\004 \001(\004\"x\n\020TeamInviteRecord\022\022\n\nin"
+    "vitee_id\030\001 \001(\004\022\022\n\ninviter_id\030\002 \001(\004\022\017\n\007zo"
+    "ne_id\030\003 \001(\r\022\025\n\rinvited_at_ms\030\004 \001(\004\022\024\n\014ex"
+    "pire_at_ms\030\005 \001(\004*\201\001\n\030TeamFollowFormation"
+    "Style\022 \n\034TEAM_FOLLOW_FORMATION_COLUMN\020\000\022"
+    "!\n\035TEAM_FOLLOW_FORMATION_ECHELON\020\001\022 \n\034TE"
+    "AM_FOLLOW_FORMATION_WUXING\020\002*\253\001\n\021TeamVoi"
+    "cePlatform\022#\n\037TEAM_VOICE_PLATFORM_UNSPEC"
+    "IFIED\020\000\022\037\n\033TEAM_VOICE_PLATFORM_LIVEKIT\020\001"
+    "\022\'\n#TEAM_VOICE_PLATFORM_WECHAT_MINIGAME\020"
+    "\002\022\'\n#TEAM_VOICE_PLATFORM_DOUYIN_MINIGAME"
+    "\020\003*g\n\016TeamMatchState\022\031\n\025TEAM_MATCH_STATE"
+    "_IDLE\020\000\022\035\n\031TEAM_MATCH_STATE_STARTING\020\001\022\033"
+    "\n\027TEAM_MATCH_STATE_QUEUED\020\002*\371\005\n\020TeamChan"
+    "geReason\022\"\n\036TEAM_CHANGE_REASON_UNSPECIFI"
+    "ED\020\000\022\036\n\032TEAM_CHANGE_REASON_CREATED\020\001\022$\n "
+    "TEAM_CHANGE_REASON_MEMBER_JOINED\020\002\022\"\n\036TE"
+    "AM_CHANGE_REASON_MEMBER_LEFT\020\003\022$\n TEAM_C"
+    "HANGE_REASON_MEMBER_KICKED\020\004\022)\n%TEAM_CHA"
+    "NGE_REASON_LEADER_TRANSFERRED\020\005\0221\n-TEAM_"
+    "CHANGE_REASON_LEADER_OFFLINE_TRANSFERRED"
+    "\020\006\022 \n\034TEAM_CHANGE_REASON_DISBANDED\020\007\022*\n&"
+    "TEAM_CHANGE_REASON_APPLICATION_CHANGED\020\010"
+    "\022%\n!TEAM_CHANGE_REASON_INVITE_CHANGED\020\t\022"
+    "$\n TEAM_CHANGE_REASON_MEMBER_ONLINE\020\n\022$\n"
+    " TEAM_CHANGE_REASON_MATCH_STARTED\020\013\022\"\n\036T"
+    "EAM_CHANGE_REASON_MATCH_ENDED\020\014\022#\n\037TEAM_"
+    "CHANGE_REASON_MATCH_FAILED\020\r\022\035\n\031TEAM_CHA"
+    "NGE_REASON_HEALED\020\016\022#\n\037TEAM_CHANGE_REASO"
+    "N_MATCH_QUEUED\020\017\022+\n\'TEAM_CHANGE_REASON_M"
+    "ATCH_QUEUE_CANCELED\020\020\022.\n*TEAM_CHANGE_REA"
+    "SON_RANKED_PRESET_CONFIRMED\020\021\022(\n$TEAM_CH"
+    "ANGE_REASON_FORMATION_CHANGED\020\022*\241\001\n\rTeam"
+    "EventType\022\037\n\033TEAM_EVENT_TYPE_UNSPECIFIED"
+    "\020\000\022(\n$TEAM_EVENT_TYPE_APPLICATION_REJECT"
+    "ED\020\001\022\"\n\036TEAM_EVENT_TYPE_INVITE_REVOKED\020\002"
+    "\022!\n\035TEAM_EVENT_TYPE_LEADER_RECALL\020\0032\347\n\n\020"
+    "ClientPlayerTeam\022\?\n\nCreateTeam\022\031.teampb."
+    "CreateTeamRequest\032\024.teampb.TeamResponse\""
+    "\000\022=\n\tGetMyTeam\022\030.teampb.GetMyTeamRequest"
+    "\032\024.teampb.TeamResponse\"\000\022E\n\rApplyJoinTea"
+    "m\022\034.teampb.ApplyJoinTeamRequest\032\024.teampb"
+    ".TeamResponse\"\000\022M\n\021HandleApplication\022 .t"
+    "eampb.HandleApplicationRequest\032\024.teampb."
+    "TeamResponse\"\000\022C\n\014InviteToTeam\022\033.teampb."
+    "InviteToTeamRequest\032\024.teampb.TeamRespons"
+    "e\"\000\022E\n\rRespondInvite\022\034.teampb.RespondInv"
+    "iteRequest\032\024.teampb.TeamResponse\"\000\022N\n\rLi"
+    "stMyInvites\022\034.teampb.ListMyInvitesReques"
+    "t\032\035.teampb.ListMyInvitesResponse\"\000\022=\n\tLe"
+    "aveTeam\022\030.teampb.LeaveTeamRequest\032\024.team"
+    "pb.TeamResponse\"\000\022\?\n\nKickMember\022\031.teampb"
+    ".KickMemberRequest\032\024.teampb.TeamResponse"
+    "\"\000\022G\n\016TransferLeader\022\035.teampb.TransferLe"
+    "aderRequest\032\024.teampb.TeamResponse\"\000\022A\n\013D"
+    "isbandTeam\022\032.teampb.DisbandTeamRequest\032\024"
+    ".teampb.TeamResponse\"\000\022G\n\016StartTeamMatch"
+    "\022\035.teampb.StartTeamMatchRequest\032\024.teampb"
+    ".TeamResponse\"\000\022<\n\022NotifyTeamSnapshot\022\027."
+    "teampb.TeamSnapshotS2C\032\006.Empty\"\005\210\231\310\001\002\0228\n"
+    "\020NotifyTeamInvite\022\025.teampb.TeamInviteS2C"
+    "\032\006.Empty\"\005\210\231\310\001\002\0226\n\017NotifyTeamEvent\022\024.tea"
+    "mpb.TeamEventS2C\032\006.Empty\"\005\210\231\310\001\002\022Q\n\023Confi"
+    "rmRankedPreset\022\".teampb.ConfirmRankedPre"
+    "setRequest\032\024.teampb.TeamResponse\"\000\022K\n\020Se"
+    "tTeamFormation\022\037.teampb.SetTeamFormation"
+    "Request\032\024.teampb.TeamResponse\"\000\022M\n\021Recal"
+    "lTeamMembers\022 .teampb.RecallTeamMembersR"
+    "equest\032\024.teampb.TeamResponse\"\000\022f\n\025Reques"
+    "tTeamVoiceToken\022$.teampb.RequestTeamVoic"
+    "eTokenRequest\032%.teampb.RequestTeamVoiceT"
+    "okenResponse\"\000\032\005\210\250\303\001\001B\rZ\004team\200\001\000\230\324a\017b\006pr"
+    "oto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fteam_2fteam_2eproto_deps[4] = {
@@ -5964,13 +6973,13 @@ static ::absl::once_flag descriptor_table_proto_2fteam_2fteam_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fteam_2fteam_2eproto = {
     false,
     false,
-    6999,
+    8124,
     descriptor_table_protodef_proto_2fteam_2fteam_2eproto,
     "proto/team/team.proto",
     &descriptor_table_proto_2fteam_2fteam_2eproto_once,
     descriptor_table_proto_2fteam_2fteam_2eproto_deps,
     4,
-    30,
+    35,
     schemas,
     file_message_globals,
     TableStruct_proto_2fteam_2fteam_2eproto::offsets,
@@ -5986,23 +6995,30 @@ TeamFollowFormationStyle_descriptor() {
 PROTOBUF_CONSTINIT const uint32_t TeamFollowFormationStyle_internal_data_[] = {
     196608u, 0u, };
 [[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
-TeamMatchState_descriptor() {
+TeamVoicePlatform_descriptor() {
   ::google::protobuf::internal::AssignDescriptors(&descriptor_table_proto_2fteam_2fteam_2eproto);
   return file_level_enum_descriptors_proto_2fteam_2fteam_2eproto[1];
+}
+PROTOBUF_CONSTINIT const uint32_t TeamVoicePlatform_internal_data_[] = {
+    262144u, 0u, };
+[[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
+TeamMatchState_descriptor() {
+  ::google::protobuf::internal::AssignDescriptors(&descriptor_table_proto_2fteam_2fteam_2eproto);
+  return file_level_enum_descriptors_proto_2fteam_2fteam_2eproto[2];
 }
 PROTOBUF_CONSTINIT const uint32_t TeamMatchState_internal_data_[] = {
     196608u, 0u, };
 [[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
 TeamChangeReason_descriptor() {
   ::google::protobuf::internal::AssignDescriptors(&descriptor_table_proto_2fteam_2fteam_2eproto);
-  return file_level_enum_descriptors_proto_2fteam_2fteam_2eproto[2];
+  return file_level_enum_descriptors_proto_2fteam_2fteam_2eproto[3];
 }
 PROTOBUF_CONSTINIT const uint32_t TeamChangeReason_internal_data_[] = {
     1245184u, 0u, };
 [[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
 TeamEventType_descriptor() {
   ::google::protobuf::internal::AssignDescriptors(&descriptor_table_proto_2fteam_2fteam_2eproto);
-  return file_level_enum_descriptors_proto_2fteam_2fteam_2eproto[3];
+  return file_level_enum_descriptors_proto_2fteam_2fteam_2eproto[4];
 }
 PROTOBUF_CONSTINIT const uint32_t TeamEventType_internal_data_[] = {
     262144u, 0u, };
@@ -9941,6 +10957,1743 @@ void RecallTeamMembersRequest::InternalSwap(RecallTeamMembersRequest* PROTOBUF_R
 }
 // ===================================================================
 
+RequestTeamVoiceTokenRequest::RequestTeamVoiceTokenRequest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, RequestTeamVoiceTokenRequest_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:teampb.RequestTeamVoiceTokenRequest)
+}
+PROTOBUF_NDEBUG_INLINE RequestTeamVoiceTokenRequest::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    [[maybe_unused]] const ::teampb::RequestTeamVoiceTokenRequest& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        minigame_login_code_(arena, from.minigame_login_code_) {}
+
+RequestTeamVoiceTokenRequest::RequestTeamVoiceTokenRequest(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const RequestTeamVoiceTokenRequest& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, RequestTeamVoiceTokenRequest_get_class_data()) {
+
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  RequestTeamVoiceTokenRequest* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::memcpy(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, expected_team_id_),
+           reinterpret_cast<const char*>(&from._impl_) +
+               offsetof(Impl_, expected_team_id_),
+           offsetof(Impl_, platform_) -
+               offsetof(Impl_, expected_team_id_) +
+               sizeof(Impl_::platform_));
+
+  // @@protoc_insertion_point(copy_constructor:teampb.RequestTeamVoiceTokenRequest)
+}
+PROTOBUF_NDEBUG_INLINE RequestTeamVoiceTokenRequest::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0},
+        minigame_login_code_(arena) {}
+
+inline void RequestTeamVoiceTokenRequest::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, expected_team_id_),
+           0,
+           offsetof(Impl_, platform_) -
+               offsetof(Impl_, expected_team_id_) +
+               sizeof(Impl_::platform_));
+}
+RequestTeamVoiceTokenRequest::~RequestTeamVoiceTokenRequest() {
+  // @@protoc_insertion_point(destructor:teampb.RequestTeamVoiceTokenRequest)
+  SharedDtor(*this);
+}
+inline void RequestTeamVoiceTokenRequest::SharedDtor(MessageLite& self) {
+  RequestTeamVoiceTokenRequest& this_ = static_cast<RequestTeamVoiceTokenRequest&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.minigame_login_code_.Destroy();
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull RequestTeamVoiceTokenRequest_class_data_ =
+        RequestTeamVoiceTokenRequest::InternalGenerateClassData_(RequestTeamVoiceTokenRequest_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+RequestTeamVoiceTokenRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&RequestTeamVoiceTokenRequest_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(RequestTeamVoiceTokenRequest_class_data_.tc_table);
+  return RequestTeamVoiceTokenRequest_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+RequestTeamVoiceTokenRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&RequestTeamVoiceTokenRequest_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&RequestTeamVoiceTokenRequest_globals_));
+  return RequestTeamVoiceTokenRequest_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const RequestTeamVoiceTokenRequest::ParseTableT_
+    RequestTeamVoiceTokenRequest::_table_ =
+        RequestTeamVoiceTokenRequest::InternalGenerateParseTable_(RequestTeamVoiceTokenRequest_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void RequestTeamVoiceTokenRequest::Clear() {
+// @@protoc_insertion_point(message_clear_start:teampb.RequestTeamVoiceTokenRequest)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.minigame_login_code_.ClearNonDefaultToEmpty();
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000006U)) {
+    ::memset(&_impl_.expected_team_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.platform_) -
+        reinterpret_cast<char*>(&_impl_.expected_team_id_)) + sizeof(_impl_.platform_));
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL RequestTeamVoiceTokenRequest::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const RequestTeamVoiceTokenRequest& this_ = static_cast<const RequestTeamVoiceTokenRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL RequestTeamVoiceTokenRequest::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const RequestTeamVoiceTokenRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:teampb.RequestTeamVoiceTokenRequest)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // uint64 expected_team_id = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (this_._internal_expected_team_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          1, this_._internal_expected_team_id(), target);
+    }
+  }
+
+  // .teampb.TeamVoicePlatform platform = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (this_._internal_platform() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteEnumToArray(
+          2, this_._internal_platform(), target);
+    }
+  }
+
+  // string minigame_login_code = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (!this_._internal_minigame_login_code().empty()) {
+      const ::std::string& _s = this_._internal_minigame_login_code();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "teampb.RequestTeamVoiceTokenRequest.minigame_login_code");
+      target = stream->WriteStringMaybeAliased(3, _s, target);
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:teampb.RequestTeamVoiceTokenRequest)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t RequestTeamVoiceTokenRequest::ByteSizeLong(const MessageLite& base) {
+  const RequestTeamVoiceTokenRequest& this_ = static_cast<const RequestTeamVoiceTokenRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t RequestTeamVoiceTokenRequest::ByteSizeLong() const {
+  const RequestTeamVoiceTokenRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:teampb.RequestTeamVoiceTokenRequest)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+    // string minigame_login_code = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (!this_._internal_minigame_login_code().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_minigame_login_code());
+      }
+    }
+    // uint64 expected_team_id = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (this_._internal_expected_team_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_expected_team_id());
+      }
+    }
+    // .teampb.TeamVoicePlatform platform = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (this_._internal_platform() != 0) {
+        total_size += 1 +
+                      ::_pbi::WireFormatLite::EnumSize(this_._internal_platform());
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void RequestTeamVoiceTokenRequest::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<RequestTeamVoiceTokenRequest*>(&to_msg);
+  auto& from = static_cast<const RequestTeamVoiceTokenRequest&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(class_specific_merge_from_start:teampb.RequestTeamVoiceTokenRequest)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (!from._internal_minigame_login_code().empty()) {
+        _this->_internal_set_minigame_login_code(from._internal_minigame_login_code());
+      } else {
+        if (_this->_impl_.minigame_login_code_.IsDefault()) {
+          _this->_internal_set_minigame_login_code("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (from._internal_expected_team_id() != 0) {
+        _this->_impl_.expected_team_id_ = from._impl_.expected_team_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (from._internal_platform() != 0) {
+        _this->_impl_.platform_ = from._impl_.platform_;
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void RequestTeamVoiceTokenRequest::CopyFrom(const RequestTeamVoiceTokenRequest& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:teampb.RequestTeamVoiceTokenRequest)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void RequestTeamVoiceTokenRequest::InternalSwap(RequestTeamVoiceTokenRequest* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.minigame_login_code_, &other->_impl_.minigame_login_code_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenRequest, _impl_.platform_)
+      + sizeof(RequestTeamVoiceTokenRequest::_impl_.platform_)
+      - PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenRequest, _impl_.expected_team_id_)>(
+          reinterpret_cast<char*>(&_impl_.expected_team_id_),
+          reinterpret_cast<char*>(&other->_impl_.expected_team_id_));
+}
+
+::google::protobuf::Metadata RequestTeamVoiceTokenRequest::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+TeamVoiceLiveKitCredentials::TeamVoiceLiveKitCredentials(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, TeamVoiceLiveKitCredentials_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:teampb.TeamVoiceLiveKitCredentials)
+}
+PROTOBUF_NDEBUG_INLINE TeamVoiceLiveKitCredentials::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    [[maybe_unused]] const ::teampb::TeamVoiceLiveKitCredentials& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        server_url_(arena, from.server_url_),
+        room_name_(arena, from.room_name_),
+        participant_identity_(arena, from.participant_identity_),
+        access_token_(arena, from.access_token_) {}
+
+TeamVoiceLiveKitCredentials::TeamVoiceLiveKitCredentials(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const TeamVoiceLiveKitCredentials& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, TeamVoiceLiveKitCredentials_get_class_data()) {
+
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  TeamVoiceLiveKitCredentials* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+
+  // @@protoc_insertion_point(copy_constructor:teampb.TeamVoiceLiveKitCredentials)
+}
+PROTOBUF_NDEBUG_INLINE TeamVoiceLiveKitCredentials::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0},
+        server_url_(arena),
+        room_name_(arena),
+        participant_identity_(arena),
+        access_token_(arena) {}
+
+inline void TeamVoiceLiveKitCredentials::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+}
+TeamVoiceLiveKitCredentials::~TeamVoiceLiveKitCredentials() {
+  // @@protoc_insertion_point(destructor:teampb.TeamVoiceLiveKitCredentials)
+  SharedDtor(*this);
+}
+inline void TeamVoiceLiveKitCredentials::SharedDtor(MessageLite& self) {
+  TeamVoiceLiveKitCredentials& this_ = static_cast<TeamVoiceLiveKitCredentials&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.server_url_.Destroy();
+  this_._impl_.room_name_.Destroy();
+  this_._impl_.participant_identity_.Destroy();
+  this_._impl_.access_token_.Destroy();
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull TeamVoiceLiveKitCredentials_class_data_ =
+        TeamVoiceLiveKitCredentials::InternalGenerateClassData_(TeamVoiceLiveKitCredentials_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+TeamVoiceLiveKitCredentials::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&TeamVoiceLiveKitCredentials_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(TeamVoiceLiveKitCredentials_class_data_.tc_table);
+  return TeamVoiceLiveKitCredentials_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+TeamVoiceLiveKitCredentials::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&TeamVoiceLiveKitCredentials_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&TeamVoiceLiveKitCredentials_globals_));
+  return TeamVoiceLiveKitCredentials_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const TeamVoiceLiveKitCredentials::ParseTableT_
+    TeamVoiceLiveKitCredentials::_table_ =
+        TeamVoiceLiveKitCredentials::InternalGenerateParseTable_(TeamVoiceLiveKitCredentials_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void TeamVoiceLiveKitCredentials::Clear() {
+// @@protoc_insertion_point(message_clear_start:teampb.TeamVoiceLiveKitCredentials)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      _impl_.server_url_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      _impl_.room_name_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      _impl_.participant_identity_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      _impl_.access_token_.ClearNonDefaultToEmpty();
+    }
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL TeamVoiceLiveKitCredentials::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const TeamVoiceLiveKitCredentials& this_ = static_cast<const TeamVoiceLiveKitCredentials&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL TeamVoiceLiveKitCredentials::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const TeamVoiceLiveKitCredentials& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:teampb.TeamVoiceLiveKitCredentials)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // string server_url = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (!this_._internal_server_url().empty()) {
+      const ::std::string& _s = this_._internal_server_url();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "teampb.TeamVoiceLiveKitCredentials.server_url");
+      target = stream->WriteStringMaybeAliased(1, _s, target);
+    }
+  }
+
+  // string room_name = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (!this_._internal_room_name().empty()) {
+      const ::std::string& _s = this_._internal_room_name();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "teampb.TeamVoiceLiveKitCredentials.room_name");
+      target = stream->WriteStringMaybeAliased(2, _s, target);
+    }
+  }
+
+  // string participant_identity = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (!this_._internal_participant_identity().empty()) {
+      const ::std::string& _s = this_._internal_participant_identity();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "teampb.TeamVoiceLiveKitCredentials.participant_identity");
+      target = stream->WriteStringMaybeAliased(3, _s, target);
+    }
+  }
+
+  // string access_token = 4;
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (!this_._internal_access_token().empty()) {
+      const ::std::string& _s = this_._internal_access_token();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "teampb.TeamVoiceLiveKitCredentials.access_token");
+      target = stream->WriteStringMaybeAliased(4, _s, target);
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:teampb.TeamVoiceLiveKitCredentials)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t TeamVoiceLiveKitCredentials::ByteSizeLong(const MessageLite& base) {
+  const TeamVoiceLiveKitCredentials& this_ = static_cast<const TeamVoiceLiveKitCredentials&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t TeamVoiceLiveKitCredentials::ByteSizeLong() const {
+  const TeamVoiceLiveKitCredentials& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:teampb.TeamVoiceLiveKitCredentials)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+    // string server_url = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (!this_._internal_server_url().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_server_url());
+      }
+    }
+    // string room_name = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (!this_._internal_room_name().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_room_name());
+      }
+    }
+    // string participant_identity = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (!this_._internal_participant_identity().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_participant_identity());
+      }
+    }
+    // string access_token = 4;
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (!this_._internal_access_token().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_access_token());
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void TeamVoiceLiveKitCredentials::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<TeamVoiceLiveKitCredentials*>(&to_msg);
+  auto& from = static_cast<const TeamVoiceLiveKitCredentials&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(class_specific_merge_from_start:teampb.TeamVoiceLiveKitCredentials)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (!from._internal_server_url().empty()) {
+        _this->_internal_set_server_url(from._internal_server_url());
+      } else {
+        if (_this->_impl_.server_url_.IsDefault()) {
+          _this->_internal_set_server_url("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (!from._internal_room_name().empty()) {
+        _this->_internal_set_room_name(from._internal_room_name());
+      } else {
+        if (_this->_impl_.room_name_.IsDefault()) {
+          _this->_internal_set_room_name("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (!from._internal_participant_identity().empty()) {
+        _this->_internal_set_participant_identity(from._internal_participant_identity());
+      } else {
+        if (_this->_impl_.participant_identity_.IsDefault()) {
+          _this->_internal_set_participant_identity("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (!from._internal_access_token().empty()) {
+        _this->_internal_set_access_token(from._internal_access_token());
+      } else {
+        if (_this->_impl_.access_token_.IsDefault()) {
+          _this->_internal_set_access_token("");
+        }
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void TeamVoiceLiveKitCredentials::CopyFrom(const TeamVoiceLiveKitCredentials& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:teampb.TeamVoiceLiveKitCredentials)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void TeamVoiceLiveKitCredentials::InternalSwap(TeamVoiceLiveKitCredentials* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.server_url_, &other->_impl_.server_url_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.room_name_, &other->_impl_.room_name_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.participant_identity_, &other->_impl_.participant_identity_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.access_token_, &other->_impl_.access_token_, arena);
+}
+
+::google::protobuf::Metadata TeamVoiceLiveKitCredentials::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+TeamVoiceWechatCredentials::TeamVoiceWechatCredentials(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, TeamVoiceWechatCredentials_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:teampb.TeamVoiceWechatCredentials)
+}
+PROTOBUF_NDEBUG_INLINE TeamVoiceWechatCredentials::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    [[maybe_unused]] const ::teampb::TeamVoiceWechatCredentials& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        group_id_(arena, from.group_id_),
+        nonce_str_(arena, from.nonce_str_),
+        signature_(arena, from.signature_) {}
+
+TeamVoiceWechatCredentials::TeamVoiceWechatCredentials(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const TeamVoiceWechatCredentials& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, TeamVoiceWechatCredentials_get_class_data()) {
+
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  TeamVoiceWechatCredentials* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  _impl_.time_stamp_ = from._impl_.time_stamp_;
+
+  // @@protoc_insertion_point(copy_constructor:teampb.TeamVoiceWechatCredentials)
+}
+PROTOBUF_NDEBUG_INLINE TeamVoiceWechatCredentials::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0},
+        group_id_(arena),
+        nonce_str_(arena),
+        signature_(arena) {}
+
+inline void TeamVoiceWechatCredentials::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.time_stamp_ = {};
+}
+TeamVoiceWechatCredentials::~TeamVoiceWechatCredentials() {
+  // @@protoc_insertion_point(destructor:teampb.TeamVoiceWechatCredentials)
+  SharedDtor(*this);
+}
+inline void TeamVoiceWechatCredentials::SharedDtor(MessageLite& self) {
+  TeamVoiceWechatCredentials& this_ = static_cast<TeamVoiceWechatCredentials&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.group_id_.Destroy();
+  this_._impl_.nonce_str_.Destroy();
+  this_._impl_.signature_.Destroy();
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull TeamVoiceWechatCredentials_class_data_ =
+        TeamVoiceWechatCredentials::InternalGenerateClassData_(TeamVoiceWechatCredentials_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+TeamVoiceWechatCredentials::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&TeamVoiceWechatCredentials_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(TeamVoiceWechatCredentials_class_data_.tc_table);
+  return TeamVoiceWechatCredentials_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+TeamVoiceWechatCredentials::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&TeamVoiceWechatCredentials_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&TeamVoiceWechatCredentials_globals_));
+  return TeamVoiceWechatCredentials_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const TeamVoiceWechatCredentials::ParseTableT_
+    TeamVoiceWechatCredentials::_table_ =
+        TeamVoiceWechatCredentials::InternalGenerateParseTable_(TeamVoiceWechatCredentials_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void TeamVoiceWechatCredentials::Clear() {
+// @@protoc_insertion_point(message_clear_start:teampb.TeamVoiceWechatCredentials)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      _impl_.group_id_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      _impl_.nonce_str_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      _impl_.signature_.ClearNonDefaultToEmpty();
+    }
+  }
+  _impl_.time_stamp_ = ::int64_t{0};
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL TeamVoiceWechatCredentials::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const TeamVoiceWechatCredentials& this_ = static_cast<const TeamVoiceWechatCredentials&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL TeamVoiceWechatCredentials::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const TeamVoiceWechatCredentials& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:teampb.TeamVoiceWechatCredentials)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // string group_id = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (!this_._internal_group_id().empty()) {
+      const ::std::string& _s = this_._internal_group_id();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "teampb.TeamVoiceWechatCredentials.group_id");
+      target = stream->WriteStringMaybeAliased(1, _s, target);
+    }
+  }
+
+  // string nonce_str = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (!this_._internal_nonce_str().empty()) {
+      const ::std::string& _s = this_._internal_nonce_str();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "teampb.TeamVoiceWechatCredentials.nonce_str");
+      target = stream->WriteStringMaybeAliased(2, _s, target);
+    }
+  }
+
+  // int64 time_stamp = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (this_._internal_time_stamp() != 0) {
+      target =
+          ::google::protobuf::internal::WireFormatLite::WriteInt64ToArrayWithField<3>(
+              stream, this_._internal_time_stamp(), target);
+    }
+  }
+
+  // string signature = 4;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (!this_._internal_signature().empty()) {
+      const ::std::string& _s = this_._internal_signature();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "teampb.TeamVoiceWechatCredentials.signature");
+      target = stream->WriteStringMaybeAliased(4, _s, target);
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:teampb.TeamVoiceWechatCredentials)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t TeamVoiceWechatCredentials::ByteSizeLong(const MessageLite& base) {
+  const TeamVoiceWechatCredentials& this_ = static_cast<const TeamVoiceWechatCredentials&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t TeamVoiceWechatCredentials::ByteSizeLong() const {
+  const TeamVoiceWechatCredentials& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:teampb.TeamVoiceWechatCredentials)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+    // string group_id = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (!this_._internal_group_id().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_group_id());
+      }
+    }
+    // string nonce_str = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (!this_._internal_nonce_str().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_nonce_str());
+      }
+    }
+    // string signature = 4;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (!this_._internal_signature().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_signature());
+      }
+    }
+    // int64 time_stamp = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (this_._internal_time_stamp() != 0) {
+        total_size += ::_pbi::WireFormatLite::Int64SizePlusOne(
+            this_._internal_time_stamp());
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void TeamVoiceWechatCredentials::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<TeamVoiceWechatCredentials*>(&to_msg);
+  auto& from = static_cast<const TeamVoiceWechatCredentials&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(class_specific_merge_from_start:teampb.TeamVoiceWechatCredentials)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (!from._internal_group_id().empty()) {
+        _this->_internal_set_group_id(from._internal_group_id());
+      } else {
+        if (_this->_impl_.group_id_.IsDefault()) {
+          _this->_internal_set_group_id("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (!from._internal_nonce_str().empty()) {
+        _this->_internal_set_nonce_str(from._internal_nonce_str());
+      } else {
+        if (_this->_impl_.nonce_str_.IsDefault()) {
+          _this->_internal_set_nonce_str("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (!from._internal_signature().empty()) {
+        _this->_internal_set_signature(from._internal_signature());
+      } else {
+        if (_this->_impl_.signature_.IsDefault()) {
+          _this->_internal_set_signature("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (from._internal_time_stamp() != 0) {
+        _this->_impl_.time_stamp_ = from._impl_.time_stamp_;
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void TeamVoiceWechatCredentials::CopyFrom(const TeamVoiceWechatCredentials& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:teampb.TeamVoiceWechatCredentials)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void TeamVoiceWechatCredentials::InternalSwap(TeamVoiceWechatCredentials* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.group_id_, &other->_impl_.group_id_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.nonce_str_, &other->_impl_.nonce_str_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.signature_, &other->_impl_.signature_, arena);
+  swap(_impl_.time_stamp_, other->_impl_.time_stamp_);
+}
+
+::google::protobuf::Metadata TeamVoiceWechatCredentials::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+TeamVoiceDouyinCredentials::TeamVoiceDouyinCredentials(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, TeamVoiceDouyinCredentials_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:teampb.TeamVoiceDouyinCredentials)
+}
+PROTOBUF_NDEBUG_INLINE TeamVoiceDouyinCredentials::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    [[maybe_unused]] const ::teampb::TeamVoiceDouyinCredentials& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        app_id_(arena, from.app_id_),
+        channel_id_(arena, from.channel_id_),
+        user_id_(arena, from.user_id_),
+        token_(arena, from.token_) {}
+
+TeamVoiceDouyinCredentials::TeamVoiceDouyinCredentials(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const TeamVoiceDouyinCredentials& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, TeamVoiceDouyinCredentials_get_class_data()) {
+
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  TeamVoiceDouyinCredentials* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+
+  // @@protoc_insertion_point(copy_constructor:teampb.TeamVoiceDouyinCredentials)
+}
+PROTOBUF_NDEBUG_INLINE TeamVoiceDouyinCredentials::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0},
+        app_id_(arena),
+        channel_id_(arena),
+        user_id_(arena),
+        token_(arena) {}
+
+inline void TeamVoiceDouyinCredentials::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+}
+TeamVoiceDouyinCredentials::~TeamVoiceDouyinCredentials() {
+  // @@protoc_insertion_point(destructor:teampb.TeamVoiceDouyinCredentials)
+  SharedDtor(*this);
+}
+inline void TeamVoiceDouyinCredentials::SharedDtor(MessageLite& self) {
+  TeamVoiceDouyinCredentials& this_ = static_cast<TeamVoiceDouyinCredentials&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.app_id_.Destroy();
+  this_._impl_.channel_id_.Destroy();
+  this_._impl_.user_id_.Destroy();
+  this_._impl_.token_.Destroy();
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull TeamVoiceDouyinCredentials_class_data_ =
+        TeamVoiceDouyinCredentials::InternalGenerateClassData_(TeamVoiceDouyinCredentials_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+TeamVoiceDouyinCredentials::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&TeamVoiceDouyinCredentials_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(TeamVoiceDouyinCredentials_class_data_.tc_table);
+  return TeamVoiceDouyinCredentials_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+TeamVoiceDouyinCredentials::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&TeamVoiceDouyinCredentials_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&TeamVoiceDouyinCredentials_globals_));
+  return TeamVoiceDouyinCredentials_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const TeamVoiceDouyinCredentials::ParseTableT_
+    TeamVoiceDouyinCredentials::_table_ =
+        TeamVoiceDouyinCredentials::InternalGenerateParseTable_(TeamVoiceDouyinCredentials_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void TeamVoiceDouyinCredentials::Clear() {
+// @@protoc_insertion_point(message_clear_start:teampb.TeamVoiceDouyinCredentials)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      _impl_.app_id_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      _impl_.channel_id_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      _impl_.user_id_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      _impl_.token_.ClearNonDefaultToEmpty();
+    }
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL TeamVoiceDouyinCredentials::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const TeamVoiceDouyinCredentials& this_ = static_cast<const TeamVoiceDouyinCredentials&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL TeamVoiceDouyinCredentials::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const TeamVoiceDouyinCredentials& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:teampb.TeamVoiceDouyinCredentials)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // string app_id = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (!this_._internal_app_id().empty()) {
+      const ::std::string& _s = this_._internal_app_id();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "teampb.TeamVoiceDouyinCredentials.app_id");
+      target = stream->WriteStringMaybeAliased(1, _s, target);
+    }
+  }
+
+  // string channel_id = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (!this_._internal_channel_id().empty()) {
+      const ::std::string& _s = this_._internal_channel_id();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "teampb.TeamVoiceDouyinCredentials.channel_id");
+      target = stream->WriteStringMaybeAliased(2, _s, target);
+    }
+  }
+
+  // string user_id = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (!this_._internal_user_id().empty()) {
+      const ::std::string& _s = this_._internal_user_id();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "teampb.TeamVoiceDouyinCredentials.user_id");
+      target = stream->WriteStringMaybeAliased(3, _s, target);
+    }
+  }
+
+  // string token = 4;
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (!this_._internal_token().empty()) {
+      const ::std::string& _s = this_._internal_token();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "teampb.TeamVoiceDouyinCredentials.token");
+      target = stream->WriteStringMaybeAliased(4, _s, target);
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:teampb.TeamVoiceDouyinCredentials)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t TeamVoiceDouyinCredentials::ByteSizeLong(const MessageLite& base) {
+  const TeamVoiceDouyinCredentials& this_ = static_cast<const TeamVoiceDouyinCredentials&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t TeamVoiceDouyinCredentials::ByteSizeLong() const {
+  const TeamVoiceDouyinCredentials& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:teampb.TeamVoiceDouyinCredentials)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+    // string app_id = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (!this_._internal_app_id().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_app_id());
+      }
+    }
+    // string channel_id = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (!this_._internal_channel_id().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_channel_id());
+      }
+    }
+    // string user_id = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (!this_._internal_user_id().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_user_id());
+      }
+    }
+    // string token = 4;
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (!this_._internal_token().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_token());
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void TeamVoiceDouyinCredentials::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<TeamVoiceDouyinCredentials*>(&to_msg);
+  auto& from = static_cast<const TeamVoiceDouyinCredentials&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(class_specific_merge_from_start:teampb.TeamVoiceDouyinCredentials)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (!from._internal_app_id().empty()) {
+        _this->_internal_set_app_id(from._internal_app_id());
+      } else {
+        if (_this->_impl_.app_id_.IsDefault()) {
+          _this->_internal_set_app_id("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (!from._internal_channel_id().empty()) {
+        _this->_internal_set_channel_id(from._internal_channel_id());
+      } else {
+        if (_this->_impl_.channel_id_.IsDefault()) {
+          _this->_internal_set_channel_id("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (!from._internal_user_id().empty()) {
+        _this->_internal_set_user_id(from._internal_user_id());
+      } else {
+        if (_this->_impl_.user_id_.IsDefault()) {
+          _this->_internal_set_user_id("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (!from._internal_token().empty()) {
+        _this->_internal_set_token(from._internal_token());
+      } else {
+        if (_this->_impl_.token_.IsDefault()) {
+          _this->_internal_set_token("");
+        }
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void TeamVoiceDouyinCredentials::CopyFrom(const TeamVoiceDouyinCredentials& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:teampb.TeamVoiceDouyinCredentials)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void TeamVoiceDouyinCredentials::InternalSwap(TeamVoiceDouyinCredentials* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.app_id_, &other->_impl_.app_id_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.channel_id_, &other->_impl_.channel_id_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.user_id_, &other->_impl_.user_id_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.token_, &other->_impl_.token_, arena);
+}
+
+::google::protobuf::Metadata TeamVoiceDouyinCredentials::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+void RequestTeamVoiceTokenResponse::clear_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.error_message_ != nullptr) _impl_.error_message_->Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+void RequestTeamVoiceTokenResponse::set_allocated_livekit(::teampb::TeamVoiceLiveKitCredentials* PROTOBUF_NULLABLE livekit) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  clear_credentials();
+  if (livekit) {
+    ::google::protobuf::Arena* submessage_arena = livekit->GetArena();
+    if (message_arena != submessage_arena) {
+      livekit = ::google::protobuf::internal::GetOwnedMessage(message_arena, livekit, submessage_arena);
+    }
+    set_has_livekit();
+    _impl_.credentials_.livekit_ = livekit;
+  }
+  // @@protoc_insertion_point(field_set_allocated:teampb.RequestTeamVoiceTokenResponse.livekit)
+}
+void RequestTeamVoiceTokenResponse::set_allocated_wechat(::teampb::TeamVoiceWechatCredentials* PROTOBUF_NULLABLE wechat) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  clear_credentials();
+  if (wechat) {
+    ::google::protobuf::Arena* submessage_arena = wechat->GetArena();
+    if (message_arena != submessage_arena) {
+      wechat = ::google::protobuf::internal::GetOwnedMessage(message_arena, wechat, submessage_arena);
+    }
+    set_has_wechat();
+    _impl_.credentials_.wechat_ = wechat;
+  }
+  // @@protoc_insertion_point(field_set_allocated:teampb.RequestTeamVoiceTokenResponse.wechat)
+}
+void RequestTeamVoiceTokenResponse::set_allocated_douyin(::teampb::TeamVoiceDouyinCredentials* PROTOBUF_NULLABLE douyin) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  clear_credentials();
+  if (douyin) {
+    ::google::protobuf::Arena* submessage_arena = douyin->GetArena();
+    if (message_arena != submessage_arena) {
+      douyin = ::google::protobuf::internal::GetOwnedMessage(message_arena, douyin, submessage_arena);
+    }
+    set_has_douyin();
+    _impl_.credentials_.douyin_ = douyin;
+  }
+  // @@protoc_insertion_point(field_set_allocated:teampb.RequestTeamVoiceTokenResponse.douyin)
+}
+RequestTeamVoiceTokenResponse::RequestTeamVoiceTokenResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, RequestTeamVoiceTokenResponse_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:teampb.RequestTeamVoiceTokenResponse)
+}
+PROTOBUF_NDEBUG_INLINE RequestTeamVoiceTokenResponse::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    [[maybe_unused]] const ::teampb::RequestTeamVoiceTokenResponse& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        credentials_{},
+        _oneof_case_{from._oneof_case_[0]} {}
+
+RequestTeamVoiceTokenResponse::RequestTeamVoiceTokenResponse(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const RequestTeamVoiceTokenResponse& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, RequestTeamVoiceTokenResponse_get_class_data()) {
+
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  RequestTeamVoiceTokenResponse* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.error_message_ = (CheckHasBit(cached_has_bits, 0x00000001U))
+                ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.error_message_)
+                : nullptr;
+  ::memcpy(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, team_id_),
+           reinterpret_cast<const char*>(&from._impl_) +
+               offsetof(Impl_, team_id_),
+           offsetof(Impl_, platform_) -
+               offsetof(Impl_, team_id_) +
+               sizeof(Impl_::platform_));
+  switch (credentials_case()) {
+    case CREDENTIALS_NOT_SET:
+      break;
+      case kLivekit:
+        _impl_.credentials_.livekit_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.credentials_.livekit_);
+        break;
+      case kWechat:
+        _impl_.credentials_.wechat_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.credentials_.wechat_);
+        break;
+      case kDouyin:
+        _impl_.credentials_.douyin_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.credentials_.douyin_);
+        break;
+  }
+
+  // @@protoc_insertion_point(copy_constructor:teampb.RequestTeamVoiceTokenResponse)
+}
+PROTOBUF_NDEBUG_INLINE RequestTeamVoiceTokenResponse::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0},
+        credentials_{},
+        _oneof_case_{} {}
+
+inline void RequestTeamVoiceTokenResponse::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, error_message_),
+           0,
+           offsetof(Impl_, platform_) -
+               offsetof(Impl_, error_message_) +
+               sizeof(Impl_::platform_));
+}
+RequestTeamVoiceTokenResponse::~RequestTeamVoiceTokenResponse() {
+  // @@protoc_insertion_point(destructor:teampb.RequestTeamVoiceTokenResponse)
+  SharedDtor(*this);
+}
+inline void RequestTeamVoiceTokenResponse::SharedDtor(MessageLite& self) {
+  RequestTeamVoiceTokenResponse& this_ = static_cast<RequestTeamVoiceTokenResponse&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  delete this_._impl_.error_message_;
+  if (this_.has_credentials()) {
+    this_.clear_credentials();
+  }
+  this_._impl_.~Impl_();
+}
+
+void RequestTeamVoiceTokenResponse::clear_credentials() {
+// @@protoc_insertion_point(one_of_clear_start:teampb.RequestTeamVoiceTokenResponse)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  switch (credentials_case()) {
+    case kLivekit: {
+      if (GetArena() == nullptr) {
+        delete _impl_.credentials_.livekit_;
+      } else if (::google::protobuf::internal::DebugHardenClearOneofMessageOnArena()) {
+        ::google::protobuf::internal::MaybePoisonAfterClear(_impl_.credentials_.livekit_);
+      }
+      break;
+    }
+    case kWechat: {
+      if (GetArena() == nullptr) {
+        delete _impl_.credentials_.wechat_;
+      } else if (::google::protobuf::internal::DebugHardenClearOneofMessageOnArena()) {
+        ::google::protobuf::internal::MaybePoisonAfterClear(_impl_.credentials_.wechat_);
+      }
+      break;
+    }
+    case kDouyin: {
+      if (GetArena() == nullptr) {
+        delete _impl_.credentials_.douyin_;
+      } else if (::google::protobuf::internal::DebugHardenClearOneofMessageOnArena()) {
+        ::google::protobuf::internal::MaybePoisonAfterClear(_impl_.credentials_.douyin_);
+      }
+      break;
+    }
+    case CREDENTIALS_NOT_SET: {
+      break;
+    }
+  }
+  _impl_._oneof_case_[0] = CREDENTIALS_NOT_SET;
+}
+
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull RequestTeamVoiceTokenResponse_class_data_ =
+        RequestTeamVoiceTokenResponse::InternalGenerateClassData_(RequestTeamVoiceTokenResponse_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+RequestTeamVoiceTokenResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&RequestTeamVoiceTokenResponse_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(RequestTeamVoiceTokenResponse_class_data_.tc_table);
+  return RequestTeamVoiceTokenResponse_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+RequestTeamVoiceTokenResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&RequestTeamVoiceTokenResponse_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&RequestTeamVoiceTokenResponse_globals_));
+  return RequestTeamVoiceTokenResponse_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const RequestTeamVoiceTokenResponse::ParseTableT_
+    RequestTeamVoiceTokenResponse::_table_ =
+        RequestTeamVoiceTokenResponse::InternalGenerateParseTable_(RequestTeamVoiceTokenResponse_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void RequestTeamVoiceTokenResponse::Clear() {
+// @@protoc_insertion_point(message_clear_start:teampb.RequestTeamVoiceTokenResponse)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    ABSL_DCHECK(_impl_.error_message_ != nullptr);
+    _impl_.error_message_->Clear();
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001eU)) {
+    ::memset(&_impl_.team_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.platform_) -
+        reinterpret_cast<char*>(&_impl_.team_id_)) + sizeof(_impl_.platform_));
+  }
+  clear_credentials();
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL RequestTeamVoiceTokenResponse::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const RequestTeamVoiceTokenResponse& this_ = static_cast<const RequestTeamVoiceTokenResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL RequestTeamVoiceTokenResponse::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const RequestTeamVoiceTokenResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:teampb.RequestTeamVoiceTokenResponse)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // .TipInfoMessage error_message = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+        1, *this_._impl_.error_message_, this_._impl_.error_message_->GetCachedSize(), target,
+        stream);
+  }
+
+  // .teampb.TeamVoicePlatform platform = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (this_._internal_platform() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteEnumToArray(
+          2, this_._internal_platform(), target);
+    }
+  }
+
+  // uint64 team_id = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (this_._internal_team_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          3, this_._internal_team_id(), target);
+    }
+  }
+
+  // uint64 membership_epoch = 4;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (this_._internal_membership_epoch() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          4, this_._internal_membership_epoch(), target);
+    }
+  }
+
+  // int64 expire_at_ms = 5;
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (this_._internal_expire_at_ms() != 0) {
+      target =
+          ::google::protobuf::internal::WireFormatLite::WriteInt64ToArrayWithField<5>(
+              stream, this_._internal_expire_at_ms(), target);
+    }
+  }
+
+  switch (this_.credentials_case()) {
+    case kLivekit: {
+      target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+          6, *this_._impl_.credentials_.livekit_, this_._impl_.credentials_.livekit_->GetCachedSize(), target,
+          stream);
+      break;
+    }
+    case kWechat: {
+      target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+          7, *this_._impl_.credentials_.wechat_, this_._impl_.credentials_.wechat_->GetCachedSize(), target,
+          stream);
+      break;
+    }
+    case kDouyin: {
+      target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+          8, *this_._impl_.credentials_.douyin_, this_._impl_.credentials_.douyin_->GetCachedSize(), target,
+          stream);
+      break;
+    }
+    default:
+      break;
+  }
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:teampb.RequestTeamVoiceTokenResponse)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t RequestTeamVoiceTokenResponse::ByteSizeLong(const MessageLite& base) {
+  const RequestTeamVoiceTokenResponse& this_ = static_cast<const RequestTeamVoiceTokenResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t RequestTeamVoiceTokenResponse::ByteSizeLong() const {
+  const RequestTeamVoiceTokenResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:teampb.RequestTeamVoiceTokenResponse)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+    // .TipInfoMessage error_message = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      total_size += 1 +
+                    ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.error_message_);
+    }
+    // uint64 team_id = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (this_._internal_team_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_team_id());
+      }
+    }
+    // uint64 membership_epoch = 4;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (this_._internal_membership_epoch() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_membership_epoch());
+      }
+    }
+    // int64 expire_at_ms = 5;
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (this_._internal_expire_at_ms() != 0) {
+        total_size += ::_pbi::WireFormatLite::Int64SizePlusOne(
+            this_._internal_expire_at_ms());
+      }
+    }
+    // .teampb.TeamVoicePlatform platform = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (this_._internal_platform() != 0) {
+        total_size += 1 +
+                      ::_pbi::WireFormatLite::EnumSize(this_._internal_platform());
+      }
+    }
+  }
+  switch (this_.credentials_case()) {
+    // .teampb.TeamVoiceLiveKitCredentials livekit = 6;
+    case kLivekit: {
+      total_size += 1 +
+                    ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.credentials_.livekit_);
+      break;
+    }
+    // .teampb.TeamVoiceWechatCredentials wechat = 7;
+    case kWechat: {
+      total_size += 1 +
+                    ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.credentials_.wechat_);
+      break;
+    }
+    // .teampb.TeamVoiceDouyinCredentials douyin = 8;
+    case kDouyin: {
+      total_size += 1 +
+                    ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.credentials_.douyin_);
+      break;
+    }
+    case CREDENTIALS_NOT_SET: {
+      break;
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void RequestTeamVoiceTokenResponse::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<RequestTeamVoiceTokenResponse*>(&to_msg);
+  auto& from = static_cast<const RequestTeamVoiceTokenResponse&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:teampb.RequestTeamVoiceTokenResponse)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      ABSL_DCHECK(from._impl_.error_message_ != nullptr);
+      if (_this->_impl_.error_message_ == nullptr) {
+        _this->_impl_.error_message_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.error_message_);
+      } else {
+        _this->_impl_.error_message_->MergeFrom(*from._impl_.error_message_);
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (from._internal_team_id() != 0) {
+        _this->_impl_.team_id_ = from._impl_.team_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (from._internal_membership_epoch() != 0) {
+        _this->_impl_.membership_epoch_ = from._impl_.membership_epoch_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (from._internal_expire_at_ms() != 0) {
+        _this->_impl_.expire_at_ms_ = from._impl_.expire_at_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (from._internal_platform() != 0) {
+        _this->_impl_.platform_ = from._impl_.platform_;
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  if (const uint32_t oneof_from_case =
+          from._impl_._oneof_case_[0]) {
+    const uint32_t oneof_to_case = _this->_impl_._oneof_case_[0];
+    const bool oneof_needs_init = oneof_to_case != oneof_from_case;
+    if (oneof_needs_init) {
+      if (oneof_to_case != 0) {
+        _this->clear_credentials();
+      }
+      _this->_impl_._oneof_case_[0] = oneof_from_case;
+    }
+
+    switch (oneof_from_case) {
+      case kLivekit: {
+        if (oneof_needs_init) {
+          _this->_impl_.credentials_.livekit_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.credentials_.livekit_);
+        } else {
+          _this->_impl_.credentials_.livekit_->MergeFrom(*from._impl_.credentials_.livekit_);
+        }
+        break;
+      }
+      case kWechat: {
+        if (oneof_needs_init) {
+          _this->_impl_.credentials_.wechat_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.credentials_.wechat_);
+        } else {
+          _this->_impl_.credentials_.wechat_->MergeFrom(*from._impl_.credentials_.wechat_);
+        }
+        break;
+      }
+      case kDouyin: {
+        if (oneof_needs_init) {
+          _this->_impl_.credentials_.douyin_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.credentials_.douyin_);
+        } else {
+          _this->_impl_.credentials_.douyin_->MergeFrom(*from._impl_.credentials_.douyin_);
+        }
+        break;
+      }
+      case CREDENTIALS_NOT_SET:
+        break;
+    }
+  }
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void RequestTeamVoiceTokenResponse::CopyFrom(const RequestTeamVoiceTokenResponse& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:teampb.RequestTeamVoiceTokenResponse)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void RequestTeamVoiceTokenResponse::InternalSwap(RequestTeamVoiceTokenResponse* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponse, _impl_.platform_)
+      + sizeof(RequestTeamVoiceTokenResponse::_impl_.platform_)
+      - PROTOBUF_FIELD_OFFSET(RequestTeamVoiceTokenResponse, _impl_.error_message_)>(
+          reinterpret_cast<char*>(&_impl_.error_message_),
+          reinterpret_cast<char*>(&other->_impl_.error_message_));
+  swap(_impl_.credentials_, other->_impl_.credentials_);
+  swap(_impl_._oneof_case_[0], other->_impl_._oneof_case_[0]);
+}
+
+::google::protobuf::Metadata RequestTeamVoiceTokenResponse::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
 void TeamResponse::clear_error_message() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (_impl_.error_message_ != nullptr) _impl_.error_message_->Clear();
@@ -12405,7 +15158,7 @@ PROTOBUF_NOINLINE void TeamView::Clear() {
         reinterpret_cast<char*>(&_impl_.match_mode_) -
         reinterpret_cast<char*>(&_impl_.membership_epoch_)) + sizeof(_impl_.match_mode_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x003f0000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
     ::memset(&_impl_.match_fill_supported_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.follow_formation_) -
         reinterpret_cast<char*>(&_impl_.match_fill_supported_)) + sizeof(_impl_.follow_formation_));
@@ -12617,7 +15370,7 @@ PROTOBUF_NOINLINE void TeamView::Clear() {
   }
 
   // uint32 ranked_season_id = 20;
-  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
     if (this_._internal_ranked_season_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12626,7 +15379,7 @@ PROTOBUF_NOINLINE void TeamView::Clear() {
   }
 
   // uint32 ranked_rule_version = 21;
-  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
     if (this_._internal_ranked_rule_version() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12635,11 +15388,20 @@ PROTOBUF_NOINLINE void TeamView::Clear() {
   }
 
   // .teampb.TeamFollowFormationStyle follow_formation = 22;
-  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
     if (this_._internal_follow_formation() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteEnumToArray(
           22, this_._internal_follow_formation(), target);
+    }
+  }
+
+  // bool voice_supported = 23;
+  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (this_._internal_voice_supported() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteBoolToArray(
+          23, this_._internal_voice_supported(), target);
     }
   }
 
@@ -12784,7 +15546,7 @@ PROTOBUF_NOINLINE void TeamView::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x003f0000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
     // bool match_fill_supported = 16;
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_match_fill_supported() != 0) {
@@ -12803,22 +15565,28 @@ PROTOBUF_NOINLINE void TeamView::Clear() {
         total_size += 3;
       }
     }
-    // uint32 ranked_season_id = 20;
+    // bool voice_supported = 23;
     if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+      if (this_._internal_voice_supported() != 0) {
+        total_size += 3;
+      }
+    }
+    // uint32 ranked_season_id = 20;
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (this_._internal_ranked_season_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_ranked_season_id());
       }
     }
     // uint32 ranked_rule_version = 21;
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (this_._internal_ranked_rule_version() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_ranked_rule_version());
       }
     }
     // .teampb.TeamFollowFormationStyle follow_formation = 22;
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
       if (this_._internal_follow_formation() != 0) {
         total_size += 2 +
                       ::_pbi::WireFormatLite::EnumSize(this_._internal_follow_formation());
@@ -12927,7 +15695,7 @@ void TeamView::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x003f0000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (from._internal_match_fill_supported() != 0) {
         _this->_impl_.match_fill_supported_ = from._impl_.match_fill_supported_;
@@ -12944,16 +15712,21 @@ void TeamView::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+      if (from._internal_voice_supported() != 0) {
+        _this->_impl_.voice_supported_ = from._impl_.voice_supported_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (from._internal_ranked_season_id() != 0) {
         _this->_impl_.ranked_season_id_ = from._impl_.ranked_season_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (from._internal_ranked_rule_version() != 0) {
         _this->_impl_.ranked_rule_version_ = from._impl_.ranked_rule_version_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
       if (from._internal_follow_formation() != 0) {
         _this->_impl_.follow_formation_ = from._impl_.follow_formation_;
       }

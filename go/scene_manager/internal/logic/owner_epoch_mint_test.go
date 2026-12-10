@@ -1326,39 +1326,90 @@ const testWallClockMs uint64 = 1_760_000_000_000
 
 func TestMintTargetEpoch(t *testing.T) {
 	cases := []struct {
-		name        string
-		observed    uint64
-		nowMs       uint64
-		want        uint64
-		clockBehind bool
+		name          string
+		observed      uint64
+		storeObserved uint64
+		nowMs         uint64
+		want          uint64
+		clockBehind   bool
 	}{
-		{"floor_above_observed_plus_one", 1, testWallClockMs, testWallClockMs, false},
-		{"first_mint_from_zero", 0, testWallClockMs, testWallClockMs, false},
-		{"floor_equals_observed_plus_one", testWallClockMs - 1, testWallClockMs, testWallClockMs, false},
-		{"floor_equals_observed", testWallClockMs, testWallClockMs, testWallClockMs + 1, true},
-		{"floor_below_observed", testWallClockMs + 5, testWallClockMs, testWallClockMs + 6, true},
-		{"clock_unset", 4, 0, 5, true},
-		{"just_below_max", maxMintedOwnerEpoch - 1, 0, maxMintedOwnerEpoch, true},
+		{"floor_above_observed_plus_one", 1, 0, testWallClockMs, testWallClockMs, false},
+		{"first_mint_from_zero", 0, 0, testWallClockMs, testWallClockMs, false},
+		{"floor_equals_observed_plus_one", testWallClockMs - 1, 0, testWallClockMs, testWallClockMs, false},
+		{"floor_equals_observed", testWallClockMs, 0, testWallClockMs, testWallClockMs + 1, true},
+		{"floor_below_observed", testWallClockMs + 5, 0, testWallClockMs, testWallClockMs + 6, true},
+		{"clock_unset", 4, 0, 0, 5, true},
+		{"just_below_max", maxMintedOwnerEpoch - 1, 0, 0, maxMintedOwnerEpoch, true},
+		// 存档观察值(§9 第 8 条第三款):Redis 计数回退到 5,写权行停在墙钟前面一分钟,铸造越过写权行。
+		{"store_ahead_of_clock", 5, testWallClockMs + 60_000, testWallClockMs, testWallClockMs + 60_001, true},
+		{"store_equals_clock", 5, testWallClockMs, testWallClockMs, testWallClockMs + 1, true},
+		{"store_behind_clock", 5, testWallClockMs - 60_000, testWallClockMs, testWallClockMs, false},
+		{"store_behind_observed", testWallClockMs + 5, 3, testWallClockMs, testWallClockMs + 6, true},
+		{"store_just_below_max", 5, maxMintedOwnerEpoch - 1, 0, maxMintedOwnerEpoch, true},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			got, behind, err := mintTargetEpoch(c.observed, c.nowMs)
+			got, behind, err := mintTargetEpoch(c.observed, c.storeObserved, c.nowMs)
 			require.NoError(t, err)
 			assert.Equal(t, c.want, got)
 			assert.Equal(t, c.clockBehind, behind)
 		})
 	}
 
-	for name, in := range map[string][2]uint64{
-		"observed_at_max":          {maxMintedOwnerEpoch, 0},
-		"observed_uint64_max":      {^uint64(0), 0},
-		"clock_in_nanoseconds":     {1, testWallClockMs * 1_000_000},
-		"clock_one_above_max":      {1, maxMintedOwnerEpoch + 1},
-		"clock_in_nanoseconds_max": {1, ^uint64(0)},
+	for name, in := range map[string][3]uint64{
+		"observed_at_max":          {maxMintedOwnerEpoch, 0, 0},
+		"observed_uint64_max":      {^uint64(0), 0, 0},
+		"store_at_max":             {1, maxMintedOwnerEpoch, 0},
+		"store_uint64_max":         {1, ^uint64(0), 0},
+		"clock_in_nanoseconds":     {1, 0, testWallClockMs * 1_000_000},
+		"clock_one_above_max":      {1, 0, maxMintedOwnerEpoch + 1},
+		"clock_in_nanoseconds_max": {1, 0, ^uint64(0)},
 	} {
 		t.Run(name, func(t *testing.T) {
-			_, _, err := mintTargetEpoch(in[0], in[1])
+			_, _, err := mintTargetEpoch(in[0], in[1], in[2])
 			require.ErrorIs(t, err, errOwnerEpochMintTargetOutOfRange)
+		})
+	}
+}
+
+// §9 第 8 条第三款的整条恢复路径:玩家域 Redis 回退,owner_epoch 计数退到 5;丢掉的那次铸造(墙钟前面一分钟)已被认领进
+// 写权行,scene 认领被拒时把写权行的代次报进存档观察键。墙钟仍落后,下一次落点照样越过写权行:键、location 与下发的
+// 路由三处同值。键里是坏值时不挡人,按没有处理(只是活性提示,围栏在 TiDB)。
+func TestEnterScene_MintStepsPastTheStoreObservedEpoch(t *testing.T) {
+	for _, c := range []struct {
+		name          string
+		storeObserved string
+		want          uint64
+	}{
+		{"store_ahead_of_clock", strconv.FormatUint(testWallClockMs+60_000, 10), testWallClockMs + 60_001},
+		{"malformed_is_ignored", "not-a-number", testWallClockMs},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			sc, mr := newTestSvcCtxWithWorldScenes(t)
+			captured := capturingKafkaWriter(sc)
+			testMinter(t, sc).setNowMs(testWallClockMs)
+
+			const (
+				playerID = uint64(6930)
+				targetID = uint64(7930)
+			)
+			seedSceneOnNode(mr, testZoneId, targetID, "10", "0")
+			require.NoError(t, mr.Set(ownerepoch.OwnerEpochKey(playerID), "5"))
+			require.NoError(t, mr.Set(ownerepoch.StoreObservedKey(playerID), c.storeObserved))
+
+			resp, err := NewEnterSceneLogic(context.Background(), sc).EnterScene(&scene_manager.EnterSceneRequest{OwnerRevision: 1,
+				PlayerId: playerID, SceneId: targetID, ZoneId: testZoneId,
+				GateZoneId: testZoneId, GateId: "1", GateInstanceId: "gate-uuid-test",
+			})
+			require.NoError(t, err)
+			require.Equal(t, uint32(0), resp.ErrorCode)
+			assert.Equal(t, strconv.FormatUint(c.want, 10), ownerEpochRaw(t, sc, playerID))
+			loc, locErr := GetPlayerLocation(context.Background(), sc, playerID)
+			require.NoError(t, locErr)
+			require.NotNil(t, loc)
+			assert.Equal(t, c.want, loc.OwnerEpoch, "location 与键同值")
+			require.Len(t, *captured, 1)
+			assert.Equal(t, c.want, decodeRoutePlayerEvent(t, (*captured)[0]).OwnerEpoch)
 		})
 	}
 }

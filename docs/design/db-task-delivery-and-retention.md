@@ -484,7 +484,7 @@ exec 进 broker 跑 Kafka CLI 时必须把 `KAFKA_HEAP_OPTS` 覆盖成小堆（`
 
 ## 验证（交 Gemini）
 
-仓库根 `D:\luyuan\xuanming-server-mmo-cpp`，PowerShell 7 + VS 开发者环境。前一步红了就停下归因，不连续重试。报错落在其它会话的未提交文件里（scene 库下大量 M 状态文件、`player_database_loader.cpp`、`generated/*`、`muduo_grpc/client_session.cpp` 等）时单独记录，不算本项的问题。
+本仓根目录，PowerShell 7 + VS 开发者环境。前一步红了就停下归因，不连续重试。报错落在其它会话的未提交文件里（scene 库下大量 M 状态文件、`player_database_loader.cpp`、`generated/*`、`muduo_grpc/client_session.cpp` 等）时单独记录，不算本项的问题。
 
 **C++**（MSBuild 必须串行 `/m:1`；主干整体编不过，不以 game.sln 为通过标准）：
 

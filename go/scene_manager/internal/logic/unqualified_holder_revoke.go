@@ -359,7 +359,7 @@ func fenceUnclaimedPlayerStore(ctx context.Context, svcCtx *svc.ServiceContext, 
 		return nil
 	}
 	if err := svcCtx.PlayerStoreHolders.ReleaseDeadPlayerStoreHolder(ctx, playerID, epoch-1); err != nil {
-		return fmt.Errorf("撤销前围存档写权行失败: player=%d owner_epoch=%d: %w", playerID, epoch, err)
+		return fmt.Errorf("fence the player_store write row before revoking: player=%d owner_epoch=%d: %w", playerID, epoch, err)
 	}
 	return nil
 }
@@ -372,7 +372,7 @@ func readHandoffFenceRaw(svcCtx *svc.ServiceContext, playerID uint64) (raw strin
 		return "", false, nil
 	}
 	if err != nil {
-		return "", false, fmt.Errorf("读交接资格失败: player=%d: %w", playerID, err)
+		return "", false, fmt.Errorf("read handoff fence: player=%d: %w", playerID, err)
 	}
 	return raw, true, nil
 }
@@ -398,7 +398,7 @@ func runUnqualifiedRevoke(svcCtx *svc.ServiceContext, target unqualifiedRevokeTa
 	result, err := playerRedisEval(svcCtx, luaRevokeUnqualifiedHolder, unqualifiedRevokeKeys(target.playerID), target.locationRaw,
 		strconv.FormatUint(target.epoch, 10), observedFence, target.revisionTag, optionalRevisionText(target.ownerRevision))
 	if err != nil {
-		return "", fmt.Errorf("撤销无资格持有者失败: player=%d owner_epoch=%d: %w", target.playerID, target.epoch, err)
+		return "", fmt.Errorf("revoke unqualified holder: player=%d owner_epoch=%d: %w", target.playerID, target.epoch, err)
 	}
 	switch fmt.Sprint(result) {
 	case "1":
@@ -416,7 +416,7 @@ func runUnqualifiedRevoke(svcCtx *svc.ServiceContext, target unqualifiedRevokeTa
 	case "-5":
 		return unqualifiedRevokeOutcomeMarkerPresent, nil
 	}
-	return "", fmt.Errorf("撤销无资格持有者返回值非法: player=%d owner_epoch=%d result=%v", target.playerID, target.epoch, result)
+	return "", fmt.Errorf("revoke unqualified holder returned an invalid value: player=%d owner_epoch=%d result=%v", target.playerID, target.epoch, result)
 }
 
 // removeRevokedSceneMember 是撤销 Lua 之后的收尾:摘场景成员(控制域,口径同 LeaveScene 删除之后的摘成员),幂等。
@@ -424,7 +424,7 @@ func runUnqualifiedRevoke(svcCtx *svc.ServiceContext, target unqualifiedRevokeTa
 // (scene_member_reconcile.go)摘掉。
 func removeRevokedSceneMember(svcCtx *svc.ServiceContext, target unqualifiedRevokeTarget) error {
 	if err := removeScenePlayer(svcCtx, target.playerID, target.loc.GetSceneId(), target.zoneID); err != nil {
-		return fmt.Errorf("撤销后摘场景成员失败: player=%d scene=%d: %w", target.playerID, target.loc.GetSceneId(), err)
+		return fmt.Errorf("remove scene member after revoking: player=%d scene=%d: %w", target.playerID, target.loc.GetSceneId(), err)
 	}
 	return nil
 }

@@ -99,7 +99,7 @@ Unity 官方 MCP 完成 96/96 EditMode 回归，0 失败、0 跳过；两种尺�
 
 features-smoke 现支持显式 battle_config_id=1 的完整单人验收链，要求 scope=0、accept_mission_id=12、claim_mission_id=12、verify_relogin=true；仅选已有角色，不自动建角、不调用 GM、不固定账号。真实 PVE 胜利后轮询服务端任务可领取状态，再验证领奖、重复拒绝及重登；默认 battle_config_id=0 明确跳过战斗。新增专用回包 waiter 和纯内存测试已通过，机器人已重新构建，但截至本节未使用账号登录。节庆任务 15/16/17 仍没有正式日期，保持未排期/不可参与；正常保存重登有测试覆盖，不承诺领奖回包前已同步落盘或崩溃零丢失。
 
-完整证据：E:/work/tmp/features-completion-20260911；客户端证据：E:/work/mmorpg-client/.codex-artifacts/gameplay-ui-20260911。三页预览为该客户端目录的 three-pages-preview.jpg。
+完整证据：E:/work/tmp/features-completion-20260911；客户端证据：E:/work/mmorpg-client/.codex-artifacts/gameplay-ui-20260911〔2026-12-08 更正：`E:/work/mmorpg-client` 指客户端仓 `luhailong-cpp/mmorpg-client` 当时的本机检出（AGENTS §9 按 GitHub 地址定位，不写死盘符）〕。三页预览为该客户端目录的 three-pages-preview.jpg。
 ### 本地启动配置收尾
 
 新 db 首次启动发现本地 AutoCreateDatabase/AutoMigrateSchema 旧配置为 true，触发了未批准的索引字符串类型自动修改尝试，数据库以1170拒绝。已将两个开关设 false，遵循正式迁移后运行时不做DDL的契约；随后只读plan再次确认没有待执行ADD且两项类型警告不变。另本机Kafka管理JVM查询偶发超过20/30秒，标准启动器的4个只读查询预算调整为60秒，分区/副本/保留期/清理策略断言全部保留，未跳过校验或改主题。
@@ -159,7 +159,7 @@ features-smoke 现支持显式 battle_config_id=1 的完整单人验收链，要
 
 正式导表与协议生成结果、当前 C++/Go/Java 编译及回归证据在 `build/verification/activity-center-20261022/`。首轮导表缺本机 protoc-gen-go PATH、首轮 MSBuild 使用非嵌套目标的失败日志均保留，后续结果单独记录，不覆盖成成功。客户端 C# protobuf 必须另跑独立仓库正式 `Tools/gen_proto.ps1` 与 `Tools/gen_messageids.ps1`，不能只生成 RPC 调用桩。
 
-另一整套 Java 仓库的规范位置 `D:/luyuan/xuanming-server-mmo` 当前不存在；`D:/work/xuanming-server-mmo` 仅有 `third_party/grpc/.build_vs_release` 构建残留，没有业务源、AGENTS、PARITY 或 Git 元数据。没有可对齐的源仓，不能登记 PARITY 或声称双版本完成。同仓 `java/config_node` 仅为本轮配表消费者，单独编译不等于另一版玩法实现。正式分类、展示文案、活动日期、日常次数、活跃规则/阈值/日界线仍待运营配置（账本的保留策略 2026-11-20 已定，见上节）；现有一次性任务尚无循环完成事实与次数重置合同，不能仅配表就宣称支持日常循环。在线、故障恢复真库及另一版 Java 行为仍未验收。
+另一整套 Java 仓库的规范位置 `D:/luyuan/xuanming-server-mmo`〔2026-12-08 更正：Java 仓即 `luyuan-java/xuanming-server-mmo`，按 GitHub 地址定位、不写死盘符（AGENTS §9）〕 当前不存在；`D:/work/xuanming-server-mmo` 仅有 `third_party/grpc/.build_vs_release` 构建残留，没有业务源、AGENTS、PARITY 或 Git 元数据。没有可对齐的源仓，不能登记 PARITY 或声称双版本完成。同仓 `java/config_node` 仅为本轮配表消费者，单独编译不等于另一版玩法实现。正式分类、展示文案、活动日期、日常次数、活跃规则/阈值/日界线仍待运营配置（账本的保留策略 2026-11-20 已定，见上节）；现有一次性任务尚无循环完成事实与次数重置合同，不能仅配表就宣称支持日常循环。在线、故障恢复真库及另一版 Java 行为仍未验收。
 
 ### 2026-10-23 续作：跨语言消费验证
 

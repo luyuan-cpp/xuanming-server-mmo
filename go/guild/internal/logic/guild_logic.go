@@ -550,9 +550,6 @@ func (l *GuildLogic) DisbandGuild(ctx context.Context, req *pb.DisbandGuildReque
 			recipients = append(recipients, id)
 		}
 	}
-	if l.war != nil && l.war.Repo != nil {
-		_ = l.war.Repo.CleanupGuildWarOnDisband(ctx, guildID, uint64(l.warNow().UnixMilli()))
-	}
 	// target 取 0:解散没有"被作用的那个人"。只提交过申请的玩家不通知(他们的申请行已被删,
 	// 下次打开申请列表自然就没了)。
 	l.notify(ctx, pb.GuildChangeKind_GUILD_CHANGE_KIND_DISBANDED, guildID, who.playerID, 0, recipients)

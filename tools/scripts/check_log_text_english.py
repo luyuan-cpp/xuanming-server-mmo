@@ -7,8 +7,17 @@
 
 覆盖范围 —— 只查「直接写在输出调用里的字符串字面量」(高精度、低误报):
   Go          go/、robot/、tools/ 下非测试、非生成的 .go:logx.* / log.*、zap 风格的 Debug..Fatal 及其
-              f / w / ln 变体、panic(...)、fmt.Print*、fmt.Fprint*(os.Stdout | os.Stderr, ...)。调用内层的
-              字面量一并算,例如 logx.Errorf("...: %v", fmt.Errorf("中文")) 或 logx.Must(fmt.Errorf("中文"))。
+              f / w / ln 变体、panic(...)、fmt.Print*、fmt.Fprint*(os.Stdout | os.Stderr, ...);以及错误值
+              errors.New、fmt.Errorf、status.Error / Errorf / New / Newf(负责人 2026-12-07 定:错误会被拼进
+              日志和跨服务的 gRPC 状态,同样用英文;面向玩家的文字只走 tip 码与本地化表)。调用内层的字面量
+              一并算,例如 logx.Errorf("...: %v", fmt.Errorf("中文")) 或 errors.New(fmt.Sprintf("中文"))。
+              实现 error 接口的 func (e T) Error() string 方法体里的字面量同样算(2026-12-08 补:自定义
+              错误类型的文案就是错误值,与 errors.New 同口径)。同一个包里格式化包装函数的调用点同样算
+              (2026-12-08 补,口径参照 go vet 的 printf 检查):最后两个参数是 format string, args ...any,
+              把它们一并转交给 fmt.Sprintf / fmt.Errorf / 日志的 *f 方法等,结果落到错误或日志上,如
+              notAllowed("...", args...)、orderingStepFail(step, "...", args...),判据见 go_format_wrappers;
+              赋给变量的函数字面量同样算(2026-12-08 补),如 robot 各场景的
+              fail := func(step, format string, args ...any)。
   C++         cpp/ 下非测试、非生成、非第三方的源文件:LOG_* 宏所在语句、cout / cerr / clog、printf / fprintf /
               puts / perror。
   Java        java/*/src/main 下:log / LOG / logger / LOGGER 的 trace / debug / info / warn / error、
@@ -21,10 +30,14 @@
   Shell       tools/、deploy/、robot/ 下非测试 .sh 与 Dockerfile:echo / printf 所在行(heredoc 正文不查)。
 
 不在范围(沿用 946ffd216 与 2026-11-10 的口径,这些可以是中文):
-  注释与文档字符串;throw / raise / 返回给调用方的 error(fmt.Errorf、errors.New、status.Error、PowerShell
-  throw、Python raise XxxError);同一个字符串既当日志又当返回错误时按错误处理;客户端可见文案;配置与数据
+  注释与文档字符串;C++ / Java 的 throw、PowerShell throw、Python raise XxxError(Go 的错误值 2026-12-07
+  起在范围内,见上);同一个字符串既当日志又当抛出的异常时按异常处理;客户端可见文案;配置与数据
   文件;告警 annotation;usage / 帮助文本;指标 Help;测试代码;生成代码;CI 步骤摘要;tools/archived。
-  先赋给变量、放进列表再打印的间接字符串本脚本看不到,评审时照 §2 口径人工核对。
+  先赋给变量或常量、放进列表再打印或交给 errors.New 的间接字符串本脚本看不到(如 const msg = "..." 后
+  errors.New(msg),或把中文当参数传进日志);Go 里跨包调用的格式化包装函数、参数不是 format + args 形态
+  的包装函数(如 reject(reason string) 再写进日志),以及写进 RPC 应答字符串字段、由对端打进日志的诊断
+  文案(如 EnterSceneResponse.error_message)也看不到。这些评审时照 §2 口径人工核对,口径与实例见
+  docs/design/go-error-text-english.md §4。
 
 例外登记:tools/scripts/log_text_english_allowlist.txt,一行一条「路径<TAB>源码行里的一段原文<TAB>原因」,
 按路径 + 原文子串匹配(行号会漂移,不按行号)。没有命中任何发现的登记项同样判红,防止清单只增不减。
@@ -156,6 +169,10 @@ GO_LOG_METHODS = {
 # 不是日志器、但碰巧有同名方法的接收者:错误构造、测试对象、字符串工具。
 GO_NON_LOG_RECEIVERS = {'fmt', 'status', 'errors', 'xerrors', 'pkgerrors', 'grpcstatus', 't', 'b', 'tb', 'f',
                         'strings', 'bytes'}
+# 错误值构造(2026-12-07 起在范围内,见文件头)。
+GO_ERROR_CONSTRUCTORS = {'errors.New', 'fmt.Errorf', 'status.Error', 'status.Errorf', 'status.New', 'status.Newf'}
+# 实现 error 接口的方法体(2026-12-08 起在范围内,见文件头)。
+GO_ERROR_METHOD_SINK = 'Error() string'
 
 
 def _go_tokens(src: str) -> list[tuple[str, int, int, int]]:
@@ -268,11 +285,18 @@ def _go_first_arg(src: str, toks: list, k: int) -> str:
     return ''.join(out)
 
 
+def _go_opens_error_method(src: str, toks: list, k: int) -> bool:
+    """k 是 '{' 的下标;它是否打开 func (接收者) Error() string 的方法体(同名的包级函数不算)。"""
+    return k >= 5 and [src[t[1]:t[2]] for t in toks[k - 5:k]] == [')', 'Error', '(', ')', 'string']
+
+
 def _go_sink(callee: str | None, first_arg: str) -> str | None:
     if not callee:
         return None
     if callee == 'panic':
         return 'panic'
+    if callee in GO_ERROR_CONSTRUCTORS:
+        return callee
     parts = callee.split('.')
     head, last = parts[0], parts[-1]
     if head in ('logx', 'log'):
@@ -288,8 +312,160 @@ def _go_sink(callee: str | None, first_arg: str) -> str | None:
     return None
 
 
-def scan_go(rel: str, src: str) -> list[Finding]:
+# printf 类调用:把格式串与参数拼成文字。格式化包装函数只认把格式参数转交给它们(或另一个包装函数)的。
+GO_PRINTF_FUNCS = {'fmt.Sprintf', 'fmt.Errorf', 'fmt.Printf', 'fmt.Fprintf', 'status.Errorf', 'status.Newf'}
+# 预筛:有参数列表以 ...any / ...interface{} 结尾的文件才可能定义格式化包装函数,其余文件不必切记号。
+GO_VARIADIC_ANY_PARAM = re.compile(r'\.\.\.\s*(?:any|interface\s*\{\s*\})\s*\)')
+
+
+def _go_close(src: str, toks: list, k: int) -> int:
+    """k 是开括号的下标;返回与它配对的闭括号下标(配不上时返回最后一个记号)。"""
+    depth = 0
+    for j in range(k, len(toks)):
+        if toks[j][0] != 'punct':
+            continue
+        ch = src[toks[j][1]]
+        if ch in '([{':
+            depth += 1
+        elif ch in ')]}':
+            depth -= 1
+            if depth == 0:
+                return j
+    return len(toks) - 1
+
+
+def _go_assigned_name(src: str, toks: list, k: int) -> str | None:
+    """k 是 func;它是赋给变量的函数字面量(name := func(...)、name = func(...)、var name = func(...))时返回 name,
+    如 robot 各场景的 fail / pass / skip。简化:闭包只在定义它的函数里可见,这里与具名包装函数一样按同包同名配对,
+    同包别处若有同名的非包装调用会多报(2026-12-08 全仓实测多报 0 条);出现误报再按定义它的函数收窄作用域。"""
+    def text(j: int) -> str:
+        return src[toks[j][1]:toks[j][2]] if j >= 0 else ''
+
+    if text(k - 1) != '=':
+        return None
+    j = k - 3 if text(k - 2) == ':' else k - 2
+    if j < 0 or toks[j][0] != 'ident' or text(j - 1) == '.':
+        return None
+    return text(j)
+
+
+def _go_format_funcs(src: str, toks: list):
+    """逐个产出最后两个参数是「F string, A ...any(或 ...interface{})」的函数声明:
+    (名字, F, A, 结果类型是否就是 error, 函数体左花括号下标, 函数体右花括号下标)。
+    方法的名字前加点(.name),只与 x.name(...) 形式的调用点配对;包级函数只与裸调用 name(...) 配对。"""
+    n = len(toks)
+
+    def text(j: int) -> str:
+        return src[toks[j][1]:toks[j][2]]
+
+    for k in range(n - 1):
+        if toks[k][0] != 'ident' or text(k) != 'func':
+            continue
+        j, prefix = k + 1, ''
+        name = _go_assigned_name(src, toks, k) if text(j) == '(' else None
+        if name is None:
+            if text(j) == '(':  # 方法接收者;没赋给变量的函数字面量 func(...) 后面没有名字,下面自然跳过
+                j, prefix = _go_close(src, toks, j) + 1, '.'
+            if j >= n or toks[j][0] != 'ident':
+                continue
+            name, j = prefix + text(j), j + 1
+            if j < n and text(j) == '[':  # 类型参数
+                j = _go_close(src, toks, j) + 1
+        if j >= n or text(j) != '(':
+            continue
+        close = _go_close(src, toks, j)
+        groups: list[list[str]] = [[]]
+        depth = 0
+        for q in range(j + 1, close):
+            tq = text(q)
+            if toks[q][0] == 'punct' and tq in '([{':
+                depth += 1
+            elif toks[q][0] == 'punct' and tq in ')]}':
+                depth -= 1
+            if tq == ',' and depth == 0:
+                groups.append([])
+            else:
+                groups[-1].append(tq)
+        last = groups[-1]
+        if (len(groups) < 2 or len(groups[-2]) != 2 or groups[-2][1] != 'string' or len(last) < 5
+                or last[1:4] != ['.', '.', '.'] or ''.join(last[4:]) not in ('any', 'interface{}')):
+            continue
+        body = close + 1
+        while body < n and text(body) not in ('{', 'func'):  # 跳过结果类型;其中的 interface{} / struct{...} 整段跳过
+            if text(body) in ('interface', 'struct') and body + 1 < n and text(body + 1) == '{':
+                body = _go_close(src, toks, body + 1)
+            body += 1
+        if body >= n or text(body) != '{':
+            continue
+        returns_error = [text(q) for q in range(close + 1, body)] == ['error']
+        yield name, groups[-2][0], last[0], returns_error, body, _go_close(src, toks, body)
+
+
+def _go_calls_wrapper(callee: str | None, wrappers: set[str] | frozenset[str]) -> bool:
+    if not callee:
+        return False
+    return ('.' + callee.rsplit('.', 1)[1] if '.' in callee else callee) in wrappers
+
+
+def _go_forwards_format(src: str, toks: list, k: int, format_param: str, args_param: str) -> bool:
+    """k 是调用的左括号;实参里是否同时用到格式参数与 args_param...(允许 "前缀 "+format 这类拼接)。"""
+    words = [src[t[1]:t[2]] for t in toks[k + 1:_go_close(src, toks, k)]]
+    return format_param in words and any(words[i:i + 4] == [args_param, '.', '.', '.'] for i in range(len(words)))
+
+
+def _go_is_format_wrapper(src: str, toks: list, func: tuple, wrappers: set[str]) -> bool:
+    """函数体里有没有一处 printf 类调用转交了格式参数与可变参数,而且结果落到错误或日志上:这个调用本身是
+    错误构造或日志、嵌在它们里面、本身是另一个包装函数,或者包装函数的结果类型就是 error。"""
+    _, format_param, args_param, returns_error, start, end = func
+    stack: list[bool] = []
+    for k in range(start + 1, end):
+        if toks[k][0] != 'punct':
+            continue
+        ch = src[toks[k][1]]
+        if ch == '(':
+            callee = _go_callee(src, toks, k)
+            first = _go_first_arg(src, toks, k) if callee and callee.startswith('fmt.Fprint') else ''
+            sink = _go_sink(callee, first) is not None
+            wrapper = _go_calls_wrapper(callee, wrappers)
+            printf = wrapper or callee in GO_PRINTF_FUNCS or (sink and callee.endswith('f'))
+            if (printf and (sink or wrapper or returns_error or any(stack))
+                    and _go_forwards_format(src, toks, k, format_param, args_param)):
+                return True
+            stack.append(sink)
+        elif ch in '{[':
+            stack.append(False)
+        elif ch in ')}]' and stack:
+            stack.pop()
+    return False
+
+
+def go_format_wrappers(sources) -> frozenset[str]:
+    """认出一个包(同一目录下的非测试 .go)里的格式化包装函数,口径参照 go vet 的 printf 检查:最后两个参数是
+    format string, args ...any,把 format 与 args... 一并转交给 printf 类调用,结果落到错误或日志上(见
+    _go_is_format_wrapper)。例如 trade 的 notAllowed、robot 的 orderingStepFail、tools/dbmove 的 refusedf;
+    拼 SQL 的 exec(query string, args ...any) 不转交给 printf 类调用,不算。包装函数再套包装函数的,
+    迭代到不再增加为止。"""
+    funcs = []
+    for src in sources:
+        if GO_VARIADIC_ANY_PARAM.search(src):
+            toks = _go_tokens(src)
+            funcs.extend((src, toks, func) for func in _go_format_funcs(src, toks))
+    wrappers: set[str] = set()
+    grew = True
+    while grew:
+        grew = False
+        for src, toks, func in funcs:
+            if func[0] not in wrappers and _go_is_format_wrapper(src, toks, func, wrappers):
+                wrappers.add(func[0])
+                grew = True
+    return frozenset(wrappers)
+
+
+def scan_go(rel: str, src: str, wrappers: frozenset[str] | None = None) -> list[Finding]:
+    """wrappers 是同一个包里的格式化包装函数(scan_repository 按目录汇总后传入);不传时只认本文件里定义的。"""
     toks = _go_tokens(src)
+    if wrappers is None:
+        wrappers = go_format_wrappers([src])
     lines = src.split('\n')
     stack: list[str | None] = []
     findings = []
@@ -299,7 +475,10 @@ def scan_go(rel: str, src: str) -> list[Finding]:
             if ch == '(':
                 callee = _go_callee(src, toks, k)
                 first = _go_first_arg(src, toks, k) if callee and callee.startswith('fmt.Fprint') else ''
-                stack.append(_go_sink(callee, first))
+                sink = _go_sink(callee, first)
+                stack.append(callee if sink is None and _go_calls_wrapper(callee, wrappers) else sink)
+            elif ch == '{' and _go_opens_error_method(src, toks, k):
+                stack.append(GO_ERROR_METHOD_SINK)
             elif ch in '{[':
                 stack.append(None)
             elif ch in ')}]' and stack:
@@ -849,27 +1028,50 @@ def apply_allowlist(findings: list[Finding], entries: list[AllowEntry]) -> tuple
 # 入口
 # ─────────────────────────────────────────────────────────────────────────────
 
-def scan_file(rel: str, src: str) -> list[Finding]:
-    """单文件入口(单元测试直接调用):按路径决定语言与是否跳过。"""
+def scan_file(rel: str, src: str, go_wrappers: frozenset[str] | None = None) -> list[Finding]:
+    """单文件入口(单元测试直接调用):按路径决定语言与是否跳过。go_wrappers 见 scan_go。"""
     if is_excluded_path(rel) or is_test_path(rel):
         return []
     language = language_of(rel)
     if language is None or not CJK.search(src) or is_generated_source(rel, src):
         return []
+    found = scan_go(rel, src, go_wrappers) if language == 'go' else SCANNERS[language](rel, src)
     # Python 的 AST 是广度优先遍历,按行号排一次,输出与测试都不依赖遍历顺序。
-    return sorted(SCANNERS[language](rel, src), key=lambda f: f.line)
+    return sorted(found, key=lambda f: f.line)
+
+
+def _read_source(root: Path, rel: str) -> str | None:
+    try:
+        return (root / rel).read_text(encoding='utf-8-sig', errors='replace')
+    except OSError:
+        return None
 
 
 def scan_repository(root: Path) -> list[Finding]:
     findings = []
+    go_packages: dict[str, list[str]] = {}
     for rel in list_candidate_files(root):
-        if is_excluded_path(rel) or is_test_path(rel) or language_of(rel) is None:
+        language = language_of(rel)
+        if is_excluded_path(rel) or is_test_path(rel) or language is None:
             continue
-        try:
-            src = (root / rel).read_text(encoding='utf-8-sig', errors='replace')
-        except OSError:
+        if language == 'go':
+            go_packages.setdefault(rel.rpartition('/')[0], []).append(rel)
             continue
-        findings.extend(scan_file(rel, src))
+        src = _read_source(root, rel)
+        if src is not None:
+            findings.extend(scan_file(rel, src))
+    # Go 的格式化包装函数常定义在同一个包(目录)的另一个文件里:先按包认出包装函数,再逐文件查调用点。
+    for rels in go_packages.values():
+        sources = {}
+        for rel in rels:
+            src = _read_source(root, rel)
+            if src is not None:
+                sources[rel] = src
+        if not any(CJK.search(src) for src in sources.values()):
+            continue
+        wrappers = go_format_wrappers(sources.values())
+        for rel, src in sources.items():
+            findings.extend(scan_file(rel, src, wrappers))
     findings.sort(key=lambda f: (f.path, f.line))
     return findings
 

@@ -97,6 +97,42 @@ class PaymentRevisionStoreTest {
         }
     }
 
+    /** 撤销被撤回、付款又有效,trade 补不了发放(补发被拒、买家角色已换主):扣回回执 REFUND_PENDING 转退款(jubaozhai-market.md §15.7.4)。 */
+    @Test void 撤销又撤回而补发不了_扣回回执转退款_之后的修订按退款待办处理() {
+        try (var f = new CommerceFixture()) {
+            f.sku(1, 10, 100);
+            var order = paidOrder(f, "regrant-refund-order-001", "regrant-refund-pay-001");
+            var store = revisions(f);
+            var delivery = new DeliveryStore(f.jdbc, f.manager, f.props);
+            delivery.receipt(new DeliveryApi.Receipt(order.orderId(), "123", "DELIVERED", PROOF_A));
+            store.record(new CommerceApi.Revision(order.orderId(), "test", "regrant-refund-pay-001", 1, "REVOKED"));
+            delivery.reversalReceipt(new DeliveryApi.ReversalReceipt(order.orderId(), 1, "123", "REVERSED", PROOF_A));
+            store.record(new CommerceApi.Revision(order.orderId(), "test", "regrant-refund-pay-001", 2, "PAID"));
+            assertEquals("REVERSING", state(f, order));
+
+            assertEquals(400, assertThrows(CommerceException.class, () -> delivery.reversalReceipt(
+                new DeliveryApi.ReversalReceipt(order.orderId(), 1, "123", "REFUND_PENDING", PROOF_B))).status(), "撤销的修订号钱已回到买家,没有可退的款");
+            assertTrue(delivery.refunds().isEmpty());
+
+            var refund = new DeliveryApi.ReversalReceipt(order.orderId(), 2, "123", "REFUND_PENDING", PROOF_B);
+            delivery.reversalReceipt(refund);
+            delivery.reversalReceipt(refund);
+            assertEquals("REFUND_PENDING", state(f, order));
+            assertEquals(1, f.count("commerce_refund_intent"), "重放不重复建退款待办");
+            assertEquals("PENDING", refundIntent(f, "regrant-refund-pay-001").getFirst(), "退的是订单绑定的那笔付款");
+            assertEquals("REFUND_PENDING", f.jdbc.queryForObject("SELECT status FROM commerce_reversal_intent WHERE order_sn=?", String.class, order.orderId()));
+            assertTrue(delivery.reversals(new DeliveryApi.Poll(20, "")).entries().isEmpty(), "扣回待办已了结");
+            assertEquals(409, assertThrows(CommerceException.class, () -> delivery.reversalReceipt(
+                new DeliveryApi.ReversalReceipt(order.orderId(), 2, "123", "DELIVERED", PROOF_B))).status(), "同一修订号换结论");
+
+            // 之后渠道又撤销这笔付款:钱已由渠道退回,退款待办关闭、订单记已退款;不再写扣回待办,也就不再问 trade。
+            assertEquals(new CommerceApi.RevisionOutcome(3, "REVOKED", "REFUNDED"),
+                store.record(new CommerceApi.Revision(order.orderId(), "test", "regrant-refund-pay-001", 3, "REVOKED")));
+            assertEquals("REVOKED", refundIntent(f, "regrant-refund-pay-001").getFirst());
+            assertEquals(2, f.jdbc.queryForObject("SELECT revision FROM commerce_reversal_intent WHERE order_sn=?", Integer.class, order.orderId()));
+        }
+    }
+
     @Test void 修订参数与归属校验() {
         try (var f = new CommerceFixture()) {
             f.sku(1, 10, 100);
@@ -197,6 +233,26 @@ class PaymentRevisionStoreTest {
             f.jdbc.update("UPDATE commerce_sku_grant SET currency_amount=? WHERE sku_id=1", DeliveryStore.MAX_CURRENCY_GRANT);
             assertEquals(409, assertThrows(CommerceException.class, () -> f.store.create("1",
                 new CommerceApi.CreateOrder("currency-order-002", 1, 2, "测试账号", "1"))).status(), "乘上数量越过单笔上限");
+        }
+    }
+
+    /**
+     * 充值包就是货币发放的 SKU:trade 发不出去(scene 判拒、受理前买家角色已换主)与物品一样回 REFUND_PENDING,商城照收、退回原款。
+     * 不拒收:trade 的合同那时已是终局,拒收的话钱收了、货没发、也不退(payment-recharge.md §8.2 第 9 条,2026-12-07 复核定为不做)。
+     */
+    @Test void 货币发放的SKU发不出去_交付回执照样转退款() {
+        try (var f = new CommerceFixture()) {
+            f.sku(1, 10, 600);
+            f.jdbc.update("UPDATE commerce_sku_grant SET item_config_id=0,count_per_unit=0,currency_type=2,currency_amount=60 WHERE sku_id=1");
+            var order = paidOrder(f, "currency-refund-order-001", "currency-refund-pay-001");
+            var delivery = new DeliveryStore(f.jdbc, f.manager, f.props);
+            delivery.receipt(new DeliveryApi.Receipt(order.orderId(), "123", "REFUND_PENDING", PROOF_A));
+            assertEquals("REFUND_PENDING", state(f, order));
+            var refunds = delivery.refunds();
+            assertEquals(1, refunds.size());
+            assertEquals(CommerceApi.RefundReason.DELIVERY_REJECTED, refunds.getFirst().reason());
+            assertEquals("currency-refund-pay-001", refunds.getFirst().transactionId(), "退的是订单绑定的那笔付款");
+            assertEquals(order.amountMinor(), refunds.getFirst().amountMinor());
         }
     }
 

@@ -49,6 +49,66 @@ func TestSweepQueriesPutShardFilterBeforeLimit(t *testing.T) {
 	}
 }
 
+// 终态资产指令清理的候选读:片按 player_id 取模(索引带着它)、在 LIMIT 之前,占位符与实参一致,是普通读。
+func TestTerminalAssetOpSweepQueryPutsShardFilterBeforeLimit(t *testing.T) {
+	mine := map[string]bool{workshard.ShardKey(SweepWorkKind, 5): true}
+	owned := workshard.SQLFilter(func(key string) bool { return mine[key] }, SweepWorkKind, AssetOpSweepShardColumn)
+	query := assetOpSweepCandidateQuery(owned)
+	if !strings.HasSuffix(query, " AND MOD(o.player_id,64) IN(?) LIMIT ?") {
+		t.Fatalf("分片条件应按 player_id 取模、在 LIMIT 之前:
+  %s", query)
+	}
+	if got, want := strings.Count(query, "?"), 1+len(owned.Args())+1; got != want {
+		t.Fatalf("候选读占位符 %d 个,SweepTerminalAssetOps 传 %d 个实参", got, want)
+	}
+	if strings.Contains(strings.ToUpper(query), "FOR UPDATE") {
+		t.Fatalf("候选读必须是普通读: %s", query)
+	}
+}
+
+// 终态资产指令清理只删终结早于 cutoff 的 APPLIED / REJECTED / ABANDONED;PENDING、MANUAL、未指定、未知状态与
+// 还在保留期内的都留。report_only 只数不删;片不归本副本时不读不删。
+func TestTiDBSweepTerminalAssetOpsKeepsUnfinishedAndRecentOps(t *testing.T) {
+	ctx, db, repo := mailFixture(t)
+	for i, status := range []uint32{1, 2, 3, 4, 5, 0, 99} { // op 9100..9106,终结时刻(next_attempt_ms)都是 0
+		insertMailAssetOp(t, ctx, db, uint64(9100+i), uint64(i+1), status)
+	}
+	cutoff := uint64(time.Now().UnixMilli())
+	insertMailAssetOp(t, ctx, db, 9107, 8, 2)
+	if _, err := db.ExecContext(ctx, "UPDATE mail_asset_op SET next_attempt_ms=? WHERE op_id=9107", cutoff+1); err != nil {
+		t.Fatal(err)
+	}
+	none := workshard.SQLFilter(func(string) bool { return false }, SweepWorkKind, AssetOpSweepShardColumn)
+	if stats, err := repo.SweepTerminalAssetOps(ctx, cutoff, 100, true, none); err != nil || stats != (SweepStats{}) {
+		t.Fatalf("一片都不归本副本时不该读到、删到任何指令: %+v %v", stats, err)
+	}
+	if stats, err := repo.SweepTerminalAssetOps(ctx, cutoff, 100, false, workshard.Filter{}); err != nil || stats.Candidates != 3 || stats.Deleted != 0 {
+		t.Fatalf("report_only 应只数出 3 条、不删: %+v %v", stats, err)
+	}
+	if stats, err := repo.SweepTerminalAssetOps(ctx, cutoff, 100, true, workshard.Filter{}); err != nil || stats.Candidates != 3 || stats.Deleted != 3 {
+		t.Fatalf("应删掉 APPLIED / REJECTED / ABANDONED 3 条: %+v %v", stats, err)
+	}
+	rows, err := db.QueryContext(ctx, "SELECT op_id FROM mail_asset_op ORDER BY op_id")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	var left []uint64
+	for rows.Next() {
+		var id uint64
+		if err := rows.Scan(&id); err != nil {
+			t.Fatal(err)
+		}
+		left = append(left, id)
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(left); got != "[9100 9103 9105 9106 9107]" {
+		t.Fatalf("PENDING、MANUAL、未指定、未知状态与保留期内的终态都该留下: 剩 %s", got)
+	}
+}
+
 // 两个副本按 mail_id 互补分片:各自只删自己片里的过期邮件(连同 state 行),合起来一封不漏;一片都不归本副本时什么都不读、不删。
 func TestTiDBSweepDeletesOnlyOwnedShards(t *testing.T) {
 	ctx, db, repo := mailFixture(t)

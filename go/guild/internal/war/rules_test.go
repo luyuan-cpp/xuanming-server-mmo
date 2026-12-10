@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	battlepb "proto/battle"
 	pb "proto/guild"
 	tablepb "shared/generated/pb/table"
 )
@@ -30,18 +31,14 @@ func TestDiminishAndStreakJackpotAndRivalry(t *testing.T) {
 	require.Equal(t, uint32(20), DiminishPercent(2))
 	require.Equal(t, uint32(0), DiminishPercent(3))
 
-	// 同对手刷连胜（distinctOpponents < 2）不发赏金。
-	c, s := StreakBountyJackpot(5, 1)
-	require.Equal(t, uint64(0), c)
-	require.Equal(t, uint64(0), s)
-
-	c, s = StreakBountyJackpot(5, 2)
-	require.Equal(t, uint64(200), c)
-	require.Equal(t, uint64(6000), s)
-
-	c, s = StreakBountyJackpot(8, 3)
-	require.Equal(t, uint64(400), c)
-	require.Equal(t, uint64(12000), s)
+	// 终结连胜悬赏按策划表三档(3 / 5 / 8+);同对手刷连胜(distinctOpponents < 2)或连胜不到 3 不发。
+	require.Equal(t, BonusReward{}, StreakBountyJackpot(5, 1))
+	require.Equal(t, BonusReward{}, StreakBountyJackpot(2, 2))
+	require.Equal(t, BonusReward{Contribution: 100, Silver: 3000, GuildFunds: 200, Merit: 20}, StreakBountyJackpot(3, 2))
+	require.Equal(t, BonusReward{Contribution: 100, Silver: 3000, GuildFunds: 200, Merit: 20}, StreakBountyJackpot(4, 2))
+	require.Equal(t, BonusReward{Contribution: 200, Silver: 6000, GuildFunds: 200, Merit: 20}, StreakBountyJackpot(5, 2))
+	require.Equal(t, BonusReward{Contribution: 350, Silver: 10000, GuildFunds: 200, Merit: 20}, StreakBountyJackpot(8, 3))
+	require.Equal(t, BonusReward{Contribution: 350, Silver: 10000, GuildFunds: 200, Merit: 20}, StreakBountyJackpot(20, 3))
 
 	require.False(t, IsRivalryActive(4, false))
 	require.True(t, IsRivalryActive(5, false))
@@ -72,12 +69,12 @@ func TestBountyTiersAndBannerMaxOneLeyline(t *testing.T) {
 	require.Equal(t, uint64(2000), spec3.CostGuildFunds)
 
 	// 护盾期内不扣血。
-	dShield := ApplyBannerImpact(nil, 1000, 200, 600, 5000, 100, false, true, true, false)
+	dShield := ApplyBannerImpact(nil, 1000, 200, 600, 5000, 100, false, false, true, true, false)
 	require.Equal(t, uint32(600), dShield.HPAfter)
 	require.False(t, dShield.BrokeBanner)
 
 	// 未占领任何灵脉时破旗 -> 易主并给 15 分钟护盾。
-	dCap := ApplyBannerImpact(nil, 10000, 200, 100, 0, 100, false, true, true, false)
+	dCap := ApplyBannerImpact(nil, 10000, 200, 100, 0, 100, false, false, true, true, false)
 	require.True(t, dCap.BrokeBanner)
 	require.True(t, dCap.CapturedByWinner)
 	require.Equal(t, uint64(100), dCap.OwnerAfter)
@@ -85,11 +82,31 @@ func TestBountyTiersAndBannerMaxOneLeyline(t *testing.T) {
 	require.Equal(t, uint64(10000+900_000), dCap.ShieldUntilAfter)
 
 	// 已占领 1 座灵脉时破旗 -> 只清敌旗领赏金，不兼并第 2 座。
-	dNoMonopoly := ApplyBannerImpact(nil, 10000, 200, 100, 0, 100, true, true, true, false)
+	dNoMonopoly := ApplyBannerImpact(nil, 10000, 200, 100, 0, 100, true, false, true, true, false)
 	require.True(t, dNoMonopoly.BrokeBanner)
 	require.False(t, dNoMonopoly.CapturedByWinner)
 	require.Equal(t, uint64(0), dNoMonopoly.OwnerAfter)
-	require.Greater(t, dNoMonopoly.BreakBonusSilver, uint64(0))
+	require.Equal(t, BannerBreakBonus, dNoMonopoly.BreakBonus, "打空敌帮战旗照样拿破旗首功")
+	require.Equal(t, BannerBreakBonus, dCap.BreakBonus)
+
+	// 打空无主灵脉的守卫旗不算破旗首功:未占领帮拿到的是灵脉本身;已占别座的帮打空后灵脉仍无主、旗势重置,发首功就能反复刷。
+	dGuardCap := ApplyBannerImpact(nil, 10000, 0, 50, 0, 100, false, false, true, false, false) // 守旗阵胜扣 80 旗势,打空
+	require.True(t, dGuardCap.BrokeBanner)
+	require.True(t, dGuardCap.CapturedByWinner)
+	require.Equal(t, BonusReward{}, dGuardCap.BreakBonus)
+	dGuardFarm := ApplyBannerImpact(nil, 10000, 0, 50, 0, 100, true, false, true, false, false)
+	require.True(t, dGuardFarm.BrokeBanner)
+	require.False(t, dGuardFarm.CapturedByWinner)
+	require.Equal(t, uint64(0), dGuardFarm.OwnerAfter)
+	require.Equal(t, BonusReward{}, dGuardFarm.BreakBonus)
+
+	// 攻方帮开战之后已解散 -> 与已占别座一样只清敌旗领赏金，灵脉回归无主，不判给不存在的帮。
+	dGone := ApplyBannerImpact(nil, 10000, 200, 100, 0, 100, false, true, true, true, false)
+	require.True(t, dGone.BrokeBanner)
+	require.False(t, dGone.CapturedByWinner)
+	require.Equal(t, uint64(0), dGone.OwnerAfter)
+	require.Equal(t, uint64(0), dGone.ShieldUntilAfter)
+	require.True(t, dGone.AttackerGuildGone, "快照随结果带回,结算事务第 1 步据此复核")
 }
 
 // ── r2-gw#1 / #2 / #3:追杀令去向、到期退款与灵脉快照复核 ────────────────────
@@ -156,11 +173,14 @@ func TestResolveBountyLeavesBountyUntouchedWhenFactsDoNotMatch(t *testing.T) {
 	b := activeSilverBounty()
 	cases := map[string]func(*BountyFacts){
 		"防守方不是目标(带别人的追杀令号打任意一局)": func(f *BountyFacts) { f.TargetID = testTarget + 1 },
-		"不是追杀局":           func(f *BountyFacts) { f.WarBattleKind = pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_FIELD_ROAD },
-		"守旗阵(没有真人守方)":    func(f *BountyFacts) { f.WarBattleKind = pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_GARRISON_SIEGE; f.TargetID = 0 },
-		"别的区":             func(f *BountyFacts) { f.ZoneID = testZone + 1 },
-		"对局结束时已过期":        func(f *BountyFacts) { f.NowMs = b.GetExpiresAtMs() },
-		"没有攻方真人":          func(f *BountyFacts) { f.HunterID = 0 },
+		"不是追杀局": func(f *BountyFacts) { f.WarBattleKind = pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_FIELD_ROAD },
+		"守旗阵(没有真人守方)": func(f *BountyFacts) {
+			f.WarBattleKind = pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_GARRISON_SIEGE
+			f.TargetID = 0
+		},
+		"别的区":      func(f *BountyFacts) { f.ZoneID = testZone + 1 },
+		"对局结束时已过期": func(f *BountyFacts) { f.NowMs = b.GetExpiresAtMs() },
+		"没有攻方真人":   func(f *BountyFacts) { f.HunterID = 0 },
 	}
 	for name, mutate := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -187,6 +207,8 @@ func TestResolveBountyHunterWinPaysFullEscrowToHunter(t *testing.T) {
 	require.Equal(t, BountyTagHunted, res.OutcomeTag)
 	require.Equal(t, testHunter, res.RewardRecipientID)
 	require.Equal(t, uint64(4501), res.RewardSilver)
+	require.Equal(t, BountyHuntBonus, res.Bonus, "追杀成功另拿 +100 帮贡 / +200 帮会资金 / +25 战功")
+	require.Equal(t, uint64(4501), res.PayoutSilver(), "追杀成功的额外奖励不含银两,领赏银两就是全部托管")
 	require.Zero(t, res.IssuerRefundSilver)
 	require.Zero(t, res.IssuerRefundGuildFunds)
 }
@@ -200,7 +222,10 @@ func TestResolveBountyTearSplitsEscrowBetweenTargetAndIssuer(t *testing.T) {
 	require.Equal(t, uint32(1), first.CounterKills)
 	require.Equal(t, testHunter, first.LastCounterAttackerID)
 	require.Equal(t, BountyTagCounterKill, first.OutcomeTag)
-	require.Zero(t, first.RewardSilver, "未到撕单数不转账")
+	require.Zero(t, first.RewardSilver, "未到撕单数不动托管")
+	require.Equal(t, testTarget, first.RewardRecipientID, "每一次计数的反杀都给目标发反杀赏金")
+	require.Equal(t, BountyCounterKillBonus, first.Bonus)
+	require.Equal(t, uint64(3000), first.PayoutSilver())
 
 	b.CounterKills, b.LastCounterAttackerId = first.CounterKills, first.LastCounterAttackerID
 	require.Equal(t, BountyResolution{}, ResolveBounty(b, huntFacts(testHunter, false)), "同一名追兵连输不叠反杀数")
@@ -213,6 +238,8 @@ func TestResolveBountyTearSplitsEscrowBetweenTargetAndIssuer(t *testing.T) {
 	require.Equal(t, uint64(2251), torn.IssuerRefundSilver)
 	require.Equal(t, b.GetEscrowSilver(), torn.RewardSilver+torn.IssuerRefundSilver, "两半合计等于托管,一两不丢不多")
 	require.Zero(t, torn.IssuerRefundGuildFunds)
+	require.Equal(t, BountyCounterKillBonus, torn.Bonus, "撕单那一次也是一次反杀")
+	require.Equal(t, uint64(2250+3000), torn.PayoutSilver(), "托管一半与反杀赏金合成一条领赏")
 
 	pub := activeSilverBounty()
 	pub.Tier = uint32(pb.GuildWarBountyTier_GUILD_WAR_BOUNTY_TIER_GUILD_PUBLIC)
@@ -222,6 +249,63 @@ func TestResolveBountyTearSplitsEscrowBetweenTargetAndIssuer(t *testing.T) {
 	require.Equal(t, uint64(3000), pubTorn.RewardSilver, "目标拿系统赏金池的一半")
 	require.Zero(t, pubTorn.IssuerRefundSilver, "公费档的赏金池是系统配给的,不退银两")
 	require.Equal(t, uint64(1001), pubTorn.IssuerRefundGuildFunds, "按实付资金退一半(其余一半)")
+	require.Equal(t, uint64(3000+3000), pubTorn.PayoutSilver())
+}
+
+// ── 第 2 层每场奖励按策划表对齐(docs/planning/guild-play-v2-implementation-plan.md「帮战奖励数值对齐策划表」) ──
+
+func TestComputeSideRewardFollowsThePlanningTable(t *testing.T) {
+	pvp := pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_PANEL_PVP
+	siege := pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_GARRISON_SIEGE
+	cases := []struct {
+		name string
+		in   BattleRewardInput
+		want SideReward
+	}{
+		{"真人帮战胜", BattleRewardInput{BattleKind: pvp, Won: true, DiminishPercent: 100}, SideReward{80, 3000, 400, 30}},
+		{"真人帮战负或平", BattleRewardInput{BattleKind: pvp, DiminishPercent: 100}, SideReward{35, 1200, 150, 12}},
+		{"踢守旗阵胜", BattleRewardInput{BattleKind: siege, Won: true, DiminishPercent: 100}, SideReward{40, 1500, 150, 12}},
+		{"踢守旗阵负不给", BattleRewardInput{BattleKind: siege, DiminishPercent: 100}, SideReward{}},
+		{"同对手第 2 场 50%", BattleRewardInput{BattleKind: pvp, Won: true, DiminishPercent: 50}, SideReward{40, 1500, 200, 15}},
+		{"递减到 0", BattleRewardInput{BattleKind: pvp, Won: true}, SideReward{}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			require.Equal(t, tc.want, ComputeSideReward(tc.in))
+		})
+	}
+}
+
+func TestEarnsBaseRewardAntiAfkGate(t *testing.T) {
+	active := &battlepb.BattleSettlementData{TotalRounds: 3, ManualActionRounds: 2, EffectiveCombatContribution: true}
+	require.True(t, EarnsBaseReward(true, false, nil), "赢的一方照拿,不看结算原件")
+	require.False(t, EarnsBaseReward(true, true, active), "逃跑的什么都不拿,哪怕本方赢了")
+	require.False(t, EarnsBaseReward(false, true, active))
+	require.True(t, EarnsBaseReward(false, false, active), "负 / 平过了防挂机门槛照拿")
+	require.False(t, EarnsBaseReward(false, false, nil), "没有本人结算原件判不了,负 / 平不发")
+
+	short := &battlepb.BattleSettlementData{TotalRounds: 2, ManualActionRounds: 2, EffectiveCombatContribution: true}
+	afk := &battlepb.BattleSettlementData{TotalRounds: 9, ManualActionRounds: 1, EffectiveCombatContribution: true}
+	idle := &battlepb.BattleSettlementData{TotalRounds: 9, ManualActionRounds: 9}
+	for name, s := range map[string]*battlepb.BattleSettlementData{"不足 3 回合": short, "手动不足 2 回合": afk, "零有效贡献": idle} {
+		require.False(t, EarnsBaseReward(false, false, s), name)
+	}
+}
+
+func TestSiegeDiminishKeepsTheFirstSixSiegesWhole(t *testing.T) {
+	for recent := uint32(0); recent < SiegeFreeRepeats; recent++ {
+		require.Equal(t, uint32(100), SiegeDiminishPercent(recent), "30 分钟内第 %d 场", recent+1)
+	}
+	require.Equal(t, uint32(50), SiegeDiminishPercent(6), "第 7 场")
+	require.Equal(t, uint32(20), SiegeDiminishPercent(7), "第 8 场")
+	require.Equal(t, uint32(0), SiegeDiminishPercent(8), "第 9 场起")
+	require.Equal(t, uint32(0), SiegeDiminishPercent(100))
+}
+
+func TestBonusRewardPlusAddsEveryItem(t *testing.T) {
+	sum := StreakBountyJackpot(8, 3).Plus(BannerBreakBonus)
+	require.Equal(t, BonusReward{Contribution: 470, Silver: 15000, GuildFunds: 1000, Merit: 70}, sum)
+	require.Equal(t, BannerBreakBonus, BonusReward{}.Plus(BannerBreakBonus))
 }
 
 func TestBountyExpiryRefundReturnsWhatTheIssuerPaid(t *testing.T) {
@@ -247,7 +331,7 @@ func TestBannerDeltaBasisHoldsOnlyForTheSnapshotItWasComputedFrom(t *testing.T) 
 	cur, ownsOther := FindLeylineBasis(rows, 1, 100)
 	require.Same(t, rows[0], cur)
 	require.False(t, ownsOther)
-	d := ApplyBannerImpact(nil, testNow, cur.GetOwnerGuildId(), cur.GetBannerHp(), cur.GetShieldUntilMs(), 100, ownsOther, true, true, false)
+	d := ApplyBannerImpact(nil, testNow, cur.GetOwnerGuildId(), cur.GetBannerHp(), cur.GetShieldUntilMs(), 100, ownsOther, false, true, true, false)
 	require.Equal(t, uint64(300), d.OwnerBefore)
 	require.True(t, d.BasisHolds(cur, ownsOther))
 
@@ -255,10 +339,10 @@ func TestBannerDeltaBasisHoldsOnlyForTheSnapshotItWasComputedFrom(t *testing.T) 
 	require.True(t, ownsOther400, "攻方帮占着 3 号灵脉")
 
 	stale := []func(*pb.GuildWarLeylineRecord) bool{
-		func(r *pb.GuildWarLeylineRecord) bool { r.BannerHp -= 120; return false },     // 另一场先扣了旗势
-		func(r *pb.GuildWarLeylineRecord) bool { r.OwnerGuildId = 500; return false },  // 已易主
+		func(r *pb.GuildWarLeylineRecord) bool { r.BannerHp -= 120; return false },         // 另一场先扣了旗势
+		func(r *pb.GuildWarLeylineRecord) bool { r.OwnerGuildId = 500; return false },      // 已易主
 		func(r *pb.GuildWarLeylineRecord) bool { r.ShieldUntilMs = testNow; return false }, // 护盾变了
-		func(*pb.GuildWarLeylineRecord) bool { return true },                            // 攻方同时拿下了别的灵脉
+		func(*pb.GuildWarLeylineRecord) bool { return true },                               // 攻方同时拿下了别的灵脉
 	}
 	for i, mutate := range stale {
 		row := &pb.GuildWarLeylineRecord{LeylineId: 1, OwnerGuildId: 300, BannerHp: 200}

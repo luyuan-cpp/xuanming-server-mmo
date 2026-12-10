@@ -34,7 +34,7 @@ func (l Limits) Defaults() Limits {
 }
 func (l Limits) Validate() error {
 	if l.MaxPersonalMailsPerPlayer < 1 || l.MaxPersonalMailsPerPlayer > 1000 || l.MaxActiveSystemMails < 1 || l.MaxActiveSystemMails > 500 || l.MaxPersonalMailTtlDays < 1 || l.MaxPersonalMailTtlDays > 365 || l.MaxSystemMailTtlDays < 1 || l.MaxSystemMailTtlDays > 365 {
-		return errors.New("Mail容量或TTL超出允许范围")
+		return errors.New("Mail capacity or TTL is out of the allowed range")
 	}
 	if l.MaxActiveGuildMailsPerGuild < 1 || l.MaxActiveGuildMailsPerGuild > 100 {
 		return errors.New("Mail.MaxActiveGuildMailsPerGuild must be within [1,100]")

@@ -1,0 +1,27 @@
+# 本地开发 / 联调 LiveKit 组队实时语音 SFU（docs/design/team-voice-channel.md）
+#
+# 用法（与主 compose 完全解耦，不侵入默认依赖栈）：
+#   docker compose -f deploy/docker-compose.livekit.yml up -d
+#
+# 配套 match_service.yaml 本地 dev 示例（严禁在生产使用 --dev 或默认密钥）：
+#   Team.Voice.Enabled: true
+#   Team.Voice.LiveKit.ServerURL: ws://127.0.0.1:7880
+#   Team.Voice.LiveKit.HttpURL: http://127.0.0.1:7880
+#   Team.Voice.LiveKit.ApiKey: devkey
+#   TEAM_VOICE_LIVEKIT_API_SECRET=secret  (仅限本地 --dev 模式；生产改用独立 LiveKit 集群 + TLS/TURN + K8s Secret)
+
+services:
+  livekit:
+    image: livekit/livekit-server:v1.8.4
+    container_name: xuanming-livekit-dev
+    command:
+      - --dev
+      - --bind
+      - 0.0.0.0
+      - --node-ip
+      - ${LIVEKIT_NODE_IP:-127.0.0.1}
+    ports:
+      - "7880:7880"       # WebSocket 信令与 Twirp HTTP 管理接口（RemoveParticipant / DeleteRoom）
+      - "7881:7881"       # WebRTC over TCP 回退
+      - "7882:7882/udp"   # WebRTC 单端口 UDP 媒体（LiveKit --dev 默认 rtc.udp_port=7882）
+    restart: unless-stopped

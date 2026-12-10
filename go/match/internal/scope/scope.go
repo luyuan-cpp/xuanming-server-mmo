@@ -59,7 +59,7 @@ func (n Node) keyAt(level Level) (uint32, bool) {
 }
 
 // ErrInvalidNode 表示有成员没有 home zone。入口必须先拒绝这类票，撮合与提交点见到它一律不成组。
-var ErrInvalidNode = errors.New("scope: 成员缺少 home zone")
+var ErrInvalidNode = errors.New("scope: member has no home zone")
 
 // CommonLevel 返回一组节点的最近公共祖先层级：所有节点同属一棵子树的最低层。
 // 空集合或有节点缺 home zone 时返回 ErrInvalidNode。
@@ -99,7 +99,7 @@ type Schedule struct {
 // Validate 要求阈值单调不减：先放宽到大区，再放宽到全服。
 func (s Schedule) Validate() error {
 	if s.GroupAfterMs > s.GlobalAfterMs {
-		return fmt.Errorf("scope: GroupAfterMs(%d) 不能大于 GlobalAfterMs(%d)", s.GroupAfterMs, s.GlobalAfterMs)
+		return fmt.Errorf("scope: GroupAfterMs(%d) must not exceed GlobalAfterMs(%d)", s.GroupAfterMs, s.GlobalAfterMs)
 	}
 	return nil
 }
@@ -223,11 +223,11 @@ func NewDirectory(rows []Range) (*Directory, error) {
 	sort.Slice(sorted, func(i, j int) bool { return sorted[i].ZoneBegin < sorted[j].ZoneBegin })
 	for i, row := range sorted {
 		if row.GroupID == 0 || row.ZoneBegin == 0 || row.ZoneBegin > row.ZoneEnd {
-			return nil, fmt.Errorf("scope: 大区行无效 group=%d zone=[%d,%d]", row.GroupID, row.ZoneBegin, row.ZoneEnd)
+			return nil, fmt.Errorf("scope: invalid zone group row group=%d zone=[%d,%d]", row.GroupID, row.ZoneBegin, row.ZoneEnd)
 		}
 		if i > 0 && sorted[i-1].ZoneEnd >= row.ZoneBegin {
 			prev := sorted[i-1]
-			return nil, fmt.Errorf("scope: 大区行重叠 group=%d zone=[%d,%d] 与 group=%d zone=[%d,%d]",
+			return nil, fmt.Errorf("scope: zone group rows overlap group=%d zone=[%d,%d] and group=%d zone=[%d,%d]",
 				prev.GroupID, prev.ZoneBegin, prev.ZoneEnd, row.GroupID, row.ZoneBegin, row.ZoneEnd)
 		}
 	}

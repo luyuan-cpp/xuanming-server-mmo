@@ -405,7 +405,7 @@ func startServer(watchCtx context.Context, cfg config.Config, ctx *svc.ServiceCo
 	interceptors = append(interceptors, func(callCtx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (interface{}, error) {
 		done, err := ctx.EnterRoot()
 		if err != nil {
-			return nil, status.Error(codes.Unavailable, "维护排空入口已关闭")
+			return nil, status.Error(codes.Unavailable, "maintenance drain admission closed")
 		}
 		defer done()
 		return handler(callCtx, req)
@@ -510,7 +510,7 @@ func runMaintenanceLogin(ctx context.Context, runtime *drainproof.Runtime, servi
 		}
 		if relayRequested {
 			if !sourceWritten {
-				return errors.New("login RELAY关闭先于SOURCE")
+				return errors.New("login RELAY was closed before SOURCE")
 			}
 			stopCtx, cancel := context.WithTimeout(ctx, 60*time.Second)
 			digest, err := service.RelayFrontier(stopCtx)

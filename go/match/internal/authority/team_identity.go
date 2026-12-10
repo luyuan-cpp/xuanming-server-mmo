@@ -20,6 +20,21 @@ func (s *Store) LockTeamOriginals(ctx context.Context, tx *sql.Tx, originals []*
 	return s.lockOriginalPlayers(ctx, tx, roles)
 }
 
+// lockClosingTeamOriginals 是关闭已完赛整队(launch 4 → 5)的锁序:同 LockTeamOriginals 按 player_id 升序锁全员原副本,先于整队、票与成员行;
+// 删角成员的墓碑算放行。他的票由他自己的删角收尾释放(RoleFencePurge),关单只需与他串行;他的副本永远核不过原主人,
+// 照旧要求就会让同队其他人的 launch 永远停在 4,挡住他们入队、历练与删角(docs/design/account-deletion.md §6.2)。
+// 冻结照旧挡住(等删角落定或撤销)。只给关单用:别的整队写入照旧要求全员是原主人。
+func (s *Store) lockClosingTeamOriginals(ctx context.Context, tx *sql.Tx, originals []*teampb.TeamOriginalRole) error {
+	if s == nil || s.fence == nil || len(originals) == 0 {
+		return ErrOriginalPlayer
+	}
+	roles := make([]*pb.MatchAuthorityTicketRecord, 0, len(originals))
+	for _, role := range originals {
+		roles = append(roles, &pb.MatchAuthorityTicketRecord{PlayerId: role.GetPlayerId(), OwnerAccount: role.GetOwnerAccount(), OwnerRevision: role.GetOwnerRevision()})
+	}
+	return lockFencesOf(ctx, tx, roles, true)
+}
+
 // 私有只读列表仍须核原actor，并持P覆盖一致快照；它不修改任何带zone业务原件。
 func (s *Store) LockTeamReadActor(ctx context.Context, tx *sql.Tx, player uint64) error {
 	return s.lockActor(ctx, tx, player)

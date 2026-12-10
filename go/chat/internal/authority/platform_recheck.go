@@ -176,7 +176,7 @@ func (s *Store) claimPlatformRecheck(ctx context.Context, sender, acceptedMs uin
 		default:
 			request := &chatpb.SendChatRequest{}
 			if proto.Unmarshal(payload, request) != nil || request.GetMessage() == nil {
-				return task, false, errors.New("聊天永久原件损坏")
+				return task, false, errors.New("chat permanent original record is corrupt")
 			}
 			task.Content = strings.TrimSpace(request.GetMessage().GetContent())
 		}

@@ -484,7 +484,7 @@ Claude 只跑过 `gofmt`，没有编译、测试或生成。第二批在 Codex 1
    cd go/match
    MATCH_IT_TIDB=127.0.0.1:<端口> MATCH_IT_REQUIRE_TIDB=1 go test ./internal/authority/... ./internal/team/... ./internal/logic/... -count=1
    ```
-   重点用例：`TestTeamTiDBCrossHomeUnitsShareThePoolAndWaitForScope`、`TestTeamTiDBPoolTicketsReadSoloUnitsAcrossHomes`、`TestTeamTiDBFailedFormationRequeuesWholeOriginalUnit`、`TestTeamTiDBWholeUnitsCrossWaitUnknownAndRecovery`、`TestTeamTiDBUnmergeLeavesInFlightUnitsRunning`、`TestEntryTiDBOccupiedSQLMatchesAllFourteenProtoFieldsAndRejectsNull`、`occupancy_native_test.go` 全部。第二轮里 team 包大面积报「权威SQL结果未定（业务发送后），禁止重放」，那是各服务共有的 SQL 写者环境问题，不是本批引入；若仍出现，单独记录、不归因本批。
+   重点用例：`TestTeamTiDBCrossHomeUnitsShareThePoolAndWaitForScope`、`TestTeamTiDBPoolTicketsReadSoloUnitsAcrossHomes`、`TestTeamTiDBFailedFormationRequeuesWholeOriginalUnit`、`TestTeamTiDBWholeUnitsCrossWaitUnknownAndRecovery`、`TestTeamTiDBUnmergeLeavesInFlightUnitsRunning`、`TestEntryTiDBOccupiedSQLMatchesAllFourteenProtoFieldsAndRejectsNull`、`occupancy_native_test.go` 全部。第二轮里 team 包大面积报「权威SQL结果未定（业务发送后），禁止重放」（2026-12-07 起该文案改为英文「authority SQL outcome unknown (after business send), replay forbidden」），那是各服务共有的 SQL 写者环境问题，不是本批引入；若仍出现，单独记录、不归因本批。
    旧库（第二批之前建的）多出 `match_ticket_region`、`team_launch_region` 两张表和票表的 `preferred_region` 列，迁移器不会自动删，可能被判漂移拒启：清库重建，不要手改断言。
 4. **battle 侧**：`rejects_new_battles` 的填值已随 R6 落在 `battle_node.cpp` 的 `HandleQueryBattleCreation` 守护段（2026-11-05，未编译），随 §12.4 的 battle 构建一起编译；冒烟时停机或 Agones 排空的节点上，`QueryBattleCreation` 回显本实例的应答应为 `rejects_new_battles=true`。
 

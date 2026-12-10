@@ -41,6 +41,14 @@ func isTrialVictoryForPlayer(event *kafkapb.BattleResultEvent, settlement *battl
 }
 
 // CreateTrialChallengeCard 将本人一场有效通关的试炼志 PVE 战报签发为可分享的权威约战帖。
+// trialCardEligibleFor 报告 settlement 这名成员能否凭这一局签发试炼约战帖:PVE 单人 / 组队、他是没逃跑的胜方、带试炼志条目。
+// 签发核验与终局原件的保留期清空共用这一组条件(completion_payload_purge.go:可签发的局原件不清,最佳誓约纪录可以是很久以前的一局)。
+func trialCardEligibleFor(event *kafkapb.BattleResultEvent, settlement *battlepb.BattleSettlementData) bool {
+	mode := pb.MatchMode(event.GetMatchMode())
+	return (mode == pb.MatchMode_MATCH_MODE_PVE_SOLO || mode == pb.MatchMode_MATCH_MODE_PVE_TEAM) &&
+		isTrialVictoryForPlayer(event, settlement) && settlement.GetTrialFacts().GetJournalEntryId() != 0
+}
+
 // 同一 (owner_player_id, battle_id) 若已有未过期约战帖则幂等复用，不重复增加录像引用计数；
 // 新签发时在同事务内给 match_battle_report.ref_count +1，并淘汰过期或超出 10 张的最旧约战帖。
 func (s *Store) CreateTrialChallengeCard(
@@ -161,10 +169,6 @@ func (s *Store) createTrialChallengeCardTx(
 	if err = proto.Unmarshal(rawCompletion, event); err != nil {
 		return nil, fmt.Errorf("corrupt completion payload for battle %d: %w", battleID, err)
 	}
-	mode := pb.MatchMode(event.GetMatchMode())
-	if mode != pb.MatchMode_MATCH_MODE_PVE_SOLO && mode != pb.MatchMode_MATCH_MODE_PVE_TEAM {
-		return nil, ErrTrialChallengeBattleNotEligible
-	}
 	var mySettlement *battlepb.BattleSettlementData
 	for _, item := range event.GetSettlements() {
 		if item.GetPlayerId() == ownerPlayerID {
@@ -172,7 +176,7 @@ func (s *Store) createTrialChallengeCardTx(
 			break
 		}
 	}
-	if !isTrialVictoryForPlayer(event, mySettlement) || mySettlement.GetTrialFacts() == nil || mySettlement.GetTrialFacts().GetJournalEntryId() == 0 {
+	if !trialCardEligibleFor(event, mySettlement) {
 		return nil, ErrTrialChallengeBattleNotEligible
 	}
 

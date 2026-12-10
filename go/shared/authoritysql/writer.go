@@ -17,13 +17,18 @@ import (
 
 const WriterSlotCount = 64
 
-var ErrWriterDenied = errors.New("SQL writer generation、epoch、主体或ACTIVE资格不符")
+// WriterSlotPartitions 是 TiDB 上 writer_slot 按 slot 哈希分出的分区数:建表 DDL 里的 /*T! */ 子句写死同一个数,
+// VerifyCatalogSchema 核它。每笔写事务的第一把锁落在一行 slot 上,是 2PC 的 primary;不分区时全库写事务都压在一个 Region 上。
+// 64 个槽轮转,每个分区恰好 4 个槽,负载均分。见 docs/design/db-write-fencing-mysql.md「2026-12-07 闸门表按槽号哈希分区」。
+const WriterSlotPartitions = 16
+
+var ErrWriterDenied = errors.New("SQL writer generation, epoch, principal, or ACTIVE qualification mismatch")
 
 // ErrWriterFrozen 表示本逻辑库的闸门被冻结:route_meta.writable=0,或事务进入期间 epoch 变了。
 // 搬库切换窗口里业务看到的就是它,调用方原样重试即可(RPC 回 Unavailable,存盘按原序号退避)。
 // 资格不符(主体、世代、已退休)仍是 ErrWriterDenied,那种错误重试没用。
 // errors.Is(ErrWriterFrozen, ErrWriterDenied) 为真:只关心「没写进去」的调用方不用改,要区分时先判 ErrWriterFrozen。
-var ErrWriterFrozen = fmt.Errorf("%w: 写者闸门已冻结", ErrWriterDenied)
+var ErrWriterFrozen = fmt.Errorf("%w: writer gate frozen", ErrWriterDenied)
 
 // writerObservation 记这条 ctx 下的 SQL 撞过什么。frozen:撞过冻结的闸门。unknown:有过结局未知的语句或提交。
 // noWriteRetry:事务回滚之后撞上「确定没写、重试就行」的失败,目前只有角色护栏自愈读不到目录。
@@ -438,12 +443,12 @@ func rawOne(ctx context.Context, conn driver.Conn, query string, args []driver.N
 	if err != nil {
 		if rows != nil {
 			if e := rows.Close(); e != nil {
-				err = unknown("authority失败Rows关闭", e)
+				err = unknown("authority close Rows of failed query", e)
 			}
 		}
 		if closeStmt != nil {
 			if e := closeStmt(); e != nil {
-				err = unknown("authority失败Stmt关闭", e)
+				err = unknown("authority close Stmt of failed query", e)
 			}
 		}
 		return nil, err
@@ -451,18 +456,18 @@ func rawOne(ctx context.Context, conn driver.Conn, query string, args []driver.N
 	if rows == nil {
 		if closeStmt != nil {
 			if e := closeStmt(); e != nil {
-				return nil, unknown("authority缺Rows关闭", e)
+				return nil, unknown("authority close Stmt of query without Rows", e)
 			}
 		}
 		return nil, ErrWriterDenied
 	}
 	defer func() {
 		if err := rows.Close(); err != nil {
-			resultErr = unknown("authority内部Rows关闭", err)
+			resultErr = unknown("authority close internal Rows", err)
 		}
 		if closeStmt != nil {
 			if err := closeStmt(); err != nil {
-				resultErr = unknown("authority内部Stmt关闭", err)
+				resultErr = unknown("authority close internal Stmt", err)
 			}
 		}
 	}()

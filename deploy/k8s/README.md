@@ -781,8 +781,8 @@ Pod 模板带只哈希这把密钥的指纹 `mmorpg.io/<Secret 名>-hash`,换密
   - `manifests/go-svc/data-service.yaml` 的 Deployment **2026-10-08 起是 2 副本 + RollingUpdate(maxSurge 1 / maxUnavailable 0)+ 反亲和 + 同文件 PDB**
     (docs/design/no-single-node-horizontal-scaling-20261001.md §4)。以前钉成 `Recreate` + `replicas: 1` 的理由(快照去重靠「单条语句 + 间隙锁」,
     两个实例互相等锁)已经过时:去重现在是唯一键 `uk_snapshot_guid_nz` + ON DUPLICATE KEY;消费者是 consumer group,分区在实例间独占分配;
-    发号靠行锁 + version。多副本的两个服务侧前提:启动期迁移由库级命名锁串行;ConfigMap 写 `Store.Required: true`,store 装配不起来就拒启。
-  - **建表 / 种号段行改由 `data-service-migrate` Job 做**(`manifests/go-svc/data-service-migrate.yaml`,目录条目 `MigrateJob`):
+    发号由发号器在 etcd 上按 CAS 预留整块、各副本各发各的块(docs/ops/id-issuer-runbook.md),副本之间不等锁。多副本的两个服务侧前提:启动期迁移由库级命名锁串行;ConfigMap 写 `Store.Required: true`,store 装配不起来就拒启。
+  - **建表改由 `data-service-migrate` Job 做**(2026-10-30 起发号不用数据库,迁移不再种号段行;`manifests/go-svc/data-service-migrate.yaml`,目录条目 `MigrateJob`):
     `Apply-OneGoSvc` 在 ConfigMap 之后、Deployment 之前 apply 它,staging / prod 恒等它 Complete(与 trade / friend 同一条门禁)。
     每个 zone 各跑一份,迁的是同一批库,由 `GET_LOCK` 串行;锁忙以退出码 3 重试。已经齐全、K 对得上的库直接跳过,返回 0,不换 generation,所以重复跑不会失败。半成品库以退出码 1 失败,要人工处理。以前这一步靠人手工跑 `-migrate`,全新集群上没人跑。
   - 连接预算:data-service 每实例 = 流水库两个池 + K × 目录每片(名字、账号目录、路由各一个池)+ 每个存档库一个池,
@@ -848,7 +848,7 @@ Pod 模板带只哈希这把密钥的指纹 `mmorpg.io/<Secret 名>-hash`,换密
   kubectl apply -n observability -f deploy/k8s/logical-db-alerts.yaml
   ```
 - **运行配置**:ConfigMap 是渲染模板,常驻进程实际用运维预置的 `runtimeConfigSecret`,schema Job 用 `schemaConfigSecret`。这些新段要抄进去,见开服手册 §1。
-- **schema Job 的账号**:`schemaPermissionSecret` 的 `principal` 所有 Job 都读,`dsn` 只有 guild、mail、rank 读(`MMORPG_GUILD_SQL_DSN`、`MMORPG_MAIL_SQL_DSN`、`MMORPG_RANK_SQL_DSN`),两个键是同一个账号,对不上时 Job 报 `权威SQL受限主体不匹配`。`Add-SchemaPermissionManifest` 负责注入,块式和流式的 `configMap` 都认。
+- **schema Job 的账号**:`schemaPermissionSecret` 的 `principal` 所有 Job 都读,`dsn` 只有 guild、mail、rank 读(`MMORPG_GUILD_SQL_DSN`、`MMORPG_MAIL_SQL_DSN`、`MMORPG_RANK_SQL_DSN`),两个键是同一个账号,对不上时 Job 报 `authority SQL restricted principal mismatch`。`Add-SchemaPermissionManifest` 负责注入,块式和流式的 `configMap` 都认。
 - **schema Job 的 `DbPlacement`**:`-migrate` 靠它看 `state=MOVING`,漏了就可能在搬库期间跑 DDL。staging、prod 的 schema Job 由 `Add-SchemaPermissionManifest` 注入 `MMORPG_DB_PLACEMENT_REQUIRED=1`,`schemaConfigSecret` 没有这一段时 `-migrate` 拒绝运行。dev 不注入。go/db 的 `db-migrate` Job 同样注入;手工跑 `cmd/migrate -command up` 时,staging、prod 自己设 `MMORPG_DB_PLACEMENT_REQUIRED=1`,配置文件同样带 `DbPlacement` 段。
 - **存档库清单**:`MMORPG_DB_ALLOWED_DATABASES` 所有档位都要显式给,没有回落值。`zone-up` / `all-up` 部署 Go 服务时 `Assert-LogicalDbPreflight` 在任何写操作之前核,没给就拒绝。
 - **地域码**:`-Region` 除了写 ConfigMap 模板,还注入 data-service 主容器的 `MMORPG_ID_ISSUER_EXPECTED_REGION`,data_service 启动时比对它和实际读到的配置,不一致拒启。验收要核 Pod 里生效的配置,见开服手册 §7。
@@ -1034,7 +1034,7 @@ friend 与 trade 同形:全局池服务(`$GoSvcCatalogue.friend`,`Global = $true
   不设 maxmemory(`infra/redis.yaml` 的取舍),今天不淘汰,但与契约 key 抢内存,将来设了上限写满即拒写,所以回落只是过渡。
   *(2026-10-19 更正:原文称共享库是 LFU 全键淘汰型,K8s 清单从未用过淘汰型策略;那是本地 compose 2026-10-12 之前的配置。)*
   跨运行时契约 key `player:session:{id}`(判好友在不在线)永远走共享库,共享库不许集群化(C++ 侧 hiredis 没有集群客户端)。
-- **备份与恢复**:开发 MySQL 上的 `mmorpg_friend` 由既有 `mysql-backup-cronjob.yaml` 的 mysqldump 覆盖；迁到独立 TiDB 后该 Job 不会覆盖新入口，须另按 TiDB BR/PITR 方案纳入备份与演练，不能沿用“备份侧不用改”的旧结论。恢复清单必须包含好友库及全局 `friend_request` 号段水位；跨库号段不会自动从消费表推高，水位绝不能回退到已发 ID。禁止单独回档号段导致旧请求 ID 被复用，并核对玩家引用的孤儿边。生产备份/恢复尚未在本批部署或演练。
+- **备份与恢复**:开发 MySQL 上的 `mmorpg_friend` 由既有 `mysql-backup-cronjob.yaml` 的 mysqldump 覆盖；迁到独立 TiDB 后该 Job 不会覆盖新入口，须另按 TiDB BR/PITR 方案纳入备份与演练，不能沿用“备份侧不用改”的旧结论。恢复清单必须包含好友库，并核对玩家引用的孤儿边。`friend_request` 的号来自发号器，预留记录在 etcd 三份、不在任何数据库里，恢复好友库或全局库都不会让号回退；发号器自己的记录按 `docs/ops/id-issuer-runbook.md` §4 恢复（登记处不许从备份恢复，本地两套 etcd 不许用同一个备份同时回档，§4.7）。生产备份/恢复尚未在本批部署或演练。
 - **连接数**:开发共库时 `MySQL.MaxOpenConn`(20)× 2 个副本仍计既有 MySQL 总账，迁移 Job 算运维余量；独立 TiDB 时另核连接与故障预算，现有 MySQL 总账保守保留该份额，不能据此认定 TiDB 容量已验收。
 - **Kafka 命令 topic 代号不一致(存量全仓缺口,2026-09-28 已修,下面保留原记录)**:friend 的 S2C 推送经 `gate-cmd_g<N>` 到目标 zone 的 gate。
   `bin/etc/base_deploy_config.yaml` 当前是 `CommandTopicGeneration: 2`,`kafka-topic-init` 预建 `gate-cmd_g2`、C++ gate 也消费 g2;

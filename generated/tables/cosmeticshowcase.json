@@ -181,6 +181,48 @@
    "slot_kind": 1,
    "sort_order": 130,
    "spirit_shop_goods_id": 0
+  },
+  {
+   "acquire_hint": "主城庆典累计 10 永久福气值自动解锁",
+   "asset_key": "UI/Ugui/ShowcaseCosmeticsV1/chat_bubble_skin_02",
+   "card_item_count": 0,
+   "card_item_id": 0,
+   "cosmetic_key": "chat_bubble_spring_fortune",
+   "desc": "纯视觉春节聊天气泡：累计 10 点主城庆典永久福气自动解锁，零数值加成，永久保有。",
+   "enabled": 1,
+   "id": 14,
+   "name": "迎春福气气泡",
+   "slot_kind": 3,
+   "sort_order": 140,
+   "spirit_shop_goods_id": 0
+  },
+  {
+   "acquire_hint": "主城庆典累计 100 永久福气值自动解锁",
+   "asset_key": "UI/Ugui/ShowcaseCosmeticsV1/share_card_skin_02",
+   "card_item_count": 0,
+   "card_item_id": 0,
+   "cosmetic_key": "share_card_lion_dance",
+   "desc": "纯视觉醒狮分享卡底纹：累计 100 点主城庆典永久福气自动解锁，发送 #TJC/#PUZ 卡片时呈现，零数值加成。",
+   "enabled": 1,
+   "id": 15,
+   "name": "祥狮贺岁战报帖",
+   "slot_kind": 4,
+   "sort_order": 150,
+   "spirit_shop_goods_id": 0
+  },
+  {
+   "acquire_hint": "主城庆典累计 300 永久福气值自动解锁",
+   "asset_key": "UI/Ugui/ShowcaseCosmeticsV1/formation_skin_fire",
+   "card_item_count": 0,
+   "card_item_id": 0,
+   "cosmetic_key": "formation_skin_lantern_fest",
+   "desc": "纯视觉春节脚底阵纹：累计 300 点主城庆典永久福气自动解锁，进战全场与观战可见，零数值加成。",
+   "enabled": 1,
+   "id": 16,
+   "name": "万家灯火阵纹",
+   "slot_kind": 1,
+   "sort_order": 160,
+   "spirit_shop_goods_id": 0
   }
  ]
 }

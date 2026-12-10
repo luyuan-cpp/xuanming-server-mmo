@@ -14,11 +14,11 @@ import (
 
 func (s *DataServiceServer) admitRoleAdmission(ctx context.Context, method string, in proto.Message) error {
 	if s.svcCtx.RoleAdmissions == nil || s.svcCtx.RoleAdmissionAuth == nil {
-		return status.Error(codes.Unavailable, "角色入场登记未就绪")
+		return status.Error(codes.Unavailable, "role admission registration is not ready")
 	}
 	caller, err := s.svcCtx.RoleAdmissionAuth.Verify(ctx, accountdirectory.MethodPrefix+method, in)
 	if err != nil || caller != "scene" {
-		return status.Error(codes.PermissionDenied, "角色入场调用证明无效")
+		return status.Error(codes.PermissionDenied, "invalid caller proof for role admission")
 	}
 	return nil
 }

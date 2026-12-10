@@ -72,6 +72,22 @@ spec:
               或主机时钟回拨。Redis 回退后重铸同值的防护依赖墙钟单调,核对主机 NTP 与时钟偏差监控。
               偶发一次也可能是推路由失败回滚(铸出值 + 1)后同一毫秒内的重试,这种不用处理;持续增长才查时钟。
 
+        - alert: SceneManagerOwnerEpochMintStoreAhead
+          expr: |
+            sum by (namespace) (increase(scene_manager_owner_epoch_mint_store_ahead_total[10m])) > 0
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }} 的 Redis owner_epoch 计数落在存档写权行后面"
+            description: >-
+              有玩家的认领被 go/db 以 STALE_OWNER / NOT_HOLDER 拒绝,scene 报回的写权行代次大于 Redis 里的 owner_epoch,
+              下一次铸造已越过它(docs/design/player-save-direct-commit.md §9 第 8 条第三款),玩家重登即恢复。
+              说明 zone Redis 回退过(从旧备份恢复、落后副本被提升),同时铸造的墙钟没能越过丢掉的铸造;
+              核对 Redis 的恢复 / 切主记录与 scene_manager 主机时钟(同看 SceneManagerOwnerEpochMintClockBehind)。
+              判死释放把写权行抬到 location 这一代 + 1,计数要等下一次铸造才越过它,这期间恰好有旧代次的认领被拒
+              也会偶发一次,不用处理;无资格撤销只把写权行围到当前计数,触发不了它。
+
         - alert: SceneManagerOwnerEpochRollbackReceiptPending
           expr: |
             sum by (namespace, site, result) (increase(scene_manager_owner_epoch_rollback_receipt_total{result!="confirmed"}[10m])) > 0

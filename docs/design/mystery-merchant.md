@@ -1,7 +1,7 @@
 # 神秘商人(定时随机落线的折扣 NPC)
 
 > **状态(2026-10-09)**:代码、配表、单测、冒烟、客户端都已写完,在隔离分支 `feat/mystery-merchant` 上
-> (服务端工作树 `E:\work\xuanming-server-mmo-wt-merchant`,客户端工作树 `E:\work\mmorpg-client-wt-merchant`),**均未提交**。
+> (服务端工作树 `E:\work\xuanming-server-mmo-wt-merchant`,客户端工作树 `E:\work\mmorpg-client-wt-merchant`〔2026-12-08 更正:本文 `E:\work\xuanming-server-mmo` 开头的路径指本仓 `luyuan-cpp/xuanming-server-mmo`,`E:\work\mmorpg-client` 开头的指客户端仓 `luhailong-cpp/mmorpg-client`,都是当时的本机检出或工作树(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕),**均未提交**。
 > **服务端未编译、未 proto-gen、未跑任何测试(AGENTS §10.1)**;只做过:proto 语法校验、沙盒导表(退出码 0)、gofmt。
 > 客户端离线编译 0 错误、纯逻辑测试 59/59(离线 NUnit 替身),Unity 内未运行。给 Gemini 的清单在 §9。
 
@@ -538,7 +538,7 @@ gRPC / RPC 传输重构、玩家收件箱与存盘管线等提交。用 `git reb
 
 ## 11. Java 版(AGENTS §12)
 
-**待做。** 本机没有 Java 仓:AGENTS §12 记的新路径 `D:\luyuan\xuanming-server-mmo` 与旧路径 `D:\luyuan\wuxingqitan\xuanming-server-mmo-java`
+**待做。** 本机没有 Java 仓:AGENTS §12 记的新路径 `D:\luyuan\xuanming-server-mmo` 与旧路径 `D:\luyuan\wuxingqitan\xuanming-server-mmo-java`〔2026-12-08 更正:两者都指 Java 仓 `luyuan-java/xuanming-server-mmo`;AGENTS 现按 GitHub 地址记 Java 仓,不再记本机路径(AGENTS §9)〕
 在本机都不存在(2026-10-15 核对,10-16 复核仍不存在),也就无法登记 `PARITY.md`。客户端可见契约的变化:
 
 - `proto/scene/player_mystery_merchant.proto`(3 个 RPC 及其消息);

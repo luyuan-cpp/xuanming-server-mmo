@@ -194,7 +194,7 @@ type Pipeline struct {
 //
 // 它同时是**空管线**的错误:svc 在密钥缺失时把 Pipeline 留成 nil,业务侧拿着这个 nil
 // 调进来时返回它,而不是 panic —— 降级形态必须以错误的形式被看见。
-var ErrSignerMissing = errors.New("trade: 资产通道未配置调用方密钥,管线不启动")
+var ErrSignerMissing = errors.New("trade: asset channel caller secret is not configured, the pipeline does not start")
 
 // New 构造管线。Caller 为 nil(密钥缺失时 svc 不会构造它)或它没带 Signer,都返回 ErrSignerMissing。
 //
@@ -203,13 +203,13 @@ var ErrSignerMissing = errors.New("trade: 资产通道未配置调用方密钥,�
 // 结果是一条"收得下托管、写得进 outbox、就是投不出去"的管线,比当场拒绝难查得多。
 func New(d Deps) (*Pipeline, error) {
 	if d.Ops == nil {
-		return nil, errors.New("trade: 资产管线缺 outbox 存储")
+		return nil, errors.New("trade: asset pipeline is missing the outbox store")
 	}
 	if d.Caller == nil || d.Caller.Signer == nil {
 		return nil, ErrSignerMissing
 	}
 	if d.OpIDs == nil {
-		return nil, errors.New("trade: 资产管线缺 op_id 号段客户端")
+		return nil, errors.New("trade: asset pipeline is missing the op_id segment client")
 	}
 	now := d.Now
 	if now == nil {
@@ -217,10 +217,10 @@ func New(d Deps) (*Pipeline, error) {
 	}
 	loop, err := assetop.NewLoop(loopConfig(d.Recovery), d.Ops, d.Caller, d.Metrics, now)
 	if err != nil {
-		return nil, fmt.Errorf("trade: 资产重投循环参数非法: %w", err)
+		return nil, fmt.Errorf("trade: asset resend loop parameters are invalid: %w", err)
 	}
 	// 人工终结通道(§4.38):UNKNOWN 每 60s 重排、玩家长期离线的行不会自己走到终局。
-	// 不挂它的话 Loop.ResolveManually 只会回"未配置人工终结通道",卡死的行无路可走。
+	// 不挂它的话 Loop.ResolveManually 只会回"manual resolver not configured",卡死的行无路可走。
 	// Manual 是 Loop 的可选字段(不在 LoopConfig 里),必须在 Run / ProcessOne 之前挂上。
 	loop.Manual = d.Ops
 	// Ledger / Locator 同为 Loop 的无锁可选字段,同样只能在这里(任何 goroutine 读它们之前)挂上。
@@ -352,19 +352,19 @@ func (p *Pipeline) EnqueueEscrowDebit(ctx context.Context, req EscrowRequest) (E
 		return EscrowResult{}, ErrSignerMissing
 	}
 	if req.SellerPlayerID == 0 || req.ListingID == 0 {
-		return EscrowResult{}, errors.New("trade: 托管入队缺 seller_player_id / listing_id")
+		return EscrowResult{}, errors.New("trade: escrow enqueue is missing seller_player_id / listing_id")
 	}
 	if err := validateDebitBundle(req.Bundle); err != nil {
 		return EscrowResult{}, err
 	}
 	payload, err := proto.Marshal(req.Bundle)
 	if err != nil {
-		return EscrowResult{}, fmt.Errorf("trade: 序列化托管资产包失败: %w", err)
+		return EscrowResult{}, fmt.Errorf("trade: marshal escrow asset bundle failed: %w", err)
 	}
 
 	opID, err := p.ids.Next(ctx)
 	if err != nil {
-		return EscrowResult{}, fmt.Errorf("trade: 发 op_id 失败: %w", err)
+		return EscrowResult{}, fmt.Errorf("trade: allocate op_id failed: %w", err)
 	}
 
 	const stream = assetpb.AssetOpStream_ASSET_OP_STREAM_TRADE_DEBIT
@@ -375,7 +375,7 @@ func (p *Pipeline) EnqueueEscrowDebit(ctx context.Context, req EscrowRequest) (E
 	// 纪元取当前毫秒(建行时刻)。它一旦写下就不再变,所以这里不需要像旧写法那样"每次重试重新取":
 	// 建行不再随业务事务回滚,重试的是业务事务,不是建行。
 	if err := p.ops.EnsureSeqRows(ctx, p.nowMs(), sellerKey); err != nil {
-		return EscrowResult{}, fmt.Errorf("trade: 建 seq 行失败(listing=%d player=%d): %w",
+		return EscrowResult{}, fmt.Errorf("trade: create seq row failed (listing=%d player=%d): %w",
 			req.ListingID, req.SellerPlayerID, err)
 	}
 
@@ -392,14 +392,14 @@ func (p *Pipeline) EnqueueEscrowDebit(ctx context.Context, req EscrowRequest) (E
 			// 不可达的防御:AllocateSeqsTx 给每个传进去的 key 都填结果,纪元为 0 时它自己就报错了。
 			// 但 map 取值失手拿到零值是**静默**的,而零值会写出一行 seq=0 / stream_epoch=0 的 outbox,
 			// scene 侧只会把它判成坏行并吃掉一次投递 —— 宁可在这里响亮地失败。
-			return fmt.Errorf("trade: seq 分配结果缺 (player=%d stream=%d),不写 outbox",
+			return fmt.Errorf("trade: seq allocation result is missing (player=%d stream=%d), not writing the outbox",
 				sellerKey.PlayerID, int32(sellerKey.Stream))
 		}
 		alloc = a
 		return p.ops.InsertOp(ctx, tx, p.newEscrowRecord(req, opID, alloc, payload))
 	})
 	if txErr != nil {
-		return EscrowResult{}, fmt.Errorf("trade: 托管入队失败(listing=%d player=%d): %w",
+		return EscrowResult{}, fmt.Errorf("trade: escrow enqueue failed (listing=%d player=%d): %w",
 			req.ListingID, req.SellerPlayerID, txErr)
 	}
 
@@ -454,26 +454,26 @@ func (p *Pipeline) EnqueueEscrowDebit(ctx context.Context, req EscrowRequest) (E
 // HasUnsupportedP2Fields 与它在两个 Validate*Bundle 里的调用),本函数这一条随之删除。
 func validateDebitBundle(b *assetpb.AssetBundle) error {
 	if b == nil {
-		return errors.New("trade: 托管入队缺资产包")
+		return errors.New("trade: escrow enqueue is missing the asset bundle")
 	}
 	if len(b.GetItemUuids()) > 0 || b.GetPetId() != 0 {
-		return fmt.Errorf("trade: 托管资产包含 item_uuids(%d 个)/ pet_id(%d),"+
-			"scene v1 尚未实现按 guid 扣物 / 扣宝宝(P3),送过去只会换回一条终局 REJECTED "+
-			"并白吃一个 seq",
+		return fmt.Errorf("trade: escrow asset bundle carries item_uuids (%d) / pet_id (%d), "+
+			"scene v1 does not debit items or pets by guid yet (P3), sending it would only get a final REJECTED "+
+			"and waste a seq",
 			len(b.GetItemUuids()), b.GetPetId())
 	}
 	if len(b.GetItems()) != 0 {
-		return fmt.Errorf("trade: 托管资产包带了 %d 件可叠加物品,Debit v1 只收货币(§4.9 第 8 步)", len(b.GetItems()))
+		return fmt.Errorf("trade: escrow asset bundle carries %d stackable items, Debit v1 accepts only currency (§4.9 step 8)", len(b.GetItems()))
 	}
 	if len(b.GetCurrencies()) != 1 {
-		return fmt.Errorf("trade: 托管资产包有 %d 条货币,Debit v1 恰收 1 条(§4.9 第 8 步)", len(b.GetCurrencies()))
+		return fmt.Errorf("trade: escrow asset bundle has %d currency entries, Debit v1 accepts exactly 1 (§4.9 step 8)", len(b.GetCurrencies()))
 	}
 	if currency := b.GetCurrencies()[0].GetCurrencyType(); !currencytype.IsKnown(currency) {
-		return fmt.Errorf("trade: 托管币种 %d 不在取值表内(proto/common/base/currency_type.proto)", currency)
+		return fmt.Errorf("trade: escrow currency type %d is not in the value table (proto/common/base/currency_type.proto)", currency)
 	}
 	amount := b.GetCurrencies()[0].GetAmount()
 	if amount < 1 || amount > math.MaxInt64 {
-		return fmt.Errorf("trade: 托管金额 %d 越界,须在 [1, %d](§4.9 第 8 步)", amount, int64(math.MaxInt64))
+		return fmt.Errorf("trade: escrow amount %d is out of range, must be within [1, %d] (§4.9 step 8)", amount, int64(math.MaxInt64))
 	}
 	return nil
 }

@@ -84,6 +84,6 @@
 
 本文修复都未运行。Gemini 交接单自报的旧证据（Go 9 包、Python 30 例、Java 319 例、Unity 32 例、C++ 门禁与 194 例）针对的是 `7f4514f7` 等原提交，本轮改动后需重跑：
 
-1. Pandora Go：在 `D:\luyuan\xuanming-server` 用 11-27 交接单的离线 GOWORK 办法跑 `go test ./services/runtime/player_locator/... ./services/battle/ds_allocator/... ./services/battle/hub_allocator/... ./services/runtime/push/... ./services/economy/auction/... ./pkg/playerdisplay/...`；Linux CI 补 `-race`。`gofmt -l` 已核：本轮文件只剩 `auction.go` 第 929 行一段原有的对齐问题，与本轮无关。
+1. Pandora Go：在 Pandora 仓（`luyuan-go/xuanming-server`）根目录用 11-27 交接单的离线 GOWORK 办法跑 `go test ./services/runtime/player_locator/... ./services/battle/ds_allocator/... ./services/battle/hub_allocator/... ./services/runtime/push/... ./services/economy/auction/... ./pkg/playerdisplay/...`；Linux CI 补 `-race`。`gofmt -l` 已核：本轮文件只剩 `auction.go` 第 929 行一段原有的对齐问题，与本轮无关。
 2. Unity：`tools/client_compile_check.ps1`；EditMode `RankedClientTests`、`TournamentClientTests`、`ActorIsolationTests`。
 3. 本仓只改了文档：`python tools/scripts/gen_docs_index.py --check`。

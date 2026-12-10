@@ -33,7 +33,7 @@ const (
 )
 
 // ErrTrialMatchUnavailable 表示这一次没问到 match 的结论。不是业务拒绝,logic 回「服务繁忙」,玩家重试即可。
-var ErrTrialMatchUnavailable = errors.New("历练占用暂不可用")
+var ErrTrialMatchUnavailable = errors.New("trial occupancy is temporarily unavailable")
 
 // TrialOccupancy 是 guild 对 match 占用的全部要求。
 //
@@ -78,7 +78,7 @@ type MatchOccupancyClient struct {
 // NewMatchOccupancyClient 装配。secret 和取消、开局用同一把:guild 调 MatchInternal 只有这一把密钥。
 func NewMatchOccupancyClient(client matchpb.MatchInternalClient, secret string) (*MatchOccupancyClient, error) {
 	if client == nil {
-		return nil, errors.New("历练占用缺 match 客户端")
+		return nil, errors.New("trial occupancy is missing the match client")
 	}
 	if _, err := serviceauth.New(map[string]string{matchInternalCaller: secret}); err != nil {
 		return nil, err

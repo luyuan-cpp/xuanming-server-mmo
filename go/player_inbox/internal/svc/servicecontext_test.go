@@ -343,7 +343,7 @@ func TestNewServiceContextWiresDependencies(t *testing.T) {
 		t.Errorf("后台任务 = %+v, want 节点镜像 + 后台循环 + 对账分片成员表", sc.background)
 	}
 	// 对账按分片分给 stable 副本:循环必须拿到成员表;注册之前本进程不认自己,成员表不就绪。
-	if sc.ReconcileOwners == nil || sc.Loops.ReconcileOwnership != sc.ReconcileOwners {
+	if sc.ShardOwners == nil || sc.Loops.Ownership != sc.ShardOwners {
 		t.Error("定时对账必须绑定分片成员表")
 	}
 	if got := sc.selfNodeUUID(); got != "" {

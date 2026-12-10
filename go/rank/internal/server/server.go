@@ -48,7 +48,7 @@ func New(repo *data.Repo, auth *serviceauth.Verifier, names NameReader, allowUna
 }
 func (s *Server) enrich(ctx context.Context, entries []*rankpb.RankEntry, self *rankpb.RankEntry) error {
 	if s.names == nil {
-		return errors.New("排行榜权威名称服务未装配")
+		return errors.New("rank authoritative name service is not wired")
 	}
 	seen := map[uint64]bool{}
 	request := &dspb.BatchGetPlayerNameRequest{}
@@ -99,7 +99,7 @@ func rejection(err error) *base.TipInfoMessage {
 func (s *Server) caller(ctx context.Context, method string, request proto.Message) (string, error) {
 	caller, err := s.auth.Verify(ctx, method, request)
 	if err != nil {
-		return "", status.Error(codes.Unauthenticated, "内部调用无权访问")
+		return "", status.Error(codes.Unauthenticated, "internal call is not authorized")
 	}
 	return caller, nil
 }

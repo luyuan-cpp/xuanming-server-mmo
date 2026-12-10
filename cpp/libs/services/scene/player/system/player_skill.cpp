@@ -404,7 +404,7 @@ namespace
 		out.set_free_schemes(freeSchemes);
 		out.set_light_card_bonus_schemes(lightCardActive ? skillloadout::kLightCardBonusSchemes : 0u);
 		out.set_rented_extra_slots(activeRented);
-		out.set_rent_expires_at_sec(activeRented > 0u ? list.rent_expires_at_sec() : 0u);
+		out.set_rent_expires_at_sec(0u);
 		out.set_server_now_sec(nowUnixSec);
 		out.set_rent_unit_price_diamond(skillloadout::kRentUnitPriceDiamond);
 		out.set_rent_period_days(skillloadout::kRentPeriodDays);

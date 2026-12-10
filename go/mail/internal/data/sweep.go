@@ -10,7 +10,7 @@ import (
 
 // Sweep 只回收过期的个人/纯文本广播邮件；冻结名单及其邮件原件保留作资格和幂等审计。
 // PENDING/MANUAL领取、未终结资产指令、未知状态、零过期时间永不由普通过期清理删除。
-// mail_box、号源、asset-op和campaign清单不在此清理范围。总实删行数（含派生状态）不超过limit。
+// mail_box、号源和campaign清单不在此清理范围;终态资产指令由 SweepTerminalAssetOps 另清。总实删行数（含派生状态）不超过limit。
 type SweepStats struct{ Candidates, Deleted, Invalid uint64 }
 type SweepReport struct{ Personal, System, SystemState SweepStats }
 
@@ -23,6 +23,17 @@ const SweepWorkKind = "mail-expiry-sweep"
 // 片条件在回表之后判:候选读走 (kind, expire_ms) 索引,本来就要回表取 campaign_id(TiDB 上主键非聚簇,索引条目里也不带 mail_id),
 // 每检查一行的代价不变。清理每 5 分钟一轮、稳态候选很少,不为它改索引(设计 §14.2)。
 const SweepShardColumn = "m.mail_id"
+
+// AssetOpSweepShardColumn 是终态资产指令清理分片取模的列,归属沿用 SweepWorkKind(同一份片号分工)。按 player_id 不按 mail_id:
+// 候选读走的 (status, next_attempt_ms, op_id, player_id) 索引带着它,片条件在索引上判,别的副本的行不回表(与 trade 的终态清理同口径)。
+const AssetOpSweepShardColumn = "o.player_id"
+
+// assetOpSweepEligible 是终态资产指令「可以物理删除」的条件,只有一个参数 cutoff(2026-12-09,
+// docs/design/player-data-capacity-and-slimming-audit.md「外围表清理」):APPLIED / REJECTED / ABANDONED(2 / 3 / 5)且终结早于 cutoff ——
+// 终结语句把 next_attempt_ms 写成终结时刻(asset_store.go),走 (status, next_attempt_ms, op_id, player_id) 索引。
+// PENDING(1)与 MANUAL(4)永不删。终态行不再被任何路径读:重投只读 PENDING,角色护栏只找未终结的,领取幂等在 mail_state,
+// seq 分配看 mail_player_op_seq 与 PENDING 行;删掉只少一份排查用的历史,与 guild / trade 的终态清理同口径。
+const assetOpSweepEligible = "o.status IN (2,3,5) AND o.next_attempt_ms<?"
 
 // sweepEligible 是「可以物理删除」的条件,只有一个参数 cutoff。候选读与删除前的点锁复核共用它。
 const sweepEligible = `m.expire_ms>0 AND m.expire_ms<? AND m.campaign_id=0 AND m.kind IN (1,2,3)
@@ -140,4 +151,53 @@ func (r *Repo) Sweep(ctx context.Context, cutoff uint64, limit int, deleteRows b
 		}
 	}
 	return report, nil
+}
+
+// assetOpSweepCandidateQuery 读 owned 那些片里可删的终态资产指令,片条件在 LIMIT 之前。实参顺序:cutoff、片号……、limit。
+func assetOpSweepCandidateQuery(owned workshard.Filter) string {
+	return "SELECT o.op_id FROM mail_asset_op o WHERE " + assetOpSweepEligible + " AND " + owned.SQL() + " LIMIT ?"
+}
+
+// SweepTerminalAssetOps 清 owned 那些片里终结早于 cutoff 的资产指令,至多 limit 行;owned 按 AssetOpSweepShardColumn 生成,
+// 零值不过滤。候选读不加锁;删按主键逐行点删并带原条件复核(终态行不会再变,复核只挡候选读之后已被别的副本删掉的行),
+// 只锁要删的那一行,不碰正在入行、终结的 PENDING 行。deleteRows 为 false(report_only)只回候选数。
+func (r *Repo) SweepTerminalAssetOps(ctx context.Context, cutoff uint64, limit int, deleteRows bool, owned workshard.Filter) (stats SweepStats, err error) {
+	if cutoff == 0 || limit < 1 || limit > 10000 {
+		return stats, ErrInvalid
+	}
+	args := append([]any{cutoff}, owned.Args()...)
+	rows, err := r.db.QueryContext(ctx, assetOpSweepCandidateQuery(owned), append(args, limit)...)
+	if err != nil {
+		return stats, err
+	}
+	var ids []uint64
+	for rows.Next() {
+		var id uint64
+		if err = rows.Scan(&id); err != nil {
+			rows.Close()
+			return stats, err
+		}
+		ids = append(ids, id)
+	}
+	err = rows.Err()
+	rows.Close()
+	if err != nil {
+		return stats, err
+	}
+	stats.Candidates = uint64(len(ids))
+	if !deleteRows {
+		return stats, nil
+	}
+	for _, id := range ids {
+		result, err := r.db.ExecContext(ctx, "DELETE FROM mail_asset_op WHERE op_id=? AND status IN (2,3,5) AND next_attempt_ms<?", id, cutoff)
+		if err != nil {
+			return stats, err
+		}
+		n, err := result.RowsAffected()
+		if err != nil {
+			return stats, err
+		}
+		stats.Deleted += uint64(n)
+	}
+	return stats, nil
 }

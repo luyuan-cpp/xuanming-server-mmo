@@ -115,6 +115,8 @@ func (l *GuildLogic) StartTrialBackground(c TrialBackgroundConf) (stop func(), e
 	var bountyCursor data.BountyExpiryCursor
 	bountyEvery, bountyRound := warBountyExpiryEveryRounds(c.OwedInterval), 0
 	var warOwedCursor data.WarCreditOwedCursor
+	// 帮徽买断待退款行(fair-monetization-v2-asset-seams.md §1.4)的游标,仅本循环访问。
+	var emblemRefundCursor data.EmblemRefundOwedCursor
 	var wg sync.WaitGroup
 	wg.Add(2)
 	safego.Go(trialOwedLoopPoint, func() {
@@ -141,6 +143,13 @@ func (l *GuildLogic) StartTrialBackground(c TrialBackgroundConf) (stop func(), e
 				c.RelayAdmission.Hold()
 			}
 			l.reportWarCreditOwedBacklog(ctx)
+			// 帮徽买断待退款行同一节拍转成退款指令:欠下单人的灵石,收不了(未决满、寄售冻结)就晚到,不跳过。
+			var emblemRefund emblemRefundOwedStats
+			emblemRefundCursor, emblemRefund = l.convertEmblemRefundOwed(ctx, emblemRefundCursor)
+			if emblemRefund.failed != 0 && c.RelayAdmission != nil {
+				c.RelayAdmission.Hold()
+			}
+			l.reportEmblemRefundOwedBacklog(ctx)
 			if d.Lobby != nil {
 				budget, cancel := context.WithTimeout(ctx, 2*time.Second)
 				next, err := d.Lobby.ExpirePendingSQL(budget, lobbyCursor)

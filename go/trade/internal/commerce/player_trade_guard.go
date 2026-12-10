@@ -258,7 +258,7 @@ type SQLDailyPlayerTradeTracker struct {
 
 func (t *SQLDailyPlayerTradeTracker) DailyCurrencyOutflow(ctx context.Context, playerID uint64, currencyType uint32, dayStartMs uint64) (uint64, error) {
 	if t == nil || t.DB == nil {
-		return 0, errors.New("当面交易单日限额存储未装配")
+		return 0, errors.New("player trade daily limit store is not wired")
 	}
 	if playerID == 0 || !currencytype.IsKnown(currencyType) {
 		return 0, ErrInvalid

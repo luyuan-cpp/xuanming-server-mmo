@@ -23,7 +23,7 @@ import (
 const worldWindowLoadTimeout = 3 * time.Second
 
 // errWorldWindowLoadAborted:重读没有给出结果(读取函数 panic,或者返回了空快照)。按存储故障回。
-var errWorldWindowLoadAborted = errors.New("聊天世界频道快照重读中断")
+var errWorldWindowLoadAborted = errors.New("chat world channel snapshot reload aborted")
 
 var worldWindowLoadTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
 	Subsystem: "chat",

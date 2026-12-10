@@ -101,6 +101,7 @@ func main() {
 		Addr:              *addr,
 		Handler:           newMux(),
 		ReadHeaderTimeout: 5 * time.Second,
+		IdleTimeout:       60 * time.Second,
 	}
 	if err := srv.ListenAndServe(); err != nil {
 		log.Fatalf("sandbox mock: %v", err)

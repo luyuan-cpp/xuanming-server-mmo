@@ -36,7 +36,7 @@ Compose 配置为 Redis `--appendonly yes`、`redis-data:/data` 持久卷，(当
 2. Redis 权威目录部署必须保证账号及其反向索引不被内存淘汰，并验证 AOF、持久卷和恢复策略。当前共享实例的 `allkeys-lfu` 仍是上线缺口(2026-10-18 更正:compose 与 K8s 均已是 `noeviction`,淘汰缺口已关;AOF / 卷 / 恢复验证仍待做)；本轮没有全局更改其他服务的缓存策略。上线迁移还需保护尚未访问的旧 `account:*` key，不能仅等待它们在登录时 PERSIST；本轮未连接或批量改动实例。
 3. 环境恢复后验证真实 MySQL profile 字节、正常重登、跨旧 TTL 时长重登和 Redis 服务重启恢复。新增 miniredis 用例覆盖两种 Login 入口、48 小时后选角身份、旧字节/未知字段保留、建角及两类 self-heal/管理端更新；这些是命令和逻辑契约测试，不是 AOF、实库或正式客户端流程证明。已丢失目录只能基于独立备份或可核验历史记录恢复，本轮未实现自动冷读重建。
 
-data_service 的全局 schema 管理 player_name / id_segment / snapshot / audit 等表；其字段读取接口读取 Redis 字节、快照保留字节载荷，不会自动为账号新增落盘消费者，也不负责迁移 zone 的 profile_component 列。
+data_service 的全局 schema 管理 player_name / snapshot / audit 等表；其字段读取接口读取 Redis 字节、快照保留字节载荷，不会自动为账号新增落盘消费者，也不负责迁移 zone 的 profile_component 列。
 
 ## 旧账号目录上线迁移步骤（待执行，当前未连接 Redis）
 

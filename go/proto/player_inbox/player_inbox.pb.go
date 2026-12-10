@@ -77,7 +77,10 @@ const (
 	PlayerInboxProducerKind_PLAYER_INBOX_PRODUCER_UNSPECIFIED PlayerInboxProducerKind = 0
 	PlayerInboxProducerKind_PLAYER_INBOX_PRODUCER_GM          PlayerInboxProducerKind = 1 // PlayerInboxAdmin.GmSanctionPlayer
 	PlayerInboxProducerKind_PLAYER_INBOX_PRODUCER_MATCH       PlayerInboxProducerKind = 2 // Match SQL 永久终局来源，独立内部签名
-	PlayerInboxProducerKind_PLAYER_INBOX_PRODUCER_SCENE       PlayerInboxProducerKind = 3 // Scene 跨角色纯外观赠礼/退还内部投递
+	PlayerInboxProducerKind_PLAYER_INBOX_PRODUCER_SCENE       PlayerInboxProducerKind = 3 // Scene 跨角色纯外观赠礼到账内部投递
+	// 收件箱自己产出的好友赠礼退款:到账被受赠方拒收、或受赠方删角时,由退款发件表(player_inbox_gift_refund)投给送礼方;
+	// request_id = 礼单号(docs/design/fair-monetization-v2-asset-seams.md §2.3 第 4 条)。
+	PlayerInboxProducerKind_PLAYER_INBOX_PRODUCER_INBOX_GIFT_REFUND PlayerInboxProducerKind = 4
 )
 
 // Enum value maps for PlayerInboxProducerKind.
@@ -87,12 +90,14 @@ var (
 		1: "PLAYER_INBOX_PRODUCER_GM",
 		2: "PLAYER_INBOX_PRODUCER_MATCH",
 		3: "PLAYER_INBOX_PRODUCER_SCENE",
+		4: "PLAYER_INBOX_PRODUCER_INBOX_GIFT_REFUND",
 	}
 	PlayerInboxProducerKind_value = map[string]int32{
-		"PLAYER_INBOX_PRODUCER_UNSPECIFIED": 0,
-		"PLAYER_INBOX_PRODUCER_GM":          1,
-		"PLAYER_INBOX_PRODUCER_MATCH":       2,
-		"PLAYER_INBOX_PRODUCER_SCENE":       3,
+		"PLAYER_INBOX_PRODUCER_UNSPECIFIED":       0,
+		"PLAYER_INBOX_PRODUCER_GM":                1,
+		"PLAYER_INBOX_PRODUCER_MATCH":             2,
+		"PLAYER_INBOX_PRODUCER_SCENE":             3,
+		"PLAYER_INBOX_PRODUCER_INBOX_GIFT_REFUND": 4,
 	}
 )
 
@@ -196,9 +201,10 @@ const (
 	PlayerInboxMessageType_PLAYER_INBOX_MSG_GM_BLOCK_ITEM_GAIN PlayerInboxMessageType = 5
 	// 解除本玩家的物品获得封锁 → GainBlockService::UnblockPlayerItemGain(天然幂等)。
 	PlayerInboxMessageType_PLAYER_INBOX_MSG_GM_UNBLOCK_ITEM_GAIN PlayerInboxMessageType = 6
-	// 好友赠送的纯绑定外观/游历手记典藏到账（受赠方已拥有时自动生成退还单原路退给送礼方）。
+	// 好友赠送的纯绑定外观/游历手记典藏到账。受赠方拒收(已拥有、授予不了)或删角时,收件箱在终结这一条的同一事务里
+	// 写退款发件行,退回送礼方付的真实灵石。
 	PlayerInboxMessageType_PLAYER_INBOX_MSG_COSMETIC_GIFT_CREDIT PlayerInboxMessageType = 7
-	// 好友赠礼因并发已拥有自动退还送礼方真实灵石（按 gift_id 幂等防双退）。
+	// 好友赠礼退款,只由收件箱的退款发件表产出(生产方 INBOX_GIFT_REFUND,按礼单号幂等防双退)。
 	PlayerInboxMessageType_PLAYER_INBOX_MSG_COSMETIC_GIFT_REFUND PlayerInboxMessageType = 8
 	// 渠道退款/黑卡撤单连坐精准回收受赠外观位图或回退未领手记典藏态（归属 GM_SANCTION 严格顺序执行）。
 	PlayerInboxMessageType_PLAYER_INBOX_MSG_COSMETIC_GIFT_REVOKE PlayerInboxMessageType = 9
@@ -419,6 +425,9 @@ const (
 	PlayerInboxFinalizer_PLAYER_INBOX_FINALIZER_UNSPECIFIED PlayerInboxFinalizer = 0
 	PlayerInboxFinalizer_PLAYER_INBOX_FINALIZER_CONSUMER    PlayerInboxFinalizer = 1
 	PlayerInboxFinalizer_PLAYER_INBOX_FINALIZER_ADMIN       PlayerInboxFinalizer = 2 // 只用于从未投递过的条目被作废
+	// 删角收尾作废这名玩家还没终结的赠礼与 Battle 结算条目(墓碑之后,不可逆):赠礼到账同一事务写退款发件行退回送礼方,
+	// 退给他的款随账号作废;Battle 结算只改他自己的存档,随角色作废,Match 查到 VOIDED 即销账。
+	PlayerInboxFinalizer_PLAYER_INBOX_FINALIZER_ROLE_REMOVAL PlayerInboxFinalizer = 3
 )
 
 // Enum value maps for PlayerInboxFinalizer.
@@ -427,11 +436,13 @@ var (
 		0: "PLAYER_INBOX_FINALIZER_UNSPECIFIED",
 		1: "PLAYER_INBOX_FINALIZER_CONSUMER",
 		2: "PLAYER_INBOX_FINALIZER_ADMIN",
+		3: "PLAYER_INBOX_FINALIZER_ROLE_REMOVAL",
 	}
 	PlayerInboxFinalizer_value = map[string]int32{
-		"PLAYER_INBOX_FINALIZER_UNSPECIFIED": 0,
-		"PLAYER_INBOX_FINALIZER_CONSUMER":    1,
-		"PLAYER_INBOX_FINALIZER_ADMIN":       2,
+		"PLAYER_INBOX_FINALIZER_UNSPECIFIED":  0,
+		"PLAYER_INBOX_FINALIZER_CONSUMER":     1,
+		"PLAYER_INBOX_FINALIZER_ADMIN":        2,
+		"PLAYER_INBOX_FINALIZER_ROLE_REMOVAL": 3,
 	}
 )
 
@@ -1032,7 +1043,7 @@ func (x *CosmeticGiftCreditPayload) GetPaidDiamond() uint64 {
 	return 0
 }
 
-// 好友赠礼因并发已拥有原路退还载荷。
+// 好友赠礼退款载荷,由收件箱按退款发件行逐字段确定性重建(重投字节不变)。
 type CosmeticGiftRefundPayload struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	GiftId            uint64                 `protobuf:"varint,1,opt,name=gift_id,json=giftId,proto3" json:"gift_id,omitempty"`
@@ -2148,12 +2159,13 @@ const file_proto_player_inbox_player_inbox_proto_rawDesc = "" +
 	"\aresults\x18\x06 \x03(\v2 .player_inbox.PlayerInboxAckItemR\aresults*V\n" +
 	"\x10PlayerInboxClass\x12\"\n" +
 	"\x1ePLAYER_INBOX_CLASS_UNSPECIFIED\x10\x00\x12\x1e\n" +
-	"\x1aPLAYER_INBOX_CLASS_DURABLE\x10\x01*\xa0\x01\n" +
+	"\x1aPLAYER_INBOX_CLASS_DURABLE\x10\x01*\xcd\x01\n" +
 	"\x17PlayerInboxProducerKind\x12%\n" +
 	"!PLAYER_INBOX_PRODUCER_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18PLAYER_INBOX_PRODUCER_GM\x10\x01\x12\x1f\n" +
 	"\x1bPLAYER_INBOX_PRODUCER_MATCH\x10\x02\x12\x1f\n" +
-	"\x1bPLAYER_INBOX_PRODUCER_SCENE\x10\x03*\xe0\x01\n" +
+	"\x1bPLAYER_INBOX_PRODUCER_SCENE\x10\x03\x12+\n" +
+	"'PLAYER_INBOX_PRODUCER_INBOX_GIFT_REFUND\x10\x04*\xe0\x01\n" +
 	"\x11PlayerInboxDomain\x12#\n" +
 	"\x1fPLAYER_INBOX_DOMAIN_UNSPECIFIED\x10\x00\x124\n" +
 	"%PLAYER_INBOX_DOMAIN_SCENE_GM_SANCTION\x10\x01\x1a\t\x8a\x8a\xcd\x01\x04\b@\x10\x01\x128\n" +
@@ -2183,11 +2195,12 @@ const file_proto_player_inbox_player_inbox_proto_rawDesc = "" +
 	"\x15PlayerInboxVoidReason\x12!\n" +
 	"\x1dPLAYER_INBOX_VOID_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bPLAYER_INBOX_VOID_CANCELLED\x10\x01\x12!\n" +
-	"\x1dPLAYER_INBOX_VOID_QUARANTINED\x10\x02*\x85\x01\n" +
+	"\x1dPLAYER_INBOX_VOID_QUARANTINED\x10\x02*\xae\x01\n" +
 	"\x14PlayerInboxFinalizer\x12&\n" +
 	"\"PLAYER_INBOX_FINALIZER_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1fPLAYER_INBOX_FINALIZER_CONSUMER\x10\x01\x12 \n" +
-	"\x1cPLAYER_INBOX_FINALIZER_ADMIN\x10\x02*\xc3\x01\n" +
+	"\x1cPLAYER_INBOX_FINALIZER_ADMIN\x10\x02\x12'\n" +
+	"#PLAYER_INBOX_FINALIZER_ROLE_REMOVAL\x10\x03*\xc3\x01\n" +
 	"\x12PlayerInboxOutcome\x12$\n" +
 	" PLAYER_INBOX_OUTCOME_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cPLAYER_INBOX_OUTCOME_APPLIED\x10\x01\x12!\n" +

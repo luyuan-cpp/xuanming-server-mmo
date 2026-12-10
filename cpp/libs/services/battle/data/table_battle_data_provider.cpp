@@ -198,6 +198,28 @@ std::vector<uint32_t> TableBattleDataProvider::GetBanEligibleSkillIds(uint32_t a
     return ids;
 }
 
+std::vector<uint32_t> TableBattleDataProvider::GetCloneEligibleSkillIds(uint32_t activeSeasonId,
+                                                                        uint32_t requiredPoolMask) const {
+    std::vector<uint32_t> ids;
+    if (!tableSet || !tableSet->skillTable || requiredPoolMask == 0u) {
+        return ids;
+    }
+    for (const auto& row : tableSet->skillTable->data.data()) {
+        if (row.battle_model() != 1u || row.ability_kind() != 1u || (row.caster_mask() & 1u) == 0u ||
+            row.max_battle_uses() > 0u || row.health_cost_mode() > 0u ||
+            (row.clone_pool_mask() & requiredPoolMask) != requiredPoolMask) {
+            continue;
+        }
+        if (row.season_id() != 0u && (activeSeasonId == 0u || row.season_id() != activeSeasonId)) {
+            continue;
+        }
+        ids.push_back(row.id());
+    }
+    std::sort(ids.begin(), ids.end());
+    ids.erase(std::unique(ids.begin(), ids.end()), ids.end());
+    return ids;
+}
+
 const ItemTable* TableBattleDataProvider::FindItem(uint32_t itemTableId) const {
     return (tableSet && tableSet->itemTable) ? tableSet->itemTable->FindRowById(itemTableId) : nullptr;
 }

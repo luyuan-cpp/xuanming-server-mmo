@@ -161,11 +161,13 @@ const (
 	orphanKindDonate       = "donate"
 	orphanKindShop         = "shop"
 	orphanKindEmblemUnlock = "emblem_unlock"
+	orphanKindEmblemRefund = "emblem_refund"
 
 	orphanWhatGuildGone        = "guild_gone"         // 扣款成功,但绑定的帮会已解散:捐献的资金与帮贡都记不上;徽记买断的解锁位无处可置
 	orphanWhatMemberGone       = "member_gone"        // 捐献扣款成功,帮会还在但捐献者已离帮:只记资金、跳过帮贡
 	orphanWhatRefundMemberGone = "refund_member_gone" // 兑换被永久拒绝,但兑换者已不是该帮成员:帮贡退不回去
 	orphanWhatEmblemUnknown    = "emblem_unknown"     // 徽记买断扣款成功,但指令行记的徽记编号不在位图范围内:没有位可置
+	orphanWhatNotDelivered     = "not_delivered"      // 帮徽买断的退款指令被拒 / 放弃:欠下单人的灵石没退回去
 )
 
 var (
@@ -173,7 +175,7 @@ var (
 		Namespace: guildMetricNamespace,
 		Subsystem: "asset",
 		Name:      "orphan_total",
-		Help:      "资产指令终结时对侧账无处可记的次数(D2:捐献绑定的帮会已解散 / 捐献者已离帮 / 兑换退帮贡时已离帮)。不做补偿,只计数与打 INFO;持续上升说明离帮提前截止没有生效。kind=emblem_unlock 例外:帮主的真实灵石已扣而解锁位无处可置,打 ERROR,每一次都要人工补发灵石(应恒为 0:解散会把在途买断提前截止)。",
+		Help:      "资产指令终结时对侧账无处可记的次数(D2:捐献绑定的帮会已解散 / 捐献者已离帮 / 兑换退帮贡时已离帮)。不做补偿,只计数与打 INFO;持续上升说明离帮提前截止没有生效。kind=emblem_unlock:帮主的真实灵石已扣而解锁位无处可置,同一事务记待退款行、自动原额退回(应近乎恒为 0:解散会把在途买断提前截止)。kind=emblem_refund:那笔退款也没送到,打 ERROR,每一次都要人工补发灵石。",
 		Labels:    []string{"kind", "what"},
 	})
 
@@ -277,8 +279,9 @@ const (
 
 	// 终结前在事务外读的**不可变列**:插入之后没有任何路径改它们,读一次即可,不必占事务时间。
 	// stream 给退次数 / 退限购分支的 seq 行守卫用(C6):取 op 行自身的列,不按 kind 反推(不造第二份 kind→stream 事实源)。
+	// payload 给帮徽买断的待退款行用(扣款到账而帮会已解散时原样记下扣款包,按它原额退回)。
 	sqlSelectAssetOpImmutable = "SELECT `player_id`, `guild_id`, `stream`, `kind`, `ref_id`, `ref_count`, `period_key`," +
-		" `contribution_delta`, `funds_delta` FROM " + guildAssetOpTable + " WHERE `op_id` = ?"
+		" `contribution_delta`, `funds_delta`, `payload` FROM " + guildAssetOpTable + " WHERE `op_id` = ?"
 
 	// sqlLockSeqGuard:终结在退次数 / 退限购分支对 guild_player_op_seq(p, op 的流)的点锁,计数行守卫(死锁复核 C6,仅 TiDB 成环)。
 	// TiDB 下预留的带上限 upsert(IODKU)在语句末尾把计数行的 {行 key, PRIMARY key} 按 region 并行加锁,可能先拿到行 key、
@@ -792,6 +795,7 @@ type assetOpImmutable struct {
 	Kind                          pb.GuildAssetOpKind
 	RefID, RefCount, PeriodKey    uint32
 	ContributionDelta, FundsDelta uint64
+	Payload                       []byte // AssetBundle 序列化字节;只有帮徽买断的待退款行用它
 }
 
 // counterpartyLocks 是对侧账加锁的结果:行在不在,决定记账还是计 orphan。
@@ -804,8 +808,11 @@ type counterpartyOutcome struct {
 	orphanKind  string // 非空 = 提交后计 guild_asset_orphan_total
 	orphanWhat  string
 	unknownKind bool // kind 不认识:只做了 CAS
-	// compensationOwed:玩家一侧已经扣到账,换来的东西却无处可置,本服务也没有自动退回的路径(徽记买断)。
-	// 提交后这条 orphan 打 ERROR 而不是 INFO,由人工按日志补偿;只在 orphanKind 非空时有意义。
+	// emblemRefundOwed:帮徽买断的灵石已扣到账,徽记却无处可置(帮会已解散 / 编号无效)。terminate 在同一事务里
+	// 记一行待退款(insertEmblemRefundOwedTx),由退款循环原额退回;只在 orphanKind 非空时有意义。
+	emblemRefundOwed bool
+	// compensationOwed:欠玩家的真实灵石连自动退款也没送到(帮徽退款指令被拒 / 放弃),只剩人工补偿。
+	// 提交后这条 orphan 打 ERROR 而不是 INFO;只在 orphanKind 非空时有意义。
 	compensationOwed bool
 }
 
@@ -864,6 +871,13 @@ func (s *GuildAssetStore) terminate(ctx context.Context, opID uint64, status ass
 		if err != nil {
 			return err
 		}
+		if done.emblemRefundOwed {
+			// 买断的灵石已扣而徽记无处可置:欠款与指令离开 PENDING 同一次提交(待退款表在锁序末尾,位置 25),
+			// 由退款循环转成 GUILD_CREDIT 退款指令。进程在提交之后崩溃,这笔欠款也还在库里。
+			if err := insertEmblemRefundOwedTx(dbCtx, tx, row, nowMs); err != nil {
+				return err
+			}
+		}
 		finalized, outcome = true, done
 		return nil
 	})
@@ -876,11 +890,15 @@ func (s *GuildAssetStore) terminate(ctx context.Context, opID uint64, status ass
 
 	switch {
 	case outcome.orphanKind != "" && outcome.compensationOwed:
-		// 与下一条同一个指标,日志级别不同:这一类扣的是玩家的真实灵石,每一次都要人工补偿,不能只留一行 INFO。
-		// ref_id 是徽记编号,补偿金额按它查售价(constants.GuildEmblemPriceDiamond;指令行的 payload 里也有),
-		// 运维步骤见 docs/design/fair-monetization-v2-asset-seams.md §1.4。
+		// 与下面两条同一个指标,日志级别不同:欠玩家的真实灵石连自动退款也没送到,每一次都要人工补偿,不能只留一行 INFO。
+		// op_id 是退款指令号,金额就是它的 payload(原扣款包);运维步骤见 docs/design/fair-monetization-v2-asset-seams.md §1.4。
 		recordAssetOrphan(outcome.orphanKind, outcome.orphanWhat)
-		logx.Errorf("[GuildAsset] Player was charged but the purchase has no destination; manual compensation required kind=%s what=%s op_id=%d player_id=%d guild_id=%d ref_id=%d status=%s",
+		logx.Errorf("[GuildAsset] Refund was not delivered; manual compensation required kind=%s what=%s op_id=%d player_id=%d guild_id=%d ref_id=%d status=%s",
+			outcome.orphanKind, outcome.orphanWhat, opID, row.PlayerID, row.GuildID, row.RefID, status)
+	case outcome.orphanKind != "" && outcome.emblemRefundOwed:
+		// 欠款已与终结同一事务落库,退款循环会原额退回,不需要人工;这一行只为排查时把买断与退款对上(op_id 是买断指令号)。
+		recordAssetOrphan(outcome.orphanKind, outcome.orphanWhat)
+		logx.Infof("[GuildAsset] Player was charged but the purchase has no destination; refund queued kind=%s what=%s op_id=%d player_id=%d guild_id=%d ref_id=%d status=%s",
 			outcome.orphanKind, outcome.orphanWhat, opID, row.PlayerID, row.GuildID, row.RefID, status)
 	case outcome.orphanKind != "":
 		recordAssetOrphan(outcome.orphanKind, outcome.orphanWhat)
@@ -911,7 +929,7 @@ func (s *GuildAssetStore) readImmutable(ctx context.Context, opID uint64) (asset
 	)
 	err := s.db.QueryRowContext(ctx, sqlSelectAssetOpImmutable, opID).Scan(
 		&row.PlayerID, &row.GuildID, &row.Stream, &kind, &row.RefID, &row.RefCount, &row.PeriodKey,
-		&row.ContributionDelta, &row.FundsDelta)
+		&row.ContributionDelta, &row.FundsDelta, &row.Payload)
 	if errors.Is(err, sql.ErrNoRows) {
 		return assetOpImmutable{}, false, nil
 	}
@@ -1024,8 +1042,10 @@ func lockRowExists(ctx context.Context, tx *sql.Tx, query string, args ...any) (
 //	| SHOP            | REJECTED / ABORTED / ABANDONED | 成员在:退 balance;否则 orphan{shop,refund_member_gone};有周期键则退限购 ref_count 份 |
 //	| SHOP            | APPLIED                        | 无                                                                   |
 //	| ACTIVITY_REWARD | 任意                           | 无(帮贡与资金在入队事务里已记完;放弃时奖励作废,只留审计行与日志)   |
-//	| EMBLEM_UNLOCK   | APPLIED                        | 帮会在且编号有效:置解锁位并换上该徽记;否则 orphan{emblem_unlock,guild_gone / emblem_unknown},提交后 ERROR、人工补偿 |
+//	| EMBLEM_UNLOCK   | APPLIED                        | 帮会在且编号有效:置解锁位并换上该徽记;否则 orphan{emblem_unlock,guild_gone / emblem_unknown}、标 emblemRefundOwed:terminate 同一事务记待退款行,原额自动退回 |
 //	| EMBLEM_UNLOCK   | REJECTED / ABORTED / ABANDONED | 无(灵石没扣成,预留时也没占任何计数)                                |
+//	| EMBLEM_REFUND   | APPLIED                        | 无(退款到账)                                                       |
+//	| EMBLEM_REFUND   | REJECTED / ABANDONED           | orphan{emblem_refund,not_delivered}、标 compensationOwed:提交后 ERROR、人工补偿 |
 //	| WAR_REWARD / BOUNTY_PAYOUT | 任意                | 无(纯入账,只 CAS)                                                  |
 //	| BOUNTY_ESCROW   | APPLIED                        | 追杀令 1 → 2(扣款确认中 → 追杀中)                                   |
 //	| BOUNTY_ESCROW   | 其余全部(含 APPLIED_PARTIAL)  | 追杀令 1 → 6(扣款未成,作废);部分扣到的银两照常转人工补偿,这里不退 |
@@ -1104,17 +1124,17 @@ func applyCounterparty(ctx context.Context, tx *sql.Tx, row assetOpImmutable, st
 		}
 		out.touched = true
 	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_UNLOCK:
-		// 帮主的真实灵石已经扣到账(APPLIED)才置解锁位。置不上的两种情形都不许无声吞掉(r2-guild#3):灵石已扣、
-		// 本服务没有自动退回的路径,记 orphan 并标 compensationOwed,提交后打 ERROR 等人工补偿。指令照常终结 ——
-		// 在这里报错只会让它永远停在 PENDING 反复重投,扣掉的灵石也回不来。
+		// 帮主的真实灵石已经扣到账(APPLIED)才置解锁位。置不上的两种情形都不许无声吞掉(r2-guild#3):灵石已扣,
+		// 记 orphan 并标 emblemRefundOwed,terminate 在同一事务里记待退款行,退款循环原额退回(2026-12-07 起,原先是人工补偿)。
+		// 指令照常终结 —— 在这里报错只会让它永远停在 PENDING 反复重投,扣掉的灵石也回不来。
 		if status == assetop.StatusApplied {
 			switch {
 			case !locks.guildOK:
 				// 帮会已解散。解散事务会把在途买断提前截止(accelerateDeadlinesOnDisband),走到这里说明中止没赶上 scene 的扣款。
-				out.orphanKind, out.orphanWhat, out.compensationOwed = orphanKindEmblemUnlock, orphanWhatGuildGone, true
+				out.orphanKind, out.orphanWhat, out.emblemRefundOwed = orphanKindEmblemUnlock, orphanWhatGuildGone, true
 			case row.RefID < 1 || row.RefID > constants.MaxGuildEmblemID:
 				// 预留时校验过编号,走到这里只可能是行被改坏或位图上限在途中被调小。
-				out.orphanKind, out.orphanWhat, out.compensationOwed = orphanKindEmblemUnlock, orphanWhatEmblemUnknown, true
+				out.orphanKind, out.orphanWhat, out.emblemRefundOwed = orphanKindEmblemUnlock, orphanWhatEmblemUnknown, true
 			default:
 				bit := uint64(1) << (row.RefID - 1)
 				if _, err := tx.ExecContext(ctx,
@@ -1124,6 +1144,12 @@ func applyCounterparty(ctx context.Context, tx *sql.Tx, row assetOpImmutable, st
 				}
 				out.touched = true
 			}
+		}
+	case pb.GuildAssetOpKind_GUILD_ASSET_OP_KIND_EMBLEM_REFUND:
+		// 帮徽买断原额退回:到账就完事,没有对侧账。被拒 / 放弃(中止不会发生:退款指令不设截止)说明退款本身也没送到,
+		// 这笔灵石只剩人工补偿 —— 记 orphan{emblem_refund, not_delivered} 并标 compensationOwed,提交后打 ERROR。
+		if refunded {
+			out.orphanKind, out.orphanWhat, out.compensationOwed = orphanKindEmblemRefund, orphanWhatNotDelivered, true
 		}
 	default:
 		out.unknownKind = true

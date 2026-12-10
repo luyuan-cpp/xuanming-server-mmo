@@ -383,15 +383,19 @@ func (e *Elector) Run(ctx context.Context, whileLeader func(ctx context.Context)
 		campaignMono := e.monoNowNanos()
 		campaignWall := e.wallNowNanos()
 		ok, err := e.store.SetNX(ctx, e.key, val, e.ttl)
+		// outcomeUnknown:这次的值可能已经写进锁里,自己却不知道(SETNX 报错,或回「已存在」之后的属主核对报错)。
+		outcomeUnknown := err != nil
 		if err == nil && !ok {
 			// 回「已存在」不一定是别人在任:go-redis / go-zero 的 MaxRetries 缺省 3,首发 SETNX 已经写入、回包丢了时,
 			// 客户端会原样重发,重发看到的正是自己这一次的值。不核对的话这把锁没人续期、空占到 TTL 过期,期间没有领导者
 			// (docs/design/infra-reconnect-overview.md §4 R8)。写入发生在这次 SETNX 发出之后,campaignAt 仍是安全的起算点。
 			// 核对失败按「别人在任」处理,下一拍再竞选。
-			if owned, checkErr := e.store.EvalInt(ctx, ownedScript, []string{e.key}, val); checkErr == nil && owned == 1 {
+			owned, checkErr := e.store.EvalInt(ctx, ownedScript, []string{e.key}, val)
+			if checkErr == nil && owned == 1 {
 				logx.Infof("[leader] campaign setnx key=%s id=%s was replayed after its first attempt won; the lock is ours", e.key, e.id)
 				ok = true
 			}
+			outcomeUnknown = checkErr != nil
 		}
 		if err != nil {
 			// 竞选失败必须出声:Redis ACL/网络长期不通时,否则所有副本都
@@ -407,6 +411,13 @@ func (e *Elector) Run(ctx context.Context, whileLeader func(ctx context.Context)
 			e.campaign.reset()
 		}
 		if err != nil || !ok {
+			if outcomeUnknown {
+				// 结局不明先按属主校验放掉这次的值,再等下一次竞选或退出(2026-12-07):写进去了却没人续期的锁会空占到
+				// TTL,期间没有领导者。最常见的是取消恰落在 SETNX 在途(参选让位、进程退出),或回包丢了、客户端重试耗尽。
+				// 值是这次竞选独有的,删不掉别人的锁;放不掉(Redis 仍不通,或释放走另一条连接、赶在还没执行的 SETNX 之前)
+				// 就等 TTL,只多一段无领导者的窗口,不会出两个领导者。获取失败后清理自己可能写下的值,与 redsync 的做法相同。
+				_ = e.releaseLockValue(val)
+			}
 			// 已有领导者,或 Redis 抖动 —— 等一个竞选间隔再竞选。
 			select {
 			case <-ctx.Done():
@@ -421,10 +432,26 @@ func (e *Elector) Run(ctx context.Context, whileLeader func(ctx context.Context)
 			// 极罕见：SETNX 往返本身已耗尽整个本地安全窗口，不得宣告持主，直接释放并重选。
 			e.renew.bump("initial campaign RTT exceeded local hold window")
 			logx.Errorf("[leader] elected key=%s id=%s but initial campaign RTT exceeded local hold window; releasing before serving", e.key, e.id)
-			relCtx, relCancel := context.WithTimeout(context.Background(), 2*time.Second)
-			_, _ = e.store.EvalInt(relCtx, releaseScript, []string{e.key}, val)
-			relCancel()
+			_ = e.releaseLockValue(val)
 			continue
+		}
+
+		// 先登记领导者上下文、再宣告当选。登记与查 stopped 在同一把锁里:Stop 先置 stopped 再取已登记的上下文,
+		// 两边无论谁先进锁,这一任要么被 Stop 取消,要么在这里看到 stopped(2026-12-07)。
+		leadCtx, leadCancel := context.WithCancel(ctx)
+		e.mu.Lock()
+		stopped := e.stopped.Load()
+		if !stopped {
+			e.leadCancel = leadCancel
+		}
+		e.mu.Unlock()
+		if stopped {
+			// Stop 落在这次竞选途中:它取消不到还没登记的这一任。拿到的锁不上任,放掉再退出;不然这个进程会在
+			// 退出途中当领导者,退出之后锁空占到 TTL。
+			leadCancel()
+			logx.Infof("[leader] campaign key=%s id=%s won after Stop; releasing without serving", e.key, e.id)
+			_ = e.releaseLockValue(val)
+			return
 		}
 
 		logx.Infof("[leader] elected key=%s id=%s ttl=%s", e.key, e.id, e.ttl)
@@ -432,10 +459,6 @@ func (e *Elector) Run(ctx context.Context, whileLeader func(ctx context.Context)
 		e.active.Store(term)
 		e.notify(true)
 
-		leadCtx, leadCancel := context.WithCancel(ctx)
-		e.mu.Lock()
-		e.leadCancel = leadCancel
-		e.mu.Unlock()
 		stopHB := e.startHeartbeat(term, interval, campaignAt, campaignMono, campaignWall, func(err error) {
 			logx.Errorf("[leader] lost leadership key=%s id=%s: %v", e.key, e.id, err)
 			leadCancel()
@@ -449,11 +472,9 @@ func (e *Elector) Run(ctx context.Context, whileLeader func(ctx context.Context)
 		e.notify(false)
 
 		// 尽力释放:丢锁场景下 key 已易主,属主校验会拒绝删除,无害。
-		relCtx, relCancel := context.WithTimeout(context.Background(), 2*time.Second)
-		if _, err := e.store.EvalInt(relCtx, releaseScript, []string{e.key}, val); err != nil {
+		if err := e.releaseLockValue(val); err != nil {
 			logx.Errorf("[leader] release lock key=%s failed: %v", e.key, err)
 		}
-		relCancel()
 		e.mu.Lock()
 		e.leadCancel = nil
 		e.mu.Unlock()
@@ -461,8 +482,17 @@ func (e *Elector) Run(ctx context.Context, whileLeader func(ctx context.Context)
 	}
 }
 
+// releaseLockValue 按属主校验删掉锁里的 val(锁值不是它就不动),用独立的 2 秒期限:调用方的 ctx 可能已经取消。
+func (e *Elector) releaseLockValue(val string) error {
+	relCtx, relCancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer relCancel()
+	_, err := e.store.EvalInt(relCtx, releaseScript, []string{e.key}, val)
+	return err
+}
+
 // Stop 停止竞选并(若在任)主动让位:取消领导者上下文,Run 的清理路径会用
-// 属主校验脚本释放锁并退出候选循环。幂等,跨 goroutine 安全。
+// 属主校验脚本释放锁并退出候选循环。Stop 落在一次竞选途中时,Run 拿到锁也不上任,放掉再退出。
+// 幂等,跨 goroutine 安全。
 //
 // 用途:优雅退出。go-zero 的 SIGTERM 处理走 os.Exit,main 的 defer 不会
 // 执行 —— 不主动让位的话锁要等 TTL 自然过期,每次滚动更新都会多出一段

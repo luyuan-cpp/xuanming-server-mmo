@@ -45,7 +45,7 @@ export const OPS_COMMANDS: OpsCommandSpec[] = [
     label: '处置人工订单',
     fields: [
       { name: 'orderId', label: '订单号', kind: 'text', required: true },
-      { name: 'action', label: '动作', kind: 'text', required: true, options: actions('RETRY_DELIVERY', 'RETRY_REVERSAL', 'MARK_REVERSED', 'MARK_DELIVERED') },
+      { name: 'action', label: '动作', kind: 'text', required: true, options: actions('RETRY_DELIVERY', 'RETRY_REVERSAL', 'MARK_REVERSED') },
     ],
   },
   {

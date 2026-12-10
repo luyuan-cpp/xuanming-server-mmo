@@ -36,8 +36,6 @@ func TestNextDueMsByStage(t *testing.T) {
 			&tradepb.TradeCommerceWorkflow{Stage: "market_open"}, now + fallback},
 		{"撤单后等子单的母单 30 秒兜底", &tradepb.TradeCommerceRecord{Kind: 4, Side: 1, Quantity: 5, FilledQuantity: 5},
 			&tradepb.TradeCommerceWorkflow{Stage: "market_wait"}, now + fallback},
-		{"官方退款一小时复查", &tradepb.TradeCommerceRecord{Kind: 1, Status: 8},
-			&tradepb.TradeCommerceWorkflow{Stage: "official_refund"}, now + hour},
 		{"有腿在途:终结会唤醒,30 秒兜底,不看截止", &tradepb.TradeCommerceRecord{Kind: 3, ExpiresMs: now + 600_000},
 			&tradepb.TradeCommerceWorkflow{Stage: "open", Legs: []*tradepb.TradeCommerceLeg{settled, inFlight}}, now + fallback},
 		{"人民币寄售不改节奏", &tradepb.TradeCommerceRecord{Kind: 6, ExpiresMs: now + 600_000},

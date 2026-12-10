@@ -362,10 +362,11 @@ message MatchBattleCompletionRecord {
 }
 
 // 与整局原件同一事务登记；稳定身份为battle_id+player_id，保留到显式迁移/恢复流程接管。
+// 第二条索引给过户的挂起判定按玩家找在途的个人结算(match RoleFencePending,2026-12-07);缺了就在冻结事务里全表扫描。
 message MatchBattleSettlementSourceRecord {
   option (OptionTableName) = "match_battle_settlement_source";
   option (OptionPrimaryKey) = "battle_id,player_id";
-  option (OptionIndex) = "dispatch_state,next_retry_ms,battle_id,player_id";
+  option (OptionIndex) = "dispatch_state,next_retry_ms,battle_id,player_id;player_id,dispatch_state,battle_id";
   uint64 battle_id = 1;
   uint64 player_id = 2;
   bytes settlement_proto = 3;
@@ -376,7 +377,7 @@ message MatchBattleSettlementSourceRecord {
   uint64 issued_at_ms = 8;
   uint64 inbox_seq = 9;
   uint32 inbox_state = 10;
-  uint32 dispatch_state = 11; // 0旧归档、1待入箱/核原收据、2已确认APPLIED。
+  uint32 dispatch_state = 11; // 0旧归档、1待入箱/核原收据、2已确认APPLIED、3角色已删除(收据被删角收尾作废或从没入箱),随角色作废、不再投。
   uint64 next_retry_ms = 12;
 }
 

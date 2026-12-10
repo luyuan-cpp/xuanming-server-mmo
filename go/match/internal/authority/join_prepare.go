@@ -55,7 +55,7 @@ func (s *Store) prepareJoinOnce(ctx context.Context, offered *pb.MatchAuthorityT
 			return nil, nil, false, ErrOriginalPlayer
 		}
 		if original.Mode != offered.Mode || original.ConfigId != offered.ConfigId || original.TeamSize != offered.TeamSize || (intent.ExitPrepared && !bytes.Equal(raw, intent.RequestPayload)) {
-			return nil, nil, false, errors.New("重复请求的匹配参数不同")
+			return nil, nil, false, errors.New("duplicate request has different match parameters")
 		}
 		// 已提交的旧意图不捕获或退出后来新开的观战。
 		if original.State != 0 {

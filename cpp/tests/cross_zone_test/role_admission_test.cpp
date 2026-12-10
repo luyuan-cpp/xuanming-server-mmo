@@ -84,6 +84,9 @@ protected:
         };
         dependencies.freeze = [this](Guid player) { EXPECT_EQ(kPlayer, player); ++freezes; };
         dependencies.reject = [this](Guid player, uint32_t) { EXPECT_TRUE(player == 0 || player == kPlayer); ++rejections; };
+        dependencies.retireSuperseded = [this](Guid player, uint64_t generation) {
+            EXPECT_EQ(kPlayer, player); retired.push_back(generation);
+        };
         dependencies.hasPendingLoad = [this](Guid) { return pendingLoad; };
         dependencies.hasUnsettledSave = [this](Guid) { return unsettledSave; };
         scope = std::make_unique<Admission::ScopedDependencies>(std::move(dependencies));
@@ -179,6 +182,7 @@ protected:
     std::vector<std::function<void(bool)>> ackReplies;
     std::vector<PlayerEnterContext> activated;
     uint32_t freezes{0}, rejections{0};
+    std::vector<uint64_t> retired; // 每次判定更早世代被取代时的那个更新世代
     uint32_t localNodeReads{0}, clockReads{0};
     std::string lastEnterPreconditions;
     bool pendingLoad{false};
@@ -376,7 +380,7 @@ TEST_F(RoleAdmissionTest, LateLoadCannotActivateAndItsOriginalFenceRaisesDrainFl
     ASSERT_NO_FATAL_FAILURE(CompleteRegister(0));
     ASSERT_EQ(1u, activated.size());
     auto context = activated.back();
-    context.inheritClear.outstandingReplies = 1;
+    context.fenceConfirm.outstandingReplies = 1;
     context.ownerEpoch = 10; // 认领在途时新路由把上下文覆盖成更高的代次,写权行上仍是这次认领的 9。
     PlayerLifecycleSystem::GetPendingEnterMap()[kPlayer] = context;
     SessionMap()[91] = kPlayer;
@@ -392,7 +396,7 @@ TEST_F(RoleAdmissionTest, LateLoadCannotActivateAndItsOriginalFenceRaisesDrainFl
     Tick(); EXPECT_TRUE(acks.empty());
     pendingLoad = false; Admission::EndCallback(kPlayer);
     auto& pending = PlayerLifecycleSystem::GetPendingEnterMap();
-    pending.at(kPlayer).inheritClear.outstandingReplies = 0;
+    pending.at(kPlayer).fenceConfirm.outstandingReplies = 0;
     Tick();
     EXPECT_EQ(0u, pending.count(kPlayer)); EXPECT_FALSE(SessionMap().contains(91));
     ASSERT_EQ(1u, acks.size()); EXPECT_EQ(9u, acks[0].required_owner_epoch()); EXPECT_EQ(2u, acks[0].required_save_seq());
@@ -618,4 +622,195 @@ TEST_F(RoleAdmissionTest, RegistrationInFlightBlocksSessionEndedCredential) {
     const auto parsed = handoff_sql_barrier::ParseFence(activated[0].handoffFence);
     ASSERT_TRUE(parsed);
     EXPECT_EQ(Admission::LocalInstanceId(), parsed->sceneInstance) << "凭证核对 S 与登记写入 S 必须同一来源";
+}
+
+// 关到当前世代、没有在途步骤的原件由 Tick 回收,进过本进程的玩家不再各留一条(account-role-authority.md
+// 「scene 入场登记本地原件的回收与关闭栅栏」)。回收之后迟到的封存找不到原件回 false:本实例还是没排空的持有者时
+// SQL 拒绝 Close,所以关到当前世代的原件不会再有合法的待排空封存。
+TEST_F(RoleAdmissionTest, ClosedRoleIsForgottenAfterCloseConfirms) {
+    ASSERT_NO_FATAL_FAILURE(Enter());
+    ASSERT_NO_FATAL_FAILURE(CompleteRegister(0));
+    Admission::ObserveSave(kPlayer, 8, 12);
+    Tick();
+    ASSERT_EQ(1u, closes.size());
+    EXPECT_EQ(registers[0].identity().SerializeAsString(), closes[0].identity().SerializeAsString()) << "Close 带本地原件";
+    data_service::CloseRoleAdmissionsResponse reply;
+    reply.set_closed_through(closes[0].through_generation());
+    auto close = std::move(closeReplies[0]); close(true, &reply);
+    Tick();
+    EXPECT_FALSE(Admission::Seal(SealFor())) << "原件已回收";
+    Tick();
+    EXPECT_EQ(1u, closes.size()) << "回收之后不再重发";
+
+    ASSERT_NO_FATAL_FAILURE(Enter());
+    ASSERT_EQ(2u, registers.size());
+    EXPECT_GT(registers[1].identity().generation(), registers[0].identity().generation()) << "再进来按新世代重建";
+    ASSERT_NO_FATAL_FAILURE(CompleteRegister(1, true, reply.closed_through()));
+    Tick();
+    ASSERT_EQ(2u, closes.size());
+    EXPECT_EQ(0u, closes[1].required_owner_epoch()) << "历史下限已经在 SQL 登记行里,只增不减;新原件只报自己之后的存盘";
+}
+
+// 登记三次都没拿到回包,SQL 可能落地也可能没有:照样按原件关(SQL 没有这一代就写关闭栅栏),确认之后回收,不再每秒重发。
+TEST_F(RoleAdmissionTest, UnconfirmedRegistrationIsClosedWithItsOriginal) {
+    ASSERT_NO_FATAL_FAILURE(Enter());
+    for (size_t attempt = 0; attempt != 3; ++attempt) {
+        ASSERT_NO_FATAL_FAILURE(CompleteRegister(attempt, false));
+        Tick();
+    }
+    ASSERT_EQ(1u, rejections);
+    ASSERT_EQ(1u, closes.size());
+    EXPECT_EQ(registers[0].identity().generation(), closes[0].through_generation());
+    EXPECT_EQ(registers[0].identity().SerializeAsString(), closes[0].identity().SerializeAsString());
+    data_service::CloseRoleAdmissionsResponse reply;
+    reply.set_closed_through(closes[0].through_generation());
+    auto close = std::move(closeReplies[0]); close(true, &reply);
+    Tick(); Tick();
+    EXPECT_EQ(1u, closes.size());
+    EXPECT_FALSE(Admission::Seal(SealFor()));
+}
+
+// 旧世代被封存并排空之后,本地 SQL 没受理过的新候选世代也按原件关掉,随后回收。原来这一支不再补 Close,原件永远留在表里。
+TEST_F(RoleAdmissionTest, DrainedSealStillClosesTheUnconfirmedNewerCandidate) {
+    ASSERT_NO_FATAL_FAILURE(Enter());
+    ASSERT_NO_FATAL_FAILURE(CompleteRegister(0));
+    AddEntity();
+    ASSERT_NO_FATAL_FAILURE(Enter());
+    ASSERT_EQ(2u, registers.size());
+    const auto oldSeal = SealFor();
+    ASSERT_TRUE(Admission::Seal(oldSeal));
+    ASSERT_NO_FATAL_FAILURE(CompleteRegister(1, false));
+    Admission::ObserveTradeSaveQueued(kPlayer, 8, 2); RemoveEntity(); Tick();
+    ASSERT_EQ(1u, acks.size());
+    auto ack = std::move(ackReplies[0]); ack(true);
+    EXPECT_TRUE(closes.empty());
+    Tick();
+    ASSERT_EQ(1u, closes.size());
+    EXPECT_EQ(registers[1].identity().SerializeAsString(), closes[0].identity().SerializeAsString());
+    data_service::CloseRoleAdmissionsResponse reply;
+    reply.set_closed_through(closes[0].through_generation());
+    auto close = std::move(closeReplies[0]); close(true, &reply);
+    Tick();
+    EXPECT_FALSE(Admission::Seal(oldSeal)) << "原件已回收,重复的封存由 trade 重读收据后停发";
+}
+
+// 同节点重新入场在 SQL 确认之后、栅栏登记阶段被拒(到期):更早世代的实体资格已被取代 —— ConfirmedIdentity 不再认它,
+// SQL 里它已不是最高世代,撤销脚本还会轮换它缓存的原 H。判一次取代、让它退场,Allows 不再放行这两个世代;
+// 实体销毁后照常关到被拒的世代,玩家再进来按更新的世代重建(scene-enter-chain-residuals.md §16)。
+TEST_F(RoleAdmissionTest, ReadmissionRejectedAfterSqlConfirmRetiresTheOlderHolder) {
+    ASSERT_NO_FATAL_FAILURE(Enter());
+    ASSERT_NO_FATAL_FAILURE(CompleteRegister(0));
+    ASSERT_EQ(1u, activated.size());
+    const auto older = registers[0].identity().generation();
+    AddEntity();
+    delayFence = true;
+    ASSERT_NO_FATAL_FAILURE(Enter());
+    ASSERT_EQ(2u, registers.size());
+    const auto newer = registers[1].identity().generation();
+    ASSERT_NO_FATAL_FAILURE(CompleteRegister(1));
+    ASSERT_EQ(1u, fenceReads.size());
+    EXPECT_TRUE(retired.empty()) << "栅栏登记还没定案,旧实体照常";
+    EXPECT_TRUE(Admission::Allows(kPlayer, older, kRevision));
+
+    now += 16s;
+    fenceReads[0]();
+    EXPECT_EQ(1u, rejections);
+    EXPECT_EQ(0u, fenceWrites) << "到期之后不再发 CAS";
+    EXPECT_EQ(1u, revokedCandidates.size()) << "已固定 prior,按首次 prior 撤销候选";
+    ASSERT_EQ(1u, retired.size());
+    EXPECT_EQ(newer, retired[0]);
+    EXPECT_FALSE(Admission::Allows(kPlayer, older, kRevision)) << "被取代的世代不能再建实体、换图或初始化";
+    EXPECT_FALSE(Admission::Allows(kPlayer, newer, kRevision));
+    EXPECT_FALSE(Admission::ConfirmedIdentity(kPlayer));
+    EXPECT_EQ(1u, activated.size());
+
+    Tick();
+    EXPECT_EQ(1u, retired.size()) << "只判一次";
+    EXPECT_TRUE(closes.empty()) << "实体还在,不关";
+    RemoveEntity(); Admission::OnDestroyed(kPlayer); Tick();
+    ASSERT_EQ(1u, closes.size());
+    EXPECT_EQ(newer, closes[0].through_generation());
+    data_service::CloseRoleAdmissionsResponse reply;
+    reply.set_closed_through(newer);
+    auto close = std::move(closeReplies[0]); close(true, &reply);
+    Tick();
+
+    ASSERT_NO_FATAL_FAILURE(Enter());
+    ASSERT_EQ(3u, registers.size()) << "被取代之后再进来照常登记";
+    const auto next = registers[2].identity().generation();
+    EXPECT_GT(next, newer);
+    ASSERT_NO_FATAL_FAILURE(CompleteRegister(2, true, newer));
+    ASSERT_EQ(2u, fenceReads.size());
+    fenceReads[1]();
+    ASSERT_EQ(2u, activated.size());
+    EXPECT_EQ(next, activated[1].roleAdmissionGeneration);
+    EXPECT_TRUE(Admission::Allows(kPlayer, next, kRevision));
+    EXPECT_EQ(1u, retired.size());
+}
+
+// 更早世代的载入还在途时同样作废:迟到的载入建不出实体;真实载入结束后 Tick 按载入放弃排空待入场条目
+// (擦掉预登记映射),再关到被拒的世代。
+TEST_F(RoleAdmissionTest, ReadmissionRejectedAfterSqlConfirmDrainsTheOlderPendingLoad) {
+    ASSERT_NO_FATAL_FAILURE(Enter());
+    ASSERT_NO_FATAL_FAILURE(CompleteRegister(0));
+    ASSERT_EQ(1u, activated.size());
+    const auto older = activated[0];
+    delayFence = true;
+    ASSERT_NO_FATAL_FAILURE(Enter());
+    ASSERT_EQ(2u, registers.size());
+    const auto newer = registers[1].identity().generation();
+    ASSERT_NO_FATAL_FAILURE(CompleteRegister(1));
+    ASSERT_EQ(1u, fenceReads.size());
+    auto& pending = PlayerLifecycleSystem::GetPendingEnterMap();
+    pending[kPlayer] = older; // 旧世代激活之后发起的载入还没回来
+    SessionMap()[91] = kPlayer;
+    pendingLoad = true;
+
+    now += 16s;
+    fenceReads[0]();
+    EXPECT_EQ(1u, rejections);
+    ASSERT_EQ(1u, retired.size());
+    EXPECT_FALSE(Admission::Allows(kPlayer, older.roleAdmissionGeneration, older.ownerRevision)) << "迟到的旧载入不能再建实体";
+    Tick();
+    EXPECT_EQ(1u, pending.count(kPlayer)) << "真实载入没结束,不动条目";
+    EXPECT_TRUE(closes.empty());
+    pendingLoad = false;
+    Tick();
+    EXPECT_EQ(0u, pending.count(kPlayer));
+    EXPECT_FALSE(SessionMap().contains(91)) << "按载入放弃擦掉预登记映射";
+    ASSERT_EQ(1u, closes.size());
+    EXPECT_EQ(newer, closes[0].through_generation());
+}
+
+// 登记阶段被拒(SQL 三次都没回包):SQL 落没落地不可知,旧实体缓存的原 H 与本地已确认原件都没动,不判取代 ——
+// 同节点换图失败时玩家留在原场景(既有设计)。SQL 若已落地,只有拿原件向 SQL 核对的操作按 fail-closed 失败,
+// 下一次成功入场自愈(scene-enter-chain-residuals.md §16)。
+TEST_F(RoleAdmissionTest, ReadmissionRejectedBeforeSqlConfirmKeepsTheOlderHolder) {
+    ASSERT_NO_FATAL_FAILURE(Enter());
+    ASSERT_NO_FATAL_FAILURE(CompleteRegister(0));
+    const auto older = registers[0].identity().generation();
+    AddEntity();
+    ASSERT_NO_FATAL_FAILURE(Enter());
+    for (size_t index = 1; index != 4; ++index) {
+        ASSERT_NO_FATAL_FAILURE(CompleteRegister(index, false));
+        Tick();
+    }
+    EXPECT_EQ(4u, registers.size());
+    EXPECT_EQ(1u, rejections);
+    EXPECT_TRUE(retired.empty());
+    EXPECT_TRUE(Admission::Allows(kPlayer, older, kRevision));
+    const auto identity = Admission::ConfirmedIdentity(kPlayer);
+    ASSERT_TRUE(identity);
+    EXPECT_EQ(older, identity->generation());
+}
+
+// 退场只针对被取代的那一份:已按这个或更新的世代复用过的实体、本节点没有的玩家都不动。
+TEST_F(RoleAdmissionTest, RetireLeavesEntityHeldAtTheSupersedingGenerationAlone) {
+    AddEntity();
+    tlsEcs.actorRegistry.emplace<PlayerRoleAdmissionComp>(entity, PlayerRoleAdmissionComp{5, kRevision});
+    PlayerLifecycleSystem::RetireSupersededHolder(kPlayer, 5);
+    PlayerLifecycleSystem::RetireSupersededHolder(kPlayer, 4);
+    PlayerLifecycleSystem::RetireSupersededHolder(kPlayer + 1, 9);
+    EXPECT_TRUE(tlsEcs.actorRegistry.valid(entity));
+    EXPECT_FALSE(tlsEcs.actorRegistry.any_of<PlayerExitIntentComp>(entity));
 }

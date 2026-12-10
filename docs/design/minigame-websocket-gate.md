@@ -152,7 +152,7 @@ gate 和 battle 的客户端端口同时接受两种连接:首字节是 `G` 的�
 - `BattleAssignedS2C.ws_url` 取自本节点 `NodeInfo.client_ws_url`;补签(IssueBattleTicket)同路。
 - 匹配前的地域测速(`RegionProbeClient`)走同一条路:测速目标带 `ws_url`(W7),battle 的测速消息本来就经同一个 codec。经过边缘多一跳,测出的延迟比原生客户端略高,各机房都多这一跳,排序不受影响。
 
-### W10 客户端(`D:\luyuan\mmorpg-client`)
+### W10 客户端(`luhailong-cpp/mmorpg-client`)
 
 - Unity 没有官方的 WebSocket 接口。Unity 手册「Web networking」写明 Web 平台不支持 `System.Net` 下的任何类,并且「Unity doesn't have a built-in API that allows you to use WebSockets or WebRTC, but you can use a JavaScript plug-in to implement this」。Unity Transport 包的 WebSocket 模式跑的是它自己的连接协议,不是通用的 WebSocket 客户端,gate 不说这个协议。
 - 底层直接调两家平台自己的接口:`Assets/Plugins/WebGL/MmorpgMiniGame.jslib` 在抖音宿主里用 `tt.connectSocket`,在微信宿主里用 `wx.connectSocket`,都没有时(普通浏览器)用 `WebSocket`。不依赖两家的 Unity SDK,与客户端仓里已有的支付桥(`MinigamePay.jslib`)同一个做法。

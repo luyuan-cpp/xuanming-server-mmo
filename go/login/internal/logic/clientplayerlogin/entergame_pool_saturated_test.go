@@ -13,8 +13,8 @@ import (
 	"shared/generated/pb/table"
 )
 
-// EnterGame 池满背压(PreloadPool 满、链未启动)的指标用例。
-// 入场链整段跑在 PreloadPool 里,池满要有背压。
+// EnterGame 池满背压(EnterChainPool 满、链未启动)的指标用例。
+// 入场链整段跑在 EnterChainPool 里,池满要有背压。
 // 开服首日新号的常规背压出口(docs/design/new-player-first-enter-no-cold-read.md §6 第 21 行、R8);
 // entergame_total{result="pool_saturated"} 是它唯一进 Prometheus 的信号,
 // tools/scripts/stress_summarize.ps1 的 pool_saturated 列读的就是这条序列。
@@ -56,7 +56,7 @@ func TestEnterGame_PoolSaturatedCountsWithoutLatencySample(t *testing.T) {
 
 	pool, err := ants.NewPool(1, ants.WithNonblocking(true))
 	if err != nil {
-		t.Fatalf("saturated preload pool: %v", err)
+		t.Fatalf("saturated enter chain pool: %v", err)
 	}
 	t.Cleanup(pool.Release)
 	started := make(chan struct{})
@@ -69,7 +69,7 @@ func TestEnterGame_PoolSaturatedCountsWithoutLatencySample(t *testing.T) {
 		t.Fatalf("occupy the only pool worker: %v", err)
 	}
 	<-started
-	h.l.svcCtx.PreloadPool = pool
+	h.l.svcCtx.EnterChainPool = pool
 
 	before, _ := enterGameSeries(t, "entergame_total", "pool_saturated")
 
@@ -78,7 +78,7 @@ func TestEnterGame_PoolSaturatedCountsWithoutLatencySample(t *testing.T) {
 		t.Fatalf("EnterGame: %v", err)
 	}
 	if got := resp.GetErrorMessage().GetId(); got != uint32(table.LoginError_kLoginEnterGameBusy) {
-		t.Fatalf("tip = %d, want kLoginEnterGameBusy(%d) as back-pressure when the preload pool is full",
+		t.Fatalf("tip = %d, want kLoginEnterGameBusy(%d) as back-pressure when the enter chain pool is full",
 			got, uint32(table.LoginError_kLoginEnterGameBusy))
 	}
 	if got := resp.GetOwnerRevision(); got != 0 {

@@ -135,7 +135,7 @@ func (c *Consumers) StopAndReport(ctx context.Context) ([]byte, error) {
 // startKafkaConsumers)。
 func Start(ctx context.Context, cfg StartConfig, txSink TxLogSink, snapSink SnapshotSink) (*Consumers, error) {
 	if cfg.Owner == nil {
-		return nil, errors.New("Kafka consumers 缺同 boot 生命周期 owner")
+		return nil, errors.New("Kafka consumers lack a lifecycle owner of the same boot")
 	}
 	if cfg.Owner.Draining() {
 		return nil, drainproof.ErrClosed
@@ -293,7 +293,7 @@ func superviseOwned(ctx context.Context, name string, resumeAfter time.Duration,
 	defer func() {
 		if recovered := recover(); recovered != nil {
 			if owner != nil {
-				owner.hold(errors.New("Kafka supervisor panic，接收/关闭结局未知"))
+				owner.hold(errors.New("the Kafka supervisor panicked, the receive/close outcome is unknown"))
 			}
 			panic(recovered)
 		}
@@ -341,7 +341,7 @@ func runAndClose(ctx context.Context, name string, c runner, reader MessageReade
 	if owned, ok := reader.(*ownedReader); ok {
 		defer func() {
 			if recovered := recover(); recovered != nil {
-				owned.owner.RecordUnknown(errors.New("Kafka 业务 consumer panic，批次结果未知"))
+				owned.owner.RecordUnknown(errors.New("a Kafka business consumer panicked, the batch outcome is unknown"))
 				_ = owned.finishAttempt(drainproof.ErrHold)
 				panic(recovered)
 			}

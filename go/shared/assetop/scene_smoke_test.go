@@ -53,7 +53,7 @@ const (
 	smokeDebitAmount = 100
 	// smokeHugeAmount 用于步骤 ⑤:远超任何账号的余额,必然 REJECTED + 27000。
 	smokeHugeAmount = 1_000_000_000_000
-	// smokeJumpSeq 用于步骤 ⑨:远大于 max_seq + 1024(此刻 max_seq=3),必判跳号过远。
+	// smokeJumpSeq 用于步骤 ⑨:远大于 max_seq + MaxSeqJump(此刻 max_seq=3),必判跳号过远。
 	smokeJumpSeq = 5000
 
 	// smokeSyncTimeout 是等 etcd 节点镜像首次全量同步的上限。
@@ -153,7 +153,7 @@ func TestSceneAssetOpSmoke(t *testing.T) {
 	res = rig.mustReply(ctx, t, "⑧纪元过期", rig.guild, RPCDebit, stale)
 	rig.wantOutcome(t, "⑧纪元过期", res, assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_UNKNOWN, 0)
 
-	// ⑨ 跳号过远:seq 5000 远超 max_seq + 1024。同样 UNKNOWN + reason 0。
+	// ⑨ 跳号过远:seq 5000 远超 max_seq + MaxSeqJump。同样 UNKNOWN + reason 0。
 	res = rig.mustReply(ctx, t, "⑨跳号过远", rig.guild, RPCDebit, rig.req(debit, smokeJumpSeq, txDonate, smokeGold(smokeDebitAmount)))
 	rig.wantOutcome(t, "⑨跳号过远", res, assetpb.AssetOpOutcome_ASSET_OP_OUTCOME_UNKNOWN, 0)
 

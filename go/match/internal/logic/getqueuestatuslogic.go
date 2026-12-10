@@ -46,7 +46,7 @@ func (l *GetQueueStatusLogic) GetQueueStatus(in *matchpb.GetQueueStatusRequest) 
 	}
 	if in.RequestId != "" {
 		if parsed, e := uuid.Parse(in.RequestId); e != nil || parsed == uuid.Nil || parsed.String() != in.RequestId {
-			return nil, status.Error(codes.InvalidArgument, "匹配请求编号无效")
+			return nil, status.Error(codes.InvalidArgument, "invalid match request id")
 		}
 	}
 	// 撤销墓碑,或请求号的原件是角色过户前的主人留下的:都按「不会再入队」回(authority.QueueRequestClosed)。
@@ -101,6 +101,9 @@ func (l *GetQueueStatusLogic) GetQueueStatus(in *matchpb.GetQueueStatusRequest) 
 				resp.SeasonId = rctx.GetSeasonId()
 			}
 		}
+	} else if t.Mode == uint32(matchpb.MatchMode_MATCH_MODE_SKILL_CLONE) {
+		resp.WaitPromptSeconds = l.svcCtx.ActiveRanked().WaitPromptSeconds()
+		resp.TeamSize = t.TeamSize
 	}
 	return resp, nil
 }

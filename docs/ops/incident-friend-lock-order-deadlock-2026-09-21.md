@@ -1,6 +1,6 @@
 # 事故报告:friend 锁定读被规划成索引全扫描,锁集越出守卫,真死锁 1213
 
-- **日期**:2026-09-21(机器 B,`D:\luyuan\wuxingqitan\mmorpg`,时间为本地 -04:00)
+- **日期**:2026-09-21(机器 B,`D:\luyuan\wuxingqitan\mmorpg`〔2026-12-08 更正:指本仓 `luyuan-cpp/xuanming-server-mmo` 当时在机器 B 上的检出(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕,时间为本地 -04:00)
 - **级别**:P1(产品缺陷,可稳定复现的死锁)。**线上影响:无** —— friend 服务从未部署,本次是它第一次在真 MySQL 上跑并发回归。
 - **发现方式**:交接文档 `docs/handoff/friend-handoff-20260920.md` §2 第 6 步"真 MySQL 并发回归"首跑。
 - **状态**:已修复,真库验证通过;**截至本文写入时修复代码尚未提交**(以 `git log -- go/friend/internal/data/friend_repo.go` 为准)。〔2026-09-28 更正:✅ **已提交** —— §5.2 的 6 个代码文件与本报告随 2026-09-21 08:52 的自动保存提交 `9cef7b2ec` 进库(`git show 9cef7b2ec` 可见 `lockCapacityRowSQL` / `lockBlockRowSQL` / `lockFriendEdgeRowSQL` / `cancelPendingRequestSQL` / `deleteTerminalRequestSQL` 与 `TestLockingStatementsArePrimaryKeyPointLookups`);同日 22:49 的全仓数据层死锁审计 `ff39a13f1` 在其上补了容量行 / 拉黑写入 ODKU 与 DSN 层 READ COMMITTED〔2026-09-29 更正:归属写错了。容量行补行的 ODKU(`ensureCapacityRowSQL … ON DUPLICATE KEY UPDATE player_id = player_id`)已经在 `9cef7b2ec` 里;`ff39a13f1` 对 `friend_repo.go` 只改了注释,它给 friend 新增的是拉黑写入 ODKU(`block_repo.go` 的 `insertBlockRowSQL`)与 DSN 层 READ COMMITTED(`svc/servicecontext.go` 的 `BuildDSN`)。与 `friend-handoff-20260920.md` §5.6 (b)、§9.5 第 5 条一致〕。09-25 第 7–9 步已跑通,09-28 已在真实数据量上复核 `EXPLAIN`(见 §7.3 / §7.5)。〕

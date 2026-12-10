@@ -117,7 +117,7 @@ const (
 	// correlation_id = guild_asset_op.op_id。只追加,不复用旧编号。
 	TransactionType_TX_GUILD_BOUNTY_ESCROW TransactionType = 41 // 发布江湖追杀令预扣银两(ASSET_OP_STREAM_GUILD_DEBIT)
 	TransactionType_TX_GUILD_WAR_REWARD    TransactionType = 42 // 帮战即时银两、周战功里程碑宝箱与灵脉分红(ASSET_OP_STREAM_GUILD_CREDIT)
-	TransactionType_TX_GUILD_BOUNTY_PAYOUT TransactionType = 43 // 追杀赏金、反杀赏金与过期本金退还(ASSET_OP_STREAM_GUILD_CREDIT)
+	TransactionType_TX_GUILD_BOUNTY_PAYOUT TransactionType = 43 // 追杀赏金与反杀赏金(撕单给目标的那一半)(ASSET_OP_STREAM_GUILD_CREDIT);发布人本金退还见 TX_GUILD_BOUNTY_REFUND
 	// ── 官方灵石百宝阁直购(docs/design/spirit-shop-and-starter-packs-v1.md §2.4) ──
 	// 扣灵石与发绑定物品共用同一 correlation_id = client_request_id。只追加,不复用旧编号。
 	TransactionType_TX_SPIRIT_SHOP_BUY TransactionType = 44
@@ -149,6 +149,14 @@ const (
 	TransactionType_TX_PET_SQUAD_SLOT_UNLOCK TransactionType = 60
 	TransactionType_TX_BUILD_BOOKMARK_EXPAND TransactionType = 61
 	TransactionType_TX_GUILD_EMBLEM_UNLOCK   TransactionType = 62
+	// 追杀令本金退还发布人(ASSET_OP_STREAM_GUILD_CREDIT):到期原路退回、撕单退发布人的那一半。退的是他本人托管的银两,
+	// 不是新增获得,scene 不判获取封禁(GainBlockService::CountsAsGain)。2026-12-07 之前复用 TX_GUILD_BOUNTY_PAYOUT,
+	// 被封禁获取银两的发布人这笔退款会被记成终局拒绝,本金就此消失。只追加,不复用旧编号。
+	TransactionType_TX_GUILD_BOUNTY_REFUND TransactionType = 63
+	// 帮徽买断原额退回下单人(ASSET_OP_STREAM_GUILD_CREDIT,docs/design/fair-monetization-v2-asset-seams.md §1.4):
+	// 买断的真实灵石扣到账时帮会已解散 / 徽记编号无效,把同一个扣款包原样退回。退的是他本人付出的灵石,不是新增获得,
+	// scene 不判获取封禁(GainBlockService::CountsAsGain);只许单币种、不带物品(与 GUILD_DEBIT 的单币种契约对称)。只追加,不复用旧编号。
+	TransactionType_TX_GUILD_EMBLEM_REFUND TransactionType = 64
 )
 
 // Enum value maps for TransactionType.
@@ -217,6 +225,8 @@ var (
 		60: "TX_PET_SQUAD_SLOT_UNLOCK",
 		61: "TX_BUILD_BOOKMARK_EXPAND",
 		62: "TX_GUILD_EMBLEM_UNLOCK",
+		63: "TX_GUILD_BOUNTY_REFUND",
+		64: "TX_GUILD_EMBLEM_REFUND",
 	}
 	TransactionType_value = map[string]int32{
 		"TX_UNKNOWN":                   0,
@@ -282,6 +292,8 @@ var (
 		"TX_PET_SQUAD_SLOT_UNLOCK":     60,
 		"TX_BUILD_BOOKMARK_EXPAND":     61,
 		"TX_GUILD_EMBLEM_UNLOCK":       62,
+		"TX_GUILD_BOUNTY_REFUND":       63,
+		"TX_GUILD_EMBLEM_REFUND":       64,
 	}
 )
 
@@ -553,7 +565,7 @@ const file_proto_common_rollback_transaction_log_proto_rawDesc = "" +
 	"\x05extra\x18\x0e \x01(\tR\x05extra\x12\x17\n" +
 	"\azone_id\x18\x0f \x01(\rR\x06zoneId\"E\n" +
 	"\x13TransactionLogBatch\x12.\n" +
-	"\aentries\x18\x01 \x03(\v2\x14.TransactionLogEntryR\aentries*\x92\f\n" +
+	"\aentries\x18\x01 \x03(\v2\x14.TransactionLogEntryR\aentries*\xca\f\n" +
 	"\x0fTransactionType\x12\x0e\n" +
 	"\n" +
 	"TX_UNKNOWN\x10\x00\x12\f\n" +
@@ -619,7 +631,9 @@ const file_proto_common_rollback_transaction_log_proto_rawDesc = "" +
 	"\rTX_BAG_EXPAND\x10;\x12\x1c\n" +
 	"\x18TX_PET_SQUAD_SLOT_UNLOCK\x10<\x12\x1c\n" +
 	"\x18TX_BUILD_BOOKMARK_EXPAND\x10=\x12\x1a\n" +
-	"\x16TX_GUILD_EMBLEM_UNLOCK\x10>B\x17Z\x15proto/common/rollbackb\x06proto3"
+	"\x16TX_GUILD_EMBLEM_UNLOCK\x10>\x12\x1a\n" +
+	"\x16TX_GUILD_BOUNTY_REFUND\x10?\x12\x1a\n" +
+	"\x16TX_GUILD_EMBLEM_REFUND\x10@B\x17Z\x15proto/common/rollbackb\x06proto3"
 
 var (
 	file_proto_common_rollback_transaction_log_proto_rawDescOnce sync.Once

@@ -328,7 +328,7 @@ int main(int argc, char *argv[])
 
         // 永久 guid(item / tx_id / snapshot_id)全部走号段(docs/design/node-id-overhaul-plan-20260908.md
         // §6 / §7.5):一种 GUID 一个 GuidSegmentClient 实例,按 BaseDeployConfig.id_segment 启用,
-        // 经 DataService.AllocateIdSegment 从全局库 id_segment 表领 [lo, hi)。scene 不再参与任何
+        // 经 DataService.AllocateIdSegment 从 data_service 的发号器领 [lo, hi)。scene 不再参与任何
         // snowflake 槽位协议 —— 号段对节点数不敏感,10 万台 scene 也不会压垮协调器。
         // 这里只配置传输、定时器和"DataService 连上即 Warm"的钩子,不发请求。
         const std::size_t idSegmentKinds = ConfigureGuidSegmentClients(node);

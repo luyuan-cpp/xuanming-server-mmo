@@ -77,21 +77,21 @@ func NewPlayerInboxServer(store ConsumerStore, budget time.Duration, verifier *s
 func NewConsumerVerifier() (*serviceauth.Verifier, error) {
 	verifier, err := serviceauth.New(map[string]string{"scene": strings.TrimSpace(os.Getenv(accountdirectory.SceneSecretEnv))})
 	if err != nil {
-		return nil, errors.New("inbox: 场景原入场签名密钥缺失或不足32字节")
+		return nil, errors.New("inbox: the scene admission signing secret is missing or shorter than 32 bytes")
 	}
 	return verifier, nil
 }
 
 func (s *PlayerInboxServer) authorize(ctx context.Context, method string, request proto.Message) error {
 	if md, ok := metadata.FromIncomingContext(ctx); ok && len(md.Get("x-session-detail-bin")) != 0 {
-		return status.Error(codes.PermissionDenied, "收件箱消费仅允许场景内部调用")
+		return status.Error(codes.PermissionDenied, "inbox consumption is only allowed for internal scene calls")
 	}
 	if s.verifier == nil {
-		return status.Error(codes.Unavailable, "收件箱消费签名未装配")
+		return status.Error(codes.Unavailable, "the inbox consumption signature verifier is not configured")
 	}
 	caller, err := s.verifier.Verify(ctx, method, request)
 	if err != nil || caller != "scene" {
-		return status.Error(codes.PermissionDenied, "收件箱场景证明无效")
+		return status.Error(codes.PermissionDenied, "invalid scene proof for the inbox")
 	}
 	return nil
 }
@@ -190,18 +190,18 @@ func (s *PlayerInboxServer) battleSettlement(ctx context.Context, in *inboxpb.Ba
 		method = inboxpb.PlayerInbox_EnqueueBattleSettlement_FullMethodName
 	}
 	if md, ok := metadata.FromIncomingContext(ctx); ok && len(md.Get("x-session-detail-bin")) != 0 {
-		return nil, status.Error(codes.PermissionDenied, "结算生产仅限Match内部调用")
+		return nil, status.Error(codes.PermissionDenied, "settlement production is only allowed for internal Match calls")
 	}
 	if !s.producer.Ready() {
-		return nil, status.Error(codes.Unavailable, "Match结算密钥未装配")
+		return nil, status.Error(codes.Unavailable, "the Match settlement secret is not configured")
 	}
 	caller, err := s.producer.verifier.Verify(ctx, method, in)
 	if err != nil || caller != "match" {
-		return nil, status.Error(codes.PermissionDenied, "Match结算原件证明无效")
+		return nil, status.Error(codes.PermissionDenied, "invalid Match proof for the settlement original")
 	}
 	store, ok := s.store.(battleSettlementStore)
 	if !ok {
-		return nil, status.Error(codes.Unavailable, "结算存储未装配")
+		return nil, status.Error(codes.Unavailable, "the settlement store is not configured")
 	}
 	digest, err := serviceauth.Digest(in)
 	if err != nil {
@@ -218,14 +218,14 @@ func (s *PlayerInboxServer) battleSettlement(ctx context.Context, in *inboxpb.Ba
 	if err != nil || resp == nil {
 		if errors.Is(err, inbox.ErrBattleSettlementOriginal) {
 			logx.Error("metric=inbox_battle_original_rejected reason=original_conflict")
-			return nil, status.Error(codes.FailedPrecondition, "结算原件存在永久冲突")
+			return nil, status.Error(codes.FailedPrecondition, "the settlement original has a permanent conflict")
 		}
 		logx.Error("metric=inbox_battle_receipt_unconfirmed reason=storage_or_transport")
-		return nil, status.Error(codes.Unavailable, "结算原收据尚未确认")
+		return nil, status.Error(codes.Unavailable, "the original settlement receipt is not confirmed yet")
 	}
 	resp.RequestDigest = digest
 	if err = serviceauth.Sign(method+"/reply", resp, "inbox", s.producer.secret, uint64(time.Now().UnixMilli())); err != nil {
-		return nil, status.Error(codes.Unavailable, "结算回执签名不可用")
+		return nil, status.Error(codes.Unavailable, "cannot sign the settlement receipt")
 	}
 	return resp, nil
 }

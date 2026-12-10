@@ -590,7 +590,7 @@ func TestIntegrationAllocateSeqGuardHoldsUnderConcurrentAllocators(t *testing.T)
 		epoch    = uint64(1700000000000)
 		workers  = 16
 	)
-	limits := Limits{MaxPending: 4, MaxSpan: 512}
+	limits := Limits{MaxPending: 4, MaxSpan: DefaultLimits.MaxSpan}
 	if err := EnsureSeqRow(ctx, db, tables, playerID, testStream, epoch); err != nil {
 		t.Fatalf("建 seq 行失败: %v", err)
 	}

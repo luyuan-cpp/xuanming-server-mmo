@@ -28,6 +28,23 @@ inline constexpr uint32_t kPrepSkillProtectSlotsPerTeam = 1;
 inline constexpr uint64_t kPrepProtectHashSalt = 0x50524F54454354ULL;
 inline constexpr uint64_t kTacticalPrepWithBanTimeoutMs = 25000;
 inline constexpr uint32_t kTacticalPrepWithBanDurationSeconds = 25;
+// 万法同源 · 技能克隆（docs/planning/battle-skill-clone-mode-v1.md）：3 种投票子模式常量与确定性哈希盐值。
+inline constexpr uint32_t kPrepCloneGlobalSlots = 4;
+inline constexpr uint32_t kPrepCloneTeamSplitSlots = 2;
+inline constexpr uint32_t kPrepCloneSingleSlots = 1;
+inline constexpr uint64_t kTacticalPrepCloneSingleTimeoutMs = 20000;
+inline constexpr uint32_t kTacticalPrepCloneSingleDurationSeconds = 20;
+inline constexpr uint32_t kSkillCloneDefaultMaxRounds = 16;
+inline constexpr uint32_t kSkillCloneSingleDefaultMaxRounds = 12;
+inline constexpr uint32_t kSkillCloneBaseManaRestoreSkillId = 10015;  // 太虚澄心（保底回蓝）
+inline constexpr uint32_t kSkillCloneFallbackDamageSkillId = 10002;   // 横戈裂岳（0 伤害池兜底）
+inline constexpr uint32_t kClonePoolMaskGeneral = 1u;                 // bit0：综合克隆池（镜像百法 / 暗弈共池）
+inline constexpr uint32_t kClonePoolMaskSingle = 2u;                  // bit1：极限单技池（万法归一）
+inline constexpr uint32_t kSkillCloneSingleMaxCooldownStore = 2u;     // 回合末 DecayCooldowns 减 1 后剩余 <=1 回合冷却
+inline constexpr uint64_t kPrepCloneGlobalHashSalt = 0x434C4F4E45474C42ULL;
+inline constexpr uint64_t kPrepCloneTeamHashSalt = 0x434C4F4E45544541ULL;
+inline constexpr uint64_t kPrepCloneSingleHashSalt = 0x434C4F4E4553494EULL;
+inline constexpr uint64_t kPrepCloneFallbackHashSalt = 0x434C4F4E4546414CULL;
 
 // DungeonTable.time_limit 为 0 时的回合上限缺省值
 inline constexpr uint32_t kDefaultMaxRounds = 300;
@@ -41,6 +58,7 @@ inline constexpr uint32_t kMatchModeGuildWarPvp = 9;
 inline constexpr uint32_t kMatchModeGuildWarSiege = 10;
 inline constexpr uint32_t kMatchModeSeasonTournament = 11;
 inline constexpr uint32_t kMatchModeJianghuDuel = 12;
+inline constexpr uint32_t kMatchModeSkillClone = 13;
 
 // 天墉生死状默认 30 回合上限（打满双方均存活权威判平）。
 inline constexpr uint32_t kJianghuDuelDefaultMaxRounds = 30;
@@ -92,6 +110,20 @@ inline constexpr uint32_t kBossTrialKindCharacterTale = 11;  // 归元城人物�
 inline constexpr uint32_t kBossTrialKindWildWind = 12;       // 卷四·八景岛风眼引风明雷首领
 inline constexpr uint32_t kBossTrialKindWildBell = 13;       // 卷四·碧渊水宫水镜钟鸣明雷首领
 inline constexpr uint32_t kBossTrialKindWildTide = 14;       // 卷四·月汐湾涨退潮明雷首领
+inline constexpr uint32_t kBossTrialKindSkillCloneGlobal = 15;    // 技能克隆·镜像百法（全场共投 4 招）
+inline constexpr uint32_t kBossTrialKindSkillCloneTeamSplit = 16; // 技能克隆·暗弈共池（双边暗投 2+2）
+inline constexpr uint32_t kBossTrialKindSkillCloneSingle = 17;    // 技能克隆·万法归一（单技能极限克隆）
+
+constexpr uint32_t SkillCloneRuleFromBossTrialKind(uint32_t kind) {
+    if (kind == kBossTrialKindSkillCloneGlobal) return 1u;
+    if (kind == kBossTrialKindSkillCloneTeamSplit) return 2u;
+    if (kind == kBossTrialKindSkillCloneSingle) return 3u;
+    return 0u;
+}
+
+constexpr bool IsSkillCloneBossTrialKind(uint32_t kind) {
+    return kind >= kBossTrialKindSkillCloneGlobal && kind <= kBossTrialKindSkillCloneSingle;
+}
 
 constexpr bool IsWildBossTrialKind(uint32_t kind) {
     return kind >= kBossTrialKindWildWind && kind <= kBossTrialKindWildTide;

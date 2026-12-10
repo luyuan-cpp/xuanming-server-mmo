@@ -841,7 +841,7 @@ TEST_F(PlayerCraftQualityTest, EnhanceAndCraftBindStrictlyOnActualBoundConsumpti
     ASSERT_NE(nullptr, weapon);
     weapon->mutable_equip()->set_enhance_level(10);
     GrantItem(buyer, kEnhanceStone, 100, true);
-    GrantItem(buyer, equipcraft::kRefineTalismanConfigId, 21, true);
+    GrantItem(buyer, equipcraft::kRefineTalismanConfigId, 29, true);
     PlayerEquipSystem::SetRandomSourceForTest([](uint64_t n) { return n > 0 ? n - 1 : 0; }); // 必败
     ASSERT_EQ(kSuccess, PlayerEquipSystem::Enhance(buyer, weaponId, 10, enhanceOutcome, 0, /*allowBoundMaterials=*/true));
     PlayerEquipSystem::SetRandomSourceForTest(nullptr);

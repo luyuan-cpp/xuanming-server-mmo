@@ -25,8 +25,8 @@
 |---|---|---|---|
 | `mmorpg_global`(K=1)或 `mmorpg_global_00..K-1` | data_service | 按玩家、账号、名字哈希,见 §5 | 角色目录、路由、入场登记、过户收据、名字、账号目录 |
 | `mmorpg_global_ledger` | data_service | 不分片 | `transaction_log`、`player_snapshot`、`rollback_audit_log`。写入量大,不和目录抢闸门和连接。GM 回收的 `gm_recall_*` 和护栏副本 `role_fence` 也在这里 |
-| `player_store_<id>_db`、`zone_<n>_db` | go/db(写)、data_service(建角初始行、证明与判死,各自连接池) | `storage_id`。2026-11-05 定改为每地域固定 K 个(初值 64),`storage_id = 1000000 + 地域码 × 1000 + 片号`,和区脱钩、`zone_<n>_db` 退役([总体方案 §7.2](./player-data-tidb-scaling-plan.md),未落码) | `player_store` |
-| `mmorpg_guild`、`mmorpg_match`、`mmorpg_trade`、`mmorpg_mail`、`mmorpg_friend`、`mmorpg_player_inbox`、`mmorpg_chat`、`mmorpg_rank` | 同名服务 | 不分片,以后按业务键拆 | 业务表、`role_fence`、闸门表 |
+| `player_store_<id>_db`(`zone_<n>_db` 已于 A17c 退役) | go/db(写)、data_service(建角初始行、证明与判死、展示资料只读 —— 含选角目录外观投影取已提交的 appearance_id,各自连接池) | `storage_id`。2026-11-05 定改为每地域固定 K 个(初值 64),`storage_id = 1000000 + 地域码 × 1000 + 片号`,和区脱钩、`zone_<n>_db` 退役([总体方案 §7.2](./player-data-tidb-scaling-plan.md),A17a~A17c 已落码)。生产 TiDB 档由部署脚本强制 K=64(2026-12-07,§8.4) | `player_store` |
+| `mmorpg_guild`、`mmorpg_match`、`mmorpg_trade`、`mmorpg_mail`、`mmorpg_friend`、`mmorpg_player_inbox`、`mmorpg_chat`、`mmorpg_rank` | 同名服务 | 不分片,以后按业务键拆(12-07 更正:TiDB 上不做应用层分库,见 §8.4) | 业务表、`role_fence`、闸门表 |
 | R的Mall逻辑库（本机计划显式命名） | `java/mall_game` | 全区共用，不按zone拆 | 商城订单、支付/退款/寄售原件与本库写者闸门；只经RPC/HTTP访问其他服务 |
 | R的Gateway逻辑库（缺省`mmorpg`，隔离联验可显式命名） | `java/gateway_node` | 全区共用，不按zone拆 | 区目录、公告、白名单与本库写者闸门 |
 
@@ -228,9 +228,9 @@ message ApplyRoleFenceResponse    { bool retry = 1; }
 | 参与者 | 挂起条件 |
 |---|---|
 | guild | 只对过户:`guild_player_state`、`guild_member` 还在帮(`requireGuildExit`,旧的删角就不要求离帮)。过户和删角都判:`guild_asset_op` 未终态;`guild_trial_reward_owed`;`guild_trial_launch_role`;`guild_trial_lobby_slot`;`guild_war_credit_owed`(帮战待入账行,2026-11-26 加,[帮战入账分流](../planning/guild-play-v2-implementation-plan.md)) |
-| trade | `trade_commerce` 未终态(三条例外:`official_refund` 停靠态、本 listing 的 `rmb_freezing`、绑定在前任主人身份上的官方合同,后一条 2026-12-04 加,见 [jubaozhai-market.md](jubaozhai-market.md) §15.7.2);`trade_asset_op` 未终态 |
+| trade | `trade_commerce` 未终态(两条例外:本 listing 的 `rmb_freezing`、绑定在前任主人身份上的官方合同,后一条 2026-12-04 加,见 [jubaozhai-market.md](jubaozhai-market.md) §15.7.2;等退款的官方合同 `official_refund` 2026-12-07 起记 Cancelled 终局,本来就不在未终态里,见 [jubaozhai-market.md](jubaozhai-market.md) §15.7.4);`trade_asset_op` 未终态 |
 | mail | `mail_asset_op` 未终态 |
-| match | `match_authority_ticket` 占用;`team_membership`;`team_invite_index`、`team_application_index` 未过期;`team_launch_role`;`match_spectator`;`match_challenge_invitation`;`match_role_occupancy` 未到期(§4) |
+| match | `match_authority_ticket` 占用;`match_battle_settlement_source` 在途的个人结算(`dispatch_state=1`,只挡过户,删角放行,2026-12-07,[account-deletion.md](account-deletion.md) §6.2);`team_membership`;`team_invite_index`、`team_application_index` 未过期;`team_launch_role`;`match_spectator`;`match_challenge_invitation`;`match_role_occupancy` 未到期(§4) |
 | player_inbox | `player_inbox_item` 未终态 |
 | data_service(流水库,进程内) | `gm_recall_op` 的 `PLANNED`、`PENDING`。不在 `rolefence.Participants` 里:那张表是要配地址的远端服务,这个参与者由 `Coordinator.AddLocalParticipant` 接上,接不上就不装配协调者(2026-11-01,[回收方案](./exploit_loss_prevention_zh.md)) |
 | friend | 无,只冻结 |
@@ -352,7 +352,7 @@ message GetRoleFenceStateResponse { bool found = 1; RoleFenceState state = 2; bo
 **还会 Hold 的确定性拒绝**(保守方向,不影响安全,要放开先按上面的办法核):
 
 - 只读 RPC 失败回 `Unavailable`、`Canceled`,比如 `GetPlayerHomeZone`、`BatchGetPlayerHomeZone`;好友、邮箱这类读路径库故障回故障 tip。
-- handler 用裸错误回的确定性拒绝,比如 match 的地域探测(`errors.New("会话已经失效")`);`RegisterPlayerZone` 的非法参数刻意回 `Unavailable`。
+- handler 用裸错误回的确定性拒绝,比如 match 的地域探测(`errors.New("player session is stale")`);`RegisterPlayerZone` 的非法参数刻意回 `Unavailable`。
 - 目录写事务的语句失败、`BEGIN` 失败:事务其实没提交,这里不区分,回 `Unavailable`。
 - trade 回报商城失败(幂等,新 boot 会重报);收据 ACK 依赖失败;trade 读登录态、读目录身份失败回故障 tip。
 - player_inbox `EnqueueBattleSettlement` 撞上角色冻结回 `Unavailable`(目录读不到由 §3.3 的拦截器兜底)。
@@ -729,6 +729,54 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
   - 列级授权(只许改某几列)没用:TiDB 上列级权限的行为没在真库核过,先按表级授,真库核过之后再收紧。
 - 一次只搬一个逻辑库。`plan`、`prepare` 看到别的库在搬就拒绝。
 - Java 进程(网关的 `mmorpg` 库)不做动态拨号,翻转后滚动重启,手册 §9。`java/authority_jdbc` 把闸门冻结映射成可重试的 `WriterFrozenException`(`SQLTransientException`,SQLSTATE 40001)。
+
+### 8.4 单个库压力大时按层处理(2026-12-07)
+
+负责人 12-07 问「某个库压力大了怎么拆」。结论:按压力所在的层处理,不做单个逻辑库的在线拆分。
+
+| 压力在哪 | 怎么处理 | 现状 |
+|---|---|---|
+| 整套 TiDB 集群(CPU、IO、容量) | 原地加 TiKV / TiDB 节点,Region 自动拆开、重新均衡 | TiDB 自带,不用改代码 |
+| 一套集群太大,要分成两套 | 开新集群,按 §8.2 整库搬,一次一个库 | 代码在,[搬库手册](../ops/db-move-runbook.md)头部写着未编译、未测试、未演练 |
+| 64 个存档库或 64 个目录片里的某一个 | ID 打散后再取模,正常不会只有一个库热。真热了先用 KeyViz 查表内热点,再把它单独搬到一套集群 | 同上 |
+| 一个逻辑库的写者闸门(每笔写事务的主锁都在 `writer_slot`,原来只有 1 个 Region) | 加节点、搬集群都提不高,要改表的物理布局:按槽号哈希分 16 区并禁止合并,一个写者的负载摊到 16 个 Region | 12-07 已落码,未编译([闸门设计](./db-write-fencing-mysql.md)「2026-12-07 闸门表按槽号哈希分区」) |
+| 预切过的表(`player_store`、目录、收件箱) | 预切的同时设 `merge_option=deny`,否则 PD 一小时后把空段合回去;BR 恢复、TiCDC 都不带表属性,搬库或恢复之后重放 | 12-07 补上 go/db 的 `player_store`;队列表(审计发件箱)故意不设,见 `go/db/cmd/migrate/presplit.go` 文件头 |
+| 单行热点(同一行被高频改,比如一个帮会的金库) | 改业务键设计(拆行、攒批);分库、加节点都解决不了 | 按功能各自设计 |
+| 单个业务库超过一整套专用集群 | 不做应用层分库(12-07 定):TiDB 上单个库加节点就能摊开,闸门已分区;这一档在 TiDB 上撞不到 | 不做(§1「以后按业务键拆」作废) |
+| 把一个库里的部分玩家搬到新库,或上线后加库只接新号 | 写权行加「已搬走」墓碑、改目录、在途存盘改道(§7) | 不做(10-31 定) |
+
+为什么不做单库在线拆分:
+
+- 在 TiDB 上,逻辑库只是命名空间,数据压力加节点就能摊开。真正按库计算的只有写者闸门,而存档和目录都已预切成 64 份。
+- 在线拆分要写权行墓碑、在途存盘改道、加权选库,是存档链路上风险最高的一类代码。预切 64 份之后用不着它。
+- 前提是 K 在上线前定够。所以 prod 的 TiDB 档存档库数由部署脚本强制 64([总体方案](./player-data-tidb-scaling-plan.md) §7.2 决定 1),目录片数早已如此(§5.1)。
+- MySQL 档没有「加节点」这一层:一个逻辑库就是一台主库,K 就是存档最多能摊开的主库数。部署脚本不钉 MySQL 档的 K(连接总账按小 K 规划),选 K 时按将来要用的主库数定。
+
+还缺数据的一项:单个逻辑库闸门的写上限。这得靠压测,代码里给不出来。闸门设计稿里排好的压测(单存档库,副本 1→2→4)跑完后,再判断流水库 `mmorpg_global_ledger` 这类只有一个闸门的高写业务库要不要提前拆。撞上上限时,先按那里写好的路线预切 `writer_slot`,不够再按业务键分库。
+
+(12-07 更正,上一段原文保留)负责人要求先按最标准的定、不等压测。闸门的单 Region 热点从结构上就推得出来,已直接改成按槽号哈希分区。压测照跑,用来确认改后的形状,不再决定拆不拆库。业务库在 TiDB 上不做应用层分库。
+
+**拍板的标准做法**(12-07,一句话一层):
+
+1. **预分片**:逻辑库数一次定够(存档 64、目录 64),远多于物理集群数,玩家到库的映射永不重算。扩容只搬整库,不重哈希。业界做法同此:Vitess 的 keyspace 分片,以及「先开大量逻辑分片、按需映射到物理库」的预分片。
+2. **容量**:同一 TiDB 集群原地加 TiKV / TiDB 节点。TiDB 的设计本意就是让应用不分库。
+3. **热点**:从键设计上消掉。
+   - 键本身打散的用聚簇主键(`player_store`、`player_route`);
+   - 单调键用 `AUTO_RANDOM`(`owner_transition_log`),或者 `NONCLUSTERED` 加 `SHARD_ROW_ID_BITS`;
+   - 每笔事务都碰的小表用哈希分区并禁止合并(`writer_slot`);
+   - 预切过的常驻表一律设 `merge_option=deny`。
+4. **隔离**:集群到了运维上限(故障半径、升级窗口),或者某个库要单独隔离时,把整库搬到别的集群(§8.2 dbmove)。
+5. **不做**:单库在线拆人、上线后加库只接新号、业务库按业务键分库。K=64 预分片之后都用不着,而且是存档链路上一致性风险最高的代码。
+6. **MySQL 档**(只用于开发和小规模部署)没有「加节点」这一层:K 就是最多能摊开的主库数,按将来要用的主库数定。
+
+**复核负责人转来的一份外部分析**(12-07;负责人说明「复制给你的不一定对」,以下按源码逐条核对):
+
+- **对的**:K 上线前定够、加节点、整库搬集群、不做单库在线拆分。这就是上面的预分片做法。
+- **错一**:说 `player_store` 配了 `NONCLUSTERED + SHARD_ROW_ID_BITS`。实际是聚簇主键 `(player_id, kind)`(`proto/common/database/mysql_database_table.proto` 的 `player_store`;`presplit.go` 的 `requireClustered` 也核它)。这才是 TiDB 的标准:键已打散就用聚簇,点查不回表;`SHARD_ROW_ID_BITS` 是给单调键用的。
+- **错二**:说加 TiKV 之后「TiDB 自动拆散,业务完全无感」。漏了加机器也解决不了的一类,即单 Region、单行热点。本仓就有一例:每笔写事务的主锁都在 `writer_slot`,原来只有一个 Region。已改。
+- **错三**:说搬库的冻结窗口「几秒」。`cutover` 默认在冻结窗口里把两边再全量比对一次,窗口约等于上一次 `verify` 的耗时,上限由 `-compare-budget` 兜住。要缩短只能加 `-skip-final-compare`,代价是差异要到翻转之后的 `audit` 才能发现([搬库手册](../ops/db-move-runbook.md) §4 第 5 步)。
+- **偏的**:把「PD 的 TSO 授时上限」当成分集群的主要理由。TSO 是批量授时,上限很高,实际先撞上的是故障半径、升级窗口这类运维上限。对 1/64 的玩家来说,单集群远没到顶。
+- **漏的**:预切不设 `merge_option=deny`,PD 一小时后就把空段合回去;BR 恢复、TiCDC 都不带表属性,搬库后要重放。这两条已补进 go/db 的预切、`dbmove cutover` 和搬库手册第 8 步。
 
 ## 9. 多地域
 

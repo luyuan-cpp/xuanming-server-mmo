@@ -70,7 +70,7 @@ func (s *Store) BindRankedNameLookup(lookup RankedNameLookup) {
 const ticketColumns = "player_id,ticket,request_id,mode,config_id,team_size,state,enqueued_ms,not_before_ms,zone_id,rating_centi,formation_id,team_id,network_profile,expires_ms,selected_region,owner_account,owner_revision,ranked_context"
 const formationColumns = "battle_id,operation_id,state,physical_region,target_node_id,target_instance_id,target_endpoint,mode,config_id,members,create_request,created_ms,deadline_ms,retry_at_ms,activity_context,requeue_on_failure,prepared,outcome_protocol_version,preflight_supported_version,preflight_instance_id,adopted_outcome_protocol_version,adopted_outcome_observed,release_track,ranked_context,ranked_season_id,tournament_context,custom_duel_rules,is_wuxing_tower,jianghu_duel_context,trial_vow_mask,tactical_puzzle_context"
 
-var ErrJoinCancelled = errors.New("匹配请求已经撤销")
+var ErrJoinCancelled = errors.New("match request already cancelled")
 
 func Open(ctx context.Context, c config.GlobalMatchConf) (*Store, error) {
 	writer, err := authoritysql.LoadWriterConfig(os.Getenv)
@@ -84,10 +84,10 @@ func Open(ctx context.Context, c config.GlobalMatchConf) (*Store, error) {
 func OpenWithPermission(ctx context.Context, c config.GlobalMatchConf, permission authoritysql.Permission) (*Store, error) {
 	secret := []byte(os.Getenv(c.ProbeSecretEnv))
 	if len(secret) < 32 {
-		return nil, errors.New("全球匹配探测密钥至少32字节，必须从环境注入")
+		return nil, errors.New("global match probe secret must be at least 32 bytes and injected from the environment")
 	}
 	if c.CrossRegionWaitSeconds == 0 || c.HardLatencyMs < 20 || c.HardLatencyMs > 1000 || c.ProbeTTLSeconds < 30 || c.ProbeTTLSeconds > 600 {
-		return nil, errors.New("全球匹配数据库或地域配置无效")
+		return nil, errors.New("global match database or region config invalid")
 	}
 	dbPlacement, err := dbplacement.Start(ctx, c.DbPlacement)
 	if err != nil {
@@ -212,7 +212,7 @@ func (s *Store) commitProfileOnce(ctx context.Context, pid uint64, plan, binding
 		return e
 	}
 	if p.PlanId != plan || p.SessionBinding != binding || oldExpiry <= n || expires <= n {
-		return errors.New("地域计划已经失效")
+		return errors.New("region plan no longer valid")
 	}
 	p.Receipts = receipts
 	b, e = proto.Marshal(p)
@@ -295,13 +295,13 @@ func (s *Store) joinOnce(ctx context.Context, t *pb.MatchAuthorityTicketRecord, 
 		}
 		replayed := &pb.MatchAuthorityTicketRecord{}
 		if e = proto.Unmarshal(original, replayed); e != nil || replayed.Ticket == "" {
-			return nil, false, errors.New("匹配意图原票损坏")
+			return nil, false, errors.New("match intent original ticket corrupted")
 		}
 		if replayed.OwnerAccount != t.OwnerAccount || replayed.OwnerRevision != t.OwnerRevision {
 			return nil, false, ErrOriginalPlayer
 		}
 		if replayed.Mode != t.Mode || replayed.ConfigId != t.ConfigId || replayed.TeamSize != t.TeamSize {
-			return nil, false, errors.New("重复请求的匹配参数不同")
+			return nil, false, errors.New("duplicate request has different match parameters")
 		}
 		if replayed.State != 0 {
 			if old.Ticket == replayed.Ticket {
@@ -349,7 +349,7 @@ func (s *Store) joinOnce(ctx context.Context, t *pb.MatchAuthorityTicketRecord, 
 			return nil, false, ErrOriginalPlayer
 		}
 		if old.Mode != t.Mode || old.ConfigId != t.ConfigId || old.TeamSize != t.TeamSize {
-			return nil, false, errors.New("重复请求的匹配参数不同")
+			return nil, false, errors.New("duplicate request has different match parameters")
 		}
 		if e = saveJoinIntent(ctx, tx, old); e != nil {
 			return nil, false, e
@@ -357,7 +357,7 @@ func (s *Store) joinOnce(ctx context.Context, t *pb.MatchAuthorityTicketRecord, 
 		return old, false, tx.Commit()
 	}
 	if !pending && old.State == 0 && TicketOccupied(old) {
-		return nil, false, errors.New("玩家已有待提交匹配原意图")
+		return nil, false, errors.New("player already has an original match intent pending commit")
 	}
 	if old.State > 0 && old.State < 4 {
 		if old.OwnerAccount != t.OwnerAccount || old.OwnerRevision != t.OwnerRevision {
@@ -382,7 +382,7 @@ func (s *Store) joinOnce(ctx context.Context, t *pb.MatchAuthorityTicketRecord, 
 			return nil, false, decodeErr
 		}
 		if p.PlanId != plan || p.SessionBinding != binding || exp <= n || len(Latencies(p, n, s.Config.HardLatencyMs)) == 0 || p.OwnerAccount != t.OwnerAccount || p.OwnerRevision != t.OwnerRevision {
-			return nil, false, errors.New("原匹配探测已失效，需取消原请求")
+			return nil, false, errors.New("original match probe expired, the original request must be cancelled")
 		}
 	}
 	// 首选机房列只给读页分段用（global-match-hierarchical-pools.md §5.2.1 第 6 条），按刚落库的原件现算。
@@ -432,7 +432,7 @@ func saveJoinIntent(ctx context.Context, tx *sql.Tx, t *pb.MatchAuthorityTicketR
 func joinRequestParts(request string) (uint64, uint64, error) {
 	parsed, e := uuid.Parse(request)
 	if e != nil || parsed == uuid.Nil || parsed.String() != request {
-		return 0, 0, errors.New("匹配请求编号无效")
+		return 0, 0, errors.New("invalid match request id")
 	}
 	return binary.BigEndian.Uint64(parsed[:8]), binary.BigEndian.Uint64(parsed[8:]), nil
 }
@@ -453,7 +453,7 @@ func (s *Store) cancelIntentOnce(ctx context.Context, pid uint64, ticket, reques
 			return e
 		}
 	} else if ticket == "" {
-		return errors.New("撤销需要原请求编号或票据")
+		return errors.New("cancel requires the original request id or ticket")
 	}
 	tx, e := s.DB.BeginTx(ctx, nil)
 	if e != nil {
@@ -601,7 +601,7 @@ func (s *Store) claimTx(ctx context.Context, tx *sql.Tx, f *pb.MatchFormationRec
 		return e
 	}
 	allPreferred := true
-	if f.Mode == uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM) {
+	if isPvpTeamSideMode(f.Mode) {
 		current := make([]*pb.MatchAuthorityTicketRecord, 0, len(group))
 		for _, want := range group {
 			current = append(current, actual[want.PlayerId])
@@ -639,7 +639,7 @@ func (s *Store) claimTx(ctx context.Context, tx *sql.Tx, f *pb.MatchFormationRec
 			wait := uint64(s.Config.CrossRegionWaitSeconds) * 1000
 			for _, ticket := range current {
 				if n < wait || ticket.EnqueuedMs > n-wait {
-					return errors.New("跨区须全员原等待达到阈值")
+					return errors.New("cross-region formation requires every member's original wait to reach the threshold")
 				}
 			}
 		}
@@ -654,6 +654,7 @@ func (s *Store) claimTx(ctx context.Context, tx *sql.Tx, f *pb.MatchFormationRec
 				return err
 			}
 		} else if f.Mode == uint32(pb.MatchMode_MATCH_MODE_POLARITY_5V5) ||
+			f.Mode == uint32(pb.MatchMode_MATCH_MODE_SKILL_CLONE) ||
 			s.Catalog().BossTrialKind(f.ConfigId) == 5 {
 			if err := s.freezeFreePresetFormationContextTx(ctx, tx, f, current); err != nil {
 				return err
@@ -718,7 +719,7 @@ func (s *Store) ReserveGroup(ctx context.Context, f *pb.MatchFormationRecord, gr
 
 func (s *Store) reserveGroupOnce(ctx context.Context, f *pb.MatchFormationRecord, group []*pb.MatchAuthorityTicketRecord) error {
 	if len(group) == 0 || len(group) > 10 {
-		return errors.New("整组人数无效")
+		return errors.New("group size invalid")
 	}
 	tx, e := s.DB.BeginTx(ctx, nil)
 	if e != nil {
@@ -753,7 +754,7 @@ func (s *Store) reserveGroupTx(ctx context.Context, tx *sql.Tx, f *pb.MatchForma
 	sort.Slice(ordered, func(i, j int) bool { return ordered[i].PlayerId < ordered[j].PlayerId })
 	for i, t := range ordered {
 		if t.PlayerId == 0 || (i > 0 && ordered[i-1].PlayerId == t.PlayerId) {
-			return errors.New("整组身份无效")
+			return errors.New("group member identity invalid")
 		}
 		if _, e = tx.ExecContext(ctx, "INSERT IGNORE INTO match_authority_ticket("+ticketColumns+") VALUES(?,'','',0,0,0,0,0,0,0,0,0,0,?,0,0,'',0,?)", t.PlayerId, []byte{}, []byte{}); e != nil {
 			return e
@@ -763,7 +764,7 @@ func (s *Store) reserveGroupTx(ctx context.Context, tx *sql.Tx, f *pb.MatchForma
 			return e
 		}
 		if TicketOccupied(old) && !(old.State == 0 && old.Ticket == t.Ticket && old.RequestId == t.RequestId && old.OwnerAccount == t.OwnerAccount && old.OwnerRevision == t.OwnerRevision) {
-			return errors.New("整组成员已有在途票据")
+			return errors.New("group member already has an in-flight ticket")
 		}
 		var data []byte
 		var exp uint64
@@ -778,10 +779,10 @@ func (s *Store) reserveGroupTx(ctx context.Context, tx *sql.Tx, f *pb.MatchForma
 			return ErrOriginalPlayer
 		}
 		if exp <= n {
-			return errors.New("整组成员的地域探测已过期")
+			return errors.New("group member's region probe expired")
 		}
 		if _, ok := Latencies(p, n, s.Config.HardLatencyMs)[f.PhysicalRegion]; !ok {
-			return errors.New("整组没有符合硬延迟的共同机房")
+			return errors.New("group has no common data center within the hard latency limit")
 		}
 		t.NetworkProfile = data
 		t.State = 1
@@ -855,7 +856,7 @@ func (s *Store) DeclineDirect(ctx context.Context, key *pb.MatchDirectIntentReco
 
 func (s *Store) declineDirectOnce(ctx context.Context, key *pb.MatchDirectIntentRecord, payload []byte) (bool, error) {
 	if key == nil || key.Kind != 3 || key.OwnerId == 0 || (key.RequestHigh == 0 && key.RequestLow == 0) || len(payload) == 0 {
-		return false, errors.New("拒战原意图无效")
+		return false, errors.New("decline-battle original intent invalid")
 	}
 	tx, e := s.DB.BeginTx(ctx, nil)
 	if e != nil {
@@ -940,13 +941,13 @@ func scanFormation(s scanner) (*pb.MatchFormationRecord, error) {
 
 // retry_at_ms 同时是工作租约的代次和截止时间，只有当前代次才能提交状态。
 // 租约不续期：所有备战/建房准入期限不超过本代次；失联后须到期才能恢复。
-var ErrWorkLease = errors.New("成局工作租约已失效或被其他副本持有")
+var ErrWorkLease = errors.New("formation work lease expired or held by another replica")
 
 const WorkLeaseMs uint64 = 120000
 
 // ErrAwaitingExpiredOutcome 表示成局已过权威截止、不再发工作租约（2026-10-22 修复，social-match-battle#0）：
 // 自动路径会裁决的(autoTerminalOriginal)只剩到期终局恢复一个出口,其余只能人工处置(formationfix)。判定规则见 awaitsExpiredOutcome。
-var ErrAwaitingExpiredOutcome = errors.New("成局已过权威截止，只能由到期终局恢复或人工处置裁决")
+var ErrAwaitingExpiredOutcome = errors.New("formation passed its authority deadline, only expired outcome recovery or manual resolution can decide it")
 
 // awaitsExpiredOutcome：已持久 Create 原件且已过权威截止的成局，不再发工作租约，也不进 Pending 候选。
 // 原件可裁决的，唯一出口是 RecoverExpiredOutcomes 在原 P→formation 锁内争唯一 SQL 终局，而它要求工作租约已经到期；
@@ -1079,7 +1080,7 @@ func (s *Store) Prepared(ctx context.Context, work *pb.MatchFormationRecord, pid
 		return e
 	}
 	if f.State != 1 {
-		return errors.New("备战所属成局已经进入恢复或终态")
+		return errors.New("formation owning the preparation already entered recovery or a terminal state")
 	}
 	for _, p := range f.Prepared {
 		if p.PlayerId == pid {
@@ -1128,11 +1129,11 @@ func (s *Store) SaveIntent(ctx context.Context, work *pb.MatchFormationRecord, r
 // 能力证明和完整v1正文先于任何Create提交，adopted必须另取原创建回执。
 func (s *Store) SaveSupportedIntent(ctx context.Context, work *pb.MatchFormationRecord, request []byte, capability *battlepb.QueryBattleCreationResponse) ([]byte, error) {
 	if work == nil || capability == nil || capability.TargetInstanceId != work.TargetInstanceId || capability.SupportedOutcomeProtocolVersion != 1 || capability.State != battlepb.BattleCreationState_BATTLE_CREATION_ABSENT {
-		return nil, errors.New("原Battle实例未证明支持终局协议1或已有未知创建")
+		return nil, errors.New("original Battle instance did not prove outcome protocol 1 support or already has an unknown creation")
 	}
 	r := &battlepb.CreateBattleRequest{}
 	if proto.Unmarshal(request, r) != nil || r.BattleId != work.BattleId || r.PlacementOperationId != work.OperationId || r.TargetInstanceId != work.TargetInstanceId || r.OutcomeProtocolVersion != 1 || r.DeadlineMs == 0 {
-		return nil, errors.New("终局协议创建原件不完整")
+		return nil, errors.New("outcome protocol Create original incomplete")
 	}
 	return s.saveIntent(ctx, work, request, capability)
 }
@@ -1163,7 +1164,7 @@ func (s *Store) saveIntent(ctx context.Context, work *pb.MatchFormationRecord, r
 		}
 		f.CreateRequest = request
 	} else if !bytes.Equal(f.CreateRequest, request) || (capability != nil && (f.OutcomeProtocolVersion != 1 || f.PreflightSupportedVersion != 1 || f.PreflightInstanceId != capability.TargetInstanceId)) {
-		return nil, errors.New("持久创建原件或能力证据冲突")
+		return nil, errors.New("persisted Create original or capability evidence conflict")
 	}
 	if e = tx.Commit(); e != nil {
 		return nil, e
@@ -1173,7 +1174,7 @@ func (s *Store) saveIntent(ctx context.Context, work *pb.MatchFormationRecord, r
 
 func (s *Store) RecordBattleAdopted(ctx context.Context, work *pb.MatchFormationRecord, instance string, version uint32) error {
 	if work == nil || instance != work.TargetInstanceId {
-		return errors.New("Battle实际采用版本原件不符")
+		return errors.New("Battle adopted-version original mismatch")
 	}
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -1186,10 +1187,10 @@ func (s *Store) RecordBattleAdopted(ctx context.Context, work *pb.MatchFormation
 	}
 	// 回执可能迟于工作租约；事实属于固定原op/UUID，不能因换worker丢掉明确adopted0。
 	if f.OperationId != work.OperationId || f.TargetInstanceId != work.TargetInstanceId {
-		return errors.New("采用版本回执原操作不符")
+		return errors.New("adopted-version receipt original operation mismatch")
 	}
 	if f.OutcomeProtocolVersion != 1 || f.PreflightSupportedVersion != 1 || f.PreflightInstanceId != instance || f.TargetInstanceId != instance || (f.AdoptedOutcomeObserved && f.AdoptedOutcomeProtocolVersion != version) {
-		return errors.New("缺原发起前能力证据或实际采用回执冲突")
+		return errors.New("missing original pre-launch capability evidence or adopted receipt conflict")
 	}
 	if _, err = tx.ExecContext(ctx, "UPDATE match_formation SET adopted_outcome_protocol_version=?,adopted_outcome_observed=1 WHERE battle_id=?", version, work.BattleId); err != nil {
 		return err
@@ -1238,7 +1239,7 @@ func (s *Store) finish(ctx context.Context, work *pb.MatchFormationRecord, succe
 	// 发房前失败可沿原合同释放；一旦持久Create，运行时ABORTED/连接失败都不等于
 	// 本权威已提交ABORT。保留原票给唯一SQL终局恢复，绝不能先state5或换新轮票。
 	if !success && len(f.CreateRequest) != 0 {
-		return errors.New("已有持久创建原件，失败收尾必须等待唯一SQL终局")
+		return errors.New("persisted Create original exists, failure cleanup must wait for the single SQL terminal outcome")
 	}
 	n, e := now(ctx, tx)
 	if e != nil {

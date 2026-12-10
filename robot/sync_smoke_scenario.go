@@ -123,7 +123,7 @@ var (
 )
 
 // errSyncSmokeNotBumpedYet:摘要相对基线没有任何变化(g 也没变)。S3 据此在预算内重取,而不是立刻判失败。
-var errSyncSmokeNotBumpedYet = errors.New("摘要相对基线没有任何变化")
+var errSyncSmokeNotBumpedYet = errors.New("digest has not changed at all relative to the baseline")
 
 // errSyncSmokeTimeout 是好友请求等回包超时的哨兵(smokeCaller 的 timeoutErr),拼进失败原因。
 var errSyncSmokeTimeout = errors.New("got no reply within")
@@ -249,7 +249,7 @@ func RunSyncSmoke(cfg *config.Config) {
 	if err != nil {
 		fail("S1-digest", "%v", err)
 	}
-	pass("S1-login", "player_a=%d gate_a=%s player_b=%d gate_b=%s 首登摘要=%s 首登待拉取域=%d 个(无本地缓存 = 全部已知域)",
+	pass("S1-login", "player_a=%d gate_a=%s player_b=%d gate_b=%s first_login_digest=%s first_login_domains_to_pull=%d (no local cache = every known domain)",
 		subject.homePlayer, subject.gateAddr(), peer.homePlayer, peer.gateAddr(), syncSmokeDescribe(d1),
 		len(syncSmokeDirtyDomains(nil, d1, registered)))
 
@@ -286,7 +286,7 @@ func RunSyncSmoke(cfg *config.Config) {
 		fail("S2-baseline", "FRIEND_BLOCK went %d -> %d, expected an increase (A just unblocked B and Unblock always bumps this domain for the caller); S1 %s, S2 %s",
 			d1.versions[blockDomain], d2.versions[blockDomain], syncSmokeDescribe(d1), syncSmokeDescribe(d2))
 	}
-	pass("S2-baseline", "基线=%s 相对 S1 的待拉取域=%s", syncSmokeDescribe(d2),
+	pass("S2-baseline", "baseline=%s domains_to_pull_since_S1=%s", syncSmokeDescribe(d2),
 		syncSmokeDomainList(syncSmokeDirtyDomains(&d1, d2, registered)))
 
 	// ---- S3:B 向 A 发好友申请 → A 的摘要只有 FRIEND_REQUEST +1 ----
@@ -337,7 +337,7 @@ func RunSyncSmoke(cfg *config.Config) {
 		fail("S3-dirty-domains", "Domains to pull under the client comparison rule (design 4.3 step 3) = %s, expected only FRIEND_REQUEST; S2 %s, S3 %s",
 			syncSmokeDomainList(dirty), syncSmokeDescribe(d2), syncSmokeDescribe(d3))
 	}
-	pass("S3-only-friend-request", "request_id=%d FRIEND_REQUEST %d→%d g=%d 待拉取域=%s",
+	pass("S3-only-friend-request", "request_id=%d FRIEND_REQUEST %d->%d g=%d domains_to_pull=%s",
 		added.GetRequestId(), d2.versions[friendRequest], d3.versions[friendRequest], d3.generation,
 		syncSmokeDomainList(syncSmokeDirtyDomains(&d2, d3, registered)))
 
@@ -352,7 +352,7 @@ func RunSyncSmoke(cfg *config.Config) {
 	if err := syncSmokeCheckUnchanged(d3, d4); err != nil {
 		fail("S4-unchanged", "After a short reconnect: %v; S3 %s, S4 %s", err, syncSmokeDescribe(d3), syncSmokeDescribe(d4))
 	}
-	pass("S4-reconnect", "gate=%s 摘要=%s 待拉取域=%s", subject.gateAddr(), syncSmokeDescribe(d4),
+	pass("S4-reconnect", "gate=%s digest=%s domains_to_pull=%s", subject.gateAddr(), syncSmokeDescribe(d4),
 		syncSmokeDomainList(syncSmokeDirtyDomains(&d3, d4, registered)))
 	last := d4
 
@@ -371,7 +371,7 @@ func RunSyncSmoke(cfg *config.Config) {
 			fail("S5-visit-unchanged", "After landing in zone %d: %v. The scenes of both zones must read the same core Redis that holds player:{id}:sync_digest; "+
 				"before %s, after %s", sc.VisitZone, err, syncSmokeDescribe(last), syncSmokeDescribe(visit))
 		}
-		pass("S5-visit", "visit_zone=%d gate=%s 摘要=%s", sc.VisitZone, subject.gateAddr(), syncSmokeDescribe(visit))
+		pass("S5-visit", "visit_zone=%d gate=%s digest=%s", sc.VisitZone, subject.gateAddr(), syncSmokeDescribe(visit))
 
 		if err := subject.travelTo(homeZone, sc.SceneConfigId); err != nil {
 			fail("S5-travel-home", "%v", err)
@@ -384,7 +384,7 @@ func RunSyncSmoke(cfg *config.Config) {
 			fail("S5-home-unchanged", "After returning to zone %d: %v; before %s, after %s",
 				homeZone, err, syncSmokeDescribe(visit), syncSmokeDescribe(back))
 		}
-		pass("S5-home", "home_zone=%d gate=%s 摘要=%s", homeZone, subject.gateAddr(), syncSmokeDescribe(back))
+		pass("S5-home", "home_zone=%d gate=%s digest=%s", homeZone, subject.gateAddr(), syncSmokeDescribe(back))
 		last = back
 		crossZone = "checked"
 	}
@@ -423,7 +423,7 @@ func RunSyncSmoke(cfg *config.Config) {
 	if err := syncSmokeCheckUnchanged(last, d6); err != nil {
 		fail("S6-liveness", "After leave + relogin: %v; before %s, after %s", err, syncSmokeDescribe(last), syncSmokeDescribe(d6))
 	}
-	pass("S6-probe", "probe=%s 之后摘要=%s", probe.outcome, syncSmokeDescribe(d6))
+	pass("S6-probe", "probe=%s digest_after=%s", probe.outcome, syncSmokeDescribe(d6))
 
 	// ---- S7:收尾(尽力而为:失败与残留只打 WARN;下一轮的 S2 预清理会再清一次,清不掉才判失败) ----
 	_, rejected, residual, err := subject.rejectPendingFrom(peer.homePlayer)

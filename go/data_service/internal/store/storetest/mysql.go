@@ -127,7 +127,7 @@ func (d *DB) Migrate(ctx context.Context, opts store.MigrateOptions) error {
 	for _, model := range store.TableMessages() {
 		name, ok := proto2mysql.TableNameFromDescriptor(model.ProtoReflect().Descriptor())
 		if !ok {
-			return errors.New("正式模型缺少表名")
+			return errors.New("a formal table model has no table name")
 		}
 		switch name {
 		case "route_meta", "writer_registry", "writer_slot", "writer_lifecycle_receipt", "sql_writer_drain_run", "sql_writer_freeze_ticket", "sql_writer_maintenance_receipt":

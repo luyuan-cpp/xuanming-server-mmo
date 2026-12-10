@@ -28,7 +28,7 @@
 
 ## 客户端给后续UI的入口
 
-客户端仓库：`D:\luyuan\mmorpg-client`。
+客户端仓库：`luhailong-cpp/mmorpg-client`。
 
 - `PlayerFeaturesClient.EquipItem(ulong itemId, uint targetSlot)`：明确目标槽；旧`EquipItem(ulong itemId)`保留默认选槽。
 - `EquipBagModel.Slots(equipment)`：读取服务器槽定义及占用关系，构造所有可见槽。

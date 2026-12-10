@@ -311,7 +311,7 @@ const schemaDriftCheckTimeout = 30 * time.Second
 
 // migrateRemedyCommand 是缺列 / 缺表时打印给运维的补救命令(在 go/db 目录下执行)。
 // -storage-id 是报错里那个存档库的编号(player_store_<编号>_db),-f 用本进程的同一份配置(库名清单、连接参数)。
-const migrateRemedyCommand = "go run ./cmd/migrate -f <本进程使用的 db 配置> -storage-id <存档库编号> -command up"
+const migrateRemedyCommand = "go run ./cmd/migrate -f <db config of this process> -storage-id <player store id> -command up"
 
 // addColumnStmtRe 从 migrate.ProtoSource.Drift 产出的补列语句里解出「表、列」,只用于拼报错。
 // 语句形状由 internal/migrate/plan.go 的 Drift 固定为 ALTER TABLE `表` ADD COLUMN `列` <类型>;
@@ -362,8 +362,8 @@ func assertSchemaUpToDate(ctx context.Context, q migrate.Queryer, model *proto2m
 			return schemaCheckFailed(database, err)
 		}
 		if !applied {
-			return fmt.Errorf("库 %s 缺 %d 张 proto 声明的表且台账 %s 里没有干净的基线,拒绝启动(启动期 DDL 已关闭,缺表会让对应表的每次存盘都以 Error 1146 失败);"+
-				"在 go/db 目录执行 `%s`(先跑基线建表再补列;报 dirty 时按它的提示人工核对)后重启: %s",
+			return fmt.Errorf("database %s is missing %d proto-declared tables and ledger %s has no clean baseline, refusing to start (startup DDL is disabled; every save to a missing table would fail with Error 1146); "+
+				"run `%s` in the go/db directory (it applies the baseline tables before adding columns; if it reports dirty, review by hand as it says), then restart: %s",
 				database, len(missingTables), migrate.SchemaMigrationsTable, migrateRemedyCommand, strings.Join(missingTables, ", "))
 		}
 		for _, name := range missingTables {
@@ -400,15 +400,15 @@ func assertSchemaUpToDate(ctx context.Context, q migrate.Queryer, model *proto2m
 		}
 		missing = append(missing, stmt)
 	}
-	return fmt.Errorf("库 %s 缺 %d 个 proto 声明的列,拒绝启动(启动期 DDL 已关闭,缺列会让对应表的每次存盘都以 Error 1054 失败);"+
-		"在 go/db 目录执行 `%s`(不加 -allow-modify)后重启: %s",
+	return fmt.Errorf("database %s is missing %d proto-declared columns, refusing to start (startup DDL is disabled; every save to an affected table would fail with Error 1054); "+
+		"run `%s` in the go/db directory (without -allow-modify), then restart: %s",
 		database, len(missing), migrateRemedyCommand, strings.Join(missing, ", "))
 }
 
 // schemaCheckFailed 包装「核对本身做不成」的错误。
 // 与 friend / trade 的 ensureSchema 同口径:查不了库结构也拒启,不按「没查出问题」放行。
 func schemaCheckFailed(database string, err error) error {
-	return fmt.Errorf("启动期 schema 核对失败(库 %s),拒绝启动;确认库可达后在 go/db 目录执行 `%s`: %w",
+	return fmt.Errorf("startup schema check failed (database %s), refusing to start; once the database is reachable, run `%s` in the go/db directory: %w",
 		database, migrateRemedyCommand, err)
 }
 
@@ -456,8 +456,8 @@ func assertDriftKeysArePhysicalNames(tables []proto.Message) error {
 			continue
 		}
 		if key != physical {
-			return fmt.Errorf("表名守卫: 消息 %s 的 proto full name 与 OptionTableName %q 不一致;internal/migrate 的 Drift 按 full name 查 information_schema,"+
-				"启动期 schema 核对会对这张表静默失效,拒绝启动(给表 proto 加 package 前,先让 Drift 改按 OptionTableName 取表名)", key, physical)
+			return fmt.Errorf("table name guard: proto full name of message %s differs from OptionTableName %q; internal/migrate Drift looks tables up in information_schema by full name, "+
+				"so the startup schema check would silently skip this table, refusing to start (before adding a package to the table proto, make Drift look tables up by OptionTableName)", key, physical)
 		}
 	}
 	return nil
@@ -607,15 +607,15 @@ func assertTableNameLocked(model *proto2mysql.DB, table proto.Message) error {
 	md := table.ProtoReflect().Descriptor()
 	declared, ok := proto2mysql.TableNameFromDescriptor(md)
 	if !ok || declared == "" {
-		return fmt.Errorf("表名守卫: 消息 %s 未声明 OptionTableName,拒绝按默认表名建表", md.FullName())
+		return fmt.Errorf("table name guard: message %s declares no OptionTableName, refusing to create a table under the default name", md.FullName())
 	}
 	ddl := model.GetCreateTableSQL(table)
 	m := ddlTableNameRegex.FindStringSubmatch(ddl)
 	if m == nil {
-		return fmt.Errorf("表名守卫: 无法从 %s 的建表语句中解析表名: %s", md.FullName(), ddl)
+		return fmt.Errorf("table name guard: cannot parse the table name from the CREATE TABLE statement of %s: %s", md.FullName(), ddl)
 	}
 	if m[1] != declared {
-		return fmt.Errorf("表名守卫: 消息 %s 生成的表名 %q 与 proto 声明 %q 不一致,拒绝启动", md.FullName(), m[1], declared)
+		return fmt.Errorf("table name guard: message %s generates table name %q, which differs from proto-declared %q, refusing to start", md.FullName(), m[1], declared)
 	}
 	return nil
 }

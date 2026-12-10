@@ -1,6 +1,6 @@
 # 存盘直接提交 TiDB:落码规格
 
-> **状态**:2026-12-05:§3.1 认领时抬存盘序号下限已落码(协议字段、go/db 认领事务、scene 存盘状态机、单测),**未编译、未测试**,关掉 §9 第 12 条和第 9 条第一款;同日第二轮补上拒绝应答按写权行序号清记录、两个事件的指标与告警(§3.1「观测」);Java 版未做(§10)。2026-11-12:§1.1 基础属性只存当前血蓝(未编译);§1 的 TiDB 预切已落码(未编译);§5.5、§5.6、§8、§9 里过渡期的说法按现状改正,几条待定项定案。v3 — 2026-11-05:§1.1 按「大小 × 变化频率」重新分行(钱包、背包、位置拆开,退役 kHot、kAsset),每行声明存盘方式,位置只顺带写;第一批代码已写,**未编译、未测试**(§1.1「落码」)。2026-11-06:第二批删掉 `player_database_1` 与 kLegacy1(§1.2),代码已写,**未编译、未测试**。v2 — 2026-10-30,已按对抗评审（原 `docs/handoff/player-save-direct-commit-20261030/spec-review-1.md`，已清理，见 `ccf2840b2`）修正。B1~B7 代码已写,**未编译、未测试**。当时的过渡开关 `PlayerStorePath: redis | direct` 同日已随 B8 删除:直接提交 SQL 是唯一的存盘路径,玩家存档不经过 Redis(§8 末「2026-10-30」一条)。
+> **状态**:2026-12-09 晚:§9 第 13 条补上「复用实体之前先认领」(12-08 原列「不采纳」第一项):换了客户端来复用实体时先以本次路由的代次认领,认领在途的存盘压着,被拒当场不存盘销毁。判死释放在途与无资格撤销([落点释放绑定](./location-release-binding.md) §17.9 第 7 条)两处竞态完全闭合;**未编译、未测试**;Java 版不适用(§10)。2026-12-09:§9 第 8 条第三款(Redis 回退且时钟落后)改为已修:认领被拒的 scene 把写权行的代次报进 `player:{id}:owner_epoch_store_observed`,scene_manager 铸造时越过它,被挡住的玩家重登一次就恢复;**未编译、未测试**;Java 版不适用(§10)。2026-12-08:§9 第 13 条,判死释放在途、持有节点恢复身份之后才落地,加恢复尾段,**未编译、未测试**。2026-12-07:§9 第 8、9 条逐款复核完,**未编译、未测试**。已修:载入放弃时释放写权(§5.4)、会话结束凭证的空行释放围住旧持有者(§4)、认领被拒后用更新的路由代次再认领、资产通道在写权行可能是本实例写下的 `released=1` 时不应用新操作;`EnterChainPool.Size` 按 Little 定律定 512。保留:Redis 回退且时钟落后(写准了恢复路径;12-09 改为已修)。改文档:1205/1213 不隔离连接(代码 10-30 起如此)。同日再修:交接源在册而目标在认领之前死掉时,判死释放等过宽限、同一刻核过 location 与旧交接标记,再围到 location+1(第 8 条第六款,`location-release-binding.md` §18)。Java 版未做(§10)。2026-12-05:§3.1 认领时抬存盘序号下限已落码(协议字段、go/db 认领事务、scene 存盘状态机、单测),**未编译、未测试**,关掉 §9 第 12 条和第 9 条第一款;同日第二轮补上拒绝应答按写权行序号清记录、两个事件的指标与告警(§3.1「观测」);Java 版未做(§10)。2026-11-12:§1.1 基础属性只存当前血蓝(未编译);§1 的 TiDB 预切已落码(未编译);§5.5、§5.6、§8、§9 里过渡期的说法按现状改正,几条待定项定案。v3 — 2026-11-05:§1.1 按「大小 × 变化频率」重新分行(钱包、背包、位置拆开,退役 kHot、kAsset),每行声明存盘方式,位置只顺带写;第一批代码已写,**未编译、未测试**(§1.1「落码」)。2026-11-06:第二批删掉 `player_database_1` 与 kLegacy1(§1.2),代码已写,**未编译、未测试**。v2 — 2026-10-30,已按对抗评审（原 `docs/handoff/player-save-direct-commit-20261030/spec-review-1.md`，已清理，见 `ccf2840b2`）修正。B1~B7 代码已写,**未编译、未测试**。当时的过渡开关 `PlayerStorePath: redis | direct` 同日已随 B8 删除:直接提交 SQL 是唯一的存盘路径,玩家存档不经过 Redis(§8 末「2026-10-30」一条)。
 > **上游**:[总体方案](./player-data-tidb-scaling-plan.md) §3、§4(本文是它 §13 的 A0,细化 A1~A6);[TiDB 决策 §9](./global-data-layer-tidb-decision.md)(方向与键族,本文回答 §9.4)。
 > **现状依据**:三路盘点（原 `docs/handoff/player-save-direct-commit-20261030/survey.md`，已清理，见 `ccf2840b2`）,行号以它为准。标注:[C] 读代码确认,[D] 文档记载,[I] 推断。
 > **用户已定**:玩家数据只放 TiDB;存盘服务放 go/db;关键变化立即存 + 拆出热行;正常运行不丢、不回档;存盘不再按归属区选 topic 和库。
@@ -9,7 +9,7 @@
 
 1. **一张新表 `player_store`,主键 `(player_id, kind)`。** 同一玩家的所有行挨在一起;`kind=0` 是写权行,其余每个 kind 一行,`payload` 是一组字段的序列化结果。一条语句就能读出一个玩家的全部行。
 2. **go/db 提供两个 RPC:`LoadAndClaim`、`Save`。** 都是一个 TiDB 事务,先 `FOR UPDATE` 锁写权行,再判定、再读写。
-3. **写权以 TiDB 写权行为准,代次的铸造不变。** scene_manager 继续在 Redis 里铸造 E(`max(观察+1, 当前毫秒)` [C]),它只是候选值;scene 进场时用它认领,写权行抬到这个值之后,旧持有者的写在 SQL 层被拒。location、handoff、再入屏障这套协调逻辑基本不动。
+3. **写权以 TiDB 写权行为准,代次的铸造不变。** scene_manager 继续在 Redis 里铸造 E(`max(观察+1, 当前毫秒)` [C];2026-12-09 起还要越过认领被拒时报回的写权行代次,§9 第 8 条第三款),它只是候选值;scene 进场时用它认领,写权行抬到这个值之后,旧持有者的写在 SQL 层被拒。location、handoff、再入屏障这套协调逻辑基本不动。
 4. **C++ 内存结构不变。** `PlayerAllData`、loader、Unmarshal 全部不改。存盘时把 `player_database` 按字段投影成若干片段,只发有变化的片段;加载时把片段拼接后 `ParseFromString`,protobuf 的合并语义还原整个消息。字段属于哪一行由 proto 字段选项声明,每一行怎么存由行枚举值的选项声明,漏标启动即失败(§1.1)。
 5. **每个玩家同时只有一个在途存盘。** 结果未知就用同样的内容、同一个序号重试,直到拿到明确结果才发下一笔。脏判断以「上一次确认提交」为基准。
 6. **「SQL 已追平」的判据全部换成事务结果。** 不再需要 Redis 里的 ACK 镜像、PING 探测、补投。
@@ -272,7 +272,7 @@ COMMIT
 
 - **重试之前也要等存盘落定。** 认领带着下限之后多出一种危险:一笔还在重试的存盘如果已经记了序号,认领把写权行抬到它,那一笔晚一步的重试会收到 `EQUAL`,被当成提交了而实际没写。以前只有第一次发送等落定(`RequestClaim`),现在每次发送之前都核(`AttemptClaim`):有未落定的存盘就挂起,落定之后由 `NotifySettled` 重新开始。
 - **认领在途时又记下了新的序号。** 这次带的下限盖不住它。调用方今天不会这么做:载入期间没有实体可存盘;空行释放在有待入场、有进场在途、有未落定存盘时不发,读完 Redis 之后、发送之前还要再核一次(`CollectSessionEndedFacts`)。状态机自己再守一道:认领成功后还有没盖住的记录,而响应里的序号不小于这次带出去的下限(go/db 照办了,多出来的是之后才记的),就不用这次的结果建实体,带着新的下限再认领一次(认领幂等,预算照旧)。重新认领和结果未知共用这 30 秒预算,用完时的 ERROR(`metric=player_store_claim_budget_exhausted`)从 12-05 第三轮复核起把两种原因都写进文案,原来只写「没有结论」,重新认领用完时会误导排查方向。
-- **同一玩家的空行释放至多一笔在途**(2026-12-05 第三轮复核)。`detachedInFlight` 按玩家只记有没有(集合)。两笔释放并发时,先回来的那笔清掉标记,`HasUnsettled` 变假,挂起的认领被 `NotifySettled` 放行、`Seed` 也不再拦,而另一笔还在路上、序号没进下限:同代次重新认领之后它才落库,会把存活实体的写权行 `released` 置 1,之后的存盘全被拒。存盘在途时再发释放同样危险:释放先落库,晚到的那笔存盘被拒,数据丢失。今天唯一的调用方(会话结束凭证)在发送之前同步核过 `HasUnsettledPlayerSave`(`CollectSessionEndedFacts`),碰不到;状态机不把这条押在调用方身上:`ReleaseDetached` 在这名玩家 `HasUnsettled` 为真时不发,同步以 `ok=false`(结果未知)回调,调用方本来就把它当成「这次没释放,下一次请求再来」。不改成按玩家计数:计数能让认领等齐两笔,却拦不住释放抢在存盘之前落库。单测 `DetachedReleaseIsRefusedWhileThePlayerHasUnsettledWork`。
+- **同一玩家的空行释放至多一笔在途**(2026-12-05 第三轮复核)。`detachedInFlight` 按玩家只记有没有(集合)。两笔释放并发时,先回来的那笔清掉标记,`HasUnsettled` 变假,挂起的认领被 `NotifySettled` 放行、`Seed` 也不再拦,而另一笔还在路上、序号没进下限:同代次重新认领之后它才落库,会把存活实体的写权行 `released` 置 1:存盘判定不看 `released`(`decide.go` 的 `decideSave`),下一笔存盘照常提交、把它写回 0(`store.go` 的 `released=VALUES(released)`),但在那之前自动放弃可能把在线玩家当成已离线,正是本节要关的 §9 第 9 条第一款。存盘在途时再发释放更糟:释放的序号更大,先落库之后晚到的那笔存盘判 `OLDER_SEQ` 被拒,空行释放又不带数据行,这笔进度就丢了。(12-07 订正:原写「之后的存盘全被拒」,与判定表不符。)今天唯一的调用方(会话结束凭证)在发送之前同步核过 `HasUnsettledPlayerSave`(`CollectSessionEndedFacts`),碰不到;状态机不把这条押在调用方身上:`ReleaseDetached` 在这名玩家 `HasUnsettled` 为真时不发,同步以 `ok=false`(结果未知)回调,调用方本来就把它当成「这次没释放,下一次请求再来」;它用的 `AwaitCallback` 容许提交期间同步完成(`coroutine_callback.h`),和原有「没发出去」走同一条路。不改成按玩家计数:计数能让认领等齐两笔,却拦不住释放抢在存盘之前落库。单测 `DetachedReleaseIsRefusedWhileThePlayerHasUnsettledWork`。
 - **go/db 比 scene 旧,不认识这个字段。** 它不抬,响应里的序号比带出去的下限小。scene 照常进场(和没有这个字段时一样,退回 §9 第 12 条写的残余),记录留着,下一次认领再带,同时打 ERROR。不为它重新认领:旧 go/db 再认领一次也不会抬,只会白占进场预算。发布顺序本来就是 go/db 先,这只在顺序错了或 go/db 回退时出现。
 - **scene 比 go/db 旧,不带这个字段。** 下限是 0,`GREATEST(save_seq, 0)` 不变,和原来一样。
 - **认领被拒。** 不写写权行,下限不生效。scene 只按应答里库里原来的序号清掉不大于它的记录,其余留着,下一次认领再带。
@@ -324,12 +324,18 @@ COMMIT
 |---|---|---|
 | 写权行不存在 | `NO_OWNER` | 告警(和结果未知同一个节流),保留实体,按结果未知的退避重试 |
 | E < Er | `STALE_OWNER`(带 Er) | 进 `HandlePlayerSaveRejected`,语义不变 |
+| E > Er、持有者 ≠ 实例,请求是无状态的空行释放(会话结束凭证发:不带落点、数据行和审计记录) | 围住并释放:代次抬到 E、持有者清空、`released=1`、`save_seq` 取大,回 `COMMITTED`(带围住之后的值)(2026-12-07) | 会话结束凭证照常落定 |
 | 持有者 ≠ 实例 | `NOT_HOLDER`(E=Er)或 `UNCLAIMED`(E>Er) | 同 `STALE_OWNER` |
 | q = qr | `EQUAL`(幂等成功) | 按提交成功处理。release 重试也走这一格 |
 | q < qr | `OLDER_SEQ` | 迟到副本,无人等待;在途请求收到说明状态错乱,告警后用 qr 重新播种 |
 | 带着数据行,世代 < 库里世代 | `SCHEMA_REGRESSED` | 拒写,告警。不带行的存盘(空行释放)不判倒退,写权行的世代取 `GREATEST` 不被拉低(2026-11-12) |
 | 世代 > go/db 认识的世代 | `SCHEMA_TOO_NEW` | 重试,属发布顺序问题(今天的 C1) |
 | 其余 | 写入,`COMMITTED`。E>Er 时把 Er 抬到 E,`released` 按请求重写 | 提交成功 |
+
+**无状态的空行释放围住旧持有者(2026-12-07,§9 第 8 条第二款;`store.go` 的 `fenceDetachedRelease`,判定函数 `decideSave` 不变)。** 无状态的空行释放只由会话结束凭证发(`ReleaseDetached`:实体已经没了,不带落点、数据行和审计记录;go/db 按 `isDetachedRelease` 认)。发之前 scene 核过交接栅栏是本实例@E,它是路由给 E 这一代的持有者,只是没认领过;它以 E 认领本来就会把旧持有者挤掉,这里做同一件事并释放,与无资格撤销围到 E−1、判死释放抬到 location+1 同一个论证、同一个形状。不围的话凭证写成、location 删掉之后,判死释放够不着,写权行停在旧持有者、`released=0`。
+- 持有者写空、不写请求方:与另两条代为释放一致,不凭空造出一个「现任」(交易判死把 `released=1` 的现任也当现任,会等它)。
+- 序号取大:scene 收到 `COMMITTED` 会清掉不大于 q 的未确认记录(§3.1)。不抬的话,这笔释放更早的一次发送晚于同实例以 E 重新认领才到,会判 `COMMITTED` 把 `released` 置 1。
+- 只围无状态的空行释放:有状态的释放(带落点;不带数据行的也算,如快路径下线、载入放弃发的那一笔)、带数据行或审计记录的存盘照旧 `UNCLAIMED`。发它们的实体没认领过这一代,库里另有持有者,围住可能挤掉正在用写权行的合法持有者、丢它的进度。
 
 **`Save` 进事务前的确定性拒绝:** `INVALID`(E、q、实例为空,或 kind 为 0、负数、重复)、`TOO_LARGE`(payload 超预算)。不碰库。scene 告警,这笔的 q 作废,等下一次变化重试;退出时遇到它就记告警并放弃这一笔,不无限等。E=0 的无 guard 路径删除。
 
@@ -412,7 +418,7 @@ Deadline:go/db 的 zrpc `Timeout` 显式配置并大于 SQL 锁等待 10s(今天
 - **认领放在 `PlayerStoreClient` 里**(`RequestClaim`),和存盘共用传输与「存盘未落定」的判断:存盘或无状态释放在途时先等落定。已有在途的不重发,发送时才从待入场条目取 E,结果未知就重试(认领幂等),30 秒预算(单调时钟)用完报告没有结论,走载入失败。
 - **播种在状态机里做**:`confirmed` 直接取响应的 `rows`,只可能是库里的原字节。
 - **载入结果接旧入口**:`HandlePlayerStoreClaimed` 拼回 `PlayerAllData`、填回元数据(`player_id`、`fence_*`、`persist_schema_gen`、`last_save_seq`),交给 `HandlePlayerAsyncLoaded`。A2′ 闸门、会话栅栏、交易封存都不用改。`LOAD_AND_CLAIM_NO_OWNER` 映射到 `DataNotFound`,其余拒绝和没有结论映射到 `RedisError`,都回 3023。
-- **载入被放弃时回收播种的状态**:没有实体、也没有待入场条目时 `Forget`。写权行留着 `released=0`、持有者是本实例,是 §9.8 接受的残余。
+- **载入被放弃时释放写权、回收播种的状态**(2026-12-07 改,§9 第 8 条第一款):没有实体、没有待入场条目、也没有认领在途时(`ForgetPlayerStoreIfNotHeld`),发一笔不带数据行的释放(`PlayerStoreClient::ReleaseUnusedClaim`:拿已确认的整行当快照,没有脏行,只带 `release`),落定后由 `onSettled` 回收状态。它走有状态的存盘路径:结果未知同序号重试,未确认序号照常记账,`HasUnsettled` 覆盖它,认领、停机排空、交易的排空确认都等它落定。没有可释放的(没认领成功过、有未落定的存盘、上一笔确认提交的已是释放、持久任务不再收)才直接 `Forget`。交易封存的角色也发:释放不带数据行,冻结证据读到的就是释放之后的行。原来只 `Forget`,写权行留着 `released=0`、持有者是本实例,自动放弃要等下次登录。
 - **退役字段**:拼接时只拒绝「更新版本才有的字段」,已退役字段的残留直接丢掉。否则以后退役一个字段,所有存过它的玩家都进不来。
 - **login**:`PlayerStorePath=direct` 时 EnterGame 跳过预加载、不补身份,直接走 `applyLoadedPlayerSession`。
 - **建角**:`data_service` 在建角事务里写 `player_store` 的写权行(E=1、q=1、当前世代、`released=1`、持有者为空)、kProfile(职业、名字、外观、性别;v3 之前职业在 kHot,§1.1);不再写两张旧表,不返回种子原件。其余 kind 没有行,首次进场由 scene 按 `registration_timestamp=0`(也在 kProfile)判新号。这回答了 §9.2。
@@ -425,7 +431,7 @@ Deadline:go/db 的 zrpc `Timeout` 显式配置并大于 SQL 锁等待 10s(今天
 - **PING 快路径**换成 `PlayerStoreClient::RunWhenSettled`:存盘落定时看一次结果。结算的这条回调只看不压存盘,压了也会被拒,原地重试就是死循环;收件箱的 `RequestPersist` 自身有节流。
 - **账本读**:`data_service` 新增 `AccountDirectoryStore.ReadPlayerStoreAsset`,按 `player_route` 选库,一条语句读写权行和 kWallet(v3 之前是 kAsset,§1.1;账本只在钱包行,不读背包)。`GetPlayerAssetOpLedger` 的三种读法(普通、`verify_redis_copy`、`require_sql_commit`)和 `GetPlayerInboxLedger` 都走它:只有一个来源,核验恒真,证据就是账本本身。写权行在、kWallet 行不在是「账本为空」,不是「没有存档」。
 - **自动放弃**:`GetPlayerAssetOpLedger` 加 `read_player_store`,回带 `player_released`。`assetop.Loop` 先问一次:对端走新路径就用 `judgeWithPlayerStore`(`released=1` 代替「没有位置」,与账本同一次读),走旧路径回到原判定,不读 Redis。不给 guild、trade、mail 各加一个开关:判断跟着 data_service 走,不会分叉。
-- **判死释放**:`LeaveScene` 判出 `owner_dead` 时,先释放写权,再删 location;任何一步失败或拿不准就保留 location 重试。释放分三步,与交易判死(`fenceDeadTradeHolders`)同一口径(2026-11-05 起,`go/scene_manager/internal/logic/dead_holder_release.go`、`go/data_service/internal/store/player_store_dead_holder.go`):① `data_service.ReadPlayerStoreHolder` 普通读写权行,记下 (E, H, claim_seq);没有写权行或 E 已比 location 这一代新就没有东西要释放。② H 非空时 scene_manager 向 etcd 做一次线性一致读(与 GO-3 顶替判定共用 `freshRegistryInstances`),H 在册就不释放、回 FailedPrecondition,读不到 etcd 回 Unavailable。判死看的是本副本镜像,可能滞后;判死之后持有进程也可能失租重注册、以同一 UUID 回来,玩家同节点重连复用实体 —— 只比代次的旧实现会照样释放,把在线玩家踢掉。③ `ReleaseDeadPlayerStoreHolder` 带上 `seen`:存档库事务里写权行还是 ① 读到的三列才释放,变了回 FailedPrecondition。① 排在 ② 前面是 ③ 的依据:② 看到 H 不在册,H 之后再认领一定晚于 ①,claim_seq 必变(同实例同代次重登只有它变)。剩下的窗口是 ② 与 ③ 提交之间(一次 RPC)H 重注册且玩家复用实体(不认领,claim_seq 不变);H 在册但不是判死节点上的进程时也不释放:判死节点还没认领(交接不 release,写权行停在仍然活着的交接源上),拿不准它此刻是否还持有这名玩家(交接回滚之后它就是现任);代价是 `released` 保持 0、location 留着,自动放弃与这次清理都等玩家下次进场或那个进程下线,归入 §9 第 8 条已接受的残余。两处都不丢不盖。事务里 E 抬到 `location 这一代 + 1`、持有者清空、`released=1`。库里已比它新就不动,所以幂等。不带 `seen` 的只按代次释放留给无资格撤销之后的补释放(`location-release-binding.md` §17)。代次用 location 记的这一代,不用之后才读的 `owner_epoch` 键:这期间另一路 `EnterScene` 可能已经接手、铸了新代次,拿新值释放会把刚接手的新持有者围掉(它已认领就丢认领后未提交的进度,没认领就进不了场)。location 没记代次时不释放,下一次认领照样抬代次把旧持有者挡住。写在 data_service 是因为它已有跨库写、scene_manager 已有它的客户端和独立密钥,不用给 scene_manager 再接一条 go/db 的发现与鉴权。`EnterScene` 判死接管不用调:新认领抬 E 就把旧持有者挡住了。
+- **判死释放**:`LeaveScene` 判出 `owner_dead` 时,先释放写权,再删 location;任何一步失败或拿不准就保留 location 重试。释放分三步,与交易判死(`fenceDeadTradeHolders`)同一口径(2026-11-05 起,`go/scene_manager/internal/logic/dead_holder_release.go`、`go/data_service/internal/store/player_store_dead_holder.go`):① `data_service.ReadPlayerStoreHolder` 普通读写权行,记下 (E, H, claim_seq);没有写权行或 E 已比 location 这一代新就没有东西要释放。② H 非空时 scene_manager 向 etcd 做一次线性一致读(与 GO-3 顶替判定共用 `freshRegistryInstances`,读出 H 占着哪个节点号),读不到 etcd 回 Unavailable。H 在册、占着判死的节点号(或认不出节点号)就不释放、回 FailedPrecondition:判死看的是本副本镜像,可能滞后;判死之后持有进程也可能失租重注册、以同一 UUID 回来,玩家同节点重连复用实体 —— 只比代次的旧实现会照样释放,把在线玩家踢掉。H 在册、占着别的节点号时,是判死节点在认领之前就死了,写权行停在仍然活着的上一任上,典型是交接源(交接不 release)。这时要等这份 location 的等待走过无资格撤销的宽限,再用一条 MGET 同一刻读到 location 没变、没有比 location 这一代旧的交接标记,才往下走(2026-12-07 起,§9 第 8 条第六款)。论证见 `location-release-binding.md` §18.5:交接源只能凭回滚采纳,回滚要凭那份旧标记,而比 location 这一代旧的标记不会再被写出来。③ `ReleaseDeadPlayerStoreHolder` 带上 `seen`:存档库事务里写权行还是 ① 读到的三列才释放,变了回 FailedPrecondition。① 排在 ② 前面是 ③ 的依据:② 看到 H 不在册,H 之后再认领一定晚于 ①,claim_seq 必变(同实例同代次重登只有它变)。② 与 ③ 提交之间 H 在判死节点上重注册、玩家换了客户端来复用实体时,复用之前先以 E 认领(2026-12-09,§9 第 13 条「补全」):认领先落地,claim_seq 变了,③ 落空;③ 先落地,认领被拒,实体当场销毁,玩家重登从库里载入。没有重连的,持有者存活租约让这种判死走不到这里;租约也续不上时,由持有节点的恢复尾段在一个补存间隔内发现,丢失上限 5 秒(2026-12-08)。③ 因此必须用请求 ctx,恢复尾段的长度按它的截止时刻定。事务里 E 抬到 `location 这一代 + 1`、持有者清空、`released=1`。库里已比它新就不动,所以幂等。不带 `seen` 的只按代次释放留给无资格撤销之后的补释放(`location-release-binding.md` §17)。代次用 location 记的这一代,不用之后才读的 `owner_epoch` 键:这期间另一路 `EnterScene` 可能已经接手、铸了新代次,拿新值释放会把刚接手的新持有者围掉(它已认领就丢认领后未提交的进度,没认领就进不了场)。location 没记代次时不释放,下一次认领照样抬代次把旧持有者挡住。写在 data_service 是因为它已有跨库写、scene_manager 已有它的客户端和独立密钥,不用给 scene_manager 再接一条 go/db 的发现与鉴权。`EnterScene` 判死接管不用调:新认领抬 E 就把旧持有者挡住了。
 - **交易冻结证据**:`SQLRoleFreezeVerifier.UsePlayerStore` 后读 `player_store`,版本取写权行,摘要覆盖这名玩家所有行的所有列(`claim_seq` 除外:它不是存档内容,冻结期间也没有人能认领);初始提交判定改成「所有行还是 (1, 1)」。
 - **维护恢复**(`verifyMaintenanceRecovery`)建立在 Redis 屏障和两张旧表的提升上,当时在新路径上先拒绝。2026-11-12 核对:它和拒绝码都已随旧路径删除,新路径**不做**单独的恢复证明。持有进程崩溃后卡住交易冻结的情况由交易判死处理(`fenceDeadTradeHolders`,`go/data_service/internal/store/account_role_dead_holder.go`),与上面「判死释放」同一口径。
 
@@ -547,12 +553,112 @@ FIFO 依赖要逐处拆掉:PING 快路径、A2′ 先于 GET、重连补发顺�
 5. **副本数门禁**:`replicas ≤ PartitionCnt` 是旧的 Kafka 消费约束,已不在部署脚本里(2026-11-12 核对:`k8s_deploy.ps1` 里搜不到 `PartitionCnt`);go/db 的副本数现在由连接总账核对(`Get-MysqlConnectionLedger`)。写者 roster 上限 1024 [C] 够用。
 6. **relocate、合服**:不做按玩家搬库(负责人 2026-10-31 定,总体方案 §7、§7.2),relocate 在新路径上保持 fail-closed;扩容以逻辑库为单位整库搬(`tools/dbmove`,[全层水平扩展规格](./horizontal-scale-logical-db.md) §8)。别名合服见总体方案 §7.1。
 7. **快照**:2026-11-11 起快照请求随存盘进审计发件箱,整档由 go/db 在提交事务里按提交后的行拼出来,再由转发循环投 Kafka([审计发件箱](./player-audit-outbox.md) §6.2);scene 不再把整份存档直接发 Kafka。恢复路径本来就没有 [C]。
-8. **可接受的残余(评审确认)**:`released=0`、持有者活着却没有实体(`PL:6554`、载入放弃)时,放弃要等到下次登录,不丢不复制。进程退出不一定能解:判死释放要求 location 还在,接管后凭证回 `UNCLAIMED` 或被撤销时 location 已删,库里停在旧持有者、`released=0`。Redis 回退且时钟落后时 E<Er,进场失败到时钟追上:不做专用运维工具(2026-11-12 定),它失败关闭、不丢不盖,只影响这名玩家进场,时钟追上之后自己恢复。旧 scene 读新世代行被拒:2026-11-12 已改,旧 scene 照常认领并原样带回不认识的内容(混版本设计 §5.2、§15 v0.15)。1205/1213 之后隔离连接:保持(2026-11-12 定),这两类错误之后连接上的事务状态不可信,换一条连接是稳妥的做法;代价是一次建连加会话固定(十几条语句),只在出错时发生,不在热路径上,压测看 `writer_gate_seconds{phase="pin"}` 的次数复核。
-9. **评审时接受不修的残余**:
+8. **评审时登记的残余,2026-12-07 逐款复核(未编译、未测试)**。原文是「可接受的残余(评审确认)」;负责人的口径是查出的问题现在修、不留残余,修不了的写明原因。逐款结论如下。
+   - **第一款 载入放弃后写权行停在本实例:已修。**
+     - 原文:`released=0`、持有者活着却没有实体(`PL:6554`、载入放弃)时,放弃要等到下次登录。
+     - 改法:认领成功过、载入却放弃了(待入场条目被拒、载入失败、排空时不准入、认领回来实体却没建出),`ForgetPlayerStoreIfNotHeld` 发一笔不带数据行的释放,落定后回收状态(§5.4)。
+     - 顺带改了 `Start`:发号之后把序号抬到不低于已确认提交的序号 + 1。没有实体时发号器可能没观察过认领带回的序号,发出来的号会判 `OLDER_SEQ`,或者判 `EQUAL` 被当成已提交。
+     - 不采纳:
+       - 沿用会话结束凭证的一次性 `ReleaseDetached`:它不重试,序号可能落后于库里。
+       - 每次 `Forget` 都释放:交接源销毁实体也会走到,每次跨节点换图多一笔 TiDB 写。
+       - 单独起一个重试循环:和状态机重复。
+     - 单测:`PlayerStoreClientTest` 的 `UnusedClaimIsReleasedWithoutDataRows`、`UnusedClaimIsNotReleasedWhenThereIsNothingToRelease`、`SaveSeqStaysAboveTheCommittedSeqWhenTheGeneratorLags`;`cross_zone_test` 的 `ClaimedButRefusedEntryReleasesThenForgetsTheSeed`。
+   - **第二款 进程退出解不了:已修。**
+     - 原文:判死释放要求 location 还在;接管后凭证回 `UNCLAIMED`,或者被撤销时,location 已删,库里停在旧持有者、`released=0`。
+     - 「凭证回 `UNCLAIMED`」那一支:新路由的持有者在 E 下没认领过就结束会话,凭证的空行释放原来回 `UNCLAIMED`,凭证照写、location 删掉,写权行停在旧持有者。交接源活着而实体已销毁、接管时旧持有者已死,都会走到这里。
+     - 改法:go/db 对这一格的无状态空行释放围住旧持有者并释放(§4 判定表与表后说明)。
+     - 「被撤销」那一支:无资格撤销先把写权行围到候选代次再撤(`location-release-binding.md` §17),已经收口。
+     - 不采纳:
+       - 每次下线由 scene_manager 围一次写权行:每次下线多一个 TiDB 事务。
+       - 给 `holder_instance` 建索引、按节点死亡扫描:有索引成本,还要逐行核持有者租约。
+       - 交接时由源端释放:每次换图多一笔写。
+       - 有状态的释放也围:可能挤掉合法持有者、丢它的进度。
+     - 单测:`TestSave_DetachedReleaseWithANewerEpochFencesAndReleases`、`TestSave_OnlyADetachedReleaseFencesAnUnclaimedRow`。集成测试:`TestIT_DetachedReleaseFencesAnUnclaimedRow`(`-tags=integration`)。
+   - **第三款 Redis 回退且时钟落后,E≤Er:2026-12-09 已修(未编译、未测试)。** 12-07 的结论是「保留」,原文留在本款末尾作历史。当天加载链窗口(r5-load)按负责人口径要求现在修:原来不采纳的理由「要改标记 Lua 和跨语言协议,只为一个双重故障」只是成本理由,不是修不了。随后「独立复核认领存盘序号下限两轮改动」窗口落了 Go 一侧,写到一半遇上 12-07 07:4x 的宕机;12-09 由它派出的窗口接着做完 C++ 一侧、测试和文档。
+     - 怎么出事:玩家域 Redis 退回到早于某次已被认领的铸造的状态(从旧备份恢复、落后的副本被提升),`owner_epoch` 计数退到写权行的代次 Er 之下;这次铸造的 scene_manager 墙钟又比丢掉的那次铸造慢,max(观察值 + 1, 墙钟) 仍不大于 Er。新持有者以这个 E 认领:E<Er 回 `STALE_OWNER`,E=Er 回 `NOT_HOLDER`(同代次已归别的实例)。载入失败,不丢不盖;但每次重登铸出的代次都同样被拒,玩家一直进不了场,直到墙钟追上 Er。时钟慢多久,就挡多久。
+     - 改法:Lamport 时钟 / HLC 的接收规则。发号方以外的一方见过更大的代次,就把它报给发号方,发号方下一次发号先越过它。
+       1. scene 认领被拒(`STALE_OWNER` / `NOT_HOLDER`,应答带写权行的 owner_epoch)时,把这个代次写进 `player:{id}:owner_epoch_store_observed`。写入用 Lua `kRecordStoreObservedOwnerEpochLua`,只升不降,EX 7 天(`player_ownership_comp.h`)。发送在 `PlayerLifecycleSystem::HandlePlayerStoreClaimed`,发出去就不管。路由已给了更大代次的那种拒绝,认领状态机直接换代次重认领(第 9 条第二款),不走这里。
+       2. scene_manager 每次铸造多读一次这把键(与玩家其余键同 slot),铸造值取 max(观察值 + 1, 存档观察值 + 1, 墙钟)。代码在 `owner_epoch.go` 的 `mintTargetEpoch`、`storeObservedOwnerEpoch`,以及 `changesceneutil.go` 的 `placePlayerLocationCtx`。代次仍然只由 scene_manager 在铸造 Lua 里推进,scene 只报告它见到的值。
+       3. 恢复路径:认领被拒、报上 Er;客户端收到 `kEnterSceneFailed` 断开;会话结束凭证、删 location(同下面历史原文的 1~3 步);下一次进场铸出的代次不小于 Er + 1,认领成功。被挡住的玩家重登一次就恢复,与墙钟何时修好无关。
+     - 为什么不影响安全:这把键只是活性提示,不参与任何围栏判定。写权的围栏仍是 TiDB 写权行,认领和存盘都在 go/db 事务里比代次。键丢了、过期了、被下一次 Redis 回退吞掉、读到坏值,最坏是多被拒一次:再被拒、再报一次,下一次铸造就越过了。写入只升不降,铸造取 max,值再大也不会让代次倒退。铸造单调、同一个值不铸两次,仍由铸造 Lua 的比较并写保证。键里的值到了铸造上限时,按原有的上限检查失败关闭;真实的写权行代次到不了那里。
+     - 读和写之间不要求原子:铸造读完这把键之后才写进来的值,这一次没越过,认领再被拒一次、再报一次,下一次就越过了。所以铸造 Lua 不用改,也不用把这把键加进它的 KEYS。
+     - 观测:
+       - 指标 `scene_manager_owner_epoch_mint_store_ahead_total`:存档观察值大于 Redis 计数的铸造,即计数落在写权行后面。对应告警 `SceneManagerOwnerEpochMintStoreAhead`(`deploy/k8s/owner-epoch-alerts.yaml`),同时打 ERROR。正常为 0。判死释放把写权行抬到 location 这一代 + 1,Redis 计数要等下一次铸造才越过它,这期间恰好有旧代次的认领被拒,也会偶发一次;无资格撤销只把写权行围到当前计数,触发不了它。
+       - scene 报不出去时打 WARN。
+       - 时钟告警 `SceneManagerOwnerEpochMintClockBehind` 不变,处置仍是修 NTP;只是修好之前,玩家已经能进场。
+     - 单测(未编译、未运行):
+       - Go:`TestMintTargetEpoch` 补存档观察值的各档;`TestEnterScene_MintStepsPastTheStoreObservedEpoch`(计数回退到 5、写权行在墙钟前一分钟,键、location、下发的路由三处都越过它;坏值不挡人);`TestStoreObservedOwnerEpochScriptKeepsTheMax`(取 C++ Lua 原文在 miniredis 上跑:只升不降、位数不同、uint64 上限、坏入参、坏旧值;写下的值 scene_manager 读得回);`ownerepoch` 包的键形与同 slot。
+       - C++:`PlayerStoreDirectEcs.RefusedClaimReportsTheRowOwnerEpochToSceneManager`(只有 `STALE_OWNER` / `NOT_HOLDER` 且带代次才报,报的是写权行的代次,入场照旧失败);`CurrencyTest.PlayerDomainRedisKeysMatchGoContract`(键形、存活秒数、同 slot)。
+     - 不采纳:
+       - r5-load 的方向一,凭证标记带回 Er、scene_manager 在 LeaveScene 抬 `owner_epoch`:要改 "E:t" 标记格式、标记 Lua 和 Go 的解析;只覆盖会话结束这一条路;LeaveScene 删 location 的同一段 Lua 里还要抬键。观察键只多一把键、铸造只多一次 GET,覆盖所有铸造路径(首次落点、交接、跨 zone)。
+       - r5-load 的方向二,持久化身号作代次高位(ZooKeeper zxid 的做法):识别出一次 Redis 回退就把化身号加 1,之后铸的代次一律更大。所有比较代次的地方、代次的取值范围(现在是小于 2^53 的毫秒墙钟)都要跟着改,还要能可靠识别每一次回退。接收规则只在出事的那名玩家身上按需越过,改动面小得多。
+       - scene 直接抬 `owner_epoch` 键:破坏「只有 scene_manager 推进代次」;这把键还被 location、交接标记的 Lua 拿来比对,location 还在时抬它会让那些比对失效。
+       - 铸造前先读 go/db 的写权行:每次首次落点多一次跨服务读、多一个依赖;scene_manager 也不知道哪次铸造会碰上回退,只能每次都读。
+       - 普通 SET(后写者赢):两条拒绝应答乱序到达时会把大值改小。接收规则要的是取最大,所以用 Lua 做只升不降的写入。
+       - 在 Lua 里直接比字符串或转成数字:Redis 的 Lua 按 `LC_COLLATE` 比字符串;转成数字是 double,超过 2^53 不精确。所以先比位数,再逐字节比。
+     - 值得记的做法:
+       - 发号方的计数可能回退时,不靠墙钟或人工补种,而是让见过持久值的一方报回来,发号方取 max 越过。持久的围栏(TiDB 写权行)管安全,报回来的值只管活性,所以它可以丢、可以过期,读写也不必原子。
+       - 十进制字符串的只升不降写入:先比位数、再逐字节比,不经过 double,也不依赖 locale。
+     - **原结论(2026-12-07,作历史保留):保留,理由复核成立。**
+       - 前提是两个独立故障同时发生:
+         - 玩家域 Redis 退回到早于「已经 WAITAOF 确认落盘的铸造」的状态。只有整库从旧备份恢复才会这样,普通崩溃丢不了已确认的铸造。
+         - 这次铸造的 scene_manager 墙钟比丢掉的那次铸造还慢,慢过两次铸造的间隔。
+       - 后果失败关闭:认领回 `STALE_OWNER`(带 Er),载入失败,不丢不盖。
+       - 恢复路径:原文写「时钟追上之后自己恢复」,不准确,因为同节点重进不铸造。实际是:
+         1. 客户端收到 `kEnterSceneFailed`,断开。
+         2. 会话结束凭证发空行释放,回 `STALE_OWNER`,算落定。
+         3. 写凭证,删 location。
+         4. 下一次进场按首次落点铸 max(观察值 + 1, 墙钟)。墙钟修好之后,这一次就越过 Er。
+       - 告警:`SceneManagerOwnerEpochMintClockBehind`(`deploy/k8s/owner-epoch-alerts.yaml`),处置是修 NTP。2026-11-12「不做专用运维工具」的决定不变。
+       - 不采纳:
+         - scene 自己抬 Redis 代次:破坏「只有 scene_manager 在 EnterScene 推进代次」的不变量。
+         - 每次铸造先读 go/db:每次首次落点多一次跨服务读、多一个依赖。
+         - 凭证标记带回 Er,让 scene_manager 抬键:要改标记 Lua 和跨语言协议,只为一个双重故障;修时钟才是根治。
+   - **第四款 旧 scene 读新世代行被拒:2026-11-12 已修,移出残余。** 旧 scene 照常认领,原样带回不认识的内容(混版本设计 §5.2、§15 v0.15)。
+   - **第五款 1205/1213 之后隔离连接:原文与代码不符,已改文档。**
+     - 原文写「保持隔离」(11-12 定)。代码自 2026-10-30 起已经不隔离。
+     - `go/shared/authoritysql/driver.go` 的 `classify` 把 1205、1213、9007 判成确定的事务中止,连接照常还给池;只有传输中断和结局未知才隔离连接(`failLocked`)。依据见 `player-data-tidb-scaling-plan.md` 的 10-30 修正。
+     - 这两类错误回滚的是整个事务,连接上不留会话状态,换连接是多余的成本。scene 按结果未知,用同一个序号重试,go/db 判 `EQUAL` 或照常提交。
+   - **第六款 交接源在册、交接目标在认领之前死掉:2026-12-07 已修(未编译、未测试)。**
+     - 原状:§5.5 的判死释放遇到写权行的持有者 H 在册、却不是判死节点上的进程时,不释放。`released` 保持 0、location 留着,自动放弃和这次清理要等到玩家下次进场(新认领抬代次挡住 H)或 H 下线。只影响活性,不丢不复制。
+     - 难点:H 可能已经通过交接回滚采纳了更新的代次。采纳之后 H 不再认领,直接按回滚代次存盘;这时写权行若已被围到 location+1、持有者清空,go/db 判 `NOT_HOLDER` 或 `UNCLAIMED`,H 被废黜,玩家被踢。
+     - 改法(选定):
+       - etcd 复核读出 H 占着哪个节点号。H 在判死节点上(或认不出节点号)照旧不放。
+       - H 在别的节点上时,先等这份 location 的等待走过 `UnqualifiedHolderRevokeGraceSeconds`;再用一条 MGET 同一刻读到 location 没变、没有比 location 这一代旧的交接标记(写坏按还在算);才按读到的写权行围到 location+1。
+       - 新增结果标签 `released_holder_elsewhere`、`holder_elsewhere_waiting`、`handoff_marker_present`、`location_changed`。代码在 `dead_holder_release.go`、`owner_replaced.go`。
+     - 论证(与 `location-release-binding.md` §17.6 第 3 条同款,全文见 §18.5):
+       - 交接源只能凭回滚写进 location 的回执采纳。
+       - 回滚(`luaRollbackPlayerPlacement`)要求铸出 location 这一代时所凭的交接标记原样还在。那份标记比 location 这一代旧。
+       - 写标记的脚本(`kPublishMarkDirectLua`、`kCredentialMarkLua`)都要求 `owner_epoch` 等于标记自己的代次,而 `owner_epoch` 只进不退,所以旧标记没了就不会再回来。
+       - 同一刻读到 location 没变,说明回滚没发生过;旧标记已经没了,以后也回滚不成。交接源从此采纳不到这次回滚,围写权行不会踢掉一个采纳了回滚的现任。
+       - 宽限只管节奏,正确性不依赖任何一方的时钟。
+     - 没采纳的方案(理由见 §18.6):
+       - 宽限到了不分节点就放:会踢掉在判死节点上重注册回来的进程。
+       - 只靠宽限加复核 location(本轮初稿):回滚的 Redis 调用不受请求截止约束,采纳也不核冻结上限,要假设两个进程都不停顿。
+       - 先 INCR `owner_epoch`、删 location,再围写权行:前者会和铸造结果未知的处理相互作用,后者丢了重试锚点。
+       - 围写权行时保留持有者:要改 data_service、proto 和 go/db 的判定语义。
+       - C++ 采纳路径补上限检查。
+       - 回滚 Lua 加屏障键。
+     - 单测:`TestLeaveScene_OwnerDeadHandoverSourceReleasedOnlyAfterGrace`、`TestReleaseDeadPlayerStoreHolder_HandoverSourceRereadsLocationAfterTheGrace`、`TestReleaseDeadPlayerStoreHolder_HandoverSourceWaitsForOlderHandoffMarker`、`TestReleaseDeadPlayerStoreHolder_HandoverSourceGraceFollowsConfig`、`TestAllocationInstancesUnknownNodeIsEmpty`,完整列表见 §18.7。
+9. **评审时接受不修的残余(第一款 2026-12-05 关,其余三款 12-07 处理完;每款写了结论)**:
    - **无状态释放结果未知后晚到**:分区时释放回结果未知,同节点重登并认领,旧请求之后才落地,q 更大,判 `COMMITTED`,库里 `released=1` 而实体还在。持有者不变,后面的存盘不受影响;加载后第一笔是强制写,会把它清掉,窗口不超过一次定时存盘(约 60 秒)。这段时间自动放弃可能把玩家判成不在线,但它还要过 `AbandonSafetyGap`,而操作投递时 `LastSendMs` 是新的,实际挡得住。**2026-12-05 已关(§3.1,未编译)**:这一笔释放的序号被记下,重登的认领把写权行抬到不低于它,旧请求晚到判 `EQUAL` 或 `OLDER_SEQ`,不再置 `released`。go/db 比 scene 旧时不抬,仍是这里写的残余。
-   - **旧 E 的认领被拒**:认领在途时条目被新路由覆盖,而旧 E 已经低于库里,回 `STALE_OWNER` 就走载入失败,不用新 E 再试。要在几毫秒内跨三跳才碰得到,失败关闭,客户端重登即可。
-   - **自动放弃的多重故障窗口**:退出存盘已提交 `released=1`,玩家重连取消退出;scene 到 go/db 持续不通,清 `released` 的那一笔一直失败;操作在此期间被应用;guild 到 scene 也断了超过 `AbandonSafetyGap`(缺省 1 小时),`LastSendMs` 不再刷新。恢复后放弃退款,scene 又提交成功,就是一物两得。要几个长故障同时发生,不属于「正常运行不丢」的范围,接受;上线前再复核一次。
-   - **login 的 apply 阶段占住 `PreloadPool` 的工作线程**:新路径没有预加载,`onPreloadComplete` 在工作线程上同步跑完,里面有对 scene_manager 的同步调用。旧路径的缓存命中分支已经是这样;压测时看 `entergame_total{result="pool_saturated"}`,不够就调大 `PreloadPool.Size`。
+   - **旧 E 的认领被拒:2026-12-07 已修(未编译)。**
+     - 原文:认领在途时条目被新路由覆盖,而旧 E 已经低于库里,回 `STALE_OWNER` 就走载入失败,不用新 E 再试。
+     - 改法:`RunClaimAttempt` 收到 `STALE_OWNER` 或 `NOT_HOLDER`,而待入场条目给出的代次严格大于这次发出的,就立刻用新代次再认领。认领幂等,预算照旧;每次都要求代次严格变大,不会空转。没有更新的代次才照旧走载入失败。
+     - 单测:`RefusedClaimIsRetriedAtOnceWithTheNewerRoutedEpoch`、`RefusedClaimWithoutANewerRoutedEpochIsReported`。
+   - **自动放弃的多重故障窗口:2026-12-07 已修(未编译)。**
+     - 原文:退出存盘已提交 `released=1`,玩家重连取消退出;scene 到 go/db 持续不通,清 `released` 的那一笔一直失败;操作在此期间被应用;guild 到 scene 也断了超过 `AbandonSafetyGap`(缺省 1 小时),`LastSendMs` 不再刷新。恢复后放弃退款,scene 又提交成功,就是一物两得。
+     - 改法:scene 资产通道第 5 步多一道闸。写权行可能是本实例写下的 `released=1` 时(`PlayerStoreClient::MayBeMarkedReleased`:上一笔确认提交的是释放,或有释放在途、排队),不应用新操作,也不记中止占位,回 `RETRY`(`kAssetPlayerNotHere`),同时请求一笔存盘把 `released` 清回 0。Go 按原 seq 重投,清掉之后照常处理。
+     - 证明:某笔操作在 t 时应用之后,写权行要再变成 `released=1`,只有两种可能。一是本实例之后发的释放,它的快照取在 t 之后,账本里有这条 seq,放弃方看到「已见」。二是别人代为释放或抬代次,本实例之后的存盘全被拒,内存里的应用永远落不了库,退款是唯一终局。两种都不会一物两得,所以不再依赖「几个长故障同时发生」的概率。
+     - 这道闸只属于资产通道:收件箱没有按 `released` 放弃的路径,`player_mutability.h` 的可改判定不变。
+     - 不采纳:放弃事务里抬代次(同节点重登不铸造,会把在线玩家挡在外面);把放弃记进账本(账本会被 scene 的下一笔存盘整行覆盖)。
+     - 单测:`AssetOpSystemTest.MaybeReleasedStoreRowRetriesAndRequestsAClearingSave`、`PlayerStoreClientTest.MayBeMarkedReleasedHoldsUntilALaterSaveCommits`。
+   - **login 的 apply 阶段占住 `EnterChainPool` 的工作线程:2026-12-07 按标准定。**
+     - 原文:新路径没有预加载,入场链在工作线程上同步跑完,里面有对 scene_manager 的同步调用;压测时看 `entergame_total{result="pool_saturated"}`,不够就调大 `EnterChainPool.Size`。
+     - 结论:这是设计上的并发准入,不是缺陷。池是非阻塞提交的上限,池满时链不启动,EnterGame 回 `kLoginEnterGameBusy`(确定没受理),不在 login 里排队,也不把更多并发压到下游。
+     - 大小不等压测,按 Little 定律先定:开新区时单个 login 峰值 2,500 个新号/s × 整段 apply 100 ms = 250 条链同时在跑,留一倍余量,`EnterChainPool.Size` 定 512。`go/login/etc/login.yaml`、`deploy/login-stack.linux/login.yaml` 和代码缺省三处一致,依据见容量模型 §4.4。
+     - L-14 压测复核这个数:出现 `pool_saturated` 时,先看 `entergame_apply_*` 各阶段是不是下游变慢,再决定调不调。
+     - 顺带改了两处与代码不符的注释(写的是池满回 `kLoginInProgress`)。池原名 `PreloadPool`,是预加载时代留下的;2026-12-07 已改名 `EnterChainPool`,配置键、代码、日志标签(`[enter-chain-pool]`)和测试一起改,未上线,不留旧键。
 10. **按表授权的部署**:维护排空的计划文件里 `tables` 要列出 `player_store`(`maintenance_drain.ps1` 逐表核对 `$Plan.tables`),go/db 和 data_service 的运行账号都要 `SELECT,INSERT,UPDATE`。旧路径的 `save_barrier_restore` 已删除,不再有靠读这张表判断新旧路径的工具。
 
 11. **崩溃的持有者卡住角色交易(2026-10-30 定,B7 留下的待决项)**。崩溃的 scene 实例永远不发 `AckDrain`,它的 `account_role_admission` 也永远不关,交易会卡在 FREEZING,取消卡在 CANCEL_PENDING,这个角色之后每一笔交易都会再次卡住。旧的人工恢复工具建立在 Redis 屏障和两张旧表上,已删除。
@@ -567,7 +673,7 @@ FIFO 依赖要逐处拆掉:PING 快路径、A2′ 先于 GET、重连补发顺�
       2. 这份实体不经认领就带上了同一个 E:路由回滚后采纳新 E,或墙钟落后时铸 E+1 而复用实体(§4 三条要点第一条)。它的存盘判 `NOT_HOLDER`,实体不存盘销毁;location 还记着 (本节点, E) 时,玩家再进场不铸造,同节点以 E 重新认领成功。
       3. 被拒那笔请求更早的一次发送还在路上:scene 一侧传输断开,按结果未知重发并拿到 `NOT_HOLDER`;收到前一次发送的 go/db 副本没察觉,在方法超时(12 秒,`go/db/etc/db.yaml`)之内、锁写权行之前卡住,晚于重新认领才执行。
     - **后果**:旧实体那一笔的脏行写进库里。新实体只重写与它认领时读到的内容不同的行,库里成了两份快照按行拼起来的结果(比如背包行是旧实体的,货币行是新实体的)。
-    - **为什么没当缺陷报**:前两个条件是已登记的残余(`dead_holder_release.go` 文件头残余第 2 条,由持有者存活租约收口;[落点释放绑定](./location-release-binding.md) §17),第三个要在一次 RPC 超时之内走完被拒、销毁、重登、认领。三个叠在一起才成立。
+    - **为什么没当缺陷报**:前两个条件出自已登记的两处窗口:判死释放在途时持有者重注册并复用实体(`dead_holder_release.go` 文件头;持有者存活租约与恢复尾段两层收口,见第 13 条),无资格撤销与复用实体的竞态([落点释放绑定](./location-release-binding.md) §17.9 第 7 条)。2026-12-09 起换了客户端的复用先认领,这两处窗口都已闭合(第 13 条「补全」)。第三个要在一次 RPC 超时之内走完被拒、销毁、重登、认领。三个叠在一起才成立。
     - **关法一(不采纳):存盘请求带 `claim_seq`**。认领应答带回 `claim_seq`,存盘带上它,go/db 判到与写权行不一致就拒绝。坑在认领不幂等:认领没有回音时 scene 退避重试(`ScheduleClaimRetry`),旧尝试的应答按 `attemptGen` 丢弃,但它在 go/db 照样可能执行,每执行一次 `claim_seq` 加 1。重试先执行并回了应答、旧尝试后执行时,实体手里的值比写权行小 1。今天这没有后果(同值重写,数据行不动);加了这道判定,这份存活实体之后的每一笔存盘都被拒,实体被当成已废黜销毁。这只要认领的一次发送断在传输上、而 go/db 那边还在执行就碰得到(一个故障),比要关掉的那一族容易得多。另外 `claim_seq` 定案时写明不进 scene 协议([全层水平扩展规格](./horizontal-scale-logical-db.md) §6)。
     - **关法二(2026-12-05 已落码,§3.1):认领时抬序号下限**。scene 给每名玩家记「本实例发过(含无状态释放)、还没确认提交的最大存盘序号」:一次发送被接纳了、没等到 `COMMITTED` / `EQUAL` 时记,不小于它的序号回 `COMMITTED` / `EQUAL` 时清,认领成功且应答里的序号不小于它时也清。12-04 这里写的是「发出时记」;落码时改成在每次发送有了结局的地方记:认领只在这名玩家没有未落定的存盘时才发,那时每一次发送都已经有了结局,这样平时一条也不留,只有出过异常的玩家留着一条。认领请求带上它,go/db 认领时 `save_seq=GREATEST(save_seq, 这个值)`,应答里的 `save_seq` 回抬过之后的值。此后迟到的副本只会判 `EQUAL` 或 `OLDER_SEQ`,不写库,第 9 条第一款一并关掉。认领重复执行无害(取大,不回退);旧 go/db 忽略新字段时退回今天的行为。改动面:`LoadAndClaimRequest` 加一个字段,go/db 的认领语句与应答,`PlayerStoreClient` 多一张按玩家的小表,Java 版。三处容易写错:
       1. 下限不能加 1。新实体第一笔的序号由进程发号器发,只保证大于本进程发过的号;库里抬到「下限 + 1」,这一笔可能恰好等于它,被判 `EQUAL`,当成已提交而实际没写。
@@ -575,8 +681,86 @@ FIFO 依赖要逐处拆掉:PING 快路径、A2′ 先于 GET、重连补发顺�
       3. 应答要回抬过之后的值。scene 用它播种序号(`InitPlayerFromAllData`),交易排空用它记下限(`RoleAdmissionSystem::ObserveSave`)。
     - **12-04 的判断和 12-05 的改动**:12-04 写的是先不做,理由是要关的形状要三个条件叠加,第 9 条第一款的后果已有界;关法二要在存盘与认领状态机里加状态、改认领事务,这是每个玩家都走的路径,写错的后果比要关的窗口大。负责人的口径是查出的问题现在修、不等压测、按最标准的做法定,12-05 按关法二落码。「写错的后果」用三件事压住:只动认领这一条语句和状态机里一张独立的小表,存盘判定一格不改;三处容易写错的地方在 go/db 和 scene 两边各有单测钉住;go/db 或 scene 任一边是旧版本时都退回原来的行为。落码时比 12-04 的设想多守了两道:明确被拒的发送也记(传输层替我们重发过时,还在路上的也是这个序号);认领每次重试之前也等存盘落定,认领成功后发现下限没盖全就重新认领(§3.1「逐条核过的交错」)。同日第二轮又补上第一轮留成「以后再说」的两处:拒绝应答与被拒的认领按带回的写权行序号清记录(清的依据收成一句话),两个事件补成 Prometheus 计数与告警 `ScenePlayerStoreClaimFloorIgnored`(§3.1「记和清的规则」「观测」)。
 
+13. **判死释放在途、持有节点恢复身份之后才落地(2026-12-08 修恢复尾段;2026-12-09 补上「复用实体之前先认领」,完全闭合,见本条末「补全」;均未编译、未测试)**。原来记在 `dead_holder_release.go` 文件头的「残余」,上面第 12 条也引用它。负责人 11-26 定的边界是「节点同时和 etcd、玩家域 Redis 失联时最多丢 5 秒」;这个窗口能丢 60 秒以上,超出边界,当场修。
+    - **怎么出事**(全部按代码核过):
+      1. 持有节点 N 同时和 etcd、玩家域 Redis 失联:etcd 租约到期,持有者存活租约也续不上。玩家断线,LeaveScene 判死,走 §5.5 判死释放:① 读到 (E, N, c),② 复核 N 不在册。
+      2. N 恢复,按原节点号、原 UUID 重注册,身份确认。补存原来到这里就停,回到 60 秒一轮的定时存盘。
+      3. 玩家重连。location 还是 (N, E),同落点重连只把会话身份写进 location(`setLocationIdentityIfUnchanged`)、路由回 N;N 复用实体(`HandleEnterGameNode` 第 4 步,复用不认领,claim_seq 不变)。
+      4. ③ 落地:写权行仍是 (E, N, c),比较并写成功,围成 (E+1, 无持有者, released=1)。随后删 location 的 CAS 因为身份已被重连改写而落空,location 留着 (N, E)。③ 先于重连落地时也一样:只要重连读到 location 早于删除,同落点照样复用。
+      5. 玩家在已被围住的实体上接着玩,直到下一笔存盘被拒(`STALE_OWNER`)才销毁。定时存盘 60 秒一轮;挂机不动的玩家没有改动就不存,要等他再动之后的那一轮。
+    - **改法(选定):恢复尾段**。N 的身份从不确认回到确认时,补存不立刻停,按原节奏再跑 `kIdentityRecoveryTailSec` = 30 秒(`player_lifecycle.cpp` 的 `RunIdentityAtRiskSaves`):
+      - 前 25 秒照旧只存有改动的玩家。在途的释放落地之后,玩家的下一笔改动最晚一个补存间隔(5 秒)内被拒,实体按被废黜销毁,丢失上限回到 5 秒。
+      - 最后 5 秒那一轮不跳过没有改动的玩家,每人强制写一笔(没有改动时是零行的空写,只过写权行的围栏)。挂机不动的玩家也核对一次写权还在,被围住就在这里发现,不留到他再动之后。
+      - 冻结、交接、退出中的实体照旧不插写,与补存同一条规则:它们各自的流程本来就要写盘(冻结的排空存盘、退出的释放存盘),被围住时由那一笔被拒发现。
+      - 尾段里不续持有者存活租约:身份确认时 N 在册,新的判死在 ② 就停下,用不到租约。
+    - **尾段长度的依据**:
+      - ③ 用 LeaveScene 的请求 ctx(客户端再取它与 5 秒的较小者),最晚在 scene_manager 的 zrpc `Timeout`(现 11.5 秒,从 LeaveScene 开始算)到期时发出;go/db 的事务受同一截止时刻约束(`shardTx`、`ExecContext`),截止之后只剩已经发出的 COMMIT 还会落地,余量取 2 秒。
+      - ② 在 LeaveScene 开始之后,N 重新注册在 ② 之后,N 的身份确认又不早于重新注册。所以从 N 看到身份确认算起,在途的释放过了 `Timeout` + 2 秒,要么已经落地,要么作废。
+      - 最后一轮在身份确认 25 秒之后才开始,盖住 13.5 秒还有 11.5 秒富余。富余留给以后调 `Timeout`:调过头时下面的契约测试变红。
+      - 按定时器拍数计时,不读墙钟:muduo `runEvery` 从这一拍的时刻起算下一拍,两拍至少隔 1 秒,拍数只会少于实际过去的秒数,尾段只长不短。
+      - 跨配置契约:`go/scene_manager/internal/logic/dead_holder_release_crosslang_test.go` 读 C++ 的两个常量和 `scene_manager_service.yaml` 顶层的 `Timeout`,要求 `(kIdentityRecoveryTailSec − kIdentityAtRiskSaveIntervalSec) × 1000 ≥ Timeout + 2000`。③ 改成 `context.Background()` 之类不带截止时刻的 ctx 也会让这条依据失效,`dead_holder_release.go` 在调用处和文件头写明了。
+    - **代价**:每次身份恢复之后多 30 秒补存节奏,外加每名玩家一笔零行写。身份不确认期间本来就是这个节奏,峰值不变;etcd 整体抖动时所有节点一起多这 30 秒。
+    - **不采纳**(「复用实体时也认领」12-08 原列第一项,当时因 `player_store_client.*` 正有别的窗口在改而受托不动;那个约束 12-09 已不成立,改为采纳,见本条末「补全」):
+      - **③ 之前再读一次 location,变了就不释放**:只缩窄窗口,读完到提交之间照样能被改写。
+      - **释放之前先把 location 改成「释放中」,同落点重连见到就不复用**:所有写 location 的路径都要认这个状态,还要处理崩溃留下的标记。
+      - **比较并写多比 save_seq**:复用之后要先有一笔提交才比得出来,同样只缩窄窗口。
+      - **先删 location 再围写权行**:丢了重试锚点,§18.6(落点释放绑定)已否。
+      - **失租时冻结或疏散**:负责人 11-26 定「失租不冻结不疏散」,etcd 整体抖动时所有节点会同时停摆。
+    - **单测**:`cross_zone_test` 的 `RecoveredIdentityKeepsSavingForATailThenVerifiesTheClaim`(尾段前一段只存有改动的,最后一轮强制零行写,结束后回到定时存盘)、`RecoveryTailClaimCheckRejectedDestroysTheEntity`(最后一轮那一笔被拒,实体销毁)。原 `IdentityAtRiskSavesSkipFrozenPlayersAndStopOnceConfirmed` 改为 `IdentityAtRiskSavesSkipFrozenPlayers`:「身份一恢复就停」不再成立,停的时刻由新用例钉住。Go:`TestIdentityRecoveryTailCoversInFlightDeadHolderRelease`。
+    - **值得记的做法**(负责人要求把不显然的方案记下来):
+      - 「判断」在 etcd、「执行」在 TiDB,两边做不成一个原子操作时,不去追求原子:给在途操作的寿命定一个上界(请求 ctx 的截止时刻),让可能被误围的一方把核对的节奏维持到上界之后。上界写成跨语言契约测试,改一边另一边变红。
+      - 零行的强制写就是最便宜的「我还持有写权吗」:存盘协议本来每一笔都核写权行,强制一笔不带数据行的写,不用新增 RPC,也不用新的判定格。
+      - 安全相关的时长按定时器拍数计,不读墙钟:重复定时器只会把拍距拉长,算出来的时长只会偏短,出错的方向天然是安全的。
+    - **补全(2026-12-09,已采纳,未编译、未测试):复用实体之前先认领**。
+      - **问题**:恢复尾段把丢失压回 5 秒,不是零;也管不到 [落点释放绑定](./location-release-binding.md) §17.9 第 7 条(无资格撤销与复用实体的竞态:X 的身份一直是确认的,没有尾段可跑)。两处同根:换了客户端来复用本节点上的实体时不认领,claim_seq 不变,第三方的围写照样落地(判死释放 ③ 按 (E, H, claim_seq) 比较并写;无资格撤销按代次把写权行围成 (E, 无持有者))。实体随后的存盘被拒、按被废黜销毁,复用之后没落盘的进度全丢。
+      - **方案**:
+        1. 触发:`HandleEnterGameNode` 第 4 步,实体在、换了客户端(会话号不同、gate 实例不同或登录代次更新,与 `EnterScene` 第 1 步「换没换会话」同一判据,`EntrySwitchesClient`)、不是托管落点。同一次登录的重复路由与托管落点照旧同步复用。
+        2. 复用之前以本次路由的代次 E 认领一次(`LoadAndClaim`:claim_seq 加 1,released 清 0)。这一支照第 5 步登记待入场条目、预登记会话,不发 A2′(复用一向不走 A2′),回 `kLoadRequired`,调用方照常发认领(`RequestPlayerLoad`)。认领带的代次取待入场上下文与实体已采纳代次的较大者,玩家域 Redis 回退时也不会低于实体自己的写权行。
+        3. 认领与存盘排队,放在存盘状态机里(`PlayerStoreClient`):认领照旧等在途存盘落定;认领在途时提交的快照压着(`pendingHeldForClaim`),认领有结论、`onClaimed` 返回之后才放行,这时按认领播种的库内容比脏、按认领的代次发出。压着的快照不挡认领自己的播种;回调里又发起了认领(路由把代次推高),接着压到那一次结束。
+        4. 认领的结论(`HandlePlayerStoreClaimed`,实体在时走复用这一支):
+           - 成功:写权行是 (E, 本实例)。`CompleteReuseAfterClaim` 按载入完成时的三条前提(待入场条目还在、世代还能激活、预登记的会话还映射到本玩家)走 `EnterScene`;不管入场成没成,实体都采纳认领代次;没成的补存一笔。
+           - 被拒:写权已不在本实例(围写先落地,或更新的代次已经认领过)。照载入回 tip、清待入场条目,实体不存盘销毁(`reuse_claim_refused`),压着的快照作废;写权行的代次照常报给 scene_manager(§9 第 8 条第三款),玩家重登时铸造越过它,从库里载入。
+           - 没有结论:认领也许已经落地。实体不采纳新代次、保持原样,这次入场失败;强制补存一笔(`ResaveAfterAbandonedReuse`)由它的结局定去留:写权还在就照常写,认领其实落了地就被拒、按被废黜处置。
+        5. 等认领期间让路的三处:退出存盘落地后的收尾(`FinishExitAfterPersist`)和存盘被拒(`HandlePlayerSaveRejected`)都留给认领的结论,判据 `IsReuseClaimPending`(实体与待入场条目只在这个窗口并存);节点层把这条会话的消息按「载入中」处理(`IsReuseEntryPendingForSession`:`ExitGame` 擦预登记即取消这次入场,其余稍后重投),不按陈旧会话擦掉映射;`IsStaleGateInstance` 先看待入场条目,同号会话按新登录记下的 gate 实例认(按实体上的旧登录认,新客户端反被判成陈旧的)。
+        6. 两种先后都不丢:
+           - 判死释放:认领先落地,claim_seq 变了,③ 的比较并写落空;③ 先落地,写权行是 (E+1, 无持有者),认领回 `STALE_OWNER`,当场销毁,丢的只是 ③ 之前最后一笔存盘之后的改动(补存间隔内),而且玩家不会再在已被围住的实体上接着玩。
+           - 无资格撤销:认领先落地,写权行是 (E, X),按代次的围写见库里已比 E−1 新就不动;围写先落地,写权行是 (E, 无持有者),按 `LoadAndClaim`「E = Er、没有别的持有者」认领成功,复用接着写,一点不丢。期间 X 那笔 E−1 的存盘被拒,留给认领,不当场销毁。
+      - **为什么这样选**:
+        - 围写的一方(scene_manager、data_service)看不见复用,只有复用的一方能让写权行先「看见」这次复用。认领本来就是表达「我以 E 持有」的那一笔,claim_seq 正是比较并写比的那一列。不加 RPC、不加状态格,go/db 一行不改。
+        - 排队放在存盘状态机里:一名玩家的写入顺序本来就由它串行化,认领和存盘谁先谁后只有它看得全。生命周期只在上面三处让路。
+        - 只在换了客户端时认领:两种围写都在会话结束之后才会发起,会话结束之后再来的一定是新登录。同一次登录的重复路由(gate 补发、0 型换图)撞不上,每次换场景多一次读整档的 TiDB 往返不值。
+        - 被拒不当场重载:同一个代次重载,认领一定还被拒;玩家重登时铸造越过上报的代次,自然从库里载入。
+      - **被否决的做法**:
+        - 每次复用都认领(含同一次登录的路由、换图):每次换场景多一次读整档,收益为零(上一段)。
+        - 只对退出中、断线保留中的实体认领:漏掉旧会话已死、实体还没进入退出的那一下(gate 进程整体崩溃、断线还没上报时新登录先到)。
+        - 在生命周期里另做一套「复用中不存盘」:要复刻存盘状态机的合并、强制、release 语义,两份逻辑会漂移。
+        - 认领没有结论时照常 `EnterScene`:认领可能已经落地,按旧代次写会被拒、实体按被废黜销毁,正是要关的窗口。
+        - 被拒时以同一代次当场重载:一定还被拒。
+        - 12-08 已否的五种(上面「不采纳」)理由不变。
+      - **代价与边界**:
+        - 每次换了客户端的复用多一次 `LoadAndClaim`(读这名玩家的全部行)。只在登录、重连、顶号时发生,频率与首登载入同级。
+        - 重连要等在途存盘落定才认领;存档库不可用时,重连也等它恢复(原来可以先进场)。认领预算照旧,到期没有结论按「没有结论」处置。
+        - 双重故障:认领落了地,但预算内每一次应答都丢了。实体按旧代次补存被拒、按被废黜销毁,窗口里没落盘的进度丢,量级与原来相同。
+        - 等认领期间实体被别的路径销毁(交接回滚、废黜):认领的结论按载入路径走,没有发起 A2′ 而回进场失败,玩家多重登一次。
+        - 复用没成时实体留在复用之前的状态,与既有的「放行之后 `EnterScene` 失败」同一形态,会话结束的释放照常收口。
+        - 托管落点(没有客户端)与同一次登录的路由不认领。没有重连的持有角色仍由恢复尾段兜底,上限 5 秒。
+      - **单测**:`cross_zone_test` 的 `ReuseClaimEcs.*` 五例(认领之后才复用、被拒不存盘销毁、没有结论补存、等认领期间退出落地、等认领期间存盘被拒),`GateInstanceFenceEcs.ExitGameFromOldGateProcessIsStale` 加了等认领期间的断言;既有十二处换了客户端的复用改为先认领(`CompleteReuseClaim`)。`player_store_client_test` 四例:压着之后按认领代次发出、认领被拒作废、没有结论照发、回调里再认领接着压。
+
 ## 10. Java 版(AGENTS §12)
 
 Java 版的存档与写权已在 SQL 单事务里(`PlayerStore`)[C],形状一致,内部实现不要求相同。本规格不改客户端契约。对应 Java 版本 0.1.0-SNAPSHOT,落码时核对是否需要补差异。
 
 **TODO(2026-12-05):认领时抬存盘序号下限(§3.1)Java 版未做。** 负责人 2026-12-04 定 Java 留到 TODO。接手时先核对 Java 版有没有同一族问题,三项都成立才需要做:认领不动存盘序号;同一个实例能以同一个代次重新认领;存盘请求结果未知或被拒之后,更早的一次发送还可能被执行。成立的话照 §3.1 做:按玩家记没确认提交的最大序号,认领时在同一个事务里把写权行的序号抬到不低于它(取大、不加 1),响应回抬过之后的值。清记录照 §3.1 那一条依据:回包说明写权行到过 R(确认提交、拒绝应答带回的写权行序号、认领应答里的序号),就清掉不大于 R 的。可观察性照 §3.1「观测」:带下限的认领次数进看板;「库没按下限抬」只在发认领的一方和执行认领的一方能分开发布时才会发生,按 Java 版的部署形态定要不要这一项计数与它的告警。这是服务端内部行为,不涉及客户端契约;做完在 Java 仓 `PARITY.md` 登记。
+
+**TODO(2026-12-07):§9 第 8、9 条逐款复核的改动 Java 版未做。** 负责人定 Java 留到 TODO。都是服务端内部行为,不涉及客户端契约;接手时先核对 Java 版有没有同一个形状,有才照做,做完在 Java 仓 `PARITY.md` 登记。
+1. **载入放弃时释放写权**(§9 第 8 条第一款、§5.4):认领成功过、载入却放弃了,发一笔不带数据行的释放,走有状态的存盘路径(结果未知同序号重试、未确认序号记账、认领与停机都等它落定);没有可释放的才直接丢掉状态。同一批:没有实体时发出的存盘序号不低于已确认提交的序号 + 1。
+2. **无状态的空行释放围住旧持有者**(§9 第 8 条第二款、§4):会话结束凭证的空行释放(不带落点、数据行和审计记录)代次比写权行新、持有者不是请求方时,代次抬到请求的、持有者清空、`released=1`、序号取大,回已提交并带围住之后的值。只给这种无状态的释放,有状态的释放(不带数据行的也算)和带数据行的存盘照旧拒。
+3. **认领被拒后用更新的路由代次立刻再认领**(§9 第 9 条第二款):拒绝是「代次过期」或「同代次换了持有者」,且路由给出的代次严格变大时再认领,预算照旧。
+4. **资产通道在写权行可能是本实例写下的 `released=1` 时不应用新操作**(§9 第 9 条第三款):回可重试,并请求一笔存盘把 `released` 清回 0。前提是 Java 版也有按 `released` 判「不在线」的自动放弃;没有就不需要这道闸。
+5. **入场链的并发准入**(§9 第 9 条第四款):Java 版若也用有界池跑入场链,池满回「繁忙」而不是「进行中」,大小按 Little 定律定(容量模型 §4.4)。
+
+**2026-12-08:§9 第 13 条(恢复尾段)Java 版不适用。** 出事要三样同时存在:判死释放、持有者失租后重注册回来、复用实体不认领。Java 没有判死释放与 location 标记链([落点释放绑定](./location-release-binding.md) §18.9),不登记 PARITY。以后 Java 加了判死释放,照第 13 条补恢复尾段,或直接做「复用实体时也认领」。
+
+**2026-12-09:§9 第 13 条「补全」(复用实体之前先认领)Java 版不适用。** 要关的是第三方围写(判死释放、无资格撤销)与不认领的复用之间的竞态。Java 没有这两种围写([落点释放绑定](./location-release-binding.md) §17.8 第 6 条、§18.9);新登录一律经库行 `owner_epoch` 夺权,请持有的 scene 写回后让出(Java 仓 `PARITY.md`「顶号」行,本次只读核对,未读代码)。不登记 PARITY。以后 Java 加了第三方围写,照第 13 条「补全」做。
+
+**2026-12-09:§9 第 8 条第三款(存档观察代次)Java 版不适用。** 出事的前提是代次在 Redis 里铸造、计数会随 Redis 回退落到写权行后面。Java 不在 Redis 里铸造 owner_epoch:代次就在 MySQL `player` 行上推进(`PlayerMapper` 的 `owner_epoch = owner_epoch + 1`,12-09 核过),Redis 位置目录里只存副本;交接是一笔 MySQL 交出事务(PARITY「跨节点换图与归属交接」行有意差异 D1,[落点释放绑定](./location-release-binding.md) §17.8 第 6 条),没有这个形状,不登记 PARITY。以后 Java 改成在 Redis 里铸造代次,照第三款做:认领被拒时报回写权行代次,铸造时越过它。

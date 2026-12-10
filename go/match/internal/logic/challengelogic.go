@@ -38,6 +38,17 @@ func validateCustomDuelRules(rules *battlepb.CustomDuelRules) bool {
 	if rules.GetRematchSourceBattleId() != 0 && rules.GetUseFreePreset() {
 		return false
 	}
+	switch rules.GetSkillCloneRule() {
+	case battlepb.SkillCloneRuleKind_SKILL_CLONE_NONE:
+	case battlepb.SkillCloneRuleKind_SKILL_CLONE_GLOBAL_SET,
+		battlepb.SkillCloneRuleKind_SKILL_CLONE_TEAM_SPLIT,
+		battlepb.SkillCloneRuleKind_SKILL_CLONE_SINGLE_SKILL:
+		if !rules.GetUseFreePreset() || rules.GetSkillBanSlotsPerTeam() > 0 || rules.GetRematchSourceBattleId() != 0 {
+			return false
+		}
+	default:
+		return false
+	}
 	return true
 }
 

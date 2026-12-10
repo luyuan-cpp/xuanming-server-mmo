@@ -160,6 +160,27 @@ enum eBattleActorType {
   BATTLE_ACTOR_TYPE_PET = 3;     // 宝宝:与主人同队,无客户端行动权,由默认行动路径代打
 }
 
+// 主动技能此刻不可施放的原因(docs/design/battle-skill-cast-verdict.md)。
+// 服务端用提交校验的同一条判定链算出,只回填给本人与本人宝宝;客户端只做展示,不自行推断。
+enum eBattleSkillBlockReason {
+  BATTLE_SKILL_BLOCK_NONE = 0;              // 可施放(不会出现在 skill_block_reasons 里)
+  BATTLE_SKILL_BLOCK_ACTION_LOCKED = 1;     // 受控:眩晕 / 冰冻 / 昏睡 / 混乱,本回合不接受指令
+  BATTLE_SKILL_BLOCK_SEALED_ACTIVE = 2;     // 被封灵:全部主动技能被封
+  BATTLE_SKILL_BLOCK_SEALED_PHYSICAL = 3;   // 被封物(含禁物理修正):物攻技能不可用
+  BATTLE_SKILL_BLOCK_SEALED_MAGIC = 4;      // 被封法(含禁法术修正):法攻技能不可用
+  BATTLE_SKILL_BLOCK_SILENCED = 5;          // 被沉默(旧沉默状态按 SkillPermission 表禁用)
+  BATTLE_SKILL_BLOCK_MANA = 6;              // 法力不足(按减耗后的实际耗蓝)
+  BATTLE_SKILL_BLOCK_HEALTH = 7;            // 气血不足以支付气血消耗
+  BATTLE_SKILL_BLOCK_COOLDOWN = 8;          // 冷却中
+  BATTLE_SKILL_BLOCK_USES_EXHAUSTED = 9;    // 本场可用次数已用完
+  BATTLE_SKILL_BLOCK_CHARGING = 10;         // 蓄力中,不能再起蓄力技能
+  BATTLE_SKILL_BLOCK_BANNED = 11;           // 本局禁用(战前禁招)
+  BATTLE_SKILL_BLOCK_DUEL_RULE_NO_CONTROL = 12; // 切磋规则禁用控制技能
+  BATTLE_SKILL_BLOCK_TRIAL_VOW_NO_CONTROL = 13; // 试炼誓约「禁控硬破」禁用控制技能(只约束立誓一方)
+  BATTLE_SKILL_BLOCK_NO_TARGET = 14;        // 场上没有合法目标
+  BATTLE_SKILL_BLOCK_UNAVAILABLE = 15;      // 其他原因不可用(未学会 / 不是本单位可用的技能 / 表数据异常)
+}
+
 message BattleActorState {
   uint64 actor_id = 1;              // 玩家 = player_id;怪物 / 宝宝 = 引擎局内序号(bit63 打标,见 kEngineLocalActorIdFlag)
   eBattleActorType actor_type = 2;
@@ -190,13 +211,14 @@ message BattleActorState {
   // 战斗类属性的装备加成(来自快照;怪物 / 宝宝全 0)。只供引擎判定用:
   // 下发给客户端的状态快照里会被清空,不暴露对手的装备概率。
   CombatAttributes combat = 27;
-  // 本局职业技能生效等级(来自快照 skill_ranks,引擎复核后的值;怪物 / 宝宝为空)。
+  // 本局技能生效等级(职业技能与配置技能,来自快照 skill_ranks 经引擎复核;怪物为空)。
+  // 仅本人与本人宝宝可见,节点脱敏时对其他单位清空。
   map<uint32, uint32> skill_ranks = 28;
   uint32 capture_pet_table_id = 29; // 仅可捕捉的普通野怪填写，0表示不可捕捉。
   uint64 captured_by_player_id = 30; // 成功捕捉者；不计为击杀，不产生怪物掉落。
   uint32 capture_min_level = 31;
   map<uint32, uint32> ability_use_counts = 32; // 本场限次；技能表定义上限。
-  repeated uint32 runtime_skills = 33; // 非主动技能也保留，供被动、追击、开场查询。
+  repeated uint32 runtime_skills = 33; // 本局生效的配置技能(含被动、追击、开场);仅本人与本人宝宝可见。
   uint32 withdraw_until_round = 34; // 劝退返回边界；与阵亡分开。
   map<uint32, uint64> round_effect_usage = 35; // 来源技能的全体目标共享回合预算，下一回合清零。
   EquipmentEffects equipment_effects = 36;
@@ -214,6 +236,9 @@ message BattleActorState {
   uint32 win_streak = 48; // 正式排位开局前本季连胜数（>=3 时展示「连胜势 ×N」并供终局破势终结判定，非排位/未达 3 为 0）。
   uint32 formation_skin_id = 49;        // 仅玩家有效：权威脚底五行阵纹外观 ID（0=默认，敌我与观战可见，零数值）。
   uint32 entrance_victory_skin_id = 50; // 仅玩家有效：权威入场与胜利演出横幅 ID（0=默认，零数值）。
+  // 仅本人与本人宝宝可见:此刻不可施放的主动技能 -> 原因(skill_table_ids 里不在本表的即可施放)。
+  // 由节点在脱敏后按收信人回填(TurnBattleEngine::FillSkillCastStateForViewer)。
+  map<uint32, eBattleSkillBlockReason> skill_block_reasons = 51;
 }
 
 // 法宝按物品实例记录次数；死亡不刷新已用次数，仅清除待用补偿。
@@ -355,6 +380,14 @@ message BattlePrepPetOption {
   repeated uint32 skill_table_ids = 10;
 }
 
+// 万法同源 · 技能克隆投票子规则（docs/planning/battle-skill-clone-mode-v1.md）。
+enum SkillCloneRuleKind {
+  SKILL_CLONE_NONE = 0;         // 未开启技能克隆
+  SKILL_CLONE_GLOBAL_SET = 1;   // 镜像百法：全场共投 4 招，敌我全员完全一致
+  SKILL_CLONE_TEAM_SPLIT = 2;   // 暗弈共池：两队各暗投 2 招，亮牌去重合并为全场共享池
+  SKILL_CLONE_SINGLE_SKILL = 3; // 万法归一：全场共投唯一 1 招主打技能（急律：冷却<=1、蓝耗减半）
+}
+
 // 论剑 V3 同队成员当前变阵与锁定状态（仅向同队成员下发，绝不向对手或观众暴露）。
 message BattlePrepPlayerState {
   uint64 player_id = 1;
@@ -368,6 +401,8 @@ message BattlePrepPlayerState {
   repeated uint32 nominated_ban_skill_ids = 8;
   // 本人当前提名的本局护招技能 ID（0=未提名；须在候选池内且不与本人禁招列表冲突；仅向同队下发）。
   uint32 nominated_protect_skill_id = 9;
+  // 技能克隆模式本人当前提名的技能有序列表（下标 0 为最高顺位；仅向同队下发）。
+  repeated uint32 nominated_clone_skill_ids = 10;
 }
 
 // 论剑 V6 宿敌交手上下文（开局由 match 权威冻结，战前 15 秒仅向本人脱敏展示，纯荣誉零数值加成）。
@@ -395,6 +430,10 @@ message BattlePrepState {
   uint32 skill_protect_slots_per_team = 11;           // 战前禁选 V2：本局每队可用护招槽数（0=未启用，1=每队保 1 招）
   uint32 team_effective_protected_skill_id = 12;      // 战前禁选 V2：按当前同队提名确定性聚合的本队生效护招 ID（0=未提名；仅同队可见）
   repeated uint32 teammate_equipped_skill_ids = 13;   // 战前禁选 V2：本队其他队友已携带且在候选池内的技能 ID（升序去重；仅同队可见，防误禁）
+  SkillCloneRuleKind skill_clone_rule = 14;           // 技能克隆投票子规则（0=未开启；1镜像百法/2暗弈共池/3万法归一）
+  uint32 clone_vote_slots_per_player = 15;            // 技能克隆每人可提名槽数（子模式1=4，子模式2=2，子模式3=1）
+  repeated uint32 clone_candidate_skill_ids = 16;     // 技能克隆本局白名单候选技能 ID 列表（升序；仅参战者可见）
+  repeated uint32 team_effective_clone_skill_ids = 17;// 技能克隆本队当前实时聚合意向技能（仅同队可见，对手与观众清空）
 }
 
 // 论剑 V4 队内一键战术标点类型（零文字沟通，严格仅同队可见）。
@@ -679,6 +718,8 @@ message RankedMatchContext {
   bool allow_public_spectate = 12;
   // 论剑 V7：成局时本场参战者最高赛季积分（centi，随建房原件冻结供实时围观列表排序展示）。
   int64 peak_rating_centi = 13;
+  // 万法同源·技能克隆投票子规则（0=非克隆；1镜像百法/2暗弈共池/3万法归一，须伴随 use_free_preset=true）。
+  SkillCloneRuleKind skill_clone_rule = 14;
 }
 
 // 玩家本局有效参与事实(battle 房间在终局前冻结进 BattleResultEvent,重放不重算)。
@@ -795,6 +836,7 @@ message CustomDuelRules {
   uint32 challenger_pet_preset_id = 7;             // 公平模板切磋时发起者所选灵宠预设（0=默认 203）
   uint32 skill_ban_slots_per_team = 8;             // 战前纯禁招每队槽数（白名单 0 或 3；禁止与 use_free_preset=true 同开）
   uint64 rematch_source_battle_id = 9;             // 论剑 V7 战后不服再战来源局 ID（0=普通自定义切磋；非 0 时服务端缩短应答 TTL 至 15s）
+  SkillCloneRuleKind skill_clone_rule = 10;        // 道友切磋坊技能克隆规则（非 0 时须 use_free_preset=true 且 skill_ban_slots_per_team=0）
 }
 
 // ---- 战报一键看配装·脱敏公开构筑摘要(严禁含私密概率/背包/冷却) ----
@@ -821,9 +863,9 @@ message JianghuDuelBattleContext {
   uint64 duel_invite_id = 1;           // 发号器永久 ID（兼作幂等扣费与退费键）
   uint32 writ_tier = 2;                // 1=普通 500 银两战书, 2=金帖生死状(Item 3415)
   uint64 challenger_captain_id = 3;    // A 方（发起方）队长 player_id
-  string challenger_captain_name = 4;  // A 方队长展示名
+  string challenger_captain_name = 4;  // A 方队长展示名；空串 = 发战书时没查到昵称（客户端显示本地化占位，全服播报跳过）
   uint64 target_captain_id = 5;        // B 方（应战方）队长 player_id
-  string target_captain_name = 6;      // B 方队长展示名
+  string target_captain_name = 6;      // B 方队长展示名；空串同上
   uint64 side_a_guild_id = 7;          // 若 A 方全员同帮则为该帮 guild_id，否则 0
   string side_a_guild_name = 8;
   uint64 side_b_guild_id = 9;          // 若 B 方全员同帮则为该帮 guild_id，否则 0

@@ -187,6 +187,11 @@ func readServerBackend(ctx context.Context, db *sql.DB) (string, error) {
 	return string(authoritysql.BackendMySQL), nil
 }
 
+// DenyWriterSlotRegionMerge 见 adminSide。管理员账号有 ALTER;库名由 authoritysql 核合法再拼进语句。
+func (a *sqlAdmin) DenyWriterSlotRegionMerge(ctx context.Context, schema string) error {
+	return authoritysql.DenyWriterSlotRegionMerge(ctx, a.db, schema)
+}
+
 func (a *sqlAdmin) SchemaExists(ctx context.Context, schema string) (bool, error) {
 	var count int
 	err := a.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name=?", schema).Scan(&count)

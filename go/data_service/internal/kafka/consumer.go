@@ -233,7 +233,7 @@ type messagePosition struct {
 	offset int64
 }
 
-var errFetchDrained = errors.New("Kafka 新 fetch 已永久关闭")
+var errFetchDrained = errors.New("new Kafka fetches are closed for good")
 
 func NewConsumerOwner(relay, ingress *drainproof.Session) (*ConsumerOwner, error) {
 	if relay == nil || ingress == nil || relay == ingress {
@@ -379,7 +379,7 @@ func (o *ConsumerOwner) SettledDigest(ctx context.Context) ([]byte, error) {
 		return nil, errors.Join(drainproof.ErrHold, o.unknown)
 	}
 	if len(o.accepted) != 0 {
-		return nil, fmt.Errorf("%w: Kafka 仍有 %d 个未确定提交的位置", drainproof.ErrHold, len(o.accepted))
+		return nil, fmt.Errorf("%w: Kafka still has %d accepted positions whose commit is not settled", drainproof.ErrHold, len(o.accepted))
 	}
 	keys := make([]partitionPosition, 0, len(o.committed))
 	for key := range o.committed {
@@ -466,7 +466,7 @@ func (o *ConsumerOwner) PreparedFrontier(ctx context.Context, runtime *drainproo
 			PreparedFrontier(context.Context, *drainproof.Runtime, string, []*databasepb.SqlWriterMaintenanceReceipt_KafkaPartitionClosure) ([]byte, []byte, error)
 		})
 		if !ok {
-			return nil, nil, fmt.Errorf("%w: DS Reader 缺保留攒批语义的实际 assigned/generation/commit 前沿 API", drainproof.ErrHold)
+			return nil, nil, fmt.Errorf("%w: the DS reader lacks the API for its actual assigned/generation/commit frontier that keeps the batching semantics", drainproof.ErrHold)
 		}
 		expected, err := provider.ExpectedPartitions(runtime)
 		if err != nil {
@@ -533,7 +533,7 @@ func (r *ownedReader) drainFetch() (kafkago.Message, error) {
 func (r *ownedReader) FetchMessage(ctx context.Context) (kafkago.Message, error) {
 	defer func() {
 		if recovered := recover(); recovered != nil {
-			r.owner.hold(errors.New("Kafka Fetch panic，接收边界未知"))
+			r.owner.hold(errors.New("Kafka Fetch panicked, the receive boundary is unknown"))
 			panic(recovered)
 		}
 	}()
@@ -654,7 +654,7 @@ func (o *ConsumerOwner) effect(ctx context.Context, call func() error) (err erro
 	returned := false
 	defer func() {
 		if !returned {
-			o.hold(errors.New("Kafka SQL owner panic，服务器结果未知"))
+			o.hold(errors.New("the Kafka SQL owner panicked, the server-side outcome is unknown"))
 		}
 		finish()
 	}()
@@ -695,7 +695,7 @@ func (r *ownedReader) startGroup(ctx context.Context, group *kafkautil.BoundCons
 		defer close(r.groupDone)
 		defer func() {
 			if recovered := recover(); recovered != nil {
-				r.groupErr = errors.New("Kafka group owner panic，结果未知")
+				r.groupErr = errors.New("the Kafka group owner panicked, the outcome is unknown")
 				r.owner.RecordUnknown(r.groupErr)
 			}
 		}()

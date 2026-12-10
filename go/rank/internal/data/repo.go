@@ -19,12 +19,12 @@ import (
 )
 
 var (
-	ErrNotFound = errors.New("排行榜不存在")
-	ErrClosed   = errors.New("排行榜本代已关闭")
-	ErrConflict = errors.New("排行榜请求冲突")
-	ErrCursor   = errors.New("排行榜输入游标未齐")
-	ErrInvalid  = errors.New("排行榜参数无效")
-	ErrDenied   = errors.New("排行榜生产者无权操作")
+	ErrNotFound = errors.New("rank board not found")
+	ErrClosed   = errors.New("current rank generation is closed")
+	ErrConflict = errors.New("rank request conflict")
+	ErrCursor   = errors.New("rank input cursors are not aligned")
+	ErrInvalid  = errors.New("invalid rank argument")
+	ErrDenied   = errors.New("rank producer is not allowed to perform this operation")
 )
 
 type NextID func(context.Context) (uint64, error)

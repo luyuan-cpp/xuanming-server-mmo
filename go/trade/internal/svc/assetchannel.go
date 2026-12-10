@@ -89,7 +89,7 @@ const (
 // ErrAssetSecretMissing:没配 AssetOpSecretEnv,或密钥短于 32 字节。
 // 这**不是**启动致命错:P1 的浏览 / 详情 / 收藏不碰资产,照常服务;但托管与交付整条路不构造,
 // 任何上架尝试都会当场失败,而不是写进 outbox 之后永远投不出去。
-var ErrAssetSecretMissing = errors.New("trade: 资产通道密钥未配置")
+var ErrAssetSecretMissing = errors.New("trade: asset channel secret is not configured")
 
 // AssetChannel 是资产通道的一整套依赖。Pipeline 为 nil 表示通道未启用(密钥缺失),
 // 调用方必须判空:nil 管线上不存在"先写进 outbox 再说"的中间态。
@@ -178,7 +178,7 @@ func newAssetChannel(c config.Config, db *sql.DB, ds dspb.DataServiceClient, rol
 		_ = rdb.Close()
 		// 探不通就不起服:唤醒订阅与选主锁都在这里,没写 PlayerRedis 时位置键也在这里;位置键读不到时资产指令一律 NOT_HERE,
 		// 表现是"上架永远卡在处理中",比起服失败难查得多。Describe 不含密码。
-		return nil, fmt.Errorf("连接控制集群 Redis(%s)失败(落地唤醒与选主锁在这里,唤醒频道必须与 C++ scene 发布的同一实例): %w",
+		return nil, fmt.Errorf("connect to control cluster Redis (%s) failed (landing wakeups and the leader lock live there, and the wakeup channel must be on the same instance the C++ scene publishes to): %w",
 			controlConf.Describe(), err)
 	}
 	// 生效的池上限:核对 ConfigMap 镜像的 PoolSizePerNode 是否真的被加载。
@@ -243,7 +243,7 @@ func newAssetChannel(c config.Config, db *sql.DB, ds dspb.DataServiceClient, rol
 		//
 		// 所以这里也**返回错误**,由上层统一拒启,不再自己降级:留一条"悄悄降级"的路,
 		// 就等于给 fail-closed 开了个后门,而它的表现是商品永久卡在 ESCROWING。
-		return nil, fmt.Errorf("trade: 资产通道签名器不可用(NewServiceContext 本应已拦下): %w", err)
+		return nil, fmt.Errorf("trade: asset channel signer is unavailable (NewServiceContext should have rejected this already): %w", err)
 	}
 
 	ch.Caller = &assetop.Caller{
@@ -280,7 +280,7 @@ func newAssetChannel(c config.Config, db *sql.DB, ds dspb.DataServiceClient, rol
 		wake, err := assetopwake.New(rdb, wakeConfigFrom(c.AssetOp.Wake), pipeline, assetMetrics)
 		if err != nil {
 			ch.Close()
-			return nil, fmt.Errorf("trade: 落地唤醒订阅参数非法(AssetOp.Wake): %w", err)
+			return nil, fmt.Errorf("trade: landing wakeup subscription parameters are invalid (AssetOp.Wake): %w", err)
 		}
 		ch.Wake = wake
 	} else {
@@ -381,11 +381,11 @@ func maintenanceLeaderID() string {
 // 即重投循环与合同推进那份成员表;nil = 不分工,本副本清全部行(通道关着时就是这样)。
 func StartAssetOpCleanup(db *sql.DB, c config.AssetOpConf, owns func(key string) bool, roots ...*drainproof.Session) (stop func(), err error) {
 	if db == nil {
-		return nil, errors.New("trade: 终态资产指令清理缺 MySQL 连接池")
+		return nil, errors.New("trade: terminal asset op cleanup is missing the MySQL pool")
 	}
 	repo, err := data.NewAssetOpRepo(db, constants.StoreOpTimeout)
 	if err != nil {
-		return nil, fmt.Errorf("trade: 终态资产指令清理装配失败: %w", err)
+		return nil, fmt.Errorf("trade: terminal asset op cleanup setup failed: %w", err)
 	}
 	conf := cleanupConfFrom(c)
 	conf.Owns = owns
@@ -393,7 +393,7 @@ func StartAssetOpCleanup(db *sql.DB, c config.AssetOpConf, owns func(key string)
 		return nil, drainproof.ErrHold
 	}
 	if conf.Interval <= 0 || conf.TerminalRetention <= 0 {
-		return nil, errors.New("trade cleanup 时间预算非法")
+		return nil, errors.New("trade cleanup time budget is invalid")
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
@@ -730,7 +730,7 @@ func (a *AssetChannel) Close() {
 }
 
 // WarmAssetOpIDSegment 启动时同步领第一段 op_id;失败只告警(之后每次 Next 会自己再试)。
-// 与 listing_id 同一口径:提前把"BootstrapTags 漏登记 trade_asset_op"暴露在启动日志里。
+// 与 listing_id 同一口径:提前把"IdSegment.Tags 漏登记 trade_asset_op"暴露在启动日志里。
 func (a *AssetChannel) WarmAssetOpIDSegment() {
 	if a == nil || a.OpIDs == nil {
 		return
@@ -740,7 +740,7 @@ func (a *AssetChannel) WarmAssetOpIDSegment() {
 	if err := a.OpIDs.Warm(ctx); err != nil {
 		logx.Errorf("[trade] op_id segment temporarily unavailable (data_service.AllocateIdSegment biz_tag=%s): %v "+
 			"-- listing escrow will fail with kServiceUnavailable until data_service responds; "+
-			"in production also confirm %s is in data_service BootstrapTags", AssetOpIDBizTag, err, AssetOpIDBizTag)
+			"also confirm %s is listed in data_service IdSegment.Tags", AssetOpIDBizTag, err, AssetOpIDBizTag)
 	}
 }
 
@@ -748,11 +748,11 @@ func (a *AssetChannel) WarmAssetOpIDSegment() {
 func NewAssetOpSigner() (*assetop.Signer, error) {
 	secret := os.Getenv(AssetOpSecretEnv)
 	if secret == "" {
-		return nil, fmt.Errorf("%w: 环境变量 %s 未设置", ErrAssetSecretMissing, AssetOpSecretEnv)
+		return nil, fmt.Errorf("%w: environment variable %s is not set", ErrAssetSecretMissing, AssetOpSecretEnv)
 	}
 	signer, err := assetop.NewSigner(AssetOpCaller, secret)
 	if err != nil {
-		return nil, fmt.Errorf("%w: 环境变量 %s: %w", ErrAssetSecretMissing, AssetOpSecretEnv, err)
+		return nil, fmt.Errorf("%w: environment variable %s: %w", ErrAssetSecretMissing, AssetOpSecretEnv, err)
 	}
 	return signer, nil
 }
@@ -762,10 +762,10 @@ func NewAssetOpSigner() (*assetop.Signer, error) {
 // 同样没有 snowflake 回退 —— 发不出号就当场拒绝上架,绝不自造 id(自造 = outbox 撞主键)。
 func NewAssetOpIDSegment(cfg idsegment.Conf, client dspb.DataServiceClient, roles ...*drainproof.Session) (*idsegment.Client, error) {
 	if !cfg.Enabled {
-		return nil, errors.New("IdSegment.Enabled=false: op_id 只由号段发(biz_tag=" + AssetOpIDBizTag + ")")
+		return nil, errors.New("IdSegment.Enabled=false: op_id is allocated only from ID segments (biz_tag=" + AssetOpIDBizTag + ")")
 	}
 	if client == nil {
-		return nil, errors.New("data_service client is nil: op_id 发号需要 data_service.AllocateIdSegment")
+		return nil, errors.New("data_service client is nil: op_id allocation requires data_service.AllocateIdSegment")
 	}
 	allocate := idsegment.Adapt(client.AllocateIdSegment, func(bizTag string, step uint32) *dspb.AllocateIdSegmentRequest {
 		return &dspb.AllocateIdSegmentRequest{BizTag: bizTag, Step: step}

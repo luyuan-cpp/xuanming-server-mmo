@@ -166,7 +166,7 @@ func (r *Runner) Up(ctx context.Context, src Source) (Report, error) {
 	}
 	for _, a := range applied {
 		if a.Dirty {
-			return report, fmt.Errorf("%w: version=%d name=%s started_at=%s;先人工核对该版本的语句是否已生效,确认后再 DELETE/UPDATE 掉这一行",
+			return report, fmt.Errorf("%w: version=%d name=%s started_at=%s; verify by hand whether this version's statements took effect, then DELETE/UPDATE this ledger row",
 				ErrDirtySchema, a.Version, a.Name, a.StartedAt.Format(time.RFC3339))
 		}
 	}

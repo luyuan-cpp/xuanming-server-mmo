@@ -17,7 +17,7 @@
 ## 0. 现状
 
 - 负责人 2026-11-20 把这条线(含它派生的三个会话:托管队员跨场景、挂机月卡开通入口、冷却与 Buff 跨重登)的全部待做交给 Gemini,原 Claude 会话暂停。
-- **代码已全部写完**,大部分已提交到各自 main:服务端在 `9824368eb`、`55eae6be3`、`430983b08`、`ccf2840b2` 等批量提交里,客户端 `D:\luyuan\mmorpg-client` 在 `f8076ce9` 及之后。
+- **代码已全部写完**,大部分已提交到各自 main:服务端在 `9824368eb`、`55eae6be3`、`430983b08`、`ccf2840b2` 等批量提交里,客户端 `luhailong-cpp/mmorpg-client` 在 `f8076ce9` 及之后。
 - **还没提交的本线改动**都在主工作区,没有 worktree:
   - 服务端,11-20「实时冷却与 Buff 跨重登保留」的复核补与独立评审后再补两条:
     - `cpp/libs/services/scene/combat/buff/system/buff.{h,cpp}`、`combat/buff/comp/buff_comp.h`
@@ -103,9 +103,9 @@
    - 通过标准:生成 `afkpassrule_table.*` 与 `afk_pass_error_tip.pb.*`;Buff 的生成代码里有 `keep_on_logout`;`data/AGENTS.md` 的索引里 Buff 为 64 列 54 字段,并多一行 AfkPassRule。
 4. **协议**:
    - 在仓库根依次跑 `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-build` 和 `pwsh -File tools/scripts/dev_tools.ps1 -Command proto-gen-run`。用**默认配置**,本线客户端已授权,会写客户端仓。
-   - 再到 `D:\luyuan\mmorpg-client` 跑:
-     - `pwsh -File tools/gen_proto.ps1 -ProtoRoot D:/luyuan/xuanming-server-mmo-cpp`
-     - `pwsh -File tools/gen_messageids.ps1 -ProtoRoot D:/luyuan/xuanming-server-mmo-cpp`
+   - 再到客户端仓 `luhailong-cpp/mmorpg-client` 的根目录跑:
+     - `pwsh -File tools/gen_proto.ps1 -ProtoRoot <服务端仓根>`
+     - `pwsh -File tools/gen_messageids.ps1 -ProtoRoot <服务端仓根>`
    - 期望:
      - 381 / 382 号不变。
      - `proto/message_id.txt` 多出 `SceneAfkPassClientPlayer` 的 3 个方法。
@@ -143,14 +143,14 @@
 9. **Linux**:跑 `tools/scripts/build_linux.sh`(不带 `--skip-generate`)或 Docker 整编。
    - 生成的 CMakeLists 里要有本线新增的 `.cpp`,例如 `actor_move_broadcast.cpp`、`afk_pass.cpp`、`player_afk_pass_handler.cpp` 与新表文件;链接无未定义符号。
    - 构建目录要放在 Linux 文件系统里。Windows 绑定挂载大小写不敏感,会掩盖 include 的大小写错误。
-10. **客户端**(`D:\luyuan\mmorpg-client`):
+10. **客户端**(`luhailong-cpp/mmorpg-client`):
     - `pwsh -File tools/client_compile_check.ps1 -ShowErrors 40`,要求 0 error。
     - Unity 6000.6.0f1 batchmode:`-runTests -testPlatform EditMode -testFilter "MmorpgClient.Tests.EditMode.Tianyong.TeamFollowDeclarationTests|MmorpgClient.Tests.EditMode.Tianyong.TeamRegroupPolicyTests|MmorpgClient.Tests.EditMode.Tianyong.ActorWorldFoundationTests|MmorpgClient.Tests.EditMode.Tianyong.AfkPassClientTests|MmorpgClient.Tests.EditMode.Tianyong.WorldHudNavigationLifecycleTests|MmorpgClient.Tests.EditMode.Tianyong.MysteryMerchantClientTests"`。
     - 许可不可用时,改用 PROGRESS 10-10 条目里的离线 NUnit 运行器,并在结果里注明。
 11. **robot 冒烟**:本地全套;先按 §6.2 清数据;两条都在 `robot/` 下跑。
     - **组队跟随**:`.\robot.exe -c etc/team_follow_smoke.yaml`,通过时输出 `TEAM_FOLLOW_SMOKE_OK`。
       - F1 / F6 要拉开 60(视野 50 之外),每步走 16,一个方向最多走 8 步。
-      - 报「8 个方向都没能让…离开 60 以上」时,记下地图与位置,**不要改阈值重跑**。
+      - 报「none of the 8 directions took … away … by more than 60」(2026-12-07 前的中文原文是「8 个方向都没能让…离开 60 以上」)时,记下地图与位置,**不要改阈值重跑**。
       - 真实客户端模式是 `team_follow_smoke.client_follower: true`,通过时输出 `TEAM_FOLLOW_CLIENT_OK`。C4 要求停步间距在 2.0~4.6。
     - **挂机月卡 + 托管跟随**:`.\robot.exe -c etc/afk_pass_follow_smoke.yaml`,通过时输出 `AFK_PASS_FOLLOW_SMOKE_OK … same_node=… cross_node=…`。
       - 前置写在该 yaml 文件头:同一 zone 两个 scene 节点、`SCENE_RUN_MODE=dev`,起步地图至少 3 条分线且分布在两个节点上。

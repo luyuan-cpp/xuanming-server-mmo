@@ -53,7 +53,7 @@ class GameMallAdminTest {
 
     ObjectNode frozen() {
         ObjectNode frozen = mapper.createObjectNode().put("target", "mall").put("command", "manual/orders/resolve").put("requestId", "910000001");
-        frozen.putObject("body").put("orderId", "MO-1").put("action", "MARK_DELIVERED").put("reason", "工单 88");
+        frozen.putObject("body").put("orderId", "MO-1").put("action", "RETRY_DELIVERY").put("reason", "工单 88");
         return frozen;
     }
 

@@ -229,6 +229,13 @@ go/db 只在 SQL 提交了版本 V 之后才发布 `ACK = V`，而 V 来自 C++ 
 > - 重放识别改成 `cur == ARGV[9]`。回滚仍是 `INCR`。`clock_behind` 只对真的写进 Redis 的铸造计。
 > - 同批放宽三处「回滚后恰好 +2」：C++ `ClassifyOwnership`、`ResumeTravelAfterRevocation`、`kResumeFenceLua`（及其 Go 金样副本），改为「≥ 标记 epoch + 2」并防溢出。安全性推导见 `player_lifecycle.h` `ClassifyOwnership` 注释第 3 条。
 >
+> **2026-12-09 补「前提不成立时」（未编译、未测试）**：下面「保证」一条要求 SM 副本间的时钟偏差小于两次铸造的间隔。偏差更大（或时钟反向跳变）时，回退之后铸出的值可能不大于已被认领进 TiDB 写权行的代次 Er，新持有者的认领被拒（`STALE_OWNER`；同值时 `NOT_HOLDER`）。原先要等墙钟追上 Er 才能进场。现在按 Lamport / HLC 的接收规则收口：
+> - scene 认领被拒时，把写权行的代次只升不降地写进 `player:{id}:owner_epoch_store_observed`（C++ `player_ownership::kRecordStoreObservedOwnerEpochLua`）；
+> - 铸造多读这把键，`mintTargetEpoch(observed, storeObserved, nowMs)` = max(observed + 1, storeObserved + 1, nowMs)。被挡住的玩家重登一次就恢复。
+> - 这把键只管活性，不参与围栏：写权的围栏仍是 TiDB 写权行。铸造 Lua 不改，单调与不重铸仍由它保证。
+> - 计数 `scene_manager_owner_epoch_mint_store_ahead_total`，告警 `SceneManagerOwnerEpochMintStoreAhead`。
+> 分析与不采纳的方案见[存盘直接提交](player-save-direct-commit.md) §9 第 8 条第三款。时钟偏差监控和 `SceneManagerOwnerEpochMintClockBehind` 照旧。
+>
 > 下面是设计时的原稿，与上面不一致处以上面为准。
 
 - `luaMintEpochAndSetLocation` 加 `ARGV` 地板毫秒，由 SM 传入 `time.Now().UnixMilli()`。`minted = max(cur + 1, floor)` 写成十进制串比较，**不经 Lua double**。
@@ -545,6 +552,7 @@ K8s 上 numreplicas 由 `tools/scripts/k8s_deploy.ps1` 的 `Get-OwnerEpochMintWa
 | `login_redis_identity_change_total` | login | 无。每个进程首次见到新身份时 +1，并打 INFO 日志 |
 | `db_save_barrier_ack_ahead_total` | go/db | `kind` ∈ above_pending / pending_missing |
 | `scene_manager_owner_epoch_mint_clock_behind_total` | SM | 无。存储值 ≥ 墙钟、地板没起作用（时钟偏差信号） |
+| `scene_manager_owner_epoch_mint_store_ahead_total` | SM | 无。认领被拒时报回的写权行代次大于 Redis 计数，铸造越过了它（Redis 回退信号；2026-12-09，[存盘直接提交](player-save-direct-commit.md) §9 第 8 条第三款） |
 | `scene_manager_owner_epoch_mint_durable_total` / `_seconds` | SM | `result` ∈ confirmed / not_durable / error |
 | `asset_abandon_skipped_total`（沿用现有跳过计数） | assetop | 新增 `reason="redis_unverified"` |
 | ~~C++ `[OwnerEpoch]` 统计行 `owner_counter_behind=`~~ | scene | 已随 Redis 存档路径删除（§4.4 现状注） |
@@ -647,7 +655,7 @@ INFO 相关的 Lua 只能在真 Redis 上测（miniredis 不支持 `INFO server`
 
 ## 12. Java 版（AGENTS §12）
 
-只读核对 `D:\luyuan\xuanming-server-mmo`，结论是**不同构**：
+只读核对 `D:\luyuan\xuanming-server-mmo`〔2026-12-08 更正：指 Java 仓 `luyuan-java/xuanming-server-mmo`（AGENTS §9 按 GitHub 地址定位，不写死盘符）〕，结论是**不同构**：
 
 - owner_epoch 存在 MySQL `player` 行里，夺权、交出、存盘都是 SQL 事务内的 epoch 围栏：`game-player-store/.../PlayerMapper.java:78` 的 `owner_epoch = owner_epoch + 1`；`PlayerStore.java` 类注释的归属协议。
 - scene 按 epoch 从 MySQL 加载：`PlayerStore.loadForScene(playerId, expectedEpoch, …)`。

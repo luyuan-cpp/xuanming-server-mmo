@@ -12,6 +12,7 @@
 #include "muduo_grpc/channel.h"
 
 #include "actor/actor_net_id.h"
+#include "core/network/grpc_client_call.h"
 #include "core/security/service_call_auth.h"
 #include "engine/core/time/system/time.h"
 #include "engine/core/type_define/player_guid_comp.h"
@@ -76,8 +77,10 @@ namespace
 	{
 		std::string targetAppearanceId;
 		bool rpcInFlight{false};
-		// 为真:目标来自一次永久外观变更的提交,发不成就退避重试到 data_service 确认为止,实体销毁也不丢。
+		// 为真:目标来自一次永久外观变更的提交,或 data_service 回了 Aborted(它可能已写下一个没复核上的值,要求重放);
+		// 瞬时失败退避重试到 data_service 确认为止,实体销毁也不丢。
 		// 为假:载入时的对账,只发一次,不成就结清(下次载入再对)。一旦为真就保持到条目结清。
+		// 确定性失败(OnDirectorySyncRejected)两种都不重试。
 		bool retryUntilAcked{false};
 		uint32_t retryAttempts{0};
 		uint64_t nextRetryAtMs{0};
@@ -89,17 +92,21 @@ namespace
 		Guid casterPlayerId{0};
 		std::string casterName;
 		uint32_t itemConfigId{0};
-		uint32_t bindGoldReward{0};
+		uint32_t blessingTemplateId{1};
+		uint32_t celebrationKind{1};
+		uint32_t fortunePoints{0};
+		uint32_t visualBuffId{1};
+		uint64_t visualBuffDurationSec{900ULL};
 		uint64_t startedAtSec{0};
 		uint64_t expiresAtSec{0};
 		uint32_t sceneConfigId{0};
 		std::unordered_set<Guid> claimedPlayerIds;
 	};
 
-	// 好友赠礼发件箱里一条记录的运行期投递状态。记录本身在存档里,见下文「好友赠礼发件箱」一段。
+	// 送礼方发件箱里一条待投递记录的运行期投递状态。记录本身在存档里,见下文「好友赠礼发件箱」一段。
 	struct GiftDispatchState
 	{
-		// 登记时已经落盘的签发时刻。存档现值与它不同 = 这条记录刚重新签发、新值还没落盘:不投,等提交回调重新登记。
+		// 登记时已经落盘的签发时刻。存档现值与它不同 = 现值还没落盘:不投,等提交回调重新登记。
 		uint64_t committedIssuedAtMs{0};
 		bool inFlight{false};
 		// 在途那一次投递的编号。结局回调带着它回来,对不上(超时之后已经重投过)就不作数。
@@ -109,31 +116,22 @@ namespace
 		uint64_t nextRetryAtMs{0}; // 0 = 没有排重投
 	};
 
-	enum class GiftOutboxKind : uint8_t
-	{
-		kDelivery, // 送礼方的待投递:向受赠方收件箱投入账消息
-		kRefund,   // 受赠方的待退回:向送礼方收件箱投退回消息
-	};
-
-	struct PlayerGiftOutboxState
-	{
-		std::unordered_map<uint64_t, GiftDispatchState> deliveries; // 礼单号 -> 投递状态
-		std::unordered_map<uint64_t, GiftDispatchState> refunds;    // 礼单号 -> 投递状态
-	};
+	using GiftDispatchStates = std::unordered_map<uint64_t, GiftDispatchState>; // 礼单号 -> 投递状态
 
 	// 运行期在途试用表(playerId -> trialExpiresAtSec):表空时 Tick O(1) 返回。
 	thread_local std::unordered_map<Guid, uint64_t> tlsActiveTrials;
-	// 运行期目录永久外观同步表:只有待发 / 在途的同步才有条目,data_service 确认(或载入对账的那一次发完)就删。
-	// 条目不随玩家实体销毁而删(OnPlayerDestroyed):下线、换节点之后照样重试到确认。条目数上限是「在本节点改过永久外观、
-	// 而 data_service 还没确认」的玩家数,改外观本身是低频操作。
+	// 运行期目录永久外观同步表:只有待发 / 在途的同步才有条目,data_service 确认、确定性拒绝(或载入对账的那一次发完)就删。
+	// 条目不随玩家实体销毁而删(OnPlayerDestroyed):下线、换节点之后照样重试到确认。按玩家去重,条目数上限是进程生命周期内
+	// 「在本节点改过永久外观、而 data_service 还没确认」的不同玩家数;改外观是低频操作,平时接近 0。data_service 长时间不通时
+	// 它随这段时间里改过外观的人数线性上涨,每条每 30 秒(退避封顶)一次 RPC,重试日志按条目节流(ShouldLogDirectorySyncRetry)。
 	thread_local std::unordered_map<Guid, DirectorySyncState> tlsDirectorySyncs;
 	// 运行期主城全城同乐演出表(sceneId -> 活跃演出列表，每分线硬上限 5 场，纯内存不落库)。
 	thread_local std::unordered_map<uint64_t, std::vector<ActiveCityCelebration>> tlsSceneCelebrations;
 	thread_local uint64_t tlsNextCelebrationId = 1ULL;
-	// 运行期好友赠礼发件箱表(playerId -> 这名玩家已落盘、还没有结局的赠礼记录的投递状态)。只有实体在本节点的玩家才有条目,
+	// 运行期好友赠礼发件箱表(送礼方 playerId -> 他已落盘、还没有结局的待投递记录的投递状态)。只有实体在本节点的玩家才有条目,
 	// 实体销毁即删(OnPlayerDestroyed):落结局要改存档,人不在本节点就落不了;记录在存档里,下次载入重新登记、重投。
 	// 表空时 Tick O(1) 返回。
-	thread_local std::unordered_map<Guid, PlayerGiftOutboxState> tlsGiftOutboxes;
+	thread_local std::unordered_map<Guid, GiftDispatchStates> tlsGiftOutboxes;
 	// 在途投递的编号,只用来把结局回调和它那一次投递对上;进程内唯一即可,不落盘、不出进程(礼单号另由发号器发)。
 	thread_local uint64_t tlsNextGiftDispatchToken = 1ULL;
 	thread_local PlayerAppearanceSystem::TestHooks tlsTestHooks;
@@ -173,11 +171,15 @@ namespace
 		out.set_caster_player_id(c.casterPlayerId);
 		out.set_caster_name(c.casterName);
 		out.set_item_config_id(c.itemConfigId);
-		out.set_bind_gold_reward(c.bindGoldReward);
+		out.set_bind_gold_reward(0u);
 		out.set_started_at_sec(c.startedAtSec);
 		out.set_expires_at_sec(c.expiresAtSec);
 		out.set_scene_config_id(c.sceneConfigId);
 		out.set_claimed_by_me(c.claimedPlayerIds.find(viewerId) != c.claimedPlayerIds.end());
+		out.set_blessing_template_id(c.blessingTemplateId);
+		out.set_celebration_kind(c.celebrationKind);
+		out.set_cheer_count(static_cast<uint32_t>(c.claimedPlayerIds.size()));
+		out.set_fortune_points_awarded(c.fortunePoints);
 	}
 
 	void BroadcastCityCelebration(entt::entity caster, uint64_t sceneId, const CityCelebrationNotify &notify)
@@ -346,13 +348,21 @@ namespace
 		return entt::null;
 	}
 
-	bool SendUpdateRoleAppearanceRpc(data_service::UpdateRoleAppearanceRequest &request,
-									 uint64_t nowMs,
-									 PlayerAppearanceSystem::DirectorySyncDone done)
+	// 一次目录同步的发送结果。kSent 之后 done 在 scene loop 线程恰好调用一次(不在本次调用栈内);其余没发出去,done 不会被调用。
+	enum class DirectorySyncSend : uint8_t
+	{
+		kSent,
+		kNoReadyNode, // 发现里没有就绪的 data_service:多是短暂不可达,按瞬时失败处理
+		kCannotSign,  // 签不了名(没配或配错 MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE):不重启不会变好,按确定性失败处理
+	};
+
+	DirectorySyncSend SendUpdateRoleAppearanceRpc(data_service::UpdateRoleAppearanceRequest &request,
+												  uint64_t nowMs,
+												  PlayerAppearanceSystem::DirectorySyncDone done)
 	{
 		if (tlsTestHooks.directorySync)
 		{
-			return tlsTestHooks.directorySync(request, std::move(done));
+			return tlsTestHooks.directorySync(request, std::move(done)) ? DirectorySyncSend::kSent : DirectorySyncSend::kNoReadyNode;
 		}
 		const char *secret = std::getenv(kSecretEnv);
 		if (secret == nullptr || !service_call_auth::Sign(
@@ -363,31 +373,75 @@ namespace
 									 secret,
 									 nowMs))
 		{
-			LOG_ERROR << "[PlayerAppearance] failed to sign UpdateRoleAppearance: missing or invalid " << kSecretEnv;
-			return false;
+			return DirectorySyncSend::kCannotSign;
 		}
 		const entt::entity node = PickReadyDataServiceNode();
 		if (node == entt::null)
 		{
-			LOG_WARN << "[PlayerAppearance] no ready data_service node for UpdateRoleAppearance: player_id="
-					 << request.player_id();
-			return false;
+			return DirectorySyncSend::kNoReadyNode;
 		}
+		// DirectorySyncDone 与生成客户端的 GrpcDone<UpdateRoleAppearanceResponse> 同型,直接交出去。
 		data_service::SendDataServiceUpdateRoleAppearance(
-			tlsNodeContextManager.GetRegistry(common::base::DataServiceNodeService),
-			node,
-			request,
-			[done = std::move(done)](const GrpcCallOutcome &outcome,
-									 const data_service::UpdateRoleAppearanceResponse *reply)
-			{
-				done(outcome.ok(), reply);
-			});
-		return true;
+			tlsNodeContextManager.GetRegistry(common::base::DataServiceNodeService), node, request, std::move(done));
+		return DirectorySyncSend::kSent;
 	}
 
-	// 一次同步没成(发不出去 / 调用失败)。变更提交的同步退避重试;载入对账只发这一次,条目就此结清。
-	// 按 id 重新查表:调用方手里的迭代器可能已被同步回调(单测的传输钩子)改过。
-	void OnDirectorySyncAttemptFailed(Guid playerId, const std::string &sentAppearance, uint64_t nowMs)
+	// data_service 确定性地拒了这次同步,重试同一个请求不会变好:
+	//   InvalidArgument:请求不合法(player_id 为 0、外观 id 为空或超长);
+	//   PermissionDenied:调用证明验不过 —— scene 与 data_service 的 MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE 不一致。
+	// 其余失败按瞬时处理:不可达、超时、Unavailable(依赖故障)、Aborted(要求重放)、Unimplemented(滚动升级时对端还是旧版)。
+	// 角色不在目录里(已删除、已清除)data_service 回成功(没写),不是失败。
+	constexpr bool IsDirectorySyncRejected(uint32_t grpcStatusCode)
+	{
+		return grpcStatusCode == kGrpcStatusInvalidArgument || grpcStatusCode == kGrpcStatusPermissionDenied;
+	}
+
+	// 退避重试的日志节流:每个条目第 1 次与此后每 20 次打一行(退避封顶 30 秒时约 10 分钟一行)。
+	// data_service 长时间不通时,不节流的话日志量随待同步人数线性上涨。
+	constexpr uint32_t kDirectorySyncRetryLogEvery = 20;
+	constexpr bool ShouldLogDirectorySyncRetry(uint32_t attempt)
+	{
+		return attempt == 1 || attempt % kDirectorySyncRetryLogEvery == 0;
+	}
+
+	void DispatchDirectorySync(Guid playerId, uint64_t nowMs);
+
+	// 一次同步瞬时失败(没发出去 / 调用失败)。按 id 重新查表:调用方手里的迭代器可能已被同步回调(单测的传输钩子)改过。
+	// replayRequested:data_service 回了 Aborted —— 它可能已经把目录写成一个没复核上的值,要求重放。存档新值那一次提交的触发
+	// 可能早已被确认,没人会再来改,所以载入对账的条目也升级为重试到确认。
+	// 变更提交的同步(以及升级过的条目)退避重试;载入对账只发这一次,条目就此结清。reason 只进日志(英文)。
+	void OnDirectorySyncAttemptFailed(Guid playerId, const std::string &sentAppearance, std::string_view reason,
+									  bool replayRequested, uint64_t nowMs)
+	{
+		auto it = tlsDirectorySyncs.find(playerId);
+		if (it == tlsDirectorySyncs.end())
+		{
+			return;
+		}
+		auto &sync = it->second;
+		sync.rpcInFlight = false;
+		sync.retryUntilAcked = sync.retryUntilAcked || replayRequested;
+		if (!sync.retryUntilAcked)
+		{
+			tlsDirectorySyncs.erase(it);
+			LOG_INFO << "[PlayerAppearance] metric=directory_appearance_reconcile_unconfirmed player_id=" << playerId
+					 << " appearance_id=" << sentAppearance << " reason=" << std::string(reason)
+					 << " (not retried; the next load reconciles again)";
+			return;
+		}
+		++sync.retryAttempts;
+		sync.nextRetryAtMs = nowMs + player_appearance::DirectorySyncRetryDelayMs(sync.retryAttempts);
+		if (ShouldLogDirectorySyncRetry(sync.retryAttempts))
+		{
+			LOG_WARN << "[PlayerAppearance] metric=directory_appearance_sync_retry player_id=" << playerId
+					 << " appearance_id=" << sentAppearance << " attempts=" << sync.retryAttempts << " reason=" << std::string(reason);
+		}
+	}
+
+	// 一次同步确定性失败(IsDirectorySyncRejected,或 scene 签不了名):重试同一个目标不会变好,打 ERROR。
+	// 在途期间目标已经换了(又提交了一次永久外观)就改发新目标,否则条目结清。目录副本由这名玩家下一次载入的对账、
+	// login 的对账改正;密钥或数据不一致要人处理。按 id 重新查表,理由同上。
+	void OnDirectorySyncRejected(Guid playerId, const std::string &sentAppearance, std::string_view reason, uint64_t nowMs)
 	{
 		auto it = tlsDirectorySyncs.find(playerId);
 		if (it == tlsDirectorySyncs.end())
@@ -395,17 +449,17 @@ namespace
 			return;
 		}
 		it->second.rpcInFlight = false;
-		if (!it->second.retryUntilAcked)
+		LOG_ERROR << "[PlayerAppearance] metric=directory_appearance_sync_abandoned player_id=" << playerId
+				  << " appearance_id=" << sentAppearance << " reason=" << std::string(reason)
+				  << " (not retried; the next load reconciles the directory)";
+		if (it->second.targetAppearanceId != sentAppearance)
 		{
-			tlsDirectorySyncs.erase(it);
-			LOG_INFO << "[PlayerAppearance] metric=directory_appearance_reconcile_unconfirmed player_id=" << playerId
-					 << " appearance_id=" << sentAppearance << " (not retried; the next load reconciles again)";
+			it->second.retryAttempts = 0;
+			it->second.nextRetryAtMs = 0;
+			DispatchDirectorySync(playerId, nowMs);
 			return;
 		}
-		++it->second.retryAttempts;
-		it->second.nextRetryAtMs = nowMs + player_appearance::DirectorySyncRetryDelayMs(it->second.retryAttempts);
-		LOG_WARN << "[PlayerAppearance] metric=directory_appearance_sync_retry player_id=" << playerId
-				 << " appearance_id=" << sentAppearance << " attempts=" << it->second.retryAttempts;
+		tlsDirectorySyncs.erase(it);
 	}
 
 	void DispatchDirectorySync(Guid playerId, uint64_t nowMs)
@@ -421,15 +475,24 @@ namespace
 		req.set_appearance_id(sentAppearance);
 
 		it->second.rpcInFlight = true;
-		const bool sent = SendUpdateRoleAppearanceRpc(
+		const DirectorySyncSend sent = SendUpdateRoleAppearanceRpc(
 			req,
 			nowMs,
-			[playerId, sentAppearance](bool callOk, const data_service::UpdateRoleAppearanceResponse *reply)
+			[playerId, sentAppearance](const GrpcCallOutcome &outcome, const data_service::UpdateRoleAppearanceResponse *reply)
 			{
 				const uint64_t callbackNowMs = TimeSystem::NowMillisecondsUTC();
-				if (!callOk || reply == nullptr)
+				if (!outcome.ok() || reply == nullptr)
 				{
-					OnDirectorySyncAttemptFailed(playerId, sentAppearance, callbackNowMs);
+					const std::string reason = "grpc_status=" + std::to_string(outcome.code);
+					if (IsDirectorySyncRejected(outcome.code))
+					{
+						OnDirectorySyncRejected(playerId, sentAppearance, reason, callbackNowMs);
+					}
+					else
+					{
+						OnDirectorySyncAttemptFailed(playerId, sentAppearance, reason,
+													 /*replayRequested=*/outcome.code == kGrpcStatusAborted, callbackNowMs);
+					}
 					return;
 				}
 				auto syncIt = tlsDirectorySyncs.find(playerId);
@@ -452,9 +515,15 @@ namespace
 					DispatchDirectorySync(playerId, callbackNowMs);
 				}
 			});
-		if (!sent)
+		// 下面两个函数按 id 重新查表,可能当场改发或结清条目,之后不再用 it。
+		if (sent == DirectorySyncSend::kNoReadyNode)
 		{
-			OnDirectorySyncAttemptFailed(playerId, sentAppearance, nowMs);
+			OnDirectorySyncAttemptFailed(playerId, sentAppearance, "no_ready_data_service_node", /*replayRequested=*/false, nowMs);
+		}
+		else if (sent == DirectorySyncSend::kCannotSign)
+		{
+			OnDirectorySyncRejected(playerId, sentAppearance,
+									"cannot_sign_request (missing or invalid " + std::string(kSecretEnv) + ")", nowMs);
 		}
 	}
 
@@ -479,13 +548,14 @@ namespace
 
 	// ── 好友赠礼发件箱(docs/design/fair-monetization-v2-asset-seams.md §2.3)──────────────────────────────
 	//
-	// 记录在存档里:送礼方的待投递(PlayerProfileComp.cosmetic_gift_pending_deliveries)与受赠方的待退回
-	// (cosmetic_gift_pending_refunds)。tlsGiftOutboxes 只有运行期的投递状态。四条规矩:
+	// 记录在送礼方的存档里(PlayerProfileComp.cosmetic_gift_pending_deliveries),tlsGiftOutboxes 只有运行期的投递状态。
+	// 受赠方那一侧没有发件箱:入账做不成时执行器只回 kRejected,欠送礼方的退款由收件箱在确认这条到账的同一个事务里记下、
+	// 由它的退款循环投回送礼方的收件箱(player_inbox gift_refund.go;删角收尾同理)。四条规矩:
 	//   1. 一条记录落盘之后才登记进运行期表(AdoptCommittedGiftRecords:载入时刚读出的存档,或存盘提交回调带回的快照)。
 	//      没登记的记录谁也投不了,「存盘提交之前不投」不靠调用方自觉。
 	//   2. 投出去的内容每次都从存档里的记录逐字段重建,并且只在存档现值的签发时刻等于登记时已落盘的签发时刻时才投:
 	//      同一个礼单号、同一个签发时刻,每次重投的字节相同,对方收件箱按礼单号判重。
-	//   3. 落结局(删记录、退灵石、重新签发)是存档改动,只在玩家可改时做;做不了就留着记录退避重投,对方收件箱会回
+	//   3. 落结局(删记录、退灵石)是存档改动,只在玩家可改时做;做不了就留着记录退避重投,对方收件箱会回
 	//      同一个结局。结局未知永远不退款。
 	//   4. 结局回调只带值身份(玩家号、礼单号、投递编号),回来时重新按号查表、查存档;实体已销毁、记录已不在、
 	//      编号对不上(超时之后重投过)都作废。
@@ -503,21 +573,6 @@ namespace
 		case PlayerAppearanceSystem::GiftDispatchOutcome::kOutcomeUnknown:
 		default:
 			return "unknown";
-		}
-	}
-
-	// 退回消息里的 reason 文本,由存档里的枚举确定性映射,重投时载荷字节不变。
-	// 这些字符串进了对方收件箱的内容摘要:已经用过的取值不要改,新原因只追加。
-	const char *GiftRefundReasonText(CosmeticGiftRefundReason reason)
-	{
-		switch (reason)
-		{
-		case COSMETIC_GIFT_REFUND_REASON_RECIPIENT_ALREADY_OWNED:
-			return "recipient_already_owned";
-		case COSMETIC_GIFT_REFUND_REASON_RECIPIENT_GRANT_REJECTED:
-			return "recipient_grant_rejected";
-		default:
-			return "unspecified";
 		}
 	}
 
@@ -548,34 +603,16 @@ namespace
 		return -1;
 	}
 
-	// 存档里这张礼单的待退回记录的下标;没有返回 -1。
-	int FindPendingGiftRefundIndex(const PlayerProfileComp &profile, uint64_t giftOrderId)
-	{
-		for (int i = 0; i < profile.cosmetic_gift_pending_refunds_size(); ++i)
-		{
-			if (profile.cosmetic_gift_pending_refunds(i).gift_order_id() == giftOrderId)
-			{
-				return i;
-			}
-		}
-		return -1;
-	}
-
-	std::unordered_map<uint64_t, GiftDispatchState> &GiftDispatchStatesOf(PlayerGiftOutboxState &outbox, GiftOutboxKind kind)
-	{
-		return kind == GiftOutboxKind::kDelivery ? outbox.deliveries : outbox.refunds;
-	}
-
 	// 删掉一条记录的运行期状态;这名玩家再没有别的条目时连玩家那一格一起删,保持「表空 = 没有事做」。
-	void EraseGiftDispatchState(Guid playerId, GiftOutboxKind kind, uint64_t giftOrderId)
+	void EraseGiftDispatchState(Guid playerId, uint64_t giftOrderId)
 	{
 		const auto outboxIt = tlsGiftOutboxes.find(playerId);
 		if (outboxIt == tlsGiftOutboxes.end())
 		{
 			return;
 		}
-		GiftDispatchStatesOf(outboxIt->second, kind).erase(giftOrderId);
-		if (outboxIt->second.deliveries.empty() && outboxIt->second.refunds.empty())
+		outboxIt->second.erase(giftOrderId);
+		if (outboxIt->second.empty())
 		{
 			tlsGiftOutboxes.erase(outboxIt);
 		}
@@ -596,16 +633,15 @@ namespace
 	}
 
 	// 给还登记着的那条记录排一次重投;运行期状态已经不在时什么都不做。
-	void RetryGiftDispatchLater(Guid playerId, GiftOutboxKind kind, uint64_t giftOrderId, uint64_t nowMs)
+	void RetryGiftDispatchLater(Guid playerId, uint64_t giftOrderId, uint64_t nowMs)
 	{
 		const auto outboxIt = tlsGiftOutboxes.find(playerId);
 		if (outboxIt == tlsGiftOutboxes.end())
 		{
 			return;
 		}
-		auto &states = GiftDispatchStatesOf(outboxIt->second, kind);
-		const auto stateIt = states.find(giftOrderId);
-		if (stateIt == states.end())
+		const auto stateIt = outboxIt->second.find(giftOrderId);
+		if (stateIt == outboxIt->second.end())
 		{
 			return;
 		}
@@ -614,16 +650,15 @@ namespace
 
 	// 结局回调对账:这次回调对应的是不是还在途的那一次投递。是就清掉在途标记并返回 true;
 	// 实体已销毁、记录已有结局、超时之后已经重投过(编号对不上)都返回 false,这次回调不作数。
-	bool SettleInFlightGiftDispatch(Guid playerId, GiftOutboxKind kind, uint64_t giftOrderId, uint64_t token)
+	bool SettleInFlightGiftDispatch(Guid playerId, uint64_t giftOrderId, uint64_t token)
 	{
 		const auto outboxIt = tlsGiftOutboxes.find(playerId);
 		if (outboxIt == tlsGiftOutboxes.end())
 		{
 			return false;
 		}
-		auto &states = GiftDispatchStatesOf(outboxIt->second, kind);
-		const auto stateIt = states.find(giftOrderId);
-		if (stateIt == states.end() || !stateIt->second.inFlight || stateIt->second.inFlightToken != token)
+		const auto stateIt = outboxIt->second.find(giftOrderId);
+		if (stateIt == outboxIt->second.end() || !stateIt->second.inFlight || stateIt->second.inFlightToken != token)
 		{
 			return false;
 		}
@@ -641,7 +676,7 @@ namespace
 									uint64_t nowMs)
 	{
 		using Outcome = PlayerAppearanceSystem::GiftDispatchOutcome;
-		if (!SettleInFlightGiftDispatch(playerId, GiftOutboxKind::kDelivery, giftOrderId, token))
+		if (!SettleInFlightGiftDispatch(playerId, giftOrderId, token))
 		{
 			return;
 		}
@@ -651,7 +686,7 @@ namespace
 		if (index < 0)
 		{
 			// 记录已经不在(结局早落过了):运行态一起清掉。
-			EraseGiftDispatchState(playerId, GiftOutboxKind::kDelivery, giftOrderId);
+			EraseGiftDispatchState(playerId, giftOrderId);
 			return;
 		}
 		const Guid targetPlayerId = profile->cosmetic_gift_pending_deliveries(index).target_player_id();
@@ -662,7 +697,7 @@ namespace
 			outcome != Outcome::kRejectedIssueExpired)
 		{
 			// 结局未知:对方可能已经收下。不退款、不删记录,退避后原样重投。
-			RetryGiftDispatchLater(playerId, GiftOutboxKind::kDelivery, giftOrderId, nowMs);
+			RetryGiftDispatchLater(playerId, giftOrderId, nowMs);
 			LOG_WARN << "[PlayerAppearance] metric=cosmetic_gift_delivery_retry sender_id=" << playerId
 					 << " target_id=" << targetPlayerId << " gift_id=" << giftOrderId
 					 << " (outcome unknown; the gift stays pending and nothing is refunded)";
@@ -672,7 +707,7 @@ namespace
 			!player_appearance::IsCosmeticGiftIssueExpiryPlausible(issuedAtMs, nowMs))
 		{
 			// 签发还不满一天就说过期:不采信(结局映射写错,或两边时钟差得离谱),不据此退款。
-			RetryGiftDispatchLater(playerId, GiftOutboxKind::kDelivery, giftOrderId, nowMs);
+			RetryGiftDispatchLater(playerId, giftOrderId, nowMs);
 			LOG_ERROR << "[PlayerAppearance] metric=cosmetic_gift_expiry_not_plausible kind=delivery sender_id=" << playerId
 					  << " target_id=" << targetPlayerId << " gift_id=" << giftOrderId << " issued_at_ms=" << issuedAtMs
 					  << " now_ms=" << nowMs << " (treated as outcome unknown; nothing is refunded)";
@@ -682,7 +717,7 @@ namespace
 		// 对方收件箱按礼单号回同一个结局。交接走了的由下一个持有者载入时接着投。
 		if (!player_mutability::IsPlayerMutable(player))
 		{
-			RetryGiftDispatchLater(playerId, GiftOutboxKind::kDelivery, giftOrderId, nowMs);
+			RetryGiftDispatchLater(playerId, giftOrderId, nowMs);
 			LOG_INFO << "[PlayerAppearance] gift delivery answered while the sender is not mutable, outcome kept for a later retry:"
 					 << " sender_id=" << playerId << " gift_id=" << giftOrderId
 					 << " outcome=" << GiftDispatchOutcomeName(outcome);
@@ -698,7 +733,7 @@ namespace
 				player, kCurrencyDiamond, static_cast<int64_t>(paidDiamond), TX_COSMETIC_GIFT_REFUND, giftOrderId);
 			if (refundErr != kSuccess)
 			{
-				RetryGiftDispatchLater(playerId, GiftOutboxKind::kDelivery, giftOrderId, nowMs);
+				RetryGiftDispatchLater(playerId, giftOrderId, nowMs);
 				LOG_ERROR << "[PlayerAppearance] metric=cosmetic_gift_refund_not_credited sender_id=" << playerId
 						  << " gift_id=" << giftOrderId << " refund_diamond=" << paidDiamond << " err=" << refundErr
 						  << " outcome=" << GiftDispatchOutcomeName(outcome)
@@ -707,7 +742,7 @@ namespace
 			}
 		}
 		profile->mutable_cosmetic_gift_pending_deliveries()->DeleteSubrange(index, 1);
-		EraseGiftDispatchState(playerId, GiftOutboxKind::kDelivery, giftOrderId);
+		EraseGiftDispatchState(playerId, giftOrderId);
 		if (terminallyRejected)
 		{
 			RequestSave(player, "cosmetic_gift_undeliverable_refunded");
@@ -721,87 +756,6 @@ namespace
 				 << " target_id=" << targetPlayerId << " gift_id=" << giftOrderId;
 	}
 
-	// 受赠方:一次退回投递有了结局。
-	void OnGiftRefundDispatchDone(Guid playerId,
-								  uint64_t giftOrderId,
-								  uint64_t token,
-								  PlayerAppearanceSystem::GiftDispatchOutcome outcome,
-								  uint64_t nowMs)
-	{
-		using Outcome = PlayerAppearanceSystem::GiftDispatchOutcome;
-		if (!SettleInFlightGiftDispatch(playerId, GiftOutboxKind::kRefund, giftOrderId, token))
-		{
-			return;
-		}
-		const entt::entity player = tlsEcs.GetPlayer(playerId);
-		auto *profile = tlsEcs.actorRegistry.valid(player) ? tlsEcs.actorRegistry.try_get<PlayerProfileComp>(player) : nullptr;
-		const int index = profile != nullptr ? FindPendingGiftRefundIndex(*profile, giftOrderId) : -1;
-		if (index < 0)
-		{
-			EraseGiftDispatchState(playerId, GiftOutboxKind::kRefund, giftOrderId);
-			return;
-		}
-		const Guid senderPlayerId = profile->cosmetic_gift_pending_refunds(index).sender_player_id();
-		const uint64_t refundDiamond = profile->cosmetic_gift_pending_refunds(index).refund_diamond();
-		const uint64_t issuedAtMs = profile->cosmetic_gift_pending_refunds(index).issued_at_ms();
-
-		if (outcome != Outcome::kAccepted && outcome != Outcome::kRejectedTargetGone &&
-			outcome != Outcome::kRejectedIssueExpired)
-		{
-			// 结局未知:留着记录,退避后原样重投,直到送礼方的收件箱收下。
-			RetryGiftDispatchLater(playerId, GiftOutboxKind::kRefund, giftOrderId, nowMs);
-			LOG_WARN << "[PlayerAppearance] metric=cosmetic_gift_refund_retry recipient_id=" << playerId
-					 << " sender_id=" << senderPlayerId << " gift_id=" << giftOrderId
-					 << " (outcome unknown; the refund stays pending)";
-			return;
-		}
-		if (outcome == Outcome::kRejectedIssueExpired &&
-			!player_appearance::IsCosmeticGiftIssueExpiryPlausible(issuedAtMs, nowMs))
-		{
-			RetryGiftDispatchLater(playerId, GiftOutboxKind::kRefund, giftOrderId, nowMs);
-			LOG_ERROR << "[PlayerAppearance] metric=cosmetic_gift_expiry_not_plausible kind=refund recipient_id=" << playerId
-					  << " sender_id=" << senderPlayerId << " gift_id=" << giftOrderId << " issued_at_ms=" << issuedAtMs
-					  << " now_ms=" << nowMs << " (treated as outcome unknown; the refund is not reissued)";
-			return;
-		}
-		if (!player_mutability::IsPlayerMutable(player))
-		{
-			RetryGiftDispatchLater(playerId, GiftOutboxKind::kRefund, giftOrderId, nowMs);
-			LOG_INFO << "[PlayerAppearance] gift refund answered while the recipient is not mutable, outcome kept for a later retry:"
-					 << " recipient_id=" << playerId << " gift_id=" << giftOrderId
-					 << " outcome=" << GiftDispatchOutcomeName(outcome);
-			return;
-		}
-
-		if (outcome == Outcome::kRejectedIssueExpired)
-		{
-			// 欠款还在,只是这一次签发过了对方收件箱的时间窗、而它证明自己从没收过:换成现在的时刻重新签发。
-			// 新签发时刻落盘之后才按新值投(运行期状态先删掉,提交回调重新登记)。先投后落盘的话,进程在两者之间退出,
-			// 存档里还是旧时刻,对方却可能已经按新时刻收下,此后按旧时刻重投会被对方判成内容冲突,永远没有结局。
-			profile->mutable_cosmetic_gift_pending_refunds(index)->set_issued_at_ms(nowMs);
-			EraseGiftDispatchState(playerId, GiftOutboxKind::kRefund, giftOrderId);
-			RequestSave(player, "cosmetic_gift_refund_reissued");
-			LOG_WARN << "[PlayerAppearance] metric=cosmetic_gift_refund_reissued recipient_id=" << playerId
-					 << " sender_id=" << senderPlayerId << " gift_id=" << giftOrderId << " refund_diamond=" << refundDiamond
-					 << " expired_issued_at_ms=" << issuedAtMs << " reissued_at_ms=" << nowMs;
-			return;
-		}
-
-		profile->mutable_cosmetic_gift_pending_refunds()->DeleteSubrange(index, 1);
-		EraseGiftDispatchState(playerId, GiftOutboxKind::kRefund, giftOrderId);
-		if (outcome == Outcome::kRejectedTargetGone)
-		{
-			// 送礼方角色已经不存在:没有人可退。删掉记录,留一行日志备查。
-			RequestSave(player, "cosmetic_gift_refund_dropped_sender_gone");
-			LOG_WARN << "[PlayerAppearance] metric=cosmetic_gift_refund_dropped_sender_gone recipient_id=" << playerId
-					 << " sender_id=" << senderPlayerId << " gift_id=" << giftOrderId << " refund_diamond=" << refundDiamond;
-			return;
-		}
-		RequestSave(player, "cosmetic_gift_refund_delivered");
-		LOG_INFO << "[PlayerAppearance] metric=cosmetic_gift_refund_delivered recipient_id=" << playerId
-				 << " sender_id=" << senderPlayerId << " gift_id=" << giftOrderId << " refund_diamond=" << refundDiamond;
-	}
-
 	// 送礼方:把一条已落盘的待投递记录投给受赠方的收件箱。没登记、在途、记录已不在、还没接线时什么都不发。
 	void DispatchGiftDelivery(Guid playerId, uint64_t giftOrderId, uint64_t nowMs)
 	{
@@ -810,8 +764,8 @@ namespace
 		{
 			return;
 		}
-		const auto stateIt = outboxIt->second.deliveries.find(giftOrderId);
-		if (stateIt == outboxIt->second.deliveries.end() || stateIt->second.inFlight)
+		const auto stateIt = outboxIt->second.find(giftOrderId);
+		if (stateIt == outboxIt->second.end() || stateIt->second.inFlight)
 		{
 			return;
 		}
@@ -822,7 +776,7 @@ namespace
 		if (index < 0)
 		{
 			// 记录已经不在(结局落过了):运行态一起清掉,否则 Tick 每一拍都会再来问一次。
-			EraseGiftDispatchState(playerId, GiftOutboxKind::kDelivery, giftOrderId);
+			EraseGiftDispatchState(playerId, giftOrderId);
 			return;
 		}
 		const CosmeticGiftPendingDelivery &record = profile->cosmetic_gift_pending_deliveries(index);
@@ -870,73 +824,9 @@ namespace
 				 });
 	}
 
-	// 受赠方:把一条已落盘的待退回记录投给送礼方的收件箱。没登记、在途、记录已不在、还没接线时什么都不发。
-	void DispatchGiftRefund(Guid playerId, uint64_t giftOrderId, uint64_t nowMs)
-	{
-		const auto outboxIt = tlsGiftOutboxes.find(playerId);
-		if (outboxIt == tlsGiftOutboxes.end())
-		{
-			return;
-		}
-		const auto stateIt = outboxIt->second.refunds.find(giftOrderId);
-		if (stateIt == outboxIt->second.refunds.end() || stateIt->second.inFlight)
-		{
-			return;
-		}
-		const entt::entity player = tlsEcs.GetPlayer(playerId);
-		const auto *profile =
-			tlsEcs.actorRegistry.valid(player) ? tlsEcs.actorRegistry.try_get<PlayerProfileComp>(player) : nullptr;
-		const int index = profile != nullptr ? FindPendingGiftRefundIndex(*profile, giftOrderId) : -1;
-		if (index < 0)
-		{
-			EraseGiftDispatchState(playerId, GiftOutboxKind::kRefund, giftOrderId);
-			return;
-		}
-		const CosmeticGiftPendingRefund &record = profile->cosmetic_gift_pending_refunds(index);
-		if (record.issued_at_ms() != stateIt->second.committedIssuedAtMs)
-		{
-			return; // 刚重新签发、新签发时刻还没落盘:等提交回调重新登记
-		}
-		if (!tlsTestHooks.giftRefundDispatch)
-		{
-			// 投递还没有接线(生产现状):记录留在存档里,不排重投;接线之后由载入对账投出去。
-			stateIt->second.nextRetryAtMs = 0;
-			return;
-		}
-		if (!player_mutability::IsPlayerMutable(player))
-		{
-			ScheduleGiftDispatchRetry(stateIt->second, nowMs);
-			return;
-		}
-
-		player_inbox::CosmeticGiftRefundPayload payload;
-		payload.set_gift_id(record.gift_order_id());
-		payload.set_recipient_player_id(playerId);
-		payload.set_refund_diamond(record.refund_diamond());
-		payload.set_reason(GiftRefundReasonText(record.reason()));
-		const Guid senderPlayerId = record.sender_player_id();
-		const uint64_t issuedAtMs = record.issued_at_ms();
-
-		const uint64_t token = tlsNextGiftDispatchToken++;
-		stateIt->second.inFlight = true;
-		stateIt->second.inFlightToken = token;
-		stateIt->second.inFlightSinceMs = nowMs;
-		stateIt->second.nextRetryAtMs = 0;
-
-		// 之后不再用 stateIt / record / profile(理由同 DispatchGiftDelivery)。
-		const PlayerAppearanceSystem::GiftRefundDispatcher dispatch = tlsTestHooks.giftRefundDispatch;
-		dispatch(senderPlayerId, payload, issuedAtMs,
-				 [playerId, giftOrderId, token](PlayerAppearanceSystem::GiftDispatchOutcome outcome)
-				 {
-					 OnGiftRefundDispatchDone(playerId, giftOrderId, token, outcome, TimeSystem::NowMillisecondsUTC());
-				 });
-	}
-
-	// 登记一条已落盘的记录。返回 true = 现在该投一次:新登记的、重新签发后新签发时刻刚落盘的,或登记着却闲着的
+	// 登记一条已落盘的记录。返回 true = 现在该投一次:新登记的、已落盘的签发时刻和登记时不同的,或登记着却闲着的
 	// (上一次没投出去也没排重投)。在途的、已经排了重投的按原来的节奏走。
-	bool AdoptCommittedGiftRecord(std::unordered_map<uint64_t, GiftDispatchState> &states,
-								  uint64_t giftOrderId,
-								  uint64_t committedIssuedAtMs)
+	bool AdoptCommittedGiftRecord(GiftDispatchStates &states, uint64_t giftOrderId, uint64_t committedIssuedAtMs)
 	{
 		if (giftOrderId == 0)
 		{
@@ -958,8 +848,7 @@ namespace
 	// 绝不能传一份还没提交的现值 —— 那等于在扣款 / 收件箱游标落盘之前就往外投。
 	void AdoptCommittedGiftRecords(Guid playerId, const PlayerProfileComp &committedProfile, uint64_t nowMs)
 	{
-		if (committedProfile.cosmetic_gift_pending_deliveries().empty() &&
-			committedProfile.cosmetic_gift_pending_refunds().empty())
+		if (committedProfile.cosmetic_gift_pending_deliveries().empty())
 		{
 			return;
 		}
@@ -970,24 +859,16 @@ namespace
 		}
 		// 先登记完再投:投递注入点可以当场回调,回调里会改这张表、改存档里的列表。
 		std::vector<uint64_t> deliveriesToDispatch;
-		std::vector<uint64_t> refundsToDispatch;
 		{
-			PlayerGiftOutboxState &outbox = tlsGiftOutboxes[playerId];
+			GiftDispatchStates &states = tlsGiftOutboxes[playerId];
 			for (const auto &record : committedProfile.cosmetic_gift_pending_deliveries())
 			{
-				if (AdoptCommittedGiftRecord(outbox.deliveries, record.gift_order_id(), record.issued_at_ms()))
+				if (AdoptCommittedGiftRecord(states, record.gift_order_id(), record.issued_at_ms()))
 				{
 					deliveriesToDispatch.push_back(record.gift_order_id());
 				}
 			}
-			for (const auto &record : committedProfile.cosmetic_gift_pending_refunds())
-			{
-				if (AdoptCommittedGiftRecord(outbox.refunds, record.gift_order_id(), record.issued_at_ms()))
-				{
-					refundsToDispatch.push_back(record.gift_order_id());
-				}
-			}
-			if (outbox.deliveries.empty() && outbox.refunds.empty())
+			if (states.empty())
 			{
 				tlsGiftOutboxes.erase(playerId);
 				return;
@@ -996,10 +877,6 @@ namespace
 		for (const uint64_t giftOrderId : deliveriesToDispatch)
 		{
 			DispatchGiftDelivery(playerId, giftOrderId, nowMs);
-		}
-		for (const uint64_t giftOrderId : refundsToDispatch)
-		{
-			DispatchGiftRefund(playerId, giftOrderId, nowMs);
 		}
 	}
 
@@ -1013,48 +890,36 @@ namespace
 		struct DueGiftDispatch
 		{
 			Guid playerId{0};
-			GiftOutboxKind kind{GiftOutboxKind::kDelivery};
 			uint64_t giftOrderId{0};
 		};
 		// 先收集再投:投递会改表(当场回调时还会删条目),不能边遍历边改。在途超时只改条目自己的字段,可以原地做。
 		std::vector<DueGiftDispatch> dueDispatches;
-		for (auto &[playerId, outbox] : tlsGiftOutboxes)
+		for (auto &[playerId, states] : tlsGiftOutboxes)
 		{
-			for (const GiftOutboxKind kind : {GiftOutboxKind::kDelivery, GiftOutboxKind::kRefund})
+			for (auto &[giftOrderId, state] : states)
 			{
-				for (auto &[giftOrderId, state] : GiftDispatchStatesOf(outbox, kind))
+				if (state.inFlight)
 				{
-					if (state.inFlight)
+					if (nowMs >= state.inFlightSinceMs &&
+						nowMs - state.inFlightSinceMs >= player_appearance::kCosmeticGiftDispatchTimeoutMs)
 					{
-						if (nowMs >= state.inFlightSinceMs &&
-							nowMs - state.inFlightSinceMs >= player_appearance::kCosmeticGiftDispatchTimeoutMs)
-						{
-							// 注入点一直没有回调:按结局未知处理(不退款),退避后重投;迟到的回调凭投递编号作废。
-							LOG_WARN << "[PlayerAppearance] metric=cosmetic_gift_dispatch_timeout kind="
-									 << (kind == GiftOutboxKind::kDelivery ? "delivery" : "refund")
-									 << " player_id=" << playerId << " gift_id=" << giftOrderId
-									 << " in_flight_ms=" << (nowMs - state.inFlightSinceMs);
-							ScheduleGiftDispatchRetry(state, nowMs);
-						}
-						continue;
+						// 注入点一直没有回调:按结局未知处理(不退款),退避后重投;迟到的回调凭投递编号作废。
+						LOG_WARN << "[PlayerAppearance] metric=cosmetic_gift_dispatch_timeout kind=delivery"
+								 << " player_id=" << playerId << " gift_id=" << giftOrderId
+								 << " in_flight_ms=" << (nowMs - state.inFlightSinceMs);
+						ScheduleGiftDispatchRetry(state, nowMs);
 					}
-					if (state.nextRetryAtMs != 0 && state.nextRetryAtMs <= nowMs)
-					{
-						dueDispatches.push_back(DueGiftDispatch{playerId, kind, giftOrderId});
-					}
+					continue;
+				}
+				if (state.nextRetryAtMs != 0 && state.nextRetryAtMs <= nowMs)
+				{
+					dueDispatches.push_back(DueGiftDispatch{playerId, giftOrderId});
 				}
 			}
 		}
 		for (const DueGiftDispatch &due : dueDispatches)
 		{
-			if (due.kind == GiftOutboxKind::kDelivery)
-			{
-				DispatchGiftDelivery(due.playerId, due.giftOrderId, nowMs);
-			}
-			else
-			{
-				DispatchGiftRefund(due.playerId, due.giftOrderId, nowMs);
-			}
+			DispatchGiftDelivery(due.playerId, due.giftOrderId, nowMs);
 		}
 	}
 
@@ -1928,12 +1793,10 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 		uint64_t weekStartMs = 0u;
 		uint64_t nextWeekMs = 0u;
 		const bool hasWeek = PlayerEquipmentMaterialRewardSystem::ResolveWeek(nowUnixSec * 1000ULL, weekStartMs, nextWeekMs);
-		uint32_t celebrationClaimed = profile->celebration_bind_gold_claimed();
-		if (hasWeek && weekStartMs > profile->celebration_week_start_ms())
-		{
-			celebrationClaimed = 0u;
-		}
-		info.set_celebration_bind_gold_claimed(celebrationClaimed);
+		// 主城庆典已收口为双零红线（0 概率、0 经济蹭包），历史绑银字段恒填 0。
+		info.set_celebration_bind_gold_claimed(0u);
+		info.set_celebration_fortune_points(profile->celebration_fortune_points());
+		info.set_celebration_cheer_received(profile->celebration_cheer_received());
 		uint32_t giftSent = profile->cosmetic_gift_sent_count();
 		if (hasWeek && weekStartMs > profile->cosmetic_gift_week_start_ms())
 		{
@@ -1941,8 +1804,26 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 		}
 		info.set_cosmetic_gift_sent_this_week(giftSent);
 	}
-	info.set_celebration_bind_gold_weekly_cap(player_appearance::kCelebrationWeeklyBindGoldCap);
+	info.set_celebration_bind_gold_weekly_cap(0u);
 	info.set_cosmetic_gift_weekly_limit(player_appearance::kCosmeticGiftWeeklyLimit);
+
+	// 安全主城内随快照回传当前分线活跃庆典，确保晚进城的玩家也能看到天上烟花与巡游醒狮。
+	uint64_t activeSceneId = 0;
+	uint32_t activeSceneCfg = 0;
+	ResolvePlayerScene(player, activeSceneId, activeSceneCfg);
+	if (activeSceneId != 0 && player_appearance::IsSafeCitySceneConfig(activeSceneCfg))
+	{
+		if (const auto celIt = tlsSceneCelebrations.find(activeSceneId); celIt != tlsSceneCelebrations.end())
+		{
+			PruneExpiredCelebrations(celIt->second, nowUnixSec);
+			const auto *guidComp = registry.try_get<PlayerGuidComp>(player);
+			const Guid viewerId = guidComp != nullptr ? guidComp->value : kInvalidGuid;
+			for (const auto &cel : celIt->second)
+			{
+				FillCelebrationView(cel, viewerId, *info.add_active_city_celebrations());
+			}
+		}
+	}
 }
 
 uint32_t PlayerAppearanceSystem::SwitchAppearance(entt::entity player,
@@ -2978,15 +2859,15 @@ void PlayerAppearanceSystem::OnPlayerLoaded(entt::entity player, uint64_t nowUni
 		tlsActiveTrials.erase(guid->value);
 	}
 
-	// 好友赠礼发件箱载入对账:存档里还在的待投递 / 待退回记录都已随上一次存盘提交,登记成可投并当场重投。
+	// 好友赠礼发件箱载入对账:存档里还在的待投递记录都已随上一次存盘提交,登记成可投并当场重投。
 	// 进程在「存盘提交」与「对方收件箱确认」之间退出、玩家下线、换节点,都靠这里接着投;对方收件箱按礼单号幂等。
-	// 放在本函数最后:投递注入点可以当场回调,回调里会改 profile 里的这两份列表。
+	// 放在本函数最后:投递注入点可以当场回调,回调里会改 profile 里的待投递列表。
 	AdoptCommittedGiftRecords(guid->value, *profile, nowUnixSec * 1000ULL);
 }
 
 void PlayerAppearanceSystem::OnSaveCommitted(Guid playerId, const PlayerAllData &committed, uint64_t nowMs)
 {
-	// 好友赠礼发件箱:这份快照里的待投递 / 待退回记录此刻已经落盘,登记成可投并投出去(设计 §2.3 第 2、4 条)。
+	// 好友赠礼发件箱:这份快照里的待投递记录此刻已经落盘,登记成可投并投出去(设计 §2.3 第 2 条)。
 	// 排在外观判变之前:那一段在永久外观没变时提前返回。
 	AdoptCommittedGiftRecords(playerId, committed.player_database_data().profile_component(), nowMs);
 
@@ -3012,7 +2893,7 @@ void PlayerAppearanceSystem::OnPlayerDestroyed(Guid playerId)
 	tlsActiveTrials.erase(playerId);
 	// 目录外观同步表不在这里清。条目只带玩家 id 与目标值,发送与重试都不碰实体;在这里一起丢掉的话,
 	// 「改完外观、同步还没被 data_service 确认就下线 / 换节点」的玩家,目录副本就停在旧外观上 ——
-	// 登录侧拿这份副本展示选角列表,还拿它判断角色形象是否已下架(下架的角色不列出、不许进)。
+	// 登录侧拿这份副本展示选角列表,还拿它判断角色外观是否在删除名单里(在名单里的不列出、不许进)。
 
 	// 好友赠礼发件箱的运行期状态在这里清,和上面相反:落结局(删记录、退灵石)要改存档,人不在本节点就落不了,
 	// 留着条目只会空投。记录本身在存档里,下一次载入(可能在别的节点)按存档重新登记、重投;在途那一次的回调回来时
@@ -3497,11 +3378,14 @@ uint32_t PlayerAppearanceSystem::CastCityCelebration(entt::entity player,
 	}
 	const uint64_t clientRequestId = request.client_request_id();
 	const uint32_t itemId = request.item_config_id();
-	const uint32_t bindGoldReward = player_appearance::CelebrationBindGoldReward(itemId);
-	if (clientRequestId == 0 || bindGoldReward == 0)
+	const auto spec = player_appearance::FindCityCelebrationSpec(itemId);
+	if (clientRequestId == 0 || !spec.has_value() ||
+		!player_appearance::IsValidCelebrationBlessingTemplate(request.blessing_template_id()))
 	{
 		return kInvalidParameter;
 	}
+	const uint32_t blessingTemplateId =
+		player_appearance::ResolveCelebrationBlessingTemplate(request.blessing_template_id(), *spec);
 	const auto *guid = registry.try_get<PlayerGuidComp>(player);
 	const Guid playerId = guid != nullptr ? guid->value : kInvalidGuid;
 
@@ -3513,6 +3397,11 @@ uint32_t PlayerAppearanceSystem::CastCityCelebration(entt::entity player,
 	case ClientRequestVerdict::kReplay:
 	{
 		response.set_replayed(true);
+		const auto *replayProfile = registry.try_get<PlayerProfileComp>(player);
+		if (replayProfile != nullptr)
+		{
+			response.set_total_fortune_points(replayProfile->celebration_fortune_points());
+		}
 		uint64_t sceneId = 0;
 		uint32_t sceneCfg = 0;
 		ResolvePlayerScene(player, sceneId, sceneCfg);
@@ -3529,9 +3418,13 @@ uint32_t PlayerAppearanceSystem::CastCityCelebration(entt::entity player,
 		}
 		if (response.celebration().celebration_id() == 0)
 		{
-			response.mutable_celebration()->set_celebration_id(first.cityCelebrationId);
-			response.mutable_celebration()->set_item_config_id(itemId);
-			response.mutable_celebration()->set_bind_gold_reward(bindGoldReward);
+			auto *cel = response.mutable_celebration();
+			cel->set_celebration_id(first.cityCelebrationId);
+			cel->set_item_config_id(itemId);
+			cel->set_bind_gold_reward(0u);
+			cel->set_blessing_template_id(blessingTemplateId);
+			cel->set_celebration_kind(spec->celebrationKind);
+			cel->set_fortune_points_awarded(spec->fortunePoints);
 		}
 		return kSuccess;
 	}
@@ -3546,6 +3439,11 @@ uint32_t PlayerAppearanceSystem::CastCityCelebration(entt::entity player,
 	if (const uint32_t mutTip = CheckMutabilityTip(player); mutTip != kSuccess)
 	{
 		return mutTip;
+	}
+	auto *profile = registry.try_get<PlayerProfileComp>(player);
+	if (profile == nullptr)
+	{
+		return static_cast<uint32_t>(kAppearanceUnavailable);
 	}
 	uint64_t sceneId = 0;
 	uint32_t sceneConfigId = 0;
@@ -3581,15 +3479,43 @@ uint32_t PlayerAppearanceSystem::CastCityCelebration(entt::entity player,
 		return static_cast<uint32_t>(kAppearanceUnavailable);
 	}
 
-	const auto *profile = registry.try_get<PlayerProfileComp>(player);
+	// 100% 确定性永久福气值累加与纯外观里程碑自动解锁（0 概率、永不清零）。
+	const uint64_t nextFortune = profile->celebration_fortune_points() + spec->fortunePoints;
+	profile->set_celebration_fortune_points(nextFortune);
+	for (const auto &milestone : player_appearance::kCelebrationFortuneMilestones)
+	{
+		if (nextFortune < milestone.requiredPoints)
+		{
+			continue;
+		}
+		if (player_appearance::IsShowcaseCosmeticOwned(profile->showcase_cosmetic_owned_bits(), milestone.showcaseCosmeticId))
+		{
+			continue;
+		}
+		const auto *row = CosmeticShowcaseTableManager::Instance().FindByIdSilent(milestone.showcaseCosmeticId).first;
+		if (row == nullptr || row->enabled() == 0)
+		{
+			continue;
+		}
+		if (player_appearance::MarkShowcaseCosmeticOwned(
+				*profile->mutable_showcase_cosmetic_owned_bits(), milestone.showcaseCosmeticId))
+		{
+			response.add_newly_unlocked_showcase_ids(milestone.showcaseCosmeticId);
+		}
+	}
+
 	ActiveCityCelebration created;
 	created.celebrationId = tlsNextCelebrationId++;
 	created.casterPlayerId = playerId;
-	created.casterName = profile != nullptr ? profile->name() : "";
+	created.casterName = profile->name();
 	created.itemConfigId = itemId;
-	created.bindGoldReward = bindGoldReward;
+	created.blessingTemplateId = blessingTemplateId;
+	created.celebrationKind = spec->celebrationKind;
+	created.fortunePoints = spec->fortunePoints;
+	created.visualBuffId = spec->visualBuffId;
+	created.visualBuffDurationSec = spec->visualBuffDurationSec;
 	created.startedAtSec = nowUnixSec;
-	created.expiresAtSec = nowUnixSec + player_appearance::kCelebrationDurationSec;
+	created.expiresAtSec = nowUnixSec + spec->durationSec;
 	created.sceneConfigId = sceneConfigId;
 	activeList.push_back(created);
 
@@ -3601,13 +3527,22 @@ uint32_t PlayerAppearanceSystem::CastCityCelebration(entt::entity player,
 
 	LOG_INFO << "[PlayerAppearance] metric=city_celebration_cast player_id=" << playerId
 			 << " scene_id=" << sceneId << " scene_cfg=" << sceneConfigId
-			 << " item_id=" << itemId << " celebration_id=" << created.celebrationId;
+			 << " item_id=" << itemId << " celebration_id=" << created.celebrationId
+			 << " blessing_tpl=" << blessingTemplateId << " fortune_total=" << nextFortune;
 
+	response.set_total_fortune_points(nextFortune);
 	FillCelebrationView(created, playerId, *response.mutable_celebration());
 	CityCelebrationNotify notify;
 	FillCelebrationView(created, 0u, *notify.mutable_celebration());
 	notify.set_active_count_in_scene(static_cast<uint32_t>(activeList.size()));
 	BroadcastCityCelebration(player, sceneId, notify);
+
+	if (response.newly_unlocked_showcase_ids_size() > 0)
+	{
+		AppearanceStateNotify stateNotify;
+		FillInfo(player, nowUnixSec, *stateNotify.mutable_info());
+		PushStateNotify(player, stateNotify);
+	}
 	return kSuccess;
 }
 
@@ -3631,6 +3566,10 @@ uint32_t PlayerAppearanceSystem::ClaimCityCelebrationGift(entt::entity player,
 	const auto *guid = registry.try_get<PlayerGuidComp>(player);
 	const Guid playerId = guid != nullptr ? guid->value : kInvalidGuid;
 
+	uint64_t sceneId = 0;
+	uint32_t sceneCfg = 0;
+	ResolvePlayerScene(player, sceneId, sceneCfg);
+
 	std::string fingerprint = ClientRequestFingerprint(request);
 	ClientRequestResult first;
 	switch (client_request_dedup::Check(
@@ -3638,12 +3577,30 @@ uint32_t PlayerAppearanceSystem::ClaimCityCelebrationGift(entt::entity player,
 	{
 	case ClientRequestVerdict::kReplay:
 	{
-		const auto *profile = registry.try_get<PlayerProfileComp>(player);
 		response.set_celebration_id(targetCelebrationId);
-		response.set_granted_bind_gold(first.cityCelebrationBindGold);
-		response.set_weekly_claimed_total(profile != nullptr ? profile->celebration_bind_gold_claimed() : first.cityCelebrationBindGold);
-		response.set_weekly_cap(player_appearance::kCelebrationWeeklyBindGoldCap);
+		response.set_granted_bind_gold(0u);
+		response.set_weekly_claimed_total(0u);
+		response.set_weekly_cap(0u);
 		response.set_replayed(true);
+		uint32_t visualBuffId = player_appearance::kCelebrationVisualBuffFortuneGlyph;
+		uint64_t visualDurationSec = 900ULL;
+		uint32_t cheerCount = 1u;
+		if (const auto sceneIt = tlsSceneCelebrations.find(sceneId); sceneIt != tlsSceneCelebrations.end())
+		{
+			for (const auto &c : sceneIt->second)
+			{
+				if (c.celebrationId == targetCelebrationId)
+				{
+					visualBuffId = c.visualBuffId;
+					visualDurationSec = c.visualBuffDurationSec;
+					cheerCount = static_cast<uint32_t>(c.claimedPlayerIds.size());
+					break;
+				}
+			}
+		}
+		response.set_visual_buff_id(visualBuffId);
+		response.set_visual_buff_expires_at_sec(nowUnixSec + visualDurationSec);
+		response.set_cheer_count(cheerCount);
 		return kSuccess;
 	}
 	case ClientRequestVerdict::kMismatch:
@@ -3658,24 +3615,16 @@ uint32_t PlayerAppearanceSystem::ClaimCityCelebrationGift(entt::entity player,
 	{
 		return mutTip;
 	}
-	auto *profile = registry.try_get<PlayerProfileComp>(player);
+	const auto *profile = registry.try_get<PlayerProfileComp>(player);
 	if (profile == nullptr)
 	{
 		return static_cast<uint32_t>(kAppearanceUnavailable);
 	}
-	uint32_t level = 1u;
-	if (const auto *levelComp = registry.try_get<LevelComp>(player); levelComp != nullptr)
+	if (sceneId == 0 || !player_appearance::IsSafeCitySceneConfig(sceneCfg))
 	{
-		level = playerlevel::CappedLevel(levelComp->level());
-	}
-	if (level < player_appearance::kCelebrationMinLevel)
-	{
-		return static_cast<uint32_t>(kCityCelebrationLevelTooLow);
+		return static_cast<uint32_t>(kCityCelebrationNotSafeCity);
 	}
 
-	uint64_t sceneId = 0;
-	uint32_t sceneCfg = 0;
-	ResolvePlayerScene(player, sceneId, sceneCfg);
 	auto sceneIt = tlsSceneCelebrations.find(sceneId);
 	if (sceneIt == tlsSceneCelebrations.end())
 	{
@@ -3700,53 +3649,50 @@ uint32_t PlayerAppearanceSystem::ClaimCityCelebrationGift(entt::entity player,
 		return static_cast<uint32_t>(kCityCelebrationAlreadyClaimed);
 	}
 
-	uint64_t weekStartMs = 0u;
-	uint64_t nextWeekMs = 0u;
-	uint32_t claimedThisWeek = profile->celebration_bind_gold_claimed();
-	if (PlayerEquipmentMaterialRewardSystem::ResolveWeek(nowUnixSec * 1000ULL, weekStartMs, nextWeekMs) &&
-		weekStartMs > profile->celebration_week_start_ms())
-	{
-		profile->set_celebration_week_start_ms(weekStartMs);
-		profile->set_celebration_bind_gold_claimed(0u);
-		claimedThisWeek = 0u;
-	}
-	if (claimedThisWeek >= player_appearance::kCelebrationWeeklyBindGoldCap)
-	{
-		return static_cast<uint32_t>(kCityCelebrationWeeklyCapReached);
-	}
-	const uint32_t remaining = player_appearance::kCelebrationWeeklyBindGoldCap - claimedThisWeek;
-	const uint32_t grant = std::min(found->bindGoldReward, remaining);
-	if (grant == 0)
-	{
-		return static_cast<uint32_t>(kCityCelebrationWeeklyCapReached);
-	}
-
-	const uint32_t addErr = CurrencySystem::AddCurrency(
-		player, kCurrencyBindGold, static_cast<int64_t>(grant), TX_SOCIAL_CELEBRATION_CLAIM, clientRequestId);
-	if (addErr != kSuccess)
-	{
-		LOG_ERROR << "[PlayerAppearance] claim city celebration bind_gold add failed player_id=" << playerId
-				  << " celebration_id=" << targetCelebrationId << " err=" << addErr;
-		return static_cast<uint32_t>(kAppearanceUnavailable);
-	}
+	// 双零红线：零经济/绑银产出、零随机概率，仅登记本场贺岁并返回纯视觉趣味装扮。
 	found->claimedPlayerIds.insert(playerId);
-	const uint32_t nextWeeklyTotal = claimedThisWeek + grant;
-	profile->set_celebration_bind_gold_claimed(nextWeeklyTotal);
+	const uint32_t cheerCount = static_cast<uint32_t>(found->claimedPlayerIds.size());
+
+	// 若施放者仍在当前节点在线，顺手累计其纯荣誉获赞数（不跨节点阻塞、不发资产）。
+	if (const auto casterIt = tlsEcs.playerList.find(found->casterPlayerId); casterIt != tlsEcs.playerList.end())
+	{
+		const entt::entity casterEntity = casterIt->second;
+		if (registry.valid(casterEntity) && CheckMutabilityTip(casterEntity) == kSuccess)
+		{
+			if (auto *casterProfile = registry.try_get<PlayerProfileComp>(casterEntity); casterProfile != nullptr)
+			{
+				casterProfile->set_celebration_cheer_received(casterProfile->celebration_cheer_received() + 1u);
+				RequestSave(casterEntity, "city_celebration_cheer");
+			}
+		}
+	}
 
 	ClientRequestResult recorded;
-	recorded.cityCelebrationBindGold = grant;
+	recorded.cityCelebrationBindGold = 0u;
 	client_request_dedup::Remember(player, clientRequestId, ClientRequestKind::kClaimCityCelebrationGift,
 								   std::move(fingerprint), recorded);
-	RequestSave(player, "city_celebration_claimed");
+	RequestSave(player, "city_celebration_cheered");
 
-	LOG_INFO << "[PlayerAppearance] metric=city_celebration_claimed player_id=" << playerId
-			 << " celebration_id=" << targetCelebrationId << " granted_bind_gold=" << grant
-			 << " weekly_total=" << nextWeeklyTotal;
+	LOG_INFO << "[PlayerAppearance] metric=city_celebration_cheered player_id=" << playerId
+			 << " celebration_id=" << targetCelebrationId << " visual_buff_id=" << found->visualBuffId
+			 << " cheer_count=" << cheerCount;
+
+	if (player_appearance::ShouldBroadcastCelebrationCheer(cheerCount))
+	{
+		CityCelebrationNotify cheerNotify;
+		FillCelebrationView(*found, 0u, *cheerNotify.mutable_celebration());
+		cheerNotify.set_active_count_in_scene(static_cast<uint32_t>(sceneIt->second.size()));
+		cheerNotify.set_latest_cheerer_name(profile->name());
+		BroadcastCityCelebration(player, sceneId, cheerNotify);
+	}
 
 	response.set_celebration_id(targetCelebrationId);
-	response.set_granted_bind_gold(grant);
-	response.set_weekly_claimed_total(nextWeeklyTotal);
-	response.set_weekly_cap(player_appearance::kCelebrationWeeklyBindGoldCap);
+	response.set_granted_bind_gold(0u);
+	response.set_weekly_claimed_total(0u);
+	response.set_weekly_cap(0u);
+	response.set_visual_buff_id(found->visualBuffId);
+	response.set_visual_buff_expires_at_sec(nowUnixSec + found->visualBuffDurationSec);
+	response.set_cheer_count(cheerCount);
 	return kSuccess;
 }
 
@@ -3993,31 +3939,16 @@ PlayerInboxExecResult PlayerAppearanceSystem::ApplyCosmeticGiftCredit(entt::enti
 	{
 		return PlayerInboxExecResult{PlayerInboxExecKind::kRejected, static_cast<uint32_t>(kPlayerInboxPayloadInvalid)};
 	}
+	// 下面两道闸都排在任何改动之前(执行器契约:回 kDefer 时不能留下半截改动)。两种状态都会自己消失:
+	// 各授予函数遇到它们会回提示码,不先拦下就会被当成「授予被拒」记成终局、收件箱据此给送礼方退款,
+	// 而这名玩家组件补齐 / 解冻之后本来收得下这份礼。调用方已过可改闸,这里再判一次,让这条结论不依赖调用方。
 	auto &registry = tlsEcs.actorRegistry;
-	auto *profile = registry.valid(player) ? registry.try_get<PlayerProfileComp>(player) : nullptr;
-	if (profile == nullptr)
+	if (!registry.valid(player) || !registry.all_of<PlayerProfileComp>(player))
 	{
 		return PlayerInboxExecResult{PlayerInboxExecKind::kDefer, 0u};
 	}
-	const Guid recipientPlayerId = tlsEcs.GetPlayerId(player);
-
-	// 下面两道闸都排在任何改动之前(执行器契约:回 kDefer 时不能留下半截改动)。
-	// 1. 不可改是会自己消失的状态。各授予函数遇到它会回提示码,不先拦下就会被当成「授予被拒」记成终局、还给送礼方退回,
-	//    而这名玩家解冻之后本来收得下这份礼。调用方已过可改闸,这里再判一次,让这条结论不依赖调用方。
 	if (CheckMutabilityTip(player) != kSuccess)
 	{
-		return PlayerInboxExecResult{PlayerInboxExecKind::kDefer, 0u};
-	}
-	// 2. 这一条如果落不到受赠方身上(已拥有、授予被拒)就要记一条待退回;待退回已满就没处记,先停在这一条。
-	//    满只可能是送礼方们的收件箱长时间投不进,待退回一条条投出去之后自然腾出位置。
-	const bool carriesPayment = decoded.paid_diamond() > 0;
-	if (carriesPayment && FindPendingGiftRefundIndex(*profile, decoded.gift_id()) < 0 &&
-		profile->cosmetic_gift_pending_refunds_size() >= player_appearance::kCosmeticGiftMaxPendingRefunds)
-	{
-		LOG_WARN << "[PlayerAppearance] metric=cosmetic_gift_refund_outbox_full recipient_id=" << recipientPlayerId
-				 << " gift_id=" << decoded.gift_id()
-				 << " pending_refunds=" << profile->cosmetic_gift_pending_refunds_size()
-				 << " (gift credit deferred until a pending refund is delivered)";
 		return PlayerInboxExecResult{PlayerInboxExecKind::kDefer, 0u};
 	}
 
@@ -4042,34 +3973,25 @@ PlayerInboxExecResult PlayerAppearanceSystem::ApplyCosmeticGiftCredit(entt::enti
 		err = GrantShowcaseCosmetic(player, decoded.target_id_u32(), nowSec, &alreadyOwned);
 		break;
 	default:
-		// 上面的取值范围校验已经拦住;将来加了新标的种类却漏了这里时,按授予被拒退回,不让这份礼凭空消失。
+		// 上面的取值范围校验已经拦住;将来加了新标的种类却漏了这里时,按授予被拒回 kRejected(收件箱据此退款),不让这份礼凭空消失。
 		err = static_cast<uint32_t>(kCosmeticGiftInvalidTarget);
 		break;
 	}
 
-	// 这份礼落不到受赠方身上(已经拥有,或确定授予不了):把送礼方付出的灵石记成一条待退回。
-	// 记录和调用方记的收件箱结局在同一帧里,随同一次存盘提交;提交之后才向送礼方投退回(AdoptCommittedGiftRecords),
-	// 收件箱也是那之后才确认这条赠礼,所以「退回记录落盘之前不确认」不靠这里自觉。这里不投、不压存盘(执行器契约)。
-	// 授予函数的失败分支都排在各自的改动之前,走到这里没有半截授予。
-	const bool grantRejected = err != kSuccess;
-	if ((alreadyOwned || grantRejected) && carriesPayment &&
-		FindPendingGiftRefundIndex(*profile, decoded.gift_id()) < 0)
+	// 这份礼落不到受赠方身上(确定授予不了,或已经拥有):回 kRejected,这里不记账、不退款。
+	// 收件箱确认这条为 REJECTED 的同一个事务里记下欠送礼方的退款,再由它的退款循环投回送礼方的收件箱
+	// (fair-monetization-v2-asset-seams.md §2.3 第 4 条);拒收原因是「已拥有」时退款原因单列(recipient_already_owned)。
+	// 授予函数的失败分支都排在各自的改动之前,已拥有时什么都不改,走到这里没有半截授予。
+	if (err == kSuccess && alreadyOwned)
 	{
-		CosmeticGiftPendingRefund &pendingRefund = *profile->add_cosmetic_gift_pending_refunds();
-		pendingRefund.set_gift_order_id(decoded.gift_id());
-		pendingRefund.set_sender_player_id(decoded.sender_player_id());
-		pendingRefund.set_refund_diamond(decoded.paid_diamond());
-		pendingRefund.set_issued_at_ms(TimeSystem::NowMillisecondsUTC());
-		pendingRefund.set_reason(grantRejected ? COSMETIC_GIFT_REFUND_REASON_RECIPIENT_GRANT_REJECTED
-											   : COSMETIC_GIFT_REFUND_REASON_RECIPIENT_ALREADY_OWNED);
-		LOG_INFO << "[PlayerAppearance] metric=cosmetic_gift_refund_recorded recipient_id=" << recipientPlayerId
-				 << " sender_id=" << decoded.sender_player_id() << " gift_id=" << decoded.gift_id()
-				 << " refund_diamond=" << decoded.paid_diamond()
-				 << " reason=" << GiftRefundReasonText(pendingRefund.reason()) << " grant_err=" << err
-				 << " (pending refund; dispatched after the save commits)";
+		err = static_cast<uint32_t>(kCosmeticGiftTargetAlreadyOwned);
 	}
-	if (grantRejected)
+	if (err != kSuccess)
 	{
+		LOG_INFO << "[PlayerAppearance] metric=cosmetic_gift_credit_rejected recipient_id=" << tlsEcs.GetPlayerId(player)
+				 << " sender_id=" << decoded.sender_player_id() << " gift_id=" << decoded.gift_id()
+				 << " paid_diamond=" << decoded.paid_diamond() << " reason_tip=" << err
+				 << " (the inbox records the refund owed to the sender when it finalizes this item)";
 		return PlayerInboxExecResult{PlayerInboxExecKind::kRejected, err};
 	}
 	return PlayerInboxExecResult{PlayerInboxExecKind::kApplied, 0u};
@@ -4094,7 +4016,7 @@ PlayerInboxExecResult PlayerAppearanceSystem::ApplyCosmeticGiftRefund(entt::enti
 		TX_COSMETIC_GIFT_REFUND, decoded.gift_id());
 	if (addErr == static_cast<uint32_t>(kAssetFrozen))
 	{
-		// 冻结(归属交接在途)会自己消失:记成终局拒绝的话,对方的待退回已经删掉,这笔灵石就再也回不来了。
+		// 冻结(归属交接在途)会自己消失:记成终局拒绝的话,收件箱那一行退款发件记录在投进来时已经删掉,这笔灵石就再也回不来了。
 		return PlayerInboxExecResult{PlayerInboxExecKind::kDefer, addErr};
 	}
 	if (addErr != kSuccess)

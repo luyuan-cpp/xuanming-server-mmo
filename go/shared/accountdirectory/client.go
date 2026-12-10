@@ -21,20 +21,20 @@ const SecretEnv = "MMORPG_ACCOUNT_DIRECTORY_SECRET_LOGIN"
 const MethodPrefix = "/data_service.DataService/"
 
 var (
-	ErrUnavailable = errors.New("全局账号目录不可用")
-	ErrMissing     = errors.New("账号或角色目录不存在")
-	ErrConflict    = errors.New("角色归属或身份冲突")
-	ErrFull        = errors.New("账号角色数量已达全局上限")
-	ErrInvalid     = errors.New("账号目录参数非法")
+	ErrUnavailable = errors.New("global account directory unavailable")
+	ErrMissing     = errors.New("account or role directory entry missing")
+	ErrConflict    = errors.New("role ownership or identity conflict")
+	ErrFull        = errors.New("the account has reached the global role limit")
+	ErrInvalid     = errors.New("invalid account directory argument")
 	// ErrNotCommitted 表示建角走到提交点之前就失败了,这次调用确定没有写角色行。login 对一个 player_id 只发一次建角,
 	// 所以收到它就能确定角色没建成,可以释放名字。ErrUnavailable 不同:那是结局未知,提交可能已经成了。
 	// 规格 docs/design/horizontal-scale-logical-db.md §5.3。
-	ErrNotCommitted = errors.New("账号角色未提交")
+	ErrNotCommitted = errors.New("the account role was not committed")
 	// ErrRetryLater 表示这次调用的结局已知,但还没做完,用同样的参数重放。投票问不齐、过户已提交但收尾没做完、前面的角色已删后面的被拒都走它。
 	// 这次调用可能什么都没写,也可能已经提交过东西,所以它不等于「没提交」:退款、释放名字这类不可逆的判定不能凭它下结论,要走各自的串行点。
 	// 和结局未知的 ErrUnavailable 不同,这次调用没有结局未知的写,RPC 回 Aborted,排空证明按确定算。错误链上有 ErrUnavailable:只认识后者的调用方照旧按「重试」处理。
 	// 规格 docs/design/horizontal-scale-logical-db.md §3.6。
-	ErrRetryLater = fmt.Errorf("%w: 结局已知,同参数重放", ErrUnavailable)
+	ErrRetryLater = fmt.Errorf("%w: outcome known, replay with the same arguments", ErrUnavailable)
 )
 
 // Directory 的所有成功写应答均表示 SQL 已提交；未知结果必须强读原 player_id。

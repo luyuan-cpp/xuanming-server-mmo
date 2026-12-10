@@ -132,7 +132,7 @@ pwsh tools/scripts/run_cpp_tests.ps1 -Build -Filter aoi
 
 ## 6. Java 版对账
 
-已只读核对 `D:/luyuan/xuanming-server-mmo`，Java HEAD 为 `52cccf2`，版本仍为 **`0.1.0-SNAPSHOT`**。本次只在该仓 `PARITY.md` 追加事故登记，没有修改功能或版本，未执行 Java 构建、测试或联机验收。
+已只读核对 `D:/luyuan/xuanming-server-mmo`〔2026-12-08 更正：指 Java 仓 `luyuan-java/xuanming-server-mmo` 当时的本机检出（AGENTS §9 按 GitHub 地址定位，不写死盘符）〕，Java HEAD 为 `52cccf2`，版本仍为 **`0.1.0-SNAPSHOT`**。本次只在该仓 `PARITY.md` 追加事故登记，没有修改功能或版本，未执行 Java 构建、测试或联机验收。
 
 | 事项 | Java 当前状态 |
 |---|---|

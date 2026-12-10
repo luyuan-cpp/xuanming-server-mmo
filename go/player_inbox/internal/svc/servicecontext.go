@@ -99,8 +99,8 @@ type ServiceContext struct {
 	// ItemGainBlocks 是运维 GetItemGainBlocks 读已落盘物品获取封禁表的适配器(设计 §2.2)。
 	ItemGainBlocks inbox.ItemGainBlockReader
 	Loops          *inbox.Loops
-	// ReconcileOwners 是定时对账的分片归属(本服务 stable 副本的成员表);对账关掉时为 nil。
-	ReconcileOwners *shardowner.Tracker
+	// ShardOwners 是定时对账与终态载荷置空的分片归属(本服务 stable 副本的成员表);两者都关掉时为 nil。
+	ShardOwners *shardowner.Tracker
 
 	// nodeUUID 是本进程在 etcd 注册用的 node_uuid,入口注册成功后经 SetNodeUUID 写入;之前为空,本副本不负责任何对账分片。
 	nodeUUID atomic.Value // string
@@ -232,7 +232,7 @@ func openPlayerRedis(c playerredis.Config) (redis.UniversalClient, error) {
 func NewServiceContext(c config.Config) (*ServiceContext, error) {
 	writer, err := authoritysql.LoadWriterConfig(os.Getenv)
 	if err != nil {
-		return nil, fmt.Errorf("player_inbox SQL boot 装配失败: %w", err)
+		return nil, fmt.Errorf("player_inbox SQL boot wiring failed: %w", err)
 	}
 	return NewServiceContextWithAdmission(c, writer, drainproof.New(), drainproof.New())
 }
@@ -240,7 +240,7 @@ func NewServiceContext(c config.Config) (*ServiceContext, error) {
 // 新 boot 的 prepared 门禁在构造时传入，Kafka 发布不会持有被替换的旧门禁。
 func NewServiceContextWithAdmission(c config.Config, writer authoritysql.WriterConfig, root, relay *drainproof.Session) (*ServiceContext, error) {
 	if len(writer.InstanceID()) != 16 || len(writer.WriterKey()) != 16 || root == nil || relay == nil || root == relay {
-		return nil, errors.New("player_inbox SQL boot 与 SOURCE/RELAY 装配缺失或角色复用")
+		return nil, errors.New("player_inbox SQL boot or SOURCE/RELAY wiring missing, or roles reused")
 	}
 	deps := productionDeps()
 	deps.openMySQL = func(c config.MySQLConf) (*sql.DB, error) {
@@ -330,7 +330,7 @@ func newServiceContextWithAdmission(c config.Config, deps externalDeps, writer a
 	sc.DataService = dspb.NewDataServiceClient(sc.dataServiceConn)
 	roles, err := deps.newRoleAuthority(sc.DB, sc.DataService)
 	if err != nil {
-		return nil, fmt.Errorf("player_inbox: 角色护栏装配失败: %w", err)
+		return nil, fmt.Errorf("player_inbox: role fence setup failed: %w", err)
 	}
 
 	// 事件号来自 player_inbox/generated/pb/game(proto-gen 产物,随仓库跟踪):干净检出不跑生成也能编译。
@@ -373,20 +373,20 @@ func newServiceContextWithAdmission(c config.Config, deps externalDeps, writer a
 		{name: "player_inbox.scenenode.watcher", run: func(ctx context.Context) { sc.SceneNodes.Run(ctx, sc.Etcd) }},
 		{name: "player_inbox.maintenance", run: sc.Loops.Run},
 	}
-	// 定时对账按分片分给 stable 副本(docs/design/no-single-node-horizontal-scaling-20261001.md §9):成员表来自本服务在
-	// etcd 的注册,本进程的 node_uuid 由入口注册成功后经 SetNodeUUID 写入,在那之前本副本不负责任何分片。
-	if loopCfg.ReconcileInterval > 0 {
+	// 定时对账与终态载荷置空按分片分给 stable 副本(docs/design/no-single-node-horizontal-scaling-20261001.md §9):成员表来自
+	// 本服务在 etcd 的注册,本进程的 node_uuid 由入口注册成功后经 SetNodeUUID 写入,在那之前本副本不负责任何分片。
+	if loopCfg.ReconcileInterval > 0 || loopCfg.TerminalPayloadRetention > 0 {
 		track, err := releasetrack.FromEnv()
 		if err != nil {
 			return nil, fmt.Errorf("player_inbox: release track: %w", err)
 		}
 		prefix := base.ENodeType_name[int32(base.ENodeType_PlayerInboxNodeService)] + ".rpc/"
-		sc.ReconcileOwners, err = shardowner.NewTracker(sc.Etcd, prefix, sc.selfNodeUUID, track)
+		sc.ShardOwners, err = shardowner.NewTracker(sc.Etcd, prefix, sc.selfNodeUUID, track)
 		if err != nil {
-			return nil, fmt.Errorf("player_inbox: build reconcile shard owners: %w", err)
+			return nil, fmt.Errorf("player_inbox: build shard owners: %w", err)
 		}
-		sc.Loops.ReconcileOwnership = sc.ReconcileOwners
-		sc.background = append(sc.background, backgroundTask{name: "player_inbox.reconcile_owners", run: sc.ReconcileOwners.Run})
+		sc.Loops.Ownership = sc.ShardOwners
+		sc.background = append(sc.background, backgroundTask{name: "player_inbox.shard_owners", run: sc.ShardOwners.Run})
 	}
 
 	logx.Infof("[player_inbox] Enqueue allowlist: %d type(s) enabled %v (empty = all disabled, design §3.3)",
@@ -426,10 +426,11 @@ func (w *relayMessageWriter) WriteMessages(ctx context.Context, msgs ...kafka.Me
 // loopConfigFrom 把配置换算成 inbox.LoopConfig。合法区间由 config.Validate 先拦,inbox.NewLoops 再兜底。
 func loopConfigFrom(p config.PlayerInboxConf) inbox.LoopConfig {
 	return inbox.LoopConfig{
-		NotifyInterval:    time.Duration(p.NotifyResendIntervalSeconds) * time.Second,
-		GaugeInterval:     time.Duration(p.GaugeIntervalSeconds) * time.Second,
-		ReconcileInterval: time.Duration(p.ReconcileIntervalMinutes) * time.Minute,
-		ReconcileWindow:   time.Duration(p.ReconcileWindowHours) * time.Hour,
+		NotifyInterval:           time.Duration(p.NotifyResendIntervalSeconds) * time.Second,
+		GaugeInterval:            time.Duration(p.GaugeIntervalSeconds) * time.Second,
+		ReconcileInterval:        time.Duration(p.ReconcileIntervalMinutes) * time.Minute,
+		ReconcileWindow:          time.Duration(p.ReconcileWindowHours) * time.Hour,
+		TerminalPayloadRetention: time.Duration(p.TerminalPayloadRetentionDays) * 24 * time.Hour,
 	}
 }
 

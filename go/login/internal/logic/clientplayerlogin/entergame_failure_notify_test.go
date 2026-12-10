@@ -232,7 +232,7 @@ func TestNotifyEnterGameFailed_SkipsWithoutGateAddress(t *testing.T) {
 // 该 harness 的 SessionDetails 不带 gate 寻址,所以出口落在 skipped_no_gate —— 这里要证明的是
 // "失败分支调用了出口",不是推送本身(ServiceContext.KafkaClient 是具体类型,单测里起不出来;
 // 推送路径由上面几条用例经 enterFailureTipPusher 覆盖)。
-// 删掉 onPreloadComplete 里的 `failedStage = notifyStageApply`,本用例变红。
+// 删掉 runEnterChain 里的 `failedStage = notifyStageApply`,本用例变红。
 func TestEnterGame_ApplyFailureReachesFailureExit(t *testing.T) {
 	// 账号记录里直接有这个角色(带名字):归属校验通过,且不回源名字注册表。
 	h := newEnterWiringHarness(t,

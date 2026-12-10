@@ -14,3 +14,6 @@ b5百宝阁购「排面装饰券」解锁（80灵石）jr纯视觉脚底阵纹�
 �share_card_skin_01"墨韵宣纸战报帖*.UI/Ugui/ShowcaseCosmeticsV1/share_card_skin_018�@H�PXnb5百宝阁购「排面装饰券」解锁（80灵石）jl纯视觉分享卡片底纹：在聊天发送 #TJC 约战帖与 #PUZ 残局卡时呈现墨韵宣纸帖面。
 �share_card_skin_02"赤金卷轴战报帖*.UI/Ugui/ShowcaseCosmeticsV1/share_card_skin_028�@H�PXxb5百宝阁购「排面装饰券」解锁（80灵石）jl纯视觉分享卡片底纹：在聊天发送 #TJC 约战帖与 #PUZ 残局卡时呈现赤金卷轴帖面。
 �formation_skin_starlight"星河初启阵纹*4UI/Ugui/ShowcaseCosmeticsV1/formation_skin_starlightPX�b'留灯院创始支持者典藏包限定jc创始支持者纪念脚底阵纹：星河初启纯视觉特效，零数值加成，永久收藏。
+�chat_bubble_spring_fortune"迎春福气气泡*/UI/Ugui/ShowcaseCosmeticsV1/chat_bubble_skin_02PX�b1主城庆典累计 10 永久福气值自动解锁js纯视觉春节聊天气泡：累计 10 点主城庆典永久福气自动解锁，零数值加成，永久保有。
+�share_card_lion_dance"祥狮贺岁战报帖*.UI/Ugui/ShowcaseCosmeticsV1/share_card_skin_02PX�b2主城庆典累计 100 永久福气值自动解锁j�纯视觉醒狮分享卡底纹：累计 100 点主城庆典永久福气自动解锁，发送 #TJC/#PUZ 卡片时呈现，零数值加成。
+�formation_skin_lantern_fest"万家灯火阵纹*/UI/Ugui/ShowcaseCosmeticsV1/formation_skin_firePX�b2主城庆典累计 300 永久福气值自动解锁j�纯视觉春节脚底阵纹：累计 300 点主城庆典永久福气自动解锁，进战全场与观战可见，零数值加成。

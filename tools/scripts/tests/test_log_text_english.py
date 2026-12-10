@@ -42,17 +42,107 @@ class GoTest(unittest.TestCase):
         self.assertEqual([2, 3, 4, 5, 6, 7, 8], [line for line, _ in sinks(self.REL, src)])
 
     def test_literal_nested_inside_a_log_call_is_reported(self):
-        src = f'package x\nfunc a() {{ logx.Must(fmt.Errorf("{ZH}: %w", err)) }}\n'
-        self.assertEqual([(2, "logx.Must")], sinks(self.REL, src))
+        src = f'package x\nfunc a() {{ logx.Error(fmt.Sprintf("{ZH}: %v", err)) }}\n'
+        self.assertEqual([(2, "logx.Error")], sinks(self.REL, src))
 
-    def test_errors_comments_and_writers_are_not_reported(self):
+    def test_error_values_are_reported(self):
+        # 2026-12-07 起 Go 的错误值也在范围内(负责人定,见脚本文件头)。
         src = (
             "package logic\n"
-            f"// {ZH}\n"
             f'func a() error {{ return fmt.Errorf("{ZH} %w", err) }}\n'
             f'func b() error {{ return errors.New("{ZH}") }}\n'
             f'func c() error {{ return status.Error(codes.Internal, "{ZH}") }}\n'
+            f'func d() error {{ return status.Errorf(codes.Internal, "{ZH} %d", n) }}\n'
+            f'var errE = errors.New(fmt.Sprintf("{ZH}"))\n'
+        )
+        self.assertEqual(
+            [(2, "fmt.Errorf"), (3, "errors.New"), (4, "status.Error"), (5, "status.Errorf"), (6, "errors.New")],
+            sinks(self.REL, src),
+        )
+
+    def test_error_method_bodies_are_reported(self):
+        # 2026-12-08 起实现 error 接口的 Error() string 方法体也在范围内;同名的日志方法与包级函数不算。
+        src = (
+            "package logic\n"
+            f'func (e *adoptionError) Error() string {{ return "{ZH}" }}\n'
+            "func (e httpError) Error() string {\n"
+            f'\treturn fmt.Sprintf("{ZH} %d", e.Status)\n'
+            "}\n"
+            f'func (l *Logger) Error(msg string) {{ l.write("{ZH}") }}\n'
+            f'func Error() string {{ return "{ZH}" }}\n'
+        )
+        self.assertEqual([(2, "Error() string"), (4, "Error() string")], sinks(self.REL, src))
+
+    def test_format_wrapper_calls_are_reported(self):
+        # 2026-12-08 起同一个包里格式化包装函数的调用点也在范围内(口径参照 go vet 的 printf 检查):把 format 与
+        # args... 转交给错误构造或日志(含嵌在里面、经另一个包装函数、结果类型就是 error)的算;拼 SQL、只拼字符串的不算。
+        src = (
+            "package logic\n"
+            'func refuse(format string, args ...any) error { return notAllowed("refused: "+format, args...) }\n'
+            "func notAllowed(format string, args ...any) error {\n"
+            '\treturn fmt.Errorf("%w: %s", ErrNotAllowed, fmt.Sprintf(format, args...))\n'
+            "}\n"
+            "func stepFail(step, format string, args ...interface{}) *stepError {\n"
+            "\treturn &stepError{step: step, err: fmt.Errorf(format, args...)}\n"
+            "}\n"
+            'func (s *suite) failf(format string, args ...any) { s.log.Errorf("[suite] "+format, args...) }\n'
+            "func wrapf(format string, args ...any) error { return &codeError{msg: fmt.Sprintf(format, args...)} }\n"
+            "func exec(query string, args ...any) error { _, err := db.Exec(query, args...); return err }\n"
+            "func render(format string, args ...any) string { return fmt.Sprintf(format, args...) }\n"
+            f'func a() error {{ return notAllowed("{ZH} %d", n) }}\n'
+            f'func b() error {{ return stepFail("O5", "{ZH}") }}\n'
+            f'func (s *suite) c() {{ s.failf("{ZH}") }}\n'
+            f'func d() error {{ return refuse("{ZH}") }}\n'
+            f'func e() error {{ return wrapf("{ZH}") }}\n'
+            f"func f() error {{ return exec(\"UPDATE t SET name = '{ZH}' WHERE id = ?\", id) }}\n"
+            f'func g() string {{ return render("{ZH}") }}\n'
+        )
+        self.assertEqual(
+            [(13, "notAllowed"), (14, "stepFail"), (15, "s.failf"), (16, "refuse"), (17, "wrapf")],
+            sinks(self.REL, src),
+        )
+
+    def test_format_wrapper_from_another_file_of_the_same_package_is_reported(self):
+        # 包装函数常定义在同包的另一个文件里:scan_repository 先按目录汇总;别的包(目录)里同名的调用不算。
+        files = {
+            "go/demo/logic/errors.go":
+                "package logic\nfunc notAllowed(format string, args ...any) error { return fmt.Errorf(format, args...) }\n",
+            "go/demo/logic/use.go": f'package logic\nfunc a() error {{ return notAllowed("{ZH}") }}\n',
+            "go/demo/other/use.go": f'package other\nfunc a() error {{ return notAllowed("{ZH}") }}\n',
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for rel, src in files.items():
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(src, encoding="utf-8")
+            found = [(f.path, f.line, f.sink) for f in CHECKER.scan_repository(root)]
+        self.assertEqual([("go/demo/logic/use.go", 2, "notAllowed")], found)
+
+    def test_format_wrapper_closures_are_reported(self):
+        # 2026-12-08 起赋给变量的函数字面量同样算,如 robot 各场景的 fail := func(step, format string, args ...any);
+        # 只拼字符串、不落到错误或日志上的闭包不算。
+        src = (
+            "package robot\n"
+            "func run() {\n"
+            "\tfail := func(step, format string, args ...any) {\n"
+            '\t\tzap.L().Error(fmt.Sprintf("X_FAIL step=%s reason=%s", step, fmt.Sprintf(format, args...)))\n'
+            "\t}\n"
+            '\tvar pass = func(step, format string, args ...interface{}) { zap.L().Info("PASS " + fmt.Sprintf(format, args...)) }\n'
+            "\trender := func(format string, args ...any) string { return fmt.Sprintf(format, args...) }\n"
+            f'\tfail("S1", "{ZH} %d", 1)\n'
+            f'\tpass("S1", "{ZH}")\n'
+            f'\t_ = render("{ZH}")\n'
+            "}\n"
+        )
+        self.assertEqual([(8, "fail"), (9, "pass")], sinks(self.REL, src))
+
+    def test_comments_writers_and_plain_strings_are_not_reported(self):
+        src = (
+            "package logic\n"
+            f"// {ZH}\n"
+            f'func a() error {{ return errors.New("ok") }}\n'
             f'func d() {{ fmt.Fprintf(w, "{ZH}") }}\n'
+            f'func e() string {{ return fmt.Sprintf("{ZH}") }}\n'
             f'var tip = "{ZH}"\n'
         )
         self.assertEqual([], sinks(self.REL, src))

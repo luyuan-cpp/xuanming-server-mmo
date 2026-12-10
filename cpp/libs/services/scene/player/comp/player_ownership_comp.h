@@ -29,20 +29,22 @@
 //                                    资格时按它做条件比对;存盘的写权由 TiDB 写权行判,不再比这个键。
 //   player:{player_id}:handoff      值 "{epoch}:{saved_at_ms}",语义 = 这一刻的状态已落盘、写它的节点
 //                                    不再持有;EX 300 秒。scene_manager 只比对、从不删除。
-//                                    **写入方与删除方不止一处**(完整清单与理由见 exit_release_mark.h 开头):
+//                                    **写入方与删除方不止一处**(写入口与各自消费的资格原件对照见
+//                                    cross-zone-scene-travel.md「2026-10-23 r2-lc#1 / r2-lc#2:迟到标记写的写入口对照」):
 //                                    写:BeginTravelHandoff(交接,存盘落地回调之后)、DispatchEmergencyRelocate
 //                                        (疏散 / 排空改派,owner_epoch 条件写)、A1′(干净退出收敛、实体销毁前,
-//                                        owner_epoch 条件写)、A2′ 放弃补写(载入被放弃时把删掉的当前代际写回,
-//                                        owner_epoch 条件写)、scene_manager 回滚转写(推路由失败的 bump 回滚,只在
+//                                        owner_epoch 条件写)、会话结束凭证(本节点完全不持有时消费核对过的资格原件,
+//                                        location-release-binding.md §3.3)、scene_manager 回滚转写(推路由失败的 bump 回滚,只在
 //                                        所凭原标记原样还在时,把它转写成 "{N+2}:{同一 saved_at_ms}",后缀逐字节不变)、
 //                                        改派踢线前的兜底补写(疏散 / 排空的改派核实出没生效、要踢线时,按核实读到的
 //                                        owner_epoch 条件写;已有同代标记时不写,见 relocate_confirm::DecideCredential)。
 //                                    删:WithdrawHandoffMark(按原文条件删)、ResolveTravelOutcome(原子取证脚本按
 //                                        saved_at_ms 只删本次交接这一族:"E:t" 与转写出来的 "E+2:t")、
-//                                        A2′(新载入建实体之前,核对 owner_epoch 后删代际 ≤N 的;路由不带
-//                                        owner_epoch 时删 ≤ 当前 owner_epoch 的)。
+//                                        入场登记(RoleAdmissionSystem 发 handoff_sql_barrier::kRegisterFenceLua:owner_epoch
+//                                        等于路由的 E 且资格原件 CAS 成功才登记,同一原子步骤删掉代际 ≤ E 的继承标记;
+//                                        之后的 A2′ 只读核对、不删任何键;不带 owner_epoch 的路由在登记就被拒)。
 //                                    不要假设"同节点新实体上不可能有有效标记":上一任的 A1′ 就写在同节点上,
-//                                    只有 A2′ 能保证新持有期间不留有效标记。
+//                                    只有入场登记能保证新持有期间不留有效标记。
 //   player:{player_id}:location     PlayerLocation proto 二进制(Go 写),含 owner_epoch;路由失败回滚恢复出的那一条
 //                                    还带 rollback_receipt(被回滚那次铸造所凭的标记原文,与 INCR 同一段 Lua 原子写入,
 //                                    任何新落点整条重写 location 时随之消失)。回执有两种形态(zone-redis-regression-guard-
@@ -99,6 +101,48 @@ namespace player_ownership
 	// 取值:要盖住几次续期失败(每 3 秒一次),又要比 scene_manager 的再入屏障(缺省 20 秒)短 ——
 	// 进程真死了租约先过期,不给死节点的接管加延迟。
 	inline constexpr std::string_view kHolderLeaseTtlMs = "15000";
+
+	// 存档写权行上见过的最大代次:字符串,规范十进制,EX kOwnerEpochStoreObservedTtlSec。认领被 go/db 以 STALE_OWNER /
+	// NOT_HOLDER 拒绝时,scene 把应答里写权行的代次用 kRecordStoreObservedOwnerEpochLua 写进来(只升不降,
+	// PlayerLifecycleSystem::HandlePlayerStoreClaimed);scene_manager 铸造时读它,新铸的代次越过它
+	// (go/scene_manager internal/logic/owner_epoch.go mintTargetEpoch)。玩家域 Redis 回退、铸造的墙钟又落后于丢掉的
+	// 那次铸造时,只靠墙钟地板会一直铸出写权行已经越过的代次;有了它,被挡住的玩家重登一次就恢复
+	// (docs/design/player-save-direct-commit.md §9 第 8 条第三款)。代次仍然只由 scene_manager 推进,scene 只报告见到的值。
+	// 只是活性提示,不参与任何围栏判定(存档的围栏是 TiDB 写权行):丢了、过期了、被 Redis 回退吞掉,下一次认领被拒时再报一次。
+	// 与 Go shared/ownerepoch.StoreObservedKey 逐字一致,金样见 cpp/tests/currency_test 的 PlayerDomainRedisKeysMatchGoContract。
+	inline std::string OwnerEpochStoreObservedRedisKey(uint64_t playerId)
+	{
+		return "player:" + redis_slot::PlayerTag(playerId) + ":owner_epoch_store_observed";
+	}
+
+	// 存档观察代次的存活秒数(7 天,同 owner_epoch_confirmed),直接作 SET ... EX 的实参。只管回收:
+	// 过期之后这名玩家最多再被挡一次,认领被拒时又会写回来。
+	inline constexpr std::string_view kOwnerEpochStoreObservedTtlSec = "604800";
+
+	// 单调写入存档观察代次。KEYS[1] = OwnerEpochStoreObservedRedisKey;ARGV[1] = 写权行代次(规范十进制,非 0);
+	// ARGV[2] = kOwnerEpochStoreObservedTtlSec。键里已有不小于它的规范值时不动、回 0;否则写入、回 1。
+	// 键里是坏值时直接覆盖(scene_manager 读到坏值按 0 处理)。数值按「先比位数、再逐字节」比较,不转成 Lua 的 double
+	// (超过 2^53 的整数在 double 里不精确),也不用字符串的 < (Redis 按 LC_COLLATE 比较)。
+	// go/scene_manager internal/logic/owner_epoch_crosslang_test.go 取这段原文在 miniredis 上跑。
+	inline constexpr std::string_view kRecordStoreObservedOwnerEpochLua = R"(
+local function bytecmp(a,b)
+    if #a~=#b then if #a>#b then return 1 else return -1 end end
+    for i=1,#a do
+        local x,y=string.byte(a,i),string.byte(b,i)
+        if x~=y then if x>y then return 1 else return -1 end end
+    end
+    return 0
+end
+local function canonical(s)
+    return type(s)=='string' and #s>0 and #s<=20 and string.match(s,'^[1-9]%d*$')~=nil
+        and bytecmp(s,'18446744073709551615')<=0
+end
+if not canonical(ARGV[1]) then return redis.error_reply('OWNER_EPOCH_STORE_OBSERVED bad epoch') end
+local current=redis.call('GET',KEYS[1])
+if canonical(current) and bytecmp(current,ARGV[1])>=0 then return 0 end
+redis.call('SET',KEYS[1],ARGV[1],'EX',ARGV[2])
+return 1
+)";
 
 	// 离线托管角色的在场心跳:字符串,值 = 写入进程的实例号(NodeInfo.node_uuid,只供排障),存活时长见 hosted_presence.h。
 	// 由此刻对这名托管角色负责的 scene 节点续(PlayerLifecycleSystem::RefreshHostedPresence):托管着他、带着托管改派票据退出中、
@@ -264,6 +308,8 @@ struct PlayerTravelHandoffComp
 	uint64_t resumeOwnerEpoch{0};
 	std::string cancelFence;
 	bool cancellationPending{false};
+	// 撤销脚本明确回 0(原资格已被别人轮换 / owner_epoch 已推进):1s 扫描不再重放 cancelFence,冻结到新 ctx 或硬上限。
+	bool cancellationRefused{false};
 	bool cancellationNotifyFailure{true};
 	std::string cancellationReason;
 };

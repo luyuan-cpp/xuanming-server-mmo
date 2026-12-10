@@ -29,7 +29,7 @@ type rmbListing struct {
 func canonicalID(raw string) (uint64, error) {
 	id, err := strconv.ParseUint(raw, 10, 64)
 	if err != nil || id == 0 || strconv.FormatUint(id, 10) != raw {
-		return 0, errors.New("商城身份不是规范uint64")
+		return 0, errors.New("mall ID is not a canonical uint64")
 	}
 	return id, nil
 }
@@ -43,15 +43,16 @@ func (r rmbListing) view() (*tradepb.RmbConsignmentView, error) {
 		return nil, err
 	}
 	if r.Zone == 0 || r.Price == 0 || r.Price > 9_000_000_000_000_000 || r.Fee > 10000 || r.NoticeEnd == 0 || r.SaleEnd <= r.NoticeEnd || len(r.Title) == 0 || !rmbKind(r.Kind) {
-		return nil, errors.New("商城寄售条款应答非法")
+		return nil, errors.New("mall consignment terms response is invalid")
 	}
+	// 与商城 commerce_consignment.state 全集一致；FORFEITED 是人工处理没收收入后的终态（MANUAL -> FORFEITED），卖家仍要能查到。
 	switch r.State {
-	case "LISTED", "LOCKED", "SOLD", "RETURNING", "RETURNED", "MANUAL":
+	case "LISTED", "LOCKED", "SOLD", "RETURNING", "RETURNED", "MANUAL", "FORFEITED":
 	default:
-		return nil, errors.New("未知商城寄售状态")
+		return nil, errors.New("unknown mall consignment state")
 	}
 	if r.Order != "" && !mallOrderID.MatchString(r.Order) {
-		return nil, errors.New("寄售订单号非法")
+		return nil, errors.New("consignment order ID is invalid")
 	}
 	return &tradepb.RmbConsignmentView{ListingId: id, SellerPlayerId: seller, MarketZone: r.Zone, AssetKind: r.Kind, Title: r.Title, PriceFen: r.Price, FeeBps: r.Fee, CoolingMs: r.Cooling, NoticeEndMs: r.NoticeEnd, SaleEndMs: r.SaleEnd, State: r.State, Phase: r.Phase, OrderId: r.Order, DesignatedOnly: r.DesignatedBuyer != ""}, nil
 }
@@ -60,7 +61,7 @@ func rmbKind(kind string) bool {
 }
 func (m *Mall) consignmentCall(ctx context.Context, action string, in, out any) error {
 	if m == nil {
-		return errors.New("人民币商城未装配")
+		return errors.New("RMB mall is not wired")
 	}
 	return m.call(ctx, "delivery", "trade", "POST", "/internal/consignments/"+action, in, out)
 }
@@ -74,7 +75,7 @@ func (m *Mall) RmbGet(ctx context.Context, id uint64) (*tradepb.RmbConsignmentVi
 	}
 	v, err := out.view()
 	if err == nil && v.ListingId != id {
-		return nil, errors.New("商城返回了其它寄售")
+		return nil, errors.New("mall returned a different consignment")
 	}
 	return v, err
 }
@@ -91,7 +92,7 @@ func (m *Mall) RmbList(ctx context.Context, after string, limit uint32) (*tradep
 		return nil, err
 	}
 	if out.Listings == nil || len(out.Listings) > int(min(max(limit, 1), 100)) {
-		return nil, errors.New("寄售分页应答非法")
+		return nil, errors.New("consignment page response is invalid")
 	}
 	v := &tradepb.ListRmbConsignmentsResponse{}
 	previous := after
@@ -101,7 +102,7 @@ func (m *Mall) RmbList(ctx context.Context, after string, limit uint32) (*tradep
 			return nil, err
 		}
 		if r.ID <= previous {
-			return nil, errors.New("寄售分页顺序非法")
+			return nil, errors.New("consignment page order is invalid")
 		}
 		previous = r.ID
 		v.Listings = append(v.Listings, p)
@@ -127,7 +128,7 @@ func (m *Mall) rmbRegister(ctx context.Context, r *tradepb.TradeCommerceRecord, 
 		return nil, err
 	}
 	if v.ListingId != r.CommerceId || v.SellerPlayerId != r.SellerPlayerId || v.MarketZone != t.MarketZone || v.PriceFen != t.PriceFen || v.Title != t.Title || v.AssetKind != t.AssetKind {
-		return nil, errors.New("商城登记条款与原托管不符")
+		return nil, errors.New("mall registration terms do not match the original escrow")
 	}
 	return v, nil
 }
@@ -138,7 +139,7 @@ func (m *Mall) RmbCancel(ctx context.Context, account string, id uint64) (*trade
 	}
 	v, err := out.view()
 	if err == nil && v.ListingId != id {
-		return nil, errors.New("商城取消返回其它寄售")
+		return nil, errors.New("mall cancel returned a different consignment")
 	}
 	return v, err
 }
@@ -148,7 +149,7 @@ func rmbOrderAnswer(r MallOrder) (*tradepb.CommerceOrderResponse, error) {
 		return nil, err
 	}
 	if r.SKU != 0 || r.Quantity != 1 || r.Currency != "CNY" || r.Amount == 0 {
-		return nil, errors.New("人民币订单条款非法")
+		return nil, errors.New("RMB order terms are invalid")
 	}
 	out.Order.Kind = tradepb.CommerceOrderKind_COMMERCE_ORDER_KIND_RMB_CONSIGNMENT
 	return out, nil
@@ -163,7 +164,7 @@ func (m *Mall) RmbBuy(ctx context.Context, account string, player, revision uint
 		return nil, err
 	}
 	if out.BuyerID != strconv.FormatUint(player, 10) {
-		return nil, errors.New("人民币订单买家不符")
+		return nil, errors.New("RMB order buyer does not match the requesting player")
 	}
 	return rmbOrderAnswer(out)
 }
@@ -180,7 +181,7 @@ func (m *Mall) RmbOrder(ctx context.Context, account, id string, cancel bool) (*
 		return nil, err
 	}
 	if out.OrderID != id {
-		return nil, errors.New("人民币订单原件不符")
+		return nil, errors.New("RMB order ID does not match the requested order")
 	}
 	return rmbOrderAnswer(out)
 }
@@ -193,7 +194,7 @@ func (m *Mall) RmbOrders(ctx context.Context, account, after string, limit uint3
 		return nil, err
 	}
 	if out == nil || len(out) > int(min(max(limit, 1), 100)) {
-		return nil, errors.New("人民币订单页非法")
+		return nil, errors.New("RMB order page is invalid")
 	}
 	v := &tradepb.ListCommerceOrdersResponse{}
 	for _, r := range out {
@@ -228,12 +229,12 @@ func (m *Mall) RmbIncomes(ctx context.Context, account, after string, limit uint
 		return nil, err
 	}
 	if out.Incomes == nil || len(out.Incomes) > int(min(max(limit, 1), 100)) {
-		return nil, errors.New("收入页非法")
+		return nil, errors.New("seller income page is invalid")
 	}
 	v := &tradepb.ListSellerIncomesResponse{}
 	for _, r := range out.Incomes {
 		if !mallOrderID.MatchString(r.Order) || r.Gross > 9_000_000_000_000_000 || r.Fee > r.Gross || r.Net != r.Gross-r.Fee || r.Paid > r.Net || r.Reserved > r.Net-r.Paid || r.Forfeited > r.Net-r.Paid-r.Reserved || r.DisputeFrozen > r.Net-r.Paid-r.Reserved-r.Forfeited {
-			return nil, errors.New("收入原件非法")
+			return nil, errors.New("seller income record is invalid")
 		}
 		v.Incomes = append(v.Incomes, &tradepb.RmbSellerIncome{OrderId: r.Order, GrossFen: r.Gross, FeeFen: r.Fee, NetFen: r.Net, ReservedFen: r.Reserved, PaidFen: r.Paid, AvailableMs: r.Available, DisputeFrozenFen: r.DisputeFrozen, DisputeCaseId: r.DisputeCase})
 		v.NextCursor = r.Order
@@ -263,12 +264,12 @@ func (m *Mall) RmbWithdrawal(ctx context.Context, account, request, id string, a
 		return nil, err
 	}
 	if !mallOrderID.MatchString(out.ID) || out.Amount == 0 || out.Amount > 9_000_000_000_000_000 || request == "" && out.ID != id || request != "" && out.Amount != amount {
-		return nil, errors.New("提现原件非法")
+		return nil, errors.New("withdrawal record is invalid")
 	}
 	switch out.State {
 	case "REQUESTED", "PAID", "FAILED":
 	default:
-		return nil, errors.New("未知提现状态")
+		return nil, errors.New("unknown withdrawal state")
 	}
 	return &tradepb.WithdrawalResponse{Withdrawal: &tradepb.RmbWithdrawalView{WithdrawalId: out.ID, AmountFen: out.Amount, State: out.State, Channel: out.Channel, TransactionId: out.Tx}}, nil
 }

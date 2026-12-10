@@ -46,7 +46,7 @@ func silhouetteGrid(img *image.NRGBA) ([]bool, int, error) {
 		}
 	}
 	if x1 < 0 {
-		return nil, 0, fmt.Errorf("第 0 帧没有 alpha>=128 的像素")
+		return nil, 0, fmt.Errorf("frame 0 has no pixel with alpha>=128")
 	}
 	bw, bh := float64(x1-x0+1), float64(y1-y0+1)
 	grid := make([]bool, monSilW*monSilH)
@@ -137,7 +137,7 @@ func verifySilhouettes(outRoot string, roster []monsterSpec) (map[string]any, er
 	}
 	sort.Slice(pairs, func(a, b int) bool { return pairs[a]["iou"].(string) > pairs[b]["iou"].(string) })
 	if len(bad) > 0 {
-		return nil, fmt.Errorf("怪物剪影过于相似(归一化 %d×%d 剪影 IoU > %.2f):%v", monSilW, monSilH, monMaxSilhouetteIoU, bad)
+		return nil, fmt.Errorf("monster silhouettes are too similar (normalized %d×%d silhouette IoU > %.2f): %v", monSilW, monSilH, monMaxSilhouetteIoU, bad)
 	}
 	fmt.Printf("  Silhouette check: all %d pairwise IoUs <= %.2f, most similar %s = %.3f\n", len(pairs), monMaxSilhouetteIoU, worstPair, worst)
 	return map[string]any{
@@ -166,16 +166,16 @@ type monVerifyStat struct {
 func decodeNRGBA(path string) (*image.NRGBA, error) {
 	f, err := os.Open(path)
 	if err != nil {
-		return nil, fmt.Errorf("自检打开 %s 失败: %w", path, err)
+		return nil, fmt.Errorf("self-check: open %s: %w", path, err)
 	}
 	defer f.Close()
 	img, _, err := image.Decode(f)
 	if err != nil {
-		return nil, fmt.Errorf("自检解码 %s 失败: %w", path, err)
+		return nil, fmt.Errorf("self-check: decode %s: %w", path, err)
 	}
 	n, ok := img.(*image.NRGBA)
 	if !ok {
-		return nil, fmt.Errorf("%s 不是 NRGBA(直通 alpha),实际 %T", path, img)
+		return nil, fmt.Errorf("%s is not NRGBA (straight alpha), got %T", path, img)
 	}
 	return n, nil
 }
@@ -194,12 +194,12 @@ func verifyMonsterStrip(path string, wantBottom int, isIdle bool) (monVerifyStat
 
 	// ① 尺寸 / 帧数
 	if b.Dx() != monFrameSize*monFrames || b.Dy() != monFrameSize {
-		return st, nil, fmt.Errorf("%s 尺寸 %dx%d,期望 %dx%d",
+		return st, nil, fmt.Errorf("%s size is %dx%d, want %dx%d",
 			path, b.Dx(), b.Dy(), monFrameSize*monFrames, monFrameSize)
 	}
 	st.Frames = b.Dx() / b.Dy() // 客户端 LoadStrip(cell=0) 就是这么切的
 	if st.Frames != monFrames {
-		return st, nil, fmt.Errorf("%s 按贴图高切格得 %d 帧,期望 %d", path, st.Frames, monFrames)
+		return st, nil, fmt.Errorf("%s has %d frames when sliced by texture height, want %d", path, st.Frames, monFrames)
 	}
 
 	st.MinOpaque = 1 << 30
@@ -230,7 +230,7 @@ func verifyMonsterStrip(path string, wantBottom int, isIdle bool) (monVerifyStat
 		}
 		// ② 非全透明
 		if opaque == 0 {
-			return st, nil, fmt.Errorf("%s 第 %d 帧全透明", path, f)
+			return st, nil, fmt.Errorf("%s frame %d is fully transparent", path, f)
 		}
 		if opaque < st.MinOpaque {
 			st.MinOpaque = opaque
@@ -241,20 +241,20 @@ func verifyMonsterStrip(path string, wantBottom int, isIdle bool) (monVerifyStat
 	}
 	// ④ 真实 alpha:既要有全透明背景,也要有实心像素
 	if st.FullyClear == 0 {
-		return st, nil, fmt.Errorf("%s 没有一个 alpha=0 的像素(不是透明背景)", path)
+		return st, nil, fmt.Errorf("%s has no pixel with alpha=0 (the background is not transparent)", path)
 	}
 	if st.FullyOpaque == 0 {
-		return st, nil, fmt.Errorf("%s 没有一个 alpha=255 的像素(整张半透明,描边没落实)", path)
+		return st, nil, fmt.Errorf("%s has no pixel with alpha=255 (the whole strip is translucent; the outline was not applied)", path)
 	}
 	// ⑤ 脚底基线:idle 第 0 帧(dx=dy=0 的中立姿势)最低实体行应落在该怪的目标行上,容差 ±1px
 	if isIdle {
 		if d := st.BottomRow0 - wantBottom; d < -1 || d > 1 {
-			return st, nil, fmt.Errorf("%s idle 首帧脚底在第 %d 行,期望第 %d 行(±1)",
+			return st, nil, fmt.Errorf("%s idle first frame has its feet on row %d, want row %d (±1)",
 				path, st.BottomRow0, wantBottom)
 		}
 	}
 	if edge > 0 {
-		warns = append(warns, fmt.Sprintf("%s:画布边缘有 %d 个实体像素(造型被裁到边)",
+		warns = append(warns, fmt.Sprintf("%s: %d solid pixels on the canvas edge (the shape is clipped)",
 			filepath.ToSlash(path), edge))
 	}
 	return st, warns, nil
@@ -271,7 +271,7 @@ func verifyMirrorPair(east, west string) error {
 		return err
 	}
 	if e.Bounds() != w.Bounds() {
-		return fmt.Errorf("镜像对尺寸不一致:%s vs %s", east, west)
+		return fmt.Errorf("mirror pair sizes differ: %s vs %s", east, west)
 	}
 	for c := 0; c < monFrames; c++ {
 		x0 := c * monFrameSize
@@ -281,7 +281,7 @@ func verifyMirrorPair(east, west string) error {
 				wo := w.PixOffset(x0+monFrameSize-1-x, y)
 				for k := 0; k < 4; k++ {
 					if e.Pix[eo+k] != w.Pix[wo+k] {
-						return fmt.Errorf("%s 不是 %s 的逐格水平镜像(帧 %d,像素 %d,%d)",
+						return fmt.Errorf("%s is not a per-frame horizontal mirror of %s (frame %d, pixel %d,%d)",
 							filepath.Base(west), filepath.Base(east), c, x, y)
 					}
 				}
@@ -299,7 +299,7 @@ func verifyGroundBand(path string) (map[string]any, error) {
 	}
 	b := img.Bounds()
 	if b.Dx() != groundW || b.Dy() != groundH {
-		return nil, fmt.Errorf("%s 尺寸 %dx%d,期望 %dx%d", path, b.Dx(), b.Dy(), groundW, groundH)
+		return nil, fmt.Errorf("%s size is %dx%d, want %dx%d", path, b.Dx(), b.Dy(), groundW, groundH)
 	}
 	maxA, nz := 0, 0
 	// 四边 2px 边框必须全透明,否则拉伸时会出硬边
@@ -321,13 +321,13 @@ func verifyGroundBand(path string) (map[string]any, error) {
 		}
 	}
 	if nz == 0 {
-		return nil, fmt.Errorf("%s 整张全透明", path)
+		return nil, fmt.Errorf("%s is fully transparent", path)
 	}
 	if borderMax > 2 {
-		return nil, fmt.Errorf("%s 外边框 2px 内有 alpha=%d 的像素(羽化没收干净,拉伸会出硬边)", path, borderMax)
+		return nil, fmt.Errorf("%s has a pixel with alpha=%d inside the 2px outer border (feathering is incomplete; stretching will show hard edges)", path, borderMax)
 	}
 	if maxA >= 250 {
-		return nil, fmt.Errorf("%s 峰值 alpha=%d,不是半透明光带", path, maxA)
+		return nil, fmt.Errorf("%s peak alpha=%d, not a translucent light band", path, maxA)
 	}
 
 	// 上暗下亮:取带体竖向中线上 1/4 与下 1/4 的平均亮度对比
@@ -351,7 +351,7 @@ func verifyGroundBand(path string) (map[string]any, error) {
 	top := lum(groundH/2-140, groundH/2-40)
 	bot := lum(groundH/2+40, groundH/2+140)
 	if bot <= top {
-		return nil, fmt.Errorf("%s 上亮下暗(上 %.1f / 下 %.1f),与'上暗下亮'规格相反", path, top, bot)
+		return nil, fmt.Errorf("%s is brighter at the top than at the bottom (top %.1f / bottom %.1f), the opposite of the 'dark top, bright bottom' spec", path, top, bot)
 	}
 	return map[string]any{
 		"file": filepath.ToSlash(path), "width": groundW, "height": groundH,
@@ -378,7 +378,7 @@ func verifyMonsterOutput(outRoot string, roster []monsterSpec) (map[string]any, 
 			if monWantsDir("W") {
 				paths = append(paths, west)
 			} else if _, err := os.Stat(west); err == nil {
-				return nil, fmt.Errorf("%s 不该存在:-monster-dirs 未含 W 时 W 由客户端镜像,陈旧 W 会被优先命中", west)
+				return nil, fmt.Errorf("%s should not exist: when -monster-dirs does not include W, the client mirrors W, and a stale W file would be picked first", west)
 			}
 			for _, p := range paths {
 				st, w, err := verifyMonsterStrip(p, wantBottom, act.Name == "idle")
@@ -398,7 +398,7 @@ func verifyMonsterOutput(outRoot string, roster []monsterSpec) (map[string]any, 
 		}
 		// meta.json 必须存在且可读
 		if _, err := os.Stat(filepath.Join(dir, "meta.json")); err != nil {
-			return nil, fmt.Errorf("怪物 %d 缺 meta.json: %w", sp.ID, err)
+			return nil, fmt.Errorf("monster %d is missing meta.json: %w", sp.ID, err)
 		}
 	}
 

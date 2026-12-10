@@ -2,7 +2,7 @@
 //
 // 发件箱 player_audit_outbox 建在每个地域存档库里,存盘事务提交存档时同事务写入(internal/playerstore/audit_outbox.go),
 // 所以「发件箱里有这条」等于「它描述的改动已提交」。这里把它投到两个审计 topic,broker 全副本确认之后按主键删除:
-//   - 工作单位是 (存档库, 片),片号 = player_id % playerstore.AuditOutboxShards;
+//   - 工作单位是 (存档库, 片),片号见 playerstore.AuditShardOf(先打散再取模,一个库的玩家摊满全部片);
 //   - 分工:各单位按最高随机权重哈希分给本地域的 stable go/db(shared/workshard),只为省重复劳动;
 //   - 互斥:处理一个单位之前取这一片的会话级命名锁(sql.go;MySQL 不等待,TiDB 最多等 1 秒),拿不到 = 别的实例正在投,这一轮跳过。
 //     分工表变化的几秒里两个副本都认为自己负责同一片,也只有拿到锁的那个在投;
